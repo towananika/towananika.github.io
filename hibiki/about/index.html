@@ -62,6 +62,7 @@
     <p class="sub">見えたこと</p><ul class="temper" id="found"></ul>
     <p class="lock" style="font-size:12px;margin:8px 0 0">材料：サイトの更新1,318回（9/1〜11/22）、会話約70件、PCのファイル名。作業はAIなので、時刻は「頼んだ時間」の目安。<a href="data-analysis.md" style="color:var(--wood)">くわしい分析</a></p></div>
   <div class="card" id="me"><p style="font-weight:600;margin:0 0 8px">ふだんの私 <span style="font-weight:400;font-size:12px;color:var(--muted)">本人の答え</span></p><dl class="facts" id="facts"></dl></div>
+  <div class="card" id="edu"><p style="font-weight:600;margin:0 0 8px">学歴・資格</p><dl class="facts" id="edufacts" style="grid-template-columns:1fr"></dl></div>
   <div class="card"><p style="font-weight:600;margin:0 0 6px">気質 <span style="font-weight:400;font-size:12px;color:var(--muted)">本人の答え・INFJ・会話から</span></p><ul class="temper" id="temper"></ul></div>
   <div class="card"><p style="font-weight:600;margin:0 0 2px">適性 <span style="font-weight:400;font-size:12px;color:var(--muted)">行動データから・6つの型</span></p><div id="apt"></div>
     <p style="font-weight:600;margin:12px 0 6px;font-size:14px">向いていそうなこと（時間を使っている順）</p><ol class="fit" id="fit"></ol></div>
@@ -219,6 +220,13 @@ var FACTS = [
   ["元気が戻る", "ひとり時間・散歩・好きな人と話す", 1],
   ["5年後の私", "経済的な自由の中で、作りたい新しいもの・価値あるものを形にする", 2]
 ];
+// 学歴・資格（本人の答え 2026-11-29）
+var EDU = [
+  ["2014〜2019", "釜山外国語大学 卒業（秘書学科・日本語学科の複数専攻）"],
+  ["いま", "韓国放送通信大学（KNOU）経済学科 在学中（2026年秋で4学期目）"],
+  ["資格", "AFPK（有効期限切れ）"]
+];
+document.getElementById("edufacts").innerHTML = EDU.map(function (f) { return "<div><dt>" + f[0] + "</dt><dd>" + f[1] + "</dd></div>"; }).join("");
 // 気質（会話と行動からの見立て。違えば直す）
 var TEMPER = [
   ["内向型：ひとりの時間で回復する", "新しい場ではまず様子を見る。人や音が多いと疲れやすい（INFJ・本人の答え）"],
