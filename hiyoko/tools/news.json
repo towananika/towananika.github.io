@@ -1,6 +1,13 @@
 [
 [
 "2026-11-30",
+130,
+"前のページのURL（自動で移るページ）のタブ名にも「非公式ファンサイト」と出るように",
+"Old page URLs that forward elsewhere now also say \"unofficial fan site\" in the tab title",
+"이전 페이지 URL(자동 이동 페이지)의 탭 제목에도 '비공식 팬사이트'가 표시되도록 했습니다"
+],
+[
+"2026-11-30",
 128,
 "目標ページ（管理者のみ）に「Instagram 自動データ」を追加。毎朝取り込んだフォロワー・7日の投稿数・リーチ・シェア率と、シェアが多い投稿を表示",
 "Goals page (admins only): added live Instagram data — followers, 7-day posts, reach, share rate and top shared posts, updated every morning",

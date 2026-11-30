@@ -44,7 +44,7 @@ for _p, _to in REDIRECTS.items():
     os.makedirs(os.path.join(ROOT, _p), exist_ok=True)
     open(os.path.join(ROOT, _p, "index.html"), "w", encoding="utf-8").write(
         f'<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
-        f'<meta http-equiv="refresh" content="0; url={_pre}{_to}"><title>HIYOKO SNS分析</title></head>'
+        f'<meta http-equiv="refresh" content="0; url={_pre}{_to}"><title>SNS分析 | HIYOKO 非公式ファンサイト</title></head>'
         f'<body><p><a href="{_pre}{_to}">SNS分析へ</a></p></body></html>\n')
 exists = lambda h: os.path.exists(os.path.join(ROOT, h, "index.html"))
 
