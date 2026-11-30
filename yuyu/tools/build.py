@@ -418,7 +418,7 @@ _hub = head("管理", "管理者だけが使うページ。") + GATE + """<div i
 <p style="margin-top:40px"><a href="../ja/">← YUYU にもどる</a></p>
 """
 ADMIN_JS = ('<script src="{up}posts.js?v=7"></script>\n<script src="{up}posts-data.js?v=' + DATA_V + '"></script>\n'
-            '<script type="module" src="{up}admin.js?v=17"></script>\n')
+            '<script type="module" src="{up}admin.js?v=18"></script>\n')
 page("ja-admin", "admin/", "管理 · YUYU KANNONDO", "YUYU KANNONDO の管理ページ（管理者だけ）。", _hub, crumb="管理",
      extra=ADMIN_JS.format(up=""), switch=False)
 
@@ -457,25 +457,19 @@ _acc = "\n".join(
   f'<div class="acts">{"".join(ext(u, l) for u, l in links)}</div><p class="note">{memo}</p>' +
   (f'<details><summary>プロフィール文</summary>{bio}</details>' if bio else '') + '</section>'
   for n, h, st, links, memo, bio in _sns)
-_posts = head("投稿管理", "投稿日を選んで、準備と予約をする。") + GATE + """<div id="admin-body" hidden>
-""" + MODE + """  <h2 id="days"><span id="posts-head">日付ごとの投稿</span></h2>
+_posts = head("投稿管理", "日付を選んで、上から順に準備と予約をする。") + GATE + """<div id="admin-body" hidden>
+""" + MODE + """  <h2 id="days"><span id="posts-head">投稿</span></h2>
   <p class="progress" id="posts-count"></p>
-  <details class="more-info howto"><summary>使い方</summary>
-    <p>投稿日を押す → ① 画像（絵の日はプロンプトをコピーして ChatGPT か Gemini へ）→ ② X ③ Meta（Instagram と Facebook を同時に）の順に、文を「コピー」して予約画面に貼り、予約 →「予約完了」。</p>
-    <p>日付の下の丸は X と M（Meta = Instagram・Facebook）。塗りつぶしが予約完了、オレンジの枠が次にやる日。</p>
-  </details>
   <div id="posts" class="posts"></div>
-  <h2>投稿の中身（md）</h2>
-  <p class="note" id="doc-st">—</p>
-  <div class="acts" id="md-tools">
-    <label class="btn ghost small">md を読み込む<input id="doc-file" type="file" accept=".md,text/markdown,text/plain" hidden></label>
-  </div>
-  <p class="note" id="doc-note" role="status"></p>
-  <details class="more-info howto"><summary>md とテンプレートについて</summary>
-    <p>投稿の中身はサイトに入っている md（月ごと）。追加・編集・削除はこのブラウザに残り、サイトにはまだ入らない。サイトに入れるときは「md を書き出す」で保存した md を Claude に渡す。</p>
-    <p>「テンプレート」は来月分のひな形（火・金に1本ずつ）。文を書き換えて読み込めば、そのまま投稿日が並ぶ。Claude に文だけ送って作ってもらうこともできる。</p>
-    <p>md はサイトといっしょに公開される。ログイン情報など、公開できないことは書かない。</p>
+  <details class="more-info md-box">
+    <summary>投稿の追加・md・テンプレート</summary>
+    <div class="acts" id="md-tools">
+      <label class="btn ghost small">md を読み込む<input id="doc-file" type="file" accept=".md,text/markdown,text/plain" hidden></label>
+    </div>
+    <p class="note" id="doc-st">—</p>
+    <p class="note">追加・編集・削除はこのブラウザに残る。サイトに入れるときは「md を書き出す」で保存した md を Claude に渡す。「テンプレート」は来月分のひな形（火・金に1本ずつ）。md はサイトといっしょに公開されるので、公開できないことは書かない。</p>
   </details>
+  <p class="note" id="doc-note" role="status"></p>
 </div>
 <p style="margin-top:40px"><a href="../">← 管理にもどる</a></p>
 """

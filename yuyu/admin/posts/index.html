@@ -17,27 +17,21 @@
 <main>
 <span class="label">YUYU KANNONDO</span>
 <h1>投稿管理</h1>
-<p class="lead">投稿日を選んで、準備と予約をする。</p><div id="gate" class="gate"><p>確認しています…</p></div>
+<p class="lead">日付を選んで、上から順に準備と予約をする。</p><div id="gate" class="gate"><p>確認しています…</p></div>
 <div id="admin-body" hidden>
   <p class="note mode" id="mode" role="status" hidden></p>
-  <h2 id="days"><span id="posts-head">日付ごとの投稿</span></h2>
+  <h2 id="days"><span id="posts-head">投稿</span></h2>
   <p class="progress" id="posts-count"></p>
-  <details class="more-info howto"><summary>使い方</summary>
-    <p>投稿日を押す → ① 画像（絵の日はプロンプトをコピーして ChatGPT か Gemini へ）→ ② X ③ Meta（Instagram と Facebook を同時に）の順に、文を「コピー」して予約画面に貼り、予約 →「予約完了」。</p>
-    <p>日付の下の丸は X と M（Meta = Instagram・Facebook）。塗りつぶしが予約完了、オレンジの枠が次にやる日。</p>
-  </details>
   <div id="posts" class="posts"></div>
-  <h2>投稿の中身（md）</h2>
-  <p class="note" id="doc-st">—</p>
-  <div class="acts" id="md-tools">
-    <label class="btn ghost small">md を読み込む<input id="doc-file" type="file" accept=".md,text/markdown,text/plain" hidden></label>
-  </div>
-  <p class="note" id="doc-note" role="status"></p>
-  <details class="more-info howto"><summary>md とテンプレートについて</summary>
-    <p>投稿の中身はサイトに入っている md（月ごと）。追加・編集・削除はこのブラウザに残り、サイトにはまだ入らない。サイトに入れるときは「md を書き出す」で保存した md を Claude に渡す。</p>
-    <p>「テンプレート」は来月分のひな形（火・金に1本ずつ）。文を書き換えて読み込めば、そのまま投稿日が並ぶ。Claude に文だけ送って作ってもらうこともできる。</p>
-    <p>md はサイトといっしょに公開される。ログイン情報など、公開できないことは書かない。</p>
+  <details class="more-info md-box">
+    <summary>投稿の追加・md・テンプレート</summary>
+    <div class="acts" id="md-tools">
+      <label class="btn ghost small">md を読み込む<input id="doc-file" type="file" accept=".md,text/markdown,text/plain" hidden></label>
+    </div>
+    <p class="note" id="doc-st">—</p>
+    <p class="note">追加・編集・削除はこのブラウザに残る。サイトに入れるときは「md を書き出す」で保存した md を Claude に渡す。「テンプレート」は来月分のひな形（火・金に1本ずつ）。md はサイトといっしょに公開されるので、公開できないことは書かない。</p>
   </details>
+  <p class="note" id="doc-note" role="status"></p>
 </div>
 <p style="margin-top:40px"><a href="../">← 管理にもどる</a></p>
 
@@ -46,6 +40,6 @@
 <script type="module" src="../../account.js?v=3"></script>
 <script src="../posts.js?v=7"></script>
 <script src="../posts-data.js?v=bb561bef"></script>
-<script type="module" src="../admin.js?v=17"></script>
+<script type="module" src="../admin.js?v=18"></script>
 </body>
 </html>
