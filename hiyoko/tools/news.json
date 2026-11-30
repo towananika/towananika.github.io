@@ -516,5 +516,12 @@
 "関係者向けのページを1つ足しました（一般のページの見た目は変わりません）",
 "Added one page for members (public pages are unchanged)",
 "관계자용 페이지를 하나 추가했습니다(일반 페이지는 그대로입니다)"
+],
+[
+"2026-11-30",
+125,
+"ログインした人の権限の仕組みを整理しました（上の権限は下の権限でできることを全部できる形に。一般のページの見た目は変わりません）",
+"Reorganized login roles so a higher role can do everything a lower one can (public pages are unchanged)",
+"로그인한 사람의 권한 구조를 정리했습니다(위 권한은 아래 권한이 할 수 있는 것을 모두 할 수 있게. 일반 페이지는 그대로입니다)"
 ]
 ]
