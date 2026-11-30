@@ -3,7 +3,7 @@
 言語: 英語が既定（/yuyu/）、クメール語 /yuyu/km/、中国語（簡体字）/yuyu/zh/。日本語 /yuyu/ja/ はオーナーが読むためのもの（数に入れない）。言語を足すときは LANGS と T に1つ足す。
 管理ページ /yuyu/admin/ は日本語だけ。
 """
-import json, html, pathlib
+import json, html, pathlib, re, sys, hashlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
@@ -386,30 +386,39 @@ Quiet records of temple life — rituals, the grounds, the seasons
         secs.append(f'<h2>{t["month"](int(m[5:]))} <span class="note">{t["count"].format(n=len(by_month[m]))}</span></h2><div class="table-wrap"><table><tbody>{rs}</tbody></table></div>')
     page(lang, "words/", f'{t["words_t"]} · YUYU KANNONDO', t["words_l"].format(n=len(words)), head(t["words_t"], t["words_l"].format(n=len(words))) + "\n".join(secs) + back(t), crumb=pick["words"][0])
 
-# ---------- admin（管理者だけ。中身はサーバーから。日本語だけ） ----------
-# /yuyu/admin/ は入口（投稿管理へのカードと、下書き md の登録）。/yuyu/admin/posts/ が投稿管理（投稿に要るものを1枚に）。
+# ---------- admin（管理者だけ。日本語だけ） ----------
+# /yuyu/admin/ は入口。/yuyu/admin/posts/ が投稿管理。サーバーは使わない（2026-11-30 指定）。
+# 投稿の中身は admin/data/YYYY-MM.md（投稿だけのテンプレートの形）。ビルドのときに admin/posts-data.js に入れる。
+# 月の下書きからは tools/import-draft.cjs で投稿の部分だけを取り出す。下書きの全文はリポジトリに入れない。
 # 公開リポジトリに入るので、ここに書くのは公開してよいことだけ（ログイン情報・AI表示を消す手順・他プロジェクトの話は書かない）。
 T["ja-admin"] = T["ja"]
 GATE = '<div id="gate" class="gate"><p>確認しています…</p></div>\n'
 MODE = '  <p class="note mode" id="mode" role="status" hidden></p>\n'
+NG = re.compile(r"로그인|비밀번호|담당자|nacha|토큰|코인|nft|AI\s*표시|메타데이터|password|token", re.I)
+_mds = []
+for f in sorted((ROOT / "admin" / "data").glob("*.md")):
+    txt = f.read_text(encoding="utf-8")
+    bad = NG.search(txt)
+    if bad:
+        sys.exit(f"admin/data/{f.name} に公開できない言葉があります: {bad.group(0)}")
+    _mds.append({"name": f.stem, "md": txt})
+(ROOT / "admin" / "posts-data.js").write_text(
+    "/* tools/build.py が admin/data/*.md から作る。手で直さない。 */\nwindow.YUYU_MDS = "
+    + json.dumps(_mds, ensure_ascii=False, indent=0) + ";\n", encoding="utf-8")
+DATA_V = hashlib.sha1(json.dumps(_mds, ensure_ascii=False).encode()).hexdigest()[:8]
 
-_hub = head("管理", "管理者だけが使うページ。投稿ドラフトの md を登録すると、その月の投稿を日付ごとに読み出す。") + GATE + """<div id="admin-body" hidden>
+_hub = head("管理", "管理者だけが使うページ。") + GATE + """<div id="admin-body" hidden>
 """ + MODE + """  <ul class="details">
-    <li><a href="posts/"><b>投稿管理 →</b><span id="hub-sum">日付ごとの投稿と予約。文案・画像プロンプト</span></a></li>
+    <li><a href="posts/"><b>投稿管理 →</b><span id="hub-sum">日付ごとの投稿と予約。文案・画像プロンプト。投稿の追加・編集・削除</span></a></li>
     <li><a href="accounts/"><b>SNSアカウント →</b><span>X・Instagram・Facebook・Google マップ、投稿の決まり</span></a></li>
     <li><a href="../ja/"><b>公開ページ</b><span>YUYU KANNONDO（日本語）</span></a></li>
   </ul>
-  <h2>下書き（md）</h2>
-  <div class="doc-row">
-    <div><b>投稿ドラフト</b><br><small class="note" id="doc-st">—</small></div>
-    <label class="btn ghost">下書きを登録（.md）<input id="doc-file" type="file" accept=".md,text/markdown,text/plain" hidden></label>
-  </div>
-  <p class="note" id="doc-note" role="status"></p>
-  <details id="doc-view" hidden><summary>全文を見る</summary><pre id="doc-full"></pre></details>
+  <p class="note" id="doc-st"></p>
 </div>
 <p style="margin-top:40px"><a href="../ja/">← YUYU にもどる</a></p>
 """
-ADMIN_JS = '<script src="{up}posts.js?v=4"></script>\n<script type="module" src="{up}admin.js?v=13"></script>\n'
+ADMIN_JS = ('<script src="{up}posts.js?v=5"></script>\n<script src="{up}posts-data.js?v=' + DATA_V + '"></script>\n'
+            '<script type="module" src="{up}admin.js?v=14"></script>\n')
 page("ja-admin", "admin/", "管理 · YUYU KANNONDO", "YUYU KANNONDO の管理ページ（管理者だけ）。", _hub, crumb="管理",
      extra=ADMIN_JS.format(up=""), switch=False)
 
@@ -456,11 +465,17 @@ _posts = head("投稿管理", "投稿日を選んで、準備と予約をする�
     <p>日付の下の丸は X と M（Meta = Instagram・Facebook）。塗りつぶしが予約完了、オレンジの枠が次にやる日。</p>
   </details>
   <div id="posts" class="posts"></div>
-  <div class="doc-row" style="margin-top:28px">
-    <div><b>投稿の下書き（md）</b><br><small class="note" id="doc-st">—</small></div>
-    <label class="btn ghost">md を選び直す<input id="doc-file" type="file" accept=".md,text/markdown,text/plain" hidden></label>
+  <h2>投稿の中身（md）</h2>
+  <p class="note" id="doc-st">—</p>
+  <div class="acts" id="md-tools">
+    <label class="btn ghost small">md を読み込む<input id="doc-file" type="file" accept=".md,text/markdown,text/plain" hidden></label>
   </div>
   <p class="note" id="doc-note" role="status"></p>
+  <details class="more-info howto"><summary>md とテンプレートについて</summary>
+    <p>投稿の中身はサイトに入っている md（月ごと）。追加・編集・削除はこのブラウザに残り、サイトにはまだ入らない。サイトに入れるときは「md を書き出す」で保存した md を Claude に渡す。</p>
+    <p>「テンプレート」は来月分のひな形（火・金に1本ずつ）。文を書き換えて読み込めば、そのまま投稿日が並ぶ。Claude に文だけ送って作ってもらうこともできる。</p>
+    <p>md はサイトといっしょに公開される。ログイン情報など、公開できないことは書かない。</p>
+  </details>
 </div>
 <p style="margin-top:40px"><a href="../">← 管理にもどる</a></p>
 """

@@ -17,28 +17,23 @@
 <main>
 <span class="label">YUYU KANNONDO</span>
 <h1>管理</h1>
-<p class="lead">管理者だけが使うページ。投稿ドラフトの md を登録すると、その月の投稿を日付ごとに読み出す。</p><div id="gate" class="gate"><p>確認しています…</p></div>
+<p class="lead">管理者だけが使うページ。</p><div id="gate" class="gate"><p>確認しています…</p></div>
 <div id="admin-body" hidden>
   <p class="note mode" id="mode" role="status" hidden></p>
   <ul class="details">
-    <li><a href="posts/"><b>投稿管理 →</b><span id="hub-sum">日付ごとの投稿と予約。文案・画像プロンプト</span></a></li>
+    <li><a href="posts/"><b>投稿管理 →</b><span id="hub-sum">日付ごとの投稿と予約。文案・画像プロンプト。投稿の追加・編集・削除</span></a></li>
     <li><a href="accounts/"><b>SNSアカウント →</b><span>X・Instagram・Facebook・Google マップ、投稿の決まり</span></a></li>
     <li><a href="../ja/"><b>公開ページ</b><span>YUYU KANNONDO（日本語）</span></a></li>
   </ul>
-  <h2>下書き（md）</h2>
-  <div class="doc-row">
-    <div><b>投稿ドラフト</b><br><small class="note" id="doc-st">—</small></div>
-    <label class="btn ghost">下書きを登録（.md）<input id="doc-file" type="file" accept=".md,text/markdown,text/plain" hidden></label>
-  </div>
-  <p class="note" id="doc-note" role="status"></p>
-  <details id="doc-view" hidden><summary>全文を見る</summary><pre id="doc-full"></pre></details>
+  <p class="note" id="doc-st"></p>
 </div>
 <p style="margin-top:40px"><a href="../ja/">← YUYU にもどる</a></p>
 
 </main>
 <footer><span>YUYU KANNONDO · 游遊觀音堂</span><span>#yuyukannondo</span></footer>
 <script type="module" src="../account.js?v=3"></script>
-<script src="posts.js?v=4"></script>
-<script type="module" src="admin.js?v=13"></script>
+<script src="posts.js?v=5"></script>
+<script src="posts-data.js?v=a6788d43"></script>
+<script type="module" src="admin.js?v=14"></script>
 </body>
 </html>

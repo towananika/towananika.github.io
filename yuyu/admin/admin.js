@@ -1,29 +1,26 @@
-/* YUYU 管理ページ（管理者だけ）。投稿ドラフトの md をサーバー（hibiki-sync の /yuyu/*、hibiki/worker/yuyu.js）に置き、
-   そこから「📋 ○월 게시 목록」と「○월 스타일화 프롬프트」を読み出して、日付ごとの作業（画像 → X → Instagram → Facebook）に並べる。
-   ページは2枚: /yuyu/admin/（入口と md の登録。#doc-file がある）と /yuyu/admin/posts/（投稿管理。#posts がある）。同じこのファイルで、ある要素だけ描く。
-   中身はリポジトリに置かない。画面の出しわけは見た目だけで、判定はサーバー。
-   サーバーに /yuyu/ がまだ無いとき（つながらない・知らない道）は「この端末だけ」で動く: md と予約完了はこのブラウザの localStorage。 */
+/* YUYU 管理ページ（管理者だけ）。サーバーは使わない（2026-11-30 指定）。
+   投稿の中身はサイトに入っている md（admin/data/YYYY-MM.md → tools/build.py が posts-data.js の window.YUYU_MDS に入れる）。
+   そこから「📋 ○월 게시 목록」と「○월 스타일화 프롬프트」を読み出して、日付ごとの作業（画像 → X → Meta）に並べる。
+   投稿の追加・編集・削除はこのブラウザ（localStorage）に残し、「md を書き出す」でテンプレートの形の md にして渡す。
+   ページは3枚（/yuyu/admin/、posts/、accounts/）。同じこのファイルで、ページにある要素だけ描く。
+   ログインは見た目のためだけ。中身は公開リポジトリにあるので、公開してよいことだけを入れる。 */
 import '/triathlon/login/auth.js?v=0.28';
-const API = 'https://hibiki-sync.jaykim-can.workers.dev/yuyu/';
 const gate = document.getElementById('gate'), body = document.getElementById('admin-body');
-const MSG = { forbidden: '管理者の権限がありません', too_big: 'ファイルが大きすぎます（900KBまで）', login: 'ログインし直してください', bad: '読み込めない形です', origin: 'このページからは使えません', net: 'つながりませんでした' };
-const DENY = ['forbidden', 'login', 'origin'];
 const $ = id => document.getElementById(id);
-const err = e => MSG[e] || e || 'エラー';
 const LS_MD = 'yuyu-admin-md', LS_MARKS = 'yuyu-admin-marks';
-let shown = null, LOCAL = false, MD = '', MARKS = {};
+const SITE = (window.YUYU_MDS || []).slice(-1)[0] || null;   // サイトに入っている md（いちばん新しい月）
+let shown = null, MD = '', MARKS = {}, EDITED = null;  // EDITED: このブラウザで編集した md（{ md, at, base }）
 let sel = null;  // 投稿管理で選んでいる日（2026-12-4 の形）
+let editing = null;  // 編集中の投稿（'new' か 2026-12-4 の形）
+let askDel = false;
 
 function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function say(html) { gate.innerHTML = html; gate.hidden = false; body.hidden = true; }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function btn(text, cls, onclick) { const b = el('button', cls || 'btn small', text); b.type = 'button'; if (onclick) b.onclick = onclick; return b; }
 function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }
-async function call(action, data) {
-  const tk = await window.triToken();
-  const r = await fetch(API + action, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify(data || {}) });
-  return r.json().catch(() => ({ error: 'http' + r.status }));
-}
+function lsDel(k) { try { localStorage.removeItem(k); } catch { /* なにもしない */ } }
 function loginView(text) {
   say(`<p>${text}</p><button type="button" class="btn" data-login>Googleでログイン</button>`);
   gate.querySelector('[data-login]').onclick = () => window.triLogin('google').catch(() => loginView('ログインできませんでした。もう一度お試しください。'));
@@ -59,14 +56,9 @@ function copyBtn(text, label = 'コピー') {
 function quote(text, lang = 'en') { const q = el('blockquote', null, text); q.lang = lang; return q; }
 
 async function setMark(key, on) {
-  if (LOCAL) {
-    if (on) MARKS[key] = Date.now(); else delete MARKS[key];
-    if (!lsSet(LS_MARKS, JSON.stringify(MARKS))) return 'このブラウザに保存できません';
-    return null;
-  }
-  const o = await call('mark', { key, on }).catch(() => ({ error: 'net' }));
-  if (o.error) return err(o.error);
-  MARKS = o.marks || {}; return null;
+  if (on) MARKS[key] = Date.now(); else delete MARKS[key];
+  if (!lsSet(LS_MARKS, JSON.stringify(MARKS))) return 'このブラウザに保存できません';
+  return null;
 }
 const hm = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
@@ -145,7 +137,7 @@ function snsStep(i, sn, text, prevText, id) {
 }
 
 function summary(year, posts) {
-  if (!posts.length) return MD ? 'md に投稿の一覧が見つかりません' : 'まだ md が登録されていません（下で登録）';
+  if (!posts.length) return '投稿がまだありません';
   const done = p => SNS.every(s => isOn(`${year}-${p.month}-${p.day}`, s));
   const next = posts.find(p => !done(p)), n = posts.filter(done).length;
   return `${posts[0].month}月 ${posts.length}本 · 予約済み ${n}本` + (next ? ` · 次は ${next.month}/${next.day}（${DOW[next.dow] || next.dow}）` : ' · すべて予約完了');
@@ -158,15 +150,13 @@ function drawPosts() {
   if (!box) return;
   box.replaceChildren();
   if (!posts.length) {
-    // md がまだ無い（この端末モードでこのブラウザに未登録、など）ときも、カレンダーの枠と登録ボタンを出す
     head.textContent = '日付ごとの投稿'; count.textContent = '';
+    if (editing) { box.append(editor(null)); return; }
     const msg = el('div', 'gate need-md');
-    msg.innerHTML = MD ? '<p>登録した md に「📋 ○월 게시 목록」が見つかりません。別の md を選んでください。</p>'
-      : `<p><b>投稿の下書き（md）がまだこの${LOCAL ? 'ブラウザ' : 'サーバー'}にありません。</b>md を選ぶと、投稿日が並びます。</p>`;
-    const pick = el('button', 'btn', '下書きの md を選ぶ'); pick.type = 'button';
-    pick.onclick = () => $('doc-file').click();
-    msg.append(pick);
-    box.append(msg);
+    msg.innerHTML = MD ? '<p>md に「📋 ○월 게시 목록」が見つかりません。</p>' : '<p><b>投稿がまだありません。</b>「＋ 投稿を追加」か、テンプレートを読み込んでください。</p>';
+    const row = el('div', 'acts');
+    row.append(btn('＋ 投稿を追加', 'btn', () => { editing = 'new'; drawPosts(); }), btn('md を読み込む', 'btn ghost', () => $('doc-file').click()));
+    msg.append(row); box.append(msg);
     return;
   }
   head.textContent = `日付ごとの投稿（${month}月 · ${posts.length}本）`;
@@ -191,10 +181,11 @@ function drawPosts() {
     c.append(el('b', null, `${p.month}/${p.day}`), el('span', 'day-w', `${DOW[p.dow] || p.dow} · ${p.kind === 'art' ? '絵' : '写真'}`));
     const dots = el('span', 'dots'); for (const s of SNS) dots.append(el('i', isOn(base(p), s) ? 'on' : '', s.dot));
     c.append(dots);
-    c.onclick = () => { sel = base(p); history.replaceState(null, '', `#${p.month}-${p.day}`); drawPosts(); $('day').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    c.onclick = () => { editing = null; askDel = false; sel = base(p); history.replaceState(null, '', `#${p.month}-${p.day}`); drawPosts(); $('day').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     list.append(c);
   }
   box.append(list);
+  if (editing) { box.append(editor(editing === 'new' ? null : cur)); return; }
 
   // 選んだ日の作業
   const p = cur, n = doneN(p), all = n === SNS.length, id = base(p), i = posts.indexOf(p);
@@ -211,8 +202,12 @@ function drawPosts() {
     + (p.star ? `<span class="pill wait">${esc(STAR[p.star] || p.star)}</span>` : '')
     + `<span class="pill${all ? ' ok' : ''}">予約 ${n}/${SNS.length}${all ? ' ✓' : ''}</span>`;
   const nav = el('span', 'day-nav'); nav.append(prev, nxt);
+  const ed = el('div', 'acts edit-row');
+  ed.append(btn('編集', 'btn ghost small', () => { editing = id; askDel = false; drawPosts(); }));
+  if (!askDel) ed.append(btn('削除', 'btn ghost small danger', () => { askDel = true; drawPosts(); }));
+  else ed.append(el('span', 'note', `${p.month}/${p.day} の投稿を消します。`), btn('削除する', 'btn small danger', () => { askDel = false; removePost(p); }), btn('やめる', 'btn ghost small', () => { askDel = false; drawPosts(); }));
   top.append(pills, nav);
-  card.append(top);
+  card.append(top, ed);
   const inner = el('div', 'post-in');
   inner.append(imageStep(p));
   const texts = { x: p.same ? (p.ig || p.x) : p.x, meta: p.ig };
@@ -226,16 +221,118 @@ function drawPosts() {
   box.append(card);
 }
 
-function drawDoc(d) {
-  if ($('doc-st')) {
-    $('doc-st').textContent = d ? `${d.title || '投稿ドラフト'} · 更新 ${new Date(d.at).toLocaleString('ja-JP')}${LOCAL ? '（この端末）' : ''}` : 'まだ登録されていません';
-    if ($('doc-full')) $('doc-full').textContent = d ? d.md : '';
-    if ($('doc-view')) $('doc-view').hidden = !d;
+/* ---------- 投稿の追加・編集・削除（このブラウザに残す） ---------- */
+const FOOT = '\n\nMay your day be a peaceful one.\n#yuyukannondo';
+const data = () => window.YuyuPosts.parsePosts(MD);
+const ymOf = d => d.month ? { y: d.year, m: +d.month } : (() => { const t = new Date(); t.setMonth(t.getMonth() + 1); return { y: t.getFullYear(), m: t.getMonth() + 1 }; })();
+function save(d, note) {
+  const { y, m } = ymOf(d);
+  const md = window.YuyuPosts.toMd({ year: y, month: m, posts: d.posts });
+  EDITED = { md, at: Date.now(), base: SITE ? SITE.name : '' };
+  if (!lsSet(LS_MD, JSON.stringify(EDITED))) { if ($('doc-note')) $('doc-note').textContent = 'このブラウザに保存できませんでした'; }
+  else if ($('doc-note')) $('doc-note').textContent = note || '';
+  MD = md; drawDoc();
+}
+function removePost(p) {
+  const d = data();
+  d.posts = d.posts.filter(q => !(q.month === p.month && q.day === p.day));
+  sel = null; history.replaceState(null, '', location.pathname);
+  save(d, `${p.month}/${p.day} を削除しました（このブラウザ）`);
+}
+function field(label, input, hint) {
+  const w = el('label', 'field'); w.append(el('span', 'label', label), input);
+  if (hint) w.append(el('small', 'note', hint));
+  return w;
+}
+function editor(p) {
+  const d = data(), { y, m } = ymOf(d), isNew = !p;
+  const last = new Date(y, m, 0).getDate(), mm = String(m).padStart(2, '0');
+  // 新しい投稿の日: 最後の投稿の次の火・金（無ければ1日）
+  let day = 1;
+  if (isNew && d.posts.length) {
+    day = d.posts[d.posts.length - 1].day + 1;
+    while (day < last && ![2, 5].includes(new Date(y, m - 1, day).getDay())) day++;
+    day = Math.min(day, last);
   }
-  MD = d ? d.md : '';
+  const src = p || { month: m, day, head: 'X · IG · FB', image: '📸', kind: 'photo', x: FOOT.trim(), ig: FOOT.trim(), same: false, prompt: null };
+  const f = el('form', 'post editor'); f.noValidate = true;
+  f.append(el('h3', null, isNew ? '投稿を追加' : `${src.month}/${src.day} を編集`));
+  const date = el('input'); date.type = 'date'; date.required = true;
+  date.min = `${y}-${mm}-01`; date.max = `${y}-${mm}-${last}`; date.value = `${y}-${mm}-${String(src.day).padStart(2, '0')}`;
+  const kind = el('select'); kind.innerHTML = '<option value="photo">写真をそのまま</option><option value="art">絵（写真から生成）</option>'; kind.value = src.kind || 'photo';
+  const img = el('input'); img.type = 'text'; img.value = String(src.image || '').replace(/^[📸🎨]\s*/u, '');
+  img.placeholder = '例: 6771 (연못 — 왼쪽 위 차량은 잘라내기) → `사진원본_20260724/DSC06771.JPG`';
+  const star = el('input'); star.type = 'text'; star.value = src.star || ''; star.placeholder = '例: 절기、연말（無ければ空）';
+  const ta = (v, rows) => { const t = el('textarea'); t.rows = rows || 5; t.value = v || ''; t.lang = 'en'; return t; };
+  const tx = ta(src.same ? '' : src.x), tig = ta(src.same ? (src.ig || src.x) : src.ig);
+  const same = el('input'); same.type = 'checkbox'; same.checked = !!src.same;
+  const sameL = el('label', 'check'); sameL.append(same, document.createTextNode(' X も Meta と同じ文にする'));
+  const pr = src.prompt || {};
+  const style = el('input'); style.type = 'text'; style.value = pr.style || ''; style.placeholder = '例: 구아슈、수채、목탄';
+  const source = el('input'); source.type = 'text'; source.value = pr.source && pr.source !== '-' ? pr.source : ''; source.placeholder = '原本のファイル名（例: DSC06774.JPG）';
+  const pnote = el('input'); pnote.type = 'text'; pnote.value = pr.note || ''; pnote.placeholder = 'メモ（例: 흰 꽃）';
+  const ptext = ta(pr.text, 6);
+  const xWrap = field('X の文', tx);
+  const artBox = el('fieldset', 'art-box'); artBox.append(el('legend', null, '絵のプロンプト'), field('画風', style), field('原本', source), field('メモ', pnote), field('プロンプト', ptext, '英語。最後に「No text, no watermark…」などを入れる。'));
+  const sync = () => { xWrap.hidden = same.checked; artBox.hidden = kind.value !== 'art'; };
+  same.onchange = sync; kind.onchange = sync; sync();
+  const msg = el('p', 'note err', ''); msg.setAttribute('role', 'alert');
+  f.append(field('投稿日', date, `${m}月の中で。曜日は自動`), field('画像', kind), field('画像のメモ・ファイル名', img, 'ファイル名は ` で囲むと、案内に出ます'),
+    field('印（任意）', star), xWrap, sameL, field('Instagram・Facebook の文', tig), artBox, msg);
+  const row = el('div', 'acts');
+  row.append(btn(isNew ? '追加する' : '保存する', 'btn'), btn('やめる', 'btn ghost', () => { editing = null; drawPosts(); }));
+  row.firstChild.type = 'submit';
+  f.append(row);
+  f.onsubmit = ev => {
+    ev.preventDefault();
+    const v = date.value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!v || +v[1] !== y || +v[2] !== m) { msg.textContent = `${m}月の日付を選んでください`; return; }
+    const nd = +v[3];
+    if (d.posts.some(q => q.day === nd && (isNew || q.day !== src.day))) { msg.textContent = `${m}/${nd} にはもう投稿があります`; return; }
+    const meta = tig.value.trim(), xt = same.checked ? '' : tx.value.trim();
+    if (!meta || (!same.checked && !xt)) { msg.textContent = '文を入れてください'; return; }
+    if (kind.value === 'art' && !ptext.value.trim()) { msg.textContent = '絵の日はプロンプトを入れてください'; return; }
+    const head = 'X · IG · FB' + (star.value.trim() ? ' ★' + star.value.trim().replace(/^★/, '') : '');
+    const np = { month: m, day: nd, head, image: (kind.value === 'art' ? '🎨 ' : '📸 ') + img.value.trim(), kind: kind.value, x: xt, ig: meta, same: same.checked,
+      prompt: kind.value === 'art' ? { style: style.value.trim(), source: source.value.trim(), note: pnote.value.trim(), text: ptext.value.trim() } : null };
+    d.posts = d.posts.filter(q => isNew || q.day !== src.day).concat(np);
+    editing = null; sel = `${y}-${m}-${nd}`; history.replaceState(null, '', `#${m}-${nd}`);
+    save(d, `${m}/${nd} を${isNew ? '追加' : '保存'}しました（このブラウザ）。サイトに入れるには「md を書き出す」`);
+  };
+  return f;
+}
+
+function download(name, text) {
+  const a = el('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/markdown;charset=utf-8' })); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function drawTools() {
+  const t = $('md-tools'); if (!t) return;
+  for (const b of t.querySelectorAll('[data-gen]')) b.remove();
+  const add = (b) => { b.dataset.gen = '1'; t.append(b); };
+  const d = data(), { y, m } = ymOf(d), name = `${y}-${String(m).padStart(2, '0')}`;
+  if (MD) add(btn('md を書き出す', 'btn small', () => download(`yuyu-${name}.md`, MD)));
+  if (MD) { const c = copyBtn(MD, 'md をコピー'); c.className = 'btn ghost small'; add(c); }
+  const nx = new Date(y, m, 1), nn = `${nx.getFullYear()}-${String(nx.getMonth() + 1).padStart(2, '0')}`;
+  add(btn(`テンプレート（${nx.getMonth() + 1}月）`, 'btn ghost small', () => download(`yuyu-${nn}.md`, window.YuyuPosts.template(nx.getFullYear(), nx.getMonth() + 1))));
+  if (EDITED && SITE) add(btn('編集をやめてサイトの md に戻す', 'btn ghost small danger', () => {
+    lsDel(LS_MD); EDITED = null; MD = SITE.md; editing = null; if ($('doc-note')) $('doc-note').textContent = 'サイトの md に戻しました'; drawDoc();
+  }));
+  const add2 = $('add-post');
+  if (!add2 && $('posts-count')) {
+    const b = btn('＋ 投稿を追加', 'btn small', () => { editing = 'new'; askDel = false; drawPosts(); $('posts').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    b.id = 'add-post'; $('posts-count').after(b);
+  }
+}
+
+function drawDoc() {
+  const st = $('doc-st');
+  if (st) st.textContent = EDITED
+    ? `このブラウザで編集中（${new Date(EDITED.at).toLocaleString('ja-JP')}）。まだサイトには入っていません`
+    : SITE ? `サイトに入っている md（${SITE.name}）` : 'サイトに md がまだありません';
+  drawTools();
   drawPosts();
 }
-const titleOf = md => ((md.match(/^#\s+(.+)$/m) || [])[1] || '投稿ドラフト').trim().slice(0, 120);
 
 for (const b of document.querySelectorAll('[data-copy]')) {
   const q = b.closest('.copyable').querySelector('blockquote');
@@ -244,51 +341,38 @@ for (const b of document.querySelectorAll('[data-copy]')) {
 
 if ($('doc-file')) $('doc-file').addEventListener('change', async ev => {
   const f = ev.target.files[0]; if (!f) return;
-  const note = $('doc-note') || {}; note.textContent = '登録しています…';
   try {
-    const md = await f.text();
-    if (LOCAL) {
-      const d = { md, title: titleOf(md), at: Date.now() };
-      if (!lsSet(LS_MD, JSON.stringify(d))) { note.textContent = 'このブラウザに保存できませんでした'; return; }
-      note.textContent = 'この端末に登録しました'; drawDoc(d); return;
-    }
-    const o = await call('put', { id: 'draft', md });
-    if (o.error) { note.textContent = err(o.error); return; }
-    note.textContent = '登録しました';
-    drawDoc({ md, title: o.title, at: o.at });
-  } catch { note.textContent = '登録できませんでした'; }
+    const md = await f.text(), d = window.YuyuPosts.parsePosts(md);
+    if (!d.posts.length) { $('doc-note').textContent = '「## 📋 ○월 게시 목록」が見つかりません（テンプレートの形で）'; return; }
+    // 月の下書きを読み込んでも、残すのは投稿の部分だけ
+    editing = null; sel = null; history.replaceState(null, '', location.pathname);
+    save(d, `${d.month}月 ${d.posts.length}本を読み込みました（このブラウザ）`);
+  } catch { $('doc-note').textContent = '読み込めませんでした'; }
   finally { ev.target.value = ''; }
 });
 
-function goLocal() {
-  LOCAL = true;
+function start() {
   try { MARKS = JSON.parse(lsGet(LS_MARKS) || '{}') || {}; } catch { MARKS = {}; }
-  let d = null; try { d = JSON.parse(lsGet(LS_MD) || 'null'); } catch { d = null; }
-  const m = $('mode') || {};
-  m.textContent = 'この端末だけで使っています（md と予約完了はこのブラウザに保存）';
-  m.title = 'サーバーの準備がまだのため。ほかの端末には出ません。';
-  m.hidden = false;
-  drawDoc(d && d.md ? d : null);
+  try { EDITED = JSON.parse(lsGet(LS_MD) || 'null'); } catch { EDITED = null; }
+  // 前のしくみで登録した月の下書き全文が残っていたら、投稿の部分だけにする
+  if (EDITED && EDITED.md && !/^# YUYU KANNONDO 게시물/m.test(EDITED.md)) {
+    const d = window.YuyuPosts.parsePosts(EDITED.md);
+    // サイトに同じ月が入っていれば、そちらを使う（古い下書きは捨てる）
+    if (!d.posts.length || (SITE && SITE.name === `${d.year}-${String(d.month).padStart(2, '0')}`)) { lsDel(LS_MD); EDITED = null; }
+    else { EDITED = { md: window.YuyuPosts.toMd(d), at: EDITED.at || Date.now(), base: '' }; lsSet(LS_MD, JSON.stringify(EDITED)); }
+  }
+  if (!(EDITED && EDITED.md)) EDITED = null;
+  MD = EDITED ? EDITED.md : SITE ? SITE.md : '';
+  if ($('mode')) $('mode').hidden = true;
+  drawDoc();
   gate.hidden = true; body.hidden = false;
 }
 
-async function on(u) {
+function on(u) {
   if (!u) { shown = null; loginView('管理者だけが見られるページです。ログインしてください。'); return; }
   if (shown === u.email) return;
-  say('<p>確認しています…</p>');
-  let o;
-  try { o = await call('doc', { id: 'draft' }); } catch { o = { error: 'net' }; }
-  if (o.error && DENY.includes(o.error)) {
-    say(`<p>${esc(u.email)}：${esc(err(o.error))}</p><button type="button" class="btn ghost" data-logout>別のアカウントでログイン</button>`);
-    const lo = gate.querySelector('[data-logout]'); if (lo) lo.onclick = () => window.triLogout && window.triLogout();
-    return;
-  }
   shown = u.email;
-  if (o.error && o.error !== 'none') { goLocal(); return; }
-  LOCAL = false; if ($('mode')) $('mode').hidden = true;
-  MARKS = o.marks || {};
-  drawDoc(o.error ? null : o);
-  gate.hidden = true; body.hidden = false;
+  start();
 }
 document.addEventListener('tri-user', e => on(e.detail));
 if (window.TRI_USER !== undefined) on(window.TRI_USER);
