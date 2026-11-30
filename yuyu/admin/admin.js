@@ -33,12 +33,13 @@ const STAR = { '절기': '節気', '연말': '年末', '명절': '祭日' };
 const STYLE = { '구아슈': 'ガッシュ（不透明水彩）', '청화': '染付（青い顔料の磁器絵）', '목탄': '木炭', '리소그래프': 'リソグラフ', '파스텔': 'パステル', '색연필': '色鉛筆', '수채': '水彩', '유화': '油絵', '연필': '鉛筆', '목판화': '木版画', '수묵': '水墨', '자수': '刺繍', '점묘': '点描', '동판화': '銅版画' };
 const styleName = s => STYLE[s.replace(/\(.*$/, '').replace(/화$/, '').trim()] || STYLE[s.replace(/\(.*$/, '').trim()] || s;
 
-/* SNS ごとの「開く」先（予約の画面） */
+/* 予約の単位。Instagram と Facebook は Meta で同時に予約するので1つ（2026-11-30 指定）。
+   サーバーの印は前と同じく x・ig・fb ごと（Meta の「予約完了」で ig と fb の両方を付ける） */
 const SNS = [
-  { k: 'x', name: 'X', open: 'https://x.com/compose/post', openText: 'X を開く' },
-  { k: 'ig', name: 'Instagram', open: 'https://business.facebook.com/latest/composer', openText: 'Meta で開く' },
-  { k: 'fb', name: 'Facebook', open: 'https://business.facebook.com/latest/composer', openText: 'Meta で開く' },
+  { k: 'x', name: 'X', dot: 'X', keys: ['x'] },
+  { k: 'meta', name: 'Instagram · Facebook（Meta）', dot: 'M', keys: ['ig', 'fb'] },
 ];
+const isOn = (id, sn) => sn.keys.every(k => MARKS[`${id}:${k}`]);
 
 function copyBtn(text, label = 'コピー') {
   const b = el('button', 'btn small', label); b.type = 'button';
@@ -121,32 +122,33 @@ function imageStep(p) {
   return s;
 }
 
-function snsStep(i, sn, text, prevText, key) {
-  const on = !!MARKS[key];
+function snsStep(i, sn, text, prevText, id) {
+  const on = isOn(id, sn);
   const s = step(String(i), sn.name); s.classList.toggle('booked', on);
   const row = el('div', 'acts');
   row.append(copyBtn(text));
-  const a = el('a', 'btn ghost small', sn.openText); a.href = sn.open; a.target = '_blank'; a.rel = 'noopener'; row.append(a);
-  const b = el('button', 'btn small book' + (on ? ' on' : ' ghost'), on ? `✓ 予約完了 ${hm(MARKS[key])}` : '予約完了にする'); b.type = 'button';
+  const b = el('button', 'btn small book' + (on ? ' on' : ' ghost'), on ? `✓ 予約完了 ${hm(MARKS[`${id}:${sn.keys[0]}`])}` : '予約完了にする'); b.type = 'button';
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
   if (on) b.title = '押すと取り消し';
   b.onclick = async () => {
     b.disabled = true;
-    const e = await setMark(key, !on);
-    if (e) { b.disabled = false; b.textContent = e; return; }
+    for (const k of sn.keys) {
+      const e = await setMark(`${id}:${k}`, !on);
+      if (e) { b.disabled = false; b.textContent = e; return; }
+    }
     drawPosts();
   };
   row.append(b); s.append(row);
-  if (text === prevText) s.append(el('p', 'note same', 'ひとつ前と同じ文'));
+  if (text === prevText) s.append(el('p', 'note same', 'X と同じ文'));
   else s.append(quote(text));
   return s;
 }
 
 function summary(year, posts) {
   if (!posts.length) return MD ? 'md に投稿の一覧が見つかりません' : 'まだ md が登録されていません（下で登録）';
-  const done = p => SNS.every(s => MARKS[`${year}-${p.month}-${p.day}:${s.k}`]);
+  const done = p => SNS.every(s => isOn(`${year}-${p.month}-${p.day}`, s));
   const next = posts.find(p => !done(p)), n = posts.filter(done).length;
-  return `${posts[0].month}月 ${posts.length}本 · 3つとも予約済み ${n}本` + (next ? ` · 次は ${next.month}/${next.day}（${DOW[next.dow] || next.dow}）` : ' · すべて予約完了');
+  return `${posts[0].month}月 ${posts.length}本 · 予約済み ${n}本` + (next ? ` · 次は ${next.month}/${next.day}（${DOW[next.dow] || next.dow}）` : ' · すべて予約完了');
 }
 
 function drawPosts() {
@@ -170,14 +172,14 @@ function drawPosts() {
   head.textContent = `日付ごとの投稿（${month}月 · ${posts.length}本）`;
   const now = new Date(), today = (now.getMonth() + 1) * 100 + now.getDate();
   const base = p => `${year}-${p.month}-${p.day}`;
-  const doneN = p => SNS.filter(s => MARKS[`${base(p)}:${s.k}`]).length;
+  const doneN = p => SNS.filter(s => isOn(base(p), s)).length;
   const next = posts.find(p => doneN(p) < SNS.length);
   // 選んだ日: URL の #12-4 → 前に選んだ日 → 次にやる日 → 最初の日
   const fromHash = posts.find(p => location.hash === `#${p.month}-${p.day}`);
   let cur = fromHash || posts.find(p => base(p) === sel) || next || posts[0];
   sel = base(cur);
   const marks = posts.reduce((a, p) => a + doneN(p), 0), full = posts.filter(p => doneN(p) === SNS.length).length;
-  count.textContent = `予約完了 ${marks} / ${posts.length * SNS.length}（3つとも済んだ日 ${full} / ${posts.length}）` + (next ? `。次は ${next.month}/${next.day}（${DOW[next.dow] || next.dow}）` : '。今月はすべて予約完了');
+  count.textContent = `予約完了 ${marks} / ${posts.length * SNS.length}（両方済んだ日 ${full} / ${posts.length}）` + (next ? `。次は ${next.month}/${next.day}（${DOW[next.dow] || next.dow}）` : '。今月はすべて予約完了');
 
   // 投稿日の一覧（月に10本ほどなので、カレンダーでなく日付のボタンを並べる）。X・I・F の丸が予約の状態
   const list = el('div', 'days'); list.setAttribute('aria-label', '投稿日');
@@ -187,7 +189,7 @@ function drawPosts() {
     c.type = 'button'; c.setAttribute('aria-pressed', p === cur ? 'true' : 'false');
     c.setAttribute('aria-label', `${p.month}/${p.day} ${p.kind === 'art' ? '絵' : '写真'} 予約 ${n}/${SNS.length}`);
     c.append(el('b', null, `${p.month}/${p.day}`), el('span', 'day-w', `${DOW[p.dow] || p.dow} · ${p.kind === 'art' ? '絵' : '写真'}`));
-    const dots = el('span', 'dots'); for (const s of SNS) dots.append(el('i', MARKS[`${base(p)}:${s.k}`] ? 'on' : '', s.name[0]));
+    const dots = el('span', 'dots'); for (const s of SNS) dots.append(el('i', isOn(base(p), s) ? 'on' : '', s.dot));
     c.append(dots);
     c.onclick = () => { sel = base(p); history.replaceState(null, '', `#${p.month}-${p.day}`); drawPosts(); $('day').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     list.append(c);
@@ -213,9 +215,9 @@ function drawPosts() {
   card.append(top);
   const inner = el('div', 'post-in');
   inner.append(imageStep(p));
-  const texts = { x: p.same ? (p.ig || p.x) : p.x, ig: p.ig, fb: p.ig };
+  const texts = { x: p.same ? (p.ig || p.x) : p.x, meta: p.ig };
   let before = null;
-  SNS.forEach((sn, k) => { inner.append(snsStep(k + 2, sn, texts[sn.k], before, `${id}:${sn.k}`)); before = texts[sn.k]; });
+  SNS.forEach((sn, k) => { inner.append(snsStep(k + 2, sn, texts[sn.k], before, id)); before = texts[sn.k]; });
   if (all && p !== next && next) {
     const go2 = el('button', 'btn', `この日は完了。次にやる日（${next.month}/${next.day}）へ →`); go2.type = 'button'; go2.onclick = () => go(next, true);
     inner.append(go2);
