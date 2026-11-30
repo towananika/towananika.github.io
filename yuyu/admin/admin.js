@@ -29,7 +29,6 @@ function loginView(text) {
   gate.querySelector('[data-login]').onclick = () => window.triLogin('google').catch(() => loginView('ログインできませんでした。もう一度お試しください。'));
 }
 const DOW = { '일': '日', '월': '月', '화': '火', '수': '水', '목': '木', '금': '金', '토': '土' };
-const STAR = { '절기': '節気', '연말': '年末', '명절': '祭日' };
 const STYLE = { '편집': '写真の編集', '구아슈': 'ガッシュ（不透明水彩）', '청화': '染付（青い顔料の磁器絵）', '목탄': '木炭', '리소그래프': 'リソグラフ', '파스텔': 'パステル', '색연필': '色鉛筆', '수채': '水彩', '유화': '油絵', '연필': '鉛筆', '목판화': '木版画', '수묵': '水墨', '자수': '刺繍', '점묘': '点描', '동판화': '銅版画' };
 const styleName = s => STYLE[s.replace(/\(.*$/, '').replace(/화$/, '').trim()] || STYLE[s.replace(/\(.*$/, '').trim()] || s;
 
@@ -37,7 +36,7 @@ const styleName = s => STYLE[s.replace(/\(.*$/, '').replace(/화$/, '').trim()] 
    サーバーの印は前と同じく x・ig・fb ごと（Meta の「予約完了」で ig と fb の両方を付ける） */
 const SNS = [
   { k: 'x', name: 'X', dot: 'X', keys: ['x'] },
-  { k: 'meta', name: 'Instagram · Facebook（Meta）', dot: 'M', keys: ['ig', 'fb'] },
+  { k: 'meta', name: 'Instagram · Facebook', dot: 'M', keys: ['ig', 'fb'] },
 ];
 const isOn = (id, sn) => sn.keys.every(k => MARKS[`${id}:${k}`]);
 
@@ -73,7 +72,6 @@ function step(n, title) {
 // 予約の時刻（md は韓国時間）。カンボジアは2時間前
 const hhmm = t => { const m = String(t || '09:00').match(/^(\d{1,2}):(\d{2})$/) || [0, 9, '00']; return [+m[1], m[2]]; };
 const kst = p => { const [h, m] = hhmm(p.time); return `${h}:${m}`; };
-const khm = p => { const [h, m] = hhmm(p.time); return `${(h + 22) % 24}:${m}`; };
 const base1 = f => f.split('/').pop();
 const pad = n => String(n).padStart(2, '0');
 // PC の画像フォルダ（ピクチャ\YUYU_KANNONDO\YUYU_<月>월_게시용\<MMDD>_…）
@@ -107,7 +105,7 @@ function imageWork(p) {
   }
   if (pr && /사람/.test(pr.note)) main.push('⚠ 原本に人が写っている。先に切り取ってから絵にする（プロンプトのとおり）');
   if (crop && !pr) main.push('⚠ 投稿の前に切り取りが必要');
-  if (pr) more.unshift('原本の写真を添付してから、プロンプトを貼る');
+  if (pr) more.unshift('原本の写真を添付してから、プロンプトを貼る。仕上がりは正方形 1080 × 1080');
   more.push(`PC: ${pcDir(p)}`);
   if (memo) more.push(`md のメモ: ${memo}`);
   if (pr && pr.from) more.push(`プロンプトは md の ${pr.from}`);
@@ -126,19 +124,13 @@ function imageStep(p) {
   const w = imageWork(p);
   const [s] = head2('1', '画像', w.task);
   if (p.prompt) {
-    s.append(el('p', 'how', '① プロンプトをコピー → ② ChatGPT か Gemini に原本の写真を添付して貼る'));
     const row = el('div', 'acts');
     const cp = copyBtn(p.prompt.text, '📋 プロンプトをコピー'); cp.className = 'btn copy-prompt'; row.append(cp);
-    const g = el('a', 'btn ghost small', 'ChatGPT'); g.href = 'https://chatgpt.com/'; g.target = '_blank'; g.rel = 'noopener';
-    const gm = el('a', 'btn ghost small', 'Gemini'); gm.href = 'https://gemini.google.com/app'; gm.target = '_blank'; gm.rel = 'noopener';
-    row.append(g, gm); s.append(row);
+    s.append(row);
     const q = quote(p.prompt.text); q.className = 'prompt'; s.append(q);
-    s.append(el('p', 'how', '仕上がり: 正方形 1080 × 1080。X・Instagram・Facebook にそのまま載せられる。形や大きさが違ったら、作り直しを頼む'));
   } else if (p.kind === 'art') s.append(el('p', 'note', 'この日のプロンプトが md にありません'));
   if (w.main.length) { const m = el('div', 'work', w.main.join('\n')); s.append(m); }
-  const det = el('details', 'more-info'); det.append(el('summary', null, '詳しく'));
-  det.append(el('div', 'note work-more', w.more.join('\n')));
-  s.append(det);
+  s.append(el('div', 'note work-more', `PC: ${pcDir(p)}`));
   return s;
 }
 
@@ -197,7 +189,7 @@ function drawPosts() {
   let cur = fromHash || posts.find(p => base(p) === sel) || next || posts[0];
   sel = base(cur);
   const marks = posts.reduce((a, p) => a + doneN(p), 0), full = posts.filter(p => doneN(p) === SNS.length).length;
-  count.textContent = (next ? `次は ${next.month}/${next.day}（${DOW[next.dow] || next.dow}）${kst(next)}` : '今月はすべて予約完了') + ` · 予約が済んだ日 ${full} / ${posts.length}`; void marks;
+  count.textContent = ''; void marks; void full;
 
   // 投稿日の一覧（月に10本ほどなので、カレンダーでなく日付のボタンを並べる）。X・I・F の丸が予約の状態
   const list = el('div', 'days'); list.setAttribute('aria-label', '投稿日');
@@ -206,7 +198,7 @@ function drawPosts() {
     const c = el('button', 'day-b' + (all ? ' done' : '') + (p === next ? ' next' : '') + (p === cur ? ' sel' : '') + (isToday ? ' today' : ''));
     c.type = 'button'; c.setAttribute('aria-pressed', p === cur ? 'true' : 'false');
     c.setAttribute('aria-label', `${p.month}/${p.day} ${p.kind === 'art' ? '絵' : '写真'} 予約 ${n}/${SNS.length}`);
-    c.append(el('b', null, `${p.month}/${p.day}`), el('span', 'day-w', `${DOW[p.dow] || p.dow} · ${p.kind === 'art' ? '絵' : '写真'}`));
+    c.append(el('b', null, `${p.month}/${p.day}`), el('span', 'day-w', DOW[p.dow] || p.dow));
     const dots = el('span', 'dots'); for (const s of SNS) dots.append(el('i', isOn(base(p), s) ? 'on' : '', s.dot));
     c.append(dots);
     c.onclick = () => { editing = null; askDel = false; sel = base(p); history.replaceState(null, '', `#${p.month}-${p.day}`); drawPosts(); $('day').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -221,21 +213,16 @@ function drawPosts() {
   const go = (q, scroll) => { sel = base(q); history.replaceState(null, '', `#${q.month}-${q.day}`); drawPosts(); if (scroll) $('day').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const top = el('div', 'post-top');
   const t = el('div', 'day-title');
-  t.append(el('h3', null, `${p.month}/${p.day}（${DOW[p.dow] || p.dow}）`), el('span', 'day-time', `${kst(p)} 予約`), el('span', 'note', `韓国時間 · カンボジア ${khm(p)}`));
-  if (p === next) t.append(el('span', 'pill wait', '次はこれ'));
-  else if (all) t.append(el('span', 'pill ok', '予約完了 ✓'));
-  if (p.star) t.append(el('span', 'pill', STAR[p.star] || p.star));
-  const prev = btn('← 前', 'btn ghost small', () => go(posts[i - 1])); prev.disabled = i === 0; prev.setAttribute('aria-label', '前の日');
-  const nxt = btn('次 →', 'btn ghost small', () => go(posts[i + 1])); nxt.disabled = i === posts.length - 1; nxt.setAttribute('aria-label', '次の日');
-  const nav = el('span', 'day-nav'); nav.append(prev, nxt);
-  top.append(t, nav);
+  t.append(el('h3', null, `${p.month}/${p.day}（${DOW[p.dow] || p.dow}）`), el('span', 'day-time', `${kst(p)} 予約`));
+  if (all) t.append(el('span', 'pill ok', '予約完了 ✓'));
+  void go; void i;
+  top.append(t);
   card.append(top);
   const inner = el('div', 'post-in');
   inner.append(imageStep(p));
   const texts = { x: p.same ? (p.ig || p.x) : p.x, meta: p.ig };
   let before = null;
   SNS.forEach((sn, k) => { inner.append(snsStep(k + 2, sn, texts[sn.k], before, id)); before = texts[sn.k]; });
-  if (all && p !== next && next) inner.append(btn(`次にやる日（${next.month}/${next.day}）へ →`, 'btn', () => go(next, true)));
   const ed = el('div', 'edit-row');
   if (!askDel) ed.append(btn('この投稿を編集', 'link-b', () => { editing = id; askDel = false; drawPosts(); }), btn('削除', 'link-b danger', () => { askDel = true; drawPosts(); }));
   else ed.append(el('span', 'note', `${p.month}/${p.day} の投稿を消しますか？`), btn('削除する', 'btn small danger', () => { askDel = false; removePost(p); }), btn('やめる', 'btn ghost small', () => { askDel = false; drawPosts(); }));
