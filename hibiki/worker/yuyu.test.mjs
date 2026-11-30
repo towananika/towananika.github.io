@@ -31,11 +31,12 @@ test('まだ無い・知らない id・空・大きすぎ', async () => {
 
 test('予約した印をつけて外せる。管理者だけ、形が正しいものだけ', async () => {
   const s = store();
-  assert.deepEqual(await yuyuHandle(s, 'mark', { key: '12-1:x', on: true }, OWNER, 3), { marks: { '12-1:x': 3 } });
-  assert.deepEqual(await yuyuHandle(s, 'mark', { key: '12-1:ig', on: true }, OWNER, 4), { marks: { '12-1:x': 3, '12-1:ig': 4 } });
-  assert.deepEqual(await yuyuHandle(s, 'mark', { key: '12-1:x', on: false }, OWNER), { marks: { '12-1:ig': 4 } });
-  assert.deepEqual(await yuyuHandle(s, 'mark', { key: '12-1:tiktok', on: true }, OWNER), { error: 'bad' });
-  assert.deepEqual(await yuyuHandle(s, 'mark', { key: '12-1:x', on: true }, {}), { error: 'forbidden' });
+  assert.deepEqual(await yuyuHandle(s, 'mark', { key: '2026-12-1:x', on: true }, OWNER, 3), { marks: { '2026-12-1:x': 3 } });
+  assert.deepEqual(await yuyuHandle(s, 'mark', { key: '2026-12-1:ig', on: true }, OWNER, 4), { marks: { '2026-12-1:x': 3, '2026-12-1:ig': 4 } });
+  assert.deepEqual(await yuyuHandle(s, 'mark', { key: '2026-12-1:x', on: false }, OWNER), { marks: { '2026-12-1:ig': 4 } });
+  assert.deepEqual(await yuyuHandle(s, 'mark', { key: '2026-12-1:tiktok', on: true }, OWNER), { error: 'bad' });
+  assert.deepEqual(await yuyuHandle(s, 'mark', { key: '12-1:x', on: true }, OWNER), { error: 'bad' });
+  assert.deepEqual(await yuyuHandle(s, 'mark', { key: '2026-12-1:x', on: true }, {}), { error: 'forbidden' });
   await yuyuHandle(s, 'put', { id: 'draft', md: '# d' }, OWNER, 5);
-  assert.deepEqual((await yuyuHandle(s, 'doc', { id: 'draft' }, OWNER)).marks, { '12-1:ig': 4 });
+  assert.deepEqual((await yuyuHandle(s, 'doc', { id: 'draft' }, OWNER)).marks, { '2026-12-1:ig': 4 });
 });

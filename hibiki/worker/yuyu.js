@@ -2,11 +2,11 @@
 // トライアスロンのログインの札（Authorization: Bearer）で本人を確かめ、管理者（オーナー）にだけ渡す。
 //   POST /yuyu/doc   { id }        → { md, title, at }   管理者
 //   POST /yuyu/put   { id, md }    → { ok, at, title }   管理者
-//   POST /yuyu/mark  { key, on }    → { marks }            管理者（投稿管理の「予約した」。key は "12-1:x" の形、x / ig / fb）
+//   POST /yuyu/mark  { key, on }    → { marks }            管理者（投稿管理の「予約した」。key は "2026-12-1:x" の形、x / ig / fb）
 // 管理者はオーナー（ai-code.js の OWNER）。画面は /yuyu/admin/。
 export const YUYU_DOCS = ["draft"];
 export const YUYU_MAX_MD = 900 * 1024;
-const MARK = /^(1[0-2]|[1-9])-([1-9]|[12]\d|3[01]):(x|ig|fb)$/;
+const MARK = /^20\d\d-(1[0-2]|[1-9])-([1-9]|[12]\d|3[01]):(x|ig|fb)$/;
 const MAX_MARKS = 2000;
 
 // who: { owner: bool }
