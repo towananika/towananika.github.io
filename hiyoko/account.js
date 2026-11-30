@@ -31,11 +31,13 @@
     mem.appendChild(el('div', 'hy-set-h', '社内資料（関係者のみ）'));
     mem.appendChild(link('internal/strategy/', '企画・目標・方向性'));
     mem.appendChild(link('internal/review/', '振り返り'));
-    mem.appendChild(link('internal/admin/', '管理'));
-    var own = el('div', 'own-only');
-    own.appendChild(link('mgt/', '目標と達成手段（管理者のみ）'));
-    own.appendChild(link('join/', '会員登録ページ（招待）'));
-    mem.appendChild(own);
+    // 管理者以上（オーナーも含む）だけに出す
+    var adm = el('div', 'adm-only');
+    adm.appendChild(el('div', 'hy-set-h', '管理（管理者のみ）'));
+    adm.appendChild(link('internal/admin/', '管理'));
+    adm.appendChild(link('mgt/', '目標と達成手段'));
+    adm.appendChild(link('join/', '会員登録ページ（招待）'));
+    mem.appendChild(adm);
     p.appendChild(mem);
     var out = el('button', 'hy-acct-btn ghost', 'ログアウト'); out.type = 'button';
     out.addEventListener('click', function () { window.triLogout && window.triLogout(); });
@@ -46,34 +48,35 @@
   document.addEventListener('click', function (e) { menus().forEach(function (d) { if (d.open && !d.contains(e.target)) d.open = false; }); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') menus().forEach(function (d) { d.open = false; }); });
   document.addEventListener('toggle', function (e) { var t = e.target; if (t.open && t.closest && t.closest('.hy-set')) menus().forEach(function (d) { if (d !== t) d.open = false; }); }, true);
-  // 関係者かどうかはサーバー（hibiki-sync）が決める。関係者なら <html class="is-member"> にして、社内資料への入口（.mem-only）を出す。
+  // 権限はサーバー（hibiki-sync の /hiyoko/me）が決める。順位：一般 0 ＜ AI 1 ＜ 関係者 2 ＜ 管理者 3 ＜ オーナー 4（2026-11-30）
+  // 上の権限は下を全部含むので、順位で <html> に is-member（2以上）・is-admin（3以上）・is-owner（4）を付ける。
+  // 入口：社内資料 .mem-only、管理 .adm-only、Towananika の道しるべ .own-only。
   // 一般の人には入口そのものを出さない（中身はもともとサーバーが本人を確かめてから返す）。
-  var API = 'https://hibiki-sync.jaykim-can.workers.dev/hiyoko/', KEY = 'hyMember', asked = null;
-  function setMem(v) { document.documentElement.classList.toggle('is-member', !!v); }
-  // オーナーだけに上の「Towananika › HIYOKO」を出す（is-owner）
-  var OKEY = 'hyOwner';
-  function setOwn(v) { document.documentElement.classList.toggle('is-owner', !!v); }
+  var API = 'https://hibiki-sync.jaykim-can.workers.dev/hiyoko/', KEY = 'hyRank', asked = null;
+  function setRank(n) {
+    var c = document.documentElement.classList;
+    c.toggle('is-member', n >= 2); c.toggle('is-admin', n >= 3); c.toggle('is-owner', n >= 4);
+  }
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  // 覚えておく形：「メール|順位」（タブを閉じるまで）
+  function cached(email) { var v = ss(KEY), i = v ? v.lastIndexOf('|') : -1; return i > 0 && v.slice(0, i) === email ? +v.slice(i + 1) : -1; }
   function member(u) {
     if (u === undefined) return;
-    if (!u) { setMem(false); setOwn(false); ss(KEY, null); ss(OKEY, null); asked = null; return; }
-    if (ss(KEY) === u.email) { setMem(true); if (ss(OKEY) === u.email) setOwn(true); return; }
+    if (!u) { setRank(0); ss(KEY, null); asked = null; return; }
+    var c = cached(u.email);
+    if (c >= 0) { setRank(c); return; }
     if (asked === u.email || !window.triToken) return;
     asked = u.email;
     window.triToken().then(function (tk) {
-      return fetch(API + 'doc', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify({ id: 'strategy' }) });
+      return fetch(API + 'me', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: '{}' });
     }).then(function (r) { return r.json(); }).then(function (o) {
-      var ok = !o.error || o.error === 'none';
-      setMem(ok); if (ok) ss(KEY, u.email);
-      if (!ok) return;
-      // オーナー（管理者）かどうか：管理ページと同じ 'list' が通ればオーナー
-      return window.triToken().then(function (tk) {
-        return fetch(API + 'list', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: '{}' });
-      }).then(function (r) { return r.json(); }).then(function (o) { var ow = !o.error; setOwn(ow); ss(OKEY, ow ? u.email : null); });
+      if (o.error) { asked = null; return; }
+      var n = typeof o.rank === 'number' ? o.rank : o.owner ? 4 : o.member ? 2 : 0;
+      setRank(n); ss(KEY, u.email + '|' + n);
     }).catch(function () { asked = null; });
   }
-  if (ss(KEY)) setMem(true);
-  if (ss(OKEY)) setOwn(true);
+  (function () { var v = ss(KEY), i = v ? v.lastIndexOf('|') : -1; if (i > 0) setRank(+v.slice(i + 1)); })();
+  try { sessionStorage.removeItem('hyMember'); sessionStorage.removeItem('hyOwner'); } catch (e) {}
   document.addEventListener('tri-user', function (e) { show(e.detail); member(e.detail); });
   import('/triathlon/login/auth.js?v=0.28').then(function () { if (window.TRI_USER !== undefined) { show(window.TRI_USER); member(window.TRI_USER); } })
     .catch(function () { box.replaceChildren(); });
@@ -86,7 +89,7 @@
     '.hy-acct-ic{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:.8rem;flex:none}' +
     '.hy-acct-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media (max-width:560px){.hy-acct-n{display:none}.hy-acct-d>summary{padding:3px}}' +
     '.hy-acct-e{font-size:.78rem;color:var(--muted);margin:0 0 10px;word-break:break-all}' +
-    'html:not(.is-owner) .own-only{display:none}' +
+    'html:not(.is-owner) .own-only{display:none}html:not(.is-admin) .adm-only{display:none}' +
     '.hy-acct-a{display:block;padding:7px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:.88rem}.hy-acct-a:hover{background:var(--paper)}';
   document.head.appendChild(st);
 })();
