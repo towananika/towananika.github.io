@@ -172,7 +172,7 @@ function drawPosts() {
   const top = el('div', 'post-top');
   const prev = el('button', 'btn ghost small', '← 前の日'); prev.type = 'button'; prev.disabled = i === 0;
   const nxt = el('button', 'btn ghost small', '次の日 →'); nxt.type = 'button'; nxt.disabled = i === posts.length - 1;
-  const go = q => { sel = base(q); history.replaceState(null, '', `#${q.month}-${q.day}`); drawPosts(); };
+  const go = (q, scroll) => { sel = base(q); history.replaceState(null, '', `#${q.month}-${q.day}`); drawPosts(); if (scroll) $('day').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   prev.onclick = () => go(posts[i - 1]); nxt.onclick = () => go(posts[i + 1]);
   top.append(el('h3', null, `${p.month}/${p.day}（${DOW[p.dow] || p.dow}）`));
   const pills = el('span', 'pills');
@@ -189,7 +189,7 @@ function drawPosts() {
   let before = null;
   SNS.forEach((sn, k) => { inner.append(snsStep(k + 2, sn, texts[sn.k], before, `${id}:${sn.k}`)); before = texts[sn.k]; });
   if (all && p !== next && next) {
-    const go2 = el('button', 'btn', `この日は完了。次にやる日（${next.month}/${next.day}）へ →`); go2.type = 'button'; go2.onclick = () => go(next);
+    const go2 = el('button', 'btn', `この日は完了。次にやる日（${next.month}/${next.day}）へ →`); go2.type = 'button'; go2.onclick = () => go(next, true);
     inner.append(go2);
   }
   card.append(inner);
