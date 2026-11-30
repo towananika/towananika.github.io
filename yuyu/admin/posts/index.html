@@ -17,12 +17,15 @@
 <main>
 <span class="label">YUYU KANNONDO</span>
 <h1>投稿管理</h1>
-<p class="lead">カレンダーで日付を選んで、その日の投稿を準備・予約する。</p><div id="gate" class="gate"><p>確認しています…</p></div>
+<p class="lead">投稿日を選んで、準備と予約をする。</p><div id="gate" class="gate"><p>確認しています…</p></div>
 <div id="admin-body" hidden>
   <p class="note mode" id="mode" role="status" hidden></p>
   <h2 id="days"><span id="posts-head">日付ごとの投稿</span></h2>
   <p class="progress" id="posts-count"></p>
-  <p class="howto">日付を押す → ① 画像（絵の日はプロンプトをコピーして ChatGPT か Gemini へ）→ ② X ③ Instagram ④ Facebook の順に「コピー」「開く」で予約 →「予約完了」</p>
+  <details class="more-info howto"><summary>使い方</summary>
+    <p>投稿日を押す → ① 画像（絵の日はプロンプトをコピーして ChatGPT か Gemini へ）→ ② X ③ Instagram ④ Facebook の順に「コピー」「開く」で予約 →「予約完了」。</p>
+    <p>日付の下の丸は左から X・Instagram・Facebook。塗りつぶしが予約完了、オレンジの枠が次にやる日。</p>
+  </details>
   <div id="posts" class="posts"></div>
   <div class="doc-row" style="margin-top:28px">
     <div><b>投稿の下書き（md）</b><br><small class="note" id="doc-st">—</small></div>
@@ -36,6 +39,6 @@
 <footer><span>YUYU KANNONDO · 游遊觀音堂</span><span>#yuyukannondo</span></footer>
 <script type="module" src="../../account.js?v=3"></script>
 <script src="../posts.js?v=4"></script>
-<script type="module" src="../admin.js?v=9"></script>
+<script type="module" src="../admin.js?v=12"></script>
 </body>
 </html>

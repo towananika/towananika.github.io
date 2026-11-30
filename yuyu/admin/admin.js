@@ -74,8 +74,29 @@ function step(n, title) {
   h.append(el('span', 'step-n', n), el('b', null, title)); s.append(h); return s;
 }
 
+const base1 = f => f.split('/').pop();
+const pad = n => String(n).padStart(2, '0');
+// PC の画像フォルダ（ピクチャ\YUYU_KANNONDO\YUYU_<月>월_게시용\<MMDD>_…）
+const pcDir = p => `ピクチャ\\YUYU_KANNONDO\\YUYU_${p.month}월_게시용\\ の「${pad(p.month)}${pad(p.day)}_」ではじまるフォルダ`;
+
+// 写真をそのまま使う日の案内（プロンプト欄に出す）。md の「- 이미지:」行から読む
+function photoGuide(p) {
+  const lines = ['写真をそのまま投稿（画像の生成はなし）'];
+  const files = p.files.map(base1);
+  const many = p.image.match(/(\d+)\s*장/);
+  if (many && files.length > 1) lines.push(`写真 ${files.length} 枚を、この順で1つの投稿に: ` + files.map((f, i) => `${i + 1}. ${f}`).join('  '));
+  else if (/또는/.test(p.image) && files.length === 2) lines.push(`${files[0]} か ${files[1]} のどちらか1枚（前に使っていない方）。PC のフォルダでは 候補A・候補B`);
+  else if (files.length) lines.push(`使う写真: ${files.join('、')}`);
+  const memo = many ? '' : (p.image.match(/^📸[^(]*\(([^)]*)\)/) || [])[1];
+  if (/잘라내|크롭|자르/.test(p.image)) lines.push('⚠ 投稿の前に切り取りが必要（下の md のメモ）');
+  if (memo) lines.push(`md のメモ: ${memo}`);
+  lines.push(`PC: ${pcDir(p)}`);
+  return lines.join('\n');
+}
+
 function imageStep(p) {
   const s = step('1', p.kind === 'art' ? '画像を作る' : '画像（写真をそのまま）');
+  const h = el('span', 'label', 'プロンプト'); s.append(h);
   if (p.prompt) {
     const pr = p.prompt;
     s.append(el('p', 'step-sub', `${styleName(pr.style)} · 原本 ${pr.source}${pr.note ? `（${pr.note}）` : ''}`));
@@ -83,17 +104,20 @@ function imageStep(p) {
     row.append(copyBtn(pr.text, 'プロンプトをコピー'));
     const g = el('a', 'btn ghost small', 'ChatGPT'); g.href = 'https://chatgpt.com/'; g.target = '_blank'; g.rel = 'noopener';
     const gm = el('a', 'btn ghost small', 'Gemini'); gm.href = 'https://gemini.google.com/app'; gm.target = '_blank'; gm.rel = 'noopener';
-    row.append(g, gm); s.append(row, quote(pr.text));
-    s.append(el('p', 'note', '原本の写真を添付してから貼る。本文の「Rendered from our own photograph.」は消さない。' + (pr.from ? `（プロンプトは md の ${pr.from}）` : '')));
+    row.append(g, gm); s.append(row);
+    s.append(el('p', 'note', '原本の写真を添付してから、プロンプトを貼る'));
+    const more = el('details', 'more-info'); more.append(el('summary', null, 'プロンプトの全文と注意'));
+    more.append(quote(pr.text), el('p', 'note', `本文の「Rendered from our own photograph.」は消さない。原本は PC: ${pcDir(p)}` + (pr.from ? `。プロンプトは md の ${pr.from}` : '')));
+    s.append(more);
   } else if (p.kind === 'art') {
     s.append(el('p', 'note', 'この日のプロンプトが md に見つかりません（「○월 스타일화 프롬프트」の節）。'));
+  } else {
+    const g = el('div', 'guide', photoGuide(p)); g.lang = 'ja'; s.append(g);
   }
-  const desc = el('p', 'note img', p.image); s.append(desc);
-  if (p.files.length) {
-    const ul = el('ul', 'files');
-    for (const f of p.files) ul.append(el('li', null, f));
-    s.append(ul);
-  }
+  const det = el('details', 'more-info'); det.append(el('summary', null, 'md の画像の行'));
+  det.append(el('p', 'note img', p.image));
+  if (p.files.length) { const ul = el('ul', 'files'); for (const f of p.files) ul.append(el('li', null, f)); det.append(ul); }
+  s.append(det);
   return s;
 }
 
@@ -134,20 +158,13 @@ function drawPosts() {
   if (!posts.length) {
     // md がまだ無い（この端末モードでこのブラウザに未登録、など）ときも、カレンダーの枠と登録ボタンを出す
     head.textContent = '日付ごとの投稿'; count.textContent = '';
-    const now = new Date(), y = now.getDate() > 20 && now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
-    const mm = now.getDate() > 20 ? (now.getMonth() + 1) % 12 + 1 : now.getMonth() + 1;
     const msg = el('div', 'gate need-md');
     msg.innerHTML = MD ? '<p>登録した md に「📋 ○월 게시 목록」が見つかりません。別の md を選んでください。</p>'
-      : `<p><b>投稿の下書き（md）がまだこの${LOCAL ? 'ブラウザ' : 'サーバー'}にありません。</b>md を選ぶと、カレンダーに投稿日が出ます。</p>`;
+      : `<p><b>投稿の下書き（md）がまだこの${LOCAL ? 'ブラウザ' : 'サーバー'}にありません。</b>md を選ぶと、投稿日が並びます。</p>`;
     const pick = el('button', 'btn', '下書きの md を選ぶ'); pick.type = 'button';
     pick.onclick = () => $('doc-file').click();
     msg.append(pick);
     box.append(msg);
-    const cal = el('div', 'cal'); const first = new Date(y, mm - 1, 1), days = new Date(y, mm, 0).getDate();
-    for (const w of ['日', '月', '火', '水', '木', '金', '土']) cal.append(el('span', 'cal-w', w));
-    for (let i = 0; i < first.getDay(); i++) cal.append(el('span', 'cal-d empty'));
-    for (let d = 1; d <= days; d++) { const c = el('span', 'cal-d'); c.append(el('b', null, String(d))); cal.append(c); }
-    box.append(el('p', 'note cal-legend', `${y}年${mm}月`), cal);
     return;
   }
   head.textContent = `日付ごとの投稿（${month}月 · ${posts.length}本）`;
@@ -162,27 +179,20 @@ function drawPosts() {
   const marks = posts.reduce((a, p) => a + doneN(p), 0), full = posts.filter(p => doneN(p) === SNS.length).length;
   count.textContent = `予約完了 ${marks} / ${posts.length * SNS.length}（3つとも済んだ日 ${full} / ${posts.length}）` + (next ? `。次は ${next.month}/${next.day}（${DOW[next.dow] || next.dow}）` : '。今月はすべて予約完了');
 
-  // カレンダー（日曜はじまり）。投稿のある日だけ押せる。X・I・F の丸が予約の状態
-  const m = posts[0].month, first = new Date(year, m - 1, 1), days = new Date(year, m, 0).getDate();
-  const cal = el('div', 'cal'); cal.setAttribute('role', 'grid'); cal.setAttribute('aria-label', `${year}年${m}月`);
-  for (const w of ['日', '月', '火', '水', '木', '金', '土']) cal.append(el('span', 'cal-w', w));
-  for (let i = 0; i < first.getDay(); i++) cal.append(el('span', 'cal-d empty'));
-  for (let d = 1; d <= days; d++) {
-    const p = posts.find(q => q.month === m && q.day === d), isToday = m * 100 + d === today;
-    if (!p) { const c = el('span', 'cal-d' + (isToday ? ' today' : ''), null); c.append(el('b', null, String(d))); cal.append(c); continue; }
-    const n = doneN(p), all = n === SNS.length;
-    const c = el('button', 'cal-d post-day' + (all ? ' done' : '') + (p === next ? ' next' : '') + (p === cur ? ' sel' : '') + (isToday ? ' today' : ''));
+  // 投稿日の一覧（月に10本ほどなので、カレンダーでなく日付のボタンを並べる）。X・I・F の丸が予約の状態
+  const list = el('div', 'days'); list.setAttribute('aria-label', '投稿日');
+  for (const p of posts) {
+    const n = doneN(p), all = n === SNS.length, isToday = p.month * 100 + p.day === today;
+    const c = el('button', 'day-b' + (all ? ' done' : '') + (p === next ? ' next' : '') + (p === cur ? ' sel' : '') + (isToday ? ' today' : ''));
     c.type = 'button'; c.setAttribute('aria-pressed', p === cur ? 'true' : 'false');
-    c.setAttribute('aria-label', `${m}/${d} ${p.kind === 'art' ? '絵' : '写真'} 予約 ${n}/${SNS.length}`);
-    c.append(el('b', null, String(d)), el('span', 'cal-k', p.kind === 'art' ? '絵' : '写真'));
+    c.setAttribute('aria-label', `${p.month}/${p.day} ${p.kind === 'art' ? '絵' : '写真'} 予約 ${n}/${SNS.length}`);
+    c.append(el('b', null, `${p.month}/${p.day}`), el('span', 'day-w', `${DOW[p.dow] || p.dow} · ${p.kind === 'art' ? '絵' : '写真'}`));
     const dots = el('span', 'dots'); for (const s of SNS) dots.append(el('i', MARKS[`${base(p)}:${s.k}`] ? 'on' : '', s.name[0]));
     c.append(dots);
     c.onclick = () => { sel = base(p); history.replaceState(null, '', `#${p.month}-${p.day}`); drawPosts(); $('day').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-    cal.append(c);
+    list.append(c);
   }
-  box.append(cal);
-  const legend = el('p', 'note cal-legend'); legend.textContent = '丸は左から X・Instagram・Facebook。塗りつぶしが予約完了。オレンジの枠が次にやる日。';
-  box.append(legend);
+  box.append(list);
 
   // 選んだ日の作業
   const p = cur, n = doneN(p), all = n === SNS.length, id = base(p), i = posts.indexOf(p);
@@ -253,7 +263,8 @@ function goLocal() {
   try { MARKS = JSON.parse(lsGet(LS_MARKS) || '{}') || {}; } catch { MARKS = {}; }
   let d = null; try { d = JSON.parse(lsGet(LS_MD) || 'null'); } catch { d = null; }
   const m = $('mode') || {};
-  m.textContent = 'サーバーの準備がまだなので、この端末だけで使っています。md と「予約完了」はこのブラウザに残ります（ほかの端末には出ません）。';
+  m.textContent = 'この端末だけで使っています（md と予約完了はこのブラウザに保存）';
+  m.title = 'サーバーの準備がまだのため。ほかの端末には出ません。';
   m.hidden = false;
   drawDoc(d && d.md ? d : null);
   gate.hidden = true; body.hidden = false;
