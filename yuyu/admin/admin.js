@@ -131,7 +131,25 @@ function drawPosts() {
   if (sum) sum.textContent = summary(year, posts);
   if (!box) return;
   box.replaceChildren();
-  if (!posts.length) { head.textContent = '日付ごとの投稿'; count.textContent = ''; box.innerHTML = MD ? '<p class="note">md に「📋 ○월 게시 목록」が見つかりません。</p>' : '<p class="note">まだ md が登録されていません。<a href="../">管理</a>の「下書きを登録」で md を選ぶと、ここに日付ごとに出ます。</p>'; return; }
+  if (!posts.length) {
+    // md がまだ無い（この端末モードでこのブラウザに未登録、など）ときも、カレンダーの枠と登録ボタンを出す
+    head.textContent = '日付ごとの投稿'; count.textContent = '';
+    const now = new Date(), y = now.getDate() > 20 && now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
+    const mm = now.getDate() > 20 ? (now.getMonth() + 1) % 12 + 1 : now.getMonth() + 1;
+    const msg = el('div', 'gate need-md');
+    msg.innerHTML = MD ? '<p>登録した md に「📋 ○월 게시 목록」が見つかりません。別の md を選んでください。</p>'
+      : `<p><b>投稿の下書き（md）がまだこの${LOCAL ? 'ブラウザ' : 'サーバー'}にありません。</b>md を選ぶと、カレンダーに投稿日が出ます。</p>`;
+    const pick = el('button', 'btn', '下書きの md を選ぶ'); pick.type = 'button';
+    pick.onclick = () => $('doc-file').click();
+    msg.append(pick);
+    box.append(msg);
+    const cal = el('div', 'cal'); const first = new Date(y, mm - 1, 1), days = new Date(y, mm, 0).getDate();
+    for (const w of ['日', '月', '火', '水', '木', '金', '土']) cal.append(el('span', 'cal-w', w));
+    for (let i = 0; i < first.getDay(); i++) cal.append(el('span', 'cal-d empty'));
+    for (let d = 1; d <= days; d++) { const c = el('span', 'cal-d'); c.append(el('b', null, String(d))); cal.append(c); }
+    box.append(el('p', 'note cal-legend', `${y}年${mm}月`), cal);
+    return;
+  }
   head.textContent = `日付ごとの投稿（${month}月 · ${posts.length}本）`;
   const now = new Date(), today = (now.getMonth() + 1) * 100 + now.getDate();
   const base = p => `${year}-${p.month}-${p.day}`;
@@ -199,8 +217,8 @@ function drawPosts() {
 function drawDoc(d) {
   if ($('doc-st')) {
     $('doc-st').textContent = d ? `${d.title || '投稿ドラフト'} · 更新 ${new Date(d.at).toLocaleString('ja-JP')}${LOCAL ? '（この端末）' : ''}` : 'まだ登録されていません';
-    $('doc-full').textContent = d ? d.md : '';
-    $('doc-view').hidden = !d;
+    if ($('doc-full')) $('doc-full').textContent = d ? d.md : '';
+    if ($('doc-view')) $('doc-view').hidden = !d;
   }
   MD = d ? d.md : '';
   drawPosts();
@@ -214,7 +232,7 @@ for (const b of document.querySelectorAll('[data-copy]')) {
 
 if ($('doc-file')) $('doc-file').addEventListener('change', async ev => {
   const f = ev.target.files[0]; if (!f) return;
-  const note = $('doc-note'); note.textContent = '登録しています…';
+  const note = $('doc-note') || {}; note.textContent = '登録しています…';
   try {
     const md = await f.text();
     if (LOCAL) {

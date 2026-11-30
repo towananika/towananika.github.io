@@ -191,3 +191,4 @@ p.howto{font-size:13px;color:var(--muted);margin:0 0 14px}
 .day-nav{margin-left:auto;display:flex;gap:6px}
 .btn:disabled{opacity:.4;cursor:default}
 @media (max-width:560px){.cal-d{min-height:56px;padding:4px}.cal-k{display:none}.cal-d .dots i{width:12px;height:12px;font-size:0}}
+.need-md{margin-bottom:14px;border-color:var(--saffron)}
