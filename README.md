@@ -9,5 +9,6 @@ towananika の公開サイトをまとめたリポジトリ（2026-11-21 に統�
 - /remitech/ REMITECH HUB
 - /tool/ 生活の道具
 - /triathlon/ トライアスロン
+- /yuyu/ YUYU KANNONDO
 
 作業の決まりは CLAUDE.md。
