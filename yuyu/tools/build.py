@@ -258,7 +258,7 @@ def page(lang, slug, title, desc, body, crumb=None, extra="", switch=True):
 {body}
 </main>
 <footer><span>YUYU KANNONDO · 游遊觀音堂</span><span>#yuyukannondo</span></footer>
-<script type="module" src="{up}account.js?v=2"></script>
+<script type="module" src="{up}account.js?v=3"></script>
 {extra}</body>
 </html>
 """

@@ -17,7 +17,9 @@ for (const a of document.querySelectorAll('.lang [data-lang]')) a.addEventListen
 const want = store('yuyu-lang');
 if (lang === 'en' && want && want !== 'en') {
   const a = document.querySelector(`.lang [data-lang="${CSS.escape(want)}"]`);
-  if (a && !sessionStorage.getItem('yuyu-lang-moved')) { try { sessionStorage.setItem('yuyu-lang-moved', '1'); } catch {} location.replace(a.href); }
+  // YUYU の中から英語のページへ来たとき（リンクをたどった）は移らない。外から来たときだけ
+  const fromYuyu = document.referrer.startsWith(location.origin + '/yuyu/');
+  if (a && !fromYuyu) location.replace(a.href);
 }
 // メニューは1つだけ開く・外を押すと閉じる
 const menus = () => [...document.querySelectorAll('header details.pick')];
