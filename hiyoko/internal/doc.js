@@ -15,7 +15,7 @@
     });
   }
   // 中身は別の窓（sandbox の iframe）で表示し、このサイトのログイン情報には触れさせない
-  var FIT = '<script>(function(){function s(){parent.postMessage({hiyokoDocHeight:document.documentElement.scrollHeight},"*");}' +
+  var FIT = '<script>(function(){function s(){var b=document.body,c=getComputedStyle(b);parent.postMessage({hiyokoDocHeight:Math.ceil(b.getBoundingClientRect().height+parseFloat(c.marginTop)+parseFloat(c.marginBottom))},"*");}' +
     'addEventListener("load",s);addEventListener("resize",s);new MutationObserver(s).observe(document.documentElement,{subtree:true,childList:true,attributes:true});' +
     'document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(a&&!/^#/.test(a.getAttribute("href")))a.target="_blank";});setInterval(s,1500);})();<\/script>';
   function render(d) {
