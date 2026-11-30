@@ -1,3 +1,4 @@
+import { HIYOKO_RANK } from "./hiyoko.js";
 // HIYOKO Instagram の数字を自動で取る（2026-11-30）。月曜の手動エクスポートの代わり。
 // Instagram API（Instagram ログイン）を使う。無料。トークンは運営者（オーナー）が管理ページから入れる。
 // トークンと数字は "hiyoko" の箱（Durable Object）だけに置き、公開リポジトリには置かない。
@@ -100,13 +101,16 @@ export async function igRun(storage, f = fetch, now = Date.now()) {
 }
 
 // 画面からの操作。who は hiyoko.js と同じ形。isMember は関係者か
-export async function igHandle(storage, action, input, who, isMember, f = fetch, now = Date.now()) {
+// rank は hiyoko.js の順位（数）。true/false を渡したときは 関係者／一般 として扱う（前の形）
+export async function igHandle(storage, action, input, who, rank, f = fetch, now = Date.now()) {
+  const r = who.owner ? HIYOKO_RANK.owner : typeof rank === "number" ? rank : rank ? HIYOKO_RANK.member : HIYOKO_RANK.guest;
   if (action === "ig_data") {
-    if (!who.owner && !isMember) return { error: "forbidden" };
+    if (r < HIYOKO_RANK.member) return { error: "forbidden" };
     const posts = Object.values((await storage.get("ig:posts")) || {}).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
     return { account: (await storage.get("ig:account")) || null, days: (await storage.get("ig:days")) || {}, posts, at: ((await storage.get("ig:status")) || {}).ok || 0 };
   }
-  if (!who.owner) return { error: "forbidden" };
+  // トークンを入れる・止める・状態を見る・今すぐ取り込むは、管理者以上（いまはオーナーと同じ。トークンはどこにも返さない）
+  if (r < HIYOKO_RANK.admin) return { error: "forbidden" };
   if (action === "ig_token") {
     const token = String(input.token || "").trim();
     if (!/^[A-Za-z0-9_\-.|]{40,600}$/.test(token)) return { error: "bad_token" };

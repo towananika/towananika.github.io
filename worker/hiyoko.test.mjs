@@ -193,3 +193,38 @@ test('管理ページ（mgt）はオーナーだけが読める。関係者は�
   assert.deepEqual(await hiyokoHandle(s, 'doc', { id: 'mgt' }, { email: 'friend@example.com' }), { error: 'forbidden' });
   assert.deepEqual(await hiyokoHandle(s, 'doc', { id: 'mgt' }, OWNER), { html: '<title>目標と達成手段</title>中身', title: '目標と達成手段', at: 9 });
 });
+
+// 権限の順位（2026-11-30）：上は下を全部含む。オーナー ＞ 管理者 ＞ 関係者 ＞ AI ＞ 一般
+test('rank: higher roles include lower ones', async () => {
+  const s = store();
+  const ADM = { email: 'adm@example.com' }, MEM = { email: 'mem@example.com' };
+  await hiyokoHandle(s, 'member', { email: 'adm@example.com', on: true }, OWNER);
+  await hiyokoHandle(s, 'member', { email: 'mem@example.com', on: true }, OWNER);
+  await hiyokoHandle(s, 'put', { id: 'mgt', html: '<title>m</title>x' }, OWNER);
+  await hiyokoHandle(s, 'put', { id: 'strategy', html: '<title>s</title>x' }, OWNER);
+  // 管理者にできるのはオーナーだけ。関係者でない人は管理者にできない
+  assert.deepEqual(await hiyokoHandle(s, 'admin', { email: 'mem@example.com', on: true }, ADM), { error: 'forbidden' });
+  assert.deepEqual(await hiyokoHandle(s, 'admin', { email: 'out@example.com', on: true }, OWNER), { error: 'not_member' });
+  assert.deepEqual(await hiyokoHandle(s, 'admin', { email: 'adm@example.com', on: true }, OWNER), { admins: ['adm@example.com'] });
+  const me = await hiyokoHandle(s, 'me', {}, ADM);
+  assert.equal(me.role, 'admin'); assert.equal(me.member, true); assert.equal(me.admin, true); assert.equal(me.owner, false);
+  assert.equal((await hiyokoHandle(s, 'me', {}, OWNER)).role, 'owner');
+  assert.equal((await hiyokoHandle(s, 'me', {}, OWNER)).admin, true);
+  assert.equal((await hiyokoHandle(s, 'me', {}, MEM)).role, 'member');
+  // 管理者：関係者の資料も、管理者の資料も、管理の操作もできる
+  assert.equal((await hiyokoHandle(s, 'doc', { id: 'strategy' }, ADM)).title, 's');
+  assert.equal((await hiyokoHandle(s, 'doc', { id: 'mgt' }, ADM)).title, 'm');
+  assert.ok((await hiyokoHandle(s, 'list', {}, ADM)).members);
+  assert.ok((await hiyokoHandle(s, 'invite', {}, ADM)).invite);
+  // 関係者：関係者の資料だけ
+  assert.equal((await hiyokoHandle(s, 'doc', { id: 'strategy' }, MEM)).title, 's');
+  assert.deepEqual(await hiyokoHandle(s, 'doc', { id: 'mgt' }, MEM), { error: 'forbidden' });
+  assert.deepEqual(await hiyokoHandle(s, 'list', {}, MEM), { error: 'forbidden' });
+  // 管理者は人のレポートも直せる
+  const { item } = await hiyokoHandle(s, 'rput', { title: 't', body: 'b' }, MEM);
+  assert.equal((await hiyokoHandle(s, 'rput', { id: item.id, title: 't2', body: 'b' }, ADM)).item.title, 't2');
+  // 管理者は管理者を外せない（オーナーはできる）
+  assert.deepEqual(await hiyokoHandle(s, 'member', { email: 'adm@example.com', on: false }, ADM), { error: 'forbidden' });
+  assert.deepEqual((await hiyokoHandle(s, 'member', { email: 'adm@example.com', on: false }, OWNER)).admins, []);
+  assert.equal((await hiyokoHandle(s, 'me', {}, ADM)).role, 'guest');
+});

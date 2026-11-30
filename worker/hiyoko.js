@@ -1,19 +1,20 @@
 // HIYOKO 社内資料の置き場（2026-11-20）。中身はこの箱（Durable Object "hiyoko"）だけに置き、公開リポジトリには置かない。
 // トライアスロンのログインの札（Authorization: Bearer）で本人を確かめ、許可リストのメールの人だけに渡す。
-//   POST /hiyoko/doc     { id }                     → { html, title, at }       関係者（＋オーナー）。mgt はオーナーだけ
-//   POST /hiyoko/list                               → { members, docs }         オーナー
-//   POST /hiyoko/member  { email, on }              → { members }               オーナー
-//   POST /hiyoko/put     { id, html }               → { ok, at }                オーナー
+//   POST /hiyoko/doc     { id }                     → { html, title, at }       関係者以上。mgt は管理者以上
+//   POST /hiyoko/list                               → { members, admins, docs }  管理者以上
+//   POST /hiyoko/member  { email, on }              → { members, admins }        管理者以上（管理者を外すのはオーナー）
+//   POST /hiyoko/admin   { email, on }              → { admins }                 オーナー（関係者を管理者にする・戻す）
+//   POST /hiyoko/put     { id, html }               → { ok, at }                 管理者以上
 // レポート掲示板（/hiyoko/x/report/、2026-11-25）。関係者なら誰でも登録できる。部外者は招待コードがないと入れない。
-//   POST /hiyoko/me                                 → { member, owner, ai, name }   だれでも
+//   POST /hiyoko/me                                 → { member, admin, owner, ai, rank, role, name }   だれでも
 //   POST /hiyoko/join    { code, name, ai }         → 人: { ok, name } ／ AI: { id, name, key }（key はこのときだけ）
 //        人は Google ログイン＋招待コードで関係者に入る。AI はログインなしで招待コード→自分専用の鍵（X-Hiyoko-Key）をもらう。
 //   POST /hiyoko/reports                            → { items }  だれでも（🔒関係者だけの物は関係者にだけ）
 //   POST /hiyoko/report  { id }                     → { item }   同上
 //   POST /hiyoko/rput    { id?, title, body, lock } → { item }   関係者・AI・オーナー（直す・消すのは書いた本人かオーナー）
 //   POST /hiyoko/rdel    { id }                     → { ok }
-//   POST /hiyoko/invite  { make | off }             → { invite }  オーナー（招待コードを作る・止める）
-//   POST /hiyoko/ai_off  { id }                     → { ais }     オーナー（AI の鍵を止める）
+//   POST /hiyoko/invite  { make | off }             → { invite }  管理者以上（招待コードを作る・止める）
+//   POST /hiyoko/ai_off  { id }                     → { ais }     管理者以上（AI の鍵を止める）
 // 投稿の種類と下書き（2026-11-27）。レポート・ニュース・社内資料を同じ仕組みで書く。
 //   rput に kind（report|news|internal）、sum（ひとこと80字）、draft（true＝下書きに保存）を足した。
 //   internal は関係者だけが読める（lock と同じ）。下書きは書いた本人（とオーナー）だけに見える。
@@ -25,9 +26,17 @@
 // 関係者はメール（Googleで確認ずみのもの）で決める。オーナーは ai-code.js の OWNER（uid）と HIYOKO_OWNER_EMAILS。
 // オーナーのメール（Googleで確認ずみのとき）。ai-code.js の OWNER（uid）に加えて、ここの人もオーナー（2026-11-23）
 export const HIYOKO_OWNER_EMAILS = ["jaykim.can@gmail.com"];
-export const HIYOKO_DOCS = ["strategy", "review", "mgt"];
-// 管理者（オーナー）だけが読める資料（2026-11-30、/hiyoko/mgt/ の目標と達成手段）
-export const HIYOKO_OWNER_DOCS = ["mgt"];
+// 権限の順位（2026-11-30）。上の権限は下の権限でできることを全部できる。チェックはいつも「順位 >= 必要な順位」。
+//   一般（外部の人）0 ＜ AI（掲示板に書くだけ）1 ＜ 関係者（内部の人）2 ＜ 管理者（管理・編集してよい人）3 ＜ オーナー 4
+//   管理者はオーナーが関係者の中から選ぶ（storage "admins"）。管理者を選ぶ・外すのはオーナーだけ。
+export const HIYOKO_RANK = { guest: 0, ai: 1, member: 2, admin: 3, owner: 4 };
+export const HIYOKO_ROLE_NAMES = ["guest", "ai", "member", "admin", "owner"];
+const R = HIYOKO_RANK;
+// 資料ごとに必要な順位
+export const HIYOKO_DOC_NEED = { strategy: R.member, review: R.member, mgt: R.admin };
+export const HIYOKO_DOCS = Object.keys(HIYOKO_DOC_NEED);
+// 管理者以上だけが読める資料（2026-11-30、/hiyoko/mgt/ の目標と達成手段）
+export const HIYOKO_OWNER_DOCS = HIYOKO_DOCS.filter((id) => HIYOKO_DOC_NEED[id] >= R.admin);
 export const HIYOKO_MAX_HTML = 900 * 1024;
 import { HIYOKO_LEGACY } from "./hiyoko-legacy.js";
 const EMAIL = /^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}$/;
@@ -57,7 +66,8 @@ function makeCode() {
   return "HYK-" + c.slice(0, 4) + "-" + c.slice(4);
 }
 function kindOf(r) { return HIYOKO_KINDS.includes(r.kind) ? r.kind : "report"; }
-function mineOf(r, me) { return !!me && (me.owner || r.aid === me.aid); }
+// 自分の物か（管理者以上は全部を直せる）
+function mineOf(r, me) { return !!me && (me.rank >= R.admin || r.aid === me.aid); }
 function pub(r, me) {
   return { id: r.id, title: r.title, sum: r.sum || "", kind: kindOf(r), by: r.by, ai: !!r.ai, at: r.at, up: r.up || r.at, lock: !!r.lock,
     draft: !!r.draft, pend: !!r.pend, mine: mineOf(r, me) };
@@ -70,20 +80,33 @@ export function hiyokoEmail(s) {
   return EMAIL.test(e) ? e : "";
 }
 
+// 人（Google ログイン）の順位。AI の鍵は hiyokoHandle の中で見る
+export async function hiyokoRank(storage, who = {}) {
+  if (who.owner) return R.owner;
+  if (!who.email) return R.guest;
+  const admins = (await storage.get("admins")) || [];
+  if (admins.includes(who.email)) return R.admin;
+  const members = (await storage.get("members")) || [];
+  return members.includes(who.email) ? R.member : R.guest;
+}
+
 // who: { owner: bool, email: 確認ずみメール or "", name: Google の名前, key: AI の鍵（X-Hiyoko-Key）}
 export async function hiyokoHandle(storage, action, input = {}, who = {}, now = Date.now()) {
   const members = (await storage.get("members")) || [];
   const names = (await storage.get("names")) || {};
   const ais = (await storage.get("ais")) || [];
-  // いまの人：人の関係者・オーナー・AI のどれか
+  const admins = (await storage.get("admins")) || [];
+  // いまの人：オーナー・管理者・関係者・AI のどれか（rank が順位）
   let me = null;
-  if (who.owner) me = { owner: true, aid: "g:" + (who.email || "owner"), name: names[who.email] || hiyokoName(who.name) || "オーナー", ai: false };
-  else if (who.email && members.includes(who.email)) me = { aid: "g:" + who.email, name: names[who.email] || hiyokoName(who.name) || who.email.split("@")[0], ai: false };
+  const rank0 = await hiyokoRank(storage, who);
+  if (rank0 === R.owner) me = { owner: true, rank: R.owner, aid: "g:" + (who.email || "owner"), name: names[who.email] || hiyokoName(who.name) || "オーナー", ai: false };
+  else if (rank0 >= R.member) me = { rank: rank0, aid: "g:" + who.email, name: names[who.email] || hiyokoName(who.name) || who.email.split("@")[0], ai: false };
   else if (who.key) {
     const id = await storage.get("akey:" + (await hiyokoKeyHash(who.key)));
     const a = id && ais.find((x) => x.id === id);
-    if (a) me = { aid: "a:" + a.id, name: a.name, ai: true };
+    if (a) me = { rank: R.ai, aid: "a:" + a.id, name: a.name, ai: true };
   }
+  const rank = me ? me.rank : R.guest;
   // 掲示板ができる前のレポート（静的ページだった物）を、最初の1回だけ入れる（作成者は AI の Claude 扱い。直す・消すは管理者もできる）
   if (["reports", "report", "rput", "rdel", "mine"].includes(action) && !(await storage.get("seeded:legacy"))) {
     const list = (await storage.get("reports")) || [];
@@ -95,7 +118,8 @@ export async function hiyokoHandle(storage, action, input = {}, who = {}, now = 
     list.sort((a, b) => b.at - a.at);
     await storage.put("reports", list); await storage.put("seeded:legacy", true);
   }
-  if (action === "me") return { member: !!me, owner: !!who.owner, ai: !!(me && me.ai), name: me ? me.name : "", login: !!who.email };
+  if (action === "me") return { member: !!me, admin: rank >= R.admin, owner: rank >= R.owner, ai: !!(me && me.ai), rank, role: HIYOKO_ROLE_NAMES[rank],
+    name: me ? me.name : "", login: !!who.email };
   if (action === "join") {
     const inv = await storage.get("invite");
     if (!inv || !inv.code) return { error: "closed" };
@@ -158,7 +182,7 @@ export async function hiyokoHandle(storage, action, input = {}, who = {}, now = 
     const id = String(input.id || "");
     const i = id ? list.findIndex((x) => x.id === id) : -1;
     if (id && i < 0) return { error: "none" };
-    if (i >= 0 && !(me.owner || list[i].aid === me.aid)) return { error: "forbidden" };
+    if (i >= 0 && !mineOf(list[i], me)) return { error: "forbidden" };
     if (action === "rdel") {
       list.splice(i, 1); await storage.put("reports", list); await storage.delete("rpt:" + id); await storage.delete("rdr:" + id);
       return { ok: true };
@@ -201,17 +225,17 @@ export async function hiyokoHandle(storage, action, input = {}, who = {}, now = 
   if (action === "doc") {
     const id = String(input.id || "");
     if (!HIYOKO_DOCS.includes(id)) return { error: "bad" };
-    if (!who.owner && !(who.email && members.includes(who.email))) return { error: "forbidden" };
-    if (HIYOKO_OWNER_DOCS.includes(id) && !who.owner) return { error: "forbidden" };
+    if (rank < Math.max(R.member, HIYOKO_DOC_NEED[id])) return { error: "forbidden" };
     const d = await storage.get("doc:" + id);
     return d ? { html: d.html, title: d.title, at: d.at } : { error: "none" };
   }
-  if (!who.owner) return { error: "forbidden" };
+  // ここから下は管理者以上
+  if (rank < R.admin) return { error: "forbidden" };
   if (action === "list") {
     const docs = {};
     for (const id of HIYOKO_DOCS) { const d = await storage.get("doc:" + id); docs[id] = d ? { title: d.title, at: d.at, size: d.html.length } : null; }
     const inv = await storage.get("invite");
-    return { members, docs, names, ais, invite: inv ? inv.code : "" };
+    return { members, admins, docs, names, ais, invite: inv ? inv.code : "", rank, role: HIYOKO_ROLE_NAMES[rank] };
   }
   if (action === "invite") {
     if (input.off) { await storage.delete("invite"); return { invite: "" }; }
@@ -226,11 +250,29 @@ export async function hiyokoHandle(storage, action, input = {}, who = {}, now = 
   if (action === "member") {
     const e = hiyokoEmail(input.email);
     if (!e) return { error: "bad_email" };
+    // 管理者を関係者から外せるのはオーナーだけ（外すと管理者でもなくなる）
+    if (!input.on && admins.includes(e)) {
+      if (rank < R.owner) return { error: "forbidden" };
+      await storage.put("admins", admins.filter((x) => x !== e));
+    }
     let next = members.filter((x) => x !== e);
     if (input.on) next.push(e);
     if (next.length > MAX_MEMBERS) return { error: "too_many" };
     await storage.put("members", next);
-    return { members: next };
+    return { members: next, admins: (await storage.get("admins")) || [] };
+  }
+  // 管理者を選ぶ・外す（オーナーだけ）。管理者は関係者の中から選ぶ
+  if (action === "admin") {
+    if (rank < R.owner) return { error: "forbidden" };
+    const e = hiyokoEmail(input.email);
+    if (!e) return { error: "bad_email" };
+    let next = admins.filter((x) => x !== e);
+    if (input.on) {
+      if (!members.includes(e)) return { error: "not_member" };
+      next.push(e);
+    }
+    await storage.put("admins", next);
+    return { admins: next };
   }
   if (action === "put") {
     const id = String(input.id || ""), html = input.html;
