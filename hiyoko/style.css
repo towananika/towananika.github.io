@@ -618,6 +618,22 @@ a.wsrc:hover{color:var(--ink)}
 @media (min-width:1000px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* ===== Sitemap pass (2026-11-20): section tabs on top, section pages on the left, sitemap at the bottom ===== */
+/* admin console (2026-11-30): own header + tabs, no public nav */
+.adm-badge{flex:none;font-size:.75rem;font-weight:800;color:#3A2A12;background:var(--hy-yellow);border-radius:99px;padding:2px 9px;margin-left:4px;white-space:nowrap}
+.hy-top-adm .hy-path{flex:1;min-width:0}
+html .hy-path>a.hy-logo+span.adm-badge{display:inline-flex!important;color:#3A2A12}
+.adm-home{flex:none;font-weight:700;font-size:.88rem;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:6px 12px;background:var(--card)}
+.adm-home::before{content:"← "}
+.adm-home:hover{border-color:var(--muted)}
+.hy-adm{background:var(--paper);border-bottom:1px solid var(--line)}
+.hy-adm>div{display:flex;gap:6px;max-width:1380px;margin:0 auto;padding:8px max(12px,calc((100vw - 1380px)/2 + 12px));overflow-x:auto;scrollbar-width:none}
+.hy-adm>div::-webkit-scrollbar{display:none}
+.hy-adm a{flex:none;padding:7px 14px;border-radius:99px;border:1px solid var(--line);color:var(--muted);text-decoration:none;font-weight:700;font-size:.9rem;white-space:nowrap}
+.hy-adm a:hover{color:var(--ink)}
+.hy-adm .adm-home-t{display:none;color:var(--ink);background:var(--card)}
+.hy-adm .adm-home-t::before{content:"← "}
+@media (max-width:600px){.adm-home{display:none}.hy-adm .adm-home-t{display:inline-block}}
+.hy-adm a[aria-current="page"]{background:var(--hy-yellow,#FEE377);border-color:transparent;color:#3A2A12}
 .hy-tabs{background:var(--paper);border-bottom:1px solid var(--line)}
 .hy-tabs>div{display:flex;gap:2px;max-width:1380px;margin:0 auto;padding:0 max(2px,calc((100vw - 1380px)/2 + 2px));overflow-x:auto;scrollbar-width:none}
 .hy-tabs>div::-webkit-scrollbar{display:none}
