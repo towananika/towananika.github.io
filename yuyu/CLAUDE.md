@@ -2,6 +2,7 @@
 
 カンボジアの観音堂 YUYU KANNONDO の SNS（X・Instagram・Facebook）のページ。3段階: とわなにか（/）› YUYU（/yuyu/）› 詳細（/yuyu/about/ など）。
 
+- 言語: 英語が既定（/yuyu/）、クメール語 /yuyu/km/、中国語（簡体字）/yuyu/zh/。日本語 /yuyu/ja/ はオーナーが読むためのもので「3言語」に数えない（2026-11-30 指定。韓国語は不要）。文言は build.py の `T`。クメール語と中国語は Claude の翻訳なので、読める人の確認待ち
 - HTML は `tools/build.py` が全部作る。文言や表を直すときは build.py を直して、このフォルダで `python3 tools/build.py`。生成された index.html を手で直さない
 - 朝のことばは `words.json`（日付と英文）。月が変わったら、その月に投稿した分を足す
 - 12月の投稿予定は月ごとの投稿ドラフト（`게시물_드래프트_YYYY-MM_vX.Y.md`）から写す。翌月分は build.py の `POSTS` を差し替え、ページ名も直す

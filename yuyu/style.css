@@ -105,3 +105,14 @@ blockquote{margin:0;padding:12px 16px;background:var(--card);border:1px solid va
 .doc-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px}
 details{margin-top:12px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;max-height:70vh;overflow:auto}
+
+/* 言語の切り替え */
+header{justify-content:space-between}
+.langs{display:flex;gap:4px;flex-wrap:wrap;font-size:13px}
+.langs a,.langs span{padding:2px 8px;border-radius:99px;border:1px solid transparent}
+.langs a{color:var(--muted)}
+.langs span{border-color:var(--line);color:var(--ink)}
+:lang(km) body,html:lang(km) body{font-family:"Noto Sans Khmer","Noto Serif Khmer","Khmer OS","Leelawadee UI",var(--f-body);line-height:1.9}
+html:lang(km) h1,html:lang(km) h2,html:lang(km) h3{font-family:var(--f-khmer)}
+html:lang(zh) body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
+.langs [lang=km]{font-family:"Noto Sans Khmer",var(--f-khmer)}
