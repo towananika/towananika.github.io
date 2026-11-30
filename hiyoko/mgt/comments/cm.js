@@ -7,7 +7,7 @@
   var gate = document.getElementById('gate'), box = document.getElementById('cm');
   if (!box) return;
   var data = null, tab = 'open', done = '', MIN = 60000, timer = null;
-  var KIND = { love: '💛 好き', praise: '👏 ほめ', emoji: '😊 絵文字', question: '❓ 質問', price: '💰 価格', buy: '🛒 買い方', complaint: '⚠️ 不満', bot: '🤖 業者っぽい', other: '💬 その他' };
+  var KIND = { love: '💛 愛情', praise: '👏 ほめ', emoji: '😊 絵文字', gif: '🖼 GIF・スタンプ', tag: '👥 友だちタグ', answer: '🎯 参加の答え', same: '😮‍💨 あるある', did: '💧 やったよ', hi: '👋 あいさつ', who: '❓ ひよこについて', appq: '🎮 アプリの質問', want: '💡 要望', question: '❓ 質問', price: '💰 価格', buy: '🛒 買い方', complaint: '⚠️ 不満', bot: '🤖 業者っぽい', other: '💬 その他' };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function btn(text, ghost, fn) { var b = el('button', 'gate-btn' + (ghost ? ' ghost' : ''), text); b.type = 'button'; b.addEventListener('click', fn); return b; }
   function ago(t) {
@@ -36,11 +36,12 @@
     if (left > 0 && it.status === 'open') p.appendChild(el('b', 'cm-timer', '⏱ 残り' + left + '分'));
     c.appendChild(p);
     var who = el('div', 'cm-who'); who.appendChild(el('b', '', '@' + it.user)); who.appendChild(document.createTextNode(' ・ ' + ago(it.at)));
-    if (it.kind) who.appendChild(el('span', 'cm-chip' + (it.kind === 'bot' || it.kind === 'complaint' || it.kind === 'price' ? ' warn' : ''), KIND[it.kind] || it.kind));
+    if (it.kind) who.appendChild(el('span', 'cm-chip' + (it.kind === 'bot' || it.kind === 'complaint' || it.kind === 'price' || it.kind === 'buy' ? ' warn' : ''), KIND[it.kind] || it.kind));
     c.appendChild(who);
     c.appendChild(el('p', 'cm-text', it.text));
     
     if (it.status === 'open') {
+      if (it.kind === 'tag') c.appendChild(el('p', 'cm-ja', '友だちをタグしたコメントです。タグされた人にもあいさつすると、会話が2人に広がります。'));
       if (it.kind === 'bot') c.appendChild(el('p', 'cm-ja', '業者・宣伝っぽいコメントです。返信せず、Instagram で非表示にするのがおすすめです。'));
       var ta = el('textarea', 'cm-draft'); ta.value = it.draft || ''; ta.placeholder = it.kind ? '返信を書く' : '下書きは次の取り込み（10分以内）で入ります'; ta.rows = 2;
       ta.addEventListener('change', function () { call('cm_set', { id: it.id, draft: ta.value }).then(function (o) { if (o.item) it.draft = o.item.draft; }); });
@@ -91,7 +92,7 @@
     its.forEach(function (i) { list.appendChild(card(i)); });
     if (!its.length) list.appendChild(el('div', 'cm-empty', tab === 'open' ? '🎉 未対応のコメントはありません' : 'まだありません'));
     box.appendChild(list);
-    box.appendChild(el('p', 'note', '下書きは「運営者の声」の型から選んでいます。そのままでなく、相手の言葉を1つ拾って少し直すと、人らしくなります。'));
+    box.appendChild(el('p', 'note', '下書きはふつうの短い文の型から選び、最近3日に使った文はとばします。合わないときだけ、相手の言葉に合わせて少し直してください。決まりは「返信の決まり」ページへ。'));
   }
   function load() {
     call('cm_list').then(function (o) {
