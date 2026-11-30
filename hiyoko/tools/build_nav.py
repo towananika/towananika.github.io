@@ -49,13 +49,13 @@ def admin_tree(cur):
     pre = "../" * cur.count("/")
     out = ['<details class="sitenav" data-adm open><summary>☰ 管理メニュー</summary><div>']
     for head, items in ADMIN_TREE:
-        allad = all(w == "adm" for _, _, w in items)
-        out.append(f'<span class="ch{" adm-only" if allad else ""}">{head}</span><ul>')
+        gcls = "adm-only" if all(w == "adm" for _, _, w in items) else "mem-only"
+        out.append(f'<span class="ch {gcls}">{head}</span><ul class="{gcls}">')
         for label, href, who in items:
             here = href.split("#")[0] == cur
             cur_a = ' aria-current="page"' if here and "#" not in href else ""
             href2 = ("#" + href.split("#")[1]) if here and "#" in href else pre + href
-            out.append(f'<li class="{"adm-only" if who == "adm" else ""}"><a class="page" href="{href2}"{cur_a}>{label}</a></li>')
+            out.append(f'<li class="{"adm-only" if who == "adm" else "mem-only"}"><a class="page" href="{href2}"{cur_a}>{label}</a></li>')
         out.append('</ul>')
     out.append('</div></details>')
     return "".join(out)
@@ -180,7 +180,7 @@ for p in PAGES + KEEP_TOC:
     html = re.sub(r'<!--fmap-->.*?<!--/fmap-->\n?', '', html, flags=re.S)
     html = re.sub(r'<nav class="hy-adm".*?</nav>\n?', '', html, flags=re.S)
     if p in ADMIN_PAGES:
-        html = re.sub(r'(<body[^>]*>\n?)', lambda m: m.group(1) + f'<a class="skip" href="#main">本文へスキップ</a><header class="hy-top hy-top-adm"><nav class="hy-path" aria-label="サイト"><a class="hy-logo" href="{pre}" aria-label="HIYOKO ファンサイトのホーム"><img class="hy-ic" src="{pre}img/hiyoko-icon.png" width="28" height="28" alt="">HIYOKO</a><span class="adm-badge">管理</span></nav><a class="adm-home" href="{pre}">ホームへ</a><div class="hy-set"></div></header>\n' + tabs(p), html, count=1)
+        html = re.sub(r'(<body[^>]*>\n?)', lambda m: m.group(1) + f'<a class="skip" href="#main">本文へスキップ</a><header class="hy-top hy-top-adm"><nav class="hy-path" aria-label="サイト"><a class="hy-logo" href="{pre}" aria-label="HIYOKO ファンサイトのホーム"><img class="hy-ic" src="{pre}img/hiyoko-icon.png" width="28" height="28" alt="">HIYOKO</a><span class="fan-badge" title="ファンが作った非公式サイトです。HIYOKO公式とは関係ありません。"><span class="fb-long">非公式ファンサイト</span><span class="fb-short" aria-hidden="true">非公式</span></span><span class="adm-badge">管理</span></nav><a class="adm-home" href="{pre}">ホームへ</a><div class="hy-set"></div></header>\n' + tabs(p), html, count=1)
     else:
       html = re.sub(r'(<body[^>]*>\n?)', lambda m: m.group(1) + f'<a class="skip" href="#main">本文へスキップ</a><header class="hy-top"><nav class="hy-path" aria-label="サイト"><a class="hy-logo" href="{pre or "./"}" aria-label="HIYOKO ファンサイトのホーム"><img class="hy-ic" src="{pre}img/hiyoko-icon.png" width="28" height="28" alt="">HIYOKO</a><span class="fan-badge" title="ファンが作った非公式サイトです。HIYOKO公式とは関係ありません。"><span class="fb-long">非公式ファンサイト</span><span class="fb-short" aria-hidden="true">非公式</span></span></nav><div class="hy-set"></div></header>\n' + tabs(p), html, count=1)
     # favicon = official HIYOKO profile icon (user's choice 2026-11-27)
