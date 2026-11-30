@@ -2,6 +2,8 @@
    画面（admin.js）とテスト（posts.test.mjs）の両方から使う。 */
 (function (root) {
   'use strict';
+  var KDOW = ['일', '월', '화', '수', '목', '금', '토'];
+  function dowOf(y, m, d) { return KDOW[new Date(y, m - 1, d).getDay()]; }  // 曜日は日付から決める（md の書き間違いを直す）
   function parsePosts(md) {
     var lines = String(md || '').replace(/\r\n?/g, '\n').split('\n');
     var start = -1, month = '';
@@ -18,7 +20,7 @@
       if (!inCode) {
         var h = l.match(/^###\s+(\d{1,2})\/(\d{1,2})\s*\(([^)]+)\)\s*(.*)$/);
         if (h) {
-          cur = { month: +h[1], day: +h[2], dow: h[3], head: h[4].replace(/^[—\-\s]+/, ''), star: (h[4].match(/★\s*(\S+)/) || [])[1] || '', image: '', files: [], kind: '', x: '', ig: '', same: false };
+          cur = { month: +h[1], day: +h[2], dow: dowOf(year, +h[1], +h[2]), head: h[4].replace(/^[—\-\s]+/, ''), star: (h[4].match(/★\s*(\S+)/) || [])[1] || '', image: '', files: [], kind: '', x: '', ig: '', same: false };
           posts.push(cur); label = null; continue;
         }
         if (!cur) continue;
@@ -88,6 +90,48 @@
     }
     return out;
   }
-  if (typeof module !== 'undefined' && module.exports) module.exports = { parsePosts: parsePosts, parsePrompts: parsePrompts };
-  else root.YuyuPosts = { parsePosts: parsePosts, parsePrompts: parsePrompts };
+
+  /* 投稿だけの md（テンプレートの形）に書き戻す。parsePosts で読める形。
+     月の下書きから必要なもの（投稿日・画像の行・X と Meta の文・絵のプロンプト）だけを残すのにも使う。
+     ログイン情報や運用メモなど、ほかの節はここを通ると落ちる。 */
+  var NUM = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+  function fence(t) { return '```\n' + String(t || '').replace(/```/g, "'''").trim() + '\n```'; }
+  function one(t) { return String(t || '').replace(/[\r\n]+/g, ' ').trim(); }
+  function toMd(data) {
+    var y = data.year, m = +data.month;
+    var posts = (data.posts || []).slice().sort(function (a, b) { return a.month * 100 + a.day - (b.month * 100 + b.day); });
+    var out = ['# YUYU KANNONDO 게시물 ' + y + '-' + (m < 10 ? '0' : '') + m, '',
+      '<!-- テンプレート: 「### 月/日 (曜)」から次の「###」までが1本。曜日は自動で直る。',
+      '     이미지: 📸 = 写真をそのまま / 🎨 = 絵（下の「스타일화 프롬프트」に同じ日付で書く）。ファイル名は `` で囲む。',
+      '     X と IG · FB の文は ``` の中。X を Meta と同じ文にする日は「- X (IG · FB와 같은 문안):」だけ書いて文は省く。 -->', '',
+      '## 📋 ' + m + '월 게시 목록', ''];
+    posts.forEach(function (p) {
+      var head = one(p.head) || 'X · IG · FB';
+      out.push('### ' + p.month + '/' + p.day + ' (' + dowOf(y, p.month, p.day) + ') — ' + head);
+      out.push('- 이미지: ' + (one(p.image) || (p.kind === 'art' ? '🎨' : '📸')));
+      if (p.same) out.push('- X (IG · FB와 같은 문안):');
+      else { out.push('- X:'); out.push(fence(p.x)); }
+      out.push('- IG · FB:'); out.push(fence(p.same ? (p.ig || p.x) : p.ig)); out.push('');
+    });
+    var arts = posts.filter(function (p) { return p.prompt && p.prompt.text; });
+    out.push('## 🎨 ' + m + '월 스타일화 프롬프트', '', '### P-1. ' + m + '월 스타일화 프롬프트', '');
+    arts.slice(0, 20).forEach(function (p, i) {
+      var pr = p.prompt;
+      out.push('**' + NUM[i] + ' ' + p.month + '/' + p.day + ' ' + (one(pr.style) || '그림') + ' — 원본 ' + (one(pr.source).replace(/\s+/g, '_') || '-') + (one(pr.note) ? ' (' + one(pr.note).replace(/[()]/g, '') + ')' : '') + '**');
+      out.push(fence(pr.text)); out.push('');
+    });
+    return out.join('\n');
+  }
+  /* 空のテンプレート（その月の火・金に1本ずつ。消したり足したりして使う） */
+  function template(y, m) {
+    var posts = [], last = new Date(y, m, 0).getDate();
+    for (var d = 1; d <= last; d++) {
+      var w = new Date(y, m - 1, d).getDay();
+      if (w === 2 || w === 5) posts.push({ month: m, day: d, head: 'X · IG · FB', image: '📸 (메모) → `파일명.JPG`', kind: 'photo', files: [], x: 'ここに X の文\n\nMay your day be a peaceful one.\n#yuyukannondo', ig: 'ここに Instagram・Facebook の文\n\nMay your day be a peaceful one.\n#yuyukannondo', same: false, prompt: null });
+    }
+    return toMd({ year: y, month: m, posts: posts });
+  }
+  var api = { parsePosts: parsePosts, parsePrompts: parsePrompts, toMd: toMd, template: template, dowOf: dowOf };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.YuyuPosts = api;
 })(this);

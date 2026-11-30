@@ -70,3 +70,21 @@ test('実物のドラフト：絵の日にはプロンプトがある', { skip: 
   }
   assert.equal(r.posts.filter(p => p.prompt).length, 4);
 });
+
+test('toMd で書き戻して読み直すと同じ（テンプレートの形）', () => {
+  const { toMd, template } = require('./posts.js');
+  const a = parsePosts(SAMPLE), b = parsePosts(toMd(a));
+  const norm = r => r.posts.map(p => ({ ...p, x: p.same ? '' : p.x }));
+  assert.deepEqual(norm(b), norm(a));
+  const t = parsePosts(template(2027, 1));
+  assert.equal(t.month, '1');
+  assert.deepEqual(t.posts.map(p => p.dow), ['금', '화', '금', '화', '금', '화', '금', '화', '금']);
+});
+
+test('サイトに入れる md に載せてはいけない言葉が無い', () => {
+  const dir = require('node:path').join(__dirname, 'data');
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.md'))) {
+    const s = fs.readFileSync(require('node:path').join(dir, f), 'utf8');
+    assert.doesNotMatch(s, /로그인|비밀번호|담당자|nacha|토큰|코인|nft|AI\s*표시|메타데이터|password|token/i, f);
+  }
+});

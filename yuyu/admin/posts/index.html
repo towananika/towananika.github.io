@@ -27,18 +27,25 @@
     <p>日付の下の丸は X と M（Meta = Instagram・Facebook）。塗りつぶしが予約完了、オレンジの枠が次にやる日。</p>
   </details>
   <div id="posts" class="posts"></div>
-  <div class="doc-row" style="margin-top:28px">
-    <div><b>投稿の下書き（md）</b><br><small class="note" id="doc-st">—</small></div>
-    <label class="btn ghost">md を選び直す<input id="doc-file" type="file" accept=".md,text/markdown,text/plain" hidden></label>
+  <h2>投稿の中身（md）</h2>
+  <p class="note" id="doc-st">—</p>
+  <div class="acts" id="md-tools">
+    <label class="btn ghost small">md を読み込む<input id="doc-file" type="file" accept=".md,text/markdown,text/plain" hidden></label>
   </div>
   <p class="note" id="doc-note" role="status"></p>
+  <details class="more-info howto"><summary>md とテンプレートについて</summary>
+    <p>投稿の中身はサイトに入っている md（月ごと）。追加・編集・削除はこのブラウザに残り、サイトにはまだ入らない。サイトに入れるときは「md を書き出す」で保存した md を Claude に渡す。</p>
+    <p>「テンプレート」は来月分のひな形（火・金に1本ずつ）。文を書き換えて読み込めば、そのまま投稿日が並ぶ。Claude に文だけ送って作ってもらうこともできる。</p>
+    <p>md はサイトといっしょに公開される。ログイン情報など、公開できないことは書かない。</p>
+  </details>
 </div>
 <p style="margin-top:40px"><a href="../">← 管理にもどる</a></p>
 
 </main>
 <footer><span>YUYU KANNONDO · 游遊觀音堂</span><span>#yuyukannondo</span></footer>
 <script type="module" src="../../account.js?v=3"></script>
-<script src="../posts.js?v=4"></script>
-<script type="module" src="../admin.js?v=13"></script>
+<script src="../posts.js?v=5"></script>
+<script src="../posts-data.js?v=a6788d43"></script>
+<script type="module" src="../admin.js?v=14"></script>
 </body>
 </html>
