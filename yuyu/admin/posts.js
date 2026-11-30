@@ -20,10 +20,12 @@
       if (!inCode) {
         var h = l.match(/^###\s+(\d{1,2})\/(\d{1,2})\s*\(([^)]+)\)\s*(.*)$/);
         if (h) {
-          cur = { month: +h[1], day: +h[2], dow: dowOf(year, +h[1], +h[2]), head: h[4].replace(/^[—\-\s]+/, ''), star: (h[4].match(/★\s*(\S+)/) || [])[1] || '', image: '', files: [], kind: '', x: '', ig: '', same: false };
+          cur = { month: +h[1], day: +h[2], dow: dowOf(year, +h[1], +h[2]), head: h[4].replace(/^[—\-\s]+/, ''), star: (h[4].match(/★\s*(\S+)/) || [])[1] || '', image: '', files: [], kind: '', x: '', ig: '', same: false, time: '09:00' };
           posts.push(cur); label = null; continue;
         }
         if (!cur) continue;
+        var tm = l.match(/^-\s*시각:\s*(\d{1,2}):(\d{2})/);  // 予約の時刻（韓国時間）。無ければ 9:00
+        if (tm) { cur.time = (tm[1].length < 2 ? '0' : '') + tm[1] + ':' + tm[2]; continue; }
         var img = l.match(/^-\s*이미지:\s*(.*)$/);
         if (img) {
           cur.image = img[1].trim();
@@ -102,12 +104,13 @@
     var posts = (data.posts || []).slice().sort(function (a, b) { return a.month * 100 + a.day - (b.month * 100 + b.day); });
     var out = ['# YUYU KANNONDO 게시물 ' + y + '-' + (m < 10 ? '0' : '') + m, '',
       '<!-- テンプレート: 「### 月/日 (曜)」から次の「###」までが1本。曜日は自動で直る。',
-      '     이미지: 📸 = 写真をそのまま / 🎨 = 絵（下の「스타일화 프롬프트」に同じ日付で書く）。ファイル名は `` で囲む。',
+      '     시각: 予約の時刻（韓国時間、カンボジアは2時間前）。이미지: 📸 = 写真をそのまま / 🎨 = 絵（下の「스타일화 프롬프트」に同じ日付で書く）。ファイル名は `` で囲む。',
       '     X と IG · FB の文は ``` の中。X を Meta と同じ文にする日は「- X (IG · FB와 같은 문안):」だけ書いて文は省く。 -->', '',
       '## 📋 ' + m + '월 게시 목록', ''];
     posts.forEach(function (p) {
       var head = one(p.head) || 'X · IG · FB';
       out.push('### ' + p.month + '/' + p.day + ' (' + dowOf(y, p.month, p.day) + ') — ' + head);
+      out.push('- 시각: ' + (/^\d{2}:\d{2}$/.test(p.time || '') ? p.time : '09:00') + ' (한국 시간)');
       out.push('- 이미지: ' + (one(p.image) || (p.kind === 'art' ? '🎨' : '📸')));
       if (p.same) out.push('- X (IG · FB와 같은 문안):');
       else { out.push('- X:'); out.push(fence(p.x)); }
@@ -127,7 +130,7 @@
     var posts = [], last = new Date(y, m, 0).getDate();
     for (var d = 1; d <= last; d++) {
       var w = new Date(y, m - 1, d).getDay();
-      if (w === 2 || w === 5) posts.push({ month: m, day: d, head: 'X · IG · FB', image: '📸 (메모) → `파일명.JPG`', kind: 'photo', files: [], x: 'ここに X の文\n\nMay your day be a peaceful one.\n#yuyukannondo', ig: 'ここに Instagram・Facebook の文\n\nMay your day be a peaceful one.\n#yuyukannondo', same: false, prompt: null });
+      if (w === 2 || w === 5) posts.push({ month: m, day: d, head: 'X · IG · FB', image: '📸 (메모) → `파일명.JPG`', kind: 'photo', files: [], time: '09:00', x: 'ここに X の文\n\nMay your day be a peaceful one.\n#yuyukannondo', ig: 'ここに Instagram・Facebook の文\n\nMay your day be a peaceful one.\n#yuyukannondo', same: false, prompt: null });
     }
     return toMd({ year: y, month: m, posts: posts });
   }
