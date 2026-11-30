@@ -101,7 +101,7 @@ function imageWork(p) {
   } else if (pr) {
     task = '写真を編集する';
     const input = files.find(f => /_input\.(jpe?g|png)$/i.test(f));
-    steps.push(`1. ${input || files[0] || '原本'} を添付する${input ? '（正方形にしてある）' : ''}`, '2. 下のプロンプトを貼る', '3. できた画像で、消すもの以外が変わっていないか確かめる');
+    steps.push(`1. ${input || files[0] || '原本'} を添付する${input ? '（投稿の形に切り取ってある）' : ''}`, '2. 下のプロンプトを貼る', '3. できた画像で、消すもの以外が変わっていないか確かめる');
     more.push('できた画像で、ほかのところが変わっていないか確かめる');
   } else if (many && files.length > 1) {
     task = `写真 ${files.length} 枚をこの順で`;
@@ -140,7 +140,6 @@ function imageStep(p) {
     const q = quote(p.prompt.text); q.className = 'prompt'; s.append(q);
   } else if (p.kind === 'art') s.append(el('p', 'note', 'この日のプロンプトが md にありません'));
   if (w.main.length) { const m = el('div', 'work', w.main.join('\n')); s.append(m); }
-  if (p.prompt) s.append(el('p', 'note size-rule', '仕上がり: 正方形 1080 × 1080（X・Instagram・Facebook 共通。切られずにそのまま載る）'));
   s.append(el('div', 'note work-more', `PC: ${pcDir(p)}`));
   return s;
 }
