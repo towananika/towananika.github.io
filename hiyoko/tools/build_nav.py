@@ -33,7 +33,11 @@ GROUPS = [
 ]
 # footer sitemap: short, unambiguous labels (the footer has no X / Instagram sub-headings)
 FOOT = {"links": [("公式リンク集", "links/"), ("開発ニュース", "news/")]}
-PAGES = ["", "links/", "about/", "news/", "analysis/", "kpi/", "x/monthly/", "x/plan/", "internal/strategy/", "internal/review/", "internal/play/", "internal/admin/", "mgt/"]
+# 2026-11-30 admin console (user): admin pages are their own area — no public tabs / footer sitemap,
+# just a simple admin header (HIYOKO logo + 「ホームへ」) and admin-only tabs
+ADMIN = [("管理", "internal/admin/"), ("目標と達成手段", "mgt/"), ("コメント管理", "mgt/comments/")]
+ADMIN_PAGES = [h for _, h in ADMIN]
+PAGES = ["", "links/", "about/", "news/", "analysis/", "kpi/", "x/monthly/", "x/plan/", "internal/strategy/", "internal/review/", "internal/play/", "internal/admin/", "mgt/", "mgt/comments/"]
 # pages that fill their own "このページの目次" (report.js / join page): only tabs, left nav and footer are rebuilt
 KEEP_TOC = ["x/report/", "x/report/new/", "x/report/view/", "join/"] + [f"x/report/{n}/" for n in range(1, 100) if os.path.exists(os.path.join(ROOT, f"x/report/{n}/index.html"))]
 REDIRECTS = {"x/": "analysis/#x-overview", "ig/": "analysis/#ig-overview", "x/content/": "analysis/#x-content",
@@ -76,6 +80,7 @@ def nav_for(cur, toc=True):
     pre = "../" * cur.count("/")
     sec = section_of(cur)
     groups = [g for g in GROUPS if GROUP_SECTION[g[1]] == sec]
+    if cur in ADMIN_PAGES: groups = []
     if not groups or sec == "analysis" or sum(len(g[2]) for g in groups) <= 1:  # one-page section / tabbed section: keep an empty, hidden nav so the layout knows there is none
         groups = []
         out = ['<details class="sitenav" hidden><summary>ページ一覧</summary><div></div></details>']
@@ -103,8 +108,14 @@ def subtabs(cur, pre):
     return ('<nav class="hy-sub" aria-label="SNS分析"><div>' + "".join(
         f'<a href="{pre}{h}"' + (' aria-current="page"' if on(h) else '') + f'>{l}</a>' for l, h, _, _ in items) + '</div></nav>\n')
 
+def admtabs(cur):
+    pre = "../" * cur.count("/")
+    return ('<nav class="hy-adm" aria-label="管理メニュー"><div>' + f'<a class="adm-home-t" href="{pre}">ホームへ</a>' + "".join(
+        f'<a href="{pre}{h}"' + (' aria-current="page"' if h == cur else '') + f'>{l}</a>' for l, h in ADMIN) + '</div></nav>\n')
+
 def tabs(cur):
     pre = "../" * cur.count("/"); sec = section_of(cur)
+    if cur in ADMIN_PAGES: return admtabs(cur)
     return tabs0(cur) + (subtabs(cur, pre) if sec == "analysis" else "")
 
 def tabs0(cur):
@@ -145,11 +156,15 @@ for p in PAGES + KEEP_TOC:
     # top header: Towananika > HIYOKO, with the login / settings slot (filled by account.js and i18n.js)
     pre = "../" * p.count("/")
     html = re.sub(r'<a class="skip" href="#main">[^<]*</a>', '', html)
-    html = re.sub(r'<header class="hy-top">.*?</header>\n?', '', html, flags=re.S)
+    html = re.sub(r'<header class="hy-top[^"]*">.*?</header>\n?', '', html, flags=re.S)
     html = re.sub(r'<nav class="hy-tabs".*?</nav>\n?', '', html, flags=re.S)
     html = re.sub(r'<nav class="hy-sub".*?</nav>\n?', '', html, flags=re.S)
     html = re.sub(r'<!--fmap-->.*?<!--/fmap-->\n?', '', html, flags=re.S)
-    html = re.sub(r'(<body[^>]*>\n?)', lambda m: m.group(1) + f'<a class="skip" href="#main">本文へスキップ</a><header class="hy-top"><nav class="hy-path" aria-label="サイト"><a class="hy-logo" href="{pre or "./"}" aria-label="HIYOKO ファンサイトのホーム"><img class="hy-ic" src="{pre}img/hiyoko-icon.png" width="28" height="28" alt="">HIYOKO</a><span class="fan-badge" title="ファンが作った非公式サイトです。HIYOKO公式とは関係ありません。"><span class="fb-long">非公式ファンサイト</span><span class="fb-short" aria-hidden="true">非公式</span></span></nav><div class="hy-set"></div></header>\n' + tabs(p), html, count=1)
+    html = re.sub(r'<nav class="hy-adm".*?</nav>\n?', '', html, flags=re.S)
+    if p in ADMIN_PAGES:
+        html = re.sub(r'(<body[^>]*>\n?)', lambda m: m.group(1) + f'<a class="skip" href="#main">本文へスキップ</a><header class="hy-top hy-top-adm"><nav class="hy-path" aria-label="サイト"><a class="hy-logo" href="{pre}" aria-label="HIYOKO ファンサイトのホーム"><img class="hy-ic" src="{pre}img/hiyoko-icon.png" width="28" height="28" alt="">HIYOKO</a><span class="adm-badge">管理</span></nav><a class="adm-home" href="{pre}">ホームへ</a><div class="hy-set"></div></header>\n' + tabs(p), html, count=1)
+    else:
+      html = re.sub(r'(<body[^>]*>\n?)', lambda m: m.group(1) + f'<a class="skip" href="#main">本文へスキップ</a><header class="hy-top"><nav class="hy-path" aria-label="サイト"><a class="hy-logo" href="{pre or "./"}" aria-label="HIYOKO ファンサイトのホーム"><img class="hy-ic" src="{pre}img/hiyoko-icon.png" width="28" height="28" alt="">HIYOKO</a><span class="fan-badge" title="ファンが作った非公式サイトです。HIYOKO公式とは関係ありません。"><span class="fb-long">非公式ファンサイト</span><span class="fb-short" aria-hidden="true">非公式</span></span></nav><div class="hy-set"></div></header>\n' + tabs(p), html, count=1)
     # favicon = official HIYOKO profile icon (user's choice 2026-11-27)
     html = re.sub(r'<link rel="(?:icon|apple-touch-icon)"[^>]*>\n?', '', html)
     html = html.replace('</title>', f'</title>\n<link rel="icon" type="image/png" href="{pre}img/favicon.png">\n<link rel="apple-touch-icon" href="{pre}img/apple-touch-icon.png">', 1)
@@ -163,7 +178,7 @@ for p in PAGES + KEEP_TOC:
     _fan = '<!--fan--><p class="fan-foot"><span>🐣 このサイトはファンが作った非公式サイトです。HIYOKO公式とは関係ありません。</span> <a href="https://hiyokotoken.com/" target="_blank" rel="noopener">正しい情報は公式サイトへ ↗</a></p><!--/fan-->\n'
     _m = re.search(r'<footer[^>]*>(?:(?!</main>).)*</main>', html, re.S)
     if p.startswith(("internal/", "mgt/")) or p == "": _fan = ''  # members-only pages and home: no fan-site box (user, 2026-11-27); the header badge + footer still say 非公式
-    _fan = _fan + footmap(p)
+    _fan = _fan + ('' if p in ADMIN_PAGES else footmap(p))
     html = html[:_m.start()] + _fan + html[_m.start():] if _m else html.replace('</main>', _fan + '</main>', 1)
     html = NAV_RE.sub(lambda _: nav_for(p, not keep), html, count=1)
     if 'account.js' not in html:
