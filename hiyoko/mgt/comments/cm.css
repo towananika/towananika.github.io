@@ -1,0 +1,28 @@
+/* コメント管理（2026-11-30）。色は style.css のトークンだけ */
+.cm-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 8px}
+.cm-big{font-size:2rem;font-weight:800;line-height:1}
+.cm-big small{display:block;font-size:.8rem;font-weight:400;color:var(--muted);margin-top:4px}
+.cm-tabs{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}
+.cm-tabs button{min-height:36px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.cm-tabs button[aria-pressed="true"]{background:var(--hy-yellow,#FEE377);border-color:var(--hy-yellow,#FEE377);color:#3A2A12;font-weight:700}
+.cm-list{display:grid;gap:12px}
+.cm-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.cm-post{display:flex;gap:10px;align-items:center;font-size:.8rem;color:var(--muted);margin-bottom:10px;min-width:0}
+.cm-post img{width:40px;height:40px;object-fit:cover;border-radius:8px;flex:none;background:var(--line)}
+.cm-post span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cm-timer{flex:none;margin-left:auto;padding:2px 8px;border-radius:99px;background:var(--hy-yellow,#FEE377);color:#3A2A12;font-weight:700;white-space:nowrap}
+.cm-who{font-size:.85rem;color:var(--muted)}
+.cm-who b{color:var(--ink)}
+.cm-chip{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);font-size:.75rem}
+.cm-chip.warn{border-color:var(--hy-cheek,#E8505B);color:var(--hy-cheek,#E8505B)}
+.cm-text{margin:6px 0 2px;font-size:1rem;overflow-wrap:anywhere}
+.cm-ja{margin:0 0 10px;font-size:.82rem;color:var(--muted);overflow-wrap:anywhere}
+.cm-draft{width:100%;box-sizing:border-box;min-height:64px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;resize:vertical}
+.cm-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cm-btns .gate-btn{min-height:36px;padding:6px 14px;font-size:.9rem}
+.cm-done{font-size:.85rem;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+.cm-empty{padding:28px 12px;text-align:center;color:var(--muted)}
+.cm-alert{border:1px solid var(--hy-cheek,#E8505B);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:.9rem;overflow-wrap:anywhere}
+.cm-set{margin-top:28px}
+.cm-set input{flex:1;min-width:0}
+.cm-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:99px;font-size:.9rem;z-index:50}

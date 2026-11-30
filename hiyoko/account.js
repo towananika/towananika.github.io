@@ -36,6 +36,7 @@
     adm.appendChild(el('div', 'hy-set-h', '管理（管理者のみ）'));
     adm.appendChild(link('internal/admin/', '管理'));
     adm.appendChild(link('mgt/', '目標と達成手段'));
+    adm.appendChild(link('mgt/comments/', 'コメント管理'));
     adm.appendChild(link('join/', '会員登録ページ（招待）'));
     mem.appendChild(adm);
     p.appendChild(mem);
