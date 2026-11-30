@@ -10,3 +10,4 @@
 - 寺の事実（住所・行事の日程）は確認できたものだけ書く。クメール語の表記は現地確認待ち
 - 管理ページ `/yuyu/admin/`（管理者＝オーナーだけ）。投稿ドラフトの md はサーバー（hibiki-sync の `/yuyu/doc` `/yuyu/put` `/yuyu/mark`、`hibiki/worker/yuyu.js`）に登録し、リポジトリには置かない。`admin/posts.js` が md の「📋 ○월 게시 목록」を読み出す（テスト: `node --test admin/posts.test.cjs`、実物で試すときは `YUYU_DRAFT=md のパス`）
 - 投稿管理の「予約した」ボタンは X・Instagram・Facebook ごとにサーバーへ残る（key は `2026-12-1:x` の形。年は md の見出しの `YYYY-MM` から）
+- ヘッダー右は HIYOKO と同じ形のつまみ: 言語（地球のアイコン、選んだ言語は localStorage `yuyu-lang` に覚え、英語のページに来たらそちらへ）と、とわなにかの統合ログイン（`/triathlon/login/auth.js`）。どちらも `account.js`。ヘッダーに「とわなにか」は出さない（2026-11-30 指定）。ログイン中は「管理ページ」が出るが、見られるかどうかはサーバーが決める

@@ -222,17 +222,22 @@ def page(lang, slug, title, desc, body, crumb=None, extra="", switch=True):
     up = "../" * (rel.count("/") + 1) if rel else ""     # /yuyu/ への相対
     home = up + prefix                                     # その言語の YUYU トップ
     t = T.get(lang, T["ja"])
-    crumbs = f'<a href="/">{t["home"]}</a><span class="sep">›</span>'
-    crumbs += (f'<a href="{home or "./"}">YUYU</a><span class="sep">›</span><span class="here">{crumb}</span>' if crumb
-               else '<span class="here">YUYU</span>')
+    crumbs = (f'<a href="{home or "./"}">YUYU</a><span class="sep">›</span><span class="here">{crumb}</span>' if crumb
+              else '<span class="here brand">YUYU KANNONDO</span>')
     alts, sw = "", ""
     if switch:
+        items = ""
         for c, p, name in LANGS:
             alts += f'<link rel="alternate" hreflang="{c}" href="{SITE}{p}{slug}">\n'
             href = (up + p + slug) or "./"
-            sw += (f'<span aria-current="true">{name}</span>' if c == lang else f'<a href="{href}" hreflang="{c}" lang="{c}">{name}</a>')
+            cur = ' aria-current="true"' if c == lang else ""
+            items += f'<a role="menuitem" href="{href}" hreflang="{c}" lang="{c}" data-lang="{c}"{cur}>{name}</a>'
         alts += f'<link rel="alternate" hreflang="x-default" href="{SITE}{slug}">\n'
-        sw = f'<nav class="langs" aria-label="Language">{sw}</nav>'
+        now = dict((c, n) for c, _, n in LANGS)[lang]
+        sw = ('<details class="pick lang"><summary aria-label="Language">'
+              '<svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>'
+              f'<span class="pick-n" lang="{lang}">{now}</span><span class="pick-v" aria-hidden="true">▾</span></summary>'
+              f'<div class="pick-p" role="menu">{items}</div></details>')
     doc = f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -248,11 +253,12 @@ def page(lang, slug, title, desc, body, crumb=None, extra="", switch=True):
 <link rel="stylesheet" href="{up}style.css">
 </head>
 <body>
-<header><nav aria-label="breadcrumb">{crumbs}</nav>{sw}</header>
+<header><nav aria-label="breadcrumb">{crumbs}</nav><div class="head-right">{sw}<div class="account" id="account" data-admin="{up}admin/"></div></div></header>
 <main>
 {body}
 </main>
 <footer><span>YUYU KANNONDO · 游遊觀音堂</span><span>#yuyukannondo</span></footer>
+<script type="module" src="{up}account.js?v=3"></script>
 {extra}</body>
 </html>
 """
