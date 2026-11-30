@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="YUYU KANNONDO の管理ページ（管理者だけ）。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#eef1ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111a1b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233f6e6a'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='serif'%3E%E8%A6%B3%3C/text%3E%3C/svg%3E">
+<title>管理 · YUYU KANNONDO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Zen+Old+Mincho&family=Noto+Serif+Khmer&display=swap">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header><nav aria-label="現在地"><a href="/">とわなにか</a><span class="sep">›</span><a href="../">YUYU</a><span class="sep">›</span><span class="here">管理</span></nav></header>
+<main>
+<span class="label">YUYU KANNONDO</span>
+<h1>管理</h1>
+<p class="lead">管理者だけが使うページ。投稿ドラフトの md を登録すると、その月の投稿を読み出す。</p>
+<div id="gate" class="gate"><p>確認しています…</p></div>
+<div id="admin-body" hidden>
+  <h2 id="posts-head">投稿管理</h2>
+  <p class="note" id="posts-count"></p>
+  <p class="check-links">予約の確認：<a href="https://x.com/compose/post/unsent/scheduled" target="_blank" rel="noopener">X の予約済みポスト</a> · <a href="https://business.facebook.com/latest/posts/scheduled_posts" target="_blank" rel="noopener">Instagram・Facebook の予約済み投稿（Meta Business Suite）</a> · <a href="https://business.facebook.com/latest/content_calendar" target="_blank" rel="noopener">Meta のカレンダー</a></p>
+  <div id="posts" class="posts"></div>
+  <h2>下書き（md）</h2>
+  <div class="doc-row">
+    <div><b>投稿ドラフト</b><br><small class="note" id="doc-st">—</small></div>
+    <label class="btn ghost">下書きを登録（.md）<input id="doc-file" type="file" accept=".md,text/markdown,text/plain" hidden></label>
+  </div>
+  <p class="note" id="doc-note" role="status"></p>
+  <details id="doc-view" hidden><summary>全文を見る</summary><pre id="doc-full"></pre></details>
+</div>
+<p style="margin-top:40px"><a href="../">← YUYU にもどる</a></p>
+</main>
+<footer><span>YUYU KANNONDO · 游遊觀音堂</span><span>#yuyukannondo</span></footer>
+<script src="posts.js?v=1"></script>
+<script type="module" src="admin.js?v=2"></script>
+</body>
+</html>

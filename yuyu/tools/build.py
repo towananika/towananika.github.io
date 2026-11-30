@@ -16,7 +16,7 @@ DETAILS = [
   ("words", "朝のことば", "8月から毎朝Xに載せた短いことば"),
 ]
 
-def page(path, title, desc, body, crumb=None):
+def page(path, title, desc, body, crumb=None, extra=""):
     up = "../" * (path.count("/") + 1) if path else ""
     crumbs = '<a href="/">とわなにか</a><span class="sep">›</span>'
     if crumb:
@@ -29,6 +29,7 @@ def page(path, title, desc, body, crumb=None):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="{html.escape(desc)}">
+{'<meta name="robots" content="noindex">' if extra else ''}
 <meta name="theme-color" content="#eef1ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111a1b" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="{ICON}">
@@ -42,7 +43,7 @@ def page(path, title, desc, body, crumb=None):
 {body}
 </main>
 <footer><span>YUYU KANNONDO · 游遊觀音堂</span><span>#yuyukannondo</span></footer>
-</body>
+{extra}</body>
 </html>
 """
     out = ROOT / path / "index.html" if path else ROOT / "index.html"
@@ -69,7 +70,7 @@ page("", "YUYU KANNONDO", "カンボジアの観音堂 YUYU KANNONDO（游遊觀
 <ul class="details" aria-label="詳細ページ">
 {cards}
 </ul>
-<p class="note" style="margin-top:28px">投稿は毎週火曜と金曜の朝9時（日本・韓国時間）。カンボジアでは朝7時。</p>
+<p class="note" style="margin-top:28px">投稿は毎週火曜と金曜の朝9時（日本・韓国時間）。カンボジアでは朝7時。 <a href="admin/">管理</a></p>
 """)
 
 # ---------- about ----------
@@ -186,4 +187,21 @@ for m in sorted(by_month, reverse=True):
     secs.append(f'<h2>{int(m[5:])}月 <span class="note">{len(by_month[m])}本</span></h2><div class="table-wrap"><table><tbody>{rows}</tbody></table></div>')
 page("words", "朝のことば · YUYU KANNONDO", "YUYU KANNONDO が毎朝Xに載せた短いことば。", head("朝のことば", f"8月から11月まで、毎朝Xに載せた短いことば（{len(words)}本、新しい順）。観音さまの慈悲、水、季節が軸。祭日の日は祭日の投稿になるので抜けている。") +
      "\n".join(secs) + back(), crumb="朝のことば")
+# ---------- admin（管理者だけ。中身はサーバーから） ----------
+page("admin", "管理 · YUYU KANNONDO", "YUYU KANNONDO の管理ページ（管理者だけ）。", head("管理", "管理者だけが使うページ。投稿ドラフトの md を登録すると、その月の投稿を読み出す。") + """
+<div id="gate" class="gate"><p>確認しています…</p></div>
+<div id="admin-body" hidden>
+  <h2 id="posts-head">投稿管理</h2>
+  <p class="note" id="posts-count"></p>
+  <p class="check-links">予約の確認：<a href="https://x.com/compose/post/unsent/scheduled" target="_blank" rel="noopener">X の予約済みポスト</a> · <a href="https://business.facebook.com/latest/posts/scheduled_posts" target="_blank" rel="noopener">Instagram・Facebook の予約済み投稿（Meta Business Suite）</a> · <a href="https://business.facebook.com/latest/content_calendar" target="_blank" rel="noopener">Meta のカレンダー</a></p>
+  <div id="posts" class="posts"></div>
+  <h2>下書き（md）</h2>
+  <div class="doc-row">
+    <div><b>投稿ドラフト</b><br><small class="note" id="doc-st">—</small></div>
+    <label class="btn ghost">下書きを登録（.md）<input id="doc-file" type="file" accept=".md,text/markdown,text/plain" hidden></label>
+  </div>
+  <p class="note" id="doc-note" role="status"></p>
+  <details id="doc-view" hidden><summary>全文を見る</summary><pre id="doc-full"></pre></details>
+</div>
+""" + back(), crumb="管理", extra='<script src="posts.js?v=1"></script>\n<script type="module" src="admin.js?v=2"></script>\n')
 print("built")

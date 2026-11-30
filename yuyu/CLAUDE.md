@@ -7,3 +7,5 @@
 - 12月の投稿予定は月ごとの投稿ドラフト（`게시물_드래프트_YYYY-MM_vX.Y.md`）から写す。翌月分は build.py の `POSTS` を差し替え、ページ名も直す
 - 公開サイトなので載せないもの: ログイン情報・担当者名、AI表示を消す手順、他プロジェクト（NACHA など）の話
 - 寺の事実（住所・行事の日程）は確認できたものだけ書く。クメール語の表記は現地確認待ち
+- 管理ページ `/yuyu/admin/`（管理者＝オーナーだけ）。投稿ドラフトの md はサーバー（hibiki-sync の `/yuyu/doc` `/yuyu/put` `/yuyu/mark`、`hibiki/worker/yuyu.js`）に登録し、リポジトリには置かない。`admin/posts.js` が md の「📋 ○월 게시 목록」を読み出す（テスト: `node --test admin/posts.test.cjs`、実物で試すときは `YUYU_DRAFT=md のパス`）
+- 投稿管理の「予約した」ボタンは X・Instagram・Facebook ごとにサーバーへ残る（key は `12-1:x` の形）
