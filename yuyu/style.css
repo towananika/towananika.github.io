@@ -149,3 +149,19 @@ header{justify-content:space-between}
 html:lang(km) body{font-family:"Noto Sans Khmer","Noto Serif Khmer","Khmer OS","Leelawadee UI",var(--f-body);line-height:1.9}
 html:lang(km) h1,html:lang(km) h2,html:lang(km) h3{font-family:var(--f-khmer)}
 html:lang(zh) body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
+
+/* 投稿管理ページ（/yuyu/admin/posts/） */
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.jump a{font-size:13px;padding:4px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);text-decoration:none;color:var(--ink)}
+.copyable{display:grid;gap:6px;min-width:0}
+.copy-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.basics-copy{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.snss{display:grid;gap:12px}
+.sns{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:8px;min-width:0}
+.sns-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sns-h b{font-size:17px}
+.sns p{margin:0}
+.sns details{margin-top:0}
+.sns summary{cursor:pointer;font-size:13px;color:var(--pond)}
+.sns details[open] summary{margin-bottom:8px}
+@media (max-width:560px){.basics-copy{grid-template-columns:1fr}}

@@ -222,8 +222,12 @@ def page(lang, slug, title, desc, body, crumb=None, extra="", switch=True):
     up = "../" * (rel.count("/") + 1) if rel else ""     # /yuyu/ への相対
     home = up + prefix                                     # その言語の YUYU トップ
     t = T.get(lang, T["ja"])
-    crumbs = (f'<a href="{home or "./"}">YUYU</a><span class="sep">›</span><span class="here">{crumb}</span>' if crumb
-              else '<span class="here brand">YUYU KANNONDO</span>')
+    if isinstance(crumb, (list, tuple)):  # [(href, 名前), ..., 今のページ]
+        mid = "".join(f'<a href="{h}">{n}</a><span class="sep">›</span>' for h, n in crumb[:-1])
+        crumbs = f'<a href="{home or "./"}">YUYU</a><span class="sep">›</span>{mid}<span class="here">{crumb[-1]}</span>'
+    else:
+        crumbs = (f'<a href="{home or "./"}">YUYU</a><span class="sep">›</span><span class="here">{crumb}</span>' if crumb
+                  else '<span class="here brand">YUYU KANNONDO</span>')
     alts, sw = "", ""
     if switch:
         items = ""
@@ -383,20 +387,17 @@ Quiet records of temple life — rituals, the grounds, the seasons
     page(lang, "words/", f'{t["words_t"]} · YUYU KANNONDO', t["words_l"].format(n=len(words)), head(t["words_t"], t["words_l"].format(n=len(words))) + "\n".join(secs) + back(t), crumb=pick["words"][0])
 
 # ---------- admin（管理者だけ。中身はサーバーから。日本語だけ） ----------
-_t = T["ja"]
-_body = head("管理", "管理者だけが使うページ。投稿ドラフトの md を登録すると、その月の投稿を日付ごとに出す。") + """
-<div id="gate" class="gate"><p>確認しています…</p></div>
-<div id="admin-body" hidden>
-  <p class="note mode" id="mode" role="status" hidden></p>
-  <h2 id="posts-head">投稿管理</h2>
-  <p class="progress" id="posts-count"></p>
-  <ol class="howto">
-    <li>日付を開く（次にやる日は最初から開いています）</li>
-    <li>絵の日は、原本の写真を ChatGPT か Gemini に添付して、プロンプトをコピーして貼る</li>
-    <li>SNS ごとに「コピー」→「開く」で予約画面へ貼って予約 →「予約完了」を押す</li>
-  </ol>
-  <div id="posts" class="posts"></div>
-  <p class="check-links">予約の確認：<a href="https://x.com/compose/post/unsent/scheduled" target="_blank" rel="noopener">X の予約済みポスト</a> · <a href="https://business.facebook.com/latest/posts/scheduled_posts" target="_blank" rel="noopener">Instagram・Facebook の予約済み投稿</a> · <a href="https://business.facebook.com/latest/content_calendar" target="_blank" rel="noopener">Meta のカレンダー</a></p>
+# /yuyu/admin/ は入口（投稿管理へのカードと、下書き md の登録）。/yuyu/admin/posts/ が投稿管理（投稿に要るものを1枚に）。
+# 公開リポジトリに入るので、ここに書くのは公開してよいことだけ（ログイン情報・AI表示を消す手順・他プロジェクトの話は書かない）。
+T["ja-admin"] = T["ja"]
+GATE = '<div id="gate" class="gate"><p>確認しています…</p></div>\n'
+MODE = '  <p class="note mode" id="mode" role="status" hidden></p>\n'
+
+_hub = head("管理", "管理者だけが使うページ。投稿ドラフトの md を登録すると、その月の投稿を日付ごとに読み出す。") + GATE + """<div id="admin-body" hidden>
+""" + MODE + """  <ul class="details">
+    <li><a href="posts/"><b>投稿管理 →</b><span id="hub-sum">X・Instagram・Facebook の投稿と予約。文案・画像プロンプト・アカウント</span></a></li>
+    <li><a href="../ja/"><b>公開ページ</b><span>YUYU KANNONDO（日本語）</span></a></li>
+  </ul>
   <h2>下書き（md）</h2>
   <div class="doc-row">
     <div><b>投稿ドラフト</b><br><small class="note" id="doc-st">—</small></div>
@@ -407,8 +408,72 @@ _body = head("管理", "管理者だけが使うページ。投稿ドラフト�
 </div>
 <p style="margin-top:40px"><a href="../ja/">← YUYU にもどる</a></p>
 """
-# admin は /yuyu/admin/。言語の前置きを付けないよう LANGS にない "ja-admin" として書く
-T["ja-admin"] = _t
-page("ja-admin", "admin/", "管理 · YUYU KANNONDO", "YUYU KANNONDO の管理ページ（管理者だけ）。", _body, crumb="管理",
-     extra='<script src="posts.js?v=3"></script>\n<script type="module" src="admin.js?v=4"></script>\n', switch=False)
+ADMIN_JS = '<script src="{up}posts.js?v=4"></script>\n<script type="module" src="{up}admin.js?v=5"></script>\n'
+page("ja-admin", "admin/", "管理 · YUYU KANNONDO", "YUYU KANNONDO の管理ページ（管理者だけ）。", _hub, crumb="管理",
+     extra=ADMIN_JS.format(up=""), switch=False)
+
+
+def copyable(label, text, lang="en"):
+    return (f'<div class="copyable"><div class="copy-top"><span class="label">{label}</span>'
+            f'<button type="button" class="btn small" data-copy>コピー</button></div>'
+            f'<blockquote lang="{lang}">{html.escape(text)}</blockquote></div>')
+
+
+def ext(href, text, cls="btn ghost small"):
+    return f'<a class="{cls}" href="{href}" target="_blank" rel="noopener">{text}</a>'
+
+
+BIO_X = "Official account of YUYU KANNONDO, a Kannon temple in Cambodia. Quiet records of temple life — rituals, the grounds, and the passing seasons. #yuyukannondo"
+BIO_IG = "Official account of YUYU KANNONDO\nA Kannon temple in Cambodia\nQuiet records of temple life — rituals, the grounds, the seasons\n#yuyukannondo"
+BIO_FB = f"Official account of YUYU KANNONDO (游遊觀音堂 · {NAME_KM}), a Kannon temple in Cambodia. Quiet records of temple life — rituals, the grounds, and the passing seasons. Visitors are always welcome. #yuyukannondo"
+_sns = [
+  ("X", "@yuyukannondo", '<span class="pill ok">確認済み</span>',
+   [("https://x.com/yuyukannondo", "プロフィール"), ("https://x.com/compose/post", "投稿・予約"), ("https://x.com/compose/post/unsent/scheduled", "予約済み一覧")],
+   "投稿画面の時計のアイコンで日時を決めて「予約設定」。", copyable("プロフィール文", BIO_X)),
+  ("Instagram", "@yuyu_kannondo", '<span class="pill wait">表示名と Bio が企画と違う</span>',
+   [("https://www.instagram.com/yuyu_kannondo/", "プロフィール"), ("https://business.facebook.com/latest/composer", "投稿・予約（Meta）"), ("https://business.facebook.com/latest/posts/scheduled_posts", "予約済み一覧")],
+   "今の表示名は「YU YU KANNONDO」、Bio は「游遊觀音堂🇯🇵 ＋クメール語名 / Spiritual spot in Cambodia🇰🇭」と Google マップのリンク（2026-11-30 時点、フォロワー59）。名前欄の案: YUYU KANNONDO | Kannon Temple Cambodia · カテゴリ: 宗教団体 · リンク: なし。Meta Business Suite で Facebook と同時に予約できる。",
+   copyable("プロフィール文（案）", BIO_IG)),
+  ("Facebook", "Yuyu Kannondo", '<span class="pill wait">ページの URL 未確認</span>',
+   [("https://business.facebook.com/latest/composer", "投稿・予約（Meta）"), ("https://business.facebook.com/latest/posts/scheduled_posts", "予約済み一覧"), ("https://business.facebook.com/latest/content_calendar", "カレンダー")],
+   "ページ名: Yuyu Kannondo（すべて大文字は使えない） · カテゴリ: Buddhist Temple · メッセージボタン: なし · 住所: 未登録。",
+   copyable("ページの紹介文", BIO_FB)),
+  ("Google マップ", "YUYU KANNONDO", '<span class="pill">Instagram の Bio から</span>',
+   [("https://maps.app.goo.gl/MwQsiscRQdkthJYm7", "地図を開く")],
+   "プノンペン近くに登録されている場所。公開ページに載せるかは未定（住所は確認待ちのまま）。", ""),
+]
+_acc = "\n".join(
+  f'<section class="sns"><div class="sns-h"><b>{n}</b> <span class="note">{h}</span> {st}</div>'
+  f'<div class="acts">{"".join(ext(u, l) for u, l in links)}</div><p class="note">{memo}</p>' +
+  (f'<details><summary>プロフィール文</summary>{bio}</details>' if bio else '') + '</section>'
+  for n, h, st, links, memo, bio in _sns)
+_posts = head("投稿管理", "X・Instagram・Facebook に投稿するためのものを、この1枚にまとめた。") + GATE + """<div id="admin-body" hidden>
+""" + MODE + f"""  <nav class="jump" aria-label="このページの中"><a href="#days">日付ごとの投稿</a><a href="#basics">投稿の決まり</a><a href="#sns">アカウント</a></nav>
+  <h2 id="days"><span id="posts-head">日付ごとの投稿</span></h2>
+  <p class="progress" id="posts-count"></p>
+  <ol class="howto">
+    <li>日付を開く（次にやる日は最初から開いています）</li>
+    <li>絵の日は、原本の写真を ChatGPT か Gemini に添付して、プロンプトをコピーして貼る</li>
+    <li>SNS ごとに「コピー」→「開く」で予約画面へ貼って予約 →「予約完了」を押す</li>
+  </ol>
+  <div id="posts" class="posts"></div>
+  <h2 id="basics">投稿の決まり</h2>
+  <dl class="facts">
+    <div><dt>時刻</dt><dd>毎週 火曜・金曜 9:00（日本・韓国）＝ カンボジア 7:00。3つとも同じ日・同じ時刻</dd></div>
+    <div><dt>中身</dt><dd>火曜は写真、金曜は写真をもとにした絵。英語だけ</dd></div>
+    <div><dt>写真</dt><dd>人の顔・ナンバープレートが写るものは使わない</dd></div>
+  </dl>
+  <div class="basics-copy">
+    {copyable("最後の2行（全部の投稿）", "May your day be a peaceful one.\n#yuyukannondo")}
+    {copyable("絵の日に本文へ入れる一文", "Rendered from our own photograph.")}
+  </div>
+  <h2 id="sns">アカウント</h2>
+  <div class="snss">
+{_acc}
+  </div>
+</div>
+<p style="margin-top:40px"><a href="../">← 管理にもどる</a></p>
+"""
+page("ja-admin", "admin/posts/", "投稿管理 · YUYU KANNONDO", "YUYU KANNONDO の投稿管理（管理者だけ）。", _posts, crumb=[("../", "管理"), "投稿管理"],
+     extra=ADMIN_JS.format(up="../"), switch=False)
 print("built")
