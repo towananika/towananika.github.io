@@ -121,7 +121,7 @@
   });
 
   // Instagram 自動取り込み（2026-11-30）。トークンはサーバーの箱だけに置く（hibiki-sync の hiyoko-ig.js）
-  var IGMSG = { bad_token: 'トークンが使えませんでした。もう一度生成して貼ってください', no_token: 'まだつながっていません', ig: 'Instagram から読めませんでした' };
+  var IGMSG = { bad_token: 'トークンが使えませんでした。もう一度生成して貼ってください', no_token: 'まだつながっていません', ig: 'Instagram から読めませんでした', no_ig_page: 'Instagram がつながった Facebook ページが見つかりませんでした（ページを選んで許可したか確認してください）' };
   function igNote(t) { document.getElementById('ig-note').textContent = t; }
   function drawIg(o) {
     var st = document.getElementById('ig-st'), sub = document.getElementById('ig-sub');
