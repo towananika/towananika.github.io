@@ -15,12 +15,14 @@
 // 光さがし: /hikari/sync /hikari/wipe（トライアスロンのログインの人ごと。くわしくは hikari.js、2026-11-16）
 // AI用の確認番号: /ai/issue /ai/read /ai/status /ai/revoke /ai/unlink /ai/forget（くわしくは ai-code.js、2026-11-13）
 //   GET /ai/read?code=1234&ai=名前 は URL を開くだけの AI 用（2026-11-17）
+// YUYU 管理資料: /yuyu/doc /yuyu/put /yuyu/mark（ログイン＋オーナーだけ。くわしくは yuyu.js、2026-11-30）
 // HIYOKO 社内資料: /hiyoko/doc /hiyoko/list /hiyoko/member /hiyoko/put（ログイン＋許可リスト。くわしくは hiyoko.js、2026-11-20）
 
 import { DurableObject } from "cloudflare:workers";
 import { aiHandle, isOwnerToken, tokenClaims, OWNER } from "./ai-code.js";
 import { hikariHandle } from "./hikari.js";
 import { hiyokoHandle } from "./hiyoko.js";
+import { yuyuHandle } from "./yuyu.js";
 
 const ALLOWED = ["https://towananika.github.io", "http://localhost:8899", "http://127.0.0.1:8899"];
 const MAX_BODY = 512 * 1024;
@@ -53,6 +55,7 @@ export default {
       }
     }
     if (url.pathname.startsWith("/hiyoko/") && request.method === "POST") return hiyoko(url.pathname.slice(8), request, env, origin);
+    if (url.pathname.startsWith("/yuyu/") && request.method === "POST") return yuyu(url.pathname.slice(6), request, env, origin);
     if (url.pathname.startsWith("/hikari/") && request.method === "POST") return hikari(url.pathname.slice(8), request, env, origin);
     if (url.pathname === "/ai/read" && request.method === "GET") return aiReadGet(url, request, env);
     if (url.pathname.startsWith("/ai/") && request.method === "POST") return ai(url.pathname.slice(4), request, env, origin);
@@ -151,6 +154,26 @@ async function hikari(action, request, env, origin) {
   return json(out, out.error ? 400 : 200, origin);
 }
 
+// YUYU 管理資料。札で本人を確かめ、オーナーにだけ渡す。判定は yuyu.js
+async function yuyu(action, request, env, origin) {
+  if (!["doc", "put", "mark"].includes(action)) return json({ error: "bad" }, 400, origin);
+  if (!ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
+  const guard = env.BOX.get(env.BOX.idFromName("guard"));
+  const who = await sha(request.headers.get("CF-Connecting-IP") || "none");
+  if (await guard.blocked(who)) return json({ error: "blocked" }, 429, origin);
+  const claims = await tokenClaims((request.headers.get("Authorization") || "").replace(/^Bearer /, ""));
+  if (!claims) { await guard.miss(who); return json({ error: "login" }, 401, origin); }
+  const text = await request.text();
+  if (text.length > 1024 * 1024) return json({ error: "too_big" }, 413, origin);
+  let b = {}; try { b = text ? JSON.parse(text) : {}; } catch (e) { return json({ error: "bad_json" }, 400, origin); }
+  const user = { owner: claims.email_verified === true && claims.sub === OWNER.uid };
+  const out = await env.BOX.get(env.BOX.idFromName("yuyu")).yuyu(action, b || {}, user);
+  const status = out.error === "forbidden" ? 403 : out.error === "none" ? 404 : out.error ? 400 : 200;
+  const res = json(out, status, origin);
+  res.headers.set("Cache-Control", "no-store");
+  return res;
+}
+
 // HIYOKO 社内資料。札で本人を確かめ、関係者（メール）かオーナーにだけ渡す。判定は hiyoko.js
 async function hiyoko(action, request, env, origin) {
   if (!["doc", "list", "member", "put"].includes(action)) return json({ error: "bad" }, 400, origin);
@@ -173,6 +196,9 @@ async function hiyoko(action, request, env, origin) {
 }
 
 export class SyncBox extends DurableObject {
+  // "yuyu" の箱だけが使う
+  async yuyu(action, input, who) { return yuyuHandle(this.ctx.storage, action, input, who); }
+
   // "hiyoko" の箱だけが使う
   async hiyoko(action, input, who) { return hiyokoHandle(this.ctx.storage, action, input, who); }
 
