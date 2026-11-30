@@ -126,7 +126,13 @@ export async function igHandle(storage, action, input, who, rank, f = fetch, now
       let pg = (j.data || []).find((x) => x.instagram_business_account && x.access_token);
       // ページのトークンそのものを貼ったとき：/me がページ
       if (!pg) { try { const m = await get(f, "/me", { fields: "name,instagram_business_account{id,username}" }, token); if (m.instagram_business_account) pg = { ...m, access_token: token }; } catch (e) { /* ユーザーのトークン */ } }
-      if (!pg) return err && !/accounts/.test(err) ? { error: "bad_token", detail: err } : { error: "no_ig_page", pages: (j.data || []).map((x) => x.name).slice(0, 10) };
+      if (!pg && err && !/accounts/.test(err)) return { error: "bad_token", detail: err };
+      if (!pg) {
+        // 何が足りないかを返す：見えたページ（IGつきか）と、許可された権限
+        let perms = [];
+        try { perms = ((await get(f, "/me/permissions", {}, token)).data || []).filter((x) => x.status === "granted").map((x) => x.permission); } catch (e) { /* ページのトークン */ }
+        return { error: "no_ig_page", pages: (j.data || []).map((x) => x.name).slice(0, 10), perms };
+      }
       const ig = pg.instagram_business_account;
       await storage.put("ig:token", { token: pg.access_token, fb: true, igid: ig.id, at: now, ref: now, exp: 0, user: ig.username, page: pg.name });
       return { ok: true, user: ig.username, exp: 0 };
