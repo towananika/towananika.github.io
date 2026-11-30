@@ -16,7 +16,7 @@ def section_of(p):
     if p == "links/": return "links"
     if p == "news/": return "home"
     if p in ("about/", "world/", "character/"): return "know"
-    if p.startswith("internal/"): return "in"
+    if p.startswith("internal/") or p == "mgt/": return "in"
     if p == "join/": return "join"
     return "analysis"
 GROUP_SECTION = {"h": "know", "m": "analysis", "x": "analysis", "ig": "analysis", "old": "analysis", "in": "in"}
@@ -32,7 +32,7 @@ GROUPS = [
 ]
 # footer sitemap: short, unambiguous labels (the footer has no X / Instagram sub-headings)
 FOOT = {"links": [("公式リンク集", "links/"), ("開発ニュース", "news/")]}
-PAGES = ["", "links/", "about/", "news/", "analysis/", "kpi/", "x/monthly/", "x/plan/", "internal/strategy/", "internal/review/", "internal/admin/"]
+PAGES = ["", "links/", "about/", "news/", "analysis/", "kpi/", "x/monthly/", "x/plan/", "internal/strategy/", "internal/review/", "internal/admin/", "mgt/"]
 # pages that fill their own "このページの目次" (report.js / join page): only tabs, left nav and footer are rebuilt
 KEEP_TOC = ["x/report/", "x/report/new/", "x/report/view/", "join/"] + [f"x/report/{n}/" for n in range(1, 100) if os.path.exists(os.path.join(ROOT, f"x/report/{n}/index.html"))]
 REDIRECTS = {"x/": "analysis/#x-overview", "ig/": "analysis/#ig-overview", "x/content/": "analysis/#x-content",
@@ -153,7 +153,7 @@ for p in PAGES + KEEP_TOC:
     html = re.sub(r'<link rel="(?:icon|apple-touch-icon)"[^>]*>\n?', '', html)
     html = html.replace('</title>', f'</title>\n<link rel="icon" type="image/png" href="{pre}img/favicon.png">\n<link rel="apple-touch-icon" href="{pre}img/apple-touch-icon.png">', 1)
     html = re.sub(r'<main(?![^>]*id=)', '<main id="main"', html, count=1)
-    if p.startswith("internal/") and 'name="robots"' not in html:
+    if p.startswith(("internal/", "mgt/")) and 'name="robots"' not in html:
         html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">', 1)
     # breadcrumbs start at Towananika
     html = re.sub(r'<nav class="crumbs">(?!<a href="/">Towananika)', '<nav class="crumbs"><a href="/">Towananika</a> ／ ', html, count=1)
@@ -161,7 +161,7 @@ for p in PAGES + KEEP_TOC:
     html = re.sub(r'<!--fan-->.*?<!--/fan-->\n?', '', html, flags=re.S)
     _fan = '<!--fan--><p class="fan-foot"><span>🐣 このサイトはファンが作った非公式サイトです。HIYOKO公式とは関係ありません。</span> <a href="https://hiyokotoken.com/" target="_blank" rel="noopener">正しい情報は公式サイトへ ↗</a></p><!--/fan-->\n'
     _m = re.search(r'<footer[^>]*>(?:(?!</main>).)*</main>', html, re.S)
-    if p.startswith("internal/") or p == "": _fan = ''  # members-only pages and home: no fan-site box (user, 2026-11-27); the header badge + footer still say 非公式
+    if p.startswith(("internal/", "mgt/")) or p == "": _fan = ''  # members-only pages and home: no fan-site box (user, 2026-11-27); the header badge + footer still say 非公式
     _fan = _fan + footmap(p)
     html = html[:_m.start()] + _fan + html[_m.start():] if _m else html.replace('</main>', _fan + '</main>', 1)
     html = NAV_RE.sub(lambda _: nav_for(p, not keep), html, count=1)
@@ -194,7 +194,7 @@ print("assets", _ver)
 # every public page title says 非公式 (tab/bookmark/share must never look official)
 SFX = " | HIYOKO 非公式ファンサイト"
 for f in _g.glob(os.path.join(ROOT, "**", "index.html"), recursive=True):
-    if os.sep + "internal" + os.sep in f: continue
+    if os.sep + "internal" + os.sep in f or os.sep + "mgt" + os.sep in f: continue
     h = open(f, encoding="utf-8").read()
     if 'http-equiv="refresh"' in h: continue
     m = re.search(r"<title>([^<]*)</title>", h)

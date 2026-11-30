@@ -33,6 +33,7 @@
     mem.appendChild(link('internal/review/', '振り返り'));
     mem.appendChild(link('internal/admin/', '管理'));
     var own = el('div', 'own-only');
+    own.appendChild(link('mgt/', '目標と達成手段（管理者のみ）'));
     own.appendChild(link('join/', '会員登録ページ（招待）'));
     mem.appendChild(own);
     p.appendChild(mem);
