@@ -74,8 +74,29 @@ function step(n, title) {
   h.append(el('span', 'step-n', n), el('b', null, title)); s.append(h); return s;
 }
 
+const base1 = f => f.split('/').pop();
+const pad = n => String(n).padStart(2, '0');
+// PC の画像フォルダ（ピクチャ\YUYU_KANNONDO\YUYU_<月>월_게시용\<MMDD>_…）
+const pcDir = p => `ピクチャ\\YUYU_KANNONDO\\YUYU_${p.month}월_게시용\\ の「${pad(p.month)}${pad(p.day)}_」ではじまるフォルダ`;
+
+// 写真をそのまま使う日の案内（プロンプト欄に出す）。md の「- 이미지:」行から読む
+function photoGuide(p) {
+  const lines = ['写真をそのまま投稿（画像の生成はなし）'];
+  const files = p.files.map(base1);
+  const many = p.image.match(/(\d+)\s*장/);
+  if (many && files.length > 1) lines.push(`写真 ${files.length} 枚を、この順で1つの投稿に: ` + files.map((f, i) => `${i + 1}. ${f}`).join('  '));
+  else if (/또는/.test(p.image) && files.length === 2) lines.push(`${files[0]} か ${files[1]} のどちらか1枚（前に使っていない方）。PC のフォルダでは 候補A・候補B`);
+  else if (files.length) lines.push(`使う写真: ${files.join('、')}`);
+  const memo = many ? '' : (p.image.match(/^📸[^(]*\(([^)]*)\)/) || [])[1];
+  if (/잘라내|크롭|자르/.test(p.image)) lines.push('⚠ 投稿の前に切り取りが必要（下の md のメモ）');
+  if (memo) lines.push(`md のメモ: ${memo}`);
+  lines.push(`PC: ${pcDir(p)}`);
+  return lines.join('\n');
+}
+
 function imageStep(p) {
   const s = step('1', p.kind === 'art' ? '画像を作る' : '画像（写真をそのまま）');
+  const h = el('span', 'label', 'プロンプト'); s.append(h);
   if (p.prompt) {
     const pr = p.prompt;
     s.append(el('p', 'step-sub', `${styleName(pr.style)} · 原本 ${pr.source}${pr.note ? `（${pr.note}）` : ''}`));
@@ -83,17 +104,20 @@ function imageStep(p) {
     row.append(copyBtn(pr.text, 'プロンプトをコピー'));
     const g = el('a', 'btn ghost small', 'ChatGPT'); g.href = 'https://chatgpt.com/'; g.target = '_blank'; g.rel = 'noopener';
     const gm = el('a', 'btn ghost small', 'Gemini'); gm.href = 'https://gemini.google.com/app'; gm.target = '_blank'; gm.rel = 'noopener';
-    row.append(g, gm); s.append(row, quote(pr.text));
-    s.append(el('p', 'note', '原本の写真を添付してから貼る。本文の「Rendered from our own photograph.」は消さない。' + (pr.from ? `（プロンプトは md の ${pr.from}）` : '')));
+    row.append(g, gm); s.append(row);
+    s.append(el('p', 'note', '原本の写真を添付してから、プロンプトを貼る'));
+    const more = el('details', 'more-info'); more.append(el('summary', null, 'プロンプトの全文と注意'));
+    more.append(quote(pr.text), el('p', 'note', `本文の「Rendered from our own photograph.」は消さない。原本は PC: ${pcDir(p)}` + (pr.from ? `。プロンプトは md の ${pr.from}` : '')));
+    s.append(more);
   } else if (p.kind === 'art') {
     s.append(el('p', 'note', 'この日のプロンプトが md に見つかりません（「○월 스타일화 프롬프트」の節）。'));
+  } else {
+    const g = el('div', 'guide', photoGuide(p)); g.lang = 'ja'; s.append(g);
   }
-  const desc = el('p', 'note img', p.image); s.append(desc);
-  if (p.files.length) {
-    const ul = el('ul', 'files');
-    for (const f of p.files) ul.append(el('li', null, f));
-    s.append(ul);
-  }
+  const det = el('details', 'more-info'); det.append(el('summary', null, 'md の画像の行'));
+  det.append(el('p', 'note img', p.image));
+  if (p.files.length) { const ul = el('ul', 'files'); for (const f of p.files) ul.append(el('li', null, f)); det.append(ul); }
+  s.append(det);
   return s;
 }
 
@@ -169,8 +193,6 @@ function drawPosts() {
     list.append(c);
   }
   box.append(list);
-  const legend = el('p', 'note cal-legend'); legend.textContent = '丸は左から X・Instagram・Facebook。塗りつぶしが予約完了。オレンジの枠が次にやる日。';
-  box.append(legend);
 
   // 選んだ日の作業
   const p = cur, n = doneN(p), all = n === SNS.length, id = base(p), i = posts.indexOf(p);
@@ -241,7 +263,8 @@ function goLocal() {
   try { MARKS = JSON.parse(lsGet(LS_MARKS) || '{}') || {}; } catch { MARKS = {}; }
   let d = null; try { d = JSON.parse(lsGet(LS_MD) || 'null'); } catch { d = null; }
   const m = $('mode') || {};
-  m.textContent = 'サーバーの準備がまだなので、この端末だけで使っています。md と「予約完了」はこのブラウザに残ります（ほかの端末には出ません）。';
+  m.textContent = 'この端末だけで使っています（md と予約完了はこのブラウザに保存）';
+  m.title = 'サーバーの準備がまだのため。ほかの端末には出ません。';
   m.hidden = false;
   drawDoc(d && d.md ? d : null);
   gate.hidden = true; body.hidden = false;
