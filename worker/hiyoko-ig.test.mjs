@@ -98,3 +98,18 @@ test('Facebook の道：ページがなくても IG の ID で直接つながる
   assert.equal(r.user, 'hiyoko_global');
   assert.equal((await s.get('ig:token')).igid, '17841458627277547');
 });
+
+test('投稿が多くても外部呼び出しは45件まで（一覧にインサイトをまとめる）', async () => {
+  const s = store(); let calls = 0;
+  const media = Array.from({ length: 80 }, (_, i) => ({ id: 'p' + i, media_product_type: i % 2 ? 'REELS' : 'FEED', timestamp: new Date(NOW - i * 3600000).toISOString(), insights: { data: [{ name: 'reach', values: [{ value: i }] }] } }));
+  const f = async (u) => {
+    calls++; const url = new URL(u);
+    if (url.pathname.endsWith('/me/media')) { assert.match(url.searchParams.get('fields'), /insights\.metric\(/); return new Response(JSON.stringify({ data: media })); }
+    return fake()(u);
+  };
+  await igHandle(s, 'ig_token', { token: TOKEN }, OWNER, false, fake(), NOW);
+  const r = await igRun(s, f, NOW);
+  assert.equal(r.n, 80); assert.ok(calls <= 45, 'calls=' + calls);
+  const d = await igHandle(s, 'ig_data', {}, OWNER, false);
+  assert.equal(d.posts.find((p) => p.id === 'p5').reach, 5);
+});
