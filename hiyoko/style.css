@@ -625,15 +625,13 @@ html .hy-path>a.hy-logo+span.adm-badge{display:inline-flex!important;color:#3A2A
 .adm-home{flex:none;font-weight:700;font-size:.88rem;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:6px 12px;background:var(--card)}
 .adm-home::before{content:"← "}
 .adm-home:hover{border-color:var(--muted)}
-.hy-adm{background:var(--paper);border-bottom:1px solid var(--line)}
-.hy-adm>div{display:flex;gap:6px;max-width:1380px;margin:0 auto;padding:8px max(12px,calc((100vw - 1380px)/2 + 12px));overflow-x:auto;scrollbar-width:none}
-.hy-adm>div::-webkit-scrollbar{display:none}
-.hy-adm a{flex:none;padding:7px 14px;border-radius:99px;border:1px solid var(--line);color:var(--muted);text-decoration:none;font-weight:700;font-size:.9rem;white-space:nowrap}
-.hy-adm a:hover{color:var(--ink)}
-.hy-adm .adm-home-t{display:none;color:var(--ink);background:var(--card)}
-.hy-adm .adm-home-t::before{content:"← "}
-@media (max-width:600px){.adm-home{display:none}.hy-adm .adm-home-t{display:inline-block}}
-.hy-adm a[aria-current="page"]{background:var(--hy-yellow,#FEE377);border-color:transparent;color:#3A2A12}
+/* admin tree (2026-11-30): grouped menu, left on PC / ☰ menu on phone */
+.sitenav[data-adm] .ch{font-size:.8rem;color:var(--ink);font-weight:800;margin:18px 0 4px;letter-spacing:0}
+.sitenav[data-adm] .ch:first-of-type{margin-top:0}
+.sitenav[data-adm] ul{margin:0 0 4px 8px;padding-left:8px;border-left:2px solid var(--line)}
+.sitenav[data-adm]>div>ul>li{margin-bottom:0}
+.sitenav[data-adm] a.page{font-weight:600}
+@media (max-width:600px){.adm-home{font-size:.8rem;padding:5px 9px}html .hy-top-adm .hy-path>a.hy-logo+span.adm-badge{display:none!important}.sitenav[data-adm] .ch{margin:10px 0 2px}.sitenav[data-adm] a.page{padding-top:6px;padding-bottom:6px}}
 .hy-tabs{background:var(--paper);border-bottom:1px solid var(--line)}
 .hy-tabs>div{display:flex;gap:2px;max-width:1380px;margin:0 auto;padding:0 max(2px,calc((100vw - 1380px)/2 + 2px));overflow-x:auto;scrollbar-width:none}
 .hy-tabs>div::-webkit-scrollbar{display:none}

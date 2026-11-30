@@ -35,8 +35,31 @@ GROUPS = [
 FOOT = {"links": [("公式リンク集", "links/"), ("開発ニュース", "news/")]}
 # 2026-11-30 admin console (user): admin pages are their own area — no public tabs / footer sitemap,
 # just a simple admin header (HIYOKO logo + 「ホームへ」) and admin-only tabs
-ADMIN = [("管理", "internal/admin/"), ("目標と達成手段", "mgt/"), ("コメント管理", "mgt/comments/")]
-ADMIN_PAGES = [h for _, h in ADMIN]
+# 2026-11-30 user: 管理画面をツリー化. (group, [(label, href, who)]) who: adm = admins only, mem = members
+ADMIN_TREE = [
+  ("📊 ダッシュボード", [("目標と達成手段", "mgt/", "adm")]),
+  ("✍️ 運用", [("コメント管理", "mgt/comments/", "adm"), ("投稿チェック", "internal/play/", "mem")]),
+  ("👥 メンバー", [("招待", "internal/admin/#invite-h", "adm"), ("関係者", "internal/admin/#members-h", "adm"), ("AIのアカウント", "internal/admin/#ai-h", "adm")]),
+  ("📚 資料", [("企画・目標・方向性", "internal/strategy/", "mem"), ("振り返り", "internal/review/", "mem"), ("資料の登録", "internal/admin/#docs-h", "adm")]),
+  ("⚙️ 設定", [("Instagram 自動取り込み", "internal/admin/#ig-h", "adm")]),
+]
+ADMIN_PAGES = ["internal/admin/", "mgt/", "mgt/comments/", "internal/strategy/", "internal/review/", "internal/play/"]
+
+def admin_tree(cur):
+    pre = "../" * cur.count("/")
+    out = ['<details class="sitenav" data-adm open><summary>☰ 管理メニュー</summary><div>']
+    for head, items in ADMIN_TREE:
+        allad = all(w == "adm" for _, _, w in items)
+        out.append(f'<span class="ch{" adm-only" if allad else ""}">{head}</span><ul>')
+        for label, href, who in items:
+            here = href.split("#")[0] == cur
+            cur_a = ' aria-current="page"' if here and "#" not in href else ""
+            href2 = ("#" + href.split("#")[1]) if here and "#" in href else pre + href
+            out.append(f'<li class="{"adm-only" if who == "adm" else ""}"><a class="page" href="{href2}"{cur_a}>{label}</a></li>')
+        out.append('</ul>')
+    out.append('</div></details>')
+    return "".join(out)
+
 PAGES = ["", "links/", "about/", "news/", "analysis/", "kpi/", "x/monthly/", "x/plan/", "internal/strategy/", "internal/review/", "internal/play/", "internal/admin/", "mgt/", "mgt/comments/"]
 # pages that fill their own "このページの目次" (report.js / join page): only tabs, left nav and footer are rebuilt
 KEEP_TOC = ["x/report/", "x/report/new/", "x/report/view/", "join/"] + [f"x/report/{n}/" for n in range(1, 100) if os.path.exists(os.path.join(ROOT, f"x/report/{n}/index.html"))]
@@ -80,7 +103,7 @@ def nav_for(cur, toc=True):
     pre = "../" * cur.count("/")
     sec = section_of(cur)
     groups = [g for g in GROUPS if GROUP_SECTION[g[1]] == sec]
-    if cur in ADMIN_PAGES: groups = []
+    if cur in ADMIN_PAGES: return admin_tree(cur)
     if not groups or sec == "analysis" or sum(len(g[2]) for g in groups) <= 1:  # one-page section / tabbed section: keep an empty, hidden nav so the layout knows there is none
         groups = []
         out = ['<details class="sitenav" hidden><summary>ページ一覧</summary><div></div></details>']
@@ -108,14 +131,9 @@ def subtabs(cur, pre):
     return ('<nav class="hy-sub" aria-label="SNS分析"><div>' + "".join(
         f'<a href="{pre}{h}"' + (' aria-current="page"' if on(h) else '') + f'>{l}</a>' for l, h, _, _ in items) + '</div></nav>\n')
 
-def admtabs(cur):
-    pre = "../" * cur.count("/")
-    return ('<nav class="hy-adm" aria-label="管理メニュー"><div>' + f'<a class="adm-home-t" href="{pre}">ホームへ</a>' + "".join(
-        f'<a href="{pre}{h}"' + (' aria-current="page"' if h == cur else '') + f'>{l}</a>' for l, h in ADMIN) + '</div></nav>\n')
-
 def tabs(cur):
     pre = "../" * cur.count("/"); sec = section_of(cur)
-    if cur in ADMIN_PAGES: return admtabs(cur)
+    if cur in ADMIN_PAGES: return ""
     return tabs0(cur) + (subtabs(cur, pre) if sec == "analysis" else "")
 
 def tabs0(cur):
