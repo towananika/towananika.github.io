@@ -715,6 +715,7 @@
     background:var(--ink); color:var(--surface); }
   .lkc{ display:block; width:100%; min-height:34px; margin:3px 0; font:inherit; font-size:12.5px; font-variant-numeric:tabular-nums;
     border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); cursor:pointer; }
+  .lkc.lkoff{ opacity:.4; filter:grayscale(1); border-style:dashed; cursor:default; }
   .lkc[data-on="true"]{ background:var(--sage); border-color:var(--sage); color:#fff; font-weight:700; }
   .lkc:disabled{ opacity:.35; cursor:default; }
   @media (max-width:700px){
@@ -6745,11 +6746,18 @@
   }
   // weekdays:true の作業（リプライ）は土日に出さない
   function lkDue(tk, k) {
-    if (tk.off) return false; // off:true = 一時停止（chores.json で外せばまた出る）
+    if (lkIsOff(tk)) return false; // 非アクティブは数えない
+    return lkShow(tk, k);
+  }
+  // 非アクティブでも表には薄く出す（ダブルクリックで戻せる）
+  function lkShow(tk, k) {
     if (!tk.weekdays) return true;
     var w = new Date(k + "T00:00:00").getDay();
     return w !== 0 && w !== 6;
   }
+  // 非アクティブ：chores.json の off:true が初期値。この端末ではダブルクリックで切り替え（localStorage）
+  function lkOffMap() { try { return JSON.parse(localStorage.getItem("remitech-lk-off") || "{}") || {}; } catch (err) { return {}; } }
+  function lkIsOff(tk) { var m = lkOffMap(); return tk.id in m ? !!m[tk.id] : !!tk.off; }
   // 今日の表の列：fm=フォロー解除、fp=フォロー、fc=フォロワー確認、t+時刻、reply
   function lkSlot(tk) {
     var m = /follow\s*([+-])/i.exec(tk.task);
@@ -6828,11 +6836,11 @@
       days.forEach(function (d) {
         var k = ymd(d), dd = lkDayDone(k), future = k > today;
         h += '<td data-today="' + (k === today) + '" data-wknd="' + (d.getDay() === 0 || d.getDay() === 6) + '">' +
-          lkSorted(li.tasks).filter(function (tk) { return lkDue(tk, k); }).map(function (tk) {
-            var on = !!dd[tk.id];
-            if (!future) { total++; if (on) doneN++; }
-            return '<button class="lkc" data-d="' + k + '" data-id="' + esc(tk.id) + '" data-on="' + on + '"' +
-              (future ? " disabled" : "") + ' title="' + esc(tk.task + (on && lkAtText(k, tk.id) ? "\n\u2713 " + lkAtText(k, tk.id) : "")) + '">' + esc(lkLabel(tk, true) || tk.time.replace(/^0/, "").replace(":30", "\u00bd").replace(":00", "")) + (on ? lkAtSmall(k, tk.id) : "") + '</button>';
+          lkSorted(li.tasks).filter(function (tk) { return lkShow(tk, k); }).map(function (tk) {
+            var on = !!dd[tk.id], off = lkIsOff(tk);
+            if (!future && !off) { total++; if (on) doneN++; }
+            return '<button class="lkc' + (off ? " lkoff" : "") + '" data-d="' + k + '" data-id="' + esc(tk.id) + '" data-on="' + on + '"' +
+              (future ? " disabled" : "") + (off ? ' data-off="true"' : "") + ' title="' + esc(tk.task + (on && lkAtText(k, tk.id) ? "\n\u2713 " + lkAtText(k, tk.id) : "")) + '">' + esc(lkLabel(tk, true) || tk.time.replace(/^0/, "").replace(":30", "\u00bd").replace(":00", "")) + (on ? lkAtSmall(k, tk.id) : "") + '</button>';
           }).join("") + '</td>';
       });
       return h + '</tr>';
@@ -6849,11 +6857,11 @@
     var tAll = 0, tDone = 0;
     // 列をそろえる：フォロー解除・フォロー・時間・リプライの列を全行で共通にし、ない作業は空きにする
     var cols = [];
-    lkLists().forEach(function (li) { li.tasks.forEach(function (tk) { var k = lkSlot(tk); if (lkDue(tk, today) && cols.indexOf(k) < 0) cols.push(k); }); });
+    lkLists().forEach(function (li) { li.tasks.forEach(function (tk) { var k = lkSlot(tk); if (lkShow(tk, today) && cols.indexOf(k) < 0) cols.push(k); }); });
     cols.sort(function (a, b) { return lkSlotRank(a) - lkSlotRank(b); });
     var colTpl = cols.map(function (k) { return /^t/.test(k) ? "60px" : k === "reply" ? "72px" : "86px"; }).join(" ");
     var todayRows = lkLists().map(function (li) {
-      var due = li.tasks.filter(function (tk) { return lkDue(tk, today); });
+      var due = li.tasks.filter(function (tk) { return lkShow(tk, today); });
       if (!due.length) return "";
       li = { channel: li.channel, platform: li.platform, kind: li.kind, title: li.title, url: li.url, tasks: due };
       var c = chanOf(li.channel) || { name: li.channel, color: "var(--wood)" };
@@ -6864,8 +6872,8 @@
         '<div class="lkbtns lkgrid" style="--lkcols:' + colTpl + '">' + cols.map(function (k) {
           var tk = li.tasks.filter(function (x) { return lkSlot(x) === k; })[0];
           if (!tk) return '<span class="lkgap" aria-hidden="true"></span>';
-          var on = !!td[tk.id]; tAll++; if (on) tDone++;
-          return '<button class="lkc lkbig' + (lkLabel(tk) ? " lkwide" : "") + '" data-d="' + today + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-now="' + (tk.time === cur && !on) + '" title="' + esc(tk.task + (on && lkAtText(today, tk.id) ? "\n\u2713 " + lkAtText(today, tk.id) : "")) + '">' +
+          var on = !!td[tk.id], off = lkIsOff(tk); if (!off) { tAll++; if (on) tDone++; }
+          return '<button class="lkc lkbig' + (lkLabel(tk) ? " lkwide" : "") + (off ? " lkoff" : "") + '"' + (off ? ' data-off="true"' : "") + ' data-d="' + today + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-now="' + (tk.time === cur && !on && !off) + '" title="' + esc(tk.task + (on && lkAtText(today, tk.id) ? "\n\u2713 " + lkAtText(today, tk.id) : "")) + '">' +
             esc(lkLabel(tk) || tk.time) + (on ? lkAtSmall(today, tk.id) : "") + '</button>';
         }).join("") + '</div></div>';
     }).join("");
@@ -6897,6 +6905,15 @@
     if (tc && wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = Math.max(0, tc.offsetLeft - 120);
   }
 
+  // ダブルクリックで 非アクティブ⇄アクティブ（この端末に保存）
+  view.addEventListener("dblclick", function (e) {
+    if (tab !== "likes" && tab !== "follow") return;
+    var b = e.target.closest(".lkc");
+    if (!b || b.getAttribute("data-off") !== "true") return;
+    var m = lkOffMap(); m[b.getAttribute("data-id")] = false;
+    try { localStorage.setItem("remitech-lk-off", JSON.stringify(m)); } catch (err) {}
+    renderLikes();
+  });
   view.addEventListener("click", function (e) {
     if (tab !== "likes" && tab !== "follow") return;
     if (e.target.closest("#lkPast")) { lkPastOpen = !lkPastOpen; renderLikes(); return; }
@@ -6920,6 +6937,7 @@
     if (e.target.closest("#lkNext")) { lkWeek++; renderLikes(); return; }
     var b = e.target.closest(".lkc");
     if (!b || b.disabled) return;
+    if (b.getAttribute("data-off") === "true") return; // 非アクティブはダブルクリックで戻す
     var on = b.getAttribute("data-on") !== "true";
     b.setAttribute("data-on", on);                       // 先に見た目を変える。待たせない
     // 2026-11-03 Hibiki指定: 完了しても✓は出さない（色だけ変える）
@@ -7395,7 +7413,7 @@
     });
     var lists = ((chores && chores.lists) || []).filter(function (li) { return li.channel === id && li.platform === pf; });
     lists.forEach(function (li) {
-      var tk = (li.tasks || []).filter(function (x) { return !x.off; });
+      var tk = (li.tasks || []).filter(function (x) { return !lkIsOff(x); });
       if (!tk.length) return;
       var xw = pf === "X";
       if (li.kind === "follow") work.push({ t: stratFill(T.follow, { t: tk[tk.length - 1].time }), w: xw ? 4 : null });
