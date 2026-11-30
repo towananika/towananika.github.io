@@ -12,7 +12,7 @@ const $ = id => document.getElementById(id);
 const err = e => MSG[e] || e || 'エラー';
 const LS_MD = 'yuyu-admin-md', LS_MARKS = 'yuyu-admin-marks';
 let shown = null, LOCAL = false, MD = '', MARKS = {};
-const opened = new Set(); let touched = false;
+let sel = null;  // 投稿管理で選んでいる日（2026-12-4 の形）
 
 function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function say(html) { gate.innerHTML = html; gate.hidden = false; body.hidden = true; }
@@ -137,35 +137,63 @@ function drawPosts() {
   const base = p => `${year}-${p.month}-${p.day}`;
   const doneN = p => SNS.filter(s => MARKS[`${base(p)}:${s.k}`]).length;
   const next = posts.find(p => doneN(p) < SNS.length);
-  let marks = 0, full = 0;
-  for (const p of posts) {
-    const n = doneN(p), all = n === SNS.length, id = base(p), isToday = p.month * 100 + p.day === today;
-    marks += n; if (all) full++;
-    const card = el('details', 'post' + (all ? ' done' : '') + (p === next ? ' next' : '') + (isToday ? ' today' : ''));
-    card.open = touched ? opened.has(id) && !all : p === next;
-    if (p === next && !touched) opened.add(id);
-    card.ontoggle = () => { touched = true; if (card.open) opened.add(id); else opened.delete(id); };
-    const sum = el('summary', 'post-top');
-    sum.append(el('h3', null, `${p.month}/${p.day}（${DOW[p.dow] || p.dow}）`));
-    const pills = el('span', 'pills');
-    pills.innerHTML = (p === next ? '<span class="pill wait">次はこれ</span>' : '') + (isToday ? '<span class="pill ok">今日</span>' : '')
-      + `<span class="pill">${p.kind === 'art' ? '絵 · ' + esc(p.prompt ? styleName(p.prompt.style).replace(/（.*$/, '') : '') : '写真'}</span>`
-      + (p.star ? `<span class="pill wait">${esc(STAR[p.star] || p.star)}</span>` : '')
-      + `<span class="pill${all ? ' ok' : ''}">予約 ${n}/${SNS.length}${all ? ' ✓' : ''}</span>`;
-    sum.append(pills);
-    const dots = el('span', 'dots'); dots.setAttribute('aria-hidden', 'true');
-    for (const s of SNS) dots.append(el('i', MARKS[`${id}:${s.k}`] ? 'on' : '', s.name[0]));
-    sum.append(dots);
-    card.append(sum);
-    const inner = el('div', 'post-in');
-    inner.append(imageStep(p));
-    const texts = { x: p.same ? (p.ig || p.x) : p.x, ig: p.ig, fb: p.ig };
-    let prev = null;
-    SNS.forEach((sn, i) => { inner.append(snsStep(i + 2, sn, texts[sn.k], prev, `${id}:${sn.k}`)); prev = texts[sn.k]; });
-    card.append(inner);
-    box.append(card);
-  }
+  // 選んだ日: URL の #12-4 → 前に選んだ日 → 次にやる日 → 最初の日
+  const fromHash = posts.find(p => location.hash === `#${p.month}-${p.day}`);
+  let cur = fromHash || posts.find(p => base(p) === sel) || next || posts[0];
+  sel = base(cur);
+  const marks = posts.reduce((a, p) => a + doneN(p), 0), full = posts.filter(p => doneN(p) === SNS.length).length;
   count.textContent = `予約完了 ${marks} / ${posts.length * SNS.length}（3つとも済んだ日 ${full} / ${posts.length}）` + (next ? `。次は ${next.month}/${next.day}（${DOW[next.dow] || next.dow}）` : '。今月はすべて予約完了');
+
+  // カレンダー（日曜はじまり）。投稿のある日だけ押せる。X・I・F の丸が予約の状態
+  const m = posts[0].month, first = new Date(year, m - 1, 1), days = new Date(year, m, 0).getDate();
+  const cal = el('div', 'cal'); cal.setAttribute('role', 'grid'); cal.setAttribute('aria-label', `${year}年${m}月`);
+  for (const w of ['日', '月', '火', '水', '木', '金', '土']) cal.append(el('span', 'cal-w', w));
+  for (let i = 0; i < first.getDay(); i++) cal.append(el('span', 'cal-d empty'));
+  for (let d = 1; d <= days; d++) {
+    const p = posts.find(q => q.month === m && q.day === d), isToday = m * 100 + d === today;
+    if (!p) { const c = el('span', 'cal-d' + (isToday ? ' today' : ''), null); c.append(el('b', null, String(d))); cal.append(c); continue; }
+    const n = doneN(p), all = n === SNS.length;
+    const c = el('button', 'cal-d post-day' + (all ? ' done' : '') + (p === next ? ' next' : '') + (p === cur ? ' sel' : '') + (isToday ? ' today' : ''));
+    c.type = 'button'; c.setAttribute('aria-pressed', p === cur ? 'true' : 'false');
+    c.setAttribute('aria-label', `${m}/${d} ${p.kind === 'art' ? '絵' : '写真'} 予約 ${n}/${SNS.length}`);
+    c.append(el('b', null, String(d)), el('span', 'cal-k', p.kind === 'art' ? '絵' : '写真'));
+    const dots = el('span', 'dots'); for (const s of SNS) dots.append(el('i', MARKS[`${base(p)}:${s.k}`] ? 'on' : '', s.name[0]));
+    c.append(dots);
+    c.onclick = () => { sel = base(p); history.replaceState(null, '', `#${p.month}-${p.day}`); drawPosts(); $('day').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    cal.append(c);
+  }
+  box.append(cal);
+  const legend = el('p', 'note cal-legend'); legend.textContent = '丸は左から X・Instagram・Facebook。塗りつぶしが予約完了。オレンジの枠が次にやる日。';
+  box.append(legend);
+
+  // 選んだ日の作業
+  const p = cur, n = doneN(p), all = n === SNS.length, id = base(p), i = posts.indexOf(p);
+  const card = el('section', 'post day' + (all ? ' done-day' : '') + (p === next ? ' next' : '')); card.id = 'day';
+  const top = el('div', 'post-top');
+  const prev = el('button', 'btn ghost small', '← 前の日'); prev.type = 'button'; prev.disabled = i === 0;
+  const nxt = el('button', 'btn ghost small', '次の日 →'); nxt.type = 'button'; nxt.disabled = i === posts.length - 1;
+  const go = (q, scroll) => { sel = base(q); history.replaceState(null, '', `#${q.month}-${q.day}`); drawPosts(); if (scroll) $('day').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  prev.onclick = () => go(posts[i - 1]); nxt.onclick = () => go(posts[i + 1]);
+  top.append(el('h3', null, `${p.month}/${p.day}（${DOW[p.dow] || p.dow}）`));
+  const pills = el('span', 'pills');
+  pills.innerHTML = (p === next ? '<span class="pill wait">次はこれ</span>' : '') + (p.month * 100 + p.day === today ? '<span class="pill ok">今日</span>' : '')
+    + `<span class="pill">${p.kind === 'art' ? '絵 · ' + esc(p.prompt ? styleName(p.prompt.style).replace(/（.*$/, '') : '') : '写真'}</span>`
+    + (p.star ? `<span class="pill wait">${esc(STAR[p.star] || p.star)}</span>` : '')
+    + `<span class="pill${all ? ' ok' : ''}">予約 ${n}/${SNS.length}${all ? ' ✓' : ''}</span>`;
+  const nav = el('span', 'day-nav'); nav.append(prev, nxt);
+  top.append(pills, nav);
+  card.append(top);
+  const inner = el('div', 'post-in');
+  inner.append(imageStep(p));
+  const texts = { x: p.same ? (p.ig || p.x) : p.x, ig: p.ig, fb: p.ig };
+  let before = null;
+  SNS.forEach((sn, k) => { inner.append(snsStep(k + 2, sn, texts[sn.k], before, `${id}:${sn.k}`)); before = texts[sn.k]; });
+  if (all && p !== next && next) {
+    const go2 = el('button', 'btn', `この日は完了。次にやる日（${next.month}/${next.day}）へ →`); go2.type = 'button'; go2.onclick = () => go(next, true);
+    inner.append(go2);
+  }
+  card.append(inner);
+  box.append(card);
 }
 
 function drawDoc(d) {
@@ -206,7 +234,7 @@ function goLocal() {
   LOCAL = true;
   try { MARKS = JSON.parse(lsGet(LS_MARKS) || '{}') || {}; } catch { MARKS = {}; }
   let d = null; try { d = JSON.parse(lsGet(LS_MD) || 'null'); } catch { d = null; }
-  const m = $('mode');
+  const m = $('mode') || {};
   m.textContent = 'サーバーの準備がまだなので、この端末だけで使っています。md と「予約完了」はこのブラウザに残ります（ほかの端末には出ません）。';
   m.hidden = false;
   drawDoc(d && d.md ? d : null);
@@ -226,7 +254,7 @@ async function on(u) {
   }
   shown = u.email;
   if (o.error && o.error !== 'none') { goLocal(); return; }
-  LOCAL = false; $('mode').hidden = true;
+  LOCAL = false; if ($('mode')) $('mode').hidden = true;
   MARKS = o.marks || {};
   drawDoc(o.error ? null : o);
   gate.hidden = true; body.hidden = false;

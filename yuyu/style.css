@@ -165,3 +165,29 @@ html:lang(zh) body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft 
 .sns summary{cursor:pointer;font-size:13px;color:var(--pond)}
 .sns details[open] summary{margin-bottom:8px}
 @media (max-width:560px){.basics-copy{grid-template-columns:1fr}}
+
+/* 投稿管理のカレンダー */
+p.howto{font-size:13px;color:var(--muted);margin:0 0 14px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-w{font-size:11px;font-weight:600;color:var(--muted);text-align:center;padding:2px 0}
+.cal-d{min-height:64px;border-radius:8px;padding:6px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;font:inherit;color:var(--muted);text-align:left;min-width:0}
+.cal-d b{font-size:13px;font-weight:600}
+.cal-d.empty{visibility:hidden}
+.cal-d.today b{color:var(--pond);text-decoration:underline;text-underline-offset:3px}
+.cal-d.post-day{background:var(--card);border:1px solid var(--line);color:var(--ink);cursor:pointer}
+.cal-d.post-day:hover{border-color:var(--pond)}
+.cal-d.next{border:2px solid var(--saffron)}
+.cal-d.sel{background:var(--pond);border-color:var(--pond);color:var(--paper)}
+.cal-d.sel .dots i{border-color:rgba(255,255,255,.6);color:var(--paper)}
+.cal-d.sel .dots i.on{background:var(--paper);color:var(--pond)}
+.cal-d.done:not(.sel){opacity:.6}
+.cal-k{font-size:11px}
+.cal-d .dots{margin:auto 0 0;gap:2px}
+.cal-d .dots i{width:16px;height:16px;font-size:9px}
+.cal-legend{margin:8px 0 16px;font-size:12px}
+.post.day{scroll-margin-top:12px}
+.post.day .post-top{cursor:default}
+.post.day .post-top::before{content:none}
+.day-nav{margin-left:auto;display:flex;gap:6px}
+.btn:disabled{opacity:.4;cursor:default}
+@media (max-width:560px){.cal-d{min-height:56px;padding:4px}.cal-k{display:none}.cal-d .dots i{width:12px;height:12px;font-size:0}}
