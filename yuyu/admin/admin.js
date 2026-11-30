@@ -9,6 +9,9 @@ const gate = document.getElementById('gate'), body = document.getElementById('ad
 const $ = id => document.getElementById(id);
 const LS_MD = 'yuyu-admin-md', LS_MARKS = 'yuyu-admin-marks';
 const SITE = (window.YUYU_MDS || []).slice(-1)[0] || null;   // サイトに入っている md（いちばん新しい月）
+// サイトの md の版（中身から作る印）。編集を始めたときの版と違えば、サイトの方が新しい
+const ver = t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+const SITE_V = SITE ? `${SITE.name}:${ver(SITE.md)}` : '';
 let shown = null, MD = '', MARKS = {}, EDITED = null;  // EDITED: このブラウザで編集した md（{ md, at, base }）
 let sel = null;  // 投稿管理で選んでいる日（2026-12-4 の形）
 let editing = null;  // 編集中の投稿（'new' か 2026-12-4 の形）
@@ -242,7 +245,7 @@ const ymOf = d => d.month ? { y: d.year, m: +d.month } : (() => { const t = new 
 function save(d, note) {
   const { y, m } = ymOf(d);
   const md = window.YuyuPosts.toMd({ year: y, month: m, posts: d.posts });
-  EDITED = { md, at: Date.now(), base: SITE ? SITE.name : '' };
+  EDITED = { md, at: Date.now(), base: SITE_V };
   if (!lsSet(LS_MD, JSON.stringify(EDITED))) { if ($('doc-note')) $('doc-note').textContent = 'このブラウザに保存できませんでした'; }
   else if ($('doc-note')) $('doc-note').textContent = note || '';
   MD = md; drawDoc();
@@ -377,9 +380,13 @@ function start() {
     else { EDITED = { md: window.YuyuPosts.toMd(d), at: EDITED.at || Date.now(), base: '' }; lsSet(LS_MD, JSON.stringify(EDITED)); }
   }
   if (!(EDITED && EDITED.md)) EDITED = null;
+  // サイトの md が新しくなっていたら、サイトの方を使う（このブラウザの編集は控えに移す）
+  let moved = false;
+  if (EDITED && SITE && EDITED.base !== SITE_V) { lsSet(LS_MD + '-old', JSON.stringify(EDITED)); lsDel(LS_MD); EDITED = null; moved = true; }
   MD = EDITED ? EDITED.md : SITE ? SITE.md : '';
   if ($('mode')) $('mode').hidden = true;
   drawDoc();
+  if (moved && $('doc-note')) $('doc-note').textContent = 'サイトの md が新しくなったので、そちらを表示しています（このブラウザでの前の編集は控えに残しました）';
   gate.hidden = true; body.hidden = false;
 }
 
