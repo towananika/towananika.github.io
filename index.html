@@ -6745,6 +6745,7 @@
   }
   // weekdays:true の作業（リプライ）は土日に出さない
   function lkDue(tk, k) {
+    if (tk.off) return false; // off:true = 一時停止（chores.json で外せばまた出る）
     if (!tk.weekdays) return true;
     var w = new Date(k + "T00:00:00").getDay();
     return w !== 0 && w !== 6;
@@ -7394,7 +7395,7 @@
     });
     var lists = ((chores && chores.lists) || []).filter(function (li) { return li.channel === id && li.platform === pf; });
     lists.forEach(function (li) {
-      var tk = li.tasks || [];
+      var tk = (li.tasks || []).filter(function (x) { return !x.off; });
       if (!tk.length) return;
       var xw = pf === "X";
       if (li.kind === "follow") work.push({ t: stratFill(T.follow, { t: tk[tk.length - 1].time }), w: xw ? 4 : null });

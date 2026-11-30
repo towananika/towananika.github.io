@@ -197,7 +197,8 @@
           "id": "hiyoko|X|reply",
           "time": "17:30",
           "task": "REPLY（午後のXスレッドにリプライ）",
-          "weekdays": true
+          "weekdays": true,
+          "off": true
         }
       ]
     },
