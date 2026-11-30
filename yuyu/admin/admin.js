@@ -140,6 +140,7 @@ function imageStep(p) {
     const q = quote(p.prompt.text); q.className = 'prompt'; s.append(q);
   } else if (p.kind === 'art') s.append(el('p', 'note', 'この日のプロンプトが md にありません'));
   if (w.main.length) { const m = el('div', 'work', w.main.join('\n')); s.append(m); }
+  if (p.prompt) s.append(el('p', 'note size-rule', '仕上がり: 正方形 1080 × 1080（X・Instagram・Facebook 共通。切られずにそのまま載る）'));
   s.append(el('div', 'note work-more', `PC: ${pcDir(p)}`));
   return s;
 }
