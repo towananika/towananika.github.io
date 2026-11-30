@@ -7691,7 +7691,21 @@
   setInterval(function () { if (reelEditor && isReelPage() && !document.hidden) { var u = authUser(); if (!u || !(u.member || u.admin)) { renderNav(); renderReel(); return; } bookPull(true); reelEditor.refresh(); } }, 30000);
   view.addEventListener("click", function (e) { if (e.target.closest("#reelLogin")) authOpen(); });
 
+  // タブごとの URL（2026-11-30 remitech「各タブごとに下位のページに移動」）: #tab=book など。/yoyaku/ などのフォルダは中でここへ飛ばす
+  var TAB_SLUGS = { today:"today", ov:"overview", book:"yoyaku", prep:"junbi", kpi:"kpi", likes:"task", import:"import", manage:"manage", strat:"strategy", guide:"guide" };
+  var SLUG_TAB = { today:"today", overview:"overview", yoyaku:"book", book:"book", junbi:"prep", prep:"prep", kpi:"kpi", task:"likes", tasks:"likes", likes:"likes", import:"import", manage:"manage", strategy:"strat", strat:"strat", guide:"guide" };
+  SLUG_TAB.overview = "ov";
+  function tabHash(tb) { var k = tb === "prep2" ? "prep" : tb === "dash" ? "book" : (tb === "follow" || tb === "tg") ? "likes" : tb; return TAB_SLUGS[k] ? "#tab=" + TAB_SLUGS[k] : ""; }
+  function tabFromHash() { var m = location.hash.match(/^#tab=([a-z]+)$/); return m ? (SLUG_TAB[m[1]] || null) : null; }
+  function syncTabHash(push) {
+    if (location.hash && !/^#tab=/.test(location.hash)) return;
+    var h = tabHash(tab);
+    if (!h || location.hash === h) return;
+    try { history[push ? "pushState" : "replaceState"](null, "", location.pathname + location.search + h); } catch (e0) {}
+  }
+
   function renderNav() {
+    syncTabHash(false);
     navEl.innerHTML =
       '<button data-tab="today" aria-pressed="' + (tab === "today") + '">' + esc(t("navToday")) + '</button>' +
       '<button data-tab="ov" aria-pressed="' + (tab === "ov") + '">' + esc(t("navOv")) + '</button>' +
@@ -7715,7 +7729,8 @@
     if (tab === "manage") authCodes = {};
     tab = b.getAttribute("data-tab");
     if (tab === "prep") { try { if (localStorage.getItem("remitech-prepview") === "cal") tab = "prep2"; } catch (e0) {} }
-    location.hash = "";
+    if (location.hash && !/^#tab=/.test(location.hash)) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e1) { location.hash = ""; } }
+    syncTabHash(true);
     goWithUpdate();
   });
   // ページ（タブ）を移るときに、新しい内容が出ていれば読み直してから移る（2026-10-09 Hibiki指定）。
@@ -7774,6 +7789,12 @@
   function route() {
     if (savePending) flushSave();
     document.title = isReelPage() ? "REEL · REMITECH HUB" : "REMITECH HUB";
+    var hashTab = tabFromHash();
+    if (hashTab && hashTab !== tab && !(hashTab === "prep" && tab === "prep2")) {
+      tab = hashTab;
+      if (tab === "prep") { try { if (localStorage.getItem("remitech-prepview") === "cal") tab = "prep2"; } catch (e0) {} }
+      renderNav(); syncWide();
+    }
     if (isReelPage()) { tab = "prep"; filter = "reel"; renderNav(); renderChans(); renderSubnav(); syncWide(); renderReel(); return; }
     // 2026-11-06 remitech「/nachaを作ってアクセスしたい」: /remitech/nacha/（→ #/nacha）で、準備タブを NACHA だけに絞って開く
     var chm = location.hash.match(/^#\/(nacha|hiyoko|yuyu|ret)\/?$/);
@@ -7782,7 +7803,7 @@
       try { history.replaceState(null, "", location.pathname + location.search); } catch (e0) { location.hash = ""; }
       renderNav(); renderChans(); syncWide();
     }
-    if ((tab === "prep" || tab === "prep2" || tab === "reel") && filter === "reel" && !location.hash) { tab = "prep"; location.hash = "#/prep/reel"; return; }
+    if ((tab === "prep" || tab === "prep2" || tab === "reel") && filter === "reel" && (!location.hash || /^#tab=/.test(location.hash))) { tab = "prep"; location.hash = "#/prep/reel"; return; }
     renderSubnav();
     var pm = location.hash.match(/^#\/prep\/(.+)$/);
     if (pm) { renderPrepDetail(decodeURIComponent(pm[1])); window.scrollTo(0, 0); return; }
@@ -8541,6 +8562,12 @@
     } catch (e) {}
   })();
 
+  (function tabFromUrl() {   // #tab=yoyaku で開いたら、そのタブから始める
+    var ht = tabFromHash();
+    if (!ht) return;
+    tab = ht;
+    if (tab === "prep") { try { if (localStorage.getItem("remitech-prepview") === "cal") tab = "prep2"; } catch (e0) {} }
+  })();
   renderLang();
   renderNav();
   syncWide();
