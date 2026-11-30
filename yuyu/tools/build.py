@@ -239,7 +239,7 @@ def page(lang, slug, title, desc, body, crumb=None, extra="", switch=True):
               f'<span class="pick-n" lang="{lang}">{now}</span><span class="pick-v" aria-hidden="true">▾</span></summary>'
               f'<div class="pick-p" role="menu">{items}</div></details>')
     doc = f"""<!doctype html>
-<html lang="{lang}">
+<html lang="{lang.split("-")[0]}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -384,13 +384,19 @@ Quiet records of temple life — rituals, the grounds, the seasons
 
 # ---------- admin（管理者だけ。中身はサーバーから。日本語だけ） ----------
 _t = T["ja"]
-_body = head("管理", "管理者だけが使うページ。投稿ドラフトの md を登録すると、その月の投稿を読み出す。") + """
+_body = head("管理", "管理者だけが使うページ。投稿ドラフトの md を登録すると、その月の投稿を日付ごとに出す。") + """
 <div id="gate" class="gate"><p>確認しています…</p></div>
 <div id="admin-body" hidden>
+  <p class="note mode" id="mode" role="status" hidden></p>
   <h2 id="posts-head">投稿管理</h2>
-  <p class="note" id="posts-count"></p>
-  <p class="check-links">予約の確認：<a href="https://x.com/compose/post/unsent/scheduled" target="_blank" rel="noopener">X の予約済みポスト</a> · <a href="https://business.facebook.com/latest/posts/scheduled_posts" target="_blank" rel="noopener">Instagram・Facebook の予約済み投稿（Meta Business Suite）</a> · <a href="https://business.facebook.com/latest/content_calendar" target="_blank" rel="noopener">Meta のカレンダー</a></p>
+  <p class="progress" id="posts-count"></p>
+  <ol class="howto">
+    <li>日付を開く（次にやる日は最初から開いています）</li>
+    <li>絵の日は、原本の写真を ChatGPT か Gemini に添付して、プロンプトをコピーして貼る</li>
+    <li>SNS ごとに「コピー」→「開く」で予約画面へ貼って予約 →「予約完了」を押す</li>
+  </ol>
   <div id="posts" class="posts"></div>
+  <p class="check-links">予約の確認：<a href="https://x.com/compose/post/unsent/scheduled" target="_blank" rel="noopener">X の予約済みポスト</a> · <a href="https://business.facebook.com/latest/posts/scheduled_posts" target="_blank" rel="noopener">Instagram・Facebook の予約済み投稿</a> · <a href="https://business.facebook.com/latest/content_calendar" target="_blank" rel="noopener">Meta のカレンダー</a></p>
   <h2>下書き（md）</h2>
   <div class="doc-row">
     <div><b>投稿ドラフト</b><br><small class="note" id="doc-st">—</small></div>
@@ -404,5 +410,5 @@ _body = head("管理", "管理者だけが使うページ。投稿ドラフト�
 # admin は /yuyu/admin/。言語の前置きを付けないよう LANGS にない "ja-admin" として書く
 T["ja-admin"] = _t
 page("ja-admin", "admin/", "管理 · YUYU KANNONDO", "YUYU KANNONDO の管理ページ（管理者だけ）。", _body, crumb="管理",
-     extra='<script src="posts.js?v=2"></script>\n<script type="module" src="admin.js?v=3"></script>\n', switch=False)
+     extra='<script src="posts.js?v=3"></script>\n<script type="module" src="admin.js?v=4"></script>\n', switch=False)
 print("built")

@@ -36,3 +36,37 @@ test('実物のドラフト（あれば）', { skip: !process.env.YUYU_DRAFT }, 
   assert.equal(r.posts.length, 10);
   for (const p of r.posts) { assert.ok(p.x && p.ig, p.day + ' の文案'); assert.ok(p.files.length >= 1, p.day + ' の画像'); }
 });
+
+const PROMPTS = [
+  '# 下書き 2026-12 v1.0', '',
+  '### I-3. 11월 스타일화 프롬프트', '', '**① 11/5 파스텔 — 원본 A.JPG (꽃)**', '```', 'pastel', '```', '',
+  '**④ (11월 미사용 → 12월 예비) 구아슈 — 원본 DSC06774.JPG (흰 꽃)**', '```', 'gouache prompt', '```', '',
+  '### J-3. 12월 스타일화 프롬프트 (메모)', '', '앞글.', '',
+  '**① 12/4 구아슈 — 원본 DSC06774.JPG (흰 꽃)**: I-3 ④ 프롬프트 그대로 사용.', '',
+  '**② 12/11 청화(푸른 안료) — 원본 photo_2026-10-23_14-23-16.jpg (P2, 연못)**', '```', 'blue and white', 'line 2', '```', '',
+  '### J-4. 다음', '**③ 12/18 목탄 — 원본 B.jpg (x)**', '```', 'not this', '```',
+  '## 📋 12월 게시 목록', '### 12/4 (금) — X', '- 이미지: 🎨 구아슈 `a/DSC06774.JPG`', '- X:', '```', 'a', '```', '- IG · FB:', '```', 'b', '```',
+  '### 12/8 (화) — X', '- 이미지: 📸 `a/C.JPG`', '- X:', '```', 'a', '```', '- IG · FB:', '```', 'b', '```',
+].join('\n');
+
+test('その月のプロンプトを日付ごとに読む（別の節の参照もたどる）', () => {
+  const { parsePrompts } = require('./posts.js');
+  const pr = parsePrompts(PROMPTS, '12');
+  assert.deepEqual(Object.keys(pr), ['12/4', '12/11']);
+  assert.deepEqual(pr['12/4'], { style: '구아슈', source: 'DSC06774.JPG', note: '흰 꽃', text: 'gouache prompt', from: 'I-3 ④' });
+  assert.equal(pr['12/11'].style, '청화(푸른 안료)');
+  assert.equal(pr['12/11'].note, 'P2, 연못');
+  assert.equal(pr['12/11'].text, 'blue and white\nline 2');
+  const r = parsePosts(PROMPTS);
+  assert.equal(r.posts[0].prompt.text, 'gouache prompt');
+  assert.equal(r.posts[1].prompt, null);
+});
+
+test('実物のドラフト：絵の日にはプロンプトがある', { skip: !process.env.YUYU_DRAFT }, () => {
+  const r = parsePosts(fs.readFileSync(process.env.YUYU_DRAFT, 'utf8'));
+  for (const p of r.posts) {
+    if (p.kind === 'art') assert.match(p.prompt && p.prompt.text, /^Transform this photograph/, p.day + ' のプロンプト');
+    else assert.equal(p.prompt, null);
+  }
+  assert.equal(r.posts.filter(p => p.prompt).length, 4);
+});
