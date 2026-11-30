@@ -28,7 +28,7 @@ function loginView(text) {
 }
 const DOW = { '일': '日', '월': '月', '화': '火', '수': '水', '목': '木', '금': '金', '토': '土' };
 const STAR = { '절기': '節気', '연말': '年末', '명절': '祭日' };
-const STYLE = { '구아슈': 'ガッシュ（不透明水彩）', '청화': '染付（青い顔料の磁器絵）', '목탄': '木炭', '리소그래프': 'リソグラフ', '파스텔': 'パステル', '색연필': '色鉛筆', '수채': '水彩', '유화': '油絵', '연필': '鉛筆', '목판화': '木版画', '수묵': '水墨', '자수': '刺繍', '점묘': '点描', '동판화': '銅版画' };
+const STYLE = { '편집': '写真の編集', '구아슈': 'ガッシュ（不透明水彩）', '청화': '染付（青い顔料の磁器絵）', '목탄': '木炭', '리소그래프': 'リソグラフ', '파스텔': 'パステル', '색연필': '色鉛筆', '수채': '水彩', '유화': '油絵', '연필': '鉛筆', '목판화': '木版画', '수묵': '水墨', '자수': '刺繍', '점묘': '点描', '동판화': '銅版画' };
 const styleName = s => STYLE[s.replace(/\(.*$/, '').replace(/화$/, '').trim()] || STYLE[s.replace(/\(.*$/, '').trim()] || s;
 
 /* 予約の単位。Instagram と Facebook は Meta で同時に予約するので1つ（2026-11-30 指定）。
@@ -79,21 +79,26 @@ const pcDir = p => `ピクチャ\\YUYU_KANNONDO\\YUYU_${p.month}월_게시용\\ 
 
 // 写真をそのまま使う日の案内（プロンプト欄に出す）。md の「- 이미지:」行から読む
 function photoGuide(p) {
-  const lines = ['写真をそのまま投稿（画像の生成はなし）'];
+  const lines = [p.prompt ? '写真を編集して投稿（上のプロンプト）' : '写真をそのまま投稿（画像の生成はなし）'];
   const files = p.files.map(base1);
   const many = p.image.match(/(\d+)\s*장/);
-  if (many && files.length > 1) lines.push(`写真 ${files.length} 枚を、この順で1つの投稿に: ` + files.map((f, i) => `${i + 1}. ${f}`).join('  '));
-  else if (/또는/.test(p.image) && files.length === 2) lines.push(`${files[0]} か ${files[1]} のどちらか1枚（前に使っていない方）。PC のフォルダでは 候補A・候補B`);
+  if (many && files.length > 1) lines.push(`作業: 写真 ${files.length} 枚を、この順で1つの投稿に入れる: ` + files.map((f, i) => `${i + 1}. ${f}`).join('  '));
+  else if (/또는/.test(p.image) && files.length === 2) {
+    const used = (p.image.match(/(\d{1,2}\/\d{1,2})에\s*안\s*쓴/) || [])[1];
+    lines.push(`作業: ${files[0]} と ${files[1]} から1枚を選ぶ（${used ? `${used} に投稿していない方` : '前に使っていない方'}）。PC のフォルダでは 候補A・候補B`);
+    if (used) lines.push(`確かめ方: ${used} の投稿の写真を開いて、同じでない方を使う`);
+  }
   else if (files.length) lines.push(`使う写真: ${files.join('、')}`);
   const memo = many ? '' : (p.image.match(/^📸[^(]*\(([^)]*)\)/) || [])[1];
-  if (/잘라내|크롭|자르/.test(p.image)) lines.push('⚠ 投稿の前に切り取りが必要（下の md のメモ）');
+  if (/잘라내|크롭|자르/.test(p.image)) lines.push(p.prompt ? '⚠ 投稿の前に切り取る（上のプロンプトで）' : '⚠ 投稿の前に切り取りが必要（下の md のメモ）');
   if (memo) lines.push(`md のメモ: ${memo}`);
   lines.push(`PC: ${pcDir(p)}`);
   return lines.join('\n');
 }
 
 function imageStep(p) {
-  const s = step('1', p.kind === 'art' ? '画像を作る' : '画像（写真をそのまま）');
+  const edit = p.kind !== 'art' && !!p.prompt;  // 写真を ChatGPT・Gemini で編集する日（切り取りなど）
+  const s = step('1', p.kind === 'art' ? '画像を作る' : edit ? '写真を編集する' : '画像（写真をそのまま）');
   const h = el('span', 'label', 'プロンプト'); s.append(h);
   if (p.prompt) {
     const pr = p.prompt;
@@ -103,9 +108,11 @@ function imageStep(p) {
     const g = el('a', 'btn ghost small', 'ChatGPT'); g.href = 'https://chatgpt.com/'; g.target = '_blank'; g.rel = 'noopener';
     const gm = el('a', 'btn ghost small', 'Gemini'); gm.href = 'https://gemini.google.com/app'; gm.target = '_blank'; gm.rel = 'noopener';
     row.append(g, gm); s.append(row);
-    s.append(el('p', 'note', '原本の写真を添付してから、プロンプトを貼る'));
+    s.append(el('p', 'note', '原本の写真を添付してから、プロンプトを貼る' + (edit ? '。できた画像で、ほかのところが変わっていないか確かめる' : '')));
+    if (edit) { const g = el('div', 'guide', photoGuide(p)); g.lang = 'ja'; s.append(g); }
+    if (/사람/.test(pr.note)) s.append(el('p', 'guide', '⚠ 原本に人が写っている。プロンプトで先に人を枠の外に切り取ってから絵にする。できた画像に人が残っていないか確かめる'));
     const more = el('details', 'more-info'); more.append(el('summary', null, 'プロンプトの全文と注意'));
-    more.append(quote(pr.text), el('p', 'note', `本文の「Rendered from our own photograph.」は消さない。原本は PC: ${pcDir(p)}` + (pr.from ? `。プロンプトは md の ${pr.from}` : '')));
+    more.append(quote(pr.text), el('p', 'note', (edit ? '' : '本文の「Rendered from our own photograph.」は消さない。') + `原本は PC: ${pcDir(p)}` + (pr.from ? `。プロンプトは md の ${pr.from}` : '')));
     s.append(more);
   } else if (p.kind === 'art') {
     s.append(el('p', 'note', 'この日のプロンプトが md に見つかりません（「○월 스타일화 프롬프트」の節）。'));
@@ -266,7 +273,7 @@ function editor(p) {
   f.append(el('h3', null, isNew ? '投稿を追加' : `${src.month}/${src.day} を編集`));
   const date = el('input'); date.type = 'date'; date.required = true;
   date.min = `${y}-${mm}-01`; date.max = `${y}-${mm}-${last}`; date.value = `${y}-${mm}-${String(src.day).padStart(2, '0')}`;
-  const kind = el('select'); kind.innerHTML = '<option value="photo">写真をそのまま</option><option value="art">絵（写真から生成）</option>'; kind.value = src.kind || 'photo';
+  const kind = el('select'); kind.innerHTML = '<option value="photo">写真（そのまま・編集）</option><option value="art">絵（写真から生成）</option>'; kind.value = src.kind || 'photo';
   const img = el('input'); img.type = 'text'; img.value = String(src.image || '').replace(/^[📸🎨]\s*/u, '');
   img.placeholder = '例: 6771 (연못 — 왼쪽 위 차량은 잘라내기) → `사진원본_20260724/DSC06771.JPG`';
   const time = el('input'); time.type = 'time'; time.value = /^\d{2}:\d{2}$/.test(src.time || '') ? src.time : '09:00';
@@ -281,8 +288,8 @@ function editor(p) {
   const pnote = el('input'); pnote.type = 'text'; pnote.value = pr.note || ''; pnote.placeholder = 'メモ（例: 흰 꽃）';
   const ptext = ta(pr.text, 6);
   const xWrap = field('X の文', tx);
-  const artBox = el('fieldset', 'art-box'); artBox.append(el('legend', null, '絵のプロンプト'), field('画風', style), field('原本', source), field('メモ', pnote), field('プロンプト', ptext, '英語。最後に「No text, no watermark…」などを入れる。'));
-  const sync = () => { xWrap.hidden = same.checked; artBox.hidden = kind.value !== 'art'; };
+  const artBox = el('fieldset', 'art-box'); artBox.append(el('legend', null, 'プロンプト'), field('画風', style), field('原本', source), field('メモ', pnote), field('プロンプト', ptext, '英語。最後に「No text, no watermark…」などを入れる。'));
+  const sync = () => { xWrap.hidden = same.checked; artBox.firstChild.textContent = kind.value === 'art' ? '絵のプロンプト' : '写真を編集するプロンプト（切り取りなど。無ければ空）'; };
   same.onchange = sync; kind.onchange = sync; sync();
   const msg = el('p', 'note err', ''); msg.setAttribute('role', 'alert');
   f.append(field('投稿日', date, `${m}月の中で。曜日は自動`), field('予約の時刻（韓国時間）', time, 'ふだんは 9:00（カンボジア 7:00）'), field('画像', kind), field('画像のメモ・ファイル名', img, 'ファイル名は ` で囲むと、案内に出ます'),
@@ -302,7 +309,7 @@ function editor(p) {
     if (kind.value === 'art' && !ptext.value.trim()) { msg.textContent = '絵の日はプロンプトを入れてください'; return; }
     const head = 'X · IG · FB' + (star.value.trim() ? ' ★' + star.value.trim().replace(/^★/, '') : '');
     const np = { month: m, day: nd, head, time: /^\d{2}:\d{2}$/.test(time.value) ? time.value : '09:00', image: (kind.value === 'art' ? '🎨 ' : '📸 ') + img.value.trim(), kind: kind.value, x: xt, ig: meta, same: same.checked,
-      prompt: kind.value === 'art' ? { style: style.value.trim(), source: source.value.trim(), note: pnote.value.trim(), text: ptext.value.trim() } : null };
+      prompt: kind.value === 'art' || ptext.value.trim() ? { style: style.value.trim(), source: source.value.trim(), note: pnote.value.trim(), text: ptext.value.trim() } : null };
     d.posts = d.posts.filter(q => isNew || q.day !== src.day).concat(np);
     editing = null; sel = `${y}-${m}-${nd}`; history.replaceState(null, '', `#${m}-${nd}`);
     save(d, `${m}/${nd} を${isNew ? '追加' : '保存'}しました（このブラウザ）。サイトに入れるには「md を書き出す」`);
@@ -382,5 +389,6 @@ function on(u) {
   shown = u.email;
   start();
 }
+addEventListener('hashchange', () => { if (shown) { editing = null; sel = null; drawPosts(); } });
 document.addEventListener('tri-user', e => on(e.detail));
 if (window.TRI_USER !== undefined) on(window.TRI_USER);
