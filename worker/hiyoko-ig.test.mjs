@@ -73,3 +73,15 @@ test('Facebook の道：EAA トークンから IG つきのページを見つけ
   assert.equal(calls.some((u) => u.includes('refresh_access_token')), false);
   assert.equal(JSON.stringify(await igHandle(s, 'ig_status', {}, OWNER, false)).includes(PAGE), false);
 });
+
+test('Facebook の道：ページのトークンそのものでもつながる', async () => {
+  const s = store(); const PAGE = 'EAAP' + 'q'.repeat(60);
+  const f = async (u) => {
+    const url = new URL(u);
+    if (url.pathname.endsWith('/me/accounts')) return new Response(JSON.stringify({ error: { message: '(#100) Tried accessing nonexisting field (accounts) on node type (Page)' } }), { status: 400 });
+    if (url.pathname.endsWith('/me')) return new Response(JSON.stringify({ name: 'HIYOKO', instagram_business_account: { id: '178', username: 'hiyoko_global' } }));
+    return new Response('{}', { status: 400 });
+  };
+  assert.deepEqual(await igHandle(s, 'ig_token', { token: PAGE }, OWNER, false, f, NOW), { ok: true, user: 'hiyoko_global', exp: 0 });
+  assert.equal((await s.get('ig:token')).igid, '178');
+});

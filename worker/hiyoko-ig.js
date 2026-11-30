@@ -120,11 +120,13 @@ export async function igHandle(storage, action, input, who, rank, f = fetch, now
     if (!/^[A-Za-z0-9_\-.|]{40,600}$/.test(token)) return { error: "bad_token" };
     if (isFb(token)) {
       // Facebook のユーザートークン → IG がつながったページを探し、そのページのトークンを置く（長期ユーザートークンからなら期限なし）
-      let j;
+      let j = { data: [] }, err = "";
       try { j = await get(f, "/me/accounts", { fields: "name,access_token,instagram_business_account{id,username}", limit: 50 }, token); }
-      catch (e) { return { error: "bad_token", detail: String(e.message).slice(0, 200) }; }
-      const pg = (j.data || []).find((x) => x.instagram_business_account && x.access_token);
-      if (!pg) return { error: "no_ig_page" };
+      catch (e) { err = String(e.message).slice(0, 200); }
+      let pg = (j.data || []).find((x) => x.instagram_business_account && x.access_token);
+      // ページのトークンそのものを貼ったとき：/me がページ
+      if (!pg) { try { const m = await get(f, "/me", { fields: "name,instagram_business_account{id,username}" }, token); if (m.instagram_business_account) pg = { ...m, access_token: token }; } catch (e) { /* ユーザーのトークン */ } }
+      if (!pg) return err && !/accounts/.test(err) ? { error: "bad_token", detail: err } : { error: "no_ig_page", pages: (j.data || []).map((x) => x.name).slice(0, 10) };
       const ig = pg.instagram_business_account;
       await storage.put("ig:token", { token: pg.access_token, fb: true, igid: ig.id, at: now, ref: now, exp: 0, user: ig.username, page: pg.name });
       return { ok: true, user: ig.username, exp: 0 };
