@@ -395,7 +395,8 @@ MODE = '  <p class="note mode" id="mode" role="status" hidden></p>\n'
 
 _hub = head("管理", "管理者だけが使うページ。投稿ドラフトの md を登録すると、その月の投稿を日付ごとに読み出す。") + GATE + """<div id="admin-body" hidden>
 """ + MODE + """  <ul class="details">
-    <li><a href="posts/"><b>投稿管理 →</b><span id="hub-sum">X・Instagram・Facebook の投稿と予約。文案・画像プロンプト・アカウント</span></a></li>
+    <li><a href="posts/"><b>投稿管理 →</b><span id="hub-sum">日付ごとの投稿と予約。文案・画像プロンプト</span></a></li>
+    <li><a href="accounts/"><b>SNSアカウント →</b><span>X・Instagram・Facebook・Google マップ、投稿の決まり</span></a></li>
     <li><a href="../ja/"><b>公開ページ</b><span>YUYU KANNONDO（日本語）</span></a></li>
   </ul>
   <h2>下書き（md）</h2>
@@ -408,7 +409,7 @@ _hub = head("管理", "管理者だけが使うページ。投稿ドラフトの
 </div>
 <p style="margin-top:40px"><a href="../ja/">← YUYU にもどる</a></p>
 """
-ADMIN_JS = '<script src="{up}posts.js?v=4"></script>\n<script type="module" src="{up}admin.js?v=7"></script>\n'
+ADMIN_JS = '<script src="{up}posts.js?v=4"></script>\n<script type="module" src="{up}admin.js?v=8"></script>\n'
 page("ja-admin", "admin/", "管理 · YUYU KANNONDO", "YUYU KANNONDO の管理ページ（管理者だけ）。", _hub, crumb="管理",
      extra=ADMIN_JS.format(up=""), switch=False)
 
@@ -447,12 +448,23 @@ _acc = "\n".join(
   f'<div class="acts">{"".join(ext(u, l) for u, l in links)}</div><p class="note">{memo}</p>' +
   (f'<details><summary>プロフィール文</summary>{bio}</details>' if bio else '') + '</section>'
   for n, h, st, links, memo, bio in _sns)
-_posts = head("投稿管理", "X・Instagram・Facebook に投稿するためのものを、この1枚にまとめた。") + GATE + """<div id="admin-body" hidden>
-""" + MODE + f"""  <nav class="jump" aria-label="このページの中"><a href="#days">日付ごとの投稿</a><a href="#basics">投稿の決まり</a><a href="#sns">アカウント</a></nav>
-  <h2 id="days"><span id="posts-head">日付ごとの投稿</span></h2>
+_posts = head("投稿管理", "カレンダーで日付を選んで、その日の投稿を準備・予約する。") + GATE + """<div id="admin-body" hidden>
+""" + MODE + """  <h2 id="days"><span id="posts-head">日付ごとの投稿</span></h2>
   <p class="progress" id="posts-count"></p>
-  <p class="howto">カレンダーで日付を押す → ① 画像（絵の日はプロンプトをコピーして ChatGPT か Gemini へ）→ ② X ③ Instagram ④ Facebook の順に「コピー」「開く」で予約 →「予約完了」</p>
+  <p class="howto">日付を押す → ① 画像（絵の日はプロンプトをコピーして ChatGPT か Gemini へ）→ ② X ③ Instagram ④ Facebook の順に「コピー」「開く」で予約 →「予約完了」</p>
   <div id="posts" class="posts"></div>
+</div>
+<p style="margin-top:40px"><a href="../">← 管理にもどる</a></p>
+"""
+page("ja-admin", "admin/posts/", "投稿管理 · YUYU KANNONDO", "YUYU KANNONDO の投稿管理（管理者だけ）。", _posts, crumb=[("../", "管理"), "投稿管理"],
+     extra=ADMIN_JS.format(up="../"), switch=False)
+
+# アカウントと投稿の決まり（/yuyu/admin/accounts/）。投稿管理から分けた（2026-11-30 指定: 投稿管理には投稿管理の内容だけ）
+_accp = head("SNSアカウント", "X・Instagram・Facebook・Google マップのアカウントと、投稿の決まり。") + GATE + f"""<div id="admin-body" hidden>
+  <h2 id="sns">アカウント</h2>
+  <div class="snss">
+{_acc}
+  </div>
   <h2 id="basics">投稿の決まり</h2>
   <dl class="facts">
     <div><dt>時刻</dt><dd>毎週 火曜・金曜 9:00（日本・韓国）＝ カンボジア 7:00。3つとも同じ日・同じ時刻</dd></div>
@@ -463,13 +475,9 @@ _posts = head("投稿管理", "X・Instagram・Facebook に投稿するための
     {copyable("最後の2行（全部の投稿）", "May your day be a peaceful one.\n#yuyukannondo")}
     {copyable("絵の日に本文へ入れる一文", "Rendered from our own photograph.")}
   </div>
-  <h2 id="sns">アカウント</h2>
-  <div class="snss">
-{_acc}
-  </div>
 </div>
 <p style="margin-top:40px"><a href="../">← 管理にもどる</a></p>
 """
-page("ja-admin", "admin/posts/", "投稿管理 · YUYU KANNONDO", "YUYU KANNONDO の投稿管理（管理者だけ）。", _posts, crumb=[("../", "管理"), "投稿管理"],
+page("ja-admin", "admin/accounts/", "SNSアカウント · YUYU KANNONDO", "YUYU KANNONDO の SNS アカウント（管理者だけ）。", _accp, crumb=[("../", "管理"), "SNSアカウント"],
      extra=ADMIN_JS.format(up="../"), switch=False)
 print("built")

@@ -234,7 +234,7 @@ function goLocal() {
   LOCAL = true;
   try { MARKS = JSON.parse(lsGet(LS_MARKS) || '{}') || {}; } catch { MARKS = {}; }
   let d = null; try { d = JSON.parse(lsGet(LS_MD) || 'null'); } catch { d = null; }
-  const m = $('mode');
+  const m = $('mode') || {};
   m.textContent = 'サーバーの準備がまだなので、この端末だけで使っています。md と「予約完了」はこのブラウザに残ります（ほかの端末には出ません）。';
   m.hidden = false;
   drawDoc(d && d.md ? d : null);
@@ -254,7 +254,7 @@ async function on(u) {
   }
   shown = u.email;
   if (o.error && o.error !== 'none') { goLocal(); return; }
-  LOCAL = false; $('mode').hidden = true;
+  LOCAL = false; if ($('mode')) $('mode').hidden = true;
   MARKS = o.marks || {};
   drawDoc(o.error ? null : o);
   gate.hidden = true; body.hidden = false;
