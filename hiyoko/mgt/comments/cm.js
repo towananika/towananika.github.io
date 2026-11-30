@@ -1,0 +1,130 @@
+/* /hiyoko/mgt/comments/ コメント管理（2026-11-30）。管理者以上だけ。
+   サーバー（hibiki-sync /hiyoko/cm_*）が10分ごとに @hiyoko_global の新しいコメントを集め、AI が「運営者の声」で返信の下書きを書く。
+   ここでは下書きを直してコピーし、Instagram で返信して「返信した」を押す。送るのは人。コメントの中身はリポジトリに置かない。 */
+(function () {
+  'use strict';
+  var API = 'https://hibiki-sync.jaykim-can.workers.dev/hiyoko/';
+  var gate = document.getElementById('gate'), box = document.getElementById('cm');
+  if (!box) return;
+  var data = null, tab = 'open', done = '', MIN = 60000, timer = null;
+  var KIND = { love: '💛 好き', praise: '👏 ほめ', emoji: '😊 絵文字', question: '❓ 質問', price: '💰 価格', buy: '🛒 買い方', complaint: '⚠️ 不満', bot: '🤖 業者っぽい', other: '💬 その他' };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function btn(text, ghost, fn) { var b = el('button', 'gate-btn' + (ghost ? ' ghost' : ''), text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  function ago(t) {
+    var m = Math.floor((Date.now() - Date.parse(t)) / MIN);
+    if (m < 1) return 'いま'; if (m < 60) return m + '分前'; if (m < 1440) return Math.floor(m / 60) + '時間前'; return Math.floor(m / 1440) + '日前';
+  }
+  function toast(t) { var d = el('div', 'cm-toast', t); document.body.appendChild(d); setTimeout(function () { d.remove(); }, 1800); }
+  function call(action, body) {
+    return window.triToken().then(function (tk) {
+      return fetch(API + action, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify(body || {}) });
+    }).then(function (r) { return r.json(); });
+  }
+  function errText(e) {
+    if (!e) return '';
+    if (/permission|manage_comments|\(#10\)|\(#200\)|#10\b|#200\b/i.test(e)) return 'Instagram のコメントを読む許可がまだありません。トークンに「instagram_manage_comments」を足して作り直す必要があります。';
+    if (/claude/i.test(e)) return 'AI の下書きが作れませんでした（' + e + '）。API キーを確かめてください。';
+    return '取り込みでエラー：' + e;
+  }
+
+  function card(it) {
+    var post = (data.posts || {})[it.post] || {};
+    var c = el('article', 'cm-card');
+    var p = el('div', 'cm-post');
+    if (/^https:\/\//.test(post.thumb || '')) { var im = el('img'); im.src = post.thumb; im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; im.onerror = function () { im.remove(); }; p.appendChild(im); }
+    p.appendChild(el('span', '', (post.text || '投稿').split('\n')[0]));
+    var left = post.at ? 60 - Math.floor((Date.now() - Date.parse(post.at)) / MIN) : -1;
+    if (left > 0 && it.status === 'open') p.appendChild(el('b', 'cm-timer', '⏱ 残り' + left + '分'));
+    c.appendChild(p);
+    var who = el('div', 'cm-who'); who.appendChild(el('b', '', '@' + it.user)); who.appendChild(document.createTextNode(' ・ ' + ago(it.at)));
+    if (it.kind) who.appendChild(el('span', 'cm-chip' + (it.kind === 'bot' || it.kind === 'complaint' || it.kind === 'price' ? ' warn' : ''), KIND[it.kind] || it.kind));
+    c.appendChild(who);
+    c.appendChild(el('p', 'cm-text', it.text));
+    if (it.ja && it.lang !== 'ja') c.appendChild(el('p', 'cm-ja', '訳：' + it.ja));
+    if (it.status === 'open') {
+      if (it.kind === 'bot') c.appendChild(el('p', 'cm-ja', '業者・宣伝っぽいコメントです。返信せず、Instagram で非表示にするのがおすすめです。'));
+      var ta = el('textarea', 'cm-draft'); ta.value = it.draft || ''; ta.placeholder = it.kind ? '返信を書く' : '下書きを作っています（10分以内）…'; ta.rows = 2;
+      ta.addEventListener('change', function () { call('cm_set', { id: it.id, draft: ta.value }).then(function (o) { if (o.item) it.draft = o.item.draft; }); });
+      c.appendChild(ta);
+      var b = el('div', 'cm-btns');
+      b.appendChild(btn('コピー', false, function () {
+        var t = ta.value; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('コピーしました'); }, function () { ta.select(); document.execCommand('copy'); toast('コピーしました'); });
+      }));
+      if (/^https:\/\/www\.instagram\.com\//.test(post.url || '')) { var a = el('a', 'gate-btn ghost', 'IGで開く'); a.href = post.url; a.target = '_blank'; a.rel = 'noopener'; b.appendChild(a); }
+      b.appendChild(btn('返信した ✓', true, function () { setStatus(it, 'done', ta.value); }));
+      var re = btn('別の案', true, function () {
+        re.disabled = true; re.textContent = '書いています…';
+        call('cm_redraft', { id: it.id }).then(function (o) { if (o.item) { Object.assign(it, o.item); render(); } else { toast(o.error === 'no_key' ? 'API キーが未設定です' : '書き直せませんでした'); re.disabled = false; re.textContent = '別の案'; } });
+      });
+      if (data.key) b.appendChild(re);
+      b.appendChild(btn(it.kind === 'bot' ? '非表示にした' : '返さない', true, function () { setStatus(it, 'hidden'); }));
+      c.appendChild(b);
+    } else {
+      var t = it.status === 'hidden' ? '返さない（非表示）' : it.by === 'auto' ? 'Instagram で返信ずみ' : '返信した';
+      c.appendChild(el('p', 'cm-done', '✓ ' + t + (it.reply ? '：「' + it.reply + '」' : it.draft && it.status === 'done' ? '：「' + it.draft + '」' : '')));
+      var bb = el('div', 'cm-btns'); bb.appendChild(btn('未対応にもどす', true, function () { setStatus(it, 'open'); })); c.appendChild(bb);
+    }
+    return c;
+  }
+  function setStatus(it, st, draft) {
+    var body = { id: it.id, status: st }; if (typeof draft === 'string') body.draft = draft;
+    call('cm_set', body).then(function (o) { if (o.item) { Object.assign(it, o.item); data.open = data.items.filter(function (x) { return x.status === 'open'; }).length; render(); toast(st === 'open' ? '未対応にもどしました' : '済みにしました'); } });
+  }
+
+  function setup() {
+    var s = el('details', 'fold cm-set'); if (!data.key) s.open = true;
+    s.appendChild(el('summary', '', '⚙️ 設定（AI の API キー）'));
+    s.appendChild(el('p', 'note', data.key ? 'AI の下書きは動いています。キーを替えるときは、新しいキーを貼ってください。' :
+      'AI に下書きを書かせるには、Claude の API キー（sk-ant-…）を貼ってください。キーはサーバーだけに保存し、ページには二度と出しません。'));
+    var f = el('form', 'adm-add'), inp = el('input'); inp.type = 'password'; inp.placeholder = 'sk-ant-…'; inp.autocomplete = 'off'; inp.required = true;
+    var sb = el('button', 'gate-btn', '保存'); sb.type = 'submit'; f.appendChild(inp); f.appendChild(sb);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); sb.disabled = true;
+      call('cm_key', { key: inp.value }).then(function (o) { sb.disabled = false; inp.value = ''; if (o.ok) { toast('保存しました'); load(true); } else toast('キーが使えませんでした'); });
+    });
+    s.appendChild(f);
+    if (data.key) s.appendChild(btn('キーを消す', true, function () { call('cm_keyoff').then(function () { load(); }); }));
+    return s;
+  }
+
+  function render() {
+    box.replaceChildren(); box.hidden = false; gate.hidden = true;
+    var top = el('div', 'cm-top'), big = el('div', 'cm-big', '未対応 ' + data.open + '件');
+    big.appendChild(el('small', '', '10分ごとに自動で集めます。最終確認：' + (data.last ? ago(new Date(data.last).toISOString()) : 'まだ')));
+    top.appendChild(big);
+    var run = btn('いま集める', true, function () { run.disabled = true; run.textContent = '集めています…'; call('cm_run').then(function () { load(); }, function () { load(); }); });
+    top.appendChild(run); box.appendChild(top);
+    if (!data.ig) box.appendChild(el('div', 'cm-alert', 'Instagram がまだつながっていません。管理ページの「Instagram 自動取り込み」でトークンを入れてください。'));
+    if (data.err) box.appendChild(el('div', 'cm-alert', errText(data.err)));
+    box.appendChild(el('p', 'note', '下書きを直して「コピー」→「IGで開く」で返信 →「返信した」。投稿から60分以内は全部に返すのが目標です。'));
+    var tabs = el('div', 'cm-tabs');
+    [['open', '未対応'], ['done', '返信ずみ'], ['hidden', '返さない']].forEach(function (x) {
+      var n = data.items.filter(function (i) { return i.status === x[0]; }).length;
+      var b = btn(x[1] + ' ' + n, false, function () { tab = x[0]; render(); }); b.className = ''; b.setAttribute('aria-pressed', String(tab === x[0])); tabs.appendChild(b);
+    });
+    box.appendChild(tabs);
+    var list = el('div', 'cm-list'), its = data.items.filter(function (i) { return i.status === tab; });
+    if (tab === 'open') its = its.slice().sort(function (a, b) { return (a.kind === 'bot') - (b.kind === 'bot') || Date.parse(b.at) - Date.parse(a.at); });
+    its.forEach(function (i) { list.appendChild(card(i)); });
+    if (!its.length) list.appendChild(el('div', 'cm-empty', tab === 'open' ? '🎉 未対応のコメントはありません' : 'まだありません'));
+    box.appendChild(list);
+    box.appendChild(setup());
+  }
+  function load(run) {
+    (run ? call('cm_run').catch(function () {}) : Promise.resolve()).then(function () { return call('cm_list'); }).then(function (o) {
+      if (o.error === 'forbidden') { box.hidden = true; gate.hidden = false; gate.replaceChildren(el('p', 'gate-msg', 'このページは管理者だけが使えます。')); return; }
+      if (o.error) { gate.hidden = false; gate.replaceChildren(el('p', 'gate-msg', '読みこめませんでした（' + o.error + '）。')); return; }
+      // 書いている途中の下書きは消さない
+      var typing = document.activeElement && document.activeElement.classList.contains('cm-draft');
+      data = o; if (!typing) render();
+    }).catch(function () { gate.hidden = false; gate.replaceChildren(el('p', 'gate-msg', '読みこめませんでした。通信を確かめてください。')); });
+  }
+  function on(u) {
+    if (!u) { box.hidden = true; gate.hidden = false; gate.replaceChildren(el('p', 'gate-msg', 'ログインすると使えます（管理者のみ）。')); done = ''; clearInterval(timer); return; }
+    if (done === u.email || !window.triToken) return;
+    done = u.email; load();
+    clearInterval(timer); timer = setInterval(function () { if (!document.hidden) load(); }, 2 * MIN);
+  }
+  document.addEventListener('tri-user', function (e) { on(e.detail); });
+  var tries = 0, iv = setInterval(function () { if (window.TRI_USER !== undefined && window.triToken) { clearInterval(iv); on(window.TRI_USER); } else if (++tries > 40) clearInterval(iv); }, 250);
+})();
