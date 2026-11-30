@@ -13,6 +13,7 @@ let shown = null, MD = '', MARKS = {}, EDITED = null;  // EDITED: このブラ�
 let sel = null;  // 投稿管理で選んでいる日（2026-12-4 の形）
 let editing = null;  // 編集中の投稿（'new' か 2026-12-4 の形）
 let askDel = false;
+let P_CUR = null;  // 表示中の日（予約の時刻に使う）
 
 function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function say(html) { gate.innerHTML = html; gate.hidden = false; body.hidden = true; }
@@ -67,6 +68,10 @@ function step(n, title) {
   h.append(el('span', 'step-n', n), el('b', null, title)); s.append(h); return s;
 }
 
+// 予約の時刻（md は韓国時間）。カンボジアは2時間前
+const hhmm = t => { const m = String(t || '09:00').match(/^(\d{1,2}):(\d{2})$/) || [0, 9, '00']; return [+m[1], m[2]]; };
+const kst = p => { const [h, m] = hhmm(p.time); return `${h}:${m}`; };
+const khm = p => { const [h, m] = hhmm(p.time); return `${(h + 22) % 24}:${m}`; };
 const base1 = f => f.split('/').pop();
 const pad = n => String(n).padStart(2, '0');
 // PC の画像フォルダ（ピクチャ\YUYU_KANNONDO\YUYU_<月>월_게시용\<MMDD>_…）
@@ -130,7 +135,7 @@ function snsStep(i, sn, text, prevText, id) {
     }
     drawPosts();
   };
-  row.append(b); s.append(row);
+  row.append(b, el('span', 'note', `${kst(P_CUR)} に予約`)); s.append(row);
   if (text === prevText) s.append(el('p', 'note same', 'X と同じ文'));
   else s.append(quote(text));
   return s;
@@ -140,7 +145,7 @@ function summary(year, posts) {
   if (!posts.length) return '投稿がまだありません';
   const done = p => SNS.every(s => isOn(`${year}-${p.month}-${p.day}`, s));
   const next = posts.find(p => !done(p)), n = posts.filter(done).length;
-  return `${posts[0].month}月 ${posts.length}本 · 予約済み ${n}本` + (next ? ` · 次は ${next.month}/${next.day}（${DOW[next.dow] || next.dow}）` : ' · すべて予約完了');
+  return `${posts[0].month}月 ${posts.length}本 · 予約済み ${n}本` + (next ? ` · 次は ${next.month}/${next.day}（${DOW[next.dow] || next.dow}）${kst(next)}` : ' · すべて予約完了');
 }
 
 function drawPosts() {
@@ -169,7 +174,7 @@ function drawPosts() {
   let cur = fromHash || posts.find(p => base(p) === sel) || next || posts[0];
   sel = base(cur);
   const marks = posts.reduce((a, p) => a + doneN(p), 0), full = posts.filter(p => doneN(p) === SNS.length).length;
-  count.textContent = `予約完了 ${marks} / ${posts.length * SNS.length}（両方済んだ日 ${full} / ${posts.length}）` + (next ? `。次は ${next.month}/${next.day}（${DOW[next.dow] || next.dow}）` : '。今月はすべて予約完了');
+  count.textContent = `予約完了 ${marks} / ${posts.length * SNS.length}（両方済んだ日 ${full} / ${posts.length}）` + (next ? `。次は ${next.month}/${next.day}（${DOW[next.dow] || next.dow}）${kst(next)}` : '。今月はすべて予約完了');
 
   // 投稿日の一覧（月に10本ほどなので、カレンダーでなく日付のボタンを並べる）。X・I・F の丸が予約の状態
   const list = el('div', 'days'); list.setAttribute('aria-label', '投稿日');
@@ -178,7 +183,7 @@ function drawPosts() {
     const c = el('button', 'day-b' + (all ? ' done' : '') + (p === next ? ' next' : '') + (p === cur ? ' sel' : '') + (isToday ? ' today' : ''));
     c.type = 'button'; c.setAttribute('aria-pressed', p === cur ? 'true' : 'false');
     c.setAttribute('aria-label', `${p.month}/${p.day} ${p.kind === 'art' ? '絵' : '写真'} 予約 ${n}/${SNS.length}`);
-    c.append(el('b', null, `${p.month}/${p.day}`), el('span', 'day-w', `${DOW[p.dow] || p.dow} · ${p.kind === 'art' ? '絵' : '写真'}`));
+    c.append(el('b', null, `${p.month}/${p.day}`), el('span', 'day-w', `${DOW[p.dow] || p.dow} ${kst(p)} · ${p.kind === 'art' ? '絵' : '写真'}`));
     const dots = el('span', 'dots'); for (const s of SNS) dots.append(el('i', isOn(base(p), s) ? 'on' : '', s.dot));
     c.append(dots);
     c.onclick = () => { editing = null; askDel = false; sel = base(p); history.replaceState(null, '', `#${p.month}-${p.day}`); drawPosts(); $('day').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -188,6 +193,7 @@ function drawPosts() {
   if (editing) { box.append(editor(editing === 'new' ? null : cur)); return; }
 
   // 選んだ日の作業
+  P_CUR = cur;
   const p = cur, n = doneN(p), all = n === SNS.length, id = base(p), i = posts.indexOf(p);
   const card = el('section', 'post day' + (all ? ' done-day' : '') + (p === next ? ' next' : '')); card.id = 'day';
   const top = el('div', 'post-top');
@@ -195,7 +201,7 @@ function drawPosts() {
   const nxt = el('button', 'btn ghost small', '次の日 →'); nxt.type = 'button'; nxt.disabled = i === posts.length - 1;
   const go = (q, scroll) => { sel = base(q); history.replaceState(null, '', `#${q.month}-${q.day}`); drawPosts(); if (scroll) $('day').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   prev.onclick = () => go(posts[i - 1]); nxt.onclick = () => go(posts[i + 1]);
-  top.append(el('h3', null, `${p.month}/${p.day}（${DOW[p.dow] || p.dow}）`));
+  top.append(el('h3', null, `${p.month}/${p.day}（${DOW[p.dow] || p.dow}）${kst(p)}`));
   const pills = el('span', 'pills');
   pills.innerHTML = (p === next ? '<span class="pill wait">次はこれ</span>' : '') + (p.month * 100 + p.day === today ? '<span class="pill ok">今日</span>' : '')
     + `<span class="pill">${p.kind === 'art' ? '絵 · ' + esc(p.prompt ? styleName(p.prompt.style).replace(/（.*$/, '') : '') : '写真'}</span>`
@@ -207,7 +213,8 @@ function drawPosts() {
   if (!askDel) ed.append(btn('削除', 'btn ghost small danger', () => { askDel = true; drawPosts(); }));
   else ed.append(el('span', 'note', `${p.month}/${p.day} の投稿を消します。`), btn('削除する', 'btn small danger', () => { askDel = false; removePost(p); }), btn('やめる', 'btn ghost small', () => { askDel = false; drawPosts(); }));
   top.append(pills, nav);
-  card.append(top, ed);
+  const when = el('p', 'when'); when.innerHTML = `予約: <b>${p.month}/${p.day}（${esc(DOW[p.dow] || p.dow)}）${kst(p)}</b> 韓国時間 <span class="note">（カンボジア ${khm(p)}）· X も Meta も同じ時刻</span>`;
+  card.append(top, when, ed);
   const inner = el('div', 'post-in');
   inner.append(imageStep(p));
   const texts = { x: p.same ? (p.ig || p.x) : p.x, meta: p.ig };
@@ -254,7 +261,7 @@ function editor(p) {
     while (day < last && ![2, 5].includes(new Date(y, m - 1, day).getDay())) day++;
     day = Math.min(day, last);
   }
-  const src = p || { month: m, day, head: 'X · IG · FB', image: '📸', kind: 'photo', x: FOOT.trim(), ig: FOOT.trim(), same: false, prompt: null };
+  const src = p || { month: m, day, head: 'X · IG · FB', time: '09:00', image: '📸', kind: 'photo', x: FOOT.trim(), ig: FOOT.trim(), same: false, prompt: null };
   const f = el('form', 'post editor'); f.noValidate = true;
   f.append(el('h3', null, isNew ? '投稿を追加' : `${src.month}/${src.day} を編集`));
   const date = el('input'); date.type = 'date'; date.required = true;
@@ -262,6 +269,7 @@ function editor(p) {
   const kind = el('select'); kind.innerHTML = '<option value="photo">写真をそのまま</option><option value="art">絵（写真から生成）</option>'; kind.value = src.kind || 'photo';
   const img = el('input'); img.type = 'text'; img.value = String(src.image || '').replace(/^[📸🎨]\s*/u, '');
   img.placeholder = '例: 6771 (연못 — 왼쪽 위 차량은 잘라내기) → `사진원본_20260724/DSC06771.JPG`';
+  const time = el('input'); time.type = 'time'; time.value = /^\d{2}:\d{2}$/.test(src.time || '') ? src.time : '09:00';
   const star = el('input'); star.type = 'text'; star.value = src.star || ''; star.placeholder = '例: 절기、연말（無ければ空）';
   const ta = (v, rows) => { const t = el('textarea'); t.rows = rows || 5; t.value = v || ''; t.lang = 'en'; return t; };
   const tx = ta(src.same ? '' : src.x), tig = ta(src.same ? (src.ig || src.x) : src.ig);
@@ -277,7 +285,7 @@ function editor(p) {
   const sync = () => { xWrap.hidden = same.checked; artBox.hidden = kind.value !== 'art'; };
   same.onchange = sync; kind.onchange = sync; sync();
   const msg = el('p', 'note err', ''); msg.setAttribute('role', 'alert');
-  f.append(field('投稿日', date, `${m}月の中で。曜日は自動`), field('画像', kind), field('画像のメモ・ファイル名', img, 'ファイル名は ` で囲むと、案内に出ます'),
+  f.append(field('投稿日', date, `${m}月の中で。曜日は自動`), field('予約の時刻（韓国時間）', time, 'ふだんは 9:00（カンボジア 7:00）'), field('画像', kind), field('画像のメモ・ファイル名', img, 'ファイル名は ` で囲むと、案内に出ます'),
     field('印（任意）', star), xWrap, sameL, field('Instagram・Facebook の文', tig), artBox, msg);
   const row = el('div', 'acts');
   row.append(btn(isNew ? '追加する' : '保存する', 'btn'), btn('やめる', 'btn ghost', () => { editing = null; drawPosts(); }));
@@ -293,7 +301,7 @@ function editor(p) {
     if (!meta || (!same.checked && !xt)) { msg.textContent = '文を入れてください'; return; }
     if (kind.value === 'art' && !ptext.value.trim()) { msg.textContent = '絵の日はプロンプトを入れてください'; return; }
     const head = 'X · IG · FB' + (star.value.trim() ? ' ★' + star.value.trim().replace(/^★/, '') : '');
-    const np = { month: m, day: nd, head, image: (kind.value === 'art' ? '🎨 ' : '📸 ') + img.value.trim(), kind: kind.value, x: xt, ig: meta, same: same.checked,
+    const np = { month: m, day: nd, head, time: /^\d{2}:\d{2}$/.test(time.value) ? time.value : '09:00', image: (kind.value === 'art' ? '🎨 ' : '📸 ') + img.value.trim(), kind: kind.value, x: xt, ig: meta, same: same.checked,
       prompt: kind.value === 'art' ? { style: style.value.trim(), source: source.value.trim(), note: pnote.value.trim(), text: ptext.value.trim() } : null };
     d.posts = d.posts.filter(q => isNew || q.day !== src.day).concat(np);
     editing = null; sel = `${y}-${m}-${nd}`; history.replaceState(null, '', `#${m}-${nd}`);
