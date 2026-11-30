@@ -33,7 +33,7 @@ export const HIYOKO_RANK = { guest: 0, ai: 1, member: 2, admin: 3, owner: 4 };
 export const HIYOKO_ROLE_NAMES = ["guest", "ai", "member", "admin", "owner"];
 const R = HIYOKO_RANK;
 // 資料ごとに必要な順位
-export const HIYOKO_DOC_NEED = { strategy: R.member, review: R.member, mgt: R.admin, play: R.member }; // play = 投稿チェック（2026-11-30）
+export const HIYOKO_DOC_NEED = { strategy: R.member, review: R.member, mgt: R.admin, play: R.member, cmplan: R.admin }; // play = 投稿チェック、cmplan = コメント対応の運用計画（2026-11-30）
 export const HIYOKO_DOCS = Object.keys(HIYOKO_DOC_NEED);
 // 管理者以上だけが読める資料（2026-11-30、/hiyoko/mgt/ の目標と達成手段）
 export const HIYOKO_OWNER_DOCS = HIYOKO_DOCS.filter((id) => HIYOKO_DOC_NEED[id] >= R.admin);

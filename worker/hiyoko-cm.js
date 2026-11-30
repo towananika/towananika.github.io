@@ -20,65 +20,112 @@ const BOT = /\b(dm|inbox)\b|quick chat|promot|collab|whats ?app|telegram|t\.me\/
 const BUY = /how (to|do i|can i|do you) buy|where (to|can i|do i) buy|purchase|coinstore|어디서 사|어떻게 사|どこで買|買い方/i;
 const PRICE = /price|pump|moon|go(es)? up|list(ing)? on|binance|chart|dump|\bath\b|\$\s?\d|hodl|가격|상장|価格|上場/i;
 const BAD = /scam|fake|rug|not work|doesn'?t work|don'?t work|broken|\bbug\b|error|can'?t (log|open|withdraw|connect)|withdraw|refund|사기|안 ?돼|오류|詐欺|できない|エラー/i;
+const APPQ = /how (to|do i) (play|use|download|start|join)|\bapp\b|download|vitalis|happy chick|install|게임|앱|アプリ|ゲーム/i;
+const WHO = /who (is|are) (this|you|hiyoko)|what (is|are) (this|hiyoko|you)|is (it|this|he|she) a (chick|duck|bird)|누구|정체|誰|だれ|何者/i;
+const WANT = /please (make|add|do)|make (a|more)|more (of|videos|please)|we want|i want a|plush|merch|sticker pack|굿즈|만들어|グッズ|作って|もっと/i;
+const ANS = /i got (it|you)|got (it|you)|caught|gotcha|my guess|i guess|\b(egg|number|no\.?) ?\d\b|^\s*\d\s*$|answer|정답|잡았|つかまえ|正解|答え/i;
+const DID = /drinking|drank|did it|just did|done ✅|on it|stretch(ed|ing)|i'?m drinking|마셨|했어요|飲んだ|やった|しました/i;
+const SAME = /\bsame\b|\bme\b ?(too|every|rn|today)?$|mood|literally me|so me|this is me|relatable|me fr|공감|나야|ㅇㅈ|わかる|それな|私だ/i;
+const HI = /^\s*(gm|gn|good (morning|night)|hello|hi+|hey|yo|안녕|좋은 아침|おはよう|こんにちは|おやすみ)\b/i;
 const LOVE = /lo+ve|luv|❤|💛|💕|💖|😍|🥰|😘|사랑|좋아|好き|愛/i;
 const NICE = /\b(cute|cutie|adorable|kawaii|sweet|great|nice|cool|amazing|awesome|beautiful|funny|lol|lmao|haha+)\b|귀여|예쁘|최고|かわい|可愛|すごい|最高|笑/i;
+// 16種類（企画ドキュメント 2026-11-30）。上から順に当てはめる
 export function classify(text) {
-  const t = String(text || "");
+  const t = String(text || "").trim();
   const lang = /[가-힣]/.test(t) ? "ko" : /[぀-ヿ一-鿿]/.test(t) ? "ja" : "en";
+  const tags = t.match(/@[\w.]+/g) || [];
+  const rest = t.replace(/@[\w.]+/g, "").trim();
   let kind = "other", word = "";
-  if (!/[\p{L}\p{N}]/u.test(t)) kind = "emoji";
+  if (!t) kind = "gif";
   else if (BOT.test(t)) kind = "bot";
   else if (BUY.test(t)) kind = "buy";
   else if (PRICE.test(t)) kind = "price";
   else if (BAD.test(t)) kind = "complaint";
+  else if (tags.length && rest.length < 25 && !/[?？]/.test(rest)) kind = "tag";
+  else if (!/[\p{L}\p{N}]/u.test(t)) kind = "emoji";
+  else if (ANS.test(t)) kind = "answer";
+  else if (WANT.test(t)) kind = "want";
+  else if (WHO.test(t)) kind = "who";
+  else if (APPQ.test(t) && /[?？]|how|어떻게|どう/i.test(t)) kind = "appq";
   else if (/[?？]/.test(t)) kind = "question";
+  else if (DID.test(t)) kind = "did";
+  else if (SAME.test(t)) kind = "same";
+  else if (HI.test(t)) kind = "hi";
   else if (LOVE.test(t)) kind = "love";
   else if (NICE.test(t)) { kind = "praise"; const m = t.match(/\b(cute|cutie|adorable|kawaii|sweet|beautiful|funny)\b/i); word = m ? m[1].toLowerCase() : ""; }
-  return { kind, lang, word };
+  return { kind, lang, word, friend: tags[0] || "" };
 }
-const T = {
+// 返信の型（2026-11-30 改）。ボットっぽさを消す決まり：
+// 作り話（「チームみんなで…」「冷蔵庫に貼る」など）を書かない／わざと崩した言葉を使わない／はしゃぎすぎない。
+// ふつうの短い文で、相手の言葉に合わせる。同じ文は最近3日のどこかで使っていたら次の案にする。
+export const TEMPLATES = {
   en: {
-    love: ["ok hiyoko is blushing now 😳", "hiyoko says it back 💛", "we're passing this straight to hiyoko", "love you back, from all of us", "this one goes on our fridge"],
-    praiseW: ["{w} is exactly the right word", "{w}? hiyoko is going to get a big head now", "we'll take {w}, thank you"],
-    praise: ["glad you liked it. which part got you?", "thank you, that means a lot to the team", "haha we hoped someone would feel that way", "you just made the team smile"],
-    emoji: ["🥰 hi back", "🐣🐣", "💛 hi", "hi hi 👋"],
-    question: ["good one. let us check and reply here soon", "not 100% sure yet, we'll ask the team and come back here", "we'll find out and answer you right here"],
-    price: ["honestly no one can tell where price goes, us included. what we can talk about is what's live now, like happy chick and vitalis", "we don't talk price, sorry. happy to tell you about what's actually built though"],
-    buy: ["it's on coinstore, search HYK/USDT. take your time with it", "coinstore has it, just search HYK/USDT. go easy"],
-    complaint: ["sorry, that's frustrating. what happened exactly? a screenshot helps, we'll look at it", "sorry about that. which app and what do you see? we'll check it"],
-    other: ["thanks for stopping by 🐣", "haha we like this", "glad you're here", "noted, thank you"],
+    love: ["thank you 💛", "thanks, glad you like hiyoko", "that's kind of you, thank you", "glad this one reached you"],
+    praiseW: ["thank you, glad it came across as {w}", "{w} is what we were going for, thanks", "thanks, {w} is nice to hear"],
+    praise: ["thank you, glad you enjoyed it", "thanks. which part did you like most?", "glad this one worked for you", "thanks for watching"],
+    emoji: ["💛", "🐣", "thanks for the reaction"],
+    gif: ["good choice of gif", "thanks for the reaction 😄", "that sums it up"],
+    tag: ["hi {f}, thanks for coming by", "welcome {f} 🐣", "thanks for sharing it with {f}"],
+    answer: ["good guess", "nice. anyone else want to try?", "that was quick", "interesting guess"],
+    same: ["you're not the only one", "seems a lot of people feel the same", "glad it felt familiar"],
+    did: ["nice, keep it up 💧", "good job", "nice. how did it go?"],
+    hi: ["good morning ☀️", "hi, thanks for stopping by", "hello 👋 have a good day"],
+    who: ["this is hiyoko 🐣 more in our bio", "hiyoko, a little chick. the links in our bio have the rest", "meet hiyoko 🐣 everything else is in our bio"],
+    appq: ["all the links are in our bio. tell us if you get stuck", "start from the link in our bio. if anything breaks, tell us here"],
+    want: ["good idea, we'll pass it on", "noted, thanks for the idea 📝", "we can't promise anything, but we've noted it"],
+    question: ["good question. we'll check and reply here", "we're not sure yet. we'll check and come back to this thread"],
+    price: ["we don't comment on price. happy to talk about what's live now, like happy chick and vitalis", "no price talk from us, sorry. ask anything about the apps though"],
+    buy: ["it's on coinstore, search HYK/USDT. take your time with it", "coinstore has it, just search HYK/USDT"],
+    complaint: ["sorry about that. what happened? a screenshot would help us check", "sorry for the trouble. which app, and what do you see?", "thanks for telling us. can you share a bit more so we can look into it?"],
+    other: ["thanks for the comment", "thanks for watching 🐣", "glad you're here"],
   },
   ja: {
-    love: ["ひよこ、照れてます😳", "ひよこにそのまま伝えますね💛", "うれしい、チームみんなで読みました", "こちらこそ大好きです"],
-    praiseW: ["ありがとうございます、チームにも伝えます！"],
-    praise: ["ありがとうございます、チームにも伝えます！", "そう言ってもらえてうれしいです。どこがよかったですか？", "うれしい、作ってよかったです"],
-    emoji: ["🥰", "🐣🐣", "💛"],
-    question: ["確認して、ここでお返事しますね", "チームに聞いてみます、少し待ってください"],
-    price: ["価格のことは私たちにも分からないんです。いま動いている Happy Chick や Vitalis のことなら話せます"],
-    buy: ["Coinstore で HYK/USDT を検索すると出てきます。ゆっくりどうぞ"],
-    complaint: ["ご不便をおかけしてすみません。どのアプリで、どうなりましたか？画面の写真があると助かります"],
-    other: ["見てくれてありがとうございます🐣", "うれしいです、ありがとう"],
+    love: ["ありがとうございます💛", "気に入ってもらえてよかったです", "そう言ってもらえてうれしいです", "うれしいです、ありがとうございます"],
+    praise: ["ありがとうございます。どこがよかったですか？", "楽しんでもらえてよかったです", "見てくれてありがとうございます", "ありがとうございます、励みになります"],
+    emoji: ["💛", "🐣", "反応ありがとうございます"],
+    gif: ["いいGIFですね", "ぴったりの反応です😄"],
+    tag: ["{f} さん、ようこそ👋", "シェアありがとうございます。{f} さんもようこそ"],
+    answer: ["いい予想です", "早いですね。ほかの人はどうですか？", "なるほど、その答えですね"],
+    same: ["同じ人、多いみたいです", "わかります", "共感してもらえてよかったです"],
+    did: ["いいですね、その調子です💧", "おつかれさまです", "いいですね。どうでしたか？"],
+    hi: ["おはようございます☀️", "こんにちは、見てくれてありがとうございます", "こんにちは👋 よい一日を"],
+    who: ["ひよこです🐣 くわしくはプロフィールのリンクへ", "小さなひよこ、HIYOKO です。プロフィールのリンクに全部あります"],
+    appq: ["リンクはプロフィールにあります。つまずいたら教えてください", "プロフィールのリンクから始められます。分からないところがあればここで聞いてください"],
+    want: ["いいアイデアですね。チームに伝えます", "ありがとうございます、メモしました📝", "約束はできませんが、伝えておきます"],
+    question: ["確認して、ここでお返事しますね", "チームに聞いてみます。少し待ってください"],
+    price: ["価格のことは私たちにも分からないんです。いま動いている Happy Chick や Vitalis のことなら話せます", "値段の話はしていないんです。アプリのことなら何でも聞いてください"],
+    buy: ["Coinstore で HYK/USDT を検索すると出てきます。ゆっくりどうぞ", "Coinstore にあります。HYK/USDT で検索してみてください"],
+    complaint: ["ご不便をおかけしてすみません。どのアプリで、どうなりましたか？画面の写真があると助かります", "すみません、確認します。何が起きたか、もう少しくわしく教えてもらえますか？"],
+    other: ["コメントありがとうございます", "見てくれてありがとうございます🐣"],
   },
   ko: {
-    love: ["히요코가 부끄러워하고 있어요😳", "히요코한테 그대로 전할게요💛", "저희도 정말 좋아해요"],
-    praiseW: ["귀엽다고 해주셔서 감사해요 ㅎㅎ 팀한테도 전해줄게요"],
-    praise: ["귀엽다고 해주셔서 감사해요 ㅎㅎ 팀한테도 전해줄게요", "좋게 봐주셔서 고마워요. 어떤 부분이 좋았어요?", "그렇게 말해주시니 힘이 나요"],
-    emoji: ["🥰", "🐣🐣", "💛"],
+    love: ["고마워요💛", "좋아해 주셔서 고마워요", "마음에 들었다니 다행이에요", "그렇게 말해주셔서 고마워요"],
+    praise: ["고마워요. 어떤 부분이 좋았어요?", "재밌게 봐주셔서 다행이에요", "봐주셔서 고마워요", "고마워요, 힘이 돼요"],
+    emoji: ["💛", "🐣", "반응 고마워요"],
+    gif: ["딱 맞는 짤이에요", "반응 고마워요😄"],
+    tag: ["{f} 님 어서 오세요👋", "공유 고마워요. {f} 님도 반가워요"],
+    answer: ["좋은 추측이에요", "빠르네요. 다른 분들은요?", "그 답도 있네요"],
+    same: ["같은 분들이 많네요", "공감돼요", "공감해 주셔서 다행이에요"],
+    did: ["좋아요, 그 기세로💧", "수고했어요", "좋아요. 어땠어요?"],
+    hi: ["좋은 아침이에요☀️", "안녕하세요, 봐주셔서 고마워요", "안녕하세요👋 좋은 하루 보내세요"],
+    who: ["히요코예요🐣 자세한 건 프로필 링크에 있어요", "작은 병아리 HIYOKO예요. 프로필 링크에 다 있어요"],
+    appq: ["링크는 프로필에 있어요. 막히면 알려주세요", "프로필 링크에서 시작할 수 있어요. 모르는 게 있으면 여기 물어보세요"],
+    want: ["좋은 아이디어네요. 팀에 전할게요", "고마워요, 메모해 뒀어요📝", "약속은 못 하지만 전해둘게요"],
     question: ["확인해서 여기에 답글 드릴게요", "팀에 물어보고 다시 알려드릴게요"],
-    price: ["가격은 저희도 알 수 없어요. 지금 운영 중인 Happy Chick이랑 Vitalis 얘기라면 얼마든지요"],
-    buy: ["Coinstore에서 HYK/USDT를 검색하면 나와요. 천천히 보세요"],
-    complaint: ["불편을 드려서 죄송해요. 어떤 앱에서 어떻게 됐는지 알려주실래요? 화면 캡처가 있으면 도움이 돼요"],
-    other: ["봐주셔서 고마워요🐣", "반가워요, 고마워요"],
+    price: ["가격은 저희도 알 수 없어요. 지금 운영 중인 Happy Chick이랑 Vitalis 얘기라면 해드릴 수 있어요", "가격 얘기는 하지 않아요, 미안해요. 앱에 대해서는 뭐든 물어보세요"],
+    buy: ["Coinstore에서 HYK/USDT를 검색하면 나와요. 천천히 보세요", "Coinstore에 있어요. HYK/USDT로 검색해 보세요"],
+    complaint: ["불편을 드려서 죄송해요. 어떤 앱에서 어떻게 됐는지 알려주실래요? 화면 캡처가 있으면 도움이 돼요", "죄송해요, 확인해 볼게요. 무슨 일이 있었는지 조금 더 알려주실래요?"],
+    other: ["댓글 고마워요", "봐주셔서 고마워요🐣"],
   },
 };
 function h(s) { let x = 0; for (const c of String(s)) x = (x * 31 + c.codePointAt(0)) >>> 0; return x; }
 // n 番目の案（0から）。同じコメントには同じ案、「別の案」で n が1つ進む
 export function draft(it, n = 0) {
-  const { kind, lang, word } = classify(it.text);
+  const { kind, lang, word, friend } = classify(it.text);
   if (kind === "bot") return { kind, lang, draft: "" };
-  const L = T[lang] || T.en;
-  let list = kind === "praise" && word && L.praiseW ? L.praiseW.concat(L.praise) : L[kind] || L.other;
-  const s = list[(h(it.id) + n) % list.length].replace("{w}", word);
+  const L = TEMPLATES[lang] || TEMPLATES.en;
+  const list = kind === "praise" && word && L.praiseW ? L.praiseW.concat(L.praise) : L[kind] || L.other;
+  const s = list[(h(it.id) + n) % list.length].replace("{w}", word).replace("{f}", friend);
   return { kind, lang, draft: s };
 }
 
@@ -128,7 +175,15 @@ export async function cmRun(storage, f = fetch, now = Date.now()) {
     }
     // 下書き：まだないもの（型から選ぶ）
     let drafted = 0;
-    for (const x of Object.values(items)) if (x.status === "open" && !x.kind) { Object.assign(x, draft(x, 0), { n: 0 }); drafted++; }
+        // 最近3日（どの投稿でも）に使った文もとばす。同じ文の連発がいちばんボットっぽく見えるため
+    const u = new Set();
+    for (const x of Object.values(items)) if (x.draft && now - Date.parse(x.at) < 3 * DAY) u.add(x.draft);
+    for (const x of Object.values(items).sort((a, b) => Date.parse(a.at) - Date.parse(b.at))) {
+      if (x.status !== "open" || x.kind) continue;
+      let n = 0, d = draft(x, 0);
+      while (d.draft && u.has(d.draft) && n < 6) d = draft(x, ++n);
+      Object.assign(x, d, { n }); if (d.draft) u.add(d.draft); drafted++;
+    }
     for (const id of Object.keys(items)) if (now - Date.parse(items[id].at) > KEEP) delete items[id];
     for (const id of Object.keys(posts)) if (now - Date.parse(posts[id].at) > KEEP) { delete posts[id]; delete seen[id]; }
     await storage.put("cm:items", items); await storage.put("cm:posts", posts); await storage.put("cm:seen", seen);
