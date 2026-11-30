@@ -232,3 +232,11 @@ test('rank: higher roles include lower ones', async () => {
   assert.deepEqual(log.slice(0, 2).map((x) => x.what), ['member-', 'admin+']);
   assert.equal(log[1].by, 'owner@example.com');
 });
+
+test('投稿チェック（play）は関係者が読める。一般の人は読めない', async () => {
+  const s = store();
+  await hiyokoHandle(s, 'put', { id: 'play', html: '<title>投稿チェック</title>中身' }, OWNER, 5);
+  assert.deepEqual(await hiyokoHandle(s, 'doc', { id: 'play' }, { email: 'friend@example.com' }), { error: 'forbidden' });
+  await hiyokoHandle(s, 'member', { email: 'friend@example.com', on: true }, OWNER);
+  assert.deepEqual(await hiyokoHandle(s, 'doc', { id: 'play' }, { email: 'friend@example.com' }), { html: '<title>投稿チェック</title>中身', title: '投稿チェック', at: 5 });
+});
