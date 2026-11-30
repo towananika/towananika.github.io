@@ -98,8 +98,9 @@ function imageWork(p) {
     if (done) steps.push(`切り取り済みの ${done} をそのまま使う（正方形 1080 × 1080）`, `自分で切るときは: ${files[0]} を ${SQ} → ${memo ? memo.replace(/^.*—\s*/, '') : '不要なものが入らない位置'} → 保存`);
     else steps.push(`1. ${files[0] || '写真'} を ${SQ}`, `2. ${memo ? memo.replace(/^.*—\s*/, '') : '不要なものが入らないように切り取る'}（枠を動かす）→ 保存`);
   } else if (pr) {
-    task = crop ? '写真を切り取る' : '写真を編集する';
-    if (files.length) main.push(`写真: ${files.join('、')}`);
+    task = '写真を編集する';
+    const input = files.find(f => /_input\.(jpe?g|png)$/i.test(f));
+    steps.push(`1. ${input || files[0] || '原本'} を添付する${input ? '（正方形にしてある）' : ''}`, '2. 下のプロンプトを貼る', '3. できた画像で、消すもの以外が変わっていないか確かめる');
     more.push('できた画像で、ほかのところが変わっていないか確かめる');
   } else if (many && files.length > 1) {
     task = `写真 ${files.length} 枚をこの順で`;
