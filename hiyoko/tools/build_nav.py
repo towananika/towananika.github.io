@@ -28,11 +28,12 @@ GROUPS = [
                  ("投稿一覧", "kpi/", "全投稿の数字を並べ替え", False),
                  ("レポート", "x/report/", "調査と分析のレポート", False)]),
   ("社内資料（関係者のみ）", "in", [("企画・目標・方向性", "internal/strategy/", "ログインして開く", True),
-                          ("振り返り", "internal/review/", "ログインして開く", True)]),
+                          ("振り返り", "internal/review/", "ログインして開く", True),
+                          ("投稿チェック", "internal/play/", "ログインして開く", True)]),
 ]
 # footer sitemap: short, unambiguous labels (the footer has no X / Instagram sub-headings)
 FOOT = {"links": [("公式リンク集", "links/"), ("開発ニュース", "news/")]}
-PAGES = ["", "links/", "about/", "news/", "analysis/", "kpi/", "x/monthly/", "x/plan/", "internal/strategy/", "internal/review/", "internal/admin/", "mgt/"]
+PAGES = ["", "links/", "about/", "news/", "analysis/", "kpi/", "x/monthly/", "x/plan/", "internal/strategy/", "internal/review/", "internal/play/", "internal/admin/", "mgt/"]
 # pages that fill their own "このページの目次" (report.js / join page): only tabs, left nav and footer are rebuilt
 KEEP_TOC = ["x/report/", "x/report/new/", "x/report/view/", "join/"] + [f"x/report/{n}/" for n in range(1, 100) if os.path.exists(os.path.join(ROOT, f"x/report/{n}/index.html"))]
 REDIRECTS = {"x/": "analysis/#x-overview", "ig/": "analysis/#ig-overview", "x/content/": "analysis/#x-content",
