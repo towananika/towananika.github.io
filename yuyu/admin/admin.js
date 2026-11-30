@@ -81,14 +81,20 @@ const pcDir = p => `ピクチャ\\YUYU_KANNONDO\\YUYU_${p.month}월_게시용\\ 
 function imageWork(p) {
   const files = p.files.map(base1), pr = p.prompt;
   const many = p.image.match(/(\d+)\s*장/), or = /또는/.test(p.image) && files.length === 2;
-  const crop = /잘라내|크롭|자르/.test(p.image);
+  const crop = /잘라내|크롭|자르|切り取/.test(p.image);
   const used = (p.image.match(/(\d{1,2}\/\d{1,2})에\s*안\s*쓴/) || [])[1];
   const memo = many ? '' : (p.image.match(/^📸[^(]*\(([^)]*)\)/) || [])[1];
-  let task, main = [], more = [];
+  let task, main = [], more = [], steps = [];
+  const person = pr && /사람/.test(pr.note);
+  // 切り取りは AI にさせない（写真が変わってしまう）。Windows のフォトで手で正方形にする
+  const SQ = 'Windows の「フォト」で開く →「画像の編集」→ トリミング → 縦横比「正方形」';
   if (p.kind === 'art') {
     task = `絵にする（${pr ? styleName(pr.style).replace(/（.*$/, '') : '画風は md'}）`;
-    if (pr) main.push(`原本: ${pr.source}`);
+    if (pr) steps.push(`1. 原本 ${pr.source} を ${SQ}${person ? '。人が入らない位置に枠を動かす' : ''} → 保存`, '2. 切り取った画像を添付して、下のプロンプトを貼る', '3. できた絵が元の写真と同じ構図か確かめる');
     more.push('本文の「Rendered from our own photograph.」は消さない');
+  } else if (crop) {
+    task = '写真を切り取る（AI は使わない）';
+    steps.push(`1. ${files[0] || '写真'} を ${SQ}`, `2. ${memo ? memo.replace(/^.*—\s*/, '') : '不要なものが入らないように切り取る'}（枠を動かす）→ 保存`);
   } else if (pr) {
     task = crop ? '写真を切り取る' : '写真を編集する';
     if (files.length) main.push(`写真: ${files.join('、')}`);
@@ -103,14 +109,13 @@ function imageWork(p) {
     task = '写真をそのまま';
     if (files.length) main.push(`写真: ${files.join('、')}`);
   }
-  if (pr && /사람/.test(pr.note)) main.push('⚠ 原本に人が写っている。先に切り取ってから絵にする（プロンプトのとおり）');
-  if (crop && !pr) main.push('⚠ 投稿の前に切り取りが必要');
+  if (person) main.push('⚠ 原本に人が写っている。切り取りで外してから絵にする');
   if (pr) more.unshift('原本の写真を添付してから、プロンプトを貼る。仕上がりは正方形 1080 × 1080');
   more.push(`PC: ${pcDir(p)}`);
   if (memo) more.push(`md のメモ: ${memo}`);
   if (pr && pr.from) more.push(`プロンプトは md の ${pr.from}`);
   more.push(`md の画像の行: ${p.image}`);
-  return { task, main, more };
+  return { task, main, more, steps };
 }
 
 function head2(n, title, sub) {
@@ -123,6 +128,7 @@ function head2(n, title, sub) {
 function imageStep(p) {
   const w = imageWork(p);
   const [s] = head2('1', '画像', w.task);
+  if (w.steps.length) s.append(el('div', 'work steps', w.steps.join('\n')));
   if (p.prompt) {
     const row = el('div', 'acts');
     const cp = copyBtn(p.prompt.text, '📋 プロンプトをコピー'); cp.className = 'btn copy-prompt'; row.append(cp);
