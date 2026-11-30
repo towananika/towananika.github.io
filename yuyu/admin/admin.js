@@ -94,7 +94,9 @@ function imageWork(p) {
     more.push('本文の「Rendered from our own photograph.」は消さない');
   } else if (crop) {
     task = '写真を切り取る（AI は使わない）';
-    steps.push(`1. ${files[0] || '写真'} を ${SQ}`, `2. ${memo ? memo.replace(/^.*—\s*/, '') : '不要なものが入らないように切り取る'}（枠を動かす）→ 保存`);
+    const done = files.find(f => /_square\.(jpe?g|png)$/i.test(f));
+    if (done) steps.push(`切り取り済みの ${done} をそのまま使う（正方形 1080 × 1080）`, `自分で切るときは: ${files[0]} を ${SQ} → ${memo ? memo.replace(/^.*—\s*/, '') : '不要なものが入らない位置'} → 保存`);
+    else steps.push(`1. ${files[0] || '写真'} を ${SQ}`, `2. ${memo ? memo.replace(/^.*—\s*/, '') : '不要なものが入らないように切り取る'}（枠を動かす）→ 保存`);
   } else if (pr) {
     task = crop ? '写真を切り取る' : '写真を編集する';
     if (files.length) main.push(`写真: ${files.join('、')}`);
