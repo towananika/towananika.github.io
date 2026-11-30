@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="YUYU KANNONDO の投稿管理（管理者だけ）。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#eef1ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111a1b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233f6e6a'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='serif'%3E%E8%A6%B3%3C/text%3E%3C/svg%3E">
+<title>投稿管理 · YUYU KANNONDO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Zen+Old+Mincho&family=Noto+Serif+Khmer&family=Noto+Sans+Khmer&display=swap">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header><nav aria-label="breadcrumb"><a href="../../">YUYU</a><span class="sep">›</span><a href="../">管理</a><span class="sep">›</span><span class="here">投稿管理</span></nav><div class="head-right"><div class="account" id="account" data-admin="../../admin/"></div></div></header>
+<main>
+<span class="label">YUYU KANNONDO</span>
+<h1>投稿管理</h1>
+<p class="lead">X・Instagram・Facebook に投稿するためのものを、この1枚にまとめた。</p><div id="gate" class="gate"><p>確認しています…</p></div>
+<div id="admin-body" hidden>
+  <p class="note mode" id="mode" role="status" hidden></p>
+  <nav class="jump" aria-label="このページの中"><a href="#days">日付ごとの投稿</a><a href="#basics">投稿の決まり</a><a href="#sns">アカウント</a></nav>
+  <h2 id="days"><span id="posts-head">日付ごとの投稿</span></h2>
+  <p class="progress" id="posts-count"></p>
+  <ol class="howto">
+    <li>日付を開く（次にやる日は最初から開いています）</li>
+    <li>絵の日は、原本の写真を ChatGPT か Gemini に添付して、プロンプトをコピーして貼る</li>
+    <li>SNS ごとに「コピー」→「開く」で予約画面へ貼って予約 →「予約完了」を押す</li>
+  </ol>
+  <div id="posts" class="posts"></div>
+  <h2 id="basics">投稿の決まり</h2>
+  <dl class="facts">
+    <div><dt>時刻</dt><dd>毎週 火曜・金曜 9:00（日本・韓国）＝ カンボジア 7:00。3つとも同じ日・同じ時刻</dd></div>
+    <div><dt>中身</dt><dd>火曜は写真、金曜は写真をもとにした絵。英語だけ</dd></div>
+    <div><dt>写真</dt><dd>人の顔・ナンバープレートが写るものは使わない</dd></div>
+  </dl>
+  <div class="basics-copy">
+    <div class="copyable"><div class="copy-top"><span class="label">最後の2行（全部の投稿）</span><button type="button" class="btn small" data-copy>コピー</button></div><blockquote lang="en">May your day be a peaceful one.
+#yuyukannondo</blockquote></div>
+    <div class="copyable"><div class="copy-top"><span class="label">絵の日に本文へ入れる一文</span><button type="button" class="btn small" data-copy>コピー</button></div><blockquote lang="en">Rendered from our own photograph.</blockquote></div>
+  </div>
+  <h2 id="sns">アカウント</h2>
+  <div class="snss">
+<section class="sns"><div class="sns-h"><b>X</b> <span class="note">@yuyukannondo</span> <span class="pill ok">確認済み</span></div><div class="acts"><a class="btn ghost small" href="https://x.com/yuyukannondo" target="_blank" rel="noopener">プロフィール</a><a class="btn ghost small" href="https://x.com/compose/post" target="_blank" rel="noopener">投稿・予約</a><a class="btn ghost small" href="https://x.com/compose/post/unsent/scheduled" target="_blank" rel="noopener">予約済み一覧</a></div><p class="note">投稿画面の時計のアイコンで日時を決めて「予約設定」。</p><details><summary>プロフィール文</summary><div class="copyable"><div class="copy-top"><span class="label">プロフィール文</span><button type="button" class="btn small" data-copy>コピー</button></div><blockquote lang="en">Official account of YUYU KANNONDO, a Kannon temple in Cambodia. Quiet records of temple life — rituals, the grounds, and the passing seasons. #yuyukannondo</blockquote></div></details></section>
+<section class="sns"><div class="sns-h"><b>Instagram</b> <span class="note">@yuyu_kannondo</span> <span class="pill wait">表示名と Bio が企画と違う</span></div><div class="acts"><a class="btn ghost small" href="https://www.instagram.com/yuyu_kannondo/" target="_blank" rel="noopener">プロフィール</a><a class="btn ghost small" href="https://business.facebook.com/latest/composer" target="_blank" rel="noopener">投稿・予約（Meta）</a><a class="btn ghost small" href="https://business.facebook.com/latest/posts/scheduled_posts" target="_blank" rel="noopener">予約済み一覧</a></div><p class="note">今の表示名は「YU YU KANNONDO」、Bio は「游遊觀音堂🇯🇵 ＋クメール語名 / Spiritual spot in Cambodia🇰🇭」と Google マップのリンク（2026-11-30 時点、フォロワー59）。名前欄の案: YUYU KANNONDO | Kannon Temple Cambodia · カテゴリ: 宗教団体 · リンク: なし。Meta Business Suite で Facebook と同時に予約できる。</p><details><summary>プロフィール文</summary><div class="copyable"><div class="copy-top"><span class="label">プロフィール文（案）</span><button type="button" class="btn small" data-copy>コピー</button></div><blockquote lang="en">Official account of YUYU KANNONDO
+A Kannon temple in Cambodia
+Quiet records of temple life — rituals, the grounds, the seasons
+#yuyukannondo</blockquote></div></details></section>
+<section class="sns"><div class="sns-h"><b>Facebook</b> <span class="note">Yuyu Kannondo</span> <span class="pill wait">ページの URL 未確認</span></div><div class="acts"><a class="btn ghost small" href="https://business.facebook.com/latest/composer" target="_blank" rel="noopener">投稿・予約（Meta）</a><a class="btn ghost small" href="https://business.facebook.com/latest/posts/scheduled_posts" target="_blank" rel="noopener">予約済み一覧</a><a class="btn ghost small" href="https://business.facebook.com/latest/content_calendar" target="_blank" rel="noopener">カレンダー</a></div><p class="note">ページ名: Yuyu Kannondo（すべて大文字は使えない） · カテゴリ: Buddhist Temple · メッセージボタン: なし · 住所: 未登録。</p><details><summary>プロフィール文</summary><div class="copyable"><div class="copy-top"><span class="label">ページの紹介文</span><button type="button" class="btn small" data-copy>コピー</button></div><blockquote lang="en">Official account of YUYU KANNONDO (游遊觀音堂 · ព្រះវិហាគង់ស៊ីអ៊ឺម យួយួកាន់ណុង), a Kannon temple in Cambodia. Quiet records of temple life — rituals, the grounds, and the passing seasons. Visitors are always welcome. #yuyukannondo</blockquote></div></details></section>
+<section class="sns"><div class="sns-h"><b>Google マップ</b> <span class="note">YUYU KANNONDO</span> <span class="pill">Instagram の Bio から</span></div><div class="acts"><a class="btn ghost small" href="https://maps.app.goo.gl/MwQsiscRQdkthJYm7" target="_blank" rel="noopener">地図を開く</a></div><p class="note">プノンペン近くに登録されている場所。公開ページに載せるかは未定（住所は確認待ちのまま）。</p></section>
+  </div>
+</div>
+<p style="margin-top:40px"><a href="../">← 管理にもどる</a></p>
+
+</main>
+<footer><span>YUYU KANNONDO · 游遊觀音堂</span><span>#yuyukannondo</span></footer>
+<script type="module" src="../../account.js?v=3"></script>
+<script src="../posts.js?v=4"></script>
+<script type="module" src="../admin.js?v=5"></script>
+</body>
+</html>

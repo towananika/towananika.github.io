@@ -17,19 +17,13 @@
 <main>
 <span class="label">YUYU KANNONDO</span>
 <h1>管理</h1>
-<p class="lead">管理者だけが使うページ。投稿ドラフトの md を登録すると、その月の投稿を日付ごとに出す。</p>
-<div id="gate" class="gate"><p>確認しています…</p></div>
+<p class="lead">管理者だけが使うページ。投稿ドラフトの md を登録すると、その月の投稿を日付ごとに読み出す。</p><div id="gate" class="gate"><p>確認しています…</p></div>
 <div id="admin-body" hidden>
   <p class="note mode" id="mode" role="status" hidden></p>
-  <h2 id="posts-head">投稿管理</h2>
-  <p class="progress" id="posts-count"></p>
-  <ol class="howto">
-    <li>日付を開く（次にやる日は最初から開いています）</li>
-    <li>絵の日は、原本の写真を ChatGPT か Gemini に添付して、プロンプトをコピーして貼る</li>
-    <li>SNS ごとに「コピー」→「開く」で予約画面へ貼って予約 →「予約完了」を押す</li>
-  </ol>
-  <div id="posts" class="posts"></div>
-  <p class="check-links">予約の確認：<a href="https://x.com/compose/post/unsent/scheduled" target="_blank" rel="noopener">X の予約済みポスト</a> · <a href="https://business.facebook.com/latest/posts/scheduled_posts" target="_blank" rel="noopener">Instagram・Facebook の予約済み投稿</a> · <a href="https://business.facebook.com/latest/content_calendar" target="_blank" rel="noopener">Meta のカレンダー</a></p>
+  <ul class="details">
+    <li><a href="posts/"><b>投稿管理 →</b><span id="hub-sum">X・Instagram・Facebook の投稿と予約。文案・画像プロンプト・アカウント</span></a></li>
+    <li><a href="../ja/"><b>公開ページ</b><span>YUYU KANNONDO（日本語）</span></a></li>
+  </ul>
   <h2>下書き（md）</h2>
   <div class="doc-row">
     <div><b>投稿ドラフト</b><br><small class="note" id="doc-st">—</small></div>
@@ -43,7 +37,7 @@
 </main>
 <footer><span>YUYU KANNONDO · 游遊觀音堂</span><span>#yuyukannondo</span></footer>
 <script type="module" src="../account.js?v=3"></script>
-<script src="posts.js?v=3"></script>
-<script type="module" src="admin.js?v=4"></script>
+<script src="posts.js?v=4"></script>
+<script type="module" src="admin.js?v=5"></script>
 </body>
 </html>

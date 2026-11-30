@@ -1,5 +1,6 @@
 /* YUYU 管理ページ（管理者だけ）。投稿ドラフトの md をサーバー（hibiki-sync の /yuyu/*、hibiki/worker/yuyu.js）に置き、
    そこから「📋 ○월 게시 목록」と「○월 스타일화 프롬프트」を読み出して、日付ごとの作業（画像 → X → Instagram → Facebook）に並べる。
+   ページは2枚: /yuyu/admin/（入口と md の登録。#doc-file がある）と /yuyu/admin/posts/（投稿管理。#posts がある）。同じこのファイルで、ある要素だけ描く。
    中身はリポジトリに置かない。画面の出しわけは見た目だけで、判定はサーバー。
    サーバーに /yuyu/ がまだ無いとき（つながらない・知らない道）は「この端末だけ」で動く: md と予約完了はこのブラウザの localStorage。 */
 import '/triathlon/login/auth.js?v=0.28';
@@ -7,6 +8,7 @@ const API = 'https://hibiki-sync.jaykim-can.workers.dev/yuyu/';
 const gate = document.getElementById('gate'), body = document.getElementById('admin-body');
 const MSG = { forbidden: '管理者の権限がありません', too_big: 'ファイルが大きすぎます（900KBまで）', login: 'ログインし直してください', bad: '読み込めない形です', origin: 'このページからは使えません', net: 'つながりませんでした' };
 const DENY = ['forbidden', 'login', 'origin'];
+const $ = id => document.getElementById(id);
 const err = e => MSG[e] || e || 'エラー';
 const LS_MD = 'yuyu-admin-md', LS_MARKS = 'yuyu-admin-marks';
 let shown = null, LOCAL = false, MD = '', MARKS = {};
@@ -116,12 +118,21 @@ function snsStep(i, sn, text, prevText, key) {
   return s;
 }
 
+function summary(year, posts) {
+  if (!posts.length) return MD ? 'md に投稿の一覧が見つかりません' : 'まだ md が登録されていません（下で登録）';
+  const done = p => SNS.every(s => MARKS[`${year}-${p.month}-${p.day}:${s.k}`]);
+  const next = posts.find(p => !done(p)), n = posts.filter(done).length;
+  return `${posts[0].month}月 ${posts.length}本 · 3つとも予約済み ${n}本` + (next ? ` · 次は ${next.month}/${next.day}（${DOW[next.dow] || next.dow}）` : ' · すべて予約完了');
+}
+
 function drawPosts() {
-  const box = document.getElementById('posts'), head = document.getElementById('posts-head'), count = document.getElementById('posts-count');
+  const box = $('posts'), head = $('posts-head'), count = $('posts-count'), sum = $('hub-sum');
   const { year, month, posts } = window.YuyuPosts.parsePosts(MD);
+  if (sum) sum.textContent = summary(year, posts);
+  if (!box) return;
   box.replaceChildren();
-  if (!posts.length) { head.textContent = '投稿管理'; count.textContent = ''; box.innerHTML = MD ? '<p class="note">md に「📋 ○월 게시 목록」が見つかりません。</p>' : '<p class="note">下の「下書きを登録」で md を選ぶと、ここに日付ごとに出ます。</p>'; return; }
-  head.textContent = `投稿管理（${month}月 · ${posts.length}本）`;
+  if (!posts.length) { head.textContent = '日付ごとの投稿'; count.textContent = ''; box.innerHTML = MD ? '<p class="note">md に「📋 ○월 게시 목록」が見つかりません。</p>' : '<p class="note">まだ md が登録されていません。<a href="../">管理</a>の「下書きを登録」で md を選ぶと、ここに日付ごとに出ます。</p>'; return; }
+  head.textContent = `日付ごとの投稿（${month}月 · ${posts.length}本）`;
   const now = new Date(), today = (now.getMonth() + 1) * 100 + now.getDate();
   const base = p => `${year}-${p.month}-${p.day}`;
   const doneN = p => SNS.filter(s => MARKS[`${base(p)}:${s.k}`]).length;
@@ -158,17 +169,24 @@ function drawPosts() {
 }
 
 function drawDoc(d) {
-  document.getElementById('doc-st').textContent = d ? `${d.title || '投稿ドラフト'} · 更新 ${new Date(d.at).toLocaleString('ja-JP')}${LOCAL ? '（この端末）' : ''}` : 'まだ登録されていません';
-  document.getElementById('doc-full').textContent = d ? d.md : '';
-  document.getElementById('doc-view').hidden = !d;
+  if ($('doc-st')) {
+    $('doc-st').textContent = d ? `${d.title || '投稿ドラフト'} · 更新 ${new Date(d.at).toLocaleString('ja-JP')}${LOCAL ? '（この端末）' : ''}` : 'まだ登録されていません';
+    $('doc-full').textContent = d ? d.md : '';
+    $('doc-view').hidden = !d;
+  }
   MD = d ? d.md : '';
   drawPosts();
 }
 const titleOf = md => ((md.match(/^#\s+(.+)$/m) || [])[1] || '投稿ドラフト').trim().slice(0, 120);
 
-document.getElementById('doc-file').addEventListener('change', async ev => {
+for (const b of document.querySelectorAll('[data-copy]')) {
+  const q = b.closest('.copyable').querySelector('blockquote');
+  b.replaceWith(copyBtn(q.textContent));
+}
+
+if ($('doc-file')) $('doc-file').addEventListener('change', async ev => {
   const f = ev.target.files[0]; if (!f) return;
-  const note = document.getElementById('doc-note'); note.textContent = '登録しています…';
+  const note = $('doc-note'); note.textContent = '登録しています…';
   try {
     const md = await f.text();
     if (LOCAL) {
@@ -188,7 +206,7 @@ function goLocal() {
   LOCAL = true;
   try { MARKS = JSON.parse(lsGet(LS_MARKS) || '{}') || {}; } catch { MARKS = {}; }
   let d = null; try { d = JSON.parse(lsGet(LS_MD) || 'null'); } catch { d = null; }
-  const m = document.getElementById('mode');
+  const m = $('mode');
   m.textContent = 'サーバーの準備がまだなので、この端末だけで使っています。md と「予約完了」はこのブラウザに残ります（ほかの端末には出ません）。';
   m.hidden = false;
   drawDoc(d && d.md ? d : null);
@@ -208,7 +226,7 @@ async function on(u) {
   }
   shown = u.email;
   if (o.error && o.error !== 'none') { goLocal(); return; }
-  LOCAL = false; document.getElementById('mode').hidden = true;
+  LOCAL = false; $('mode').hidden = true;
   MARKS = o.marks || {};
   drawDoc(o.error ? null : o);
   gate.hidden = true; body.hidden = false;
