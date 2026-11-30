@@ -134,20 +134,13 @@ function drawPosts() {
   if (!posts.length) {
     // md がまだ無い（この端末モードでこのブラウザに未登録、など）ときも、カレンダーの枠と登録ボタンを出す
     head.textContent = '日付ごとの投稿'; count.textContent = '';
-    const now = new Date(), y = now.getDate() > 20 && now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
-    const mm = now.getDate() > 20 ? (now.getMonth() + 1) % 12 + 1 : now.getMonth() + 1;
     const msg = el('div', 'gate need-md');
     msg.innerHTML = MD ? '<p>登録した md に「📋 ○월 게시 목록」が見つかりません。別の md を選んでください。</p>'
-      : `<p><b>投稿の下書き（md）がまだこの${LOCAL ? 'ブラウザ' : 'サーバー'}にありません。</b>md を選ぶと、カレンダーに投稿日が出ます。</p>`;
+      : `<p><b>投稿の下書き（md）がまだこの${LOCAL ? 'ブラウザ' : 'サーバー'}にありません。</b>md を選ぶと、投稿日が並びます。</p>`;
     const pick = el('button', 'btn', '下書きの md を選ぶ'); pick.type = 'button';
     pick.onclick = () => $('doc-file').click();
     msg.append(pick);
     box.append(msg);
-    const cal = el('div', 'cal'); const first = new Date(y, mm - 1, 1), days = new Date(y, mm, 0).getDate();
-    for (const w of ['日', '月', '火', '水', '木', '金', '土']) cal.append(el('span', 'cal-w', w));
-    for (let i = 0; i < first.getDay(); i++) cal.append(el('span', 'cal-d empty'));
-    for (let d = 1; d <= days; d++) { const c = el('span', 'cal-d'); c.append(el('b', null, String(d))); cal.append(c); }
-    box.append(el('p', 'note cal-legend', `${y}年${mm}月`), cal);
     return;
   }
   head.textContent = `日付ごとの投稿（${month}月 · ${posts.length}本）`;
@@ -162,25 +155,20 @@ function drawPosts() {
   const marks = posts.reduce((a, p) => a + doneN(p), 0), full = posts.filter(p => doneN(p) === SNS.length).length;
   count.textContent = `予約完了 ${marks} / ${posts.length * SNS.length}（3つとも済んだ日 ${full} / ${posts.length}）` + (next ? `。次は ${next.month}/${next.day}（${DOW[next.dow] || next.dow}）` : '。今月はすべて予約完了');
 
-  // カレンダー（日曜はじまり）。投稿のある日だけ押せる。X・I・F の丸が予約の状態
-  const m = posts[0].month, first = new Date(year, m - 1, 1), days = new Date(year, m, 0).getDate();
-  const cal = el('div', 'cal'); cal.setAttribute('role', 'grid'); cal.setAttribute('aria-label', `${year}年${m}月`);
-  for (const w of ['日', '月', '火', '水', '木', '金', '土']) cal.append(el('span', 'cal-w', w));
-  for (let i = 0; i < first.getDay(); i++) cal.append(el('span', 'cal-d empty'));
-  for (let d = 1; d <= days; d++) {
-    const p = posts.find(q => q.month === m && q.day === d), isToday = m * 100 + d === today;
-    if (!p) { const c = el('span', 'cal-d' + (isToday ? ' today' : ''), null); c.append(el('b', null, String(d))); cal.append(c); continue; }
-    const n = doneN(p), all = n === SNS.length;
-    const c = el('button', 'cal-d post-day' + (all ? ' done' : '') + (p === next ? ' next' : '') + (p === cur ? ' sel' : '') + (isToday ? ' today' : ''));
+  // 投稿日の一覧（月に10本ほどなので、カレンダーでなく日付のボタンを並べる）。X・I・F の丸が予約の状態
+  const list = el('div', 'days'); list.setAttribute('aria-label', '投稿日');
+  for (const p of posts) {
+    const n = doneN(p), all = n === SNS.length, isToday = p.month * 100 + p.day === today;
+    const c = el('button', 'day-b' + (all ? ' done' : '') + (p === next ? ' next' : '') + (p === cur ? ' sel' : '') + (isToday ? ' today' : ''));
     c.type = 'button'; c.setAttribute('aria-pressed', p === cur ? 'true' : 'false');
-    c.setAttribute('aria-label', `${m}/${d} ${p.kind === 'art' ? '絵' : '写真'} 予約 ${n}/${SNS.length}`);
-    c.append(el('b', null, String(d)), el('span', 'cal-k', p.kind === 'art' ? '絵' : '写真'));
+    c.setAttribute('aria-label', `${p.month}/${p.day} ${p.kind === 'art' ? '絵' : '写真'} 予約 ${n}/${SNS.length}`);
+    c.append(el('b', null, `${p.month}/${p.day}`), el('span', 'day-w', `${DOW[p.dow] || p.dow} · ${p.kind === 'art' ? '絵' : '写真'}`));
     const dots = el('span', 'dots'); for (const s of SNS) dots.append(el('i', MARKS[`${base(p)}:${s.k}`] ? 'on' : '', s.name[0]));
     c.append(dots);
     c.onclick = () => { sel = base(p); history.replaceState(null, '', `#${p.month}-${p.day}`); drawPosts(); $('day').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-    cal.append(c);
+    list.append(c);
   }
-  box.append(cal);
+  box.append(list);
   const legend = el('p', 'note cal-legend'); legend.textContent = '丸は左から X・Instagram・Facebook。塗りつぶしが予約完了。オレンジの枠が次にやる日。';
   box.append(legend);
 
