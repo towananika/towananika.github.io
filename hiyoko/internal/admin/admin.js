@@ -4,7 +4,7 @@
   'use strict';
   var API = 'https://hibiki-sync.jaykim-can.workers.dev/hiyoko/';
   var gate = document.getElementById('gate'), body = document.getElementById('admin-body'), done = false;
-  var DOCS = [['strategy', '企画・目標・方向性'], ['review', '振り返り']];
+  var DOCS = [['strategy', '企画・目標・方向性'], ['review', '振り返り'], ['mgt', '目標と達成手段（管理者のみ・/hiyoko/mgt/）']];
   function say(html) { gate.innerHTML = html; gate.hidden = false; body.hidden = true; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function day(t) { return t ? new Date(t).toLocaleString('ja-JP') : ''; }
