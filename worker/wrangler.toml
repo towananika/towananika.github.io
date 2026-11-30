@@ -10,3 +10,7 @@ class_name = "SyncBox"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["SyncBox"]
+
+# HIYOKO の Instagram の数字を毎日取る（21:00 UTC = 06:00 韓国、2026-11-30）
+[triggers]
+crons = ["0 21 * * *"]
