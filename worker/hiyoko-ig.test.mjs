@@ -85,3 +85,16 @@ test('Facebook の道：ページのトークンそのものでもつながる',
   assert.deepEqual(await igHandle(s, 'ig_token', { token: PAGE }, OWNER, false, f, NOW), { ok: true, user: 'hiyoko_global', exp: 0 });
   assert.equal((await s.get('ig:token')).igid, '178');
 });
+
+test('Facebook の道：ページがなくても IG の ID で直接つながる', async () => {
+  const s = store(); const T = 'EAAW' + 'w'.repeat(60);
+  const f = async (u) => {
+    const url = new URL(u);
+    if (url.pathname.endsWith('/me/accounts')) return new Response(JSON.stringify({ data: [] }));
+    if (url.pathname.endsWith('/17841458627277547')) return new Response(JSON.stringify({ id: '17841458627277547', username: 'hiyoko_global' }));
+    return new Response('{}', { status: 400 });
+  };
+  const r = await igHandle(s, 'ig_token', { token: T }, OWNER, false, f, NOW);
+  assert.equal(r.user, 'hiyoko_global');
+  assert.equal((await s.get('ig:token')).igid, '17841458627277547');
+});

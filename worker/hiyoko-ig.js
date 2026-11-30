@@ -11,6 +11,8 @@ const API = "https://graph.instagram.com/v23.0";
 // Facebook ログインの道（2026-11-30）：Instagram テスターが追加できないとき用。IG をつないだ Facebook ページのトークン（EAA…）を使う
 const FB_API = "https://graph.facebook.com/v23.0";
 const isFb = (token) => /^EAA/.test(token);
+// @hiyoko_global の Instagram ビジネスアカウント ID（公開の番号。Facebook ページがなくてもビジネスポートフォリオ経由で読める、2026-11-30）
+export const HIYOKO_IG_ID = "17841458627277547";
 const DAY = 86400000;
 const KEEP_DAYS = 800;          // 日ごとの記録はおよそ2年分
 const POST_WINDOW = 60 * DAY;   // 数字を取り直す投稿（投稿から60日まで）
@@ -126,6 +128,14 @@ export async function igHandle(storage, action, input, who, rank, f = fetch, now
       let pg = (j.data || []).find((x) => x.instagram_business_account && x.access_token);
       // ページのトークンそのものを貼ったとき：/me がページ
       if (!pg) { try { const m = await get(f, "/me", { fields: "name,instagram_business_account{id,username}" }, token); if (m.instagram_business_account) pg = { ...m, access_token: token }; } catch (e) { /* ユーザーのトークン */ } }
+      // ページがない：ビジネスポートフォリオで IG を持っているユーザーのトークンなら、IG の ID で直接読める
+      if (!pg) {
+        try {
+          const ig = await get(f, "/" + HIYOKO_IG_ID, { fields: "id,username" }, token);
+          await storage.put("ig:token", { token, fb: true, igid: ig.id, at: now, ref: now, exp: now + 60 * DAY, user: ig.username, direct: true });
+          return { ok: true, user: ig.username, exp: now + 60 * DAY };
+        } catch (e) { if (!err) err = String(e.message).slice(0, 200); }
+      }
       if (!pg && err && !/accounts/.test(err)) return { error: "bad_token", detail: err };
       if (!pg) {
         // 何が足りないかを返す：見えたページ（IGつきか）と、許可された権限
