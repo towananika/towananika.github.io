@@ -1,6 +1,6 @@
 // HIYOKO 社内資料の置き場（2026-11-20）。中身はこの箱（Durable Object "hiyoko"）だけに置き、公開リポジトリには置かない。
 // トライアスロンのログインの札（Authorization: Bearer）で本人を確かめ、許可リストのメールの人だけに渡す。
-//   POST /hiyoko/doc     { id }                     → { html, title, at }       関係者（＋オーナー）
+//   POST /hiyoko/doc     { id }                     → { html, title, at }       関係者（＋オーナー）。mgt はオーナーだけ
 //   POST /hiyoko/list                               → { members, docs }         オーナー
 //   POST /hiyoko/member  { email, on }              → { members }               オーナー
 //   POST /hiyoko/put     { id, html }               → { ok, at }                オーナー
@@ -25,7 +25,9 @@
 // 関係者はメール（Googleで確認ずみのもの）で決める。オーナーは ai-code.js の OWNER（uid）と HIYOKO_OWNER_EMAILS。
 // オーナーのメール（Googleで確認ずみのとき）。ai-code.js の OWNER（uid）に加えて、ここの人もオーナー（2026-11-23）
 export const HIYOKO_OWNER_EMAILS = ["jaykim.can@gmail.com"];
-export const HIYOKO_DOCS = ["strategy", "review"];
+export const HIYOKO_DOCS = ["strategy", "review", "mgt"];
+// 管理者（オーナー）だけが読める資料（2026-11-30、/hiyoko/mgt/ の目標と達成手段）
+export const HIYOKO_OWNER_DOCS = ["mgt"];
 export const HIYOKO_MAX_HTML = 900 * 1024;
 import { HIYOKO_LEGACY } from "./hiyoko-legacy.js";
 const EMAIL = /^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}$/;
@@ -200,6 +202,7 @@ export async function hiyokoHandle(storage, action, input = {}, who = {}, now = 
     const id = String(input.id || "");
     if (!HIYOKO_DOCS.includes(id)) return { error: "bad" };
     if (!who.owner && !(who.email && members.includes(who.email))) return { error: "forbidden" };
+    if (HIYOKO_OWNER_DOCS.includes(id) && !who.owner) return { error: "forbidden" };
     const d = await storage.get("doc:" + id);
     return d ? { html: d.html, title: d.title, at: d.at } : { error: "none" };
   }

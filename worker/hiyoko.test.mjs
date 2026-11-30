@@ -185,3 +185,11 @@ test('ひとことは80字まで、画像は種類と大きさを確かめる', 
   const { id } = await hiyokoHandle(s, 'img', { data: 'data:image/png;base64,iVBORw0K' }, M);
   assert.deepEqual(await hiyokoHandle(s, 'imgget', { id }, {}), { type: 'image/png', b64: 'iVBORw0K' });
 });
+
+test('管理ページ（mgt）はオーナーだけが読める。関係者は読めない', async () => {
+  const s = store();
+  await hiyokoHandle(s, 'put', { id: 'mgt', html: '<title>目標と達成手段</title>中身' }, OWNER, 9);
+  await hiyokoHandle(s, 'member', { email: 'friend@example.com', on: true }, OWNER);
+  assert.deepEqual(await hiyokoHandle(s, 'doc', { id: 'mgt' }, { email: 'friend@example.com' }), { error: 'forbidden' });
+  assert.deepEqual(await hiyokoHandle(s, 'doc', { id: 'mgt' }, OWNER), { html: '<title>目標と達成手段</title>中身', title: '目標と達成手段', at: 9 });
+});
