@@ -409,7 +409,7 @@ _hub = head("管理", "管理者だけが使うページ。投稿ドラフトの
 </div>
 <p style="margin-top:40px"><a href="../ja/">← YUYU にもどる</a></p>
 """
-ADMIN_JS = '<script src="{up}posts.js?v=4"></script>\n<script type="module" src="{up}admin.js?v=8"></script>\n'
+ADMIN_JS = '<script src="{up}posts.js?v=4"></script>\n<script type="module" src="{up}admin.js?v=9"></script>\n'
 page("ja-admin", "admin/", "管理 · YUYU KANNONDO", "YUYU KANNONDO の管理ページ（管理者だけ）。", _hub, crumb="管理",
      extra=ADMIN_JS.format(up=""), switch=False)
 
@@ -453,6 +453,11 @@ _posts = head("投稿管理", "カレンダーで日付を選んで、その日�
   <p class="progress" id="posts-count"></p>
   <p class="howto">日付を押す → ① 画像（絵の日はプロンプトをコピーして ChatGPT か Gemini へ）→ ② X ③ Instagram ④ Facebook の順に「コピー」「開く」で予約 →「予約完了」</p>
   <div id="posts" class="posts"></div>
+  <div class="doc-row" style="margin-top:28px">
+    <div><b>投稿の下書き（md）</b><br><small class="note" id="doc-st">—</small></div>
+    <label class="btn ghost">md を選び直す<input id="doc-file" type="file" accept=".md,text/markdown,text/plain" hidden></label>
+  </div>
+  <p class="note" id="doc-note" role="status"></p>
 </div>
 <p style="margin-top:40px"><a href="../">← 管理にもどる</a></p>
 """
