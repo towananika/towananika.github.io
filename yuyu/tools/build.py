@@ -408,7 +408,7 @@ _hub = head("管理", "管理者だけが使うページ。投稿ドラフトの
 </div>
 <p style="margin-top:40px"><a href="../ja/">← YUYU にもどる</a></p>
 """
-ADMIN_JS = '<script src="{up}posts.js?v=4"></script>\n<script type="module" src="{up}admin.js?v=5"></script>\n'
+ADMIN_JS = '<script src="{up}posts.js?v=4"></script>\n<script type="module" src="{up}admin.js?v=6"></script>\n'
 page("ja-admin", "admin/", "管理 · YUYU KANNONDO", "YUYU KANNONDO の管理ページ（管理者だけ）。", _hub, crumb="管理",
      extra=ADMIN_JS.format(up=""), switch=False)
 
@@ -451,11 +451,7 @@ _posts = head("投稿管理", "X・Instagram・Facebook に投稿するための
 """ + MODE + f"""  <nav class="jump" aria-label="このページの中"><a href="#days">日付ごとの投稿</a><a href="#basics">投稿の決まり</a><a href="#sns">アカウント</a></nav>
   <h2 id="days"><span id="posts-head">日付ごとの投稿</span></h2>
   <p class="progress" id="posts-count"></p>
-  <ol class="howto">
-    <li>日付を開く（次にやる日は最初から開いています）</li>
-    <li>絵の日は、原本の写真を ChatGPT か Gemini に添付して、プロンプトをコピーして貼る</li>
-    <li>SNS ごとに「コピー」→「開く」で予約画面へ貼って予約 →「予約完了」を押す</li>
-  </ol>
+  <p class="howto">カレンダーで日付を押す → ① 画像（絵の日はプロンプトをコピーして ChatGPT か Gemini へ）→ ② X ③ Instagram ④ Facebook の順に「コピー」「開く」で予約 →「予約完了」</p>
   <div id="posts" class="posts"></div>
   <h2 id="basics">投稿の決まり</h2>
   <dl class="facts">
