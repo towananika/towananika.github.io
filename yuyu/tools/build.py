@@ -270,7 +270,7 @@ def page(lang, slug, title, desc, body, crumb=None, extra="", switch=True):
 
 
 def head(title, lead):
-    return f'<span class="label">YUYU KANNONDO</span>\n<h1>{title}</h1>\n<p class="lead">{lead}</p>'
+    return f'<span class="label">YUYU KANNONDO</span>\n<h1>{title}</h1>' + (f'\n<p class="lead">{lead}</p>' if lead else '')
 
 
 def back(t):
@@ -418,7 +418,7 @@ _hub = head("管理", "管理者だけが使うページ。") + GATE + """<div i
 <p style="margin-top:40px"><a href="../ja/">← YUYU にもどる</a></p>
 """
 ADMIN_JS = ('<script src="{up}posts.js?v=7"></script>\n<script src="{up}posts-data.js?v=' + DATA_V + '"></script>\n'
-            '<script type="module" src="{up}admin.js?v=18"></script>\n')
+            '<script type="module" src="{up}admin.js?v=20"></script>\n')
 page("ja-admin", "admin/", "管理 · YUYU KANNONDO", "YUYU KANNONDO の管理ページ（管理者だけ）。", _hub, crumb="管理",
      extra=ADMIN_JS.format(up=""), switch=False)
 
@@ -457,7 +457,7 @@ _acc = "\n".join(
   f'<div class="acts">{"".join(ext(u, l) for u, l in links)}</div><p class="note">{memo}</p>' +
   (f'<details><summary>プロフィール文</summary>{bio}</details>' if bio else '') + '</section>'
   for n, h, st, links, memo, bio in _sns)
-_posts = head("投稿管理", "日付を選んで、上から順に準備と予約をする。") + GATE + """<div id="admin-body" hidden>
+_posts = head("投稿管理", "") + GATE + """<div id="admin-body" hidden>
 """ + MODE + """  <h2 id="days"><span id="posts-head">投稿</span></h2>
   <p class="progress" id="posts-count"></p>
   <div id="posts" class="posts"></div>
@@ -471,7 +471,6 @@ _posts = head("投稿管理", "日付を選んで、上から順に準備と予�
   </details>
   <p class="note" id="doc-note" role="status"></p>
 </div>
-<p style="margin-top:40px"><a href="../">← 管理にもどる</a></p>
 """
 page("ja-admin", "admin/posts/", "投稿管理 · YUYU KANNONDO", "YUYU KANNONDO の投稿管理（管理者だけ）。", _posts, crumb=[("../", "管理"), "投稿管理"],
      extra=ADMIN_JS.format(up="../"), switch=False)
