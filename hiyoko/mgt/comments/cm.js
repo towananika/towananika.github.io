@@ -1,5 +1,5 @@
 /* /hiyoko/mgt/comments/ コメント管理（2026-11-30）。管理者以上だけ。
-   サーバー（hibiki-sync /hiyoko/cm_*）が10分ごとに @hiyoko_global の新しいコメントを集め、AI が「運営者の声」で返信の下書きを書く。
+   サーバー（hibiki-sync /hiyoko/cm_*）が10分ごとに @hiyoko_global の新しいコメントを集め、「運営者の声」の型から返信の下書きを選ぶ（無料）。
    ここでは下書きを直してコピーし、Instagram で返信して「返信した」を押す。送るのは人。コメントの中身はリポジトリに置かない。 */
 (function () {
   'use strict';
@@ -23,7 +23,6 @@
   function errText(e) {
     if (!e) return '';
     if (/permission|manage_comments|\(#10\)|\(#200\)|#10\b|#200\b/i.test(e)) return 'Instagram のコメントを読む許可がまだありません。トークンに「instagram_manage_comments」を足して作り直す必要があります。';
-    if (/claude/i.test(e)) return 'AI の下書きが作れませんでした（' + e + '）。API キーを確かめてください。';
     return '取り込みでエラー：' + e;
   }
 
@@ -40,10 +39,10 @@
     if (it.kind) who.appendChild(el('span', 'cm-chip' + (it.kind === 'bot' || it.kind === 'complaint' || it.kind === 'price' ? ' warn' : ''), KIND[it.kind] || it.kind));
     c.appendChild(who);
     c.appendChild(el('p', 'cm-text', it.text));
-    if (it.ja && it.lang !== 'ja') c.appendChild(el('p', 'cm-ja', '訳：' + it.ja));
+    
     if (it.status === 'open') {
       if (it.kind === 'bot') c.appendChild(el('p', 'cm-ja', '業者・宣伝っぽいコメントです。返信せず、Instagram で非表示にするのがおすすめです。'));
-      var ta = el('textarea', 'cm-draft'); ta.value = it.draft || ''; ta.placeholder = it.kind ? '返信を書く' : '下書きを作っています（10分以内）…'; ta.rows = 2;
+      var ta = el('textarea', 'cm-draft'); ta.value = it.draft || ''; ta.placeholder = it.kind ? '返信を書く' : '下書きは次の取り込み（10分以内）で入ります'; ta.rows = 2;
       ta.addEventListener('change', function () { call('cm_set', { id: it.id, draft: ta.value }).then(function (o) { if (o.item) it.draft = o.item.draft; }); });
       c.appendChild(ta);
       var b = el('div', 'cm-btns');
@@ -54,9 +53,9 @@
       b.appendChild(btn('返信した ✓', true, function () { setStatus(it, 'done', ta.value); }));
       var re = btn('別の案', true, function () {
         re.disabled = true; re.textContent = '書いています…';
-        call('cm_redraft', { id: it.id }).then(function (o) { if (o.item) { Object.assign(it, o.item); render(); } else { toast(o.error === 'no_key' ? 'API キーが未設定です' : '書き直せませんでした'); re.disabled = false; re.textContent = '別の案'; } });
+        call('cm_redraft', { id: it.id }).then(function (o) { if (o.item) { Object.assign(it, o.item); render(); } else { toast('替えられませんでした'); re.disabled = false; re.textContent = '別の案'; } });
       });
-      if (data.key) b.appendChild(re);
+      b.appendChild(re);
       b.appendChild(btn(it.kind === 'bot' ? '非表示にした' : '返さない', true, function () { setStatus(it, 'hidden'); }));
       c.appendChild(b);
     } else {
@@ -69,22 +68,6 @@
   function setStatus(it, st, draft) {
     var body = { id: it.id, status: st }; if (typeof draft === 'string') body.draft = draft;
     call('cm_set', body).then(function (o) { if (o.item) { Object.assign(it, o.item); data.open = data.items.filter(function (x) { return x.status === 'open'; }).length; render(); toast(st === 'open' ? '未対応にもどしました' : '済みにしました'); } });
-  }
-
-  function setup() {
-    var s = el('details', 'fold cm-set'); if (!data.key) s.open = true;
-    s.appendChild(el('summary', '', '⚙️ 設定（AI の API キー）'));
-    s.appendChild(el('p', 'note', data.key ? 'AI の下書きは動いています。キーを替えるときは、新しいキーを貼ってください。' :
-      'AI に下書きを書かせるには、Claude の API キー（sk-ant-…）を貼ってください。キーはサーバーだけに保存し、ページには二度と出しません。'));
-    var f = el('form', 'adm-add'), inp = el('input'); inp.type = 'password'; inp.placeholder = 'sk-ant-…'; inp.autocomplete = 'off'; inp.required = true;
-    var sb = el('button', 'gate-btn', '保存'); sb.type = 'submit'; f.appendChild(inp); f.appendChild(sb);
-    f.addEventListener('submit', function (e) {
-      e.preventDefault(); sb.disabled = true;
-      call('cm_key', { key: inp.value }).then(function (o) { sb.disabled = false; inp.value = ''; if (o.ok) { toast('保存しました'); load(true); } else toast('キーが使えませんでした'); });
-    });
-    s.appendChild(f);
-    if (data.key) s.appendChild(btn('キーを消す', true, function () { call('cm_keyoff').then(function () { load(); }); }));
-    return s;
   }
 
   function render() {
@@ -108,10 +91,10 @@
     its.forEach(function (i) { list.appendChild(card(i)); });
     if (!its.length) list.appendChild(el('div', 'cm-empty', tab === 'open' ? '🎉 未対応のコメントはありません' : 'まだありません'));
     box.appendChild(list);
-    box.appendChild(setup());
+    box.appendChild(el('p', 'note', '下書きは「運営者の声」の型から選んでいます。そのままでなく、相手の言葉を1つ拾って少し直すと、人らしくなります。'));
   }
-  function load(run) {
-    (run ? call('cm_run').catch(function () {}) : Promise.resolve()).then(function () { return call('cm_list'); }).then(function (o) {
+  function load() {
+    call('cm_list').then(function (o) {
       if (o.error === 'forbidden') { box.hidden = true; gate.hidden = false; gate.replaceChildren(el('p', 'gate-msg', 'このページは管理者だけが使えます。')); return; }
       if (o.error) { gate.hidden = false; gate.replaceChildren(el('p', 'gate-msg', '読みこめませんでした（' + o.error + '）。')); return; }
       // 書いている途中の下書きは消さない
