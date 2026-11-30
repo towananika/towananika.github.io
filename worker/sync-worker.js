@@ -16,6 +16,7 @@
 // AI用の確認番号: /ai/issue /ai/read /ai/status /ai/revoke /ai/unlink /ai/forget（くわしくは ai-code.js、2026-11-13）
 //   GET /ai/read?code=1234&ai=名前 は URL を開くだけの AI 用（2026-11-17）
 // HIYOKO 社内資料: /hiyoko/doc /hiyoko/list /hiyoko/member /hiyoko/put（ログイン＋許可リスト。くわしくは hiyoko.js、2026-11-20）
+//   コメント管理: /hiyoko/cm_list /cm_set /cm_redraft /cm_run /cm_key /cm_keyoff（10分ごと cron。hiyoko-cm.js、2026-11-30）
 //   Instagram 自動取り込み: /hiyoko/ig_token /ig_status /ig_run /ig_off /ig_data（毎日 cron。くわしくは hiyoko-ig.js、2026-11-30）
 //   レポート掲示板: /hiyoko/me /join /reports /report /rput /rdel /invite /ai_off（招待コードで関係者・AI が自分で登録、2026-11-25）
 
@@ -24,6 +25,7 @@ import { aiHandle, isOwnerToken, tokenClaims, OWNER } from "./ai-code.js";
 import { hikariHandle } from "./hikari.js";
 import { hiyokoHandle, hiyokoRank, HIYOKO_OWNER_EMAILS } from "./hiyoko.js";
 import { igHandle, igRun } from "./hiyoko-ig.js";
+import { cmHandle, cmRun } from "./hiyoko-cm.js";
 
 const ALLOWED = ["https://towananika.github.io", "http://localhost:8899", "http://127.0.0.1:8899"];
 const MAX_BODY = 512 * 1024;
@@ -36,7 +38,9 @@ const WINDOW = 60 * 60 * 1000;
 export default {
   // 毎日 06:00（韓国時間）に HIYOKO の Instagram の数字を取る（2026-11-30）
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(env.BOX.get(env.BOX.idFromName("hiyoko")).hiyokoIgRun());
+    // 10分ごと：コメント管理（コメントを集めて下書き、2026-11-30）。それ以外（毎日）：IG の数字
+    const box = env.BOX.get(env.BOX.idFromName("hiyoko"));
+    ctx.waitUntil(event.cron === "*/10 * * * *" ? box.hiyokoCmRun() : box.hiyokoIgRun());
   },
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -167,7 +171,7 @@ async function hikari(action, request, env, origin) {
 
 // HIYOKO 社内資料。札で本人を確かめ、関係者（メール）かオーナーにだけ渡す。判定は hiyoko.js
 // レポート掲示板（2026-11-25）：読むのはログインなしでよい。AI は Origin なし（curl など）で X-Hiyoko-Key を使う。
-const HIYOKO_ACTIONS = ["doc", "list", "member", "put", "me", "join", "reports", "report", "rput", "rdel", "invite", "ai_off", "admin", "mine", "img", "ig_token", "ig_status", "ig_run", "ig_off", "ig_data"];
+const HIYOKO_ACTIONS = ["doc", "list", "member", "put", "me", "join", "reports", "report", "rput", "rdel", "invite", "ai_off", "admin", "mine", "img", "ig_token", "ig_status", "ig_run", "ig_off", "ig_data", "cm_list", "cm_set", "cm_redraft", "cm_run", "cm_key", "cm_keyoff"];
 const HIYOKO_OPEN = ["me", "join", "reports", "report", "rput", "rdel", "mine", "img"];
 async function hiyoko(action, request, env, origin) {
   if (!HIYOKO_ACTIONS.includes(action)) return json({ error: "bad" }, 400, origin);
@@ -203,9 +207,13 @@ export class SyncBox extends DurableObject {
     if (action.startsWith("ig_")) {
       return igHandle(this.ctx.storage, action, input, who, await hiyokoRank(this.ctx.storage, who));
     }
+    if (action.startsWith("cm_")) {
+      return cmHandle(this.ctx.storage, action, input, who, await hiyokoRank(this.ctx.storage, who));
+    }
     return hiyokoHandle(this.ctx.storage, action, input, who);
   }
   async hiyokoIgRun() { return igRun(this.ctx.storage); }
+  async hiyokoCmRun() { return cmRun(this.ctx.storage); }
 
   // "hikari:<uid>" の箱だけが使う
   async hikari(action, input) { return hikariHandle(this.ctx.storage, action, input); }
