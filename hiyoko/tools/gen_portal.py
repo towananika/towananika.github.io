@@ -324,7 +324,7 @@ def _redir(path, to, label):
     open(os.path.join(ROOT, path, "index.html"), "w", encoding="utf-8").write(
         f'<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
         f'<meta http-equiv="refresh" content="0; url={to}"><link rel="canonical" href="../about/">'
-        f'<title>HIYOKO</title></head><body><p><a href="{to}">{label}へ</a></p></body></html>\n')
+        f'<title>HIYOKOを知る | HIYOKO 非公式ファンサイト</title></head><body><p><a href="{to}">{label}へ</a></p></body></html>\n')
 _redir("world", "../about/#purpose", "目的")
 _redir("character", "../about/#character", "キャラクター")
 _redir("vision", "../about/#purpose", "目的")
