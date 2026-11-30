@@ -133,6 +133,7 @@ function imageStep(p) {
     const gm = el('a', 'btn ghost small', 'Gemini'); gm.href = 'https://gemini.google.com/app'; gm.target = '_blank'; gm.rel = 'noopener';
     row.append(g, gm); s.append(row);
     const q = quote(p.prompt.text); q.className = 'prompt'; s.append(q);
+    s.append(el('p', 'how', '仕上がり: 正方形 1080 × 1080。X・Instagram・Facebook にそのまま載せられる。形や大きさが違ったら、作り直しを頼む'));
   } else if (p.kind === 'art') s.append(el('p', 'note', 'この日のプロンプトが md にありません'));
   if (w.main.length) { const m = el('div', 'work', w.main.join('\n')); s.append(m); }
   const det = el('details', 'more-info'); det.append(el('summary', null, '詳しく'));
@@ -296,7 +297,7 @@ function editor(p) {
   const pnote = el('input'); pnote.type = 'text'; pnote.value = pr.note || ''; pnote.placeholder = 'メモ（例: 흰 꽃）';
   const ptext = ta(pr.text, 6);
   const xWrap = field('X の文', tx);
-  const artBox = el('fieldset', 'art-box'); artBox.append(el('legend', null, 'プロンプト'), field('画風', style), field('原本', source), field('メモ', pnote), field('プロンプト', ptext, '英語。最後に「No text, no watermark…」などを入れる。'));
+  const artBox = el('fieldset', 'art-box'); artBox.append(el('legend', null, 'プロンプト'), field('画風', style), field('原本', source), field('メモ', pnote), field('プロンプト', ptext, '英語。最後に「Output: one square image, 1:1, 1080 × 1080 pixels」を入れると、X と Instagram にそのまま載せられる。'));
   const sync = () => { xWrap.hidden = same.checked; artBox.firstChild.textContent = kind.value === 'art' ? '絵のプロンプト' : '写真を編集するプロンプト（切り取りなど。無ければ空）'; };
   same.onchange = sync; kind.onchange = sync; sync();
   const msg = el('p', 'note err', ''); msg.setAttribute('role', 'alert');
