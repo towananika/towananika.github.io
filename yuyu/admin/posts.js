@@ -9,7 +9,8 @@
       var m = lines[i].match(/^##\s+📋\s*(\d{1,2})\s*월\s*게시\s*목록/);
       if (m) { start = i; month = m[1]; break; }
     }
-    if (start < 0) return { month: '', posts: [] };
+    var ym = String(md || '').match(/^#\s.*?(20\d\d)-(\d{2})/m), year = ym ? +ym[1] : new Date().getFullYear();
+    if (start < 0) return { year: year, month: '', posts: [] };
     var posts = [], cur = null, label = null, inCode = false, buf = [];
     for (var j = start + 1; j < lines.length; j++) {
       var l = lines[j];
@@ -40,7 +41,7 @@
         buf.push(l);
       }
     }
-    return { month: month, posts: posts };
+    return { year: year, month: month, posts: posts };
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = { parsePosts: parsePosts };
   else root.YuyuPosts = { parsePosts: parsePosts };

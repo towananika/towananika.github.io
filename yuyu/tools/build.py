@@ -203,5 +203,5 @@ page("admin", "管理 · YUYU KANNONDO", "YUYU KANNONDO の管理ページ（管
   <p class="note" id="doc-note" role="status"></p>
   <details id="doc-view" hidden><summary>全文を見る</summary><pre id="doc-full"></pre></details>
 </div>
-""" + back(), crumb="管理", extra='<script src="posts.js?v=1"></script>\n<script type="module" src="admin.js?v=2"></script>\n')
+""" + back(), crumb="管理", extra='<script src="posts.js?v=2"></script>\n<script type="module" src="admin.js?v=3"></script>\n')
 print("built")

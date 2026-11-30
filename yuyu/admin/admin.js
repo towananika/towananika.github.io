@@ -45,13 +45,13 @@ let MD = '', MARKS = {};
 function drawPosts() {
   const box = document.getElementById('posts'), head = document.getElementById('posts-head');
   box.replaceChildren();
-  const { month, posts } = window.YuyuPosts.parsePosts(MD);
+  const { year, month, posts } = window.YuyuPosts.parsePosts(MD);
   if (!posts.length) { head.textContent = '投稿管理'; box.innerHTML = '<p class="note">登録した md に「📋 ○월 게시 목록」が見つかりません。</p>'; document.getElementById('posts-count').textContent = ''; return; }
   head.textContent = `投稿管理（${month}月 · ${posts.length}本）`;
   const now = new Date(); const today = (now.getMonth() + 1) * 100 + now.getDate();
   let full = 0;
   for (const p of posts) {
-    const base = `${p.month}-${p.day}`, n = SNS.filter(([k]) => MARKS[`${base}:${k}`]).length, all = n === SNS.length; if (all) full++;
+    const base = `${year}-${p.month}-${p.day}`, n = SNS.filter(([k]) => MARKS[`${base}:${k}`]).length, all = n === SNS.length; if (all) full++;
     const isToday = p.month * 100 + p.day === today;
     const card = document.createElement('article'); card.className = 'post' + (all ? ' done' : '') + (isToday ? ' today' : '');
     const top = document.createElement('div'); top.className = 'post-top';
@@ -103,7 +103,7 @@ document.getElementById('doc-file').addEventListener('change', async ev => {
     note.textContent = '登録しました';
     drawDoc({ md, title: o.title, at: o.at });
   } catch { note.textContent = '登録できませんでした'; }
-  ev.target.value = '';
+  finally { ev.target.value = ''; }
 });
 
 async function on(u) {
