@@ -57,3 +57,19 @@ test('7日たったらトークンを延長する。失敗は記録する', asyn
   assert.equal((await igRun(s, bad, NOW + 3 * 86400000)).error, 'ig');
   assert.match((await igHandle(s, 'ig_status', {}, OWNER, false)).err, /expired/);
 });
+
+test('Facebook の道：EAA トークンから IG つきのページを見つけ、/<igid> で取り込む', async () => {
+  const s = store(); const calls = [];
+  const PAGE = 'EAAP' + 'p'.repeat(60);
+  const f = async (u) => {
+    calls.push(u); const url = new URL(u);
+    if (url.pathname.endsWith('/me/accounts')) return new Response(JSON.stringify({ data: [{ name: 'other', access_token: 'EAAx' }, { name: 'HIYOKO', access_token: PAGE, instagram_business_account: { id: '178', username: 'hiyoko_global' } }] }));
+    assert.equal(url.host, 'graph.facebook.com'); assert.equal(url.searchParams.get('access_token'), PAGE);
+    return fake()(u.replace('/178', '/me'));
+  };
+  const r = await igHandle(s, 'ig_token', { token: 'EAAU' + 'u'.repeat(60) }, OWNER, false, f, NOW);
+  assert.deepEqual(r, { ok: true, user: 'hiyoko_global', exp: 0 });
+  assert.deepEqual(await igRun(s, f, NOW + 30 * 86400000 - 86400000 * 28), { ok: true, n: 1 });
+  assert.equal(calls.some((u) => u.includes('refresh_access_token')), false);
+  assert.equal(JSON.stringify(await igHandle(s, 'ig_status', {}, OWNER, false)).includes(PAGE), false);
+});

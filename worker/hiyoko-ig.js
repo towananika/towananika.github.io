@@ -8,6 +8,9 @@ import { HIYOKO_RANK } from "./hiyoko.js";
 //   POST /hiyoko/ig_data               → { account, days, posts, at }  関係者・オーナー
 // 毎日1回（cron）：トークンを7日ごとに延長 → アカウントの数字（前日分）＋直近60日の投稿の数字を取る。
 const API = "https://graph.instagram.com/v23.0";
+// Facebook ログインの道（2026-11-30）：Instagram テスターが追加できないとき用。IG をつないだ Facebook ページのトークン（EAA…）を使う
+const FB_API = "https://graph.facebook.com/v23.0";
+const isFb = (token) => /^EAA/.test(token);
 const DAY = 86400000;
 const KEEP_DAYS = 800;          // 日ごとの記録はおよそ2年分
 const POST_WINDOW = 60 * DAY;   // 数字を取り直す投稿（投稿から60日まで）
@@ -19,8 +22,8 @@ const BASE_M = "reach,views,likes,comments,shares,saved";
 // path が "https://..." のとき（次のページ）は、そのまま読む（graph.instagram.com だけ）
 async function get(f, path, params, token) {
   let u;
-  if (path.startsWith("https://")) { if (!path.startsWith("https://graph.instagram.com/")) throw new Error("bad paging url"); u = path; }
-  else u = API + path + "?" + new URLSearchParams({ ...params, access_token: token });
+  if (path.startsWith("https://")) { if (!/^https:\/\/graph\.(instagram|facebook)\.com\//.test(path)) throw new Error("bad paging url"); u = path; }
+  else u = (isFb(token) ? FB_API : API) + path + "?" + new URLSearchParams({ ...params, access_token: token });
   const r = await f(u);
   let j = null; try { j = await r.json(); } catch (e) { j = null; }
   if (!r.ok || !j || j.error) throw new Error((j && j.error && j.error.message) || ("http " + r.status));
@@ -45,23 +48,24 @@ export async function igRun(storage, f = fetch, now = Date.now()) {
   const st = (await storage.get("ig:status")) || {};
   try {
     // トークンの延長（60日で切れる。7日ごとに延ばす）
-    if (now - (t.ref || t.at) > 7 * DAY) {
+    const ME = t.fb ? "/" + t.igid : "/me";
+    if (!t.fb && now - (t.ref || t.at) > 7 * DAY) {
       const q = new URLSearchParams({ grant_type: "ig_refresh_token", access_token: t.token });
       const r = await f("https://graph.instagram.com/refresh_access_token?" + q);
       const j = await r.json().catch(() => null);
       if (r.ok && j && j.access_token) { t = { ...t, token: j.access_token, ref: now, exp: now + (j.expires_in || 0) * 1000 }; await storage.put("ig:token", t); }
     }
-    const me = await get(f, "/me", { fields: "user_id,username,followers_count,follows_count,media_count" }, t.token);
+    const me = await get(f, ME, { fields: "username,followers_count,follows_count,media_count" }, t.token);
     // きのう（UTC）1日分のアカウントの数字
     const end = Math.floor(now / DAY) * DAY, start = end - DAY;
     const days = (await storage.get("ig:days")) || {};
     const d = { followers: me.followers_count };
     try {
-      const a = await get(f, "/me/insights", { metric: "follows_and_unfollows", period: "day", metric_type: "total_value", breakdown: "follow_type", since: start / 1000, until: end / 1000 }, t.token);
+      const a = await get(f, ME + "/insights", { metric: "follows_and_unfollows", period: "day", metric_type: "total_value", breakdown: "follow_type", since: start / 1000, until: end / 1000 }, t.token);
       const v = vals(a.data); d.follows = v["follows_and_unfollows:FOLLOWER"] ?? null; d.unfollows = v["follows_and_unfollows:NON_FOLLOWER"] ?? null;
     } catch (e) { d.err = String(e.message).slice(0, 120); }
     try {
-      const a = await get(f, "/me/insights", { metric: "reach,views,profile_views,accounts_engaged,total_interactions", period: "day", metric_type: "total_value", since: start / 1000, until: end / 1000 }, t.token);
+      const a = await get(f, ME + "/insights", { metric: "reach,views,profile_views,accounts_engaged,total_interactions", period: "day", metric_type: "total_value", since: start / 1000, until: end / 1000 }, t.token);
       Object.assign(d, vals(a.data));
     } catch (e) { d.err = (d.err ? d.err + " / " : "") + String(e.message).slice(0, 120); }
     days[ymd(start)] = d;
@@ -72,7 +76,7 @@ export async function igRun(storage, f = fetch, now = Date.now()) {
     const posts = (await storage.get("ig:posts")) || {};
     let next = null, page = 0, n = 0;
     do {
-      const j = await get(f, next || "/me/media", { fields: "id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count", limit: 50 }, t.token);
+      const j = await get(f, next || ME + "/media", { fields: "id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count", limit: 50 }, t.token);
       next = null; let old = false;
       for (const m of j.data || []) {
         const ts = Date.parse(m.timestamp);
@@ -114,6 +118,17 @@ export async function igHandle(storage, action, input, who, rank, f = fetch, now
   if (action === "ig_token") {
     const token = String(input.token || "").trim();
     if (!/^[A-Za-z0-9_\-.|]{40,600}$/.test(token)) return { error: "bad_token" };
+    if (isFb(token)) {
+      // Facebook のユーザートークン → IG がつながったページを探し、そのページのトークンを置く（長期ユーザートークンからなら期限なし）
+      let j;
+      try { j = await get(f, "/me/accounts", { fields: "name,access_token,instagram_business_account{id,username}", limit: 50 }, token); }
+      catch (e) { return { error: "bad_token", detail: String(e.message).slice(0, 200) }; }
+      const pg = (j.data || []).find((x) => x.instagram_business_account && x.access_token);
+      if (!pg) return { error: "no_ig_page" };
+      const ig = pg.instagram_business_account;
+      await storage.put("ig:token", { token: pg.access_token, fb: true, igid: ig.id, at: now, ref: now, exp: 0, user: ig.username, page: pg.name });
+      return { ok: true, user: ig.username, exp: 0 };
+    }
     let me;
     try { me = await get(f, "/me", { fields: "user_id,username" }, token); } catch (e) { return { error: "bad_token", detail: String(e.message).slice(0, 200) }; }
     // 短いトークン（1時間）なら長いもの（60日）に替えられないので、そのまま。延長は cron が24時間後から行う
