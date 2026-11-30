@@ -137,7 +137,12 @@
     igNote('確かめています…');
     call('ig_token', { token: v }).then(function (o) {
       input.value = '';
-      if (o.error) { igNote(IGMSG[o.error] || err(o.error)); return; }
+      if (o.error) {
+        var m = IGMSG[o.error] || err(o.error);
+        if (o.error === 'no_ig_page') m += '／見えたページ：' + ((o.pages || []).join('、') || 'なし') + '／許可された権限：' + ((o.perms || []).join(', ') || 'なし');
+        else if (o.detail) m += '（' + o.detail + '）';
+        igNote(m); return;
+      }
       igNote('つながりました。最初の取り込みをしています…');
       return call('ig_run').then(function (r) { igNote(r.error ? (IGMSG[r.error] || r.error) + (r.detail ? '（' + r.detail + '）' : '') : '取り込みました（投稿 ' + r.n + '件）'); loadIg(); });
     }).catch(function () { igNote('通信できませんでした'); });
