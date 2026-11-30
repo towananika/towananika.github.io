@@ -106,13 +106,26 @@ blockquote{margin:0;padding:12px 16px;background:var(--card);border:1px solid va
 details{margin-top:12px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;max-height:70vh;overflow:auto}
 
-/* 言語の切り替え */
+/* ヘッダー右：言語とログイン（HIYOKO と同じ形のつまみ） */
 header{justify-content:space-between}
-.langs{display:flex;gap:4px;flex-wrap:wrap;font-size:13px}
-.langs a,.langs span{padding:2px 8px;border-radius:99px;border:1px solid transparent}
-.langs a{color:var(--muted)}
-.langs span{border-color:var(--line);color:var(--ink)}
-:lang(km) body,html:lang(km) body{font-family:"Noto Sans Khmer","Noto Serif Khmer","Khmer OS","Leelawadee UI",var(--f-body);line-height:1.9}
+.head-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+.account{display:flex;align-items:center;min-height:36px}
+.pick{position:relative}
+.pick>summary,.pill-btn{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.pick>summary::-webkit-details-marker{display:none}
+.pill-btn{color:var(--ink)}
+.globe{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
+.pick-v{font-size:11px}
+.pick-p{position:absolute;right:0;top:calc(100% + 6px);min-width:170px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:6px;display:grid;z-index:30}
+.pick-p a,.pick-p button{display:block;text-align:left;padding:8px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font:inherit;font-size:14px;background:none;border:0;cursor:pointer}
+.pick-p a:hover,.pick-p button:hover{background:var(--paper)}
+.pick-p a[aria-current]{font-weight:700;color:var(--pond)}
+.pick-p [lang=km],.pick-n[lang=km]{font-family:"Noto Sans Khmer",var(--f-khmer)}
+.acct-ic{width:22px;height:22px;border-radius:50%;background:var(--pond);color:var(--paper);display:grid;place-items:center;font-size:12px;font-weight:700}
+.acct .pick-n{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-e{font-size:12px;color:var(--muted);padding:6px 12px;overflow-wrap:anywhere}
+@media (max-width:560px){.acct .pick-n{display:none}.acct>summary{padding:4px 8px}}
+@media (max-width:380px){.lang .pick-v{display:none}}
+html:lang(km) body{font-family:"Noto Sans Khmer","Noto Serif Khmer","Khmer OS","Leelawadee UI",var(--f-body);line-height:1.9}
 html:lang(km) h1,html:lang(km) h2,html:lang(km) h3{font-family:var(--f-khmer)}
 html:lang(zh) body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
-.langs [lang=km]{font-family:"Noto Sans Khmer",var(--f-khmer)}
