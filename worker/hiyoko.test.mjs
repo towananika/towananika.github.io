@@ -227,4 +227,8 @@ test('rank: higher roles include lower ones', async () => {
   assert.deepEqual(await hiyokoHandle(s, 'member', { email: 'adm@example.com', on: false }, ADM), { error: 'forbidden' });
   assert.deepEqual((await hiyokoHandle(s, 'member', { email: 'adm@example.com', on: false }, OWNER)).admins, []);
   assert.equal((await hiyokoHandle(s, 'me', {}, ADM)).role, 'guest');
+  // 権限を変えた記録が残る（新しい順）
+  const log = (await hiyokoHandle(s, 'list', {}, OWNER)).log;
+  assert.deepEqual(log.slice(0, 2).map((x) => x.what), ['member-', 'admin+']);
+  assert.equal(log[1].by, 'owner@example.com');
 });

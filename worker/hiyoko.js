@@ -231,11 +231,17 @@ export async function hiyokoHandle(storage, action, input = {}, who = {}, now = 
   }
   // ここから下は管理者以上
   if (rank < R.admin) return { error: "forbidden" };
+  // 権限を変えた記録（だれが・いつ・だれを・どう）。新しい順に100件まで
+  const logRole = async (email, what) => {
+    const log = (await storage.get("rolelog")) || [];
+    log.unshift({ at: now, by: who.email || "owner", email, what });
+    await storage.put("rolelog", log.slice(0, 100));
+  };
   if (action === "list") {
     const docs = {};
     for (const id of HIYOKO_DOCS) { const d = await storage.get("doc:" + id); docs[id] = d ? { title: d.title, at: d.at, size: d.html.length } : null; }
     const inv = await storage.get("invite");
-    return { members, admins, docs, names, ais, invite: inv ? inv.code : "", rank, role: HIYOKO_ROLE_NAMES[rank] };
+    return { members, admins, docs, names, ais, invite: inv ? inv.code : "", rank, role: HIYOKO_ROLE_NAMES[rank], log: (await storage.get("rolelog")) || [] };
   }
   if (action === "invite") {
     if (input.off) { await storage.delete("invite"); return { invite: "" }; }
@@ -259,6 +265,7 @@ export async function hiyokoHandle(storage, action, input = {}, who = {}, now = 
     if (input.on) next.push(e);
     if (next.length > MAX_MEMBERS) return { error: "too_many" };
     await storage.put("members", next);
+    if (!!input.on !== members.includes(e)) await logRole(e, input.on ? "member+" : "member-");
     return { members: next, admins: (await storage.get("admins")) || [] };
   }
   // 管理者を選ぶ・外す（オーナーだけ）。管理者は関係者の中から選ぶ
@@ -272,6 +279,7 @@ export async function hiyokoHandle(storage, action, input = {}, who = {}, now = 
       next.push(e);
     }
     await storage.put("admins", next);
+    if (!!input.on !== admins.includes(e)) await logRole(e, input.on ? "admin+" : "admin-");
     return { admins: next };
   }
   if (action === "put") {
