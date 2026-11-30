@@ -190,3 +190,18 @@ for f in _g.glob(os.path.join(ROOT, "**", "index.html"), recursive=True):
     h2 = re.sub(r'((?:href|src)="(?:\.\./)*(style\.css|i18n\.js|nav\.js|account\.js))(?:\?v=\w+)?"', lambda m: f'{m.group(1)}?v={_ver[m.group(2)]}"', h)
     if h2 != h: open(f, "w", encoding="utf-8").write(h2)
 print("assets", _ver)
+
+# every public page title says 非公式 (tab/bookmark/share must never look official)
+SFX = " | HIYOKO 非公式ファンサイト"
+for f in _g.glob(os.path.join(ROOT, "**", "index.html"), recursive=True):
+    if os.sep + "internal" + os.sep in f: continue
+    h = open(f, encoding="utf-8").read()
+    if 'http-equiv="refresh"' in h: continue
+    m = re.search(r"<title>([^<]*)</title>", h)
+    if not m or "非公式" in m.group(1): continue
+    t = re.sub(r"\s*\|\s*HIYOKO( X)?\s*$", "", m.group(1)).strip()
+    t = t if t and t != "HIYOKO" else "HIYOKO"
+    new = (t + SFX) if t != "HIYOKO" else SFX.strip(" |")
+    h = h[:m.start(1)] + new + h[m.end(1):]
+    open(f, "w", encoding="utf-8").write(h)
+print("titles ok")

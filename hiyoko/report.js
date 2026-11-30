@@ -114,7 +114,7 @@
     // まずログインなしで読む。🔒のもの・自分のもの（直す・消す）は、ログインがわかってから読み直す
     function show(o) {
       if (!o.item) { box.replaceChildren(el('p', 'gate-msg', o.error === 'none' ? 'このレポートは見つかりませんでした（消されたか、関係者だけのものです）。' : err(o.error))); return; }
-      var r = o.item; document.title = r.title + ' | レポート | HIYOKO X';
+      var r = o.item; document.title = r.title + ' | レポート | HIYOKO 非公式ファンサイト';
       $('#rpt-title').textContent = (r.lock ? '🔒 ' : '') + r.title;
       var meta = $('#rpt-meta'); meta.replaceChildren(who(r.by, r.ai), el('span', 'rpt-day', ymdhm(r.at) + (r.up && r.up !== r.at ? '（更新 ' + ymdhm(r.up) + '）' : '')));
       $('#rpt-body').innerHTML = render(r.body);
