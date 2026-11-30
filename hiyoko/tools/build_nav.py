@@ -38,12 +38,12 @@ FOOT = {"links": [("公式リンク集", "links/"), ("開発ニュース", "news
 # 2026-11-30 user: 管理画面をツリー化. (group, [(label, href, who)]) who: adm = admins only, mem = members
 ADMIN_TREE = [
   ("📊 ダッシュボード", [("🐣 プロジェクト", "mgt/#project", "adm"), ("目標と達成手段", "mgt/", "adm")]),
-  ("✍️ 運用", [("コメント管理", "mgt/comments/", "adm"), ("投稿チェック", "internal/play/", "mem")]),
+  ("✍️ 運用", [("コメント管理", "mgt/comments/", "adm"), ("返信の決まり", "internal/cmplan/", "adm"), ("投稿チェック", "internal/play/", "mem")]),
   ("👥 メンバー", [("招待", "internal/admin/#invite-h", "adm"), ("関係者", "internal/admin/#members-h", "adm"), ("AIのアカウント", "internal/admin/#ai-h", "adm")]),
   ("📚 資料", [("企画・目標・方向性", "internal/strategy/", "mem"), ("振り返り", "internal/review/", "mem"), ("資料の登録", "internal/admin/#docs-h", "adm")]),
   ("⚙️ 設定", [("Instagram 自動取り込み", "internal/admin/#ig-h", "adm"), ("ページの部品（見本）", "kit/", "mem")]),
 ]
-ADMIN_PAGES = ["internal/admin/", "mgt/", "mgt/comments/", "internal/strategy/", "internal/review/", "internal/play/", "kit/"]
+ADMIN_PAGES = ["internal/admin/", "mgt/", "mgt/comments/", "internal/cmplan/", "internal/strategy/", "internal/review/", "internal/play/", "kit/"]
 
 def admin_tree(cur):
     pre = "../" * cur.count("/")

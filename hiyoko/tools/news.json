@@ -1,6 +1,13 @@
 [
 [
 "2026-11-30",
+138,
+"コメント管理：コメントの種類を16に増やし、返信の型をふつうの短い文に見直し（作り話や同じ文の連発をしない）。管理メニューに「返信の決まり」を追加",
+"Comment manager: 16 comment kinds; reply templates rewritten as plain short sentences (no made-up stories, no repeating the same line). Added \"Reply rules\" to the admin menu",
+"댓글 관리: 댓글 종류를 16가지로 늘리고, 답글 틀을 평범한 짧은 문장으로 다시 정리했습니다(지어낸 이야기·같은 문장 반복 없음). 관리 메뉴에 '답글 규칙'을 추가"
+],
+[
+"2026-11-30",
 137,
 "管理ページにも「非公式ファンサイト」の表示を戻し、関係者向けメニューはログイン確認後だけ出るように。部品見本ページの韓国語・英語も追加",
 "Admin pages show the \"unofficial fan site\" label again; member menu items appear only after login is confirmed. Added Korean/English for the page-parts sample",
