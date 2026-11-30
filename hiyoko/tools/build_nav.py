@@ -16,7 +16,7 @@ def section_of(p):
     if p == "links/": return "links"
     if p == "news/": return "home"
     if p in ("about/", "world/", "character/"): return "know"
-    if p.startswith("internal/") or p == "mgt/": return "in"
+    if p.startswith(("internal/", "mgt/", "kit/")): return "in"
     if p == "join/": return "join"
     return "analysis"
 GROUP_SECTION = {"h": "know", "m": "analysis", "x": "analysis", "ig": "analysis", "old": "analysis", "in": "in"}
@@ -37,13 +37,13 @@ FOOT = {"links": [("公式リンク集", "links/"), ("開発ニュース", "news
 # just a simple admin header (HIYOKO logo + 「ホームへ」) and admin-only tabs
 # 2026-11-30 user: 管理画面をツリー化. (group, [(label, href, who)]) who: adm = admins only, mem = members
 ADMIN_TREE = [
-  ("📊 ダッシュボード", [("目標と達成手段", "mgt/", "adm")]),
+  ("📊 ダッシュボード", [("🐣 プロジェクト", "mgt/#project", "adm"), ("目標と達成手段", "mgt/", "adm")]),
   ("✍️ 運用", [("コメント管理", "mgt/comments/", "adm"), ("投稿チェック", "internal/play/", "mem")]),
   ("👥 メンバー", [("招待", "internal/admin/#invite-h", "adm"), ("関係者", "internal/admin/#members-h", "adm"), ("AIのアカウント", "internal/admin/#ai-h", "adm")]),
   ("📚 資料", [("企画・目標・方向性", "internal/strategy/", "mem"), ("振り返り", "internal/review/", "mem"), ("資料の登録", "internal/admin/#docs-h", "adm")]),
-  ("⚙️ 設定", [("Instagram 自動取り込み", "internal/admin/#ig-h", "adm")]),
+  ("⚙️ 設定", [("Instagram 自動取り込み", "internal/admin/#ig-h", "adm"), ("ページの部品（見本）", "kit/", "mem")]),
 ]
-ADMIN_PAGES = ["internal/admin/", "mgt/", "mgt/comments/", "internal/strategy/", "internal/review/", "internal/play/"]
+ADMIN_PAGES = ["internal/admin/", "mgt/", "mgt/comments/", "internal/strategy/", "internal/review/", "internal/play/", "kit/"]
 
 def admin_tree(cur):
     pre = "../" * cur.count("/")
@@ -60,7 +60,7 @@ def admin_tree(cur):
     out.append('</div></details>')
     return "".join(out)
 
-PAGES = ["", "links/", "about/", "news/", "analysis/", "kpi/", "x/monthly/", "x/plan/", "internal/strategy/", "internal/review/", "internal/play/", "internal/admin/", "mgt/", "mgt/comments/"]
+PAGES = ["", "links/", "about/", "news/", "analysis/", "kpi/", "x/monthly/", "x/plan/", "internal/strategy/", "internal/review/", "internal/play/", "internal/admin/", "mgt/", "mgt/comments/", "kit/"]
 # pages that fill their own "このページの目次" (report.js / join page): only tabs, left nav and footer are rebuilt
 KEEP_TOC = ["x/report/", "x/report/new/", "x/report/view/", "join/"] + [f"x/report/{n}/" for n in range(1, 100) if os.path.exists(os.path.join(ROOT, f"x/report/{n}/index.html"))]
 REDIRECTS = {"x/": "analysis/#x-overview", "ig/": "analysis/#ig-overview", "x/content/": "analysis/#x-content",
@@ -187,7 +187,7 @@ for p in PAGES + KEEP_TOC:
     html = re.sub(r'<link rel="(?:icon|apple-touch-icon)"[^>]*>\n?', '', html)
     html = html.replace('</title>', f'</title>\n<link rel="icon" type="image/png" href="{pre}img/favicon.png">\n<link rel="apple-touch-icon" href="{pre}img/apple-touch-icon.png">', 1)
     html = re.sub(r'<main(?![^>]*id=)', '<main id="main"', html, count=1)
-    if p.startswith(("internal/", "mgt/")) and 'name="robots"' not in html:
+    if p.startswith(("internal/", "mgt/", "kit/")) and 'name="robots"' not in html:
         html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">', 1)
     # breadcrumbs start at Towananika
     html = re.sub(r'<nav class="crumbs">(?!<a href="/">Towananika)', '<nav class="crumbs"><a href="/">Towananika</a> ／ ', html, count=1)
@@ -195,7 +195,7 @@ for p in PAGES + KEEP_TOC:
     html = re.sub(r'<!--fan-->.*?<!--/fan-->\n?', '', html, flags=re.S)
     _fan = '<!--fan--><p class="fan-foot"><span>🐣 このサイトはファンが作った非公式サイトです。HIYOKO公式とは関係ありません。</span> <a href="https://hiyokotoken.com/" target="_blank" rel="noopener">正しい情報は公式サイトへ ↗</a></p><!--/fan-->\n'
     _m = re.search(r'<footer[^>]*>(?:(?!</main>).)*</main>', html, re.S)
-    if p.startswith(("internal/", "mgt/")) or p == "": _fan = ''  # members-only pages and home: no fan-site box (user, 2026-11-27); the header badge + footer still say 非公式
+    if p.startswith(("internal/", "mgt/", "kit/")) or p == "": _fan = ''  # members-only pages and home: no fan-site box (user, 2026-11-27); the header badge + footer still say 非公式
     _fan = _fan + ('' if p in ADMIN_PAGES else footmap(p))
     html = html[:_m.start()] + _fan + html[_m.start():] if _m else html.replace('</main>', _fan + '</main>', 1)
     html = NAV_RE.sub(lambda _: nav_for(p, not keep), html, count=1)
@@ -218,10 +218,10 @@ print("ok", {k: len(v) for k, v in subs.items()})
 
 # cache-bust shared assets: ?v=<content hash> so browsers never mix new HTML with old CSS/JS
 import hashlib, glob as _g
-_ver = {n: hashlib.sha1(open(os.path.join(ROOT, n), "rb").read()).hexdigest()[:8] for n in ("style.css", "i18n.js", "nav.js", "account.js")}
+_ver = {n: hashlib.sha1(open(os.path.join(ROOT, n), "rb").read()).hexdigest()[:8] for n in ("style.css", "i18n.js", "nav.js", "account.js", "kit/kit.js", "kit/kit.css")}
 for f in _g.glob(os.path.join(ROOT, "**", "index.html"), recursive=True):
     h = open(f, encoding="utf-8").read()
-    h2 = re.sub(r'((?:href|src)="(?:\.\./)*(style\.css|i18n\.js|nav\.js|account\.js))(?:\?v=\w+)?"', lambda m: f'{m.group(1)}?v={_ver[m.group(2)]}"', h)
+    h2 = re.sub(r'((?:href|src)="(?:\.\./)*(style\.css|i18n\.js|nav\.js|account\.js|kit/kit\.js|kit/kit\.css))(?:\?v=\w+)?"', lambda m: f'{m.group(1)}?v={_ver[m.group(2)]}"', h)
     if h2 != h: open(f, "w", encoding="utf-8").write(h2)
 print("assets", _ver)
 

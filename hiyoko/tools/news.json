@@ -1,7 +1,14 @@
 [
 [
 "2026-11-30",
-134,
+136,
+"ページの「型」を作りました。管理ページは、決まった部品（目標バー・カード・流れ図・ロードマップ・表・ツリーなど）を並べたデータだけで作れます",
+"Added a page template: admin pages are now built from data using fixed parts (goal bar, cards, flow, roadmap, table, tree, etc.)",
+"페이지 '틀'을 만들었습니다. 관리 페이지는 정해진 부품(목표 바·카드·흐름도·로드맵·표·트리 등)을 나열한 데이터만으로 만들 수 있습니다"
+],
+[
+"2026-11-30",
+135,
 "管理ページのメニューをツリーにしました（ダッシュボード・運用・メンバー・資料・設定）。PCは左に、スマホは「管理メニュー」から開きます",
 "The admin menu is now a tree (Dashboard, Operations, Members, Documents, Settings): on the left on PC, under \"Admin menu\" on phones",
 "관리 페이지 메뉴를 트리로 정리했습니다(대시보드·운영·멤버·자료·설정). PC는 왼쪽, 스마트폰은 '관리 메뉴'에서 엽니다"

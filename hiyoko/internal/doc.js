@@ -30,6 +30,14 @@
     if (meta && d.at && d.at.toDate) meta.textContent = '更新：' + d.at.toDate().toLocaleDateString('ja-JP');
     gate.hidden = true; body.hidden = false;
   }
+  // 中身が JSON なら、共通の型（/hiyoko/kit/）で表示する。文字はエスケープされるので iframe はいらない
+  function kit(json) {
+    var d; try { d = JSON.parse(json); } catch (e) { say('<p class="gate-msg">資料の形式が正しくありません（JSON）。</p>'); return; }
+    function go() { window.HyKit.render(body, d); gate.hidden = true; body.hidden = false; }
+    if (window.HyKit) return go();
+    var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = '/hiyoko/kit/kit.css?v=1'; document.head.appendChild(c);
+    var j = document.createElement('script'); j.src = '/hiyoko/kit/kit.js?v=1'; j.onload = go; j.onerror = function () { say('<p class="gate-msg">ページの型を読み込めませんでした。</p>'); }; document.head.appendChild(j);
+  }
   window.addEventListener('message', function (e) {
     var f = body.querySelector('iframe');
     if (f && e.source === f.contentWindow && e.data && e.data.hiyokoDocHeight) f.style.height = Math.min(e.data.hiyokoDocHeight + 8, 40000) + 'px';
@@ -47,6 +55,7 @@
         shown = null;
         say('<p class="gate-msg">' + esc(u.email) + ' には、この資料を見る権限がありません。' + (id === 'mgt' ? '管理者だけが見られる資料です。' : '管理者に関係者として追加してもらってください。') + '</p><button type="button" class="gate-btn ghost" data-logout>別のアカウントでログイン</button>');
       } else if (out.error) { shown = null; say('<p class="gate-msg">読み込めませんでした（' + esc(out.error) + '）。</p>'); }
+      else if (/^\s*\{/.test(out.html || '')) { kit(out.html); return; }
       else { render({ html: out.html, title: out.title, at: { toDate: function () { return new Date(out.at); } } }); return; }
       var lo = gate.querySelector('[data-logout]'); if (lo) lo.addEventListener('click', function () { window.triLogout && window.triLogout(); });
     }).catch(function () { shown = null; say('<p class="gate-msg">サーバーにつながりませんでした。少し待ってから開き直してください。</p>'); });

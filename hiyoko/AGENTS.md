@@ -41,3 +41,9 @@
 - 比較対象が20投稿未満の場合と、対象KPIが0の場合はマークなし。3ヶ月より古い投稿にも付けない。
 - 反応率は表示（X）またはリーチ（IG）が100以上の投稿のみ対象。
 - とびぬけた投稿は「特別」として通常の投稿と区別。実装時は上位10%の同値・外れ値の扱いと基準日を明確にする。
+
+## ページの型（2026-11-30〜。依頼主の決まり：ページを毎回手で作らない）
+- 管理ページ・社内資料は **データ（JSON）だけ** を書き、見た目は `kit/kit.js`＋`kit/kit.css` が作る。部品：hero・statement・text・goal・progress・stats・cards・flow（loop）・timeline・table・tree・callout・divider、`tabs`（`#id` で直接開ける）。札 label：公式／案／済／進行中／予定。
+- 見本と書き方：/hiyoko/kit/（管理メニュー ⚙️ ページの部品）。社内の中身はリポジトリに置かず、管理 → 資料の登録で JSON をサーバーに上げる（`internal/doc.js` が JSON なら型で表示）。
+- kit.js / kit.css を変えたら `internal/doc.js` の `?v=` も上げる。
+- 管理エリアのメニューは `tools/build_nav.py` の `ADMIN_TREE`（グループ＝ツリー）と `ADMIN_PAGES`。
