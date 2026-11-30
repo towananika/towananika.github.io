@@ -743,6 +743,11 @@ a.wsrc:hover{color:var(--ink)}
 
 /* ---------- Members-only entry points (2026-11-20): hidden unless account.js confirms membership ---------- */
 html:not(.is-member) .mem-only{display:none!important}
+/* 権限の順位（2026-11-30）：上は下を含む。is-member ⊃ is-admin ⊃ is-owner（account.js がサーバーの順位で付ける） */
+html:not(.is-admin) .adm-only{display:none!important}
+html:not(.is-owner) .own-only{display:none!important}
+.adm-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.adm-role{font-weight:800}
+#rolelog{margin:8px 0 0;padding-left:1.2em}
 .chara-pic{width:96px;height:96px;flex:none;border-radius:50%;overflow:hidden;background:#fff;border:3px solid var(--card);box-shadow:0 4px 14px rgba(120,90,0,.12)}
 .chara-pic img{display:block;width:100%;height:100%;object-fit:cover}
 

@@ -45,7 +45,7 @@
       if (out.error === 'none') { say('<p class="gate-msg">この資料はまだ登録されていません。</p>'); return; }
       if (out.error === 'forbidden') {
         shown = null;
-        say('<p class="gate-msg">' + esc(u.email) + ' には、この資料を見る権限がありません。管理者に関係者として追加してもらってください。</p><button type="button" class="gate-btn ghost" data-logout>別のアカウントでログイン</button>');
+        say('<p class="gate-msg">' + esc(u.email) + ' には、この資料を見る権限がありません。' + (id === 'mgt' ? '管理者だけが見られる資料です。' : '管理者に関係者として追加してもらってください。') + '</p><button type="button" class="gate-btn ghost" data-logout>別のアカウントでログイン</button>');
       } else if (out.error) { shown = null; say('<p class="gate-msg">読み込めませんでした（' + esc(out.error) + '）。</p>'); }
       else { render({ html: out.html, title: out.title, at: { toDate: function () { return new Date(out.at); } } }); return; }
       var lo = gate.querySelector('[data-logout]'); if (lo) lo.addEventListener('click', function () { window.triLogout && window.triLogout(); });

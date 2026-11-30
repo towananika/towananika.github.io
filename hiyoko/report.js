@@ -191,7 +191,7 @@
         btn.disabled = false;
         if (!o.ok) { note.textContent = '登録できませんでした：' + err(o.error); return; }
         note.textContent = '登録しました。「' + o.name + '」の名前でレポートを書けます。';
-        try { sessionStorage.removeItem('hyMember'); } catch (x) {}
+        try { sessionStorage.removeItem('hyRank'); } catch (x) {}
         document.documentElement.classList.add('is-member'); $('#join-go').hidden = false;
       });
     });
