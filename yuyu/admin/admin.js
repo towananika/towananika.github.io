@@ -16,7 +16,6 @@ let shown = null, MD = '', MARKS = {}, EDITED = null;  // EDITED: このブラ�
 let sel = null;  // 投稿管理で選んでいる日（2026-12-4 の形）
 let editing = null;  // 編集中の投稿（'new' か 2026-12-4 の形）
 let askDel = false;
-let P_CUR = null;  // 表示中の日（予約の時刻に使う）
 
 function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function say(html) { gate.innerHTML = html; gate.hidden = false; body.hidden = true; }
@@ -80,61 +79,75 @@ const pad = n => String(n).padStart(2, '0');
 // PC の画像フォルダ（ピクチャ\YUYU_KANNONDO\YUYU_<月>월_게시용\<MMDD>_…）
 const pcDir = p => `ピクチャ\\YUYU_KANNONDO\\YUYU_${p.month}월_게시용\\ の「${pad(p.month)}${pad(p.day)}_」ではじまるフォルダ`;
 
-// 写真をそのまま使う日の案内（プロンプト欄に出す）。md の「- 이미지:」行から読む
-function photoGuide(p) {
-  const lines = [p.prompt ? '写真を編集して投稿（上のプロンプト）' : '写真をそのまま投稿（画像の生成はなし）'];
-  const files = p.files.map(base1);
-  const many = p.image.match(/(\d+)\s*장/);
-  if (many && files.length > 1) lines.push(`作業: 写真 ${files.length} 枚を、この順で1つの投稿に入れる: ` + files.map((f, i) => `${i + 1}. ${f}`).join('  '));
-  else if (/또는/.test(p.image) && files.length === 2) {
-    const used = (p.image.match(/(\d{1,2}\/\d{1,2})에\s*안\s*쓴/) || [])[1];
-    lines.push(`作業: ${files[0]} と ${files[1]} から1枚を選ぶ（${used ? `${used} に投稿していない方` : '前に使っていない方'}）。PC のフォルダでは 候補A・候補B`);
-    if (used) lines.push(`確かめ方: ${used} の投稿の写真を開いて、同じでない方を使う`);
-  }
-  else if (files.length) lines.push(`使う写真: ${files.join('、')}`);
+// 画像の作業（md の「- 이미지:」行とプロンプトから）。task は1行の見出し、main は見える行、more は「詳しく」の中
+function imageWork(p) {
+  const files = p.files.map(base1), pr = p.prompt;
+  const many = p.image.match(/(\d+)\s*장/), or = /또는/.test(p.image) && files.length === 2;
+  const crop = /잘라내|크롭|자르/.test(p.image);
+  const used = (p.image.match(/(\d{1,2}\/\d{1,2})에\s*안\s*쓴/) || [])[1];
   const memo = many ? '' : (p.image.match(/^📸[^(]*\(([^)]*)\)/) || [])[1];
-  if (/잘라내|크롭|자르/.test(p.image)) lines.push(p.prompt ? '⚠ 投稿の前に切り取る（上のプロンプトで）' : '⚠ 投稿の前に切り取りが必要（下の md のメモ）');
-  if (memo) lines.push(`md のメモ: ${memo}`);
-  lines.push(`PC: ${pcDir(p)}`);
-  return lines.join('\n');
+  let task, main = [], more = [];
+  if (p.kind === 'art') {
+    task = `絵にする（${pr ? styleName(pr.style).replace(/（.*$/, '') : '画風は md'}）`;
+    if (pr) main.push(`原本: ${pr.source}`);
+    more.push('本文の「Rendered from our own photograph.」は消さない');
+  } else if (pr) {
+    task = crop ? '写真を切り取る' : '写真を編集する';
+    if (files.length) main.push(`写真: ${files.join('、')}`);
+    more.push('できた画像で、ほかのところが変わっていないか確かめる');
+  } else if (many && files.length > 1) {
+    task = `写真 ${files.length} 枚をこの順で`;
+    main.push(files.map((f, i) => `${i + 1}. ${f}`).join('\n'));
+  } else if (or) {
+    task = '2枚から1枚を選ぶ';
+    main.push(`${files[0]} か ${files[1]}`, used ? `${used} に投稿していない方（PC では 候補A・候補B）` : '前に使っていない方（PC では 候補A・候補B）');
+  } else {
+    task = '写真をそのまま';
+    if (files.length) main.push(`写真: ${files.join('、')}`);
+  }
+  if (pr && /사람/.test(pr.note)) main.push('⚠ 原本に人が写っている。先に切り取ってから絵にする（プロンプトのとおり）');
+  if (crop && !pr) main.push('⚠ 投稿の前に切り取りが必要');
+  if (pr) more.unshift('原本の写真を添付してから、プロンプトを貼る');
+  more.push(`PC: ${pcDir(p)}`);
+  if (memo) more.push(`md のメモ: ${memo}`);
+  if (pr && pr.from) more.push(`プロンプトは md の ${pr.from}`);
+  more.push(`md の画像の行: ${p.image}`);
+  return { task, main, more };
+}
+
+function head2(n, title, sub) {
+  const s = el('section', 'step'); const h = el('div', 'step-h');
+  h.append(el('span', 'step-n', n), el('b', null, title));
+  if (sub) h.append(el('span', 'step-sub', sub));
+  s.append(h); return [s, h];
 }
 
 function imageStep(p) {
-  const edit = p.kind !== 'art' && !!p.prompt;  // 写真を ChatGPT・Gemini で編集する日（切り取りなど）
-  const s = step('1', p.kind === 'art' ? '画像を作る' : edit ? '写真を編集する' : '画像（写真をそのまま）');
-  const h = el('span', 'label', 'プロンプト'); s.append(h);
+  const w = imageWork(p);
+  const [s] = head2('1', '画像', w.task);
   if (p.prompt) {
-    const pr = p.prompt;
-    s.append(el('p', 'step-sub', `${styleName(pr.style)} · 原本 ${pr.source}${pr.note ? `（${pr.note}）` : ''}`));
+    s.append(el('p', 'how', '① プロンプトをコピー → ② ChatGPT か Gemini に原本の写真を添付して貼る'));
     const row = el('div', 'acts');
-    row.append(copyBtn(pr.text, 'プロンプトをコピー'));
+    const cp = copyBtn(p.prompt.text, '📋 プロンプトをコピー'); cp.className = 'btn copy-prompt'; row.append(cp);
     const g = el('a', 'btn ghost small', 'ChatGPT'); g.href = 'https://chatgpt.com/'; g.target = '_blank'; g.rel = 'noopener';
     const gm = el('a', 'btn ghost small', 'Gemini'); gm.href = 'https://gemini.google.com/app'; gm.target = '_blank'; gm.rel = 'noopener';
     row.append(g, gm); s.append(row);
-    s.append(el('p', 'note', '原本の写真を添付してから、プロンプトを貼る' + (edit ? '。できた画像で、ほかのところが変わっていないか確かめる' : '')));
-    if (edit) { const g = el('div', 'guide', photoGuide(p)); g.lang = 'ja'; s.append(g); }
-    if (/사람/.test(pr.note)) s.append(el('p', 'guide', '⚠ 原本に人が写っている。プロンプトで先に人を枠の外に切り取ってから絵にする。できた画像に人が残っていないか確かめる'));
-    const more = el('details', 'more-info'); more.append(el('summary', null, 'プロンプトの全文と注意'));
-    more.append(quote(pr.text), el('p', 'note', (edit ? '' : '本文の「Rendered from our own photograph.」は消さない。') + `原本は PC: ${pcDir(p)}` + (pr.from ? `。プロンプトは md の ${pr.from}` : '')));
-    s.append(more);
-  } else if (p.kind === 'art') {
-    s.append(el('p', 'note', 'この日のプロンプトが md に見つかりません（「○월 스타일화 프롬프트」の節）。'));
-  } else {
-    const g = el('div', 'guide', photoGuide(p)); g.lang = 'ja'; s.append(g);
-  }
-  const det = el('details', 'more-info'); det.append(el('summary', null, 'md の画像の行'));
-  det.append(el('p', 'note img', p.image));
-  if (p.files.length) { const ul = el('ul', 'files'); for (const f of p.files) ul.append(el('li', null, f)); det.append(ul); }
+    const q = quote(p.prompt.text); q.className = 'prompt'; s.append(q);
+    s.append(el('p', 'how', '仕上がり: 正方形 1080 × 1080。X・Instagram・Facebook にそのまま載せられる。形や大きさが違ったら、作り直しを頼む'));
+  } else if (p.kind === 'art') s.append(el('p', 'note', 'この日のプロンプトが md にありません'));
+  if (w.main.length) { const m = el('div', 'work', w.main.join('\n')); s.append(m); }
+  const det = el('details', 'more-info'); det.append(el('summary', null, '詳しく'));
+  det.append(el('div', 'note work-more', w.more.join('\n')));
   s.append(det);
   return s;
 }
 
 function snsStep(i, sn, text, prevText, id) {
   const on = isOn(id, sn);
-  const s = step(String(i), sn.name); s.classList.toggle('booked', on);
-  const row = el('div', 'acts');
+  const [s, h] = head2(String(i), sn.name); s.classList.toggle('booked', on);
+  const row = el('span', 'acts');
   row.append(copyBtn(text));
-  const b = el('button', 'btn small book' + (on ? ' on' : ' ghost'), on ? `✓ 予約完了 ${hm(MARKS[`${id}:${sn.keys[0]}`])}` : '予約完了にする'); b.type = 'button';
+  const b = el('button', 'btn small book' + (on ? ' on' : ' ghost'), on ? `✓ 予約完了 ${hm(MARKS[`${id}:${sn.keys[0]}`])}` : '予約完了'); b.type = 'button';
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
   if (on) b.title = '押すと取り消し';
   b.onclick = async () => {
@@ -145,7 +158,7 @@ function snsStep(i, sn, text, prevText, id) {
     }
     drawPosts();
   };
-  row.append(b, el('span', 'note', `${kst(P_CUR)} に予約`)); s.append(row);
+  row.append(b); s.append(row);
   if (text === prevText) s.append(el('p', 'note same', 'X と同じ文'));
   else s.append(quote(text));
   return s;
@@ -174,7 +187,7 @@ function drawPosts() {
     msg.append(row); box.append(msg);
     return;
   }
-  head.textContent = `日付ごとの投稿（${month}月 · ${posts.length}本）`;
+  head.textContent = `${month}月の投稿（${posts.length}本）`;
   const now = new Date(), today = (now.getMonth() + 1) * 100 + now.getDate();
   const base = p => `${year}-${p.month}-${p.day}`;
   const doneN = p => SNS.filter(s => isOn(base(p), s)).length;
@@ -184,7 +197,7 @@ function drawPosts() {
   let cur = fromHash || posts.find(p => base(p) === sel) || next || posts[0];
   sel = base(cur);
   const marks = posts.reduce((a, p) => a + doneN(p), 0), full = posts.filter(p => doneN(p) === SNS.length).length;
-  count.textContent = `予約完了 ${marks} / ${posts.length * SNS.length}（両方済んだ日 ${full} / ${posts.length}）` + (next ? `。次は ${next.month}/${next.day}（${DOW[next.dow] || next.dow}）${kst(next)}` : '。今月はすべて予約完了');
+  count.textContent = (next ? `次は ${next.month}/${next.day}（${DOW[next.dow] || next.dow}）${kst(next)}` : '今月はすべて予約完了') + ` · 予約が済んだ日 ${full} / ${posts.length}`; void marks;
 
   // 投稿日の一覧（月に10本ほどなので、カレンダーでなく日付のボタンを並べる）。X・I・F の丸が予約の状態
   const list = el('div', 'days'); list.setAttribute('aria-label', '投稿日');
@@ -193,7 +206,7 @@ function drawPosts() {
     const c = el('button', 'day-b' + (all ? ' done' : '') + (p === next ? ' next' : '') + (p === cur ? ' sel' : '') + (isToday ? ' today' : ''));
     c.type = 'button'; c.setAttribute('aria-pressed', p === cur ? 'true' : 'false');
     c.setAttribute('aria-label', `${p.month}/${p.day} ${p.kind === 'art' ? '絵' : '写真'} 予約 ${n}/${SNS.length}`);
-    c.append(el('b', null, `${p.month}/${p.day}`), el('span', 'day-w', `${DOW[p.dow] || p.dow} ${kst(p)} · ${p.kind === 'art' ? '絵' : '写真'}`));
+    c.append(el('b', null, `${p.month}/${p.day}`), el('span', 'day-w', `${DOW[p.dow] || p.dow} · ${p.kind === 'art' ? '絵' : '写真'}`));
     const dots = el('span', 'dots'); for (const s of SNS) dots.append(el('i', isOn(base(p), s) ? 'on' : '', s.dot));
     c.append(dots);
     c.onclick = () => { editing = null; askDel = false; sel = base(p); history.replaceState(null, '', `#${p.month}-${p.day}`); drawPosts(); $('day').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -203,37 +216,30 @@ function drawPosts() {
   if (editing) { box.append(editor(editing === 'new' ? null : cur)); return; }
 
   // 選んだ日の作業
-  P_CUR = cur;
   const p = cur, n = doneN(p), all = n === SNS.length, id = base(p), i = posts.indexOf(p);
   const card = el('section', 'post day' + (all ? ' done-day' : '') + (p === next ? ' next' : '')); card.id = 'day';
-  const top = el('div', 'post-top');
-  const prev = el('button', 'btn ghost small', '← 前の日'); prev.type = 'button'; prev.disabled = i === 0;
-  const nxt = el('button', 'btn ghost small', '次の日 →'); nxt.type = 'button'; nxt.disabled = i === posts.length - 1;
   const go = (q, scroll) => { sel = base(q); history.replaceState(null, '', `#${q.month}-${q.day}`); drawPosts(); if (scroll) $('day').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-  prev.onclick = () => go(posts[i - 1]); nxt.onclick = () => go(posts[i + 1]);
-  top.append(el('h3', null, `${p.month}/${p.day}（${DOW[p.dow] || p.dow}）${kst(p)}`));
-  const pills = el('span', 'pills');
-  pills.innerHTML = (p === next ? '<span class="pill wait">次はこれ</span>' : '') + (p.month * 100 + p.day === today ? '<span class="pill ok">今日</span>' : '')
-    + `<span class="pill">${p.kind === 'art' ? '絵 · ' + esc(p.prompt ? styleName(p.prompt.style).replace(/（.*$/, '') : '') : '写真'}</span>`
-    + (p.star ? `<span class="pill wait">${esc(STAR[p.star] || p.star)}</span>` : '')
-    + `<span class="pill${all ? ' ok' : ''}">予約 ${n}/${SNS.length}${all ? ' ✓' : ''}</span>`;
+  const top = el('div', 'post-top');
+  const t = el('div', 'day-title');
+  t.append(el('h3', null, `${p.month}/${p.day}（${DOW[p.dow] || p.dow}）`), el('span', 'day-time', `${kst(p)} 予約`), el('span', 'note', `韓国時間 · カンボジア ${khm(p)}`));
+  if (p === next) t.append(el('span', 'pill wait', '次はこれ'));
+  else if (all) t.append(el('span', 'pill ok', '予約完了 ✓'));
+  if (p.star) t.append(el('span', 'pill', STAR[p.star] || p.star));
+  const prev = btn('← 前', 'btn ghost small', () => go(posts[i - 1])); prev.disabled = i === 0; prev.setAttribute('aria-label', '前の日');
+  const nxt = btn('次 →', 'btn ghost small', () => go(posts[i + 1])); nxt.disabled = i === posts.length - 1; nxt.setAttribute('aria-label', '次の日');
   const nav = el('span', 'day-nav'); nav.append(prev, nxt);
-  const ed = el('div', 'acts edit-row');
-  ed.append(btn('編集', 'btn ghost small', () => { editing = id; askDel = false; drawPosts(); }));
-  if (!askDel) ed.append(btn('削除', 'btn ghost small danger', () => { askDel = true; drawPosts(); }));
-  else ed.append(el('span', 'note', `${p.month}/${p.day} の投稿を消します。`), btn('削除する', 'btn small danger', () => { askDel = false; removePost(p); }), btn('やめる', 'btn ghost small', () => { askDel = false; drawPosts(); }));
-  top.append(pills, nav);
-  const when = el('p', 'when'); when.innerHTML = `予約: <b>${p.month}/${p.day}（${esc(DOW[p.dow] || p.dow)}）${kst(p)}</b> 韓国時間 <span class="note">（カンボジア ${khm(p)}）· X も Meta も同じ時刻</span>`;
-  card.append(top, when, ed);
+  top.append(t, nav);
+  card.append(top);
   const inner = el('div', 'post-in');
   inner.append(imageStep(p));
   const texts = { x: p.same ? (p.ig || p.x) : p.x, meta: p.ig };
   let before = null;
   SNS.forEach((sn, k) => { inner.append(snsStep(k + 2, sn, texts[sn.k], before, id)); before = texts[sn.k]; });
-  if (all && p !== next && next) {
-    const go2 = el('button', 'btn', `この日は完了。次にやる日（${next.month}/${next.day}）へ →`); go2.type = 'button'; go2.onclick = () => go(next, true);
-    inner.append(go2);
-  }
+  if (all && p !== next && next) inner.append(btn(`次にやる日（${next.month}/${next.day}）へ →`, 'btn', () => go(next, true)));
+  const ed = el('div', 'edit-row');
+  if (!askDel) ed.append(btn('この投稿を編集', 'link-b', () => { editing = id; askDel = false; drawPosts(); }), btn('削除', 'link-b danger', () => { askDel = true; drawPosts(); }));
+  else ed.append(el('span', 'note', `${p.month}/${p.day} の投稿を消しますか？`), btn('削除する', 'btn small danger', () => { askDel = false; removePost(p); }), btn('やめる', 'btn ghost small', () => { askDel = false; drawPosts(); }));
+  inner.append(ed);
   card.append(inner);
   box.append(card);
 }
@@ -291,7 +297,7 @@ function editor(p) {
   const pnote = el('input'); pnote.type = 'text'; pnote.value = pr.note || ''; pnote.placeholder = 'メモ（例: 흰 꽃）';
   const ptext = ta(pr.text, 6);
   const xWrap = field('X の文', tx);
-  const artBox = el('fieldset', 'art-box'); artBox.append(el('legend', null, 'プロンプト'), field('画風', style), field('原本', source), field('メモ', pnote), field('プロンプト', ptext, '英語。最後に「No text, no watermark…」などを入れる。'));
+  const artBox = el('fieldset', 'art-box'); artBox.append(el('legend', null, 'プロンプト'), field('画風', style), field('原本', source), field('メモ', pnote), field('プロンプト', ptext, '英語。最後に「Output: one square image, 1:1, 1080 × 1080 pixels」を入れると、X と Instagram にそのまま載せられる。'));
   const sync = () => { xWrap.hidden = same.checked; artBox.firstChild.textContent = kind.value === 'art' ? '絵のプロンプト' : '写真を編集するプロンプト（切り取りなど。無ければ空）'; };
   same.onchange = sync; kind.onchange = sync; sync();
   const msg = el('p', 'note err', ''); msg.setAttribute('role', 'alert');
@@ -329,18 +335,15 @@ function drawTools() {
   for (const b of t.querySelectorAll('[data-gen]')) b.remove();
   const add = (b) => { b.dataset.gen = '1'; t.append(b); };
   const d = data(), { y, m } = ymOf(d), name = `${y}-${String(m).padStart(2, '0')}`;
-  if (MD) add(btn('md を書き出す', 'btn small', () => download(`yuyu-${name}.md`, MD)));
+  const plus = btn('＋ 投稿を追加', 'btn small', () => { editing = 'new'; askDel = false; drawPosts(); $('posts').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  plus.dataset.gen = '1'; t.prepend(plus);
+  if (MD) add(btn('md を書き出す', 'btn ghost small', () => download(`yuyu-${name}.md`, MD)));
   if (MD) { const c = copyBtn(MD, 'md をコピー'); c.className = 'btn ghost small'; add(c); }
   const nx = new Date(y, m, 1), nn = `${nx.getFullYear()}-${String(nx.getMonth() + 1).padStart(2, '0')}`;
   add(btn(`テンプレート（${nx.getMonth() + 1}月）`, 'btn ghost small', () => download(`yuyu-${nn}.md`, window.YuyuPosts.template(nx.getFullYear(), nx.getMonth() + 1))));
   if (EDITED && SITE) add(btn('編集をやめてサイトの md に戻す', 'btn ghost small danger', () => {
     lsDel(LS_MD); EDITED = null; MD = SITE.md; editing = null; if ($('doc-note')) $('doc-note').textContent = 'サイトの md に戻しました'; drawDoc();
   }));
-  const add2 = $('add-post');
-  if (!add2 && $('posts-count')) {
-    const b = btn('＋ 投稿を追加', 'btn small', () => { editing = 'new'; askDel = false; drawPosts(); $('posts').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-    b.id = 'add-post'; $('posts-count').after(b);
-  }
 }
 
 function drawDoc() {

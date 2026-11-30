@@ -234,3 +234,38 @@ details.howto{margin:0 0 12px;font-size:13px;color:var(--muted)}
 .note.err{color:#a33a2a;min-height:1em;margin:0}
 .editor [hidden]{display:none!important}
 .post .when{margin:2px 0 8px;font-size:15px}
+/* 投稿管理: 1日を1枚のカードに、上から 画像 → X → Meta（2026-11-30 簡素化） */
+.post.day{padding:18px 18px 14px}
+.post.day .post-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
+.day-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.day-title h3{margin:0;font-size:24px}
+.day-time{font-weight:600;font-size:16px}
+.day-title .pill{align-self:center}
+.nav-b{min-width:40px;font-size:18px;line-height:1}
+.post.day .post-in{display:grid;gap:12px}
+.post.day .step{margin:0;padding:14px}
+.post.day .step-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:10px}
+.post.day .step-h .acts{margin:0 0 0 auto}
+.post.day .step-sub{color:var(--ink);font-weight:500}
+.post.day .step-sub::before{content:"— ";color:var(--muted)}
+.post.day blockquote{margin:0}
+.post.day blockquote.prompt{max-height:7.5em;overflow:auto;font-size:13px;line-height:1.55;margin-bottom:10px}
+.work{white-space:pre-line;font-size:14px;line-height:1.7;margin-top:10px}
+.work-more{white-space:pre-line;line-height:1.7;overflow-wrap:anywhere}
+.post.day .more-info{margin-top:8px}
+.edit-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-top:4px}
+.link-b{background:none;border:0;padding:4px 0;font:inherit;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.link-b.danger{color:#a33a2a}
+.md-box{margin-top:28px}
+.md-box .acts{margin:10px 0}
+.post.day .step > .acts{margin:0 0 10px}
+.post.day .how{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.btn.copy-prompt{font-size:15px;padding:10px 16px}
+.post.day blockquote.prompt{margin:10px 0 0}
+.day-nav{display:flex;gap:6px;flex-shrink:0}
+@media (max-width:520px){
+  .post.day{padding:14px 12px 12px}
+  .post.day .step{padding:12px}
+  .post.day .post-top{flex-direction:column;align-items:stretch}
+  .day-nav{justify-content:space-between}
+}
