@@ -90,6 +90,37 @@
     call('member', { email: v, on: true }).then(function (o) { if (o.error) note(err(o.error)); else { input.value = ''; note(''); drawMembers(o.members); } });
   });
 
+  // Instagram 自動取り込み（2026-11-30）。トークンはサーバーの箱だけに置く（hibiki-sync の hiyoko-ig.js）
+  var IGMSG = { bad_token: 'トークンが使えませんでした。もう一度生成して貼ってください', no_token: 'まだつながっていません', ig: 'Instagram から読めませんでした' };
+  function igNote(t) { document.getElementById('ig-note').textContent = t; }
+  function drawIg(o) {
+    var st = document.getElementById('ig-st'), sub = document.getElementById('ig-sub');
+    if (!o || o.error) { st.textContent = '状態を読めませんでした'; sub.textContent = o ? err(o.error) : ''; return; }
+    st.textContent = o.connected ? '✅ @' + (o.user || '') + ' とつながっています' : '未接続';
+    sub.textContent = o.connected ? '最後に取り込んだ日時 ' + (o.ok ? day(o.ok) : 'まだ') + '／日ごと ' + o.days + '日・投稿 ' + o.posts + '件' + (o.err ? '／前回エラー：' + o.err : '') : 'トークンを貼るとつながります';
+    document.getElementById('ig-run').hidden = !o.connected; document.getElementById('ig-off').hidden = !o.connected;
+  }
+  function loadIg() { call('ig_status').then(drawIg, function () { drawIg(null); }); }
+  document.getElementById('ig-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var input = document.getElementById('ig-token'), v = input.value.trim(); if (!v) return;
+    igNote('確かめています…');
+    call('ig_token', { token: v }).then(function (o) {
+      input.value = '';
+      if (o.error) { igNote(IGMSG[o.error] || err(o.error)); return; }
+      igNote('つながりました。最初の取り込みをしています…');
+      return call('ig_run').then(function (r) { igNote(r.error ? (IGMSG[r.error] || r.error) + (r.detail ? '（' + r.detail + '）' : '') : '取り込みました（投稿 ' + r.n + '件）'); loadIg(); });
+    }).catch(function () { igNote('通信できませんでした'); });
+  });
+  document.getElementById('ig-run').onclick = function () {
+    igNote('取り込んでいます…');
+    call('ig_run').then(function (r) { igNote(r.error ? (IGMSG[r.error] || r.error) + (r.detail ? '（' + r.detail + '）' : '') : '取り込みました（投稿 ' + r.n + '件）'); loadIg(); });
+  };
+  document.getElementById('ig-off').onclick = function () {
+    if (!window.confirm('Instagram の自動取り込みを止めますか？（取り込んだ数字は残ります）')) return;
+    call('ig_off').then(function () { igNote('止めました'); loadIg(); });
+  };
+
   function on(u) {
     if (!u) { done = false; say('<p class="gate-msg">このページは管理者だけが使えます。</p><button type="button" class="gate-btn" data-login>Googleでログイン</button>');
       gate.querySelector('[data-login]').onclick = function () { window.triLogin && window.triLogin('google'); }; return; }
@@ -98,7 +129,7 @@
     call('list').then(function (o) {
       if (o.error === 'forbidden') { say('<p class="gate-msg">' + esc(u.email) + ' は管理者ではありません。</p>'); return; }
       if (o.error) { say('<p class="gate-msg">読み込めませんでした（' + esc(err(o.error)) + '）。</p>'); return; }
-      done = true; gate.hidden = true; body.hidden = false; NAMES = o.names || {}; drawInvite(o.invite || ''); drawAis(o.ais || []); drawMembers(o.members); drawDocs(o.docs);
+      done = true; gate.hidden = true; body.hidden = false; NAMES = o.names || {}; drawInvite(o.invite || ''); drawAis(o.ais || []); drawMembers(o.members); drawDocs(o.docs); loadIg();
     }).catch(function () { say('<p class="gate-msg">サーバーにつながりませんでした。少し待ってから開き直してください。</p>'); });
   }
   say('<p class="gate-msg">確認しています…</p>');

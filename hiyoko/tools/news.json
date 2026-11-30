@@ -1,6 +1,13 @@
 [
 [
 "2026-11-30",
+123,
+"管理ページに「Instagram 自動取り込み」を追加。トークンを貼ると、毎朝IGの数字をサーバーに取り込みます（管理者だけ）",
+"Admin page: added Instagram auto-import. Paste a token and IG numbers are pulled to the server every morning (admins only)",
+"관리 페이지에 「Instagram 자동 가져오기」 추가. 토큰을 붙이면 매일 아침 IG 수치를 서버로 가져옵니다(관리자 전용)"
+],
+[
+"2026-11-30",
 121,
 "レポート7本の題名の年をなおしました（2025年→2026年）。すべてのページのタブ名に「非公式ファンサイト」と出るように",
 "Fixed the year in 7 report titles (2025 → 2026). Every page's tab title now says \"unofficial fan site\"",
