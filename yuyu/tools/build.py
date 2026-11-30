@@ -15,12 +15,13 @@ SITE = "https://towananika.github.io/yuyu/"
 
 # 言語: (コード, URL の前置き, 切り替えの表示)
 LANGS = [("en", "", "English"), ("km", "km/", "ខ្មែរ"), ("zh", "zh/", "中文"), ("ja", "ja/", "日本語")]
-SLUGS = ["", "about/", "accounts/", "calendar/", "posts/", "words/"]
+SLUGS = ["", "about/", "photos/", "accounts/", "calendar/", "posts/", "words/"]
 
 T = {
 "en": {
   "home": "とわなにか", "back": "← Back to YUYU",
   "details": [("about", "About the temple", "Three names, introduction, Kannon"),
+              ("photos", "Photos", "The grounds, the altar and the pond"),
               ("accounts", "Social accounts", "X, Instagram, Facebook and profiles"),
               ("calendar", "Observances", "Festivals and seasons we mark in 2026"),
               ("posts", "December posts", "Tuesday and Friday mornings, post by post"),
@@ -62,6 +63,7 @@ T = {
 "ja": {
   "home": "とわなにか", "back": "← YUYU にもどる",
   "details": [("about", "寺について", "3つの名前、紹介文、観音さま"),
+              ("photos", "写真", "境内・祭壇・池"),
               ("accounts", "SNSアカウント", "X・Instagram・Facebook とプロフィール"),
               ("calendar", "祭日と節気", "2026年に投稿した・投稿する祭日"),
               ("posts", "12月の投稿予定", "火・金の朝9時。日ごとの文案"),
@@ -103,6 +105,7 @@ T = {
 "km": {
   "home": "とわなにか", "back": "← ត្រឡប់ទៅ YUYU",
   "details": [("about", "អំពីវត្ត", "ឈ្មោះបី សេចក្តីណែនាំ និងព្រះគង់ស៊ីអ៊ឺម"),
+              ("photos", "រូបថត", "បរិវេណវត្ត អាសនៈ និងស្រះ"),
               ("accounts", "គណនីបណ្តាញសង្គម", "X, Instagram, Facebook និងប្រវត្តិរូប"),
               ("calendar", "បុណ្យ និងរដូវកាល", "បុណ្យដែលយើងប្រារព្ធក្នុងឆ្នាំ ២០២៦"),
               ("posts", "ការផ្សាយខែធ្នូ", "ព្រឹកថ្ងៃអង្គារ និងថ្ងៃសុក្រ តាមថ្ងៃនីមួយៗ"),
@@ -144,6 +147,7 @@ T = {
 "zh": {
   "home": "とわなにか", "back": "← 返回 YUYU",
   "details": [("about", "关于本寺", "三个名称、简介、观音菩萨"),
+              ("photos", "照片", "寺院、祭坛与池塘"),
               ("accounts", "社交账号", "X、Instagram、Facebook 与简介"),
               ("calendar", "节日与节气", "2026 年发布的节日"),
               ("posts", "十二月发布计划", "每周二、周五早上，逐日内容"),
@@ -183,6 +187,57 @@ T = {
   "dow": {"火": "周二", "金": "周五", "木": "周四"},
 },
 }
+
+# 公開ページの見た目（写真・トップの各段）の文言
+N = {
+"en": {"welcome_h": "A temple of compassion", "intro": "YUYU KANNONDO is a temple devoted to Kannon, the bodhisattva of compassion. We welcome anyone who wishes to visit and pray.",
+       "more": "About the temple", "word_h": "Morning word", "all_words": "All morning words", "gallery_h": "From the grounds", "all_photos": "All photos",
+       "follow_h": "Follow us", "explore_h": "Explore", "visit_h": "Visiting",
+       "visit_p": "Everyone is welcome to visit and pray. Directions and opening hours will be added here once they are confirmed.",
+       "fb_soon": "Page link coming soon", "photos_l": "The temple grounds, the altar and the pond, from photographs we have shared on our accounts.",
+       "date": lambda m, d: f"{d} {T['en']['month'](m)}"},
+"ja": {"welcome_h": "慈悲の寺", "intro": "YUYU KANNONDO は、慈悲の菩薩・観音さまをまつる寺です。お参りしたい方は、どなたでも歓迎します。",
+       "more": "寺について", "word_h": "朝のことば", "all_words": "朝のことばをすべて見る", "gallery_h": "境内から", "all_photos": "写真をすべて見る",
+       "follow_h": "フォローする", "explore_h": "もっと見る", "visit_h": "参拝",
+       "visit_p": "どなたでもお参りできます。道順と参拝できる時間は、確認でき次第ここに載せます。",
+       "fb_soon": "ページのリンクは準備中", "photos_l": "境内、祭壇、池。SNS で紹介してきた写真から。",
+       "date": lambda m, d: f"{m}/{d}"},
+"km": {"welcome_h": "វត្តនៃមេត្តាករុណា", "intro": "YUYU KANNONDO គឺជាវត្តដែលឧទ្ទិសដល់ព្រះគង់ស៊ីអ៊ឺម ព្រះពោធិសត្វនៃមេត្តាករុណា។ យើងស្វាគមន៍អ្នកទាំងអស់ដែលចង់មកទស្សនា និងបួងសួង។",
+       "more": "អំពីវត្ត", "word_h": "ពាក្យពេលព្រឹក", "all_words": "ពាក្យពេលព្រឹកទាំងអស់", "gallery_h": "ពីបរិវេណវត្ត", "all_photos": "រូបថតទាំងអស់",
+       "follow_h": "តាមដានយើង", "explore_h": "ស្វែងរកបន្ថែម", "visit_h": "ការមកទស្សនា",
+       "visit_p": "អ្នកទាំងអស់អាចមកទស្សនា និងបួងសួងបាន។ ផ្លូវមក និងម៉ោងបើក នឹងបន្ថែមនៅទីនេះ នៅពេលបានបញ្ជាក់។",
+       "fb_soon": "តំណទំព័រនឹងមកដល់ឆាប់ៗ", "photos_l": "បរិវេណវត្ត អាសនៈ និងស្រះ ពីរូបថតដែលយើងបានចែករំលែក។",
+       "date": lambda m, d: f"{khnum(d)} {T['km']['month'](m)}"},
+"zh": {"welcome_h": "慈悲之寺", "intro": "YUYU KANNONDO 是一座供奉慈悲菩萨——观音菩萨的寺院。欢迎所有希望前来参拜的人。",
+       "more": "关于本寺", "word_h": "晨语", "all_words": "查看全部晨语", "gallery_h": "寺院一景", "all_photos": "查看全部照片",
+       "follow_h": "关注我们", "explore_h": "了解更多", "visit_h": "参拜",
+       "visit_p": "欢迎所有人前来参拜。路线和开放时间确认后会在这里公布。",
+       "fb_soon": "主页链接即将公布", "photos_l": "寺院、祭坛与池塘，选自我们在社交账号上分享过的照片。",
+       "date": lambda m, d: f"{m}月{d}日"},
+}
+# 写真（img/<名前>-800.jpg と -1600.jpg。SNS に公開済みのものだけ、EXIF なし）。ファイルが無いものは使わない
+PHOTOS = [
+  ("pond-grounds", "l", {"en": "The pond and the temple grounds", "ja": "池と境内", "zh": "池塘与寺院", "km": "ស្រះ និងបរិវេណវត្ត"}),
+  ("altar", "p", {"en": "Kannon on the altar", "ja": "祭壇の観音さま", "zh": "祭坛上的观音", "km": "ព្រះគង់ស៊ីអ៊ឺមលើអាសនៈ"}),
+  ("pond", "l", {"en": "Stones along the pond", "ja": "石にふちどられた池", "zh": "石砌的池边", "km": "ថ្មនៅមាត់ស្រះ"}),
+  ("building-sky", "p", {"en": "Temple roofs and the open sky", "ja": "寺の屋根と空", "zh": "寺院屋顶与天空", "km": "ដំបូលវត្ត និងមេឃ"}),
+  ("garden-july", "p", {"en": "A water lily in the pond", "ja": "池の睡蓮", "zh": "池中的睡莲", "km": "ផ្កាព្រលិតក្នុងស្រះ"}),
+  ("hall", "p", {"en": "The altar of the main hall", "ja": "本堂の祭壇", "zh": "正殿祭坛", "km": "អាសនៈក្នុងព្រះវិហារ"}),
+]
+HAVE = {n for n, _, _ in PHOTOS if (ROOT / "img" / f"{n}-800.jpg").exists()}
+SIZE = {"l": (800, 600), "p": (450, 800)}
+
+
+def photo(up, name, lang, cls="", eager=False):
+    """<figure>。up は /yuyu/ への相対。"""
+    kind, cap = next((k, c) for n, k, c in PHOTOS if n == name)
+    w, h = SIZE[kind] if name != "building-sky" else (600, 800)
+    alt = html.escape(cap.get(lang, cap["en"]))
+    return (f'<figure class="ph {kind} {cls}"><a href="{up}img/{name}-1600.jpg"><img src="{up}img/{name}-800.jpg" '
+            f'srcset="{up}img/{name}-800.jpg 800w, {up}img/{name}-1600.jpg 1600w" sizes="(max-width:760px) 100vw, 760px" '
+            f'width="{w}" height="{h}" alt="{alt}"{"" if eager else " loading=\"lazy\""} decoding="async"></a>'
+            f'<figcaption>{alt}</figcaption></figure>')
+
 
 CAL = [("Asalha Puja", "អាសាឡ្ហបូជា", True), ("Chol Vossa", "ចូលព្រះវស្សា", True), ("Kan Ben", "កាន់បិណ្ឌ", True),
        ("Pchum Ben", "ភ្ជុំបិណ្ឌ", True), ("Chenh Vossa", "ចេញព្រះវស្សា", True), ("Bon Om Touk", "បុណ្យអុំទូក", True),
@@ -284,25 +339,61 @@ for lang, _, _ in LANGS:
     pick = dict((s, (n, d)) for s, n, d in t["details"])
 
     # ---------- トップ ----------
-    cards = "\n".join(f'<li><a href="{s}/"><b>{n}</b><span>{d}</span></a></li>' for s, n, d in t["details"])
+    n = N[lang]
+    prefix = dict((c, q) for c, q, _ in LANGS)[lang]
+    up0 = "../" if prefix else ""          # トップから /yuyu/ へ
+    up1 = up0 + "../"                      # 詳細ページから /yuyu/ へ
+    cards = "\n".join(f'<li><a href="{s}/"><b>{nm}</b><span>{d}</span></a></li>' for s, nm, d in t["details"])
     admin = ' <a href="../admin/">管理</a>' if lang == "ja" else ""
+    names = f'<div class="names"><span class="han" lang="zh-Hant">游遊觀音堂</span><span class="km" lang="km">{NAME_KM}</span></div>'
+    if "pond-grounds" in HAVE:
+        cover = (f'<section class="cover"><img src="{up0}img/pond-grounds-1600.jpg" srcset="{up0}img/pond-grounds-800.jpg 800w, {up0}img/pond-grounds-1600.jpg 1280w" sizes="100vw" alt="" fetchpriority="high">'
+                 f'<div class="cover-in">{LOTUS}<h1>YUYU KANNONDO</h1>{names}<p class="lead">{t["lead"]}</p></div></section>')
+    else:
+        cover = (f'<section class="hero"><div class="pond" aria-hidden="true"><span></span><span></span><span></span></div>{LOTUS}'
+                 f'<h1>YUYU KANNONDO</h1>{names}<p class="lead">{t["lead"]}</p></section>')
+    last = words[-1]
+    lm, ld = int(last["date"][5:7]), int(last["date"][8:])
+    intro_img = photo(up0, "altar", lang) if "altar" in HAVE else ""
+    gal = [x for x in ("pond", "building-sky", "garden-july", "hall") if x in HAVE]
+    gallery = (f'<section class="band"><h2>{n["gallery_h"]}</h2><div class="strip">' + "".join(photo(up0, x, lang) for x in gal) +
+               f'</div><p class="more"><a href="photos/">{n["all_photos"]} →</a></p></section>') if gal else ""
     page(lang, "", "YUYU KANNONDO", t["desc"], f"""
-<section class="hero">
-  <div class="pond" aria-hidden="true"><span></span><span></span><span></span></div>
-  {LOTUS}
-  <h1>YUYU KANNONDO</h1>
-  <div class="names"><span class="han" lang="zh-Hant">游遊觀音堂</span><span class="km" lang="km">{NAME_KM}</span></div>
-  <p class="lead">{t["lead"]}</p>
+{cover}
+<section class="band intro{' has-img' if intro_img else ''}">
+  {intro_img}
+  <div><h2>{n["welcome_h"]}</h2><p>{n["intro"]}</p><p class="more"><a href="about/">{n["more"]} →</a></p></div>
 </section>
-<ul class="details">
+<section class="band word">
+  <span class="label">{n["word_h"]} · {n["date"](lm, ld)}</span>
+  <p class="word-q" lang="en">{html.escape(last["text"])}</p>
+  <p class="more"><a href="words/">{n["all_words"]} →</a></p>
+</section>
+{gallery}
+<section class="band">
+  <h2>{n["follow_h"]}</h2>
+  <div class="follow">
+    <a href="https://x.com/yuyukannondo" target="_blank" rel="noopener"><b>X</b><span>@yuyukannondo</span></a>
+    <a href="https://www.instagram.com/yuyu_kannondo/" target="_blank" rel="noopener"><b>Instagram</b><span>@yuyu_kannondo</span></a>
+    <span class="off"><b>Facebook</b><span>{n["fb_soon"]}</span></span>
+  </div>
+  <p class="note">{t["when"]}{admin}</p>
+</section>
+<section class="band">
+  <h2>{n["explore_h"]}</h2>
+  <ul class="details">
 {cards}
-</ul>
-<p class="note" style="margin-top:28px">{t["when"]}{admin}</p>
+  </ul>
+</section>
 """)
+
+    # ---------- 写真 ----------
+    figs = "".join(photo(up1, x, lang) for x, _, _ in PHOTOS if x in HAVE)
+    page(lang, "photos/", f'{pick["photos"][0]} · YUYU KANNONDO', n["photos_l"], head(pick["photos"][0], n["photos_l"]) +
+         f'<div class="gallery">{figs}</div>' + back(t), crumb=pick["photos"][0])
 
     # ---------- 寺について ----------
     pol = "\n".join(f"  <li>{x}</li>" for x in t["policy_l"])
-    opn = "\n".join(f"  <li>{x}</li>" for x in t["open_l"])
     page(lang, "about/", f'{t["about_t"]} · YUYU KANNONDO', t["about_l"], head(t["about_t"], t["about_l"]) + f"""
 <h2>{t["names"]}</h2>
 <dl class="facts">
@@ -312,39 +403,27 @@ for lang, _, _ in LANGS:
 </dl>
 <p class="note">{t["names_n"]}</p>
 <h2>{t["intro"]}</h2>
+{photo(up1, "hall", lang, "wide") if "hall" in HAVE else ""}
 <blockquote lang="en">YUYU KANNONDO is a temple devoted to Kannon, the bodhisattva of compassion. We welcome anyone who wishes to visit and pray.</blockquote>
 <h2>{t["policy"]}</h2>
 <ul>
 {pol}
 </ul>
-<h2>{t["open"]}</h2>
-<ul>
-{opn}
-</ul>
+<h2>{n["visit_h"]}</h2>
+<p>{n["visit_p"]}</p>
 """ + back(t), crumb=pick["about"][0])
 
-    # ---------- SNS アカウント ----------
-    h = t["acc_h"]
+    # ---------- SNS アカウント（見る人向け。状態や企画のメモは管理の投稿管理へ） ----------
     page(lang, "accounts/", f'{t["acc_t"]} · YUYU KANNONDO', t["acc_l"], head(t["acc_t"], t["acc_l"]) + f"""
-<div class="table-wrap"><table>
-<thead><tr><th>{h[0]}</th><th>{h[1]}</th><th>{h[2]}</th><th>{h[3]}</th></tr></thead>
-<tbody>
-<tr><td>X</td><td><a href="https://x.com/yuyukannondo" target="_blank" rel="noopener">@yuyukannondo</a></td><td>YUYU KANNONDO</td><td><span class="pill ok">{t["ok"]}</span></td></tr>
-<tr><td>Instagram</td><td><a href="https://www.instagram.com/yuyu_kannondo/" target="_blank" rel="noopener">@yuyu_kannondo</a></td><td>YU YU KANNONDO</td><td><span class="pill wait">{t["ig_wait"]}</span></td></tr>
-<tr><td>Facebook</td><td>{t["fb_page"]}</td><td>Yuyu Kannondo</td><td><span class="pill wait">{t["fb_wait"]}</span></td></tr>
-</tbody>
-</table></div>
-<p class="note">{t["ig_note"]}</p>
+<div class="follow big">
+  <a href="https://x.com/yuyukannondo" target="_blank" rel="noopener"><b>X</b><span>@yuyukannondo</span></a>
+  <a href="https://www.instagram.com/yuyu_kannondo/" target="_blank" rel="noopener"><b>Instagram</b><span>@yuyu_kannondo</span></a>
+  <span class="off"><b>Facebook</b><span>Yuyu Kannondo · {n["fb_soon"]}</span></span>
+</div>
+<p class="note">{t["when"]}</p>
 <h2>X</h2>
 <blockquote lang="en">Official account of YUYU KANNONDO, a Kannon temple in Cambodia. Quiet records of temple life — rituals, the grounds, and the passing seasons. #yuyukannondo</blockquote>
-<h2>Instagram</h2>
-<p class="note">{t["ig_meta"]}</p>
-<blockquote lang="en">Official account of YUYU KANNONDO
-A Kannon temple in Cambodia
-Quiet records of temple life — rituals, the grounds, the seasons
-#yuyukannondo</blockquote>
 <h2>Facebook</h2>
-<p class="note">{t["fb_meta"]}</p>
 <blockquote lang="en">Official account of YUYU KANNONDO (游遊觀音堂 · {NAME_KM}), a Kannon temple in Cambodia. Quiet records of temple life — rituals, the grounds, and the passing seasons. Visitors are always welcome. #yuyukannondo</blockquote>
 """ + back(t), crumb=pick["accounts"][0])
 
