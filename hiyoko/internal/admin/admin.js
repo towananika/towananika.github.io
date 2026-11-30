@@ -101,7 +101,7 @@
     var box = document.getElementById('docs'); box.replaceChildren();
     DOCS.forEach(function (d) {
       var cur = docs[d[0]], row = document.createElement('div'); row.className = 'adm-row';
-      row.innerHTML = '<div><b>' + d[1] + '</b><small data-st></small></div><label class="gate-btn ghost">HTMLを選んで登録<input type="file" accept=".html,text/html" hidden></label>';
+      row.innerHTML = '<div><b>' + d[1] + '</b><small data-st></small></div><label class="gate-btn ghost">HTML／JSONを選んで登録<input type="file" accept=".html,.json,text/html,application/json" hidden></label>';
       var st = row.querySelector('[data-st]');
       st.textContent = cur ? '登録済み・更新 ' + day(cur.at) : 'まだ登録されていません';
       row.querySelector('input').addEventListener('change', function (ev) {
