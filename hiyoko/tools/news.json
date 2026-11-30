@@ -1,6 +1,13 @@
 [
 [
 "2026-11-30",
+137,
+"管理ページにも「非公式ファンサイト」の表示を戻し、関係者向けメニューはログイン確認後だけ出るように。部品見本ページの韓国語・英語も追加",
+"Admin pages show the \"unofficial fan site\" label again; member menu items appear only after login is confirmed. Added Korean/English for the page-parts sample",
+"관리 페이지에도 '비공식 팬사이트' 표시를 되살리고, 관계자 메뉴는 로그인 확인 후에만 보이도록 했습니다. 부품 견본 페이지의 한국어·영어도 추가"
+],
+[
+"2026-11-30",
 136,
 "ページの「型」を作りました。管理ページは、決まった部品（目標バー・カード・流れ図・ロードマップ・表・ツリーなど）を並べたデータだけで作れます",
 "Added a page template: admin pages are now built from data using fixed parts (goal bar, cards, flow, roadmap, table, tree, etc.)",
