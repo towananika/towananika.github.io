@@ -275,7 +275,7 @@ for lang, _, _ in LANGS:
 
     # ---------- トップ ----------
     cards = "\n".join(f'<li><a href="{s}/"><b>{n}</b><span>{d}</span></a></li>' for s, n, d in t["details"])
-    admin = ' <a href="admin/">管理</a>' if lang == "ja" else ""
+    admin = ' <a href="../admin/">管理</a>' if lang == "ja" else ""
     page(lang, "", "YUYU KANNONDO", t["desc"], f"""
 <section class="hero">
   <div class="pond" aria-hidden="true"><span></span><span></span><span></span></div>
