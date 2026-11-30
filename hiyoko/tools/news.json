@@ -1,6 +1,13 @@
 [
 [
 "2026-11-30",
+134,
+"管理ページのメニューをツリーにしました（ダッシュボード・運用・メンバー・資料・設定）。PCは左に、スマホは「管理メニュー」から開きます",
+"The admin menu is now a tree (Dashboard, Operations, Members, Documents, Settings): on the left on PC, under \"Admin menu\" on phones",
+"관리 페이지 메뉴를 트리로 정리했습니다(대시보드·운영·멤버·자료·설정). PC는 왼쪽, 스마트폰은 '관리 메뉴'에서 엽니다"
+],
+[
+"2026-11-30",
 133,
 "管理ページを専用のエリアに分けました。管理ページでは一般向けのメニューを出さず、「ホームへ」と管理用のタブだけにしました",
 "Admin pages are now their own area: no public menus there, just a \"Home\" link and admin tabs",
