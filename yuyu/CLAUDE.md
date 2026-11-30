@@ -1,0 +1,9 @@
+# YUYU KANNONDO（/yuyu/）
+
+カンボジアの観音堂 YUYU KANNONDO の SNS（X・Instagram・Facebook）のページ。3段階: とわなにか（/）› YUYU（/yuyu/）› 詳細（/yuyu/about/ など）。
+
+- HTML は `tools/build.py` が全部作る。文言や表を直すときは build.py を直して、このフォルダで `python3 tools/build.py`。生成された index.html を手で直さない
+- 朝のことばは `words.json`（日付と英文）。月が変わったら、その月に投稿した分を足す
+- 12月の投稿予定は月ごとの投稿ドラフト（`게시물_드래프트_YYYY-MM_vX.Y.md`）から写す。翌月分は build.py の `POSTS` を差し替え、ページ名も直す
+- 公開サイトなので載せないもの: ログイン情報・担当者名、AI表示を消す手順、他プロジェクト（NACHA など）の話
+- 寺の事実（住所・行事の日程）は確認できたものだけ書く。クメール語の表記は現地確認待ち
