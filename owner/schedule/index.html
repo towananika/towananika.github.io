@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>投稿予約状況 · Towananika</title>
+<title>予約ボード · Towananika</title>
 <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="/owner/owner.css?v=2">
+<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* プロジェクトごとの投稿管理の入口。リミテクハブとは別のページ。
    目の健康に優しく：真っ黒・真っ白を使わない、文字と地の差は読みやすい程度（約10:1）に抑える、彩度を下げる、
    文字は16px・行間ゆったり、光る色や細い線を減らす。OS の明るさ設定（ライト・ダーク）に合わせる。各プロジェクトは自分の色（彩度を落として）で見分ける */
-:root{--bg:#F3F0E8;--panel:#FBF9F4;--panel2:#ECE8DE;--text:#33383F;--muted:#5E656E;--line:#D9D3C6;--link:#2F5E9E;--on:#FBF9F4;--mix:#8a8a8a;--f:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#1B1F26;--panel:#222831;--panel2:#2A313B;--text:#C9CED6;--muted:#9AA2AD;--line:#363E4A;--link:#9DB7DC;--on:#E6E9EE;--mix:#555;color-scheme:dark}}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.9 var(--f);letter-spacing:.02em;-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column}
 a{color:var(--link);text-underline-offset:3px}
@@ -56,7 +56,7 @@ h2{margin:32px 0 12px;font-size:14px;letter-spacing:.1em;color:var(--muted)}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
-/* 予約状況ページ */
+/* 予約ボード */
 .crumb{font-size:14px;margin:0 0 4px}
 .tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 16px}
 .tools select{font:15px var(--f);color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
@@ -80,8 +80,6 @@ tr.wk td:first-child small{color:var(--muted)}
 .c.done{background:var(--ok);border-color:var(--ok);color:var(--on)}
 .c.none{border-style:dashed;opacity:.7}
 .legend{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;color:var(--muted);margin:10px 0 0}
-:root{--ok:#3E8A68}
-@media (prefers-color-scheme:dark){:root{--ok:#4E9C79}}
 </style>
 </head>
 <body>
@@ -92,7 +90,7 @@ tr.wk td:first-child small{color:var(--muted)}
 
 <main class="wrap">
   <p class="crumb"><a href="/owner/">オーナーページ</a> ›</p>
-  <h1>投稿予約状況</h1>
+  <h1>予約ボード</h1>
   <p class="lead">プロジェクト・チャンネルごとに、予約が済んだ日を一覧で見ます。</p>
 
   <div id="gate" class="gate"><p>確認しています…</p></div>
@@ -113,6 +111,7 @@ tr.wk td:first-child small{color:var(--muted)}
 <footer><div class="wrap">© 2026 Towananika</div></footer>
 
 <script type="module">
+import { renderWho } from '/owner/owner-nav.js?v=1';
 // 予約の記録は、各プロジェクトの投稿管理がこの端末（ブラウザ）に保存したもの（REEL：localStorage 'reel-admin-plan'）。
 // 日の一覧と「文があるか」は、リミテクハブにログインしていればハブの REEL 編集（/editor）から読む。なければその月の全日を出す。
 const $ = (id) => document.getElementById(id);
@@ -184,10 +183,9 @@ $('month').addEventListener('change', render);
 window.addEventListener('storage', (e) => { if (e.key && e.key.endsWith('-plan')) render(); });
 
 function onUser(u) {
-  if (!u) { started = false; $('who').innerHTML = '<a href="/reel/login/">ログイン</a>'; gate('<p>このページはオーナー用です。ログインしてください。</p><a class="btn main" href="/reel/login/">ログインする</a>'); return; }
-  $('who').innerHTML = `<b>${esc(u.name || u.email)}</b><button type="button" id="logout">ログアウト</button>`;
-  $('logout').onclick = () => window.triLogout && window.triLogout();
-  $('gate').hidden = true; $('body').hidden = false;
+  if (!u) { started = false; renderWho(null); gate('<p>このページはオーナー用です。ログインしてください。</p><a class="btn main" href="/reel/login/">ログインする</a>'); return; }
+  renderWho(u);
+    $('gate').hidden = true; $('body').hidden = false;
   if (!started) { started = true; start(); }
 }
 document.addEventListener('tri-user', (e) => onUser(e.detail));

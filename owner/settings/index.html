@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>設定 · Towananika</title>
+<meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="/owner/owner.css?v=2">
+<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+
+/* プロジェクトごとの投稿管理の入口。リミテクハブとは別のページ。
+   目の健康に優しく：真っ黒・真っ白を使わない、文字と地の差は読みやすい程度（約10:1）に抑える、彩度を下げる、
+   文字は16px・行間ゆったり、光る色や細い線を減らす。OS の明るさ設定（ライト・ダーク）に合わせる。各プロジェクトは自分の色（彩度を落として）で見分ける */
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.9 var(--f);letter-spacing:.02em;-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.logo{font-weight:700;letter-spacing:.08em;text-decoration:none;color:var(--text)}
+.who{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:10px;min-width:0}
+.who b{color:var(--text);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:14em}
+.who button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 12px;font:14px var(--f);cursor:pointer;transition:background .15s}
+.who button:hover{background:var(--line)}
+main{flex:1;padding-block:28px 56px}
+h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
+.lead{margin:0 0 24px;color:var(--muted);font-size:15px}
+h2{margin:32px 0 12px;font-size:14px;letter-spacing:.1em;color:var(--muted)}
+.grid{display:grid;gap:16px}
+@media (min-width:720px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1040px){.grid{grid-template-columns:repeat(3,1fr)}}
+.proj{--cc:color-mix(in srgb,var(--c) 65%,var(--mix));display:grid;gap:12px;align-content:start;padding:18px;border:1px solid var(--line);border-left:5px solid var(--cc);border-radius:12px;background:var(--panel);scroll-margin-top:16px}
+.proj:target{box-shadow:0 0 0 2px var(--cc)}
+.proj h3{margin:0;font-size:18px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.badge{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.on{color:var(--text);border-color:var(--cc);background:color-mix(in srgb,var(--cc) 14%,transparent)}
+.sns{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.sns a{font-size:13px;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 12px;transition:color .15s,background .15s}
+.sns a:hover{color:var(--text);background:var(--panel2)}
+.stat{font-size:14px;color:var(--muted)}
+.stat .bar{display:block;height:6px;border-radius:3px;background:var(--panel2);margin-top:6px;overflow:hidden}
+.stat .bar i{display:block;height:100%;background:var(--cc)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);text-decoration:none;font:700 15px var(--f);transition:background .15s,filter .15s}
+.btn:hover{background:var(--line)}
+.btn.main{background:color-mix(in srgb,var(--cc,var(--link)) 80%,#222);border-color:transparent;color:var(--on)}
+.btn.main:hover{filter:brightness(1.08)}
+.btn[aria-disabled="true"]{opacity:.55;pointer-events:none}
+.gate{display:grid;gap:14px;max-width:440px;padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.gate p{margin:0}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 設定ページ */
+.crumb{font-size:14px;margin:0 0 4px}
+.set{display:grid;gap:16px;max-width:560px}
+.card{padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);display:grid;gap:10px}
+.card h2{margin:0;font-size:15px;letter-spacing:.04em;color:var(--text)}
+.card p{margin:0;font-size:14px;color:var(--muted)}
+dl{margin:0;display:grid;grid-template-columns:7em 1fr;gap:6px 12px;font-size:15px}
+dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);cursor:pointer;font-size:15px}
+.seg label:has(input:checked){border-color:var(--link);box-shadow:0 0 0 1px var(--link)}
+.seg input{accent-color:var(--link)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="/owner/">TOWANANIKA OWNER</a>
+  <div class="who" id="who"></div>
+</div></header>
+
+<main class="wrap">
+  <p class="crumb"><a href="/owner/">オーナーページ</a> ›</p>
+  <h1>設定</h1>
+  <p class="lead">アカウントと表示の設定です。</p>
+
+  <div id="gate" class="gate"><p>確認しています…</p></div>
+
+  <div id="body" class="set" hidden>
+    <section class="card">
+      <h2>アカウント</h2>
+      <dl><dt>名前</dt><dd id="nm">—</dd><dt>メール</dt><dd id="em">—</dd></dl>
+      <div class="acts"><a class="btn" href="/reel/mypage/">マイページ</a><button class="btn" type="button" data-act="logout">ログアウト</button></div>
+    </section>
+    <section class="card">
+      <h2>画面の明るさ</h2>
+      <p>オーナーページ・予約ボード・設定に効きます。この端末に保存します。</p>
+      <div class="seg" role="radiogroup" aria-label="画面の明るさ">
+        <label><input type="radio" name="theme" value="">端末に合わせる</label>
+        <label><input type="radio" name="theme" value="light">ライト</label>
+        <label><input type="radio" name="theme" value="dark">ダーク</label>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer><div class="wrap">© 2026 Towananika</div></footer>
+
+<script type="module">
+import { renderWho } from '/owner/owner-nav.js?v=1';
+const $ = (id) => document.getElementById(id);
+function gate(html) { $('gate').innerHTML = html; $('gate').hidden = false; $('body').hidden = true; }
+let cur = ''; try { cur = localStorage.getItem('owner-theme') || ''; } catch {}
+for (const r of document.querySelectorAll('input[name="theme"]')) {
+  r.checked = r.value === cur;
+  r.addEventListener('change', () => {
+    const v = r.value; try { v ? localStorage.setItem('owner-theme', v) : localStorage.removeItem('owner-theme'); } catch {}
+    if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme;
+  });
+}
+function onUser(u) {
+  renderWho(u);
+  if (!u) { gate('<p>このページはオーナー用です。ログインしてください。</p><a class="btn main" href="/reel/login/">ログインする</a>'); return; }
+  $('nm').textContent = u.name || '—'; $('em').textContent = u.email || '—';
+  $('gate').hidden = true; $('body').hidden = false;
+}
+document.addEventListener('tri-user', (e) => onUser(e.detail));
+import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) onUser(window.TRI_USER); }).catch(() => gate('<p>ログインの準備ができませんでした。少し待ってから開きなおしてください。</p>'));
+</script>
+</body>
+</html>
