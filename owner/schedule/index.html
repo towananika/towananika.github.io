@@ -121,19 +121,23 @@ const API = (() => { try { return (localStorage.getItem('remitech-chore-api') ||
 // チャンネル：投稿管理の記録のキー（X|日付 など）と、ハブの文の場所
 const PROJECTS = {
   reel: { store: 'reel-admin-plan', channels: [
-    { id: 'IGF', name: 'IG フィード', key: 'IG', part: 'feed', src: 'IG' },
+    { id: 'IGF', name: 'IG フィード', key: 'IG', part: 'feed', src: 'IG', hub: 'IG' },
     { id: 'IGS', name: 'IG ストーリー', key: 'IG', part: 'story', src: 'IG' },
-    { id: 'X', name: 'X', key: 'X', src: 'X' },
+    { id: 'X', name: 'X', key: 'X', src: 'X', hub: 'X' },
     { id: 'TG', name: 'Telegram', key: 'TG', src: 'X' },
   ] },
 };
-let hub = null, plan = {};
+let hub = null, plan = {}, slots = {};
+// ハブの予約（公開・本文なし）。IG フィードと X はここが共有の記録で、ほかのメンバーにも同じに見える
+const BOOK = API.replace(/\/editor$/, '/book');
 
 function gate(html) { $('gate').innerHTML = html; $('gate').hidden = false; $('body').hidden = true; }
 function localDate(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function state(ch, date, hasText) {
-  const p = plan[ch.key + '|' + date] || {};
-  if (p.st === 'done') return 'done';
+  const p = plan[ch.key + '|' + date] || {}, sl = ch.hub && slots[`reel|${date}|${ch.hub}|17:00`];
+  if (p.st === 'done' || sl?.posted) return 'done';
+  if (sl?.scheduled) return 'ok';
+  if (ch.hub && p.hub) return hasText === false ? 'none' : 'todo';  // ハブで取り消された
   if (p.st === 'booked' || (ch.part && p[ch.part])) return 'ok';
   return hasText === false ? 'none' : 'todo';
 }
@@ -157,7 +161,7 @@ function render() {
   const byDate = Object.fromEntries((hub || []).map((d) => [d.date, d]));
   const dates = Array.from({ length: n }, (_, i) => m + '-' + String(i + 1).padStart(2, '0'));
   const has = (date, ch) => hub ? !!byDate[date]?.posts?.[ch.src] : undefined;
-  $('note').textContent = (hub ? '文があるかはリミテクハブから読んでいます。' : 'リミテクハブにログインしていないので、文があるかは出ていません。') + ' 予約の記録は、この端末で投稿管理に付けたものです。';
+  $('note').textContent = 'IG フィードと X の予約はリミテクハブの共有の記録で、メンバー全員に同じに見えます。IG ストーリーと Telegram は、まだこの端末の投稿管理で付けた記録だけです。' + (hub ? '' : ' （リミテクハブにログインしていないので、文があるかは出ていません）');
   $('sums').innerHTML = P.channels.map((ch) => {
     const ok = dates.filter((d) => ['ok', 'done'].includes(state(ch, d, has(d, ch)))).length;
     const base = hub ? dates.filter((d) => has(d, ch)).length || n : n;
@@ -171,9 +175,10 @@ function render() {
 }
 
 let started = false;
+async function loadSlots() { try { const r = await fetch(BOOK, { cache: 'no-store' }); if (r.ok) slots = (await r.json()).slots || {}; } catch {} }
 async function start() {
   const q = new URLSearchParams(location.search).get('p'); if (q && PROJECTS[q]) $('proj').value = q;
-  hub = await loadHub();
+  [hub] = await Promise.all([loadHub(), loadSlots()]);
   const ms = months(), cur = localDate(new Date()).slice(0, 7);
   $('month').innerHTML = ms.map((m) => `<option value="${m}"${m === cur ? ' selected' : ''}>${+m.slice(0, 4)}年${+m.slice(5)}月</option>`).join('');
   render();
