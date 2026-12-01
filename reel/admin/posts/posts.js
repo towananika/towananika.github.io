@@ -29,6 +29,41 @@ const STATUS = { plan: '企画中', ready: '準備OK', booked: '予約済み', d
 
 let weeks = [], visuals = {}, cores = {}, sns = 'X', plan = {}, sel = '', peek = '';  // peek: 予約済みの日を一時的に開いたとき  // sel: カレンダーで選んだ日（その1日だけ表示する）
 try { plan = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch { plan = {}; }
+// ハブの予約（共有・公開の /book。本文なし）。IG フィードと X はここに記録し、予約ボードで他のメンバーも見られる（2026-12-01 remitech）
+// plan の hub: true は「ハブにも入れた」印。ハブで取り消されたら、こちらも取り消す
+const BOOK = API.replace(/\/editor$/, '/book');
+const HUBP = { IG: 'feed', X: '' };  // ハブに入れるもの：IG はフィード、X は1つ（Telegram・IG ストーリーはハブにまだ枠が無い）
+async function hubBook(date, platform, scheduled, retry = true) {
+  const a = hubToken(), w = weeks.find((x) => (x.days || []).some((d) => d.date === date));
+  if (!a || !w) return false;
+  try {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.token }, body: JSON.stringify({ op: 'book', start: w.start, date, platform, scheduled, revision: w.revision }) });
+    if (r.status === 409 && retry) {  // ほかの人が同じ週を直したばかり：読みなおして1回だけやりなおす
+      const g = await fetch(API, { cache: 'no-store', headers: { Authorization: 'Bearer ' + a.token } });
+      if (g.ok) weeks = ((await g.json()).weeks || []).slice().sort((x, y) => x.start.localeCompare(y.start));
+      return hubBook(date, platform, scheduled, false);
+    }
+    if (!r.ok) return false;
+    const j = await r.json(); if (j.week) weeks = weeks.map((x) => (x.start === j.week.start ? j.week : x));
+    return true;
+  } catch { return false; }
+}
+// 読みこみ時：ハブの予約とこの端末の記録をそろえる
+async function syncHub() {
+  let slots = {}; try { const r = await fetch(BOOK, { cache: 'no-store' }); if (r.ok) slots = (await r.json()).slots || {}; else return; } catch { return; }
+  const push = [];
+  for (const d of days()) for (const pf of ['IG', 'X']) {
+    if (!d.posts?.[pf]) continue;
+    const on = !!slots[`reel|${d.date}|${pf}|17:00`]?.scheduled, k = pf + '|' + d.date, p = plan[k] || {};
+    const mine = pf === 'IG' ? !!(p.feed || p.st === 'booked') : p.st === 'booked';
+    if (on && !mine) { plan[k] = { ...p, ...(pf === 'IG' ? { feed: true } : {}), st: pf === 'IG' ? (p.story ? 'booked' : (p.st === 'done' ? 'done' : 'ready')) : (p.st === 'done' ? 'done' : 'booked'), hub: true }; }
+    else if (!on && mine && p.hub) { plan[k] = { ...p, ...(pf === 'IG' ? { feed: false } : {}), st: p.st === 'done' ? 'done' : 'ready', hub: false }; }
+    else if (!on && mine && !p.hub && p.st !== 'done') push.push([d.date, pf]);
+    else if (on) plan[k] = { ...plan[k], hub: true };
+  }
+  savePlan(); render();
+  for (const [date, pf] of push) if (await hubBook(date, pf, true)) { plan[pf + '|' + date].hub = true; savePlan(); }
+}
 const savePlan = () => { try { localStorage.setItem(STORE, JSON.stringify(plan)); } catch {} };
 
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1600); }
@@ -59,7 +94,7 @@ async function load() {
     visuals = v || {}; cores = c || {};
   } catch (e) { gate('<p>読みこめませんでした（' + esc(e.message || 'エラー') + '）。少し待ってから開きなおしてください。</p>'); return; }
   $('gate').hidden = true; $('body').hidden = false;
-  fillMonths(); render();
+  fillMonths(); render(); syncHub();
 }
 
 function days() {
@@ -203,7 +238,11 @@ $('list').addEventListener('click', (e) => {
       if (next) sel = next; else peek = key(date);
     } else peek = key(date);
     const what = part ? IGP[part] + 'を' : '';
-    savePlan(); render(); toast(on ? what + '予約済みにしました。次の投稿へ' : what + '予約済みの記録を取り消しました'); return;
+    savePlan(); render(); toast(on ? what + '予約済みにしました。次の投稿へ' : what + '予約済みの記録を取り消しました');
+    // IG フィード・X はハブにも（予約ボードで共有）。Telegram は X の文でもハブには入れない
+    const pf = sns === 'TG' ? '' : sns;
+    if (pf && (pf === 'X' || part === 'feed')) hubBook(date, pf, on).then((ok) => { if (ok) { plan[k].hub = on; savePlan(); } else toast('ハブへの記録ができませんでした。この端末には残っています'); });
+    return;
   }
   if (b.dataset.act === 'story') copy(storyPrompt(feedText(post, date), visuals[date + '|IG'] || '', cores[date]), 'ストーリーズの画像プロンプトをコピーしました');
   if (b.dataset.act === 'img') copy(promptFor(post, date), '画像プロンプトをコピーしました');
