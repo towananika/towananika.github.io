@@ -56,30 +56,31 @@ h2{margin:32px 0 12px;font-size:14px;letter-spacing:.1em;color:var(--muted)}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
-/* 予約ボード */
+/* 予約ボード：縦がプロジェクト（その下にチャンネルの行）、横が日付 */
 .crumb{font-size:14px;margin:0 0 4px}
-.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 16px}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 12px}
 .tools select{font:15px var(--f);color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
-.note{font-size:13px;color:var(--muted);margin:0 0 16px}
-.sums{display:grid;gap:10px;margin:0 0 20px;grid-template-columns:repeat(2,1fr)}
-@media (min-width:720px){.sums{grid-template-columns:repeat(4,1fr)}}
-.sum{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);display:grid;gap:6px}
-.sum b{font-size:14px}
-.sum span{font-size:13px;color:var(--muted)}
-.sum i{display:block;height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}
-.sum s{display:block;height:100%;background:var(--ok);text-decoration:none}
-.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
-table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
-th{font-size:13px;color:var(--muted);font-weight:700;background:var(--panel2);position:sticky;top:0}
-td:first-child,th:first-child{text-align:left}
-tr.today td{background:color-mix(in srgb,var(--link) 10%,transparent)}
-tr.wk td:first-child small{color:var(--muted)}
-.c{display:inline-flex;align-items:center;justify-content:center;min-width:5.2em;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line);color:var(--muted)}
-.c.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);border-color:var(--ok);color:var(--text)}
-.c.done{background:var(--ok);border-color:var(--ok);color:var(--on)}
-.c.none{border-style:dashed;opacity:.7}
-.legend{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;color:var(--muted);margin:10px 0 0}
+.note{font-size:13px;color:var(--muted);margin:0 0 12px}
+.board{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);scroll-behavior:smooth}
+table{border-collapse:separate;border-spacing:0;font-size:13px}
+th,td{padding:0;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap;height:34px;min-width:34px}
+thead th{position:sticky;top:0;background:var(--panel2);font-size:12px;color:var(--muted);font-weight:700;line-height:1.2;padding:4px 0;z-index:1}
+thead th small{display:block;font-weight:400}
+thead th.we{color:var(--link)}
+.rowh{position:sticky;left:0;z-index:2;background:var(--panel);text-align:left;padding:0 12px;min-width:12em;max-width:16em;border-right:1px solid var(--line)}
+thead .rowh{background:var(--panel2);z-index:3}
+tr.pj td{background:color-mix(in srgb,var(--c) 10%,var(--panel));font-weight:700}
+tr.pj .rowh{border-left:4px solid color-mix(in srgb,var(--c) 70%,var(--mix));background:color-mix(in srgb,var(--c) 10%,var(--panel))}
+tr.pj td.sumc{font-weight:400;color:var(--muted);text-align:left;padding-left:12px}
+.rowh small{color:var(--muted);font-weight:400;margin-left:6px}
+td.today,th.today{box-shadow:inset 2px 0 0 var(--link),inset -2px 0 0 var(--link)}
+.d{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:700;border:1px solid var(--line);color:transparent}
+.d.ok{background:color-mix(in srgb,var(--ok) 22%,transparent);border-color:var(--ok);color:var(--ok)}
+.d.done{background:var(--ok);border-color:var(--ok);color:var(--on)}
+.d.off{border:0;color:var(--muted);opacity:.45}
+.d.off::before{content:"–"}
+.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;color:var(--muted);margin:10px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
 </style>
 </head>
 <body>
@@ -91,20 +92,18 @@ tr.wk td:first-child small{color:var(--muted)}
 <main class="wrap">
   <p class="crumb"><a href="/owner/">オーナーページ</a> ›</p>
   <h1>予約ボード</h1>
-  <p class="lead">プロジェクト・チャンネルごとに、予約が済んだ日を一覧で見ます。</p>
+  <p class="lead">すべてのプロジェクトの投稿予約を、日付ごとに一覧で見ます。</p>
 
-  <div id="gate" class="gate"><p>確認しています…</p></div>
+  <div id="gate" class="gate" hidden></div>
 
-  <div id="body" hidden>
+  <div id="body">
     <div class="tools">
-      <label>プロジェクト <select id="proj"><option value="reel">REEL</option></select></label>
+      <label>プロジェクト <select id="proj"><option value="">すべて</option></select></label>
       <label>月 <select id="month"></select></label>
     </div>
     <p class="note" id="note"></p>
-    <div class="sums" id="sums"></div>
-    <div class="tbl-wrap"><table id="tbl"></table></div>
-    <div class="legend"><span class="c done">投稿済</span><span class="c ok">✓ 予約済み</span><span class="c">まだ</span><span class="c none">文なし</span></div>
-    <p class="links" style="margin-top:20px"><a class="btn main" href="/reel/admin/posts/">REEL の投稿管理を開く</a></p>
+    <div class="board" id="board"><table id="tbl"></table></div>
+    <div class="legend"><span><i class="d done">済</i>投稿済</span><span><i class="d ok">✓</i>予約済み</span><span><i class="d"></i>まだ</span><span><i class="d off"></i>予定なし</span></div>
   </div>
 </main>
 
@@ -112,89 +111,88 @@ tr.wk td:first-child small{color:var(--muted)}
 
 <script type="module">
 import { renderWho } from '/owner/owner-nav.js?v=1';
-// 予約の記録は、各プロジェクトの投稿管理がこの端末（ブラウザ）に保存したもの（REEL：localStorage 'reel-admin-plan'）。
-// 日の一覧と「文があるか」は、リミテクハブにログインしていればハブの REEL 編集（/editor）から読む。なければその月の全日を出す。
+// 予約ボード：すべてのプロジェクトの投稿予約（リミテクハブの予約タブと同じ記録）。ログインなしで見られる（状況だけ。本文は出さない）
+// - 行の決まり：/remitech/book_rows.json（チャンネルごとの予約の行。返信・確認の行は出さない）
+// - 予約の記録：ハブの公開 /book の slots（キー「チャンネル|日付|SNS|時刻」、scheduled・posted・skip）
+// - REEL の Telegram と IG ストーリーは、ハブにまだ無い分をこの端末の投稿管理の記録（localStorage 'reel-admin-plan'）で補う
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
-const API = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/editor'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/editor'; } })();
-// チャンネル：投稿管理の記録のキー（X|日付 など）と、ハブの文の場所
-const PROJECTS = {
-  reel: { store: 'reel-admin-plan', channels: [
-    { id: 'IGF', name: 'IG フィード', key: 'IG', part: 'feed', src: 'IG', hub: 'IG' },
-    { id: 'IGS', name: 'IG ストーリー', key: 'IG', part: 'story', src: 'IG' },
-    { id: 'X', name: 'X', key: 'X', src: 'X', hub: 'X' },
-    { id: 'TG', name: 'Telegram', key: 'TG', src: 'X' },
-  ] },
-};
-let hub = null, plan = {}, slots = {};
-// ハブの予約（公開・本文なし）。IG フィードと X はここが共有の記録で、ほかのメンバーにも同じに見える
-const BOOK = API.replace(/\/editor$/, '/book');
+const BOOK = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/book'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/book'; } })();
+const ORDER = ['reel', 'ret', 'nacha', 'hiyoko', 'yuyu'];
+const PF = { X: 'X', IG: 'IG', IGS: 'IG ストーリー', FB: 'FB', TT: 'TikTok', YT: 'YouTube', TG: 'Telegram' };
+let chans = [], groups = [], slots = {}, local = {}, hubOk = false;
 
-function gate(html) { $('gate').innerHTML = html; $('gate').hidden = false; $('body').hidden = true; }
-function localDate(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-function state(ch, date, hasText) {
-  const p = plan[ch.key + '|' + date] || {}, sl = ch.hub && slots[`reel|${date}|${ch.hub}|17:00`];
-  if (p.st === 'done' || sl?.posted) return 'done';
-  if (sl?.scheduled) return 'ok';
-  if (ch.hub && p.hub) return hasText === false ? 'none' : 'todo';  // ハブで取り消された
-  if (p.st === 'booked' || (ch.part && p[ch.part])) return 'ok';
-  return hasText === false ? 'none' : 'todo';
+const pad = (n) => String(n).padStart(2, '0');
+const localDate = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+
+async function load() {
+  const get = (u, o) => fetch(u, o).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const [p, rows, bk] = await Promise.all([get('/remitech/posts.json', { cache: 'no-cache' }), get('/remitech/book_rows.json', { cache: 'no-cache' }), get(BOOK, { cache: 'no-store' })]);
+  chans = (p?.channels || []).slice().sort((a, b) => (ORDER.indexOf(a.id) + 1 || 99) - (ORDER.indexOf(b.id) + 1 || 99));
+  groups = rows?.groups || []; slots = bk?.slots || {}; hubOk = !!bk;
+  try { local = JSON.parse(localStorage.getItem('reel-admin-plan') || '{}'); } catch { local = {}; }
+  $('proj').innerHTML = '<option value="">すべて</option>' + chans.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  const q = new URLSearchParams(location.search).get('p'); if (q && chans.some((c) => c.id === q)) $('proj').value = q;
+  const now = new Date(), months = [];
+  for (let i = -1; i <= 1; i++) { const d = new Date(now.getFullYear(), now.getMonth() + i, 1); months.push(localDate(d).slice(0, 7)); }
+  $('month').innerHTML = months.map((m) => `<option value="${m}"${m === localDate(now).slice(0, 7) ? ' selected' : ''}>${+m.slice(0, 4)}年${+m.slice(5)}月</option>`).join('');
+  render(true);
 }
 
-async function loadHub() {
-  let a = null; try { a = JSON.parse(localStorage.getItem('remitech-auth') || 'null'); } catch {}
-  if (!a || !(a.token && a.exp > Date.now())) return null;
-  try { const r = await fetch(API, { cache: 'no-store', headers: { Authorization: 'Bearer ' + a.token } }); if (!r.ok) return null; return ((await r.json()).weeks || []).flatMap((w) => w.days || []); } catch { return null; }
+// 予約の行（返信・投稿確認の行は予約ではないので出さない）。REEL には Telegram の行を足す
+function rowsOf(ch) {
+  const rows = (groups.find((g) => g.channel === ch)?.rows || []).filter((r) => !r.reply && !r.check);
+  if (ch === 'reel' && !rows.some((r) => (r.platforms || []).includes('TG'))) rows.push({ platforms: ['TG'], time: '17:00', label: 'Telegram', localOnly: true });
+  return rows;
+}
+// その日の状態：done 投稿済 / ok 予約済み / todo まだ / off 予定なし
+function state(ch, r, date) {
+  const dt = new Date(date + 'T00:00:00');
+  if (r.planFrom && date < r.planFrom) return 'off';
+  if (r.planTo && date > r.planTo) return 'off';
+  if (r.planDays && !r.planDays.includes(date)) return 'off';
+  if (r.weekdays && !r.weekdays.includes(dt.getDay())) return 'off';
+  const pfs = r.platforms || ['X'];
+  const sl = pfs.map((pf) => slots[`${ch}|${date}|${pf}|${r.time}`]).filter(Boolean);
+  if (sl.length && sl.some((x) => x.skip)) return 'off';
+  if (sl.length === pfs.length && sl.every((x) => x.posted)) return 'done';
+  if (sl.length === pfs.length && sl.every((x) => x.scheduled || x.posted)) return 'ok';
+  if (ch === 'reel') {  // この端末の投稿管理の記録で補う（IG ストーリー・Telegram）
+    const pf = pfs[0], p = pf === 'IGS' ? local['IG|' + date] : pf === 'TG' ? local['TG|' + date] : null;
+    if (p && (p.st === 'done')) return 'done';
+    if (p && (p.st === 'booked' || (pf === 'IGS' && p.story))) return 'ok';
+  }
+  return 'todo';
 }
 
-function months() {
-  const set = new Set((hub || []).map((d) => d.date.slice(0, 7))), now = new Date();
-  set.add(localDate(now).slice(0, 7));
-  return [...set].sort();
-}
-
-function render() {
-  const P = PROJECTS[$('proj').value]; try { plan = JSON.parse(localStorage.getItem(P.store) || '{}'); } catch { plan = {}; }
-  const m = $('month').value, today = localDate(new Date());
+function render(scroll) {
+  const m = $('month').value, only = $('proj').value, today = localDate(new Date());
   const [y, mo] = m.split('-').map(Number), n = new Date(y, mo, 0).getDate();
-  const byDate = Object.fromEntries((hub || []).map((d) => [d.date, d]));
-  const dates = Array.from({ length: n }, (_, i) => m + '-' + String(i + 1).padStart(2, '0'));
-  const has = (date, ch) => hub ? !!byDate[date]?.posts?.[ch.src] : undefined;
-  $('note').textContent = 'IG フィードと X の予約はリミテクハブの共有の記録で、メンバー全員に同じに見えます。IG ストーリーと Telegram は、まだこの端末の投稿管理で付けた記録だけです。' + (hub ? '' : ' （リミテクハブにログインしていないので、文があるかは出ていません）');
-  $('sums').innerHTML = P.channels.map((ch) => {
-    const ok = dates.filter((d) => ['ok', 'done'].includes(state(ch, d, has(d, ch)))).length;
-    const base = hub ? dates.filter((d) => has(d, ch)).length || n : n;
-    return `<div class="sum"><b>${esc(ch.name)}</b><span>予約済み ${ok}/${base}日</span><i><s style="width:${Math.round(Math.min(ok / base, 1) * 100)}%"></s></i></div>`;
-  }).join('');
-  const L = { done: '投稿済', ok: '✓ 予約済み', todo: 'まだ', none: '文なし' };
-  $('tbl').innerHTML = `<thead><tr><th>日付</th>${P.channels.map((ch) => `<th>${esc(ch.name)}</th>`).join('')}</tr></thead><tbody>` + dates.map((d) => {
-    const dt = new Date(d + 'T00:00:00');
-    return `<tr class="${d === today ? 'today' : ''}${dt.getDay() === 1 ? ' wk' : ''}"><td>${+d.slice(5, 7)}/${+d.slice(8)}<small>（${WD[dt.getDay()]}）</small></td>${P.channels.map((ch) => { const s = state(ch, d, has(d, ch)); return `<td><span class="c ${s === 'ok' ? 'ok' : s === 'done' ? 'done' : s === 'none' ? 'none' : ''}">${L[s]}</span></td>`; }).join('')}</tr>`;
-  }).join('') + '</tbody>';
+  const dates = Array.from({ length: n }, (_, i) => m + '-' + pad(i + 1));
+  $('note').textContent = hubOk ? 'リミテクハブの予約タブと同じ記録です。だれが見ても同じ状況が出ます。' : 'リミテクハブの予約の記録を読みこめませんでした。少し待ってから開きなおしてください。';
+  let html = `<thead><tr><th class="rowh">プロジェクト</th>${dates.map((d) => { const w = new Date(d + 'T00:00:00').getDay(); return `<th class="${w === 0 || w === 6 ? 'we' : ''}${d === today ? ' today' : ''}" id="h-${d}">${+d.slice(8)}<small>${WD[w]}</small></th>`; }).join('')}</tr></thead><tbody>`;
+  for (const c of chans) {
+    if (only && c.id !== only) continue;
+    const rows = rowsOf(c.id); if (!rows.length) continue;
+    let plan = 0, ok = 0; const body = rows.map((r) => {
+      const cells = dates.map((d) => { const s = state(c.id, r, d); if (s !== 'off') { plan++; if (s !== 'todo') ok++; } return `<td class="${d === today ? 'today' : ''}" title="${esc(c.name)} ${esc(r.label || '')} ${+d.slice(5, 7)}/${+d.slice(8)}：${{ done: '投稿済', ok: '予約済み', todo: 'まだ', off: '予定なし' }[s]}"><i class="d ${s === 'todo' ? '' : s}">${s === 'done' ? '済' : s === 'ok' ? '✓' : ''}</i></td>`; }).join('');
+      const pf = (r.platforms || ['X']).map((x) => PF[x] || x).join('・');
+      const label = r.label && !r.label.startsWith(pf) ? `${pf}<small>${esc(r.label)}${r.time ? ' ' + r.time : ''}</small>` : `${esc(r.label || pf)}<small>${r.time || ''}</small>`;
+      return `<tr><th class="rowh" scope="row">${label}</th>${cells}</tr>`;
+    }).join('');
+    html += `<tr class="pj" style="--c:${esc(c.color || '#5b7bb0')}"><th class="rowh" scope="rowgroup">${esc(c.name)}<small>予約済み ${ok}/${plan}</small></th><td colspan="${n}"></td></tr>` + body;
+  }
+  $('tbl').innerHTML = html + '</tbody>';
+  if (scroll) { const h = document.getElementById('h-' + today), b = $('board'); if (h) b.scrollLeft = Math.max(0, h.getBoundingClientRect().left - b.getBoundingClientRect().left + b.scrollLeft - b.querySelector('.rowh').offsetWidth - 2 * h.offsetWidth); }
 }
+$('proj').addEventListener('change', () => render(false));
+$('month').addEventListener('change', () => render(true));
 
-let started = false;
-async function loadSlots() { try { const r = await fetch(BOOK, { cache: 'no-store' }); if (r.ok) slots = (await r.json()).slots || {}; } catch {} }
-async function start() {
-  const q = new URLSearchParams(location.search).get('p'); if (q && PROJECTS[q]) $('proj').value = q;
-  [hub] = await Promise.all([loadHub(), loadSlots()]);
-  const ms = months(), cur = localDate(new Date()).slice(0, 7);
-  $('month').innerHTML = ms.map((m) => `<option value="${m}"${m === cur ? ' selected' : ''}>${+m.slice(0, 4)}年${+m.slice(5)}月</option>`).join('');
-  render();
-}
-$('proj').addEventListener('change', render);
-$('month').addEventListener('change', render);
-window.addEventListener('storage', (e) => { if (e.key && e.key.endsWith('-plan')) render(); });
-
-function onUser(u) {
-  if (!u) { started = false; renderWho(null); gate('<p>このページはオーナー用です。ログインしてください。</p><a class="btn main" href="/reel/login/">ログインする</a>'); return; }
-  renderWho(u);
-    $('gate').hidden = true; $('body').hidden = false;
-  if (!started) { started = true; start(); }
-}
-document.addEventListener('tri-user', (e) => onUser(e.detail));
-import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) onUser(window.TRI_USER); }).catch(() => gate('<p>ログインの準備ができませんでした。少し待ってから開きなおしてください。</p>'));
+// 見るのはログインなし。右上は、ログインしていれば名前のメニュー
+document.addEventListener('tri-user', (e) => renderWho(e.detail));
+import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
+load();
 </script>
 </body>
 </html>
