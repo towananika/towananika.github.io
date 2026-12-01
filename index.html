@@ -4916,6 +4916,41 @@
   }
   function bkRowOff(r, rk) { var m; try { m = JSON.parse(localStorage.getItem("remitech-bk-rowoff") || "{}") || {}; } catch (err) { m = {}; } return rk in m ? !!m[rk] : !!r.off; }
   function bkGroupedOwner(channel, day) { return !!bkMonthPlan(day) && ["hiyoko", "nacha", "reel"].indexOf(channel) >= 0; }
+  // YUYU の投稿日は、YUYU 管理の月ごとの md（公開の posts-data.js）の見出し「### 12/1 (화) — X · IG · FB」から引く。
+  // その月の分だけ planDays を置き換える（md が無い月は book_rows.json のまま）
+  var YUYU_PLAN_URL = "https://towananika.github.io/yuyu/admin/posts-data.js", YUYU_POSTS_PAGE = "https://towananika.github.io/yuyu/admin/posts/";
+  function yuyuPlanApply(text) {
+    var parts = String(text || "").split('"name": "').slice(1), g = bookRows && (bookRows.groups || []).filter(function (x) { return x.channel === "yuyu"; })[0];
+    if (!g || !parts.length) return false;
+    var changed = false;
+    parts.forEach(function (part) {
+      var nm = /^(\d{4})-(\d{2})"/.exec(part);
+      if (!nm) return;
+      var days = { X: [], IG: [] }, re = /###\s*(\d{1,2})\/(\d{1,2})\s*\([^)]*\)\s*[—\-]\s*([^\\"]*)/g, m;
+      while ((m = re.exec(part))) {
+        var ymdS = nm[1] + "-" + ("0" + m[1]).slice(-2) + "-" + ("0" + m[2]).slice(-2);
+        if (ymdS.slice(0, 7) !== nm[1] + "-" + nm[2]) continue;
+        if (/\bX\b/.test(m[3])) days.X.push(ymdS);
+        if (/IG|FB/.test(m[3])) days.IG.push(ymdS);
+      }
+      if (!days.X.length && !days.IG.length) return;
+      var pre = nm[1] + "-" + nm[2];
+      (g.rows || []).forEach(function (r) {
+        var plat = (r.platforms || [])[0], nd = plat === "X" ? days.X : plat === "IG" ? days.IG : null;
+        if (!nd || !r.planDays) return;
+        r.planDays = r.planDays.filter(function (d) { return d.slice(0, 7) !== pre; }).concat(nd).sort();
+        if (!r.planFrom || r.planFrom > pre + "-01") r.planFrom = pre + "-01";
+        if (!r.planTo || r.planTo < pre + "-31") r.planTo = pre + "-31";
+        changed = true;
+      });
+    });
+    return changed;
+  }
+  function yuyuPlanSync() {
+    fetch(YUYU_PLAN_URL, { cache: "no-cache" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (txt) {
+      if (yuyuPlanApply(txt) && tab === "book") renderBook();
+    }).catch(function () {});
+  }
   function bkRowPlanned(row, day) {
     if (row.planDays && day >= (row.planFrom || "") && day <= (row.planTo || "9999")) return row.planDays.indexOf(day) >= 0;
     if (row.weekdays) return row.weekdays.indexOf(new Date(day + "T00:00:00Z").getUTCDay()) >= 0;
@@ -5008,6 +5043,7 @@
         (c.docs || []).map(function (dc) {
           return ' <a class="bkdoc" href="' + esc(dc.url) + '" target="_blank" rel="noopener">' + esc(tl(dc.name)) + ' ↗</a>';
         }).join("") +
+        (g.channel === "yuyu" ? ' <a class="bkdoc" href="' + YUYU_POSTS_PAGE + '" target="_blank" rel="noopener">投稿計画（YUYU管理） ↗</a>' : "") +
         (g.unsure ? ' <em title="' + esc(g.unsure) + '">' + esc(t("bkUnsure")) + '</em>' : "") + '</span></th></tr>';
       if (g.channel === "nacha" && days.some(function (d) { return bkMonthPlan(ymd(d)); })) {
         h = h.replace('<th colspan="' + (days.length + 1) + '">', '<th class="bkacc">').replace('</th></tr>', '</th>' + days.map(function (d) {
@@ -8651,7 +8687,7 @@
         pcLoad(false);
         fetch("./book_rows.json", { cache: "no-cache" })
           .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (b) { bookRows = b || { groups: [] }; if (tab === "book") renderBook(); else if (tab === "strat") renderStrategy(); })
+          .then(function (b) { bookRows = b || { groups: [] }; if (tab === "book") renderBook(); else if (tab === "strat") renderStrategy(); yuyuPlanSync(); })
           .catch(function () { bookRows = { groups: [] }; });
         fetch("./chores.json", { cache: "no-cache" })
           .then(function (r) { return r.ok ? r.json() : null; })
