@@ -1,2 +1,138 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=../money/assets.html#market"><title>響資産へ</title></head><body><a href="../money/assets.html#market">響資産へ</a></body></html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>投資 — とわなにか</title>
+<script src="../sync.js"></script>
+<style>
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#8a8271;
+          --wood:#93704b; --wood-soft:#ece1d0; --sage:#74886d; --sage-soft:#e2e8dd; --red:#b5583f; --red-soft:#f0dcd5; --blue:#5b7a99; --blue-soft:#dde6ee; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a;
+            --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#e08b70; --red-soft:#3a2620; --blue:#8fb0cf; --blue-soft:#222d37; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); line-height:1.6;
+         font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:24px 16px 48px; }
+  a.back { color:var(--wood); font-size:14px; text-decoration:none; }
+  h1 { font-size:24px; margin:6px 0 4px; } h2 { font-size:16px; margin:0 0 10px; }
+  .lead { color:var(--muted); font-size:14px; margin:0 0 16px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; }
+  .hero { background:var(--wood); border-color:var(--wood); color:#fff; }
+  .hero b { display:block; font-size:20px; } .hero p { margin:6px 0 0; font-size:14px; opacity:.9; }
+  .four { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .four div { background:var(--wood-soft); border-radius:12px; padding:10px; }
+  .four b { display:block; font-size:15px; } .four small { font-size:12px; color:var(--muted); }
+  .bars { display:grid; gap:8px; }
+  .bar { display:grid; grid-template-columns:4.2em 1fr 4.6em; align-items:center; gap:8px; font-size:13px; }
+  .bar i { height:10px; border-radius:5px; background:var(--wood-soft); overflow:hidden; } .bar i b { display:block; height:100%; }
+  .bar em { font-style:normal; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+  .ast { display:grid; gap:12px; }
+  .ah { display:flex; align-items:baseline; gap:8px; } .ah b { font-size:15px; } .ah small { color:var(--muted); font-size:12px; }
+  .ah em { margin-left:auto; font-style:normal; font-size:12px; font-weight:700; color:var(--wood); }
+  .sw { display:flex; gap:3px; margin-top:4px; } .sw i { flex:1; height:6px; border-radius:3px; background:var(--wood-soft); }
+  .sw i.on { background:var(--red); }
+  .ad { font-size:12px; color:var(--muted); margin-top:2px; }
+  .vs { display:grid; grid-template-columns:1fr 1fr; gap:8px; text-align:center; }
+  .vs div { border-radius:12px; padding:10px; } .vs b { display:block; font-size:24px; font-variant-numeric:tabular-nums; }
+  .vs small { font-size:12px; color:var(--muted); }
+  q { display:block; font-size:15px; font-weight:600; margin:8px 0 0; } q::before, q::after { content:""; }
+  .rule { display:flex; gap:10px; align-items:center; padding:8px 0; border-top:1px solid var(--border); font-size:15px; cursor:pointer; }
+  .rule:first-of-type { border-top:0; } .rule input { width:20px; height:20px; accent-color:var(--sage); flex:none; }
+  .note { color:var(--muted); font-size:12px; margin:10px 0 0; }
+  .links { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .links a { text-decoration:none; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px; font-size:14px; font-weight:600; text-align:center; }
+  .src { font-size:11px; color:var(--muted); } .src a { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../money/assets.html">← 響資産</a>
+  <h1>投資</h1>
+  <p class="lead">株などの投資の考え方。当てにいかず、長く持って勝つ。</p>
+
+  <div class="card hero">
+    <b>うちの方針：長期で勝つ</b>
+    <p>暴落や暴騰を当てるのは当たりくじ。頼りにしない。広く分けて、毎月同じ額を買い、長く持つ。</p>
+  </div>
+
+  <div class="card">
+    <h2>4つの決まり</h2>
+    <div class="four">
+      <div><b>広く分ける</b><small>1社でなく、市場まるごと（S&amp;P500など）</small></div>
+      <div><b>手数料を安く</b><small>年0.1%前後のインデックスETF</small></div>
+      <div><b>毎月同じ額</b><small>高い時は少し、安い時は多く買える</small></div>
+      <div><b>長く持つ</b><small>10年以上。下がっても売らない</small></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>持つ期間と「損で終わる」確率</h2>
+    <div class="bars" id="loss"></div>
+    <p class="note">米国株（S&amp;P500、配当こみ）の1926年からの記録。長く持つほど、損で終わることが減る。</p>
+  </div>
+
+  <div class="card">
+    <h2>当てにいくと、どうなる？</h2>
+    <div class="vs">
+      <div style="background:var(--sage-soft)"><b>10.4%</b><small>20年ずっと持った<br>（年あたり）</small></div>
+      <div style="background:var(--red-soft)"><b>6.1%</b><small>いちばん上がった<br>10日だけ逃した</small></div>
+    </div>
+    <p class="note">2005〜2024年のS&amp;P500。いちばん上がった10日のうち7日は、いちばん下がった日から2週間以内。逃げると、戻りも逃す。</p>
+  </div>
+
+  <div class="card">
+    <h2>種類ごとの目安</h2>
+    <div class="ast" id="ast"></div>
+    <p class="note">増え方は長い歴史の年平均の目安（物価分は引いていない）。赤いほど上下が大きい。約束ではありません。</p>
+  </div>
+
+  <div class="card">
+    <h2>バフェットの考え</h2>
+    <p style="margin:0;font-size:14px">世界でいちばん有名な投資家。ふつうの人には「安いS&amp;P500のインデックスを持ち続ける」ことを勧め、家族のためにも「90%をS&amp;P500、10%を短い国債」と書いた。ビットコインには否定的。</p>
+    <q>みんなが欲ばる時はこわがり、みんながこわがる時は欲ばれ。</q>
+  </div>
+
+  <div class="card">
+    <h2>わたしのルール</h2>
+    <div id="rules"></div>
+    <p class="note">守れているものに✓。この端末とログインした端末に残ります。</p>
+  </div>
+
+  <div class="links">
+    <a href="../money/assets.html#market">いま安い？</a>
+    <a href="../money/">おすすめの配分</a>
+  </div>
+
+  <p class="src">出典：<a href="https://www.aaii.com/latest/article/10339-how-likely-is-a-market-downturn">AAII</a>・<a href="https://blog.siebert.com/always-win-why-time-is-the-only-real-edge-in-markets">Siebert</a>（損の確率）、<a href="https://www.nbclosangeles.com/news/business/money-report/selling-out-during-the-markets-worst-days-can-hurt-you-research-shows-heres-how-much-you-could-lose/3672609/">J.P.モルガン（CNBC）</a>（10日）、<a href="https://www.berkshirehathaway.com/letters/2013ltr.pdf">バークシャー2013年の手紙</a>。</p>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var L = [["1年", 27, "27%"], ["5年", 14, "14%"], ["10年", 8, "5〜11%"], ["20年", 0.5, "ほぼ0%"]];
+  $("loss").innerHTML = L.map(function (x) {
+    return '<div class="bar"><span>' + x[0] + '</span><i><b style="width:' + x[1] * 2 + '%;background:var(--red)"></b></i><em>' + x[2] + '</em></div>';
+  }).join("");
+  var A = [
+    ["株（インデックス）", "S&P500・世界株", "年 約10%", 4, "長く持つほど強い。10年で損は約1割以下"],
+    ["債券・定期預金", "国債・1〜2年の定期", "年 約3〜5%", 2, "上下が小さい。株が下がる時のクッション"],
+    ["現金", "普通預金", "年 約0〜3%", 1, "すぐ使える。生活費6か月はここ"],
+    ["ビットコイン", "暗号資産", "分からない", 5, "歴史が短く、半分になることが何度も。なくなってもいい額だけ"]
+  ];
+  $("ast").innerHTML = A.map(function (a) {
+    var sw = ""; for (var i = 1; i <= 5; i++) sw += '<i' + (i <= a[3] ? ' class="on"' : '') + '></i>';
+    return '<div><div class="ah"><b>' + a[0] + '</b><small>' + a[1] + '</small><em>' + a[2] + '</em></div><div class="sw">' + sw + '</div><div class="ad">' + a[4] + '</div></div>';
+  }).join("");
+  var KEY = "hibiki-invest-v1", R = ["毎月同じ日に、同じ額を買う", "暴落しても売らない", "年に1回だけ配分を戻す", "ビットコインは全体の5%まで", "ニュースで売り買いしない"];
+  var S = {}; try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  $("rules").innerHTML = R.map(function (r, i) { return '<label class="rule"><input type="checkbox" data-i="' + i + '"' + (S[i] ? " checked" : "") + '>' + r + '</label>'; }).join("");
+  $("rules").addEventListener("change", function (e) {
+    S[e.target.dataset.i] = e.target.checked; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (x) {}
+  });
+})();
+</script>
+</body>
+</html>
