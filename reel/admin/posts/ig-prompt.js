@@ -30,7 +30,7 @@ export const sentences = (t) => (String(t || '').split('\n').filter((l) => !/^\s
 export function igText(en, core) {
   const ps = paragraphs(en).filter((p) => !/^#/.test(p[0]));
   if (core?.sentence?.length) {
-    const all = sentences(en), headline = core.sentence.map((i) => all[i]).filter(Boolean).map((l) => (core.style === 'film' ? l : l.toUpperCase()));
+    const all = sentences(en), headline = core.sentence.map((i) => all[i]).filter(Boolean).map((l) => (core.style ? l : l.toUpperCase()));
     if (headline.length) return { headline, sub: '', core: true };
   }
   // 核心が無い日：最初の段落の、最初の文が終わる行まで。サブ：2段落目が短ければ。質問やハッシュタグは画像に入れない。
@@ -47,6 +47,7 @@ export function igText(en, core) {
 
 export function igPrompt(en, concept = '', core = null) {
   if (core?.style === 'film') return filmPrompt(en, core);
+  if (STYLES[core?.style]) return STYLES[core.style](en, core, false);
   const { headline, sub: sub0, core: hasCore } = igText(en, core);
   const sub = hasCore ? '' : sub0;
   if (core?.visual) concept = core.visual;
@@ -65,6 +66,7 @@ export function igPrompt(en, concept = '', core = null) {
 // - 最初の1秒で分かる、明るい物1つと暗い余白。フィードと並べて同じ日の投稿だと分かる見た目
 export function storyPrompt(en, concept = '', core = null) {
   if (core?.style === 'film') return filmStoryPrompt(en, core);
+  if (STYLES[core?.style]) return STYLES[core.style](en, core, true);
   const { headline, core: hasCore } = igText(en, core);
   if (core?.visual) concept = core.visual;
   const line = (hasCore ? headline : headline.slice(0, 2)).join(' / ');
@@ -92,3 +94,29 @@ export function filmStoryPrompt(en, core) {
   const { headline } = igText(en, core), line = headline.join(' ');
   return `${ONE_SHOT} Instagram Story image, 9:16 vertical, 1080x1920. Goal: understood within one second while tapping through Stories, and matching that day's REEL feed post (same scene, same film look). ONE MESSAGE ONLY: the scene shows just this one sentence. Scene: ${core.visual}, framed vertically with more sky, wall or darkness above. ${FILM_LOOK} Caption text, exactly: "${line}" — like a film subtitle: white, clean medium-weight sans-serif, sentence case exactly as written, centered, at about 35–45% of the height, large enough to read on a phone, soft shadow, at least 8% side margins. Keep the top 250px and bottom 250px free of any text or logo (Instagram UI covers them). Leave the area at roughly 55–80% of the height calm and dark, reserved for a link or question sticker added later. Bottom-right, just above the bottom 250px: ${LOGO} Apart from the logo, the caption is the only text; no hashtags, no extra text, no watermarks. --ar 9:16`;
 }
+
+// 12/7〜13：3案を日替わりで（2026-12-01 remitech「3案を毎日一つずつ使っても良いかも」）。ig-core.json の style で選ぶ
+// A hud   ：ゲーム画面みたいな現実。フィルム写真に、ゲームの表示（通知・目印・会話ウィンドウ）を青い線で重ねる。hud に短い表示の言葉
+// B mini  ：小さな世界。手作り模型を接写したミニチュアのジオラマ
+// C panel ：2コマ。上のコマ（top の文と topScene）→ 下のコマ（核心の文と visual）。あるある漫画の形
+const BRAND = 'REEL colors: deep navy #071326 to near-black #02040A, REEL Blue #1F6BFF, soft glow #5FA8FF, icy white #DCEBFF; blue dominates, at most one tiny warm light. No faces (silhouettes, hands or tiny figures seen from behind only), no readable screen UI except the HUD text given, no other brand logos, no real game franchises or characters.';
+const head = (story) => story
+  ? `${ONE_SHOT} Instagram Story image, 9:16 vertical, 1080x1920, matching that day's REEL feed post (same idea and style, framed vertically).`
+  : `${ONE_SHOT} Instagram feed post, 4:5 vertical, 1080x1350.`;
+const tail = (story) => story
+  ? `Keep the top 250px and bottom 250px free of any text or logo (Instagram UI covers them); keep text at least 8% from the sides. Bottom-right, just above the bottom 250px, small: ${LOGO} No hashtags, no extra text, no watermarks. --ar 9:16`
+  : `Keep all text and the logo inside the centered 3:4 safe area (at least 8% side margins). Bottom-right corner, small: ${LOGO} No hashtags, no extra text, no watermarks. --ar 4:5`;
+const STYLES = {
+  hud(en, core, story) {
+    const line = igText(en, core).headline.join(' ');
+    return `${head(story)} Concept: real life that looks like a game screen — a relatable gamer in-joke people send to friends. A candid 35mm film photo of a real, cozy night scene: ${core.visual}. Natural film grain, available light, real place, no 3D render. Over the photo, a minimal clean game HUD drawn in thin REEL Blue and white lines: ${core.hudPlace || 'a small notification toast near the top'} reading exactly "${core.hud}". ${story ? 'At about 30–45% of the height' : 'At the bottom'}, a simple semi-transparent navy RPG dialogue box with a thin blue border containing exactly: "${line}" in white clean sans-serif, sentence case as written, readable on a phone. ${BRAND} The HUD text and the dialogue text are the only text apart from the logo. ${tail(story)}`;
+  },
+  mini(en, core, story) {
+    const line = igText(en, core).headline.join(' ');
+    return `${head(story)} Concept: a tiny world people want to keep — save-worthy, playful, cozy. An isometric miniature diorama photographed with tilt-shift macro, like a handmade model of paper, wood and clay: ${core.visual}. Highly detailed, toy-like, soft tilt-shift blur at the edges, dark quiet night around it. ${BRAND} Headline ${story ? 'in the upper third (below the top 250px)' : 'at the top'}, on the dark sky area, exactly: "${line}" — white bold rounded sans-serif, sentence case as written, large and readable on a phone. Apart from the logo, the headline is the only text. ${tail(story)}`;
+  },
+  panel(en, core, story) {
+    const all = sentences(en), top = (core.top || []).map((i) => all[i]).filter(Boolean).join(' '), line = igText(en, core).headline.join(' ');
+    return `${head(story)} Concept: a two-panel story in a relatable meme-like format people send to friends. Two ${story ? '' : 'horizontal '}panels stacked top and bottom, separated by a thin navy gutter, in a cinematic anime-style background illustration (painterly, night, no specific artist or franchise). Top panel: ${core.topScene}; caption in the panel's top-left, exactly: "${top}". Bottom panel: ${core.visual}; caption in the panel's top-left, exactly: "${line}". The bottom panel feels a little warmer and brighter in blue light than the top. Captions in white clean sans-serif, sentence case as written, readable on a phone. ${BRAND} Apart from the logo, the two captions are the only text. ${tail(story)}`;
+  },
+};
