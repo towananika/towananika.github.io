@@ -1,82 +1,100 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow"><meta name="description" content="ソウル・京畿道・仁川の暮らしの経済的余裕を市・区単位のブロックマップで比較。実データと配色例を切り替えられます。"><title>首都圏・暮らしの経済価値</title><script>window.HB_PUBLIC=true</script><script src="../sync.js"></script><style>
-:root{--bg:#f7f8f6;--ink:#28312b;--muted:#737d76;--gray:#d3d8d4;--line:#fff}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:var(--bg)}
-main{height:100dvh;display:flex;flex-direction:column;max-width:700px;margin:auto;padding:12px 13px max(10px,env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;gap:9px;min-height:35px}header a{font-size:25px;text-decoration:none;color:inherit;line-height:1}h1{font-size:17px;letter-spacing:-.03em;margin:0;flex:1}.sub{font-size:10px;color:var(--muted);white-space:nowrap}
-.controls{display:flex;gap:7px;margin:8px 0 8px}select{flex:1;min-width:0;background:white;border:1px solid #e2e7e2;border-radius:10px;font:inherit;font-size:12px;padding:9px 5px;color:var(--ink)}
-.map{position:relative;flex:1;min-height:0;background:#eef1ed;border-radius:17px;overflow:hidden;border:1px solid #e5e9e5}
-.caption{position:absolute;top:10px;left:12px;font-size:11px;color:#76847b;z-index:1}
-.blocks{position:absolute;inset:35px 6px 6px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(17,minmax(0,1fr));gap:2px;overflow:hidden}.region{display:flex;flex-direction:column;min-height:0;flex:1}.region-title{font-size:11px;font-weight:700;color:#66746a;padding:0 2px 3px}.region-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(24px,1fr);gap:3px;flex:1}
-.area{min-width:0;border:1px solid #fff9;background:var(--gray);border-radius:6px;color:#39473e;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:600;font-size:clamp(7px,1.9vw,10px);line-height:1.25;padding:2px;cursor:pointer;box-shadow:0 1px 1px #00000008;overflow:hidden}
-.area:focus-visible{outline:3px solid #334d40;outline-offset:1px}.area.selected{outline:2px solid #344e40;outline-offset:0}
-.area small{display:block;font-size:9px;font-weight:400}
-.legend{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:9px 0 3px}.legend span{height:10px;border-radius:3px}
-.labels{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}
-.info{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 2px 2px;min-height:42px}.info strong{font-size:13px}.info span{font-size:11px;color:var(--muted);text-align:right}
-details{font-size:11px;color:var(--muted);margin-top:4px}details summary{cursor:pointer}details input{max-width:100%;margin-top:6px;font-size:11px}
-@media(min-width:600px){main{padding-top:18px;padding-bottom:18px}.area{font-size:13px}}
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="ソウル・京畿道・仁川の66地域を、距離のわりの安さ・人の元気・自分の感じでくらべる地図。"><title>首都圏の暮らしマップ</title><script>window.HB_PUBLIC=true</script><script src="../sync.js"></script><script src="area-data.js"></script><style>
+:root{--bg:#f7f8f6;--ink:#28312b;--muted:#6b766f;--gray:#d3d8d4;--card:#fff;--line:#d7e0da;--soft:#eef4ef;--map:#eef1ed;--on:#4e9068}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1f1c;--ink:#e6ece7;--muted:#a3ada6;--gray:#4a524c;--card:#252a26;--line:#38403a;--soft:#243028;--map:#222824}}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:780px;margin:auto;padding:12px 16px 40px}
+header{display:flex;align-items:center;gap:9px;min-height:35px}header a{font-size:25px;text-decoration:none;color:inherit}h1{font-size:18px;margin:0;flex:1}.sub{font-size:11px;color:var(--muted)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0 8px;padding-bottom:2px}.tabs button{flex:none;font:inherit;font-size:13px;padding:8px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.tabs button.on{background:var(--on);border-color:var(--on);color:#fff}
+.why{font-size:12px;color:var(--muted);margin:0 0 8px;min-height:2.6em}
+.map{position:relative;height:62vh;min-height:440px;background:var(--map);border-radius:10px;overflow:hidden}
+.blocks{position:absolute;inset:8px 6px 6px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(17,minmax(0,1fr));gap:2px}
+.area{min-width:0;border:1px solid #fff9;background:var(--gray);border-radius:6px;color:#2f3a33;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:600;font-size:clamp(7px,2.3vw,11px);line-height:1.15;padding:1px;cursor:pointer;overflow:hidden}
+.area.selected{outline:2px solid var(--ink)}
+.legend{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:9px 0 3px}.legend span{height:10px;border-radius:3px}.labels{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}.card h2{font-size:16px;margin:0 0 8px}.card h3{font-size:14px;margin:10px 0 6px}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.m{background:var(--soft);border-radius:8px;padding:8px}.m b{display:block;font-size:16px}.m small{font-size:11px;color:var(--muted)}
+.dots{letter-spacing:2px;color:var(--on)}.note{font-size:12px;color:var(--muted)}
+.row{display:flex;align-items:center;gap:6px;margin:6px 0;font-size:13px}.row>span{width:6.8em;flex:none;font-size:12px;white-space:nowrap}.row button{flex:1;padding:7px 0;font:inherit;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink)}.row button.on{background:var(--on);color:#fff;border-color:var(--on)}.row input{width:5em;font:inherit;padding:6px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink)}
+.rank{padding-left:1.4em;margin:6px 0;font-size:13px}.rank li{margin:4px 0}.rank button{font:inherit;border:0;background:none;color:var(--on);padding:0;text-decoration:underline;cursor:pointer}
+details{font-size:12px;color:var(--muted);margin-top:12px}summary{cursor:pointer}a{color:var(--on)}ul.src{padding-left:1.2em}
 </style></head><body><main>
-<style>html,body{height:auto;min-height:100%;overflow:auto;letter-spacing:0}main{height:auto;min-height:100dvh;max-width:780px}h1{letter-spacing:0}.map{flex:none;height:62vh;min-height:460px;border-radius:8px}select{border-radius:6px}.area{font-size:10px}.search-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:10px}.search-tools input{min-width:0;border:1px solid #c8d3cc;padding:10px;border-radius:6px;font:inherit;font-size:14px}.search-tools select{font-size:13px}.area.filtered{opacity:.15;pointer-events:none}.labels{font-size:12px}.property-info{border-top:1px solid #d7e0da;padding:16px 0;font-size:14px}.property-info h2{font-size:17px}.property-info p{margin:8px 0}.property-info a{color:#266554}.property-info button{font:inherit;border:1px solid #b9cabe;border-radius:5px;background:white;padding:8px}.feel{margin:12px 0;padding:12px;border:1px solid #d7e0da;border-radius:8px;background:white}.feel h3{font-size:14px;margin:0 0 6px}.feel .row{display:flex;align-items:center;gap:6px;margin:6px 0;font-size:13px}.feel .row>span{width:6.8em;flex:none;font-size:12px;white-space:nowrap}.feel .row button{flex:1;padding:7px 0}.feel .row button.on{background:#4e9068;color:white;border-color:#4e9068}.feel input{width:5em;font:inherit;padding:6px;border:1px solid #b9cabe;border-radius:5px}.tip{font-size:13px;background:#eef4ef;border-radius:8px;padding:10px 12px;margin:10px 0 0}.comparison{overflow-x:auto;font-size:13px}.comparison table{border-collapse:collapse;min-width:100%;white-space:nowrap}.comparison td,.comparison th{padding:9px;border-bottom:1px solid #d7e0da;text-align:left}.comparison button{font:inherit}#fileStatus{font-size:12px}.caption{font-size:11px}.info{min-height:60px}@media(min-width:600px){.area{font-size:12px}}</style>
-<header><a href="../" aria-label="戻る">‹</a><h1>首都圏の経済価値</h1><span class="sub">模式マップ</span></header>
-<div class="controls"><select id="metric" aria-label="評価項目"><option value="feel">わたしの住みごこち</option><option value="sale">売買の成約価格</option><option value="deposit">チョンセ保証金</option><option value="monthly">毎月の住居費</option><option value="land">公示地価（購入価格とは別）</option></select><select id="office" aria-label="通勤先" hidden><option value="central">光化門・市庁へ</option><option value="gangnam">江南へ</option><option value="yeouido">汝矣島へ</option><option value="gasan">加山へ</option></select><select id="mode" aria-label="色の表示"><option value="real">出典付きデータのみ</option></select></div>
-<div class="search-tools"><input id="area-search" type="search" aria-label="地域を検索" placeholder="地域を検索"><select id="region-filter" aria-label="地方"><option value="">全域</option><option>ソウル特別市</option><option>京畿道</option><option>仁川広域市</option></select></div>
-<div class="map"><div class="caption">模式図・色は検証済みデータのみ（現在は未集計）</div><div class="blocks" id="blocks"></div></div>
-<div class="legend"><span style="background:#bf5b58"></span><span style="background:#e5a17a"></span><span style="background:#e7d9aa"></span><span style="background:#a7cba8"></span><span style="background:#4e9068"></span><span style="background:#d3d8d4"></span></div>
-<div class="labels"><span id="scale-high">価格が高い</span><span id="scale-low">価格が低い</span><span>灰色：データなし</span></div>
-<div class="info"><strong id="name">地域をタップ</strong><span id="detail">未評価は灰色・地価の実データを待っています</span></div>
-<p class="tip">☀️ 安い土地はソウルから遠い。でも<b>日当たり・人の元気・明るさ</b>は値段に出ない。<b>遠くても明るく元気な所</b>が、いちばんのお得かもしれない。地域を選んで、行って感じたことを3段階でつけよう。</p><section class="property-info"><div class="feel" id="feel" hidden></div><p id="property-facts">地域を選ぶと、売買・保証金・月額費用を分けて表示します。</p><p id="property-source"></p><button id="compare-area" type="button" disabled>比較に追加（最大3地域）</button><p><a href="https://rt.molit.go.kr/" target="_blank" rel="noopener">国土交通部の実取引価格 ↗</a> · <a href="https://www.realtyprice.kr/" target="_blank" rel="noopener">公示価格 ↗</a></p><p>掲載・希望価格と成約価格は別です。安さだけで住みやすさや投資価値は判定しません。月額費用は家賃・管理費・利息を含む登録値で比較します。</p></section><div class="comparison" id="area-comparison"></div>
-<details><summary>データを読み込む・地図について</summary><div>2026年1月1日基準の住宅用地の個別公示地価（ウォン/㎡）を使用。用途・基準年を統一し、洞ごとの中央値から市区郡へ集計します。実際の購入費・家賃とは異なります。総合余裕は地価だけで確定せず、移動費・通勤時間の機会費用・健康環境の検証が必要です。出典・基準日・用途が不明な地域は灰色です。JSON形式：{"areas":[{"name":"ソウル特別市 麻浦区","land":4500000,"year":2026,"land_use":"residential","source":"https://realtyprice.kr/","sample_count":100}]}。「実データのみ」では数値がない地域は灰色のまま。数値は利用者のデータのみで、架空の値は使いません。地価はウォン/㎡。比較基準は暫定値です。</div><input type="file" id="file" accept=".json,application/json"><div id="fileStatus"></div></details>
-<details><summary>売買・保証金・月額データの形式</summary><p>個人の予算ではなく、地域の出典付き集計値を読み込めます。売買・保証金は成約データのみ。住宅種別・面積・基準日をそろえてください。月額は家賃・管理費・利息を含めた値。読み込んだデータはこの画面を閉じると消えます。</p><code>{"areas":[{"name":"ソウル特別市 麻浦区","sale":900000000,"deposit":500000000,"monthly":1400000,"as_of":"2026-10-01","property_type":"apartment","area_m2":59,"price_kind":"transaction","source":"https://rt.molit.go.kr/"}]}</code><p>上の数字は形式説明用の架空の例です。地図には自動登録しません。</p></details>
+<header><a href="./" aria-label="戻る">‹</a><h1>首都圏の暮らしマップ</h1><span class="sub">66地域</span></header>
+<div class="tabs" id="tabs"></div>
+<p class="why" id="why"></p>
+<div class="map"><div class="blocks" id="blocks"></div></div>
+<div class="legend"><span style="background:#bf5b58"></span><span style="background:#e5a17a"></span><span style="background:#e7d9aa"></span><span style="background:#a7cba8"></span><span style="background:#4e9068"></span></div>
+<div class="labels"><span id="lo"></span><span>灰色：データなし</span><span id="hi"></span></div>
+<section class="card" id="detail"><h2>地域をタップ</h2><p class="note">数字と、行って感じたこと（日当たり・人の元気・夜の明るさ）を合わせて見ます。</p></section>
+<section class="card"><h2>いまのおすすめ5</h2><ol class="rank" id="rank"></ol><p class="note">データ（距離のわりの安さ・人の元気）と、あなたの感じ（つけた地域だけ）の平均。感じをつけるほど自分向けになります。</p></section>
+<section class="card"><h2>☀️ 日当たりは自分の目で</h2><p class="note">日当たりは同じ区の中でも建物ごとに大きく違うので、地域の数字では出せません。見に行くときはここを見ます（一般的な目安）。</p><ul class="rank"><li>窓が南向きか（南東・南西もよい）</li><li>前の建物・山との間があいているか（低い階ほど影に入りやすい）</li><li>山や丘の北側の斜面、谷の底は暗くなりやすい</li><li>冬の昼（11〜14時）に行って、部屋に日が入るか見る</li><li>夜に歩いて、街灯・お店の明かり・人通りを見る</li></ul></section>
+<details><summary>数字の根拠と計算のしかた</summary>
+<ul class="src">
+<li><b>値段</b>：84㎡（よくある3LDK）アパートの2026年1〜11月の売買の平均。国土交通部の実取引を集計した表（<a href="https://dejangapt.co.kr/price-map/" target="_blank" rel="noopener">大将アパート・全国平均売買価格地図</a>、元データは <a href="https://rt.molit.go.kr/" target="_blank" rel="noopener">国土交通部 実取引価格</a>）。区がある市は区の取引数で重みづけ。仁川の区は表にないため、<a href="https://realestate.mjyruncoco.com/province/incheon" target="_blank" rel="noopener">実取引の月平均（広さ混合）</a>×仁川全体の比率で推定（「推定」と表示）。</li>
+<li><b>車の時間</b>：ソウル市庁から各区・市・郡の役所まで、道路地図（OpenStreetMap／OSRM）で計算。<b>渋滞なし</b>の時間なので、朝夕は1.5〜2倍くらいを見込む。</li>
+<li><b>距離のわりの安さ（コスパ）</b>：66地域の「値段」と「車の時間」から、近さに見合う標準の値段の線を引いた（車で10分遠くなるごとに約26%安くなる）。その線より何%安いか高いか。</li>
+<li><b>人の元気</b>：<a href="https://jumin.mois.go.kr/" target="_blank" rel="noopener">行政安全部 住民登録人口統計</a>の2021年10月→2026年10月の人口の増え方と、2026年10月の平均年齢。人が増えていて、若いほど高い。</li>
+<li><b>おすすめ</b>：コスパと人の元気を5段階にして平均。あなたが感じをつけた地域は、その点（日当たり・人の元気・明るさ）も同じ重さで入る。</li>
+</ul><p>2026年12月1日に集計。地域の平均なので、同じ区の中の差（駅の近く・坂・建物の向き）は出ません。</p></details>
 </main><script>
 (function(){
-var groups=[{"title":"ソウル特別市","areas":[{"name":"ソウル特別市 鍾路区","label":"鍾路区"},{"name":"ソウル特別市 中区","label":"中区"},{"name":"ソウル特別市 龍山区","label":"龍山区"},{"name":"ソウル特別市 城東区","label":"城東区"},{"name":"ソウル特別市 広津区","label":"広津区"},{"name":"ソウル特別市 東大門区","label":"東大門区"},{"name":"ソウル特別市 中浪区","label":"中浪区"},{"name":"ソウル特別市 城北区","label":"城北区"},{"name":"ソウル特別市 江北区","label":"江北区"},{"name":"ソウル特別市 道峰区","label":"道峰区"},{"name":"ソウル特別市 蘆原区","label":"蘆原区"},{"name":"ソウル特別市 恩平区","label":"恩平区"},{"name":"ソウル特別市 西大門区","label":"西大門区"},{"name":"ソウル特別市 麻浦区","label":"麻浦区"},{"name":"ソウル特別市 陽川区","label":"陽川区"},{"name":"ソウル特別市 江西区","label":"江西区"},{"name":"ソウル特別市 九老区","label":"九老区"},{"name":"ソウル特別市 衿川区","label":"衿川区"},{"name":"ソウル特別市 永登浦区","label":"永登浦区"},{"name":"ソウル特別市 銅雀区","label":"銅雀区"},{"name":"ソウル特別市 冠岳区","label":"冠岳区"},{"name":"ソウル特別市 瑞草区","label":"瑞草区"},{"name":"ソウル特別市 江南区","label":"江南区"},{"name":"ソウル特別市 松坡区","label":"松坡区"},{"name":"ソウル特別市 江東区","label":"江東区"}]},{"title":"京畿道","areas":[{"name":"京畿道 水原市","label":"水原市"},{"name":"京畿道 城南市","label":"城南市"},{"name":"京畿道 高陽市","label":"高陽市"},{"name":"京畿道 龍仁市","label":"龍仁市"},{"name":"京畿道 富川市","label":"富川市"},{"name":"京畿道 安山市","label":"安山市"},{"name":"京畿道 安養市","label":"安養市"},{"name":"京畿道 南楊州市","label":"南楊州市"},{"name":"京畿道 華城市","label":"華城市"},{"name":"京畿道 平沢市","label":"平沢市"},{"name":"京畿道 議政府市","label":"議政府市"},{"name":"京畿道 始興市","label":"始興市"},{"name":"京畿道 坡州市","label":"坡州市"},{"name":"京畿道 光明市","label":"光明市"},{"name":"京畿道 金浦市","label":"金浦市"},{"name":"京畿道 軍浦市","label":"軍浦市"},{"name":"京畿道 広州市","label":"広州市"},{"name":"京畿道 利川市","label":"利川市"},{"name":"京畿道 楊州市","label":"楊州市"},{"name":"京畿道 烏山市","label":"烏山市"},{"name":"京畿道 九里市","label":"九里市"},{"name":"京畿道 安城市","label":"安城市"},{"name":"京畿道 抱川市","label":"抱川市"},{"name":"京畿道 義王市","label":"義王市"},{"name":"京畿道 河南市","label":"河南市"},{"name":"京畿道 驪州市","label":"驪州市"},{"name":"京畿道 東豆川市","label":"東豆川市"},{"name":"京畿道 果川市","label":"果川市"},{"name":"京畿道 加平郡","label":"加平郡"},{"name":"京畿道 楊平郡","label":"楊平郡"},{"name":"京畿道 漣川郡","label":"漣川郡"}]},{"title":"仁川広域市","areas":[{"name":"仁川広域市 中区","label":"中区"},{"name":"仁川広域市 東区","label":"東区"},{"name":"仁川広域市 弥鄒忽区","label":"弥鄒忽区"},{"name":"仁川広域市 延寿区","label":"延寿区"},{"name":"仁川広域市 南洞区","label":"南洞区"},{"name":"仁川広域市 富平区","label":"富平区"},{"name":"仁川広域市 桂陽区","label":"桂陽区"},{"name":"仁川広域市 西区","label":"西区"},{"name":"仁川広域市 江華郡","label":"江華郡"},{"name":"仁川広域市 甕津郡","label":"甕津郡"}]}];
-var colors=['#bf5b58','#e5a17a','#e7d9aa','#a7cba8','#4e9068'],data={};
-var grid=document.getElementById('blocks'),metric=document.getElementById('metric'),office=document.getElementById('office');
-var thresholds={sale:[-2000000000,-1200000000,-700000000,-400000000],deposit:[-1000000000,-700000000,-400000000,-200000000],monthly:[-2500000,-1800000,-1200000,-700000],land:[-10000000,-5000000,-2500000,-1000000]};
-var selected=null,compared=[];
-function sourceUrl(item){try{var url=new URL(item.source);return url.protocol==='https:'?url.href:null;}catch(e){return null;}}
-function hasValue(item,key){if(!sourceUrl(item)||!Number.isFinite(item[key])||item[key]<0)return false;if(key==='land')return item.year===2026&&item.land_use==='residential'&&item.sample_count>0;return /^\d{4}-\d{2}-\d{2}$/.test(item.as_of||'')&&Number.isFinite(Date.parse(item.as_of))&&item.area_m2>0&&!!item.property_type&&(key==='monthly'||item.price_kind==='transaction');}
-function amount(item,key){return hasValue(item,key)?Math.round(item[key]).toLocaleString('ja-JP')+'ウォン'+(key==='monthly'?'/月':key==='land'?'/㎡':''):'データなし';}
-var FK="hibiki-area-feel-v1",feel={};try{feel=JSON.parse(localStorage.getItem(FK))||{}}catch(e){}
-function saveFeel(){try{localStorage.setItem(FK,JSON.stringify(feel))}catch(e){}}
-function feelScore(f){return f&&f.sun&&f.people&&f.light?f.sun+f.people+f.light:0}
-function feelText(f){var s=feelScore(f);if(!s)return "まだ記録なし";var t="住みごこち "+s+"/9";if(f.car)t+=" · 車でソウル中心まで"+f.car+"分";if(s>=8&&f.car>=40)t+=" · ⭐遠くても明るい";return t}
-function drawFeel(area){var box=document.getElementById("feel");box.hidden=!area;box.replaceChildren();if(!area)return;var f=feel[area]||{},h=document.createElement("h3");h.textContent="わたしの感じ（"+feelText(f)+"）";box.append(h);[["sun","☀️ 日当たり",["暗い","ふつう","よい"]],["people","👥 人の元気",["さびしい","ふつう","元気"]],["light","🌙 夜の明るさ",["暗い","ふつう","明るい"]]].forEach(function(q){var row=document.createElement("div");row.className="row";var l=document.createElement("span");l.textContent=q[1];row.append(l);q[2].forEach(function(w,i){var b=document.createElement("button");b.type="button";b.textContent=w;if(f[q[0]]===i+1)b.className="on";b.onclick=function(){feel[area]=Object.assign({},feel[area],{[q[0]]:i+1});saveFeel();render();};row.append(b)});box.append(row)});var row=document.createElement("div");row.className="row";var l=document.createElement("span");l.textContent="🚗 車で";var inp=document.createElement("input");inp.type="number";inp.min=0;inp.max=300;inp.inputMode="numeric";inp.value=f.car||"";inp.onchange=function(){var v=Math.round(+inp.value);feel[area]=Object.assign({},feel[area],{car:v>0?v:undefined});saveFeel();render();};row.append(l,inp,document.createTextNode("分（ソウル中心まで）"));box.append(row);}
-function selection(){var area=selected,item=data[area]||{};document.getElementById('compare-area').disabled=!area||compared.includes(area)||compared.length>=3;drawFeel(area);if(!area)return;document.getElementById('name').textContent=area;document.getElementById('detail').textContent=metric.value==='feel'?feelText(feel[area]):amount(item,metric.value);document.getElementById('property-facts').textContent='売買成約：'+amount(item,'sale')+' ／ チョンセ：'+amount(item,'deposit')+' ／ 月額：'+amount(item,'monthly')+(item.area_m2?' ／ '+item.area_m2+'㎡':'');var root=document.getElementById('property-source');root.replaceChildren();var url=sourceUrl(item);if(url){var link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.textContent='出典を開く';root.append(document.createTextNode('基準日：'+(item.as_of||item.year||'未確認')+' · '),link);}else root.textContent='出典・条件付きの地域データは未登録です。';}
-function compare(){var root=document.getElementById('area-comparison');root.replaceChildren();if(!compared.length)return;var table=document.createElement('table'),head=document.createElement('tr');['地域','売買成約','保証金','毎月の費用',''].forEach(function(value){var th=document.createElement('th');th.textContent=value;head.append(th)});table.append(head);compared.forEach(function(name){var item=data[name]||{},tr=document.createElement('tr');[name,amount(item,'sale'),amount(item,'deposit'),amount(item,'monthly')].forEach(function(value){var td=document.createElement('td');td.textContent=value;tr.append(td)});var td=document.createElement('td'),button=document.createElement('button');button.type='button';button.textContent='×';button.setAttribute('aria-label',name+'を比較から外す');button.onclick=function(){compared=compared.filter(function(value){return value!==name});compare();selection();};td.append(button);tr.append(td);table.append(tr)});root.append(table);var note=document.createElement('p');note.textContent='面積・住宅種別・基準日が違う地域は、同条件の価格比較ではありません。';root.append(note);}
-document.getElementById('compare-area').onclick=function(){if(selected&&!compared.includes(selected)&&compared.length<3){compared.push(selected);compare();selection();}};
-/* Schematic cartogram: cells approximate metro area shape, not boundaries. */
+var D=(window.AREA_DATA||{areas:{}}).areas,colors=['#bf5b58','#e5a17a','#e7d9aa','#a7cba8','#4e9068'];
 var positions={
 'ソウル特別市':['鍾路区','中区','龍山区','城東区','広津区','東大門区','中浪区','城北区','江北区','道峰区','蘆原区','恩平区','西大門区','麻浦区','陽川区','江西区','九老区','衿川区','永登浦区','銅雀区','冠岳区','瑞草区','江南区','松坡区','江東区'],
 '京畿道':['水原市','城南市','高陽市','龍仁市','富川市','安山市','安養市','南楊州市','華城市','平沢市','議政府市','始興市','坡州市','光明市','金浦市','軍浦市','広州市','利川市','楊州市','烏山市','九里市','安城市','抱川市','義王市','河南市','驪州市','東豆川市','果川市','加平郡','楊平郡','漣川郡'],
 '仁川広域市':['中区','東区','弥鄒忽区','延寿区','南洞区','富平区','桂陽区','西区','江華郡','甕津郡']
 };
-/* Each tuple is [column,row], hand-placed for a recognizable rough Seoul metro silhouette. */
 var coords={
 'ソウル特別市':[[7,7],[7,8],[7,9],[8,8],[9,8],[8,7],[10,7],[8,6],[8,5],[9,4],[10,5],[5,6],[6,7],[5,8],[4,9],[3,8],[4,10],[5,11],[5,9],[6,10],[6,11],[7,11],[8,10],[9,10],[10,9]],
 '京畿道':[[6,13],[9,12],[4,5],[9,14],[3,10],[4,14],[6,12],[11,6],[5,16],[6,17],[8,3],[3,13],[3,3],[5,12],[2,6],[5,13],[11,12],[11,15],[6,4],[6,15],[10,8],[8,16],[11,3],[7,13],[10,10],[12,15],[7,2],[8,12],[12,4],[12,9],[6,1]],
 '仁川広域市':[[1,9],[2,9],[2,10],[2,11],[3,11],[3,9],[3,7],[2,8],[1,5],[1,13]]
 };
-var mode=document.getElementById('mode');
+var FK="hibiki-area-feel-v1",feel={};try{feel=JSON.parse(localStorage.getItem(FK))||{}}catch(e){}
+function saveFeel(){try{localStorage.setItem(FK,JSON.stringify(feel))}catch(e){}}
+function feelSum(f){return f&&f.sun&&f.people&&f.light?f.sun+f.people+f.light:0}
+function lv(v,cuts){var n=0;cuts.forEach(function(c){if(v>=c)n++});return n}
+var M={
+ best:{t:"おすすめ",why:"距離のわりに安い × 人が元気、そこにあなたの感じを足した点。緑ほどおすすめ。",lo:"いまいち",hi:"おすすめ"},
+ cp:{t:"距離のわりに安い",why:"ソウルからの近さに見合う標準の値段より、どれだけ安いか。緑は「遠さのわりに安い」。",lo:"割高",hi:"割安"},
+ life:{t:"人の元気",why:"5年で人が増えたか、平均年齢が若いか（住民登録）。緑ほど人が集まっていて若い。",lo:"減って高齢",hi:"増えて若い"},
+ car:{t:"車の時間",why:"ソウル市庁から役所まで、渋滞なしの車の時間。緑ほど近い。",lo:"遠い",hi:"近い"},
+ price:{t:"値段",why:"84㎡アパートの2026年の売買の平均。緑ほど安い。",lo:"高い",hi:"安い"},
+ feel:{t:"わたしの感じ",why:"あなたが行って感じた日当たり・人の元気・夜の明るさ。地域をタップしてつける。",lo:"暗い・さびしい",hi:"明るい・元気"}
+};
+function lifeScore(d){if(d.g5==null||d.age==null)return null;return d.g5/4-(d.age-45)/2}
+function level(key,name){var d=D[name]||{};
+ if(key==='cp')return d.cp==null?null:4-lv(d.cp,[-35,-15,10,40]);
+ if(key==='life'){var s=lifeScore(d);return s==null?null:lv(s,[-1.6,-0.9,-0.2,1])}
+ if(key==='car')return d.car==null?null:4-lv(d.car,[16,26,40,55]);
+ if(key==='price')return d.p84==null?null:4-lv(d.p84,[35000,55000,80000,130000]);
+ if(key==='feel'){var s=feelSum(feel[name]);return s?[0,0,0,0,0,1,2,3,4,4][s]:null}
+ var c=level('cp',name),l=level('life',name),f=level('feel',name),a=(c!=null&&l!=null?[c,l]:[]).concat(f!=null?[f]:[]);
+ return a.length?Math.round(a.reduce(function(p,c){return p+c},0)/a.length*10)/10:null}
+var key='best',selected=null;try{key=localStorage.getItem('hibiki-area-tab')||'best'}catch(e){}if(!M[key])key='best';
+var tabs=document.getElementById('tabs');Object.keys(M).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=M[k].t;b.dataset.k=k;b.onclick=function(){key=k;try{localStorage.setItem('hibiki-area-tab',k)}catch(e){}render()};tabs.append(b)});
+function man(v){return v>=10000?(Math.round(v/1000)/10)+'億':Math.round(v/100)/100+'億'}
+function dots(n){if(n==null)return '—';n=Math.round(n);return '●'.repeat(n+1)+'○'.repeat(4-n)}
 function render(){
-grid.textContent='';
-groups.forEach(function(g){
-g.areas.forEach(function(a,i){
-var pos=coords[g.title][i],b=document.createElement('button');
-b.type='button';b.className='area';b.textContent=a.label.replace(/区$|市$|郡$/,'');
-b.title=a.name;b.style.gridColumn=pos[0];b.style.gridRow=pos[1];
-var item=data[a.name]||{},key=metric.value==='commute'&&item['commute_'+office.value]!=null?'commute_'+office.value:metric.value;
-if(metric.value==='feel'){var sc=feelScore(feel[a.name]);if(sc)b.style.background=colors[[0,0,0,0,0,1,2,3,4,4][sc]];if(sc>=8&&feel[a.name].car>=40)b.textContent='⭐'+b.textContent;}else{var v=item[key],ok=hasValue(item,key);if(ok)v=-v;
-if(ok){var n=thresholds[metric.value].filter(function(t){return v>=t}).length;b.style.background=colors[n];}}
-b.classList.toggle('selected',selected===a.name);var query=document.getElementById('area-search').value.trim(),region=document.getElementById('region-filter').value;b.classList.toggle('filtered',!!((query&&!a.name.includes(query))||(region&&g.title!==region)));b.disabled=b.classList.contains('filtered');b.addEventListener('click',function(){selected=a.name;render();});
-grid.appendChild(b);
-});
-});
-var fm=metric.value==='feel';document.getElementById('scale-high').textContent=fm?'暗い・さびしい':'価格が高い';document.getElementById('scale-low').textContent=fm?'明るい・元気（⭐遠くても）':'価格が低い';document.getElementById('detail').textContent=fm?'地域をタップして記録':'出典・条件が不足する地域は灰色';document.querySelector('.caption').textContent=fm?'模式図 · あなたが行って感じたこと · 灰色は未記録':'模式図 · 価格帯は暫定基準 · 灰色はデータなし';selection();compare();
+ [].forEach.call(tabs.children,function(b){b.classList.toggle('on',b.dataset.k===key)});
+ document.getElementById('why').textContent=M[key].why;document.getElementById('lo').textContent=M[key].lo;document.getElementById('hi').textContent=M[key].hi;
+ var grid=document.getElementById('blocks');grid.textContent='';
+ Object.keys(positions).forEach(function(sd){positions[sd].forEach(function(lb,i){var name=sd+' '+lb,p=coords[sd][i],b=document.createElement('button'),v=level(key,name);
+  b.type='button';b.className='area';b.textContent=lb.replace(/区$|市$|郡$/,'');b.title=name;b.style.gridColumn=p[0];b.style.gridRow=p[1];
+  if(v!=null)b.style.background=colors[Math.round(v)];var f=feel[name];if(feelSum(f)>=8&&(D[name]||{}).car>=40)b.textContent='⭐'+b.textContent;
+  b.classList.toggle('selected',selected===name);b.onclick=function(){selected=name;render();document.getElementById('detail').scrollIntoView({behavior:'smooth',block:'nearest'})};grid.append(b)})});
+ detail();rank();
 }
-metric.addEventListener('change',render);office.addEventListener('change',render);mode.addEventListener('change',render);
-document.getElementById('area-search').oninput=render;document.getElementById('region-filter').onchange=render;
-document.getElementById('file').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;if(f.size>1000000){document.getElementById('fileStatus').textContent='1MB以下のファイルを選んでください';return;}f.text().then(function(t){var j=JSON.parse(t);if(!Array.isArray(j.areas))throw Error();var next={};j.areas.forEach(function(x){if(x&&typeof x.name==='string')next[x.name]=x;});data=next;render();document.getElementById('fileStatus').textContent='読み込み済み：'+Object.keys(data).length+'地域';}).catch(function(){document.getElementById('fileStatus').textContent='JSONを読み込めませんでした';});});
+function rank(){var all=[];Object.keys(positions).forEach(function(sd){positions[sd].forEach(function(lb){var n=sd+' '+lb,v=level('best',n);if(v!=null)all.push([n,v])})});
+ all.sort(function(a,b){return b[1]-a[1]||((D[a[0]].car||99)-(D[b[0]].car||99))});var ol=document.getElementById('rank');ol.textContent='';
+ all.slice(0,5).forEach(function(x){var li=document.createElement('li'),b=document.createElement('button'),d=D[x[0]];b.type='button';b.textContent=x[0].replace(/^\S+ /,'');b.onclick=function(){selected=x[0];render();document.getElementById('detail').scrollIntoView({behavior:'smooth'})};li.append(b,document.createTextNode('（'+x[0].split(' ')[0].replace('特別市','').replace('広域市','')+'）車'+(d.car!=null?d.car+'分':'—')+' · '+(d.p84?man(d.p84):'—')+(d.cp!=null?' · 標準より'+(d.cp<0?Math.abs(d.cp)+'%安い':d.cp+'%高い'):'')));ol.append(li)})}
+function detail(){var box=document.getElementById('detail');if(!selected)return;var d=D[selected]||{},f=feel[selected]||{};box.textContent='';
+ var h=document.createElement('h2');h.textContent=selected.replace(' ','　');box.append(h);
+ var g=document.createElement('div');g.className='meters';
+ [['おすすめ',dots(level('best',selected)),''],['距離のわりに安い',dots(level('cp',selected)),d.cp==null?'':'標準より'+(d.cp<0?Math.abs(d.cp)+'%安い':d.cp+'%高い')],['🚗 車（渋滞なし）',d.car!=null?d.car+'分':'—',d.km?d.km+'km':''],['🏠 84㎡の値段',d.p84?man(d.p84)+(d.est?'（推定）':''):'—',d.exp?'近さの標準 '+man(d.exp):''],['👥 人の増え方',d.g5!=null?(d.g5>0?'+':'')+d.g5+'%':'—','5年間・人口'+(d.pop?Math.round(d.pop/1000)/10+'万人':'')],['🎂 平均年齢',d.age!=null?d.age+'歳':'—','首都圏はおよそ45歳']].forEach(function(x){var m=document.createElement('div');m.className='m';m.innerHTML='<small></small><b></b><small></small>';m.children[0].textContent=x[0];m.children[1].textContent=x[1];m.children[2].textContent=x[2];g.append(m)});box.append(g);
+ if(d.note){var n=document.createElement('p');n.className='note';n.textContent='※ '+d.note;box.append(n)}
+ var h3=document.createElement('h3');h3.textContent='わたしの感じ'+(feelSum(f)?'（'+feelSum(f)+'/9）':'（まだ）');box.append(h3);
+ [["sun","☀️ 日当たり",["暗い","ふつう","よい"]],["people","👥 人の元気",["さびしい","ふつう","元気"]],["light","🌙 夜の明るさ",["暗い","ふつう","明るい"]]].forEach(function(q){var row=document.createElement('div');row.className='row';var l=document.createElement('span');l.textContent=q[1];row.append(l);q[2].forEach(function(w,i){var b=document.createElement('button');b.type='button';b.textContent=w;if(f[q[0]]===i+1)b.className='on';b.onclick=function(){var o=Object.assign({},feel[selected]);o[q[0]]=o[q[0]]===i+1?undefined:i+1;feel[selected]=o;saveFeel();render()};row.append(b)});box.append(row)});
+ var memo=document.createElement('div');memo.className='row';var ml=document.createElement('span');ml.textContent='📝 メモ';var mi=document.createElement('input');mi.style.flex='1';mi.style.width='auto';mi.placeholder='例：駅前は明るい、坂が多い';mi.value=f.memo||'';mi.onchange=function(){var o=Object.assign({},feel[selected]);o.memo=mi.value.trim()||undefined;feel[selected]=o;saveFeel()};memo.append(ml,mi);box.append(memo);
+}
 render();
 })();
 </script></body></html>
