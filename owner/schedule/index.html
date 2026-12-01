@@ -94,6 +94,13 @@ button.d{padding:0;font-family:inherit;cursor:pointer;background:none;transition
 button.d:hover{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
 button.d.ok:hover{background:color-mix(in srgb,var(--ok) 34%,transparent)}
 button.d:active{transform:scale(.9)}
+/* ほかの人が担当する行（例：NACHA の IG 動画はウニョン）。予定なし・まだ と見分けるため、担当者の頭文字を出し、点線の紫で囲む（2026-12-01 remitech指定） */
+.d.oth{border:1.5px dashed var(--oth);color:var(--oth);font-weight:700;font-size:11px}
+.d.oth.ok{border-style:solid;background:color-mix(in srgb,var(--oth) 20%,transparent)}
+.rowh .tag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.6;color:var(--oth);border:1px solid var(--oth)}
+:root{--oth:#7B5EA7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--oth:#B9A2DD}}
+:root[data-theme="dark"]{--oth:#B9A2DD}
 button.d[aria-busy="true"]{opacity:.5;pointer-events:none}
 .codebox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px}
 .codebox input{font:15px var(--f);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:12em}
@@ -133,7 +140,7 @@ button.d[aria-busy="true"]{opacity:.5;pointer-events:none}
     <p class="note" id="note"></p>
     <form class="codebox" id="codebox" hidden><span>予約完了を押すには、ハブと同じ編集用パスワードが要ります（この端末で一度だけ）。</span><input id="code" type="password" autocomplete="current-password" placeholder="編集用パスワード"><button>保存</button></form>
     <p class="out" id="out" aria-live="polite"></p>
-    <div class="legend"><span><i class="d ok">✓</i>予約済み</span><span><i class="d"></i>まだ（押すと予約済み）</span><span><i class="d skip">休</i>投稿しない</span><span><i class="d off"></i>予定なし</span><span>ⓘ 行見出しに手順メモあり</span></div>
+    <div class="legend"><span><i class="d ok">✓</i>予約済み</span><span><i class="d"></i>まだ（押すと予約済み）</span><span><i class="d skip">休</i>投稿しない</span><span><i class="d off"></i>予定なし</span><span><i class="d oth">ウ</i>ほかの人の担当（頭文字）</span><span>ⓘ 行見出しに手順メモあり</span></div>
     <div class="board" id="board"><table id="tbl"></table></div>
   </div>
 </main>
@@ -220,9 +227,10 @@ function render(scroll) {
     if (only && c.id !== only) continue;
     const rows = rowsOf(c.id); if (!rows.length) continue;
     let plan = 0, ok = 0; const body = rows.map((r, ri) => {
-      const cells = dates.map((d) => { const s = state(c.id, r, d); if (s !== 'off' && s !== 'skip') { plan++; if (s !== 'todo') ok++; } return `<td class="${d === today ? 'today' : ''}" title="${esc(c.name)} ${esc(r.label || '')} ${+d.slice(5, 7)}/${+d.slice(8)}：${{ ok: '予約済み', todo: 'まだ', skip: '投稿しない', off: '予定なし' }[s]}">${s === 'todo' || (s === 'ok' && hubOk && state(c.id, r, d, { hubOnly: true }) === 'ok') ? `<button type="button" class="d ${s === 'ok' ? 'ok' : ''}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(r.label || '')} ${+d.slice(5, 7)}/${+d.slice(8)} を${s === 'ok' ? 'まだに戻す' : '予約完了にする'}">${s === 'ok' ? '✓' : ''}</button>` : `<i class="d ${s === 'todo' ? '' : s}">${s === 'ok' ? '✓' : s === 'skip' ? '休' : ''}</i>`}</td>`; }).join('');
+      const own = OWNER[c.id + '|' + r.label] || '';
+      const cells = dates.map((d) => { const s = state(c.id, r, d); if (s !== 'off' && s !== 'skip') { plan++; if (s !== 'todo') ok++; } return `<td class="${d === today ? 'today' : ''}" title="${esc(c.name)} ${esc(r.label || '')} ${+d.slice(5, 7)}/${+d.slice(8)}：${{ ok: '予約済み', todo: 'まだ', skip: '投稿しない', off: '予定なし' }[s]}">${s === 'todo' || (s === 'ok' && hubOk && state(c.id, r, d, { hubOnly: true }) === 'ok') ? `<button type="button" class="d ${s === 'ok' ? 'ok' : ''}${own ? ' oth' : ''}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(r.label || '')} ${+d.slice(5, 7)}/${+d.slice(8)} を${s === 'ok' ? 'まだに戻す' : '予約完了にする'}">${s === 'ok' ? '✓' : own ? esc(own[0]) : ''}</button>` : `<i class="d ${s === 'todo' ? '' : s}">${s === 'ok' ? '✓' : s === 'skip' ? '休' : ''}</i>`}</td>`; }).join('');
       const pf = (r.platforms || ['X']).map((x) => PF[x] || x).join('・');
-      const who = OWNER[c.id + '|' + r.label] ? ` · 担当 ${esc(OWNER[c.id + '|' + r.label])}` : '';
+      const who = own ? `<span class="tag">担当 ${esc(own)}</span>` : '';
       const label = r.label && !r.label.startsWith(pf) ? `${pf}<small>${esc(r.label)}${r.time ? ' ' + r.time : ''}${who}</small>` : `${esc(r.label || pf)}<small>${r.time || ''}${who}</small>`;
       const tip = TIP[c.id + '|' + r.label];
       return `<th class="rowh" scope="row"${tip ? ` title="${esc(tip)}"` : ''}>${label}${tip ? ' <small>ⓘ</small>' : ''}</th>${cells}</tr>`;
@@ -233,7 +241,7 @@ function render(scroll) {
   $('tbl').innerHTML = html + '</tbody>';
   if (dates.includes(today)) {  // 今日まだの枠（初めて見た人も、まず何をすればいいか分かるように）
     const left = [];
-    for (const c of chans) { if (only && c.id !== only) continue; for (const r of rowsOf(c.id)) if (state(c.id, r, today) === 'todo') { const pf = (r.platforms || ['X']).map((x) => PF[x] || x).join('・'); left.push(`${c.name.length > 8 ? c.id.toUpperCase() : c.name} ${r.label && !r.label.startsWith(pf) ? pf + ' ' + r.label : (r.label || pf)}`); } }
+    for (const c of chans) { if (only && c.id !== only) continue; for (const r of rowsOf(c.id)) if (state(c.id, r, today) === 'todo') { const pf = (r.platforms || ['X']).map((x) => PF[x] || x).join('・'); left.push(`${c.name.length > 8 ? c.id.toUpperCase() : c.name} ${r.label && !r.label.startsWith(pf) ? pf + ' ' + r.label : (r.label || pf)}${OWNER[c.id + '|' + r.label] ? '（' + OWNER[c.id + '|' + r.label] + '）' : ''}`); } }
     $('today').textContent = left.length ? `今日まだの予約 ${left.length}件：${left.join('、')}` : '今日の予約はすべて完了です。';
   } else $('today').textContent = '';
   if (scroll) { const h = document.getElementById('h-' + today), b = $('board'); if (h) b.scrollLeft = Math.max(0, h.getBoundingClientRect().left - b.getBoundingClientRect().left + b.scrollLeft - b.querySelector('.rowh').offsetWidth - b.querySelector('.pjh').offsetWidth - 2 * h.offsetWidth); }
