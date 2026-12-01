@@ -3,7 +3,7 @@
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ITEMS = [
   ['/owner/', 'オーナーページ'],
-  ['/board/', '投稿予約ボード'],
+  ['/owner/board/', '投稿予約ボード'],
   ['/reel/mypage/', 'マイページ'],
   ['/owner/settings/', '設定'],
 ];
