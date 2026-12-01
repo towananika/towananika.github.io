@@ -98,11 +98,11 @@ textarea{width:100%;min-height:44px;padding:8px 10px;font-size:14px;resize:verti
 .app .toast{background:#2563D9}
 
 /* 予約ボタン・予約済 */
-.app .acts .book{border-color:#3E7BEA;color:#BFD6FF}
-.app .acts .booked{background:rgba(52,168,120,.18);border-color:rgba(52,168,120,.6);color:#BDEBD5}
-.app .acts .booked:disabled{opacity:.6;cursor:default}
+.app .acts .book,.app .hd .book{border-color:#3E7BEA;color:#BFD6FF}
+.app .acts .booked,.app .hd .booked{background:rgba(52,168,120,.18);border-color:rgba(52,168,120,.6);color:#BDEBD5}
+.app .acts .booked:disabled,.app .hd .booked:disabled{opacity:.6;cursor:default}
 .app .jump a.j-booked{border-color:rgba(52,168,120,.7);background:rgba(52,168,120,.16)}
-.app .acts .book{border-style:dashed}
+.app .acts .book,.app .hd .book{border-style:dashed}
 .app .acts .booked small{font-weight:400;opacity:.75;margin-left:4px}
 .booked-mark{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;font-size:13px;color:#BDEBD5}
 .toast{white-space:nowrap}
@@ -139,12 +139,13 @@ textarea{width:100%;min-height:44px;padding:8px 10px;font-size:14px;resize:verti
 .app button:not(:disabled),.app .jump a,.app .logo-dl,.app .daynav button:not(:disabled){cursor:pointer;transition:background-color .15s,border-color .15s,box-shadow .15s,transform .15s,color .15s}
 @media (hover:hover){
   .app .tabs button:hover{border-color:#3E7BEA;background:rgba(31,107,255,.14);color:#fff}
-  .app .cp:hover{background:#3A7BF0;border-color:#3A7BF0;box-shadow:0 0 0 3px rgba(31,107,255,.25);transform:translateY(-1px)}
-  .app .blk-comment .cp:hover{background:rgba(124,199,232,.16);border-color:#7CC7E8;color:#fff;box-shadow:0 0 0 3px rgba(124,199,232,.18)}
+  /* コピー：乗せると白地に反転して浮く（2026-12-01 見やすく） */
+  .app .cp:hover{background:#fff;border-color:#fff;color:#1747B0;box-shadow:0 0 0 3px rgba(91,147,255,.55),0 6px 14px rgba(0,0,0,.35);transform:translateY(-2px)}
+  .app .blk-comment .cp:hover{background:#7CC7E8;border-color:#7CC7E8;color:#06202C;box-shadow:0 0 0 3px rgba(124,199,232,.45),0 6px 14px rgba(0,0,0,.35);transform:translateY(-2px)}
   .app .jump a:hover{border-color:#5B93FF;background:rgba(31,107,255,.22);color:#fff;transform:translateY(-1px)}
   .app .daynav button:not(:disabled):hover,.app .acts button:hover{border-color:#5B93FF;background:rgba(31,107,255,.18);color:#fff}
-  .app .acts .book:hover{border-style:solid;background:rgba(31,107,255,.18)}
-  .app .acts .booked:hover{background:rgba(52,168,120,.28);border-color:#34A878}
+  .app .acts .book:hover,.app .hd .book:hover{border-style:solid;background:rgba(31,107,255,.18)}
+  .app .acts .booked:hover,.app .hd .booked:hover{background:rgba(52,168,120,.28);border-color:#34A878}
   .app .logo-dl:hover{border-color:#5B93FF;background:rgba(31,107,255,.12)}
   .app select:hover,.app .st:hover{border-color:#5B93FF}
 }
@@ -156,6 +157,10 @@ textarea{width:100%;min-height:44px;padding:8px 10px;font-size:14px;resize:verti
 .img-row .acts{margin:0}
 @media (max-width:520px){.img-row{grid-template-columns:1fr}}
 .img-row .cp{padding:0 10px}
+.app .cp:active{transform:translateY(0);box-shadow:none;filter:brightness(.9)}
+/* ブロックの右上：コピーと予約済み（X・Telegram。FEED 1〜3 は1つのスレッドなので同じ記録） */
+.blk .hd{display:flex;gap:6px;align-items:center}
+.hd .book,.hd .booked{min-height:32px;padding:0 10px;border-radius:6px;border:1px solid var(--line);background:var(--navy);color:var(--ice);font:600 12.5px var(--f-body);cursor:pointer;display:inline-flex;align-items:center}
 /* IG：各日にフィード(F)・ストーリー(S)の予約の印。緑＝予約済み */
 .jump a .fs,.legend{display:inline-flex;gap:2px;margin-top:3px}
 .jump a .fs i,.legend i{font:700 9px/1 var(--f-body);font-style:normal;width:14px;height:13px;display:grid;place-items:center;border-radius:3px;border:1px solid rgba(150,170,200,.35);color:var(--muted);background:transparent}

@@ -55,9 +55,10 @@ async function syncHub() {
   for (const d of days()) for (const pf of ['IG', 'X']) {
     if (!d.posts?.[pf]) continue;
     const on = !!slots[`reel|${d.date}|${pf}|17:00`]?.scheduled, k = pf + '|' + d.date, p = plan[k] || {};
-    const mine = pf === 'IG' ? !!(p.feed || p.st === 'booked') : p.st === 'booked';
-    if (on && !mine) { plan[k] = { ...p, ...(pf === 'IG' ? { feed: true } : {}), st: pf === 'IG' ? (p.story ? 'booked' : (p.st === 'done' ? 'done' : 'ready')) : (p.st === 'done' ? 'done' : 'booked'), hub: true }; }
-    else if (!on && mine && p.hub) { plan[k] = { ...p, ...(pf === 'IG' ? { feed: false } : {}), st: p.st === 'done' ? 'done' : 'ready', hub: false }; }
+    // ハブの枠＝IG はフィード、X は本文（スレッド）。X のコメントはこの端末だけ
+    const mine = !!(p.feed || p.st === 'booked'), other = pf === 'IG' ? p.story : (p.cmt || !hasCmt(d.posts[pf], d.date));
+    if (on && !mine) { plan[k] = { ...p, feed: true, st: p.st === 'done' ? 'done' : other ? 'booked' : 'ready', hub: true }; }
+    else if (!on && mine && p.hub) { plan[k] = { ...p, feed: false, ...(p.st === 'booked' ? (pf === 'IG' ? { story: true } : { cmt: true }) : {}), st: p.st === 'done' ? 'done' : 'ready', hub: false }; }
     else if (!on && mine && !p.hub && p.st !== 'done') push.push([d.date, pf]);
     else if (on) plan[k] = { ...plan[k], hub: true };
   }
@@ -113,14 +114,24 @@ function fillMonths() {
 // Telegram は X の文を使う
 const src = (s) => (s === 'TG' ? 'X' : s);
 const key = (date) => sns + '|' + date;
-function statusOf(d, post) { const p = plan[key(d.date)]; return sns === 'IG' && p?.feed && p?.story && !['done'].includes(p.st) ? 'booked' : p?.st || (post ? 'ready' : 'plan'); }
+const hasCmt = (post, date) => partsOf(post, date).some((p) => /comment/i.test(p.label));
+// X・Telegram：本文（FEED 1〜3 は1つのスレッド）とコメントを別々に記録。両方そろったら予約済み（コメントがない日は本文だけで）
+function statusOf(d, post) {
+  const p = plan[key(d.date)];
+  if (p?.st === 'done') return 'done';
+  if (sns === 'IG') return p?.feed && p?.story ? 'booked' : p?.st || (post ? 'ready' : 'plan');
+  if (p?.st === 'booked' || (p?.feed && (p.cmt || !hasCmt(post, d.date)))) return 'booked';
+  return p?.st || (post ? 'ready' : 'plan');
+}
+const dayDone = (date) => ['booked', 'done'].includes(statusOf({ date }, postFor(date)));
 // IG はフィードとストーリーズを別々に予約する（先にフィードを順に、そのあとストーリーズを順に）
 const IGP = { feed: 'フィード', story: 'ストーリーズ' }, IGB = { feed: 'フィード', story: 'ストーリー' };
 const partDone = (date, part) => { const p = plan[key(date)]; return !!(p?.[part] || ['booked', 'done'].includes(p?.st)); };
+const XB = { feed: '本文', cmt: 'コメント' };
 // 次にやる日：IG はフィードの未予約が残っていればフィード、なければストーリーズ
 function nextTodo(vis, from, part) {
   const today = R.today();
-  if (sns !== 'IG') return vis.find((x) => x >= from && !['booked', 'done'].includes(plan[key(x)]?.st));
+  if (sns !== 'IG') return vis.find((x) => x >= from && !dayDone(x));
   const order = part === 'story' ? ['story'] : ['feed', 'story'];
   for (const pt of order) { const x = vis.find((y) => y >= (pt === part ? from : today) && !partDone(y, pt)); if (x) return x; }
 }
@@ -159,8 +170,12 @@ function render() {
     // 区分ごとのブロック（FEED・COMMENT・IMAGE）。ブロックの右上にその区分のコピー
     const isC = (p) => /comment/i.test(p.label);
     const feeds = parts.filter((p) => !isC(p)), comments = parts.filter(isC);
+    // X・Telegram：コピーの右に予約済み。FEED 1〜3 は同じ1つの記録、コメントは別
+    const xBook = (part) => sns === 'IG' || st === 'done' ? '' : partDone(d.date, part)
+      ? `<button class="booked" role="switch" aria-checked="true" data-act="unbook" data-part="${part}" data-date="${d.date}" title="押すと記録を取り消します">✓ 予約済み</button>`
+      : `<button class="book" role="switch" aria-checked="false" data-act="book" data-part="${part}" data-date="${d.date}" title="SNSで${XB[part]}の予約を済ませたら押す記録用。ここから投稿はしません">☐ 予約済み</button>`;
     const block = (kind, title, p, i) => `<section class="blk blk-${kind}">
-        <header><b>${title}</b><button class="cp" data-act="part" data-kind="${kind}" data-i="${i}" data-date="${d.date}">コピー</button></header>
+        <header><b>${title}</b><span class="hd"><button class="cp" data-act="part" data-kind="${kind}" data-i="${i}" data-date="${d.date}">コピー</button>${xBook(kind === 'comment' ? 'cmt' : 'feed')}</span></header>
         <p class="text">${esc(p.en)}</p>${p.ja ? `<details${open}><summary>日本語</summary><p class="text">${esc(p.ja)}</p></details>` : ''}
       </section>`;
     const body = parts.length
@@ -179,11 +194,7 @@ function render() {
         <p class="hint">ロゴ画像を添付して生成すると、ロゴがそのまま入ります。</p>
       </section>` : '';
     // SNS側で投稿予約を済ませたら押す、記録だけのチェック（ここから予約・投稿はしない）。この端末に保存
-    const book = !parts.length || sns === 'IG' ? '' : st === 'done'
-      ? `<span class="booked-mark">✓ 投稿済み</span>`
-      : st === 'booked'
-        ? `<button class="booked" role="switch" aria-checked="true" data-act="unbook" data-date="${d.date}" title="押すと記録を取り消します">✓ 予約済み<small>（取り消す）</small></button>`
-        : `<button class="book" role="switch" aria-checked="false" data-act="book" data-date="${d.date}" title="SNSで予約を済ませたら押す記録用。ここから投稿はしません">☐ 予約済みにする</button>`;
+    const book = parts.length && sns !== 'IG' && st === 'done' ? `<span class="booked-mark">✓ 投稿済み</span>` : '';
     html += `<article class="day${st === 'done' ? ' done' : ''}${d.date === today ? ' today' : ''}" id="d-${d.date}">
       <div class="day-h"><time datetime="${d.date}">${+d.date.slice(5, 7)}/${+d.date.slice(8)}（${WD[dt.getUTCDay()]}）</time><span class="focus">${esc(d.focus || '')}</span>
         <select class="st" data-date="${d.date}" aria-label="状態">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === st ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
@@ -225,23 +236,31 @@ $('list').addEventListener('click', (e) => {
   if (b.dataset.act === 'body') copy(ps.filter((p) => !isC(p)).map((p) => p.en).join('\n\n'), '本文をコピーしました');
   if (b.dataset.act === 'comment') copy(ps.filter(isC).map((p) => p.en).join('\n\n'), 'コメントをコピーしました');
   if (b.dataset.act === 'book' || b.dataset.act === 'unbook') {
-    const k = key(date), on = b.dataset.act === 'book', part = b.dataset.part; plan[k] = plan[k] || {};
-    if (part) {  // IG：フィード・ストーリーズを別々に記録。両方そろったら予約済み
+    const k = key(date), on = b.dataset.act === 'book', part = b.dataset.part || 'feed'; plan[k] = plan[k] || {};
+    if (!b.dataset.part) {  // たたんだ日の「予約済みを取り消す」：その日の記録をぜんぶ取り消す
+      Object.assign(plan[k], { feed: false, story: false, cmt: false, st: 'ready' });
+    } else if (sns === 'IG') {  // IG：フィード・ストーリーズを別々に記録。両方そろったら予約済み
       if (plan[k].st === 'booked') { plan[k].feed = plan[k].story = true; }
       plan[k][part] = on; plan[k][part + 'At'] = on ? new Date().toISOString() : undefined;
       plan[k].st = plan[k].feed && plan[k].story ? 'booked' : 'ready';
-    } else { plan[k].st = on ? 'booked' : 'ready'; plan[k].bookedAt = on ? new Date().toISOString() : undefined; }
+    } else {  // X・Telegram：本文（FEED 1〜3 まとめて）とコメントを別々に。両方そろったら予約済み
+      if (plan[k].st === 'booked') { plan[k].feed = plan[k].cmt = true; }
+      plan[k][part] = on; plan[k][part + 'At'] = on ? new Date().toISOString() : undefined;
+      plan[k].st = 'ready'; plan[k].st = dayDone(date) ? 'booked' : 'ready';  // いったん ready にしてから数えなおす
+    }
+    const whole = sns === 'IG' ? false : plan[k].st === 'booked';
     peek = '';
     if (on) {  // 予約したら次のまだの日へ（IG はフィードならフィード、ストーリーズならストーリーズの次）
       const vis = days().filter((x) => x.date.startsWith($('month').value)).map((x) => x.date);
-      const next = part ? nextTodo(vis.filter((x) => x !== date), date, part) : vis.find((x) => x > date && !['booked', 'done'].includes(plan[key(x)]?.st));
+      // X・Telegram は本文とコメントの両方そろったら次の日付へ。片方だけならこの日のまま
+      const next = sns === 'IG' ? nextTodo(vis.filter((x) => x !== date), date, part) : whole ? vis.find((x) => x > date && !dayDone(x)) : '';
       if (next) sel = next; else peek = key(date);
     } else peek = key(date);
-    const what = part ? IGP[part] + 'を' : '';
-    savePlan(); render(); toast(on ? what + '予約済みにしました。次の投稿へ' : what + '予約済みの記録を取り消しました');
+    const what = (sns === 'IG' ? IGP[part] : XB[part]) + 'を';
+    savePlan(); render(); toast(on ? what + '予約済みにしました。' + (sns === 'IG' || whole ? '次の投稿へ' : '') : what + '予約済みの記録を取り消しました');
     // IG フィード・X はハブにも（予約ボードで共有）。Telegram は X の文でもハブには入れない
     const pf = sns === 'TG' ? '' : sns;
-    if (pf && (pf === 'X' || part === 'feed')) hubBook(date, pf, on).then((ok) => { if (ok) { plan[k].hub = on; savePlan(); } else toast('ハブへの記録ができませんでした。この端末には残っています'); });
+    if (pf && part === 'feed') hubBook(date, pf, on).then((ok) => { if (ok) { plan[k].hub = on; savePlan(); } else toast('ハブへの記録ができませんでした。この端末には残っています'); });
     return;
   }
   if (b.dataset.act === 'story') copy(storyPrompt(feedText(post, date), visuals[date + '|IG'] || '', cores[date]), 'ストーリーズの画像プロンプトをコピーしました');
