@@ -25,7 +25,7 @@ const REF = {
     style: 'グループ（約50人）。外からは投稿が見えない。X と同じ日の 17:00 に、X と同じ英文を流す（ハブの設定）。',
     recent: '' },
 };
-const STATUS = { plan: '企画中', ready: '準備OK', booked: '予約済', done: '投稿済' };
+const STATUS = { plan: '企画中', ready: '準備OK', booked: '予約済み', done: '投稿済' };
 
 let weeks = [], visuals = {}, sns = 'X', plan = {};
 try { plan = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch { plan = {}; }
@@ -113,10 +113,12 @@ function render() {
       if (parts.some(isC)) acts.push(`<button class="main" data-act="comment" data-date="${d.date}">コメントコピー</button>`);
       if (sns !== 'TG') acts.push(`<button class="main" data-act="img" data-date="${d.date}">画像プロンプトコピー</button>`, ...(sns === 'IG' ? [`<button class="main" data-act="story" data-date="${d.date}">ストーリーズ画像コピー</button>`] : []), `<button data-act="both" data-date="${d.date}">日英コピー</button>`);
     }
-    // SNS側で投稿予約をしたら押す（記録だけ。この端末に保存）
-    if (parts.length) acts.push(st === 'booked' || st === 'done'
-      ? `<button class="booked" data-act="unbook" data-date="${d.date}"${st === 'done' ? ' disabled' : ''}>✓ ${st === 'done' ? '投稿済' : '予約済'}</button>`
-      : `<button class="book" data-act="book" data-date="${d.date}">予約した</button>`);
+    // SNS側で投稿予約を済ませたら押す、記録だけのチェック（ここから予約・投稿はしない）。この端末に保存
+    if (parts.length) acts.push(st === 'done'
+      ? `<span class="booked-mark">✓ 投稿済み</span>`
+      : st === 'booked'
+        ? `<button class="booked" role="switch" aria-checked="true" data-act="unbook" data-date="${d.date}" title="押すと記録を取り消します">✓ 予約済み<small>（取り消す）</small></button>`
+        : `<button class="book" role="switch" aria-checked="false" data-act="book" data-date="${d.date}" title="SNSで予約を済ませたら押す記録用。ここから投稿はしません">☐ 予約済みにする</button>`);
     if (sns !== 'TG') acts.push(`<a href="${HUB}?date=${d.date}&sns=${src(sns)}">ハブで直す</a>`);
     jump += `<a href="#d-${d.date}"${jump ? '' : ` style="--start:${(dt.getUTCDay() + 6) % 7 + 1}"`} class="j-${st}${d.date === today ? ' j-today' : ''}" title="${STATUS[st]}">${+d.date.slice(8)}<small>${WD[dt.getUTCDay()]}</small></a>`;
     html += `<article class="day${st === 'done' ? ' done' : ''}${d.date === today ? ' today' : ''}" id="d-${d.date}">
@@ -158,7 +160,7 @@ $('list').addEventListener('click', (e) => {
   if (b.dataset.act === 'both') copy(R.copyPostText(post, date, src(sns)), '日英をコピーしました');
   if (b.dataset.act === 'book' || b.dataset.act === 'unbook') {
     const k = key(date); plan[k] = plan[k] || {}; plan[k].st = b.dataset.act === 'book' ? 'booked' : 'ready'; plan[k].bookedAt = b.dataset.act === 'book' ? new Date().toISOString() : undefined;
-    savePlan(); render(); toast(b.dataset.act === 'book' ? '予約済にしました' : '予約済を取り消しました'); return;
+    savePlan(); render(); toast(b.dataset.act === 'book' ? '予約済みとして記録しました' : '予約済みの記録を取り消しました'); return;
   }
   if (b.dataset.act === 'story') copy(storyPrompt(feedText(post, date), visuals[date + '|IG'] || ''), 'ストーリーズの画像プロンプトをコピーしました');
   if (b.dataset.act === 'img') copy(promptFor(post, date), '画像プロンプトをコピーしました');
