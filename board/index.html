@@ -123,7 +123,7 @@ button.d[aria-busy="true"]{opacity:.5;pointer-events:none}
 .codebox input{font:15px var(--f);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:12em}
 .codebox button{font:700 14px var(--f);color:var(--on);background:var(--link);border:0;border-radius:8px;padding:7px 14px;cursor:pointer}
 .out{font-size:13px;color:var(--muted);min-height:1.5em;margin:0 0 8px}
-.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;color:var(--muted);margin:0 0 10px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;color:var(--muted);margin:10px 0 0}
 .help{margin:0 0 12px}
 .help summary{display:inline-block;cursor:pointer;font-size:14px;color:var(--link);padding:2px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
 .help[open] summary{margin-bottom:8px}
@@ -164,12 +164,12 @@ button.d[aria-busy="true"]{opacity:.5;pointer-events:none}
         <li data-t="g3">紫の点線はほかの人の担当です。行見出しの ⓘ にマウスを乗せると手順メモが出ます。</li>
         <li data-t="g4">ここで押した印はリミテクハブの予約タブにも入り、だれが見ても同じ状況が出ます。</li>
       </ol>
+      <div class="legend"><span><i class="d ok">✓</i><b data-t="lgOk">予約済み</b></span><span><i class="d"></i><b data-t="lgTodo">まだ（押すと予約済み）</b></span><span><i class="d skip" data-t="skipMark">休</i><b data-t="lgSkip">投稿しない</b></span><span><i class="d late"></i><b data-t="lgLate">過ぎたのに予約なし</b></span><span><i class="d off"></i><b data-t="lgOff">予定なし</b></span><span><i class="d oth"></i><b data-t="lgOth">ほかの人の担当（紫の点線）</b></span></div>
     </details>
     <p class="today" id="today" hidden></p>
     <p class="note" id="note" hidden></p>
     <form class="codebox" id="codebox" hidden><span data-t="codeNeed">予約完了を押すには、ハブと同じ編集用パスワードが要ります（この端末で一度だけ）。</span><input id="code" type="password" autocomplete="current-password" placeholder="編集用パスワード"><button data-t="save">保存</button></form>
     <p class="out" id="out" aria-live="polite"></p>
-    <div class="legend"><span><i class="d ok">✓</i><b data-t="lgOk">予約済み</b></span><span><i class="d"></i><b data-t="lgTodo">まだ（押すと予約済み）</b></span><span><i class="d skip" data-t="skipMark">休</i><b data-t="lgSkip">投稿しない</b></span><span><i class="d late"></i><b data-t="lgLate">過ぎたのに予約なし</b></span><span><i class="d off"></i><b data-t="lgOff">予定なし</b></span><span><i class="d oth"></i><b data-t="lgOth">ほかの人の担当（紫の点線）</b></span></div>
     <div class="board" id="board"><table id="tbl"></table></div>
   </div>
 </main>
@@ -378,8 +378,7 @@ document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('cli
 }));
 // 「今日へ」：今月に戻して今日の列までスクロール
 $('jump').addEventListener('click', () => { const m = localDate(new Date()).slice(0, 7); if ($('month').value !== m) $('month').value = m; render(true); });
-// 初めて開いた人には説明を開いておく（2回目からは閉じたまま。この端末に覚える）
-try { if (!localStorage.getItem('board-seen')) { $('help').open = true; localStorage.setItem('board-seen', '1'); } } catch {}
+// 説明と凡例はふだん閉じたまま（「説明」を押したときだけ）（2026-12-01 remitech指定）
 applyLang();
 load();
 </script>
