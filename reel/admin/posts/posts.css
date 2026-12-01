@@ -78,3 +78,21 @@ textarea{width:100%;min-height:44px;padding:8px 10px;font-size:14px;resize:verti
   .jump a:first-child{grid-column-start:var(--start,1)}
   .prompt .text{max-height:300px;overflow:auto}
 }
+
+/* 目に優しく（body.app の色の上で） */
+.app .tabs button,.app .acts button,.app .acts a,.app .jump a{background:var(--navy)}
+.app .tabs button[aria-selected="true"]{background:var(--blue-soft);border-color:#2563D9;color:#fff}
+.app .acts .main{background:#2563D9;border-color:#2563D9;color:#fff}
+.app .day{background:var(--navy);border-color:var(--line)}
+.app .day.today{border-color:rgba(31,107,255,.6);box-shadow:none}
+.app .day.done{opacity:.55}
+.app .text{font-size:15px;line-height:1.85}
+.app .ref{background:#0D1A2E}
+.app .ref b,.app .week{color:var(--link)}
+.app .ref a{color:var(--link)}
+.app select,.app textarea{background:#0C1830}
+.app .prompt .text{background:#0C1830;color:#A9B8CC;font-size:12.5px;line-height:1.7}
+.app .jump a.j-ready{border-color:rgba(31,107,255,.55)}
+.app .jump a.j-done{background:var(--blue-soft);border-color:#2563D9}
+.app .jump a.j-today{box-shadow:0 0 0 2px rgba(127,178,255,.6)}
+.app .toast{background:#2563D9}

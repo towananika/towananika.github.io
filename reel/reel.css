@@ -83,3 +83,16 @@ button.login-btn{color:var(--ice);cursor:pointer;font-family:var(--f-body)}
   .page{max-width:960px}
   .cards{grid-template-columns:repeat(2,1fr)}
 }
+
+/* 管理・マイページ・ログイン（body.app）：REEL の青のまま、目に優しく。
+   真っ黒をやめて濃紺の地に、文字は少しやわらかい白、枠線は控えめ、青の塗りは選択中だけ薄く。 */
+body.app{--void:#0A1424;--navy:#101E34;--ice:#CFDBEA;--muted:#93A4BC;--line:rgba(143,172,214,.18);--blue-soft:rgba(31,107,255,.2);--link:#7FB2FF;
+  font-size:15px;line-height:1.8;-webkit-font-smoothing:antialiased}
+body.app .btn{background:var(--navy)}
+body.app .btn.primary{background:#2563D9;border-color:#2563D9;color:#fff}
+body.app .login-btn{background:var(--blue-soft);border-color:rgba(31,107,255,.55)}
+body.app .login-btn:hover{background:rgba(31,107,255,.32)}
+body.app .card{background:var(--navy)}
+body.app .card:hover{border-color:rgba(127,178,255,.5)}
+body.app .card b::after,body.app .page h2,body.app .crumb a{color:var(--link)}
+body.app input{background:#0C1830}
