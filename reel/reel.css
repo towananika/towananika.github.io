@@ -98,3 +98,11 @@ body.app .card{background:var(--navy)}
 body.app .card:hover{border-color:rgba(127,178,255,.5)}
 body.app .card b::after,body.app .page h2,body.app .crumb a{color:var(--link)}
 body.app input{background:#0C1830}
+/* 管理系ページ：カーソルを乗せたとき分かるように */
+body.app a.btn,body.app button.btn,body.app .card,body.app .login-btn,body.app .menu-list a,body.app .menu-list button{transition:background-color .15s,border-color .15s,box-shadow .15s,transform .15s}
+@media (hover:hover){
+  body.app .btn:hover{border-color:#5B93FF;box-shadow:0 0 0 3px rgba(31,107,255,.2)}
+  body.app .btn.primary:hover{background:#3A7BF0;border-color:#3A7BF0}
+  body.app .card:hover{border-color:#5B93FF;background:#13243F;transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  body.app .menu-list a:hover,body.app .menu-list button:hover{background:rgba(31,107,255,.24);color:#fff}
+}
