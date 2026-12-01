@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
+  <!-- REEL ロゴ（白・透明背景）。画像生成ツールに添付する・仕上げで重ねる用 -->
+  <g transform="translate(40 32) scale(1)" fill="none" stroke="#FFFFFF" stroke-width="17" stroke-linecap="square">
+    <g transform="translate(-112 -70)"><path d="M198.5 228 V90 L346 180 L137 288 L201 316"/><path d="M198.5 272 V391"/><path d="M227 320 L360 386"/></g>
+  </g>
+  <text x="380" y="262" fill="#FFFFFF" font-family="'Chakra Petch','Rajdhani','Arial',sans-serif" font-weight="600" font-size="190" letter-spacing="52">REEL</text>
+</svg>

@@ -3,7 +3,7 @@
 // 文の整形・画像プロンプトはハブと同じ関数（/remitech/reel-workflow.mjs）を使う。
 // 状態（企画中/準備OK/投稿済）とメモは、この端末のブラウザにだけ保存する。
 import * as R from '/remitech/reel-workflow.mjs';
-import { igPrompt, storyPrompt } from './ig-prompt.js';
+import { igPrompt, storyPrompt, LOGO } from './ig-prompt.js';
 
 const API = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/editor'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/editor'; } })();
 const HUB = '/remitech/#/prep/reel';
@@ -103,32 +103,36 @@ function render() {
     if (d.week.start !== lastWeek) { lastWeek = d.week.start; html += `<h2 class="week">${esc(d.week.theme || '')}<small>${esc(d.week.angle || '')}</small></h2>`; }
     const dt = new Date(d.date + 'T00:00:00Z');
     const parts = partsOf(post, d.date);
+    // 区分ごとのブロック（FEED・COMMENT・IMAGE）。ブロックの右上にその区分のコピー
+    const isC = (p) => /comment/i.test(p.label);
+    const feeds = parts.filter((p) => !isC(p)), comments = parts.filter(isC);
+    const block = (kind, title, p, i) => `<section class="blk blk-${kind}">
+        <header><b>${title}</b><button class="cp" data-act="part" data-kind="${kind}" data-i="${i}" data-date="${d.date}">コピー</button></header>
+        <p class="text">${esc(p.en)}</p>${p.ja ? `<details${open}><summary>日本語</summary><p class="text">${esc(p.ja)}</p></details>` : ''}
+      </section>`;
     const body = parts.length
-      ? parts.map((p) => `<div class="part">${p.label ? `<i>${esc(p.label)}</i>` : ''}<p class="text">${esc(p.en)}</p>${p.ja ? `<details${open}><summary>日本語</summary><p class="text">${esc(p.ja)}</p></details>` : ''}</div>`).join('')
+      ? feeds.map((p, i) => block('feed', feeds.length > 1 ? `FEED ${i + 1}` : 'FEED', p, i)).join('') + comments.map((p, i) => block('comment', 'COMMENT', p, i)).join('')
       : `<p class="empty">まだ文がありません。<a href="${HUB}?date=${d.date}&sns=${src(sns)}">ハブで書く</a></p>`;
-    const acts = [];
-    if (parts.length) {
-      const isC = (p) => /comment/i.test(p.label);
-      acts.push(`<button class="main" data-act="body" data-date="${d.date}">本文コピー</button>`);
-      if (parts.some(isC)) acts.push(`<button class="main" data-act="comment" data-date="${d.date}">コメントコピー</button>`);
-      if (sns !== 'TG') acts.push(`<button class="main" data-act="img" data-date="${d.date}">画像プロンプトコピー</button>`, ...(sns === 'IG' ? [`<button class="main" data-act="story" data-date="${d.date}">ストーリーズ画像コピー</button>`] : []), `<button data-act="both" data-date="${d.date}">日英コピー</button>`);
-    }
+    const image = parts.length && sns !== 'TG' ? `<section class="blk blk-image">
+        <header><b>IMAGE</b></header>
+        <div class="img-acts">
+          <button class="cp" data-act="img" data-date="${d.date}">${sns === 'IG' ? 'フィード（4:5）' : '画像（16:9）'}のプロンプトをコピー</button>
+          ${sns === 'IG' ? `<button class="cp" data-act="story" data-date="${d.date}">ストーリーズ（9:16）のプロンプトをコピー</button>` : ''}
+        </div>
+        <p class="hint">ロゴ画像を添付して生成すると、ロゴがそのまま入ります。</p>
+      </section>` : '';
     // SNS側で投稿予約を済ませたら押す、記録だけのチェック（ここから予約・投稿はしない）。この端末に保存
-    if (parts.length) acts.push(st === 'done'
+    const book = !parts.length ? '' : st === 'done'
       ? `<span class="booked-mark">✓ 投稿済み</span>`
       : st === 'booked'
         ? `<button class="booked" role="switch" aria-checked="true" data-act="unbook" data-date="${d.date}" title="押すと記録を取り消します">✓ 予約済み<small>（取り消す）</small></button>`
-        : `<button class="book" role="switch" aria-checked="false" data-act="book" data-date="${d.date}" title="SNSで予約を済ませたら押す記録用。ここから投稿はしません">☐ 予約済みにする</button>`);
-    if (sns !== 'TG') acts.push(`<a href="${HUB}?date=${d.date}&sns=${src(sns)}">ハブで直す</a>`);
+        : `<button class="book" role="switch" aria-checked="false" data-act="book" data-date="${d.date}" title="SNSで予約を済ませたら押す記録用。ここから投稿はしません">☐ 予約済みにする</button>`;
     jump += `<a href="#d-${d.date}"${jump ? '' : ` style="--start:${(dt.getUTCDay() + 6) % 7 + 1}"`} class="j-${st}${d.date === today ? ' j-today' : ''}" title="${STATUS[st]}">${+d.date.slice(8)}<small>${WD[dt.getUTCDay()]}</small></a>`;
     html += `<article class="day${st === 'done' ? ' done' : ''}${d.date === today ? ' today' : ''}" id="d-${d.date}">
       <div class="day-h"><time datetime="${d.date}">${+d.date.slice(5, 7)}/${+d.date.slice(8)}（${WD[dt.getUTCDay()]}）</time><span class="focus">${esc(d.focus || '')}</span>
         <select class="st" data-date="${d.date}" aria-label="状態">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === st ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
       <div class="col-text">${body}</div>
-      <div class="col-side">
-        <div class="acts">${acts.join('')}</div>
-        <textarea data-date="${d.date}" placeholder="企画メモ（この端末に保存）" aria-label="企画メモ">${esc(plan[key(d.date)]?.memo || '')}</textarea>
-      </div>
+      <div class="col-side">${image}<div class="acts">${book}</div></div>
     </article>`;
   }
   $('list').innerHTML = html || '<p class="empty">この月の投稿はまだありません。</p>';
@@ -143,7 +147,7 @@ function promptFor(post, date) {
   const concept = visuals[date + '|' + src(sns)] || '';
   // 画像の文字は本文（Feed）だけから。コメント欄の文は使わない
   const feed = feedText(post, date);
-  return sns === 'IG' ? igPrompt(feed, concept) : R.imagePrompt(src(sns), post, concept);
+  return sns === 'IG' ? igPrompt(feed, concept) : R.imagePrompt(src(sns), post, concept) + ' ' + LOGO;
 }
 
 function postFor(date) {
@@ -155,9 +159,9 @@ $('list').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
   const date = b.dataset.date, post = postFor(date); if (!post) return;
   const ps = partsOf(post, date), isC = (p) => /comment/i.test(p.label);
+  if (b.dataset.act === 'part') { const list = ps.filter((p) => (b.dataset.kind === 'comment') === isC(p)); copy(list[+b.dataset.i]?.en || '', (b.dataset.kind === 'comment' ? 'コメント' : '本文') + 'をコピーしました'); return; }
   if (b.dataset.act === 'body') copy(ps.filter((p) => !isC(p)).map((p) => p.en).join('\n\n'), '本文をコピーしました');
   if (b.dataset.act === 'comment') copy(ps.filter(isC).map((p) => p.en).join('\n\n'), 'コメントをコピーしました');
-  if (b.dataset.act === 'both') copy(R.copyPostText(post, date, src(sns)), '日英をコピーしました');
   if (b.dataset.act === 'book' || b.dataset.act === 'unbook') {
     const k = key(date); plan[k] = plan[k] || {}; plan[k].st = b.dataset.act === 'book' ? 'booked' : 'ready'; plan[k].bookedAt = b.dataset.act === 'book' ? new Date().toISOString() : undefined;
     savePlan(); render(); toast(b.dataset.act === 'book' ? '予約済みとして記録しました' : '予約済みの記録を取り消しました'); return;
@@ -169,10 +173,6 @@ $('list').addEventListener('change', (e) => {
   const t = e.target; if (!t.dataset.date) return;
   const k = key(t.dataset.date); plan[k] = plan[k] || {};
   if (t.matches('select')) { plan[k].st = t.value; savePlan(); render(); }
-});
-$('list').addEventListener('input', (e) => {
-  const t = e.target; if (!t.matches('textarea')) return;
-  const k = key(t.dataset.date); plan[k] = plan[k] || {}; plan[k].memo = t.value; savePlan();
 });
 document.querySelector('.tabs').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-sns]'); if (!b) return;

@@ -106,3 +106,21 @@ textarea{width:100%;min-height:44px;padding:8px 10px;font-size:14px;resize:verti
 .app .acts .booked small{font-weight:400;opacity:.75;margin-left:4px}
 .booked-mark{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;font-size:13px;color:#BDEBD5}
 .toast{white-space:nowrap}
+.logo-dl{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--navy);text-decoration:none;font-size:13px;font-weight:700;color:var(--ice)}
+.logo-dl small{font-weight:400;color:var(--muted);font-size:12px}
+.logo-dl:hover{border-color:var(--link,#7FB2FF)}
+
+/* 区分ブロック：FEED（青）・COMMENT（水色）・IMAGE（灰青）。左の色線と見出しで見分ける */
+.blk{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--k);border-radius:8px;background:rgba(10,20,36,.6)}
+.blk header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.blk header b{font:700 11px var(--f-display);letter-spacing:.14em;color:var(--k)}
+.blk .text{margin:0}
+.blk-feed{--k:#5B93FF}
+.blk-comment{--k:#7CC7E8}
+.blk-image{--k:#A7B6D6}
+.cp{min-height:32px;padding:0 12px;border-radius:6px;border:1px solid #2563D9;background:#2563D9;color:#fff;font:700 12.5px var(--f-body);cursor:pointer}
+.cp:hover{background:#2F6EE6}
+.blk-comment .cp{background:transparent;color:#CFE9F5;border-color:#4E9DBF}
+.img-acts{display:grid;gap:6px}
+.img-acts .cp{min-height:38px;text-align:left;padding:0 12px}
+.hint{margin:0;font-size:12px;color:var(--muted)}
