@@ -116,7 +116,7 @@ function render() {
     if (st !== 'plan') ready++;
     if (only && st !== only) continue;
     const dt = new Date(d.date + 'T00:00:00Z');
-    jump += `<a href="#d-${d.date}" data-day="${d.date}"${jump ? '' : ` style="--start:${(dt.getUTCDay() + 6) % 7 + 1}"`} class="j-${st}${sns === 'IG' && st !== 'booked' && st !== 'done' && partDone(d.date, 'feed') ? ' j-half' : ''}${d.date === today ? ' j-today' : ''}${d.date === sel ? ' j-sel' : ''}"${d.date === sel ? ' aria-current="date"' : ''} title="${sns === 'IG' && st !== 'booked' && st !== 'done' && partDone(d.date, 'feed') ? 'フィード予約済み・ストーリーズまだ' : STATUS[st]}">${+d.date.slice(8)}<small>${WD[dt.getUTCDay()]}</small></a>`;
+    jump += `<a href="#d-${d.date}" data-day="${d.date}"${jump ? '' : ` style="--start:${(dt.getUTCDay() + 6) % 7 + 1}"`} class="j-${st}${sns === 'IG' && st !== 'booked' && st !== 'done' && partDone(d.date, 'feed') ? ' j-half' : ''}${d.date === today ? ' j-today' : ''}${d.date === sel ? ' j-sel' : ''}"${d.date === sel ? ' aria-current="date"' : ''} title="${sns === 'IG' ? `フィード：${partDone(d.date, 'feed') ? '予約済み' : 'まだ'} ／ ストーリー：${partDone(d.date, 'story') ? '予約済み' : 'まだ'}` : STATUS[st]}">${+d.date.slice(8)}<small>${WD[dt.getUTCDay()]}</small>${sns === 'IG' && post ? `<span class="fs"><i class="${partDone(d.date, 'feed') ? 'on' : ''}">F</i><i class="${partDone(d.date, 'story') ? 'on' : ''}">S</i></span>` : ''}</a>`;
     if (d.date !== sel) continue;
     const i = visible.indexOf(sel);
     html += `<div class="daynav"><button type="button" data-day="${visible[i - 1] || ''}"${i > 0 ? '' : ' disabled'} aria-label="前の日">‹ 前の日</button><h2 class="week">${esc(d.week.theme || '')}<small>${esc(d.week.angle || '')}</small></h2><button type="button" data-day="${visible[i + 1] || ''}"${i < visible.length - 1 ? '' : ' disabled'} aria-label="次の日">次の日 ›</button></div>`;
@@ -160,7 +160,11 @@ function render() {
   }
   $('list').innerHTML = html || '<p class="empty">この月の投稿はまだありません。</p>';
   $('jump').innerHTML = jump;
-  $('count').textContent = list.length ? `準備OK以降 ${ready}/${list.length}日` : '';
+  if (sns === 'IG' && list.length) {  // IG はフィードとストーリーの予約の進み具合を別々に
+    const n = list.length, f = list.filter((d) => partDone(d.date, 'feed')).length, st = list.filter((d) => partDone(d.date, 'story')).length;
+    const bar = (label, k, x) => `<span class="prog prog-${k}"><b>${label}</b> ${x}/${n}<i><s style="width:${Math.round(x / n * 100)}%"></s></i></span>`;
+    $('count').innerHTML = bar('フィード', 'f', f) + bar('ストーリー', 's', st) + '<span class="legend"><i class="on">F</i><i class="on">S</i> 予約済み　<i>F</i><i>S</i> まだ</span>';
+  } else $('count').textContent = list.length ? `準備OK以降 ${ready}/${list.length}日` : '';
 }
 
 const feedText = (post, date) => partsOf(post, date).filter((p) => !/comment/i.test(p.label)).map((p) => p.en).join('\n\n');
