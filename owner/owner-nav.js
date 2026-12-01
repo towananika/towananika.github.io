@@ -1,9 +1,9 @@
-// オーナーページ共通の右上メニュー。名前を押すと マイページ・予約ボード・設定・ログアウト。
+// オーナーページ共通の右上メニュー。名前を押すと マイページ・投稿予約ボード・設定・ログアウト。
 // 使い方：import { renderWho } from '/owner/owner-nav.js'; ログイン状態が変わるたびに renderWho(user)
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ITEMS = [
   ['/owner/', 'オーナーページ'],
-  ['/owner/schedule/', '予約ボード'],
+  ['/owner/schedule/', '投稿予約ボード'],
   ['/reel/mypage/', 'マイページ'],
   ['/owner/settings/', '設定'],
 ];
