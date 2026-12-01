@@ -75,6 +75,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 
     <h2>ほかのページ</h2>
     <div class="links">
+      <a class="btn" href="/owner/schedule/">投稿予約状況</a>
       <a class="btn" href="/remitech/#tab=owner">リミテクハブのオーナー管理</a>
       <a class="btn" href="/remitech/">リミテクハブ</a>
     </div>
@@ -107,6 +108,7 @@ async function load() {
       <div class="stat" id="stat-${esc(c.id)}"></div>
       <div class="acts">
         ${page ? `<a class="btn main" href="${page}">投稿管理</a>` : '<span class="btn" aria-disabled="true">投稿管理（準備中）</span>'}
+        ${page ? `<a class="btn" href="/owner/schedule/?p=${esc(c.id)}">予約状況</a>` : ''}
         <a class="btn" href="/remitech/#/prep/${esc(c.id)}">ハブで見る</a>
       </div>
     </article>`;
