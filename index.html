@@ -566,6 +566,8 @@
   .seg button[aria-pressed="true"]{ background:var(--ink); color:var(--surface); }
   .bkno{ color:var(--line); }
   /* 2026-10-07: 動画の確認で、その日は投稿する動画がない枠。押せないことが分かるように灰色で塗る */
+  .bkrowown{ display:block; font-size:10.5px; font-weight:600; opacity:.75; }
+  tr.bkrowoff{ opacity:.45; filter:grayscale(1); }
   .bkwait{ display:block; min-height:38px; border-radius:8px; background:color-mix(in srgb, var(--muted) 26%, var(--surface)); }
   .bkwait[data-plan]{ display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:600; color:var(--ink);
     background:color-mix(in srgb, var(--neon) 18%, var(--surface)); border:1px dashed var(--neon); }
@@ -4912,6 +4914,7 @@
     var plan = bkMonthPlan(day), owners = plan && plan.owners && plan.owners[channel] || {};
     return platforms.map(function (pf) { return (owners[pf] || {})[day] || ""; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).join("・");
   }
+  function bkRowOff(r, rk) { var m; try { m = JSON.parse(localStorage.getItem("remitech-bk-rowoff") || "{}") || {}; } catch (err) { m = {}; } return rk in m ? !!m[rk] : !!r.off; }
   function bkGroupedOwner(channel, day) { return !!bkMonthPlan(day) && ["hiyoko", "nacha", "reel"].indexOf(channel) >= 0; }
   function bkRowPlanned(row, day) {
     if (row.planDays && day >= (row.planFrom || "") && day <= (row.planTo || "9999")) return row.planDays.indexOf(day) >= 0;
@@ -5018,10 +5021,18 @@
       bkGroupRows(g).forEach(function (r, rIdx) {
         var rk = bkRowKey(g, r);
         if (bkRowHidden(rk)) return;   // 隠している行は出さない
+        // 担当が別の人の行は担当を小さく出す。off:true の行は非アクティブ（薄く出し、ダブルクリックで戻す。この端末に保存）
+        var rowOff = bkRowOff(r, rk), rowOwn = r.owner ? '<small class="bkrowown">担当: ' + esc(r.owner) + '</small>' : "";
+        if (rowOff) {
+          h += '<tr class="bkrowoff" style="--chc:' + esc(c.color || "var(--wood)") + '"><th class="bkacc" data-rowoff="' + esc(rk) + '" title="ダブルクリックでアクティブにする"><b>' + esc(tl(r.label)) + '</b><i>' +
+            rowPlats(r).map(function (pf) { return pfIco(pf) + esc(pfn(pf)); }).join("\u30fb") + (r.time ? " \u00b7 " + esc(r.time) : "") + '</i>' + rowOwn + '</th>' +
+            days.map(function () { return '<td><span class="bkwait" data-rowoff="' + esc(rk) + '" title="ダブルクリックでアクティブにする"></span></td>'; }).join("") + '</tr>';
+          return;
+        }
         h += '<tr' + (r.reply ? ' class="bkreprow"' : '') + ' style="--chc:' + esc(c.color || "var(--wood)") + '"><th class="bkacc" data-row="' + esc(rk) + '"' +
           (r.added ? ' data-added="1" data-added-id="' + esc(r.id) + '"' : '') + ' title="' + esc(t("bkRowHide")) + '">' +
           '<b>' + (r.reply ? "\u21b3 " : "") + esc(tl(r.label)) + '</b><i>' +
-          rowPlats(r).map(function (pf) { return pfIco(pf) + esc(pfn(pf)); }).join("\u30fb") + (r.time ? " \u00b7 " + esc(r.time) : "") + '</i></th>';
+          rowPlats(r).map(function (pf) { return pfIco(pf) + esc(pfn(pf)); }).join("\u30fb") + (r.time ? " \u00b7 " + esc(r.time) : "") + '</i>' + rowOwn + '</th>';
         days.forEach(function (d) {
           var k = ymd(d);
           // \u78ba\u8a8d\u306e\u884c\uff08\u4e88\u7d04\u3067\u306f\u306a\u3044\uff09\uff1a\u6295\u7a3f\u3055\u308c\u305f\u304b\u30fb\u8fd4\u4fe1\u3057\u305f\u304b\u3092\u62bc\u3057\u3066\u2713\u3002\u52d5\u753b\u306f\u6bce\u65e5\u3067\u306f\u306a\u3044\u306e\u3067\u6708\u9593\u4f01\u753b\u3067\u78ba\u304b\u3081\u308b
@@ -6905,6 +6916,14 @@
     if (tc && wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = Math.max(0, tc.offsetLeft - 120);
   }
 
+  view.addEventListener("dblclick", function (e) {
+    var el = e.target.closest("[data-rowoff]");
+    if (!el || tab !== "book") return;
+    var m; try { m = JSON.parse(localStorage.getItem("remitech-bk-rowoff") || "{}") || {}; } catch (err) { m = {}; }
+    m[el.getAttribute("data-rowoff")] = false;
+    try { localStorage.setItem("remitech-bk-rowoff", JSON.stringify(m)); } catch (err) {}
+    renderBook();
+  });
   // ダブルクリックで 非アクティブ⇄アクティブ（この端末に保存）
   view.addEventListener("dblclick", function (e) {
     if (tab !== "likes" && tab !== "follow") return;

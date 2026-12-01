@@ -214,7 +214,9 @@
             "IG"
           ],
           "time": "20:10",
-          "label": "IG 動画"
+          "label": "IG 動画",
+          "owner": "ウニョン",
+          "off": true
         },
         {
           "platforms": [
