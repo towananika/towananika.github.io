@@ -78,7 +78,17 @@ function fillMonths() {
 // Telegram は X の文を使う
 const src = (s) => (s === 'TG' ? 'X' : s);
 const key = (date) => sns + '|' + date;
-function statusOf(d, post) { return plan[key(d.date)]?.st || (post ? 'ready' : 'plan'); }
+function statusOf(d, post) { const p = plan[key(d.date)]; return sns === 'IG' && p?.feed && p?.story && !['done'].includes(p.st) ? 'booked' : p?.st || (post ? 'ready' : 'plan'); }
+// IG はフィードとストーリーズを別々に予約する（先にフィードを順に、そのあとストーリーズを順に）
+const IGP = { feed: 'フィード', story: 'ストーリーズ' }, IGB = { feed: 'フィード', story: 'ストーリー' };
+const partDone = (date, part) => { const p = plan[key(date)]; return !!(p?.[part] || ['booked', 'done'].includes(p?.st)); };
+// 次にやる日：IG はフィードの未予約が残っていればフィード、なければストーリーズ
+function nextTodo(vis, from, part) {
+  const today = R.today();
+  if (sns !== 'IG') return vis.find((x) => x >= from && !['booked', 'done'].includes(plan[key(x)]?.st));
+  const order = part === 'story' ? ['story'] : ['feed', 'story'];
+  for (const pt of order) { const x = vis.find((y) => y >= (pt === part ? from : today) && !partDone(y, pt)); if (x) return x; }
+}
 
 function partsOf(post, date) {
   if (!post) return [];
@@ -97,7 +107,7 @@ function render() {
   // 表示する1日：選んだ日 → 次のタスク → 今日 → その月の最初の日（絞りこみに合う日の中から）
   const visible = list.filter((d) => !only || statusOf(d, d.posts?.[src(sns)]) === only).map((d) => d.date);
   // はじめは「今日から先の、まだ予約していない日」＝次のタスク
-  const todo = visible.find((x) => x >= today && !['booked', 'done'].includes(plan[key(x)]?.st));
+  const todo = nextTodo(visible, today);
   if (!visible.includes(sel)) sel = todo || (visible.includes(today) ? today : visible[0] || '');
   const open = wide() ? ' open' : '';
   for (const d of list) {
@@ -106,7 +116,7 @@ function render() {
     if (st !== 'plan') ready++;
     if (only && st !== only) continue;
     const dt = new Date(d.date + 'T00:00:00Z');
-    jump += `<a href="#d-${d.date}" data-day="${d.date}"${jump ? '' : ` style="--start:${(dt.getUTCDay() + 6) % 7 + 1}"`} class="j-${st}${d.date === today ? ' j-today' : ''}${d.date === sel ? ' j-sel' : ''}"${d.date === sel ? ' aria-current="date"' : ''} title="${STATUS[st]}">${+d.date.slice(8)}<small>${WD[dt.getUTCDay()]}</small></a>`;
+    jump += `<a href="#d-${d.date}" data-day="${d.date}"${jump ? '' : ` style="--start:${(dt.getUTCDay() + 6) % 7 + 1}"`} class="j-${st}${sns === 'IG' && st !== 'booked' && st !== 'done' && partDone(d.date, 'feed') ? ' j-half' : ''}${d.date === today ? ' j-today' : ''}${d.date === sel ? ' j-sel' : ''}"${d.date === sel ? ' aria-current="date"' : ''} title="${sns === 'IG' && st !== 'booked' && st !== 'done' && partDone(d.date, 'feed') ? 'フィード予約済み・ストーリーズまだ' : STATUS[st]}">${+d.date.slice(8)}<small>${WD[dt.getUTCDay()]}</small></a>`;
     if (d.date !== sel) continue;
     const i = visible.indexOf(sel);
     html += `<div class="daynav"><button type="button" data-day="${visible[i - 1] || ''}"${i > 0 ? '' : ' disabled'} aria-label="前の日">‹ 前の日</button><h2 class="week">${esc(d.week.theme || '')}<small>${esc(d.week.angle || '')}</small></h2><button type="button" data-day="${visible[i + 1] || ''}"${i < visible.length - 1 ? '' : ' disabled'} aria-label="次の日">次の日 ›</button></div>`;
@@ -121,16 +131,20 @@ function render() {
     const body = parts.length
       ? feeds.map((p, i) => block('feed', feeds.length > 1 ? `FEED ${i + 1}` : 'FEED', p, i)).join('') + comments.map((p, i) => block('comment', 'COMMENT', p, i)).join('')
       : `<p class="empty">まだ文がありません。<a href="${HUB}?date=${d.date}&sns=${src(sns)}">ハブで書く</a></p>`;
+    const igBook = (part) => st === 'done' ? `<span class="booked-mark">✓ 投稿済み</span>` : partDone(d.date, part)
+      ? `<button class="booked" role="switch" aria-checked="true" data-act="unbook" data-part="${part}" data-date="${d.date}" title="押すと記録を取り消します">✓ ${IGB[part]}予約済み<small>（取り消す）</small></button>`
+      : `<button class="book" role="switch" aria-checked="false" data-act="book" data-part="${part}" data-date="${d.date}" title="SNSで予約を済ませたら押す記録用。ここから投稿はしません">☐ ${IGB[part]}予約済み</button>`;
     const image = parts.length && sns !== 'TG' ? `<section class="blk blk-image">
         <header><b>IMAGE</b></header>
         <div class="img-acts">
-          <button class="cp" data-act="img" data-date="${d.date}">${sns === 'IG' ? 'フィード（4:5）' : '画像（16:9）'}のプロンプトをコピー</button>
-          ${sns === 'IG' ? `<button class="cp" data-act="story" data-date="${d.date}">ストーリーズ（9:16）のプロンプトをコピー</button>` : ''}
+          ${sns === 'IG' ? `<div class="img-row"><button class="cp" data-act="img" data-date="${d.date}">フィード（4:5）をコピー</button><div class="acts">${igBook('feed')}</div></div>
+          <div class="img-row"><button class="cp" data-act="story" data-date="${d.date}">ストーリー（9:16）をコピー</button><div class="acts">${igBook('story')}</div></div>`
+          : `<button class="cp" data-act="img" data-date="${d.date}">画像（16:9）のプロンプトをコピー</button>`}
         </div>
         <p class="hint">ロゴ画像を添付して生成すると、ロゴがそのまま入ります。</p>
       </section>` : '';
     // SNS側で投稿予約を済ませたら押す、記録だけのチェック（ここから予約・投稿はしない）。この端末に保存
-    const book = !parts.length ? '' : st === 'done'
+    const book = !parts.length || sns === 'IG' ? '' : st === 'done'
       ? `<span class="booked-mark">✓ 投稿済み</span>`
       : st === 'booked'
         ? `<button class="booked" role="switch" aria-checked="true" data-act="unbook" data-date="${d.date}" title="押すと記録を取り消します">✓ 予約済み<small>（取り消す）</small></button>`
@@ -141,7 +155,7 @@ function render() {
       ${(st === 'booked' || st === 'done') && peek !== key(d.date)
         ? `<div class="hidden-post"><p>${st === 'done' ? '✓ 投稿済み' : '✓ 予約済み'}。内容はたたんでいます（カレンダーでこの日を押すと見られます）。</p><div class="acts">${st === 'booked' ? `<button type="button" data-act="unbook" data-date="${d.date}">予約済みを取り消す</button>` : ''}${visible[i + 1] ? `<button type="button" class="cp" data-day="${visible[i + 1]}">次の日へ ›</button>` : ''}</div></div>`
         : `<div class="col-text">${body}</div>
-      <div class="col-side">${image}<div class="acts">${book}</div></div>`}
+      <div class="col-side">${image}${book ? `<div class="acts">${book}</div>` : ''}</div>`}
     </article>`;
   }
   $('list').innerHTML = html || '<p class="empty">この月の投稿はまだありません。</p>';
@@ -172,14 +186,20 @@ $('list').addEventListener('click', (e) => {
   if (b.dataset.act === 'body') copy(ps.filter((p) => !isC(p)).map((p) => p.en).join('\n\n'), '本文をコピーしました');
   if (b.dataset.act === 'comment') copy(ps.filter(isC).map((p) => p.en).join('\n\n'), 'コメントをコピーしました');
   if (b.dataset.act === 'book' || b.dataset.act === 'unbook') {
-    const k = key(date); plan[k] = plan[k] || {}; plan[k].st = b.dataset.act === 'book' ? 'booked' : 'ready'; plan[k].bookedAt = b.dataset.act === 'book' ? new Date().toISOString() : undefined;
+    const k = key(date), on = b.dataset.act === 'book', part = b.dataset.part; plan[k] = plan[k] || {};
+    if (part) {  // IG：フィード・ストーリーズを別々に記録。両方そろったら予約済み
+      if (plan[k].st === 'booked') { plan[k].feed = plan[k].story = true; }
+      plan[k][part] = on; plan[k][part + 'At'] = on ? new Date().toISOString() : undefined;
+      plan[k].st = plan[k].feed && plan[k].story ? 'booked' : 'ready';
+    } else { plan[k].st = on ? 'booked' : 'ready'; plan[k].bookedAt = on ? new Date().toISOString() : undefined; }
     peek = '';
-    if (b.dataset.act === 'book') {  // 予約済みにした日はたたんで、次のまだの日へ
+    if (on) {  // 予約したら次のまだの日へ（IG はフィードならフィード、ストーリーズならストーリーズの次）
       const vis = days().filter((x) => x.date.startsWith($('month').value)).map((x) => x.date);
-      const next = vis.find((x) => x > date && !['booked', 'done'].includes(plan[key(x)]?.st));
-      if (next) sel = next;
+      const next = part ? nextTodo(vis.filter((x) => x !== date), date, part) : vis.find((x) => x > date && !['booked', 'done'].includes(plan[key(x)]?.st));
+      if (next) sel = next; else peek = key(date);
     } else peek = key(date);
-    savePlan(); render(); toast(b.dataset.act === 'book' ? '予約済みにしました。次の投稿へ' : '予約済みの記録を取り消しました'); return;
+    const what = part ? IGP[part] + 'を' : '';
+    savePlan(); render(); toast(on ? what + '予約済みにしました。次の投稿へ' : what + '予約済みの記録を取り消しました'); return;
   }
   if (b.dataset.act === 'story') copy(storyPrompt(feedText(post, date), visuals[date + '|IG'] || '', cores[date]), 'ストーリーズの画像プロンプトをコピーしました');
   if (b.dataset.act === 'img') copy(promptFor(post, date), '画像プロンプトをコピーしました');

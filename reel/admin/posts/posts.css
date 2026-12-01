@@ -150,3 +150,10 @@ textarea{width:100%;min-height:44px;padding:8px 10px;font-size:14px;resize:verti
 }
 .app button:not(:disabled):active,.app .jump a:active{transform:translateY(0) scale(.98)}
 .app button:focus-visible,.app .jump a:focus-visible,.app select:focus-visible{outline:2px solid #7FB2FF;outline-offset:2px}
+/* IG：コピーの右に、そのプロンプトの予約済みボタン */
+.img-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
+.img-row .acts>*{width:100%;height:100%;justify-content:center}
+.img-row .acts{margin:0}
+@media (max-width:520px){.img-row{grid-template-columns:1fr}}
+.app .jump a.j-half{border-color:rgba(52,168,120,.7);background:linear-gradient(135deg,rgba(52,168,120,.22) 50%,transparent 50%)}
+.img-row .cp{padding:0 10px}
