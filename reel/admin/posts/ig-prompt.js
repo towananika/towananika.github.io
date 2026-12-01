@@ -16,7 +16,7 @@
 // ロゴは必ず入れる。生成ツールは名前だけでは描けないので、形を言葉で指定し、ロゴ画像（/reel/img/reel-logo-white.png）を添付してもらう。
 export const LOGO = 'REQUIRED: include the official REEL logo, small, in white thin lines only (no fill, no glow, no gradient): a stacked logo with a line-drawn "R" mark on top — a vertical stem, a right-pointing play-button triangle as the bowl, and a separate diagonal leg — and below it the word "REEL" drawn in the same thin white lines. The attached REEL logo image is the official logo: place it exactly as is inside this same image (not as a separate step), do not redraw or restyle it. If no logo image is attached, draw it as described.';
 // 画像生成ツールが「背景だけ作って、あとで文字とロゴを合成」に分けないよう、冒頭で完成画像1枚を求める（2026-12-01 remitech指定）
-export const ONE_SHOT = 'OUTPUT: ONE single finished, ready-to-post image in a single generation, with the exact headline text and the REEL logo already rendered inside the image. Do NOT make a background-only or text-free base image, do NOT leave empty space for text to be added later, and do NOT plan to composite text or the logo in a later step. Spell the quoted text exactly, letter for letter.';
+export const ONE_SHOT = 'OUTPUT: ONE single finished, ready-to-post image in a single generation, with the exact headline (caption) text and the REEL logo already rendered inside the image. Do NOT make a background-only or text-free base image, do NOT leave empty space for text to be added later, and do NOT plan to composite text or the logo in a later step. Spell the quoted text exactly, letter for letter.';
 const PALETTE = 'Background deep navy #071326 fading to near-black #02040A, mid tones #0B1F3D / #0E2A50, single accent REEL Blue #1F6BFF, soft glow #5FA8FF used sparingly, brightest points icy #DCEBFF.';
 
 function paragraphs(text) {
@@ -30,7 +30,7 @@ export const sentences = (t) => (String(t || '').split('\n').filter((l) => !/^\s
 export function igText(en, core) {
   const ps = paragraphs(en).filter((p) => !/^#/.test(p[0]));
   if (core?.sentence?.length) {
-    const all = sentences(en), headline = core.sentence.map((i) => all[i]).filter(Boolean).map((l) => l.toUpperCase());
+    const all = sentences(en), headline = core.sentence.map((i) => all[i]).filter(Boolean).map((l) => (core.style === 'film' ? l : l.toUpperCase()));
     if (headline.length) return { headline, sub: '', core: true };
   }
   // 核心が無い日：最初の段落の、最初の文が終わる行まで。サブ：2段落目が短ければ。質問やハッシュタグは画像に入れない。
@@ -46,6 +46,7 @@ export function igText(en, core) {
 }
 
 export function igPrompt(en, concept = '', core = null) {
+  if (core?.style === 'film') return filmPrompt(en, core);
   const { headline, sub: sub0, core: hasCore } = igText(en, core);
   const sub = hasCore ? '' : sub0;
   if (core?.visual) concept = core.visual;
@@ -63,6 +64,7 @@ export function igPrompt(en, concept = '', core = null) {
 // - 文字は見出しの1行目だけを大きく。下の中央は、リンクや質問のスタンプを貼る空き場所として暗く残す
 // - 最初の1秒で分かる、明るい物1つと暗い余白。フィードと並べて同じ日の投稿だと分かる見た目
 export function storyPrompt(en, concept = '', core = null) {
+  if (core?.style === 'film') return filmStoryPrompt(en, core);
   const { headline, core: hasCore } = igText(en, core);
   if (core?.visual) concept = core.visual;
   const line = (hasCore ? headline : headline.slice(0, 2)).join(' / ');
@@ -70,4 +72,23 @@ export function storyPrompt(en, concept = '', core = null) {
     ? `the same hero object as the feed post: ${concept}, floating slightly above a matte dark navy surface in the upper-middle of the frame, thin #1F6BFF rim glow, faint reflection below`
     : 'ONE glass-and-light object that works as a quiet visual metaphor for the headline, in the upper-middle of the frame, thin #1F6BFF rim glow';
   return `${ONE_SHOT} Instagram Story image, 9:16 vertical, 1080x1920. Goal: understood within one second while tapping through Stories, and matching that day's REEL feed post. ONE MESSAGE ONLY: the image says just the headline, and the object is a direct visual of that one sentence. REEL brand look: dark cinematic, monochrome blue only. ${PALETTE} Light film grain, soft vignette. Show ${hero}; large, bright and clearly lit against deep navy darkness. No people, no screens, no UI, no clutter, original editorial-photo feel, not stock 3D clip art.${line ? ` Headline text in the upper third (below the top 250px), left-aligned with at least 8% side margins, exactly: "${line}"${line.includes('/') ? ' (line break where marked with /)' : ''}, large bold white condensed uppercase sans-serif, high legibility.` : ''} Keep the top 250px and bottom 250px free of any text or logo (Instagram UI covers them). Leave the lower-middle area (roughly 55–80% of the height) calm, dark and empty, reserved for a link or question sticker added later. Bottom-right, just above the bottom 250px, on a calm dark area: ${LOGO} Apart from the logo, the headline is the only text; no hashtags, no warm colors, no orange, no red, no green, no purple, no neon cyan, no extra text, no watermarks. --ar 9:16`;
+}
+
+// 12/7〜：「映画のワンシーン」の見た目（ig-core.json の style: "film"、2026-12-01 remitech指定「7日からは雰囲気を変えたい」）
+// IG で雰囲気がいいと言われる投稿の傾向（2026 調べ：ContentStudio / Later / Adobe Express / Mosseri 発言）
+// - 作りこんだ CG や完璧なプロ写真より、本物の暮らしの一場面。フィルムの粒子、少しのブレやにじみ、手ざわり
+// - 夜・窓・画面の光など、その場にある光だけの静かなムード。人は手や後ろ姿だけ（顔なし）で「自分のこと」に見える
+// - 文字は控えめ。映画の字幕のような一文
+// REEL と組み合わせる：REEL（フィルムのリール）＝映画の一コマ。色は青が主役（夜・ブルーアワー・画面の光）、
+// あたたかい光は小さな点1つまで。字幕のように白い一文、右下に REEL ロゴ。
+const FILM_LOOK = 'Look: a candid still from an indie film, shot on 35mm film (Kodak Portra 800 pushed, or CineStill 800T), natural film grain, soft halation around lights, slight imperfection, real lived-in place, available light only. Color: cool blue dominates — night, blue hour, moonlight or the glow of a screen — deep navy shadows (#071326 to #0B1F3D), REEL Blue #1F6BFF in the light, icy highlights #DCEBFF. At most one small warm practical light (a lamp, a candle, a string light) under 5% of the frame for coziness. Quiet, intimate, nostalgic, a little melancholic but warm at heart. No 3D render, no CGI, no glass objects, no stock-photo look, no faces (hands, silhouettes or people seen from behind only), no readable screen UI, no brand logos other than REEL.';
+
+export function filmPrompt(en, core) {
+  const { headline } = igText(en, core), line = headline.join(' ');
+  return `${ONE_SHOT} Instagram feed post, 4:5 vertical, 1080x1350. Goal: an atmospheric image people save and send to a friend because it feels like their own night — one feeling, understood at a glance. ONE MESSAGE ONLY: the scene shows just this one sentence ("${line}") and nothing else. Scene: ${core.visual}. ${FILM_LOOK} Composition: one clear subject, generous dark negative space in the lower part for the caption, horizon or subject in the upper two thirds. Caption text, exactly: "${line}" — set like a film subtitle: white, clean medium-weight sans-serif, sentence case exactly as written (not all caps), centered, in the lower part of the image at about 72–80% of the height, large enough to read on a phone (each line about 4.5% of the image height), soft shadow for legibility, at most 3 lines, inside the centered 3:4 safe area. Bottom-right corner, below and away from the caption, small: ${LOGO} Apart from the logo, the caption is the only text; no hashtags, no extra text, no watermarks, no neon, no orange or red color cast. --ar 4:5`;
+}
+
+export function filmStoryPrompt(en, core) {
+  const { headline } = igText(en, core), line = headline.join(' ');
+  return `${ONE_SHOT} Instagram Story image, 9:16 vertical, 1080x1920. Goal: understood within one second while tapping through Stories, and matching that day's REEL feed post (same scene, same film look). ONE MESSAGE ONLY: the scene shows just this one sentence. Scene: ${core.visual}, framed vertically with more sky, wall or darkness above. ${FILM_LOOK} Caption text, exactly: "${line}" — like a film subtitle: white, clean medium-weight sans-serif, sentence case exactly as written, centered, at about 35–45% of the height, large enough to read on a phone, soft shadow, at least 8% side margins. Keep the top 250px and bottom 250px free of any text or logo (Instagram UI covers them). Leave the area at roughly 55–80% of the height calm and dark, reserved for a link or question sticker added later. Bottom-right, just above the bottom 250px: ${LOGO} Apart from the logo, the caption is the only text; no hashtags, no extra text, no watermarks. --ar 9:16`;
 }
