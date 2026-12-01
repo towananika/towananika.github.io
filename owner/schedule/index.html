@@ -77,6 +77,7 @@ td.today,th.today{box-shadow:inset 2px 0 0 var(--link),inset -2px 0 0 var(--link
 .d{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:700;border:1px solid var(--line);color:transparent}
 .d.ok{background:color-mix(in srgb,var(--ok) 22%,transparent);border-color:var(--ok);color:var(--ok)}
 .d.done{background:var(--ok);border-color:var(--ok);color:var(--on)}
+.d.skip{border-style:dashed;color:var(--muted);font-size:11px;font-weight:400}
 .d.off{border:0;color:var(--muted);opacity:.45}
 .d.off::before{content:"–"}
 .legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;color:var(--muted);margin:10px 0 0}
@@ -103,7 +104,7 @@ td.today,th.today{box-shadow:inset 2px 0 0 var(--link),inset -2px 0 0 var(--link
     </div>
     <p class="note" id="note"></p>
     <div class="board" id="board"><table id="tbl"></table></div>
-    <div class="legend"><span><i class="d ok">✓</i>予約済み</span><span><i class="d"></i>まだ</span><span><i class="d off"></i>予定なし</span></div>
+    <div class="legend"><span><i class="d ok">✓</i>予約済み</span><span><i class="d"></i>まだ</span><span><i class="d skip">休</i>投稿しない</span><span><i class="d off"></i>予定なし</span></div>
   </div>
 </main>
 
@@ -114,12 +115,12 @@ import { renderWho } from '/owner/owner-nav.js?v=1';
 // 予約ボード：すべてのプロジェクトの投稿予約（リミテクハブの予約タブと同じ記録）。ログインなしで見られる（状況だけ。本文は出さない）
 // - 行の決まり：/remitech/book_rows.json（チャンネルごとの予約の行。返信・確認の行は出さない）
 // - 予約の記録：ハブの公開 /book の slots（キー「チャンネル|日付|SNS|時刻」、scheduled・posted・skip）
-// - REEL の Telegram と IG ストーリーは、ハブにまだ無い分をこの端末の投稿管理の記録（localStorage 'reel-admin-plan'）で補う
+// - REEL の IG ストーリーは、ハブにまだ無い分をこの端末の投稿管理の記録（localStorage 'reel-admin-plan'）で補う
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
 const BOOK = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/book'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/book'; } })();
-const ORDER = ['reel', 'ret', 'nacha', 'hiyoko', 'yuyu'];
+const ORDER = ['hiyoko', 'nacha', 'reel', 'yuyu', 'ret'];  // 2026-12-01 remitech指定の並び
 const PF = { X: 'X', IG: 'IG', IGS: 'IG ストーリー', FB: 'FB', TT: 'TikTok', YT: 'YouTube', TG: 'Telegram' };
 let chans = [], groups = [], slots = {}, local = {}, hubOk = false;
 
@@ -140,25 +141,29 @@ async function load() {
   render(true);
 }
 
-// 予約の行（返信・投稿確認の行は予約ではないので出さない）。REEL には Telegram の行を足す
+// 予約の行（返信・投稿確認の行は予約ではないので出さない）。REEL の Telegram は出さない（2026-12-01 remitech指定）
+// 予約ボードだけの決まり（2026-12-01 remitech指定）：NACHA の X 長文・X ことば・IG ストーリーは出さない。HIYOKO の X は 17:00 だけ。
+// NACHA の動画は 12/1 から2日ごと（それ以外の日は予定なし）。NACHA の IG 動画はウニョンが担当。
+const HIDE = { nacha: ['X 長文', 'X ことば（talk）', 'IG ストーリー'], hiyoko: ['投稿 09:30', '投稿 13:00'] };
+const EVERY = { nacha: { labels: ['IG 動画', 'TikTok 動画', 'YouTube 動画'], from: '2026-12-01', days: 2 } };
+const OWNER = { 'nacha|IG 動画': 'ウニョン' };
 function rowsOf(ch) {
-  const rows = (groups.find((g) => g.channel === ch)?.rows || []).filter((r) => !r.reply && !r.check);
-  if (ch === 'reel' && !rows.some((r) => (r.platforms || []).includes('TG'))) rows.push({ platforms: ['TG'], time: '17:00', label: 'Telegram', localOnly: true });
-  return rows;
+  return (groups.find((g) => g.channel === ch)?.rows || []).filter((r) => !r.reply && !r.check && !(HIDE[ch] || []).some((h) => h === r.label || h === r.label + ' ' + r.time));
 }
-// その日の状態：ok 予約済み / todo まだ / off 予定なし（予約ボードは予約できたかだけを出す。ハブの予約タブと同じ）
+// その日の状態：ok 予約済み / todo まだ / skip 投稿しない / off 予定なし（予約ボードは予約できたかだけを出す。ハブの予約タブと同じ）
 function state(ch, r, date) {
   const dt = new Date(date + 'T00:00:00');
-  if (r.planFrom && date < r.planFrom) return 'off';
-  if (r.planTo && date > r.planTo) return 'off';
-  if (r.planDays && !r.planDays.includes(date)) return 'off';
-  if (r.weekdays && !r.weekdays.includes(dt.getDay())) return 'off';
+  // ハブと同じ：planDays は planFrom〜planTo の間だけ効く。その外は曜日の決まり
+  if (r.planDays && date >= (r.planFrom || '') && date <= (r.planTo || '9999')) { if (!r.planDays.includes(date)) return 'off'; }
+  else if (r.weekdays && !r.weekdays.includes(dt.getDay())) return 'off';
+  const ev = EVERY[ch];
+  if (ev && ev.labels.includes(r.label) && date >= ev.from && Math.round((dt - new Date(ev.from + 'T00:00:00')) / 864e5) % ev.days) return 'off';
   const pfs = r.platforms || ['X'];
   const sl = pfs.map((pf) => slots[`${ch}|${date}|${pf}|${r.time}`]).filter(Boolean);
-  if (sl.length && sl.some((x) => x.skip)) return 'off';
+  if (sl.length && sl.some((x) => x.skip)) return 'skip';  // ハブの予約タブで「投稿しない」にした日
   if (sl.length === pfs.length && sl.every((x) => x.scheduled || x.posted)) return 'ok';
   if (ch === 'reel') {  // この端末の投稿管理の記録で補う（IG ストーリー・Telegram）
-    const pf = pfs[0], p = pf === 'IGS' ? local['IG|' + date] : pf === 'TG' ? local['TG|' + date] : null;
+    const pf = pfs[0], p = pf === 'IGS' ? local['IG|' + date] : null;
     if (p && (p.st === 'booked' || p.st === 'done' || (pf === 'IGS' && p.story))) return 'ok';
   }
   return 'todo';
@@ -174,9 +179,10 @@ function render(scroll) {
     if (only && c.id !== only) continue;
     const rows = rowsOf(c.id); if (!rows.length) continue;
     let plan = 0, ok = 0; const body = rows.map((r) => {
-      const cells = dates.map((d) => { const s = state(c.id, r, d); if (s !== 'off') { plan++; if (s !== 'todo') ok++; } return `<td class="${d === today ? 'today' : ''}" title="${esc(c.name)} ${esc(r.label || '')} ${+d.slice(5, 7)}/${+d.slice(8)}：${{ ok: '予約済み', todo: 'まだ', off: '予定なし' }[s]}"><i class="d ${s === 'todo' ? '' : s}">${s === 'ok' ? '✓' : ''}</i></td>`; }).join('');
+      const cells = dates.map((d) => { const s = state(c.id, r, d); if (s !== 'off' && s !== 'skip') { plan++; if (s !== 'todo') ok++; } return `<td class="${d === today ? 'today' : ''}" title="${esc(c.name)} ${esc(r.label || '')} ${+d.slice(5, 7)}/${+d.slice(8)}：${{ ok: '予約済み', todo: 'まだ', skip: '投稿しない', off: '予定なし' }[s]}"><i class="d ${s === 'todo' ? '' : s}">${s === 'ok' ? '✓' : s === 'skip' ? '休' : ''}</i></td>`; }).join('');
       const pf = (r.platforms || ['X']).map((x) => PF[x] || x).join('・');
-      const label = r.label && !r.label.startsWith(pf) ? `${pf}<small>${esc(r.label)}${r.time ? ' ' + r.time : ''}</small>` : `${esc(r.label || pf)}<small>${r.time || ''}</small>`;
+      const who = OWNER[c.id + '|' + r.label] ? ` · 担当 ${esc(OWNER[c.id + '|' + r.label])}` : '';
+      const label = r.label && !r.label.startsWith(pf) ? `${pf}<small>${esc(r.label)}${r.time ? ' ' + r.time : ''}${who}</small>` : `${esc(r.label || pf)}<small>${r.time || ''}${who}</small>`;
       return `<tr><th class="rowh" scope="row">${label}</th>${cells}</tr>`;
     }).join('');
     html += `<tr class="pj" style="--c:${esc(c.color || '#5b7bb0')}"><th class="rowh" scope="rowgroup">${esc(c.name)}<small>予約済み ${ok}/${plan}</small></th><td colspan="${n}"></td></tr>` + body;
