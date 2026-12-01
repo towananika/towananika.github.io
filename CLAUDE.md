@@ -9,7 +9,7 @@ towananika の公開サイトはすべてこの1つのリポジトリにある�
 | `hiyoko/` | /hiyoko/ | HIYOKO ファンサイト | `hiyoko/AGENTS.md` |
 | `nacha/` | /nacha/ | NACHA | `nacha/NACHA_CORE.md` |
 | `remitech/` | /remitech/ | REMITECH HUB | `remitech/CLAUDE.md` |
-| `owner/` | /owner/ | オーナーページ（リミテクハブとは別。プロジェクトごとの投稿管理の入口。プロジェクトとSNSは `remitech/posts.json` から読み、投稿管理があるものは `POSTS` に足す。いまは REEL → `/reel/admin/posts/`。`owner/schedule/` 予約ボード（日付×チャンネル。いまは投稿管理がこの端末に付けた記録を読む）。`owner/settings/` 設定（明るさ）。右上メニューは `owner/owner-nav.js`、色は `owner/owner.css`） | — |
+| `owner/` | /owner/ | オーナーページ（リミテクハブとは別。プロジェクトごとの投稿管理の入口。プロジェクトとSNSは `remitech/posts.json` から読み、投稿管理があるものは `POSTS` に足す。いまは REEL → `/reel/admin/posts/`。`owner/schedule/` 予約ボード（日付×チャンネル。IG フィード・X はハブの公開 `/book`、IG ストーリー・Telegram はまだ投稿管理がこの端末に付けた記録）。`owner/settings/` 設定（明るさ）。右上メニューは `owner/owner-nav.js`、色は `owner/owner.css`） | — |
 | `reel/` | /reel/ | REEL（PLAY → REVIEW → REWARD の1枚ページ。`reel/login/` はトライアスロンと同じログイン（`triathlon/login/auth.js`）を使う。`reel/mypage/` マイページ、`reel/admin/` 管理ページ（`reel/owner/` はサイト共通のオーナーページ `/owner/` へ移すだけ）（`reel/admin/posts/` 投稿管理：文はリミテクハブの REEL 編集（Worker `/editor`）から読み、リポジトリには置かない）。右上メニューは `reel/site.js`） | — |
 | `tool/` | /tool/ | 生活の道具（為替・保証金など） | `tool/CLAUDE.md` |
 | `triathlon/` | /triathlon/ | ゲーム「トライアスロン」 | `triathlon/AGENTS.md` |
