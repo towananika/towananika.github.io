@@ -38,7 +38,9 @@
     },
     cards: function (b) {
       return head(b) + '<div class="hk-cards">' + (b.items || []).map(function (x) {
-        return '<div class="hk-card">' + (x.icon ? '<div class="hk-ic">' + esc(x.icon) + '</div>' : '') + '<div class="hk-card-t">' + md(x.title) + label(x.label) + '</div>' + (x.text ? '<div class="hk-card-x">' + md(x.text) + '</div>' : '') + '</div>';
+        // href があればカード全体を押せる（中の文字にリンクは入れない）
+        var a = x.href && /^(?:https?:\/\/|\/|#|\.\.?\/)/.test(x.href), tag = a ? 'a' : 'div';
+        return '<' + tag + ' class="hk-card' + (a ? ' hk-card-a' : '') + (x.tone ? ' hk-card-' + esc(x.tone) : '') + '"' + (a ? ' href="' + esc(x.href) + '"' + (/^https?:/.test(x.href) ? ' target="_blank" rel="noopener"' : '') : '') + '>' + (x.icon ? '<div class="hk-ic">' + esc(x.icon) + '</div>' : '') + '<div class="hk-card-t">' + (a ? esc(x.title) : md(x.title)) + label(x.label) + '</div>' + (x.text ? '<div class="hk-card-x">' + (a ? esc(x.text) : md(x.text)) + '</div>' : '') + (a ? '<span class="hk-go" aria-hidden="true">→</span>' : '') + '</' + tag + '>';
       }).join('') + '</div>';
     },
     flow: function (b) {

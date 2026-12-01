@@ -33,10 +33,10 @@
   // 中身が JSON なら、共通の型（/hiyoko/kit/）で表示する。文字はエスケープされるので iframe はいらない
   function kit(json, at) {
     var d; try { d = JSON.parse(json); } catch (e) { say('<p class="gate-msg">資料の形式が正しくありません（JSON）。</p>'); return; }
-    function go() { window.HyKit.render(body, d); gate.hidden = true; body.hidden = false; var meta = document.getElementById('doc-meta'); if (meta && at) meta.textContent = '更新：' + new Date(at).toLocaleDateString('ja-JP'); }
+    function go() { d.noTitle = true; window.HyKit.render(body, d); gate.hidden = true; body.hidden = false; var meta = document.getElementById('doc-meta'); if (meta && at) meta.textContent = '更新：' + new Date(at).toLocaleDateString('ja-JP'); }
     if (window.HyKit) return go();
-    var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = '/hiyoko/kit/kit.css?v=1'; document.head.appendChild(c);
-    var j = document.createElement('script'); j.src = '/hiyoko/kit/kit.js?v=1'; j.onload = go; j.onerror = function () { say('<p class="gate-msg">ページの型を読み込めませんでした。</p>'); }; document.head.appendChild(j);
+    var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = '/hiyoko/kit/kit.css?v=2'; document.head.appendChild(c);
+    var j = document.createElement('script'); j.src = '/hiyoko/kit/kit.js?v=2'; j.onload = go; j.onerror = function () { say('<p class="gate-msg">ページの型を読み込めませんでした。</p>'); }; document.head.appendChild(j);
   }
   window.addEventListener('message', function (e) {
     var f = body.querySelector('iframe');

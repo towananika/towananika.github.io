@@ -78,3 +78,9 @@
 .hk-how p{margin:4px 0}.hk-how code,.hk-src{font-size:.8rem;background:var(--accent-soft);border-radius:6px;padding:1px 5px}
 .hk-src{display:block;padding:10px;max-height:420px;overflow:auto;white-space:pre-wrap;word-break:break-all}
 .hk-hero p,.hk-stmt p{margin-left:auto;margin-right:auto}
+
+/* card as a link (2026-12-01): whole card is tappable, arrow bottom-right; tone warn/good colors the left edge */
+.hk-card-a{position:relative;display:block;color:inherit;text-decoration:none;padding-right:34px;transition:border-color .15s,transform .15s}
+.hk-card-a:hover{border-color:var(--hy-beak,#F09000)}.hk-card-a:active{transform:scale(.99)}
+.hk-go{position:absolute;right:12px;bottom:10px;font-weight:800;color:var(--hy-beak,#F09000)}
+.hk-card-warn{border-left:5px solid var(--bad)}.hk-card-good{border-left:5px solid var(--good)}
