@@ -16,7 +16,7 @@
 
 <header class="top">
   <a class="brand" href="./" aria-label="REEL"><svg aria-hidden="true"><use href="#mark"/></svg>REEL</a>
-  <a class="login-btn" id="login-btn" href="login/">LOGIN</a>
+  <div class="nav" id="nav"><a class="login-btn" href="login/">LOGIN</a></div>
 </header>
 
 <main class="hero">
@@ -35,12 +35,6 @@
 
 <footer class="foot">© 2026 REEL</footer>
 
-<script type="module">
-// ログイン中なら右上に名前を出す（表示のためだけ。中身を隠す鍵には使わない）
-const btn = document.getElementById('login-btn');
-const show = (u) => { btn.textContent = u ? u.name : 'LOGIN'; };
-document.addEventListener('tri-user', (e) => show(e.detail));
-try { await import('/triathlon/login/auth.js?v=0.28'); if (window.TRI_USER !== undefined) show(window.TRI_USER); } catch {}
-</script>
+<script type="module" src="site.js"></script>
 </body>
 </html>

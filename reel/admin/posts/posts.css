@@ -1,0 +1,44 @@
+/* 投稿管理：reel.css の色・部品の上に、一覧とタブだけ足す */
+.admin{flex:1;width:100%;max-width:760px;margin:0 auto;padding-block:16px 48px;display:grid;align-content:start;gap:16px}
+.admin h1{font-size:2rem;line-height:1.1}
+.note{color:var(--muted);font-size:14px;display:grid;gap:12px}
+.note .btn{max-width:320px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tabs button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:rgba(7,19,38,.8);color:var(--ice);font:600 14px var(--f-display);letter-spacing:.06em;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--blue);border-color:var(--blue)}
+.ref{border:1px solid var(--line);border-radius:10px;background:var(--navy);padding:14px;font-size:14px;display:grid;gap:6px}
+.ref b{font:600 13px var(--f-display);letter-spacing:.12em;color:var(--glow)}
+.ref p{margin:0;color:var(--ice)}
+.ref a{color:var(--glow)}
+.bar{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
+.bar label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+select,textarea{border-radius:8px;border:1px solid var(--line);background:var(--navy);color:var(--ice);font:15px var(--f-body)}
+select{min-height:40px;padding:0 10px}
+.count{margin-left:auto;font-size:13px;color:var(--muted)}
+.list{display:grid;gap:12px}
+.week{margin:10px 0 0;font:600 13px var(--f-display);letter-spacing:.08em;color:var(--glow)}
+.week small{display:block;font:400 12px var(--f-body);letter-spacing:0;color:var(--muted)}
+.day{border:1px solid var(--line);border-radius:10px;background:rgba(7,19,38,.7);padding:14px;display:grid;gap:10px}
+.day.done{opacity:.6}
+.day.today{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.day-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.day-h time{font:700 15px var(--f-display)}
+.focus{font-size:13px;color:var(--muted);flex:1;min-width:10em}
+.st{min-height:34px;font-size:13px}
+.text{white-space:pre-wrap;margin:0;font-size:14px;line-height:1.65;word-break:break-word}
+.part{display:grid;gap:4px}
+.part i{font:600 11px var(--f-display);font-style:normal;letter-spacing:.1em;color:var(--muted)}
+details{font-size:13px;color:var(--muted)}
+details summary{cursor:pointer}
+details .text{color:var(--ice);margin-top:6px}
+.empty{font-size:14px;color:var(--muted)}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.acts button,.acts a{min-height:36px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ice);font:600 13px var(--f-body);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.acts button:hover,.acts a:hover{border-color:var(--glow)}
+.acts .main{background:var(--blue);border-color:var(--blue)}
+textarea{width:100%;min-height:44px;padding:8px 10px;font-size:14px;resize:vertical}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);margin:0;padding:10px 16px;border-radius:8px;background:var(--blue);color:#fff;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.crumb{margin:0 0 -10px;font-size:13px;color:var(--muted)}
+.crumb a{color:var(--glow);text-decoration:none}
+.prompt .text{font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);background:var(--void);border:1px solid var(--line);border-radius:6px;padding:10px}

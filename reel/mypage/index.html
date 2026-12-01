@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>マイページ | REEL</title>
+<meta name="theme-color" content="#02040A">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="../reel.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="112 70 262 336"><g fill="none" stroke="currentColor" stroke-width="17"><path d="M198.5 228 V90 L346 180 L137 288 L201 316"/><path d="M198.5 272 V391"/><path d="M227 320 L360 386"/></g></symbol>
+</svg>
+<header class="top">
+  <a class="brand" href="../" aria-label="REEL トップへ"><svg aria-hidden="true"><use href="#mark"/></svg>REEL</a>
+  <div class="nav" id="nav"></div>
+</header>
+
+<main class="page">
+  <h1>マイページ</h1>
+  <p class="msg" id="wait">確認しています…</p>
+  <div id="out" hidden style="display:grid;gap:14px">
+    <p class="msg">ログインすると、マイページが見られます。</p>
+    <a class="btn primary" href="../login/">ログインする</a>
+  </div>
+  <div id="in" hidden style="display:grid;gap:14px">
+    <h2>ACCOUNT</h2>
+    <div class="me"><img id="photo" alt="" referrerpolicy="no-referrer"><div><b id="name"></b><small id="mail"></small></div></div>
+    <h2>MENU</h2>
+    <div class="cards">
+      <a class="card" href="../admin/"><b>管理ページ</b><span>投稿管理など、運営のためのページ。</span></a>
+    </div>
+    <button class="btn" id="logout" type="button">ログアウト</button>
+  </div>
+</main>
+
+<footer class="foot">© 2026 REEL</footer>
+<script type="module" src="../site.js"></script>
+<script>
+(function(){
+  function show(u){
+    document.getElementById('wait').hidden=true;
+    document.getElementById('out').hidden=!!u;document.getElementById('in').hidden=!u;
+    if(!u)return;
+    document.getElementById('name').textContent=u.name;document.getElementById('mail').textContent=u.email;
+    var im=document.getElementById('photo');if(u.photo){im.src=u.photo;im.hidden=false}else im.hidden=true;
+  }
+  document.addEventListener('tri-user',function(e){show(e.detail)});
+  if(window.TRI_USER!==undefined)show(window.TRI_USER);
+  document.getElementById('logout').onclick=function(){window.triLogout&&window.triLogout()};
+})();
+</script>
+</body>
+</html>
