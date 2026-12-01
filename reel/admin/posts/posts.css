@@ -124,3 +124,29 @@ textarea{width:100%;min-height:44px;padding:8px 10px;font-size:14px;resize:verti
 .img-acts{display:grid;gap:6px}
 .img-acts .cp{min-height:38px;text-align:left;padding:0 12px}
 .hint{margin:0;font-size:12px;color:var(--muted)}
+
+/* 1日ずつ表示：選んだ日・前後の日 */
+.jump a.j-sel{outline:2px solid #fff;outline-offset:1px}
+.daynav{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}
+.daynav .week{margin:0;text-align:center}
+.daynav button{min-height:36px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--navy);color:var(--ice);font:600 13px var(--f-body);cursor:pointer;white-space:nowrap}
+.daynav button:disabled{opacity:.35;cursor:default}
+.hidden-post{grid-column:1/-1;display:grid;gap:10px;padding:14px;border:1px dashed rgba(52,168,120,.5);border-radius:8px;background:rgba(52,168,120,.08)}
+.hidden-post p{margin:0;color:#BDEBD5;font-size:14px}
+.toast{white-space:normal;max-width:calc(100vw - 32px);text-align:center}
+
+/* カーソルを乗せたとき：押せるものは青く光って少し浮く（PCのみ。スマホは押したとき） */
+.app button:not(:disabled),.app .jump a,.app .logo-dl,.app .daynav button:not(:disabled){cursor:pointer;transition:background-color .15s,border-color .15s,box-shadow .15s,transform .15s,color .15s}
+@media (hover:hover){
+  .app .tabs button:hover{border-color:#3E7BEA;background:rgba(31,107,255,.14);color:#fff}
+  .app .cp:hover{background:#3A7BF0;border-color:#3A7BF0;box-shadow:0 0 0 3px rgba(31,107,255,.25);transform:translateY(-1px)}
+  .app .blk-comment .cp:hover{background:rgba(124,199,232,.16);border-color:#7CC7E8;color:#fff;box-shadow:0 0 0 3px rgba(124,199,232,.18)}
+  .app .jump a:hover{border-color:#5B93FF;background:rgba(31,107,255,.22);color:#fff;transform:translateY(-1px)}
+  .app .daynav button:not(:disabled):hover,.app .acts button:hover{border-color:#5B93FF;background:rgba(31,107,255,.18);color:#fff}
+  .app .acts .book:hover{border-style:solid;background:rgba(31,107,255,.18)}
+  .app .acts .booked:hover{background:rgba(52,168,120,.28);border-color:#34A878}
+  .app .logo-dl:hover{border-color:#5B93FF;background:rgba(31,107,255,.12)}
+  .app select:hover,.app .st:hover{border-color:#5B93FF}
+}
+.app button:not(:disabled):active,.app .jump a:active{transform:translateY(0) scale(.98)}
+.app button:focus-visible,.app .jump a:focus-visible,.app select:focus-visible{outline:2px solid #7FB2FF;outline-offset:2px}

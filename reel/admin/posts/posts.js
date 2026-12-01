@@ -27,7 +27,7 @@ const REF = {
 };
 const STATUS = { plan: '企画中', ready: '準備OK', booked: '予約済み', done: '投稿済' };
 
-let weeks = [], visuals = {}, sns = 'X', plan = {};
+let weeks = [], visuals = {}, sns = 'X', plan = {}, sel = '', peek = '';  // peek: 予約済みの日を一時的に開いたとき  // sel: カレンダーで選んだ日（その1日だけ表示する）
 try { plan = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch { plan = {}; }
 const savePlan = () => { try { localStorage.setItem(STORE, JSON.stringify(plan)); } catch {} };
 
@@ -92,16 +92,23 @@ function render() {
   $('ref').innerHTML = `<b>最近の投稿 ・ ${esc(ref.name)}</b><p>${esc(ref.style)}</p>${ref.recent ? `<p>${esc(ref.recent)}</p>` : ''}<p><a href="${ref.url}" target="_blank" rel="noopener">${esc(ref.handle)} を開く</a></p>`;
   const month = $('month').value, only = $('only').value, today = R.today();
   const list = days().filter((d) => d.date.startsWith(month));
-  let html = '', jump = '', lastWeek = '', shown = 0, ready = 0;
+  let html = '', jump = '', ready = 0;
+  // 表示する1日：選んだ日 → 次のタスク → 今日 → その月の最初の日（絞りこみに合う日の中から）
+  const visible = list.filter((d) => !only || statusOf(d, d.posts?.[src(sns)]) === only).map((d) => d.date);
+  // はじめは「今日から先の、まだ予約していない日」＝次のタスク
+  const todo = visible.find((x) => x >= today && !['booked', 'done'].includes(plan[key(x)]?.st));
+  if (!visible.includes(sel)) sel = todo || (visible.includes(today) ? today : visible[0] || '');
   const open = wide() ? ' open' : '';
   for (const d of list) {
     const post = d.posts?.[src(sns)];
     const st = statusOf(d, post);
     if (st !== 'plan') ready++;
     if (only && st !== only) continue;
-    shown++;
-    if (d.week.start !== lastWeek) { lastWeek = d.week.start; html += `<h2 class="week">${esc(d.week.theme || '')}<small>${esc(d.week.angle || '')}</small></h2>`; }
     const dt = new Date(d.date + 'T00:00:00Z');
+    jump += `<a href="#d-${d.date}" data-day="${d.date}"${jump ? '' : ` style="--start:${(dt.getUTCDay() + 6) % 7 + 1}"`} class="j-${st}${d.date === today ? ' j-today' : ''}${d.date === sel ? ' j-sel' : ''}"${d.date === sel ? ' aria-current="date"' : ''} title="${STATUS[st]}">${+d.date.slice(8)}<small>${WD[dt.getUTCDay()]}</small></a>`;
+    if (d.date !== sel) continue;
+    const i = visible.indexOf(sel);
+    html += `<div class="daynav"><button type="button" data-day="${visible[i - 1] || ''}"${i > 0 ? '' : ' disabled'} aria-label="前の日">‹ 前の日</button><h2 class="week">${esc(d.week.theme || '')}<small>${esc(d.week.angle || '')}</small></h2><button type="button" data-day="${visible[i + 1] || ''}"${i < visible.length - 1 ? '' : ' disabled'} aria-label="次の日">次の日 ›</button></div>`;
     const parts = partsOf(post, d.date);
     // 区分ごとのブロック（FEED・COMMENT・IMAGE）。ブロックの右上にその区分のコピー
     const isC = (p) => /comment/i.test(p.label);
@@ -127,12 +134,13 @@ function render() {
       : st === 'booked'
         ? `<button class="booked" role="switch" aria-checked="true" data-act="unbook" data-date="${d.date}" title="押すと記録を取り消します">✓ 予約済み<small>（取り消す）</small></button>`
         : `<button class="book" role="switch" aria-checked="false" data-act="book" data-date="${d.date}" title="SNSで予約を済ませたら押す記録用。ここから投稿はしません">☐ 予約済みにする</button>`;
-    jump += `<a href="#d-${d.date}"${jump ? '' : ` style="--start:${(dt.getUTCDay() + 6) % 7 + 1}"`} class="j-${st}${d.date === today ? ' j-today' : ''}" title="${STATUS[st]}">${+d.date.slice(8)}<small>${WD[dt.getUTCDay()]}</small></a>`;
     html += `<article class="day${st === 'done' ? ' done' : ''}${d.date === today ? ' today' : ''}" id="d-${d.date}">
       <div class="day-h"><time datetime="${d.date}">${+d.date.slice(5, 7)}/${+d.date.slice(8)}（${WD[dt.getUTCDay()]}）</time><span class="focus">${esc(d.focus || '')}</span>
         <select class="st" data-date="${d.date}" aria-label="状態">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === st ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
-      <div class="col-text">${body}</div>
-      <div class="col-side">${image}<div class="acts">${book}</div></div>
+      ${(st === 'booked' || st === 'done') && peek !== key(d.date)
+        ? `<div class="hidden-post"><p>${st === 'done' ? '✓ 投稿済み' : '✓ 予約済み'}。内容はたたんでいます（カレンダーでこの日を押すと見られます）。</p><div class="acts">${st === 'booked' ? `<button type="button" data-act="unbook" data-date="${d.date}">予約済みを取り消す</button>` : ''}${visible[i + 1] ? `<button type="button" class="cp" data-day="${visible[i + 1]}">次の日へ ›</button>` : ''}</div></div>`
+        : `<div class="col-text">${body}</div>
+      <div class="col-side">${image}<div class="acts">${book}</div></div>`}
     </article>`;
   }
   $('list').innerHTML = html || '<p class="empty">この月の投稿はまだありません。</p>';
@@ -164,7 +172,13 @@ $('list').addEventListener('click', (e) => {
   if (b.dataset.act === 'comment') copy(ps.filter(isC).map((p) => p.en).join('\n\n'), 'コメントをコピーしました');
   if (b.dataset.act === 'book' || b.dataset.act === 'unbook') {
     const k = key(date); plan[k] = plan[k] || {}; plan[k].st = b.dataset.act === 'book' ? 'booked' : 'ready'; plan[k].bookedAt = b.dataset.act === 'book' ? new Date().toISOString() : undefined;
-    savePlan(); render(); toast(b.dataset.act === 'book' ? '予約済みとして記録しました' : '予約済みの記録を取り消しました'); return;
+    peek = '';
+    if (b.dataset.act === 'book') {  // 予約済みにした日はたたんで、次のまだの日へ
+      const vis = days().filter((x) => x.date.startsWith($('month').value)).map((x) => x.date);
+      const next = vis.find((x) => x > date && !['booked', 'done'].includes(plan[key(x)]?.st));
+      if (next) sel = next;
+    } else peek = key(date);
+    savePlan(); render(); toast(b.dataset.act === 'book' ? '予約済みにしました。次の投稿へ' : '予約済みの記録を取り消しました'); return;
   }
   if (b.dataset.act === 'story') copy(storyPrompt(feedText(post, date), visuals[date + '|IG'] || ''), 'ストーリーズの画像プロンプトをコピーしました');
   if (b.dataset.act === 'img') copy(promptFor(post, date), '画像プロンプトをコピーしました');
@@ -179,6 +193,13 @@ document.querySelector('.tabs').addEventListener('click', (e) => {
   sns = b.dataset.sns; try { localStorage.setItem(STORE + '-sns', sns); } catch {} render();
 });
 $('month').addEventListener('change', render);
+// カレンダー・前後の日：選んだ1日だけ描きなおす
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-day]'); if (!a || !a.dataset.day) return;
+  e.preventDefault(); sel = a.dataset.day; peek = key(sel); history.replaceState(null, '', '#d-' + sel); render();
+  if (!wide()) $('list').scrollIntoView({ block: 'start', behavior: 'smooth' });
+});
+if (/^#d-\d{4}-\d{2}-\d{2}$/.test(location.hash)) sel = location.hash.slice(3);
 matchMedia('(min-width: 960px)').addEventListener('change', () => { if (weeks.length) render(); });
 $('only').addEventListener('change', render);
 try { sns = localStorage.getItem(STORE + '-sns') || 'X'; } catch {}

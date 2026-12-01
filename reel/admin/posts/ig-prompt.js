@@ -9,7 +9,7 @@
 // - オリジナルが優遇される → 素材っぽい 3D クリップアートを避け、写真のような質感の一点もの
 // - 質問のキャプションはコメントが増える（Metricool）→ 質問はキャプション・コメント側に。画像の文字は見出しとサブだけ
 // ロゴは必ず入れる。生成ツールは名前だけでは描けないので、形を言葉で指定し、ロゴ画像（/reel/img/reel-logo-white.png）を添付してもらう。
-export const LOGO = 'REQUIRED: include the official REEL logo, small, in white only (no glow, no gradient): an "R" drawn as one thin white line — a vertical stem, a right-pointing play-button triangle as the bowl, and a straight diagonal leg — followed by the wordmark "REEL" in wide-spaced white uppercase geometric sans-serif. The attached REEL logo image is the official logo: place it exactly as is, do not redraw or restyle it.';
+export const LOGO = 'REQUIRED: include the official REEL logo, small, in white thin lines only (no fill, no glow, no gradient): a stacked logo with a line-drawn "R" mark on top — a vertical stem, a right-pointing play-button triangle as the bowl, and a separate diagonal leg — and below it the word "REEL" drawn in the same thin white lines. The attached REEL logo image is the official logo: place it exactly as is, do not redraw or restyle it.';
 const PALETTE = 'Background deep navy #071326 fading to near-black #02040A, mid tones #0B1F3D / #0E2A50, single accent REEL Blue #1F6BFF, soft glow #5FA8FF used sparingly, brightest points icy #DCEBFF.';
 
 function paragraphs(text) {
