@@ -102,3 +102,7 @@ textarea{width:100%;min-height:44px;padding:8px 10px;font-size:14px;resize:verti
 .app .acts .booked{background:rgba(52,168,120,.18);border-color:rgba(52,168,120,.6);color:#BDEBD5}
 .app .acts .booked:disabled{opacity:.6;cursor:default}
 .app .jump a.j-booked{border-color:rgba(52,168,120,.7);background:rgba(52,168,120,.16)}
+.app .acts .book{border-style:dashed}
+.app .acts .booked small{font-weight:400;opacity:.75;margin-left:4px}
+.booked-mark{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;font-size:13px;color:#BDEBD5}
+.toast{white-space:nowrap}
