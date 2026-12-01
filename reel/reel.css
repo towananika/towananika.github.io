@@ -16,7 +16,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:calc(14px + env(safe-area-inset-top,0px)) 14px;width:100%;max-width:960px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none;font:600 15px var(--f-display);letter-spacing:.28em}
-.brand svg{width:22px;height:28px}
+.brand{gap:10px}
+.brand .mk{width:22px;height:25px}
+.brand .wm{width:58px;height:13px}
 .login-btn{font:600 13px var(--f-display);letter-spacing:.12em;text-decoration:none;border:1px solid var(--blue);background:rgba(31,107,255,.16);padding:8px 16px;border-radius:6px;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .login-btn:hover{background:var(--blue)}
 
