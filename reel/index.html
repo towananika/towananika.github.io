@@ -4,385 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>REEL</title>
-<meta name="description" content="REELはゲームではない。PLAY → REVIEW → REWARD。プレイ記録つきのレビューで、遊んだ経験を価値に。">
+<meta name="description" content="CONNECT YOUR PLAY. PLAY → REVIEW → REWARD.">
 <meta name="theme-color" content="#02040A">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<style>
-/* Layout: one cinematic dark-navy column; type-led hero beside a story visual, a real 3-step sequence, a play-record proof card, a swipeable feed of actual REEL posts. Single deliberate dark theme (brand is dark-only). */
-:root{
-  --void:#02040A;
-  --navy:#071326;
-  --deep:#0B1F3D;
-  --surface:#0E2A50;
-  --blue:#1F6BFF;
-  --glow:#5FA8FF;
-  --ice:#DCEBFF;
-  --text:#C9D8EE;
-  --muted:#7F96B8;
-  --line:rgba(95,168,255,.18);
-  --f-display:"Chakra Petch","Noto Sans JP",system-ui,sans-serif;
-  --f-body:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{background:var(--navy);color:var(--text);font-family:var(--f-body);font-size:16px;line-height:1.8;margin:0;overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--void)}
-a{color:inherit}
-a:focus-visible,button:focus-visible{outline:2px solid var(--glow);outline-offset:3px;border-radius:4px}
-.wrap{max-width:1160px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
-.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--glow)}
-h1,h2,h3{font-family:var(--f-display);color:var(--ice);text-wrap:balance;margin:0;line-height:1.1}
-h2{font-size:clamp(2rem,4.6vw,3.4rem);font-weight:700;letter-spacing:.01em}
-.jp-h{font-family:var(--f-body);font-weight:700;letter-spacing:.02em}
-p{margin:0}
-section{padding-block:clamp(72px,10vw,128px);border-top:1px solid var(--line)}
-
-/* nav */
-.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(2,4,10,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;align-items:center;gap:24px;padding-block:14px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ice);font-family:var(--f-display);font-weight:600;letter-spacing:.28em;font-size:1rem}
-.brand svg{width:26px;height:32px}
-.nav ul{display:flex;gap:22px;list-style:none;margin:0 0 0 auto;padding:0;font-size:.85rem}
-.nav ul a{text-decoration:none;color:var(--muted);font-family:var(--f-display);letter-spacing:.12em;text-transform:uppercase;font-size:.78rem}
-.nav ul a:hover{color:var(--ice)}
-.parent{font-size:.72rem;color:var(--muted);border:1px solid var(--line);padding:4px 10px;border-radius:999px;white-space:nowrap}
-@media (max-width:760px){.nav ul{display:none}.parent{margin-left:auto}}
-
-/* hero */
-.hero{position:relative;overflow:hidden;padding-block:clamp(56px,8vw,96px) clamp(64px,9vw,112px);border-top:0;
-  background:radial-gradient(60% 70% at 78% 40%,rgba(31,107,255,.28),transparent 70%),linear-gradient(180deg,var(--void),var(--navy))}
-.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(32px,5vw,72px);align-items:center}
-.hero-copy{min-width:0;display:grid;gap:28px}
-.hero h1{font-size:clamp(3rem,9vw,7.2rem);font-weight:700;letter-spacing:-.01em;line-height:.92}
-.hero h1 span{display:block;color:var(--blue);text-shadow:0 0 38px rgba(31,107,255,.55)}
-.lead{font-size:clamp(1.05rem,1.6vw,1.2rem);color:var(--text);max-width:34em}
-.lead strong{color:var(--ice);font-weight:700}
-.quote-en{font-family:var(--f-display);font-size:1.15rem;color:var(--glow);letter-spacing:.04em}
-.cta{display:flex;flex-wrap:wrap;gap:12px}
-.btn{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--f-display);font-weight:600;letter-spacing:.1em;font-size:.88rem;padding:13px 22px;border-radius:6px;border:1px solid var(--line);color:var(--ice);transition:border-color .2s,background .2s,box-shadow .2s}
-.btn.primary{background:var(--blue);border-color:var(--blue);box-shadow:0 0 28px rgba(31,107,255,.45)}
-.btn.primary:hover{box-shadow:0 0 42px rgba(31,107,255,.7)}
-.btn:not(.primary):hover{border-color:var(--glow);background:rgba(31,107,255,.08)}
-.btn svg{width:16px;height:16px;fill:currentColor}
-.hero-visual{position:relative;min-width:0;justify-self:center;width:100%;max-width:420px}
-.hero-visual img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(31,107,255,.18)}
-.hero-visual .tag{position:absolute;left:-14px;bottom:28px;background:rgba(7,19,38,.9);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-family:var(--f-mono);font-size:.72rem;color:var(--glow);letter-spacing:.08em;backdrop-filter:blur(6px)}
-.flow-strip{margin-top:clamp(48px,6vw,72px);display:flex;align-items:center;gap:clamp(12px,3vw,28px);font-family:var(--f-display);font-weight:600;letter-spacing:.3em;font-size:clamp(.8rem,1.6vw,1rem);color:var(--muted)}
-.flow-strip i{flex:1;height:1px;background:linear-gradient(90deg,var(--blue),transparent)}
-.flow-strip b{color:var(--ice);font-weight:600}
-@media (max-width:860px){.hero .wrap{grid-template-columns:1fr}.hero-visual{max-width:340px}.hero-visual .tag{left:8px}}
-
-/* about */
-.about .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(32px,6vw,88px);align-items:start}
-.about h2{font-size:clamp(2rem,4.4vw,3.2rem)}
-.about .body{display:grid;gap:22px;min-width:0;max-width:36em}
-.about .body p{color:var(--text)}
-.points{display:grid;gap:0;border-top:1px solid var(--line);margin-top:8px}
-.points div{display:grid;grid-template-columns:9.5em 1fr;gap:16px;padding-block:16px;border-bottom:1px solid var(--line)}
-.points dt,.points .k{font-family:var(--f-display);color:var(--ice);font-weight:600;letter-spacing:.08em}
-.points .v{color:var(--muted);font-size:.95rem}
-@media (max-width:860px){.about .wrap{grid-template-columns:1fr}.points div{grid-template-columns:1fr;gap:2px}}
-
-/* how */
-.how-head{display:grid;gap:16px;margin-bottom:clamp(40px,6vw,64px);max-width:40em}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:linear-gradient(180deg,rgba(11,31,61,.6),rgba(7,19,38,.6))}
-.step{position:relative;padding:clamp(24px,3vw,36px);display:grid;gap:14px;align-content:start;min-width:0}
-.step+.step{border-left:1px solid var(--line)}
-.step .n{font-family:var(--f-mono);font-size:.75rem;color:var(--muted);letter-spacing:.12em}
-.step h3{font-size:clamp(1.8rem,3.2vw,2.5rem);font-weight:700;letter-spacing:.06em}
-.step:nth-child(2) h3{color:var(--glow)}
-.step:nth-child(3) h3{color:var(--blue);text-shadow:0 0 24px rgba(31,107,255,.5)}
-.step .jp{font-weight:700;color:var(--ice)}
-.step p.d{color:var(--muted);font-size:.95rem}
-.step+.step::before{content:"→";position:absolute;left:-13px;top:38px;width:26px;height:26px;display:grid;place-items:center;background:var(--navy);border:1px solid var(--line);border-radius:50%;font-size:.8rem;color:var(--glow);line-height:1}
-@media (max-width:820px){.steps{grid-template-columns:1fr}.step+.step{border-left:0;border-top:1px solid var(--line)}.step+.step::before{content:"↓";left:28px;top:-13px}}
-
-/* trust */
-.trust{background:radial-gradient(50% 60% at 20% 50%,rgba(31,107,255,.14),transparent 70%),var(--navy)}
-.trust .wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,80px);align-items:center}
-.trust-copy{display:grid;gap:22px;min-width:0}
-.trust-copy .en{font-family:var(--f-display);font-size:clamp(1.5rem,2.8vw,2.1rem);line-height:1.3;color:var(--ice);font-weight:600}
-.trust-copy .en em{font-style:normal;color:var(--blue)}
-.trust-copy p.jp{color:var(--text);max-width:32em}
-.record{min-width:0;background:linear-gradient(180deg,var(--deep),var(--navy));border:1px solid var(--line);border-radius:14px;padding:clamp(20px,3vw,28px);font-size:.95rem;box-shadow:0 0 0 1px rgba(31,107,255,.06),0 24px 60px rgba(0,0,0,.45)}
-.record-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px dashed var(--line)}
-.record-top .title{font-weight:700;color:var(--ice)}
-.badge{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;color:var(--ice);background:rgba(31,107,255,.2);border:1px solid rgba(31,107,255,.5);padding:3px 9px;border-radius:999px;white-space:nowrap}
-.log{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-block:16px;border-bottom:1px dashed var(--line)}
-.log div{display:grid;gap:2px;min-width:0}
-.log .k{font-family:var(--f-mono);font-size:.66rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
-.log .v{font-family:var(--f-mono);color:var(--ice);font-size:1rem;font-variant-numeric:tabular-nums}
-.bars{display:flex;align-items:flex-end;gap:4px;height:44px;padding-top:14px}
-.bars span{flex:1;background:linear-gradient(180deg,var(--glow),var(--blue));border-radius:2px 2px 0 0;opacity:.85}
-.bars-cap{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.64rem;color:var(--muted);padding-bottom:14px;border-bottom:1px dashed var(--line)}
-.review{padding-top:16px;color:var(--text)}
-.review .stars{font-family:var(--f-mono);color:var(--glow);font-size:.8rem;letter-spacing:.1em;margin-bottom:6px}
-.example{margin-top:14px;font-size:.72rem;color:var(--muted)}
-@media (max-width:860px){.trust .wrap{grid-template-columns:1fr}}
-@media (max-width:420px){.log{grid-template-columns:1fr 1fr}}
-
-/* devices */
-.devices .wrap{display:grid;gap:clamp(32px,5vw,48px)}
-.devices-head{display:grid;grid-template-columns:1fr 1fr;gap:24px 64px;align-items:end}
-.devices-head p{color:var(--text);max-width:34em}
-.dev-row{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.dev{padding:clamp(18px,2.4vw,28px) 12px;display:grid;gap:6px;justify-items:center;text-align:center;min-width:0}
-.dev+.dev{border-left:1px solid var(--line)}
-.dev .k{font-family:var(--f-display);font-weight:600;letter-spacing:.2em;color:var(--ice);font-size:clamp(.9rem,1.6vw,1.1rem)}
-.dev .v{font-size:.8rem;color:var(--muted)}
-.dev svg{width:28px;height:28px;stroke:var(--glow);fill:none;stroke-width:1.5}
-.ctrl{display:block;width:100%;max-width:720px;margin:0 auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px;opacity:.95;-webkit-mask-image:radial-gradient(70% 80% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(70% 80% at 50% 50%,#000 55%,transparent 100%)}
-@media (max-width:760px){.devices-head{grid-template-columns:1fr}.dev-row{grid-template-columns:repeat(2,1fr)}.dev+.dev{border-left:0}.dev{border-bottom:1px solid var(--line)}.dev:nth-child(even){border-left:1px solid var(--line)}.dev:last-child{grid-column:1/-1;border-bottom:0}}
-
-/* feed */
-.feed-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:32px}
-.feed-head .ctrls{display:flex;gap:8px}
-.arrow{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ice);font-size:1.1rem;cursor:pointer}
-.arrow:hover{border-color:var(--glow);background:rgba(31,107,255,.1)}
-.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin;scrollbar-color:var(--surface) transparent;min-width:0}
-.rail figure{margin:0;flex:0 0 auto;scroll-snap-align:start;display:grid;gap:10px}
-.rail img{display:block;height:clamp(260px,38vw,400px);width:auto;max-width:none;border-radius:10px;border:1px solid var(--line)}
-.rail figcaption{font-family:var(--f-mono);font-size:.7rem;color:var(--muted);letter-spacing:.1em}
-
-/* community */
-.community{text-align:left}
-.community .wrap{display:grid;gap:36px}
-.community h2{font-size:clamp(2.4rem,6.4vw,5rem)}
-.community h2 span{color:var(--blue)}
-.links{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.link{display:grid;gap:6px;text-decoration:none;padding:22px 24px;border:1px solid var(--line);border-radius:12px;background:rgba(11,31,61,.5);transition:border-color .2s,transform .2s}
-.link:hover{border-color:var(--blue);transform:translateY(-2px)}
-.link .k{font-family:var(--f-display);font-weight:600;letter-spacing:.14em;color:var(--ice);display:flex;align-items:center;gap:10px}
-.link .k svg{width:18px;height:18px;fill:var(--glow)}
-.link .v{font-family:var(--f-mono);font-size:.82rem;color:var(--glow);overflow-wrap:anywhere}
-.link .d{font-size:.85rem;color:var(--muted)}
-@media (max-width:760px){.links{grid-template-columns:1fr}}
-
-footer{border-top:1px solid var(--line);padding-block:32px 40px;background:var(--void)}
-footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--muted)}
-footer .brand{font-size:.85rem}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
-@media (prefers-reduced-motion:no-preference){
-  .hero h1 span{animation:pulse 5s ease-in-out infinite}
-  @keyframes pulse{50%{text-shadow:0 0 60px rgba(31,107,255,.85)}}
-}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="reel.css">
 </head>
 <body>
-
-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <symbol id="mark" viewBox="112 70 262 336">
-      <g fill="none" stroke="currentColor" stroke-width="17" stroke-linejoin="miter" stroke-miterlimit="10">
-        <path d="M198.5 228 V90 L346 180 L137 288 L201 316"/>
-        <path d="M198.5 272 V391"/>
-        <path d="M227 320 L360 386"/>
-      </g>
-    </symbol>
-    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18.9 2H22l-7.3 8.4L23 22h-6.6l-5.2-6.8L5.3 22H2.2l7.8-9L1.8 2h6.8l4.7 6.2L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></symbol>
-    <symbol id="i-ig" viewBox="0 0 24 24"><path d="M12 7.2A4.8 4.8 0 1 0 12 16.8 4.8 4.8 0 0 0 12 7.2Zm0 7.9a3.1 3.1 0 1 1 0-6.2 3.1 3.1 0 0 1 0 6.2Zm6.1-8.1a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0ZM12 3.6c2.7 0 3 0 4.1.1 2.7.1 4 1.4 4.1 4.1.1 1.1.1 1.4.1 4.1s0 3-.1 4.1c-.1 2.7-1.4 4-4.1 4.1-1.1.1-1.4.1-4.1.1s-3 0-4.1-.1c-2.7-.1-4-1.4-4.1-4.1C3.7 15 3.6 14.7 3.6 12s0-3 .1-4.1c.1-2.7 1.4-4 4.1-4.1 1.1-.1 1.4-.2 4.2-.2ZM12 2c-2.7 0-3.1 0-4.1.1C4.2 2.2 2.2 4.2 2.1 7.9 2 8.9 2 9.3 2 12s0 3.1.1 4.1c.1 3.6 2.1 5.7 5.8 5.8 1 .1 1.4.1 4.1.1s3.1 0 4.1-.1c3.6-.1 5.7-2.1 5.8-5.8.1-1 .1-1.4.1-4.1s0-3.1-.1-4.1c-.1-3.6-2.1-5.7-5.8-5.8C15.1 2 14.7 2 12 2Z"/></symbol>
-    <symbol id="i-tg" viewBox="0 0 24 24"><path d="M21.4 3.6 2.9 10.8c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.6ZM9.7 14.1l8.8-5.6c.4-.3.8-.1.5.2l-7.5 6.8-.3 3.2-1.5-4.6Z"/></symbol>
-  </defs>
+  <symbol id="mark" viewBox="112 70 262 336"><g fill="none" stroke="currentColor" stroke-width="17"><path d="M198.5 228 V90 L346 180 L137 288 L201 316"/><path d="M198.5 272 V391"/><path d="M227 320 L360 386"/></g></symbol>
 </svg>
 
-<header class="nav">
-  <div class="wrap">
-    <a class="brand" href="#top" aria-label="REEL"><svg aria-hidden="true"><use href="#mark"/></svg>REEL</a>
-    <ul>
-      <li><a href="#about">About</a></li>
-      <li><a href="#how">How it works</a></li>
-      <li><a href="#trust">Trust</a></li>
-      <li><a href="#feed">Feed</a></li>
-      <li><a href="#community">Community</a></li>
-    </ul>
-    <a class="parent" href="/" style="text-decoration:none">とわなにか傘下</a>
-  </div>
+<header class="top">
+  <a class="brand" href="./" aria-label="REEL"><svg aria-hidden="true"><use href="#mark"/></svg>REEL</a>
+  <a class="login-btn" id="login-btn" href="login/">LOGIN</a>
 </header>
 
-<main id="top">
-  <section class="hero">
-    <div class="wrap">
-      <div class="hero-copy">
-        <p class="eyebrow">Play-based review network</p>
-        <h1>CONNECT<span>YOUR PLAY</span></h1>
-        <p class="lead"><strong>REELはゲームではありません。</strong>あなたが遊んだ時間と、そこから生まれたレビューをつなぎ、価値として返す仕組みです。</p>
-        <p class="quote-en">Value isn’t found. It’s returned.</p>
-        <div class="cta">
-          <a class="btn primary" href="https://x.com/reel_experience" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-x"/></svg>FOLLOW ON X</a>
-          <a class="btn" href="#how">仕組みを見る</a>
-        </div>
-      </div>
-      <div class="hero-visual">
-        <img src="img/hero.jpg" alt="濃紺の空間に青く光るREELのマークとコントローラー、デバイス">
-        <div class="tag">PLAY → REVIEW → REWARD</div>
-      </div>
-    </div>
-    <div class="wrap">
-      <div class="flow-strip" aria-hidden="true"><b>PLAY</b><i></i><b>REVIEW</b><i></i><b>REWARD</b></div>
-    </div>
-  </section>
-
-  <section class="about" id="about">
-    <div class="wrap">
-      <div>
-        <p class="eyebrow">About REEL</p>
-        <h2 class="jp-h" style="margin-top:16px">REELは<br>ゲームではない。</h2>
-      </div>
-      <div class="body">
-        <p>ゲームを遊ぶ人は、毎日たくさんの時間と経験を積み重ねています。クリアした瞬間、攻略を見つけた夜、誰かに伝えたくなった場面。その多くは、記録されないまま消えていきます。</p>
-        <p>REELは、その「遊んだ経験」をプレイ記録とレビューとして残し、きちんと評価され、価値として返ってくる場所をつくります。</p>
-        <dl class="points">
-          <div><dt class="k">CONTROLLER</dt><dd class="v" style="margin:0">REELの入口はコントローラー。どのプラットフォームで遊んでも、プレイがREELにつながります。</dd></div>
-          <div><dt class="k">REVIEW</dt><dd class="v" style="margin:0">感想だけでなく、実際に遊んだ記録が付いたレビュー。だから読む人が信頼できます。</dd></div>
-          <div><dt class="k">REWARD</dt><dd class="v" style="margin:0">評価の方法は公開。役に立った経験に、正当な価値が返ってきます。</dd></div>
-        </dl>
-      </div>
-    </div>
-  </section>
-
-  <section class="how" id="how">
-    <div class="wrap">
-      <div class="how-head">
-        <p class="eyebrow">How it works</p>
-        <h2>PLAY → REVIEW → REWARD</h2>
-        <p>REELの仕組みは3つのステップでできています。順番に積み重なるから、遊んだ分だけ記録と信頼が残ります。</p>
-      </div>
-      <div class="steps">
-        <div class="step">
-          <span class="n">STEP 1</span>
-          <h3>PLAY</h3>
-          <p class="jp">いつも通り遊ぶ</p>
-          <p class="d">コントローラーを通じて、プレイ時間や進行がそのまま記録になります。特別な操作は必要ありません。</p>
-        </div>
-        <div class="step">
-          <span class="n">STEP 2</span>
-          <h3>REVIEW</h3>
-          <p class="jp">記録つきで伝える</p>
-          <p class="d">遊んだ経験をレビューとして残します。プレイ記録が付くので、「本当に遊んだ人の声」だと分かります。</p>
-        </div>
-        <div class="step">
-          <span class="n">STEP 3</span>
-          <h3>REWARD</h3>
-          <p class="jp">価値が返ってくる</p>
-          <p class="d">誰かの役に立ったレビューは評価され、REELとして返ってきます。評価の基準は公開されています。</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="trust" id="trust">
-    <div class="wrap">
-      <div class="trust-copy">
-        <p class="eyebrow">Structural trust</p>
-        <p class="en">In gaming, verification is <em>playtime.</em><br>REEL’s reviews come with play records.<br>The method is public. Trust is structural.</p>
-        <p class="jp">ゲームの世界で一番の証明は、実際に遊んだ時間です。REELのレビューには必ずプレイ記録が付き、評価の方法も公開されています。信頼を「人柄」ではなく「仕組み」でつくる。それがREELの考え方です。</p>
-      </div>
-      <figure class="record" style="margin:0">
-        <div class="record-top">
-          <span class="title">ボス戦の前に装備を見直すべき理由</span>
-          <span class="badge">PLAY RECORD ✓</span>
-        </div>
-        <div class="log">
-          <div><span class="k">Playtime</span><span class="v">42h 18m</span></div>
-          <div><span class="k">Sessions</span><span class="v">27</span></div>
-          <div><span class="k">Progress</span><span class="v">CLEAR</span></div>
-        </div>
-        <div class="bars" aria-hidden="true">
-          <span style="height:30%"></span><span style="height:55%"></span><span style="height:42%"></span><span style="height:80%"></span><span style="height:64%"></span><span style="height:20%"></span><span style="height:90%"></span><span style="height:72%"></span><span style="height:48%"></span><span style="height:100%"></span><span style="height:58%"></span><span style="height:36%"></span><span style="height:66%"></span><span style="height:84%"></span>
-        </div>
-        <div class="bars-cap"><span>DAY 1</span><span>DAILY PLAYTIME</span><span>DAY 14</span></div>
-        <div class="review">
-          <div class="stars">HELPFUL ×128</div>
-          「3回負けてから気づきました。属性を合わせるだけで、ボス戦がまったく別物になります。」
-        </div>
-        <figcaption class="example">※ 表示イメージです。数値とレビューはサンプルです。</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="devices" id="ecosystem">
-    <div class="wrap">
-      <div class="devices-head">
-        <div>
-          <p class="eyebrow">Ecosystem</p>
-          <h2 style="margin-top:16px">ONE CONTROLLER,<br>EVERY SCREEN.</h2>
-        </div>
-        <p>コントローラーが使われる場所すべてで、REELが使えるように。テレビの前でも、移動中でも、遊んだ経験がひとつの記録につながる生態系を目指しています。</p>
-      </div>
-      <img class="ctrl" src="img/ctrl.jpg" alt="青い光の中に浮かぶREELのコントローラー">
-      <div class="dev-row">
-        <div class="dev"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="11" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg><span class="k">TV</span><span class="v">テレビ</span></div>
-        <div class="dev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15l1.6-5A2 2 0 0 1 7.5 8.6h9a2 2 0 0 1 1.9 1.4L20 15M3.5 15h17v3.5h-17zM6.5 18.5V20M17.5 18.5V20"/><circle cx="7" cy="16.7" r=".6"/><circle cx="17" cy="16.7" r=".6"/></svg><span class="k">CAR</span><span class="v">クルマ</span></div>
-        <div class="dev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5h18v7.5a1.5 1.5 0 0 1-1.5 1.5h-4.2l-1.8-2.5h-3l-1.8 2.5H4.5A1.5 1.5 0 0 1 3 16z"/><circle cx="8" cy="12.3" r="1.6"/><circle cx="16" cy="12.3" r="1.6"/></svg><span class="k">VR</span><span class="v">VR</span></div>
-        <div class="dev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5 13.5 12V5.5a1.5 1.5 0 0 0-3 0V12L3 15.5v2l7.5-2.2V19l-2 1.5V22l3.5-1 3.5 1v-1.5l-2-1.5v-3.7l7.5 2.2z"/></svg><span class="k">FLIGHT</span><span class="v">飛行機</span></div>
-        <div class="dev"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M10.5 18.5h3"/></svg><span class="k">MOBILE</span><span class="v">スマートフォン</span></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="feed" id="feed">
-    <div class="wrap">
-      <div class="feed-head">
-        <div>
-          <p class="eyebrow">From the feed</p>
-          <h2 style="margin-top:16px">LEVEL UP YOUR<br>EXPERIENCE</h2>
-        </div>
-        <div class="ctrls">
-          <button class="arrow" id="prev" type="button" aria-label="前の投稿">←</button>
-          <button class="arrow" id="next" type="button" aria-label="次の投稿">→</button>
-        </div>
-      </div>
-      <div class="rail" id="rail" tabindex="0" aria-label="REELの最近の投稿">
-        <figure><img src="img/ig1.jpg" alt="MORE THAN A TROPHY. — トロフィーと I finally beat it. のカード"><figcaption>INSTAGRAM · 2026.11.25</figcaption></figure>
-        <figure><img src="img/x2.jpg" alt="EVERY DECEMBER, PEOPLE OPEN THEIR YEAR-IN-REVIEW. — 青く光る砂時計"><figcaption>X · 2026.12.01</figcaption></figure>
-        <figure><img src="img/ig2.jpg" alt="YOUR WORDS REACHED SOMEONE. — 光でつながる2つの吹き出し"><figcaption>INSTAGRAM · 2026.11.30</figcaption></figure>
-        <figure><img src="img/x1.jpg" alt="NOBODY SAW THE PAINTING. EVERYBODY HEARD ABOUT IT. — STOLENの新聞の束"><figcaption>X · 2026.11</figcaption></figure>
-      </div>
-    </div>
-  </section>
-
-  <section class="community" id="community">
-    <div class="wrap">
-      <div>
-        <p class="eyebrow">Community</p>
-        <h2 style="margin-top:16px">JOIN THE <span>REEL.</span></h2>
-      </div>
-      <div class="links">
-        <a class="link" href="https://x.com/reel_experience" target="_blank" rel="noopener"><span class="k"><svg aria-hidden="true"><use href="#i-x"/></svg>X</span><span class="v">@reel_experience</span><span class="d">最新情報とコミュニティの声</span></a>
-        <a class="link" href="https://www.instagram.com/reelofficialch" target="_blank" rel="noopener"><span class="k"><svg aria-hidden="true"><use href="#i-ig"/></svg>INSTAGRAM</span><span class="v">@reelofficialch</span><span class="d">REELがひと目で分かるビジュアル</span></a>
-        <a class="link" href="https://t.me/ReelOfficial" target="_blank" rel="noopener"><span class="k"><svg aria-hidden="true"><use href="#i-tg"/></svg>TELEGRAM</span><span class="v">t.me/ReelOfficial</span><span class="d">公式アナウンスとチャット</span></a>
-      </div>
-    </div>
-  </section>
+<main class="hero">
+  <img class="visual" src="img/hero.jpg" alt="" width="800" height="1000">
+  <div class="copy">
+    <h1>CONNECT<br><span>YOUR PLAY</span></h1>
+    <p class="flow">PLAY → REVIEW → REWARD</p>
+    <p class="lead">遊んだ時間を、価値に。</p>
+    <nav class="sns" aria-label="REELの公式SNS">
+      <a href="https://x.com/reel_experience" target="_blank" rel="noopener">X</a>
+      <a href="https://www.instagram.com/reelofficialch" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://t.me/ReelOfficial" target="_blank" rel="noopener">Telegram</a>
+    </nav>
+  </div>
 </main>
 
-<footer>
-  <div class="wrap">
-    <a class="brand" href="#top" aria-label="REEL トップへ"><svg aria-hidden="true"><use href="#mark"/></svg>REEL</a>
-    <span>PLAY → REVIEW → REWARD</span>
-    <span>© 2026 REEL · <a href="/">とわなにか</a>傘下のプロジェクト</span>
-  </div>
-</footer>
+<footer class="foot">© 2026 REEL</footer>
 
-<script>
-(function(){
-  var rail=document.getElementById('rail');
-  function step(dir){
-    var items=[].slice.call(rail.children);
-    var left=rail.scrollLeft, target=null;
-    if(dir>0){ for(var i=0;i<items.length;i++){ if(items[i].offsetLeft-rail.offsetLeft>left+4){target=items[i];break;} } }
-    else { for(var j=items.length-1;j>=0;j--){ if(items[j].offsetLeft-rail.offsetLeft<left-4){target=items[j];break;} } }
-    if(target) rail.scrollTo({left:target.offsetLeft-rail.offsetLeft,behavior:'smooth'});
-  }
-  document.getElementById('prev').addEventListener('click',function(){step(-1)});
-  document.getElementById('next').addEventListener('click',function(){step(1)});
-  rail.addEventListener('keydown',function(e){ if(e.key==='ArrowRight'){e.preventDefault();step(1)} if(e.key==='ArrowLeft'){e.preventDefault();step(-1)} });
-})();
+<script type="module">
+// ログイン中なら右上に名前を出す（表示のためだけ。中身を隠す鍵には使わない）
+const btn = document.getElementById('login-btn');
+const show = (u) => { btn.textContent = u ? u.name : 'LOGIN'; };
+document.addEventListener('tri-user', (e) => show(e.detail));
+try { await import('/triathlon/login/auth.js?v=0.28'); if (window.TRI_USER !== undefined) show(window.TRI_USER); } catch {}
 </script>
-
 </body>
 </html>

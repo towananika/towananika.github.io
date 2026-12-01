@@ -1,0 +1,61 @@
+/* REEL：濃紺 × REEL Blue だけのシンプルなページ。スマホ優先 */
+:root{
+  --void:#02040A;--navy:#071326;--blue:#1F6BFF;--glow:#5FA8FF;--ice:#DCEBFF;--muted:#7F96B8;
+  --line:rgba(95,168,255,.22);
+  --f-display:"Chakra Petch","Noto Sans JP",system-ui,sans-serif;
+  --f-body:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--void);color:var(--ice);font:16px/1.7 var(--f-body);display:flex;flex-direction:column;min-height:100svh;
+  padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+a{color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:calc(14px + env(safe-area-inset-top,0px)) 14px;width:100%;max-width:960px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;font:600 15px var(--f-display);letter-spacing:.28em}
+.brand svg{width:22px;height:28px}
+.login-btn{font:600 13px var(--f-display);letter-spacing:.12em;text-decoration:none;border:1px solid var(--blue);background:rgba(31,107,255,.16);padding:8px 16px;border-radius:6px;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.login-btn:hover{background:var(--blue)}
+
+.hero{flex:1;position:relative;display:grid;align-items:end;width:100%;max-width:960px;margin:0 auto;padding-block:24px 40px;isolation:isolate}
+.visual{position:absolute;inset:0 -20px;width:calc(100% + 40px);height:100%;object-fit:cover;object-position:center top;z-index:-1;opacity:.75;
+  -webkit-mask-image:linear-gradient(180deg,#000 35%,transparent 92%);mask-image:linear-gradient(180deg,#000 35%,transparent 92%)}
+.copy{display:grid;gap:14px}
+h1{margin:0;font:700 clamp(3rem,15vw,6.5rem)/.92 var(--f-display);letter-spacing:-.01em}
+h1 span{color:var(--blue);text-shadow:0 0 32px rgba(31,107,255,.6)}
+.flow{margin:0;font:600 13px var(--f-display);letter-spacing:.24em;color:var(--glow)}
+.lead{margin:0;font-size:17px;font-weight:700}
+.sns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;max-width:420px}
+.sns a{text-align:center;text-decoration:none;font:600 14px var(--f-display);letter-spacing:.06em;padding:12px 6px;border:1px solid var(--line);border-radius:8px;background:rgba(7,19,38,.7)}
+.sns a:hover{border-color:var(--blue)}
+@media (min-width:760px){
+  .hero{align-items:center}
+  .visual{inset:0;left:auto;width:46%;height:100%;opacity:.9;border-radius:14px;-webkit-mask-image:none;mask-image:none;object-position:center}
+  .copy{max-width:52%}
+}
+.foot{padding-block:16px calc(16px + env(safe-area-inset-bottom,0px));text-align:center;font-size:12px;color:var(--muted)}
+
+/* ログインページ */
+.panel{flex:1;width:100%;max-width:400px;margin:0 auto;padding-block:32px 48px;display:grid;align-content:start;gap:14px}
+.panel h1{font-size:2.2rem}
+.panel p{margin:0;color:var(--muted);font-size:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;border-radius:8px;border:1px solid var(--line);background:rgba(7,19,38,.8);color:var(--ice);font:700 15px var(--f-body);cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--glow)}
+.btn.primary{background:var(--blue);border-color:var(--blue)}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin-block:6px}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+form{display:grid;gap:10px}
+label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+label[hidden]{display:none}
+input{min-height:48px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--navy);color:var(--ice);font:16px var(--f-body)}
+.links{display:flex;justify-content:space-between;gap:8px}
+.links button{background:none;border:0;padding:6px 0;color:var(--glow);font:600 13px var(--f-body);cursor:pointer;text-decoration:underline}
+.me{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--navy)}
+.me img{width:40px;height:40px;border-radius:50%}
+.me b{display:block}
+.me small{color:var(--muted)}
+.err{color:#ff8a8a;font-size:14px;min-height:1em}
+.ok{color:var(--glow);font-size:14px}
