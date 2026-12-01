@@ -42,3 +42,39 @@ textarea{width:100%;min-height:44px;padding:8px 10px;font-size:14px;resize:verti
 .crumb{margin:0 0 -10px;font-size:13px;color:var(--muted)}
 .crumb a{color:var(--glow);text-decoration:none}
 .prompt .text{font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);background:var(--void);border:1px solid var(--line);border-radius:6px;padding:10px}
+
+/* 日付へ移動（スマホは横スクロール、PCはサイドの7列カレンダー） */
+.layout{display:grid;gap:16px}
+.side{display:grid;gap:12px;align-content:start;min-width:0}
+.jump{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.jump a{flex:0 0 auto;display:grid;place-items:center;width:38px;padding:5px 0;border-radius:6px;border:1px solid var(--line);text-decoration:none;font:700 13px/1.1 var(--f-display);background:rgba(7,19,38,.7)}
+.jump a small{font:400 10px var(--f-body);color:var(--muted)}
+.jump a.j-ready{border-color:rgba(31,107,255,.7)}
+.jump a.j-done{background:var(--blue);border-color:var(--blue)}
+.jump a.j-done small{color:var(--ice)}
+.jump a.j-today{box-shadow:0 0 0 2px var(--glow)}
+.day{scroll-margin-top:16px}
+.col-text,.col-side{display:grid;gap:10px;align-content:start;min-width:0}
+
+/* PC：左にサイド（SNS・月・日付・最近の傾向）、右に一覧。各日は「文 | プロンプト・メモ」の2列 */
+@media (min-width:960px){
+  .admin{max-width:1320px}
+  .layout{grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:start}
+  .side{position:sticky;top:16px;max-height:calc(100svh - 32px);overflow:auto}
+  .tabs{grid-template-columns:1fr}
+  .tabs button{text-align:left;padding:0 14px}
+  .bar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .bar select{width:100%}
+  .count{grid-column:1/-1;margin:0}
+  .jump{display:grid;grid-template-columns:repeat(7,1fr);overflow:visible}
+  .jump a{width:auto}
+  .day{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:20px;padding:18px 20px}
+  .day-h{grid-column:1/-1}
+  .col-side{border-left:1px solid var(--line);padding-left:20px}
+  .week{font-size:14px}
+}
+@media (min-width:960px){
+  .top{max-width:1320px}
+  .jump a:first-child{grid-column-start:var(--start,1)}
+  .prompt .text{max-height:300px;overflow:auto}
+}

@@ -79,3 +79,7 @@ button.login-btn{color:var(--ice);cursor:pointer;font-family:var(--f-body)}
 .card b{font-size:16px}
 .card span{font-size:13px;color:var(--muted)}
 .card b::after{content:" →";color:var(--glow)}
+@media (min-width:960px){
+  .page{max-width:960px}
+  .cards{grid-template-columns:repeat(2,1fr)}
+}
