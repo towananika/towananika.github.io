@@ -607,5 +607,12 @@
 "関係者向けページの表示の高さを直しました（下に大きな空白が出ないように）",
 "Fixed the height of member-only pages (no large blank space at the bottom)",
 "관계자용 페이지의 높이를 고쳤습니다(아래에 큰 빈칸이 생기지 않도록)"
+],
+[
+"2026-12-01",
+180,
+"管理画面を使いやすくしました：はじめのページ「きょうの仕事」（役割ごとに今日やることをカードで表示）、メニューを毎日使う順に整理、二重の見出しを解消、スマホでロゴが切れないように",
+"Easier admin screens: a new start page \"Today's work\" (cards per role), menu ordered by daily use, no doubled titles, logo no longer cut off on phones",
+"관리 화면을 쓰기 쉽게 했습니다: 첫 페이지 '오늘 할 일'(역할별 카드), 메뉴를 매일 쓰는 순서로 정리, 겹치던 제목 정리, 휴대폰에서 로고가 잘리지 않게"
 ]
 ]
