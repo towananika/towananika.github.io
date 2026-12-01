@@ -82,6 +82,7 @@
     $('aSubmitL').textContent=t(mode==='login'?'tm_login':'tm_reg');
 
     if($('dashAdmin')) $('dashAdmin').hidden=!(u&&u.admin);
+    if($('dashOwner')) $('dashOwner').hidden=!(u&&u.ownerGoogle);   // Googleで確かめたオーナー（jaykim）だけ
     if($('dashDev')) $('dashDev').hidden=!(u&&(u.admin||u.owner));
     if($('dashDocs')) $('dashDocs').hidden=!(u&&u.member);
 
