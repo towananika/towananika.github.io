@@ -10,7 +10,7 @@ towananika の公開サイトはすべてこの1つのリポジトリにある�
 | `nacha/` | /nacha/ | NACHA | `nacha/NACHA_CORE.md` |
 | `remitech/` | /remitech/ | REMITECH HUB | `remitech/CLAUDE.md` |
 | `owner/` | /owner/ | オーナーページ（リミテクハブとは別。プロジェクトごとの投稿管理の入口。プロジェクトとSNSは `remitech/posts.json` から読み、投稿管理があるものは `POSTS` に足す。いまは REEL → `/reel/admin/posts/`） | — |
-| `reel/` | /reel/ | REEL（PLAY → REVIEW → REWARD の1枚ページ。`reel/login/` はトライアスロンと同じログイン（`triathlon/login/auth.js`）を使う。`reel/mypage/` マイページ、`reel/admin/` 管理ページ（`reel/admin/posts/` 投稿管理：文はリミテクハブの REEL 編集（Worker `/editor`）から読み、リポジトリには置かない）。右上メニューは `reel/site.js`） | — |
+| `reel/` | /reel/ | REEL（PLAY → REVIEW → REWARD の1枚ページ。`reel/login/` はトライアスロンと同じログイン（`triathlon/login/auth.js`）を使う。`reel/mypage/` マイページ、`reel/admin/` 管理ページ（`reel/owner/` はサイト共通のオーナーページ `/owner/` へ移すだけ）（`reel/admin/posts/` 投稿管理：文はリミテクハブの REEL 編集（Worker `/editor`）から読み、リポジトリには置かない）。右上メニューは `reel/site.js`） | — |
 | `tool/` | /tool/ | 生活の道具（為替・保証金など） | `tool/CLAUDE.md` |
 | `triathlon/` | /triathlon/ | ゲーム「トライアスロン」 | `triathlon/AGENTS.md` |
 | `yuyu/` | /yuyu/ | YUYU KANNONDO（カンボジアの観音堂の SNS の記録） | `yuyu/CLAUDE.md` |

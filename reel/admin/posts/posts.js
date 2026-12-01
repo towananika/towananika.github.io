@@ -11,6 +11,7 @@ const STORE = 'reel-admin-plan';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
+const wide = () => matchMedia('(min-width: 960px)').matches;
 
 // 公式アカウントの最近の投稿（2026-12-01 に確認）。企画の目安。
 const REF = {
@@ -24,7 +25,7 @@ const REF = {
     style: 'グループ（約50人）。外からは投稿が見えない。X と同じ日の 17:00 に、X と同じ英文を流す（ハブの設定）。',
     recent: '' },
 };
-const STATUS = { plan: '企画中', ready: '準備OK', done: '投稿済' };
+const STATUS = { plan: '企画中', ready: '準備OK', booked: '予約済', done: '投稿済' };
 
 let weeks = [], visuals = {}, sns = 'X', plan = {};
 try { plan = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch { plan = {}; }
@@ -91,7 +92,8 @@ function render() {
   $('ref').innerHTML = `<b>最近の投稿 ・ ${esc(ref.name)}</b><p>${esc(ref.style)}</p>${ref.recent ? `<p>${esc(ref.recent)}</p>` : ''}<p><a href="${ref.url}" target="_blank" rel="noopener">${esc(ref.handle)} を開く</a></p>`;
   const month = $('month').value, only = $('only').value, today = R.today();
   const list = days().filter((d) => d.date.startsWith(month));
-  let html = '', lastWeek = '', shown = 0, ready = 0;
+  let html = '', jump = '', lastWeek = '', shown = 0, ready = 0;
+  const open = wide() ? ' open' : '';
   for (const d of list) {
     const post = d.posts?.[src(sns)];
     const st = statusOf(d, post);
@@ -102,31 +104,42 @@ function render() {
     const dt = new Date(d.date + 'T00:00:00Z');
     const parts = partsOf(post, d.date);
     const body = parts.length
-      ? parts.map((p) => `<div class="part">${p.label ? `<i>${esc(p.label)}</i>` : ''}<p class="text">${esc(p.en)}</p>${p.ja ? `<details><summary>日本語</summary><p class="text">${esc(p.ja)}</p></details>` : ''}</div>`).join('')
+      ? parts.map((p) => `<div class="part">${p.label ? `<i>${esc(p.label)}</i>` : ''}<p class="text">${esc(p.en)}</p>${p.ja ? `<details${open}><summary>日本語</summary><p class="text">${esc(p.ja)}</p></details>` : ''}</div>`).join('')
       : `<p class="empty">まだ文がありません。<a href="${HUB}?date=${d.date}&sns=${src(sns)}">ハブで書く</a></p>`;
     const acts = [];
     if (parts.length) {
-      acts.push(`<button class="main" data-act="en" data-date="${d.date}">英文コピー</button>`);
-      if (sns !== 'TG') acts.push(`<button data-act="both" data-date="${d.date}">日英コピー</button>`, `<button data-act="img" data-date="${d.date}">画像プロンプトをコピー</button>`);
+      const isC = (p) => /comment/i.test(p.label);
+      acts.push(`<button class="main" data-act="body" data-date="${d.date}">本文コピー</button>`);
+      if (parts.some(isC)) acts.push(`<button class="main" data-act="comment" data-date="${d.date}">コメントコピー</button>`);
+      if (sns !== 'TG') acts.push(`<button class="main" data-act="img" data-date="${d.date}">画像プロンプトコピー</button>`, `<button data-act="both" data-date="${d.date}">日英コピー</button>`);
     }
+    // SNS側で投稿予約をしたら押す（記録だけ。この端末に保存）
+    if (parts.length) acts.push(st === 'booked' || st === 'done'
+      ? `<button class="booked" data-act="unbook" data-date="${d.date}"${st === 'done' ? ' disabled' : ''}>✓ ${st === 'done' ? '投稿済' : '予約済'}</button>`
+      : `<button class="book" data-act="book" data-date="${d.date}">予約した</button>`);
     if (sns !== 'TG') acts.push(`<a href="${HUB}?date=${d.date}&sns=${src(sns)}">ハブで直す</a>`);
-    html += `<article class="day${st === 'done' ? ' done' : ''}${d.date === today ? ' today' : ''}">
+    jump += `<a href="#d-${d.date}"${jump ? '' : ` style="--start:${(dt.getUTCDay() + 6) % 7 + 1}"`} class="j-${st}${d.date === today ? ' j-today' : ''}" title="${STATUS[st]}">${+d.date.slice(8)}<small>${WD[dt.getUTCDay()]}</small></a>`;
+    html += `<article class="day${st === 'done' ? ' done' : ''}${d.date === today ? ' today' : ''}" id="d-${d.date}">
       <div class="day-h"><time datetime="${d.date}">${+d.date.slice(5, 7)}/${+d.date.slice(8)}（${WD[dt.getUTCDay()]}）</time><span class="focus">${esc(d.focus || '')}</span>
         <select class="st" data-date="${d.date}" aria-label="状態">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === st ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
-      ${body}
-      ${post && sns !== 'TG' ? `<details class="prompt"><summary>画像プロンプト</summary><p class="text">${esc(promptFor(post, d.date))}</p></details>` : ''}
-      <div class="acts">${acts.join('')}</div>
-      <textarea data-date="${d.date}" placeholder="企画メモ（この端末に保存）" aria-label="企画メモ">${esc(plan[key(d.date)]?.memo || '')}</textarea>
+      <div class="col-text">${body}</div>
+      <div class="col-side">
+        <div class="acts">${acts.join('')}</div>
+        <textarea data-date="${d.date}" placeholder="企画メモ（この端末に保存）" aria-label="企画メモ">${esc(plan[key(d.date)]?.memo || '')}</textarea>
+      </div>
     </article>`;
   }
   $('list').innerHTML = html || '<p class="empty">この月の投稿はまだありません。</p>';
-  $('count').textContent = list.length ? `準備OK・投稿済 ${ready}/${list.length}日` : '';
+  $('jump').innerHTML = jump;
+  $('count').textContent = list.length ? `準備OK以降 ${ready}/${list.length}日` : '';
 }
 
 // IG は 12月IGプロンプトと同じ形（ig-prompt.js）、X はハブと同じ形
 function promptFor(post, date) {
   const concept = visuals[date + '|' + src(sns)] || '';
-  return sns === 'IG' ? igPrompt(R.english(post), concept) : R.imagePrompt(src(sns), post, concept);
+  // 画像の文字は本文（Feed）だけから。コメント欄の文は使わない
+  const feed = partsOf(post, date).filter((p) => !/comment/i.test(p.label)).map((p) => p.en).join('\n\n');
+  return sns === 'IG' ? igPrompt(feed, concept) : R.imagePrompt(src(sns), post, concept);
 }
 
 function postFor(date) {
@@ -137,8 +150,14 @@ function postFor(date) {
 $('list').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
   const date = b.dataset.date, post = postFor(date); if (!post) return;
-  if (b.dataset.act === 'en') copy(partsOf(post, date).map((p) => p.en).join('\n\n'), '英文をコピーしました');
+  const ps = partsOf(post, date), isC = (p) => /comment/i.test(p.label);
+  if (b.dataset.act === 'body') copy(ps.filter((p) => !isC(p)).map((p) => p.en).join('\n\n'), '本文をコピーしました');
+  if (b.dataset.act === 'comment') copy(ps.filter(isC).map((p) => p.en).join('\n\n'), 'コメントをコピーしました');
   if (b.dataset.act === 'both') copy(R.copyPostText(post, date, src(sns)), '日英をコピーしました');
+  if (b.dataset.act === 'book' || b.dataset.act === 'unbook') {
+    const k = key(date); plan[k] = plan[k] || {}; plan[k].st = b.dataset.act === 'book' ? 'booked' : 'ready'; plan[k].bookedAt = b.dataset.act === 'book' ? new Date().toISOString() : undefined;
+    savePlan(); render(); toast(b.dataset.act === 'book' ? '予約済にしました' : '予約済を取り消しました'); return;
+  }
   if (b.dataset.act === 'img') copy(promptFor(post, date), '画像プロンプトをコピーしました');
 });
 $('list').addEventListener('change', (e) => {
@@ -155,6 +174,7 @@ document.querySelector('.tabs').addEventListener('click', (e) => {
   sns = b.dataset.sns; try { localStorage.setItem(STORE + '-sns', sns); } catch {} render();
 });
 $('month').addEventListener('change', render);
+matchMedia('(min-width: 960px)').addEventListener('change', () => { if (weeks.length) render(); });
 $('only').addEventListener('change', render);
 try { sns = localStorage.getItem(STORE + '-sns') || 'X'; } catch {}
 if (!REF[sns]) sns = 'X';
