@@ -3,7 +3,8 @@ import { HIYOKO_RANK } from "./hiyoko.js";
 // 「運営者の声」の型から返信の下書きを選ぶ（無料。有料の AI は使わない）。返信を送るのは人（ジソン）。ここは下書きと「済み」の記録まで。
 // トークン（ig:token）は hiyoko-ig.js と同じものを使う。
 //   POST /hiyoko/cm_list                         → { items, posts, open, last, err, ig }   管理者以上
-//   POST /hiyoko/cm_set     { id, status, draft } → 状態（open/done/hidden）と下書きを保存      管理者以上
+//   POST /hiyoko/cm_set     { id, status, draft, kind } → 状態・下書き・種類（手で直す）を保存   管理者以上
+//   cm_list の未対応には opts（その種類の返信候補の一覧）がつく
 //   POST /hiyoko/cm_redraft { id }                → その1件を次の案に替える                     管理者以上
 //   POST /hiyoko/cm_run                           → いますぐ集める                              管理者以上
 // 10分ごとの cron でも集める。Cloudflare 無料プランは1回50件まで外部を呼べるので、BUDGET 内でとめる。
@@ -120,13 +121,20 @@ export const TEMPLATES = {
 };
 function h(s) { let x = 0; for (const c of String(s)) x = (x * 31 + c.codePointAt(0)) >>> 0; return x; }
 // n 番目の案（0から）。同じコメントには同じ案、「別の案」で n が1つ進む
+// そのコメントに合う返信の候補を全部（種類は手で直したもの it.fix を優先）
+export function options(it) {
+  const c = classify(it.text), kind = it.fix || c.kind;
+  if (kind === "bot") return [];
+  const L = TEMPLATES[c.lang] || TEMPLATES.en;
+  let list = L[kind] || L.other;
+  if (kind === "praise" && c.word && L.praiseW) list = L.praiseW.concat(list);
+  if (kind === "tag" && !c.friend) list = L.other;
+  return list.map((s) => s.replace("{w}", c.word).replace("{f}", c.friend));
+}
+export const KINDS = ["complaint", "buy", "price", "question", "appq", "who", "tag", "answer", "love", "praise", "want", "did", "same", "hi", "emoji", "gif", "other", "bot"];
 export function draft(it, n = 0) {
-  const { kind, lang, word, friend } = classify(it.text);
-  if (kind === "bot") return { kind, lang, draft: "" };
-  const L = TEMPLATES[lang] || TEMPLATES.en;
-  const list = kind === "praise" && word && L.praiseW ? L.praiseW.concat(L.praise) : L[kind] || L.other;
-  const s = list[(h(it.id) + n) % list.length].replace("{w}", word).replace("{f}", friend);
-  return { kind, lang, draft: s };
+  const c = classify(it.text), kind = it.fix || c.kind, o = options(it);
+  return { kind, lang: c.lang, draft: o.length ? o[(h(it.id) + n) % o.length] : "" };
 }
 
 async function gget(f, path, params, token) {
@@ -200,7 +208,7 @@ export async function cmHandle(storage, action, input, who, rank, f = fetch, now
   const r = who.owner ? HIYOKO_RANK.owner : typeof rank === "number" ? rank : HIYOKO_RANK.guest;
   if (r < HIYOKO_RANK.admin) return { error: "forbidden" };
   if (action === "cm_list") {
-    const items = Object.values((await storage.get("cm:items")) || {}).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+    const items = Object.values((await storage.get("cm:items")) || {}).map((x) => x.status === "open" ? { ...x, opts: options(x) } : x).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
     const s = (await storage.get("cm:status")) || {};
     return { items, posts: (await storage.get("cm:posts")) || {}, open: items.filter((x) => x.status === "open").length,
       last: s.last || 0, ok: s.ok || 0, err: s.err || "", ig: !!(await storage.get("ig:token")) };
@@ -211,8 +219,10 @@ export async function cmHandle(storage, action, input, who, rank, f = fetch, now
     if (!it) return { error: "none" };
     if (["open", "done", "hidden"].includes(input.status)) { it.status = input.status; it.by = input.status === "open" ? "" : (who.email || "owner"); it.done = input.status === "open" ? 0 : now; }
     if (typeof input.draft === "string") it.draft = input.draft.slice(0, 500);
+    // 種類を手で直す → 候補もその種類のものに
+    if (KINDS.includes(input.kind)) { it.fix = input.kind; it.kind = input.kind; it.draft = options(it)[0] || ""; }
     await storage.put("cm:items", items);
-    return { ok: true, item: it };
+    return { ok: true, item: { ...it, opts: options(it) } };
   }
   if (action === "cm_redraft") {
     const items = (await storage.get("cm:items")) || {};
@@ -221,7 +231,7 @@ export async function cmHandle(storage, action, input, who, rank, f = fetch, now
     const n = (it.n || 0) + 1;
     Object.assign(it, draft(it, n), { n });
     await storage.put("cm:items", items);
-    return { ok: true, item: it };
+    return { ok: true, item: { ...it, opts: options(it) } };
   }
   if (action === "cm_run") return cmRun(storage, f, now);
   return { error: "bad" };

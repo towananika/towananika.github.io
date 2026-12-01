@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cmHandle, cmRun, classify, draft, TEMPLATES } from './hiyoko-cm.js';
+import { cmHandle, cmRun, classify, draft, TEMPLATES, options } from './hiyoko-cm.js';
 
 function store() { const m = new Map(); return { m, get: async k => m.get(k), put: async (k, v) => { m.set(k, structuredClone(v)); }, delete: async k => { m.delete(k); } }; }
 const OWNER = { owner: true, email: 'o@example.com' };
@@ -109,6 +109,21 @@ test('作り話・はしゃぎすぎの文を入れない', () => {
   const all = JSON.stringify(TEMPLATES);
   for (const bad of [/fridge|team smile|whole team|big head|blushing|honestly|summoned|bold guess|照れて|저장각|부끄러워/i, /!!|！！/])
     assert.doesNotMatch(all, bad);
+});
+
+test('候補の一覧と、種類を手で直す', async () => {
+  assert.ok(options({ text: 'so cute' }).some(x => /cute/.test(x)));
+  assert.equal(options({ text: 'dm me' }).length, 0);
+  const s = store(); await s.put('ig:token', TOK); await cmRun(s, fake(), NOW);
+  const l = await cmHandle(s, 'cm_list', {}, OWNER, 4, fake(), NOW);
+  const c1 = l.items.find(x => x.id === 'c1');
+  assert.ok(c1.opts.length >= 3 && c1.opts.includes(c1.draft));
+  assert.equal((await s.get('cm:items')).c1.opts, undefined);
+  const r = await cmHandle(s, 'cm_set', { id: 'c1', kind: 'question' }, OWNER, 4, fake(), NOW);
+  assert.equal(r.item.kind, 'question'); assert.ok(r.item.opts.includes(r.item.draft));
+  assert.deepEqual(r.item.opts, TEMPLATES.en.question);
+  const d = await cmHandle(s, 'cm_redraft', { id: 'c1' }, OWNER, 4, fake(), NOW);
+  assert.equal(d.item.kind, 'question');
 });
 
 test('トークンがなければ止まる', async () => {
