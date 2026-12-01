@@ -100,6 +100,16 @@ tbody tr:hover td,tbody tr:hover th.rowh{filter:brightness(.97)}
 :root{--warn:#B5652B}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--warn:#D9935A}}
 :root[data-theme="dark"]{--warn:#D9935A}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.seg button{font:14px var(--f);color:var(--muted);background:none;border:0;padding:5px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--text);color:var(--bg);font-weight:700}
+.wknav{display:inline-flex;align-items:center;gap:6px;font-size:15px}
+.wknav .arw{font:13px var(--f);color:var(--link);background:var(--panel);border:1px solid var(--line);border-radius:8px;width:34px;height:32px;cursor:pointer}
+/* 1週間の表示（ふだんはこれ）：列を広げて横にスクロールしなくても見えるように（2026-12-01 remitech：ボードが長い） */
+.board.wk th:not(.rowh):not(.pjh),.board.wk td{min-width:64px}
+.board.wk table{width:100%}
+/* スマホ：行の見出しを細くして、日付の列を多く見せる */
+@media (max-width:600px){.rowh{min-width:7.5em;max-width:7.5em;white-space:normal;line-height:1.25;padding:4px 6px;font-size:12px}.rowh small{display:block;margin:0}.rowh .tag{margin:2px 0 0}.board.wk th:not(.rowh):not(.pjh),.board.wk td{min-width:40px}.pjh{width:30px;min-width:30px}.rowh{left:30px}h1{font-size:1.35rem}}
 .jump{font:14px var(--f);color:var(--link);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 14px;cursor:pointer}
 .d{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:700;border:1px solid var(--line);color:transparent}
 .d.ok{background:color-mix(in srgb,var(--ok) 22%,transparent);border-color:var(--ok);color:var(--ok)}
@@ -154,7 +164,9 @@ button.d[aria-busy="true"]{opacity:.5;pointer-events:none}
   <div id="body">
     <div class="tools">
       <label><span data-t="proj">プロジェクト</span> <select id="proj"><option value="">すべて</option></select></label>
-      <label><span data-t="month">月</span> <select id="month"></select></label>
+      <div class="seg" role="group"><button type="button" data-view="week" data-t="vWeek">週</button><button type="button" data-view="month" data-t="vMonth">月</button></div>
+      <span class="wknav" id="wknav"><button type="button" class="arw" id="prev" aria-label="前の週">◀</button><b id="range"></b><button type="button" class="arw" id="next" aria-label="次の週">▶</button></span>
+      <label id="monthWrap"><select id="month" aria-label="月"></select></label>
       <button type="button" class="jump" id="jump" data-t="jump">今日へ</button>
     </div>
     <details class="help" id="help"><summary data-t="help">説明</summary>
@@ -189,7 +201,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // 画面の言葉（日本語・韓国語）
 const I18N = {
-  ja: { title: '投稿予約ボード', proj: 'プロジェクト', month: '月', all: 'すべて', help: '説明', save: '保存', ch: 'SNS・時刻', today: '今日', late: '予約されていません（過ぎた日）', jump: '今日へ', lgLate: '過ぎたのに予約なし', skipMark: '休',
+  ja: { title: '投稿予約ボード', proj: 'プロジェクト', month: '月', all: 'すべて', vWeek: '1週間', vMonth: '1か月', help: '説明', save: '保存', ch: 'SNS・時刻', today: '今日', late: '予約されていません（過ぎた日）', jump: '今日へ', lgLate: '過ぎたのに予約なし', skipMark: '休',
     g1: '<b>縦</b>はプロジェクトと SNS、<b>横</b>は日付です。青い列が今日です。オレンジの丸は、過ぎたのにまだ予約の印がない日です。',
     g2: 'SNS で予約を入れたら、その日の <i class="d"></i> を押します。<i class="d ok">✓</i> になれば完了です（もう一度押すと戻ります）。最初の1回だけ、ハブの編集用パスワードを聞かれます。',
     g3: '紫の点線はほかの人の担当です。行見出しの ⓘ にマウスを乗せると手順メモが出ます。',
@@ -204,7 +216,7 @@ const I18N = {
     doneMsg: (d, l, on) => `${d} ${l} を${on ? '予約完了にしました' : 'まだに戻しました'}（ハブにも入りました）。`,
     tip: { 'nacha|IG 動画': '21:00 に投稿（20:00 から変更）。アップロードは プロフィール → ☰ → インサイト → おすすめの方法（模範事例）→ リーチ → 右上のカメラ → 動画を選ぶ → シェア。Edits の「リンク」でリールやプロフィールへのリンクを入れ、nacha_project をタグ付けする' },
     words: [], owners: {} },
-  ko: { title: '게시 예약 보드', proj: '프로젝트', month: '월', all: '전체', help: '설명', save: '저장', ch: 'SNS・시간', today: '오늘', late: '예약되지 않았습니다(지난 날)', jump: '오늘로', lgLate: '지났는데 예약 없음', skipMark: '휴',
+  ko: { title: '게시 예약 보드', proj: '프로젝트', month: '월', all: '전체', vWeek: '1주일', vMonth: '1개월', help: '설명', save: '저장', ch: 'SNS・시간', today: '오늘', late: '예약되지 않았습니다(지난 날)', jump: '오늘로', lgLate: '지났는데 예약 없음', skipMark: '휴',
     g1: '<b>세로</b>는 프로젝트와 SNS, <b>가로</b>는 날짜입니다. 파란 열이 오늘입니다. 주황색 동그라미는 지났는데 아직 예약 표시가 없는 날입니다.',
     g2: 'SNS에서 예약을 걸었으면 그날의 <i class="d"></i> 를 누릅니다. <i class="d ok">✓</i> 가 되면 완료입니다(한 번 더 누르면 되돌아갑니다). 처음 한 번만 허브의 편집용 비밀번호를 묻습니다.',
     g3: '보라색 점선은 다른 사람 담당입니다. 행 제목의 ⓘ 에 마우스를 올리면 작업 메모가 나옵니다.',
@@ -294,12 +306,20 @@ function state(ch, r, date, opt) {
   return 'todo';
 }
 
+// 表示：1週間（今日から7日。ふだん）／1か月。この端末に覚える
+let view = (() => { try { return localStorage.getItem('board-view') === 'month' ? 'month' : 'week'; } catch { return 'week'; } })();
+let wkStart = localDate(new Date());
+const addDays = (d, k) => { const x = new Date(d + 'T00:00:00'); x.setDate(x.getDate() + k); return localDate(x); };
 function render(scroll) {
   const m = $('month').value, only = $('proj').value, today = localDate(new Date());
-  const [y, mo] = m.split('-').map(Number), n = new Date(y, mo, 0).getDate();
-  const dates = Array.from({ length: n }, (_, i) => m + '-' + pad(i + 1));
+  const [y, mo] = m.split('-').map(Number);
+  const dates = view === 'week' ? Array.from({ length: 7 }, (_, i) => addDays(wkStart, i)) : Array.from({ length: new Date(y, mo, 0).getDate() }, (_, i) => m + '-' + pad(i + 1));
+  const n = dates.length, md = (d) => `${+d.slice(5, 7)}/${+d.slice(8)}`;
+  document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+  $('wknav').hidden = view !== 'week'; $('monthWrap').hidden = view !== 'month'; $('board').classList.toggle('wk', view === 'week');
+  $('range').textContent = `${md(dates[0])} – ${md(dates[6] || dates[0])}`;
   $('note').hidden = hubOk; $('note').textContent = hubOk ? '' : T().hubFail;
-  let html = `<thead><tr><th class="pjh">PJ</th><th class="rowh">${T().ch}</th>${dates.map((d) => { const w = new Date(d + 'T00:00:00').getDay(); return `<th class="${w === 0 || w === 6 ? 'we' : ''}${d === today ? ' today' : ''}${d < today ? ' past' : ''}" id="h-${d}">${d === today ? `<span class="tdy">${T().today}</span>` : ''}${+d.slice(8)}<small>${T().wd[w]}</small></th>`; }).join('')}</tr></thead><tbody>`;
+  let html = `<thead><tr><th class="pjh">PJ</th><th class="rowh">${T().ch}</th>${dates.map((d) => { const w = new Date(d + 'T00:00:00').getDay(); return `<th class="${w === 0 || w === 6 ? 'we' : ''}${d === today ? ' today' : ''}${d < today ? ' past' : ''}" id="h-${d}">${d === today ? `<span class="tdy">${T().today}</span>` : ''}${view === 'week' ? md(d) : +d.slice(8)}<small>${T().wd[w]}</small></th>`; }).join('')}</tr></thead><tbody>`;
   for (const c of chans) {
     if (only && c.id !== only) continue;
     const rows = rowsOf(c.id); if (!rows.length) continue;
@@ -380,7 +400,10 @@ document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('cli
   $('proj').value = pv; $('month').value = mv; render(false);
 }));
 // 「今日へ」：今月に戻して今日の列までスクロール
-$('jump').addEventListener('click', () => { const m = localDate(new Date()).slice(0, 7); if ($('month').value !== m) $('month').value = m; render(true); });
+$('jump').addEventListener('click', () => { const t = localDate(new Date()); wkStart = t; if ($('month').value !== t.slice(0, 7)) $('month').value = t.slice(0, 7); render(true); });
+document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { view = b.dataset.view; try { localStorage.setItem('board-view', view); } catch {} if (view === 'month') $('month').value = wkStart.slice(0, 7); render(true); }));
+$('prev').addEventListener('click', () => { wkStart = addDays(wkStart, -7); render(false); });
+$('next').addEventListener('click', () => { wkStart = addDays(wkStart, 7); render(false); });
 // 説明と凡例はふだん閉じたまま（「説明」を押したときだけ）（2026-12-01 remitech指定）
 applyLang();
 load();
