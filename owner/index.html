@@ -5,48 +5,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>オーナーページ · Towananika</title>
-<meta name="theme-color" content="#0E1420">
+<meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
 <style>
-/* プロジェクトごとの投稿管理の入口。リミテクハブとは別のページ。目に優しい暗めの地、各プロジェクトは自分の色で見分ける */
-:root{--bg:#0E1420;--panel:#151D2C;--panel2:#1A2436;--text:#D3DBE6;--muted:#93A0B3;--line:rgba(160,180,210,.16);--link:#8DB4FF;--f:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
+/* プロジェクトごとの投稿管理の入口。リミテクハブとは別のページ。
+   目の健康に優しく：真っ黒・真っ白を使わない、文字と地の差は読みやすい程度（約10:1）に抑える、彩度を下げる、
+   文字は16px・行間ゆったり、光る色や細い線を減らす。OS の明るさ設定（ライト・ダーク）に合わせる。各プロジェクトは自分の色（彩度を落として）で見分ける */
+:root{--bg:#F3F0E8;--panel:#FBF9F4;--panel2:#ECE8DE;--text:#33383F;--muted:#5E656E;--line:#D9D3C6;--link:#2F5E9E;--on:#FBF9F4;--mix:#8a8a8a;--f:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#1B1F26;--panel:#222831;--panel2:#2A313B;--text:#C9CED6;--muted:#9AA2AD;--line:#363E4A;--link:#9DB7DC;--on:#E6E9EE;--mix:#555;color-scheme:dark}}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.8 var(--f);-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column}
-a{color:var(--link)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.9 var(--f);letter-spacing:.02em;-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column}
+a{color:var(--link);text-underline-offset:3px}
 a:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offset:3px}
-.wrap{width:100%;max-width:1100px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
-header{border-bottom:1px solid var(--line)}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
 .logo{font-weight:700;letter-spacing:.08em;text-decoration:none;color:var(--text)}
-.who{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:10px;min-width:0}
+.who{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:10px;min-width:0}
 .who b{color:var(--text);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:14em}
-.who button{background:none;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 10px;font:13px var(--f);cursor:pointer}
-main{flex:1;padding-block:24px 48px}
-h1{margin:0 0 4px;font-size:1.8rem;line-height:1.3}
-.lead{margin:0 0 20px;color:var(--muted);font-size:14px}
-h2{margin:28px 0 10px;font-size:13px;letter-spacing:.12em;color:var(--muted)}
-.grid{display:grid;gap:12px}
+.who button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 12px;font:14px var(--f);cursor:pointer;transition:background .15s}
+.who button:hover{background:var(--line)}
+main{flex:1;padding-block:28px 56px}
+h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
+.lead{margin:0 0 24px;color:var(--muted);font-size:15px}
+h2{margin:32px 0 12px;font-size:14px;letter-spacing:.1em;color:var(--muted)}
+.grid{display:grid;gap:16px}
 @media (min-width:720px){.grid{grid-template-columns:repeat(2,1fr)}}
 @media (min-width:1040px){.grid{grid-template-columns:repeat(3,1fr)}}
-.proj{display:grid;gap:10px;align-content:start;padding:16px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;background:var(--panel);scroll-margin-top:16px}
-.proj:target{box-shadow:0 0 0 2px var(--c)}
-.proj h3{margin:0;font-size:17px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
-.badge.on{color:var(--text);border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,transparent)}
+.proj{--cc:color-mix(in srgb,var(--c) 65%,var(--mix));display:grid;gap:12px;align-content:start;padding:18px;border:1px solid var(--line);border-left:5px solid var(--cc);border-radius:12px;background:var(--panel);scroll-margin-top:16px}
+.proj:target{box-shadow:0 0 0 2px var(--cc)}
+.proj h3{margin:0;font-size:18px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.badge{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.on{color:var(--text);border-color:var(--cc);background:color-mix(in srgb,var(--cc) 14%,transparent)}
 .sns{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
-.sns a{font-size:12px;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
-.sns a:hover{color:var(--text)}
-.stat{font-size:13px;color:var(--muted)}
-.stat .bar{display:block;height:6px;border-radius:3px;background:var(--panel2);margin-top:4px;overflow:hidden}
-.stat .bar i{display:block;height:100%;background:var(--c)}
+.sns a{font-size:13px;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 12px;transition:color .15s,background .15s}
+.sns a:hover{color:var(--text);background:var(--panel2)}
+.stat{font-size:14px;color:var(--muted)}
+.stat .bar{display:block;height:6px;border-radius:3px;background:var(--panel2);margin-top:6px;overflow:hidden}
+.stat .bar i{display:block;height:100%;background:var(--cc)}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
-.btn{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);text-decoration:none;font:700 14px var(--f)}
-.btn.main{background:color-mix(in srgb,var(--c) 70%,#000);border-color:transparent;color:#fff}
-.btn[aria-disabled="true"]{opacity:.5;pointer-events:none}
-.gate{display:grid;gap:12px;max-width:420px;padding:20px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.btn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);text-decoration:none;font:700 15px var(--f);transition:background .15s,filter .15s}
+.btn:hover{background:var(--line)}
+.btn.main{background:color-mix(in srgb,var(--cc,var(--link)) 80%,#222);border-color:transparent;color:var(--on)}
+.btn.main:hover{filter:brightness(1.08)}
+.btn[aria-disabled="true"]{opacity:.55;pointer-events:none}
+.gate{display:grid;gap:14px;max-width:440px;padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .gate p{margin:0}
 .links{display:flex;flex-wrap:wrap;gap:8px}
-footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;padding-block:14px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -127,7 +135,7 @@ let started = false;
 function onUser(u) {
   if (!u) {
     started = false; $('who').innerHTML = '<a href="/reel/login/">ログイン</a>';
-    gate('<p>このページはオーナー用です。ログインしてください。</p><a class="btn main" style="--c:#3D6FD6" href="/reel/login/">ログインする</a>');
+    gate('<p>このページはオーナー用です。ログインしてください。</p><a class="btn main" href="/reel/login/">ログインする</a>');
     return;
   }
   $('who').innerHTML = `<b>${esc(u.name || u.email)}</b><button type="button" id="logout">ログアウト</button>`;
