@@ -163,21 +163,24 @@
             "X"
           ],
           "time": "10:30",
-          "label": "X 長文"
+          "label": "X 長文",
+          "owner": "キョンジェ（企画）・ジソン（制作・投稿）"
         },
         {
           "platforms": [
             "X"
           ],
           "time": "14:00",
-          "label": "X ことば（talk）"
+          "label": "X ことば（talk）",
+          "owner": "キョンジェ（企画）・ジソン（制作・投稿）"
         },
         {
           "platforms": [
             "X"
           ],
           "time": "20:00",
-          "label": "X スレッド"
+          "label": "X スレッド",
+          "owner": "キョンジェ（企画）・ジソン（制作・投稿）"
         },
         {
           "platforms": [
