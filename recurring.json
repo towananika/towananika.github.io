@@ -165,7 +165,7 @@
       "id": "r11",
       "channel": "nacha",
       "platform": "IG",
-      "time": "20:10",
+      "time": "21:00",
       "days": [
         0,
         1,
@@ -213,7 +213,7 @@
       "id": "r14",
       "channel": "reel",
       "platform": "IGS",
-      "time": "17:00",
+      "time": "16:00",
       "days": [
         0,
         1,
