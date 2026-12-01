@@ -1,5 +1,8 @@
 {
   "_": "IG 画像の核心（1日1つ）。sentence は本文（Feed、ハッシュタグ以外）を文に分けたときの何番目の文を見出しにするか（0から数える）。文そのものはリポジトリに置かない。visual は核心をそのまま絵にした物",
+  "2026-12-01": {"sentence": [0, 1], "visual": "a single glass game controller with a soft blue glow"},
+  "2026-12-02": {"sentence": [2], "visual": "a grid of glass calendar tiles fading from bright to dim"},
+  "2026-12-03": {"sentence": [0], "visual": "a glass folder half open with light spilling out"},
   "2026-12-04": {"sentence": [2], "visual": "a small glass keepsake box with its lid slightly open, a soft blue light glowing inside"},
   "2026-12-05": {"sentence": [0], "visual": "two glass game controllers resting side by side, their cables of light intertwined into one"},
   "2026-12-06": {"sentence": [2], "visual": "two separate threads of blue light reaching toward each other, almost touching"},
