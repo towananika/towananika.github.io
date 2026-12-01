@@ -12,6 +12,7 @@ function renderNav() {
     <div class="menu-list" id="menu-list" hidden>
       <a href="${BASE}mypage/">マイページ</a>
       <a href="${BASE}admin/">管理ページ</a>
+      <a href="/owner/">オーナーページ</a>
       <button type="button" data-act="logout">ログアウト</button>
     </div></div>`;
 }
