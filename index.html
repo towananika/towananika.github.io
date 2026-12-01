@@ -5699,6 +5699,7 @@
           '<button type="submit" class="authgo"' + (authBusy ? " disabled" : "") + '>' + esc(t("authChangeGo")) + '</button></form>' : '') +
         '<p class="authmsg" id="authMsg">' + esc(authMsg) + '</p>';
       if (u.admin) h += '<p><button class="authsub" id="authManage">' + esc(t("navManage")) + '</button></p>';
+      if (u.ownerGoogle) h += '<p><button class="authsub" id="authOwner">オーナー管理画面</button></p>';
     }
     return h + '<p style="margin:14px 0 0;text-align:right"><button class="authsub" id="authClose">' + esc(t("authClose")) + '</button></p></div>';
   }
@@ -5936,6 +5937,7 @@
     var bg = document.getElementById("authBg");
     if (!bg || bg.hidden || !bg.contains(e.target)) return;
     if (e.target === bg || e.target.closest("#authClose")) { authClose(); return; }
+    if (e.target.closest("#authOwner")) { authClose(); tab = "owner"; location.hash = ""; syncTabHash(true); renderNav(); route(); return; }
     if (e.target.closest("#authManage")) { authClose(); tab = "manage"; location.hash = ""; renderNav(); route(); return; }
     var am = e.target.closest("[data-am]");
     if (am) { authMode = am.getAttribute("data-am"); authMsg = ""; authRender(); var f0 = document.getElementById("authId"); if (f0) f0.focus(); return; }
