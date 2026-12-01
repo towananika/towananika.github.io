@@ -103,7 +103,7 @@ td.today,th.today{box-shadow:inset 2px 0 0 var(--link),inset -2px 0 0 var(--link
     </div>
     <p class="note" id="note"></p>
     <div class="board" id="board"><table id="tbl"></table></div>
-    <div class="legend"><span><i class="d done">済</i>投稿済</span><span><i class="d ok">✓</i>予約済み</span><span><i class="d"></i>まだ</span><span><i class="d off"></i>予定なし</span></div>
+    <div class="legend"><span><i class="d ok">✓</i>予約済み</span><span><i class="d"></i>まだ</span><span><i class="d off"></i>予定なし</span></div>
   </div>
 </main>
 
@@ -146,7 +146,7 @@ function rowsOf(ch) {
   if (ch === 'reel' && !rows.some((r) => (r.platforms || []).includes('TG'))) rows.push({ platforms: ['TG'], time: '17:00', label: 'Telegram', localOnly: true });
   return rows;
 }
-// その日の状態：done 投稿済 / ok 予約済み / todo まだ / off 予定なし
+// その日の状態：ok 予約済み / todo まだ / off 予定なし（予約ボードは予約できたかだけを出す。ハブの予約タブと同じ）
 function state(ch, r, date) {
   const dt = new Date(date + 'T00:00:00');
   if (r.planFrom && date < r.planFrom) return 'off';
@@ -156,12 +156,10 @@ function state(ch, r, date) {
   const pfs = r.platforms || ['X'];
   const sl = pfs.map((pf) => slots[`${ch}|${date}|${pf}|${r.time}`]).filter(Boolean);
   if (sl.length && sl.some((x) => x.skip)) return 'off';
-  if (sl.length === pfs.length && sl.every((x) => x.posted)) return 'done';
   if (sl.length === pfs.length && sl.every((x) => x.scheduled || x.posted)) return 'ok';
   if (ch === 'reel') {  // この端末の投稿管理の記録で補う（IG ストーリー・Telegram）
     const pf = pfs[0], p = pf === 'IGS' ? local['IG|' + date] : pf === 'TG' ? local['TG|' + date] : null;
-    if (p && (p.st === 'done')) return 'done';
-    if (p && (p.st === 'booked' || (pf === 'IGS' && p.story))) return 'ok';
+    if (p && (p.st === 'booked' || p.st === 'done' || (pf === 'IGS' && p.story))) return 'ok';
   }
   return 'todo';
 }
@@ -176,7 +174,7 @@ function render(scroll) {
     if (only && c.id !== only) continue;
     const rows = rowsOf(c.id); if (!rows.length) continue;
     let plan = 0, ok = 0; const body = rows.map((r) => {
-      const cells = dates.map((d) => { const s = state(c.id, r, d); if (s !== 'off') { plan++; if (s !== 'todo') ok++; } return `<td class="${d === today ? 'today' : ''}" title="${esc(c.name)} ${esc(r.label || '')} ${+d.slice(5, 7)}/${+d.slice(8)}：${{ done: '投稿済', ok: '予約済み', todo: 'まだ', off: '予定なし' }[s]}"><i class="d ${s === 'todo' ? '' : s}">${s === 'done' ? '済' : s === 'ok' ? '✓' : ''}</i></td>`; }).join('');
+      const cells = dates.map((d) => { const s = state(c.id, r, d); if (s !== 'off') { plan++; if (s !== 'todo') ok++; } return `<td class="${d === today ? 'today' : ''}" title="${esc(c.name)} ${esc(r.label || '')} ${+d.slice(5, 7)}/${+d.slice(8)}：${{ ok: '予約済み', todo: 'まだ', off: '予定なし' }[s]}"><i class="d ${s === 'todo' ? '' : s}">${s === 'ok' ? '✓' : ''}</i></td>`; }).join('');
       const pf = (r.platforms || ['X']).map((x) => PF[x] || x).join('・');
       const label = r.label && !r.label.startsWith(pf) ? `${pf}<small>${esc(r.label)}${r.time ? ' ' + r.time : ''}</small>` : `${esc(r.label || pf)}<small>${r.time || ''}</small>`;
       return `<tr><th class="rowh" scope="row">${label}</th>${cells}</tr>`;
