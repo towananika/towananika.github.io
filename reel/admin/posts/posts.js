@@ -3,7 +3,7 @@
 // 文の整形・画像プロンプトはハブと同じ関数（/remitech/reel-workflow.mjs）を使う。
 // 状態（企画中/準備OK/投稿済）とメモは、この端末のブラウザにだけ保存する。
 import * as R from '/remitech/reel-workflow.mjs';
-import { igPrompt, storyPrompt, LOGO } from './ig-prompt.js';
+import { igPrompt, storyPrompt, LOGO } from './ig-prompt.js?v=2';
 
 const API = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/editor'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/editor'; } })();
 const HUB = '/remitech/#/prep/reel';
@@ -27,7 +27,7 @@ const REF = {
 };
 const STATUS = { plan: '企画中', ready: '準備OK', booked: '予約済み', done: '投稿済' };
 
-let weeks = [], visuals = {}, sns = 'X', plan = {}, sel = '', peek = '';  // peek: 予約済みの日を一時的に開いたとき  // sel: カレンダーで選んだ日（その1日だけ表示する）
+let weeks = [], visuals = {}, cores = {}, sns = 'X', plan = {}, sel = '', peek = '';  // peek: 予約済みの日を一時的に開いたとき  // sel: カレンダーで選んだ日（その1日だけ表示する）
 try { plan = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch { plan = {}; }
 const savePlan = () => { try { localStorage.setItem(STORE, JSON.stringify(plan)); } catch {} };
 
@@ -48,14 +48,15 @@ async function load() {
   if (!a) { gate('<p>投稿の文はリミテクハブにあります。リミテクハブにメンバーでログインしてから、このページを開きなおしてください。</p><a class="btn primary" href="/remitech/">リミテクハブでログイン</a>'); return; }
   gate('<p>読みこんでいます…</p>');
   try {
-    const [r, v] = await Promise.all([
+    const [r, v, c] = await Promise.all([
       fetch(API, { cache: 'no-store', headers: { Authorization: 'Bearer ' + a.token } }),
       fetch('/remitech/reel-visuals.json', { cache: 'no-cache' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({})),
+      fetch('ig-core.json', { cache: 'no-cache' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({})),
     ]);
     if (r.status === 401 || r.status === 403) { gate('<p>リミテクハブのメンバーとして読めませんでした。ハブでログインしなおしてください。</p><a class="btn primary" href="/remitech/">リミテクハブへ</a>'); return; }
     if (!r.ok) throw new Error(r.status);
     weeks = ((await r.json()).weeks || []).slice().sort((x, y) => x.start.localeCompare(y.start));
-    visuals = v || {};
+    visuals = v || {}; cores = c || {};
   } catch (e) { gate('<p>読みこめませんでした（' + esc(e.message || 'エラー') + '）。少し待ってから開きなおしてください。</p>'); return; }
   $('gate').hidden = true; $('body').hidden = false;
   fillMonths(); render();
@@ -155,7 +156,7 @@ function promptFor(post, date) {
   const concept = visuals[date + '|' + src(sns)] || '';
   // 画像の文字は本文（Feed）だけから。コメント欄の文は使わない
   const feed = feedText(post, date);
-  return sns === 'IG' ? igPrompt(feed, concept) : R.imagePrompt(src(sns), post, concept) + ' ' + LOGO;
+  return sns === 'IG' ? igPrompt(feed, concept, cores[date]) : R.imagePrompt(src(sns), post, concept) + ' ' + LOGO;
 }
 
 function postFor(date) {
@@ -180,7 +181,7 @@ $('list').addEventListener('click', (e) => {
     } else peek = key(date);
     savePlan(); render(); toast(b.dataset.act === 'book' ? '予約済みにしました。次の投稿へ' : '予約済みの記録を取り消しました'); return;
   }
-  if (b.dataset.act === 'story') copy(storyPrompt(feedText(post, date), visuals[date + '|IG'] || ''), 'ストーリーズの画像プロンプトをコピーしました');
+  if (b.dataset.act === 'story') copy(storyPrompt(feedText(post, date), visuals[date + '|IG'] || '', cores[date]), 'ストーリーズの画像プロンプトをコピーしました');
   if (b.dataset.act === 'img') copy(promptFor(post, date), '画像プロンプトをコピーしました');
 });
 $('list').addEventListener('change', (e) => {
