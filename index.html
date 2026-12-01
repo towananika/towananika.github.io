@@ -5021,6 +5021,7 @@
       bkGroupRows(g).forEach(function (r, rIdx) {
         var rk = bkRowKey(g, r);
         if (bkRowHidden(rk)) return;   // 隠している行は出さない
+        if (r.legacy) return;          // 2026-12-01 Hibiki指定: RETの旧時刻の行は出さない
         // 担当が別の人の行は担当を小さく出す。off:true の行は非アクティブ（薄く出し、ダブルクリックで戻す。この端末に保存）
         var rowOff = bkRowOff(r, rk), rowOwn = r.owner ? '<small class="bkrowown">担当: ' + esc(r.owner) + '</small>' : "";
         if (rowOff) {
