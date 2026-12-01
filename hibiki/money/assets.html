@@ -68,6 +68,11 @@
   .mk-h em { margin-left:auto; font-style:normal; font-size:12px; font-weight:700; padding:1px 8px; border-radius:999px; }
   .mk-bar { height:10px; border-radius:6px; background:var(--wood-soft); overflow:hidden; margin:6px 0 2px; }
   .mk-bar i { display:block; height:100%; }
+  .od { display:grid; gap:4px; margin-top:8px; font-size:12px; }
+  .od div { display:grid; grid-template-columns:8.5em 1fr 2.6em; align-items:center; gap:6px; }
+  .od i { height:6px; border-radius:3px; background:var(--wood-soft); overflow:hidden; } .od i b { display:block; height:100%; }
+  .od em { font-style:normal; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+  .od p { margin:2px 0 0; font-size:13px; font-weight:600; }
   .mk-e { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
 </style>
 </head>
@@ -125,10 +130,12 @@
   var M = {
     date: "2026年12月1日",
     items: [
-      { name: "ビットコイン", now: 60500, high: 126000, highWhen: "2025年10月", unit: "$" },
-      { name: "米国株", sub: "S&P500", now: 7347, high: 7819, highWhen: "2026年10月", unit: "" }
+      { name: "ビットコイン", now: 60500, high: 126000, highWhen: "2025年10月", unit: "$",
+        odds: [["1年後に今より上", 60], ["3年後に今より上", 70], ["途中で3割下がる", 40, 1]], say: "少し有利。でも上下がとても大きい" },
+      { name: "米国株", sub: "S&P500", now: 7347, high: 7819, highWhen: "2026年10月", unit: "",
+        odds: [["1年後に今より上", 70], ["10年後に今より上", 90]], say: "有利。上下も小さめ" }
     ],
-    note: "最高値からどれだけ下がったか。安いことと、これから上がることは別です。買うなら一度に全部ではなく、毎月少しずつ。出典：CoinDesk・Yahoo Finance（11月30日〜12月1日）"
+    note: "最高値からどれだけ下がったか。安いことと、これから上がることは別です。％は過去の動きからの目安で、約束ではありません（株の％は、米国株が上がった年の割合など）。買うなら一度に全部ではなく、毎月少しずつ。出典：CoinDesk・Yahoo Finance（11月30日〜12月1日）"
   };
   var $ = function (id) { return document.getElementById(id); };
   $("mdate").textContent = M.date;
@@ -139,7 +146,9 @@
     return '<div><div class="mk-h"><b>' + x.name + '</b>' + (x.sub ? '<small>' + x.sub + '</small>' : '') +
       '<em style="color:' + t[1] + ';background:' + t[2] + '">' + t[0] + '　−' + d + '%</em></div>' +
       '<div class="mk-bar"><i style="width:' + d + '%;background:' + t[1] + '"></i></div>' +
-      '<div class="mk-e"><span>いま ' + f(x.now) + '</span><span>最高 ' + f(x.high) + '（' + x.highWhen + '）</span></div></div>';
+      '<div class="mk-e"><span>いま ' + f(x.now) + '</span><span>最高 ' + f(x.high) + '（' + x.highWhen + '）</span></div>' +
+      '<div class="od">' + x.odds.map(function (o) { return '<div><span>' + o[0] + '</span><i><b style="width:' + o[1] + '%;background:' + (o[2] ? 'var(--red)' : 'var(--sage)') + '"></b></i><em>' + o[1] + '%</em></div>'; }).join("") +
+      '<p>→ ' + x.say + '</p></div></div>';
   }).join("");
   $("mnote").textContent = M.note;
 })();
