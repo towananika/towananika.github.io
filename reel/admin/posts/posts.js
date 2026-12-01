@@ -3,7 +3,7 @@
 // 文の整形・画像プロンプトはハブと同じ関数（/remitech/reel-workflow.mjs）を使う。
 // 状態（企画中/準備OK/投稿済）とメモは、この端末のブラウザにだけ保存する。
 import * as R from '/remitech/reel-workflow.mjs';
-import { igPrompt, storyPrompt, LOGO } from './ig-prompt.js?v=2';
+import { igPrompt, storyPrompt, LOGO, ONE_SHOT } from './ig-prompt.js?v=3';
 
 const API = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/editor'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/editor'; } })();
 const HUB = '/remitech/#/prep/reel';
@@ -156,7 +156,7 @@ function promptFor(post, date) {
   const concept = visuals[date + '|' + src(sns)] || '';
   // 画像の文字は本文（Feed）だけから。コメント欄の文は使わない
   const feed = feedText(post, date);
-  return sns === 'IG' ? igPrompt(feed, concept, cores[date]) : R.imagePrompt(src(sns), post, concept) + ' ' + LOGO;
+  return sns === 'IG' ? igPrompt(feed, concept, cores[date]) : ONE_SHOT + ' ' + R.imagePrompt(src(sns), post, concept) + ' ' + LOGO;
 }
 
 function postFor(date) {
