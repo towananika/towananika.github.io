@@ -26,3 +26,6 @@
 .cm-set{margin-top:28px}
 .cm-set input{flex:1;min-width:0}
 .cm-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:99px;font-size:.9rem;z-index:50}
+.cm-sum{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.cm-sum span{padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:.85rem;font-weight:700}
+.cm-card.cm-go{border-color:var(--hy-yellow,#FEE377);box-shadow:0 0 0 2px var(--hy-yellow,#FEE377)}
