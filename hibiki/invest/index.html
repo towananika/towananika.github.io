@@ -67,6 +67,8 @@
   .steps { display:grid; gap:10px; } .steps div { display:flex; gap:10px; align-items:flex-start; }
   .steps i { flex:none; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--wood-soft); color:var(--wood); font-style:normal; font-weight:800; }
   .steps b { display:block; font-size:15px; } .steps small { font-size:12px; color:var(--muted); }
+  .rel { display:grid; gap:6px; } .rel a { text-decoration:none; color:var(--text); background:var(--bg); border-radius:10px; padding:8px 10px; }
+  .rel b { display:block; font-size:14px; } .rel small { font-size:12px; color:var(--muted); }
   .src { font-size:11px; color:var(--muted); } .src a { color:var(--muted); }
 </style>
 </head>
@@ -144,12 +146,12 @@
   <div class="card">
     <h2>韓国でやるなら：口座の順番</h2>
     <div class="steps">
-      <div><i>0</i><span><b>安全な土台</b><small>生活費6か月の現金と、積立・定期（未来積立など）。ここは減らさない</small></span></div>
+      <div><i>0</i><span><b>高い金利の借金を返す・安全な土台</b><small>カードの分割や信用貸付は返すのがいちばんの投資。生活費6か月の現金と積立・定期。未来積立は政府が積立額の6%を上乗せ（月最大3万）、利子に税なし。株より確実な上乗せ</small></span></div>
       <div><i>1</i><span><b>年金の口座</b><small>年金貯蓄＋個人退職年金口座（IRP）。合わせて年900万ウォンまで、入れた額の13.2〜16.5%が税金から戻る。ただし原則55歳まで引き出しにくい</small></span></div>
       <div><i>2</i><span><b>ISA（個人総合資産管理口座）</b><small>利益の200万ウォン（条件により400万）まで税金なし、超えた分も9.9%。3年たてば使える</small></span></div>
       <div><i>3</i><span><b>中で買うもの</b><small>S&amp;P500か世界株のインデックスETF＋債券ETF。手数料の安いもの</small></span></div>
     </div>
-    <p class="note">制度は毎年変わることがあります（2026年はISAの拡大が話し合われ中）。始める前に証券会社か国税庁で今の条件を確かめる。</p>
+    <p class="note">制度は毎年変わることがあります（2026年はISAの拡大が話し合われ中）。始める前に証券会社か国税庁で今の条件を確かめる。くわしく：<a href="../money/choices.html" style="color:var(--wood)">置き場所の選び方</a>・<a href="../money/support.html" style="color:var(--wood)">使える制度</a></p>
   </div>
 
   <div class="card">
@@ -168,6 +170,17 @@
     <h2>わたしのルール</h2>
     <div id="rules"></div>
     <p class="note">守れているものに✓。この端末とログインした端末に残ります。</p>
+  </div>
+
+  <div class="card">
+    <h2>サイトの中でもっと</h2>
+    <div class="rel">
+      <a href="../money/choices.html#order"><b>置き場所の選び方</b><small>世界の金利・為替から、お金を置く順番</small></a>
+      <a href="../money/support.html"><b>使える制度</b><small>未来積立・税金の戻り</small></a>
+      <a href="../money/video.html"><b>金利と経済</b><small>金利が上がっても株が上がるのはなぜ</small></a>
+      <a href="../money/sim.html"><b>AIの疑似投資</b><small>架空の1万ドルで8つのやり方を比べる</small></a>
+      <a href="../study/view.html?n=money12"><b>貨幣金融論 12講</b><small>お金も「たくさんある財産の1つ」（資産選択）</small></a>
+    </div>
   </div>
 
   <div class="links">
