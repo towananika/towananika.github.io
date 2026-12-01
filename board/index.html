@@ -108,7 +108,10 @@ button.d[aria-busy="true"]{opacity:.5;pointer-events:none}
 .codebox button{font:700 14px var(--f);color:var(--on);background:var(--link);border:0;border-radius:8px;padding:7px 14px;cursor:pointer}
 .out{font-size:13px;color:var(--muted);min-height:1.5em;margin:0 0 8px}
 .legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;color:var(--muted);margin:0 0 10px}
-.guide{margin:0 0 20px;padding:12px 16px 12px 2.2em;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px;line-height:1.8}
+.help{margin:0 0 12px}
+.help summary{display:inline-block;cursor:pointer;font-size:14px;color:var(--link);padding:2px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.help[open] summary{margin-bottom:8px}
+.guide{margin:0;padding:12px 16px 12px 2.2em;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px;line-height:1.8}
 .guide .d{vertical-align:middle;margin:0 2px}
 .today{margin:0 0 6px;font-size:15px;font-weight:700}
 .legend span{display:inline-flex;align-items:center;gap:6px}
@@ -130,6 +133,14 @@ button.d[aria-busy="true"]{opacity:.5;pointer-events:none}
       <label>プロジェクト <select id="proj"><option value="">すべて</option></select></label>
       <label>月 <select id="month"></select></label>
     </div>
+    <details class="help"><summary>説明</summary>
+      <ol class="guide">
+        <li><b>縦</b>はプロジェクトと SNS、<b>横</b>は日付です。青い線が今日です。</li>
+        <li>SNS で予約を入れたら、その日の <i class="d"></i> を押します。<i class="d ok">✓</i> になれば完了です（もう一度押すと戻ります）。最初の1回だけ、ハブの編集用パスワードを聞かれます。</li>
+        <li>紫の点線はほかの人の担当です。行見出しの ⓘ にマウスを乗せると手順メモが出ます。</li>
+        <li>ここで押した印はリミテクハブの予約タブにも入り、だれが見ても同じ状況が出ます。</li>
+      </ol>
+    </details>
     <p class="today" id="today" hidden></p>
     <p class="note" id="note" hidden></p>
     <form class="codebox" id="codebox" hidden><span>予約完了を押すには、ハブと同じ編集用パスワードが要ります（この端末で一度だけ）。</span><input id="code" type="password" autocomplete="current-password" placeholder="編集用パスワード"><button>保存</button></form>
