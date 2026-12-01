@@ -4,12 +4,13 @@ towananika の公開サイトはすべてこの1つのリポジトリにある�
 
 | フォルダ | 公開URL | 中身 | 作業メモ |
 |---|---|---|---|
+| `board/` | /board/ | 投稿予約ボード（メンバーに共有する URL。全プロジェクト。縦がプロジェクトとチャンネルの行、横が日付。行は `remitech/book_rows.json`、記録はハブの公開 `/book`。ログインなしで見られる。丸を押すと予約完了（ハブの編集用パスワード）。色・右上メニューは `owner/` のものを使う） | — |
 | `drive/` | /drive/ | ゲーム「漢江ハイウェイ」（ドライブ。元は claude.ai のアーティファクト。ここではオフラインで動き、記録・チャットは出ない） | — |
 | `hibiki/` | /hibiki/ | ひびきのライフサイト | `hibiki/CLAUDE.md` |
 | `hiyoko/` | /hiyoko/ | HIYOKO ファンサイト | `hiyoko/AGENTS.md` |
 | `nacha/` | /nacha/ | NACHA | `nacha/NACHA_CORE.md` |
 | `remitech/` | /remitech/ | REMITECH HUB | `remitech/CLAUDE.md` |
-| `owner/` | /owner/ | オーナーページ（リミテクハブとは別。プロジェクトごとの投稿管理の入口。プロジェクトとSNSは `remitech/posts.json` から読み、投稿管理があるものは `POSTS` に足す。いまは REEL → `/reel/admin/posts/`、YUYU → `/yuyu/admin/posts/`。YUYU の予定と予約完了は `owner/yuyu-plan.js` が YUYU 投稿管理の md（`/yuyu/admin/posts-data.js`）と、このブラウザの `yuyu-admin-marks` から読む（サーバーなし）。`owner/schedule/` 予約ボード（全プロジェクト。縦がプロジェクトとチャンネルの行、横が日付。行は `remitech/book_rows.json`、記録はハブの公開 `/book`。ログインなしで見られる）。`owner/settings/` 設定（明るさ）。右上メニューは `owner/owner-nav.js`、色は `owner/owner.css`） | — |
+| `owner/` | /owner/ | オーナーページ（リミテクハブとは別。プロジェクトごとの投稿管理の入口。プロジェクトとSNSは `remitech/posts.json` から読み、投稿管理があるものは `POSTS` に足す。いまは REEL → `/reel/admin/posts/`、YUYU → `/yuyu/admin/posts/`。YUYU の予定と予約完了は `owner/yuyu-plan.js` が YUYU 投稿管理の md（`/yuyu/admin/posts-data.js`）と、このブラウザの `yuyu-admin-marks` から読む（サーバーなし）。`owner/schedule/` は `/board/` へ移すだけ。`owner/settings/` 設定（明るさ）。右上メニューは `owner/owner-nav.js`、色は `owner/owner.css`） | — |
 | `reel/` | /reel/ | REEL（PLAY → REVIEW → REWARD の1枚ページ。`reel/login/` はトライアスロンと同じログイン（`triathlon/login/auth.js`）を使う。`reel/mypage/` マイページ、`reel/admin/` 管理ページ（`reel/owner/` はサイト共通のオーナーページ `/owner/` へ移すだけ）（`reel/admin/posts/` 投稿管理：文はリミテクハブの REEL 編集（Worker `/editor`）から読み、リポジトリには置かない）。右上メニューは `reel/site.js`） | — |
 | `tool/` | /tool/ | 生活の道具（為替・保証金など） | `tool/CLAUDE.md` |
 | `triathlon/` | /triathlon/ | ゲーム「トライアスロン」 | `triathlon/AGENTS.md` |
