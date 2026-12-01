@@ -3,7 +3,7 @@
 // 文の整形・画像プロンプトはハブと同じ関数（/remitech/reel-workflow.mjs）を使う。
 // 状態（企画中/準備OK/投稿済）とメモは、この端末のブラウザにだけ保存する。
 import * as R from '/remitech/reel-workflow.mjs';
-import { igPrompt, storyPrompt, LOGO, ONE_SHOT } from './ig-prompt.js?v=4';
+import { igPrompt, storyPrompt, LOGO, ONE_SHOT } from './ig-prompt.js?v=5';
 
 const API = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/editor'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/editor'; } })();
 const HUB = '/remitech/#/prep/reel';
