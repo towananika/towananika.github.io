@@ -14,7 +14,7 @@
     var lab=document.getElementById('currentLangLabel');
     if(lab&&LABELS[l])lab.textContent=LABELS[l];
     document.dispatchEvent(new CustomEvent('nacha-lang',{detail:l}));
-    [].forEach.call(document.querySelectorAll('#langMenu button'),function(b){b.setAttribute('aria-current',b.dataset.l===l)});
+    [].forEach.call(document.querySelectorAll('#langMenu button,#myLang button'),function(b){b.setAttribute('aria-current',b.dataset.l===l)});
   }
   function pick(){
     try{var s=localStorage.getItem('nacha-lang');if(s&&D[s])return s}catch(e){}
@@ -32,6 +32,17 @@
     document.addEventListener('keydown',function(ev){if(ev.key==='Escape')close()});
   }
   set(pick());
+  // ログイン中は言語の切り替えをマイページに移す（ゲストだけ、ヘッダーの地球儀を残す）
+  var isIn=false;
+  try{[ 'nacha-auth','remitech-auth' ].forEach(function(k){var a=JSON.parse(localStorage.getItem(k)||'null');if(a&&a.token&&a.exp>Date.now())isIn=true})}catch(e){}
+  if(isIn){
+    document.documentElement.classList.add('nacha-in');
+    var st=document.createElement('style');st.textContent='html.nacha-in #langBtn,html.nacha-in #langMenu{display:none!important}';document.head.appendChild(st);
+  }
+  var chips=document.getElementById('myLang');
+  if(chips){
+    chips.addEventListener('click',function(ev){var b=ev.target.closest('button[data-l]');if(!b)return;try{localStorage.setItem('nacha-lang',b.dataset.l)}catch(e){}set(b.dataset.l)});
+  }
   // 授与所の装備アイテム（着せ替え・オーラ・称号）の反映
   function applyEquipped() {
     if (!window.NachaCoins) return;
