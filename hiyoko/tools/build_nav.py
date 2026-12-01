@@ -36,21 +36,24 @@ FOOT = {"links": [("公式リンク集", "links/"), ("開発ニュース", "news
 # 2026-11-30 admin console (user): admin pages are their own area — no public tabs / footer sitemap,
 # just a simple admin header (HIYOKO logo + 「ホームへ」) and admin-only tabs
 # 2026-11-30 user: 管理画面をツリー化. (group, [(label, href, who)]) who: adm = admins only, mem = members
+# 2026-12-01 user: 使う人が迷わない形に. Start page = きょうの仕事 (role cards); menu by how often each thing is used;
+# empty docs (strategy/review not registered) and duplicate entries removed; rarely used settings grouped at the bottom
 ADMIN_TREE = [
-  ("📊 ダッシュボード", [("🐣 プロジェクト", "mgt/#project", "adm"), ("目標と達成手段", "mgt/", "adm")]),
-  ("✍️ 運用", [("コメント管理", "mgt/comments/", "adm"), ("返信の決まり", "internal/cmplan/", "adm"), ("投稿チェック", "internal/play/", "mem")]),
-  ("👥 メンバー", [("招待", "internal/admin/#invite-h", "adm"), ("関係者", "internal/admin/#members-h", "adm"), ("AIのアカウント", "internal/admin/#ai-h", "adm")]),
-  ("📚 資料", [("企画・目標・方向性", "internal/strategy/", "mem"), ("振り返り", "internal/review/", "mem"), ("資料の登録", "internal/admin/#docs-h", "adm")]),
-  ("⚙️ 設定", [("Instagram 自動取り込み", "internal/admin/#ig-h", "adm"), ("ページの部品（見本）", "kit/", "mem")]),
+  ("🏠 きょうの仕事", [("きょうの仕事", "mgt/home/", "mem")]),
+  ("✍️ 毎日の運用", [("コメント返信", "mgt/comments/", "adm"), ("投稿チェック", "internal/play/", "mem"), ("返信の決まり", "internal/cmplan/", "adm")]),
+  ("🎯 目標と数字", [("目標と計画", "mgt/", "adm")]),
+  ("⚙️ 設定", [("メンバーと招待", "internal/admin/", "adm"), ("資料の登録", "internal/admin/#docs-h", "adm"), ("Instagram 取り込み", "internal/admin/#ig-h", "adm"), ("ページの部品（見本）", "kit/", "adm")]),
 ]
-ADMIN_PAGES = ["internal/admin/", "mgt/", "mgt/comments/", "internal/cmplan/", "internal/strategy/", "internal/review/", "internal/play/", "kit/"]
+ADMIN_PAGES = ["mgt/home/", "internal/admin/", "mgt/", "mgt/comments/", "internal/cmplan/", "internal/strategy/", "internal/review/", "internal/play/", "kit/"]
 
 def admin_tree(cur):
     pre = "../" * cur.count("/")
     out = ['<details class="sitenav" data-adm open><summary>☰ 管理メニュー</summary><div>']
     for head, items in ADMIN_TREE:
         gcls = "adm-only" if all(w == "adm" for _, _, w in items) else "mem-only"
-        out.append(f'<span class="ch {gcls}">{head}</span><ul class="{gcls}">')
+        if len(items) == 1: items = [(head, items[0][1], items[0][2])]  # one page: the group heading itself is the link
+        else: out.append(f'<span class="ch {gcls}">{head}</span>')
+        out.append(f'<ul class="{gcls}{" solo" if len(items) == 1 and items[0][0] == head else ""}">')
         for label, href, who in items:
             here = href.split("#")[0] == cur
             cur_a = ' aria-current="page"' if here and "#" not in href else ""
@@ -60,7 +63,7 @@ def admin_tree(cur):
     out.append('</div></details>')
     return "".join(out)
 
-PAGES = ["", "links/", "about/", "news/", "analysis/", "kpi/", "x/monthly/", "x/plan/", "internal/strategy/", "internal/review/", "internal/play/", "internal/admin/", "mgt/", "mgt/comments/", "kit/"]
+PAGES = ["", "links/", "about/", "news/", "analysis/", "kpi/", "x/monthly/", "x/plan/", "internal/strategy/", "internal/review/", "internal/play/", "internal/admin/", "mgt/", "mgt/home/", "mgt/comments/", "kit/"]
 # pages that fill their own "このページの目次" (report.js / join page): only tabs, left nav and footer are rebuilt
 KEEP_TOC = ["x/report/", "x/report/new/", "x/report/view/", "join/"] + [f"x/report/{n}/" for n in range(1, 100) if os.path.exists(os.path.join(ROOT, f"x/report/{n}/index.html"))]
 REDIRECTS = {"x/": "analysis/#x-overview", "ig/": "analysis/#ig-overview", "x/content/": "analysis/#x-content",
@@ -180,7 +183,7 @@ for p in PAGES + KEEP_TOC:
     html = re.sub(r'<!--fmap-->.*?<!--/fmap-->\n?', '', html, flags=re.S)
     html = re.sub(r'<nav class="hy-adm".*?</nav>\n?', '', html, flags=re.S)
     if p in ADMIN_PAGES:
-        html = re.sub(r'(<body[^>]*>\n?)', lambda m: m.group(1) + f'<a class="skip" href="#main">本文へスキップ</a><header class="hy-top hy-top-adm"><nav class="hy-path" aria-label="サイト"><a class="hy-logo" href="{pre}" aria-label="HIYOKO ファンサイトのホーム"><img class="hy-ic" src="{pre}img/hiyoko-icon.png" width="28" height="28" alt="">HIYOKO</a><span class="fan-badge" title="ファンが作った非公式サイトです。HIYOKO公式とは関係ありません。"><span class="fb-long">非公式ファンサイト</span><span class="fb-short" aria-hidden="true">非公式</span></span><span class="adm-badge">管理</span></nav><a class="adm-home" href="{pre}">ホームへ</a><div class="hy-set"></div></header>\n' + tabs(p), html, count=1)
+        html = re.sub(r'(<body[^>]*>\n?)', lambda m: m.group(1) + f'<a class="skip" href="#main">本文へスキップ</a><header class="hy-top hy-top-adm"><nav class="hy-path" aria-label="サイト"><a class="hy-logo" href="{pre}" aria-label="HIYOKO ファンサイトのホーム"><img class="hy-ic" src="{pre}img/hiyoko-icon.png" width="28" height="28" alt="">HIYOKO</a><span class="fan-badge" title="ファンが作った非公式サイトです。HIYOKO公式とは関係ありません。"><span class="fb-long">非公式ファンサイト</span><span class="fb-short" aria-hidden="true">非公式</span></span><a class="adm-badge" href="{pre}mgt/home/">管理</a></nav><a class="adm-home" href="{pre}">ホームへ</a><div class="hy-set"></div></header>\n' + tabs(p), html, count=1)
     else:
       html = re.sub(r'(<body[^>]*>\n?)', lambda m: m.group(1) + f'<a class="skip" href="#main">本文へスキップ</a><header class="hy-top"><nav class="hy-path" aria-label="サイト"><a class="hy-logo" href="{pre or "./"}" aria-label="HIYOKO ファンサイトのホーム"><img class="hy-ic" src="{pre}img/hiyoko-icon.png" width="28" height="28" alt="">HIYOKO</a><span class="fan-badge" title="ファンが作った非公式サイトです。HIYOKO公式とは関係ありません。"><span class="fb-long">非公式ファンサイト</span><span class="fb-short" aria-hidden="true">非公式</span></span></nav><div class="hy-set"></div></header>\n' + tabs(p), html, count=1)
     # favicon = official HIYOKO profile icon (user's choice 2026-11-27)

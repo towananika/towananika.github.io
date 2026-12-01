@@ -27,17 +27,12 @@
     su.appendChild(ic); su.appendChild(el('span', 'hy-acct-n', u.name || u.email || '')); dt.appendChild(su);
     var p = el('div', 'hy-set-p');
     p.appendChild(el('div', 'hy-acct-e', u.email || ''));
+    // 2026-12-01: 入口は「管理画面」1つ（中のメニューで全部たどれる）。関係者以上に出す
     var mem = el('div', 'mem-only');
-    mem.appendChild(el('div', 'hy-set-h', '社内資料（関係者のみ）'));
-    mem.appendChild(link('internal/strategy/', '企画・目標・方向性'));
-    mem.appendChild(link('internal/review/', '振り返り'));
-    // 管理者以上（オーナーも含む）だけに出す
+    mem.appendChild(el('div', 'hy-set-h', 'チーム（関係者のみ）'));
+    mem.appendChild(link('mgt/home/', '🏠 管理画面（きょうの仕事）'));
     var adm = el('div', 'adm-only');
-    adm.appendChild(el('div', 'hy-set-h', '管理（管理者のみ）'));
-    adm.appendChild(link('internal/admin/', '管理'));
-    adm.appendChild(link('mgt/', '目標と達成手段'));
-    adm.appendChild(link('mgt/comments/', 'コメント管理'));
-    adm.appendChild(link('join/', '会員登録ページ（招待）'));
+    adm.appendChild(link('mgt/comments/', '💬 コメント返信'));
     mem.appendChild(adm);
     p.appendChild(mem);
     var out = el('button', 'hy-acct-btn ghost', 'ログアウト'); out.type = 'button';
