@@ -3,7 +3,7 @@
 // 文の整形・画像プロンプトはハブと同じ関数（/remitech/reel-workflow.mjs）を使う。
 // 状態（企画中/準備OK/投稿済）とメモは、この端末のブラウザにだけ保存する。
 import * as R from '/remitech/reel-workflow.mjs';
-import { igPrompt } from './ig-prompt.js';
+import { igPrompt, storyPrompt } from './ig-prompt.js';
 
 const API = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/editor'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/editor'; } })();
 const HUB = '/remitech/#/prep/reel';
@@ -111,7 +111,7 @@ function render() {
       const isC = (p) => /comment/i.test(p.label);
       acts.push(`<button class="main" data-act="body" data-date="${d.date}">本文コピー</button>`);
       if (parts.some(isC)) acts.push(`<button class="main" data-act="comment" data-date="${d.date}">コメントコピー</button>`);
-      if (sns !== 'TG') acts.push(`<button class="main" data-act="img" data-date="${d.date}">画像プロンプトコピー</button>`, `<button data-act="both" data-date="${d.date}">日英コピー</button>`);
+      if (sns !== 'TG') acts.push(`<button class="main" data-act="img" data-date="${d.date}">画像プロンプトコピー</button>`, ...(sns === 'IG' ? [`<button class="main" data-act="story" data-date="${d.date}">ストーリーズ画像コピー</button>`] : []), `<button data-act="both" data-date="${d.date}">日英コピー</button>`);
     }
     // SNS側で投稿予約をしたら押す（記録だけ。この端末に保存）
     if (parts.length) acts.push(st === 'booked' || st === 'done'
@@ -134,11 +134,13 @@ function render() {
   $('count').textContent = list.length ? `準備OK以降 ${ready}/${list.length}日` : '';
 }
 
+const feedText = (post, date) => partsOf(post, date).filter((p) => !/comment/i.test(p.label)).map((p) => p.en).join('\n\n');
+
 // IG は 12月IGプロンプトと同じ形（ig-prompt.js）、X はハブと同じ形
 function promptFor(post, date) {
   const concept = visuals[date + '|' + src(sns)] || '';
   // 画像の文字は本文（Feed）だけから。コメント欄の文は使わない
-  const feed = partsOf(post, date).filter((p) => !/comment/i.test(p.label)).map((p) => p.en).join('\n\n');
+  const feed = feedText(post, date);
   return sns === 'IG' ? igPrompt(feed, concept) : R.imagePrompt(src(sns), post, concept);
 }
 
@@ -158,6 +160,7 @@ $('list').addEventListener('click', (e) => {
     const k = key(date); plan[k] = plan[k] || {}; plan[k].st = b.dataset.act === 'book' ? 'booked' : 'ready'; plan[k].bookedAt = b.dataset.act === 'book' ? new Date().toISOString() : undefined;
     savePlan(); render(); toast(b.dataset.act === 'book' ? '予約済にしました' : '予約済を取り消しました'); return;
   }
+  if (b.dataset.act === 'story') copy(storyPrompt(feedText(post, date), visuals[date + '|IG'] || ''), 'ストーリーズの画像プロンプトをコピーしました');
   if (b.dataset.act === 'img') copy(promptFor(post, date), '画像プロンプトをコピーしました');
 });
 $('list').addEventListener('change', (e) => {
