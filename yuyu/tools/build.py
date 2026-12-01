@@ -410,6 +410,7 @@ DATA_V = hashlib.sha1(json.dumps(_mds, ensure_ascii=False).encode()).hexdigest()
 _hub = head("管理", "管理者だけが使うページ。") + GATE + """<div id="admin-body" hidden>
 """ + MODE + """  <ul class="details">
     <li><a href="posts/"><b>投稿管理 →</b><span id="hub-sum">日付ごとの投稿と予約。文案・画像プロンプト。投稿の追加・編集・削除</span></a></li>
+    <li><a href="/owner/schedule/?p=yuyu"><b>予約ボード →</b><span>オーナーページ。全プロジェクトの予約（YUYU は予約完了を押したこのブラウザの分）</span></a></li>
     <li><a href="accounts/"><b>SNSアカウント →</b><span>X・Instagram・Facebook・Google マップ、投稿の決まり</span></a></li>
     <li><a href="../ja/"><b>公開ページ</b><span>YUYU KANNONDO（日本語）</span></a></li>
   </ul>
