@@ -93,7 +93,10 @@ button.d[aria-busy="true"]{opacity:.5;pointer-events:none}
 .codebox input{font:15px var(--f);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:12em}
 .codebox button{font:700 14px var(--f);color:var(--on);background:var(--link);border:0;border-radius:8px;padding:7px 14px;cursor:pointer}
 .out{font-size:13px;color:var(--muted);min-height:1.5em;margin:0 0 8px}
-.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;color:var(--muted);margin:10px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;color:var(--muted);margin:0 0 10px}
+.guide{margin:0 0 20px;padding:12px 16px 12px 2.2em;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px;line-height:1.8}
+.guide .d{vertical-align:middle;margin:0 2px}
+.today{margin:0 0 6px;font-size:15px;font-weight:700}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 </style>
 </head>
@@ -107,6 +110,11 @@ button.d[aria-busy="true"]{opacity:.5;pointer-events:none}
   <p class="crumb"><a href="/owner/">オーナーページ</a> ›</p>
   <h1>予約ボード</h1>
   <p class="lead">すべてのプロジェクトの投稿予約を、日付ごとに一覧で見ます。</p>
+  <ol class="guide" aria-label="見かた">
+    <li><b>縦</b>はプロジェクトと SNS、<b>横</b>は日付です。青い線が今日です。</li>
+    <li>SNS で予約を入れたら、その日の <i class="d"></i> を押します。<i class="d ok">✓</i> になれば完了です（もう一度押すと戻ります）。</li>
+    <li>ここで押した印はリミテクハブの予約タブにも入り、だれが見ても同じ状況が出ます。</li>
+  </ol>
 
   <div id="gate" class="gate" hidden></div>
 
@@ -115,11 +123,12 @@ button.d[aria-busy="true"]{opacity:.5;pointer-events:none}
       <label>プロジェクト <select id="proj"><option value="">すべて</option></select></label>
       <label>月 <select id="month"></select></label>
     </div>
+    <p class="today" id="today"></p>
     <p class="note" id="note"></p>
     <form class="codebox" id="codebox" hidden><span>予約完了を押すには、ハブと同じ編集用パスワードが要ります（この端末で一度だけ）。</span><input id="code" type="password" autocomplete="current-password" placeholder="編集用パスワード"><button>保存</button></form>
     <p class="out" id="out" aria-live="polite"></p>
+    <div class="legend"><span><i class="d ok">✓</i>予約済み</span><span><i class="d"></i>まだ（押すと予約済み）</span><span><i class="d skip">休</i>投稿しない</span><span><i class="d off"></i>予定なし</span><span>ⓘ 行見出しに手順メモあり</span></div>
     <div class="board" id="board"><table id="tbl"></table></div>
-    <div class="legend"><span><i class="d ok">✓</i>予約済み</span><span><i class="d"></i>まだ</span><span>丸を押すと 予約完了 ⇄ まだ を切り替え</span><span><i class="d skip">休</i>投稿しない</span><span><i class="d off"></i>予定なし</span></div>
   </div>
 </main>
 
@@ -216,6 +225,11 @@ function render(scroll) {
     html += body.map((b, i) => `<tr${i === body.length - 1 ? ' class="last"' : ''}>` + (i ? '' : head) + b).join('');
   }
   $('tbl').innerHTML = html + '</tbody>';
+  if (dates.includes(today)) {  // 今日まだの枠（初めて見た人も、まず何をすればいいか分かるように）
+    const left = [];
+    for (const c of chans) { if (only && c.id !== only) continue; for (const r of rowsOf(c.id)) if (state(c.id, r, today) === 'todo') { const pf = (r.platforms || ['X']).map((x) => PF[x] || x).join('・'); left.push(`${c.name.length > 8 ? c.id.toUpperCase() : c.name} ${r.label && !r.label.startsWith(pf) ? pf + ' ' + r.label : (r.label || pf)}`); } }
+    $('today').textContent = left.length ? `今日まだの予約 ${left.length}件：${left.join('、')}` : '今日の予約はすべて完了です。';
+  } else $('today').textContent = '';
   if (scroll) { const h = document.getElementById('h-' + today), b = $('board'); if (h) b.scrollLeft = Math.max(0, h.getBoundingClientRect().left - b.getBoundingClientRect().left + b.scrollLeft - b.querySelector('.rowh').offsetWidth - b.querySelector('.pjh').offsetWidth - 2 * h.offsetWidth); }
 }
 $('proj').addEventListener('change', () => render(false));
