@@ -192,7 +192,8 @@
             "IG"
           ],
           "time": "20:00",
-          "label": "IG フィード"
+          "label": "IG フィード",
+          "owner": "ウニョン（企画・制作）・ジソン（投稿予約）"
         },
         {
           "platforms": [
@@ -215,7 +216,7 @@
           ],
           "time": "20:10",
           "label": "IG 動画",
-          "owner": "ウニョン",
+          "owner": "ウニョン（企画〜投稿）",
           "off": true
         },
         {
@@ -223,14 +224,16 @@
             "TT"
           ],
           "time": "20:00",
-          "label": "TikTok 動画"
+          "label": "TikTok 動画",
+          "owner": "ウニョン（企画・制作）・ジソン（投稿予約）"
         },
         {
           "platforms": [
             "YT"
           ],
           "time": "20:00",
-          "label": "YouTube 動画"
+          "label": "YouTube 動画",
+          "owner": "ウニョン（企画・制作）・ジソン（投稿予約）"
         }
       ]
     },
