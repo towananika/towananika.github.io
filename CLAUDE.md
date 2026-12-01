@@ -10,7 +10,7 @@ towananika の公開サイトはすべてこの1つのリポジトリにある�
 | `hibiki/` | /hibiki/ | ひびきのライフサイト | `hibiki/CLAUDE.md` |
 | `hiyoko/` | /hiyoko/ | HIYOKO ファンサイト | `hiyoko/AGENTS.md` |
 | `nacha/` | /nacha/ | NACHA | `nacha/NACHA_CORE.md` |
-| `remitech/` | /remitech/ | REMITECH HUB（**注意：公開中の /remitech/ は別リポジトリ towananika/remitech から出ている**。ここの `remitech/` を直しても公開されない。ハブ・`book_rows.json`・`posts.json` の変更は towananika/remitech で。2026-12-01 確認） | `remitech/CLAUDE.md` |
+| `remitech/` | /remitech/ | REMITECH HUB（2026-12-01：古いリポジトリ towananika/remitech などの残りは全部ここへ取り込み済み（PR #219）。古いリポジトリが消えるまでは、そちらの Pages が /remitech/ を出すことがあるので、公開を確かめる時は注意） | `remitech/CLAUDE.md` |
 | `owner/` | /owner/ | オーナーページ（リミテクハブとは別。プロジェクトごとの投稿管理の入口。プロジェクトとSNSは `remitech/posts.json` から読み、投稿管理があるものは `POSTS` に足す。いまは REEL → `/reel/admin/posts/`、YUYU → `/yuyu/admin/posts/`。YUYU の予定と予約完了は `owner/yuyu-plan.js` が YUYU 投稿管理の md（`/yuyu/admin/posts-data.js`）と、このブラウザの `yuyu-admin-marks` から読む（サーバーなし）。`owner/schedule/` は `/owner/board/` へ移すだけ。`owner/settings/` 設定（明るさ）。右上メニューは `owner/owner-nav.js`、色は `owner/owner.css`） | — |
 | `reel/` | /reel/ | REEL（PLAY → REVIEW → REWARD の1枚ページ。`reel/login/` はトライアスロンと同じログイン（`triathlon/login/auth.js`）を使う。`reel/mypage/` マイページ、`reel/admin/` 管理ページ（`reel/owner/` はサイト共通のオーナーページ `/owner/` へ移すだけ）（`reel/admin/posts/` 投稿管理：文はリミテクハブの REEL 編集（Worker `/editor`）から読み、リポジトリには置かない）。右上メニューは `reel/site.js`） | — |
 | `tool/` | /tool/ | 生活の道具（為替・保証金など） | `tool/CLAUDE.md` |
