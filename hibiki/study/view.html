@@ -133,6 +133,8 @@
   body { line-height:1.9; letter-spacing:.02em; }
   #doc p, #doc li { line-height:1.9; }
   #doc li + li { margin-top:4px; }
+  #doc ruby { ruby-position: over; }
+  #doc rt { font-size:.58em; font-weight:400; color:var(--muted); }
 </style>
 </head>
 <body>
@@ -231,7 +233,7 @@ var BLOCK = {
 function lineText(t) {
   return esc(String(t).replace(/(?: {2,}|\\)\n/g, "\n")).replace(/&lt;br\s*\/?&gt;/gi, "<br>").replace(/\n/g, "<br>");
 }
-function inl(t) { return lineText(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>'); }
+function inl(t) { return lineText(t).replace(/｜([^｜《》<>\n]+)《([^｜《》<>\n]+)》/g, "<ruby>$1<rp>（</rp><rt>$2</rt><rp>）</rp></ruby>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>'); }
 function cells(l) { return l.trim().replace(/^\||\|$/g, "").split("|").map(function (x) { return x.trim(); }); }
 function md(src) {
   var L = src.replace(/\r\n?/g, "\n").split("\n"), out = [], i = 0;

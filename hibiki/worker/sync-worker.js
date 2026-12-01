@@ -17,12 +17,17 @@
 //   GET /ai/read?code=1234&ai=名前 は URL を開くだけの AI 用（2026-11-17）
 // YUYU 管理資料: /yuyu/doc /yuyu/put /yuyu/mark（ログイン＋オーナーだけ。くわしくは yuyu.js、2026-11-30）
 // HIYOKO 社内資料: /hiyoko/doc /hiyoko/list /hiyoko/member /hiyoko/put（ログイン＋許可リスト。くわしくは hiyoko.js、2026-11-20）
+//   コメント管理: /hiyoko/cm_list /cm_set /cm_redraft /cm_run（10分ごと cron。hiyoko-cm.js、2026-11-30）
+//   Instagram 自動取り込み: /hiyoko/ig_token /ig_status /ig_run /ig_off /ig_data（毎日 cron。くわしくは hiyoko-ig.js、2026-11-30）
+//   レポート掲示板: /hiyoko/me /join /reports /report /rput /rdel /invite /ai_off（招待コードで関係者・AI が自分で登録、2026-11-25）
 
 import { DurableObject } from "cloudflare:workers";
 import { aiHandle, isOwnerToken, tokenClaims, OWNER } from "./ai-code.js";
 import { hikariHandle } from "./hikari.js";
-import { hiyokoHandle } from "./hiyoko.js";
+import { hiyokoHandle, hiyokoRank, HIYOKO_OWNER_EMAILS } from "./hiyoko.js";
 import { yuyuHandle } from "./yuyu.js";
+import { igHandle, igRun } from "./hiyoko-ig.js";
+import { cmHandle, cmRun } from "./hiyoko-cm.js";
 
 const ALLOWED = ["https://towananika.github.io", "http://localhost:8899", "http://127.0.0.1:8899"];
 const MAX_BODY = 512 * 1024;
@@ -33,6 +38,12 @@ const MISS_LIMIT = 10;
 const WINDOW = 60 * 60 * 1000;
 
 export default {
+  // 毎日 06:00（韓国時間）に HIYOKO の Instagram の数字を取る（2026-11-30）
+  async scheduled(event, env, ctx) {
+    // 10分ごと：コメント管理（コメントを集めて下書き、2026-11-30）。それ以外（毎日）：IG の数字
+    const box = env.BOX.get(env.BOX.idFromName("hiyoko"));
+    ctx.waitUntil(event.cron === "*/10 * * * *" ? box.hiyokoCmRun() : box.hiyokoIgRun());
+  },
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
@@ -53,6 +64,13 @@ export default {
         if (out.error) await guard.miss(who);
         return json(out, out.error ? 403 : 200, origin);
       }
+    }
+    // HIYOKO の投稿の画像（2026-11-27）：だれでも読める。長くキャッシュしてよい（id ごとに中身は変わらない）
+    if (url.pathname.startsWith("/hiyoko/img/") && request.method === "GET") {
+      const out = await env.BOX.get(env.BOX.idFromName("hiyoko")).hiyoko("imgget", { id: url.pathname.slice(12) }, {});
+      if (out.error) return new Response("not found", { status: 404 });
+      const bin = Uint8Array.from(atob(out.b64), (c) => c.charCodeAt(0));
+      return new Response(bin, { headers: { "Content-Type": out.type, "Cache-Control": "public, max-age=31536000, immutable", "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff" } });
     }
     if (url.pathname.startsWith("/hiyoko/") && request.method === "POST") return hiyoko(url.pathname.slice(8), request, env, origin);
     if (url.pathname.startsWith("/yuyu/") && request.method === "POST") return yuyu(url.pathname.slice(6), request, env, origin);
@@ -175,21 +193,32 @@ async function yuyu(action, request, env, origin) {
 }
 
 // HIYOKO 社内資料。札で本人を確かめ、関係者（メール）かオーナーにだけ渡す。判定は hiyoko.js
+// レポート掲示板（2026-11-25）：読むのはログインなしでよい。AI は Origin なし（curl など）で X-Hiyoko-Key を使う。
+const HIYOKO_ACTIONS = ["doc", "list", "member", "put", "me", "join", "reports", "report", "rput", "rdel", "invite", "ai_off", "admin", "mine", "img", "ig_token", "ig_status", "ig_run", "ig_off", "ig_data", "cm_list", "cm_set", "cm_redraft", "cm_run"];
+const HIYOKO_OPEN = ["me", "join", "reports", "report", "rput", "rdel", "mine", "img"];
 async function hiyoko(action, request, env, origin) {
-  if (!["doc", "list", "member", "put"].includes(action)) return json({ error: "bad" }, 400, origin);
-  if (!ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
+  if (!HIYOKO_ACTIONS.includes(action)) return json({ error: "bad" }, 400, origin);
+  // ブラウザは必ず Origin をつける。よそのサイトからは断る。Origin なし（AI のコマンド）は通す
+  if (origin && !ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
+  if (!origin && !HIYOKO_OPEN.includes(action)) return json({ error: "origin" }, 403, origin);
   const guard = env.BOX.get(env.BOX.idFromName("guard"));
   const who = await sha(request.headers.get("CF-Connecting-IP") || "none");
   if (await guard.blocked(who)) return json({ error: "blocked" }, 429, origin);
-  const claims = await tokenClaims((request.headers.get("Authorization") || "").replace(/^Bearer /, ""));
-  if (!claims) { await guard.miss(who); return json({ error: "login" }, 401, origin); }
+  const auth = (request.headers.get("Authorization") || "").replace(/^Bearer /, "");
+  const claims = auth ? await tokenClaims(auth) : null;
+  if (auth && !claims) { await guard.miss(who); return json({ error: "login" }, 401, origin); }
+  if (!claims && !HIYOKO_OPEN.includes(action)) { await guard.miss(who); return json({ error: "login" }, 401, origin); }
   const text = await request.text();
   if (text.length > 1024 * 1024) return json({ error: "too_big" }, 413, origin);
   let b = {}; try { b = text ? JSON.parse(text) : {}; } catch (e) { return json({ error: "bad_json" }, 400, origin); }
-  const verified = claims.email_verified === true;
-  const user = { owner: verified && claims.sub === OWNER.uid, email: verified ? String(claims.email || "").toLowerCase() : "" };
+  const verified = !!claims && claims.email_verified === true;
+  const email = verified ? String(claims.email || "").toLowerCase() : "";
+  const user = { owner: verified && (claims.sub === OWNER.uid || HIYOKO_OWNER_EMAILS.includes(email)), email,
+    name: claims ? String(claims.name || "") : "", key: (request.headers.get("X-Hiyoko-Key") || "").slice(0, 100) };
   const out = await env.BOX.get(env.BOX.idFromName("hiyoko")).hiyoko(action, b || {}, user);
-  const status = out.error === "forbidden" ? 403 : out.error === "none" ? 404 : out.error ? 400 : 200;
+  // 招待コードのまちがい・止められた鍵は当てずっぽう扱い（1時間に10回で止める）
+  if (out.error === "code" || (user.key && out.error === "forbidden")) await guard.miss(who);
+  const status = out.error === "forbidden" ? 403 : out.error === "none" ? 404 : out.error === "login" ? 401 : out.error ? 400 : 200;
   const res = json(out, status, origin);
   res.headers.set("Cache-Control", "no-store");
   return res;
@@ -200,7 +229,17 @@ export class SyncBox extends DurableObject {
   async yuyu(action, input, who) { return yuyuHandle(this.ctx.storage, action, input, who); }
 
   // "hiyoko" の箱だけが使う
-  async hiyoko(action, input, who) { return hiyokoHandle(this.ctx.storage, action, input, who); }
+  async hiyoko(action, input, who) {
+    if (action.startsWith("ig_")) {
+      return igHandle(this.ctx.storage, action, input, who, await hiyokoRank(this.ctx.storage, who));
+    }
+    if (action.startsWith("cm_")) {
+      return cmHandle(this.ctx.storage, action, input, who, await hiyokoRank(this.ctx.storage, who));
+    }
+    return hiyokoHandle(this.ctx.storage, action, input, who);
+  }
+  async hiyokoIgRun() { return igRun(this.ctx.storage); }
+  async hiyokoCmRun() { return cmRun(this.ctx.storage); }
 
   // "hikari:<uid>" の箱だけが使う
   async hikari(action, input) { return hikariHandle(this.ctx.storage, action, input); }
@@ -293,7 +332,7 @@ function cors(origin) {
   return {
     "Access-Control-Allow-Origin": ALLOWED.includes(origin) ? origin : ALLOWED[0],
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Hibiki-Code, X-Hibiki-Pass, X-Hibiki-AI",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Hibiki-Code, X-Hibiki-Pass, X-Hibiki-AI, X-Hiyoko-Key",
     "Vary": "Origin",
   };
 }

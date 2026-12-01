@@ -178,6 +178,11 @@
   <div class="plan" id="study-progress"></div>
   <details class="study-records" hidden><summary>形成評価の記録</summary><div id="eval-list"></div></details>
 
+  <details class="study-records" id="academic-record" hidden>
+    <summary>大学の成績記録</summary>
+    <pre id="academic-record-content" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit"></pre>
+  </details>
+
   <a class="sj" href="https://vimeo.com/1230808434" target="_blank" rel="noopener noreferrer" aria-label="泉から流れる川：9月28日午前の動画を開く（別タブ・パスワードが必要）">
     <span class="ic" style="background:var(--blue)" aria-hidden="true">映</span>
     <span class="t"><b>泉から流れる川</b><span style="display:block;color:var(--muted);font-size:12px;margin-top:3px">9月28日 午前 · 動画 · パスワードが必要</span></span>
@@ -198,6 +203,30 @@
 
   <footer>科目が増えたら、ここに並びます。<br>講義ノートをもとに、自分の言葉で短くまとめたものです。</footer>
 </main>
+<script>
+(function () {
+  if (!window.HibikiSync) return;
+  var card = document.getElementById("academic-record");
+  var note = document.getElementById("academic-record-content");
+  function clearRecord() {
+    card.hidden = true;
+    card.open = false;
+    note.textContent = "";
+  }
+  function isOwner() {
+    return document.documentElement.classList.contains("hb-google-owner");
+  }
+  new MutationObserver(function () {
+    if (!isOwner()) clearRecord();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  HibikiSync.open("academic-record").then(function (record) {
+    if (!isOwner() || !record || typeof record.markdown !== "string") return;
+    note.textContent = record.markdown;
+    card.hidden = false;
+    if (location.hash === "#academic-record") card.open = true;
+  }).catch(clearRecord);
+})();
+</script>
 <script>
 (function () {
   // 受けている科目（2026年2学期・韓国の放送大学）。教材ができたら href を入れる
