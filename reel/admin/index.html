@@ -4,12 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>投稿管理 | REEL</title>
+<title>管理ページ | REEL</title>
 <meta name="theme-color" content="#02040A">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+JP:wght@400;700&display=swap">
 <link rel="stylesheet" href="../reel.css">
-<link rel="stylesheet" href="admin.css">
-<script type="module" src="/triathlon/login/auth.js?v=0.28"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -17,34 +15,33 @@
 </svg>
 <header class="top">
   <a class="brand" href="../" aria-label="REEL トップへ"><svg aria-hidden="true"><use href="#mark"/></svg>REEL</a>
-  <a class="login-btn" href="../login/" id="who">LOGIN</a>
+  <div class="nav" id="nav"></div>
 </header>
 
-<main class="admin">
-  <h1>投稿管理</h1>
-  <div id="gate" class="note">確認しています…</div>
-
-  <div id="body" hidden>
-    <nav class="tabs" role="tablist" aria-label="SNS">
-      <button role="tab" data-sns="X">X</button>
-      <button role="tab" data-sns="IG">Instagram</button>
-      <button role="tab" data-sns="TG">Telegram</button>
-    </nav>
-
-    <section class="ref" id="ref"></section>
-
-    <div class="bar">
-      <label>月<select id="month"></select></label>
-      <label>表示<select id="only"><option value="">すべて</option><option value="plan">企画中</option><option value="ready">準備OK</option><option value="done">投稿済</option></select></label>
-      <span class="count" id="count"></span>
-    </div>
-
-    <div id="list" class="list"></div>
+<main class="page">
+  <h1>管理ページ</h1>
+  <p class="msg" id="wait">確認しています…</p>
+  <div id="out" hidden style="display:grid;gap:14px">
+    <p class="msg">このページは管理用です。ログインしてください。</p>
+    <a class="btn primary" href="../login/">ログインする</a>
   </div>
-  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+  <div id="in" hidden style="display:grid;gap:14px">
+    <h2>SNS</h2>
+    <div class="cards">
+      <a class="card" href="posts/"><b>投稿管理</b><span>X・Instagram・Telegram の投稿を、日ごとに企画・確認する。</span></a>
+      <a class="card" href="/remitech/#/prep/reel"><b>リミテクハブ（REEL）</b><span>投稿の文を書く・直す。予約と投稿の記録もここ。</span></a>
+    </div>
+  </div>
 </main>
 
 <footer class="foot">© 2026 REEL</footer>
-<script type="module" src="admin.js?v=1"></script>
+<script type="module" src="../site.js"></script>
+<script>
+(function(){
+  function show(u){document.getElementById('wait').hidden=true;document.getElementById('out').hidden=!!u;document.getElementById('in').hidden=!u;}
+  document.addEventListener('tri-user',function(e){show(e.detail)});
+  if(window.TRI_USER!==undefined)show(window.TRI_USER);
+})();
+</script>
 </body>
 </html>

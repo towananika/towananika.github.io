@@ -154,9 +154,7 @@ if (!REF[sns]) sns = 'X';
 // 入口：まず REEL のログイン（Google・メール）。そのあとハブのメンバー確認。
 let started = false;
 function onUser(u) {
-  const who = $('who');
-  if (!u) { started = false; who.textContent = 'LOGIN'; gate('<p>このページは管理用です。ログインしてください。</p><a class="btn primary" href="../login/">ログインする</a>'); return; }
-  who.textContent = u.name || u.email || 'ACCOUNT';
+  if (!u) { started = false; gate('<p>このページは管理用です。ログインしてください。</p><a class="btn primary" href="../../login/">ログインする</a>'); return; }
   if (!started) { started = true; load(); }
 }
 document.addEventListener('tri-user', (e) => onUser(e.detail));

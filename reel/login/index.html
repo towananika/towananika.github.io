@@ -8,7 +8,6 @@
 <meta name="theme-color" content="#02040A">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+JP:wght@400;700&display=swap">
 <link rel="stylesheet" href="../reel.css">
-<script type="module" src="/triathlon/login/auth.js?v=0.28"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -16,6 +15,7 @@
 </svg>
 <header class="top">
   <a class="brand" href="../" aria-label="REEL トップへ"><svg aria-hidden="true"><use href="#mark"/></svg>REEL</a>
+  <div class="nav" id="nav"></div>
 </header>
 
 <main class="panel">
@@ -36,14 +36,15 @@
   <div id="g-in" hidden style="display:grid;gap:14px">
     <div class="me"><img id="g-photo" alt="" referrerpolicy="no-referrer"><div><b id="g-name"></b><small id="g-mail"></small></div></div>
     <p>ログインしています。</p>
-    <a class="btn primary" href="../">REEL トップへ</a>
-    <a class="btn" href="../admin/">投稿管理</a>
+    <a class="btn primary" href="../mypage/">マイページへ</a>
+    <a class="btn" href="../admin/">管理ページへ</a>
     <button class="btn" id="g-logout" type="button">ログアウト</button>
   </div>
   <p class="err" id="g-err" role="alert"></p>
 </main>
 
 <footer class="foot">© 2026 REEL</footer>
+<script type="module" src="../site.js"></script>
 
 <script>
 (function(){

@@ -39,3 +39,5 @@ details .text{color:var(--ice);margin-top:6px}
 textarea{width:100%;min-height:44px;padding:8px 10px;font-size:14px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);margin:0;padding:10px 16px;border-radius:8px;background:var(--blue);color:#fff;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
+.crumb{margin:0 0 -10px;font-size:13px;color:var(--muted)}
+.crumb a{color:var(--glow);text-decoration:none}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>投稿管理 | REEL</title>
+<meta name="theme-color" content="#02040A">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../reel.css">
+<link rel="stylesheet" href="posts.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="112 70 262 336"><g fill="none" stroke="currentColor" stroke-width="17"><path d="M198.5 228 V90 L346 180 L137 288 L201 316"/><path d="M198.5 272 V391"/><path d="M227 320 L360 386"/></g></symbol>
+</svg>
+<header class="top">
+  <a class="brand" href="../../" aria-label="REEL トップへ"><svg aria-hidden="true"><use href="#mark"/></svg>REEL</a>
+  <div class="nav" id="nav"></div>
+</header>
+
+<main class="admin">
+  <p class="crumb"><a href="../">管理ページ</a> ›</p>
+  <h1>投稿管理</h1>
+  <div id="gate" class="note">確認しています…</div>
+
+  <div id="body" hidden>
+    <nav class="tabs" role="tablist" aria-label="SNS">
+      <button role="tab" data-sns="X">X</button>
+      <button role="tab" data-sns="IG">Instagram</button>
+      <button role="tab" data-sns="TG">Telegram</button>
+    </nav>
+
+    <section class="ref" id="ref"></section>
+
+    <div class="bar">
+      <label>月<select id="month"></select></label>
+      <label>表示<select id="only"><option value="">すべて</option><option value="plan">企画中</option><option value="ready">準備OK</option><option value="done">投稿済</option></select></label>
+      <span class="count" id="count"></span>
+    </div>
+
+    <div id="list" class="list"></div>
+  </div>
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+</main>
+
+<footer class="foot">© 2026 REEL</footer>
+<script type="module" src="../../site.js"></script>
+<script type="module" src="posts.js?v=2"></script>
+</body>
+</html>
