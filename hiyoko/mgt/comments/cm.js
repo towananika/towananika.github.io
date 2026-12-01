@@ -6,7 +6,7 @@
   var API = 'https://hibiki-sync.jaykim-can.workers.dev/hiyoko/';
   var gate = document.getElementById('gate'), box = document.getElementById('cm');
   if (!box) return;
-  var data = null, tab = 'open', done = '', MIN = 60000, timer = null;
+  var data = null, tab = 'open', kf = '', done = '', MIN = 60000, timer = null;
   var KIND = { love: '💛 愛情', praise: '👏 ほめ', emoji: '😊 絵文字', gif: '🖼 GIF・スタンプ', tag: '👥 友だちタグ', answer: '🎯 参加の答え', same: '😮‍💨 あるある', did: '💧 やったよ', hi: '👋 あいさつ', who: '❓ ひよこについて', appq: '🎮 アプリの質問', want: '💡 要望', question: '❓ 質問', price: '💰 価格', buy: '🛒 買い方', complaint: '⚠️ 不満', bot: '🤖 業者っぽい', other: '💬 その他' };
   // 優先：1=すぐ 2=60分 3=今日中 9=返さない（返信の決まりページと同じ）
   var PRI = { complaint: 1, buy: 1, price: 1, question: 1, appq: 1, who: 1, tag: 2, answer: 2, love: 2, praise: 2, want: 2, did: 2, same: 2, hi: 2, emoji: 3, gif: 3, other: 3, bot: 9 };
@@ -41,7 +41,14 @@
     if (left > 0 && it.status === 'open') p.appendChild(el('b', 'cm-timer', '⏱ 残り' + left + '分'));
     c.appendChild(p);
     var who = el('div', 'cm-who'); who.appendChild(el('b', '', it.user ? '@' + it.user : '名前なし')); who.appendChild(document.createTextNode(' ・ ' + ago(it.at)));
-    if (it.kind) who.appendChild(el('span', 'cm-chip' + (it.kind === 'bot' || it.kind === 'complaint' || it.kind === 'price' || it.kind === 'buy' ? ' warn' : ''), (it.status === 'open' ? DOT[pri(it)] + ' ' : '') + (KIND[it.kind] || it.kind)));
+    var warn = it.kind === 'bot' || it.kind === 'complaint' || it.kind === 'price' || it.kind === 'buy';
+    if (it.kind && it.status === 'open') {
+      // 種類の札。ちがっていたら選び直せる（候補もその種類に替わる）
+      var sel = el('select', 'cm-chip cm-kind' + (warn ? ' warn' : '')); sel.setAttribute('aria-label', 'コメントの種類');
+      Object.keys(KIND).sort(function (a, b) { return (PRI[a] || 3) - (PRI[b] || 3); }).forEach(function (k) { var o = el('option', '', DOT[PRI[k] || 3] + ' ' + KIND[k]); o.value = k; if (k === it.kind) o.selected = true; sel.appendChild(o); });
+      sel.addEventListener('change', function () { call('cm_set', { id: it.id, kind: sel.value }).then(function (o) { if (o.item) { Object.assign(it, o.item); render(); toast('種類を直しました'); } }); });
+      who.appendChild(sel);
+    } else if (it.kind) who.appendChild(el('span', 'cm-chip' + (warn ? ' warn' : ''), KIND[it.kind] || it.kind));
     c.appendChild(who);
     c.appendChild(el('p', 'cm-text', it.text));
     
@@ -51,6 +58,15 @@
       var ta = el('textarea', 'cm-draft'); ta.value = it.draft || ''; ta.placeholder = it.kind ? '返信を書く' : '下書きは次の取り込み（10分以内）で入ります'; ta.rows = 2;
       ta.addEventListener('change', function () { call('cm_set', { id: it.id, draft: ta.value }).then(function (o) { if (o.item) it.draft = o.item.draft; }); });
       c.appendChild(ta);
+      // この種類の返信候補。押すと下書きに入る
+      if (it.opts && it.opts.length) {
+        var ol = el('div', 'cm-opts'); ol.appendChild(el('span', 'cm-opts-h', '返信の候補（押すと下書きに入ります）'));
+        it.opts.forEach(function (t) {
+          var o = btn(t, true, function () { ta.value = t; it.draft = t; call('cm_set', { id: it.id, draft: t }); render(); });
+          o.className = 'cm-opt'; o.setAttribute('aria-pressed', String(t === ta.value)); ol.appendChild(o);
+        });
+        c.appendChild(ol);
+      }
       var b = el('div', 'cm-btns');
       var ig = /^https:\/\/www\.instagram\.com\//.test(post.url || '');
       var ok = btn('返信した ✓', true, function () { setStatus(it, 'done', ta.value); });
@@ -61,11 +77,6 @@
         ok.className = 'gate-btn'; c.classList.add('cm-go');
       }));
       b.appendChild(ok);
-      var re = btn('別の案', true, function () {
-        re.disabled = true; re.textContent = '書いています…';
-        call('cm_redraft', { id: it.id }).then(function (o) { if (o.item) { Object.assign(it, o.item); render(); } else { toast('替えられませんでした'); re.disabled = false; re.textContent = '別の案'; } });
-      });
-      b.appendChild(re);
       b.appendChild(btn(it.kind === 'bot' ? '非表示にした' : '返さない', true, function () { setStatus(it, 'hidden'); }));
       c.appendChild(b);
     } else {
@@ -89,25 +100,29 @@
     top.appendChild(run); box.appendChild(top);
     if (!data.ig) box.appendChild(el('div', 'cm-alert', 'Instagram がまだつながっていません。管理ページの「Instagram 自動取り込み」でトークンを入れてください。'));
     if (data.err) box.appendChild(el('div', 'cm-alert', errText(data.err)));
-    var op = data.items.filter(function (i) { return i.status === 'open'; }), cnt = { 1: 0, 2: 0, 3: 0, 9: 0 };
-    op.forEach(function (i) { cnt[pri(i)]++; });
-    var sum = el('div', 'cm-sum');
-    [[1, 'すぐ'], [2, '60分以内'], [3, '今日中'], [9, '業者']].forEach(function (x) { if (cnt[x[0]]) sum.appendChild(el('span', '', DOT[x[0]] + ' ' + x[1] + ' ' + cnt[x[0]])); });
-    if (op.length) box.appendChild(sum);
-    box.appendChild(el('p', 'note', '上から順に返します（急ぐもの → 待たせている順）。「コピーしてIGで開く」で貼りつけて送り、戻ったら「返信した」（押し忘れても、IG で返信していれば10分ほどで自動で済みになります）。'));
+    // 種類ごとのしぼりこみ（急ぐ種類が左）
+    var cnt = {}; data.items.forEach(function (i) { if (i.status === tab && i.kind) cnt[i.kind] = (cnt[i.kind] || 0) + 1; });
+    if (kf && !cnt[kf]) kf = '';
+    var ks = Object.keys(cnt).sort(function (a, b) { return (PRI[a] || 3) - (PRI[b] || 3) || cnt[b] - cnt[a]; });
+    if (ks.length > 1) {
+      var sum = el('div', 'cm-sum'), all = btn('すべて', false, function () { kf = ''; render(); }); all.className = ''; all.setAttribute('aria-pressed', String(!kf)); sum.appendChild(all);
+      ks.forEach(function (k) { var x = btn((tab === 'open' ? DOT[PRI[k] || 3] + ' ' : '') + (KIND[k] || k) + ' ' + cnt[k], false, function () { kf = kf === k ? '' : k; render(); }); x.className = ''; x.setAttribute('aria-pressed', String(kf === k)); sum.appendChild(x); });
+    }
+    box.appendChild(el('p', 'note', '上から順に返します（急ぐもの → 待たせている順）。種類の札がちがうときは、札を押して選び直せます。候補から1つ選び「コピーしてIGで開く」で貼りつけて送り、戻ったら「返信した」（押し忘れても、IG で返信していれば10分ほどで自動で済みになります）。'));
     var tabs = el('div', 'cm-tabs');
     [['open', '未対応'], ['done', '返信ずみ'], ['hidden', '返さない']].forEach(function (x) {
       var n = data.items.filter(function (i) { return i.status === x[0]; }).length;
-      var b = btn(x[1] + ' ' + n, false, function () { tab = x[0]; render(); }); b.className = ''; b.setAttribute('aria-pressed', String(tab === x[0])); tabs.appendChild(b);
+      var b = btn(x[1] + ' ' + n, false, function () { tab = x[0]; kf = ''; render(); }); b.className = ''; b.setAttribute('aria-pressed', String(tab === x[0])); tabs.appendChild(b);
     });
     box.appendChild(tabs);
-    var list = el('div', 'cm-list'), its = data.items.filter(function (i) { return i.status === tab; });
+    if (sum) box.appendChild(sum);
+    var list = el('div', 'cm-list'), its = data.items.filter(function (i) { return i.status === tab && (!kf || i.kind === kf); });
     // 未対応は 優先（🔴→🟡→🟢→業者）→ 古い順（待たせている人から）
     if (tab === 'open') its = its.slice().sort(function (a, b) { return pri(a) - pri(b) || Date.parse(a.at) - Date.parse(b.at); });
     its.forEach(function (i) { list.appendChild(card(i)); });
     if (!its.length) list.appendChild(el('div', 'cm-empty', tab === 'open' ? '🎉 未対応のコメントはありません' : 'まだありません'));
     box.appendChild(list);
-    box.appendChild(el('p', 'note', '下書きはふつうの短い文の型から選び、最近3日に使った文はとばします。合わないときだけ、相手の言葉に合わせて少し直してください。決まりは「返信の決まり」ページへ。'));
+    box.appendChild(el('p', 'note', '候補はふつうの短い文の型です（最近3日に使った文は最初の下書きにしません）。合わないときだけ、相手の言葉に合わせて少し直してください。決まりは「返信の決まり」ページへ。'));
   }
   function load() {
     call('cm_list').then(function (o) {

@@ -1,6 +1,13 @@
 [
 [
 "2026-12-01",
+179,
+"コメント管理：コメントごとに種類の札（選び直せる）、種類でしぼりこみ、その種類に合う返信の候補を一覧で出して1回押せば下書きに",
+"Comment manager: a kind label on each comment (can be changed), filter by kind, and a list of reply options for that kind (tap to use)",
+"댓글 관리: 댓글마다 종류 표시(다시 고를 수 있음), 종류로 거르기, 그 종류에 맞는 답글 후보 목록(누르면 초안에 들어감)"
+],
+[
+"2026-12-01",
 178,
 "コメント管理：急ぐ順（🔴すぐ→🟡60分→🟢今日中）に並べ、「コピーしてIGで開く」を1回で。名前が取れないときは「名前なし」と表示",
 "Comment manager: sorted by urgency (now → 60 min → today), one-tap \"copy and open in IG\", shows \"no name\" when the username is missing",
