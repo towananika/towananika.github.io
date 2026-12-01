@@ -86,9 +86,10 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 
 <script type="module">
 import { renderWho } from '/owner/owner-nav.js?v=1';
+import { yuyuPlan } from '/owner/yuyu-plan.js?v=1';
 // プロジェクトとSNSは、リミテクハブの posts.json（公開）から読む。
-// 投稿管理ページがあるプロジェクトは POSTS に足していく（いまは REEL だけ）。
-const POSTS = { reel: '/reel/admin/posts/' };
+// 投稿管理ページがあるプロジェクトは POSTS に足していく（REEL・YUYU）。
+const POSTS = { reel: '/reel/admin/posts/', yuyu: '/yuyu/admin/posts/' };
 const ORDER = ['reel', 'ret', 'nacha', 'hiyoko', 'yuyu'];
 const API = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/editor'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/editor'; } })();
 const $ = (id) => document.getElementById(id);
@@ -115,7 +116,7 @@ async function load() {
     </article>`;
   }).join('') || '<p>プロジェクトを読みこめませんでした。</p>';
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
-  reelStat();
+  reelStat(); yuyuStat();
 }
 
 // REEL：今月、文が入っている日の数（リミテクハブにログインしているときだけ）
@@ -132,6 +133,20 @@ async function reelStat() {
     const x = days.filter((d) => d.posts?.X?.en).length, ig = days.filter((d) => d.posts?.IG?.en).length;
     el.innerHTML = `今月の文：X ${x}/${total}日 ・ IG ${ig}/${total}日<span class="bar"><i style="width:${Math.round(Math.min(x, ig) / total * 100)}%"></i></span>`;
   } catch (e) { el.textContent = '今月の数を読みこめませんでした。'; }
+}
+
+// YUYU：今月の投稿の数と予約完了（YUYU 投稿管理で押した印。このブラウザの分）
+async function yuyuStat() {
+  const el = $('stat-yuyu'); if (!el) return;
+  try {
+    const { days } = await yuyuPlan();
+    const now = new Date(), month = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0'), today = month + '-' + String(now.getDate()).padStart(2, '0');
+    const list = Object.entries(days).filter(([d]) => d.startsWith(month)).sort();
+    if (!list.length) { el.textContent = '今月の投稿はまだ入っていません。'; return; }
+    const done = list.filter(([, v]) => v.x && v.meta).length;
+    const next = list.find(([d, v]) => d >= today && !(v.x && v.meta));
+    el.innerHTML = `今月 ${list.length}本 ・ 予約済み ${done}本${next ? ` ・ 次は ${+next[0].slice(5, 7)}/${+next[0].slice(8)} ${esc(next[1].time)}` : ''}<span class="bar"><i style="width:${Math.round(done / list.length * 100)}%"></i></span>`;
+  } catch { el.textContent = '今月の投稿を読みこめませんでした。'; }
 }
 
 let started = false;

@@ -112,9 +112,11 @@ td.today,th.today{box-shadow:inset 2px 0 0 var(--link),inset -2px 0 0 var(--link
 
 <script type="module">
 import { renderWho } from '/owner/owner-nav.js?v=1';
+import { yuyuPlan } from '/owner/yuyu-plan.js?v=1';
 // 予約ボード：すべてのプロジェクトの投稿予約（リミテクハブの予約タブと同じ記録）。ログインなしで見られる（状況だけ。本文は出さない）
 // - 行の決まり：/remitech/book_rows.json（チャンネルごとの予約の行。返信・確認の行は出さない）
 // - 予約の記録：ハブの公開 /book の slots（キー「チャンネル|日付|SNS|時刻」、scheduled・posted・skip）
+// - YUYU は YUYU 投稿管理の md にある日だけが予定（ほかは予定なし）。予約完了は YUYU 投稿管理で押した印（このブラウザ）でも補う
 // - REEL の IG ストーリーは、ハブにまだ無い分をこの端末の投稿管理の記録（localStorage 'reel-admin-plan'）で補う
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -122,14 +124,15 @@ const WD = ['日', '月', '火', '水', '木', '金', '土'];
 const BOOK = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/book'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/book'; } })();
 const ORDER = ['hiyoko', 'nacha', 'reel', 'yuyu', 'ret'];  // 2026-12-01 remitech指定の並び
 const PF = { X: 'X', IG: 'IG', IGS: 'IG ストーリー', FB: 'FB', TT: 'TikTok', YT: 'YouTube', TG: 'Telegram' };
-let chans = [], groups = [], slots = {}, local = {}, hubOk = false;
+let chans = [], groups = [], slots = {}, local = {}, hubOk = false, yuyu = { months: new Set(), days: {} };
 
 const pad = (n) => String(n).padStart(2, '0');
 const localDate = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 
 async function load() {
   const get = (u, o) => fetch(u, o).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const [p, rows, bk] = await Promise.all([get('/remitech/posts.json', { cache: 'no-cache' }), get('/remitech/book_rows.json', { cache: 'no-cache' }), get(BOOK, { cache: 'no-store' })]);
+  const [p, rows, bk, yy] = await Promise.all([get('/remitech/posts.json', { cache: 'no-cache' }), get('/remitech/book_rows.json', { cache: 'no-cache' }), get(BOOK, { cache: 'no-store' }), yuyuPlan().catch(() => null)]);
+  if (yy) yuyu = yy;
   chans = (p?.channels || []).slice().sort((a, b) => (ORDER.indexOf(a.id) + 1 || 99) - (ORDER.indexOf(b.id) + 1 || 99));
   groups = rows?.groups || []; slots = bk?.slots || {}; hubOk = !!bk;
   try { local = JSON.parse(localStorage.getItem('reel-admin-plan') || '{}'); } catch { local = {}; }
@@ -156,12 +159,16 @@ function state(ch, r, date) {
   // ハブと同じ：planDays は planFrom〜planTo の間だけ効く。その外は曜日の決まり
   if (r.planDays && date >= (r.planFrom || '') && date <= (r.planTo || '9999')) { if (!r.planDays.includes(date)) return 'off'; }
   else if (r.weekdays && !r.weekdays.includes(dt.getDay())) return 'off';
+  // YUYU：投稿管理の md がある月は、md の投稿日だけが予定
+  const yd = ch === 'yuyu' && yuyu.months.has(date.slice(0, 7)) ? yuyu.days[date] : undefined;
+  if (ch === 'yuyu' && yuyu.months.has(date.slice(0, 7)) && !yd) return 'off';
   const ev = EVERY[ch];
   if (ev && ev.labels.includes(r.label) && date >= ev.from && Math.round((dt - new Date(ev.from + 'T00:00:00')) / 864e5) % ev.days) return 'off';
   const pfs = r.platforms || ['X'];
   const sl = pfs.map((pf) => slots[`${ch}|${date}|${pf}|${r.time}`]).filter(Boolean);
   if (sl.length && sl.some((x) => x.skip)) return 'skip';  // ハブの予約タブで「投稿しない」にした日
   if (sl.length === pfs.length && sl.every((x) => x.scheduled || x.posted)) return 'ok';
+  if (yd && ((r.platforms || ['X']).includes('X') ? yd.x : yd.meta)) return 'ok';  // YUYU 投稿管理の予約完了（このブラウザ）
   if (ch === 'reel') {  // この端末の投稿管理の記録で補う（IG ストーリー・Telegram）
     const pf = pfs[0], p = pf === 'IGS' ? local['IG|' + date] : null;
     if (p && (p.st === 'booked' || p.st === 'done' || (pf === 'IGS' && p.story))) return 'ok';
