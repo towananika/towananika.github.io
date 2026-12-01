@@ -96,3 +96,9 @@ textarea{width:100%;min-height:44px;padding:8px 10px;font-size:14px;resize:verti
 .app .jump a.j-done{background:var(--blue-soft);border-color:#2563D9}
 .app .jump a.j-today{box-shadow:0 0 0 2px rgba(127,178,255,.6)}
 .app .toast{background:#2563D9}
+
+/* 予約ボタン・予約済 */
+.app .acts .book{border-color:#3E7BEA;color:#BFD6FF}
+.app .acts .booked{background:rgba(52,168,120,.18);border-color:rgba(52,168,120,.6);color:#BDEBD5}
+.app .acts .booked:disabled{opacity:.6;cursor:default}
+.app .jump a.j-booked{border-color:rgba(52,168,120,.7);background:rgba(52,168,120,.16)}

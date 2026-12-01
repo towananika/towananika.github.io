@@ -1,6 +1,13 @@
 // IG 投稿の英文から、画像生成用のプロンプトを作る（画像そのものは作らない）。
-// 見た目は 12月IGプロンプト（IGプロンプト_2612.md）と同じ：4:5 1122x1402、青のモノクロ、左上に白い太字の見出し、右下に REEL ロゴ。
+// 見た目は 12月IGプロンプト（IGプロンプト_2612.md）と同じ：4:5、青のモノクロ、左上に白い太字の見出し、右下に REEL ロゴ。
 // 描く物（concept）はリミテクハブの reel-visuals.json（"日付|IG"）から渡す。無ければ文から比喩の物を1つ、と指示する。
+//
+// IG でウケる画像にするための決まり（2026-12-01 調べ）
+// - 4:5 縦（1080x1350）が IG 推奨。プロフィールの一覧は 3:4 で表示され左右が切れるので、文字とロゴは中央 3:4 の内側に置く（Buffer）
+// - いま IG が重く見るのは「送る（DM でシェア）」と「保存」。いいねは減っている（Metricool 2026、Mosseri 発言）
+//   → ひと目で意味が分かる1つの絵と、スマホの小さな表示でも読める短い見出し。友だちに送りたくなる「あるある」の一場面
+// - オリジナルが優遇される → 素材っぽい 3D クリップアートを避け、写真のような質感の一点もの
+// - 質問のキャプションはコメントが増える（Metricool）→ 質問はキャプション・コメント側に。画像の文字は見出しとサブだけ
 const PALETTE = 'Background deep navy #071326 fading to near-black #02040A, mid tones #0B1F3D / #0E2A50, single accent REEL Blue #1F6BFF, soft glow #5FA8FF used sparingly, brightest points icy #DCEBFF.';
 
 function paragraphs(text) {
@@ -28,5 +35,5 @@ export function igPrompt(en, concept = '') {
     : 'Vertical cinematic still life: ONE glass-and-light object that works as a quiet visual metaphor for the headline, standing on a matte dark navy surface, thin #1F6BFF glow around its edges, faint reflection on the floor.';
   const head = headline.length ? ` Headline text at top-left, exactly: "${headline.join(' / ')}"${headline.length > 1 ? ' (line breaks where marked with /)' : ''}, large bold white condensed uppercase sans-serif.` : '';
   const subline = sub ? ` Smaller sub line under it, regular weight, exactly: "${sub}".` : '';
-  return `Instagram feed post, 4:5 vertical, 1122x1402. REEL brand look: dark cinematic, monochrome blue only. ${PALETTE} Light film grain, gentle vignette, shallow depth of field, faint floating particles. ${hero} No people, no screens, no UI.${head}${subline} Bottom-right corner: small white REEL logo (angular R mark + "REEL" wordmark), clean and minimal; if a logo image is attached, use it exactly as is. No warm colors, no orange, no red, no green, no purple, no neon cyan, no extra text, no watermarks. --ar 4:5`;
+  return `Instagram feed post, 4:5 vertical, 1080x1350. Goal: a scroll-stopping, share-worthy image that people want to send to a friend and save — one instantly readable idea, readable even as a small phone thumbnail. REEL brand look: dark cinematic, monochrome blue only. ${PALETTE} Light film grain, gentle vignette, shallow depth of field. ${hero} Make the object large and clearly lit (about 35–45% of the frame, right of center or lower center), with strong contrast between the glowing blue light and the deep navy dark so it reads at a glance; keep the rest calm with generous negative space, especially behind the headline. It should look like an original editorial photograph of a real crafted object, not stock 3D clip art. No people, no screens, no UI, no clutter.${head}${subline} Keep the headline, sub line and logo inside the centered 3:4 safe area (at least 8% margin from the left and right edges) so the profile grid crop never cuts them; high legibility, no thin fonts, no text over the bright object. Bottom-right corner (inside the safe area): small white REEL logo (angular R mark + "REEL" wordmark), clean and minimal; if a logo image is attached, use it exactly as is. The headline and sub line are the only text; no hashtags, no warm colors, no orange, no red, no green, no purple, no neon cyan, no extra text, no watermarks. --ar 4:5`;
 }
