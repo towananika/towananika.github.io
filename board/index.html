@@ -264,6 +264,9 @@ const HIDE = { nacha: ['X 長文', 'X ことば（talk）', 'IG ストーリー'
 const EVERY = { nacha: { labels: ['IG 動画', 'TikTok 動画', 'YouTube 動画'], from: '2026-12-01', days: 2 } };
 const OWNER = { 'nacha|IG 動画': 'ウニョン' };
 // 行の手順メモ（見出しにマウスを乗せると出る）。NACHA の IG 動画は 21:00（20:00 から変更）（2026-12-01 チームの Slack #nacha-official）
+// 投稿時間を変えた行：変える前の日は、前の時刻の印を読む（過去の印が「まだ」に見えないように）（2026-12-01）
+const OLD_TIME = { 'nacha|IG 動画': { before: '2026-12-01', time: '20:10' }, 'reel|IG ストーリー': { before: '2026-12-01', time: '17:00' } };
+const timeOn = (ch, r, date) => { const o = OLD_TIME[ch + '|' + r.label]; return o && date < o.before ? o.time : r.time; };
 function rowsOf(ch) {
   return (groups.find((g) => g.channel === ch)?.rows || []).filter((r) => !r.reply && !r.check && !(HIDE[ch] || []).some((h) => h === r.label || h === r.label + ' ' + r.time));
 }
@@ -279,7 +282,7 @@ function state(ch, r, date, opt) {
   const ev = EVERY[ch];
   if (ev && ev.labels.includes(r.label) && date >= ev.from && Math.round((dt - new Date(ev.from + 'T00:00:00')) / 864e5) % ev.days) return 'off';
   const pfs = r.platforms || ['X'];
-  const sl = pfs.map((pf) => slots[`${ch}|${date}|${pf}|${r.time}`]).filter(Boolean);
+  const sl = pfs.map((pf) => slots[`${ch}|${date}|${pf}|${timeOn(ch, r, date)}`]).filter(Boolean);
   if (sl.length && sl.some((x) => x.skip)) return 'skip';  // ハブの予約タブで「投稿しない」にした日
   if (sl.length === pfs.length && sl.every((x) => x.scheduled || x.posted)) return 'ok';
   if (opt && opt.hubOnly) return 'todo';
@@ -334,7 +337,7 @@ async function toggle(btn) {
   if (!r) return;
   if (!teamCode()) { pending = btn.dataset; $('codebox').hidden = false; $('code').focus(); say(T().askCode); return; }
   const on = !btn.classList.contains('ok'), pfs = r.platforms || ['X'];
-  const keys = pfs.map((pf) => `${ch}|${date}|${pf}|${r.time}`), before = keys.map((k) => slots[k]);
+  const keys = pfs.map((pf) => `${ch}|${date}|${pf}|${timeOn(ch, r, date)}`), before = keys.map((k) => slots[k]);
   keys.forEach((k) => { slots[k] = { ...(slots[k] || {}), scheduled: on, skip: false }; });  // 先に画面を変える
   render(false); say(T().saving);
   let err = '';
