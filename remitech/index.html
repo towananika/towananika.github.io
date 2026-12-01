@@ -312,6 +312,27 @@
   .bkkpi:hover{ color:var(--ink); }
   .bkkpil{ color:var(--wood); }
 
+  .ownp{max-width:1040px;margin:0 auto;padding:12px 0 36px;}
+  .ownp h2{margin:0 0 4px;font-size:20px;} .ownp h3{margin:0;font-size:16px;}
+  .ownbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:center;}
+  .ownbar button{font:inherit;font-size:13px;padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--muted);cursor:pointer;}
+  .ownbar button[aria-pressed="true"]{color:var(--ink);border-color:var(--ink);font-weight:700;}
+  .owntotal{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px;font-size:13px;color:var(--muted);}
+  .owntotal span{padding:6px 10px;border:1px solid var(--line);border-radius:9px;}
+  .owncard{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 14px;border-left:5px solid var(--chc,var(--wood));}
+  .ownhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between;}
+  .ownnums{font-size:13px;color:var(--muted);} .ownnums b{color:var(--ink);font-size:15px;}
+  .ownbarp{height:6px;border-radius:3px;background:var(--line);margin:8px 0 10px;overflow:hidden;} .ownbarp i{display:block;height:100%;background:#2e9d5b;}
+  .ownmiss{margin:0 0 10px;font-size:13px;} .ownmiss b{color:#c0392b;} .ownmiss span{display:inline-block;margin:2px 6px 2px 0;padding:2px 8px;border-radius:8px;background:rgba(192,57,43,.1);color:#c0392b;}
+  .ownscroll{overflow-x:auto;} .owntbl{border-collapse:collapse;font-size:12.5px;width:100%;}
+  .owntbl th,.owntbl td{padding:4px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;}
+  .owntbl th:first-child{text-align:left;position:sticky;left:0;background:var(--bg);font-weight:600;}
+  .owntbl th[data-today="true"]{color:#c0392b;}
+  .ownc{display:inline-block;min-width:44px;padding:2px 6px;border-radius:7px;font-size:12px;}
+  .ownc[data-s="sched"]{background:rgba(46,157,91,.16);color:#1f7a44;} .ownc[data-s="done"]{background:rgba(46,157,91,.32);color:#14532d;}
+  .ownc[data-s="late"]{background:rgba(192,57,43,.18);color:#c0392b;font-weight:700;} .ownc[data-s="todo"]{background:rgba(212,172,13,.2);color:#8a6d00;}
+  .ownc[data-s="none"],.ownc[data-s="hol"]{color:var(--muted);opacity:.6;}
+  .ownlegend{font-size:12px;color:var(--muted);margin:0 0 14px;}
   .manage{max-width:960px;margin:0 auto;padding:12px 0 36px;}
   .manage h2{margin:0 0 6px;font-size:23px;}
   .managebar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0;}
@@ -566,6 +587,8 @@
   .seg button[aria-pressed="true"]{ background:var(--ink); color:var(--surface); }
   .bkno{ color:var(--line); }
   /* 2026-10-07: 動画の確認で、その日は投稿する動画がない枠。押せないことが分かるように灰色で塗る */
+  .bkrowown{ display:block; font-size:10.5px; font-weight:600; opacity:.75; }
+  tr.bkrowoff{ opacity:.45; filter:grayscale(1); }
   .bkwait{ display:block; min-height:38px; border-radius:8px; background:color-mix(in srgb, var(--muted) 26%, var(--surface)); }
   .bkwait[data-plan]{ display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:600; color:var(--ink);
     background:color-mix(in srgb, var(--neon) 18%, var(--surface)); border:1px dashed var(--neon); }
@@ -715,6 +738,7 @@
     background:var(--ink); color:var(--surface); }
   .lkc{ display:block; width:100%; min-height:34px; margin:3px 0; font:inherit; font-size:12.5px; font-variant-numeric:tabular-nums;
     border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); cursor:pointer; }
+  .lkc.lkoff{ opacity:.4; filter:grayscale(1); border-style:dashed; cursor:default; }
   .lkc[data-on="true"]{ background:var(--sage); border-color:var(--sage); color:#fff; font-weight:700; }
   .lkc:disabled{ opacity:.35; cursor:default; }
   @media (max-width:700px){
@@ -4371,6 +4395,8 @@
   // 予約タブの印（予約・返信・準備中・休日・担当者・作った枠）はサーバーにも置き、どの端末でも同じ画面にする。
   // schedule.json が土台で、サーバーの印を上に重ねる
   // 置き場の住所は、いいね作業と同じサーバーの /book。呼ぶときに決める（読み込み順に左右されないように）
+  // REEL の投稿時刻。IG ストーリーだけ 2026-12-01 から 16:00（remitech指定）。フィード・X は 17:00 のまま
+  function reelTime(day, pf) { return pf === "IGS" && String(day) >= "2026-12-01" ? "16:00" : "17:00"; }
   function bookApi() { return String(CHORE_API).replace(/\/chores$/, "/book"); }
   var bkOut = "";
   function bookPush(kind, key, value) {
@@ -4855,6 +4881,7 @@
         if (o && o.links) { bkSeenServer = true; if (!pcAutoDone && pcAutoUrl() > 0) bkChanged = true; }
         if (bkChanged && (tab === "likes" || tab === "follow") && !/^#\//.test(location.hash)) { var ty = window.scrollY; renderLikes(); window.scrollTo(0, ty); }
         if (bkChanged && tab === "prep" && filter === "ret" && retDoc && !retBookBusy) { var ry = window.scrollY; route(); window.scrollTo(0,ry); }
+        if (bkChanged && tab === "owner" && !/^#\//.test(location.hash)) { var oy = window.scrollY; renderOwner(); window.scrollTo(0, oy); }
         if (bkChanged && tab === "book" && !/^#\//.test(location.hash)) {
           var w = document.getElementById("bkWrap"), sx = w ? w.scrollLeft : 0, sy = window.scrollY;
           renderBook();
@@ -4926,7 +4953,43 @@
     var plan = bkMonthPlan(day), owners = plan && plan.owners && plan.owners[channel] || {};
     return platforms.map(function (pf) { return (owners[pf] || {})[day] || ""; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).join("・");
   }
+  function bkRowOff(r, rk) { var m; try { m = JSON.parse(localStorage.getItem("remitech-bk-rowoff") || "{}") || {}; } catch (err) { m = {}; } return rk in m ? !!m[rk] : !!r.off; }
   function bkGroupedOwner(channel, day) { return !!bkMonthPlan(day) && ["hiyoko", "nacha", "reel"].indexOf(channel) >= 0; }
+  // YUYU の投稿日は、YUYU 管理の月ごとの md（公開の posts-data.js）の見出し「### 12/1 (화) — X · IG · FB」から引く。
+  // その月の分だけ planDays を置き換える（md が無い月は book_rows.json のまま）
+  var YUYU_PLAN_URL = "https://towananika.github.io/yuyu/admin/posts-data.js", YUYU_POSTS_PAGE = "https://towananika.github.io/yuyu/admin/posts/";
+  function yuyuPlanApply(text) {
+    var parts = String(text || "").split('"name": "').slice(1), g = bookRows && (bookRows.groups || []).filter(function (x) { return x.channel === "yuyu"; })[0];
+    if (!g || !parts.length) return false;
+    var changed = false;
+    parts.forEach(function (part) {
+      var nm = /^(\d{4})-(\d{2})"/.exec(part);
+      if (!nm) return;
+      var days = { X: [], IG: [] }, re = /###\s*(\d{1,2})\/(\d{1,2})\s*\([^)]*\)\s*[—\-]\s*([^\\"]*)/g, m;
+      while ((m = re.exec(part))) {
+        var ymdS = nm[1] + "-" + ("0" + m[1]).slice(-2) + "-" + ("0" + m[2]).slice(-2);
+        if (ymdS.slice(0, 7) !== nm[1] + "-" + nm[2]) continue;
+        if (/\bX\b/.test(m[3])) days.X.push(ymdS);
+        if (/IG|FB/.test(m[3])) days.IG.push(ymdS);
+      }
+      if (!days.X.length && !days.IG.length) return;
+      var pre = nm[1] + "-" + nm[2];
+      (g.rows || []).forEach(function (r) {
+        var plat = (r.platforms || [])[0], nd = plat === "X" ? days.X : plat === "IG" ? days.IG : null;
+        if (!nd || !r.planDays) return;
+        r.planDays = r.planDays.filter(function (d) { return d.slice(0, 7) !== pre; }).concat(nd).sort();
+        if (!r.planFrom || r.planFrom > pre + "-01") r.planFrom = pre + "-01";
+        if (!r.planTo || r.planTo < pre + "-31") r.planTo = pre + "-31";
+        changed = true;
+      });
+    });
+    return changed;
+  }
+  function yuyuPlanSync() {
+    fetch(YUYU_PLAN_URL, { cache: "no-cache" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (txt) {
+      if (yuyuPlanApply(txt) && tab === "book") renderBook();
+    }).catch(function () {});
+  }
   function bkRowPlanned(row, day) {
     if (row.planDays && day >= (row.planFrom || "") && day <= (row.planTo || "9999")) return row.planDays.indexOf(day) >= 0;
     if (row.weekdays) return row.weekdays.indexOf(new Date(day + "T00:00:00Z").getUTCDay()) >= 0;
@@ -5019,6 +5082,7 @@
         (c.docs || []).map(function (dc) {
           return ' <a class="bkdoc" href="' + esc(dc.url) + '" target="_blank" rel="noopener">' + esc(tl(dc.name)) + ' ↗</a>';
         }).join("") +
+        (g.channel === "yuyu" ? ' <a class="bkdoc" href="' + YUYU_POSTS_PAGE + '" target="_blank" rel="noopener">投稿計画（YUYU管理） ↗</a>' : "") +
         (g.unsure ? ' <em title="' + esc(g.unsure) + '">' + esc(t("bkUnsure")) + '</em>' : "") + '</span></th></tr>';
       if (g.channel === "nacha" && days.some(function (d) { return bkMonthPlan(ymd(d)); })) {
         h = h.replace('<th colspan="' + (days.length + 1) + '">', '<th class="bkacc">').replace('</th></tr>', '</th>' + days.map(function (d) {
@@ -5032,10 +5096,19 @@
       bkGroupRows(g).forEach(function (r, rIdx) {
         var rk = bkRowKey(g, r);
         if (bkRowHidden(rk)) return;   // 隠している行は出さない
+        if (r.legacy) return;          // 2026-12-01 Hibiki指定: RETの旧時刻の行は出さない
+        // 担当が別の人の行は担当を小さく出す。off:true の行は非アクティブ（薄く出し、ダブルクリックで戻す。この端末に保存）
+        var rowOff = bkRowOff(r, rk), rowOwn = r.owner ? '<small class="bkrowown">担当: ' + esc(r.owner) + '</small>' : "";
+        if (rowOff) {
+          h += '<tr class="bkrowoff" style="--chc:' + esc(c.color || "var(--wood)") + '"><th class="bkacc" data-rowoff="' + esc(rk) + '" title="ダブルクリックでアクティブにする"><b>' + esc(tl(r.label)) + '</b><i>' +
+            rowPlats(r).map(function (pf) { return pfIco(pf) + esc(pfn(pf)); }).join("\u30fb") + (r.time ? " \u00b7 " + esc(r.time) : "") + '</i>' + rowOwn + '</th>' +
+            days.map(function () { return '<td><span class="bkwait" data-rowoff="' + esc(rk) + '" title="ダブルクリックでアクティブにする"></span></td>'; }).join("") + '</tr>';
+          return;
+        }
         h += '<tr' + (r.reply ? ' class="bkreprow"' : '') + ' style="--chc:' + esc(c.color || "var(--wood)") + '"><th class="bkacc" data-row="' + esc(rk) + '"' +
           (r.added ? ' data-added="1" data-added-id="' + esc(r.id) + '"' : '') + ' title="' + esc(t("bkRowHide")) + '">' +
           '<b>' + (r.reply ? "\u21b3 " : "") + esc(tl(r.label)) + '</b><i>' +
-          rowPlats(r).map(function (pf) { return pfIco(pf) + esc(pfn(pf)); }).join("\u30fb") + (r.time ? " \u00b7 " + esc(r.time) : "") + '</i></th>';
+          rowPlats(r).map(function (pf) { return pfIco(pf) + esc(pfn(pf)); }).join("\u30fb") + (r.time ? " \u00b7 " + esc(r.time) : "") + '</i>' + rowOwn + '</th>';
         days.forEach(function (d) {
           var k = ymd(d);
           // \u78ba\u8a8d\u306e\u884c\uff08\u4e88\u7d04\u3067\u306f\u306a\u3044\uff09\uff1a\u6295\u7a3f\u3055\u308c\u305f\u304b\u30fb\u8fd4\u4fe1\u3057\u305f\u304b\u3092\u62bc\u3057\u3066\u2713\u3002\u52d5\u753b\u306f\u6bce\u65e5\u3067\u306f\u306a\u3044\u306e\u3067\u6708\u9593\u4f01\u753b\u3067\u78ba\u304b\u3081\u308b
@@ -5579,7 +5652,7 @@
       body: method === "GET" ? undefined : JSON.stringify(body || {}),
     }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; }); });
   }
-  function authAfterChange() { if (!(authUser() && authUser().admin)) { authUsers = null; authCodes = {}; if (tab === "manage") { tab = "today"; route(); } } yuDoc = null; yuState = ""; mtDoc = null; mtState = ""; retDoc = null; retState = ""; retBookReady = false; retBookMsg = ""; renderLang(); renderNav(); if (tab === "prep" || tab === "reel") route(); if (reelEditor) reelEditor.authChanged(); }
+  function authAfterChange() { if (!(authUser() && authUser().admin)) { authUsers = null; authCodes = {}; if (tab === "manage") { tab = "today"; route(); } } yuDoc = null; yuState = ""; mtDoc = null; mtState = ""; retDoc = null; retState = ""; retBookReady = false; retBookMsg = ""; renderLang(); renderNav(); if (tab === "prep" || tab === "reel" || tab === "owner") route(); if (reelEditor) reelEditor.authChanged(); }
   function authSignedOut() { authState = null; authSave(); authUsers = null; authAfterChange(); }
   function authRenew(force) {
     if (!authState) return Promise.resolve();
@@ -5643,6 +5716,7 @@
           '<button type="submit" class="authgo"' + (authBusy ? " disabled" : "") + '>' + esc(t("authChangeGo")) + '</button></form>' : '') +
         '<p class="authmsg" id="authMsg">' + esc(authMsg) + '</p>';
       if (u.admin) h += '<p><button class="authsub" id="authManage">' + esc(t("navManage")) + '</button></p>';
+      if (u.ownerGoogle) h += '<p><button class="authsub" id="authOwner">オーナー管理画面</button></p>';
     }
     return h + '<p style="margin:14px 0 0;text-align:right"><button class="authsub" id="authClose">' + esc(t("authClose")) + '</button></p></div>';
   }
@@ -5653,7 +5727,9 @@
     return users.map(function (x) {
       var cd = authCodes[x.id], disabled = manageBusy ? ' disabled' : '';
       return '<div class="authuser" data-suspended="' + !!x.suspended + '"><span><b>' + esc(x.id) + '</b><i>' + esc(String(x.created || "").slice(0, 10)) + ' · ' + esc(t(x.suspended ? "mgSuspended" : "mgActive")) + '</i></span>' +
-        (x.admin ? '<b class="authrole">' + esc(t("authAdmin")) + '</b>' :
+        (x.superAdmin ? '<b class="authrole">統合管理者</b>' : '') +
+        (authUser() && authUser().owner && !x.owner ? '<button class="authmini" data-super="' + esc(x.id) + '"' + disabled + '>' + (x.superAdmin ? "統合管理者を外す" : "統合管理者にする") + '</button>' : '') +
+        (x.admin ? (x.superAdmin ? '' : '<b class="authrole">' + esc(t("authAdmin")) + '</b>') :
           '<span class="authseg"><button data-role="' + esc(x.id) + '" data-v="0" aria-pressed="' + !x.member + '"' + disabled + '>' + esc(t("authRoleGen")) + '</button>' +
           '<button data-role="' + esc(x.id) + '" data-v="1" aria-pressed="' + !!x.member + '"' + disabled + '>' + esc(t("authRoleStaff")) + '</button></span>' +
           '<button class="authmini" data-manage-op="suspend" data-id="' + esc(x.id) + '"' + disabled + '>' + esc(t(x.suspended ? "mgResume" : "mgSuspend")) + '</button>' +
@@ -5663,6 +5739,80 @@
         (cd ? '<div class="authcode"><code>' + esc(cd.code) + '</code><span>' + esc(t("authIssued")) + '</span></div>' : '');
     }).join("") || '<p class="empty">' + esc(t("mgEmpty")) + '</p>';
   }
+  // オーナー管理画面（2026-12-01 remitech: オーナーにはオーナー管理画面を別途つくる。投稿管理＝各プロジェクトの予約状況を見やすく）
+  var ownRange = "ahead";
+  function renderOwner() {
+    chansEl.hidden = true;
+    var u = authUser();
+    if (!(u && u.ownerGoogle)) { view.innerHTML = '<section class="ownp"><h2>オーナー管理</h2><p class="tiny">オーナーのGoogleアカウントでログインすると見られます。</p></section>'; return; }
+    if (!schedule || !bookRows) { view.innerHTML = '<p class="empty">' + esc(t("loading")) + '</p>'; return; }
+    var now = new Date(), days = [], from = ownRange === "past" ? -7 : 0, to = ownRange === "past" ? 0 : 7, i;
+    for (i = from; i <= to; i++) days.push(new Date(now.getFullYear(), now.getMonth(), now.getDate() + i));
+    var today = ymd(now), all = { booked: 0, todo: 0, late: 0 };
+    function rowPlats(r) { return r.platforms || [r.platform || "X"]; }
+    function isStory(x) { return /stor|ストーリー|스토리/i.test((x.label || "") + " " + (x.type || "")); }
+    function slotsOf(g, r, k) {
+      return rowPlats(r).map(function (pf) {
+        var cand = (schedule.slots || []).filter(function (x) { return slotCh(x) === g.channel && x.date === k && (x.platform || "X") === pf && x.time === r.time; });
+        if (cand.length > 1) cand = cand.filter(function (x) { return r.kind === "story" ? isStory(x) : !isStory(x); });
+        else if (cand.length === 1 && r.kind === "story" && !isStory(cand[0])) cand = [];
+        else if (cand.length === 1 && r.kind !== "story" && isStory(cand[0]) && pf === "IG" && (g.rows || []).some(function (o) { return o !== r && o.kind === "story" && o.time === r.time; })) cand = [];
+        return cand[0] || null;
+      }).filter(Boolean);
+    }
+    var cards = (bookRows.groups || []).map(function (g) {
+      var c = chanOf(g.channel) || { name: g.channel, color: "var(--wood)" };
+      var n = { booked: 0, todo: 0, late: 0 }, miss = [];
+      var rows = (g.rows || []).filter(function (r) { return !r.reply && !r.check && !r.legacy; });
+      var trs = rows.map(function (r) {
+        var cells = days.map(function (d) {
+          var k = ymd(d), st = "none", txt = "–";
+          if (bkIsHol(k)) { st = "hol"; txt = "休"; }
+          else if (rowPlats(r).map(function (pf) { return bkRetWeekendBlocked(g.channel, pf, k); }).filter(Boolean)[0]) { st = "none"; }
+          else {
+            var sls = slotsOf(g, r, k);
+            if (!sls.length && bkRowPlanned(r, k)) { st = "todo"; }
+            else if (sls.length) {
+              var hh = r.time.split(":"), when = new Date(d.getFullYear(), d.getMonth(), d.getDate(), +hh[0], +hh[1]);
+              var ss = sls.map(function (x) { return slotState(x, when, now); });
+              st = ss.every(function (x) { return x === "skip"; }) ? "none"
+                : ss.every(function (x) { return x === "done" || x === "skip"; }) ? "done"
+                : ss.every(function (x) { return x === "sched" || x === "done" || x === "skip"; }) ? "sched"
+                : ss.indexOf("late") >= 0 ? "late" : "todo";
+            }
+          }
+          if (st === "todo" && k < today) st = "late";
+          if (st === "done" || st === "sched") { n.booked++; txt = st === "done" ? "投稿済" : "予約済"; }
+          else if (st === "late") { n.late++; txt = "遅れ"; }
+          else if (st === "todo") { n.todo++; txt = "未予約"; }
+          if (st === "todo" || st === "late") miss.push((d.getMonth() + 1) + "/" + d.getDate() + " " + r.time + " " + r.label);
+          return '<td><span class="ownc" data-s="' + st + '">' + txt + '</span></td>';
+        }).join("");
+        return '<tr><th scope="row">' + esc((r.label.indexOf(rowPlats(r)[0]) === 0 || r.label.indexOf('IG') === 0 ? r.label : rowPlats(r).join('/') + ' ' + r.label) + " " + r.time) + '</th>' + cells + '</tr>';
+      }).join("");
+      all.booked += n.booked; all.todo += n.todo; all.late += n.late;
+      var tot = n.booked + n.todo + n.late, pct = tot ? Math.round(n.booked / tot * 100) : 0;
+      var head = '<tr><th></th>' + days.map(function (d) { var k = ymd(d); return '<th data-today="' + (k === today) + '">' + (d.getMonth() + 1) + '/' + d.getDate() + '(' + DOW.ja[d.getDay()] + ')</th>'; }).join("") + '</tr>';
+      return '<section class="owncard" style="--chc:' + esc(c.color || "var(--wood)") + '"><div class="ownhead"><h3>' + esc(c.name) + '</h3>' +
+        '<span class="ownnums">予約できた <b>' + n.booked + '</b> / ' + tot + '　未予約 <b>' + n.todo + '</b>　遅れ <b>' + n.late + '</b></span></div>' +
+        '<div class="ownbarp"><i style="width:' + pct + '%"></i></div>' +
+        (miss.length ? '<p class="ownmiss"><b>まだの予約</b> ' + miss.slice(0, 10).map(function (m) { return '<span>' + esc(m) + '</span>'; }).join("") + (miss.length > 10 ? ' ほか' + (miss.length - 10) + '件' : '') + '</p>' : '<p class="ownmiss">この期間の予約は全部できています</p>') +
+        '<div class="ownscroll"><table class="owntbl">' + head + trs + '</table></div></section>';
+    }).join("");
+    view.innerHTML = '<section class="ownp"><h2>オーナー管理</h2><p class="tiny">投稿管理：各プロジェクトの予約状況（予約タブと同じデータ）</p>' +
+      '<div class="ownbar"><button data-own="ahead" aria-pressed="' + (ownRange === "ahead") + '">これから7日</button><button data-own="past" aria-pressed="' + (ownRange === "past") + '">過去7日</button>' +
+      '<button data-own="refresh">更新</button></div>' +
+      '<div class="owntotal"><span>予約できた <b>' + all.booked + '</b></span><span>未予約 <b>' + all.todo + '</b></span><span>遅れ <b>' + all.late + '</b></span></div>' +
+      '<p class="ownlegend">予約済・投稿済＝できた　未予約＝まだ　遅れ＝時刻を過ぎても予約なし　–＝この日は投稿なし　休＝休日</p>' + cards + '</section>';
+  }
+  view.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-own]");
+    if (!b || tab !== "owner") return;
+    var v = b.getAttribute("data-own");
+    if (v === "refresh") { bookPull(true); return; }
+    ownRange = v; renderOwner();
+  });
+
   function renderManage() {
     chansEl.hidden = true;
     if (!(authUser() && authUser().admin)) { authUsers = null; authCodes = {}; view.innerHTML = ''; return; }
@@ -5721,6 +5871,13 @@
   view.addEventListener("click", function (e) {
     if (tab !== "manage" || !(authUser() && authUser().admin) || manageBusy) return;
     if (e.target.closest("#manageRefresh")) { authLoadUsers(); return; }
+    var sb = e.target.closest("[data-super]");
+    if (sb) {   // 統合管理者（全サイトの管理者）。オーナーだけ
+      var sx = (authUsers || []).filter(function (u) { return u.id === sb.getAttribute("data-super"); })[0];
+      if (!sx || !window.confirm(sx.id + " を" + (sx.superAdmin ? "統合管理者から外しますか？" : "統合管理者（全サイトの管理者）にしますか？"))) return;
+      manageAction("superadmin", { id: sx.id, superAdmin: !sx.superAdmin });
+      return;
+    }
     var b = e.target.closest("[data-role], [data-issue], [data-del], [data-manage-op]");
     if (!b) return;
     var id = b.getAttribute("data-role") || b.getAttribute("data-issue") || b.getAttribute("data-del") || b.getAttribute("data-id");
@@ -5797,6 +5954,7 @@
     var bg = document.getElementById("authBg");
     if (!bg || bg.hidden || !bg.contains(e.target)) return;
     if (e.target === bg || e.target.closest("#authClose")) { authClose(); return; }
+    if (e.target.closest("#authOwner")) { authClose(); tab = "owner"; location.hash = ""; syncTabHash(true); renderNav(); route(); return; }
     if (e.target.closest("#authManage")) { authClose(); tab = "manage"; location.hash = ""; renderNav(); route(); return; }
     var am = e.target.closest("[data-am]");
     if (am) { authMode = am.getAttribute("data-am"); authMsg = ""; authRender(); var f0 = document.getElementById("authId"); if (f0) f0.focus(); return; }
@@ -6760,10 +6918,18 @@
   }
   // weekdays:true の作業（リプライ）は土日に出さない
   function lkDue(tk, k) {
+    if (lkIsOff(tk)) return false; // 非アクティブは数えない
+    return lkShow(tk, k);
+  }
+  // 非アクティブでも表には薄く出す（ダブルクリックで戻せる）
+  function lkShow(tk, k) {
     if (!tk.weekdays) return true;
     var w = new Date(k + "T00:00:00").getDay();
     return w !== 0 && w !== 6;
   }
+  // 非アクティブ：chores.json の off:true が初期値。この端末ではダブルクリックで切り替え（localStorage）
+  function lkOffMap() { try { return JSON.parse(localStorage.getItem("remitech-lk-off") || "{}") || {}; } catch (err) { return {}; } }
+  function lkIsOff(tk) { var m = lkOffMap(); return tk.id in m ? !!m[tk.id] : !!tk.off; }
   // 今日の表の列：fm=フォロー解除、fp=フォロー、fc=フォロワー確認、t+時刻、reply
   function lkSlot(tk) {
     var m = /follow\s*([+-])/i.exec(tk.task);
@@ -6842,11 +7008,11 @@
       days.forEach(function (d) {
         var k = ymd(d), dd = lkDayDone(k), future = k > today;
         h += '<td data-today="' + (k === today) + '" data-wknd="' + (d.getDay() === 0 || d.getDay() === 6) + '">' +
-          lkSorted(li.tasks).filter(function (tk) { return lkDue(tk, k); }).map(function (tk) {
-            var on = !!dd[tk.id];
-            if (!future) { total++; if (on) doneN++; }
-            return '<button class="lkc" data-d="' + k + '" data-id="' + esc(tk.id) + '" data-on="' + on + '"' +
-              (future ? " disabled" : "") + ' title="' + esc(tk.task + (on && lkAtText(k, tk.id) ? "\n\u2713 " + lkAtText(k, tk.id) : "")) + '">' + esc(lkLabel(tk, true) || tk.time.replace(/^0/, "").replace(":30", "\u00bd").replace(":00", "")) + (on ? lkAtSmall(k, tk.id) : "") + '</button>';
+          lkSorted(li.tasks).filter(function (tk) { return lkShow(tk, k); }).map(function (tk) {
+            var on = !!dd[tk.id], off = lkIsOff(tk);
+            if (!future && !off) { total++; if (on) doneN++; }
+            return '<button class="lkc' + (off ? " lkoff" : "") + '" data-d="' + k + '" data-id="' + esc(tk.id) + '" data-on="' + on + '"' +
+              (future ? " disabled" : "") + (off ? ' data-off="true"' : "") + ' title="' + esc(tk.task + (on && lkAtText(k, tk.id) ? "\n\u2713 " + lkAtText(k, tk.id) : "")) + '">' + esc(lkLabel(tk, true) || tk.time.replace(/^0/, "").replace(":30", "\u00bd").replace(":00", "")) + (on ? lkAtSmall(k, tk.id) : "") + '</button>';
           }).join("") + '</td>';
       });
       return h + '</tr>';
@@ -6863,11 +7029,11 @@
     var tAll = 0, tDone = 0;
     // 列をそろえる：フォロー解除・フォロー・時間・リプライの列を全行で共通にし、ない作業は空きにする
     var cols = [];
-    lkLists().forEach(function (li) { li.tasks.forEach(function (tk) { var k = lkSlot(tk); if (lkDue(tk, today) && cols.indexOf(k) < 0) cols.push(k); }); });
+    lkLists().forEach(function (li) { li.tasks.forEach(function (tk) { var k = lkSlot(tk); if (lkShow(tk, today) && cols.indexOf(k) < 0) cols.push(k); }); });
     cols.sort(function (a, b) { return lkSlotRank(a) - lkSlotRank(b); });
     var colTpl = cols.map(function (k) { return /^t/.test(k) ? "60px" : k === "reply" ? "72px" : "86px"; }).join(" ");
     var todayRows = lkLists().map(function (li) {
-      var due = li.tasks.filter(function (tk) { return lkDue(tk, today); });
+      var due = li.tasks.filter(function (tk) { return lkShow(tk, today); });
       if (!due.length) return "";
       li = { channel: li.channel, platform: li.platform, kind: li.kind, title: li.title, url: li.url, tasks: due };
       var c = chanOf(li.channel) || { name: li.channel, color: "var(--wood)" };
@@ -6878,8 +7044,8 @@
         '<div class="lkbtns lkgrid" style="--lkcols:' + colTpl + '">' + cols.map(function (k) {
           var tk = li.tasks.filter(function (x) { return lkSlot(x) === k; })[0];
           if (!tk) return '<span class="lkgap" aria-hidden="true"></span>';
-          var on = !!td[tk.id]; tAll++; if (on) tDone++;
-          return '<button class="lkc lkbig' + (lkLabel(tk) ? " lkwide" : "") + '" data-d="' + today + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-now="' + (tk.time === cur && !on) + '" title="' + esc(tk.task + (on && lkAtText(today, tk.id) ? "\n\u2713 " + lkAtText(today, tk.id) : "")) + '">' +
+          var on = !!td[tk.id], off = lkIsOff(tk); if (!off) { tAll++; if (on) tDone++; }
+          return '<button class="lkc lkbig' + (lkLabel(tk) ? " lkwide" : "") + (off ? " lkoff" : "") + '"' + (off ? ' data-off="true"' : "") + ' data-d="' + today + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-now="' + (tk.time === cur && !on && !off) + '" title="' + esc(tk.task + (on && lkAtText(today, tk.id) ? "\n\u2713 " + lkAtText(today, tk.id) : "")) + '">' +
             esc(lkLabel(tk) || tk.time) + (on ? lkAtSmall(today, tk.id) : "") + '</button>';
         }).join("") + '</div></div>';
     }).join("");
@@ -6911,6 +7077,23 @@
     if (tc && wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = Math.max(0, tc.offsetLeft - 120);
   }
 
+  view.addEventListener("dblclick", function (e) {
+    var el = e.target.closest("[data-rowoff]");
+    if (!el || tab !== "book") return;
+    var m; try { m = JSON.parse(localStorage.getItem("remitech-bk-rowoff") || "{}") || {}; } catch (err) { m = {}; }
+    m[el.getAttribute("data-rowoff")] = false;
+    try { localStorage.setItem("remitech-bk-rowoff", JSON.stringify(m)); } catch (err) {}
+    renderBook();
+  });
+  // ダブルクリックで 非アクティブ⇄アクティブ（この端末に保存）
+  view.addEventListener("dblclick", function (e) {
+    if (tab !== "likes" && tab !== "follow") return;
+    var b = e.target.closest(".lkc");
+    if (!b || b.getAttribute("data-off") !== "true") return;
+    var m = lkOffMap(); m[b.getAttribute("data-id")] = false;
+    try { localStorage.setItem("remitech-lk-off", JSON.stringify(m)); } catch (err) {}
+    renderLikes();
+  });
   view.addEventListener("click", function (e) {
     if (tab !== "likes" && tab !== "follow") return;
     if (e.target.closest("#lkPast")) { lkPastOpen = !lkPastOpen; renderLikes(); return; }
@@ -6934,6 +7117,7 @@
     if (e.target.closest("#lkNext")) { lkWeek++; renderLikes(); return; }
     var b = e.target.closest(".lkc");
     if (!b || b.disabled) return;
+    if (b.getAttribute("data-off") === "true") return; // 非アクティブはダブルクリックで戻す
     var on = b.getAttribute("data-on") !== "true";
     b.setAttribute("data-on", on);                       // 先に見た目を変える。待たせない
     // 2026-11-03 Hibiki指定: 完了しても✓は出さない（色だけ変える）
@@ -7409,7 +7593,7 @@
     });
     var lists = ((chores && chores.lists) || []).filter(function (li) { return li.channel === id && li.platform === pf; });
     lists.forEach(function (li) {
-      var tk = li.tasks || [];
+      var tk = (li.tasks || []).filter(function (x) { return !lkIsOff(x); });
       if (!tk.length) return;
       var xw = pf === "X";
       if (li.kind === "follow") work.push({ t: stratFill(T.follow, { t: tk[tk.length - 1].time }), w: xw ? 4 : null });
@@ -7679,7 +7863,7 @@
         headers: authHeaders, user: authUser, code: teamCode, login: authOpen,
         booked: function (day, pf) {
           return !!(schedule && (schedule.slots || []).some(function (s) {
-            return slotCh(s) === "reel" && s.date === day && (s.platform || "X") === pf && s.time === "17:00" && isSched(s) && !s.skip;
+            return slotCh(s) === "reel" && s.date === day && (s.platform || "X") === pf && s.time === reelTime(day, pf) && isSched(s) && !s.skip;
           }));
         },
         posted: function (day, pf) {
@@ -7688,12 +7872,12 @@
           })) || tgVerifiedPosts(pcAcct("reel", pf), day, pf).length > 0;
         },
         pullBookings: function () { return Promise.all([bookPull(true), pullChores()]); },
-        // 準備タブの IG Story の「予約した」。予約タブの REEL「IG ストーリー」17:00 の枠を予約済み／準備中にする
+        // 準備タブの IG Story の「予約した」。予約タブの REEL「IG ストーリー」の枠（2026-12-01 から 16:00、それより前は 17:00）を予約済み／準備中にする
         setBooked: function (day, pf, on) {
-          var list = (schedule.slots || []).filter(function (s) { return slotCh(s) === "reel" && s.date === day && (s.platform || "X") === pf && s.time === "17:00"; });
+          var list = (schedule.slots || []).filter(function (s) { return slotCh(s) === "reel" && s.date === day && (s.platform || "X") === pf && s.time === reelTime(day, pf); });
           if (list.length) { bkSetSlotsState(list, on ? "sched" : "prep"); return; }
           if (!on) return;
-          var sl0 = { date: day, channel: "reel", platform: pf, time: "17:00", label: "IG ストーリー", owner: bkPlanOwner("reel", [pf], day), type: "text",
+          var sl0 = { date: day, channel: "reel", platform: pf, time: reelTime(day, pf), label: "IG ストーリー", owner: bkPlanOwner("reel", [pf], day), type: "text",
             text: { ja: "", en: "", ko: "" }, comment: "", asset: "", note: "準備タブで作った枠", need: ["text"], scheduled: true, posted: false, url: "",
             check: { done: false, at: "", match: null, note: "" } };
           schedule.slots.push(sl0); bookPush("n", slotKey(sl0), sl0); markSave(sl0, "scheduled", true);
@@ -7706,7 +7890,21 @@
   setInterval(function () { if (reelEditor && isReelPage() && !document.hidden) { var u = authUser(); if (!u || !(u.member || u.admin)) { renderNav(); renderReel(); return; } bookPull(true); reelEditor.refresh(); } }, 30000);
   view.addEventListener("click", function (e) { if (e.target.closest("#reelLogin")) authOpen(); });
 
+  // タブごとの URL（2026-11-30 remitech「各タブごとに下位のページに移動」）: #tab=book など。/yoyaku/ などのフォルダは中でここへ飛ばす
+  var TAB_SLUGS = { today:"today", ov:"overview", book:"yoyaku", prep:"junbi", kpi:"kpi", likes:"task", import:"import", manage:"manage", owner:"owner", strat:"strategy", guide:"guide" };
+  var SLUG_TAB = { today:"today", overview:"overview", yoyaku:"book", book:"book", junbi:"prep", prep:"prep", kpi:"kpi", task:"likes", tasks:"likes", likes:"likes", import:"import", manage:"manage", owner:"owner", strategy:"strat", strat:"strat", guide:"guide" };
+  SLUG_TAB.overview = "ov";
+  function tabHash(tb) { var k = tb === "prep2" ? "prep" : tb === "dash" ? "book" : (tb === "follow" || tb === "tg") ? "likes" : tb; return TAB_SLUGS[k] ? "#tab=" + TAB_SLUGS[k] : ""; }
+  function tabFromHash() { var m = location.hash.match(/^#tab=([a-z]+)$/); return m ? (SLUG_TAB[m[1]] || null) : null; }
+  function syncTabHash(push) {
+    if (location.hash && !/^#tab=/.test(location.hash)) return;
+    var h = tabHash(tab);
+    if (!h || location.hash === h) return;
+    try { history[push ? "pushState" : "replaceState"](null, "", location.pathname + location.search + h); } catch (e0) {}
+  }
+
   function renderNav() {
+    syncTabHash(false);
     navEl.innerHTML =
       '<button data-tab="today" aria-pressed="' + (tab === "today") + '">' + esc(t("navToday")) + '</button>' +
       '<button data-tab="ov" aria-pressed="' + (tab === "ov") + '">' + esc(t("navOv")) + '</button>' +
@@ -7717,6 +7915,7 @@
       '<button class="navhot" data-tab="likes" aria-pressed="' + (tab === "likes") + '">' + esc(t("navLikes")) + '</button>' +
       '<button data-tab="import" aria-pressed="' + (tab === "import") + '">' + esc(t("navImport")) + '</button>' +
       ((authUser() && authUser().admin) ? '<button data-tab="manage" aria-pressed="' + (tab === "manage") + '">' + esc(t("navManage")) + '</button>' : "") +
+      ((authUser() && authUser().ownerGoogle) ? '<button data-tab="owner" aria-pressed="' + (tab === "owner") + '">オーナー</button>' : "") +
       '<button data-tab="strat" aria-pressed="' + (tab === "strat") + '">' + esc(t("navStrat")) + '</button>' +
       '<button data-tab="guide" aria-pressed="' + (tab === "guide") + '">' + esc(t("navGuide")) + '</button>';
     var tip = document.getElementById("navtip");
@@ -7730,7 +7929,8 @@
     if (tab === "manage") authCodes = {};
     tab = b.getAttribute("data-tab");
     if (tab === "prep") { try { if (localStorage.getItem("remitech-prepview") === "cal") tab = "prep2"; } catch (e0) {} }
-    location.hash = "";
+    if (location.hash && !/^#tab=/.test(location.hash)) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e1) { location.hash = ""; } }
+    syncTabHash(true);
     goWithUpdate();
   });
   // ページ（タブ）を移るときに、新しい内容が出ていれば読み直してから移る（2026-10-09 Hibiki指定）。
@@ -7789,6 +7989,12 @@
   function route() {
     if (savePending) flushSave();
     document.title = isReelPage() ? "REEL · REMITECH HUB" : "REMITECH HUB";
+    var hashTab = tabFromHash();
+    if (hashTab && hashTab !== tab && !(hashTab === "prep" && tab === "prep2")) {
+      tab = hashTab;
+      if (tab === "prep") { try { if (localStorage.getItem("remitech-prepview") === "cal") tab = "prep2"; } catch (e0) {} }
+      renderNav(); syncWide();
+    }
     if (isReelPage()) { tab = "prep"; filter = "reel"; renderNav(); renderChans(); renderSubnav(); syncWide(); renderReel(); return; }
     // 2026-11-06 remitech「/nachaを作ってアクセスしたい」: /remitech/nacha/（→ #/nacha）で、準備タブを NACHA だけに絞って開く
     var chm = location.hash.match(/^#\/(nacha|hiyoko|yuyu|ret)\/?$/);
@@ -7797,7 +8003,7 @@
       try { history.replaceState(null, "", location.pathname + location.search); } catch (e0) { location.hash = ""; }
       renderNav(); renderChans(); syncWide();
     }
-    if ((tab === "prep" || tab === "prep2" || tab === "reel") && filter === "reel" && !location.hash) { tab = "prep"; location.hash = "#/prep/reel"; return; }
+    if ((tab === "prep" || tab === "prep2" || tab === "reel") && filter === "reel" && (!location.hash || /^#tab=/.test(location.hash))) { tab = "prep"; location.hash = "#/prep/reel"; return; }
     renderSubnav();
     var pm = location.hash.match(/^#\/prep\/(.+)$/);
     if (pm) { renderPrepDetail(decodeURIComponent(pm[1])); window.scrollTo(0, 0); return; }
@@ -7805,6 +8011,7 @@
     var p = id && posts.filter(function (x) { return x.id === id; })[0];
     if (p) { renderPost(p); window.scrollTo(0, 0); return; }
     if (tab === "manage") { if (!(authUser() && authUser().admin)) { tab = "today"; renderNav(); renderToday(); return; } renderManage(); authLoadUsers(); return; }
+    if (tab === "owner") { renderOwner(); if (authUser() && authUser().ownerGoogle) bookPull(true); return; }
     if (tab === "today") { renderToday(); return; }
     if (tab === "dash") { tab = "book"; renderNav(); syncWide(); renderBook(); bookPull(true); return; }
     if (tab === "kpi") { renderKpi(); return; }
@@ -8556,6 +8763,12 @@
     } catch (e) {}
   })();
 
+  (function tabFromUrl() {   // #tab=yoyaku で開いたら、そのタブから始める
+    var ht = tabFromHash();
+    if (!ht) return;
+    tab = ht;
+    if (tab === "prep") { try { if (localStorage.getItem("remitech-prepview") === "cal") tab = "prep2"; } catch (e0) {} }
+  })();
   renderLang();
   renderNav();
   syncWide();
@@ -8591,7 +8804,7 @@
         pcLoad(false);
         fetch("./book_rows.json", { cache: "no-cache" })
           .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (b) { bookRows = b || { groups: [] }; if (tab === "book") renderBook(); else if (tab === "strat") renderStrategy(); })
+          .then(function (b) { bookRows = b || { groups: [] }; if (tab === "book") renderBook(); else if (tab === "strat") renderStrategy(); yuyuPlanSync(); })
           .catch(function () { bookRows = { groups: [] }; });
         fetch("./chores.json", { cache: "no-cache" })
           .then(function (r) { return r.ok ? r.json() : null; })
