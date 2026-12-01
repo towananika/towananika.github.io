@@ -41,3 +41,4 @@ textarea{width:100%;min-height:44px;padding:8px 10px;font-size:14px;resize:verti
 .toast.on{opacity:1}
 .crumb{margin:0 0 -10px;font-size:13px;color:var(--muted)}
 .crumb a{color:var(--glow);text-decoration:none}
+.prompt .text{font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);background:var(--void);border:1px solid var(--line);border-radius:6px;padding:10px}

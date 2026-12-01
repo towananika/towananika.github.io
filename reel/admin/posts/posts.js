@@ -3,6 +3,7 @@
 // 文の整形・画像プロンプトはハブと同じ関数（/remitech/reel-workflow.mjs）を使う。
 // 状態（企画中/準備OK/投稿済）とメモは、この端末のブラウザにだけ保存する。
 import * as R from '/remitech/reel-workflow.mjs';
+import { igPrompt } from './ig-prompt.js';
 
 const API = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/editor'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/editor'; } })();
 const HUB = '/remitech/#/prep/reel';
@@ -106,19 +107,26 @@ function render() {
     const acts = [];
     if (parts.length) {
       acts.push(`<button class="main" data-act="en" data-date="${d.date}">英文コピー</button>`);
-      if (sns !== 'TG') acts.push(`<button data-act="both" data-date="${d.date}">日英コピー</button>`, `<button data-act="img" data-date="${d.date}">画像プロンプト</button>`);
+      if (sns !== 'TG') acts.push(`<button data-act="both" data-date="${d.date}">日英コピー</button>`, `<button data-act="img" data-date="${d.date}">画像プロンプトをコピー</button>`);
     }
     if (sns !== 'TG') acts.push(`<a href="${HUB}?date=${d.date}&sns=${src(sns)}">ハブで直す</a>`);
     html += `<article class="day${st === 'done' ? ' done' : ''}${d.date === today ? ' today' : ''}">
       <div class="day-h"><time datetime="${d.date}">${+d.date.slice(5, 7)}/${+d.date.slice(8)}（${WD[dt.getUTCDay()]}）</time><span class="focus">${esc(d.focus || '')}</span>
         <select class="st" data-date="${d.date}" aria-label="状態">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === st ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
       ${body}
+      ${post && sns !== 'TG' ? `<details class="prompt"><summary>画像プロンプト</summary><p class="text">${esc(promptFor(post, d.date))}</p></details>` : ''}
       <div class="acts">${acts.join('')}</div>
       <textarea data-date="${d.date}" placeholder="企画メモ（この端末に保存）" aria-label="企画メモ">${esc(plan[key(d.date)]?.memo || '')}</textarea>
     </article>`;
   }
   $('list').innerHTML = html || '<p class="empty">この月の投稿はまだありません。</p>';
   $('count').textContent = list.length ? `準備OK・投稿済 ${ready}/${list.length}日` : '';
+}
+
+// IG は 12月IGプロンプトと同じ形（ig-prompt.js）、X はハブと同じ形
+function promptFor(post, date) {
+  const concept = visuals[date + '|' + src(sns)] || '';
+  return sns === 'IG' ? igPrompt(R.english(post), concept) : R.imagePrompt(src(sns), post, concept);
 }
 
 function postFor(date) {
@@ -131,7 +139,7 @@ $('list').addEventListener('click', (e) => {
   const date = b.dataset.date, post = postFor(date); if (!post) return;
   if (b.dataset.act === 'en') copy(partsOf(post, date).map((p) => p.en).join('\n\n'), '英文をコピーしました');
   if (b.dataset.act === 'both') copy(R.copyPostText(post, date, src(sns)), '日英をコピーしました');
-  if (b.dataset.act === 'img') copy(R.imagePrompt(src(sns), post, visuals[date + '|' + src(sns)] || ''), '画像プロンプトをコピーしました');
+  if (b.dataset.act === 'img') copy(promptFor(post, date), '画像プロンプトをコピーしました');
 });
 $('list').addEventListener('change', (e) => {
   const t = e.target; if (!t.dataset.date) return;
