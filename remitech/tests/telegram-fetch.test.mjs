@@ -15,10 +15,10 @@ function setup(shared,accounts={}){
 }
 const at=(hm,day='2026-10-21')=>Date.parse(day+'T'+hm+':00+09:00');
 const ids=(c,now)=>Array.from(c.tgPendingFetch(now),x=>x.id);
-test('share times are NACHA 09:00 and others 17:00 (KST) in posts.json',()=>{
+test('share times are NACHA 12:00 and others 17:00 (KST) in posts.json',()=>{
  const p=JSON.parse(readFileSync(new URL('../posts.json',import.meta.url),'utf8'));
  const m=Object.fromEntries(p.channels.filter(c=>c.telegramAt).map(c=>[c.id,c.telegramAt.time]));
- assert.equal(m.nacha,'09:00');for(const [id,v] of Object.entries(m))if(id!=='nacha')assert.equal(v,'17:00',id);
+ assert.equal(m.nacha,'12:00');for(const [id,v] of Object.entries(m))if(id!=='nacha')assert.equal(v,'17:00',id);
 });
 test('only channels past their share time are refreshed',()=>{
  const {c}=setup({});

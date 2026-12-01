@@ -47,7 +47,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
     const url = new URL(request.url);
     if (!["/chores", "/book", "/code", "/ws", "/editor"].includes(url.pathname) &&
-        !/^\/(auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|google|googlelink|google-config)|internal\/[a-z0-9_-]{1,30}|nacha\/auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|dev|hits|devdocs|devput|devdel|google|googlelink|google-config)|nacha\/internal\/[a-z0-9_-]{1,30}|nacha\/hit\/[a-z0-9_-]{1,20}|fetchreq(\/state)?)$/.test(url.pathname)) {
+        !/^\/(auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|google|googlelink|google-config)|internal\/[a-z0-9_-]{1,30}|nacha\/auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|dev|hits|devdocs|devput|devdel|google|googlelink|google-config)|nacha\/internal\/[a-z0-9_-]{1,30}|nacha\/hit\/[a-z0-9_-]{1,20}|fetchreq(\/state)?)$/.test(url.pathname)) {
       return json({ ok: true, service: "remitech-chores" }, 200, origin);
     }
     const stub = env.HUB.get(env.HUB.idFromName("main"));
@@ -593,6 +593,20 @@ export class HubDO extends DurableObject {
       if (!b.admin && !this.P.site) await this.endSessions(id, null);   // サイト別の権限ではログインは切らない（ハブのログインも共通のため）   // 外したら、開いている管理画面も閉じさせる
       return json({ ok: true, user: this.publicUser(u) }, 200, origin);
     }
+    if (op === "superadmin") {
+      // 統合管理者（とわなにか全サイトの管理者）にする／外す。オーナーだけができる。サイト別ではなくアカウント全体の印（u.superAdmin）
+      if (!callerOwner) return json({ error: "owner" }, 403, origin);
+      const b = await readJson(request);
+      const id = typeof (b && b.id) === "string" ? b.id.trim().toLowerCase() : "";
+      if (typeof (b && b.superAdmin) !== "boolean") return json({ error: "bad-json" }, 400, origin);
+      const u = await this.ctx.storage.get(this.P.u + id);
+      if (!u) return json({ error: "no-user" }, 404, origin);
+      if (this.isOwner(u)) return json({ error: "admin-user" }, 400, origin);
+      if (u.suspended && b.superAdmin) return json({ error: "suspended" }, 400, origin);
+      if (b.superAdmin) u.superAdmin = true; else delete u.superAdmin;
+      await this.ctx.storage.put(this.P.u + id, u);
+      return json({ ok: true, user: this.publicUser(u) }, 200, origin);
+    }
     return json({ error: "op" }, 404, origin);
   }
   async setPassword(u, pw) {
@@ -619,10 +633,10 @@ export class HubDO extends DurableObject {
     u.sites = Object.assign({}, u.sites);
     u.sites[this.P.site] = Object.assign({}, u.sites[this.P.site], patch);
   }
-  isAdminUser(u) { return !!u && (this.isOwner(u) || (!!this.role(u).admin && !u.suspended)); }
+  isAdminUser(u) { return !!u && (this.isOwner(u) || ((!!this.role(u).admin || !!u.superAdmin) && !u.suspended)); }
   publicUser(u) {
     const owner = this.isOwner(u), admin = this.isAdminUser(u);
-    const pu = { id: u.id, member: !!this.role(u).member || admin, dev: !!this.role(u).dev || admin, admin, owner, created: u.created, changePasswordSuggested: !!u.changePasswordSuggested, suspended: !!u.suspended };
+    const pu = { id: u.id, member: !!this.role(u).member || admin, dev: !!this.role(u).dev || admin, admin, owner, superAdmin: !!u.superAdmin && !u.suspended, ownerGoogle: !!(u.ownerMail && u.google && !u.suspended), created: u.created, changePasswordSuggested: !!u.changePasswordSuggested, suspended: !!u.suspended };
     if (u.email) pu.email = u.email;
     if (u.google) pu.google = u.google;
     pu.hasPassword = !!u.hash;

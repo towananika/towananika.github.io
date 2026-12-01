@@ -183,3 +183,9 @@ test('hit counter: beacon increments per day, admin reads via hits op',async()=>
  n.session=async()=>({key:'ss:t',val:{},user:data.get('u:fan')});
  assert.equal((await n.auth('hits',new Request('https://t/hits',{method:'POST',body:'{}'}),'http://localhost:8899')).status,403);
 });
+test('only the owner can grant 統合管理者, which gives admin power on the account',async()=>{
+ let c=setup('boss');assert.equal((await c.call('superadmin',{id:'fan',superAdmin:true})).status,403);
+ c=setup('owner');let r=await c.call('superadmin',{id:'fan',superAdmin:true});assert.equal(r.user.superAdmin,true);assert.equal(r.user.admin,true);assert.equal(r.user.owner,false);
+ assert.equal((await c.call('superadmin',{id:'owner',superAdmin:true})).status,400);
+ r=await c.call('superadmin',{id:'fan',superAdmin:false});assert.equal(r.user.superAdmin,false);assert.equal(r.user.admin,false);
+});

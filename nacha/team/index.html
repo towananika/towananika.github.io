@@ -45,6 +45,14 @@
   <!-- マイページ・機能タイルメニュー -->
   <div class="my-dashboard" id="myDashboard">
     <div class="dash-tiles">
+      <a class="dash-tile" id="dashOwner" href="/owner/" hidden>
+        <span class="dash-icon">👑</span>
+        <div class="dash-text">
+          <b>オーナー管理画面</b>
+          <small>各プロジェクトの投稿予約の状況</small>
+        </div>
+        <span class="dash-badge">オーナー限定</span>
+      </a>
       <a class="dash-tile" id="dashAdmin" href="../admin/" hidden>
         <span class="dash-icon">👥</span>
         <div class="dash-text">
@@ -81,6 +89,7 @@
   </div>
 
   <div class="glink"><small id="gLinked" hidden></small><small id="gLinkHint" data-i="g_linkhint" hidden>Googleをつなぐと、次からボタン1つで入れます</small><div id="gLink"></div></div>
+  <div class="langbox"><b data-i="my_lang">言語</b><div class="lchips" id="myLang" role="group" aria-label="Language"><button type="button" data-l="ja">日本語</button><button type="button" data-l="en">English</button><button type="button" data-l="ko">한국어</button><button type="button" data-l="zh">繁體中文</button><button type="button" data-l="zhs">简体中文</button><button type="button" data-l="th">ภาษาไทย</button><button type="button" data-l="km">ភាសាខ្មែរ</button><button type="button" data-l="id">Bahasa Indonesia</button></div></div>
   <details class="pwbox" id="pwBox"><summary><span id="pwSum" data-i="pw_change">パスワードを変える</span></summary>
     <form id="pwForm" class="mform" autocomplete="on">
       <label id="pwCurL"><span class="vh" data-i="pw_cur">今のパスワード</span><span class="pwf"><input id="pwCur" type="password" autocomplete="current-password" maxlength="64" data-i18n-ph="pw_cur" placeholder="今のパスワード"><button class="eye" type="button" aria-label="Show password" data-eye>👁</button></span></label>
@@ -95,6 +104,7 @@
 <p class="card note2" id="generalNote" hidden><span data-i="tm_general">一般ユーザーとしてログイン中です。関係者の資料は、管理者が権限を付けると見られます。</span></p>
 <section id="docBox" hidden>
   <div class="dochead"><h2 class="sec" data-i="tm_docs">開発資料</h2><span class="secret" data-i="tm_secret">社外秘・転載禁止</span></div>
+  <div id="docBoard" class="board-grid doc-board"></div>
   <h3 class="doctitle" id="docTitle"></h3>
   <input class="search" id="docSearch" type="search" data-i18n-ph="tm_search" placeholder="資料内を検索">
   <div id="chaptersContainer"></div>

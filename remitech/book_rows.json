@@ -9,21 +9,24 @@
             "X"
           ],
           "time": "09:30",
-          "label": "投稿"
+          "label": "投稿",
+          "owner": "スハ（企画・制作）・ジソン（投稿）"
         },
         {
           "platforms": [
             "X"
           ],
           "time": "13:00",
-          "label": "投稿"
+          "label": "投稿",
+          "owner": "スハ（企画・制作）・ジソン（投稿）"
         },
         {
           "platforms": [
             "X"
           ],
           "time": "17:00",
-          "label": "投稿"
+          "label": "投稿",
+          "owner": "スハ（企画・制作）・ジソン（投稿）"
         },
         {
           "platforms": [
@@ -31,14 +34,16 @@
           ],
           "time": "17:00",
           "label": "返信",
-          "reply": true
+          "reply": true,
+          "owner": "ジソン（コメント）"
         },
         {
           "platforms": [
             "IG"
           ],
           "time": "17:00",
-          "label": "フィード"
+          "label": "フィード",
+          "owner": "スハ（企画・制作）・ジソン（投稿）"
         },
         {
           "platforms": [
@@ -46,14 +51,16 @@
           ],
           "time": "17:00",
           "label": "返信",
-          "reply": true
+          "reply": true,
+          "owner": "ジソン（コメント）"
         },
         {
           "platforms": [
             "FB"
           ],
           "time": "17:00",
-          "label": "フィード"
+          "label": "フィード",
+          "owner": "スハ（企画・制作）・ジソン（投稿）"
         },
         {
           "platforms": [
@@ -61,7 +68,8 @@
           ],
           "time": "17:00",
           "label": "返信",
-          "reply": true
+          "reply": true,
+          "owner": "ジソン（コメント）"
         },
         {
           "platforms": [
@@ -163,21 +171,24 @@
             "X"
           ],
           "time": "10:30",
-          "label": "X 長文"
+          "label": "X 長文",
+          "owner": "キョンジェ（企画）・ジソン（制作・投稿）"
         },
         {
           "platforms": [
             "X"
           ],
           "time": "14:00",
-          "label": "X ことば（talk）"
+          "label": "X ことば（talk）",
+          "owner": "キョンジェ（企画）・ジソン（制作・投稿）"
         },
         {
           "platforms": [
             "X"
           ],
           "time": "20:00",
-          "label": "X スレッド"
+          "label": "X スレッド",
+          "owner": "キョンジェ（企画）・ジソン（制作・投稿）"
         },
         {
           "platforms": [
@@ -192,7 +203,8 @@
             "IG"
           ],
           "time": "20:00",
-          "label": "IG フィード"
+          "label": "IG フィード",
+          "owner": "ウニョン（企画・制作）・ジソン（投稿予約）"
         },
         {
           "platforms": [
@@ -214,21 +226,25 @@
             "IG"
           ],
           "time": "21:00",
-          "label": "IG 動画"
+          "label": "IG 動画",
+          "owner": "ウニョン（企画〜投稿）",
+          "off": true
         },
         {
           "platforms": [
             "TT"
           ],
           "time": "20:00",
-          "label": "TikTok 動画"
+          "label": "TikTok 動画",
+          "owner": "ウニョン（企画・制作）・ジソン（投稿予約）"
         },
         {
           "platforms": [
             "YT"
           ],
           "time": "20:00",
-          "label": "YouTube 動画"
+          "label": "YouTube 動画",
+          "owner": "ウニョン（企画・制作）・ジソン（投稿予約）"
         }
       ]
     },
@@ -240,7 +256,8 @@
             "X"
           ],
           "time": "17:00",
-          "label": "X スレッド"
+          "label": "X スレッド",
+          "owner": "ジソン（全担当・コメント企画を含む）"
         },
         {
           "platforms": [
@@ -255,7 +272,8 @@
             "IG"
           ],
           "time": "17:00",
-          "label": "IG フィード"
+          "label": "IG フィード",
+          "owner": "ジソン（全担当・コメント企画を含む）"
         },
         {
           "platforms": [
@@ -270,7 +288,8 @@
             "IGS"
           ],
           "time": "16:00",
-          "label": "IG ストーリー"
+          "label": "IG ストーリー",
+          "owner": "ジソン（全担当）"
         }
       ]
     },
@@ -283,6 +302,7 @@
           ],
           "time": "09:00",
           "label": "X 投稿予約",
+          "owner": "ジソン（企画・制作・投稿）・パク代表（確認）",
           "weekdays": [
             6
           ],
@@ -301,6 +321,7 @@
           ],
           "time": "09:00",
           "label": "IG 投稿予約",
+          "owner": "ジソン（企画・制作・投稿）・パク代表（確認）",
           "weekdays": [
             6
           ],
@@ -324,6 +345,7 @@
           ],
           "time": "09:00",
           "label": "投稿",
+          "owner": "キョンジェ（企画）・ジソン（制作・投稿）",
           "planFrom": "2026-10-01",
           "planTo": "2026-11-30",
           "planDays": [
@@ -392,6 +414,7 @@
           ],
           "time": "09:00",
           "label": "フィード",
+          "owner": "キョンジェ（企画）・ジソン（制作・投稿）",
           "planFrom": "2026-10-01",
           "planTo": "2026-11-30",
           "planDays": [

@@ -107,30 +107,6 @@
       ]
     },
     {
-      "channel": "hiyoko",
-      "platform": "X",
-      "kind": "csv",
-      "tasks": [
-        {
-          "id": "csv|3M|hiyoko",
-          "time": "17:00",
-          "task": "3M overview, content csv（XからHIYOKOのデータを取る）"
-        }
-      ]
-    },
-    {
-      "channel": "nacha",
-      "platform": "X",
-      "kind": "csv",
-      "tasks": [
-        {
-          "id": "csv|3M|0",
-          "time": "17:00",
-          "task": "3M overview, content csv（Xから取ってNACHAダッシュボードに登録）"
-        }
-      ]
-    },
-    {
       "channel": "hiworks",
       "platform": "MAIL",
       "kind": "mail",
@@ -221,7 +197,8 @@
           "id": "hiyoko|X|reply",
           "time": "17:30",
           "task": "REPLY（午後のXスレッドにリプライ）",
-          "weekdays": true
+          "weekdays": true,
+          "off": true
         }
       ]
     },
