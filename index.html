@@ -5726,7 +5726,7 @@
   function renderOwner() {
     chansEl.hidden = true;
     var u = authUser();
-    if (!(u && u.owner)) { view.innerHTML = '<section class="ownp"><h2>オーナー管理</h2><p class="tiny">オーナーとしてログインすると見られます。</p></section>'; return; }
+    if (!(u && u.ownerGoogle)) { view.innerHTML = '<section class="ownp"><h2>オーナー管理</h2><p class="tiny">オーナーのGoogleアカウントでログインすると見られます。</p></section>'; return; }
     if (!schedule || !bookRows) { view.innerHTML = '<p class="empty">' + esc(t("loading")) + '</p>'; return; }
     var now = new Date(), days = [], from = ownRange === "past" ? -7 : 0, to = ownRange === "past" ? 0 : 7, i;
     for (i = from; i <= to; i++) days.push(new Date(now.getFullYear(), now.getMonth(), now.getDate() + i));
@@ -5770,7 +5770,7 @@
           if (st === "todo" || st === "late") miss.push((d.getMonth() + 1) + "/" + d.getDate() + " " + r.time + " " + r.label);
           return '<td><span class="ownc" data-s="' + st + '">' + txt + '</span></td>';
         }).join("");
-        return '<tr><th scope="row">' + esc((rowPlats(r).join('/') + ' ' + r.label) + " " + r.time) + '</th>' + cells + '</tr>';
+        return '<tr><th scope="row">' + esc((r.label.indexOf(rowPlats(r)[0]) === 0 || r.label.indexOf('IG') === 0 ? r.label : rowPlats(r).join('/') + ' ' + r.label) + " " + r.time) + '</th>' + cells + '</tr>';
       }).join("");
       all.booked += n.booked; all.todo += n.todo; all.late += n.late;
       var tot = n.booked + n.todo + n.late, pct = tot ? Math.round(n.booked / tot * 100) : 0;
@@ -7896,7 +7896,7 @@
       '<button class="navhot" data-tab="likes" aria-pressed="' + (tab === "likes") + '">' + esc(t("navLikes")) + '</button>' +
       '<button data-tab="import" aria-pressed="' + (tab === "import") + '">' + esc(t("navImport")) + '</button>' +
       ((authUser() && authUser().admin) ? '<button data-tab="manage" aria-pressed="' + (tab === "manage") + '">' + esc(t("navManage")) + '</button>' : "") +
-      ((authUser() && authUser().owner) ? '<button data-tab="owner" aria-pressed="' + (tab === "owner") + '">オーナー</button>' : "") +
+      ((authUser() && authUser().ownerGoogle) ? '<button data-tab="owner" aria-pressed="' + (tab === "owner") + '">オーナー</button>' : "") +
       '<button data-tab="strat" aria-pressed="' + (tab === "strat") + '">' + esc(t("navStrat")) + '</button>' +
       '<button data-tab="guide" aria-pressed="' + (tab === "guide") + '">' + esc(t("navGuide")) + '</button>';
     var tip = document.getElementById("navtip");
@@ -7992,7 +7992,7 @@
     var p = id && posts.filter(function (x) { return x.id === id; })[0];
     if (p) { renderPost(p); window.scrollTo(0, 0); return; }
     if (tab === "manage") { if (!(authUser() && authUser().admin)) { tab = "today"; renderNav(); renderToday(); return; } renderManage(); authLoadUsers(); return; }
-    if (tab === "owner") { renderOwner(); if (authUser() && authUser().owner) bookPull(true); return; }
+    if (tab === "owner") { renderOwner(); if (authUser() && authUser().ownerGoogle) bookPull(true); return; }
     if (tab === "today") { renderToday(); return; }
     if (tab === "dash") { tab = "book"; renderNav(); syncWide(); renderBook(); bookPull(true); return; }
     if (tab === "kpi") { renderKpi(); return; }

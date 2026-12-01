@@ -636,7 +636,7 @@ export class HubDO extends DurableObject {
   isAdminUser(u) { return !!u && (this.isOwner(u) || ((!!this.role(u).admin || !!u.superAdmin) && !u.suspended)); }
   publicUser(u) {
     const owner = this.isOwner(u), admin = this.isAdminUser(u);
-    const pu = { id: u.id, member: !!this.role(u).member || admin, dev: !!this.role(u).dev || admin, admin, owner, superAdmin: !!u.superAdmin && !u.suspended, created: u.created, changePasswordSuggested: !!u.changePasswordSuggested, suspended: !!u.suspended };
+    const pu = { id: u.id, member: !!this.role(u).member || admin, dev: !!this.role(u).dev || admin, admin, owner, superAdmin: !!u.superAdmin && !u.suspended, ownerGoogle: !!(u.ownerMail && u.google && !u.suspended), created: u.created, changePasswordSuggested: !!u.changePasswordSuggested, suspended: !!u.suspended };
     if (u.email) pu.email = u.email;
     if (u.google) pu.google = u.google;
     pu.hasPassword = !!u.hash;
