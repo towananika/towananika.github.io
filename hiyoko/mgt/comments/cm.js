@@ -8,6 +8,11 @@
   if (!box) return;
   var data = null, tab = 'open', done = '', MIN = 60000, timer = null;
   var KIND = { love: '💛 愛情', praise: '👏 ほめ', emoji: '😊 絵文字', gif: '🖼 GIF・スタンプ', tag: '👥 友だちタグ', answer: '🎯 参加の答え', same: '😮‍💨 あるある', did: '💧 やったよ', hi: '👋 あいさつ', who: '❓ ひよこについて', appq: '🎮 アプリの質問', want: '💡 要望', question: '❓ 質問', price: '💰 価格', buy: '🛒 買い方', complaint: '⚠️ 不満', bot: '🤖 業者っぽい', other: '💬 その他' };
+  // 優先：1=すぐ 2=60分 3=今日中 9=返さない（返信の決まりページと同じ）
+  var PRI = { complaint: 1, buy: 1, price: 1, question: 1, appq: 1, who: 1, tag: 2, answer: 2, love: 2, praise: 2, want: 2, did: 2, same: 2, hi: 2, emoji: 3, gif: 3, other: 3, bot: 9 };
+  var DOT = { 1: '🔴', 2: '🟡', 3: '🟢', 9: '⚪' };
+  function pri(it) { return PRI[it.kind] || 3; }
+  function copy(t, ta) { return (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(function () { ta.select(); document.execCommand('copy'); }); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function btn(text, ghost, fn) { var b = el('button', 'gate-btn' + (ghost ? ' ghost' : ''), text); b.type = 'button'; b.addEventListener('click', fn); return b; }
   function ago(t) {
@@ -35,8 +40,8 @@
     var left = post.at ? 60 - Math.floor((Date.now() - Date.parse(post.at)) / MIN) : -1;
     if (left > 0 && it.status === 'open') p.appendChild(el('b', 'cm-timer', '⏱ 残り' + left + '分'));
     c.appendChild(p);
-    var who = el('div', 'cm-who'); who.appendChild(el('b', '', '@' + it.user)); who.appendChild(document.createTextNode(' ・ ' + ago(it.at)));
-    if (it.kind) who.appendChild(el('span', 'cm-chip' + (it.kind === 'bot' || it.kind === 'complaint' || it.kind === 'price' || it.kind === 'buy' ? ' warn' : ''), KIND[it.kind] || it.kind));
+    var who = el('div', 'cm-who'); who.appendChild(el('b', '', it.user ? '@' + it.user : '名前なし')); who.appendChild(document.createTextNode(' ・ ' + ago(it.at)));
+    if (it.kind) who.appendChild(el('span', 'cm-chip' + (it.kind === 'bot' || it.kind === 'complaint' || it.kind === 'price' || it.kind === 'buy' ? ' warn' : ''), (it.status === 'open' ? DOT[pri(it)] + ' ' : '') + (KIND[it.kind] || it.kind)));
     c.appendChild(who);
     c.appendChild(el('p', 'cm-text', it.text));
     
@@ -47,11 +52,15 @@
       ta.addEventListener('change', function () { call('cm_set', { id: it.id, draft: ta.value }).then(function (o) { if (o.item) it.draft = o.item.draft; }); });
       c.appendChild(ta);
       var b = el('div', 'cm-btns');
-      b.appendChild(btn('コピー', false, function () {
-        var t = ta.value; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('コピーしました'); }, function () { ta.select(); document.execCommand('copy'); toast('コピーしました'); });
+      var ig = /^https:\/\/www\.instagram\.com\//.test(post.url || '');
+      var ok = btn('返信した ✓', true, function () { setStatus(it, 'done', ta.value); });
+      // 1回で「コピー」＋「IGを開く」。戻ってきたら「返信した」を押すだけ
+      b.appendChild(btn(ig ? 'コピーしてIGで開く' : 'コピー', false, function () {
+        copy(ta.value, ta).then(function () { toast('コピーしました'); });
+        if (ig) window.open(post.url, '_blank', 'noopener');
+        ok.className = 'gate-btn'; c.classList.add('cm-go');
       }));
-      if (/^https:\/\/www\.instagram\.com\//.test(post.url || '')) { var a = el('a', 'gate-btn ghost', 'IGで開く'); a.href = post.url; a.target = '_blank'; a.rel = 'noopener'; b.appendChild(a); }
-      b.appendChild(btn('返信した ✓', true, function () { setStatus(it, 'done', ta.value); }));
+      b.appendChild(ok);
       var re = btn('別の案', true, function () {
         re.disabled = true; re.textContent = '書いています…';
         call('cm_redraft', { id: it.id }).then(function (o) { if (o.item) { Object.assign(it, o.item); render(); } else { toast('替えられませんでした'); re.disabled = false; re.textContent = '別の案'; } });
@@ -80,7 +89,12 @@
     top.appendChild(run); box.appendChild(top);
     if (!data.ig) box.appendChild(el('div', 'cm-alert', 'Instagram がまだつながっていません。管理ページの「Instagram 自動取り込み」でトークンを入れてください。'));
     if (data.err) box.appendChild(el('div', 'cm-alert', errText(data.err)));
-    box.appendChild(el('p', 'note', '下書きを直して「コピー」→「IGで開く」で返信 →「返信した」。投稿から60分以内は全部に返すのが目標です。'));
+    var op = data.items.filter(function (i) { return i.status === 'open'; }), cnt = { 1: 0, 2: 0, 3: 0, 9: 0 };
+    op.forEach(function (i) { cnt[pri(i)]++; });
+    var sum = el('div', 'cm-sum');
+    [[1, 'すぐ'], [2, '60分以内'], [3, '今日中'], [9, '業者']].forEach(function (x) { if (cnt[x[0]]) sum.appendChild(el('span', '', DOT[x[0]] + ' ' + x[1] + ' ' + cnt[x[0]])); });
+    if (op.length) box.appendChild(sum);
+    box.appendChild(el('p', 'note', '上から順に返します（急ぐもの → 待たせている順）。「コピーしてIGで開く」で貼りつけて送り、戻ったら「返信した」（押し忘れても、IG で返信していれば10分ほどで自動で済みになります）。'));
     var tabs = el('div', 'cm-tabs');
     [['open', '未対応'], ['done', '返信ずみ'], ['hidden', '返さない']].forEach(function (x) {
       var n = data.items.filter(function (i) { return i.status === x[0]; }).length;
@@ -88,7 +102,8 @@
     });
     box.appendChild(tabs);
     var list = el('div', 'cm-list'), its = data.items.filter(function (i) { return i.status === tab; });
-    if (tab === 'open') its = its.slice().sort(function (a, b) { return (a.kind === 'bot') - (b.kind === 'bot') || Date.parse(b.at) - Date.parse(a.at); });
+    // 未対応は 優先（🔴→🟡→🟢→業者）→ 古い順（待たせている人から）
+    if (tab === 'open') its = its.slice().sort(function (a, b) { return pri(a) - pri(b) || Date.parse(a.at) - Date.parse(b.at); });
     its.forEach(function (i) { list.appendChild(card(i)); });
     if (!its.length) list.appendChild(el('div', 'cm-empty', tab === 'open' ? '🎉 未対応のコメントはありません' : 'まだありません'));
     box.appendChild(list);
