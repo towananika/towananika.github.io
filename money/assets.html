@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>預金と投資 — とわなにか</title>
+<title>響資産 — とわなにか</title>
 <script src="../sync.js"></script>
 <style>
   :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#8a8271; --wood:#93704b; --wood-soft:#ece1d0; --sage:#74886d; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#5b7c99; --blue-soft:#dde6ee; --shadow:0 1px 2px rgba(43,41,36,.05),0 16px 40px rgba(43,41,36,.08); }
@@ -59,18 +59,40 @@
   #chart svg { width:100%; height:auto; display:block; }
   #chart text { fill:var(--muted); font-size:10px; }
   .sres { display:grid; gap:4px; } .sres button { text-align:left; white-space:normal; border-radius:10px; }
+  .oa { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px; }
+  .oa a { text-decoration:none; color:var(--text); background:var(--wood-soft); border-radius:12px; padding:10px 6px; text-align:center; }
+  .oa b { display:block; font-size:17px; color:var(--wood); } .oa small { font-size:11px; color:var(--muted); }
+  .mk { display:grid; gap:14px; margin-top:10px; }
+  .mk-h { display:flex; align-items:baseline; gap:8px; }
+  .mk-h b { font-size:15px; } .mk-h small { color:var(--muted); font-size:12px; }
+  .mk-h em { margin-left:auto; font-style:normal; font-size:12px; font-weight:700; padding:1px 8px; border-radius:999px; }
+  .mk-bar { height:10px; border-radius:6px; background:var(--wood-soft); overflow:hidden; margin:6px 0 2px; }
+  .mk-bar i { display:block; height:100%; }
+  .od { display:grid; gap:4px; margin-top:8px; font-size:12px; }
+  .od div { display:grid; grid-template-columns:8.5em 1fr 2.6em; align-items:center; gap:6px; }
+  .od i { height:6px; border-radius:3px; background:var(--wood-soft); overflow:hidden; } .od i b { display:block; height:100%; }
+  .od em { font-style:normal; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+  .od p { margin:2px 0 0; font-size:13px; font-weight:600; }
+  .mk-e { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
 </style>
 </head>
 <body>
 <main>
   <a class="back" href="./">← お金と自由</a>
-  <h1>預金と投資</h1>
-  <p class="lead">いま持っているお金を、種類ごとに入れます。単位はウォン（₩）。金額はこの端末とログインした端末にだけ残り、サイトには載りません。</p>
+  <h1>響資産</h1>
+  <p class="lead">中心はお金の資産。持っているお金を種類ごとに入れます。単位はウォン（₩）。金額はこの端末とログインした端末にだけ残り、サイトには載りません。</p>
 
   <div class="card">
     <div class="sum"><div class="in left" style="grid-column:1/3;background:var(--sage-soft)"><small>合計</small><b id="tot">₩0</b></div></div>
     <div class="stack" id="stack"></div>
     <div class="leg" id="leg"></div>
+  </div>
+
+  <div class="card" id="market">
+    <h2>いま安い？ <small class="note" id="mdate"></small></h2>
+    <div class="mk" id="mk"></div>
+    <p class="note" id="mnote"></p>
+    <p class="note"><a href="../invest/" style="color:var(--wood)">投資の考え方（長期で勝つ）→</a></p>
   </div>
 
   <div class="card" id="gain" hidden>
@@ -91,10 +113,49 @@
   </div>
 
   <div class="card" id="list"></div>
+  <div class="card" id="grow">
+    <h2>成長への投資</h2>
+    <p class="note" style="margin:4px 0 0">お金のほかに、自分を育てることも投資。</p>
+    <div class="oa">
+      <a href="../health/"><b>体</b><small>健康・運動・眠り</small></a>
+      <a href="../study/"><b>知</b><small>学んだこと</small></a>
+      <a href="../grow/"><b>心</b><small>習慣・ふり返り</small></a>
+      <a href="../relations/"><b>関係</b><small>愛と人のつながり</small></a>
+    </div>
+  </div>
   <p class="note" style="text-align:center" id="pnote"></p>
   <p class="note" style="text-align:center">投資は値段が上下します。ここには「いまの金額」を自分で入れ直します。</p>
   <div class="foot"><button id="reset">はじめの形にもどす</button></div>
 </main>
+<script>
+// ── いま安い？（市場の値段。ときどき書き換える。値段は公開の数字だけで、持っている額は入れない）
+(function () {
+  var M = {
+    date: "2026年12月1日",
+    items: [
+      { name: "ビットコイン", now: 60500, high: 126000, highWhen: "2025年10月", unit: "$",
+        odds: [["1年後に今より上", 60], ["3年後に今より上", 70], ["途中で3割下がる", 40, 1]], say: "少し有利。でも上下がとても大きい" },
+      { name: "米国株", sub: "S&P500", now: 7347, high: 7819, highWhen: "2026年10月", unit: "",
+        odds: [["1年後に今より上", 70], ["10年後に今より上", 90]], say: "有利。上下も小さめ" }
+    ],
+    note: "最高値からどれだけ下がったか。安いことと、これから上がることは別です。％は過去の動きからの目安で、約束ではありません（株の％は、米国株が上がった年の割合など）。買うなら一度に全部ではなく、毎月少しずつ。出典：CoinDesk・Yahoo Finance（11月30日〜12月1日）"
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  $("mdate").textContent = M.date;
+  $("mk").innerHTML = M.items.map(function (x) {
+    var d = Math.round((1 - x.now / x.high) * 100);
+    var t = d >= 30 ? ["かなり安い", "var(--blue)", "var(--blue-soft)"] : d >= 10 ? ["安め", "var(--sage)", "var(--sage-soft)"] : d >= 3 ? ["少し下", "var(--wood)", "var(--wood-soft)"] : ["高値の近く", "var(--red)", "var(--red-soft)"];
+    var f = function (v) { return x.unit + v.toLocaleString("en-US"); };
+    return '<div><div class="mk-h"><b>' + x.name + '</b>' + (x.sub ? '<small>' + x.sub + '</small>' : '') +
+      '<em style="color:' + t[1] + ';background:' + t[2] + '">' + t[0] + '　−' + d + '%</em></div>' +
+      '<div class="mk-bar"><i style="width:' + d + '%;background:' + t[1] + '"></i></div>' +
+      '<div class="mk-e"><span>いま ' + f(x.now) + '</span><span>最高 ' + f(x.high) + '（' + x.highWhen + '）</span></div>' +
+      '<div class="od">' + x.odds.map(function (o) { return '<div><span>' + o[0] + '</span><i><b style="width:' + o[1] + '%;background:' + (o[2] ? 'var(--red)' : 'var(--sage)') + '"></b></i><em>' + o[1] + '%</em></div>'; }).join("") +
+      '<p>→ ' + x.say + '</p></div></div>';
+  }).join("");
+  $("mnote").textContent = M.note;
+})();
+</script>
 <script>
 (function () {
   var KEY = "hibiki-assets-v1";
