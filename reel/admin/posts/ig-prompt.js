@@ -8,6 +8,11 @@
 //   → ひと目で意味が分かる1つの絵と、スマホの小さな表示でも読める短い見出し。友だちに送りたくなる「あるある」の一場面
 // - オリジナルが優遇される → 素材っぽい 3D クリップアートを避け、写真のような質感の一点もの
 // - 質問のキャプションはコメントが増える（Metricool）→ 質問はキャプション・コメント側に。画像の文字は見出しとサブだけ
+// 2026-12-01 追加（核心だけを伝える）
+// - 1枚で言うことは1つ。見出しは投稿文の核心の一文だけ（ig-core.json で日ごとに選ぶ）。サブの行は入れない
+// - 見出しは 3〜12語ほど、画面の上 1/3 に大きく。スマホの一覧（約1/4の大きさ）でも読める太さとコントラスト
+// - 描く物は、その一文をそのまま絵にした物1つ。文の他の話題（質問・前置き）は絵にしない
+// - 「わかる」と思って友だちに送りたくなる、あるあるの一言 ＋ それを指す物1つ、が送られる・保存される形（Buffer / Sprout Social 2026）
 // ロゴは必ず入れる。生成ツールは名前だけでは描けないので、形を言葉で指定し、ロゴ画像（/reel/img/reel-logo-white.png）を添付してもらう。
 export const LOGO = 'REQUIRED: include the official REEL logo, small, in white thin lines only (no fill, no glow, no gradient): a stacked logo with a line-drawn "R" mark on top — a vertical stem, a right-pointing play-button triangle as the bowl, and a separate diagonal leg — and below it the word "REEL" drawn in the same thin white lines. The attached REEL logo image is the official logo: place it exactly as is, do not redraw or restyle it.';
 const PALETTE = 'Background deep navy #071326 fading to near-black #02040A, mid tones #0B1F3D / #0E2A50, single accent REEL Blue #1F6BFF, soft glow #5FA8FF used sparingly, brightest points icy #DCEBFF.';
@@ -16,9 +21,17 @@ function paragraphs(text) {
   return String(text || '').replace(/\r\n?/g, '\n').split(/\n\s*\n/).map((p) => p.split('\n').map((l) => l.trim()).filter(Boolean)).filter((p) => p.length);
 }
 
-// 見出し：最初の段落の、最初の文が終わる行まで。サブ：2段落目が短ければ。質問やハッシュタグは画像に入れない。
-export function igText(en) {
+// 文に分ける（改行の位置に左右されない）。ハッシュタグの行は除く
+export const sentences = (t) => (String(t || '').split('\n').filter((l) => !/^\s*#/.test(l)).join(' ').replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]+["”]?(?=\s|$)|[^.!?]+$/g) || []).map((s) => s.trim()).filter(Boolean);
+
+// core: ig-core.json の1日分 { sentence: [番号, ...] }。あれば、その文だけを見出しにする（核心だけ）
+export function igText(en, core) {
   const ps = paragraphs(en).filter((p) => !/^#/.test(p[0]));
+  if (core?.sentence?.length) {
+    const all = sentences(en), headline = core.sentence.map((i) => all[i]).filter(Boolean).map((l) => l.toUpperCase());
+    if (headline.length) return { headline, sub: '', core: true };
+  }
+  // 核心が無い日：最初の段落の、最初の文が終わる行まで。サブ：2段落目が短ければ。質問やハッシュタグは画像に入れない。
   if (!ps.length) return { headline: [], sub: '' };
   // 最初の段落を、文が終わる行まで（最大3行）。文の途中で切らない。
   const first = ps[0], lines = [];
@@ -30,25 +43,29 @@ export function igText(en) {
   return { headline, sub };
 }
 
-export function igPrompt(en, concept = '') {
-  const { headline, sub } = igText(en);
+export function igPrompt(en, concept = '', core = null) {
+  const { headline, sub: sub0, core: hasCore } = igText(en, core);
+  const sub = hasCore ? '' : sub0;
+  if (core?.visual) concept = core.visual;
   const hero = concept
     ? `Vertical cinematic still life: ${concept}, standing on a matte dark navy surface, thin #1F6BFF glow around its edges, faint reflection on the floor, floating dust particles in the dark.`
     : 'Vertical cinematic still life: ONE glass-and-light object that works as a quiet visual metaphor for the headline, standing on a matte dark navy surface, thin #1F6BFF glow around its edges, faint reflection on the floor.';
-  const head = headline.length ? ` Headline text at top-left, exactly: "${headline.join(' / ')}"${headline.length > 1 ? ' (line breaks where marked with /)' : ''}, large bold white condensed uppercase sans-serif.` : '';
+  const head = headline.length ? ` Headline text at top-left, exactly: "${headline.join(' / ')}"${headline.length > 1 ? ' (line breaks where marked with /)' : ''}, large bold white condensed uppercase sans-serif, filling about the top third of the frame, clearly readable at a glance.` : '';
   const subline = sub ? ` Smaller sub line under it, regular weight, exactly: "${sub}".` : '';
-  return `Instagram feed post, 4:5 vertical, 1080x1350. Goal: a scroll-stopping, share-worthy image that people want to send to a friend and save — one instantly readable idea, readable even as a small phone thumbnail. REEL brand look: dark cinematic, monochrome blue only. ${PALETTE} Light film grain, gentle vignette, shallow depth of field. ${hero} Make the object large and clearly lit (about 35–45% of the frame, right of center or lower center), with strong contrast between the glowing blue light and the deep navy dark so it reads at a glance; keep the rest calm with generous negative space, especially behind the headline. It should look like an original editorial photograph of a real crafted object, not stock 3D clip art. No people, no screens, no UI, no clutter.${head}${subline} Keep the headline, sub line and logo inside the centered 3:4 safe area (at least 8% margin from the left and right edges) so the profile grid crop never cuts them; high legibility, no thin fonts, no text over the bright object. Bottom-right corner (inside the safe area), on a calm dark area: ${LOGO} Apart from the logo, the headline and sub line are the only text; no hashtags, no warm colors, no orange, no red, no green, no purple, no neon cyan, no extra text, no watermarks. --ar 4:5`;
+  const one = headline.length ? ` ONE MESSAGE ONLY: the whole image says just the headline below, nothing else. The object is a direct, literal visual of that one sentence ("${headline.join(' ')}"); do not illustrate any other idea, question or detail.` : '';
+  return `Instagram feed post, 4:5 vertical, 1080x1350. Goal: a scroll-stopping, share-worthy image that people want to send to a friend and save — one relatable idea understood in half a second, readable even as a small phone thumbnail.${one} REEL brand look: dark cinematic, monochrome blue only. ${PALETTE} Light film grain, gentle vignette, shallow depth of field. ${hero} Make the object large and clearly lit (about 35–45% of the frame, right of center or lower center), with strong contrast between the glowing blue light and the deep navy dark so it reads at a glance; keep the rest calm with generous negative space, especially behind the headline. It should look like an original editorial photograph of a real crafted object, not stock 3D clip art. No people, no screens, no UI, no clutter.${head}${subline} Keep the ${sub ? 'headline, sub line and logo' : 'headline and logo'} inside the centered 3:4 safe area (at least 8% margin from the left and right edges) so the profile grid crop never cuts them; high legibility, no thin fonts, no text over the bright object. Bottom-right corner (inside the safe area), on a calm dark area: ${LOGO} Apart from the logo, the ${sub ? 'headline and sub line are' : 'headline is'} the only text; no hashtags, no warm colors, no orange, no red, no green, no purple, no neon cyan, no extra text, no watermarks. --ar 4:5`;
 }
 
 // ストーリーズ用（9:16、1080x1920）。フィードと同じ物・同じ色で、縦に広く。
 // - 上下約250pxは IG の表示（プロフィール・返信欄）に隠れるので、文字とロゴを置かない（Buffer）
 // - 文字は見出しの1行目だけを大きく。下の中央は、リンクや質問のスタンプを貼る空き場所として暗く残す
 // - 最初の1秒で分かる、明るい物1つと暗い余白。フィードと並べて同じ日の投稿だと分かる見た目
-export function storyPrompt(en, concept = '') {
-  const { headline } = igText(en);
-  const line = headline.slice(0, 2).join(' / ');
+export function storyPrompt(en, concept = '', core = null) {
+  const { headline, core: hasCore } = igText(en, core);
+  if (core?.visual) concept = core.visual;
+  const line = (hasCore ? headline : headline.slice(0, 2)).join(' / ');
   const hero = concept
     ? `the same hero object as the feed post: ${concept}, floating slightly above a matte dark navy surface in the upper-middle of the frame, thin #1F6BFF rim glow, faint reflection below`
     : 'ONE glass-and-light object that works as a quiet visual metaphor for the headline, in the upper-middle of the frame, thin #1F6BFF rim glow';
-  return `Instagram Story image, 9:16 vertical, 1080x1920. Goal: understood within one second while tapping through Stories, and matching that day's REEL feed post. REEL brand look: dark cinematic, monochrome blue only. ${PALETTE} Light film grain, soft vignette. Show ${hero}; large, bright and clearly lit against deep navy darkness. No people, no screens, no UI, no clutter, original editorial-photo feel, not stock 3D clip art.${line ? ` Headline text in the upper third (below the top 250px), left-aligned with at least 8% side margins, exactly: "${line}"${line.includes('/') ? ' (line break where marked with /)' : ''}, large bold white condensed uppercase sans-serif, high legibility.` : ''} Keep the top 250px and bottom 250px free of any text or logo (Instagram UI covers them). Leave the lower-middle area (roughly 55–80% of the height) calm, dark and empty, reserved for a link or question sticker added later. Bottom-right, just above the bottom 250px, on a calm dark area: ${LOGO} Apart from the logo, the headline is the only text; no hashtags, no warm colors, no orange, no red, no green, no purple, no neon cyan, no extra text, no watermarks. --ar 9:16`;
+  return `Instagram Story image, 9:16 vertical, 1080x1920. Goal: understood within one second while tapping through Stories, and matching that day's REEL feed post. ONE MESSAGE ONLY: the image says just the headline, and the object is a direct visual of that one sentence. REEL brand look: dark cinematic, monochrome blue only. ${PALETTE} Light film grain, soft vignette. Show ${hero}; large, bright and clearly lit against deep navy darkness. No people, no screens, no UI, no clutter, original editorial-photo feel, not stock 3D clip art.${line ? ` Headline text in the upper third (below the top 250px), left-aligned with at least 8% side margins, exactly: "${line}"${line.includes('/') ? ' (line break where marked with /)' : ''}, large bold white condensed uppercase sans-serif, high legibility.` : ''} Keep the top 250px and bottom 250px free of any text or logo (Instagram UI covers them). Leave the lower-middle area (roughly 55–80% of the height) calm, dark and empty, reserved for a link or question sticker added later. Bottom-right, just above the bottom 250px, on a calm dark area: ${LOGO} Apart from the logo, the headline is the only text; no hashtags, no warm colors, no orange, no red, no green, no purple, no neon cyan, no extra text, no watermarks. --ar 9:16`;
 }
