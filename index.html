@@ -312,6 +312,27 @@
   .bkkpi:hover{ color:var(--ink); }
   .bkkpil{ color:var(--wood); }
 
+  .ownp{max-width:1040px;margin:0 auto;padding:12px 0 36px;}
+  .ownp h2{margin:0 0 4px;font-size:20px;} .ownp h3{margin:0;font-size:16px;}
+  .ownbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:center;}
+  .ownbar button{font:inherit;font-size:13px;padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--muted);cursor:pointer;}
+  .ownbar button[aria-pressed="true"]{color:var(--ink);border-color:var(--ink);font-weight:700;}
+  .owntotal{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px;font-size:13px;color:var(--muted);}
+  .owntotal span{padding:6px 10px;border:1px solid var(--line);border-radius:9px;}
+  .owncard{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 14px;border-left:5px solid var(--chc,var(--wood));}
+  .ownhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between;}
+  .ownnums{font-size:13px;color:var(--muted);} .ownnums b{color:var(--ink);font-size:15px;}
+  .ownbarp{height:6px;border-radius:3px;background:var(--line);margin:8px 0 10px;overflow:hidden;} .ownbarp i{display:block;height:100%;background:#2e9d5b;}
+  .ownmiss{margin:0 0 10px;font-size:13px;} .ownmiss b{color:#c0392b;} .ownmiss span{display:inline-block;margin:2px 6px 2px 0;padding:2px 8px;border-radius:8px;background:rgba(192,57,43,.1);color:#c0392b;}
+  .ownscroll{overflow-x:auto;} .owntbl{border-collapse:collapse;font-size:12.5px;width:100%;}
+  .owntbl th,.owntbl td{padding:4px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;}
+  .owntbl th:first-child{text-align:left;position:sticky;left:0;background:var(--bg);font-weight:600;}
+  .owntbl th[data-today="true"]{color:#c0392b;}
+  .ownc{display:inline-block;min-width:44px;padding:2px 6px;border-radius:7px;font-size:12px;}
+  .ownc[data-s="sched"]{background:rgba(46,157,91,.16);color:#1f7a44;} .ownc[data-s="done"]{background:rgba(46,157,91,.32);color:#14532d;}
+  .ownc[data-s="late"]{background:rgba(192,57,43,.18);color:#c0392b;font-weight:700;} .ownc[data-s="todo"]{background:rgba(212,172,13,.2);color:#8a6d00;}
+  .ownc[data-s="none"],.ownc[data-s="hol"]{color:var(--muted);opacity:.6;}
+  .ownlegend{font-size:12px;color:var(--muted);margin:0 0 14px;}
   .manage{max-width:960px;margin:0 auto;padding:12px 0 36px;}
   .manage h2{margin:0 0 6px;font-size:23px;}
   .managebar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0;}
@@ -4843,6 +4864,7 @@
         if (o && o.links) { bkSeenServer = true; if (!pcAutoDone && pcAutoUrl() > 0) bkChanged = true; }
         if (bkChanged && (tab === "likes" || tab === "follow") && !/^#\//.test(location.hash)) { var ty = window.scrollY; renderLikes(); window.scrollTo(0, ty); }
         if (bkChanged && tab === "prep" && filter === "ret" && retDoc && !retBookBusy) { var ry = window.scrollY; route(); window.scrollTo(0,ry); }
+        if (bkChanged && tab === "owner" && !/^#\//.test(location.hash)) { var oy = window.scrollY; renderOwner(); window.scrollTo(0, oy); }
         if (bkChanged && tab === "book" && !/^#\//.test(location.hash)) {
           var w = document.getElementById("bkWrap"), sx = w ? w.scrollLeft : 0, sy = window.scrollY;
           renderBook();
@@ -5613,7 +5635,7 @@
       body: method === "GET" ? undefined : JSON.stringify(body || {}),
     }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; }); });
   }
-  function authAfterChange() { if (!(authUser() && authUser().admin)) { authUsers = null; authCodes = {}; if (tab === "manage") { tab = "today"; route(); } } yuDoc = null; yuState = ""; mtDoc = null; mtState = ""; retDoc = null; retState = ""; retBookReady = false; retBookMsg = ""; renderLang(); renderNav(); if (tab === "prep" || tab === "reel") route(); if (reelEditor) reelEditor.authChanged(); }
+  function authAfterChange() { if (!(authUser() && authUser().admin)) { authUsers = null; authCodes = {}; if (tab === "manage") { tab = "today"; route(); } } yuDoc = null; yuState = ""; mtDoc = null; mtState = ""; retDoc = null; retState = ""; retBookReady = false; retBookMsg = ""; renderLang(); renderNav(); if (tab === "prep" || tab === "reel" || tab === "owner") route(); if (reelEditor) reelEditor.authChanged(); }
   function authSignedOut() { authState = null; authSave(); authUsers = null; authAfterChange(); }
   function authRenew(force) {
     if (!authState) return Promise.resolve();
@@ -5699,6 +5721,80 @@
         (cd ? '<div class="authcode"><code>' + esc(cd.code) + '</code><span>' + esc(t("authIssued")) + '</span></div>' : '');
     }).join("") || '<p class="empty">' + esc(t("mgEmpty")) + '</p>';
   }
+  // オーナー管理画面（2026-12-01 remitech: オーナーにはオーナー管理画面を別途つくる。投稿管理＝各プロジェクトの予約状況を見やすく）
+  var ownRange = "ahead";
+  function renderOwner() {
+    chansEl.hidden = true;
+    var u = authUser();
+    if (!(u && u.owner)) { view.innerHTML = '<section class="ownp"><h2>オーナー管理</h2><p class="tiny">オーナーとしてログインすると見られます。</p></section>'; return; }
+    if (!schedule || !bookRows) { view.innerHTML = '<p class="empty">' + esc(t("loading")) + '</p>'; return; }
+    var now = new Date(), days = [], from = ownRange === "past" ? -7 : 0, to = ownRange === "past" ? 0 : 7, i;
+    for (i = from; i <= to; i++) days.push(new Date(now.getFullYear(), now.getMonth(), now.getDate() + i));
+    var today = ymd(now), all = { booked: 0, todo: 0, late: 0 };
+    function rowPlats(r) { return r.platforms || [r.platform || "X"]; }
+    function isStory(x) { return /stor|ストーリー|스토리/i.test((x.label || "") + " " + (x.type || "")); }
+    function slotsOf(g, r, k) {
+      return rowPlats(r).map(function (pf) {
+        var cand = (schedule.slots || []).filter(function (x) { return slotCh(x) === g.channel && x.date === k && (x.platform || "X") === pf && x.time === r.time; });
+        if (cand.length > 1) cand = cand.filter(function (x) { return r.kind === "story" ? isStory(x) : !isStory(x); });
+        else if (cand.length === 1 && r.kind === "story" && !isStory(cand[0])) cand = [];
+        else if (cand.length === 1 && r.kind !== "story" && isStory(cand[0]) && pf === "IG" && (g.rows || []).some(function (o) { return o !== r && o.kind === "story" && o.time === r.time; })) cand = [];
+        return cand[0] || null;
+      }).filter(Boolean);
+    }
+    var cards = (bookRows.groups || []).map(function (g) {
+      var c = chanOf(g.channel) || { name: g.channel, color: "var(--wood)" };
+      var n = { booked: 0, todo: 0, late: 0 }, miss = [];
+      var rows = (g.rows || []).filter(function (r) { return !r.reply && !r.check && !r.legacy; });
+      var trs = rows.map(function (r) {
+        var cells = days.map(function (d) {
+          var k = ymd(d), st = "none", txt = "–";
+          if (bkIsHol(k)) { st = "hol"; txt = "休"; }
+          else if (rowPlats(r).map(function (pf) { return bkRetWeekendBlocked(g.channel, pf, k); }).filter(Boolean)[0]) { st = "none"; }
+          else {
+            var sls = slotsOf(g, r, k);
+            if (!sls.length && bkRowPlanned(r, k)) { st = "todo"; }
+            else if (sls.length) {
+              var hh = r.time.split(":"), when = new Date(d.getFullYear(), d.getMonth(), d.getDate(), +hh[0], +hh[1]);
+              var ss = sls.map(function (x) { return slotState(x, when, now); });
+              st = ss.every(function (x) { return x === "skip"; }) ? "none"
+                : ss.every(function (x) { return x === "done" || x === "skip"; }) ? "done"
+                : ss.every(function (x) { return x === "sched" || x === "done" || x === "skip"; }) ? "sched"
+                : ss.indexOf("late") >= 0 ? "late" : "todo";
+            }
+          }
+          if (st === "todo" && k < today) st = "late";
+          if (st === "done" || st === "sched") { n.booked++; txt = st === "done" ? "投稿済" : "予約済"; }
+          else if (st === "late") { n.late++; txt = "遅れ"; }
+          else if (st === "todo") { n.todo++; txt = "未予約"; }
+          if (st === "todo" || st === "late") miss.push((d.getMonth() + 1) + "/" + d.getDate() + " " + r.time + " " + r.label);
+          return '<td><span class="ownc" data-s="' + st + '">' + txt + '</span></td>';
+        }).join("");
+        return '<tr><th scope="row">' + esc((rowPlats(r).join('/') + ' ' + r.label) + " " + r.time) + '</th>' + cells + '</tr>';
+      }).join("");
+      all.booked += n.booked; all.todo += n.todo; all.late += n.late;
+      var tot = n.booked + n.todo + n.late, pct = tot ? Math.round(n.booked / tot * 100) : 0;
+      var head = '<tr><th></th>' + days.map(function (d) { var k = ymd(d); return '<th data-today="' + (k === today) + '">' + (d.getMonth() + 1) + '/' + d.getDate() + '(' + DOW.ja[d.getDay()] + ')</th>'; }).join("") + '</tr>';
+      return '<section class="owncard" style="--chc:' + esc(c.color || "var(--wood)") + '"><div class="ownhead"><h3>' + esc(c.name) + '</h3>' +
+        '<span class="ownnums">予約できた <b>' + n.booked + '</b> / ' + tot + '　未予約 <b>' + n.todo + '</b>　遅れ <b>' + n.late + '</b></span></div>' +
+        '<div class="ownbarp"><i style="width:' + pct + '%"></i></div>' +
+        (miss.length ? '<p class="ownmiss"><b>まだの予約</b> ' + miss.slice(0, 10).map(function (m) { return '<span>' + esc(m) + '</span>'; }).join("") + (miss.length > 10 ? ' ほか' + (miss.length - 10) + '件' : '') + '</p>' : '<p class="ownmiss">この期間の予約は全部できています</p>') +
+        '<div class="ownscroll"><table class="owntbl">' + head + trs + '</table></div></section>';
+    }).join("");
+    view.innerHTML = '<section class="ownp"><h2>オーナー管理</h2><p class="tiny">投稿管理：各プロジェクトの予約状況（予約タブと同じデータ）</p>' +
+      '<div class="ownbar"><button data-own="ahead" aria-pressed="' + (ownRange === "ahead") + '">これから7日</button><button data-own="past" aria-pressed="' + (ownRange === "past") + '">過去7日</button>' +
+      '<button data-own="refresh">更新</button></div>' +
+      '<div class="owntotal"><span>予約できた <b>' + all.booked + '</b></span><span>未予約 <b>' + all.todo + '</b></span><span>遅れ <b>' + all.late + '</b></span></div>' +
+      '<p class="ownlegend">予約済・投稿済＝できた　未予約＝まだ　遅れ＝時刻を過ぎても予約なし　–＝この日は投稿なし　休＝休日</p>' + cards + '</section>';
+  }
+  view.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-own]");
+    if (!b || tab !== "owner") return;
+    var v = b.getAttribute("data-own");
+    if (v === "refresh") { bookPull(true); return; }
+    ownRange = v; renderOwner();
+  });
+
   function renderManage() {
     chansEl.hidden = true;
     if (!(authUser() && authUser().admin)) { authUsers = null; authCodes = {}; view.innerHTML = ''; return; }
@@ -7776,8 +7872,8 @@
   view.addEventListener("click", function (e) { if (e.target.closest("#reelLogin")) authOpen(); });
 
   // タブごとの URL（2026-11-30 remitech「各タブごとに下位のページに移動」）: #tab=book など。/yoyaku/ などのフォルダは中でここへ飛ばす
-  var TAB_SLUGS = { today:"today", ov:"overview", book:"yoyaku", prep:"junbi", kpi:"kpi", likes:"task", import:"import", manage:"manage", strat:"strategy", guide:"guide" };
-  var SLUG_TAB = { today:"today", overview:"overview", yoyaku:"book", book:"book", junbi:"prep", prep:"prep", kpi:"kpi", task:"likes", tasks:"likes", likes:"likes", import:"import", manage:"manage", strategy:"strat", strat:"strat", guide:"guide" };
+  var TAB_SLUGS = { today:"today", ov:"overview", book:"yoyaku", prep:"junbi", kpi:"kpi", likes:"task", import:"import", manage:"manage", owner:"owner", strat:"strategy", guide:"guide" };
+  var SLUG_TAB = { today:"today", overview:"overview", yoyaku:"book", book:"book", junbi:"prep", prep:"prep", kpi:"kpi", task:"likes", tasks:"likes", likes:"likes", import:"import", manage:"manage", owner:"owner", strategy:"strat", strat:"strat", guide:"guide" };
   SLUG_TAB.overview = "ov";
   function tabHash(tb) { var k = tb === "prep2" ? "prep" : tb === "dash" ? "book" : (tb === "follow" || tb === "tg") ? "likes" : tb; return TAB_SLUGS[k] ? "#tab=" + TAB_SLUGS[k] : ""; }
   function tabFromHash() { var m = location.hash.match(/^#tab=([a-z]+)$/); return m ? (SLUG_TAB[m[1]] || null) : null; }
@@ -7800,6 +7896,7 @@
       '<button class="navhot" data-tab="likes" aria-pressed="' + (tab === "likes") + '">' + esc(t("navLikes")) + '</button>' +
       '<button data-tab="import" aria-pressed="' + (tab === "import") + '">' + esc(t("navImport")) + '</button>' +
       ((authUser() && authUser().admin) ? '<button data-tab="manage" aria-pressed="' + (tab === "manage") + '">' + esc(t("navManage")) + '</button>' : "") +
+      ((authUser() && authUser().owner) ? '<button data-tab="owner" aria-pressed="' + (tab === "owner") + '">オーナー</button>' : "") +
       '<button data-tab="strat" aria-pressed="' + (tab === "strat") + '">' + esc(t("navStrat")) + '</button>' +
       '<button data-tab="guide" aria-pressed="' + (tab === "guide") + '">' + esc(t("navGuide")) + '</button>';
     var tip = document.getElementById("navtip");
@@ -7895,6 +7992,7 @@
     var p = id && posts.filter(function (x) { return x.id === id; })[0];
     if (p) { renderPost(p); window.scrollTo(0, 0); return; }
     if (tab === "manage") { if (!(authUser() && authUser().admin)) { tab = "today"; renderNav(); renderToday(); return; } renderManage(); authLoadUsers(); return; }
+    if (tab === "owner") { renderOwner(); if (authUser() && authUser().owner) bookPull(true); return; }
     if (tab === "today") { renderToday(); return; }
     if (tab === "dash") { tab = "book"; renderNav(); syncWide(); renderBook(); bookPull(true); return; }
     if (tab === "kpi") { renderKpi(); return; }
