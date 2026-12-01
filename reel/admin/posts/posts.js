@@ -190,7 +190,9 @@ $('list').addEventListener('change', (e) => {
 });
 document.querySelector('.tabs').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-sns]'); if (!b) return;
-  sns = b.dataset.sns; try { localStorage.setItem(STORE + '-sns', sns); } catch {} render();
+  sns = b.dataset.sns; try { localStorage.setItem(STORE + '-sns', sns); } catch {}
+  // チャンネルを替えたら、そのチャンネルでまだ予約していない最初の1件から
+  sel = ''; peek = ''; history.replaceState(null, '', location.pathname + location.search); render();
 });
 $('month').addEventListener('change', render);
 // カレンダー・前後の日：選んだ1日だけ描きなおす
