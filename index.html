@@ -5651,7 +5651,9 @@
     return users.map(function (x) {
       var cd = authCodes[x.id], disabled = manageBusy ? ' disabled' : '';
       return '<div class="authuser" data-suspended="' + !!x.suspended + '"><span><b>' + esc(x.id) + '</b><i>' + esc(String(x.created || "").slice(0, 10)) + ' · ' + esc(t(x.suspended ? "mgSuspended" : "mgActive")) + '</i></span>' +
-        (x.admin ? '<b class="authrole">' + esc(t("authAdmin")) + '</b>' :
+        (x.superAdmin ? '<b class="authrole">統合管理者</b>' : '') +
+        (authUser() && authUser().owner && !x.owner ? '<button class="authmini" data-super="' + esc(x.id) + '"' + disabled + '>' + (x.superAdmin ? "統合管理者を外す" : "統合管理者にする") + '</button>' : '') +
+        (x.admin ? (x.superAdmin ? '' : '<b class="authrole">' + esc(t("authAdmin")) + '</b>') :
           '<span class="authseg"><button data-role="' + esc(x.id) + '" data-v="0" aria-pressed="' + !x.member + '"' + disabled + '>' + esc(t("authRoleGen")) + '</button>' +
           '<button data-role="' + esc(x.id) + '" data-v="1" aria-pressed="' + !!x.member + '"' + disabled + '>' + esc(t("authRoleStaff")) + '</button></span>' +
           '<button class="authmini" data-manage-op="suspend" data-id="' + esc(x.id) + '"' + disabled + '>' + esc(t(x.suspended ? "mgResume" : "mgSuspend")) + '</button>' +
@@ -5719,6 +5721,13 @@
   view.addEventListener("click", function (e) {
     if (tab !== "manage" || !(authUser() && authUser().admin) || manageBusy) return;
     if (e.target.closest("#manageRefresh")) { authLoadUsers(); return; }
+    var sb = e.target.closest("[data-super]");
+    if (sb) {   // 統合管理者（全サイトの管理者）。オーナーだけ
+      var sx = (authUsers || []).filter(function (u) { return u.id === sb.getAttribute("data-super"); })[0];
+      if (!sx || !window.confirm(sx.id + " を" + (sx.superAdmin ? "統合管理者から外しますか？" : "統合管理者（全サイトの管理者）にしますか？"))) return;
+      manageAction("superadmin", { id: sx.id, superAdmin: !sx.superAdmin });
+      return;
+    }
     var b = e.target.closest("[data-role], [data-issue], [data-del], [data-manage-op]");
     if (!b) return;
     var id = b.getAttribute("data-role") || b.getAttribute("data-issue") || b.getAttribute("data-del") || b.getAttribute("data-id");
