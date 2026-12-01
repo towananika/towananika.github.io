@@ -15,17 +15,18 @@ header{display:flex;align-items:center;gap:9px;min-height:35px}header a{font-siz
 .meters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.m{background:var(--soft);border-radius:8px;padding:8px}.m b{display:block;font-size:16px}.m small{font-size:11px;color:var(--muted)}
 .dots{letter-spacing:2px;color:var(--on)}.note{font-size:12px;color:var(--muted)}
 .row{display:flex;align-items:center;gap:6px;margin:6px 0;font-size:13px}.row>span{width:6.8em;flex:none;font-size:12px;white-space:nowrap}.row button{flex:1;padding:7px 0;font:inherit;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink)}.row button.on{background:var(--on);color:#fff;border-color:var(--on)}.row input{width:5em;font:inherit;padding:6px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink)}
-.rank{padding-left:1.4em;margin:6px 0;font-size:13px}.rank li{margin:4px 0}.rank button{font:inherit;border:0;background:none;color:var(--on);padding:0;text-decoration:underline;cursor:pointer}
+.rank{padding-left:1.4em;margin:6px 0;font-size:14px}.rank li{margin:8px 0}.rank small{display:block;font-size:12px;color:var(--muted)}.steps{padding-left:1.4em;margin:4px 0;font-size:14px}.steps li{margin:6px 0}.maph{font-size:16px;margin:20px 0 2px}.rank button{font:inherit;border:0;background:none;color:var(--on);padding:0;text-decoration:underline;cursor:pointer}
 details{font-size:12px;color:var(--muted);margin-top:12px}summary{cursor:pointer}a{color:var(--on)}ul.src{padding-left:1.2em}
 </style></head><body><main>
 <header><a href="./" aria-label="戻る">‹</a><h1>首都圏の暮らしマップ</h1><span class="sub">66地域</span></header>
-<div class="tabs" id="tabs"></div>
+<section class="card how"><h2>使い方</h2><ol class="steps"><li><b>下の「おすすめ5」を見る</b>。ソウルから遠さのわりに安くて、人が増えている所です。</li><li><b>気になる所に行ってみる</b>。日当たり・人の元気・夜の明るさを見る。</li><li><b>地図でその地域をタップして、感じを3段階でつける</b>。おすすめの順位があなた向けに変わります。</li></ol></section>
+<section class="card"><h2>おすすめ5</h2><ol class="rank" id="rank"></ol><p class="note">名前を押すと、くわしい数字と「感じ」をつける所が出ます。</p></section>
+<h2 class="maph">地図で見る</h2><p class="note">上のボタンで色の意味が変わります。緑ほどよい。</p><div class="tabs" id="tabs"></div>
 <p class="why" id="why"></p>
 <div class="map"><div class="blocks" id="blocks"></div></div>
 <div class="legend"><span style="background:#bf5b58"></span><span style="background:#e5a17a"></span><span style="background:#e7d9aa"></span><span style="background:#a7cba8"></span><span style="background:#4e9068"></span></div>
 <div class="labels"><span id="lo"></span><span>灰色：データなし</span><span id="hi"></span></div>
 <section class="card" id="detail"><h2>地域をタップ</h2><p class="note">数字と、行って感じたこと（日当たり・人の元気・夜の明るさ）を合わせて見ます。</p></section>
-<section class="card"><h2>いまのおすすめ5</h2><ol class="rank" id="rank"></ol><p class="note">データ（距離のわりの安さ・人の元気）と、あなたの感じ（つけた地域だけ）の平均。感じをつけるほど自分向けになります。</p></section>
 <section class="card"><h2>☀️ 日当たりは自分の目で</h2><p class="note">日当たりは同じ区の中でも建物ごとに大きく違うので、地域の数字では出せません。見に行くときはここを見ます（一般的な目安）。</p><ul class="rank"><li>窓が南向きか（南東・南西もよい）</li><li>前の建物・山との間があいているか（低い階ほど影に入りやすい）</li><li>山や丘の北側の斜面、谷の底は暗くなりやすい</li><li>冬の昼（11〜14時）に行って、部屋に日が入るか見る</li><li>夜に歩いて、街灯・お店の明かり・人通りを見る</li></ul></section>
 <details><summary>数字の根拠と計算のしかた</summary>
 <ul class="src">
@@ -85,7 +86,7 @@ function render(){
 }
 function rank(){var all=[];Object.keys(positions).forEach(function(sd){positions[sd].forEach(function(lb){var n=sd+' '+lb,v=level('best',n);if(v!=null)all.push([n,v])})});
  all.sort(function(a,b){return b[1]-a[1]||((D[a[0]].car||99)-(D[b[0]].car||99))});var ol=document.getElementById('rank');ol.textContent='';
- all.slice(0,5).forEach(function(x){var li=document.createElement('li'),b=document.createElement('button'),d=D[x[0]];b.type='button';b.textContent=x[0].replace(/^\S+ /,'');b.onclick=function(){selected=x[0];render();document.getElementById('detail').scrollIntoView({behavior:'smooth'})};li.append(b,document.createTextNode('（'+x[0].split(' ')[0].replace('特別市','').replace('広域市','')+'）車'+(d.car!=null?d.car+'分':'—')+' · '+(d.p84?man(d.p84):'—')+(d.cp!=null?' · 標準より'+(d.cp<0?Math.abs(d.cp)+'%安い':d.cp+'%高い'):'')));ol.append(li)})}
+ all.slice(0,5).forEach(function(x){var li=document.createElement('li'),b=document.createElement('button'),d=D[x[0]];b.type='button';b.textContent=x[0].replace(/^\S+ /,'');b.onclick=function(){selected=x[0];render();document.getElementById('detail').scrollIntoView({behavior:'smooth'})};var why=[];if(d.car!=null)why.push('車'+d.car+'分');if(d.cp!=null)why.push(d.cp<0?'遠さのわりに'+Math.abs(d.cp)+'%安い':'少し割高');if(d.g5!=null)why.push(d.g5>=3?'人が増えている（+'+d.g5+'%）':d.g5>-2?'人は横ばい':'人は減り気味');if(d.age!=null&&d.age<44)why.push('若い街');var fs=feelSum(feel[x[0]]);if(fs)why.push('あなたの感じ '+fs+'/9');var sm=document.createElement('small');sm.textContent=(d.p84?'84㎡ '+man(d.p84)+(d.est?'（推定）':'')+' · ':'')+why.join(' · ');li.append(b,document.createTextNode('（'+x[0].split(' ')[0].replace('特別市','').replace('広域市','')+'）'),sm);ol.append(li)})}
 function detail(){var box=document.getElementById('detail');if(!selected)return;var d=D[selected]||{},f=feel[selected]||{};box.textContent='';
  var h=document.createElement('h2');h.textContent=selected.replace(' ','　');box.append(h);
  var g=document.createElement('div');g.className='meters';
