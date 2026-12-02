@@ -170,7 +170,47 @@
           ] }
       ] },
       { id: 'b1g', title: '中級文法', titleT: 'Intermediate grammar', credits: 3, soon: true },
-      { id: 'b1rd', title: '読解 I（会話と記事）', titleT: 'Reading I (dialogues and articles)', credits: 3, soon: true },
+      { id: 'b1ge', title: '教養英語 I（文化・科学・社会）', titleT: 'General studies in English I (culture, science, society)', credits: 3, units: [
+        { id: 'ge1', title: '文化：アメリカのチップ', titleT: 'Culture: tipping in America', icon: '🍽️', kind: 'read',
+          text: 'In the United States, people usually leave a tip when they eat at a restaurant. A tip is extra money for the server, often 15 to 20 percent of the bill. Many servers earn a low hourly wage, so tips are an important part of their income. Tipping is also common for taxi drivers and hair stylists. However, you do not usually tip at a fast-food restaurant, where you order at the counter. Visitors from countries without tipping often find this custom confusing at first.',
+          gloss: [
+            ['tip', 'チップ', 3, 'extra money you give for good service'], ['server', '給仕係', 2, 'a person who brings your food in a restaurant'],
+            ['bill', '勘定書', 3, 'a paper that shows how much you must pay'], ['hourly', '1時間あたりの', 2, 'for each hour'], ['wage', '賃金', 3, 'money paid to a worker'],
+            ['income', '収入', 3, 'money you receive regularly'], ['common', 'よくある', 3, 'happening often'], ['counter', 'カウンター', 2, 'a long table where you order or pay'],
+            ['custom', '習慣', 3, 'a usual way of doing something in a culture'], ['confusing', 'わかりにくい', 2, 'hard to understand']
+          ],
+          qs: [
+            { q: 'How much is a tip usually?', a: '15 to 20 percent of the bill', bad: ['5 percent of the bill', 'Half of the bill', 'Always one dollar'], star: 3 },
+            { q: 'Why are tips important for servers?', a: 'Their hourly wage is low.', bad: ['They pay for the food.', 'The law says they must ask.', 'They do not work every day.'], star: 3 },
+            { q: 'Where do people usually NOT tip?', a: 'At a fast-food restaurant', bad: ['At a restaurant with servers', 'In a taxi', 'At a hair salon'], star: 2 },
+            { q: 'How do many visitors feel about tipping at first?', a: 'Confused', bad: ['Angry', 'Bored', 'Proud'], star: 2 }
+          ] },
+        { id: 'ge2', title: '科学：眠りと記憶', titleT: 'Science: sleep and memory', icon: '🧠', kind: 'read',
+          text: 'Scientists have found that sleep plays an important role in memory. While we sleep, the brain replays what we learned during the day and moves it into long-term memory. In one study, students who slept after studying remembered more words the next day than students who stayed awake. A short nap can also help. This is one reason why studying a little every day works better than studying all night before a test.',
+          gloss: [
+            ['scientists', '科学者', 2, 'people whose job is science'], ['role', '役割', 3, 'the part that something plays'], ['brain', '脳', 3, 'the organ in your head that you think with'],
+            ['replays', '再生する', 2, 'plays or goes through again'], ['long-term', '長期の', 2, 'lasting for a long time'], ['study', '研究', 3, 'a piece of research'],
+            ['awake', '起きている', 2, 'not sleeping'], ['nap', '昼寝', 2, 'a short sleep during the day']
+          ],
+          qs: [
+            { q: 'What does the brain do while we sleep?', a: 'It moves what we learned into long-term memory.', bad: ['It forgets what we learned.', 'It stops working.', 'It learns new words by itself.'], star: 3 },
+            { q: 'Which students remembered more words?', a: 'Students who slept after studying', bad: ['Students who stayed awake', 'Students who studied all night', 'Students who did not study'], star: 3 },
+            { q: 'What is the main advice of the text?', a: 'Study a little every day.', bad: ['Study all night before a test.', 'Sleep less to study more.', 'Never take a nap.'], star: 2 }
+          ] },
+        { id: 'ge3', title: '社会：在宅勤務', titleT: 'Society: working from home', icon: '🏡', kind: 'read',
+          text: 'Since 2020, many companies have let employees work from home on some days of the week. Supporters say remote work saves commuting time and helps people balance work and family. Some studies show that productivity stays the same or even rises. On the other hand, critics worry that young workers learn less when they cannot watch experienced colleagues. As a result, many firms now use a hybrid model: three days in the office and two days at home.',
+          gloss: [
+            ['employees', '従業員', 3, 'people who work for a company'], ['supporters', '支持する人', 2, 'people who agree with an idea'], ['remote', '離れた', 2, 'done from a distant place'],
+            ['commuting', '通勤', 3, 'traveling between home and work'], ['balance', '両立させる', 2, 'to give the right amount of time to each thing'], ['productivity', '生産性', 3, 'how much work someone does'],
+            ['critics', '批判する人', 2, 'people who say something is wrong or bad'], ['experienced', '経験のある', 2, 'having a lot of skill from practice'],
+            ['colleagues', '同僚', 3, 'people you work with'], ['hybrid', '組み合わせの', 2, 'a mix of two things']
+          ],
+          qs: [
+            { q: 'What is one benefit of remote work in the text?', a: 'It saves commuting time.', bad: ['It raises salaries.', 'It makes offices bigger.', 'It ends all meetings.'], star: 3 },
+            { q: 'What do critics worry about?', a: 'Young workers may learn less.', bad: ['Productivity always falls.', 'Families get less time.', 'Offices become too crowded.'], star: 3 },
+            { q: 'What is the hybrid model in the text?', a: 'Three days in the office and two at home', bad: ['Five days at home', 'Five days in the office', 'One day in the office and four at home'], star: 2 }
+          ] }
+      ] },
       { id: 'b1w', title: 'ライティング I（メール）', titleT: 'Writing I (email)', credits: 3, soon: true }
     ] },
     { id: 'S4', title: '2年2学期', titleT: 'Year 2 · Term 2', cefr: 'B2', goal: true, life: '英語で働ける', lifeT: 'work in English', can: '経済ニュースや投資の話を、細かいところまで理解できる', canT: 'understand economic news and investing talk in detail', subjects: [

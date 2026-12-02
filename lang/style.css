@@ -408,3 +408,14 @@ details.level.rec { border-color: var(--lamp); }
 .acct input { font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); width: 100%; box-sizing: border-box; margin-top: 8px; }
 .acct .row { display: flex; gap: 8px; margin-top: 8px; }
 .acct .row .go { flex: 1; }
+
+/* 紹介カード（問題の前に、見て・聞いて・知る） */
+.intro .icard { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-bottom: 96px; }
+.intro .icard .qlabel { align-self: stretch; text-align: left; }
+.ibig { font-size: 96px; line-height: 1.1; margin: 8px 0 0; }
+.iword { font-size: 40px; font-weight: 800; margin: 4px 0 0; word-break: break-word; }
+.ipy { font-size: 20px; color: var(--muted); margin: 0; }
+.idef { font-size: 19px; margin: 6px 0 0; max-width: 32ch; }
+.iex { font-size: 17px; color: var(--muted); font-style: italic; margin: 4px 0 0; max-width: 34ch; }
+.ibad { font-size: 16px; color: var(--muted); margin: 4px 0 0; }
+.ibad s { color: var(--ng); }
