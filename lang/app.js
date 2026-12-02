@@ -489,12 +489,37 @@
   }
   // 期末試験（2026-12-02 ひびき「テストはその科目ごとに必要な知識・内容を問う」）：科目の学習目標 goals [[目標, 島[], 問いの種類?]] ごとに、その島から出題。
   // goals がある科目は、島をすべて合格したあと期末試験 80% 以上で単位になる
-  const finalOk = (p, sj) => !sj.goals || ((S.final || {})[p.id + '|' + sj.id] || 0) >= 80;
+  /* 成績のきまり（2026-12-02 ひびき「君のおすすめで」）：中間なし。成績＝毎週の小テスト（島の最高点の平均）50% ＋ 期末 50%。80（B-）で合格。
+     期末に落ちたら：弱い目標を見せて復習 → 学期中に1回だけ再試験（最高 B-）。それでも落ちたら F、後の学期に取り直し（2回まで）。
+     取り直しの成績が GPA では置きかわり、成績表には元の F と R の印が残る。特別な事情は I（未完了：次の学期の終わりまで）。優等（ラテン語の称号）は初回の成績で */
+  const FIN_TRIES = 2, RETAKES = 2;
+  const finKey = (p, sj) => p.id + '|' + sj.id;
+  function finOf(p, sj) {
+    S.fin = S.fin || {}; const k = finKey(p, sj);
+    if (!S.fin[k] && S.final && S.final[k] != null) S.fin[k] = { best: S.final[k], tries: 1, term: regOf(p).term };   // 前の形から
+    return S.fin[k] || null;
+  }
+  const unitsPct = (p, sj) => { const b = sj.units.map(u => ((S.best || {})[p.id + '|' + u.id]) || 0); return b.reduce((a, x) => a + x, 0) / b.length; };
+  function coursePct(p, sj) {
+    const u = unitsPct(p, sj); if (!sj.goals) return u;
+    const f = finOf(p, sj); if (!f || f.best == null) return null;
+    const v = Math.round(u * 0.5 + f.best * 0.5); return f.cap ? Math.min(v, 80) : v;
+  }
+  const finalOk = (p, sj) => !sj.goals || (coursePct(p, sj) || 0) >= 80;
   const unitsDone = (p, sj) => !!sj.units && sj.units.every(u => passed(p.id, u));
   const subjectDone = (p, sj) => unitsDone(p, sj) && finalOk(p, sj);
-  const needFinal = (p, sj) => !!sj.goals && unitsDone(p, sj) && !finalOk(p, sj);
+  const finLeft = (p, sj) => { const f = finOf(p, sj); return !f || f.term !== regOf(p).term ? FIN_TRIES : Math.max(0, FIN_TRIES - (f.tries || 0)); };
+  const needFinal = (p, sj) => !!sj.goals && unitsDone(p, sj) && !finalOk(p, sj) && finLeft(p, sj) > 0;
+  const failsOf = (p, id) => Object.values(regOf(p).fails || {}).filter(l => l.includes(id)).length;
+  function startGoalReview(id, gis) {   // 期末で弱かった目標の島から、ゆっくり復習（再試験の前に）
+    const p = pack(), sj = infoOf(p, id).sj, us = new Set(gis.flatMap(i => sj.goals[i][1])), kinds = new Set(gis.flatMap(i => sj.goals[i][2] || []));
+    const pool = itemsOf(p).filter(it => us.has(it.unit) && it.kind !== 'e' && (!kinds.size || kinds.has(it.kind)));
+    const qs = weightedPick(pool, ROUND).map(it => it.kind === 'c' ? readQ(p, it) : makeQ(it));
+    if (qs.length) begin({ mode: 'review', qs }); else home();
+  }
   function startFinal(id) {
     const p = pack(), sj = infoOf(p, id).sj, all = itemsOf(p), n = Math.max(2, Math.round(12 / sj.goals.length)), qs = [];
+    const f = finOf(p, sj), term = regOf(p).term; if (!f || f.term !== term) S.fin[finKey(p, sj)] = { term, tries: 0, best: null, cap: false, first: f && f.first };
     sj.goals.forEach(([, us, kinds], gi) => {
       const pool = all.filter(it => us.includes(it.unit) && it.kind !== 'e' && (!kinds || kinds.includes(it.kind)));
       weightedPick(pool, n).forEach(it => {
@@ -623,7 +648,7 @@
   }
   function letterOf(p, sj) {
     if (!subjectDone(p, sj)) return null;
-    const b = sj.units.map(u => ((S.best || {})[p.id + '|' + u.id]) || 0), avg = b.reduce((a, x) => a + x, 0) / b.length;
+    const avg = coursePct(p, sj) || 80;
     return LETTERS.find(x => avg >= x[0]) || LETTERS[LETTERS.length - 1];
   }
   // 科目の状態：T 認定 / C 単位 / IP 申請中 / A 単位外（受かったが申請していない）/ F / ''（まだ）
@@ -633,9 +658,21 @@
     const reg = Object.keys(r.terms).filter(k => r.terms[k].includes(sj.id)), done = subjectDone(p, sj);
     if (reg.length && done) return 'C';
     if (reg.some(k => +k === r.term && !r.closed[k])) return 'IP';
+    if ((r.inc || {})[sj.id]) return 'I';
     if (done) return 'A';
     return reg.length ? 'F' : '';
   }
+  // 優等（ラテン語の称号）は初回の成績で：summa 3.9・magna 3.7・cum laude 3.5
+  function firstGpa(p) {
+    let gp = 0, cr = 0;
+    sjInfo(p).forEach(({ sj }) => {
+      if (!sj.goals) return; const f = finOf(p, sj), fails = failsOf(p, sj.id);
+      if (fails) { cr += sj.credits; return; }
+      if (f && f.first != null) { const L = LETTERS.find(x => f.first >= x[0]); gp += (L ? L[2] : 0) * sj.credits; cr += sj.credits; }
+    });
+    return cr ? gp / cr : null;
+  }
+  const honorOf = g => g >= 3.9 ? 'Summa cum laude' : g >= 3.7 ? 'Magna cum laude' : g >= 3.5 ? 'Cum laude' : '';
   function earned(p) {
     const o = { req: 0, maj: 0, gen: 0, total: 0, T: 0, gp: 0, gcr: 0, gpa: null };
     sjInfo(p).forEach(({ sj }) => {
@@ -657,7 +694,7 @@
   function skillOfSj(sj) { const k = new Set((sj.units || []).map(u => u.kind)); return k.has('story') ? 'listen' : k.has('read') ? 'read' : k.has('spell') || k.has('grammar') ? 'sent' : 'vocab'; }
   const weakOf = sk => Object.keys(sk || {}).filter(k => sk[k][1] && sk[k][0] / sk[k][1] < 0.8);
   // 受講申請のおすすめ6科目：必須が先（今の学期 → 前の学期の残り → 次の学期）、のこりを選択科目で。F は取り直しを先に。テストで弱い分野の科目を少し上に
-  function regChoices(p) { return sjInfo(p).filter(x => !x.sj.soon && x.sj.units && !['T', 'C', 'A'].includes(sjState(p, x.sj))); }
+  function regChoices(p) { return sjInfo(p).filter(x => !x.sj.soon && x.sj.units && !['T', 'C', 'A'].includes(sjState(p, x.sj)) && failsOf(p, x.sj.id) <= RETAKES); }
   function recommend(p) {
     const r = regOf(p), cur = curSem(p), weak = weakOf(r.place);
     const score = x => {
@@ -672,10 +709,12 @@
     delete r.terms[r.term]; r.xfer = year >= 3 ? { ok: today(), entry: true } : null;
     S.openLv = S.openLv || {}; S.openLv[p.id] = 'S' + r.term;
   }
-  function termReady(p) { const r = regOf(p), list = r.terms[r.term]; return !!(list && list.length && !r.closed[r.term] && list.every(id => subjectDone(p, infoOf(p, id).sj))); }
+  function termReady(p) { const r = regOf(p), list = r.terms[r.term]; return !!(list && list.length && !r.closed[r.term] && list.every(id => subjectDone(p, infoOf(p, id).sj) || (r.inc || {})[id] === r.term)); }
   function closeTerm(p) {
     const r = regOf(p), n = r.term, list = r.terms[n] || [], name = tlName(p, r.tl[n] || tlCode(p));
-    r.fails[n] = list.filter(id => !subjectDone(p, infoOf(p, id).sj));
+    r.inc = r.inc || {};
+    Object.keys(r.inc).forEach(id => { if (subjectDone(p, infoOf(p, id).sj)) delete r.inc[id]; else if (r.inc[id] < n) { const t0 = r.inc[id]; r.fails[t0] = (r.fails[t0] || []).concat(id); delete r.inc[id]; } });   // I の期限：次の学期の終わり
+    r.fails[n] = list.filter(id => !subjectDone(p, infoOf(p, id).sj) && r.inc[id] !== n);
     r.closed[n] = true; r.term = n + 1; r.deg = r.deg || {};
     const e = earned(p), aa = degOf(p, 'aa'), ba = degOf(p, 'ba'), got = [];
     if (!r.deg.aa && !(r.xfer && r.xfer.entry) && n >= aa.after && degreeMet(aa, e, p)) { r.deg.aa = today(); got.push(aa); }
@@ -1360,10 +1399,13 @@
     }
     let fin = null;
     if (R.mode === 'final') {
-      const k = p0.id + '|' + R.sj.id, sc = Math.round(acc * 100); S.final = S.final || {}; S.final[k] = Math.max(S.final[k] || 0, sc);
-      fin = { ok: sc >= 80, sc, goals: R.sj.goals.map(([g], gi) => { const ix = R.qs.map((q, i) => q.goal === gi ? i : -1).filter(i => i >= 0); return [g, ix.filter(i => R.marks[i] === 'lit').length, ix.length]; }) };
+      const sj = R.sj, f = finOf(p0, sj), sc = Math.round(acc * 100);
+      f.tries = (f.tries || 0) + 1; const prev = f.best; f.best = Math.max(f.best || 0, sc);
+      if (f.tries >= 2 && (prev == null || Math.round(unitsPct(p0, sj) * 0.5 + prev * 0.5) < 80)) f.cap = true;   // 学期中の再試験で受かった時は最高 B-
+      const pct = coursePct(p0, sj); if (f.first == null && f.tries === 1) f.first = pct;   // 優等は初回の成績で
+      fin = { ok: pct >= 80, sc, pct, left: finLeft(p0, sj), cap: f.cap, goals: R.sj.goals.map(([g], gi) => { const ix = R.qs.map((q, i) => q.goal === gi ? i : -1).filter(i => i >= 0); return [g, ix.filter(i => R.marks[i] === 'lit').length, ix.length]; }) };
     }
-    if (R.mode === 'test' && star) R.level.subjects.forEach(sj => { if (sj.goals) { S.final = S.final || {}; S.final[p0.id + '|' + sj.id] = Math.max(S.final[p0.id + '|' + sj.id] || 0, Math.round(acc * 100)); } });
+    if (R.mode === 'test' && star) R.level.subjects.forEach(sj => { if (sj.goals) { S.fin = S.fin || {}; const f = S.fin[finKey(p0, sj)] = S.fin[finKey(p0, sj)] || { term: regOf(p0).term, tries: 1 }; f.best = Math.max(f.best || 0, Math.round(acc * 100)); } });
     let placed = null, place = [], skills = null, xfer = null;
     if (R.mode === 'place') {
       const st = R.cat.st, th = R.cat.th;
@@ -1407,7 +1449,8 @@
         ${graduated ? `<p class="levelup">${t('🎓 {0} 修了！ もう「{1}」レベルです', esc(graduated.cefr), esc(nm(graduated, 'life')))}</p>` : ''}
         ${up ? `<p class="levelup">${t('レベルアップ！ Lv {0}「{1}」', lv, title(lv))}</p>` : ''}
         <h2>${mode === 'unit' ? esc(nm(unit)) : mode === 'test' ? t('{0} 認定テスト', esc(R.level.cefr || nm(R.level))) : mode === 'place' ? t('入学テスト') : mode === 'xfer' ? t('B2 チェック（任意）') : mode === 'final' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('期末試験') : t('復習')}</h2>
-        ${fin ? `<p class="pass ${fin.ok ? 'ok' : ''}">${fin.ok ? t('合格！ {0} 点。この科目の単位がとれました', fin.sc) : t('{0} 点。80 点で合格。弱い目標を復習して、もう一度', fin.sc)}</p>
+        ${fin ? `<p class="pass ${fin.ok ? 'ok' : ''}">${t('期末 {0} 点 · 科目の成績 {1}（小テスト 50% ＋ 期末 50%）', fin.sc, fin.pct)}</p>
+          <p class="can">${fin.ok ? t('合格！ この科目の単位がとれました。') + (fin.cap ? ' ' + t('再試験なので成績は B- まで。') : '') : fin.left ? t('80 で合格。✗ の目標を復習してから、学期中にもう1回だけ受けられます（最高 B-）。') : t('今学期は F。後の学期にこの科目を取り直せます（2回まで）。')}</p>
           <table class="prof goals"><tbody>${fin.goals.map(([g, o, n]) => `<tr><td>${o === n ? '✓' : o / n >= 0.5 ? '△' : '✗'}</td><td>${esc(g)}</td><td>${o} / ${n}</td></tr>`).join('')}</tbody></table>` : ''}
         ${placed ? `<p class="pass ok">${placed.top ? t('{0} まで合格', esc(placed.top)) + ' · ' : ''}${t('{0}年生', placed.year)}</p>
           <p class="can">${placed.year > 1 ? t('{0}年生から始めます。それより前の学年の単位は認定しました。', placed.year) : placed.top ? t('1年生から始めます。') : t('A1 にまだ届いていません。1年生から始めます。')}</p>
@@ -1442,7 +1485,11 @@
     else if (closed && isUni(p0) && ['study', 'ext'].includes(phase(p0))) { const a = document.getElementById('again'); a.textContent = t('次の学期の受講申請へ'); a.onclick = regScreen; }
     else if (closed && isUni(p0) && phase(p0) === 'xfer') { const a = document.getElementById('again'); a.textContent = t('編入学テストへ'); a.onclick = home; }
     else if (mode === 'xfer') { const a = document.getElementById('again'); a.textContent = t('補強の復習'); a.onclick = () => reviewList().length ? startReview() : home(); }
-    else if (mode === 'final') { const a = document.getElementById('again'); if (fin.ok) { a.textContent = t('ホームへ'); a.onclick = home; } else { a.textContent = t('もう一回'); a.onclick = () => startFinal(fsj.id); } }
+    else if (mode === 'final') {
+      const a = document.getElementById('again');
+      if (fin.ok || !fin.left) { a.textContent = t('ホームへ'); a.onclick = home; }
+      else { const weakG = fin.goals.map((g, i) => g[1] < g[2] ? i : -1).filter(i => i >= 0); a.textContent = t('弱い目標を復習'); a.onclick = () => startGoalReview(fsj.id, weakG); }
+    }
     else document.getElementById('again').onclick = () => mode === 'unit' ? startUnit(unit.id) : mode === 'test' ? startTest(lvl.id) : (reviewList().length ? startReview() : home());
     R = null;
     window.scrollTo(0, 0);
@@ -1588,7 +1635,7 @@
   function transcript() {
     focus(false);
     const p = pack(), r = regOf(p), e = earned(p), all = sjInfo(p);
-    const row = (x, st) => { const L = letterOf(p, x.sj); return `<tr class="${st === 'C' || st === 'T' ? 'got' : ''}"><td class="code">${esc(x.code)}</td><th>${esc(nm(x.sj))}${x.sj.hard ? ' <small>Honors</small>' : ''}</th><td class="ct">${t(CATS[x.sj.cat])}</td><td>${x.sj.credits}</td><td class="gr">${st === 'T' ? 'T' : st === 'IP' ? t('申請中') : st === 'F' ? 'F' : L ? L[1] : '—'}</td></tr>`; };
+    const row = (x, st, rep) => { const L = letterOf(p, x.sj); return `<tr class="${st === 'C' || st === 'T' ? 'got' : ''}"><td class="code">${esc(x.code)}</td><th>${esc(nm(x.sj))}${x.sj.hard ? ' <small>Honors</small>' : ''}</th><td class="ct">${t(CATS[x.sj.cat])}</td><td>${x.sj.credits}</td><td class="gr">${st === 'T' ? 'T' : st === 'IP' ? t('申請中') : st === 'F' ? 'F' : st === 'I' ? 'I' : L ? L[1] + (rep ? ' R' : '') : '—'}</td></tr>`; };
     const terms = Object.keys(r.terms).sort((a, b) => a - b);
     const audit = all.filter(x => sjState(p, x.sj) === 'A');
     const head = `<tr class="th"><td>${t('番号')}</td><th>${t('科目')}</th><td>${t('分野')}</td><td>${t('単位')}</td><td>${t('成績')}</td></tr>`;
@@ -1598,6 +1645,7 @@
         <div class="campus">${LOGO}<div><p class="uni">${t('とわな大学')}</p><p class="dept">${esc(nm(p, 'dept'))}</p></div></div>
         <dl class="nums">
           <div><dt>GPA</dt><dd>${e.gpa != null ? e.gpa.toFixed(2) : '—'}</dd></div>
+          ${firstGpa(p) != null ? `<div><dt>${t('優等の判定')}</dt><dd class="sm">${firstGpa(p).toFixed(2)}${honorOf(firstGpa(p)) ? ' · ' + honorOf(firstGpa(p)) : ''}</dd></div>` : ''}
           <div><dt>${t('単位')}</dt><dd>${e.total}</dd></div>
           <div><dt>${t('いま')}</dt><dd class="sm">${esc(termName(p))}</dd></div>
         </dl>
@@ -1605,9 +1653,9 @@
         ${profileHtml()}
         ${r.granted.length ? `<h2 class="group">${t('認定（入学時・認定テスト）')}</h2><p class="can">${r.granted.map(id => esc(lvName(curriculum(p).find(l => l.id === id)))).join(t('・'))} · ${t('{0} 単位', e.T)}</p>` : ''}
         ${terms.map(k => `<h2 class="group">${esc(tlName(p, k === '0' ? '0' : r.tl[k] || 'S' + k))}${+k === r.term && !r.closed[k] ? ` <span class="tag rec">${t('いまの学期')}</span>` : ''}</h2>
-          <table class="tr grades">${head}${r.terms[k].map(id => { const x = infoOf(p, id); const st = (r.fails[k] || []).includes(id) ? 'F' : sjState(p, x.sj); return row(x, st); }).join('')}</table>`).join('')}
+          <table class="tr grades">${head}${r.terms[k].map(id => { const x = infoOf(p, id); const st = (r.fails[k] || []).includes(id) ? 'F' : sjState(p, x.sj); return row(x, st, st !== 'F' && Object.keys(r.fails).some(j => +j < +k && r.fails[j].includes(id))); }).join('')}</table>`).join('')}
         ${audit.length ? `<h2 class="group">${t('単位外（申請していない科目）')}</h2><table class="tr grades">${head}${audit.map(x => row(x, 'A')).join('')}</table><p class="can">${t('受かった記録は残りますが、単位と GPA には入りません。')}</p>` : ''}
-        <p class="foot">${t('成績は島ごとの最高点の平均：A 93%〜、A- 90%〜、B+ 87%〜、B 83%〜、B- 80%〜（合格）。学期を終えた時にまだ合格していない科目は F。GPA は A=4.0 … B-=2.7、F=0。T は認定。')}</p>
+        <p class="foot">${t('成績は島ごとの最高点の平均：A 93%〜、A- 90%〜、B+ 87%〜、B 83%〜、B- 80%〜（合格）。学期を終えた時にまだ合格していない科目は F。GPA は A=4.0 … B-=2.7、F=0。T は認定。')} ${t('期末試験がある科目は、小テスト 50% ＋ 期末 50%。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。')}</p>
       </section>`;
     document.getElementById('back').onclick = home;
     window.scrollTo(0, 0);
@@ -1631,9 +1679,10 @@
   }
   function finalBtn(p, sj) {
     if (!sj.goals) return '';
-    const best = (S.final || {})[p.id + '|' + sj.id], ok = finalOk(p, sj), open = unitsDone(p, sj);
-    return `<button class="mode testb final ${ok ? 'done' : ''}" data-final="${esc(sj.id)}" ${open ? '' : 'disabled'}><b>${ok ? '✓ ' : '📝 '}${t('期末試験')}${best != null ? ` · ${best}` : ''}</b>
-      <span>${open ? t('この科目で学んだことから出題。80 点で合格すると単位') : t('島をすべて合格すると受けられます')}</span>
+    const f = finOf(p, sj), ok = finalOk(p, sj), open = unitsDone(p, sj), left = finLeft(p, sj), pct = coursePct(p, sj), r = regOf(p), inc = (r.inc || {})[sj.id];
+    return `<button class="mode testb final ${ok ? 'done' : ''}" data-final="${esc(sj.id)}" ${open && left && !ok ? '' : 'disabled'}><b>${ok ? '✓ ' : '📝 '}${t('期末試験')}${f && f.best != null ? ` · ${f.best}` : ''}${pct != null && f && f.best != null ? ` · ${t('成績 {0}', pct)}` : ''}</b>
+      <span>${ok ? t('合格') : !open ? t('島をすべて合格すると受けられます') : left === FIN_TRIES ? t('この科目で学んだことから出題。小テスト 50% ＋ 期末 50% で 80 なら単位') : left ? t('再試験はあと1回（最高 B-）') : t('今学期の期末は終わり。後の学期に取り直せます')}</span>
+      ${!ok && open && !inc && left < FIN_TRIES ? `<span class="incl" data-inc="${esc(sj.id)}">${t('特別な事情がある時は「I（未完了）」に')}</span>` : inc ? `<span class="incl">I · ${t('次の学期の終わりまでに')}</span>` : ''}
       <span class="goalsl">${sj.goals.map(([g]) => '・' + esc(g)).join('<br>')}</span></button>`;
   }
   function uniHome(p, unitCard) {
@@ -1651,6 +1700,8 @@
         <p class="small">${t('落ちても準学士はそのまま。科目は単位外で受けられます。')}</p></div>`;
     }
     const aud = r.closed[r.term] ? [] : ((r.audit || {})[r.term] || []).filter(id => !subjectDone(p, infoOf(p, id).sj));
+    const incs = Object.keys(r.inc || {}).filter(id => r.inc[id] < r.term && !subjectDone(p, infoOf(p, id).sj));
+    if (incs.length) h += `<h2 class="group">${t('未完了（I）の科目')}</h2>` + incs.map(id => { const x = infoOf(p, id); return sjHead(p, x) + `<ul class="units">${x.sj.units.map(u => unitCard(u)).join('')}</ul>` + finalBtn(p, x.sj); }).join('');
     if (cur.length) {
       h += `<h2 class="group">${t('今学期の科目')} <span class="cr">${t('{0} 単位', cur.reduce((a, id) => a + infoOf(p, id).sj.credits, 0))}</span></h2>`
         + cur.map(id => { const x = infoOf(p, id); return sjHead(p, x) + `<ul class="units">${x.sj.units.map(u => unitCard(u)).join('')}</ul>` + finalBtn(p, x.sj); }).join('')
@@ -1749,7 +1800,7 @@
     const needReg = (ph === 'study' || ph === 'ext') && !r.terms[r.term];
     const canX = ph === 'xfer' && xferReady(p);
     const doRv = rv.length && (light || rv.length >= 5);
-    const finSj = reg ? cur.map(id => infoOf(p, id).sj).find(sj => needFinal(p, sj)) : null;
+    const finSj = cur.concat(Object.keys(r.inc || {}).filter(id => r.inc[id] < r.term)).map(id => infoOf(p, id).sj).find(sj => needFinal(p, sj)) || null;
     const act = needReg ? ['reg', t('受講申請'), t('この学期の科目を選ぶ')] : canX ? ['xfer', t('編入学テスト'), t('3年へ進むテスト')]
       : finSj ? ['final', t('期末試験：{0}', nm(finSj)), infoOf(p, finSj.id).code]
       : doRv ? ['rv', t('復習 {0}問', Math.min(rv.length, ROUND)), light ? t('1日1回でOK') : t('忘れかけた語から')]
@@ -1847,6 +1898,7 @@
     bindUni(p);
     app.querySelectorAll('[data-test]').forEach(b => b.onclick = () => startTest(b.dataset.test));
     app.querySelectorAll('[data-final]').forEach(b => b.onclick = () => startFinal(b.dataset.final));
+    app.querySelectorAll('[data-inc]').forEach(b => b.onclick = e => { e.stopPropagation(); const r = regOf(pack()); r.inc = r.inc || {}; r.inc[b.dataset.inc] = r.term; save(); home(); });
     app.querySelectorAll('details.level').forEach(d => d.addEventListener('toggle', () => { if (d.open) { S.openLv = S.openLv || {}; S.openLv[p.id] = d.dataset.lv; save(); } }));
     save();
   }
@@ -1964,6 +2016,7 @@
     if (uni) bindUni(p);
     app.querySelectorAll('[data-test]').forEach(b => b.onclick = () => startTest(b.dataset.test));
     app.querySelectorAll('[data-final]').forEach(b => b.onclick = () => startFinal(b.dataset.final));
+    app.querySelectorAll('[data-inc]').forEach(b => b.onclick = e => { e.stopPropagation(); const r = regOf(pack()); r.inc = r.inc || {}; r.inc[b.dataset.inc] = r.term; save(); home(); });
     app.querySelectorAll('details.level').forEach(d => d.addEventListener('toggle', () => { if (d.open) { S.openLv = S.openLv || {}; S.openLv[p.id] = d.dataset.lv; save(); } }));
     document.getElementById('review').onclick = startReview;
     document.getElementById('rush').onclick = startRush;

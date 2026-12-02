@@ -265,3 +265,16 @@ Object.assign(window.LANG_UI.en, {
   '島をすべて合格すると受けられます': 'Pass all islands first.', '合格！ {0} 点。この科目の単位がとれました': 'Passed with {0}! You earned the credits for this course.',
   '{0} 点。80 点で合格。弱い目標を復習して、もう一度': '{0} points. You need 80. Review the weak goals and try again.'
 });
+// 成績のきまり（2026-12-02）
+Object.assign(window.LANG_UI.en, {
+  '期末 {0} 点 · 科目の成績 {1}（小テスト 50% ＋ 期末 50%）': 'Final {0} · Course grade {1} (weekly quizzes 50% + final 50%)',
+  '合格！ この科目の単位がとれました。': 'Passed! You earned the credits for this course.', '再試験なので成績は B- まで。': 'It was a retake, so the top grade is B-.',
+  '80 で合格。✗ の目標を復習してから、学期中にもう1回だけ受けられます（最高 B-）。': 'You need 80. Review the ✗ goals, then you can take it one more time this term (top grade B-).',
+  '今学期は F。後の学期にこの科目を取り直せます（2回まで）。': 'F for this term. You can take this course again in a later term (up to 2 times).',
+  '弱い目標を復習': 'Review weak goals', '成績 {0}': 'grade {0}', '合格': 'Passed',
+  'この科目で学んだことから出題。小テスト 50% ＋ 期末 50% で 80 なら単位': 'Questions on what this course teaches. Quizzes 50% + final 50%. 80 = credits.',
+  '再試験はあと1回（最高 B-）': 'One retake left (top grade B-)', '今学期の期末は終わり。後の学期に取り直せます': 'No more tries this term. Take the course again later.',
+  '特別な事情がある時は「I（未完了）」に': 'Special situation? Ask for an Incomplete (I)', '次の学期の終わりまでに': 'finish by the end of next term',
+  '未完了（I）の科目': 'Incomplete (I) courses', '優等の判定': 'Honors GPA',
+  '期末試験がある科目は、小テスト 50% ＋ 期末 50%。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。': 'Courses with a final: quizzes 50% + final 50%. R = repeated (GPA uses the new grade). I = incomplete. Honors use first-try grades.'
+});
