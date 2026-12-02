@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資格プラン — とわなにか</title>
+<script src="../sync.js"></script>
+<style>
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#8a8271;
+          --wood:#93704b; --wood-soft:#ece1d0; --sage:#74886d; --sage-soft:#e2e8dd; --red:#b5583f; --red-soft:#f0dcd5; --blue:#5b7a99; --blue-soft:#dde6ee; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a;
+            --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#e08b70; --red-soft:#3a2620; --blue:#8fb0cf; --blue-soft:#222d37; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); line-height:1.6;
+         font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:24px 16px 48px; }
+  a.back { color:var(--wood); font-size:14px; text-decoration:none; }
+  h1 { font-size:24px; margin:6px 0 4px; } h2 { font-size:16px; margin:0 0 10px; }
+  .lead { color:var(--muted); font-size:14px; margin:0 0 16px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; }
+  .hero { background:var(--wood); border-color:var(--wood); color:#fff; }
+  .hero small { font-size:12px; opacity:.85; } .hero b { display:block; font-size:19px; margin:2px 0 8px; }
+  .meter { height:10px; border-radius:5px; background:rgba(255,255,255,.3); overflow:hidden; } .meter i { display:block; height:100%; background:#fff; }
+  .hero p { margin:6px 0 0; font-size:13px; opacity:.9; }
+  .road { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; text-align:center; }
+  .road div { border-radius:12px; padding:8px 4px; background:var(--wood-soft); }
+  .road small { display:block; font-size:11px; color:var(--muted); } .road b { font-size:13px; }
+  .road div.done { background:var(--sage-soft); } .road div.done b { color:var(--sage); }
+  .ex-h { display:flex; align-items:center; gap:10px; }
+  .ex-h i { flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; background:var(--wood-soft); color:var(--wood); font-style:normal; font-weight:800; }
+  .ex-h b { font-size:17px; } .ex-h small { display:block; font-size:12px; color:var(--muted); line-height:1.3; }
+  .ex-h em { margin-left:auto; font-style:normal; font-size:12px; font-weight:700; color:var(--sage); white-space:nowrap; }
+  .facts { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:12px 0 8px; text-align:center; }
+  .facts div { background:var(--bg); border-radius:10px; padding:6px 4px; } .facts small { display:block; font-size:11px; color:var(--muted); } .facts b { font-size:14px; }
+  .when { font-size:13px; background:var(--blue-soft); border-radius:10px; padding:8px 10px; margin:0 0 6px; }
+  .when b { color:var(--blue); }
+  .mat { font-size:13px; color:var(--muted); margin:0 0 4px; }
+  .chk { display:flex; gap:10px; align-items:center; padding:8px 0; border-top:1px solid var(--border); font-size:15px; cursor:pointer; }
+  .chk input { width:20px; height:20px; accent-color:var(--sage); flex:none; } .chk.on span { color:var(--muted); text-decoration:line-through; }
+  .chk small { margin-left:auto; font-size:11px; color:var(--muted); white-space:nowrap; }
+  .later { display:grid; gap:10px; } .later div { background:var(--bg); border-radius:12px; padding:10px 12px; }
+  .later b { font-size:15px; } .later p { margin:2px 0 0; font-size:13px; } .later small { color:var(--muted); font-size:12px; }
+  .sum { display:grid; grid-template-columns:1fr auto; gap:4px 10px; font-size:14px; } .sum b { text-align:right; font-variant-numeric:tabular-nums; }
+  .sum .t { border-top:1px solid var(--border); padding-top:6px; font-weight:700; }
+  .note { color:var(--muted); font-size:12px; margin:10px 0 0; }
+  .src { font-size:11px; color:var(--muted); } .src a { color:var(--muted); }
+  .foot { text-align:center; } .foot button { border:0; background:none; color:var(--muted); font-size:12px; text-decoration:underline; cursor:pointer; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../money/assets.html#grow">← 響資産（成長への投資）</a>
+  <h1>資格プラン</h1>
+  <p class="lead">かける時間に対して効き目が大きい順。半年で「日本語 × データ × AIで作れる企画の人」になる。</p>
+
+  <div class="card hero">
+    <small>次の一手</small>
+    <b id="next"></b>
+    <div class="meter"><i id="bar"></i></div>
+    <p id="pct"></p>
+  </div>
+
+  <div class="card">
+    <h2>道のり</h2>
+    <div class="road" id="road"></div>
+    <p class="note">資格は目的ではなく「作った物」の裏付け。主役は下の自動化の実績集。</p>
+  </div>
+
+  <div id="steps"></div>
+
+  <div class="card">
+    <h2>あとで（いまはしない）</h2>
+    <div class="later">
+      <div><b>AFPK</b>　<small>1〜2か月・66,000ウォン</small>
+        <p>一度取っているので再取得は楽。金融の仕事へ行くと決めたら。2027年は 3/20・8/21・11/20（申込は約4週間前から2週間）。</p></div>
+      <div><b>公認仲介士</b>　<small>半年〜1年・1次2次同時 28,000ウォン（2026年）</small>
+        <p>家選びには役立つが、時間が大きい。2027年から申込は8月第1週、試験は10月最後の土曜（10/30の見込み）。</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>かかるお金（目安）</h2>
+    <div class="sum">
+      <span>JPT 受験料</span><b>51,000</b>
+      <span>ADsP 受験料</span><b>50,000</b>
+      <span>SQLD 受験料</span><b>50,000</b>
+      <span>本2冊</span><b>約50,000</b>
+      <span class="t">資格の合計</span><b class="t">約20万ウォン</b>
+      <span>講座（生成AI×業務自動化）</span><b>講座の予算</b>
+    </div>
+    <p class="note">講座の予算は講座だけに使う。資格は本1冊と無料の過去問で十分。</p>
+  </div>
+
+  <p class="src">日程は12月1日に確認。JPT：<a href="https://www.jpt.co.kr/receipt/examSchList.php">JPT公式の日程表</a>・<a href="https://www.kdpress.co.kr/news/articleView.html?idxno=209796">2027年の年間日程（YBM発表）</a>。受験料51,000ウォンは2023年3月からの額（申込画面で確かめる）。ADsP・SQLD：2027年の公式日程はまだ出ていない。例年の形は<a href="https://www.passevery.com/adsp-2027/">過去3年の日程まとめ</a>から。正式な日程は<a href="https://www.dataq.or.kr/">データ資格検定</a>の告知で。AFPK：<a href="https://www.tomatopass.com/examplan/ExamList.do">受験サイトの日程表</a>・<a href="https://www.ifpk.org/">韓国財務設計協会</a>。公認仲介士：<a href="https://www.kairnews.com/news/510414">2027年からの日程の決まり（報道）</a>・<a href="https://www.q-net.or.kr/">Q-Net</a>。</p>
+  <div class="foot"><button id="reset">チェックを全部はずす</button></div>
+</main>
+<script>
+var KEY = "hibiki-license-v1";
+// 順番どおりに並べる。tasks の id は保存用（変えない）
+var STEPS = [
+  { n: "AI", name: "業務の自動化", sub: "講座の予算はここに使う", tag: "主役",
+    facts: [["期間", "3か月"], ["費用", "講座の予算"], ["作る物", "3つ"]],
+    when: "<b>今週</b>：会社で毎週くり返す面倒な作業を1つ書き出す",
+    mat: "講座は「生成AI × 業務自動化」で、自分の作業を1つ作りながら学べるものを選ぶ。",
+    tasks: [["a1", "面倒な作業を1つ書き出す", "今週"], ["a2", "講座を選んで申し込む", "12月"], ["a3", "1つ目を自動化（前は○時間→今は○分）", "1月"], ["a4", "3つを1ページの実績集にまとめる", "3月"]] },
+  { n: 1, name: "JPT", sub: "日本語の力を点数で見せる", tag: "すぐ",
+    facts: [["勉強", "ほぼ不要"], ["受験料", "51,000"], ["目標", "900点"]],
+    when: "<b>1月24日（日）</b>がおすすめ（申込 12/7〜1/19、結果は5日後）。急ぐなら12月20日（申込 12/15 正午まで）。毎月1回ある。",
+    mat: "形式に慣れるだけ。公式サイトのサンプル問題か模試を1回、時間を計って解く。",
+    tasks: [["j1", "申し込む（12/7から）", "12月"], ["j2", "サンプル問題を1回解く", "1月"], ["j3", "受ける", "1/24"], ["j4", "点数を「私について」に足す", "1月末"]], date: "2027-01-24" },
+  { n: 2, name: "ADsP", sub: "データ分析が分かる企画の人の証明", tag: "コスパ最高",
+    facts: [["勉強", "2〜4週"], ["受験料", "50,000"], ["合格", "60点"]],
+    when: "2027年の日程は<b>まだ発表前</b>。例年、1回目は2月末〜3月初め、申込はその約1か月前の5日間ほど。12月末からデータ資格検定の告知を見る。",
+    mat: "本1冊（2〜3万ウォン）＋無料の過去問サイトで3回分。合格は60点以上で、科目ごとに4割以上。放送大学の冬休みに勉強する。",
+    tasks: [["d1", "本を1冊えらぶ", "1月"], ["d2", "申込の日を確かめて申し込む", "1月末"], ["d3", "過去問を3回分解く", "2月"], ["d4", "受ける", "2〜3月"]] },
+  { n: 3, name: "SQLD", sub: "データを自分で取り出せる証明", tag: "続けて",
+    facts: [["勉強", "約2週"], ["受験料", "50,000"], ["合格", "60点"]],
+    when: "ADsPの<b>約2週間後</b>にある（年4回）。範囲が近いので続けて取る。間に合わなければ次の回（例年5月末）。",
+    mat: "通称「黄色い本」（SQL資格検定 実戦問題、2〜3万ウォン）1冊。SQLはブラウザで動く無料の練習サイトで手を動かす。",
+    tasks: [["s1", "申し込む", "2〜3月"], ["s2", "黄色い本を1周", "3月"], ["s3", "受ける", "3月"], ["s4", "自動化の実績集に資格を書き足す", "4月"]] }
+];
+var S = {}; try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+var $ = function (id) { return document.getElementById(id); };
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function left(d) { return Math.ceil((new Date(d + "T00:00:00+09:00").getTime() - Date.now()) / 864e5); }
+function draw() {
+  var all = [], doneN = 0;
+  STEPS.forEach(function (s) { s.tasks.forEach(function (t) { all.push([s, t]); if (S[t[0]]) doneN++; }); });
+  // 次の一手：自動化の最初の1つを先に、あとは JPT → ADsP → SQLD の順
+  var order = [all[0]].concat(all.slice(STEPS[0].tasks.length), all.slice(1, STEPS[0].tasks.length));
+  var nx = order.filter(function (x) { return !S[x[1][0]]; })[0];
+  $("next").textContent = nx ? nx[0].name + "：" + nx[1][1] : "全部できました！次は「あとで」から選ぶ";
+  var p = Math.round(doneN / all.length * 100);
+  $("bar").style.width = p + "%";
+  var jl = left("2027-01-24");
+  $("pct").textContent = doneN + " / " + all.length + " できた（" + p + "%）" + (jl > 0 && !S.j3 ? "・JPTまであと" + jl + "日" : "");
+  $("road").innerHTML = STEPS.map(function (s) {
+    var ok = s.tasks.every(function (t) { return S[t[0]]; });
+    var n = s.tasks.filter(function (t) { return S[t[0]]; }).length;
+    return '<div class="' + (ok ? "done" : "") + '"><small>' + (s.n === "AI" ? "ずっと" : s.n + "番") + '</small><b>' + s.name.replace("業務の", "") + '</b><small>' + n + "/" + s.tasks.length + '</small></div>';
+  }).join("");
+  $("steps").innerHTML = STEPS.map(function (s) {
+    return '<div class="card"><div class="ex-h"><i>' + s.n + '</i><div><b>' + s.name + '</b><small>' + s.sub + '</small></div><em>' + s.tag + '</em></div>' +
+      '<div class="facts">' + s.facts.map(function (f) { return '<div><small>' + f[0] + '</small><b>' + f[1] + '</b></div>'; }).join("") + '</div>' +
+      '<p class="when">' + s.when + '</p><p class="mat">' + s.mat + '</p>' +
+      s.tasks.map(function (t) { return '<label class="chk' + (S[t[0]] ? " on" : "") + '"><input type="checkbox" data-id="' + t[0] + '"' + (S[t[0]] ? " checked" : "") + '><span>' + t[1] + '</span><small>' + t[2] + '</small></label>'; }).join("") + '</div>';
+  }).join("");
+}
+$("steps").addEventListener("change", function (e) {
+  var id = e.target.dataset.id; if (!id) return;
+  if (e.target.checked) S[id] = 1; else delete S[id];
+  save(); draw();
+});
+$("reset").onclick = function () { if (confirm("チェックを全部はずしますか？")) { S = {}; save(); draw(); } };
+draw();
+</script>
+</body>
+</html>
