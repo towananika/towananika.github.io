@@ -401,7 +401,9 @@
     const weak = reviewList().filter(it => kinds.has(it.kind));
     const boss = weak[0] || weightedPick(pool.filter(it => it.star === 3), 1)[0] || pick(pool);
     qs.push(Object.assign(makeQ(boss, true), { boss: true }));
-    begin({ mode: 'unit', unit: u, qs });
+    // はじめて会う語は、問題の前に「見て・聞いて・知る」カードで紹介してから（2026-12-02 ひびき）
+    const fresh = pool.filter(it => !S.items[it.k] && ['w', 'p', 'g', 'd', 'r', 'l'].includes(it.kind)).slice(0, 8);
+    begin({ mode: 'unit', unit: u, qs, intro: fresh.length ? fresh : null });
   }
   // 段階の認定テスト（飛び級）：その段階の全部の島から15問。80% 以上で段階の単位をまとめて認定
   function startTest(levelId) {
@@ -484,7 +486,48 @@
     document.getElementById('toQ').onclick = () => { R.readDone = true; showQ(); };
     window.scrollTo(0, 0);
   }
+  // 紹介カード：絵・語・音・英語の説明・例文。日本語はボタンを押した時だけ
+  function exampleOf(it) {
+    const w = (it.w || '').toLowerCase(); if (!w) return '';
+    const s = itemsOf(pack()).find(x => x.kind === 's' && x.unit === it.unit && (' ' + x.s.toLowerCase().replace(/[.,!?。！？]/g, ' ') + ' ').includes(' ' + w + ' '));
+    return s ? disp(pack(), s.s) : '';
+  }
+  function introCard(it) {
+    const ex = exampleOf(it);
+    if (it.kind === 'w') return `${it.img ? `<p class="ibig">${esc(it.img)}</p>` : ''}<p class="iword">${esc(it.w)}</p>${it.py ? `<p class="ipy">${esc(it.py)}</p>` : ''}
+      ${it.def && !it.picStage ? `<p class="idef">${esc(it.def)}</p>` : ''}${ex ? `<p class="iex">“${esc(ex)}”</p>` : ''}`;
+    if (it.kind === 'p') return `<p class="iword">${esc(it.w)}</p>${it.def ? `<p class="idef">${esc(it.def)}</p>` : ''}${it.bad && it.bad[0] ? `<p class="ibad">${t('よくある間違い')}：<s>${esc(it.bad[0])}</s></p>` : ''}`;
+    if (it.kind === 'g') return `<p class="iword">${esc(it.w)}</p><p class="idef">${esc(it.en || '')}</p><p class="iex">${t('例：')}${esc(it.ex)}</p>`;
+    if (it.kind === 'd') return `<p class="iword">${esc(it.w)}</p><p class="ipy">${esc(it.parts.join(' + '))}（${esc(it.glossEn || it.gloss)}）</p>${it.def ? `<p class="idef">${esc(it.def)}</p>` : ''}`;
+    if (it.kind === 'r') return `<p class="ipy">${esc(it.old)}</p><p class="iword newsp">${esc(it.w)}</p>`;
+    if (it.kind === 'l') return `<p class="iword letter">${esc(it.w)}</p><p class="idef">${esc(it.m)}</p><p class="iex">${esc(it.ex)}</p>`;
+    return '';
+  }
+  function introScreen() {
+    focus(true);
+    const list = R.intro, i = R.introI || 0, it = list[i], last = i === list.length - 1;
+    const jp = it.kind === 'l' ? '' : it.m;
+    app.innerHTML = `
+      <section class="play intro">
+        <div class="bar"><button class="quit" id="quit" aria-label="${t('やめる')}">✕</button>
+          <div class="lamps">${list.map((_, k) => `<span class="lamp ${k < i ? 'lit' : ''} ${k === i ? 'now' : ''}"></span>`).join('')}</div><span class="combo">${t('新しいことば')}</span></div>
+        <div class="qcard icard">
+          <p class="qlabel">${t('まず覚える')} · ${i + 1} / ${list.length}${jp ? `<button class="hintb" id="hintb" type="button">${t('ヒント')}</button>` : ''}</p>
+          ${introCard(it)}
+          ${canSpeakNow() && it.say ? `<p><button class="say huge" id="isay" aria-label="${t('読み上げ')}">🔊</button></p>` : ''}
+          <p class="hinttext" id="hinttext" hidden></p>
+        </div>
+        <div class="cta"><button class="go big" id="inext">${last ? t('問題へ') : t('つぎへ')}</button></div>
+      </section>`;
+    if (canSpeakNow() && it.say) setTimeout(() => speak(it.say), 250);
+    const sb = document.getElementById('isay'); if (sb) sb.onclick = () => speak(it.say);
+    const hb = document.getElementById('hintb'); if (hb) hb.onclick = () => { hb.disabled = true; const h = document.getElementById('hinttext'); h.textContent = '日本語：' + jp; h.hidden = false; };
+    document.getElementById('quit').onclick = home;
+    document.getElementById('inext').onclick = () => { if (last) { R.introDone = true; showQ(); } else { R.introI = i + 1; introScreen(); } };
+    window.scrollTo(0, 0);
+  }
   function showQ() {
+    if (R.intro && !R.introDone) return introScreen();
     if (R.passage && !R.readDone) return readScreen();
     focus(true);
     const q = R.qs[R.i]; R.t0 = Date.now(); R.done = false; R.built = []; R.sure = false; R.hinted = false;
