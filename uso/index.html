@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="ひとりだけ、うそ。AIが演じる3人のうち、うそつきは1人だけ。話を聞いて見抜く推理ゲーム。">
+<meta name="theme-color" content="#14121c">
+<title>ひとりだけ、うそ | とわなにか</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<style>
+:root{
+  --bg:#14121c; --panel:#1f1c2b; --tile:#2a2639; --line:#3a3550; --ink:#f3eee6; --sub:#a69fb8;
+  --amber:#ffb547; --amber-ink:#2a1a00; --red:#ff6b6b; --green:#5fd39a; --me:#3b3360;
+  --f:"Noto Sans JP","Hiragino Sans","Apple SD Gothic Neo","Yu Gothic",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:radial-gradient(120% 60% at 50% 0%,#2a2238 0%,var(--bg) 60%) fixed;background-color:var(--bg);color:var(--ink);font:400 15px/1.7 var(--f);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--amber)}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px))}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px 16px;font-weight:700;background:var(--amber);color:var(--amber-ink);font-size:16px}
+.btn.ghost{background:var(--tile);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn small{display:block;font-weight:400;font-size:12px;opacity:.8}
+.note{color:var(--sub);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0}
+
+/* top */
+.hero{text-align:center;padding:36px 0 10px}
+.hero .candle{font-size:54px;line-height:1;animation:flick 3s infinite}
+@keyframes flick{0%,100%{opacity:1}45%{opacity:.85}50%{opacity:.7}55%{opacity:.9}}
+.hero h1{font-size:32px;font-weight:900;letter-spacing:.08em;margin:10px 0 4px}
+.hero p{margin:0;color:var(--sub)}
+.how{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.how li{display:flex;gap:10px;align-items:flex-start}
+.how b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--tile);display:grid;place-items:center;font-size:13px}
+.stack{display:grid;gap:10px;margin:18px 0}
+.rec{display:flex;justify-content:space-around;text-align:center}
+.rec div{font-size:12px;color:var(--sub)}
+.rec b{display:block;font-size:22px;color:var(--ink)}
+details summary{cursor:pointer;font-weight:700}
+.keyrow{display:flex;gap:8px;margin-top:8px}
+.keyrow input{flex:1;min-width:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.keyrow button{border:0;border-radius:10px;padding:0 14px;background:var(--amber);color:var(--amber-ink);font-weight:700}
+.small{background:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12px;color:var(--sub)}
+.err{color:var(--red);font-size:13px;min-height:1em}
+.loading{text-align:center;padding:60px 0}
+.loading .candle{font-size:44px;animation:flick 1s infinite}
+
+/* play */
+.bar{display:flex;align-items:center;gap:10px}
+.bar h2{flex:1;margin:0;font-size:18px;line-height:1.3}
+.back{background:none;border:0;color:var(--sub);font-size:13px;padding:6px 0}
+.dots{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--sub)}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--amber)}
+.dots i.off{background:var(--line)}
+.intro summary{font-size:13px;color:var(--sub);font-weight:400}
+.intro p{margin:6px 0 0}
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.who button{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px 4px 10px;text-align:center}
+.who button[aria-pressed=true]{border-color:var(--amber);background:var(--tile)}
+.who .face{font-size:30px;line-height:1.2;display:block}
+.who .nm{font-weight:700;font-size:14px;display:block}
+.who .rl{font-size:10.5px;color:var(--sub);display:block;line-height:1.35;min-height:2.7em}
+.meter{height:5px;border-radius:3px;background:var(--line);margin:6px 8px 0;overflow:hidden}
+.meter em{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--amber),var(--red));transition:width .4s}
+.log{min-height:120px;display:grid;gap:8px;align-content:start}
+.msg{max-width:86%;padding:8px 12px;border-radius:14px;background:var(--tile);white-space:pre-wrap}
+.msg.me{justify-self:end;background:var(--me)}
+.msg.sys{justify-self:center;max-width:100%;background:none;border:1px dashed var(--line);font-size:13px;color:var(--amber)}
+.msg.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.typing{color:var(--sub);font-size:13px}
+.ask{display:grid;gap:8px;margin-top:12px}
+.ask .q{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ask .q:disabled{opacity:.4}
+.free{display:flex;gap:8px}
+.free input{flex:1;min-width:0;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit}
+.free button{border:0;border-radius:12px;padding:0 14px;background:var(--tile);color:var(--ink);border:1px solid var(--line)}
+.dock{position:fixed;left:0;right:0;bottom:0;background:rgba(20,18,28,.94);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));backdrop-filter:blur(6px)}
+.dock .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dock .btn{padding:12px}
+.badge{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:var(--amber-ink);color:var(--amber);font-size:13px;margin-left:4px}
+
+/* sheet */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet .box{background:var(--panel);width:100%;max-width:560px;max-height:85vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.sheet h3{margin:0 0 4px;font-size:17px}
+.cards{display:grid;gap:8px;margin:12px 0}
+.cards button{text-align:left;background:var(--tile);border:2px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.cards button[aria-pressed=true]{border-color:var(--amber);background:#3a3020}
+.cards .ic{font-size:20px;line-height:1.3}
+.cards .ok{margin-left:auto;font-size:12px;color:var(--green)}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.pick button{background:var(--tile);border:2px solid var(--line);border-radius:14px;padding:12px 4px}
+.pick .face{font-size:34px;display:block}
+
+/* end */
+.verdict{text-align:center;padding:24px 0 4px}
+.verdict .big{font-size:60px;line-height:1}
+.verdict h2{margin:8px 0 0;font-size:24px}
+.stars{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.stars li.no{color:var(--sub)}
+blockquote{margin:0;padding:10px 14px;border-left:3px solid var(--amber);background:var(--tile);border-radius:0 12px 12px 0}
+.k{font-size:12px;color:var(--sub);margin:0 0 4px;font-weight:700}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<!-- トップ -->
+<section id="top">
+  <div class="hero">
+    <div class="candle" aria-hidden="true">🕯️</div>
+    <h1>ひとりだけ、うそ</h1>
+    <p>3人のうち、うそつきは1人だけ。</p>
+  </div>
+  <div class="card">
+    <ol class="how">
+      <li><b>1</b><span>3人に話を聞く。質問は全部で8回まで。</span></li>
+      <li><b>2</b><span>答えの中の大事な一言が🃏カードになる。</span></li>
+      <li><b>3</b><span>くいちがう2枚を見つけたら、つきつける。</span></li>
+      <li><b>4</b><span>うそつきを指名する。</span></li>
+    </ol>
+  </div>
+  <div class="stack">
+    <button class="btn" id="go-ai" type="button">AIで新しい事件<small>毎回ちがう事件と3人をAIが作る</small></button>
+    <button class="btn ghost" id="go-sample" type="button">見本の事件「消えた限定プリン」<small>キーなしで遊べる</small></button>
+    <p class="err" id="top-err" role="alert"></p>
+  </div>
+  <div class="card rec" id="rec" aria-label="記録"></div>
+  <details class="card" id="setup">
+    <summary>🔑 AIのキー（Gemini）</summary>
+    <p class="note" id="key-state"></p>
+    <ol class="note">
+      <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> で「APIキーを作成」（無料）</li>
+      <li>できたキーを下に貼って保存</li>
+    </ol>
+    <div class="keyrow"><input id="key" type="password" autocomplete="off" placeholder="APIキーを貼る" aria-label="Gemini APIキー"><button type="button" id="key-save">保存</button></div>
+    <p class="note">キーはこの端末の中だけに置き、AIに聞くときに Google にだけ送ります。響の読み取りページと同じキーを使います。1回の事件でAIを使うのは、事件づくり1回と、自分で打った質問の数だけです。</p>
+    <button class="small" type="button" id="key-del">この端末のキーを消す</button>
+  </details>
+</section>
+
+<!-- 事件づくり中 -->
+<section id="making" hidden>
+  <div class="loading"><div class="candle" aria-hidden="true">🕯️</div><p>事件を作っています…<br><span class="note">10〜30秒ほど</span></p></div>
+</section>
+
+<!-- 取り調べ -->
+<section id="play" hidden>
+  <div class="bar">
+    <button class="back" type="button" id="quit">← やめる</button>
+    <div class="dots" id="dots" aria-live="polite"></div>
+  </div>
+  <div class="bar"><h2 id="p-title"></h2></div>
+  <details class="intro card" id="p-intro" open><summary id="p-place"></summary><p id="p-story"></p></details>
+  <div class="who" id="who" role="group" aria-label="話を聞く相手"></div>
+  <div class="log" id="log" aria-live="polite"></div>
+  <div class="ask" id="ask"></div>
+</section>
+
+<!-- 結果 -->
+<section id="end" hidden>
+  <div class="verdict"><div class="big" id="e-big"></div><h2 id="e-head"></h2><p class="note" id="e-sub"></p></div>
+  <div class="card"><ul class="stars" id="e-stars"></ul></div>
+  <div class="card" id="e-confess-box"><p class="k">白状</p><blockquote id="e-confess"></blockquote></div>
+  <div class="card"><p class="k">真相</p><p id="e-solution" style="margin:0"></p></div>
+  <div class="card"><p class="k">くいちがっていた証言</p><ul id="e-contra" style="margin:0;padding-left:1.2em"></ul></div>
+  <div class="stack">
+    <button class="btn" type="button" id="again"></button>
+    <button class="btn ghost" type="button" id="home">トップへ</button>
+  </div>
+</section>
+</main>
+
+<div class="dock" id="dock" hidden>
+  <div class="in">
+    <button class="btn ghost" type="button" id="open-cards">🃏 カード<span class="badge" id="n-cards">0</span></button>
+    <button class="btn" type="button" id="open-accuse">🫵 指名する</button>
+  </div>
+</div>
+
+<div class="sheet" id="cards-sheet" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="cards-h">
+    <h3 id="cards-h">🃏 手がかりカード</h3>
+    <p class="note">くいちがう2枚を選んで、つきつける（質問1回分を使う）。</p>
+    <div class="cards" id="cards"></div>
+    <div class="stack" style="margin:0">
+      <button class="btn" type="button" id="press" disabled>この2枚をつきつける</button>
+      <button class="btn ghost" type="button" id="cards-close">とじる</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="accuse-sheet" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="accuse-h">
+    <h3 id="accuse-h">🫵 うそつきはだれ？</h3>
+    <p class="note">指名したら、そこで終わり。</p>
+    <div class="pick" id="pick"></div>
+    <button class="btn ghost" type="button" id="accuse-close">まだ聞く</button>
+  </div>
+</div>
+
+<script src="sample.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
