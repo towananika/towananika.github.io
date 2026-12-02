@@ -163,6 +163,8 @@
 
   /* ---------- 問題のもと ---------- */
   const pack = () => PACKS[S.lang];
+  // 英語学科は英語だけ：翻訳（日本語）を問題にもヒントにも答えにも出さない（2026-12-02 ひびき「翻訳問題は完全にだめ」）
+  const enOnly = () => isUni(pack());
   const disp = (p, s) => p.sep === '' ? s.replace(/ /g, '') : s;   // 中国語の文はスペースを消して見せる
   function itemsOf(p) {
     if (p._items) return p._items;
@@ -348,6 +350,7 @@
         if (ty === 'py') return choice(it, 'py', t('ピンインに合う字は？'), it.py, '', it.w, distract(it, 'w', 3), Object.assign({ say: it.say, sayBtn: true }, H));
         return choice(it, 'hz', t('この字の読みは？'), it.w, '', it.py, distract(it, 'py', 3), Object.assign({ say: it.say, bigPrompt: true }, H));
       }
+      if (enOnly()) return choice(it, 'spell', t('正しいつづりは？'), '', '', it.w, misspell(it.w), { say: it.say });
       return choice(it, 'rev', t('{0}をえらぶ', pname(p)), it.m, '', it.w, distract(it, 'w', 3));
     }
     if (it.kind === 's') {
@@ -355,7 +358,7 @@
       if (!hard && canMic() && !(R && R.noSpeak) && stat(it).box >= 1 && Math.random() < 0.3)
         return { it, type: 'speak', label: t('声に出して言う'), prompt: disp(p, it.s), say: it.say, sayBtn: true, hint: it.m, answer: it.s };
       const words = it.s.split(' '), voice = canSpeakNow();
-      if (hard || (Math.random() < 0.5 && words.length <= 9)) {
+      if ((voice || !enOnly()) && (hard || (Math.random() < 0.5 && words.length <= 9))) {
         // 聞いてならべる（声がない端末だけ日本語を出す）
         return Object.assign({ it, type: 'order', label: voice ? t('聞いてならべる') : t('ならべかえ'), prompt: voice ? '🔊' : it.m, answer: words.join(' '), chips: shuffle(words), say: it.say }, voice ? { auto: true, listenPrompt: true, hint: it.m } : {});
       }
@@ -363,7 +366,8 @@
       return choice(it, 'fill', t('穴うめ'), blanked, '', it.blank, it.opts.filter(o => o !== it.blank), { say: it.say, hint: it.m });
     }
     if (it.kind === 'p') {
-      const voice = canSpeakNow(), pr = voice ? '🔊' : (it.def || it.m), sub = voice ? (it.def || '') : '';
+      const ex = enOnly() && !it.def ? exampleOf(it).replace(new RegExp('\\b' + it.w + '\\b', 'i'), '＿＿＿') : '';
+      const voice = canSpeakNow(), pr = voice ? '🔊' : (it.def || (enOnly() ? ex : it.m)), sub = voice ? (it.def || '') : '';
       const X = voice ? { auto: true, listenPrompt: true, hint: it.m } : (it.def ? H : {});
       if (p.tiles !== false && (hard || Math.random() < 0.34)) return Object.assign(tilesQ(it, t('つづりを組み立てる'), pr, sub || t('文字を順にタップ')), X);
       return choice(it, 'spell', t(p.spellQ || '正しいつづりは？'), pr, sub, it.w, badOf(it), Object.assign({ say: it.say }, X));
@@ -725,8 +729,8 @@
     const g = {}; u.gloss.forEach(([w, m, , def]) => { g[w.toLowerCase()] = [def, m]; });
     app.querySelectorAll('.gw').forEach(b => b.onclick = () => {
       const [def, m] = g[b.dataset.g]; app.querySelectorAll('.gw.on').forEach(x => x.classList.remove('on')); b.classList.add('on');
-      box.innerHTML = `<b>${esc(b.textContent)}</b> — ${esc(def)} <button class="hintb" type="button" id="gjp">日本語</button><span class="jp" hidden>${esc(m)}</span>`; box.hidden = false;
-      document.getElementById('gjp').onclick = e => { e.target.nextElementSibling.hidden = false; e.target.remove(); };
+      box.innerHTML = `<b>${esc(b.textContent)}</b> — ${esc(def)}${enOnly() ? '' : ` <button class="hintb" type="button" id="gjp">日本語</button><span class="jp" hidden>${esc(m)}</span>`}`; box.hidden = false;
+      const gj = document.getElementById('gjp'); if (gj) gj.onclick = e => { e.target.nextElementSibling.hidden = false; e.target.remove(); };
     });
   }
   /* ---------- ストーリー（声つきの会話。1回目は聞くだけ、2回目は読みながら、3回目はまねして言う） ---------- */
@@ -813,7 +817,7 @@
   function introScreen() {
     focus(true);
     const list = R.intro, i = R.introI || 0, it = list[i], last = i === list.length - 1;
-    const jp = it.kind === 'l' ? '' : it.m;
+    const jp = it.kind === 'l' || enOnly() ? '' : it.m;
     app.innerHTML = `
       <section class="play intro">
         <div class="bar"><button class="quit" id="quit" aria-label="${t('やめる')}">✕</button>
@@ -864,7 +868,7 @@
           <span class="combo ${R.combo >= 3 ? 'hot' : ''}">${R.combo >= 3 ? t('連鎖 ×{0}', mult(R.combo)) : t('{0} 連続', R.combo)}</span>
         </div>
         <div class="qcard">
-          <p class="qlabel">${q.boss ? `<b>${t('灯台の問い')}</b> ${t('XP 2倍')} · ` : ''}${q.label}<span class="imp" title="${t('大事さ')}">${stars(q.it.star)}</span>${q.hint ? `<button class="hintb" id="hintb" type="button">${t('ヒント')}</button>` : ''}</p>
+          <p class="qlabel">${q.boss ? `<b>${t('灯台の問い')}</b> ${t('XP 2倍')} · ` : ''}${q.label}<span class="imp" title="${t('大事さ')}">${stars(q.it.star)}</span>${q.hint && !enOnly() ? `<button class="hintb" id="hintb" type="button">${t('ヒント')}</button>` : ''}</p>
           <p class="prompt ${q.bigPrompt ? 'huge' : ''} ${q.type === 'listen' ? 'big' : ''} ${q.prompt.length > 28 ? 'long' : ''}">${promptHtml}</p>
           ${q.sub ? `<p class="sub">${esc(q.sub)}</p>` : ''}
           ${q.storyQ ? `<details class="psg"><summary>${t('会話を見る')}</summary><div class="psg-text">${passageHtml(R.story)}</div><p class="gloss" id="gloss" hidden></p></details>` : ''}
@@ -935,12 +939,12 @@
 
   function detailOf(q) {
     const it = q.it, p = pack();
-    const jp = `<small class="jp">${esc(it.m || '')}</small>`;
+    const jp = enOnly() ? '' : `<small class="jp">${esc(it.m || '')}</small>`;
     if (it.kind === 'w') return `${it.img ? `<span class="dimg">${esc(it.img)}</span> ` : ''}<b>${esc(it.w)}</b>${it.py ? ` <small>${esc(it.py)}</small>` : ''}${it.def ? ` — ${esc(it.def)}` : ''} ${jp}`;
     if (it.kind === 'p') return `<b>${esc(it.w)}</b>${it.def ? ` — ${esc(it.def)}` : ''} ${jp}`;
-    if (it.kind === 's') return `<b>${esc(disp(p, it.s))}</b><br>${jp}`;
-    if (it.kind === 'g') return `<b class="letter">${esc(it.w)}</b> = ${esc(it.en || it.m)} <small>（e.g. ${esc(it.ex)}）</small> ${it.en ? jp : ''}`;
-    if (it.kind === 'd') return `<b>${esc(it.w)}</b> = ${esc(it.parts.join(' + '))}（${esc(it.glossEn || it.gloss)}）<br>${esc(it.def || it.m)} ${it.def ? jp : ''}`;
+    if (it.kind === 's') return `<b>${esc(disp(p, it.s))}</b>${jp ? '<br>' + jp : ''}`;
+    if (it.kind === 'g') return `<b class="letter">${esc(it.w)}</b> = ${esc(it.en || (enOnly() ? '' : it.m))} <small>（e.g. ${esc(it.ex)}）</small> ${it.en ? jp : ''}`;
+    if (it.kind === 'd') return `<b>${esc(it.w)}</b> = ${esc(it.parts.join(' + '))}（${esc(it.glossEn || it.gloss)}）<br>${esc(it.def || (enOnly() ? '' : it.m))} ${it.def ? jp : ''}`;
     if (it.kind === 'c') return `${esc(it.q)}<br><b>${esc(it.a)}</b>`;
     if (it.kind === 'l') return `<b class="letter">${esc(it.w)}</b> = ${esc(it.m)}　<small>${t('例：')}${esc(it.ex)}</small>`;
     if (it.kind === 'r') return `${esc(it.old)} → <b class="newsp">${esc(it.w)}</b><br><small>${esc(it.m)}</small>`;
@@ -1015,6 +1019,7 @@
     if (it.kind === 'l') return it.w + ' = ' + it.m;
     if (it.kind === 'g') return it.w + ' = ' + (it.en || it.m);
     if (it.def) return (it.img ? it.img + ' ' : '') + it.w + ' — ' + it.def;
+    if (enOnly()) return it.w;
     return it.w + (it.py ? ' ' + it.py : '') + ' = ' + it.m;
   }
 
