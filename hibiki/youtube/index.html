@@ -22,7 +22,7 @@
   a.back { color:var(--muted); font-size:14px; text-decoration:none; }
   h1 { font-size:24px; font-weight:600; margin:14px 0 4px; }
   .sub { color:var(--muted); margin:0 0 24px; font-size:14px; }
-  ol { margin:0; padding:0; list-style:none; display:grid; gap:12px; counter-reset:s; }
+  ol { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:minmax(0,1fr); gap:12px; counter-reset:s; }
   li { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 16px 14px 52px; position:relative; counter-increment:s; }
   li:before { content:counter(s); position:absolute; left:16px; top:14px; width:24px; height:24px; border-radius:50%; background:var(--sage); color:var(--bg); font-size:13px; font-weight:700; display:grid; place-items:center; }
   li b { display:block; }

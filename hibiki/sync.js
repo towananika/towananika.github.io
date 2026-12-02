@@ -8,7 +8,8 @@
   de.lang = "ja"; de.setAttribute("translate", "no"); de.classList.add("notranslate");
   var gm = document.createElement("meta"); gm.name = "google"; gm.content = "notranslate"; document.head.appendChild(gm);
   var zs = document.createElement("style");
-  zs.textContent = "@media (min-width:700px){body{zoom:1.3}}@media (min-width:1200px){body{zoom:1.5}}";
+  // 2026-12-02 ひびき：スマホでも全体をひと回り大きく（文字・すき間・アイコンをまとめて1.12倍）
+  zs.textContent = "@media (max-width:699px){body{zoom:1.12}}@media (min-width:700px){body{zoom:1.3}}@media (min-width:1200px){body{zoom:1.5}}";
   document.head.appendChild(zs);
   var URL_ = "https://hibiki-sync.jaykim-can.workers.dev";
   var PREFIX = "hibiki-", IDK = "hb-sync-id", TK = "hb-sync-t", EXK = "hb-sync-exp", PK = "hb-key", PUBK = "hb-key-pub", WRAP = "hibiki-keywrap";
