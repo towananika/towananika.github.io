@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="首都圏（ソウル経済圏）の新築の入居戸数はいつ増えるか。着工・入居のグラフと、需給から見た値段の見通し（確率）。">
+<title>首都圏の供給と値段 — とわなにか</title>
+<script>window.HB_PUBLIC = true</script>
+<script src="../sync.js"></script>
+<style>
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#8a8271;
+          --wood:#93704b; --wood-soft:#ece1d0; --sage:#74886d; --sage-soft:#e2e8dd; --red:#b5583f; --red-soft:#f0dcd5; --blue:#5b7a99; --blue-soft:#dde6ee;
+          --s1:#c0563a; --s2:#2f6fb5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a;
+            --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#e08b70; --red-soft:#3a2620; --blue:#8fb0cf; --blue-soft:#222d37;
+            --s1:#d9694b; --s2:#4d8fd6; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); line-height:1.6;
+         font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:24px 16px 48px; }
+  a.back { color:var(--wood); font-size:14px; text-decoration:none; }
+  h1 { font-size:24px; margin:6px 0 4px; } h2 { font-size:16px; margin:0 0 10px; } h3 { font-size:15px; margin:18px 0 8px; }
+  .lead { color:var(--muted); font-size:14px; margin:0 0 16px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; }
+  .note { font-size:12px; color:var(--muted); margin:10px 0 0; }
+  .six { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .six div { background:var(--sage-soft); border-radius:12px; padding:10px; }
+  .six b { display:block; font-size:15px; } .six small { display:block; font-size:12px; color:var(--muted); line-height:1.5; margin-top:2px; }
+  .rel a { display:block; text-decoration:none; color:var(--text); background:var(--bg); border-radius:12px; padding:10px 12px; }
+  .rel small { display:block; font-size:12px; color:var(--muted); }
+  .take { background:var(--wood); border-color:var(--wood); color:#fff; }
+  @media (prefers-color-scheme: dark) { .take { color:#1c1a16; } }
+  .take b { display:block; font-size:16px; line-height:1.5; } .take p { margin:6px 0 0; font-size:13px; opacity:.92; }
+  details.deep { padding:0; }
+  details.deep > summary { list-style:none; cursor:pointer; padding:16px; font-weight:700; font-size:16px; display:flex; justify-content:space-between; gap:8px; }
+  details.deep > summary::-webkit-details-marker { display:none; }
+  details.deep > summary::after { content:"開く ▾"; font-size:12px; font-weight:400; color:var(--muted); flex:none; }
+  details.deep[open] > summary::after { content:"閉じる ▴"; }
+  details.deep .in { padding:0 16px 16px; }
+  svg.chart { width:100%; height:auto; display:block; overflow:visible; }
+  svg.chart text { fill:var(--muted); font-size:10px; font-family:inherit; }
+  svg.chart .grid { stroke:var(--border); stroke-width:1; }
+  svg.chart .hit { fill:transparent; cursor:pointer; }
+  svg.chart .sel { fill:var(--sage-soft); }
+  .tip { min-height:3.2em; font-size:13px; margin:6px 0 0; padding:8px 10px; background:var(--bg); border-radius:10px; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--muted); margin:8px 0 0; }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-2px; margin-right:4px; }
+  .lag { display:grid; grid-template-columns:1fr auto 1fr auto 1fr; align-items:center; gap:6px; text-align:center; font-size:13px; }
+  .lag div { background:var(--wood-soft); border-radius:12px; padding:8px 4px; }
+  .lag b { display:block; font-size:15px; } .lag small { font-size:11px; color:var(--muted); }
+  .lag span { color:var(--muted); font-size:12px; }
+  .pull { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .pull div { border-radius:12px; padding:10px; font-size:13px; }
+  .pull b { display:block; font-size:14px; margin-bottom:2px; }
+  .pull ul { margin:0; padding-left:1.1em; } .pull li { margin:3px 0; }
+  .bars { display:grid; gap:8px; }
+  .bar { display:grid; grid-template-columns:7.2em 1fr 3em; align-items:center; gap:8px; font-size:13px; }
+  .bar .t { height:12px; border-radius:999px; background:var(--border); overflow:hidden; }
+  .bar .t i { display:block; height:100%; border-radius:999px; }
+  .bar b { text-align:right; font-variant-numeric:tabular-nums; }
+  .body { font-size:14px; margin:8px 0 0; }
+  .watch { margin:0; padding-left:1.2em; font-size:14px; } .watch li { margin:6px 0; }
+  details.sm { font-size:12px; color:var(--muted); margin-top:10px; } details.sm summary { cursor:pointer; }
+  details.sm a { color:inherit; }
+  table { width:100%; border-collapse:collapse; font-size:12px; margin-top:8px; font-variant-numeric:tabular-nums; }
+  td, th { padding:3px 4px; border-bottom:1px solid var(--border); text-align:right; } td:first-child, th:first-child { text-align:left; }
+  ul.src { padding-left:1.2em; } ul.src li { margin:4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="realestate.html">← 不動産</a>
+  <h1>首都圏の供給と値段</h1>
+  <p class="lead">ソウル経済圏（ソウル・京畿道・仁川）の新築はいつ増える？ そこから値段を考える。2026年12月2日に調べた数字。</p>
+  <div class="card take">
+    <b>新築がいちばん少ないのは2026〜2028年。平年の量に戻るのは、早くて2030年ごろ。</b>
+    <p>家が建つのは着工から約3年後。いま着工を増やしても、入居が増えるのは2029年より後。それまでは買う値段もチョンセも上がる力が強い。</p>
+  </div>
+  <div class="card">
+
+
+    <h2>新築アパートの入居戸数（年）</h2>
+    <svg class="chart" id="cin" viewBox="0 0 340 220" role="img" aria-label="首都圏のアパート入居戸数 2023〜2030年（ソウルと京畿・仁川）"></svg>
+    <div class="legend">
+      <span><i style="background:var(--s1)"></i>ソウル</span>
+      <span><i style="background:var(--s2)"></i>京畿・仁川</span>
+      <span>うすい色＝予定</span>
+      <span><i style="border:1.5px dashed var(--muted)"></i>わたしの見込み</span>
+    </div>
+    <p class="tip" id="tin">棒を押すと数字が出ます。</p>
+    <p class="body">2023年の約19.5万戸から、2026年は<b>約10.3万戸（12年ぶりの少なさ）</b>。2027〜2028年も平年（10年平均 約18万戸）より3割少ない。ソウルだけ見ると、もっと長く減り続ける（2028年 約1.5万戸。ソウルに毎年ほしい量 約4.5万戸の3分の1）。</p>
+    <p class="note">2029・2030年は分譲前の建物が数に入っていないため予定がほぼ出ていない。点線は、着工の数からのわたしの見込み。</p>
+    <details class="sm"><summary>表で見る</summary><table id="tbin"></table></details>
+
+  </div>
+  <div class="card">
+    <h2>なぜすぐ増えないの？</h2>
+    <div class="lag">
+      <div><b>着工</b><small>工事を始める</small></div><span>約3年 →</span>
+      <div><b>完成</b><small>建物ができる</small></div><span>→</span>
+      <div><b>入居</b><small>住める</small></div>
+    </div>
+    <p class="body">首都圏の着工は2022年から少ないまま（年16〜18万戸）。だから2025〜2028年の入居が少ない。政府（2025年9月7日の対策）は2030年までに首都圏で<b>135万戸（年27万戸）、のちに150万戸（年30万戸）以上</b>の着工をめざすが、2026年1〜8月はまだ前年とほぼ同じ。</p>
+    <svg class="chart" id="cst" viewBox="0 0 340 180" role="img" aria-label="首都圏の着工戸数 2021〜2026年と政府目標"></svg>
+    <p class="tip" id="tst">棒を押すと数字が出ます。</p>
+    <p class="note">首都圏のアパート着工（国土交通部）。2023年は1〜11月、2026年は1〜8月で、しかもアパート以外も含む住宅全体の数（ほかの年より少し大きく出る）。年の合計ではない。点線＝政府の目標。</p>
+
+  </div>
+  <div class="card">
+    <h2>値段を動かす力</h2>
+    <div class="pull">
+      <div style="background:var(--red-soft)"><b>↑ 上げる力</b><ul>
+        <li>新築の入居が平年の6〜7割</li>
+        <li>ソウルの再開発で家を出る人が増える（2028年 約4.5万、2030年 約5.7万世帯）</li>
+        <li>ソウルのチョンセ物件が今年の初めから約17%減</li>
+      </ul></div>
+      <div style="background:var(--blue-soft)"><b>↓ 下げる力</b><ul>
+        <li>住宅ローンの上限6億ウォン（2025年6月27日）</li>
+        <li>ソウル全域の取引規制（2025年10月15日）</li>
+        <li>上がり方がゆっくりに（11月は週0.03〜0.07%）</li>
+        <li>金利・景気・税金の強化</li>
+      </ul></div>
+    </div>
+    <p class="note">いまの値段：ソウルのアパートは2026年1〜10月で約8.7%上がり、91週つづけて上昇（韓国不動産院）。京畿道は2027年に入居が約8.8万戸と多めなので、ソウルより上がる力は弱い。</p>
+
+  </div>
+  <div class="card">
+    <h2>見通し：2026年末 → 2028年末の2年間（首都圏）</h2>
+    <p class="note" style="margin:0 0 8px">アパートを買う値段</p>
+    <div class="bars" id="psale"></div>
+    <p class="note" style="margin:16px 0 8px">チョンセ（借りる値段）</p>
+    <div class="bars" id="prent"></div>
+    <p class="note">わたしの見立て（データからの目安）。新築不足で上がる側が多い。ただ2022年は新築が少なくても金利で約2割下がったので、下がる確率も3割ある。借りる値段は規制が効きにくく、上がる確率がもっと高い。ソウル中心ほど上、京畿の外側ほど下にずれる。</p>
+
+  </div>
+  <div class="card">
+    <h2>新築が平年近く（年15万戸以上）に戻るのは？</h2>
+    <div class="bars" id="pback"></div>
+    <p class="note">2026年の着工がそのままなら2029年も少ない。政府の目標の半分でも達成できれば、2030年から増え始める。ソウルだけは再開発が中心で遅く、2031年より後になりやすい。</p>
+
+  </div>
+  <div class="card">
+    <h2>これを見れば、見通しを直せる</h2>
+    <ol class="watch">
+      <li><b>着工の数</b>（毎月末、国土交通部）：首都圏が年20万戸をこえたら、3年後の入居が増える合図。</li>
+      <li><b>入居予定の更新</b>（半年ごと、韓国不動産院・不動産R114）：2029・2030年の数が増えていくか。</li>
+      <li><b>金利</b>：下がると値段は上がりやすく、上がると下がりやすい。</li>
+      <li><b>新しい規制・税金</b>：大きな対策が出たら、上の確率を見直す。</li>
+    </ol>
+
+    <details class="sm">
+      <summary>数字の出どころ</summary>
+      <ul class="src">
+        <li>首都圏・ソウルの入居 2025〜2028年と10年平均：不動産R114（賃貸を含む）<a href="https://www.asiatime.co.kr/article/20261127500133" target="_blank" rel="noopener">アジアタイムズ 2026年11月28日</a>。2023・2024年：<a href="https://www.hankyung.com/article/2026031913176" target="_blank" rel="noopener">韓国経済 2026年3月19日</a>。</li>
+        <li>ソウルの入居 2029・2030年：不動産R114 <a href="https://news.tf.co.kr/read/ogmeta/2383131.htm" target="_blank" rel="noopener">THE FACT 2026年10月30日</a>。2023年：<a href="https://newstomato.com/ReadNews.aspx?no=1307137" target="_blank" rel="noopener">ニューストマト</a>、2024年は合計からの引き算（約）。発表ごとに数字が少しちがう。</li>
+        <li>ソウルに毎年ほしい量 約4.5万戸：韓国不動産院・不動産R114の発表（<a href="https://v.daum.net/v/Km41QmUZoV" target="_blank" rel="noopener">記事</a>）。</li>
+        <li>着工：2021・2022年 <a href="https://www.hankyung.com/article/2026022419241" target="_blank" rel="noopener">韓国経済</a>、2024・2025年 <a href="https://www.newsis.com/view/NISX20260129_0003495426" target="_blank" rel="noopener">ニューシス（国土交通部）</a>、2023年1〜11月 <a href="https://www.dt.co.kr/article/11562939" target="_blank" rel="noopener">デジタルタイムス</a>、2026年1〜8月と値段 <a href="https://newsis.com/view/NISX20261016_0003829067" target="_blank" rel="noopener">ニューシス「供給の逆説」</a>。</li>
+        <li>政府目標：<a href="https://www.newsis.com/view/NISX20250907_0003318892" target="_blank" rel="noopener">2025年9月7日の住宅供給拡大策</a>。</li>
+        <li>再開発で家を出る世帯・チョンセ物件：<a href="https://www.newsis.com/view/NISX20260909_0003782374" target="_blank" rel="noopener">ニューシス（ソウル市の資料）</a>。</li>
+        <li>点線の見込みと確率は、上の数字からのわたしの見立て。</li>
+      </ul>
+    </details>
+
+  </div>
+</main>
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function man(n) { return (n / 10000).toFixed(1).replace(/\.0$/, "") + "万"; }
+  function fmt(n) { return n.toLocaleString("ja-JP"); }
+  function rbar(x, y0, y1, w, fill, op, parent) { // 上だけ角を丸めた棒
+    var r = Math.min(3, (y0 - y1) / 2);
+    return el("path", { d: "M" + x + "," + y0 + "V" + (y1 + r) + "q0,-" + r + " " + r + ",-" + r + "h" + (w - 2 * r) + "q" + r + ",0 " + r + "," + r + "V" + y0 + "z", fill: fill, opacity: op }, parent);
+  }
+
+  // 首都圏の入居。s: ソウル, t: 首都圏合計, k: 0実績 1予定 2見込み, lo/hi: 見込みの幅
+  var IN = [
+    { y: 2023, s: 32775, t: 195373, k: 0 },
+    { y: 2024, s: 32300, t: 171796, k: 0, a: "約" },
+    { y: 2025, s: 37103, t: 131956, k: 0 },
+    { y: 2026, s: 25350, t: 103456, k: 0, n: "ほぼ実績（年末までの見込み）" },
+    { y: 2027, s: 23211, t: 127687, k: 1 },
+    { y: 2028, s: 14615, t: 115562, k: 1 },
+    { y: 2029, s: 8325, t: 125000, k: 2, lo: "11万", hi: "14万" },
+    { y: 2030, s: 5289, t: 155000, k: 2, lo: "13万", hi: "18万" }
+  ];
+  var AVG = 179860;
+
+  (function () {
+    var svg = document.getElementById("cin"), tip = document.getElementById("tin");
+    var W = 340, H = 220, L = 30, R = 4, T = 12, B = 20, max = 200000;
+    var pw = (W - L - R) / IN.length, bw = 22;
+    function y(v) { return T + (H - T - B) * (1 - v / max); }
+    [0, 50000, 100000, 150000, 200000].forEach(function (t) {
+      el("line", { x1: L, x2: W - R, y1: y(t), y2: y(t), "class": "grid" }, svg);
+      el("text", { x: L - 4, y: y(t) + 3, "text-anchor": "end" }, svg).textContent = t ? man(t) : "0";
+    });
+    var sel = el("rect", { y: T - 6, height: H - T - B + 6, width: pw, rx: 6, "class": "sel", opacity: 0 }, svg);
+    IN.forEach(function (d, i) {
+      var cx = L + pw * i + pw / 2, x = cx - bw / 2, op = d.k ? 0.5 : 1;
+      if (d.k === 2) {
+        el("path", { d: "M" + x + "," + y(d.s) + "V" + (y(d.t) + 3) + "q0,-3 3,-3h" + (bw - 6) + "q3,0 3,3V" + y(d.s),
+          fill: "none", stroke: "var(--muted)", "stroke-width": 1.5, "stroke-dasharray": "3 2" }, svg);
+        rbar(x, y(0), y(d.s), bw, "var(--s1)", op, svg);
+      } else {
+        el("rect", { x: x, y: y(d.s), width: bw, height: y(0) - y(d.s), fill: "var(--s1)", opacity: op }, svg);
+        rbar(x, y(d.s) - 2, y(d.t), bw, "var(--s2)", op, svg); // 2px のすき間
+      }
+      el("text", { x: cx, y: H - 6, "text-anchor": "middle" }, svg).textContent = String(d.y);
+      var hit = el("rect", { x: cx - pw / 2, y: 0, width: pw, height: H, "class": "hit" }, svg);
+      function show() {
+        sel.setAttribute("x", cx - pw / 2); sel.setAttribute("opacity", 1);
+        var s = "<b>" + d.y + "年</b>　";
+        if (d.k === 2) s += "首都圏 " + d.lo + "〜" + d.hi + "戸くらい（わたしの見込み）<br>ソウルは分譲ずみ " + fmt(d.s) + "戸（これから増える）";
+        else s += "首都圏 " + fmt(d.t) + "戸（" + (d.k ? "予定" : d.n || "実績") + "）<br>うちソウル " + (d.a || "") + fmt(d.s) + "戸・京畿と仁川 " + (d.a || "") + fmt(d.t - d.s) + "戸";
+        s += "　<small style='color:var(--muted)'>平年の " + Math.round(d.t / AVG * 100) + "%</small>";
+        tip.innerHTML = s;
+      }
+      hit.addEventListener("mouseenter", show); hit.addEventListener("click", show);
+    });
+    el("line", { x1: L, x2: W - R, y1: y(AVG), y2: y(AVG), stroke: "var(--text)", "stroke-width": 1.2, "stroke-dasharray": "4 3", opacity: 0.6 }, svg);
+    el("text", { x: W - R, y: y(AVG) - 4, "text-anchor": "end" }, svg).textContent = "平年（10年平均）約18万";
+  })();
+
+  document.getElementById("tbin").innerHTML = "<tr><th>年</th><th>首都圏</th><th>うちソウル</th><th></th></tr>" + IN.map(function (d) {
+    return "<tr><td>" + d.y + "</td><td>" + (d.k === 2 ? d.lo + "〜" + d.hi : fmt(d.t)) + "</td><td>" + (d.a || "") + fmt(d.s) + "</td><td>" + ["実績", "予定", "見込み"][d.k] + "</td></tr>";
+  }).join("");
+
+  (function () {
+    var ST = [
+      { y: 2021, v: 265642 }, { y: 2022, v: 182684 }, { y: 2023, v: 66212, p: "1〜11月" },
+      { y: 2024, v: 163255 }, { y: 2025, v: 166823 }, { y: 2026, v: 86739, p: "1〜8月・住宅全体" }
+    ];
+    var svg = document.getElementById("cst"), tip = document.getElementById("tst");
+    var W = 340, H = 180, L = 30, R = 4, T = 12, B = 20, max = 300000;
+    var pw = (W - L - R) / ST.length, bw = 22;
+    function y(v) { return T + (H - T - B) * (1 - v / max); }
+    [0, 100000, 200000, 300000].forEach(function (t) {
+      el("line", { x1: L, x2: W - R, y1: y(t), y2: y(t), "class": "grid" }, svg);
+      el("text", { x: L - 4, y: y(t) + 3, "text-anchor": "end" }, svg).textContent = t ? man(t) : "0";
+    });
+    var sel = el("rect", { y: T - 6, height: H - T - B + 6, width: pw, rx: 6, "class": "sel", opacity: 0 }, svg);
+    ST.forEach(function (d, i) {
+      var cx = L + pw * i + pw / 2;
+      rbar(cx - bw / 2, y(0), y(d.v), bw, "var(--wood)", d.p ? 0.5 : 1, svg);
+      el("text", { x: cx, y: H - 6, "text-anchor": "middle" }, svg).textContent = String(d.y);
+      var hit = el("rect", { x: cx - pw / 2, y: 0, width: pw, height: H, "class": "hit" }, svg);
+      function show() {
+        sel.setAttribute("x", cx - pw / 2); sel.setAttribute("opacity", 1);
+        tip.innerHTML = "<b>" + d.y + "年</b>　" + (d.p ? d.p + "で " : "") + fmt(d.v) + "戸<br>→ 入居はおもに" + (d.y + 3) + "年ごろ";
+      }
+      hit.addEventListener("mouseenter", show); hit.addEventListener("click", show);
+    });
+    el("line", { x1: L, x2: W - R, y1: y(300000), y2: y(300000), stroke: "var(--text)", "stroke-width": 1.2, "stroke-dasharray": "4 3", opacity: 0.6 }, svg);
+    el("text", { x: W - R, y: y(300000) - 4, "text-anchor": "end" }, svg).textContent = "政府の目標 年30万";
+  })();
+
+  function bars(id, rows) {
+    document.getElementById(id).innerHTML = rows.map(function (r) {
+      return '<div class="bar"><span>' + r[0] + '</span><span class="t"><i style="width:' + r[1] + '%;background:' + r[2] + '"></i></span><b>' + r[1] + '%</b></div>';
+    }).join("");
+  }
+  bars("psale", [["大きく上がる<br><small>＋10%より上</small>", 30, "var(--red)"], ["少し上がる<br><small>0〜＋10%</small>", 40, "var(--wood)"], ["下がる", 30, "var(--blue)"]]);
+  bars("prent", [["大きく上がる<br><small>＋10%より上</small>", 45, "var(--red)"], ["少し上がる<br><small>0〜＋10%</small>", 40, "var(--wood)"], ["下がる", 15, "var(--blue)"]]);
+  bars("pback", [["2029年まで", 15, "var(--sage)"], ["2030〜2031年", 40, "var(--sage)"], ["2032〜2033年", 30, "var(--sage)"], ["2034年より後", 15, "var(--sage)"]]);
+})();
+</script>
+</body>
+</html>

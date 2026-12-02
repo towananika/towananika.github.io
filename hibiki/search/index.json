@@ -222,6 +222,18 @@
     "keywords": "お金 流れ 収入 支出 キャッシュフロー"
   },
   {
+    "url": "invest/realestate.html",
+    "title": "不動産",
+    "description": "人にとってよい家の6つの条件と、首都圏の新築の見通し",
+    "keywords": "不動産 家 住まい よい家 日当たり 緑 通勤 騒音 住居費 響不動産 アパート"
+  },
+  {
+    "url": "invest/capital.html",
+    "title": "首都圏の供給と値段",
+    "description": "新築の入居はいつ増える？入居・着工のグラフと値段の見通し（確率）",
+    "keywords": "首都圏 ソウル 京畿道 仁川 入居 供給 着工 新築 アパート 値段 予測 見通し 確率 チョンセ 需給 不動産"
+  },
+  {
     "url": "home/value-map.html",
     "title": "首都圏の暮らしマップ",
     "description": "66地域を距離のわりの安さ・人の元気・自分の感じでくらべる",
