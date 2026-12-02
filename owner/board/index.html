@@ -114,6 +114,11 @@ button.d:active{transform:scale(.9)}
 /* ほかの人が担当する行（例：NACHA の IG 動画はウニョン）。予定なし・まだ と見分けるため、点線の紫で囲む（頭文字は出さない）（2026-12-01 remitech指定） */
 .d.oth{border:1.5px dashed var(--oth);color:var(--oth);font-weight:700;font-size:11px}
 .d.oth.ok{border-style:solid;background:color-mix(in srgb,var(--oth) 20%,transparent)}
+/* ウニョン担当ボタン（2026-12-02 remitech指定）：オンの間は丸を押すと担当の付け外し */
+.tools .who-btn{font:14px var(--f);color:var(--oth);background:var(--panel);border:1.5px dashed var(--oth);border-radius:999px;padding:5px 14px;cursor:pointer}
+.tools .who-btn[aria-pressed="true"]{background:var(--oth);color:var(--on);border-style:solid;font-weight:700}
+body.assign .d:is(button){outline:1px dotted var(--oth);outline-offset:1px}
+body.assign .d:is(button):hover{background:color-mix(in srgb,var(--oth) 22%,transparent)}
 .rowh .tag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.6;color:var(--oth);border:1px solid var(--oth)}
 :root{--oth:#7B5EA7}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--oth:#B9A2DD}}
@@ -156,12 +161,13 @@ button.d[aria-busy="true"]{opacity:.5;pointer-events:none}
       <label><span data-t="proj">プロジェクト</span> <select id="proj"><option value="">すべて</option></select></label>
       <label><span data-t="month">月</span> <select id="month"></select></label>
       <button type="button" class="jump" id="jump" data-t="jump">今日へ</button>
+      <button type="button" class="who-btn" id="whoBtn" aria-pressed="false">担当 ウニョン</button>
     </div>
     <details class="help" id="help"><summary data-t="help">説明</summary>
       <ol class="guide">
         <li data-t="g1"><b>縦</b>はプロジェクトと SNS、<b>横</b>は日付です。青い列が今日です。オレンジの丸は、過ぎたのにまだ予約の印がない日です。</li>
         <li data-t="g2">SNS で予約を入れたら、その日の <i class="d"></i> を押します。<i class="d ok">✓</i> になれば完了です（もう一度押すと戻ります）。最初の1回だけ、ハブの編集用パスワードを聞かれます。</li>
-        <li data-t="g3">紫の点線はほかの人の担当です。行見出しの ⓘ にマウスを乗せると手順メモが出ます。</li>
+        <li data-t="g3">紫の点線はほかの人の担当です。「担当 ウニョン」ボタンをオンにして丸を押すと、その日の担当を付け外しできます（もう一度ボタンを押すと予約チェックに戻ります）。行見出しの ⓘ にマウスを乗せると手順メモが出ます。</li>
         <li data-t="g4">ここで押した印はリミテクハブの予約タブにも入り、だれが見ても同じ状況が出ます。</li>
       </ol>
       <div class="legend"><span><i class="d ok">✓</i><b data-t="lgOk">予約済み</b></span><span><i class="d"></i><b data-t="lgTodo">まだ（押すと予約済み）</b></span><span><i class="d skip" data-t="skipMark">休</i><b data-t="lgSkip">投稿しない</b></span><span><i class="d late"></i><b data-t="lgLate">過ぎたのに予約なし</b></span><span><i class="d off"></i><b data-t="lgOff">予定なし</b></span><span><i class="d oth"></i><b data-t="lgOth">ほかの人の担当（紫の点線）</b></span></div>
@@ -192,11 +198,12 @@ const I18N = {
   ja: { title: '投稿予約ボード', proj: 'プロジェクト', month: '月', all: 'すべて', help: '説明', save: '保存', ch: 'SNS・時刻', today: '今日', late: '予約されていません（過ぎた日）', jump: '今日へ', lgLate: '過ぎたのに予約なし', skipMark: '休',
     g1: '<b>縦</b>はプロジェクトと SNS、<b>横</b>は日付です。青い列が今日です。オレンジの丸は、過ぎたのにまだ予約の印がない日です。',
     g2: 'SNS で予約を入れたら、その日の <i class="d"></i> を押します。<i class="d ok">✓</i> になれば完了です（もう一度押すと戻ります）。最初の1回だけ、ハブの編集用パスワードを聞かれます。',
-    g3: '紫の点線はほかの人の担当です。行見出しの ⓘ にマウスを乗せると手順メモが出ます。',
+    g3: '紫の点線はほかの人の担当です。「担当 ウニョン」ボタンをオンにして丸を押すと、その日の担当を付け外しできます（もう一度ボタンを押すと予約チェックに戻ります）。行見出しの ⓘ にマウスを乗せると手順メモが出ます。',
     g4: 'ここで押した印はリミテクハブの予約タブにも入り、だれが見ても同じ状況が出ます。',
     codeNeed: '予約完了を押すには、ハブと同じ編集用パスワードが要ります（この端末で一度だけ）。', codePh: '編集用パスワード',
     lgOk: '予約済み', lgTodo: 'まだ（押すと予約済み）', lgSkip: '投稿しない', lgOff: '予定なし', lgOth: 'ほかの人の担当（紫の点線）',
     st: { ok: '予約済み', todo: 'まだ', skip: '投稿しない', off: '予定なし' }, toDone: '予約完了にする', toTodo: 'まだに戻す', booked: '予約済み', owner: '担当',
+    assignOn: (n) => `担当モード：押した枠を${n}の担当にします（もう一度押すと外れます）。ボタンをもう一度押すと予約チェックに戻ります。`, assignDone: (d, l, n, on) => `${d} ${l} を${on ? n + 'の担当にしました' : '担当から外しました'}（ハブにも入りました）。`, toAssign: (n) => `${n}の担当にする`, toUnassign: '担当から外す',
     ym: (y, m) => `${y}年${m}月`, wd: ['日', '月', '火', '水', '木', '金', '土'],
     hubFail: 'リミテクハブの予約の記録を読みこめませんでした。少し待ってから開きなおしてください。',
     askCode: '編集用パスワードを入れると、そのまま予約完了にします。', saving: '保存しています…',
@@ -207,11 +214,12 @@ const I18N = {
   ko: { title: '게시 예약 보드', proj: '프로젝트', month: '월', all: '전체', help: '설명', save: '저장', ch: 'SNS・시간', today: '오늘', late: '예약되지 않았습니다(지난 날)', jump: '오늘로', lgLate: '지났는데 예약 없음', skipMark: '휴',
     g1: '<b>세로</b>는 프로젝트와 SNS, <b>가로</b>는 날짜입니다. 파란 열이 오늘입니다. 주황색 동그라미는 지났는데 아직 예약 표시가 없는 날입니다.',
     g2: 'SNS에서 예약을 걸었으면 그날의 <i class="d"></i> 를 누릅니다. <i class="d ok">✓</i> 가 되면 완료입니다(한 번 더 누르면 되돌아갑니다). 처음 한 번만 허브의 편집용 비밀번호를 묻습니다.',
-    g3: '보라색 점선은 다른 사람 담당입니다. 행 제목의 ⓘ 에 마우스를 올리면 작업 메모가 나옵니다.',
+    g3: '보라색 점선은 다른 사람 담당입니다. 「담당 은영」 버튼을 켜고 동그라미를 누르면 그날의 담당을 붙이거나 뗄 수 있습니다(버튼을 다시 누르면 예약 체크로 돌아갑니다). 행 제목의 ⓘ 에 마우스를 올리면 작업 메모가 나옵니다.',
     g4: '여기서 누른 표시는 리미테크 허브의 예약 탭에도 들어가, 누가 봐도 같은 상황이 나옵니다.',
     codeNeed: '예약 완료를 누르려면 허브와 같은 편집용 비밀번호가 필요합니다(이 기기에서 한 번만).', codePh: '편집용 비밀번호',
     lgOk: '예약 완료', lgTodo: '아직(누르면 예약 완료)', lgSkip: '게시 안 함', lgOff: '예정 없음', lgOth: '다른 사람 담당(보라색 점선)',
     st: { ok: '예약 완료', todo: '아직', skip: '게시 안 함', off: '예정 없음' }, toDone: '예약 완료로 하기', toTodo: '아직으로 되돌리기', booked: '예약 완료', owner: '담당',
+    assignOn: (n) => `담당 모드: 누른 칸을 ${n} 담당으로 합니다(한 번 더 누르면 해제). 버튼을 다시 누르면 예약 체크로 돌아갑니다.`, assignDone: (d, l, n, on) => `${d} ${l} 을(를) ${on ? n + ' 담당으로 했습니다' : '담당에서 뺐습니다'}(허브에도 반영됨).`, toAssign: (n) => `${n} 담당으로 하기`, toUnassign: '담당에서 빼기',
     ym: (y, m) => `${y}년 ${m}월`, wd: ['일', '월', '화', '수', '목', '금', '토'],
     hubFail: '리미테크 허브의 예약 기록을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.',
     askCode: '편집용 비밀번호를 입력하면 바로 예약 완료로 합니다.', saving: '저장 중…',
@@ -228,6 +236,7 @@ const tw = (s) => T().words.reduce((a, [f, t]) => a.split(f).join(t), String(s |
 const tOwner = (n) => T().owners[n] || n;
 function applyLang() {
   document.documentElement.lang = lang;
+  $('whoBtn').textContent = T().owner + ' ' + tOwner(ASSIGNEE);
   document.title = T().title + ' · Towananika';
   document.querySelectorAll('[data-t]').forEach((el) => { const v = T()[el.dataset.t]; if (typeof v === 'string') el.innerHTML = v; });
   $('code').placeholder = T().codePh;
@@ -237,7 +246,7 @@ const BOOK = (() => { try { return (localStorage.getItem('remitech-chore-api') |
 const ORDER = ['hiyoko', 'nacha', 'reel', 'yuyu', 'ret'];
 const SKIP = ['ret'];  // 予約ボードに出さないプロジェクト（RET は予約の表示が要らない）（2026-12-01 remitech指定）  // 2026-12-01 remitech指定の並び
 const PF = { X: 'X', IG: 'IG', IGS: 'IG ストーリー', FB: 'FB', TT: 'TikTok', YT: 'YouTube', TG: 'Telegram' };
-let chans = [], groups = [], slots = {}, local = {}, hubOk = false, yuyu = { months: new Set(), days: {} };
+let chans = [], groups = [], slots = {}, memos = {}, local = {}, hubOk = false, assign = false, yuyu = { months: new Set(), days: {} };
 
 const pad = (n) => String(n).padStart(2, '0');
 const localDate = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -247,7 +256,7 @@ async function load() {
   const [p, rows, bk, yy] = await Promise.all([get('/remitech/posts.json', { cache: 'no-cache' }), get('/remitech/book_rows.json', { cache: 'no-cache' }), get(BOOK, { cache: 'no-store' }), yuyuPlan().catch(() => null)]);
   if (yy) yuyu = yy;
   chans = (p?.channels || []).filter((c) => !SKIP.includes(c.id)).slice().sort((a, b) => (ORDER.indexOf(a.id) + 1 || 99) - (ORDER.indexOf(b.id) + 1 || 99));
-  groups = rows?.groups || []; slots = bk?.slots || {}; hubOk = !!bk;
+  groups = rows?.groups || []; slots = bk?.slots || {}; memos = bk?.memos || {}; hubOk = !!bk;
   try { local = JSON.parse(localStorage.getItem('reel-admin-plan') || '{}'); } catch { local = {}; }
   $('proj').innerHTML = `<option value="">${T().all}</option>` + chans.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
   const q = new URLSearchParams(location.search).get('p'); if (q && chans.some((c) => c.id === q)) $('proj').value = q;
@@ -263,6 +272,15 @@ async function load() {
 const HIDE = { nacha: ['X 長文', 'X ことば（talk）', 'IG ストーリー'], hiyoko: ['投稿 09:30', '投稿 13:00'] };
 const EVERY = { nacha: { labels: ['IG 動画', 'TikTok 動画', 'YouTube 動画'], from: '2026-12-01', days: 2 } };
 const OWNER = { 'nacha|IG 動画': 'ウニョン' };
+// 枠ごとの担当（2026-12-02 remitech指定）：「担当 ウニョン」ボタンをオンにして押した枠。ハブの /book の memos に「own|枠の鍵」で持つ（値は名前、'-' は行の決まりを外す）
+// ハブは memos を枠の鍵とだけ照らすので、own| の鍵はハブの画面に影響しない
+const ASSIGNEE = 'ウニョン';
+const ownKey = (ch, r, date) => `own|${ch}|${date}|${(r.platforms || ['X'])[0]}|${timeOn(ch, r, date)}`;
+function ownerOf(ch, r, date) {
+  const v = memos[ownKey(ch, r, date)];
+  if (typeof v === 'string' && v) return v === '-' ? '' : v;
+  return OWNER[ch + '|' + r.label] || '';
+}
 // 行の手順メモ（見出しにマウスを乗せると出る）。NACHA の IG 動画は 21:00（20:00 から変更）（2026-12-01 チームの Slack #nacha-official）
 // 投稿時間を変えた行：変える前の日は、前の時刻の印を読む（過去の印が「まだ」に見えないように）（2026-12-01）
 const OLD_TIME = { 'nacha|IG 動画': { before: '2026-12-01', time: '20:10' }, 'reel|IG ストーリー': { before: '2026-12-01', time: '17:00' } };
@@ -305,8 +323,8 @@ function render(scroll) {
     const rows = rowsOf(c.id); if (!rows.length) continue;
     let plan = 0, ok = 0; const body = rows.map((r, ri) => {
       const own = OWNER[c.id + '|' + r.label] || '';
-      const cells = dates.map((d) => { const s = state(c.id, r, d); if (s !== 'off' && s !== 'skip') { plan++; if (s !== 'todo') ok++; } const late = s === 'todo' && d < today;
-        return `<td class="${d === today ? 'today' : ''}${d < today ? ' past' : ''}" title="${esc(c.name)} ${esc(tw(r.label))} ${+d.slice(5, 7)}/${+d.slice(8)}：${late ? T().late : T().st[s]}">${s === 'todo' || (s === 'ok' && hubOk && state(c.id, r, d, { hubOnly: true }) === 'ok') ? `<button type="button" class="d ${s === 'ok' ? 'ok' : ''}${own ? ' oth' : ''}${late ? ' late' : ''}${d === today ? ' now' : ''}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(tw(r.label))} ${+d.slice(5, 7)}/${+d.slice(8)}：${s === 'ok' ? T().toTodo : T().toDone}">${s === 'ok' ? '✓' : ''}</button>` : `<i class="d ${s === 'todo' ? '' : s}">${s === 'ok' ? '✓' : s === 'skip' ? T().skipMark : ''}</i>`}</td>`; }).join('');
+      const cells = dates.map((d) => { const s = state(c.id, r, d), ow = ownerOf(c.id, r, d); if (s !== 'off' && s !== 'skip') { plan++; if (s !== 'todo') ok++; } const late = s === 'todo' && d < today;
+        return `<td class="${d === today ? 'today' : ''}${d < today ? ' past' : ''}" title="${esc(c.name)} ${esc(tw(r.label))} ${+d.slice(5, 7)}/${+d.slice(8)}：${late ? T().late : T().st[s]}${ow ? ' / ' + T().owner + ' ' + tOwner(ow) : ''}">${s === 'todo' || (s === 'ok' && hubOk && state(c.id, r, d, { hubOnly: true }) === 'ok') ? `<button type="button" class="d ${s === 'ok' ? 'ok' : ''}${ow ? ' oth' : ''}${late ? ' late' : ''}${d === today ? ' now' : ''}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(tw(r.label))} ${+d.slice(5, 7)}/${+d.slice(8)}：${assign ? (ow === ASSIGNEE ? T().toUnassign : T().toAssign(tOwner(ASSIGNEE))) : s === 'ok' ? T().toTodo : T().toDone}">${s === 'ok' ? '✓' : ''}</button>` : `<i class="d ${s === 'todo' ? '' : s}">${s === 'ok' ? '✓' : s === 'skip' ? T().skipMark : ''}</i>`}</td>`; }).join('');
       const pf = (r.platforms || ['X']).map((x) => PF[x] || x).join('・');
       const who = own ? `<span class="tag">${T().owner} ${esc(tOwner(own))}</span>` : '';
       const lb = tw(r.label);
@@ -320,7 +338,7 @@ function render(scroll) {
   $('tbl').innerHTML = html + '</tbody>';
   if (dates.includes(today)) {  // 今日まだの枠（初めて見た人も、まず何をすればいいか分かるように）
     const left = [];
-    for (const c of chans) { if (only && c.id !== only) continue; for (const r of rowsOf(c.id)) if (state(c.id, r, today) === 'todo') { const pf = (r.platforms || ['X']).map((x) => PF[x] || x).join('・'); left.push(`${c.name.length > 8 ? c.id.toUpperCase() : c.name} ${r.label && !r.label.startsWith(pf) ? pf + ' ' + r.label : (r.label || pf)}${OWNER[c.id + '|' + r.label] ? '（' + OWNER[c.id + '|' + r.label] + '）' : ''}`); } }
+    for (const c of chans) { if (only && c.id !== only) continue; for (const r of rowsOf(c.id)) if (state(c.id, r, today) === 'todo') { const pf = (r.platforms || ['X']).map((x) => PF[x] || x).join('・'); left.push(`${c.name.length > 8 ? c.id.toUpperCase() : c.name} ${r.label && !r.label.startsWith(pf) ? pf + ' ' + r.label : (r.label || pf)}${ownerOf(c.id, r, today) ? '（' + tOwner(ownerOf(c.id, r, today)) + '）' : ''}`); } }
     $('today').textContent = left.length ? `今日まだの予約 ${left.length}件：${left.join('、')}` : '今日の予約はすべて完了です。';
   } else $('today').textContent = '';
   if (scroll) { const h = document.getElementById('h-' + today), b = $('board'); if (h) b.scrollLeft = Math.max(0, h.getBoundingClientRect().left - b.getBoundingClientRect().left + b.scrollLeft - b.querySelector('.rowh').offsetWidth - b.querySelector('.pjh').offsetWidth - 2 * h.offsetWidth); }
@@ -359,12 +377,41 @@ async function toggle(btn) {
   }
   say(T().doneMsg(`${+date.slice(5, 7)}/${+date.slice(8)}`, tw(r.label), on));
 }
-$('tbl').addEventListener('click', (e) => { const b = e.target.closest('button.d'); if (b) toggle(b); });
+$('tbl').addEventListener('click', (e) => { const b = e.target.closest('button.d'); if (b) (assign ? setOwner : toggle)(b); });
+// 担当の付け外し：その枠の memos「own|枠の鍵」に名前を書く（外すときは、行の決まりで担当なら '-'、そうでなければ空）
+async function setOwner(btn) {
+  const ch = btn.dataset.ch, date = btn.dataset.date, r = rowsOf(ch)[+btn.dataset.row];
+  if (!r) return;
+  if (!teamCode()) { pending = btn.dataset; $('codebox').hidden = false; $('code').focus(); say(T().askCode); return; }
+  const k = ownKey(ch, r, date), before = memos[k], on = ownerOf(ch, r, date) !== ASSIGNEE;
+  const v = on ? (OWNER[ch + '|' + r.label] === ASSIGNEE ? '' : ASSIGNEE) : (OWNER[ch + '|' + r.label] ? '-' : '');
+  memos[k] = v; render(false); say(T().saving);
+  let err = '';
+  try {
+    const res = await fetch(BOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'm', key: k, value: v, code: teamCode() }) });
+    if (res.status === 403) err = 'code'; else if (res.status === 429) err = 'many'; else if (!res.ok) err = 'net';
+  } catch { err = 'net'; }
+  if (err) {
+    if (before === undefined) delete memos[k]; else memos[k] = before;
+    render(false);
+    if (err === 'code') { setTeamCode(''); pending = btn.dataset; $('codebox').hidden = false; $('code').value = ''; $('code').focus(); }
+    say(err === 'code' ? T().badCode : err === 'many' ? T().many : T().net);
+    return;
+  }
+  say(T().assignDone(`${+date.slice(5, 7)}/${+date.slice(8)}`, tw(r.label), tOwner(ASSIGNEE), on));
+}
+// 「担当 ウニョン」ボタン：オンの間は丸を押すと担当の付け外し。もう一度押すとオフ（ふつうの予約チェック）
+function setAssign(v) {
+  assign = v; document.body.classList.toggle('assign', v);
+  $('whoBtn').setAttribute('aria-pressed', String(v));
+  render(false); say(v ? T().assignOn(tOwner(ASSIGNEE)) : '');
+}
+$('whoBtn').addEventListener('click', () => setAssign(!assign));
 $('codebox').addEventListener('submit', (e) => {
   e.preventDefault();
   const v = $('code').value.trim(); if (!v) return;
   setTeamCode(v); $('codebox').hidden = true;
-  if (pending) { const p = pending; pending = null; const b = $('tbl').querySelector(`button.d[data-ch="${p.ch}"][data-row="${p.row}"][data-date="${p.date}"]`); if (b) toggle(b); }
+  if (pending) { const p = pending; pending = null; const b = $('tbl').querySelector(`button.d[data-ch="${p.ch}"][data-row="${p.row}"][data-date="${p.date}"]`); if (b) (assign ? setOwner : toggle)(b); }
 });
 $('month').addEventListener('change', () => render(true));
 
@@ -373,7 +420,7 @@ document.addEventListener('tri-user', (e) => renderWho(e.detail));
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => {
   lang = b.dataset.lang; try { localStorage.setItem('board-lang', lang); } catch {}
-  applyLang(); say('');
+  applyLang(); say(assign ? T().assignOn(tOwner(ASSIGNEE)) : '');
   const pv = $('proj').value, mv = $('month').value;
   $('proj').options[0].textContent = T().all;
   [...$('month').options].forEach((o) => { o.textContent = T().ym(+o.value.slice(0, 4), +o.value.slice(5)); });
