@@ -536,9 +536,9 @@
   /* ---------- 大学のしくみ（英語学科）：アメリカ式の学期・受講申請・単位・学位（2026-12-02 ひびき） ----------
      学期は 秋・春。term 1＝1年秋 … 8＝4年春。学期ごとに 18 単位（6科目）まで申請。申請していない科目に受かっても「単位外」（記録だけ）。
      申請した科目がすべて合格すると学期が終わる（「学期を終える」でも終われる。その時まだの科目は F）。
-     4学期のあと：準学士（48）がそろえば取得 → 編入学テストに受かると3年へ。そろわなければ「2年 延長学期」で続ける。
-     編入学テストに落ちたら：弱い分野を表で見せ、その分野の語を復習に入れ、3日後にまた受けられる。準学士はそのまま。 */
-  const MAX_CR = 18, STD_CR = 12, XFER_WAIT = 3;   // 1単位＝自習もふくめ15時間（15週で週1時間）。ふつうは 9〜12、やる気のある人は 18 まで（2026-12-02 ひびき）
+     4学期のあと：準学士（60）がそろえば取得して3年へ（アメリカの制度：出口のテストなし）。そろわなければ「2年 延長学期」で続ける。
+     B2 チェック（もとの編入学テスト）はメニューから任意で。落ちたら弱い分野を表で見せ、その分野の語を復習に入れる。 */
+  const MAX_CR = 18, STD_CR = 15, FT_CR = 12, XFER_WAIT = 3;   // アメリカの制度：期限どおり 15、フルタイムの最低 12、18 まで。1単位＝自習もふくめ15時間（週1時間）（2026-12-02 ひびき）
   const CATS = { req: '専攻必須', maj: '専攻選択', gen: '教養' };
   const SKILLS = { vocab: '語彙', sent: '文', read: '読む', listen: '聞く' };
   const LETTERS = [[93, 'A', 4], [90, 'A-', 3.7], [87, 'B+', 3.3], [83, 'B', 3], [80, 'B-', 2.7]];
@@ -573,7 +573,7 @@
   function phase(p) {
     const r = regOf(p); if (!r.term) return 'new';
     const d = r.deg || {}; if (d.ba) return 'grad';
-    if (r.term > 4 && !(r.xfer && r.xfer.ok)) return d.aa ? 'xfer' : 'ext';
+    if (r.term > 4 && !d.aa) return 'ext';   // アメリカの制度：準学士がそろえば3年へ（出口のテストなし。B2 チェックはメニューから任意で）
     return 'study';
   }
   const curSem = p => phase(p) === 'ext' ? 4 : Math.min(regOf(p).term || 1, 8);
@@ -659,7 +659,7 @@
     return `<p class="levelup">${t('{0} 修了！', esc(c.name))}</p>
       ${c.got.map(d => `<p class="levelup">🎓 ${t('{0} を取得！', esc(nm(d)))}</p>`).join('')}
       ${c.fails.length ? `<p class="can">${t('F（次の学期に取り直せます）：')}${c.fails.map(x => esc(x.code + ' ' + nm(x.sj))).join(t('・'))}</p>` : ''}
-      ${c.got.some(d => d.id === 'aa') ? `<p class="can">${t('3年（学士の課程）へは、編入学テストに合格すると進めます。')}</p>` : ''}`;
+      ${c.got.some(d => d.id === 'aa') ? `<p class="can">${t('準学士がそろったので、3年（学士の課程）へ進みます。')}</p>` : ''}`;
   }
   const xferReady = p => { const x = regOf(p).xfer; return !x || !x.last || shiftDay(x.last, XFER_WAIT) <= today(); };
   const skillTable = sk => `<table class="tr skills">${Object.keys(SKILLS).filter(k => sk[k] && sk[k][1]).map(k => { const [ok, n] = sk[k], r = ok / n; return `<tr class="${r >= 0.8 ? 'got' : ''}"><th>${t(SKILLS[k])}</th><td>${ok} / ${n}</td><td><span class="meter"><i style="width:${Math.round(r * 100)}%"></i></span></td><td>${r >= 0.8 ? '✓' : t('補強')}</td></tr>`; }).join('')}</table>`;
@@ -738,7 +738,7 @@
         <h1>${t('2年で、ゼロから B2 へ。')}</h1>
         <ul class="facts three">
           <li><b>2</b><span>${t('年')}</span></li>
-          <li><b>12</b><span>${t('単位 / 学期')}</span></li>
+          <li><b>15</b><span>${t('単位 / 学期')}</span></li>
           <li><b>A1 → B2</b><span>${t('レベル')}</span></li>
         </ul>
         <p class="lead">${t('まず入学テスト（約5分）。あなたのレベルから始めます。')}</p>
@@ -800,7 +800,7 @@
         ${list.length ? `
         <div class="regsum"><div class="meter big"><i style="width:${Math.round(cr / MAX_CR * 100)}%"></i></div>
           <p>${t('選んだ単位 <b>{0}</b> / {1}', cr, MAX_CR)} · ${t('週 約{0}時間', cr)}${au ? ` · ${t('単位外 {0}', au)}` : ''}</p>
-          <p class="small ${cr > STD_CR ? 'warn' : ''}">${cr > STD_CR ? t('多めです。続けられる量にしましょう。') + ' ' : ''}${t('1単位＝自習もふくめて15時間（週1時間）。ふつうは 9〜12単位、やる気のある人は 18 まで。')}</p></div>
+          <p class="small ${cr > STD_CR || (cr && cr < FT_CR) ? 'warn' : ''}">${cr > STD_CR ? t('多めです。続けられる量にしましょう。') + ' ' : cr && cr < FT_CR ? t('12単位より少ないと、卒業が2年より先になります。') + ' ' : ''}${t('1単位＝自習もふくめて15時間（週1時間）。2年で準学士なら1学期15単位。12がフルタイムの最低、18まで。')}</p></div>
         <h2 class="group">${t('あなたへのおすすめ')}</h2>
         <div class="reglist">${recL.map(card).join('')}</div>
         <h2 class="group">${t('ほかの科目')}</h2>
@@ -1369,7 +1369,7 @@
         ${closed ? termEndHtml(p0, closed) : ''}
         ${graduated ? `<p class="levelup">${t('🎓 {0} 修了！ もう「{1}」レベルです', esc(graduated.cefr), esc(nm(graduated, 'life')))}</p>` : ''}
         ${up ? `<p class="levelup">${t('レベルアップ！ Lv {0}「{1}」', lv, title(lv))}</p>` : ''}
-        <h2>${mode === 'unit' ? esc(nm(unit)) : mode === 'test' ? t('{0} 認定テスト', esc(R.level.cefr || nm(R.level))) : mode === 'place' ? t('入学テスト') : mode === 'xfer' ? t('編入学テスト') : t('復習')}</h2>
+        <h2>${mode === 'unit' ? esc(nm(unit)) : mode === 'test' ? t('{0} 認定テスト', esc(R.level.cefr || nm(R.level))) : mode === 'place' ? t('入学テスト') : mode === 'xfer' ? t('B2 チェック（任意）') : t('復習')}</h2>
         ${placed ? `<p class="pass ok">${placed.top ? t('{0} まで合格', esc(placed.top)) + ' · ' : ''}${t('{0}年生', placed.year)}</p>
           <p class="can">${placed.year > 1 ? t('{0}年生から始めます。それより前の学年の単位は認定しました。', placed.year) : placed.top ? t('1年生から始めます。') : t('A1 にまだ届いていません。1年生から始めます。')}</p>
           ${place.filter(x => x.got && x.l.life).slice(-1).map(x => `<p class="can">${t('{0} ＝「{1}」力はもうあります。', esc(x.l.cefr), esc(nm(x.l, 'life')))}</p>`).join('')}
@@ -1377,7 +1377,7 @@
           <p class="small">${t('{0} 問で判定（重みつきの推定）', R.qs.length)}</p>
           <h3>${t('分野ごと')}</h3>${skillTable(skills)}
           <p class="can">${t('次は入学許可書と受講申請です。')}</p>` : ''}
-        ${xfer ? `<p class="pass ${xfer.ok ? 'ok' : ''}">${xfer.ok ? t('合格！ 3年生（学士の課程）へ進みます') : t('今回は不合格。準学士はそのままです')}</p>
+        ${xfer ? `<p class="pass ${xfer.ok ? 'ok' : ''}">${xfer.ok ? t('B2 に届いています！ 英語で働ける力です') : t('B2 まで、もう少し。弱い分野を復習に入れました')}</p>
           ${skillTable(skills)}
           <p class="can">${xfer.ok ? t('次は3年の受講申請です。') : t('弱い分野の語を {0} 語、復習に入れました（補強）。{1} からまた受けられます。', xfer.bridge, shiftDay(today(), XFER_WAIT))}</p>` : ''}
         ${mode === 'unit' || mode === 'test' ? `<p class="pass ${star >= 2 ? 'ok' : ''}">${star >= 2 ? (mode === 'test' ? t('合格！ この段階の単位をすべて認定') : t('合格（80% 以上）')) : t('80% で合格。もう一回！')}</p>` : ''}
@@ -1724,6 +1724,7 @@
         <button class="mi ${S.slow ? 'on' : ''}" data-m="slow">🐢 ${t('ゆっくり読む')}${S.slow ? ' ✓' : ''}</button>
         ${!r.pledge ? `<button class="mi" data-m="id">🪪 ${t('学生証をもらう')}</button>` : ''}
         ${!Object.keys(r.closed).length ? `<button class="mi" data-m="retake" id="retake">↺ ${t('入学テストを受け直す')}</button>` : ''}
+        ${curSem(p) >= 4 ? `<button class="mi" data-m="b2">🎯 ${t('B2 チェック（任意）')}</button>` : ''}
         ${reg ? `<button class="mi" data-m="ics">📅 ${t('カレンダーに入れる')}</button>` : ''}
         ${reg ? `<button class="mi" data-m="end" id="endTerm">⏹ ${t('学期を終える')}</button>` : ''}
         ${aboutBox(p)}
@@ -1783,6 +1784,7 @@
       if (m === 'acct') return myPage();
       if (m === 'ics') return saveIcs(p, r);
       if (m === 'rush') return startRush();
+      if (m === 'b2') return startXfer();
       if (m === 'id') return letterScreen();
       if (m === 'quiet') { S.quiet = quiet() ? null : today(); save(); return home(); }
       if (m === 'slow') { S.slow = !S.slow; save(); return home(); }
