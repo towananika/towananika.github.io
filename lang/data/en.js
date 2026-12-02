@@ -88,7 +88,81 @@
             ['tomorrow', '明日', 3, 'tommorow', 'tomorow', 'tommorrow'], ['until', '〜まで', 2, 'untill', 'untl', 'intil']
           ] }
       ] },
-      { id: 'a1g', title: '基礎文法 I', titleT: 'Basic grammar I', credits: 3, cat: 'req', soon: true },
+      // 文法：ルールは英語の例文で見せる（*語* が大事なところ）。items [正しい文, よくあるまちがい, 大事な語, 大事さ, 穴うめの選択肢（なければ set）]
+      { id: 'a1g', title: '基礎文法 I', titleT: 'Basic grammar I', credits: 3, cat: 'req', units: [
+        { id: 'g1be', title: 'am・is・are', titleT: 'I am, you are', icon: '👋', kind: 'grammar', set: ['am', 'is', 'are'],
+          rule: ['I *am* Mina.', 'You *are* kind.', 'He / She / It *is* here.', 'We / They *are* friends.'],
+          ruleT: 'I → am · he, she, it → is · you, we, they → are',
+          items: [
+            ['I am a student.', 'I is a student.', 'am', 3], ['She is my sister.', 'She are my sister.', 'is', 3],
+            ['They are from Seattle.', 'They is from Seattle.', 'are', 3], ['It is cold today.', 'It are cold today.', 'is', 3],
+            ['You are late.', 'You am late.', 'are', 2], ['We are happy.', 'We is happy.', 'are', 2],
+            ['My bag is red.', 'My bag are red.', 'is', 2], ['Tom and Ana are teachers.', 'Tom and Ana is teachers.', 'are', 2]
+          ] },
+        { id: 'g1art', title: 'a・an と複数', titleT: 'a, an, and plurals', icon: '🍎', kind: 'grammar', set: ['a', 'an'],
+          rule: ['*a* book · *a* cat', '*an* apple · *an* egg', 'one dog → two *dogs*', 'one box → two *boxes*'],
+          ruleT: 'a + consonant sound · an + vowel sound · two or more → -s / -es',
+          items: [
+            ['I have a dog.', 'I have an dog.', 'a', 3], ['She eats an apple.', 'She eats a apple.', 'an', 3],
+            ['I want an egg.', 'I want a egg.', 'an', 2], ['It is an old book.', 'It is a old book.', 'an', 2],
+            ['I have two cats.', 'I have two cat.', 'cats', 3, ['cat', 'cats', 'cates']],
+            ['I need two boxes.', 'I need two boxs.', 'boxes', 2, ['box', 'boxs', 'boxes']],
+            ['We have five classes today.', 'We have five class today.', 'classes', 2, ['class', 'classs', 'classes']],
+            ['Two children play in the park.', 'Two childs play in the park.', 'children', 2, ['child', 'childs', 'children']],
+            ['This is a university.', 'This is an university.', 'a', 1]
+          ] },
+        { id: 'g1pres', title: '現在形（works・goes）', titleT: 'I work, she works', icon: '☀️', kind: 'grammar',
+          rule: ['I *work* at a cafe.', 'She *works* at a bank.', 'He *goes* to school.', 'It *has* a long name.'],
+          ruleT: 'he, she, it → add -s (works, goes, has)',
+          items: [
+            ['She works at a bank.', 'She work at a bank.', 'works', 3, ['work', 'works', 'working']],
+            ['I live in Seoul.', 'I lives in Seoul.', 'live', 3, ['live', 'lives', 'living']],
+            ['He goes to school by bus.', 'He go to school by bus.', 'goes', 3, ['go', 'goes', 'gos']],
+            ['She has a big family.', 'She have a big family.', 'has', 3, ['have', 'has', 'haves']],
+            ['My father drinks coffee.', 'My father drink coffee.', 'drinks', 2, ['drink', 'drinks', 'drinking']],
+            ['They play soccer on Sunday.', 'They plays soccer on Sunday.', 'play', 2, ['play', 'plays', 'playing']],
+            ['Mina studies English.', 'Mina study English.', 'studies', 2, ['study', 'studys', 'studies']],
+            ['We eat lunch at noon.', 'We eats lunch at noon.', 'eat', 2, ['eat', 'eats', 'eating']]
+          ] },
+        { id: 'g1neg', title: "否定と疑問（don't・does）", titleT: "don't, doesn't, do you…?", icon: '❓', kind: 'grammar',
+          rule: ["I *don't* eat meat.", "He *doesn't* drink coffee.", '*Do* you like tea?', '*Does* she work here?'],
+          ruleT: "I, you, we, they → don't / Do …? · he, she, it → doesn't / Does …? · then the base verb",
+          items: [
+            ["I don't like milk.", "I doesn't like milk.", "don't", 3, ["don't", "doesn't", 'not']],
+            ["She doesn't eat fish.", "She don't eat fish.", "doesn't", 3, ["don't", "doesn't", "isn't"]],
+            ['Do you speak English?', 'Does you speak English?', 'Do', 3, ['Do', 'Does', 'Are']],
+            ['Does he work here?', 'Do he work here?', 'Does', 3, ['Do', 'Does', 'Is']],
+            ["He doesn't have a car.", "He doesn't has a car.", 'have', 2, ['have', 'has', 'having']],
+            ['Does she live in Seattle?', 'Does she lives in Seattle?', 'live', 2, ['live', 'lives', 'living']],
+            ["We don't watch TV.", 'We not watch TV.', "don't", 2, ["don't", "doesn't", 'not']],
+            ['Where do you live?', 'Where you live?', 'do', 2, ['do', 'does', 'are']]
+          ] },
+        { id: 'g1can', title: 'can', titleT: 'I can swim', icon: '🏊', kind: 'grammar',
+          rule: ['I *can* swim.', 'She *can* speak Korean.', "He *can't* drive.", '*Can* you help me?'],
+          ruleT: "can + base verb (no -s, no to) · can't = cannot",
+          items: [
+            ['I can swim.', 'I can swimming.', 'swim', 3, ['swim', 'swims', 'swimming']],
+            ['She can speak three languages.', 'She cans speak three languages.', 'can', 3, ['can', 'cans', 'is']],
+            ['He can drive a car.', 'He can to drive a car.', 'drive', 3, ['drive', 'drives', 'to drive']],
+            ['Can you help me?', 'Do you can help me?', 'Can', 3, ['Can', 'Cans', 'Is']],
+            ["I can't come today.", "I can't to come today.", 'come', 2, ['come', 'comes', 'to come']],
+            ['Can she cook?', 'Can she cooks?', 'cook', 2, ['cook', 'cooks', 'cooking']],
+            ['We can meet at six.', 'We can meeting at six.', 'meet', 2, ['meet', 'meets', 'meeting']],
+            ['My cat can open the door.', 'My cat cans open the door.', 'can', 1, ['can', 'cans', 'is']]
+          ] },
+        { id: 'g1there', title: 'There is・There are', titleT: 'There is, there are', icon: '🏠', kind: 'grammar',
+          rule: ['*There is* a cat on the bed.', '*There are* two books on the desk.', '*Is there* a bank near here?', "*There aren't* any chairs."],
+          ruleT: 'one thing → there is · two or more → there are',
+          items: [
+            ['There is a park near my house.', 'There are a park near my house.', 'is', 3, ['is', 'are', 'am']],
+            ['There are three bedrooms.', 'There is three bedrooms.', 'are', 3, ['is', 'are', 'be']],
+            ['Is there a bank near here?', 'Are there a bank near here?', 'Is', 3, ['Is', 'Are', 'Do']],
+            ['There are many people in the park.', 'There is many people in the park.', 'are', 2, ['is', 'are', 'am']],
+            ['Are there any eggs?', 'Is there any eggs?', 'Are', 2, ['Is', 'Are', 'Do']],
+            ["There isn't a TV in my room.", "There aren't a TV in my room.", "isn't", 2, ["isn't", "aren't", "don't"]],
+            ['There is some water in the glass.', 'There are some water in the glass.', 'is', 1, ['is', 'are', 'am']]
+          ] }
+      ] },
       { id: 'a1st', title: 'ストーリー I（ミナ、シアトルへ）', titleT: 'Story I: Mina goes to Seattle', credits: 3, cat: 'req', units: [
         { id: 'ep1', title: '1話 シアトルに着く', titleT: 'Episode 1: Arriving in Seattle', icon: '🛬', kind: 'story', next: '…Where is Mina’s bag? (next episode)', nextT: '…Where is Mina’s bag? (next episode)',
           lines: [

@@ -706,3 +706,11 @@ details.more { margin-top: 18px; background: var(--card); border: 1px solid var(
 details.more > summary { cursor: pointer; font-weight: 700; color: var(--sea); }
 details.more[open] { display: grid; gap: 10px; }
 .mypage .acct { margin-top: 18px; }
+
+/* 文法：ルールのカード（例文で見る） */
+.rtitle { font-size: 22px; font-weight: 800; margin: 4px 0 8px; }
+.rulex { list-style: none; padding: 0; margin: 0 auto; text-align: left; display: grid; gap: 6px; max-width: 30ch; font-size: 19px; }
+.rulex li { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); }
+.rulex b { color: var(--rgb-b); }
+.rulet { margin: 12px auto 0; font-size: 15px; color: var(--muted); max-width: 34ch; }
+.rulel { color: var(--muted); }

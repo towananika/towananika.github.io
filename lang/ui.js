@@ -226,3 +226,9 @@ Object.assign(window.LANG_UI.en, {
   'くわしい情報を消す': 'Delete these details',
   'クラウドに置くのは学習の記録と、マイページで選んだ項目だけです。名前やメールアドレスは保存しません。': 'We save only your study record and your My page choices online. Not your name or email.'
 });
+// 文法の授業（2026-12-02）
+Object.assign(window.LANG_UI.en, {
+  'ルール': 'Rule', 'まず例を見る': 'Look at the examples first', '正しい文は？': 'Which sentence is right?',
+  '文法の穴うめ': 'Fill the gap', 'まちがいを直す': 'Fix the mistake', 'まちがっている語をタップ': 'Tap the wrong word',
+  '正しい文': 'Right sentence'
+});
