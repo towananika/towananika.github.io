@@ -424,3 +424,30 @@ details.level.rec { border-color: var(--lamp); }
 .heard { min-height: 1.4em; text-align: center; color: var(--muted); margin: 0 0 8px; }
 #mic { width: 100%; }
 .skipsp { display: block; margin: 10px auto 0; }
+
+/* 約束（2年でゼロから B2） */
+.promise { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: var(--sea); color: #fff; font-size: 15px; line-height: 1.6; }
+.promise b { display: block; font-size: 19px; }
+
+/* ストーリー（声つきの会話） */
+.story { display: flex; flex-direction: column; gap: 10px; padding-bottom: 110px; }
+.story .bar { display: flex; align-items: center; gap: 10px; }
+.story .rt { flex: 1; font-size: 17px; }
+.story .say.on { background: var(--lamp); }
+.strip { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.pl { display: flex; gap: 8px; align-items: flex-start; transition: opacity .2s; }
+.pl.me { flex-direction: row-reverse; }
+.pl .av { font-size: 34px; line-height: 1; flex: none; }
+.bub { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 8px 12px; box-shadow: var(--shadow); max-width: 80%; }
+.pl.me .bub { background: color-mix(in srgb, var(--sea) 12%, var(--card)); }
+.bub small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+.bub p { margin: 2px 0 0; font-size: 18px; line-height: 1.6; }
+.bub .dots { letter-spacing: .3em; color: var(--muted); }
+.pl.on .bub { border-color: var(--lamp); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lamp) 45%, transparent); }
+.bub .say.small { margin: 4px 6px 0 0; }
+.bub .sc { font-weight: 800; margin-left: 4px; }
+.bub .sc.ok { color: var(--ok); } .bub .sc.ng { color: var(--ng); }
+.cliff { margin: 0; font-style: italic; color: var(--muted); text-align: center; }
+.story .cta .row { display: flex; gap: 8px; max-width: 608px; margin: 0 auto; }
+.story .cta .row .go { flex: 1; }
+.nw { white-space: nowrap; }
