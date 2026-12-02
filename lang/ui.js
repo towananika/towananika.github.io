@@ -243,3 +243,4 @@ Object.assign(window.LANG_UI.en, {
   '使ってみる': 'Use it', '聞いてから、{0}のせりふをまねして言う': 'Listen, then say {0}’s lines', '{0}のせりふを声に出して読む': 'Read {0}’s lines out loud',
   'あなた': 'You', 'おわり': 'Done'
 });
+Object.assign(window.LANG_UI.en, { 'いまのテーマ': 'Theme now' });
