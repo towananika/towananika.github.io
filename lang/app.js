@@ -24,6 +24,12 @@
   if (!S.lxp) S.lxp = S.xp ? { [S.lang]: S.xp } : {};   // 言語ごとの XP（島のレベル）。全体の S.xp は船長のレベル
   const lxpOf = id => S.lxp[id] || 0;
   let view = 'chart';
+  // 画面の文字：言語を選んだあとはその言語で（ui.js）。海図（言語えらび）と「日本語で表示」の時だけ日本語
+  const UI = window.LANG_UI || {};
+  const uiLang = () => { if (view === 'chart' || S.uiJa) return 'ja'; const pk = (window.LANG_PACKS || {})[S.lang]; return (pk && pk.ui) || 'ja'; };
+  function t(s, ...a) { const d = UI[uiLang()]; let r = (d && d[s]) || s; a.forEach((v, i) => { r = r.split('{' + i + '}').join(v); }); return r; }
+  const nm = (x, f = 'title') => (uiLang() !== 'ja' && x[f + 'T']) || x[f];
+  const pname = p => (uiLang() !== 'ja' && p.self) || p.name;
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 保存できなくても遊べる */ } }
 
   const fmt = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -35,7 +41,7 @@
   }
   const level = xp => { let n = 1; while (xp >= 25 * n * (n + 1)) n++; return n; };
   const lvStart = n => 25 * (n - 1) * n;
-  const title = lv => TITLES[Math.min(TITLES.length - 1, Math.floor((lv - 1) / 2))];
+  const title = lv => t(TITLES[Math.min(TITLES.length - 1, Math.floor((lv - 1) / 2))]);
 
   const QUESTS = [
     { id: 'xp', text: 'XP を 60 ためる', goal: 60 },
@@ -239,74 +245,74 @@
 
   function makeQ(it, hard) {
     const p = pack();
-    if (it.kind === 'c') return choice(it, 'read', '本文の内容は？', it.q, '', it.a, it.bad, { passage: true });
+    if (it.kind === 'c') return choice(it, 'read', t('本文の内容は？'), it.q, '', it.a, it.bad, { passage: true });
     if (it.kind === 'l') {
-      if (hard || Math.random() < 0.5) return choice(it, 'lhear', 'この音のつづりは？', it.m, '', it.w, distract(it, 'w', 3, ['l']), { say: it.say, sayBtn: true });
-      return choice(it, 'letter', 'このつづりの音が入っている語は？', it.w, '', it.exOld, distract(it, 'exOld', 3, ['l']), { say: it.say, bigPrompt: true });
+      if (hard || Math.random() < 0.5) return choice(it, 'lhear', t('この音のつづりは？'), it.m, '', it.w, distract(it, 'w', 3, ['l']), { say: it.say, sayBtn: true });
+      return choice(it, 'letter', t('このつづりの音が入っている語は？'), it.w, '', it.exOld, distract(it, 'exOld', 3, ['l']), { say: it.say, bigPrompt: true });
     }
     if (it.kind === 'r') {
-      const t = hard ? 'conv' : pick(canSpeakNow() ? ['conv', 'conv', 'hear', 'read'] : ['conv', 'conv', 'pick', 'read']);
-      if (t === 'conv') return tilesQ(it, 'つづりを矯正する', it.old, it.m + ' · 新しいつづりを組み立てる');
-      if (t === 'read') return choice(it, 'read', '新つづりを読む', it.w, 'どの語？', it.old, distract(it, 'old', 3, ['r']), { say: it.say, bigPrompt: true });
+      const ty = hard ? 'conv' : pick(canSpeakNow() ? ['conv', 'conv', 'hear', 'read'] : ['conv', 'conv', 'pick', 'read']);
+      if (ty === 'conv') return tilesQ(it, t('つづりを矯正する'), it.old, it.m + ' · ' + t('新しいつづりを組み立てる'));
+      if (ty === 'read') return choice(it, 'read', t('新つづりを読む'), it.w, t('どの語？'), it.old, distract(it, 'old', 3, ['r']), { say: it.say, bigPrompt: true });
       const wrong = wrongNew(it, p);
-      if (t === 'hear') return choice(it, 'listen', '聞いて新つづりを選ぶ', '🔊', it.m, it.w, wrong, { say: it.say, auto: true });
-      return choice(it, 'pick', '正しい新つづりは？', it.old, it.m, it.w, wrong);
+      if (ty === 'hear') return choice(it, 'listen', t('聞いて新つづりを選ぶ'), '🔊', it.m, it.w, wrong, { say: it.say, auto: true });
+      return choice(it, 'pick', t('正しい新つづりは？'), it.old, it.m, it.w, wrong);
     }
     const H = { hint: it.m };
     if (it.kind === 'g') {
       if (it.en) {
-        if (hard || Math.random() < 0.5) return choice(it, 'grev', 'この意味の部品は？', it.en, 'example: ' + it.ex, it.w, distract(it, 'w', 3, ['g']), H);
-        return choice(it, 'gmean', '部品の意味は？', it.w, 'example: ' + it.ex, it.en, distract(it, 'en', 3, ['g']), H);
+        if (hard || Math.random() < 0.5) return choice(it, 'grev', t('この意味の部品は？'), it.en, 'example: ' + it.ex, it.w, distract(it, 'w', 3, ['g']), H);
+        return choice(it, 'gmean', t('部品の意味は？'), it.w, 'example: ' + it.ex, it.en, distract(it, 'en', 3, ['g']), H);
       }
-      if (hard || Math.random() < 0.5) return choice(it, 'grev', 'この意味の部品は？', it.m, '', it.w, distract(it, 'w', 3, ['g']));
-      return choice(it, 'gmean', '部品の意味は？', it.w, '', it.m, distract(it, 'm', 3, ['g']));
+      if (hard || Math.random() < 0.5) return choice(it, 'grev', t('この意味の部品は？'), it.m, '', it.w, distract(it, 'w', 3, ['g']));
+      return choice(it, 'gmean', t('部品の意味は？'), it.w, '', it.m, distract(it, 'm', 3, ['g']));
     }
     if (it.kind === 'd') {
       const defF = it.def ? 'def' : 'm';
       if (hard || Math.random() < 0.5) {
         const others = [...new Set(itemsOf(p).filter(x => x.kind === 'd' && x !== it).flatMap(x => x.parts))].filter(x => !it.parts.includes(x));
-        return Object.assign({ it, type: 'tiles', label: '部品で組み立てる', prompt: it[defF], sub: it.glossEn || it.gloss, answer: it.parts.join(''), need: it.parts.length, chips: shuffle(it.parts.concat(shuffle(others).slice(0, 2))), say: it.w }, it.def ? H : {});
+        return Object.assign({ it, type: 'tiles', label: t('部品で組み立てる'), prompt: it[defF], sub: it.glossEn || it.gloss, answer: it.parts.join(''), need: it.parts.length, chips: shuffle(it.parts.concat(shuffle(others).slice(0, 2))), say: it.w }, it.def ? H : {});
       }
-      return choice(it, 'guess', '分けて意味を当てる', it.parts.join(' · '), it.glossEn || it.gloss, it[defF], distract(it, defF, 3, ['d']), Object.assign({ say: it.w, sayBtn: true }, it.def ? H : {}));
+      return choice(it, 'guess', t('分けて意味を当てる'), it.parts.join(' · '), it.glossEn || it.gloss, it[defF], distract(it, defF, 3, ['d']), Object.assign({ say: it.w, sayBtn: true }, it.def ? H : {}));
     }
     if (it.kind === 'w') {
       const box = stat(it).box, voice = canSpeakNow();
       if (it.img || it.def) {
         // その言語で理解する：はじめは絵 → 語、慣れたら英語の説明 → 語、語 → 説明
         const early = it.img && (it.picStage || (it.picStage === undefined && box < 2 && !hard));
-        const t = early ? pick(voice ? ['pic', 'pic', 'hearpic', box >= 2 && 'listen'].filter(Boolean) : ['pic'])
+        const ty = early ? pick(voice ? ['pic', 'pic', 'hearpic', box >= 2 && 'listen'].filter(Boolean) : ['pic'])
           : !it.def ? pick(voice ? ['pic', 'listen'] : ['pic'])
           : pick(['def', 'def', box >= 2 && 'wdef', voice && 'listen'].filter(Boolean));
         const imgs = () => distract(it, 'img', 3).filter(Boolean);
-        if (t === 'pic') return choice(it, 'pic', '絵に合う語は？', it.img, '', it.w, distract(it, 'w', 3), Object.assign({ say: it.say, bigPrompt: true }, H));
-        if (t === 'hearpic') return choice(it, 'hearpic', '聞いて絵をえらぶ', '🔊', '', it.img, imgs(), Object.assign({ say: it.say, auto: true, bigOpts: true }, H));
-        if (t === 'wdef') return choice(it, 'wdef', 'この語の説明は？', it.w, '', it.def, distract(it, 'def', 3).filter(Boolean), Object.assign({ say: it.say, sayBtn: true }, H));
-        if (t === 'listen') return choice(it, 'listen', '聞いてえらぶ', '🔊', '', it.w, distract(it, 'w', 3), Object.assign({ say: it.say, auto: true }, H));
-        return choice(it, 'def', '説明に合う語は？', it.def, it.img || '', it.w, distract(it, 'w', 3), H);
+        if (ty === 'pic') return choice(it, 'pic', t('絵に合う語は？'), it.img, '', it.w, distract(it, 'w', 3), Object.assign({ say: it.say, bigPrompt: true }, H));
+        if (ty === 'hearpic') return choice(it, 'hearpic', t('聞いて絵をえらぶ'), '🔊', '', it.img, imgs(), Object.assign({ say: it.say, auto: true, bigOpts: true }, H));
+        if (ty === 'wdef') return choice(it, 'wdef', t('この語の説明は？'), it.w, '', it.def, distract(it, 'def', 3).filter(Boolean), Object.assign({ say: it.say, sayBtn: true }, H));
+        if (ty === 'listen') return choice(it, 'listen', t('聞いてえらぶ'), '🔊', '', it.w, distract(it, 'w', 3), Object.assign({ say: it.say, auto: true }, H));
+        return choice(it, 'def', t('説明に合う語は？'), it.def, it.img || '', it.w, distract(it, 'w', 3), H);
       }
       // 中国語など：絵・説明がまだない語は、音・ピンイン・漢字で（翻訳はヒントだけ）
       if (it.py) {
-        const t = pick(voice ? ['listen', 'listen', 'py', 'hz'] : ['py', 'hz']);
-        if (t === 'listen') return choice(it, 'listen', '聞いてえらぶ', '🔊', '', it.w, distract(it, 'w', 3), Object.assign({ say: it.say, auto: true }, H));
-        if (t === 'py') return choice(it, 'py', 'ピンインに合う字は？', it.py, '', it.w, distract(it, 'w', 3), Object.assign({ say: it.say, sayBtn: true }, H));
-        return choice(it, 'hz', 'この字の読みは？', it.w, '', it.py, distract(it, 'py', 3), Object.assign({ say: it.say, bigPrompt: true }, H));
+        const ty = pick(voice ? ['listen', 'listen', 'py', 'hz'] : ['py', 'hz']);
+        if (ty === 'listen') return choice(it, 'listen', t('聞いてえらぶ'), '🔊', '', it.w, distract(it, 'w', 3), Object.assign({ say: it.say, auto: true }, H));
+        if (ty === 'py') return choice(it, 'py', t('ピンインに合う字は？'), it.py, '', it.w, distract(it, 'w', 3), Object.assign({ say: it.say, sayBtn: true }, H));
+        return choice(it, 'hz', t('この字の読みは？'), it.w, '', it.py, distract(it, 'py', 3), Object.assign({ say: it.say, bigPrompt: true }, H));
       }
-      return choice(it, 'rev', p.name + 'をえらぶ', it.m, '', it.w, distract(it, 'w', 3));
+      return choice(it, 'rev', t('{0}をえらぶ', pname(p)), it.m, '', it.w, distract(it, 'w', 3));
     }
     if (it.kind === 's') {
       const words = it.s.split(' '), voice = canSpeakNow();
       if (hard || (Math.random() < 0.5 && words.length <= 9)) {
         // 聞いてならべる（声がない端末だけ日本語を出す）
-        return Object.assign({ it, type: 'order', label: voice ? '聞いてならべる' : 'ならべかえ', prompt: voice ? '🔊' : it.m, answer: words.join(' '), chips: shuffle(words), say: it.say }, voice ? { auto: true, listenPrompt: true, hint: it.m } : {});
+        return Object.assign({ it, type: 'order', label: voice ? t('聞いてならべる') : t('ならべかえ'), prompt: voice ? '🔊' : it.m, answer: words.join(' '), chips: shuffle(words), say: it.say }, voice ? { auto: true, listenPrompt: true, hint: it.m } : {});
       }
       const blanked = disp(p, words.map(w => w.replace(/[.,!?！？。]+$/, '') === it.blank ? w.replace(it.blank, '＿＿＿') : w).join(' '));
-      return choice(it, 'fill', '穴うめ', blanked, '', it.blank, it.opts.filter(o => o !== it.blank), { say: it.say, hint: it.m });
+      return choice(it, 'fill', t('穴うめ'), blanked, '', it.blank, it.opts.filter(o => o !== it.blank), { say: it.say, hint: it.m });
     }
     if (it.kind === 'p') {
       const voice = canSpeakNow(), pr = voice ? '🔊' : (it.def || it.m), sub = voice ? (it.def || '') : '';
       const X = voice ? { auto: true, listenPrompt: true, hint: it.m } : (it.def ? H : {});
-      if (p.tiles !== false && (hard || Math.random() < 0.34)) return Object.assign(tilesQ(it, 'つづりを組み立てる', pr, sub || '文字を順にタップ'), X);
-      return choice(it, 'spell', p.spellQ || '正しいつづりは？', pr, sub, it.w, badOf(it), Object.assign({ say: it.say }, X));
+      if (p.tiles !== false && (hard || Math.random() < 0.34)) return Object.assign(tilesQ(it, t('つづりを組み立てる'), pr, sub || t('文字を順にタップ')), X);
+      return choice(it, 'spell', t(p.spellQ || '正しいつづりは？'), pr, sub, it.w, badOf(it), Object.assign({ say: it.say }, X));
     }
     // kind 'e': 文の中のつづりまちがいを見つける
     const words = it.s.split(' ');
@@ -316,7 +322,7 @@
     const sp = itemsOf(p).find(x => x.kind === 'p' && x.w === core.toLowerCase());
     const wrong = pick(sp ? badOf(sp) : misspell(core.toLowerCase()));
     const shown = words.slice(); shown[i] = (core[0] === core[0].toUpperCase() ? wrong[0].toUpperCase() + wrong.slice(1) : wrong) + tail;
-    return { it, type: 'find', label: 'まちがいを見つける', prompt: 'Find the misspelled word.', sub: 'つづりがおかしい語をタップ', words: shown, answer: i, fix: core, say: it.s, hint: it.m };
+    return { it, type: 'find', label: t('まちがいを見つける'), prompt: 'Find the misspelled word.', sub: t('つづりがおかしい語をタップ'), words: shown, answer: i, fix: core, say: it.s, hint: it.m };
   }
 
   /* ---------- ラウンド ---------- */
@@ -329,9 +335,9 @@
   function allUnits(p) { return (p.levels || curriculum(p)).flatMap(l => l.subjects.flatMap(sj => sj.units || [])); }
   const groups = p => curriculum(p).map(l => ({ key: l.id, title: l.title, list: l.subjects.flatMap(sj => sj.units || []) }));
   const legacyGroups = p => p.reform
-    ? [{ key: 'letters', title: '文字と音', list: p.letters }, { key: 'units', title: '矯正して覚えることば', list: p.units }]
-    : [{ key: 'units', title: '単語と表現', list: p.units }].concat(p.spell ? [{ key: 'spell', title: p.spellTitle || 'スペル矯正', list: p.spell }] : [])
-      .concat(p.roots ? [{ key: 'roots', title: p.rootsTitle || '語根', list: p.roots.concat(p.build || []) }] : []);
+    ? [{ key: 'letters', title: t('文字と音'), list: p.letters }, { key: 'units', title: t('矯正して覚えることば'), list: p.units }]
+    : [{ key: 'units', title: t('単語と表現'), list: p.units }].concat(p.spell ? [{ key: 'spell', title: t(p.spellTitle || 'スペル矯正'), list: p.spell }] : [])
+      .concat(p.roots ? [{ key: 'roots', title: t(p.rootsTitle || '語根'), list: p.roots.concat(p.build || []) }] : []);
   const unitById = id => { for (const g of groups(pack())) { const u = g.list.find(x => x.id === id); if (u) return { u, g }; } return null; };
   const PASS = 0.8;   // 単位の合格ライン（80%）
   const passed = (pid, u) => (S.units[pid + '|' + u.id] || 0) >= 2;
@@ -387,6 +393,24 @@
   }
   // 英語力テスト：A1 から 4問ずつ。3問以上で次の段階へ、2問以下ならそこで終わり、その学期から始める
   const PLACE_N = 4;
+  // 学年：1学期・2学期で1学年（S1・S2＝1年、S3・S4＝2年…）。入学テストで決め、学年の科目がそろうと進級
+  const yearOf = l => Math.ceil(+String(l.id).replace(/\D/g, '') / 2) || 1;
+  const gradeOf = p => (S.grade || {})[p.id] || 0;
+  function grantBelow(p, year) {   // 入学より前の学年は既修得として単位を認定
+    curriculum(p).filter(l => yearOf(l) < year).forEach(l => l.subjects.forEach(sj => (sj.units || []).forEach(u => {
+      const k = p.id + '|' + u.id; S.units[k] = Math.max(S.units[k] || 0, 2); S.best = S.best || {}; S.best[k] = Math.max(S.best[k] || 0, 80);
+    })));
+  }
+  function enroll(p, year) {
+    S.grade = S.grade || {}; S.grade[p.id] = year; grantBelow(p, year);
+    const first = curriculum(p).find(l => yearOf(l) === year); S.openLv = S.openLv || {}; if (first) S.openLv[p.id] = first.id;
+  }
+  function maybePromote(p) {   // 学年の（開講中の）科目がすべて合格なら進級
+    const g = gradeOf(p); if (!g || g >= 4) return 0;
+    const sjs = curriculum(p).filter(l => yearOf(l) === g).flatMap(l => l.subjects.filter(sj => !sj.soon));
+    if (!sjs.length || !sjs.every(sj => subjectDone(p, sj))) return 0;
+    S.grade[p.id] = g + 1; return g + 1;
+  }
   function placeStages(p) { return curriculum(p).filter(l => l.cefr && l.subjects.some(sj => sj.units)); }
   function startPlace() {
     const p = pack(), its = itemsOf(p), qs = [];
@@ -427,11 +451,11 @@
     const u = R.passage;
     app.innerHTML = `
       <section class="play reading">
-        <div class="bar"><button class="quit" id="quit" aria-label="やめる">✕</button><b class="rt">${esc(u.title)}</b>${canSpeakNow() ? '<button class="say" id="sayAll" aria-label="本文を読み上げ">🔊</button>' : '<span></span>'}</div>
-        <p class="qlabel">まず読む。線のある語をタップすると英語の説明が出ます</p>
+        <div class="bar"><button class="quit" id="quit" aria-label="${t('やめる')}">✕</button><b class="rt">${esc(nm(u))}</b>${canSpeakNow() ? `<button class="say" id="sayAll" aria-label="${t('読み上げ')}">🔊</button>` : '<span></span>'}</div>
+        <p class="qlabel">${t('まず読む。線のある語をタップすると英語の説明が出ます')}</p>
         <article class="psg-text">${passageHtml(u)}</article>
         <p class="gloss" id="gloss" hidden></p>
-        <div class="cta"><button class="go big" id="toQ">読んだ → 問題へ（${R.qs.length}問）</button></div>
+        <div class="cta"><button class="go big" id="toQ">${t('読んだ → 問題へ（{0}問）', R.qs.length)}</button></div>
       </section>`;
     bindGloss(u, document.getElementById('gloss'));
     document.getElementById('quit').onclick = home;
@@ -450,26 +474,26 @@
     } else if (q.chips) {
       body = `<div class="built ${q.type}" id="built" aria-live="polite"></div>
         <div class="chips ${q.type}" id="chips">${q.chips.map((c, i) => `<button class="chip" data-c="${i}">${esc(c)}</button>`).join('')}</div>
-        <button class="go" id="check" disabled>こたえる</button>`;
+        <button class="go" id="check" disabled>${t('こたえる')}</button>`;
     } else if (q.type === 'find') {
       body = `<p class="sent">${q.words.map((w, i) => `<button class="word" data-w="${i}">${esc(w)}</button>`).join(' ')}</p>`;
     }
     const sayHere = canSpeakNow() && (q.sayBtn || q.type === 'tiles');
     const promptHtml = (q.type === 'listen' || q.type === 'hearpic' || q.listenPrompt)
-      ? `<button class="say huge" data-say aria-label="もう一度聞く">🔊</button>`
-      : `${esc(q.prompt)}${sayHere ? ' <button class="say" data-say aria-label="読み上げ">🔊</button>' : ''}`;
+      ? `<button class="say huge" data-say aria-label="${t('もう一度聞く')}">🔊</button>`
+      : `${esc(q.prompt)}${sayHere ? ` <button class="say" data-say aria-label="${t('読み上げ')}">🔊</button>` : ''}`;
     app.innerHTML = `
       <section class="play ${q.boss ? 'is-boss' : ''}">
         <div class="bar">
-          <button class="quit" id="quit" aria-label="やめる">✕</button>
-          <div class="lamps" aria-label="${R.i + 1} / ${R.qs.length} 問目">${lamps}</div>
-          <span class="combo ${R.combo >= 3 ? 'hot' : ''}">${R.combo >= 3 ? '連鎖 ×' + mult(R.combo) : R.combo + ' 連続'}</span>
+          <button class="quit" id="quit" aria-label="${t('やめる')}">✕</button>
+          <div class="lamps" aria-label="${t('{0} / {1} 問目', R.i + 1, R.qs.length)}">${lamps}</div>
+          <span class="combo ${R.combo >= 3 ? 'hot' : ''}">${R.combo >= 3 ? t('連鎖 ×{0}', mult(R.combo)) : t('{0} 連続', R.combo)}</span>
         </div>
         <div class="qcard">
-          <p class="qlabel">${q.boss ? '<b>灯台の問い</b> XP 2倍 · ' : ''}${q.label}<span class="imp" title="大事さ">${stars(q.it.star)}</span>${q.hint ? '<button class="hintb" id="hintb" type="button">ヒント</button>' : ''}</p>
+          <p class="qlabel">${q.boss ? `<b>${t('灯台の問い')}</b> ${t('XP 2倍')} · ` : ''}${q.label}<span class="imp" title="${t('大事さ')}">${stars(q.it.star)}</span>${q.hint ? `<button class="hintb" id="hintb" type="button">${t('ヒント')}</button>` : ''}</p>
           <p class="prompt ${q.bigPrompt ? 'huge' : ''} ${q.type === 'listen' ? 'big' : ''} ${q.prompt.length > 28 ? 'long' : ''}">${promptHtml}</p>
           ${q.sub ? `<p class="sub">${esc(q.sub)}</p>` : ''}
-          ${q.passage ? `<details class="psg"><summary>本文を見る</summary><div class="psg-text">${passageHtml(R.passage)}</div><p class="gloss" id="gloss" hidden></p></details>` : ''}
+          ${q.passage ? `<details class="psg"><summary>${t('本文を見る')}</summary><div class="psg-text">${passageHtml(R.passage)}</div><p class="gloss" id="gloss" hidden></p></details>` : ''}
           <p class="hinttext" id="hinttext" hidden></p>
           <div class="answer">${body}</div>
         </div>
@@ -483,7 +507,7 @@
     const quit = document.getElementById('quit');
     quit.onclick = () => {
       if (R.i === 0 || R.sure) return home();
-      R.sure = true; quit.classList.add('sure'); quit.textContent = 'やめる？';
+      R.sure = true; quit.classList.add('sure'); quit.textContent = t('やめる？');
     };
     app.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(q.opts[+b.dataset.i] === q.answer, b));
     app.querySelectorAll('.word').forEach(b => b.onclick = () => answer(+b.dataset.w === q.answer, b));
@@ -492,7 +516,7 @@
       const joiner = q.type === 'tiles' ? '' : ' ';
       const need = q.need || q.chips.length;
       const sync = () => {
-        built.innerHTML = R.built.map((ci, k) => `<button class="chip in" data-k="${k}">${esc(q.chips[ci])}</button>`).join('') || '<span class="hint">ここに並ぶ</span>';
+        built.innerHTML = R.built.map((ci, k) => `<button class="chip in" data-k="${k}">${esc(q.chips[ci])}</button>`).join('') || `<span class="hint">${t('ここに並ぶ')}</span>`;
         app.querySelectorAll('#chips .chip').forEach(b => b.disabled = R.built.includes(+b.dataset.c));
         built.querySelectorAll('.chip').forEach(b => b.onclick = () => { if (R.done) return; R.built.splice(+b.dataset.k, 1); sync(); });
         check.disabled = R.built.length !== need;
@@ -518,7 +542,7 @@
     if (it.kind === 'g') return `<b class="letter">${esc(it.w)}</b> = ${esc(it.en || it.m)} <small>（e.g. ${esc(it.ex)}）</small> ${it.en ? jp : ''}`;
     if (it.kind === 'd') return `<b>${esc(it.w)}</b> = ${esc(it.parts.join(' + '))}（${esc(it.glossEn || it.gloss)}）<br>${esc(it.def || it.m)} ${it.def ? jp : ''}`;
     if (it.kind === 'c') return `${esc(it.q)}<br><b>${esc(it.a)}</b>`;
-    if (it.kind === 'l') return `<b class="letter">${esc(it.w)}</b> = ${esc(it.m)}　<small>例：${esc(it.ex)}</small>`;
+    if (it.kind === 'l') return `<b class="letter">${esc(it.w)}</b> = ${esc(it.m)}　<small>${t('例：')}${esc(it.ex)}</small>`;
     if (it.kind === 'r') return `${esc(it.old)} → <b class="newsp">${esc(it.w)}</b><br><small>${esc(it.m)}</small>`;
     return `<b>${esc(q.words[q.answer])}</b> → <b>${esc(q.fix)}</b><br>${esc(it.s)}`;
   }
@@ -544,10 +568,10 @@
     const sheet = document.getElementById('sheet');
     sheet.className = 'sheet ' + (ok ? 'ok' : 'ng');
     sheet.innerHTML = `
-      <p class="verdict">${ok ? (R.combo >= 5 ? '灯りが連なる！' : pick(['正解！', 'いいね！', 'ともった！'])) : 'おしい。正しくは'}
-        ${ok ? `<span class="gain">+${gain} XP${fast ? ' · はやい！' : ''}</span>` : ''}</p>
-      <p class="detail">${detailOf(q)}${canSpeakNow() && q.say ? ` <button class="say small" id="sayAns" aria-label="読み上げ">🔊</button>` : ''}</p>
-      <button class="go" id="next">${R.i + 1 < R.qs.length ? 'つぎへ' : 'けっかを見る'}</button>`;
+      <p class="verdict">${ok ? (R.combo >= 5 ? t('灯りが連なる！') : t(pick(['正解！', 'いいね！', 'ともった！']))) : t('おしい。正しくは')}
+        ${ok ? `<span class="gain">+${gain} XP${fast ? ' · ' + t('はやい！') : ''}</span>` : ''}</p>
+      <p class="detail">${detailOf(q)}${canSpeakNow() && q.say ? ` <button class="say small" id="sayAns" aria-label="${t('読み上げ')}">🔊</button>` : ''}</p>
+      <button class="go" id="next">${R.i + 1 < R.qs.length ? t('つぎへ') : t('けっかを見る')}</button>`;
     sheet.hidden = false;
     const sa = document.getElementById('sayAns'); if (sa) sa.onclick = () => speak(q.say);
     if (!ok && !['s', 'e', 'c'].includes(q.it.kind)) speak(q.say);
@@ -589,7 +613,7 @@
     ['よく使う語から', 'よく出る語から覚えると、少ない語で多くの文が読めます（Nation 2001）。★が多い語ほど先に出ます。'],
     ['声に出す', '聞いたら 🔊 のあとにまねして言うと、話す力にもつながります（アウトプット仮説：Swain 1985）。']
   ];
-  const tipHtml = () => { const [t, d] = pick(TIPS); return `<p class="tip"><b>なぜ効く？ ${t}</b>${d}</p>`; };
+  const tipHtml = () => { const [h, d] = pick(TIPS); return `<p class="tip"><b>${t('なぜ効く？')} ${t(h)}</b>${t(d)}</p>`; };
   function finish() {
     const acc = R.ok / R.qs.length, perfect = R.ok === R.qs.length;
     if (perfect) R.xp += 20;
@@ -612,12 +636,14 @@
     if (R.mode === 'place') {
       const st = placeStages(pack());
       place = st.map((l, si) => { const m = R.marks.filter((_, i) => R.qs[i].stage === si); return { l, ok: m.filter(x => x === 'lit').length, n: m.length }; }).filter(x => x.n);
-      const firstMiss = place.find(x => x.ok < PLACE_N - 1);
-      placed = firstMiss ? firstMiss.l : st[st.length - 1];
-      S.openLv = S.openLv || {}; S.openLv[S.lang] = placed.id;
+      // 入学テスト：A1〜B2 を判定。A2 以上なら2年生、B2 以上なら3年生から（2026-12-02 ひびき）
+      const passedL = []; for (const x of place) { if (x.ok >= PLACE_N - 1) passedL.push(x.l.cefr); else break; }
+      placed = { top: passedL[passedL.length - 1] || '', year: passedL.includes('B2') ? 3 : passedL.includes('A2') ? 2 : 1 };
+      enroll(pack(), placed.year);
       R.miss = [];
     }
     const graduated = sem && sem.life && !wasDone && semDone(sem) ? sem : null;
+    const promoted = R.mode === 'unit' || R.mode === 'test' ? maybePromote(pack()) : 0;
     const bonus = questBonus();
     save();
     const lv = level(lxpOf(S.lang)), up = lv > R.lv0;
@@ -625,32 +651,34 @@
     const mode = R.mode, unit = R.unit;
     app.innerHTML = `
       <section class="result">
-        ${graduated ? `<p class="levelup">🎓 ${esc(graduated.cefr)} 修了！ もう「${esc(graduated.life)}」レベルです</p>` : ''}
-        ${up ? `<p class="levelup">レベルアップ！ Lv ${lv}「${title(lv)}」</p>` : ''}
-        <h2>${mode === 'unit' ? esc(unit.title) : mode === 'test' ? esc(R.level.cefr || R.level.title) + ' 認定テスト' : mode === 'place' ? esc(pack().name) + '力テスト' : '復習'}</h2>
-        ${placed ? `<p class="pass ok">${place.every(x => x.ok >= PLACE_N - 1) ? `${esc(placed.cefr)} まで合格` : `${esc(placed.cefr)} がちょうどいい段階`}。${esc(placed.title)}（${esc(placed.cefr)}）から始めます</p>
-          ${place.filter(x => x.ok >= PLACE_N - 1 && x.l.life).slice(-1).map(x => `<p class="can">${esc(x.l.cefr)} ＝「${esc(x.l.life)}」力はもうあります。</p>`).join('')}
+        ${promoted ? `<p class="levelup">${t('{0}年生に進級！', promoted)}</p>` : ''}
+        ${graduated ? `<p class="levelup">${t('🎓 {0} 修了！ もう「{1}」レベルです', esc(graduated.cefr), esc(nm(graduated, 'life')))}</p>` : ''}
+        ${up ? `<p class="levelup">${t('レベルアップ！ Lv {0}「{1}」', lv, title(lv))}</p>` : ''}
+        <h2>${mode === 'unit' ? esc(nm(unit)) : mode === 'test' ? t('{0} 認定テスト', esc(R.level.cefr || nm(R.level))) : mode === 'place' ? t('{0}力テスト', esc(pname(pack()))) : t('復習')}</h2>
+        ${placed ? `<p class="pass ok">${placed.top ? t('{0} まで合格', esc(placed.top)) + ' · ' : ''}${t('{0}年生', placed.year)}</p>
+          <p class="can">${placed.year > 1 ? t('{0}年生から始めます。それより前の学年の単位は認定しました。', placed.year) : placed.top ? t('{0}年生から始めます。それより前の学年の単位は認定しました。', 1).split('。')[0] + '。' : t('A1 にまだ届いていません。1年生から始めます。')}</p>
+          ${place.filter(x => x.ok >= PLACE_N - 1 && x.l.life).slice(-1).map(x => `<p class="can">${t('{0} ＝「{1}」力はもうあります。', esc(x.l.cefr), esc(nm(x.l, 'life')))}</p>`).join('')}
           <table class="tr">${place.map(x => `<tr class="${x.ok >= PLACE_N - 1 ? 'got' : ''}"><th>${esc(x.l.cefr)}</th><td>${x.ok} / ${x.n}</td><td>${x.ok >= PLACE_N - 1 ? '✓' : ''}</td></tr>`).join('')}</table>
-          <p class="can">語彙と文で見た目安です。下の学期は、認定テスト（80%）でまとめて単位をとれます。</p>` : ''}
-        ${mode === 'unit' || mode === 'test' ? `<p class="pass ${star >= 2 ? 'ok' : ''}">${star >= 2 ? (mode === 'test' ? '合格！ この段階の単位をすべて認定' : '合格（80% 以上）') : '80% で合格。もう一回！'}</p>` : ''}
+          <p class="can">${t('語彙と文で見た目安です。')}</p>` : ''}
+        ${mode === 'unit' || mode === 'test' ? `<p class="pass ${star >= 2 ? 'ok' : ''}">${star >= 2 ? (mode === 'test' ? t('合格！ この段階の単位をすべて認定') : t('合格（80% 以上）')) : t('80% で合格。もう一回！')}</p>` : ''}
         <div class="lamps big">${R.marks.map(m => `<span class="lamp ${m}"></span>`).join('')}</div>
         ${mode === 'unit' ? `<p class="stars">${stars(star)}</p>` : ''}
         <dl class="nums">
-          <div><dt>XP</dt><dd>+${R.xp}${bonus ? ` <small>＋宝箱 ${bonus}</small>` : ''}</dd></div>
-          <div><dt>正解</dt><dd>${R.ok} / ${R.qs.length}</dd></div>
-          <div><dt>最長連鎖</dt><dd>${R.maxCombo}</dd></div>
+          <div><dt>XP</dt><dd>+${R.xp}${bonus ? ` <small>${t('＋宝箱 {0}', bonus)}</small>` : ''}</dd></div>
+          <div><dt>${t('正解')}</dt><dd>${R.ok} / ${R.qs.length}</dd></div>
+          <div><dt>${t('最長連鎖')}</dt><dd>${R.maxCombo}</dd></div>
         </dl>
-        ${perfect ? '<p class="note">全部ともった！ ボーナス +20 XP</p>' : ''}
+        ${perfect ? `<p class="note">${t('全部ともった！ ボーナス +20 XP')}</p>` : ''}
         ${tipHtml()}
-        ${R.miss.length ? `<h3>復習に入れたもの</h3><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul>` : ''}
+        ${R.miss.length ? `<h3>${t('復習に入れたもの')}</h3><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul>` : ''}
         <div class="row">
-          <button class="go ghost" id="home">ホームへ</button>
-          <button class="go" id="again">${mode === 'unit' || mode === 'test' ? 'もう一回' : (reviewList().length ? 'つづけて復習' : 'ホームへ')}</button>
+          <button class="go ghost" id="home">${t('ホームへ')}</button>
+          <button class="go" id="again">${mode === 'unit' || mode === 'test' ? t('もう一回') : (reviewList().length ? t('つづけて復習') : t('ホームへ'))}</button>
         </div>
       </section>`;
     document.getElementById('home').onclick = home;
     const lvl = R.level;
-    if (mode === 'place') { const a = document.getElementById('again'); a.textContent = 'この学期へ'; a.onclick = home; }
+    if (mode === 'place') { const a = document.getElementById('again'); a.textContent = t('この学期へ'); a.onclick = home; }
     else document.getElementById('again').onclick = () => mode === 'unit' ? startUnit(unit.id) : mode === 'test' ? startTest(lvl.id) : (reviewList().length ? startReview() : home());
     R = null;
     window.scrollTo(0, 0);
@@ -661,7 +689,7 @@
     const p = pack(), it = pick(R.pool), truth = Math.random() < 0.5;
     if (it.kind === 'r') return { it, top: it.old, bottom: truth ? it.w : pick(wrongNew(it, p)), truth, show: it.old + ' → ' + it.w };
     if (it.kind === 'l') return { it, top: it.w, bottom: truth ? it.exOld : distract(it, 'exOld', 1, ['l'])[0], truth, show: it.w + ' = ' + it.ex };
-    if (it.kind === 'p') return { it, top: truth || Math.random() < 0.5 ? it.w : pick(badOf(it)), bottom: '正しいつづり？', truth: truth || false, show: it.w, fix: true };
+    if (it.kind === 'p') return { it, top: truth || Math.random() < 0.5 ? it.w : pick(badOf(it)), bottom: t('正しいつづり？'), truth: truth || false, show: it.w, fix: true };
     if (it.kind === 'g' && it.en) return { it, top: it.w, bottom: truth ? it.en : distract(it, 'en', 1, ['g'])[0], truth, show: it.w + ' = ' + it.en };
     if (it.kind === 'd' && it.def) return { it, top: it.w, bottom: truth ? it.def : distract(it, 'def', 1, ['d'])[0], truth, show: it.w + ' — ' + it.def };
     if (it.kind === 'w' && (it.img || it.def)) {
@@ -678,17 +706,17 @@
     app.innerHTML = `
       <section class="play rush">
         <div class="bar">
-          <button class="quit" id="quit" aria-label="やめる">✕</button>
+          <button class="quit" id="quit" aria-label="${t('やめる')}">✕</button>
           <div class="clock"><span id="clockbar"></span></div>
           <span class="combo" id="rscore">0</span>
         </div>
         <div class="qcard">
-          <p class="qlabel">60秒ラッシュ · 合っていれば ○<span class="imp">まちがえると −3秒</span></p>
+          <p class="qlabel">${t('60秒ラッシュ')} · ${t('合っていれば ○')}<span class="imp">${t('まちがえると −3秒')}</span></p>
           <p class="prompt" id="rw"></p>
           <p class="sub big" id="rm"></p>
           <div class="opts tf">
-            <button class="opt" id="yes"><span class="key">←</span>○ 合ってる</button>
-            <button class="opt" id="no"><span class="key">→</span>× ちがう</button>
+            <button class="opt" id="yes"><span class="key">←</span>${t('○ 合ってる')}</button>
+            <button class="opt" id="no"><span class="key">→</span>${t('× ちがう')}</button>
           </div>
         </div>
         <p class="flash" id="flash" aria-live="polite"></p>
@@ -728,16 +756,16 @@
     const lv = level(lxpOf(S.lang)), up = lv > R.lv0; if (up) sfx.up();
     app.innerHTML = `
       <section class="result">
-        ${up ? `<p class="levelup">レベルアップ！ Lv ${lv}「${title(lv)}」</p>` : ''}
-        <h2>60秒ラッシュ</h2>
-        <p class="bignum">${R.score}<small> 点</small></p>
-        <p class="note">${isBest ? '自己ベスト更新！' : `ベスト ${best} 点`}</p>
+        ${up ? `<p class="levelup">${t('レベルアップ！ Lv {0}「{1}」', lv, title(lv))}</p>` : ''}
+        <h2>${t('60秒ラッシュ')}</h2>
+        <p class="bignum">${R.score}<small>${t(' 点')}</small></p>
+        <p class="note">${isBest ? t('自己ベスト更新！') : t('ベスト {0} 点', best)}</p>
         <dl class="nums">
-          <div><dt>XP</dt><dd>+${xp}${bonus ? ` <small>＋宝箱 ${bonus}</small>` : ''}</dd></div>
-          <div><dt>最長連鎖</dt><dd>${R.maxCombo}</dd></div>
-          <div><dt>ミス</dt><dd>${R.miss}</dd></div>
+          <div><dt>XP</dt><dd>+${xp}${bonus ? ` <small>${t('＋宝箱 {0}', bonus)}</small>` : ''}</dd></div>
+          <div><dt>${t('最長連鎖')}</dt><dd>${R.maxCombo}</dd></div>
+          <div><dt>${t('ミス')}</dt><dd>${R.miss}</dd></div>
         </dl>
-        <div class="row"><button class="go ghost" id="home">ホームへ</button><button class="go" id="again">もう一回</button></div>
+        <div class="row"><button class="go ghost" id="home">${t('ホームへ')}</button><button class="go" id="again">${t('もう一回')}</button></div>
       </section>`;
     document.getElementById('home').onclick = home;
     document.getElementById('again').onclick = startRush;
@@ -746,8 +774,8 @@
 
   /* ---------- ホーム ---------- */
   // いま進める段階：前に開いていた段階 → パックのおすすめ（英語は B2）→ 単位が残っている最初の段階
-  const lvName = l => l.title + (l.cefr ? ' · ' + l.cefr : l.track ? ' · ' + l.track : '');
-  const soonLine = sjs => sjs.length ? `<p class="soon">準備中：${sjs.map(sj => esc(sj.title) + (sj.credits ? `（${sj.credits}）` : '')).join('・')}</p>` : '';
+  const lvName = l => nm(l) + (l.cefr ? ' · ' + l.cefr : l.track ? ' · ' + t(l.track) : '');
+  const soonLine = sjs => sjs.length ? `<p class="soon">${t('準備中：')}${sjs.map(sj => esc(nm(sj)) + (sj.credits ? `（${sj.credits}）` : '')).join(t('・'))}</p>` : '';
   function curLevel(p) {
     const lv = curriculum(p), want = (S.openLv || {})[p.id] || p.start;
     return lv.find(l => l.id === want) || lv.find(l => l.subjects.some(sj => sj.units && !subjectDone(p, sj))) || lv[0];
@@ -773,80 +801,86 @@
     const now = lvls.reduce((a, l) => a + l.subjects.reduce((b, sj) => b + (sj.soon ? 0 : sj.credits), 0), 0);
     app.innerHTML = `
       <section class="home">
-        <div class="where"><button class="back" id="back" aria-label="もどる">←</button><b class="tt">${esc(p.name)} 成績表</b></div>
-        <p class="total">取得単位 <b>${all[0]}</b> / 卒業 ${need}</p>
+        <div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">${t('{0} 成績表', esc(pname(p)))}</b></div>
+        <p class="total">${t('取得単位 <b>{0}</b> / 卒業 {1}', all[0], need)}</p>
         <div class="xpbar"><span style="width:${Math.min(100, Math.round(all[0] / need * 100))}%"></span></div>
-        <p class="can">開講 ${all[1]} 単位（1学期 18 × 8）のうち ${need} で卒業。いま取れる科目は ${now} 単位分、のこりは準備中です。</p>
-        ${lvls.map(l => { const c = credits(p, l); return `<h2 class="group">${esc(lvName(l))} <span class="cr">${c[0]}/${c[1]} 単位</span></h2>
-          ${l.life ? `<p class="life">🎓 修了すると：<b>${esc(l.life)}</b></p>` : ''}
-          ${l.can ? `<p class="can">できること：${esc(l.can)}</p>` : ''}
-          <table class="tr">${l.subjects.map(sj => `<tr class="${subjectDone(p, sj) ? 'got' : ''}"><th>${esc(sj.title)}${sj.soon ? ' <small>準備中</small>' : ''}</th><td>${sj.credits} 単位</td><td class="gr">${sj.soon ? '' : grade(p, sj)}</td><td>${subjectDone(p, sj) ? '✓' : ''}</td></tr>`).join('')}</table>`; }).join('')}
-        <p class="foot">島を 80% 以上で合格すると、その科目の島がそろった時に単位がとれます。成績は島ごとの最高点の平均（S 95%〜、A 90%〜、B 80%〜）。</p>
+        <p class="can">${t('開講 {0} 単位（1学期 18 × 8）のうち {1} で卒業。いま取れる科目は {2} 単位分、のこりは準備中です。', all[1], need, now)}</p>
+        ${lvls.map(l => { const c = credits(p, l); return `<h2 class="group">${esc(lvName(l))} <span class="cr">${t('{0}/{1} 単位', c[0], c[1])}</span></h2>
+          ${l.life ? `<p class="life">${t('🎓 修了すると：')}<b>${esc(nm(l, 'life'))}</b></p>` : ''}
+          ${l.can ? `<p class="can">${t('できること：')}${esc(nm(l, 'can'))}</p>` : ''}
+          <table class="tr">${l.subjects.map(sj => `<tr class="${subjectDone(p, sj) ? 'got' : ''}"><th>${esc(nm(sj))}${sj.soon ? ` <small>${t('準備中')}</small>` : ''}</th><td>${t('{0} 単位', sj.credits)}</td><td class="gr">${sj.soon ? '' : grade(p, sj)}</td><td>${subjectDone(p, sj) ? '✓' : ''}</td></tr>`).join('')}</table>`; }).join('')}
+        <p class="foot">${t('島を 80% 以上で合格すると、その科目の島がそろった時に単位がとれます。成績は島ごとの最高点の平均（S 95%〜、A 90%〜、B 80%〜）。')}</p>
       </section>`;
     document.getElementById('back').onclick = home;
     window.scrollTo(0, 0);
   }
   function home() {
-    clearInterval(timer); R = null; view = 'home'; focus(false);
+    clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
     const p = pack(), xp = lxpOf(p.id), lv = level(xp), isle = isleOf(p), a = lvStart(lv), b = lvStart(lv + 1), q = quest();
     const rv = reviewList(), rv3 = rv.filter(it => it.star === 3).length;
     const qv = { xp: q.xp, combo: q.combo, rush: q.rush };
     const qdone = QUESTS.filter(x => qv[x.id] >= x.goal).length;
-    const nu = nextUnit(p), cl = curLevel(p);
+    const nu = nextUnit(p), cl = curLevel(p), g = p.levels ? gradeOf(p) : 0;
     let n = 0;
     const unitCard = (u, list) => {
       n++;
       const open = unitOpen(u), got = S.units[S.lang + '|' + u.id] || 0;
       return `<li><button class="unit ${got ? 'done' : ''} ${u === nu ? 'next' : ''}" data-u="${u.id}" ${open ? '' : 'disabled'}>
         <span class="uicon ${/^[\w\-À-ɏ]+$/.test(u.icon) ? 'txt' + (u.icon.length > 3 ? ' long' : '') : ''}" aria-hidden="true">${open ? esc(u.icon) : '🔒'}</span>
-        <span class="utext"><span class="uno">島 ${n}</span><span class="uname">${esc(u.title)}</span></span>
-        <span class="ustars" aria-label="星 ${got}">${stars(got)}</span></button></li>`;
+        <span class="utext"><span class="uno">${t('島 {0}', n)}</span><span class="uname">${esc(nm(u))}</span></span>
+        <span class="ustars" aria-label="${t('星 {0}', got)}">${stars(got)}</span></button></li>`;
     };
     app.innerHTML = `
       <section class="home">
         <div class="where">
-          <button class="back" id="toChart" aria-label="海図へもどる">⚓</button>
+          <button class="back" id="toChart" aria-label="${t('海図へもどる')}">⚓</button>
           <span class="imark sm" style="--h:${isle.hue}" aria-hidden="true">${esc(isle.mark)}</span>
           <div class="wlv">
-            <p><b>${esc(p.name)}</b>${p.unofficial ? '<small class="unoff">非公式</small>' : ''} <small>Lv ${lv} ${title(lv)}</small></p>
+            <p><b>${esc(pname(p))}</b>${p.unofficial ? `<small class="unoff">${t('非公式')}</small>` : ''} <small>Lv ${lv} ${title(lv)}</small></p>
             <div class="xpbar"><span style="width:${Math.round((xp - a) / (b - a) * 100)}%"></span></div>
           </div>
-          ${p.levels ? '<button class="back tr-b" id="toTr">成績表</button>' : ''}
+          ${p.levels ? `<button class="back tr-b" id="toTr">${t('成績表')}</button>` : ''}
         </div>
         <div class="modes">
-          <button class="mode ${rv.length ? 'due' : ''}" id="review" ${rv.length ? '' : 'disabled'}><b>復習</b><span>${rv.length ? `今日 ${rv.length}問${rv3 ? ` · ★★★ ${rv3}` : ''}` : '今日の分はなし'}</span></button>
-          <button class="mode" id="rush"><b>60秒ラッシュ</b><span>ベスト ${S.rush[S.lang] || 0} 点</span></button>
+          <button class="mode ${rv.length ? 'due' : ''}" id="review" ${rv.length ? '' : 'disabled'}><b>${t('復習')}</b><span>${rv.length ? `${t('今日 {0}問', rv.length)}${rv3 ? ` · ★★★ ${rv3}` : ''}` : t('今日の分はなし')}</span></button>
+          <button class="mode" id="rush"><b>${t('60秒ラッシュ')}</b><span>${t('ベスト {0} 点', S.rush[S.lang] || 0)}</span></button>
         </div>
-        <details class="quests"><summary>今日のクエスト <span class="qdots">${QUESTS.map(x => qv[x.id] >= x.goal ? '●' : '○').join('')}</span> <span class="tag">${q.bonus ? '宝箱 受けとり済み' : `${qdone}/3 · 宝箱 +30`}</span></summary>
-          <ul>${QUESTS.map(x => { const v = Math.min(x.goal, qv[x.id]); return `<li class="${v >= x.goal ? 'ok' : ''}"><span class="chk">${v >= x.goal ? '✓' : ''}</span>${x.text}<span class="cnt">${v}/${x.goal}</span></li>`; }).join('')}</ul>
+        <details class="quests"><summary>${t('今日のクエスト')} <span class="qdots">${QUESTS.map(x => qv[x.id] >= x.goal ? '●' : '○').join('')}</span> <span class="tag">${q.bonus ? t('宝箱 受けとり済み') : `${qdone}/3 · ${t('宝箱 +30')}`}</span></summary>
+          <ul>${QUESTS.map(x => { const v = Math.min(x.goal, qv[x.id]); return `<li class="${v >= x.goal ? 'ok' : ''}"><span class="chk">${v >= x.goal ? '✓' : ''}</span>${t(x.text)}<span class="cnt">${v}/${x.goal}</span></li>`; }).join('')}</ul>
         </details>
-        ${p.unofficial ? '<p class="unoff-note">このコースは非公式です。自分たちで作った「規則的な英語のつづり」の実験で、実際の英語のつづりではありません。</p>' : ''}
-        ${p.reform ? `<details class="rules"><summary>${esc(p.name)}の決まり（同じ音はいつも同じつづり）</summary><p>${esc(p.about)}</p>
+        ${p.unofficial ? `<p class="unoff-note">${t('このコースは非公式です。自分たちで作った「規則的な英語のつづり」の実験で、実際の英語のつづりではありません。')}</p>` : ''}
+        ${p.reform ? `<details class="rules"><summary>${t('{0}の決まり（同じ音はいつも同じつづり）', esc(pname(p)))}</summary><p>${esc(nm(p, 'about'))}</p>
           <table>${p.rules.map(([l, d]) => `<tr><th>${esc(l)}</th><td>${esc(d)}</td></tr>`).join('')}</table></details>` : ''}
-        ${p.levels ? `<button class="mode testb" id="place"><b>${esc(p.name)}力テスト（約4分）</b><span>A1 から順に4問ずつ。どの学期から始めるかを決めます</span></button>` : ''}
-        ${curriculum(p).map(l => { const c = credits(p, l); const open = l === cl; return `<details class="level" data-lv="${esc(l.id)}" ${open ? 'open' : ''}>
-          <summary><b>${esc(lvName(l))}</b>${l.goal ? '<span class="goal">🎯 目標</span>' : l.extra ? '<span class="extra">上の道</span>' : ''}${c[1] ? `<span class="cr">${c[0]}/${c[1]} 単位</span>` : ''}</summary>
-          ${l.life ? `<p class="life">🎓 修了すると：<b>${esc(l.life)}</b></p>` : ''}
-          ${l.goal ? '<p class="can">ここが実用のゴール。英語で働けるなら、困ることはまずありません。</p>' : l.extra ? '<p class="can">B2 の先、もっと学びたい人のための上の道です。</p>' : ''}
-          ${l.can ? `<p class="can">できること：${esc(l.can)}</p>` : ''}
-          ${l.subjects.filter(sj => !sj.soon).map(sj => `<h3 class="subj">${esc(sj.title)}${sj.credits ? ` <span class="cr ${subjectDone(p, sj) ? 'got' : ''}">${sj.credits}単位${subjectDone(p, sj) ? ' ✓' : ''}</span>` : ''}</h3>
+        ${p.levels && !g ? `<div class="enroll"><p>${t('まず入学テストで、どの学年から始めるかを決めましょう。')}</p>
+          <button class="mode testb" id="place"><b>${t('入学テスト（約4分）')}</b><span>${t('A1〜B2 を判定。A2 以上なら2年生、B2 以上なら3年生から始められます')}</span></button>
+          <button class="go ghost" id="year1">${t('1年生から始める')}</button></div>` : ''}
+        ${g ? `<p class="can">${t('あなたは{0}年生。{0}年生の科目がおすすめですが、どの学年の科目も受けられます。', g)}</p>` : ''}
+        ${curriculum(p).map(l => { const c = credits(p, l); const open = l === cl; const rec = g && yearOf(l) === g; return `<details class="level ${rec ? 'rec' : ''}" data-lv="${esc(l.id)}" ${open ? 'open' : ''}>
+          <summary><b>${esc(lvName(l))}</b>${rec ? `<span class="goal">${t('おすすめ')}</span>` : ''}${l.goal ? `<span class="goal">${t('🎯 目標')}</span>` : l.extra ? `<span class="extra">${t('上の道')}</span>` : ''}${c[1] ? `<span class="cr">${t('{0}/{1} 単位', c[0], c[1])}</span>` : ''}</summary>
+          ${l.life ? `<p class="life">${t('🎓 修了すると：')}<b>${esc(nm(l, 'life'))}</b></p>` : ''}
+          ${l.goal ? `<p class="can">${t('ここが実用のゴール。英語で働けるなら、困ることはまずありません。')}</p>` : l.extra ? `<p class="can">${t('B2 の先、もっと学びたい人のための上の道です。')}</p>` : ''}
+          ${l.can ? `<p class="can">${t('できること：')}${esc(nm(l, 'can'))}</p>` : ''}
+          ${l.subjects.filter(sj => !sj.soon).map(sj => `<h3 class="subj">${esc(nm(sj))}${sj.credits ? ` <span class="cr ${subjectDone(p, sj) ? 'got' : ''}">${t('{0} 単位', sj.credits)}${subjectDone(p, sj) ? ' ✓' : ''}</span>` : ''}</h3>
             <ul class="units">${sj.units.map(u => unitCard(u)).join('')}</ul>`).join('')}
           ${soonLine(l.subjects.filter(sj => sj.soon))}
-          ${c[1] && l.subjects.some(sj => sj.units) ? `<button class="mode testb" data-test="${esc(l.id)}"><b>${esc(l.cefr || l.id)} 認定テスト</b><span>15問・80% で合格すると、この学期の科目の単位をまとめて認定（飛び級）</span></button>` : ''}
+          ${c[1] && l.subjects.some(sj => sj.units) ? `<button class="mode testb" data-test="${esc(l.id)}"><b>${t('{0} 認定テスト', esc(l.cefr || l.id))}</b><span>${t('15問・80% で合格すると、この学期の科目の単位をまとめて認定（飛び級）')}</span></button>` : ''}
         </details>`; }).join('')}
-        ${hasSynth && !canSpeakNow() ? `<p class="foot">この端末には${esc(p.tts.startsWith('zh') ? '中国語' : '英語')}の読み上げ音声が入っていないので、聞く問題はお休みしています。端末の設定（テキスト読み上げ）で音声を足すと出るようになります。</p>` : ''}
-        <p class="foot">1ラウンド10問・約3分。最後の1問は XP 2倍。正解した語も、1日・2日・4日…と間をあけて復習に戻ってきます。</p>
-        <div class="cta"><button class="go big" id="go">▶ ${rv.length >= 5 ? `復習 ${Math.min(rv.length, ROUND)}問` : `つづき：${esc(nu.title)}`}</button></div>
+        ${hasSynth && !canSpeakNow() ? `<p class="foot">${t('この端末には{0}の読み上げ音声が入っていないので、聞く問題はお休みしています。端末の設定（テキスト読み上げ）で音声を足すと出るようになります。', t(p.tts.startsWith('zh') ? '中国語' : '英語'))}</p>` : ''}
+        ${g ? `<p class="foot"><button class="back" id="replace">${t('入学テストを受け直す')}</button></p>` : ''}
+        <p class="foot">${t('1ラウンド10問・約3分。最後の1問は XP 2倍。正解した語も、1日・2日・4日…と間をあけて復習に戻ってきます。')}</p>
+        <div class="cta"><button class="go big" id="go">▶ ${p.levels && !g ? t('入学テスト（約4分）') : rv.length >= 5 ? t('復習 {0}問', Math.min(rv.length, ROUND)) : t('つづき：') + esc(nm(nu))}</button></div>
       </section>`;
     app.querySelectorAll('.unit').forEach(b => b.onclick = () => startUnit(b.dataset.u));
     document.getElementById('toChart').onclick = chart;
     const tb = document.getElementById('toTr'); if (tb) tb.onclick = transcript;
     const pb = document.getElementById('place'); if (pb) pb.onclick = startPlace;
+    const y1 = document.getElementById('year1'); if (y1) y1.onclick = () => { enroll(p, 1); save(); home(); };
+    const rp = document.getElementById('replace'); if (rp) rp.onclick = startPlace;
     app.querySelectorAll('[data-test]').forEach(b => b.onclick = () => startTest(b.dataset.test));
     app.querySelectorAll('details.level').forEach(d => d.addEventListener('toggle', () => { if (d.open) { S.openLv = S.openLv || {}; S.openLv[p.id] = d.dataset.lv; save(); } }));
     document.getElementById('review').onclick = startReview;
     document.getElementById('rush').onclick = startRush;
-    document.getElementById('go').onclick = () => rv.length >= 5 ? startReview() : startUnit(nu.id);
+    document.getElementById('go').onclick = () => p.levels && !g ? startPlace() : rv.length >= 5 ? startReview() : startUnit(nu.id);
     save();
   }
 
@@ -869,7 +903,7 @@
   }
   const BOAT = '<svg viewBox="0 0 40 32" width="40" height="32"><path d="M4 22h32l-5 7H9z" fill="#7a4a2a"/><path d="M19 3v18" stroke="#7a4a2a" stroke-width="2"/><path d="M20 4l12 15H20z" fill="#fffdf8"/><path d="M18 7L9 19h9z" fill="#f2b544"/></svg>';
   function chart() {
-    clearInterval(timer); R = null; view = 'chart'; focus(false);
+    clearInterval(timer); R = null; view = 'chart'; focus(false); paintHead();
     const packs = Object.values(PACKS), cap = level(S.xp), a = lvStart(cap), b = lvStart(cap + 1), st = streak();
     const cur = isleOf(pack());
     const route = packs.filter(p => !p.unofficial).map((p, i) => { const is = isleOf(p); return (i ? 'L' : 'M') + (is.x * 3.6) + ' ' + (is.y * 3); }).join(' ');
@@ -924,8 +958,17 @@
     const k = +e.key; if (!R.done && k >= 1 && k <= 4) { const b = app.querySelector(`.opt[data-i="${k - 1}"]`); if (b) b.click(); }
   });
 
+  function paintHead() {
+    const here = document.querySelector('.top .here'); if (here) here.textContent = t('言語学習');
+    const L = uiLang(); document.documentElement.lang = L === 'zh' ? 'zh-CN' : L;
+    const jb = document.getElementById('jaui'), pk = pack();
+    if (jb) { jb.hidden = view === 'chart' || !pk || !pk.ui; jb.textContent = S.uiJa ? (pk && pk.ui === 'zh' ? '中' : 'A') : 'あ'; jb.setAttribute('aria-pressed', S.uiJa ? 'true' : 'false'); jb.setAttribute('aria-label', t('日本語で表示')); }
+    paintSound();
+  }
+  const jb = document.getElementById('jaui');
+  if (jb) jb.onclick = () => { S.uiJa = !S.uiJa; save(); home(); };
   const snd = document.getElementById('sound');
-  const paintSound = () => { snd.textContent = S.sound ? '🔔' : '🔕'; snd.setAttribute('aria-label', S.sound ? '効果音オン' : '効果音オフ'); };
+  const paintSound = () => { snd.textContent = S.sound ? '🔔' : '🔕'; snd.setAttribute('aria-label', S.sound ? t('効果音オン') : t('効果音オフ')); };
   snd.onclick = () => { S.sound = !S.sound; save(); paintSound(); };
   paintSound();
   chart();
