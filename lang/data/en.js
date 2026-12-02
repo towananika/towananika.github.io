@@ -48,7 +48,7 @@
         { theme: '時間と予定', themeT: 'Time and plans', icon: '🕖', units: ['a1time', 'g1can', 'ep3', 'word'] },
         { theme: '新しい家', themeT: 'A new home', icon: '🏠', units: ['g1there', 'cr3', 'sp0'] }
       ], subjects: [
-      { id: 'a1v', title: '基礎語彙 I', titleT: 'Core vocabulary I', credits: 3, cat: 'req', units: [
+      { id: 'a1v', title: '基礎語彙 I', titleT: 'Core vocabulary I', credits: 3, cat: 'req', goals: [['Name common foods and drinks', ['a1food']], ['Name everyday things', ['a1life']], ['Use numbers and time words', ['a1time']]], units: [
         { id: 'a1food', title: '食べもの', titleT: 'Food', icon: '🍎', kind: 'vocab', scene: { titleT: 'At the cafe', title: 'At the cafe', icon: '☕', lines: [['C', 'Good morning! What can I get you?'], ['M', 'A coffee, please. And some bread.'], ['C', 'Sure. Milk in your coffee?'], ['M', 'Yes, please. Can I have some water too?'], ['C', 'Of course. Here you go. Have a nice day!']] },
           words: [
             ['apple', 'りんご', 3, '🍎', 'a round red or green fruit'], ['bread', 'パン', 3, '🍞', 'a food made from flour, often eaten at breakfast'],
@@ -88,7 +88,7 @@
             { s: 'There are seven days in a week.', m: '1週間は7日です。', blank: 'week', opts: ['week', 'night', 'morning', 'today'], star: 2 }
           ] }
       ] },
-      { id: 'a1s', title: 'つづり I', titleT: 'Spelling I', credits: 3, cat: 'maj', units: [
+      { id: 'a1s', title: 'つづり I', titleT: 'Spelling I', credits: 3, cat: 'maj', goals: [['Spell common tricky words', ['sp0']]], units: [
         { id: 'sp0', title: 'よく使う語のつづり', titleT: 'Spelling common words', icon: '✏️', kind: 'spell',
           words: [
             ['friend', '友だち', 3, 'frend', 'freind', 'friand'], ['because', 'なぜなら', 3, 'becuase', 'becose', 'beacause'],
@@ -99,7 +99,7 @@
           ] }
       ] },
       // 文法：ルールは英語の例文で見せる（*語* が大事なところ）。items [正しい文, よくあるまちがい, 大事な語, 大事さ, 穴うめの選択肢（なければ set）]
-      { id: 'a1g', title: '基礎文法 I', titleT: 'Basic grammar I', credits: 3, cat: 'req', units: [
+      { id: 'a1g', title: '基礎文法 I', titleT: 'Basic grammar I', credits: 3, cat: 'req', goals: [['Use am, is, are', ['g1be']], ['Use a, an and plurals', ['g1art']], ['Use the present simple (works, goes)', ['g1pres']], ['Make negatives and questions (don\'t, can)', ['g1neg', 'g1can']], ['Say what there is', ['g1there']]], units: [
         { id: 'g1be', title: 'am・is・are', titleT: 'I am, you are', icon: '👋', kind: 'grammar', scene: { titleT: 'Nice to meet you', title: 'Nice to meet you', icon: '👋', lines: [['J', 'Hi! I am Jake. Are you new?'], ['M', 'Yes, I am. I am Mina. Nice to meet you.'], ['J', 'Nice to meet you too. Is this your first week?'], ['M', 'Yes, it is. Everyone is very kind.']] }, set: ['am', 'is', 'are'],
           rule: ['I *am* Mina.', 'You *are* kind.', 'He / She / It *is* here.', 'We / They *are* friends.'],
           ruleT: 'I → am · he, she, it → is · you, we, they → are',
@@ -173,7 +173,7 @@
             ['There is some water in the glass.', 'There are some water in the glass.', 'is', 1, ['is', 'are', 'am']]
           ] }
       ] },
-      { id: 'a1st', title: 'ストーリー I（ミナ、シアトルへ）', titleT: 'Story I: Mina goes to Seattle', credits: 3, cat: 'req', units: [
+      { id: 'a1st', title: 'ストーリー I（ミナ、シアトルへ）', titleT: 'Story I: Mina goes to Seattle', credits: 3, cat: 'req', goals: [['Understand what happens in each episode', ['ep1', 'ep2', 'ep3'], ['c']], ['Know the key words of the story', ['ep1', 'ep2', 'ep3'], ['w']]], units: [
         { id: 'ep1', title: '1話 シアトルに着く', titleT: 'Episode 1: Arriving in Seattle', icon: '🛬', kind: 'story', next: '…Where is Mina’s bag? (next episode)', nextT: '…Where is Mina’s bag? (next episode)',
           lines: [
             ['O', 'Hello. Can I see your passport, please?'],
@@ -224,7 +224,7 @@
           ] }
       ] },
       // Writing 101：書くための基本（大文字・句読点・つなぐ語・語順）。文法の島と同じしくみ。exact：大文字・小文字をそのまま選択肢に
-      { id: 'w101', title: 'Writing 101：英語で書く', titleT: 'Writing 101: Writing in English', credits: 3, cat: 'req', units: [
+      { id: 'w101', title: 'Writing 101：英語で書く', titleT: 'Writing 101: Writing in English', credits: 3, cat: 'req', goals: [['Use capital letters', ['wcap']], ['End sentences with . ? !', ['wpunc']], ['Join ideas with and, but, because', ['wjoin']], ['Put words in the right order', ['word']]], units: [
         { id: 'wcap', title: '大文字', titleT: 'Capital letters', icon: '🔠', kind: 'grammar', exact: true,
           rule: ['*I* live in *Seattle*.', '*My* friend *Tom* is from *Canada*.', 'We meet on *Monday* in *May*.'],
           ruleT: 'Capital letters for: the first word, I, names, places, languages, days, months',
@@ -264,7 +264,7 @@
           ] }
       ] },
       // 発音と聞き分け：ミニマルペア（1つの音だけちがう2語）。声がない端末は絵とつづりで。ルールのカードに口の形のコツ
-      { id: 'a1p', title: '発音と聞き分け（r/l・b/v など）', titleT: 'Sounds: hear and say (r/l, b/v …)', credits: 3, cat: 'maj', units: [
+      { id: 'a1p', title: '発音と聞き分け（r/l・b/v など）', titleT: 'Sounds: hear and say (r/l, b/v …)', credits: 3, cat: 'maj', goals: [['Hear and say r and l', ['prl']], ['Hear and say b/v and th/s', ['pbv']], ['Hear short and long vowels', ['pvow']]], units: [
         { id: 'prl', title: 'r と l', titleT: 'r and l', icon: '👅', kind: 'pairs',
           rule: ['*r*: round your lips. The tongue does not touch.', '*l*: the tongue touches behind your top teeth.', '*r*ight ➡️ · *l*ight 💡'],
           ruleT: 'r: the tongue touches nothing · l: the tongue touches behind the top teeth',
@@ -279,7 +279,7 @@
           pairs: [['ship', 'sheep', '🚢', '🐑', 3], ['cap', 'cup', '🧢', '☕', 2], ['hat', 'hot', '🎩', '🔥', 2], ['pan', 'pen', '🥘', '🖊️', 2], ['walk', 'work', '🚶', '💼', 3]] }
       ] },
       // Core Reading I：A1 のオリジナルの短い物語（思い出に残る、小さな出来事。2026-12-02 ひびき「思い出になるようなコンテンツも」）
-      { id: 'a1r', title: 'Core Reading I（物語）', titleT: 'Core Reading I: Stories', credits: 3, cat: 'gen', area: 'arts', core: true, units: [
+      { id: 'a1r', title: 'Core Reading I（物語）', titleT: 'Core Reading I: Stories', credits: 3, cat: 'gen', goals: [['Understand short stories', ['cr1', 'cr2', 'cr3'], ['c']], ['Know the key words of the stories', ['cr1', 'cr2', 'cr3'], ['w']]], area: 'arts', core: true, units: [
         { id: 'cr1', title: '赤いかさ', titleT: 'The red umbrella', icon: '🌂', kind: 'read',
           text: 'Ana lives in Seattle. It rains a lot there. Every morning, Ana walks to the bus stop with her red umbrella. One cold morning, it is 45°F and very wet. An old man stands at the stop. He has no umbrella, and his hat is wet. Ana gives him her umbrella. “Thank you,” he says with a smile. The next week, the old man is at the stop again. He has two umbrellas, a red one and a blue one. “The blue one is for you,” he says. “I like the red one. Can I keep it?” Ana laughs. Now they talk every morning at the bus stop.',
           gloss: [
@@ -442,7 +442,7 @@
           ] }
       ] },
       // 教養：アメリカの単位。アメリカでは実際にフィート・ポンド・°F を使う。体でわかる目安で「どれくらい？」をつかむ（2026-12-02 ひびき）
-      { id: 'usu', title: '教養：アメリカの単位（どれくらい？）', titleT: 'Gen ed: US units, how much is that?', credits: 3, cat: 'gen', area: 'science', units: [
+      { id: 'usu', title: '教養：アメリカの単位（どれくらい？）', titleT: 'Gen ed: US units, how much is that?', credits: 3, cat: 'gen', goals: [['Picture lengths in inches, feet and miles', ['uslen']], ['Picture weights and amounts in pounds, cups and gallons', ['uswt']], ['Read temperatures in °F', ['ustemp']]], area: 'science', units: [
         { id: 'uslen', title: '長さと身長', titleT: 'Length and height', icon: '📏', kind: 'vocab',
           words: [
             ['inch', 'インチ（約2.5cm）', 3, '📏', 'about 2.5 cm, about the width of your thumb'], ['feet', 'フィート（1フィート約30cm）', 3, '👣', 'one foot is 12 inches, about 30 cm; a tall man is about 6 feet'],

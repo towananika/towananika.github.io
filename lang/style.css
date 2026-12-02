@@ -734,3 +734,15 @@ details.more[open] { display: grid; gap: 10px; }
 .talkin input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: inherit; }
 .talkin .go { width: auto; padding: 10px 16px; }
 .aikey { display: grid; gap: 10px; margin: 12px 0; }
+
+/* 期末試験（科目の学習目標から出題） */
+.testb.final { margin: 6px 0 14px; }
+.testb.final.done { opacity: .75; }
+.testb.final:disabled { opacity: .5; cursor: default; }
+.testb .goalsl { display: block; margin-top: 6px; font-size: 12px; color: var(--muted); text-align: left; line-height: 1.5; }
+table.goals td:first-child { width: 1.5em; text-align: center; }
+table.goals td:last-child { white-space: nowrap; text-align: right; }
+table.prof.goals { width: 100%; }
+table.prof.goals td { text-align: left; font-weight: 400; padding: 6px 4px; }
+table.prof.goals td:last-child { text-align: right; }
+table.prof.goals td:nth-child(2) { width: 100%; }

@@ -259,3 +259,9 @@ Object.assign(window.LANG_UI.en, {
 Object.assign(window.LANG_UI.en, { '準学士がそろったので、3年（学士の課程）へ進みます。': 'You have your associate degree, so you go on to Year 3 (the bachelor’s program).' });
 Object.assign(window.LANG_UI.en, { 'B2 に届いています！ 英語で働ける力です': 'You are at B2! You can work in English.', 'B2 まで、もう少し。弱い分野を復習に入れました': 'Almost B2. We added your weak areas to your reviews.' });
 Object.assign(window.LANG_UI.en, { '聞き分ける': 'Which one do you hear?', '聞き分け': 'Hear the difference', '音とつづり': 'Sound and spelling' });
+// 期末試験（2026-12-02）
+Object.assign(window.LANG_UI.en, {
+  '期末試験': 'Final exam', '期末試験：{0}': 'Final exam: {0}', 'この科目で学んだことから出題。80 点で合格すると単位': 'Questions on what this course teaches. Score 80 to get the credits.',
+  '島をすべて合格すると受けられます': 'Pass all islands first.', '合格！ {0} 点。この科目の単位がとれました': 'Passed with {0}! You earned the credits for this course.',
+  '{0} 点。80 点で合格。弱い目標を復習して、もう一度': '{0} points. You need 80. Review the weak goals and try again.'
+});
