@@ -103,10 +103,10 @@
       <div><b>完成</b><small>建物ができる</small></div><span>→</span>
       <div><b>入居</b><small>住める</small></div>
     </div>
-    <p class="body">首都圏の着工は2022年から少ないまま（年16〜18万戸）。だから2025〜2028年の入居が少ない。政府（2025年9月7日の対策）は2030年までに首都圏で<b>135万戸（のちに150万戸に上げた）＝年27万戸以上</b>の着工をめざすが、2026年1〜8月はまだ前年とほぼ同じ。</p>
+    <p class="body">首都圏の着工は2022年から少ないまま（年16〜18万戸）。だから2025〜2028年の入居が少ない。政府（2025年9月7日の対策）は2030年までに首都圏で<b>135万戸（年27万戸）、のちに150万戸（年30万戸）以上</b>の着工をめざすが、2026年1〜8月はまだ前年とほぼ同じ。</p>
     <svg class="chart" id="cst" viewBox="0 0 340 180" role="img" aria-label="首都圏の着工戸数 2021〜2026年と政府目標"></svg>
     <p class="tip" id="tst">棒を押すと数字が出ます。</p>
-    <p class="note">首都圏のアパート着工（国土交通部）。2023年は1〜11月、2026年は1〜8月（住宅全体）で、年の合計ではない。点線＝政府の目標。</p>
+    <p class="note">首都圏のアパート着工（国土交通部）。2023年は1〜11月、2026年は1〜8月で、しかもアパート以外も含む住宅全体の数（ほかの年より少し大きく出る）。年の合計ではない。点線＝政府の目標。</p>
 
   </div>
   <div class="card">
@@ -260,8 +260,8 @@
       }
       hit.addEventListener("mouseenter", show); hit.addEventListener("click", show);
     });
-    el("line", { x1: L, x2: W - R, y1: y(270000), y2: y(270000), stroke: "var(--text)", "stroke-width": 1.2, "stroke-dasharray": "4 3", opacity: 0.6 }, svg);
-    el("text", { x: W - R, y: y(270000) - 4, "text-anchor": "end" }, svg).textContent = "政府の目標 年27万";
+    el("line", { x1: L, x2: W - R, y1: y(300000), y2: y(300000), stroke: "var(--text)", "stroke-width": 1.2, "stroke-dasharray": "4 3", opacity: 0.6 }, svg);
+    el("text", { x: W - R, y: y(300000) - 4, "text-anchor": "end" }, svg).textContent = "政府の目標 年30万";
   })();
 
   function bars(id, rows) {
