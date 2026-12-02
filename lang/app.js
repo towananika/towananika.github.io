@@ -21,6 +21,9 @@
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   const S = Object.assign({ lang: Object.keys(PACKS)[0], xp: 0, days: [], units: {}, items: {}, rush: {}, quest: null, sound: true }, load());
   if (!PACKS[S.lang]) S.lang = Object.keys(PACKS)[0];
+  if (!S.lxp) S.lxp = S.xp ? { [S.lang]: S.xp } : {};   // 言語ごとの XP（島のレベル）。全体の S.xp は船長のレベル
+  const lxpOf = id => S.lxp[id] || 0;
+  let view = 'chart';
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 保存できなくても遊べる */ } }
 
   const fmt = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -101,7 +104,7 @@
   }
   if (hasSynth) {
     loadVoices();
-    try { speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (!R) home(); }); } catch (e) { /* 古いブラウザ */ }
+    try { speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (!R) (view === 'chart' ? chart() : home()); }); } catch (e) { /* 古いブラウザ */ }
   }
   const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* なし */ } };
 
@@ -298,7 +301,7 @@
     begin({ mode: 'review', qs: list.map(it => makeQ(it)) });
   }
   function begin(r) {
-    R = Object.assign({ i: 0, ok: 0, combo: 0, maxCombo: 0, xp: 0, miss: [], marks: [], lv0: level(S.xp) }, r);
+    R = Object.assign({ i: 0, ok: 0, combo: 0, maxCombo: 0, xp: 0, miss: [], marks: [], lv0: level(lxpOf(S.lang)) }, r);
     showQ();
   }
   const mult = c => c >= 8 ? 3 : c >= 5 ? 2 : c >= 3 ? 1.5 : 1;
@@ -414,13 +417,13 @@
   }
 
   function addXp(n) {
-    S.xp += n; const q = quest(); q.xp += n;
+    S.xp += n; S.lxp[S.lang] = lxpOf(S.lang) + n; const q = quest(); q.xp += n;
     if (!S.days.includes(today())) S.days.push(today());
     if (S.days.length > 400) S.days = S.days.slice(-400);
   }
   function questBonus() {
     const q = quest();
-    if (!q.bonus && q.xp >= 60 && q.combo >= 5 && q.rush >= 1) { q.bonus = true; S.xp += 30; return 30; }
+    if (!q.bonus && q.xp >= 60 && q.combo >= 5 && q.rush >= 1) { q.bonus = true; S.xp += 30; S.lxp[S.lang] = lxpOf(S.lang) + 30; return 30; }
     return 0;
   }
   function missText(q) {
@@ -443,7 +446,7 @@
     }
     const bonus = questBonus();
     save();
-    const lv = level(S.xp), up = lv > R.lv0;
+    const lv = level(lxpOf(S.lang)), up = lv > R.lv0;
     if (up) sfx.up();
     const mode = R.mode, unit = R.unit;
     app.innerHTML = `
@@ -480,7 +483,7 @@
   }
   function startRush() {
     const pool = itemsOf(pack()).filter(it => ['w', 'p', 'r', 'l', 'g', 'd'].includes(it.kind));
-    R = { mode: 'rush', end: Date.now() + RUSH_SEC * 1000, score: 0, combo: 0, maxCombo: 0, pool, lv0: level(S.xp), miss: 0 };
+    R = { mode: 'rush', end: Date.now() + RUSH_SEC * 1000, score: 0, combo: 0, maxCombo: 0, pool, lv0: level(lxpOf(S.lang)), miss: 0 };
     app.innerHTML = `
       <section class="play rush">
         <div class="bar">
@@ -531,7 +534,7 @@
     if (isBest) S.rush[S.lang] = R.score;
     const xp = R.score * 3; addXp(xp); quest().rush++; quest().combo = Math.max(quest().combo, R.maxCombo);
     const bonus = questBonus(); save();
-    const lv = level(S.xp), up = lv > R.lv0; if (up) sfx.up();
+    const lv = level(lxpOf(S.lang)), up = lv > R.lv0; if (up) sfx.up();
     app.innerHTML = `
       <section class="result">
         ${up ? `<p class="levelup">レベルアップ！ Lv ${lv}「${title(lv)}」</p>` : ''}
@@ -552,8 +555,8 @@
 
   /* ---------- ホーム ---------- */
   function home() {
-    clearInterval(timer); R = null;
-    const p = pack(), lv = level(S.xp), a = lvStart(lv), b = lvStart(lv + 1), q = quest(), st = streak();
+    clearInterval(timer); R = null; view = 'home';
+    const p = pack(), xp = lxpOf(p.id), lv = level(xp), isle = isleOf(p), a = lvStart(lv), b = lvStart(lv + 1), q = quest(), st = streak();
     const rv = reviewList(), rv3 = rv.filter(it => it.star === 3).length;
     const qv = { xp: q.xp, combo: q.combo, rush: q.rush };
     let n = 0;
@@ -567,13 +570,16 @@
     };
     app.innerHTML = `
       <section class="home">
-        <div class="langs" role="tablist" aria-label="言語">${Object.values(PACKS).map(x => `<button class="pill ${x.id === S.lang ? 'on' : ''} ${x.reform ? 'new' : ''}" data-l="${x.id}" role="tab" aria-selected="${x.id === S.lang}">${esc(x.name)}${x.unofficial ? '<small class="unoff">非公式</small>' : ''}</button>`).join('')}</div>
+        <div class="where">
+          <button class="back" id="toChart">⚓ 海図へ</button>
+          <span class="wname"><span class="imark sm" style="--h:${isle.hue}" aria-hidden="true">${esc(isle.mark)}</span><b>${esc(p.name)}</b>${p.unofficial ? '<small class="unoff">非公式</small>' : ''}<small class="wisle">${esc(isle.title)}</small></span>
+        </div>
         <div class="stat">
           <div class="streak ${S.days.includes(today()) ? 'lit' : ''}"><span class="lantern" aria-hidden="true"></span><b>${st}</b><small>日つづけて</small></div>
           <div class="lv">
-            <p><b>Lv ${lv}</b> ${title(lv)} <small>${S.xp} XP</small></p>
-            <div class="xpbar"><span style="width:${Math.round((S.xp - a) / (b - a) * 100)}%"></span></div>
-            <p class="small">つぎのレベルまで ${b - S.xp} XP</p>
+            <p><b>${esc(p.name)} Lv ${lv}</b> ${title(lv)} <small>${xp} XP</small></p>
+            <div class="xpbar"><span style="width:${Math.round((xp - a) / (b - a) * 100)}%"></span></div>
+            <p class="small">つぎのレベルまで ${b - xp} XP</p>
           </div>
         </div>
         <div class="quests">
@@ -592,10 +598,83 @@
         <p class="foot">1ラウンド10問・約3分。最後の1問は「灯台の問い」で XP 2倍。まちがえた問題は ★ の多い順に復習に出ます。キーボードなら 1〜4 で選んで Enter でつぎへ。</p>
       </section>`;
     app.querySelectorAll('.unit').forEach(b => b.onclick = () => startUnit(b.dataset.u));
-    app.querySelectorAll('.pill').forEach(b => b.onclick = () => { S.lang = b.dataset.l; save(); home(); });
+    document.getElementById('toChart').onclick = chart;
     document.getElementById('review').onclick = startReview;
     document.getElementById('rush').onclick = startRush;
     save();
+  }
+
+  /* ---------- 海図（言語えらび） ---------- */
+  const ISLES = {
+    zh: { title: '紅灯の島', mark: '中', x: 28, y: 34, hue: '#c8553d' },
+    en: { title: '霧笛の島', mark: 'A', x: 68, y: 64, hue: '#3d7cc8' },
+    nen: { title: 'まぼろしの島', mark: '新', x: 72, y: 18, hue: '#8a7bd1' }
+  };
+  function isleOf(p) {
+    const i = Object.keys(PACKS).indexOf(p.id);
+    return ISLES[p.id] || { title: p.name + 'の島', mark: p.name[0], x: 22 + (i * 31) % 56, y: 28 + (i * 29) % 46, hue: '#4f8a6b' };
+  }
+  function packStats(p) {
+    const list = groups(p).flatMap(g => g.list);
+    const got = list.reduce((a, u) => a + (S.units[p.id + '|' + u.id] || 0), 0);
+    const learned = itemsOf(p).filter(it => (S.items[it.k] || {}).box >= 2).length;
+    return { got, max: list.length * 3, learned, total: itemsOf(p).length };
+  }
+  const BOAT = '<svg viewBox="0 0 40 32" width="40" height="32"><path d="M4 22h32l-5 7H9z" fill="#7a4a2a"/><path d="M19 3v18" stroke="#7a4a2a" stroke-width="2"/><path d="M20 4l12 15H20z" fill="#fffdf8"/><path d="M18 7L9 19h9z" fill="#f2b544"/></svg>';
+  function chart() {
+    clearInterval(timer); R = null; view = 'chart';
+    const packs = Object.values(PACKS), cap = level(S.xp), a = lvStart(cap), b = lvStart(cap + 1), st = streak();
+    const cur = isleOf(pack());
+    const route = packs.filter(p => !p.unofficial).map((p, i) => { const is = isleOf(p); return (i ? 'L' : 'M') + (is.x * 3.6) + ' ' + (is.y * 3); }).join(' ');
+    app.innerHTML = `
+      <section class="chart">
+        <div class="stat">
+          <div class="streak ${S.days.includes(today()) ? 'lit' : ''}"><span class="lantern" aria-hidden="true"></span><b>${st}</b><small>日つづけて</small></div>
+          <div class="lv">
+            <p><b>船長 Lv ${cap}</b> ${title(cap)} <small>${S.xp} XP</small></p>
+            <div class="xpbar"><span style="width:${Math.round((S.xp - a) / (b - a) * 100)}%"></span></div>
+            <p class="small">すべての島の XP の合計</p>
+          </div>
+        </div>
+        <h1 class="chart-h">ことばの海図</h1>
+        <p class="chart-sub">行きたい島をタップすると船が出ます。島ごとにレベルが育ちます。</p>
+        <div class="sea" id="sea">
+          <svg class="waves" viewBox="0 0 360 300" preserveAspectRatio="none" aria-hidden="true">
+            <defs><pattern id="wv" width="48" height="26" patternUnits="userSpaceOnUse"><path d="M0 13 q12 -7 24 0 t24 0" fill="none" stroke="currentColor" stroke-width="1.3"/></pattern></defs>
+            <rect class="wvrect" x="-48" y="0" width="456" height="300" fill="url(#wv)"/>
+            <path d="${route}" class="route" fill="none"/>
+          </svg>
+          <span class="compass" aria-hidden="true">N<i></i></span>
+          ${packs.map(p => {
+            const is = isleOf(p), s2 = packStats(p), lv = level(lxpOf(p.id));
+            return `<button class="isle ${p.unofficial ? 'fog' : ''} ${p.id === S.lang ? 'here' : ''}" data-l="${p.id}" style="left:${is.x}%;top:${is.y}%;--h:${is.hue}" aria-label="${esc(p.name)}（${esc(is.title)}）Lv ${lv}">
+              <span class="land"><span class="imark">${esc(is.mark)}</span>${s2.got ? '<span class="beacon"></span>' : ''}</span>
+              <span class="iname">${esc(p.name)}${p.unofficial ? '<small class="unoff">非公式</small>' : ''}</span>
+              <span class="imeta">Lv ${lv} · ★${s2.got}/${s2.max}</span>
+            </button>`;
+          }).join('')}
+          <span class="boat" id="boat" style="left:${cur.x}%;top:${cur.y}%" aria-hidden="true">${BOAT}</span>
+        </div>
+        <ul class="isles">${packs.map(p => {
+          const is = isleOf(p), s2 = packStats(p), lv = level(lxpOf(p.id));
+          return `<li><button class="row-isle" data-l="${p.id}" style="--h:${is.hue}">
+            <span class="imark sm" aria-hidden="true">${esc(is.mark)}</span>
+            <span class="rtext"><b>${esc(p.name)}</b>${p.unofficial ? '<small class="unoff">非公式</small>' : ''}<small>${esc(is.title)} · Lv ${lv} · 覚えた ${s2.learned}/${s2.total}</small></span>
+            <span class="rbar"><span style="width:${s2.max ? Math.round(s2.got / s2.max * 100) : 0}%"></span></span>
+          </button></li>`;
+        }).join('')}</ul>
+      </section>`;
+    app.querySelectorAll('[data-l]').forEach(el => el.onclick = () => sail(el.dataset.l));
+    save();
+  }
+  function sail(id) {
+    const boat = document.getElementById('boat'), is = isleOf(PACKS[id]), same = id === S.lang;
+    S.lang = id; save();
+    let still = false; try { still = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* なし */ }
+    if (!boat || still || same) { home(); window.scrollTo(0, 0); return; }
+    boat.classList.add('go'); boat.style.left = is.x + '%'; boat.style.top = is.y + '%';
+    tone([392, 523, 659], 0.12);
+    setTimeout(() => { home(); window.scrollTo(0, 0); }, 800);
   }
 
   /* ---------- キーボード ---------- */
@@ -610,5 +689,5 @@
   const paintSound = () => { snd.textContent = S.sound ? '🔔' : '🔕'; snd.setAttribute('aria-label', S.sound ? '効果音オン' : '効果音オフ'); };
   snd.onclick = () => { S.sound = !S.sound; save(); paintSound(); };
   paintSound();
-  home();
+  chart();
 })();

@@ -130,6 +130,59 @@ main { max-width: 640px; margin: auto; padding: 16px 16px 120px; }
 .ustars { margin-left: auto; color: var(--lamp); letter-spacing: 1px; white-space: nowrap; }
 .foot { margin-top: 24px; color: var(--muted); font-size: 13px; }
 
+/* ---------- 海図 ---------- */
+.chart-h { font-size: 24px; margin: 18px 0 2px; letter-spacing: .06em; }
+.chart-sub { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+.sea {
+  position: relative; aspect-ratio: 6 / 5; border-radius: 20px; overflow: hidden;
+  background: radial-gradient(120% 90% at 30% 20%, #2f5b8f 0%, #1c3a63 55%, #13284a 100%);
+  color: #9cc3ee; box-shadow: var(--shadow); border: 1px solid var(--line);
+}
+@media (prefers-color-scheme: light) { .sea { background: radial-gradient(120% 90% at 30% 20%, #bfe0f2 0%, #8ec3e3 55%, #6aa7d3 100%); color: #ffffff; } }
+.waves { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wvrect { opacity: .28; animation: drift 9s linear infinite; }
+@keyframes drift { to { transform: translateX(48px); } }
+.route { stroke: #f2b544; stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; opacity: .8; }
+.compass { position: absolute; right: 12px; bottom: 10px; width: 34px; height: 34px; border-radius: 50%; border: 2px solid currentColor; display: grid; place-items: start center; font: 700 10px/1 system-ui; padding-top: 3px; opacity: .7; }
+.compass i { position: absolute; left: 50%; top: 9px; width: 2px; height: 16px; background: linear-gradient(#f08a74 50%, currentColor 50%); transform: translateX(-50%) rotate(18deg); }
+.isle {
+  position: absolute; transform: translate(-50%, -50%); background: none; border: 0; padding: 0; z-index: 2;
+  display: grid; justify-items: center; gap: 2px; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .55);
+}
+.land {
+  position: relative; width: 66px; height: 54px; display: grid; place-items: center;
+  border-radius: 46% 54% 42% 58% / 58% 44% 56% 42%;
+  background: radial-gradient(circle at 40% 35%, #f4e2b8 0 38%, #d9c08a 39% 46%, var(--h) 47%);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, .18), 0 6px 14px rgba(0, 0, 0, .3);
+  transition: transform .2s;
+}
+.isle:hover .land, .isle:focus-visible .land { transform: scale(1.08) rotate(-2deg); }
+.isle.here .land { box-shadow: 0 0 0 4px #f2b544, 0 0 22px #f2b544; }
+.imark { font-weight: 800; font-size: 22px; color: var(--h); text-shadow: none; }
+.imark.sm { width: 30px; height: 30px; border-radius: 9px; display: inline-grid; place-items: center; background: var(--h); color: #fff; font-size: 16px; flex: none; }
+.beacon { position: absolute; top: -6px; right: 6px; width: 10px; height: 10px; border-radius: 50%; background: #f2b544; box-shadow: 0 0 12px 4px #f2b544; animation: blink 2.4s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .35; } }
+.iname { font-weight: 800; font-size: 15px; line-height: 1.2; white-space: nowrap; }
+.imeta { font-size: 11px; font-weight: 600; white-space: nowrap; opacity: .95; }
+.isle.fog { opacity: .78; }
+.isle.fog .land { filter: saturate(.5); box-shadow: 0 0 0 3px rgba(255, 255, 255, .5); outline: 2px dashed rgba(255, 255, 255, .7); outline-offset: 4px; }
+.boat { position: absolute; z-index: 3; transform: translate(-130%, -95%); transition: left .75s ease-in-out, top .75s ease-in-out; animation: bob 2.2s ease-in-out infinite; pointer-events: none; }
+.boat.go { animation: none; }
+@keyframes bob { 50% { margin-top: -3px; } }
+.isles { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.row-isle { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.row-isle:hover { border-color: var(--lamp); }
+.rtext { display: grid; min-width: 0; flex: 1; }
+.rtext small { color: var(--muted); font-size: 12px; }
+.rtext .unoff { justify-self: start; margin: 2px 0; }
+.rbar { flex: none; width: 64px; height: 8px; border-radius: 99px; background: var(--sea-soft); overflow: hidden; }
+.rbar span { display: block; height: 100%; background: var(--lamp); }
+.where { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.back { flex: none; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 700; }
+.wname { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.wname b { font-size: 18px; }
+.wisle { color: var(--muted); font-size: 12px; }
+
 /* ---------- 問題 ---------- */
 .bar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
 .quit { flex: none; border: 1px solid var(--line); background: var(--card); border-radius: 10px; height: 36px; min-width: 36px; padding: 0 8px; font-size: 15px; }
