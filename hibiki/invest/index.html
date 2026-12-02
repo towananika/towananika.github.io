@@ -70,7 +70,7 @@
   .rel { display:grid; gap:6px; } .rel a { text-decoration:none; color:var(--text); background:var(--bg); border-radius:10px; padding:8px 10px; }
   .rel b { display:block; font-size:14px; } .rel small { font-size:12px; color:var(--muted); }
   .src { font-size:11px; color:var(--muted); } .src a { color:var(--muted); }
-  .seg { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:10px; }
+  .seg { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:10px; }
   .seg button { font:inherit; font-size:13px; padding:8px 4px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); cursor:pointer; }
   .seg button.on { background:var(--wood); border-color:var(--wood); color:#fff; font-weight:700; }
   .stack i { display:block; height:100%; }
@@ -79,7 +79,7 @@
   .pf:first-child { border-top:0; } .pf i { width:12px; height:12px; border-radius:3px; }
   .pf small { grid-column:2 / 5; font-size:11px; color:var(--muted); margin-top:-4px; }
   .pf .p { font-weight:800; font-variant-numeric:tabular-nums; } .pf .w { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
-  .pick3 { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; text-align:center; margin-top:8px; }
+  .pick3 { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:6px; text-align:center; margin-top:8px; }
   .pick3 div { background:var(--sage-soft); border-radius:12px; padding:8px 4px; } .pick3 b { display:block; font-size:13px; }
   .pick3 em { font-style:normal; font-size:18px; font-weight:800; color:var(--sage); font-variant-numeric:tabular-nums; } .pick3 small { display:block; font-size:11px; color:var(--muted); }
 </style>
@@ -122,10 +122,10 @@
   <div class="card" id="portfolio">
     <h2>わたしのポートフォリオ</h2>
     <p class="note" style="margin:0 0 8px">響資産の金額・家計の毎月の費用・上の「お金の流れ」から自動で作ります。下がった時の気持ちに合う型を選ぶ。</p>
-    <div class="seg" id="pfr"><button data-r="0">守り<br><small>最悪の年 −18%</small></button><button data-r="1">ふつう<br><small>最悪の年 −27%</small></button><button data-r="2">攻め<br><small>最悪の年 −35%</small></button></div>
+    <div class="seg" id="pfr"><button data-r="0">守り<br><small>最悪の年 −18%</small></button><button data-r="1">ふつう<br><small>最悪の年 −27%</small></button><button data-r="2">攻め<br><small>最悪の年 −35%</small></button><button data-r="3">上位10社<br><small>最悪の年 −50%</small></button></div>
     <div class="stack" id="pfbar"></div>
     <div id="pflist"></div>
-    <p class="note" style="margin:12px 0 0"><b style="color:var(--text)">強い買い3社は、全体のうち</b>（<a href="stocks.html" style="color:inherit">買い時の点数</a>の割合で分けた）</p>
+    <p class="note" style="margin:12px 0 0"><b style="color:var(--text)" id="pf3title">強い買い3社は、全体のうち</b>（<a href="stocks.html" style="color:inherit">買い時の点数</a>の割合で分けた）</p>
     <div class="pick3" id="pf3"></div>
     <p class="note" id="pfnote"></p>
     <h2 style="margin:16px 0 6px">毎日の積立（自動の買い注文）</h2>
@@ -287,7 +287,10 @@
   (function () {
     var PK = "hibiki-invest-pf-v1", r = 1; try { var v = localStorage.getItem(PK); if (v !== null) r = +v; } catch (e) {}
     // [株の割合, 個別株(株のうち), ビットコイン(全体のうち)]
-    var T = [[0.4, 0, 0], [0.6, 0.10, 0.03], [0.8, 0.15, 0.05]];
+    var T = [[0.4, 0, 0], [0.6, 0.10, 0.03], [0.8, 0.15, 0.05], [1, 1, 0]];
+    // 上位10社：時価総額 ×（1＋買い時の点数/100）で分ける（stocks.html の点数、2026-12-01）
+    var P10 = [["エヌビディア", "NVDA", 0.227], ["アルファベット", "GOOGL", 0.168], ["マイクロソフト", "MSFT", 0.150], ["アマゾン", "AMZN", 0.113], ["ブロードコム", "AVGO", 0.090],
+               ["アップル", "AAPL", 0.080], ["メタ", "META", 0.073], ["イーライリリー", "LLY", 0.051], ["テスラ", "TSLA", 0.024], ["バークシャー", "BRK.B", 0.024]];
     var P3 = [["エヌビディア", "NVDA", 0.40], ["ブロードコム", "AVGO", 0.35], ["AMD", "AMD", 0.25]];
     function sum(a, f) { return a.reduce(function (t, x) { return t + f(x); }, 0); }
     function man(w) { return w >= 1e4 ? Math.round(w / 1e4).toLocaleString() + "万" : Math.round(w).toLocaleString(); }
@@ -301,21 +304,24 @@
       var t = T[r], cash, mid, lng, has = total > 0;
       if (has) { cash = Math.min(total, month * 6 + n3); mid = Math.min(total - cash, n10); lng = total - cash - mid; cash /= total; mid /= total; lng /= total; }
       else { cash = 0.1; mid = 0; lng = 0.9; }
+      if (r === 3) { lng += mid; mid = 0; }
       var btc = Math.min(t[2], lng), stock = mid / 2 + (lng - btc) * t[0], bond = mid / 2 + (lng - btc) * (1 - t[0]);
       var single = stock * t[1], index = stock - single;
       var R = [["預金・積立・定期", cash, "var(--blue)", "生活費6か月と3年以内に使うお金"], ["債券ETF（BND）", bond, "var(--sage)", "株が下がる時のクッション。米国の債券まるごと"],
-               ["株のインデックス（VOO）", index, "var(--wood)", "S&P500の500社まるごと。手数料 年0.03%。ここが中心"], ["個別株（強い買い3社）", single, "var(--red)", "株のうち" + Math.round(t[1] * 100) + "%まで"],
+               ["株のインデックス（VOO）", index, "var(--wood)", "S&P500の500社まるごと。手数料 年0.03%。ここが中心"], [r === 3 ? "上位10社（個別株）" : "個別株（強い買い3社）", single, "var(--red)", r === 3 ? "大きさ×買い時の点数で分ける。年1回見直す" : "株のうち" + Math.round(t[1] * 100) + "%まで"],
                ["ビットコイン", btc, "#c9a227", "全体の5%まで。自動注文がまだなら、その分はVOOへ"]].filter(function (x) { return x[1] > 0.0005; });
       $("pfbar").innerHTML = R.map(function (x) { return '<i style="width:' + x[1] * 100 + '%;background:' + x[2] + '"></i>'; }).join("");
       $("pflist").innerHTML = R.map(function (x) {
         return '<div class="pf"><i style="background:' + x[2] + '"></i><span>' + x[0] + '</span><span class="p">' + Math.round(x[1] * 100) + '%</span><span class="w">' + (has ? "₩" + man(x[1] * total) : "") + '</span><small>' + x[3] + '</small></div>';
       }).join("");
-      $("pf3").innerHTML = P3.map(function (p) {
+      var PP = r === 3 ? P10 : P3;
+      $("pf3title").textContent = r === 3 ? "上位10社は、全体のうち" : "強い買い3社は、全体のうち";
+      $("pf3").innerHTML = PP.map(function (p) {
         var w = single * p[2];
         return '<div><b>' + p[0] + '</b><em>' + (Math.round(w * 1000) / 10) + '%</em><small>' + (has ? "₩" + man(w * total) : p[1]) + '</small></div>';
       }).join("");
       $("pfnote").textContent = (has ? "" : "響資産に金額を入れると、ウォンの額も出ます（いまは「すぐ使うお金1割」で仮に計算）。") +
-        (r === 0 ? "守りでは個別株は持たない。" : "個別株はインデックスにも入っているので、これは上乗せ分。1社が半分になっても、全体の減りは2%ほどですむ大きさ。");
+        (r === 0 ? "守りでは個別株は持たない。" : r === 3 ? "インデックスなしの個別株だけ。下がっても売らないこと。" : "個別株はインデックスにも入っているので、これは上乗せ分。1社が半分になっても、全体の減りは2%ほどですむ大きさ。");
       [].forEach.call($("pfr").children, function (b) { b.className = +b.dataset.r === r ? "on" : ""; });
       // 毎日の積立：毎月の額 ÷ 米国の取引日（月21日）。預金の分は除き、残りの割合で分ける
       var inc = sum(B.income || [], function (x) { return +x.amt || 0; }), mo = +$("pfm").value || Math.max(0, inc - month);
@@ -323,7 +329,7 @@
       var inv = R.filter(function (x) { return x[0] !== "預金・積立・定期"; }), it = sum(inv, function (x) { return x[1]; });
       var rows = [];
       inv.forEach(function (x) {
-        if (x[0].indexOf("個別株") === 0) P3.forEach(function (p) { rows.push([p[0], single * p[2] / it]); });
+        if (x[0].indexOf("個別株") === 0 || x[0].indexOf("上位10社") === 0) PP.forEach(function (p) { rows.push([p[0], single * p[2] / it]); });
         else rows.push([x[0], x[1] / it]);
       });
       var day = mo / 21 / FX, usd = function (v) { return "$" + (v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(2)); };
