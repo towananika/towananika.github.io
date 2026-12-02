@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>米国株 上位30社の買い時 — とわなにか</title>
+<script src="../sync.js"></script>
+<style>
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#8a8271;
+          --wood:#93704b; --wood-soft:#ece1d0; --sage:#74886d; --sage-soft:#e2e8dd; --red:#b5583f; --red-soft:#f0dcd5; --blue:#5b7a99; --blue-soft:#dde6ee; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a;
+            --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#e08b70; --red-soft:#3a2620; --blue:#8fb0cf; --blue-soft:#222d37; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); line-height:1.6;
+         font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:24px 16px 48px; }
+  a.back { color:var(--wood); font-size:14px; text-decoration:none; }
+  h1 { font-size:24px; margin:6px 0 4px; } h2 { font-size:16px; margin:0 0 10px; }
+  .lead { color:var(--muted); font-size:14px; margin:0 0 16px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; }
+  .hero { background:var(--wood); border-color:var(--wood); color:#fff; }
+  .hero b { display:block; font-size:20px; } .hero p { margin:6px 0 0; font-size:14px; opacity:.9; }
+  .four { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .four div { background:var(--wood-soft); border-radius:12px; padding:10px; }
+  .four b { display:block; font-size:15px; } .four small { font-size:12px; color:var(--muted); }
+  .bars { display:grid; gap:8px; }
+  .bar { display:grid; grid-template-columns:4.2em 1fr 4.6em; align-items:center; gap:8px; font-size:13px; }
+  .bar i { height:10px; border-radius:5px; background:var(--wood-soft); overflow:hidden; } .bar i b { display:block; height:100%; }
+  .bar em { font-style:normal; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+  .ast { display:grid; gap:12px; }
+  .ah { display:flex; align-items:baseline; gap:8px; } .ah b { font-size:15px; } .ah small { color:var(--muted); font-size:12px; }
+  .ah em { margin-left:auto; font-style:normal; font-size:12px; font-weight:700; color:var(--wood); }
+  .sw { display:flex; gap:3px; margin-top:4px; } .sw i { flex:1; height:6px; border-radius:3px; background:var(--wood-soft); }
+  .sw i.on { background:var(--red); }
+  .ad { font-size:12px; color:var(--muted); margin-top:2px; }
+  .vs { display:grid; grid-template-columns:1fr 1fr; gap:8px; text-align:center; }
+  .vs div { border-radius:12px; padding:10px; } .vs b { display:block; font-size:24px; font-variant-numeric:tabular-nums; }
+  .vs small { font-size:12px; color:var(--muted); }
+  q { display:block; font-size:15px; font-weight:600; margin:8px 0 0; } q::before, q::after { content:""; }
+  .rule { display:flex; gap:10px; align-items:center; padding:8px 0; border-top:1px solid var(--border); font-size:15px; cursor:pointer; }
+  .rule:first-of-type { border-top:0; } .rule input { width:20px; height:20px; accent-color:var(--sage); flex:none; }
+  .note { color:var(--muted); font-size:12px; margin:10px 0 0; }
+  .links { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .links a { text-decoration:none; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px; font-size:14px; font-weight:600; text-align:center; }
+  .boxes { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .boxes div { border-radius:12px; padding:10px 8px; display:flex; flex-direction:column; gap:4px; }
+  .boxes b { font-size:15px; } .boxes small { font-size:11px; color:var(--muted); flex:1; } .boxes em { font-style:normal; font-size:12px; font-weight:700; }
+  .warn { margin:10px 0 0; font-size:13px; font-weight:600; color:var(--red); background:var(--red-soft); border-radius:10px; padding:8px 10px; }
+  .fl { display:grid; grid-template-columns:4.4em 1fr auto auto auto; gap:6px; align-items:center; padding:7px 0; border-top:1px solid var(--border); font-size:14px; }
+  .fl:first-child { border-top:0; } .fl .w { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .fl .a { font-weight:700; font-variant-numeric:tabular-nums; } .fl .bx { font-size:11px; font-weight:700; border-radius:999px; padding:1px 7px; }
+  .fl button { border:0; background:none; color:var(--muted); font-size:16px; cursor:pointer; padding:0 2px; }
+  .fadd { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; }
+  .fadd input, .fadd select, .fadd button { font:inherit; font-size:14px; padding:7px 8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); min-width:0; }
+  .fadd #fn, .fadd button { grid-column:1 / 3; } .fadd button { background:var(--wood); color:#fff; border-color:var(--wood); cursor:pointer; }
+  .mixes { display:grid; gap:10px; }
+  .mx { display:grid; grid-template-columns:5.2em 1fr; gap:2px 8px; align-items:center; font-size:12px; }
+  .mx > b { font-size:13px; grid-row:span 2; } .mx.pick > b { color:var(--sage); }
+  .mx div { display:flex; align-items:center; gap:6px; } .mx div i { height:8px; border-radius:4px; display:block; }
+  .mx div em { font-style:normal; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .ways { display:grid; gap:12px; }
+  .wy b { font-size:15px; display:block; } .wy .num { font-size:22px; font-weight:800; color:var(--wood); font-variant-numeric:tabular-nums; }
+  .wy small { display:block; font-size:12px; color:var(--muted); } .wy p { margin:2px 0 0; font-size:13px; font-weight:600; }
+  .steps { display:grid; gap:10px; } .steps div { display:flex; gap:10px; align-items:flex-start; }
+  .steps i { flex:none; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--wood-soft); color:var(--wood); font-style:normal; font-weight:800; }
+  .steps b { display:block; font-size:15px; } .steps small { font-size:12px; color:var(--muted); }
+  .rel { display:grid; gap:6px; } .rel a { text-decoration:none; color:var(--text); background:var(--bg); border-radius:10px; padding:8px 10px; }
+  .rel b { display:block; font-size:14px; } .rel small { font-size:12px; color:var(--muted); }
+  .src { font-size:11px; color:var(--muted); } .src a { color:var(--muted); }
+  .chip { font-size:11px; font-weight:700; border-radius:999px; padding:1px 8px; white-space:nowrap; }
+  .sk { padding:10px 0; border-top:1px solid var(--border); }
+  .sk:first-child { border-top:0; }
+  .sk .t { display:flex; align-items:baseline; gap:6px; }
+  .sk .t b { font-size:15px; } .sk .t small { color:var(--muted); font-size:11px; }
+  .sk .t .sc { margin-left:auto; font-weight:800; font-size:14px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .dv { position:relative; height:8px; border-radius:4px; background:var(--wood-soft); margin:5px 0 3px; }
+  .dv::after { content:""; position:absolute; left:50%; top:-2px; bottom:-2px; width:2px; background:var(--muted); }
+  .dv i { position:absolute; top:0; bottom:0; border-radius:4px; }
+  .sk p { margin:0; font-size:12px; color:var(--muted); }
+  .lg { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; text-align:center; font-size:11px; }
+  .lg div { border-radius:10px; padding:6px 2px; } .lg b { display:block; font-size:12px; }
+  .how { display:grid; gap:8px; } .how div { display:flex; gap:10px; align-items:flex-start; font-size:13px; }
+  .how i { flex:none; font-style:normal; font-weight:800; color:var(--wood); width:3.2em; }
+  .sum { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .sum div { border-radius:12px; padding:10px; } .sum b { display:block; font-size:14px; } .sum small { font-size:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">← 投資</a>
+  <h1>米国株 上位30社の買い時</h1>
+  <p class="lead">時価総額の大きい30社を、「いま買うのにいい値段か」で点数にしました。2026年12月1日の終値で計算。</p>
+
+  <div class="card hero">
+    <b>いま割安なのは AI半導体と大手IT</b>
+    <p>エヌビディア・ブロードコム・AMD は高値から3割下がり、利益の伸びに比べて安い。アップル・コストコ・ウォルマート・テスラは良い会社でも値段が高すぎる。</p>
+  </div>
+
+  <div class="card">
+    <h2>ひと目で</h2>
+    <div class="sum">
+      <div style="background:var(--sage-soft)"><b style="color:var(--sage)">買い寄り 11社</b><small>NVDA・AVGO・AMD・GOOGL・CSCO・META・JPM・MSFT・ABBV・AMZN・LLY</small></div>
+      <div style="background:var(--red-soft)"><b style="color:var(--red)">高すぎ 8社</b><small>COST・WMT・TSLA・AAPL・BRK・PG・KO・HD</small></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>5段階の見方</h2>
+    <div class="lg">
+      <div style="background:var(--sage);color:#fff"><b>強い買い</b>買い50〜</div>
+      <div style="background:var(--sage-soft)"><b>買い</b>買い20〜49</div>
+      <div style="background:var(--wood-soft)"><b>中立</b>±19まで</div>
+      <div style="background:var(--red-soft)"><b>やや様子見</b>売り20〜49</div>
+      <div style="background:var(--red);color:#fff"><b>見送り</b>売り50〜</div>
+    </div>
+    <p class="note">点数は0が中立。「買い」か「売り」の向きに1〜100。売りは「持っている株を売れ」ではなく「いまは高いので新しく買わない」の意味。</p>
+  </div>
+
+  <div class="card">
+    <h2>30社の判定（点数の高い順）</h2>
+    <div id="list"></div>
+  </div>
+
+  <div class="card">
+    <h2>点数の決め方</h2>
+    <div class="how">
+      <div><i>40点</i><span><b>値段の安さ</b>：来年の利益の何年分の値段か（予想PER）。25倍より安いほど＋</span></div>
+      <div><i>30点</i><span><b>成長に比べた安さ</b>：PERを利益の伸び率で割った数（PEG）。1.5より小さいほど＋</span></div>
+      <div><i>20点</i><span><b>成長</b>：これから5年の利益の伸び予想。年10%より速いほど＋</span></div>
+      <div><i>20点</i><span><b>いまの位置</b>：この1年の最高値からの下がり方。8%以上下がっているほど＋</span></div>
+    </div>
+    <p class="note">景気の波が大きい会社（メモリ半導体・石油）は、好調な年の利益だと安く見えすぎるので、中立までにおさえた。SpaceX と Anthropic は上場したばかりで利益の数字がなく、点数をつけていない。</p>
+  </div>
+
+  <p class="warn">これは数字から機械的に出した参考情報で、投資の助言ではありません。個別株は1社が半分になることもある。<a href="./#rules" style="color:inherit">わたしのルール</a>どおり、中心はインデックスで。</p>
+
+  <p class="src">データ：<a href="https://finviz.com/screener.ashx?v=111&f=geo_usa&o=-marketcap">Finviz</a>（米国本社の会社を時価総額順、2026-12-01終値・アナリスト予想の平均）。GOOG/GOOGL、BRK-A/B は1社として数えた。点数は毎日変わります。</p>
+</main>
+<script>
+(function () {
+  // [順位, ティッカー, 名前, 点数(＋買い/−売り, null=判定なし), 理由]
+  var D = [
+    [2, "NVDA", "エヌビディア", 85, "来年の利益の約9倍と歴史的な安さ。高値から36%下。CEO交代の不安で売られている"],
+    [9, "AVGO", "ブロードコム", 69, "利益の伸び予想が年65%と大きく、予想PER18倍。高値から31%下"],
+    [17, "AMD", "AMD", 52, "高値から30%下で、利益の伸び予想が大きい。ただ今年+117%と上下が激しい"],
+    [3, "GOOGL", "アルファベット", 42, "予想PER20倍で成長は年19%。高値から27%下"],
+    [26, "CSCO", "シスコ", 39, "予想PER17倍と安く、高値から22%下。成長はゆるやか"],
+    [8, "META", "メタ", 35, "予想PER19倍で成長は年19%。高値から17%下。AIへの出費が重い"],
+    [15, "JPM", "JPモルガン", 34, "予想PER13倍と安い。銀行なので成長はゆるやか"],
+    [4, "MSFT", "マイクロソフト", 31, "予想PER20倍で成長は年20%。高値から15%下"],
+    [21, "ABBV", "アッヴィ", 31, "予想PER18倍で成長は年22%。高値に近い"],
+    [5, "AMZN", "アマゾン", 22, "成長は年27%と強い。値段は予想PER24倍でほどほど"],
+    [11, "LLY", "イーライリリー", 22, "やせ薬で成長は年34%。ただ予想PER27倍で高値に近い"],
+    [14, "MU", "マイクロン", 15, "予想PER3.5倍と数字は激安。でもメモリは好不況の波が大きく、今は好況の山。今年+156%"],
+    [18, "XOM", "エクソンモービル", 15, "予想PER13倍と安いが、もうけは石油の値段しだい"],
+    [24, "CVX", "シェブロン", 15, "予想PER13倍と安いが、石油の値段しだい。今年+40%"],
+    [16, "V", "ビザ", -4, "強い会社だが高値の近くで、値段はほぼ妥当"],
+    [23, "PLTR", "パランティア", -7, "成長は年72%予想ととても速いが、予想PER71倍と高い"],
+    [20, "MA", "マスターカード", -9, "強い会社だが予想PER28倍で高値の近く"],
+    [19, "JNJ", "ジョンソン＆ジョンソン", -10, "安定しているが成長は年9%。今年+28%上がったあと"],
+    [30, "MRK", "メルク", -15, "予想PER16倍と安いが、主力薬の特許切れで長い目の成長予想が小さい"],
+    [29, "GE", "GEエアロスペース", -16, "航空エンジンは好調だが予想PER36倍と高め"],
+    [28, "HD", "ホーム・デポ", -27, "成長は年5%なのに予想PER23倍。住宅市場の回復待ち"],
+    [25, "KO", "コカ・コーラ", -28, "成長は年8%なのに予想PER27倍。今年+34%上がったあと"],
+    [27, "PG", "P&G", -37, "成長は年4%なのに予想PER23倍。ほぼ最高値"],
+    [12, "BRK", "バークシャー", -39, "安定しているが利益の伸び予想が小さく、高値の近く"],
+    [1, "AAPL", "アップル", -52, "予想PER33倍とこの10年でかなり高い水準。成長は年9%。ほぼ最高値"],
+    [13, "WMT", "ウォルマート", -56, "予想PER40倍に対して成長は年11%"],
+    [7, "TSLA", "テスラ", -56, "予想PER210倍。ロボタクシーなどの期待がもう値段に入っている"],
+    [22, "COST", "コストコ", -72, "予想PER43倍に対して成長は年10%。ほぼ最高値"],
+    [6, "SPCX", "SpaceX", null, "上場したばかりで利益の数字がまだない。値動きが大きい"],
+    [10, "ANT", "Anthropic", null, "上場したばかりで利益の数字がまだない。値動きが大きい"]
+  ];
+  function lab(s) {
+    if (s === null) return ["判定できない", "var(--muted)", "var(--wood-soft)"];
+    if (s >= 50) return ["強い買い", "#fff", "var(--sage)"];
+    if (s >= 20) return ["買い", "var(--sage)", "var(--sage-soft)"];
+    if (s > -20) return ["中立", "var(--wood)", "var(--wood-soft)"];
+    if (s > -50) return ["やや様子見", "var(--red)", "var(--red-soft)"];
+    return ["見送り", "#fff", "var(--red)"];
+  }
+  document.getElementById("list").innerHTML = D.map(function (d) {
+    var s = d[3], l = lab(s), w = s === null ? 0 : Math.abs(s) / 2;
+    var bar = s === null ? "" : '<i style="' + (s >= 0 ? "left:50%;background:var(--sage)" : "right:50%;background:var(--red)") + ';width:' + w + '%"></i>';
+    var sc = s === null ? "—" : s === 0 ? "中立 0" : (s > 0 ? "買い " : "売り ") + Math.abs(s);
+    return '<div class="sk"><div class="t"><b>' + d[2] + '</b><small>' + d[1] + ' · ' + d[0] + '位</small>' +
+      '<span class="sc" style="color:' + (s === null ? "var(--muted)" : s >= 0 ? "var(--sage)" : "var(--red)") + '">' + sc + '</span>' +
+      '<span class="chip" style="color:' + l[1] + ';background:' + l[2] + '">' + l[0] + '</span></div>' +
+      '<div class="dv">' + bar + '</div><p>' + d[4] + '</p></div>';
+  }).join("");
+})();
+</script>
+</body>
+</html>
