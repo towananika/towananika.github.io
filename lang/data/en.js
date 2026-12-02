@@ -337,6 +337,48 @@
             { s: 'Take this medicine twice a day.', m: 'この薬を1日2回飲んで。', blank: 'medicine', opts: ['medicine', 'doctor', 'hospital', 'pain'], star: 3 }
           ] }
       ] },
+      // 教養：アメリカの単位。アメリカでは実際にフィート・ポンド・°F を使う。体でわかる目安で「どれくらい？」をつかむ（2026-12-02 ひびき）
+      { id: 'usu', title: '教養：アメリカの単位（どれくらい？）', titleT: 'Gen ed: US units, how much is that?', credits: 3, cat: 'gen', area: 'science', units: [
+        { id: 'uslen', title: '長さと身長', titleT: 'Length and height', icon: '📏', kind: 'vocab',
+          words: [
+            ['inch', 'インチ（約2.5cm）', 3, '📏', 'about 2.5 cm, about the width of your thumb'], ['feet', 'フィート（1フィート約30cm）', 3, '👣', 'one foot is 12 inches, about 30 cm; a tall man is about 6 feet'],
+            ['yard', 'ヤード（約90cm）', 2, '🏈', '3 feet, about 90 cm, about one big step'], ['mile', 'マイル（約1.6km）', 3, '🛣️', 'about 1.6 km, about a 20-minute walk'],
+            ['tall', '背が高い', 3, '🦒', 'high from the ground; we say “I am 5 feet 6 inches tall.”'], ['short', '短い・背が低い', 2, '🤏', 'not tall, or not long'],
+            ['far', '遠い', 2, '🔭', 'a long way away'], ['near', '近い', 2, '📍', 'not far, close'],
+            ['distance', '距離', 2, '↔️', 'how far it is from one place to another'], ['step', '一歩', 2, '👟', 'one move of your foot when you walk, about 2.5 feet']
+          ],
+          sentences: [
+            { s: 'He is six feet tall.', m: '彼は身長6フィート（約183cm）です。', blank: 'feet', opts: ['feet', 'miles', 'pounds', 'cups'], star: 3 },
+            { s: 'The station is one mile from here.', m: '駅はここから1マイル（歩いて20分ほど）です。', blank: 'mile', opts: ['mile', 'inch', 'pound', 'cup'], star: 3 },
+            { s: 'My phone is six inches long.', m: '私の電話は長さ6インチ（約15cm）です。', blank: 'inches', opts: ['inches', 'miles', 'gallons', 'pounds'], star: 2 }
+          ] },
+        { id: 'uswt', title: '重さと量（料理も）', titleT: 'Weight and volume', icon: '⚖️', kind: 'vocab',
+          words: [
+            ['pound', 'ポンド（約450g）', 3, '🧈', 'about 450 g, about the weight of a loaf of bread'], ['ounce', 'オンス（約28g）', 2, '💌', 'about 28 g; a letter weighs about one ounce'],
+            ['gallon', 'ガロン（約3.8L）', 3, '🪣', 'about 3.8 liters, a big bottle of milk in America'], ['cup', 'カップ（約240ml）', 3, '🥤', 'about 240 ml, used in recipes'],
+            ['quart', 'クォート（約1L）', 1, '🧃', 'a quarter of a gallon, about one liter'], ['tablespoon', '大さじ', 2, '🥄', 'a big spoon for recipes, about 15 ml'],
+            ['heavy', '重い', 2, '🏋️', 'weighing a lot'], ['light', '軽い', 2, '🪶', 'not heavy'],
+            ['weigh', '重さがある・量る', 2, '⚖️', 'to be a certain weight, or to find out how heavy something is'], ['gas', 'ガソリン', 2, '⛽', 'fuel for a car; in America you buy it by the gallon']
+          ],
+          sentences: [
+            { s: 'I weigh 150 pounds.', m: '私の体重は150ポンド（約68kg）です。', blank: 'pounds', opts: ['pounds', 'miles', 'cups', 'feet'], star: 3 },
+            { s: 'Add two cups of milk.', m: '牛乳をカップ2杯入れてください。', blank: 'cups', opts: ['cups', 'miles', 'feet', 'inches'], star: 2 },
+            { s: 'Gas is four dollars a gallon.', m: 'ガソリンは1ガロン4ドルです。', blank: 'gallon', opts: ['gallon', 'mile', 'foot', 'inch'], star: 2 }
+          ] },
+        { id: 'ustemp', title: '気温は °F で', titleT: 'Temperature in °F', icon: '🌡️', kind: 'read',
+          text: 'In the United States, people use Fahrenheit (°F) for temperature. Here are some easy numbers to remember. Water starts to freeze at 32°F. A nice spring day is about 70°F, so 70 feels comfortable. 90°F is very hot, and 100°F is a heat wave. Your body is about 98.6°F, so a fever is 100°F or more. In the kitchen, people often bake cookies in the oven at 350°F. Here is a quick way to change Celsius to Fahrenheit: double it and add 30. For example, 20°C is about 70°F.',
+          gloss: [
+            ['Fahrenheit', '華氏', 3, 'the temperature scale used in the US (°F)'], ['temperature', '温度・気温', 3, 'how hot or cold something is'],
+            ['freeze', '凍る', 3, 'to become ice'], ['comfortable', '快適な', 3, 'feeling nice, not too hot or too cold'],
+            ['bake', '焼く', 2, 'to cook in an oven'], ['oven', 'オーブン', 2, 'a hot box in the kitchen for cooking']
+          ],
+          qs: [
+            { q: 'At what temperature does water start to freeze?', a: '32°F', bad: ['0°F', '50°F', '70°F'], star: 3 },
+            { q: 'Which temperature feels comfortable?', a: '70°F', bad: ['32°F', '100°F', '10°F'], star: 3 },
+            { q: 'Your temperature is 101°F. What do you have?', a: 'A fever', bad: ['A cold room', 'Nothing, it is normal', 'A heat wave'], star: 2 },
+            { q: 'What is a quick way to change °C to °F?', a: 'Double it and add 30.', bad: ['Add 100.', 'Cut it in half.', 'Take away 30.'], star: 2 }
+          ] }
+      ] },
       { id: 'a2r', title: '教養：アメリカの文化と歴史', titleT: 'Gen ed: American culture and history', credits: 3, cat: 'gen', area: 'culture', soon: true }
     ] },
     { id: 'S3', title: '2年 秋学期', titleT: 'Sophomore · Fall', cefr: 'B1', life: '英語の国で暮らせる（仕事はまだ少し大変）', lifeT: 'live in an English-speaking country (work is still a bit hard)', can: '仕事のメールや会議、市場の話の要点がわかる', canT: 'get the main points of work emails, meetings and market talk', subjects: [
