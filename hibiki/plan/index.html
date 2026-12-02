@@ -7,8 +7,8 @@
 <title>3年計画 — とわなにか</title>
 <script src="../sync.js"></script>
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#8a8271; --wood:#93704b; --wood-soft:#ece1d0; --sage:#74886d; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#5b7c99; --blue-soft:#dde6ee; --gold:#b08a35; --gold-soft:#f1e6cc; --shadow:0 1px 2px rgba(43,41,36,.05),0 16px 40px rgba(43,41,36,.08); }
-  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a; --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#d98a72; --red-soft:#3a2620; --blue:#8fb0cc; --blue-soft:#222d37; --gold:#d8b25e; --gold-soft:#3a3220; --shadow:none; } }
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355; --wood:#85633f; --wood-soft:#ece1d0; --sage:#5f7358; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#5b7c99; --blue-soft:#dde6ee; --gold:#b08a35; --gold-soft:#f1e6cc; --shadow:0 1px 2px rgba(43,41,36,.05),0 16px 40px rgba(43,41,36,.08); }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a; --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#d98a72; --red-soft:#3a2620; --blue:#8fb0cc; --blue-soft:#222d37; --gold:#d8b25e; --gold-soft:#3a3220; --shadow:none; } }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.6; font-size:16px; }
   main { max-width:480px; margin:0 auto; padding:24px 16px 64px; }
@@ -16,15 +16,15 @@
   a.back { font-size:14px; text-decoration:none; }
   h1 { font-size:24px; margin:6px 0 4px; } h2 { font-size:17px; margin:0 0 10px; }
   .lead { color:var(--muted); font-size:14px; margin:0 0 16px; }
-  .note { color:var(--muted); font-size:12px; }
+  .note { color:var(--muted); font-size:13px; }
   .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:16px; box-shadow:var(--shadow); }
-  .lab { display:block; font-size:12px; color:var(--muted); letter-spacing:.06em; margin:12px 0 6px; }
+  .lab { display:block; font-size:13px; color:var(--muted); letter-spacing:.06em; margin:12px 0 6px; }
   .vision { font-size:19px; font-weight:700; line-height:1.55; }
   .two { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
   .two div { border-radius:10px; padding:8px 10px; font-size:13px; line-height:1.5; }
   .two small { display:block; color:var(--muted); font-size:11.5px; }
   .vals { display:flex; flex-wrap:wrap; gap:5px; }
-  .vals span { font-size:12px; padding:2px 10px; border-radius:99px; border:1px solid var(--border); }
+  .vals span { font-size:13px; padding:2px 10px; border-radius:99px; border:1px solid var(--border); }
   .h { background:var(--sage-soft); } .m { background:var(--gold-soft); } .r { background:var(--red-soft); } .s { background:var(--blue-soft); } .f { background:var(--wood-soft); }
   .tabs { display:flex; gap:6px; margin-bottom:10px; }
   .tabs button { flex:1; font:inherit; font-weight:700; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text); padding:6px 0; cursor:pointer; }
@@ -32,10 +32,10 @@
   .goal { font-size:13px; border-radius:10px; padding:6px 10px; margin-bottom:6px; }
   ol { margin:0; padding-left:1.4em; display:grid; gap:3px; font-size:14px; }
   ol li::marker { font-weight:700; color:var(--muted); }
-  .tri { font-size:12px; color:var(--muted); border-top:1px dashed var(--border); padding-top:8px; margin-top:10px; }
+  .tri { font-size:13px; color:var(--muted); border-top:1px dashed var(--border); padding-top:8px; margin-top:10px; }
   .years { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
   .yr { border:1px solid var(--border); border-radius:12px; padding:8px; display:grid; gap:2px; }
-  .yr b { font-size:18px; } .yr small { color:var(--muted); font-size:11px; }
+  .yr b { font-size:18px; } .yr small { color:var(--muted); font-size:12px; }
   .yr.now { border:2px solid var(--wood); }
   .yr ul { margin:4px 0 0; padding:0; list-style:none; display:grid; gap:3px; font-size:11.5px; line-height:1.4; }
   .yr li { border-radius:6px; padding:2px 5px; }
@@ -43,7 +43,7 @@
   .q { border:1px solid var(--border); border-radius:12px; padding:10px; }
   .q.now { border:2px solid var(--wood); }
   .q b { display:flex; justify-content:space-between; align-items:baseline; }
-  .q b small { font-weight:400; color:var(--muted); font-size:11px; }
+  .q b small { font-weight:400; color:var(--muted); font-size:12px; }
   .q ul { margin:6px 0 0; padding:0; list-style:none; display:grid; gap:4px; font-size:12.5px; line-height:1.45; }
   .q li { display:grid; grid-template-columns:10px 1fr; gap:6px; }
   .dot { width:8px; height:8px; border-radius:50%; margin-top:5px; }
@@ -58,7 +58,7 @@
   .meter { height:10px; border-radius:6px; background:var(--wood-soft); overflow:hidden; margin:4px 0; }
   .meter i { display:block; height:100%; background:var(--sage); }
   .loop { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; text-align:center; }
-  .loop a { text-decoration:none; color:var(--text); border-radius:12px; padding:8px 4px; font-size:12px; line-height:1.4; }
+  .loop a { text-decoration:none; color:var(--text); border-radius:12px; padding:8px 4px; font-size:13px; line-height:1.4; }
   .loop b { display:block; font-size:14px; }
   .cad { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; text-align:center; font-size:11.5px; color:var(--muted); line-height:1.4; }
   .cad b { display:block; font-size:15px; color:var(--wood); }
@@ -73,7 +73,7 @@
   .directory input { box-sizing:border-box; width:100%; padding:11px; font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:5px; }
   .directory h3 { font-size:14px; margin:18px 0 6px; color:var(--muted); }
   .directory a { display:block; padding:9px 0; border-bottom:1px solid var(--border); text-decoration:none; color:var(--text); }
-  .directory a span { display:block; color:var(--muted); font-size:12px; }
+  .directory a span { display:block; color:var(--muted); font-size:13px; }
   .directory [hidden] { display:none; }
 </style>
 </head>

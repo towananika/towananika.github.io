@@ -7,8 +7,8 @@
 <title>睡眠メモ — とわなにか</title>
 <script src="../sync.js"></script>
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#8a8271; --wood:#93704b; --wood-soft:#ece1d0; --sage:#74886d; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#5b7c99; --blue-soft:#dde6ee; --shadow:0 1px 2px rgba(43,41,36,.05),0 16px 40px rgba(43,41,36,.08); }
-  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a; --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#d98a72; --red-soft:#3a2620; --blue:#8fb0cc; --blue-soft:#222d37; --shadow:none; } }
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355; --wood:#85633f; --wood-soft:#ece1d0; --sage:#5f7358; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#5b7c99; --blue-soft:#dde6ee; --shadow:0 1px 2px rgba(43,41,36,.05),0 16px 40px rgba(43,41,36,.08); }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a; --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#d98a72; --red-soft:#3a2620; --blue:#8fb0cc; --blue-soft:#222d37; --shadow:none; } }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.6; font-size:16px; }
   main { max-width:480px; margin:0 auto; padding:24px 16px 64px; }
@@ -23,9 +23,9 @@
   .cnt button { font:inherit; width:40px; height:40px; border-radius:50%; border:1px solid var(--border); background:var(--sage-soft); color:var(--text); font-size:20px; cursor:pointer; }
   .cnt b { font-size:22px; min-width:24px; text-align:center; }
   .big { font-size:30px; font-weight:700; }
-  .muted { color:var(--muted); font-size:12px; }
+  .muted { color:var(--muted); font-size:13px; }
   .bars { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; align-items:end; height:130px; margin-top:8px; }
-  .bars div { line-height:1.6; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; font-size:11px; color:var(--muted); }
+  .bars div { line-height:1.6; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; font-size:12px; color:var(--muted); }
   .bars i { display:block; width:100%; border-radius:6px 6px 0 0; background:var(--sage); }
   .bars i.short { background:var(--red); }
   .bars .dot { color:var(--red); height:14px; }
@@ -47,10 +47,10 @@
   .list-meta { margin:8px 2px; }
   .post-list { display:grid; gap:10px; }
   .post { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; }
-  .post-meta { display:flex; align-items:center; justify-content:flex-start; flex-wrap:wrap; gap:8px; color:var(--muted); font-size:12px; }\n  .post-meta span { display:block; width:100%; text-align:left !important; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .post-meta { display:flex; align-items:center; justify-content:flex-start; flex-wrap:wrap; gap:8px; color:var(--muted); font-size:13px; }\n  .post-meta span { display:block; width:100%; text-align:left !important; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .post h3 { font-size:17px; margin:7px 0; overflow-wrap:anywhere; }
   .post-title { border:0; padding:0; background:none; color:var(--text); font:inherit; font-weight:700; text-align:left; cursor:pointer; }
-  .post-title:after { content:"＋"; color:var(--muted); font-size:12px; margin-left:8px; }
+  .post-title:after { content:"＋"; color:var(--muted); font-size:13px; margin-left:8px; }
   .post-title[aria-expanded="true"]:after { content:"−"; }
   .post-body { white-space:pre-wrap; overflow-wrap:anywhere; margin:8px 0 0; font-size:14px; }
   .post-body[hidden] { display:none; }
@@ -60,7 +60,7 @@
   .pager { justify-content:center; margin:14px 0 4px; }
   .pager span { min-width:64px; text-align:center; }
   .month-chart { display:grid; gap:10px; margin-top:12px; }
-  .month-row { display:grid; grid-template-columns:76px 1fr 48px; align-items:center; gap:8px; font-size:12px; }
+  .month-row { display:grid; grid-template-columns:76px 1fr 48px; align-items:center; gap:8px; font-size:13px; }
   .month-track { height:12px; border-radius:8px; background:var(--wood-soft); overflow:hidden; }
   .month-fill { height:100%; border-radius:8px; background:var(--sage); }
   .month-value { text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }

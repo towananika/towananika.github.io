@@ -10,13 +10,13 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-title" content="とわなにか">
-<meta name="theme-color" content="#93704b">
+<meta name="theme-color" content="#85633f">
 <script src="../sync.js"></script>
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#8a8271;
-          --wood:#93704b; --wood-soft:#ece1d0; --sage:#74886d; --red:#b5583f; --blue:#5b7a99; }
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
+          --wood:#85633f; --wood-soft:#ece1d0; --sage:#5f7358; --red:#a8553f; --blue:#52708e; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a;
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
             --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --red:#e08b70; --blue:#8fb0cf; }
   }
   * { box-sizing:border-box; }
@@ -33,31 +33,31 @@
            background:linear-gradient(90deg, var(--blue), var(--sage) 50%, var(--red)); }
   .pin { position:absolute; top:50%; width:28px; height:28px; margin:-14px 0 0 -14px; border-radius:50%;
          background:var(--surface); border:4px solid var(--text); box-shadow:0 2px 6px rgba(0,0,0,.2); }
-  .scale { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-top:8px; }
+  .scale { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-top:8px; }
   .verdict { font-size:34px; font-weight:800; margin:12px 0 0; }
   .verdict small { font-size:15px; font-weight:500; color:var(--muted); margin-left:6px; }
 
   .rates { display:grid; gap:18px; }
   .r-head { display:flex; align-items:baseline; gap:8px; }
   .r-name { font-size:15px; font-weight:700; }
-  .r-kind { font-size:12px; color:var(--muted); }
+  .r-kind { font-size:13px; color:var(--muted); }
   .r-now { margin-left:auto; font-size:26px; font-weight:800; font-variant-numeric:tabular-nums; }
-  .r-tag { font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--wood-soft); }
+  .r-tag { font-size:13px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--wood-soft); }
   .r-bar { position:relative; height:8px; border-radius:999px; margin:12px 0 6px;
            background:linear-gradient(90deg, var(--blue), var(--sage) 50%, var(--red)); }
   .r-bar .pin { width:20px; height:20px; margin:-10px 0 0 -10px; border-width:3px; }
   .r-bar.has-mark { margin-top:30px; }
   .r-mark { position:absolute; top:-6px; width:2px; height:20px; margin-left:-1px; background:var(--text); opacity:.6; }
-  .r-mark span { position:absolute; top:-18px; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:11px; color:var(--muted); }
-  .r-ends { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
-  .note { font-size:12px; color:var(--muted); margin:14px 0 0; }
+  .r-mark span { position:absolute; top:-18px; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:12px; color:var(--muted); }
+  .r-ends { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .note { font-size:13px; color:var(--muted); margin:14px 0 0; }
   .mix { display:flex; align-items:center; gap:16px; }
   .mix svg { flex:none; width:128px; height:128px; transform:rotate(-90deg); }
   .legend { display:grid; gap:8px; flex:1; }
   .lg { display:flex; align-items:center; gap:8px; font-size:14px; }
   .lg b { margin-left:auto; font-size:17px; font-variant-numeric:tabular-nums; }
   .lg i { width:12px; height:12px; border-radius:3px; flex:none; }
-  .lg small { display:block; font-size:11px; color:var(--muted); }
+  .lg small { display:block; font-size:12px; color:var(--muted); }
   .trend { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .t { background:var(--bg); border-radius:14px; padding:12px; text-align:center; }
   .t svg { width:56px; height:56px; display:block; margin:0 auto 4px; }
@@ -76,14 +76,14 @@
   nav a svg { width:28px; height:28px; stroke:var(--wood); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   nav a.main { background:var(--wood); border-color:var(--wood); color:var(--surface); }
   nav a.main svg { stroke:var(--surface); }
-  footer { color:var(--muted); font-size:12px; margin-top:18px; text-align:center; }
+  footer { color:var(--muted); font-size:13px; margin-top:18px; text-align:center; }
   .lock { display:flex; gap:12px; align-items:center; color:var(--muted); font-size:14px; text-decoration:none; }
   .lock svg { width:22px; height:22px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   .fd-big { font-size:30px; font-weight:700; margin:0; font-variant-numeric:tabular-nums; }
   .fd-big small { font-size:14px; color:var(--muted); font-weight:500; margin-left:4px; }
   .fd-bar { height:12px; border-radius:999px; background:var(--border); overflow:hidden; margin:12px 0 6px; }
   .fd-bar i { display:block; height:100%; background:var(--wood); }
-  .fd-ends { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); }
+  .fd-ends { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); }
   .fd-seg { display:flex; gap:6px; margin-top:14px; }
   .fd-seg button { flex:1; border:1px solid var(--border); background:var(--bg); color:var(--text); border-radius:10px; padding:8px 0; font:inherit; font-size:13px; cursor:pointer; }
   .fd-seg button.on { background:var(--wood); border-color:var(--wood); color:#fff; }

@@ -1,0 +1,383 @@
+/* 英語パック：大学の4年・8学期（levels）。1年1学期 A1 → 1年2学期 A2 → 2年 B1・B2 → 3年 C1・C2 → 4年は専門。
+   ヨーロッパ言語共通参照枠（CEFR）が基準。各学期 18 単位（3単位×6科目）＝開講 144、卒業は 130（F が少しあっても卒業できるよう）。
+   基準はアメリカ英語の標準（General American：全国ニュースの発音。つづり・読み上げ en-US）。
+   イギリス・オーストラリア・アメリカの地方の英語は教養の科目で（優先は低い）。
+   B2（英語で働ける）が実用の目標。C1・C2 はもっと学びたい人への上の道（2026-12-02 ひびき）。
+   A1・A2 は「絵 ↔ 語」、B1 からは「英語の説明 ↔ 語」で覚える。
+   方針：翻訳で覚えない。はじめは絵（絵文字）→英語、慣れたら英語の説明・英文で。日本語（m）は「ヒント」を押した時だけ出す。
+   level.can：CEFR の「できること」（Can-do）。
+   unit.kind
+     vocab: words [英語, 日本語ヒント, 大事さ(1〜3), 絵, 英語の説明]、sentences { s: 英文, m: ヒント, blank: 穴の語, opts: 4択, star }
+     spell: words [正しいつづり, 日本語ヒント, 大事さ, よくある間違い...]
+     read:  text 記事、gloss [語, 日本語ヒント, 大事さ, 英語の説明]（本文でタップすると説明）、qs { q, a, bad[], star }（英語で内容を問う）
+     roots: list  [部品, 日本語ヒント, 例, 大事さ, 英語の意味]
+     build: list  [語, 部品[], 部品の意味（日本語）, 日本語ヒント, 大事さ, 部品の意味（英語）, 英語の説明]
+   subject.credits：単位。科目の島をすべて 80% 以上で合格すると単位がとれる。soon: true は準備中。level.cefr：CEFR の段階、track：専門課程。 */
+(window.LANG_PACKS = window.LANG_PACKS || {}).en = {
+  id: 'en', name: '英語', self: 'English', ui: 'en', tts: 'en-US', start: 'S4', grad: 130,   // 2年2学期（B2）をいちばん厚く。卒業 130 単位（開講 18×8＝144、2026-12-02）
+  levels: [
+    { id: 'S1', title: '1年1学期', titleT: 'Year 1 · Term 1', cefr: 'A1', life: '旅行のあいさつ・買い物ができる', lifeT: 'greet people and shop when you travel', can: '身のまわりのものや、ごく簡単な文がわかる', canT: 'understand everyday things and very simple sentences', subjects: [
+      { id: 'a1v', title: '基礎語彙 I', titleT: 'Core vocabulary I', credits: 3, units: [
+        { id: 'a1food', title: '食べもの', titleT: 'Food', icon: '🍎', kind: 'vocab',
+          words: [
+            ['apple', 'りんご', 3, '🍎', 'a round red or green fruit'], ['bread', 'パン', 3, '🍞', 'a food made from flour, often eaten at breakfast'],
+            ['water', '水', 3, '💧', 'a clear drink with no taste'], ['coffee', 'コーヒー', 2, '☕', 'a hot brown drink that helps you wake up'],
+            ['rice', 'ごはん・米', 3, '🍚', 'small white grains, a main food in Asia'], ['egg', '卵', 2, '🥚', 'a round food that comes from a chicken'],
+            ['milk', '牛乳', 2, '🥛', 'a white drink that comes from cows'], ['fish', '魚', 2, '🐟', 'an animal that lives in water'],
+            ['noodles', '麺', 2, '🍜', 'long thin food, often eaten in soup'], ['cake', 'ケーキ', 1, '🍰', 'a sweet food for birthdays']
+          ],
+          sentences: [
+            { s: 'I drink coffee every morning.', m: '毎朝コーヒーを飲みます。', blank: 'coffee', opts: ['coffee', 'bread', 'rice', 'egg'], star: 3 },
+            { s: 'She eats an apple.', m: '彼女はりんごを食べます。', blank: 'eats', opts: ['eats', 'drinks', 'reads', 'sleeps'], star: 3 },
+            { s: 'Can I have some water?', m: 'お水をもらえますか？', blank: 'water', opts: ['water', 'rice', 'bread', 'cake'], star: 2 }
+          ] },
+        { id: 'a1life', title: '毎日のもの', titleT: 'Everyday things', icon: '🏠', kind: 'vocab',
+          words: [
+            ['house', '家', 3, '🏠', 'a building where people live'], ['car', '車', 3, '🚗', 'a machine with four wheels that you drive'],
+            ['book', '本', 3, '📕', 'something with pages that you read'], ['phone', '電話', 3, '📱', 'you use it to call people'],
+            ['bed', 'ベッド', 2, '🛏️', 'you sleep on it'], ['door', 'ドア', 2, '🚪', 'you open it to go into a room'],
+            ['bag', 'かばん', 2, '👜', 'you carry things in it'], ['clock', '時計', 2, '🕰️', 'it shows the time on a wall'],
+            ['key', '鍵', 2, '🔑', 'you use it to open a lock'], ['chair', 'いす', 2, '🪑', 'you sit on it']
+          ],
+          sentences: [
+            { s: 'I read a book in bed.', m: 'ベッドで本を読みます。', blank: 'read', opts: ['read', 'eat', 'drink', 'drive'], star: 3 },
+            { s: 'Where is my phone?', m: '私の電話はどこ？', blank: 'Where', opts: ['Where', 'What', 'Who', 'When'], star: 3 },
+            { s: 'Please open the door.', m: 'ドアを開けてください。', blank: 'open', opts: ['open', 'eat', 'sleep', 'read'], star: 2 }
+          ] },
+        { id: 'a1time', title: '数と時間', titleT: 'Numbers and time', icon: '🕖', kind: 'vocab',
+          words: [
+            ['one', '1', 3, '1', 'the first number'], ['two', '2', 3, '2', 'one more than one'], ['three', '3', 2, '3', 'one more than two'],
+            ['ten', '10', 2, '10', 'the number of fingers on two hands'], ['hundred', '100', 2, '100', 'ten times ten'],
+            ['morning', '朝', 3, '🌅', 'the early part of the day'], ['night', '夜', 3, '🌙', 'the dark time when people sleep'],
+            ['today', '今日', 3, '📍', 'this day'], ['tomorrow', '明日', 3, '⏭️', 'the day after today'], ['week', '週', 2, '🗓️', 'seven days']
+          ],
+          sentences: [
+            { s: 'I get up at seven in the morning.', m: '朝7時に起きます。', blank: 'morning', opts: ['morning', 'night', 'week', 'today'], star: 3 },
+            { s: 'See you tomorrow!', m: 'また明日！', blank: 'tomorrow', opts: ['tomorrow', 'morning', 'week', 'hundred'], star: 3 },
+            { s: 'There are seven days in a week.', m: '1週間は7日です。', blank: 'week', opts: ['week', 'night', 'morning', 'today'], star: 2 }
+          ] }
+      ] },
+      { id: 'a1s', title: 'つづり I', titleT: 'Spelling I', credits: 3, units: [
+        { id: 'sp0', title: 'よく使う語のつづり', titleT: 'Spelling common words', icon: '✏️', kind: 'spell',
+          words: [
+            ['friend', '友だち', 3, 'frend', 'freind', 'friand'], ['because', 'なぜなら', 3, 'becuase', 'becose', 'beacause'],
+            ['people', '人々', 3, 'poeple', 'peaple', 'pepole'], ['Wednesday', '水曜日', 2, 'Wensday', 'Wednsday', 'Wendesday'],
+            ['February', '2月', 2, 'Febuary', 'Februery', 'Febrary'], ['beautiful', '美しい', 3, 'beautifull', 'beatiful', 'beutiful'],
+            ['would', '〜だろう', 3, 'woud', 'wuold', 'whould'], ['different', '違う', 3, 'diffrent', 'diferent', 'differant'],
+            ['tomorrow', '明日', 3, 'tommorow', 'tomorow', 'tommorrow'], ['until', '〜まで', 2, 'untill', 'untl', 'intil']
+          ] }
+      ] },
+      { id: 'a1g', title: '基礎文法 I', titleT: 'Basic grammar I', credits: 3, soon: true },
+      { id: 'a1l', title: 'リスニング I', titleT: 'Listening I', credits: 3, soon: true },
+      { id: 'a1p', title: '発音とフォニックス', titleT: 'Pronunciation and phonics', credits: 3, soon: true },
+      { id: 'a1r', title: '読み物 I', titleT: 'Reading I', credits: 3, soon: true }
+    ] },
+    { id: 'S2', title: '1年2学期', titleT: 'Year 1 · Term 2', cefr: 'A2', life: 'アメリカに行っても、日常の会話で困らない', lifeT: 'get by in everyday conversation in America', can: '仕事やお金の身近な話で、よく使う表現がわかる', canT: 'understand common phrases about work and money', subjects: [
+      { id: 'a2v', title: '基礎語彙 II（仕事とお金）', titleT: 'Core vocabulary II (work and money)', credits: 3, units: [
+        { id: 'work', title: '仕事の基本', titleT: 'Work basics', icon: '💼', kind: 'vocab',
+          words: [
+            ['deadline', '締め切り', 3, '⏰', 'the last time you can finish something'], ['schedule', '予定', 2, '📅', 'a plan of when things will happen'],
+            ['meeting', '会議', 2, '👥', 'when people get together to talk about work'], ['colleague', '同僚', 2, '🤝', 'a person you work with'],
+            ['manager', '上司・管理者', 2, '👔', 'the person who leads a team'], ['report', '報告書', 3, '📄', 'a document that gives information about something'],
+            ['confirm', '確認する', 3, '✅', 'to say that something is true or will happen'], ['available', '都合がつく', 3, '🟢', 'free to meet or talk; ready to use'],
+            ['attach', '添付する', 2, '📎', 'to add a file to an email'], ['postpone', '延期する', 2, '⏸️', 'to move something to a later time']
+          ],
+          sentences: [
+            { s: 'Please send me the report by Friday.', m: '金曜までに報告書を送ってください。', blank: 'by', opts: ['by', 'until', 'at', 'in'], star: 3 },
+            { s: 'I am available on Tuesday afternoon.', m: '火曜の午後なら空いています。', blank: 'available', opts: ['available', 'capable', 'valuable', 'reliable'], star: 3 },
+            { s: 'Could you confirm the meeting time?', m: '会議の時間を確認していただけますか？', blank: 'confirm', opts: ['confirm', 'conform', 'confine', 'concern'], star: 2 }
+          ] },
+        { id: 'money', title: '数字とお金', titleT: 'Numbers and money', icon: '💴', kind: 'vocab',
+          words: [
+            ['revenue', '売上', 3, '💵', 'all the money a company gets from selling'], ['profit', '利益', 3, '💰', 'the money left after paying all costs'],
+            ['loss', '損失', 3, '📉', 'money you lose'], ['cost', '費用', 2, '🏷️', 'the money you must pay for something'],
+            ['budget', '予算', 2, '🧮', 'a plan for how much money you can spend'], ['increase', '増える', 3, '⬆️', 'to become bigger'],
+            ['decrease', '減る', 3, '⬇️', 'to become smaller'], ['average', '平均', 2, '⚖️', 'the usual or middle amount'],
+            ['double', '2倍になる', 2, '×2', 'to become two times bigger'], ['quarter', '四半期', 3, '¼', 'three months of the year']
+          ],
+          sentences: [
+            { s: 'Sales increased by 5 percent this year.', m: '今年、売上は5%増えた。', blank: 'by', opts: ['by', 'to', 'at', 'for'], star: 3 },
+            { s: 'The company reported a loss last quarter.', m: 'その会社は前四半期に損失を出した。', blank: 'loss', opts: ['loss', 'lose', 'lost', 'losing'], star: 3 },
+            { s: 'We must stay within the budget.', m: '予算内に収めなければならない。', blank: 'within', opts: ['within', 'among', 'between', 'beside'], star: 2 }
+          ] }
+      ] },
+      { id: 'a2s', title: 'つづり II', titleT: 'Spelling II', credits: 3, units: [
+        { id: 'sp1', title: 'よく間違えるつづり 1', titleT: 'Tricky spellings 1', icon: '📝', kind: 'spell',
+          words: [
+            ['receive', '受け取る', 3, 'recieve', 'receve', 'recive'], ['necessary', '必要な', 3, 'neccessary', 'necesary', 'neccesary'],
+            ['separate', '分ける', 3, 'seperate', 'separete', 'saparate'], ['definitely', '確かに', 3, 'definately', 'definitly', 'defenitely'],
+            ['business', '仕事・事業', 3, 'buisness', 'busness', 'bussiness'], ['schedule', '予定', 2, 'schedual', 'shedule', 'scedule'],
+            ['believe', '信じる', 2, 'beleive', 'belive', 'beleave'], ['address', '住所', 2, 'adress', 'addres', 'addresss'],
+            ['calendar', 'カレンダー', 2, 'calender', 'calandar', 'callendar'], ['beginning', '始まり', 2, 'begining', 'beggining', 'beginnig']
+          ] }
+      ] },
+      { id: 'a2g', title: '基礎文法 II', titleT: 'Basic grammar II', credits: 3, soon: true },
+      { id: 'a2l', title: 'リスニング II', titleT: 'Listening II', credits: 3, soon: true },
+      { id: 'a2c', title: '会話表現 I', titleT: 'Conversation I', credits: 3, soon: true },
+      { id: 'a2r', title: '読み物 II', titleT: 'Reading II', credits: 3, soon: true }
+    ] },
+    { id: 'S3', title: '2年1学期', titleT: 'Year 2 · Term 1', cefr: 'B1', life: '英語の国で暮らせる（仕事はまだ少し大変）', lifeT: 'live in an English-speaking country (work is still a bit hard)', can: '仕事のメールや会議、市場の話の要点がわかる', canT: 'get the main points of work emails, meetings and market talk', subjects: [
+      { id: 'b1v', title: 'ビジネス英語', titleT: 'Business English', credits: 3, units: [
+        { id: 'mail', title: '会議とメール', titleT: 'Meetings and email', icon: '✉️', kind: 'vocab',
+          words: [
+            ['agenda', '議題', 2, '📝', 'a list of things to talk about in a meeting'], ['proposal', '提案', 3, '💡', 'an idea or plan that you offer to others'],
+            ['reply', '返信する', 2, '↩️', 'to answer a message'], ['inquiry', '問い合わせ', 2, '❓', 'a question asking for information'],
+            ['follow up', '追って連絡する', 3, '🔁', 'to contact someone again later about something'], ['appreciate', '感謝する', 3, '🙏', 'to be thankful for something'],
+            ['regarding', '〜に関して', 3, '👉', 'about; on the subject of'], ['reschedule', '予定を変える', 2, '🔄', 'to change the time of a plan'],
+            ['summary', '要約', 2, '🗒️', 'a short version of something longer'], ['approve', '承認する', 3, '👍', 'to officially say yes to a plan']
+          ],
+          sentences: [
+            { s: 'Thank you for your prompt reply.', m: '早速のご返信ありがとうございます。', blank: 'prompt', opts: ['prompt', 'late', 'slow', 'sudden'], star: 2 },
+            { s: 'I will follow up with you next week.', m: '来週あらためてご連絡します。', blank: 'follow', opts: ['follow', 'fall', 'fill', 'feel'], star: 3 },
+            { s: 'I am writing regarding your inquiry.', m: 'お問い合わせの件でご連絡しています。', blank: 'regarding', opts: ['regarding', 'regard', 'regarded', 'regards'], star: 3 }
+          ] },
+        { id: 'market', title: '株と市場', titleT: 'Stocks and markets', icon: '📈', kind: 'vocab',
+          words: [
+            ['stock', '株式', 3, '📊', 'a part of a company that people can buy'], ['share', '株・持ち分', 3, '🍰', 'one equal part of a company that you can own'],
+            ['investor', '投資家', 3, '🧑‍💼', 'a person who puts money into something to make more money'], ['market', '市場', 2, '🏪', 'a place where people buy and sell'],
+            ['dividend', '配当', 3, '💸', 'money a company pays to the people who own its shares'], ['volatile', '値動きが激しい', 2, '🎢', 'changing quickly and by a lot'],
+            ['index', '指数', 2, '📋', 'a number that shows how a group of stocks is doing'], ['bull market', '上がり相場', 2, '🐂', 'a time when prices keep going up'],
+            ['bear market', '下がり相場', 2, '🐻', 'a time when prices keep going down'], ['valuation', '企業価値の評価', 2, '🔍', 'how much something is worth']
+          ],
+          sentences: [
+            { s: 'The stock price rose sharply today.', m: '今日、株価が急に上がった。', blank: 'rose', opts: ['rose', 'raised', 'risen', 'rise'], star: 3 },
+            { s: 'The company pays a dividend every quarter.', m: 'その会社は四半期ごとに配当を払う。', blank: 'dividend', opts: ['dividend', 'deposit', 'discount', 'deficit'], star: 3 },
+            { s: 'Investors are worried about higher interest rates.', m: '投資家は金利の上昇を心配している。', blank: 'worried', opts: ['worried', 'worry', 'worrying', 'worries'], star: 2 }
+          ] }
+      ] },
+      { id: 'b1r', title: '語根 I（英語の漢字）', titleT: 'Roots I', credits: 3, units: [
+        { id: 'rt1', title: '前につく部品', titleT: 'Prefixes', icon: 're', kind: 'roots',
+          list: [
+            ['re-', 'もう一度・戻る', 'return', 3, 'again; back'], ['pre-', '前に', 'preview', 3, 'before'], ['in- / im-', '中へ・〜でない', 'import', 3, 'in; not'],
+            ['ex-', '外へ', 'export', 3, 'out'], ['con- / com-', 'いっしょに', 'connect', 3, 'together'], ['de-', '下へ・離れて', 'decrease', 3, 'down; away'],
+            ['sub-', '下に', 'subway', 2, 'under'], ['inter-', 'あいだ', 'international', 2, 'between'], ['trans-', '越えて', 'transfer', 2, 'across'], ['pro-', '前へ', 'progress', 2, 'forward']
+          ] },
+        { id: 'rt2', title: '中心の部品', titleT: 'Core roots', icon: 'port', kind: 'roots',
+          list: [
+            ['port', '運ぶ', 'transport', 3, 'carry'], ['spect', '見る', 'inspect', 3, 'look'], ['dict', '言う', 'predict', 3, 'say'],
+            ['cap / cept', 'つかむ・頭', 'accept', 3, 'take; head'], ['duc / duct', '導く', 'product', 3, 'lead'], ['fin', '終わり', 'finance', 3, 'end; settle'],
+            ['cred', '信じる', 'credit', 3, 'believe'], ['val', '価値・強い', 'value', 3, 'worth; strong'], ['vest', '着せる', 'invest', 2, 'clothe'], ['pos', '置く', 'deposit', 2, 'put']
+          ] }
+      ] },
+      { id: 'b1s', title: 'つづり III', titleT: 'Spelling III', credits: 3, units: [
+        { id: 'sp2', title: 'よく間違えるつづり 2', titleT: 'Tricky spellings 2', icon: '🖊️', kind: 'spell',
+          words: [
+            ['accommodate', '対応する', 3, 'accomodate', 'acommodate', 'accommadate'], ['recommend', 'すすめる', 3, 'reccomend', 'recomend', 'reccommend'],
+            ['guarantee', '保証する', 3, 'garantee', 'guarentee', 'guaranty'], ['occurrence', '出来事', 2, 'occurence', 'ocurrence', 'occurrance'],
+            ['colleague', '同僚', 3, 'collegue', 'colleage', 'coleague'], ['committee', '委員会', 2, 'commitee', 'comittee', 'committe'],
+            ['maintenance', '保守', 2, 'maintainance', 'maintenence', 'maintanance'], ['privilege', '特権', 2, 'priviledge', 'privelege', 'privilage'],
+            ['government', '政府', 3, 'goverment', 'governmant', 'govenment'], ['successful', '成功した', 3, 'succesful', 'successfull', 'sucessful']
+          ] }
+      ] },
+      { id: 'b1g', title: '中級文法', titleT: 'Intermediate grammar', credits: 3, soon: true },
+      { id: 'b1rd', title: '読解 I（会話と記事）', titleT: 'Reading I (dialogues and articles)', credits: 3, soon: true },
+      { id: 'b1w', title: 'ライティング I（メール）', titleT: 'Writing I (email)', credits: 3, soon: true }
+    ] },
+    { id: 'S4', title: '2年2学期', titleT: 'Year 2 · Term 2', cefr: 'B2', goal: true, life: '英語で働ける', lifeT: 'work in English', can: '経済ニュースや投資の話を、細かいところまで理解できる', canT: 'understand economic news and investing talk in detail', subjects: [
+      { id: 'b2v', title: '金融英語', titleT: 'Financial English', credits: 3, units: [
+        { id: 'invest', title: '投資の考え方', titleT: 'How investing works', icon: '🌱', kind: 'vocab',
+          words: [
+            ['risk', 'リスク', 3, '⚠️', 'the chance that something bad will happen'], ['return', 'リターン', 3, '💹', 'the money you get back from an investment'],
+            ['diversify', '分散する', 3, '🧺', 'to spread your money over many different things'], ['long-term', '長期の', 3, '🌳', 'lasting for a long time'],
+            ['portfolio', 'ポートフォリオ', 3, '🗂️', 'all the investments that one person has'], ['asset', '資産', 3, '🏠', 'something valuable that you own'],
+            ['fund', 'ファンド', 2, '🏦', 'money collected from many people to invest together'], ['compound interest', '複利', 3, '⛄', 'interest that also earns interest, like a growing snowball'],
+            ['fee', '手数料', 2, '🧾', 'money you pay for a service'], ['rebalance', '配分を戻す', 2, '🔧', 'to bring your investments back to your plan']
+          ],
+          sentences: [
+            { s: 'Diversify your portfolio to reduce risk.', m: 'リスクを減らすために分散しよう。', blank: 'reduce', opts: ['reduce', 'raise', 'remove', 'reach'], star: 3 },
+            { s: 'Compound interest works best over the long term.', m: '複利は長い期間でいちばん効く。', blank: 'over', opts: ['over', 'under', 'above', 'among'], star: 2 },
+            { s: 'Lower fees mean higher returns for investors.', m: '手数料が低いほどリターンは高くなる。', blank: 'fees', opts: ['fees', 'feels', 'fields', 'feeds'], star: 2 }
+          ] },
+        { id: 'news', title: '経済ニュース', titleT: 'Economic news', icon: '📰', kind: 'vocab',
+          words: [
+            ['inflation', 'インフレ', 3, '🎈', 'when prices go up over time'], ['interest rate', '金利', 3, '%', 'the percent you pay to borrow money'],
+            ['central bank', '中央銀行', 3, '🏛️', 'the bank that controls the money of a country'], ['exchange rate', '為替レート', 3, '💱', 'how much one currency is worth in another'],
+            ['recession', '景気後退', 3, '🥶', 'a time when the economy gets smaller'], ['growth', '成長', 2, '🌱', 'the act of getting bigger'],
+            ['forecast', '予測する', 2, '🔮', 'to say what will probably happen'], ['unemployment', '失業', 2, '🙅', 'not having a job'],
+            ['earnings', '決算・収益', 3, '📑', 'the money a company makes in a period'], ['consumer', '消費者', 2, '🛒', 'a person who buys things']
+          ],
+          sentences: [
+            { s: 'The central bank raised interest rates again.', m: '中央銀行がまた金利を上げた。', blank: 'raised', opts: ['raised', 'rose', 'risen', 'arose'], star: 3 },
+            { s: 'The won weakened against the dollar.', m: 'ウォンがドルに対して安くなった。', blank: 'against', opts: ['against', 'toward', 'beside', 'along'], star: 3 },
+            { s: 'Economists forecast slower growth next year.', m: '来年は成長が鈍ると予測されている。', blank: 'forecast', opts: ['forecast', 'forget', 'forgive', 'forbid'], star: 2 }
+          ] },
+        { id: 'earn', title: '決算を読む', titleT: 'Reading earnings', icon: '📑', kind: 'vocab',
+          words: [
+            ['guidance', '業績見通し', 3, '🧭', "a company's own forecast of its future results"], ['margin', '利益率', 3, '📐', 'the part of sales that is profit, shown as a percent'],
+            ['outlook', '見通し', 3, '🔭', 'what people expect to happen in the future'], ['shareholder', '株主', 3, '🙋', 'a person who owns shares in a company'],
+            ['acquisition', '買収', 2, '🧲', 'when one company buys another company'], ['merger', '合併', 2, '🔗', 'when two companies join and become one'],
+            ['debt', '借金・負債', 3, '💳', 'money that you owe'], ['liquidity', '流動性', 2, '🚰', 'how easily something can be turned into cash'],
+            ['yield', '利回り', 3, '🌾', 'the income from an investment, shown as a percent'], ['volatility', '変動の大きさ', 2, '🌊', 'how much and how fast prices move']
+          ],
+          sentences: [
+            { s: 'The company raised its full-year guidance.', m: '会社は通期の見通しを引き上げた。', blank: 'guidance', opts: ['guidance', 'guide', 'guided', 'guiding'], star: 3 },
+            { s: 'Margins improved thanks to lower costs.', m: 'コストが下がったおかげで利益率が改善した。', blank: 'thanks', opts: ['thanks', 'despite', 'instead', 'regardless'], star: 2 },
+            { s: 'Bond yields rose after the announcement.', m: '発表のあと債券の利回りが上がった。', blank: 'yields', opts: ['yields', 'fields', 'shields', 'wields'], star: 2 }
+          ] }
+      ] },
+      { id: 'b2b', title: 'ビジネス交渉', titleT: 'Business negotiation', credits: 3, units: [
+        { id: 'deal', title: '交渉と契約', titleT: 'Deals and contracts', icon: '🤝', kind: 'vocab',
+          words: [
+            ['negotiate', '交渉する', 3, '🤝', 'to talk with others to reach an agreement'], ['contract', '契約', 3, '📜', 'a written legal agreement'],
+            ['agreement', '合意', 3, '✍️', 'a decision that two or more sides accept'], ['terms', '条件', 3, '📃', 'the conditions of a deal'],
+            ['priority', '優先事項', 2, '🥇', 'something more important than other things'], ['compromise', '妥協', 2, '⚖️', 'when each side gives up something to agree'],
+            ['stakeholder', '利害関係者', 2, '👥', 'a person or group affected by a business'], ['counteroffer', '対案', 2, '🔁', 'a new offer made in reply to an offer'],
+            ['leverage', '交渉力・てこ', 2, '🏋️', 'power to influence a result; using borrowed money to invest'], ['commitment', '約束・責任', 3, '🔒', 'a promise to do something']
+          ],
+          sentences: [
+            { s: 'We need to reach an agreement by Friday.', m: '金曜までに合意する必要がある。', blank: 'reach', opts: ['reach', 'make', 'do', 'take'], star: 3 },
+            { s: 'Both sides made a compromise.', m: '両者が歩み寄った。', blank: 'made', opts: ['made', 'did', 'took', 'had'], star: 2 },
+            { s: 'Please review the terms of the contract.', m: '契約の条件を確認してください。', blank: 'terms', opts: ['terms', 'turns', 'teams', 'tears'], star: 2 }
+          ] },
+        { id: 'colloc', title: 'いっしょに使う語', titleT: 'Word partners', icon: '🧷', kind: 'vocab',
+          words: [
+            ['make a decision', '決める', 3, '🎯', 'to choose what to do'], ['take a risk', 'リスクをとる', 3, '🎲', 'to do something that might fail'],
+            ['meet a deadline', '締め切りを守る', 3, '🏁', 'to finish something on time'], ['raise capital', '資金を集める', 2, '🏗️', 'to get money to start or grow a business'],
+            ['cut costs', 'コストを削る', 3, '✂️', 'to spend less money'], ['place an order', '注文する', 2, '🛍️', 'to ask to buy something'],
+            ['run a business', '事業を営む', 2, '🏪', 'to manage a company'], ['pay attention', '注意する', 3, '👂', 'to listen or watch carefully'],
+            ['do research', '調べる', 3, '🔬', 'to study something carefully to find facts'], ['keep track of', '把握しておく', 2, '📌', 'to keep knowing what is happening with something']
+          ],
+          sentences: [
+            { s: 'We have to make a decision today.', m: '今日決めなければならない。', blank: 'make', opts: ['make', 'do', 'take', 'give'], star: 3 },
+            { s: 'I always do my research before investing.', m: '投資の前にいつも調べる。', blank: 'do', opts: ['do', 'make', 'take', 'have'], star: 3 },
+            { s: 'Can you keep track of our expenses?', m: '経費を把握しておいてくれる？', blank: 'track', opts: ['track', 'trace', 'trick', 'truck'], star: 2 }
+          ] }
+      ] },
+      { id: 'b2r', title: '語根 II（英語の漢字）', titleT: 'Roots II', credits: 3, units: [
+        { id: 'rt3', title: 'うしろの部品', titleT: 'Endings', icon: '-tion', kind: 'roots',
+          list: [
+            ['-tion', '〜すること', 'inflation', 3, 'the act of'], ['-ment', '〜すること・もの', 'payment', 3, 'the result of'], ['-er / -or', '〜する人', 'investor', 3, 'a person who'],
+            ['-able', '〜できる', 'payable', 3, 'can be'], ['-ity', '〜な性質', 'liquidity', 2, 'the quality of'], ['-ize', '〜にする', 'maximize', 2, 'to make'],
+            ['-al', '〜の', 'financial', 2, 'related to'], ['-ive', '〜する性質の', 'expensive', 2, 'tending to'], ['-ology', '〜の学問', 'biology', 1, 'the study of'], ['-ous', '〜に満ちた', 'prosperous', 1, 'full of']
+          ] },
+        { id: 'rt4', title: 'お金のことばを分解', titleT: 'Taking money words apart', icon: '🧩', kind: 'build',
+          list: [
+            ['dividend', ['divid', 'end'], '分ける＋されるもの', '配当', 3, 'divide + thing', 'money paid to people who own shares'],
+            ['inflation', ['in', 'fla', 'tion'], '中へ＋吹く＋こと', 'インフレ', 3, 'in + blow + act', 'when prices keep going up'],
+            ['capital', ['capit', 'al'], '頭＋の', '資本', 3, 'head + related to', 'money used to start or grow a business'],
+            ['equity', ['equ', 'ity'], '等しい＋性質', '株主資本', 3, 'equal + quality', "the owners' part of a company"],
+            ['credit', ['cred', 'it'], '信じる＋もの', '信用・貸し', 3, 'believe + thing', 'trust that you will pay later'],
+            ['investment', ['in', 'vest', 'ment'], '中へ＋着せる＋こと', '投資', 3, 'in + clothe + result', 'putting money into something to earn more'],
+            ['portfolio', ['port', 'folio'], '運ぶ＋紙', 'ポートフォリオ', 2, 'carry + paper', 'all the investments you have'],
+            ['revenue', ['re', 'venue'], '戻って＋来るもの', '売上', 3, 'back + come', 'money that comes in from sales'],
+            ['deposit', ['de', 'pos', 'it'], '下に＋置く＋もの', '預金', 2, 'down + put + thing', 'money you put in a bank'],
+            ['interest', ['inter', 'est'], 'あいだ＋ある', '利子', 3, 'between + be', 'money paid for using money']
+          ] }
+      ] },
+      { id: 'b2s', title: 'つづり IV', titleT: 'Spelling IV', credits: 3, units: [
+        { id: 'sp3', title: 'お金のつづり', titleT: 'Money spelling', icon: '🪙', kind: 'spell',
+          words: [
+            ['financial', '金融の', 3, 'finantial', 'financal', 'finacial'], ['interest', '利子', 3, 'intrest', 'interst', 'intrerest'],
+            ['dividend', '配当', 3, 'divident', 'dividand', 'devidend'], ['investment', '投資', 3, 'investmant', 'invesment', 'investement'],
+            ['opportunity', '機会', 3, 'oppurtunity', 'oportunity', 'opportunaty'], ['management', '経営', 2, 'managment', 'manegement', 'managemant'],
+            ['independent', '独立した', 2, 'independant', 'indipendent', 'independint'], ['portfolio', 'ポートフォリオ', 2, 'portfollio', 'portfoleo', 'portfolo'],
+            ['currency', '通貨', 3, 'currancy', 'curency', 'currensy'], ['commission', '手数料', 2, 'comission', 'commision', 'commissian']
+          ] }
+      ] },
+      { id: 'b2n', title: '経済ニュース読解', titleT: 'Reading economic news', credits: 3, units: [
+        { id: 'rd1', title: '金利は据え置き', titleT: 'Rates on hold', icon: '🏦', kind: 'read',
+          text: 'The central bank decided to keep interest rates unchanged on Wednesday, saying that inflation is slowing but is still above its 2% target. Officials noted that the job market remains strong, which gives them time to wait for more data. Many economists had expected this decision, so the stock market reacted calmly. However, some analysts warned that if prices keep rising faster than wages, households will cut back on spending. The bank said it would consider lowering rates next year only if inflation falls steadily.',
+          gloss: [
+            ['unchanged', '変わらない', 3, 'not different from before'], ['inflation', 'インフレ', 3, 'a general rise in prices'], ['target', '目標', 2, 'a goal you try to reach'],
+            ['officials', '当局者', 2, 'people with an important job in an organization'], ['economists', '経済学者', 2, 'experts who study how money and trade work'],
+            ['calmly', '落ち着いて', 2, 'without strong or sudden feeling'], ['analysts', 'アナリスト', 3, 'people who study information and explain it'],
+            ['wages', '賃金', 3, 'money paid to workers for their work'], ['households', '世帯', 2, 'all the people who live together in one home'], ['steadily', '着実に', 2, 'slowly and regularly']
+          ],
+          qs: [
+            { q: 'What did the central bank do?', a: 'It kept interest rates the same.', bad: ['It raised interest rates.', 'It lowered interest rates.', 'It stopped publishing data.'], star: 3 },
+            { q: 'Why did the stock market react calmly?', a: 'Most economists expected the decision.', bad: ['Inflation reached its target.', 'Wages rose quickly.', 'The bank cut rates.'], star: 3 },
+            { q: 'What risk did some analysts mention?', a: 'Households may spend less.', bad: ['Banks may close.', 'The job market may grow too fast.', 'Prices may fall below 2%.'], star: 2 },
+            { q: 'When might the bank lower rates?', a: 'Next year, if inflation falls steadily.', bad: ['Next week, no matter what.', 'When the job market gets stronger.', 'Only if wages fall.'], star: 2 }
+          ] },
+        { id: 'rd2', title: '決算で株価が上昇', titleT: 'Strong earnings lift a stock', icon: '💹', kind: 'read',
+          text: "Shares of a large chipmaker jumped 8% after it reported quarterly revenue well above analysts' forecasts. Demand for chips used in AI data centers more than doubled compared with a year earlier. The company also raised its guidance for the rest of the year. Not everything was positive, though: its profit margin narrowed slightly because of higher production costs. The chief executive said the company plans to build a new factory to meet demand, a project that will cost billions of dollars over the next three years.",
+          gloss: [
+            ['shares', '株', 3, 'small equal parts of a company that people can buy'], ['quarterly', '四半期の', 3, 'happening every three months'],
+            ['revenue', '売上高', 3, 'the money a company receives from sales'], ['forecasts', '予想', 3, 'statements about what will probably happen'],
+            ['demand', '需要', 3, 'how much people want to buy something'], ['guidance', '業績見通し', 2, "a company's own forecast of its future results"],
+            ['margin', '利益率', 2, 'the part of sales that is left as profit'], ['narrowed', '縮小した', 2, 'became smaller'],
+            ['executive', '経営幹部', 2, 'a senior manager in a company'], ['costs', 'コスト', 2, 'the money needed to make or do something']
+          ],
+          qs: [
+            { q: 'Why did the share price rise?', a: 'Revenue was much higher than expected.', bad: ['The company cut its costs.', 'Demand for phones doubled.', 'The company was sold.'], star: 3 },
+            { q: 'What happened to the profit margin?', a: 'It became a little smaller.', bad: ['It doubled.', 'It stayed exactly the same.', 'It grew because costs fell.'], star: 3 },
+            { q: 'What did the company do with its guidance?', a: 'It raised it.', bad: ['It lowered it.', 'It stopped giving it.', 'It kept it unchanged.'], star: 2 },
+            { q: 'Why does the company plan a new factory?', a: 'To meet growing demand.', bad: ['To lower its revenue.', 'To replace a closed office.', 'To pay its shareholders.'], star: 2 }
+          ] },
+        { id: 'rd3', title: 'ウォン安と輸出企業', titleT: 'A weak won and exporters', icon: '💱', kind: 'read',
+          text: 'The won fell to its weakest level against the dollar in two years this week. A weaker currency usually helps exporters, because their products become cheaper for foreign buyers, and profits earned abroad are worth more when they are changed back into won. Car makers and shipbuilders saw their shares rise. On the other hand, imported goods such as oil and food become more expensive, which can push up inflation at home. Some investors are now moving money into dollar assets, hoping to protect their savings from further losses in the currency.',
+          gloss: [
+            ['currency', '通貨', 3, 'the money used in a country'], ['exporters', '輸出企業', 3, 'companies that sell goods to other countries'],
+            ['abroad', '海外で', 2, 'in another country'], ['shipbuilders', '造船会社', 1, 'companies that make ships'],
+            ['imported', '輸入された', 3, 'brought in from another country'], ['assets', '資産', 3, 'things you own that have value'],
+            ['savings', '貯蓄', 2, 'money you keep and do not spend'], ['further', 'さらなる', 2, 'more; additional'], ['losses', '損失', 3, 'money that you lose']
+          ],
+          qs: [
+            { q: 'Why does a weak won help exporters?', a: 'Their products become cheaper for foreign buyers.', bad: ['Oil becomes cheaper.', 'Foreign buyers must pay in won.', 'Their factories move abroad.'], star: 3 },
+            { q: 'Whose shares rose?', a: 'Car makers and shipbuilders.', bad: ['Banks and insurers.', 'Oil importers.', 'Food companies.'], star: 2 },
+            { q: 'What is a downside of a weak won?', a: 'Imported goods become more expensive.', bad: ['Exporters earn less.', 'Savings grow faster.', 'Interest rates fall.'], star: 3 },
+            { q: 'Why are some investors buying dollar assets?', a: 'To protect their savings from currency losses.', bad: ['To help exporters.', 'Because the dollar is getting weaker.', 'To pay for imported oil.'], star: 2 }
+          ] }
+      ] },
+      { id: 'b2d', title: '英語で議論 I', titleT: 'Discussing in English I', credits: 3, units: [
+        { id: 'disc1', title: '意見を言う', titleT: 'Giving opinions', icon: '🗣️', kind: 'vocab',
+          words: [
+            ['argue', '主張する', 3, '🗣️', 'to give reasons for what you believe'], ['claim', '主張（する）', 2, '📣', 'to say something is true without proving it'],
+            ['evidence', '証拠', 3, '🔍', 'facts that show something is true'], ['agree', '賛成する', 3, '👍', 'to have the same opinion as someone'],
+            ['disagree', '反対する', 3, '👎', 'to have a different opinion from someone'], ['point', '論点', 2, '📍', 'an idea or opinion in a discussion'],
+            ['assume', '思い込む・仮定する', 2, '🤔', 'to think something is true without checking'], ['convince', '納得させる', 3, '🤝', 'to make someone believe something'],
+            ['concern', '懸念', 3, '😟', 'a feeling of worry about something'], ['perspective', '見方', 2, '🔭', 'a way of thinking about something']
+          ],
+          sentences: [
+            { s: 'I see your point, but I disagree.', m: '言いたいことはわかるけど、反対です。', blank: 'point', opts: ['point', 'evidence', 'concern', 'target'], star: 3 },
+            { s: 'Do you have any evidence for that?', m: 'それには何か証拠がありますか？', blank: 'evidence', opts: ['evidence', 'concern', 'agenda', 'reply'], star: 3 },
+            { s: 'My main concern is the cost.', m: 'いちばんの懸念はコストです。', blank: 'concern', opts: ['concern', 'evidence', 'perspective', 'agenda'], star: 2 }
+          ] },
+        { id: 'disc2', title: '話をつなぐ', titleT: 'Linking ideas', icon: '🔗', kind: 'vocab',
+          words: [
+            ['however', 'しかし', 3, '↔️', 'used before a fact that is different from what was just said'], ['therefore', 'したがって', 3, '➡️', 'for that reason; as a result'],
+            ['moreover', 'さらに', 2, '➕', 'used to add more information'], ['although', '〜だけれども', 3, '⚖️', 'even though'],
+            ['instead', '代わりに', 2, '🔁', 'in place of something else'], ['overall', '全体として', 2, '🌐', 'when you consider everything'],
+            ['for instance', 'たとえば', 3, '👉', 'used to give an example'], ['in contrast', '対照的に', 2, '🌗', 'used to show a clear difference'],
+            ['as a result', 'その結果', 3, '🎯', 'because of what was just said'], ['to sum up', 'まとめると', 2, '🧾', 'used before a short summary']
+          ],
+          sentences: [
+            { s: 'Sales rose. However, profits fell.', m: '売上は増えた。しかし利益は減った。', blank: 'However', opts: ['However', 'Therefore', 'Moreover', 'Overall'], star: 3 },
+            { s: 'Demand fell. Therefore, the company cut production.', m: '需要が減った。だから会社は生産を減らした。', blank: 'Therefore', opts: ['Therefore', 'However', 'Although', 'Instead'], star: 3 },
+            { s: 'We should not sell now. Instead, we should wait.', m: '今は売らずに、代わりに待つべきだ。', blank: 'Instead', opts: ['Instead', 'Moreover', 'Overall', 'Although'], star: 2 }
+          ] }
+      ] }
+    ] },
+    { id: 'S5', title: '3年1学期', titleT: 'Year 3 · Term 1', cefr: 'C1', extra: true, life: '英語で大学の勉強ができる', lifeT: 'study at university in English', can: '専門的な記事や議論を、英語のまま深く理解できる', canT: 'understand specialist articles and debates deeply, in English', subjects: [
+      { id: 'c1a', title: 'アカデミック語彙', titleT: 'Academic vocabulary', credits: 3, soon: true },
+      { id: 'c1r', title: '長文読解（経済記事）', titleT: 'Long reading (economics articles)', credits: 3, soon: true },
+      { id: 'c1d', title: 'ディスカッション', titleT: 'Discussion', credits: 3, soon: true },
+      { id: 'c1s', title: '要約と言い換え', titleT: 'Summarizing and paraphrasing', credits: 3, soon: true },
+      { id: 'c1g', title: '語根 III', titleT: 'Roots III', credits: 3, soon: true },
+      { id: 'c1l', title: '上級リスニング', titleT: 'Advanced listening', credits: 3, soon: true }
+    ] },
+    { id: 'S6', title: '3年2学期', titleT: 'Year 3 · Term 2', cefr: 'C2', extra: true, life: '専門家として英語を使える', lifeT: 'use English as a professional', can: 'どんな話題でも、ほぼ母語のように正確にわかり、細かいニュアンスも伝えられる', canT: 'understand almost anything precisely and express fine nuances', subjects: [
+      { id: 'c2f', title: '専門語彙（金融）', titleT: 'Specialist vocabulary (finance)', credits: 3, soon: true },
+      { id: 'c2b', title: '原書講読', titleT: 'Reading original texts', credits: 3, soon: true },
+      { id: 'c2w', title: '論述（エッセイ）', titleT: 'Essay writing', credits: 3, soon: true },
+      { id: 'c2i', title: '通訳・翻訳入門', titleT: 'Intro to interpreting and translation', credits: 3, soon: true },
+      { id: 'c2n', title: 'ニュアンスと言い回し', titleT: 'Nuance and phrasing', credits: 3, soon: true },
+      { id: 'c2p', title: 'プレゼンテーション', titleT: 'Presentations', credits: 3, soon: true }
+    ] },
+    { id: 'S7', title: '4年1学期', titleT: 'Year 4 · Term 1', track: '専門', can: '自分の仕事の分野（金融・証券）で、英語の資料を読み書きできる', canT: 'read and write English documents in your field (finance and securities)', subjects: [
+      { id: 'm1', title: '証券レポート講読', titleT: 'Reading broker reports', credits: 3, soon: true },
+      { id: 'm2', title: 'IR・決算説明会の英語', titleT: 'English for IR and earnings calls', credits: 3, soon: true },
+      { id: 'm3', title: '金融英語演習', titleT: 'Financial English practice', credits: 3, soon: true },
+      { id: 'm4', title: 'ゼミ I', titleT: 'Seminar I', credits: 3, soon: true },
+      { id: 'm5', title: '教養：いろいろな地域の英語（イギリス・オーストラリア・アメリカの地方）', titleT: 'General studies: Englishes around the world (UK, Australia, US regions)', credits: 3, soon: true },
+      { id: 'm6', title: '選択 II', titleT: 'Elective II', credits: 3, soon: true }
+    ] },
+    { id: 'S8', title: '4年2学期', titleT: 'Year 4 · Term 2', track: '専門', can: '英語で調べ、まとめ、発表できる（卒業研究）', canT: 'research, summarize and present in English (graduation project)', subjects: [
+      { id: 'g1', title: '卒業研究（英文レポート）', titleT: 'Graduation project (English report)', credits: 6, soon: true },
+      { id: 'g2', title: 'ゼミ II', titleT: 'Seminar II', credits: 3, soon: true },
+      { id: 'g3', title: '選択 III', titleT: 'Elective III', credits: 3, soon: true },
+      { id: 'g4', title: '選択 IV', titleT: 'Elective IV', credits: 3, soon: true },
+      { id: 'g5', title: '選択 V', titleT: 'Elective V', credits: 3, soon: true }
+    ] }
+  ]
+};

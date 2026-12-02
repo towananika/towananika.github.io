@@ -9,12 +9,12 @@
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <script src="../sync.js"></script>
-<meta name="theme-color" content="#74886d">
+<meta name="theme-color" content="#5f7358">
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#8a8271;
-          --wood:#93704b; --sage:#74886d; --sage-soft:#e2e8dd; --blue:#5b7a99; --red:#b5583f; }
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
+          --wood:#85633f; --sage:#5f7358; --sage-soft:#e2e8dd; --blue:#52708e; --red:#a8553f; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a;
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
             --wood:#c99f74; --sage:#9db394; --sage-soft:#26301f; --blue:#8fb0cf; --red:#e08b70; }
   }
   * { box-sizing:border-box; }
@@ -36,14 +36,14 @@
   .dots i { height:8px; border-radius:4px; background:var(--border); }
 
   .part { margin:24px 4px 6px; display:flex; align-items:baseline; gap:8px; }
-  .part b { font-size:15px; } .part span { color:var(--muted); font-size:12px; }
+  .part b { font-size:15px; } .part span { color:var(--muted); font-size:13px; }
 
   .ch { background:var(--surface); border:1px solid var(--border); border-radius:18px; margin-top:10px; overflow:hidden; }
   .ch > button { all:unset; box-sizing:border-box; width:100%; display:flex; gap:12px; align-items:center; padding:14px; cursor:pointer; }
   .num { flex:none; width:40px; height:40px; border-radius:12px; display:grid; place-items:center; color:#fff; font-weight:700; font-size:16px; }
   .ch .ttl { flex:1; min-width:0; }
   .ch .ttl b { display:block; font-size:16px; }
-  .ch .ttl small { color:var(--muted); font-size:12px; }
+  .ch .ttl small { color:var(--muted); font-size:13px; }
   .ch .chev { color:var(--muted); transition:transform .2s; }
   .ch.open .chev { transform:rotate(90deg); }
   .ch.done .num { opacity:.55; }
@@ -54,16 +54,16 @@
   .pic .row { display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap; }
   .pic .pill { padding:4px 10px; border-radius:999px; background:var(--surface); border:1px solid var(--border); font-size:13px; }
   .pic .op { color:var(--muted); font-size:18px; }
-  .pic small { display:block; color:var(--muted); font-weight:400; font-size:12px; margin-top:6px; }
+  .pic small { display:block; color:var(--muted); font-weight:400; font-size:13px; margin-top:6px; }
   .terms { display:grid; gap:6px; margin-top:12px; }
   .term { background:var(--bg); border-radius:12px; padding:10px 12px; font-size:13px; line-height:1.6; }
-  .term b { font-size:14px; } .term em { font-style:normal; color:var(--muted); font-size:12px; margin-left:6px; }
+  .term b { font-size:14px; } .term em { font-style:normal; color:var(--muted); font-size:13px; margin-left:6px; }
   .me { margin-top:12px; border-left:3px solid var(--sage); padding:4px 0 4px 10px; font-size:13px; line-height:1.6; }
-  .me b { color:var(--sage); font-size:12px; display:block; }
+  .me b { color:var(--sage); font-size:13px; display:block; }
   .read { margin-top:12px; width:100%; border:1px solid var(--sage); background:none; color:var(--sage); font:inherit; font-weight:600; padding:10px; border-radius:12px; cursor:pointer; }
   .ch.done .read { background:var(--sage); color:#fff; }
   .more { display:block; margin-top:12px; text-align:center; background:var(--blue); color:#fff; font-weight:600; padding:10px; border-radius:12px; text-decoration:none; }
-  footer { color:var(--muted); font-size:12px; margin-top:18px; text-align:center; line-height:1.7; }
+  footer { color:var(--muted); font-size:13px; margin-top:18px; text-align:center; line-height:1.7; }
 </style>
 </head>
 <body>

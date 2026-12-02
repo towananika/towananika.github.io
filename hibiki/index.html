@@ -15,12 +15,12 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-title" content="とわなにか">
-<meta name="theme-color" content="#93704b">
+<meta name="theme-color" content="#85633f">
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#746c5e;
-          --wood:#93704b; --wood-soft:#ece1d0; --sage:#74886d; --sage-soft:#e2e8dd; --red:#b5583f; --red-soft:#f3e2db; --blue:#5b7a99; --blue-soft:#e0e7ee; --on-wood:#fff; }
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
+          --wood:#85633f; --wood-soft:#ece1d0; --sage:#5f7358; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f3e2db; --blue:#52708e; --blue-soft:#e0e7ee; --on-wood:#fff; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a;
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
             --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#e08b70; --red-soft:#3a2520; --blue:#8fb0cf; --blue-soft:#1f2a35; --on-wood:#1c1a16; }
   }
   * { box-sizing:border-box; }
@@ -29,7 +29,7 @@
          font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; }
   main { max-width:480px; margin:0 auto; padding:24px 16px 56px; }
   a:focus-visible, button:focus-visible, input:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
-  h2 { font-size:15px; margin:28px 2px 10px; }
+  h2 { font-size:19px; margin:32px 2px 12px; }
 
   /* 1. だれの・何のページか */
   .site-top { display:inline-block; margin:-8px 0 10px; padding:4px 0; color:var(--wood); font-size:14px; text-decoration:none; }
@@ -38,7 +38,7 @@
   .top h1 { font-size:26px; margin:0; line-height:1.3; }
   .lead { margin:2px 0 0; font-size:13px; color:var(--muted); }
   .pillars { display:flex; gap:6px; margin:14px 0 0; padding:0; list-style:none; }
-  .pillars li { flex:1; text-align:center; font-size:12px; font-weight:600; padding:6px 0; border-radius:999px; }
+  .pillars li { flex:1; text-align:center; font-size:13px; font-weight:600; padding:6px 0; border-radius:999px; }
   .pillars .p1 { background:var(--sage-soft); color:var(--sage); } .pillars .p2 { background:var(--wood-soft); color:var(--wood); } .pillars .p3 { background:var(--red-soft); color:var(--red); }
 
   /* 2. 検索 */
@@ -58,7 +58,7 @@
 
   /* 3. 今日 */
   .today { display:flex; align-items:center; gap:14px; margin-top:20px; padding:16px 18px; border-radius:18px; background:var(--wood); color:var(--on-wood); text-decoration:none; }
-  .today small { display:block; font-size:12px; opacity:.85; }
+  .today small { display:block; font-size:13px; opacity:.85; }
   .today b { display:block; font-size:19px; }
   .today span.d { display:block; font-size:13px; opacity:.95; }
   .today .go { margin-left:auto; font-size:26px; }
@@ -68,19 +68,19 @@
 
   /* 4. よく使う（アイコンのタイル） */
   .tiles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
-  .tile { display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 2px 10px; border-radius:14px; background:var(--surface); border:1px solid var(--border); color:var(--text); text-decoration:none; font-size:12px; font-weight:600; text-align:center; line-height:1.3; }
+  .tile { display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 2px 10px; border-radius:14px; background:var(--surface); border:1px solid var(--border); color:var(--text); text-decoration:none; font-size:13px; font-weight:600; text-align:center; line-height:1.3; }
   .tile .ic { width:40px; height:40px; border-radius:12px; }
 
   /* 5. すべてのページ */
   .jump { display:flex; gap:6px; overflow-x:auto; margin:0 -16px; padding:2px 16px 4px; scrollbar-width:none; }
   .jump a { flex:none; padding:7px 14px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:13px; text-decoration:none; }
-  .grp { color:var(--muted); font-size:13px; font-weight:600; margin:20px 4px 8px; scroll-margin-top:12px; }
+  .grp { color:var(--text); font-size:16px; font-weight:700; margin:26px 2px 10px; padding-left:10px; border-left:4px solid var(--wood); line-height:1.3; scroll-margin-top:12px; }
   .menu { background:var(--surface); border:1px solid var(--border); border-radius:18px; overflow:hidden; }
   .item { display:flex; align-items:center; gap:14px; padding:12px 16px; min-height:64px; text-decoration:none; color:var(--text); }
   .item + .item { border-top:1px solid var(--border); }
   .item .t { flex:1; min-width:0; }
   .item b { font-size:16px; }
-  .item .t > span { display:block; font-size:12px; color:var(--muted); margin-top:1px; }
+  .item .t > span { display:block; font-size:13px; color:var(--muted); margin-top:1px; }
   .chev { color:var(--muted); font-size:20px; }
   .ic { flex:none; width:42px; height:42px; border-radius:13px; display:grid; place-items:center; }
   .ic svg { width:22px; height:22px; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
@@ -92,13 +92,13 @@
   .simple-weather { margin:20px 0 0; }
   .memo-card { margin-top:16px; padding:14px 16px; border-radius:16px; background:var(--surface); border:1px solid var(--border); }
   .memo-card-head { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
-  .memo-badge { font-size:11px; font-weight:700; color:var(--blue); background:var(--blue-soft); padding:2px 8px; border-radius:999px; }
+  .memo-badge { flex:none; white-space:nowrap; font-size:12px; font-weight:700; color:var(--blue); background:var(--blue-soft); padding:2px 8px; border-radius:999px; }
   .memo-card b { font-size:15px; color:var(--text); }
   .memo-card p { margin:0; font-size:13px; color:var(--muted); line-height:1.6; }
   .memo-list { margin:8px 0 0; padding-left:18px; font-size:13px; color:var(--text); }
   .memo-list li { margin-bottom:4px; }
   .memo-list li:last-child { margin-bottom:0; }
-  footer { color:var(--muted); font-size:12px; margin-top:28px; text-align:center; }
+  footer { color:var(--muted); font-size:13px; margin-top:28px; text-align:center; }
   footer a { color:inherit; display:inline-block; padding:10px; }
   @media (max-width:350px) { .tiles { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 </style>
@@ -126,6 +126,14 @@
     <a id="review-note" class="review" href="plan/" hidden><b>4週の見直し</b><span id="review-when"></span><span class="go" aria-hidden="true">›</span></a>
     <section class="simple-weather weather-compact" data-weather id="home-weather" aria-label="天気予報"></section>
 
+
+    <h2 id="fav-title">よく使う</h2>
+    <nav id="tiles" class="tiles" aria-labelledby="fav-title"></nav>
+
+    <h2 id="all-title">すべてのページ</h2>
+    <nav id="jump" class="jump" aria-label="グループへ移動"></nav>
+    <div id="groups"></div>
+
     <aside class="memo-card" aria-label="スマートフォンの知恵">
       <div class="memo-card-head">
         <span class="memo-badge">スマホのメモ</span>
@@ -137,17 +145,10 @@
         <li><b>画像を添付</b>：MMS（カラーメール）に自動切り替え</li>
         <li><b>これからは</b>：画像はLINEやカカオトークなどの無料チャットや共有リンクを使うと安心</li>
       </ul>
-      <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--border); font-size:12px;">
+      <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--border); font-size:13px;">
         <a href="board/" style="color:var(--blue); font-weight:600; text-decoration:none;">ボードで投稿を見る・書く →</a>
       </div>
     </aside>
-
-    <h2 id="fav-title">よく使う</h2>
-    <nav id="tiles" class="tiles" aria-labelledby="fav-title"></nav>
-
-    <h2 id="all-title">すべてのページ</h2>
-    <nav id="jump" class="jump" aria-label="グループへ移動"></nav>
-    <div id="groups"></div>
   </div>
   <footer><a href="sync/" id="login">ログイン</a></footer>
 </main>

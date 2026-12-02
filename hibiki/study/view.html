@@ -8,12 +8,12 @@
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="practice.css">
 <script src="../sync.js"></script>
-<meta name="theme-color" content="#5b7a99">
+<meta name="theme-color" content="#52708e">
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#8a8271;
-          --wood:#93704b; --sage:#74886d; --blue:#5b7a99; --blue-soft:#e0e7ee; --red:#b5583f; }
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
+          --wood:#85633f; --sage:#5f7358; --blue:#52708e; --blue-soft:#e0e7ee; --red:#a8553f; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a;
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
             --wood:#c99f74; --sage:#9db394; --blue:#8fb0cf; --blue-soft:#1f2a35; --red:#e08b70; }
   }
   * { box-sizing:border-box; }
@@ -34,7 +34,7 @@
   .pick nav { position:absolute; top:calc(100% + 6px); left:50%; transform:translateX(-50%); width:min(300px,calc(100vw - 32px)); max-height:60vh; overflow:auto; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:6px; box-shadow:0 8px 24px rgba(0,0,0,.12); }
   .pick nav a, .toc-box a { display:block; padding:9px 12px; border-radius:10px; color:var(--text); text-decoration:none; font-size:calc(15px*var(--k,1)); line-height:1.5; }
   .pick nav a[aria-current] { background:var(--blue-soft); color:var(--blue); font-weight:700; }
-  .pick nav small { display:block; padding:4px 12px 2px; color:var(--muted); font-size:12px; }
+  .pick nav small { display:block; padding:4px 12px 2px; color:var(--muted); font-size:13px; }
   h1 { font-size:calc(24px*var(--k,1)); line-height:1.45; margin:18px 0 10px; }
   .tools { display:flex; align-items:flex-start; gap:10px; flex-wrap:wrap; margin:0 0 6px; }
   .mode { display:inline-flex; border:1px solid var(--border); border-radius:10px; overflow:hidden; font-size:calc(14px*var(--k,1)); }

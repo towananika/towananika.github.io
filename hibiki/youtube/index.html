@@ -10,10 +10,10 @@
 <script>window.HB_PUBLIC = true;</script>
 <script src="../sync.js"></script>
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#8a8271;
-          --sage:#74886d; --sage-soft:#e2e8dd; --red:#b5583f; }
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
+          --sage:#5f7358; --sage-soft:#e2e8dd; --red:#a8553f; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a;
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
             --sage:#9db394; --sage-soft:#26301f; --red:#e08b70; }
   }
   * { box-sizing:border-box; }
@@ -22,7 +22,7 @@
   a.back { color:var(--muted); font-size:14px; text-decoration:none; }
   h1 { font-size:24px; font-weight:600; margin:14px 0 4px; }
   .sub { color:var(--muted); margin:0 0 24px; font-size:14px; }
-  ol { margin:0; padding:0; list-style:none; display:grid; gap:12px; counter-reset:s; }
+  ol { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:minmax(0,1fr); gap:12px; counter-reset:s; }
   li { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 16px 14px 52px; position:relative; counter-increment:s; }
   li:before { content:counter(s); position:absolute; left:16px; top:14px; width:24px; height:24px; border-radius:50%; background:var(--sage); color:var(--bg); font-size:13px; font-weight:700; display:grid; place-items:center; }
   li b { display:block; }
@@ -55,7 +55,7 @@
   .g .in { width:100%; border:1px solid var(--border); background:var(--bg); color:var(--text); border-radius:8px; padding:10px; font:inherit; font-size:14px; }
   .g .pick { display:block; border:1.5px dashed var(--border); border-radius:10px; padding:12px; text-align:center; font-weight:700; cursor:pointer; }
   .g .pick input { position:absolute; opacity:0; width:1px; }
-  .g .pick small { display:block; font-weight:400; font-size:12px; color:var(--muted); }
+  .g .pick small { display:block; font-weight:400; font-size:13px; color:var(--muted); }
   .g.over .pick { border-color:var(--sage); background:var(--sage-soft); }
   .g #g-files { display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0; margin:8px 0 0; }
   .g li:before { content:none; } .g #g-hist li { padding:0; background:none; border:0; }
@@ -69,14 +69,14 @@
   .g .rhead { display:flex; align-items:center; gap:8px; margin:16px 0 8px; }
   .g #g-title { flex:1; margin:0; font-weight:700; line-height:1.5; }
   .g .tabs { display:flex; border:1px solid var(--border); border-radius:999px; padding:2px; flex:none; }
-  .g .tabs button { border:0; background:none; color:var(--muted); font:inherit; font-size:12px; padding:4px 10px; border-radius:999px; cursor:pointer; }
+  .g .tabs button { border:0; background:none; color:var(--muted); font:inherit; font-size:13px; padding:4px 10px; border-radius:999px; cursor:pointer; }
   .g .tabs button[aria-selected=true] { background:var(--sage-soft); color:var(--text); font-weight:700; }
   .g .md { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:4px 14px; font-size:15px; max-height:60vh; overflow:auto; }
   .g .md h2, .g .md h3 { font-size:15px; margin:14px 0 4px; color:var(--sage); } .g .md h2:first-child { display:none; }
   .g .md p { margin:8px 0; } .g .md ul { margin:4px 0; padding-left:20px; } .g .md li { padding:0; background:none; border:0; }
   .g .md blockquote { margin:8px 0; padding:4px 10px; border-left:3px solid var(--sage); color:var(--muted); font-size:14px; }
   .g .md a { color:var(--sage); }
-  .g .md .src { font-size:12px; color:var(--muted); word-break:break-all; }
+  .g .md .src { font-size:13px; color:var(--muted); word-break:break-all; }
 </style>
 </head>
 <body>
@@ -147,7 +147,7 @@
 </main>
 <script src="reader.js"></script>
 <script type="text/plain" id="code">(async()=>{const d=document;if(location.pathname.startsWith('/shorts/')){location.href='/watch?v='+location.pathname.split('/')[2];alert('ふつうの動画として開きました。もう一度ボタンを押してください。');return}
-function show(t){let o=d.getElementById('hbk-yt');if(o)o.remove();o=d.createElement('div');o.id='hbk-yt';o.style.cssText='position:fixed;top:8%;left:8%;right:8%;bottom:8%;z-index:2147483647;background:#fbf9f4;color:#2b2924;padding:16px;border-radius:12px;box-shadow:0 8px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px;font:14px sans-serif';const ta=d.createElement('textarea');ta.value=t;ta.style.cssText='flex:1;width:100%;font:13px/1.6 sans-serif;color:#2b2924;background:#fff;border:1px solid #e2dac8;border-radius:8px;padding:8px';const b=d.createElement('button');b.textContent='コピーして閉じる';b.style.cssText='padding:10px;border:0;border-radius:8px;background:#b5583f;color:#fff;font:700 15px sans-serif;cursor:pointer';b.onclick=()=>{ta.select();(navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).catch(()=>d.execCommand('copy')).finally(()=>o.remove())};o.append(ta,b);d.body.append(o);ta.focus();ta.select()}
+function show(t){let o=d.getElementById('hbk-yt');if(o)o.remove();o=d.createElement('div');o.id='hbk-yt';o.style.cssText='position:fixed;top:8%;left:8%;right:8%;bottom:8%;z-index:2147483647;background:#fbf9f4;color:#2b2924;padding:16px;border-radius:12px;box-shadow:0 8px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px;font:14px sans-serif';const ta=d.createElement('textarea');ta.value=t;ta.style.cssText='flex:1;width:100%;font:13px/1.6 sans-serif;color:#2b2924;background:#fff;border:1px solid #e2dac8;border-radius:8px;padding:8px';const b=d.createElement('button');b.textContent='コピーして閉じる';b.style.cssText='padding:10px;border:0;border-radius:8px;background:#a8553f;color:#fff;font:700 15px sans-serif;cursor:pointer';b.onclick=()=>{ta.select();(navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).catch(()=>d.execCommand('copy')).finally(()=>o.remove())};o.append(ta,b);d.body.append(o);ta.focus();ta.select()}
 const q=s=>[...d.querySelectorAll(s)];const title=(d.querySelector('h1.ytd-watch-metadata')||{}).innerText||d.title;const exp=d.querySelector('#description-inline-expander #expand');if(exp)exp.click();
 let seg=q('ytd-transcript-segment-renderer .segment-text');if(!seg.length){const btn=d.querySelector('ytd-video-description-transcript-section-renderer button');if(btn){btn.click();for(let i=0;i<25&&!seg.length;i++){await new Promise(r=>setTimeout(r,300));seg=q('ytd-transcript-segment-renderer .segment-text')}}}
 let text=seg.map(s=>s.innerText.trim()).filter(Boolean).join('\n');

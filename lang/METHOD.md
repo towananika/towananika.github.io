@@ -1,0 +1,15 @@
+# とわな・言語学習の学び方（研究にもとづく決まり）
+
+ページの中の仕組みと、そのもとになった研究。
+
+| 仕組み | どう動くか | もとの研究 |
+|---|---|---|
+| 思い出す練習 | 答えを見せる前に、選ぶ・組み立てる | Roediger & Karpicke (2006). Test-enhanced learning. *Psychological Science* 17(3) |
+| 間をあけた復習 | 正解するたび次の復習を 1・2・4・7・15・30 日後へ（ライトナー方式）。まちがえたら今日もう一度 | Cepeda et al. (2006). Distributed practice in verbal recall tasks. *Psychological Bulletin* 132(3); Leitner (1972) *So lernt man lernen* |
+| まぜる練習 | 1ラウンドに、ほかの島で復習の日が来た語を2つまぜる。問題の形もまぜる | Rohrer & Taylor (2007). The shuffling of mathematics problems improves learning. *Instructional Science* 35 |
+| すぐ答え合わせ | 答えた直後に正しい形・意味・発音を出す | Hattie & Timperley (2007). The power of feedback. *Review of Educational Research* 77(1) |
+| よく使う語から | ★（大事さ）が多い語ほど先に・多く出る | Nation (2001). *Learning Vocabulary in Another Language*. Cambridge UP |
+| 声に出す | 🔊 で聞いて、まねして言う | Swain (1985). Communicative competence: some roles of comprehensible input and output |
+| わかる読み物（予定） | 少しだけむずかしい短い文を読む | Krashen (1982). *Principles and Practice in Second Language Acquisition* |
+
+コードは `app.js`（`GAP`・`reviewList`・`startUnit`・`TIPS`）。
