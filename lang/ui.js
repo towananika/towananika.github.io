@@ -216,3 +216,13 @@ Object.assign(window.LANG_UI.en, {
   'ならべかえ': 'Word order', '穴うめ': 'Fill the gap', 'つづり': 'Spelling', 'つづりを組み立てる': 'Build the spelling', 'まちがい探し': 'Find the mistake',
   '読む': 'Reading', '話す': 'Speaking', '語の部品': 'Word parts', '分けて当てる': 'Split and guess'
 });
+// 週の予定（いつでも / 時間を決める）・時間割・カレンダー・マイページ（2026-12-02）
+Object.assign(window.LANG_UI.en, {
+  '時間': 'Time', 'いつでも': 'Anytime', '時間を決める': 'Set a time', '決まった時間のほうが続く人に。カレンダーに入れられます。': 'For people who like a fixed time. You can add it to your calendar.',
+  'その日のうちなら、いつでも。': 'Any time that day.', 'きっかけ（任意）': 'Cue (optional)', 'いつでもどうぞ。': 'Any time.', 'カレンダーに入れる': 'Add to calendar',
+  'マイページ': 'My page', '名前（この端末だけ）': 'Name (this device only)', '学びたい言語': 'Languages I want to learn', '第1': '1st', '第2': '2nd', '第3': '3rd',
+  'もっとくわしく（任意）': 'More about me (optional)', 'いつまでに': 'Goal date',
+  '入れなくても学習は何も変わりません。ログインしている時だけ記録といっしょに保存し、名前なしの数として、新しい学科や教材を決めるのに使います。': 'You can skip this. It changes nothing in your lessons. If you log in, we save it with your record and use only anonymous totals to plan new courses.',
+  'くわしい情報を消す': 'Delete these details',
+  'クラウドに置くのは学習の記録と、マイページで選んだ項目だけです。名前やメールアドレスは保存しません。': 'We save only your study record and your My page choices online. Not your name or email.'
+});

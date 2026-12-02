@@ -49,6 +49,7 @@
         ['lxp', 'units', 'best', 'rush', 'grade', 'time'].forEach(k => { S[k] = max(S[k], r[k]); });
         ['qt', 'hr'].forEach(k => { if (r[k]) { S[k] = S[k] || {}; Object.entries(r[k]).forEach(([x, v]) => { if (!S[k][x] || v[1] > S[k][x][1]) S[k][x] = v; }); } });
         if (r.ret && (!S.ret || r.ret[1] > S.ret[1])) S.ret = r.ret;
+        if (r.me) S.me = Object.assign({}, r.me, S.me);
         if (r.log) { S.log = S.log || {}; Object.entries(r.log).forEach(([d, o]) => { S.log[d] = max(S.log[d], o); }); }
         const it = Object.assign({}, S.items);
         Object.entries(r.items || {}).forEach(([k, v]) => { const a = it[k]; if (!a || (v.last || '') > (a.last || '') || ((v.last || '') === (a.last || '') && (v.box || 0) > (a.box || 0))) it[k] = v; });
@@ -731,9 +732,12 @@
         <div class="plan">
           <p class="small">${t('学ぶ曜日')}</p>
           <div class="chipsrow">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button class="fchip ${plan.days.includes(d) ? 'on' : ''}" data-d="${d}">${wdName(d)}</button>`).join('')}</div>
-          <p class="small">${t('いつ？（きっかけ）')}</p>
-          <div class="chipsrow">${CUES.map(c => `<button class="fchip ${plan.cue === c ? 'on' : ''}" data-cue="${esc(c)}">${t(c)}</button>`).join('')}
-            <label class="fld in"><span>${t('時刻')}</span><input type="time" id="ptime" value="${esc(plan.time || '')}"></label></div>
+          <p class="small">${t('時間')}</p>
+          <div class="chipsrow"><button class="fchip ${plan.fixed ? '' : 'on'}" data-fix="0">${t('いつでも')}</button><button class="fchip ${plan.fixed ? 'on' : ''}" data-fix="1">${t('時間を決める')}</button>
+            ${plan.fixed ? `<label class="fld in"><span>${t('時刻')}</span><input type="time" id="ptime" value="${esc(plan.time || '21:00')}"></label>` : ''}</div>
+          <p class="small">${plan.fixed ? t('決まった時間のほうが続く人に。カレンダーに入れられます。') : t('その日のうちなら、いつでも。')}</p>
+          <p class="small">${t('きっかけ（任意）')}</p>
+          <div class="chipsrow">${CUES.map(c => `<button class="fchip ${plan.cue === c ? 'on' : ''}" data-cue="${esc(c)}">${t(c)}</button>`).join('')}</div>
           <p class="small">${t('1回')}</p>
           <div class="chipsrow">${[10, 15, 20, 30].map(m => `<button class="fchip ${plan.min === m ? 'on' : ''}" data-min="${m}">${t('{0} 分', m)}</button>`).join('')}</div>
           <p class="small">${t('学期：{0} → {1}（15週）', esc(dShort(dates.s)), esc(dShort(dates.e)))}</p>
@@ -764,6 +768,7 @@
       app.querySelectorAll('[data-d]').forEach(b => b.onclick = keep(() => { const d = +b.dataset.d; plan.days = plan.days.includes(d) ? plan.days.filter(x => x !== d) : plan.days.concat(d); }));
       app.querySelectorAll('[data-cue]').forEach(b => b.onclick = keep(() => { plan.cue = plan.cue === b.dataset.cue ? '' : b.dataset.cue; }));
       app.querySelectorAll('[data-min]').forEach(b => b.onclick = keep(() => { plan.min = +b.dataset.min; }));
+      app.querySelectorAll('[data-fix]').forEach(b => b.onclick = keep(() => { plan.fixed = b.dataset.fix === '1'; if (plan.fixed && !plan.time) plan.time = '21:00'; }));
       const pt = document.getElementById('ptime'); if (pt) pt.onchange = () => { plan.time = pt.value; };
       app.querySelectorAll('.fchip[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; const y = window.scrollY; paint(); window.scrollTo(0, y); });
       app.querySelectorAll('.regc').forEach(b => b.onclick = () => {
@@ -777,6 +782,7 @@
         r.terms[r.term] = [...sel].filter(([, v]) => v === 'cr').map(([id]) => id);
         r.audit = r.audit || {}; r.audit[r.term] = [...sel].filter(([, v]) => v === 'au').map(([id]) => id);
         r.tl[r.term] = tlCode(p);
+        if (!plan.fixed) plan.time = '';
         r.plan = plan.days.length ? plan : null;
         r.dates = r.dates || {}; if (!r.dates[r.term]) r.dates[r.term] = dates;
         save(); home();
@@ -1480,7 +1486,33 @@
   const WD_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const wdName = d => (uiLang() === 'ja' ? WD : WD_EN)[d];
   const CUES = ['朝起きたら', '電車に乗ったら', '昼休みに', '夜ごはんのあと', '寝る前に'];
-  const planText = pl => pl ? [1, 2, 3, 4, 5, 6, 0].filter(d => pl.days.includes(d)).map(wdName).join(' ') + (pl.cue ? ' · ' + t(pl.cue) : '') + (pl.time ? ' · ' + pl.time : '') + ' · ' + t('{0} 分', pl.min) : '';
+  const planText = pl => pl ? (pl.cue ? t(pl.cue) + ' · ' : '') + (pl.fixed && pl.time ? pl.time + ' · ' : '') + t('{0} 分', pl.min) : '';
+  // 時間割：申請した科目を、学ぶ曜日に順にわりあてる（時間はなし。その日のうちならいつでも）
+  function timetable(p, r) {
+    const ds = [1, 2, 3, 4, 5, 6, 0].filter(d => r.plan && r.plan.days.includes(d)), cur = r.closed[r.term] ? [] : (r.terms[r.term] || []), o = {};
+    if (!ds.length) return o;
+    cur.forEach((id, i) => { const d = ds[i % ds.length]; (o[d] = o[d] || []).push(id); });
+    return o;
+  }
+  // カレンダーに入れる（.ics）：学期の初日と最終日。時間を決めた人は、学ぶ曜日の授業も毎週の予定として
+  function icsFile(p, r) {
+    const d = (r.dates || {})[r.term]; if (!d) return '';
+    const ymd = x => x.replace(/-/g, ''), now = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', uid = (r.student ? r.student.id : 'tu') + '-' + r.term;
+    const ev = [];
+    const day = (dt, title, k) => ev.push(['BEGIN:VEVENT', `UID:${uid}-${k}@towana`, `DTSTAMP:${now}`, `DTSTART;VALUE=DATE:${ymd(dt)}`, `DTEND;VALUE=DATE:${ymd(shiftDay(dt, 1))}`, `SUMMARY:${title}`, 'END:VEVENT'].join('\r\n'));
+    day(d.s, 'Towana University: term starts', 's'); day(d.e, 'Towana University: term ends', 'e');
+    const pl = r.plan, tt = timetable(p, r);
+    if (pl && pl.fixed && pl.time) pl.days.forEach(wd => {
+      let first = d.s; for (let k = 0; k < 7; k++) { const [y, m, x] = first.split('-').map(Number); if (new Date(y, m - 1, x).getDay() === wd) break; first = shiftDay(first, 1); }
+      const hm = pl.time.replace(':', ''), codes = (tt[wd] || []).map(id => infoOf(p, id).code).join(', ');
+      ev.push(['BEGIN:VEVENT', `UID:${uid}-w${wd}@towana`, `DTSTAMP:${now}`, `DTSTART:${ymd(first)}T${hm}00`, `DURATION:PT${pl.min}M`, `RRULE:FREQ=WEEKLY;UNTIL=${ymd(d.e)}T235959`, `SUMMARY:English class${codes ? ': ' + codes : ''}`, 'URL:https://towananika.github.io/lang/', 'END:VEVENT'].join('\r\n'));
+    });
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Towana University//Lang//EN', 'CALSCALE:GREGORIAN'].concat(ev, ['END:VCALENDAR']).join('\r\n');
+  }
+  function saveIcs(p, r) {
+    const s2 = icsFile(p, r); if (!s2) return;
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s2], { type: 'text/calendar' })); a.download = 'towana-term.ics'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); } catch (e) { /* なし */ }
+  }
   function termWeek(r) {
     const d = (r.dates || {})[r.term]; if (!d) return null;
     return { w: Math.max(1, Math.min(15, Math.floor(dayDiff(d.s, today()) / 7) + 1)), s: d.s, e: d.e, over: today() > d.e };
@@ -1510,7 +1542,9 @@
     return us.length && us.filter(u => passed(p.id, u)).length / us.length + 0.25 < tw.w / 15;
   }
   function campusHome(p, unitCard, nu, rv) {
-    const r = regOf(p), ph = phase(p), e = earned(p), light = lightOn(p), wk = weekLog(), sto = storyInfo(p);
+    const r0 = regOf(p), tt0 = timetable(p, r0), todayIds = tt0[new Date().getDay()] || [];
+    for (const id of todayIds) { const u = infoOf(p, id).sj.units.find(u => unitOpen(u) && !passed(p.id, u)); if (u) { nu = u; break; } }   // 今日の科目を先に
+    const r = r0, ph = phase(p), e = earned(p), light = lightOn(p), wk = weekLog(), sto = storyInfo(p);
     const reg = !!(r.terms[r.term] && !r.closed[r.term]);
     if (reg) { r.dates = r.dates || {}; if (!r.dates[r.term]) r.dates[r.term] = { s: today(), e: shiftDay(today(), 104) }; }
     const tw = reg ? termWeek(r) : null;
@@ -1535,12 +1569,13 @@
     const menu = `<div class="menu" id="menu" hidden>
         <button class="mi" data-m="tr">📜 ${t('成績表')}</button>
         ${ph === 'study' || ph === 'ext' ? `<button class="mi" data-m="reg">🗓 ${t('科目と週の予定')}</button>` : ''}
-        <button class="mi" data-m="acct">👤 ${window.langSync && window.langSync.state.user ? t('アカウント') : t('ログイン')}</button>
+        <button class="mi" data-m="acct">👤 ${t('マイページ')}${window.langSync && window.langSync.state.user ? '' : ' · ' + t('ログイン')}</button>
         <button class="mi" data-m="rush">⚡ ${t('60秒ラッシュ')}</button>
         <button class="mi ${quiet() ? 'on' : ''}" data-m="quiet">🔇 ${t('今日は音なし')}${quiet() ? ' ✓' : ''}</button>
         <button class="mi ${S.slow ? 'on' : ''}" data-m="slow">🐢 ${t('ゆっくり読む')}${S.slow ? ' ✓' : ''}</button>
         ${!r.pledge ? `<button class="mi" data-m="id">🪪 ${t('学生証をもらう')}</button>` : ''}
         ${!Object.keys(r.closed).length ? `<button class="mi" data-m="retake" id="retake">↺ ${t('入学テストを受け直す')}</button>` : ''}
+        ${reg ? `<button class="mi" data-m="ics">📅 ${t('カレンダーに入れる')}</button>` : ''}
         ${reg ? `<button class="mi" data-m="end" id="endTerm">⏹ ${t('学期を終える')}</button>` : ''}
         ${aboutBox(p)}
       </div>`;
@@ -1565,7 +1600,8 @@
           <span class="nt">▶ ${esc(act[1])}</span>${act[2] ? `<span class="small">${esc(act[2])}</span>` : ''}</button>
         <div class="week">
           <p class="wh"><b>${light ? t('今週（軽いモード）') : t('今週')}</b><span class="small">${r.plan ? esc(planText(r.plan)) : `<button class="link" id="setPlan">${t('週の予定を決める')}</button>`}</span></p>
-          ${todayPlan && !studied ? `<p class="small today">${t('今日は授業の日。')}${r.plan.time ? ' ' + esc(r.plan.time) : ''}</p>` : ''}
+          ${r.plan && reg ? `<div class="ttg">${[1, 2, 3, 4, 5, 6, 0].map(d => { const ids = tt0[d] || [], now = d === new Date().getDay(); return `<div class="ttd ${now ? 'now' : ''} ${ids.length ? 'on' : ''}"><b>${wdName(d)}</b>${ids.map(id => `<span>${esc(infoOf(p, id).code.replace(/^(ENG|GEN) /, ''))}</span>`).join('')}</div>`; }).join('')}</div>` : ''}
+          ${todayPlan && !studied ? `<p class="small today">${t('今日は授業の日。')}${r.plan.fixed && r.plan.time ? ' ' + esc(r.plan.time) : ' ' + t('いつでもどうぞ。')}</p>` : ''}
           <ul>${items.map(([k, l, c, ok, off]) => `<li><button class="wk ${ok ? 'ok' : ''}" data-w="${k}" ${off ? 'disabled' : ''}><span class="chk">${ok ? '✓' : ''}</span><span class="wl">${l}</span><span class="cnt">${esc(c)}</span></button></li>`).join('')}</ul>
         </div>
         ${sto ? `<div class="storyc"><p class="k">📖 ${t('ストーリー')}</p>
@@ -1592,7 +1628,8 @@
       const m = b.dataset.m;
       if (m === 'tr') return transcript();
       if (m === 'reg') return regScreen('plan');
-      if (m === 'acct') return accountScreen();
+      if (m === 'acct') return myPage();
+      if (m === 'ics') return saveIcs(p, r);
       if (m === 'rush') return startRush();
       if (m === 'id') return letterScreen();
       if (m === 'quiet') { S.quiet = quiet() ? null : today(); save(); return home(); }
@@ -1608,13 +1645,6 @@
     app.querySelectorAll('[data-test]').forEach(b => b.onclick = () => startTest(b.dataset.test));
     app.querySelectorAll('details.level').forEach(d => d.addEventListener('toggle', () => { if (d.open) { S.openLv = S.openLv || {}; S.openLv[p.id] = d.dataset.lv; save(); } }));
     save();
-  }
-  // アカウント（ログイン）：メニューから。ログインしなくても学べる
-  function accountScreen() {
-    clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
-    app.innerHTML = `<section class="home acctp"><div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">${t('アカウント')}</b></div>${acctHtml()}</section>`;
-    document.getElementById('back').onclick = home;
-    bindAcct(); window.scrollTo(0, 0);
   }
   // 入学許可書：名前と、自分の言葉の約束に署名 → 学生証 → ログインのおすすめ → 受講申請（Cialdini のコミットメント・WOOP）
   const VOWKEY = 'towana-lang-vow';
@@ -1753,7 +1783,6 @@
     const learned = itemsOf(p).filter(it => (S.items[it.k] || {}).box >= 2).length;
     return { got, max: list.length * 3, learned, total: itemsOf(p).length };
   }
-  const BOAT = '<svg viewBox="0 0 40 32" width="40" height="32"><path d="M4 22h32l-5 7H9z" fill="#7a4a2a"/><path d="M19 3v18" stroke="#7a4a2a" stroke-width="2"/><path d="M20 4l12 15H20z" fill="#fffdf8"/><path d="M18 7L9 19h9z" fill="#f2b544"/></svg>';
   /* ---------- ログイン（sync.js）：だれでも。ログインしなくても遊べる ---------- */
   function acctHtml() {
     const ls = window.langSync, st = ls ? ls.state : { status: 'off' };
@@ -1769,7 +1798,7 @@
         <button class="back" id="mReset">${t('パスワードを忘れた')}</button>
       </details>
       <p class="small" id="acctMsg" aria-live="polite"></p>
-      <p class="small">${t('クラウドに置くのは学習の記録だけです。名前やメールアドレスは保存しません。')}</p></div>`;
+      <p class="small">${t('クラウドに置くのは学習の記録と、マイページで選んだ項目だけです。名前やメールアドレスは保存しません。')}</p></div>`;
   }
   function bindAcct() {
     const ls = window.langSync; if (!ls) return;
@@ -1784,56 +1813,86 @@
     if ($('mReset')) $('mReset').onclick = run(async () => { await ls.mailReset(mail()); msg(t('パスワードを決め直すメールを送りました。')); });
   }
   document.addEventListener('lang-user', () => { if (!R) { const a = app.querySelector('.acct'); if (a) { a.outerHTML = acctHtml(); bindAcct(); } } });
+  /* 言語えらび：シンプルに、大きなタイルで1タップ（2026-12-02 ひびき「Duolingo みたいに」）。いま開いているのは英語学科だけ。
+     ほかは準備中で「学びたい」を押せる（ログインした人の記録に入り、次に開く学科を決める参考に。名前なしの数だけ） */
+  const LANGS = [['en', '🇺🇸', '英語', 'English'], ['zh', '🇨🇳', '中国語', 'Chinese'], ['ja', '🇯🇵', '日本語', 'Japanese'], ['ko', '🇰🇷', '韓国語', 'Korean'],
+    ['es', '🇪🇸', 'スペイン語', 'Spanish'], ['fr', '🇫🇷', 'フランス語', 'French'], ['de', '🇩🇪', 'ドイツ語', 'German'], ['vi', '🇻🇳', 'ベトナム語', 'Vietnamese'],
+    ['th', '🇹🇭', 'タイ語', 'Thai'], ['id', '🇮🇩', 'インドネシア語', 'Indonesian'], ['pt', '🇧🇷', 'ポルトガル語', 'Portuguese'], ['it', '🇮🇹', 'イタリア語', 'Italian'], ['ar', '🇸🇦', 'アラビア語', 'Arabic'], ['ru', '🇷🇺', 'ロシア語', 'Russian']];
+  const lname = id => { const x = LANGS.find(l => l[0] === id); return x ? (uiLang() === 'ja' ? x[2] : x[3]) : id; };
+  const me = () => (S.me = S.me || {});
   function chart() {
     clearInterval(timer); R = null; view = 'chart'; focus(false); paintHead();
-    const packs = Object.values(PACKS), cap = level(S.xp), a = lvStart(cap), b = lvStart(cap + 1), st = streak();
-    const cur = isleOf(pack());
-    const route = packs.filter(p => !p.unofficial).map((p, i) => { const is = isleOf(p); return (i ? 'L' : 'M') + (is.x * 3.6) + ' ' + (is.y * 3); }).join(' ');
+    const en = PACKS.en, st = streak(), want = me().want || [];
+    const enLine = en && isUni(en) && S.reg && S.reg.en && S.reg.en.term ? termName(en) : 'とわな大学 英語学科';
+    const soon = LANGS.filter(l => l[0] !== 'en');
     app.innerHTML = `
-      <section class="chart">
-        <div class="stat">
-          <div class="streak ${S.days.includes(today()) ? 'lit' : ''}"><span class="lantern" aria-hidden="true"></span><b>${st}</b><small>日つづけて</small><small>1日休んでもOK</small></div>
-          <div class="lv">
-            <p><b>船長 Lv ${cap}</b> ${title(cap)} <small>${S.xp} XP</small></p>
-            <div class="xpbar"><span style="width:${Math.round((S.xp - a) / (b - a) * 100)}%"></span></div>
-            <p class="small">すべての島の XP の合計</p>
-          </div>
-        </div>
-        <p class="promise"><b>2年で、ゼロから B2 へ。</b>英語で考えて、自分で学び続けられる力を。</p>
-        <h1 class="chart-h">ことばの海図</h1>
-        <p class="chart-sub">行きたい島をタップ。</p>
-        <div class="sea" id="sea">
-          <svg class="waves" viewBox="0 0 360 300" preserveAspectRatio="none" aria-hidden="true">
-            <defs><pattern id="wv" width="48" height="26" patternUnits="userSpaceOnUse"><path d="M0 13 q12 -7 24 0 t24 0" fill="none" stroke="currentColor" stroke-width="1.3"/></pattern></defs>
-            <rect class="wvrect" x="-48" y="0" width="456" height="300" fill="url(#wv)"/>
-            <path d="${route}" class="route" fill="none"/>
-          </svg>
-          <span class="compass" aria-hidden="true">N<i></i></span>
-          ${packs.map(p => {
-            const is = isleOf(p), s2 = packStats(p), lv = level(lxpOf(p.id));
-            return `<button class="isle ${p.unofficial ? 'fog' : ''} ${p.id === S.lang ? 'here' : ''}" data-l="${p.id}" style="left:${is.x}%;top:${is.y}%;--h:${is.hue}" aria-label="${esc(p.name)}（${esc(is.title)}）Lv ${lv}">
-              <span class="land"><span class="imark">${esc(is.mark)}</span>${s2.got ? '<span class="beacon"></span>' : ''}</span>
-              <span class="iname">${esc(p.name)}${p.unofficial ? '<small class="unoff">非公式</small>' : ''}</span>
-              <span class="imeta">Lv ${lv} · ★${s2.got}/${s2.max}</span>
-            </button>`;
-          }).join('')}
-          <span class="boat" id="boat" style="left:${cur.x}%;top:${cur.y}%" aria-hidden="true">${BOAT}</span>
-        </div>
+      <section class="pickl">
+        <h1 class="chart-h">何を学ぶ？</h1>
+        <p class="chart-sub">タップするだけで始まります。</p>
+        ${en ? `<button class="ltile main" data-l="en"><span class="flag" aria-hidden="true">🇺🇸</span><span class="ln"><b>英語</b><small>${esc(enLine)}</small></span><span class="lgo">▶</span></button>` : ''}
+        ${st ? `<p class="small streakl">🔥 ${st}日つづけて（1日休んでもOK）</p>` : ''}
+        <h2 class="group">準備中の学科</h2>
+        <p class="small">学びたい言語を押してください。次に開く学科を決める参考にします。</p>
+        <div class="lgrid">${soon.map(([id, f, ja]) => `<button class="ltile sm ${want.includes(id) ? 'on' : ''}" data-want="${id}" aria-pressed="${want.includes(id) ? 'true' : 'false'}"><span class="flag" aria-hidden="true">${f}</span><b>${ja}</b><small>${want.includes(id) ? '✓ 学びたい' : '学びたい'}</small></button>`).join('')}</div>
+        <p class="small tries">${PACKS.zh ? `<button class="link" data-l="zh">中国語をためす（作りかけ）</button>` : ''}${PACKS.nen ? ` · <button class="link" data-l="nen">新英語（非公式の実験）</button>` : ''}</p>
         ${acctHtml()}
       </section>`;
     app.querySelectorAll('[data-l]').forEach(el => el.onclick = () => sail(el.dataset.l));
+    app.querySelectorAll('[data-want]').forEach(el => el.onclick = () => { const w = me().want = me().want || [], id = el.dataset.want; me().want = w.includes(id) ? w.filter(x => x !== id) : w.concat(id); save(); const y = window.scrollY; chart(); window.scrollTo(0, y); });
     bindAcct();
     save();
   }
-  function sail(id) {
-    const boat = document.getElementById('boat'), is = isleOf(PACKS[id]), same = id === S.lang;
-    S.lang = id; save();
-    let still = false; try { still = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* なし */ }
-    if (!boat || still || same) { home(); window.scrollTo(0, 0); return; }
-    boat.classList.add('go'); boat.style.left = is.x + '%'; boat.style.top = is.y + '%';
-    tone([392, 523, 659], 0.12);
-    setTimeout(() => { home(); window.scrollTo(0, 0); }, 800);
+  function sail(id) { S.lang = id; save(); tone([392, 523, 659], 0.1); home(); window.scrollTo(0, 0); }
+  /* マイページ（Home のメニューから）：名前・学生番号・ログイン・第1〜3学習言語。
+     くわしい情報は「もっとくわしく（任意）」の中だけ。入れなくても何も変わらない。統計は名前なしの数だけ。いつでも消せる */
+  const OPT = [
+    ['age', ['年代', 'Age'], [['u18', '〜17', 'Under 18'], ['18', '18〜24', '18–24'], ['25', '25〜34', '25–34'], ['35', '35〜44', '35–44'], ['45', '45〜54', '45–54'], ['55', '55〜', '55+']]],
+    ['region', ['住んでいる地域', 'Where you live'], [['jp', '日本', 'Japan'], ['kr', '韓国', 'Korea'], ['cn', '中国', 'China'], ['tw', '台湾', 'Taiwan'], ['sea', '東南アジア', 'Southeast Asia'], ['asia', 'ほかのアジア', 'Other Asia'], ['am', 'アメリカ大陸', 'Americas'], ['eu', 'ヨーロッパ', 'Europe'], ['oth', 'そのほか', 'Other']]],
+    ['native', ['母語', 'First language'], 'LANGS'],
+    ['job', ['いまの仕事', 'Work'], [['st', '学生', 'Student'], ['of', '会社員', 'Office worker'], ['se', '自営業', 'Self-employed'], ['ho', '家事', 'Homemaker'], ['js', '仕事を探している', 'Looking for work'], ['re', '退職', 'Retired'], ['oth', 'そのほか', 'Other']]],
+    ['hours', ['1週間に学べる時間', 'Study time a week'], [['h1', '1時間未満', 'Under 1 h'], ['h2', '1〜2時間', '1–2 h'], ['h3', '3〜5時間', '3–5 h'], ['h5', '5時間以上', '5 h+']]],
+    ['before', ['これまでの勉強', 'Before this'], [['no', 'ほとんどなし', 'Almost none'], ['sc', '学校だけ', 'Only at school'], ['self', '自分でも少し', 'Some on my own'], ['ab', '海外に住んだ', 'Lived abroad']]]
+  ];
+  const MULTI = [
+    ['why', ['学ぶ目的', 'Why you learn'], [['work', '仕事', 'Work'], ['travel', '旅行', 'Travel'], ['exam', '試験', 'Exams'], ['study', '留学', 'Study abroad'], ['move', '移住', 'Moving abroad'], ['fun', '趣味', 'For fun'], ['people', '友だち・家族', 'Friends & family']]],
+    ['likes', ['好きな教材', 'What you like to read'], [['story', '物語・マンガ', 'Stories & manga'], ['news', 'ニュース', 'News'], ['biz', 'ビジネス', 'Business'], ['trip', '旅行の会話', 'Travel talk'], ['film', '映画・ドラマ', 'Movies & TV'], ['sci', '科学', 'Science']]]
+  ];
+  const L2 = x => uiLang() === 'ja' ? x[0] : x[1];
+  const L3 = x => uiLang() === 'ja' ? x[1] : x[2];
+  function myPage() {
+    clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
+    const p = pack(), r = isUni(p) ? regOf(p) : {}, m = me(), langs = m.langs || [], o = m.opt || {};
+    const sel = (id, list, v) => `<select id="${id}"><option value="">—</option>${list.map(([k, a, b]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${esc(uiLang() === 'ja' ? a : b)}</option>`).join('')}</select>`;
+    const langList = LANGS.map(([id, , ja, en]) => [id, ja, en]);
+    app.innerHTML = `
+      <section class="home acctp mypage">
+        <div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">${t('マイページ')}</b></div>
+        <div class="campus idc">${LOGO}<div class="cinfo"><p class="uni">${t('とわな大学')}</p>
+          <p class="term"><b>${esc(myName() || t('学生'))}</b>${r.student ? ` <span class="sid">${esc(r.student.id)}</span>` : ''}</p>
+          <label class="fld"><span>${t('名前（この端末だけ）')}</span><input id="myName" maxlength="30" value="${esc(myName())}"></label></div></div>
+        <h2 class="group">${t('学びたい言語')}</h2>
+        <div class="langsel">${[0, 1, 2].map(i => `<label class="fld"><span>${t(['第1', '第2', '第3'][i])}</span>${sel('lang' + i, langList, langs[i] || (i === 0 ? 'en' : ''))}</label>`).join('')}</div>
+        ${acctHtml()}
+        <details class="more"><summary>${t('もっとくわしく（任意）')}</summary>
+          <p class="small">${t('入れなくても学習は何も変わりません。ログインしている時だけ記録といっしょに保存し、名前なしの数として、新しい学科や教材を決めるのに使います。')}</p>
+          <div class="optgrid">${OPT.map(([k, lab, list]) => `<label class="fld"><span>${esc(L2(lab))}</span>${sel('o_' + k, list === 'LANGS' ? langList : list, o[k])}</label>`).join('')}
+            <label class="fld"><span>${t('いつまでに')}</span><input type="month" id="o_goal" value="${esc(o.goal || '')}"></label></div>
+          ${MULTI.map(([k, lab, list]) => `<p class="small"><b>${esc(L2(lab))}</b></p><div class="chipsrow">${list.map(x => `<button class="fchip ${(o[k] || []).includes(x[0]) ? 'on' : ''}" data-mk="${k}" data-mv="${x[0]}">${esc(L3(x))}</button>`).join('')}</div>`).join('')}
+          <p><button class="back" id="delOpt">${t('くわしい情報を消す')}</button></p>
+        </details>
+      </section>`;
+    const $ = id => document.getElementById(id);
+    $('back').onclick = home;
+    $('myName').onchange = e => { setName(e.target.value.trim()); };
+    [0, 1, 2].forEach(i => { $('lang' + i).onchange = () => { m.langs = [0, 1, 2].map(k => $('lang' + k).value).filter(Boolean); save(); }; });
+    const setO = (k, v) => { m.opt = m.opt || {}; if (v === '' || (Array.isArray(v) && !v.length)) delete m.opt[k]; else m.opt[k] = v; save(); };
+    OPT.forEach(([k]) => { $('o_' + k).onchange = e => setO(k, e.target.value); });
+    $('o_goal').onchange = e => setO('goal', e.target.value);
+    app.querySelectorAll('[data-mk]').forEach(b => b.onclick = () => { const k = b.dataset.mk, v = b.dataset.mv, cur = (m.opt && m.opt[k]) || []; setO(k, cur.includes(v) ? cur.filter(x => x !== v) : cur.concat(v)); b.classList.toggle('on'); });
+    $('delOpt').onclick = () => { delete m.opt; save(); myPage(); app.querySelector('details.more').open = true; };
+    bindAcct(); window.scrollTo(0, 0);
   }
+
 
   /* ---------- キーボード ---------- */
   document.addEventListener('keydown', e => {
