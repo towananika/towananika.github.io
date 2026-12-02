@@ -147,7 +147,7 @@
     <div class="steps" style="margin-bottom:10px">
       <div><i>1</i><span><b>毎日の積立は3割だけ続ける</b><small>上の「毎日の積立」の3割を毎日。習慣と「買えなかった」の後悔をふせぐ</small></span></div>
       <div><i>2</i><span><b>残り7割はドルで待機</b><small>ドル預金か、超短期の米国債ETF（SGOV）に置く。待つ間も利息がつく</small></span></div>
-      <div><i>3</i><span><b>最高値から −20%・−30%・−40% で3回に分けて買う</b><small>その会社の待機分を、1回ごとに3分の1ずつ。買ったら✓</small></span></div>
+      <div><i>3</i><span><b>最高値から −20%・−30%・−40% で3回に分けて買う</b><small>その会社の待機分を、1回ごとに3分の1ずつ。買ったら✓。買う前に<a href="stocks.html" style="color:inherit">買い時の点数</a>で「会社の値打ちが落ちたのか、ただ売られただけか」を確かめる</small></span></div>
     </div>
     <div class="dp h"><span style="text-align:left">会社</span><span style="text-align:right">いま</span><span>−20%</span><span>−30%</span><span>−40%</span></div>
     <div id="diplist"></div>
@@ -163,6 +163,13 @@
       <div><b>毎月同じ額</b><small>高い時は少し、安い時は多く買える</small></div>
       <div><b>長く持つ</b><small>10年以上。下がっても売らない</small></div>
     </div>
+  </div>
+
+  <div class="card" id="compound">
+    <h2>複利：時間がいちばんの味方</h2>
+    <p class="note" style="margin:0 0 8px">バフェットは60年で年平均19.7%。1965年の100ドルが400万ドルを超えた。すごいのは率より、<b style="color:var(--text)">60年やめなかったこと</b>。</p>
+    <div class="vs" id="cpv" style="grid-template-columns:repeat(3,1fr)"></div>
+    <p class="note" id="cpn"></p>
   </div>
 
   <div class="card">
@@ -209,8 +216,14 @@
   </div>
 
   <div class="card">
-    <h2>バフェットの考え</h2>
-    <p style="margin:0;font-size:14px">世界でいちばん有名な投資家。ふつうの人には「安いS&amp;P500のインデックスを持ち続ける」ことを勧め、家族のためにも「90%をS&amp;P500、10%を短い国債」と書いた。ビットコインには否定的。</p>
+    <h2>バフェットの教え</h2>
+    <p style="margin:0 0 10px;font-size:14px">1930〜2026年、96歳まで生きた世界でいちばん有名な投資家。ふつうの人には「安いS&amp;P500のインデックスを持ち続ける」ことを勧め、家族のためにも「90%をS&amp;P500、10%を短い国債」と書いた。ビットコインには否定的。</p>
+    <div class="steps">
+      <div><i>1</i><span><b>買った値段にこだわらない</b><small>11歳で38ドルの株を買い、27ドルに下がってはらはら。40ドルに戻ってすぐ売ったら、その後202ドルに。小さな利益で急いで売らない</small></span></div>
+      <div><i>2</i><span><b>本当の値打ちより安く買い、長く持つ</b><small>先生のグレアムから。下がった時こそ、値打ちを見て買う → <a href="#dip" style="color:inherit">下落買い</a></small></span></div>
+      <div><i>3</i><span><b>質素に暮らして、差を投資へ</b><small>1958年に3万1500ドルで買った家に、ずっと住んだ。朝ごはんはマクドナルド</small></span></div>
+      <div><i>4</i><span><b>親切も複利で増える</b><small>財産の99%以上を寄付。最後の手紙に「チャーリーと私が買ったどんなものより高い利回りで」 → <a href="../money/assets.html#grow" style="color:inherit">関係への投資</a></small></span></div>
+    </div>
     <q>みんなが欲ばる時はこわがり、みんながこわがる時は欲ばれ。</q>
   </div>
 
@@ -368,7 +381,21 @@
     var FX = 1330;
     fetch("../../tool/rates.json").then(function (r) { return r.json(); }).then(function (j) { if (j.rates.USD.base) { FX = j.rates.USD.base; draw(); } }).catch(function () {});
     window.addEventListener("storage", draw);
-    window.hbPf = draw; draw();
+    window.hbPf = function () { draw(); cp(); }; window.hbPf();
+    // 複利：響資産の投資の分（預金以外）を元手に、毎月の額を足して、選んだ型の年平均で増やす
+    function cp() {
+      var A = {}, B = {}; try { A = JSON.parse(localStorage.getItem("hibiki-assets-v1")) || {}; } catch (e) {}
+      try { B = JSON.parse(localStorage.getItem("hibiki-budget-v1")) || {}; } catch (e) {}
+      var p0 = sum((A.items || []).filter(function (x) { return x.cat !== "cash" && x.cat !== "safe"; }), function (x) { return x.shares > 0 ? x.shares * (+x.price || 0) : (+x.amt || 0); });
+      var mo = +$("pfm").value || Math.max(0, sum(B.income || [], function (x) { return +x.amt || 0; }) - sum(B.expense || [], function (x) { return +x.amt || 0; }));
+      var rate = [7.8, 8.8, 9.6, 10.3][r], g = rate / 100, has = p0 > 0 || mo > 0;
+      $("cpv").innerHTML = [10, 20, 30].map(function (n) {
+        var f = Math.pow(1 + g, n), v = has ? p0 * f + mo * 12 * (f - 1) / g : 100 * f, put = has ? p0 + mo * 12 * n : 100;
+        return '<div style="background:' + (n === 10 ? "var(--sage-soft)" : "var(--wood-soft)") + '"><small>' + n + '年後</small><b style="font-size:19px">' + (has ? "₩" + (v >= 1e8 ? (v / 1e8).toFixed(1) + "億" : man(v)) : Math.round(v) + "万") + '</b><small>入れた額の<br>' + (v / put).toFixed(1) + '倍</small></div>';
+      }).join("");
+      $("cpn").textContent = (has ? "10年後が目標の「自由の日」。元手は響資産の預金以外（₩" + man(p0) + "）、毎月₩" + man(mo) + "を足し続けた場合。" : "100万ウォンを1回入れた場合。響資産と毎月の額を入れると、自分の数字になります。") +
+        "年" + rate + "%は上の型（" + ["守り", "ふつう", "攻め", "上位10社"][r] + "）の歴史の平均で、約束ではない。物価の分は引いていない（引くと年3%ほど低い）。";
+    }
   })();
   // 下落買い：最高値からの下がり方（2026-12-01終値。開いた時に最新の値で上書き）
   (function () {
@@ -396,7 +423,7 @@
         if (any) { when = "いまの値段"; draw(); }
       }).catch(function () {});
   })();
-  var KEY = "hibiki-invest-v1", R = ["3年以内に使うお金は株に入れない", "毎月同じ日に、同じ額を買う", "暴落しても売らない", "年に1回だけ配分を戻す", "ビットコインは全体の5%まで", "ニュースで売り買いしない"];
+  var KEY = "hibiki-invest-v1", R = ["3年以内に使うお金は株に入れない", "毎月同じ日に、同じ額を買う", "暴落しても売らない", "年に1回だけ配分を戻す", "ビットコインは全体の5%まで", "ニュースで売り買いしない", "買った値段にこだわらない", "少し上がっても売らない（売るのは理由が変わった時だけ）"];
   var S = {}; try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
   $("rules").innerHTML = R.map(function (r, i) { return '<label class="rule"><input type="checkbox" data-i="' + i + '"' + (S[i] ? " checked" : "") + '>' + r + '</label>'; }).join("");
   $("rules").addEventListener("change", function (e) {
