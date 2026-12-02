@@ -235,6 +235,9 @@
           u.list.forEach(([w, m, ex, star, en]) => out.push({ k: p.id + '|g|' + w, kind: 'g', unit: u.id, w, m, ex, star, en, say: ex }));
         } else if (u.kind === 'build') {
           u.list.forEach(([w, parts, gloss, m, star, glossEn, def]) => out.push({ k: p.id + '|d|' + w, kind: 'd', unit: u.id, w, parts, gloss, m, star, glossEn, def, say: w }));
+        } else if (u.kind === 'grammar') {
+          // 文法：[正しい文, よくあるまちがい, 大事な語, 大事さ, 穴うめの選択肢]（ルールは英語の例文で。訳はなし）
+          u.items.forEach(([s, bad, f, star, opts]) => out.push({ k: p.id + '|x|' + s, kind: 'x', unit: u.id, s, bad, f, star, opts: opts || u.set, ruleT: u.ruleT, say: s }));
         }
       });
       // 文の中のつづりまちがい探し（つづりの島でまぜる）
@@ -335,8 +338,35 @@
     return w.slice(0, 3);
   }
 
+  // 文法の問い：正しい文をえらぶ・穴うめ・まちがいの語をタップ・聞いてならべる
+  const reFocus = f => new RegExp('(^|[^A-Za-z\'])' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z\'])');
+  const capLike = (o, f) => f[0] === f[0].toUpperCase() ? o[0].toUpperCase() + o.slice(1) : o[0].toLowerCase() + o.slice(1);
+  function gramQ(it, hard) {
+    const ws = it.s.split(' '), bw = it.bad.split(' ');
+    const diff = ws.length === bw.length ? ws.map((w, i) => w !== bw[i] ? i : -1).filter(i => i >= 0) : [];
+    const voice = canSpeakNow();
+    const ty = hard ? (diff.length === 1 ? 'gfix' : 'gpick')
+      : pickT(['gpick', 'gfill', diff.length === 1 && 'gfix', voice && ws.length <= 8 && 'order'].filter(Boolean));
+    const base = { hint: '', rule: it.ruleT };
+    if (ty === 'order') return Object.assign({ it, type: 'order', label: t('聞いてならべる'), prompt: '🔊', answer: it.s, chips: shuffle(ws.slice()), say: it.say, auto: true, listenPrompt: true }, base);
+    if (ty === 'gfix') {
+      const i = diff[0];
+      return Object.assign({ it, type: 'gfix', label: t('まちがいを直す'), prompt: 'One word is wrong.', sub: t('まちがっている語をタップ'), words: bw, answer: i, fix: ws[i], say: it.s }, base);
+    }
+    const alts = it.opts.map(o => capLike(o, it.f)).filter(o => o !== it.f);
+    if (ty === 'gfill') {
+      const m = it.s.match(reFocus(it.f));
+      if (m) {
+        const at = m.index + m[1].length, blanked = it.s.slice(0, at) + '＿＿＿' + it.s.slice(at + it.f.length);
+        return choice(it, 'gfill', t('文法の穴うめ'), blanked, '', it.f, alts, Object.assign({ say: it.say }, base));
+      }
+    }
+    const third = alts.map(o => it.s.replace(reFocus(it.f), (x, pre) => pre + o)).filter(x => x !== it.s && x !== it.bad);
+    return choice(it, 'gpick', t('正しい文は？'), '', '', it.s, [it.bad].concat(third.slice(0, 1)), Object.assign({ say: it.say }, base));
+  }
   function makeQ(it, hard) {
     const p = pack();
+    if (it.kind === 'x') return gramQ(it, hard);
     if (it.kind === 'c') return choice(it, 'read', t('本文の内容は？'), it.q, '', it.a, it.bad, { passage: true });
     if (it.kind === 'l') {
       if (hard || Math.random() < 0.5) return choice(it, 'lhear', t('この音のつづりは？'), it.m, '', it.w, distract(it, 'w', 3, ['l']), { say: it.say, sayBtn: true });
@@ -484,7 +514,9 @@
     qs.push(Object.assign(makeQ(boss, true), { boss: true }));
     // はじめて会う語は、問題の前に「見て・聞いて・知る」カードで紹介してから（2026-12-02 ひびき）
     const fresh = pool.filter(it => !S.items[it.k] && ['w', 'p', 'g', 'd', 'r', 'l'].includes(it.kind)).slice(0, 8);
-    begin({ mode: 'unit', unit: u, qs, intro: fresh.length ? fresh : null });
+    // 文法の島は、毎回まずルールのカード（例文で見る → すぐ使う）
+    const rule = u.kind === 'grammar' ? [{ kind: 'rule', u, say: u.rule.map(l => l.replace(/\*/g, '')).join(' ') }] : null;
+    begin({ mode: 'unit', unit: u, qs, intro: rule || (fresh.length ? fresh : null) });
   }
   // 段階の認定テスト（飛び級）：その段階の全部の島から15問。80% 以上で段階の単位をまとめて認定
   function startTest(levelId) {
@@ -578,7 +610,7 @@
   const areaDone = (p, a) => sjInfo(p).some(x => x.sj.area === a && hasCr(p, x.sj));
   const degreeMet = (d, e, p = pack()) => e.req >= d.req && e.maj >= d.maj && e.gen >= d.gen && e.total >= d.total
     && coreOf(p, d).every(x => hasCr(p, x.sj)) && areasOf(p, d).every(a => areaDone(p, a));
-  function skillOfSj(sj) { const k = new Set((sj.units || []).map(u => u.kind)); return k.has('story') ? 'listen' : k.has('read') ? 'read' : k.has('spell') ? 'sent' : 'vocab'; }
+  function skillOfSj(sj) { const k = new Set((sj.units || []).map(u => u.kind)); return k.has('story') ? 'listen' : k.has('read') ? 'read' : k.has('spell') || k.has('grammar') ? 'sent' : 'vocab'; }
   const weakOf = sk => Object.keys(sk || {}).filter(k => sk[k][1] && sk[k][0] / sk[k][1] < 0.8);
   // 受講申請のおすすめ6科目：必須が先（今の学期 → 前の学期の残り → 次の学期）、のこりを選択科目で。F は取り直しを先に。テストで弱い分野の科目を少し上に
   function regChoices(p) { return sjInfo(p).filter(x => !x.sj.soon && x.sj.units && !['T', 'C', 'A'].includes(sjState(p, x.sj))); }
@@ -621,7 +653,7 @@
   const listenQ = it => choice(it, 'listen', t('聞いてえらぶ'), '🔊', '', it.w, distract(it, 'w', 3), { say: it.say, auto: true });
   function examQs(p, pool, plan) {   // plan: [[skill, n]]。音声がない端末は「聞く」を語彙にかえる
     const voice = canSpeakNow(), used = new Set(), qs = [];
-    const src = { vocab: pool.filter(it => it.kind === 'w'), sent: pool.filter(it => it.kind === 's'), read: pool.filter(it => it.kind === 'c'), listen: pool.filter(it => it.kind === 'w') };
+    const src = { vocab: pool.filter(it => it.kind === 'w'), sent: pool.filter(it => it.kind === 's' || it.kind === 'x'), read: pool.filter(it => it.kind === 'c'), listen: pool.filter(it => it.kind === 'w') };
     const make = { vocab: it => makeQ(it, false), sent: it => makeQ(it, true), read: it => readQ(p, it), listen: listenQ };
     plan.forEach(([sk, n]) => {
       if (sk === 'listen' && !voice) sk = 'vocab';
@@ -917,6 +949,7 @@
     if (it.kind === 'd') return `<p class="iword">${esc(it.w)}</p><p class="ipy">${esc(it.parts.join(' + '))}（${esc(it.glossEn || it.gloss)}）</p>${it.def ? `<p class="idef">${esc(it.def)}</p>` : ''}`;
     if (it.kind === 'r') return `<p class="ipy">${esc(it.old)}</p><p class="iword newsp">${esc(it.w)}</p>`;
     if (it.kind === 'l') return `<p class="iword letter">${esc(it.w)}</p><p class="idef">${esc(it.m)}</p><p class="iex">${esc(it.ex)}</p>`;
+    if (it.kind === 'rule') return `<p class="rtitle">${esc(nm(it.u))}</p><ul class="rulex">${it.u.rule.map(l => `<li>${esc(l).replace(/\*([^*]+)\*/g, '<b>$1</b>')}</li>`).join('')}</ul><p class="rulet">${esc(it.u.ruleT)}</p>`;
     return '';
   }
   function introScreen() {
@@ -926,9 +959,9 @@
     app.innerHTML = `
       <section class="play intro">
         <div class="bar"><button class="quit" id="quit" aria-label="${t('やめる')}">✕</button>
-          <div class="lamps">${list.map((_, k) => `<span class="lamp ${k < i ? 'lit' : ''} ${k === i ? 'now' : ''}"></span>`).join('')}</div><span class="combo">${t('新しいことば')}</span></div>
+          <div class="lamps">${list.map((_, k) => `<span class="lamp ${k < i ? 'lit' : ''} ${k === i ? 'now' : ''}"></span>`).join('')}</div><span class="combo">${it.kind === 'rule' ? t('ルール') : t('新しいことば')}</span></div>
         <div class="qcard icard">
-          <p class="qlabel">${t('まず覚える')} · ${i + 1} / ${list.length}${jp ? `<button class="hintb" id="hintb" type="button">${t('ヒント')}</button>` : ''}</p>
+          <p class="qlabel">${it.kind === 'rule' ? t('まず例を見る') : t('まず覚える') + ' · ' + (i + 1) + ' / ' + list.length}${jp ? `<button class="hintb" id="hintb" type="button">${t('ヒント')}</button>` : ''}</p>
           ${introCard(it)}
           ${canSpeakNow() && it.say ? `<p><button class="say huge" id="isay" aria-label="${t('読み上げ')}">🔊</button></p>` : ''}
           <p class="hinttext" id="hinttext" hidden></p>
@@ -959,7 +992,7 @@
         <button class="go" id="check" disabled>${t('こたえる')}</button>`;
     } else if (q.type === 'speak') {
       body = `<p class="heard" id="heard" aria-live="polite"></p><button class="go big" id="mic">${t('🎤 話す')}</button><button class="back skipsp" id="skipSpeak">${t('今は話せない')}</button>`;
-    } else if (q.type === 'find') {
+    } else if (q.type === 'find' || q.type === 'gfix') {
       body = `<p class="sent">${q.words.map((w, i) => `<button class="word" data-w="${i}">${esc(w)}</button>`).join(' ')}</p>`;
     }
     const sayHere = canSpeakNow() && (q.sayBtn || q.type === 'tiles');
@@ -1053,6 +1086,7 @@
     if (it.kind === 'g') return `<b class="letter">${esc(it.w)}</b> = ${esc(it.en || (enOnly() ? '' : it.m))} <small>（e.g. ${esc(it.ex)}）</small> ${it.en ? jp : ''}`;
     if (it.kind === 'd') return `<b>${esc(it.w)}</b> = ${esc(it.parts.join(' + '))}（${esc(it.glossEn || it.gloss)}）<br>${esc(it.def || (enOnly() ? '' : it.m))} ${it.def ? jp : ''}`;
     if (it.kind === 'c') return `${esc(it.q)}<br><b>${esc(it.a)}</b>`;
+    if (it.kind === 'x') return `<b>${esc(it.s)}</b><br><small class="rulel">${t('ルール')}: ${esc(it.ruleT)}</small>`;
     if (it.kind === 'l') return `<b class="letter">${esc(it.w)}</b> = ${esc(it.m)}　<small>${t('例：')}${esc(it.ex)}</small>`;
     if (it.kind === 'r') return `${esc(it.old)} → <b class="newsp">${esc(it.w)}</b><br><small>${esc(it.m)}</small>`;
     return `<b>${esc(q.words[q.answer])}</b> → <b>${esc(q.fix)}</b><br>${esc(it.s)}`;
@@ -1069,7 +1103,8 @@
     else if (d) m = `${esc(v)} → <b>${esc(d.w)}</b>`;
     else if (g) m = g.w === v ? `<b>${esc(v)}</b> = ${esc(g.en || g.def || '')}` : `${esc(v)} → <b>${esc(g.w)}</b>`;
     else if (['spell', 'pick'].includes(q.type)) m = `<s>${esc(v)}</s> ${t('は、つづりがちがいます。')}`;
-    else if (q.type === 'fill') m = `<b>${esc(v)}</b> ${t('は、この文に合いません。')}`;
+    else if (q.type === 'fill' || q.type === 'gfill') m = `<b>${esc(v)}</b> ${t('は、この文に合いません。')}`;
+    else if (q.type === 'gpick') m = `<s>${esc(v)}</s>`;
     return m ? `<p class="why">${t('あなたの答え：')}${m}</p>` : '';
   }
   function answer(ok, btn) {
@@ -1376,7 +1411,7 @@
       <table class="tr">${coreOf(p, d).length ? row(t('コア科目'), coreOf(p, d).filter(x => hasCr(p, x.sj)).length, coreOf(p, d).length) : ''}${areasOf(p, d).length ? row(t('教養の分野'), areasOf(p, d).filter(a => areaDone(p, a)).length, areasOf(p, d).length) : ''}${row(t('専攻必須'), e.req, d.req)}${row(t('専攻選択'), e.maj, d.maj)}${row(t('教養'), e.gen, d.gen)}${any ? row(t('どの分野でも'), Math.max(0, e.total - Math.min(e.req, d.req) - Math.min(e.maj, d.maj) - Math.min(e.gen, d.gen)), any) : ''}${row(t('合計'), e.total, d.total)}</table></div>`;
   }
   // わたしの学び方（成績表の中）：答えの記録だけから。データが少ない間は「まだ」と出す
-  const TYPES = { pic: '絵 → 語', hearpic: '聞いて絵', listen: '聞きとり', def: '説明 → 語', wdef: '語 → 説明', order: 'ならべかえ', fill: '穴うめ', spell: 'つづり', tiles: 'つづりを組み立てる', find: 'まちがい探し', read: '読む', speak: '話す', grev: '語の部品', gmean: '語の部品', guess: '分けて当てる' };
+  const TYPES = { pic: '絵 → 語', hearpic: '聞いて絵', listen: '聞きとり', def: '説明 → 語', wdef: '語 → 説明', order: 'ならべかえ', fill: '穴うめ', spell: 'つづり', tiles: 'つづりを組み立てる', find: 'まちがい探し', gpick: '正しい文', gfill: '文法の穴うめ', gfix: 'まちがいを直す', read: '読む', speak: '話す', grev: '語の部品', gmean: '語の部品', guess: '分けて当てる' };
   const SLOTS = [['朝', [5, 11]], ['昼', [12, 17]], ['夜', [18, 22]], ['深夜', [23, 4]]];
   function profileHtml() {
     const rows = {}; Object.entries(S.qt || {}).forEach(([k, a]) => { const n = TYPES[k] || k; const o = rows[n] = rows[n] || [0, 0]; o[0] += a[0]; o[1] += a[1]; });
