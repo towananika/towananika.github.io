@@ -82,6 +82,12 @@
   .pick3 { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:6px; text-align:center; margin-top:8px; }
   .pick3 div { background:var(--sage-soft); border-radius:12px; padding:8px 4px; } .pick3 b { display:block; font-size:13px; }
   .pick3 em { font-style:normal; font-size:18px; font-weight:800; color:var(--sage); font-variant-numeric:tabular-nums; } .pick3 small { display:block; font-size:11px; color:var(--muted); }
+  .dp { display:grid; grid-template-columns:1fr 3.2em repeat(3,2.6em); gap:4px; align-items:center; padding:7px 0; border-top:1px solid var(--border); font-size:13px; }
+  .dp.h { border-top:0; font-size:11px; color:var(--muted); padding:0 0 2px; } .dp.h span { text-align:center; }
+  .dp .d { font-weight:800; text-align:right; font-variant-numeric:tabular-nums; }
+  .dp label { display:grid; place-items:center; border-radius:8px; height:26px; background:var(--bg); cursor:pointer; }
+  .dp label.go { background:var(--sage-soft); outline:2px solid var(--sage); } .dp label.done { background:var(--sage); }
+  .dp input { width:16px; height:16px; margin:0; accent-color:var(--wood); }
 </style>
 </head>
 <body>
@@ -133,6 +139,19 @@
       <input id="pfm" type="number" min="0" step="10000" inputmode="numeric" placeholder="家計から自動" style="flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text)"> ウォン</label>
     <div id="pfd"></div>
     <p class="note" id="pfdn"></p>
+  </div>
+
+  <div class="card" id="dip">
+    <h2>下がるのを待って買い集める</h2>
+    <div class="steps" style="margin-bottom:10px">
+      <div><i>1</i><span><b>毎日の積立は3割だけ続ける</b><small>上の「毎日の積立」の3割を毎日。習慣と「買えなかった」の後悔をふせぐ</small></span></div>
+      <div><i>2</i><span><b>残り7割はドルで待機</b><small>ドル預金か、超短期の米国債ETF（SGOV）に置く。待つ間も利息がつく</small></span></div>
+      <div><i>3</i><span><b>最高値から −20%・−30%・−40% で3回に分けて買う</b><small>その会社の待機分を、1回ごとに3分の1ずつ。買ったら✓</small></span></div>
+    </div>
+    <div class="dp h"><span style="text-align:left">会社</span><span style="text-align:right">いま</span><span>−20%</span><span>−30%</span><span>−40%</span></div>
+    <div id="diplist"></div>
+    <p class="note" id="dipnote"></p>
+    <p class="warn">待ちすぎに注意。下がらないまま上がり続けることもある。1年たっても待機分が残っていたら、毎月少しずつ買って使い切る。</p>
   </div>
 
   <div class="card">
@@ -346,6 +365,32 @@
     fetch("../../tool/rates.json").then(function (r) { return r.json(); }).then(function (j) { if (j.rates.USD.base) { FX = j.rates.USD.base; draw(); } }).catch(function () {});
     window.addEventListener("storage", draw);
     window.hbPf = draw; draw();
+  })();
+  // 下落買い：最高値からの下がり方（2026-12-01終値。開いた時に最新の値で上書き）
+  (function () {
+    var DK = "hibiki-invest-dip-v1", L = [20, 30, 40], C = {};
+    try { C = JSON.parse(localStorage.getItem(DK)) || {}; } catch (e) {}
+    var D = [["エヌビディア", "NVDA", -35.6], ["アルファベット", "GOOGL", -26.6], ["マイクロソフト", "MSFT", -15.0], ["アマゾン", "AMZN", -8.6], ["ブロードコム", "AVGO", -30.9],
+             ["アップル", "AAPL", -2.7], ["メタ", "META", -16.9], ["イーライリリー", "LLY", -6.7], ["テスラ", "TSLA", -14.9]], when = "2026年12月1日の終値";
+    function draw() {
+      var go = 0;
+      $("diplist").innerHTML = D.map(function (d) {
+        return '<div class="dp"><span>' + d[0] + '</span><span class="d" style="color:' + (d[2] <= -20 ? "var(--sage)" : "var(--muted)") + '">' + Math.round(d[2]) + '%</span>' +
+          L.map(function (l) {
+            var k = d[1] + l, on = !!C[k], reach = d[2] <= -l; if (reach && !on) go++;
+            return '<label class="' + (on ? "done" : reach ? "go" : "") + '"><input type="checkbox" data-k="' + k + '"' + (on ? " checked" : "") + ' aria-label="' + d[0] + ' −' + l + '%で買った"></label>';
+          }).join("") + '</div>';
+      }).join("");
+      $("dipnote").textContent = when + "の最高値（1年）からの下がり方。緑の枠は、もう買いラインに来ていてまだ✓がないもの" + (go ? "（いま " + go + " か所）。" : "。");
+    }
+    $("diplist").addEventListener("change", function (e) { var k = e.target.dataset.k; if (!k) return; C[k] = e.target.checked; try { localStorage.setItem(DK, JSON.stringify(C)); } catch (x) {} draw(); });
+    draw();
+    fetch("https://hibiki-sync.jaykim-can.workers.dev/price?s=" + D.map(function (d) { return d[1].replace(".", "-"); }).join(","))
+      .then(function (r) { return r.json(); }).then(function (q) {
+        var any = false;
+        D.forEach(function (d) { var x = q[d[1]]; if (x && x.price && x.high) { d[2] = (x.price / x.high - 1) * 100; any = true; } });
+        if (any) { when = "いまの値段"; draw(); }
+      }).catch(function () {});
   })();
   var KEY = "hibiki-invest-v1", R = ["3年以内に使うお金は株に入れない", "毎月同じ日に、同じ額を買う", "暴落しても売らない", "年に1回だけ配分を戻す", "ビットコインは全体の5%まで", "ニュースで売り買いしない"];
   var S = {}; try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
