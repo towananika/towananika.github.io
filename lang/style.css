@@ -50,9 +50,9 @@ button:disabled { cursor: default; }
   display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line);
 }
 .brand { font-weight: 700; text-decoration: none; color: inherit; }
-.here { color: var(--muted); font-size: 14px; }
+.here { color: var(--muted); font-size: 14px; margin-right: auto; }
 .here::before { content: "/"; margin-right: 10px; opacity: .5; }
-.sound { margin-left: auto; background: none; border: 1px solid var(--line); border-radius: 10px; width: 40px; height: 36px; }
+.sound { background: none; border: 1px solid var(--line); border-radius: 10px; width: 40px; height: 36px; }
 main { max-width: 640px; margin: auto; padding: 16px 16px 120px; }
 .nojs { max-width: 640px; margin: 24px auto; padding: 0 16px; }
 
@@ -451,3 +451,108 @@ details.level.rec { border-color: var(--lamp); }
 .story .cta .row { display: flex; gap: 8px; max-width: 608px; margin: 0 auto; }
 .story .cta .row .go { flex: 1; }
 .nw { white-space: nowrap; }
+
+/* ---------- とわな大学（仮の名前・色・ロゴ。2026-12-02）：象徴色は赤・緑・青の3つ。重なった光の色（黄・シアン・マゼンタ・白）はロゴの中だけ。
+   画面は青を主に、あとは無彩色。赤・緑は意味（まちがい・正解）にだけ使う ---------- */
+:root {
+  --rgb-r: #d93636; --rgb-g: #1f9a46; --rgb-b: #2f63e0;
+  --rgb-stripe: linear-gradient(90deg, var(--rgb-r) 0 33.3%, var(--rgb-g) 33.3% 66.6%, var(--rgb-b) 66.6% 100%);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --rgb-r: #ff6b6b; --rgb-g: #4fd97a; --rgb-b: #7aa2ff; }
+}
+.logo { width: 44px; height: 44px; border-radius: 11px; flex: none; display: block; }
+.campus {
+  position: relative; overflow: hidden; display: flex; gap: 12px; align-items: center; margin: 0 0 12px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 14px 12px; box-shadow: var(--shadow);
+}
+.campus::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--rgb-stripe); }
+.campus p { margin: 0; }
+.cinfo { flex: 1; min-width: 0; }
+.uni { font-size: 12px; color: var(--muted); letter-spacing: .03em; }
+.campus .dept { font-size: 14px; font-weight: 700; }
+.term b { font-size: 18px; }
+.tag.deg { margin-left: 8px; color: var(--rgb-b); background: var(--sea-soft); }
+.subj { flex-wrap: wrap; row-gap: 4px; }
+.subj .tags { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-left: auto; }
+.subj .tags .cr { margin-left: 0; }
+.code { font: 700 12px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); letter-spacing: .02em; white-space: nowrap; }
+.tag.c-req { color: #fff; background: var(--rgb-b); }
+.tag.c-maj { color: var(--rgb-b); background: transparent; box-shadow: inset 0 0 0 1px var(--rgb-b); }
+.tag.c-gen, .tag.cefr { color: var(--muted); background: var(--sea-soft); }
+.tag.hon { color: var(--ink); background: transparent; box-shadow: inset 0 0 0 1px var(--ink); }
+.tag.f { color: var(--ng); background: var(--ng-soft); }
+.cr.st-C, .cr.st-T { color: var(--ok); background: var(--ok-soft); }
+.cr.st-IP { color: var(--rgb-b); }
+.cr.st-F { color: var(--ng); background: var(--ng-soft); }
+details.catalog { margin-top: 24px; }
+details.catalog > summary { cursor: pointer; font-size: 16px; }
+details.catalog > summary small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+.xfer { border: 1px solid var(--line); margin-top: 12px; }
+.xfer::before { content: ""; display: block; height: 4px; margin: -14px -14px 0; border-radius: 16px 16px 0 0; background: var(--rgb-stripe); }
+#endTerm.sure { border-color: var(--ng); color: var(--ng); }
+
+/* 学位・成績表 */
+.degree { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
+.degree.got { border-color: var(--ok); }
+.degree p { margin: 0 0 6px; }
+.degree small { color: var(--muted); }
+.meter { display: block; width: 90px; height: 8px; border-radius: 99px; background: var(--sea-soft); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--rgb-b); }
+tr.got .meter i { background: var(--ok); }
+table.tr.skills td:last-child { font-weight: 700; color: var(--ng); }
+table.tr.skills tr.got td:last-child { color: var(--ok); }
+table.grades .th td, table.grades .th th { font-size: 11px; font-weight: 700; color: var(--muted); }
+table.grades th { white-space: normal; }
+table.grades .ct { font-size: 12px; }
+.nums dd.sm { font-size: 14px; line-height: 1.3; padding: 4px 2px 0; }
+
+/* 入学テストのページ：シンプルに */
+.admit { position: relative; text-align: center; padding: 28px 4px 40px; display: grid; gap: 14px; justify-items: center; }
+.admit > #toChart { position: absolute; left: 0; top: 0; width: 40px; height: 40px; padding: 0; font-size: 18px; }
+.admit::before { content: ""; width: 88px; height: 88px; border-radius: 22px; background: url(logo.svg) center / cover; box-shadow: var(--shadow); }
+.admit .dept { margin: 0; font-size: 14px; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
+.admit h1 { margin: -6px 0 0; font-size: 30px; letter-spacing: .04em; }
+.admit .lead { margin: 0; font-size: 16px; max-width: 30em; }
+.facts { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 8px; width: 100%; max-width: 480px; text-align: left; }
+.facts li { display: grid; gap: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; border-left: 4px solid var(--rgb-b); }
+.facts span { font-size: 13px; color: var(--muted); }
+.admit .promise { max-width: 480px; width: 100%; margin: 0; text-align: left; }
+.admit .go.big { width: 100%; max-width: 480px; min-height: 56px; font-size: 19px; }
+
+/* 受講申請 */
+.reglist { display: grid; gap: 8px; }
+.regsj { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; cursor: pointer; }
+.regsj:has(input:checked) { border-color: var(--rgb-b); box-shadow: inset 3px 0 0 var(--rgb-b); }
+.regsj:has(input:disabled) { opacity: .5; cursor: default; }
+.regsj input { width: 20px; height: 20px; flex: none; accent-color: var(--rgb-b); }
+.regsj .rs { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.regsj .tags { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.regsj .cr { margin-left: 0; }
+.reg .total { position: sticky; top: 0; z-index: 2; background: var(--paper); padding: 6px 0; margin: 8px 0 0; }
+
+/* ---------- 広い画面（PC）：基本はウェブ。広さを使う ---------- */
+@media (min-width: 960px) {
+  .top { max-width: 1120px; padding: 0 32px; }
+  main { max-width: 1120px; padding: 24px 32px 120px; }
+  /* ホーム：左に状態（固定）、右に科目 */
+  .home.split { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 0 32px; align-items: start; }
+  .home.split .side { position: sticky; top: 16px; }
+  .home.split .mainc > :first-child { margin-top: 0; }
+  .units { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .reglist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 問題・結果・ストーリー・入学テスト・成績表は読みやすい幅で中央に */
+  .play, .result, .story, .intro, .admit, .reg, .transcript { max-width: 760px; margin-inline: auto; }
+  .play { min-height: auto; }
+  .qcard { padding: 28px 32px; }
+  .cta .go { max-width: 480px; }
+  /* 海図：左に海、右に船長と約束とログイン */
+  .chart { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 0 32px; align-items: start; }
+  .chart > .chart-h { grid-column: 1; grid-row: 1; margin-top: 0; }
+  .chart > .chart-sub { grid-column: 1; grid-row: 2; }
+  .chart > .sea { grid-column: 1; grid-row: 3 / span 3; }
+  .chart > .stat { grid-column: 2; grid-row: 1 / span 2; }
+  .chart > .promise { grid-column: 2; grid-row: 3; margin-top: 12px; }
+  .chart > .acct { grid-column: 2; grid-row: 4; margin-top: 0; }
+}
+.admit #year1 { border: 0; background: none; color: var(--muted); text-decoration: underline; font-weight: 600; }
