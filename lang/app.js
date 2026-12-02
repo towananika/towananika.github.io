@@ -501,7 +501,10 @@
     } else {
       // 1つの島が10語より少なくても10問にする（2回目は別の形で出る）
       // まぜる練習：ほかの島で復習の日が来た語を2つまぜる
-      const mixIn = reviewList().filter(it => it.unit !== id && it.kind !== 'e').slice(0, 2);
+      // 同じテーマのほかの島で会った語・文をまぜる（語がくり返し出る：らせん型カリキュラム）
+      const peers = isUni(pack()) ? themeUnitsOf(pack(), id).filter(x => x !== id) : [];
+      const fromTheme = shuffle(all.filter(it => peers.includes(it.unit) && S.items[it.k] && ['w', 's', 'x'].includes(it.kind))).slice(0, 2);
+      const mixIn = fromTheme.concat(reviewList().filter(it => it.unit !== id && it.kind !== 'e' && !fromTheme.includes(it))).slice(0, 2);
       const picked = weightedPick(pool, ROUND - 1 - mixIn.length).concat(mixIn);
       while (picked.length < ROUND - 1) picked.push(pick(pool));
       qs = picked.map(it => makeQ(it));
@@ -571,6 +574,16 @@
     return 'study';
   }
   const curSem = p => phase(p) === 'ext' ? 4 : Math.min(regOf(p).term || 1, 8);
+  /* 週のテーマ（2026-12-02 ひびき「つながったカリキュラム」）：学期の科目が同じテーマと語を共有する。level.weeks [{ theme, icon, units }]。
+     いまのテーマ＝申請した科目の島がまだ残っている最初のテーマ（カレンダーではなく進み具合で） */
+  const lvNow = p => curriculum(p).find(l => semNo(l) === curSem(p));
+  function themeUnitsOf(p, uid) { const lv = lvNow(p), w = lv && (lv.weeks || []).find(w => w.units.includes(uid)); return w ? w.units : []; }
+  function themeNow(p) {
+    const lv = lvNow(p), r = regOf(p); if (!lv || !lv.weeks) return null;
+    const reg = new Set(r.terms[r.term] || []), mine = u => { const sj = subjectOf(p, u); return sj && reg.has(sj.id); };
+    const ws = lv.weeks.map((w, i) => { const us = w.units.map(id => (unitById(id) || {}).u).filter(u => u && mine(u)); return { w, i, us, left: us.filter(u => !passed(p.id, u)) }; }).filter(x => x.us.length);
+    const now = ws.find(x => x.left.length); return now ? Object.assign(now, { n: ws.length, k: ws.indexOf(now) + 1 }) : null;
+  }
   const tlCode = p => { const r = regOf(p); return phase(p) === 'ext' ? 'ext2' : r.term > 8 ? 'ext4' : 'S' + r.term; };
   const tlName = (p, c) => c === '0' ? t('これまでの記録') : c === 'ext2' ? t('2年 延長学期') : c === 'ext4' ? t('4年 延長学期') : nm(curriculum(p).find(l => l.id === c) || { title: c });
   function termName(p) {
@@ -1610,6 +1623,7 @@
   function campusHome(p, unitCard, nu, rv) {
     const r0 = regOf(p), tt0 = timetable(p, r0), todayIds = tt0[new Date().getDay()] || [];
     for (const id of todayIds) { const u = infoOf(p, id).sj.units.find(u => unitOpen(u) && !passed(p.id, u)); if (u) { nu = u; break; } }   // 今日の科目を先に
+    const th = themeNow(p), thU = th && th.left.find(u => unitOpen(u)); if (thU) nu = thU;   // いまのテーマの島をいちばん先に
     const r = r0, ph = phase(p), e = earned(p), light = lightOn(p), wk = weekLog(), sto = storyInfo(p);
     const reg = !!(r.terms[r.term] && !r.closed[r.term]);
     if (reg) { r.dates = r.dates || {}; if (!r.dates[r.term]) r.dates[r.term] = { s: today(), e: shiftDay(today(), 104) }; }
@@ -1664,6 +1678,8 @@
         </div></div>
         <button class="nextc" id="go"><span class="k">${act[0] === 'unit' ? t('次の授業') : act[0] === 'rv' ? t('今日はこれ') : t('次にやること')}</span>
           <span class="nt">▶ ${esc(act[1])}</span>${act[2] ? `<span class="small">${esc(act[2])}</span>` : ''}</button>
+        ${th && !light ? `<div class="themec"><p class="k">${t('いまのテーマ')} · ${th.k} / ${th.n}</p><p class="tn">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))}</p>
+          <div class="tus">${th.us.map(u => `<button class="tu ${passed(p.id, u) ? 'ok' : ''}" data-tu="${esc(u.id)}" ${unitOpen(u) ? '' : 'disabled'}><span aria-hidden="true">${passed(p.id, u) ? '✓' : esc(u.icon || '•')}</span> ${esc(nm(u))}</button>`).join('')}</div></div>` : ''}
         <div class="week">
           <p class="wh"><b>${light ? t('今週（軽いモード）') : t('今週')}</b><span class="small">${r.plan ? esc(planText(r.plan)) : `<button class="link" id="setPlan">${t('週の予定を決める')}</button>`}</span></p>
           ${r.plan && reg ? `<div class="ttg">${[1, 2, 3, 4, 5, 6, 0].map(d => { const ids = tt0[d] || [], now = d === new Date().getDay(); return `<div class="ttd ${now ? 'now' : ''} ${ids.length ? 'on' : ''}"><b>${wdName(d)}</b>${ids.map(id => `<span>${esc(infoOf(p, id).code.replace(/^(ENG|GEN) /, ''))}</span>`).join('')}</div>`; }).join('')}</div>` : ''}
@@ -1686,6 +1702,7 @@
       : k === 'unit' ? startUnit(nu.id) : k === 'story' ? (sto && sto.open ? startUnit(sto.nx.id) : sto && sto.last ? startUnit(sto.last.id) : null) : null;
     $('go').onclick = () => run(act[0]);
     app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => run(b.dataset.w));
+    app.querySelectorAll('[data-tu]').forEach(b => b.onclick = () => startUnit(b.dataset.tu));
     if ($('setPlan')) $('setPlan').onclick = () => regScreen('plan');
     $('toChart').onclick = chart;
     const mb = $('menuB'), mn = $('menu');

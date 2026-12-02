@@ -38,7 +38,16 @@
     { id: 'ba', title: '学士（英語）', titleT: 'Bachelor of Arts in English', after: 8, total: 96, req: 48, maj: 24, gen: 15, core: ['w101', 'a1r', 'b1ge', 'sp201', 'c2w', 'g1'], areas: ['arts', 'society', 'science', 'culture'] }
   ],
   levels: [
-    { id: 'S1', title: '1年 秋学期', titleT: 'Freshman · Fall', cefr: 'A1', life: '旅行のあいさつ・買い物ができる', lifeT: 'greet people and shop when you travel', can: '身のまわりのものや、ごく簡単な文がわかる', canT: 'understand everyday things and very simple sentences', subjects: [
+    { id: 'S1', title: '1年 秋学期', titleT: 'Freshman · Fall', cefr: 'A1', life: '旅行のあいさつ・買い物ができる', lifeT: 'greet people and shop when you travel', can: '身のまわりのものや、ごく簡単な文がわかる', canT: 'understand everyday things and very simple sentences',
+      // 週のテーマ：科目をこえて同じテーマ・同じ語で学ぶ（語彙・文法・書く・読む・ストーリーがつながる）。科目の中の順番は守る
+      weeks: [
+        { theme: 'こんにちは、シアトル', themeT: 'Hello, Seattle', icon: '👋', units: ['ep1', 'g1be', 'wcap'] },
+        { theme: '食べものとカフェ', themeT: 'Food and the cafe', icon: '☕', units: ['a1food', 'g1art', 'wpunc'] },
+        { theme: 'わたしのもの、わたしの毎日', themeT: 'My things, my day', icon: '👜', units: ['a1life', 'g1pres', 'ep2', 'cr1'] },
+        { theme: '好きなこと', themeT: 'What I like', icon: '🎨', units: ['g1neg', 'wjoin', 'cr2'] },
+        { theme: '時間と予定', themeT: 'Time and plans', icon: '🕖', units: ['a1time', 'g1can', 'ep3', 'word'] },
+        { theme: '新しい家', themeT: 'A new home', icon: '🏠', units: ['g1there', 'cr3', 'sp0'] }
+      ], subjects: [
       { id: 'a1v', title: '基礎語彙 I', titleT: 'Core vocabulary I', credits: 3, cat: 'req', units: [
         { id: 'a1food', title: '食べもの', titleT: 'Food', icon: '🍎', kind: 'vocab', scene: { titleT: 'At the cafe', title: 'At the cafe', icon: '☕', lines: [['C', 'Good morning! What can I get you?'], ['M', 'A coffee, please. And some bread.'], ['C', 'Sure. Milk in your coffee?'], ['M', 'Yes, please. Can I have some water too?'], ['C', 'Of course. Here you go. Have a nice day!']] },
           words: [

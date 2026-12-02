@@ -717,3 +717,12 @@ details.more[open] { display: grid; gap: 10px; }
 .lgh { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .ltile.sm small.pl { color: var(--ink, inherit); opacity: .75; }
 .ltile.sm.on small.pl { color: inherit; font-weight: 400; }
+
+/* 週のテーマ（科目をこえてつながる） */
+.themec { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.themec .k { margin: 0; font-size: 12px; color: var(--muted); font-weight: 700; }
+.themec .tn { margin: 2px 0 8px; font-size: 19px; font-weight: 800; }
+.tus { display: flex; flex-wrap: wrap; gap: 6px; }
+.tu { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; }
+.tu.ok { border-color: var(--rgb-g); color: var(--rgb-g); }
+.tu:disabled { opacity: .45; cursor: default; }
