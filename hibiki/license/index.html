@@ -47,6 +47,8 @@
   .sum .t { border-top:1px solid var(--border); padding-top:6px; font-weight:700; }
   .note { color:var(--muted); font-size:12px; margin:10px 0 0; }
   .src { font-size:11px; color:var(--muted); } .src a { color:var(--muted); }
+  .got { border-color:var(--sage); } .got .ex-h i { background:var(--sage-soft); color:var(--sage); }
+  .due { font-size:13px; background:var(--red-soft); border-radius:10px; padding:8px 10px; margin:0 0 6px; } .due b { color:var(--red); }
   .foot { text-align:center; } .foot button { border:0; background:none; color:var(--muted); font-size:12px; text-decoration:underline; cursor:pointer; }
 </style>
 </head>
@@ -63,6 +65,19 @@
     <p id="pct"></p>
   </div>
 
+  <div class="card got">
+    <h2>取得済み</h2>
+    <div class="ex-h"><i>✓</i><div><b>AFPK</b><small>試験に合格（認証の申請はまだ）</small></div><em>合格</em></div>
+    <div class="facts">
+      <div><small>試験</small><b>2024/11/23</b></div>
+      <div><small>合格発表</small><b>2024/12/13</b></div>
+      <div><small>申請の期限</small><b>2027/11/22</b></div>
+    </div>
+    <p class="due" id="afpk-due"></p>
+    <p class="mat">合格しただけでは「AFPK」と名乗れない。韓国財務設計協会に認証を申請し、倫理の誓約をすませて承認されると使える。合格から3年以内に申請しないと合格が無効になる。もう一度受け直す必要はない。</p>
+    <label class="chk" id="afpk-chk"><input type="checkbox" data-id="afpk"><span>認証を申請した</span><small>期限まで</small></label>
+  </div>
+
   <div class="card">
     <h2>道のり</h2>
     <div class="road" id="road"></div>
@@ -74,8 +89,6 @@
   <div class="card">
     <h2>あとで（いまはしない）</h2>
     <div class="later">
-      <div><b>AFPK</b>　<small>1〜2か月・66,000ウォン</small>
-        <p>一度取っているので再取得は楽。金融の仕事へ行くと決めたら。2027年は 3/20・8/21・11/20（申込は約4週間前から2週間）。</p></div>
       <div><b>公認仲介士</b>　<small>半年〜1年・1次2次同時 28,000ウォン（2026年）</small>
         <p>家選びには役立つが、時間が大きい。2027年から申込は8月第1週、試験は10月最後の土曜（10/30の見込み）。</p></div>
     </div>
@@ -94,7 +107,7 @@
     <p class="note">講座の予算は講座だけに使う。資格は本1冊と無料の過去問で十分。</p>
   </div>
 
-  <p class="src">日程は12月1日に確認。JPT：<a href="https://www.jpt.co.kr/receipt/examSchList.php">JPT公式の日程表</a>・<a href="https://www.kdpress.co.kr/news/articleView.html?idxno=209796">2027年の年間日程（YBM発表）</a>。受験料51,000ウォンは2023年3月からの額（申込画面で確かめる）。ADsP・SQLD：2027年の公式日程はまだ出ていない。例年の形は<a href="https://www.passevery.com/adsp-2027/">過去3年の日程まとめ</a>から。正式な日程は<a href="https://www.dataq.or.kr/">データ資格検定</a>の告知で。AFPK：<a href="https://www.tomatopass.com/examplan/ExamList.do">受験サイトの日程表</a>・<a href="https://www.ifpk.org/">韓国財務設計協会</a>。公認仲介士：<a href="https://www.kairnews.com/news/510414">2027年からの日程の決まり（報道）</a>・<a href="https://www.q-net.or.kr/">Q-Net</a>。</p>
+  <p class="src">日程は12月1日に確認。JPT：<a href="https://www.jpt.co.kr/receipt/examSchList.php">JPT公式の日程表</a>・<a href="https://www.kdpress.co.kr/news/articleView.html?idxno=209796">2027年の年間日程（YBM発表）</a>。受験料51,000ウォンは2023年3月からの額（申込画面で確かめる）。ADsP・SQLD：2027年の公式日程はまだ出ていない。例年の形は<a href="https://www.passevery.com/adsp-2027/">過去3年の日程まとめ</a>から。正式な日程は<a href="https://www.dataq.or.kr/">データ資格検定</a>の告知で。AFPK：合格確認書（2026年12月2日発行）と<a href="https://www.ifpk.org/">韓国財務設計協会</a>。期限は合格日から3年として計算（正確な日は申請画面で確かめる）。公認仲介士：<a href="https://www.kairnews.com/news/510414">2027年からの日程の決まり（報道）</a>・<a href="https://www.q-net.or.kr/">Q-Net</a>。</p>
   <div class="foot"><button id="reset">チェックを全部はずす</button></div>
 </main>
 <script>
@@ -127,6 +140,10 @@ var $ = function (id) { return document.getElementById(id); };
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function left(d) { return Math.ceil((new Date(d + "T00:00:00+09:00").getTime() - Date.now()) / 864e5); }
 function draw() {
+  var al = left("2027-11-22"), ad = $("afpk-chk");
+  ad.className = "chk" + (S.afpk ? " on" : ""); ad.firstChild.checked = !!S.afpk;
+  $("afpk-due").innerHTML = S.afpk ? "<b>申請ずみ</b>。承認されたら名刺や「私について」に書ける。" :
+    al > 0 ? "申請の期限まで<b>あと" + al + "日</b>。早めに申請しておけば、あとは何もしなくていい。" : "<b>期限を過ぎました</b>。協会に確かめる。";
   var all = [], doneN = 0;
   STEPS.forEach(function (s) { s.tasks.forEach(function (t) { all.push([s, t]); if (S[t[0]]) doneN++; }); });
   // 次の一手：自動化の最初の1つを先に、あとは JPT → ADsP → SQLD の順
@@ -149,6 +166,10 @@ function draw() {
       s.tasks.map(function (t) { return '<label class="chk' + (S[t[0]] ? " on" : "") + '"><input type="checkbox" data-id="' + t[0] + '"' + (S[t[0]] ? " checked" : "") + '><span>' + t[1] + '</span><small>' + t[2] + '</small></label>'; }).join("") + '</div>';
   }).join("");
 }
+$("afpk-chk").addEventListener("change", function (e) {
+  if (e.target.checked) S.afpk = 1; else delete S.afpk;
+  save(); draw();
+});
 $("steps").addEventListener("change", function (e) {
   var id = e.target.dataset.id; if (!id) return;
   if (e.target.checked) S[id] = 1; else delete S[id];
