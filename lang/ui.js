@@ -70,7 +70,7 @@ window.LANG_UI = {
     'あなたは{0}年生。{0}年生の科目がおすすめですが、どの学年の科目も受けられます。': 'You are in Year {0}. Year {0} subjects are recommended, but you can take any subject.',
     '{0}年生から始めます。それより前の学年の単位は認定しました。': 'You start in Year {0}. Credits for the earlier years have been granted.',
     'A1 にまだ届いていません。1年生から始めます。': 'Not at A1 yet. You start in Year 1.', '{0}年生に進級！': 'Promoted to Year {0}!',
-    '入学テストを受け直す': 'Retake the entrance test', '新しいことば': 'New words', 'まず覚える': 'Learn first', '問題へ': 'Start the questions', 'よくある間違い': 'Common mistake', '声に出して言う': 'Say it out loud', '🎤 話す': '🎤 Speak', '今は話せない': 'Can’t speak now', '聞き取り中…': 'Listening…', '聞こえた：': 'I heard: ', '聞き取れませんでした。もう一度どうぞ': 'I didn’t catch that. Try again.', '語彙と文で見た目安です。': 'This is a rough guide based on words and sentences.'
+    '入学テストを受け直す': 'Retake the entrance test', '新しいことば': 'New words', 'まず覚える': 'Learn first', '問題へ': 'Start the questions', 'よくある間違い': 'Common mistake', '声に出して言う': 'Say it out loud', 'ゆっくり': 'Slower', '1回目：聞くだけ（字は見ないで）': 'Round 1: just listen (no text)', '2回目：読みながら聞く（線の語はタップ）': 'Round 2: listen and read (tap underlined words)', '3回目：まねして言う（シャドーイング）': 'Round 3: repeat after them (shadowing)', '会話を見る': 'Show the conversation', '🎤 話す': '🎤 Speak', '今は話せない': 'Can’t speak now', '聞き取り中…': 'Listening…', '聞こえた：': 'I heard: ', '聞き取れませんでした。もう一度どうぞ': 'I didn’t catch that. Try again.', '語彙と文で見た目安です。': 'This is a rough guide based on words and sentences.'
   },
   zh: {
     '言語学習': '语言学习', '日本語で表示': '用日语显示', '効果音オン': '音效开', '効果音オフ': '音效关',
@@ -99,6 +99,6 @@ window.LANG_UI = {
     'この端末には{0}の読み上げ音声が入っていないので、聞く問題はお休みしています。端末の設定（テキスト読み上げ）で音声を足すと出るようになります。': '这台设备没有{0}语音，所以暂时没有听力题。在设备的文字转语音设置里添加语音就会出现。',
     '中国語': '中文', '英語': '英语',
     '1ラウンド10問・約3分。最後の1問は XP 2倍。正解した語も、1日・2日・4日…と間をあけて復習に戻ってきます。': '一轮 10 题，约 3 分钟。最后一题 XP 翻倍。答对的词也会隔 1、2、4…天回来复习。',
-    '復習 {0}問': '复习 {0} 题', 'つづき：': '继续：', '新しいことば': '新词', 'まず覚える': '先学一学', '問題へ': '开始做题', 'よくある間違い': '常见错误', '声に出して言う': '说出来', '🎤 話す': '🎤 说', '今は話せない': '现在不方便说', '聞き取り中…': '正在听…', '聞こえた：': '听到：', '聞き取れませんでした。もう一度どうぞ': '没听清，请再说一次。'
+    '復習 {0}問': '复习 {0} 题', 'つづき：': '继续：', '新しいことば': '新词', 'まず覚える': '先学一学', '問題へ': '开始做题', 'よくある間違い': '常见错误', '声に出して言う': '说出来', 'ゆっくり': '慢一点', '1回目：聞くだけ（字は見ないで）': '第1遍：只听（不看字）', '2回目：読みながら聞く（線の語はタップ）': '第2遍：边听边读（点有线的词）', '3回目：まねして言う（シャドーイング）': '第3遍：跟着说（影子跟读）', '会話を見る': '看对话', '🎤 話す': '🎤 说', '今は話せない': '现在不方便说', '聞き取り中…': '正在听…', '聞こえた：': '听到：', '聞き取れませんでした。もう一度どうぞ': '没听清，请再说一次。'
   }
 };

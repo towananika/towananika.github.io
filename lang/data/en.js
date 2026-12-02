@@ -14,7 +14,11 @@
      build: list  [語, 部品[], 部品の意味（日本語）, 日本語ヒント, 大事さ, 部品の意味（英語）, 英語の説明]
    subject.credits：単位。科目の島をすべて 80% 以上で合格すると単位がとれる。soon: true は準備中。level.cefr：CEFR の段階、track：専門課程。 */
 (window.LANG_PACKS = window.LANG_PACKS || {}).en = {
-  id: 'en', name: '英語', self: 'English', ui: 'en', tts: 'en-US', start: 'S4', grad: 130,   // 2年2学期（B2）をいちばん厚く。卒業 130 単位（開講 18×8＝144、2026-12-02）
+  id: 'en', name: '英語', self: 'English', ui: 'en',
+  // ストーリーの登場人物（e：絵、pitch：声の高さ）。オリジナルの人物
+  cast: { M: { e: '👩🏻', name: 'Mina', pitch: 1.15, side: 'me' }, J: { e: '🧑🏼', name: 'Jake', pitch: 0.8 }, O: { e: '👮🏽', name: 'Officer', pitch: 0.9 },
+    N: { e: '👩🏾‍⚕️', name: 'Nurse', pitch: 1.05 }, D: { e: '🧑🏻‍⚕️', name: 'Dr. Lee', pitch: 0.95 }, P: { e: '🧑🏽‍🔬', name: 'Pharmacist', pitch: 1.0 }, B: { e: '👩🏻‍💼', name: 'Ms. Chen', pitch: 1.1 } },
+  promise: '2年で、ゼロから B2 へ。英語で考えて、自分で学び続けられる力を。', promiseT: 'Zero to B2 in two years. Think in English, and keep learning on your own.', tts: 'en-US', start: 'S4', grad: 130,   // 2年2学期（B2）をいちばん厚く。卒業 130 単位（開講 18×8＝144、2026-12-02）
   levels: [
     { id: 'S1', title: '1年1学期', titleT: 'Year 1 · Term 1', cefr: 'A1', life: '旅行のあいさつ・買い物ができる', lifeT: 'greet people and shop when you travel', can: '身のまわりのものや、ごく簡単な文がわかる', canT: 'understand everyday things and very simple sentences', subjects: [
       { id: 'a1v', title: '基礎語彙 I', titleT: 'Core vocabulary I', credits: 3, units: [
@@ -68,7 +72,56 @@
           ] }
       ] },
       { id: 'a1g', title: '基礎文法 I', titleT: 'Basic grammar I', credits: 3, soon: true },
-      { id: 'a1l', title: 'リスニング I', titleT: 'Listening I', credits: 3, soon: true },
+      { id: 'a1st', title: 'ストーリー I（ミナ、シアトルへ）', titleT: 'Story I: Mina goes to Seattle', credits: 3, units: [
+        { id: 'ep1', title: '1話 シアトルに着く', titleT: 'Episode 1: Arriving in Seattle', icon: '🛬', kind: 'story', next: '…Where is Mina’s bag? (next episode)', nextT: '…Where is Mina’s bag? (next episode)',
+          lines: [
+            ['O', 'Hello. Can I see your passport, please?'],
+            ['M', 'Yes. Here you are.'],
+            ['O', 'Why are you visiting the United States?'],
+            ['M', 'I am here to work. I start a new job on Monday.'],
+            ['O', 'Welcome to Seattle. Have a nice day.'],
+            ['M', 'Thank you! Oh no. Where is my bag?']
+          ],
+          gloss: [['passport', 'パスポート', 3, 'a small book that shows who you are when you travel'], ['visiting', '訪れている', 2, 'going to see a place or a person'], ['job', '仕事', 3, 'work that you do for money'], ['welcome', 'ようこそ', 3, 'a word you say when someone arrives'], ['bag', 'かばん', 3, 'a thing you carry your things in']],
+          qs: [
+            { q: 'Where is Mina?', a: 'At the airport in Seattle', bad: ['At a hotel in Tokyo', 'At her office', 'At a hospital'], star: 3 },
+            { q: 'Why is Mina in the United States?', a: 'To work', bad: ['To study', 'To visit her family', 'To see a doctor'], star: 3 },
+            { q: 'What is the problem at the end?', a: 'She cannot find her bag.', bad: ['She lost her passport.', 'She is late for work.', 'She is sick.'], star: 2 }
+          ] },
+        { id: 'ep2', title: '2話 なくしたかばん', titleT: 'Episode 2: The lost bag', icon: '🧳', kind: 'story',
+          lines: [
+            ['M', 'Excuse me. My bag is not here.'],
+            ['J', 'Hi! Are you Mina? I am Jake, your new roommate.'],
+            ['M', 'Nice to meet you, Jake. I can’t find my bag.'],
+            ['J', 'What color is it?'],
+            ['M', 'It is big and red.'],
+            ['J', 'Look! Is that your bag over there?'],
+            ['M', 'Yes! Thank you so much!'],
+            ['J', 'Let’s go home. You must be hungry.']
+          ],
+          gloss: [['roommate', 'ルームメイト', 3, 'a person who shares a home with you'], ['find', '見つける', 3, 'to see something you were looking for'], ['color', '色', 3, 'red, blue and green are colors'], ['big', '大きい', 3, 'large; not small'], ['hungry', 'おなかがすいた', 3, 'wanting to eat']],
+          qs: [
+            { q: 'Who is Jake?', a: 'Mina’s new roommate', bad: ['A police officer', 'Mina’s brother', 'A doctor'], star: 3 },
+            { q: 'What color is Mina’s bag?', a: 'Red', bad: ['Blue', 'Black', 'Green'], star: 3 },
+            { q: 'Where do they go next?', a: 'Home', bad: ['To the hospital', 'To the office', 'To a hotel'], star: 2 }
+          ] },
+        { id: 'ep3', title: '3話 はじめての夜', titleT: 'Episode 3: The first night', icon: '🌙', kind: 'story', next: '…Is Mina OK? (next: Year 1, Term 2)', nextT: '…Is Mina OK? (next: Year 1, Term 2)',
+          lines: [
+            ['J', 'This is your room. The kitchen is downstairs.'],
+            ['M', 'It is small, but I like it.'],
+            ['J', 'Do you want some pizza?'],
+            ['M', 'Yes, please. I am very hungry.'],
+            ['J', 'Tomorrow is Sunday. What do you want to do?'],
+            ['M', 'I want to see the city. Ouch! My head hurts.'],
+            ['J', 'Are you OK? You look tired.']
+          ],
+          gloss: [['room', '部屋', 3, 'a part of a house with walls and a door'], ['kitchen', '台所', 3, 'the room where you cook'], ['downstairs', '下の階に', 2, 'on a lower floor'], ['tomorrow', '明日', 3, 'the day after today'], ['city', '街', 3, 'a big town'], ['hurts', '痛む', 3, 'feels pain'], ['tired', '疲れた', 3, 'needing rest or sleep']],
+          qs: [
+            { q: 'Where is the kitchen?', a: 'Downstairs', bad: ['Next to Mina’s room', 'Outside', 'Upstairs'], star: 3 },
+            { q: 'What do they eat?', a: 'Pizza', bad: ['Rice', 'Noodles', 'Cake'], star: 2 },
+            { q: 'How does Mina feel at the end?', a: 'Her head hurts.', bad: ['She is very happy.', 'She is cold.', 'She is not hungry.'], star: 3 }
+          ] }
+      ] },
       { id: 'a1p', title: '発音とフォニックス', titleT: 'Pronunciation and phonics', credits: 3, soon: true },
       { id: 'a1r', title: '読み物 I', titleT: 'Reading I', credits: 3, soon: true }
     ] },
@@ -112,8 +165,86 @@
           ] }
       ] },
       { id: 'a2g', title: '基礎文法 II', titleT: 'Basic grammar II', credits: 3, soon: true },
-      { id: 'a2l', title: 'リスニング II', titleT: 'Listening II', credits: 3, soon: true },
-      { id: 'a2c', title: '会話表現 I', titleT: 'Conversation I', credits: 3, soon: true },
+      { id: 'a2st', title: 'ストーリー II（ミナ、体をこわす）', titleT: 'Story II: Mina gets sick', credits: 3, units: [
+        { id: 'ep4', title: '4話 熱が出た', titleT: 'Episode 4: Feeling sick', icon: '🤒', kind: 'story',
+          lines: [
+            ['J', 'Good morning, Mina. How are you feeling?'],
+            ['M', 'Not good. I have a headache and a sore throat.'],
+            ['J', 'Do you have a fever?'],
+            ['M', 'I think so. I feel hot, and my whole body aches.'],
+            ['J', 'You should see a doctor. There is a clinic near here.'],
+            ['M', 'But I don’t have an appointment.'],
+            ['J', 'It is a walk-in clinic. You don’t need one. I will take you.']
+          ],
+          gloss: [['headache', '頭痛', 3, 'a pain in your head'], ['sore', '痛い', 3, 'painful'], ['throat', 'のど', 3, 'the inside of your neck'], ['fever', '熱', 3, 'a body temperature that is higher than normal'], ['aches', 'うずく', 2, 'feels a dull pain'], ['clinic', '診療所', 3, 'a small place where doctors see patients'], ['appointment', '予約', 3, 'a set time to meet someone'], ['walk-in', '予約なしの', 2, 'you can go without an appointment']],
+          qs: [
+            { q: 'What is wrong with Mina?', a: 'She has a headache and a sore throat.', bad: ['She broke her leg.', 'She lost her bag again.', 'She is just hungry.'], star: 3 },
+            { q: 'Why can Mina go without an appointment?', a: 'It is a walk-in clinic.', bad: ['Jake is a doctor.', 'It is Sunday.', 'The clinic is closed.'], star: 3 },
+            { q: 'Who will take Mina to the clinic?', a: 'Jake', bad: ['A taxi driver', 'Her boss', 'Nobody'], star: 2 }
+          ] },
+        { id: 'ep5', title: '5話 診療所で', titleT: 'Episode 5: At the clinic', icon: '🏥', kind: 'story',
+          lines: [
+            ['N', 'Hi. Please fill out this form and show me your insurance card.'],
+            ['M', 'Here is my card. I just moved here from Korea.'],
+            ['D', 'So, what brings you in today?'],
+            ['M', 'I have had a fever since last night, and my throat hurts when I swallow.'],
+            ['D', 'Let me check. Open your mouth and say ah.'],
+            ['D', 'It looks like a cold. Get some rest and drink plenty of water.'],
+            ['M', 'Do I need any medicine?'],
+            ['D', 'Here is a prescription. You can pick it up at the pharmacy.']
+          ],
+          gloss: [['form', '用紙', 3, 'a paper with spaces where you write information'], ['insurance', '保険', 3, 'a plan that pays your costs when something bad happens'], ['swallow', '飲みこむ', 2, 'to make food or drink go down your throat'], ['mouth', '口', 3, 'the part of your face you eat and speak with'], ['cold', 'かぜ', 3, 'a common illness with a runny nose and sore throat'], ['rest', '休み', 3, 'time when you relax or sleep'], ['plenty', 'たっぷり', 2, 'a lot'], ['medicine', '薬', 3, 'something you take to get better when you are sick'], ['prescription', '処方せん', 3, 'a doctor’s note that lets you get medicine'], ['pharmacy', '薬局', 3, 'a store that sells medicine']],
+          qs: [
+            { q: 'What does the nurse ask for?', a: 'An insurance card', bad: ['A passport', 'Money', 'A phone number'], star: 3 },
+            { q: 'What does the doctor say Mina has?', a: 'A cold', bad: ['A broken arm', 'A bad tooth', 'Nothing at all'], star: 3 },
+            { q: 'Where can Mina get her medicine?', a: 'At the pharmacy', bad: ['At the airport', 'At the clinic desk', 'At her office'], star: 3 }
+          ] },
+        { id: 'ep6', title: '6話 薬局で', titleT: 'Episode 6: At the pharmacy', icon: '💊', kind: 'story', next: '…What is the big problem at work? (next: Year 2)', nextT: '…What is the big problem at work? (next: Year 2)',
+          lines: [
+            ['P', 'Hi there. Are you picking up a prescription?'],
+            ['M', 'Yes. The name is Mina Park.'],
+            ['P', 'Here you go. Take one tablet three times a day, after meals.'],
+            ['M', 'Will it make me sleepy?'],
+            ['P', 'It might, so don’t drive after you take it.'],
+            ['M', 'OK. I don’t have a car anyway.'],
+            ['P', 'Feel better soon!'],
+            ['B', 'Hello, Mina? This is Ms. Chen, your new boss. Can you come in early on Monday? We have a big problem.']
+          ],
+          gloss: [['tablet', '錠剤', 3, 'a small hard piece of medicine'], ['meals', '食事', 3, 'breakfast, lunch or dinner'], ['sleepy', '眠い', 3, 'wanting to sleep'], ['drive', '運転する', 3, 'to make a car move'], ['anyway', 'どっちみち', 2, 'used to say something is true in any case'], ['boss', '上司', 3, 'the person in charge of you at work'], ['early', '早く', 3, 'before the usual time'], ['problem', '問題', 3, 'something that is wrong and needs to be fixed']],
+          qs: [
+            { q: 'How often should Mina take the medicine?', a: 'Three times a day, after meals', bad: ['Once a week', 'Before every meal', 'Only at night'], star: 3 },
+            { q: 'Why should Mina not drive after taking it?', a: 'It might make her sleepy.', bad: ['She lost her license.', 'The roads are closed.', 'Her car is broken.'], star: 3 },
+            { q: 'Who calls Mina at the end?', a: 'Her new boss', bad: ['Jake', 'The doctor', 'Her mother'], star: 2 }
+          ] }
+      ] },
+      { id: 'a2life', title: '生活英語（体・病院・薬局）', titleT: 'Everyday English: body, clinic, pharmacy', credits: 3, units: [
+        { id: 'body', title: '体', titleT: 'The body', icon: '🖐️', kind: 'vocab',
+          words: [
+            ['eye', '目', 3, '👁️', 'the part of your body you see with'], ['ear', '耳', 3, '👂', 'the part of your body you hear with'],
+            ['nose', '鼻', 3, '👃', 'the part of your face you smell with'], ['mouth', '口', 3, '👄', 'the part of your face you eat and speak with'],
+            ['tooth', '歯', 3, '🦷', 'one of the hard white things in your mouth'], ['hand', '手', 3, '✋', 'the part at the end of your arm'],
+            ['arm', '腕', 3, '💪', 'the long part between your shoulder and your hand'], ['leg', '脚', 3, '🦵', 'the long part you stand and walk on'],
+            ['foot', '足', 3, '🦶', 'the part at the end of your leg'], ['heart', '心臓', 2, '🫀', 'the organ that pumps blood']
+          ],
+          sentences: [
+            { s: 'My tooth hurts.', m: '歯が痛い。', blank: 'tooth', opts: ['tooth', 'foot', 'heart', 'ear'], star: 3 },
+            { s: 'Wash your hands before you eat.', m: '食べる前に手を洗って。', blank: 'hands', opts: ['hands', 'feet', 'eyes', 'ears'], star: 3 },
+            { s: 'I broke my leg last year.', m: '去年、脚を骨折した。', blank: 'leg', opts: ['leg', 'ear', 'nose', 'tooth'], star: 2 }
+          ] },
+        { id: 'clinic', title: '病院と薬局', titleT: 'Clinic and pharmacy', icon: '🏥', kind: 'vocab',
+          words: [
+            ['doctor', '医者', 3, '🧑‍⚕️', 'a person whose job is to treat sick people'], ['nurse', '看護師', 3, '👩‍⚕️', 'a person who cares for sick people in a hospital'],
+            ['hospital', '病院', 3, '🏥', 'a big building where sick people get care'], ['fever', '熱', 3, '🤒', 'a body temperature that is higher than normal'],
+            ['cough', 'せき', 3, '😷', 'to push air out of your throat with a loud sound'], ['pain', '痛み', 3, '🤕', 'the feeling when part of your body hurts'],
+            ['medicine', '薬', 3, '💊', 'something you take to get better when you are sick'], ['ambulance', '救急車', 2, '🚑', 'a car that takes sick or hurt people to hospital'],
+            ['appointment', '予約', 3, '📅', 'a set time to meet someone'], ['allergy', 'アレルギー', 2, '🤧', 'when your body reacts badly to food, dust or medicine']
+          ],
+          sentences: [
+            { s: 'Call an ambulance!', m: '救急車を呼んで！', blank: 'ambulance', opts: ['ambulance', 'nurse', 'fever', 'medicine'], star: 3 },
+            { s: 'I need to make an appointment with the doctor.', m: '医者の予約をとらないと。', blank: 'appointment', opts: ['appointment', 'ambulance', 'allergy', 'fever'], star: 3 },
+            { s: 'Take this medicine twice a day.', m: 'この薬を1日2回飲んで。', blank: 'medicine', opts: ['medicine', 'doctor', 'hospital', 'pain'], star: 3 }
+          ] }
+      ] },
       { id: 'a2r', title: '読み物 II', titleT: 'Reading II', credits: 3, soon: true }
     ] },
     { id: 'S3', title: '2年1学期', titleT: 'Year 2 · Term 1', cefr: 'B1', life: '英語の国で暮らせる（仕事はまだ少し大変）', lifeT: 'live in an English-speaking country (work is still a bit hard)', can: '仕事のメールや会議、市場の話の要点がわかる', canT: 'get the main points of work emails, meetings and market talk', subjects: [

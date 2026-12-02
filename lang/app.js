@@ -129,16 +129,17 @@
     a.forEach(w => { const i = pool.indexOf(w); if (i >= 0) { hit++; pool.splice(i, 1); } });
     return hit / a.length;
   }
-  function speak(text) {
+  function speak(text, o = {}) {
     if (!text) return;
     const v = hasSynth && voiceFor(pack().tts);
-    if (!v) return;
+    if (!v) { if (o.onend) o.onend(); return; }
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.voice = v; u.lang = v.lang; u.rate = 0.9;
+      u.voice = v; u.lang = v.lang; u.rate = 0.9 * (S.slow ? 0.75 : 1); u.pitch = o.pitch || 1;   // 🐢 ゆっくり
+      if (o.onend) { u.onend = o.onend; u.onerror = o.onend; }
       setTimeout(() => speechSynthesis.speak(u), 60);
-    } catch (e) { /* 読み上げなしで続ける */ }
+    } catch (e) { if (o.onend) o.onend(); }
   }
   if (hasSynth) {
     loadVoices();
@@ -167,6 +168,10 @@
           (u.sentences || []).forEach(s => out.push(Object.assign({ k: p.id + '|s|' + s.s, kind: 's', unit: u.id, say: s.s }, s)));
         } else if (u.kind === 'spell') {
           u.words.forEach(([w, m, star, ...bad]) => out.push({ k: p.id + '|p|' + w, kind: 'p', unit: u.id, w, m, star, bad, say: w }));
+        } else if (u.kind === 'story') {
+          // ストーリー：会話の語（説明つき）と内容の問い
+          u.gloss.forEach(([w, m, star, def]) => out.push({ k: p.id + '|w|' + w, kind: 'w', unit: u.id, w, m, star, def, say: w, picStage: false }));
+          u.qs.forEach(c => out.push({ k: p.id + '|c|' + c.q, kind: 'c', unit: u.id, q: c.q, a: c.a, bad: c.bad, star: c.star, say: c.a }));
         } else if (u.kind === 'read') {
           // 読み物：本文の語（説明つき）は語として、内容の問いは 'c' として（'c' は本文といっしょの時だけ出す）
           u.gloss.forEach(([w, m, star, def]) => out.push({ k: p.id + '|w|' + w, kind: 'w', unit: u.id, w, m, star, def, say: w, picStage: false }));
@@ -394,6 +399,11 @@
     const { u, g } = unitById(id), all = itemsOf(pack());
     const pool = all.filter(it => it.unit === id);
     let qs;
+    if (u.kind === 'story') {
+      // 3回まわす（聞くだけ → 読みながら → まねして言う）→ 英語で内容の問い → 会話の語を3つ
+      qs = pool.filter(it => it.kind === 'c').map(it => Object.assign(makeQ(it), { passage: null, storyQ: true })).concat(shuffle(weightedPick(pool.filter(it => it.kind === 'w'), 3)).map(it => makeQ(it)));
+      return begin({ mode: 'unit', unit: u, qs, story: u, pass: 1 });
+    }
     if (u.kind === 'read') {
       // 先に本文を読む → 英語で内容の問い → 本文の語を3つ
       qs = pool.filter(it => it.kind === 'c').map(it => makeQ(it)).concat(shuffle(weightedPick(pool.filter(it => it.kind === 'w'), 3)).map(it => makeQ(it)));
@@ -471,9 +481,19 @@
 
   const focus = on => document.body.classList.toggle('focus', on);
   // 本文：説明のある語はタップで英語の説明（日本語はその下に小さく、押した時だけ）
+  function glossHtml(text, gloss) {
+    const g = {}; gloss.forEach(([w]) => { g[w.toLowerCase()] = 1; });
+    // 語のすぐ後ろの句読点は語といっしょに（行の頭に「.」だけが落ちないように）
+    return String(text).split(/([A-Za-z][A-Za-z'-]*[.,!?;:]*)/).map(t => {
+      const m = t.match(/^([A-Za-z][A-Za-z'-]*)([.,!?;:]*)$/);
+      if (!m || !g[m[1].toLowerCase()]) return esc(t);
+      const b = `<button class="gw" data-g="${esc(m[1].toLowerCase())}">${esc(m[1])}</button>`;
+      return m[2] ? `<span class="nw">${b}${esc(m[2])}</span>` : b;
+    }).join('');
+  }
   function passageHtml(u) {
-    const g = {}; u.gloss.forEach(([w, m, , def]) => { g[w.toLowerCase()] = [def, m]; });
-    return u.text.split(/([A-Za-z][A-Za-z'-]*)/).map(t => g[t.toLowerCase()] ? `<button class="gw" data-g="${esc(t.toLowerCase())}">${esc(t)}</button>` : esc(t)).join('');
+    if (u.lines) return u.lines.map(([w, x]) => `<p><b>${esc(castOf(w).name)}:</b> ${glossHtml(x, u.gloss)}</p>`).join('');
+    return glossHtml(u.text, u.gloss);
   }
   function bindGloss(u, box) {
     const g = {}; u.gloss.forEach(([w, m, , def]) => { g[w.toLowerCase()] = [def, m]; });
@@ -482,6 +502,53 @@
       box.innerHTML = `<b>${esc(b.textContent)}</b> — ${esc(def)} <button class="hintb" type="button" id="gjp">日本語</button><span class="jp" hidden>${esc(m)}</span>`; box.hidden = false;
       document.getElementById('gjp').onclick = e => { e.target.nextElementSibling.hidden = false; e.target.remove(); };
     });
+  }
+  /* ---------- ストーリー（声つきの会話。1回目は聞くだけ、2回目は読みながら、3回目はまねして言う） ---------- */
+  const castOf = id => ((pack().cast || {})[id]) || { e: '🙂', name: id, pitch: 1 };
+  let playTok = 0;
+  function playLines(from) {
+    const tok = ++playTok, u = R.story;
+    const step = i => {
+      if (tok !== playTok || !R || R.story !== u) return;
+      app.querySelectorAll('.pl').forEach(el => el.classList.toggle('on', +el.dataset.i === i));
+      if (i >= u.lines.length) return;
+      const el = app.querySelector(`.pl[data-i="${i}"]`); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      const [w, x] = u.lines[i];
+      speak(x, { pitch: castOf(w).pitch, onend: () => setTimeout(() => step(i + 1), 350) });
+    };
+    step(from || 0);
+  }
+  function storyScreen() {
+    focus(true);
+    const u = R.story, voice = canSpeakNow();
+    if (!voice && R.pass === 1) R.pass = 2;   // 声がない端末は聞くだけの回をとばす
+    const pass = R.pass, PASS_L = { 1: t('1回目：聞くだけ（字は見ないで）'), 2: t('2回目：読みながら聞く（線の語はタップ）'), 3: t('3回目：まねして言う（シャドーイング）') };
+    app.innerHTML = `
+      <section class="play story">
+        <div class="bar"><button class="quit" id="quit" aria-label="${t('やめる')}">✕</button><b class="rt">${esc(nm(u))}</b>
+          ${voice ? `<button class="say ${S.slow ? 'on' : ''}" id="slow" aria-pressed="${S.slow ? 'true' : 'false'}" aria-label="${t('ゆっくり')}">🐢</button>` : ''}</div>
+        <p class="qlabel">${PASS_L[pass]}</p>
+        <ol class="strip">${u.lines.map(([w, x], i) => { const c = castOf(w); return `<li class="pl ${c.side || ''}" data-i="${i}"><span class="av" aria-hidden="true">${esc(c.e)}</span>
+          <div class="bub"><small>${esc(c.name)}</small><p>${pass === 1 ? '<span class="dots">• • •</span>' : glossHtml(x, u.gloss)}</p>
+          ${pass >= 2 && voice ? `<button class="say small" data-line="${i}" aria-label="${t('読み上げ')}">🔊</button>` : ''}${pass === 3 && canMic() ? `<button class="say small" data-mic="${i}" aria-label="${t('🎤 話す')}">🎤</button><span class="sc" id="sc${i}"></span>` : ''}</div></li>`; }).join('')}</ol>
+        ${u.next ? `<p class="cliff">${pass === 3 ? esc(nm(u, 'next')) : ''}</p>` : ''}
+        <p class="gloss" id="gloss" hidden></p>
+        <div class="cta"><div class="row">${voice ? `<button class="go ghost" id="playAll">▶ ${t('もう一度聞く')}</button>` : ''}<button class="go" id="snext">${pass < 3 ? t('つぎへ') : t('問題へ')}</button></div></div>
+      </section>`;
+    document.getElementById('quit').onclick = () => { playTok++; try { speechSynthesis.cancel(); } catch (e) { /* なし */ } home(); };
+    const sl = document.getElementById('slow'); if (sl) sl.onclick = () => { S.slow = !S.slow; save(); sl.classList.toggle('on', !!S.slow); sl.setAttribute('aria-pressed', S.slow ? 'true' : 'false'); };
+    const pa = document.getElementById('playAll'); if (pa) pa.onclick = () => playLines(0);
+    app.querySelectorAll('[data-line]').forEach(b => b.onclick = () => { playTok++; const [w, x] = u.lines[+b.dataset.line]; speak(x, { pitch: castOf(w).pitch }); });
+    app.querySelectorAll('[data-mic]').forEach(b => b.onclick = () => {
+      const i = +b.dataset.mic, out = document.getElementById('sc' + i); let rec; try { rec = new SR(); } catch (e) { return; }
+      rec.lang = pack().tts; rec.maxAlternatives = 3; out.textContent = '…';
+      rec.onresult = e => { const alts = Array.from(e.results[0] || []).map(a => a.transcript); const sc = alts.length ? Math.max(...alts.map(a => matchScore(u.lines[i][1], a))) : 0; out.textContent = sc >= 0.7 ? '✓' : '△'; out.className = 'sc ' + (sc >= 0.7 ? 'ok' : 'ng'); };
+      rec.onerror = () => { out.textContent = ''; }; try { rec.start(); } catch (e) { out.textContent = ''; }
+    });
+    bindGloss(u, document.getElementById('gloss'));
+    document.getElementById('snext').onclick = () => { playTok++; try { speechSynthesis.cancel(); } catch (e) { /* なし */ } if (pass < 3) { R.pass = pass + 1; storyScreen(); } else { R.storyDone = true; showQ(); } };
+    window.scrollTo(0, 0);
+    if (voice && pass < 3) setTimeout(() => playLines(0), 400);
   }
   function readScreen() {
     focus(true);
@@ -543,6 +610,7 @@
   function showQ() {
     if (R.intro && !R.introDone) return introScreen();
     if (R.passage && !R.readDone) return readScreen();
+    if (R.story && !R.storyDone) return storyScreen();
     focus(true);
     const q = R.qs[R.i]; R.t0 = Date.now(); R.done = false; R.built = []; R.sure = false; R.hinted = false;
     const lamps = R.qs.map((_, i) => `<span class="lamp ${R.marks[i] || ''} ${i === R.i ? 'now' : ''}"></span>`).join('');
@@ -573,6 +641,7 @@
           <p class="qlabel">${q.boss ? `<b>${t('灯台の問い')}</b> ${t('XP 2倍')} · ` : ''}${q.label}<span class="imp" title="${t('大事さ')}">${stars(q.it.star)}</span>${q.hint ? `<button class="hintb" id="hintb" type="button">${t('ヒント')}</button>` : ''}</p>
           <p class="prompt ${q.bigPrompt ? 'huge' : ''} ${q.type === 'listen' ? 'big' : ''} ${q.prompt.length > 28 ? 'long' : ''}">${promptHtml}</p>
           ${q.sub ? `<p class="sub">${esc(q.sub)}</p>` : ''}
+          ${q.storyQ ? `<details class="psg"><summary>${t('会話を見る')}</summary><div class="psg-text">${passageHtml(R.story)}</div><p class="gloss" id="gloss" hidden></p></details>` : ''}
           ${q.passage ? `<details class="psg"><summary>${t('本文を見る')}</summary><div class="psg-text">${passageHtml(R.passage)}</div><p class="gloss" id="gloss" hidden></p></details>` : ''}
           <p class="hinttext" id="hinttext" hidden></p>
           <div class="answer">${body}</div>
@@ -580,6 +649,7 @@
         <div class="sheet" id="sheet" hidden></div>
       </section>`;
     if (q.passage) bindGloss(R.passage, document.getElementById('gloss'));
+    if (q.storyQ) bindGloss(R.story, document.getElementById('gloss'));
     if (q.auto) setTimeout(() => speak(q.say), 250);
     const hb = document.getElementById('hintb');
     if (hb) hb.onclick = () => { if (R.done) return; R.hinted = true; hb.disabled = true; const t = document.getElementById('hinttext'); t.textContent = '日本語：' + q.hint; t.hidden = false; };
@@ -953,6 +1023,7 @@
         ${p.unofficial ? `<p class="unoff-note">${t('このコースは非公式です。自分たちで作った「規則的な英語のつづり」の実験で、実際の英語のつづりではありません。')}</p>` : ''}
         ${p.reform ? `<details class="rules"><summary>${t('{0}の決まり（同じ音はいつも同じつづり）', esc(pname(p)))}</summary><p>${esc(nm(p, 'about'))}</p>
           <table>${p.rules.map(([l, d]) => `<tr><th>${esc(l)}</th><td>${esc(d)}</td></tr>`).join('')}</table></details>` : ''}
+        ${p.promise ? `<p class="promise">${esc(nm(p, 'promise'))}</p>` : ''}
         ${p.levels && !g ? `<div class="enroll"><p>${t('まず入学テストで、どの学年から始めるかを決めましょう。')}</p>
           <button class="mode testb" id="place"><b>${t('入学テスト（約4分）')}</b><span>${t('A1〜B2 を判定。A2 以上なら2年生、B2 以上なら3年生から始められます')}</span></button>
           <button class="go ghost" id="year1">${t('1年生から始める')}</button></div>` : ''}
@@ -1049,6 +1120,7 @@
             <p class="small">すべての島の XP の合計</p>
           </div>
         </div>
+        <p class="promise"><b>2年で、ゼロから B2 へ。</b>英語で考えて、自分で学び続けられる力を。</p>
         <h1 class="chart-h">ことばの海図</h1>
         <p class="chart-sub">行きたい島をタップ。</p>
         <div class="sea" id="sea">
