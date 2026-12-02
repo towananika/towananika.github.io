@@ -94,6 +94,8 @@
   .diff b { font-size:14px; }
   .up { color:var(--sage); } .down { color:var(--red); }
   blockquote { margin:8px 0 0; padding:6px 10px; border-left:3px solid var(--border); color:var(--muted); font-size:12px; }
+  .questlink { display:flex; gap:12px; align-items:center; text-decoration:none; color:var(--text); background:var(--wood-soft); border-radius:16px; padding:12px 14px; margin:0 0 12px; }
+  .questlink span:first-child { font-size:26px; } .questlink span:nth-child(2) { flex:1; } .questlink b { display:block; color:var(--wood); } .questlink small { color:var(--muted); font-size:12px; } .questlink span:last-child { color:var(--wood); }
 </style>
 </head>
 <body>
@@ -101,6 +103,7 @@
   <a class="back" href="../">← ひびき</a>
   <h1>自分を知る</h1>
   <p class="lead">好き・苦手・得意・大切なことを集めて、自分の地図にする。</p>
+  <a class="questlink" href="quest/"><span>🗺️</span><span><b>人生クエスト</b><small>タップだけの適性テスト・5ステージ20問</small></span><span>▶</span></a>
   <nav class="jump"><a href="#map">地図</a><a href="#quiz">答える</a><a href="#energy">元気</a><a href="#today">今日の問い</a></nav>
 
   <section class="card" id="game">

@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人生クエスト — とわなにか</title>
+<meta name="description" content="タップだけで進む人生の適性テスト。5つのステージ・20問で、ゆたかで満たされる未来のタイプと次の一歩を出す。">
+<script src="../../sync.js"></script>
+<style>
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#8a8271; --wood:#93704b; --wood-soft:#ece1d0; --sage:#74886d; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#5b7c99; --blue-soft:#dde6ee; --shadow:0 1px 2px rgba(43,41,36,.05),0 16px 40px rgba(43,41,36,.08); }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a; --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#d98a72; --red-soft:#3a2620; --blue:#8fb0cc; --blue-soft:#222d37; --shadow:none; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.6; font-size:16px; }
+  main { max-width:480px; margin:0 auto; padding:24px 16px 64px; }
+  a { color:var(--blue); }
+  a.back { color:var(--wood); font-size:14px; text-decoration:none; }
+  h1 { font-size:24px; margin:6px 0 4px; } h2 { font-size:17px; margin:0 0 8px; }
+  .lead { color:var(--muted); font-size:14px; margin:0 0 14px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:16px; box-shadow:var(--shadow); }
+  .note { color:var(--muted); font-size:12px; margin:8px 0 0; }
+  button { font:inherit; cursor:pointer; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); padding:8px 16px; font-size:14px; }
+  button.main { background:var(--wood); color:#fff; border-color:var(--wood); }
+  button.link { border:0; background:none; color:var(--muted); font-size:13px; padding:4px 6px; text-decoration:underline; }
+
+  /* HUD */
+  .hud { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; align-items:center; }
+  .lv { width:58px; height:58px; border-radius:50%; background:var(--wood); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1; grid-row:span 2; }
+  .lv small { font-size:10px; } .lv b { font-size:20px; }
+  .row { display:flex; justify-content:space-between; align-items:baseline; font-size:13px; color:var(--muted); }
+  .row b { color:var(--text); font-size:15px; }
+  .meter { height:8px; border-radius:6px; background:var(--wood-soft); overflow:hidden; }
+  .meter i { display:block; height:100%; background:var(--sage); transition:width .4s; }
+  .map { display:flex; justify-content:space-between; align-items:flex-start; margin:14px 2px 0; position:relative; }
+  .map::before { content:""; position:absolute; left:18px; right:18px; top:18px; height:2px; background:var(--border); }
+  .node { position:relative; display:flex; flex-direction:column; align-items:center; width:56px; font-size:10px; color:var(--muted); text-align:center; line-height:1.3; }
+  .node span { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:17px; background:var(--surface); border:2px solid var(--border); margin-bottom:3px; }
+  .node.done span { background:var(--sage-soft); border-color:var(--sage); }
+  .node.now span { border-color:var(--wood); animation:pulse 1.6s ease-in-out infinite; }
+  .node.now { color:var(--wood); font-weight:600; }
+  @keyframes pulse { 0%,100% { box-shadow:0 0 0 0 rgba(147,112,75,.35); } 50% { box-shadow:0 0 0 6px rgba(147,112,75,0); } }
+
+  /* play */
+  .stage { font-size:12px; color:var(--wood); font-weight:600; display:flex; justify-content:space-between; }
+  .pips { display:flex; gap:4px; } .pips i { width:18px; height:5px; border-radius:3px; background:var(--wood-soft); } .pips i.on { background:var(--wood); }
+  .qt { font-size:19px; font-weight:600; margin:10px 0 14px; line-height:1.5; }
+  .opts { display:grid; gap:8px; }
+  .opt { text-align:left; border-radius:14px; padding:12px 14px; font-size:15px; display:flex; gap:10px; align-items:center; transition:transform .12s, background .2s; }
+  .opt:active { transform:scale(.98); }
+  .opt b { flex:none; width:24px; height:24px; border-radius:50%; background:var(--wood-soft); color:var(--wood); font-size:12px; display:flex; align-items:center; justify-content:center; }
+  .opt.pick { background:var(--sage-soft); border-color:var(--sage); }
+  .under { display:flex; justify-content:space-between; margin-top:8px; }
+  .xp { position:fixed; left:50%; top:40%; transform:translate(-50%,0); font-weight:700; color:var(--sage); font-size:22px; pointer-events:none; animation:up .7s ease-out forwards; }
+  @keyframes up { from { opacity:1; transform:translate(-50%,0); } to { opacity:0; transform:translate(-50%,-40px); } }
+  .clear { text-align:center; padding:8px 0; }
+  .clear .big { font-size:44px; line-height:1.2; }
+  .clear h2 { font-size:20px; margin:6px 0 2px; }
+  .clear p { margin:4px 0 14px; font-size:14px; }
+  .clear .up { display:inline-block; background:var(--wood-soft); color:var(--wood); border-radius:999px; padding:2px 12px; font-size:13px; font-weight:600; }
+  .start { text-align:center; }
+  .start .big { font-size:40px; }
+  .start p { font-size:14px; margin:6px 0 14px; }
+
+  /* result */
+  .type { text-align:center; }
+  .type .em { font-size:46px; line-height:1.2; }
+  .type small { color:var(--muted); font-size:12px; }
+  .type h2 { font-size:24px; margin:2px 0 6px; }
+  .type p { font-size:14px; margin:0; text-align:left; }
+  .bars { margin-top:12px; }
+  .bar { display:grid; grid-template-columns:96px 1fr 40px; gap:8px; align-items:center; font-size:13px; margin:5px 0; }
+  .bar .meter { height:10px; }
+  .bar.top .meter i { background:var(--wood); }
+  .bar em { font-style:normal; text-align:right; font-weight:600; }
+  .bar sup { font-size:10px; color:var(--muted); font-weight:400; }
+  .day { list-style:none; margin:0; padding:0; }
+  .day li { display:grid; grid-template-columns:44px 1fr; gap:8px; padding:7px 0; border-top:1px solid var(--border); font-size:14px; }
+  .day li:first-child { border-top:0; }
+  .day li b { color:var(--wood); font-size:12px; }
+  .role { display:grid; grid-template-columns:1fr 44px; gap:2px 8px; align-items:center; font-size:13px; margin:7px 0; }
+  .role .meter { grid-column:1 / -1; height:8px; }
+  .role em { font-style:normal; text-align:right; font-weight:600; }
+  .role small { color:var(--muted); font-size:11px; }
+  .acts { list-style:none; margin:0; padding:0; }
+  .acts li { display:flex; gap:10px; align-items:flex-start; padding:9px 0; border-top:1px solid var(--border); font-size:14px; }
+  .acts li:first-child { border-top:0; }
+  .acts button { flex:none; width:26px; height:26px; padding:0; border-radius:8px; font-size:14px; line-height:1; }
+  .acts li.ok span { color:var(--muted); text-decoration:line-through; }
+  .acts li.ok button { background:var(--sage); border-color:var(--sage); color:#fff; }
+  .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+  .msg { font-size:12px; color:var(--sage); min-height:1em; margin:6px 0 0; }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../">← 自分を知る</a>
+  <h1>人生クエスト</h1>
+  <p class="lead">タップだけの適性テスト。5つのステージ・20問で、ゆたかで満たされる未来の「わたしのタイプ」と次の一歩を出す。</p>
+
+  <section class="card">
+    <div class="hud">
+      <div class="lv"><small>レベル</small><b id="lv">1</b></div>
+      <div class="row"><b id="title"></b><span id="xpn"></span></div>
+      <div class="meter"><i id="xpbar"></i></div>
+    </div>
+    <div class="map" id="map"></div>
+  </section>
+
+  <section class="card" id="play"></section>
+  <div id="result"></div>
+</main>
+
+<script>
+(function () {
+  var KEY = "hibiki-quest-v1";
+  var D = {
+    make:   { n: "つくる",     e: "🛠", noun: "設計者",   adj: "ものづくりの", say: "自分の手で形にしたとき、いちばん満たされる。作ったものが人の役に立つと、人生が光る。" },
+    learn:  { n: "まなぶ",     e: "🔍", noun: "探究者",   adj: "知りたがりの", say: "知らなかったことが分かる瞬間に満たされる。深く知るほど、選べる道が増える。" },
+    care:   { n: "ぬくもり",   e: "🌷", noun: "家守り",   adj: "あたたかい",   say: "大切な人とのぬくもりが、人生のまんなか。安心できる家が、ほかの全部の力のもと。" },
+    move:   { n: "いきいき",   e: "🌿", noun: "冒険家",   adj: "陽だまりの",   say: "体を動かし、自然と日ざしを浴びると満たされる。元気が、ほかの全部を支える。" },
+    steady: { n: "あんしん",   e: "🧭", noun: "航海士",   adj: "しっかり者の", say: "先が見えて安心できると、心から楽しめる。整った土台が、自由を生む。" },
+    share:  { n: "わかちあう", e: "📣", noun: "語り手",   adj: "人をつなぐ",   say: "分かち合うと、よろこびが何倍にもなる。人と人をつなぐと、人生が広がる。" }
+  };
+  var DK = Object.keys(D);
+  // [選択肢, 主（+2）, 副（+1）, 未来の1日に使う言葉, タグ]
+  var STAGES = [
+    { name: "しごとの森", e: "💼", qs: [
+      { id: "joy", q: "時間を忘れるのは、どんなとき？", o: [
+        ["新しい仕組みや画面を考えている", "make", "learn", "新しい仕組みを考えて、時間を忘れる"],
+        ["データを集めて、答えを見つける", "learn", "steady", "データから答えを見つけて、ひざを打つ"],
+        ["人の困りごとを聞いて、助ける", "care", "share", "だれかの困りごとを解いて、ありがとうをもらう"],
+        ["分かりやすく説明して「なるほど」と言われる", "share", "learn", "分かりやすく伝えて、「なるほど」をもらう"]] },
+      { id: "role", q: "証券会社で1日だけ体験するなら？", o: [
+        ["投資アプリの新しい機能を企画する", "make", "share", "", "app"],
+        ["市場のデータでレポートを書く", "learn", "steady", "", "data"],
+        ["お客さんの資産の相談にのる", "care", "steady", "", "pb"],
+        ["日本の株を、韓国の人に紹介する", "share", "learn", "", "japan"]] },
+      { q: "ほめられて、いちばんうれしい言葉は？", o: [
+        ["「これ、すごく使いやすい」", "make", "care"],
+        ["「その読み、当たってたね」", "learn", "steady"],
+        ["「あなたがいて助かった」", "care", "steady"],
+        ["「その話、もっと聞きたい」", "share", "make"]] },
+      { q: "チームで、自然になる役は？", o: [
+        ["方向を決めて、形にする人", "make", "share"],
+        ["調べて、裏づける人", "learn", "steady"],
+        ["段取りと仕上げを確かめる人", "steady", "care"],
+        ["場をあかるくして、つなぐ人", "share", "care"]] }
+    ] },
+    { name: "お金の港", e: "💰", qs: [
+      { q: "自由に使える100万ウォンが入ったら？", o: [
+        ["半分は投資、半分は貯金", "steady", "learn"],
+        ["大切な人と旅に出る", "care", "move"],
+        ["講座や本で学ぶ", "learn", "make"],
+        ["道具を買って、何か作る", "make", "move"]] },
+      { q: "お金の心配がなくなったら、最初の1年は？", o: [
+        ["作りたかったものを作って、世に出す", "make", "share"],
+        ["自然の近くで、大切な人とゆっくり", "care", "move"],
+        ["学校に戻って、学び直す", "learn", "steady"],
+        ["人に教えたり、役に立つ活動をする", "share", "care"]] },
+      { q: "心が落ち着くお金の状態は？", o: [
+        ["生活費1年分の余裕がある", "steady", "care"],
+        ["毎月すこしずつ増えている", "steady", "learn"],
+        ["好きなことに使える余白がある", "make", "move"],
+        ["だれかに、ごちそうできる", "share", "care"]] },
+      { q: "大きな決断で、頼りにするのは？", o: [
+        ["数字と確率", "learn", "steady"],
+        ["自分で決めたルール", "steady", "make"],
+        ["信頼できる人の声", "care", "share"],
+        ["実際に試してみた感じ", "move", "make"]] }
+    ] },
+    { name: "ぬくもりの家", e: "🏡", qs: [
+      { id: "sunday", q: "大切な人と過ごす、いい日曜は？", o: [
+        ["朝の公園を、一緒に歩く", "move", "care", "大切な人と、朝の公園を歩く"],
+        ["家で料理して、映画を見る", "care", "steady", "大切な人と料理して、映画を見る"],
+        ["知らない町やカフェを探検する", "learn", "move", "大切な人と、知らない町を探検する"],
+        ["それぞれ好きなことをして、夜に話す", "steady", "make", "それぞれ好きなことをして、夜にゆっくり話す"]] },
+      { q: "気持ちがいちばん伝わるのは？", o: [
+        ["「ありがとう」を言葉で", "share", "care"],
+        ["そばにいる時間", "care", "steady"],
+        ["さりげない手助け", "steady", "care"],
+        ["手作りや、小さな贈り物", "make", "care"]] },
+      { q: "家に1つだけ、こだわるなら？", o: [
+        ["大きな窓と植物", "move", "care"],
+        ["二人で座れる大きなソファ", "care", "steady"],
+        ["本棚と作業机", "learn", "make"],
+        ["友だちを呼べる大きなテーブル", "share", "care"]] },
+      { q: "ケンカのあと、仲直りのしかたは？", o: [
+        ["すぐ話して、解決する", "share", "learn"],
+        ["少し一人で落ち着いてから話す", "steady", "learn"],
+        ["手紙やメッセージで伝える", "make", "share"],
+        ["好きなものを作ってあげる", "care", "make"]] }
+    ] },
+    { name: "ひだまりの山", e: "⛰️", qs: [
+      { id: "sport", q: "人と一緒にするなら、どのスポーツ？", o: [
+        ["ランニング・大会に出る", "move", "steady", "仲間と走る", "run"],
+        ["バドミントン・テニス", "move", "share", "仲間とラケットを振る", "racket"],
+        ["登山・ハイキング", "move", "learn", "仲間と山を歩く", "hike"],
+        ["ヨガ・ピラティス", "steady", "care", "仲間とヨガで体をのばす", "yoga"]] },
+      { id: "nature", q: "いちばん好きな自然は？", o: [
+        ["海と砂浜", "move", "share", "海の近く", "sea"],
+        ["山と森", "move", "steady", "森の近く", "forest"],
+        ["川ぞいの道と公園", "care", "steady", "川ぞいの公園", "river"],
+        ["花と庭", "make", "care", "花の咲く庭", "garden"]] },
+      { id: "morning", q: "理想の朝は？", o: [
+        ["日の出とともに、体を動かす", "move", "steady", "日の出とともに、体を動かす"],
+        ["コーヒーと本で、ゆっくり", "learn", "steady", "コーヒーと本で、ゆっくり目をさます"],
+        ["大切な人と、朝ごはん", "care", "share", "大切な人と、日ざしの中で朝ごはん"],
+        ["今日の計画を立てる", "steady", "make", "コーヒー片手に、今日の計画を立てる"]] },
+      { q: "疲れたとき、回復するのは？", o: [
+        ["体を動かして、汗をかく", "move", ""],
+        ["よく寝て、何もしない", "steady", "care"],
+        ["好きな人と話す", "care", "share"],
+        ["何かを作る・書く", "make", "learn"]] }
+    ] },
+    { name: "みらいの塔", e: "🏰", qs: [
+      { q: "10年後、人に言われたい言葉は？", o: [
+        ["「あなたが作ったもの、毎日使ってる」", "make", "share"],
+        ["「あなたに聞けば分かる」", "learn", "share"],
+        ["「あなたといると安心する」", "care", "steady"],
+        ["「あなたのおかげで始められた」", "share", "care"]] },
+      { q: "合う学び方は？", o: [
+        ["資格で区切りをつける", "steady", "learn"],
+        ["作りながら覚える", "make", "learn"],
+        ["人に教えながら覚える", "share", "learn"],
+        ["体験して、肌で覚える", "move", "learn"]] },
+      { q: "50歳のあなたは？", o: [
+        ["自分のサービスや会社を持っている", "make", "share"],
+        ["その道の専門家・研究者", "learn", "steady"],
+        ["自然の中で、家族とのんびり", "care", "move"],
+        ["若い人を育てる先生・相談役", "share", "care"]] },
+      { q: "人生でいちばん大事にしたい「感じ」は？", o: [
+        ["わくわく", "make", "move"],
+        ["ぬくもり", "care", "move"],
+        ["あんしん", "steady", "care"],
+        ["成長", "learn", "share"]] }
+    ] }
+  ];
+  var QS = []; STAGES.forEach(function (s, si) { s.qs.forEach(function (q, i) { q.si = si; q.k = si + "-" + i; QS.push(q); }); });
+  var TITLES = ["たびだち", "見習い", "旅人", "勇者", "賢者", "人生の主人公"];
+  var ROLES = [
+    { k: "app",   n: "投資アプリ・サービスの企画", w: { make: 1, share: .4, learn: .3 }, prev: 45 },
+    { k: "data",  n: "データ・リサーチ",           w: { learn: 1, steady: .6 }, prev: 25 },
+    { k: "japan", n: "日本株・海外株",             w: { share: .8, learn: .5 }, prev: 15 },
+    { k: "pb",    n: "資産相談・営業",             w: { care: 1, share: .5, steady: .3 }, prev: 10 }
+  ];
+  var ACT = {
+    make: "証券アプリで「ここを変えたい」を1つ見つけて、1枚の企画メモにする（30分）",
+    learn: "気になる会社を1つ選び、売上・利益・株価の3つだけ調べて1行にまとめる",
+    care: "大切な人と過ごす「何もしない日曜」を、今月のカレンダーに1日入れる",
+    steady: "生活費の何か月分が手元にあるか数えて、資産ページに1行メモする",
+    share: "今週学んだことを1つ、3行で人に説明してみる（投稿でも会話でもOK）"
+  };
+  var ACT_SPORT = {
+    run: "近くのランニングの集まり（5km）を1つ探して、日曜の朝に参加してみる",
+    racket: "バドミントンかテニスの同好会を1つ探して、体験を申し込む",
+    hike: "日曜の朝、近くの低い山を1つ登る（2時間まで）",
+    yoga: "ヨガかピラティスの体験クラスを1回予約する"
+  };
+  var ACT_NATURE = {
+    sea: "月に1回「海を見に行く日」を決めて、カレンダーに入れる",
+    forest: "日曜の朝、森の道を30分歩く",
+    river: "昼休みに川ぞいや公園を20分歩いて、日ざしを浴びる",
+    garden: "部屋の日の当たる場所に、植物を1つ置く"
+  };
+
+  var S = load();
+  var clearFor = -1; // いま表示中のステージクリア
+  function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.ans) return s; } catch (e) {} return { ans: {}, acts: {}, hist: [] }; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function $(id) { return document.getElementById(id); }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function answered() { return QS.filter(function (q) { return q.k in S.ans; }).length; }
+  function nextIdx() { for (var i = 0; i < QS.length; i++) if (!(QS[i].k in S.ans)) return i; return -1; }
+  function stageDone(si) { return STAGES[si].qs.every(function (q) { return q.k in S.ans; }); }
+  function cleared() { var n = 0; for (var i = 0; i < STAGES.length; i++) if (stageDone(i)) n++; return n; }
+  function pick(q) { var a = S.ans[q.k]; return a == null || a < 0 ? null : q.o[a]; }
+
+  function scores(list) {
+    var sc = {}, mx = {}; DK.forEach(function (d) { sc[d] = 0; mx[d] = 0; });
+    (list || QS).forEach(function (q) {
+      var best = {}; q.o.forEach(function (o) { if (o[1]) best[o[1]] = Math.max(best[o[1]] || 0, 2); if (o[2]) best[o[2]] = Math.max(best[o[2]] || 0, 1); });
+      var o = pick(q); if (!o && !(q.k in S.ans)) return;
+      for (var d in best) mx[d] += best[d];
+      if (o) { sc[o[1]] += 2; if (o[2]) sc[o[2]] += 1; }
+    });
+    var rel = {}, sum = 0; DK.forEach(function (d) { rel[d] = mx[d] ? sc[d] / mx[d] : 0; sum += rel[d]; });
+    var pct = {}; DK.forEach(function (d) { pct[d] = sum ? Math.round(rel[d] / sum * 100) : 0; });
+    return { pct: pct, order: DK.slice().sort(function (a, b) { return pct[b] - pct[a] || sc[b] - sc[a]; }) };
+  }
+  function tag(id) { var q = QS.filter(function (x) { return x.id === id; })[0], o = q && pick(q); return o ? (o[4] || o[3] || "") : ""; }
+  function phrase(id) { var q = QS.filter(function (x) { return x.id === id; })[0], o = q && pick(q); return o ? o[3] : ""; }
+
+  function hud() {
+    var n = answered(), c = cleared(), done = c === STAGES.length;
+    $("lv").textContent = done ? "★" : c + 1;
+    $("title").textContent = TITLES[Math.min(c, 5)];
+    $("xpn").textContent = (n * 10) + " / " + (QS.length * 10) + " XP";
+    $("xpbar").style.width = (n / QS.length * 100) + "%";
+    var cur = nextIdx(), cs = cur < 0 ? -1 : QS[cur].si;
+    $("map").innerHTML = STAGES.map(function (s, i) {
+      var cl = stageDone(i) ? "done" : i === cs ? "now" : "";
+      return '<div class="node ' + cl + '"><span>' + (stageDone(i) ? "★" : s.e) + '</span>' + s.name + '</div>';
+    }).join("");
+  }
+
+  function play() {
+    var el = $("play"), i = nextIdx();
+    if (clearFor >= 0) {
+      var s = STAGES[clearFor], r = scores(s.qs), top = D[r.order[0]], last = clearFor === STAGES.length - 1;
+      el.innerHTML = '<div class="clear"><div class="big">' + s.e + '</div><h2>' + s.name + ' クリア！</h2>' +
+        '<span class="up">Lv ' + (clearFor + 1) + ' → ' + (last ? "★" : clearFor + 2) + '　' + TITLES[clearFor + 1] + '</span>' +
+        '<p>ここでは <b>' + top.e + ' ' + top.n + '</b> がいちばん光った。</p>' +
+        '<button class="main" id="go">' + (last ? "結果を見る" : "次のステージへ") + '</button></div>';
+      $("go").onclick = function () { clearFor = -1; render(); if (last) $("result").scrollIntoView({ behavior: "smooth" }); };
+      return;
+    }
+    if (i < 0) { el.style.display = "none"; return; }
+    el.style.display = "";
+    if (answered() === 0 && !S.started) {
+      el.innerHTML = '<div class="start"><div class="big">🗺️</div><h2>冒険をはじめる</h2>' +
+        '<p>10年後の姿（好きなことをして生きる・大切な人と暮らす・人とスポーツ・家でゆっくり・自然と日ざし）はもう分かっているので、その先を聞きます。<br>1問10XP。ステージをクリアするとレベルが上がる。</p>' +
+        '<button class="main" id="go">はじめる</button></div>';
+      $("go").onclick = function () { S.started = 1; save(); render(); };
+      return;
+    }
+    var q = QS[i], s = STAGES[q.si], pos = s.qs.indexOf(q);
+    el.innerHTML = '<div class="stage"><span>ステージ' + (q.si + 1) + '　' + s.e + ' ' + s.name + '</span><span class="pips">' +
+      s.qs.map(function (_, j) { return '<i class="' + (j < pos ? "on" : "") + '"></i>'; }).join("") + '</span></div>' +
+      '<div class="qt">' + esc(q.q) + '</div><div class="opts">' +
+      q.o.map(function (o, j) { return '<button class="opt" data-j="' + j + '"><b>' + "ABCD"[j] + '</b><span>' + esc(o[0]) + '</span></button>'; }).join("") +
+      '</div><div class="under"><button class="link" id="back"' + (i === 0 ? " hidden" : "") + '>← 1つ戻る</button><button class="link" id="skip">どれでもない</button></div>';
+    Array.prototype.forEach.call(el.querySelectorAll(".opt"), function (b) {
+      b.onclick = function () { b.classList.add("pick"); setTimeout(function () { answer(q, +b.dataset.j); }, 160); };
+    });
+    $("skip").onclick = function () { answer(q, -1); };
+    $("back").onclick = function () { delete S.ans[QS[i - 1].k]; save(); render(); };
+  }
+
+  function answer(q, j) {
+    S.ans[q.k] = j;
+    if (j >= 0) { var p = document.createElement("div"); p.className = "xp"; p.textContent = "+10 XP"; document.body.appendChild(p); setTimeout(function () { p.remove(); }, 750); }
+    if (stageDone(q.si)) clearFor = q.si;
+    if (nextIdx() < 0) finish();
+    save(); render();
+  }
+
+  function finish() {
+    var r = scores(), t = D[r.order[1]].adj + D[r.order[0]].noun;
+    S.acts = {};
+    S.hist = (S.hist || []).concat([{ d: new Date().toISOString().slice(0, 10), pct: r.pct, name: t }]).slice(-6);
+  }
+
+  function roles(r) {
+    var raw = ROLES.map(function (x) { var v = 0; for (var d in x.w) v += x.w[d] * r.pct[d]; if (tag("role") === x.k) v += 12; return v; });
+    var sum = raw.reduce(function (a, b) { return a + b; }, 0);
+    return ROLES.map(function (x, i) { return { n: x.n, prev: x.prev, p: Math.round(raw[i] / sum * 100) }; }).sort(function (a, b) { return b.p - a.p; });
+  }
+  function actions(r) {
+    var out = [], used = {};
+    r.order.slice(0, 2).forEach(function (d) {
+      var a = d === "move" ? ACT_SPORT[tag("sport")] || ACT_NATURE[tag("nature")] : ACT[d];
+      if (a && !used[a]) { out.push(a); used[a] = 1; }
+    });
+    [ACT_SPORT[tag("sport")], ACT_NATURE[tag("nature")], ACT.make, ACT.learn].forEach(function (a) { if (out.length < 3 && a && !used[a]) { out.push(a); used[a] = 1; } });
+    return out;
+  }
+
+  function result() {
+    var el = $("result");
+    if (nextIdx() >= 0 || clearFor >= 0) { el.innerHTML = ""; return; }
+    var r = scores(), a = D[r.order[0]], b = D[r.order[1]], name = b.adj + a.noun;
+    var prev = S.hist.length > 1 ? S.hist[S.hist.length - 2] : null;
+    var bars = r.order.map(function (d, k) {
+      var ch = prev ? r.pct[d] - prev.pct[d] : 0;
+      return '<div class="bar' + (k < 2 ? " top" : "") + '"><span>' + D[d].e + ' ' + D[d].n + '</span><div class="meter"><i style="width:' + Math.min(100, r.pct[d] * 3) + '%"></i></div><em>' + r.pct[d] + '%' +
+        (prev && ch ? '<sup>' + (ch > 0 ? "↑" : "↓") + Math.abs(ch) + '</sup>' : "") + '</em></div>';
+    }).join("");
+    var sp = phrase("sport"), na = phrase("nature");
+    var day = [
+      ["朝", phrase("morning")],
+      ["昼", phrase("joy")],
+      ["夕方", sp && na ? na + "で、" + sp : sp || (na ? na + "を歩く" : "")],
+      ["日曜", phrase("sunday")]
+    ].filter(function (x) { return x[1]; });
+    var rs = roles(r), acts = actions(r);
+    el.innerHTML =
+      '<section class="card type"><small>クエストの結果' + (S.hist.length ? "（" + S.hist[S.hist.length - 1].d + "）" : "") + '</small>' +
+        '<div class="em">' + a.e + b.e + '</div><h2>' + name + '</h2>' +
+        '<p>' + a.say + '<br><span style="color:var(--muted)">2番目は ' + b.e + ' ' + b.n + '：' + b.say + '</span></p>' +
+        '<div class="bars">' + bars + '</div>' +
+        (prev ? '<p class="note">矢印は前回（' + prev.d + '・' + esc(prev.name) + '）との差。</p>' : '<p class="note">6つの力の割合（合計100%）。4週ごとにもう一度あそぶと、変化が矢印で出る。</p>') +
+      '</section>' +
+      (day.length ? '<section class="card"><h2>満たされる未来の1日</h2><ul class="day">' + day.map(function (x) { return '<li><b>' + x[0] + '</b><span>' + esc(x[1]) + '</span></li>'; }).join("") + '</ul></section>' : "") +
+      '<section class="card"><h2>証券会社で、合う役の確率</h2>' + rs.map(function (x) {
+        return '<div class="role"><span>' + x.n + ' <small>前の見立て ' + x.prev + '%</small></span><em>' + x.p + '%</em><div class="meter"><i style="width:' + x.p + '%"></i></div></div>';
+      }).join("") + '<p class="note">6つの力の割合と「1日体験するなら」の答えから計算した目安。</p></section>' +
+      '<section class="card"><h2>次の一歩（今週）</h2><ul class="acts">' + acts.map(function (t, k) {
+        var ok = S.acts[k]; return '<li class="' + (ok ? "ok" : "") + '"><button data-k="' + k + '" aria-label="できた">' + (ok ? "✓" : "") + '</button><span>' + esc(t) + '</span></li>';
+      }).join("") + '</ul><p class="note">できたらタップ。3つそろうとバッジ。</p>' +
+        (acts.every(function (_, k) { return S.acts[k]; }) ? '<p style="text-align:center;margin:8px 0 0">🏅 <b>はじめの一歩</b> バッジ</p>' : "") + '</section>' +
+      '<section class="card"><div class="btns"><button class="main" id="copy">結果をコピー（AIに貼る）</button><button id="again">もう一度あそぶ</button></div><p class="msg" id="msg" role="status"></p></section>';
+    Array.prototype.forEach.call(el.querySelectorAll(".acts button"), function (bt) {
+      bt.onclick = function () { var k = bt.dataset.k; S.acts[k] = !S.acts[k]; save(); result(); };
+    });
+    $("again").onclick = function () { S.ans = {}; S.acts = {}; S.started = 1; save(); render(); window.scrollTo(0, 0); };
+    $("copy").onclick = function () {
+      var L = ["# 人生クエストの結果（" + (S.hist[S.hist.length - 1] || {}).d + "）", "タイプ: " + name,
+        "6つの力: " + r.order.map(function (d) { return D[d].n + " " + r.pct[d] + "%"; }).join("・"),
+        "証券会社で合う役: " + rs.map(function (x) { return x.n + " " + x.p + "%"; }).join("・"),
+        "未来の1日: " + day.map(function (x) { return x[0] + "＝" + x[1]; }).join(" / "), "答え:"];
+      QS.forEach(function (q) { var o = pick(q); L.push("- " + q.q + " → " + (o ? o[0] : "どれでもない")); });
+      var m = $("msg"), t = L.join("\n");
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { m.textContent = "コピーしました。チャットに貼ると、続きの問いを作れます。"; }, function () { m.textContent = "コピーできませんでした。"; });
+      else m.textContent = "コピーできませんでした。";
+    };
+  }
+
+  function render() { hud(); play(); result(); }
+  window.addEventListener("storage", function (e) { if (e.key === KEY) { S = load(); render(); } });
+  render();
+})();
+</script>
+</body>
+</html>
