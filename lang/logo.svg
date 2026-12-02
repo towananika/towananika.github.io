@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="とわな大学（仮）">
-  <!-- 仮のロゴ（2026-12-02）。赤・緑・青の光が重なると、黄・シアン・マゼンタ、まん中は白になる（光の足し算）。
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="とわな大学">
+  <!-- とわな大学のロゴ（2026-12-02 正式）。赤・緑・青の光が重なると、黄・シアン・マゼンタ、まん中は白になる（光の足し算）。
        色を変える時はこのファイルと style.css の rgb の色だけ -->
   <rect width="120" height="120" rx="26" fill="#0d1220"/>
   <g style="isolation:isolate">

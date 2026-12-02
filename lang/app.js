@@ -46,7 +46,7 @@
       if (r && typeof r === 'object') {
         const max = (a, b) => { const o = Object.assign({}, a || {}); Object.entries(b || {}).forEach(([k, v]) => { if (typeof v === 'number' && !(o[k] >= v)) o[k] = v; }); return o; };
         S.xp = Math.max(S.xp || 0, r.xp || 0);
-        ['lxp', 'units', 'best', 'rush', 'grade'].forEach(k => { S[k] = max(S[k], r[k]); });
+        ['lxp', 'units', 'best', 'rush', 'grade', 'time'].forEach(k => { S[k] = max(S[k], r[k]); });
         const it = Object.assign({}, S.items);
         Object.entries(r.items || {}).forEach(([k, v]) => { const a = it[k]; if (!a || (v.last || '') > (a.last || '') || ((v.last || '') === (a.last || '') && (v.box || 0) > (a.box || 0))) it[k] = v; });
         S.items = it;
@@ -64,10 +64,16 @@
   const fmt = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const today = () => fmt(new Date());
   const shiftDay = (s, n) => { const [y, m, d] = s.split('-').map(Number); return fmt(new Date(y, m - 1, d + n)); };
+  // やさしい連続：1日休んでも切れない（休んだ日は数えない）。2日続けて休むと切れる。習慣になるまで中央値で約66日（Lally ほか 2010）
   function streak() {
     const set = new Set(S.days); let d = today(); if (!set.has(d)) d = shiftDay(d, -1);
-    let n = 0; while (set.has(d)) { n++; d = shiftDay(d, -1); } return n;
+    if (!set.has(d)) d = shiftDay(d, -1);
+    let n = 0; while (set.has(d)) { n++; d = shiftDay(d, -1); if (!set.has(d)) d = shiftDay(d, -1); } return n;
   }
+  // 学習時間：B2 まで約 500〜600 時間（Cambridge の目安）。ラウンドの時間を日ごとにためる（1ラウンド最大20分）
+  function addTime(sec) { S.time = S.time || {}; const d = today(); S.time[d] = (S.time[d] || 0) + Math.max(0, Math.min(1200, Math.round(sec))); }
+  const minToday = () => Math.round(((S.time || {})[today()] || 0) / 60);
+  const hoursAll = () => Object.values(S.time || {}).reduce((a, x) => a + x, 0) / 3600;
   const level = xp => { let n = 1; while (xp >= 25 * n * (n + 1)) n++; return n; };
   const lvStart = n => 25 * (n - 1) * n;
   const title = lv => t(TITLES[Math.min(TITLES.length - 1, Math.floor((lv - 1) / 2))]);
@@ -396,7 +402,7 @@
   }
   const subjectDone = (p, sj) => !!sj.units && sj.units.every(u => passed(p.id, u));
   // 間隔をあけた復習（ライトナー方式）：正解するたびに次の復習までの日数がのびる。まちがえたら今日もう一度
-  const GAP = [0, 1, 2, 4, 7, 15, 30];
+  const GAP = [0, 1, 2, 4, 7, 15, 30, 60, 120];   // 30日の先も 60・120日へ（長めの間隔は遅れたテストで強い：Cepeda ほか 2008）
   const isDue = it => { const st = S.items[it.k]; return !!(st && st.last && shiftDay(st.last, GAP[Math.min(st.box, GAP.length - 1)]) <= today()); };
   function reviewList() {
     return itemsOf(pack()).filter(it => it.kind !== 'c' && isDue(it))
@@ -668,7 +674,7 @@
     begin({ mode: 'review', qs: list.map(it => makeQ(it)) });
   }
   function begin(r) {
-    R = Object.assign({ i: 0, ok: 0, combo: 0, maxCombo: 0, xp: 0, miss: [], marks: [], lv0: level(lxpOf(S.lang)) }, r);
+    R = Object.assign({ t00: Date.now(), i: 0, ok: 0, combo: 0, maxCombo: 0, xp: 0, miss: [], marks: [], lv0: level(lxpOf(S.lang)) }, r);
     showQ();
   }
   const mult = c => c >= 8 ? 3 : c >= 5 ? 2 : c >= 3 ? 1.5 : 1;
@@ -806,7 +812,7 @@
     if (R.passage && !R.readDone) return readScreen();
     if (R.story && !R.storyDone) return storyScreen();
     focus(true);
-    const q = R.qs[R.i]; R.t0 = Date.now(); R.done = false; R.built = []; R.sure = false; R.hinted = false;
+    const q = R.qs[R.i]; R.t0 = Date.now(); R.done = false; R.retried = false; R.built = []; R.sure = false; R.hinted = false;
     const lamps = R.qs.map((_, i) => `<span class="lamp ${R.marks[i] || ''} ${i === R.i ? 'now' : ''}"></span>`).join('');
     let body = '';
     if (q.opts) {
@@ -897,7 +903,7 @@
 
   function record(it, ok) {
     const st = Object.assign({ r: 0, w: 0, box: 0 }, S.items[it.k]);
-    if (ok) { st.r++; st.box = Math.min(5, st.box + 1); } else { st.w++; st.box = 0; }
+    if (ok) { st.r++; st.box = Math.min(GAP.length - 1, st.box + 1); } else { st.w++; st.box = 0; }
     st.last = today(); S.items[it.k] = st;
   }
 
@@ -916,8 +922,17 @@
   }
 
   function answer(ok, btn) {
-    if (R.done) return; R.done = true;
+    if (R.done) return;
     const q = R.qs[R.i], secs = (Date.now() - R.t0) / 1000;
+    // まちがえたら、答えを見せる前に一度だけもう一度（自分で思い出すほうが残る）。2回目の正解は復習に戻す
+    if (!ok && q.opts && q.opts.length > 2 && !R.retried && (R.mode === 'unit' || R.mode === 'review')) {
+      R.retried = true; sfx.bad(); buzz(30);
+      if (btn) { btn.classList.add('wrong'); btn.disabled = true; }
+      const h = document.getElementById('hinttext'); if (h) { h.textContent = t('おしい！ もう一度。'); h.hidden = false; }
+      return;
+    }
+    R.done = true;
+    const second = R.retried && ok; if (second) ok = false;
     if (R.mode !== 'place') record(q.it, ok);   // 力テストは習っていない語も出るので、復習には入れない
     let gain = 0, fast = false;
     if (ok) {
@@ -936,7 +951,7 @@
     const sheet = document.getElementById('sheet');
     sheet.className = 'sheet ' + (ok ? 'ok' : 'ng');
     sheet.innerHTML = `
-      <p class="verdict">${ok ? (R.combo >= 5 ? t('灯りが連なる！') : t(pick(['正解！', 'いいね！', 'ともった！']))) : t('おしい。正しくは')}
+      <p class="verdict">${second ? t('2回目で正解！ また出します') : ok ? (R.combo >= 5 ? t('灯りが連なる！') : t(pick(['正解！', 'いいね！', 'ともった！']))) : t('おしい。正しくは')}
         ${ok ? `<span class="gain">+${gain} XP${fast ? ' · ' + t('はやい！') : ''}</span>` : ''}</p>
       <p class="detail">${detailOf(q)}${canSpeakNow() && q.say ? ` <button class="say small" id="sayAns" aria-label="${t('読み上げ')}">🔊</button>` : ''}</p>
       <button class="go" id="next">${R.i + 1 < R.qs.length ? t('つぎへ') : t('けっかを見る')}</button>`;
@@ -989,7 +1004,7 @@
   function finish() {
     const acc = R.ok / R.qs.length, perfect = R.ok === R.qs.length;
     if (perfect) R.xp += 20;
-    addXp(R.xp);
+    addXp(R.xp); addTime((Date.now() - R.t00) / 1000);
     let star = 0;
     const p0 = pack(), semOf = u => curriculum(p0).find(l => l.subjects.some(sj => (sj.units || []).includes(u)));
     const semDone = l => !!l && l.subjects.every(sj => sj.soon || subjectDone(p0, sj));
@@ -1148,7 +1163,7 @@
     clearInterval(timer);
     const best = S.rush[S.lang] || 0, isBest = R.score > best;
     if (isBest) S.rush[S.lang] = R.score;
-    const xp = R.score * 3; addXp(xp); quest().rush++; quest().combo = Math.max(quest().combo, R.maxCombo);
+    const xp = R.score * 3; addXp(xp); addTime(RUSH_SEC); quest().rush++; quest().combo = Math.max(quest().combo, R.maxCombo);
     const bonus = questBonus(); save();
     const lv = level(lxpOf(S.lang)), up = lv > R.lv0; if (up) sfx.up();
     app.innerHTML = `
@@ -1236,6 +1251,7 @@
         <p class="uni">${t('とわな大学')} · <i>Lux et Nexus</i></p>
         <p class="term"><b>${esc(termName(p))}</b>${r.deg && r.deg.aa ? `<span class="tag deg">🎓 ${esc(nm(aa))}</span>` : ''}</p>
         <p class="small">${t('{0} / {1} 単位', e.total, target.total)}${e.gpa != null ? ` · GPA <b>${e.gpa.toFixed(2)}</b>` : ''}</p>
+        <p class="small">⏱ ${t('今日 {0} 分', minToday())} · ${t('合計 {0} 時間', hoursAll().toFixed(1))}</p>
         <div class="xpbar"><span style="width:${Math.min(100, Math.round(e.total / target.total * 100))}%"></span></div></div></div>`;
   }
   function uniHome(p, unitCard) {
@@ -1406,7 +1422,7 @@
     app.innerHTML = `
       <section class="chart">
         <div class="stat">
-          <div class="streak ${S.days.includes(today()) ? 'lit' : ''}"><span class="lantern" aria-hidden="true"></span><b>${st}</b><small>日つづけて</small></div>
+          <div class="streak ${S.days.includes(today()) ? 'lit' : ''}"><span class="lantern" aria-hidden="true"></span><b>${st}</b><small>日つづけて</small><small>1日休んでもOK</small></div>
           <div class="lv">
             <p><b>船長 Lv ${cap}</b> ${title(cap)} <small>${S.xp} XP</small></p>
             <div class="xpbar"><span style="width:${Math.round((S.xp - a) / (b - a) * 100)}%"></span></div>
