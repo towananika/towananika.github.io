@@ -237,7 +237,7 @@
           u.list.forEach(([w, parts, gloss, m, star, glossEn, def]) => out.push({ k: p.id + '|d|' + w, kind: 'd', unit: u.id, w, parts, gloss, m, star, glossEn, def, say: w }));
         } else if (u.kind === 'grammar') {
           // 文法：[正しい文, よくあるまちがい, 大事な語, 大事さ, 穴うめの選択肢]（ルールは英語の例文で。訳はなし）
-          u.items.forEach(([s, bad, f, star, opts]) => out.push({ k: p.id + '|x|' + s, kind: 'x', unit: u.id, s, bad, f, star, opts: opts || u.set, ruleT: u.ruleT, say: s }));
+          u.items.forEach(([s, bad, f, star, opts]) => out.push({ k: p.id + '|x|' + s, kind: 'x', unit: u.id, s, bad, f, star, opts: opts || u.set, ruleT: u.ruleT, exact: !!u.exact, say: s }));
         }
       });
       // 文の中のつづりまちがい探し（つづりの島でまぜる）
@@ -353,7 +353,7 @@
       const i = diff[0];
       return Object.assign({ it, type: 'gfix', label: t('まちがいを直す'), prompt: 'One word is wrong.', sub: t('まちがっている語をタップ'), words: bw, answer: i, fix: ws[i], say: it.s }, base);
     }
-    const alts = it.opts.map(o => capLike(o, it.f)).filter(o => o !== it.f);
+    const alts = it.opts.map(o => it.exact ? o : capLike(o, it.f)).filter(o => o !== it.f);
     if (ty === 'gfill') {
       const m = it.s.match(reFocus(it.f));
       if (m) {
@@ -530,7 +530,7 @@
   /* ---------- 大学のしくみ（英語学科）：アメリカ式の学期・受講申請・単位・学位（2026-12-02 ひびき） ----------
      学期は 秋・春。term 1＝1年秋 … 8＝4年春。学期ごとに 18 単位（6科目）まで申請。申請していない科目に受かっても「単位外」（記録だけ）。
      申請した科目がすべて合格すると学期が終わる（「学期を終える」でも終われる。その時まだの科目は F）。
-     4学期のあと：準学士（60）がそろえば取得 → 編入学テストに受かると3年へ。そろわなければ「2年 延長学期」で続ける。
+     4学期のあと：準学士（48）がそろえば取得 → 編入学テストに受かると3年へ。そろわなければ「2年 延長学期」で続ける。
      編入学テストに落ちたら：弱い分野を表で見せ、その分野の語を復習に入れ、3日後にまた受けられる。準学士はそのまま。 */
   const MAX_CR = 18, STD_CR = 12, XFER_WAIT = 3;   // 1単位＝自習もふくめ15時間（15週で週1時間）。ふつうは 9〜12、やる気のある人は 18 まで（2026-12-02 ひびき）
   const CATS = { req: '専攻必須', maj: '専攻選択', gen: '教養' };
@@ -722,7 +722,7 @@
         <h1>${t('2年で、ゼロから B2 へ。')}</h1>
         <ul class="facts three">
           <li><b>2</b><span>${t('年')}</span></li>
-          <li><b>18</b><span>${t('単位 / 学期')}</span></li>
+          <li><b>12</b><span>${t('単位 / 学期')}</span></li>
           <li><b>A1 → B2</b><span>${t('レベル')}</span></li>
         </ul>
         <p class="lead">${t('まず入学テスト（約5分）。あなたのレベルから始めます。')}</p>

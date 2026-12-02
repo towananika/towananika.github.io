@@ -1,5 +1,5 @@
 /* 英語パック：大学の4年・8学期（levels）。1年1学期 A1 → 1年2学期 A2 → 2年 B1・B2 → 3年 C1・C2 → 4年は専門。
-   ヨーロッパ言語共通参照枠（CEFR）が基準。アメリカ式の学期（秋・春）。各学期 18 単位（3単位×6科目）まで申請。2年で準学士（60）、編入学テストに受かると3年へ、4年で学士（120）。
+   ヨーロッパ言語共通参照枠（CEFR）が基準。アメリカ式の学期（秋・春）。各学期 18 単位（3単位×6科目）まで申請。2年で準学士（48）、編入学テストに受かると3年へ、4年で学士（96）。
    基準はアメリカ英語の標準（General American：全国ニュースの発音。つづり・読み上げ en-US）。
    イギリス・オーストラリア・アメリカの地方の英語は教養の科目で（優先は低い）。
    B2（英語で働ける）が実用の目標。C1・C2 はもっと学びたい人への上の道（2026-12-02 ひびき）。
@@ -21,7 +21,7 @@
   promise: '2年で、ゼロから B2 へ。英語で考えて、自分で学び続けられる力を。', promiseT: 'Zero to B2 in two years. Think in English, and keep learning on your own.', tts: 'en-US', start: 'S4',
   // 英語学科（Department of English）。アメリカ式：秋・春の2学期、1学期 18 単位まで申請（2026-12-02 ひびき）
   // 科目の cat：req 専攻必須 / maj 専攻選択 / gen 教養。hard：Honors（むずかしい専攻科目）
-  // 準学士（2年）60、学士（4年）120。数字は分野ごとの最低単位、any はどの分野でもよい分
+  // 準学士（2年）48、学士（4年）96（ふつうの 12 単位×学期数。1単位＝15時間で約720時間＝ゼロから B2 の目安。2026-12-02 ひびき）。数字は分野ごとの最低単位、any はどの分野でもよい分
   // 名門大学を参考に（2026-12-02）：1年に全員 Writing 101（Harvard・Stanford）、コア読書 I→II（Columbia Core）、Speaking & Presenting 201（Stanford PWR 2）、
   // 3年 Junior Paper → 4年 卒業研究（Princeton）、AI チュートリアル（Oxford）。core: true は学位の必修（準備中の科目は条件から外す）。
   // 教養は4分野（area：arts 芸術と物語 / society 社会と経済 / science 科学と技術 / culture 文化と世界）。学士は各分野1科目（Harvard Gen Ed）
@@ -33,8 +33,8 @@
     mission: 'とわな大学は、ゼロから2年で B2 に届く学びを通して、英語で考え、自分で判断し、世界の人とつながって働ける学び手を育てる。',
     missionT: 'Towana University helps learners go from zero to B2 in two years, so they can think in English, judge for themselves, and connect and work with people around the world.' },
   degrees: [
-    { id: 'aa', title: '準学士（英語）', titleT: 'Associate of Arts in English', after: 4, total: 60, req: 33, maj: 12, gen: 9, core: ['w101', 'a1r', 'b1ge', 'sp201'] },
-    { id: 'ba', title: '学士（英語）', titleT: 'Bachelor of Arts in English', after: 8, total: 120, req: 60, maj: 30, gen: 18, core: ['w101', 'a1r', 'b1ge', 'sp201', 'c2w', 'g1'], areas: ['arts', 'society', 'science', 'culture'] }
+    { id: 'aa', title: '準学士（英語）', titleT: 'Associate of Arts in English', after: 4, total: 48, req: 27, maj: 12, gen: 9, core: ['w101', 'a1r', 'b1ge', 'sp201'] },
+    { id: 'ba', title: '学士（英語）', titleT: 'Bachelor of Arts in English', after: 8, total: 96, req: 48, maj: 24, gen: 15, core: ['w101', 'a1r', 'b1ge', 'sp201', 'c2w', 'g1'], areas: ['arts', 'society', 'science', 'culture'] }
   ],
   levels: [
     { id: 'S1', title: '1年 秋学期', titleT: 'Freshman · Fall', cefr: 'A1', life: '旅行のあいさつ・買い物ができる', lifeT: 'greet people and shop when you travel', can: '身のまわりのものや、ごく簡単な文がわかる', canT: 'understand everyday things and very simple sentences', subjects: [
@@ -213,7 +213,46 @@
             { q: 'How does Mina feel at the end?', a: 'Her head hurts.', bad: ['She is very happy.', 'She is cold.', 'She is not hungry.'], star: 3 }
           ] }
       ] },
-      { id: 'w101', title: 'Writing 101：英語で書く', titleT: 'Writing 101: Writing in English', credits: 3, cat: 'req', soon: true },
+      // Writing 101：書くための基本（大文字・句読点・つなぐ語・語順）。文法の島と同じしくみ。exact：大文字・小文字をそのまま選択肢に
+      { id: 'w101', title: 'Writing 101：英語で書く', titleT: 'Writing 101: Writing in English', credits: 3, cat: 'req', units: [
+        { id: 'wcap', title: '大文字', titleT: 'Capital letters', icon: '🔠', kind: 'grammar', exact: true,
+          rule: ['*I* live in *Seattle*.', '*My* friend *Tom* is from *Canada*.', 'We meet on *Monday* in *May*.'],
+          ruleT: 'Capital letters for: the first word, I, names, places, languages, days, months',
+          items: [
+            ['My name is Ana.', 'my name is Ana.', 'My', 3, ['My', 'my']], ['I live in Seattle.', 'I live in seattle.', 'Seattle', 3, ['Seattle', 'seattle']],
+            ['Tom and I are friends.', 'Tom and i are friends.', 'I', 3, ['I', 'i']], ['See you on Friday.', 'See you on friday.', 'Friday', 2, ['Friday', 'friday']],
+            ['My birthday is in May.', 'My birthday is in may.', 'May', 2, ['May', 'may']], ['She speaks Korean and English.', 'She speaks korean and English.', 'Korean', 2, ['Korean', 'korean']],
+            ['We go to the park on Sunday.', 'We go to the Park on Sunday.', 'park', 1, ['park', 'Park']]
+          ] },
+        { id: 'wpunc', title: 'ピリオドと？', titleT: 'Periods and question marks', icon: '❔', kind: 'grammar', exact: true,
+          rule: ['I like tea*.*', 'Do you like tea*?*', 'Wow*!* It is beautiful.', 'I have a cat*,* a dog*,* and a bird.'],
+          ruleT: 'A sentence ends with a period (.) · a question ends with ? · a strong feeling ends with ! · lists use commas',
+          items: [
+            ['Where do you live?', 'Where do you live.', 'live?', 3, ['live?', 'live.']], ['I am from Korea.', 'I am from Korea?', 'Korea.', 3, ['Korea.', 'Korea?']],
+            ['Can you help me?', 'Can you help me.', 'me?', 3, ['me?', 'me.']], ['What a beautiful day!', 'What a beautiful day?', 'day!', 2, ['day!', 'day?']],
+            ['I need milk, eggs, and bread.', 'I need milk eggs and bread.', 'milk, eggs,', 2, ['milk, eggs,', 'milk eggs']], ['How are you?', 'How are you.', 'you?', 2, ['you?', 'you.']]
+          ] },
+        { id: 'wjoin', title: 'and・but・because', titleT: 'and, but, because', icon: '🔗', kind: 'grammar',
+          rule: ['I like tea *and* coffee.', "I like tea, *but* I don't like milk.", 'I am happy *because* it is Friday.'],
+          ruleT: 'and → add · but → something different · because → the reason',
+          items: [
+            ["I like cats, but I don't like dogs.", "I like cats, because I don't like dogs.", 'but', 3, ['but', 'because']],
+            ['I am tired because I work a lot.', 'I am tired but I work a lot.', 'because', 3, ['because', 'but']],
+            ['She can sing and dance.', 'She can sing because dance.', 'and', 3, ['and', 'but', 'because']],
+            ['I study English because I want to travel.', 'I study English but I want to travel.', 'because', 2, ['because', 'but']],
+            ['He is rich, but he is not happy.', 'He is rich, because he is not happy.', 'but', 2, ['but', 'because']],
+            ['I have a brother and a sister.', 'I have a brother because a sister.', 'and', 2, ['and', 'because']]
+          ] },
+        { id: 'word', title: '語の順番', titleT: 'Word order', icon: '🧩', kind: 'grammar',
+          rule: ['a *red car*', 'I *always drink* tea.', 'I go to school *every day*.'],
+          ruleT: 'color and size words go before the thing · always, often go before the action · time often goes at the end',
+          items: [
+            ['I have a red car.', 'I have a car red.', 'red car', 3, ['red car', 'car red']], ['She has long hair.', 'She has hair long.', 'long hair', 3, ['long hair', 'hair long']],
+            ['I always drink coffee.', 'I drink always coffee.', 'always drink', 3, ['always drink', 'drink always']], ['He often plays tennis.', 'He plays often tennis.', 'often plays', 2, ['often plays', 'plays often']],
+            ['I go to the gym every day.', 'I every day go to the gym.', 'go to the gym every day', 2, ['go to the gym every day', 'every day go to the gym']],
+            ['It is a big house.', 'It is a house big.', 'big house', 2, ['big house', 'house big']]
+          ] }
+      ] },
       { id: 'a1p', title: '発音と聞き分け（r/l・b/v など）', titleT: 'Sounds: hear and say (r/l, b/v …)', credits: 3, cat: 'maj', soon: true },
       // Core Reading I：A1 のオリジナルの短い物語（思い出に残る、小さな出来事。2026-12-02 ひびき「思い出になるようなコンテンツも」）
       { id: 'a1r', title: 'Core Reading I（物語）', titleT: 'Core Reading I: Stories', credits: 3, cat: 'gen', area: 'arts', core: true, units: [
