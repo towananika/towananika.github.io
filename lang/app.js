@@ -532,7 +532,7 @@
      申請した科目がすべて合格すると学期が終わる（「学期を終える」でも終われる。その時まだの科目は F）。
      4学期のあと：準学士（60）がそろえば取得 → 編入学テストに受かると3年へ。そろわなければ「2年 延長学期」で続ける。
      編入学テストに落ちたら：弱い分野を表で見せ、その分野の語を復習に入れ、3日後にまた受けられる。準学士はそのまま。 */
-  const MAX_CR = 18, XFER_WAIT = 3;
+  const MAX_CR = 18, STD_CR = 12, XFER_WAIT = 3;   // 1単位＝自習もふくめ15時間（15週で週1時間）。ふつうは 9〜12、やる気のある人は 18 まで（2026-12-02 ひびき）
   const CATS = { req: '専攻必須', maj: '専攻選択', gen: '教養' };
   const SKILLS = { vocab: '語彙', sent: '文', read: '読む', listen: '聞く' };
   const LETTERS = [[93, 'A', 4], [90, 'A-', 3.7], [87, 'B+', 3.3], [83, 'B', 3], [80, 'B-', 2.7]];
@@ -620,7 +620,7 @@
       const d = semNo(x.l) - cur;
       return (x.sj.cat === 'req' ? 100 : 50) + (x.sj.core ? 10 : 0) - (d === 0 ? 0 : d < 0 ? 10 * -d - 5 : 30 * d) + (sjState(p, x.sj) === 'F' ? 20 : 0) + (weak.includes(skillOfSj(x.sj)) ? 8 : 0);
     };
-    return regChoices(p).sort((a, b) => score(b) - score(a)).slice(0, MAX_CR / 3).map(x => x.sj.id);
+    return regChoices(p).sort((a, b) => score(b) - score(a)).slice(0, STD_CR / 3).map(x => x.sj.id);
   }
   function enroll(p, year) {   // 入学：入る学年より前の学期は「入学時に認定」。3年から入る人は編入と同じ扱い
     const r = regOf(p);
@@ -759,7 +759,6 @@
         <span class="cr">${t('{0} 単位', x.sj.credits)}</span></button>`;
     };
     const planHtml = () => {
-      const need = [...sel.keys()].reduce((a, id) => a + infoOf(p, id).sj.units.length * 10, 0), cap = plan.days.length * plan.min * 15;
       return `<h2 class="group" id="planH">${t('わたしの週')}</h2>
         <div class="plan">
           <p class="small">${t('学ぶ曜日')}</p>
@@ -771,9 +770,9 @@
           <p class="small">${t('きっかけ（任意）')}</p>
           <div class="chipsrow">${CUES.map(c => `<button class="fchip ${plan.cue === c ? 'on' : ''}" data-cue="${esc(c)}">${t(c)}</button>`).join('')}</div>
           <p class="small">${t('1回')}</p>
-          <div class="chipsrow">${[10, 15, 20, 30].map(m => `<button class="fchip ${plan.min === m ? 'on' : ''}" data-min="${m}">${t('{0} 分', m)}</button>`).join('')}</div>
+          <div class="chipsrow">${[10, 15, 20, 30, 45, 60].map(m => `<button class="fchip ${plan.min === m ? 'on' : ''}" data-min="${m}">${t('{0} 分', m)}</button>`).join('')}</div>
           <p class="small">${t('学期：{0} → {1}（15週）', esc(dShort(dates.s)), esc(dShort(dates.e)))}</p>
-          ${plan.days.length ? `<p class="small ${need > cap ? 'warn' : ''}">${t('この予定で1学期 約{0}分。選んだ科目は 約{1}分。', cap, need)}${need > cap ? ' ' + t('科目を減らすか、日をふやしましょう。') : ''}</p>` : `<p class="small">${t('曜日を選ばなくても申請できます。あとでメニューから決められます。')}</p>`}
+          ${plan.days.length ? `<p class="small">${t('この予定で、アプリで週 約{0}分。のこりは読む・聞くなどの自習で。', plan.days.length * plan.min)}</p>` : `<p class="small">${t('曜日を選ばなくても申請できます。あとでメニューから決められます。')}</p>`}
         </div>`;
     };
     const paint = () => {
@@ -784,7 +783,8 @@
         <div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">${t('受講申請')}</b><span class="tag rec">${esc(termName(p))}</span></div>
         ${list.length ? `
         <div class="regsum"><div class="meter big"><i style="width:${Math.round(cr / MAX_CR * 100)}%"></i></div>
-          <p>${t('選んだ単位 <b>{0}</b> / {1}', cr, MAX_CR)}${au ? ` · ${t('単位外 {0}', au)}` : ''}</p></div>
+          <p>${t('選んだ単位 <b>{0}</b> / {1}', cr, MAX_CR)} · ${t('週 約{0}時間', cr)}${au ? ` · ${t('単位外 {0}', au)}` : ''}</p>
+          <p class="small ${cr > STD_CR ? 'warn' : ''}">${cr > STD_CR ? t('多めです。続けられる量にしましょう。') + ' ' : ''}${t('1単位＝自習もふくめて15時間（週1時間）。ふつうは 9〜12単位、やる気のある人は 18 まで。')}</p></div>
         <h2 class="group">${t('あなたへのおすすめ')}</h2>
         <div class="reglist">${recL.map(card).join('')}</div>
         <h2 class="group">${t('ほかの科目')}</h2>
@@ -1850,9 +1850,17 @@
   document.addEventListener('lang-user', () => { if (!R) { const a = app.querySelector('.acct'); if (a) { a.outerHTML = acctHtml(); bindAcct(); } } });
   /* 言語えらび：シンプルに、大きなタイルで1タップ（2026-12-02 ひびき「Duolingo みたいに」）。いま開いているのは英語学科だけ。
      ほかは準備中で「学びたい」を押せる（ログインした人の記録に入り、次に開く学科を決める参考に。名前なしの数だけ） */
-  const LANGS = [['en', '🇺🇸', '英語', 'English'], ['zh', '🇨🇳', '中国語', 'Chinese'], ['ja', '🇯🇵', '日本語', 'Japanese'], ['ko', '🇰🇷', '韓国語', 'Korean'],
-    ['es', '🇪🇸', 'スペイン語', 'Spanish'], ['fr', '🇫🇷', 'フランス語', 'French'], ['de', '🇩🇪', 'ドイツ語', 'German'], ['vi', '🇻🇳', 'ベトナム語', 'Vietnamese'],
-    ['th', '🇹🇭', 'タイ語', 'Thai'], ['id', '🇮🇩', 'インドネシア語', 'Indonesian'], ['pt', '🇧🇷', 'ポルトガル語', 'Portuguese'], ['it', '🇮🇹', 'イタリア語', 'Italian'], ['ar', '🇸🇦', 'アラビア語', 'Arabic'], ['ru', '🇷🇺', 'ロシア語', 'Russian']];
+  // 言語は「地域の言葉」が基準（2026-12-02 ひびき：アメリカ英語、中国語なら北京・広東・上海…）。[id, ランドマーク, 日本語名, 英語名, 地域, 地域（英語）, 群]
+  // アメリカ英語はこれ以上分けない（アメリカの地方の英語は教養の科目で）
+  const LANGS = [
+    ['en', '🗽', 'アメリカ英語', 'American English', 'アメリカ', 'USA', 'en'], ['en-gb', '💂', 'イギリス英語', 'British English', 'ロンドン', 'London', 'en'], ['en-au', '🦘', 'オーストラリア英語', 'Australian English', 'シドニー', 'Sydney', 'en'],
+    ['zh', '🏮', '標準中国語', 'Mandarin', '北京', 'Beijing', 'zh'], ['yue', '🌃', '広東語', 'Cantonese', '香港・広州', 'Hong Kong', 'zh'], ['wuu', '🌆', '上海語', 'Shanghainese', '上海', 'Shanghai', 'zh'], ['zh-tw', '🧋', '台湾華語', 'Taiwan Mandarin', '台北', 'Taipei', 'zh'],
+    ['ja', '🗼', '日本語', 'Japanese', '東京', 'Tokyo', 'ea'], ['ja-ks', '🏯', '関西弁', 'Kansai Japanese', '大阪', 'Osaka', 'ea'], ['ko', '🌉', '韓国語', 'Korean', 'ソウル', 'Seoul', 'ea'], ['ko-bs', '🌊', '釜山の言葉', 'Busan Korean', '釜山', 'Busan', 'ea'],
+    ['es', '💃', 'スペイン語', 'Spanish', 'マドリード', 'Madrid', 'eu'], ['es-mx', '🌮', 'メキシコのスペイン語', 'Mexican Spanish', 'メキシコシティ', 'Mexico City', 'eu'], ['fr', '🥐', 'フランス語', 'French', 'パリ', 'Paris', 'eu'], ['fr-qc', '🍁', 'ケベックのフランス語', 'Quebec French', 'モントリオール', 'Montreal', 'eu'],
+    ['de', '🥨', 'ドイツ語', 'German', 'ベルリン', 'Berlin', 'eu'], ['it', '🏛️', 'イタリア語', 'Italian', 'ローマ', 'Rome', 'eu'], ['pt', '🎭', 'ブラジルのポルトガル語', 'Brazilian Portuguese', 'サンパウロ・リオ', 'São Paulo', 'eu'], ['ru', '🪆', 'ロシア語', 'Russian', 'モスクワ', 'Moscow', 'eu'],
+    ['vi', '🛵', 'ベトナム語', 'Vietnamese', 'ハノイ', 'Hanoi', 'as'], ['th', '🛕', 'タイ語', 'Thai', 'バンコク', 'Bangkok', 'as'], ['id', '🌴', 'インドネシア語', 'Indonesian', 'ジャカルタ', 'Jakarta', 'as'], ['ar', '🐪', 'エジプトのアラビア語', 'Egyptian Arabic', 'カイロ', 'Cairo', 'as']
+  ];
+  const LGROUP = [['en', '英語'], ['zh', '中国の言葉'], ['ea', '日本語・韓国語'], ['eu', 'ヨーロッパ・アメリカ大陸'], ['as', 'アジア・中東']];
   const lname = id => { const x = LANGS.find(l => l[0] === id); return x ? (uiLang() === 'ja' ? x[2] : x[3]) : id; };
   const me = () => (S.me = S.me || {});
   function chart() {
@@ -1864,12 +1872,12 @@
       <section class="pickl">
         <h1 class="chart-h">何を学ぶ？</h1>
         <p class="chart-sub">タップするだけで始まります。</p>
-        ${en ? `<button class="ltile main" data-l="en"><span class="flag" aria-hidden="true">🇺🇸</span><span class="ln"><b>英語</b><small>${esc(enLine)}</small></span><span class="lgo">▶</span></button>` : ''}
+        ${en ? `<button class="ltile main" data-l="en"><span class="flag" aria-hidden="true">🗽</span><span class="ln"><b>アメリカ英語</b><small>${esc(enLine)}</small></span><span class="lgo">▶</span></button>` : ''}
         ${st ? `<p class="small streakl">🔥 ${st}日つづけて（1日休んでもOK）</p>` : ''}
         <h2 class="group">準備中の学科</h2>
-        <p class="small">学びたい言語を押してください。次に開く学科を決める参考にします。</p>
-        <div class="lgrid">${soon.map(([id, f, ja]) => `<button class="ltile sm ${want.includes(id) ? 'on' : ''}" data-want="${id}" aria-pressed="${want.includes(id) ? 'true' : 'false'}"><span class="flag" aria-hidden="true">${f}</span><b>${ja}</b><small>${want.includes(id) ? '✓ 学びたい' : '学びたい'}</small></button>`).join('')}</div>
-        <p class="small tries">${PACKS.zh ? `<button class="link" data-l="zh">中国語をためす（作りかけ）</button>` : ''}${PACKS.nen ? ` · <button class="link" data-l="nen">新英語（非公式の実験）</button>` : ''}</p>
+        <p class="small">言語は地域の言葉が基準です。学びたいものを押してください。次に開く学科を決める参考にします。</p>
+        ${LGROUP.map(([g, gl]) => { const ls = soon.filter(l => l[6] === g); return ls.length ? `<p class="lgh">${gl}</p><div class="lgrid">${ls.map(([id, f, ja, , pl]) => `<button class="ltile sm ${want.includes(id) ? 'on' : ''}" data-want="${id}" aria-pressed="${want.includes(id) ? 'true' : 'false'}"><span class="flag" aria-hidden="true">${f}</span><b>${ja}</b><small class="pl">${pl}</small><small>${want.includes(id) ? '✓ 学びたい' : '学びたい'}</small></button>`).join('')}</div>` : ''; }).join('')}
+        <p class="small tries">${PACKS.zh ? `<button class="link" data-l="zh">標準中国語をためす（作りかけ）</button>` : ''}${PACKS.nen ? ` · <button class="link" data-l="nen">新英語（非公式の実験）</button>` : ''}</p>
         ${acctHtml()}
       </section>`;
     app.querySelectorAll('[data-l]').forEach(el => el.onclick = () => sail(el.dataset.l));
