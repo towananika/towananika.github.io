@@ -391,3 +391,8 @@ details.psg .gloss { position: static; margin-top: 8px; }
 .goal, .extra { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: 2px; }
 .goal { background: var(--lamp); color: #2a1d00; }
 .extra { border: 1px solid var(--line); color: var(--muted); }
+.enroll { background: var(--card); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); display: grid; gap: 10px; }
+.enroll p { margin: 0; font-weight: 700; }
+details.level.rec { border-color: var(--lamp); }
+#jaui { font-weight: 800; }
+#jaui[aria-pressed="true"] { background: var(--lamp); color: #2a1d00; }
