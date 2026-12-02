@@ -114,5 +114,38 @@
         ['currency', '通貨', 3, 'currancy', 'curency', 'currensy'],
         ['commission', '手数料', 2, 'comission', 'commision', 'commissian']
       ] }
+  ],
+  /* 語根（英語の漢字）：ラテン語・ギリシャ語から来た部品。[部品, 意味, 例, 大事さ] */
+  rootsTitle: '語根（英語の漢字）',
+  roots: [
+    { id: 'rt1', title: '前につく部品（接頭辞）', icon: 're',
+      list: [
+        ['re-', 'もう一度・戻る', 'return（戻る）', 3], ['pre-', '前に', 'preview（前もって見る）', 3], ['in- / im-', '中へ・〜でない', 'import（中へ運ぶ＝輸入）', 3],
+        ['ex-', '外へ', 'export（外へ運ぶ＝輸出）', 3], ['con- / com-', 'いっしょに', 'connect（つなぐ）', 3], ['de-', '下へ・離れて', 'decrease（減る）', 3],
+        ['sub-', '下に', 'subway（地下鉄）', 2], ['inter-', 'あいだ', 'international（国と国のあいだ）', 2], ['trans-', '越えて', 'transfer（移す・送金）', 2], ['pro-', '前へ', 'progress（前へ進む）', 2]
+      ] },
+    { id: 'rt2', title: '中心の部品（語根）', icon: 'port',
+      list: [
+        ['port', '運ぶ', 'transport（運ぶ）', 3], ['spect', '見る', 'inspect（中を見る＝調べる）', 3], ['dict', '言う', 'predict（前に言う＝予測）', 3],
+        ['cap / cept', 'つかむ・頭', 'accept（受け入れる）', 3], ['duc / duct', '導く', 'product（前へ導き出したもの＝製品）', 3], ['fin', '終わり・決着', 'finance（決着させる＝お金の工面）', 3],
+        ['cred', '信じる', 'credit（信用・貸し）', 3], ['val', '価値・強い', 'value（価値）', 3], ['vest', '着る・着せる', 'invest（お金に服を着せる＝投資）', 2], ['pos', '置く', 'deposit（下に置く＝預金）', 2]
+      ] },
+    { id: 'rt3', title: 'うしろの部品（接尾辞）', icon: '-tion',
+      list: [
+        ['-tion', '〜すること（名詞）', 'inflation（ふくらむこと）', 3], ['-ment', '〜すること・もの（名詞）', 'payment（支払い）', 3], ['-er / -or', '〜する人', 'investor（投資する人）', 3],
+        ['-able', '〜できる', 'payable（支払える）', 3], ['-ity', '〜な性質', 'liquidity（流れやすさ＝流動性）', 2], ['-ize', '〜にする', 'maximize（最大にする）', 2],
+        ['-al', '〜の', 'financial（お金の）', 2], ['-ive', '〜する性質の', 'expensive（費用がかかる）', 2], ['-ology', '〜の学問', 'economy → ecology（家の学問）', 1], ['-ous', '〜に満ちた', 'prosperous（栄えた）', 1]
+      ] }
+  ],
+  /* 語根で分けるお金のことば：[語, 部品, 部品の意味, 意味, 大事さ] */
+  build: [
+    { id: 'rt4', title: 'お金のことばを分解', icon: '🧩',
+      list: [
+        ['dividend', ['divid', 'end'], '分ける＋されるもの', '配当', 3], ['inflation', ['in', 'fla', 'tion'], '中へ＋吹く＋こと', 'インフレ（物価が上がる）', 3],
+        ['capital', ['capit', 'al'], '頭＋の', '資本・元手', 3], ['equity', ['equ', 'ity'], '等しい＋性質', '株主資本・持ち分', 3],
+        ['credit', ['cred', 'it'], '信じる＋もの', '信用・貸し', 3], ['investment', ['in', 'vest', 'ment'], '中へ＋着せる＋こと', '投資', 3],
+        ['portfolio', ['port', 'folio'], '運ぶ＋紙', '資産の組み合わせ', 2], ['revenue', ['re', 'venue'], '戻って＋来るもの', '売上・収入', 3],
+        ['deposit', ['de', 'pos', 'it'], '下に＋置く＋もの', '預金', 2], ['interest', ['inter', 'est'], 'あいだ＋ある', '利子・関心', 3]
+      ] }
   ]
 };
