@@ -85,6 +85,18 @@
   }
   const dayDiff = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
   const weekStart = d => { const [y, m, x] = d.split('-').map(Number); return shiftDay(d, -((new Date(y, m - 1, x).getDay() + 6) % 7)); };   // 月曜から
+  /* 学習効率の設計（2026-12-02 ひびき「最大の学習効率のための構造」）：
+     ・Nation の4つの柱を毎週まぜる：i 意味の入力（読む・聞く）/ o 出力（話す・書く・場面・AI）/ l 形（語・文法・つづり・発音）/ f すらすら（復習・ラッシュ）
+     ・その日の最初は復習（間隔をあけた想起）・ほかの島の語をまぜる（インターリーブ）・正答率 80〜85% になるよう難しさを調整・よく使う語（★）から紹介・最初の問いまで短く */
+  const STRANDS = [['i', '聞く・読む'], ['o', '話す・書く'], ['l', '語と文法'], ['f', 'すらすら']];
+  function strandWeek() {
+    const ws = weekStart(today()), o = { i: 0, o: 0, l: 0, f: 0 };
+    Object.entries(S.log || {}).forEach(([d, x]) => { if (d >= ws && d <= today()) STRANDS.forEach(([k]) => { o[k] += x['k' + k] || 0; }); });
+    return o;
+  }
+  const strandOf = u => ['story', 'read'].includes(u.kind) ? 'i' : 'l';
+  // 難しさの調整：最近の正答率が高すぎると難しい形を多く、低いとやさしく（望ましい困難：80〜85% をねらう）
+  function hardRate() { const a = S.recent || []; if (a.length < 10) return 0.1; const acc = a.filter(Boolean).length / a.length; return acc > 0.92 ? 0.45 : acc > 0.85 ? 0.25 : acc < 0.7 ? 0 : 0.1; }
   function weekLog() {
     const ws = weekStart(today()), o = { r: 0, u: 0, s: 0, days: 0 };
     Object.entries(S.log || {}).forEach(([d, x]) => { if (d >= ws && d <= today()) { o.r += x.r || 0; o.u += x.u || 0; o.s += x.s || 0; if ((x.r || 0) + (x.u || 0) + (x.s || 0)) o.days++; } });
@@ -97,6 +109,8 @@
   function noteAnswer(q, ok) {
     S.qt = S.qt || {}; S.hr = S.hr || {};
     stat2(S.qt, q.type, ok); stat2(S.hr, String(new Date().getHours()), ok);
+    S.recent = (S.recent || []).concat(ok ? 1 : 0).slice(-40);
+    if (q.type === 'speak' && ok) logAdd('ko');
   }
   const accOf = k => { const a = (S.qt || {})[k]; return a && a[1] >= 6 ? a[0] / a[1] : null; };
   function pickT(list) {   // 正答率が低い形ほど出やすく（最大で約2倍）
@@ -563,7 +577,7 @@
       const mixIn = fromTheme.concat(reviewList().filter(it => it.unit !== id && it.kind !== 'e' && !fromTheme.includes(it))).slice(0, 2);
       const picked = weightedPick(pool, ROUND - 1 - mixIn.length).concat(mixIn);
       while (picked.length < ROUND - 1) picked.push(pick(pool));
-      qs = picked.map(it => makeQ(it));
+      const hr = hardRate(); qs = picked.map(it => makeQ(it, Math.random() < hr));
     }
     qs = shuffle(qs);
     // 最後はボス：この島の仲間でまちがえた★★★、なければこの島のいちばん大事な語を難しい形で
@@ -572,7 +586,7 @@
     const boss = weak[0] || weightedPick(pool.filter(it => it.star === 3), 1)[0] || pick(pool);
     qs.push(Object.assign(makeQ(boss, true), { boss: true }));
     // はじめて会う語は、問題の前に「見て・聞いて・知る」カードで紹介してから（2026-12-02 ひびき）
-    const fresh = pool.filter(it => !S.items[it.k] && ['w', 'p', 'g', 'd', 'r', 'l'].includes(it.kind)).slice(0, 8);
+    const fresh = pool.filter(it => !S.items[it.k] && ['w', 'p', 'g', 'd', 'r', 'l'].includes(it.kind)).sort((a, b) => b.star - a.star).slice(0, 6);   // よく使う語から、多すぎないように
     // 文法の島は、毎回まずルールのカード（例文で見る → すぐ使う）
     const rule = u.rule ? [{ kind: 'rule', u, say: u.rule.map(l => l.replace(/\*/g, '').replace(/[^\x20-\x7E]/g, ' ')).join(' ') }] : null;
     begin({ mode: 'unit', unit: u, qs, intro: rule || (fresh.length ? fresh : null), scene: u.scene || null });
@@ -1004,7 +1018,7 @@
      流れ：教える（カード）→ 練習（問い）→ 確認（灯台の問い）→ 使ってみる（場面）（2026-12-02 ひびき「全部改善したい」） */
   function sceneScreen() {
     focus(true);
-    const sc = R.scene, voice = canSpeakNow(), mic = canMic(); R.playU = sc;
+    const sc = R.scene, voice = canSpeakNow(), mic = canMic(); R.playU = sc; logAdd('ko');
     const me = (sc.lines.find(([w]) => castOf(w).side === 'me') || ['M'])[0], meName = castOf(me).name;
     app.innerHTML = `
       <section class="play story scene">
@@ -1025,7 +1039,7 @@
     app.querySelectorAll('[data-mic]').forEach(b => b.onclick = () => {
       const i = +b.dataset.mic, out = document.getElementById('sc' + i); let rec; try { rec = new SR(); } catch (e) { return; }
       stop(); rec.lang = pack().tts; rec.maxAlternatives = 3; out.textContent = '…';
-      rec.onresult = e => { const alts = Array.from(e.results[0] || []).map(a => a.transcript); const ok = alts.length && Math.max(...alts.map(a => matchScore(sc.lines[i][1], a))) >= 0.7; out.textContent = ok ? '✓' : '△'; out.className = 'sc ' + (ok ? 'ok' : 'ng'); if (ok) logAdd('s'); };
+      rec.onresult = e => { const alts = Array.from(e.results[0] || []).map(a => a.transcript); const ok = alts.length && Math.max(...alts.map(a => matchScore(sc.lines[i][1], a))) >= 0.7; out.textContent = ok ? '✓' : '△'; out.className = 'sc ' + (ok ? 'ok' : 'ng'); if (ok) logAdd('ko'); };
       rec.onerror = () => { out.textContent = ''; }; try { rec.start(); } catch (e) { out.textContent = ''; }
     });
     document.getElementById('snext').onclick = () => { stop(); R.sceneDone = true; finish(); };
@@ -1089,7 +1103,7 @@
       $('quit').onclick = $('tback').onclick = () => { try { speechSynthesis.cancel(); } catch (e) { /* なし */ } R.sceneDone = true; finish(); };
       if ($('aiks')) $('aiks').onclick = () => { const v = $('aik').value.trim(); if (!v) return; try { localStorage.setItem(AIKEY, v); } catch (e) { /* なし */ } paint(); if (!T.msgs.length) send(); };
       app.querySelectorAll('[data-say]').forEach(b => b.onclick = () => speak(b.dataset.say, { pitch: oc.pitch }));
-      const go = () => { const v = ($('tin').value || '').trim(); if (!v || T.busy) return; T.msgs.push({ me: true, text: v.slice(0, 200) }); logAdd('s'); send(); };
+      const go = () => { const v = ($('tin').value || '').trim(); if (!v || T.busy) return; T.msgs.push({ me: true, text: v.slice(0, 200) }); logAdd('ko'); send(); };
       if ($('tsend')) { $('tsend').onclick = go; $('tin').onkeydown = e => { if (e.key === 'Enter') go(); }; }
       if ($('tmic')) $('tmic').onclick = () => { let rec; try { rec = new SR(); } catch (e) { return; } rec.lang = pack().tts; rec.onresult = e => { const a = (e.results[0] || [])[0]; if (a) $('tin').value = a.transcript; }; try { rec.start(); } catch (e) { /* なし */ } };
       const st = app.querySelector('.strip'); if (st && st.lastElementChild) st.lastElementChild.scrollIntoView({ block: 'nearest' });
@@ -1381,6 +1395,7 @@
     if (perfect) R.xp += 20;
     addXp(R.xp); addTime((Date.now() - R.t00) / 1000);
     if (R.mode === 'review') logAdd('r'); else if (R.mode === 'unit') logAdd(R.story ? 's' : 'u');
+    if (R.mode === 'review') logAdd('kf'); else if (R.mode === 'unit') logAdd('k' + strandOf(R.unit));
     let star = 0;
     const p0 = pack(), semOf = u => curriculum(p0).find(l => l.subjects.some(sj => (sj.units || []).includes(u)));
     const semDone = l => !!l && l.subjects.every(sj => sj.soon || subjectDone(p0, sj));
@@ -1559,6 +1574,7 @@
     if (left <= 0) rushEnd();
   }
   function rushEnd() {
+    logAdd('kf');
     clearInterval(timer);
     const best = S.rush[S.lang] || 0, isBest = R.score > best;
     if (isBest) S.rush[S.lang] = R.score;
@@ -1790,7 +1806,8 @@
   function campusHome(p, unitCard, nu, rv) {
     const r0 = regOf(p), tt0 = timetable(p, r0), todayIds = tt0[new Date().getDay()] || [];
     for (const id of todayIds) { const u = infoOf(p, id).sj.units.find(u => unitOpen(u) && !passed(p.id, u)); if (u) { nu = u; break; } }   // 今日の科目を先に
-    const th = themeNow(p), thU = th && th.left.find(u => unitOpen(u)); if (thU) nu = thU;   // いまのテーマの島をいちばん先に
+    const sw = strandWeek(), want = sw.i <= sw.l ? 'i' : 'l';   // 今週少ない柱（聞く読む／語と文法）の島を先に
+    const th = themeNow(p), open = th ? th.left.filter(u => unitOpen(u)) : [], thU = open.find(u => strandOf(u) === want) || open[0]; if (thU) nu = thU;   // いまのテーマの島をいちばん先に
     const r = r0, ph = phase(p), e = earned(p), light = lightOn(p), wk = weekLog(), sto = storyInfo(p);
     const reg = !!(r.terms[r.term] && !r.closed[r.term]);
     if (reg) { r.dates = r.dates || {}; if (!r.dates[r.term]) r.dates[r.term] = { s: today(), e: shiftDay(today(), 104) }; }
@@ -1799,7 +1816,7 @@
     const cur = reg ? r.terms[r.term] : [], crReg = cur.reduce((a, id) => a + infoOf(p, id).sj.credits, 0), crGot = cur.filter(id => subjectDone(p, infoOf(p, id).sj)).reduce((a, id) => a + infoOf(p, id).sj.credits, 0);
     const needReg = (ph === 'study' || ph === 'ext') && !r.terms[r.term];
     const canX = ph === 'xfer' && xferReady(p);
-    const doRv = rv.length && (light || rv.length >= 5);
+    const doRv = rv.length && (light || rv.length >= 5 || !((S.log || {})[today()] || {}).r);   // その日の最初は復習から
     const finSj = cur.concat(Object.keys(r.inc || {}).filter(id => r.inc[id] < r.term)).map(id => infoOf(p, id).sj).find(sj => needFinal(p, sj)) || null;
     const act = needReg ? ['reg', t('受講申請'), t('この学期の科目を選ぶ')] : canX ? ['xfer', t('編入学テスト'), t('3年へ進むテスト')]
       : finSj ? ['final', t('期末試験：{0}', nm(finSj)), infoOf(p, finSj.id).code]
@@ -1854,6 +1871,7 @@
           <p class="wh"><b>${light ? t('今週（軽いモード）') : t('今週')}</b><span class="small">${r.plan ? esc(planText(r.plan)) : `<button class="link" id="setPlan">${t('週の予定を決める')}</button>`}</span></p>
           ${r.plan && reg ? `<div class="ttg">${[1, 2, 3, 4, 5, 6, 0].map(d => { const ids = tt0[d] || [], now = d === new Date().getDay(); return `<div class="ttd ${now ? 'now' : ''} ${ids.length ? 'on' : ''}"><b>${wdName(d)}</b>${ids.map(id => `<span>${esc(infoOf(p, id).code.replace(/^(ENG|GEN) /, ''))}</span>`).join('')}</div>`; }).join('')}</div>` : ''}
           ${todayPlan && !studied ? `<p class="small today">${t('今日は授業の日。')}${r.plan.fixed && r.plan.time ? ' ' + esc(r.plan.time) : ' ' + t('いつでもどうぞ。')}</p>` : ''}
+          <div class="strands" title="Nation's four strands">${STRANDS.map(([k, l]) => { const v = sw[k], mx = Math.max(1, ...Object.values(sw)); return `<span class="sd"><span class="trk"><i style="height:${Math.round(v / mx * 100)}%"></i></span><b>${t(l)}</b></span>`; }).join('')}</div>
           <ul>${items.map(([k, l, c, ok, off]) => `<li><button class="wk ${ok ? 'ok' : ''}" data-w="${k}" ${off ? 'disabled' : ''}><span class="chk">${ok ? '✓' : ''}</span><span class="wl">${l}</span><span class="cnt">${esc(c)}</span></button></li>`).join('')}</ul>
         </div>
         ${sto ? `<div class="storyc"><p class="k">📖 ${t('ストーリー')}</p>

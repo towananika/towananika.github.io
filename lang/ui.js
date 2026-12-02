@@ -278,3 +278,4 @@ Object.assign(window.LANG_UI.en, {
   '未完了（I）の科目': 'Incomplete (I) courses', '優等の判定': 'Honors GPA',
   '期末試験がある科目は、小テスト 50% ＋ 期末 50%。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。': 'Courses with a final: quizzes 50% + final 50%. R = repeated (GPA uses the new grade). I = incomplete. Honors use first-try grades.'
 });
+Object.assign(window.LANG_UI.en, { '聞く・読む': 'Input', '話す・書く': 'Output', '語と文法': 'Form', 'すらすら': 'Fluency' });
