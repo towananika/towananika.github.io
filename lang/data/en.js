@@ -41,14 +41,32 @@
     { id: 'S1', title: '1年 秋学期', titleT: 'Freshman · Fall', cefr: 'A1', life: '旅行のあいさつ・買い物ができる', lifeT: 'greet people and shop when you travel', can: '身のまわりのものや、ごく簡単な文がわかる', canT: 'understand everyday things and very simple sentences',
       // 週のテーマ：科目をこえて同じテーマ・同じ語で学ぶ（語彙・文法・書く・読む・ストーリーがつながる）。科目の中の順番は守る
       weeks: [
-        { theme: 'こんにちは、シアトル', themeT: 'Hello, Seattle', icon: '👋', units: ['ep1', 'g1be', 'wcap', 'prl'] },
+        { theme: 'こんにちは、シアトル', themeT: 'Hello, Seattle', icon: '👋', units: ['ep1', 'a1fam', 'g1be', 'wcap', 'prl'] },
         { theme: '食べものとカフェ', themeT: 'Food and the cafe', icon: '☕', units: ['a1food', 'g1art', 'wpunc', 'pbv'] },
-        { theme: 'わたしのもの、わたしの毎日', themeT: 'My things, my day', icon: '👜', units: ['a1life', 'g1pres', 'ep2', 'cr1', 'pvow'] },
-        { theme: '好きなこと', themeT: 'What I like', icon: '🎨', units: ['g1neg', 'wjoin', 'cr2'] },
-        { theme: '時間と予定', themeT: 'Time and plans', icon: '🕖', units: ['a1time', 'g1can', 'ep3', 'word'] },
-        { theme: '新しい家', themeT: 'A new home', icon: '🏠', units: ['g1there', 'cr3', 'sp0'] }
+        { theme: 'わたしのもの、わたしの毎日', themeT: 'My things, my day', icon: '👜', units: ['a1life', 'a1verb', 'g1pres', 'ep2', 'cr1', 'pvow'] },
+        { theme: '好きなこと', themeT: 'What I like', icon: '🎨', units: ['a1cloth', 'a1nat', 'g1neg', 'wjoin', 'cr2'] },
+        { theme: '時間と予定', themeT: 'Time and plans', icon: '🕖', units: ['a1time', 'a1wx', 'g1can', 'ep3', 'word'] },
+        { theme: '新しい家', themeT: 'A new home', icon: '🏠', units: ['a1town', 'g1there', 'cr3', 'sp0'] }
       ], subjects: [
-      { id: 'a1v', title: '基礎語彙 I', titleT: 'Core vocabulary I', credits: 3, cat: 'req', goals: [['Name common foods and drinks', ['a1food']], ['Name everyday things', ['a1life']], ['Use numbers and time words', ['a1time']]], units: [
+      { id: 'a1v', title: '基礎語彙 I', titleT: 'Core vocabulary I', credits: 3, cat: 'req', goals: [['Talk about people and family', ['a1fam']], ['Name foods and everyday things', ['a1food', 'a1life']], ['Name actions, clothes and colors', ['a1verb', 'a1cloth']], ['Talk about time and weather', ['a1time', 'a1wx']], ['Name places in town and in nature', ['a1town', 'a1nat']]], units: [
+        { id: 'a1fam', title: '人と家族', titleT: 'People and family', icon: '👪', kind: 'vocab',
+          words: [
+            ['mother', '母', 3, '👩', 'a woman who has a child'],
+            ['father', '父', 3, '👨', 'a man who has a child'],
+            ['sister', '姉妹', 3, '👧', 'a girl or woman with the same parents as you'],
+            ['brother', '兄弟', 3, '👦', 'a boy or man with the same parents as you'],
+            ['baby', '赤ちゃん', 2, '👶', 'a very young child'],
+            ['child', '子ども', 2, '🧒', 'a young boy or girl'],
+            ['friend', '友だち', 3, '🤝', 'a person you know and like'],
+            ['teacher', '先生', 2, '🧑‍🏫', 'a person who helps people learn'],
+            ['family', '家族', 3, '👪', 'parents and children together'],
+            ['name', '名前', 3, '🏷️', 'what people call you']
+          ],
+          sentences: [
+            { s: 'This is my mother.', m: 'こちらは母です。', blank: 'mother', opts: ['mother', 'bread', 'car', 'morning'], star: 3 },
+            { s: 'I have one brother and two sisters.', m: '兄弟が1人と姉妹が2人います。', blank: 'brother', opts: ['brother', 'apple', 'clock', 'week'], star: 3 },
+            { s: 'My friend is a teacher.', m: '友だちは先生です。', blank: 'teacher', opts: ['teacher', 'door', 'water', 'night'], star: 2 }
+          ] },
         { id: 'a1food', title: '食べもの', titleT: 'Food', icon: '🍎', kind: 'vocab', scene: { titleT: 'At the cafe', title: 'At the cafe', icon: '☕', lines: [['C', 'Good morning! What can I get you?'], ['M', 'A coffee, please. And some bread.'], ['C', 'Sure. Milk in your coffee?'], ['M', 'Yes, please. Can I have some water too?'], ['C', 'Of course. Here you go. Have a nice day!']] },
           words: [
             ['apple', 'りんご', 3, '🍎', 'a round red or green fruit'], ['bread', 'パン', 3, '🍞', 'a food made from flour, often eaten at breakfast'],
@@ -75,6 +93,60 @@
             { s: 'Where is my phone?', m: '私の電話はどこ？', blank: 'Where', opts: ['Where', 'What', 'Who', 'When'], star: 3 },
             { s: 'Please open the door.', m: 'ドアを開けてください。', blank: 'open', opts: ['open', 'eat', 'sleep', 'read'], star: 2 }
           ] },
+        { id: 'a1verb', title: '毎日すること', titleT: 'Everyday actions', icon: '🏃', kind: 'vocab',
+          words: [
+            ['eat', '食べる', 3, '🍴', 'to put food in your mouth'],
+            ['drink', '飲む', 3, '🍹', 'to take water, milk or coffee into your mouth'],
+            ['sleep', '眠る', 3, '😴', 'to rest at night with your eyes closed'],
+            ['walk', '歩く', 3, '🚶', 'to move on your feet'],
+            ['run', '走る', 2, '🏃', 'to move very fast on your feet'],
+            ['read', '読む', 3, '📖', 'to look at words and understand them'],
+            ['write', '書く', 3, '✍️', 'to make words with a pen'],
+            ['cook', '料理する', 2, '🍳', 'to make food hot and ready to eat'],
+            ['buy', '買う', 3, '🛍️', 'to get something for money'],
+            ['listen', '聞く', 2, '👂', 'to hear something on purpose']
+          ],
+          sentences: [
+            { s: 'I walk to work every day.', m: '毎日歩いて仕事に行きます。', blank: 'walk', opts: ['walk', 'sleep', 'cook', 'drink'], star: 3 },
+            { s: 'She cooks dinner at night.', m: '彼女は夜に夕食を作ります。', blank: 'cooks', opts: ['cooks', 'sleeps', 'drinks', 'reads'], star: 2 },
+            { s: 'Do you read books?', m: '本を読みますか？', blank: 'read', opts: ['read', 'eat', 'run', 'buy'], star: 2 }
+          ] },
+        { id: 'a1cloth', title: '服と色', titleT: 'Clothes and colors', icon: '👕', kind: 'vocab',
+          words: [
+            ['shirt', 'シャツ', 3, '👕', 'you wear it on the top of your body'],
+            ['shoes', '靴', 3, '👟', 'you wear them on your feet'],
+            ['jacket', '上着', 2, '🧥', 'you wear it over your shirt when it is cool'],
+            ['hat', '帽子', 2, '👒', 'you wear it on your head'],
+            ['pants', 'ズボン', 2, '👖', 'you wear them on your legs'],
+            ['red', '赤', 3, '🟥', 'the color of an apple or a fire truck'],
+            ['blue', '青', 3, '🟦', 'the color of the sky on a sunny day'],
+            ['green', '緑', 2, '🟩', 'the color of grass and leaves'],
+            ['black', '黒', 2, '⬛', 'the color of the night sky'],
+            ['white', '白', 2, '⬜', 'the color of snow and milk']
+          ],
+          sentences: [
+            { s: 'I like your red shirt.', m: 'あなたの赤いシャツ、いいね。', blank: 'shirt', opts: ['shirt', 'bus', 'egg', 'rain'], star: 3 },
+            { s: 'These shoes are new.', m: 'この靴は新しいです。', blank: 'shoes', opts: ['shoes', 'pants', 'hats', 'eggs'], star: 2 },
+            { s: 'Wear a jacket. It is cool outside.', m: '上着を着て。外は涼しいよ。', blank: 'jacket', opts: ['jacket', 'apple', 'phone', 'clock'], star: 2 }
+          ] },
+        { id: 'a1nat', title: '動物と自然', titleT: 'Animals and nature', icon: '🐾', kind: 'vocab',
+          words: [
+            ['dog', '犬', 3, '🐕', 'an animal that people keep; it says “woof”'],
+            ['cat', '猫', 3, '🐈', 'a small animal that people keep; it says “meow”'],
+            ['bird', '鳥', 2, '🐦', 'an animal that can fly'],
+            ['tree', '木', 2, '🌲', 'a tall plant with leaves'],
+            ['flower', '花', 2, '🌸', 'a pretty part of a plant with colors'],
+            ['sea', '海', 2, '🌊', 'a lot of salt water'],
+            ['river', '川', 2, '🏞️', 'water that moves across the land'],
+            ['mountain', '山', 2, '⛰️', 'a very high hill'],
+            ['sky', '空', 2, '🌌', 'the space above you outside'],
+            ['moon', '月', 1, '🌕', 'you see it in the sky at night']
+          ],
+          sentences: [
+            { s: 'My dog likes the park.', m: 'うちの犬は公園が好きです。', blank: 'dog', opts: ['dog', 'sea', 'moon', 'shirt'], star: 3 },
+            { s: 'There is a bird in the tree.', m: '木に鳥がいます。', blank: 'bird', opts: ['bird', 'river', 'shoe', 'mountain'], star: 2 },
+            { s: 'We swim in the sea in summer.', m: '夏は海で泳ぎます。', blank: 'sea', opts: ['sea', 'sky', 'tree', 'cat'], star: 2 }
+          ] },
         { id: 'a1time', title: '数と時間', titleT: 'Numbers and time', icon: '🕖', kind: 'vocab', scene: { titleT: 'See you tomorrow', title: 'See you tomorrow', icon: '🕖', lines: [['J', 'What time is the meeting tomorrow?'], ['M', 'At ten in the morning.'], ['J', 'OK. I work at night this week.'], ['M', 'No problem. See you tomorrow at ten!']] },
           words: [
             ['one', '1', 3, '1', 'the first number'], ['two', '2', 3, '2', 'one more than one'], ['three', '3', 2, '3', 'one more than two'],
@@ -86,6 +158,42 @@
             { s: 'I get up at seven in the morning.', m: '朝7時に起きます。', blank: 'morning', opts: ['morning', 'night', 'week', 'today'], star: 3 },
             { s: 'See you tomorrow!', m: 'また明日！', blank: 'tomorrow', opts: ['tomorrow', 'morning', 'week', 'hundred'], star: 3 },
             { s: 'There are seven days in a week.', m: '1週間は7日です。', blank: 'week', opts: ['week', 'night', 'morning', 'today'], star: 2 }
+          ] },
+        { id: 'a1wx', title: '天気と気持ち', titleT: 'Weather and feelings', icon: '🌦️', kind: 'vocab',
+          words: [
+            ['hot', '暑い', 3, '🥵', 'very warm; 90°F is hot'],
+            ['warm', '暖かい', 2, '🌤️', 'a little hot, nice; about 70°F'],
+            ['rain', '雨', 3, '🌧️', 'water that falls from the sky'],
+            ['sunny', '晴れた', 3, '☀️', 'with a lot of sun'],
+            ['cloudy', 'くもりの', 2, '☁️', 'with a lot of clouds in the sky'],
+            ['snow', '雪', 2, '❄️', 'soft white ice that falls when it is very cold'],
+            ['wind', '風', 2, '💨', 'air that moves fast'],
+            ['happy', 'うれしい', 3, '😊', 'feeling good'],
+            ['sad', '悲しい', 3, '😢', 'feeling bad; you may cry'],
+            ['angry', '怒った', 2, '😠', 'feeling very upset with someone']
+          ],
+          sentences: [
+            { s: 'It is hot today. It is 95°F!', m: '今日は暑い。95°F（35℃）だ！', blank: 'hot', opts: ['hot', 'snow', 'happy', 'wind'], star: 3 },
+            { s: 'I am sad. My cat is sick.', m: '悲しい。猫が病気なんだ。', blank: 'sad', opts: ['sad', 'sunny', 'warm', 'wind'], star: 2 },
+            { s: 'It is sunny and 75°F.', m: '晴れて75°F（24℃）です。', blank: 'sunny', opts: ['sunny', 'sad', 'angry', 'snow'], star: 2 }
+          ] },
+        { id: 'a1town', title: '町の中', titleT: 'Around town', icon: '🏙️', kind: 'vocab',
+          words: [
+            ['station', '駅', 3, '🚉', 'a place where trains stop'],
+            ['bank', '銀行', 3, '🏦', 'a place that keeps your money'],
+            ['store', '店', 3, '🏪', 'a place where you buy things'],
+            ['park', '公園', 3, '🌳', 'a place with grass and trees in a town'],
+            ['school', '学校', 3, '🏫', 'a place where children learn'],
+            ['hotel', 'ホテル', 2, '🏨', 'a building where you pay to sleep when you travel'],
+            ['restaurant', 'レストラン', 2, '🍽️', 'a place where you buy and eat a meal'],
+            ['street', '通り', 2, '🚏', 'a road in a town, with houses and stores'],
+            ['bus', 'バス', 3, '🚌', 'a big car that takes many people'],
+            ['map', '地図', 2, '🗺️', 'a picture that shows where places are']
+          ],
+          sentences: [
+            { s: 'Where is the station?', m: '駅はどこですか？', blank: 'station', opts: ['station', 'shirt', 'sister', 'moon'], star: 3 },
+            { s: 'The bank is next to the park.', m: '銀行は公園のとなりです。', blank: 'bank', opts: ['bank', 'bird', 'baby', 'rain'], star: 2 },
+            { s: 'I take the bus to school.', m: 'バスで学校に行きます。', blank: 'bus', opts: ['bus', 'hat', 'dog', 'snow'], star: 2 }
           ] }
       ] },
       { id: 'a1s', title: 'つづり I', titleT: 'Spelling I', credits: 3, cat: 'maj', goals: [['Spell common tricky words', ['sp0']]], units: [
