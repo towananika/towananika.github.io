@@ -309,7 +309,7 @@ async function prices(list) {
         headers: { "User-Agent": "Mozilla/5.0" }, cf: { cacheTtl: 600, cacheEverything: true },
       });
       const m = ((await r.json()).chart.result || [])[0].meta;
-      if (m && m.regularMarketPrice) out[sym] = { price: m.regularMarketPrice, cur: m.currency, t: m.regularMarketTime };
+      if (m && m.regularMarketPrice) out[sym] = { price: m.regularMarketPrice, cur: m.currency, t: m.regularMarketTime, high: m.fiftyTwoWeekHigh || null };
     } catch (e) {}
   }));
   return out;
