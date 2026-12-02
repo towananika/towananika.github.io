@@ -628,35 +628,61 @@
     document.getElementById('year1').onclick = () => { enroll(p, 1); save(); regScreen(); };
     window.scrollTo(0, 0);
   }
-  // 受講申請：おすすめ6科目が選んである。18単位まで。ほかの科目は単位外で受けられる
+  // 受講申請のページ（#register）：おすすめ6科目が選んである。今の学期の必須はロック。18単位をこえた分は「単位外」で受けられる
   function regScreen() {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
-    const p = pack(), r = regOf(p), list = regChoices(p), rec = recommend(p), picked = new Set(r.terms[r.term] || rec);
-    const bySem = curriculum(p).map(l => [l, list.filter(x => x.l === l)]).filter(([, xs]) => xs.length);
-    app.innerHTML = `
+    try { history.replaceState(null, '', '#register'); } catch (e) { /* なし */ }
+    const p = pack(), r = regOf(p), list = regChoices(p), rec = recommend(p), cs = curSem(p);
+    const locked = new Set(rec.filter(id => { const x = infoOf(p, id); return x.sj.cat === 'req' && semNo(x.l) === cs; }));
+    const sel = new Map();   // id → 'cr'（単位）/ 'au'（単位外）
+    (r.terms[r.term] || rec).forEach(id => sel.set(id, 'cr'));
+    ((r.audit || {})[r.term] || []).forEach(id => sel.set(id, 'au'));
+    let filter = 'all';
+    const FIL = [['all', 'すべて'], ['req', '専攻必須'], ['maj', '専攻選択'], ['gen', '教養'], ['core', 'Core']];
+    const card = x => {
+      const id = x.sj.id, st = sel.get(id), lk = locked.has(id);
+      return `<button class="regc ${st ? 'on-' + st : ''} ${lk ? 'lk' : ''}" data-id="${esc(id)}" aria-pressed="${st ? 'true' : 'false'}">
+        <span class="rbox" aria-hidden="true">${lk ? '🔒' : st ? '✓' : ''}</span>
+        <span class="rs"><span class="code">${esc(x.code)}</span> <b>${esc(nm(x.sj))}</b>
+          <span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}${x.l.cefr ? `<span class="tag cefr">${esc(x.l.cefr)}</span>` : ''}${sjState(p, x.sj) === 'F' ? '<span class="tag f">F</span>' : ''}${st === 'au' ? `<span class="tag">${t('単位外')}</span>` : ''}</span></span>
+        <span class="cr">${t('{0} 単位', x.sj.credits)}</span></button>`;
+    };
+    const paint = () => {
+      const cr = [...sel].filter(([, v]) => v === 'cr').reduce((a, [id]) => a + infoOf(p, id).sj.credits, 0), au = [...sel].filter(([, v]) => v === 'au').length;
+      const recL = list.filter(x => rec.includes(x.sj.id)), more = list.filter(x => !rec.includes(x.sj.id) && (filter === 'all' || (filter === 'core' ? x.sj.core : x.sj.cat === filter)));
+      app.innerHTML = `
       <section class="home reg">
-        <div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">${t('受講申請')} · ${esc(termName(p))}</b></div>
-        ${list.length ? `<p class="can">${t('1学期 18 単位（6科目）まで。おすすめの6科目を、必須科目から先に選んであります。ほかの科目も自由に受けられますが、単位外になります（記録は残ります）。')}</p>
-        <p class="total" id="regCount"></p>
-        ${bySem.map(([l, xs]) => `<h3 class="group">${esc(lvName(l))}</h3><div class="reglist">${xs.map(x => `<label class="regsj"><input type="checkbox" value="${esc(x.sj.id)}" ${picked.has(x.sj.id) ? 'checked' : ''}>
-          <span class="rs"><span class="code">${esc(x.code)}</span> <b>${esc(nm(x.sj))}</b><span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}${rec.includes(x.sj.id) ? `<span class="tag rec">${t('おすすめ')}</span>` : ''}${sjState(p, x.sj) === 'F' ? '<span class="tag f">F</span>' : ''}</span></span>
-          <span class="cr">${t('{0} 単位', x.sj.credits)}</span></label>`).join('')}</div>`).join('')}
-        <div class="cta"><button class="go big" id="doReg">${t('この科目で申請する')}</button></div>`
+        <div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">${t('受講申請')}</b><span class="tag rec">${esc(termName(p))}</span></div>
+        ${list.length ? `
+        <div class="regsum"><div class="meter big"><i style="width:${Math.round(cr / MAX_CR * 100)}%"></i></div>
+          <p>${t('選んだ単位 <b>{0}</b> / {1}', cr, MAX_CR)}${au ? ` · ${t('単位外 {0}', au)}` : ''}</p></div>
+        <h2 class="group">${t('あなたへのおすすめ')}</h2>
+        <div class="reglist">${recL.map(card).join('')}</div>
+        <h2 class="group">${t('ほかの科目')}</h2>
+        <div class="chipsrow">${FIL.map(([k, l]) => `<button class="fchip ${filter === k ? 'on' : ''}" data-f="${k}">${t(l)}</button>`).join('')}</div>
+        <div class="reglist">${more.map(card).join('') || `<p class="can">${t('ありません')}</p>`}</div>
+        <p class="foot">${t('18単位をこえた科目は「単位外」で受けられます（記録は残ります）。')}</p>
+        <div class="cta"><button class="go big" id="doReg" ${cr ? '' : 'disabled'}>${t('この科目で申請する')}</button></div>`
         : `<p class="can">${t('いま申請できる科目がありません（受かったか、準備中です）。次の学期へ進めます。')}</p><div class="cta"><button class="go big" id="skipTerm">${t('次の学期へ')}</button></div>`}
       </section>`;
-    document.getElementById('back').onclick = home;
-    const boxes = [...app.querySelectorAll('.regsj input')], cnt = document.getElementById('regCount'), go = document.getElementById('doReg');
-    const sync = () => {
-      const on = boxes.filter(b => b.checked), cr = on.reduce((a, b) => a + infoOf(p, b.value).sj.credits, 0);
-      boxes.forEach(b => { b.disabled = !b.checked && cr + infoOf(p, b.value).sj.credits > MAX_CR; });
-      cnt.innerHTML = t('選んだ単位 <b>{0}</b> / {1}', cr, MAX_CR); go.disabled = !on.length;
+      document.getElementById('back').onclick = home;
+      app.querySelectorAll('.fchip').forEach(b => b.onclick = () => { filter = b.dataset.f; const y = window.scrollY; paint(); window.scrollTo(0, y); });
+      app.querySelectorAll('.regc').forEach(b => b.onclick = () => {
+        const id = b.dataset.id; if (locked.has(id)) return;
+        const c = infoOf(p, id).sj.credits;
+        if (sel.has(id)) sel.delete(id); else sel.set(id, cr + c <= MAX_CR ? 'cr' : 'au');
+        const y = window.scrollY; paint(); window.scrollTo(0, y);
+      });
+      const go = document.getElementById('doReg');
+      if (go) go.onclick = () => {
+        r.terms[r.term] = [...sel].filter(([, v]) => v === 'cr').map(([id]) => id);
+        r.audit = r.audit || {}; r.audit[r.term] = [...sel].filter(([, v]) => v === 'au').map(([id]) => id);
+        r.tl[r.term] = tlCode(p); save(); home();
+      };
+      const sk = document.getElementById('skipTerm');
+      if (sk) sk.onclick = () => { const c = closeTerm(p); save(); termEndScreen(c); };
     };
-    if (go) {
-      boxes.forEach(b => b.onchange = sync); sync();
-      go.onclick = () => { r.terms[r.term] = boxes.filter(b => b.checked).map(b => b.value); r.tl[r.term] = tlCode(p); save(); home(); };
-    }
-    const sk = document.getElementById('skipTerm');
-    if (sk) sk.onclick = () => { const c = closeTerm(p); save(); termEndScreen(c); };
+    paint();
     window.scrollTo(0, 0);
   }
   function termEndScreen(c) {
@@ -1269,10 +1295,12 @@
           : `<p class="can">${t('次に受けられるのは {0} から。それまでは「復習」に入った弱いところを練習しましょう。', shiftDay(x.last, XFER_WAIT))}</p>`}
         <p class="small">${t('落ちても準学士はそのまま。科目は単位外で受けられます。')}</p></div>`;
     }
+    const aud = r.closed[r.term] ? [] : ((r.audit || {})[r.term] || []).filter(id => !subjectDone(p, infoOf(p, id).sj));
     if (cur.length) {
       h += `<h2 class="group">${t('今学期の科目')} <span class="cr">${t('{0} 単位', cur.reduce((a, id) => a + infoOf(p, id).sj.credits, 0))}</span></h2>`
         + cur.map(id => { const x = infoOf(p, id); return sjHead(p, x) + `<ul class="units">${x.sj.units.map(u => unitCard(u)).join('')}</ul>`; }).join('')
-        + `<p class="foot"><button class="back" id="endTerm">${t('学期を終える')}</button></p>`;
+        + aud.map(id => { const x = infoOf(p, id); return sjHead(p, x).replace('</h3>', `<span class="tags"><span class="tag">${t('単位外')}</span></span></h3>`) + `<ul class="units">${x.sj.units.map(u => unitCard(u)).join('')}</ul>`; }).join('')
+        + `<p class="foot"><button class="back" id="toReg2">${t('受講申請を見直す')}</button> <button class="back" id="endTerm">${t('学期を終える')}</button></p>`;
     }
     const cs = curSem(p);
     h += `<details class="catalog" ${cur.length ? '' : 'open'}><summary><b>${t('すべての科目')}</b></summary>
@@ -1290,6 +1318,7 @@
   function bindUni(p) {
     const $ = id => document.getElementById(id);
     if ($('toReg')) $('toReg').onclick = regScreen;
+    if ($('toReg2')) $('toReg2').onclick = regScreen;
     if ($('xferB')) $('xferB').onclick = startXfer;
     const et = $('endTerm');
     if (et) et.onclick = () => {
@@ -1299,6 +1328,7 @@
   }
   function home() {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
+    if (location.hash) try { history.replaceState(null, '', location.pathname); } catch (e) { /* なし */ }
     const p = pack(), xp = lxpOf(p.id), lv = level(xp), isle = isleOf(p), a = lvStart(lv), b = lvStart(lv + 1), q = quest();
     const rv = reviewList(), rv3 = rv.filter(it => it.star === 3).length;
     const qv = { xp: q.xp, combo: q.combo, rush: q.rush };
@@ -1482,5 +1512,6 @@
   const paintSound = () => { snd.textContent = S.sound ? '🔔' : '🔕'; snd.setAttribute('aria-label', S.sound ? t('効果音オン') : t('効果音オフ')); };
   snd.onclick = () => { S.sound = !S.sound; save(); paintSound(); };
   paintSound();
-  chart();
+  // #register で開いたら受講申請のページへ（入学している時だけ）
+  if (location.hash === '#register' && isUni(pack()) && phase(pack()) !== 'new') regScreen(); else chart();
 })();

@@ -168,5 +168,7 @@ Object.assign(window.LANG_UI.en, {
   'おしい！ もう一度。': 'Close! Try again.', '2回目で正解！ また出します': 'Right on try 2! You will see it again.',
   '今日 {0} 分': 'Today {0} min', '合計 {0} 時間': 'Total {0} h',
   'コア科目': 'Core courses', '教養の分野': 'Gen Ed areas', 'ここでは、学ぶ言語だけを使います。': 'Here, I use English only.',
+  'あなたへのおすすめ': 'For you', 'ほかの科目': 'More courses', 'すべて': 'All', 'ありません': 'None', '単位外 {0}': '{0} non-credit',
+  '18単位をこえた科目は「単位外」で受けられます（記録は残ります）。': 'Over 18 credits? You can still take it as non-credit.', '受講申請を見直す': 'Change courses',
   '学校について': 'About the school', 'ビジョン': 'Vision', 'ミッション': 'Mission'
 });
