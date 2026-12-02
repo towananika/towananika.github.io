@@ -560,3 +560,24 @@ table.grades .ct { font-size: 12px; }
 .about { max-width: 480px; width: 100%; text-align: left; }
 .about .motto { font-size: 16px; color: var(--sea); }
 .pledge { margin: 0; font-size: 14px; color: var(--muted); }
+
+/* 受講申請のページ */
+.reg .where .tag { margin-left: auto; }
+.regsum { position: sticky; top: 0; z-index: 3; background: var(--paper); padding: 8px 0 6px; }
+.regsum p { margin: 4px 0 0; font-size: 15px; }
+.regsum b { font-size: 22px; color: var(--rgb-b); }
+.meter.big { width: 100%; height: 10px; }
+.regc { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+.regc:hover { border-color: var(--rgb-b); }
+.regc .rbox { flex: none; width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--line); display: grid; place-items: center; font-size: 14px; font-weight: 800; color: #fff; }
+.regc.on-cr { border-color: var(--rgb-b); box-shadow: inset 3px 0 0 var(--rgb-b); }
+.regc.on-cr .rbox { background: var(--rgb-b); border-color: var(--rgb-b); }
+.regc.on-au { border-style: dashed; }
+.regc.on-au .rbox { background: var(--muted); border-color: var(--muted); }
+.regc.lk .rbox { background: var(--sea-soft); border-color: var(--rgb-b); }
+.regc.lk { cursor: default; }
+.regc .rs { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.regc .tags { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.chipsrow { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
+.fchip { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 4px 12px; font-size: 14px; font-weight: 600; }
+.fchip.on { background: var(--rgb-b); border-color: var(--rgb-b); color: #fff; }
