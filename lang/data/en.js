@@ -1,5 +1,5 @@
 /* 英語パック：大学の4年・8学期（levels）。1年1学期 A1 → 1年2学期 A2 → 2年 B1・B2 → 3年 C1・C2 → 4年は専門。
-   ヨーロッパ言語共通参照枠（CEFR）が基準。アメリカ式の学期（秋・春）。各学期 18 単位（3単位×6科目）まで申請。2年で準学士（48）、編入学テストに受かると3年へ、4年で学士（96）。
+   ヨーロッパ言語共通参照枠（CEFR）が基準。アメリカ式の学期（秋・春）。各学期 18 単位（3単位×6科目）まで申請。2年で準学士（60）、編入学テストに受かると3年へ、4年で学士（120）。
    基準はアメリカ英語の標準（General American：全国ニュースの発音。つづり・読み上げ en-US）。
    イギリス・オーストラリア・アメリカの地方の英語は教養の科目で（優先は低い）。
    B2（英語で働ける）が実用の目標。C1・C2 はもっと学びたい人への上の道（2026-12-02 ひびき）。
@@ -22,7 +22,7 @@
   promise: '2年で、ゼロから B2 へ。英語で考えて、自分で学び続けられる力を。', promiseT: 'Zero to B2 in two years. Think in English, and keep learning on your own.', tts: 'en-US', start: 'S4',
   // 英語学科（Department of English）。アメリカ式：秋・春の2学期、1学期 18 単位まで申請（2026-12-02 ひびき）
   // 科目の cat：req 専攻必須 / maj 専攻選択 / gen 教養。hard：Honors（むずかしい専攻科目）
-  // 準学士（2年）48、学士（4年）96（ふつうの 12 単位×学期数。1単位＝15時間で約720時間＝ゼロから B2 の目安。2026-12-02 ひびき）。数字は分野ごとの最低単位、any はどの分野でもよい分
+  // アメリカの教育制度に従う（2026-12-02 ひびき）：準学士（2年）60、学士（4年）120。期限どおりは 15 単位×学期、12 がフルタイムの最低、18 まで。卒業は単位と分野の条件だけ（出口のテストなし。B2 チェックは任意の目安）。数字は分野ごとの最低単位、any はどの分野でもよい分
   // 名門大学を参考に（2026-12-02）：1年に全員 Writing 101（Harvard・Stanford）、コア読書 I→II（Columbia Core）、Speaking & Presenting 201（Stanford PWR 2）、
   // 3年 Junior Paper → 4年 卒業研究（Princeton）、AI チュートリアル（Oxford）。core: true は学位の必修（準備中の科目は条件から外す）。
   // 教養は4分野（area：arts 芸術と物語 / society 社会と経済 / science 科学と技術 / culture 文化と世界）。学士は各分野1科目（Harvard Gen Ed）
@@ -34,8 +34,8 @@
     mission: 'とわな大学は、ゼロから2年で B2 に届く学びを通して、英語で考え、自分で判断し、世界の人とつながって働ける学び手を育てる。',
     missionT: 'Towana University helps learners go from zero to B2 in two years, so they can think in English, judge for themselves, and connect and work with people around the world.' },
   degrees: [
-    { id: 'aa', title: '準学士（英語）', titleT: 'Associate of Arts in English', after: 4, total: 48, req: 27, maj: 12, gen: 9, core: ['w101', 'a1r', 'b1ge', 'sp201'] },
-    { id: 'ba', title: '学士（英語）', titleT: 'Bachelor of Arts in English', after: 8, total: 96, req: 48, maj: 24, gen: 15, core: ['w101', 'a1r', 'b1ge', 'sp201', 'c2w', 'g1'], areas: ['arts', 'society', 'science', 'culture'] }
+    { id: 'aa', title: '準学士（英語）', titleT: 'Associate of Arts in English', after: 4, total: 60, req: 33, maj: 12, gen: 9, core: ['w101', 'a1r', 'b1ge', 'sp201'] },
+    { id: 'ba', title: '学士（英語）', titleT: 'Bachelor of Arts in English', after: 8, total: 120, req: 60, maj: 30, gen: 18, core: ['w101', 'a1r', 'b1ge', 'sp201', 'c2w', 'g1'], areas: ['arts', 'society', 'science', 'culture'] }
   ],
   levels: [
     { id: 'S1', title: '1年 秋学期', titleT: 'Freshman · Fall', cefr: 'A1', life: '旅行のあいさつ・買い物ができる', lifeT: 'greet people and shop when you travel', can: '身のまわりのものや、ごく簡単な文がわかる', canT: 'understand everyday things and very simple sentences',

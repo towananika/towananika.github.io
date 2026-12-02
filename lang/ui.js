@@ -251,3 +251,10 @@ Object.assign(window.LANG_UI.en, {
   'こう言うと自然：': 'More natural: ', 'うまくつながりませんでした。': 'Could not connect.', 'おつかれさま！ 会話はここまで。': 'Great job! That is the end of the talk.',
   '英語で書く': 'Write in English', '送る': 'Send', 'あなたの文は返事を作るために Google Gemini に送られます。': 'Your messages are sent to Google Gemini to make replies.'
 });
+// アメリカの制度（2026-12-02）
+Object.assign(window.LANG_UI.en, {
+  'B2 チェック（任意）': 'B2 check (optional)', '12単位より少ないと、卒業が2年より先になります。': 'With fewer than 12 credits, it takes more than two years.',
+  '1単位＝自習もふくめて15時間（週1時間）。2年で準学士なら1学期15単位。12がフルタイムの最低、18まで。': '1 credit = 15 hours with self-study (1 hour a week). For the associate degree in two years, take 15 credits a term. 12 is the full-time minimum. 18 is the most.'
+});
+Object.assign(window.LANG_UI.en, { '準学士がそろったので、3年（学士の課程）へ進みます。': 'You have your associate degree, so you go on to Year 3 (the bachelor’s program).' });
+Object.assign(window.LANG_UI.en, { 'B2 に届いています！ 英語で働ける力です': 'You are at B2! You can work in English.', 'B2 まで、もう少し。弱い分野を復習に入れました': 'Almost B2. We added your weak areas to your reviews.' });
