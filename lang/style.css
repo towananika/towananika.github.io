@@ -452,14 +452,14 @@ details.level.rec { border-color: var(--lamp); }
 .story .cta .row .go { flex: 1; }
 .nw { white-space: nowrap; }
 
-/* ---------- とわな大学（Towana University。名前・色・ロゴは 2026-12-02 に正式）：象徴色は赤・緑・青の3つ。重なった光の色（黄・シアン・マゼンタ・白）はロゴの中だけ。
+/* ---------- とわな大学（Towana University。名前は 2026-12-02 に正式）：象徴色は自然の赤・緑・青の3つ（太陽・葉・水。ロゴは仮）。
    画面は青を主に、あとは無彩色。赤・緑は意味（まちがい・正解）にだけ使う ---------- */
 :root {
-  --rgb-r: #d93636; --rgb-g: #1f9a46; --rgb-b: #2f63e0;
+  --rgb-r: #d9573b; --rgb-g: #3f8f5a; --rgb-b: #3b7bbf;   /* 自然の色：夕日・森・空と海（2026-12-02） */
   --rgb-stripe: linear-gradient(90deg, var(--rgb-r) 0 33.3%, var(--rgb-g) 33.3% 66.6%, var(--rgb-b) 66.6% 100%);
 }
 @media (prefers-color-scheme: dark) {
-  :root { --rgb-r: #ff6b6b; --rgb-g: #4fd97a; --rgb-b: #7aa2ff; }
+  :root { --rgb-r: #ec8466; --rgb-g: #6fb98a; --rgb-b: #79a9de; }
 }
 .logo { width: 44px; height: 44px; border-radius: 11px; flex: none; display: block; }
 .campus {
@@ -581,3 +581,89 @@ table.grades .ct { font-size: 12px; }
 .chipsrow { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
 .fchip { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 4px 12px; font-size: 14px; font-weight: 600; }
 .fchip.on { background: var(--rgb-b); border-color: var(--rgb-b); color: #fff; }
+
+/* ---------- My Campus（大学のホーム）：毎週同じ形。大きな行動は「次の授業」1つ（2026-12-02） ---------- */
+.campus-home .where .tt { flex: 1; }
+.menub { font-size: 20px !important; }
+.menu[hidden] { display: none; }
+.menu { display: grid; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px; margin: 0 0 12px; box-shadow: var(--shadow); }
+.menu .mi { text-align: left; border: 0; background: none; padding: 10px 8px; border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--ink); }
+.menu .mi:hover { background: var(--sea-soft); }
+.menu .mi.sure { color: var(--ng); }
+.menu .about { margin: 4px 0 0; max-width: none; }
+.idc .sid { font: 600 12px/1 ui-monospace, Menlo, Consolas, monospace; color: var(--muted); margin-left: 6px; }
+.idc .term b { font-size: 17px; }
+.idc .xpbar span { background: var(--rgb-b); }
+.nextc { width: 100%; display: grid; gap: 2px; text-align: left; border: 0; border-radius: 16px; padding: 16px 18px; margin: 0 0 12px; background: var(--rgb-b); color: #fff; box-shadow: var(--shadow); cursor: pointer; }
+.nextc .k { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.nextc .nt { font-size: 21px; font-weight: 800; line-height: 1.25; }
+.nextc .small { color: #fff; opacity: .85; }
+.nextc:hover { filter: brightness(1.05); }
+.week { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin: 0 0 12px; }
+.week .wh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 6px; }
+.week .wh .small { margin-left: auto; }
+.week .today { margin: 0 0 6px; color: var(--rgb-b); font-weight: 600; }
+.week ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.wk { width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 8px 2px; border-radius: 10px; font-size: 15px; color: var(--ink); text-align: left; }
+.wk:hover:not(:disabled) { background: var(--sea-soft); }
+.wk:disabled { opacity: .55; }
+.wk .wl { flex: 1; font-weight: 600; }
+.wk .cnt { font-size: 13px; color: var(--muted); max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wk .chk { border-color: var(--line); }
+.wk.ok .chk { background: var(--ok); border-color: var(--ok); color: var(--card); }
+.storyc { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin: 0 0 12px; }
+.storyc p { margin: 0 0 6px; }
+.storyc .k { font-size: 13px; font-weight: 700; color: var(--muted); }
+.storyc .cl { font-size: 16px; font-style: italic; }
+.lightc { background: var(--sea-soft); border-radius: 16px; padding: 14px 16px; margin: 0 0 14px; }
+.lightc p { margin: 0 0 4px; }
+.link { border: 0; background: none; padding: 0; color: var(--rgb-b); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.campus-home .cta { display: none; }
+
+/* 入学許可書・学生証 */
+.letter { padding-bottom: 40px; }
+.letter::before { display: none; }
+.paper { width: 100%; max-width: 520px; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 20px; box-shadow: var(--shadow); position: relative; overflow: hidden; display: grid; gap: 12px; }
+.paper::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--rgb-stripe); }
+.paper h1 { margin: 0; font-size: 26px; text-align: left; }
+.paper p { margin: 0; }
+.fld { display: grid; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.fld input { font: inherit; font-size: 17px; font-weight: 400; color: var(--ink); padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); width: 100%; }
+.fld.in { display: inline-flex; align-items: center; gap: 6px; }
+.fld.in input { width: auto; padding: 4px 8px; font-size: 14px; }
+.pledgebox { display: grid; gap: 10px; border-left: 4px solid var(--rgb-b); padding: 4px 0 4px 12px; }
+.idcard { width: 100%; max-width: 420px; display: flex; gap: 14px; align-items: center; text-align: left; border-radius: 18px; padding: 20px 18px; color: #fff; background: linear-gradient(135deg, #13203a, #24406b); box-shadow: var(--shadow); position: relative; overflow: hidden; }
+.idcard::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--rgb-stripe); }
+.idcard .logo { width: 64px; height: 64px; border-radius: 14px; }
+.idcard p { margin: 0; }
+.idcard .uni { color: #c9d4ea; letter-spacing: .12em; font-size: 11px; font-weight: 700; }
+.idcard .nm { font-size: 22px; font-weight: 800; }
+.idcard .small { color: #c9d4ea; }
+.vow { margin: 0; font-size: 17px; font-style: italic; max-width: 420px; }
+.letter .acct { width: 100%; max-width: 480px; text-align: left; margin: 0; }
+
+/* 受講申請：わたしの週 */
+.plan { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; }
+.plan .small { margin: 6px 0; }
+.plan .chipsrow { margin-bottom: 4px; align-items: center; }
+.warn { color: var(--ng) !important; font-weight: 600; }
+
+/* 授業：まちがいの理由・入学テスト */
+.why { margin: 0 0 6px; font-size: 14px; color: var(--muted); }
+.catbar { flex: 1; height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.catbar i { display: block; height: 100%; background: var(--rgb-b); transition: width .3s; }
+.opt.picked { border-color: var(--rgb-b); box-shadow: inset 0 0 0 2px var(--rgb-b); }
+.scale { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 10px 0 6px; }
+.scale span { text-align: center; padding: 6px 0; border-radius: 8px; background: var(--sea-soft); color: var(--muted); font-weight: 700; font-size: 14px; }
+.scale span.got { background: var(--rgb-b); color: #fff; }
+.scale i { position: absolute; top: -6px; width: 2px; height: calc(100% + 12px); background: var(--ink); transform: translateX(-1px); }
+.facts.three { grid-template-columns: repeat(3, 1fr); text-align: center; }
+.facts.three li { border-left: 0; border-top: 4px solid var(--rgb-b); padding: 10px 6px; }
+.facts.three b { font-size: 22px; }
+
+/* わたしの学び方 */
+table.prof td:nth-child(2) { font-weight: 700; width: 48px; }
+.tips { margin: 8px 0 0; padding-left: 20px; color: var(--ink); font-size: 14px; }
+@media (min-width: 960px) {
+  .acctp, .letter { max-width: 760px; margin-inline: auto; }
+}

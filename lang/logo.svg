@@ -1,10 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="とわな大学">
-  <!-- とわな大学のロゴ（2026-12-02 正式）。赤・緑・青の光が重なると、黄・シアン・マゼンタ、まん中は白になる（光の足し算）。
-       色を変える時はこのファイルと style.css の rgb の色だけ -->
-  <rect width="120" height="120" rx="26" fill="#0d1220"/>
-  <g style="isolation:isolate">
-    <circle cx="60" cy="45" r="27" fill="#ff2a2a" style="mix-blend-mode:screen"/>
-    <circle cx="46" cy="69" r="27" fill="#22e04a" style="mix-blend-mode:screen"/>
-    <circle cx="74" cy="69" r="27" fill="#2a5bff" style="mix-blend-mode:screen"/>
-  </g>
+  <!-- とわな大学のロゴ（仮、2026-12-02）。赤＝太陽、緑＝葉、青＝水のしずく。人も自然の一部で、自然は宇宙（上の星）につながる。
+       色は自然の色：夕日の赤 #D9573B、森の緑 #3F8F5A、空と海の青 #3B7BBF。変える時はこのファイルと style.css の rgb の色 -->
+  <rect width="120" height="120" rx="26" fill="#13203a"/>
+  <path d="M60 10 L61.96 15.04 L67 17 L61.96 18.96 L60 24 L58.04 18.96 L53 17 L58.04 15.04 Z" fill="#f7f3ea"/>
+  <g opacity=".95"><g transform="translate(60 52)"><circle r="15" fill="#D9573B"/></g></g>
+  <g opacity=".92"><g transform="translate(43 76) rotate(-42) scale(0.95)"><path d="M0 -20 C 13 -11 13 9 0 20 C -13 9 -13 -11 0 -20 Z" fill="#3F8F5A"/><path d="M0 -14 L0 24" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round" fill="none"/></g></g>
+  <g opacity=".92"><g transform="translate(77 77) scale(0.95)"><path d="M0 -21 C 6 -11 13 -3 13 6 A13 13 0 0 1 -13 6 C -13 -3 -6 -11 0 -21 Z" fill="#3B7BBF"/><path d="M-6 6 A6 6 0 0 0 -1 12" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round" fill="none"/></g></g>
 </svg>
