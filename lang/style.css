@@ -396,3 +396,15 @@ details.psg .gloss { position: static; margin-top: 8px; }
 details.level.rec { border-color: var(--lamp); }
 #jaui { font-weight: 800; }
 #jaui[aria-pressed="true"] { background: var(--lamp); color: #2a1d00; }
+
+/* ログイン（海図の下） */
+.acct { margin: 16px 0 24px; background: var(--card); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); display: grid; gap: 10px; }
+.acct p { margin: 0; }
+.acct .small { font-size: 13px; color: var(--muted); }
+.acct.in { grid-template-columns: 1fr auto; align-items: center; }
+.acct details.mail summary { cursor: pointer; color: var(--sea); font-weight: 700; padding: 4px 0; }
+.acct details.mail { display: grid; gap: 8px; }
+.acct details.mail[open] { display: grid; }
+.acct input { font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); width: 100%; box-sizing: border-box; margin-top: 8px; }
+.acct .row { display: flex; gap: 8px; margin-top: 8px; }
+.acct .row .go { flex: 1; }

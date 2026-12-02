@@ -30,7 +30,28 @@
   function t(s, ...a) { const d = UI[uiLang()]; let r = (d && d[s]) || s; a.forEach((v, i) => { r = r.split('{' + i + '}').join(v); }); return r; }
   const nm = (x, f = 'title') => (uiLang() !== 'ja' && x[f + 'T']) || x[f];
   const pname = p => (uiLang() !== 'ja' && p.self) || p.name;
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 保存できなくても遊べる */ } }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 保存できなくても遊べる */ }
+    if (window.langSync) window.langSync.push(S);   // ログイン中はクラウドにも（sync.js）
+  }
+  // ログインした時：この端末の記録とクラウドの記録を合わせる。数は多いほう、復習の状態は新しいほう
+  window.LANG_STATE = {
+    merge(r) {
+      if (r && typeof r === 'object') {
+        const max = (a, b) => { const o = Object.assign({}, a || {}); Object.entries(b || {}).forEach(([k, v]) => { if (typeof v === 'number' && !(o[k] >= v)) o[k] = v; }); return o; };
+        S.xp = Math.max(S.xp || 0, r.xp || 0);
+        ['lxp', 'units', 'best', 'rush', 'grade'].forEach(k => { S[k] = max(S[k], r[k]); });
+        const it = Object.assign({}, S.items);
+        Object.entries(r.items || {}).forEach(([k, v]) => { const a = it[k]; if (!a || (v.last || '') > (a.last || '') || ((v.last || '') === (a.last || '') && (v.box || 0) > (a.box || 0))) it[k] = v; });
+        S.items = it;
+        S.days = [...new Set([...(S.days || []), ...(r.days || [])])].sort().slice(-400);
+        if (r.openLv) S.openLv = Object.assign({}, r.openLv, S.openLv);
+        try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* なし */ }
+        if (!R) (view === 'chart' ? chart() : home());
+      }
+      return S;
+    }
+  };
 
   const fmt = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const today = () => fmt(new Date());
@@ -902,6 +923,36 @@
     return { got, max: list.length * 3, learned, total: itemsOf(p).length };
   }
   const BOAT = '<svg viewBox="0 0 40 32" width="40" height="32"><path d="M4 22h32l-5 7H9z" fill="#7a4a2a"/><path d="M19 3v18" stroke="#7a4a2a" stroke-width="2"/><path d="M20 4l12 15H20z" fill="#fffdf8"/><path d="M18 7L9 19h9z" fill="#f2b544"/></svg>';
+  /* ---------- ログイン（sync.js）：だれでも。ログインしなくても遊べる ---------- */
+  function acctHtml() {
+    const ls = window.langSync, st = ls ? ls.state : { status: 'off' };
+    if (!ls) return `<div class="acct"><p class="small">ログインは読み込み中か、使えません。記録はこの端末に残ります。</p></div>`;
+    if (st.user) return `<div class="acct in"><p><b>${esc(st.user.name || 'ログイン中')}</b> ${st.status === 'loading' ? '· 記録を読み込み中…' : st.status === 'error' ? '· クラウドに保存できませんでした（この端末には残っています）' : '· 記録はクラウドにも保存中。別の端末でも続きから'}</p>
+      <button class="back" id="logout">ログアウト</button></div>`;
+    return `<div class="acct"><p><b>ログイン</b>すると、記録をクラウドにも保存して、別の端末でも続きから遊べます。しなくても遊べます。</p>
+      <button class="go" id="gLogin">Google でログイン</button>
+      <details class="mail"><summary>メールでログイン・登録</summary>
+        <input id="mMail" type="email" autocomplete="email" placeholder="メールアドレス">
+        <input id="mPass" type="password" autocomplete="current-password" placeholder="パスワード（6文字以上）">
+        <div class="row"><button class="go ghost" id="mIn">ログイン</button><button class="go ghost" id="mUp">新しく登録</button></div>
+        <button class="back" id="mReset">パスワードを忘れた</button>
+      </details>
+      <p class="small" id="acctMsg" aria-live="polite"></p>
+      <p class="small">クラウドに置くのは学習の記録だけです。名前やメールアドレスは保存しません。</p></div>`;
+  }
+  function bindAcct() {
+    const ls = window.langSync; if (!ls) return;
+    const $ = id => document.getElementById(id), msg = s => { const m = $('acctMsg'); if (m) m.textContent = s; };
+    const ERR = { 'auth/invalid-email': 'メールアドレスの形を確かめてください。', 'auth/missing-password': 'パスワードを入れてください。', 'auth/weak-password': 'パスワードは6文字以上にしてください。', 'auth/email-already-in-use': 'このメールはもう登録されています。「ログイン」を押してください。', 'auth/invalid-credential': 'メールかパスワードがちがいます。', 'auth/too-many-requests': 'しばらく待ってからもう一度どうぞ。', 'auth/unauthorized-domain': 'このページはまだログインに登録されていません。' };
+    const run = f => async () => { msg(''); try { await f(); } catch (e) { msg(ERR[e && e.code] || 'ログインできませんでした。もう一度お試しください。'); } };
+    const mail = () => ($('mMail').value || '').trim(), pass = () => $('mPass').value || '';
+    if ($('logout')) $('logout').onclick = run(() => ls.logout());
+    if ($('gLogin')) $('gLogin').onclick = run(() => ls.google());
+    if ($('mIn')) $('mIn').onclick = run(() => ls.mailLogin(mail(), pass()));
+    if ($('mUp')) $('mUp').onclick = run(() => ls.mailSignup(mail(), pass()));
+    if ($('mReset')) $('mReset').onclick = run(async () => { await ls.mailReset(mail()); msg('パスワードを決め直すメールを送りました。'); });
+  }
+  document.addEventListener('lang-user', () => { if (view === 'chart' && !R) { const a = app.querySelector('.acct'); if (a) { a.outerHTML = acctHtml(); bindAcct(); } } });
   function chart() {
     clearInterval(timer); R = null; view = 'chart'; focus(false); paintHead();
     const packs = Object.values(PACKS), cap = level(S.xp), a = lvStart(cap), b = lvStart(cap + 1), st = streak();
@@ -936,8 +987,10 @@
           }).join('')}
           <span class="boat" id="boat" style="left:${cur.x}%;top:${cur.y}%" aria-hidden="true">${BOAT}</span>
         </div>
+        ${acctHtml()}
       </section>`;
     app.querySelectorAll('[data-l]').forEach(el => el.onclick = () => sail(el.dataset.l));
+    bindAcct();
     save();
   }
   function sail(id) {
