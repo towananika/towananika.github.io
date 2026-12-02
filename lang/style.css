@@ -747,3 +747,10 @@ table.prof.goals td { text-align: left; font-weight: 400; padding: 6px 4px; }
 table.prof.goals td:last-child { text-align: right; }
 table.prof.goals td:nth-child(2) { width: 100%; }
 .testb .incl { display: block; margin-top: 6px; font-size: 12px; color: var(--rgb-b); text-decoration: underline; cursor: pointer; }
+
+/* 4つの柱（今週のバランス） */
+.strands { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
+.strands .sd { display: flex; flex-direction: column; align-items: stretch; gap: 4px; font-size: 11px; color: var(--muted); text-align: center; }
+.strands .trk { height: 28px; border-radius: 6px; background: var(--line); display: flex; align-items: flex-end; overflow: hidden; }
+.strands .trk i { display: block; width: 100%; background: var(--rgb-g); }
+.strands .sd b { font-weight: 600; }
