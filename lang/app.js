@@ -235,6 +235,10 @@
           u.list.forEach(([w, m, ex, star, en]) => out.push({ k: p.id + '|g|' + w, kind: 'g', unit: u.id, w, m, ex, star, en, say: ex }));
         } else if (u.kind === 'build') {
           u.list.forEach(([w, parts, gloss, m, star, glossEn, def]) => out.push({ k: p.id + '|d|' + w, kind: 'd', unit: u.id, w, parts, gloss, m, star, glossEn, def, say: w }));
+        } else if (u.kind === 'pairs') {
+          // 発音：まぎらわしい2語（ミニマルペア）[語A, 語B, 絵A, 絵B, 大事さ]。どちらの語も問いになる
+          u.pairs.forEach(([a, b, ia, ib, star]) => [[a, b, ia, ib], [b, a, ib, ia]].forEach(([w, alt, img, altImg]) =>
+            out.push({ k: p.id + '|m|' + w, kind: 'm', unit: u.id, w, alt, img, altImg, star, say: w, ruleT: u.ruleT })));
         } else if (u.kind === 'grammar') {
           // 文法：[正しい文, よくあるまちがい, 大事な語, 大事さ, 穴うめの選択肢]（ルールは英語の例文で。訳はなし）
           u.items.forEach(([s, bad, f, star, opts]) => out.push({ k: p.id + '|x|' + s, kind: 'x', unit: u.id, s, bad, f, star, opts: opts || u.set, ruleT: u.ruleT, exact: !!u.exact, say: s }));
@@ -370,6 +374,13 @@
   function makeQ(it, hard) {
     const p = pack();
     if (it.kind === 'x') return gramQ(it, hard);
+    if (it.kind === 'm') {   // 聞き分け：声がある端末は聞いて選ぶ、ない端末は絵とつづり。慣れたら声に出して言う
+      if (!hard && canMic() && !(R && R.noSpeak) && stat(it).box >= 1 && Math.random() < 0.3)
+        return { it, type: 'speak', label: t('声に出して言う'), prompt: it.img + ' ' + it.w, say: it.say, sayBtn: true, answer: it.w };
+      if (canSpeakNow() && (hard || pickT(['mhear', 'mhear', 'mpic']) === 'mhear'))
+        return choice(it, 'mhear', t('聞き分ける'), '🔊', '', it.img + ' ' + it.w, [it.altImg + ' ' + it.alt], { say: it.say, auto: true });
+      return choice(it, 'mpic', t('絵に合う語は？'), it.img, '', it.w, [it.alt], { say: it.say, sayBtn: true, bigPrompt: true });
+    }
     if (it.kind === 'c') return choice(it, 'read', t('本文の内容は？'), it.q, '', it.a, it.bad, { passage: true });
     if (it.kind === 'l') {
       if (hard || Math.random() < 0.5) return choice(it, 'lhear', t('この音のつづりは？'), it.m, '', it.w, distract(it, 'w', 3, ['l']), { say: it.say, sayBtn: true });
@@ -521,7 +532,7 @@
     // はじめて会う語は、問題の前に「見て・聞いて・知る」カードで紹介してから（2026-12-02 ひびき）
     const fresh = pool.filter(it => !S.items[it.k] && ['w', 'p', 'g', 'd', 'r', 'l'].includes(it.kind)).slice(0, 8);
     // 文法の島は、毎回まずルールのカード（例文で見る → すぐ使う）
-    const rule = u.kind === 'grammar' ? [{ kind: 'rule', u, say: u.rule.map(l => l.replace(/\*/g, '')).join(' ') }] : null;
+    const rule = u.rule ? [{ kind: 'rule', u, say: u.rule.map(l => l.replace(/\*/g, '').replace(/[^\x20-\x7E]/g, ' ')).join(' ') }] : null;
     begin({ mode: 'unit', unit: u, qs, intro: rule || (fresh.length ? fresh : null), scene: u.scene || null });
   }
   // 段階の認定テスト（飛び級）：その段階の全部の島から15問。80% 以上で段階の単位をまとめて認定
@@ -1199,6 +1210,7 @@
     if (it.kind === 'g') return `<b class="letter">${esc(it.w)}</b> = ${esc(it.en || (enOnly() ? '' : it.m))} <small>（e.g. ${esc(it.ex)}）</small> ${it.en ? jp : ''}`;
     if (it.kind === 'd') return `<b>${esc(it.w)}</b> = ${esc(it.parts.join(' + '))}（${esc(it.glossEn || it.gloss)}）<br>${esc(it.def || (enOnly() ? '' : it.m))} ${it.def ? jp : ''}`;
     if (it.kind === 'c') return `${esc(it.q)}<br><b>${esc(it.a)}</b>`;
+    if (it.kind === 'm') return `${esc(it.img)} <b>${esc(it.w)}</b> · ${esc(it.altImg)} ${esc(it.alt)}<br><small class="rulel">${esc(it.ruleT)}</small>`;
     if (it.kind === 'x') return `<b>${esc(it.s)}</b><br><small class="rulel">${t('ルール')}: ${esc(it.ruleT)}</small>`;
     if (it.kind === 'l') return `<b class="letter">${esc(it.w)}</b> = ${esc(it.m)}　<small>${t('例：')}${esc(it.ex)}</small>`;
     if (it.kind === 'r') return `${esc(it.old)} → <b class="newsp">${esc(it.w)}</b><br><small>${esc(it.m)}</small>`;
@@ -1524,7 +1536,7 @@
       <table class="tr">${coreOf(p, d).length ? row(t('コア科目'), coreOf(p, d).filter(x => hasCr(p, x.sj)).length, coreOf(p, d).length) : ''}${areasOf(p, d).length ? row(t('教養の分野'), areasOf(p, d).filter(a => areaDone(p, a)).length, areasOf(p, d).length) : ''}${row(t('専攻必須'), e.req, d.req)}${row(t('専攻選択'), e.maj, d.maj)}${row(t('教養'), e.gen, d.gen)}${any ? row(t('どの分野でも'), Math.max(0, e.total - Math.min(e.req, d.req) - Math.min(e.maj, d.maj) - Math.min(e.gen, d.gen)), any) : ''}${row(t('合計'), e.total, d.total)}</table></div>`;
   }
   // わたしの学び方（成績表の中）：答えの記録だけから。データが少ない間は「まだ」と出す
-  const TYPES = { pic: '絵 → 語', hearpic: '聞いて絵', listen: '聞きとり', def: '説明 → 語', wdef: '語 → 説明', order: 'ならべかえ', fill: '穴うめ', spell: 'つづり', tiles: 'つづりを組み立てる', find: 'まちがい探し', gpick: '正しい文', gfill: '文法の穴うめ', gfix: 'まちがいを直す', read: '読む', speak: '話す', grev: '語の部品', gmean: '語の部品', guess: '分けて当てる' };
+  const TYPES = { pic: '絵 → 語', hearpic: '聞いて絵', listen: '聞きとり', def: '説明 → 語', wdef: '語 → 説明', order: 'ならべかえ', fill: '穴うめ', spell: 'つづり', tiles: 'つづりを組み立てる', find: 'まちがい探し', gpick: '正しい文', gfill: '文法の穴うめ', gfix: 'まちがいを直す', mhear: '聞き分け', mpic: '音とつづり', read: '読む', speak: '話す', grev: '語の部品', gmean: '語の部品', guess: '分けて当てる' };
   const SLOTS = [['朝', [5, 11]], ['昼', [12, 17]], ['夜', [18, 22]], ['深夜', [23, 4]]];
   function profileHtml() {
     const rows = {}; Object.entries(S.qt || {}).forEach(([k, a]) => { const n = TYPES[k] || k; const o = rows[n] = rows[n] || [0, 0]; o[0] += a[0]; o[1] += a[1]; });

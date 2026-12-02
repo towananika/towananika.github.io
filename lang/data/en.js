@@ -41,9 +41,9 @@
     { id: 'S1', title: '1年 秋学期', titleT: 'Freshman · Fall', cefr: 'A1', life: '旅行のあいさつ・買い物ができる', lifeT: 'greet people and shop when you travel', can: '身のまわりのものや、ごく簡単な文がわかる', canT: 'understand everyday things and very simple sentences',
       // 週のテーマ：科目をこえて同じテーマ・同じ語で学ぶ（語彙・文法・書く・読む・ストーリーがつながる）。科目の中の順番は守る
       weeks: [
-        { theme: 'こんにちは、シアトル', themeT: 'Hello, Seattle', icon: '👋', units: ['ep1', 'g1be', 'wcap'] },
-        { theme: '食べものとカフェ', themeT: 'Food and the cafe', icon: '☕', units: ['a1food', 'g1art', 'wpunc'] },
-        { theme: 'わたしのもの、わたしの毎日', themeT: 'My things, my day', icon: '👜', units: ['a1life', 'g1pres', 'ep2', 'cr1'] },
+        { theme: 'こんにちは、シアトル', themeT: 'Hello, Seattle', icon: '👋', units: ['ep1', 'g1be', 'wcap', 'prl'] },
+        { theme: '食べものとカフェ', themeT: 'Food and the cafe', icon: '☕', units: ['a1food', 'g1art', 'wpunc', 'pbv'] },
+        { theme: 'わたしのもの、わたしの毎日', themeT: 'My things, my day', icon: '👜', units: ['a1life', 'g1pres', 'ep2', 'cr1', 'pvow'] },
         { theme: '好きなこと', themeT: 'What I like', icon: '🎨', units: ['g1neg', 'wjoin', 'cr2'] },
         { theme: '時間と予定', themeT: 'Time and plans', icon: '🕖', units: ['a1time', 'g1can', 'ep3', 'word'] },
         { theme: '新しい家', themeT: 'A new home', icon: '🏠', units: ['g1there', 'cr3', 'sp0'] }
@@ -263,7 +263,21 @@
             ['It is a big house.', 'It is a house big.', 'big house', 2, ['big house', 'house big']]
           ] }
       ] },
-      { id: 'a1p', title: '発音と聞き分け（r/l・b/v など）', titleT: 'Sounds: hear and say (r/l, b/v …)', credits: 3, cat: 'maj', soon: true },
+      // 発音と聞き分け：ミニマルペア（1つの音だけちがう2語）。声がない端末は絵とつづりで。ルールのカードに口の形のコツ
+      { id: 'a1p', title: '発音と聞き分け（r/l・b/v など）', titleT: 'Sounds: hear and say (r/l, b/v …)', credits: 3, cat: 'maj', units: [
+        { id: 'prl', title: 'r と l', titleT: 'r and l', icon: '👅', kind: 'pairs',
+          rule: ['*r*: round your lips. The tongue does not touch.', '*l*: the tongue touches behind your top teeth.', '*r*ight ➡️ · *l*ight 💡'],
+          ruleT: 'r: the tongue touches nothing · l: the tongue touches behind the top teeth',
+          pairs: [['right', 'light', '➡️', '💡', 3], ['rock', 'lock', '🪨', '🔒', 2], ['fry', 'fly', '🍳', '🪰', 2], ['grass', 'glass', '🌿', '🥛', 2], ['pray', 'play', '🙏', '🎮', 2]] },
+        { id: 'pbv', title: 'b と v、th と s', titleT: 'b and v, th and s', icon: '👄', kind: 'pairs',
+          rule: ['*b*: close both lips, then open.', '*v*: top teeth on your bottom lip.', '*th*: put your tongue between your teeth.'],
+          ruleT: 'b: lips together · v: teeth on the lip · th: tongue between the teeth',
+          pairs: [['best', 'vest', '🏆', '🦺', 3], ['boat', 'vote', '⛵', '🗳️', 2], ['ban', 'van', '🚫', '🚐', 2], ['think', 'sink', '🤔', '🚰', 3], ['mouth', 'mouse', '👄', '🐭', 2]] },
+        { id: 'pvow', title: '短い音と長い音', titleT: 'Short and long vowels', icon: '🔊', kind: 'pairs',
+          rule: ['sh*i*p 🚢 (short) · sh*ee*p 🐑 (long)', 'c*a*p 🧢 · c*u*p ☕', 'h*a*t 🎩 · h*o*t 🔥'],
+          ruleT: 'Some words change with one vowel sound. Listen for short and long sounds.',
+          pairs: [['ship', 'sheep', '🚢', '🐑', 3], ['cap', 'cup', '🧢', '☕', 2], ['hat', 'hot', '🎩', '🔥', 2], ['pan', 'pen', '🥘', '🖊️', 2], ['walk', 'work', '🚶', '💼', 3]] }
+      ] },
       // Core Reading I：A1 のオリジナルの短い物語（思い出に残る、小さな出来事。2026-12-02 ひびき「思い出になるようなコンテンツも」）
       { id: 'a1r', title: 'Core Reading I（物語）', titleT: 'Core Reading I: Stories', credits: 3, cat: 'gen', area: 'arts', core: true, units: [
         { id: 'cr1', title: '赤いかさ', titleT: 'The red umbrella', icon: '🌂', kind: 'read',
