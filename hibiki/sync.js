@@ -11,7 +11,72 @@
   // 2026-12-02 ひびき：スマホでも全体をひと回り大きく（文字・すき間・アイコンをまとめて1.12倍）
   zs.textContent = "@media (max-width:699px){body{zoom:1.12}}@media (min-width:700px){body{zoom:1.3}}@media (min-width:1200px){body{zoom:1.5}}";
   document.head.appendChild(zs);
-  var URL_ = "https://hibiki-sync.jaykim-can.workers.dev";
+  // ── マージ直後に、古い版と新しい版がまざって壊れて見えないように（2026-12-02 ひびき）
+  // GitHub Pages はどのファイルもブラウザに10分キャッシュさせる（max-age=600）。そのため公開から10分ほどは、
+  // 新しいページに古い sync.js（またはその逆）がまざることがある。公開のたびに全ファイルの Last-Modified が公開時刻になるので、
+  // サーバーの時刻（キャッシュを通さずに聞く）と手元のファイルの時刻をくらべ、古いファイルは取り直す。
+  // 中身が変わっていたときだけ「新しい版に更新しています」を出して読み直す。中身が同じなら何も出さない。
+  (function () {
+    if (!/^https?:$/.test(location.protocol) || !window.fetch || !window.Promise) return;
+    var page = location.href.split("#")[0], last = 0;
+    function lm(r) { var v = r && r.ok && r.headers.get("last-modified"); return v ? Date.parse(v) || 0 : 0; }
+    function files() {
+      var a = [page], o = location.origin + "/";
+      try {
+        performance.getEntriesByType("resource").forEach(function (e) {
+          var u = e.name;
+          if (u.indexOf(o) === 0 && a.indexOf(u) < 0 && u.indexOf("hbv=") < 0 && /\.(js|css|json|md)(\?|$)/.test(u)) a.push(u);
+        });
+      } catch (e) {}
+      return a.slice(0, 25);
+    }
+    // 手元のファイルが公開より古ければ取り直す（キャッシュも新しくなる）。中身が変わっていたら true
+    function stale(u, L) {
+      return fetch(u, { cache: "only-if-cached", mode: "same-origin" }).catch(function () { return null; }).then(function (r) {
+        var have = r && r.ok;
+        var t = have ? lm(r) : (u === page ? Date.parse(document.lastModified) || 0 : 0);
+        if (!t || t + 1500 >= L) return false;
+        return Promise.all([
+          have ? r.text() : null,
+          fetch(u, { cache: "reload" }).then(function (x) { return x.ok ? x.text() : null; })
+        ]).then(function (x) { return x[1] != null && x[0] !== x[1]; });
+      }).catch(function () { return false; });
+    }
+    function show(auto) {
+      if (document.getElementById("hb-upd")) return;
+      var d = document.createElement("div"); d.id = "hb-upd"; d.setAttribute("role", "status");
+      var font = "font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif;";
+      d.style.cssText = auto
+        ? "position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;text-align:center;background:var(--bg,#f6f3ec);color:var(--text,#2b2924);" + font
+        : "position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483647;padding:12px 14px;border-radius:14px;text-align:center;background:var(--surface,#fbf9f4);color:var(--text,#2b2924);border:1px solid var(--border,#e2dac8);box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:14px;" + font;
+      d.innerHTML = auto
+        ? '<div><i style="display:inline-block;width:30px;height:30px;border-radius:50%;border:3px solid rgba(116,136,109,.25);border-top-color:#5f7358;animation:hbspin .9s linear infinite"></i>' +
+          '<b style="display:block;margin-top:14px;font-size:17px">新しい版に更新しています</b><span style="display:block;margin-top:6px;font-size:14px;opacity:.75">数秒お待ちください</span></div>' +
+          "<style>@keyframes hbspin{to{transform:rotate(360deg)}}</style>"
+        : '新しい版がまだ届ききっていません。<button type="button" style="margin-left:6px;padding:6px 12px;border:0;border-radius:10px;background:#5f7358;color:#fff;font:inherit;cursor:pointer">再読み込み</button>';
+      document.documentElement.appendChild(d);   // body の中だとログイン前は隠れるので html に直接つける
+      var b = d.querySelector("button"); if (b) b.onclick = function () { location.reload(); };
+    }
+    function check() {
+      last = Date.now();
+      fetch(location.pathname + "?hbv=" + last, { method: "HEAD", cache: "no-store" }).then(lm).catch(function () { return 0; }).then(function (L) {
+        if (!L) return;
+        return Promise.all(files().map(function (u) { return stale(u, L); })).then(function (x) {
+          if (x.indexOf(true) < 0) return;
+          var k = "hb-upd" + location.pathname, done = null;
+          try { done = sessionStorage.getItem(k); sessionStorage.setItem(k, String(L)); } catch (e) {}
+          if (done === String(L)) return show(false);   // 1回読み直してもまだ古い → ボタンだけ出す（くり返さない）
+          show(true); setTimeout(function () { location.reload(); }, 400);
+        });
+      });
+    }
+    function soon() { setTimeout(check, 300); }
+    if (document.readyState === "complete") soon(); else window.addEventListener("load", soon);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible" && Date.now() - last > 60000) check();
+    });
+  })();
+  var URL_ ="https://hibiki-sync.jaykim-can.workers.dev";
   var PREFIX = "hibiki-", IDK = "hb-sync-id", TK = "hb-sync-t", EXK = "hb-sync-exp", PK = "hb-key", PUBK = "hb-key-pub", WRAP = "hibiki-keywrap";
   var BASE = (document.currentScript && document.currentScript.src || location.href).replace(/[^/]*$/, "");
   // ── 「一番上へ」「ホーム」ボタン（2026-10-11 ひびき：下まで読んだあとに戻れるように）
