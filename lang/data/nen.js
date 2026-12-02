@@ -9,8 +9,8 @@
    letters: [つづり, どの音か, 例（ふつう → 新）, 読み上げ, 大事さ]
    words:   [ふつうのつづり, 新英語, 意味, 大事さ] */
 (window.LANG_PACKS = window.LANG_PACKS || {}).nen = {
-  id: 'nen', name: '新英語', tts: 'en-US', reform: true,
-  about: 'いつもの英語の読み方はそのまま。同じ音はいつも同じつづりにそろえた英語です。ふつうのつづりを「矯正」して覚えます。',
+  id: 'nen', name: '新英語', tts: 'en-US', reform: true, unofficial: true,
+  about: '非公式（自分たちで作った実験の英語）です。実際の英語のつづりではありません。いつもの英語の読み方はそのまま。同じ音はいつも同じつづりにそろえた英語です。ふつうのつづりを「矯正」して覚えます。',
   rules: [
     ['ee', 'see・me・sea → ee'], ['oo', 'food・book・you → oo'], ['ay', 'day・they・eight → ay'], ['ie', 'my・night・buy → ie'],
     ['oe', 'go・know・though → oe'], ['aw', 'law・office → aw'], ['ow', 'now・house → ow'], ['u', 'cup・money・enough → u'],
