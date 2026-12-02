@@ -21,7 +21,7 @@
       var css = document.createElement("style");
       css.textContent = "#hb-nav{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:8;display:flex;flex-direction:column;gap:8px;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}" +
         "#hb-nav.on{opacity:1;transform:none;pointer-events:auto}" +
-        "#hb-nav a,#hb-nav button{all:unset;box-sizing:border-box;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--surface,#fbf9f4);color:var(--wood,#93704b);border:1px solid var(--border,#e2dac8);box-shadow:0 2px 10px rgba(0,0,0,.15)}" +
+        "#hb-nav a,#hb-nav button{all:unset;box-sizing:border-box;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--surface,#fbf9f4);color:var(--wood,#85633f);border:1px solid var(--border,#e2dac8);box-shadow:0 2px 10px rgba(0,0,0,.15)}" +
         "#hb-nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}";
       document.head.appendChild(css);
       var nav = document.createElement("div"); nav.id = "hb-nav";
@@ -51,7 +51,7 @@
   var googleAccess = null;
   // 読み込みが1秒より長いときだけ、言葉なしの小さな丸を出す（2026-11-21 ひびき）
   var HB_LOAD_CSS = "#hb-load{position:fixed;inset:0;display:none;place-items:center;pointer-events:none}html.hb-auth-slow:not(.hb-auth-done):not(.hb-google-owner):not(.hb-owner) #hb-load{display:grid!important}" +
-    "#hb-load i{width:28px;height:28px;border-radius:50%;border:3px solid rgba(116,136,109,.25);border-top-color:#74886d;animation:hbspin .9s linear infinite}@keyframes hbspin{to{transform:rotate(360deg)}}";
+    "#hb-load i{width:28px;height:28px;border-radius:50%;border:3px solid rgba(116,136,109,.25);border-top-color:#5f7358;animation:hbspin .9s linear infinite}@keyframes hbspin{to{transform:rotate(360deg)}}";
   window.hbLoading = function () {
     if (document.getElementById("hb-load")) return;
     var css = document.createElement("style"); css.textContent = HB_LOAD_CSS; document.head.appendChild(css);
@@ -65,8 +65,8 @@
     window.hbLoading();
     var st = document.createElement("style");
     st.textContent = "html:not(.hb-google-owner) body>*{display:none!important}html:not(.hb-google-owner) body>#hb-gate{display:grid!important}html.hb-google-owner body>#hb-gate{display:none!important}" +
-      "html:not(.hb-auth-done) #hb-gate>div{visibility:hidden}#hb-gate{min-height:100vh;place-items:center;padding:24px 16px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif;color:#8a8271}" +
-      "#hb-gate b{display:block;font-size:22px;color:#2b2924;margin-bottom:6px}#hb-gate a{display:inline-block;margin-top:18px;padding:12px 28px;border-radius:14px;background:#74886d;color:#fff;text-decoration:none;font-weight:600}" +
+      "html:not(.hb-auth-done) #hb-gate>div{visibility:hidden}#hb-gate{min-height:100vh;place-items:center;padding:24px 16px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif;color:#6b6355}" +
+      "#hb-gate b{display:block;font-size:22px;color:#2b2924;margin-bottom:6px}#hb-gate a{display:inline-block;margin-top:18px;padding:12px 28px;border-radius:14px;background:#5f7358;color:#fff;text-decoration:none;font-weight:600}" +
       "@media (prefers-color-scheme: dark){#hb-gate b{color:#ede8dd}}";
     document.head.appendChild(st);
     document.addEventListener("DOMContentLoaded", function () {

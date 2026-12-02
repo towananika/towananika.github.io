@@ -9,10 +9,10 @@
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <script src="../sync.js"></script>
-<meta name="theme-color" content="#74886d">
+<meta name="theme-color" content="#5f7358">
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#8a8271; --wood:#93704b; --sage:#74886d; --sage-soft:#e2e8dd; --blue:#5b7a99; --blue-soft:#dde6ee; --red:#a8553f; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a; --wood:#c99f74; --sage:#9db394; --sage-soft:#26301f; --blue:#8fb0cf; --blue-soft:#222d37; --red:#d98a72; } }
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355; --wood:#85633f; --sage:#5f7358; --sage-soft:#e2e8dd; --blue:#52708e; --blue-soft:#dde6ee; --red:#a8553f; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a; --wood:#c99f74; --sage:#9db394; --sage-soft:#26301f; --blue:#8fb0cf; --blue-soft:#222d37; --red:#d98a72; } }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; }
   main { max-width:480px; margin:0 auto; padding:28px 16px 32px; }
@@ -21,11 +21,11 @@
   .sub { color:var(--muted); font-size:13px; margin:0 0 6px; }
   .sj { display:flex; gap:14px; align-items:center; margin-top:14px; padding:16px; text-decoration:none; color:inherit; background:var(--surface); border:1px solid var(--border); border-radius:20px; }
   .ic { flex:none; width:48px; height:48px; border-radius:14px; display:grid; place-items:center; color:#fbf8f2; font-size:22px; font-weight:700; }
-  .t { flex:1; min-width:0; } .t b { display:block; font-size:17px; } .t small { color:var(--muted); font-size:12px; display:block; }
+  .t { flex:1; min-width:0; } .t b { display:block; font-size:17px; } .t small { color:var(--muted); font-size:13px; display:block; }
   .chev { color:var(--muted); font-size:20px; }
   .due { margin-top:12px; padding:12px 14px; border-radius:16px; background:var(--sage-soft); font-size:14px; line-height:1.6; }
   .due b { font-size:20px; }
-  .ev { display:inline-block; margin-top:6px; font-size:12px; color:var(--blue); background:var(--blue-soft); border-radius:999px; padding:0 10px; cursor:pointer; border:0; font-family:inherit; }
+  .ev { display:inline-block; margin-top:6px; font-size:13px; color:var(--blue); background:var(--blue-soft); border-radius:999px; padding:0 10px; cursor:pointer; border:0; font-family:inherit; }
 
   .plan h3 { font-size:15px; margin:0 0 8px; }
   .plan-note { font-size:13px; color:var(--muted); line-height:1.7; }
@@ -39,7 +39,7 @@
   .plan input[type=checkbox] { width:20px; height:20px; accent-color:var(--sage); }
   .plan-lesson:has(input:checked) { background:var(--sage-soft); }
   .plan-lesson a { color:var(--blue); padding:12px 0; font-size:13px; }
-  .plan-lesson small { color:var(--muted); font-size:11px; }
+  .plan-lesson small { color:var(--muted); font-size:12px; }
   .course-link { display:flex; align-items:center; gap:8px; color:inherit; text-decoration:none; min-height:32px; }
   .course-link b { flex:1; min-width:0; }
   .subject-card .chev { font-size:18px; }
@@ -53,16 +53,16 @@
   .chart-caption .week-tag { display:inline-block; color:var(--blue); }
   .chart-caption .done-tag { display:inline-block; margin-left:6px; padding:2px 7px; border-radius:999px; background:var(--sage-soft); color:var(--sage); font-weight:700; }
   .chart-segment.is-goal.is-done { outline-width:2px; }
-  .material-summary { color:var(--muted); font-size:11px; line-height:1.6; margin:3px 0 0; }
-  .material-state { display:inline-block; margin-left:6px; padding:1px 5px; border:1px solid var(--border); border-radius:5px; color:var(--muted); font-size:11px; }
+  .material-summary { color:var(--muted); font-size:12px; line-height:1.6; margin:3px 0 0; }
+  .material-state { display:inline-block; margin-left:6px; padding:1px 5px; border:1px solid var(--border); border-radius:5px; color:var(--muted); font-size:12px; }
   .material-state.is-ready { color:var(--blue); border-color:var(--blue); }
   .plan-lesson .material-ready { font-weight:600; }
-  .chart-caption { display:block; font-size:11px; text-align:right; margin-top:6px; color:var(--blue); }
-  .study-legend { display:flex; justify-content:flex-end; gap:12px; margin:12px 0 0; color:var(--muted); font-size:11px; }
+  .chart-caption { display:block; font-size:12px; text-align:right; margin-top:6px; color:var(--blue); }
+  .study-legend { display:flex; justify-content:flex-end; gap:12px; margin:12px 0 0; color:var(--muted); font-size:12px; }
   .study-legend span { display:inline-flex; align-items:center; gap:4px; }
   .study-legend i { width:8px; height:6px; border-radius:2px; }
   .legend-done { background:var(--sage); } .legend-goal { background:var(--blue); }
-  .study-records > summary { min-height:44px; display:flex; align-items:center; justify-content:space-between; font-size:12px; color:var(--muted); cursor:pointer; list-style:none; }
+  .study-records > summary { min-height:44px; display:flex; align-items:center; justify-content:space-between; font-size:13px; color:var(--muted); cursor:pointer; list-style:none; }
   .study-records > summary::-webkit-details-marker { display:none; }
   .study-records > summary::after { content:'＋'; font-size:16px; }
   .study-records[open] > summary::after { content:'−'; }
@@ -77,7 +77,7 @@
   #progress-close { flex-shrink:0; }
   #plan-status { color:var(--red); font-size:13px; }
   #plan-status:empty { display:none; }
-  footer { color:var(--muted); font-size:12px; margin-top:18px; text-align:center; line-height:1.7; }
+  footer { color:var(--muted); font-size:13px; margin-top:18px; text-align:center; line-height:1.7; }
   .lec-grid { display:grid; grid-template-columns:repeat(8,1fr); gap:4px; margin-top:8px; }
   .lec-tile { display:flex; align-items:center; justify-content:center; height:30px; border-radius:8px; font-size:13px; font-weight:700; text-decoration:none; background:var(--bg); color:var(--muted); border:1px dashed var(--border); }
   .lec-tile.has-page { background:var(--surface); color:var(--text); border:1px solid var(--border); }
@@ -88,16 +88,16 @@
   @media (prefers-color-scheme: dark) { .lec-tile.is-unavailable, .plan-lesson.is-unavailable { background:#333; color:#aaa; border-color:#555; } }
   .lec-tile:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
   .lec-tile.is-now { outline:2px solid var(--blue); outline-offset:1px; }
-  .course-graph .week-tag { color:var(--blue); font-size:12px; }
-  .course-graph .rec { float:right; font-size:12px; color:var(--muted); }
-  .course-graph .done-tag { margin-left:6px; padding:2px 7px; border-radius:999px; background:var(--sage-soft); color:var(--sage); font-weight:700; font-size:12px; }
+  .course-graph .week-tag { color:var(--blue); font-size:13px; }
+  .course-graph .rec { float:right; font-size:13px; color:var(--muted); }
+  .course-graph .done-tag { margin-left:6px; padding:2px 7px; border-radius:999px; background:var(--sage-soft); color:var(--sage); font-weight:700; font-size:13px; }
   .lg { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-1px; margin-right:3px; border:1px dashed var(--border); }
   .lg-note { background:var(--surface); border:1px solid var(--border); } .lg-missing { background:#e8e8e8; border:1px solid #d0d0d0; } .lg-done { background:var(--sage); border:1px solid var(--sage); } .lg-now { outline:2px solid var(--blue); border:1px solid var(--border); }
   /* 一画面に収める（2026-10-31） */
   main { padding:12px 12px 8px; }
   h1 { font-size:20px; margin:4px 0 0; display:inline-block; margin-left:10px; }
   .sub, footer, .sj small { display:none; }
-  .due { margin-top:6px; padding:5px 10px; border-radius:10px; font-size:12px; line-height:1.4; }
+  .due { margin-top:6px; padding:5px 10px; border-radius:10px; font-size:13px; line-height:1.4; }
   .due b { font-size:14px; }
   .study-legend { margin:4px 0 0; gap:8px; }
   .sj { margin-top:6px; padding:7px 10px; gap:8px; border-radius:12px; align-items:flex-start; }
@@ -105,9 +105,9 @@
   .t b { font-size:14px; }
   .course-link { min-height:26px; }
   .lec-grid { grid-template-columns:repeat(15,1fr); gap:2px; margin-top:2px; }
-  .lec-tile { height:22px; border-radius:5px; font-size:11px; }
+  .lec-tile { height:22px; border-radius:5px; font-size:12px; }
   .course-graph { min-height:0; padding:3px 0 0; }
-  .course-graph .week-tag, .course-graph .rec { font-size:11px; }
+  .course-graph .week-tag, .course-graph .rec { font-size:12px; }
   .course-graph .done-tag { font-size:10px; padding:0 5px; }
   .study-records > summary { min-height:28px; }
   .course-graph { display:flex; align-items:center; gap:6px; } .course-graph .rec { float:none; margin-left:auto; }
@@ -134,7 +134,7 @@
   .sj { margin-top:10px; padding:12px 14px; gap:12px; border-radius:14px; }
   .ic { width:30px; height:30px; font-size:14px; }
   .lec-grid { gap:3px; margin-top:8px; }
-  .lec-tile { height:26px; font-size:12px; }
+  .lec-tile { height:26px; font-size:13px; }
   /* 目にやさしく（2026-10-31）：純白・純黒をさけ、まぶしさをおさえ、行間をひろく */
   :root { --bg:#ece6da; --surface:#f5f0e6; --border:#d9cfbc; --text:#36322b; --muted:#766e5f; }
   @media (prefers-color-scheme: dark) { :root { --bg:#1d1b17; --surface:#25221d; --border:#3a352c; --text:#d8d1c3; --muted:#9a917e; } }
@@ -143,7 +143,7 @@
   /* 小さくならないように（2026-10-31）：縮めるのをやめ、科目を2列（PCは3列）にならべ、1〜15講を5×3のマスにして大きく見せる */
   main { padding:16px 14px 10px; }
   .due { margin-top:8px; }
-  .study-legend { margin:8px 0 0; font-size:12px; }
+  .study-legend { margin:8px 0 0; font-size:13px; }
   #subjects { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
   #subjects .subject-card { margin:0; display:grid; grid-template-columns:auto 1fr; gap:8px 8px; align-items:center; padding:10px; }
   #subjects .subject-card .t { display:contents; }
@@ -185,7 +185,7 @@
 
   <a class="sj" href="https://vimeo.com/1230808434" target="_blank" rel="noopener noreferrer" aria-label="泉から流れる川：9月28日午前の動画を開く（別タブ・パスワードが必要）">
     <span class="ic" style="background:var(--blue)" aria-hidden="true">映</span>
-    <span class="t"><b>泉から流れる川</b><span style="display:block;color:var(--muted);font-size:12px;margin-top:3px">9月28日 午前 · 動画 · パスワードが必要</span></span>
+    <span class="t"><b>泉から流れる川</b><span style="display:block;color:var(--muted);font-size:13px;margin-top:3px">9月28日 午前 · 動画 · パスワードが必要</span></span>
     <span class="chev" aria-hidden="true">›</span>
   </a>
 

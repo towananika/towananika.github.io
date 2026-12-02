@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>私について — とわなにか</title>
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#8a8271; --wood:#93704b; --wood-soft:#ece1d0; --sage:#74886d; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#5b7c99; --blue-soft:#dde6ee; --shadow:0 1px 2px rgba(43,41,36,.05),0 16px 40px rgba(43,41,36,.08); }
-  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a; --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#d98a72; --red-soft:#3a2620; --blue:#8fb0cc; --blue-soft:#222d37; --shadow:none; } }
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355; --wood:#85633f; --wood-soft:#ece1d0; --sage:#5f7358; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#5b7c99; --blue-soft:#dde6ee; --shadow:0 1px 2px rgba(43,41,36,.05),0 16px 40px rgba(43,41,36,.08); }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a; --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#d98a72; --red-soft:#3a2620; --blue:#8fb0cc; --blue-soft:#222d37; --shadow:none; } }
   * { box-sizing:border-box; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.6; font-size:16px; }
@@ -18,33 +18,33 @@
   .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:16px; box-shadow:var(--shadow); }
   .btns { display:grid; gap:8px; }
   button { font:inherit; cursor:pointer; border-radius:12px; border:1px solid var(--border); background:var(--surface); color:var(--text); padding:12px; font-size:15px; text-align:left; }
-  button b { display:block; } button span { font-size:12px; color:var(--muted); }
+  button b { display:block; } button span { font-size:13px; color:var(--muted); }
   button.main { background:var(--wood); color:#fff; border-color:var(--wood); } button.main span { color:#f5ead9; }
   .msg { font-size:13px; color:var(--sage); min-height:1.4em; margin-top:8px; }
   .lock { color:var(--muted); font-size:14px; }
   details { border-top:1px solid var(--border); padding:8px 0; } details:first-child { border-top:0; }
   summary { cursor:pointer; font-weight:600; }
   .body { white-space:pre-wrap; word-break:break-word; font-size:13px; color:var(--text); margin-top:6px; }
-  .tag { font-size:11px; color:var(--red); background:var(--red-soft); border-radius:999px; padding:0 8px; margin-left:6px; font-weight:400; }
+  .tag { font-size:12px; color:var(--red); background:var(--red-soft); border-radius:999px; padding:0 8px; margin-left:6px; font-weight:400; }
   .seg { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:8px 0; }
   .seg button { text-align:center; padding:8px; font-size:14px; }
   .seg button.on { background:var(--sage-soft); border-color:var(--sage); font-weight:600; }
   .code { font-size:44px; font-weight:700; letter-spacing:.25em; text-align:center; color:var(--wood); margin:4px 0 0; font-variant-numeric:tabular-nums; }
   .meter { height:6px; background:var(--border); border-radius:999px; overflow:hidden; margin:6px 0 10px; } .meter i { display:block; height:100%; background:var(--sage); transition:width 1s linear; }
   .row2 { display:grid; grid-template-columns:2fr 1fr; gap:8px; } .row2 button { text-align:center; }
-  .log { list-style:none; padding:0; margin:10px 0 0; font-size:12px; color:var(--muted); } .log li { display:flex; justify-content:space-between; align-items:center; gap:8px; border-top:1px solid var(--border); padding:4px 0; }
+  .log { list-style:none; padding:0; margin:10px 0 0; font-size:13px; color:var(--muted); } .log li { display:flex; justify-content:space-between; align-items:center; gap:8px; border-top:1px solid var(--border); padding:4px 0; }
   .bd { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; }
-  .bd div { background:var(--wood-soft); border-radius:12px; padding:10px 4px; } .bd b { display:block; font-size:20px; color:var(--wood); font-variant-numeric:tabular-nums; } .bd span { font-size:12px; color:var(--muted); }
-  .facts { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0; } .facts div { background:var(--sage-soft); border-radius:12px; padding:10px 12px; } .facts dt { font-size:12px; color:var(--muted); } .facts dd { margin:2px 0 0; font-weight:600; font-size:15px; }
-  .temper { list-style:none; padding:0; margin:0; } .temper li { border-top:1px solid var(--border); padding:8px 0; } .temper li:first-child { border-top:0; } .temper b { display:block; font-size:15px; } .temper span { font-size:12px; color:var(--muted); }
+  .bd div { background:var(--wood-soft); border-radius:12px; padding:10px 4px; } .bd b { display:block; font-size:20px; color:var(--wood); font-variant-numeric:tabular-nums; } .bd span { font-size:13px; color:var(--muted); }
+  .facts { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0; } .facts div { background:var(--sage-soft); border-radius:12px; padding:10px 12px; } .facts dt { font-size:13px; color:var(--muted); } .facts dd { margin:2px 0 0; font-weight:600; font-size:15px; }
+  .temper { list-style:none; padding:0; margin:0; } .temper li { border-top:1px solid var(--border); padding:8px 0; } .temper li:first-child { border-top:0; } .temper b { display:block; font-size:15px; } .temper span { font-size:13px; color:var(--muted); }
   .apt { display:grid; grid-template-columns:auto 1fr; gap:6px 10px; align-items:center; font-size:13px; margin-top:8px; } .apt span { white-space:nowrap; } .apt .m { height:8px; background:var(--border); border-radius:999px; overflow:hidden; } .apt .m i { display:block; height:100%; background:var(--wood); border-radius:999px; }
-  .fit { margin:0; padding-left:1.4em; font-size:14px; } .fit li { margin:4px 0; } .fit span { display:block; font-size:12px; color:var(--muted); }
-  .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; } .stats div { background:var(--wood-soft); border-radius:12px; padding:10px; } .stats b { display:block; font-size:22px; color:var(--wood); font-variant-numeric:tabular-nums; } .stats span { font-size:12px; color:var(--muted); }
+  .fit { margin:0; padding-left:1.4em; font-size:14px; } .fit li { margin:4px 0; } .fit span { display:block; font-size:13px; color:var(--muted); }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; } .stats div { background:var(--wood-soft); border-radius:12px; padding:10px; } .stats b { display:block; font-size:22px; color:var(--wood); font-variant-numeric:tabular-nums; } .stats span { font-size:13px; color:var(--muted); }
   .sub { font-weight:600; font-size:14px; margin:14px 0 4px; }
-  .hbar { display:flex; height:28px; border-radius:8px; overflow:hidden; font-size:11px; } .hbar div { display:grid; place-items:center; color:#fff; white-space:nowrap; overflow:hidden; }
-  .hleg { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:3px; }
-  .apt em { font-style:normal; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
-  .temper .ev { display:block; font-size:12px; color:var(--blue); margin-top:2px; }
+  .hbar { display:flex; height:28px; border-radius:8px; overflow:hidden; font-size:12px; } .hbar div { display:grid; place-items:center; color:#fff; white-space:nowrap; overflow:hidden; }
+  .hleg { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-top:3px; }
+  .apt em { font-style:normal; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .temper .ev { display:block; font-size:13px; color:var(--blue); margin-top:2px; }
   .bdin { display:flex; gap:8px; margin-top:10px; } .bdin input { flex:1; font:inherit; font-size:15px; padding:10px; border-radius:12px; border:1px solid var(--border); background:var(--surface); color:var(--text); } .bdin button { text-align:center; padding:10px 14px; }
 </style>
 </head>
@@ -55,15 +55,15 @@
   <p class="lead">ほかのAIに貼るための説明書。コピーして、AIとの会話の最初に貼ってください。</p>
   <p class="lead">Googleログインでは、移行時点の記録を表示します。変更の自動同期はまだ準備中です。</p>
   <div class="card" id="bday"></div>
-  <div class="card" id="data"><p style="font-weight:600;margin:0">データで見る私 <span style="font-weight:400;font-size:12px;color:var(--muted)">行動の記録から・2026-11-22</span></p>
+  <div class="card" id="data"><p style="font-weight:600;margin:0">データで見る私 <span style="font-weight:400;font-size:13px;color:var(--muted)">行動の記録から・2026-11-22</span></p>
     <div class="stats" id="stats"></div>
     <p class="sub">いつ作っている？（韓国時間）</p><div class="hbar" id="hours"></div>
     <p class="sub">何に時間を使っている？（更新の回数）</p><div class="apt" id="sites"></div>
     <p class="sub">見えたこと</p><ul class="temper" id="found"></ul>
-    <p class="lock" style="font-size:12px;margin:8px 0 0">材料：サイトの更新1,318回（9/1〜11/22）、会話約70件、PCのファイル名。作業はAIなので、時刻は「頼んだ時間」の目安。<a href="data-analysis.md" style="color:var(--wood)">くわしい分析</a></p></div>
-  <div class="card" id="me"><p style="font-weight:600;margin:0 0 8px">ふだんの私 <span style="font-weight:400;font-size:12px;color:var(--muted)">本人の答え</span></p><dl class="facts" id="facts"></dl></div>
-  <div class="card"><p style="font-weight:600;margin:0 0 6px">気質 <span style="font-weight:400;font-size:12px;color:var(--muted)">本人の答え・INFJ・会話から</span></p><ul class="temper" id="temper"></ul></div>
-  <div class="card"><p style="font-weight:600;margin:0 0 2px">適性 <span style="font-weight:400;font-size:12px;color:var(--muted)">行動データから・6つの型</span></p><div id="apt"></div>
+    <p class="lock" style="font-size:13px;margin:8px 0 0">材料：サイトの更新1,318回（9/1〜11/22）、会話約70件、PCのファイル名。作業はAIなので、時刻は「頼んだ時間」の目安。<a href="data-analysis.md" style="color:var(--wood)">くわしい分析</a></p></div>
+  <div class="card" id="me"><p style="font-weight:600;margin:0 0 8px">ふだんの私 <span style="font-weight:400;font-size:13px;color:var(--muted)">本人の答え</span></p><dl class="facts" id="facts"></dl></div>
+  <div class="card"><p style="font-weight:600;margin:0 0 6px">気質 <span style="font-weight:400;font-size:13px;color:var(--muted)">本人の答え・INFJ・会話から</span></p><ul class="temper" id="temper"></ul></div>
+  <div class="card"><p style="font-weight:600;margin:0 0 2px">適性 <span style="font-weight:400;font-size:13px;color:var(--muted)">行動データから・6つの型</span></p><div id="apt"></div>
     <p style="font-weight:600;margin:12px 0 6px;font-size:14px">向いていそうなこと（時間を使っている順）</p><ol class="fit" id="fit"></ol></div>
   <div class="card" id="box"><p class="lock">読み込み中…（ログインした端末だけで開けます）</p></div>
   <div class="card" id="ai" style="display:none"></div>
@@ -88,7 +88,7 @@ function show(D) {
     '<button class="main" id="all"><b>全文コピー</b><span>自分用のAIに。お金・人間関係も含む</span></button>' +
     '<button id="safe"><b>🔒 を除いてコピー</b><span>信頼できない場所に貼るとき</span></button>' +
     '<button id="url"><b>AI用URLをコピー</b><span>個人情報を抜いた公開版。URLを渡せばAIが自分で読める</span></button></div>' +
-    '<div class="msg" id="msg"></div><p class="lock" style="font-size:12px;margin:4px 0 0">更新: ' + esc(String(D.at || "")) + '</p>';
+    '<div class="msg" id="msg"></div><p class="lock" style="font-size:13px;margin:4px 0 0">更新: ' + esc(String(D.at || "")) + '</p>';
   document.getElementById("all").onclick = function () { copy(MD, "全文"); };
   document.getElementById("url").onclick = function () { copy(new URL("ai.txt", location.href).href, "AI用URL"); };
   document.getElementById("safe").onclick = function () { copy(strip(MD), "🔒 を除いた文"); };
@@ -117,30 +117,30 @@ function aiDraw(st) {
   if (!MD) { el.style.display = "none"; return; }
   el.style.display = "block";
   var a = st && st.active, log = (st && st.log) || [], grants = (st && st.grants) || [];
-  var h = '<b>AIに番号で読ませる</b><p class="lock" style="font-size:12px;margin:2px 0 0">4けた・5分・1回だけ。3回まちがえると消える。読むだけ。</p>';
+  var h = '<b>AIに番号で読ませる</b><p class="lock" style="font-size:13px;margin:2px 0 0">4けた・5分・1回だけ。3回まちがえると消える。読むだけ。</p>';
   if (a) {
-    h += '<p class="code">' + esc(a.code) + '</p><p class="lock" style="text-align:center;font-size:12px;margin:0">' + (a.scope === "all" ? "全文" : "🔒 を除く") + '・読み直し ' + (ttlName(a.ttl) || "—") + '・のこり <span id="ai-left"></span></p>' +
+    h += '<p class="code">' + esc(a.code) + '</p><p class="lock" style="text-align:center;font-size:13px;margin:0">' + (a.scope === "all" ? "全文" : "🔒 を除く") + '・読み直し ' + (ttlName(a.ttl) || "—") + '・のこり <span id="ai-left"></span></p>' +
       '<div class="meter"><i id="ai-bar"></i></div><p style="text-align:center;font-size:14px;margin:0 0 8px">AIに「番号は ' + esc(a.code) + '」と伝えるだけ</p>' +
       '<button id="ai-stop" style="width:100%;text-align:center"><b>この番号を取り消し</b></button>';
   } else {
     h += '<div class="seg"><button data-s="safe">🔒 を除く</button><button data-s="all">全文</button></div>' +
-      '<p class="lock" style="font-size:12px;margin:4px 0 0">読んだAIが読み直せる期限</p><div class="seg ttl" style="grid-template-columns:repeat(4,1fr)">' +
+      '<p class="lock" style="font-size:13px;margin:4px 0 0">読んだAIが読み直せる期限</p><div class="seg ttl" style="grid-template-columns:repeat(4,1fr)">' +
       AI_TTLS.map(function (x) { return '<button data-t="' + x[0] + '">' + x[1] + '</button>'; }).join("") + '</div>' +
       '<button class="main" id="ai-new" style="width:100%;text-align:center"><b>番号を発行</b></button>';
   }
   h += '<div class="msg" id="ai-msg"></div>';
   h += '<details id="ai-first"><summary style="font-size:13px">はじめてのAIには、先に一度だけこう伝える</summary><p class="body" style="user-select:all">' + esc(AI_SETUP) + '</p>' +
-    '<p class="lock" style="font-size:12px;margin:4px 0 0">AIの「覚えておくこと」（カスタム指示・メモリー）に入れておけば、次からは番号だけで読めます。</p></details>';
+    '<p class="lock" style="font-size:13px;margin:4px 0 0">AIの「覚えておくこと」（カスタム指示・メモリー）に入れておけば、次からは番号だけで読めます。</p></details>';
   h += '<p style="font-weight:600;font-size:14px;margin:12px 0 0">許可したAI</p>';
   if (grants.length) {
     h += '<ul class="log">' + grants.map(function (g) {
       return '<li><span>' + esc(g.name) + '・' + (g.scope === "all" ? "全文" : "🔒除く") + '<br>' + hm(g.at) + 'に許可・' + hm(g.exp) + 'まで（' + left(g.exp) + '）' + (g.reads > 1 ? '・' + g.reads + '回読んだ' : '') + '</span>' +
-        '<button class="ai-un" data-id="' + esc(g.id) + '" style="padding:4px 10px;font-size:12px;text-align:center;white-space:nowrap;flex-shrink:0">取り消し</button></li>';
+        '<button class="ai-un" data-id="' + esc(g.id) + '" style="padding:4px 10px;font-size:13px;text-align:center;white-space:nowrap;flex-shrink:0">取り消し</button></li>';
     }).join("") + '</ul>';
-  } else h += '<p class="lock" style="font-size:12px;margin:2px 0 0">いまはありません。</p>';
+  } else h += '<p class="lock" style="font-size:13px;margin:2px 0 0">いまはありません。</p>';
   if (log.length) h += '<p style="font-weight:600;font-size:14px;margin:12px 0 0">記録</p><ul class="log">' + log.slice(0, 10).map(function (e) {
     return '<li><span>' + hm(e.readAt || e.at) + '・' + (e.scope === "all" ? "全文" : "🔒除く") + (e.ai ? '・' + esc(e.ai) : '') + '</span><span>' + (AI_END[e.end] || "") +
-      (e.id ? ' <button class="ai-forget" data-id="' + esc(e.id) + '" aria-label="この記録を消す" style="padding:0 8px;font-size:12px">×</button>' : '') + '</span></li>';
+      (e.id ? ' <button class="ai-forget" data-id="' + esc(e.id) + '" aria-label="この記録を消す" style="padding:0 8px;font-size:13px">×</button>' : '') + '</span></li>';
   }).join("") + '</ul>';
   el.innerHTML = h;
   [].forEach.call(el.querySelectorAll(".ai-un"), function (b) { b.onclick = function () { aiCall("unlink", { id: b.dataset.id }); }; });
@@ -187,7 +187,7 @@ function aiLoad() { if (!window.hbAi || !MD) return aiDraw(null); window.hbAi("s
     var v = get();
     if (!v || edit) {
       el.innerHTML = '<p style="font-weight:600;margin:0">生年月日</p><div class="bdin"><input type="date" id="bd-in" value="' + v + '" max="9999-12-31"><button class="main" id="bd-ok">保存</button></div>' +
-        '<p class="lock" style="font-size:12px;margin:8px 0 0">直した日付はこの端末に保存します。</p>';
+        '<p class="lock" style="font-size:13px;margin:8px 0 0">直した日付はこの端末に保存します。</p>';
       document.getElementById("bd-ok").onclick = function () { var x = document.getElementById("bd-in").value; if (!x) return; try { localStorage.setItem(K, x); } catch (e) {} draw(); };
       return;
     }

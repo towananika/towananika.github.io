@@ -7,8 +7,8 @@
 <title>AIの疑似投資 — とわなにか</title>
 <script src="../sync.js"></script>
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#8a8271; --wood:#93704b; --wood-soft:#ece1d0; --sage:#74886d; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#5b7c99; --blue-soft:#dde6ee; --shadow:0 1px 2px rgba(43,41,36,.05),0 16px 40px rgba(43,41,36,.08); }
-  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a; --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#d98a72; --red-soft:#3a2620; --blue:#8fb0cc; --blue-soft:#222d37; --shadow:none; } }
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355; --wood:#85633f; --wood-soft:#ece1d0; --sage:#5f7358; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#5b7c99; --blue-soft:#dde6ee; --shadow:0 1px 2px rgba(43,41,36,.05),0 16px 40px rgba(43,41,36,.08); }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a; --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#d98a72; --red-soft:#3a2620; --blue:#8fb0cc; --blue-soft:#222d37; --shadow:none; } }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.6; font-size:16px; }
   main { max-width:480px; margin:0 auto; padding:24px 16px 64px; }
@@ -16,24 +16,24 @@
   h1 { font-size:24px; margin:6px 0 4px; } h2 { font-size:17px; margin:0 0 10px; }
   .lead { color:var(--muted); font-size:14px; margin:0 0 16px; }
   .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:16px; box-shadow:var(--shadow); }
-  .note { color:var(--muted); font-size:12px; margin:8px 0 0; }
+  .note { color:var(--muted); font-size:13px; margin:8px 0 0; }
   .top { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
   .top b { font-size:28px; font-variant-numeric:tabular-nums; }
   .rank { display:grid; grid-template-columns:1.6em 1fr auto; gap:2px 8px; align-items:center; padding:8px 0; border-top:1px solid var(--border); }
   .rank:first-child { border-top:0; }
   .rank .n { color:var(--muted); font-size:13px; text-align:center; }
   .rank .nm { font-weight:600; font-size:15px; }
-  .rank .nm small { display:block; font-weight:400; color:var(--muted); font-size:12px; }
+  .rank .nm small { display:block; font-weight:400; color:var(--muted); font-size:13px; }
   .rank .v { text-align:right; font-variant-numeric:tabular-nums; font-size:15px; }
-  .rank .v small { display:block; font-size:12px; }
+  .rank .v small { display:block; font-size:13px; }
   .up { color:var(--sage); } .dn { color:var(--red); } .flat { color:var(--muted); }
   .mix { grid-column:2 / 4; display:flex; height:8px; border-radius:4px; overflow:hidden; background:var(--wood-soft); }
   .mix i { display:block; height:100%; }
   .aib { font-style:normal; font-size:10px; color:#fff; background:var(--blue); border-radius:999px; padding:0 6px; margin-left:6px; vertical-align:2px; }
-  .legend { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--muted); margin-top:10px; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:13px; color:var(--muted); margin-top:10px; }
   .legend span::before { content:""; display:inline-block; width:8px; height:8px; border-radius:2px; background:var(--c); margin-right:4px; }
   .aimix { display:flex; height:28px; border-radius:8px; overflow:hidden; margin:4px 0 8px; }
-  .aimix i { display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; font-style:normal; white-space:nowrap; overflow:hidden; }
+  .aimix i { display:flex; align-items:center; justify-content:center; color:#fff; font-size:13px; font-style:normal; white-space:nowrap; overflow:hidden; }
   .why { background:var(--blue-soft); border-radius:12px; padding:10px 12px; font-size:14px; }
   .hist { font-size:13px; color:var(--muted); margin:8px 0 0; padding-left:18px; }
   svg.chart { width:100%; height:auto; display:block; }
