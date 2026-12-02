@@ -17,7 +17,8 @@
   id: 'en', name: '英語', self: 'English', ui: 'en',
   // ストーリーの登場人物（e：絵、pitch：声の高さ）。オリジナルの人物
   cast: { M: { e: '👩🏻', name: 'Mina', pitch: 1.15, side: 'me' }, J: { e: '🧑🏼', name: 'Jake', pitch: 0.8 }, O: { e: '👮🏽', name: 'Officer', pitch: 0.9 },
-    N: { e: '👩🏾‍⚕️', name: 'Nurse', pitch: 1.05 }, D: { e: '🧑🏻‍⚕️', name: 'Dr. Lee', pitch: 0.95 }, P: { e: '🧑🏽‍🔬', name: 'Pharmacist', pitch: 1.0 }, B: { e: '👩🏻‍💼', name: 'Ms. Chen', pitch: 1.1 } },
+    N: { e: '👩🏾‍⚕️', name: 'Nurse', pitch: 1.05 }, D: { e: '🧑🏻‍⚕️', name: 'Dr. Lee', pitch: 0.95 }, P: { e: '🧑🏽‍🔬', name: 'Pharmacist', pitch: 1.0 }, B: { e: '👩🏻‍💼', name: 'Ms. Chen', pitch: 1.1 },
+    C: { e: '🧑🏾‍🍳', name: 'Carlos', pitch: 0.85 } },
   promise: '2年で、ゼロから B2 へ。英語で考えて、自分で学び続けられる力を。', promiseT: 'Zero to B2 in two years. Think in English, and keep learning on your own.', tts: 'en-US', start: 'S4',
   // 英語学科（Department of English）。アメリカ式：秋・春の2学期、1学期 18 単位まで申請（2026-12-02 ひびき）
   // 科目の cat：req 専攻必須 / maj 専攻選択 / gen 教養。hard：Honors（むずかしい専攻科目）
@@ -39,7 +40,7 @@
   levels: [
     { id: 'S1', title: '1年 秋学期', titleT: 'Freshman · Fall', cefr: 'A1', life: '旅行のあいさつ・買い物ができる', lifeT: 'greet people and shop when you travel', can: '身のまわりのものや、ごく簡単な文がわかる', canT: 'understand everyday things and very simple sentences', subjects: [
       { id: 'a1v', title: '基礎語彙 I', titleT: 'Core vocabulary I', credits: 3, cat: 'req', units: [
-        { id: 'a1food', title: '食べもの', titleT: 'Food', icon: '🍎', kind: 'vocab',
+        { id: 'a1food', title: '食べもの', titleT: 'Food', icon: '🍎', kind: 'vocab', scene: { titleT: 'At the cafe', title: 'At the cafe', icon: '☕', lines: [['C', 'Good morning! What can I get you?'], ['M', 'A coffee, please. And some bread.'], ['C', 'Sure. Milk in your coffee?'], ['M', 'Yes, please. Can I have some water too?'], ['C', 'Of course. Here you go. Have a nice day!']] },
           words: [
             ['apple', 'りんご', 3, '🍎', 'a round red or green fruit'], ['bread', 'パン', 3, '🍞', 'a food made from flour, often eaten at breakfast'],
             ['water', '水', 3, '💧', 'a clear drink with no taste'], ['coffee', 'コーヒー', 2, '☕', 'a hot brown drink that helps you wake up'],
@@ -52,7 +53,7 @@
             { s: 'She eats an apple.', m: '彼女はりんごを食べます。', blank: 'eats', opts: ['eats', 'drinks', 'reads', 'sleeps'], star: 3 },
             { s: 'Can I have some water?', m: 'お水をもらえますか？', blank: 'water', opts: ['water', 'rice', 'bread', 'cake'], star: 2 }
           ] },
-        { id: 'a1life', title: '毎日のもの', titleT: 'Everyday things', icon: '🏠', kind: 'vocab',
+        { id: 'a1life', title: '毎日のもの', titleT: 'Everyday things', icon: '🏠', kind: 'vocab', scene: { titleT: 'Where is my key?', title: 'Where is my key?', icon: '🔑', lines: [['M', 'Jake, where is my key?'], ['J', 'Is it in your bag?'], ['M', 'No. My phone is in my bag, but not my key.'], ['J', 'Look! It is on the chair, next to the door.'], ['M', 'Thank you!']] },
           words: [
             ['house', '家', 3, '🏠', 'a building where people live'], ['car', '車', 3, '🚗', 'a machine with four wheels that you drive'],
             ['book', '本', 3, '📕', 'something with pages that you read'], ['phone', '電話', 3, '📱', 'you use it to call people'],
@@ -65,7 +66,7 @@
             { s: 'Where is my phone?', m: '私の電話はどこ？', blank: 'Where', opts: ['Where', 'What', 'Who', 'When'], star: 3 },
             { s: 'Please open the door.', m: 'ドアを開けてください。', blank: 'open', opts: ['open', 'eat', 'sleep', 'read'], star: 2 }
           ] },
-        { id: 'a1time', title: '数と時間', titleT: 'Numbers and time', icon: '🕖', kind: 'vocab',
+        { id: 'a1time', title: '数と時間', titleT: 'Numbers and time', icon: '🕖', kind: 'vocab', scene: { titleT: 'See you tomorrow', title: 'See you tomorrow', icon: '🕖', lines: [['J', 'What time is the meeting tomorrow?'], ['M', 'At ten in the morning.'], ['J', 'OK. I work at night this week.'], ['M', 'No problem. See you tomorrow at ten!']] },
           words: [
             ['one', '1', 3, '1', 'the first number'], ['two', '2', 3, '2', 'one more than one'], ['three', '3', 2, '3', 'one more than two'],
             ['ten', '10', 2, '10', 'the number of fingers on two hands'], ['hundred', '100', 2, '100', 'ten times ten'],
@@ -90,7 +91,7 @@
       ] },
       // 文法：ルールは英語の例文で見せる（*語* が大事なところ）。items [正しい文, よくあるまちがい, 大事な語, 大事さ, 穴うめの選択肢（なければ set）]
       { id: 'a1g', title: '基礎文法 I', titleT: 'Basic grammar I', credits: 3, cat: 'req', units: [
-        { id: 'g1be', title: 'am・is・are', titleT: 'I am, you are', icon: '👋', kind: 'grammar', set: ['am', 'is', 'are'],
+        { id: 'g1be', title: 'am・is・are', titleT: 'I am, you are', icon: '👋', kind: 'grammar', scene: { titleT: 'Nice to meet you', title: 'Nice to meet you', icon: '👋', lines: [['J', 'Hi! I am Jake. Are you new?'], ['M', 'Yes, I am. I am Mina. Nice to meet you.'], ['J', 'Nice to meet you too. Is this your first week?'], ['M', 'Yes, it is. Everyone is very kind.']] }, set: ['am', 'is', 'are'],
           rule: ['I *am* Mina.', 'You *are* kind.', 'He / She / It *is* here.', 'We / They *are* friends.'],
           ruleT: 'I → am · he, she, it → is · you, we, they → are',
           items: [
@@ -99,7 +100,7 @@
             ['You are late.', 'You am late.', 'are', 2], ['We are happy.', 'We is happy.', 'are', 2],
             ['My bag is red.', 'My bag are red.', 'is', 2], ['Tom and Ana are teachers.', 'Tom and Ana is teachers.', 'are', 2]
           ] },
-        { id: 'g1art', title: 'a・an と複数', titleT: 'a, an, and plurals', icon: '🍎', kind: 'grammar', set: ['a', 'an'],
+        { id: 'g1art', title: 'a・an と複数', titleT: 'a, an, and plurals', icon: '🍎', kind: 'grammar', scene: { titleT: 'A shopping list', title: 'A shopping list', icon: '🛒', lines: [['M', 'I need an egg and some bread.'], ['J', 'Get two eggs. I want one too!'], ['M', 'OK. And an apple?'], ['J', 'Three apples, please. They are on sale.']] }, set: ['a', 'an'],
           rule: ['*a* book · *a* cat', '*an* apple · *an* egg', 'one dog → two *dogs*', 'one box → two *boxes*'],
           ruleT: 'a + consonant sound · an + vowel sound · two or more → -s / -es',
           items: [
@@ -111,7 +112,7 @@
             ['Two children play in the park.', 'Two childs play in the park.', 'children', 2, ['child', 'childs', 'children']],
             ['This is a university.', 'This is an university.', 'a', 1]
           ] },
-        { id: 'g1pres', title: '現在形（works・goes）', titleT: 'I work, she works', icon: '☀️', kind: 'grammar',
+        { id: 'g1pres', title: '現在形（works・goes）', titleT: 'I work, she works', icon: '☀️', kind: 'grammar', scene: { titleT: 'Every morning', title: 'Every morning', icon: '☀️', lines: [['J', 'What do you do every morning?'], ['M', 'I drink coffee and I read the news.'], ['J', 'My sister reads the news too. She works at a bank.'], ['M', 'Does she like her job?'], ['J', 'Yes, she loves it.']] },
           rule: ['I *work* at a cafe.', 'She *works* at a bank.', 'He *goes* to school.', 'It *has* a long name.'],
           ruleT: 'he, she, it → add -s (works, goes, has)',
           items: [
@@ -124,7 +125,7 @@
             ['Mina studies English.', 'Mina study English.', 'studies', 2, ['study', 'studys', 'studies']],
             ['We eat lunch at noon.', 'We eats lunch at noon.', 'eat', 2, ['eat', 'eats', 'eating']]
           ] },
-        { id: 'g1neg', title: "否定と疑問（don't・does）", titleT: "don't, doesn't, do you…?", icon: '❓', kind: 'grammar',
+        { id: 'g1neg', title: "否定と疑問（don't・does）", titleT: "don't, doesn't, do you…?", icon: '❓', kind: 'grammar', scene: { titleT: 'Do you like spicy food?', title: 'Do you like spicy food?', icon: '🌶️', lines: [['J', 'Do you like spicy food?'], ['M', 'Yes, I do. Do you?'], ['J', 'No, I don\'t. My mom doesn\'t cook spicy food.'], ['M', 'Then let\'s eat noodles. They are not spicy.']] },
           rule: ["I *don't* eat meat.", "He *doesn't* drink coffee.", '*Do* you like tea?', '*Does* she work here?'],
           ruleT: "I, you, we, they → don't / Do …? · he, she, it → doesn't / Does …? · then the base verb",
           items: [
@@ -137,7 +138,7 @@
             ["We don't watch TV.", 'We not watch TV.', "don't", 2, ["don't", "doesn't", 'not']],
             ['Where do you live?', 'Where you live?', 'do', 2, ['do', 'does', 'are']]
           ] },
-        { id: 'g1can', title: 'can', titleT: 'I can swim', icon: '🏊', kind: 'grammar',
+        { id: 'g1can', title: 'can', titleT: 'I can swim', icon: '🏊', kind: 'grammar', scene: { titleT: 'Can you help me?', title: 'Can you help me?', icon: '🙋', lines: [['M', 'Excuse me. Can you help me?'], ['B', 'Sure. What can I do?'], ['M', 'I can\'t open this file.'], ['B', 'Let me see. Click here. Now you can open it.'], ['M', 'Oh! I can see it now. Thank you!']] },
           rule: ['I *can* swim.', 'She *can* speak Korean.', "He *can't* drive.", '*Can* you help me?'],
           ruleT: "can + base verb (no -s, no to) · can't = cannot",
           items: [
@@ -150,7 +151,7 @@
             ['We can meet at six.', 'We can meeting at six.', 'meet', 2, ['meet', 'meets', 'meeting']],
             ['My cat can open the door.', 'My cat cans open the door.', 'can', 1, ['can', 'cans', 'is']]
           ] },
-        { id: 'g1there', title: 'There is・There are', titleT: 'There is, there are', icon: '🏠', kind: 'grammar',
+        { id: 'g1there', title: 'There is・There are', titleT: 'There is, there are', icon: '🏠', kind: 'grammar', scene: { titleT: 'My new apartment', title: 'My new apartment', icon: '🏠', lines: [['J', 'How is your new apartment?'], ['M', 'I like it. There is a big window, and there are two chairs.'], ['J', 'Is there a park near your house?'], ['M', 'Yes, there is. It is half a mile away.']] },
           rule: ['*There is* a cat on the bed.', '*There are* two books on the desk.', '*Is there* a bank near here?', "*There aren't* any chairs."],
           ruleT: 'one thing → there is · two or more → there are',
           items: [

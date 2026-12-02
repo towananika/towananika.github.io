@@ -516,7 +516,7 @@
     const fresh = pool.filter(it => !S.items[it.k] && ['w', 'p', 'g', 'd', 'r', 'l'].includes(it.kind)).slice(0, 8);
     // 文法の島は、毎回まずルールのカード（例文で見る → すぐ使う）
     const rule = u.kind === 'grammar' ? [{ kind: 'rule', u, say: u.rule.map(l => l.replace(/\*/g, '')).join(' ') }] : null;
-    begin({ mode: 'unit', unit: u, qs, intro: rule || (fresh.length ? fresh : null) });
+    begin({ mode: 'unit', unit: u, qs, intro: rule || (fresh.length ? fresh : null), scene: u.scene || null });
   }
   // 段階の認定テスト（飛び級）：その段階の全部の島から15問。80% 以上で段階の単位をまとめて認定
   function startTest(levelId) {
@@ -874,9 +874,9 @@
   const castOf = id => ((pack().cast || {})[id]) || { e: '🙂', name: id, pitch: 1 };
   let playTok = 0;
   function playLines(from) {
-    const tok = ++playTok, u = R.story;
+    const tok = ++playTok, u = R.playU || R.story;
     const step = i => {
-      if (tok !== playTok || !R || R.story !== u) return;
+      if (tok !== playTok || !R || (R.playU || R.story) !== u) return;
       app.querySelectorAll('.pl').forEach(el => el.classList.toggle('on', +el.dataset.i === i));
       if (i >= u.lines.length) return;
       const el = app.querySelector(`.pl[data-i="${i}"]`); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -916,6 +916,37 @@
     document.getElementById('snext').onclick = () => { playTok++; try { speechSynthesis.cancel(); } catch (e) { /* なし */ } if (pass < 3) { R.pass = pass + 1; storyScreen(); } else { R.storyDone = true; showQ(); } };
     window.scrollTo(0, 0);
     if (voice && pass < 3) setTimeout(() => playLines(0), 400);
+  }
+  /* 授業の最後の「使ってみる」：この島の語と形が出てくる短い場面。聞いて、自分の役（ミナ）のせりふをまねして言う（シャドーイング・ロールプレイ）。
+     流れ：教える（カード）→ 練習（問い）→ 確認（灯台の問い）→ 使ってみる（場面）（2026-12-02 ひびき「全部改善したい」） */
+  function sceneScreen() {
+    focus(true);
+    const sc = R.scene, voice = canSpeakNow(), mic = canMic(); R.playU = sc;
+    const me = (sc.lines.find(([w]) => castOf(w).side === 'me') || ['M'])[0], meName = castOf(me).name;
+    app.innerHTML = `
+      <section class="play story scene">
+        <div class="bar"><button class="quit" id="quit" aria-label="${t('やめる')}">✕</button><b class="rt">${esc(sc.icon || '')} ${esc(nm(sc))}</b>
+          ${voice ? `<button class="say ${S.slow ? 'on' : ''}" id="slow" aria-pressed="${S.slow ? 'true' : 'false'}" aria-label="${t('ゆっくり')}">🐢</button>` : '<span></span>'}</div>
+        <p class="qlabel">${t('使ってみる')} · ${voice ? t('聞いてから、{0}のせりふをまねして言う', esc(meName)) : t('{0}のせりふを声に出して読む', esc(meName))}</p>
+        <ol class="strip">${sc.lines.map(([w, x], i) => { const c = castOf(w), mine = w === me; return `<li class="pl ${c.side || ''}" data-i="${i}"><span class="av" aria-hidden="true">${esc(c.e)}</span>
+          <div class="bub"><small>${mine ? t('あなた') + ' · ' : ''}${esc(c.name)}</small><p>${esc(x)}</p>
+          ${voice ? `<button class="say small" data-line="${i}" aria-label="${t('読み上げ')}">🔊</button>` : ''}${mine && mic ? `<button class="say small" data-mic="${i}" aria-label="${t('🎤 話す')}">🎤</button><span class="sc" id="sc${i}"></span>` : ''}</div></li>`; }).join('')}</ol>
+        <div class="cta"><div class="row">${voice ? `<button class="go ghost" id="playAll">▶ ${t('もう一度聞く')}</button>` : ''}<button class="go" id="snext">${t('おわり')}</button></div></div>
+      </section>`;
+    const stop = () => { playTok++; try { speechSynthesis.cancel(); } catch (e) { /* なし */ } };
+    document.getElementById('quit').onclick = () => { stop(); R.sceneDone = true; finish(); };
+    const sl = document.getElementById('slow'); if (sl) sl.onclick = () => { S.slow = !S.slow; save(); sl.classList.toggle('on', !!S.slow); sl.setAttribute('aria-pressed', S.slow ? 'true' : 'false'); };
+    const pa = document.getElementById('playAll'); if (pa) pa.onclick = () => playLines(0);
+    app.querySelectorAll('[data-line]').forEach(b => b.onclick = () => { playTok++; const [w, x] = sc.lines[+b.dataset.line]; speak(x, { pitch: castOf(w).pitch }); });
+    app.querySelectorAll('[data-mic]').forEach(b => b.onclick = () => {
+      const i = +b.dataset.mic, out = document.getElementById('sc' + i); let rec; try { rec = new SR(); } catch (e) { return; }
+      stop(); rec.lang = pack().tts; rec.maxAlternatives = 3; out.textContent = '…';
+      rec.onresult = e => { const alts = Array.from(e.results[0] || []).map(a => a.transcript); const ok = alts.length && Math.max(...alts.map(a => matchScore(sc.lines[i][1], a))) >= 0.7; out.textContent = ok ? '✓' : '△'; out.className = 'sc ' + (ok ? 'ok' : 'ng'); if (ok) logAdd('s'); };
+      rec.onerror = () => { out.textContent = ''; }; try { rec.start(); } catch (e) { out.textContent = ''; }
+    });
+    document.getElementById('snext').onclick = () => { stop(); R.sceneDone = true; finish(); };
+    window.scrollTo(0, 0);
+    if (voice) setTimeout(() => playLines(0), 400);
   }
   function readScreen() {
     focus(true);
@@ -1158,7 +1189,7 @@
     R.i++;
     // 入学テスト：力の推定がじゅうぶん確かになったら終わり。まだなら次の問いを選ぶ
     if (R.mode === 'place') { const q = catDone() ? null : catQ(R); if (!q) return finish(); R.qs.push(q); }
-    if (R.i < R.qs.length) showQ(); else finish();
+    if (R.i < R.qs.length) showQ(); else if (R.mode === 'unit' && R.scene && !R.sceneDone) sceneScreen(); else finish();
   }
 
   function addXp(n) {
