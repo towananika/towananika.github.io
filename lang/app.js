@@ -119,6 +119,33 @@
       p.units.forEach(u => u.words.forEach(([old, w, m, star, say, orig]) => out.push({ k: p.id + '|r|' + old, kind: 'r', unit: u.id, old, w, m, star, say: say || old, orig: orig || old })));
       return (p._items = out);
     }
+    if (p.levels) {
+      // A1・A2 は「絵 ↔ 語」、B1 からは「英語の説明 ↔ 語」（2026-12-02 ひびき）
+      const stage = {}; p.levels.forEach(l => l.subjects.forEach(sj => (sj.units || []).forEach(u => { stage[u.id] = l.cefr; })));
+      allUnits(p).forEach(u => {
+        const picStage = stage[u.id] === 'A1' || stage[u.id] === 'A2';
+        if (u.kind === 'vocab') {
+          u.words.forEach(([w, m, star, img, def]) => out.push({ k: p.id + '|w|' + w, kind: 'w', unit: u.id, w, m, star, img, def, say: w, picStage }));
+          (u.sentences || []).forEach(s => out.push(Object.assign({ k: p.id + '|s|' + s.s, kind: 's', unit: u.id, say: s.s }, s)));
+        } else if (u.kind === 'spell') {
+          u.words.forEach(([w, m, star, ...bad]) => out.push({ k: p.id + '|p|' + w, kind: 'p', unit: u.id, w, m, star, bad, say: w }));
+        } else if (u.kind === 'read') {
+          // 読み物：本文の語（説明つき）は語として、内容の問いは 'c' として（'c' は本文といっしょの時だけ出す）
+          u.gloss.forEach(([w, m, star, def]) => out.push({ k: p.id + '|w|' + w, kind: 'w', unit: u.id, w, m, star, def, say: w, picStage: false }));
+          u.qs.forEach(c => out.push({ k: p.id + '|c|' + c.q, kind: 'c', unit: u.id, q: c.q, a: c.a, bad: c.bad, star: c.star, say: c.a }));
+        } else if (u.kind === 'roots') {
+          u.list.forEach(([w, m, ex, star, en]) => out.push({ k: p.id + '|g|' + w, kind: 'g', unit: u.id, w, m, ex, star, en, say: ex }));
+        } else if (u.kind === 'build') {
+          u.list.forEach(([w, parts, gloss, m, star, glossEn, def]) => out.push({ k: p.id + '|d|' + w, kind: 'd', unit: u.id, w, parts, gloss, m, star, glossEn, def, say: w }));
+        }
+      });
+      // 文の中のつづりまちがい探し（つづりの島でまぜる）
+      out.filter(it => it.kind === 's').slice().forEach(s => out.push({ k: p.id + '|e|' + s.s, kind: 'e', unit: '_err', s: s.s, m: s.m, star: s.star }));
+      // 英語の説明がある語は、まずそれを例のヒントにも使う（つづりの島）
+      const defs = {}; out.forEach(it => { if (it.kind === 'w' && it.def) defs[it.w.toLowerCase()] = it.def; });
+      out.forEach(it => { if (it.kind === 'p') it.def = defs[it.w.toLowerCase()]; });
+      return (p._items = out);
+    }
     p.units.forEach(u => {
       u.words.forEach(([w, m, star, py]) => out.push({ k: p.id + '|w|' + w, kind: 'w', unit: u.id, w, m, star, py, say: w }));
       u.sentences.forEach(s => out.push(Object.assign({ k: p.id + '|s|' + s.s, kind: 's', unit: u.id, say: disp(p, s.s) }, s)));
@@ -212,6 +239,7 @@
 
   function makeQ(it, hard) {
     const p = pack();
+    if (it.kind === 'c') return choice(it, 'read', '本文の内容は？', it.q, '', it.a, it.bad, { passage: true });
     if (it.kind === 'l') {
       if (hard || Math.random() < 0.5) return choice(it, 'lhear', 'この音のつづりは？', it.m, '', it.w, distract(it, 'w', 3, ['l']), { say: it.say, sayBtn: true });
       return choice(it, 'letter', 'このつづりの音が入っている語は？', it.w, '', it.exOld, distract(it, 'exOld', 3, ['l']), { say: it.say, bigPrompt: true });
@@ -224,32 +252,61 @@
       if (t === 'hear') return choice(it, 'listen', '聞いて新つづりを選ぶ', '🔊', it.m, it.w, wrong, { say: it.say, auto: true });
       return choice(it, 'pick', '正しい新つづりは？', it.old, it.m, it.w, wrong);
     }
+    const H = { hint: it.m };
     if (it.kind === 'g') {
+      if (it.en) {
+        if (hard || Math.random() < 0.5) return choice(it, 'grev', 'この意味の部品は？', it.en, 'example: ' + it.ex, it.w, distract(it, 'w', 3, ['g']), H);
+        return choice(it, 'gmean', '部品の意味は？', it.w, 'example: ' + it.ex, it.en, distract(it, 'en', 3, ['g']), H);
+      }
       if (hard || Math.random() < 0.5) return choice(it, 'grev', 'この意味の部品は？', it.m, '', it.w, distract(it, 'w', 3, ['g']));
       return choice(it, 'gmean', '部品の意味は？', it.w, '', it.m, distract(it, 'm', 3, ['g']));
     }
     if (it.kind === 'd') {
+      const defF = it.def ? 'def' : 'm';
       if (hard || Math.random() < 0.5) {
         const others = [...new Set(itemsOf(p).filter(x => x.kind === 'd' && x !== it).flatMap(x => x.parts))].filter(x => !it.parts.includes(x));
-        return { it, type: 'tiles', label: '部品で組み立てる', prompt: it.m, sub: it.gloss, answer: it.parts.join(''), need: it.parts.length, chips: shuffle(it.parts.concat(shuffle(others).slice(0, 2))), say: it.w };
+        return Object.assign({ it, type: 'tiles', label: '部品で組み立てる', prompt: it[defF], sub: it.glossEn || it.gloss, answer: it.parts.join(''), need: it.parts.length, chips: shuffle(it.parts.concat(shuffle(others).slice(0, 2))), say: it.w }, it.def ? H : {});
       }
-      return choice(it, 'guess', '分けて意味を当てる', it.parts.join(' · '), it.gloss, it.m, distract(it, 'm', 3, ['d']), { say: it.w, sayBtn: true });
+      return choice(it, 'guess', '分けて意味を当てる', it.parts.join(' · '), it.glossEn || it.gloss, it[defF], distract(it, defF, 3, ['d']), Object.assign({ say: it.w, sayBtn: true }, it.def ? H : {}));
     }
     if (it.kind === 'w') {
-      const t = hard ? pick(['rev', 'listen']) : pick(canSpeakNow() ? ['mean', 'mean', 'rev', 'rev', 'listen'] : ['mean', 'rev']);
-      if (t === 'mean') return choice(it, 'mean', '意味をえらぶ', it.w, it.py || '', it.m, distract(it, 'm', 3), { say: it.say, sayBtn: true });
-      if (t === 'listen' && canSpeakNow()) return choice(it, 'listen', '聞いてえらぶ', '🔊', 'もう一度聞くときは 🔊 を押す', it.w, distract(it, 'w', 3), { say: it.say, auto: true });
+      const box = stat(it).box, voice = canSpeakNow();
+      if (it.img || it.def) {
+        // その言語で理解する：はじめは絵 → 語、慣れたら英語の説明 → 語、語 → 説明
+        const early = it.img && (it.picStage || (it.picStage === undefined && box < 2 && !hard));
+        const t = early ? pick(voice ? ['pic', 'pic', 'hearpic', box >= 2 && 'listen'].filter(Boolean) : ['pic'])
+          : !it.def ? pick(voice ? ['pic', 'listen'] : ['pic'])
+          : pick(['def', 'def', box >= 2 && 'wdef', voice && 'listen'].filter(Boolean));
+        const imgs = () => distract(it, 'img', 3).filter(Boolean);
+        if (t === 'pic') return choice(it, 'pic', '絵に合う語は？', it.img, '', it.w, distract(it, 'w', 3), Object.assign({ say: it.say, bigPrompt: true }, H));
+        if (t === 'hearpic') return choice(it, 'hearpic', '聞いて絵をえらぶ', '🔊', '', it.img, imgs(), Object.assign({ say: it.say, auto: true, bigOpts: true }, H));
+        if (t === 'wdef') return choice(it, 'wdef', 'この語の説明は？', it.w, '', it.def, distract(it, 'def', 3).filter(Boolean), Object.assign({ say: it.say, sayBtn: true }, H));
+        if (t === 'listen') return choice(it, 'listen', '聞いてえらぶ', '🔊', '', it.w, distract(it, 'w', 3), Object.assign({ say: it.say, auto: true }, H));
+        return choice(it, 'def', '説明に合う語は？', it.def, it.img || '', it.w, distract(it, 'w', 3), H);
+      }
+      // 中国語など：絵・説明がまだない語は、音・ピンイン・漢字で（翻訳はヒントだけ）
+      if (it.py) {
+        const t = pick(voice ? ['listen', 'listen', 'py', 'hz'] : ['py', 'hz']);
+        if (t === 'listen') return choice(it, 'listen', '聞いてえらぶ', '🔊', '', it.w, distract(it, 'w', 3), Object.assign({ say: it.say, auto: true }, H));
+        if (t === 'py') return choice(it, 'py', 'ピンインに合う字は？', it.py, '', it.w, distract(it, 'w', 3), Object.assign({ say: it.say, sayBtn: true }, H));
+        return choice(it, 'hz', 'この字の読みは？', it.w, '', it.py, distract(it, 'py', 3), Object.assign({ say: it.say, bigPrompt: true }, H));
+      }
       return choice(it, 'rev', p.name + 'をえらぶ', it.m, '', it.w, distract(it, 'w', 3));
     }
     if (it.kind === 's') {
-      const words = it.s.split(' ');
-      if (hard || (Math.random() < 0.5 && words.length <= 9)) return { it, type: 'order', label: 'ならべかえ', prompt: it.m, answer: words.join(' '), chips: shuffle(words), say: it.say };
+      const words = it.s.split(' '), voice = canSpeakNow();
+      if (hard || (Math.random() < 0.5 && words.length <= 9)) {
+        // 聞いてならべる（声がない端末だけ日本語を出す）
+        return Object.assign({ it, type: 'order', label: voice ? '聞いてならべる' : 'ならべかえ', prompt: voice ? '🔊' : it.m, answer: words.join(' '), chips: shuffle(words), say: it.say }, voice ? { auto: true, listenPrompt: true, hint: it.m } : {});
+      }
       const blanked = disp(p, words.map(w => w.replace(/[.,!?！？。]+$/, '') === it.blank ? w.replace(it.blank, '＿＿＿') : w).join(' '));
-      return choice(it, 'fill', '穴うめ', blanked, it.m, it.blank, it.opts.filter(o => o !== it.blank), { say: it.say });
+      return choice(it, 'fill', '穴うめ', blanked, '', it.blank, it.opts.filter(o => o !== it.blank), { say: it.say, hint: it.m });
     }
     if (it.kind === 'p') {
-      if (p.tiles !== false && (hard || Math.random() < 0.34)) return tilesQ(it, 'つづりを組み立てる', it.m, '文字を順にタップ');
-      return choice(it, 'spell', p.spellQ || '正しいつづりは？', it.m, '', it.w, badOf(it), { say: it.say });
+      const voice = canSpeakNow(), pr = voice ? '🔊' : (it.def || it.m), sub = voice ? (it.def || '') : '';
+      const X = voice ? { auto: true, listenPrompt: true, hint: it.m } : (it.def ? H : {});
+      if (p.tiles !== false && (hard || Math.random() < 0.34)) return Object.assign(tilesQ(it, 'つづりを組み立てる', pr, sub || '文字を順にタップ'), X);
+      return choice(it, 'spell', p.spellQ || '正しいつづりは？', pr, sub, it.w, badOf(it), Object.assign({ say: it.say }, X));
     }
     // kind 'e': 文の中のつづりまちがいを見つける
     const words = it.s.split(' ');
@@ -259,22 +316,36 @@
     const sp = itemsOf(p).find(x => x.kind === 'p' && x.w === core.toLowerCase());
     const wrong = pick(sp ? badOf(sp) : misspell(core.toLowerCase()));
     const shown = words.slice(); shown[i] = (core[0] === core[0].toUpperCase() ? wrong[0].toUpperCase() + wrong.slice(1) : wrong) + tail;
-    return { it, type: 'find', label: 'まちがいを見つける', prompt: it.m, sub: 'つづりがおかしい語をタップ', words: shown, answer: i, fix: core, say: it.s };
+    return { it, type: 'find', label: 'まちがいを見つける', prompt: 'Find the misspelled word.', sub: 'つづりがおかしい語をタップ', words: shown, answer: i, fix: core, say: it.s, hint: it.m };
   }
 
   /* ---------- ラウンド ---------- */
   let R = null, timer = null;
-  const groups = p => p.reform
+  // カリキュラム：levels（CEFR）→ subjects（科目・単位）→ units（島）。古い形のパックは1段階にまとめて見せる
+  function curriculum(p) {
+    if (p.levels) return p.levels;
+    return legacyGroups(p).map(g => ({ id: g.key, title: g.title, subjects: [{ id: g.key, title: g.title, credits: 0, units: g.list.map(u => Object.assign(u, { kind: u.kind || g.key })) }] }));
+  }
+  function allUnits(p) { return (p.levels || curriculum(p)).flatMap(l => l.subjects.flatMap(sj => sj.units || [])); }
+  const groups = p => curriculum(p).map(l => ({ key: l.id, title: l.title, list: l.subjects.flatMap(sj => sj.units || []) }));
+  const legacyGroups = p => p.reform
     ? [{ key: 'letters', title: '文字と音', list: p.letters }, { key: 'units', title: '矯正して覚えることば', list: p.units }]
     : [{ key: 'units', title: '単語と表現', list: p.units }].concat(p.spell ? [{ key: 'spell', title: p.spellTitle || 'スペル矯正', list: p.spell }] : [])
       .concat(p.roots ? [{ key: 'roots', title: p.rootsTitle || '語根', list: p.roots.concat(p.build || []) }] : []);
   const unitById = id => { for (const g of groups(pack())) { const u = g.list.find(x => x.id === id); if (u) return { u, g }; } return null; };
-  function unitOpen(u, list) { const i = list.indexOf(u); return i <= 0 || (S.units[S.lang + '|' + list[i - 1].id] || 0) > 0; }
+  const PASS = 0.8;   // 単位の合格ライン（80%）
+  const passed = (pid, u) => (S.units[pid + '|' + u.id] || 0) >= 2;
+  function subjectOf(p, u) { for (const l of curriculum(p)) for (const sj of l.subjects) if ((sj.units || []).includes(u)) return sj; return null; }
+  function unitOpen(u) {
+    const sj = subjectOf(pack(), u), list = sj ? sj.units : [u], i = list.indexOf(u);
+    return i <= 0 || (S.units[S.lang + '|' + list[i - 1].id] || 0) > 0;
+  }
+  const subjectDone = (p, sj) => !!sj.units && sj.units.every(u => passed(p.id, u));
   // 間隔をあけた復習（ライトナー方式）：正解するたびに次の復習までの日数がのびる。まちがえたら今日もう一度
   const GAP = [0, 1, 2, 4, 7, 15, 30];
   const isDue = it => { const st = S.items[it.k]; return !!(st && st.last && shiftDay(st.last, GAP[Math.min(st.box, GAP.length - 1)]) <= today()); };
   function reviewList() {
-    return itemsOf(pack()).filter(isDue)
+    return itemsOf(pack()).filter(it => it.kind !== 'c' && isDue(it))
       .sort((a, b) => b.star - a.star || stat(a).box - stat(b).box || stat(b).w - stat(a).w);
   }
 
@@ -282,7 +353,12 @@
     const { u, g } = unitById(id), all = itemsOf(pack());
     const pool = all.filter(it => it.unit === id);
     let qs;
-    if (g.key === 'spell' && pack().find !== false) {
+    if (u.kind === 'read') {
+      // 先に本文を読む → 英語で内容の問い → 本文の語を3つ
+      qs = pool.filter(it => it.kind === 'c').map(it => makeQ(it)).concat(shuffle(weightedPick(pool.filter(it => it.kind === 'w'), 3)).map(it => makeQ(it)));
+      return begin({ mode: 'unit', unit: u, qs, passage: u });
+    }
+    if (u.kind === 'spell' && pack().find !== false) {
       qs = weightedPick(pool, ROUND - 3).map(it => makeQ(it)).concat(weightedPick(all.filter(it => it.kind === 'e'), 2).map(it => makeQ(it)));
     } else {
       // 1つの島が10語より少なくても10問にする（2回目は別の形で出る）
@@ -300,6 +376,27 @@
     qs.push(Object.assign(makeQ(boss, true), { boss: true }));
     begin({ mode: 'unit', unit: u, qs });
   }
+  // 段階の認定テスト（飛び級）：その段階の全部の島から15問。80% 以上で段階の単位をまとめて認定
+  function startTest(levelId) {
+    const lv = curriculum(pack()).find(l => l.id === levelId);
+    const ids = new Set(lv.subjects.flatMap(sj => (sj.units || []).map(u => u.id)));
+    const pool = itemsOf(pack()).filter(it => ids.has(it.unit));
+    if (!pool.length) return;
+    const qs = shuffle(weightedPick(pool, 15)).map(it => makeQ(it, Math.random() < 0.4));
+    begin({ mode: 'test', level: lv, qs });
+  }
+  // 英語力テスト：A1 から 4問ずつ。3問以上で次の段階へ、2問以下ならそこで終わり、その学期から始める
+  const PLACE_N = 4;
+  function placeStages(p) { return curriculum(p).filter(l => l.cefr && l.subjects.some(sj => sj.units)); }
+  function startPlace() {
+    const p = pack(), its = itemsOf(p), qs = [];
+    placeStages(p).forEach((l, si) => {
+      const ids = new Set(l.subjects.flatMap(sj => (sj.units || []).map(u => u.id)));
+      const pool = its.filter(it => ids.has(it.unit) && (it.kind === 'w' || it.kind === 's'));
+      shuffle(pool).slice(0, PLACE_N).forEach(it => { const q = makeQ(it, false); delete q.hint; q.stage = si; qs.push(q); });
+    });
+    if (qs.length) begin({ mode: 'place', qs });
+  }
   function startReview() {
     const list = reviewList().slice(0, ROUND);
     if (!list.length) return;
@@ -312,13 +409,44 @@
   const mult = c => c >= 8 ? 3 : c >= 5 ? 2 : c >= 3 ? 1.5 : 1;
 
   const focus = on => document.body.classList.toggle('focus', on);
-  function showQ() {
+  // 本文：説明のある語はタップで英語の説明（日本語はその下に小さく、押した時だけ）
+  function passageHtml(u) {
+    const g = {}; u.gloss.forEach(([w, m, , def]) => { g[w.toLowerCase()] = [def, m]; });
+    return u.text.split(/([A-Za-z][A-Za-z'-]*)/).map(t => g[t.toLowerCase()] ? `<button class="gw" data-g="${esc(t.toLowerCase())}">${esc(t)}</button>` : esc(t)).join('');
+  }
+  function bindGloss(u, box) {
+    const g = {}; u.gloss.forEach(([w, m, , def]) => { g[w.toLowerCase()] = [def, m]; });
+    app.querySelectorAll('.gw').forEach(b => b.onclick = () => {
+      const [def, m] = g[b.dataset.g]; app.querySelectorAll('.gw.on').forEach(x => x.classList.remove('on')); b.classList.add('on');
+      box.innerHTML = `<b>${esc(b.textContent)}</b> — ${esc(def)} <button class="hintb" type="button" id="gjp">日本語</button><span class="jp" hidden>${esc(m)}</span>`; box.hidden = false;
+      document.getElementById('gjp').onclick = e => { e.target.nextElementSibling.hidden = false; e.target.remove(); };
+    });
+  }
+  function readScreen() {
     focus(true);
-    const q = R.qs[R.i]; R.t0 = Date.now(); R.done = false; R.built = []; R.sure = false;
+    const u = R.passage;
+    app.innerHTML = `
+      <section class="play reading">
+        <div class="bar"><button class="quit" id="quit" aria-label="やめる">✕</button><b class="rt">${esc(u.title)}</b>${canSpeakNow() ? '<button class="say" id="sayAll" aria-label="本文を読み上げ">🔊</button>' : '<span></span>'}</div>
+        <p class="qlabel">まず読む。線のある語をタップすると英語の説明が出ます</p>
+        <article class="psg-text">${passageHtml(u)}</article>
+        <p class="gloss" id="gloss" hidden></p>
+        <div class="cta"><button class="go big" id="toQ">読んだ → 問題へ（${R.qs.length}問）</button></div>
+      </section>`;
+    bindGloss(u, document.getElementById('gloss'));
+    document.getElementById('quit').onclick = home;
+    const sa = document.getElementById('sayAll'); if (sa) sa.onclick = () => speak(u.text);
+    document.getElementById('toQ').onclick = () => { R.readDone = true; showQ(); };
+    window.scrollTo(0, 0);
+  }
+  function showQ() {
+    if (R.passage && !R.readDone) return readScreen();
+    focus(true);
+    const q = R.qs[R.i]; R.t0 = Date.now(); R.done = false; R.built = []; R.sure = false; R.hinted = false;
     const lamps = R.qs.map((_, i) => `<span class="lamp ${R.marks[i] || ''} ${i === R.i ? 'now' : ''}"></span>`).join('');
     let body = '';
     if (q.opts) {
-      body = `<div class="opts ${q.opts.some(o => o.length > 22) ? 'one' : ''}">${q.opts.map((o, i) => `<button class="opt" data-i="${i}"><span class="key">${i + 1}</span><span class="otext">${esc(o)}</span></button>`).join('')}</div>`;
+      body = `<div class="opts ${q.opts.some(o => o.length > 22) ? 'one' : ''} ${q.bigOpts ? 'emo' : ''}">${q.opts.map((o, i) => `<button class="opt" data-i="${i}"><span class="key">${i + 1}</span><span class="otext">${esc(o)}</span></button>`).join('')}</div>`;
     } else if (q.chips) {
       body = `<div class="built ${q.type}" id="built" aria-live="polite"></div>
         <div class="chips ${q.type}" id="chips">${q.chips.map((c, i) => `<button class="chip" data-c="${i}">${esc(c)}</button>`).join('')}</div>
@@ -327,7 +455,7 @@
       body = `<p class="sent">${q.words.map((w, i) => `<button class="word" data-w="${i}">${esc(w)}</button>`).join(' ')}</p>`;
     }
     const sayHere = canSpeakNow() && (q.sayBtn || q.type === 'tiles');
-    const promptHtml = q.type === 'listen'
+    const promptHtml = (q.type === 'listen' || q.type === 'hearpic' || q.listenPrompt)
       ? `<button class="say huge" data-say aria-label="もう一度聞く">🔊</button>`
       : `${esc(q.prompt)}${sayHere ? ' <button class="say" data-say aria-label="読み上げ">🔊</button>' : ''}`;
     app.innerHTML = `
@@ -338,14 +466,19 @@
           <span class="combo ${R.combo >= 3 ? 'hot' : ''}">${R.combo >= 3 ? '連鎖 ×' + mult(R.combo) : R.combo + ' 連続'}</span>
         </div>
         <div class="qcard">
-          <p class="qlabel">${q.boss ? '<b>灯台の問い</b> XP 2倍 · ' : ''}${q.label}<span class="imp" title="大事さ">${stars(q.it.star)}</span></p>
+          <p class="qlabel">${q.boss ? '<b>灯台の問い</b> XP 2倍 · ' : ''}${q.label}<span class="imp" title="大事さ">${stars(q.it.star)}</span>${q.hint ? '<button class="hintb" id="hintb" type="button">ヒント</button>' : ''}</p>
           <p class="prompt ${q.bigPrompt ? 'huge' : ''} ${q.type === 'listen' ? 'big' : ''} ${q.prompt.length > 28 ? 'long' : ''}">${promptHtml}</p>
           ${q.sub ? `<p class="sub">${esc(q.sub)}</p>` : ''}
+          ${q.passage ? `<details class="psg"><summary>本文を見る</summary><div class="psg-text">${passageHtml(R.passage)}</div><p class="gloss" id="gloss" hidden></p></details>` : ''}
+          <p class="hinttext" id="hinttext" hidden></p>
           <div class="answer">${body}</div>
         </div>
         <div class="sheet" id="sheet" hidden></div>
       </section>`;
+    if (q.passage) bindGloss(R.passage, document.getElementById('gloss'));
     if (q.auto) setTimeout(() => speak(q.say), 250);
+    const hb = document.getElementById('hintb');
+    if (hb) hb.onclick = () => { if (R.done) return; R.hinted = true; hb.disabled = true; const t = document.getElementById('hinttext'); t.textContent = '日本語：' + q.hint; t.hidden = false; };
     app.querySelectorAll('[data-say]').forEach(b => b.onclick = () => speak(q.say));
     const quit = document.getElementById('quit');
     quit.onclick = () => {
@@ -378,11 +511,13 @@
 
   function detailOf(q) {
     const it = q.it, p = pack();
-    if (it.kind === 'w') return `<b>${esc(it.w)}</b>${it.py ? ` <small>${esc(it.py)}</small>` : ''} = ${esc(it.m)}`;
-    if (it.kind === 'p') return `<b>${esc(it.w)}</b> = ${esc(it.m)}`;
-    if (it.kind === 's') return `<b>${esc(disp(p, it.s))}</b><br>${esc(it.m)}`;
-    if (it.kind === 'g') return `<b class="letter">${esc(it.w)}</b> = ${esc(it.m)}<br><small>例：${esc(it.ex)}</small>`;
-    if (it.kind === 'd') return `<b>${esc(it.w)}</b> = ${esc(it.parts.join(' + '))}（${esc(it.gloss)}）<br>${esc(it.m)}`;
+    const jp = `<small class="jp">${esc(it.m || '')}</small>`;
+    if (it.kind === 'w') return `${it.img ? `<span class="dimg">${esc(it.img)}</span> ` : ''}<b>${esc(it.w)}</b>${it.py ? ` <small>${esc(it.py)}</small>` : ''}${it.def ? ` — ${esc(it.def)}` : ''} ${jp}`;
+    if (it.kind === 'p') return `<b>${esc(it.w)}</b>${it.def ? ` — ${esc(it.def)}` : ''} ${jp}`;
+    if (it.kind === 's') return `<b>${esc(disp(p, it.s))}</b><br>${jp}`;
+    if (it.kind === 'g') return `<b class="letter">${esc(it.w)}</b> = ${esc(it.en || it.m)} <small>（e.g. ${esc(it.ex)}）</small> ${it.en ? jp : ''}`;
+    if (it.kind === 'd') return `<b>${esc(it.w)}</b> = ${esc(it.parts.join(' + '))}（${esc(it.glossEn || it.gloss)}）<br>${esc(it.def || it.m)} ${it.def ? jp : ''}`;
+    if (it.kind === 'c') return `${esc(it.q)}<br><b>${esc(it.a)}</b>`;
     if (it.kind === 'l') return `<b class="letter">${esc(it.w)}</b> = ${esc(it.m)}　<small>例：${esc(it.ex)}</small>`;
     if (it.kind === 'r') return `${esc(it.old)} → <b class="newsp">${esc(it.w)}</b><br><small>${esc(it.m)}</small>`;
     return `<b>${esc(q.words[q.answer])}</b> → <b>${esc(q.fix)}</b><br>${esc(it.s)}`;
@@ -391,12 +526,12 @@
   function answer(ok, btn) {
     if (R.done) return; R.done = true;
     const q = R.qs[R.i], secs = (Date.now() - R.t0) / 1000;
-    record(q.it, ok);
+    if (R.mode !== 'place') record(q.it, ok);   // 力テストは習っていない語も出るので、復習には入れない
     let gain = 0, fast = false;
     if (ok) {
       R.ok++; R.combo++; R.maxCombo = Math.max(R.maxCombo, R.combo);
-      fast = secs < (q.chips ? 9 : 4);
-      gain = Math.round((q.boss ? 20 : 10) * mult(R.combo)) + (fast ? 3 : 0);
+      fast = !R.hinted && secs < (q.chips ? 9 : 4);
+      gain = Math.round((q.boss ? 20 : 10) * mult(R.combo) * (R.hinted ? 0.5 : 1)) + (fast ? 3 : 0);
       R.xp += gain; R.marks[R.i] = 'lit'; sfx.good(R.combo); buzz(15);
     } else {
       R.combo = 0; R.marks[R.i] = 'out'; R.miss.push(q); sfx.bad(); buzz([40, 40, 40]);
@@ -415,11 +550,12 @@
       <button class="go" id="next">${R.i + 1 < R.qs.length ? 'つぎへ' : 'けっかを見る'}</button>`;
     sheet.hidden = false;
     const sa = document.getElementById('sayAns'); if (sa) sa.onclick = () => speak(q.say);
-    if (!ok && q.it.kind !== 's' && q.it.kind !== 'e') speak(q.say);
+    if (!ok && !['s', 'e', 'c'].includes(q.it.kind)) speak(q.say);
     const nx = document.getElementById('next'); nx.focus({ preventScroll: true }); nx.onclick = next;
   }
   function next() {
     R.i++;
+    if (R.mode === 'place' && R.i % PLACE_N === 0 && R.marks.slice(R.i - PLACE_N, R.i).filter(m => m === 'lit').length < PLACE_N - 1) { R.qs = R.qs.slice(0, R.i); return finish(); }
     if (R.i < R.qs.length) showQ(); else finish();
   }
 
@@ -436,10 +572,13 @@
   function missText(q) {
     const it = q.it, p = pack();
     if (it.kind === 's') return disp(p, it.s);
+    if (it.kind === 'c') return it.q + ' → ' + it.a;
     if (it.kind === 'e') return q.fix + '（' + it.s + '）';
     if (it.kind === 'r') return it.old + ' → ' + it.w;
     if (it.kind === 'l') return it.w + ' = ' + it.m;
-    return it.w + ' = ' + it.m;
+    if (it.kind === 'g') return it.w + ' = ' + (it.en || it.m);
+    if (it.def) return (it.img ? it.img + ' ' : '') + it.w + ' — ' + it.def;
+    return it.w + (it.py ? ' ' + it.py : '') + ' = ' + it.m;
   }
 
   const TIPS = [
@@ -456,10 +595,29 @@
     if (perfect) R.xp += 20;
     addXp(R.xp);
     let star = 0;
+    const p0 = pack(), semOf = u => curriculum(p0).find(l => l.subjects.some(sj => (sj.units || []).includes(u)));
+    const semDone = l => !!l && l.subjects.every(sj => sj.soon || subjectDone(p0, sj));
+    const sem = R.mode === 'test' ? R.level : R.mode === 'unit' ? semOf(R.unit) : null, wasDone = semDone(sem);
     if (R.mode === 'unit') {
-      star = acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : 1;
+      // 80% 以上で合格（★2）。90% 以上は★3。合格していないと単位にならない
+      star = acc >= 0.9 ? 3 : acc >= PASS ? 2 : 1;
       const k = S.lang + '|' + R.unit.id; S.units[k] = Math.max(S.units[k] || 0, star);
+      S.best = S.best || {}; S.best[k] = Math.max(S.best[k] || 0, Math.round(acc * 100));
     }
+    if (R.mode === 'test') {
+      star = acc >= PASS ? 2 : 0;
+      if (star) R.level.subjects.forEach(sj => (sj.units || []).forEach(u => { const k = S.lang + '|' + u.id; S.units[k] = Math.max(S.units[k] || 0, 2); S.best = S.best || {}; S.best[k] = Math.max(S.best[k] || 0, Math.round(acc * 100)); }));
+    }
+    let placed = null, place = [];
+    if (R.mode === 'place') {
+      const st = placeStages(pack());
+      place = st.map((l, si) => { const m = R.marks.filter((_, i) => R.qs[i].stage === si); return { l, ok: m.filter(x => x === 'lit').length, n: m.length }; }).filter(x => x.n);
+      const firstMiss = place.find(x => x.ok < PLACE_N - 1);
+      placed = firstMiss ? firstMiss.l : st[st.length - 1];
+      S.openLv = S.openLv || {}; S.openLv[S.lang] = placed.id;
+      R.miss = [];
+    }
+    const graduated = sem && sem.life && !wasDone && semDone(sem) ? sem : null;
     const bonus = questBonus();
     save();
     const lv = level(lxpOf(S.lang)), up = lv > R.lv0;
@@ -467,8 +625,14 @@
     const mode = R.mode, unit = R.unit;
     app.innerHTML = `
       <section class="result">
+        ${graduated ? `<p class="levelup">🎓 ${esc(graduated.cefr)} 修了！ もう「${esc(graduated.life)}」レベルです</p>` : ''}
         ${up ? `<p class="levelup">レベルアップ！ Lv ${lv}「${title(lv)}」</p>` : ''}
-        <h2>${mode === 'unit' ? esc(unit.title) : '復習'}</h2>
+        <h2>${mode === 'unit' ? esc(unit.title) : mode === 'test' ? esc(R.level.cefr || R.level.title) + ' 認定テスト' : mode === 'place' ? esc(pack().name) + '力テスト' : '復習'}</h2>
+        ${placed ? `<p class="pass ok">${place.every(x => x.ok >= PLACE_N - 1) ? `${esc(placed.cefr)} まで合格` : `${esc(placed.cefr)} がちょうどいい段階`}。${esc(placed.title)}（${esc(placed.cefr)}）から始めます</p>
+          ${place.filter(x => x.ok >= PLACE_N - 1 && x.l.life).slice(-1).map(x => `<p class="can">${esc(x.l.cefr)} ＝「${esc(x.l.life)}」力はもうあります。</p>`).join('')}
+          <table class="tr">${place.map(x => `<tr class="${x.ok >= PLACE_N - 1 ? 'got' : ''}"><th>${esc(x.l.cefr)}</th><td>${x.ok} / ${x.n}</td><td>${x.ok >= PLACE_N - 1 ? '✓' : ''}</td></tr>`).join('')}</table>
+          <p class="can">語彙と文で見た目安です。下の学期は、認定テスト（80%）でまとめて単位をとれます。</p>` : ''}
+        ${mode === 'unit' || mode === 'test' ? `<p class="pass ${star >= 2 ? 'ok' : ''}">${star >= 2 ? (mode === 'test' ? '合格！ この段階の単位をすべて認定' : '合格（80% 以上）') : '80% で合格。もう一回！'}</p>` : ''}
         <div class="lamps big">${R.marks.map(m => `<span class="lamp ${m}"></span>`).join('')}</div>
         ${mode === 'unit' ? `<p class="stars">${stars(star)}</p>` : ''}
         <dl class="nums">
@@ -481,11 +645,13 @@
         ${R.miss.length ? `<h3>復習に入れたもの</h3><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul>` : ''}
         <div class="row">
           <button class="go ghost" id="home">ホームへ</button>
-          <button class="go" id="again">${mode === 'unit' ? 'もう一回' : (reviewList().length ? 'つづけて復習' : 'ホームへ')}</button>
+          <button class="go" id="again">${mode === 'unit' || mode === 'test' ? 'もう一回' : (reviewList().length ? 'つづけて復習' : 'ホームへ')}</button>
         </div>
       </section>`;
     document.getElementById('home').onclick = home;
-    document.getElementById('again').onclick = () => mode === 'unit' ? startUnit(unit.id) : (reviewList().length ? startReview() : home());
+    const lvl = R.level;
+    if (mode === 'place') { const a = document.getElementById('again'); a.textContent = 'この学期へ'; a.onclick = home; }
+    else document.getElementById('again').onclick = () => mode === 'unit' ? startUnit(unit.id) : mode === 'test' ? startTest(lvl.id) : (reviewList().length ? startReview() : home());
     R = null;
     window.scrollTo(0, 0);
   }
@@ -495,7 +661,14 @@
     const p = pack(), it = pick(R.pool), truth = Math.random() < 0.5;
     if (it.kind === 'r') return { it, top: it.old, bottom: truth ? it.w : pick(wrongNew(it, p)), truth, show: it.old + ' → ' + it.w };
     if (it.kind === 'l') return { it, top: it.w, bottom: truth ? it.exOld : distract(it, 'exOld', 1, ['l'])[0], truth, show: it.w + ' = ' + it.ex };
-    if (it.kind === 'p') return { it, top: truth || Math.random() < 0.5 ? it.w : pick(badOf(it)), bottom: it.m, truth: truth || false, show: it.w + ' = ' + it.m, fix: true };
+    if (it.kind === 'p') return { it, top: truth || Math.random() < 0.5 ? it.w : pick(badOf(it)), bottom: '正しいつづり？', truth: truth || false, show: it.w, fix: true };
+    if (it.kind === 'g' && it.en) return { it, top: it.w, bottom: truth ? it.en : distract(it, 'en', 1, ['g'])[0], truth, show: it.w + ' = ' + it.en };
+    if (it.kind === 'd' && it.def) return { it, top: it.w, bottom: truth ? it.def : distract(it, 'def', 1, ['d'])[0], truth, show: it.w + ' — ' + it.def };
+    if (it.kind === 'w' && (it.img || it.def)) {
+      const f = it.img && Math.random() < 0.5 ? 'img' : (it.def ? 'def' : 'img');
+      return { it, top: it.w, bottom: truth ? it[f] : distract(it, f, 1)[0], truth, show: (it.img || '') + ' ' + it.w + (it.def ? ' — ' + it.def : '') };
+    }
+    if (it.kind === 'w' && it.py) return { it, top: it.w, bottom: truth ? it.py : distract(it, 'py', 1)[0], truth, show: it.w + ' ' + it.py };
     return { it, top: it.w + (it.py ? '  ' + it.py : ''), bottom: truth ? it.m : distract(it, 'm', 1, [it.kind])[0], truth, show: it.w + ' = ' + it.m };
   }
   function startRush() {
@@ -572,9 +745,46 @@
   }
 
   /* ---------- ホーム ---------- */
+  // いま進める段階：前に開いていた段階 → パックのおすすめ（英語は B2）→ 単位が残っている最初の段階
+  const lvName = l => l.title + (l.cefr ? ' · ' + l.cefr : l.track ? ' · ' + l.track : '');
+  const soonLine = sjs => sjs.length ? `<p class="soon">準備中：${sjs.map(sj => esc(sj.title) + (sj.credits ? `（${sj.credits}）` : '')).join('・')}</p>` : '';
+  function curLevel(p) {
+    const lv = curriculum(p), want = (S.openLv || {})[p.id] || p.start;
+    return lv.find(l => l.id === want) || lv.find(l => l.subjects.some(sj => sj.units && !subjectDone(p, sj))) || lv[0];
+  }
   function nextUnit(p) {
-    for (const g of groups(p)) for (const u of g.list) if (unitOpen(u, g.list) && (S.units[p.id + '|' + u.id] || 0) < 3) return u;
+    const lv = curLevel(p);
+    for (const sj of lv.subjects) for (const u of sj.units || []) if (unitOpen(u) && !passed(p.id, u)) return u;
+    for (const g of groups(p)) for (const u of g.list) if (unitOpen(u) && (S.units[p.id + '|' + u.id] || 0) < 3) return u;
     return groups(p)[0].list[0];
+  }
+  const credits = (p, l) => l.subjects.reduce((a, sj) => [a[0] + (subjectDone(p, sj) ? sj.credits : 0), a[1] + sj.credits], [0, 0]);
+  function grade(p, sj) {
+    if (!sj.units) return '—';
+    const b = sj.units.map(u => ((S.best || {})[p.id + '|' + u.id]) || 0);
+    if (b.some(x => x < PASS * 100)) return '—';
+    const avg = b.reduce((a, x) => a + x, 0) / b.length;
+    return avg >= 95 ? 'S' : avg >= 90 ? 'A' : 'B';
+  }
+  function transcript() {
+    focus(false);
+    const p = pack(), lvls = curriculum(p);
+    const all = lvls.reduce((a, l) => { const c = credits(p, l); return [a[0] + c[0], a[1] + c[1]]; }, [0, 0]), need = p.grad || all[1];
+    const now = lvls.reduce((a, l) => a + l.subjects.reduce((b, sj) => b + (sj.soon ? 0 : sj.credits), 0), 0);
+    app.innerHTML = `
+      <section class="home">
+        <div class="where"><button class="back" id="back" aria-label="もどる">←</button><b class="tt">${esc(p.name)} 成績表</b></div>
+        <p class="total">取得単位 <b>${all[0]}</b> / 卒業 ${need}</p>
+        <div class="xpbar"><span style="width:${Math.min(100, Math.round(all[0] / need * 100))}%"></span></div>
+        <p class="can">開講 ${all[1]} 単位（1学期 18 × 8）のうち ${need} で卒業。いま取れる科目は ${now} 単位分、のこりは準備中です。</p>
+        ${lvls.map(l => { const c = credits(p, l); return `<h2 class="group">${esc(lvName(l))} <span class="cr">${c[0]}/${c[1]} 単位</span></h2>
+          ${l.life ? `<p class="life">🎓 修了すると：<b>${esc(l.life)}</b></p>` : ''}
+          ${l.can ? `<p class="can">できること：${esc(l.can)}</p>` : ''}
+          <table class="tr">${l.subjects.map(sj => `<tr class="${subjectDone(p, sj) ? 'got' : ''}"><th>${esc(sj.title)}${sj.soon ? ' <small>準備中</small>' : ''}</th><td>${sj.credits} 単位</td><td class="gr">${sj.soon ? '' : grade(p, sj)}</td><td>${subjectDone(p, sj) ? '✓' : ''}</td></tr>`).join('')}</table>`; }).join('')}
+        <p class="foot">島を 80% 以上で合格すると、その科目の島がそろった時に単位がとれます。成績は島ごとの最高点の平均（S 95%〜、A 90%〜、B 80%〜）。</p>
+      </section>`;
+    document.getElementById('back').onclick = home;
+    window.scrollTo(0, 0);
   }
   function home() {
     clearInterval(timer); R = null; view = 'home'; focus(false);
@@ -582,13 +792,13 @@
     const rv = reviewList(), rv3 = rv.filter(it => it.star === 3).length;
     const qv = { xp: q.xp, combo: q.combo, rush: q.rush };
     const qdone = QUESTS.filter(x => qv[x.id] >= x.goal).length;
-    const nu = nextUnit(p);
+    const nu = nextUnit(p), cl = curLevel(p);
     let n = 0;
     const unitCard = (u, list) => {
       n++;
-      const open = unitOpen(u, list), got = S.units[S.lang + '|' + u.id] || 0;
+      const open = unitOpen(u), got = S.units[S.lang + '|' + u.id] || 0;
       return `<li><button class="unit ${got ? 'done' : ''} ${u === nu ? 'next' : ''}" data-u="${u.id}" ${open ? '' : 'disabled'}>
-        <span class="uicon ${/^[\wÀ-ɏ]+$/.test(u.icon) ? 'txt' : ''}" aria-hidden="true">${open ? esc(u.icon) : '🔒'}</span>
+        <span class="uicon ${/^[\w\-À-ɏ]+$/.test(u.icon) ? 'txt' + (u.icon.length > 3 ? ' long' : '') : ''}" aria-hidden="true">${open ? esc(u.icon) : '🔒'}</span>
         <span class="utext"><span class="uno">島 ${n}</span><span class="uname">${esc(u.title)}</span></span>
         <span class="ustars" aria-label="星 ${got}">${stars(got)}</span></button></li>`;
     };
@@ -601,6 +811,7 @@
             <p><b>${esc(p.name)}</b>${p.unofficial ? '<small class="unoff">非公式</small>' : ''} <small>Lv ${lv} ${title(lv)}</small></p>
             <div class="xpbar"><span style="width:${Math.round((xp - a) / (b - a) * 100)}%"></span></div>
           </div>
+          ${p.levels ? '<button class="back tr-b" id="toTr">成績表</button>' : ''}
         </div>
         <div class="modes">
           <button class="mode ${rv.length ? 'due' : ''}" id="review" ${rv.length ? '' : 'disabled'}><b>復習</b><span>${rv.length ? `今日 ${rv.length}問${rv3 ? ` · ★★★ ${rv3}` : ''}` : '今日の分はなし'}</span></button>
@@ -612,13 +823,27 @@
         ${p.unofficial ? '<p class="unoff-note">このコースは非公式です。自分たちで作った「規則的な英語のつづり」の実験で、実際の英語のつづりではありません。</p>' : ''}
         ${p.reform ? `<details class="rules"><summary>${esc(p.name)}の決まり（同じ音はいつも同じつづり）</summary><p>${esc(p.about)}</p>
           <table>${p.rules.map(([l, d]) => `<tr><th>${esc(l)}</th><td>${esc(d)}</td></tr>`).join('')}</table></details>` : ''}
-        ${groups(p).map(g => `<h2 class="group">${esc(g.title)}</h2><ul class="units">${g.list.map(u => unitCard(u, g.list)).join('')}</ul>`).join('')}
+        ${p.levels ? `<button class="mode testb" id="place"><b>${esc(p.name)}力テスト（約4分）</b><span>A1 から順に4問ずつ。どの学期から始めるかを決めます</span></button>` : ''}
+        ${curriculum(p).map(l => { const c = credits(p, l); const open = l === cl; return `<details class="level" data-lv="${esc(l.id)}" ${open ? 'open' : ''}>
+          <summary><b>${esc(lvName(l))}</b>${l.goal ? '<span class="goal">🎯 目標</span>' : l.extra ? '<span class="extra">上の道</span>' : ''}${c[1] ? `<span class="cr">${c[0]}/${c[1]} 単位</span>` : ''}</summary>
+          ${l.life ? `<p class="life">🎓 修了すると：<b>${esc(l.life)}</b></p>` : ''}
+          ${l.goal ? '<p class="can">ここが実用のゴール。英語で働けるなら、困ることはまずありません。</p>' : l.extra ? '<p class="can">B2 の先、もっと学びたい人のための上の道です。</p>' : ''}
+          ${l.can ? `<p class="can">できること：${esc(l.can)}</p>` : ''}
+          ${l.subjects.filter(sj => !sj.soon).map(sj => `<h3 class="subj">${esc(sj.title)}${sj.credits ? ` <span class="cr ${subjectDone(p, sj) ? 'got' : ''}">${sj.credits}単位${subjectDone(p, sj) ? ' ✓' : ''}</span>` : ''}</h3>
+            <ul class="units">${sj.units.map(u => unitCard(u)).join('')}</ul>`).join('')}
+          ${soonLine(l.subjects.filter(sj => sj.soon))}
+          ${c[1] && l.subjects.some(sj => sj.units) ? `<button class="mode testb" data-test="${esc(l.id)}"><b>${esc(l.cefr || l.id)} 認定テスト</b><span>15問・80% で合格すると、この学期の科目の単位をまとめて認定（飛び級）</span></button>` : ''}
+        </details>`; }).join('')}
         ${hasSynth && !canSpeakNow() ? `<p class="foot">この端末には${esc(p.tts.startsWith('zh') ? '中国語' : '英語')}の読み上げ音声が入っていないので、聞く問題はお休みしています。端末の設定（テキスト読み上げ）で音声を足すと出るようになります。</p>` : ''}
         <p class="foot">1ラウンド10問・約3分。最後の1問は XP 2倍。正解した語も、1日・2日・4日…と間をあけて復習に戻ってきます。</p>
         <div class="cta"><button class="go big" id="go">▶ ${rv.length >= 5 ? `復習 ${Math.min(rv.length, ROUND)}問` : `つづき：${esc(nu.title)}`}</button></div>
       </section>`;
     app.querySelectorAll('.unit').forEach(b => b.onclick = () => startUnit(b.dataset.u));
     document.getElementById('toChart').onclick = chart;
+    const tb = document.getElementById('toTr'); if (tb) tb.onclick = transcript;
+    const pb = document.getElementById('place'); if (pb) pb.onclick = startPlace;
+    app.querySelectorAll('[data-test]').forEach(b => b.onclick = () => startTest(b.dataset.test));
+    app.querySelectorAll('details.level').forEach(d => d.addEventListener('toggle', () => { if (d.open) { S.openLv = S.openLv || {}; S.openLv[p.id] = d.dataset.lv; save(); } }));
     document.getElementById('review').onclick = startReview;
     document.getElementById('rush').onclick = startRush;
     document.getElementById('go').onclick = () => rv.length >= 5 ? startReview() : startUnit(nu.id);
