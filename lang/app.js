@@ -64,10 +64,44 @@
     bad: () => tone([247, 196], 0.12),
     up: () => tone([523, 659, 784, 1047], 0.11)
   };
-  const canSpeak = 'speechSynthesis' in window;
+  // 読み上げ：その言語の声を端末から選ぶ。合う声がない端末では音声の問題を出さない
+  //（声を指定しないと、韓国語や日本語の声が英語・中国語を読んでしまう端末がある）
+  const hasSynth = 'speechSynthesis' in window;
+  let voices = [];
+  function loadVoices() { try { voices = speechSynthesis.getVoices() || []; } catch (e) { voices = []; } }
+  const vlang = v => String(v.lang || '').toLowerCase().replace('_', '-');
+  const vcache = {};
+  function voiceFor(lang) {
+    if (!voices.length) return null;
+    if (vcache[lang] && voices.includes(vcache[lang])) return vcache[lang];
+    const L = lang.toLowerCase(), base = L.split('-')[0];
+    const good = v => /google|microsoft|natural|premium|enhanced|siri/i.test(v.name);
+    let list;
+    if (base === 'zh') {
+      // 普通話（中国）を先に。広東語（zh-HK・yue）は使わない
+      const rank = v => { const l = vlang(v); return l === 'zh-cn' || l.startsWith('cmn') || l.startsWith('zh-hans') ? 0 : l === 'zh-tw' || l === 'zh' ? 1 : 9; };
+      list = voices.filter(v => rank(v) < 9).sort((x, y) => rank(x) - rank(y) || good(y) - good(x));
+    } else {
+      list = voices.filter(v => vlang(v) === L).sort((x, y) => good(y) - good(x))
+        .concat(voices.filter(v => vlang(v).startsWith(base + '-') && vlang(v) !== L));
+    }
+    return (vcache[lang] = list[0] || null);
+  }
+  const canSpeakNow = () => hasSynth && !!voiceFor(pack().tts);
   function speak(text) {
-    if (!canSpeak || !text) return;
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = pack().tts; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) { /* 読み上げなしで続ける */ }
+    if (!text) return;
+    const v = hasSynth && voiceFor(pack().tts);
+    if (!v) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = v; u.lang = v.lang; u.rate = 0.9;
+      setTimeout(() => speechSynthesis.speak(u), 60);
+    } catch (e) { /* 読み上げなしで続ける */ }
+  }
+  if (hasSynth) {
+    loadVoices();
+    try { speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (!R) home(); }); } catch (e) { /* 古いブラウザ */ }
   }
   const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* なし */ } };
 
@@ -180,7 +214,7 @@
       return choice(it, 'letter', 'このつづりの音が入っている語は？', it.w, '', it.exOld, distract(it, 'exOld', 3, ['l']), { say: it.say, bigPrompt: true });
     }
     if (it.kind === 'r') {
-      const t = hard ? 'conv' : pick(canSpeak ? ['conv', 'conv', 'hear', 'read'] : ['conv', 'conv', 'pick', 'read']);
+      const t = hard ? 'conv' : pick(canSpeakNow() ? ['conv', 'conv', 'hear', 'read'] : ['conv', 'conv', 'pick', 'read']);
       if (t === 'conv') return tilesQ(it, 'つづりを矯正する', it.old, it.m + ' · 新しいつづりを組み立てる');
       if (t === 'read') return choice(it, 'read', '新つづりを読む', it.w, 'どの語？', it.old, distract(it, 'old', 3, ['r']), { say: it.say, bigPrompt: true });
       const wrong = wrongNew(it, p);
@@ -199,9 +233,9 @@
       return choice(it, 'guess', '分けて意味を当てる', it.parts.join(' · '), it.gloss, it.m, distract(it, 'm', 3, ['d']), { say: it.w, sayBtn: true });
     }
     if (it.kind === 'w') {
-      const t = hard ? pick(['rev', 'listen']) : pick(canSpeak ? ['mean', 'mean', 'rev', 'rev', 'listen'] : ['mean', 'rev']);
+      const t = hard ? pick(['rev', 'listen']) : pick(canSpeakNow() ? ['mean', 'mean', 'rev', 'rev', 'listen'] : ['mean', 'rev']);
       if (t === 'mean') return choice(it, 'mean', '意味をえらぶ', it.w, it.py || '', it.m, distract(it, 'm', 3), { say: it.say, sayBtn: true });
-      if (t === 'listen' && canSpeak) return choice(it, 'listen', '聞いてえらぶ', '🔊', 'もう一度聞くときは 🔊 を押す', it.w, distract(it, 'w', 3), { say: it.say, auto: true });
+      if (t === 'listen' && canSpeakNow()) return choice(it, 'listen', '聞いてえらぶ', '🔊', 'もう一度聞くときは 🔊 を押す', it.w, distract(it, 'w', 3), { say: it.say, auto: true });
       return choice(it, 'rev', p.name + 'をえらぶ', it.m, '', it.w, distract(it, 'w', 3));
     }
     if (it.kind === 's') {
@@ -282,7 +316,7 @@
     } else if (q.type === 'find') {
       body = `<p class="sent">${q.words.map((w, i) => `<button class="word" data-w="${i}">${esc(w)}</button>`).join(' ')}</p>`;
     }
-    const sayHere = canSpeak && (q.sayBtn || q.type === 'tiles');
+    const sayHere = canSpeakNow() && (q.sayBtn || q.type === 'tiles');
     const promptHtml = q.type === 'listen'
       ? `<button class="say huge" data-say aria-label="もう一度聞く">🔊</button>`
       : `${esc(q.prompt)}${sayHere ? ' <button class="say" data-say aria-label="読み上げ">🔊</button>' : ''}`;
@@ -367,7 +401,7 @@
     sheet.innerHTML = `
       <p class="verdict">${ok ? (R.combo >= 5 ? '灯りが連なる！' : pick(['正解！', 'いいね！', 'ともった！'])) : 'おしい。正しくは'}
         ${ok ? `<span class="gain">+${gain} XP${fast ? ' · はやい！' : ''}</span>` : ''}</p>
-      <p class="detail">${detailOf(q)}${canSpeak && q.say ? ` <button class="say small" id="sayAns" aria-label="読み上げ">🔊</button>` : ''}</p>
+      <p class="detail">${detailOf(q)}${canSpeakNow() && q.say ? ` <button class="say small" id="sayAns" aria-label="読み上げ">🔊</button>` : ''}</p>
       <button class="go" id="next">${R.i + 1 < R.qs.length ? 'つぎへ' : 'けっかを見る'}</button>`;
     sheet.hidden = false;
     const sa = document.getElementById('sayAns'); if (sa) sa.onclick = () => speak(q.say);
@@ -533,7 +567,7 @@
     };
     app.innerHTML = `
       <section class="home">
-        <div class="langs" role="tablist" aria-label="言語">${Object.values(PACKS).map(x => `<button class="pill ${x.id === S.lang ? 'on' : ''} ${x.reform ? 'new' : ''}" data-l="${x.id}" role="tab" aria-selected="${x.id === S.lang}">${esc(x.name)}</button>`).join('')}</div>
+        <div class="langs" role="tablist" aria-label="言語">${Object.values(PACKS).map(x => `<button class="pill ${x.id === S.lang ? 'on' : ''} ${x.reform ? 'new' : ''}" data-l="${x.id}" role="tab" aria-selected="${x.id === S.lang}">${esc(x.name)}${x.unofficial ? '<small class="unoff">非公式</small>' : ''}</button>`).join('')}</div>
         <div class="stat">
           <div class="streak ${S.days.includes(today()) ? 'lit' : ''}"><span class="lantern" aria-hidden="true"></span><b>${st}</b><small>日つづけて</small></div>
           <div class="lv">
@@ -550,9 +584,11 @@
           <button class="mode" id="review" ${rv.length ? '' : 'disabled'}><b>復習</b><span>${rv.length ? `${rv.length}問${rv3 ? ` · ★★★ ${rv3}` : ''}` : 'まちがいはまだなし'}</span></button>
           <button class="mode" id="rush"><b>60秒ラッシュ</b><span>ベスト ${S.rush[S.lang] || 0} 点</span></button>
         </div>
-        ${p.reform ? `<details class="rules"><summary>${esc(p.name)}の決まり（1文字＝1音）</summary><p>${esc(p.about)}</p>
+        ${p.unofficial ? '<p class="unoff-note">このコースは非公式です。自分たちで作った「規則的な英語のつづり」の実験で、実際の英語のつづりではありません。</p>' : ''}
+        ${p.reform ? `<details class="rules"><summary>${esc(p.name)}の決まり（同じ音はいつも同じつづり）</summary><p>${esc(p.about)}</p>
           <table>${p.rules.map(([l, d]) => `<tr><th>${esc(l)}</th><td>${esc(d)}</td></tr>`).join('')}</table></details>` : ''}
         ${groups(p).map(g => `<h2 class="group">${esc(p.name)} · ${esc(g.title)}</h2><ul class="units">${g.list.map(u => unitCard(u, g.list)).join('')}</ul>`).join('')}
+        ${hasSynth && !canSpeakNow() ? `<p class="foot">この端末には${esc(p.tts.startsWith('zh') ? '中国語' : '英語')}の読み上げ音声が入っていないので、聞く問題はお休みしています。端末の設定（テキスト読み上げ）で音声を足すと出るようになります。</p>` : ''}
         <p class="foot">1ラウンド10問・約3分。最後の1問は「灯台の問い」で XP 2倍。まちがえた問題は ★ の多い順に復習に出ます。キーボードなら 1〜4 で選んで Enter でつぎへ。</p>
       </section>`;
     app.querySelectorAll('.unit').forEach(b => b.onclick = () => startUnit(b.dataset.u));
