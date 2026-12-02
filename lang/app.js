@@ -88,6 +88,8 @@
     });
     (p.spell || []).forEach(u => u.words.forEach(([w, m, star, ...bad]) =>
       out.push({ k: p.id + '|p|' + w, kind: 'p', unit: u.id, w, m, star, bad, say: p.spellSayHead ? m.split(' ')[0] : w })));
+    (p.roots || []).forEach(u => u.list.forEach(([w, m, ex, star]) => out.push({ k: p.id + '|g|' + w, kind: 'g', unit: u.id, w, m, ex, star, say: ex.split(/[（ ]/)[0] })));
+    (p.build || []).forEach(u => u.list.forEach(([w, parts, gloss, m, star]) => out.push({ k: p.id + '|d|' + w, kind: 'd', unit: u.id, w, parts, gloss, m, star, say: w })));
     if (p.find !== false) p.units.forEach(u => u.sentences.forEach(s => out.push({ k: p.id + '|e|' + s.s, kind: 'e', unit: '_err', s: s.s, m: s.m, star: s.star })));
     return (p._items = out);
   }
@@ -185,6 +187,17 @@
       if (t === 'hear') return choice(it, 'listen', '聞いて新つづりを選ぶ', '🔊', it.m, it.w, wrong, { say: it.say, auto: true });
       return choice(it, 'pick', '正しい新つづりは？', it.old, it.m, it.w, wrong);
     }
+    if (it.kind === 'g') {
+      if (hard || Math.random() < 0.5) return choice(it, 'grev', 'この意味の部品は？', it.m, '', it.w, distract(it, 'w', 3, ['g']));
+      return choice(it, 'gmean', '部品の意味は？', it.w, '', it.m, distract(it, 'm', 3, ['g']));
+    }
+    if (it.kind === 'd') {
+      if (hard || Math.random() < 0.5) {
+        const others = [...new Set(itemsOf(p).filter(x => x.kind === 'd' && x !== it).flatMap(x => x.parts))].filter(x => !it.parts.includes(x));
+        return { it, type: 'tiles', label: '部品で組み立てる', prompt: it.m, sub: it.gloss, answer: it.parts.join(''), need: it.parts.length, chips: shuffle(it.parts.concat(shuffle(others).slice(0, 2))), say: it.w };
+      }
+      return choice(it, 'guess', '分けて意味を当てる', it.parts.join(' · '), it.gloss, it.m, distract(it, 'm', 3, ['d']), { say: it.w, sayBtn: true });
+    }
     if (it.kind === 'w') {
       const t = hard ? pick(['rev', 'listen']) : pick(canSpeak ? ['mean', 'mean', 'rev', 'rev', 'listen'] : ['mean', 'rev']);
       if (t === 'mean') return choice(it, 'mean', '意味をえらぶ', it.w, it.py || '', it.m, distract(it, 'm', 3), { say: it.say, sayBtn: true });
@@ -216,7 +229,8 @@
   let R = null, timer = null;
   const groups = p => p.reform
     ? [{ key: 'letters', title: '文字と音', list: p.letters }, { key: 'units', title: '矯正して覚えることば', list: p.units }]
-    : [{ key: 'units', title: '単語と表現', list: p.units }].concat(p.spell ? [{ key: 'spell', title: p.spellTitle || 'スペル矯正', list: p.spell }] : []);
+    : [{ key: 'units', title: '単語と表現', list: p.units }].concat(p.spell ? [{ key: 'spell', title: p.spellTitle || 'スペル矯正', list: p.spell }] : [])
+      .concat(p.roots ? [{ key: 'roots', title: p.rootsTitle || '語根', list: p.roots.concat(p.build || []) }] : []);
   const unitById = id => { for (const g of groups(pack())) { const u = g.list.find(x => x.id === id); if (u) return { u, g }; } return null; };
   function unitOpen(u, list) { const i = list.indexOf(u); return i <= 0 || (S.units[S.lang + '|' + list[i - 1].id] || 0) > 0; }
   function reviewList() {
@@ -323,6 +337,8 @@
     if (it.kind === 'w') return `<b>${esc(it.w)}</b>${it.py ? ` <small>${esc(it.py)}</small>` : ''} = ${esc(it.m)}`;
     if (it.kind === 'p') return `<b>${esc(it.w)}</b> = ${esc(it.m)}`;
     if (it.kind === 's') return `<b>${esc(disp(p, it.s))}</b><br>${esc(it.m)}`;
+    if (it.kind === 'g') return `<b class="letter">${esc(it.w)}</b> = ${esc(it.m)}<br><small>例：${esc(it.ex)}</small>`;
+    if (it.kind === 'd') return `<b>${esc(it.w)}</b> = ${esc(it.parts.join(' + '))}（${esc(it.gloss)}）<br>${esc(it.m)}`;
     if (it.kind === 'l') return `<b class="letter">${esc(it.w)}</b> = ${esc(it.m)}　<small>例：${esc(it.ex)}</small>`;
     if (it.kind === 'r') return `${esc(it.old)} → <b class="newsp">${esc(it.w)}</b><br><small>${esc(it.m)}</small>`;
     return `<b>${esc(q.words[q.answer])}</b> → <b>${esc(q.fix)}</b><br>${esc(it.s)}`;
@@ -426,10 +442,10 @@
     if (it.kind === 'r') return { it, top: it.old, bottom: truth ? it.w : pick(wrongNew(it, p)), truth, show: it.old + ' → ' + it.w };
     if (it.kind === 'l') return { it, top: it.w, bottom: truth ? it.exOld : distract(it, 'exOld', 1, ['l'])[0], truth, show: it.w + ' = ' + it.ex };
     if (it.kind === 'p') return { it, top: truth || Math.random() < 0.5 ? it.w : pick(badOf(it)), bottom: it.m, truth: truth || false, show: it.w + ' = ' + it.m, fix: true };
-    return { it, top: it.w + (it.py ? '  ' + it.py : ''), bottom: truth ? it.m : distract(it, 'm', 1)[0], truth, show: it.w + ' = ' + it.m };
+    return { it, top: it.w + (it.py ? '  ' + it.py : ''), bottom: truth ? it.m : distract(it, 'm', 1, [it.kind])[0], truth, show: it.w + ' = ' + it.m };
   }
   function startRush() {
-    const pool = itemsOf(pack()).filter(it => ['w', 'p', 'r', 'l'].includes(it.kind));
+    const pool = itemsOf(pack()).filter(it => ['w', 'p', 'r', 'l', 'g', 'd'].includes(it.kind));
     R = { mode: 'rush', end: Date.now() + RUSH_SEC * 1000, score: 0, combo: 0, maxCombo: 0, pool, lv0: level(S.xp), miss: 0 };
     app.innerHTML = `
       <section class="play rush">
