@@ -270,9 +270,12 @@
       .concat(p.roots ? [{ key: 'roots', title: p.rootsTitle || '語根', list: p.roots.concat(p.build || []) }] : []);
   const unitById = id => { for (const g of groups(pack())) { const u = g.list.find(x => x.id === id); if (u) return { u, g }; } return null; };
   function unitOpen(u, list) { const i = list.indexOf(u); return i <= 0 || (S.units[S.lang + '|' + list[i - 1].id] || 0) > 0; }
+  // 間隔をあけた復習（ライトナー方式）：正解するたびに次の復習までの日数がのびる。まちがえたら今日もう一度
+  const GAP = [0, 1, 2, 4, 7, 15, 30];
+  const isDue = it => { const st = S.items[it.k]; return !!(st && st.last && shiftDay(st.last, GAP[Math.min(st.box, GAP.length - 1)]) <= today()); };
   function reviewList() {
-    return itemsOf(pack()).filter(it => { const st = stat(it); return st.w > 0 && st.box < 3; })
-      .sort((a, b) => b.star - a.star || stat(b).w - stat(a).w);
+    return itemsOf(pack()).filter(isDue)
+      .sort((a, b) => b.star - a.star || stat(a).box - stat(b).box || stat(b).w - stat(a).w);
   }
 
   function startUnit(id) {
@@ -283,7 +286,9 @@
       qs = weightedPick(pool, ROUND - 3).map(it => makeQ(it)).concat(weightedPick(all.filter(it => it.kind === 'e'), 2).map(it => makeQ(it)));
     } else {
       // 1つの島が10語より少なくても10問にする（2回目は別の形で出る）
-      const picked = weightedPick(pool, ROUND - 1);
+      // まぜる練習：ほかの島で復習の日が来た語を2つまぜる
+      const mixIn = reviewList().filter(it => it.unit !== id && it.kind !== 'e').slice(0, 2);
+      const picked = weightedPick(pool, ROUND - 1 - mixIn.length).concat(mixIn);
       while (picked.length < ROUND - 1) picked.push(pick(pool));
       qs = picked.map(it => makeQ(it));
     }
@@ -306,7 +311,9 @@
   }
   const mult = c => c >= 8 ? 3 : c >= 5 ? 2 : c >= 3 ? 1.5 : 1;
 
+  const focus = on => document.body.classList.toggle('focus', on);
   function showQ() {
+    focus(true);
     const q = R.qs[R.i]; R.t0 = Date.now(); R.done = false; R.built = []; R.sure = false;
     const lamps = R.qs.map((_, i) => `<span class="lamp ${R.marks[i] || ''} ${i === R.i ? 'now' : ''}"></span>`).join('');
     let body = '';
@@ -334,7 +341,7 @@
           <p class="qlabel">${q.boss ? '<b>灯台の問い</b> XP 2倍 · ' : ''}${q.label}<span class="imp" title="大事さ">${stars(q.it.star)}</span></p>
           <p class="prompt ${q.bigPrompt ? 'huge' : ''} ${q.type === 'listen' ? 'big' : ''} ${q.prompt.length > 28 ? 'long' : ''}">${promptHtml}</p>
           ${q.sub ? `<p class="sub">${esc(q.sub)}</p>` : ''}
-          ${body}
+          <div class="answer">${body}</div>
         </div>
         <div class="sheet" id="sheet" hidden></div>
       </section>`;
@@ -435,6 +442,15 @@
     return it.w + ' = ' + it.m;
   }
 
+  const TIPS = [
+    ['思い出す練習', '答えを見る前に自分で思い出すと、読み返すより記憶に残ります（テスト効果：Roediger & Karpicke 2006）。'],
+    ['間をあけて復習', '同じ日にくり返すより、1日・2日・4日…と間をあけたほうが長く残ります（Cepeda ほか 2006）。復習の日はこのページが決めます。'],
+    ['まぜて練習', 'ちがう島の語や問題の形をまぜると、区別する力がつきます（交互練習：Rohrer & Taylor 2007）。'],
+    ['すぐ答え合わせ', 'まちがえたらすぐ正しい形を見ると、まちがいが固まりません（フィードバック：Hattie & Timperley 2007）。'],
+    ['よく使う語から', 'よく出る語から覚えると、少ない語で多くの文が読めます（Nation 2001）。★が多い語ほど先に出ます。'],
+    ['声に出す', '聞いたら 🔊 のあとにまねして言うと、話す力にもつながります（アウトプット仮説：Swain 1985）。']
+  ];
+  const tipHtml = () => { const [t, d] = pick(TIPS); return `<p class="tip"><b>なぜ効く？ ${t}</b>${d}</p>`; };
   function finish() {
     const acc = R.ok / R.qs.length, perfect = R.ok === R.qs.length;
     if (perfect) R.xp += 20;
@@ -461,6 +477,7 @@
           <div><dt>最長連鎖</dt><dd>${R.maxCombo}</dd></div>
         </dl>
         ${perfect ? '<p class="note">全部ともった！ ボーナス +20 XP</p>' : ''}
+        ${tipHtml()}
         ${R.miss.length ? `<h3>復習に入れたもの</h3><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul>` : ''}
         <div class="row">
           <button class="go ghost" id="home">ホームへ</button>
@@ -482,6 +499,7 @@
     return { it, top: it.w + (it.py ? '  ' + it.py : ''), bottom: truth ? it.m : distract(it, 'm', 1, [it.kind])[0], truth, show: it.w + ' = ' + it.m };
   }
   function startRush() {
+    focus(true);
     const pool = itemsOf(pack()).filter(it => ['w', 'p', 'r', 'l', 'g', 'd'].includes(it.kind));
     R = { mode: 'rush', end: Date.now() + RUSH_SEC * 1000, score: 0, combo: 0, maxCombo: 0, pool, lv0: level(lxpOf(S.lang)), miss: 0 };
     app.innerHTML = `
@@ -554,16 +572,22 @@
   }
 
   /* ---------- ホーム ---------- */
+  function nextUnit(p) {
+    for (const g of groups(p)) for (const u of g.list) if (unitOpen(u, g.list) && (S.units[p.id + '|' + u.id] || 0) < 3) return u;
+    return groups(p)[0].list[0];
+  }
   function home() {
-    clearInterval(timer); R = null; view = 'home';
-    const p = pack(), xp = lxpOf(p.id), lv = level(xp), isle = isleOf(p), a = lvStart(lv), b = lvStart(lv + 1), q = quest(), st = streak();
+    clearInterval(timer); R = null; view = 'home'; focus(false);
+    const p = pack(), xp = lxpOf(p.id), lv = level(xp), isle = isleOf(p), a = lvStart(lv), b = lvStart(lv + 1), q = quest();
     const rv = reviewList(), rv3 = rv.filter(it => it.star === 3).length;
     const qv = { xp: q.xp, combo: q.combo, rush: q.rush };
+    const qdone = QUESTS.filter(x => qv[x.id] >= x.goal).length;
+    const nu = nextUnit(p);
     let n = 0;
     const unitCard = (u, list) => {
       n++;
       const open = unitOpen(u, list), got = S.units[S.lang + '|' + u.id] || 0;
-      return `<li><button class="unit ${got ? 'done' : ''}" data-u="${u.id}" ${open ? '' : 'disabled'}>
+      return `<li><button class="unit ${got ? 'done' : ''} ${u === nu ? 'next' : ''}" data-u="${u.id}" ${open ? '' : 'disabled'}>
         <span class="uicon ${/^[\wÀ-ɏ]+$/.test(u.icon) ? 'txt' : ''}" aria-hidden="true">${open ? esc(u.icon) : '🔒'}</span>
         <span class="utext"><span class="uno">島 ${n}</span><span class="uname">${esc(u.title)}</span></span>
         <span class="ustars" aria-label="星 ${got}">${stars(got)}</span></button></li>`;
@@ -571,38 +595,36 @@
     app.innerHTML = `
       <section class="home">
         <div class="where">
-          <button class="back" id="toChart">⚓ 海図へ</button>
-          <span class="wname"><span class="imark sm" style="--h:${isle.hue}" aria-hidden="true">${esc(isle.mark)}</span><b>${esc(p.name)}</b>${p.unofficial ? '<small class="unoff">非公式</small>' : ''}<small class="wisle">${esc(isle.title)}</small></span>
-        </div>
-        <div class="stat">
-          <div class="streak ${S.days.includes(today()) ? 'lit' : ''}"><span class="lantern" aria-hidden="true"></span><b>${st}</b><small>日つづけて</small></div>
-          <div class="lv">
-            <p><b>${esc(p.name)} Lv ${lv}</b> ${title(lv)} <small>${xp} XP</small></p>
+          <button class="back" id="toChart" aria-label="海図へもどる">⚓</button>
+          <span class="imark sm" style="--h:${isle.hue}" aria-hidden="true">${esc(isle.mark)}</span>
+          <div class="wlv">
+            <p><b>${esc(p.name)}</b>${p.unofficial ? '<small class="unoff">非公式</small>' : ''} <small>Lv ${lv} ${title(lv)}</small></p>
             <div class="xpbar"><span style="width:${Math.round((xp - a) / (b - a) * 100)}%"></span></div>
-            <p class="small">つぎのレベルまで ${b - xp} XP</p>
           </div>
         </div>
-        <div class="quests">
-          <p class="h">今日のクエスト <span class="tag">${q.bonus ? '宝箱 +30 受けとり済み' : '3つで宝箱 +30 XP'}</span></p>
-          <ul>${QUESTS.map(x => { const v = Math.min(x.goal, qv[x.id]); return `<li class="${v >= x.goal ? 'ok' : ''}"><span class="chk">${v >= x.goal ? '✓' : ''}</span>${x.text}<span class="cnt">${v}/${x.goal}</span></li>`; }).join('')}</ul>
-        </div>
         <div class="modes">
-          <button class="mode" id="review" ${rv.length ? '' : 'disabled'}><b>復習</b><span>${rv.length ? `${rv.length}問${rv3 ? ` · ★★★ ${rv3}` : ''}` : 'まちがいはまだなし'}</span></button>
+          <button class="mode ${rv.length ? 'due' : ''}" id="review" ${rv.length ? '' : 'disabled'}><b>復習</b><span>${rv.length ? `今日 ${rv.length}問${rv3 ? ` · ★★★ ${rv3}` : ''}` : '今日の分はなし'}</span></button>
           <button class="mode" id="rush"><b>60秒ラッシュ</b><span>ベスト ${S.rush[S.lang] || 0} 点</span></button>
         </div>
+        <details class="quests"><summary>今日のクエスト <span class="qdots">${QUESTS.map(x => qv[x.id] >= x.goal ? '●' : '○').join('')}</span> <span class="tag">${q.bonus ? '宝箱 受けとり済み' : `${qdone}/3 · 宝箱 +30`}</span></summary>
+          <ul>${QUESTS.map(x => { const v = Math.min(x.goal, qv[x.id]); return `<li class="${v >= x.goal ? 'ok' : ''}"><span class="chk">${v >= x.goal ? '✓' : ''}</span>${x.text}<span class="cnt">${v}/${x.goal}</span></li>`; }).join('')}</ul>
+        </details>
         ${p.unofficial ? '<p class="unoff-note">このコースは非公式です。自分たちで作った「規則的な英語のつづり」の実験で、実際の英語のつづりではありません。</p>' : ''}
         ${p.reform ? `<details class="rules"><summary>${esc(p.name)}の決まり（同じ音はいつも同じつづり）</summary><p>${esc(p.about)}</p>
           <table>${p.rules.map(([l, d]) => `<tr><th>${esc(l)}</th><td>${esc(d)}</td></tr>`).join('')}</table></details>` : ''}
-        ${groups(p).map(g => `<h2 class="group">${esc(p.name)} · ${esc(g.title)}</h2><ul class="units">${g.list.map(u => unitCard(u, g.list)).join('')}</ul>`).join('')}
+        ${groups(p).map(g => `<h2 class="group">${esc(g.title)}</h2><ul class="units">${g.list.map(u => unitCard(u, g.list)).join('')}</ul>`).join('')}
         ${hasSynth && !canSpeakNow() ? `<p class="foot">この端末には${esc(p.tts.startsWith('zh') ? '中国語' : '英語')}の読み上げ音声が入っていないので、聞く問題はお休みしています。端末の設定（テキスト読み上げ）で音声を足すと出るようになります。</p>` : ''}
-        <p class="foot">1ラウンド10問・約3分。最後の1問は「灯台の問い」で XP 2倍。まちがえた問題は ★ の多い順に復習に出ます。キーボードなら 1〜4 で選んで Enter でつぎへ。</p>
+        <p class="foot">1ラウンド10問・約3分。最後の1問は XP 2倍。正解した語も、1日・2日・4日…と間をあけて復習に戻ってきます。</p>
+        <div class="cta"><button class="go big" id="go">▶ ${rv.length >= 5 ? `復習 ${Math.min(rv.length, ROUND)}問` : `つづき：${esc(nu.title)}`}</button></div>
       </section>`;
     app.querySelectorAll('.unit').forEach(b => b.onclick = () => startUnit(b.dataset.u));
     document.getElementById('toChart').onclick = chart;
     document.getElementById('review').onclick = startReview;
     document.getElementById('rush').onclick = startRush;
+    document.getElementById('go').onclick = () => rv.length >= 5 ? startReview() : startUnit(nu.id);
     save();
   }
+
 
   /* ---------- 海図（言語えらび） ---------- */
   const ISLES = {
@@ -622,7 +644,7 @@
   }
   const BOAT = '<svg viewBox="0 0 40 32" width="40" height="32"><path d="M4 22h32l-5 7H9z" fill="#7a4a2a"/><path d="M19 3v18" stroke="#7a4a2a" stroke-width="2"/><path d="M20 4l12 15H20z" fill="#fffdf8"/><path d="M18 7L9 19h9z" fill="#f2b544"/></svg>';
   function chart() {
-    clearInterval(timer); R = null; view = 'chart';
+    clearInterval(timer); R = null; view = 'chart'; focus(false);
     const packs = Object.values(PACKS), cap = level(S.xp), a = lvStart(cap), b = lvStart(cap + 1), st = streak();
     const cur = isleOf(pack());
     const route = packs.filter(p => !p.unofficial).map((p, i) => { const is = isleOf(p); return (i ? 'L' : 'M') + (is.x * 3.6) + ' ' + (is.y * 3); }).join(' ');
@@ -637,7 +659,7 @@
           </div>
         </div>
         <h1 class="chart-h">ことばの海図</h1>
-        <p class="chart-sub">行きたい島をタップすると船が出ます。島ごとにレベルが育ちます。</p>
+        <p class="chart-sub">行きたい島をタップ。</p>
         <div class="sea" id="sea">
           <svg class="waves" viewBox="0 0 360 300" preserveAspectRatio="none" aria-hidden="true">
             <defs><pattern id="wv" width="48" height="26" patternUnits="userSpaceOnUse"><path d="M0 13 q12 -7 24 0 t24 0" fill="none" stroke="currentColor" stroke-width="1.3"/></pattern></defs>
@@ -655,14 +677,6 @@
           }).join('')}
           <span class="boat" id="boat" style="left:${cur.x}%;top:${cur.y}%" aria-hidden="true">${BOAT}</span>
         </div>
-        <ul class="isles">${packs.map(p => {
-          const is = isleOf(p), s2 = packStats(p), lv = level(lxpOf(p.id));
-          return `<li><button class="row-isle" data-l="${p.id}" style="--h:${is.hue}">
-            <span class="imark sm" aria-hidden="true">${esc(is.mark)}</span>
-            <span class="rtext"><b>${esc(p.name)}</b>${p.unofficial ? '<small class="unoff">非公式</small>' : ''}<small>${esc(is.title)} · Lv ${lv} · 覚えた ${s2.learned}/${s2.total}</small></span>
-            <span class="rbar"><span style="width:${s2.max ? Math.round(s2.got / s2.max * 100) : 0}%"></span></span>
-          </button></li>`;
-        }).join('')}</ul>
       </section>`;
     app.querySelectorAll('[data-l]').forEach(el => el.onclick = () => sail(el.dataset.l));
     save();
