@@ -7,8 +7,8 @@
 <title>使える制度 — とわなにか</title>
 <script src="../sync.js"></script>
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#8a8271; --wood:#93704b; --wood-soft:#ece1d0; --sage:#74886d; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#5b7c99; --blue-soft:#dde6ee; --shadow:0 1px 2px rgba(43,41,36,.05),0 16px 40px rgba(43,41,36,.08); }
-  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a; --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#d98a72; --red-soft:#3a2620; --blue:#8fb0cc; --blue-soft:#222d37; --shadow:none; } }
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355; --wood:#85633f; --wood-soft:#ece1d0; --sage:#5f7358; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#5b7c99; --blue-soft:#dde6ee; --shadow:0 1px 2px rgba(43,41,36,.05),0 16px 40px rgba(43,41,36,.08); }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a; --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#d98a72; --red-soft:#3a2620; --blue:#8fb0cc; --blue-soft:#222d37; --shadow:none; } }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.6; font-size:16px; }
   main { max-width:480px; margin:0 auto; padding:24px 16px 64px; }
@@ -21,12 +21,12 @@
   .top { display:flex; align-items:flex-start; gap:10px; }
   .no { flex:none; width:28px; height:28px; border-radius:50%; background:var(--wood); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; font-size:14px; }
   .top .t { flex:1; }
-  .kind { display:inline-block; font-size:11px; border-radius:999px; padding:0 8px; margin-top:2px; }
+  .kind { display:inline-block; font-size:12px; border-radius:999px; padding:0 8px; margin-top:2px; }
   .k-save { background:var(--sage-soft); color:var(--sage); } .k-tax { background:var(--blue-soft); color:var(--blue); } .k-cash { background:var(--wood-soft); color:var(--wood); }
   .gain { margin:12px 0 4px; padding:10px 12px; border-radius:12px; background:var(--sage-soft); }
-  .gain small { display:block; font-size:12px; color:var(--muted); }
+  .gain small { display:block; font-size:13px; color:var(--muted); }
   .gain b { font-size:18px; }
-  .fit { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); margin:10px 0 0; }
+  .fit { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); margin:10px 0 0; }
   .fit .meter { flex:1; height:8px; border-radius:4px; background:var(--wood-soft); overflow:hidden; }
   .fit .meter i { display:block; height:100%; background:var(--sage); }
   ul.cond { margin:10px 0 0; padding:0; list-style:none; font-size:14px; }
@@ -37,16 +37,16 @@
   .todo b { color:var(--blue); }
   .alert { margin-top:10px; padding:10px 12px; border-radius:12px; background:var(--red-soft); font-size:14px; }
   .alert b { color:var(--red); }
-  .hosoku { margin-top:8px; font-size:12px; color:var(--muted); border-left:3px solid var(--border); padding-left:8px; }
+  .hosoku { margin-top:8px; font-size:13px; color:var(--muted); border-left:3px solid var(--border); padding-left:8px; }
   label.chk { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted); margin-top:10px; cursor:pointer; }
   .calc { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin-top:10px; font-size:14px; }
   .calc input { width:90px; font:inherit; padding:6px 8px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); }
   .sum { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
   .sum div { border-radius:12px; padding:8px 10px; text-align:center; }
-  .sum small { display:block; color:var(--muted); font-size:11px; }
+  .sum small { display:block; color:var(--muted); font-size:12px; }
   .sum b { font-size:20px; }
   .no-list { font-size:14px; margin:8px 0 0; padding-left:18px; color:var(--muted); }
-  .src { font-size:12px; color:var(--muted); }.support-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:16px 0}.support-tools input,.support-tools select,.calc select{min-width:0;min-height:42px;padding:8px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;font:inherit;font-size:14px}.card{border-radius:8px;box-shadow:none}.card details{margin-top:12px;font-size:14px}.card summary{cursor:pointer}.cond li::before{content:'・'!important;color:var(--muted)!important}[hidden]{display:none!important}
+  .src { font-size:13px; color:var(--muted); }.support-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:16px 0}.support-tools input,.support-tools select,.calc select{min-width:0;min-height:42px;padding:8px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;font:inherit;font-size:14px}.card{border-radius:8px;box-shadow:none}.card details{margin-top:12px;font-size:14px}.card summary{cursor:pointer}.cond li::before{content:'・'!important;color:var(--muted)!important}[hidden]{display:none!important}
 </style>
 </head>
 <body>

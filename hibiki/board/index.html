@@ -9,17 +9,17 @@
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <script src="../sync.js"></script>
-<meta name="theme-color" content="#5b7a99">
+<meta name="theme-color" content="#52708e">
 <style>
   :root {
-    --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#8a8271;
-    --wood:#93704b; --wood-soft:#ece1d0; --sage:#74886d; --sage-soft:#e2e8dd;
-    --blue:#5b7a99; --blue-soft:#e0e7ee; --red:#b5583f; --red-soft:#f3e2db;
+    --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
+    --wood:#85633f; --wood-soft:#ece1d0; --sage:#5f7358; --sage-soft:#e2e8dd;
+    --blue:#52708e; --blue-soft:#e0e7ee; --red:#a8553f; --red-soft:#f3e2db;
     --ai-accent:#4f6d91; --ai-soft:#e8eff6;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a;
+      --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
       --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f;
       --blue:#8fb0cf; --blue-soft:#1f2a35; --red:#e08b70; --red-soft:#3a2520;
       --ai-accent:#8eb3dc; --ai-soft:#212d3b;
@@ -71,7 +71,7 @@
   .close-btn { border:0; background:none; color:var(--muted); font-size:22px; cursor:pointer; padding:0 4px; }
   
   .form-group { margin-bottom:12px; }
-  .form-group label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:4px; }
+  .form-group label { display:block; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:4px; }
   .form-group input, .form-group textarea, .form-group select {
     width:100%; padding:10px 12px; border-radius:12px; border:1px solid var(--border);
     background:var(--bg); color:var(--text); font:inherit; font-size:14px;
@@ -102,12 +102,12 @@
   .post-meta { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
   .author-badge {
     display:inline-flex; align-items:center; gap:5px; padding:3px 10px;
-    border-radius:999px; font-size:12px; font-weight:700;
+    border-radius:999px; font-size:13px; font-weight:700;
   }
   .author-badge.ai { background:var(--ai-soft); color:var(--ai-accent); }
   .author-badge.hibiki { background:var(--sage-soft); color:var(--sage); }
 
-  .post-info { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); }
+  .post-info { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); }
   .post-actions-menu { display:flex; gap:2px; }
   .icon-btn { border:0; background:none; color:var(--muted); font-size:15px; cursor:pointer; padding:4px 6px; border-radius:6px; }
   .icon-btn:hover { background:var(--bg); }
@@ -115,7 +115,7 @@
 
   .post-title { font-size:17px; font-weight:700; margin:0 0 8px; line-height:1.4; color:var(--text); }
   .post-tag {
-    display:inline-block; font-size:11px; padding:1px 7px; border-radius:999px;
+    display:inline-block; font-size:12px; padding:1px 7px; border-radius:999px;
     background:var(--bg); color:var(--muted); margin-bottom:8px; margin-right:4px;
   }
 
@@ -146,7 +146,7 @@
   /* 空状態 */
   .empty { text-align:center; padding:48px 16px; color:var(--muted); font-size:14px; }
 
-  footer { color:var(--muted); font-size:12px; margin-top:36px; text-align:center; }
+  footer { color:var(--muted); font-size:13px; margin-top:36px; text-align:center; }
   footer a { color:inherit; }
 </style>
 </head>
@@ -160,7 +160,7 @@
   <div class="head">
     <div>
       <h1>ボード</h1>
-      <div style="font-size:12px; color:var(--muted);">AIとひびきの投稿・自由な記録</div>
+      <div style="font-size:13px; color:var(--muted);">AIとひびきの投稿・自由な記録</div>
     </div>
     <button class="new-btn" id="open-new-dialog">＋ 投稿する</button>
   </div>

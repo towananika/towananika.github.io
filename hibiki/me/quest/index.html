@@ -8,8 +8,8 @@
 <meta name="description" content="タップだけで進む人生の適性テスト。5つのステージ・20問で、ゆたかで満たされる未来のタイプと次の一歩を出す。">
 <script src="../../sync.js"></script>
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#8a8271; --wood:#93704b; --wood-soft:#ece1d0; --sage:#74886d; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#5b7c99; --blue-soft:#dde6ee; --shadow:0 1px 2px rgba(43,41,36,.05),0 16px 40px rgba(43,41,36,.08); }
-  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a; --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#d98a72; --red-soft:#3a2620; --blue:#8fb0cc; --blue-soft:#222d37; --shadow:none; } }
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355; --wood:#85633f; --wood-soft:#ece1d0; --sage:#5f7358; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#5b7c99; --blue-soft:#dde6ee; --shadow:0 1px 2px rgba(43,41,36,.05),0 16px 40px rgba(43,41,36,.08); }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a; --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#d98a72; --red-soft:#3a2620; --blue:#8fb0cc; --blue-soft:#222d37; --shadow:none; } }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.6; font-size:16px; }
   main { max-width:480px; margin:0 auto; padding:24px 16px 64px; }
@@ -18,7 +18,7 @@
   h1 { font-size:24px; margin:6px 0 4px; } h2 { font-size:17px; margin:0 0 8px; }
   .lead { color:var(--muted); font-size:14px; margin:0 0 14px; }
   .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:16px; box-shadow:var(--shadow); }
-  .note { color:var(--muted); font-size:12px; margin:8px 0 0; }
+  .note { color:var(--muted); font-size:13px; margin:8px 0 0; }
   button { font:inherit; cursor:pointer; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); padding:8px 16px; font-size:14px; }
   button.main { background:var(--wood); color:#fff; border-color:var(--wood); }
   button.link { border:0; background:none; color:var(--muted); font-size:13px; padding:4px 6px; text-decoration:underline; }
@@ -41,13 +41,13 @@
   @keyframes pulse { 0%,100% { box-shadow:0 0 0 0 rgba(147,112,75,.35); } 50% { box-shadow:0 0 0 6px rgba(147,112,75,0); } }
 
   /* play */
-  .stage { font-size:12px; color:var(--wood); font-weight:600; display:flex; justify-content:space-between; }
+  .stage { font-size:13px; color:var(--wood); font-weight:600; display:flex; justify-content:space-between; }
   .pips { display:flex; gap:4px; } .pips i { width:18px; height:5px; border-radius:3px; background:var(--wood-soft); } .pips i.on { background:var(--wood); }
   .qt { font-size:19px; font-weight:600; margin:10px 0 14px; line-height:1.5; }
   .opts { display:grid; gap:8px; }
   .opt { text-align:left; border-radius:14px; padding:12px 14px; font-size:15px; display:flex; gap:10px; align-items:center; transition:transform .12s, background .2s; }
   .opt:active { transform:scale(.98); }
-  .opt b { flex:none; width:24px; height:24px; border-radius:50%; background:var(--wood-soft); color:var(--wood); font-size:12px; display:flex; align-items:center; justify-content:center; }
+  .opt b { flex:none; width:24px; height:24px; border-radius:50%; background:var(--wood-soft); color:var(--wood); font-size:13px; display:flex; align-items:center; justify-content:center; }
   .opt.pick { background:var(--sage-soft); border-color:var(--sage); }
   .under { display:flex; justify-content:space-between; margin-top:8px; }
   .xp { position:fixed; left:50%; top:40%; transform:translate(-50%,0); font-weight:700; color:var(--sage); font-size:22px; pointer-events:none; animation:up .7s ease-out forwards; }
@@ -64,7 +64,7 @@
   /* result */
   .type { text-align:center; }
   .type .em { font-size:46px; line-height:1.2; }
-  .type small { color:var(--muted); font-size:12px; }
+  .type small { color:var(--muted); font-size:13px; }
   .type h2 { font-size:24px; margin:2px 0 6px; }
   .type p { font-size:14px; margin:0; text-align:left; }
   .bars { margin-top:12px; }
@@ -76,11 +76,11 @@
   .day { list-style:none; margin:0; padding:0; }
   .day li { display:grid; grid-template-columns:44px 1fr; gap:8px; padding:7px 0; border-top:1px solid var(--border); font-size:14px; }
   .day li:first-child { border-top:0; }
-  .day li b { color:var(--wood); font-size:12px; }
+  .day li b { color:var(--wood); font-size:13px; }
   .role { display:grid; grid-template-columns:1fr 44px; gap:2px 8px; align-items:center; font-size:13px; margin:7px 0; }
   .role .meter { grid-column:1 / -1; height:8px; }
   .role em { font-style:normal; text-align:right; font-weight:600; }
-  .role small { color:var(--muted); font-size:11px; }
+  .role small { color:var(--muted); font-size:12px; }
   .acts { list-style:none; margin:0; padding:0; }
   .acts li { display:flex; gap:10px; align-items:flex-start; padding:9px 0; border-top:1px solid var(--border); font-size:14px; }
   .acts li:first-child { border-top:0; }
@@ -88,7 +88,7 @@
   .acts li.ok span { color:var(--muted); text-decoration:line-through; }
   .acts li.ok button { background:var(--sage); border-color:var(--sage); color:#fff; }
   .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
-  .msg { font-size:12px; color:var(--sage); min-height:1em; margin:6px 0 0; }
+  .msg { font-size:13px; color:var(--sage); min-height:1em; margin:6px 0 0; }
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
 </style>
 </head>

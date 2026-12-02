@@ -7,12 +7,12 @@
 <title>IS-LMを動かす — とわなにか</title>
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <script src="../sync.js"></script>
-<meta name="theme-color" content="#5b7a99">
+<meta name="theme-color" content="#52708e">
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#8a8271;
-          --wood:#93704b; --sage:#74886d; --blue:#5b7a99; --blue-soft:#e0e7ee; --red:#b5583f; --glow:#e8b84d; }
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
+          --wood:#85633f; --sage:#5f7358; --blue:#52708e; --blue-soft:#e0e7ee; --red:#a8553f; --glow:#e8b84d; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a;
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
             --wood:#c99f74; --sage:#9db394; --blue:#8fb0cf; --blue-soft:#1f2a35; --red:#e08b70; --glow:#e8c068; }
   }
   * { box-sizing:border-box; }
@@ -39,7 +39,7 @@
   .who { display:flex; gap:10px; align-items:flex-start; }
   .av { flex:0 0 auto; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:700; background:var(--c); }
   .bub { background:var(--bg); border:1px solid var(--border); border-radius:4px 14px 14px 14px; padding:8px 12px; font-size:15px; flex:1; min-width:0; overflow-wrap:anywhere; }
-  .bub small { display:block; color:var(--c); font-weight:700; font-size:12px; }
+  .bub small { display:block; color:var(--c); font-weight:700; font-size:13px; }
   .ms { list-style:none; padding:0; margin:6px 0 0; }
   .ms li { display:flex; gap:8px; font-size:14px; padding:5px 0; border-bottom:1px solid var(--border); }
   .ms li:last-child { border:0; }
@@ -47,7 +47,7 @@
   .ms li.ok i { color:var(--sage); }
   .ms li.ok span { color:var(--muted); text-decoration:line-through; }
   .btn { all:unset; box-sizing:border-box; cursor:pointer; display:block; text-align:center; width:100%; padding:10px; border-radius:12px; border:1px solid var(--border); background:var(--surface); font-size:14px; margin-top:10px; color:var(--muted); }
-  .ax { fill:var(--muted); font-size:11px; } .gl { stroke:var(--border); }
+  .ax { fill:var(--muted); font-size:12px; } .gl { stroke:var(--border); }
 </style>
 </head>
 <body>

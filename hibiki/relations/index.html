@@ -9,12 +9,12 @@
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <script src="../sync.js"></script>
-<meta name="theme-color" content="#b5583f">
+<meta name="theme-color" content="#a8553f">
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#8a8271;
-          --wood:#93704b; --sage:#b5583f; --sage-soft:#f3e2db; --blue:#5b7a99; --red:#b5583f; }
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
+          --wood:#85633f; --sage:#a8553f; --sage-soft:#f3e2db; --blue:#52708e; --red:#a8553f; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a;
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
             --wood:#c99f74; --sage:#e08b70; --sage-soft:#3a2520; --blue:#8fb0cf; --red:#e08b70; }
   }
   * { box-sizing:border-box; }
@@ -37,11 +37,11 @@
   .h .ic { position:absolute; top:30px; width:28px; height:28px; stroke:var(--muted); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   .h.on { background:var(--sage-soft); } .h.on .ic { stroke:var(--sage); }
   .today .h.wide { grid-column:1 / -1; }
-  .h b { font-size:15px; } .h small { font-size:12px; color:var(--muted); }
+  .h b { font-size:15px; } .h small { font-size:13px; color:var(--muted); }
 
   .week { display:grid; gap:10px; }
   .wr { display:grid; grid-template-columns:56px repeat(7,1fr); align-items:center; gap:4px; font-size:13px; }
-  .wr.head span { text-align:center; font-size:11px; color:var(--muted); }
+  .wr.head span { text-align:center; font-size:12px; color:var(--muted); }
   .dot { width:20px; height:20px; border-radius:50%; margin:0 auto; background:var(--border); }
   .dot.on { background:var(--sage); }
 
@@ -50,19 +50,19 @@
   .g b { font-size:17px; font-variant-numeric:tabular-nums; }
   .people { display:grid; gap:8px; }
   .p { display:flex; align-items:center; gap:10px; background:var(--bg); border-radius:14px; padding:10px 12px; }
-  .p b { font-size:15px; } .p small { display:block; font-size:12px; color:var(--muted); }
+  .p b { font-size:15px; } .p small { display:block; font-size:13px; color:var(--muted); }
   .p .gap { margin-left:auto; text-align:right; font-variant-numeric:tabular-nums; }
   .p .gap.far { color:var(--sage); font-weight:700; }
   .p button, .add button { font:inherit; font-size:13px; border:0; border-radius:999px; padding:6px 12px; background:var(--sage); color:var(--surface); cursor:pointer; }
   .p .x { background:transparent; color:var(--muted); padding:6px; }
   .add { display:flex; gap:8px; margin-top:10px; }
   .add input { flex:1; min-width:0; font:inherit; font-size:15px; padding:8px 12px; border-radius:12px; border:1px solid var(--border); background:var(--bg); color:var(--text); }
-  .note { font-size:12px; color:var(--muted); margin:12px 0 0; }
-  footer { color:var(--muted); font-size:12px; margin-top:18px; text-align:center; }
+  .note { font-size:13px; color:var(--muted); margin:12px 0 0; }
+  footer { color:var(--muted); font-size:13px; margin-top:18px; text-align:center; }
   .practice { display:flex; gap:14px; align-items:center; text-decoration:none; color:var(--text); }
   .practice svg { width:30px; height:30px; flex:none; fill:none; stroke:var(--red); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   .practice b { display:block; font-size:16px; } .practice small { color:var(--muted); font-size:13px; }
-  .fe h3 { font-size:15px; margin:0 0 6px; } .fe small { color:var(--muted); font-size:12px; }
+  .fe h3 { font-size:15px; margin:0 0 6px; } .fe small { color:var(--muted); font-size:13px; }
   .fe ul { margin:6px 0 10px; padding-left:18px; font-size:14px; line-height:1.7; }
   .fe .now { border-left:3px solid var(--sage); padding:6px 10px; font-size:14px; line-height:1.7; margin:0; }
   .fe + .fe { border-top:1px solid var(--border); margin-top:12px; padding-top:12px; }
