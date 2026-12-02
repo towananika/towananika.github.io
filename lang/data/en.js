@@ -215,7 +215,48 @@
       ] },
       { id: 'w101', title: 'Writing 101：英語で書く', titleT: 'Writing 101: Writing in English', credits: 3, cat: 'req', soon: true },
       { id: 'a1p', title: '発音と聞き分け（r/l・b/v など）', titleT: 'Sounds: hear and say (r/l, b/v …)', credits: 3, cat: 'maj', soon: true },
-      { id: 'a1r', title: 'Core Reading I（物語）', titleT: 'Core Reading I: Stories', credits: 3, cat: 'gen', area: 'arts', core: true, soon: true }
+      // Core Reading I：A1 のオリジナルの短い物語（思い出に残る、小さな出来事。2026-12-02 ひびき「思い出になるようなコンテンツも」）
+      { id: 'a1r', title: 'Core Reading I（物語）', titleT: 'Core Reading I: Stories', credits: 3, cat: 'gen', area: 'arts', core: true, units: [
+        { id: 'cr1', title: '赤いかさ', titleT: 'The red umbrella', icon: '🌂', kind: 'read',
+          text: 'Ana lives in Seattle. It rains a lot there. Every morning, Ana walks to the bus stop with her red umbrella. One cold morning, it is 45°F and very wet. An old man stands at the stop. He has no umbrella, and his hat is wet. Ana gives him her umbrella. “Thank you,” he says with a smile. The next week, the old man is at the stop again. He has two umbrellas, a red one and a blue one. “The blue one is for you,” he says. “I like the red one. Can I keep it?” Ana laughs. Now they talk every morning at the bus stop.',
+          gloss: [
+            ['umbrella', 'かさ', 3, 'a thing you hold over your head in the rain'], ['wet', 'ぬれた', 3, 'covered with water'],
+            ['smile', '笑顔', 2, 'a happy look on your face'], ['keep', '持っておく', 2, 'to have something and not give it back'],
+            ['laughs', '笑う', 2, 'makes a happy sound because something is funny']
+          ],
+          qs: [
+            { q: 'Where does Ana live?', a: 'In Seattle', bad: ['In New York', 'In Seoul', 'In Tokyo'], star: 3 },
+            { q: 'Why is the old man’s hat wet?', a: 'He has no umbrella.', bad: ['He likes water.', 'He swims every day.', 'Ana gives him water.'], star: 3 },
+            { q: 'What does the man give Ana?', a: 'A blue umbrella', bad: ['A red umbrella', 'A hat', 'A bus ticket'], star: 2 },
+            { q: 'What happens every morning now?', a: 'They talk at the bus stop.', bad: ['They take a taxi.', 'They never meet.', 'They buy umbrellas.'], star: 2 }
+          ] },
+        { id: 'cr2', title: 'となりの画家', titleT: 'The painter next door', icon: '🎨', kind: 'read',
+          text: 'Leo is ten years old. His neighbor, Mrs. Park, is a painter. Every Saturday, she paints in her garden. She paints flowers, birds, and the sky. One Saturday, Leo watches her. “Can I try?” he asks. Mrs. Park gives him a brush and some paper. Leo paints a big yellow sun. It is not perfect, but it is happy. Mrs. Park puts his picture on her wall, next to her own paintings. “Every artist starts with one picture,” she says. Now Leo paints with her every Saturday.',
+          gloss: [
+            ['neighbor', '近所の人', 3, 'a person who lives next to you'], ['painter', '画家', 2, 'a person who makes pictures with paint'],
+            ['brush', '筆', 2, 'a tool with hair at the end, for painting'], ['perfect', '完ぺきな', 2, 'with no mistakes'],
+            ['artist', '芸術家', 3, 'a person who makes art'], ['wall', '壁', 2, 'the side of a room']
+          ],
+          qs: [
+            { q: 'Who is Mrs. Park?', a: 'Leo’s neighbor, a painter', bad: ['Leo’s teacher', 'Leo’s mother', 'A doctor'], star: 3 },
+            { q: 'What does Leo paint?', a: 'A big yellow sun', bad: ['A red bird', 'Blue flowers', 'Mrs. Park'], star: 3 },
+            { q: 'Where does Mrs. Park put Leo’s picture?', a: 'On her wall', bad: ['In the trash', 'In a museum', 'On the bus'], star: 2 },
+            { q: 'What does Mrs. Park say?', a: 'Every artist starts with one picture.', bad: ['Your picture is bad.', 'Please go home.', 'I do not like yellow.'], star: 2 }
+          ] },
+        { id: 'cr3', title: '本の中の手紙', titleT: 'The letter in the book', icon: '📚', kind: 'read',
+          text: 'Mina finds an old book at the library. It is a book of poems. Inside the book, there is a small letter. It says: “To the next reader: This book helped me on a sad day. I hope it helps you too. Please write your own letter and leave it here.” Mina reads the poems. They are short and beautiful. That night, Mina writes a letter: “To the next reader: I am new in this city, and I am a little lonely. This book is my first friend here.” She puts her letter in the book and takes it back to the library.',
+          gloss: [
+            ['library', '図書館', 3, 'a place where you can borrow books'], ['poems', '詩', 2, 'short pieces of writing with a special sound and feeling'],
+            ['reader', '読む人', 2, 'a person who reads'], ['hope', '願う', 2, 'to want something good to happen'],
+            ['leave', '置いていく', 2, 'to put something in a place and go away'], ['lonely', 'さびしい', 3, 'sad because you are alone']
+          ],
+          qs: [
+            { q: 'What does Mina find in the book?', a: 'A small letter', bad: ['Some money', 'A photo', 'A map'], star: 3 },
+            { q: 'What kind of book is it?', a: 'A book of poems', bad: ['A cookbook', 'A dictionary', 'A math book'], star: 3 },
+            { q: 'How does Mina feel in the new city?', a: 'A little lonely', bad: ['Very angry', 'Very busy', 'Bored'], star: 2 },
+            { q: 'What does Mina do at the end?', a: 'She writes a letter and puts it in the book.', bad: ['She keeps the book.', 'She throws the letter away.', 'She buys the book.'], star: 2 }
+          ] }
+      ] }
     ] },
     { id: 'S2', title: '1年 春学期', titleT: 'Freshman · Spring', cefr: 'A2', life: 'アメリカに行っても、日常の会話で困らない', lifeT: 'get by in everyday conversation in America', can: '仕事やお金の身近な話で、よく使う表現がわかる', canT: 'understand common phrases about work and money', subjects: [
       { id: 'a2v', title: '基礎語彙 II（仕事とお金）', titleT: 'Core vocabulary II (work and money)', credits: 3, cat: 'req', units: [
