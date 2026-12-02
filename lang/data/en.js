@@ -26,6 +26,12 @@
   // 3年 Junior Paper → 4年 卒業研究（Princeton）、AI チュートリアル（Oxford）。core: true は学位の必修（準備中の科目は条件から外す）。
   // 教養は4分野（area：arts 芸術と物語 / society 社会と経済 / science 科学と技術 / culture 文化と世界）。学士は各分野1科目（Harvard Gen Ed）
   dept: '英語学科', deptT: 'Department of English',
+  // 学校について（2026-12-02 ひびき：標語は「人をつなげる」こと。Lux et Nexus＝光とつながり）
+  about: { motto: 'Lux et Nexus', mottoJ: '光と、つながり', mottoJT: 'Light and connection',
+    vision: '言葉の光で、人と人がつながる世界。だれもが自分の力で、世界の人とつながれる未来。',
+    visionT: 'A world where the light of language connects people, and anyone can reach the world on their own.',
+    mission: 'とわな大学は、ゼロから2年で B2 に届く学びを通して、英語で考え、自分で判断し、世界の人とつながって働ける学び手を育てる。',
+    missionT: 'Towana University helps learners go from zero to B2 in two years, so they can think in English, judge for themselves, and connect and work with people around the world.' },
   degrees: [
     { id: 'aa', title: '準学士（英語）', titleT: 'Associate of Arts in English', after: 4, total: 60, req: 33, maj: 12, gen: 9, core: ['w101', 'a1r', 'b1ge', 'sp201'] },
     { id: 'ba', title: '学士（英語）', titleT: 'Bachelor of Arts in English', after: 8, total: 120, req: 60, maj: 30, gen: 18, core: ['w101', 'a1r', 'b1ge', 'sp201', 'c2w', 'g1'], areas: ['arts', 'society', 'science', 'culture'] }

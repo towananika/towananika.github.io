@@ -31,6 +31,11 @@
   function t(s, ...a) { const d = UI[uiLang()]; let r = (d && d[s]) || s; a.forEach((v, i) => { r = r.split('{' + i + '}').join(v); }); return r; }
   const nm = (x, f = 'title') => (uiLang() !== 'ja' && x[f + 'T']) || x[f];
   const pname = p => (uiLang() !== 'ja' && p.self) || p.name;
+  // 学校について：標語・ビジョン・ミッション（名門大学の「短い標語＋1文のミッション」の形。2026-12-02）
+  const aboutBox = p => p.about ? `<details class="rules about"><summary>${t('学校について')}</summary>
+      <p class="motto"><i>${esc(p.about.motto)}</i> · ${esc(nm(p.about, 'mottoJ'))}</p>
+      <p><b>${t('ビジョン')}</b><br>${esc(nm(p.about, 'vision'))}</p>
+      <p><b>${t('ミッション')}</b><br>${esc(nm(p.about, 'mission'))}</p></details>` : '';
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 保存できなくても遊べる */ }
     if (window.langSync) window.langSync.push(S);   // ログイン中はクラウドにも（sync.js）
@@ -608,6 +613,7 @@
           <li><b>${t('A2 以上 → 2年生')}</b><span>${t('B2 以上 → 3年生から')}</span></li>
         </ul>
         <p class="pledge">✋ <b>Language Pledge</b> · ${t('ここでは、学ぶ言語だけを使います。')}</p>
+        ${aboutBox(p)}
         <button class="go big" id="place">${t('テストを始める')}</button>
         <button class="back" id="year1">${t('テストなしで1年生から始める')}</button>
       </section>`;
@@ -1262,6 +1268,7 @@
         ${soonLine(l.subjects.filter(sj => sj.soon))}
         ${l.subjects.some(sj => sj.units) ? `<button class="mode testb" data-test="${esc(l.id)}"><b>${t('{0} 認定テスト', esc(l.cefr || l.id))}</b><span>${t('15問・80% で合格すると、この学期の科目を「認定」としてまとめて単位に（申請の 18 単位とは別）')}</span></button>` : ''}
       </details>`; }).join('')}</details>`;
+    h += aboutBox(p);
     return h;
   }
   function bindUni(p) {
