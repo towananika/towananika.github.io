@@ -310,3 +310,28 @@ main { max-width: 640px; margin: auto; padding: 16px 16px 120px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- 1画面に1つ（スマホ） ---------- */
+body.focus .top { display: none; }
+body.focus main { padding-top: 12px; padding-bottom: 16px; }
+.play { min-height: calc(100dvh - 28px); display: flex; flex-direction: column; }
+.play .qcard { flex: 1; display: flex; flex-direction: column; }
+.answer { margin-top: auto; padding-top: 12px; }
+.answer .opts, .answer .built { margin-top: 0; }
+.result .row { position: sticky; bottom: 0; padding: 12px 0 calc(8px + env(safe-area-inset-bottom)); background: var(--card); }
+.tip { text-align: left; margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--sea-soft); font-size: 14px; }
+.tip b { display: block; color: var(--sea); margin-bottom: 2px; }
+.where .back { width: 40px; height: 40px; padding: 0; font-size: 18px; }
+.wlv { flex: 1; min-width: 0; }
+.wlv p { margin: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wlv small { color: var(--muted); }
+.wlv .xpbar { margin: 4px 0 0; height: 8px; }
+.home { padding-bottom: 84px; }
+.mode.due { border-color: var(--lamp); }
+details.quests summary { font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; list-style: none; }
+details.quests summary::-webkit-details-marker { display: none; }
+.qdots { color: var(--lamp); letter-spacing: 2px; }
+details.quests ul { margin-top: 8px; }
+.unit.next { border-color: var(--lamp); box-shadow: 0 0 0 3px var(--lamp-soft), var(--shadow); }
+.cta { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--paper) 30%); z-index: 4; }
+.cta .go { display: block; max-width: 608px; margin: 0 auto; min-height: 56px; font-size: 19px; box-shadow: var(--shadow); }
