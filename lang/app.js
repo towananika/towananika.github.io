@@ -118,6 +118,17 @@
     return (vcache[lang] = list[0] || null);
   }
   const canSpeakNow = () => hasSynth && !!voiceFor(pack().tts);
+  // 声に出して言う：ブラウザの音声認識（Chrome・Safari など）。ない端末では出さない
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const canMic = () => !!SR;
+  function matchScore(target, said) {
+    const zh = pack().sep === '';
+    const toks = x => zh ? Array.from(String(x).replace(/[\s，。！？、,.!?]/g, '')) : String(x).toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(Boolean);
+    const a = toks(target), b = toks(said); if (!a.length) return 0;
+    const pool = b.slice(); let hit = 0;
+    a.forEach(w => { const i = pool.indexOf(w); if (i >= 0) { hit++; pool.splice(i, 1); } });
+    return hit / a.length;
+  }
   function speak(text) {
     if (!text) return;
     const v = hasSynth && voiceFor(pack().tts);
@@ -321,6 +332,9 @@
       return choice(it, 'rev', t('{0}をえらぶ', pname(p)), it.m, '', it.w, distract(it, 'w', 3));
     }
     if (it.kind === 's') {
+      // 一度見た文は、ときどき声に出して言う（話す練習）
+      if (!hard && canMic() && !(R && R.noSpeak) && stat(it).box >= 1 && Math.random() < 0.3)
+        return { it, type: 'speak', label: t('声に出して言う'), prompt: disp(p, it.s), say: it.say, sayBtn: true, hint: it.m, answer: it.s };
       const words = it.s.split(' '), voice = canSpeakNow();
       if (hard || (Math.random() < 0.5 && words.length <= 9)) {
         // 聞いてならべる（声がない端末だけ日本語を出す）
@@ -539,6 +553,8 @@
       body = `<div class="built ${q.type}" id="built" aria-live="polite"></div>
         <div class="chips ${q.type}" id="chips">${q.chips.map((c, i) => `<button class="chip" data-c="${i}">${esc(c)}</button>`).join('')}</div>
         <button class="go" id="check" disabled>${t('こたえる')}</button>`;
+    } else if (q.type === 'speak') {
+      body = `<p class="heard" id="heard" aria-live="polite"></p><button class="go big" id="mic">${t('🎤 話す')}</button><button class="back skipsp" id="skipSpeak">${t('今は話せない')}</button>`;
     } else if (q.type === 'find') {
       body = `<p class="sent">${q.words.map((w, i) => `<button class="word" data-w="${i}">${esc(w)}</button>`).join(' ')}</p>`;
     }
@@ -575,6 +591,28 @@
     };
     app.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(q.opts[+b.dataset.i] === q.answer, b));
     app.querySelectorAll('.word').forEach(b => b.onclick = () => answer(+b.dataset.w === q.answer, b));
+    if (q.type === 'speak') {
+      const mic = document.getElementById('mic'), heard = document.getElementById('heard');
+      const fallback = () => { R.noSpeak = true; R.qs[R.i] = makeQ(q.it); showQ(); };   // このラウンドは話す問題をやめる
+      document.getElementById('skipSpeak').onclick = fallback;
+      mic.onclick = () => {
+        if (R.done) return;
+        let rec; try { rec = new SR(); } catch (e) { return fallback(); }
+        rec.lang = pack().tts; rec.interimResults = false; rec.maxAlternatives = 3;
+        mic.disabled = true; heard.textContent = t('聞き取り中…');
+        const miss = () => { if (!R || R.done) return; mic.disabled = false; heard.textContent = t('聞き取れませんでした。もう一度どうぞ'); };
+        rec.onresult = e => {
+          const alts = Array.from(e.results[0] || []).map(a => a.transcript);
+          if (!alts.length) return miss();
+          const sc = Math.max(...alts.map(a => matchScore(q.answer, a)));
+          heard.textContent = t('聞こえた：') + alts[0];
+          answer(sc >= 0.7, mic);
+        };
+        rec.onerror = e => { if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) return fallback(); miss(); };
+        rec.onend = () => { if (R && !R.done && heard.textContent === t('聞き取り中…')) miss(); };
+        try { rec.start(); } catch (e) { miss(); }
+      };
+    }
     if (q.chips) {
       const built = document.getElementById('built'), check = document.getElementById('check');
       const joiner = q.type === 'tiles' ? '' : ' ';

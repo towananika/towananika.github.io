@@ -419,3 +419,8 @@ details.level.rec { border-color: var(--lamp); }
 .iex { font-size: 17px; color: var(--muted); font-style: italic; margin: 4px 0 0; max-width: 34ch; }
 .ibad { font-size: 16px; color: var(--muted); margin: 4px 0 0; }
 .ibad s { color: var(--ng); }
+
+/* 声に出して言う */
+.heard { min-height: 1.4em; text-align: center; color: var(--muted); margin: 0 0 8px; }
+#mic { width: 100%; }
+.skipsp { display: block; margin: 10px auto 0; }
