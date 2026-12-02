@@ -556,3 +556,5 @@ table.grades .ct { font-size: 12px; }
   .chart > .acct { grid-column: 2; grid-row: 4; margin-top: 0; }
 }
 .admit #year1 { border: 0; background: none; color: var(--muted); text-decoration: underline; font-weight: 600; }
+
+.pledge { margin: 0; font-size: 14px; color: var(--muted); }

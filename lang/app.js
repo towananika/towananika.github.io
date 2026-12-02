@@ -517,7 +517,13 @@
     if (o.gcr) o.gpa = o.gp / o.gcr;
     return o;
   }
-  const degreeMet = (d, e) => e.req >= d.req && e.maj >= d.maj && e.gen >= d.gen && e.total >= d.total;
+  // 学位の必修科目（コア）と教養の分野。準備中しかないものは条件から外す
+  const coreOf = (p, d) => (d.core || []).map(id => infoOf(p, id)).filter(x => x && !x.sj.soon);
+  const areasOf = (p, d) => (d.areas || []).filter(a => sjInfo(p).some(x => x.sj.area === a && !x.sj.soon));
+  const hasCr = (p, sj) => ['T', 'C'].includes(sjState(p, sj));
+  const areaDone = (p, a) => sjInfo(p).some(x => x.sj.area === a && hasCr(p, x.sj));
+  const degreeMet = (d, e, p = pack()) => e.req >= d.req && e.maj >= d.maj && e.gen >= d.gen && e.total >= d.total
+    && coreOf(p, d).every(x => hasCr(p, x.sj)) && areasOf(p, d).every(a => areaDone(p, a));
   function skillOfSj(sj) { const k = new Set((sj.units || []).map(u => u.kind)); return k.has('story') ? 'listen' : k.has('read') ? 'read' : k.has('spell') ? 'sent' : 'vocab'; }
   const weakOf = sk => Object.keys(sk || {}).filter(k => sk[k][1] && sk[k][0] / sk[k][1] < 0.8);
   // 受講申請のおすすめ6科目：必須が先（今の学期 → 前の学期の残り → 次の学期）、のこりを選択科目で。F は取り直しを先に。テストで弱い分野の科目を少し上に
@@ -526,7 +532,7 @@
     const r = regOf(p), cur = curSem(p), weak = weakOf(r.place);
     const score = x => {
       const d = semNo(x.l) - cur;
-      return (x.sj.cat === 'req' ? 100 : 50) - (d === 0 ? 0 : d < 0 ? 10 * -d - 5 : 30 * d) + (sjState(p, x.sj) === 'F' ? 20 : 0) + (weak.includes(skillOfSj(x.sj)) ? 8 : 0);
+      return (x.sj.cat === 'req' ? 100 : 50) + (x.sj.core ? 10 : 0) - (d === 0 ? 0 : d < 0 ? 10 * -d - 5 : 30 * d) + (sjState(p, x.sj) === 'F' ? 20 : 0) + (weak.includes(skillOfSj(x.sj)) ? 8 : 0);
     };
     return regChoices(p).sort((a, b) => score(b) - score(a)).slice(0, MAX_CR / 3).map(x => x.sj.id);
   }
@@ -542,8 +548,8 @@
     r.fails[n] = list.filter(id => !subjectDone(p, infoOf(p, id).sj));
     r.closed[n] = true; r.term = n + 1; r.deg = r.deg || {};
     const e = earned(p), aa = degOf(p, 'aa'), ba = degOf(p, 'ba'), got = [];
-    if (!r.deg.aa && !(r.xfer && r.xfer.entry) && n >= aa.after && degreeMet(aa, e)) { r.deg.aa = today(); got.push(aa); }
-    if (!r.deg.ba && n >= ba.after && r.xfer && r.xfer.ok && degreeMet(ba, e)) { r.deg.ba = today(); got.push(ba); }
+    if (!r.deg.aa && !(r.xfer && r.xfer.entry) && n >= aa.after && degreeMet(aa, e, p)) { r.deg.aa = today(); got.push(aa); }
+    if (!r.deg.ba && n >= ba.after && r.xfer && r.xfer.ok && degreeMet(ba, e, p)) { r.deg.ba = today(); got.push(ba); }
     S.openLv = S.openLv || {}; S.openLv[p.id] = 'S' + curSem(p);
     return { name, fails: r.fails[n].map(id => infoOf(p, id)), got, e };
   }
@@ -601,6 +607,7 @@
           <li><b>${t('語彙・文・読む・聞く')}</b><span>${t('音が出せるところで')}</span></li>
           <li><b>${t('A2 以上 → 2年生')}</b><span>${t('B2 以上 → 3年生から')}</span></li>
         </ul>
+        <p class="pledge">✋ <b>Language Pledge</b> · ${t('ここでは、学ぶ言語だけを使います。')}</p>
         <button class="go big" id="place">${t('テストを始める')}</button>
         <button class="back" id="year1">${t('テストなしで1年生から始める')}</button>
       </section>`;
@@ -620,7 +627,7 @@
         ${list.length ? `<p class="can">${t('1学期 18 単位（6科目）まで。おすすめの6科目を、必須科目から先に選んであります。ほかの科目も自由に受けられますが、単位外になります（記録は残ります）。')}</p>
         <p class="total" id="regCount"></p>
         ${bySem.map(([l, xs]) => `<h3 class="group">${esc(lvName(l))}</h3><div class="reglist">${xs.map(x => `<label class="regsj"><input type="checkbox" value="${esc(x.sj.id)}" ${picked.has(x.sj.id) ? 'checked' : ''}>
-          <span class="rs"><span class="code">${esc(x.code)}</span> <b>${esc(nm(x.sj))}</b><span class="tags">${catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}${rec.includes(x.sj.id) ? `<span class="tag rec">${t('おすすめ')}</span>` : ''}${sjState(p, x.sj) === 'F' ? '<span class="tag f">F</span>' : ''}</span></span>
+          <span class="rs"><span class="code">${esc(x.code)}</span> <b>${esc(nm(x.sj))}</b><span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}${rec.includes(x.sj.id) ? `<span class="tag rec">${t('おすすめ')}</span>` : ''}${sjState(p, x.sj) === 'F' ? '<span class="tag f">F</span>' : ''}</span></span>
           <span class="cr">${t('{0} 単位', x.sj.credits)}</span></label>`).join('')}</div>`).join('')}
         <div class="cta"><button class="go big" id="doReg">${t('この科目で申請する')}</button></div>`
         : `<p class="can">${t('いま申請できる科目がありません（受かったか、準備中です）。次の学期へ進めます。')}</p><div class="cta"><button class="go big" id="skipTerm">${t('次の学期へ')}</button></div>`}
@@ -1181,7 +1188,7 @@
     const got = r.deg && r.deg[d.id], any = d.total - d.req - d.maj - d.gen;
     const row = (label, have, need) => `<tr class="${have >= need ? 'got' : ''}"><th>${label}</th><td>${Math.min(have, need)} / ${need}</td><td><span class="meter"><i style="width:${Math.min(100, Math.round(have / need * 100))}%"></i></span></td></tr>`;
     return `<div class="degree ${got ? 'got' : ''}"><p><b>${got ? '🎓 ' : ''}${esc(nm(d))}</b> <small>${got ? t('{0} 取得', got) : t('{0} 単位', d.total)}</small></p>
-      <table class="tr">${row(t('専攻必須'), e.req, d.req)}${row(t('専攻選択'), e.maj, d.maj)}${row(t('教養'), e.gen, d.gen)}${any ? row(t('どの分野でも'), Math.max(0, e.total - Math.min(e.req, d.req) - Math.min(e.maj, d.maj) - Math.min(e.gen, d.gen)), any) : ''}${row(t('合計'), e.total, d.total)}</table></div>`;
+      <table class="tr">${coreOf(p, d).length ? row(t('コア科目'), coreOf(p, d).filter(x => hasCr(p, x.sj)).length, coreOf(p, d).length) : ''}${areasOf(p, d).length ? row(t('教養の分野'), areasOf(p, d).filter(a => areaDone(p, a)).length, areasOf(p, d).length) : ''}${row(t('専攻必須'), e.req, d.req)}${row(t('専攻選択'), e.maj, d.maj)}${row(t('教養'), e.gen, d.gen)}${any ? row(t('どの分野でも'), Math.max(0, e.total - Math.min(e.req, d.req) - Math.min(e.maj, d.maj) - Math.min(e.gen, d.gen)), any) : ''}${row(t('合計'), e.total, d.total)}</table></div>`;
   }
   function transcript() {
     focus(false);
@@ -1214,7 +1221,7 @@
     const st = sjState(p, x.sj), L = letterOf(p, x.sj);
     const stTag = { T: t('認定'), C: t('単位') + (L ? ' ' + L[1] : ''), IP: t('申請中'), A: t('単位外') + (L ? ' ' + L[1] : ''), F: 'F' }[st] || '';
     if (!full) return `<h3 class="subj"><span class="code">${esc(x.code)}</span> ${esc(nm(x.sj))}${stTag && st !== 'IP' ? `<span class="tags"><span class="cr st-${st}">${stTag}</span></span>` : ''}</h3>`;
-    return `<h3 class="subj"><span class="code">${esc(x.code)}</span> ${esc(nm(x.sj))}<span class="tags">${catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}${x.l.cefr ? `<span class="tag cefr">${esc(x.l.cefr)}</span>` : ''}<span class="cr st-${st || 'no'}">${t('{0} 単位', x.sj.credits)}${stTag ? ' · ' + stTag : ''}</span></span></h3>`;
+    return `<h3 class="subj"><span class="code">${esc(x.code)}</span> ${esc(nm(x.sj))}<span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}${x.l.cefr ? `<span class="tag cefr">${esc(x.l.cefr)}</span>` : ''}<span class="cr st-${st || 'no'}">${t('{0} 単位', x.sj.credits)}${stTag ? ' · ' + stTag : ''}</span></span></h3>`;
   }
   function uniSide(p) {
     const r = regOf(p), e = earned(p), aa = degOf(p, 'aa'), ba = degOf(p, 'ba');

@@ -22,10 +22,13 @@
   // 英語学科（Department of English）。アメリカ式：秋・春の2学期、1学期 18 単位まで申請（2026-12-02 ひびき）
   // 科目の cat：req 専攻必須 / maj 専攻選択 / gen 教養。hard：Honors（むずかしい専攻科目）
   // 準学士（2年）60、学士（4年）120。数字は分野ごとの最低単位、any はどの分野でもよい分
+  // 名門大学を参考に（2026-12-02）：1年に全員 Writing 101（Harvard・Stanford）、コア読書 I→II（Columbia Core）、Speaking & Presenting 201（Stanford PWR 2）、
+  // 3年 Junior Paper → 4年 卒業研究（Princeton）、AI チュートリアル（Oxford）。core: true は学位の必修（準備中の科目は条件から外す）。
+  // 教養は4分野（area：arts 芸術と物語 / society 社会と経済 / science 科学と技術 / culture 文化と世界）。学士は各分野1科目（Harvard Gen Ed）
   dept: '英語学科', deptT: 'Department of English',
   degrees: [
-    { id: 'aa', title: '準学士（英語）', titleT: 'Associate of Arts in English', after: 4, total: 60, req: 33, maj: 12, gen: 9 },
-    { id: 'ba', title: '学士（英語）', titleT: 'Bachelor of Arts in English', after: 8, total: 120, req: 60, maj: 30, gen: 18 }
+    { id: 'aa', title: '準学士（英語）', titleT: 'Associate of Arts in English', after: 4, total: 60, req: 33, maj: 12, gen: 9, core: ['w101', 'a1r', 'b1ge', 'sp201'] },
+    { id: 'ba', title: '学士（英語）', titleT: 'Bachelor of Arts in English', after: 8, total: 120, req: 60, maj: 30, gen: 18, core: ['w101', 'a1r', 'b1ge', 'sp201', 'c2w', 'g1'], areas: ['arts', 'society', 'science', 'culture'] }
   ],
   levels: [
     { id: 'S1', title: '1年 秋学期', titleT: 'Freshman · Fall', cefr: 'A1', life: '旅行のあいさつ・買い物ができる', lifeT: 'greet people and shop when you travel', can: '身のまわりのものや、ごく簡単な文がわかる', canT: 'understand everyday things and very simple sentences', subjects: [
@@ -130,8 +133,9 @@
             { q: 'How does Mina feel at the end?', a: 'Her head hurts.', bad: ['She is very happy.', 'She is cold.', 'She is not hungry.'], star: 3 }
           ] }
       ] },
-      { id: 'a1p', title: '発音とフォニックス', titleT: 'Pronunciation and phonics', credits: 3, cat: 'req', soon: true },
-      { id: 'a1r', title: '教養の読み物 I（世界の暮らし）', titleT: 'Reading for life I (daily life around the world)', credits: 3, cat: 'gen', soon: true }
+      { id: 'w101', title: 'Writing 101：英語で書く', titleT: 'Writing 101: Writing in English', credits: 3, cat: 'req', soon: true },
+      { id: 'a1p', title: '発音と聞き分け（r/l・b/v など）', titleT: 'Sounds: hear and say (r/l, b/v …)', credits: 3, cat: 'maj', soon: true },
+      { id: 'a1r', title: 'Core Reading I（物語）', titleT: 'Core Reading I: Stories', credits: 3, cat: 'gen', area: 'arts', core: true, soon: true }
     ] },
     { id: 'S2', title: '1年 春学期', titleT: 'Freshman · Spring', cefr: 'A2', life: 'アメリカに行っても、日常の会話で困らない', lifeT: 'get by in everyday conversation in America', can: '仕事やお金の身近な話で、よく使う表現がわかる', canT: 'understand common phrases about work and money', subjects: [
       { id: 'a2v', title: '基礎語彙 II（仕事とお金）', titleT: 'Core vocabulary II (work and money)', credits: 3, cat: 'req', units: [
@@ -225,7 +229,7 @@
             { q: 'Who calls Mina at the end?', a: 'Her new boss', bad: ['Jake', 'The doctor', 'Her mother'], star: 2 }
           ] }
       ] },
-      { id: 'a2life', title: '生活英語（体・病院・薬局）', titleT: 'Everyday English: body, clinic, pharmacy', credits: 3, cat: 'gen', units: [
+      { id: 'a2life', title: '生活英語（体・病院・薬局）', titleT: 'Everyday English: body, clinic, pharmacy', credits: 3, cat: 'gen', area: 'culture', units: [
         { id: 'body', title: '体', titleT: 'The body', icon: '🖐️', kind: 'vocab',
           words: [
             ['eye', '目', 3, '👁️', 'the part of your body you see with'], ['ear', '耳', 3, '👂', 'the part of your body you hear with'],
@@ -253,7 +257,7 @@
             { s: 'Take this medicine twice a day.', m: 'この薬を1日2回飲んで。', blank: 'medicine', opts: ['medicine', 'doctor', 'hospital', 'pain'], star: 3 }
           ] }
       ] },
-      { id: 'a2r', title: '教養の読み物 II（アメリカの文化と歴史）', titleT: 'Reading for life II (American culture and history)', credits: 3, cat: 'gen', soon: true }
+      { id: 'a2r', title: '教養：アメリカの文化と歴史', titleT: 'Gen ed: American culture and history', credits: 3, cat: 'gen', area: 'culture', soon: true }
     ] },
     { id: 'S3', title: '2年 秋学期', titleT: 'Sophomore · Fall', cefr: 'B1', life: '英語の国で暮らせる（仕事はまだ少し大変）', lifeT: 'live in an English-speaking country (work is still a bit hard)', can: '仕事のメールや会議、市場の話の要点がわかる', canT: 'get the main points of work emails, meetings and market talk', subjects: [
       { id: 'b1v', title: 'ビジネス英語', titleT: 'Business English', credits: 3, cat: 'req', units: [
@@ -309,7 +313,7 @@
           ] }
       ] },
       { id: 'b1g', title: '中級文法', titleT: 'Intermediate grammar', credits: 3, cat: 'req', soon: true },
-      { id: 'b1ge', title: '教養英語 I（文化・科学・社会）', titleT: 'General studies in English I (culture, science, society)', credits: 3, cat: 'gen', units: [
+      { id: 'b1ge', title: 'Core Reading II（社会と考え）', titleT: 'Core Reading II: Society and ideas', credits: 3, cat: 'gen', area: 'society', core: true, units: [
         { id: 'ge1', title: '文化：アメリカのチップ', titleT: 'Culture: tipping in America', icon: '🍽️', kind: 'read',
           text: 'In the United States, people usually leave a tip when they eat at a restaurant. A tip is extra money for the server, often 15 to 20 percent of the bill. Many servers earn a low hourly wage, so tips are an important part of their income. Tipping is also common for taxi drivers and hair stylists. However, you do not usually tip at a fast-food restaurant, where you order at the counter. Visitors from countries without tipping often find this custom confusing at first.',
           gloss: [
@@ -350,7 +354,8 @@
             { q: 'What is the hybrid model in the text?', a: 'Three days in the office and two at home', bad: ['Five days at home', 'Five days in the office', 'One day in the office and four at home'], star: 2 }
           ] }
       ] },
-      { id: 'b1w', title: 'ライティング I（メール）', titleT: 'Writing I (email)', credits: 3, cat: 'req', soon: true }
+      { id: 'b1w', title: 'Writing 102：メールと短い意見文', titleT: 'Writing 102: Emails and short opinions', credits: 3, cat: 'req', soon: true },
+      { id: 'sp201', title: 'Speaking & Presenting 201：調べて話す', titleT: 'Speaking & Presenting 201', credits: 3, cat: 'req', core: true, soon: true }
     ] },
     { id: 'S4', title: '2年 春学期', titleT: 'Sophomore · Spring', cefr: 'B2', goal: true, life: '英語で働ける', lifeT: 'work in English', can: '経済ニュースや投資の話を、細かいところまで理解できる', canT: 'understand economic news and investing talk in detail', subjects: [
       { id: 'b2v', title: '金融英語', titleT: 'Financial English', credits: 3, cat: 'maj', units: [
@@ -525,7 +530,8 @@
             { s: 'Demand fell. Therefore, the company cut production.', m: '需要が減った。だから会社は生産を減らした。', blank: 'Therefore', opts: ['Therefore', 'However', 'Although', 'Instead'], star: 3 },
             { s: 'We should not sell now. Instead, we should wait.', m: '今は売らずに、代わりに待つべきだ。', blank: 'Instead', opts: ['Instead', 'Moreover', 'Overall', 'Although'], star: 2 }
           ] }
-      ] }
+      ] },
+      { id: 'nd210', title: 'Numbers & Data in English：数字とグラフを英語で読む', titleT: 'Numbers & Data in English', credits: 3, cat: 'maj', soon: true }
     ] },
     { id: 'S5', title: '3年 秋学期', titleT: 'Junior · Fall', cefr: 'C1', extra: true, life: '英語で大学の勉強ができる', lifeT: 'study at university in English', can: '専門的な記事や議論を、英語のまま深く理解できる', canT: 'understand specialist articles and debates deeply, in English', subjects: [
       { id: 'c1a', title: 'アカデミック語彙', titleT: 'Academic vocabulary', credits: 3, cat: 'req', soon: true },
@@ -538,7 +544,7 @@
     { id: 'S6', title: '3年 春学期', titleT: 'Junior · Spring', cefr: 'C2', extra: true, life: '専門家として英語を使える', lifeT: 'use English as a professional', can: 'どんな話題でも、ほぼ母語のように正確にわかり、細かいニュアンスも伝えられる', canT: 'understand almost anything precisely and express fine nuances', subjects: [
       { id: 'c2f', title: '専門語彙（金融）', titleT: 'Specialist vocabulary (finance)', credits: 3, cat: 'maj', soon: true },
       { id: 'c2b', title: '原書講読', titleT: 'Reading original texts', credits: 3, cat: 'maj', hard: true, soon: true },
-      { id: 'c2w', title: '論述（エッセイ）', titleT: 'Essay writing', credits: 3, cat: 'req', hard: true, soon: true },
+      { id: 'c2w', title: 'Junior Paper：短い調べ書き', titleT: 'Junior Paper: a short research paper', credits: 3, cat: 'req', hard: true, core: true, soon: true },
       { id: 'c2i', title: '通訳・翻訳入門', titleT: 'Intro to interpreting and translation', credits: 3, cat: 'maj', hard: true, soon: true },
       { id: 'c2n', title: 'ニュアンスと言い回し', titleT: 'Nuance and phrasing', credits: 3, cat: 'maj', soon: true },
       { id: 'c2p', title: 'プレゼンテーション', titleT: 'Presentations', credits: 3, cat: 'req', hard: true, soon: true }
@@ -548,14 +554,15 @@
       { id: 'm2', title: 'IR・決算説明会の英語', titleT: 'English for IR and earnings calls', credits: 3, cat: 'maj', hard: true, soon: true },
       { id: 'm3', title: '金融英語演習', titleT: 'Financial English practice', credits: 3, cat: 'maj', soon: true },
       { id: 'm4', title: 'ゼミ I', titleT: 'Seminar I', credits: 3, cat: 'req', soon: true },
-      { id: 'm5', title: '教養：いろいろな地域の英語（イギリス・オーストラリア・アメリカの地方）', titleT: 'General studies: Englishes around the world (UK, Australia, US regions)', credits: 3, cat: 'gen', soon: true },
-      { id: 'm6', title: '教養：心理学の英語', titleT: 'Gen ed: psychology in English', credits: 3, cat: 'gen', soon: true }
+      { id: 'm5', title: '教養：いろいろな地域の英語（イギリス・オーストラリア・アメリカの地方）', titleT: 'General studies: Englishes around the world (UK, Australia, US regions)', credits: 3, cat: 'gen', area: 'culture', soon: true },
+      { id: 'm6', title: '教養：心理学の英語', titleT: 'Gen ed: psychology in English', credits: 3, cat: 'gen', area: 'science', soon: true },
+      { id: 'tut', title: 'AI チュートリアル（毎週の作文と話し合い）', titleT: 'AI tutorial (weekly essay and talk)', credits: 3, cat: 'maj', hard: true, soon: true }
     ] },
     { id: 'S8', title: '4年 春学期', titleT: 'Senior · Spring', track: '専門', can: '英語で調べ、まとめ、発表できる（卒業研究）', canT: 'research, summarize and present in English (graduation project)', subjects: [
-      { id: 'g1', title: '卒業研究（英文レポート）', titleT: 'Graduation project (English report)', credits: 6, cat: 'req', hard: true, soon: true },
+      { id: 'g1', title: '卒業研究（英文レポート）', titleT: 'Senior thesis (English report)', credits: 6, cat: 'req', hard: true, core: true, soon: true },
       { id: 'g2', title: 'ゼミ II', titleT: 'Seminar II', credits: 3, cat: 'req', soon: true },
-      { id: 'g3', title: '教養：科学と技術の英語', titleT: 'Gen ed: science and technology in English', credits: 3, cat: 'gen', soon: true },
-      { id: 'g4', title: '教養：アメリカの社会と政治', titleT: 'Gen ed: American society and politics', credits: 3, cat: 'gen', soon: true },
+      { id: 'g3', title: '教養：科学と技術の英語', titleT: 'Gen ed: science and technology in English', credits: 3, cat: 'gen', area: 'science', soon: true },
+      { id: 'g4', title: '教養：アメリカの社会と政治', titleT: 'Gen ed: American society and politics', credits: 3, cat: 'gen', area: 'society', soon: true },
       { id: 'g5', title: '専攻選択：英語の歴史', titleT: 'Major elective: history of English', credits: 3, cat: 'maj', soon: true }
     ] }
   ]
