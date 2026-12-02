@@ -303,9 +303,9 @@
       else { cash = 0.1; mid = 0; lng = 0.9; }
       var btc = Math.min(t[2], lng), stock = mid / 2 + (lng - btc) * t[0], bond = mid / 2 + (lng - btc) * (1 - t[0]);
       var single = stock * t[1], index = stock - single;
-      var R = [["預金・積立・定期", cash, "var(--blue)", "生活費6か月と3年以内に使うお金"], ["債券ETF・定期", bond, "var(--sage)", "株が下がる時のクッション"],
-               ["株のインデックス", index, "var(--wood)", "S&P500か世界株。ここが中心"], ["個別株（強い買い3社）", single, "var(--red)", "株のうち" + Math.round(t[1] * 100) + "%まで"],
-               ["ビットコイン", btc, "#c9a227", "全体の5%まで"]].filter(function (x) { return x[1] > 0.0005; });
+      var R = [["預金・積立・定期", cash, "var(--blue)", "生活費6か月と3年以内に使うお金"], ["債券ETF（BND）", bond, "var(--sage)", "株が下がる時のクッション。米国の債券まるごと"],
+               ["株のインデックス（VOO）", index, "var(--wood)", "S&P500の500社まるごと。手数料 年0.03%。ここが中心"], ["個別株（強い買い3社）", single, "var(--red)", "株のうち" + Math.round(t[1] * 100) + "%まで"],
+               ["ビットコイン", btc, "#c9a227", "全体の5%まで。自動注文がまだなら、その分はVOOへ"]].filter(function (x) { return x[1] > 0.0005; });
       $("pfbar").innerHTML = R.map(function (x) { return '<i style="width:' + x[1] * 100 + '%;background:' + x[2] + '"></i>'; }).join("");
       $("pflist").innerHTML = R.map(function (x) {
         return '<div class="pf"><i style="background:' + x[2] + '"></i><span>' + x[0] + '</span><span class="p">' + Math.round(x[1] * 100) + '%</span><span class="w">' + (has ? "₩" + man(x[1] * total) : "") + '</span><small>' + x[3] + '</small></div>';
