@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="ソウル・京畿道・仁川の66地域を、距離のわりの安さ・人の元気・自分の感じでくらべる地図。"><title>首都圏の暮らしマップ</title><script>window.HB_PUBLIC=true</script><script src="../sync.js"></script><script src="area-data.js"></script><style>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="ソウル・京畿道・仁川の66地域を、距離のわりの安さ・人の元気・財政の豊かさ・自分の感じでくらべる地図。"><title>首都圏の暮らしマップ</title><script>window.HB_PUBLIC=true</script><script src="../sync.js"></script><script src="area-data.js"></script><script src="area-fin.js"></script><style>
 :root{--bg:#f7f8f6;--ink:#28312b;--muted:#6b766f;--gray:#d3d8d4;--card:#fff;--line:#d7e0da;--soft:#eef4ef;--map:#eef1ed;--on:#4e9068}
 @media(prefers-color-scheme:dark){:root{--bg:#1b1f1c;--ink:#e6ece7;--muted:#a3ada6;--gray:#4a524c;--card:#252a26;--line:#38403a;--soft:#243028;--map:#222824}}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:var(--bg)}
@@ -19,7 +19,7 @@ header{display:flex;align-items:center;gap:9px;min-height:35px}header a{font-siz
 details{font-size:13px;color:var(--muted);margin-top:12px}summary{cursor:pointer}a{color:var(--on)}ul.src{padding-left:1.2em}
 </style></head><body><main>
 <header><a href="./" aria-label="戻る">‹</a><h1>首都圏の暮らしマップ</h1><span class="sub">66地域</span></header>
-<section class="card how"><h2>使い方</h2><ol class="steps"><li><b>下の「おすすめ5」を見る</b>。ソウルから遠さのわりに安くて、人が増えている所です。</li><li><b>気になる所に行ってみる</b>。日当たり・人の元気・夜の明るさを見る。</li><li><b>地図でその地域をタップして、感じを3段階でつける</b>。おすすめの順位があなた向けに変わります。</li></ol></section>
+<section class="card how"><h2>使い方</h2><ol class="steps"><li><b>下の「おすすめ5」を見る</b>。ソウルから遠さのわりに安くて、人が増えていて、役所のお金に余裕がある所です。</li><li><b>気になる所に行ってみる</b>。日当たり・人の元気・夜の明るさを見る。</li><li><b>地図でその地域をタップして、感じを3段階でつける</b>。おすすめの順位があなた向けに変わります。</li></ol></section>
 <section class="card"><h2>おすすめ5</h2><ol class="rank" id="rank"></ol><p class="note">名前を押すと、くわしい数字と「感じ」をつける所が出ます。</p></section>
 <h2 class="maph">地図で見る</h2><p class="note">上のボタンで色の意味が変わります。緑ほどよい。</p><div class="tabs" id="tabs"></div>
 <p class="why" id="why"></p>
@@ -28,14 +28,20 @@ details{font-size:13px;color:var(--muted);margin-top:12px}summary{cursor:pointer
 <div class="labels"><span id="lo"></span><span>灰色：データなし</span><span id="hi"></span></div>
 <section class="card" id="detail"><h2>地域をタップ</h2><p class="note">数字と、行って感じたこと（日当たり・人の元気・夜の明るさ）を合わせて見ます。</p></section>
 <section class="card"><h2>☀️ 日当たりは自分の目で</h2><p class="note">日当たりは同じ区の中でも建物ごとに大きく違うので、地域の数字では出せません。見に行くときはここを見ます（一般的な目安）。</p><ul class="rank"><li>窓が南向きか（南東・南西もよい）</li><li>前の建物・山との間があいているか（低い階ほど影に入りやすい）</li><li>山や丘の北側の斜面、谷の底は暗くなりやすい</li><li>冬の昼（11〜14時）に行って、部屋に日が入るか見る</li><li>夜に歩いて、街灯・お店の明かり・人通りを見る</li></ul></section>
+<section class="card"><h2>💰 財政の豊かさの見方</h2><ul class="rank"><li><b>財政自立度</b>＝役所の予算のうち、自分の税と収入でまかなえる割合。高いほど、国や市にたよらず自分で決めた支援ができます。</li><li><b>ソウル・京畿・仁川は別々にくらべます</b>。ソウルの区は会社の税が市に入り、市が豊かな区から苦しい区へお金を回すので、区どうしの差は数字ほど暮らしの差になりません。京畿道の市は会社の税が市に入るので、大きな会社がある市ほど豊かです。</li><li><b>これから</b>：半導体の好調（龍仁・華城・平沢・利川・水原）や大きな開発（龍山・聖水・果川）は上がりそう、工場が出ていった所や下がり続けている所は下がりそう、としています。</li></ul></section>
+<section class="card"><h2>🧑‍💼 30代前半・ひとり暮らしの支援</h2><ul class="rank"><li><b>どこに住んでも</b>：国の若者家賃支援（34歳まで、月20万ウォンまで最長24か月）、若者の積立口座、伝貰の低金利ローンは住む場所に関係なく使えます。</li><li><b>ソウル</b>：市の若者家賃支援は<b>39歳まで</b>（月20万ウォン×12か月、2026年は1万5千人）。35歳以降も使えるのが強み。若者向け賃貸住宅（若者安心住宅）も多い。</li><li><b>京畿道</b>：39歳までの海外大学研修・進路さがし支援（1人最大500万ウォン）、中小企業で働く若者の福祉ポイントなど。働く会社の大きさで使えるかが変わる。有名な若者基本所得は24歳だけ。</li><li>区・市ごとの上乗せ（引っ越し費用など）は地域で違うので、住む候補が決まったらその区・市の若者ページで確かめる。</li></ul></section>
 <details><summary>数字の根拠と計算のしかた</summary>
 <ul class="src">
 <li><b>値段</b>：84㎡（よくある3LDK）アパートの2026年1〜11月の売買の平均。国土交通部の実取引を集計した表（<a href="https://dejangapt.co.kr/price-map/" target="_blank" rel="noopener">大将アパート・全国平均売買価格地図</a>、元データは <a href="https://rt.molit.go.kr/" target="_blank" rel="noopener">国土交通部 実取引価格</a>）。区がある市は区の取引数で重みづけ。仁川の区は表にないため、<a href="https://realestate.mjyruncoco.com/province/incheon" target="_blank" rel="noopener">実取引の月平均（広さ混合）</a>×仁川全体の比率で推定（「推定」と表示）。</li>
 <li><b>車の時間</b>：ソウル市庁から各区・市・郡の役所まで、道路地図（OpenStreetMap／OSRM）で計算。<b>渋滞なし</b>の時間なので、朝夕は1.5〜2倍くらいを見込む。</li>
 <li><b>距離のわりの安さ（コスパ）</b>：66地域の「値段」と「車の時間」から、近さに見合う標準の値段の線を引いた（車で10分遠くなるごとに約26%安くなる）。その線より何%安いか高いか。</li>
 <li><b>人の元気</b>：<a href="https://jumin.mois.go.kr/" target="_blank" rel="noopener">行政安全部 住民登録人口統計</a>の2021年10月→2026年10月の人口の増え方と、2026年10月の平均年齢。人が増えていて、若いほど高い。</li>
-<li><b>おすすめ</b>：コスパと人の元気を5段階にして平均。あなたが感じをつけた地域は、その点（日当たり・人の元気・明るさ）も同じ重さで入る。</li>
-</ul><p>2026年12月1日に集計。地域の平均なので、同じ区の中の差（駅の近く・坂・建物の向き）は出ません。</p></details>
+<li><b>財政自立度（ソウル）</b>：ソウル市が市議会に出した25区の値（2019〜2024年）。報道：<a href="https://www.newswhoplus.com/news/articleView.html?idxno=12122" target="_blank" rel="noopener">2019〜2023年の表</a>、<a href="https://go.seoul.co.kr/news/newsView.php?id=20250304500021" target="_blank" rel="noopener">2024年</a>。</li>
+<li><b>財政自立度（京畿・仁川）</b>：行政安全部「地方財政365」の当初予算の値（2014年の計算改編より前の方式、2025年）を分析した京畿日報の連載（<a href="https://www.kyeonggi.com/article/20260209580562" target="_blank" rel="noopener">京畿の財政成績表</a>・<a href="https://www.kyeonggi.com/article/20260209580644" target="_blank" rel="noopener">仁川の財政成績表</a>、2026年2〜3月）。この方式はふつうの公表値より高めに出るので、グループの中の順位で見る。「約」は記事の幅からの目安。光明は数字が見つからず、東豆川は<a href="https://biz.heraldcorp.com/article/10476856" target="_blank" rel="noopener">京畿道の公表</a>で最下位。政府の統計サイトが海外から開けず、66地域を同じ表でそろえられなかった。</li>
+<li><b>これから</b>：ソウルは5年の変化と開発、京畿・仁川は連載の30年の流れと会社の計画から。龍仁の税の見込みは<a href="https://www.heraldk.com/article/2026012916025913204" target="_blank" rel="noopener">市の推計</a>。上がりそうは＋0.5段、下がりそうは−0.5段。</li>
+<li><b>支援</b>：<a href="https://mediahub.seoul.go.kr/archives/2018004" target="_blank" rel="noopener">ソウル市 若者家賃支援（2026年）</a>、<a href="https://www.dailian.co.kr/news/view/1602405/" target="_blank" rel="noopener">京畿道の若者政策（2026年）</a>。</li>
+<li><b>おすすめ</b>：コスパ・人の元気・財政の豊かさを5段階にして平均。あなたが感じをつけた地域は、その点（日当たり・人の元気・明るさ）も同じ重さで入る。</li>
+</ul><p>2026年12月1日に集計（財政は12月3日）。地域の平均なので、同じ区の中の差（駅の近く・坂・建物の向き）は出ません。</p></details>
 </main><script>
 (function(){
 var D=(window.AREA_DATA||{areas:{}}).areas,colors=['#bf5b58','#e5a17a','#e7d9aa','#a7cba8','#4e9068'];
@@ -54,21 +60,28 @@ function saveFeel(){try{localStorage.setItem(FK,JSON.stringify(feel))}catch(e){}
 function feelSum(f){return f&&f.sun&&f.people&&f.light?f.sun+f.people+f.light:0}
 function lv(v,cuts){var n=0;cuts.forEach(function(c){if(v>=c)n++});return n}
 var M={
- best:{t:"おすすめ",why:"距離のわりに安い × 人が元気、そこにあなたの感じを足した点。緑ほどおすすめ。",lo:"いまいち",hi:"おすすめ"},
+ best:{t:"おすすめ",why:"距離のわりに安い × 人が元気 × 財政の豊かさ、そこにあなたの感じを足した点。緑ほどおすすめ。",lo:"いまいち",hi:"おすすめ"},
+ fin:{t:"財政の豊かさ",why:"自分の税でまかなえる割合（財政自立度）を、ソウル・京畿・仁川それぞれの中でくらべ、これから上がりそうかも足した点。緑ほど豊か。",lo:"苦しい",hi:"豊か"},
  cp:{t:"距離のわりに安い",why:"ソウルからの近さに見合う標準の値段より、どれだけ安いか。緑は「遠さのわりに安い」。",lo:"割高",hi:"割安"},
  life:{t:"人の元気",why:"5年で人が増えたか、平均年齢が若いか（住民登録）。緑ほど人が集まっていて若い。",lo:"減って高齢",hi:"増えて若い"},
  car:{t:"車の時間",why:"ソウル市庁から役所まで、渋滞なしの車の時間。緑ほど近い。",lo:"遠い",hi:"近い"},
  price:{t:"値段",why:"84㎡アパートの2026年の売買の平均。緑ほど安い。",lo:"高い",hi:"安い"},
  feel:{t:"わたしの感じ",why:"あなたが行って感じた日当たり・人の元気・夜の明るさ。地域をタップしてつける。",lo:"暗い・さびしい",hi:"明るい・元気"}
 };
+var FIN=(window.AREA_FIN||{areas:{},groups:{}}),CUT={'ソウル特別市':[17.5,21,28,40],'京畿道':[30,38,45,55],'仁川広域市':[15,19,25,35]};
+function finOf(name){return FIN.areas[name]||null}
+function finLevel(name){var x=finOf(name);if(!x)return null;var b=x.fl!=null?x.fl:(x.f!=null?lv(x.f,CUT[name.split(' ')[0]]):null);if(b==null)return null;return Math.max(0,Math.min(4,b+(x.o||0)*0.5))}
+function finRank(name){var sd=name.split(' ')[0],all=Object.keys(FIN.areas).filter(function(k){return k.split(' ')[0]===sd&&FIN.areas[k].f!=null}).sort(function(a,b){return FIN.areas[b].f-FIN.areas[a].f});var i=all.indexOf(name);return i<0?null:[i+1,all.length]}
+var OUT={'1':'↗ 上がりそう','0':'→ 横ばい','-1':'↘ 下がりそう'};
 function lifeScore(d){if(d.g5==null||d.age==null)return null;return d.g5/4-(d.age-45)/2}
 function level(key,name){var d=D[name]||{};
  if(key==='cp')return d.cp==null?null:4-lv(d.cp,[-35,-15,10,40]);
  if(key==='life'){var s=lifeScore(d);return s==null?null:lv(s,[-1.6,-0.9,-0.2,1])}
+ if(key==='fin')return finLevel(name);
  if(key==='car')return d.car==null?null:4-lv(d.car,[16,26,40,55]);
  if(key==='price')return d.p84==null?null:4-lv(d.p84,[35000,55000,80000,130000]);
  if(key==='feel'){var s=feelSum(feel[name]);return s?[0,0,0,0,0,1,2,3,4,4][s]:null}
- var c=level('cp',name),l=level('life',name),f=level('feel',name),a=(c!=null&&l!=null?[c,l]:[]).concat(f!=null?[f]:[]);
+ var c=level('cp',name),l=level('life',name),fi=level('fin',name),f=level('feel',name),a=(c!=null&&l!=null?[c,l].concat(fi!=null?[fi]:[]):[]).concat(f!=null?[f]:[]);
  return a.length?Math.round(a.reduce(function(p,c){return p+c},0)/a.length*10)/10:null}
 var key='best',selected=null;try{key=localStorage.getItem('hibiki-area-tab')||'best'}catch(e){}if(!M[key])key='best';
 var tabs=document.getElementById('tabs');Object.keys(M).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=M[k].t;b.dataset.k=k;b.onclick=function(){key=k;try{localStorage.setItem('hibiki-area-tab',k)}catch(e){}render()};tabs.append(b)});
@@ -86,11 +99,16 @@ function render(){
 }
 function rank(){var all=[];Object.keys(positions).forEach(function(sd){positions[sd].forEach(function(lb){var n=sd+' '+lb,v=level('best',n);if(v!=null)all.push([n,v])})});
  all.sort(function(a,b){return b[1]-a[1]||((D[a[0]].car||99)-(D[b[0]].car||99))});var ol=document.getElementById('rank');ol.textContent='';
- all.slice(0,5).forEach(function(x){var li=document.createElement('li'),b=document.createElement('button'),d=D[x[0]];b.type='button';b.textContent=x[0].replace(/^\S+ /,'');b.onclick=function(){selected=x[0];render();document.getElementById('detail').scrollIntoView({behavior:'smooth'})};var why=[];if(d.car!=null)why.push('車'+d.car+'分');if(d.cp!=null)why.push(d.cp<0?'遠さのわりに'+Math.abs(d.cp)+'%安い':'少し割高');if(d.g5!=null)why.push(d.g5>=3?'人が増えている（+'+d.g5+'%）':d.g5>-2?'人は横ばい':'人は減り気味');if(d.age!=null&&d.age<44)why.push('若い街');var fs=feelSum(feel[x[0]]);if(fs)why.push('あなたの感じ '+fs+'/9');var sm=document.createElement('small');sm.textContent=(d.p84?'84㎡ '+man(d.p84)+(d.est?'（推定）':'')+' · ':'')+why.join(' · ');li.append(b,document.createTextNode('（'+x[0].split(' ')[0].replace('特別市','').replace('広域市','')+'）'),sm);ol.append(li)})}
+ all.slice(0,5).forEach(function(x){var li=document.createElement('li'),b=document.createElement('button'),d=D[x[0]];b.type='button';b.textContent=x[0].replace(/^\S+ /,'');b.onclick=function(){selected=x[0];render();document.getElementById('detail').scrollIntoView({behavior:'smooth'})};var why=[];if(d.car!=null)why.push('車'+d.car+'分');if(d.cp!=null)why.push(d.cp<0?'遠さのわりに'+Math.abs(d.cp)+'%安い':'少し割高');if(d.g5!=null)why.push(d.g5>=3?'人が増えている（+'+d.g5+'%）':d.g5>-2?'人は横ばい':'人は減り気味');if(d.age!=null&&d.age<44)why.push('若い街');var fx=finOf(x[0]),fv=level('fin',x[0]);if(fv!=null)why.push(fv>=3?'財政が豊か':fv>=2?'財政はふつう':'財政は苦しめ');if(fx&&fx.o===1)why.push('税が伸びそう');var fs=feelSum(feel[x[0]]);if(fs)why.push('あなたの感じ '+fs+'/9');var sm=document.createElement('small');sm.textContent=(d.p84?'84㎡ '+man(d.p84)+(d.est?'（推定）':'')+' · ':'')+why.join(' · ');li.append(b,document.createTextNode('（'+x[0].split(' ')[0].replace('特別市','').replace('広域市','')+'）'),sm);ol.append(li)})}
+function finMeters(name){var x=finOf(name);if(!x)return [];var g=FIN.groups[name.split(' ')[0]]||{},r=finRank(name);
+ var v=x.f!=null?(x.a?'約':'')+x.f+'%':'—',sub=(r?g.label+'で'+r[0]+'位':(x.fl===0?g.label+'で最下位':'数字なし'))+(x.y?'・'+x.y+'年':'');
+ var o=OUT[String(x.o||0)],os=x.f5!=null?'5年で'+(x.f5>0?'+':'')+x.f5+'ポイント（平均'+g.avg5+'）':'';
+ return [['💰 財政自立度',v,sub],['📈 これから',o,os]]}
 function detail(){var box=document.getElementById('detail');if(!selected)return;var d=D[selected]||{},f=feel[selected]||{};box.textContent='';
  var h=document.createElement('h2');h.textContent=selected.replace(' ','　');box.append(h);
  var g=document.createElement('div');g.className='meters';
- [['おすすめ',dots(level('best',selected)),''],['距離のわりに安い',dots(level('cp',selected)),d.cp==null?'':'標準より'+(d.cp<0?Math.abs(d.cp)+'%安い':d.cp+'%高い')],['🚗 車（渋滞なし）',d.car!=null?d.car+'分':'—',d.km?d.km+'km':''],['🏠 84㎡の値段',d.p84?man(d.p84)+(d.est?'（推定）':''):'—',d.exp?'近さの標準 '+man(d.exp):''],['👥 人の増え方',d.g5!=null?(d.g5>0?'+':'')+d.g5+'%':'—','5年間・人口'+(d.pop?Math.round(d.pop/1000)/10+'万人':'')],['🎂 平均年齢',d.age!=null?d.age+'歳':'—','首都圏はおよそ45歳']].forEach(function(x){var m=document.createElement('div');m.className='m';m.innerHTML='<small></small><b></b><small></small>';m.children[0].textContent=x[0];m.children[1].textContent=x[1];m.children[2].textContent=x[2];g.append(m)});box.append(g);
+ [['おすすめ',dots(level('best',selected)),''],['距離のわりに安い',dots(level('cp',selected)),d.cp==null?'':'標準より'+(d.cp<0?Math.abs(d.cp)+'%安い':d.cp+'%高い')],['🚗 車（渋滞なし）',d.car!=null?d.car+'分':'—',d.km?d.km+'km':''],['🏠 84㎡の値段',d.p84?man(d.p84)+(d.est?'（推定）':''):'—',d.exp?'近さの標準 '+man(d.exp):''],['👥 人の増え方',d.g5!=null?(d.g5>0?'+':'')+d.g5+'%':'—','5年間・人口'+(d.pop?Math.round(d.pop/1000)/10+'万人':'')],['🎂 平均年齢',d.age!=null?d.age+'歳':'—','首都圏はおよそ45歳']].concat(finMeters(selected)).forEach(function(x){var m=document.createElement('div');m.className='m';m.innerHTML='<small></small><b></b><small></small>';m.children[0].textContent=x[0];m.children[1].textContent=x[1];m.children[2].textContent=x[2];g.append(m)});box.append(g);
+ var fx=finOf(selected);if(fx&&fx.w){var fw=document.createElement('p');fw.className='note';fw.textContent='💰 '+fx.w;box.append(fw)}
  if(d.note){var n=document.createElement('p');n.className='note';n.textContent='※ '+d.note;box.append(n)}
  var h3=document.createElement('h3');h3.textContent='わたしの感じ'+(feelSum(f)?'（'+feelSum(f)+'/9）':'（まだ）');box.append(h3);
  [["sun","☀️ 日当たり",["暗い","ふつう","よい"]],["people","👥 人の元気",["さびしい","ふつう","元気"]],["light","🌙 夜の明るさ",["暗い","ふつう","明るい"]]].forEach(function(q){var row=document.createElement('div');row.className='row';var l=document.createElement('span');l.textContent=q[1];row.append(l);q[2].forEach(function(w,i){var b=document.createElement('button');b.type='button';b.textContent=w;if(f[q[0]]===i+1)b.className='on';b.onclick=function(){var o=Object.assign({},feel[selected]);o[q[0]]=o[q[0]]===i+1?undefined:i+1;feel[selected]=o;saveFeel();render()};row.append(b)});box.append(row)});
