@@ -232,3 +232,9 @@ Object.assign(window.LANG_UI.en, {
   '文法の穴うめ': 'Fill the gap', 'まちがいを直す': 'Fix the mistake', 'まちがっている語をタップ': 'Tap the wrong word',
   '正しい文': 'Right sentence'
 });
+// 学ぶ量：1単位＝15時間（2026-12-02）
+Object.assign(window.LANG_UI.en, {
+  '週 約{0}時間': 'about {0} h a week', '多めです。続けられる量にしましょう。': 'That is a lot. Pick an amount you can keep up.',
+  '1単位＝自習もふくめて15時間（週1時間）。ふつうは 9〜12単位、やる気のある人は 18 まで。': '1 credit = 15 hours with self-study (1 hour a week). Most people take 9–12 credits. Up to 18 if you are very motivated.',
+  'この予定で、アプリで週 約{0}分。のこりは読む・聞くなどの自習で。': 'Your plan: about {0} min a week in the app. Use the rest for reading and listening on your own.'
+});

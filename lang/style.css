@@ -714,3 +714,6 @@ details.more[open] { display: grid; gap: 10px; }
 .rulex b { color: var(--rgb-b); }
 .rulet { margin: 12px auto 0; font-size: 15px; color: var(--muted); max-width: 34ch; }
 .rulel { color: var(--muted); }
+.lgh { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.ltile.sm small.pl { color: var(--ink, inherit); opacity: .75; }
+.ltile.sm.on small.pl { color: inherit; font-weight: 400; }
