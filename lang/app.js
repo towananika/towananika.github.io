@@ -345,6 +345,9 @@
     const ws = it.s.split(' '), bw = it.bad.split(' ');
     const diff = ws.length === bw.length ? ws.map((w, i) => w !== bw[i] ? i : -1).filter(i => i >= 0) : [];
     const voice = canSpeakNow();
+    // 一度会った文は、ときどき声に出して言う（話す練習）
+    if (!hard && canMic() && !(R && R.noSpeak) && stat(it).box >= 1 && Math.random() < 0.25)
+      return { it, type: 'speak', label: t('声に出して言う'), prompt: it.s, say: it.say, sayBtn: true, answer: it.s, rule: it.ruleT };
     const ty = hard ? (diff.length === 1 ? 'gfix' : 'gpick')
       : pickT(['gpick', 'gfill', diff.length === 1 && 'gfix', voice && ws.length <= 8 && 'order'].filter(Boolean));
     const base = { hint: '', rule: it.ruleT };
@@ -944,6 +947,7 @@
         <ol class="strip">${sc.lines.map(([w, x], i) => { const c = castOf(w), mine = w === me; return `<li class="pl ${c.side || ''}" data-i="${i}"><span class="av" aria-hidden="true">${esc(c.e)}</span>
           <div class="bub"><small>${mine ? t('あなた') + ' · ' : ''}${esc(c.name)}</small><p>${esc(x)}</p>
           ${voice ? `<button class="say small" data-line="${i}" aria-label="${t('読み上げ')}">🔊</button>` : ''}${mine && mic ? `<button class="say small" data-mic="${i}" aria-label="${t('🎤 話す')}">🎤</button><span class="sc" id="sc${i}"></span>` : ''}</div></li>`; }).join('')}</ol>
+        ${isUni(pack()) ? `<p class="aitalk"><button class="back" id="aiTalk">💬 ${t('AI と話してみる')}</button></p>` : ''}
         <div class="cta"><div class="row">${voice ? `<button class="go ghost" id="playAll">▶ ${t('もう一度聞く')}</button>` : ''}<button class="go" id="snext">${t('おわり')}</button></div></div>
       </section>`;
     const stop = () => { playTok++; try { speechSynthesis.cancel(); } catch (e) { /* なし */ } };
@@ -958,8 +962,73 @@
       rec.onerror = () => { out.textContent = ''; }; try { rec.start(); } catch (e) { out.textContent = ''; }
     });
     document.getElementById('snext').onclick = () => { stop(); R.sceneDone = true; finish(); };
+    const ai = document.getElementById('aiTalk'); if (ai) ai.onclick = () => { stop(); talkScreen(sc, me); };
     window.scrollTo(0, 0);
     if (voice) setTimeout(() => playLines(0), 400);
+  }
+  /* AI と話す（ロールプレイ）：場面の相手の役を AI（Gemini）が演じ、学生は自分のことばで続ける。英語だけ・短い文。
+     まちがいは相手の返事のあとに「こう言うと自然」を1つだけ（人ではなく文へのフィードバック）。キーはこの端末だけ（hb-gemini-key、uso と同じ） */
+  const AIKEY = 'hb-gemini-key', AIMAX = 6;
+  const aiKey = () => { try { return localStorage.getItem(AIKEY) || ''; } catch (e) { return ''; } };
+  function aiAsk(prompt) {
+    return fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': aiKey() },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.8 } })
+    }).then(r => r.json().then(d => {
+      if (!r.ok) throw new Error((d && d.error && d.error.message) || 'HTTP ' + r.status);
+      const tx = ((((d.candidates || [])[0] || {}).content || {}).parts || []).map(x => x.text || '').join('').replace(/^```(?:json)?\s*|\s*```$/g, '');
+      return JSON.parse(tx);
+    }));
+  }
+  function talkScreen(sc, me) {
+    focus(true);
+    const other = (sc.lines.find(([w]) => w !== me) || ['J'])[0], oc = castOf(other), mc = castOf(me);
+    const lv = (lvNow(pack()) || {}).cefr || 'A1', T = R.talk = R.talk && R.talk.sc === sc ? R.talk : { sc, msgs: [], busy: false, err: '' };
+    const voice = canSpeakNow(), mic = canMic();
+    const prompt = () => [
+      `You are ${oc.name}, talking with ${mc.name} (an English learner at CEFR ${lv}) in this situation: "${nm(sc)}".`,
+      `The situation starts like this:\n${sc.lines.map(([w, x]) => castOf(w).name + ': ' + x).join('\n')}`,
+      'Continue the conversation naturally as ' + oc.name + '. Rules:',
+      `- Use only very easy English for ${lv} learners. 1 or 2 short sentences (under 12 words each). End with a simple question so the learner can answer.`,
+      '- Use only English. Never use any other language. Be warm and friendly.',
+      `- If the learner's last message has a clear grammar or word mistake, put one natural corrected version of their sentence in "fix". Otherwise "fix" is "".`,
+      `- This is turn ${T.msgs.filter(m => m.me).length} of ${AIMAX}. On turn ${AIMAX}, say goodbye kindly and do not ask a question.`,
+      'Reply as JSON: {"reply": "...", "fix": "..."}',
+      'Conversation so far:', ...T.msgs.map(m => (m.me ? mc.name : oc.name) + ': ' + m.text)
+    ].join('\n');
+    const send = () => {
+      T.busy = true; T.err = ''; paint();
+      aiAsk(prompt()).then(o => {
+        const last = T.msgs.filter(m => m.me).pop(); if (last && o.fix && o.fix.trim() && o.fix.trim() !== last.text.trim()) last.fix = o.fix.trim();
+        T.msgs.push({ text: String(o.reply || '').trim() }); T.busy = false; paint(); if (voice) speak(o.reply, { pitch: oc.pitch });
+      }).catch(e => { T.busy = false; T.err = String(e.message || e).slice(0, 140); paint(); });
+    };
+    const paint = () => {
+      const key = aiKey(), done = T.msgs.filter(m => m.me).length >= AIMAX;
+      app.innerHTML = `
+      <section class="play story scene talk">
+        <div class="bar"><button class="quit" id="quit" aria-label="${t('やめる')}">✕</button><b class="rt">💬 ${esc(nm(sc))}</b><span></span></div>
+        ${!key ? `<div class="aikey"><p>${t('AI と話すには、Google Gemini の API キーが要ります。キーはこの端末だけに保存します。')}</p>
+          <label class="fld"><span>Gemini API key</span><input id="aik" type="password" autocomplete="off"></label><button class="go" id="aiks">${t('保存')}</button></div>`
+        : `<p class="qlabel">${t('あなたは {0}。{1} と自由に話してみよう（{2}回まで）', esc(mc.name), esc(oc.name), AIMAX)}</p>
+        <ol class="strip">${T.msgs.map(m => { const c = m.me ? mc : oc; return `<li class="pl ${m.me ? 'me' : ''}"><span class="av" aria-hidden="true">${esc(c.e)}</span><div class="bub"><small>${esc(c.name)}</small><p>${esc(m.text)}</p>${m.fix ? `<p class="fix">💡 ${t('こう言うと自然：')}<b>${esc(m.fix)}</b></p>` : ''}${!m.me && voice ? `<button class="say small" data-say="${esc(m.text)}" aria-label="${t('読み上げ')}">🔊</button>` : ''}</div></li>`; }).join('')}
+          ${T.busy ? `<li class="pl"><span class="av">${esc(oc.e)}</span><div class="bub"><p><span class="dots">• • •</span></p></div></li>` : ''}</ol>
+        ${T.err ? `<p class="small warn">${t('うまくつながりませんでした。')} ${esc(T.err)}</p>` : ''}
+        ${done ? `<p class="small">${t('おつかれさま！ 会話はここまで。')}</p>` : `<div class="talkin"><input id="tin" type="text" autocomplete="off" placeholder="${t('英語で書く')}" ${T.busy ? 'disabled' : ''}>${mic ? `<button class="say" id="tmic" aria-label="${t('🎤 話す')}">🎤</button>` : ''}<button class="go" id="tsend" ${T.busy ? 'disabled' : ''}>${t('送る')}</button></div>`}
+        <p class="foot">${t('あなたの文は返事を作るために Google Gemini に送られます。')}</p>`}
+        <div class="cta"><button class="go ghost" id="tback">${t('おわり')}</button></div>
+      </section>`;
+      const $ = id => document.getElementById(id);
+      $('quit').onclick = $('tback').onclick = () => { try { speechSynthesis.cancel(); } catch (e) { /* なし */ } R.sceneDone = true; finish(); };
+      if ($('aiks')) $('aiks').onclick = () => { const v = $('aik').value.trim(); if (!v) return; try { localStorage.setItem(AIKEY, v); } catch (e) { /* なし */ } paint(); if (!T.msgs.length) send(); };
+      app.querySelectorAll('[data-say]').forEach(b => b.onclick = () => speak(b.dataset.say, { pitch: oc.pitch }));
+      const go = () => { const v = ($('tin').value || '').trim(); if (!v || T.busy) return; T.msgs.push({ me: true, text: v.slice(0, 200) }); logAdd('s'); send(); };
+      if ($('tsend')) { $('tsend').onclick = go; $('tin').onkeydown = e => { if (e.key === 'Enter') go(); }; }
+      if ($('tmic')) $('tmic').onclick = () => { let rec; try { rec = new SR(); } catch (e) { return; } rec.lang = pack().tts; rec.onresult = e => { const a = (e.results[0] || [])[0]; if (a) $('tin').value = a.transcript; }; try { rec.start(); } catch (e) { /* なし */ } };
+      const st = app.querySelector('.strip'); if (st && st.lastElementChild) st.lastElementChild.scrollIntoView({ block: 'nearest' });
+    };
+    paint();
+    if (aiKey() && !T.msgs.length) send();
   }
   function readScreen() {
     focus(true);

@@ -726,3 +726,11 @@ details.more[open] { display: grid; gap: 10px; }
 .tu { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; }
 .tu.ok { border-color: var(--rgb-g); color: var(--rgb-g); }
 .tu:disabled { opacity: .45; cursor: default; }
+
+/* AI と話す（ロールプレイ） */
+.aitalk { text-align: center; margin: 14px 0 0; }
+.talk .fix { margin: 6px 0 0; font-size: 14px; color: var(--rgb-g); }
+.talkin { display: flex; gap: 8px; align-items: center; margin: 12px 0 0; }
+.talkin input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: inherit; }
+.talkin .go { width: auto; padding: 10px 16px; }
+.aikey { display: grid; gap: 10px; margin: 12px 0; }

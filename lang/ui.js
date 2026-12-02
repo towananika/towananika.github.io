@@ -244,3 +244,10 @@ Object.assign(window.LANG_UI.en, {
   'あなた': 'You', 'おわり': 'Done'
 });
 Object.assign(window.LANG_UI.en, { 'いまのテーマ': 'Theme now' });
+// AI と話す（2026-12-02）
+Object.assign(window.LANG_UI.en, {
+  'AI と話してみる': 'Talk with AI', 'AI と話すには、Google Gemini の API キーが要ります。キーはこの端末だけに保存します。': 'To talk with AI, you need a Google Gemini API key. It is saved only on this device.',
+  '保存': 'Save', 'あなたは {0}。{1} と自由に話してみよう（{2}回まで）': 'You are {0}. Talk with {1} in your own words (up to {2} turns).',
+  'こう言うと自然：': 'More natural: ', 'うまくつながりませんでした。': 'Could not connect.', 'おつかれさま！ 会話はここまで。': 'Great job! That is the end of the talk.',
+  '英語で書く': 'Write in English', '送る': 'Send', 'あなたの文は返事を作るために Google Gemini に送られます。': 'Your messages are sent to Google Gemini to make replies.'
+});
