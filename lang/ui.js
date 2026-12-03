@@ -365,5 +365,9 @@ Object.assign(window.LANG_UI.en, {
   '人もAIもまちがえます。おかしいと思う問題を選んで、理由を押してください。確かめて、正しければ問題を直します。': 'People and AI both make mistakes. Pick the question you think is wrong, then tap the reason. We check every report and fix the question if you are right.',
   '答えがまちがっている': 'The answer is wrong', '正しい答えが2つある': 'More than one answer is right', '問いがわかりにくい': 'The question is unclear', 'つづり・文のまちがい': 'Spelling or grammar mistake', '音・読み上げのまちがい': 'Audio or pronunciation problem',
   'くわしく（任意・英語で）': 'Details (optional, in English)', '報告を送る（GitHub が開きます）': 'Send the report (opens GitHub)',
-  '報告は公開されます。名前や個人の情報は書かないでください。': 'Reports are public. Do not write your name or personal information.', '報告ずみ': 'Reported'
+  '報告は公開されます。名前や個人の情報は書かないでください。': 'Reports are public. Do not write your name or personal information.', '報告ずみ': 'Reported',
+  '出席 {0}%': 'Attendance {0}%', 'なぜ毎日少しずつ？': 'Why a little every day?',
+  '同じ時間なら、まとめて1回より、間をあけて何回かに分けたほうが長く覚えています（Cepeda ほか 2006）。習慣は毎日のくり返しでできますが、1日休んでもこわれません（Lally ほか 2010）。だから連続記録ではなく、週ごとの出席にしています。': 'For the same total time, study spread over several days is remembered longer than one long session (Cepeda et al., 2006). Habits grow from daily repetition, but missing one day does not break them (Lally et al., 2010). So Towana counts weekly attendance, not a streak.',
+  '出席：週の予定の日数まで、学んだ日を数えます（どの曜日でも）。学期に2週は、やむを得ない欠席として数えません。出席は成績表に出ますが、GPA には入りません。': 'Attendance: each week, the days you study count, up to the number of days in your week plan (any day of the week). Two weeks each term are excused. Attendance is shown on your transcript but is not part of your GPA.',
+  '出席 {0}%（{1}週・やむを得ない欠席 {2}週を除く）': 'Attendance {0}% ({1} weeks, {2} excused)'
 });

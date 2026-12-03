@@ -959,6 +959,7 @@
     r.inc = r.inc || {};
     Object.keys(r.inc).forEach(id => { if (subjectDone(p, infoOf(p, id).sj)) delete r.inc[id]; else if (r.inc[id] < n) { const t0 = r.inc[id]; r.fails[t0] = (r.fails[t0] || []).concat(id); delete r.inc[id]; } });   // I の期限：次の学期の終わり
     r.fails[n] = list.filter(id => !subjectDone(p, infoOf(p, id).sj) && r.inc[id] !== n && !cbeOk(p, id));
+    const att = attendance(p, n, shiftDay(today(), 7)); if (att) { r.att = r.att || {}; r.att[n] = att; }   // 学期を終えた週までふくめて記録
     r.closed[n] = true; r.term = n + 1; r.deg = r.deg || {};
     const e = earned(p), aa = degOf(p, 'aa'), ba = degOf(p, 'ba'), got = [];
     if (!r.deg.aa && !(r.xfer && r.xfer.entry) && n >= aa.after && degreeMet(aa, e, p)) { r.deg.aa = today(); got.push(aa); }
@@ -1981,6 +1982,7 @@
         ${profileHtml()}
         ${r.granted.length ? `<h2 class="group">${t('認定（入学時・認定テスト）')}</h2><p class="can">${r.granted.map(id => esc(lvName(curriculum(p).find(l => l.id === id)))).join(t('・'))} · ${t('{0} 単位', e.T)}</p>` : ''}
         ${terms.map(k => `<h2 class="group">${esc(tlName(p, k === '0' ? '0' : r.tl[k] || 'S' + k))}${+k === r.term && !r.closed[k] ? ` <span class="tag rec">${t('いまの学期')}</span>` : ''}</h2>
+          ${(() => { const a = (r.att || {})[k] || (+k === r.term && !r.closed[k] ? attendance(p, +k) : null); return a ? `<p class="small">${t('出席 {0}%（{1}週・やむを得ない欠席 {2}週を除く）', a.pct, a.weeks, a.ex)}</p>` : ''; })()}
           <table class="tr grades">${head}${r.terms[k].map(id => { const x = infoOf(p, id); const st = (r.fails[k] || []).includes(id) ? 'F' : sjState(p, x.sj); return row(x, st, st !== 'F' && Object.keys(r.fails).some(j => +j < +k && r.fails[j].includes(id))); }).join('')}</table>`).join('')}
         ${audit.length ? `<h2 class="group">${t('単位外（申請していない科目）')}</h2><table class="tr grades">${head}${audit.map(x => row(x, 'A')).join('')}</table><p class="can">${t('受かった記録は残りますが、単位と GPA には入りません。')}</p>` : ''}
         <p class="foot">${t('成績は島ごとの最初の1回の点の平均：A 93%〜、A- 90%〜、B+ 87%〜、B 83%〜、B- 80%〜（合格）。学期を終えた時にまだ合格していない科目は F。GPA は A=4.0 … B-=2.7、F=0。T は認定。')} ${t('期末試験がある科目は、小テスト 50% ＋ 期末 50%。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。')}</p>
@@ -2090,6 +2092,19 @@
     const s2 = icsFile(p, r); if (!s2) return;
     try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s2], { type: 'text/calendar' })); a.download = 'towana-term.ics'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); } catch (e) { /* なし */ }
   }
+  /* 出席（2026-12-03 ひびき「勉強は毎日、少しずつ積み重ねる」）：連続記録ではなく、アメリカの授業のように週ごとの出席。
+     週（月〜日）に学んだ日数を、週の予定の日数まで数える。終わった週だけ。学期に2週は「やむを得ない欠席」として、低い週から外す。
+     成績（GPA）には入れない（GPA は英語の力だけを表す）。根拠：分散学習（Cepeda ほか 2006）、習慣は1日休んでもこわれない（Lally ほか 2010） */
+  const EXCUSED = 2;
+  function attendance(p, n, upto) {
+    const r = regOf(p), d = (r.dates || {})[n]; if (!d) return null;
+    const plan = (r.plan && r.plan.days.length) || 3, set = new Set(S.days || []), end = upto || today(), weeks = [];
+    for (let s = weekStart(d.s); s <= d.e && shiftDay(s, 6) < end; s = shiftDay(s, 7)) { let c = 0; for (let k = 0; k < 7; k++) if (set.has(shiftDay(s, k))) c++; weeks.push(Math.min(c, plan)); }
+    if (!weeks.length) return null;
+    const low = weeks.slice().sort((a, b) => a - b), ex = Math.min(EXCUSED, low.filter(x => x < plan).length), kept = low.slice(ex);
+    return { pct: kept.length ? Math.round(kept.reduce((a, b) => a + b, 0) / (kept.length * plan) * 100) : 100, weeks: weeks.length, ex, plan };
+  }
+  const attWhy = () => `<details class="attwhy"><summary>${t('なぜ毎日少しずつ？')}</summary><p class="small">${t('同じ時間なら、まとめて1回より、間をあけて何回かに分けたほうが長く覚えています（Cepeda ほか 2006）。習慣は毎日のくり返しでできますが、1日休んでもこわれません（Lally ほか 2010）。だから連続記録ではなく、週ごとの出席にしています。')}</p><p class="small">${t('出席：週の予定の日数まで、学んだ日を数えます（どの曜日でも）。学期に2週は、やむを得ない欠席として数えません。出席は成績表に出ますが、GPA には入りません。')}</p></details>`;
   function termWeek(r) {
     const d = (r.dates || {})[r.term]; if (!d) return null;
     return { w: Math.max(1, Math.min(15, Math.floor(dayDiff(d.s, today()) / 7) + 1)), s: d.s, e: d.e, over: today() > d.e };
@@ -2126,7 +2141,7 @@
     const r = r0, ph = phase(p), e = earned(p), light = lightOn(p), wk = weekLog(), sto = storyInfo(p);
     const reg = !!(r.terms[r.term] && !r.closed[r.term]);
     if (reg) { r.dates = r.dates || {}; if (!r.dates[r.term]) r.dates[r.term] = { s: today(), e: shiftDay(today(), 104) }; }
-    const tw = reg ? termWeek(r) : null;
+    const tw = reg ? termWeek(r) : null, att = reg ? attendance(p, r.term) : null;
     const aa = degOf(p, 'aa'), ba = degOf(p, 'ba'), target = r.deg && r.deg.aa || (r.xfer && r.xfer.entry) ? ba : aa;
     const cur = reg ? r.terms[r.term] : [], crReg = cur.reduce((a, id) => a + infoOf(p, id).sj.credits, 0), crGot = cur.filter(id => subjectDone(p, infoOf(p, id).sj)).reduce((a, id) => a + infoOf(p, id).sj.credits, 0);
     const needReg = (ph === 'study' || ph === 'ext') && !r.terms[r.term];
@@ -2183,11 +2198,12 @@
           ${todayPlan && !studied ? `<p class="small today">${t('今日は授業の日。')}${r.plan.fixed && r.plan.time ? ' ' + esc(r.plan.time) : ' ' + t('いつでもどうぞ。')}</p>` : ''}
           ${SHOW_MORE ? '' : '<!--'}<div class="strands" title="Nation's four strands">${STRANDS.map(([k, l]) => { const v = sw[k], mx = Math.max(1, ...Object.values(sw)); return `<span class="sd"><span class="trk"><i style="height:${Math.round(v / mx * 100)}%"></i></span><b>${t(l)}</b></span>`; }).join('')}</div>${SHOW_MORE ? '' : '-->'}
           <ul>${items.map(([k, l, c, ok, off]) => `<li><button class="wk ${ok ? 'ok' : ''}" data-w="${k}" ${off ? 'disabled' : ''}><span class="chk">${ok ? '✓' : ''}</span><span class="wl">${l}</span><span class="cnt">${esc(c)}</span></button></li>`).join('')}</ul>
+          ${reg && !light ? attWhy() : ''}
         </div>
         ${sto && SHOW_MORE ? `<div class="storyc"><p class="k">📖 ${t('ストーリー')}</p>
           <p class="cl">${sto.last && sto.last.next ? '“' + esc(nm(sto.last, 'next')) + '”' : esc(t('ミナの1年が、ここから始まる。'))}</p>
           ${sto.nx ? (sto.open ? `<button class="back" data-w="story">▶ ${esc(nm(sto.nx))}</button>` : `<p class="small">${t('次の話「{0}」まで、あと {1} 回', esc(nm(sto.nx)), sto.left)}</p>`) : ''}</div>` : ''}
-        <div class="prog"><p class="small">${reg ? t('今学期 {0} / {1} 単位', crGot, crReg) + ' · ' : ''}${esc(nm(target))} ${t('{0} / {1} 単位', e.total, target.total)}${e.gpa != null ? ` · GPA ${e.gpa.toFixed(2)}` : ''}</p>
+        <div class="prog"><p class="small">${reg ? t('今学期 {0} / {1} 単位', crGot, crReg) + ' · ' : ''}${esc(nm(target))} ${t('{0} / {1} 単位', e.total, target.total)}${e.gpa != null ? ` · GPA ${e.gpa.toFixed(2)}` : ''}${att ? ' · ' + t('出席 {0}%', att.pct) : ''}</p>
           <div class="xpbar"><span style="width:${Math.min(100, Math.round(e.total / target.total * 100))}%"></span></div></div>
         </div>
         <div class="mainc">

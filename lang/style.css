@@ -947,3 +947,8 @@ details.appeal[open] { display: grid; gap: 10px; }
 .apq:disabled { opacity: .6; cursor: default; }
 .apform { display: grid; gap: 10px; }
 .apform textarea { font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; width: 100%; box-sizing: border-box; }
+
+/* 出席：なぜ毎日少しずつ？ */
+details.attwhy { margin-top: 8px; }
+details.attwhy > summary { cursor: pointer; font-size: 13px; color: var(--muted); font-weight: 700; }
+details.attwhy p { margin-top: 6px; }
