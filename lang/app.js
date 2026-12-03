@@ -1253,6 +1253,15 @@
   // 本文：説明のある語はタップで英語の説明（日本語はその下に小さく、押した時だけ）
   function glossHtml(text, gloss) {
     const g = {}; gloss.forEach(([w]) => { g[w.toLowerCase()] = 1; });
+    // 2語以上の説明語（in the meantime など）は、まとめて1つの下線に（2026-12-03）
+    const ph = gloss.map(([w]) => w).filter(w => /\s/.test(w)).sort((a, b) => b.length - a.length);
+    if (ph.length) {
+      const re = new RegExp('(?<![A-Za-z])(' + ph.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z])', 'i');
+      return String(text).split(re).map((t, i) => i % 2 ? `<button class="gw" data-g="${esc(t.toLowerCase())}">${esc(t)}</button>` : glossWords(t, g)).join('');
+    }
+    return glossWords(text, g);
+  }
+  function glossWords(text, g) {
     // 語のすぐ後ろの句読点は語といっしょに（行の頭に「.」だけが落ちないように）
     return String(text).split(/([A-Za-z][A-Za-z'-]*[.,!?;:]*)/).map(t => {
       const m = t.match(/^([A-Za-z][A-Za-z'-]*)([.,!?;:]*)$/);

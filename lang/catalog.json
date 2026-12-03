@@ -1005,6 +1005,7 @@
      "status": "open",
      "outcomes": [
       "Find the main idea quickly",
+      "Read in chunks, in the order English is written",
       "Scan for facts you need",
       "Guess new words from the words around them",
       "Know the key words of the texts"
@@ -1012,7 +1013,9 @@
      "lessons": [
       "Find the main idea",
       "Scan for facts",
-      "Guess words from context"
+      "Guess words from context",
+      "Read in chunks",
+      "Chunks without slashes"
      ],
      "grading": {
       "weeklyQuizzes": 60,
@@ -1798,7 +1801,7 @@
  "counts": {
   "courses": 73,
   "open": 59,
-  "lessons": 200
+  "lessons": 202
  },
  "note": "Course names, outcomes and lesson titles only. Questions and answers are not published, so that tests stay fair."
 }
