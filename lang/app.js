@@ -527,10 +527,19 @@
   // 小テストの点は「最初の1回」（2026-12-03 ひびき「GPA が本当の英語の力と一致するように」）。何度もやり直した最高点では成績が上がりすぎるため。最初の記録がない島（前の記録）は最高点で
   const quizOf = (p, u) => { const k = p.id + '|' + u.id, f = (S.first || {})[k]; return f != null ? f : ((S.best || {})[k] || 0); };
   const unitsPct = (p, sj) => { const b = sj.units.map(u => quizOf(p, u)); return b.reduce((a, x) => a + x, 0) / b.length; };
+  /* 科目ごとの評価の配分（シラバス。2026-12-03 ひびき「授業別に評価基準や方法は異なる」）。データの sj.grading があればそれ。
+     なければ科目の形で：語・文法・音など「できる」を確かめる科目は期末を重く（40/60）、物語・読み物で経験を積む科目は毎週の課を重く（60/40）、ほかは 50/50 */
+  function gradingOf(sj) {
+    if (sj.grading) return sj.grading;
+    if (!sj.goals) return { quiz: 100, final: 0 };
+    const ks = (sj.units || []).map(u => u.kind), skill = ks.filter(k => ['vocab', 'grammar', 'pairs', 'roots', 'build', 'spell'].includes(k)).length, exp = ks.filter(k => k === 'story' || k === 'read').length;
+    return skill === ks.length ? { quiz: 40, final: 60 } : exp === ks.length ? { quiz: 60, final: 40 } : { quiz: 50, final: 50 };
+  }
+  const mixPct = (sj, u, f) => { const g = gradingOf(sj); return Math.round((u * g.quiz + f * g.final) / 100); };
   function coursePct(p, sj) {
     const u = unitsPct(p, sj); if (!sj.goals) return u;
     const f = finOf(p, sj); if (!f || f.best == null) return null;
-    const v = Math.round(u * 0.5 + f.best * 0.5); return f.cap ? Math.min(v, 80) : v;
+    const v = mixPct(sj, u, f.best); return f.cap ? Math.min(v, 80) : v;
   }
   const finalOk = (p, sj) => !sj.goals || (coursePct(p, sj) || 0) >= 80;
   const unitsDone = (p, sj) => !!sj.units && sj.units.every(u => passed(p.id, u));
@@ -1355,6 +1364,31 @@
     if (aiKey() && !T.msgs.length) send();
   }
   // 教材の出典（2026-12-03 ひびき「記事やストーリーは根拠を」）：src があればそれ、なければ「とわなのオリジナル（AI を使って作成）」
+  /* シラバス（科目ごと）：目標・評価の配分と方法・出席・AI の使い方・教材と出典。アメリカの大学のシラバスの形 */
+  function syllabus(id) {
+    clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
+    const p = pack(), x = infoOf(p, id), sj = x.sj, g = gradingOf(sj), us = sj.units || [];
+    const row = (a, b) => `<tr><th>${a}</th><td>${b}</td></tr>`;
+    app.innerHTML = `
+      <section class="home syllabus">
+        <div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">${t('シラバス')}</b></div>
+        <p class="small"><span class="code">${esc(x.code)}</span> · ${t('{0} 単位', sj.credits)} · ${t(CATS[sj.cat])} · ${t('英語のレベル')} ${esc(x.lv)}${sj.tlv ? ' · ' + t('目標 {0}', esc(sj.tlv)) : ''}</p>
+        <h1 class="syt">${esc(nm(sj))}</h1>
+        <h2 class="group">${t('この科目でできるようになること')}</h2>
+        <ul class="syl-l">${(sj.goals || us.map(u => [nm(u)])).map(([gl]) => `<li>${esc(gl)}</li>`).join('')}</ul>
+        <h2 class="group">${t('評価の方法')}</h2>
+        <table class="tr">${row(t('毎週の課の小テスト'), g.quiz + '% · ' + t('各課の最初の1回の点'))}${sj.goals ? row(t('期末試験'), g.final + '% · ' + t('目標ごとに出題。学期中に再試験1回（最高 B-）')) : ''}${row(t('合格の基準'), t('80 以上で単位（B-）。A 93・A- 90・B+ 87・B 83'))}</table>
+        <p class="small">${sj.goals ? (g.final > g.quiz ? t('この科目は「できるか」を確かめる科目なので、期末を重くしています。') : g.quiz > g.final ? t('この科目は経験を積む科目なので、毎週の課を重くしています。') : t('毎週の課と期末を同じ重さで見ます。')) : t('期末試験はありません。課の小テストだけで評価します。')}</p>
+        <h2 class="group">${t('出席')}</h2>
+        <p class="small">${t('週ごとの出席を成績表に記録します（成績には入りません）。')}</p>
+        <h2 class="group">${t('AI と手助け')}</h2>
+        <p class="small">${t('課と小テストは自分の力で。期末試験は閉じたテストです。「Use it」の AI ロールプレイは自由に使えます。')} <a href="integrity/" target="_blank" rel="noopener">${t('学業上の誠実さの規定')}</a></p>
+        <h2 class="group">${t('教材と出典')}</h2>
+        <ul class="syl-l">${us.map(u => `<li><b>${esc(nm(u))}</b>${u.src || u.lines || u.text ? `<br><span class="small">${u.src ? esc(u.src) : t(u.lines ? 'とわな大学のオリジナル（AI を使って作成）。人物と出来事は架空です。' : 'とわな大学のオリジナル（AI を使って作成）。')}</span>` : ''}</li>`).join('')}</ul>
+        ${sj.tts ? `<p class="small">${t('授業は英語で行います。読み上げはその言語の声です。')}</p>` : ''}
+      </section>`;
+    document.getElementById('back').onclick = home; window.scrollTo(0, 0);
+  }
   const srcHtml = u => `<p class="src">${t('出典：')}${u.src ? esc(u.src) : t(u.lines ? 'とわな大学のオリジナル（AI を使って作成）。人物と出来事は架空です。' : 'とわな大学のオリジナル（AI を使って作成）。')}</p>`;
   function readScreen() {
     focus(true);
@@ -1703,7 +1737,7 @@
       const sj = R.sj, f = finOf(p0, sj), sc = Math.round(acc * 100);
       f.tries = (f.tries || 0) + 1; const prev = f.best; f.best = Math.max(f.best || 0, sc);
       if (R.integ && R.integ !== 'warn') f.tries = Math.max(f.tries, FIN_TRIES);   // 2回目からの違反：この学期はもう受けられない（XF）
-      if (f.tries >= 2 && (prev == null || Math.round(unitsPct(p0, sj) * 0.5 + prev * 0.5) < 80)) f.cap = true;   // 学期中の再試験で受かった時は最高 B-
+      if (f.tries >= 2 && (prev == null || mixPct(sj, unitsPct(p0, sj), prev) < 80)) f.cap = true;   // 学期中の再試験で受かった時は最高 B-
       const pct = coursePct(p0, sj); if (f.first == null && f.tries === 1) f.first = pct;   // 優等は初回の成績で
       fin = { ok: pct >= 80, sc, pct, left: finLeft(p0, sj), cap: f.cap, goals: R.sj.goals.map(([g], gi) => { const ix = R.qs.map((q, i) => q.goal === gi ? i : -1).filter(i => i >= 0); return [g, ix.filter(i => R.marks[i] === 'lit').length, ix.length]; }) };
     }
@@ -1761,7 +1795,7 @@
         ${graduated ? `<p class="levelup">${t('🎓 {0} 修了！ もう「{1}」レベルです', esc(graduated.cefr), esc(nm(graduated, 'life')))}</p>` : ''}
         ${up && SHOW_LV ? `<p class="levelup">${t('レベルアップ！ Lv {0}「{1}」', lv, title(lv))}</p>` : ''}
         <h2>${mode === 'unit' ? esc(nm(unit)) : mode === 'test' ? t('{0} 認定テスト', esc(R.level.cefr || nm(R.level))) : mode === 'place' ? t('入学テスト') : mode === 'xfer' ? t('B2 チェック（任意）') : mode === 'final' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('期末試験') : mode === 'cbe' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('試験で単位') : t('復習')}</h2>
-        ${fin ? `<p class="pass ${fin.ok ? 'ok' : ''}">${t('期末 {0} 点 · 科目の成績 {1}（小テスト 50% ＋ 期末 50%）', fin.sc, fin.pct)}</p>
+        ${fin ? `<p class="pass ${fin.ok ? 'ok' : ''}">${t('期末 {0} 点 · 科目の成績 {1}（小テスト {2}% ＋ 期末 {3}%）', fin.sc, fin.pct, gradingOf(fsj).quiz, gradingOf(fsj).final)}</p>
           <p class="can">${fin.ok ? t('合格！ この科目の単位がとれました。') + (fin.cap ? ' ' + t('再試験なので成績は B- まで。') : '') : fin.left ? t('80 で合格。✗ の目標を復習してから、学期中にもう1回だけ受けられます（最高 B-）。') : t('今学期は F。後の学期にこの科目を取り直せます（2回まで）。')}</p>
           <table class="prof goals"><tbody>${fin.goals.map(([g, o, n]) => `<tr><td>${o === n ? '✓' : o / n >= 0.5 ? '△' : '✗'}</td><td>${esc(g)}</td><td>${o} / ${n}</td></tr>`).join('')}</tbody></table>` : ''}
         ${placed ? `<p class="pass ok">${placed.top ? t('{0} まで合格', esc(placed.top)) + ' · ' : ''}${t('{0}年生', placed.year)}</p>
@@ -2011,7 +2045,7 @@
     if (!sj.goals) return '';
     const f = finOf(p, sj), ok = finalOk(p, sj), open = unitsDone(p, sj), left = finLeft(p, sj), pct = coursePct(p, sj), r = regOf(p), inc = (r.inc || {})[sj.id];
     return `<button class="mode testb final ${ok ? 'done' : ''}" data-final="${esc(sj.id)}" ${open && left && !ok ? '' : 'disabled'}><b>${ok ? '✓ ' : '📝 '}${t('期末試験')}${f && f.best != null ? ` · ${f.best}` : ''}${pct != null && f && f.best != null ? ` · ${t('成績 {0}', pct)}` : ''}</b>
-      <span>${ok ? t('合格') : !open ? t('島をすべて合格すると受けられます') : left === FIN_TRIES ? t('この科目で学んだことから出題。小テスト 50% ＋ 期末 50% で 80 なら単位') : left ? t('再試験はあと1回（最高 B-）') : t('今学期の期末は終わり。後の学期に取り直せます')}</span>
+      <span>${ok ? t('合格') : !open ? t('島をすべて合格すると受けられます') : left === FIN_TRIES ? t('この科目で学んだことから出題。小テスト {0}% ＋ 期末 {1}% で 80 なら単位', gradingOf(sj).quiz, gradingOf(sj).final) : left ? t('再試験はあと1回（最高 B-）') : t('今学期の期末は終わり。後の学期に取り直せます')}</span>
       ${!ok && open && !inc && left < FIN_TRIES ? `<span class="incl" data-inc="${esc(sj.id)}">${t('特別な事情がある時は「I（未完了）」に')}</span>` : inc ? `<span class="incl">I · ${t('次の学期の終わりまでに')}</span>` : ''}
       <span class="goalsl">${sj.goals.map(([g]) => '・' + esc(g)).join('<br>')}</span></button>${!open ? cbeBtn(p, sj) : ''}`;
   }
@@ -2036,7 +2070,7 @@
     if (cur.length) {
       h += `<h2 class="group">${t('今学期の科目')} <span class="cr">${t('{0} 単位', cur.reduce((a, id) => a + infoOf(p, id).sj.credits, 0))}</span></h2>`
         + cur.map(id => { const x = infoOf(p, id), us = x.sj.units, got = us.filter(u => passed(p.id, u)).length, open = nu && us.includes(nu);
-          return `<details class="crs" ${open ? 'open' : ''}><summary>${sjHead(p, x)}<span class="cprog">${got === us.length ? '✓' : `${got} / ${us.length}`}</span></summary><ul class="units">${us.map(u => unitCard(u)).join('')}</ul>${finalBtn(p, x.sj)}</details>`; }).join('')
+          return `<details class="crs" ${open ? 'open' : ''}><summary>${sjHead(p, x)}<span class="cprog">${got === us.length ? '✓' : `${got} / ${us.length}`}</span></summary><ul class="units">${us.map(u => unitCard(u)).join('')}</ul>${finalBtn(p, x.sj)}<button class="linkb syl" data-syl="${esc(x.sj.id)}">${t('シラバス')}</button></details>`; }).join('')
         + aud.map(id => { const x = infoOf(p, id); return sjHead(p, x).replace('</h3>', `<span class="tags"><span class="tag">${t('単位外')}</span></span></h3>`) + `<ul class="units">${x.sj.units.map(u => unitCard(u)).join('')}</ul>`; }).join('')
         + `<p class="foot"><button class="back" id="toReg2">${t('受講申請を見直す')}</button></p>`;
     }
@@ -2244,6 +2278,7 @@
     bindUni(p);
     app.querySelectorAll('[data-test]').forEach(b => b.onclick = () => startTest(b.dataset.test));
     app.querySelectorAll('[data-final]').forEach(b => b.onclick = () => startFinal(b.dataset.final));
+    app.querySelectorAll('[data-syl]').forEach(b => b.onclick = () => syllabus(b.dataset.syl));
     app.querySelectorAll('[data-cbe]').forEach(b => b.onclick = () => { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = t('はじめる？ 1回だけ。80 で単位、とどかなければ授業で'); return; } startCbe(b.dataset.cbe); });
     app.querySelectorAll('[data-inc]').forEach(b => b.onclick = e => { e.stopPropagation(); const r = regOf(pack()); r.inc = r.inc || {}; r.inc[b.dataset.inc] = r.term; save(); home(); });
     app.querySelectorAll('details.level').forEach(d => d.addEventListener('toggle', () => { if (d.open && /^S/.test(d.dataset.lv)) { S.openLv = S.openLv || {}; S.openLv[p.id] = d.dataset.lv; save(); } }));
@@ -2395,6 +2430,7 @@
     if (uni) bindUni(p);
     app.querySelectorAll('[data-test]').forEach(b => b.onclick = () => startTest(b.dataset.test));
     app.querySelectorAll('[data-final]').forEach(b => b.onclick = () => startFinal(b.dataset.final));
+    app.querySelectorAll('[data-syl]').forEach(b => b.onclick = () => syllabus(b.dataset.syl));
     app.querySelectorAll('[data-cbe]').forEach(b => b.onclick = () => { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = t('はじめる？ 1回だけ。80 で単位、とどかなければ授業で'); return; } startCbe(b.dataset.cbe); });
     app.querySelectorAll('[data-inc]').forEach(b => b.onclick = e => { e.stopPropagation(); const r = regOf(pack()); r.inc = r.inc || {}; r.inc[b.dataset.inc] = r.term; save(); home(); });
     app.querySelectorAll('details.level').forEach(d => d.addEventListener('toggle', () => { if (d.open && /^S/.test(d.dataset.lv)) { S.openLv = S.openLv || {}; S.openLv[p.id] = d.dataset.lv; save(); } }));

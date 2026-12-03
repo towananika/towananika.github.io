@@ -267,16 +267,16 @@ Object.assign(window.LANG_UI.en, {
 });
 // 成績のきまり（2026-12-02）
 Object.assign(window.LANG_UI.en, {
-  '期末 {0} 点 · 科目の成績 {1}（小テスト 50% ＋ 期末 50%）': 'Final {0} · Course grade {1} (weekly quizzes 50% + final 50%)',
+  '期末 {0} 点 · 科目の成績 {1}（小テスト {2}% ＋ 期末 {3}%）': 'Final {0} · Course grade {1} (quizzes {2}% + final {3}%)',
   '合格！ この科目の単位がとれました。': 'Passed! You earned the credits for this course.', '再試験なので成績は B- まで。': 'It was a retake, so the top grade is B-.',
   '80 で合格。✗ の目標を復習してから、学期中にもう1回だけ受けられます（最高 B-）。': 'You need 80. Review the ✗ goals, then you can take it one more time this term (top grade B-).',
   '今学期は F。後の学期にこの科目を取り直せます（2回まで）。': 'F for this term. You can take this course again in a later term (up to 2 times).',
   '弱い目標を復習': 'Review weak goals', '成績 {0}': 'grade {0}', '合格': 'Passed',
-  'この科目で学んだことから出題。小テスト 50% ＋ 期末 50% で 80 なら単位': 'Questions on what this course teaches. Quizzes 50% + final 50%. 80 = credits.',
+  'この科目で学んだことから出題。小テスト {0}% ＋ 期末 {1}% で 80 なら単位': 'Questions on what this course teaches. Quizzes {0}% + final {1}%. 80 = credits.',
   '再試験はあと1回（最高 B-）': 'One retake left (top grade B-)', '今学期の期末は終わり。後の学期に取り直せます': 'No more tries this term. Take the course again later.',
   '特別な事情がある時は「I（未完了）」に': 'Special situation? Ask for an Incomplete (I)', '次の学期の終わりまでに': 'finish by the end of next term',
   '未完了（I）の科目': 'Incomplete (I) courses', '優等の判定': 'Honors GPA',
-  '期末試験がある科目は、小テスト 50% ＋ 期末 50%。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。': 'Courses with a final: quizzes 50% + final 50%. R = repeated (GPA uses the new grade). I = incomplete. Honors use first-try grades.'
+  '期末試験がある科目は、小テスト 50% ＋ 期末 50%。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。': 'Courses with a final: quizzes + final, weighted as in each course syllabus. R = repeated (GPA uses the new grade). I = incomplete. Honors use first-try grades.'
 });
 Object.assign(window.LANG_UI.en, { '聞く・読む': 'Input', '話す・書く': 'Output', '語と文法': 'Form', 'すらすら': 'Fluency' });
 // 入学テストの受け直し・試験で単位（Credit by Exam）（2026-12-03）
@@ -369,5 +369,18 @@ Object.assign(window.LANG_UI.en, {
   '出席 {0}%': 'Attendance {0}%', 'なぜ毎日少しずつ？': 'Why a little every day?',
   '同じ時間なら、まとめて1回より、間をあけて何回かに分けたほうが長く覚えています（Cepeda ほか 2006）。習慣は毎日のくり返しでできますが、1日休んでもこわれません（Lally ほか 2010）。だから連続記録ではなく、週ごとの出席にしています。': 'For the same total time, study spread over several days is remembered longer than one long session (Cepeda et al., 2006). Habits grow from daily repetition, but missing one day does not break them (Lally et al., 2010). So Towana counts weekly attendance, not a streak.',
   '出席：週の予定の日数まで、学んだ日を数えます（どの曜日でも）。学期に2週は、やむを得ない欠席として数えません。出席は成績表に出ますが、GPA には入りません。': 'Attendance: each week, the days you study count, up to the number of days in your week plan (any day of the week). Two weeks each term are excused. Attendance is shown on your transcript but is not part of your GPA.',
-  '出席 {0}%（{1}週・やむを得ない欠席 {2}週を除く）': 'Attendance {0}% ({1} weeks, {2} excused)'
+  '出席 {0}%（{1}週・やむを得ない欠席 {2}週を除く）': 'Attendance {0}% ({1} weeks, {2} excused)',
+  'シラバス': 'Syllabus', '英語のレベル': 'English level', '目標 {0}': 'target {0}',
+  'この科目でできるようになること': 'What you will be able to do', '評価の方法': 'How you are graded',
+  '毎週の課の小テスト': 'Island quizzes', '各課の最初の1回の点': 'your first try on each island', '期末試験': 'Final exam',
+  '目標ごとに出題。学期中に再試験1回（最高 B-）': 'questions on each goal; one retake this term (top grade B-)',
+  '80 以上で単位（B-）。A 93・A- 90・B+ 87・B 83': '80 or more earns the credits (B-). A 93 · A- 90 · B+ 87 · B 83',
+  'この科目は「できるか」を確かめる科目なので、期末を重くしています。': 'This course checks what you can do, so the final counts more.',
+  'この科目は経験を積む科目なので、毎週の課を重くしています。': 'This course is about experience, so the weekly islands count more.',
+  '毎週の課と期末を同じ重さで見ます。': 'Weekly islands and the final count the same.',
+  '期末試験はありません。課の小テストだけで評価します。': 'No final exam. Your grade comes from the island quizzes.',
+  '出席': 'Attendance', '週ごとの出席を成績表に記録します（成績には入りません）。': 'Weekly attendance is recorded on your transcript (it is not part of your grade).',
+  'AI と手助け': 'AI and help', '課と小テストは自分の力で。期末試験は閉じたテストです。「Use it」の AI ロールプレイは自由に使えます。': 'Do islands and quizzes on your own. The final is a closed test. "Use it" AI role-play is open to use.',
+  '教材と出典': 'Materials and sources', '授業は英語で行います。読み上げはその言語の声です。': 'Taught in English. Read-aloud uses a native voice for the language.',
+  '合格の基準': 'To pass'
 });
