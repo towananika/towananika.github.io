@@ -818,13 +818,16 @@
   function sjInfo(p) {   // 科目の一覧（学期・番号つき）。番号：1年秋 101〜、1年春 111〜、2年秋 201〜…。教養は GEN、むずかしい専攻は H
     if (p._sj) return p._sj;
     const out = [];
-    curriculum(p).forEach(l => l.subjects.forEach((sj, i) => {
-      const n = yearOf(l) * 100 + (semNo(l) % 2 ? 0 : 10) + i + 1;
-      out.push({ sj, l, code: (sj.cat === 'gen' ? 'GEN ' : 'ENG ') + n + (sj.hard ? 'H' : '') });
+    // 番号は英語レベルで（2026-12-03 ひびき「学年より英語レベルで分ける」）：100番台＝A1・A2、200＝B1、300＝B2、400＝C1 以上。同じ帯の中は順に
+    const band = { A1: 100, A2: 100, B1: 200, B2: 300 }, seen = {};
+    curriculum(p).forEach(l => l.subjects.forEach(sj => {
+      const lv = sj.cefr || l.cefr || 'C1', b = band[lv] || 400; seen[b] = (seen[b] || 0) + 1;
+      out.push({ sj, l, lv, code: (sj.cat === 'gen' ? 'GEN ' : 'ENG ') + (b + seen[b]) + (sj.hard ? 'H' : '') });
     }));
     return (p._sj = out);
   }
   const infoOf = (p, id) => sjInfo(p).find(x => x.sj.id === id);
+  const LVS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   function regOf(p) {
     S.reg = S.reg || {};
     let r = S.reg[p.id];
@@ -1071,7 +1074,7 @@
       return `<button class="regc ${st ? 'on-' + st : ''} ${lk ? 'lk' : ''}" data-id="${esc(id)}" aria-pressed="${st ? 'true' : 'false'}">
         <span class="rbox" aria-hidden="true">${lk ? '🔒' : st ? '✓' : ''}</span>
         <span class="rs"><span class="code">${esc(x.code)}</span> <b>${esc(nm(x.sj))}</b>
-          <span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}${x.l.cefr ? `<span class="tag cefr">${esc(x.l.cefr)}</span>` : ''}${sjState(p, x.sj) === 'F' ? '<span class="tag f">F</span>' : ''}${st === 'au' ? `<span class="tag">${t('単位外')}</span>` : ''}</span></span>
+          <span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}<span class="tag cefr">${esc(x.lv)}</span>${sjState(p, x.sj) === 'F' ? '<span class="tag f">F</span>' : ''}${st === 'au' ? `<span class="tag">${t('単位外')}</span>` : ''}</span></span>
         <span class="cr">${t('{0} 単位', x.sj.credits)}</span></button>`;
     };
     const planHtml = () => {
@@ -1111,7 +1114,7 @@
         <div class="reglist">${recL.map(card).join('')}</div>
         <h2 class="group">${t('ほかの科目')}</h2>
         <div class="chipsrow">${FIL.map(([k, l]) => `<button class="fchip ${filter === k ? 'on' : ''}" data-f="${k}">${t(l)}</button>`).join('')}</div>
-        <div class="reglist">${more.map(card).join('') || `<p class="can">${t('ありません')}</p>`}</div>
+        ${more.length ? LVS.filter(v => more.some(x => x.lv === v)).map(v => `<h3 class="lvh">${esc(v)}</h3><div class="reglist">${more.filter(x => x.lv === v).map(card).join('')}</div>`).join('') : `<p class="can">${t('ありません')}</p>`}
         <details class="plan-d" ${planOpen ? 'open' : ''}><summary>${t('わたしの週')} · ${plan.days.length ? plan.days.map(wdName).join(' ') + ' · ' + t('{0} 分', plan.min) : t('いつでも')}</summary>${planHtml()}</details>
         <div class="cta"><button class="go big" id="doReg" ${cr ? '' : 'disabled'}>${t('この科目で申請する')}</button></div>`)
         : `<p class="can">${t('いま申請できる科目がありません（受かったか、準備中です）。次の学期へ進めます。')}</p><div class="cta"><button class="go big" id="skipTerm">${t('次の学期へ')}</button></div>`}
@@ -1929,7 +1932,7 @@
     const st = sjState(p, x.sj), L = letterOf(p, x.sj);
     const stTag = { T: t('認定'), C: t('単位') + (L ? ' ' + L[1] : ''), IP: t('申請中'), A: t('単位外') + (L ? ' ' + L[1] : ''), F: 'F' }[st] || '';
     if (!full) return `<h3 class="subj"><span class="code">${esc(x.code)}</span> ${esc(nm(x.sj))}${stTag && st !== 'IP' ? `<span class="tags"><span class="cr st-${st}">${stTag}</span></span>` : ''}</h3>`;
-    return `<h3 class="subj"><span class="code">${esc(x.code)}</span> ${esc(nm(x.sj))}<span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}${x.l.cefr ? `<span class="tag cefr">${esc(x.l.cefr)}</span>` : ''}<span class="cr st-${st || 'no'}">${t('{0} 単位', x.sj.credits)}${stTag ? ' · ' + stTag : ''}</span></span></h3>`;
+    return `<h3 class="subj"><span class="code">${esc(x.code)}</span> ${esc(nm(x.sj))}<span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}<span class="tag cefr">${esc(x.lv)}</span><span class="cr st-${st || 'no'}">${t('{0} 単位', x.sj.credits)}${stTag ? ' · ' + stTag : ''}</span></span></h3>`;
   }
   function uniSide(p) {
     const r = regOf(p), e = earned(p), aa = degOf(p, 'aa'), ba = degOf(p, 'ba');
@@ -1976,12 +1979,14 @@
     }
     const cs = curSem(p);
     h += `<details class="catalog" ${cur.length ? '' : 'open'}><summary><b>${t('すべての科目')}</b></summary>
-      ${curriculum(p).map(l => { const c = credits(p, l), xs = sjInfo(p).filter(x => x.l === l); return `<details class="level ${semNo(l) === cs ? 'rec' : ''}" data-lv="${esc(l.id)}" ${semNo(l) === cs && !cur.length ? 'open' : ''}>
-        <summary><b>${esc(lvName(l))}</b>${semNo(l) === cs ? `<span class="goal">${t('いまの学期')}</span>` : ''}${l.goal ? `<span class="goal">${t('🎯 目標')}</span>` : l.extra ? `<span class="extra">${t('上の道')}</span>` : ''}<span class="cr">${t('{0}/{1} 単位', c[0], c[1])}</span></summary>
-        ${l.life ? `<p class="life">${t('🎓 修了すると：')}<b>${esc(nm(l, 'life'))}</b></p>` : ''}
-        ${l.can ? `<p class="can">${t('できること：')}${esc(nm(l, 'can'))}</p>` : ''}
+      ${LVS.map(v => { const xs = sjInfo(p).filter(x => x.lv === v); if (!xs.length) return ''; const ls = [...new Set(xs.map(x => x.l))], here = v === ((curriculum(p).find(l => semNo(l) === cs) || {}).cefr || 'C1'), l0 = ls.find(l => l.life || l.can) || ls[0];
+        const tot = xs.filter(x => !x.sj.soon).reduce((a, x) => a + x.sj.credits, 0), got = xs.filter(x => !x.sj.soon && hasCr(p, x.sj)).reduce((a, x) => a + x.sj.credits, 0);
+        return `<details class="level ${here ? 'rec' : ''}" data-lv="${esc(v)}" ${here && !cur.length ? 'open' : ''}>
+        <summary><b>${t('レベル {0}', esc(v))}</b>${here ? `<span class="goal">${t('いまのレベル')}</span>` : ''}${tot ? `<span class="cr">${t('{0}/{1} 単位', got, tot)}</span>` : ''}</summary>
+        ${l0.life ? `<p class="life">${t('🎓 修了すると：')}<b>${esc(nm(l0, 'life'))}</b></p>` : ''}
+        ${l0.can ? `<p class="can">${t('できること：')}${esc(nm(l0, 'can'))}</p>` : ''}
         ${xs.filter(x => !x.sj.soon).map(x => sjHead(p, x) + cbeBtn(p, x.sj) + `<ul class="units">${x.sj.units.map(u => unitCard(u)).join('')}</ul>`).join('')}
-        ${soonLine(l.subjects.filter(sj => sj.soon))}
+        ${soonLine(xs.filter(x => x.sj.soon).map(x => x.sj))}
       </details>`; }).join('')}</details>`;
     return h;
   }
@@ -2164,7 +2169,7 @@
     app.querySelectorAll('[data-final]').forEach(b => b.onclick = () => startFinal(b.dataset.final));
     app.querySelectorAll('[data-cbe]').forEach(b => b.onclick = () => { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = t('はじめる？ 1回だけ。80 で単位、とどかなければ授業で'); return; } startCbe(b.dataset.cbe); });
     app.querySelectorAll('[data-inc]').forEach(b => b.onclick = e => { e.stopPropagation(); const r = regOf(pack()); r.inc = r.inc || {}; r.inc[b.dataset.inc] = r.term; save(); home(); });
-    app.querySelectorAll('details.level').forEach(d => d.addEventListener('toggle', () => { if (d.open) { S.openLv = S.openLv || {}; S.openLv[p.id] = d.dataset.lv; save(); } }));
+    app.querySelectorAll('details.level').forEach(d => d.addEventListener('toggle', () => { if (d.open && /^S/.test(d.dataset.lv)) { S.openLv = S.openLv || {}; S.openLv[p.id] = d.dataset.lv; save(); } }));
     save();
   }
   // 入学許可書：名前と、自分の言葉の約束に署名 → 学生証 → ログインのおすすめ → 受講申請（Cialdini のコミットメント・WOOP）
@@ -2174,7 +2179,7 @@
   // 入学許可書：入学テストのあとに渡す手紙。結果（学年・レベル）つき。→ 受講申請 → 誓約の署名 → 学生証（2026-12-03 ひびき）
   function admitLetter() {
     clearInterval(timer); R = null; view = 'home'; focus(true); paintHead();
-    const p = pack(), r = regOf(p), yr = yrOf(r), lvs = curriculum(p).filter(l => yearOf(l) === yr && l.cefr).map(l => l.cefr);
+    const p = pack(), r = regOf(p), yr = yrOf(r), lvs = [...new Set(curriculum(p).filter(l => yearOf(l) === yr && l.cefr).map(l => l.cefr))];
     app.innerHTML = `
       <section class="admit letter admletter">
         <div class="paper">
@@ -2315,7 +2320,7 @@
     app.querySelectorAll('[data-final]').forEach(b => b.onclick = () => startFinal(b.dataset.final));
     app.querySelectorAll('[data-cbe]').forEach(b => b.onclick = () => { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = t('はじめる？ 1回だけ。80 で単位、とどかなければ授業で'); return; } startCbe(b.dataset.cbe); });
     app.querySelectorAll('[data-inc]').forEach(b => b.onclick = e => { e.stopPropagation(); const r = regOf(pack()); r.inc = r.inc || {}; r.inc[b.dataset.inc] = r.term; save(); home(); });
-    app.querySelectorAll('details.level').forEach(d => d.addEventListener('toggle', () => { if (d.open) { S.openLv = S.openLv || {}; S.openLv[p.id] = d.dataset.lv; save(); } }));
+    app.querySelectorAll('details.level').forEach(d => d.addEventListener('toggle', () => { if (d.open && /^S/.test(d.dataset.lv)) { S.openLv = S.openLv || {}; S.openLv[p.id] = d.dataset.lv; save(); } }));
     document.getElementById('review').onclick = startReview;
     document.getElementById('rush').onclick = startRush;
     document.getElementById('go').onclick = goAct;
