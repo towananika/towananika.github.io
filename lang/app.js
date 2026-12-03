@@ -1370,6 +1370,36 @@
     if (aiKey() && !T.msgs.length) send();
   }
   // 教材の出典（2026-12-03 ひびき「記事やストーリーは根拠を」）：src があればそれ、なければ「とわなのオリジナル（AI を使って作成）」
+  /* 入学テストの結果と分析（2026-12-03 ひびき「入学テストの結果、分析も見れたら良いな」）：レベルごと・分野ごとの正答、強み・弱み、
+     試験英語に多い形（読む・語彙は強く、聞くが弱い）なら補講をすすめる */
+  const BRIDGE_FOR = { vocab: ['brr'], listen: ['brl', 'brs'], read: ['brf'], sent: ['brc'] };
+  function placeReport() {
+    clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
+    const p = pack(), r = regOf(p), all = r.tests || [], x = all[all.length - 1] || { d: r.placed, sk: r.place || {}, th: r.theta, top: r.top, st: null }, sk = x.sk || {};
+    const pct = k => sk[k] && sk[k][1] ? sk[k][0] / sk[k][1] : null, ks = Object.keys(SKILLS).filter(k => pct(k) != null);
+    const strong = ks.filter(k => pct(k) >= 0.8), weak = ks.filter(k => pct(k) < 0.8).sort((a, b) => pct(a) - pct(b));
+    const exam = (pct('read') || 0) >= 0.7 && (pct('vocab') || 0) >= 0.7 && pct('listen') != null && pct('listen') < Math.min(pct('read'), pct('vocab')) - 0.15;
+    const brs = [...new Set(weak.flatMap(k => BRIDGE_FOR[k] || []))].map(id => infoOf(p, id)).filter(y => y && !y.sj.soon && !hasCr(p, y.sj));
+    const st = x.st || [];
+    app.innerHTML = `
+      <section class="home preport">
+        <div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">${t('入学テストの結果と分析')}</b></div>
+        <p class="small">${x.d ? esc(dShort(x.d)) : ''}${x.n ? ' · ' + t('{0} 問', x.n) : ''}${all.length > 1 ? ' · ' + t('受け直しをふくめて {0} 回', all.length) : ''}</p>
+        <p class="pass ok">${x.top ? t('{0} まで合格', esc(x.top)) + ' · ' : ''}${t('{0}年生', x.year || r.yr || 1)}</p>
+        ${st.length ? `<h2 class="group">${t('レベルごと')}</h2><div class="scale">${st.map(([c, , , g]) => `<span class="${g ? 'got' : ''}">${esc(c)}</span>`).join('')}${x.th != null ? `<i style="left:${Math.max(0, Math.min(100, (x.th + 0.5) / st.length * 100))}%"></i>` : ''}</div>
+          <table class="tr">${st.map(([c, ok, n, g]) => `<tr class="${g ? 'got' : ''}"><th>${esc(c)}</th><td>${n ? ok + ' / ' + n : '—'}</td><td>${g ? t('合格') : n ? t('まだ') : t('出題なし')}</td></tr>`).join('')}</table>` : ''}
+        <h2 class="group">${t('分野ごと')}</h2>${skillTable(sk)}
+        ${strong.length ? `<p class="can"><b>${t('強み')}</b>: ${strong.map(k => t(SKILLS[k])).join(t('・'))}</p>` : ''}
+        ${weak.length ? `<p class="can"><b>${t('のばしたいところ')}</b>: ${weak.map(k => t(SKILLS[k])).join(t('・'))}</p>` : ''}
+        ${exam ? `<div class="inote soft"><p>${t('読む・語彙は強く、聞くが弱めです。入試の英語で学んだ人によくある形です。音と会話の補講が、ちょうどこのために作ってあります。')}</p></div>` : ''}
+        ${brs.length ? `<h2 class="group">${t('おすすめの補講')}</h2><ul class="regpick">${brs.map(y => `<li><span class="code">${esc(y.code)}</span> <b>${esc(nm(y.sj))}</b><span class="cr">${t('{0} 単位', y.sj.credits)}</span></li>`).join('')}</ul>
+          <button class="linkb" id="toReg">${t('受講申請で選ぶ')}</button>` : ''}
+        <p class="foot">${t('入学テストは、答えに合わせてむずかしさが変わります（正しければ上、まちがえれば下）。最後に、答えの重みつきでレベルを推定します。結果は受け直し（1回）の高いほうを使います。')}</p>
+      </section>`;
+    document.getElementById('back').onclick = home;
+    const tr = document.getElementById('toReg'); if (tr) tr.onclick = () => regScreen();
+    window.scrollTo(0, 0);
+  }
   /* シラバス（科目ごと）：目標・評価の配分と方法・出席・AI の使い方・教材と出典。アメリカの大学のシラバスの形 */
   function syllabus(id) {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
@@ -1424,7 +1454,7 @@
     const ex = exampleOf(it);
     if (it.kind === 'w') return `${it.img ? `<p class="ibig">${esc(it.img)}</p>` : ''}<p class="iword">${esc(it.w)}</p>${it.py ? `<p class="ipy">${esc(it.py)}</p>` : ''}
       ${it.def && !it.picStage ? `<p class="idef">${esc(it.def)}</p>` : ''}${ex ? `<p class="iex">“${esc(ex)}”</p>` : ''}`;
-    if (it.kind === 'p') return `<p class="iword">${esc(it.w)}</p>${it.def ? `<p class="idef">${esc(it.def)}</p>` : ''}${it.bad && it.bad[0] ? `<p class="ibad">${t('よくある間違い')}：<s>${esc(it.bad[0])}</s></p>` : ''}`;
+    if (it.kind === 'p') return `<p class="iword">${esc(it.w)}</p>${it.def ? `<p class="idef">${esc(it.def)}</p>` : ''}${it.bad && it.bad[0] ? `<p class="ibad">${t('よくある間違い')}: <s>${esc(it.bad[0])}</s></p>` : ''}`;
     if (it.kind === 'g') return `<p class="iword">${esc(it.w)}</p><p class="idef">${esc(it.en || '')}</p><p class="iex">${t('例：')}${esc(it.ex)}</p>`;
     if (it.kind === 'd') return `<p class="iword">${esc(it.w)}</p><p class="ipy">${esc(it.parts.join(' + '))}（${esc(it.glossEn || it.gloss)}）</p>${it.def ? `<p class="idef">${esc(it.def)}</p>` : ''}`;
     if (it.kind === 'r') return `<p class="ipy">${esc(it.old)}</p><p class="iword newsp">${esc(it.w)}</p>`;
@@ -1770,6 +1800,8 @@
           regOf(p0).retook = today(); regOf(p0).placed = today();
         } else { enroll(p0, placed.year); regOf(p0).place = skills; regOf(p0).theta = Math.round(th * 100) / 100; regOf(p0).placed = today(); }
         if (!placed.re || placed.year > placed.was) regOf(p0).top = placed.top;
+        const pi = { d: today(), n: R.qs.length, th: Math.round(th * 100) / 100, se: Math.round(R.cat.se * 100) / 100, st: place.map(x => [x.l.cefr, x.ok, x.n, x.got ? 1 : 0]), sk: skills, year: placed.year, top: placed.top };
+        regOf(p0).tests = (regOf(p0).tests || []).concat(pi).slice(-3);   // 入学テストの分析（受け直しもふくめて）
       }
       R.miss = [];
     }
@@ -2204,6 +2236,7 @@
     ];
     const menu = `<div class="menu" id="menu" hidden>
         <button class="mi" data-m="tr">📜 ${t('成績表')}</button>
+        ${r.place ? `<button class="mi" data-m="ptest">📊 ${t('入学テストの結果と分析')}</button>` : ''}
         ${ph === 'study' || ph === 'ext' ? `<button class="mi" data-m="reg">🗓 ${t('科目と週の予定')}</button>` : ''}
         <button class="mi" data-m="acct">👤 ${t('マイページ')}${window.langSync && window.langSync.state.user ? '' : ' · ' + t('ログイン')}</button>
         <button class="mi" data-m="rush">⚡ ${t('60秒ラッシュ')}</button>
@@ -2266,6 +2299,7 @@
     mn.querySelectorAll('.mi').forEach(b => b.onclick = () => {
       const m = b.dataset.m;
       if (m === 'tr') return transcript();
+      if (m === 'ptest') return placeReport();
       if (m === 'reg') return regScreen('plan');
       if (m === 'acct') return myPage();
       if (m === 'ics') return saveIcs(p, r);

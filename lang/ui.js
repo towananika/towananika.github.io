@@ -383,5 +383,10 @@ Object.assign(window.LANG_UI.en, {
   'AI と手助け': 'AI and help', '課と小テストは自分の力で。期末試験は閉じたテストです。「Use it」の AI ロールプレイは自由に使えます。': 'Do islands and quizzes on your own. The final is a closed test. "Use it" AI role-play is open to use.',
   '教材と出典': 'Materials and sources', '授業は英語で行います。読み上げはその言語の声です。': 'Taught in English. Read-aloud uses a native voice for the language.',
   '合格の基準': 'To pass',
-  '登録して終えた学期': 'Terms completed'
+  '登録して終えた学期': 'Terms completed',
+  '入学テストの結果と分析': 'Entrance test report', '{0} 問': '{0} questions', '受け直しをふくめて {0} 回': '{0} tries, with the retest',
+  'レベルごと': 'By level', 'まだ': 'Not yet', '出題なし': 'Not tested', '強み': 'Strengths', 'のばしたいところ': 'To work on',
+  '読む・語彙は強く、聞くが弱めです。入試の英語で学んだ人によくある形です。音と会話の補講が、ちょうどこのために作ってあります。': 'Your reading and vocabulary are strong, and your listening is weaker. This is common for learners who studied English for entrance exams. The sound and conversation Bridge courses are made for exactly this.',
+  'おすすめの補講': 'Recommended Bridge courses', '受講申請で選ぶ': 'Choose them in registration',
+  '入学テストは、答えに合わせてむずかしさが変わります（正しければ上、まちがえれば下）。最後に、答えの重みつきでレベルを推定します。結果は受け直し（1回）の高いほうを使います。': 'The entrance test adapts to your answers: it gets harder when you are right and easier when you are wrong. At the end, your level is estimated from weighted answers. If you retake it (once), the higher result counts.'
 });
