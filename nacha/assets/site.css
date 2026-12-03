@@ -1989,3 +1989,16 @@ body.modal-open{overflow:hidden}
 .mysets .pwbox summary::-webkit-details-marker{display:none}
 .mysets .pwbox summary::after{content:"›";margin-left:auto;font-size:22px;line-height:1;transition:transform .2s}
 .mysets .pwbox[open] summary::after{transform:rotate(90deg)}
+
+/* --- 設定はプロフィールのカードから開く（2026-12-03） --- */
+.mysetbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin-top:12px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
+.mysetbtn:hover{border-color:var(--acc)}
+.mysetbtn .chev{margin-left:auto;font-size:22px;line-height:1;color:var(--sub);transition:transform .2s}
+.mysetbtn.open .chev{transform:rotate(90deg)}
+.mec .mysets{margin-top:12px;padding-top:4px}
+.mec .mysets .langbox{margin-top:8px}
+#setBtn{scroll-margin-top:72px}
+.mysetbtn{padding-top:8px;padding-bottom:8px}
+.mysetbtn .mst{display:grid;gap:1px;min-width:0}
+.mysetbtn .mst b{font-size:15px}
+.mysetbtn .mst small{font-size:12px;font-weight:500;color:var(--sub)}
