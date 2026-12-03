@@ -749,10 +749,50 @@
      "category": "Major elective",
      "area": null,
      "level": "B2",
-     "status": "coming soon",
-     "outcomes": [],
-     "lessons": [],
-     "grading": null
+     "status": "open",
+     "outcomes": [
+      "Say and read big numbers (thousand, million, billion)",
+      "Describe rises and falls with the right words",
+      "Use rise by / rise to / from … to correctly",
+      "Read a chart and a data summary in English"
+     ],
+     "lessons": [
+      "Big numbers",
+      "Up and down",
+      "Rise by, rise to, from … to",
+      "Percent and percentage points",
+      "Reading a chart"
+     ],
+     "grading": {
+      "weeklyQuizzes": 50,
+      "finalExam": 50
+     }
+    },
+    {
+     "id": "b2g",
+     "code": "ENG 308",
+     "title": "Advanced grammar: B2",
+     "credits": 3,
+     "category": "Major elective",
+     "area": null,
+     "level": "B2",
+     "status": "open",
+     "outcomes": [
+      "Talk about unreal situations now (If I had…, I would…)",
+      "Talk about the past that did not happen (If I had known…)",
+      "Use the present perfect continuous (I have been working)",
+      "Use passives with modals and reporting verbs"
+     ],
+     "lessons": [
+      "If I had…, I would…",
+      "If I had known…",
+      "I have been working",
+      "It should be done, it is said that…"
+     ],
+     "grading": {
+      "weeklyQuizzes": 40,
+      "finalExam": 60
+     }
     }
    ]
   },
@@ -968,10 +1008,24 @@
      "category": "Major elective",
      "area": null,
      "level": "C1",
-     "status": "coming soon",
-     "outcomes": [],
-     "lessons": [],
-     "grading": null
+     "status": "open",
+     "outcomes": [
+      "Report what writers say with the right verb",
+      "Find the main idea and the best summary",
+      "Say the same idea in other words",
+      "Summarize a short talk and use sources honestly"
+     ],
+     "lessons": [
+      "Reporting verbs",
+      "Find the main idea",
+      "Saying it another way",
+      "Summarizing a short talk",
+      "Using sources honestly"
+     ],
+     "grading": {
+      "weeklyQuizzes": 50,
+      "finalExam": 50
+     }
     },
     {
      "id": "c1g",
@@ -981,10 +1035,23 @@
      "category": "Major elective",
      "area": null,
      "level": "C1",
-     "status": "coming soon",
-     "outcomes": [],
-     "lessons": [],
-     "grading": null
+     "status": "open",
+     "outcomes": [
+      "Know the endings of academic words (-logy, -ism, -cracy)",
+      "Know Greek roots used in science",
+      "Know Latin roots used in law and money",
+      "Take long academic words apart"
+     ],
+     "lessons": [
+      "Endings of academic words",
+      "Greek roots in science",
+      "Latin roots in law and money",
+      "Taking long academic words apart"
+     ],
+     "grading": {
+      "weeklyQuizzes": 40,
+      "finalExam": 60
+     }
     },
     {
      "id": "c1l",
@@ -1294,10 +1361,25 @@
      "category": "Major elective",
      "area": null,
      "level": "C1",
-     "status": "coming soon",
-     "outcomes": [],
-     "lessons": [],
-     "grading": null
+     "status": "open",
+     "outcomes": [
+      "Read the main financial statements",
+      "Use the words of stocks and bonds",
+      "Explain funds and how they are run",
+      "Talk about risk and the rules of finance",
+      "Follow the words of the whole economy"
+     ],
+     "lessons": [
+      "Financial statements",
+      "Stocks and bonds",
+      "Funds",
+      "Risk and regulation",
+      "The whole economy"
+     ],
+     "grading": {
+      "weeklyQuizzes": 40,
+      "finalExam": 60
+     }
     },
     {
      "id": "c2i",
@@ -1307,10 +1389,23 @@
      "category": "Major elective",
      "area": null,
      "level": "C1",
-     "status": "coming soon",
-     "outcomes": [],
-     "lessons": [],
-     "grading": null
+     "status": "open",
+     "outcomes": [
+      "Know the basic words of interpreting and translation",
+      "Avoid false friends between Asian languages and English",
+      "Change big numbers between Asian and English units",
+      "Choose natural English over word-for-word translation"
+     ],
+     "lessons": [
+      "Words of interpreting",
+      "False friends",
+      "Interpreting numbers",
+      "Beyond word for word"
+     ],
+     "grading": {
+      "weeklyQuizzes": 50,
+      "finalExam": 50
+     }
     }
    ]
   },
@@ -1496,9 +1591,9 @@
   }
  ],
  "counts": {
-  "courses": 65,
-  "open": 46,
-  "lessons": 134
+  "courses": 66,
+  "open": 52,
+  "lessons": 161
  },
  "note": "Course names, outcomes and lesson titles only. Questions and answers are not published, so that tests stay fair."
 }

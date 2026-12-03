@@ -1027,7 +1027,113 @@
             { s: 'We should not sell now. Instead, we should wait.', m: '今は売らずに、代わりに待つべきだ。', blank: 'Instead', opts: ['Instead', 'Moreover', 'Overall', 'Although'], star: 2 }
           ] }
       ] },
-      { id: 'nd210', title: 'Numbers & Data in English：数字とグラフを英語で読む', titleT: 'Numbers & Data in English', credits: 3, cat: 'maj', soon: true }
+      { id: 'nd210', title: 'Numbers & Data in English：数字とグラフを英語で読む', titleT: 'Numbers & Data in English', credits: 3, cat: 'maj', goals: [['Say and read big numbers (thousand, million, billion)', ['nd1']], ['Describe rises and falls with the right words', ['nd2']], ['Use rise by / rise to / from … to correctly', ['nd3']], ['Read a chart and a data summary in English', ['nd4', 'nd5']]], units: [
+        { id: 'nd1', title: '大きい数', titleT: 'Big numbers', icon: '🔢', kind: 'vocab',
+          words: [
+            ['thousand', '千', 3, '1️⃣', '1,000; English groups numbers in threes'], ['ten thousand', '1万', 3, '🔟', '10,000; there is no single English word for it'],
+            ['hundred thousand', '10万', 3, '💯', '100,000'], ['million', '100万', 3, '🏙️', '1,000,000; a thousand thousands'],
+            ['ten million', '1000万', 3, '🏟️', '10,000,000'], ['hundred million', '1億', 3, '🌏', '100,000,000'],
+            ['billion', '10億', 3, '🏦', '1,000,000,000; a thousand millions'], ['trillion', '1兆', 3, '🌌', '1,000,000,000,000; a thousand billions'],
+            ['decimal point', '小数点', 2, '⏺️', 'the dot in a number such as 2.5'], ['round', '四捨五入する', 2, '🔄', 'to change a number to the nearest simple number']
+          ],
+          sentences: [
+            { s: 'The city has about ten million people.', m: 'その都市の人口は約1000万人だ。', blank: 'ten', opts: ['ten', 'one', 'hundred', 'thousand'], star: 3 },
+            { s: 'The deal is worth 300 million dollars.', m: 'その取引は3億ドルの価値がある。', blank: 'million', opts: ['million', 'billion', 'thousand', 'trillion'], star: 3 },
+            { s: 'Sales reached 2.5 billion won.', m: '売上は25億ウォンに達した。', blank: 'billion', opts: ['billion', 'million', 'trillion', 'thousand'], star: 3 },
+            { s: 'Let’s round it to the nearest thousand.', m: '千の位で四捨五入しよう。', blank: 'round', opts: ['round', 'turn', 'cut', 'drop'], star: 2 }
+          ] },
+        { id: 'nd2', title: '上がる・下がる', titleT: 'Up and down', icon: '📈', kind: 'vocab',
+          words: [
+            ['soar', '急騰する', 3, '🚀', 'to rise suddenly and strongly'], ['plunge', '急落する', 3, '🪂', 'to fall suddenly and a lot'],
+            ['triple', '3倍になる', 2, '3️⃣', 'to become three times as big'], ['halve', '半分になる', 2, '🌓', 'to become half as big'],
+            ['peak', 'ピーク・頂点に達する', 3, '⛰️', 'the highest point; to reach the highest point'], ['bottom out', '底を打つ', 2, '🕳️', 'to stop falling and stay at the lowest point'],
+            ['level off', '横ばいになる', 2, '➖', 'to stop rising or falling and stay about the same'], ['slump', '落ち込む', 2, '😞', 'to fall suddenly and stay low'],
+            ['flat', '横ばいの', 3, '➖', 'not going up or down'], ['sharp', '急な', 3, '📐', 'sudden and large (a sharp rise)']
+          ],
+          sentences: [
+            { s: 'Oil prices soared after the news.', m: 'ニュースのあと原油価格が急騰した。', blank: 'soared', opts: ['soared', 'plunged', 'halved', 'slumped'], star: 3 },
+            { s: 'The stock plunged 20% in one day.', m: 'その株は1日で20%急落した。', blank: 'plunged', opts: ['plunged', 'soared', 'tripled', 'peaked'], star: 3 },
+            { s: 'House prices peaked in 2021.', m: '住宅価格は2021年にピークをつけた。', blank: 'peaked', opts: ['peaked', 'bottomed', 'leveled', 'halved'], star: 2 },
+            { s: 'After a sharp fall, sales leveled off.', m: '急に落ちたあと、売上は横ばいになった。', blank: 'sharp', opts: ['sharp', 'flat', 'still', 'calm'], star: 2 }
+          ] },
+        { id: 'nd3', title: 'by と to と from', titleT: 'Rise by, rise to, from … to', icon: '🎚️', kind: 'grammar',
+          rule: ['Sales *rose by* 10%. (the size of the change)', 'Sales *rose to* $5 million. (the new level)', 'Prices *fell from* $80 *to* $60.', 'a 10% *rise in* sales (noun + in)'],
+          ruleT: 'by = how much it changed · to = where it ended · from … to = start and end · a rise / fall / increase in + thing',
+          items: [
+            ['Profits rose by 15% this year.', 'Profits rose of 15% this year.', 'by', 3, ['by', 'of', 'at']],
+            ['The rate fell to 3.5%.', 'The rate fell at 3.5%.', 'to', 3, ['to', 'at', 'by']],
+            ['Prices went up from $50 to $65.', 'Prices went up since $50 to $65.', 'from', 3, ['from', 'since', 'by']],
+            ['There was a sharp increase in demand.', 'There was a sharp increase of demand.', 'in', 3, ['in', 'of', 'on']],
+            ['Costs stood at $2 million.', 'Costs stood in $2 million.', 'at', 2, ['at', 'in', 'by']]
+          ] },
+        { id: 'nd4', title: 'パーセントとポイント', titleT: 'Percent and percentage points', icon: '％', kind: 'read',
+          text: 'Numbers about change can be confusing, even for native speakers. Imagine that an interest rate goes from 2% to 3%. It is correct to say that the rate rose by one percentage point. But it is also correct to say that it rose by 50%, because 1 is half of 2. News writers usually say "percentage point" for the first meaning, so that readers do not mix them up. Another trap is "basis point". One basis point is one hundredth of a percentage point, so 25 basis points is 0.25 percentage points. Central banks often move rates by 25 or 50 basis points. Finally, be careful with "times". "Three times as much" means the new number is three times the old one, but "three times more" is used in different ways by different writers. In your own writing, the clearest choice is to give the two numbers: from 2% to 3%.',
+          gloss: [
+            ['native speakers', 'ネイティブスピーカー', 2, 'people who learned a language as their first language'], ['percentage point', 'パーセントポイント', 3, 'the simple difference between two percents'],
+            ['correct', '正しい', 2, 'right; without mistakes'], ['imagine', '想像する', 2, 'to form a picture in your mind'],
+            ['trap', 'わな', 2, 'something that makes you make a mistake'], ['basis point', 'ベーシスポイント', 3, 'one hundredth of a percentage point'],
+            ['hundredth', '100分の1', 2, 'one of a hundred equal parts'], ['clearest', 'いちばんはっきりした', 2, 'the easiest to understand']
+          ],
+          qs: [
+            { q: 'A rate goes from 2% to 3%. Which is NOT correct?', a: 'It rose by 1%.', bad: ['It rose by one percentage point.', 'It rose by 50%.', 'It went from 2% to 3%.'], star: 3 },
+            { q: 'How many percentage points is 25 basis points?', a: '0.25', bad: ['25', '2.5', '0.025'], star: 3 },
+            { q: 'Why do news writers say "percentage point"?', a: 'So readers do not mix up the two meanings.', bad: ['Because it sounds more polite.', 'Because "percent" is old English.', 'Because central banks require it.'], star: 2 },
+            { q: 'What is the clearest way to describe a change?', a: 'Give the old and the new number.', bad: ['Use "three times more".', 'Use only basis points.', 'Round both numbers to zero.'], star: 2 }
+          ] },
+        { id: 'nd5', title: 'グラフを読む', titleT: 'Reading a chart', icon: '📊', kind: 'read',
+          text: 'The chart shows the number of visitors to a small museum in each quarter of last year. In the first quarter, the museum had about 12,000 visitors. The number rose sharply in the second quarter to 20,000, when a popular exhibition opened. It peaked in the third quarter at 26,000, helped by the summer holidays. In the fourth quarter, visitors fell back to 15,000, which was still a quarter more than at the start of the year. Overall, the museum welcomed roughly 73,000 people, its best year so far. The director said the goal for next year is to keep the fourth-quarter level from dropping below 15,000 by adding evening events in winter.',
+          gloss: [
+            ['welcomed', '迎えた', 2, 'received people in a friendly way'], ['visitors', '来場者', 2, 'people who come to a place'],
+            ['exhibition', '展覧会', 2, 'a public show of art or objects'], ['fell back', '（もとの方へ）下がった', 2, 'went down again after rising'],
+            ['dropping', '下がること', 2, 'going down'], ['roughly', 'およそ', 3, 'about; not exactly'],
+            ['so far', 'これまでで', 2, 'until now'], ['director', '館長・責任者', 2, 'the person who runs an organization']
+          ],
+          qs: [
+            { q: 'When did the number of visitors peak?', a: 'In the third quarter.', bad: ['In the first quarter.', 'In the second quarter.', 'In the fourth quarter.'], star: 3 },
+            { q: 'Why did visitors rise in the second quarter?', a: 'A popular exhibition opened.', bad: ['Evening events started.', 'Tickets became free.', 'The summer holidays began.'], star: 3 },
+            { q: 'How did the fourth quarter compare with the first?', a: 'About 25% higher.', bad: ['About the same.', 'About half.', 'About twice as high.'], star: 2 },
+            { q: 'What is the museum’s goal for next year?', a: 'Keep winter visitors at 15,000 or more.', bad: ['Double the summer visitors.', 'Close in the first quarter.', 'Reach 26,000 every quarter.'], star: 2 }
+          ] }
+      ] },
+      { id: 'b2g', title: '上級文法（B2）', titleT: 'Advanced grammar: B2', credits: 3, cat: 'maj', goals: [['Talk about unreal situations now (If I had…, I would…)', ['g4if2']], ['Talk about the past that did not happen (If I had known…)', ['g4if3']], ['Use the present perfect continuous (I have been working)', ['g4ppc']], ['Use passives with modals and reporting verbs', ['g4pas2']]], units: [
+        { id: 'g4if2', title: 'もし今〜なら（仮定）', titleT: 'If I had…, I would…', icon: '💭', kind: 'grammar',
+          rule: ['*If* I *had* more time, I *would* travel more. (but I don’t have time)', '*If* I *were* you, I *would* ask her.', 'Not: If I would have …'],
+          ruleT: 'if + past, would + verb = not true now, imagined · use "were" for all people in formal English (If I were…) · no "would" after if',
+          items: [
+            ['If I had more money, I would buy a house.', 'If I would have more money, I would buy a house.', 'had', 3, ['had', 'have', 'would have']],
+            ['If I were you, I would take the job.', 'If I am you, I would take the job.', 'were', 3, ['were', 'am', 'will be']],
+            ['She would call if she knew the number.', 'She would call if she knows the number.', 'knew', 3, ['knew', 'knows', 'would know']],
+            ['What would you do if you lost your job?', 'What will you do if you lost your job?', 'would', 2, ['would', 'will', 'did']],
+            ['If prices fell, more people would buy.', 'If prices fell, more people will buy.', 'would', 2, ['would', 'will', 'are']]
+          ] },
+        { id: 'g4if3', title: 'もしあの時〜だったら', titleT: 'If I had known…', icon: '⏪', kind: 'grammar',
+          rule: ['*If* I *had known*, I *would have helped*. (but I didn’t know)', 'We *would have won if* we *had played* better.', 'had + past participle / would have + past participle'],
+          ruleT: 'if + had done, would have done = a past that did not happen · regret and "what if" about the past',
+          items: [
+            ['If I had left earlier, I would have caught the train.', 'If I left earlier, I would have caught the train.', 'had left', 3, ['had left', 'left', 'would leave']],
+            ['She would have passed if she had studied.', 'She would pass if she had studied.', 'would have passed', 3, ['would have passed', 'would pass', 'passed']],
+            ['If we had sold in May, we would have made money.', 'If we would have sold in May, we would have made money.', 'had sold', 3, ['had sold', 'would have sold', 'sold']],
+            ['I wouldn’t have bought it if I had seen the reviews.', 'I wouldn’t have bought it if I saw the reviews.', 'had seen', 2, ['had seen', 'saw', 'have seen']]
+          ] },
+        { id: 'g4ppc', title: '現在完了進行形', titleT: 'I have been working', icon: '⏳', kind: 'grammar',
+          rule: ['I *have been studying* English *for* two years. (and I still am)', 'It *has been raining since* this morning.', 'I *have read* three books. (finished, how many → not continuous)'],
+          ruleT: 'have/has been + -ing = an activity from the past until now · for + length, since + start · count finished things with the simple present perfect',
+          items: [
+            ['I have been waiting for an hour.', 'I am waiting for an hour.', 'have been waiting', 3, ['have been waiting', 'am waiting', 'was waiting']],
+            ['She has been working here since 2022.', 'She has been working here for 2022.', 'since', 3, ['since', 'for', 'from']],
+            ['How long have you been learning English?', 'How long are you learning English?', 'have you been', 3, ['have you been', 'are you', 'did you']],
+            ['I have written three reports today.', 'I have been writing three reports today.', 'have written', 2, ['have written', 'have been writing', 'am writing']]
+          ] },
+        { id: 'g4pas2', title: '受け身の応用', titleT: 'It should be done, it is said that…', icon: '📰', kind: 'grammar',
+          rule: ['The report *must be finished* by Friday.', 'The form *can be downloaded* online.', '*It is said that* prices will rise. / Prices *are expected to* rise.'],
+          ruleT: 'modal (can, must, should, will) + be + past participle · news style: It is said / expected / reported that … · or: X is expected to …',
+          items: [
+            ['The contract should be signed today.', 'The contract should signed today.', 'be', 3, ['be', 'been', 'being']],
+            ['It is expected that rates will fall.', 'It expects that rates will fall.', 'is expected', 3, ['is expected', 'expects', 'expected']],
+            ['The company is reported to be in talks.', 'The company is reported being in talks.', 'to be', 3, ['to be', 'being', 'be']],
+            ['All tickets must be shown at the gate.', 'All tickets must show at the gate.', 'be shown', 2, ['be shown', 'show', 'shown']]
+          ] }
+      ] },
     ] },
     { id: 'S5', title: '3年 秋学期', titleT: 'Junior · Fall', cefr: 'C1', extra: true, life: '英語で大学の勉強ができる', lifeT: 'study at university in English', can: '専門的な記事や議論を、英語のまま深く理解できる', canT: 'understand specialist articles and debates deeply, in English', subjects: [
       // 補講（Bridge）：編入生が飛ばした下の学年の大事なところと、「受験英語 → 使える英語」（2026-12-03 ひびき）。東アジアの学習者が弱いところ（発音・聞き取り・会話の型・速読）。どの学年でも取れる専攻選択
@@ -1296,8 +1402,111 @@
             { q: 'Why does Mina want to be open about AI?', a: 'It builds trust.', bad: ['It saves time.', 'It is required by law.', 'It makes reports shorter.'], star: 2 }
           ] }
       ] },
-      { id: 'c1s', title: '要約と言い換え', titleT: 'Summarizing and paraphrasing', credits: 3, cat: 'maj', soon: true },
-      { id: 'c1g', title: '語根 III', titleT: 'Roots III', credits: 3, cat: 'maj', soon: true },
+      { id: 'c1s', title: '要約と言い換え', titleT: 'Summarizing and paraphrasing', credits: 3, cat: 'maj', goals: [['Report what writers say with the right verb', ['sm1']], ['Find the main idea and the best summary', ['sm2']], ['Say the same idea in other words', ['sm3']], ['Summarize a short talk and use sources honestly', ['sm4', 'sm5']]], units: [
+        { id: 'sm1', title: '引用の動詞', titleT: 'Reporting verbs', icon: '🗞️', kind: 'vocab',
+          words: [
+            ['state', '述べる', 3, '📢', 'to say something clearly and formally'], ['assert', '断言する', 2, '💡', 'to state firmly that something is true'],
+            ['point out', '指摘する', 3, '👉', 'to tell people a fact they may not have noticed'], ['conclude', '結論づける', 3, '🏁', 'to decide something after looking at the facts'],
+            ['contend', '強く論じる', 2, '🥊', 'to say firmly that something is true, in an argument'], ['concede', '（しぶしぶ）認める', 2, '🙇', 'to admit that something is true, often unwillingly'],
+            ['propose', '提案する', 2, '📝', 'to offer a plan or idea for others to consider'], ['question', '疑問を投げかける', 2, '❓', 'to say you are not sure something is true'],
+            ['maintain', '主張し続ける', 2, '🧱', 'to keep saying that something is true'], ['outline', '概要を述べる', 2, '🗺️', 'to describe the main points only']
+          ],
+          sentences: [
+            { s: 'The author suggests that cities need more trees.', m: '著者は都市にもっと木が必要だと示唆している。', blank: 'suggests', opts: ['suggests', 'denies', 'forgets', 'orders'], star: 3 },
+            { s: 'She points out that the data is ten years old.', m: '彼女はそのデータが10年前のものだと指摘している。', blank: 'points', opts: ['points', 'shows', 'turns', 'makes'], star: 3 },
+            { s: 'The study concludes that sleep helps memory.', m: 'その研究は睡眠が記憶を助けると結論づけている。', blank: 'concludes', opts: ['concludes', 'includes', 'excludes', 'precludes'], star: 3 },
+            { s: 'He concedes that his plan is expensive.', m: '彼は自分の計画が高くつくことを認めている。', blank: 'concedes', opts: ['concedes', 'conceals', 'conceives', 'concerns'], star: 2 }
+          ] },
+        { id: 'sm2', title: '要点をつかむ', titleT: 'Find the main idea', icon: '🎯', kind: 'read',
+          text: 'Many people believe that multitasking makes them more productive. They answer emails during meetings, check their phones while studying, and listen to podcasts while writing. Research tells a different story. When we switch between two tasks, the brain needs time to stop one set of rules and start another, and this "switching cost" adds up over a day. In one well-known type of experiment, people who switched often made more mistakes and finished more slowly than people who did one task at a time. There are exceptions: walking while talking is easy, because one of the tasks is automatic. But for work that needs thinking, doing one thing at a time is usually faster in the end. The practical lesson is simple: group similar tasks, turn off notifications, and give hard work your full attention for a set period.',
+          gloss: [
+            ['multitasking', '同時に複数のことをすること', 3, 'doing several things at the same time'], ['set period', '決まった時間', 2, 'a fixed length of time'],
+            ['switch', '切り替える', 3, 'to change from one thing to another'], ['adds up', '積み重なる', 2, 'becomes large when you put small amounts together'],
+            ['exceptions', '例外', 2, 'cases that do not follow the rule'], ['automatic', '無意識の・自動の', 2, 'done without thinking'],
+            ['in the end', '結局は', 2, 'finally, after everything'], ['attention', '注意', 3, 'the act of focusing your mind on something']
+          ],
+          qs: [
+            { q: 'What is the best one-sentence summary?', a: 'For thinking work, doing one task at a time is usually faster than multitasking.', bad: ['Multitasking makes most people more productive.', 'Walking and talking at the same time is hard.', 'Podcasts help people write faster.'], star: 3 },
+            { q: 'What is the "switching cost"?', a: 'The time the brain needs to change from one task to another.', bad: ['The price of a new phone.', 'The money lost in meetings.', 'The energy used for walking.'], star: 3 },
+            { q: 'Why is walking while talking easy?', a: 'One of the tasks is automatic.', bad: ['Both tasks need a lot of thinking.', 'It is done for a set period.', 'There are no notifications.'], star: 2 },
+            { q: 'Which detail is an example, not the main idea?', a: 'People answer emails during meetings.', bad: ['Switching tasks has a cost.', 'One task at a time is usually faster.', 'Hard work needs full attention.'], star: 2 }
+          ] },
+        { id: 'sm3', title: '言い換えのことば', titleT: 'Saying it another way', icon: '🔁', kind: 'vocab',
+          words: [
+            ['diminish', '減る・減らす', 2, '⬇️', 'a formal way to say "get smaller"'], ['commence', '始まる', 2, '▶️', 'a formal way to say "begin"'],
+            ['crucial', 'きわめて重要な', 3, '🔑', 'another way to say "very important"'], ['approximately', 'およそ', 3, '≈', 'another way to say "about" (with numbers)'],
+            ['obtain', '得る', 2, '📥', 'a formal way to say "get"'], ['demonstrate', '示す', 3, '🧪', 'a formal way to say "show"'],
+            ['numerous', '多数の', 2, '🔢', 'a formal way to say "many"'], ['sufficient', '十分な', 2, '✅', 'a formal way to say "enough"'],
+            ['consequently', 'その結果', 2, '➡️', 'a formal way to say "so"'], ['primarily', '主に', 2, '🥇', 'a formal way to say "mainly"']
+          ],
+          sentences: [
+            { s: 'The results demonstrate a clear link.', m: '結果ははっきりした関係を示している。', blank: 'demonstrate', opts: ['demonstrate', 'demand', 'decline', 'deny'], star: 3 },
+            { s: 'Sales declined by approximately 5%.', m: '売上はおよそ5%減少した。', blank: 'approximately', opts: ['approximately', 'exactly', 'appropriately', 'apparently'], star: 3 },
+            { s: 'Sleep is crucial for learning.', m: '睡眠は学習にきわめて重要だ。', blank: 'crucial', opts: ['crucial', 'cruel', 'crude', 'casual'], star: 2 },
+            { s: 'We did not have sufficient data.', m: '十分なデータがなかった。', blank: 'sufficient', opts: ['sufficient', 'efficient', 'deficient', 'proficient'], star: 2 }
+          ] },
+        { id: 'sm4', title: '話を要約する', titleT: 'Summarizing a short talk', icon: '🎙️', kind: 'read',
+          text: 'Good morning. Today I want to talk about why small companies often grow faster than large ones, at least for a while. The first reason is size itself: if a company with ten customers wins ten more, it doubles, but a company with ten thousand customers needs ten thousand more to do the same. The second reason is speed. Small teams can decide in a day what a large firm might discuss for a month. The third reason is focus. A small company usually does one thing, so all its energy goes there. However, I want to be careful here. Most small companies do not grow at all, and many close within five years. So the fair conclusion is not that small is better, but that the small companies which survive have a natural advantage in growth rate. Next week, we will look at what happens when they become large.',
+          gloss: [
+            ['at least', '少なくとも', 2, 'not less than; used to limit what you say'], ['doubles', '2倍になる', 2, 'becomes twice as big'],
+            ['firm', '会社', 2, 'a company'], ['focus', '集中', 3, 'giving attention to one main thing'],
+            ['survive', '生き残る', 3, 'to continue to exist after a difficult time'], ['advantage', '有利な点', 3, 'something that helps you do better than others'],
+            ['growth rate', '成長率', 3, 'how fast something gets bigger, often shown as a percent'], ['fair', '公平な・妥当な', 2, 'reasonable and based on the facts']
+          ],
+          qs: [
+            { q: 'Which summary is the most accurate?', a: 'Small companies that survive can grow faster because of size, speed and focus.', bad: ['Small companies are always better than large ones.', 'Most small companies double every year.', 'Large companies decide faster than small ones.'], star: 3 },
+            { q: 'What warning does the speaker give?', a: 'Most small companies do not grow, and many close.', bad: ['Large companies will soon disappear.', 'Speed is not important.', 'Customers prefer large firms.'], star: 3 },
+            { q: 'Which is the best paraphrase of "small teams can decide in a day"?', a: 'Small teams make decisions quickly.', bad: ['Small teams work only one day a week.', 'Small teams never discuss plans.', 'Small teams decide every day.'], star: 2 },
+            { q: 'What will the next talk be about?', a: 'What happens when small companies become large.', bad: ['Why small companies close.', 'How to win ten customers.', 'Why focus is bad.'], star: 1 }
+          ] },
+        { id: 'sm5', title: '出典を正直に使う', titleT: 'Using sources honestly', icon: '🧾', kind: 'read',
+          text: 'When you use another person’s ideas, you must say where they came from. There are three honest ways to do this. A quotation copies the exact words and puts them in quotation marks, with the source. Use it when the wording itself matters. A paraphrase gives one idea in your own words and your own sentence structure, at about the same length, with the source. A summary gives only the main points, much shorter than the original, also with the source. A common mistake is "patchwriting": changing a few words in the original sentence but keeping its shape. Even with a source, this is not a real paraphrase. A simple method helps: read the passage, close it, write the idea from memory, and then check that you have kept the meaning but not the sentence. Remember that facts everybody knows, such as the date of a famous event, do not need a source.',
+          gloss: [
+            ['quotation marks', '引用符', 3, 'the marks " " put around words copied exactly'], ['wording', '言葉づかい', 2, 'the exact words used to say something'],
+            ['from memory', '記憶から', 2, 'without looking at the text'], ['structure', '構造', 2, 'the way the parts of something are put together'],
+            ['original', '原文', 3, 'the first text, before any changes'], ['patchwriting', '継ぎはぎ書き', 2, 'changing only a few words of a source sentence'],
+            ['passage', '一節', 2, 'a short part of a text'], ['source', '出典', 3, 'where information comes from']
+          ],
+          qs: [
+            { q: 'What is the difference between a paraphrase and a summary?', a: 'A summary is much shorter and gives only the main points.', bad: ['A paraphrase needs no source.', 'A summary copies the exact words.', 'There is no difference.'], star: 3 },
+            { q: 'Why is "patchwriting" a problem?', a: 'It keeps the original sentence shape, so it is not your own writing.', bad: ['It is too short.', 'It uses quotation marks.', 'It changes the meaning completely.'], star: 3 },
+            { q: 'When should you use a quotation?', a: 'When the exact wording matters.', bad: ['When you want to save time.', 'For facts everybody knows.', 'When you do not know the source.'], star: 2 },
+            { q: 'What does NOT need a source?', a: 'A fact that everybody knows.', bad: ['A paraphrase of an article.', 'A summary of a book.', 'A short quotation.'], star: 2 }
+          ] }
+      ] },
+      { id: 'c1g', title: '語根 III', titleT: 'Roots III', credits: 3, cat: 'maj', goals: [['Know the endings of academic words (-logy, -ism, -cracy)', ['rt5']], ['Know Greek roots used in science', ['rt6']], ['Know Latin roots used in law and money', ['rt7']], ['Take long academic words apart', ['rt8']]], units: [
+        { id: 'rt5', title: '学問の部品', titleT: 'Endings of academic words', icon: '🎓', kind: 'roots',
+          list: [
+            ['-sophy', '〜の知恵', 'philosophy', 2, 'wisdom'], ['-ism', '〜主義', 'capitalism', 3, 'a belief or system'], ['-ist', '〜する人・〜主義者', 'economist', 3, 'a person who does or believes'],
+            ['-cracy', '〜による政治', 'democracy', 3, 'rule by'], ['-graphy', '〜を書いたもの', 'biography', 2, 'writing about'], ['-meter', '〜を測るもの', 'thermometer', 2, 'a tool that measures'],
+            ['-phobia', '〜への恐れ', 'claustrophobia', 1, 'a strong fear of'], ['-scope', '〜を見る道具', 'microscope', 2, 'a tool for looking'], ['-ics', '〜学（技術）', 'economics', 3, 'the science or skill of'], ['-nomy', '〜の法則・管理', 'astronomy', 2, 'the laws or management of']
+          ] },
+        { id: 'rt6', title: '科学のギリシャ語', titleT: 'Greek roots in science', icon: '🔬', kind: 'roots',
+          list: [
+            ['geo', '大地', 'geology', 3, 'earth'], ['path', '感情・病気', 'empathy', 2, 'feeling, disease'], ['gen', '生まれ', 'genetics', 3, 'birth, kind'],
+            ['therm', '熱', 'thermal', 2, 'heat'], ['hydr', '水', 'hydrogen', 2, 'water'], ['astr', '星', 'astronaut', 2, 'star'],
+            ['crypt', '隠れた', 'cryptocurrency', 3, 'hidden'], ['morph', '形', 'metamorphosis', 1, 'shape'], ['poly', '多くの', 'polygon', 2, 'many'], ['dynam', '力', 'dynamic', 2, 'power']
+          ] },
+        { id: 'rt7', title: '法律とお金のラテン語', titleT: 'Latin roots in law and money', icon: '⚖️', kind: 'roots',
+          list: [
+            ['jud / jur', '裁く・法', 'jury', 3, 'judge, law'], ['leg', '法律', 'legal', 3, 'law'], ['fid', '信じる', 'confidence', 3, 'trust'],
+            ['just', '正しい', 'justice', 2, 'right, fair'], ['merc', '取引', 'commerce', 2, 'trade'], ['pend / pens', 'つるす・払う', 'pension', 2, 'hang, pay'],
+            ['sum', '最高・全体', 'summary', 2, 'highest, total'], ['nom', '名前', 'nominal', 2, 'name'], ['cens', '評価する', 'census', 1, 'assess, count'], ['deb', '借りがある', 'debit', 2, 'owe']
+          ] },
+        { id: 'rt8', title: '長い学術語を分解', titleT: 'Taking long academic words apart', icon: '🧩', kind: 'build',
+          list: [
+            ['chronological', ['chrono', 'log', 'ical'], '時間＋言葉・理＋の', '年代順の', 3, 'time + word, reason + related to', 'arranged in the order things happened'],
+            ['autobiography', ['auto', 'bio', 'graphy'], '自分＋生命＋書いたもの', '自伝', 3, 'self + life + writing', 'a book a person writes about their own life'],
+            ['jurisdiction', ['juris', 'dict', 'ion'], '法＋言う＋こと', '管轄', 2, 'law + say + act', 'the official power to make legal decisions'],
+            ['fiduciary', ['fid', 'uciary'], '信じる＋に関する', '受託者の', 2, 'trust + related to', 'holding money for someone who trusts you'],
+            ['hydroelectric', ['hydro', 'electr', 'ic'], '水＋電気＋の', '水力発電の', 2, 'water + electricity + related to', 'making electricity from moving water'],
+            ['legislation', ['legis', 'lat', 'ion'], '法律＋運ぶ＋こと', '法律・立法', 3, 'law + carry + act', 'laws made by a government'],
+            ['geothermal', ['geo', 'therm', 'al'], '大地＋熱＋の', '地熱の', 2, 'earth + heat + related to', 'using the heat inside the earth'],
+            ['psychotherapy', ['psycho', 'therapy'], '心＋手当て', '心理療法', 2, 'mind + care', 'treating problems of the mind by talking'],
+            ['democratic', ['demo', 'crat', 'ic'], '人びと＋支配＋の', '民主的な', 3, 'people + rule + related to', 'based on the idea that people choose their leaders'],
+            ['confidential', ['con', 'fid', 'ential'], 'ともに＋信じる＋の', '機密の', 3, 'with + trust + related to', 'meant to be kept secret']
+          ] }
+      ] },
       { id: 'c1l', title: '上級リスニング（講義とラジオ）', titleT: 'Advanced listening: lectures and radio', credits: 3, cat: 'req', goals: [['Follow the main idea of a talk', ['al1', 'al2', 'al3'], ['c']], ['Know the key words of the talks', ['al1', 'al2', 'al3'], ['w']]], units: [
         { id: 'al1', title: '講義：ことばはなぜ変わる', titleT: 'Lecture: why languages change', icon: '🎓', kind: 'story',
           lines: [
@@ -1677,8 +1886,135 @@
             { q: 'How many users answered the survey?', a: 'About 800', bad: ['About 80', 'About 8,000', 'Ten percent'], star: 2 }
           ] }
       ] },
-      { id: 'c2f', title: '専門語彙（金融）', titleT: 'Specialist vocabulary (finance)', credits: 3, cat: 'maj', soon: true },
-      { id: 'c2i', title: '通訳・翻訳入門', titleT: 'Intro to interpreting and translation', credits: 3, cat: 'maj', hard: true, soon: true },
+      { id: 'c2f', title: '専門語彙（金融）', titleT: 'Specialist vocabulary (finance)', credits: 3, cat: 'maj', goals: [['Read the main financial statements', ['fs1']], ['Use the words of stocks and bonds', ['fs2']], ['Explain funds and how they are run', ['fs3']], ['Talk about risk and the rules of finance', ['fs4']], ['Follow the words of the whole economy', ['fs5']]], units: [
+        { id: 'fs1', title: '財務諸表', titleT: 'Financial statements', icon: '📒', kind: 'vocab',
+          words: [
+            ['balance sheet', '貸借対照表', 3, '⚖️', 'a list of what a company owns and owes on one day'], ['income statement', '損益計算書', 3, '🧾', 'a report of sales, costs and profit over a period'],
+            ['cash flow', 'キャッシュフロー', 3, '💧', 'the money that actually comes in and goes out'], ['liability', '負債', 3, '⛓️', 'money or a duty that a company owes'],
+            ['depreciation', '減価償却', 2, '📉', 'spreading the cost of a machine or building over the years it is used'], ['operating income', '営業利益', 3, '🏭', 'profit from the main business, before interest and tax'],
+            ['net income', '純利益', 3, '🥅', 'the profit left after all costs, interest and tax'], ['inventory', '在庫', 2, '📦', 'goods a company has but has not sold yet'],
+            ['receivables', '売掛金', 2, '📨', 'money customers owe a company for things already sold'], ['write-off', '償却・損失処理', 2, '🗑️', 'removing the value of something that is lost from the accounts']
+          ],
+          sentences: [
+            { s: 'Net income is the profit after all costs and taxes.', m: '純利益は、すべての費用と税金を引いたあとの利益だ。', blank: 'Net', opts: ['Net', 'Gross', 'Operating', 'Total'], star: 3 },
+            { s: 'Strong cash flow lets the firm pay its debts.', m: '強いキャッシュフローで会社は借金を返せる。', blank: 'cash', opts: ['cash', 'cost', 'case', 'cast'], star: 3 },
+            { s: 'Inventory piled up because demand slowed.', m: '需要が鈍ったので在庫が積み上がった。', blank: 'Inventory', opts: ['Inventory', 'Invention', 'Investment', 'Invoice'], star: 2 }
+          ] },
+        { id: 'fs2', title: '株と債券', titleT: 'Stocks and bonds', icon: '📜', kind: 'vocab',
+          words: [
+            ['convertible bond', '転換社債', 2, '🔄', 'a bond that can be changed into shares'], ['coupon', '利札・表面利率', 2, '🎟️', 'the regular interest a bond pays'],
+            ['maturity', '満期', 3, '⏰', 'the date when a bond must be paid back'], ['principal', '元本', 3, '💰', 'the original amount of money lent or invested'],
+            ['default', '債務不履行', 3, '💥', 'failing to pay back a debt'], ['issuer', '発行体', 2, '🏢', 'the company or government that sells a bond or share'],
+            ['IPO', '新規株式公開', 3, '🔔', 'the first time a company sells its shares to the public'], ['earnings per share', '1株当たり利益（EPS）', 3, '🧮', 'a company’s profit divided by the number of its shares'],
+            ['P/E ratio', '株価収益率（PER）', 3, '➗', 'the share price divided by earnings per share'], ['spread', 'スプレッド・利回り差', 2, '↔️', 'the difference between two prices or rates']
+          ],
+          sentences: [
+            { s: 'The bond pays a coupon of 4% a year.', m: 'その債券は年4%の利札を払う。', blank: 'coupon', opts: ['coupon', 'cushion', 'column', 'counter'], star: 2 },
+            { s: 'Investors fear the company may default.', m: '投資家は会社が債務不履行になるのを恐れている。', blank: 'default', opts: ['default', 'defeat', 'defend', 'delete'], star: 3 },
+            { s: 'Its market cap passed one trillion dollars.', m: 'その時価総額は1兆ドルを超えた。', blank: 'cap', opts: ['cap', 'cup', 'cab', 'cape'], star: 3 },
+            { s: 'You get your principal back at maturity.', m: '満期に元本が戻ってくる。', blank: 'maturity', opts: ['maturity', 'majority', 'minority', 'machinery'], star: 2 }
+          ] },
+        { id: 'fs3', title: 'ファンド', titleT: 'Funds', icon: '🧺', kind: 'vocab',
+          words: [
+            ['ETF', '上場投資信託', 3, '🧺', 'a fund that is bought and sold on a stock exchange like a share'], ['tracking error', 'トラッキングエラー', 2, '📏', 'how far a fund’s return differs from its index'],
+            ['management fee', '運用報酬', 3, '🧾', 'the money a fund manager charges for running a fund'], ['net asset value', '基準価額', 2, '🏷️', 'the value of one unit of a fund'],
+            ['mutual fund', '投資信託', 3, '🫙', 'a fund that pools money from many investors and invests it'], ['diversification', '分散投資', 3, '🌈', 'spreading money across many investments to lower risk'],
+            ['benchmark', 'ベンチマーク', 3, '🎯', 'a standard used to judge how well an investment did'], ['redemption', '解約・償還', 2, '🚪', 'taking your money out of a fund, or paying back a bond'],
+            ['active management', 'アクティブ運用', 2, '🕹️', 'choosing investments to try to beat the market'], ['passive investing', 'パッシブ投資', 3, '🛋️', 'following the market instead of trying to beat it']
+          ],
+          sentences: [
+            { s: 'Index funds usually have a low expense ratio.', m: 'インデックスファンドはふつう経費率が低い。', blank: 'expense', opts: ['expense', 'expanse', 'expert', 'extent'], star: 3 },
+            { s: 'I rebalance my portfolio once a year.', m: '年に1回ポートフォリオをリバランスする。', blank: 'rebalance', opts: ['rebalance', 'rebuild', 'rebound', 'rebel'], star: 3 },
+            { s: 'The fund beat its benchmark last year.', m: 'そのファンドは昨年ベンチマークを上回った。', blank: 'benchmark', opts: ['benchmark', 'bookmark', 'landmark', 'trademark'], star: 2 }
+          ] },
+        { id: 'fs4', title: 'リスクとルール', titleT: 'Risk and regulation', icon: '🛡️', kind: 'vocab',
+          words: [
+            ['compliance', 'コンプライアンス・法令遵守', 3, '✅', 'following the laws and rules that apply to a business'], ['disclosure', '開示', 3, '📢', 'making information public, as the law requires'],
+            ['insider trading', 'インサイダー取引', 3, '🤫', 'trading shares using secret company information; it is illegal'], ['fiduciary duty', '受託者責任', 2, '🤲', 'the duty to act in the best interest of the person whose money you manage'],
+            ['suitability', '適合性', 2, '🧩', 'whether a product fits a customer’s needs and risk level'], ['counterparty', '取引相手', 2, '🤝', 'the other side in a financial deal'],
+            ['collateral', '担保', 3, '🏠', 'something you promise to give up if you cannot repay a loan'], ['margin call', '追証', 2, '📞', 'a demand to add money when a borrowed investment loses value'],
+            ['stress test', 'ストレステスト', 2, '🧯', 'a check of how a bank would do in a very bad economy'], ['regulator', '規制当局', 3, '👮', 'an official body that makes and checks the rules']
+          ],
+          sentences: [
+            { s: 'The bank failed to meet compliance rules.', m: 'その銀行は法令遵守のルールを守れなかった。', blank: 'compliance', opts: ['compliance', 'complaint', 'compliment', 'completion'], star: 3 },
+            { s: 'Exporters hedge against currency moves.', m: '輸出企業は為替の動きに備えてヘッジする。', blank: 'hedge', opts: ['hedge', 'hide', 'edge', 'pledge'], star: 3 },
+            { s: 'He used his apartment as collateral.', m: '彼は自分のマンションを担保にした。', blank: 'collateral', opts: ['collateral', 'colleague', 'collection', 'cultural'], star: 2 }
+          ] },
+        { id: 'fs5', title: 'マクロ経済', titleT: 'The whole economy', icon: '🌐', kind: 'vocab',
+          words: [
+            ['GDP', '国内総生産', 3, '🏗️', 'the total value of goods and services a country makes in a year'], ['CPI', '消費者物価指数', 3, '🛒', 'a measure of the prices of things people usually buy'],
+            ['monetary policy', '金融政策', 3, '🏦', 'what a central bank does with interest rates and money'], ['fiscal policy', '財政政策', 3, '🏛️', 'what a government does with taxes and spending'],
+            ['quantitative easing', '量的緩和', 2, '🖨️', 'when a central bank buys bonds to put more money into the economy'], ['yield curve', 'イールドカーブ', 2, '〽️', 'a line showing interest rates for loans of different lengths'],
+            ['tariff', '関税', 3, '🚢', 'a tax on goods that come from another country'], ['trade deficit', '貿易赤字', 3, '➖', 'when a country buys more from abroad than it sells'],
+            ['deflation', 'デフレ', 3, '🧊', 'when prices in general keep going down'], ['stagflation', 'スタグフレーション', 2, '🐌', 'high inflation and slow growth at the same time']
+          ],
+          sentences: [
+            { s: 'GDP grew 2% in the last quarter.', m: '前の四半期に GDP は2%成長した。', blank: 'GDP', opts: ['GDP', 'CPI', 'IPO', 'ETF'], star: 3 },
+            { s: 'The government raised tariffs on imported steel.', m: '政府は輸入鉄鋼の関税を引き上げた。', blank: 'tariffs', opts: ['tariffs', 'traffic', 'terrific', 'territory'], star: 2 },
+            { s: 'Fiscal policy is decided by the government.', m: '財政政策は政府が決める。', blank: 'Fiscal', opts: ['Fiscal', 'Monetary', 'Physical', 'Final'], star: 3 }
+          ] }
+      ] },
+      { id: 'c2i', title: '通訳・翻訳入門', titleT: 'Intro to interpreting and translation', credits: 3, cat: 'maj', hard: true, goals: [['Know the basic words of interpreting and translation', ['it1']], ['Avoid false friends between Asian languages and English', ['it2']], ['Change big numbers between Asian and English units', ['it3']], ['Choose natural English over word-for-word translation', ['it4']]], units: [
+        { id: 'it1', title: '通訳のことば', titleT: 'Words of interpreting', icon: '🎧', kind: 'vocab',
+          words: [
+            ['interpreter', '通訳者', 3, '🗣️', 'a person who changes spoken words into another language'], ['translator', '翻訳者', 3, '✍️', 'a person who changes written text into another language'],
+            ['consecutive', '逐次の', 3, '⏯️', 'speaking after the speaker stops, in turns'], ['simultaneous', '同時の', 3, '🎙️', 'speaking at the same time as the speaker'],
+            ['sight translation', 'サイトラ（目で見て訳す）', 2, '👀', 'reading a text and saying it aloud in another language'], ['source language', '起点言語', 3, '🅰️', 'the language you translate from'],
+            ['target language', '目標言語', 3, '🅱️', 'the language you translate into'], ['register', '言葉の硬さ（文体）', 2, '🎚️', 'how formal or casual language is'],
+            ['literal', '直訳の', 3, '🔤', 'following the exact words, not the meaning'], ['glossary', '用語集', 2, '📚', 'a list of special words and their meanings']
+          ],
+          sentences: [
+            { s: 'She works as a simultaneous interpreter.', m: '彼女は同時通訳者として働いている。', blank: 'simultaneous', opts: ['simultaneous', 'consecutive', 'literal', 'similar'], star: 3 },
+            { s: 'A literal translation can sound strange.', m: '直訳は不自然に聞こえることがある。', blank: 'literal', opts: ['literal', 'liberal', 'lateral', 'literary'], star: 3 },
+            { s: 'Make a glossary before the meeting.', m: '会議の前に用語集を作りなさい。', blank: 'glossary', opts: ['glossary', 'grocery', 'gallery', 'glossy'], star: 2 }
+          ] },
+        { id: 'it2', title: 'にせの友だち', titleT: 'False friends', icon: '🎭', kind: 'vocab',
+          words: [
+            ['complaint', '苦情（「クレーム」ではない）', 3, '😤', 'saying you are unhappy about something; a "claim" in English means saying something is true or asking for money you are owed'],
+            ['apartment', 'マンション・アパート', 3, '🏢', 'a home in a large building; a "mansion" in English is a very large, rich house'],
+            ['outlet', 'コンセント', 3, '🔌', 'the place in a wall where you plug things in'],
+            ['slim', 'スマートな（体形）', 2, '🧍', 'thin in an attractive way; "smart" in English usually means clever'],
+            ['part-time job', 'アルバイト', 3, '⏱️', 'paid work for only some hours of the week'],
+            ['celebrity', '芸能人（「タレント」ではない）', 2, '🌟', 'a famous person; "talent" in English means a natural skill'],
+            ['tense', '緊張した', 2, '😬', 'nervous and not relaxed; "high tension" is not used to mean excited'],
+            ['free of charge', '無料の（「サービス」）', 3, '🎁', 'costing nothing; "service" in English means help or work done for customers'],
+            ['laptop', 'ノートパソコン', 3, '💻', 'a small computer you can carry; "notebook" usually means a paper book'],
+            ['signature', 'サイン（署名）', 3, '✒️', 'your name written by hand; a famous person gives an "autograph"']
+          ],
+          sentences: [
+            { s: 'I want to make a complaint about the noise.', m: '騒音について苦情を言いたい。', blank: 'complaint', opts: ['complaint', 'claim', 'compliment', 'comment'], star: 3 },
+            { s: 'Is there an outlet near the desk?', m: '机の近くにコンセントはありますか？', blank: 'outlet', opts: ['outlet', 'consent', 'concert', 'outlook'], star: 3 },
+            { s: 'Please put your signature here.', m: 'ここに署名してください。', blank: 'signature', opts: ['signature', 'sign', 'signal', 'autograph'], star: 2 }
+          ] },
+        { id: 'it3', title: '数字を訳す', titleT: 'Interpreting numbers', icon: '🔢', kind: 'read',
+          text: 'Numbers are where interpreters make the most mistakes, especially between East Asian languages and English. Japanese, Korean and Chinese count in groups of four zeros. They have one word for 10,000 (man in Japanese and Korean, wan in Chinese) and the next word for 100,000,000 (oku, eok, yi). English counts in groups of three: thousand, million, billion, trillion. So "one man" is ten thousand, "ten man" is a hundred thousand, "a hundred man" is one million, and "one oku" is one hundred million. "Ten oku" is one billion. A useful trick is to write the number with commas every three digits before you say it. For example, "three oku and five thousand man" becomes 350,000,000, which you read as three hundred and fifty million. Professional interpreters often write numbers down at once, even when they remember everything else. When you are not sure, it is better to give the exact number slowly than to guess quickly, because one wrong zero can change a deal.',
+          gloss: [
+            ['especially', '特に', 3, 'more than usual; in particular'], ['zeros', 'ゼロ（の桁）', 2, 'the number 0, many times'],
+            ['digits', '桁・数字', 3, 'the single numbers 0 to 9 that make up a number'], ['commas', 'コンマ', 2, 'the mark , used to separate groups of digits'],
+            ['professional', 'プロの', 2, 'doing a job with training and skill'], ['at once', 'すぐに', 2, 'immediately'],
+            ['exact', '正確な', 3, 'completely correct in every detail'], ['count', '数える', 2, 'to say numbers in order; to work out how many']
+          ],
+          qs: [
+            { q: 'How do you say "one oku" (100,000,000) in English?', a: 'One hundred million.', bad: ['One billion.', 'Ten million.', 'One million.'], star: 3 },
+            { q: 'How do you say "ten man" (100,000) in English?', a: 'A hundred thousand.', bad: ['Ten thousand.', 'One million.', 'Ten million.'], star: 3 },
+            { q: 'How do you read 350,000,000?', a: 'Three hundred and fifty million.', bad: ['Thirty-five million.', 'Three billion five hundred million.', 'Three million five hundred thousand.'], star: 3 },
+            { q: 'What trick does the text suggest?', a: 'Write the number with commas every three digits.', bad: ['Always round to the nearest billion.', 'Count in groups of four zeros.', 'Guess quickly to save time.'], star: 2 }
+          ] },
+        { id: 'it4', title: '直訳しない', titleT: 'Beyond word for word', icon: '🌉', kind: 'read',
+          text: 'A good translation sounds as if it was first written in the target language. Word-for-word translation often fails because languages package ideas differently. For example, a polite Asian request may begin with an apology, such as "Sorry to bother you, but…". In English the same politeness is often carried by a question: "Could you possibly…?" Many Asian sentences also leave out the subject when it is clear, but English almost always needs one. Fixed phrases are another trap. A phrase used at the end of a business email to ask for kind treatment has no direct English match, so translators write something natural, like "Thank you for your help" or "I look forward to working with you." The skill is to keep the meaning, the purpose and the level of politeness, and to change the words as much as needed. A simple test: if an English speaker would never say it, rewrite it.',
+          gloss: [
+            ['package', '包む・まとめる', 2, 'to put things together in a certain form'], ['apology', '謝罪', 3, 'saying you are sorry'],
+            ['bother', '邪魔をする', 2, 'to annoy or interrupt someone'], ['politeness', '丁寧さ', 3, 'behaving or speaking in a kind and respectful way'],
+            ['subject', '主語', 3, 'the person or thing that does the action in a sentence'], ['fixed phrase', '決まり文句', 3, 'a group of words always used together in the same way'],
+            ['purpose', '目的', 2, 'the reason for doing something'], ['rewrite', '書き直す', 2, 'to write something again in a different way']
+          ],
+          qs: [
+            { q: 'What is the main message of the text?', a: 'Keep the meaning and politeness, and change the words as needed.', bad: ['Always translate every word exactly.', 'English has no polite requests.', 'Never use questions in requests.'], star: 3 },
+            { q: 'How does English often show politeness in a request?', a: 'With a question like "Could you possibly…?"', bad: ['With a long apology at the start.', 'By leaving out the subject.', 'With a fixed phrase at the end.'], star: 3 },
+            { q: 'What does English almost always need that Asian sentences may leave out?', a: 'A subject.', bad: ['An apology.', 'A fixed phrase.', 'A question mark.'], star: 2 },
+            { q: 'What is the simple test in the text?', a: 'If an English speaker would never say it, rewrite it.', bad: ['If it is short, it is correct.', 'If it has an apology, it is polite.', 'If it is literal, it is natural.'], star: 2 }
+          ] }
+      ] },
     ] },
     { id: 'S7', title: '4年 秋学期', titleT: 'Senior · Fall', track: '専門', can: '自分の仕事の分野（金融・証券）で、英語の資料を読み書きできる', canT: 'read and write English documents in your field (finance and securities)', subjects: [
       { id: 'm1', title: '証券レポート講読', titleT: 'Reading broker reports', credits: 3, cat: 'maj', soon: true },
