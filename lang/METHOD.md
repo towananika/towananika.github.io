@@ -16,3 +16,7 @@
 
 ## 科目案内（Course Catalog）と AI 向けの案内
 `data/en.js` の科目を変えたら、lang フォルダで `node tools/catalog.js` を実行する。`catalog/index.html`（人が読む）・`catalog.json`（AI・アプリ）・`llms.txt`（AI 向けの案内）が作り直される。問題と答えは出さない（テストの信頼のため）。
+
+## 話し言葉の教材（2026-12-03 ひびき「日常英語は YouTube や TV で話す内容から」）
+- YouTube・TV の字幕の書き写しや動画の埋め込みはしない（著作権・追跡・動画が消える心配）。代わりに、vlog・街頭インタビュー・コメディの一場面などの**話し方をまねた自作の台本**を書く（言いよどみ、くだけた言い方、皮肉、割りこみ）。
+- `src` に「in the style of a YouTube vlog」などと書き、作り話であることを示す。はじめは brl（bl4・bl5）と ftv（fv5）。
