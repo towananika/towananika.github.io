@@ -43,7 +43,7 @@ const data = {
   school: 'Towana University', motto: P.about.motto, mission: P.about.missionT, department: P.deptT || 'Department of English',
   url: URL, catalog: URL + 'catalog/', policies: { terms: URL + 'terms/', privacy: URL + 'privacy/', integrity: URL + 'integrity/' },
   cost: 'free', accredited: false, language: 'English (the whole school is taught in English)',
-  rules: { creditsPerTerm: { standard: 15, max: 18 }, passMark: 80, letterGrades: { A: 93, 'A-': 90, 'B+': 87, B: 83, 'B-': 80 } },
+  rules: { coursesPerTerm: { recommended: 6 }, creditsPerTerm: { recommended: 18, onTime: 15, fullTimeMin: 12, max: 18 }, passMark: 80, letterGrades: { A: 93, 'A-': 90, 'B+': 87, B: 83, 'B-': 80 } },
   degrees, terms,
   counts: { courses: all.length, open: all.filter(c => c.status === 'open').length, lessons: all.reduce((a, c) => a + c.lessons.length, 0) },
   note: 'Course names, outcomes and lesson titles only. Questions and answers are not published, so that tests stay fair.'
@@ -89,7 +89,7 @@ const html = `<!doctype html>
   <p class="lead">Towana University is a free online school. Anyone can study here, with or without signing in. This page lists every course, from the first word (A1) to specialist English (C1). <a href="../">Start studying</a></p>
   <h2>Degrees</h2>
   <table>${deg}</table>
-  <p class="small">A term has 15 credits as standard, up to 18. Each course is 3 credits unless noted. Lessons are short rounds you play in the browser. Towana is not an accredited university; its credits are its own record of your learning (see the <a href="../terms/">Terms of Use</a>).</p>
+  <p class="small">We suggest 6 courses (18 credits) a term. 15 credits a term keeps the associate degree on time, 12 is the full-time minimum, and 18 is the most. Each course is 3 credits unless noted. Lessons are short rounds you play in the browser. Towana is not an accredited university; its credits are its own record of your learning (see the <a href="../terms/">Terms of Use</a>).</p>
 ${[1, 2, 3, 4].map(y => `  <h2>Year ${y}</h2>
 ${terms.filter(t => t.year === y).map(t => `  <h3>${esc(t.standing)} · ${esc(t.season)}${t.level ? ` (${esc(t.level)})` : ''}</h3>
   ${t.canDo ? `<p class="can">Goal: ${esc(t.canDo)}.</p>` : ''}${t.courses.map(course).join('')}`).join('\n')}`).join('\n')}
@@ -124,7 +124,7 @@ Towana University is a web app at ${URL}. Lessons are short rounds played in the
 - Towana is not an accredited university. Its credits and degrees are its own records of learning.
 
 ## Facts
-- Terms: 8 (Fall and Spring). Standard 15 credits a term, up to 18.
+- Terms: 8 (Fall and Spring). We suggest 6 courses (18 credits) a term; 15 credits keeps you on time, 18 is the most.
 - Degrees: Associate of Arts in English (60 credits), Bachelor of Arts in English (120 credits).
 - Levels: Year 1 A1 to A2, Year 2 B1 to B2, Year 3 C1, Year 4 C1+ (specialist English and a senior thesis).
 - Pass mark: 80 (B-). A 93, A- 90, B+ 87, B 83.

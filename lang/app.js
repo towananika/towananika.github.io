@@ -969,7 +969,7 @@
       const d = semNo(x.l) - cur;
       return (x.sj.cat === 'req' ? 100 : 50) + (x.sj.core ? 10 : 0) - (d === 0 ? 0 : d < 0 ? 10 * -d - 5 : 60 * d) + (sjState(p, x.sj) === 'F' ? 20 : 0) + (weak.includes(skillOfSj(x.sj)) ? 8 : 0);
     };
-    return regChoices(p).sort((a, b) => score(b) - score(a)).slice(0, STD_CR / 3).map(x => x.sj.id);
+    return regChoices(p).sort((a, b) => score(b) - score(a)).slice(0, MAX_CR / 3).map(x => x.sj.id);   // 6科目（18単位）。2026-12-03 ひびき「学期で基本6つ」
   }
   function enroll(p, year) {   // 入学：入る学年より前の学期は「入学時に認定」。3年から入る人は編入と同じ扱い
     const r = regOf(p);
@@ -1131,7 +1131,7 @@
       const cr = [...sel].filter(([, v]) => v === 'cr').reduce((a, [id]) => a + infoOf(p, id).sj.credits, 0), au = [...sel].filter(([, v]) => v === 'au').length;
       const recL = list.filter(x => rec.includes(x.sj.id)), more = list.filter(x => !rec.includes(x.sj.id) && (filter === 'all' || (filter === 'core' ? x.sj.core : x.sj.cat === filter)));
       const mine = list.filter(x => sel.has(x.sj.id));
-      const warn = cr > STD_CR ? t('多めです。続けられる量にしましょう。') : cr && cr < FT_CR ? t('12単位より少ないと、卒業が2年より先になります。') : '';
+      const warn = cr && cr < FT_CR ? t('12単位より少ないと、卒業が2年より先になります。') : '';
       app.innerHTML = `
       <section class="home reg">
         <div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">${t('受講申請')}</b><span class="tag rec">${esc(termName(p))}</span></div>

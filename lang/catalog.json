@@ -14,8 +14,13 @@
  "accredited": false,
  "language": "English (the whole school is taught in English)",
  "rules": {
+  "coursesPerTerm": {
+   "recommended": 6
+  },
   "creditsPerTerm": {
-   "standard": 15,
+   "recommended": 18,
+   "onTime": 15,
+   "fullTimeMin": 12,
    "max": 18
   },
   "passMark": 80,
