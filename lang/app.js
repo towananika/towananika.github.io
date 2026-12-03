@@ -1065,7 +1065,7 @@
   }
   // 入学テストのページ：英語を選んで、まだ入学していない人が最初に来るところ。シンプルに
   function admission() {
-    clearInterval(timer); R = null; view = 'home'; focus(true); paintHead();
+    clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();   // 上の校名と Log in は出す（別の端末から来た人がログインできるように）
     const p = pack();
     app.innerHTML = `
       <section class="admit first">
@@ -2738,11 +2738,11 @@
   });
 
   /* 右上のログイン（2026-12-03 ひびき「ログイン機能いれて」）：ログインはマイページにあったが見つけにくかった。
-     ログインしていない時は「Log in」、している時は名前の頭文字。押すとマイページのログインへ。英語学科の画面だけ */
+     ログインしていない時は「Log in」、している時は名前の頭文字。押すとマイページのログインへ。どの画面でも（入学前も） */
   function paintWho() {
     const w = document.getElementById('who'); if (!w) return;
-    const p = pack(), ls = window.langSync, u = ls && ls.state.user;
-    w.hidden = !(p && isUni(p) && ls);
+    const ls = window.langSync, u = ls && ls.state.user;
+    w.hidden = !ls;   // どの画面でも出す（2026-12-03 ひびき「まずは表示して」）。読み込み中だけ隠す
     if (w.hidden) return;
     w.classList.toggle('in', !!u);
     w.textContent = u ? ((u.name || '?').trim()[0] || '?').toUpperCase() : t('ログイン');
