@@ -190,13 +190,16 @@
     }
     return (vcache[lang] = list[0] || null);
   }
-  const canSpeakNow = () => !quiet() && hasSynth && !!voiceFor(pack().tts);
+  // 今の声の言語：作っている問い → 今の問い → 今の課 → 学科（英語）。第二外国語（スペイン語など）の科目だけ、その言語になる
+  let qLang = null;
+  const curLang = () => qLang || (R && R.qs && R.qs[R.i] && R.qs[R.i].it && R.qs[R.i].it.tts) || (R && ((R.unit && R.unit.tts) || (R.story && R.story.tts) || (R.scene && R.scene.tts))) || pack().tts;
+  const canSpeakNow = () => !quiet() && hasSynth && !!voiceFor(curLang());
   // 声に出して言う：ブラウザの音声認識（Chrome・Safari など）。ない端末では出さない
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const canMic = () => !!SR && !quiet();
   function matchScore(target, said) {
     const zh = pack().sep === '';
-    const toks = x => zh ? Array.from(String(x).replace(/[\s，。！？、,.!?]/g, '')) : String(x).toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(Boolean);
+    const toks = x => zh ? Array.from(String(x).replace(/[\s，。！？、,.!?]/g, '')) : String(x).toLowerCase().replace(/[^\p{L}\p{N}' ]+/gu, ' ').split(/\s+/).filter(Boolean);
     const a = toks(target), b = toks(said); if (!a.length) return 0;
     const pool = b.slice(); let hit = 0;
     a.forEach(w => { const i = pool.indexOf(w); if (i >= 0) { hit++; pool.splice(i, 1); } });
@@ -204,7 +207,7 @@
   }
   function speak(text, o = {}) {
     if (!text) return;
-    const v = !quiet() && hasSynth && voiceFor(pack().tts);
+    const v = !quiet() && hasSynth && voiceFor(curLang());
     if (!v) { if (o.onend) o.onend(); return; }
     try {
       speechSynthesis.cancel();
@@ -235,7 +238,7 @@
     }
     if (p.levels) {
       // A1・A2 は「絵 ↔ 語」、B1 からは「英語の説明 ↔ 語」（2026-12-02 ひびき）
-      const stage = {}; p.levels.forEach(l => l.subjects.forEach(sj => (sj.units || []).forEach(u => { stage[u.id] = l.cefr; })));
+      const stage = {}; p.levels.forEach(l => l.subjects.forEach(sj => (sj.units || []).forEach(u => { stage[u.id] = l.cefr; if (sj.tts) u.tts = sj.tts; })));   // 第二外国語の科目は、その言語の声で（sj.tts）
       allUnits(p).forEach(u => {
         const picStage = stage[u.id] === 'A1' || stage[u.id] === 'A2';
         if (u.kind === 'vocab') {
@@ -269,6 +272,7 @@
       // 英語の説明がある語は、まずそれを例のヒントにも使う（つづりの島）
       const defs = {}; out.forEach(it => { if (it.kind === 'w' && it.def) defs[it.w.toLowerCase()] = it.def; });
       out.forEach(it => { if (it.kind === 'p') it.def = defs[it.w.toLowerCase()]; });
+      const ttsU = {}; allUnits(p).forEach(u => { if (u.tts) ttsU[u.id] = u.tts; }); out.forEach(it => { if (ttsU[it.unit]) it.tts = ttsU[it.unit]; });
       return (p._items = out);
     }
     p.units.forEach(u => {
@@ -338,7 +342,7 @@
 
   function distract(it, field, n, kinds) {
     const all = itemsOf(pack()).filter(x => (kinds || ['w']).includes(x.kind) && x[field] !== it[field]);
-    const same = shuffle(all.filter(x => x.unit === it.unit)), other = shuffle(all.filter(x => x.unit !== it.unit));
+    const same = shuffle(all.filter(x => x.unit === it.unit)), other = shuffle(all.filter(x => x.unit !== it.unit && (x.tts || '') === (it.tts || '')));   // 第二外国語の語は同じ言語の語とだけまぜる
     const seen = new Set([it[field]]), out = [];
     for (const x of same.concat(other)) { if (!seen.has(x[field])) { seen.add(x[field]); out.push(x[field]); } if (out.length >= n) break; }
     return out;
@@ -391,7 +395,8 @@
     const third = alts.map(o => it.s.replace(reFocus(it.f), (x, pre) => pre + o)).filter(x => x !== it.s && x !== it.bad);
     return choice(it, 'gpick', t('正しい文は？'), '', '', it.s, [it.bad].concat(third.slice(0, 1)), Object.assign({ say: it.say }, base));
   }
-  function makeQ(it, hard) {
+  function makeQ(it, hard) { qLang = it.tts || null; try { return makeQ0(it, hard); } finally { qLang = null; } }
+  function makeQ0(it, hard) {
     const p = pack();
     if (it.kind === 'x') return gramQ(it, hard);
     if (it.kind === 'm') {   // 聞き分け：声がある端末は聞いて選ぶ、ない端末は絵とつづり。慣れたら声に出して言う
@@ -825,7 +830,7 @@
     const band = { A1: 100, A2: 100, B1: 200, B2: 300 }, seen = {};
     curriculum(p).forEach(l => l.subjects.forEach(sj => {
       const lv = sj.cefr || l.cefr || 'C1', b = band[lv] || 400; seen[b] = (seen[b] || 0) + 1;
-      out.push({ sj, l, lv, code: (sj.cat === 'gen' ? 'GEN ' : 'ENG ') + (b + seen[b]) + (sj.hard ? 'H' : '') });
+      out.push({ sj, l, lv, code: sj.code || ((sj.cat === 'gen' ? 'GEN ' : 'ENG ') + (b + seen[b]) + (sj.hard ? 'H' : '')) });   // 第二外国語は SPA 101 など自分の番号
     }));
     return (p._sj = out);
   }
@@ -1242,7 +1247,7 @@
     app.querySelectorAll('[data-line]').forEach(b => b.onclick = () => { playTok++; const [w, x] = u.lines[+b.dataset.line]; speak(x, { pitch: castOf(w).pitch }); });
     app.querySelectorAll('[data-mic]').forEach(b => b.onclick = () => {
       const i = +b.dataset.mic, out = document.getElementById('sc' + i); let rec; try { rec = new SR(); } catch (e) { return; }
-      rec.lang = pack().tts; rec.maxAlternatives = 3; out.textContent = '…';
+      rec.lang = curLang(); rec.maxAlternatives = 3; out.textContent = '…';
       rec.onresult = e => { const alts = Array.from(e.results[0] || []).map(a => a.transcript); const sc = alts.length ? Math.max(...alts.map(a => matchScore(u.lines[i][1], a))) : 0; out.textContent = sc >= 0.7 ? '✓' : '△'; out.className = 'sc ' + (sc >= 0.7 ? 'ok' : 'ng'); };
       rec.onerror = () => { out.textContent = ''; }; try { rec.start(); } catch (e) { out.textContent = ''; }
     });
@@ -1275,7 +1280,7 @@
     app.querySelectorAll('[data-line]').forEach(b => b.onclick = () => { playTok++; const [w, x] = sc.lines[+b.dataset.line]; speak(x, { pitch: castOf(w).pitch }); });
     app.querySelectorAll('[data-mic]').forEach(b => b.onclick = () => {
       const i = +b.dataset.mic, out = document.getElementById('sc' + i); let rec; try { rec = new SR(); } catch (e) { return; }
-      stop(); rec.lang = pack().tts; rec.maxAlternatives = 3; out.textContent = '…';
+      stop(); rec.lang = curLang(); rec.maxAlternatives = 3; out.textContent = '…';
       rec.onresult = e => { const alts = Array.from(e.results[0] || []).map(a => a.transcript); const ok = alts.length && Math.max(...alts.map(a => matchScore(sc.lines[i][1], a))) >= 0.7; out.textContent = ok ? '✓' : '△'; out.className = 'sc ' + (ok ? 'ok' : 'ng'); if (ok) logAdd('ko'); };
       rec.onerror = () => { out.textContent = ''; }; try { rec.start(); } catch (e) { out.textContent = ''; }
     });
@@ -1342,7 +1347,7 @@
       app.querySelectorAll('[data-say]').forEach(b => b.onclick = () => speak(b.dataset.say, { pitch: oc.pitch }));
       const go = () => { const v = ($('tin').value || '').trim(); if (!v || T.busy) return; T.msgs.push({ me: true, text: v.slice(0, 200) }); logAdd('ko'); send(); };
       if ($('tsend')) { $('tsend').onclick = go; $('tin').onkeydown = e => { if (e.key === 'Enter') go(); }; }
-      if ($('tmic')) $('tmic').onclick = () => { let rec; try { rec = new SR(); } catch (e) { return; } rec.lang = pack().tts; rec.onresult = e => { const a = (e.results[0] || [])[0]; if (a) $('tin').value = a.transcript; }; try { rec.start(); } catch (e) { /* なし */ } };
+      if ($('tmic')) $('tmic').onclick = () => { let rec; try { rec = new SR(); } catch (e) { return; } rec.lang = curLang(); rec.onresult = e => { const a = (e.results[0] || [])[0]; if (a) $('tin').value = a.transcript; }; try { rec.start(); } catch (e) { /* なし */ } };
       const st = app.querySelector('.strip'); if (st && st.lastElementChild) st.lastElementChild.scrollIntoView({ block: 'nearest' });
     };
     paint();
@@ -1477,7 +1482,7 @@
       mic.onclick = () => {
         if (R.done) return;
         let rec; try { rec = new SR(); } catch (e) { return fallback(); }
-        rec.lang = pack().tts; rec.interimResults = false; rec.maxAlternatives = 3;
+        rec.lang = curLang(); rec.interimResults = false; rec.maxAlternatives = 3;
         mic.disabled = true; heard.textContent = t('聞き取り中…');
         const miss = () => { if (!R || R.done) return; mic.disabled = false; heard.textContent = t('聞き取れませんでした。もう一度どうぞ'); };
         rec.onresult = e => {
@@ -1947,7 +1952,7 @@
   // 技能ごとの英語レベル（成績表）：その技能の科目で単位（C・T）がある、いちばん上のレベル。GPA といっしょに「何ができるか」を示す
   const SKILL_N = [['vocab', '語彙'], ['read', '読む'], ['listen', '聞く'], ['sent', '文法と書く']];
   function skillLvHtml(p) {
-    const lv = k => { let top = ''; sjInfo(p).forEach(x => { if (!x.sj.soon && x.sj.units && skillOfSj(x.sj) === k && hasCr(p, x.sj) && LVS.indexOf(x.lv) > LVS.indexOf(top)) top = x.lv; }); return top; };
+    const lv = k => { let top = ''; sjInfo(p).forEach(x => { if (!x.sj.soon && x.sj.units && !x.sj.tts && skillOfSj(x.sj) === k && hasCr(p, x.sj) && LVS.indexOf(x.lv) > LVS.indexOf(top)) top = x.lv; }); return top; };
     const rows = SKILL_N.map(([k, n]) => [n, lv(k)]);
     if (!rows.some(r => r[1])) return '';
     return `<h2 class="group">${t('技能ごとの英語レベル')}</h2><table class="tr skills">${rows.map(([n, v]) => `<tr><th>${t(n)}</th><td>${v ? `<span class="tag cefr">${esc(v)}</span>` : '—'}</td></tr>`).join('')}</table>
