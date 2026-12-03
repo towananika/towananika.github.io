@@ -351,5 +351,14 @@ Object.assign(window.LANG_UI.en, { '副専攻': 'Minor', '自由選択': 'Free e
 Object.assign(window.LANG_UI.en, {
   '成績は島ごとの最初の1回の点の平均：A 93%〜、A- 90%〜、B+ 87%〜、B 83%〜、B- 80%〜（合格）。学期を終えた時にまだ合格していない科目は F。GPA は A=4.0 … B-=2.7、F=0。T は認定。': 'Quiz grade = average of your first try on each island (you can practice again, but the first try counts): A 93%+, A- 90%+, B+ 87%+, B 83%+, B- 80%+ (pass). A registered course not passed when the term ends is an F. GPA: A=4.0 … B-=2.7, F=0. T = credit by placement or exam.',
   '技能ごとの英語レベル': 'English level by skill', '語彙': 'Vocabulary', '読む': 'Reading', '聞く': 'Listening', '文法と書く': 'Grammar and writing',
-  'その技能の科目で単位をとった、いちばん上のレベル（CEFR）。': 'The highest level (CEFR) where you earned credit in a course for that skill.'
+  'その技能の科目で単位をとった、いちばん上のレベル（CEFR）。': 'The highest level (CEFR) where you earned credit in a course for that skill.',
+  '利用規約': 'Terms of Use', 'プライバシーポリシー': 'Privacy Policy', 'あなたのデータ': 'Your data',
+  '記録はこの端末にあります。ログインしている時は、クラウドにも写しがあります。': 'Your record is on this device. When you are signed in, there is also a copy in the cloud.',
+  '記録を消す': 'Delete my record', 'ログインのアカウントを消す': 'Delete my sign-in account',
+  'クラウドの写しも消すには、先にログインしてください。': 'To delete the cloud copy too, sign in first.',
+  '本当に消しますか？ もう一度押すと、すべての科目・単位・成績が消えます。元にはもどせません。': 'Are you sure? Tap again to delete all your courses, credits and grades. This cannot be undone.',
+  '本当に消しますか？ もう一度押すと、クラウドの記録とログインのアカウントが消えます。とわなにかの他のページのログインも消えます。': 'Are you sure? Tap again to delete the cloud record and your sign-in account. Your sign-in for the other towananika pages is deleted too.',
+  'アカウントを消しました。この端末の記録は残っています。': 'Your account is deleted. The record on this device is still here.',
+  '安全のため、いったんログアウトして、もう一度ログインしてから押してください。': 'For safety, log out, log in again, and then tap once more.',
+  '消せませんでした。通信を確かめて、もう一度お試しください。': 'Could not delete. Check your connection and try again.'
 });
