@@ -1,0 +1,20 @@
+/* 学則・規約のページ（integrity / terms / privacy）。色は style.css のものを使う */
+.doc { max-width: 720px; margin: 0 auto; padding: 18px 16px 60px; line-height: 1.65; }
+.doc .crest { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+.doc .crest img { width: 34px; height: 34px; }
+.doc h1 { font-size: 28px; line-height: 1.25; margin: 14px 0 4px; }
+.doc .meta { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+.doc h2 { font-size: 19px; margin: 26px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.doc p + p, .doc ul + p, .doc p + ul, .doc table + p { margin-top: 8px; }
+.doc ul, .doc ol { padding-left: 22px; }
+.doc li + li { margin-top: 4px; }
+.doc .lead { font-size: 17px; }
+.doc .box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 10px 0; }
+.doc table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0; }
+.doc th, .doc td { text-align: left; vertical-align: top; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+.doc th { font-weight: 700; white-space: nowrap; }
+.doc .small { font-size: 13px; color: var(--muted); }
+.doc a { color: var(--sea); }
+.doc nav.pol { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 30px; font-size: 14px; }
+@media (prefers-color-scheme: dark) { .doc a { color: #9cc3ee; } }
+@media (max-width: 520px) { .doc table, .doc tbody, .doc tr, .doc th, .doc td { display: block; } .doc th { padding-bottom: 0; border: 0; } }
