@@ -87,6 +87,8 @@
     if($('dashDocs')) $('dashDocs').hidden=!(u&&u.member);
     // 管理の見出しは、管理のタイルが1つでも見えるときだけ出す
     if($('grpManage')) $('grpManage').hidden=!(u&&(u.member||u.admin||u.ownerGoogle));
+    if($('jumpManage')) $('jumpManage').hidden=$('grpManage').hidden;
+    if($('jumpDocs')) $('jumpDocs').hidden=!(u&&u.member);
 
     if(u){
       var r=u.owner?'owner':u.admin?'admin':u.member?'member':'user';
@@ -166,12 +168,14 @@
     var modal = $('slideModal');
     modal.classList.add('active');
     modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('modal-open');   // 後ろのページが一緒に動かないように
   }
 
   function closeSlideModal() {
     var modal = $('slideModal');
     if (modal) {
       modal.classList.remove('active');
+      document.body.classList.remove('modal-open');
       modal.setAttribute('aria-hidden', 'true');
     }
   }
@@ -190,6 +194,16 @@
     var prevBtn = $('modalPrev'), nextBtn = $('modalNext');
     if (prevBtn) prevBtn.addEventListener('click', function() { openSlideModal(currentModalIdx - 1); });
     if (nextBtn) nextBtn.addEventListener('click', function() { openSlideModal(currentModalIdx + 1); });
+
+    // スマホ: 左右にスワイプで前後のスライドへ
+    if (modal) {
+      var sx = 0, sy = 0;
+      modal.addEventListener('touchstart', function(e) { var p = e.changedTouches[0]; sx = p.clientX; sy = p.clientY; }, { passive: true });
+      modal.addEventListener('touchend', function(e) {
+        var p = e.changedTouches[0], dx = p.clientX - sx, dy = p.clientY - sy;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) openSlideModal(currentModalIdx + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+    }
 
     document.addEventListener('keydown', function(e) {
       if (!modal || !modal.classList.contains('active')) return;
