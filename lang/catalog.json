@@ -873,12 +873,16 @@
      "outcomes": [
       "Understand gonna, wanna and gotta",
       "Understand sounds that join together",
-      "Follow a fast, casual talk"
+      "Follow a fast, casual talk",
+      "Follow YouTube-style talk: vlogs and street interviews",
+      "Know the casual phrases of online video"
      ],
      "lessons": [
       "Gonna, wanna, gotta",
       "Sounds that join together",
-      "A fast talk on a break"
+      "A fast talk on a break",
+      "Vlog: a day in my life",
+      "Street interview: your comfort food"
      ],
      "grading": {
       "weeklyQuizzes": 60,
@@ -1226,13 +1230,15 @@
       "Talk about films and series with the right words",
       "Understand how natural TV dialogue works",
       "Read a scene and catch what people really mean",
-      "Use subtitles wisely to learn"
+      "Use subtitles wisely to learn",
+      "Follow a fast sitcom scene and its jokes"
      ],
      "lessons": [
       "Words of film",
       "Why TV dialogue sounds real",
       "Reading a scene",
-      "Using subtitles wisely"
+      "Using subtitles wisely",
+      "Sitcom scene: whose dishes?"
      ],
      "grading": {
       "weeklyQuizzes": 50,
@@ -1712,7 +1718,7 @@
  "counts": {
   "courses": 70,
   "open": 56,
-  "lessons": 185
+  "lessons": 188
  },
  "note": "Course names, outcomes and lesson titles only. Questions and answers are not published, so that tests stay fair."
 }

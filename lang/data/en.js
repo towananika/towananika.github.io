@@ -1182,7 +1182,7 @@
           ruleT: 'Say the last sound, but add no extra vowel after it',
           pairs: [['bag', 'back', '👜', '🔙', 3], ['card', 'cart', '💳', '🛒', 3], ['pig', 'pick', '🐷', '⛏️', 2], ['bed', 'bet', '🛏️', '🎲', 2], ['eyes', 'ice', '👀', '🧊', 3]] }
       ] },
-      { id: 'brl', title: '補講：ふつうの速さで聞き取る', titleT: 'Bridge: Listening at real speed', credits: 3, cat: 'maj', bridge: true, cefr: 'B1', goals: [['Understand gonna, wanna and gotta', ['bl1']], ['Understand sounds that join together', ['bl2']], ['Follow a fast, casual talk', ['bl3'], ['c']]], units: [
+      { id: 'brl', title: '補講：ふつうの速さで聞き取る', titleT: 'Bridge: Listening at real speed', credits: 3, cat: 'maj', bridge: true, cefr: 'B1', goals: [['Understand gonna, wanna and gotta', ['bl1']], ['Understand sounds that join together', ['bl2']], ['Follow a fast, casual talk', ['bl3'], ['c']], ['Follow YouTube-style talk: vlogs and street interviews', ['bl4', 'bl5'], ['c']], ['Know the casual phrases of online video', ['bl4', 'bl5'], ['w']]], units: [
         { id: 'bl1', title: 'gonna・wanna・gotta', titleT: 'Gonna, wanna, gotta', icon: '🗣️', kind: 'story',
           lines: [
             ['C', 'Hey Mina. What are you gonna do this weekend?'],
@@ -1224,6 +1224,37 @@
             { q: 'What time is the meeting now?', a: 'At two', bad: ['At four', 'At one thirty', 'Tomorrow'], star: 3 },
             { q: 'Why was the meeting changed?', a: 'The client has to leave early.', bad: ['Ms. Chen is sick.', 'Mina is busy at four.', 'The room is not free.'], star: 3 },
             { q: 'What should Mina bring?', a: 'The sales numbers', bad: ['Coffee', 'Her laptop', 'A new report'], star: 2 }
+          ] },
+        { id: 'bl4', title: 'Vlog：ある1日', titleT: 'Vlog: a day in my life', icon: '📹', kind: 'story',
+          lines: [
+            ['J', 'Hey guys, welcome back to the channel! So today I’m gonna show you, like, a normal day in my life.'],
+            ['J', 'Okay, so first things first: coffee. I literally can’t function without it. Don’t judge me.'],
+            ['J', 'Then I’m heading to the gym. Not gonna lie, I almost skipped it today, but I’m here, so… yay me.'],
+            ['J', 'Quick update: it’s pouring outside, so, uh, change of plans. We’re doing a little grocery haul instead.'],
+            ['J', 'Anyway, that’s it for today. If you liked this, you know what to do. See you in the next one!']
+          ],
+          src: 'Original script written for Towana University (AI-assisted), in the style of a YouTube vlog. Jake’s channel is fictional.',
+          gloss: [['first things first', 'まずは', 3, 'used to say what you do before anything else'], ['literally', 'ほんとに（強めることば）', 3, 'in casual talk, used to make a point stronger'], ['not gonna lie', '正直に言うと', 3, 'a casual way to say "to be honest"'], ['pouring', '土砂降りの', 2, 'raining very hard'], ['haul', '買ってきた物', 2, 'the things you bought, shown in a video'], ['you know what to do', 'わかってるよね（いいね・登録を）', 2, 'a vlogger’s way to ask you to like the video or subscribe']],
+          qs: [
+            { q: 'What is the video about?', a: 'An ordinary day in Jake’s life', bad: ['How to make good coffee', 'A trip to another city', 'How to get strong fast'], star: 3 },
+            { q: 'Why does Jake change his plans?', a: 'It is raining very hard.', bad: ['The gym is closed.', 'He is too tired.', 'He has no coffee.'], star: 3 },
+            { q: '"Not gonna lie, I almost skipped it" means …', a: 'Honestly, he almost did not go.', bad: ['He is lying about the gym.', 'He never goes to the gym.', 'He went to the gym twice.'], star: 3 }
+          ] },
+        { id: 'bl5', title: '街頭インタビュー', titleT: 'Street interview: your comfort food', icon: '🎤', kind: 'story',
+          lines: [
+            ['A', 'Hi! Quick question for our channel: what’s your go-to comfort food?'],
+            ['C', 'Oh man, that’s easy. Mac and cheese, hands down.'],
+            ['A', 'Nice. And you?'],
+            ['M', 'Hmm, good question. I’d have to say my mom’s kimchi stew. Nothing beats it.'],
+            ['J', 'Wait, can I pick two? Pizza and… okay, fine, just pizza.'],
+            ['A', 'Love it. Thanks, guys! So far it’s cheese two, everything else one.']
+          ],
+          src: 'Original script written for Towana University (AI-assisted), in the style of a YouTube street interview. The people are fictional.',
+          gloss: [['go-to', 'いつもの・定番の', 3, 'the one you always choose'], ['comfort food', 'ほっとする食べ物', 3, 'food that makes you feel happy and safe'], ['oh man', 'うわあ・いやあ', 2, 'a casual sound people make before they answer'], ['hands down', '文句なしに', 3, 'without any doubt'], ['I’d have to say', 'しいて言えば', 2, 'used before you give your answer after thinking'], ['nothing beats it', 'これにかなうものはない', 3, 'it is the best']],
+          qs: [
+            { q: 'What does the interviewer want to know?', a: 'What food people eat to feel good', bad: ['Where people eat lunch', 'How to cook mac and cheese', 'What food people do not like'], star: 3 },
+            { q: 'What does "hands down" show about Carlos?', a: 'He is completely sure.', bad: ['He is not sure at all.', 'He wants to raise his hand.', 'He does not like cheese.'], star: 3 },
+            { q: 'Why does the interviewer say "cheese two"?', a: 'Two of the answers have cheese in them.', bad: ['Only two people answered.', 'Cheese is her favorite food.', 'She wants two pizzas.'], star: 2 }
           ] }
       ] },
       { id: 'brc', title: '補講：会話の型（受け答え・聞き返し）', titleT: 'Bridge: Conversation patterns', credits: 3, cat: 'maj', bridge: true, cefr: 'B1', goals: [['Start small talk and answer naturally', ['bc1'], ['c']], ['Keep a talk going with short reactions', ['bc2'], ['c']], ['Ask again and buy time when you do not understand', ['bc3'], ['c']], ['Know the key phrases', ['bc1', 'bc2', 'bc3'], ['w']]], units: [
@@ -1782,7 +1813,7 @@
           ] }
       ] },
       { id: 'fre2', title: '教養：フランス語 102', titleT: 'Gen ed: French 102 — Everyday French', code: 'FRE 102', tts: 'fr-FR', tlv: 'A2', credits: 3, cat: 'gen', area: 'language', cefr: 'B1', soon: true },
-      { id: 'ftv', code: 'GEN 451', title: 'バラエティ：映画とドラマの英語', titleT: 'Variety: Film and TV English', credits: 3, cat: 'gen', area: 'arts', variety: true, goals: [['Talk about films and series with the right words', ['fv1']], ['Understand how natural TV dialogue works', ['fv2']], ['Read a scene and catch what people really mean', ['fv3']], ['Use subtitles wisely to learn', ['fv4']]], units: [
+      { id: 'ftv', code: 'GEN 451', title: 'バラエティ：映画とドラマの英語', titleT: 'Variety: Film and TV English', credits: 3, cat: 'gen', area: 'arts', variety: true, goals: [['Talk about films and series with the right words', ['fv1']], ['Understand how natural TV dialogue works', ['fv2']], ['Read a scene and catch what people really mean', ['fv3']], ['Use subtitles wisely to learn', ['fv4']], ['Follow a fast sitcom scene and its jokes', ['fv5'], ['c']]], units: [
         { id: 'fv1', title: '映画のことば', titleT: 'Words of film', icon: '🎬', kind: 'vocab',
           words: [
             ['plot', '筋・あらすじ', 3, '🧵', 'the story of a film or book: what happens'], ['scene', '場面', 3, '🎞️', 'one part of a film that happens in one place and time'],
@@ -1837,6 +1868,23 @@
             { q: 'How can English subtitles help?', a: 'They help you match sounds to spelling.', bad: ['They translate every word for you.', 'They remove fast speech.', 'They replace listening practice.'], star: 3 },
             { q: 'What does the text suggest after you understand most of a scene?', a: 'Turn the subtitles off and listen again.', bad: ['Watch a different film.', 'Switch to subtitles in your own language.', 'Stop watching that scene.'], star: 2 },
             { q: 'Why should you choose something you enjoy?', a: 'You will watch it more.', bad: ['It has better subtitles.', 'It is always shorter.', 'Teachers require it.'], star: 2 }
+          ] },
+        { id: 'fv5', title: 'コメディの一場面', titleT: 'Sitcom scene: whose dishes?', icon: '🍽️', kind: 'story',
+          lines: [
+            ['C', 'Jake. Buddy. Are those your dishes in the sink?'],
+            ['J', 'Define "your."'],
+            ['C', 'Wow. Real mature. They’ve been there since Tuesday.'],
+            ['J', 'I’m letting them soak. It’s a process.'],
+            ['M', 'Hi, sorry, am I interrupting something?'],
+            ['C', 'Nope. Jake was just about to wash the dishes. Weren’t you, Jake?'],
+            ['J', '…Yes. Yes, I was.']
+          ],
+          src: 'Original script written for Towana University (AI-assisted), in the style of a TV sitcom. The scene is fictional.',
+          gloss: [['buddy', 'おい（友だちへの呼びかけ）', 2, 'a friendly word for a friend, often used when you are a little annoyed'], ['define', '意味をはっきり言う', 2, 'to say exactly what a word means'], ['real mature', '大人だねえ（皮肉）', 3, 'a sarcastic way to say someone is acting like a child'], ['soak', 'つけ置きする', 2, 'to leave something in water for a long time'], ['interrupting', 'じゃまをしている', 3, 'stopping something while it is happening']],
+          qs: [
+            { q: 'Why is Carlos annoyed?', a: 'Jake has left his dishes in the sink for days.', bad: ['Jake broke a dish.', 'Mina came in without knocking.', 'Jake used Carlos’s cup.'], star: 3 },
+            { q: 'When Carlos says "Real mature", he means …', a: 'Jake is acting like a child.', bad: ['Jake is very grown-up.', 'The dishes are clean now.', 'Jake is older than him.'], star: 3 },
+            { q: 'Why does Jake finally say "Yes, I was"?', a: 'Carlos puts him on the spot in front of Mina.', bad: ['He loves washing dishes.', 'Mina asks him to help.', 'The dishes have finished soaking.'], star: 2 }
           ] }
       ] },
       { id: 'hlt', code: 'GEN 452', title: 'バラエティ：健康と医療の英語', titleT: 'Variety: Health and medicine in English', credits: 3, cat: 'gen', area: 'science', variety: true, goals: [['Use the words doctors and patients use', ['hm1']], ['Explain how the body fights illness', ['hm2']], ['Read the directions and warnings on medicine', ['hm3']], ['Understand health news without being misled', ['hm4']]], units: [
