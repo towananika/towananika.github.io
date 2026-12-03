@@ -808,7 +808,7 @@
   const SHOW_LV = false;
   const SHOW_MORE = false;   // ホームはシンプルに：時間割・4本の柱・テーマ・ストーリーのカードは出さない（2026-12-03 ひびき）   // ゲームのレベル・XP・連鎖・クエストは画面に出さない（計算と記録はそのまま。2026-12-03 ひびき）
   const MAX_CR = 18, STD_CR = 15, FT_CR = 12, XFER_WAIT = 3, ADD_DROP = 14, CBE_MAX = 15;   // 追加・取り消し期間（2週）と、試験で単位の上限（2026-12-03 ひびき：アメリカの方針どおり）   // アメリカの制度：期限どおり 15、フルタイムの最低 12、18 まで。1単位＝自習もふくめ15時間（週1時間）（2026-12-02 ひびき）
-  const CATS = { req: '専攻必須', maj: '専攻選択', gen: '教養' };
+  const CATS = { req: '専攻必須', maj: '専攻選択', gen: '教養', min: '副専攻' };   // 副専攻＝Minor。卒業単位の残りは自由選択
   const SKILLS = { vocab: '語彙', sent: '文', read: '読む', listen: '聞く' };
   const LETTERS = [[93, 'A', 4], [90, 'A-', 3.7], [87, 'B+', 3.3], [83, 'B', 3], [80, 'B-', 2.7]];
   const isUni = p => !!(p && p.levels && p.degrees);
@@ -910,7 +910,7 @@
   }
   const honorOf = g => g >= 3.9 ? 'Summa cum laude' : g >= 3.7 ? 'Magna cum laude' : g >= 3.5 ? 'Cum laude' : '';
   function earned(p) {
-    const o = { req: 0, maj: 0, gen: 0, total: 0, T: 0, gp: 0, gcr: 0, gpa: null };
+    const o = { req: 0, maj: 0, gen: 0, min: 0, total: 0, T: 0, gp: 0, gcr: 0, gpa: null };
     sjInfo(p).forEach(({ sj }) => {
       const st = sjState(p, sj), c = sj.credits;
       if (st === 'T' || st === 'C') { o[sj.cat] += c; o.total += c; if (st === 'T') o.T += c; }
@@ -925,7 +925,7 @@
   const areasOf = (p, d) => (d.areas || []).filter(a => sjInfo(p).some(x => x.sj.area === a && !x.sj.soon));
   const hasCr = (p, sj) => ['T', 'C'].includes(sjState(p, sj));
   const areaDone = (p, a) => sjInfo(p).some(x => x.sj.area === a && hasCr(p, x.sj));
-  const degreeMet = (d, e, p = pack()) => e.req >= d.req && e.maj >= d.maj && e.gen >= d.gen && e.total >= d.total
+  const degreeMet = (d, e, p = pack()) => e.req >= d.req && e.maj >= d.maj && e.gen >= d.gen && e.min >= (d.min || 0) && e.total >= d.total
     && coreOf(p, d).every(x => hasCr(p, x.sj)) && areasOf(p, d).every(a => areaDone(p, a));
   function skillOfSj(sj) { const k = new Set((sj.units || []).map(u => u.kind)); return k.has('story') ? 'listen' : k.has('read') ? 'read' : k.has('spell') || k.has('grammar') ? 'sent' : 'vocab'; }
   const weakOf = sk => Object.keys(sk || {}).filter(k => sk[k][1] && sk[k][0] / sk[k][1] < 0.8);
@@ -1068,7 +1068,7 @@
     // 週の予定（実行意図：いつ・何のあとに・何分。Gollwitzer & Sheeran 2006）。学期は申請した日から15週
     const plan = Object.assign({ days: [1, 3, 5], cue: '夜ごはんのあと', time: '', min: 15 }, r.plan || {});
     const dates = (r.dates || {})[r.term] || { s: today(), e: shiftDay(today(), 104) };
-    const FIL = [['all', 'すべて'], ['req', '専攻必須'], ['maj', '専攻選択'], ['gen', '教養'], ['core', 'Core']];
+    const FIL = [['all', 'すべて'], ['req', '専攻必須'], ['maj', '専攻選択'], ['gen', '教養'], ['min', '副専攻'], ['core', 'Core']];
     const card = x => {
       const id = x.sj.id, st = sel.get(id), lk = locked.has(id);
       return `<button class="regc ${st ? 'on-' + st : ''} ${lk ? 'lk' : ''}" data-id="${esc(id)}" aria-pressed="${st ? 'true' : 'false'}">
@@ -1875,10 +1875,10 @@
   const LOGO = `<img class="logo" src="logo.svg" alt="" width="40" height="40">`;
   // 学位の進み（分野ごと）
   function degreeHtml(p, d, e, r) {
-    const got = r.deg && r.deg[d.id], any = d.total - d.req - d.maj - d.gen;
+    const got = r.deg && r.deg[d.id], any = d.total - d.req - d.maj - d.gen - (d.min || 0);
     const row = (label, have, need) => `<tr class="${have >= need ? 'got' : ''}"><th>${label}</th><td>${Math.min(have, need)} / ${need}</td><td><span class="meter"><i style="width:${Math.min(100, Math.round(have / need * 100))}%"></i></span></td></tr>`;
     return `<div class="degree ${got ? 'got' : ''}"><p><b>${got ? '🎓 ' : ''}${esc(nm(d))}</b> <small>${got ? t('{0} 取得', got) : t('{0} 単位', d.total)}</small></p>
-      <table class="tr">${coreOf(p, d).length ? row(t('コア科目'), coreOf(p, d).filter(x => hasCr(p, x.sj)).length, coreOf(p, d).length) : ''}${areasOf(p, d).length ? row(t('教養の分野'), areasOf(p, d).filter(a => areaDone(p, a)).length, areasOf(p, d).length) : ''}${row(t('専攻必須'), e.req, d.req)}${row(t('専攻選択'), e.maj, d.maj)}${row(t('教養'), e.gen, d.gen)}${any ? row(t('どの分野でも'), Math.max(0, e.total - Math.min(e.req, d.req) - Math.min(e.maj, d.maj) - Math.min(e.gen, d.gen)), any) : ''}${row(t('合計'), e.total, d.total)}</table></div>`;
+      <table class="tr">${coreOf(p, d).length ? row(t('コア科目'), coreOf(p, d).filter(x => hasCr(p, x.sj)).length, coreOf(p, d).length) : ''}${areasOf(p, d).length ? row(t('教養の分野'), areasOf(p, d).filter(a => areaDone(p, a)).length, areasOf(p, d).length) : ''}${row(t('専攻必須'), e.req, d.req)}${row(t('専攻選択'), e.maj, d.maj)}${row(t('教養'), e.gen, d.gen)}${d.min ? row(t('副専攻'), e.min, d.min) : ''}${any ? row(t('自由選択'), Math.max(0, e.total - Math.min(e.req, d.req) - Math.min(e.maj, d.maj) - Math.min(e.gen, d.gen) - Math.min(e.min, d.min || 0)), any) : ''}${row(t('合計'), e.total, d.total)}</table></div>`;
   }
   // わたしの学び方（成績表の中）：答えの記録だけから。データが少ない間は「まだ」と出す
   const TYPES = { pic: '絵 → 語', hearpic: '聞いて絵', listen: '聞きとり', def: '説明 → 語', wdef: '語 → 説明', order: 'ならべかえ', fill: '穴うめ', spell: 'つづり', tiles: 'つづりを組み立てる', find: 'まちがい探し', gpick: '正しい文', gfill: '文法の穴うめ', gfix: 'まちがいを直す', mhear: '聞き分け', mpic: '音とつづり', read: '読む', speak: '話す', grev: '語の部品', gmean: '語の部品', guess: '分けて当てる' };
