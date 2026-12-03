@@ -388,5 +388,7 @@ Object.assign(window.LANG_UI.en, {
   'レベルごと': 'By level', 'まだ': 'Not yet', '出題なし': 'Not tested', '強み': 'Strengths', 'のばしたいところ': 'To work on',
   '読む・語彙は強く、聞くが弱めです。入試の英語で学んだ人によくある形です。音と会話の補講が、ちょうどこのために作ってあります。': 'Your reading and vocabulary are strong, and your listening is weaker. This is common for learners who studied English for entrance exams. The sound and conversation Bridge courses are made for exactly this.',
   'おすすめの補講': 'Recommended Bridge courses', '受講申請で選ぶ': 'Choose them in registration',
-  '入学テストは、答えに合わせてむずかしさが変わります（正しければ上、まちがえれば下）。最後に、答えの重みつきでレベルを推定します。結果は受け直し（1回）の高いほうを使います。': 'The entrance test adapts to your answers: it gets harder when you are right and easier when you are wrong. At the end, your level is estimated from weighted answers. If you retake it (once), the higher result counts.'
+  '入学テストは、答えに合わせてむずかしさが変わります（正しければ上、まちがえれば下）。最後に、答えの重みつきでレベルを推定します。結果は受け直し（1回）の高いほうを使います。': 'The entrance test adapts to your answers: it gets harder when you are right and easier when you are wrong. At the end, your level is estimated from weighted answers. If you retake it (once), the higher result counts.',
+  'テストの途中でページを閉じたため、入学テストは明日からまた受けられます。': 'The page was closed during the test, so you can take the entrance test again from tomorrow.',
+  '前のテストは、終わる前にページが閉じられたので、1回受けたと数えました（答えていない問いはまちがい）。': 'Your last test was closed before it ended, so it counts as one try (unanswered questions count as wrong).'
 });

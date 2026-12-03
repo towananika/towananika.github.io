@@ -219,7 +219,7 @@
   }
   if (hasSynth) {
     loadVoices();
-    try { speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (!R) (view === 'chart' ? chart() : home()); }); } catch (e) { /* 古いブラウザ */ }
+    try { speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (!R) { if (view === 'chart') chart(); else if (!/^#(transcript|mypage|syllabus|entrance-report|register)/.test(location.hash)) home(); } }); } catch (e) { /* 古いブラウザ */ }
   }
   const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* なし */ } };
 
@@ -647,7 +647,7 @@
   window.addEventListener('focus', () => clearTimeout(blurT));
   ['copy', 'cut', 'paste', 'contextmenu'].forEach(ev => document.addEventListener(ev, e => { if (isClosed(R) && !R.over) e.preventDefault(); }));
   function endForIntegrity() {
-    document.querySelectorAll('.iwarn').forEach(x => x.remove());
+    document.querySelectorAll('.iwarn').forEach(x => x.remove()); S.live = null;
     const p = pack(), mode = R.mode, act = addViolation(p, mode, R.sj);
     if (mode === 'place') {
       const r = regOf(p);
@@ -678,7 +678,7 @@
       <section class="home">
         <div class="inote"><p><b>${g.dis ? t('退学') : g.placeBlock && today() < g.placeBlock && !regOf(p).term ? t('入学テストは明日から') : t('謹慎中')}</b></p>
           <p>${g.dis ? t('{0} に、学業上の誠実さの違反が3回になり、退学になりました。', esc(dShort(g.dis))) + ' ' + (canRe ? t('もう一度、新しく入学できます。前の記録は成績表に残ります。') : t('{0} から、新しく入学し直せます。', esc(dShort(back))))
-            : g.placeBlock && today() < g.placeBlock && !regOf(p).term ? t('テスト中にページを2回離れたため、入学テストは明日からまた受けられます。')
+            : g.placeBlock && today() < g.placeBlock && !regOf(p).term ? t(g.placeWhy === 'closed' ? 'テストの途中でページを閉じたため、入学テストは明日からまた受けられます。' : 'テスト中にページを2回離れたため、入学テストは明日からまた受けられます。')
             : today() >= g.susp ? t('謹慎の期間は終わりました。回復相談を終えると、授業とテストにもどれます。') : t('{0} まで、授業とテストは受けられません。復習はできます。', esc(dShort(g.susp)))}</p>
           <p class="small"><a href="integrity/" target="_blank" rel="noopener">${t('学業上の誠実さの規定')}</a></p>${recBtn(p)}</div>
         <div class="row">${canRe ? `<button class="go" id="readmit">${t('もう一度入学する')}</button>` : ''}${!g.dis && reviewList().length ? `<button class="go" id="rev">${t('復習')}</button>` : ''}${g.dis ? '' : `<button class="go ghost" id="back">${t('ホームへ')}</button>`}</div>
@@ -1082,7 +1082,7 @@
   // 受講申請のページ（#register）：おすすめ6科目が選んである。今の学期の必須はロック。18単位をこえた分は「単位外」で受けられる
   function regScreen(focusOn) {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
-    try { history.replaceState(null, '', '#register'); } catch (e) { /* なし */ }
+    setHash('register');
     if (blockedFor(pack(), 'reg')) return integBlock(pack());
     const p = pack(), r = regOf(p), list = regChoices(p), rec = recommend(p), cs = curSem(p);
     const locked = new Set(rec.filter(id => { const x = infoOf(p, id); return x.sj.cat === 'req' && semNo(x.l) === cs; }));
@@ -1191,12 +1191,34 @@
     if (!list.length) return;
     begin({ mode: 'review', qs: list.map(it => makeQ(it)) });
   }
+  /* 途中で閉じた・読み込み直した時（2026-12-03 ひびき「URLでの不正を防ぐ」）：課や閉じたテストのあいだは S.live に進み具合を置く。
+     次に開いた時に残っていたら、やめるボタンと同じに扱う：課は最初の1回の点を記録、閉じたテストは1回と数える（答えていない問いはまちがい）。
+     読み込み直しで、まちがえた最初の1回やテストをやり直すことはできない */
+  function liveSet() {
+    if (!R || !isUni(pack()) || !(R.mode === 'unit' || CLOSED.includes(R.mode))) return;
+    S.live = { m: R.mode, u: R.unit ? R.unit.id : null, sj: R.sj ? R.sj.id : null, ok: R.ok, i: R.i, n: R.qs.length, d: today() };
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* なし */ }
+  }
+  function liveRecover() {
+    const L = S.live; if (!L) return; S.live = null;
+    const p = PACKS[S.lang];
+    if (p && isUni(p)) {
+      const r = regOf(p), sc = L.n ? Math.round(L.ok / L.n * 100) : 0, x = L.sj ? infoOf(p, L.sj) : null;
+      if (L.m === 'unit' && L.i > 0 && L.u) { const k = S.lang + '|' + L.u; S.first = S.first || {}; if (S.first[k] == null) S.first[k] = sc; }
+      if (L.m === 'final' && x) { S.fin = S.fin || {}; const k = finKey(p, x.sj), f = S.fin[k] = S.fin[k] || { term: r.term }; f.tries = (f.tries || 0) + 1; f.best = Math.max(f.best || 0, sc); }
+      if (L.m === 'cbe' && x) { r.cbe = r.cbe || {}; if (!r.cbe[L.sj]) r.cbe[L.sj] = { d: today(), ok: false, sc }; }
+      if (L.m === 'place') { if (r.term) r.retook = r.retook || today(); else { integ(p).placeBlock = shiftDay(today(), 1); integ(p).placeWhy = 'closed'; } }
+      if (L.m === 'xfer') r.xfer = Object.assign({}, r.xfer || {}, { last: today(), tries: ((r.xfer && r.xfer.tries) || 0) + 1 });
+      if (CLOSED.includes(L.m)) S.liveNote = { d: today(), m: L.m };
+    }
+    save();
+  }
   function begin(r) {
     const p = pack();
     if (blockedFor(p, r.mode)) return integBlock(p);
     if (CLOSED.includes(r.mode) && isUni(p) && !r.oath) return oathScreen(r);
     R = Object.assign({ t00: Date.now(), i: 0, ok: 0, combo: 0, maxCombo: 0, xp: 0, miss: [], marks: [], lv0: level(lxpOf(S.lang)) }, r);
-    showQ();
+    liveSet(); showQ();
   }
   const mult = c => c >= 8 ? 3 : c >= 5 ? 2 : c >= 3 ? 1.5 : 1;
 
@@ -1374,7 +1396,7 @@
      試験英語に多い形（読む・語彙は強く、聞くが弱い）なら補講をすすめる */
   const BRIDGE_FOR = { vocab: ['brr'], listen: ['brl', 'brs'], read: ['brf'], sent: ['brc'] };
   function placeReport() {
-    clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
+    clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('entrance-report');
     const p = pack(), r = regOf(p), all = r.tests || [], x = all[all.length - 1] || { d: r.placed, sk: r.place || {}, th: r.theta, top: r.top, st: null }, sk = x.sk || {};
     const pct = k => sk[k] && sk[k][1] ? sk[k][0] / sk[k][1] : null, ks = Object.keys(SKILLS).filter(k => pct(k) != null);
     const strong = ks.filter(k => pct(k) >= 0.8), weak = ks.filter(k => pct(k) < 0.8).sort((a, b) => pct(a) - pct(b));
@@ -1402,7 +1424,7 @@
   }
   /* シラバス（科目ごと）：目標・評価の配分と方法・出席・AI の使い方・教材と出典。アメリカの大学のシラバスの形 */
   function syllabus(id) {
-    clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
+    clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('syllabus/' + id);
     const p = pack(), x = infoOf(p, id), sj = x.sj, g = gradingOf(sj), us = sj.units || [];
     const row = (a, b) => `<tr><th>${a}</th><td>${b}</td></tr>`;
     app.innerHTML = `
@@ -1670,7 +1692,7 @@
     const nx = document.getElementById('next'); nx.focus({ preventScroll: true }); nx.onclick = next;
   }
   function next() {
-    R.i++;
+    R.i++; liveSet();
     // 入学テスト：力の推定がじゅうぶん確かになったら終わり。まだなら次の問いを選ぶ
     if (R.mode === 'place') { const q = catDone() ? null : catQ(R); if (!q) return finish(); R.qs.push(q); }
     if (R.i < R.qs.length) showQ(); else if (R.mode === 'unit' && R.scene && !R.sceneDone) sceneScreen(); else finish();
@@ -1746,6 +1768,7 @@
     };
   }
   function finish() {
+    S.live = null;
     const acc = R.ok / R.qs.length, perfect = R.ok === R.qs.length;
     if (perfect) R.xp += 20;
     addXp(R.xp); addTime((Date.now() - R.t00) / 1000);
@@ -2032,7 +2055,7 @@
       <p class="small">${t('その技能の科目で単位をとった、いちばん上のレベル（CEFR）。')}</p>`;
   }
   function transcript() {
-    focus(false);
+    view = 'home'; focus(false); setHash('transcript');
     const p = pack(), r = regOf(p), e = earned(p), all = sjInfo(p);
     const row = (x, st, rep) => { const L = letterOf(p, x.sj); return `<tr class="${st === 'C' || st === 'T' ? 'got' : ''}"><td class="code">${esc(x.code)}</td><th>${esc(nm(x.sj))}${x.sj.hard ? ' <small>Honors</small>' : ''}</th><td class="ct">${t(CATS[x.sj.cat])}</td><td>${x.sj.credits}</td><td class="gr">${st === 'T' ? 'T' : st === 'IP' ? t('申請中') : st === 'F' ? (integ(p).xf[x.sj.id] ? 'XF' : 'F') : st === 'I' ? 'I' : L ? L[1] + (rep ? ' R' : '') : '—'}</td></tr>`; };
     const terms = Object.keys(r.terms).sort((a, b) => a - b);
@@ -2260,6 +2283,7 @@
         ${menu}
         <div class="hello"><p class="hi">${name ? t('こんにちは、{0}', esc(name)) : t('こんにちは')}</p>
           <p class="small">${esc(termName(p))}${tw ? ' · ' + t('第{0}週 / 15', tw.w) : ''}</p></div>
+        ${S.liveNote ? `<div class="inote soft"><p>${t('前のテストは、終わる前にページが閉じられたので、1回受けたと数えました（答えていない問いはまちがい）。')}</p></div>` : ''}
         ${suspended(p) ? `<div class="inote"><p><b>${t('謹慎中')}</b> · ${today() >= integ(p).susp ? t('謹慎の期間は終わりました。回復相談を終えると、授業とテストにもどれます。') : t('{0} まで、授業とテストは受けられません。復習はできます。', esc(dShort(integ(p).susp)))}</p>${recBtn(p)}</div>` : needRec(p) ? `<div class="inote soft"><p>${t('回復相談が受けられます。約10分、あなたのための時間です。')}</p>${recBtn(p)}</div>` : ''}
         <button class="nextc" id="go"><span class="k">${act[0] === 'unit' ? t('次の授業') : act[0] === 'rv' ? t('今日はこれ') : t('次にやること')}</span>
           <span class="nt">▶ ${esc(act[1])}</span>${act[2] ? `<span class="small">${esc(act[2])}</span>` : ''}${th && act[0] === 'unit' && !light ? `<span class="small thl">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))} · ${th.k} / ${th.n}</span>` : ''}</button>
@@ -2286,6 +2310,7 @@
         ${hasSynth && !quiet() && !canSpeakNow() ? `<p class="foot">${t('この端末には{0}の読み上げ音声が入っていないので、聞く問題はお休みしています。端末の設定（テキスト読み上げ）で音声を足すと出るようになります。', t('英語'))}</p>` : ''}
         </div>
       </section>`;
+    delete S.liveNote;   // 一度見せたら消す
     const $ = id => document.getElementById(id);
     const run = k => k === 'reg' || k === 'fewer' ? regScreen() : k === 'xfer' ? startXfer() : k === 'rv' ? (rv.length ? startReview() : startUnit(nu.id))
       : k === 'final' ? startFinal(finSj.id) : k === 'unit' ? startUnit(nu.id) : k === 'story' ? (sto && sto.open ? startUnit(sto.nx.id) : sto && sto.last ? startUnit(sto.last.id) : null) : null;
@@ -2404,9 +2429,36 @@
     document.getElementById('toReg').onclick = (r.terms || {})[r.term] ? home : regScreen;
     window.scrollTo(0, 0);
   }
+  /* ページごとの URL（2026-12-03 ひびき「各ページにURLを指定、移動しやすく。ただ、不正防止機能はいれる」）
+     #home #register #transcript #mypage #entrance-report #syllabus/<科目>。課とテストには URL を作らない（途中から入れない）。
+     どの URL も、入学しているか・謹慎中でないかなど、ふだんの画面と同じ確かめを通る。課やテストのあいだの「もどる」は止める */
+  let routing = false;
+  function setHash(h) {
+    if (routing) return;
+    const want = h ? '#' + h : '';
+    if (location.hash === want) return;
+    try { history.pushState(null, '', want || location.pathname + location.search); } catch (e) { /* なし */ }
+  }
+  function route() {
+    const [k, arg] = decodeURIComponent(location.hash.slice(1)).split('/'), p = pack(), ok = !!p && isUni(p) && phase(p) !== 'new';
+    routing = true;
+    try {
+      if (k === 'home' && p) return home();
+      if (k === 'register' && ok) return regScreen();
+      if (k === 'transcript' && ok) return transcript();
+      if (k === 'mypage') return myPage();
+      if (k === 'entrance-report' && ok && regOf(p).place) return placeReport();
+      if (k === 'syllabus' && ok && arg && infoOf(p, arg)) return syllabus(arg);
+      return chart();
+    } finally { routing = false; }
+  }
+  window.addEventListener('popstate', () => {
+    if (R) { try { history.pushState(null, '', location.href); } catch (e) { /* なし */ } return; }   // 課・テストの途中は、もどるで抜けない
+    route();
+  });
   function home() {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
-    if (location.hash) try { history.replaceState(null, '', location.pathname); } catch (e) { /* なし */ }
+    setHash('home');
     const p = pack(), xp = lxpOf(p.id), lv = level(xp), isle = isleOf(p), a = lvStart(lv), b = lvStart(lv + 1), q = quest();
     const rv = reviewList(), rv3 = rv.filter(it => it.star === 3).length;
     const qv = { xp: q.xp, combo: q.combo, rush: q.rush };
@@ -2543,7 +2595,7 @@
   const lname = id => { const x = LANGS.find(l => l[0] === id); return x ? (uiLang() === 'ja' ? x[2] : x[3]) : id; };
   const me = () => (S.me = S.me || {});
   function chart() {
-    clearInterval(timer); R = null; view = 'chart'; focus(false); paintHead();
+    clearInterval(timer); R = null; view = 'chart'; focus(false); paintHead(); setHash('');
     const en = PACKS.en, st = streak(), want = me().want || [];
     const enLine = en && isUni(en) && S.reg && S.reg.en && S.reg.en.term ? termName(en) : 'とわな大学 英語学科';
     const soon = LANGS.filter(l => l[0] !== 'en');
@@ -2599,7 +2651,7 @@
     });
   }
   function myPage() {
-    clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
+    clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('mypage');
     const p = pack(), r = isUni(p) ? regOf(p) : {}, m = me(), langs = m.langs || [], o = m.opt || {};
     const signedIn = !!(window.langSync && window.langSync.state.user);
     const sel = (id, list, v) => `<select id="${id}"><option value="">—</option>${list.map(([k, a, b]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${esc(uiLang() === 'ja' ? a : b)}</option>`).join('')}</select>`;
@@ -2658,6 +2710,7 @@
   const paintSound = () => { snd.textContent = S.sound ? '🔔' : '🔕'; snd.setAttribute('aria-label', S.sound ? t('効果音オン') : t('効果音オフ')); };
   snd.onclick = () => { S.sound = !S.sound; save(); paintSound(); };
   paintSound();
-  // #register で開いたら受講申請のページへ（入学している時だけ）
-  if (location.hash === '#register' && isUni(pack()) && phase(pack()) !== 'new') regScreen(); else chart();
+  // 途中で閉じた課・テストを先に片づけてから、URL のページへ（入学していない時などは海図へ）
+  liveRecover();
+  route();
 })();
