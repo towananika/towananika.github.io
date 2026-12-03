@@ -360,5 +360,10 @@ Object.assign(window.LANG_UI.en, {
   '本当に消しますか？ もう一度押すと、クラウドの記録とログインのアカウントが消えます。とわなにかの他のページのログインも消えます。': 'Are you sure? Tap again to delete the cloud record and your sign-in account. Your sign-in for the other towananika pages is deleted too.',
   'アカウントを消しました。この端末の記録は残っています。': 'Your account is deleted. The record on this device is still here.',
   '安全のため、いったんログアウトして、もう一度ログインしてから押してください。': 'For safety, log out, log in again, and then tap once more.',
-  '消せませんでした。通信を確かめて、もう一度お試しください。': 'Could not delete. Check your connection and try again.'
+  '消せませんでした。通信を確かめて、もう一度お試しください。': 'Could not delete. Check your connection and try again.',
+  '問題がおかしい？ 知らせる': 'Something wrong with a question? Report it',
+  '人もAIもまちがえます。おかしいと思う問題を選んで、理由を押してください。確かめて、正しければ問題を直します。': 'People and AI both make mistakes. Pick the question you think is wrong, then tap the reason. We check every report and fix the question if you are right.',
+  '答えがまちがっている': 'The answer is wrong', '正しい答えが2つある': 'More than one answer is right', '問いがわかりにくい': 'The question is unclear', 'つづり・文のまちがい': 'Spelling or grammar mistake', '音・読み上げのまちがい': 'Audio or pronunciation problem',
+  'くわしく（任意・英語で）': 'Details (optional, in English)', '報告を送る（GitHub が開きます）': 'Send the report (opens GitHub)',
+  '報告は公開されます。名前や個人の情報は書かないでください。': 'Reports are public. Do not write your name or personal information.', '報告ずみ': 'Reported'
 });

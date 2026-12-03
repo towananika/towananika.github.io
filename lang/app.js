@@ -1634,6 +1634,41 @@
     ['声に出す', '聞いたら 🔊 のあとにまねして言うと、話す力にもつながります（アウトプット仮説：Swain 1985）。']
   ];
   const tipHtml = () => { const [h, d] = pick(TIPS); return `<p class="tip"><b>${t('なぜ効く？')} ${t(h)}</b>${t(d)}</p>`; };
+  /* 問題への意見（異議申し立て）：結果の画面から。2026-12-03 ひびき「人間もAIも完全完璧ではない。間違った問題については意見を」
+     サーバーがないので、GitHub の Issue を下書きした状態で開く（名前・記録は入れない）。送ったものはこの端末に記録して「Reported」に。
+     閉じたテスト（入学テストなど）は答えを見せないよう、問いの語・文だけを出す */
+  const APPEAL_URL = 'https://github.com/towananika/towananika.github.io/issues/new';
+  const APPEAL_WHY = ['答えがまちがっている', '正しい答えが2つある', '問いがわかりにくい', 'つづり・文のまちがい', '音・読み上げのまちがい'];
+  const appealQs = () => (R.qs || []).map((q, i) => ({ q, i })).filter(x => x.q && x.q.it && R.marks[x.i]).sort((a, b) => (R.marks[a.i] === 'lit') - (R.marks[b.i] === 'lit')).filter((x, j, l) => l.findIndex(y => y.q.it.k === x.q.it.k) === j);
+  const appealLabel = q => isClosed(R) ? (q.it.q || q.it.s || q.it.w || '') : missText(q);
+  function appealHtml() {
+    const list = appealQs(); if (!list.length || !isUni(pack())) return '';
+    const sent = new Set((S.reports || []).map(r => r.k));
+    return `<details class="appeal"><summary>${t('問題がおかしい？ 知らせる')}</summary>
+      <p class="small">${t('人もAIもまちがえます。おかしいと思う問題を選んで、理由を押してください。確かめて、正しければ問題を直します。')}</p>
+      <ul class="aplist">${list.map(({ q, i }) => `<li><button class="apq" data-ai="${i}" ${sent.has(q.it.k) ? 'disabled' : ''}><span>${R.marks[i] === 'lit' ? '✓' : '✗'}</span>${esc(appealLabel(q))}${sent.has(q.it.k) ? ` <small>· ${t('報告ずみ')}</small>` : ''}</button></li>`).join('')}</ul>
+      <div class="apform" id="apform" hidden><p class="small"><b id="apwhat"></b></p>
+        <div class="chipsrow">${APPEAL_WHY.map((w, j) => `<button class="fchip" data-aw="${j}">${t(w)}</button>`).join('')}</div>
+        <label class="fld"><span>${t('くわしく（任意・英語で）')}</span><textarea id="apnote" rows="2" maxlength="400"></textarea></label>
+        <button class="go" id="apsend" disabled>${t('報告を送る（GitHub が開きます）')}</button>
+        <p class="small">${t('報告は公開されます。名前や個人の情報は書かないでください。')}</p></div></details>`;
+  }
+  function bindAppeal() {
+    const f = document.getElementById('apform'); if (!f) return;
+    const r0 = R; let cur = null, why = null;
+    app.querySelectorAll('.apq').forEach(b => b.onclick = () => { cur = r0.qs[+b.dataset.ai]; app.querySelectorAll('.apq').forEach(x => x.classList.toggle('on', x === b)); document.getElementById('apwhat').textContent = appealLabel(cur); f.hidden = false; });
+    app.querySelectorAll('[data-aw]').forEach(b => b.onclick = () => { why = +b.dataset.aw; app.querySelectorAll('[data-aw]').forEach(x => x.classList.toggle('on', x === b)); document.getElementById('apsend').disabled = false; });
+    document.getElementById('apsend').onclick = () => {
+      if (!cur || why == null) return;
+      const note = document.getElementById('apnote').value.trim(), it = cur.it, unit = r0.unit ? r0.unit.id : (r0.sj ? r0.sj.id : r0.mode);
+      const body = ['**Question report** (from the result screen)', '', '- Item: `' + it.k + '`', '- Unit: `' + (it.unit || unit) + '` · Test: `' + r0.mode + '`', '- Shown: ' + appealLabel(cur), '- Reason: ' + UI.en[APPEAL_WHY[why]], note ? '- Note: ' + note : '', '- Date: ' + today()].filter(Boolean).join('\n');
+      const url = APPEAL_URL + '?title=' + encodeURIComponent('[Question report] ' + (it.unit || unit) + ': ' + UI.en[APPEAL_WHY[why]]) + '&body=' + encodeURIComponent(body);
+      window.open(url, '_blank', 'noopener');
+      S.reports = (S.reports || []).concat({ d: today(), k: it.k, why }).slice(-200); save();
+      const b = app.querySelector('.apq.on'); if (b) { b.disabled = true; b.insertAdjacentHTML('beforeend', ` <small>· ${t('報告ずみ')}</small>`); b.classList.remove('on'); }
+      f.hidden = true; cur = null; why = null; document.getElementById('apnote').value = ''; app.querySelectorAll('[data-aw]').forEach(x => x.classList.remove('on')); document.getElementById('apsend').disabled = true;
+    };
+  }
   function finish() {
     const acc = R.ok / R.qs.length, perfect = R.ok === R.qs.length;
     if (perfect) R.xp += 20;
@@ -1747,12 +1782,13 @@
         ${perfect && SHOW_LV ? `<p class="note">${t('全部ともった！ ボーナス +20 XP')}</p>` : ''}
         ${uiLang() === 'ja' ? tipHtml() : ''}
         ${R.miss.length ? `<h3>${t('復習に入れたもの')}</h3><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul>` : ''}
+        ${appealHtml()}
         <div class="row">
           <button class="go ghost" id="home">${t('ホームへ')}</button>
           <button class="go" id="again">${mode === 'unit' || mode === 'test' ? t('もう一回') : (reviewList().length ? t('つづけて復習') : t('ホームへ'))}</button>
         </div>
       </section>`;
-    document.getElementById('home').onclick = home; bindRec();
+    document.getElementById('home').onclick = home; bindRec(); bindAppeal();
     const lvl = R.level;
     if (mode === 'place' && isUni(p0) && placed.re) { const a = document.getElementById('again'); if (placed.year > placed.was) { a.textContent = t('受講申請へ'); a.onclick = regScreen; } else { a.textContent = t('ホームへ'); a.onclick = home; } }
     else if (mode === 'place' && isUni(p0)) { const a = document.getElementById('again'); a.textContent = t('入学許可書を見る'); a.onclick = admitLetter; }
