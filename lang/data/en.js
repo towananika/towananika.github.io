@@ -18,7 +18,7 @@
   // ストーリーの登場人物（e：絵、pitch：声の高さ）。オリジナルの人物
   cast: { M: { e: '👩🏻', name: 'Mina', pitch: 1.15, side: 'me' }, J: { e: '🧑🏼', name: 'Jake', pitch: 0.8 }, O: { e: '👮🏽', name: 'Officer', pitch: 0.9 },
     N: { e: '👩🏾‍⚕️', name: 'Nurse', pitch: 1.05 }, D: { e: '🧑🏻‍⚕️', name: 'Dr. Lee', pitch: 0.95 }, P: { e: '🧑🏽‍🔬', name: 'Pharmacist', pitch: 1.0 }, B: { e: '👩🏻‍💼', name: 'Ms. Chen', pitch: 1.1 },
-    C: { e: '🧑🏾‍🍳', name: 'Carlos', pitch: 0.85 } },
+    C: { e: '🧑🏾‍🍳', name: 'Carlos', pitch: 0.85 }, A: { e: '👩🏼', name: 'Amélie', pitch: 1.1 } },
   promise: '2年で、ゼロから B2 へ。英語で考えて、自分で学び続けられる力を。', promiseT: 'Zero to B2 in two years. Think in English, and keep learning on your own.', tts: 'en-US', start: 'S4',
   // 英語学科（Department of English）。アメリカ式：秋・春の2学期、1学期 18 単位まで申請（2026-12-02 ひびき）
   // 科目の cat：req 専攻必須 / maj 専攻選択 / gen 教養。hard：Honors（むずかしい専攻科目）
@@ -1406,7 +1406,77 @@
             { q: 'What probably explains both ice cream shops and sunburns?', a: 'Hot, sunny weather', bad: ['Ice cream itself', 'More shops cause more sun', 'New city rules'], star: 3 },
             { q: 'Why is the third argument weak?', a: 'One person’s story does not show what happens to most people.', bad: ['Grandfathers do not smoke.', '95 is not old.', 'Friends are not reliable.'], star: 3 }
           ] }
-      ] }
+      ] },
+      // 教養の第二外国語（2026-12-03 ひびき「スペイン語、フランス語とか」「A2まで」）：英語で教える入門。どの学年でも。番号は SPA・FRE、声はその言語（tts）
+      // 英語の技能レベル（成績表）には入れない。101＝A1、102＝A2（準備中）
+      { id: 'spa1', title: '教養：スペイン語 101', titleT: 'Gen ed: Spanish 101 — First steps', code: 'SPA 101', tts: 'es-ES', tlv: 'A1', credits: 3, cat: 'gen', area: 'language', cefr: 'B1', goals: [['Greet people and introduce yourself in Spanish', ['es1'], ['w']], ['Use numbers and café words', ['es2'], ['w']], ['Order in a café and ask the price', ['es3'], ['w', 'c']]], units: [
+        { id: 'es1', title: 'あいさつ', titleT: 'Hola! Greetings', icon: '👋', kind: 'vocab',
+          words: [
+            ['hola', 'こんにちは', 3, '👋', 'hello; a friendly greeting'], ['adiós', 'さようなら', 3, '🙋', 'goodbye'],
+            ['gracias', 'ありがとう', 3, '🙏', 'thank you'], ['por favor', 'お願いします', 3, '🤲', 'please'],
+            ['buenos días', 'おはよう', 3, '🌅', 'good morning'], ['buenas noches', 'こんばんは・おやすみ', 2, '🌙', 'good evening or good night'],
+            ['me llamo', '私の名前は', 3, '🪪', 'my name is (literally: I call myself)'], ['mucho gusto', 'はじめまして', 3, '🤝', 'nice to meet you'],
+            ['¿cómo estás?', '元気？', 3, '🙂', 'how are you? (to a friend)'], ['bien', '元気・よい', 3, '👍', 'well; fine']
+          ] },
+        { id: 'es2', title: '数とカフェ', titleT: 'Numbers and the café', icon: '☕', kind: 'vocab',
+          words: [
+            ['uno', '1', 3, '1️⃣', 'one'], ['dos', '2', 3, '2️⃣', 'two'], ['tres', '3', 3, '3️⃣', 'three'],
+            ['un café', 'コーヒー1杯', 3, '☕', 'a coffee'], ['agua', '水', 3, '💧', 'water'], ['pan', 'パン', 3, '🥖', 'bread'],
+            ['quiero', 'ほしい', 3, '🙋', 'I want'], ['la cuenta', 'お会計', 2, '🧾', 'the bill; the check in a restaurant'],
+            ['¿cuánto cuesta?', 'いくら？', 3, '💶', 'how much does it cost?'], ['para llevar', '持ち帰り', 2, '🥡', 'to go; to take away']
+          ] },
+        { id: 'es3', title: 'カフェで', titleT: 'At a café in Madrid', icon: '🇪🇸', kind: 'story',
+          lines: [
+            ['C', '¡Hola! Buenos días. ¿Qué quieres?'],
+            ['M', 'Hola. Quiero un café, por favor.'],
+            ['C', 'Muy bien. ¿Algo más?'],
+            ['M', 'Sí, pan. ¿Cuánto cuesta?'],
+            ['C', 'Son tres euros.'],
+            ['M', 'Aquí tienes. ¡Gracias, adiós!']
+          ],
+          src: 'Original dialogue written for Towana University (AI-assisted).',
+          gloss: [['¿Qué quieres?', '何にする？', 3, 'what do you want? (to a friend or customer)'], ['muy bien', 'いいですね', 3, 'very good; OK'], ['¿algo más?', 'ほかには？', 3, 'anything else?'], ['son tres euros', '3ユーロです', 2, 'that is three euros'], ['aquí tienes', 'はい、どうぞ', 2, 'here you are (when you give something)']],
+          qs: [
+            { q: 'What does Mina order?', a: 'A coffee and some bread', bad: ['Water and bread', 'Only water', 'Two coffees'], star: 3 },
+            { q: 'How much does it cost?', a: 'Three euros', bad: ['One euro', 'Two euros', 'Ten euros'], star: 3 },
+            { q: 'What does "¿Algo más?" mean?', a: 'Anything else?', bad: ['How are you?', 'What is your name?', 'Where is it?'], star: 2 }
+          ] }
+      ] },
+      { id: 'spa2', title: '教養：スペイン語 102', titleT: 'Gen ed: Spanish 102 — Everyday Spanish', code: 'SPA 102', tts: 'es-ES', tlv: 'A2', credits: 3, cat: 'gen', area: 'language', cefr: 'B1', soon: true },
+      { id: 'fre1', title: '教養：フランス語 101', titleT: 'Gen ed: French 101 — First steps', code: 'FRE 101', tts: 'fr-FR', tlv: 'A1', credits: 3, cat: 'gen', area: 'language', cefr: 'B1', goals: [['Greet people and introduce yourself in French', ['fr1'], ['w']], ['Use numbers and café words', ['fr2'], ['w']], ['Order in a café and ask the price', ['fr3'], ['w', 'c']]], units: [
+        { id: 'fr1', title: 'あいさつ', titleT: 'Bonjour! Greetings', icon: '👋', kind: 'vocab',
+          words: [
+            ['bonjour', 'こんにちは', 3, '👋', 'hello; good morning (used all day)'], ['au revoir', 'さようなら', 3, '🙋', 'goodbye'],
+            ['merci', 'ありがとう', 3, '🙏', 'thank you'], ['s’il vous plaît', 'お願いします', 3, '🤲', 'please (polite)'],
+            ['bonsoir', 'こんばんは', 2, '🌙', 'good evening'], ['je m’appelle', '私の名前は', 3, '🪪', 'my name is (literally: I call myself)'],
+            ['enchanté', 'はじめまして', 3, '🤝', 'nice to meet you'], ['ça va ?', '元気？', 3, '🙂', 'how are you? (casual)'],
+            ['oui', 'はい', 3, '✅', 'yes'], ['excusez-moi', 'すみません', 3, '🙇', 'excuse me (to get attention or say sorry)']
+          ] },
+        { id: 'fr2', title: '数とカフェ', titleT: 'Numbers and the café', icon: '🥐', kind: 'vocab',
+          words: [
+            ['un', '1', 3, '1️⃣', 'one'], ['deux', '2', 3, '2️⃣', 'two'], ['trois', '3', 3, '3️⃣', 'three'],
+            ['un croissant', 'クロワッサン', 3, '🥐', 'a croissant (a soft, curved bread)'], ['de l’eau', '水', 3, '💧', 'some water'], ['un thé', '紅茶1杯', 3, '🍵', 'a tea'],
+            ['je voudrais', '〜がほしいのですが', 3, '🙋', 'I would like (polite)'], ['l’addition', 'お会計', 2, '🧾', 'the bill; the check in a restaurant'],
+            ['c’est combien ?', 'いくら？', 3, '💶', 'how much is it?'], ['à emporter', '持ち帰り', 2, '🥡', 'to go; to take away']
+          ] },
+        { id: 'fr3', title: 'カフェで', titleT: 'At a café in Paris', icon: '🇫🇷', kind: 'story',
+          lines: [
+            ['A', 'Bonjour ! Qu’est-ce que vous désirez ?'],
+            ['M', 'Bonjour. Je voudrais un croissant et un thé, s’il vous plaît.'],
+            ['A', 'Sur place ou à emporter ?'],
+            ['M', 'Sur place. C’est combien ?'],
+            ['A', 'Cinq euros, s’il vous plaît.'],
+            ['M', 'Voilà. Merci, au revoir !']
+          ],
+          src: 'Original dialogue written for Towana University (AI-assisted).',
+          gloss: [['qu’est-ce que vous désirez ?', '何になさいますか', 3, 'what would you like? (polite, in a shop or café)'], ['sur place', '店内で', 3, 'to eat or drink here, in the café'], ['cinq', '5', 3, 'five'], ['voilà', 'はい、どうぞ', 2, 'here you are; there it is']],
+          qs: [
+            { q: 'What does Mina order in Paris?', a: 'A croissant and a tea', bad: ['A coffee and water', 'Two croissants', 'Only a tea'], star: 3 },
+            { q: 'Does Mina eat in the café or take it away?', a: 'She eats in the café.', bad: ['She takes it away.', 'She does not order.', 'She eats at home.'], star: 3 },
+            { q: 'How much does Mina pay in Paris?', a: 'Five euros', bad: ['Three euros', 'Two euros', 'Ten euros'], star: 2 }
+          ] }
+      ] },
+      { id: 'fre2', title: '教養：フランス語 102', titleT: 'Gen ed: French 102 — Everyday French', code: 'FRE 102', tts: 'fr-FR', tlv: 'A2', credits: 3, cat: 'gen', area: 'language', cefr: 'B1', soon: true },
     ] },
     { id: 'S6', title: '3年 春学期', titleT: 'Junior · Spring', cefr: 'C1', extra: true, life: '専門家として英語を使える', lifeT: 'use English as a professional', can: 'どんな話題でも、ほぼ母語のように正確にわかり、細かいニュアンスも伝えられる', canT: 'understand almost anything precisely and express fine nuances', subjects: [
       // Minor（副専攻）：「English for ___」。学士の卒業単位のうち少し（6単位）を必須に（2026-12-03 ひびき）
