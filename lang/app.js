@@ -58,6 +58,10 @@
         if (r.openLv) S.openLv = Object.assign({}, r.openLv, S.openLv);
         // 大学の記録（受講申請・学期・学位）：先に進んでいるほう
         if (r.reg) { S.reg = S.reg || {}; const sc = x => x ? (x.term || 0) * 1000 + Object.keys(x.closed || {}).length * 10 + Object.keys(x.terms || {}).length : -1; Object.entries(r.reg).forEach(([k, v]) => { if (sc(v) > sc(S.reg[k])) S.reg[k] = v; }); }
+        // 学業上の誠実さの記録：どちらにあっても残す
+        if (r.integ) { S.integ = S.integ || {}; Object.entries(r.integ).forEach(([k, v]) => { const a = S.integ[k] || { v: [], xf: {} }, seen = new Set(a.v.map(x => x.d + x.mode + x.sj));
+          v.v.forEach(x => { if (!seen.has(x.d + x.mode + x.sj)) a.v.push(x); }); a.v.sort((x, y) => x.d < y.d ? -1 : 1); a.xf = Object.assign({}, v.xf, a.xf);
+          ['susp', 'dis', 'placeBlock'].forEach(f => { if ((v[f] || '') > (a[f] || '')) a[f] = v[f]; }); if (v.past && !a.past) a.past = v.past; S.integ[k] = a; }); }
         try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* なし */ }
         if (!R) (view === 'chart' ? chart() : home());
       }
@@ -551,6 +555,135 @@
   }
   // 試験で単位（Credit by Exam）：授業を受けずに期末と同じ試験。80 で単位（T・GPA に入らない）。1科目1回、ぜんぶで 15 単位まで（アメリカの大学のやり方）
   function startCbe(id) { const p = pack(), sj = infoOf(p, id).sj; begin({ mode: 'cbe', sj, qs: finalQs(p, sj) }); }
+  /* 学業上の誠実さ（Academic Integrity。2026-12-03 ひびき「とわなの GPA が信頼されるように。簡単ではなく正直に。テストの不正は謹慎か退学」）。規定は /lang/integrity/
+     閉じたテスト（入学テスト・期末・試験で単位・B2 チェック）：始める前に誓いの文を書き写す。テスト中にページを離れたら1回目は注意、2回目でテストが終わり違反。
+     コピー・貼りつけは使えない。途中でやめたら、答えていない問いはまちがい（開いた試験は1回と数える）。
+     違反 1回目＝その回は 0 点・成績表に警告、2回目＝その科目 XF（GPA に 0 が残る）・14日の謹慎、3回目＝退学（180日たてば入学し直せる。前の記録は残る） */
+  const CLOSED = ['place', 'final', 'cbe', 'xfer'], OATH = 'I will complete this test on my own and accept my honest result.', SUSP_DAYS = 14, READMIT_DAYS = 180;
+  function integ(p) { S.integ = S.integ || {}; return (S.integ[p.id] = S.integ[p.id] || { v: [], xf: {} }); }
+  const suspended = p => { const g = integ(p); return !!(g.susp && today() < g.susp); };
+  const dismissed = p => !!integ(p).dis;
+  const isClosed = r => !!r && CLOSED.includes(r.mode) && isUni(pack());
+  function addViolation(p, mode, sj) {
+    const g = integ(p), n = g.v.length + 1, act = n >= 3 ? 'dis' : n === 2 ? 'susp' : 'warn';
+    g.v.push({ d: today(), mode, sj: sj ? sj.id : '', act });
+    if (act === 'susp') { g.susp = shiftDay(today(), SUSP_DAYS); if (sj) g.xf[sj.id] = today(); }
+    if (act === 'dis') g.dis = today();
+    save(); return act;
+  }
+  const normTxt = x => x.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  // 書き写し：どこまで合っているかを見せる。貼りつけはできない（自分の手で）
+  function copyCheck(vI, pm, want, onChange) {
+    const run = () => {
+      const w = normTxt(want), got = normTxt(vI.value), same = got === w;
+      let k = 0; while (k < got.length && got[k] === w[k]) k++;
+      pm.textContent = !got ? '' : same ? '✓ ' + t('ぴったり') : k === got.length ? t('その調子') : t('ちがうところがあります');
+      pm.className = 'small pmatch ' + (same ? 'ok' : got && k < got.length ? 'ng' : '');
+      onChange(same);
+    };
+    vI.oninput = run; vI.onpaste = e => e.preventDefault(); vI.ondrop = e => e.preventDefault(); run();
+  }
+  const testName = (p, r) => r.mode === 'place' ? t('入学テスト') : r.mode === 'xfer' ? t('B2 チェック（任意）') : esc(infoOf(p, r.sj.id).code) + ' · ' + (r.mode === 'cbe' ? t('試験で単位') : t('期末試験'));
+  function oathScreen(r) {
+    clearInterval(timer); R = null; view = 'home'; focus(true);
+    const p = pack();
+    app.innerHTML = `
+      <section class="admit letter oath">
+        <div class="paper">
+          <p class="dept">🔒 ${t('閉じたテスト')} · ${testName(p, r)}</p>
+          <h1>${t('自分の力で')}</h1>
+          <ul class="orules">
+            <li>${t('ひとりで解きます。人・AI・翻訳・辞書・メモは使いません。')}</li>
+            <li>${t('テスト中はこのページから離れません。1回目は注意、2回目でテストが終わり、違反になります。')}</li>
+            <li>${t('コピーと貼りつけは使えません。途中でやめると、答えていない問いはまちがいになります。')}</li>
+          </ul>
+          <div class="pledgebox"><p><b>✋ Honor Statement</b></p>
+            <p class="ptext">${esc(OATH)}</p>
+            <label class="fld"><span>${t('上の文を、そのまま書き写してください')}</span><textarea id="vow" rows="2" autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea></label>
+            <p class="small pmatch" id="pmatch" aria-live="polite"></p>
+          </div>
+          <p class="small"><a href="integrity/" target="_blank" rel="noopener">${t('学業上の誠実さの規定')}</a></p>
+        </div>
+        <div class="row"><button class="go ghost" id="back">${t('もどる')}</button><button class="go big" id="sign" disabled>${t('テストを始める')}</button></div>
+      </section>`;
+    const sg = document.getElementById('sign');
+    copyCheck(document.getElementById('vow'), document.getElementById('pmatch'), OATH, ok => { sg.disabled = !ok; });
+    document.getElementById('back').onclick = home;
+    sg.onclick = () => begin(Object.assign(r, { oath: today() }));
+    window.scrollTo(0, 0);
+  }
+  // テスト中にページを離れた（タブ・アプリの切りかえ、別のウィンドウに3秒より長く）。1回目は注意、2回目で終わり
+  let blurT = null;
+  function awayHit() {
+    if (!isClosed(R) || R.ended || R.over) return;
+    R.leaves = (R.leaves || 0) + 1;
+    if (R.leaves >= 2) { R.ended = true; endForIntegrity(); } else R.warn = true;
+  }
+  function showWarn() {
+    if (!R || !R.warn || R.ended) return; R.warn = false;
+    const d = document.createElement('div'); d.className = 'iwarn'; d.setAttribute('role', 'alertdialog');
+    d.innerHTML = `<div class="paper"><b>⚠ ${t('テストのページを離れました')}</b><p>${t('記録しました。もう一度離れると、テストは終わり、違反になります。')}</p><button class="go" id="iwok">${t('テストにもどる')}</button></div>`;
+    document.body.appendChild(d); document.getElementById('iwok').onclick = () => d.remove();
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(blurT); awayHit(); } else showWarn(); });
+  window.addEventListener('blur', () => { clearTimeout(blurT); if (isClosed(R)) blurT = setTimeout(() => { if (!document.hidden) { awayHit(); showWarn(); } }, 3000); });
+  window.addEventListener('focus', () => clearTimeout(blurT));
+  ['copy', 'cut', 'paste', 'contextmenu'].forEach(ev => document.addEventListener(ev, e => { if (isClosed(R) && !R.over) e.preventDefault(); }));
+  function endForIntegrity() {
+    document.querySelectorAll('.iwarn').forEach(x => x.remove());
+    const p = pack(), mode = R.mode, act = addViolation(p, mode, R.sj);
+    if (mode === 'place') {
+      const r = regOf(p);
+      if (r.term) r.retook = today(); else integ(p).placeBlock = shiftDay(today(), 1);
+      save(); R = null; return integEnded(p, act, true);
+    }
+    R.ok = 0; R.xp = 0; R.marks = R.qs.map(() => 'off'); R.miss = []; R.integ = act; R.over = true;
+    finish();
+  }
+  function integNote(p, act, place) {
+    const g = integ(p);
+    return `<div class="inote"><p><b>⚠ ${t('学業上の誠実さの違反')}</b></p>
+      <p>${t('テスト中にページを2回離れたため、テストは終わりました。この回は 0 点です。')}${place ? ' ' + (regOf(p).term ? t('受け直しはこれで使いました。') : t('入学テストは明日からまた受けられます。')) : ''}</p>
+      <p>${act === 'warn' ? t('1回目の違反：成績表に警告が残ります。') : act === 'susp' ? t('2回目の違反：この科目は XF になり、{0} まで謹慎です（授業とテストは受けられません。復習はできます）。', esc(dShort(g.susp))) : t('3回目の違反：退学です。')}</p>
+      <p class="small"><a href="integrity/" target="_blank" rel="noopener">${t('学業上の誠実さの規定')}</a></p></div>`;
+  }
+  function integEnded(p, act, place) {
+    view = 'home'; focus(false);
+    app.innerHTML = `<section class="result">${integNote(p, act, place)}<div class="row"><button class="go" id="home">${t('ホームへ')}</button></div></section>`;
+    document.getElementById('home').onclick = home; window.scrollTo(0, 0);
+  }
+  // 謹慎・退学のあいだ：授業とテストは受けられない（復習とラッシュはできる）。退学から180日で入学し直せる
+  function integBlock(p) {
+    clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
+    const g = integ(p), back = g.dis ? shiftDay(g.dis, READMIT_DAYS) : '', canRe = g.dis && today() >= back;
+    app.innerHTML = `
+      <section class="home">
+        <div class="inote"><p><b>${g.dis ? t('退学') : g.placeBlock && today() < g.placeBlock && !regOf(p).term ? t('入学テストは明日から') : t('謹慎中')}</b></p>
+          <p>${g.dis ? t('{0} に、学業上の誠実さの違反が3回になり、退学になりました。', esc(dShort(g.dis))) + ' ' + (canRe ? t('もう一度、新しく入学できます。前の記録は成績表に残ります。') : t('{0} から、新しく入学し直せます。', esc(dShort(back))))
+            : g.placeBlock && today() < g.placeBlock && !regOf(p).term ? t('テスト中にページを2回離れたため、入学テストは明日からまた受けられます。')
+            : t('{0} まで、授業とテストは受けられません。復習はできます。', esc(dShort(g.susp)))}</p>
+          <p class="small"><a href="integrity/" target="_blank" rel="noopener">${t('学業上の誠実さの規定')}</a></p></div>
+        <div class="row">${canRe ? `<button class="go" id="readmit">${t('もう一度入学する')}</button>` : ''}${!g.dis && reviewList().length ? `<button class="go" id="rev">${t('復習')}</button>` : ''}${g.dis ? '' : `<button class="go ghost" id="back">${t('ホームへ')}</button>`}</div>
+      </section>`;
+    const re = document.getElementById('readmit');
+    if (re) re.onclick = () => {
+      S.regPast = S.regPast || {}; S.regPast[p.id] = (S.regPast[p.id] || []).concat([{ reg: S.reg[p.id], left: g.dis }]);
+      g.past = (g.past || []).concat([{ dis: g.dis, v: g.v }]); g.v = []; g.xf = {}; delete g.dis; delete g.susp;
+      delete S.reg[p.id]; save(); home();
+    };
+    const rv = document.getElementById('rev'); if (rv) rv.onclick = startReview;
+    const bk = document.getElementById('back'); if (bk) bk.onclick = home;
+    window.scrollTo(0, 0);
+  }
+  const blockedFor = (p, mode) => isUni(p) && !['review', 'rush'].includes(mode) && (dismissed(p) || suspended(p) || (mode === 'place' && !regOf(p).term && integ(p).placeBlock && today() < integ(p).placeBlock));
+  // 成績表の「学業上の誠実さ」
+  function integTr(p) {
+    const g = integ(p), rows = (g.past || []).flatMap(x => x.v.concat([{ d: x.dis, act: 'dis', mode: '' }])).concat(g.v);
+    if (!rows.length) return '';
+    const what = v => (v.mode === 'place' ? t('入学テスト') : v.mode === 'xfer' ? t('B2 チェック（任意）') : v.sj && infoOf(p, v.sj) ? esc(infoOf(p, v.sj).code) + ' · ' + (v.mode === 'cbe' ? t('試験で単位') : t('期末試験')) : '');
+    const act = v => v.act === 'warn' ? t('警告') : v.act === 'susp' ? t('XF・謹慎 {0} 日', SUSP_DAYS) : t('退学');
+    return `<h2 class="group">${t('学業上の誠実さ')}</h2><table class="tr grades">${rows.map(v => `<tr><td class="code">${esc(dShort(v.d))}</td><th>${what(v) || '—'}</th><td>${act(v)}</td></tr>`).join('')}</table>`;
+  }
   // 間隔をあけた復習（ライトナー方式）：正解するたびに次の復習までの日数がのびる。まちがえたら今日もう一度
   const GAP = [0, 1, 2, 4, 7, 15, 30, 60, 120];   // 30日の先も 60・120日へ（長めの間隔は遅れたテストで強い：Cepeda ほか 2008）
   const isDue = it => { const st = S.items[it.k]; return !!(st && st.last && shiftDay(st.last, GAP[Math.min(st.box, GAP.length - 1)]) <= today()); };
@@ -719,7 +852,7 @@
       const st = sjState(p, sj), c = sj.credits;
       if (st === 'T' || st === 'C') { o[sj.cat] += c; o.total += c; if (st === 'T') o.T += c; }
       if (st === 'C') { o.gp += letterOf(p, sj)[2] * c; o.gcr += c; }
-      if (st === 'F') o.gcr += c;
+      if (st === 'F' || (integ(p).xf || {})[sj.id]) o.gcr += c;   // XF は取り直しても GPA に 0 が残る
     });
     if (o.gcr) o.gpa = o.gp / o.gcr;
     return o;
@@ -862,6 +995,7 @@
   function regScreen(focusOn) {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
     try { history.replaceState(null, '', '#register'); } catch (e) { /* なし */ }
+    if (blockedFor(pack(), 'reg')) return integBlock(pack());
     const p = pack(), r = regOf(p), list = regChoices(p), rec = recommend(p), cs = curSem(p);
     const locked = new Set(rec.filter(id => { const x = infoOf(p, id); return x.sj.cat === 'req' && semNo(x.l) === cs; }));
     const sel = new Map();   // id → 'cr'（単位）/ 'au'（単位外）
@@ -963,6 +1097,9 @@
     begin({ mode: 'review', qs: list.map(it => makeQ(it)) });
   }
   function begin(r) {
+    const p = pack();
+    if (blockedFor(p, r.mode)) return integBlock(p);
+    if (CLOSED.includes(r.mode) && isUni(p) && !r.oath) return oathScreen(r);
     R = Object.assign({ t00: Date.now(), i: 0, ok: 0, combo: 0, maxCombo: 0, xp: 0, miss: [], marks: [], lv0: level(lxpOf(S.lang)) }, r);
     showQ();
   }
@@ -1113,7 +1250,7 @@
       const key = aiKey(), done = T.msgs.filter(m => m.me).length >= AIMAX;
       app.innerHTML = `
       <section class="play story scene talk">
-        <div class="bar"><button class="quit" id="quit" aria-label="${t('やめる')}">✕</button><b class="rt">💬 ${esc(nm(sc))}</b><span></span></div>
+        <div class="bar"><button class="quit" id="quit" aria-label="${t('やめる')}">✕</button><b class="rt">💬 ${esc(nm(sc))}</b><span class="tag ai" title="AI allowed">🤖 AI OK</span></div>
         ${!key ? `<div class="aikey"><p>${t('AI と話すには、Google Gemini の API キーが要ります。キーはこの端末だけに保存します。')}</p>
           <label class="fld"><span>Gemini API key</span><input id="aik" type="password" autocomplete="off"></label><button class="go" id="aiks">${t('保存')}</button></div>`
         : `<p class="qlabel">${t('あなたは {0}。{1} と自由に話してみよう（{2}回まで）', esc(mc.name), esc(oc.name), AIMAX)}</p>
@@ -1219,7 +1356,7 @@
       ? `<button class="say huge" data-say aria-label="${t('もう一度聞く')}">🔊</button>`
       : `${esc(q.prompt)}${sayHere ? ` <button class="say" data-say aria-label="${t('読み上げ')}">🔊</button>` : ''}`;
     app.innerHTML = `
-      <section class="play ${q.boss && SHOW_LV ? 'is-boss' : ''} ${q.psgU ? 'fit' : ''} ${R.mode === 'place' ? 'simple' : ''}">
+      <section class="play ${q.boss && SHOW_LV ? 'is-boss' : ''} ${q.psgU ? 'fit' : ''} ${R.mode === 'place' ? 'simple' : ''} ${isClosed(R) ? 'closed' : ''}">
         <div class="bar">
           <button class="quit" id="quit" aria-label="${t('やめる')}">✕</button>
           <div class="lamps" aria-label="${t('{0} / {1} 問目', R.i + 1, R.qs.length)}">${lamps}</div>
@@ -1248,7 +1385,8 @@
     app.querySelectorAll('[data-say]').forEach(b => b.onclick = () => speak(q.say));
     const quit = document.getElementById('quit');
     quit.onclick = () => {
-      if (R.i === 0 || R.sure) return home();
+      if (isClosed(R) && R.sure) { R.over = true; return finish(); }   // 開いた試験は1回と数える（答えていない問いはまちがい）
+      if (!isClosed(R) && (R.i === 0 || R.sure)) return home();
       R.sure = true; quit.classList.add('sure'); quit.textContent = t('やめる？');
     };
     app.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(q.opts[+b.dataset.i] === q.answer, b));
@@ -1443,6 +1581,7 @@
     if (R.mode === 'final') {
       const sj = R.sj, f = finOf(p0, sj), sc = Math.round(acc * 100);
       f.tries = (f.tries || 0) + 1; const prev = f.best; f.best = Math.max(f.best || 0, sc);
+      if (R.integ && R.integ !== 'warn') f.tries = Math.max(f.tries, FIN_TRIES);   // 2回目からの違反：この学期はもう受けられない（XF）
       if (f.tries >= 2 && (prev == null || Math.round(unitsPct(p0, sj) * 0.5 + prev * 0.5) < 80)) f.cap = true;   // 学期中の再試験で受かった時は最高 B-
       const pct = coursePct(p0, sj); if (f.first == null && f.tries === 1) f.first = pct;   // 優等は初回の成績で
       fin = { ok: pct >= 80, sc, pct, left: finLeft(p0, sj), cap: f.cap, goals: R.sj.goals.map(([g], gi) => { const ix = R.qs.map((q, i) => q.goal === gi ? i : -1).filter(i => i >= 0); return [g, ix.filter(i => R.marks[i] === 'lit').length, ix.length]; }) };
@@ -1494,9 +1633,9 @@
     save();
     const lv = level(lxpOf(S.lang)), up = lv > R.lv0;
     if (up) sfx.up();
-    const mode = R.mode, unit = R.unit, fsj = R.sj;
+    const mode = R.mode, unit = R.unit, fsj = R.sj, iact = R.integ;
     app.innerHTML = `
-      <section class="result">
+      <section class="result">${iact ? integNote(p0, iact) : ''}
         ${closed ? termEndHtml(p0, closed) : ''}
         ${graduated ? `<p class="levelup">${t('🎓 {0} 修了！ もう「{1}」レベルです', esc(graduated.cefr), esc(nm(graduated, 'life')))}</p>` : ''}
         ${up && SHOW_LV ? `<p class="levelup">${t('レベルアップ！ Lv {0}「{1}」', lv, title(lv))}</p>` : ''}
@@ -1692,7 +1831,7 @@
   function transcript() {
     focus(false);
     const p = pack(), r = regOf(p), e = earned(p), all = sjInfo(p);
-    const row = (x, st, rep) => { const L = letterOf(p, x.sj); return `<tr class="${st === 'C' || st === 'T' ? 'got' : ''}"><td class="code">${esc(x.code)}</td><th>${esc(nm(x.sj))}${x.sj.hard ? ' <small>Honors</small>' : ''}</th><td class="ct">${t(CATS[x.sj.cat])}</td><td>${x.sj.credits}</td><td class="gr">${st === 'T' ? 'T' : st === 'IP' ? t('申請中') : st === 'F' ? 'F' : st === 'I' ? 'I' : L ? L[1] + (rep ? ' R' : '') : '—'}</td></tr>`; };
+    const row = (x, st, rep) => { const L = letterOf(p, x.sj); return `<tr class="${st === 'C' || st === 'T' ? 'got' : ''}"><td class="code">${esc(x.code)}</td><th>${esc(nm(x.sj))}${x.sj.hard ? ' <small>Honors</small>' : ''}</th><td class="ct">${t(CATS[x.sj.cat])}</td><td>${x.sj.credits}</td><td class="gr">${st === 'T' ? 'T' : st === 'IP' ? t('申請中') : st === 'F' ? (integ(p).xf[x.sj.id] ? 'XF' : 'F') : st === 'I' ? 'I' : L ? L[1] + (rep ? ' R' : '') : '—'}</td></tr>`; };
     const terms = Object.keys(r.terms).sort((a, b) => a - b);
     const audit = all.filter(x => sjState(p, x.sj) === 'A');
     const head = `<tr class="th"><td>${t('番号')}</td><th>${t('科目')}</th><td>${t('分野')}</td><td>${t('単位')}</td><td>${t('成績')}</td></tr>`;
@@ -1702,11 +1841,12 @@
         <div class="campus">${LOGO}<div><p class="uni">${t('とわな大学')}</p><p class="dept">${esc(nm(p, 'dept'))}</p></div></div>
         <dl class="nums">
           <div><dt>GPA</dt><dd>${e.gpa != null ? e.gpa.toFixed(2) : '—'}</dd></div>
-          ${firstGpa(p) != null ? `<div><dt>${t('優等の判定')}</dt><dd class="sm">${firstGpa(p).toFixed(2)}${honorOf(firstGpa(p)) ? ' · ' + honorOf(firstGpa(p)) : ''}</dd></div>` : ''}
+          ${firstGpa(p) != null ? `<div><dt>${t('優等の判定')}</dt><dd class="sm">${firstGpa(p).toFixed(2)}${honorOf(firstGpa(p)) && !integ(p).v.length ? ' · ' + honorOf(firstGpa(p)) : ''}</dd></div>` : ''}
           <div><dt>${t('単位')}</dt><dd>${e.total}</dd></div>
           <div><dt>${t('いま')}</dt><dd class="sm">${esc(termName(p))}</dd></div>
         </dl>
         ${p.degrees.map(d => degreeHtml(p, d, e, r)).join('')}
+        ${integTr(p)}
         ${profileHtml()}
         ${r.granted.length ? `<h2 class="group">${t('認定（入学時・認定テスト）')}</h2><p class="can">${r.granted.map(id => esc(lvName(curriculum(p).find(l => l.id === id)))).join(t('・'))} · ${t('{0} 単位', e.T)}</p>` : ''}
         ${terms.map(k => `<h2 class="group">${esc(tlName(p, k === '0' ? '0' : r.tl[k] || 'S' + k))}${+k === r.term && !r.closed[k] ? ` <span class="tag rec">${t('いまの学期')}</span>` : ''}</h2>
@@ -1899,6 +2039,7 @@
         ${menu}
         <div class="hello"><p class="hi">${name ? t('こんにちは、{0}', esc(name)) : t('こんにちは')}</p>
           <p class="small">${esc(termName(p))}${tw ? ' · ' + t('第{0}週 / 15', tw.w) : ''}</p></div>
+        ${suspended(p) ? `<div class="inote"><p><b>${t('謹慎中')}</b> · ${t('{0} まで、授業とテストは受けられません。復習はできます。', esc(dShort(integ(p).susp)))}</p></div>` : ''}
         <button class="nextc" id="go"><span class="k">${act[0] === 'unit' ? t('次の授業') : act[0] === 'rv' ? t('今日はこれ') : t('次にやること')}</span>
           <span class="nt">▶ ${esc(act[1])}</span>${act[2] ? `<span class="small">${esc(act[2])}</span>` : ''}${th && act[0] === 'unit' && !light ? `<span class="small thl">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))} · ${th.k} / ${th.n}</span>` : ''}</button>
         ${th && !light && SHOW_MORE ? `<div class="themec"><p class="k">${t('いまのテーマ')} · ${th.k} / ${th.n}</p><p class="tn">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))}</p>
@@ -2014,15 +2155,8 @@
           <button class="go big" id="sign" disabled>✍ ${t('署名する')}</button>
         </section>`;
       const nmI = document.getElementById('nm'), vI = document.getElementById('vow'), sg = document.getElementById('sign'), pm = document.getElementById('pmatch');
-      const norm = x => x.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z' ]+/g, ' ').replace(/\s+/g, ' ').trim();
-      const ok = () => {
-        const want = norm(PLEDGE), got = norm(vI.value), same = got === want;
-        let k = 0; while (k < got.length && got[k] === want[k]) k++;   // どこまで合っているか
-        pm.textContent = !got ? '' : same ? '✓ ' + t('ぴったり') : got.length && k === got.length ? t('その調子') : t('ちがうところがあります');
-        pm.className = 'small pmatch ' + (same ? 'ok' : got && k < got.length ? 'ng' : '');
-        sg.disabled = !nmI.value.trim() || !same;
-      };
-      nmI.oninput = ok; vI.oninput = ok; ok();
+      let same = false; const ok = () => { sg.disabled = !nmI.value.trim() || !same; };
+      copyCheck(vI, pm, PLEDGE, v => { same = v; ok(); }); nmI.oninput = ok;
       sg.onclick = () => {
         setName(nmI.value.trim());
         try { localStorage.setItem(VOWKEY, JSON.stringify({ vow: PLEDGE, woop: '' })); } catch (e) { /* なし */ }
@@ -2053,6 +2187,7 @@
     const rv = reviewList(), rv3 = rv.filter(it => it.star === 3).length;
     const qv = { xp: q.xp, combo: q.combo, rush: q.rush };
     const qdone = QUESTS.filter(x => qv[x.id] >= x.goal).length;
+    if (isUni(p) && dismissed(p)) return integBlock(p);
     if (isUni(p) && phase(p) === 'new') return admission();   // 入学していない人は、まず入学テストのページへ
     const uni = isUni(p), nu = nextUnit(p), cl = curLevel(p), g = 0;
     let n = 0;

@@ -888,3 +888,18 @@ details.crs > summary::after { content: "›"; color: var(--muted); font-size: 2
 details.crs[open] > summary::after { transform: rotate(90deg); }
 .cprog { flex: none; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 details.crs > .units { margin-bottom: 10px; }
+
+/* ===== 学業上の誠実さ（閉じたテストの前の誓い・注意・違反の知らせ） ===== */
+.oath .orules { margin: 10px 0 12px; padding-left: 20px; line-height: 1.55; font-size: 15px; }
+.oath .orules li + li { margin-top: 4px; }
+.oath .row { display: flex; gap: 10px; margin-top: 14px; }
+.oath .row .go { flex: 1; }
+.inote { background: var(--ng-soft); border: 1px solid var(--ng); border-radius: 14px; padding: 12px 14px; margin: 0 0 14px; line-height: 1.5; }
+.inote p + p { margin-top: 6px; }
+.inote b { color: var(--ng); }
+.inote a { color: inherit; }
+.iwarn { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .45); display: grid; place-items: center; padding: 16px; }
+.iwarn .paper { background: var(--card); border: 2px solid var(--ng); border-radius: 16px; padding: 18px; max-width: 420px; line-height: 1.5; }
+.iwarn b { color: var(--ng); font-size: 17px; }
+.iwarn .go { margin-top: 12px; width: 100%; }
+.play.closed, .play.closed * { -webkit-user-select: none; user-select: none; }

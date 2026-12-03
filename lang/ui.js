@@ -305,3 +305,23 @@ Object.assign(window.LANG_UI.en, {
 });
 Object.assign(window.LANG_UI.en, { '上の約束を、そのまま書き写してください': 'Copy the pledge above, word for word', 'ぴったり': 'Perfect match', 'その調子': 'Keep going', 'ちがうところがあります': 'Something is different' });
 Object.assign(window.LANG_UI.en, { 'こんにちは、{0}': 'Hi, {0}', 'こんにちは': 'Hi' });
+// 学業上の誠実さ（2026-12-03）
+Object.assign(window.LANG_UI.en, {
+  '閉じたテスト': 'Closed test', '自分の力で': 'On my own',
+  'ひとりで解きます。人・AI・翻訳・辞書・メモは使いません。': 'I work alone. No people, no AI, no translator, no dictionary, no notes.',
+  'テスト中はこのページから離れません。1回目は注意、2回目でテストが終わり、違反になります。': 'I stay on this page. Leaving once gets a warning. Leaving twice ends the test, and it counts as a violation.',
+  'コピーと貼りつけは使えません。途中でやめると、答えていない問いはまちがいになります。': 'Copy and paste are off. If I stop early, questions I did not answer are wrong.',
+  '上の文を、そのまま書き写してください': 'Copy the sentence above, word for word', '学業上の誠実さの規定': 'Academic Integrity Policy', 'テストを始める': 'Start the test',
+  'テストのページを離れました': 'You left the test page', '記録しました。もう一度離れると、テストは終わり、違反になります。': 'This is recorded. If you leave again, the test ends and it counts as a violation.', 'テストにもどる': 'Back to the test',
+  '学業上の誠実さの違反': 'Academic integrity violation', 'テスト中にページを2回離れたため、テストは終わりました。この回は 0 点です。': 'You left the test page twice, so the test ended. This attempt scores 0.',
+  '受け直しはこれで使いました。': 'Your one retest is used.', '入学テストは明日からまた受けられます。': 'You can take the entrance test again from tomorrow.',
+  '1回目の違反：成績表に警告が残ります。': 'First violation: a warning goes on your transcript.',
+  '2回目の違反：この科目は XF になり、{0} まで謹慎です（授業とテストは受けられません。復習はできます）。': 'Second violation: this course gets XF, and you are suspended until {0} (no classes or tests; review is open).',
+  '3回目の違反：退学です。': 'Third violation: you are dismissed.', '退学': 'Dismissed', '入学テストは明日から': 'Entrance test: from tomorrow', '謹慎中': 'Suspended',
+  '{0} に、学業上の誠実さの違反が3回になり、退学になりました。': 'On {0}, you reached three academic integrity violations and were dismissed.',
+  'もう一度、新しく入学できます。前の記録は成績表に残ります。': 'You can now apply again as a new student. Your earlier record stays on the transcript.',
+  '{0} から、新しく入学し直せます。': 'You can apply again as a new student from {0}.',
+  'テスト中にページを2回離れたため、入学テストは明日からまた受けられます。': 'You left the test page twice, so you can take the entrance test again from tomorrow.',
+  '{0} まで、授業とテストは受けられません。復習はできます。': 'No classes or tests until {0}. Review is open.', 'もう一度入学する': 'Apply again', '復習': 'Review',
+  '学業上の誠実さ': 'Academic integrity', '警告': 'Warning', 'XF・謹慎 {0} 日': 'XF · suspended {0} days'
+});
