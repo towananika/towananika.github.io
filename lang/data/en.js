@@ -1031,12 +1031,220 @@
             { q: '"Jun was reluctant to leave" means Jun …', a: 'did not really want to leave.', bad: ['was happy to leave.', 'left very early.', 'forgot to leave.'], star: 3 }
           ] }
       ] },
-      { id: 'c1a', title: 'アカデミック語彙', titleT: 'Academic vocabulary', credits: 3, cat: 'req', soon: true },
-      { id: 'c1r', title: '長文読解（経済記事）', titleT: 'Long reading (economics articles)', credits: 3, cat: 'req', hard: true, soon: true },
-      { id: 'c1d', title: 'ディスカッション', titleT: 'Discussion', credits: 3, cat: 'req', hard: true, soon: true },
+      // 3年（C1）：B2 からは授業より「経験」を増やす（2026-12-03 ひびき）。長く読む・聞く・話し合う量を多く、問いは要旨・意図・推論を中心に
+      { id: 'c1a', title: 'アカデミック語彙', titleT: 'Academic vocabulary', credits: 3, cat: 'req', goals: [['Use words for ideas and arguments', ['av1']], ['Use words for change and cause', ['av2']], ['Use words for research and evidence', ['av3']]], units: [
+        { id: 'av1', title: '考えと主張のことば', titleT: 'Words for ideas and arguments', icon: '💡', kind: 'vocab',
+          words: [
+            ['concept', '概念', 3, '💡', 'a general idea about what something is or how it works'], ['assumption', '前提', 3, '🧱', 'something you believe is true without proof'],
+            ['framework', '枠組み', 2, '🗂️', 'a set of ideas used to understand or plan something'], ['implication', '含意・影響', 3, '🌊', 'a possible result or meaning that is not said directly'],
+            ['interpret', '解釈する', 3, '🔎', 'to decide what something means'], ['emphasize', '強調する', 3, '❗', 'to show that something is very important'],
+            ['acknowledge', '認める', 2, '🙇', 'to accept that something is true'], ['contradict', '矛盾する', 2, '⚡', 'to say or show the opposite of something'],
+            ['coherent', '筋の通った', 2, '🧵', 'clear and logical, with parts that fit together'], ['valid', '妥当な', 3, '✔️', 'based on good reasons; logically correct']
+          ] },
+        { id: 'av2', title: '変化と原因のことば', titleT: 'Words for change and cause', icon: '📈', kind: 'vocab',
+          words: [
+            ['fluctuate', '上下に変動する', 3, '〰️', 'to go up and down again and again'], ['decline', '減少（する）', 3, '📉', 'to become smaller or weaker'],
+            ['surge', '急増（する）', 2, '🚀', 'to rise suddenly and strongly'], ['stabilize', '安定する', 2, '⚓', 'to stop changing and become steady'],
+            ['trigger', '引き金（になる）', 3, '🔫', 'to make something start to happen'], ['consequence', '結果', 3, '🧨', 'something that happens because of an action'],
+            ['factor', '要因', 3, '🧩', 'one of the things that causes a result'], ['shift', '移行（する）', 3, '↪️', 'a change from one state or direction to another'],
+            ['gradual', '徐々の', 2, '🐌', 'happening slowly over a long time'], ['substantial', 'かなりの', 2, '🏋️', 'large in amount or importance']
+          ] },
+        { id: 'av3', title: '調査と証拠のことば', titleT: 'Words for research and evidence', icon: '🔬', kind: 'vocab',
+          words: [
+            ['hypothesis', '仮説', 3, '❓', 'an idea that is tested to see if it is true'], ['sample', '標本・サンプル', 3, '🧪', 'a small group chosen to study a larger group'],
+            ['data', 'データ', 3, '📊', 'facts and numbers collected to study something'], ['indicate', '示す', 3, '👉', 'to show that something is probably true'],
+            ['correlation', '相関', 2, '🔗', 'a connection where two things change together'], ['bias', '偏り', 3, '⚖️', 'an unfair tendency that changes a result'],
+            ['significant', '有意な・重要な', 3, '⭐', 'large or important enough to matter'], ['method', '方法', 2, '🛠️', 'a planned way of doing something'],
+            ['findings', '研究結果', 3, '📄', 'the results of a study'], ['limitation', '限界', 2, '🚧', 'a weak point that makes a result less certain']
+          ] }
+      ] },
+      { id: 'c1r', title: '長文読解（経済の記事）', titleT: 'Long reading: economics articles', credits: 3, cat: 'req', hard: true, goals: [['Find the main argument of a long article', ['lr1', 'lr2', 'lr3'], ['c']], ['Know the key words of the articles', ['lr1', 'lr2', 'lr3'], ['w']]], units: [
+        { id: 'lr1', title: '物価が上がるとき', titleT: 'When prices rise', icon: '🛒', kind: 'read',
+          text: 'When people talk about inflation, they usually mean that the general level of prices keeps going up. A cup of coffee that cost $3 last year now costs $3.30. That may sound small, but if your salary stays the same, you can buy less with every paycheck. Economists often point to two kinds of causes. In one, demand grows faster than supply: many people want to buy, and businesses cannot produce enough, so prices rise. In the other, costs rise: energy or materials become expensive, and companies pass those costs on to customers. Central banks try to keep inflation low and steady, often around 2% a year. Their main tool is the interest rate. When rates go up, borrowing becomes more expensive, people and companies spend less, and price growth tends to slow. The trade-off is that higher rates can also slow the economy and cost jobs. That is why every rate decision is a careful balance.',
+          src: 'Original text written for Towana University (AI-assisted). It explains general economics ideas; the prices are examples.',
+          gloss: [['steady', '安定した', 3, 'not changing much'], ['paycheck', '給料', 2, 'the money you get from your job each pay period'], ['borrowing', '借り入れ', 3, 'taking money that you must pay back later'], ['supply', '供給', 3, 'how much is available to buy'], ['careful', '慎重な', 3, 'thinking before you act to avoid mistakes'], ['trade-off', 'トレードオフ', 3, 'a balance where getting one thing means losing another']],
+          qs: [
+            { q: 'What is the main point of the article?', a: 'Inflation has different causes, and fighting it with interest rates has costs.', bad: ['Coffee is becoming too expensive in the US.', 'Central banks want prices to fall every year.', 'Higher interest rates always create jobs.'], star: 3 },
+            { q: 'Why can a small price rise hurt people?', a: 'If salaries stay the same, people can buy less.', bad: ['Because coffee is a need, not a want.', 'Because banks close when prices rise.', 'Because supply always falls first.'], star: 3 },
+            { q: 'What is the "trade-off" of higher interest rates?', a: 'They can slow prices but also slow the economy.', bad: ['They make borrowing cheaper.', 'They raise salaries for everyone.', 'They stop all spending.'], star: 3 }
+          ] },
+        { id: 'lr2', title: '複利の力', titleT: 'The quiet power of compounding', icon: '🌱', kind: 'read',
+          text: 'Imagine two friends. Jin starts saving $200 a month at 25 and stops at 35. Ava starts at 35 and saves $200 a month until 65. Jin saves for ten years; Ava saves for thirty. Who has more at 65? If both earn the same yearly return, say 6%, Jin can end up with more, even though he put in far less money. The reason is compounding: returns earn their own returns, and time makes the effect grow faster each year. This example is simplified. Real returns go up and down, and nobody can promise 6% a year. Fees and taxes also reduce growth. Still, the lesson is widely accepted: starting early matters more than starting big. For many young workers, the hardest part is not choosing an investment. It is building a habit of saving a little, every month, before spending the rest.',
+          src: 'Original text written for Towana University (AI-assisted). The numbers are a simplified example, not financial advice.',
+          gloss: [['compounding', '複利', 3, 'when returns earn more returns over time'], ['promise', '約束する', 3, 'to say that something will surely happen'], ['simplified', '単純化した', 2, 'made easier to understand by leaving out details'], ['fees', '手数料', 2, 'money you pay for a service'], ['habit', '習慣', 3, 'something you do often and regularly']],
+          qs: [
+            { q: 'What is the main lesson of the article?', a: 'Starting to save early can matter more than saving a lot later.', bad: ['Everyone should invest $200 a month.', 'A 6% return is guaranteed.', 'Fees and taxes do not matter.'], star: 3 },
+            { q: 'Why might Jin have more money at 65?', a: 'His money had more time to compound.', bad: ['He saved more money in total.', 'He chose a better bank.', 'Ava stopped saving early.'], star: 3 },
+            { q: 'Which statement would the writer agree with?', a: 'The example is simplified, and real returns change.', bad: ['Returns are the same every year.', 'Saving is easy for young workers.', 'Choosing an investment is the hardest part.'], star: 2 }
+          ] },
+        { id: 'lr3', title: '在宅勤務と都市', titleT: 'Remote work and the city', icon: '🏙️', kind: 'read',
+          text: 'Since 2020, many office workers have spent part of the week working from home. This change has had effects far beyond the office. Downtown lunch spots that depended on office workers saw fewer customers on Mondays and Fridays, while cafes in residential areas got busier. Some companies reduced their office space to save money. Others redesigned their offices for meetings and teamwork rather than quiet desk work. For workers, the benefits are clear: less commuting time and more flexibility. But there are costs too. Some people feel lonely, and new employees may find it harder to learn by watching experienced colleagues. Most experts now expect a mix, often called hybrid work, to last. The open question is not whether offices will exist, but what they are for.',
+          src: 'Original text written for Towana University (AI-assisted). It describes widely reported trends in general terms.',
+          gloss: [['residential', '住宅の', 2, 'with many homes, not many offices or shops'], ['redesigned', '作り直した', 2, 'planned or made again in a new way'], ['experienced', '経験のある', 3, 'having done something many times'], ['flexibility', '柔軟性', 3, 'the ability to change easily'], ['depended', '頼っていた', 2, 'needed something in order to work or live']],
+          qs: [
+            { q: 'What is the writer’s main question at the end?', a: 'What offices will be used for in the future', bad: ['Whether offices will disappear', 'How much lunch costs downtown', 'Why people like cafes'], star: 3 },
+            { q: 'Which is a cost of remote work in the article?', a: 'New employees may learn less from colleagues.', bad: ['Workers spend more time commuting.', 'Cafes near homes get fewer customers.', 'Companies need more office space.'], star: 3 },
+            { q: 'Why did downtown lunch spots see fewer customers?', a: 'Fewer office workers came downtown on some days.', bad: ['Prices downtown went up.', 'They closed on Mondays and Fridays.', 'People stopped eating lunch.'], star: 2 }
+          ] }
+      ] },
+      { id: 'c1d', title: 'ディスカッション', titleT: 'Discussion', credits: 3, cat: 'req', hard: true, goals: [['Follow each person’s position in a discussion', ['dc1', 'dc2', 'dc3'], ['c']], ['Use phrases for agreeing, disagreeing and building on ideas', ['dc1', 'dc2', 'dc3'], ['w']]], units: [
+        { id: 'dc1', title: '週4日勤務？', titleT: 'A four-day work week?', icon: '🗓️', kind: 'story',
+          lines: [
+            ['B', 'Let’s hear everyone’s view. Should we try a four-day work week?'],
+            ['J', 'I’m all for it. People would be more rested and focused.'],
+            ['C', 'I see where you’re coming from, but our customers call five days a week.'],
+            ['M', 'Building on that, what if we split the team, so someone is always here?'],
+            ['B', 'That’s a fair compromise. Could we test it for three months and measure the results?'],
+            ['C', 'I could live with that, as long as we track customer complaints.']
+          ],
+          gloss: [['I’m all for it', '大賛成です', 3, 'I fully support the idea'], ['I see where you’re coming from', 'おっしゃることはわかります', 3, 'I understand your reason (before you disagree)'], ['building on that', 'それに付け加えると', 3, 'adding a new idea to what someone just said'], ['measure', '測る', 3, 'to find the size or amount of something'], ['I could live with that', 'それならいいです', 2, 'I can accept that, even if it is not perfect']],
+          qs: [
+            { q: 'What is Carlos’s concern?', a: 'Customers need help five days a week.', bad: ['People will be too tired.', 'Three months is too long.', 'Mina is not focused.'], star: 3 },
+            { q: 'What does Mina do in the discussion?', a: 'She adds an idea that answers Carlos’s concern.', bad: ['She strongly disagrees with Jake.', 'She ends the meeting.', 'She asks for more money.'], star: 3 },
+            { q: 'What do they finally agree to?', a: 'A three-month test that tracks results', bad: ['A four-day week starting now', 'No change at all', 'A five-day week with longer hours'], star: 3 }
+          ] },
+        { id: 'dc2', title: '現金はなくなる？', titleT: 'Will cash disappear?', icon: '💵', kind: 'story',
+          lines: [
+            ['J', 'Honestly, I haven’t used cash in months. It’s only a matter of time.'],
+            ['M', 'That may be true for us, but not for everyone. My grandmother only uses cash.'],
+            ['C', 'Good point. And if the system goes down, cash still works.'],
+            ['J', 'Fair enough. I hadn’t thought about outages.'],
+            ['M', 'So maybe the real question is how to keep both options open.'],
+            ['C', 'Exactly. Convenience for most, and a backup for everyone.']
+          ],
+          gloss: [['a matter of time', '時間の問題', 3, 'sure to happen sooner or later'], ['good point', 'いい指摘です', 3, 'a short way to agree with a smart idea'], ['outages', '停止・障害', 2, 'times when a system or power stops working'], ['fair enough', 'なるほど、もっともです', 3, 'I accept your point'], ['backup', '予備', 3, 'something you can use if the main thing fails']],
+          qs: [
+            { q: 'How does Jake’s opinion change?', a: 'He accepts that cash still has a role.', bad: ['He decides to use only cash.', 'He does not change his mind at all.', 'He thinks cards should end.'], star: 3 },
+            { q: 'Why does Mina mention her grandmother?', a: 'To show that some people still depend on cash', bad: ['To change the topic', 'To ask for money', 'To show that cash is old-fashioned'], star: 3 },
+            { q: 'What does "Fair enough" show?', a: 'Jake accepts the other person’s point.', bad: ['Jake thinks something is unfair.', 'Jake wants to stop talking.', 'Jake is angry.'], star: 2 }
+          ] },
+        { id: 'dc3', title: '仕事に AI を', titleT: 'AI at work', icon: '🤖', kind: 'story',
+          lines: [
+            ['B', 'Some teams want to use AI to write first drafts of reports. Thoughts?'],
+            ['M', 'It could save hours. But who checks the facts?'],
+            ['J', 'That’s my worry too. AI can sound confident and still be wrong.'],
+            ['C', 'Then let’s be clear: AI writes the draft, a person checks every number.'],
+            ['B', 'I like that. And we say in the report when AI helped.'],
+            ['M', 'Agreed. Being open about it builds trust.']
+          ],
+          gloss: [['first drafts', '下書き', 3, 'the first version of a piece of writing'], ['thoughts?', 'どう思う？', 3, 'a short way to ask for opinions'], ['confident', '自信のある', 3, 'sure that you are right'], ['let’s be clear', 'はっきりさせましょう', 2, 'used to state a rule or point exactly'], ['agreed', '賛成', 3, 'I agree'], ['trust', '信頼', 3, 'the belief that someone is honest and reliable']],
+          qs: [
+            { q: 'What is the group’s main worry about AI?', a: 'It can be wrong while sounding sure.', bad: ['It is too slow.', 'It costs too much.', 'It cannot write reports.'], star: 3 },
+            { q: 'What rule do they agree on?', a: 'A person checks every number, and AI help is shown in the report.', bad: ['Nobody may use AI.', 'AI checks the numbers after people write.', 'Only managers may use AI.'], star: 3 },
+            { q: 'Why does Mina want to be open about AI?', a: 'It builds trust.', bad: ['It saves time.', 'It is required by law.', 'It makes reports shorter.'], star: 2 }
+          ] }
+      ] },
       { id: 'c1s', title: '要約と言い換え', titleT: 'Summarizing and paraphrasing', credits: 3, cat: 'maj', soon: true },
       { id: 'c1g', title: '語根 III', titleT: 'Roots III', credits: 3, cat: 'maj', soon: true },
-      { id: 'c1l', title: '上級リスニング', titleT: 'Advanced listening', credits: 3, cat: 'req', soon: true }
+      { id: 'c1l', title: '上級リスニング（講義とラジオ）', titleT: 'Advanced listening: lectures and radio', credits: 3, cat: 'req', goals: [['Follow the main idea of a talk', ['al1', 'al2', 'al3'], ['c']], ['Know the key words of the talks', ['al1', 'al2', 'al3'], ['w']]], units: [
+        { id: 'al1', title: '講義：ことばはなぜ変わる', titleT: 'Lecture: why languages change', icon: '🎓', kind: 'story',
+          lines: [
+            ['D', 'Good morning. Today’s question is simple: why do languages change?'],
+            ['D', 'First, contact. When groups meet through trade or travel, they borrow words. English took "coffee" and "tea" through trade.'],
+            ['D', 'Second, efficiency. Speakers shorten what they say often. "Going to" becomes "gonna".'],
+            ['D', 'Third, identity. Young people create new words to sound different from their parents.'],
+            ['D', 'So change is not a sign that a language is getting worse. It shows that people are using it.'],
+            ['D', 'For next week, find one word your language borrowed, and trace where it came from.']
+          ],
+          src: 'Original lecture written for Towana University (AI-assisted), based on widely taught ideas in introductory linguistics.',
+          gloss: [['contact', '接触', 2, 'meeting and communicating with other people or groups'], ['borrow', '借りる', 3, 'to take a word from another language'], ['efficiency', '効率', 3, 'doing something with less time or effort'], ['identity', '自分らしさ', 3, 'who a person or group feels they are'], ['trace', 'たどる', 2, 'to find the origin or history of something']],
+          qs: [
+            { q: 'What is the lecturer’s main message?', a: 'Languages change because people use them, and that is normal.', bad: ['English is getting worse.', 'Young people speak badly.', 'Trade is the only cause of change.'], star: 3 },
+            { q: 'Which example shows "efficiency"?', a: '"Going to" becoming "gonna"', bad: ['Borrowing "coffee"', 'Young people making new words', 'Finding where a word came from'], star: 3 },
+            { q: 'What is the homework?', a: 'Find a borrowed word and trace its origin.', bad: ['Write about trade.', 'Learn ten new words.', 'Interview a young person.'], star: 2 }
+          ] },
+        { id: 'al2', title: 'ラジオ：朝のニュース', titleT: 'Radio: the morning brief', icon: '📻', kind: 'story',
+          lines: [
+            ['B', 'Good morning, it’s seven o’clock, and here’s your morning brief.'],
+            ['B', 'The city council voted last night to add twenty miles of protected bike lanes over the next three years.'],
+            ['B', 'Supporters say it will make streets safer. Some shop owners worry about losing parking spaces.'],
+            ['B', 'In weather, expect rain this morning, clearing by the afternoon, with a high of 54 degrees.'],
+            ['B', 'And traffic is heavy on the bridge, so give yourself an extra fifteen minutes.'],
+            ['B', 'That’s the brief. Have a good day.']
+          ],
+          src: 'Original radio script written for Towana University (AI-assisted). The city and news are fictional.',
+          gloss: [['brief', '短いニュース', 3, 'a short report with the main news'], ['council', '議会', 3, 'a group of people elected to make decisions for a city'], ['protected', '守られた', 2, 'kept safe, for example by a barrier'], ['clearing', '晴れていく', 2, 'becoming clear, with no more rain or clouds'], ['give yourself', '自分に〜をとる', 2, 'allow yourself (extra time)']],
+          qs: [
+            { q: 'What did the city council decide?', a: 'To add protected bike lanes', bad: ['To build a new bridge', 'To close shops downtown', 'To add parking spaces'], star: 3 },
+            { q: 'Why are some shop owners worried?', a: 'They may lose parking spaces.', bad: ['Bikes are too fast.', 'Rain will keep customers away.', 'The bridge is closed.'], star: 3 },
+            { q: 'What should drivers on the bridge do?', a: 'Leave about fifteen minutes earlier.', bad: ['Take a bike.', 'Wait until the afternoon.', 'Drive faster.'], star: 2 }
+          ] },
+        { id: 'al3', title: 'ポッドキャスト：失敗の話', titleT: 'Podcast: a story about failing', icon: '🎧', kind: 'story',
+          lines: [
+            ['J', 'Welcome back to the show. Today I want to talk about the year I failed my first business.'],
+            ['J', 'I opened a small bakery. The bread was great, honestly. The location was the problem.'],
+            ['J', 'Hardly anyone walked by, and I didn’t have the money to advertise.'],
+            ['J', 'After eleven months, I closed it. For a while, I felt like a failure.'],
+            ['J', 'But looking back, I learned more that year than in any class: costs, customers, and how to keep going.'],
+            ['J', 'So if you’re afraid to start something, my advice is: start small, and expect to learn.']
+          ],
+          src: 'Original podcast script written for Towana University (AI-assisted). Jake’s story is fictional.',
+          gloss: [['location', '場所', 3, 'the place where something is'], ['hardly anyone', 'ほとんどだれも〜ない', 3, 'almost nobody'], ['advertise', '宣伝する', 3, 'to tell people about a product so they buy it'], ['looking back', 'ふり返ると', 3, 'thinking now about the past'], ['keep going', '続ける', 3, 'to continue even when it is hard']],
+          qs: [
+            { q: 'Why did Jake’s bakery fail?', a: 'Its location had too few people walking by.', bad: ['The bread was not good.', 'He opened it for only one month.', 'He spent too much on ads.'], star: 3 },
+            { q: 'How does Jake feel about the failure now?', a: 'He sees it as a year of learning.', bad: ['He is still ashamed.', 'He wants to forget it.', 'He blames his customers.'], star: 3 },
+            { q: 'What is Jake’s advice?', a: 'Start small and expect to learn.', bad: ['Never start a business.', 'Always choose a big location.', 'Wait until you have a lot of money.'], star: 3 }
+          ] }
+      ] },
+      // 教養（どの学年でも。B1）：学び方の科学と、論理・数のパズル（2026-12-03 ひびき「頭を良くする科目」「言語ばかりだと疲れる」）。効果は研究の範囲で、言いすぎない
+      { id: 'lhl', title: '教養：学び方の科学', titleT: 'Gen ed: The science of learning', credits: 3, cat: 'gen', area: 'science', cefr: 'B1', goals: [['Explain spacing and retrieval practice', ['lh1', 'lh2'], ['c']], ['Explain how sleep and exercise support learning', ['lh3'], ['c']], ['Know the key words', ['lh1', 'lh2', 'lh3'], ['w']]], units: [
+        { id: 'lh1', title: '間をあけて復習する', titleT: 'Spacing: study a little, often', icon: '📅', kind: 'read',
+          text: 'Imagine you have three hours to study new words. You can study for three hours on one night, or for one hour on three different days. Most people feel that the long session works better, because the words feel familiar at the end. But many studies show the opposite. When study is spread out over time, people usually remember more weeks later. This is called the spacing effect. A large review of studies in 2006 found it again and again, with many kinds of learners and materials. One reason may be that a short break lets you forget a little, so the next review takes more effort, and that effort helps memory. This is why Towana brings words back after one day, then a few days, then longer. A little, often, beats a lot, once.',
+          src: 'Based on: Cepeda, N. J., et al. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. Psychological Bulletin, 132(3). Text written for Towana University (AI-assisted).',
+          gloss: [['session', '1回の学習時間', 3, 'a period of time spent doing one activity'], ['familiar', 'なじみのある', 3, 'easy to recognize because you have seen it before'], ['spread out', '分散した', 3, 'divided over a longer time'], ['spacing effect', '分散効果', 3, 'better memory when study is spread out over time'], ['effort', '努力', 3, 'hard work of the mind or body']],
+          qs: [
+            { q: 'What is the spacing effect?', a: 'People remember more when study is spread over time.', bad: ['People remember more after one long session.', 'Breaks make people forget everything.', 'Only children learn better with breaks.'], star: 3 },
+            { q: 'Why do many people prefer one long session?', a: 'The material feels familiar at the end.', bad: ['It is proven to work better.', 'Teachers require it.', 'It needs less effort.'], star: 3 },
+            { q: 'How does Towana use this idea?', a: 'It brings words back after growing gaps of time.', bad: ['It shows all words on one day.', 'It removes old words.', 'It asks you to study three hours at once.'], star: 2 }
+          ] },
+        { id: 'lh2', title: '思い出す練習', titleT: 'Retrieval: test yourself', icon: '🧠', kind: 'read',
+          text: 'Many students review by reading their notes again. It feels productive, but it is often not the best use of time. In a well-known 2006 study, students read a short text. Some read it again; others took a practice test where they had to recall what they read. Five minutes later, the re-readers did slightly better. But one week later, the students who had practiced recalling remembered much more. Pulling information out of memory seems to make it easier to find the next time. In 2013, a team of psychologists rated ten popular study methods. Practice testing and spaced practice were the two they rated most useful. Highlighting and re-reading were rated low. So when you close the book and try to remember, you are not just checking what you know. You are building it.',
+          src: 'Based on: Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning. Psychological Science, 17(3); Dunlosky, J., et al. (2013). Improving students’ learning with effective learning techniques. Psychological Science in the Public Interest, 14(1). Text written for Towana University (AI-assisted).',
+          gloss: [['productive', '生産的な', 2, 'getting a lot done'], ['recall', '思い出す', 3, 'to bring something back into your mind'], ['retrieval', '想起', 3, 'getting information back out of memory'], ['rated', '評価した', 2, 'judged how good something is'], ['highlighting', '線を引くこと', 2, 'marking text with a bright pen']],
+          qs: [
+            { q: 'What happened one week after the study?', a: 'Students who practiced recalling remembered much more.', bad: ['Re-readers remembered much more.', 'Both groups remembered the same.', 'Nobody remembered anything.'], star: 3 },
+            { q: 'Which methods did the 2013 review rate most useful?', a: 'Practice testing and spaced practice', bad: ['Highlighting and re-reading', 'Re-reading and summarizing', 'Listening to music while studying'], star: 3 },
+            { q: 'What does the writer mean by "You are building it"?', a: 'Trying to remember makes memory stronger.', bad: ['You are writing a new book.', 'You should build better notes.', 'Tests are only for checking.'], star: 2 }
+          ] },
+        { id: 'lh3', title: '眠りと運動', titleT: 'Sleep and exercise', icon: '🌙', kind: 'read',
+          text: 'Learning does not stop when you close the book. During sleep, the brain seems to replay and strengthen what you learned during the day. Studies of sleep and memory suggest that a good night’s sleep after studying helps new memories last, while staying up all night before a test tends to hurt. Exercise may help too. Reviews of research link regular aerobic exercise, such as brisk walking, running or cycling, with better attention and memory in many adults and children. The effects are real but modest: exercise will not make you a genius, and scientists are still studying how much and what kind is best. A practical plan is simple. Study a little, move your body, and protect your sleep. None of these is a shortcut. Together, they give your brain better conditions to learn.',
+          src: 'Based on: Diekelmann, S., & Born, J. (2010). The memory function of sleep. Nature Reviews Neuroscience, 11(2); Hillman, C. H., Erickson, K. I., & Kramer, A. F. (2008). Be smart, exercise your heart. Nature Reviews Neuroscience, 9(1). Text written for Towana University (AI-assisted).',
+          gloss: [['replay', '再生する', 2, 'to go through something again'], ['strengthen', '強める', 3, 'to make stronger'], ['aerobic', '有酸素の', 3, 'exercise that makes you breathe harder for a long time'], ['brisk', 'きびきびした', 2, 'quick and full of energy'], ['modest', 'ほどほどの', 3, 'not very large']],
+          qs: [
+            { q: 'What does the text say about sleep?', a: 'Sleep after studying helps new memories last.', bad: ['Staying up all night helps on tests.', 'The brain rests completely during sleep.', 'Sleep has no link to memory.'], star: 3 },
+            { q: 'How does the writer describe the effects of exercise?', a: 'Real but modest', bad: ['Huge and fast', 'Not real at all', 'Only for children'], star: 3 },
+            { q: 'What practical plan does the text give?', a: 'Study a little, move your body, and protect your sleep.', bad: ['Study all night before tests.', 'Exercise instead of studying.', 'Find a shortcut to learning.'], star: 2 }
+          ] }
+      ] },
+      { id: 'lgq', title: '教養：論理と数のパズル', titleT: 'Gen ed: Logic and number puzzles', credits: 3, cat: 'gen', area: 'science', cefr: 'B1', goals: [['Solve logic puzzles in English', ['lp1'], ['c']], ['Reason with everyday numbers', ['lp2'], ['c']], ['Spot weak arguments', ['lp3'], ['c']]], units: [
+        { id: 'lp1', title: 'だれがどこに？', titleT: 'Who sits where?', icon: '🧩', kind: 'read',
+          text: 'Four friends, Ana, Ben, Cho and Dev, sit in a row of four seats, numbered 1 to 4 from left to right. Ana is not at either end. Ben sits directly to the right of Ana. Cho sits in seat 1. Dev does not sit next to Cho. Take your time: draw four boxes and try each clue. Remember that "directly to the right" means the very next seat with a higher number.',
+          src: 'Original puzzle written for Towana University (AI-assisted).',
+          gloss: [['in a row', '一列に', 3, 'one next to another in a line'], ['either end', 'どちらの端', 3, 'the first or the last place'], ['directly', 'すぐ', 3, 'with nothing in between'], ['clue', '手がかり', 3, 'a piece of information that helps you solve something']],
+          qs: [
+            { q: 'Who sits in seat 2?', a: 'Ana', bad: ['Ben', 'Cho', 'Dev'], star: 3 },
+            { q: 'Who sits in seat 4?', a: 'Dev', bad: ['Ana', 'Ben', 'Cho'], star: 3 },
+            { q: 'Who sits next to Cho?', a: 'Ana', bad: ['Ben', 'Dev', 'Nobody'], star: 2 }
+          ] },
+        { id: 'lp2', title: '暮らしの数', titleT: 'Everyday numbers', icon: '🧮', kind: 'read',
+          text: 'Mina has lunch in Seattle. The bill is $40 before tax and tip. Sales tax is 10%, so the tax is $4. In many US restaurants, people tip 15% to 20% of the bill before tax. Later, Mina sees two offers for the same $80 jacket. Store A gives 25% off. Store B says "Buy one, get the second at half price", but Mina needs only one jacket. Finally, the weather app says it is 68°F. Mina remembers a simple rule: subtract 30 and divide by 2 to get a rough number in °C.',
+          src: 'Original problems written for Towana University (AI-assisted). Tax and tip customs vary by city and restaurant.',
+          gloss: [['subtract', '引く', 3, 'to take one number away from another'], ['divide', '割る', 3, 'to split a number into equal parts'], ['offer', '提案・特売', 3, 'a special price'], ['rough', 'おおよその', 3, 'not exact']],
+          qs: [
+            { q: 'What is a 20% tip on the $40 bill?', a: '$8', bad: ['$4', '$10', '$20'], star: 3 },
+            { q: 'Which jacket offer is better for Mina?', a: 'Store A: $60 for one jacket', bad: ['Store B: it is half price', 'They are the same', 'Store B: two jackets for $80'], star: 3 },
+            { q: 'About what is 68°F in °C, using Mina’s rule?', a: 'About 19°C', bad: ['About 34°C', 'About 38°C', 'About 9°C'], star: 2 }
+          ] },
+        { id: 'lp3', title: 'その理由で大丈夫？', titleT: 'Is that a good reason?', icon: '🤨', kind: 'read',
+          text: 'Read three short arguments. First: "Everyone in my office uses this app, so it must be the best app." Second: "Since the city added more ice cream shops, the number of sunburns has gone up. Ice cream must cause sunburn." Third: "My friend’s grandfather smoked and lived to 95, so smoking can’t be that bad." Each one sounds reasonable at first. But each has a weak step. Good thinkers ask: Is popular the same as best? Could a third thing explain both changes? Is one story enough to judge what happens to most people?',
+          src: 'Original examples written for Towana University (AI-assisted), using common reasoning errors taught in critical thinking courses.',
+          gloss: [['argument', '論証', 3, 'reasons given to show that something is true'], ['reasonable', 'もっともらしい', 3, 'sensible; seeming fair'], ['popular', '人気のある', 3, 'liked by many people'], ['judge', '判断する', 3, 'to form an opinion after thinking']],
+          qs: [
+            { q: 'What is wrong with the first argument?', a: 'Being popular does not prove it is the best.', bad: ['The office is too small.', 'Apps cannot be compared.', 'Nothing is wrong with it.'], star: 3 },
+            { q: 'What probably explains both ice cream shops and sunburns?', a: 'Hot, sunny weather', bad: ['Ice cream itself', 'More shops cause more sun', 'New city rules'], star: 3 },
+            { q: 'Why is the third argument weak?', a: 'One person’s story does not show what happens to most people.', bad: ['Grandfathers do not smoke.', '95 is not old.', 'Friends are not reliable.'], star: 3 }
+          ] }
+      ] }
     ] },
     { id: 'S6', title: '3年 春学期', titleT: 'Junior · Spring', cefr: 'C1', extra: true, life: '専門家として英語を使える', lifeT: 'use English as a professional', can: 'どんな話題でも、ほぼ母語のように正確にわかり、細かいニュアンスも伝えられる', canT: 'understand almost anything precisely and express fine nuances', subjects: [
       { id: 'c2f', title: '専門語彙（金融）', titleT: 'Specialist vocabulary (finance)', credits: 3, cat: 'maj', soon: true },
