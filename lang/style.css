@@ -952,3 +952,11 @@ details.appeal[open] { display: grid; gap: 10px; }
 details.attwhy { margin-top: 8px; }
 details.attwhy > summary { cursor: pointer; font-size: 13px; color: var(--muted); font-weight: 700; }
 details.attwhy p { margin-top: 6px; }
+
+/* シラバス */
+.syllabus .syt { font-size: 24px; line-height: 1.25; margin: 4px 0 6px; }
+.syl-l { padding-left: 20px; display: grid; gap: 6px; }
+.linkb.syl { margin-top: 8px; }
+.syllabus table.tr { width: 100%; table-layout: fixed; }
+.syllabus table.tr th { width: 32%; }
+.syllabus table.tr td { white-space: normal; overflow-wrap: anywhere; }
