@@ -1300,7 +1300,7 @@
           ] }
       ] },
       // 3年（C1）：B2 からは授業より「経験」を増やす（2026-12-03 ひびき）。長く読む・聞く・話し合う量を多く、問いは要旨・意図・推論を中心に
-      { id: 'c1a', title: 'アカデミック語彙', titleT: 'Academic vocabulary', credits: 3, cat: 'req', goals: [['Use words for ideas and arguments', ['av1']], ['Use words for change and cause', ['av2']], ['Use words for research and evidence', ['av3']]], units: [
+      { id: 'c1a', title: 'アカデミック語彙', titleT: 'Academic vocabulary', credits: 3, cat: 'req', goals: [['Use words for ideas and arguments', ['av1']], ['Use words for change and cause', ['av2']], ['Use words for research and evidence', ['av3']], ['Compare and contrast ideas', ['av4']], ['Make careful claims without saying too much', ['av5']]], units: [
         { id: 'av1', title: '考えと主張のことば', titleT: 'Words for ideas and arguments', icon: '💡', kind: 'vocab',
           words: [
             ['concept', '概念', 3, '💡', 'a general idea about what something is or how it works'], ['assumption', '前提', 3, '🧱', 'something you believe is true without proof'],
@@ -1324,9 +1324,25 @@
             ['correlation', '相関', 2, '🔗', 'a connection where two things change together'], ['bias', '偏り', 3, '⚖️', 'an unfair tendency that changes a result'],
             ['significant', '有意な・重要な', 3, '⭐', 'large or important enough to matter'], ['method', '方法', 2, '🛠️', 'a planned way of doing something'],
             ['findings', '研究結果', 3, '📄', 'the results of a study'], ['limitation', '限界', 2, '🚧', 'a weak point that makes a result less certain']
+          ] },
+        { id: 'av4', title: '比べることば', titleT: 'Words for comparing and contrasting', icon: '🆚', kind: 'vocab',
+          words: [
+            ['comparable', '比べられる・同程度の', 3, '🟰', 'similar enough to be compared'], ['distinct', 'はっきり異なる', 3, '🔀', 'clearly different from something else'],
+            ['whereas', '〜である一方', 3, '↔️', 'used to show how two facts are different'], ['similarity', '類似点', 3, '👯', 'a way in which two things are alike'],
+            ['equivalent', '同等のもの', 2, '⚖️', 'something equal in value, amount or meaning'], ['parallel', '似ている点', 2, '🛤️', 'a way in which two things are similar'],
+            ['resemble', '似ている', 2, '🪞', 'to look like or be like something else'], ['counterpart', '相当するもの', 2, '🤝', 'a person or thing with the same role in another place'],
+            ['relative', '相対的な', 2, '📏', 'judged by comparing it with something else'], ['conversely', '逆に', 2, '🔄', 'in the opposite way']
+          ] },
+        { id: 'av5', title: '慎重に言うことば', titleT: 'Words for careful claims', icon: '🤔', kind: 'vocab',
+          words: [
+            ['arguably', '〜と言ってもよい', 3, '🗣️', 'used to say something can be argued, though not everyone agrees'], ['tend', '〜しがちだ', 3, '📐', 'to usually do or be something'],
+            ['imply', 'それとなく示す', 3, '💭', 'to show that something may be true, without saying it directly'], ['presumably', 'おそらく', 2, '🧐', 'used to say what you think is probably true'],
+            ['potential', '可能性のある', 3, '🌱', 'possible in the future but not yet real'], ['somewhat', 'いくぶん', 2, '🤏', 'to some degree; a little'],
+            ['uncertain', '不確かな', 3, '🌫️', 'not known or not sure'], ['generally', '一般に', 3, '🌐', 'in most cases'],
+            ['to some extent', 'ある程度', 3, '🎚️', 'partly, but not fully'], ['likelihood', '見込み', 2, '🎲', 'how probable it is that something will happen']
           ] }
       ] },
-      { id: 'c1r', title: '長文読解（経済の記事）', titleT: 'Long reading: economics articles', credits: 3, cat: 'req', hard: true, goals: [['Find the main argument of a long article', ['lr1', 'lr2', 'lr3'], ['c']], ['Know the key words of the articles', ['lr1', 'lr2', 'lr3'], ['w']]], units: [
+      { id: 'c1r', title: '長文読解（経済の記事）', titleT: 'Long reading: economics articles', credits: 3, cat: 'req', hard: true, goals: [['Find the main argument of a long article', ['lr1', 'lr2', 'lr3', 'lr4', 'lr5'], ['c']], ['Know the key words of the articles', ['lr1', 'lr2', 'lr3', 'lr4', 'lr5'], ['w']]], units: [
         { id: 'lr1', title: '物価が上がるとき', titleT: 'When prices rise', icon: '🛒', kind: 'read',
           text: 'When people talk about inflation, they usually mean that the general level of prices keeps going up. A cup of coffee that cost $3 last year now costs $3.30. That may sound small, but if your salary stays the same, you can buy less with every paycheck. Economists often point to two kinds of causes. In one, demand grows faster than supply: many people want to buy, and businesses cannot produce enough, so prices rise. In the other, costs rise: energy or materials become expensive, and companies pass those costs on to customers. Central banks try to keep inflation low and steady, often around 2% a year. Their main tool is the interest rate. When rates go up, borrowing becomes more expensive, people and companies spend less, and price growth tends to slow. The trade-off is that higher rates can also slow the economy and cost jobs. That is why every rate decision is a careful balance.',
           src: 'Original text written for Towana University (AI-assisted). It explains general economics ideas; the prices are examples.',
@@ -1353,9 +1369,27 @@
             { q: 'What is the writer’s main question at the end?', a: 'What offices will be used for in the future', bad: ['Whether offices will disappear', 'How much lunch costs downtown', 'Why people like cafes'], star: 3 },
             { q: 'Which is a cost of remote work in the article?', a: 'New employees may learn less from colleagues.', bad: ['Workers spend more time commuting.', 'Cafes near homes get fewer customers.', 'Companies need more office space.'], star: 3 },
             { q: 'Why did downtown lunch spots see fewer customers?', a: 'Fewer office workers came downtown on some days.', bad: ['Prices downtown went up.', 'They closed on Mondays and Fridays.', 'People stopped eating lunch.'], star: 2 }
+          ] },
+        { id: 'lr4', title: '都市の家はなぜ高い', titleT: 'Why city homes cost so much', icon: '🏠', kind: 'read',
+          text: 'Why do homes in big cities cost so much? The simple answer is supply and demand, but the details matter. Jobs, schools and hospitals gather in large cities, so many people want to live there. Building new homes, however, is slow. Land near the center is limited, rules often decide how tall buildings can be, and construction takes years. When demand grows quickly and supply grows slowly, prices climb. Low interest rates can push prices even higher, because buyers can borrow more for the same monthly payment. Rising prices then attract investors, who buy homes hoping prices will keep going up. Governments try different tools: building public housing, changing zoning rules, or taxing people who own many homes. Each tool has its problems. Building more takes time, and some taxes may simply be passed on to renters. Many economists agree on one point, though: in the long run, cities that build more homes tend to see slower price growth.',
+          src: 'Original text written for Towana University (AI-assisted). It explains general economics ideas, not any one city.',
+          gloss: [['gather', '集まる', 3, 'to come together in one place'], ['limited', '限られた', 3, 'not much; only a small amount'], ['construction', '建設', 3, 'the work of building something'], ['attract', '引きつける', 3, 'to make someone want to come or take part'], ['zoning', '用途地域の決まり', 2, 'rules that say what can be built in each part of a city'], ['renters', '借りて住む人', 2, 'people who pay money to live in a home they do not own']],
+          qs: [
+            { q: 'What is the writer’s main argument?', a: 'City home prices rise when demand grows faster than supply, and there is no easy fix.', bad: ['Low interest rates are the only cause of high prices.', 'Governments should stop building public housing.', 'Investors make cities cheaper to live in.'], star: 3 },
+            { q: 'Why can low interest rates push prices higher?', a: 'Buyers can borrow more for the same monthly payment.', bad: ['Builders can work faster.', 'Investors leave the market.', 'Land near the center grows.'], star: 3 },
+            { q: 'What do many economists agree on?', a: 'Cities that build more homes tend to see slower price growth.', bad: ['Taxes always lower rents.', 'Public housing raises prices.', 'Prices never fall in big cities.'], star: 3 }
+          ] },
+        { id: 'lr5', title: 'お金のまちがいと心', titleT: 'Why we make money mistakes', icon: '🧠', kind: 'read',
+          text: 'Traditional economics often assumed that people make rational choices with money. Behavioral economics asks what people actually do, and the answer is often surprising. Take loss aversion: for many people, losing $100 feels about twice as bad as winning $100 feels good. This is one reason investors hold falling stocks too long; selling would make the loss feel real. Another idea is mental accounting. People treat money differently depending on where it came from. A tax refund may be spent on a trip, while the same amount from a salary would be saved. Default options matter too. When companies automatically enroll workers in a retirement plan, far more people save, even though they could easily opt out. None of this means people are foolish. It means our minds use shortcuts, and good rules can work with those shortcuts instead of against them.',
+          src: 'Original text written for Towana University (AI-assisted), based on widely taught ideas in behavioral economics. The numbers are rough averages from research.',
+          gloss: [['rational', '合理的な', 3, 'based on clear thinking, not feelings'], ['aversion', '強く嫌うこと', 2, 'a strong feeling of not wanting something'], ['refund', '払い戻し', 2, 'money that is paid back to you'], ['enroll', '加入させる', 2, 'to put someone’s name on a list to join something'], ['opt out', '抜ける', 3, 'to choose not to take part'], ['shortcuts', '近道', 3, 'quick ways of doing something, which are not always the best']],
+          qs: [
+            { q: 'What does the writer mainly want us to understand?', a: 'People use mental shortcuts with money, and good rules can work with them.', bad: ['People are foolish with money.', 'Traditional economics was always right.', 'Tax refunds should always be saved.'], star: 3 },
+            { q: 'What does loss aversion mean?', a: 'A loss feels stronger than a gain of the same size.', bad: ['People avoid spending money on trips.', 'Investors sell falling stocks quickly.', 'People prefer cash to stocks.'], star: 3 },
+            { q: 'Why do more people save when they are enrolled automatically?', a: 'Most people keep the default option.', bad: ['They are not allowed to opt out.', 'The company pays all their savings.', 'Their salaries go up.'], star: 3 }
           ] }
       ] },
-      { id: 'c1d', title: 'ディスカッション', titleT: 'Discussion', credits: 3, cat: 'req', hard: true, goals: [['Follow each person’s position in a discussion', ['dc1', 'dc2', 'dc3'], ['c']], ['Use phrases for agreeing, disagreeing and building on ideas', ['dc1', 'dc2', 'dc3'], ['w']]], units: [
+      { id: 'c1d', title: 'ディスカッション', titleT: 'Discussion', credits: 3, cat: 'req', hard: true, goals: [['Follow each person’s position in a discussion', ['dc1', 'dc2', 'dc3', 'dc4', 'dc5'], ['c']], ['Use phrases for agreeing, disagreeing and building on ideas', ['dc1', 'dc2', 'dc3', 'dc4', 'dc5'], ['w']]], units: [
         { id: 'dc1', title: '週4日勤務？', titleT: 'A four-day work week?', icon: '🗓️', kind: 'story',
           lines: [
             ['B', 'Let’s hear everyone’s view. Should we try a four-day work week?'],
@@ -1400,6 +1434,36 @@
             { q: 'What is the group’s main worry about AI?', a: 'It can be wrong while sounding sure.', bad: ['It is too slow.', 'It costs too much.', 'It cannot write reports.'], star: 3 },
             { q: 'What rule do they agree on?', a: 'A person checks every number, and AI help is shown in the report.', bad: ['Nobody may use AI.', 'AI checks the numbers after people write.', 'Only managers may use AI.'], star: 3 },
             { q: 'Why does Mina want to be open about AI?', a: 'It builds trust.', bad: ['It saves time.', 'It is required by law.', 'It makes reports shorter.'], star: 2 }
+          ] },
+        { id: 'dc4', title: '観光客が多すぎる？', titleT: 'Too many tourists?', icon: '🧳', kind: 'story',
+          lines: [
+            ['B', 'Our town had twice as many visitors this year. Is that good news?'],
+            ['C', 'For business, definitely. The shops on Main Street have never been busier.'],
+            ['M', 'With all due respect, rents have gone up so fast that some locals are moving away.'],
+            ['J', 'I’d go along with Mina on that. My landlord turned two apartments into short-term rentals.'],
+            ['C', 'Point taken. So the problem isn’t tourism itself, but where the money goes.'],
+            ['B', 'Then let me sum up: we welcome visitors, but we limit short-term rentals. Does that work for everyone?']
+          ],
+          gloss: [['with all due respect', '失礼ながら', 3, 'a polite way to begin disagreeing'], ['go along with', '〜に賛成する', 2, 'to agree with someone’s idea'], ['locals', '地元の人', 3, 'people who live in a place'], ['landlord', '大家', 2, 'a person who rents a home to others'], ['point taken', 'その点はわかりました', 3, 'I accept what you said'], ['sum up', 'まとめる', 3, 'to say the main points briefly']],
+          qs: [
+            { q: 'What is Mina’s concern?', a: 'Rising rents are pushing locals out.', bad: ['Shops are losing customers.', 'Visitors are too noisy.', 'Main Street has too many cars.'], star: 3 },
+            { q: 'How does Carlos’s view change?', a: 'He agrees the problem is where the money goes, not tourism itself.', bad: ['He decides tourism should stop.', 'He does not change his view.', 'He wants more short-term rentals.'], star: 3 },
+            { q: 'What does Ms. Chen do at the end?', a: 'She sums up and suggests a rule.', bad: ['She ends the talk without a plan.', 'She sides only with Carlos.', 'She asks for more visitors.'], star: 2 }
+          ] },
+        { id: 'dc5', title: 'チップはいる？', titleT: 'Tipping: yes or no?', icon: '💁', kind: 'story',
+          lines: [
+            ['B', 'Let’s talk about tipping. Some restaurants now ask for twenty percent or more.'],
+            ['J', 'To be honest, I find it stressful. I never know what’s expected.'],
+            ['M', 'I take your point, but in the US many servers depend on tips to pay their rent.'],
+            ['C', 'That’s true. On the other hand, why not just pay servers more and raise prices?'],
+            ['M', 'Some places do that, but their menus look more expensive, so customers sometimes go elsewhere.'],
+            ['B', 'So it seems we agree on the goal, fair pay, but not on the best way to get there.']
+          ],
+          gloss: [['to be honest', '正直に言うと', 3, 'used before saying what you really think'], ['stressful', 'ストレスになる', 2, 'making you feel worried or nervous'], ['I take your point', 'おっしゃることはわかります', 2, 'I understand and accept part of what you said'], ['on the other hand', '一方で', 3, 'used to give the other side of an idea'], ['elsewhere', 'よそで', 2, 'in or to another place'], ['fair pay', '正当な賃金', 3, 'money for work that is right for the work done']],
+          qs: [
+            { q: 'What does the group agree on?', a: 'Servers should get fair pay.', bad: ['Tips should be twenty percent.', 'Prices should never go up.', 'Tipping is never stressful.'], star: 3 },
+            { q: 'Why does Mina defend tipping?', a: 'Many servers need tips to live.', bad: ['She likes leaving big tips.', 'Restaurants are too cheap.', 'Customers like higher prices.'], star: 3 },
+            { q: 'What problem does Mina see with higher prices?', a: 'Customers may go to other restaurants.', bad: ['Servers would earn less.', 'Menus would be harder to read.', 'Tips would go up too.'], star: 2 }
           ] }
       ] },
       { id: 'c1s', title: '要約と言い換え', titleT: 'Summarizing and paraphrasing', credits: 3, cat: 'maj', goals: [['Report what writers say with the right verb', ['sm1']], ['Find the main idea and the best summary', ['sm2']], ['Say the same idea in other words', ['sm3']], ['Summarize a short talk and use sources honestly', ['sm4', 'sm5']]], units: [
@@ -1507,7 +1571,7 @@
             ['confidential', ['con', 'fid', 'ential'], 'ともに＋信じる＋の', '機密の', 3, 'with + trust + related to', 'meant to be kept secret']
           ] }
       ] },
-      { id: 'c1l', title: '上級リスニング（講義とラジオ）', titleT: 'Advanced listening: lectures and radio', credits: 3, cat: 'req', goals: [['Follow the main idea of a talk', ['al1', 'al2', 'al3'], ['c']], ['Know the key words of the talks', ['al1', 'al2', 'al3'], ['w']]], units: [
+      { id: 'c1l', title: '上級リスニング（講義とラジオ）', titleT: 'Advanced listening: lectures and radio', credits: 3, cat: 'req', goals: [['Follow the main idea of a talk', ['al1', 'al2', 'al3', 'al4', 'al5'], ['c']], ['Know the key words of the talks', ['al1', 'al2', 'al3', 'al4', 'al5'], ['w']]], units: [
         { id: 'al1', title: '講義：ことばはなぜ変わる', titleT: 'Lecture: why languages change', icon: '🎓', kind: 'story',
           lines: [
             ['D', 'Good morning. Today’s question is simple: why do languages change?'],
@@ -1555,6 +1619,38 @@
             { q: 'Why did Jake’s bakery fail?', a: 'Its location had too few people walking by.', bad: ['The bread was not good.', 'He opened it for only one month.', 'He spent too much on ads.'], star: 3 },
             { q: 'How does Jake feel about the failure now?', a: 'He sees it as a year of learning.', bad: ['He is still ashamed.', 'He wants to forget it.', 'He blames his customers.'], star: 3 },
             { q: 'What is Jake’s advice?', a: 'Start small and expect to learn.', bad: ['Never start a business.', 'Always choose a big location.', 'Wait until you have a lot of money.'], star: 3 }
+          ] },
+        { id: 'al4', title: '講義：お金の歴史', titleT: 'Lecture: a short history of money', icon: '🪙', kind: 'story',
+          lines: [
+            ['D', 'Today we look at a tool you use every day without thinking about it: money.'],
+            ['D', 'Before money, people traded goods directly. This is called barter, and it only works if each side wants what the other has.'],
+            ['D', 'So societies chose objects that everyone would take, such as shells, salt or metal. Coins made metal easy to count.'],
+            ['D', 'Later, paper notes stood for metal kept in a bank. Today most money is just numbers in computers.'],
+            ['D', 'What all of these share is trust. A note is only paper. It is worth something because we believe others will take it.'],
+            ['D', 'For next time, think about this: what would happen if that trust disappeared?']
+          ],
+          src: 'Original lecture written for Towana University (AI-assisted), based on widely taught ideas about the history of money.',
+          gloss: [['barter', '物々交換', 3, 'trading goods for other goods, without money'], ['societies', '社会', 2, 'large groups of people who live together with shared rules'], ['stood for', '〜を表した', 3, 'was a sign or symbol of something'], ['worth something', '価値がある', 3, 'having value'], ['disappeared', '消えた', 3, 'stopped existing or could not be seen']],
+          qs: [
+            { q: 'What is the main idea of the lecture?', a: 'Money has changed form many times, but it always depends on trust.', bad: ['Paper money is better than coins.', 'Barter is the best way to trade.', 'Banks made money to keep metal safe.'], star: 3 },
+            { q: 'What is the problem with barter?', a: 'Each side must want what the other has.', bad: ['Metal is too heavy to carry.', 'It needs computers.', 'Shells break too easily.'], star: 3 },
+            { q: 'Why is a paper note worth something?', a: 'People believe others will take it.', bad: ['Paper is rare.', 'It is made with metal.', 'Banks print very few notes.'], star: 3 }
+          ] },
+        { id: 'al5', title: 'ラジオ：歩くことの力', titleT: 'Radio interview: the power of walking', icon: '🚶', kind: 'story',
+          lines: [
+            ['B', 'Welcome back. With me in the studio is Dr. Lee. Doctor, you say walking is underrated. Why?'],
+            ['D', 'Because it’s free, it’s easy, and the benefits are well studied: a healthier heart, a better mood and better sleep.'],
+            ['B', 'How much do we really need? Many people have heard of ten thousand steps a day.'],
+            ['D', 'That number actually started as a marketing slogan. Studies suggest many of the benefits come well before that, at around seven or eight thousand steps.'],
+            ['B', 'That’s encouraging. Any tips for busy listeners?'],
+            ['D', 'Take phone calls on foot, get off the bus one stop early, and walk with a friend. It all adds up.']
+          ],
+          src: 'Original radio script written for Towana University (AI-assisted). It reflects widely reported research in general terms; it is not medical advice.',
+          gloss: [['underrated', '過小評価された', 3, 'better or more important than people think'], ['well studied', '十分に研究された', 2, 'looked at carefully in many studies'], ['slogan', '宣伝文句', 2, 'a short, easy phrase used in advertising'], ['encouraging', '励みになる', 3, 'giving you hope or confidence'], ['on foot', '歩いて', 3, 'walking, not using a car or bus']],
+          qs: [
+            { q: 'What is Dr. Lee’s main message?', a: 'Walking has real benefits, and you may not need ten thousand steps.', bad: ['Everyone must walk ten thousand steps.', 'Walking only helps sleep.', 'Busy people cannot walk enough.'], star: 3 },
+            { q: 'Where did the ten-thousand-step number start?', a: 'As a marketing slogan', bad: ['In a large medical study', 'In Dr. Lee’s research', 'From a government rule'], star: 3 },
+            { q: 'Which tip does Dr. Lee give?', a: 'Get off the bus one stop early.', bad: ['Walk only in the morning.', 'Buy a step counter.', 'Walk alone so you can focus.'], star: 2 }
           ] }
       ] },
       // 教養（どの学年でも。B1）：学び方の科学と、論理・数のパズル（2026-12-03 ひびき「頭を良くする科目」「言語ばかりだと疲れる」）。効果は研究の範囲で、言いすぎない
