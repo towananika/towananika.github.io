@@ -942,12 +942,16 @@
      "outcomes": [
       "Use words for ideas and arguments",
       "Use words for change and cause",
-      "Use words for research and evidence"
+      "Use words for research and evidence",
+      "Compare and contrast ideas",
+      "Make careful claims without saying too much"
      ],
      "lessons": [
       "Words for ideas and arguments",
       "Words for change and cause",
-      "Words for research and evidence"
+      "Words for research and evidence",
+      "Words for comparing and contrasting",
+      "Words for careful claims"
      ],
      "grading": {
       "weeklyQuizzes": 40,
@@ -970,7 +974,9 @@
      "lessons": [
       "When prices rise",
       "The quiet power of compounding",
-      "Remote work and the city"
+      "Remote work and the city",
+      "Why city homes cost so much",
+      "Why we make money mistakes"
      ],
      "grading": {
       "weeklyQuizzes": 60,
@@ -993,7 +999,9 @@
      "lessons": [
       "A four-day work week?",
       "Will cash disappear?",
-      "AI at work"
+      "AI at work",
+      "Too many tourists?",
+      "Tipping: yes or no?"
      ],
      "grading": {
       "weeklyQuizzes": 60,
@@ -1069,7 +1077,9 @@
      "lessons": [
       "Lecture: why languages change",
       "Radio: the morning brief",
-      "Podcast: a story about failing"
+      "Podcast: a story about failing",
+      "Lecture: a short history of money",
+      "Radio interview: the power of walking"
      ],
      "grading": {
       "weeklyQuizzes": 60,
@@ -1697,7 +1707,7 @@
  "counts": {
   "courses": 70,
   "open": 56,
-  "lessons": 177
+  "lessons": 185
  },
  "note": "Course names, outcomes and lesson titles only. Questions and answers are not published, so that tests stay fair."
 }
