@@ -868,6 +868,169 @@
       { id: 'nd210', title: 'Numbers & Data in English：数字とグラフを英語で読む', titleT: 'Numbers & Data in English', credits: 3, cat: 'maj', soon: true }
     ] },
     { id: 'S5', title: '3年 秋学期', titleT: 'Junior · Fall', cefr: 'C1', extra: true, life: '英語で大学の勉強ができる', lifeT: 'study at university in English', can: '専門的な記事や議論を、英語のまま深く理解できる', canT: 'understand specialist articles and debates deeply, in English', subjects: [
+      // 補講（Bridge）：編入生が飛ばした下の学年の大事なところと、「受験英語 → 使える英語」（2026-12-03 ひびき）。東アジアの学習者が弱いところ（発音・聞き取り・会話の型・速読）。どの学年でも取れる専攻選択
+      { id: 'brr', title: '補講：ラテン語・ギリシャ語の語根', titleT: 'Bridge: Latin and Greek roots', credits: 3, cat: 'maj', bridge: true, goals: [['Know common prefixes and what they add', ['br1']], ['Know common Latin roots', ['br2']], ['Know common Greek roots', ['br3']], ['Take long words apart to guess their meaning', ['br4']]], units: [
+        { id: 'br1', title: 'よく使う前の部品', titleT: 'Prefixes you see every day', icon: 'un', kind: 'roots',
+          list: [
+            ['un-', '〜でない', 'unhappy', 3, 'not'], ['dis-', '反対・〜でない', 'disagree', 3, 'not; the opposite'], ['mis-', 'まちがって', 'misunderstand', 3, 'wrongly'],
+            ['over-', '多すぎ・上に', 'overwork', 2, 'too much; above'], ['under-', '少なすぎ・下に', 'underpaid', 2, 'too little; below'], ['anti-', '反対', 'antivirus', 2, 'against'],
+            ['co-', 'いっしょに', 'coworker', 3, 'together'], ['post-', '後で', 'postpone', 2, 'after'], ['multi-', 'たくさん', 'multinational', 2, 'many'], ['semi-', '半分', 'semifinal', 2, 'half']
+          ] },
+        { id: 'br2', title: 'ラテン語の語根', titleT: 'Latin roots', icon: 'vis', kind: 'roots',
+          list: [
+            ['vis / vid', '見る', 'visible', 3, 'see'], ['scrib / script', '書く', 'describe', 3, 'write'], ['mit / miss', '送る', 'submit', 3, 'send'],
+            ['struct', '建てる', 'structure', 3, 'build'], ['rupt', '壊れる', 'interrupt', 2, 'break'], ['tract', '引く', 'attract', 3, 'pull'],
+            ['ject', '投げる', 'project', 3, 'throw'], ['mov / mot', '動く', 'motor', 2, 'move'], ['voc / vok', '声・呼ぶ', 'vocal', 2, 'voice; call'], ['sens / sent', '感じる', 'sensitive', 3, 'feel']
+          ] },
+        { id: 'br3', title: 'ギリシャ語の語根', titleT: 'Greek roots', icon: 'bio', kind: 'roots',
+          list: [
+            ['bio', '命', 'biology', 3, 'life'], ['graph', '書く・描く', 'autograph', 3, 'write; draw'], ['phon', '音', 'microphone', 3, 'sound'],
+            ['tele', '遠く', 'television', 3, 'far'], ['auto', '自分で', 'automatic', 3, 'self'], ['-logy', '学問', 'psychology', 3, 'study of'],
+            ['micro', '小さい', 'microscope', 2, 'small'], ['psych', '心', 'psychiatrist', 2, 'mind'], ['chron', '時間', 'chronic', 2, 'time'], ['photo', '光', 'photograph', 2, 'light']
+          ] },
+        { id: 'br4', title: '長い語を分解', titleT: 'Taking long words apart', icon: '🧩', kind: 'build',
+          list: [
+            ['transportation', ['trans', 'port', 'ation'], '越えて＋運ぶ＋こと', '輸送', 3, 'across + carry + act', 'moving people or things from place to place'],
+            ['unpredictable', ['un', 'pre', 'dict', 'able'], '〜でない＋前に＋言う＋できる', '予測できない', 3, 'not + before + say + can be', 'impossible to know before it happens'],
+            ['misinformation', ['mis', 'in', 'form', 'ation'], 'まちがって＋中へ＋形＋こと', '誤情報', 2, 'wrongly + in + shape + act', 'information that is not true'],
+            ['biography', ['bio', 'graph', 'y'], '命＋書く＋もの', '伝記', 3, 'life + write + thing', 'a book about the life of a real person'],
+            ['telescope', ['tele', 'scope'], '遠く＋見る', '望遠鏡', 2, 'far + look', 'a tool that makes far things look close'],
+            ['interruption', ['inter', 'rupt', 'ion'], 'あいだ＋壊れる＋こと', '中断', 2, 'between + break + act', 'when something stops for a short time'],
+            ['manuscript', ['manu', 'script'], '手＋書いた', '原稿', 2, 'hand + written', 'a text written before it is printed'],
+            ['synchronize', ['syn', 'chron', 'ize'], 'いっしょ＋時間＋する', '同時にする', 2, 'together + time + make', 'to make things happen at the same time']
+          ] }
+      ] },
+      { id: 'brs', title: '補講：まちがえやすい音（f/p・s/sh・語の終わり）', titleT: 'Bridge: Sounds East Asian learners mix up', credits: 3, cat: 'maj', bridge: true, goals: [['Hear and say f and p', ['bs1']], ['Hear and say s, sh and z', ['bs2']], ['Hear and say the last sound of a word', ['bs3']]], units: [
+        { id: 'bs1', title: 'f と p', titleT: 'f and p', icon: '🦷', kind: 'pairs',
+          rule: ['*f*: top teeth on your bottom lip, then blow.', '*p*: close both lips, then pop them open.', '*f*ork 🍴 · *p*ork 🥓'],
+          ruleT: 'f: teeth on the lip and blow · p: lips together, then pop',
+          pairs: [['fill', 'pill', '🪣', '💊', 2], ['fork', 'pork', '🍴', '🥓', 3], ['coffee', 'copy', '☕', '📄', 3], ['fast', 'past', '⚡', '⏪', 2], ['fine', 'pine', '👌', '🌲', 2]] },
+        { id: 'bs2', title: 's・sh・z', titleT: 's, sh and z', icon: '🤫', kind: 'pairs',
+          rule: ['*s*: like a snake, ssss.', '*sh*: round your lips, like "be quiet!" 🤫', '*z*: like s, but with your voice, like a bee: zzzz 🐝'],
+          ruleT: 's: a snake sound · sh: round lips, "be quiet" · z: s with your voice, like a bee',
+          pairs: [['save', 'shave', '💾', '🪒', 2], ['seat', 'sheet', '💺', '📃', 3], ['sell', 'shell', '🏷️', '🐚', 2], ['rice', 'rise', '🍚', '🌅', 2], ['bus', 'buzz', '🚌', '🐝', 2]] },
+        { id: 'bs3', title: '語の終わりの音', titleT: 'The last sound of a word', icon: '🔚', kind: 'pairs',
+          rule: ['Say the last sound clearly, but add no vowel after it.', 'ba*g* 👜 (no "bagu") · ba*ck* 🔙', 'car*d* 💳 · car*t* 🛒'],
+          ruleT: 'Say the last sound, but add no extra vowel after it',
+          pairs: [['bag', 'back', '👜', '🔙', 3], ['card', 'cart', '💳', '🛒', 3], ['pig', 'pick', '🐷', '⛏️', 2], ['bed', 'bet', '🛏️', '🎲', 2], ['eyes', 'ice', '👀', '🧊', 3]] }
+      ] },
+      { id: 'brl', title: '補講：ふつうの速さで聞き取る', titleT: 'Bridge: Listening at real speed', credits: 3, cat: 'maj', bridge: true, goals: [['Understand gonna, wanna and gotta', ['bl1']], ['Understand sounds that join together', ['bl2']], ['Follow a fast, casual talk', ['bl3'], ['c']]], units: [
+        { id: 'bl1', title: 'gonna・wanna・gotta', titleT: 'Gonna, wanna, gotta', icon: '🗣️', kind: 'story',
+          lines: [
+            ['C', 'Hey Mina. What are you gonna do this weekend?'],
+            ['M', 'I wanna go hiking, but I gotta finish my report first.'],
+            ['C', 'You gotta take a break sometimes. Wanna come to my barbecue on Sunday?'],
+            ['M', 'Sounds great. I’m gonna bring some kimbap.'],
+            ['C', 'Perfect. It’s gonna be sunny, about 75°F.']
+          ],
+          gloss: [['gonna', 'going to', 3, 'a fast way to say "going to"'], ['wanna', 'want to', 3, 'a fast way to say "want to"'], ['gotta', 'have got to', 3, 'a fast way to say "have to"'], ['barbecue', 'バーベキュー', 2, 'a party where you cook food outside'], ['take a break', '休む', 3, 'to stop working for a short time']],
+          qs: [
+            { q: 'What does Mina have to do first?', a: 'Finish her report', bad: ['Go hiking', 'Make kimbap', 'Call Carlos'], star: 3 },
+            { q: '"I wanna go" means …', a: 'I want to go.', bad: ['I went.', 'I am not going.', 'I have gone.'], star: 3 },
+            { q: 'What will the weather be like on Sunday?', a: 'Sunny and warm', bad: ['Rainy and cold', 'Snowy', 'Very hot, about 100°F'], star: 2 }
+          ] },
+        { id: 'bl2', title: 'つながる音', titleT: 'Sounds that join together', icon: '🔗', kind: 'story',
+          lines: [
+            ['J', 'Did you eat yet? (Didja eat yet?)'],
+            ['M', 'Not yet. What do you want to get? (Whaddaya wanna get?)'],
+            ['J', 'Let me check it out. (Lemme check it out.) There’s a new taco place on the corner.'],
+            ['M', 'Oh, I’ve heard of it. Let’s go!'],
+            ['J', 'Give me a minute. (Gimme a minute.) I need to grab my jacket.']
+          ],
+          gloss: [['didja', 'did you', 3, 'how "did you" sounds when people talk fast'], ['whaddaya', 'what do you', 3, 'how "what do you" sounds when people talk fast'], ['lemme', 'let me', 3, 'how "let me" sounds when people talk fast'], ['gimme', 'give me', 3, 'how "give me" sounds when people talk fast'], ['grab', 'さっと取る', 2, 'to take something quickly']],
+          qs: [
+            { q: 'When Jake says "Didja eat yet?", he is asking …', a: 'if Mina has eaten.', bad: ['what Mina ate.', 'where Mina eats.', 'if Mina is hungry for tacos.'], star: 3 },
+            { q: 'Where is the new taco place?', a: 'On the corner', bad: ['At the airport', 'Next to the bank', 'In Mina’s office'], star: 2 },
+            { q: 'Why does Jake need a minute?', a: 'To get his jacket', bad: ['To call a friend', 'To finish his work', 'To find his wallet'], star: 2 }
+          ] },
+        { id: 'bl3', title: '休み時間の早い会話', titleT: 'A fast talk on a break', icon: '☕', kind: 'story',
+          lines: [
+            ['B', 'Mina, got a sec? The meeting’s been moved up to two.'],
+            ['M', 'Two? I thought it was at four.'],
+            ['B', 'Yeah, the client’s gotta leave early. Can you swing by my desk at one thirty?'],
+            ['M', 'Sure, no problem. Should I bring the numbers?'],
+            ['B', 'Yep, the sales numbers. Thanks, you’re a lifesaver.']
+          ],
+          gloss: [['got a sec', 'ちょっといい？', 3, 'a fast way to ask "do you have a second?"'], ['moved up', '早まった', 3, 'changed to an earlier time'], ['swing by', 'ちょっと寄る', 2, 'to visit a place quickly'], ['client', '取引先', 3, 'a person or company that pays for your work'], ['lifesaver', '助かる人', 2, 'a person who helps you a lot when you need it']],
+          qs: [
+            { q: 'What time is the meeting now?', a: 'At two', bad: ['At four', 'At one thirty', 'Tomorrow'], star: 3 },
+            { q: 'Why was the meeting changed?', a: 'The client has to leave early.', bad: ['Ms. Chen is sick.', 'Mina is busy at four.', 'The room is not free.'], star: 3 },
+            { q: 'What should Mina bring?', a: 'The sales numbers', bad: ['Coffee', 'Her laptop', 'A new report'], star: 2 }
+          ] }
+      ] },
+      { id: 'brc', title: '補講：会話の型（受け答え・聞き返し）', titleT: 'Bridge: Conversation patterns', credits: 3, cat: 'maj', bridge: true, goals: [['Start small talk and answer naturally', ['bc1'], ['c']], ['Keep a talk going with short reactions', ['bc2'], ['c']], ['Ask again and buy time when you do not understand', ['bc3'], ['c']], ['Know the key phrases', ['bc1', 'bc2', 'bc3'], ['w']]], units: [
+        { id: 'bc1', title: 'あいさつは短く、返す', titleT: 'Small talk: answer and ask back', icon: '👋', kind: 'story',
+          lines: [
+            ['J', 'Hey Mina, how’s it going?'],
+            ['M', 'Pretty good, thanks. How about you?'],
+            ['J', 'Not bad. A little tired. Long week.'],
+            ['M', 'I know what you mean. Any plans for the weekend?'],
+            ['J', 'Nothing much. Just relaxing. You?'],
+            ['M', 'Same here. Maybe a movie.']
+          ],
+          gloss: [['how’s it going', '調子どう？', 3, 'a friendly way to say "how are you?"'], ['pretty good', 'まあいいよ', 3, 'quite good; a common answer to "how are you?"'], ['how about you', 'あなたは？', 3, 'a way to ask the same question back'], ['not bad', '悪くないよ', 3, 'okay; a little good'], ['same here', '私も', 2, 'it is the same for me']],
+          qs: [
+            { q: 'Jake says "How’s it going?" What is a natural answer?', a: 'Pretty good, thanks. How about you?', bad: ['It is going to the station.', 'I am fine, thank you. And you? I am a student.', 'Yes, it is going.'], star: 3 },
+            { q: 'Why does Mina ask "How about you?"', a: 'To ask Jake the same question back', bad: ['To end the talk', 'To ask about the weather', 'To say goodbye'], star: 3 },
+            { q: 'What will Mina maybe do this weekend?', a: 'Watch a movie', bad: ['Go to work', 'Visit Jake', 'Go hiking'], star: 2 }
+          ] },
+        { id: 'bc2', title: 'あいづちで話を続ける', titleT: 'Keep it going: short reactions', icon: '💬', kind: 'story',
+          lines: [
+            ['C', 'I went to Portland last weekend.'],
+            ['M', 'Oh, nice! What did you do there?'],
+            ['C', 'I visited my sister. She just had a baby.'],
+            ['M', 'Really? Congratulations! Boy or girl?'],
+            ['C', 'A girl. Her name is Lucia.'],
+            ['M', 'That’s such a pretty name.']
+          ],
+          gloss: [['oh, nice', 'へえ、いいね', 3, 'a short happy reaction to good news'], ['really', '本当に？', 3, 'a short reaction that shows surprise or interest'], ['congratulations', 'おめでとう', 3, 'a word you say when something good happens to someone'], ['that’s such a', 'なんて〜なんだ', 2, 'a way to make your reaction stronger']],
+          qs: [
+            { q: 'Carlos says "I went to Portland." What keeps the talk going?', a: 'Oh, nice! What did you do there?', bad: ['OK.', 'I see. Goodbye.', 'Portland is a city in Oregon.'], star: 3 },
+            { q: 'Why did Carlos go to Portland?', a: 'To visit his sister', bad: ['For work', 'To see a game', 'To buy a car'], star: 3 },
+            { q: 'What happened to Carlos’s sister?', a: 'She had a baby girl.', bad: ['She got married.', 'She moved to Seattle.', 'She found a new job.'], star: 2 }
+          ] },
+        { id: 'bc3', title: '聞き返す・考える時間をとる', titleT: 'Ask again and buy time', icon: '🤔', kind: 'story',
+          lines: [
+            ['N', 'Can you fill out this form and bring it back to the front desk?'],
+            ['M', 'Sorry, could you say that again a little slower?'],
+            ['N', 'Sure. Please write your name and address here, then bring it to the front desk.'],
+            ['M', 'Got it. And what do you mean by "emergency contact"?'],
+            ['N', 'A person we can call if something happens to you.'],
+            ['M', 'Let me think… I’ll put my friend Jake.']
+          ],
+          gloss: [['could you say that again', 'もう一度言ってもらえますか', 3, 'a polite way to ask someone to repeat'], ['got it', 'わかりました', 3, 'I understand'], ['what do you mean by', '〜ってどういう意味ですか', 3, 'a way to ask about a word you do not know'], ['let me think', 'ちょっと考えさせて', 3, 'a way to take time before you answer'], ['fill out', '記入する', 2, 'to write the needed information on a form']],
+          qs: [
+            { q: 'Mina did not catch what the nurse said. What does she say?', a: 'Sorry, could you say that again?', bad: ['What?', 'I don’t know English.', 'No.'], star: 3 },
+            { q: 'Mina does not know a word. What does she ask?', a: 'What do you mean by "emergency contact"?', bad: ['Emergency contact is difficult.', 'Please speak Korean.', 'I have no emergency.'], star: 3 },
+            { q: 'Who is Mina’s emergency contact?', a: 'Her friend Jake', bad: ['The nurse', 'Her mother', 'Dr. Lee'], star: 2 }
+          ] }
+      ] },
+      { id: 'brf', title: '補講：速く読む（訳さずに読む）', titleT: 'Bridge: Fast reading without translating', credits: 3, cat: 'maj', bridge: true, goals: [['Find the main idea quickly', ['bf1'], ['c']], ['Scan for facts you need', ['bf2'], ['c']], ['Guess new words from the words around them', ['bf3'], ['c']], ['Know the key words of the texts', ['bf1', 'bf2', 'bf3'], ['w']]], units: [
+        { id: 'bf1', title: '大事な一文を見つける', titleT: 'Find the main idea', icon: '🎯', kind: 'read',
+          text: 'Many students in East Asia study English for years, but they still feel nervous when they speak. Why? In school, most of their time goes to grammar rules and reading tests. They learn to find the right answer, not to say what they think. Real English is different. In a real talk, nobody checks your grammar. People care about your message. A short, simple answer is often better than a perfect, long one. So the best way to start is easy: speak a little every day, make mistakes, and keep going.',
+          gloss: [['nervous', '緊張した', 3, 'worried and a little afraid'], ['message', '伝えたいこと', 3, 'the idea you want to share'], ['care about', '気にする', 2, 'to think something is important'], ['mistakes', 'まちがい', 3, 'things that are wrong'], ['main idea', '要旨', 3, 'the most important point of a text']],
+          qs: [
+            { q: 'What is the main idea of the text?', a: 'To speak well, use English a little every day and don’t fear mistakes.', bad: ['Grammar is the most important part of English.', 'Students in East Asia do not study English.', 'Long answers are always better.'], star: 3 },
+            { q: 'Why do many students feel nervous when they speak?', a: 'School taught them tests, not speaking.', bad: ['They never studied English.', 'English has no grammar.', 'They speak too much.'], star: 3 },
+            { q: 'In a real talk, what do people care about most?', a: 'Your message', bad: ['Your grammar', 'Your test score', 'Your accent'], star: 2 }
+          ] },
+        { id: 'bf2', title: '必要な情報だけ探す', titleT: 'Scan for facts', icon: '🔎', kind: 'read',
+          text: 'Greenlake Community Center — Winter Classes. Yoga: Mondays and Wednesdays, 7:00 to 8:00 p.m., $40 a month. Cooking for Beginners: Saturdays, 10:00 a.m. to noon, $60 a month, food included. English Conversation Club: Thursdays, 6:30 to 7:30 p.m., free. Classes start on January 6. Sign up at the front desk or on our website. Parking is free after 6 p.m.',
+          gloss: [['community center', '地域センター', 2, 'a building where people in a town meet and take classes'], ['beginners', '初心者', 3, 'people who are just starting to learn'], ['included', 'ふくまれた', 3, 'part of the price'], ['sign up', '申しこむ', 3, 'to put your name on a list to join'], ['scan', 'ざっと探す', 3, 'to read fast to find one piece of information']],
+          qs: [
+            { q: 'Which class is free?', a: 'English Conversation Club', bad: ['Yoga', 'Cooking for Beginners', 'All of them'], star: 3 },
+            { q: 'When is the cooking class?', a: 'Saturday mornings', bad: ['Monday evenings', 'Thursday evenings', 'Sunday afternoons'], star: 3 },
+            { q: 'When do the classes start?', a: 'January 6', bad: ['December 6', 'January 16', 'June 1'], star: 2 }
+          ] },
+        { id: 'bf3', title: '知らない語は前後から推測', titleT: 'Guess words from context', icon: '🧠', kind: 'read',
+          text: 'Jun was exhausted after his first week at the new job. He had worked late every night, and on Friday he could barely keep his eyes open. His coworker Sara noticed. "You look worn out," she said. "Go home and get some rest." Jun was reluctant to leave before his boss, but Sara insisted. "Really, go. I’ll tell her." Jun finally left, slept for ten hours, and woke up feeling like a new person.',
+          gloss: [['exhausted', 'へとへとの', 3, 'very, very tired'], ['barely', 'かろうじて', 2, 'almost not'], ['worn out', '疲れきった', 3, 'very tired'], ['reluctant', '気が進まない', 3, 'not wanting to do something'], ['insisted', '強く言った', 2, 'said again strongly that something must happen']],
+          qs: [
+            { q: '"Exhausted" probably means …', a: 'very tired', bad: ['very happy', 'very hungry', 'very busy'], star: 3 },
+            { q: 'Which words in the text help you guess "exhausted"?', a: 'worked late every night; could barely keep his eyes open', bad: ['first week; new job', 'his coworker Sara', 'ten hours'], star: 3 },
+            { q: '"Jun was reluctant to leave" means Jun …', a: 'did not really want to leave.', bad: ['was happy to leave.', 'left very early.', 'forgot to leave.'], star: 3 }
+          ] }
+      ] },
       { id: 'c1a', title: 'アカデミック語彙', titleT: 'Academic vocabulary', credits: 3, cat: 'req', soon: true },
       { id: 'c1r', title: '長文読解（経済記事）', titleT: 'Long reading (economics articles)', credits: 3, cat: 'req', hard: true, soon: true },
       { id: 'c1d', title: 'ディスカッション', titleT: 'Discussion', credits: 3, cat: 'req', hard: true, soon: true },

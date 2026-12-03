@@ -649,7 +649,7 @@
   function phase(p) {
     const r = regOf(p); if (!r.term) return 'new';
     const d = r.deg || {}; if (d.ba) return 'grad';
-    if (r.term > 4 && !d.aa) return 'ext';   // アメリカの制度：準学士がそろえば3年へ（出口のテストなし。B2 チェックはメニューから任意で）
+    if (r.term > 4 && !d.aa && !(r.xfer && r.xfer.entry)) return 'ext';   // アメリカの制度：準学士がそろえば3年へ（出口のテストなし。B2 チェックはメニューから任意で）
     return 'study';
   }
   const curSem = p => phase(p) === 'ext' ? 4 : Math.min(regOf(p).term || 1, 8);
