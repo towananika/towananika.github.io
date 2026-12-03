@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>健康 — とわなにか</title>
-<meta name="description" content="ひびきの健康。毎日4つをタップで記録して、1週間を見る。">
+<meta name="description" content="ひびきの健康。いまの体調をボタンで記録して、14日の流れを見る。">
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <script src="../sync.js"></script>
@@ -58,6 +58,22 @@
 .al{padding:0 16px 16px}.al-ok{display:flex;align-items:center;gap:12px;background:var(--sage-soft);border-radius:14px;padding:12px 14px}.al-ok b{font-size:22px;color:var(--sage)}.al-ok small{color:var(--muted);font-size:13px;line-height:1.5}.al-bar{display:grid;grid-template-columns:8.5em 1fr 2.6em;align-items:center;gap:8px;font-size:13px;margin-top:8px}.al-bar i{display:block;height:10px;border-radius:5px;background:var(--border);position:relative}.al-bar i u{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--sage)}.al-bar i:after{content:"";position:absolute;left:70%;top:-4px;bottom:-4px;border-left:2px dashed var(--red)}.al-bar span:last-child{text-align:right;color:var(--muted)}.al h3{font-size:13px;color:var(--muted);margin:16px 0 4px;font-weight:600}.al details{border-top:1px solid var(--border);padding:8px 0;font-size:13px}.al details summary{cursor:pointer}.al details p{margin:6px 0 0;line-height:1.8;color:var(--muted)}
 
   .subpages{display:grid;gap:9px}.subpage{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--border);border-radius:14px;background:var(--bg);color:var(--text);text-decoration:none}.subpage .symbol{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:var(--sage-soft);font-size:20px}.subpage span:nth-child(2){flex:1}.subpage b{display:block;font-size:15px}.subpage small{display:block;color:var(--muted);font-size:13px;margin-top:2px}.subpage .arrow{color:var(--muted);font-size:20px}
+  .bd-top{display:flex;align-items:center;gap:16px}.bd-ring{position:relative;width:88px;height:88px;flex:none}.bd-ring svg{width:88px;height:88px}.bd-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-variant-numeric:tabular-nums}
+  .bd-head{display:flex;flex-direction:column;gap:3px;min-width:0}.bd-head small{color:var(--muted);font-size:13px}.bd-head strong{font-size:21px}.bd-head span{color:var(--muted);font-size:13px}
+  .bd-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}.bd-t{background:var(--bg);border-radius:12px;padding:8px 2px;text-align:center}.bd-t small{display:block;color:var(--muted);font-size:12px}.bd-t b{font-size:15px;font-variant-numeric:tabular-nums}.bd-t.warn b{color:var(--red)}
+  .bd-tips{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.bd-tips li{background:var(--sage-soft);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6}.bd-tips li.alert{background:transparent;border:1.5px solid var(--red)}.bd-tips li b{display:block;font-size:13px;color:var(--sage)}.bd-tips li.alert b{color:var(--red)}
+  .in{display:grid;gap:14px}.q>span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}.ch{display:flex;flex-wrap:wrap;gap:6px}
+  .ch button{font:inherit;font-size:14px;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:8px 12px;cursor:pointer;min-height:40px}
+  .ch button.on{background:var(--sage);border-color:var(--sage);color:var(--surface);font-weight:600}
+  .ch.eq{display:grid;grid-template-columns:repeat(5,1fr)}.ch.eq button{padding:8px 0;border-radius:12px}.ch.eq4{grid-template-columns:repeat(4,1fr)}
+  .cups{display:flex;align-items:center;gap:10px}.cups button{font:inherit;font-size:20px;width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer}.cups .cv{flex:1;display:flex;gap:3px;flex-wrap:wrap;justify-content:center}.cups i{width:14px;height:20px;border:2px solid var(--blue);border-top:0;border-radius:0 0 5px 5px}.cups i.f{background:var(--blue)}.cups b{font-size:14px;min-width:4.5em;text-align:right}
+  .hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+  .tr{display:grid;gap:6px}.tr-r{display:grid;grid-template-columns:44px repeat(14,1fr);gap:2px;align-items:end;font-size:12px}.tr-r>span{color:var(--muted);align-self:center}
+  .tr-c{height:28px;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;border-radius:4px}.tr-c u{display:block;width:70%;max-width:12px;border-radius:4px 4px 0 0;background:var(--sage);min-height:2px}.tr-c.no u{background:var(--border);height:2px!important;border-radius:2px}.tr-c.sel{background:var(--sage-soft)}.tr-r.sym .tr-c u{background:var(--red)}.tr-r.wat .tr-c u{background:var(--blue)}
+  .tr-r.ax span{text-align:center;color:var(--muted);font-size:12px;align-self:auto}.tr-r.ax span.sel{color:var(--text);font-weight:700}
+  .tr-day{font-size:13px;margin:10px 0 0;color:var(--muted)}.tr-ins{font-size:14px;line-height:1.7;margin:8px 0 0}
+  .later{margin-top:10px;font-size:13px;color:var(--muted)}.later summary{cursor:pointer;color:var(--sage)}.later p{margin:6px 0 0;line-height:1.7}
+  @media(max-width:360px){.bd-tiles{grid-template-columns:repeat(3,1fr)}.ch button{padding:7px 10px}}
 </style>
 <link rel="stylesheet" href="../weather/weather.css">
 </head>
@@ -65,17 +81,30 @@
 <main>
   <div class="top"><a class="brand" href="../">← ひびき</a><span class="date" id="date"></span></div>
   <h1>健康</h1>
+
+  <section class="card bd" aria-label="いまの体">
+    <div class="bd-top">
+      <div class="bd-ring"><svg viewBox="0 0 88 88"><circle cx="44" cy="44" r="38" fill="none" stroke="var(--border)" stroke-width="8"/><circle id="bdArc" cx="44" cy="44" r="38" fill="none" stroke="var(--sage)" stroke-width="8" stroke-linecap="round" transform="rotate(-90 44 44)"/></svg><b id="bdScore">—</b></div>
+      <div class="bd-head"><small id="bdDay">今日の調子</small><strong id="bdWord">まだ記録なし</strong><span id="bdAir">外の空気を読み込み中…</span></div>
+    </div>
+    <div class="bd-tiles" id="bdTiles"></div>
+    <ul class="bd-tips" id="bdTips"></ul>
+  </section>
+
+  <section class="card" aria-label="記録">
+    <p class="label"><span id="inDay">今日の記録（ボタンで）</span><b id="count"></b></p>
+    <div class="in" id="inputs"></div>
+  </section>
+
+  <section class="card" aria-label="14日の流れ">
+    <p class="label"><span>14日の流れ（日を押すと、その日を直せる）</span></p>
+    <div class="tr" id="trend"></div>
+    <p class="tr-day" id="trDay"></p>
+    <p class="tr-ins" id="insight"></p>
+    <details class="later"><summary>あとで足せるもの</summary><p>スマホの歩数（Samsung Health の書き出し）、体重計、スマートウォッチの睡眠・心拍。記録は日ごとに同じ形で残すので、機器が来たら列を足すだけでつながります。</p></details>
+  </section>
+
   <details class="health-fold" id="weather-details"><summary>天気・7日間の予報 <span>気温・風・雨・時間別</span></summary><section class="simple-weather" data-weather id="weather-forecast" aria-label="天気予報"></section></details>
-
-  <section class="card">
-    <p class="label"><span>今日（タップで記録）</span><b id="count"></b></p>
-    <div class="today" id="today"></div>
-  </section>
-
-  <section class="card">
-    <p class="label"><span>この1週間</span><b id="wsum"></b></p>
-    <div class="week" id="week"></div>
-  </section>
 
   <section class="card">
     <p class="label"><span>ひびきへ</span></p>
@@ -106,7 +135,7 @@
       <a class="subpage" href="body.html"><span class="symbol">🩺</span><span><b>身体の記録</b><small>体調・体重・検査・受診メモ</small></span><span class="arrow">›</span></a>
     </nav>
   </section>
-  <footer>5つのうち3つできたら、その日は合格</footer>
+  <footer>習慣は5つのうち3つできたら、その日は合格</footer>
 </main>
 
 <script>
@@ -127,53 +156,192 @@ if(walksRoot) walksRoot.innerHTML=WALKS.map(function(w){
  return '<div class="walk"><div class="walk-head"><strong>'+w.n+'｜'+w.t+'</strong><small>'+w.time+'</small></div><p>'+w.d+'</p>'+svg+'<a href="https://map.naver.com/p/search/'+encodeURIComponent(w.dest)+'" target="_blank" rel="noopener noreferrer">NAVER地図で場所を確認 ↗</a></div>';
 }).join("");
 
-var HABITS = [
-  { k: "sleep", s: "睡眠", name: "よく寝た", sub: "7時間以上", ic: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>' },
-  { k: "walk", s: "歩く",  name: "歩いた",   sub: "7,000歩",   ic: '<circle cx="13" cy="4" r="2"/><path d="M10 21l2-6-2-3 2-4 3 3h3M8 12l2-4"/>' },
-  { k: "water", s: "水", name: "水を飲んだ", sub: "1.5L",    ic: '<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>' },
-  { k: "veg", s: "野菜",   name: "野菜を食べた", sub: "1回以上", ic: '<path d="M5 19c0-8 6-14 15-14-1 9-7 14-15 14zM5 19l7-7"/>' },
-  { k: "enough", s: "腹八分", name: "腹八分で止めた", sub: "残しても、包んでもOK", ic: '<path d="M4 11h16a8 8 0 0 1-16 0zM8 7c0-1 1-1 1-2M12 7c0-1 1-1 1-2M16 7c0-1 1-1 1-2"/>' }
-];
+// 健康ボード：1日1つの記録（hibiki-health-v1、日付ごと）。
+// 昔の5つの習慣（sleep/walk/water/veg/enough の true/false）はそのまま残し、ボタンの答えから作る。
+// 機器が来たら、同じ日の記録に steps などの値を足せばボードと流れに出る。
 var KEY = "hibiki-health-v1";
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
 function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
 function ymd(dt) { return dt.getFullYear() + "-" + ("0" + (dt.getMonth() + 1)).slice(-2) + "-" + ("0" + dt.getDate()).slice(-2); }
-var data = load(), now = new Date(), today = ymd(now);
-var C = 2 * Math.PI * 26;
+var data = load(), now = new Date(), today = ymd(now), sel = today, WD = "日月火水木金土";
 document.getElementById("date").textContent = (now.getMonth() + 1) + "月" + now.getDate() + "日";
 
-function render() {
-  var t = data[today] || {};
-  var n = HABITS.filter(function (h) { return t[h.k]; }).length;
-  document.getElementById("count").textContent = n + " / " + HABITS.length + (n >= 3 ? "　合格" : "");
-  document.getElementById("today").innerHTML = HABITS.map(function (h) {
-    var on = !!t[h.k];
-    return '<button class="h' + (h.k === "enough" ? ' wide' : '') + (on ? ' on' : '') + '" data-k="' + h.k + '" aria-pressed="' + on + '">' +
-      '<svg class="ring" viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="26" fill="none" stroke-width="6"/>' +
-      '<circle class="fg" cx="32" cy="32" r="26" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + (on ? 0 : C) + '"/></svg>' +
-      '<svg class="ic" viewBox="0 0 24 24">' + h.ic + '</svg><b>' + h.name + '</b><small>' + h.sub + '</small></button>';
-  }).join("");
+var Q = [
+  { k: "energy", t: "元気", eq: 1, o: [[1, "😫"], [2, "😕"], [3, "😐"], [4, "🙂"], [5, "😄"]] },
+  { k: "sh", t: "寝た時間", eq: 4, o: [[5, "5時間以下"], [6, "6時間"], [7, "7時間"], [8, "8時間以上"]] },
+  { k: "sq", t: "眠りの深さ", o: [["deep", "ぐっすり"], ["ok", "ふつう"], ["light", "浅い・何度も起きた"]] },
+  { k: "dream", t: "夢", tog: 1, o: [[1, "夢を覚えている"]] },
+  { k: "cups", t: "水（1杯＝200mL）", cups: 1 },
+  { k: "st", t: "歩いた", eq: 4, o: [[3, "〜3千歩"], [5, "5千歩"], [7, "7千歩"], [10, "1万歩〜"]] },
+  { k: "sym", t: "からだのサイン（いくつでも）", multi: 1, o: [["finger", "指先の痛み"], ["static", "静電気"], ["skin", "肌の乾燥"], ["eye", "目・のどの乾き"], ["head", "頭痛"], ["neck", "肩こり・目の疲れ"], ["tired", "だるい"], ["nose", "鼻・せき"], ["none", "とくになし"]] },
+  { k: "hum", t: "職場・部屋の湿度", o: [[20, "〜20%"], [30, "30%前後"], [40, "40%以上"]] },
+  { k: "food", t: "食事", tog: 1, o: [["veg", "野菜を食べた"], ["enough", "腹八分で止めた"]] }
+];
+var SYM = {}; Q[6].o.forEach(function (x) { SYM[x[0]] = x[1]; });
+var DRY = ["finger", "static", "skin", "eye"];
 
+// 睡眠メモ（sleep/）に寝た・起きた時刻があれば、寝た時間の答えがない日に使う
+function sleepMemoH(k) {
+  try {
+    var r = ((JSON.parse(localStorage.getItem("hibiki-sleep-v1")) || {}).days || {})[k];
+    if (!r || !r.bed || !r.wake) return null;
+    var b = r.bed.split(":"), w = r.wake.split(":");
+    var m = (+w[0] * 60 + +w[1]) - (+b[0] * 60 + +b[1]); if (m <= 0) m += 1440;
+    return Math.round(m / 6) / 10;
+  } catch (e) { return null; }
+}
+function day(k) {
+  var d = Object.assign({}, data[k] || {});
+  if (d.sh == null) { var h = sleepMemoH(k); if (h != null) { d.sh = h < 5.5 ? 5 : h < 6.5 ? 6 : h < 7.5 ? 7 : 8; d.shMemo = h; } }
+  return d;
+}
+function syms(d) { return (d.sym || []).filter(function (s) { return s !== "none"; }); }
+function score(d) {
+  var w = 0, v = 0;
+  function add(wt, x) { w += wt; v += wt * x; }
+  if (d.energy) add(30, (d.energy - 1) / 4);
+  if (d.sh || d.sq) {
+    var a = d.sh ? { 5: .3, 6: .6, 7: .9, 8: 1 }[d.sh] : 1, b = d.sq ? { deep: 1, ok: .85, light: .6 }[d.sq] : 1;
+    add(25, d.sh ? a * b : b);
+  }
+  if (d.cups != null) add(15, Math.min(d.cups / 8, 1));
+  if (d.st) add(15, { 3: .3, 5: .6, 7: .9, 10: 1 }[d.st]);
+  if (d.sym) add(15, Math.max(0, 1 - .25 * syms(d).length));
+  return w ? Math.round(v / w * 100) : null;
+}
+function habits(k) { var t = data[k] || {}; return ["sleep", "walk", "water", "veg", "enough"].filter(function (h) { return t[h]; }).length; }
+function lbl(k) { if (k === today) return "今日"; var d = new Date(k + "T00:00"); return (d.getMonth() + 1) + "/" + d.getDate() + "（" + WD[d.getDay()] + "）"; }
+
+var air = null;
+function tips(d) {
+  var out = [], s = syms(d), dry = s.filter(function (x) { return DRY.indexOf(x) >= 0; });
+  // 同じサインが7日のうち5日以上 → 受診の目安
+  var last7 = [];
+  for (var i = 0; i < 7; i++) { var x = new Date(sel + "T00:00"); x.setDate(x.getDate() - i); last7.push(syms(data[ymd(x)] || {})); }
+  Object.keys(SYM).forEach(function (k) {
+    var n = last7.filter(function (a) { return a.indexOf(k) >= 0; }).length;
+    if (n >= 5 && k !== "none" && !out.length) out.push(["alert", SYM[k] + "が7日のうち" + n + "日", k === "finger" ? "割れて血が出る・赤くはれる・ズキズキするなら皮膚科へ。" : "続くときは病院で相談を。"]);
+  });
+  if (dry.length || d.hum === 20 || (air && air.h < 35))
+    out.push(["", "乾燥対策", (dry.indexOf("finger") >= 0 ? "指先は寝る前にワセリンかハンドクリームを厚めに。" : "") + "机にぬれタオルか水を入れたコップ。" + (dry.indexOf("static") >= 0 ? "ドアノブの前に壁や木に手をつけると静電気がやわらぐ。" : "")]);
+  if (d.sq === "light" || d.dream) out.push(["", "眠りが浅め", "寝室の湿度を40〜60%に、寝る1時間前は画面を暗く。夕方からはカフェインを控える。"]);
+  if (d.cups != null && d.cups < 6) out.push(["", "水", "あと" + (8 - d.cups) + "杯（1杯200mL）。乾燥する日は少し多めに。"]);
+  if (d.energy && d.energy <= 2) out.push(["", "元気が低い日", "今日は早く寝ることをいちばんに。"]);
+  if (d.st === 3) out.push(["", "歩く", "昼休みに10分歩くだけでもちがう。"]);
+  return out.slice(0, 3);
+}
+
+function renderBoard() {
+  var d = day(sel), sc = score(d), C = 2 * Math.PI * 38;
+  var arc = document.getElementById("bdArc");
+  arc.setAttribute("stroke-dasharray", C); arc.setAttribute("stroke-dashoffset", sc == null ? C : C * (1 - sc / 100));
+  arc.setAttribute("stroke", sc != null && sc < 40 ? "var(--red)" : "var(--sage)");
+  document.getElementById("bdScore").textContent = sc == null ? "—" : sc;
+  document.getElementById("bdDay").textContent = lbl(sel) + "の調子";
+  document.getElementById("bdWord").textContent = sc == null ? "まだ記録なし" : sc >= 80 ? "いい調子" : sc >= 60 ? "ふつう" : sc >= 40 ? "少しお疲れ" : "休もう";
+  var s = syms(d);
+  var T = [
+    ["元気", d.energy ? Q[0].o[d.energy - 1][1] : "—"],
+    ["睡眠", d.shMemo ? d.shMemo + "h" : d.sh ? (d.sh === 8 ? "8h+" : d.sh === 5 ? "≤5h" : d.sh + "h") : "—", d.sh && d.sh < 7],
+    ["水", d.cups != null ? d.cups + "杯" : "—", d.cups != null && d.cups < 6],
+    ["歩く", d.st ? (d.st === 10 ? "1万+" : d.st + "千") : "—", d.st === 3],
+    ["サイン", d.sym ? (s.length ? s.length + "つ" : "なし") : "—", s.length > 0]
+  ];
+  document.getElementById("bdTiles").innerHTML = T.map(function (t) { return '<div class="bd-t' + (t[2] ? " warn" : "") + '"><small>' + t[0] + '</small><b>' + t[1] + '</b></div>'; }).join("");
+  var tp = tips(d);
+  document.getElementById("bdTips").innerHTML = sc == null ? '<li>下のボタンを押すと、ここに「いまの体」と気をつけることが出ます。</li>' :
+    tp.map(function (t) { return '<li class="' + t[0] + '"><b>' + t[1] + '</b>' + t[2] + '</li>'; }).join("");
+}
+
+function renderInputs() {
+  var d = data[sel] || {}, auto = day(sel);
+  document.getElementById("inDay").textContent = lbl(sel) + "の記録（ボタンで）" + (sel !== today ? "　" : "");
+  document.getElementById("count").innerHTML = "習慣 " + habits(sel) + " / 5" + (habits(sel) >= 3 ? "　合格" : "") + (sel !== today ? ' <a href="#" id="toToday" style="color:var(--sage)">今日へ</a>' : "");
+  document.getElementById("inputs").innerHTML = Q.map(function (q) {
+    var body;
+    if (q.cups) {
+      var c = d.cups || 0, cv = "";
+      for (var i = 0; i < 8; i++) cv += '<i class="' + (i < c ? "f" : "") + '"></i>';
+      body = '<div class="cups"><button data-cup="-1" aria-label="1杯へらす">−</button><span class="cv">' + cv + '</span><b>' + c + '杯 ' + (c * 0.2).toFixed(1) + 'L</b><button data-cup="1" aria-label="1杯ふやす">＋</button></div>';
+    } else {
+      body = '<div class="ch' + (q.eq ? " eq" + (q.eq === 4 ? " eq4" : "") : "") + '">' + q.o.map(function (o) {
+        var on = q.multi ? (d.sym || []).indexOf(o[0]) >= 0 : q.k === "food" ? !!d[o[0]] : q.tog ? !!d[q.k] : d[q.k] === o[0];
+        return '<button data-k="' + q.k + '" data-v="' + o[0] + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '>' + o[1] + '</button>';
+      }).join("") + '</div>';
+      if (q.k === "sh" && d.sh == null && auto.shMemo) body += '<p class="hint">睡眠メモから ' + auto.shMemo + '時間 を使っています</p>';
+    }
+    return '<div class="q"><span>' + q.t + '</span>' + body + '</div>';
+  }).join("");
+}
+
+function trendRows() {
   var days = [];
-  for (var i = 6; i >= 0; i--) { var d = new Date(now); d.setDate(now.getDate() - i); days.push(d); }
-  var wd = "日月火水木金土";
-  var html = '<div class="wr head"><span></span>' + days.map(function (d) { return '<span>' + wd[d.getDay()] + '</span>'; }).join("") + '</div>';
-  var total = 0;
-  html += HABITS.map(function (h) {
-    return '<div class="wr"><span>' + h.s + '</span>' + days.map(function (d) {
-      var on = (data[ymd(d)] || {})[h.k]; if (on) total++;
-      return '<div class="dot' + (on ? ' on' : '') + '"></div>';
+  for (var i = 13; i >= 0; i--) { var x = new Date(now); x.setDate(now.getDate() - i); days.push(ymd(x)); }
+  var R = [
+    ["調子", "", function (d) { return score(d); }, 100],
+    ["元気", "", function (d) { return d.energy; }, 5],
+    ["睡眠", "", function (d) { return d.shMemo || d.sh; }, 9],
+    ["水", "wat", function (d) { return d.cups; }, 8],
+    ["歩く", "", function (d) { return d.st; }, 10],
+    ["サイン", "sym", function (d) { return d.sym ? syms(d).length : null; }, 4]
+  ];
+  var html = R.map(function (r) {
+    return '<div class="tr-r ' + r[1] + '"><span>' + r[0] + '</span>' + days.map(function (k) {
+      var v = r[2](day(k)), no = v == null;
+      return '<div class="tr-c' + (no ? " no" : "") + (k === sel ? " sel" : "") + '" data-day="' + k + '" title="' + lbl(k) + " " + r[0] + "：" + (no ? "記録なし" : v) + '"><u style="height:' + (no ? 2 : Math.max(3, Math.min(1, v / r[3]) * 28)) + 'px"></u></div>';
     }).join("") + '</div>';
   }).join("");
-  document.getElementById("week").innerHTML = html;
-  document.getElementById("wsum").textContent = total + " / " + (HABITS.length * 7);
+  html += '<div class="tr-r ax"><span></span>' + days.map(function (k) { var x = new Date(k + "T00:00"); return '<span class="' + (k === sel ? "sel" : "") + '" data-day="' + k + '">' + (k === today ? "今" : x.getDate()) + '</span>'; }).join("") + '</div>';
+  document.getElementById("trend").innerHTML = html;
+  var d = day(sel), sc = score(d), s = syms(d);
+  document.getElementById("trDay").textContent = lbl(sel) + "：" + (sc == null ? "記録なし" : "調子 " + sc + (d.energy ? "・元気 " + d.energy + "/5" : "") + (s.length ? "・" + s.map(function (x) { return SYM[x]; }).join("、") : ""));
+
+  // つながり（全部の記録から）
+  var all = Object.keys(data).map(day), ins = [];
+  function avg(a) { return a.reduce(function (p, c) { return p + c; }, 0) / a.length; }
+  var e7 = all.filter(function (d) { return d.energy && d.sh >= 7; }).map(function (d) { return d.energy; }),
+      e6 = all.filter(function (d) { return d.energy && d.sh && d.sh < 7; }).map(function (d) { return d.energy; });
+  if (e7.length >= 3 && e6.length >= 3) { var df = avg(e7) - avg(e6); ins.push("7時間以上寝た日の元気は、短い日より平均 " + (df >= 0 ? "+" : "") + df.toFixed(1) + "（" + (e7.length + e6.length) + "日分）"); }
+  var dl = all.filter(function (d) { return d.sym && d.hum === 20; }).map(function (d) { return syms(d).length; }),
+      dh = all.filter(function (d) { return d.sym && d.hum >= 30; }).map(function (d) { return syms(d).length; });
+  if (dl.length >= 3 && dh.length >= 3) ins.push("湿度20%以下の日のサインは平均 " + avg(dl).toFixed(1) + "つ、30%以上の日は " + avg(dh).toFixed(1) + "つ");
+  document.getElementById("insight").textContent = ins.length ? ins.join("。") + "。" : "記録が1〜2週間たまると、睡眠と元気、湿度とからだのサインのつながりがここに出ます。";
 }
-document.getElementById("today").addEventListener("click", function (e) {
-  var b = e.target.closest("button"); if (!b) return;
-  var t = data[today] || (data[today] = {});
-  t[b.dataset.k] = !t[b.dataset.k];
+
+function render() { renderBoard(); renderInputs(); trendRows(); }
+
+document.getElementById("inputs").addEventListener("click", function (e) {
+  var b = e.target.closest("button"), a = e.target.closest("#toToday"); if (!b) return;
+  var t = data[sel] || (data[sel] = {});
+  if (b.dataset.cup) t.cups = Math.max(0, Math.min(12, (t.cups || 0) + +b.dataset.cup));
+  else {
+    var k = b.dataset.k, v = b.dataset.v, num = /^\d+$/.test(v) ? +v : v;
+    if (k === "sym") {
+      var s = t.sym || [];
+      if (v === "none") s = s.indexOf("none") >= 0 ? [] : ["none"];
+      else { s = s.filter(function (x) { return x !== "none"; }); s = s.indexOf(v) >= 0 ? s.filter(function (x) { return x !== v; }) : s.concat(v); }
+      t.sym = s;
+    } else if (k === "food") t[v] = !t[v];
+    else if (k === "dream") t.dream = !t.dream;
+    else t[k] = t[k] === num ? undefined : num;
+  }
+  var dd = day(sel);
+  t.sleep = !!(dd.sh >= 7); t.walk = !!(t.st >= 7); t.water = !!(t.cups >= 7);
   save(data); render();
 });
+document.addEventListener("click", function (e) {
+  var c = e.target.closest("[data-day]"), a = e.target.closest("#toToday");
+  if (a) { e.preventDefault(); sel = today; render(); return; }
+  if (c) { sel = c.dataset.day; render(); }
+});
+
+// 外の空気（永登浦・いま）。Open-Meteo、キーなし。
+fetch("https://api.open-meteo.com/v1/forecast?latitude=37.526&longitude=126.896&current=temperature_2m,relative_humidity_2m&timezone=Asia%2FSeoul")
+  .then(function (r) { return r.json(); })
+  .then(function (j) { air = { h: Math.round(j.current.relative_humidity_2m), t: Math.round(j.current.temperature_2m) };
+    document.getElementById("bdAir").textContent = "外 " + air.t + "℃・湿度 " + air.h + "%（永登浦・いま）" + (air.h < 35 ? "　乾燥" : "");
+    renderBoard(); })
+  .catch(function () { document.getElementById("bdAir").textContent = ""; });
 render();
 </script>
 <script src="../weather/weather.js"></script>
