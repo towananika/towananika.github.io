@@ -279,3 +279,27 @@ Object.assign(window.LANG_UI.en, {
   '期末試験がある科目は、小テスト 50% ＋ 期末 50%。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。': 'Courses with a final: quizzes 50% + final 50%. R = repeated (GPA uses the new grade). I = incomplete. Honors use first-try grades.'
 });
 Object.assign(window.LANG_UI.en, { '聞く・読む': 'Input', '話す・書く': 'Output', '語と文法': 'Form', 'すらすら': 'Fluency' });
+// 入学テストの受け直し・試験で単位（Credit by Exam）（2026-12-03）
+Object.assign(window.LANG_UI.en, {
+  '試験で単位': 'Credit by exam', '{0} 点': '{0} points',
+  '合格！ {0} の単位を認定しました（T。GPA には入りません）。': 'Passed! You get credit for {0} (T, not in your GPA).',
+  '80 にとどきませんでした。この科目は授業で学びます（試験で単位は1回だけ）。': 'Not 80 this time. Take this course in class (credit by exam is one try).',
+  'もう知っている？ 試験で単位をとる（1回だけ）': 'Already know it? Get credit by exam (one try)',
+  'はじめる？ 1回だけ。80 で単位、とどかなければ授業で': 'Start? One try. 80 or more gets credit.',
+  '入学テストを受け直す（1回だけ）': 'Retake the entrance test (once)',
+  '入学テストの受け直しは明日から（1回だけ）': 'Retake the entrance test from tomorrow (once)',
+  '受け直す？ 1回だけ。上がれば上の学年へ、下がっても今のまま': 'Retake? Once only. Higher moves you up. Lower keeps your year.',
+  '上の学年へ移りました。{0}年生から始めます。': 'You moved up. You start in Year {0}.',
+  '学年はそのまま（{0}年生）。受け直しは高いほうの結果を使います。': 'Your year stays the same (Year {0}). We use your higher result.'
+});
+// 入学許可書 → 受講申請 → 学ぶ約束（2026-12-03）
+Object.assign(window.LANG_UI.en, {
+  '入学許可書を見る': 'See your admission letter', '入学課': 'Office of Admissions', 'おめでとうございます。': 'Congratulations!',
+  'あなたを{0}の{1}年生として、入学を許可します。': 'You are admitted to the {0} as a Year {1} student.',
+  '学年': 'Year', '{0} 単位ぶん': '{0} credits', '認定した単位': 'Credits granted', '入学日': 'Date of entry', '卒業予定日': 'Expected graduation', '空欄': 'blank',
+  '学期は自分のペースで進むので、卒業予定日は空けておきます。': 'You move through terms at your own pace, so this is left blank.',
+  'とわな大学 入学課': 'Office of Admissions, Towana University',
+  '次は、受講申請と、学ぶ約束の署名です。': 'Next: register for courses, then sign your study pledge.',
+  '入学して、受講申請へ': 'Accept and register', '学ぶ約束': 'Study pledge',
+  '{0}年生として、ここでしっかり学ぶことを約束します。': 'As a Year {0} student, I promise to do my best here.', '署名する': 'Sign', 'My Campus へ': 'Go to My Campus'
+});
