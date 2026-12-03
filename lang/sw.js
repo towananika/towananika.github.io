@@ -1,0 +1,16 @@
+// とわな大学のサービスワーカー（2026-12-03 ひびき「PC・モバイル両方で使えるウェブに」）
+// ホーム画面に追加でき、電波がない時も開ける。いつもはネットを先に見る（更新がすぐ届く）。ネットがない時だけ、この端末に置いた写しを出す。
+// 置くのはこのサイトのファイルだけ（記録や名前は置かない）。ほかのサイト（ログイン用の Google など）には触らない
+const CACHE = 'towana-v1';
+const CORE = ['./', './index.html', './style.css', './app.js', './ui.js', './sync.js', './data/en.js', './data/zh.js', './data/nen.js',
+  './logo.svg', './fonts/source-serif-4.woff2', './manifest.webmanifest', './icons/icon-192.png'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => {
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin || !url.pathname.startsWith(new URL('./', self.registration.scope).pathname)) return;
+  e.respondWith(fetch(req).then(res => {
+    if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+    return res;
+  }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error()))));
+});
