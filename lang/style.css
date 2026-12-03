@@ -916,3 +916,14 @@ details.crs > .units { margin-bottom: 10px; }
 .plan-d summary { cursor: pointer; font-weight: 600; color: var(--muted); padding: 4px 0; }
 .plan-d .plan { margin-top: 8px; }
 @media (prefers-color-scheme: dark) { .linkb { color: #9cc3ee; } }
+.recov .lead { font-size: 16px; line-height: 1.6; margin: 8px 0 12px; }
+.recov .recsteps { padding-left: 22px; line-height: 1.6; margin: 6px 0 12px; }
+.recchips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.recchips .fchip { text-align: left; white-space: normal; }
+.recov .opts { margin-top: 10px; }
+.recov .row { display: flex; gap: 10px; margin-top: 14px; }
+.recov .row .go { flex: 1; }
+.inote .recb { margin-top: 10px; width: 100%; }
+.inote.soft { background: var(--sea-soft); border-color: var(--line); }
+.recov .row, .oath .row { width: 100%; max-width: 560px; justify-self: stretch; margin-left: auto; margin-right: auto; }
+.recov .paper, .oath .paper { text-align: left; }
