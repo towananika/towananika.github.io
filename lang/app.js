@@ -810,26 +810,21 @@
   }
   // 入学テストのページ：英語を選んで、まだ入学していない人が最初に来るところ。シンプルに
   function admission() {
-    clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
+    clearInterval(timer); R = null; view = 'home'; focus(true); paintHead();
     const p = pack();
     app.innerHTML = `
       <section class="admit first">
         <button class="back" id="toChart" aria-label="${t('海図へもどる')}">⚓</button>
         <div class="ad-l">
-        <p class="dept">${t('とわな大学')} · ${esc(nm(p, 'dept'))}<br><i>Lux et Nexus</i></p>
+        <p class="dept">${t('とわな大学')} · ${esc(nm(p, 'dept'))}</p>
         <h1>${t('2年で、ゼロから B2 へ。')}</h1>
         </div>
         <div class="ad-r">
-        <ul class="facts three">
-          <li><b>2</b><span>${t('年')}</span></li>
-          <li><b>15</b><span>${t('単位 / 学期')}</span></li>
-          <li><b>A1 → B2</b><span>${t('レベル')}</span></li>
-        </ul>
         <p class="lead">${t('まず入学テスト（約5分）。あなたのレベルから始めます。')}</p>
         ${hasSynth && !canSpeakNow() ? '' : `<p class="pledge">🔈 ${t('音が出せるところで')}</p>`}
-        ${aboutBox(p)}
         <button class="go big" id="place">${t('入学テストを受ける')}</button>
         <button class="back" id="year1">${t('テストなしで1年生から始める')}</button>
+        ${aboutBox(p)}
         </div>
       </section>`;
     document.getElementById('toChart').onclick = chart;
@@ -1198,11 +1193,11 @@
       ? `<button class="say huge" data-say aria-label="${t('もう一度聞く')}">🔊</button>`
       : `${esc(q.prompt)}${sayHere ? ` <button class="say" data-say aria-label="${t('読み上げ')}">🔊</button>` : ''}`;
     app.innerHTML = `
-      <section class="play ${q.boss ? 'is-boss' : ''} ${q.psgU ? 'fit' : ''}">
+      <section class="play ${q.boss ? 'is-boss' : ''} ${q.psgU ? 'fit' : ''} ${R.mode === 'place' ? 'simple' : ''}">
         <div class="bar">
           <button class="quit" id="quit" aria-label="${t('やめる')}">✕</button>
           <div class="lamps" aria-label="${t('{0} / {1} 問目', R.i + 1, R.qs.length)}">${lamps}</div>
-          ${R.mode === 'place' ? `<span class="combo">${t('{0} 問目', R.i + 1)}</span>` : `<span class="combo ${R.combo >= 3 ? 'hot' : ''}">${R.combo >= 3 ? t('連鎖 ×{0}', mult(R.combo)) : t('{0} 連続', R.combo)}</span>`}
+          ${R.mode === 'place' ? '' : `<span class="combo ${R.combo >= 3 ? 'hot' : ''}">${R.combo >= 3 ? t('連鎖 ×{0}', mult(R.combo)) : t('{0} 連続', R.combo)}</span>`}
         </div>
         <div class="qcard qa">
           <div class="qmain">
