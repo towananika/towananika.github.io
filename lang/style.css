@@ -870,3 +870,21 @@ table.prof.goals td:nth-child(2) { width: 100%; }
 .pmatch { min-height: 1.4em; margin: 0; }
 .pmatch.ok { color: var(--ok); font-weight: 700; }
 .pmatch.ng { color: var(--ng); }
+
+/* ---------- ホーム：シンプルに（あいさつ・次の授業・今週・進み・科目はたたむ） ---------- */
+.campus-home .hello { margin: 4px 0 12px; }
+.campus-home .hello .hi { margin: 0; font-size: 22px; font-weight: 700; }
+.campus-home .hello .small { margin: 2px 0 0; color: var(--muted); }
+.campus-home .nextc .thl { opacity: .85; }
+.campus-home .prog { margin: 14px 2px 0; }
+.campus-home .prog .small { margin: 0 0 6px; color: var(--muted); }
+.campus-home .prog .xpbar { height: 6px; }
+.campus-home > .side > .where > #toChart { border: 0; background: none; box-shadow: none; opacity: .6; }
+details.crs { border-bottom: 1px solid var(--line); }
+details.crs > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+details.crs > summary::-webkit-details-marker { display: none; }
+details.crs > summary .subj { flex: 1; margin: 8px 0; }
+details.crs > summary::after { content: "›"; color: var(--muted); font-size: 22px; transition: transform .15s; }
+details.crs[open] > summary::after { transform: rotate(90deg); }
+.cprog { flex: none; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+details.crs > .units { margin-bottom: 10px; }
