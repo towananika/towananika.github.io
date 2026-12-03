@@ -2634,7 +2634,7 @@
   const L2 = x => uiLang() === 'ja' ? x[0] : x[1];
   const L3 = x => uiLang() === 'ja' ? x[1] : x[2];
   // 規約へのリンク（利用規約・プライバシーポリシー・学業上の誠実さ）
-  const polLinks = () => `<p class="small pol"><a href="terms/" target="_blank" rel="noopener">${t('利用規約')}</a><a href="privacy/" target="_blank" rel="noopener">${t('プライバシーポリシー')}</a><a href="integrity/" target="_blank" rel="noopener">${t('学業上の誠実さの規定')}</a></p>`;
+  const polLinks = () => `<p class="small pol"><a href="terms/" target="_blank" rel="noopener">${t('利用規約')}</a><a href="privacy/" target="_blank" rel="noopener">${t('プライバシーポリシー')}</a><a href="integrity/" target="_blank" rel="noopener">${t('学業上の誠実さの規定')}</a><a href="catalog/" target="_blank" rel="noopener">${t('科目案内')}</a></p>`;
   /* 記録を消す（プライバシーポリシー 6、2026-12-03 ひびき「規約を実際に守る」）。2回押して確定。ブラウザの確認ダイアログは使わない
      この端末の towana-lang-* をすべて消し、ログイン中ならクラウドの langProgress/{uid} も消す。アカウント（他の towananika のページと共通）は別ボタン */
   function bindData() {

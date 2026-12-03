@@ -391,4 +391,5 @@ Object.assign(window.LANG_UI.en, {
   '入学テストは、答えに合わせてむずかしさが変わります（正しければ上、まちがえれば下）。最後に、答えの重みつきでレベルを推定します。結果は受け直し（1回）の高いほうを使います。': 'The entrance test adapts to your answers: it gets harder when you are right and easier when you are wrong. At the end, your level is estimated from weighted answers. If you retake it (once), the higher result counts.',
   'テストの途中でページを閉じたため、入学テストは明日からまた受けられます。': 'The page was closed during the test, so you can take the entrance test again from tomorrow.',
   '前のテストは、終わる前にページが閉じられたので、1回受けたと数えました（答えていない問いはまちがい）。': 'Your last test was closed before it ended, so it counts as one try (unanswered questions count as wrong).'
+  , '科目案内': 'Course Catalog'
 });

@@ -13,3 +13,6 @@
 | わかる読み物（予定） | 少しだけむずかしい短い文を読む | Krashen (1982). *Principles and Practice in Second Language Acquisition* |
 
 コードは `app.js`（`GAP`・`reviewList`・`startUnit`・`TIPS`）。
+
+## 科目案内（Course Catalog）と AI 向けの案内
+`data/en.js` の科目を変えたら、lang フォルダで `node tools/catalog.js` を実行する。`catalog/index.html`（人が読む）・`catalog.json`（AI・アプリ）・`llms.txt`（AI 向けの案内）が作り直される。問題と答えは出さない（テストの信頼のため）。
