@@ -1057,3 +1057,5 @@ input, select, textarea { font-size: 16px; }   /* iPhone で入力時に拡大�
 .who.in { width: 36px; padding: 0; background: var(--school); border-color: var(--school); color: #fff; font-family: var(--serif); font-size: 16px; }
 .brand { white-space: nowrap; min-width: 0; }
 @media (max-width: 420px) { .brand { font-size: 14px; letter-spacing: .06em; } .who { padding: 0 11px; } }
+.mvrow { display: flex; flex-wrap: wrap; gap: 8px; }
+.mvrow label.back { cursor: pointer; display: inline-flex; align-items: center; }

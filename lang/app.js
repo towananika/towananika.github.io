@@ -36,7 +36,9 @@
       <p class="motto"><i>${esc(p.about.motto)}</i> · ${esc(nm(p.about, 'mottoJ'))}</p>
       <p><b>${t('ビジョン')}</b><br>${esc(nm(p.about, 'vision'))}</p>
       <p><b>${t('ミッション')}</b><br>${esc(nm(p.about, 'mission'))}</p></details>` : '';
+  let frozen = false;   // 記録を読み込む・消す時：ページを閉じる前の save で古い記録を書きもどさないように
   function save() {
+    if (frozen) return;
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 保存できなくても遊べる */ }
     if (window.langSync) window.langSync.push(S);   // ログイン中はクラウドにも（sync.js）
   }
@@ -2673,11 +2675,41 @@
   const polLinks = () => `<p class="small pol"><a href="terms/" target="_blank" rel="noopener">${t('利用規約')}</a><a href="privacy/" target="_blank" rel="noopener">${t('プライバシーポリシー')}</a><a href="integrity/" target="_blank" rel="noopener">${t('学業上の誠実さの規定')}</a><a href="catalog/" target="_blank" rel="noopener">${t('科目案内')}</a></p>`;
   /* 記録を消す（プライバシーポリシー 6、2026-12-03 ひびき「規約を実際に守る」）。2回押して確定。ブラウザの確認ダイアログは使わない
      この端末の towana-lang-* をすべて消し、ログイン中ならクラウドの langProgress/{uid} も消す。アカウント（他の towananika のページと共通）は別ボタン */
+  /* 別の端末へ移す（2026-12-03 ひびき「Firebase なしでは？」）：サーバーを使わず、この端末の towana-lang-* をファイルにして渡す。
+     AI のキー（hb-gemini-key）は入れない。読み込む時は、この端末の記録をファイルの中身で置きかえる（2回押して確定） */
+  const REC_APP = 'towana-lang-record';
+  function exportRec() {
+    const keys = {}; try { Object.keys(localStorage).filter(k => k.startsWith('towana-lang')).forEach(k => { keys[k] = localStorage.getItem(k); }); } catch (e) { /* なし */ }
+    const blob = new Blob([JSON.stringify({ app: REC_APP, v: 1, at: new Date().toISOString(), keys })], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'towana-record-' + today() + '.json';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function bindMove() {
+    const $ = id => document.getElementById(id), msg = s => { const e = $('impMsg'); if (e) e.textContent = s; };
+    if (!$('expRec')) return;
+    $('expRec').onclick = exportRec;
+    $('impFile').onchange = async e => {
+      const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+      let d = null; try { d = JSON.parse(await f.text()); } catch (er) { /* なし */ }
+      const keys = d && d.app === REC_APP && d.keys && typeof d.keys === 'object' ? Object.keys(d.keys).filter(k => k.startsWith('towana-lang') && typeof d.keys[k] === 'string') : [];
+      if (!keys.includes(KEY)) { $('impGo').hidden = true; return msg(t('とわなの記録のファイルではないようです。')); }
+      msg(t('{0} に書き出した記録です。', String(d.at || '').slice(0, 10)));
+      const b = $('impGo'); b.hidden = false; b.classList.remove('sure'); b.textContent = t('この端末の記録を、このファイルで置きかえる');
+      b.onclick = () => {
+        if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = t('本当に置きかえますか？ もう一度押すと、この端末の今の記録は消えます。'); return; }
+        frozen = true; clearTimeout(timer);
+        try { Object.keys(localStorage).filter(k => k.startsWith('towana-lang')).forEach(k => localStorage.removeItem(k)); keys.forEach(k => localStorage.setItem(k, d.keys[k])); } catch (er) { frozen = false; return msg(t('読み込めませんでした。')); }
+        location.replace(location.pathname + '#home'); location.reload();
+      };
+    };
+  }
   function bindData() {
+    bindMove();
     const $ = id => document.getElementById(id), msg = s => { const e = $('delMsg'); if (e) e.textContent = s; };
     const twice = (b, sure, f) => { if (!b) return; b.onclick = async () => { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = sure; return; } b.disabled = true; msg(''); try { await f(); } catch (e) { b.disabled = false; msg(t(e && e.code === 'auth/requires-recent-login' ? '安全のため、いったんログアウトして、もう一度ログインしてから押してください。' : '消せませんでした。通信を確かめて、もう一度お試しください。')); } }; };
     twice($('delRec'), t('本当に消しますか？ もう一度押すと、すべての科目・単位・成績が消えます。元にはもどせません。'), async () => {
       if (window.langSync && window.langSync.state.user) await window.langSync.wipe();
+      frozen = true;
       try { Object.keys(localStorage).filter(k => k.startsWith('towana-lang')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* なし */ }
       location.replace(location.pathname);
     });
@@ -2710,6 +2742,10 @@
         </details>
         <details class="more mydata"><summary>${t('あなたのデータ')}</summary>
           <p class="small">${t('記録はこの端末にあります。ログインしている時は、クラウドにも写しがあります。')}</p>
+          <p class="small"><b>${t('別の端末へ移す')}</b> · ${t('ログインしなくても、記録をファイルに書き出して、別の端末で読み込めます。ファイルはあなたの手元にだけあります。')}</p>
+          <p class="mvrow"><button class="back" id="expRec">⬇ ${t('記録を書き出す')}</button><label class="back" for="impFile">⬆ ${t('記録を読み込む')}</label><input type="file" id="impFile" accept=".json,application/json" hidden></p>
+          <p class="small" id="impMsg" aria-live="polite"></p>
+          <p><button class="back danger" id="impGo" hidden></button></p>
           <p><button class="back danger" id="delRec">${t('記録を消す')}</button></p>
           ${signedIn ? `<p><button class="back danger" id="delAcct">${t('ログインのアカウントを消す')}</button></p>` : `<p class="small">${t('クラウドの写しも消すには、先にログインしてください。')}</p>`}
           <p class="small" id="delMsg" aria-live="polite"></p>
@@ -2750,7 +2786,9 @@
     w.setAttribute('aria-label', w.title);
   }
   document.getElementById('who').onclick = e => {
-    e.preventDefault(); if (R) return; myPage();
+    e.preventDefault(); if (R) return;
+    if (PACKS.en && !(pack() && isUni(pack()))) S.lang = 'en';   // 言語えらびから押した時も、マイページは英語で
+    myPage();
     const a = app.querySelector('.acct'); if (a) a.scrollIntoView({ block: 'center' });
   };
   function paintHead() {
