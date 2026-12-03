@@ -6,7 +6,7 @@ Towana University is a web app at https://towananika.github.io/lang/. Lessons ar
 
 ## What you can read
 - [Course Catalog](https://towananika.github.io/lang/catalog/): every course, its level, credits, outcomes, lessons and grading
-- [catalog.json](https://towananika.github.io/lang/catalog.json): the same catalog as JSON (66 courses, 52 open)
+- [catalog.json](https://towananika.github.io/lang/catalog.json): the same catalog as JSON (70 courses, 56 open)
 - [Terms of Use](https://towananika.github.io/lang/terms/)
 - [Privacy Policy](https://towananika.github.io/lang/privacy/)
 - [Academic Integrity Policy](https://towananika.github.io/lang/integrity/)

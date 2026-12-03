@@ -838,7 +838,7 @@
     // 番号は英語レベルで（2026-12-03 ひびき「学年より英語レベルで分ける」）：100番台＝A1・A2、200＝B1、300＝B2、400＝C1 以上。同じ帯の中は順に
     const band = { A1: 100, A2: 100, B1: 200, B2: 300 }, seen = {};
     curriculum(p).forEach(l => l.subjects.forEach(sj => {
-      const lv = sj.cefr || l.cefr || 'C1', b = band[lv] || 400; seen[b] = (seen[b] || 0) + 1;
+      const lv = sj.cefr || l.cefr || 'C1', b = band[lv] || 400; if (!sj.code) seen[b] = (seen[b] || 0) + 1;   // 自分の番号がある科目（第二外国語・バラエティ）は、ほかの番号をずらさない
       out.push({ sj, l, lv, code: sj.code || ((sj.cat === 'gen' ? 'GEN ' : 'ENG ') + (b + seen[b]) + (sj.hard ? 'H' : '')) });   // 第二外国語は SPA 101 など自分の番号
     }));
     return (p._sj = out);
