@@ -18,7 +18,7 @@ Towana University is a web app at https://towananika.github.io/lang/. Lessons ar
 - Towana is not an accredited university. Its credits and degrees are its own records of learning.
 
 ## Facts
-- Terms: 8 (Fall and Spring). Standard 15 credits a term, up to 18.
+- Terms: 8 (Fall and Spring). We suggest 6 courses (18 credits) a term; 15 credits keeps you on time, 18 is the most.
 - Degrees: Associate of Arts in English (60 credits), Bachelor of Arts in English (120 credits).
 - Levels: Year 1 A1 to A2, Year 2 B1 to B2, Year 3 C1, Year 4 C1+ (specialist English and a senior thesis).
 - Pass mark: 80 (B-). A 93, A- 90, B+ 87, B 83.
