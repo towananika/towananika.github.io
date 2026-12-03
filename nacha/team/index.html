@@ -52,14 +52,29 @@
   <nav class="my-jump" aria-label="Page sections">
     <a href="#grpManage" id="jumpManage" hidden><span aria-hidden="true">🛠</span><span data-i="my_s_manage">管理する</span></a>
     <a href="#playH"><span aria-hidden="true">🪷</span><span data-i="my_s_play">ナチャと遊ぶ</span></a>
-    <a href="#setH"><span aria-hidden="true">⚙️</span><span data-i="my_s_set">設定</span></a>
+    <a href="#mySets" id="jumpSet"><span aria-hidden="true">⚙️</span><span data-i="my_s_set">設定</span></a>
     <a href="#docBox" id="jumpDocs" hidden><span aria-hidden="true">📚</span><span data-i="tm_docs">開発資料</span></a>
   </nav>
   <!-- 1. あなたのアカウント -->
   <h2 class="sec" data-i="my_s_acct">あなたのアカウント</h2>
-  <section class="card mec">
+  <section class="card mec" id="profile">
     <div class="me"><span class="mav" id="meAv"></span><div class="minfo"><b id="meId"></b><small id="meMail"></small></div><span class="rbadge" id="meRole"></span></div>
     <p class="rdesc" id="meDesc"></p>
+    <button class="mysetbtn" type="button" id="setBtn" aria-expanded="false" aria-controls="mySets"><span aria-hidden="true">⚙️</span><span class="mst"><b data-i="my_s_set">設定</b><small data-i="my_set_open">言語・Google・パスワード・ログアウト</small></span><span class="chev" aria-hidden="true">›</span></button>
+    <div class="mysets" id="mySets" hidden>
+      <div class="langbox"><b data-i="my_lang">言語</b><div class="lchips" id="myLang" role="group" aria-label="Language"><button type="button" data-l="ja">日本語</button><button type="button" data-l="en">English</button><button type="button" data-l="ko">한국어</button><button type="button" data-l="zh">繁體中文</button><button type="button" data-l="zhs">简体中文</button><button type="button" data-l="th">ภาษาไทย</button><button type="button" data-l="km">ភាសាខ្មែរ</button><button type="button" data-l="id">Bahasa Indonesia</button></div></div>
+      <div class="glink"><b data-i="my_google">Googleでログイン</b><small id="gLinked" hidden></small><small id="gLinkHint" data-i="g_linkhint" hidden>Googleをつなぐと、次からボタン1つで入れます</small><div id="gLink"></div></div>
+      <details class="pwbox" id="pwBox"><summary><span id="pwSum" data-i="pw_change">パスワードを変える</span></summary>
+        <form id="pwForm" class="mform" autocomplete="on">
+          <label id="pwCurL"><span class="vh" data-i="pw_cur">今のパスワード</span><span class="pwf"><input id="pwCur" type="password" autocomplete="current-password" maxlength="64" data-i18n-ph="pw_cur" placeholder="今のパスワード"><button class="eye" type="button" aria-label="Show password" data-eye>👁</button></span></label>
+          <label><span class="vh" data-i="pw_new">新しいパスワード</span><span class="pwf"><input id="pwNew" type="password" autocomplete="new-password" required minlength="8" maxlength="64" data-i18n-ph="pw_new" placeholder="新しいパスワード（8文字以上）"><button class="eye" type="button" aria-label="Show password" data-eye>👁</button></span></label>
+          <label><span class="vh" data-i="ph_pw2">もう一度パスワード</span><span class="pwf"><input id="pwNew2" type="password" autocomplete="new-password" required minlength="8" maxlength="64" data-i18n-ph="ph_pw2" placeholder="もう一度パスワード"><button class="eye" type="button" aria-label="Show password" data-eye>👁</button></span></label>
+          <button class="btn" type="submit"><span data-i="pw_save">保存</span></button>
+          <p class="amsg" id="pwMsg" role="alert"></p>
+        </form>
+      </details>
+      <button class="btn alt sm" type="button" id="logoutBtn"><span data-i="tm_out">ログアウト</span></button>
+    </div>
   </section>
 
   <!-- 2. 管理（権限がある人だけ） -->
@@ -105,21 +120,6 @@
   </div>
 
   <!-- 4. 設定 -->
-  <h2 class="sec" id="setH" data-i="my_s_set">設定</h2>
-  <section class="card mysets">
-    <div class="langbox"><b data-i="my_lang">言語</b><div class="lchips" id="myLang" role="group" aria-label="Language"><button type="button" data-l="ja">日本語</button><button type="button" data-l="en">English</button><button type="button" data-l="ko">한국어</button><button type="button" data-l="zh">繁體中文</button><button type="button" data-l="zhs">简体中文</button><button type="button" data-l="th">ภาษาไทย</button><button type="button" data-l="km">ភាសាខ្មែរ</button><button type="button" data-l="id">Bahasa Indonesia</button></div></div>
-    <div class="glink"><b data-i="my_google">Googleでログイン</b><small id="gLinked" hidden></small><small id="gLinkHint" data-i="g_linkhint" hidden>Googleをつなぐと、次からボタン1つで入れます</small><div id="gLink"></div></div>
-    <details class="pwbox" id="pwBox"><summary><span id="pwSum" data-i="pw_change">パスワードを変える</span></summary>
-      <form id="pwForm" class="mform" autocomplete="on">
-        <label id="pwCurL"><span class="vh" data-i="pw_cur">今のパスワード</span><span class="pwf"><input id="pwCur" type="password" autocomplete="current-password" maxlength="64" data-i18n-ph="pw_cur" placeholder="今のパスワード"><button class="eye" type="button" aria-label="Show password" data-eye>👁</button></span></label>
-        <label><span class="vh" data-i="pw_new">新しいパスワード</span><span class="pwf"><input id="pwNew" type="password" autocomplete="new-password" required minlength="8" maxlength="64" data-i18n-ph="pw_new" placeholder="新しいパスワード（8文字以上）"><button class="eye" type="button" aria-label="Show password" data-eye>👁</button></span></label>
-        <label><span class="vh" data-i="ph_pw2">もう一度パスワード</span><span class="pwf"><input id="pwNew2" type="password" autocomplete="new-password" required minlength="8" maxlength="64" data-i18n-ph="ph_pw2" placeholder="もう一度パスワード"><button class="eye" type="button" aria-label="Show password" data-eye>👁</button></span></label>
-        <button class="btn" type="submit"><span data-i="pw_save">保存</span></button>
-        <p class="amsg" id="pwMsg" role="alert"></p>
-      </form>
-    </details>
-    <button class="btn alt sm" type="button" id="logoutBtn"><span data-i="tm_out">ログアウト</span></button>
-  </section>
 </div>
 <section id="docBox" hidden>
   <div class="dochead"><h2 class="sec" data-i="tm_docs">開発資料</h2><span class="secret" data-i="tm_secret">社外秘・転載禁止</span></div>

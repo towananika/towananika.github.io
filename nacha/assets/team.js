@@ -388,3 +388,16 @@
   if(state){call('renew').then(function(j){if(j.ok){state.exp=j.exp;state.user=j.user;save()}else if(j.status===401){state=null;save()}load()},function(){load()})}
   else render();
 })();
+
+// 設定はプロフィールのカードから開く（2026-12-03）。#settings / #mySets で来たら開いた状態で出す
+(function(){
+  var btn=document.getElementById('setBtn'), box=document.getElementById('mySets'), jump=document.getElementById('jumpSet');
+  if(!btn||!box)return;
+  function setOpen(open,scroll){
+    box.hidden=!open; btn.setAttribute('aria-expanded',open?'true':'false'); btn.classList.toggle('open',open);
+    if(open&&scroll)setTimeout(function(){btn.scrollIntoView({behavior:'smooth',block:'start'})},30);
+  }
+  btn.addEventListener('click',function(){setOpen(box.hidden,false)});
+  if(jump)jump.addEventListener('click',function(e){e.preventDefault();setOpen(true,true)});
+  var h=location.hash;if(h==='#settings'||h==='#mySets'||h==='#pwBox')setOpen(true,true);
+})();
