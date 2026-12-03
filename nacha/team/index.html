@@ -24,9 +24,18 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden><span data-i="copied">リンクをコピーしました</span></div>
 <main id="main">
 <h1 class="pt" id="ptT" data-i="my_title">マイページ</h1>
+<p class="ps" id="ptS" data-i="my_sub">あなたのアカウントと、使える機能がまとまっているページです</p>
 
 <section id="authBox" class="card authc" hidden>
-  <div class="ahero"><span class="abub"><h1 class="ah0" data-i="au_hi">おかえり！</h1></span><img src="../assets/nacha-wink.webp" alt="" width="712" height="1072"></div>
+  <div class="ahero"><span class="abub"><h1 class="ah0" data-i="my_hi">ようこそ！</h1></span><img src="../assets/nacha-wink.webp" alt="" width="712" height="1072"></div>
+  <div class="my-intro">
+    <b data-i="my_in_h">マイページでできること</b>
+    <ul>
+      <li data-i="my_in_1">ログインすると、あなたが使える機能がここに並びます</li>
+      <li data-i="my_in_2">関係者は、開発資料（社外秘）を見られます</li>
+      <li data-i="my_in_3">名鑑・お守り・診断は、ログインしなくても楽しめます</li>
+    </ul>
+  </div>
   <div class="gbox"><div class="gbtn" id="gBtn"></div><button class="mbtn" type="button" id="mailBtn" aria-expanded="false">✉️ <span data-i="g_mail">メールで続ける</span></button></div>
   <p class="amsg gmsg" id="gMsg" role="alert"></p>
   <form id="authForm" class="mform" autocomplete="on" hidden>
@@ -35,73 +44,76 @@
     <button class="btn" type="submit" id="aSubmit"><span id="aSubmitL" data-i="tm_login">ログイン</span></button>
     <p class="amsg" id="aMsg" role="alert"></p>
   </form>
-  <p class="afoot"><span data-i="tm_noacc">アカウントがない方は</span> <a href="../join/" data-i="jn_title">会員登録</a></p>
+  <p class="afoot"><span data-i="tm_noacc">アカウントがない方は</span> <a href="../join/" data-i="jn_title">会員登録</a> · <a href="../" data-i="my_skip">ログインせずにホームへ</a></p>
 </section>
 
-<section id="meBox" class="card mec" hidden>
-  <div class="me"><span class="mav" id="meAv"></span><div class="minfo"><b id="meId"></b><small id="meMail"></small></div><span class="rbadge" id="meRole"></span></div>
-  <p class="rdesc" id="meDesc"></p>
-  
-  <!-- マイページ・機能タイルメニュー -->
-  <div class="my-dashboard" id="myDashboard">
+<div id="meBox" hidden>
+  <!-- 1. あなたのアカウント -->
+  <h2 class="sec" data-i="my_s_acct">あなたのアカウント</h2>
+  <section class="card mec">
+    <div class="me"><span class="mav" id="meAv"></span><div class="minfo"><b id="meId"></b><small id="meMail"></small></div><span class="rbadge" id="meRole"></span></div>
+    <p class="rdesc" id="meDesc"></p>
+  </section>
+
+  <!-- 2. 管理（権限がある人だけ） -->
+  <div id="grpManage" hidden>
+    <h2 class="sec" data-i="my_s_manage">管理する</h2>
     <div class="dash-tiles">
       <a class="dash-tile" id="dashOwner" href="/owner/" hidden>
-        <span class="dash-icon">👑</span>
-        <div class="dash-text">
-          <b>オーナー管理画面</b>
-          <small>各プロジェクトの投稿予約の状況</small>
-        </div>
-        <span class="dash-badge">オーナー限定</span>
+        <span class="dash-icon" aria-hidden="true">👑</span>
+        <span class="dash-text"><b data-i="my_t_owner">オーナーページ</b><small data-i="my_t_owner_d">各プロジェクトの投稿管理・予約の状況</small></span>
+        <span class="dash-badge" data-i="my_b_owner">オーナー</span>
       </a>
       <a class="dash-tile" id="dashAdmin" href="../admin/" hidden>
-        <span class="dash-icon">👥</span>
-        <div class="dash-text">
-          <b>会員の管理</b>
-          <small>メンバー一覧の確認・権限の変更</small>
-        </div>
-        <span class="dash-badge">管理者限定</span>
+        <span class="dash-icon" aria-hidden="true">👥</span>
+        <span class="dash-text"><b data-i="ad_title">会員の管理</b><small data-i="my_t_admin_d">メンバー一覧と、区分（権限）の変更</small></span>
+        <span class="dash-badge" data-i="my_b_admin">管理者</span>
       </a>
       <a class="dash-tile" id="dashDocs" href="#docBox" hidden>
-        <span class="dash-icon">📚</span>
-        <div class="dash-text">
-          <b>プロジェクト関連資料</b>
-          <small>社内スライド・企画書（章別ボード）</small>
-        </div>
-        <span class="dash-arrow">&darr;</span>
-      </a>
-      <a class="dash-tile" id="dashAmulet" href="../amulet/">
-        <span class="dash-icon">🧧</span>
-        <div class="dash-text">
-          <b>蓮華護身符（お守り）</b>
-          <small>毎日の加護を授かる・デジタル願掛け</small>
-        </div>
-        <span class="dash-arrow">&rarr;</span>
-      </a>
-      <a class="dash-tile" id="dashSecurity" href="#pwBox">
-        <span class="dash-icon">🔒</span>
-        <div class="dash-text">
-          <b>アカウント設定</b>
-          <small>パスワード変更・Google連携</small>
-        </div>
-        <span class="dash-arrow">&darr;</span>
+        <span class="dash-icon" aria-hidden="true">📚</span>
+        <span class="dash-text"><b data-i="tm_docs">開発資料</b><small data-i="my_t_docs_d">社内スライド・企画書（このページの下にあります）</small></span>
+        <span class="dash-arrow" aria-hidden="true">&darr;</span>
       </a>
     </div>
   </div>
 
-  <div class="glink"><small id="gLinked" hidden></small><small id="gLinkHint" data-i="g_linkhint" hidden>Googleをつなぐと、次からボタン1つで入れます</small><div id="gLink"></div></div>
-  <div class="langbox"><b data-i="my_lang">言語</b><div class="lchips" id="myLang" role="group" aria-label="Language"><button type="button" data-l="ja">日本語</button><button type="button" data-l="en">English</button><button type="button" data-l="ko">한국어</button><button type="button" data-l="zh">繁體中文</button><button type="button" data-l="zhs">简体中文</button><button type="button" data-l="th">ภาษาไทย</button><button type="button" data-l="km">ភាសាខ្មែរ</button><button type="button" data-l="id">Bahasa Indonesia</button></div></div>
-  <details class="pwbox" id="pwBox"><summary><span id="pwSum" data-i="pw_change">パスワードを変える</span></summary>
-    <form id="pwForm" class="mform" autocomplete="on">
-      <label id="pwCurL"><span class="vh" data-i="pw_cur">今のパスワード</span><span class="pwf"><input id="pwCur" type="password" autocomplete="current-password" maxlength="64" data-i18n-ph="pw_cur" placeholder="今のパスワード"><button class="eye" type="button" aria-label="Show password" data-eye>👁</button></span></label>
-      <label><span class="vh" data-i="pw_new">新しいパスワード</span><span class="pwf"><input id="pwNew" type="password" autocomplete="new-password" required minlength="8" maxlength="64" data-i18n-ph="pw_new" placeholder="新しいパスワード（8文字以上）"><button class="eye" type="button" aria-label="Show password" data-eye>👁</button></span></label>
-      <label><span class="vh" data-i="ph_pw2">もう一度パスワード</span><span class="pwf"><input id="pwNew2" type="password" autocomplete="new-password" required minlength="8" maxlength="64" data-i18n-ph="ph_pw2" placeholder="もう一度パスワード"><button class="eye" type="button" aria-label="Show password" data-eye>👁</button></span></label>
-      <button class="btn" type="submit"><span data-i="pw_save">保存</span></button>
-      <p class="amsg" id="pwMsg" role="alert"></p>
-    </form>
-  </details>
-  <button class="btn alt sm" type="button" id="logoutBtn"><span data-i="tm_out">ログアウト</span></button>
-</section>
-<p class="card note2" id="generalNote" hidden><span data-i="tm_general">一般ユーザーとしてログイン中です。関係者の資料は、管理者が権限を付けると見られます。</span></p>
+  <!-- 3. ナチャと遊ぶ（だれでも） -->
+  <h2 class="sec" data-i="my_s_play">ナチャと遊ぶ</h2>
+  <div class="dash-tiles">
+    <a class="dash-tile" href="../characters/">
+      <span class="dash-icon" aria-hidden="true">🪷</span>
+      <span class="dash-text"><b data-i="nav_chars">名鑑</b><small data-i="my_t_chars_d">ナチャと仲間の神様を知る</small></span>
+      <span class="dash-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+    <a class="dash-tile" href="../amulet/">
+      <span class="dash-icon" aria-hidden="true">🧧</span>
+      <span class="dash-text"><b data-i="nav_amulet">お守り</b><small data-i="my_t_amulet_d">毎日の加護を授かる・デジタル願掛け</small></span>
+      <span class="dash-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+    <a class="dash-tile" href="../quiz/">
+      <span class="dash-icon" aria-hidden="true">🔮</span>
+      <span class="dash-text"><b data-i="nav_quiz">診断</b><small data-i="my_t_quiz_d">今日の守護神を占う</small></span>
+      <span class="dash-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+  </div>
+
+  <!-- 4. 設定 -->
+  <h2 class="sec" id="setH" data-i="my_s_set">設定</h2>
+  <section class="card mysets">
+    <div class="langbox"><b data-i="my_lang">言語</b><div class="lchips" id="myLang" role="group" aria-label="Language"><button type="button" data-l="ja">日本語</button><button type="button" data-l="en">English</button><button type="button" data-l="ko">한국어</button><button type="button" data-l="zh">繁體中文</button><button type="button" data-l="zhs">简体中文</button><button type="button" data-l="th">ภาษาไทย</button><button type="button" data-l="km">ភាសាខ្មែរ</button><button type="button" data-l="id">Bahasa Indonesia</button></div></div>
+    <div class="glink"><b data-i="my_google">Googleでログイン</b><small id="gLinked" hidden></small><small id="gLinkHint" data-i="g_linkhint" hidden>Googleをつなぐと、次からボタン1つで入れます</small><div id="gLink"></div></div>
+    <details class="pwbox" id="pwBox"><summary><span id="pwSum" data-i="pw_change">パスワードを変える</span></summary>
+      <form id="pwForm" class="mform" autocomplete="on">
+        <label id="pwCurL"><span class="vh" data-i="pw_cur">今のパスワード</span><span class="pwf"><input id="pwCur" type="password" autocomplete="current-password" maxlength="64" data-i18n-ph="pw_cur" placeholder="今のパスワード"><button class="eye" type="button" aria-label="Show password" data-eye>👁</button></span></label>
+        <label><span class="vh" data-i="pw_new">新しいパスワード</span><span class="pwf"><input id="pwNew" type="password" autocomplete="new-password" required minlength="8" maxlength="64" data-i18n-ph="pw_new" placeholder="新しいパスワード（8文字以上）"><button class="eye" type="button" aria-label="Show password" data-eye>👁</button></span></label>
+        <label><span class="vh" data-i="ph_pw2">もう一度パスワード</span><span class="pwf"><input id="pwNew2" type="password" autocomplete="new-password" required minlength="8" maxlength="64" data-i18n-ph="ph_pw2" placeholder="もう一度パスワード"><button class="eye" type="button" aria-label="Show password" data-eye>👁</button></span></label>
+        <button class="btn" type="submit"><span data-i="pw_save">保存</span></button>
+        <p class="amsg" id="pwMsg" role="alert"></p>
+      </form>
+    </details>
+    <button class="btn alt sm" type="button" id="logoutBtn"><span data-i="tm_out">ログアウト</span></button>
+  </section>
+</div>
 <section id="docBox" hidden>
   <div class="dochead"><h2 class="sec" data-i="tm_docs">開発資料</h2><span class="secret" data-i="tm_secret">社外秘・転載禁止</span></div>
   <div id="docBoard" class="board-grid doc-board"></div>

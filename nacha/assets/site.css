@@ -1948,3 +1948,14 @@ body.authmode main{padding-bottom:24px}
 .lchips{display:flex;flex-wrap:wrap;gap:8px}
 .lchips button{font:inherit;font-size:13px;padding:8px 14px;min-height:40px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
 .lchips button[aria-current="true"]{background:var(--accSoft);color:var(--acc);border-color:var(--acc);font-weight:700}
+
+/* --- マイページの構成（2026-12-03）：あなた → 管理 → 遊ぶ → 設定 --- */
+.my-intro{margin:4px 0 14px;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);text-align:left}
+.my-intro b{display:block;font-size:14px;color:var(--ink);margin-bottom:6px}
+.my-intro ul{margin:0;padding-left:1.2em;display:grid;gap:4px;font-size:13px;color:var(--sub);line-height:1.5}
+#meBox .sec:first-child{margin-top:14px}
+#meBox .dash-tiles{margin-bottom:4px}
+.mysets .langbox{margin-top:0}
+.mysets .glink{padding-top:12px;border-top:1px solid var(--line)}
+.mysets .glink b,.mysets .langbox b{font-size:14px;color:var(--ink)}
+.mysets .pwbox{padding-top:12px;border-top:1px solid var(--line)}

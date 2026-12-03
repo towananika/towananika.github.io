@@ -76,7 +76,7 @@
 
   function render(){
     var u=state&&state.user;
-    $('authBox').hidden=!!u; $('meBox').hidden=!u; $('ptT').hidden=!u;
+    $('authBox').hidden=!!u; $('meBox').hidden=!u; $('ptT').hidden=!u; if($('ptS'))$('ptS').hidden=!u;
     document.body.classList.toggle('authmode',!u);
     $('docBox').hidden=!(u&&u.member);
     $('aSubmitL').textContent=t(mode==='login'?'tm_login':'tm_reg');
@@ -85,13 +85,15 @@
     if($('dashOwner')) $('dashOwner').hidden=!(u&&u.ownerGoogle);   // Googleで確かめたオーナー（jaykim）だけ
     if($('dashDev')) $('dashDev').hidden=!(u&&(u.admin||u.owner));
     if($('dashDocs')) $('dashDocs').hidden=!(u&&u.member);
+    // 管理の見出しは、管理のタイルが1つでも見えるときだけ出す
+    if($('grpManage')) $('grpManage').hidden=!(u&&(u.member||u.admin||u.ownerGoogle));
 
     if(u){
       var r=u.owner?'owner':u.admin?'admin':u.member?'member':'user';
       $('meId').textContent=u.id;$('meMail').textContent=u.google||u.email||'';
       $('meAv').textContent=(u.id[0]||'?').toUpperCase();$('meAv').className='mav r-'+r;
       $('meRole').textContent=t(roleKey(u));$('meRole').className='rbadge r-'+r;
-      $('meDesc').textContent=t('ad_d_'+r);
+      $('meDesc').textContent=t('my_d_'+r);
       // Google だけで作ったアカウントは、今のパスワードなしで初めのパスワードを決める
       $('pwCurL').hidden=u.hasPassword===false;$('pwSum').textContent=t(u.hasPassword===false?'pw_set':'pw_change');
     }
