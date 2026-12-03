@@ -67,6 +67,10 @@
   .steps { display:grid; gap:10px; } .steps div { display:flex; gap:10px; align-items:flex-start; }
   .steps i { flex:none; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--wood-soft); color:var(--wood); font-style:normal; font-weight:800; }
   .steps b { display:block; font-size:15px; } .steps small { font-size:13px; color:var(--muted); }
+  .fc { display:grid; gap:6px; } .fc div { display:flex; gap:8px; align-items:flex-start; font-size:14px; }
+  .fc i { flex:none; min-width:52px; text-align:center; font-style:normal; font-weight:800; font-size:12px; border-radius:8px; padding:3px 4px; }
+  .fc i.y { background:var(--sage-soft); color:var(--sage); } .fc i.m { background:var(--wood-soft); color:var(--wood); } .fc i.n { background:var(--red-soft); color:var(--red); }
+  .fc small { display:block; font-size:13px; color:var(--muted); }
   .rel { display:grid; gap:6px; } .rel a { text-decoration:none; color:var(--text); background:var(--bg); border-radius:10px; padding:8px 10px; }
   .rel b { display:block; font-size:14px; } .rel small { font-size:13px; color:var(--muted); }
   .src { font-size:12px; color:var(--muted); } .src a { color:var(--muted); }
@@ -227,6 +231,24 @@
     <q>みんなが欲ばる時はこわがり、みんながこわがる時は欲ばれ。</q>
   </div>
 
+  <div class="card" id="buffett10">
+    <h2>出回る「バフェットの10の教え」は本物？</h2>
+    <p class="note" style="margin:0 0 10px">SNS（2026年12月に見たInstagram）で広まる10か条を、本人の手紙・発言とくらべた。<b style="color:var(--text)">本人のものと確かめられるのは10のうち3つ</b>。残りは似た話の言いかえか、出典なし。</p>
+    <div class="fc">
+      <div><i class="y">本人</i><span>毎日読む<small>若いころから1日の多くを読むことに使う、と何度も話している</small></span></div>
+      <div><i class="y">本人</i><span>人前で話せるようになる<small>話し方の講座（デール・カーネギー）の修了証を大学の学位でなく壁にかけた</small></span></div>
+      <div><i class="y">本人</i><span>車は高くなくていい<small>同じ家・ふつうの車で質素に暮らした</small></span></div>
+      <div><i class="m">言いかえ</i><span>家はできるだけ早く買う<small>1958年に3万1500ドルで買った家を「3番目にいい投資」と言った。でも同じ手紙で「借りて、そのお金を株に入れたほうが増えた」とも書いた。<b>「早く買え」とは言っていない</b>。家は暮らしのため</small></span></div>
+      <div><i class="m">言いかえ</i><span>感情をコントロールする<small>「投資に要るのは頭のよさより、まわりを狂わせる衝動をおさえる気質」は本人の考え。でも「人の言葉に心を乱されない…」に似た文は、偽のバフェットのアカウント発と確認されている</small></span></div>
+      <div><i class="m">言いかえ</i><span>体を鍛える<small>「一生に1台しか車をもらえないなら大事にするはず。心と体も同じ」というたとえは本人。本人はコーラとマクドナルドが好き</small></span></div>
+      <div><i class="m">言いかえ</i><span>質のよい長持ちするものを買う<small>「値段は払うもの、価値は手に入れるもの」に近い。ただし株の話</small></span></div>
+      <div><i class="n">出典なし</i><span>親せき・友だちと仕事しない<small>むしろ逆。友人マンガーと60年近く組み、息子もバークシャーの取締役</small></span></div>
+      <div><i class="n">出典なし</i><span>機会があれば起業する<small>本人の道は、よい会社を買って持つこと</small></span></div>
+      <div><i class="n">出典なし</i><span>ひとりに慣れる<small>本人の言葉として見つからない</small></span></div>
+    </div>
+    <p class="warn">わたしへのポイント：家は「早く」より「3年以内に使うお金を株に入れない」「無理のない額で」。投資でいちばん効くのは、下がった時にあわてない気質。 → <a href="realestate.html" style="color:inherit">不動産</a>・<a href="#dip" style="color:inherit">下落買い</a></p>
+  </div>
+
   <div class="card">
     <h2>わたしのルール</h2>
     <div id="rules"></div>
@@ -252,7 +274,7 @@
     <a href="../money/assets.html#grow" style="grid-column:1/3">成長への投資（体・知・心）</a>
   </div>
 
-  <p class="src">出典：<a href="https://www.aaii.com/latest/article/10339-how-likely-is-a-market-downturn">AAII</a>・<a href="https://blog.siebert.com/always-win-why-time-is-the-only-real-edge-in-markets">Siebert</a>（損の確率）、<a href="https://www.nbclosangeles.com/news/business/money-report/selling-out-during-the-markets-worst-days-can-hurt-you-research-shows-heres-how-much-you-could-lose/3672609/">J.P.モルガン（CNBC）</a>（10日）、<a href="https://www.berkshirehathaway.com/letters/2013ltr.pdf">バークシャー2013年の手紙</a>、<a href="https://investor.vanguard.com/investing/how-to-invest/model-portfolio-allocation">Vanguard</a>（割合・一括）、<a href="https://www.spglobal.com/spdji/en/spiva/article/spiva-us/">SPIVA</a>（89%）、<a href="https://www.dalbar.com/Portals/dalbar/Cache/News/PressReleases/2025QAIBPressRelease.pdf">DALBAR</a>（2024年）、<a href="https://cm.asiae.co.kr/en/article/2025111716150125708">アジア経済</a>（口座の順番）。</p>
+  <p class="src">出典：<a href="https://www.aaii.com/latest/article/10339-how-likely-is-a-market-downturn">AAII</a>・<a href="https://blog.siebert.com/always-win-why-time-is-the-only-real-edge-in-markets">Siebert</a>（損の確率）、<a href="https://www.nbclosangeles.com/news/business/money-report/selling-out-during-the-markets-worst-days-can-hurt-you-research-shows-heres-how-much-you-could-lose/3672609/">J.P.モルガン（CNBC）</a>（10日）、<a href="https://www.berkshirehathaway.com/letters/2013ltr.pdf">バークシャー2013年の手紙</a>、<a href="https://www.bloomberg.com/news/articles/2011-02-28/buffett-says-buying-his-home-for-31-500-was-third-best-investment-he-made">Bloomberg</a>（家）、<a href="https://fs.blog/temperament-matters/">Farnam Street</a>（気質）、<a href="https://www.cnbc.com/2017/02/03/4-public-speaking-lessons-that-changed-warren-buffetts-life.html">CNBC</a>（話し方）、<a href="https://checkyourfact.com/2019/08/27/fact-check-warren-buffett-suffer-emotional-reaction-true-power-allow-pass-words/">Check Your Fact</a>（偽アカウント）、<a href="https://investor.vanguard.com/investing/how-to-invest/model-portfolio-allocation">Vanguard</a>（割合・一括）、<a href="https://www.spglobal.com/spdji/en/spiva/article/spiva-us/">SPIVA</a>（89%）、<a href="https://www.dalbar.com/Portals/dalbar/Cache/News/PressReleases/2025QAIBPressRelease.pdf">DALBAR</a>（2024年）、<a href="https://cm.asiae.co.kr/en/article/2025111716150125708">アジア経済</a>（口座の順番）。</p>
 </main>
 <script>
 (function () {
