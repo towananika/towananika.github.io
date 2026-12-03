@@ -2614,7 +2614,7 @@
     if ($('mUp')) $('mUp').onclick = run(() => ls.mailSignup(mail(), pass()));
     if ($('mReset')) $('mReset').onclick = run(async () => { await ls.mailReset(mail()); msg(t('パスワードを決め直すメールを送りました。')); });
   }
-  document.addEventListener('lang-user', () => { if (!R) { const a = app.querySelector('.acct'); if (a) { a.outerHTML = acctHtml(); bindAcct(); } } });
+  document.addEventListener('lang-user', () => { paintWho(); if (!R) { const a = app.querySelector('.acct'); if (a) { a.outerHTML = acctHtml(); bindAcct(); } } });
   /* 言語えらび：シンプルに、大きなタイルで1タップ（2026-12-02 ひびき「Duolingo みたいに」）。いま開いているのは英語学科だけ。
      ほかは準備中で「学びたい」を押せる（ログインした人の記録に入り、次に開く学科を決める参考に。名前なしの数だけ） */
   // 言語は「地域の言葉」が基準（2026-12-02 ひびき：アメリカ英語、中国語なら北京・広東・上海…）。[id, ランドマーク, 日本語名, 英語名, 地域, 地域（英語）, 群]
@@ -2737,7 +2737,24 @@
     const k = +e.key; if (!R.done && k >= 1 && k <= 4) { const b = app.querySelector(`.opt[data-i="${k - 1}"]`); if (b) b.click(); }
   });
 
+  /* 右上のログイン（2026-12-03 ひびき「ログイン機能いれて」）：ログインはマイページにあったが見つけにくかった。
+     ログインしていない時は「Log in」、している時は名前の頭文字。押すとマイページのログインへ。英語学科の画面だけ */
+  function paintWho() {
+    const w = document.getElementById('who'); if (!w) return;
+    const p = pack(), ls = window.langSync, u = ls && ls.state.user;
+    w.hidden = !(p && isUni(p) && ls);
+    if (w.hidden) return;
+    w.classList.toggle('in', !!u);
+    w.textContent = u ? ((u.name || '?').trim()[0] || '?').toUpperCase() : t('ログイン');
+    w.title = u ? t('ログイン中') + (u.name ? ' · ' + u.name : '') : t('ログイン');
+    w.setAttribute('aria-label', w.title);
+  }
+  document.getElementById('who').onclick = e => {
+    e.preventDefault(); if (R) return; myPage();
+    const a = app.querySelector('.acct'); if (a) a.scrollIntoView({ block: 'center' });
+  };
   function paintHead() {
+    paintWho();
     const here = document.querySelector('.top .here'); if (here) here.textContent = t('言語学習');
     const L = uiLang(); document.documentElement.lang = L === 'zh' ? 'zh-CN' : L;
     paintSound();
