@@ -2291,6 +2291,7 @@
         <button class="mi" data-m="acct">👤 ${t('マイページ')}${window.langSync && window.langSync.state.user ? '' : ' · ' + t('ログイン')}</button>
         <button class="mi" data-m="rush">⚡ ${t('60秒ラッシュ')}</button>
         <button class="mi" data-m="chart">🧭 ${t('ほかの言語')}</button>
+        ${installEvt ? `<button class="mi" data-m="install">📲 ${t('ホーム画面に追加')}</button>` : ''}
         <button class="mi ${quiet() ? 'on' : ''}" data-m="quiet">🔇 ${t('今日は音なし')}${quiet() ? ' ✓' : ''}</button>
         <button class="mi ${S.slow ? 'on' : ''}" data-m="slow">🐢 ${t('ゆっくり読む')}${S.slow ? ' ✓' : ''}</button>
         ${!r.pledge ? `<button class="mi" data-m="id">🪪 ${t('学生証をもらう')}</button>` : ''}
@@ -2353,6 +2354,7 @@
       if (m === 'ics') return saveIcs(p, r);
       if (m === 'rush') return startRush();
       if (m === 'chart') return chart();
+      if (m === 'install') { const ev = installEvt; installEvt = null; b.remove(); return ev && ev.prompt(); }
       if (m === 'b2') return startXfer();
       if (m === 'id') return letterScreen();
       if (m === 'quiet') { S.quiet = quiet() ? null : today(); save(); return home(); }
@@ -2738,6 +2740,10 @@
   // 上の校名：ホームへ。課・テストの途中は押しても抜けない（不正防止）
   const brand = document.querySelector('.top .brand');
   if (brand) brand.onclick = e => { e.preventDefault(); if (R) return; if (pack()) home(); else chart(); };
+  // ホーム画面に追加（PWA）：sw.js がこのサイトのファイルだけを端末に置き、電波がない時も開ける。テストの自動操作中は入れない
+  let installEvt = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+  if ('serviceWorker' in navigator && !navigator.webdriver) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   // 途中で閉じた課・テストを先に片づけてから、URL のページへ（入学していない時などは海図へ）
   liveRecover();
   route();

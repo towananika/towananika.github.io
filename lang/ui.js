@@ -220,7 +220,7 @@ Object.assign(window.LANG_UI.en, {
 Object.assign(window.LANG_UI.en, {
   '時間': 'Time', 'いつでも': 'Anytime', '時間を決める': 'Set a time', '決まった時間のほうが続く人に。カレンダーに入れられます。': 'For people who like a fixed time. You can add it to your calendar.',
   'その日のうちなら、いつでも。': 'Any time that day.', 'きっかけ（任意）': 'Cue (optional)', 'いつでもどうぞ。': 'Any time.', 'カレンダーに入れる': 'Add to calendar',
-  'マイページ': 'My page', 'ホーム': 'Home', 'コース': 'Courses', 'ほかの言語': 'Other languages', '名前（この端末だけ）': 'Name (this device only)', '学びたい言語': 'Languages I want to learn', '第1': '1st', '第2': '2nd', '第3': '3rd',
+  'マイページ': 'My page', 'ホーム': 'Home', 'コース': 'Courses', 'ほかの言語': 'Other languages', 'ホーム画面に追加': 'Add to Home Screen', '名前（この端末だけ）': 'Name (this device only)', '学びたい言語': 'Languages I want to learn', '第1': '1st', '第2': '2nd', '第3': '3rd',
   'もっとくわしく（任意）': 'More about me (optional)', 'いつまでに': 'Goal date',
   '入れなくても学習は何も変わりません。ログインしている時だけ記録といっしょに保存し、名前なしの数として、新しい学科や教材を決めるのに使います。': 'You can skip this. It changes nothing in your lessons. If you log in, we save it with your record and use only anonymous totals to plan new courses.',
   'くわしい情報を消す': 'Delete these details',
