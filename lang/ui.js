@@ -346,3 +346,4 @@ Object.assign(window.LANG_UI.en, {
   '回復相談が受けられます。約10分、あなたのための時間です。': 'A recovery session is open for you. About 10 minutes, just for you.'
 });
 Object.assign(window.LANG_UI.en, { 'レベル {0}': 'Level {0}', 'いまのレベル': 'Your level' });
+Object.assign(window.LANG_UI.en, { '出典：': 'Source: ', 'とわな大学のオリジナル（AI を使って作成）。人物と出来事は架空です。': 'Original text written for Towana University (AI-assisted). The people and events are fictional.', 'とわな大学のオリジナル（AI を使って作成）。': 'Original text written for Towana University (AI-assisted).' });

@@ -1229,6 +1229,7 @@
           ${pass >= 2 && voice ? `<button class="say small" data-line="${i}" aria-label="${t('読み上げ')}">🔊</button>` : ''}${pass === 3 && canMic() ? `<button class="say small" data-mic="${i}" aria-label="${t('🎤 話す')}">🎤</button><span class="sc" id="sc${i}"></span>` : ''}</div></li>`; }).join('')}</ol>
         ${u.next ? `<p class="cliff">${pass === 3 ? esc(nm(u, 'next')) : ''}</p>` : ''}
         <p class="gloss" id="gloss" hidden></p>
+        ${pass > 1 ? srcHtml(u) : ''}
         <div class="cta"><div class="row">${voice ? `<button class="go ghost" id="playAll">▶ ${t('もう一度聞く')}</button>` : ''}<button class="go" id="snext">${pass < 3 ? t('つぎへ') : t('問題へ')}</button></div></div>
       </section>`;
     document.getElementById('quit').onclick = () => { playTok++; try { speechSynthesis.cancel(); } catch (e) { /* なし */ } home(); };
@@ -1343,6 +1344,8 @@
     paint();
     if (aiKey() && !T.msgs.length) send();
   }
+  // 教材の出典（2026-12-03 ひびき「記事やストーリーは根拠を」）：src があればそれ、なければ「とわなのオリジナル（AI を使って作成）」
+  const srcHtml = u => `<p class="src">${t('出典：')}${u.src ? esc(u.src) : t(u.lines ? 'とわな大学のオリジナル（AI を使って作成）。人物と出来事は架空です。' : 'とわな大学のオリジナル（AI を使って作成）。')}</p>`;
   function readScreen() {
     focus(true);
     const u = R.passage;
@@ -1352,6 +1355,7 @@
         <p class="qlabel">${t('まず読む。線のある語をタップすると英語の説明が出ます')}</p>
         <article class="psg-text">${passageHtml(u)}</article>
         <p class="gloss" id="gloss" hidden></p>
+        ${srcHtml(u)}
         <div class="cta"><button class="go big" id="toQ">${t('読んだ → 問題へ（{0}問）', R.qs.length)}</button></div>
       </section>`;
     bindGloss(u, document.getElementById('gloss'));
