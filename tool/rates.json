@@ -1,62 +1,62 @@
 {
-  "updated": "2026-12-03T05:00:18+09:00",
+  "updated": "2026-12-04T08:41:57+09:00",
   "source": "open.er-api.com",
   "hasCash": false,
   "note": "KRW建て。unit 単位あたりの韓国ウォン。この取得元では基準レートのみ。現金の売買レートは入らない。",
   "rates": {
     "USD": {
       "unit": 1,
-      "base": 1328.02,
+      "base": 1326.26,
       "cashBuy": null,
       "cashSell": null,
       "ttBuy": null,
       "ttSell": null,
       "name": "미국 달러",
-      "date": "02 Dec 2026",
+      "date": "03 Dec 2026",
       "time": ""
     },
     "JPY": {
       "unit": 100,
-      "base": 829.66,
+      "base": 824.24,
       "cashBuy": null,
       "cashSell": null,
       "ttBuy": null,
       "ttSell": null,
       "name": "일본 옌",
-      "date": "02 Dec 2026",
+      "date": "03 Dec 2026",
       "time": ""
     },
     "EUR": {
       "unit": 1,
-      "base": 1445.09,
+      "base": 1440.92,
       "cashBuy": null,
       "cashSell": null,
       "ttBuy": null,
       "ttSell": null,
       "name": "유로",
-      "date": "02 Dec 2026",
+      "date": "03 Dec 2026",
       "time": ""
     },
     "CNY": {
       "unit": 1,
-      "base": 198.73,
+      "base": 198.97,
       "cashBuy": null,
       "cashSell": null,
       "ttBuy": null,
       "ttSell": null,
       "name": "중국 위안",
-      "date": "02 Dec 2026",
+      "date": "03 Dec 2026",
       "time": ""
     },
     "GBP": {
       "unit": 1,
-      "base": 1730.1,
+      "base": 1727.12,
       "cashBuy": null,
       "cashSell": null,
       "ttBuy": null,
       "ttSell": null,
       "name": "영국 파운드",
-      "date": "02 Dec 2026",
+      "date": "03 Dec 2026",
       "time": ""
     },
     "AUD": {
@@ -67,7 +67,7 @@
       "ttBuy": null,
       "ttSell": null,
       "name": "호주 달러",
-      "date": "02 Dec 2026",
+      "date": "03 Dec 2026",
       "time": ""
     }
   },
@@ -775,20 +775,31 @@
         "GBP": 1730.1,
         "AUD": 880.28
       }
+    },
+    {
+      "date": "2026-12-04",
+      "base": {
+        "USD": 1326.26,
+        "JPY": 824.24,
+        "EUR": 1440.92,
+        "CNY": 198.97,
+        "GBP": 1727.12,
+        "AUD": 880.28
+      }
     }
   ],
   "yields": {
     "kr": {
-      "date": "20261202",
+      "date": "20261203",
       "source": "BOK ECOS 817Y002",
       "curve": {
-        "1": 3.713,
-        "2": 3.754,
-        "3": 3.739,
-        "5": 3.806,
-        "10": 3.93,
-        "20": 4.048,
-        "30": 4.015
+        "1": 3.722,
+        "2": 3.782,
+        "3": 3.766,
+        "5": 3.838,
+        "10": 3.956,
+        "20": 4.108,
+        "30": 4.073
       }
     },
     "us": {
@@ -805,10 +816,10 @@
         "30": 5.31
       }
     },
-    "updated": "2026-12-03T05:00:21+09:00"
+    "updated": "2026-12-04T08:42:00+09:00"
   },
   "stocks": {
-    "updated": "2026-12-03T05:00:22+09:00",
+    "updated": "2026-12-04T08:42:01+09:00",
     "source": "Yahoo Finance (adjclose)",
     "note": "배당 포함. 과거 실적이며 미래 수익률이 아니다. 기간에 따라 크게 달라진다.",
     "items": [
@@ -816,30 +827,30 @@
         "sym": "069500.KS",
         "name": "KOSPI200 (KODEX 200)",
         "cagr": {
-          "1": 9.7,
-          "3": 37.8,
-          "5": 20.57,
-          "10": 14.18
+          "1": 13.3,
+          "3": 39.29,
+          "5": 21.35,
+          "10": 14.55
         }
       },
       {
         "sym": "005930.KS",
         "name": "삼성전자",
         "cagr": {
-          "1": 24.31,
-          "3": 42.02,
-          "5": 24.34,
-          "10": 20.32
+          "1": 27.81,
+          "3": 43.33,
+          "5": 25.03,
+          "10": 20.66
         }
       },
       {
         "sym": "360750.KS",
         "name": "미국 S&P500 (TIGER)",
         "cagr": {
-          "1": -0.93,
-          "3": 15.27,
-          "5": 14.13,
-          "10": 16.37
+          "1": -1.05,
+          "3": 15.22,
+          "5": 14.1,
+          "10": 16.34
         }
       }
     ]
