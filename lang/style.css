@@ -1050,3 +1050,10 @@ input, select, textarea { font-size: 16px; }   /* iPhone で入力時に拡大�
   .transcript:has(.degree) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; align-items: start; }
   .transcript > :not(.degree) { grid-column: 1 / -1; }
 }
+/* 右上のログイン */
+.who[hidden] { display: none; }
+.who { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--sea); color: var(--sea); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.who.in { width: 36px; padding: 0; background: var(--school); border-color: var(--school); color: #fff; font-family: var(--serif); font-size: 16px; }
+.brand { white-space: nowrap; min-width: 0; }
+@media (max-width: 420px) { .brand { font-size: 14px; letter-spacing: .06em; } .who { padding: 0 11px; } }
