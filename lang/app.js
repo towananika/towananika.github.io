@@ -536,14 +536,23 @@
     return skill === ks.length ? { quiz: 40, final: 60 } : exp === ks.length ? { quiz: 60, final: 40 } : { quiz: 50, final: 50 };
   }
   const mixPct = (sj, u, f) => { const g = gradingOf(sj); return Math.round((u * g.quiz + f * g.final) / 100); };
+  /* 講座は時間とともに良くしていく（2026-12-03 ひびき）。島が増えたり問いが変わったりしても、もう取った単位と成績は変えない：
+     科目を終えたときの点を S.done に残し、そのあとはそれを使う */
+  const doneRec = (p, sj) => (S.done || {})[p.id + '|' + sj.id] || null;
+  function markDone(p, sj) {
+    S.done = S.done || {}; const k = p.id + '|' + sj.id;
+    if (!S.done[k]) { S.done[k] = { d: today(), pct: coursePct(p, sj), n: (sj.units || []).length }; save(); }
+    return true;
+  }
   function coursePct(p, sj) {
+    const rec = doneRec(p, sj); if (rec && rec.pct != null) return rec.pct;
     const u = unitsPct(p, sj); if (!sj.goals) return u;
     const f = finOf(p, sj); if (!f || f.best == null) return null;
     const v = mixPct(sj, u, f.best); return f.cap ? Math.min(v, 80) : v;
   }
   const finalOk = (p, sj) => !sj.goals || (coursePct(p, sj) || 0) >= 80;
-  const unitsDone = (p, sj) => !!sj.units && sj.units.every(u => passed(p.id, u));
-  const subjectDone = (p, sj) => unitsDone(p, sj) && finalOk(p, sj);
+  const unitsDone = (p, sj) => !!doneRec(p, sj) || (!!sj.units && sj.units.every(u => passed(p.id, u)));
+  const subjectDone = (p, sj) => !!doneRec(p, sj) || (unitsDone(p, sj) && finalOk(p, sj) && markDone(p, sj));
   const finLeft = (p, sj) => { const f = finOf(p, sj); return !f || f.term !== regOf(p).term ? FIN_TRIES : Math.max(0, FIN_TRIES - (f.tries || 0)); };
   const needFinal = (p, sj) => !!sj.goals && unitsDone(p, sj) && !finalOk(p, sj) && finLeft(p, sj) > 0;
   const failsOf = (p, id) => Object.values(regOf(p).fails || {}).filter(l => l.includes(id)).length;
