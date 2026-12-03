@@ -49,6 +49,7 @@
         ['lxp', 'units', 'best', 'rush', 'grade', 'time'].forEach(k => { S[k] = max(S[k], r[k]); });
         ['qt', 'hr'].forEach(k => { if (r[k]) { S[k] = S[k] || {}; Object.entries(r[k]).forEach(([x, v]) => { if (!S[k][x] || v[1] > S[k][x][1]) S[k][x] = v; }); } });
         if (r.ret && (!S.ret || r.ret[1] > S.ret[1])) S.ret = r.ret;
+        if (r.first) S.first = Object.assign({}, r.first, S.first);
         if (r.me) S.me = Object.assign({}, r.me, S.me);
         if (r.log) { S.log = S.log || {}; Object.entries(r.log).forEach(([d, o]) => { S.log[d] = max(S.log[d], o); }); }
         const it = Object.assign({}, S.items);
@@ -518,7 +519,9 @@
     if (!S.fin[k] && S.final && S.final[k] != null) S.fin[k] = { best: S.final[k], tries: 1, term: regOf(p).term };   // 前の形から
     return S.fin[k] || null;
   }
-  const unitsPct = (p, sj) => { const b = sj.units.map(u => ((S.best || {})[p.id + '|' + u.id]) || 0); return b.reduce((a, x) => a + x, 0) / b.length; };
+  // 小テストの点は「最初の1回」（2026-12-03 ひびき「GPA が本当の英語の力と一致するように」）。何度もやり直した最高点では成績が上がりすぎるため。最初の記録がない島（前の記録）は最高点で
+  const quizOf = (p, u) => { const k = p.id + '|' + u.id, f = (S.first || {})[k]; return f != null ? f : ((S.best || {})[k] || 0); };
+  const unitsPct = (p, sj) => { const b = sj.units.map(u => quizOf(p, u)); return b.reduce((a, x) => a + x, 0) / b.length; };
   function coursePct(p, sj) {
     const u = unitsPct(p, sj); if (!sj.goals) return u;
     const f = finOf(p, sj); if (!f || f.best == null) return null;
@@ -1460,6 +1463,7 @@
     const quit = document.getElementById('quit');
     quit.onclick = () => {
       if (isClosed(R) && R.sure) { R.over = true; return finish(); }   // 開いた試験は1回と数える（答えていない問いはまちがい）
+      if (!isClosed(R) && R.sure && R.mode === 'unit' && R.i > 0) { const k = S.lang + '|' + R.unit.id; S.first = S.first || {}; if (S.first[k] == null) { S.first[k] = Math.round(R.ok / R.qs.length * 100); save(); } }   // 途中でやめても最初の1回は記録（答えていない問いはまちがい）
       if (!isClosed(R) && (R.i === 0 || R.sure)) return home();
       R.sure = true; quit.classList.add('sure'); quit.textContent = t('やめる？');
     };
@@ -1644,6 +1648,7 @@
       star = acc >= 0.9 ? 3 : acc >= PASS ? 2 : 1;
       const k = S.lang + '|' + R.unit.id; S.units[k] = Math.max(S.units[k] || 0, star);
       S.best = S.best || {}; S.best[k] = Math.max(S.best[k] || 0, Math.round(acc * 100));
+      S.first = S.first || {}; if (S.first[k] == null) S.first[k] = Math.round(acc * 100);   // 成績に入るのは最初の1回
     }
     if (R.mode === 'test') {
       star = acc >= PASS ? 2 : 0;
@@ -1902,6 +1907,15 @@
         ${avg ? `<li>${t('学んだ日の平均：{0} 分', avg)}</li>` : ''}
       </ul>`;
   }
+  // 技能ごとの英語レベル（成績表）：その技能の科目で単位（C・T）がある、いちばん上のレベル。GPA といっしょに「何ができるか」を示す
+  const SKILL_N = [['vocab', '語彙'], ['read', '読む'], ['listen', '聞く'], ['sent', '文法と書く']];
+  function skillLvHtml(p) {
+    const lv = k => { let top = ''; sjInfo(p).forEach(x => { if (!x.sj.soon && x.sj.units && skillOfSj(x.sj) === k && hasCr(p, x.sj) && LVS.indexOf(x.lv) > LVS.indexOf(top)) top = x.lv; }); return top; };
+    const rows = SKILL_N.map(([k, n]) => [n, lv(k)]);
+    if (!rows.some(r => r[1])) return '';
+    return `<h2 class="group">${t('技能ごとの英語レベル')}</h2><table class="tr skills">${rows.map(([n, v]) => `<tr><th>${t(n)}</th><td>${v ? `<span class="tag cefr">${esc(v)}</span>` : '—'}</td></tr>`).join('')}</table>
+      <p class="small">${t('その技能の科目で単位をとった、いちばん上のレベル（CEFR）。')}</p>`;
+  }
   function transcript() {
     focus(false);
     const p = pack(), r = regOf(p), e = earned(p), all = sjInfo(p);
@@ -1919,6 +1933,7 @@
           <div><dt>${t('単位')}</dt><dd>${e.total}</dd></div>
           <div><dt>${t('いま')}</dt><dd class="sm">${esc(termName(p))}</dd></div>
         </dl>
+        ${skillLvHtml(p)}
         ${p.degrees.map(d => degreeHtml(p, d, e, r)).join('')}
         ${integTr(p)}
         ${profileHtml()}
@@ -1926,7 +1941,7 @@
         ${terms.map(k => `<h2 class="group">${esc(tlName(p, k === '0' ? '0' : r.tl[k] || 'S' + k))}${+k === r.term && !r.closed[k] ? ` <span class="tag rec">${t('いまの学期')}</span>` : ''}</h2>
           <table class="tr grades">${head}${r.terms[k].map(id => { const x = infoOf(p, id); const st = (r.fails[k] || []).includes(id) ? 'F' : sjState(p, x.sj); return row(x, st, st !== 'F' && Object.keys(r.fails).some(j => +j < +k && r.fails[j].includes(id))); }).join('')}</table>`).join('')}
         ${audit.length ? `<h2 class="group">${t('単位外（申請していない科目）')}</h2><table class="tr grades">${head}${audit.map(x => row(x, 'A')).join('')}</table><p class="can">${t('受かった記録は残りますが、単位と GPA には入りません。')}</p>` : ''}
-        <p class="foot">${t('成績は島ごとの最高点の平均：A 93%〜、A- 90%〜、B+ 87%〜、B 83%〜、B- 80%〜（合格）。学期を終えた時にまだ合格していない科目は F。GPA は A=4.0 … B-=2.7、F=0。T は認定。')} ${t('期末試験がある科目は、小テスト 50% ＋ 期末 50%。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。')}</p>
+        <p class="foot">${t('成績は島ごとの最初の1回の点の平均：A 93%〜、A- 90%〜、B+ 87%〜、B 83%〜、B- 80%〜（合格）。学期を終えた時にまだ合格していない科目は F。GPA は A=4.0 … B-=2.7、F=0。T は認定。')} ${t('期末試験がある科目は、小テスト 50% ＋ 期末 50%。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。')}</p>
       </section>`;
     document.getElementById('back').onclick = home;
     window.scrollTo(0, 0);
