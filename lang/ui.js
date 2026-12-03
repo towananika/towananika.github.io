@@ -303,3 +303,4 @@ Object.assign(window.LANG_UI.en, {
   '入学して、受講申請へ': 'Accept and register', '学ぶ約束': 'Study pledge',
   '{0}年生として、ここでしっかり学ぶことを約束します。': 'As a Year {0} student, I promise to do my best here.', '署名する': 'Sign', 'My Campus へ': 'Go to My Campus'
 });
+Object.assign(window.LANG_UI.en, { '上の約束を、そのまま書き写してください': 'Copy the pledge above, word for word', 'ぴったり': 'Perfect match', 'その調子': 'Keep going', 'ちがうところがあります': 'Something is different' });
