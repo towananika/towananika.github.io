@@ -997,3 +997,43 @@ h2.group, .campus-home h2 { text-transform: none; letter-spacing: 0; color: var(
 .xpbar span { border-radius: 0; }
 .campus-home .where { border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 18px; }
 .campus-home .where .tt { visibility: hidden; }   /* 校名は上の帯にある */
+
+/* モバイルの使いやすさ（2026-12-03 ひびき「モバイルでも見やすく。評判のいい学習アプリをベンチマーク」）
+   Duolingo・Coursera・Khan Academy・Canvas Student：よく使うページは親指の届く下のタブ、押せる所は 44px 以上、1画面に主役は1つ */
+.tabs[hidden] { display: none; }
+.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex;
+  background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
+}
+.tabs a {
+  flex: 1; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  font-size: 11px; font-weight: 600; color: var(--muted); text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+.tabs svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tabs a.on { color: var(--sea); }
+.tabs a.on svg { stroke-width: 2.3; }
+body.focus .tabs { display: none; }
+body.tabbed main { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+body.tabbed .cta { bottom: calc(56px + env(safe-area-inset-bottom)); padding-bottom: 10px; }
+/* 押せる所を大きく（Apple・Google の目安 44〜48px） */
+.back { min-height: 40px; }
+.where .back, .campus-home .menub { width: 44px; height: 44px; }
+.week .wk, .regpick li, .menu .mi { min-height: 44px; }
+input, select, textarea { font-size: 16px; }   /* iPhone で入力時に拡大されないように */
+/* ホーム：あいさつの横にメニュー（上の空いた1行をなくす） */
+.campus-home .hello { display: flex; align-items: flex-start; gap: 10px; }
+.campus-home .hello .hl { flex: 1; min-width: 0; }
+.campus-home .hello .menub { flex: none; padding: 0; font-size: 18px; }
+@media (max-width: 899px) {
+  .top { padding-top: env(safe-area-inset-top); }
+  main { padding-left: 16px; padding-right: 16px; }
+}
+/* PC：タブは校名の下に横ならび */
+@media (min-width: 900px) {
+  .tabs { position: sticky; top: 0; justify-content: center; gap: 4px; border-top: 0; border-bottom: 1px solid var(--line); background: var(--paper); padding: 0; }
+  .tabs a { flex: none; flex-direction: row; gap: 8px; min-height: 48px; padding: 0 18px; font-size: 14px; border-bottom: 2px solid transparent; }
+  .tabs svg { width: 18px; height: 18px; }
+  .tabs a.on { border-bottom-color: var(--sea); }
+  body.tabbed main { padding-bottom: 120px; }
+  body.tabbed .cta { bottom: 0; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+}

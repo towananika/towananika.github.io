@@ -1231,7 +1231,25 @@
   }
   const mult = c => c >= 8 ? 3 : c >= 5 ? 2 : c >= 3 ? 1.5 : 1;
 
-  const focus = on => document.body.classList.toggle('focus', on);
+  const focus = on => { document.body.classList.toggle('focus', on); queueMicrotask(paintTabs); };
+  /* 下のタブ（2026-12-03 ひびき「モバイルでも見やすく」：Duolingo・Coursera・Khan Academy・Canvas のように、よく使う4つのページを親指の届く下に）。
+     入学したあとの4ページと科目のページだけ。課・テスト・入学の画面（body.focus）では出さない。PC では上にならぶ */
+  const TABS = [['home', 'ホーム', '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'],
+    ['register', 'コース', '<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13v-4"/>'],
+    ['transcript', '成績表', '<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6M9 8h3"/>'],
+    ['mypage', 'マイページ', '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>']];
+  function paintTabs() {
+    const nav = document.getElementById('tabs'); if (!nav) return;
+    const p = pack(), k = decodeURIComponent(location.hash.slice(1)).split('/')[0];
+    const on = !R && !document.body.classList.contains('focus') && !!p && isUni(p) && phase(p) !== 'new' && ['home', 'register', 'transcript', 'mypage', 'syllabus', 'entrance-report'].includes(k);
+    document.body.classList.toggle('tabbed', on); nav.hidden = !on; if (!on) return;
+    const cur = k === 'syllabus' ? 'register' : k === 'entrance-report' ? 'transcript' : k;
+    nav.innerHTML = TABS.map(([id, l, d]) => `<a href="#${id}" data-tab="${id}" ${id === cur ? 'class="on" aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg><span>${t(l)}</span></a>`).join('');
+    nav.querySelectorAll('a').forEach(a => a.onclick = e => {
+      e.preventDefault(); if (R) return; window.scrollTo(0, 0);
+      const id = a.dataset.tab; if (id === 'home') home(); else if (id === 'register') regScreen(); else if (id === 'transcript') transcript(); else myPage();
+    });
+  }
   // 本文：説明のある語はタップで英語の説明（日本語はその下に小さく、押した時だけ）
   function glossHtml(text, gloss) {
     const g = {}; gloss.forEach(([w]) => { g[w.toLowerCase()] = 1; });
@@ -2272,6 +2290,7 @@
         ${ph === 'study' || ph === 'ext' ? `<button class="mi" data-m="reg">🗓 ${t('科目と週の予定')}</button>` : ''}
         <button class="mi" data-m="acct">👤 ${t('マイページ')}${window.langSync && window.langSync.state.user ? '' : ' · ' + t('ログイン')}</button>
         <button class="mi" data-m="rush">⚡ ${t('60秒ラッシュ')}</button>
+        <button class="mi" data-m="chart">🧭 ${t('ほかの言語')}</button>
         <button class="mi ${quiet() ? 'on' : ''}" data-m="quiet">🔇 ${t('今日は音なし')}${quiet() ? ' ✓' : ''}</button>
         <button class="mi ${S.slow ? 'on' : ''}" data-m="slow">🐢 ${t('ゆっくり読む')}${S.slow ? ' ✓' : ''}</button>
         ${!r.pledge ? `<button class="mi" data-m="id">🪪 ${t('学生証をもらう')}</button>` : ''}
@@ -2284,14 +2303,10 @@
     app.innerHTML = `
       <section class="home split campus-home">
         <div class="side">
-        <div class="where">
-          <button class="back" id="toChart" aria-label="${t('海図へもどる')}">⚓</button>
-          <b class="tt">${t('とわな大学')}</b>
-          <button class="back menub" id="menuB" aria-expanded="false" aria-controls="menu" aria-label="${t('メニュー')}">☰</button>
-        </div>
-        ${menu}
-        <div class="hello"><p class="hi">${name ? t('こんにちは、{0}', esc(name)) : t('こんにちは')}</p>
+        <div class="hello"><div class="hl"><p class="hi">${name ? t('こんにちは、{0}', esc(name)) : t('こんにちは')}</p>
           <p class="small">${esc(termName(p))}${tw ? ' · ' + t('第{0}週 / 15', tw.w) : ''}</p></div>
+          <button class="back menub" id="menuB" aria-expanded="false" aria-controls="menu" aria-label="${t('メニュー')}">☰</button></div>
+        ${menu}
         ${S.liveNote ? `<div class="inote soft"><p>${t('前のテストは、終わる前にページが閉じられたので、1回受けたと数えました（答えていない問いはまちがい）。')}</p></div>` : ''}
         ${suspended(p) ? `<div class="inote"><p><b>${t('謹慎中')}</b> · ${today() >= integ(p).susp ? t('謹慎の期間は終わりました。回復相談を終えると、授業とテストにもどれます。') : t('{0} まで、授業とテストは受けられません。復習はできます。', esc(dShort(integ(p).susp)))}</p>${recBtn(p)}</div>` : needRec(p) ? `<div class="inote soft"><p>${t('回復相談が受けられます。約10分、あなたのための時間です。')}</p>${recBtn(p)}</div>` : ''}
         <button class="nextc" id="go"><span class="k">${act[0] === 'unit' ? t('次の授業') : act[0] === 'rv' ? t('今日はこれ') : t('次にやること')}</span>
@@ -2327,7 +2342,6 @@
     app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => run(b.dataset.w));
     app.querySelectorAll('[data-tu]').forEach(b => b.onclick = () => startUnit(b.dataset.tu));
     if ($('setPlan')) $('setPlan').onclick = () => regScreen('plan');
-    $('toChart').onclick = chart;
     const mb = $('menuB'), mn = $('menu');
     mb.onclick = () => { mn.hidden = !mn.hidden; mb.setAttribute('aria-expanded', mn.hidden ? 'false' : 'true'); };
     mn.querySelectorAll('.mi').forEach(b => b.onclick = () => {
@@ -2338,6 +2352,7 @@
       if (m === 'acct') return myPage();
       if (m === 'ics') return saveIcs(p, r);
       if (m === 'rush') return startRush();
+      if (m === 'chart') return chart();
       if (m === 'b2') return startXfer();
       if (m === 'id') return letterScreen();
       if (m === 'quiet') { S.quiet = quiet() ? null : today(); save(); return home(); }
@@ -2443,6 +2458,7 @@
      どの URL も、入学しているか・謹慎中でないかなど、ふだんの画面と同じ確かめを通る。課やテストのあいだの「もどる」は止める */
   let routing = false;
   function setHash(h) {
+    queueMicrotask(paintTabs);
     if (routing) return;
     const want = h ? '#' + h : '';
     if (location.hash === want) return;
