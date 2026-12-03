@@ -35,7 +35,7 @@
     missionT: 'Towana University helps learners go from zero to B2 in two years, so they can think in English, judge for themselves, and connect and work with people around the world.' },
   degrees: [
     { id: 'aa', title: '準学士（英語）', titleT: 'Associate of Arts in English', after: 4, total: 60, req: 33, maj: 12, gen: 9, core: ['w101', 'a1r', 'b1ge', 'sp201'] },
-    { id: 'ba', title: '学士（英語）', titleT: 'Bachelor of Arts in English', after: 8, total: 120, req: 60, maj: 30, gen: 18, core: ['w101', 'a1r', 'b1ge', 'sp201', 'c2w', 'g1'], areas: ['arts', 'society', 'science', 'culture'] }
+    { id: 'ba', title: '学士（英語）', titleT: 'Bachelor of Arts in English', after: 8, total: 120, req: 60, maj: 24, gen: 18, min: 6, core: ['w101', 'a1r', 'b1ge', 'sp201', 'c2w', 'g1'], areas: ['arts', 'society', 'science', 'culture'] }
   ],
   levels: [
     { id: 'S1', title: '1年 秋学期', titleT: 'Freshman · Fall', cefr: 'A1', life: '旅行のあいさつ・買い物ができる', lifeT: 'greet people and shop when you travel', can: '身のまわりのものや、ごく簡単な文がわかる', canT: 'understand everyday things and very simple sentences',
@@ -1247,6 +1247,76 @@
       ] }
     ] },
     { id: 'S6', title: '3年 春学期', titleT: 'Junior · Spring', cefr: 'C1', extra: true, life: '専門家として英語を使える', lifeT: 'use English as a professional', can: 'どんな話題でも、ほぼ母語のように正確にわかり、細かいニュアンスも伝えられる', canT: 'understand almost anything precisely and express fine nuances', subjects: [
+      // Minor（副専攻）：「English for ___」。学士の卒業単位のうち少し（6単位）を必須に（2026-12-03 ひびき）
+      { id: 'mnb', title: '副専攻：ビジネスの英語', titleT: 'Minor: English for Business', credits: 3, cat: 'min', goals: [['Write clear work emails', ['eb1'], ['c']], ['Run and follow a short meeting', ['eb2'], ['c']], ['Know business words', ['eb1', 'eb2', 'eb3'], ['w']]], units: [
+        { id: 'eb1', title: '仕事のメール', titleT: 'Work emails that get answers', icon: '📧', kind: 'read',
+          text: 'Subject: Request: sales numbers for Q3 by Friday. Hi Carlos, I hope your week is going well. Could you send me the Q3 sales numbers for the West region by Friday, December 12? I need them for the client presentation on Monday. If Friday is difficult, please let me know by Wednesday, and we can find another way. Thanks in advance, Mina. — Notice how the email works. The subject line says what is needed and when. The first sentence is friendly but short. The request comes early, with a clear deadline and a reason. It also gives the reader an easy way to say no. Short, clear, and polite emails get faster answers.',
+          src: 'Original text written for Towana University (AI-assisted). The people are fictional.',
+          gloss: [['subject line', '件名', 3, 'the short title of an email'], ['request', '依頼', 3, 'a polite act of asking for something'], ['presentation', 'プレゼン', 3, 'a talk that shows information to a group'], ['in advance', '前もって', 3, 'before something happens'], ['region', '地域', 2, 'a large area of a country']],
+          qs: [
+            { q: 'What is the main purpose of Mina’s email?', a: 'To ask for sales numbers by a deadline', bad: ['To invite Carlos to a meeting', 'To complain about late work', 'To give a presentation'], star: 3 },
+            { q: 'Why does Mina mention Wednesday?', a: 'So Carlos can tell her early if Friday is hard', bad: ['Because the meeting is on Wednesday', 'Because she is on vacation', 'Because the client asked'], star: 3 },
+            { q: 'According to the text, which emails get faster answers?', a: 'Short, clear and polite ones', bad: ['Long and detailed ones', 'Very casual ones', 'Ones with many questions'], star: 2 }
+          ] },
+        { id: 'eb2', title: '短い会議', titleT: 'A short meeting', icon: '👥', kind: 'story',
+          lines: [
+            ['B', 'Thanks for joining. We have fifteen minutes, so let’s stick to the agenda.'],
+            ['B', 'First item: the launch date. Mina, where are we?'],
+            ['M', 'We’re on track for March 1, but testing could push it back a week.'],
+            ['J', 'If it slips, marketing needs to know by February 10.'],
+            ['B', 'Got it. Action item: Mina will confirm the date by February 10.'],
+            ['B', 'Let’s wrap up. Thanks, everyone.']
+          ],
+          gloss: [['item', '項目', 3, 'one thing on a list'], ['launch', '発売', 3, 'the start of selling a new product'], ['on track', '予定どおり', 3, 'going as planned'], ['push it back', '延期する', 3, 'to move something to a later time'], ['action item', '担当タスク', 3, 'a task someone must do after a meeting'], ['wrap up', '終える', 2, 'to finish']],
+          qs: [
+            { q: 'What could delay the launch?', a: 'Testing', bad: ['Marketing', 'The client', 'The budget'], star: 3 },
+            { q: 'What is Mina’s action item?', a: 'Confirm the launch date by February 10', bad: ['Start marketing on March 1', 'Test the product again', 'Write the agenda'], star: 3 },
+            { q: 'Why does Ms. Chen say "let’s stick to the agenda"?', a: 'The meeting is short.', bad: ['She is angry.', 'Jake is late.', 'The agenda is wrong.'], star: 2 }
+          ] },
+        { id: 'eb3', title: 'チームで働くことば', titleT: 'Words for teamwork', icon: '💼', kind: 'vocab',
+          words: [
+            ['deadline-driven', '締め切り重視の', 2, '⏰', 'working hard to finish by a set time'], ['streamline', '効率化する', 3, '🌊', 'to make a process simpler and faster'],
+            ['alignment', '足並み', 2, '📐', 'agreement about goals and direction'], ['bottleneck', 'ネック', 3, '🍾', 'one slow part that slows down everything else'],
+            ['scope', '範囲', 3, '🔭', 'the limits of what a project covers'], ['milestone', '節目', 3, '🚩', 'an important point in the progress of a project'],
+            ['escalate', '上に上げる', 2, '⬆️', 'to pass a problem to someone with more power'], ['consensus', '合意', 3, '🤝', 'agreement by most or all of a group'],
+            ['bandwidth', '余力', 2, '📶', 'the time or energy someone has for more work'], ['ownership', '主体性', 3, '🙋', 'taking responsibility for a task and its result']
+          ] }
+      ] },
+      { id: 'mnf', title: '副専攻：金融の英語', titleT: 'Minor: English for Finance', credits: 3, cat: 'min', goals: [['Read a short earnings summary', ['ef2'], ['c']], ['Explain risk to a client in plain English', ['ef3'], ['c']], ['Know market words', ['ef1', 'ef2', 'ef3'], ['w']]], units: [
+        { id: 'ef1', title: '資産運用のことば', titleT: 'Investing words', icon: '📈', kind: 'vocab',
+          words: [
+            ['asset allocation', '資産配分', 3, '🥧', 'how you divide money between stocks, bonds, cash and more'], ['drawdown', '下落幅', 3, '📉', 'how far an investment falls from its highest point'],
+            ['time horizon', '運用期間', 3, '⏳', 'how long you plan to keep an investment'], ['index fund', 'インデックスファンド', 3, '🧺', 'a fund that follows a whole market index'],
+            ['expense ratio', '経費率', 2, '🧾', 'the yearly fee of a fund, shown as a percent'], ['capital gain', '値上がり益', 3, '⬆️', 'profit from selling something for more than you paid'],
+            ['market cap', '時価総額', 2, '🏢', 'the total value of a company’s shares'], ['hedge', 'ヘッジする', 2, '🛡️', 'to reduce a risk by taking an opposite position'],
+            ['bond', '債券', 3, '📜', 'a loan to a company or government that pays interest'], ['risk tolerance', 'リスク許容度', 3, '🎚️', 'how much loss a person can accept']
+          ] },
+        { id: 'ef2', title: '決算の要約を読む', titleT: 'Reading an earnings summary', icon: '🧾', kind: 'read',
+          text: 'Northwind Foods reported third-quarter revenue of $2.1 billion, up 6% from a year earlier. Net income fell 3% to $140 million, as higher shipping and ingredient costs reduced margins. The company raised its full-year sales forecast but kept its profit outlook unchanged. "Demand for our frozen meals remains strong," the chief executive said, "but we expect cost pressures to continue into next year." Shares fell 2% in early trading. Analysts said investors had hoped for stronger profits after two quarters of solid growth.',
+          src: 'Original text written for Towana University (AI-assisted). Northwind Foods and all numbers are fictional.',
+          gloss: [['trading', '取引', 3, 'the buying and selling of shares'], ['net', '純〜', 3, 'after all costs are taken away'], ['margins', '利益率', 3, 'the part of sales that is profit'], ['reported', '発表した', 3, 'officially said or published'], ['solid', '堅調な', 2, 'good and steady'], ['raised', '引き上げた', 3, 'made higher']],
+          qs: [
+            { q: 'What happened to revenue and profit?', a: 'Revenue rose, but profit fell.', bad: ['Both rose.', 'Both fell.', 'Revenue fell, but profit rose.'], star: 3 },
+            { q: 'Why did profit fall?', a: 'Shipping and ingredient costs went up.', bad: ['Fewer people bought frozen meals.', 'The company lowered prices.', 'The CEO left.'], star: 3 },
+            { q: 'Why did the shares fall?', a: 'Investors had hoped for stronger profits.', bad: ['Revenue was lower than last year.', 'The sales forecast was cut.', 'The company stopped selling frozen meals.'], star: 3 }
+          ] },
+        { id: 'ef3', title: 'お客さまにリスクを説明', titleT: 'Explaining risk to a client', icon: '🛡️', kind: 'story',
+          lines: [
+            ['C', 'My friend made 40% on one tech stock last year. Should I put all my savings in it?'],
+            ['M', 'I understand why that sounds exciting. But one stock can also drop 40% just as fast.'],
+            ['C', 'So what would you suggest?'],
+            ['M', 'Keep money you need in the next few years in savings. For the long term, diversify across many companies.'],
+            ['C', 'So less exciting, but safer?'],
+            ['M', 'Exactly. The goal is a good return you can stay with, even in a bad year.']
+          ],
+          src: 'Original dialogue written for Towana University (AI-assisted). For language practice only, not financial advice.',
+          gloss: [['exciting', 'わくわくする', 3, 'making you feel very interested and happy'], ['drop', '下がる', 3, 'to fall suddenly'], ['suggest', '提案する', 3, 'to offer an idea for someone to think about'], ['long term', '長期', 3, 'a long period of time in the future'], ['stay with', '続けられる', 2, 'to keep doing or keep holding something']],
+          qs: [
+            { q: 'What is Mina’s main warning?', a: 'One stock can fall as fast as it rises.', bad: ['Tech stocks always lose money.', 'Carlos’s friend lied.', 'Savings accounts are risky.'], star: 3 },
+            { q: 'What does Mina suggest for money needed soon?', a: 'Keep it in savings.', bad: ['Put it in one tech stock.', 'Spend it now.', 'Lend it to a friend.'], star: 3 },
+            { q: 'What does Mina mean by "a return you can stay with"?', a: 'A plan you can keep even when markets are bad', bad: ['The highest possible return', 'A return that never changes', 'Money that stays in one company'], star: 2 }
+          ] }
+      ] },
       { id: 'c2f', title: '専門語彙（金融）', titleT: 'Specialist vocabulary (finance)', credits: 3, cat: 'maj', soon: true },
       { id: 'c2b', title: '原書講読', titleT: 'Reading original texts', credits: 3, cat: 'maj', hard: true, soon: true },
       { id: 'c2w', title: 'Junior Paper：短い調べ書き', titleT: 'Junior Paper: a short research paper', credits: 3, cat: 'req', hard: true, core: true, soon: true },

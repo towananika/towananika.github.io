@@ -347,3 +347,4 @@ Object.assign(window.LANG_UI.en, {
 });
 Object.assign(window.LANG_UI.en, { 'レベル {0}': 'Level {0}', 'いまのレベル': 'Your level' });
 Object.assign(window.LANG_UI.en, { '出典：': 'Source: ', 'とわな大学のオリジナル（AI を使って作成）。人物と出来事は架空です。': 'Original text written for Towana University (AI-assisted). The people and events are fictional.', 'とわな大学のオリジナル（AI を使って作成）。': 'Original text written for Towana University (AI-assisted).' });
+Object.assign(window.LANG_UI.en, { '副専攻': 'Minor', '自由選択': 'Free electives' });
