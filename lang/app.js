@@ -612,7 +612,8 @@
      申請した科目がすべて合格すると学期が終わる（「学期を終える」でも終われる。その時まだの科目は F）。
      4学期のあと：準学士（60）がそろえば取得して3年へ（アメリカの制度：出口のテストなし）。そろわなければ「2年 延長学期」で続ける。
      B2 チェック（もとの編入学テスト）はメニューから任意で。落ちたら弱い分野を表で見せ、その分野の語を復習に入れる。 */
-  const SHOW_LV = false;   // ゲームのレベル・XP・連鎖・クエストは画面に出さない（計算と記録はそのまま。2026-12-03 ひびき）
+  const SHOW_LV = false;
+  const SHOW_MORE = false;   // ホームはシンプルに：時間割・4本の柱・テーマ・ストーリーのカードは出さない（2026-12-03 ひびき）   // ゲームのレベル・XP・連鎖・クエストは画面に出さない（計算と記録はそのまま。2026-12-03 ひびき）
   const MAX_CR = 18, STD_CR = 15, FT_CR = 12, XFER_WAIT = 3, ADD_DROP = 14, CBE_MAX = 15;   // 追加・取り消し期間（2週）と、試験で単位の上限（2026-12-03 ひびき：アメリカの方針どおり）   // アメリカの制度：期限どおり 15、フルタイムの最低 12、18 まで。1単位＝自習もふくめ15時間（週1時間）（2026-12-02 ひびき）
   const CATS = { req: '専攻必須', maj: '専攻選択', gen: '教養' };
   const SKILLS = { vocab: '語彙', sent: '文', read: '読む', listen: '聞く' };
@@ -1742,11 +1743,11 @@
       <span class="goalsl">${sj.goals.map(([g]) => '・' + esc(g)).join('<br>')}</span></button>${!open ? cbeBtn(p, sj) : ''}`;
   }
   const cbeBtn = (p, sj) => canCbe(p, sj) ? `<button class="cbeb" data-cbe="${esc(sj.id)}">${t('もう知っている？ 試験で単位をとる（1回だけ）')}</button>` : '';
-  function uniHome(p, unitCard) {
+  function uniHome(p, unitCard, nu) {
     const r = regOf(p), ph = phase(p), e = earned(p), aa = degOf(p, 'aa'), ba = degOf(p, 'ba');
     const target = r.deg && r.deg.aa || (r.xfer && r.xfer.entry) ? ba : aa, cur = r.closed[r.term] ? [] : (r.terms[r.term] || []);
     let h = '';
-    if (p.promise && e.total === 0) h += `<p class="promise">${esc(nm(p, 'promise'))}</p>`;
+    if (SHOW_MORE && p.promise && e.total === 0) h += `<p class="promise">${esc(nm(p, 'promise'))}</p>`;
     if (ph === 'ext') h += `<p class="can">${t('準学士まで、あと少し。足りない分野の科目を申請しましょう。')}</p>`;
     if (ph === 'xfer') {
       const x = r.xfer || {};
@@ -1761,7 +1762,8 @@
     if (incs.length) h += `<h2 class="group">${t('未完了（I）の科目')}</h2>` + incs.map(id => { const x = infoOf(p, id); return sjHead(p, x) + `<ul class="units">${x.sj.units.map(u => unitCard(u)).join('')}</ul>` + finalBtn(p, x.sj); }).join('');
     if (cur.length) {
       h += `<h2 class="group">${t('今学期の科目')} <span class="cr">${t('{0} 単位', cur.reduce((a, id) => a + infoOf(p, id).sj.credits, 0))}</span></h2>`
-        + cur.map(id => { const x = infoOf(p, id); return sjHead(p, x) + `<ul class="units">${x.sj.units.map(u => unitCard(u)).join('')}</ul>` + finalBtn(p, x.sj); }).join('')
+        + cur.map(id => { const x = infoOf(p, id), us = x.sj.units, got = us.filter(u => passed(p.id, u)).length, open = nu && us.includes(nu);
+          return `<details class="crs" ${open ? 'open' : ''}><summary>${sjHead(p, x)}<span class="cprog">${got === us.length ? '✓' : `${got} / ${us.length}`}</span></summary><ul class="units">${us.map(u => unitCard(u)).join('')}</ul>${finalBtn(p, x.sj)}</details>`; }).join('')
         + aud.map(id => { const x = infoOf(p, id); return sjHead(p, x).replace('</h3>', `<span class="tags"><span class="tag">${t('単位外')}</span></span></h3>`) + `<ul class="units">${x.sj.units.map(u => unitCard(u)).join('')}</ul>`; }).join('')
         + `<p class="foot"><button class="back" id="toReg2">${t('受講申請を見直す')}</button></p>`;
     }
@@ -1895,33 +1897,29 @@
           <button class="back menub" id="menuB" aria-expanded="false" aria-controls="menu" aria-label="${t('メニュー')}">☰</button>
         </div>
         ${menu}
-        <div class="campus idc">${LOGO}<div class="cinfo">
-          <p class="uni">${esc(nm(p, 'dept'))} · <i>Lux et Nexus</i></p>
-          <p class="term"><b>${esc(name || t('学生'))}</b>${r.student ? ` <span class="sid">${esc(r.student.id)}</span>` : ''}</p>
-          <p class="small">${esc(termName(p))}${tw ? ' · ' + t('第{0}週 / 15', tw.w) : ''}</p>
-          <p class="small">⏱ ${t('今日 {0} 分', minToday())}${reg ? ' · ' + t('今学期 {0} / {1} 単位', crGot, crReg) : ''}</p>
-          <div class="xpbar" title="${t('{0} / {1} 単位', e.total, target.total)}"><span style="width:${Math.min(100, Math.round(e.total / target.total * 100))}%"></span></div>
-          <p class="small">${esc(nm(target))} ${t('{0} / {1} 単位', e.total, target.total)}${e.gpa != null ? ` · GPA ${e.gpa.toFixed(2)}` : ''}</p>
-        </div></div>
+        <div class="hello"><p class="hi">${name ? t('こんにちは、{0}', esc(name)) : t('こんにちは')}</p>
+          <p class="small">${esc(termName(p))}${tw ? ' · ' + t('第{0}週 / 15', tw.w) : ''}</p></div>
         <button class="nextc" id="go"><span class="k">${act[0] === 'unit' ? t('次の授業') : act[0] === 'rv' ? t('今日はこれ') : t('次にやること')}</span>
-          <span class="nt">▶ ${esc(act[1])}</span>${act[2] ? `<span class="small">${esc(act[2])}</span>` : ''}</button>
-        ${th && !light ? `<div class="themec"><p class="k">${t('いまのテーマ')} · ${th.k} / ${th.n}</p><p class="tn">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))}</p>
+          <span class="nt">▶ ${esc(act[1])}</span>${act[2] ? `<span class="small">${esc(act[2])}</span>` : ''}${th && act[0] === 'unit' && !light ? `<span class="small thl">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))} · ${th.k} / ${th.n}</span>` : ''}</button>
+        ${th && !light && SHOW_MORE ? `<div class="themec"><p class="k">${t('いまのテーマ')} · ${th.k} / ${th.n}</p><p class="tn">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))}</p>
           <div class="tus">${th.us.map(u => `<button class="tu ${passed(p.id, u) ? 'ok' : ''}" data-tu="${esc(u.id)}" ${unitOpen(u) ? '' : 'disabled'}><span aria-hidden="true">${passed(p.id, u) ? '✓' : esc(u.icon || '•')}</span> ${esc(nm(u))}</button>`).join('')}</div></div>` : ''}
         <div class="week">
           <p class="wh"><b>${light ? t('今週（軽いモード）') : t('今週')}</b><span class="small">${r.plan ? esc(planText(r.plan)) : `<button class="link" id="setPlan">${t('週の予定を決める')}</button>`}</span></p>
-          ${r.plan && reg ? `<div class="ttg">${[1, 2, 3, 4, 5, 6, 0].map(d => { const ids = tt0[d] || [], now = d === new Date().getDay(); return `<div class="ttd ${now ? 'now' : ''} ${ids.length ? 'on' : ''}"><b>${wdName(d)}</b>${ids.map(id => `<span>${esc(infoOf(p, id).code.replace(/^(ENG|GEN) /, ''))}</span>`).join('')}</div>`; }).join('')}</div>` : ''}
+          ${r.plan && reg && SHOW_MORE ? `<div class="ttg">${[1, 2, 3, 4, 5, 6, 0].map(d => { const ids = tt0[d] || [], now = d === new Date().getDay(); return `<div class="ttd ${now ? 'now' : ''} ${ids.length ? 'on' : ''}"><b>${wdName(d)}</b>${ids.map(id => `<span>${esc(infoOf(p, id).code.replace(/^(ENG|GEN) /, ''))}</span>`).join('')}</div>`; }).join('')}</div>` : ''}
           ${todayPlan && !studied ? `<p class="small today">${t('今日は授業の日。')}${r.plan.fixed && r.plan.time ? ' ' + esc(r.plan.time) : ' ' + t('いつでもどうぞ。')}</p>` : ''}
-          <div class="strands" title="Nation's four strands">${STRANDS.map(([k, l]) => { const v = sw[k], mx = Math.max(1, ...Object.values(sw)); return `<span class="sd"><span class="trk"><i style="height:${Math.round(v / mx * 100)}%"></i></span><b>${t(l)}</b></span>`; }).join('')}</div>
+          ${SHOW_MORE ? '' : '<!--'}<div class="strands" title="Nation's four strands">${STRANDS.map(([k, l]) => { const v = sw[k], mx = Math.max(1, ...Object.values(sw)); return `<span class="sd"><span class="trk"><i style="height:${Math.round(v / mx * 100)}%"></i></span><b>${t(l)}</b></span>`; }).join('')}</div>${SHOW_MORE ? '' : '-->'}
           <ul>${items.map(([k, l, c, ok, off]) => `<li><button class="wk ${ok ? 'ok' : ''}" data-w="${k}" ${off ? 'disabled' : ''}><span class="chk">${ok ? '✓' : ''}</span><span class="wl">${l}</span><span class="cnt">${esc(c)}</span></button></li>`).join('')}</ul>
         </div>
-        ${sto ? `<div class="storyc"><p class="k">📖 ${t('ストーリー')}</p>
+        ${sto && SHOW_MORE ? `<div class="storyc"><p class="k">📖 ${t('ストーリー')}</p>
           <p class="cl">${sto.last && sto.last.next ? '“' + esc(nm(sto.last, 'next')) + '”' : esc(t('ミナの1年が、ここから始まる。'))}</p>
           ${sto.nx ? (sto.open ? `<button class="back" data-w="story">▶ ${esc(nm(sto.nx))}</button>` : `<p class="small">${t('次の話「{0}」まで、あと {1} 回', esc(nm(sto.nx)), sto.left)}</p>`) : ''}</div>` : ''}
+        <div class="prog"><p class="small">${reg ? t('今学期 {0} / {1} 単位', crGot, crReg) + ' · ' : ''}${esc(nm(target))} ${t('{0} / {1} 単位', e.total, target.total)}${e.gpa != null ? ` · GPA ${e.gpa.toFixed(2)}` : ''}</p>
+          <div class="xpbar"><span style="width:${Math.min(100, Math.round(e.total / target.total * 100))}%"></span></div></div>
         </div>
         <div class="mainc">
         ${light ? `<div class="lightc"><p><b>${t('おかえりなさい 👋')}</b></p><p>${t('今週は復習だけで大丈夫。1日1回でOK。')}</p>${reg ? `<p class="small">${t('今学期が重いなら')} <button class="link" data-w="fewer">${t('科目を減らす')}</button></p>` : ''}</div>`
           : behind(p, r, tw) ? `<div class="lightc"><p>${t('予定より少しゆっくり。それで大丈夫。')}</p><p class="small"><button class="link" data-w="fewer">${t('科目を減らす')}</button></p></div>` : ''}
-        ${uniHome(p, unitCard)}
+        ${uniHome(p, unitCard, act[0] === 'unit' ? nu : null)}
         ${hasSynth && !quiet() && !canSpeakNow() ? `<p class="foot">${t('この端末には{0}の読み上げ音声が入っていないので、聞く問題はお休みしています。端末の設定（テキスト読み上げ）で音声を足すと出るようになります。', t('英語'))}</p>` : ''}
         </div>
       </section>`;
