@@ -1686,6 +1686,120 @@
           ] }
       ] },
       { id: 'fre2', title: '教養：フランス語 102', titleT: 'Gen ed: French 102 — Everyday French', code: 'FRE 102', tts: 'fr-FR', tlv: 'A2', credits: 3, cat: 'gen', area: 'language', cefr: 'B1', soon: true },
+      { id: 'ftv', code: 'GEN 451', title: 'バラエティ：映画とドラマの英語', titleT: 'Variety: Film and TV English', credits: 3, cat: 'gen', area: 'arts', variety: true, goals: [['Talk about films and series with the right words', ['fv1']], ['Understand how natural TV dialogue works', ['fv2']], ['Read a scene and catch what people really mean', ['fv3']], ['Use subtitles wisely to learn', ['fv4']]], units: [
+        { id: 'fv1', title: '映画のことば', titleT: 'Words of film', icon: '🎬', kind: 'vocab',
+          words: [
+            ['plot', '筋・あらすじ', 3, '🧵', 'the story of a film or book: what happens'], ['scene', '場面', 3, '🎞️', 'one part of a film that happens in one place and time'],
+            ['character', '登場人物', 3, '🎭', 'a person in a story'], ['sequel', '続編', 3, '2️⃣', 'a film or book that continues an earlier story'],
+            ['spoiler', 'ネタバレ', 3, '🙊', 'information that tells you what happens before you watch it'], ['cliffhanger', '続きが気になる終わり方', 2, '🧗', 'an ending that stops at an exciting moment'],
+            ['binge-watch', '一気見する', 2, '📺', 'to watch many episodes of a series one after another'], ['genre', 'ジャンル', 3, '🗂️', 'a type of film or music, such as comedy or horror'],
+            ['audience', '観客・視聴者', 3, '👥', 'the people who watch or listen to something'], ['script', '脚本', 3, '📃', 'the written words of a film or play']
+          ],
+          sentences: [
+            { s: 'Please don’t tell me any spoilers!', m: 'ネタバレは言わないで！', blank: 'spoilers', opts: ['spoilers', 'sequels', 'scripts', 'scenes'], star: 3 },
+            { s: 'The episode ended on a cliffhanger.', m: 'その回は続きが気になるところで終わった。', blank: 'cliffhanger', opts: ['cliffhanger', 'spoiler', 'genre', 'audience'], star: 2 },
+            { s: 'I binge-watched the whole series this weekend.', m: '週末にシリーズを全部一気見した。', blank: 'binge-watched', opts: ['binge-watched', 'overlooked', 'outplayed', 'rewrote'], star: 2 }
+          ] },
+        { id: 'fv2', title: 'ドラマの会話はなぜ自然か', titleT: 'Why TV dialogue sounds real', icon: '💬', kind: 'read',
+          text: 'Real conversation is messy. People start a sentence, stop, and start again. They say "you know" and "I mean", and they finish each other’s sentences. Good TV writers copy some of this mess, but not all of it, because a script that is too real would be slow and hard to follow. So they keep the features that make speech feel alive. Characters use contractions such as "I’m" and "won’t". They answer a question with another question. They interrupt each other when they are angry or excited. They often leave out words that are clear from the situation: "Coffee?" instead of "Would you like some coffee?" For learners, this is useful. TV English is a cleaned-up version of real speech, so it is a good bridge between textbook English and the English you hear in the street.',
+          gloss: [
+            ['messy', 'ごちゃごちゃした', 2, 'not tidy or well organized'], ['contractions', '短縮形', 3, 'short forms such as I’m (I am) and won’t (will not)'],
+            ['interrupt', '話をさえぎる', 3, 'to start talking while someone else is talking'], ['features', '特徴', 2, 'typical parts or qualities of something'],
+            ['alive', '生き生きした', 2, 'full of energy and feeling'], ['situation', '状況', 2, 'what is happening at a certain time and place'],
+            ['cleaned-up', '整えられた', 2, 'made tidier and clearer'], ['bridge', '橋渡し', 2, 'something that connects two things']
+          ],
+          qs: [
+            { q: 'Why don’t writers copy real conversation exactly?', a: 'It would be slow and hard to follow.', bad: ['It is against the law.', 'Actors cannot say contractions.', 'Audiences prefer textbook English.'], star: 3 },
+            { q: 'What does "Coffee?" show?', a: 'People leave out words that are clear from the situation.', bad: ['People always speak in full sentences.', 'People interrupt when they are angry.', 'People use too many contractions.'], star: 3 },
+            { q: 'Why is TV English useful for learners?', a: 'It is between textbook English and real street English.', bad: ['It is exactly like real speech.', 'It has no contractions.', 'It is slower than textbook English.'], star: 2 },
+            { q: 'When do characters often interrupt?', a: 'When they are angry or excited.', bad: ['When they are bored.', 'Only at the end of an episode.', 'When they are reading a script.'], star: 2 }
+          ] },
+        { id: 'fv3', title: '場面を読む', titleT: 'Reading a scene', icon: '🎭', kind: 'read',
+          text: 'INT. SMALL OFFICE – NIGHT. JAMIE is still at the desk. ROSA enters with two cups. ROSA: Still here? JAMIE: The report. Due at nine. ROSA: Nine tomorrow? JAMIE: Nine today. It’s past midnight. ROSA (putting down a cup): Then you’ll need this. JAMIE: You’re a lifesaver. ROSA: I know. Is it any good, the report? JAMIE: It’s… getting there. ROSA (reading over the shoulder): "Getting there" might be generous. JAMIE: Thanks a lot. ROSA (smiling): Move over. Two people type faster than one. (The written note at the top of a scene is called a heading. INT. means the scene is inside, and NIGHT tells the crew the time of day. This scene is an original script written for Towana.)',
+          gloss: [
+            ['enters', '入ってくる', 2, 'comes into a place'], ['due', '締め切りの', 3, 'expected or required at a certain time'],
+            ['shoulder', '肩', 2, 'the part of the body between the neck and the arm'], ['getting there', 'もう少しで（できる）', 3, 'making progress but not finished yet'],
+            ['generous', '甘い・寛大な', 2, 'kinder than the truth; giving more than needed'], ['move over', 'つめて・場所をあけて', 2, 'move to make space for someone'],
+            ['heading', '見出し・柱', 2, 'the words at the top of a part of a text'], ['crew', 'スタッフ', 2, 'the people who work together to make a film']
+          ],
+          qs: [
+            { q: 'What does Rosa really mean by "Getting there might be generous"?', a: 'The report is not as close to finished as Jamie says.', bad: ['The report is excellent.', 'Jamie is a generous person.', 'The coffee is too strong.'], star: 3 },
+            { q: 'When is the report due?', a: 'At nine in the morning, in a few hours.', bad: ['At nine the next evening.', 'Next week.', 'It was due yesterday.'], star: 3 },
+            { q: 'What does "Thanks a lot" mean here?', a: 'Jamie is annoyed, not really thankful.', bad: ['Jamie is very thankful.', 'Jamie wants more coffee.', 'Jamie is saying goodbye.'], star: 3 },
+            { q: 'What does INT. in the heading mean?', a: 'The scene happens inside.', bad: ['The scene is international.', 'The scene is an interview.', 'The scene happens at night.'], star: 2 }
+          ] },
+        { id: 'fv4', title: '字幕を上手に使う', titleT: 'Using subtitles wisely', icon: '💡', kind: 'read',
+          text: 'Should you watch films with subtitles in your own language, in English, or with none at all? Research on this question is still growing, but a few points are widely accepted. Subtitles in your own language help you enjoy the story, but you may end up reading instead of listening, so you learn less English. English subtitles are different: they let you see the words you hear, which can help you match sounds to spelling, especially with fast or unclear speech. Many teachers therefore suggest a simple plan. Watch with English subtitles first. When you understand most of it, turn them off for a scene you already know, and listen for the words you saw. Short, repeated viewing of the same scene often works better than watching a whole film once. Finally, choose something you actually enjoy, because you will watch it more.',
+          gloss: [
+            ['subtitles', '字幕', 3, 'words at the bottom of the screen that show what people say'], ['widely', '広く', 2, 'by many people'],
+            ['accepted', '受け入れられた', 2, 'believed to be true or right by most people'], ['end up', '結局〜することになる', 3, 'to be in a situation you did not plan'],
+            ['match', '結びつける', 2, 'to put together things that belong together'], ['unclear', 'はっきりしない', 2, 'not easy to hear or understand'],
+            ['repeated', 'くり返しの', 2, 'done again and again'], ['viewing', '視聴', 2, 'the act of watching something']
+          ],
+          qs: [
+            { q: 'What is the problem with subtitles in your own language?', a: 'You may read instead of listening.', bad: ['They make the story hard to follow.', 'They are always wrong.', 'They slow the film down.'], star: 3 },
+            { q: 'How can English subtitles help?', a: 'They help you match sounds to spelling.', bad: ['They translate every word for you.', 'They remove fast speech.', 'They replace listening practice.'], star: 3 },
+            { q: 'What does the text suggest after you understand most of a scene?', a: 'Turn the subtitles off and listen again.', bad: ['Watch a different film.', 'Switch to subtitles in your own language.', 'Stop watching that scene.'], star: 2 },
+            { q: 'Why should you choose something you enjoy?', a: 'You will watch it more.', bad: ['It has better subtitles.', 'It is always shorter.', 'Teachers require it.'], star: 2 }
+          ] }
+      ] },
+      { id: 'hlt', code: 'GEN 452', title: 'バラエティ：健康と医療の英語', titleT: 'Variety: Health and medicine in English', credits: 3, cat: 'gen', area: 'science', variety: true, goals: [['Use the words doctors and patients use', ['hm1']], ['Explain how the body fights illness', ['hm2']], ['Read the directions and warnings on medicine', ['hm3']], ['Understand health news without being misled', ['hm4']]], units: [
+        { id: 'hm1', title: '診察のことば', titleT: 'Words at the doctor’s', icon: '🩺', kind: 'vocab',
+          words: [
+            ['symptom', '症状', 3, '🤒', 'a sign of an illness, such as a fever or a cough'], ['diagnosis', '診断', 3, '🔎', 'what a doctor decides is wrong with you'],
+            ['side effect', '副作用', 3, '⚠️', 'an unwanted effect of a medicine'], ['chronic', '慢性の', 3, '🔁', 'lasting a long time or coming back again and again'],
+            ['vaccine', 'ワクチン', 3, '💉', 'something that trains the body to fight a disease'], ['immune system', '免疫系', 3, '🛡️', 'the parts of the body that fight illness'],
+            ['blood pressure', '血圧', 3, '🩸', 'how strongly the blood pushes as it moves through the body'], ['check-up', '健康診断', 3, '📋', 'a general medical exam to see if you are healthy'],
+            ['recover', '回復する', 3, '🌤️', 'to become healthy again after an illness'], ['dose', '（1回の）服用量', 3, '🥄', 'the amount of medicine you take at one time']
+          ],
+          sentences: [
+            { s: 'What symptoms do you have?', m: 'どんな症状がありますか？', blank: 'symptoms', opts: ['symptoms', 'systems', 'signals', 'samples'], star: 3 },
+            { s: 'Headaches are a common side effect.', m: '頭痛はよくある副作用だ。', blank: 'side', opts: ['side', 'sign', 'safe', 'slide'], star: 3 },
+            { s: 'Take one dose every eight hours.', m: '8時間ごとに1回分を飲んでください。', blank: 'dose', opts: ['dose', 'does', 'dozen', 'doze'], star: 2 }
+          ] },
+        { id: 'hm2', title: 'ワクチンのしくみ', titleT: 'How vaccines train the body', icon: '🛡️', kind: 'read',
+          text: 'When a new germ enters the body, the immune system needs time to learn how to fight it. During those days, the germ can multiply and make you sick. A vaccine gives the immune system a safe preview. It contains a weakened or harmless part of the germ, or instructions for making one harmless piece of it. The body reacts by making antibodies and special memory cells. If the real germ arrives later, these memory cells recognize it quickly, and the body can fight back before the illness becomes serious. This is why some vaccines need a second dose or a "booster": each dose helps the memory grow stronger. Mild side effects such as a sore arm or a light fever are common, and they usually mean the immune system is doing its job.',
+          gloss: [
+            ['germ', '病原菌', 3, 'a very small living thing that can cause disease'], ['multiply', '増える', 2, 'to grow in number quickly'],
+            ['preview', '予告・下見', 2, 'a chance to see something before it really happens'], ['weakened', '弱められた', 2, 'made less strong'],
+            ['antibodies', '抗体', 3, 'substances the body makes to fight a particular germ'], ['recognize', '見分ける', 3, 'to know someone or something because you have seen it before'],
+            ['booster', '追加接種', 2, 'an extra dose that makes protection stronger'], ['harmless', '無害な', 2, 'not able to hurt anyone']
+          ],
+          qs: [
+            { q: 'What does a vaccine give the immune system?', a: 'A safe preview of the germ.', bad: ['The real disease in a small amount.', 'A new immune system.', 'Antibodies from another person.'], star: 3 },
+            { q: 'What do memory cells do?', a: 'They recognize the germ quickly later.', bad: ['They make the germ multiply.', 'They cause a sore arm.', 'They replace antibodies.'], star: 3 },
+            { q: 'Why do some vaccines need a booster?', a: 'Each dose makes the memory stronger.', bad: ['The first dose is always fake.', 'The germ changes every day.', 'To stop all side effects.'], star: 2 },
+            { q: 'What does a light fever after a vaccine usually mean?', a: 'The immune system is working.', bad: ['The vaccine failed.', 'You have the real disease.', 'You need a different vaccine.'], star: 2 }
+          ] },
+        { id: 'hm3', title: '薬の説明を読む', titleT: 'Reading medicine directions', icon: '💊', kind: 'read',
+          text: 'DIRECTIONS. Adults and children 12 years and over: take 1 to 2 tablets every 4 to 6 hours while symptoms last. Do not take more than 6 tablets in 24 hours. Children under 12: ask a doctor. WARNINGS. Do not use with any other medicine that contains the same active ingredient. Ask a doctor before use if you have liver disease or drink three or more alcoholic drinks every day. Stop use and ask a doctor if pain gets worse or lasts more than 10 days, or if fever lasts more than 3 days. Keep out of reach of children. STORAGE. Store at room temperature, away from heat and moisture. (This is a sample label written for Towana, not the label of a real product. Always follow the label of your own medicine.)',
+          gloss: [
+            ['directions', '用法・指示', 3, 'instructions that tell you how to use something'], ['active ingredient', '有効成分', 3, 'the part of a medicine that makes it work'],
+            ['liver', '肝臓', 2, 'a large organ that cleans the blood'], ['alcoholic', 'アルコールを含む', 2, 'containing alcohol'],
+            ['lasts', '続く', 2, 'continues for a period of time'], ['reach', '手の届く範囲', 2, 'the distance you can stretch your arm to touch something'],
+            ['storage', '保管', 2, 'keeping things in a place until they are needed'], ['moisture', '湿気', 2, 'small amounts of water in the air or on something']
+          ],
+          qs: [
+            { q: 'What is the most an adult may take in one day?', a: '6 tablets.', bad: ['2 tablets.', '12 tablets.', 'As many as needed.'], star: 3 },
+            { q: 'What should a parent of a 9-year-old do?', a: 'Ask a doctor.', bad: ['Give 1 tablet.', 'Give half the adult dose.', 'Give it with food.'], star: 3 },
+            { q: 'When should you stop and ask a doctor?', a: 'If a fever lasts more than 3 days.', bad: ['After the first tablet.', 'If you feel better.', 'If you store it in a cool place.'], star: 3 },
+            { q: 'Why should you not take another medicine with the same active ingredient?', a: 'You might take too much of it.', bad: ['It makes the tablets weaker.', 'It must be stored differently.', 'It only works for children.'], star: 2 }
+          ] },
+        { id: 'hm4', title: '健康ニュースの読み方', titleT: 'Reading health news', icon: '📰', kind: 'read',
+          text: 'Headlines love surprising health claims: "Coffee makes you live longer!" or "Chocolate protects your heart!" Before you change your life, ask a few questions. First, what kind of study was it? Many studies only observe people. They might find that coffee drinkers live longer, but that does not prove coffee is the reason; coffee drinkers may differ in other ways, such as income or exercise. This is the difference between correlation and causation. Second, who was studied? Results from mice, or from a small group of people, may not apply to you. Third, how big is the effect? "Doubles the risk" sounds frightening, but if the risk goes from 1 in 10,000 to 2 in 10,000, it is still very small. Finally, look for agreement. One study is a clue; many studies that point the same way are much stronger evidence.',
+          gloss: [
+            ['headlines', '見出し', 3, 'the title of a news story, in large letters'], ['observe', '観察する', 3, 'to watch carefully'],
+            ['prove', '証明する', 3, 'to show that something is true'], ['differ', '異なる', 2, 'to be not the same'],
+            ['causation', '因果関係', 3, 'when one thing really makes another thing happen'], ['apply', '当てはまる', 2, 'to be true or useful for someone'],
+            ['frightening', '恐ろしい', 2, 'making you feel afraid'], ['point the same way', '同じ方向を示す', 2, 'give the same result or answer']
+          ],
+          qs: [
+            { q: 'Coffee drinkers live longer in a study. What is the careful conclusion?', a: 'Coffee may or may not be the reason.', bad: ['Coffee makes people live longer.', 'Coffee is dangerous.', 'Everyone should drink coffee.'], star: 3 },
+            { q: 'What is the difference between correlation and causation?', a: 'Things changing together vs one thing making the other happen.', bad: ['Mice vs people.', 'Small studies vs big studies.', 'Good news vs bad news.'], star: 3 },
+            { q: 'A risk goes from 1 in 10,000 to 2 in 10,000. What is true?', a: 'It doubled, but it is still very small.', bad: ['It is now very high.', 'It did not change.', 'It went down by half.'], star: 3 },
+            { q: 'What makes evidence stronger?', a: 'Many studies pointing the same way.', bad: ['A surprising headline.', 'One very large mouse study.', 'A famous newspaper.'], star: 2 }
+          ] }
+      ] },
     ] },
     { id: 'S6', title: '3年 春学期', titleT: 'Junior · Spring', cefr: 'C1', extra: true, life: '専門家として英語を使える', lifeT: 'use English as a professional', can: 'どんな話題でも、ほぼ母語のように正確にわかり、細かいニュアンスも伝えられる', canT: 'understand almost anything precisely and express fine nuances', subjects: [
       // Minor（副専攻）：「English for ___」。学士の卒業単位のうち少し（6単位）を必須に（2026-12-03 ひびき）
@@ -2013,6 +2127,120 @@
             { q: 'How does English often show politeness in a request?', a: 'With a question like "Could you possibly…?"', bad: ['With a long apology at the start.', 'By leaving out the subject.', 'With a fixed phrase at the end.'], star: 3 },
             { q: 'What does English almost always need that Asian sentences may leave out?', a: 'A subject.', bad: ['An apology.', 'A fixed phrase.', 'A question mark.'], star: 2 },
             { q: 'What is the simple test in the text?', a: 'If an English speaker would never say it, rewrite it.', bad: ['If it is short, it is correct.', 'If it has an apology, it is polite.', 'If it is literal, it is natural.'], star: 2 }
+          ] }
+      ] },
+      { id: 'eth', code: 'GEN 453', title: 'バラエティ：倫理と大きな問い', titleT: 'Variety: Ethics and big questions', credits: 3, cat: 'gen', area: 'society', variety: true, goals: [['Use the words of moral arguments', ['et1']], ['Explain a classic thought experiment', ['et2']], ['Discuss fairness with reasons on both sides', ['et3']], ['Argue about AI and decisions about people', ['et4']]], units: [
+        { id: 'et1', title: '倫理のことば', titleT: 'Words of ethics', icon: '⚖️', kind: 'vocab',
+          words: [
+            ['ethics', '倫理', 3, '🧭', 'ideas about what is right and wrong'], ['moral', '道徳的な', 3, '😇', 'about what is right and wrong in behavior'],
+            ['dilemma', 'ジレンマ', 3, '🔀', 'a hard choice between two options that both have problems'], ['fairness', '公正さ', 3, '🤝', 'treating people equally and reasonably'],
+            ['duty', '義務', 3, '📌', 'something you must do because it is right or required'], ['rights', '権利', 3, '🗽', 'things every person should be allowed to have or do'],
+            ['harm', '害', 3, '🩹', 'damage or injury'], ['justify', '正当化する', 3, '🧾', 'to give good reasons for something'],
+            ['principle', '原則', 3, '🏛️', 'a basic rule or belief that guides how you act'], ['outcome', '結果', 3, '🎯', 'the result of an action or event']
+          ],
+          sentences: [
+            { s: 'It is a real moral dilemma.', m: 'それは本当に道徳的なジレンマだ。', blank: 'dilemma', opts: ['dilemma', 'diploma', 'dialogue', 'distance'], star: 3 },
+            { s: 'How can you justify that decision?', m: 'その決定をどう正当化できるの？', blank: 'justify', opts: ['justify', 'satisfy', 'simplify', 'qualify'], star: 3 },
+            { s: 'Honesty is an important principle for me.', m: '正直さは私にとって大切な原則だ。', blank: 'principle', opts: ['principle', 'principal', 'practice', 'privilege'], star: 2 }
+          ] },
+        { id: 'et2', title: 'トロッコ問題', titleT: 'The trolley problem', icon: '🚃', kind: 'read',
+          text: 'The trolley problem is a famous thought experiment in ethics. A runaway trolley is heading toward five people on the track. You are standing next to a lever. If you pull it, the trolley will switch to a side track, where it will hit one person instead of five. Should you pull the lever? Many people say yes: saving five lives is better than saving one. This view looks at outcomes. Now change the story. You are on a bridge above the track, next to a large stranger. The only way to stop the trolley is to push him onto the track. The numbers are the same, five against one, but most people say no. Why the difference? One answer is that there is a moral line between letting harm happen and using a person as a tool. Philosophers still argue about where that line is, and the question matters today for self-driving cars.',
+          gloss: [
+            ['thought experiment', '思考実験', 3, 'an imagined situation used to test an idea'], ['runaway', '暴走する', 2, 'moving and out of control'],
+            ['track', '線路', 2, 'the metal rails that a train runs on'], ['lever', 'レバー', 2, 'a handle you pull or push to control a machine'],
+            ['stranger', '見知らぬ人', 2, 'a person you do not know'], ['tool', '道具', 2, 'something you use to do a job'],
+            ['philosophers', '哲学者', 3, 'people who study deep questions about life, truth and right and wrong'], ['self-driving', '自動運転の', 3, 'able to drive without a human driver']
+          ],
+          qs: [
+            { q: 'In the first story, why do many people pull the lever?', a: 'Saving five lives is better than saving one.', bad: ['They want to stop the trolley completely.', 'They know the one person.', 'The lever is easy to reach.'], star: 3 },
+            { q: 'What changes in the bridge story?', a: 'You must push a person to stop the trolley.', bad: ['There are more people on the track.', 'The trolley is slower.', 'There is no side track and no bridge.'], star: 3 },
+            { q: 'What possible moral line does the text describe?', a: 'Between letting harm happen and using a person as a tool.', bad: ['Between trains and cars.', 'Between strangers and friends.', 'Between five and six people.'], star: 3 },
+            { q: 'Why does the question matter today?', a: 'Self-driving cars may face similar choices.', bad: ['Trolleys are common again.', 'Bridges are getting higher.', 'Philosophers have finally agreed.'], star: 2 }
+          ] },
+        { id: 'et3', title: '公平な給料とは', titleT: 'What is a fair wage?', icon: '💵', kind: 'read',
+          text: 'Two people do the same job in the same company. One works faster and makes fewer mistakes. Should they be paid the same? There are good arguments on both sides. Supporters of equal pay say that the same job should have the same price, and that judging "speed" can be unfair, because some tasks are easier than others and managers may have favorites. Supporters of pay for performance say that rewarding better work is fair, and that it encourages everyone to improve. Many companies try to combine the two ideas: a base salary that is the same for the same role, plus a bonus based on clear, measurable goals. Whatever you think, notice how the word "fair" can support both answers. In a good discussion, you first agree on what "fair" means, and only then argue about the answer.',
+          gloss: [
+            ['arguments', '論拠', 3, 'reasons given to show that something is true or right'], ['judging', '評価すること', 2, 'forming an opinion about how good something is'],
+            ['favorites', 'お気に入り', 2, 'people who are liked more than others'], ['performance', '成果', 3, 'how well someone does their work'],
+            ['rewarding', '報いること', 2, 'giving something good in return for good work'], ['encourages', '促す', 2, 'makes someone more likely to do something'],
+            ['base salary', '基本給', 3, 'the fixed pay before any extra money'], ['measurable', '測ることができる', 2, 'able to be counted or measured']
+          ],
+          qs: [
+            { q: 'What is one argument for equal pay?', a: 'Judging speed can be unfair.', bad: ['Faster workers deserve more.', 'Bonuses encourage everyone.', 'Managers never have favorites.'], star: 3 },
+            { q: 'What is one argument for pay for performance?', a: 'It encourages everyone to improve.', bad: ['The same job should have the same price.', 'Some tasks are easier than others.', 'It removes the need for goals.'], star: 3 },
+            { q: 'How do many companies combine the two ideas?', a: 'The same base salary plus a bonus for clear goals.', bad: ['No salary, only bonuses.', 'Higher pay for older workers only.', 'Random bonuses for everyone.'], star: 2 },
+            { q: 'What does the text say a good discussion should do first?', a: 'Agree on what "fair" means.', bad: ['Decide who is right.', 'Ask a manager.', 'Avoid the word "fair".'], star: 2 }
+          ] },
+        { id: 'et4', title: 'AI に人を判断させるべきか', titleT: 'Should AI decide about people?', icon: '🤖', kind: 'read',
+          text: 'Banks, employers and even courts have started to use computer programs to help decide who gets a loan, a job interview or an early release. Supporters argue that algorithms can be more consistent than humans, who get tired, hungry or influenced by first impressions. Critics answer that an algorithm learns from past data, and past data can contain old unfairness. If a company hired mostly one type of person in the past, a program trained on those records may continue the pattern. There is also the question of accountability: if a program rejects you, who explains why, and who can you appeal to? Many experts suggest a middle path. Programs may help, but a human should make the final decision, the reasons should be explained in plain words, and the results should be checked regularly for unfair patterns.',
+          gloss: [
+            ['employers', '雇用主', 2, 'people or companies that pay others to work'], ['release', '釈放', 2, 'letting someone go free'],
+            ['algorithms', 'アルゴリズム', 3, 'sets of steps a computer follows to solve a problem'], ['consistent', '一貫した', 3, 'always behaving in the same way'],
+            ['impressions', '印象', 2, 'feelings or opinions about someone from the first meeting'], ['courts', '裁判所', 2, 'places where legal cases are decided'],
+            ['accountability', '説明責任', 3, 'being responsible for decisions and able to explain them'], ['appeal', '異議を申し立てる', 2, 'to ask for a decision to be changed']
+          ],
+          qs: [
+            { q: 'Why do supporters like algorithms?', a: 'They can be more consistent than tired or hungry humans.', bad: ['They never use data.', 'They are always kind.', 'They give everyone a loan.'], star: 3 },
+            { q: 'What is the critics’ main worry?', a: 'Programs can repeat unfairness in past data.', bad: ['Programs are too slow.', 'Programs cost too much.', 'Programs cannot read.'], star: 3 },
+            { q: 'What is the problem of accountability?', a: 'It may be unclear who explains a decision and handles appeals.', bad: ['Programs refuse to work at night.', 'Humans make too many decisions.', 'Courts do not use computers.'], star: 2 },
+            { q: 'Which is part of the "middle path"?', a: 'A human makes the final decision.', bad: ['Programs decide everything alone.', 'Stop using data completely.', 'Keep the reasons secret.'], star: 2 }
+          ] }
+      ] },
+      { id: 'art', code: 'GEN 454', title: 'バラエティ：アートとデザイン', titleT: 'Variety: Art and design', credits: 3, cat: 'gen', area: 'arts', variety: true, goals: [['Describe art with the right words', ['ar1']], ['Look at a painting slowly and talk about it', ['ar2']], ['Explain what makes everyday design good', ['ar3']], ['Read about an artist’s life and work', ['ar4']]], units: [
+        { id: 'ar1', title: 'アートのことば', titleT: 'Words of art', icon: '🎨', kind: 'vocab',
+          words: [
+            ['curator', '学芸員', 2, '🧑‍💼', 'a person who chooses and looks after the art in a museum'], ['gallery', '画廊・展示室', 3, '🏛️', 'a room or building where art is shown'],
+            ['sculpture', '彫刻', 3, '🗿', 'art made by shaping stone, wood or metal'], ['portrait', '肖像画', 3, '🧑‍🎨', 'a painting or photo of a person'],
+            ['landscape', '風景画', 3, '🏞️', 'a picture of the countryside or nature'], ['abstract', '抽象的な', 3, '🔷', 'showing shapes and colors, not real things'],
+            ['composition', '構図', 2, '📐', 'the way the parts of a picture are arranged'], ['contrast', '対比・コントラスト', 3, '🌗', 'a clear difference, such as light against dark'],
+            ['masterpiece', '傑作', 3, '🏆', 'a very great work of art'], ['sketch', 'スケッチ', 3, '✏️', 'a quick, simple drawing']
+          ],
+          sentences: [
+            { s: 'The museum has a famous portrait of the queen.', m: 'その美術館には有名な女王の肖像画がある。', blank: 'portrait', opts: ['portrait', 'landscape', 'sculpture', 'sketch'], star: 3 },
+            { s: 'I like the strong contrast between light and dark.', m: '明暗の強い対比が好きだ。', blank: 'contrast', opts: ['contrast', 'contract', 'context', 'contest'], star: 3 },
+            { s: 'Abstract art does not show real objects.', m: '抽象芸術は実際の物を描かない。', blank: 'Abstract', opts: ['Abstract', 'Absent', 'Absolute', 'Abroad'], star: 2 }
+          ] },
+        { id: 'ar2', title: '絵をゆっくり見る', titleT: 'Looking at a painting slowly', icon: '🖼️', kind: 'read',
+          text: 'Studies of museum visitors have found that many people look at a painting for only a few seconds before moving on. Some museums now invite visitors to try "slow looking": choosing one work and spending ten minutes with it. A simple method has three steps. First, describe only what you see, without judging: colors, shapes, people, light. Second, ask questions: Where is the light coming from? What is happening just outside the frame? Why did the artist place this figure in the corner? Third, think about feeling: What mood does the picture create, and how? This method is also excellent language practice. You need precise words for colors and positions, and you need to give reasons. Try describing a painting out loud in English, and you will discover how much you see when you are forced to name it.',
+          gloss: [
+            ['seconds', '秒', 2, 'very short units of time; 60 make a minute'], ['invite', '誘う', 2, 'to ask someone to do something'],
+            ['spending', '（時間を）過ごすこと', 2, 'using time for something'], ['frame', '額縁・枠', 2, 'the border around a picture'],
+            ['figure', '人物（像）', 2, 'the shape of a person in a picture'], ['mood', '雰囲気', 3, 'the feeling that something creates'],
+            ['precise', '正確な', 3, 'exact and clear'], ['discover', '気づく・発見する', 2, 'to find out something new']
+          ],
+          qs: [
+            { q: 'What is "slow looking"?', a: 'Spending about ten minutes with one work.', bad: ['Walking slowly through the whole museum.', 'Looking only at famous paintings.', 'Reading every label first.'], star: 3 },
+            { q: 'What should you do in the first step?', a: 'Describe what you see without judging.', bad: ['Decide if the painting is good.', 'Read about the artist.', 'Take a photo.'], star: 3 },
+            { q: 'Which is a question from the second step?', a: 'Where is the light coming from?', bad: ['How much is the painting worth?', 'Is the museum open late?', 'Who bought it?'], star: 2 },
+            { q: 'Why is this good language practice?', a: 'You need precise words and reasons.', bad: ['You can stay silent.', 'You only use simple words.', 'You read a lot of history.'], star: 2 }
+          ] },
+        { id: 'ar3', title: 'よいデザインは目立たない', titleT: 'Good design goes unnoticed', icon: '🚪', kind: 'read',
+          text: 'Have you ever pulled a door that should be pushed? If so, it was probably not your fault. Designers say that a good object tells you how to use it. A flat metal plate on a door says "push", while a handle says "pull". When a door has a handle but must be pushed, people get confused, and a sign saying PUSH is a sign of poor design. The same idea applies to many things: a light switch that sits right next to the light it controls, a phone app whose most important button is the biggest, a kettle whose shape keeps your hand away from the steam. Good design often goes unnoticed, because everything simply works. We only notice design when it fails. Next time you feel stupid using an object, ask yourself whether the object, not you, is to blame.',
+          gloss: [
+            ['fault', '責任・落ち度', 2, 'responsibility for a mistake'], ['designers', 'デザイナー', 2, 'people who plan how things look and work'],
+            ['plate', '板', 2, 'a flat, thin piece of metal or glass'], ['handle', '取っ手', 3, 'the part of an object you hold'],
+            ['confused', '混乱した', 2, 'not able to understand or decide'], ['kettle', 'やかん', 2, 'a pot used to boil water'],
+            ['steam', '湯気', 2, 'the hot gas that comes from boiling water'], ['unnoticed', '気づかれない', 2, 'not seen or noticed']
+          ],
+          qs: [
+            { q: 'What does a flat metal plate on a door tell you?', a: 'Push.', bad: ['Pull.', 'Knock.', 'Lock.'], star: 3 },
+            { q: 'Why is a PUSH sign often "a sign of poor design"?', a: 'A good door would show how to use it without a sign.', bad: ['Signs are too expensive.', 'Nobody can read signs.', 'Doors should always be pulled.'], star: 3 },
+            { q: 'Why does good design often go unnoticed?', a: 'Everything simply works.', bad: ['It is always hidden.', 'It is very ugly.', 'People never use it.'], star: 2 },
+            { q: 'What does the writer suggest when you feel stupid using an object?', a: 'Ask whether the object is to blame.', bad: ['Read the manual twice.', 'Buy a new one.', 'Ask a designer for help.'], star: 2 }
+          ] },
+        { id: 'ar4', title: 'ゴッホの手紙', titleT: 'Van Gogh’s letters', icon: '🌻', kind: 'read',
+          text: 'Vincent van Gogh is one of the most famous painters in history, but during his life he was almost unknown, and he sold very little of his work. Much of what we know about him comes from letters. He wrote hundreds of them, most to his younger brother Theo, an art dealer who supported him with money for years. In the letters, Vincent describes the paintings he is working on, sometimes with small sketches, and explains why he chose certain colors. He writes about books, about other painters, and about his hopes and struggles. The letters show a man who worked extremely hard and thought deeply about his art. After both brothers died, Theo’s widow, Jo, collected the letters and the paintings and worked to make Vincent known. Without her, the world might never have heard of him.',
+          gloss: [
+            ['unknown', '無名の', 2, 'not known by many people'], ['dealer', '画商・販売人', 2, 'a person who buys and sells things'],
+            ['supported', '支えた', 2, 'helped someone, often with money'], ['certain', 'ある・特定の', 2, 'particular; specific'],
+            ['struggles', '苦闘', 2, 'difficult efforts over a long time'], ['extremely', 'きわめて', 2, 'very; to a very great degree'],
+            ['widow', '未亡人', 2, 'a woman whose husband has died'], ['collected', '集めた', 2, 'brought things together in one place']
+          ],
+          qs: [
+            { q: 'Was Van Gogh famous during his life?', a: 'No, he was almost unknown.', bad: ['Yes, he was very rich.', 'Yes, in every country.', 'Only as a writer.'], star: 3 },
+            { q: 'Who received most of his letters?', a: 'His younger brother Theo.', bad: ['His teacher.', 'Other painters.', 'A museum.'], star: 3 },
+            { q: 'What do the letters often include?', a: 'Small sketches and reasons for his colors.', bad: ['Prices of his paintings.', 'Photos of his family.', 'Only short greetings.'], star: 2 },
+            { q: 'What did Jo do?', a: 'She collected his work and letters and made him known.', bad: ['She painted with him.', 'She sold his letters to a dealer.', 'She wrote his biography in his lifetime.'], star: 2 }
           ] }
       ] },
     ] },

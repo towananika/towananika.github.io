@@ -1197,6 +1197,58 @@
      "outcomes": [],
      "lessons": [],
      "grading": null
+    },
+    {
+     "id": "ftv",
+     "code": "GEN 451",
+     "title": "Variety: Film and TV English",
+     "credits": 3,
+     "category": "General education (variety)",
+     "area": "Arts",
+     "level": "C1",
+     "status": "open",
+     "outcomes": [
+      "Talk about films and series with the right words",
+      "Understand how natural TV dialogue works",
+      "Read a scene and catch what people really mean",
+      "Use subtitles wisely to learn"
+     ],
+     "lessons": [
+      "Words of film",
+      "Why TV dialogue sounds real",
+      "Reading a scene",
+      "Using subtitles wisely"
+     ],
+     "grading": {
+      "weeklyQuizzes": 50,
+      "finalExam": 50
+     }
+    },
+    {
+     "id": "hlt",
+     "code": "GEN 452",
+     "title": "Variety: Health and medicine in English",
+     "credits": 3,
+     "category": "General education (variety)",
+     "area": "Science",
+     "level": "C1",
+     "status": "open",
+     "outcomes": [
+      "Use the words doctors and patients use",
+      "Explain how the body fights illness",
+      "Read the directions and warnings on medicine",
+      "Understand health news without being misled"
+     ],
+     "lessons": [
+      "Words at the doctor’s",
+      "How vaccines train the body",
+      "Reading medicine directions",
+      "Reading health news"
+     ],
+     "grading": {
+      "weeklyQuizzes": 50,
+      "finalExam": 50
+     }
     }
    ]
   },
@@ -1406,6 +1458,58 @@
       "weeklyQuizzes": 50,
       "finalExam": 50
      }
+    },
+    {
+     "id": "eth",
+     "code": "GEN 453",
+     "title": "Variety: Ethics and big questions",
+     "credits": 3,
+     "category": "General education (variety)",
+     "area": "Society",
+     "level": "C1",
+     "status": "open",
+     "outcomes": [
+      "Use the words of moral arguments",
+      "Explain a classic thought experiment",
+      "Discuss fairness with reasons on both sides",
+      "Argue about AI and decisions about people"
+     ],
+     "lessons": [
+      "Words of ethics",
+      "The trolley problem",
+      "What is a fair wage?",
+      "Should AI decide about people?"
+     ],
+     "grading": {
+      "weeklyQuizzes": 50,
+      "finalExam": 50
+     }
+    },
+    {
+     "id": "art",
+     "code": "GEN 454",
+     "title": "Variety: Art and design",
+     "credits": 3,
+     "category": "General education (variety)",
+     "area": "Arts",
+     "level": "C1",
+     "status": "open",
+     "outcomes": [
+      "Describe art with the right words",
+      "Look at a painting slowly and talk about it",
+      "Explain what makes everyday design good",
+      "Read about an artist’s life and work"
+     ],
+     "lessons": [
+      "Words of art",
+      "Looking at a painting slowly",
+      "Good design goes unnoticed",
+      "Van Gogh’s letters"
+     ],
+     "grading": {
+      "weeklyQuizzes": 50,
+      "finalExam": 50
+     }
     }
    ]
   },
@@ -1591,9 +1695,9 @@
   }
  ],
  "counts": {
-  "courses": 66,
-  "open": 52,
-  "lessons": 161
+  "courses": 70,
+  "open": 56,
+  "lessons": 177
  },
  "note": "Course names, outcomes and lesson titles only. Questions and answers are not published, so that tests stay fair."
 }

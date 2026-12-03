@@ -24,11 +24,11 @@ const terms = P.levels.map((l, i) => {
     id: l.id, term: i + 1, year: Math.ceil((i + 1) / 2), standing, season, level: l.cefr || null,
     goal: l.lifeT || null, canDo: l.canT || null,
     courses: l.subjects.map(sj => {
-      const lv = sj.cefr || l.cefr || 'C1', b = band[lv] || 400; seen[b] = (seen[b] || 0) + 1;
+      const lv = sj.cefr || l.cefr || 'C1', b = band[lv] || 400; if (!sj.code) seen[b] = (seen[b] || 0) + 1;
       const units = sj.units || [], ready = units.length > 0 && !sj.soon, g = grading(sj);
       return {
         id: sj.id, code: sj.code || ((sj.cat === 'gen' ? 'GEN ' : 'ENG ') + (b + seen[b]) + (sj.hard ? 'H' : '')),
-        title: sj.titleT || sj.title, credits: sj.credits, category: CAT[sj.cat] || sj.cat, area: sj.area ? (AREA[sj.area] || sj.area) : null,
+        title: sj.titleT || sj.title, credits: sj.credits, category: (CAT[sj.cat] || sj.cat) + (sj.variety ? ' (variety)' : ''), area: sj.area ? (AREA[sj.area] || sj.area) : null,
         level: lv, status: ready ? 'open' : 'coming soon',
         outcomes: ready ? (sj.goals || units.map(u => [u.titleT || u.title])).map(x => x[0]) : [],
         lessons: units.map(u => u.titleT || u.title),
