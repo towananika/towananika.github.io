@@ -561,11 +561,11 @@
      違反 1回目＝その回は 0 点・成績表に警告、2回目＝その科目 XF（GPA に 0 が残る）・14日の謹慎、3回目＝退学（180日たてば入学し直せる。前の記録は残る） */
   const CLOSED = ['place', 'final', 'cbe', 'xfer'], OATH = 'I will complete this test on my own and accept my honest result.', SUSP_DAYS = 14, READMIT_DAYS = 180;
   function integ(p) { S.integ = S.integ || {}; return (S.integ[p.id] = S.integ[p.id] || { v: [], xf: {} }); }
-  const suspended = p => { const g = integ(p); return !!(g.susp && today() < g.susp); };
+  const suspended = p => { const g = integ(p); return !!g.susp && (today() < g.susp || g.v.some(v => v.act === 'susp' && !v.rec)); };   // 謹慎明けは回復相談を終えてから
   const dismissed = p => !!integ(p).dis;
   const isClosed = r => !!r && CLOSED.includes(r.mode) && isUni(pack());
   function addViolation(p, mode, sj) {
-    const g = integ(p), n = g.v.length + 1, act = n >= 3 ? 'dis' : n === 2 ? 'susp' : 'warn';
+    const g = integ(p), n = g.v.filter(x => !(x.act === 'warn' && x.rec && shiftDay(x.rec, CLEAR_DAYS) <= today())).length + 1, act = n >= 3 ? 'dis' : n === 2 ? 'susp' : 'warn';
     g.v.push({ d: today(), mode, sj: sj ? sj.id : '', act });
     if (act === 'susp') { g.susp = shiftDay(today(), SUSP_DAYS); if (sj) g.xf[sj.id] = today(); }
     if (act === 'dis') g.dis = today();
@@ -645,24 +645,25 @@
     return `<div class="inote"><p><b>⚠ ${t('学業上の誠実さの違反')}</b></p>
       <p>${t('テスト中にページを2回離れたため、テストは終わりました。この回は 0 点です。')}${place ? ' ' + (regOf(p).term ? t('受け直しはこれで使いました。') : t('入学テストは明日からまた受けられます。')) : ''}</p>
       <p>${act === 'warn' ? t('1回目の違反：成績表に警告が残ります。') : act === 'susp' ? t('2回目の違反：この科目は XF になり、{0} まで謹慎です（授業とテストは受けられません。復習はできます）。', esc(dShort(g.susp))) : t('3回目の違反：退学です。')}</p>
-      <p class="small"><a href="integrity/" target="_blank" rel="noopener">${t('学業上の誠実さの規定')}</a></p></div>`;
+      <p>${t('責めるためではなく、次に進むための時間があります。回復相談（約10分）を受けてください。')}</p>
+      <p class="small"><a href="integrity/" target="_blank" rel="noopener">${t('学業上の誠実さの規定')}</a></p>${recBtn(p)}</div>`;
   }
   function integEnded(p, act, place) {
     view = 'home'; focus(false);
     app.innerHTML = `<section class="result">${integNote(p, act, place)}<div class="row"><button class="go" id="home">${t('ホームへ')}</button></div></section>`;
-    document.getElementById('home').onclick = home; window.scrollTo(0, 0);
+    document.getElementById('home').onclick = home; bindRec(); window.scrollTo(0, 0);
   }
   // 謹慎・退学のあいだ：授業とテストは受けられない（復習とラッシュはできる）。退学から180日で入学し直せる
   function integBlock(p) {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
-    const g = integ(p), back = g.dis ? shiftDay(g.dis, READMIT_DAYS) : '', canRe = g.dis && today() >= back;
+    const g = integ(p), back = g.dis ? shiftDay(g.dis, READMIT_DAYS) : '', canRe = g.dis && today() >= back && !needRec(p);
     app.innerHTML = `
       <section class="home">
         <div class="inote"><p><b>${g.dis ? t('退学') : g.placeBlock && today() < g.placeBlock && !regOf(p).term ? t('入学テストは明日から') : t('謹慎中')}</b></p>
           <p>${g.dis ? t('{0} に、学業上の誠実さの違反が3回になり、退学になりました。', esc(dShort(g.dis))) + ' ' + (canRe ? t('もう一度、新しく入学できます。前の記録は成績表に残ります。') : t('{0} から、新しく入学し直せます。', esc(dShort(back))))
             : g.placeBlock && today() < g.placeBlock && !regOf(p).term ? t('テスト中にページを2回離れたため、入学テストは明日からまた受けられます。')
-            : t('{0} まで、授業とテストは受けられません。復習はできます。', esc(dShort(g.susp)))}</p>
-          <p class="small"><a href="integrity/" target="_blank" rel="noopener">${t('学業上の誠実さの規定')}</a></p></div>
+            : today() >= g.susp ? t('謹慎の期間は終わりました。回復相談を終えると、授業とテストにもどれます。') : t('{0} まで、授業とテストは受けられません。復習はできます。', esc(dShort(g.susp)))}</p>
+          <p class="small"><a href="integrity/" target="_blank" rel="noopener">${t('学業上の誠実さの規定')}</a></p>${recBtn(p)}</div>
         <div class="row">${canRe ? `<button class="go" id="readmit">${t('もう一度入学する')}</button>` : ''}${!g.dis && reviewList().length ? `<button class="go" id="rev">${t('復習')}</button>` : ''}${g.dis ? '' : `<button class="go ghost" id="back">${t('ホームへ')}</button>`}</div>
       </section>`;
     const re = document.getElementById('readmit');
@@ -672,17 +673,76 @@
       delete S.reg[p.id]; save(); home();
     };
     const rv = document.getElementById('rev'); if (rv) rv.onclick = startReview;
-    const bk = document.getElementById('back'); if (bk) bk.onclick = home;
+    const bk = document.getElementById('back'); if (bk) bk.onclick = home; bindRec();
     window.scrollTo(0, 0);
   }
   const blockedFor = (p, mode) => isUni(p) && !['review', 'rush'].includes(mode) && (dismissed(p) || suspended(p) || (mode === 'place' && !regOf(p).term && integ(p).placeBlock && today() < integ(p).placeBlock));
+  /* 回復相談（Integrity recovery。2026-12-03 ひびき「不正には厳しく、でも回復相談など優しく、学生のための時間を」）。
+     アメリカの大学の integrity education／restorative の考え方：責めずに、なぜ起きたかを振り返り、次の学び方を決め、短い講座と約束で終える。
+     警告のあと：任意。終えて180日新しい違反がなければ、その警告は段階に数えない（成績表には残る）。謹慎・退学のあと：戻る前に必須。答えはこの端末だけ */
+  const CLEAR_DAYS = 180, REC_KEY = 'towana-lang-recovery', REC_VOW = 'I will do my own work, and I will ask for help in the right way.';
+  const needRec = p => integ(p).v.some(v => !v.rec);
+  const REC_WHY = ['電話や用事で、離れるしかなかった', '点数が心配で、あせっていた', '答えをたしかめたくなった', '決まりをよく知らなかった', '疲れていた・急いでいた', 'ほかの理由'];
+  const REC_HELP = ['休んだ元気な時にテストを受ける', 'テストの前に弱い目標を復習する', 'テストの前にスマホを消音にする', '一度にまとめずに、毎日少しずつ学ぶ', 'まちがっていると思う問いは、調べずにテストのあとで伝える', '始める前に少し休む'];
+  const REC_QS = [
+    { q: 'You are about to start a final exam. What should you do first?', a: 'Silence my phone and make sure I have time.', bad: ['Open a translator in another tab, just in case.', 'Ask a friend to stay online with me.'], why: 'A quiet start keeps you on the test page. Leaving once is only a warning, but it is better not to leave at all.' },
+    { q: 'A friend offers to send you the answers to a final. What do you do?', a: 'Say no, and study together before the test.', bad: ['Take them but only check a few.', 'Take them because everyone does it.'], why: 'Using answers from someone else is a violation, even for one question. Studying together before the test is great.' },
+    { q: 'In a class island ("own work"), can you ask an AI for the answer?', a: 'No. I use "Learn first" and the hints, and use AI in "AI OK" activities.', bad: ['Yes, if I am stuck.', 'Yes, if I change the words.'], why: 'Islands count for your grade, so they are your own work. AI is welcome in "AI OK" activities like the role-play.' },
+    { q: 'You think a test question is wrong. What is the right way?', a: 'Finish the test honestly, then tell Towana about the question afterward.', bad: ['Look it up during the test.', 'Leave the test and ask someone.'], why: 'People and AI both make mistakes. Questions can be fixed, and fair fixes help everyone.' }
+  ];
+  function recovery() {
+    clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
+    const p = pack(), g = integ(p), st = { step: 0, why: new Set(), help: new Set(), qi: 0, miss: false };
+    const chips = (list, set, key) => `<div class="recchips">${list.map((x, i) => `<button class="fchip ${set.has(i) ? 'on' : ''}" data-${key}="${i}">${t(x)}</button>`).join('')}</div>`;
+    const paint = () => {
+      const s = st.step, q = REC_QS[st.qi];
+      const body = s === 0 ? `<h1>${t('回復相談')}</h1>
+          <p class="lead">${t('これは罰ではなく、あなたのための時間です。約10分。答えはこの端末にだけ残り、だれにも送られません。')}</p>
+          <ol class="recsteps"><li>${t('何があったかをふり返る')}</li><li>${t('次の学び方を決める')}</li><li>${t('短い誠実さ講座（4問）')}</li><li>${t('約束を書き写す')}</li></ol>
+          <p class="small">${g.v.some(v => v.act !== 'warn' && !v.rec) ? t('謹慎・退学のあとは、戻る前にこの相談を終えてください。') : t('警告のあとは任意です。終えて180日新しい違反がなければ、その警告は処分の段階に数えません。')}</p>`
+        : s === 1 ? `<h1>${t('何があったか')}</h1><p class="lead">${t('あてはまるものを選んでください（いくつでも）。正直に選んでも、処分は重くなりません。')}</p>${chips(REC_WHY, st.why, 'w')}`
+        : s === 2 ? `<h1>${t('次は、どうすれば？')}</h1><p class="lead">${t('ありがとう。まちがいは学びの一部です。大事なのは、次にどうするかです。助けになりそうなものを選んでください。')}</p>${chips(REC_HELP, st.help, 'h')}`
+        : s === 3 ? `<h1>${t('誠実さ講座')} · ${st.qi + 1} / ${REC_QS.length}</h1><p class="lead">${esc(q.q)}</p>
+          <div class="opts one">${(q.opts = q.opts || shuffle([q.a].concat(q.bad))).map((o, i) => `<button class="opt" data-o="${i}"><span class="otext">${esc(o)}</span></button>`).join('')}</div>
+          ${st.miss ? `<p class="small warn">${esc(q.why)} ${t('もう一度選んでください。')}</p>` : ''}`
+        : s === 4 ? `<h1>${t('約束')}</h1><div class="pledgebox"><p class="ptext">${esc(REC_VOW)}</p>
+            <label class="fld"><span>${t('上の文を、そのまま書き写してください')}</span><textarea id="vow" rows="2" autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea></label>
+            <p class="small pmatch" id="pmatch" aria-live="polite"></p></div>`
+        : `<h1>${t('おかえりなさい')}</h1><p class="lead">${t('回復相談を終えました。成績表に記録されます。')} ${suspended(p) ? t('{0} から、授業とテストにもどれます。それまでは復習ができます。', esc(dShort(g.susp))) : g.dis ? '' : t('授業とテストに、またもどれます。')}</p>
+          ${st.help.size ? `<h2 class="group">${t('わたしの次の一歩')}</h2><ul class="recsteps">${[...st.help].map(i => `<li>${t(REC_HELP[i])}</li>`).join('')}</ul>` : ''}`;
+      app.innerHTML = `<section class="admit letter recov"><div class="paper"><p class="dept">${t('とわな大学')} · ${t('回復相談')}</p>${body}</div>
+        <div class="row">${s === 5 ? `<button class="go big" id="recDone">${t('ホームへ')}</button>` : s === 3 ? '' : `<button class="go ghost" id="recBack">${s ? t('もどる') : t('あとで')}</button><button class="go big" id="recNext" ${s === 1 && !st.why.size ? 'disabled' : ''} ${s === 4 ? 'disabled' : ''}>${s === 4 ? t('署名する') : s === 0 ? t('始める') : t('次へ')}</button>`}</div></section>`;
+      const $ = id => document.getElementById(id);
+      app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const i = +b.dataset.w; st.why.has(i) ? st.why.delete(i) : st.why.add(i); paint(); });
+      app.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { const i = +b.dataset.h; st.help.has(i) ? st.help.delete(i) : st.help.add(i); paint(); });
+      app.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
+        if (q.opts[+b.dataset.o] !== q.a) { st.miss = true; return paint(); }
+        st.miss = false; st.qi++; if (st.qi >= REC_QS.length) st.step = 4; paint();
+      });
+      if ($('recBack')) $('recBack').onclick = () => { if (!s) return home(); st.step = s === 4 ? 2 : s - 1; st.qi = 0; paint(); };
+      if ($('recNext')) $('recNext').onclick = () => {
+        if (s === 4) {
+          g.v.forEach(v => { if (!v.rec) v.rec = today(); });
+          try { localStorage.setItem(REC_KEY, JSON.stringify({ d: today(), why: [...st.why].map(i => REC_WHY[i]), help: [...st.help].map(i => REC_HELP[i]) })); } catch (e) { /* なし */ }
+          save(); tone([523, 659, 784], 0.12);
+        }
+        st.step = s + 1; paint();
+      };
+      if (s === 4) copyCheck($('vow'), $('pmatch'), REC_VOW, ok => { $('recNext').disabled = !ok; });
+      if ($('recDone')) $('recDone').onclick = home;
+      window.scrollTo(0, 0);
+    };
+    paint();
+  }
+  const recBtn = p => needRec(p) ? `<button class="go ghost recb" data-rec>🤝 ${t('回復相談を受ける')}</button>` : '';
+  const bindRec = () => app.querySelectorAll('[data-rec]').forEach(b => b.onclick = recovery);
   // 成績表の「学業上の誠実さ」
   function integTr(p) {
     const g = integ(p), rows = (g.past || []).flatMap(x => x.v.concat([{ d: x.dis, act: 'dis', mode: '' }])).concat(g.v);
     if (!rows.length) return '';
     const what = v => (v.mode === 'place' ? t('入学テスト') : v.mode === 'xfer' ? t('B2 チェック（任意）') : v.sj && infoOf(p, v.sj) ? esc(infoOf(p, v.sj).code) + ' · ' + (v.mode === 'cbe' ? t('試験で単位') : t('期末試験')) : '');
     const act = v => v.act === 'warn' ? t('警告') : v.act === 'susp' ? t('XF・謹慎 {0} 日', SUSP_DAYS) : t('退学');
-    return `<h2 class="group">${t('学業上の誠実さ')}</h2><table class="tr grades">${rows.map(v => `<tr><td class="code">${esc(dShort(v.d))}</td><th>${what(v) || '—'}</th><td>${act(v)}</td></tr>`).join('')}</table>`;
+    return `<h2 class="group">${t('学業上の誠実さ')}</h2><table class="tr grades">${rows.map(v => `<tr><td class="code">${esc(dShort(v.d))}</td><th>${what(v) || '—'}</th><td>${act(v)}${v.rec ? ' · ' + t('回復相談 済') : ''}</td></tr>`).join('')}</table>`;
   }
   // 間隔をあけた復習（ライトナー方式）：正解するたびに次の復習までの日数がのびる。まちがえたら今日もう一度
   const GAP = [0, 1, 2, 4, 7, 15, 30, 60, 120];   // 30日の先も 60・120日へ（長めの間隔は遅れたテストで強い：Cepeda ほか 2008）
@@ -1052,7 +1112,6 @@
         <h2 class="group">${t('ほかの科目')}</h2>
         <div class="chipsrow">${FIL.map(([k, l]) => `<button class="fchip ${filter === k ? 'on' : ''}" data-f="${k}">${t(l)}</button>`).join('')}</div>
         <div class="reglist">${more.map(card).join('') || `<p class="can">${t('ありません')}</p>`}</div>
-        <p class="foot">${t('1単位＝自習もふくめて15時間（週1時間）。2年で準学士なら1学期15単位。12がフルタイムの最低、18まで。')} ${t('18単位をこえた科目は「単位外」で受けられます（記録は残ります）。')}</p>
         <details class="plan-d" ${planOpen ? 'open' : ''}><summary>${t('わたしの週')} · ${plan.days.length ? plan.days.map(wdName).join(' ') + ' · ' + t('{0} 分', plan.min) : t('いつでも')}</summary>${planHtml()}</details>
         <div class="cta"><button class="go big" id="doReg" ${cr ? '' : 'disabled'}>${t('この科目で申請する')}</button></div>`)
         : `<p class="can">${t('いま申請できる科目がありません（受かったか、準備中です）。次の学期へ進めます。')}</p><div class="cta"><button class="go big" id="skipTerm">${t('次の学期へ')}</button></div>`}
@@ -1680,7 +1739,7 @@
           <button class="go" id="again">${mode === 'unit' || mode === 'test' ? t('もう一回') : (reviewList().length ? t('つづけて復習') : t('ホームへ'))}</button>
         </div>
       </section>`;
-    document.getElementById('home').onclick = home;
+    document.getElementById('home').onclick = home; bindRec();
     const lvl = R.level;
     if (mode === 'place' && isUni(p0) && placed.re) { const a = document.getElementById('again'); if (placed.year > placed.was) { a.textContent = t('受講申請へ'); a.onclick = regScreen; } else { a.textContent = t('ホームへ'); a.onclick = home; } }
     else if (mode === 'place' && isUni(p0)) { const a = document.getElementById('again'); a.textContent = t('入学許可書を見る'); a.onclick = admitLetter; }
@@ -2047,7 +2106,7 @@
         ${menu}
         <div class="hello"><p class="hi">${name ? t('こんにちは、{0}', esc(name)) : t('こんにちは')}</p>
           <p class="small">${esc(termName(p))}${tw ? ' · ' + t('第{0}週 / 15', tw.w) : ''}</p></div>
-        ${suspended(p) ? `<div class="inote"><p><b>${t('謹慎中')}</b> · ${t('{0} まで、授業とテストは受けられません。復習はできます。', esc(dShort(integ(p).susp)))}</p></div>` : ''}
+        ${suspended(p) ? `<div class="inote"><p><b>${t('謹慎中')}</b> · ${today() >= integ(p).susp ? t('謹慎の期間は終わりました。回復相談を終えると、授業とテストにもどれます。') : t('{0} まで、授業とテストは受けられません。復習はできます。', esc(dShort(integ(p).susp)))}</p>${recBtn(p)}</div>` : needRec(p) ? `<div class="inote soft"><p>${t('回復相談が受けられます。約10分、あなたのための時間です。')}</p>${recBtn(p)}</div>` : ''}
         <button class="nextc" id="go"><span class="k">${act[0] === 'unit' ? t('次の授業') : act[0] === 'rv' ? t('今日はこれ') : t('次にやること')}</span>
           <span class="nt">▶ ${esc(act[1])}</span>${act[2] ? `<span class="small">${esc(act[2])}</span>` : ''}${th && act[0] === 'unit' && !light ? `<span class="small thl">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))} · ${th.k} / ${th.n}</span>` : ''}</button>
         ${th && !light && SHOW_MORE ? `<div class="themec"><p class="k">${t('いまのテーマ')} · ${th.k} / ${th.n}</p><p class="tn">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))}</p>

@@ -326,3 +326,22 @@ Object.assign(window.LANG_UI.en, {
   '学業上の誠実さ': 'Academic integrity', '警告': 'Warning', 'XF・謹慎 {0} 日': 'XF · suspended {0} days'
 });
 Object.assign(window.LANG_UI.en, { 'この学期は、この {0} 科目（{1} 単位）をおすすめします。': 'For this term, we suggest these {0} courses ({1} credits).', '科目を変える': 'Change courses' });
+// 回復相談（2026-12-03）
+Object.assign(window.LANG_UI.en, {
+  '回復相談': 'Recovery session', '回復相談を受ける': 'Start a recovery session', '回復相談 済': 'recovery completed',
+  'これは罰ではなく、あなたのための時間です。約10分。答えはこの端末にだけ残り、だれにも送られません。': 'This is not a punishment. It is time for you. About 10 minutes. Your answers stay on this device and are not sent to anyone.',
+  '何があったかをふり返る': 'Look back at what happened', '次の学び方を決める': 'Choose how to study next', '短い誠実さ講座（4問）': 'A short integrity lesson (4 questions)', '約束を書き写す': 'Copy a promise',
+  '謹慎・退学のあとは、戻る前にこの相談を終えてください。': 'After a suspension or dismissal, please finish this session before you come back.',
+  '警告のあとは任意です。終えて180日新しい違反がなければ、その警告は処分の段階に数えません。': 'After a warning, it is optional. If you finish it and have no new violation for 180 days, that warning no longer counts toward the next step.',
+  '何があったか': 'What happened?', 'あてはまるものを選んでください（いくつでも）。正直に選んでも、処分は重くなりません。': 'Pick what fits (as many as you like). An honest answer never makes the result heavier.',
+  '電話や用事で、離れるしかなかった': 'I had to step away (a call, the door…)', '点数が心配で、あせっていた': 'I was worried about my score', '答えをたしかめたくなった': 'I wanted to check an answer', '決まりをよく知らなかった': 'I did not know the rules well', '疲れていた・急いでいた': 'I was tired or in a hurry', 'ほかの理由': 'Something else',
+  '次は、どうすれば？': 'What would help next time?', 'ありがとう。まちがいは学びの一部です。大事なのは、次にどうするかです。助けになりそうなものを選んでください。': 'Thank you. Mistakes are part of learning. What matters is what you do next. Pick what would help.',
+  '休んだ元気な時にテストを受ける': 'Take tests when I am rested', 'テストの前に弱い目標を復習する': 'Review my weak goals before a test', 'テストの前にスマホを消音にする': 'Silence my phone before a test', '一度にまとめずに、毎日少しずつ学ぶ': 'Study a little every day, not all at once', 'まちがっていると思う問いは、調べずにテストのあとで伝える': 'If a question looks wrong, tell Towana after the test instead of looking it up', '始める前に少し休む': 'Take a short break before I start',
+  '誠実さ講座': 'Integrity lesson', 'もう一度選んでください。': 'Try again.', '約束': 'Promise', 'おかえりなさい': 'Welcome back',
+  '回復相談を終えました。成績表に記録されます。': 'You finished the recovery session. It is noted on your transcript.',
+  '{0} から、授業とテストにもどれます。それまでは復習ができます。': 'You can return to classes and tests on {0}. Until then, review is open.', '授業とテストに、またもどれます。': 'Classes and tests are open to you again.',
+  'わたしの次の一歩': 'My next steps', 'あとで': 'Later', '始める': 'Start', '次へ': 'Next',
+  '責めるためではなく、次に進むための時間があります。回復相談（約10分）を受けてください。': 'This is not about blame. There is time for you to move forward: please take a recovery session (about 10 minutes).',
+  '謹慎の期間は終わりました。回復相談を終えると、授業とテストにもどれます。': 'Your suspension time is over. Finish the recovery session to return to classes and tests.',
+  '回復相談が受けられます。約10分、あなたのための時間です。': 'A recovery session is open for you. About 10 minutes, just for you.'
+});
