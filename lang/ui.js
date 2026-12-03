@@ -345,3 +345,4 @@ Object.assign(window.LANG_UI.en, {
   '謹慎の期間は終わりました。回復相談を終えると、授業とテストにもどれます。': 'Your suspension time is over. Finish the recovery session to return to classes and tests.',
   '回復相談が受けられます。約10分、あなたのための時間です。': 'A recovery session is open for you. About 10 minutes, just for you.'
 });
+Object.assign(window.LANG_UI.en, { 'レベル {0}': 'Level {0}', 'いまのレベル': 'Your level' });

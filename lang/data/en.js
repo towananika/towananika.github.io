@@ -869,7 +869,7 @@
     ] },
     { id: 'S5', title: '3年 秋学期', titleT: 'Junior · Fall', cefr: 'C1', extra: true, life: '英語で大学の勉強ができる', lifeT: 'study at university in English', can: '専門的な記事や議論を、英語のまま深く理解できる', canT: 'understand specialist articles and debates deeply, in English', subjects: [
       // 補講（Bridge）：編入生が飛ばした下の学年の大事なところと、「受験英語 → 使える英語」（2026-12-03 ひびき）。東アジアの学習者が弱いところ（発音・聞き取り・会話の型・速読）。どの学年でも取れる専攻選択
-      { id: 'brr', title: '補講：ラテン語・ギリシャ語の語根', titleT: 'Bridge: Latin and Greek roots', credits: 3, cat: 'maj', bridge: true, goals: [['Know common prefixes and what they add', ['br1']], ['Know common Latin roots', ['br2']], ['Know common Greek roots', ['br3']], ['Take long words apart to guess their meaning', ['br4']]], units: [
+      { id: 'brr', title: '補講：ラテン語・ギリシャ語の語根', titleT: 'Bridge: Latin and Greek roots', credits: 3, cat: 'maj', bridge: true, cefr: 'B1', goals: [['Know common prefixes and what they add', ['br1']], ['Know common Latin roots', ['br2']], ['Know common Greek roots', ['br3']], ['Take long words apart to guess their meaning', ['br4']]], units: [
         { id: 'br1', title: 'よく使う前の部品', titleT: 'Prefixes you see every day', icon: 'un', kind: 'roots',
           list: [
             ['un-', '〜でない', 'unhappy', 3, 'not'], ['dis-', '反対・〜でない', 'disagree', 3, 'not; the opposite'], ['mis-', 'まちがって', 'misunderstand', 3, 'wrongly'],
@@ -900,7 +900,7 @@
             ['synchronize', ['syn', 'chron', 'ize'], 'いっしょ＋時間＋する', '同時にする', 2, 'together + time + make', 'to make things happen at the same time']
           ] }
       ] },
-      { id: 'brs', title: '補講：まちがえやすい音（f/p・s/sh・語の終わり）', titleT: 'Bridge: Sounds East Asian learners mix up', credits: 3, cat: 'maj', bridge: true, goals: [['Hear and say f and p', ['bs1']], ['Hear and say s, sh and z', ['bs2']], ['Hear and say the last sound of a word', ['bs3']]], units: [
+      { id: 'brs', title: '補講：まちがえやすい音（f/p・s/sh・語の終わり）', titleT: 'Bridge: Sounds East Asian learners mix up', credits: 3, cat: 'maj', bridge: true, cefr: 'B1', goals: [['Hear and say f and p', ['bs1']], ['Hear and say s, sh and z', ['bs2']], ['Hear and say the last sound of a word', ['bs3']]], units: [
         { id: 'bs1', title: 'f と p', titleT: 'f and p', icon: '🦷', kind: 'pairs',
           rule: ['*f*: top teeth on your bottom lip, then blow.', '*p*: close both lips, then pop them open.', '*f*ork 🍴 · *p*ork 🥓'],
           ruleT: 'f: teeth on the lip and blow · p: lips together, then pop',
@@ -914,7 +914,7 @@
           ruleT: 'Say the last sound, but add no extra vowel after it',
           pairs: [['bag', 'back', '👜', '🔙', 3], ['card', 'cart', '💳', '🛒', 3], ['pig', 'pick', '🐷', '⛏️', 2], ['bed', 'bet', '🛏️', '🎲', 2], ['eyes', 'ice', '👀', '🧊', 3]] }
       ] },
-      { id: 'brl', title: '補講：ふつうの速さで聞き取る', titleT: 'Bridge: Listening at real speed', credits: 3, cat: 'maj', bridge: true, goals: [['Understand gonna, wanna and gotta', ['bl1']], ['Understand sounds that join together', ['bl2']], ['Follow a fast, casual talk', ['bl3'], ['c']]], units: [
+      { id: 'brl', title: '補講：ふつうの速さで聞き取る', titleT: 'Bridge: Listening at real speed', credits: 3, cat: 'maj', bridge: true, cefr: 'B1', goals: [['Understand gonna, wanna and gotta', ['bl1']], ['Understand sounds that join together', ['bl2']], ['Follow a fast, casual talk', ['bl3'], ['c']]], units: [
         { id: 'bl1', title: 'gonna・wanna・gotta', titleT: 'Gonna, wanna, gotta', icon: '🗣️', kind: 'story',
           lines: [
             ['C', 'Hey Mina. What are you gonna do this weekend?'],
@@ -958,7 +958,7 @@
             { q: 'What should Mina bring?', a: 'The sales numbers', bad: ['Coffee', 'Her laptop', 'A new report'], star: 2 }
           ] }
       ] },
-      { id: 'brc', title: '補講：会話の型（受け答え・聞き返し）', titleT: 'Bridge: Conversation patterns', credits: 3, cat: 'maj', bridge: true, goals: [['Start small talk and answer naturally', ['bc1'], ['c']], ['Keep a talk going with short reactions', ['bc2'], ['c']], ['Ask again and buy time when you do not understand', ['bc3'], ['c']], ['Know the key phrases', ['bc1', 'bc2', 'bc3'], ['w']]], units: [
+      { id: 'brc', title: '補講：会話の型（受け答え・聞き返し）', titleT: 'Bridge: Conversation patterns', credits: 3, cat: 'maj', bridge: true, cefr: 'B1', goals: [['Start small talk and answer naturally', ['bc1'], ['c']], ['Keep a talk going with short reactions', ['bc2'], ['c']], ['Ask again and buy time when you do not understand', ['bc3'], ['c']], ['Know the key phrases', ['bc1', 'bc2', 'bc3'], ['w']]], units: [
         { id: 'bc1', title: 'あいさつは短く、返す', titleT: 'Small talk: answer and ask back', icon: '👋', kind: 'story',
           lines: [
             ['J', 'Hey Mina, how’s it going?'],
@@ -1005,7 +1005,7 @@
             { q: 'Who is Mina’s emergency contact?', a: 'Her friend Jake', bad: ['The nurse', 'Her mother', 'Dr. Lee'], star: 2 }
           ] }
       ] },
-      { id: 'brf', title: '補講：速く読む（訳さずに読む）', titleT: 'Bridge: Fast reading without translating', credits: 3, cat: 'maj', bridge: true, goals: [['Find the main idea quickly', ['bf1'], ['c']], ['Scan for facts you need', ['bf2'], ['c']], ['Guess new words from the words around them', ['bf3'], ['c']], ['Know the key words of the texts', ['bf1', 'bf2', 'bf3'], ['w']]], units: [
+      { id: 'brf', title: '補講：速く読む（訳さずに読む）', titleT: 'Bridge: Fast reading without translating', credits: 3, cat: 'maj', bridge: true, cefr: 'B1', goals: [['Find the main idea quickly', ['bf1'], ['c']], ['Scan for facts you need', ['bf2'], ['c']], ['Guess new words from the words around them', ['bf3'], ['c']], ['Know the key words of the texts', ['bf1', 'bf2', 'bf3'], ['w']]], units: [
         { id: 'bf1', title: '大事な一文を見つける', titleT: 'Find the main idea', icon: '🎯', kind: 'read',
           text: 'Many students in East Asia study English for years, but they still feel nervous when they speak. Why? In school, most of their time goes to grammar rules and reading tests. They learn to find the right answer, not to say what they think. Real English is different. In a real talk, nobody checks your grammar. People care about your message. A short, simple answer is often better than a perfect, long one. So the best way to start is easy: speak a little every day, make mistakes, and keep going.',
           gloss: [['nervous', '緊張した', 3, 'worried and a little afraid'], ['message', '伝えたいこと', 3, 'the idea you want to share'], ['care about', '気にする', 2, 'to think something is important'], ['mistakes', 'まちがい', 3, 'things that are wrong'], ['main idea', '要旨', 3, 'the most important point of a text']],
@@ -1038,7 +1038,7 @@
       { id: 'c1g', title: '語根 III', titleT: 'Roots III', credits: 3, cat: 'maj', soon: true },
       { id: 'c1l', title: '上級リスニング', titleT: 'Advanced listening', credits: 3, cat: 'req', soon: true }
     ] },
-    { id: 'S6', title: '3年 春学期', titleT: 'Junior · Spring', cefr: 'C2', extra: true, life: '専門家として英語を使える', lifeT: 'use English as a professional', can: 'どんな話題でも、ほぼ母語のように正確にわかり、細かいニュアンスも伝えられる', canT: 'understand almost anything precisely and express fine nuances', subjects: [
+    { id: 'S6', title: '3年 春学期', titleT: 'Junior · Spring', cefr: 'C1', extra: true, life: '専門家として英語を使える', lifeT: 'use English as a professional', can: 'どんな話題でも、ほぼ母語のように正確にわかり、細かいニュアンスも伝えられる', canT: 'understand almost anything precisely and express fine nuances', subjects: [
       { id: 'c2f', title: '専門語彙（金融）', titleT: 'Specialist vocabulary (finance)', credits: 3, cat: 'maj', soon: true },
       { id: 'c2b', title: '原書講読', titleT: 'Reading original texts', credits: 3, cat: 'maj', hard: true, soon: true },
       { id: 'c2w', title: 'Junior Paper：短い調べ書き', titleT: 'Junior Paper: a short research paper', credits: 3, cat: 'req', hard: true, core: true, soon: true },
