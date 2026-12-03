@@ -2710,6 +2710,9 @@
   const paintSound = () => { snd.textContent = S.sound ? '🔔' : '🔕'; snd.setAttribute('aria-label', S.sound ? t('効果音オン') : t('効果音オフ')); };
   snd.onclick = () => { S.sound = !S.sound; save(); paintSound(); };
   paintSound();
+  // 上の校名：ホームへ。課・テストの途中は押しても抜けない（不正防止）
+  const brand = document.querySelector('.top .brand');
+  if (brand) brand.onclick = e => { e.preventDefault(); if (R) return; if (pack()) home(); else chart(); };
   // 途中で閉じた課・テストを先に片づけてから、URL のページへ（入学していない時などは海図へ）
   liveRecover();
   route();
