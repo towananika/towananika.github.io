@@ -10,7 +10,7 @@
 1. `<name>/index.html` を作る。既存ページ（`timeline/` `study/` `home/`）の head と `:root` の色をそのまま写す（木 `--wood`・セージ `--sage`・青 `--blue`・赤 `--red`、ダークモード対応、`max-width:480px`）。
    見やすさの決まり（2026-12-02）：文字は12px以上、説明文・小さい字は13px以上。色は文字が読める濃さにそろえてある（明るいとき `--muted:#6b6355` `--wood:#85633f` `--sage:#5f7358` `--blue:#52708e` `--red:#a8553f`、暗いとき `--muted:#b8ae9a`）。うすい色に戻さない。
 2. head に `<meta name="robots" content="noindex, nofollow">` と `<script src="../sync.js"></script>` を入れる。（`sync.js` は日本語固定（翻訳オフ）と、PCでの拡大（700px以上で1.3倍、1200px以上で1.5倍）も全ページにかける。マージ直後の10分キャッシュで古い版と新しい版がまざらないよう、公開時刻（Last-Modified）をくらべて古いファイルを取り直し、中身が変わっていれば「新しい版に更新しています」を出して読み直す）ログインしていない端末ではページが隠れる（`window.HB_PUBLIC = true` で公開）。
-3. 入口 `index.html` の `GROUPS` に1行足す。`new: "YYYY-MM-DD"` を付けると7日間「NEW」が出る。
+3. 入口 `index.html` の `GROUPS` の合う分類（下の「いまあるページ」）に1行足す。`new: "YYYY-MM-DD"` を付けると7日間「NEW」が出る。
 4. ページで保存する値は localStorage の `hibiki-` で始まる鍵に入れる（`sync.js` が端末どうしでそろえる）。
 5. スマホ幅（390px）で Playwright のスクリーンショットを撮って確かめる。`sync.js` は route で空にするか、`HibikiSync.open` を平文で差し替える。
 6. ブランチ → PR → squash マージ（自分でマージしてよい）。README の一覧にも1行。
@@ -23,8 +23,16 @@
 - `private/<name>.json` に暗号で置く: `node tools/seal.mjs <平文.json> <name>`。平文は共有フォルダ（`/mnt/project-files/hibiki/private/`、`economy/private/`）に置き、リポジトリには入れない。
 - ページでは `HibikiSync.open("<name>").then(...)` で読む。null ならロック表示。
 
-## いまあるページ
-入口 `index.html`（グループ分けメニュー）／ `trump/`（トランプの波に乗る：大統領の政策・行動に従い収益を享受する、`hibiki-trump-alloc-v1` `hibiki-trump-checks-v1` `hibiki-trump-memo-v1`）／ `board/`（AIとひびきの投稿・自由な記録、`hibiki-board-v1`）／ `health/`（上に健康ボード：元気・睡眠・水・歩く・からだのサイン・湿度をボタンで記録し、調子0〜100と気をつけること、14日の流れ。`hibiki-health-v1` の日ごとの記録（昔の5つの習慣の true/false も答えから作る）。睡眠メモ `hibiki-sleep-v1` の時刻があれば寝た時間に使う。アレルギー検査は `private/allergy.json`）／ `relations/` ／ `money/`（週間レポートは自動ルーチンが更新）／ `money/budget.html`（家計：所得と費用、`hibiki-budget-v1`）／ `money/assets.html`（響資産：預金と投資。上に「いま安い？」でビットコインと株の最高値からの下がり方と、上がる確率の目安％（手で書き換え）、下に「成長への投資」体・知・心・関係へのリンク。`hibiki-assets-v1`）／ `invest/`（投資：十分いい収益を小さなリスクで。3つの箱（3年以内は株に入れない）・これからのお金の流れ `hibiki-invest-flow-v1`・損の確率・株と債券の割合・データで勝ってきたやり方・韓国の口座の順番・複利（響資産と毎月の額から10/20/30年後）・バフェットの教え・わたしのルール `hibiki-invest-v1`）／ `money/vehicle.html`（乗り物の費用：実費と購入費の月割り、`hibiki-vehicle-v1`）／ `dreams/`（夢日記、`hibiki-dreams-v1`。🔒夢の暮らしは `private/dream-life.json`）／ `plan/`（3年計画：ビジョン・柱・3年→季節→4週。中身は `private/plan.json`、4週の✓は `hibiki-plan-v1`。見直しは4週ごと・季節ごと・1年ごと）／ `priority/`（いま、これを：優先の順番。判断は `priority/pri.js`）／ `home/` ／ `timeline/`（`private/timeline.json`）／ `study/`（放送大学「デジタル経済の理解」）。
+## いまあるページ（分類、2026-12-04 に整理）
+入口 `index.html` の `GROUPS` は7つの分類。新しいページは合う分類に足し、分類は増やさない。階層は「入口の分類 → ページ → くわしい分析」の3段まで（4段目はくわしい分析だけ）。フォルダとURLは分類に合わせて動かさない（保存の鍵・暗号の記録・ブックマークが壊れるため）。戻るリンクは1つ上へ（入口へ戻るときは `../#<分類id>` で「← ひびき」）。
+- 毎日 `daily`：`productivity/`（今日の一歩、入口の上のカード）・`plan/`（3年計画。中身は `private/plan.json`、4週の✓は `hibiki-plan-v1`）→ `priority/`（いま、これを。判断は `priority/pri.js`）・`board/`（`hibiki-board-v1`）・`notes/`
+- 健康 `health`：`health/`（上に健康ボード：元気・睡眠・水・歩く・からだのサイン・湿度をボタンで記録し、調子0〜100と気をつけること、14日の流れ。`hibiki-health-v1` の日ごとの記録（昔の5つの習慣の true/false も答えから作る）。睡眠メモ `hibiki-sleep-v1` の時刻があれば寝た時間に使う。下に体・運動・食事・睡眠。アレルギー検査は `private/allergy.json`）・`sleep/`（睡眠メモと眠っているときの夢。旧 `sleep-dreams/` は転送、投稿は一度だけ引き継ぐ）
+- お金（自由） `money`：`money/assets.html`（響資産 `hibiki-assets-v1`）・`invest/`（投資 `hibiki-invest-v1` `hibiki-invest-flow-v1`）→ `invest/stocks.html`・`invest/realestate.html` → `invest/capital.html`・`money/budget.html`（家計 `hibiki-budget-v1`）・`home/`（住まい）→ `home/value-map.html`・`money/vehicle.html`（乗り物 `hibiki-vehicle-v1`。旧 `taurus.html` `lexus-350e.html` は転送）・`trump/`（`hibiki-trump-*`）・`money/`（経済ノート：金利のダッシュボード）→ `report.html` `choices.html` `video.html` `sim.html` `bitcoin.html` `flow.html` `support.html` `cities.html` `yen.html`
+- 愛と関係 `love`：`relations/`（🔒気持ちの記録 `private/feelings.json`）・`sns/`
+- 自分 `self`：`me/` → `me/quest/`・`about/`・`grow/`・`ask/`・`dreams/`（`hibiki-dreams-v1`、🔒夢の暮らし `private/dream-life.json`）・`timeline/`（`private/timeline.json`）
+- 学ぶ `learn`：`study/`（科目えらび → `digital.html` `view.html?n=…` `islm.html` `ch7.html` `growth.html` `words.html` `language/` `language/pictures.html`）・`license/`・`bible/`・`agi/`
+- 道具 `tools`：`youtube/`（Reader）・`money/yen.html`・`stopwatch/`・`../tool/`
+- メニューに出さないもの：`sync/`（ログイン）・`game/charge.html`・転送だけのページ（`wishes/` `growth/` `instagram/` `sleep-dreams/` `money/taurus.html` `money/lexus-350e.html`）
 年齢は `hibiki-life-age` を各ページで共有する。
 
 ## 本人について

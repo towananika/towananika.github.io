@@ -135,6 +135,20 @@ if (!S.legacyDreamsMigrated) {
   });
   S.legacyDreamsMigrated = true; save();
 }
+// 旧「睡眠の夢日記」（sleep-dreams/、2026-12-04 にこのページへ統合）の投稿を一度だけ引き継ぐ。
+// 同じ id は重ねない。旧ページの見本の夢（2026-11-25）は、このページの「まとめ」と同じなので引き継がない。
+if (!S.sleepDreamsMerged) {
+  var old = [];
+  try { old = (JSON.parse(localStorage.getItem("hibiki-sleep-dream-posts-v1") || "{}").items) || []; } catch (e) { old = []; }
+  old = old.filter(function(x) { return x && x.id !== "dream-20261125-mountain-market"; });
+  old.forEach(function(x) {
+    if (!x || S.posts.some(function(p) { return p.id === x.id; })) return;
+    var d = /^\d{4}-\d{2}-\d{2}/.test(x.dreamDate || "") ? x.dreamDate.slice(0,10) : (x.postedAt ? ymd(new Date(x.postedAt)) : today);
+    var body = (x.content || "").trim(); if ((x.feeling || "").trim()) body += "\n\n【目覚めたときの気持ち】\n" + x.feeling.trim();
+    S.posts.push({ id:x.id, title:x.title || ("夢の記録 " + d), body:body, date:d, createdAt:d + "T00:00:00" });
+  });
+  S.sleepDreamsMerged = true; save();
+}
 function cur() { return S.days[selectedDate] || (S.days[selectedDate] = { bed:"", wake:"", up:0, memo:"" }); }
 function hours(r) {
   if (!r || !r.bed || !r.wake) return null;
