@@ -23,3 +23,8 @@ match /langProgress/{uid} {
 - マイページ →「Your data」→「Delete my record」：この端末の `towana-lang-*` をすべて消し、ログイン中なら `langProgress/{uid}` も消す（`langSync.wipe()`）。
 - 「Delete my sign-in account」：`langProgress/{uid}` とログインのアカウント（triathlon/REEL と共通）を消す（`langSync.deleteAccount()`）。
 - 上のルールの `write` に削除もふくまれる。規約は `lang/terms/`、`lang/privacy/`（書いたことは実際に守る。データの扱いを変えたら先にここを直す）。
+
+## ログインしないで別の端末へ（2026-12-03 ひびき「Firebase＋引っ越しコード」）
+
+- マイページ →「Your data」→「Save my record」：この端末の `towana-lang-*` を `towana-record-日付.json` に書き出す（AI のキー `hb-gemini-key` は入れない）。サーバーには何も送らない。
+- 「Load a record」：そのファイルを読み、2回押して確定すると、この端末の `towana-lang-*` をファイルの中身で置きかえて読み込み直す。置きかえの間は `save()` を止める（`frozen`）。
