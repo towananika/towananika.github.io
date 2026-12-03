@@ -468,7 +468,39 @@
             ['calendar', 'カレンダー', 2, 'calender', 'calandar', 'callendar'], ['beginning', '始まり', 2, 'begining', 'beggining', 'beginnig']
           ] }
       ] },
-      { id: 'a2g', title: '基礎文法 II', titleT: 'Basic grammar II', credits: 3, cat: 'req', soon: true },
+      { id: 'a2g', title: '基礎文法 II', titleT: 'Basic grammar II', credits: 3, cat: 'req', goals: [['Talk about the past (went, didn’t go)', ['g2past']], ['Talk about the future (will, going to)', ['g2fut']], ['Compare things (bigger, more expensive)', ['g2cmp']]], units: [
+        { id: 'g2past', title: '過去形', titleT: 'I went, I didn’t go', icon: '⏪', kind: 'grammar', scene: { titleT: 'Last weekend', title: 'Last weekend', icon: '🏕️', lines: [['J', 'What did you do last weekend?'], ['M', 'I went hiking with my friends.'], ['J', 'Did you see any animals?'], ['M', 'We saw a deer! But we didn’t see any bears.']] },
+          rule: ['I *walked* to work. (regular: + -ed)', 'She *went* home. (go → went)', 'We *didn’t go* out. (didn’t + base verb)', '*Did* you *see* it? (did + base verb)'],
+          ruleT: 'past: + -ed, or a special form (went, saw, ate) · not: didn’t + verb · question: did … + verb',
+          items: [
+            ['I went to the beach yesterday.', 'I go to the beach yesterday.', 'went', 3, ['go', 'went', 'goed']],
+            ['She didn’t call me last night.', 'She didn’t called me last night.', 'call', 3, ['call', 'called', 'calls']],
+            ['Did you eat breakfast?', 'Did you ate breakfast?', 'eat', 3, ['eat', 'ate', 'eaten']],
+            ['We watched a movie on Friday.', 'We watch a movie on Friday.', 'watched', 3, ['watch', 'watched', 'watching']],
+            ['He bought a new phone last week.', 'He buyed a new phone last week.', 'bought', 2, ['buyed', 'bought', 'buys']],
+            ['They saw a deer in the park.', 'They seed a deer in the park.', 'saw', 2, ['seed', 'saw', 'see']]
+          ] },
+        { id: 'g2fut', title: '未来（will・going to）', titleT: 'will and going to', icon: '⏩', kind: 'grammar', scene: { titleT: 'Plans for Saturday', title: 'Plans for Saturday', icon: '🗓️', lines: [['M', 'What are you going to do on Saturday?'], ['J', 'I’m going to visit my parents.'], ['M', 'It will probably rain, so take an umbrella.'], ['J', 'Good idea. I’ll take one.']] },
+          rule: ['I’m *going to* visit my parents. (a plan)', 'It *will* probably rain. (a guess)', 'I’*ll* help you! (a quick decision)'],
+          ruleT: 'going to = a plan you already made · will = a guess, or a decision right now',
+          items: [
+            ['I’m going to study tonight.', 'I’m going study tonight.', 'going', 3, ['go', 'going', 'went']],
+            ['It will be sunny tomorrow.', 'It will is sunny tomorrow.', 'be', 3, ['be', 'is', 'are']],
+            ['She is going to buy a car next year.', 'She going to buy a car next year.', 'is', 3, ['is', 'are', 'am']],
+            ['The phone is ringing. I’ll answer it.', 'The phone is ringing. I answer it tomorrow.', 'I’ll', 2, ['I’ll', 'I', 'I’m']],
+            ['We are going to move in June.', 'We is going to move in June.', 'are', 2, ['is', 'are', 'am']]
+          ] },
+        { id: 'g2cmp', title: 'くらべる（bigger・more）', titleT: 'bigger, more expensive', icon: '⚖️', kind: 'grammar', scene: { titleT: 'Two apartments', title: 'Two apartments', icon: '🏢', lines: [['M', 'The first apartment is bigger.'], ['J', 'Yes, but it’s more expensive.'], ['M', 'The second one is closer to the station.'], ['J', 'Then the second one is better for you.']] },
+          rule: ['big → *bigger* · cheap → *cheaper*', 'expensive → *more expensive*', 'good → *better* · bad → *worse*', 'Seoul is bigger *than* Busan.'],
+          ruleT: 'short words + -er · long words: more + word · good → better, bad → worse · use "than"',
+          items: [
+            ['My room is bigger than yours.', 'My room is more big than yours.', 'bigger', 3, ['bigger', 'more big', 'biggest']],
+            ['This bag is more expensive than that one.', 'This bag is expensiver than that one.', 'more', 3, ['more', 'most', 'much']],
+            ['Today is better than yesterday.', 'Today is gooder than yesterday.', 'better', 3, ['gooder', 'better', 'best']],
+            ['The train is faster than the bus.', 'The train is faster then the bus.', 'than', 2, ['than', 'then', 'that']],
+            ['Her English is worse than she thinks? No, it’s better!', 'Her English is badder than she thinks? No, it’s better!', 'worse', 2, ['worse', 'badder', 'worst']]
+          ] }
+      ] },
       { id: 'a2st', title: 'ストーリー II（ミナ、体をこわす）', titleT: 'Story II: Mina gets sick', credits: 3, cat: 'req', units: [
         { id: 'ep4', title: '4話 熱が出た', titleT: 'Episode 4: Feeling sick', icon: '🤒', kind: 'story',
           lines: [
@@ -591,7 +623,35 @@
             { q: 'What is a quick way to change °C to °F?', a: 'Double it and add 30.', bad: ['Add 100.', 'Cut it in half.', 'Take away 30.'], star: 2 }
           ] }
       ] },
-      { id: 'a2r', title: '教養：アメリカの文化と歴史', titleT: 'Gen ed: American culture and history', credits: 3, cat: 'gen', area: 'culture', soon: true }
+      { id: 'a2r', title: '教養：アメリカの文化と歴史', titleT: 'Gen ed: American culture and history', credits: 3, cat: 'gen', area: 'culture', goals: [['Understand short texts about American holidays, food and history', ['us1', 'us2', 'us3'], ['c']], ['Know the key words', ['us1', 'us2', 'us3'], ['w']]], units: [
+        { id: 'us1', title: '感謝祭', titleT: 'Thanksgiving', icon: '🦃', kind: 'read',
+          text: 'Thanksgiving is on the fourth Thursday of November. Many families travel long distances to eat dinner together. The usual meal is roast turkey with stuffing, mashed potatoes, cranberry sauce and pumpkin pie. Before eating, some families say what they are thankful for. On TV, people watch parades and American football. The next day is called Black Friday, and many stores have big sales. For many Americans, Thanksgiving is the busiest travel weekend of the year.',
+          src: 'Original text written for Towana University (AI-assisted), describing common American customs.',
+          gloss: [['distances', '距離', 2, 'how far it is from one place to another'], ['stuffing', '詰め物', 2, 'bread and herbs cooked inside or next to a turkey'], ['thankful', '感謝している', 3, 'happy and grateful for something'], ['parades', 'パレード', 2, 'groups of people marching in the street to celebrate']],
+          qs: [
+            { q: 'When is Thanksgiving?', a: 'The fourth Thursday of November', bad: ['The first Monday of September', 'December 25', 'The last Friday of October'], star: 3 },
+            { q: 'What is the usual main dish?', a: 'Roast turkey', bad: ['Fried chicken', 'Hamburgers', 'Fish'], star: 3 },
+            { q: 'What happens on Black Friday?', a: 'Many stores have big sales.', bad: ['People stay home and fast.', 'Schools start.', 'There is a big parade.'], star: 2 }
+          ] },
+        { id: 'us2', title: '国立公園', titleT: 'National parks', icon: '🏞️', kind: 'read',
+          text: 'In 1872, Yellowstone became the first national park in the world. Today the United States has more than 60 national parks, from the deserts of Utah to the glaciers of Alaska. Many Americans plan summer road trips to visit them. Visitors hike, camp and watch animals like bears, elk and bison. The parks have one simple rule: leave no trace. Take your trash with you, stay on the trails, and do not feed the animals.',
+          src: 'Original text written for Towana University (AI-assisted). Facts: U.S. National Park Service (Yellowstone established 1872).',
+          gloss: [['national park', '国立公園', 3, 'a large area of nature protected by the government'], ['glaciers', '氷河', 2, 'very large areas of ice that move slowly'], ['road trips', '車の旅', 3, 'long trips by car for fun'], ['leave no trace', '跡を残さない', 3, 'leave a place exactly as you found it'], ['trails', '山道', 3, 'paths through nature for walking']],
+          qs: [
+            { q: 'What was special about Yellowstone in 1872?', a: 'It became the world’s first national park.', bad: ['It became a state.', 'It closed to visitors.', 'It was found by bears.'], star: 3 },
+            { q: 'What does "leave no trace" mean?', a: 'Leave nature as you found it.', bad: ['Do not take photos.', 'Do not walk at night.', 'Leave your name on a rock.'], star: 3 },
+            { q: 'How do many Americans visit parks?', a: 'On summer road trips', bad: ['By plane only', 'On winter ski trips', 'On school buses'], star: 2 }
+          ] },
+        { id: 'us3', title: '移民の国', titleT: 'A nation of immigrants', icon: '🗽', kind: 'read',
+          text: 'From 1892 to 1954, about 12 million immigrants came through Ellis Island, near the Statue of Liberty in New York. They came from Ireland, Italy, Germany, Poland and many other countries. Later, many people came from Latin America and Asia, including Korea, China, Vietnam and the Philippines. This is one reason why American English has words from so many languages, like "pizza", "taco" and "kimchi". It is also why many Americans can tell you where their grandparents came from.',
+          src: 'Original text written for Towana University (AI-assisted). Facts: National Park Service, Ellis Island (about 12 million immigrants, 1892–1954).',
+          gloss: [['immigrants', '移民', 3, 'people who come to live in a new country'], ['including', '〜をふくめて', 3, 'with something as part of a group'], ['grandparents', '祖父母', 3, 'the parents of your parents']],
+          qs: [
+            { q: 'What was Ellis Island?', a: 'A place where many immigrants entered the US', bad: ['A national park', 'A famous restaurant', 'A university'], star: 3 },
+            { q: 'Why does American English have words like "taco" and "kimchi"?', a: 'People came from many countries and brought their words.', bad: ['Americans invented them.', 'They are old English words.', 'Schools teach them.'], star: 3 },
+            { q: 'About how many immigrants came through Ellis Island?', a: 'About 12 million', bad: ['About 12 thousand', 'About 1 million', 'About 120 million'], star: 2 }
+          ] }
+      ] }
     ] },
     { id: 'S3', title: '2年 秋学期', titleT: 'Sophomore · Fall', cefr: 'B1', life: '英語の国で暮らせる（仕事はまだ少し大変）', lifeT: 'live in an English-speaking country (work is still a bit hard)', can: '仕事のメールや会議、市場の話の要点がわかる', canT: 'get the main points of work emails, meetings and market talk', subjects: [
       { id: 'b1v', title: 'ビジネス英語', titleT: 'Business English', credits: 3, cat: 'req', units: [
@@ -646,7 +706,36 @@
             ['government', '政府', 3, 'goverment', 'governmant', 'govenment'], ['successful', '成功した', 3, 'succesful', 'successfull', 'sucessful']
           ] }
       ] },
-      { id: 'b1g', title: '中級文法', titleT: 'Intermediate grammar', credits: 3, cat: 'req', soon: true },
+      { id: 'b1g', title: '中級文法', titleT: 'Intermediate grammar', credits: 3, cat: 'req', goals: [['Use the present perfect (have been, have done)', ['g3pp']], ['Use if-sentences about real situations', ['g3if']], ['Use the passive (is made, was built)', ['g3pas']]], units: [
+        { id: 'g3pp', title: '現在完了', titleT: 'I have been, I have done', icon: '🧳', kind: 'grammar',
+          rule: ['I *have been* to Japan. (some time in my life)', 'She *has lived* here *for* ten years. (and still does)', 'I *went* to Japan *in 2019*. (a finished time → past)'],
+          ruleT: 'have/has + past participle = life experience or from the past until now · with a finished time (yesterday, in 2019) use the past',
+          items: [
+            ['I have visited Seattle twice.', 'I have visit Seattle twice.', 'visited', 3, ['visit', 'visited', 'visiting']],
+            ['She has worked here since 2020.', 'She have worked here since 2020.', 'has', 3, ['have', 'has', 'is']],
+            ['I saw him yesterday.', 'I have seen him yesterday.', 'saw', 3, ['saw', 'have seen', 'see']],
+            ['Have you ever eaten kimchi?', 'Have you ever ate kimchi?', 'eaten', 3, ['ate', 'eaten', 'eat']],
+            ['We have known each other for years.', 'We have knew each other for years.', 'known', 2, ['knew', 'known', 'know']]
+          ] },
+        { id: 'g3if', title: 'もし〜なら（現実）', titleT: 'If it rains, I will…', icon: '🌧️', kind: 'grammar',
+          rule: ['*If* it *rains*, I *will* stay home.', 'Not: If it will rain …', '*If* you *heat* ice, it *melts*. (always true)'],
+          ruleT: 'if + present, will + verb (a real future) · if + present, present (always true) · no "will" after if',
+          items: [
+            ['If it rains, I will stay home.', 'If it will rain, I will stay home.', 'rains', 3, ['rains', 'will rain', 'rained']],
+            ['If you heat ice, it melts.', 'If you heat ice, it will melted.', 'melts', 3, ['melts', 'melted', 'melting']],
+            ['If she calls, I will tell you.', 'If she will call, I tell you.', 'calls', 3, ['calls', 'will call', 'called']],
+            ['We will be late if we don’t leave now.', 'We will be late if we won’t leave now.', 'don’t', 2, ['don’t', 'won’t', 'didn’t']]
+          ] },
+        { id: 'g3pas', title: '受け身', titleT: 'It is made, it was built', icon: '🏗️', kind: 'grammar',
+          rule: ['Cars *are made* in this factory.', 'The bridge *was built* in 1937.', 'English *is spoken* in many countries.'],
+          ruleT: 'be (is/are/was/were) + past participle · use it when the action matters more than who did it',
+          items: [
+            ['The bridge was built in 1937.', 'The bridge was build in 1937.', 'built', 3, ['build', 'built', 'building']],
+            ['English is spoken in many countries.', 'English is speak in many countries.', 'spoken', 3, ['speak', 'spoke', 'spoken']],
+            ['These phones are made in Korea.', 'These phones is made in Korea.', 'are', 3, ['is', 'are', 'be']],
+            ['The package was delivered this morning.', 'The package delivered this morning.', 'was', 2, ['was', 'is', 'has']]
+          ] }
+      ] },
       { id: 'b1ge', title: 'Core Reading II（社会と考え）', titleT: 'Core Reading II: Society and ideas', credits: 3, cat: 'gen', area: 'society', core: true, units: [
         { id: 'ge1', title: '文化：アメリカのチップ', titleT: 'Culture: tipping in America', icon: '🍽️', kind: 'read',
           text: 'In the United States, people usually leave a tip when they eat at a restaurant. A tip is extra money for the server, often 15 to 20 percent of the bill. Many servers earn a low hourly wage, so tips are an important part of their income. Tipping is also common for taxi drivers and hair stylists. However, you do not usually tip at a fast-food restaurant, where you order at the counter. Visitors from countries without tipping often find this custom confusing at first.',
@@ -688,8 +777,81 @@
             { q: 'What is the hybrid model in the text?', a: 'Three days in the office and two at home', bad: ['Five days at home', 'Five days in the office', 'One day in the office and four at home'], star: 2 }
           ] }
       ] },
-      { id: 'b1w', title: 'Writing 102：メールと短い意見文', titleT: 'Writing 102: Emails and short opinions', credits: 3, cat: 'req', soon: true },
-      { id: 'sp201', title: 'Speaking & Presenting 201：調べて話す', titleT: 'Speaking & Presenting 201', credits: 3, cat: 'req', core: true, soon: true }
+      { id: 'b1w', title: 'Writing 102：メールと短い意見文', titleT: 'Writing 102: Emails and short opinions', credits: 3, cat: 'req', goals: [['Write a polite email with a clear request', ['w2mail'], ['c']], ['Write a short opinion with a reason and an example', ['w2op'], ['c']], ['Join ideas with the right linking words', ['w2link']]], units: [
+        { id: 'w2mail', title: 'ていねいなメール', titleT: 'A polite email', icon: '✉️', kind: 'read',
+          text: 'Subject: Question about my order. Dear Customer Service, I ordered a blue jacket (order #4521) on May 3, but I received a black one. Could you please send me the blue jacket, or tell me how to return this one? I have attached a photo of the label. Thank you for your help. Best regards, Mina Park. — A good email has a clear subject line, a polite greeting, the problem in one or two sentences, a clear request ("Could you please …?"), and a polite closing.',
+          src: 'Original text written for Towana University (AI-assisted).',
+          gloss: [['received', '受け取った', 3, 'got something that was sent'], ['attached', '添付した', 3, 'added a file to an email'], ['label', 'ラベル', 2, 'a small piece of paper with information on a product'], ['closing', '結び', 2, 'the polite words at the end of a letter or email']],
+          qs: [
+            { q: 'What is Mina’s problem?', a: 'She got a black jacket instead of a blue one.', bad: ['Her jacket was too small.', 'Her order never arrived.', 'She paid twice.'], star: 3 },
+            { q: 'Which sentence is Mina’s request?', a: 'Could you please send me the blue jacket?', bad: ['I ordered a blue jacket.', 'Thank you for your help.', 'I have attached a photo.'], star: 3 },
+            { q: 'What should a good email have, according to the text?', a: 'A clear subject, the problem, a clear request and a polite closing', bad: ['A long story about your day', 'Only the order number', 'Many questions at once'], star: 2 }
+          ] },
+        { id: 'w2op', title: '短い意見文', titleT: 'A short opinion', icon: '💭', kind: 'read',
+          text: 'Should students wear school uniforms? In my opinion, yes. The main reason is that uniforms save time and money. For example, my younger brother never has to choose clothes in the morning, and my parents spend less on fashion. Some people say uniforms stop students from showing their personality. That is true, but students can still show who they are through their ideas and activities. For these reasons, I think uniforms are a good idea. — Notice the shape: opinion, reason, example, the other side, and a short conclusion.',
+          src: 'Original text written for Towana University (AI-assisted).',
+          gloss: [['uniforms', '制服', 3, 'the same clothes that everyone in a group wears'], ['in my opinion', '私の意見では', 3, 'used before saying what you think'], ['personality', '個性', 3, 'the special character of a person'], ['conclusion', '結論', 3, 'the final part that gives the main idea again']],
+          qs: [
+            { q: 'What is the writer’s opinion?', a: 'Uniforms are a good idea.', bad: ['Uniforms should be banned.', 'Uniforms are too expensive.', 'It depends on the school.'], star: 3 },
+            { q: 'What example does the writer give?', a: 'The younger brother never has to choose clothes.', bad: ['Teachers like uniforms.', 'Uniforms are colorful.', 'The writer’s school has no uniforms.'], star: 3 },
+            { q: 'How does the writer answer the other side?', a: 'Students can still show who they are through ideas and activities.', bad: ['The other side is completely wrong.', 'Personality does not matter.', 'The writer does not answer it.'], star: 3 }
+          ] },
+        { id: 'w2link', title: 'つなぎのことば', titleT: 'Linking words', icon: '🔗', kind: 'grammar', set: ['because', 'so', 'however', 'for example'],
+          rule: ['I stayed home *because* I was sick. (reason)', 'I was sick, *so* I stayed home. (result)', 'It was cheap. *However*, it broke soon. (contrast)', 'I like fruit, *for example* apples. (example)'],
+          ruleT: 'because = reason · so = result · however = contrast (new sentence) · for example = an example',
+          items: [
+            ['I was tired, so I went to bed early.', 'I was tired, because I went to bed early.', 'so', 3],
+            ['She was late because the bus broke down.', 'She was late so the bus broke down.', 'because', 3],
+            ['The hotel was cheap. However, it was very noisy.', 'The hotel was cheap. So, it was very noisy.', 'However', 3],
+            ['I like many sports, for example tennis and swimming.', 'I like many sports, however tennis and swimming.', 'for example', 2]
+          ] }
+      ] },
+      { id: 'sp201', title: 'Speaking & Presenting 201：調べて話す', titleT: 'Speaking & Presenting 201', credits: 3, cat: 'req', core: true, goals: [['Describe a place clearly', ['sp1t'], ['c']], ['Give a short opinion with reasons', ['sp2t'], ['c']], ['Answer questions in an interview', ['sp3t'], ['c']], ['Know useful phrases for talking', ['sp1t', 'sp2t', 'sp3t'], ['w']]], units: [
+        { id: 'sp1t', title: '場所を紹介する', titleT: 'Describing a place', icon: '📍', kind: 'story',
+          lines: [
+            ['M', 'I’d like to tell you about my favorite place in Seattle: Pike Place Market.'],
+            ['M', 'It’s right next to the water, so you can see the boats.'],
+            ['M', 'The best part is the fish market. The workers throw big fish to each other!'],
+            ['M', 'It gets very crowded on weekends, so I recommend going early in the morning.'],
+            ['M', 'If you visit, don’t forget to try the clam chowder.']
+          ],
+          src: 'Original text written for Towana University (AI-assisted). Pike Place Market is a real public market in Seattle.',
+          gloss: [['I’d like to tell you about', '〜について紹介します', 3, 'a polite way to start a short talk'], ['the best part', 'いちばんいいところ', 3, 'the most enjoyable or important part'], ['crowded', '混んでいる', 3, 'full of people'], ['don’t forget to', '忘れずに〜して', 3, 'a friendly way to remind someone to do something']],
+          qs: [
+            { q: 'What is Mina’s favorite part of the market?', a: 'The fish market', bad: ['The boats', 'The parking lot', 'The flower shop'], star: 3 },
+            { q: 'When does Mina recommend going?', a: 'Early in the morning', bad: ['On weekend afternoons', 'Late at night', 'Only in summer'], star: 3 },
+            { q: 'How does Mina start her talk?', a: 'I’d like to tell you about…', bad: ['Any questions?', 'In summary…', 'Don’t forget…'], star: 2 }
+          ] },
+        { id: 'sp2t', title: '意見を短く話す', titleT: 'A short opinion, out loud', icon: '🗨️', kind: 'story',
+          lines: [
+            ['J', 'Mina, do you think people should work from home?'],
+            ['M', 'I think it depends. For focused work, home is great.'],
+            ['M', 'For example, I write reports faster at home because it’s quiet.'],
+            ['M', 'But for new people, the office is better. They can learn by watching others.'],
+            ['M', 'So my answer is: a mix of both.']
+          ],
+          gloss: [['it depends', '場合による', 3, 'the answer changes with the situation'], ['focused', '集中した', 3, 'giving all your attention to one thing'], ['a mix of both', '両方の組み合わせ', 3, 'some of each of two things']],
+          qs: [
+            { q: 'What is Mina’s final answer?', a: 'A mix of home and office', bad: ['Always work from home', 'Always work in the office', 'She does not know'], star: 3 },
+            { q: 'Why does Mina work faster at home?', a: 'It is quiet.', bad: ['She sleeps more.', 'Her boss is there.', 'The internet is faster.'], star: 3 },
+            { q: 'Why is the office better for new people?', a: 'They can learn by watching others.', bad: ['It has free lunch.', 'It is closer to home.', 'They can work alone.'], star: 2 }
+          ] },
+        { id: 'sp3t', title: '面接で答える', titleT: 'Answering in an interview', icon: '💼', kind: 'story',
+          lines: [
+            ['B', 'Thank you for coming. Could you tell me a little about yourself?'],
+            ['M', 'Sure. I’m Mina. I’ve worked in customer service for three years.'],
+            ['B', 'What is one of your strengths?'],
+            ['M', 'I stay calm with difficult customers. For example, last month I helped an angry customer find a lost package.'],
+            ['B', 'And why do you want this job?'],
+            ['M', 'I want to use English every day, and I like solving problems for people.']
+          ],
+          gloss: [['tell me about yourself', '自己紹介してください', 3, 'a common first question in an interview'], ['strengths', '強み', 3, 'things you are good at'], ['calm', '落ち着いた', 3, 'not angry, nervous or excited'], ['solving', '解決する', 3, 'finding an answer to a problem']],
+          qs: [
+            { q: 'What strength does Mina talk about?', a: 'Staying calm with difficult customers', bad: ['Speaking many languages', 'Working fast', 'Selling a lot'], star: 3 },
+            { q: 'How does Mina support her strength?', a: 'She gives a real example from last month.', bad: ['She shows a certificate.', 'She says her boss agrees.', 'She does not explain.'], star: 3 },
+            { q: 'Why does Mina want the job?', a: 'To use English and solve problems for people', bad: ['For a higher salary only', 'Because it is close to home', 'Because her friend works there'], star: 2 }
+          ] }
+      ] }
     ] },
     { id: 'S4', title: '2年 春学期', titleT: 'Sophomore · Spring', cefr: 'B2', goal: true, life: '英語で働ける', lifeT: 'work in English', can: '経済ニュースや投資の話を、細かいところまで理解できる', canT: 'understand economic news and investing talk in detail', subjects: [
       { id: 'b2v', title: '金融英語', titleT: 'Financial English', credits: 3, cat: 'maj', units: [
