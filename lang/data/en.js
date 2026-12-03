@@ -1317,12 +1317,136 @@
             { q: 'What does Mina mean by "a return you can stay with"?', a: 'A plan you can keep even when markets are bad', bad: ['The highest possible return', 'A return that never changes', 'Money that stays in one company'], star: 2 }
           ] }
       ] },
+      { id: 'c2b', title: '原書講読（パブリックドメインの名作）', titleT: 'Reading original texts: classics', credits: 3, cat: 'maj', goals: [['Understand short passages from classic English texts', ['ot1', 'ot2', 'ot3'], ['c']], ['Know older and literary words', ['ot1', 'ot2', 'ot3'], ['w']]], units: [
+        { id: 'ot1', title: 'トム・ソーヤーのペンキぬり', titleT: 'Tom Sawyer paints the fence', icon: '🖌️', kind: 'read',
+          text: 'Tom appeared on the sidewalk with a bucket of whitewash and a long-handled brush. He surveyed the fence, and all gladness left him and a deep melancholy settled down upon his spirit. Thirty yards of board fence nine feet high. Life to him seemed hollow, and existence but a burden. … (Later, after tricking his friends into doing the work and paying him for the chance:) He had discovered a great law of human action, without knowing it—namely, that in order to make a man or a boy covet a thing, it is only necessary to make the thing difficult to attain.',
+          src: 'Mark Twain, The Adventures of Tom Sawyer (1876), Chapter 2. Public domain. The note in parentheses was added by Towana.',
+          gloss: [['whitewash', '白い塗料', 2, 'a cheap white paint for walls and fences'], ['surveyed', '見わたした', 3, 'looked carefully at the whole of something'], ['melancholy', '憂うつ', 3, 'a deep, quiet sadness'], ['burden', '重荷', 3, 'something heavy or hard that you must carry'], ['covet', '欲しがる', 3, 'to want something very much, often something that is not yours'], ['attain', '手に入れる', 3, 'to get or reach something, usually with effort']],
+          qs: [
+            { q: 'How does Tom feel when he first sees the fence?', a: 'Deeply unhappy', bad: ['Excited', 'Proud', 'Angry at his friends'], star: 3 },
+            { q: 'What "law of human action" does Tom discover?', a: 'People want things more when they are hard to get.', bad: ['Hard work always pays.', 'Friends always help each other.', 'Painting is fun if the brush is long.'], star: 3 },
+            { q: 'Why is "nine feet high" in the text?', a: 'To show how big and tiring the job is', bad: ['To show Tom is tall', 'To describe the house', 'To give the price of paint'], star: 2 }
+          ] },
+        { id: 'ot2', title: '高慢と偏見のはじまり', titleT: 'The first lines of Pride and Prejudice', icon: '💍', kind: 'read',
+          text: 'It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife. However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered the rightful property of some one or other of their daughters.',
+          src: 'Jane Austen, Pride and Prejudice (1813), Chapter 1. Public domain. British spelling ("neighbourhood") kept as in the original.',
+          gloss: [['universally', '広く・だれもが', 3, 'by everyone; everywhere'], ['acknowledged', '認められた', 3, 'accepted as true'], ['fortune', '財産', 3, 'a large amount of money'], ['in want of', '〜を必要として', 2, 'needing something (old style)'], ['rightful', '当然の', 2, 'fair and correct by law or custom']],
+          qs: [
+            { q: 'What does the first sentence say "everyone" believes?', a: 'A rich single man must want a wife.', bad: ['A rich man never marries.', 'Every woman wants money.', 'Families do not care about marriage.'], star: 3 },
+            { q: 'Who really believes this "truth", according to the second sentence?', a: 'The local families with daughters', bad: ['The rich man himself', 'Everyone in the world', 'The writer’s friends'], star: 3 },
+            { q: 'What is the tone of the passage?', a: 'Gently ironic: it laughs at what people assume', bad: ['Angry and serious', 'Sad and lonely', 'Scientific and exact'], star: 3 }
+          ] },
+        { id: 'ot3', title: 'ゲティスバーグ演説', titleT: 'The Gettysburg Address', icon: '🎙️', kind: 'read',
+          text: 'Four score and seven years ago our fathers brought forth on this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal. Now we are engaged in a great civil war, testing whether that nation, or any nation so conceived and so dedicated, can long endure.',
+          src: 'Abraham Lincoln, the Gettysburg Address (November 19, 1863), opening lines. Public domain.',
+          gloss: [['score', '20（の単位）', 3, 'an old word for twenty'], ['brought forth', '生み出した', 2, 'created; started (old style)'], ['conceived', '生まれた・考え出された', 2, 'formed as an idea'], ['proposition', '命題・考え', 3, 'an idea or statement to be accepted or tested'], ['endure', '持ちこたえる', 3, 'to continue to exist through difficult times']],
+          qs: [
+            { q: 'How many years is "four score and seven"?', a: '87', bad: ['47', '74', '407'], star: 3 },
+            { q: 'What idea was the nation "dedicated to"?', a: 'That all people are created equal', bad: ['That war is necessary', 'That the nation is the oldest', 'That fathers should rule'], star: 3 },
+            { q: 'What is the civil war "testing", according to Lincoln?', a: 'Whether such a nation can survive', bad: ['Which army is stronger', 'Whether the continent is large', 'How old the nation is'], star: 3 }
+          ] }
+      ] },
+      { id: 'c2w', title: 'Junior Paper：短い調べ書き', titleT: 'Junior Paper: a short research paper', credits: 3, cat: 'req', hard: true, core: true, goals: [['Turn a topic into a clear research question and thesis', ['jw1'], ['c']], ['Use sources honestly: quote, paraphrase and cite', ['jw2'], ['c']], ['Organize a short paper', ['jw3'], ['c']], ['Know research-writing words', ['jw1', 'jw2', 'jw3'], ['w']]], units: [
+        { id: 'jw1', title: 'テーマから主張へ', titleT: 'From topic to thesis', icon: '🎯', kind: 'read',
+          text: 'A topic is a general area, like "remote work". A research question narrows it: "Does remote work help or hurt new employees in their first year?" A thesis is your answer, stated in one or two sentences: "Remote work can slow the learning of new employees, but regular mentoring can reduce this problem." A good thesis is specific, can be argued, and can be supported with evidence. "Remote work is interesting" is not a thesis, because nobody would disagree and there is nothing to prove. Before you write, test your thesis: Could a reasonable person disagree? Can I find evidence for it? Is it narrow enough for about 1,500 words?',
+          src: 'Original text written for Towana University (AI-assisted), following common guidance in university writing courses.',
+          gloss: [['narrows', '絞る', 3, 'makes smaller or more focused'], ['thesis', '主張（論文の中心）', 3, 'the main claim that a paper argues'], ['mentoring', '指導・メンタリング', 2, 'help and advice from someone with more experience'], ['specific', '具体的な', 3, 'clear and exact, not general']],
+          qs: [
+            { q: 'Which is the best thesis?', a: 'Remote work can slow the learning of new employees, but mentoring can reduce this.', bad: ['Remote work is interesting.', 'This paper is about remote work.', 'Many people work from home.'], star: 3 },
+            { q: 'Why is "Remote work is interesting" not a thesis?', a: 'Nobody would disagree, so there is nothing to prove.', bad: ['It is too long.', 'It uses a difficult word.', 'It is about the future.'], star: 3 },
+            { q: 'What does a research question do?', a: 'It narrows a general topic.', bad: ['It gives the final answer.', 'It lists all sources.', 'It ends the paper.'], star: 2 }
+          ] },
+        { id: 'jw2', title: '出典を正直に使う', titleT: 'Using sources honestly', icon: '📚', kind: 'read',
+          text: 'Every idea or sentence you take from someone else must be credited. You have three tools. A quotation copies the exact words and puts them in quotation marks. A paraphrase restates the idea fully in your own words and sentence structure. A summary gives only the main point, much shorter. All three need a citation: the author, the year and, for quotes, the page. Changing a few words in someone’s sentence is not a paraphrase; it is still copying. Presenting another person’s words or ideas as your own is plagiarism, and at Towana it is an academic integrity violation. The same rule applies to AI: if an AI tool helped you write, say so, and check every fact it gives you against a real source.',
+          src: 'Original text written for Towana University (AI-assisted). See also the Towana Academic Integrity Policy.',
+          gloss: [['credited', 'クレジットされた・出典を示した', 3, 'shown as coming from a certain person'], ['quotation', '引用', 3, 'the exact words of another person'], ['paraphrase', '言い換え', 3, 'the same idea in your own words'], ['citation', '出典表示', 3, 'a note that shows where information came from'], ['plagiarism', '剽窃', 3, 'using someone else’s words or ideas as your own']],
+          qs: [
+            { q: 'Which is a real paraphrase?', a: 'The idea in your own words and your own sentence structure', bad: ['The original sentence with a few words changed', 'The original words without quotation marks', 'A copy of the whole page'], star: 3 },
+            { q: 'Which uses need a citation?', a: 'Quotations, paraphrases and summaries', bad: ['Only quotations', 'Only long quotations', 'None, if the idea is famous'], star: 3 },
+            { q: 'What does the text say about AI?', a: 'Say that AI helped, and check its facts against real sources.', bad: ['AI text never needs checking.', 'Using AI is always plagiarism.', 'AI text needs no citation.'], star: 3 }
+          ] },
+        { id: 'jw3', title: '短い論文の形', titleT: 'The shape of a short paper', icon: '🏛️', kind: 'read',
+          text: 'Most short research papers in English follow a simple shape. The introduction gives background, states the research question, and ends with the thesis. Each body paragraph makes one point that supports the thesis. It starts with a topic sentence, gives evidence from sources, and explains how that evidence supports the point. A good paper also answers a counterargument: what would someone who disagrees say, and why is your thesis still reasonable? The conclusion does not just repeat the introduction. It shows what the reader should now understand, and it may suggest what further research is needed. Finally, the reference list gives full details of every source you cited.',
+          src: 'Original text written for Towana University (AI-assisted), following common guidance in university writing courses.',
+          gloss: [['background', '背景', 3, 'information that helps you understand a topic'], ['topic sentence', '主題文', 3, 'the first sentence of a paragraph that states its main point'], ['counterargument', '反論', 3, 'an argument against your own position'], ['reference list', '参考文献一覧', 3, 'a list of all sources used in a paper']],
+          qs: [
+            { q: 'Where does the thesis usually go?', a: 'At the end of the introduction', bad: ['In the reference list', 'In the middle of the conclusion', 'In every body paragraph'], star: 3 },
+            { q: 'Why should a paper answer a counterargument?', a: 'To show the thesis is still reasonable when someone disagrees', bad: ['To make the paper longer', 'To agree with everyone', 'To avoid using sources'], star: 3 },
+            { q: 'What should a good conclusion do?', a: 'Show what the reader should now understand', bad: ['Repeat the introduction word for word', 'Add new sources without explanation', 'Start a new topic'], star: 2 }
+          ] }
+      ] },
+      { id: 'c2n', title: 'ニュアンスと言い回し', titleT: 'Nuance and phrasing', credits: 3, cat: 'maj', goals: [['Choose the right verb for looking and speaking', ['nu1', 'nu2']], ['Choose words with the right strength', ['nu3']]], units: [
+        { id: 'nu1', title: '見かたの動詞', titleT: 'Ways of looking', icon: '👀', kind: 'grammar', set: ['glanced', 'stared', 'gazed', 'peeked'],
+          rule: ['*glance*: a quick look', '*stare*: a long look, often rude or surprised', '*gaze*: a long, calm look, often with feeling', '*peek*: a quick, secret look'],
+          ruleT: 'glance = quick · stare = long, surprised · gaze = long, calm · peek = quick, secret',
+          items: [
+            ['She glanced at her watch and hurried out.', 'She gazed at her watch and hurried out.', 'glanced', 3],
+            ['The child peeked at the presents before Christmas.', 'The child stared at the presents before Christmas.', 'peeked', 2],
+            ['They gazed at the sunset over the water.', 'They glanced at the sunset over the water.', 'gazed', 3],
+            ['Everyone stared at the man in the clown costume.', 'Everyone peeked at the man in the clown costume.', 'stared', 3],
+            ['He glanced at the menu and ordered quickly.', 'He gazed at the menu and ordered quickly.', 'glanced', 2]
+          ] },
+        { id: 'nu2', title: '言いかたの動詞', titleT: 'Ways of speaking', icon: '🗣️', kind: 'grammar', set: ['whispered', 'shouted', 'muttered', 'insisted'],
+          rule: ['*whisper*: speak very quietly', '*shout*: speak very loudly', '*mutter*: speak quietly, often unhappily, to yourself', '*insist*: say firmly, again and again'],
+          ruleT: 'whisper = very quiet · shout = very loud · mutter = quiet and unhappy · insist = firm',
+          items: [
+            ['She whispered the answer so the baby would not wake up.', 'She shouted the answer so the baby would not wake up.', 'whispered', 3],
+            ['He shouted for help from the top of the hill.', 'He muttered for help from the top of the hill.', 'shouted', 3],
+            ['"This is not fair," he muttered as he walked away.', '"This is not fair," he whispered loudly as he walked away.', 'muttered', 2],
+            ['She insisted on paying for dinner, even after I said no.', 'She whispered on paying for dinner, even after I said no.', 'insisted', 3]
+          ] },
+        { id: 'nu3', title: '強いことば・やわらかいことば', titleT: 'Strong and soft words', icon: '🌡️', kind: 'grammar', set: ['furious', 'annoyed', 'thrilled', 'pleased', 'starving', 'hungry'],
+          rule: ['annoyed → *furious* (very angry)', 'pleased → *thrilled* (very happy)', 'hungry → *starving* (very hungry)', 'Strong words do not go with "very": not "very furious".'],
+          ruleT: 'Strong words already mean "very": furious, thrilled, starving. Do not add "very".',
+          items: [
+            ['I am absolutely starving. I skipped lunch.', 'I am very starving. I skipped lunch.', 'starving', 3],
+            ['She was a little annoyed that the bus was late.', 'She was a little furious that the bus was late.', 'annoyed', 3],
+            ['We were thrilled to hear we won first prize!', 'We were slightly thrilled to hear we won first prize!', 'thrilled', 3],
+            ['He was pleased with the result, but not excited.', 'He was thrilled with the result, but not excited.', 'pleased', 2]
+          ] }
+      ] },
+      { id: 'c2p', title: 'プレゼンテーション', titleT: 'Presentations', credits: 3, cat: 'req', hard: true, goals: [['Follow a short talk and its structure', ['ps2'], ['c']], ['Handle questions after a talk', ['ps3'], ['c']], ['Use signposting phrases', ['ps1', 'ps2', 'ps3'], ['w']]], units: [
+        { id: 'ps1', title: '道しるべのことば', titleT: 'Signposting phrases', icon: '🪧', kind: 'vocab',
+          words: [
+            ['to begin with', 'まず', 3, '1️⃣', 'used to introduce the first point'], ['moving on', '次に', 3, '➡️', 'used to change to the next point'],
+            ['as you can see', 'ご覧のとおり', 3, '👀', 'used to point to a chart or picture'], ['to put it simply', '簡単に言うと', 3, '🧸', 'used before a simpler version of an idea'],
+            ['let me highlight', '強調したいのは', 2, '🖍️', 'used to point out something important'], ['on the next slide', '次のスライドで', 2, '🖼️', 'used when changing slides'],
+            ['in summary', 'まとめると', 3, '🧾', 'used before a short version of the main points'], ['to wrap up', '最後に', 2, '🎁', 'used near the end of a talk'],
+            ['that brings me to', 'そこで次は', 2, '🌉', 'used to link one point to the next'], ['any questions', '質問はありますか', 3, '🙋', 'used to invite the audience to ask']
+          ] },
+        { id: 'ps2', title: '3分の発表', titleT: 'A three-minute talk', icon: '📊', kind: 'story',
+          lines: [
+            ['M', 'Good afternoon. Today I’ll talk about why our app users stop after the first week.'],
+            ['M', 'To begin with, as you can see, sixty percent of new users leave within seven days.'],
+            ['M', 'Moving on to the reasons. Our survey shows two: the first lesson is too long, and there are too many notifications.'],
+            ['M', 'That brings me to our proposal: a five-minute first lesson, and one reminder a day.'],
+            ['M', 'In summary, small changes at the start could keep many more users.'],
+            ['M', 'Thank you. Any questions?']
+          ],
+          gloss: [['survey', '調査', 3, 'a set of questions asked to many people'], ['notifications', '通知', 3, 'messages from an app that appear on your phone'], ['reminder', 'リマインダー', 3, 'a message that helps you remember to do something']],
+          qs: [
+            { q: 'What problem is Mina talking about?', a: 'Many new users stop using the app in the first week.', bad: ['The app is too expensive.', 'Users want more notifications.', 'The survey was too long.'], star: 3 },
+            { q: 'Which phrase does Mina use to introduce her proposal?', a: 'That brings me to', bad: ['To begin with', 'As you can see', 'In summary'], star: 3 },
+            { q: 'What does she propose?', a: 'A shorter first lesson and fewer notifications', bad: ['A longer first lesson', 'More notifications', 'A new survey'], star: 3 }
+          ] },
+        { id: 'ps3', title: '質問に答える', titleT: 'Handling questions', icon: '🙋', kind: 'story',
+          lines: [
+            ['J', 'Thanks, Mina. How many people answered the survey?'],
+            ['M', 'Good question. About eight hundred users answered.'],
+            ['B', 'Do we know if shorter lessons really keep people longer?'],
+            ['M', 'Honestly, I’m not sure yet. That’s why I’d like to test it with ten percent of new users first.'],
+            ['C', 'And what about users who like long lessons?'],
+            ['M', 'Let me come back to that. I don’t want to guess, so I’ll check the data and send an answer by Friday.']
+          ],
+          gloss: [['good question', 'いい質問ですね', 3, 'a polite way to start answering a question'], ['honestly', '正直に言うと', 3, 'used before telling the truth, even if it is not perfect'], ['come back to', 'あとで戻る', 3, 'to talk about something again later'], ['guess', '推測する', 3, 'to give an answer without being sure']],
+          qs: [
+            { q: 'How does Mina answer when she does not know?', a: 'She says she is not sure and suggests a test.', bad: ['She makes up a number.', 'She changes the topic.', 'She asks Jake to answer.'], star: 3 },
+            { q: 'Why does Mina say "Let me come back to that"?', a: 'She wants to check the data instead of guessing.', bad: ['She did not hear the question.', 'She disagrees with Carlos.', 'She is out of time.'], star: 3 },
+            { q: 'How many users answered the survey?', a: 'About 800', bad: ['About 80', 'About 8,000', 'Ten percent'], star: 2 }
+          ] }
+      ] },
       { id: 'c2f', title: '専門語彙（金融）', titleT: 'Specialist vocabulary (finance)', credits: 3, cat: 'maj', soon: true },
-      { id: 'c2b', title: '原書講読', titleT: 'Reading original texts', credits: 3, cat: 'maj', hard: true, soon: true },
-      { id: 'c2w', title: 'Junior Paper：短い調べ書き', titleT: 'Junior Paper: a short research paper', credits: 3, cat: 'req', hard: true, core: true, soon: true },
       { id: 'c2i', title: '通訳・翻訳入門', titleT: 'Intro to interpreting and translation', credits: 3, cat: 'maj', hard: true, soon: true },
-      { id: 'c2n', title: 'ニュアンスと言い回し', titleT: 'Nuance and phrasing', credits: 3, cat: 'maj', soon: true },
-      { id: 'c2p', title: 'プレゼンテーション', titleT: 'Presentations', credits: 3, cat: 'req', hard: true, soon: true }
     ] },
     { id: 'S7', title: '4年 秋学期', titleT: 'Senior · Fall', track: '専門', can: '自分の仕事の分野（金融・証券）で、英語の資料を読み書きできる', canT: 'read and write English documents in your field (finance and securities)', subjects: [
       { id: 'm1', title: '証券レポート講読', titleT: 'Reading broker reports', credits: 3, cat: 'maj', soon: true },
