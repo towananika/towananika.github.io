@@ -813,10 +813,13 @@
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
     const p = pack();
     app.innerHTML = `
-      <section class="admit">
+      <section class="admit first">
         <button class="back" id="toChart" aria-label="${t('海図へもどる')}">⚓</button>
+        <div class="ad-l">
         <p class="dept">${t('とわな大学')} · ${esc(nm(p, 'dept'))}<br><i>Lux et Nexus</i></p>
         <h1>${t('2年で、ゼロから B2 へ。')}</h1>
+        </div>
+        <div class="ad-r">
         <ul class="facts three">
           <li><b>2</b><span>${t('年')}</span></li>
           <li><b>15</b><span>${t('単位 / 学期')}</span></li>
@@ -827,6 +830,7 @@
         ${aboutBox(p)}
         <button class="go big" id="place">${t('入学テストを受ける')}</button>
         <button class="back" id="year1">${t('テストなしで1年生から始める')}</button>
+        </div>
       </section>`;
     document.getElementById('toChart').onclick = chart;
     document.getElementById('place').onclick = startPlace;
@@ -1194,20 +1198,22 @@
       ? `<button class="say huge" data-say aria-label="${t('もう一度聞く')}">🔊</button>`
       : `${esc(q.prompt)}${sayHere ? ` <button class="say" data-say aria-label="${t('読み上げ')}">🔊</button>` : ''}`;
     app.innerHTML = `
-      <section class="play ${q.boss ? 'is-boss' : ''}">
+      <section class="play ${q.boss ? 'is-boss' : ''} ${q.psgU ? 'fit' : ''}">
         <div class="bar">
           <button class="quit" id="quit" aria-label="${t('やめる')}">✕</button>
           <div class="lamps" aria-label="${t('{0} / {1} 問目', R.i + 1, R.qs.length)}">${lamps}</div>
           ${R.mode === 'place' ? `<span class="combo">${t('{0} 問目', R.i + 1)}</span>` : `<span class="combo ${R.combo >= 3 ? 'hot' : ''}">${R.combo >= 3 ? t('連鎖 ×{0}', mult(R.combo)) : t('{0} 連続', R.combo)}</span>`}
         </div>
-        <div class="qcard">
+        <div class="qcard qa">
+          <div class="qmain">
           <p class="qlabel">${q.boss ? `<b>${t('灯台の問い')}</b> ${t('XP 2倍')} · ` : ''}${q.label}<span class="imp" title="${t('大事さ')}">${stars(q.it.star)}</span>${q.hint && !enOnly() ? `<button class="hintb" id="hintb" type="button">${t('ヒント')}</button>` : ''}</p>
           <p class="prompt ${q.bigPrompt ? 'huge' : ''} ${q.type === 'listen' ? 'big' : ''} ${q.prompt.length > 28 ? 'long' : ''}">${promptHtml}</p>
           ${q.sub ? `<p class="sub">${esc(q.sub)}</p>` : ''}
           ${q.storyQ ? `<details class="psg"><summary>${t('会話を見る')}</summary><div class="psg-text">${passageHtml(R.story)}</div><p class="gloss" id="gloss" hidden></p></details>` : ''}
-          ${q.psgU ? `<details class="psg" open><summary>${t(q.psgU.lines ? '会話を見る' : '本文を見る')}</summary><div class="psg-text">${passageHtml(q.psgU)}</div><p class="gloss" id="gloss" hidden></p></details>` : ''}
+          ${q.psgU ? `<div class="psgbox" tabindex="0" aria-label="${t(q.psgU.lines ? '会話を見る' : '本文を見る')}"><div class="psg-text">${passageHtml(q.psgU)}</div></div><p class="gloss" id="gloss" hidden></p>` : ''}
           ${q.passage ? `<details class="psg"><summary>${t('本文を見る')}</summary><div class="psg-text">${passageHtml(R.passage)}</div><p class="gloss" id="gloss" hidden></p></details>` : ''}
           <p class="hinttext" id="hinttext" hidden></p>
+          </div>
           <div class="answer">${body}</div>
         </div>
         <div class="sheet" id="sheet" hidden></div>
