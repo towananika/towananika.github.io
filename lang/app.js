@@ -1001,7 +1001,7 @@
     const sel = new Map();   // id → 'cr'（単位）/ 'au'（単位外）
     (r.terms[r.term] || rec).forEach(id => sel.set(id, 'cr'));
     ((r.audit || {})[r.term] || []).forEach(id => sel.set(id, 'au'));
-    let filter = 'all';
+    let filter = 'all', edit = !!r.terms[r.term], planOpen = focusOn === 'plan';   // ふだんは「おすすめのまま申請」の1ボタン。変えたい人だけ一覧を開く（2026-12-03 ひびき「コース選択をもっとシンプルに」）
     // 週の予定（実行意図：いつ・何のあとに・何分。Gollwitzer & Sheeran 2006）。学期は申請した日から15週
     const plan = Object.assign({ days: [1, 3, 5], cue: '夜ごはんのあと', time: '', min: 15 }, r.plan || {});
     const dates = (r.dates || {})[r.term] || { s: today(), e: shiftDay(today(), 104) };
@@ -1015,8 +1015,7 @@
         <span class="cr">${t('{0} 単位', x.sj.credits)}</span></button>`;
     };
     const planHtml = () => {
-      return `<h2 class="group" id="planH">${t('わたしの週')}</h2>
-        <div class="plan">
+      return `<div class="plan" id="planH">
           <p class="small">${t('学ぶ曜日')}</p>
           <div class="chipsrow">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button class="fchip ${plan.days.includes(d) ? 'on' : ''}" data-d="${d}">${wdName(d)}</button>`).join('')}</div>
           <p class="small">${t('時間')}</p>
@@ -1034,24 +1033,33 @@
     const paint = () => {
       const cr = [...sel].filter(([, v]) => v === 'cr').reduce((a, [id]) => a + infoOf(p, id).sj.credits, 0), au = [...sel].filter(([, v]) => v === 'au').length;
       const recL = list.filter(x => rec.includes(x.sj.id)), more = list.filter(x => !rec.includes(x.sj.id) && (filter === 'all' || (filter === 'core' ? x.sj.core : x.sj.cat === filter)));
+      const mine = list.filter(x => sel.has(x.sj.id));
+      const warn = cr > STD_CR ? t('多めです。続けられる量にしましょう。') : cr && cr < FT_CR ? t('12単位より少ないと、卒業が2年より先になります。') : '';
       app.innerHTML = `
       <section class="home reg">
         <div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">${t('受講申請')}</b><span class="tag rec">${esc(termName(p))}</span></div>
-        ${list.length ? `
+        ${list.length ? (!edit ? `
+        <p class="regone">${t('この学期は、この {0} 科目（{1} 単位）をおすすめします。', mine.length, cr)}</p>
+        <ul class="regpick">${mine.map(x => `<li><span class="code">${esc(x.code)}</span> <b>${esc(nm(x.sj))}</b><span class="cr">${t('{0} 単位', x.sj.credits)}</span></li>`).join('')}</ul>
+        <div class="cta"><button class="go big" id="doReg" ${cr ? '' : 'disabled'}>${t('この科目で申請する')}</button></div>
+        <button class="linkb" id="editReg">${t('科目を変える')}</button>
+        <details class="plan-d" ${planOpen ? 'open' : ''}><summary>${t('わたしの週')} · ${plan.days.length ? plan.days.map(wdName).join(' ') + ' · ' + t('{0} 分', plan.min) : t('いつでも')}</summary>${planHtml()}</details>` : `
         <div class="regsum"><div class="meter big"><i style="width:${Math.round(cr / MAX_CR * 100)}%"></i></div>
-          <p>${t('選んだ単位 <b>{0}</b> / {1}', cr, MAX_CR)} · ${t('週 約{0}時間', cr)}${au ? ` · ${t('単位外 {0}', au)}` : ''}</p>
-          <p class="small ${cr > STD_CR || (cr && cr < FT_CR) ? 'warn' : ''}">${cr > STD_CR ? t('多めです。続けられる量にしましょう。') + ' ' : cr && cr < FT_CR ? t('12単位より少ないと、卒業が2年より先になります。') + ' ' : ''}${t('1単位＝自習もふくめて15時間（週1時間）。2年で準学士なら1学期15単位。12がフルタイムの最低、18まで。')}</p></div>
+          <p>${t('選んだ単位 <b>{0}</b> / {1}', cr, MAX_CR)}${au ? ` · ${t('単位外 {0}', au)}` : ''}</p>
+          ${warn ? `<p class="small warn">${warn}</p>` : ''}</div>
         <h2 class="group">${t('あなたへのおすすめ')}</h2>
         <div class="reglist">${recL.map(card).join('')}</div>
         <h2 class="group">${t('ほかの科目')}</h2>
         <div class="chipsrow">${FIL.map(([k, l]) => `<button class="fchip ${filter === k ? 'on' : ''}" data-f="${k}">${t(l)}</button>`).join('')}</div>
         <div class="reglist">${more.map(card).join('') || `<p class="can">${t('ありません')}</p>`}</div>
-        <p class="foot">${t('18単位をこえた科目は「単位外」で受けられます（記録は残ります）。')}</p>
-        ${planHtml()}
-        <div class="cta"><button class="go big" id="doReg" ${cr ? '' : 'disabled'}>${t('この科目で申請する')}</button></div>`
+        <p class="foot">${t('1単位＝自習もふくめて15時間（週1時間）。2年で準学士なら1学期15単位。12がフルタイムの最低、18まで。')} ${t('18単位をこえた科目は「単位外」で受けられます（記録は残ります）。')}</p>
+        <details class="plan-d" ${planOpen ? 'open' : ''}><summary>${t('わたしの週')} · ${plan.days.length ? plan.days.map(wdName).join(' ') + ' · ' + t('{0} 分', plan.min) : t('いつでも')}</summary>${planHtml()}</details>
+        <div class="cta"><button class="go big" id="doReg" ${cr ? '' : 'disabled'}>${t('この科目で申請する')}</button></div>`)
         : `<p class="can">${t('いま申請できる科目がありません（受かったか、準備中です）。次の学期へ進めます。')}</p><div class="cta"><button class="go big" id="skipTerm">${t('次の学期へ')}</button></div>`}
       </section>`;
       document.getElementById('back').onclick = home;
+      app.querySelectorAll('.plan-d').forEach(d => d.ontoggle = () => { planOpen = d.open; });
+      const ed = document.getElementById('editReg'); if (ed) ed.onclick = () => { edit = true; paint(); window.scrollTo(0, 0); };
       const keep = f => () => { f(); const y = window.scrollY; paint(); window.scrollTo(0, y); };
       app.querySelectorAll('[data-d]').forEach(b => b.onclick = keep(() => { const d = +b.dataset.d; plan.days = plan.days.includes(d) ? plan.days.filter(x => x !== d) : plan.days.concat(d); }));
       app.querySelectorAll('[data-cue]').forEach(b => b.onclick = keep(() => { plan.cue = plan.cue === b.dataset.cue ? '' : b.dataset.cue; }));

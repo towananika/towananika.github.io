@@ -325,3 +325,4 @@ Object.assign(window.LANG_UI.en, {
   '{0} まで、授業とテストは受けられません。復習はできます。': 'No classes or tests until {0}. Review is open.', 'もう一度入学する': 'Apply again', '復習': 'Review',
   '学業上の誠実さ': 'Academic integrity', '警告': 'Warning', 'XF・謹慎 {0} 日': 'XF · suspended {0} days'
 });
+Object.assign(window.LANG_UI.en, { 'この学期は、この {0} 科目（{1} 単位）をおすすめします。': 'For this term, we suggest these {0} courses ({1} credits).', '科目を変える': 'Change courses' });

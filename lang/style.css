@@ -903,3 +903,16 @@ details.crs > .units { margin-bottom: 10px; }
 .iwarn b { color: var(--ng); font-size: 17px; }
 .iwarn .go { margin-top: 12px; width: 100%; }
 .play.closed, .play.closed * { -webkit-user-select: none; user-select: none; }
+
+/* ===== 受講申請：おすすめのまま1ボタン（2026-12-03） ===== */
+.regone { font-size: 17px; line-height: 1.5; margin: 14px 0 10px; }
+.regpick { list-style: none; padding: 0; margin: 0 0 6px; border-top: 1px solid var(--line); }
+.regpick li { display: flex; align-items: baseline; gap: 8px; padding: 11px 2px; border-bottom: 1px solid var(--line); }
+.regpick .code { flex: none; font-size: 13px; color: var(--muted); }
+.regpick b { flex: 1; font-weight: 600; }
+.regpick .cr { flex: none; font-size: 14px; color: var(--muted); }
+.linkb { display: block; margin: 10px auto 0; background: none; border: 0; color: var(--sea); text-decoration: underline; font-size: 15px; padding: 8px; }
+.plan-d { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 10px; }
+.plan-d summary { cursor: pointer; font-weight: 600; color: var(--muted); padding: 4px 0; }
+.plan-d .plan { margin-top: 8px; }
+@media (prefers-color-scheme: dark) { .linkb { color: #9cc3ee; } }
