@@ -942,6 +942,12 @@
   const areasOf = (p, d) => (d.areas || []).filter(a => sjInfo(p).some(x => x.sj.area === a && !x.sj.soon));
   const hasCr = (p, sj) => ['T', 'C'].includes(sjState(p, sj));
   const areaDone = (p, a) => sjInfo(p).some(x => x.sj.area === a && hasCr(p, x.sj));
+  /* 卒業要件の学期数（2026-12-03 ひびき「新入生基準8学期の登録」「編入生はそれなりに」）：入った学期から d.after までの学期数。
+     学士は 1年入学 8・2年 6・3年 4、準学士は 1年 4・2年 2。科目を登録して終えた学期だけ数える */
+  const entryTerm = r => r.yr ? (r.yr - 1) * 2 + 1 : Math.max(1, Math.min(...Object.keys(r.terms || {}).map(Number).filter(k => k > 0).concat([r.term || 1])));
+  const termsNeed = (r, d) => Math.max(0, d.after - entryTerm(r) + 1);
+  const termsDone = r => Object.keys(r.closed || {}).filter(k => +k >= entryTerm(r) && (r.terms[k] || []).length).length;
+  const termsOk = (p, d) => { const r = regOf(p); return termsDone(r) >= termsNeed(r, d); };
   const degreeMet = (d, e, p = pack()) => e.req >= d.req && e.maj >= d.maj && e.gen >= d.gen && e.min >= (d.min || 0) && e.total >= d.total
     && coreOf(p, d).every(x => hasCr(p, x.sj)) && areasOf(p, d).every(a => areaDone(p, a));
   function skillOfSj(sj) { const k = new Set((sj.units || []).map(u => u.kind)); return k.has('story') ? 'listen' : k.has('read') ? 'read' : k.has('spell') || k.has('grammar') ? 'sent' : 'vocab'; }
@@ -971,8 +977,8 @@
     const att = attendance(p, n, shiftDay(today(), 7)); if (att) { r.att = r.att || {}; r.att[n] = att; }   // 学期を終えた週までふくめて記録
     r.closed[n] = true; r.term = n + 1; r.deg = r.deg || {};
     const e = earned(p), aa = degOf(p, 'aa'), ba = degOf(p, 'ba'), got = [];
-    if (!r.deg.aa && !(r.xfer && r.xfer.entry) && n >= aa.after && degreeMet(aa, e, p)) { r.deg.aa = today(); got.push(aa); }
-    if (!r.deg.ba && n >= ba.after && r.xfer && r.xfer.ok && degreeMet(ba, e, p)) { r.deg.ba = today(); got.push(ba); }
+    if (!r.deg.aa && !(r.xfer && r.xfer.entry) && termsOk(p, aa) && degreeMet(aa, e, p)) { r.deg.aa = today(); got.push(aa); }
+    if (!r.deg.ba && termsOk(p, ba) && r.xfer && r.xfer.ok && degreeMet(ba, e, p)) { r.deg.ba = today(); got.push(ba); }
     S.openLv = S.openLv || {}; S.openLv[p.id] = 'S' + curSem(p);
     return { name, fails: r.fails[n].map(id => infoOf(p, id)), got, e };
   }
@@ -1960,7 +1966,7 @@
     const got = r.deg && r.deg[d.id], any = d.total - d.req - d.maj - d.gen - (d.min || 0);
     const row = (label, have, need) => `<tr class="${have >= need ? 'got' : ''}"><th>${label}</th><td>${Math.min(have, need)} / ${need}</td><td><span class="meter"><i style="width:${Math.min(100, Math.round(have / need * 100))}%"></i></span></td></tr>`;
     return `<div class="degree ${got ? 'got' : ''}"><p><b>${got ? '🎓 ' : ''}${esc(nm(d))}</b> <small>${got ? t('{0} 取得', got) : t('{0} 単位', d.total)}</small></p>
-      <table class="tr">${coreOf(p, d).length ? row(t('コア科目'), coreOf(p, d).filter(x => hasCr(p, x.sj)).length, coreOf(p, d).length) : ''}${areasOf(p, d).length ? row(t('教養の分野'), areasOf(p, d).filter(a => areaDone(p, a)).length, areasOf(p, d).length) : ''}${row(t('専攻必須'), e.req, d.req)}${row(t('専攻選択'), e.maj, d.maj)}${row(t('教養'), e.gen, d.gen)}${d.min ? row(t('副専攻'), e.min, d.min) : ''}${any ? row(t('自由選択'), Math.max(0, e.total - Math.min(e.req, d.req) - Math.min(e.maj, d.maj) - Math.min(e.gen, d.gen) - Math.min(e.min, d.min || 0)), any) : ''}${row(t('合計'), e.total, d.total)}</table></div>`;
+      <table class="tr">${coreOf(p, d).length ? row(t('コア科目'), coreOf(p, d).filter(x => hasCr(p, x.sj)).length, coreOf(p, d).length) : ''}${areasOf(p, d).length ? row(t('教養の分野'), areasOf(p, d).filter(a => areaDone(p, a)).length, areasOf(p, d).length) : ''}${row(t('専攻必須'), e.req, d.req)}${row(t('専攻選択'), e.maj, d.maj)}${row(t('教養'), e.gen, d.gen)}${d.min ? row(t('副専攻'), e.min, d.min) : ''}${any ? row(t('自由選択'), Math.max(0, e.total - Math.min(e.req, d.req) - Math.min(e.maj, d.maj) - Math.min(e.gen, d.gen) - Math.min(e.min, d.min || 0)), any) : ''}${row(t('合計'), e.total, d.total)}${termsNeed(r, d) ? row(t('登録して終えた学期'), termsDone(r), termsNeed(r, d)) : ''}</table></div>`;
   }
   // わたしの学び方（成績表の中）：答えの記録だけから。データが少ない間は「まだ」と出す
   const TYPES = { pic: '絵 → 語', hearpic: '聞いて絵', listen: '聞きとり', def: '説明 → 語', wdef: '語 → 説明', order: 'ならべかえ', fill: '穴うめ', spell: 'つづり', tiles: 'つづりを組み立てる', find: 'まちがい探し', gpick: '正しい文', gfill: '文法の穴うめ', gfix: 'まちがいを直す', mhear: '聞き分け', mpic: '音とつづり', read: '読む', speak: '話す', grev: '語の部品', gmean: '語の部品', guess: '分けて当てる' };

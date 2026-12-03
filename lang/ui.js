@@ -382,5 +382,6 @@ Object.assign(window.LANG_UI.en, {
   '出席': 'Attendance', '週ごとの出席を成績表に記録します（成績には入りません）。': 'Weekly attendance is recorded on your transcript (it is not part of your grade).',
   'AI と手助け': 'AI and help', '課と小テストは自分の力で。期末試験は閉じたテストです。「Use it」の AI ロールプレイは自由に使えます。': 'Do islands and quizzes on your own. The final is a closed test. "Use it" AI role-play is open to use.',
   '教材と出典': 'Materials and sources', '授業は英語で行います。読み上げはその言語の声です。': 'Taught in English. Read-aloud uses a native voice for the language.',
-  '合格の基準': 'To pass'
+  '合格の基準': 'To pass',
+  '登録して終えた学期': 'Terms completed'
 });
