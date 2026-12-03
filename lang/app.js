@@ -1963,6 +1963,7 @@
   }
   // 入学許可書：名前と、自分の言葉の約束に署名 → 学生証 → ログインのおすすめ → 受講申請（Cialdini のコミットメント・WOOP）
   const VOWKEY = 'towana-lang-vow';
+  const PLEDGE = 'I will study English a little every day. Here, I will use only English. I will not give up.';   // 書き写す約束（自分で書くより簡単。2026-12-03 ひびき）
   const myVow = () => { try { return JSON.parse(localStorage.getItem(VOWKEY)) || {}; } catch (e) { return {}; } };
   // 入学許可書：入学テストのあとに渡す手紙。結果（学年・レベル）つき。→ 受講申請 → 誓約の署名 → 学生証（2026-12-03 ひびき）
   function admitLetter() {
@@ -2005,19 +2006,28 @@
             <h1>${t('学ぶ約束')}</h1>
             <p class="lead">${t('{0}年生として、ここでしっかり学ぶことを約束します。', yr)}</p>
             <label class="fld"><span>${t('あなたの名前')}</span><input id="nm" maxlength="30" autocomplete="name" value="${esc(myName())}"></label>
-            <div class="pledgebox"><p><b>✋ Language Pledge</b> · ${t('ここでは、学ぶ言語だけを使います。')}</p>
-              <label class="fld"><span>${t('わたしの約束（小さく、具体的に）')}</span><input id="vow" maxlength="80" placeholder="${t('例：平日、夜ごはんのあとに10分')}"></label>
-              <label class="fld"><span>${t('いちばんの障害は？ そのときどうする？')}</span><input id="woop" maxlength="80" placeholder="${t('例：つかれた日 → 復習を1回だけ')}"></label>
+            <div class="pledgebox"><p><b>✋ Language Pledge</b></p>
+              <p class="ptext" id="ptext">${esc(PLEDGE)}</p>
+              <label class="fld"><span>${t('上の約束を、そのまま書き写してください')}</span><textarea id="vow" rows="3" autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea></label>
+              <p class="small pmatch" id="pmatch" aria-live="polite"></p>
             </div>
             <p class="small">${t('名前と約束はこの端末にだけ残ります。')}</p>
           </div>
           <button class="go big" id="sign" disabled>✍ ${t('署名する')}</button>
         </section>`;
-      const nmI = document.getElementById('nm'), sg = document.getElementById('sign');
-      const ok = () => { sg.disabled = !nmI.value.trim(); }; nmI.oninput = ok; ok();
+      const nmI = document.getElementById('nm'), vI = document.getElementById('vow'), sg = document.getElementById('sign'), pm = document.getElementById('pmatch');
+      const norm = x => x.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+      const ok = () => {
+        const want = norm(PLEDGE), got = norm(vI.value), same = got === want;
+        let k = 0; while (k < got.length && got[k] === want[k]) k++;   // どこまで合っているか
+        pm.textContent = !got ? '' : same ? '✓ ' + t('ぴったり') : got.length && k === got.length ? t('その調子') : t('ちがうところがあります');
+        pm.className = 'small pmatch ' + (same ? 'ok' : got && k < got.length ? 'ng' : '');
+        sg.disabled = !nmI.value.trim() || !same;
+      };
+      nmI.oninput = ok; vI.oninput = ok; ok();
       sg.onclick = () => {
         setName(nmI.value.trim());
-        try { localStorage.setItem(VOWKEY, JSON.stringify({ vow: document.getElementById('vow').value.trim(), woop: document.getElementById('woop').value.trim() })); } catch (e) { /* なし */ }
+        try { localStorage.setItem(VOWKEY, JSON.stringify({ vow: PLEDGE, woop: '' })); } catch (e) { /* なし */ }
         r.pledge = today(); save(); tone([523, 659, 784], 0.12); letterScreen();
       };
       window.scrollTo(0, 0); return;

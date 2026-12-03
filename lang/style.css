@@ -865,3 +865,8 @@ table.prof.goals td:nth-child(2) { width: 100%; }
 .lfacts dd { margin: 0; font-weight: 600; }
 .lfacts dd.blank { border-bottom: 1px dashed var(--muted); min-height: 1.3em; max-width: 10em; }
 .admletter .sig { margin-top: 10px; text-align: right; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.ptext { font-size: 18px; font-weight: 600; line-height: 1.6; font-family: Georgia, 'Times New Roman', serif; }
+.pledgebox textarea { width: 100%; font: inherit; font-size: 17px; line-height: 1.5; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); resize: vertical; }
+.pmatch { min-height: 1.4em; margin: 0; }
+.pmatch.ok { color: var(--ok); font-weight: 700; }
+.pmatch.ng { color: var(--ng); }
