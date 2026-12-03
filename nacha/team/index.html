@@ -48,6 +48,13 @@
 </section>
 
 <div id="meBox" hidden>
+  <!-- スマホで長いページを行き来しやすいように、見出しへ飛ぶボタン -->
+  <nav class="my-jump" aria-label="Page sections">
+    <a href="#grpManage" id="jumpManage" hidden><span aria-hidden="true">🛠</span><span data-i="my_s_manage">管理する</span></a>
+    <a href="#playH"><span aria-hidden="true">🪷</span><span data-i="my_s_play">ナチャと遊ぶ</span></a>
+    <a href="#setH"><span aria-hidden="true">⚙️</span><span data-i="my_s_set">設定</span></a>
+    <a href="#docBox" id="jumpDocs" hidden><span aria-hidden="true">📚</span><span data-i="tm_docs">開発資料</span></a>
+  </nav>
   <!-- 1. あなたのアカウント -->
   <h2 class="sec" data-i="my_s_acct">あなたのアカウント</h2>
   <section class="card mec">
@@ -78,7 +85,7 @@
   </div>
 
   <!-- 3. ナチャと遊ぶ（だれでも） -->
-  <h2 class="sec" data-i="my_s_play">ナチャと遊ぶ</h2>
+  <h2 class="sec" id="playH" data-i="my_s_play">ナチャと遊ぶ</h2>
   <div class="dash-tiles">
     <a class="dash-tile" href="../characters/">
       <span class="dash-icon" aria-hidden="true">🪷</span>

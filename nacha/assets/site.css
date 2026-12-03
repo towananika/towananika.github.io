@@ -1959,3 +1959,33 @@ body.authmode main{padding-bottom:24px}
 .mysets .glink{padding-top:12px;border-top:1px solid var(--line)}
 .mysets .glink b,.mysets .langbox b{font-size:14px;color:var(--ink)}
 .mysets .pwbox{padding-top:12px;border-top:1px solid var(--line)}
+
+/* --- マイページ：スマホで操作しやすく（2026-12-03） --- */
+.my-jump{display:flex;gap:8px;overflow-x:auto;margin:4px -16px 6px;padding:4px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.my-jump::-webkit-scrollbar{display:none}
+.my-jump a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:700;text-decoration:none}
+.my-jump a:active{background:var(--accSoft)}
+.my-jump a[hidden]{display:none}
+#meBox .sec,#grpManage,#docBox{scroll-margin-top:72px}
+html{scroll-behavior:smooth}
+.mysets .lchips button{min-height:44px}
+.mysets .pwbox summary{display:flex;align-items:center;min-height:44px}
+.pwf .eye{min-width:44px;min-height:44px}
+#logoutBtn{min-height:44px;padding-left:20px;padding-right:20px}
+.dash-tile:has(.dash-badge) .dash-text{padding-right:4.5em}
+.slide-modal-footer{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.slide-modal-footer .btn{width:100%;min-height:44px;margin:0;display:flex;align-items:center;justify-content:center}
+#modalPage{text-align:center;min-width:3.5em}
+.slide-modal-close{min-width:44px;min-height:44px}
+body.modal-open{overflow:hidden}
+@media (max-width:760px){
+  /* スライドは下からのシート型に。指が届く下側にボタン */
+  .slide-modal-backdrop{padding:0;align-items:flex-end}
+  .slide-modal{max-width:none;max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0}
+  .slide-modal-footer{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .slide-modal-body{overscroll-behavior:contain}
+}
+.mysets .pwbox summary{list-style:none}
+.mysets .pwbox summary::-webkit-details-marker{display:none}
+.mysets .pwbox summary::after{content:"›";margin-left:auto;font-size:22px;line-height:1;transition:transform .2s}
+.mysets .pwbox[open] summary::after{transform:rotate(90deg)}
