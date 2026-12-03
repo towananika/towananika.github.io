@@ -1134,6 +1134,165 @@
             ['All tickets must be shown at the gate.', 'All tickets must show at the gate.', 'be shown', 2, ['be shown', 'show', 'shown']]
           ] }
       ] },
+      // B2 の科目を足す（2026-12-03 ひびき「B2科目追加して」）：生活の聞き取り・アメリカの暮らし・心理学。文はすべてオリジナル
+      { id: 'l201', title: 'リスニング 201：生活の英語', titleT: 'Listening 201: Real-life English', credits: 3, cat: 'maj', cefr: 'B2', goals: [['Follow a casual podcast between friends', ['li1'], ['c']], ['Get things done on a customer service call', ['li2'], ['c']], ['Catch the key facts in a voicemail', ['li3'], ['c']], ['Follow fast live commentary', ['li4'], ['c']], ['Know the key phrases', ['li1', 'li2', 'li3', 'li4'], ['w']]], units: [
+        { id: 'li1', title: 'ポッドキャスト：お金の話', titleT: 'Podcast: friends talk about money', icon: '🎙️', kind: 'story',
+          lines: [
+            ['J', 'Okay, we’re recording. So, Mina, confession time: do you actually stick to a budget?'],
+            ['M', 'Ha, kind of? I track everything, but I still splurge on concert tickets.'],
+            ['J', 'Same, but for me it’s food delivery. It adds up so fast. Like, I looked last month and almost cried.'],
+            ['M', 'What helped me was paying myself first. Savings go out on payday, before I can touch it.'],
+            ['J', 'Huh. So the money’s just gone before you can blow it.'],
+            ['M', 'Exactly. Out of sight, out of mind.']
+          ],
+          src: 'Original script written for Towana University (AI-assisted), in the style of a casual podcast. It is general advice, not financial advice.',
+          gloss: [['confession', '告白', 2, 'telling the truth about something you feel a little bad about'], ['stick to', '守る・続ける', 3, 'to keep following a plan or rule'], ['splurge', '散財する', 2, 'to spend a lot of money on something you enjoy'], ['paying myself first', '先に自分に払う（先取り貯金）', 3, 'saving money as soon as you are paid, before spending'], ['blow it', '使い果たす', 2, 'in casual talk, to spend money quickly and carelessly'], ['out of sight, out of mind', '見えなければ忘れる', 3, 'you stop thinking about things you cannot see']],
+          qs: [
+            { q: 'What is Jake’s money problem?', a: 'He spends too much on food delivery.', bad: ['He buys too many concert tickets.', 'He has no job.', 'He never checks his spending.'], star: 3 },
+            { q: 'What does Mina do on payday?', a: 'She moves money into savings right away.', bad: ['She buys concert tickets.', 'She checks her bank once a year.', 'She orders food to celebrate.'], star: 3 },
+            { q: '"Out of sight, out of mind" means …', a: 'If you cannot see the money, you do not think about spending it.', bad: ['You should hide your bank card.', 'Saving is hard to understand.', 'You should check your money every day.'], star: 2 }
+          ] },
+        { id: 'li2', title: '電話：カスタマーサービス', titleT: 'Phone call: customer service', icon: '☎️', kind: 'story',
+          lines: [
+            ['B', 'Thanks for calling. You’re speaking with Lin. How can I help you today?'],
+            ['M', 'Hi. My internet has been down since last night, and I work from home.'],
+            ['B', 'I’m sorry to hear that. Can I get the account holder’s name, please?'],
+            ['M', 'Mina Park. P-A-R-K.'],
+            ['B', 'Thanks. I see an outage in your area. A crew is on it, and it should be back up by noon.'],
+            ['M', 'Okay. Is there any way to get a credit for the lost day?'],
+            ['B', 'Absolutely. I’ve applied a one-day credit to your next bill. Anything else I can help with?']
+          ],
+          src: 'Original script written for Towana University (AI-assisted). The company and people are fictional.',
+          gloss: [['down', '止まっている', 3, 'not working (for a system or the internet)'], ['account holder', '契約者', 3, 'the person whose name is on the account'], ['on it', '対応中で', 3, 'already working on a problem'], ['back up', '復旧して', 3, 'working again'], ['a credit', '返金・値引き', 3, 'money taken off what you must pay'], ['anything else', 'ほかにご用は', 3, 'a polite question at the end of a service call']],
+          qs: [
+            { q: 'Why is Mina calling?', a: 'Her internet is not working.', bad: ['Her bill is too high.', 'She wants to move.', 'She wants a faster plan.'], star: 3 },
+            { q: 'When should the internet work again?', a: 'By noon', bad: ['Tonight', 'Next week', 'In one hour'], star: 3 },
+            { q: 'What does Mina get in the end?', a: 'A one-day credit on her next bill', bad: ['A new router', 'A free month', 'A visit from a technician'], star: 3 }
+          ] },
+        { id: 'li3', title: '留守電：歯医者から', titleT: 'Voicemail from the dentist', icon: '📞', kind: 'story',
+          lines: [
+            ['N', 'Hi, this message is for Mina Park. This is Kelly calling from Bright Smile Dental.'],
+            ['N', 'I’m calling to confirm your cleaning this Thursday, the twelfth, at three fifteen.'],
+            ['N', 'Please arrive ten minutes early to fill out some forms, and bring your insurance card.'],
+            ['N', 'If you need to reschedule, give us a call at least twenty-four hours ahead, or there’s a fifty-dollar fee.'],
+            ['N', 'Our number is five-five-five, two-oh-one, eight-eight-four-oh. Thanks, and have a great day.']
+          ],
+          src: 'Original script written for Towana University (AI-assisted). The clinic and phone number are fictional (555 numbers are not real).',
+          gloss: [['twelfth', '12日', 2, 'number 12 in order, used for dates'], ['cleaning', '歯のクリーニング', 2, 'a visit to have your teeth cleaned'], ['have a great day', '良い一日を', 3, 'a friendly way to end a call or talk'], ['insurance card', '保険証', 3, 'a card that shows you have health insurance'], ['give us a call', 'お電話ください', 3, 'a friendly way to say “call us”'], ['ahead', '前もって', 3, 'before a certain time']],
+          qs: [
+            { q: 'When is Mina’s visit?', a: 'Thursday at 3:15', bad: ['Tuesday at 3:15', 'Thursday at 3:50', 'Friday at 2:15'], star: 3 },
+            { q: 'What does Mina need to bring?', a: 'Her insurance card', bad: ['Fifty dollars', 'Her passport', 'Her old X-rays'], star: 3 },
+            { q: 'What happens if she changes the time less than a day before?', a: 'She pays a fifty-dollar fee.', bad: ['She loses her insurance.', 'Nothing happens.', 'She must wait a month.'], star: 3 }
+          ] },
+        { id: 'li4', title: 'スポーツ実況：最後の2分', titleT: 'Sports radio: the last two minutes', icon: '🏀', kind: 'story',
+          lines: [
+            ['A', 'Two minutes left, and the Hawks are down by three. You can feel the tension in here, folks.'],
+            ['A', 'Reed brings it up the court, looks left, finds Ortiz in the corner… Ortiz for three… it’s good! Tie game!'],
+            ['A', 'Timeout on the floor. What a comeback. The Hawks were down fifteen at halftime.'],
+            ['A', 'Thirty seconds to go. Reed drives, he’s fouled! He’ll go to the line for two.'],
+            ['A', 'First one… good. Second one… good! The Hawks lead by two with four seconds left!'],
+            ['A', 'The pass is in, a desperate shot from half court… no good! The Hawks win it! Unbelievable!']
+          ],
+          src: 'Original script written for Towana University (AI-assisted), in the style of live basketball radio. The teams and players are fictional.',
+          gloss: [['down by three', '3点負けている', 3, 'behind by three points'], ['tension', '緊張', 3, 'a feeling of worry and excitement before something happens'], ['tie game', '同点', 3, 'both teams have the same score'], ['comeback', '逆転・追い上げ', 3, 'when a team that was losing starts to win'], ['fouled', 'ファウルを受けた', 2, 'hit or stopped by a player against the rules'], ['desperate', '必死の', 2, 'tried with little hope, because there is no other choice']],
+          qs: [
+            { q: 'What happened in the game?', a: 'The Hawks came back from far behind and won.', bad: ['The Hawks lost by two.', 'The game ended in a tie.', 'The Hawks led the whole game.'], star: 3 },
+            { q: 'How did Ortiz tie the game?', a: 'With a three-point shot from the corner', bad: ['With two free throws', 'With a shot from half court', 'With a pass to Reed'], star: 3 },
+            { q: 'Why did Reed go to the line?', a: 'He was fouled.', bad: ['He called a timeout.', 'It was halftime.', 'He missed a shot.'], star: 2 }
+          ] }
+      ] },
+      { id: 'lvus', title: 'アメリカの暮らしの英語', titleT: 'Everyday English III: Living in the US', credits: 3, cat: 'maj', cefr: 'B2', goals: [['Use the words for renting a home', ['lu1']], ['Use the words for banks and credit', ['lu2']], ['Ask a landlord to fix a problem politely and clearly', ['lu3'], ['c']], ['Explain how a credit score works', ['lu4'], ['c']]], units: [
+        { id: 'lu1', title: '部屋を借りる', titleT: 'Renting a home', icon: '🔑', kind: 'vocab',
+          words: [
+            ['lease', '賃貸契約', 3, '📝', 'a contract to rent a home for a set time'], ['security deposit', '敷金', 3, '💰', 'money you pay before moving in, returned if nothing is damaged'],
+            ['utilities', '光熱費', 3, '💡', 'services such as power, water and gas'], ['tenant', '借り主', 3, '🧍', 'a person who rents a home'],
+            ['sublet', '又貸しする', 2, '🔁', 'to rent your rented home to someone else for a while'], ['furnished', '家具つきの', 2, '🛋️', 'with furniture already in it'],
+            ['maintenance', '修理・管理', 3, '🔧', 'the work of keeping a building in good condition'], ['application fee', '申込料', 2, '🧾', 'money you pay when you apply to rent'],
+            ['month-to-month', '月ごとの契約', 2, '🗓️', 'a rental that goes on one month at a time, with no long contract'], ['amenities', '共用設備', 2, '🏊', 'useful extras such as a gym, pool or laundry room']
+          ],
+          sentences: [
+            { s: 'The lease is for twelve months.', m: '契約は12か月です。', blank: 'lease', opts: ['lease', 'tenant', 'deposit', 'fee'], star: 3 },
+            { s: 'Are utilities included in the rent?', m: '光熱費は家賃にふくまれますか？', blank: 'utilities', opts: ['utilities', 'amenities', 'tenants', 'leases'], star: 3 },
+            { s: 'I sent a maintenance request about the sink.', m: 'シンクの修理依頼を出しました。', blank: 'maintenance', opts: ['maintenance', 'application', 'utilities', 'lease'], star: 2 }
+          ] },
+        { id: 'lu2', title: '銀行とクレジット', titleT: 'Banks and credit', icon: '🏦', kind: 'vocab',
+          words: [
+            ['checking account', '普通預金口座（決済用）', 3, '🧾', 'a bank account for everyday payments'], ['savings account', '貯蓄口座', 3, '🐖', 'a bank account for keeping money and earning a little interest'],
+            ['credit score', '信用スコア', 3, '📈', 'a number that shows how safely you borrow and pay back'], ['overdraft', '残高不足の引き落とし', 2, '⛔', 'taking out more money than you have in your account'],
+            ['direct deposit', '給与の振り込み', 3, '⬇️', 'pay sent straight into your bank account'], ['wire transfer', '電信送金', 2, '🌐', 'a fast way to send money from one bank to another'],
+            ['routing number', '銀行番号', 2, '🔢', 'a number that shows which US bank an account is at'], ['minimum payment', '最低支払額', 3, '🪙', 'the smallest amount you must pay on a card each month'],
+            ['late fee', '延滞料', 3, '⌛', 'money you pay because you paid after the due date'], ['due date', '支払期日', 3, '📆', 'the last day to pay']
+          ],
+          sentences: [
+            { s: 'My salary comes by direct deposit.', m: '給料は口座に直接振り込まれます。', blank: 'direct', opts: ['direct', 'wire', 'late', 'minimum'], star: 3 },
+            { s: 'Paying on time helps your credit score.', m: '期日どおりに払うと信用スコアが上がります。', blank: 'credit', opts: ['credit', 'savings', 'routing', 'checking'], star: 3 },
+            { s: 'If you miss the due date, you pay a late fee.', m: '期日をすぎると延滞料がかかります。', blank: 'late', opts: ['late', 'due', 'early', 'minimum'], star: 2 }
+          ] },
+        { id: 'lu3', title: 'ヒーターがこわれた', titleT: 'Calling about a broken heater', icon: '🥶', kind: 'story',
+          lines: [
+            ['M', 'Hi Carlos, it’s Mina in 3B. Sorry to bother you, but the heater stopped working last night.'],
+            ['C', 'Oh no. Is it making any noise, or just blowing cold air?'],
+            ['M', 'Just cold air. It got down to fifty-five degrees in here.'],
+            ['C', 'That’s no good. I can have someone come by tomorrow between nine and twelve. Does that work?'],
+            ['M', 'I have work, but is it okay if they let themselves in?'],
+            ['C', 'Sure, we’ll give you a heads-up before we enter. In the meantime, I’ll drop off a space heater tonight.'],
+            ['M', 'That would be great. Thanks so much.']
+          ],
+          src: 'Original script written for Towana University (AI-assisted). The people are fictional.',
+          gloss: [['sorry to bother you', 'お手数ですが', 3, 'a polite way to start asking for help'], ['blowing', '吹き出している', 2, 'pushing air out'], ['let themselves in', '自分で鍵をあけて入る', 2, 'to open the door and go in without help'], ['a heads-up', '事前の知らせ', 3, 'a short warning before something happens'], ['in the meantime', 'それまでの間', 3, 'until something else happens'], ['space heater', '小型ヒーター', 2, 'a small heater you can carry to warm one room']],
+          qs: [
+            { q: 'What is the problem in Mina’s apartment?', a: 'The heater blows only cold air.', bad: ['The heater is too loud.', 'The door does not lock.', 'The water is cold.'], star: 3 },
+            { q: 'What will Carlos do tonight?', a: 'Bring a small heater.', bad: ['Fix the heater himself.', 'Call Mina’s work.', 'Change the lock.'], star: 3 },
+            { q: 'Why does Mina ask if the repair person can let themselves in?', a: 'She will be at work.', bad: ['She lost her key.', 'She is sick.', 'She is moving out.'], star: 2 }
+          ] },
+        { id: 'lu4', title: '信用スコアって何？', titleT: 'What is a credit score?', icon: '📊', kind: 'read',
+          text: 'In the United States, a three-digit number follows you almost everywhere: your credit score. Most scores run from 300 to 850, and a higher score tells lenders that you are likely to pay back what you borrow. Landlords may check it before they rent you an apartment, and it can change the interest rate on a car loan by several percentage points. Newcomers are often surprised to find that they have no score at all, because their history from home does not count. The main factors are simple. Paying every bill on time matters most. Using only a small part of your credit limit helps, too; many advisers suggest staying under 30 percent. A long history raises your score, so closing your oldest card can hurt. To build a score from zero, many people start with a secured card, which is backed by a deposit, and pay it off in full each month.',
+          src: 'Original text written for Towana University (AI-assisted). It explains the US system in general terms; it is not financial advice.',
+          gloss: [['three-digit', '3けたの', 2, 'with three numbers, such as 720'], ['lenders', '貸し手', 3, 'banks or companies that lend money'], ['newcomers', '新しく来た人', 3, 'people who have just arrived in a place'], ['credit limit', '利用限度額', 3, 'the most you are allowed to borrow on a card'], ['secured card', 'デポジット型カード', 2, 'a credit card backed by money you pay first'], ['in full', '全額', 3, 'all of it, not just part']],
+          qs: [
+            { q: 'What is the text mainly about?', a: 'A credit score affects much of US life, and you can build one with simple habits.', bad: ['Credit cards are dangerous for newcomers.', 'Scores from other countries count in the US.', 'Only car buyers need a credit score.'], star: 3 },
+            { q: 'Why do many newcomers have no score?', a: 'Their credit history from home does not count.', bad: ['They pay all bills late.', 'They use too many cards.', 'Scores are only for citizens.'], star: 3 },
+            { q: 'Which habit would lower a score?', a: 'Closing your oldest card', bad: ['Paying every bill on time', 'Using under 30% of your limit', 'Paying a secured card in full'], star: 3 }
+          ] }
+      ] },
+      { id: 'psy', title: '教養：くらしの心理学', titleT: 'Gen ed: Psychology of everyday life', credits: 3, cat: 'gen', area: 'society', cefr: 'B2', goals: [['Explain how habits form and change', ['py1'], ['c']], ['Explain why people put things off', ['py2'], ['c']], ['Explain why first impressions are hard to change', ['py3'], ['c']], ['Explain how people recover from stress', ['py4'], ['c']], ['Know the key words', ['py1', 'py2', 'py3', 'py4'], ['w']]], units: [
+        { id: 'py1', title: '習慣はどうできる', titleT: 'How habits form', icon: '🔁', kind: 'read',
+          text: 'Why do you check your phone the moment you wake up? Psychologists describe many habits as a loop with three parts. First comes a cue, something that triggers the behavior, like the alarm going off. Then comes the routine itself: you reach for the phone. Finally there is a reward, such as a small burst of news or messages. Repeat the loop enough times, and the behavior becomes automatic; you no longer decide to do it. This explains why willpower alone often fails. Instead of fighting the routine, it is usually easier to change the cue or the reward. If you keep your phone in another room, the cue disappears. If you want a new habit, attach it to something you already do: after I pour my coffee, I will read one page. Research suggests that new habits take weeks or even months to feel natural, so missing one day is not a disaster. What matters is getting back on track.',
+          src: 'Original text written for Towana University (AI-assisted), based on widely taught ideas in psychology.',
+          gloss: [['loop', '輪・くり返し', 2, 'a set of steps that keeps repeating'], ['behavior', '行動', 3, 'the way a person acts'], ['cue', 'きっかけ', 3, 'a signal that tells you to start doing something'], ['willpower', '意志の力', 3, 'the strength to control what you do'], ['disaster', '大失敗', 3, 'something very bad that causes a lot of trouble'], ['back on track', '元の調子にもどる', 3, 'doing the right thing again after a problem']],
+          qs: [
+            { q: 'What does the writer say about habits?', a: 'Habits run as a loop, and changing the cue or reward works better than willpower alone.', bad: ['Phones are bad for everyone.', 'Habits never change.', 'Willpower is the only way to change.'], star: 3 },
+            { q: 'In the example, what is the cue?', a: 'The alarm going off', bad: ['Reaching for the phone', 'Reading the news', 'Pouring coffee'], star: 3 },
+            { q: 'What should you do if you miss a day?', a: 'Get back on track; it is not a disaster.', bad: ['Start the habit over from week one.', 'Give up the habit.', 'Change the reward.'], star: 2 }
+          ] },
+        { id: 'py2', title: 'なぜ先のばしにする', titleT: 'Why we put things off', icon: '⏳', kind: 'read',
+          text: 'Almost everyone procrastinates sometimes, but it is not simply laziness. Many researchers now see it as a problem of managing feelings. When a task makes us feel bored, anxious or unsure, avoiding it brings quick relief. We clean the kitchen, scroll through videos, or answer easy emails instead. The relief is real, but short, and the task is still waiting, now with less time. One useful trick is to make the first step tiny: open the document and write one sentence. Starting is often the hardest part, and once we begin, the bad feeling usually shrinks. Another is to be kind to yourself. In one study, students who forgave themselves for putting off studying for one exam procrastinated less before the next one. Blaming yourself tends to add more bad feelings, which makes avoiding the task even more tempting.',
+          src: 'Original text written for Towana University (AI-assisted), based on widely reported research on procrastination.',
+          gloss: [['procrastinates', '先のばしにする', 3, 'delays doing something that should be done'], ['laziness', '怠け', 2, 'not wanting to work or make an effort'], ['relief', '安心・ほっとすること', 3, 'a good feeling when something bad stops'], ['shrinks', '小さくなる', 2, 'becomes smaller'], ['forgave', '許した', 2, 'stopped being angry at someone (past of forgive)'], ['tempting', 'ひかれる', 2, 'making you want to do something']],
+          qs: [
+            { q: 'According to the text, what is procrastination mainly about?', a: 'Avoiding bad feelings', bad: ['Being lazy', 'Having too much free time', 'Not being smart enough'], star: 3 },
+            { q: 'Why does a tiny first step help?', a: 'Starting is hard, and the bad feeling often shrinks once you begin.', bad: ['Small tasks are more fun.', 'It makes the deadline later.', 'It gives you a reward.'], star: 3 },
+            { q: 'What happened to students who forgave themselves?', a: 'They put off studying less the next time.', bad: ['They studied less.', 'They got lower grades.', 'They stopped taking exams.'], star: 3 }
+          ] },
+        { id: 'py3', title: '第一印象は消えにくい', titleT: 'Why first impressions stick', icon: '👀', kind: 'read',
+          text: 'We often form an opinion of a person within seconds, and that first impression is surprisingly hard to change. Part of the reason is the halo effect: if we notice one good quality, such as a warm smile, we tend to assume other good qualities too, like honesty or intelligence. Another reason is confirmation bias. Once we have an opinion, we pay more attention to information that supports it and quietly ignore what does not. If a new coworker arrives late on the first day, we may remember every later delay and forget the many days they were early. None of this means first impressions are always wrong. But it does mean that good decisions, in hiring or in friendship, need more than a quick feeling. Some companies now use the same set of questions for every job candidate, so that a strong first impression does not decide everything.',
+          src: 'Original text written for Towana University (AI-assisted), based on widely taught ideas in social psychology.',
+          gloss: [['first impression', '第一印象', 3, 'the opinion you form when you first meet someone'], ['halo effect', 'ハロー効果', 3, 'when one good quality makes us think a person is good in other ways'], ['hiring', '採用', 3, 'choosing and employing new workers'], ['confirmation bias', '確証バイアス', 3, 'noticing only information that supports what we already believe'], ['coworker', '同僚', 3, 'a person you work with'], ['candidate', '候補者', 3, 'a person who is trying to get a job or position']],
+          qs: [
+            { q: 'What is the writer’s main point about first impressions?', a: 'First impressions are hard to change because of mental shortcuts, so big decisions need more than a feeling.', bad: ['First impressions are always wrong.', 'People should smile more at work.', 'Companies should not hire late people.'], star: 3 },
+            { q: 'Which example shows the halo effect?', a: 'Thinking a person with a warm smile is also honest', bad: ['Remembering every time a coworker is late', 'Asking every candidate the same questions', 'Changing your mind after many days'], star: 3 },
+            { q: 'Why do some companies ask every candidate the same questions?', a: 'So a quick first impression does not decide everything', bad: ['To make interviews shorter', 'To find the friendliest person', 'Because candidates ask them to'], star: 3 }
+          ] },
+        { id: 'py4', title: 'ストレスから立ち直る力', titleT: 'Bouncing back from stress', icon: '🌿', kind: 'read',
+          text: 'Stress is not always the enemy. A little pressure before a presentation can sharpen your focus. The trouble starts when stress stays high for weeks with no recovery. Psychologists use the word resilience for the ability to bounce back, and the good news is that it is not a fixed trait. It can be built. Three things show up again and again in research. The first is connection: people who have someone to talk to recover faster. The second is the basics, which sound boring but work: sleep, movement and regular meals. The third is how we explain bad events to ourselves. Telling yourself “this is temporary, and it is only one part of my life” protects you better than “this always happens, and it ruins everything.” Resilient people still feel pain. The difference is that they do not see it as the end of the story.',
+          src: 'Original text written for Towana University (AI-assisted), based on widely taught ideas in psychology. It is not medical advice.',
+          gloss: [['sharpen', '鋭くする', 2, 'to make clearer or stronger'], ['recovery', '回復', 3, 'getting better after something bad or tiring'], ['resilience', '立ち直る力', 3, 'the ability to recover after something difficult'], ['bounce back', '立ち直る', 3, 'to return to a good state after a problem'], ['trait', '性格の特徴', 2, 'a quality that is part of who a person is'], ['temporary', '一時的な', 3, 'lasting only for a short time']],
+          qs: [
+            { q: 'What is the main message about resilience?', a: 'Resilience can be built through connection, healthy basics and how we explain bad events.', bad: ['All stress is bad for you.', 'Resilient people feel no pain.', 'Resilience is something you are born with.'], star: 3 },
+            { q: 'When does stress become a problem?', a: 'When it stays high for weeks with no recovery', bad: ['Before every presentation', 'When you have one bad day', 'When you sleep well'], star: 3 },
+            { q: 'Which thought protects you better?', a: '“This is temporary, and it is only one part of my life.”', bad: ['“This always happens to me.”', '“This ruins everything.”', '“I should never feel stress.”'], star: 3 }
+          ] }
+      ] },
     ] },
     { id: 'S5', title: '3年 秋学期', titleT: 'Junior · Fall', cefr: 'C1', extra: true, life: '英語で大学の勉強ができる', lifeT: 'study at university in English', can: '専門的な記事や議論を、英語のまま深く理解できる', canT: 'understand specialist articles and debates deeply, in English', subjects: [
       // 補講（Bridge）：編入生が飛ばした下の学年の大事なところと、「受験英語 → 使える英語」（2026-12-03 ひびき）。東アジアの学習者が弱いところ（発音・聞き取り・会話の型・速読）。どの学年でも取れる専攻選択

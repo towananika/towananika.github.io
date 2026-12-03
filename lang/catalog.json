@@ -798,6 +798,86 @@
       "weeklyQuizzes": 40,
       "finalExam": 60
      }
+    },
+    {
+     "id": "l201",
+     "code": "ENG 309",
+     "title": "Listening 201: Real-life English",
+     "credits": 3,
+     "category": "Major elective",
+     "area": null,
+     "level": "B2",
+     "status": "open",
+     "outcomes": [
+      "Follow a casual podcast between friends",
+      "Get things done on a customer service call",
+      "Catch the key facts in a voicemail",
+      "Follow fast live commentary",
+      "Know the key phrases"
+     ],
+     "lessons": [
+      "Podcast: friends talk about money",
+      "Phone call: customer service",
+      "Voicemail from the dentist",
+      "Sports radio: the last two minutes"
+     ],
+     "grading": {
+      "weeklyQuizzes": 60,
+      "finalExam": 40
+     }
+    },
+    {
+     "id": "lvus",
+     "code": "ENG 310",
+     "title": "Everyday English III: Living in the US",
+     "credits": 3,
+     "category": "Major elective",
+     "area": null,
+     "level": "B2",
+     "status": "open",
+     "outcomes": [
+      "Use the words for renting a home",
+      "Use the words for banks and credit",
+      "Ask a landlord to fix a problem politely and clearly",
+      "Explain how a credit score works"
+     ],
+     "lessons": [
+      "Renting a home",
+      "Banks and credit",
+      "Calling about a broken heater",
+      "What is a credit score?"
+     ],
+     "grading": {
+      "weeklyQuizzes": 50,
+      "finalExam": 50
+     }
+    },
+    {
+     "id": "psy",
+     "code": "GEN 311",
+     "title": "Gen ed: Psychology of everyday life",
+     "credits": 3,
+     "category": "General education",
+     "area": "Society",
+     "level": "B2",
+     "status": "open",
+     "outcomes": [
+      "Explain how habits form and change",
+      "Explain why people put things off",
+      "Explain why first impressions are hard to change",
+      "Explain how people recover from stress",
+      "Know the key words"
+     ],
+     "lessons": [
+      "How habits form",
+      "Why we put things off",
+      "Why first impressions stick",
+      "Bouncing back from stress"
+     ],
+     "grading": {
+      "weeklyQuizzes": 60,
+      "finalExam": 40
+     }
     }
    ]
   },
@@ -1716,9 +1796,9 @@
   }
  ],
  "counts": {
-  "courses": 70,
-  "open": 56,
-  "lessons": 188
+  "courses": 73,
+  "open": 59,
+  "lessons": 200
  },
  "note": "Course names, outcomes and lesson titles only. Questions and answers are not published, so that tests stay fair."
 }
