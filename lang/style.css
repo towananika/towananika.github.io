@@ -849,3 +849,19 @@ table.prof.goals td:nth-child(2) { width: 100%; }
 .admit.first > #toChart { border: 0; background: none; box-shadow: none; opacity: .6; }
 .admit.first { min-height: calc(100dvh - 40px); align-content: center; }
 @media (min-width: 960px) { .play.simple { max-width: 640px; } .play.simple .qcard { padding-top: 8vh; } .play.simple.fit .qcard { padding-top: 0; } }
+.cbeb { display: block; margin: 4px 0 8px; padding: 6px 0; border: 0; background: none; color: var(--sea); font-size: 14px; font-weight: 600; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cbeb.sure { color: var(--lamp); }
+
+/* 入学許可書 */
+.admletter .paper { gap: 10px; padding: 24px 22px; }
+.admletter .lhead { display: flex; align-items: center; gap: 12px; }
+.admletter .lhead .logo { width: 44px; height: 44px; border-radius: 11px; }
+.admletter .lhead .uni { letter-spacing: .14em; font-size: 12px; font-weight: 800; }
+.admletter .paper h1 { font-size: 28px; margin-top: 6px; }
+.admletter .paper .lead { font-size: 18px; color: var(--ink); }
+.lfacts { margin: 6px 0 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.lfacts div { display: grid; grid-template-columns: 9em 1fr; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.lfacts dt { color: var(--muted); font-size: 14px; }
+.lfacts dd { margin: 0; font-weight: 600; }
+.lfacts dd.blank { border-bottom: 1px dashed var(--muted); min-height: 1.3em; max-width: 10em; }
+.admletter .sig { margin-top: 10px; text-align: right; color: var(--muted); font-size: 14px; line-height: 1.6; }

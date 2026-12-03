@@ -125,6 +125,7 @@
   const NAMEKEY = 'towana-lang-name';
   const myName = () => { try { return localStorage.getItem(NAMEKEY) || ''; } catch (e) { return ''; } };
   const setName = n => { try { localStorage.setItem(NAMEKEY, n); } catch (e) { /* なし */ } };
+  const dLong = d => { const [y, m, x] = d.split('-').map(Number); try { return new Date(y, m - 1, x).toLocaleDateString(uiLang() === 'ja' ? 'ja-JP' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) { return d; } };
   const dShort = d => { const [y, m, x] = d.split('-').map(Number); try { return new Date(y, m - 1, x).toLocaleDateString(uiLang() === 'ja' ? 'ja-JP' : 'en-US', { month: 'short', day: 'numeric' }); } catch (e) { return d; } };
   const WD = ['日', '月', '火', '水', '木', '金', '土'];
   const level = xp => { let n = 1; while (xp >= 25 * n * (n + 1)) n++; return n; };
@@ -531,9 +532,8 @@
     const qs = weightedPick(pool, ROUND).map(it => it.kind === 'c' ? readQ(p, it) : makeQ(it));
     if (qs.length) begin({ mode: 'review', qs }); else home();
   }
-  function startFinal(id) {
-    const p = pack(), sj = infoOf(p, id).sj, all = itemsOf(p), n = Math.max(2, Math.round(12 / sj.goals.length)), qs = [];
-    const f = finOf(p, sj), term = regOf(p).term; if (!f || f.term !== term) S.fin[finKey(p, sj)] = { term, tries: 0, best: null, cap: false, first: f && f.first };
+  function finalQs(p, sj) {   // 期末の問い：学習目標ごとに同じ数ずつ
+    const all = itemsOf(p), n = Math.max(2, Math.round(12 / sj.goals.length)), qs = [];
     sj.goals.forEach(([, us, kinds], gi) => {
       const pool = all.filter(it => us.includes(it.unit) && it.kind !== 'e' && (!kinds || kinds.includes(it.kind)));
       weightedPick(pool, n).forEach(it => {
@@ -542,8 +542,15 @@
         delete q.hint; q.goal = gi; qs.push(q);
       });
     });
-    begin({ mode: 'final', sj, qs: shuffle(qs) });
+    return shuffle(qs);
   }
+  function startFinal(id) {
+    const p = pack(), sj = infoOf(p, id).sj;
+    const f = finOf(p, sj), term = regOf(p).term; if (!f || f.term !== term) S.fin[finKey(p, sj)] = { term, tries: 0, best: null, cap: false, first: f && f.first };
+    begin({ mode: 'final', sj, qs: finalQs(p, sj) });
+  }
+  // 試験で単位（Credit by Exam）：授業を受けずに期末と同じ試験。80 で単位（T・GPA に入らない）。1科目1回、ぜんぶで 15 単位まで（アメリカの大学のやり方）
+  function startCbe(id) { const p = pack(), sj = infoOf(p, id).sj; begin({ mode: 'cbe', sj, qs: finalQs(p, sj) }); }
   // 間隔をあけた復習（ライトナー方式）：正解するたびに次の復習までの日数がのびる。まちがえたら今日もう一度
   const GAP = [0, 1, 2, 4, 7, 15, 30, 60, 120];   // 30日の先も 60・120日へ（長めの間隔は遅れたテストで強い：Cepeda ほか 2008）
   const isDue = it => { const st = S.items[it.k]; return !!(st && st.last && shiftDay(st.last, GAP[Math.min(st.box, GAP.length - 1)]) <= today()); };
@@ -605,7 +612,8 @@
      申請した科目がすべて合格すると学期が終わる（「学期を終える」でも終われる。その時まだの科目は F）。
      4学期のあと：準学士（60）がそろえば取得して3年へ（アメリカの制度：出口のテストなし）。そろわなければ「2年 延長学期」で続ける。
      B2 チェック（もとの編入学テスト）はメニューから任意で。落ちたら弱い分野を表で見せ、その分野の語を復習に入れる。 */
-  const MAX_CR = 18, STD_CR = 15, FT_CR = 12, XFER_WAIT = 3;   // アメリカの制度：期限どおり 15、フルタイムの最低 12、18 まで。1単位＝自習もふくめ15時間（週1時間）（2026-12-02 ひびき）
+  const SHOW_LV = false;   // ゲームのレベル・XP・連鎖・クエストは画面に出さない（計算と記録はそのまま。2026-12-03 ひびき）
+  const MAX_CR = 18, STD_CR = 15, FT_CR = 12, XFER_WAIT = 3, ADD_DROP = 14, CBE_MAX = 15;   // 追加・取り消し期間（2週）と、試験で単位の上限（2026-12-03 ひびき：アメリカの方針どおり）   // アメリカの制度：期限どおり 15、フルタイムの最低 12、18 まで。1単位＝自習もふくめ15時間（週1時間）（2026-12-02 ひびき）
   const CATS = { req: '専攻必須', maj: '専攻選択', gen: '教養' };
   const SKILLS = { vocab: '語彙', sent: '文', read: '読む', listen: '聞く' };
   const LETTERS = [[93, 'A', 4], [90, 'A-', 3.7], [87, 'B+', 3.3], [83, 'B', 3], [80, 'B-', 2.7]];
@@ -665,10 +673,27 @@
     const avg = coursePct(p, sj) || 80;
     return LETTERS.find(x => avg >= x[0]) || LETTERS[LETTERS.length - 1];
   }
+  // 試験で単位（Credit by Exam）
+  const cbeOk = (p, id) => !!(((regOf(p).cbe || {})[id]) || {}).ok;
+  const cbeCr = p => Object.keys(regOf(p).cbe || {}).filter(id => cbeOk(p, id)).reduce((a, id) => a + (infoOf(p, id) ? infoOf(p, id).sj.credits : 0), 0);
+  function canCbe(p, sj) {
+    const r = regOf(p), st = sjState(p, sj), f = finOf(p, sj);
+    return isUni(p) && r.term > 0 && !!sj.goals && !sj.soon && ['', 'IP'].includes(st) && !(r.cbe || {})[sj.id] && !failsOf(p, sj.id) && !(f && f.tries) && cbeCr(p) + sj.credits <= CBE_MAX;
+  }
+  // 入学テストの受け直し：入学したあと1回だけ。次の日から、最初の学期の追加・取り消し期間（2週）のうち。上がれば上の学年へ、下がっても今の学年のまま
+  const yrOf = r => r.yr || (r.granted.length ? Math.max(...r.granted.map(id => yearOf(curriculum(pack()).find(l => l.id === id) || { id }))) + 1 : 1);
+  function retestState(p) {
+    const r = regOf(p);
+    if (!isUni(p) || !r.term || r.retook || Object.keys(r.closed).length) return '';
+    const s0 = ((r.dates || {})[r.term] || {}).s || r.enrolled || today();
+    if (today() > shiftDay(s0, ADD_DROP)) return '';
+    return r.placed && r.placed >= today() ? 'wait' : 'ok';
+  }
   // 科目の状態：T 認定 / C 単位 / IP 申請中 / A 単位外（受かったが申請していない）/ F / ''（まだ）
   function sjState(p, sj) {
     const r = regOf(p), x = infoOf(p, sj.id);
     if (x && r.granted.includes(x.l.id)) return 'T';
+    if (cbeOk(p, sj.id)) return 'T';
     const reg = Object.keys(r.terms).filter(k => r.terms[k].includes(sj.id)), done = subjectDone(p, sj);
     if (reg.length && done) return 'C';
     if (reg.some(k => +k === r.term && !r.closed[k])) return 'IP';
@@ -719,16 +744,16 @@
   }
   function enroll(p, year) {   // 入学：入る学年より前の学期は「入学時に認定」。3年から入る人は編入と同じ扱い
     const r = regOf(p);
-    r.term = (year - 1) * 2 + 1; r.granted = curriculum(p).filter(l => yearOf(l) < year).map(l => l.id);
+    r.term = (year - 1) * 2 + 1; r.yr = year; r.enrolled = today(); r.granted = curriculum(p).filter(l => yearOf(l) < year).map(l => l.id);
     delete r.terms[r.term]; r.xfer = year >= 3 ? { ok: today(), entry: true } : null;
     S.openLv = S.openLv || {}; S.openLv[p.id] = 'S' + r.term;
   }
-  function termReady(p) { const r = regOf(p), list = r.terms[r.term]; return !!(list && list.length && !r.closed[r.term] && list.every(id => subjectDone(p, infoOf(p, id).sj) || (r.inc || {})[id] === r.term)); }
+  function termReady(p) { const r = regOf(p), list = r.terms[r.term]; return !!(list && list.length && !r.closed[r.term] && list.every(id => subjectDone(p, infoOf(p, id).sj) || (r.inc || {})[id] === r.term || cbeOk(p, id))); }
   function closeTerm(p) {
     const r = regOf(p), n = r.term, list = r.terms[n] || [], name = tlName(p, r.tl[n] || tlCode(p));
     r.inc = r.inc || {};
     Object.keys(r.inc).forEach(id => { if (subjectDone(p, infoOf(p, id).sj)) delete r.inc[id]; else if (r.inc[id] < n) { const t0 = r.inc[id]; r.fails[t0] = (r.fails[t0] || []).concat(id); delete r.inc[id]; } });   // I の期限：次の学期の終わり
-    r.fails[n] = list.filter(id => !subjectDone(p, infoOf(p, id).sj) && r.inc[id] !== n);
+    r.fails[n] = list.filter(id => !subjectDone(p, infoOf(p, id).sj) && r.inc[id] !== n && !cbeOk(p, id));
     r.closed[n] = true; r.term = n + 1; r.deg = r.deg || {};
     const e = earned(p), aa = degOf(p, 'aa'), ba = degOf(p, 'ba'), got = [];
     if (!r.deg.aa && !(r.xfer && r.xfer.entry) && n >= aa.after && degreeMet(aa, e, p)) { r.deg.aa = today(); got.push(aa); }
@@ -829,7 +854,7 @@
       </section>`;
     document.getElementById('toChart').onclick = chart;
     document.getElementById('place').onclick = startPlace;
-    document.getElementById('year1').onclick = () => { enroll(p, 1); save(); letterScreen(); };
+    document.getElementById('year1').onclick = () => { enroll(p, 1); save(); admitLetter(); };
     window.scrollTo(0, 0);
   }
   // 受講申請のページ（#register）：おすすめ6科目が選んである。今の学期の必須はロック。18単位をこえた分は「単位外」で受けられる
@@ -913,7 +938,7 @@
         if (!plan.fixed) plan.time = '';
         r.plan = plan.days.length ? plan : null;
         r.dates = r.dates || {}; if (!r.dates[r.term]) r.dates[r.term] = dates;
-        save(); home();
+        save(); if (!r.pledge) letterScreen(); else home();
       };
       const sk = document.getElementById('skipTerm');
       if (sk) sk.onclick = () => { const c = closeTerm(p); save(); termEndScreen(c); };
@@ -1193,15 +1218,15 @@
       ? `<button class="say huge" data-say aria-label="${t('もう一度聞く')}">🔊</button>`
       : `${esc(q.prompt)}${sayHere ? ` <button class="say" data-say aria-label="${t('読み上げ')}">🔊</button>` : ''}`;
     app.innerHTML = `
-      <section class="play ${q.boss ? 'is-boss' : ''} ${q.psgU ? 'fit' : ''} ${R.mode === 'place' ? 'simple' : ''}">
+      <section class="play ${q.boss && SHOW_LV ? 'is-boss' : ''} ${q.psgU ? 'fit' : ''} ${R.mode === 'place' ? 'simple' : ''}">
         <div class="bar">
           <button class="quit" id="quit" aria-label="${t('やめる')}">✕</button>
           <div class="lamps" aria-label="${t('{0} / {1} 問目', R.i + 1, R.qs.length)}">${lamps}</div>
-          ${R.mode === 'place' ? '' : `<span class="combo ${R.combo >= 3 ? 'hot' : ''}">${R.combo >= 3 ? t('連鎖 ×{0}', mult(R.combo)) : t('{0} 連続', R.combo)}</span>`}
+          ${R.mode === 'place' || !SHOW_LV ? '' : `<span class="combo ${R.combo >= 3 ? 'hot' : ''}">${R.combo >= 3 ? t('連鎖 ×{0}', mult(R.combo)) : t('{0} 連続', R.combo)}</span>`}
         </div>
         <div class="qcard qa">
           <div class="qmain">
-          <p class="qlabel">${q.boss ? `<b>${t('灯台の問い')}</b> ${t('XP 2倍')} · ` : ''}${q.label}<span class="imp" title="${t('大事さ')}">${stars(q.it.star)}</span>${q.hint && !enOnly() ? `<button class="hintb" id="hintb" type="button">${t('ヒント')}</button>` : ''}</p>
+          <p class="qlabel">${q.boss && SHOW_LV ? `<b>${t('灯台の問い')}</b> ${t('XP 2倍')} · ` : ''}${q.label}<span class="imp" title="${t('大事さ')}">${stars(q.it.star)}</span>${q.hint && !enOnly() ? `<button class="hintb" id="hintb" type="button">${t('ヒント')}</button>` : ''}</p>
           <p class="prompt ${q.bigPrompt ? 'huge' : ''} ${q.type === 'listen' ? 'big' : ''} ${q.prompt.length > 28 ? 'long' : ''}">${promptHtml}</p>
           ${q.sub ? `<p class="sub">${esc(q.sub)}</p>` : ''}
           ${q.storyQ ? `<details class="psg"><summary>${t('会話を見る')}</summary><div class="psg-text">${passageHtml(R.story)}</div><p class="gloss" id="gloss" hidden></p></details>` : ''}
@@ -1341,7 +1366,7 @@
     sheet.className = 'sheet ' + (ok ? 'ok' : 'ng');
     sheet.innerHTML = `
       <p class="verdict">${second ? t('2回目で正解！ また出します') : ok ? (R.combo >= 5 ? t('灯りが連なる！') : t(pick(['正解！', 'いいね！', 'ともった！']))) : t('おしい。正しくは')}
-        ${ok ? `<span class="gain">+${gain} XP${fast ? ' · ' + t('はやい！') : ''}</span>` : ''}</p>
+        ${ok && SHOW_LV ? `<span class="gain">+${gain} XP${fast ? ' · ' + t('はやい！') : ''}</span>` : ''}</p>
       ${!ok ? whyLine(q, btn) : ''}
       <p class="detail">${detailOf(q)}${canSpeakNow() && q.say ? ` <button class="say small" id="sayAns" aria-label="${t('読み上げ')}">🔊</button>` : ''}</p>
       <button class="go" id="next">${R.i + 1 < R.qs.length ? t('つぎへ') : t('けっかを見る')}</button>`;
@@ -1422,6 +1447,11 @@
       fin = { ok: pct >= 80, sc, pct, left: finLeft(p0, sj), cap: f.cap, goals: R.sj.goals.map(([g], gi) => { const ix = R.qs.map((q, i) => q.goal === gi ? i : -1).filter(i => i >= 0); return [g, ix.filter(i => R.marks[i] === 'lit').length, ix.length]; }) };
     }
     if (R.mode === 'test' && star) R.level.subjects.forEach(sj => { if (sj.goals) { S.fin = S.fin || {}; const f = S.fin[finKey(p0, sj)] = S.fin[finKey(p0, sj)] || { term: regOf(p0).term, tries: 1 }; f.best = Math.max(f.best || 0, Math.round(acc * 100)); } });
+    let cbe = null;
+    if (R.mode === 'cbe') {
+      const sc = Math.round(acc * 100), r = regOf(p0); r.cbe = r.cbe || {};
+      r.cbe[R.sj.id] = { d: today(), ok: sc >= 80, sc }; cbe = { ok: sc >= 80, sc, code: infoOf(p0, R.sj.id).code };
+    }
     let placed = null, place = [], skills = null, xfer = null;
     if (R.mode === 'place') {
       const st = R.cat.st, th = R.cat.th;
@@ -1431,9 +1461,14 @@
       placed = { top: passedL[passedL.length - 1] || '', year: passedL.includes('B2') ? 3 : passedL.includes('A2') ? 2 : 1, th, se: R.cat.se };
       skills = tally(R.qs, R.marks);
       if (isUni(p0)) {
-        const o = regOf(p0);   // 受け直し：学期の記録は消して入り直す（学生証・約束・週の予定はそのまま）
-        if (o.term) S.reg[p0.id] = { term: 0, terms: {}, closed: {}, granted: [], fails: {}, tl: {}, deg: {}, student: o.student, pledge: o.pledge, plan: o.plan };
-        enroll(p0, placed.year); regOf(p0).place = skills; regOf(p0).theta = Math.round(th * 100) / 100;
+        const o = regOf(p0);
+        if (o.term) {   // 受け直し（1回だけ）：高いほうの結果を使う。上がった時だけ入り直す（学生証・約束・週の予定はそのまま）
+          const was = yrOf(o); placed.re = true; placed.was = was;
+          if (placed.year > was) { S.reg[p0.id] = { term: 0, terms: {}, closed: {}, granted: [], fails: {}, tl: {}, deg: {}, student: o.student, pledge: o.pledge, plan: o.plan, cbe: o.cbe }; enroll(p0, placed.year); regOf(p0).place = skills; regOf(p0).theta = Math.round(th * 100) / 100; }
+          else placed.year = was;
+          regOf(p0).retook = today(); regOf(p0).placed = today();
+        } else { enroll(p0, placed.year); regOf(p0).place = skills; regOf(p0).theta = Math.round(th * 100) / 100; regOf(p0).placed = today(); }
+        if (!placed.re || placed.year > placed.was) regOf(p0).top = placed.top;
       }
       R.miss = [];
     }
@@ -1453,7 +1488,7 @@
       xfer = { ok: okAll, bridge: R.bridge || 0 };
     }
     const graduated = sem && sem.life && !wasDone && semDone(sem) ? sem : null;
-    const closed = (R.mode === 'unit' || R.mode === 'test' || R.mode === 'final') && isUni(p0) && termReady(p0) ? closeTerm(p0) : null;
+    const closed = (R.mode === 'unit' || R.mode === 'test' || R.mode === 'final' || R.mode === 'cbe') && isUni(p0) && termReady(p0) ? closeTerm(p0) : null;
     const bonus = questBonus();
     save();
     const lv = level(lxpOf(S.lang)), up = lv > R.lv0;
@@ -1463,18 +1498,21 @@
       <section class="result">
         ${closed ? termEndHtml(p0, closed) : ''}
         ${graduated ? `<p class="levelup">${t('🎓 {0} 修了！ もう「{1}」レベルです', esc(graduated.cefr), esc(nm(graduated, 'life')))}</p>` : ''}
-        ${up ? `<p class="levelup">${t('レベルアップ！ Lv {0}「{1}」', lv, title(lv))}</p>` : ''}
-        <h2>${mode === 'unit' ? esc(nm(unit)) : mode === 'test' ? t('{0} 認定テスト', esc(R.level.cefr || nm(R.level))) : mode === 'place' ? t('入学テスト') : mode === 'xfer' ? t('B2 チェック（任意）') : mode === 'final' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('期末試験') : t('復習')}</h2>
+        ${up && SHOW_LV ? `<p class="levelup">${t('レベルアップ！ Lv {0}「{1}」', lv, title(lv))}</p>` : ''}
+        <h2>${mode === 'unit' ? esc(nm(unit)) : mode === 'test' ? t('{0} 認定テスト', esc(R.level.cefr || nm(R.level))) : mode === 'place' ? t('入学テスト') : mode === 'xfer' ? t('B2 チェック（任意）') : mode === 'final' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('期末試験') : mode === 'cbe' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('試験で単位') : t('復習')}</h2>
         ${fin ? `<p class="pass ${fin.ok ? 'ok' : ''}">${t('期末 {0} 点 · 科目の成績 {1}（小テスト 50% ＋ 期末 50%）', fin.sc, fin.pct)}</p>
           <p class="can">${fin.ok ? t('合格！ この科目の単位がとれました。') + (fin.cap ? ' ' + t('再試験なので成績は B- まで。') : '') : fin.left ? t('80 で合格。✗ の目標を復習してから、学期中にもう1回だけ受けられます（最高 B-）。') : t('今学期は F。後の学期にこの科目を取り直せます（2回まで）。')}</p>
           <table class="prof goals"><tbody>${fin.goals.map(([g, o, n]) => `<tr><td>${o === n ? '✓' : o / n >= 0.5 ? '△' : '✗'}</td><td>${esc(g)}</td><td>${o} / ${n}</td></tr>`).join('')}</tbody></table>` : ''}
         ${placed ? `<p class="pass ok">${placed.top ? t('{0} まで合格', esc(placed.top)) + ' · ' : ''}${t('{0}年生', placed.year)}</p>
-          <p class="can">${placed.year > 1 ? t('{0}年生から始めます。それより前の学年の単位は認定しました。', placed.year) : placed.top ? t('1年生から始めます。') : t('A1 にまだ届いていません。1年生から始めます。')}</p>
+          ${placed.re ? `<p class="can">${placed.year > placed.was ? t('上の学年へ移りました。{0}年生から始めます。', placed.year) : t('学年はそのまま（{0}年生）。受け直しは高いほうの結果を使います。', placed.year)}</p>` : ''}
+          <p class="can" ${placed.re ? 'hidden' : ''}>${placed.year > 1 ? t('{0}年生から始めます。それより前の学年の単位は認定しました。', placed.year) : placed.top ? t('1年生から始めます。') : t('A1 にまだ届いていません。1年生から始めます。')}</p>
           ${place.filter(x => x.got && x.l.life).slice(-1).map(x => `<p class="can">${t('{0} ＝「{1}」力はもうあります。', esc(x.l.cefr), esc(nm(x.l, 'life')))}</p>`).join('')}
           <div class="scale">${place.map((x, k) => `<span class="${x.got ? 'got' : ''}">${esc(x.l.cefr)}</span>`).join('')}<i style="left:${Math.max(0, Math.min(100, (placed.th + 0.5) / place.length * 100))}%"></i></div>
           <p class="small">${t('{0} 問で判定（重みつきの推定）', R.qs.length)}</p>
           <h3>${t('分野ごと')}</h3>${skillTable(skills)}
           <p class="can">${t('次は入学許可書と受講申請です。')}</p>` : ''}
+        ${cbe ? `<p class="pass ${cbe.ok ? 'ok' : ''}">${t('{0} 点', cbe.sc)}</p>
+          <p class="can">${cbe.ok ? t('合格！ {0} の単位を認定しました（T。GPA には入りません）。', esc(cbe.code)) : t('80 にとどきませんでした。この科目は授業で学びます（試験で単位は1回だけ）。')}</p>` : ''}
         ${xfer ? `<p class="pass ${xfer.ok ? 'ok' : ''}">${xfer.ok ? t('B2 に届いています！ 英語で働ける力です') : t('B2 まで、もう少し。弱い分野を復習に入れました')}</p>
           ${skillTable(skills)}
           <p class="can">${xfer.ok ? t('次は3年の受講申請です。') : t('弱い分野の語を {0} 語、復習に入れました（補強）。{1} からまた受けられます。', xfer.bridge, shiftDay(today(), XFER_WAIT))}</p>` : ''}
@@ -1482,11 +1520,11 @@
         ${mode === 'place' ? '' : `<div class="lamps big">${R.marks.map(m => `<span class="lamp ${m}"></span>`).join('')}</div>`}
         ${mode === 'unit' ? `<p class="stars">${stars(star)}</p>` : ''}
         <dl class="nums">
-          <div><dt>XP</dt><dd>+${R.xp}${bonus ? ` <small>${t('＋宝箱 {0}', bonus)}</small>` : ''}</dd></div>
+          ${SHOW_LV ? '' : '<!--'}<div><dt>XP</dt><dd>+${R.xp}${bonus ? ` <small>${t('＋宝箱 {0}', bonus)}</small>` : ''}</dd></div>
           <div><dt>${t('正解')}</dt><dd>${R.ok} / ${R.qs.length}</dd></div>
-          <div><dt>${t('最長連鎖')}</dt><dd>${R.maxCombo}</dd></div>
+          <div><dt>${t('最長連鎖')}</dt><dd>${R.maxCombo}</dd></div>${SHOW_LV ? '' : '-->'}
         </dl>
-        ${perfect ? `<p class="note">${t('全部ともった！ ボーナス +20 XP')}</p>` : ''}
+        ${perfect && SHOW_LV ? `<p class="note">${t('全部ともった！ ボーナス +20 XP')}</p>` : ''}
         ${uiLang() === 'ja' ? tipHtml() : ''}
         ${R.miss.length ? `<h3>${t('復習に入れたもの')}</h3><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul>` : ''}
         <div class="row">
@@ -1496,7 +1534,8 @@
       </section>`;
     document.getElementById('home').onclick = home;
     const lvl = R.level;
-    if (mode === 'place' && isUni(p0)) { const a = document.getElementById('again'); a.textContent = t('つぎへ'); a.onclick = letterScreen; }
+    if (mode === 'place' && isUni(p0) && placed.re) { const a = document.getElementById('again'); if (placed.year > placed.was) { a.textContent = t('受講申請へ'); a.onclick = regScreen; } else { a.textContent = t('ホームへ'); a.onclick = home; } }
+    else if (mode === 'place' && isUni(p0)) { const a = document.getElementById('again'); a.textContent = t('入学許可書を見る'); a.onclick = admitLetter; }
     else if (mode === 'place' || (mode === 'xfer' && xfer.ok)) { const a = document.getElementById('again'); a.textContent = t('受講申請へ'); a.onclick = isUni(p0) ? regScreen : home; }
     else if (closed && isUni(p0) && ['study', 'ext'].includes(phase(p0))) { const a = document.getElementById('again'); a.textContent = t('次の学期の受講申請へ'); a.onclick = regScreen; }
     else if (closed && isUni(p0) && phase(p0) === 'xfer') { const a = document.getElementById('again'); a.textContent = t('編入学テストへ'); a.onclick = home; }
@@ -1584,13 +1623,13 @@
     const lv = level(lxpOf(S.lang)), up = lv > R.lv0; if (up) sfx.up();
     app.innerHTML = `
       <section class="result">
-        ${up ? `<p class="levelup">${t('レベルアップ！ Lv {0}「{1}」', lv, title(lv))}</p>` : ''}
+        ${up && SHOW_LV ? `<p class="levelup">${t('レベルアップ！ Lv {0}「{1}」', lv, title(lv))}</p>` : ''}
         <h2>${t('60秒ラッシュ')}</h2>
         <p class="bignum">${R.score}<small>${t(' 点')}</small></p>
         <p class="note">${isBest ? t('自己ベスト更新！') : t('ベスト {0} 点', best)}</p>
         <dl class="nums">
-          <div><dt>XP</dt><dd>+${xp}${bonus ? ` <small>${t('＋宝箱 {0}', bonus)}</small>` : ''}</dd></div>
-          <div><dt>${t('最長連鎖')}</dt><dd>${R.maxCombo}</dd></div>
+          ${SHOW_LV ? `<div><dt>XP</dt><dd>+${xp}${bonus ? ` <small>${t('＋宝箱 {0}', bonus)}</small>` : ''}</dd></div>
+          <div><dt>${t('最長連鎖')}</dt><dd>${R.maxCombo}</dd></div>` : ''}
           <div><dt>${t('ミス')}</dt><dd>${R.miss}</dd></div>
         </dl>
         <div class="row"><button class="go ghost" id="home">${t('ホームへ')}</button><button class="go" id="again">${t('もう一回')}</button></div>
@@ -1700,8 +1739,9 @@
     return `<button class="mode testb final ${ok ? 'done' : ''}" data-final="${esc(sj.id)}" ${open && left && !ok ? '' : 'disabled'}><b>${ok ? '✓ ' : '📝 '}${t('期末試験')}${f && f.best != null ? ` · ${f.best}` : ''}${pct != null && f && f.best != null ? ` · ${t('成績 {0}', pct)}` : ''}</b>
       <span>${ok ? t('合格') : !open ? t('島をすべて合格すると受けられます') : left === FIN_TRIES ? t('この科目で学んだことから出題。小テスト 50% ＋ 期末 50% で 80 なら単位') : left ? t('再試験はあと1回（最高 B-）') : t('今学期の期末は終わり。後の学期に取り直せます')}</span>
       ${!ok && open && !inc && left < FIN_TRIES ? `<span class="incl" data-inc="${esc(sj.id)}">${t('特別な事情がある時は「I（未完了）」に')}</span>` : inc ? `<span class="incl">I · ${t('次の学期の終わりまでに')}</span>` : ''}
-      <span class="goalsl">${sj.goals.map(([g]) => '・' + esc(g)).join('<br>')}</span></button>`;
+      <span class="goalsl">${sj.goals.map(([g]) => '・' + esc(g)).join('<br>')}</span></button>${!open ? cbeBtn(p, sj) : ''}`;
   }
+  const cbeBtn = (p, sj) => canCbe(p, sj) ? `<button class="cbeb" data-cbe="${esc(sj.id)}">${t('もう知っている？ 試験で単位をとる（1回だけ）')}</button>` : '';
   function uniHome(p, unitCard) {
     const r = regOf(p), ph = phase(p), e = earned(p), aa = degOf(p, 'aa'), ba = degOf(p, 'ba');
     const target = r.deg && r.deg.aa || (r.xfer && r.xfer.entry) ? ba : aa, cur = r.closed[r.term] ? [] : (r.terms[r.term] || []);
@@ -1731,9 +1771,8 @@
         <summary><b>${esc(lvName(l))}</b>${semNo(l) === cs ? `<span class="goal">${t('いまの学期')}</span>` : ''}${l.goal ? `<span class="goal">${t('🎯 目標')}</span>` : l.extra ? `<span class="extra">${t('上の道')}</span>` : ''}<span class="cr">${t('{0}/{1} 単位', c[0], c[1])}</span></summary>
         ${l.life ? `<p class="life">${t('🎓 修了すると：')}<b>${esc(nm(l, 'life'))}</b></p>` : ''}
         ${l.can ? `<p class="can">${t('できること：')}${esc(nm(l, 'can'))}</p>` : ''}
-        ${xs.filter(x => !x.sj.soon).map(x => sjHead(p, x) + `<ul class="units">${x.sj.units.map(u => unitCard(u)).join('')}</ul>`).join('')}
+        ${xs.filter(x => !x.sj.soon).map(x => sjHead(p, x) + cbeBtn(p, x.sj) + `<ul class="units">${x.sj.units.map(u => unitCard(u)).join('')}</ul>`).join('')}
         ${soonLine(l.subjects.filter(sj => sj.soon))}
-        ${l.subjects.some(sj => sj.units) ? `<button class="mode testb" data-test="${esc(l.id)}"><b>${t('{0} 認定テスト', esc(l.cefr || l.id))}</b><span>${t('15問・80% で合格すると、この学期の科目を「認定」としてまとめて単位に（申請の 18 単位とは別）')}</span></button>` : ''}
       </details>`; }).join('')}</details>`;
     return h;
   }
@@ -1841,7 +1880,7 @@
         <button class="mi ${quiet() ? 'on' : ''}" data-m="quiet">🔇 ${t('今日は音なし')}${quiet() ? ' ✓' : ''}</button>
         <button class="mi ${S.slow ? 'on' : ''}" data-m="slow">🐢 ${t('ゆっくり読む')}${S.slow ? ' ✓' : ''}</button>
         ${!r.pledge ? `<button class="mi" data-m="id">🪪 ${t('学生証をもらう')}</button>` : ''}
-        ${!Object.keys(r.closed).length ? `<button class="mi" data-m="retake" id="retake">↺ ${t('入学テストを受け直す')}</button>` : ''}
+        ${retestState(p) === 'ok' ? `<button class="mi" data-m="retake" id="retake">↺ ${t('入学テストを受け直す（1回だけ）')}</button>` : retestState(p) === 'wait' ? `<button class="mi" disabled>↺ ${t('入学テストの受け直しは明日から（1回だけ）')}</button>` : ''}
         ${curSem(p) >= 4 ? `<button class="mi" data-m="b2">🎯 ${t('B2 チェック（任意）')}</button>` : ''}
         ${reg ? `<button class="mi" data-m="ics">📅 ${t('カレンダーに入れる')}</button>` : ''}
         ${reg ? `<button class="mi" data-m="end" id="endTerm">⏹ ${t('学期を終える')}</button>` : ''}
@@ -1908,7 +1947,7 @@
       if (m === 'quiet') { S.quiet = quiet() ? null : today(); save(); return home(); }
       if (m === 'slow') { S.slow = !S.slow; save(); return home(); }
       if (m === 'retake' || m === 'end') {
-        if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = m === 'end' ? t('本当に終える？ まだの科目は F') : t('受け直す？ 結果で学年が決め直しになります'); return; }
+        if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = m === 'end' ? t('本当に終える？ まだの科目は F') : t('受け直す？ 1回だけ。上がれば上の学年へ、下がっても今のまま'); return; }
         if (m === 'retake') return startPlace();
         const c = closeTerm(p); save(); return termEndScreen(c);
       }
@@ -1917,6 +1956,7 @@
     bindUni(p);
     app.querySelectorAll('[data-test]').forEach(b => b.onclick = () => startTest(b.dataset.test));
     app.querySelectorAll('[data-final]').forEach(b => b.onclick = () => startFinal(b.dataset.final));
+    app.querySelectorAll('[data-cbe]').forEach(b => b.onclick = () => { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = t('はじめる？ 1回だけ。80 で単位、とどかなければ授業で'); return; } startCbe(b.dataset.cbe); });
     app.querySelectorAll('[data-inc]').forEach(b => b.onclick = e => { e.stopPropagation(); const r = regOf(pack()); r.inc = r.inc || {}; r.inc[b.dataset.inc] = r.term; save(); home(); });
     app.querySelectorAll('details.level').forEach(d => d.addEventListener('toggle', () => { if (d.open) { S.openLv = S.openLv || {}; S.openLv[p.id] = d.dataset.lv; save(); } }));
     save();
@@ -1924,6 +1964,34 @@
   // 入学許可書：名前と、自分の言葉の約束に署名 → 学生証 → ログインのおすすめ → 受講申請（Cialdini のコミットメント・WOOP）
   const VOWKEY = 'towana-lang-vow';
   const myVow = () => { try { return JSON.parse(localStorage.getItem(VOWKEY)) || {}; } catch (e) { return {}; } };
+  // 入学許可書：入学テストのあとに渡す手紙。結果（学年・レベル）つき。→ 受講申請 → 誓約の署名 → 学生証（2026-12-03 ひびき）
+  function admitLetter() {
+    clearInterval(timer); R = null; view = 'home'; focus(true); paintHead();
+    const p = pack(), r = regOf(p), yr = yrOf(r), lvs = curriculum(p).filter(l => yearOf(l) === yr && l.cefr).map(l => l.cefr);
+    app.innerHTML = `
+      <section class="admit letter admletter">
+        <div class="paper">
+          <div class="lhead">${LOGO}<div><p class="uni">TOWANA UNIVERSITY</p><p class="small">${t('入学課')}</p></div></div>
+          <h1>${t('入学許可書')}</h1>
+          <p>${t('おめでとうございます。')}</p>
+          <p class="lead">${t('あなたを{0}の{1}年生として、入学を許可します。', esc(nm(p, 'dept')), yr)}</p>
+          <dl class="lfacts">
+            ${r.top ? `<div><dt>${t('入学テスト')}</dt><dd>${t('{0} まで合格', esc(r.top))}</dd></div>` : ''}
+            <div><dt>${t('学年')}</dt><dd>${t('{0}年生', yr)}${lvs.length ? ' · ' + esc([...new Set(lvs)].join(' → ')) : ''}</dd></div>
+            ${yr > 1 ? `<div><dt>${t('認定した単位')}</dt><dd>${t('{0} 単位ぶん', earned(p).T)}</dd></div>` : ''}
+            <div><dt>${t('入学日')}</dt><dd>${esc(dLong(r.enrolled || today()))}</dd></div>
+            <div><dt>${t('卒業予定日')}</dt><dd class="blank" aria-label="${t('空欄')}"></dd></div>
+          </dl>
+          <p class="small">${t('学期は自分のペースで進むので、卒業予定日は空けておきます。')}</p>
+          <p class="sig"><i>Lux et Nexus</i><br>${t('とわな大学 入学課')}</p>
+        </div>
+        <p class="small">${t('次は、受講申請と、学ぶ約束の署名です。')}</p>
+        <button class="go big" id="accept">${t('入学して、受講申請へ')}</button>
+      </section>`;
+    tone([523, 659, 784], 0.12);
+    document.getElementById('accept').onclick = regScreen;
+    window.scrollTo(0, 0);
+  }
   function letterScreen() {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
     const p = pack(), r = regOf(p), yr = Math.min(4, Math.ceil((r.term || 1) / 2));
@@ -1934,8 +2002,8 @@
         <section class="admit letter">
           <div class="paper">
             <p class="dept">${t('とわな大学')} · ${esc(nm(p, 'dept'))}</p>
-            <h1>${t('入学許可書')}</h1>
-            <p class="lead">${t('おめでとう！ {0}年生として入学を許可します。', yr)}</p>
+            <h1>${t('学ぶ約束')}</h1>
+            <p class="lead">${t('{0}年生として、ここでしっかり学ぶことを約束します。', yr)}</p>
             <label class="fld"><span>${t('あなたの名前')}</span><input id="nm" maxlength="30" autocomplete="name" value="${esc(myName())}"></label>
             <div class="pledgebox"><p><b>✋ Language Pledge</b> · ${t('ここでは、学ぶ言語だけを使います。')}</p>
               <label class="fld"><span>${t('わたしの約束（小さく、具体的に）')}</span><input id="vow" maxlength="80" placeholder="${t('例：平日、夜ごはんのあとに10分')}"></label>
@@ -1943,7 +2011,7 @@
             </div>
             <p class="small">${t('名前と約束はこの端末にだけ残ります。')}</p>
           </div>
-          <button class="go big" id="sign" disabled>✍ ${t('署名して入学する')}</button>
+          <button class="go big" id="sign" disabled>✍ ${t('署名する')}</button>
         </section>`;
       const nmI = document.getElementById('nm'), sg = document.getElementById('sign');
       const ok = () => { sg.disabled = !nmI.value.trim(); }; nmI.oninput = ok; ok();
@@ -1964,10 +2032,10 @@
           <p class="small">${t('入学')} ${esc(dShort(r.student.date))} · ✋ Language Pledge</p></div></div>
         ${v.vow ? `<p class="vow">“${esc(v.vow)}”</p>` : ''}
         ${inSync ? '' : `<h2 class="group">${t('記録を守る（ログイン）')}</h2>${acctHtml()}`}
-        <button class="go big" id="toReg">${t('受講申請へ')}</button>
+        <button class="go big" id="toReg">${(r.terms || {})[r.term] ? t('My Campus へ') : t('受講申請へ')}</button>
       </section>`;
     bindAcct();
-    document.getElementById('toReg').onclick = regScreen;
+    document.getElementById('toReg').onclick = (r.terms || {})[r.term] ? home : regScreen;
     window.scrollTo(0, 0);
   }
   function home() {
@@ -2002,8 +2070,8 @@
           <button class="back" id="toChart" aria-label="${t('海図へもどる')}">⚓</button>
           <span class="imark sm" style="--h:${isle.hue}" aria-hidden="true">${esc(isle.mark)}</span>
           <div class="wlv">
-            <p><b>${esc(pname(p))}</b>${p.unofficial ? `<small class="unoff">${t('非公式')}</small>` : ''} <small>Lv ${lv} ${title(lv)}</small></p>
-            <div class="xpbar"><span style="width:${Math.round((xp - a) / (b - a) * 100)}%"></span></div>
+            <p><b>${esc(pname(p))}</b>${p.unofficial ? `<small class="unoff">${t('非公式')}</small>` : ''}${SHOW_LV ? ` <small>Lv ${lv} ${title(lv)}</small>` : ''}</p>
+            ${SHOW_LV ? `<div class="xpbar"><span style="width:${Math.round((xp - a) / (b - a) * 100)}%"></span></div>` : ''}
           </div>
           ${p.levels ? `<button class="back tr-b" id="toTr">${t('成績表')}</button>` : ''}
         </div>
@@ -2012,9 +2080,9 @@
           <button class="mode ${rv.length ? 'due' : ''}" id="review" ${rv.length ? '' : 'disabled'}><b>${t('復習')}</b><span>${rv.length ? `${t('今日 {0}問', rv.length)}${rv3 ? ` · ★★★ ${rv3}` : ''}` : t('今日の分はなし')}</span></button>
           <button class="mode" id="rush"><b>${t('60秒ラッシュ')}</b><span>${t('ベスト {0} 点', S.rush[S.lang] || 0)}</span></button>
         </div>
-        <details class="quests"><summary>${t('今日のクエスト')} <span class="qdots">${QUESTS.map(x => qv[x.id] >= x.goal ? '●' : '○').join('')}</span> <span class="tag">${q.bonus ? t('宝箱 受けとり済み') : `${qdone}/3 · ${t('宝箱 +30')}`}</span></summary>
+        ${SHOW_LV ? '' : '<!--'}<details class="quests"><summary>${t('今日のクエスト')} <span class="qdots">${QUESTS.map(x => qv[x.id] >= x.goal ? '●' : '○').join('')}</span> <span class="tag">${q.bonus ? t('宝箱 受けとり済み') : `${qdone}/3 · ${t('宝箱 +30')}`}</span></summary>
           <ul>${QUESTS.map(x => { const v = Math.min(x.goal, qv[x.id]); return `<li class="${v >= x.goal ? 'ok' : ''}"><span class="chk">${v >= x.goal ? '✓' : ''}</span>${t(x.text)}<span class="cnt">${v}/${x.goal}</span></li>`; }).join('')}</ul>
-        </details>
+        </details>${SHOW_LV ? '' : '-->'}
         ${p.unofficial ? `<p class="unoff-note">${t('このコースは非公式です。自分たちで作った「規則的な英語のつづり」の実験で、実際の英語のつづりではありません。')}</p>` : ''}
         ${p.reform ? `<details class="rules"><summary>${t('{0}の決まり（同じ音はいつも同じつづり）', esc(pname(p)))}</summary><p>${esc(nm(p, 'about'))}</p>
           <table>${p.rules.map(([l, d]) => `<tr><th>${esc(l)}</th><td>${esc(d)}</td></tr>`).join('')}</table></details>` : ''}
@@ -2035,6 +2103,7 @@
     if (uni) bindUni(p);
     app.querySelectorAll('[data-test]').forEach(b => b.onclick = () => startTest(b.dataset.test));
     app.querySelectorAll('[data-final]').forEach(b => b.onclick = () => startFinal(b.dataset.final));
+    app.querySelectorAll('[data-cbe]').forEach(b => b.onclick = () => { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = t('はじめる？ 1回だけ。80 で単位、とどかなければ授業で'); return; } startCbe(b.dataset.cbe); });
     app.querySelectorAll('[data-inc]').forEach(b => b.onclick = e => { e.stopPropagation(); const r = regOf(pack()); r.inc = r.inc || {}; r.inc[b.dataset.inc] = r.term; save(); home(); });
     app.querySelectorAll('details.level').forEach(d => d.addEventListener('toggle', () => { if (d.open) { S.openLv = S.openLv || {}; S.openLv[p.id] = d.dataset.lv; save(); } }));
     document.getElementById('review').onclick = startReview;
