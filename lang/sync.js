@@ -3,8 +3,8 @@
 // クラウドに置くのは記録（XP・単位・復習の状態など）だけ。名前やメールは置かない。
 // Firestore のルール：langProgress/{uid} は本人だけが読み書きできる（lang/CLOUD.md）。
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { getAuth, deleteUser, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 // 公開してよい値（Firebase のウェブ用設定。triathlon/login/auth.js と同じ）
 const app = initializeApp({
@@ -47,7 +47,11 @@ window.langSync = {
   mailLogin: (m, p) => signInWithEmailAndPassword(auth, m, p),
   mailSignup: (m, p) => createUserWithEmailAndPassword(auth, m, p),
   mailReset: m => sendPasswordResetEmail(auth, m),
-  logout: () => signOut(auth)
+  logout: () => signOut(auth),
+  // 記録を消す（プライバシーポリシー 6）：クラウドの langProgress/{uid} を消す。送る途中の記録も止める
+  async wipe() { clearTimeout(timer); pending = null; if (state.user) await deleteDoc(doc(db, 'langProgress', state.user.uid)); },
+  // ログインのアカウントも消す（他の towananika のページと共通）。しばらく前のログインだと auth/requires-recent-login
+  async deleteAccount() { clearTimeout(timer); pending = null; if (auth.currentUser) { await deleteDoc(doc(db, 'langProgress', auth.currentUser.uid)); await deleteUser(auth.currentUser); } }
 };
 
 onAuthStateChanged(auth, async u => {

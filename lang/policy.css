@@ -17,4 +17,5 @@
 .doc a { color: var(--sea); }
 .doc nav.pol { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 30px; font-size: 14px; }
 @media (prefers-color-scheme: dark) { .doc a { color: #9cc3ee; } }
-@media (max-width: 520px) { .doc table, .doc tbody, .doc tr, .doc th, .doc td { display: block; } .doc th { padding-bottom: 0; border: 0; } }
+@media (max-width: 520px) { .doc table, .doc tbody, .doc tr, .doc th, .doc td { display: block; } .doc th { padding-bottom: 0; border: 0; white-space: normal; } }
+.doc a { overflow-wrap: anywhere; }

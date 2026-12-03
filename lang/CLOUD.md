@@ -17,3 +17,9 @@ match /langProgress/{uid} {
 ```
 
 これがないと、ログインはできても「クラウドに保存できませんでした」と出る（記録は端末には残る）。
+
+## 記録を消す（2026-12-03）
+
+- マイページ →「Your data」→「Delete my record」：この端末の `towana-lang-*` をすべて消し、ログイン中なら `langProgress/{uid}` も消す（`langSync.wipe()`）。
+- 「Delete my sign-in account」：`langProgress/{uid}` とログインのアカウント（triathlon/REEL と共通）を消す（`langSync.deleteAccount()`）。
+- 上のルールの `write` に削除もふくまれる。規約は `lang/terms/`、`lang/privacy/`（書いたことは実際に守る。データの扱いを変えたら先にここを直す）。

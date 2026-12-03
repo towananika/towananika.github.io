@@ -1050,6 +1050,7 @@
         <button class="go big" id="place">${t('入学テストを受ける')}</button>
         <button class="back" id="year1">${t('テストなしで1年生から始める')}</button>
         ${aboutBox(p)}
+        ${polLinks()}
         </div>
       </section>`;
     document.getElementById('toChart').onclick = chart;
@@ -2447,9 +2448,27 @@
   ];
   const L2 = x => uiLang() === 'ja' ? x[0] : x[1];
   const L3 = x => uiLang() === 'ja' ? x[1] : x[2];
+  // 規約へのリンク（利用規約・プライバシーポリシー・学業上の誠実さ）
+  const polLinks = () => `<p class="small pol"><a href="terms/" target="_blank" rel="noopener">${t('利用規約')}</a><a href="privacy/" target="_blank" rel="noopener">${t('プライバシーポリシー')}</a><a href="integrity/" target="_blank" rel="noopener">${t('学業上の誠実さの規定')}</a></p>`;
+  /* 記録を消す（プライバシーポリシー 6、2026-12-03 ひびき「規約を実際に守る」）。2回押して確定。ブラウザの確認ダイアログは使わない
+     この端末の towana-lang-* をすべて消し、ログイン中ならクラウドの langProgress/{uid} も消す。アカウント（他の towananika のページと共通）は別ボタン */
+  function bindData() {
+    const $ = id => document.getElementById(id), msg = s => { const e = $('delMsg'); if (e) e.textContent = s; };
+    const twice = (b, sure, f) => { if (!b) return; b.onclick = async () => { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = sure; return; } b.disabled = true; msg(''); try { await f(); } catch (e) { b.disabled = false; msg(t(e && e.code === 'auth/requires-recent-login' ? '安全のため、いったんログアウトして、もう一度ログインしてから押してください。' : '消せませんでした。通信を確かめて、もう一度お試しください。')); } }; };
+    twice($('delRec'), t('本当に消しますか？ もう一度押すと、すべての科目・単位・成績が消えます。元にはもどせません。'), async () => {
+      if (window.langSync && window.langSync.state.user) await window.langSync.wipe();
+      try { Object.keys(localStorage).filter(k => k.startsWith('towana-lang')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* なし */ }
+      location.replace(location.pathname);
+    });
+    twice($('delAcct'), t('本当に消しますか？ もう一度押すと、クラウドの記録とログインのアカウントが消えます。とわなにかの他のページのログインも消えます。'), async () => {
+      await window.langSync.deleteAccount();
+      msg(t('アカウントを消しました。この端末の記録は残っています。'));
+    });
+  }
   function myPage() {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
     const p = pack(), r = isUni(p) ? regOf(p) : {}, m = me(), langs = m.langs || [], o = m.opt || {};
+    const signedIn = !!(window.langSync && window.langSync.state.user);
     const sel = (id, list, v) => `<select id="${id}"><option value="">—</option>${list.map(([k, a, b]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${esc(uiLang() === 'ja' ? a : b)}</option>`).join('')}</select>`;
     const langList = LANGS.map(([id, , ja, en]) => [id, ja, en]);
     app.innerHTML = `
@@ -2468,6 +2487,13 @@
           ${MULTI.map(([k, lab, list]) => `<p class="small"><b>${esc(L2(lab))}</b></p><div class="chipsrow">${list.map(x => `<button class="fchip ${(o[k] || []).includes(x[0]) ? 'on' : ''}" data-mk="${k}" data-mv="${x[0]}">${esc(L3(x))}</button>`).join('')}</div>`).join('')}
           <p><button class="back" id="delOpt">${t('くわしい情報を消す')}</button></p>
         </details>
+        <details class="more mydata"><summary>${t('あなたのデータ')}</summary>
+          <p class="small">${t('記録はこの端末にあります。ログインしている時は、クラウドにも写しがあります。')}</p>
+          <p><button class="back danger" id="delRec">${t('記録を消す')}</button></p>
+          ${signedIn ? `<p><button class="back danger" id="delAcct">${t('ログインのアカウントを消す')}</button></p>` : `<p class="small">${t('クラウドの写しも消すには、先にログインしてください。')}</p>`}
+          <p class="small" id="delMsg" aria-live="polite"></p>
+        </details>
+        ${polLinks()}
       </section>`;
     const $ = id => document.getElementById(id);
     $('back').onclick = home;
@@ -2478,7 +2504,7 @@
     $('o_goal').onchange = e => setO('goal', e.target.value);
     app.querySelectorAll('[data-mk]').forEach(b => b.onclick = () => { const k = b.dataset.mk, v = b.dataset.mv, cur = (m.opt && m.opt[k]) || []; setO(k, cur.includes(v) ? cur.filter(x => x !== v) : cur.concat(v)); b.classList.toggle('on'); });
     $('delOpt').onclick = () => { delete m.opt; save(); myPage(); app.querySelector('details.more').open = true; };
-    bindAcct(); window.scrollTo(0, 0);
+    bindData(); bindAcct(); window.scrollTo(0, 0);
   }
 
 
