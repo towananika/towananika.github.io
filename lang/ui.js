@@ -220,7 +220,7 @@ Object.assign(window.LANG_UI.en, {
 Object.assign(window.LANG_UI.en, {
   '時間': 'Time', 'いつでも': 'Anytime', '時間を決める': 'Set a time', '決まった時間のほうが続く人に。カレンダーに入れられます。': 'For people who like a fixed time. You can add it to your calendar.',
   'その日のうちなら、いつでも。': 'Any time that day.', 'きっかけ（任意）': 'Cue (optional)', 'いつでもどうぞ。': 'Any time.', 'カレンダーに入れる': 'Add to calendar',
-  'マイページ': 'My page', 'ホーム': 'Home', 'コース': 'Courses', 'ほかの言語': 'Other languages', 'ホーム画面に追加': 'Add to Home Screen', '別の端末へ移す': 'Move to another device',
+  'マイページ': 'My page', 'ホーム': 'Home', 'コース': 'Courses', 'ほかの言語': 'Departments', 'ホーム画面に追加': 'Add to Home Screen', '別の端末へ移す': 'Move to another device',
   'ログインしなくても、記録をファイルに書き出して、別の端末で読み込めます。ファイルはあなたの手元にだけあります。': 'Without logging in, you can save your record as a file and load it on another device. The file stays with you.',
   '記録を書き出す': 'Save my record', '記録を読み込む': 'Load a record', 'とわなの記録のファイルではないようです。': 'This does not look like a Towana record file.',
   '{0} に書き出した記録です。': 'This record was saved on {0}.', 'この端末の記録を、このファイルで置きかえる': 'Replace the record on this device with this file',
