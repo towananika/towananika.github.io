@@ -1286,6 +1286,11 @@
     window.scrollTo(0, 0);
   }
   const catTag = sj => sj.cat ? `<span class="tag c-${sj.cat}">${t(CATS[sj.cat])}</span>` : '';
+  // 成績表の「弱いところを復習」（2026-12-04 研究の調べ：成績を見るだけでは伸びない。見たらすぐ弱いところを練習）：
+  // まちがえた回数が多く、まだ箱が低い語から
+  const weakList = () => itemsOf(pack()).filter(it => { const st = S.items[it.k]; return st && st.w > 0 && st.box < 4 && !['c', 'e'].includes(it.kind); })
+    .sort((a, b) => (stat(b).w - stat(b).box) - (stat(a).w - stat(a).box) || b.star - a.star);
+  function startWeak() { const list = weakList().slice(0, ROUND); if (list.length) begin({ mode: 'review', qs: list.map(it => makeQ(it)) }); }
   function startReview() {
     const list = reviewList().slice(0, ROUND);
     if (!list.length) return;
@@ -2229,6 +2234,7 @@
           <div><dt>${t('いま')}</dt><dd class="sm">${esc(termName(p))}</dd></div>
         </dl>
         ${skillLvHtml(p)}
+        ${weakList().length ? `<button class="go big weakb" id="weakGo">▶ ${t('弱いところを復習（{0}問）', Math.min(ROUND, weakList().length))}</button>` : ''}
         ${p.degrees.map(d => degreeHtml(p, d, e, r)).join('')}
         ${integTr(p)}
         ${profileHtml()}
@@ -2240,6 +2246,7 @@
         <p class="foot">${t('成績は島ごとの最初の1回の点の平均：A 93%〜、A- 90%〜、B+ 87%〜、B 83%〜、B- 80%〜（合格）。学期を終えた時にまだ合格していない科目は F。GPA は A=4.0 … B-=2.7、F=0。T は認定。')} ${t('期末試験がある科目は、小テスト 50% ＋ 期末 50%。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。')}</p>
       </section>`;
     document.getElementById('back').onclick = home;
+    const wg = document.getElementById('weakGo'); if (wg) wg.onclick = startWeak;
     window.scrollTo(0, 0);
   }
   // 科目の見出し：番号・分野・Honors・CEFR・状態
