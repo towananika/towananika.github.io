@@ -1953,6 +1953,7 @@
     if (up) sfx.up();
     const mode = R.mode, unit = R.unit, fsj = R.sj, iact = R.integ;
     const good = fin ? fin.ok : cbe ? cbe.ok : xfer ? xfer.ok : mode === 'unit' || mode === 'test' ? star >= 2 : acc >= PASS;
+    const nextU = mode === 'unit' && star >= 2 ? nextUnit(p0) : null;
     const resLine = mode === 'place' ? ['joy', t('Welcome to Towana! I will study with you.')]
       : graduated ? ['joy', t('You finished a whole level. I am so proud!')]
       : perfect ? ['joy', t('Perfect! Every lamp is on.')]
@@ -1982,9 +1983,9 @@
         ${xfer ? `<p class="pass ${xfer.ok ? 'ok' : ''}">${xfer.ok ? t('B2 に届いています！ 英語で働ける力です') : t('B2 まで、もう少し。弱い分野を復習に入れました')}</p>
           ${skillTable(skills)}
           <p class="can">${xfer.ok ? t('次は3年の受講申請です。') : t('弱い分野の語を {0} 語、復習に入れました（補強）。{1} からまた受けられます。', xfer.bridge, shiftDay(today(), XFER_WAIT))}</p>` : ''}
-        ${mode === 'unit' || mode === 'test' ? `<p class="pass ${star >= 2 ? 'ok' : ''}">${star >= 2 ? (mode === 'test' ? t('合格！ この段階の単位をすべて認定') : t('合格（80% 以上）')) : t('80% で合格。もう一回！')}</p>` : ''}
+        ${mode === 'test' ? `<p class="pass ${star >= 2 ? 'ok' : ''}">${star >= 2 ? t('合格！ この段階の単位をすべて認定') : t('80% で合格。もう一回！')}</p>` : ''}
+        ${mode === 'unit' ? `<p class="pass big ${star >= 2 ? 'ok' : ''}">${star >= 2 ? '✓ ' + t('合格') : t('あと少し')} · ${Math.round(R.ok / Math.max(1, R.qs.length) * 100)}%${star >= 2 ? '' : ` <small>${t('合格は 80%')}</small>`}</p>` : ''}
         ${mode === 'place' ? '' : `<div class="lamps big">${R.marks.map(m => `<span class="lamp ${m}"></span>`).join('')}</div>`}
-        ${mode === 'unit' ? `<p class="stars">${stars(star)}</p>` : ''}
         <dl class="nums">
           ${SHOW_LV ? '' : '<!--'}<div><dt>XP</dt><dd>+${R.xp}${bonus ? ` <small>${t('＋宝箱 {0}', bonus)}</small>` : ''}</dd></div>
           <div><dt>${t('正解')}</dt><dd>${R.ok} / ${R.qs.length}</dd></div>
@@ -1992,12 +1993,14 @@
         </dl>
         ${perfect && SHOW_LV ? `<p class="note">${t('全部ともった！ ボーナス +20 XP')}</p>` : ''}
         ${uiLang() === 'ja' ? tipHtml() : ''}
-        ${R.miss.length ? `<h3>${t('復習に入れたもの')}</h3><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul>` : ''}
-        ${appealHtml()}
+        ${R.miss.length ? (mode === 'unit' ? `<details class="missd"><summary>${t('復習に入れたもの')} · ${R.miss.length}</summary><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul></details>` : `<h3>${t('復習に入れたもの')}</h3><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul>`) : ''}
+        ${mode === 'unit' ? `<div class="row one"><button class="go big" id="again">${star >= 2 ? (nextU ? '▶ ' + t('次の授業へ') : t('ホームへ')) : t('もう一回')}</button></div>
+        <p class="hlink"><button class="link" id="home">${t('ホームへ')}</button></p>
+        ${appealHtml()}` : `${appealHtml()}
         <div class="row">
           <button class="go ghost" id="home">${t('ホームへ')}</button>
-          <button class="go" id="again">${mode === 'unit' || mode === 'test' ? t('もう一回') : (reviewList().length ? t('つづけて復習') : t('ホームへ'))}</button>
-        </div>
+          <button class="go" id="again">${mode === 'test' ? t('もう一回') : (reviewList().length ? t('つづけて復習') : t('ホームへ'))}</button>
+        </div>`}
       </section>`;
     document.getElementById('home').onclick = home; bindRec(); bindAppeal();
     const lvl = R.level;
@@ -2012,7 +2015,7 @@
       if (fin.ok || !fin.left) { a.textContent = t('ホームへ'); a.onclick = home; }
       else { const weakG = fin.goals.map((g, i) => g[1] < g[2] ? i : -1).filter(i => i >= 0); a.textContent = t('弱い目標を復習'); a.onclick = () => startGoalReview(fsj.id, weakG); }
     }
-    else document.getElementById('again').onclick = () => mode === 'unit' ? startUnit(unit.id) : mode === 'test' ? startTest(lvl.id) : (reviewList().length ? startReview() : home());
+    else document.getElementById('again').onclick = () => mode === 'unit' ? (star >= 2 ? (nextU ? startUnit(nextU.id) : home()) : startUnit(unit.id)) : mode === 'test' ? startTest(lvl.id) : (reviewList().length ? startReview() : home());
     R = null;
     window.scrollTo(0, 0);
   }
@@ -2485,7 +2488,8 @@
   }
   // 入学許可書：名前と、自分の言葉の約束に署名 → 学生証 → ログインのおすすめ → 受講申請（Cialdini のコミットメント・WOOP）
   const VOWKEY = 'towana-lang-vow';
-  const PLEDGE = 'I will study English a little every day. Here, I will use only English. I will not give up.';   // 書き写す約束（自分で書くより簡単。2026-12-03 ひびき）
+  const PLEDGE0 = 'I will study English a little every day. Here, I will use only English. I will not give up.';
+  const pledgeOf = p => (p && p.pledge) || PLEDGE0;   // 学科ごとの約束（2026-12-04 ひびき「教養学科なのに誓いの内容が英語学科になってる」）   // 書き写す約束（自分で書くより簡単。2026-12-03 ひびき）
   const myVow = () => { try { return JSON.parse(localStorage.getItem(VOWKEY)) || {}; } catch (e) { return {}; } };
   // 入学許可書：入学テストのあとに渡す手紙。結果（学年・レベル）つき。→ 受講申請 → 誓約の署名 → 学生証（2026-12-03 ひびき）
   /* 2タップで最初の授業へ（2026-12-04 ひびき「UIをよりシンプルに、スタートしやすく」→「2タップで最初の授業へ」）：
@@ -2547,7 +2551,7 @@
             <p class="lead">${t('{0}年生として、ここでしっかり学ぶことを約束します。', yr)}</p>
             <label class="fld"><span>${t('あなたの名前')}</span><input id="nm" maxlength="30" autocomplete="name" value="${esc(myName())}"></label>
             <div class="pledgebox"><p><b>✋ Language Pledge</b></p>
-              <p class="ptext" id="ptext">${esc(PLEDGE)}</p>
+              <p class="ptext" id="ptext">${esc(pledgeOf(pack()))}</p>
               <label class="fld"><span>${t('上の約束を、そのまま書き写してください')}</span><textarea id="vow" rows="3" autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea></label>
               <p class="small pmatch" id="pmatch" aria-live="polite"></p>
             </div>
@@ -2557,10 +2561,10 @@
         </section>`;
       const nmI = document.getElementById('nm'), vI = document.getElementById('vow'), sg = document.getElementById('sign'), pm = document.getElementById('pmatch');
       let same = false; const ok = () => { sg.disabled = !nmI.value.trim() || !same; };
-      copyCheck(vI, pm, PLEDGE, v => { same = v; ok(); }); nmI.oninput = ok;
+      copyCheck(vI, pm, pledgeOf(pack()), v => { same = v; ok(); }); nmI.oninput = ok;
       sg.onclick = () => {
         setName(nmI.value.trim());
-        try { localStorage.setItem(VOWKEY, JSON.stringify({ vow: PLEDGE, woop: '' })); } catch (e) { /* なし */ }
+        try { localStorage.setItem(VOWKEY, JSON.stringify({ vow: pledgeOf(pack()), woop: '' })); } catch (e) { /* なし */ }
         r.pledge = today(); save(); tone([523, 659, 784], 0.12); letterScreen();
       };
       window.scrollTo(0, 0); return;
