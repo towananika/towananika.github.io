@@ -899,7 +899,7 @@
     if (p._sj) return p._sj;
     const out = [];
     // 番号は英語レベルで（2026-12-03 ひびき「学年より英語レベルで分ける」）：100番台＝A1・A2、200＝B1、300＝B2、400＝C1 以上。同じ帯の中は順に
-    const band = { A1: 100, A2: 100, B1: 200, B2: 300 }, seen = {};
+    const band = { A1: 100, A2: 100, B1: 200, 'B1+': 200, B2: 300, 'B2+': 300 }, seen = {};   // 6段階（2026-12-04 ひびき）：B1+・B2+ は同じ帯
     curriculum(p).forEach(l => l.subjects.forEach(sj => {
       const lv = sj.cefr || l.cefr || 'C1', b = band[lv] || 400; if (!sj.code) seen[b] = (seen[b] || 0) + 1;   // 自分の番号がある科目（第二外国語・バラエティ）は、ほかの番号をずらさない
       out.push({ sj, l, lv, code: sj.code || ((sj.cat === 'gen' ? 'GEN ' : 'ENG ') + (b + seen[b]) + (sj.hard ? 'H' : '')) });   // 第二外国語は SPA 101 など自分の番号
@@ -907,7 +907,9 @@
     return (p._sj = out);
   }
   const infoOf = (p, id) => sjInfo(p).find(x => x.sj.id === id);
-  const LVS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  const LVS = ['A1', 'A2', 'B1', 'B1+', 'B2', 'B2+', 'C1', 'C2'];
+  // 各レベルでできること（CEFR を短く。data の cando）
+  const candoHtml = (p, v, head) => { const c = (p.cando || {})[v]; return c ? `<div class="cando">${head ? `<b>${head}</b>` : ''}<ul>${c.map(([ja, en]) => `<li>${esc(uiLang() === 'ja' ? ja : en)}</li>`).join('')}</ul></div>` : ''; };
   function regOf(p) {
     S.reg = S.reg || {};
     let r = S.reg[p.id];
@@ -925,10 +927,13 @@
   function phase(p) {
     const r = regOf(p); if (!r.term) return 'new';
     const d = r.deg || {}; if (d.ba) return 'grad';
-    if (r.term > 4 && !d.aa && !(r.xfer && r.xfer.entry)) return 'ext';   // アメリカの制度：準学士がそろえば3年へ（出口のテストなし。B2 チェックはメニューから任意で）
+    if (stageNo(r) > 4 && !d.aa && !(r.xfer && r.xfer.entry)) return 'ext';   // アメリカの制度：準学士がそろえば3年へ（出口のテストなし。B2 チェックはメニューから任意で）
     return 'study';
   }
-  const curSem = p => phase(p) === 'ext' ? 4 : Math.min(regOf(p).term || 1, 8);
+  /* やり直し（2026-12-04 ひびき「目指すのは4年で B2。ちょっと難しかったら、もうちょっとやり直し勉強してもいい雰囲気・仕組みを」）：
+     学期の終わりに「同じレベルをもう1学期」を選べる。r.rep＝やり直した学期の数。学期の数（r.term）は進むが、学ぶ段階は r.term − r.rep */
+  const stageNo = r => Math.max(1, (r.term || 1) - (r.rep || 0));
+  const curSem = p => phase(p) === 'ext' ? 4 : Math.min(stageNo(regOf(p)), 8);
   /* 週のテーマ（2026-12-02 ひびき「つながったカリキュラム」）：学期の科目が同じテーマと語を共有する。level.weeks [{ theme, icon, units }]。
      いまのテーマ＝申請した科目の島がまだ残っている最初のテーマ（カレンダーではなく進み具合で） */
   const lvNow = p => curriculum(p).find(l => semNo(l) === curSem(p));
@@ -1020,7 +1025,7 @@
      いまの学期にもう申請している人は、そのまま続けられる（外すこともできる） */
   const wordOnlyThin = (p, sj) => /^en/.test(p.tts || '') && !sj.tts && (sj.units || []).length && sj.units.every(u => u.kind === 'vocab') && sj.units.some(u => u.words.some(w => !hasExs(w[0])));
   /* C1 の科目は、B2 の必修がそろってから（2026-12-04 ひびき「すべてのC1を受講した学生からはずす。B2にかえる」）。B2 は語・読む・聞く・文法の土台 */
-  const b2Done = p => sjInfo(p).filter(x => x.lv === 'B2' && x.sj.cat === 'req' && !x.sj.soon && !wordOnlyThin(p, x.sj)).every(x => ['T', 'C'].includes(sjState(p, x.sj)));
+  const b2Done = p => sjInfo(p).filter(x => (x.lv === 'B2' || x.lv === 'B2+') && x.sj.cat === 'req' && !x.sj.soon && !wordOnlyThin(p, x.sj)).every(x => ['T', 'C'].includes(sjState(p, x.sj)));
   const c1Locked = (p, x) => ['C1', 'C2'].includes(x.lv) && !p.noPlace && !b2Done(p);
   function regChoices(p) { const r = regOf(p), now = r.terms[r.term] || []; return sjInfo(p).filter(x => !x.sj.soon && x.sj.units && !(wordOnlyThin(p, x.sj) && !now.includes(x.sj.id)) && !(c1Locked(p, x) && !now.includes(x.sj.id)) && !['T', 'C', 'A'].includes(sjState(p, x.sj)) && failsOf(p, x.sj.id) <= RETAKES); }
   /* いま C1 の科目を取っている学生：一度だけ、C1 を外して B2 の科目にかえる。3年から入った人の B2 の認定も外す（進みの記録は消さない。あとで C1 を取る時にそのまま使える） */
@@ -1046,7 +1051,7 @@
   const goalFit = sj => { const g = S.apt && S.apt.goal, n = String(sj.titleT || sj.title || ''); if (!g || sj.cat === 'req') return 0;
     return g === 'speak' ? (/Speak|Talk|Listen|Convers|Pronun|Sound/i.test(n) ? 6 : 0) : (/Read|Writ|Liter|Listen|Book/i.test(n) ? 6 : 0); };
   function recommend(p) {
-    const r = regOf(p), cur = curSem(p), weak = weakOf(r.place), b2first = !p.noPlace && cur >= 4 && !b2Done(p);
+    const r = regOf(p), cur = curSem(p), weak = weakOf(r.place), b2first = !p.noPlace && cur >= 5 && !b2Done(p);
     const score = x => {
       const d = semNo(x.l) - cur;
       return (x.sj.cat === 'req' ? 100 : 50) + (x.sj.core ? 10 : 0) - (d === 0 ? 0 : d < 0 ? 10 * -d - 5 : 60 * d) + (sjState(p, x.sj) === 'F' ? 20 : 0) + (weak.includes(skillOfSj(x.sj)) ? 8 : 0) + goalFit(x.sj) - (x.sj.xl ? 500 : 0) + (b2first && x.lv === 'B2' ? 40 : 0);   // C1 の前に B2：3年でも B2 の科目を先に
@@ -1141,7 +1146,7 @@
     r.qs.push(q); begin(r);
   }
   function startXfer() {
-    const p = pack(), ids = new Set(curriculum(p).filter(l => l.cefr === 'B1' || l.cefr === 'B2').flatMap(l => l.subjects.flatMap(sj => (sj.units || []).map(u => u.id))));
+    const p = pack(), ids = new Set(curriculum(p).filter(l => /^B[12]\+?$/.test(l.cefr || '')).flatMap(l => l.subjects.flatMap(sj => (sj.units || []).map(u => u.id))));
     const qs = examQs(p, itemsOf(p).filter(it => ids.has(it.unit)), [['vocab', 6], ['sent', 4], ['read', 4], ['listen', 4]]);
     begin({ mode: 'xfer', qs: shuffle(qs) });
   }
@@ -1154,7 +1159,7 @@
         <button class="back" id="toChart" aria-label="${t('海図へもどる')}">⚓</button>
         <div class="ad-l">
         <p class="dept">${t('とわなアカデミー')} · ${esc(nm(p, 'dept'))}</p>
-        <h1>${p.noPlace ? esc(nm(p, 'promise')) : t('2年で、ゼロから B2 へ。')}</h1>
+        <h1>${p.noPlace ? esc(nm(p, 'promise')) : t('4年で、ゼロから B2 へ。')}</h1>
         </div>
         <div class="ad-r">
         ${p.noPlace ? `<p class="lead">${t('Courses are taught in clear English (about B1).')}</p>` : `<p class="lead">${t('Tap start. Your first class begins right away.')}</p>`}
@@ -1280,7 +1285,14 @@
   function termEndScreen(c) {
     const p = pack();
     const next = ['study', 'ext'].includes(phase(p));
-    app.innerHTML = `<section class="result">${termEndHtml(p, c)}<div class="row"><button class="go ghost" id="home">${t('ホームへ')}</button>${next ? `<button class="go" id="again">${t('次の学期の受講申請へ')}</button>` : ''}</div></section>`;
+    const r = regOf(p), redone = r.redo && r.redo[r.term], was = curriculum(p).find(l => redone ? l.id === redone : semNo(l) === Math.min(stageNo(r), 9) - 1);
+    const canRedo = next && was && semNo(was) <= 6 && was.cefr;   // 英語の6段階（A1〜B2+）だけ
+    const redoHtml = !canRedo ? '' : redone ? `<div class="redo on"><p>${t('OK！ 次の学期も {0} です。2回目は、きっと楽に感じます。', esc(was.cefr))}</p><button class="linkb" id="redo">${t('やっぱり次のレベルへ進む')}</button></div>`
+      : `<div class="redo"><p>${t('むずかしかった？ 同じレベルをもう1学期やってもいいです。単位と記録はそのまま。')}</p><button class="go ghost" id="redo">${t('{0} をもう1学期やる', esc(was.cefr))}</button></div>`;
+    app.innerHTML = `<section class="result">${termEndHtml(p, c)}${redoHtml}<div class="row"><button class="go ghost" id="home">${t('ホームへ')}</button>${next ? `<button class="go" id="again">${t('次の学期の受講申請へ')}</button>` : ''}</div></section>`;
+    if (canRedo) document.getElementById('redo').onclick = () => { r.redo = r.redo || {};
+      if (redone) { r.rep = Math.max(0, (r.rep || 0) - 1); delete r.redo[r.term]; } else { r.rep = (r.rep || 0) + 1; r.redo[r.term] = was.id; }
+      S.openLv = S.openLv || {}; S.openLv[p.id] = 'S' + curSem(p); save(); termEndScreen(c); };
     document.getElementById('home').onclick = home;
     if (next) document.getElementById('again').onclick = regScreen;
     window.scrollTo(0, 0);
@@ -2020,7 +2032,7 @@
       if (okAll) r.xfer = { ok: today(), tries, skills };
       else {
         r.xfer = { last: today(), tries, skills };
-        const weak = weakOf(skills), ids = new Set(curriculum(p0).filter(l => l.cefr === 'B1' || l.cefr === 'B2').flatMap(l => l.subjects.flatMap(sj => (sj.units || []).map(u => u.id))));
+        const weak = weakOf(skills), ids = new Set(curriculum(p0).filter(l => /^B[12]\+?$/.test(l.cefr || '')).flatMap(l => l.subjects.flatMap(sj => (sj.units || []).map(u => u.id))));
         const kindOf = { vocab: 'w', listen: 'w', sent: 's', read: 'w' };
         const bridge = [...new Set(weak.map(k => kindOf[k]))].flatMap(kd => itemsOf(p0).filter(it => ids.has(it.unit) && it.kind === kd).sort((a, b) => b.star - a.star).slice(0, 8));
         bridge.forEach(it => { S.items[it.k] = Object.assign({ r: 0, w: 0 }, S.items[it.k], { box: 0, last: today() }); });
@@ -2057,6 +2069,7 @@
           ${placed.re ? `<p class="can">${placed.year > placed.was ? t('上の学年へ移りました。{0}年生から始めます。', placed.year) : t('学年はそのまま（{0}年生）。受け直しは高いほうの結果を使います。', placed.year)}</p>` : ''}
           <p class="can" ${placed.re ? 'hidden' : ''}>${placed.year > 1 ? t('{0}年生から始めます。それより前の学年の単位は認定しました。', placed.year) : placed.top ? t('1年生から始めます。') : t('A1 にまだ届いていません。1年生から始めます。')}</p>
           ${placed.top && !placed.re ? `<p class="small">${t('合格したレベルから始めます。まずここでの学び方に慣れて、「自分はできる」という自信をつけてから、少しずつ上へ進みましょう。')}</p>` : ''}
+          ${placed.top ? candoHtml(p0, placed.top, t('{0} でできること', esc(placed.top))) : ''}
           ${place.filter(x => x.got && x.l.life).slice(-1).map(x => `<p class="can">${t('{0} ＝「{1}」力はもうあります。', esc(x.l.cefr), esc(nm(x.l, 'life')))}</p>`).join('')}
           <div class="scale">${place.map((x, k) => `<span class="${x.got ? 'got' : ''}">${esc(x.l.cefr)}</span>`).join('')}<i style="left:${Math.max(0, Math.min(100, (placed.th + 0.5) / place.length * 100))}%"></i></div>
           <p class="small">${t('{0} 問で判定（重みつきの推定）', R.qs.length)}</p>
@@ -2343,6 +2356,7 @@
         <summary><b>${t('レベル {0}', esc(v))}</b>${here ? `<span class="goal">${t('いまのレベル')}</span>` : ''}${tot ? `<span class="cr">${t('{0}/{1} 単位', got, tot)}</span>` : ''}</summary>
         ${l0.life ? `<p class="life">${t('🎓 修了すると：')}<b>${esc(nm(l0, 'life'))}</b></p>` : ''}
         ${l0.can ? `<p class="can">${t('できること：')}${esc(nm(l0, 'can'))}</p>` : ''}
+        ${candoHtml(p, v, t('{0} でできること', esc(v)))}
         ${xs.filter(x => !x.sj.soon).map(x => sjHead(p, x) + cbeBtn(p, x.sj) + `<ul class="units">${x.sj.units.map(u => unitCard(u)).join('')}</ul>`).join('')}
         ${soonLine(xs.filter(x => x.sj.soon).map(x => x.sj))}
       </details>`; }).join('')}</details>` + fieldMap(p);

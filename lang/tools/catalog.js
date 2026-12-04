@@ -9,7 +9,7 @@ const P = window.LANG_PACKS.en;
 const URL = 'https://towananika.github.io/lang/';
 
 // 番号は app.js の sjInfo と同じ決め方（100番台＝A1・A2、200＝B1、300＝B2、400＝C1 以上。教養は GEN）
-const band = { A1: 100, A2: 100, B1: 200, B2: 300 }, seen = {};
+const band = { A1: 100, A2: 100, B1: 200, 'B1+': 200, B2: 300, 'B2+': 300 }, seen = {};
 const CAT = { req: 'Major requirement', maj: 'Major elective', gen: 'General education', min: 'Minor' };
 const AREA = { arts: 'Arts', society: 'Society', science: 'Science', culture: 'Culture', language: 'World languages' };
 function grading(sj) {   // app.js の gradingOf と同じ
