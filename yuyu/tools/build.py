@@ -419,7 +419,7 @@ _hub = head("管理", "管理者だけが使うページ。") + GATE + """<div i
 <p style="margin-top:40px"><a href="../ja/">← YUYU にもどる</a></p>
 """
 ADMIN_JS = ('<script src="{up}posts.js?v=7"></script>\n<script src="{up}posts-data.js?v=' + DATA_V + '"></script>\n'
-            '<script type="module" src="{up}admin.js?v=26"></script>\n')
+            '<script type="module" src="{up}admin.js?v=27"></script>\n')
 page("ja-admin", "admin/", "管理 · YUYU KANNONDO", "YUYU KANNONDO の管理ページ（管理者だけ）。", _hub, crumb="管理",
      extra=ADMIN_JS.format(up=""), switch=False)
 
@@ -459,7 +459,8 @@ _acc = "\n".join(
   (f'<details><summary>プロフィール文</summary>{bio}</details>' if bio else '') + '</section>'
   for n, h, st, links, memo, bio in _sns)
 _posts = head("投稿管理", "") + GATE + """<div id="admin-body" hidden>
-""" + MODE + """  <h2 id="days"><span id="posts-head">投稿</span></h2>
+""" + MODE + """  <div id="unsaved" class="unsaved" role="status" hidden></div>
+  <h2 id="days"><span id="posts-head">投稿</span></h2>
   <p class="progress" id="posts-count"></p>
   <div id="posts" class="posts"></div>
   <details class="more-info md-box">
