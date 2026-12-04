@@ -1,7 +1,7 @@
 // 投資家の声のデータ（AI用。人は investors.html と investor.html?id=… で見る）
 // 更新：数字・出典は手で直す。updated を変える。
-// 重み（0〜100）＝ 3つの平均：確かめられる（v 0〜2 → 0・50・100）、当たった記録（0〜100、下の record から計算）、お金をかけている（k 0〜2 → 0・50・100）。有名さは入れない。
-// 当たった記録＝ 100 ×（使えるものの平均：calls の当たり率［✓=1・△=0.5・✗=0、「未定」は数えない］、fund.score［上回る=1・同じくらい=0.5・下回る=0］）を四捨五入。
+// 重み（0.0〜10.0、10点満点・小数第1位まで）＝ 3つの平均：確かめられる（v 0〜2 → 0・5・10）、当たった記録（0〜10、下の record から計算）、お金をかけている（k 0〜2 → 0・5・10）。有名さは入れない。
+// 当たった記録＝ 10 ×（使えるものの平均：calls の当たり率［✓=1・△=0.5・✗=0、「未定」は数えない］、fund.score［上回る=1・同じくらい=0.5・下回る=0］）を小数第1位で四捨五入。
 //   own: true ＝自分の持ち株を自分で宣伝した予想。お金と発言で自分でも値を動かせるので、✓でも0.5。
 //   selfPicked: true ＝本人が選んだ記録だけ。外れが抜けている可能性があるので、当たり率は0.5まで。
 // stance: up 攻め / mid 中間 / down 守り。src は [表示名, URL]。
@@ -139,24 +139,24 @@ window.INVESTORS = [
     now: "立場：守り寄りの中間。買い＝全世界株の指数・米国の短期国債・金。へらす＝半導体・大きなIT株。ショートしない。1年で −20%以上：25%。10年で勝つ：85%。1年後：強気8,200・ふつう7,700・弱気6,200。「暴落の時に買い増す余力を残す」",
     nowSrc: [["12/4 に同じ質問をした答え", ""]], fund: null, calls: [], note: "当たった記録はまだない。" }
 ];
-// 国・機関：同じ3つの平均。行動（金利・お金の量・国の支出）＝確かめられる100・効き目の記録70（株に効く研究はあるが、時期と大きさはぶれる）・本人のお金100 → 90。予想（IMF）＝確かめられる100・当たった記録3（153回中5回）・お金0 → 34。wind は株にとっての向き。予想は特別な加点なし（研究で当たりにくい）。
+// 国・機関：同じ3つの平均。行動（金利・お金の量・国の支出）＝確かめられる10・効き目の記録7（株に効く研究はあるが、時期と大きさはぶれる）・本人のお金10 → 9.0。予想（IMF）＝確かめられる10・当たった記録0.3（153回中5回）・お金0 → 3.4。wind は株にとっての向き。予想は特別な加点なし（研究で当たりにくい）。
 window.INSTITUTIONS = [
-  { id: "rate", name: "金利（FRB）", kind: "行動", weight: 90, wind: "向かい風",
+  { id: "rate", name: "金利（FRB）", kind: "行動", weight: 9, wind: "向かい風",
     one: "9月に利上げ 3.75〜4.00%。もっと上げたい人も",
     now: "9/16 に 0.25% 利上げして 3.75〜4.00%。10/28 は据え置き（10対2。反対の2人はもっと上げたい）。次は12/9。金利が上がると、預金や債券の取り分が増えるので、株の値打ちは下がりやすい。",
     nowSrc: [["FRB 10/28", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm"], ["FRB 9/16", "https://federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm"]],
     why: "金利を決めるのは本人なので、決めたことは市場を直接動かす。" },
-  { id: "money", name: "お金の量（M2・FRBの買い）", kind: "行動", weight: 90, wind: "追い風",
+  { id: "money", name: "お金の量（M2・FRBの買い）", kind: "行動", weight: 9, wind: "追い風",
     one: "世の中のお金 前年比 +5.9%。FRBは国債を毎月買う",
     now: "M2（現金と預金の量）は10月に前年比 +5.9%（2022年半ばからいちばん速い増え方）。FRBは2025年11月にお金を吸い上げるのをやめ、12月から短期国債を毎月買っている（はじめ月約400億ドル、夏には月100億ドル＋満期分）。お金が増えると、株などの値段を押し上げやすい。",
     nowSrc: [["FRED（M2SL）", "https://fred.stlouisfed.org/series/M2SL"], ["ニューヨーク連銀", "https://tellerwindow.newyorkfed.org/2026/03/31/the-implementation-of-reserve-management-purchases-to-maintain-ample-reserves/"], ["Bloomberg Law 7月", "https://news.bloomberglaw.com/banking-law/fed-maintains-reserve-management-purchases-at-10-billion"]],
     why: "お金を刷る・吸うのは中央銀行の行動なので、予想ではなく事実。" },
-  { id: "fiscal", name: "国の支出（赤字・支援金）", kind: "行動", weight: 90, wind: "追い風",
+  { id: "fiscal", name: "国の支出（赤字・支援金）", kind: "行動", weight: 9, wind: "追い風",
     one: "2026年度の赤字 約2兆ドル。国がお金を配る形",
     now: "米国の2026年度（〜9月）の赤字は約2兆ドル（議会予算局の7月の見通し 2.1兆ドル）。関税の収入が最高裁の判断で約2,500億ドル減った。国が借りて使うお金は、会社の売上や家計に回るので、短い目では株の追い風。長い目では借金が積み上がる（ダリオの心配）。",
     nowSrc: [["CBO 2026/8", "https://www.cbo.gov/publication/61983"], ["Tax Foundation", "https://taxfoundation.org/blog/cbo-baseline-deficits-tariff-revenue/"], ["Fortune 2026/8", "https://fortune.com/2026/08/10/how-big-deficit-national-debt-tariffs-cbo/"]],
     why: "使うと決めたお金は事実。ただ、借金がいつ問題になるかは予想しにくい。" },
-  { id: "imf", name: "IMF の予想", kind: "予想", weight: 34, wind: "—",
+  { id: "imf", name: "IMF の予想", kind: "予想", weight: 3.4, wind: "—",
     one: "世界の成長 3.1%。AIが空振りなら米国株 −20%",
     now: "10月の見通し：2026年の世界の成長 3.1%（7月の3.0%から上げ）、2027年 3.4%。AIの生産性が出なければ、米国株は約 −20%、2028年に世界の生産は1.1%下にずれる、という場面も示した。",
     nowSrc: [["Gleaner（AP）10/16", "https://jamaica-gleaner.com/article/business/20261016/imf-raises-its-forecast-world-growth-year-warns-risks-ai-boom-and-debt"], ["Wealth Professional", "https://www.wealthprofessional.ca/investments/equity-markets/imf-scenario-puts-us-equities-20-lower-if-ai-gains-stall/393774"]],
@@ -171,7 +171,9 @@ window.invRecord = function (p) {
   if (p.fund && typeof p.fund.score === "number") parts.push(p.fund.score);
   if (!parts.length) return { r: 0, rate: null, n: 0 };
   var avg = parts.reduce(function (a, b) { return a + b; }, 0) / parts.length;
-  return { r: Math.round(100 * avg), rate: n ? hit / n : null, n: n };
+  return { r: Math.round(100 * avg) / 10, rate: n ? hit / n : null, n: n };
 };
-window.invParts = function (p) { return [p.v * 50, window.invRecord(p).r, p.k * 50]; };
-window.invWeight = function (p) { var a = window.invParts(p); return Math.round((a[0] + a[1] + a[2]) / 3); };
+window.invParts = function (p) { return [p.v * 5, window.invRecord(p).r, p.k * 5]; };
+window.invWeight = function (p) { var a = window.invParts(p); return Math.round((a[0] + a[1] + a[2]) / 3 * 10) / 10; };
+// 表示は小数第1位まで（例 8.9・10.0・0.0）
+window.invFmt = function (x) { return Number(x).toFixed(1); };

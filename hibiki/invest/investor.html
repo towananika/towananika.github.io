@@ -116,7 +116,7 @@
   document.getElementById("upd").textContent = "データ：" + INV_UPDATED + " に調べたもの。投資の助言の資格は持っていない（自分用のまとめ）。";
   if (q) {
     document.getElementById("nm").textContent = q.name; document.title = q.name + " — とわなにか";
-    document.getElementById("who").textContent = q.kind + "（重み " + q.weight + " / 100）" + (q.wind !== "—" ? "・株には" + q.wind : "");
+    document.getElementById("who").textContent = q.kind + "（重み " + invFmt(q.weight) + " / 10）" + (q.wind !== "—" ? "・株には" + q.wind : "");
     h += '<div class="card"><h2>いま</h2><p style="margin:0;font-size:14px">' + q.now + '</p><p class="src2">根拠：' + src(q.nowSrc) + '</p></div>';
     h += '<div class="card"><h2>重みの理由</h2><p style="margin:0;font-size:14px">' + q.why + '</p>' + (q.id === "imf" ? '<p class="src2">根拠：<a href="' + INV_STUDY[1] + '">' + INV_STUDY[0] + '</a></p>' : '') + '</div>';
     out.innerHTML = h; return;
@@ -125,8 +125,8 @@
   var rec = invRecord(p), w = invWeight(p), pa = invParts(p);
   document.getElementById("nm").textContent = p.name; document.title = p.name + " — とわなにか";
   document.getElementById("who").textContent = p.who + "・いまは" + TAG[p.stance];
-  h += '<div class="card"><div class="total"><b>' + w + '</b><small>/ 100 の重み（3つの平均）</small></div><div class="meter">' +
-    '<div><b>' + pa[0] + '</b><small>確かめられる</small></div><div><b>' + pa[1] + '</b><small>当たった記録</small></div><div><b>' + pa[2] + '</b><small>お金をかけている</small></div></div>' +
+  h += '<div class="card"><div class="total"><b>' + invFmt(w) + '</b><small>/ 10 の重み（3つの平均）</small></div><div class="meter">' +
+    '<div><b>' + invFmt(pa[0]) + '</b><small>確かめられる</small></div><div><b>' + invFmt(pa[1]) + '</b><small>当たった記録</small></div><div><b>' + invFmt(pa[2]) + '</b><small>お金をかけている</small></div></div>' +
     '<p class="note">' + p.vWhy + '・' + p.kWhy + '。' + (rec.n ? '過去の予想 ' + rec.n + ' 件の当たり率 ' + Math.round(rec.rate * 100) + '%' + (p.selfPicked ? '（本人が選んだ記録なので半分まで）' : '') + '。' : '数えられる過去の予想はまだない。') + '</p></div>';
   h += '<div class="card"><h2>いま（2026年）</h2><p style="margin:0;font-size:14px">' + p.now + '</p><p class="src2">根拠：' + src(p.nowSrc) + '</p></div>';
   if (p.fund) h += '<div class="card"><h2>ファンドの長い成績</h2><div class="fund"><b>' + p.fund.ret + '</b><span>くらべる相手：' + p.fund.bench + '</span><small>' + p.fund.what + '・' + p.fund.period + '・判定：' + (p.fund.score === 1 ? "上回る" : p.fund.score === 0.5 ? "同じくらい" : "下回る") + '</small><small>根拠：' + src(p.fund.src) + '</small></div></div>';
