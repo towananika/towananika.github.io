@@ -61,8 +61,6 @@
     c.appendChild(el('p', 'cm-text', it.text));
     
     if (it.status === 'open') {
-      if (it.kind === 'tag') c.appendChild(el('p', 'cm-ja', '友だちをタグしたコメントです。タグされた人にもあいさつすると、会話が2人に広がります。'));
-      if (it.kind === 'bot') c.appendChild(el('p', 'cm-ja', '業者・宣伝っぽいコメントです。返信せず、Instagram で非表示にするのがおすすめです。'));
       var ta = el('textarea', 'cm-draft'); ta.value = it.draft || ''; ta.placeholder = it.kind ? '返信を書く' : '下書きは次の取り込み（10分以内）で入ります'; ta.rows = 2;
       ta.addEventListener('change', function () { call('cm_set', { id: it.id, draft: ta.value }).then(function (o) { if (o.item) it.draft = o.item.draft; }); });
       c.appendChild(ta);
@@ -143,8 +141,7 @@
     its.forEach(function (i) { list.appendChild(card(i)); });
     if (!its.length) list.appendChild(el('div', 'cm-empty', tab === 'open' ? '🎉 未対応のコメントはありません' : 'まだありません'));
     box.appendChild(list);
-    if (past) box.appendChild(el('p', 'cm-past', '12月4日までのコメント ' + past + '件は対象外（非表示）'));
-    var tb = btn('🧪 テスト用コメントを1件たす', true, function () { tb.disabled = true; call('cm_test', {}).then(function () { tab = 'open'; kf = ''; toast('テスト用コメントを足しました'); load(); }); });
+    var tb = btn('🧪 テストを1件たす', true, function () { tb.disabled = true; call('cm_test', {}).then(function () { tab = 'open'; kf = ''; toast('テスト用コメントを足しました'); load(); }); });
     tb.classList.add('cm-testbtn'); box.appendChild(tb);
     // 「返信した」のあと、次のカードを画面の上へ
     if (nextId && tab === 'open') { var f = list.querySelector('.cm-card'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
