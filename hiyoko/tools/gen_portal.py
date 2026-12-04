@@ -3,7 +3,7 @@
 Header / left nav / page TOC are filled afterwards by build_nav.py."""
 import json, os, re, sys
 ROOT = sys.argv[1]  # .../hiyoko
-CHECKED = "2026年11月20日"
+CHECKED = "2026年12月4日"
 
 SI_PATHS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "brand-icons.json"), encoding="utf-8"))["paths"]
 SI_SLUG = {"x": "x", "ig": "instagram", "th": "threads", "tt": "tiktok", "yt": "youtube", "fb": "facebook", "tg": "telegram", "lt": "linktree", "no": "notion"}

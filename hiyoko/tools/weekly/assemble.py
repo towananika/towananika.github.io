@@ -11,3 +11,6 @@ css=open(R+'style.css',encoding='utf-8').read()
 if '/* weekly analysis + trend' not in css:
     open(R+'style.css','a',encoding='utf-8').write('\n'+open('wa.css',encoding='utf-8').read())
 print('ok',len(h))
+# 2026-12-04: きょうの仕事（mgt/home/home.js）の「先週の成績表」が読む、Xの直近8週だけの小さなファイル
+json.dump({'x':[{k:w[k] for k in ('week','days','follows','unfollows','imp','top')} for w in d['x'][-8:]]},
+          open(R+'analysis/week.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))

@@ -150,6 +150,7 @@ def footmap(cur):
     for k, l, h in SECTIONS:
         if k == "home": continue
         items = FOOT.get(k) or [(it[0], it[1]) for g in GROUPS if GROUP_SECTION[g[1]] == k for it in g[2] if not (it[3] and not exists(it[1]))]
+        if len(items) == 1 and items[0][1] == h: items = []  # one page = the heading itself (no 「HIYOKOを知る › HIYOKOを知る」)
         links = "".join(f'<li><a href="{pre}{h2}">{l2}</a></li>' for l2, h2 in items[:6])
         cols.append(f'<div class="{mo(k).strip()}"><a class="fm-h" href="{pre}{h}">{l}</a>' + (f'<ul>{links}</ul>' if links else '') + '</div>')
     return '<!--fmap--><nav class="fmap" aria-label="サイトマップ">' + "".join(cols) + '</nav><!--/fmap-->\n'
