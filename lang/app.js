@@ -248,6 +248,10 @@
   const pack = () => PACKS[S.lang];
   // 英語学科は英語だけ：翻訳（日本語）を問題にもヒントにも答えにも出さない（2026-12-02 ひびき「翻訳問題は完全にだめ」）
   const enOnly = () => isUni(pack());
+  /* 授業の言語（2026-12-04 ひびき「言語以外の科目は多数の言語で提供する。基本は英語」「日本語と英語のみ」「プロフィールに言語設定を追加すればいいよ」）：
+     言語以外の科目（いまは教養）の本文と問いを日本語でも。設定はマイページだけ（S.clang：'en' ふつう／'ja'）。画面の文字は英語のまま。
+     訳は data/la-ja.js（window.LA_JA[島] = { x: 本文, q: [[問い, 答え, [ちがう3つ]], …] }）。訳がない島は英語 */
+  const jaU = id => S.clang === 'ja' && (window.LA_JA || {})[id];
   const disp = (p, s) => p.sep === '' ? s.replace(/ /g, '') : s;   // 中国語の文はスペースを消して見せる
   function itemsOf(p) {
     if (p._items) return p._items;
@@ -270,11 +274,11 @@
         } else if (u.kind === 'story') {
           // ストーリー：会話の語（説明つき）と内容の問い
           u.gloss.forEach(([w, m, star, def]) => out.push({ k: p.id + '|w|' + w, kind: 'w', unit: u.id, w, m, star, def, say: w, picStage: false }));
-          u.qs.forEach(c => out.push({ k: p.id + '|c|' + c.q, kind: 'c', unit: u.id, q: c.q, a: c.a, bad: c.bad, star: c.star, say: c.a }));
+          u.qs.forEach((c, qi) => out.push({ k: p.id + '|c|' + c.q, kind: 'c', unit: u.id, q: c.q, a: c.a, bad: c.bad, star: c.star, say: c.a, qi }));
         } else if (u.kind === 'read') {
           // 読み物：本文の語（説明つき）は語として、内容の問いは 'c' として（'c' は本文といっしょの時だけ出す）
           u.gloss.forEach(([w, m, star, def]) => out.push({ k: p.id + '|w|' + w, kind: 'w', unit: u.id, w, m, star, def, say: w, picStage: false }));
-          u.qs.forEach(c => out.push({ k: p.id + '|c|' + c.q, kind: 'c', unit: u.id, q: c.q, a: c.a, bad: c.bad, star: c.star, say: c.a }));
+          u.qs.forEach((c, qi) => out.push({ k: p.id + '|c|' + c.q, kind: 'c', unit: u.id, q: c.q, a: c.a, bad: c.bad, star: c.star, say: c.a, qi }));
         } else if (u.kind === 'roots') {
           u.list.forEach(([w, m, ex, star, en]) => out.push({ k: p.id + '|g|' + w, kind: 'g', unit: u.id, w, m, ex, star, en, say: ex }));
         } else if (u.kind === 'build') {
@@ -427,7 +431,7 @@
         return choice(it, 'mhear', t('聞き分ける'), '🔊', '', it.img + ' ' + it.w, [it.altImg + ' ' + it.alt], { say: it.say, auto: true });
       return choice(it, 'mpic', t('絵に合う語は？'), it.img, '', it.w, [it.alt], { say: it.say, sayBtn: true, bigPrompt: true });
     }
-    if (it.kind === 'c') return choice(it, 'read', t('本文の内容は？'), it.q, '', it.a, it.bad, { passage: true });
+    if (it.kind === 'c') { const jq = (jaU(it.unit) || {}).q, j = jq && jq.at(it.qi); return j ? choice(it, 'read', t('本文の内容は？'), j[0], '', j[1], j[2], { passage: true }) : choice(it, 'read', t('本文の内容は？'), it.q, '', it.a, it.bad, { passage: true }); }
     if (it.kind === 'l') {
       if (hard || Math.random() < 0.5) return choice(it, 'lhear', t('この音のつづりは？'), it.m, '', it.w, distract(it, 'w', 3, ['l']), { say: it.say, sayBtn: true });
       return choice(it, 'letter', t('このつづりの音が入っている語は？'), it.w, '', it.exOld, distract(it, 'exOld', 3, ['l']), { say: it.say, bigPrompt: true });
@@ -459,6 +463,7 @@
     }
     if (it.kind === 'w') {
       const box = stat(it).box, voice = canSpeakNow();
+      if (jaU(it.unit) && it.m) return box >= 2 && Math.random() < 0.4 ? choice(it, 'wdef', t('この語の説明は？'), it.w, '', it.m, distract(it, 'm', 3).filter(Boolean), Object.assign({ say: it.say, sayBtn: true }, H)) : choice(it, 'def', t('説明に合う語は？'), it.m, '', it.w, distract(it, 'w', 3), H);   // 日本語の授業：キーワードは英語の語 ↔ 日本語の意味
       if (it.img || it.def) {
         // その言語で理解する：はじめは絵 → 語、慣れたら英語の説明 → 語、語 → 説明
         const early = it.img && (it.picStage || (it.picStage === undefined && box < 2 && !hard));
@@ -819,9 +824,7 @@
       // 1つの島が10語より少なくても10問にする（2回目は別の形で出る）
       // まぜる練習：ほかの島で復習の日が来た語を2つまぜる
       // 同じテーマのほかの島で会った語・文をまぜる（語がくり返し出る：らせん型カリキュラム）
-      const peers = isUni(pack()) ? themeUnitsOf(pack(), id).filter(x => x !== id) : [];
-      const fromTheme = shuffle(all.filter(it => peers.includes(it.unit) && S.items[it.k] && ['w', 's', 'x'].includes(it.kind))).slice(0, 2);
-      const mixIn = fromTheme.concat(reviewList().filter(it => it.unit !== id && it.kind !== 'e' && !fromTheme.includes(it))).slice(0, 2);
+      const mixIn = [];   // 授業のテストは、その回で学んだことだけ（2026-12-04 ひびき「学習した以外の復習も出るけど、それはなくしてほしい。復習は別でやれるように」）。復習はホームの Review から
       const picked = weightedPick(pool, ROUND - 1 - mixIn.length).concat(mixIn);
       while (picked.length < ROUND - 1) picked.push(pick(pool));
       const hr = hardRate(); qs = picked.map(it => makeQ(it, Math.random() < hr));
@@ -829,7 +832,7 @@
     qs = shuffle(qs);
     // 最後はボス：この島の仲間でまちがえた★★★、なければこの島のいちばん大事な語を難しい形で
     const kinds = new Set(pool.map(it => it.kind));
-    const weak = reviewList().filter(it => kinds.has(it.kind));
+    const weak = reviewList().filter(it => it.unit === id && kinds.has(it.kind));
     const boss = weak[0] || weightedPick(pool.filter(it => it.star === 3), 1)[0] || pick(pool);
     qs.push(Object.assign(makeQ(boss, true), { boss: true }));
     // はじめて会う語は、問題の前に「見て・聞いて・知る」カードで紹介してから（2026-12-02 ひびき）
@@ -1163,7 +1166,7 @@
       return `<button class="regc ${st ? 'on-' + st : ''} ${lk ? 'lk' : ''}" data-id="${esc(id)}" aria-pressed="${st ? 'true' : 'false'}">
         <span class="rbox" aria-hidden="true">${lk ? '🔒' : st ? '✓' : ''}</span>
         <span class="rs"><span class="code">${esc(x.code)}</span> <b>${esc(nm(x.sj))}</b>
-          <span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${x.sj.xl ? `<span class="tag">${t('Liberal Arts')}</span>` : catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}<span class="tag cefr">${esc(x.lv)}</span>${sjState(p, x.sj) === 'F' ? '<span class="tag f">F</span>' : ''}${st === 'au' ? `<span class="tag">${t('単位外')}</span>` : ''}</span></span>
+          <span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${x.sj.xl ? `<span class="tag">${t('Liberal Arts')}</span>` : catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}<span class="tag cefr">${esc(x.lv)}</span>${(x.sj.units || []).length && x.sj.units.every(u => (window.LA_JA || {})[u.id]) ? '<span class="tag">EN · 日本語</span>' : ''}${sjState(p, x.sj) === 'F' ? '<span class="tag f">F</span>' : ''}${st === 'au' ? `<span class="tag">${t('単位外')}</span>` : ''}</span></span>
         <span class="cr">${t('{0} 単位', x.sj.credits)}</span></button>`;
     };
     const planHtml = () => {
@@ -1329,6 +1332,7 @@
     }).join('');
   }
   function passageHtml(u) {
+    const J = jaU(u.id); if (J) return J.x.split('\n').map(x => `<p>${esc(x)}</p>`).join('');
     if (u.lines) return u.lines.map(([w, x]) => `<p><b>${esc(castOf(w).name)}:</b> ${glossHtml(x, u.gloss)}</p>`).join('');
     return glossHtml(u.text, u.gloss);
   }
@@ -1547,9 +1551,10 @@
     const u = R.passage;
     app.innerHTML = `
       <section class="play reading">
-        <div class="bar"><button class="quit" id="quit" aria-label="${t('やめる')}">✕</button><b class="rt">${esc(nm(u))}</b>${canSpeakNow() ? `<button class="say" id="sayAll" aria-label="${t('読み上げ')}">🔊</button>` : '<span></span>'}</div>
-        <p class="qlabel">${t('まず読む。線のある語をタップすると英語の説明が出ます')}</p>
+        <div class="bar"><button class="quit" id="quit" aria-label="${t('やめる')}">✕</button><b class="rt">${esc(jaU(u.id) ? u.title : nm(u))}</b>${canSpeakNow() && !jaU(u.id) ? `<button class="say" id="sayAll" aria-label="${t('読み上げ')}">🔊</button>` : '<span></span>'}</div>
+        <p class="qlabel">${jaU(u.id) ? 'まず読む（日本語）。下はこの回の英語のキーワード' : t('まず読む。線のある語をタップすると英語の説明が出ます')}</p>
         <article class="psg-text">${passageHtml(u)}</article>
+        ${jaU(u.id) ? `<ul class="jkeys">${u.gloss.map(([w, m]) => `<li><b>${esc(w)}</b> · ${esc(m)}</li>`).join('')}</ul>` : ''}
         <p class="gloss" id="gloss" hidden></p>
         ${srcHtml(u)}
         <div class="cta"><button class="go big" id="toQ">${t('読んだ → 問題へ（{0}問）', R.qs.length)}</button></div>
@@ -1576,7 +1581,7 @@
   function introCard(it) {
     const ex = exampleOf(it), xw = it.kind === 'w' ? enWord(it) : null;
     if (it.kind === 'w') return `${it.img ? `<p class="ibig">${esc(it.img)}</p>` : ''}<p class="iword">${esc(it.w)}</p>${it.py ? `<p class="ipy">${esc(it.py)}</p>` : ''}${xw && xw.ipa ? `<p class="ipa">${esc(xw.ipa)}</p>` : ''}
-      ${it.def && !it.picStage ? `<p class="idef">${esc(it.def)}</p>` : ''}${xw && xw.exs.length ? `<ul class="iexs">${xw.exs.map(e => `<li>${markWord(e, it.w)}</li>`).join('')}</ul>` : ex ? `<p class="iex">“${esc(ex)}”</p>` : ''}
+      ${it.def && !it.picStage ? `<p class="idef">${esc(it.def)}</p>` : ''}${jaU(it.unit) && it.m ? `<p class="idef">${esc(it.m)}</p>` : ''}${xw && xw.exs.length ? `<ul class="iexs">${xw.exs.map(e => `<li>${markWord(e, it.w)}</li>`).join('')}</ul>` : ex ? `<p class="iex">“${esc(ex)}”</p>` : ''}
       ${xw && xw.ety ? `<p class="iety"><b>${t('Word origin')}</b> · ${esc(xw.ety)}</p>` : ''}`;
     if (it.kind === 'p') return `<p class="iword">${esc(it.w)}</p>${it.def ? `<p class="idef">${esc(it.def)}</p>` : ''}${it.bad && it.bad[0] ? `<p class="ibad">${t('よくある間違い')}: <s>${esc(it.bad[0])}</s></p>` : ''}`;
     if (it.kind === 'g') return `<p class="iword">${esc(it.w)}</p><p class="idef">${esc(it.en || '')}</p><p class="iex">${t('例：')}${esc(it.ex)}</p>`;
@@ -1757,7 +1762,7 @@
       return;
     }
     R.done = true;
-    const second = R.retried && ok; if (second) ok = false;
+    const second = R.retried && ok; if (second) ok = false;   // 記録（復習）では「まちがい」のまま。点は半分（下）
     if (R.mode !== 'place') { record(q.it, ok); noteAnswer(q, ok); }   // 力テストは習っていない語も出るので、復習には入れない
     let gain = 0, fast = false;
     if (ok) {
@@ -1766,7 +1771,7 @@
       gain = Math.round((q.boss ? 20 : 10) * mult(R.combo) * (R.hinted ? 0.5 : 1)) + (fast ? 3 : 0);
       R.xp += gain; R.marks[R.i] = 'lit'; if (R.mode !== 'place') { sfx.good(R.combo); buzz(15); }
     } else {
-      R.combo = 0; R.marks[R.i] = 'out'; R.miss.push(q); if (R.mode !== 'place') { sfx.bad(); buzz([40, 40, 40]); }
+      R.combo = 0; R.marks[R.i] = second ? 'half' : 'out'; R.miss.push(q); if (second) { R.ok += 0.5; gain = 5; R.xp += gain; sfx.good(1); } else if (R.mode !== 'place') { sfx.bad(); buzz([40, 40, 40]); }   // 2回目の正解は半分のポイント（2026-12-04 ひびき「2回目で正解しても学習したポイントあげて」）
     }
     // 入学テスト：正誤は見せずに次へ（裏で力を計算して、次の問いの難しさを決める）
     if (R.mode === 'place') {
@@ -1781,9 +1786,9 @@
     if (q.chips) { document.getElementById('built').classList.add(ok ? 'right' : 'wrong'); app.querySelectorAll('.chip').forEach(b => b.disabled = true); document.getElementById('check').hidden = true; }
 
     const sheet = document.getElementById('sheet');
-    sheet.className = 'sheet ' + (ok ? 'ok' : 'ng');
+    sheet.className = 'sheet ' + (ok || second ? 'ok' : 'ng');
     sheet.innerHTML = `
-      <p class="verdict">${second ? t('2回目で正解！ また出します') : ok ? (R.combo >= 5 ? t('灯りが連なる！') : t(pick(['正解！', 'いいね！', 'ともった！']))) : t('おしい。正しくは')}
+      <p class="verdict">${second ? t('2回目で正解！ 半分のポイント。復習でまた出します') : ok ? (R.combo >= 5 ? t('灯りが連なる！') : t(pick(['正解！', 'いいね！', 'ともった！']))) : t('おしい。正しくは')}
         ${ok && SHOW_LV ? `<span class="gain">+${gain} XP${fast ? ' · ' + t('はやい！') : ''}</span>` : ''}</p>
       ${!ok ? whyLine(q, btn) : ''}
       <p class="detail">${detailOf(q)}${canSpeakNow() && q.say ? ` <button class="say small" id="sayAns" aria-label="${t('読み上げ')}">🔊</button>` : ''}</p>
@@ -2994,6 +2999,8 @@
         <div class="langsel">${[0, 1, 2].map(i => `<label class="fld"><span>${t(['第1', '第2', '第3'][i])}</span>${sel('lang' + i, langList, langs[i] || (i === 0 ? 'en' : ''))}</label>`).join('')}</div>
         ${isUni(pack() || {}) && !pack().noPlace ? `<button class="aptrow" id="toLab"><span>🧪</span><span><b>${t('Your language gift')}</b><span class="small">${S.apt ? esc([S.apt.style === 'ear' ? t('Listen first') : t('See first'), S.apt.goal === 'speak' ? t('Path: Speak') : t('Path: Read & listen')].join(' · ')) : t('Aptitude Lab · 8 min, optional')}</span></span><span aria-hidden="true">›</span></button>` : ''}
         ${isUni(pack() || {}) && regOf(pack()).term ? weekBox(pack(), open === 'week') : ''}
+        ${window.LA_JA && PACKS.la ? `<div class="clangb"><p class="small"><b>${t('Class language')}</b> · ${t('Liberal Arts classes (texts and questions). Language classes stay in English.')}</p>
+          <div class="chipsrow"><button class="fchip ${S.clang === 'ja' ? '' : 'on'}" data-clang="en">English</button><button class="fchip ${S.clang === 'ja' ? 'on' : ''}" data-clang="ja" lang="ja">日本語</button></div></div>` : ''}
         ${acctHtml()}
         <details class="more"><summary>${t('もっとくわしく（任意）')}</summary>
           <p class="small">${t('入れなくても学習は何も変わりません。ログインしている時だけ記録といっしょに保存し、名前なしの数として、新しい学科や教材を決めるのに使います。')}</p>
@@ -3019,6 +3026,7 @@
     $('back').onclick = home;
     if ($('toLab')) $('toLab').onclick = () => S.apt ? aptProfile(myPage) : aptLab('mypage');
     bindWeek(pack());
+    app.querySelectorAll('[data-clang]').forEach(b => b.onclick = () => { S.clang = b.dataset.clang === 'ja' ? 'ja' : 'en'; save(); app.querySelectorAll('[data-clang]').forEach(x => x.classList.toggle('on', x === b)); });
     if (open === 'week' && $('weekBox')) $('weekBox').scrollIntoView();
     $('myName').onchange = e => { setName(e.target.value.trim()); };
     [0, 1, 2].forEach(i => { $('lang' + i).onchange = () => { m.langs = [0, 1, 2].map(k => $('lang' + k).value).filter(Boolean); save(); }; });
