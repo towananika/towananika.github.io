@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="有名な投資家・ファンドの最近の考えと、ロング（買い）・ショート（売り）。AIの意見と、わたしの方針への意味。">
+<title>投資家の声 — とわなにか</title>
+<script src="../sync.js"></script>
+<style>
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
+          --wood:#85633f; --wood-soft:#ece1d0; --sage:#5f7358; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#52708e; --blue-soft:#dde6ee; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
+            --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#e08b70; --red-soft:#3a2620; --blue:#8fb0cf; --blue-soft:#222d37; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); line-height:1.6;
+         font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:24px 16px 48px; }
+  a.back { color:var(--wood); font-size:14px; text-decoration:none; }
+  h1 { font-size:24px; margin:6px 0 4px; } h2 { font-size:16px; margin:0 0 10px; }
+  .lead { color:var(--muted); font-size:14px; margin:0 0 16px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; }
+  .hero { background:var(--wood); border-color:var(--wood); color:#fff; }
+  .hero b { display:block; font-size:20px; } .hero p { margin:6px 0 0; font-size:14px; opacity:.92; }
+  .note { color:var(--muted); font-size:13px; margin:10px 0 0; } .note b { color:var(--text); }
+  .stack { display:flex; height:28px; border-radius:10px; overflow:hidden; margin:4px 0 8px; font-size:13px; font-weight:700; color:#fff; }
+  .stack i { display:grid; place-items:center; font-style:normal; }
+  .legend { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; font-size:13px; }
+  .legend div { border-radius:10px; padding:6px 8px; } .legend b { display:block; font-size:14px; } .legend small { color:var(--muted); font-size:12px; }
+  .four { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .four div { background:var(--wood-soft); border-radius:12px; padding:10px; }
+  .four b { display:block; font-size:20px; font-variant-numeric:tabular-nums; } .four small { font-size:13px; color:var(--muted); }
+  .inv { border-top:1px solid var(--border); padding:12px 0; } .inv:first-of-type { border-top:0; padding-top:0; }
+  .ih { display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .ih b { font-size:15px; }
+  .tag { font-size:12px; font-weight:800; border-radius:999px; padding:1px 8px; }
+  .tag.up { background:var(--sage-soft); color:var(--sage); } .tag.mid { background:var(--wood-soft); color:var(--wood); } .tag.down { background:var(--red-soft); color:var(--red); }
+  .ih small { margin-left:auto; font-size:12px; color:var(--muted); }
+  .ls { display:grid; grid-template-columns:3.6em 1fr; gap:4px 8px; margin-top:6px; font-size:14px; }
+  .ls i { font-style:normal; font-size:12px; font-weight:800; border-radius:8px; text-align:center; padding:2px 0; align-self:start; }
+  .ls i.l { background:var(--sage-soft); color:var(--sage); } .ls i.s { background:var(--red-soft); color:var(--red); } .ls i.c { background:var(--blue-soft); color:var(--blue); }
+  .why { font-size:13px; color:var(--muted); margin:6px 0 0; } .why a { color:var(--muted); }
+  .theme { display:grid; gap:10px; }
+  .th b { font-size:14px; display:block; }
+  .th div { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:4px; font-size:13px; }
+  .th div span { border-radius:10px; padding:6px 8px; } .th .y { background:var(--sage-soft); } .th .n { background:var(--red-soft); }
+  .th em { display:block; font-style:normal; font-size:12px; font-weight:800; }
+  .th .y em { color:var(--sage); } .th .n em { color:var(--red); }
+  .ai { border:2px solid var(--blue); }
+  .ai .big { font-size:17px; font-weight:800; color:var(--blue); margin:0 0 8px; }
+  .steps { display:grid; gap:10px; } .steps div { display:flex; gap:10px; align-items:flex-start; }
+  .steps i { flex:none; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--wood-soft); color:var(--wood); font-style:normal; font-weight:800; }
+  .steps b { display:block; font-size:15px; } .steps small { font-size:13px; color:var(--muted); }
+  .warn { margin:10px 0 0; font-size:13px; font-weight:600; color:var(--red); background:var(--red-soft); border-radius:10px; padding:8px 10px; }
+  .links { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+  .links a { text-decoration:none; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px; font-size:14px; font-weight:600; text-align:center; }
+  .src { font-size:12px; color:var(--muted); } .src a { color:var(--muted); }
+  #fan { width:100%; height:auto; display:block; touch-action:pan-y; }
+  #fan text { font-size:12px; fill:var(--muted); font-family:inherit; }
+  .read { font-size:13px; margin:4px 0 0; min-height:2.6em; font-variant-numeric:tabular-nums; }
+  .key { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--muted); margin-top:4px; }
+  .key span { display:flex; align-items:center; gap:4px; } .key i { width:14px; height:10px; border-radius:3px; display:inline-block; }
+  .key i.dot { width:10px; height:10px; border-radius:50%; background:var(--surface); border:2px solid var(--text); }
+  table.t { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+  table.t th, table.t td { padding:6px 4px; border-top:1px solid var(--border); text-align:right; }
+  table.t th:first-child, table.t td:first-child { text-align:left; }
+  table.t thead th { border-top:0; color:var(--muted); font-weight:600; font-size:12px; }
+  .vs { display:grid; grid-template-columns:1fr 1fr; gap:8px; text-align:center; }
+  .vs div { border-radius:12px; padding:10px; } .vs b { display:block; font-size:24px; font-variant-numeric:tabular-nums; }
+  .vs small { font-size:13px; color:var(--muted); }
+  table.t td.bad { color:var(--red); font-weight:700; } table.t td.ok { color:var(--sage); font-weight:700; }
+  table.tl th, table.tl td { text-align:left !important; vertical-align:top; } table.tl td:first-child { white-space:nowrap; }
+  .ais { display:grid; gap:10px; margin-top:12px; }
+  .ais div { background:var(--bg); border-radius:12px; padding:10px; display:grid; gap:4px; font-size:13px; }
+  .ais b { font-size:14px; color:var(--blue); } .ais small { color:var(--muted); font-size:13px; }
+  .ais span { display:flex; gap:6px; align-items:flex-start; }
+  .ais i { flex:none; width:4.2em; font-style:normal; font-size:12px; font-weight:800; border-radius:8px; text-align:center; padding:1px 0; }
+  .ais i.l { background:var(--sage-soft); color:var(--sage); } .ais i.s { background:var(--red-soft); color:var(--red); } .ais i.c { background:var(--blue-soft); color:var(--blue); }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../#money">← ひびき</a>
+  <h1>投資家の声</h1>
+  <p class="lead">有名な投資家・ファンドが、いま何を買い（ロング）、何を売っている（ショート）か。2026年12月4日に調べた。</p>
+
+  <div class="card hero">
+    <b>いまの空気：「AI株は高い」が多数。でも意見は割れている</b>
+    <p>10人のうち、守り・売りに寄る人が5人、買い増す人が2人。3つのAI（Claude・ChatGPT・Gemini）も、ほぼそろって「守り寄りの中間」。だから<b style="display:inline;font-size:inherit">真似して当てにいくより、自分のルールを続ける</b>。</p>
+  </div>
+
+  <div class="card">
+    <h2>10人の向き</h2>
+    <div class="stack"><i style="width:20%;background:var(--sage)">20%</i><i style="width:30%;background:var(--wood)">30%</i><i style="width:50%;background:var(--red)">50%</i></div>
+    <div class="legend">
+      <div style="background:var(--sage-soft)"><b style="color:var(--sage)">攻め 2人</b><small>テッパー・ウッド</small></div>
+      <div style="background:var(--wood-soft)"><b style="color:var(--wood)">どちらも 3人</b><small>バークシャー・ルネサンス・マークス</small></div>
+      <div style="background:var(--red-soft)"><b style="color:var(--red)">守り 5人</b><small>バーリ・ドラッケンミラー・ダリオ・グランサム・チャノス</small></div>
+    </div>
+    <p class="note">「有名な弱気の人」はいつも弱気になりやすい。グランサムは2021年から「超バブル」と言い続け、その間にS&amp;P500は約2倍になった。<b>弱気の数＝下がる確率ではない</b>。</p>
+  </div>
+
+  <div class="card" id="cone">
+    <h2>予報円：S&amp;P500 のこれから3年</h2>
+    <svg id="fan" viewBox="0 0 440 250" role="img" aria-label="S&amp;P500 の3年先までの予報円。まん中の線と、2回に1回入る幅、10回に8回入る幅。触ると数字が出る"></svg>
+    <p class="read" id="fanread"></p>
+    <div class="key"><span><i style="background:var(--blue);opacity:.45"></i>2回に1回はこの中</span><span><i style="background:var(--blue);opacity:.18"></i>10回に8回はこの中</span><span><i class="dot"></i>3つのAIの予想（1年後の平均）</span></div>
+    <p class="note">いちばん当たる方法を2つ組み合わせた。<b>幅＝オプションの値段（VIX 19.4、12/1）</b>から、<b>まん中＝割安さのモデル</b>（利益の約40倍と高いので、年+3.5%。配当を足すと約4.5%。バンガードの10年予想 年3.5〜5.5% と同じくらい）。グラフを触ると、その時の数字が出る。</p>
+  </div>
+
+  <div class="card">
+    <h2>どれくらい当たる？</h2>
+    <table class="t tl">
+      <thead><tr><th>予想するもの</th><th>いちばんの方法</th><th>当たり方</th></tr></thead>
+      <tbody>
+        <tr><td>1年後のまん中</td><td>ない</td><td class="bad">✕ 専門家の年末予想は平均 約14ポイント外れる</td></tr>
+        <tr><td>ゆれの幅</td><td>オプションの値段（VIX）</td><td class="ok">○ 近い先ほど当たる。少し大きめに出がち</td></tr>
+        <tr><td>10年のまん中</td><td>割安さ（株価が利益の何倍か）</td><td>△ 10年の結果の約4割を説明</td></tr>
+      </tbody>
+    </table>
+    <div class="vs" style="margin-top:12px">
+      <div style="background:var(--red-soft)"><b>52%</b><small>1か月後に<br>上がっている確率</small></div>
+      <div style="background:var(--sage-soft)"><b>74%</b><small>10年後に<br>上がっている確率</small></div>
+    </div>
+    <p class="note">「株は短い先ほど予想できない」は<b>正しい</b>。1か月先は、ゆれ（±7%）がまん中の伸び（+0.3%）の約25倍で、ほぼコイン投げ。短い先は心理（ニュース・こわさ・欲）で動く。ただし台風と逆の所もある：台風は進路（まん中）が当たりやすいが、株で当たるのは<b>幅</b>のほう。長い先は会社の利益について行くので、まん中が少し意味を持つ。</p>
+    <p class="note">いまは値段が高いので、まん中は過去（年+7%）より低め。だから10年でも「上がっている」は74%（配当こみで約80%）。上の予報円の10回に8回の幅に、実際に8回入るかで当たりを確かめていく。わたしの計算で、約束ではない。→ <a href="./#loss" style="color:inherit">過去の記録：持つ期間と損の確率</a></p>
+  </div>
+
+  <div class="card">
+    <h2>11月の市場（2026年）</h2>
+    <div class="four">
+      <div><b style="color:var(--red)">−3.1%</b><small>S&amp;P500（11月）</small></div>
+      <div><b style="color:var(--red)">−9.7%</b><small>米国のIT株（11月）</small></div>
+      <div><b>3.6%</b><small>ファンドの現金<br>（4%以下は「上がりすぎ」の目安）</small></div>
+      <div><b>37→12%</b><small>IT株を多めに持つファンド<br>（1か月で約20年ぶりの減り方）</small></div>
+    </div>
+    <p class="note">エヌビディアは11月に約 −25%。最後の週に S&amp;P500 は +5.7% 戻した。ファンドマネジャー調査（バンク・オブ・アメリカ、11月）で「いちばん混んでいる取引」は<b>半導体の買い（39%）</b>、「企業はAIに投資しすぎ」は<b>38%で過去最高</b>。</p>
+  </div>
+
+  <div class="card">
+    <h2>ひとりずつ</h2>
+
+    <div class="inv">
+      <div class="ih"><b>バークシャー（グレッグ・エイベル）</b><span class="tag mid">どちらも</span><small>9月末・11/16公表</small></div>
+      <div class="ls">
+        <i class="l">買い</i><span>レナー（住宅）約2倍、デルタ航空 +12%、新しくベンディング・スプーンズ</span>
+        <i class="s">売り</i><span>バンク・オブ・アメリカ −6%（3期つづけて）、キャピタル・ワン −62%、ベリサイン −34%</span>
+        <i class="c">現金</i><span>現金と短期国債 約3,520億ドル。自社の株を96億ドル買い戻し</span>
+      </div>
+      <p class="why">バフェットの後。アップル・アメックス・コカ・コーラは持ったまま。高い株は買わず、安いものだけ少し。</p>
+    </div>
+
+    <div class="inv">
+      <div class="ih"><b>マイケル・バーリ</b><span class="tag down">守り</span><small>11/25〜11/30</small></div>
+      <div class="ls">
+        <i class="s">売り</i><span>「安全な大型株」10社をショート：アップル・コストコ・JPモルガン・コカ・コーラ・GEエアロスペース・モルガン・スタンレーなど</span>
+        <i class="l">買い</i><span>ナスダック100と半導体の下げに賭けたもの（プット）は11月末に手じまい。安い株と、エヌビディアの値上がりに賭ける権利（コール）</span>
+      </div>
+      <p class="why">「安全な会社でも、値段が高すぎる」（アップルは利益の約42倍、コストコは約56倍）。本人のブログで言ったもので、公式の届け出はない。</p>
+    </div>
+
+    <div class="inv">
+      <div class="ih"><b>スタンレー・ドラッケンミラー</b><span class="tag down">守り</span><small>9月末・11/16公表</small></div>
+      <div class="ls">
+        <i class="s">売り</i><span>TSMC −94%、アルファベット・AMDは全部売る。銘柄数 95→65、総額 52→45億ドル</span>
+        <i class="l">買い</i><span>金鉱株（ニューモント・バリックなど）新しく、シーゲイト +180%</span>
+      </div>
+      <p class="why">AI・半導体から離れ、金へ。全体を小さくした。</p>
+    </div>
+
+    <div class="inv">
+      <div class="ih"><b>デビッド・テッパー</b><span class="tag up">攻め</span><small>9月末・11/16公表</small></div>
+      <div class="ls">
+        <i class="l">買い</i><span>マイクロン（いちばん多い、約18%）、エヌビディア +31%、スペースX 約17倍。オラクル・アプライド・マテリアルズを新しく</span>
+        <i class="s">売り</i><span>ブロードコム・AMD・クアルコム・アップルは全部売る。アルファベット約半分</span>
+      </div>
+      <p class="why">AIはまだ伸びる、ただし「メモリ」と「データセンター」に寄せる。</p>
+    </div>
+
+    <div class="inv">
+      <div class="ih"><b>レイ・ダリオ（ブリッジウォーター）</b><span class="tag down">守り</span><small>10月の発言・9月末の保有</small></div>
+      <div class="ls">
+        <i class="s">売り</i><span>S&amp;P500のETF −36%、アルファベット・アマゾン・マイクロソフトを半分以上へらす、エヌビディア −30%</span>
+        <i class="l">買い</i><span>マイクロン2倍以上、クアルコム。ダリオ本人は「金を10〜15%」</span>
+      </div>
+      <p class="why">「AIは典型的なバブル。はじける時が近づいている」。国の借金と金利の上がりが引き金になると見る。</p>
+    </div>
+
+    <div class="inv">
+      <div class="ih"><b>ジェレミー・グランサム（GMO）</b><span class="tag down">守り</span><small>2026年1月・6月</small></div>
+      <div class="ls">
+        <i class="s">売り</i><span>米国株、とくにAI株と成長株は高すぎる</span>
+        <i class="l">買い</i><span>米国の外の株（日本・カナダ・オーストラリア）</span>
+      </div>
+      <p class="why">「バブルの中のバブル」。ただ「天井のサイン（投機株の崩れなど）はまだ出ていない」とも。</p>
+    </div>
+
+    <div class="inv">
+      <div class="ih"><b>ジム・チャノス</b><span class="tag down">守り</span><small>2026年7月</small></div>
+      <div class="ls">
+        <i class="s">売り</i><span>約40社をショート：テスラ・スペースX、AI用データセンターを貸す会社など</span>
+        <i class="l">買い</i><span>株価指数（全体）は持ったまま</span>
+      </div>
+      <p class="why">「1997年より1999年に近い」。AIの設備は何年かに分けて費用にするので、いまの利益は大きく見えすぎている。</p>
+    </div>
+
+    <div class="inv">
+      <div class="ih"><b>キャシー・ウッド（ARK）</b><span class="tag up">攻め</span><small>11月の売買</small></div>
+      <div class="ls">
+        <i class="l">買い</i><span>下げたところで買う：コアウィーブ（約 −45% の後）、エヌビディアを再び、暗号資産の会社（コインベース・サークル）</span>
+        <i class="s">売り</i><span>パランティア、BYD を少し</span>
+      </div>
+      <p class="why">いつもの形：新しい技術を、下がった時に買い増す。ゆれはとても大きい。</p>
+    </div>
+
+    <div class="inv">
+      <div class="ih"><b>ルネサンス（数学で売買）</b><span class="tag mid">どちらも</span><small>9月末・11/16公表</small></div>
+      <div class="ls">
+        <i class="l">買い</i><span>マイクロン約7倍でいちばん多く、AMD約2倍、スペースX</span>
+        <i class="s">売り</i><span>エヌビディア・メタをほぼ全部</span>
+      </div>
+      <p class="why">AIをやめたのではなく、中身を入れ替えた。人の意見でなくデータで動くファンド。</p>
+    </div>
+
+    <div class="inv">
+      <div class="ih"><b>ハワード・マークス（オークツリー）</b><span class="tag mid">どちらも</span><small>2026年11月のメモ</small></div>
+      <div class="ls">
+        <i class="l">考え</i><span>AIは大きな変化なので、まったく持たないのはよくない</span>
+        <i class="s">注意</i><span>でも、だれが勝つかを上から当てるのはとても難しい</span>
+      </div>
+      <p class="why">「AIに投資すべきか」を、わからないことを数えながら考えたメモ。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>テーマ別：買う人と売る人</h2>
+    <div class="theme">
+      <div class="th"><b>AI・半導体</b><div><span class="y"><em>買い</em>テッパー・ウッド・ルネサンス（マイクロン）</span><span class="n"><em>売り</em>ドラッケンミラー・ブリッジウォーター・チャノス</span></div></div>
+      <div class="th"><b>安全な大型株（アップル・コカ・コーラ）</b><div><span class="y"><em>持つ</em>バークシャー</span><span class="n"><em>売り</em>バーリ・テッパー（アップル）</span></div></div>
+      <div class="th"><b>金</b><div><span class="y"><em>買い</em>ドラッケンミラー・ダリオ</span><span class="n"><em>売り</em>—</span></div></div>
+      <div class="th"><b>米国の外</b><div><span class="y"><em>買い</em>グランサム（日本・カナダ・豪州）</span><span class="n"><em>売り</em>—</span></div></div>
+    </div>
+    <p class="note">いちばん割れているのがAI。「金」と「米国の外」は、守り派の逃げ先。</p>
+  </div>
+
+  <div class="card">
+    <h2>読むときの注意</h2>
+    <div class="steps">
+      <div><i>1</i><span><b>45日おくれの写真</b><small>ファンドの届け出（13F）は3か月ごとで、9月末の中身が11月中旬に出る。いまはもう売っているかもしれない</small></span></div>
+      <div><i>2</i><span><b>ショートは届け出に出ない</b><small>出るのは米国株の「買い」だけ。ショートは本人が話したものだけで、確かめられない</small></span></div>
+      <div><i>3</i><span><b>大きなファンドの一部だけ</b><small>債券・海外・現金は見えない。「売った」は「全体を守りへ」とは限らない</small></span></div>
+    </div>
+  </div>
+
+  <div class="card ai" id="ai">
+    <h2>AIたちの意見：投資家として</h2>
+    <p class="big">3つとも「守り寄りの中間」。積立は続け、AI株への集中をへらす</p>
+    <table class="t">
+      <thead><tr><th></th><th>Claude</th><th>ChatGPT</th><th>Gemini</th></tr></thead>
+      <tbody>
+        <tr><td>立場</td><td>中間</td><td>守り寄りの中間</td><td>守り寄りの中間</td></tr>
+        <tr><td>1年で −20%以上</td><td>25%</td><td>25%</td><td>25%</td></tr>
+        <tr><td>10年で株が預金に勝つ</td><td>65%</td><td>75%</td><td>85%</td></tr>
+        <tr><td>1年後 強気（25%）</td><td>8,600</td><td>9,000</td><td>8,200</td></tr>
+        <tr><td>1年後 ふつう（50%）</td><td>7,600</td><td>8,200</td><td>7,700</td></tr>
+        <tr><td>1年後 弱気（25%）</td><td>6,700</td><td>6,200</td><td>6,200</td></tr>
+      </tbody>
+    </table>
+    <div class="ais">
+      <div><b>Claude</b><span><i class="l">買い</i>世界の株の指数・下げで買う待機のお金</span><span><i class="c">へらす</i>1社・AI・半導体への集中、レバレッジ</span><span><i class="s">ショート</i>しない（損に上限がない）</span><small>「高いのはAIの一部で、全体を売るほどではない。11月も S&amp;P500 の半分以上の会社は上がった」</small></div>
+      <div><b>ChatGPT</b><span><i class="l">買い</i>全世界株・S&amp;P500 を定額で。米国債・現金も少し</span><span><i class="c">へらす</i>半導体・AIの個別株</span><span><i class="s">ショート</i>しない</span><small>「毎日の積立を止めない。暴落の予想に賭けない。短い先ほど予想しにくい」</small></div>
+      <div><b>Gemini</b><span><i class="l">買い</i>全世界株の指数・米国の短期国債・金</span><span><i class="c">へらす</i>半導体・大きなIT株に寄った分</span><span><i class="s">ショート</i>しない</span><small>「欲ばらず淡々と積立。暴落の時に買い増す余力を残す」</small></div>
+    </div>
+    <p class="note">2026年12月4日、3つに同じ質問（上の市場と投資家の話＋「長く・小さなリスクで、毎日積み立てる人へ」）をして聞いた。数字はAIの見立てで、約束ではない。<b>3つが同じ答えなのは、同じ情報を読んだから</b>でもある。Claude の数字は上の予報円（いちばん当たる方法）から出したので、ほかの2つより「10年で勝つ」が低い。</p>
+  </div>
+
+  <div class="card">
+    <h2>わたしの方針への意味</h2>
+    <div class="steps">
+      <div><i>1</i><span><b>真似しない、当てにいかない</b><small>プロでも向きは 2：3：5 に割れる。毎日の積立はそのまま</small></span></div>
+      <div><i>2</i><span><b>下がったらルールの出番</b><small>11月の −3〜10% はふつうのゆれ。最高値から −20%・−30%・−40% で <a href="./#dip" style="color:inherit">下落買い</a></small></span></div>
+      <div><i>3</i><span><b>1社・AIに寄りすぎていないか見る</b><small>1社が株の2割を超えていたら、新しいお金は他へ回して少しずつ直す</small></span></div>
+    </div>
+    <p class="warn">守り派の共通点は「高い時ほど現金と規律」。わたしにとっては「3年以内に使うお金を株に入れない」がそれにあたる。</p>
+  </div>
+
+  <div class="links">
+    <a href="./">投資</a>
+    <a href="stocks.html">米国株の買い時</a>
+  </div>
+
+  <p class="src">出典：<a href="https://hedgefundalpha.com/news/q3-2026-13f-berkshire-hathaway/">Hedge Fund Alpha</a>（バークシャー13F、2026-11-20）、<a href="https://www.bbae.com/blog/13f-highlights-where-top-investors-moved-in-q3-2026/">BBAE</a>（各ファンドの13F・バークシャーの現金、2026-11-19）、<a href="https://www.thestar.com.my/business/business-news/2026/11/09/berkshire-hathaway-steps-up-stock-buybacks">The Star（ロイター）</a>（自社株買い、2026-11-09）、<a href="https://247wallst.com/investing/2026/11/28/the-big-long-michael-burry-closes-nasdaq-100-short-says-his-portfolio-is-now-almost-entirely-long/">24/7 Wall St.</a>（バーリの手じまい、2026-11-28）、<a href="https://www.proactiveinvestors.com/companies/news/1102758/michael-burry-bets-against-apple-coca-cola-jpmorgan-and-costco-1102758.html">Proactive Investors</a>（バーリの10社、2026-12-01）、<a href="https://finance.yahoo.com/technology/ai/articles/ray-dalio-says-ai-bubble-003016920.html">Yahoo Finance</a>（ダリオ）、<a href="https://www.gmo.com/americas/research-library/valuing-ai-extreme-bubble-new-golden-era-or-both/">GMO</a>（2026-01-28）・<a href="https://qz.com/jeremy-grantham-ai-stock-market-valuation-peak-062626">Quartz</a>（グランサム、2026-06）、<a href="https://www.webull.com/news/15322411233076224">Benzinga（Webull）</a>（チャノス、2026-07-31）、<a href="https://theblock.co/news/business/2026-11-17-ark-invest-buys-crypto-stocks-sells-nvidia-442080">The Block</a>（ARK、2026-11-17）、<a href="https://www.brookfield.com/ja/node/3730">Brookfield</a>（マークスのメモ）、<a href="https://www.foxbusiness.com/markets/stocks-11-30-2026">Fox Business</a>・<a href="https://investinglive.com/stocks/us-stocks-november-was-brutal-for-tech-less-so-for-the-rest-of-wall-street/">investingLive</a>（11月の市場）、<a href="https://en.paperjam.lu/article/investors-cool-on-ai-but-keep-an-overall-faith-in-equities">Paperjam</a>・<a href="https://cryptobriefing.com/bofa-fund-managers-cut-tech-allocation/">Crypto Briefing</a>（ファンドマネジャー調査、2026-11）。数字はまとめサイトによって少しちがうことがある。投資の助言の資格は持っていない（自分用のまとめ）。</p>
+</main>
+<script>
+(function () {
+  // 予報円：対数正規。まん中＝割安さのモデル（株価 年+3.5%）。幅＝VIX 19.4%（2026-12-01）から、半年ほどでふつうのゆれ17%へ戻る形。いま 7,350（2026-11-30 終値）
+  var S0 = 7350, G = 0.035, VIX = 0.194, LR = 0.17, TAU = 0.5, MAX = 36, Z = { p10: -1.2816, p25: -0.6745, p50: 0, p75: 0.6745, p90: 1.2816 };
+  var AI = [{ v: 8600, n: "強気 25%" }, { v: 7830, n: "ふつう 50%" }, { v: 6370, n: "弱気 25%" }];
+  var W = 440, H = 250, L = 44, R = 16, T = 10, B = 28, Y0 = 4000, Y1 = 12000;
+  function q(m, z) { var t = m / 12, v = LR * LR * t + (VIX * VIX - LR * LR) * TAU * (1 - Math.exp(-t / TAU)); return S0 * Math.exp(G * t + z * Math.sqrt(v)); }
+  function x(m) { return L + (W - L - R) * m / MAX; }
+  function y(v) { return T + (H - T - B) * (1 - (v - Y0) / (Y1 - Y0)); }
+  function band(lo, hi) {
+    var a = [], b = [];
+    for (var m = 0; m <= MAX; m++) { a.push(x(m).toFixed(1) + "," + y(q(m, lo)).toFixed(1)); b.unshift(x(m).toFixed(1) + "," + y(q(m, hi)).toFixed(1)); }
+    return a.concat(b).join(" ");
+  }
+  var line = []; for (var m = 0; m <= MAX; m++) line.push(x(m).toFixed(1) + "," + y(q(m, 0)).toFixed(1));
+  var g = "";
+  [4000, 6000, 8000, 10000, 12000].forEach(function (v) {
+    g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--border)" stroke-width="1"/>' +
+         '<text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v.toLocaleString() + '</text>';
+  });
+  [["いま", 0], ["1年", 12], ["2年", 24], ["3年", 36]].forEach(function (k) {
+    g += '<text x="' + x(k[1]) + '" y="' + (H - 8) + '" text-anchor="' + (k[1] === 0 ? "start" : k[1] === MAX ? "end" : "middle") + '">' + k[0] + '</text>';
+  });
+  g += '<polygon points="' + band(Z.p10, Z.p90) + '" fill="var(--blue)" fill-opacity=".18"/>';
+  g += '<polygon points="' + band(Z.p25, Z.p75) + '" fill="var(--blue)" fill-opacity=".45"/>';
+  g += '<polyline points="' + line.join(" ") + '" fill="none" stroke="var(--blue)" stroke-width="2"/>';
+  g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(S0) + '" y2="' + y(S0) + '" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>';
+  AI.forEach(function (d) {
+    g += '<circle cx="' + x(12) + '" cy="' + y(d.v) + '" r="5" fill="var(--surface)" stroke="var(--text)" stroke-width="2"/>' +
+         '<text x="' + (x(12) + 9) + '" y="' + (y(d.v) + 4) + '" style="fill:var(--text)">' + d.n + '</text>';
+  });
+  g += '<line id="fx" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--text)" stroke-width="1" opacity="0"/>';
+  g += '<rect x="' + L + '" y="0" width="' + (W - L - R) + '" height="' + H + '" fill="transparent" id="fhit"/>';
+  var svg = document.getElementById("fan"); svg.innerHTML = g;
+  var read = document.getElementById("fanread"), fx = document.getElementById("fx");
+  function r(v) { return Math.round(v / 10) * 10; }
+  function pct(v) { var p = Math.round((v / S0 - 1) * 100); return (p > 0 ? "+" : "") + p + "%"; }
+  function show(m, quiet) {
+    m = Math.max(1, Math.min(MAX, Math.round(m)));
+    fx.setAttribute("x1", x(m)); fx.setAttribute("x2", x(m)); fx.setAttribute("opacity", quiet ? "0" : ".5");
+    var t = m < 12 ? m + "か月後" : (m % 12 ? Math.floor(m / 12) + "年" + (m % 12) + "か月後" : m / 12 + "年後");
+    read.innerHTML = "<b>" + t + "</b>　まん中 " + r(q(m, 0)).toLocaleString() + "（" + pct(q(m, 0)) + "）<br>2回に1回 " + r(q(m, Z.p25)).toLocaleString() + "〜" + r(q(m, Z.p75)).toLocaleString() +
+      "・10回に8回 " + r(q(m, Z.p10)).toLocaleString() + "〜" + r(q(m, Z.p90)).toLocaleString();
+  }
+  function at(e) { var b = svg.getBoundingClientRect(), px = (e.clientX - b.left) * W / b.width; show((px - L) / (W - L - R) * MAX); }
+  svg.addEventListener("pointermove", at); svg.addEventListener("pointerdown", at);
+  show(12, true);
+})();
+</script>
+</body>
+</html>
