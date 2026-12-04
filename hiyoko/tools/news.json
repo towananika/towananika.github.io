@@ -16,14 +16,14 @@
 [
 "2026-12-04",
 366,
-"コメント返信：12月4日までに届いたコメントは管理の対象外に（未対応のまま確定して非表示。消してはいません）。12月5日から届くコメントだけを返します",
+"コメント管理：12月4日までに届いたコメントは管理の対象外に（未対応のまま確定して非表示。消してはいません）。12月5日から届くコメントだけを返します",
 "Comment replies: comments received up to Dec 4 are now out of scope (left as-is and hidden, not deleted). Only comments from Dec 5 on are handled.",
 "댓글 답장: 12월 4일까지 받은 댓글은 관리 대상에서 제외(미대응으로 확정하고 숨김, 삭제 아님). 12월 5일부터 받은 댓글만 답장합니다."
 ],
 [
 "2026-12-04",
 364,
-"コメント返信を「作業だけ」の画面に：上で Instagram と X を切りかえ。IG は返信の候補を押すだけでコピーして投稿が開き、「返信した」で次のコメントへ。コメントごとに待ち時間の色（60分すぎは赤）。X は「通知を開く」と、返信の型を押してコピー（X の API は有料なので使いません）。説明は「返信の決まり」（説明書）に分けました",
+"コメント管理を「作業だけ」の画面に：上で Instagram と X を切りかえ。IG は返信の候補を押すだけでコピーして投稿が開き、「返信した」で次のコメントへ。コメントごとに待ち時間の色（60分すぎは赤）。X は「通知を開く」と、返信の型を押してコピー（X の API は有料なので使いません）。説明は「コメント管理の説明書」に分けました",
 "Comment replies is now a work-only screen: switch Instagram / X at the top. On IG, tap a reply option to copy it and open the post; \"Replied\" jumps to the next comment. Each comment shows its wait time (red after 60 min). For X, open notifications and tap a reply template to copy (no paid X API). Explanations moved to the reply guide.",
 "댓글 답장을 '작업 전용' 화면으로: 위에서 Instagram과 X 전환. IG는 답장 후보를 누르면 복사되고 게시물이 열리며, '답장함'을 누르면 다음 댓글로. 댓글마다 대기 시간 색(60분 넘으면 빨강). X는 '알림 열기'와 답장 템플릿을 눌러 복사(유료 X API는 쓰지 않음). 설명은 '답장 규칙'(설명서)으로 분리"
 ],
@@ -72,7 +72,7 @@
 [
 "2026-11-30",
 138,
-"コメント管理：コメントの種類を16に増やし、返信の型をふつうの短い文に見直し（作り話や同じ文の連発をしない）。管理メニューに「返信の決まり」を追加",
+"コメント管理：コメントの種類を16に増やし、返信の型をふつうの短い文に見直し（作り話や同じ文の連発をしない）。管理メニューに「コメント管理の説明書」を追加",
 "Comment manager: 16 comment kinds; reply templates rewritten as plain short sentences (no made-up stories, no repeating the same line). Added \"Reply rules\" to the admin menu",
 "댓글 관리: 댓글 종류를 16가지로 늘리고, 답글 틀을 평범한 짧은 문장으로 다시 정리했습니다(지어낸 이야기·같은 문장 반복 없음). 관리 메뉴에 '답글 규칙'을 추가"
 ],

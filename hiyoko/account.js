@@ -52,7 +52,7 @@
     mem.appendChild(el('div', 'hy-set-h', 'チーム（関係者のみ）'));
     mem.appendChild(link('mgt/home/', '🏠 管理画面（きょうの仕事）'));
     var adm = el('div', 'adm-only');
-    adm.appendChild(link('mgt/comments/', '💬 コメント返信'));
+    adm.appendChild(link('mgt/comments/', '💬 コメント管理'));
     mem.appendChild(adm);
     p.appendChild(mem);
     langs(p);
