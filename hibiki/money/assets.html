@@ -181,7 +181,7 @@
 <script>
 (function () {
   var KEY = "hibiki-assets-v1";
-  var CATS = [["cash", "預金・現金", "#5f7358"], ["fund", "株式・ファンド", "#5b7c99"], ["safe", "定期・積立", "#85633f"], ["coin", "暗号資産", "#b08a1e"], ["deposit", "住まいの保証金", "#7d6aa0"], ["other", "そのほか", "#8a7a66"], ["debt", "借金・ローン（負債）", "#a8553f"]];
+  var CATS = [["cash", "預金・現金", "#5f7358"], ["fund", "株式・ファンド", "#5b7c99"], ["safe", "定期・積立", "#85633f"], ["coin", "暗号資産", "#b08a1e"], ["deposit", "住まいの保証金", "#7d6aa0"], ["pension", "退職年金", "#4f7d6e"], ["other", "そのほか", "#8a7a66"], ["debt", "借金・ローン（負債）", "#a8553f"]];
   function uid() { return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function defaults() { return { items: [{ id: uid(), name: "普通預金", amt: 0, cat: "cash" }, { id: uid(), name: "投資", amt: 0, cat: "fund" }] }; }
   function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.items) return s; } catch (e) {} return defaults(); }
@@ -198,7 +198,7 @@
     e.style.background = "hsl(" + h + ",42%,42%)"; e.setAttribute("aria-hidden", "true");
     return e;
   }
-  function catOf(k) { for (var i = 0; i < CATS.length; i++) if (CATS[i][0] === k) return CATS[i]; return CATS[6]; }
+  function catOf(k) { for (var i = 0; i < CATS.length; i++) if (CATS[i][0] === k) return CATS[i]; return catOf("other"); }
   function val(x) { return x.shares > 0 ? Math.round(x.shares * (+x.price || 0)) : (+x.amt || 0); }
   function total() { return S.items.reduce(function (t, x) { return x.cat === "debt" ? t : t + val(x); }, 0); }
   function debts() { return S.items.reduce(function (t, x) { return x.cat === "debt" ? t + val(x) : t; }, 0); }
@@ -259,7 +259,7 @@
     // 貸借対照表（左に資産、右に負債と純資産）。資産は 流動資産（すぐ使える）→ 投資資産 → 固定資産（長く動かさない）の順
     function cv(c) { return S.items.filter(function (x) { return x.cat === c; }).reduce(function (a, x) { return a + val(x); }, 0); }
     function ln(name, v) { return '<p><span>' + name + '</span><span>' + man(v) + '</span></p>'; }
-    var G = [["流動資産", ["cash"]], ["投資資産", ["fund", "coin"]], ["固定資産", ["safe", "deposit", "other"]]], left = "";
+    var G = [["流動資産", ["cash"]], ["投資資産", ["fund", "coin"]], ["固定資産", ["safe", "pension", "deposit", "other"]]], left = "";
     G.forEach(function (g) {
       var sub = g[1].reduce(function (a, c) { return a + cv(c); }, 0); if (!sub) return;
       left += '<h3><span>' + g[0] + '</span><small>' + man(sub) + '</small></h3>' + g[1].map(function (c) { var v = cv(c); return v ? ln(catOf(c)[1].replace(/（.*）/, ""), v) : ""; }).join("");
