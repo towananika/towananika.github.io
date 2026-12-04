@@ -84,3 +84,4 @@
 .hk-card-a:hover{border-color:var(--hy-beak,#F09000)}.hk-card-a:active{transform:scale(.99)}
 .hk-go{position:absolute;right:12px;bottom:10px;font-weight:800;color:var(--hy-beak,#F09000)}
 .hk-card-warn{border-left:5px solid var(--bad)}.hk-card-good{border-left:5px solid var(--good)}
+.hk-t:not(:has(tr > :nth-child(4))){min-width:0}

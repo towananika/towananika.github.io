@@ -45,6 +45,7 @@ ADMIN_TREE = [
   ("🏠 きょうの仕事", [("きょうの仕事", "mgt/home/", "mem")]),
   ("✍️ 毎日の運用", [("コメント返信", "mgt/comments/", "adm"), ("投稿チェック", "internal/play/", "mem"), ("返信の決まり", "internal/cmplan/", "adm")]),
   ("🎯 目標と数字", [("目標と計画", "mgt/", "adm")]),
+  ("📚 Xのしくみ（根拠）", [("Xのしくみ（根拠）", "mgt/#xalgo", "adm")]),
   ("⚙️ 設定", [("メンバーと招待", "internal/admin/", "adm"), ("資料の登録", "internal/admin/#docs-h", "adm"), ("Instagram 取り込み", "internal/admin/#ig-h", "adm"), ("X 取り込み（CSV）", "internal/admin/#x-h", "adm"), ("ページの部品（見本）", "kit/", "adm")]),
 ]
 ADMIN_PAGES = ["mgt/home/", "internal/admin/", "mgt/", "mgt/comments/", "internal/cmplan/", "internal/strategy/", "internal/review/", "internal/play/", "kit/"]
@@ -187,7 +188,7 @@ for p in PAGES + KEEP_TOC:
     html = re.sub(r'<!--fmap-->.*?<!--/fmap-->\n?', '', html, flags=re.S)
     html = re.sub(r'<nav class="hy-adm".*?</nav>\n?', '', html, flags=re.S)
     if p in ADMIN_PAGES:
-        html = re.sub(r'(<body[^>]*>\n?)', lambda m: m.group(1) + f'<a class="skip" href="#main">本文へスキップ</a><header class="hy-top hy-top-adm"><nav class="hy-path" aria-label="サイト"><a class="hy-logo" href="{pre}" aria-label="HIYOKO ファンサイトのホーム"><img class="hy-ic" src="{pre}img/hiyoko-icon.png" width="28" height="28" alt="">HIYOKO</a><span class="fan-badge" title="ファンが作った非公式サイトです。HIYOKO公式とは関係ありません。"><span class="fb-long">非公式ファンサイト</span><span class="fb-short" aria-hidden="true">非公式</span></span><a class="adm-badge" href="{pre}mgt/home/">管理</a></nav><a class="adm-home" href="{pre}">ホームへ</a><div class="hy-set"></div></header>\n' + tabs(p), html, count=1)
+        html = re.sub(r'(<body[^>]*>\n?)', lambda m: m.group(1) + f'<a class="skip" href="#main">本文へスキップ</a><header class="hy-top hy-top-adm"><nav class="hy-path" aria-label="サイト"><a class="hy-logo" href="{pre}" aria-label="HIYOKO ファンサイトのホーム"><img class="hy-ic" src="{pre}img/hiyoko-icon.png" width="28" height="28" alt="">HIYOKO</a><span class="fan-badge" title="ファンが作った非公式サイトです。HIYOKO公式とは関係ありません。"><span class="fb-long">非公式ファンサイト</span><span class="fb-short" aria-hidden="true">非公式</span></span><a class="adm-badge" href="{pre}mgt/home/">管理</a></nav>{"" if p == "mgt/home/" else f'<a class="adm-top" href="{pre}mgt/home/">管理トップ</a>'}<a class="adm-home" href="{pre}">ホームへ</a><div class="hy-set"></div></header>\n' + tabs(p), html, count=1)
     else:
       html = re.sub(r'(<body[^>]*>\n?)', lambda m: m.group(1) + f'<a class="skip" href="#main">本文へスキップ</a><header class="hy-top"><nav class="hy-path" aria-label="サイト"><a class="hy-logo" href="{pre or "./"}" aria-label="HIYOKO ファンサイトのホーム"><img class="hy-ic" src="{pre}img/hiyoko-icon.png" width="28" height="28" alt="">HIYOKO</a><span class="fan-badge" title="ファンが作った非公式サイトです。HIYOKO公式とは関係ありません。"><span class="fb-long">非公式ファンサイト</span><span class="fb-short" aria-hidden="true">非公式</span></span></nav><div class="hy-set"></div></header>\n' + tabs(p), html, count=1)
     # favicon = official HIYOKO profile icon (user's choice 2026-11-27)
