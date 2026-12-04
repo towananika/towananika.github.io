@@ -917,7 +917,7 @@
   const yrOf = r => r.yr || (r.granted.length ? Math.max(...r.granted.map(id => yearOf(curriculum(pack()).find(l => l.id === id) || { id }))) + 1 : 1);
   function retestState(p) {
     const r = regOf(p);
-    if (!isUni(p) || !r.term || r.retook || Object.keys(r.closed).length) return '';
+    if (!isUni(p) || p.noPlace || !r.term || r.retook || Object.keys(r.closed).length) return '';
     const s0 = ((r.dates || {})[r.term] || {}).s || r.enrolled || today();
     if (today() > shiftDay(s0, ADD_DROP)) return '';
     return r.placed && r.placed >= today() ? 'wait' : 'ok';
@@ -1085,20 +1085,24 @@
         <button class="back" id="toChart" aria-label="${t('海図へもどる')}">⚓</button>
         <div class="ad-l">
         <p class="dept">${t('とわなアカデミー')} · ${esc(nm(p, 'dept'))}</p>
-        <h1>${t('2年で、ゼロから B2 へ。')}</h1>
+        <h1>${p.noPlace ? esc(nm(p, 'promise')) : t('2年で、ゼロから B2 へ。')}</h1>
         </div>
         <div class="ad-r">
+        ${p.noPlace ? `<p class="lead">${t('Courses are taught in clear English (about B1). No entrance test: everyone starts in Year 1.')}</p>
+        <button class="go big" id="year1">${t('Start Year 1')}</button>
+        ${PACKS.en ? `<p class="small">${t('New to English?')} <button class="link" id="toEn">${t('Start in the Department of English')}</button></p>` : ''}` : `
         <p class="lead">${t('まず入学テスト（約5分）。あなたのレベルから始めます。')}</p>
         ${hasSynth && !canSpeakNow() ? '' : `<p class="pledge">🔈 ${t('音が出せるところで')}</p>`}
         <button class="go big" id="place">${t('入学テストを受ける')}</button>
-        <button class="back" id="year1">${t('テストなしで1年生から始める')}</button>
-        <p class="labln"><button class="link" id="toLab">🧪 ${S.apt ? t('Your language gift') : t('Find your language gift (8 min, optional)')}</button></p>
+        <button class="back" id="year1">${t('テストなしで1年生から始める')}</button>`}
+        <p class="labln" ${p.noPlace ? 'hidden' : ''}><button class="link" id="toLab">🧪 ${S.apt ? t('Your language gift') : t('Find your language gift (8 min, optional)')}</button></p>
         ${aboutBox(p)}
         ${polLinks()}
         </div>
       </section>`;
     document.getElementById('toChart').onclick = chart;
-    document.getElementById('place').onclick = startPlace;
+    if (document.getElementById('place')) document.getElementById('place').onclick = startPlace;
+    if (document.getElementById('toEn')) document.getElementById('toEn').onclick = () => sail('en');
     document.getElementById('year1').onclick = () => { enroll(p, 1); save(); admitLetter(); };
     document.getElementById('toLab').onclick = () => S.apt ? aptProfile(admission) : aptLab('admit');
     window.scrollTo(0, 0);
@@ -2167,7 +2171,7 @@
     return `<button class="mode testb final ${ok ? 'done' : ''}" data-final="${esc(sj.id)}" ${open && left && !ok ? '' : 'disabled'}><b>${ok ? '✓ ' : '📝 '}${t('期末試験')}${f && f.best != null ? ` · ${f.best}` : ''}${pct != null && f && f.best != null ? ` · ${t('成績 {0}', pct)}` : ''}</b>
       <span>${ok ? t('合格') : !open ? t('島をすべて合格すると受けられます') : left === FIN_TRIES ? t('この科目で学んだことから出題。小テスト {0}% ＋ 期末 {1}% で 80 なら単位', gradingOf(sj).quiz, gradingOf(sj).final) : left ? t('再試験はあと1回（最高 B-）') : t('今学期の期末は終わり。後の学期に取り直せます')}</span>
       ${!ok && open && !inc && left < FIN_TRIES ? `<span class="incl" data-inc="${esc(sj.id)}">${t('特別な事情がある時は「I（未完了）」に')}</span>` : inc ? `<span class="incl">I · ${t('次の学期の終わりまでに')}</span>` : ''}
-      <span class="goalsl">${sj.goals.map(([g]) => '・' + esc(g)).join('<br>')}</span></button>${!open ? cbeBtn(p, sj) : ''}`;
+      <span class="goalsl">${sj.goals.map(([g]) => '• ' + esc(g)).join('<br>')}</span></button>${!open ? cbeBtn(p, sj) : ''}`;
   }
   const cbeBtn = (p, sj) => canCbe(p, sj) ? `<button class="cbeb" data-cbe="${esc(sj.id)}">${t('もう知っている？ 試験で単位をとる（1回だけ）')}</button>` : '';
   function uniHome(p, unitCard, nu) {
@@ -2333,7 +2337,7 @@
       ...(pc && !pc.finals && !needReg ? [['unit', t('Lessons'), pc.left ? (pc.late ? t('{0} to catch up · late is OK', pc.left) : t('{0} left · by Sunday', pc.left)) : '✓ ' + t('on pace'), !pc.left, !nu]] : []),
       ['rv', t('復習'), wk.r ? '✓' : rv.length ? t('{0}問', rv.length) : t('なし'), !!wk.r || !rv.length, !rv.length],
       ['unit', t('授業の日'), t('{0} / {1} 日', Math.min(wk.days, planDays), planDays), wk.days >= planDays, needReg],
-      ['story', t('ストーリー'), wk.s ? '✓' : sto && sto.open ? nm(sto.nx) : sto && sto.nx ? t('あと {0} 回', sto.left) : t('なし'), !!wk.s, !(sto && (sto.open || sto.last))]
+      ...(sto ? [['story', t('ストーリー'), wk.s ? '✓' : sto && sto.open ? nm(sto.nx) : sto && sto.nx ? t('あと {0} 回', sto.left) : t('なし'), !!wk.s, !(sto && (sto.open || sto.last))]] : [])
     ];
     const menu = `<div class="menu" id="menu" hidden>
         <button class="mi" data-m="tr">📜 ${t('成績表')}</button>
@@ -2341,14 +2345,14 @@
         ${ph === 'study' || ph === 'ext' ? `<button class="mi" data-m="reg">🗓 ${t('科目と週の予定')}</button>` : ''}
         <button class="mi" data-m="acct">👤 ${t('マイページ')}${window.langSync && window.langSync.state.user ? '' : ' · ' + t('ログイン')}</button>
         <button class="mi" data-m="rush">⚡ ${t('60秒ラッシュ')}</button>
-        <button class="mi" data-m="lab">🧪 ${t('Aptitude Lab')}</button>
+        ${p.noPlace ? '' : `<button class="mi" data-m="lab">🧪 ${t('Aptitude Lab')}</button>`}
         <button class="mi" data-m="chart">🧭 ${t('ほかの言語')}</button>
         ${installEvt ? `<button class="mi" data-m="install">📲 ${t('ホーム画面に追加')}</button>` : ''}
         <button class="mi ${quiet() ? 'on' : ''}" data-m="quiet">🔇 ${t('今日は音なし')}${quiet() ? ' ✓' : ''}</button>
         <button class="mi ${S.slow ? 'on' : ''}" data-m="slow">🐢 ${t('ゆっくり読む')}${S.slow ? ' ✓' : ''}</button>
         ${!r.pledge ? `<button class="mi" data-m="id">🪪 ${t('学生証をもらう')}</button>` : ''}
         ${retestState(p) === 'ok' ? `<button class="mi" data-m="retake" id="retake">↺ ${t('入学テストを受け直す（1回だけ）')}</button>` : retestState(p) === 'wait' ? `<button class="mi" disabled>↺ ${t('入学テストの受け直しは明日から（1回だけ）')}</button>` : ''}
-        ${curSem(p) >= 4 ? `<button class="mi" data-m="b2">🎯 ${t('B2 チェック（任意）')}</button>` : ''}
+        ${curSem(p) >= 4 && !p.noPlace ? `<button class="mi" data-m="b2">🎯 ${t('B2 チェック（任意）')}</button>` : ''}
         ${reg ? `<button class="mi" data-m="ics">📅 ${t('カレンダーに入れる')}</button>` : ''}
         ${reg ? `<button class="mi" data-m="end" id="endTerm">⏹ ${t('学期を終える')}</button>` : ''}
         ${aboutBox(p)}
@@ -2797,6 +2801,7 @@
         <h1 class="chart-h">何を学ぶ？</h1>
         <p class="chart-sub">タップするだけで始まります。</p>
         ${en ? `<button class="ltile main" data-l="en"><span class="flag" aria-hidden="true">🗽</span><span class="ln"><b>アメリカ英語</b><small>${esc(enLine)}</small></span><span class="lgo">▶</span></button>` : ''}
+        ${PACKS.la ? `<button class="ltile main" data-l="la"><span class="flag" aria-hidden="true">📚</span><span class="ln"><b>教養学科</b><small>${esc(S.reg && S.reg.la && S.reg.la.term ? termName(PACKS.la) : 'Liberal Arts · 心・社会・自然・歴史を英語で')}</small></span><span class="lgo">▶</span></button>` : ''}
         ${st ? `<p class="small streakl">🔥 ${st}日つづけて（1日休んでもOK）</p>` : ''}
         <h2 class="group">準備中の学科</h2>
         <p class="small">言語は地域の言葉が基準です。学びたいものを押してください。次に開く学科を決める参考にします。</p>
@@ -2887,7 +2892,7 @@
           <label class="fld"><span>${t('名前（この端末だけ）')}</span><input id="myName" maxlength="30" value="${esc(myName())}"></label></div></div>
         <h2 class="group">${t('学びたい言語')}</h2>
         <div class="langsel">${[0, 1, 2].map(i => `<label class="fld"><span>${t(['第1', '第2', '第3'][i])}</span>${sel('lang' + i, langList, langs[i] || (i === 0 ? 'en' : ''))}</label>`).join('')}</div>
-        ${isUni(pack() || {}) ? `<button class="aptrow" id="toLab"><span>🧪</span><span><b>${t('Your language gift')}</b><span class="small">${S.apt ? esc([S.apt.style === 'ear' ? t('Listen first') : t('See first'), S.apt.goal === 'speak' ? t('Path: Speak') : t('Path: Read & listen')].join(' · ')) : t('Aptitude Lab · 8 min, optional')}</span></span><span aria-hidden="true">›</span></button>` : ''}
+        ${isUni(pack() || {}) && !pack().noPlace ? `<button class="aptrow" id="toLab"><span>🧪</span><span><b>${t('Your language gift')}</b><span class="small">${S.apt ? esc([S.apt.style === 'ear' ? t('Listen first') : t('See first'), S.apt.goal === 'speak' ? t('Path: Speak') : t('Path: Read & listen')].join(' · ')) : t('Aptitude Lab · 8 min, optional')}</span></span><span aria-hidden="true">›</span></button>` : ''}
         ${acctHtml()}
         <details class="more"><summary>${t('もっとくわしく（任意）')}</summary>
           <p class="small">${t('入れなくても学習は何も変わりません。ログインしている時だけ記録といっしょに保存し、名前なしの数として、新しい学科や教材を決めるのに使います。')}</p>
