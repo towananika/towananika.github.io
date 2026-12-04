@@ -882,7 +882,7 @@
       r = S.reg[p.id] = { term: 0, terms: {}, closed: {}, granted: [], fails: {}, tl: {}, deg: {} };
       const g = (S.grade || {})[p.id];   // 前の形（学年だけ）からの引っ越し：それまでに受かった科目は「これまでの記録」として単位に
       if (g && isUni(p)) {
-        r.term = (g - 1) * 2 + 1; r.granted = curriculum(p).filter(l => yearOf(l) < g).map(l => l.id);
+        r.term = (g - 1) * 2 + 1; r.granted = curriculum(p).filter(l => yearOf(l) < g && !(g >= 3 && l.cefr === 'B2')).map(l => l.id);
         r.terms['0'] = sjInfo(p).filter(x => !r.granted.includes(x.l.id) && subjectDone(p, x.sj)).map(x => x.sj.id); r.closed['0'] = true;
         if (g >= 3) r.xfer = { ok: today(), entry: true };
       }
@@ -983,21 +983,46 @@
   function skillOfSj(sj) { const k = new Set((sj.units || []).map(u => u.kind)); return k.has('story') ? 'listen' : k.has('read') ? 'read' : k.has('spell') || k.has('grammar') ? 'sent' : 'vocab'; }
   const weakOf = sk => Object.keys(sk || {}).filter(k => sk[k][1] && sk[k][0] / sk[k][1] < 0.8);
   // 受講申請のおすすめ6科目：必須が先（今の学期 → 前の学期の残り → 次の学期）、のこりを選択科目で。F は取り直しを先に。テストで弱い分野の科目を少し上に
-  function regChoices(p) { return sjInfo(p).filter(x => !x.sj.soon && x.sj.units && !['T', 'C', 'A'].includes(sjState(p, x.sj)) && failsOf(p, x.sj.id) <= RETAKES); }
+  /* 単語と意味だけの科目（島がすべて vocab）は、全部の語に例文がそろうまで開かない（2026-12-04 ひびき「単語と意味だけの講座は非アクティブにする。例文や使い方をわかるように改善して」）。
+     いまの学期にもう申請している人は、そのまま続けられる（外すこともできる） */
+  const wordOnlyThin = (p, sj) => /^en/.test(p.tts || '') && !sj.tts && (sj.units || []).length && sj.units.every(u => u.kind === 'vocab') && sj.units.some(u => u.words.some(w => !hasExs(w[0])));
+  /* C1 の科目は、B2 の必修がそろってから（2026-12-04 ひびき「すべてのC1を受講した学生からはずす。B2にかえる」）。B2 は語・読む・聞く・文法の土台 */
+  const b2Done = p => sjInfo(p).filter(x => x.lv === 'B2' && x.sj.cat === 'req' && !x.sj.soon && !wordOnlyThin(p, x.sj)).every(x => ['T', 'C'].includes(sjState(p, x.sj)));
+  const c1Locked = (p, x) => ['C1', 'C2'].includes(x.lv) && !p.noPlace && !b2Done(p);
+  function regChoices(p) { const r = regOf(p), now = r.terms[r.term] || []; return sjInfo(p).filter(x => !x.sj.soon && x.sj.units && !(wordOnlyThin(p, x.sj) && !now.includes(x.sj.id)) && !(c1Locked(p, x) && !now.includes(x.sj.id)) && !['T', 'C', 'A'].includes(sjState(p, x.sj)) && failsOf(p, x.sj.id) <= RETAKES); }
+  /* いま C1 の科目を取っている学生：一度だけ、C1 を外して B2 の科目にかえる。3年から入った人の B2 の認定も外す（進みの記録は消さない。あとで C1 を取る時にそのまま使える） */
+  function c1ToB2() {
+    Object.keys(S.reg || {}).forEach(id => {
+      const p = PACKS[id], r = S.reg[id]; if (!p || !isUni(p) || p.noPlace || !r.term || r.b2fix) return;
+      r.b2fix = today();
+      const b2 = curriculum(p).filter(l => l.cefr === 'B2').map(l => l.id);
+      if ((r.yr >= 3 || (r.xfer && r.xfer.entry)) && b2.some(x => r.granted.includes(x))) r.granted = r.granted.filter(x => !b2.includes(x));
+      const n = r.term; if (r.closed[n] || !r.terms[n]) return;
+      const isC1 = sid => { const x = infoOf(p, sid); return x && ['C1', 'C2'].includes(x.lv); };
+      const had = r.terms[n], keep = had.filter(sid => !isC1(sid)); if (keep.length === had.length) return;
+      r.terms[n] = keep; if (r.audit && r.audit[n]) r.audit[n] = r.audit[n].filter(sid => !isC1(sid));
+      const cr = keep.reduce((a, sid) => a + infoOf(p, sid).sj.credits, 0);
+      const add = []; let c = cr;
+      recommend(p).filter(sid => !keep.includes(sid)).forEach(sid => { const k = infoOf(p, sid).sj.credits; if (c + k <= MAX_CR) { add.push(sid); c += k; } });
+      r.terms[n] = keep.concat(add); r.c1out = had.filter(isC1);
+      if (r.audit && r.audit[n]) r.audit[n] = r.audit[n].filter(sid => !isC1(sid));
+    });
+    save();
+  }
   // 適性ラボの目標（話す／読む・聞く）：選択科目の並びを少しだけ寄せる（必須は変わらない）
   const goalFit = sj => { const g = S.apt && S.apt.goal, n = String(sj.titleT || sj.title || ''); if (!g || sj.cat === 'req') return 0;
     return g === 'speak' ? (/Speak|Talk|Listen|Convers|Pronun|Sound/i.test(n) ? 6 : 0) : (/Read|Writ|Liter|Listen|Book/i.test(n) ? 6 : 0); };
   function recommend(p) {
-    const r = regOf(p), cur = curSem(p), weak = weakOf(r.place);
+    const r = regOf(p), cur = curSem(p), weak = weakOf(r.place), b2first = !p.noPlace && cur >= 4 && !b2Done(p);
     const score = x => {
       const d = semNo(x.l) - cur;
-      return (x.sj.cat === 'req' ? 100 : 50) + (x.sj.core ? 10 : 0) - (d === 0 ? 0 : d < 0 ? 10 * -d - 5 : 60 * d) + (sjState(p, x.sj) === 'F' ? 20 : 0) + (weak.includes(skillOfSj(x.sj)) ? 8 : 0) + goalFit(x.sj) - (x.sj.xl ? 500 : 0);
+      return (x.sj.cat === 'req' ? 100 : 50) + (x.sj.core ? 10 : 0) - (d === 0 ? 0 : d < 0 ? 10 * -d - 5 : 60 * d) + (sjState(p, x.sj) === 'F' ? 20 : 0) + (weak.includes(skillOfSj(x.sj)) ? 8 : 0) + goalFit(x.sj) - (x.sj.xl ? 500 : 0) + (b2first && x.lv === 'B2' ? 40 : 0);   // C1 の前に B2：3年でも B2 の科目を先に
     };
     return regChoices(p).filter(x => !x.sj.xl).sort((a, b) => score(b) - score(a)).slice(0, MAX_CR / 3).map(x => x.sj.id);   // 6科目（18単位）。2026-12-03 ひびき「学期で基本6つ」
   }
   function enroll(p, year) {   // 入学：入る学年より前の学期は「入学時に認定」。3年から入る人は編入と同じ扱い
     const r = regOf(p);
-    r.term = (year - 1) * 2 + 1; r.yr = year; r.enrolled = today(); r.granted = curriculum(p).filter(l => yearOf(l) < year).map(l => l.id);
+    r.term = (year - 1) * 2 + 1; r.yr = year; r.enrolled = today(); r.granted = curriculum(p).filter(l => yearOf(l) < year && !(year >= 3 && l.cefr === 'B2')).map(l => l.id);   // B2 は認定しない：3年から入る人も B2 の科目を取ってから C1 へ（2026-12-04 ひびき「C1をはずす。B2にかえる」）
     delete r.terms[r.term]; r.xfer = year >= 3 ? { ok: today(), entry: true } : null;
     S.openLv = S.openLv || {}; S.openLv[p.id] = 'S' + r.term;
   }
@@ -1541,10 +1566,18 @@
     const s = itemsOf(pack()).find(x => x.kind === 's' && x.unit === it.unit && (' ' + x.s.toLowerCase().replace(/[.,!?。！？]/g, ' ') + ' ').includes(' ' + w + ' '));
     return s ? disp(pack(), s.s) : '';
   }
+  /* 単語の勉強のカードだけ：発音記号・例文3つ・語源（2026-12-04 ひびき「例文3つ」「発音記号は単語の勉強のときのみ」「語源も」）。英語の語だけ */
+  const enWord = it => { const p = pack(); if (!/^en/.test(p.tts || '') || it.tts) return null;
+    const W = window.EN_WORDS || {}, I = window.EN_IPA || {}, k = [it.w, String(it.w).toLowerCase()].find(x => W[x] || I[x]);
+    if (!k) return null; const [ex, ety] = W[k] || ['', '']; return { ipa: I[k] || I[String(it.w).toLowerCase()] || '', exs: ex ? ex.split('|') : [], ety: ety || '' }; };
+  const markWord = (s, w) => { const h = esc(s), m = String(w).toLowerCase().split(' ')[0].replace(/[^a-z'’-]/g, '').slice(0, Math.max(3, String(w).length - 2));
+    return m.length < 2 ? h : h.replace(new RegExp('\\b(' + m.replace(/[-'’]/g, '.') + '[a-z’\'-]*)', 'i'), '<b>$1</b>'); };
+  const hasExs = w => !!(window.EN_WORDS || {})[w];
   function introCard(it) {
-    const ex = exampleOf(it);
-    if (it.kind === 'w') return `${it.img ? `<p class="ibig">${esc(it.img)}</p>` : ''}<p class="iword">${esc(it.w)}</p>${it.py ? `<p class="ipy">${esc(it.py)}</p>` : ''}
-      ${it.def && !it.picStage ? `<p class="idef">${esc(it.def)}</p>` : ''}${ex ? `<p class="iex">“${esc(ex)}”</p>` : ''}`;
+    const ex = exampleOf(it), xw = it.kind === 'w' ? enWord(it) : null;
+    if (it.kind === 'w') return `${it.img ? `<p class="ibig">${esc(it.img)}</p>` : ''}<p class="iword">${esc(it.w)}</p>${it.py ? `<p class="ipy">${esc(it.py)}</p>` : ''}${xw && xw.ipa ? `<p class="ipa">${esc(xw.ipa)}</p>` : ''}
+      ${it.def && !it.picStage ? `<p class="idef">${esc(it.def)}</p>` : ''}${xw && xw.exs.length ? `<ul class="iexs">${xw.exs.map(e => `<li>${markWord(e, it.w)}</li>`).join('')}</ul>` : ex ? `<p class="iex">“${esc(ex)}”</p>` : ''}
+      ${xw && xw.ety ? `<p class="iety"><b>${t('Word origin')}</b> · ${esc(xw.ety)}</p>` : ''}`;
     if (it.kind === 'p') return `<p class="iword">${esc(it.w)}</p>${it.def ? `<p class="idef">${esc(it.def)}</p>` : ''}${it.bad && it.bad[0] ? `<p class="ibad">${t('よくある間違い')}: <s>${esc(it.bad[0])}</s></p>` : ''}`;
     if (it.kind === 'g') return `<p class="iword">${esc(it.w)}</p><p class="idef">${esc(it.en || '')}</p><p class="iex">${t('例：')}${esc(it.ex)}</p>`;
     if (it.kind === 'd') return `<p class="iword">${esc(it.w)}</p><p class="ipy">${esc(it.parts.join(' + '))}（${esc(it.glossEn || it.gloss)}）</p>${it.def ? `<p class="idef">${esc(it.def)}</p>` : ''}`;
@@ -3038,6 +3071,7 @@
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
   if ('serviceWorker' in navigator && !navigator.webdriver) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   // 途中で閉じた課・テストを先に片づけてから、URL のページへ（入学していない時などは海図へ）
+  c1ToB2();
   liveRecover();
   route();
 })();
