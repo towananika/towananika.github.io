@@ -7,7 +7,7 @@
   var gate = document.getElementById('gate'), box = document.getElementById('cm');
   if (!box) return;
   var data = null, tab = 'open', kf = '', done = '', MIN = 60000, timer = null, nextId = '';
-  var pf = 'ig', xk = '', xl = 'en', tpl = null; // pf=IG/X の切りかえ、X の型（返信の説明書から読む）
+  var pf = 'ig', xk = 'love', xl = 'en', xo = null; // pf=IG/X の切りかえ。X は種類と言語を選ぶと、サーバーが部品を組み合わせて候補を4つ出す
   try { pf = localStorage.getItem('cm-pf') === 'x' ? 'x' : 'ig'; xl = localStorage.getItem('cm-xl') || 'en'; } catch (e) {}
   var GUIDE = '../../internal/cmplan/';
   // 2026-12-04 オーナー決定：12/4（日本時間）までに届いたコメントは未対応のまま確定し、管理の対象外（消さずに隠すだけ）
@@ -41,7 +41,7 @@
     var c = el('article', 'cm-card');
     var p = el('div', 'cm-post');
     if (/^https:\/\//.test(post.thumb || '')) { var im = el('img'); im.src = post.thumb; im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; im.onerror = function () { im.remove(); }; p.appendChild(im); }
-    p.appendChild(el('span', '', (post.text || '投稿').split('\n')[0]));
+    p.appendChild(el('span', '', it.test ? '🧪 テスト用のコメント（IG・X には出ません）' : (post.text || '投稿').split('\n')[0]));
     var left = post.at ? 60 - Math.floor((Date.now() - Date.parse(post.at)) / MIN) : -1;
     if (left > 0 && it.status === 'open') p.appendChild(el('b', 'cm-timer', '⏱ 残り' + left + '分'));
     c.appendChild(p);
@@ -77,7 +77,7 @@
       };
       // この種類の返信候補。押すと そのままコピーしてIGが開く
       if (it.opts && it.opts.length) {
-        var ol = el('div', 'cm-opts'); ol.appendChild(el('span', 'cm-opts-h', ig ? '押すとコピーしてIGが開きます' : '押すとコピーします'));
+        var ol = el('div', 'cm-opts');
         it.opts.forEach(function (t) {
           var o = btn(t, true, function () { ta.value = t; it.draft = t; call('cm_set', { id: it.id, draft: t }); ol.querySelectorAll('.cm-opt').forEach(function (x) { x.setAttribute('aria-pressed', String(x === o)); }); go(t); });
           o.className = 'cm-opt'; o.setAttribute('aria-pressed', String(t === ta.value)); ol.appendChild(o);
@@ -87,11 +87,14 @@
       b.appendChild(btn(ig ? 'コピーしてIGで開く' : 'コピー', false, function () { go(ta.value); }));
       b.appendChild(ok);
       b.appendChild(btn(it.kind === 'bot' ? '非表示にした' : '返さない', true, function () { setStatus(it, 'hidden'); }));
+      if (it.test) b.appendChild(btn('🗑 テストを消す', true, function () { call('cm_set', { id: it.id, del: true }).then(function () { toast('テストを消しました'); load(); }); }));
       c.appendChild(b);
     } else {
       var t = it.status === 'hidden' ? '返さない（非表示）' : it.by === 'auto' ? 'Instagram で返信ずみ' : '返信した';
       c.appendChild(el('p', 'cm-done', '✓ ' + t + (it.reply ? '：「' + it.reply + '」' : it.draft && it.status === 'done' ? '：「' + it.draft + '」' : '')));
-      var bb = el('div', 'cm-btns'); bb.appendChild(btn('未対応にもどす', true, function () { setStatus(it, 'open'); })); c.appendChild(bb);
+      var bb = el('div', 'cm-btns'); bb.appendChild(btn('未対応にもどす', true, function () { setStatus(it, 'open'); }));
+      if (it.test) bb.appendChild(btn('🗑 テストを消す', true, function () { call('cm_set', { id: it.id, del: true }).then(function () { toast('テストを消しました'); load(); }); }));
+      c.appendChild(bb);
     }
     return c;
   }
@@ -113,7 +116,7 @@
     box.appendChild(bar);
     if (pf === 'x') { renderX(); return; }
     var top = el('div', 'cm-top'), big = el('div', 'cm-big', '未対応 ' + data.open + '件');
-    big.appendChild(el('small', '', '自動で集める（10分ごと）・最終 ' + (data.last ? ago(new Date(data.last).toISOString()) : 'まだ')));
+    big.appendChild(el('small', '', '最終 ' + (data.last ? ago(new Date(data.last).toISOString()) : 'まだ')));
     top.appendChild(big);
     var run = btn('↻ いま集める', true, function () { run.disabled = true; run.textContent = '集めています…'; call('cm_run').then(function () { load(); }, function () { load(); }); });
     top.appendChild(run); box.appendChild(top);
@@ -141,46 +144,45 @@
     if (!its.length) list.appendChild(el('div', 'cm-empty', tab === 'open' ? '🎉 未対応のコメントはありません' : 'まだありません'));
     box.appendChild(list);
     if (past) box.appendChild(el('p', 'cm-past', '12月4日までのコメント ' + past + '件は対象外（非表示）'));
+    var tb = btn('🧪 テスト用コメントを1件たす', true, function () { tb.disabled = true; call('cm_test', {}).then(function () { tab = 'open'; kf = ''; toast('テスト用コメントを足しました'); load(); }); });
+    tb.classList.add('cm-testbtn'); box.appendChild(tb);
     // 「返信した」のあと、次のカードを画面の上へ
     if (nextId && tab === 'open') { var f = list.querySelector('.cm-card'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
     nextId = '';
   }
   // X：API は有料なので集めない。通知を開き、型を押してコピー → X で貼って返す
-  var XL = { en: '🇬🇧 English', ja: '🇯🇵 日本語', ko: '🇰🇷 한국어' }, FLAG = { en: '🇬🇧', ja: '🇯🇵', ko: '🇰🇷' };
+  var XL = { en: '🇬🇧 English', ja: '🇯🇵 日本語', ko: '🇰🇷 한국어' };
   function renderX() {
-    var top = el('div', 'cm-top'), big = el('div', 'cm-big', 'X の返信');
-    big.appendChild(el('small', '', '通知を開いて、型を押してコピー → 貼って返す'));
-    top.appendChild(big);
+    var top = el('div', 'cm-top');
+    top.appendChild(el('div', 'cm-big', 'X'));
     var a = el('a', 'gate-btn', '𝕏 通知を開く'); a.href = 'https://x.com/notifications/mentions'; a.target = '_blank'; a.rel = 'noopener'; top.appendChild(a);
     box.appendChild(top);
     var lg = el('div', 'cm-tabs');
-    Object.keys(XL).forEach(function (k) { var b = btn(XL[k], false, function () { xl = k; try { localStorage.setItem('cm-xl', k); } catch (e) {} render(); }); b.className = ''; b.setAttribute('aria-pressed', String(xl === k)); lg.appendChild(b); });
+    Object.keys(XL).forEach(function (k) { var b = btn(XL[k], false, function () { xl = k; xo = null; try { localStorage.setItem('cm-xl', k); } catch (e) {} render(); }); b.className = ''; b.setAttribute('aria-pressed', String(xl === k)); lg.appendChild(b); });
     box.appendChild(lg);
-    if (!tpl) { box.appendChild(el('div', 'cm-empty', '型を読みこんでいます…')); loadTpl(); return; }
-    if (!tpl.length) { box.appendChild(el('div', 'cm-empty', '型を読みこめませんでした。説明書のページが登録されているか確かめてください。')); return; }
-    if (!xk || !tpl.some(function (g) { return g.h === xk; })) xk = (tpl.filter(function (g) { return /愛情/.test(g.h); })[0] || tpl[0]).h; // いちばん多い「愛情」から
     var sum = el('div', 'cm-sum');
-    tpl.forEach(function (g) { var b = btn(g.h, false, function () { xk = g.h; render(); }); b.className = ''; b.setAttribute('aria-pressed', String(xk === g.h)); sum.appendChild(b); });
+    Object.keys(KIND).filter(function (k) { return k !== 'bot'; }).sort(function (a, b) { return (PRI[a] || 3) - (PRI[b] || 3); }).forEach(function (k) {
+      var b = btn(KIND[k], false, function () { xk = k; xo = null; render(); }); b.className = ''; b.setAttribute('aria-pressed', String(xk === k)); sum.appendChild(b);
+    });
     box.appendChild(sum);
-    var g = tpl.filter(function (x) { return x.h === xk; })[0], ol = el('div', 'cm-opts');
-    var ts = g.list.filter(function (t) { return t.indexOf(FLAG[xl]) === 0; }).map(function (t) { return t.slice(FLAG[xl].length).trim(); });
-    if (!ts.length) ts = g.list.map(function (t) { return t.replace(/^(🇬🇧|🇯🇵|🇰🇷)\s*/, ''); });
-    ts.forEach(function (t) {
+    if (!xo) { box.appendChild(el('div', 'cm-empty', '…')); loadX(); return; }
+    if (!xo.length) { box.appendChild(el('div', 'cm-empty', '候補を読みこめませんでした')); return; }
+    var ol = el('div', 'cm-opts');
+    xo.forEach(function (t) {
       var o = btn(t, true, function () {
         (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('コピーしました'); }, function () { toast('コピーできませんでした'); });
-        ol.querySelectorAll('.cm-opt').forEach(function (x) { x.setAttribute('aria-pressed', String(x === o)); });
+        var r = xrec(); r.unshift(t); try { localStorage.setItem(XR(), JSON.stringify(r.slice(0, 12))); } catch (e) {}
+        o.setAttribute('aria-pressed', 'true'); setTimeout(function () { xo = null; if (pf === 'x') render(); }, 900);
       });
       o.className = 'cm-opt'; o.setAttribute('aria-pressed', 'false'); ol.appendChild(o);
     });
     box.appendChild(ol);
   }
-  function loadTpl() {
-    window.triToken().then(function (tk) {
-      return fetch(API + 'doc', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify({ id: 'cmplan' }) });
-    }).then(function (r) { return r.json(); }).then(function (o) {
-      var d = JSON.parse(o.html || '{}'), t = (d.tabs || []).filter(function (x) { return x.id === 'templates'; })[0];
-      tpl = t ? t.blocks.filter(function (b) { return b.type === 'text' && b.heading && b.list; }).map(function (b) { return { h: b.heading, list: b.list }; }) : [];
-    }).catch(function () { tpl = []; }).then(function () { if (pf === 'x') render(); });
+  // この端末で最近コピーした文（言語・種類ごと）。サーバーはこれと部品がかぶらない候補を返す
+  function XR() { return 'cm-xrec-' + xl + '-' + xk; }
+  function xrec() { try { return JSON.parse(localStorage.getItem(XR()) || '[]'); } catch (e) { return []; } }
+  function loadX() {
+    call('cm_opts', { lang: xl, kind: xk, recent: xrec() }).then(function (o) { xo = (o && o.opts) || []; }, function () { xo = []; }).then(function () { if (pf === 'x') render(); });
   }
   function load() {
     call('cm_list').then(function (o) {
@@ -188,7 +190,7 @@
       if (o.error) { gate.hidden = false; gate.replaceChildren(el('p', 'gate-msg', '読みこめませんでした（' + o.error + '）。')); return; }
       // 書いている途中の下書きは消さない
       var typing = document.activeElement && document.activeElement.classList.contains('cm-draft');
-      var all = o.items || []; o.items = all.filter(function (i) { return Date.parse(i.at) >= CM_FROM; }); past = all.length - o.items.length;
+      var all = o.items || []; o.items = all.filter(function (i) { return i.test || Date.parse(i.at) >= CM_FROM; }); past = all.length - o.items.length;
       o.open = o.items.filter(function (i) { return i.status === 'open'; }).length;
       data = o; if (!typing) render();
     }).catch(function () { gate.hidden = false; gate.replaceChildren(el('p', 'gate-msg', '読みこめませんでした。通信を確かめてください。')); });
