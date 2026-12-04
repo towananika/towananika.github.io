@@ -1327,7 +1327,7 @@
             ['synchronize', ['syn', 'chron', 'ize'], 'いっしょ＋時間＋する', '同時にする', 2, 'together + time + make', 'to make things happen at the same time']
           ] }
       ] },
-      { id: 'brs', title: '補講：まちがえやすい音（f/p・s/sh・語の終わり）', titleT: 'Bridge: Sounds East Asian learners mix up', credits: 3, cat: 'maj', bridge: true, cefr: 'B1', goals: [['Hear and say f and p', ['bs1']], ['Hear and say s, sh and z', ['bs2']], ['Hear and say the last sound of a word', ['bs3']]], units: [
+      { id: 'brs', title: '補講：まちがえやすい音（f/p・s/sh・語の終わり）', titleT: 'Bridge: Sounds that are easy to mix up', credits: 3, cat: 'maj', bridge: true, cefr: 'B1', goals: [['Hear and say f and p', ['bs1']], ['Hear and say s, sh and z', ['bs2']], ['Hear and say the last sound of a word', ['bs3']]], units: [
         { id: 'bs1', title: 'f と p', titleT: 'f and p', icon: '🦷', kind: 'pairs',
           rule: ['*f*: top teeth on your bottom lip, then blow.', '*p*: close both lips, then pop them open.', '*f*ork 🍴 · *p*ork 🥓'],
           ruleT: 'f: teeth on the lip and blow · p: lips together, then pop',

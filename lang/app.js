@@ -37,6 +37,9 @@
       <p><b>${t('ビジョン')}</b><br>${esc(nm(p.about, 'vision'))}</p>
       <p><b>${t('ミッション')}</b><br>${esc(nm(p.about, 'mission'))}</p></details>` : '';
   // マスコット「Nex」（ラッコ）：絵文字1つで作る相棒。ラッコは手をつないで眠る＝Nexus（つながり）。2026-12-04
+  // 寄付：お金の機能は入れない。外のサービス（Ko-fi など）へのリンク1行だけ。URL を入れるとマイページに出る（空なら出ない）。2026-12-04
+  const DONATE_URL = '';
+  const giveHtml = () => DONATE_URL ? `<p class="give">${t('Towana is free, with no ads. If it helps your work or life,')} <a href="${esc(DONATE_URL)}" target="_blank" rel="noopener">${t('you can support it')}</a></p>` : '';
   const BUDDY = '🦦';
   const buddy = (mood, line) => `<div class="buddy m-${mood}"><span class="bf" aria-hidden="true">${BUDDY}<i>${{ joy: '🎉', ok: '✨', try: '💪', hi: '', rest: '🌙' }[mood] || ''}</i></span><p class="bb"><b>Nex</b> ${esc(line)}</p></div>`;
   const dayPick = a => a[Math.floor(Date.now() / 864e5) % a.length];
@@ -2678,7 +2681,7 @@
      くわしい情報は「もっとくわしく（任意）」の中だけ。入れなくても何も変わらない。統計は名前なしの数だけ。いつでも消せる */
   const OPT = [
     ['age', ['年代', 'Age'], [['u18', '〜17', 'Under 18'], ['18', '18〜24', '18–24'], ['25', '25〜34', '25–34'], ['35', '35〜44', '35–44'], ['45', '45〜54', '45–54'], ['55', '55〜', '55+']]],
-    ['region', ['住んでいる地域', 'Where you live'], [['jp', '日本', 'Japan'], ['kr', '韓国', 'Korea'], ['cn', '中国', 'China'], ['tw', '台湾', 'Taiwan'], ['sea', '東南アジア', 'Southeast Asia'], ['asia', 'ほかのアジア', 'Other Asia'], ['am', 'アメリカ大陸', 'Americas'], ['eu', 'ヨーロッパ', 'Europe'], ['oth', 'そのほか', 'Other']]],
+    ['region', ['住んでいる地域', 'Where you live'], [['jp', '日本', 'Japan'], ['kr', '韓国', 'Korea'], ['cn', '中国', 'China'], ['tw', '台湾', 'Taiwan'], ['sea', '東南アジア', 'Southeast Asia'], ['asia', 'ほかのアジア', 'Other Asia'], ['am', 'アメリカ大陸', 'Americas'], ['eu', 'ヨーロッパ', 'Europe'], ['me', '中東', 'Middle East'], ['oc', 'オセアニア', 'Oceania'], ['af', 'アフリカ', 'Africa'], ['oth', 'そのほか', 'Other']]],
     ['native', ['母語', 'First language'], 'LANGS'],
     ['job', ['いまの仕事', 'Work'], [['st', '学生', 'Student'], ['of', '会社員', 'Office worker'], ['se', '自営業', 'Self-employed'], ['ho', '家事', 'Homemaker'], ['js', '仕事を探している', 'Looking for work'], ['re', '退職', 'Retired'], ['oth', 'そのほか', 'Other']]],
     ['hours', ['1週間に学べる時間', 'Study time a week'], [['h1', '1時間未満', 'Under 1 h'], ['h2', '1〜2時間', '1–2 h'], ['h3', '3〜5時間', '3–5 h'], ['h5', '5時間以上', '5 h+']]],
@@ -2769,6 +2772,7 @@
           ${signedIn ? `<p><button class="back danger" id="delAcct">${t('ログインのアカウントを消す')}</button></p>` : `<p class="small">${t('クラウドの写しも消すには、先にログインしてください。')}</p>`}
           <p class="small" id="delMsg" aria-live="polite"></p>
         </details>
+        ${giveHtml()}
         ${polLinks()}
       </section>`;
     const $ = id => document.getElementById(id);
