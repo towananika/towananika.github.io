@@ -18,7 +18,8 @@
     var row = el('div', 'ck-btns'), s = el('button', 'ck-b', '📤 友だちに送る'), g = el('a', 'ck-b ck-ig', '📸 公式Instagramで もっと見る');
     s.type = 'button'; s.onclick = function () { share(c, s); };
     g.href = IG; g.target = '_blank'; g.rel = 'noopener';
-    row.appendChild(s); row.appendChild(g); return row;
+    var m = el('a', 'ck-b', '🎨 このひよこで作る'); m.href = base + 'maker/#' + c.id;
+    row.appendChild(m); row.appendChild(s); row.appendChild(g); return row;
   }
   // きょうのひよこ：日本時間の日付で毎日かわる（だれが見ても同じ日は同じひよこ）
   var box = document.getElementById('ck-today');

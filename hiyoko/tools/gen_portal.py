@@ -158,7 +158,7 @@ for _id, (_ja, _en, _ko), _tag in CHICKS:
     _cd.append({"id": _id, "name": _ja, "tag": _tag, "w": _w, "h": _h})
 open(os.path.join(ROOT, "chicks-data.js"), "w", encoding="utf-8").write("window.HY_CHICKS=" + json.dumps(_cd, ensure_ascii=False) + ";\n")
 t("📤 友だちに送る", "📤 Send to a friend", "📤 친구에게 보내기"); t("📸 公式Instagramで もっと見る", "📸 See more on official Instagram", "📸 공식 Instagram에서 더 보기")
-t("リンクをコピーしました", "Link copied", "링크를 복사했어요")
+t("リンクをコピーしました", "Link copied", "링크를 복사했어요"); t("🎨 このひよこで作る", "🎨 Make one with this HIYOKO", "🎨 이 HIYOKO로 만들기")
 CK_CREDIT = f'<p class="ck-credit">{t("絵：公式Instagram @hiyoko_global の投稿より（© HIYOKO）", "Art: from official Instagram @hiyoko_global posts (© HIYOKO)", "그림: 공식 Instagram @hiyoko_global 게시물에서 (© HIYOKO)")}</p>'
 
 # 2026-11-27 home: official wallpapers only (HIYOKO Wallpapers, linked from the official Linktree), slow "camera" drift; JS in nav.js
@@ -199,6 +199,30 @@ gallery = f"""<h1>🐣 {t("ひよこギャラリー", "HIYOKO gallery", "HIYOKO 
 {CK_CREDIT}
 <script src="../chicks-data.js"></script><script src="../chick.js" defer></script>"""
 shell("gallery/", "ひよこギャラリー", "HIYOKO公式Instagramの絵をあつめた、非公式ファンサイトのギャラリー。", gallery)
+
+# ---------- maker (2026-12-04): ファンが作って共有する。絵は変えず、上と周りにのせるだけ ----------
+for _a, _b, _c in [("月曜の朝", "Monday morning", "월요일 아침"), ("おやつの時間", "Snack time", "간식 시간"), ("がんばった自分に", "For hard-working me", "열심히 한 나에게"), ("ねむい日", "Sleepy day", "졸린 날"),
+                   ("友だちに送りたい", "One to send a friend", "친구에게 보내고 싶은"), ("きょうの気分", "Today's mood", "오늘의 기분"), ("あるある", "Relatable", "공감"),
+                   ("保存しました。投稿するときは #MyHiyoko @hiyoko_global をつけてね", "Saved! Add #MyHiyoko @hiyoko_global when you post", "저장했어요. 올릴 때 #MyHiyoko @hiyoko_global 를 붙여 주세요"),
+                   ("「#MyHiyoko @hiyoko_global」をコピーしました。投稿の文に貼ってね", "Copied \"#MyHiyoko @hiyoko_global\". Paste it into your post", "'#MyHiyoko @hiyoko_global'를 복사했어요. 게시글에 붙여 주세요")]: t(_a, _b, _c)
+maker = f"""<h1>🎨 {t("ひよこメーカー", "HIYOKO maker", "HIYOKO 메이커")}</h1>
+<p class="mk-topic-row">{t("きょうのお題", "Today's theme", "오늘의 주제")}：<b id="mk-topic"></b></p>
+<div class="mk">
+<div class="mk-stage"><canvas id="mk-cv" width="1080" height="1080" aria-label="{t("できあがりの画像", "Your image", "완성 이미지")}"></canvas>
+<div id="mk-st-tools" class="mk-st-tools" hidden><button type="button" id="mk-small" aria-label="{t("小さく", "Smaller", "작게")}">－</button><button type="button" id="mk-big" aria-label="{t("大きく", "Bigger", "크게")}">＋</button><button type="button" id="mk-del">{t("けす", "Remove", "지우기")}</button></div>
+<div class="mk-out"><button type="button" class="ck-b" id="mk-share">{t("📤 送る・投稿する", "📤 Send / post", "📤 보내기·올리기")}</button><button type="button" class="ck-b" id="mk-save">{t("⬇ 画像を保存", "⬇ Save image", "⬇ 이미지 저장")}</button></div>
+<p class="note" id="mk-note" aria-live="polite"></p></div>
+<div class="mk-ctrl">
+<h2 class="mk-h">① {t("ひよこを選ぶ", "Pick a HIYOKO", "HIYOKO 고르기")}</h2><div id="mk-chicks" class="mk-chicks"></div>
+<h2 class="mk-h">② {t("背景の色", "Background", "배경 색")}</h2><div id="mk-bgs" class="mk-bgs"></div>
+<h2 class="mk-h">③ {t("ことば", "Words", "문구")}</h2>
+<input id="mk-top" class="mk-in" maxlength="40" placeholder="{t("上のことば", "Top text", "위 문구")}" aria-label="{t("上のことば", "Top text", "위 문구")}"><input id="mk-bottom" class="mk-in" maxlength="40" placeholder="{t("下のことば", "Bottom text", "아래 문구")}" aria-label="{t("下のことば", "Bottom text", "아래 문구")}">
+<h2 class="mk-h">④ {t("スタンプ（押してから、絵の上で動かす）", "Stickers (tap, then drag on the image)", "스탬프 (누른 뒤 그림 위에서 옮기기)")}</h2><div id="mk-stamps" class="mk-stamps"></div>
+</div></div>
+<details class="fold"><summary>{t("つかうときのお願い", "Please note", "사용할 때 부탁")}</summary><p class="note">{t("ここは非公式のファンサイトです。絵は公式Instagram @hiyoko_global のもの（© HIYOKO）で、絵そのものは変えずに使います。できた画像の右下の表示は消さないでください。人をきずつける使い方はしないでね。", "This is an unofficial fan site. The art is from official Instagram @hiyoko_global (© HIYOKO) and is used without changing it. Please keep the label in the bottom-right of your image, and don't use it to hurt anyone.", "여기는 비공식 팬사이트입니다. 그림은 공식 Instagram @hiyoko_global의 것(© HIYOKO)이며 그림 자체는 바꾸지 않고 사용합니다. 완성 이미지 오른쪽 아래 표시는 지우지 말아 주세요. 남을 상처 주는 데 쓰지 말아 주세요.")}</p></details>
+{CK_CREDIT}
+<script src="../chicks-data.js"></script><script src="../maker.js" defer></script>"""
+shell("maker/", "ひよこメーカー", "HIYOKOの公式の絵に、ことばとスタンプをのせて画像を作れる非公式ファンサイトの道具。", maker)
 
 # ---------- links ----------
 links = f"""{crumbs("../", "公式リンク集")}

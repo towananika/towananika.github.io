@@ -10,12 +10,13 @@ ROOT = sys.argv[1]
 # 2026-11-27: 4 public tabs (SNS分析 2nd = most used) + members-only tab; ニュース lives in the footer + home
 # 2026-11-27: no ホーム tab; the HIYOKO logo in the header goes home (user's request)
 # 2026-12-04 user: サイトの目標＝ファンがひよこを楽しめる場所（フォローして、フォローし続けてもらう）。ギャラリーを先頭、SNS分析は最後
-SECTIONS = [("gallery", "ギャラリー", "gallery/"), ("know", "HIYOKOを知る", "about/"),
+SECTIONS = [("maker", "つくる", "maker/"), ("gallery", "ギャラリー", "gallery/"), ("know", "HIYOKOを知る", "about/"),
             ("links", "公式リンク", "links/"), ("analysis", "SNS分析", "analysis/"), ("in", "🔒 社内資料", "internal/strategy/")]
 def section_of(p):
     if p == "": return "home"
     if p == "links/": return "links"
     if p == "gallery/": return "gallery"
+    if p == "maker/": return "maker"
     if p == "news/": return "home"
     if p in ("about/", "world/", "character/"): return "know"
     if p.startswith(("internal/", "mgt/", "kit/")): return "in"
@@ -34,7 +35,7 @@ GROUPS = [
                           ("投稿チェック", "internal/play/", "ログインして開く", True)]),
 ]
 # footer sitemap: short, unambiguous labels (the footer has no X / Instagram sub-headings)
-FOOT = {"links": [("公式リンク集", "links/"), ("開発ニュース", "news/")], "gallery": [("ギャラリー", "gallery/")]}
+FOOT = {"links": [("公式リンク集", "links/"), ("開発ニュース", "news/")], "gallery": [("ギャラリー", "gallery/")], "maker": [("ひよこメーカー", "maker/")]}
 # 2026-11-30 admin console (user): admin pages are their own area — no public tabs / footer sitemap,
 # just a simple admin header (HIYOKO logo + 「ホームへ」) and admin-only tabs
 # 2026-11-30 user: 管理画面をツリー化. (group, [(label, href, who)]) who: adm = admins only, mem = members
@@ -65,7 +66,7 @@ def admin_tree(cur):
     out.append('</div></details>')
     return "".join(out)
 
-PAGES = ["", "gallery/", "links/", "about/", "news/", "analysis/", "kpi/", "x/monthly/", "x/plan/", "internal/strategy/", "internal/review/", "internal/play/", "internal/admin/", "mgt/", "mgt/home/", "mgt/comments/", "kit/"]
+PAGES = ["", "maker/", "gallery/", "links/", "about/", "news/", "analysis/", "kpi/", "x/monthly/", "x/plan/", "internal/strategy/", "internal/review/", "internal/play/", "internal/admin/", "mgt/", "mgt/home/", "mgt/comments/", "kit/"]
 # pages that fill their own "このページの目次" (report.js / join page): only tabs, left nav and footer are rebuilt
 KEEP_TOC = ["x/report/", "x/report/new/", "x/report/view/", "join/"] + [f"x/report/{n}/" for n in range(1, 100) if os.path.exists(os.path.join(ROOT, f"x/report/{n}/index.html"))]
 REDIRECTS = {"x/": "analysis/#x-overview", "ig/": "analysis/#ig-overview", "x/content/": "analysis/#x-content",
@@ -224,10 +225,10 @@ print("ok", {k: len(v) for k, v in subs.items()})
 
 # cache-bust shared assets: ?v=<content hash> so browsers never mix new HTML with old CSS/JS
 import hashlib, glob as _g
-_ver = {n: hashlib.sha1(open(os.path.join(ROOT, n), "rb").read()).hexdigest()[:8] for n in ("style.css", "i18n.js", "nav.js", "account.js", "kit/kit.js", "kit/kit.css", "chick.js", "chicks-data.js")}
+_ver = {n: hashlib.sha1(open(os.path.join(ROOT, n), "rb").read()).hexdigest()[:8] for n in ("style.css", "i18n.js", "nav.js", "account.js", "kit/kit.js", "kit/kit.css", "chick.js", "chicks-data.js", "maker.js")}
 for f in _g.glob(os.path.join(ROOT, "**", "index.html"), recursive=True):
     h = open(f, encoding="utf-8").read()
-    h2 = re.sub(r'((?:href|src)="(?:\.\./)*(style\.css|i18n\.js|nav\.js|account\.js|kit/kit\.js|kit/kit\.css|chick\.js|chicks-data\.js))(?:\?v=\w+)?"', lambda m: f'{m.group(1)}?v={_ver[m.group(2)]}"', h)
+    h2 = re.sub(r'((?:href|src)="(?:\.\./)*(style\.css|i18n\.js|nav\.js|account\.js|kit/kit\.js|kit/kit\.css|chick\.js|chicks-data\.js|maker\.js))(?:\?v=\w+)?"', lambda m: f'{m.group(1)}?v={_ver[m.group(2)]}"', h)
     if h2 != h: open(f, "w", encoding="utf-8").write(h2)
 print("assets", _ver)
 

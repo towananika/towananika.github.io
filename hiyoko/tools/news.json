@@ -1,6 +1,13 @@
 [
 [
 "2026-12-04",
+333,
+"ファンが作って楽しめるサイトに：「ひよこメーカー」（公式の絵に、ことば・スタンプ・背景色をのせて画像を保存・送る。毎日かわる「きょうのお題」つき）、ホームに毎日かわる「きょうのひよこ」、公式の絵の「ギャラリー」を追加。タブは つくる・ギャラリーを先頭に",
+"A site fans can enjoy and create with: the \"HIYOKO maker\" (put words, stickers and a background on official art, then save or send it; with a daily theme), a daily \"Today's HIYOKO\" on the home page, and a gallery of official art. The tabs now start with Make and Gallery",
+"팬이 만들며 즐기는 사이트로: 'HIYOKO 메이커'(공식 그림에 문구·스탬프·배경색을 올려 이미지 저장·보내기, 매일 바뀌는 '오늘의 주제'), 홈에 매일 바뀌는 '오늘의 HIYOKO', 공식 그림 '갤러리' 추가. 탭은 만들기·갤러리가 맨 앞"
+],
+[
+"2026-12-04",
 332,
 "管理ページに「X の数字（CSV）」を追加。X Analytics の書き出しを入れるだけで、「きょうの仕事」の成績表と「3万人まで」がXの新しい数字になります（X の API は有料なので使いません）",
 "Added \"X numbers (CSV)\" to the admin page. Just upload the X Analytics exports and the scorecard and \"to 30,000\" on \"Today's work\" use the latest X numbers (no paid X API)",
