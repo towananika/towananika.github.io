@@ -872,6 +872,57 @@ html .hy-path>a.hy-logo:hover{color:var(--hy-ink)}
 .fan-badge .fb-short{display:none}
 @media (max-width:720px){.fan-badge .fb-long{display:none}.fan-badge .fb-short{display:inline}}
 html .hy-path>a.hy-logo+span.fan-badge{display:inline-flex!important}
+/* ===== ひよこ（2026-12-04）：きょうのひよこ・ギャラリー（chick.js） ===== */
+.hm-today{position:relative;margin-top:-24px;border-radius:32px 32px 0 0;background:var(--paper);text-align:center;padding:40px 16px 8px}
+body.home .hm-today h2{font:800 1.6rem/1.3 var(--f-head);margin:4px 0 0;padding:0;border:0}
+.hm-today+.hm-s2{margin-top:0;border-radius:0;padding-top:28px}
+.ck-box{max-width:360px;margin:18px auto 0}
+.ck-today{margin:0;border-radius:24px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 30px -16px rgba(154,91,0,.35),0 6px 0 var(--line)}
+.ck-today img{display:block;width:100%;height:auto;max-height:48vh;object-fit:contain;background:#fff}
+.ck-today figcaption{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;font:800 1.05rem var(--f-head)}
+.ck-tag{font:700 .78rem var(--f-head);color:var(--hy-ink);background:var(--hy-soft);border-radius:99px;padding:3px 10px}
+.ck-btns{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.ck-b{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink)!important;font:800 1rem var(--f-head);text-decoration:none;cursor:pointer}
+.ck-b:first-child{border:0;background:linear-gradient(180deg,#ffb53d,#F09000);color:#fff!important;box-shadow:0 4px 0 #b86d00}
+.ck-b:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.ck-more{margin:16px 0 0;font-weight:700}
+.ck-credit{margin:14px auto 0;font-size:.78rem;color:var(--muted);text-align:center}
+.ck-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.ck-chip{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 .95rem var(--f-head);cursor:pointer}
+.ck-chip[aria-pressed="true"]{background:var(--hy-yellow);border-color:var(--hy-yellow);color:#3A2A12}
+.ck-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ck-cell{display:flex;flex-direction:column;padding:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card);color:var(--ink);cursor:pointer;text-align:center}
+.ck-cell img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#fff}
+.ck-name{padding:8px 6px;font:700 .88rem var(--f-head)}
+.ck-cell:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.ck-dlg{width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:16px;border:0;border-radius:24px;background:var(--paper);color:var(--ink)}
+.ck-dlg::backdrop{background:rgba(20,14,6,.6)}
+.ck-x{display:block;margin:0 0 8px auto;width:44px;height:44px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.1rem;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.ck-cell{transition:transform .15s}.ck-cell:hover{transform:translateY(-2px)}}
+@media (max-width:720px){.hy-tabs a[href$="gallery/"]{--ic:var(--ic-gallery)}}
+:root{--ic-gallery:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='3'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='M21 15l-5-5L5 21'/%3E%3C/svg%3E")}
+
+/* ひよこメーカー（2026-12-04、maker.js） */
+.mk-topic-row{margin:0 0 12px;font-weight:700}.mk-topic-row b{background:var(--hy-soft);color:var(--hy-ink);border-radius:99px;padding:2px 12px}
+.mk{display:grid;gap:20px}
+@media (min-width:900px){.mk{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.mk-stage{position:sticky;top:80px}}
+.mk-stage canvas{display:block;width:100%;max-width:520px;margin:0 auto;aspect-ratio:1;border-radius:20px;border:1px solid var(--line);touch-action:none;background:#fff}
+.mk-st-tools{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.mk-st-tools button{min-width:52px;min-height:44px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 1rem var(--f-head);cursor:pointer}
+.mk-out{display:flex;flex-direction:column;gap:10px;max-width:520px;margin:14px auto 0}
+.mk-h{font:800 1.02rem var(--f-head)!important;margin:18px 0 8px!important;padding:0!important;border:0!important}
+.mk-chicks{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.mk-pick{padding:0;border:3px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;cursor:pointer;aspect-ratio:1}
+.mk-pick img{display:block;width:100%;height:100%;object-fit:cover}
+.mk-pick[aria-pressed="true"],.mk-sw[aria-pressed="true"]{border-color:var(--hy-beak);box-shadow:0 0 0 2px var(--hy-beak)}
+.mk-bgs,.mk-stamps{display:flex;flex-wrap:wrap;gap:8px}
+.mk-sw{width:44px;height:44px;border-radius:99px;border:3px solid var(--line);cursor:pointer}
+.mk-in{display:block;width:100%;box-sizing:border-box;min-height:48px;margin:0 0 8px;padding:0 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:700 16px var(--f-head)}
+.mk-stamp{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:1.5rem;cursor:pointer}
+.mk-pick:focus-visible,.mk-sw:focus-visible,.mk-stamp:focus-visible,.mk-st-tools button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (max-width:720px){.hy-tabs a[href$="maker/"]{--ic:var(--ic-maker)}}
+:root{--ic-maker:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E")}
+
 /* weekly analysis + trend (analysis/, 2026-11-23) */
 .wa{display:grid;gap:14px;margin:6px 0 22px}
 .wa-p{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
