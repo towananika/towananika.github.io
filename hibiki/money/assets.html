@@ -402,6 +402,9 @@
     D.items.forEach(function (it) {
       if (!it || typeof it.id !== "string" || typeof it.name !== "string" || !Number.isFinite(it.amt) || it.amt < 0) return;
       var mk = "hibiki-assets-added-" + it.id;
+      // 額の直し：前に足した額（was）のままなら、新しい額にする。端末で直した額はそのまま
+      var ex = S.items.filter(function (x) { return x.id === it.id; })[0];
+      if (ex && Number.isFinite(it.was) && +ex.amt === it.was && it.amt !== it.was) { ex.amt = it.amt; ex.memo = it.memo || ex.memo; n++; }
       try { if (localStorage.getItem(mk)) return; } catch (e) { return; }
       var re = it.skip ? new RegExp(it.skip, "i") : null;
       if (!S.items.some(function (x) { return x.id === it.id || (re && x.cat !== "debt" && re.test(x.name)); })) { S.items.push({ id:it.id, name:it.name, amt:it.amt, cat:it.cat || "other", memo:it.memo || "" }); n++; }
