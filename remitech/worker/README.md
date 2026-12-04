@@ -150,3 +150,6 @@ RET本文はX・IG共通の1ページ。本文のSNS切り替えは表示しま�
 - `/auth/google`（ハブ）・`/nacha/auth/google`: Google の ID トークンを tokeninfo で確かめ、`g:<sub>` につないだアカウントでログイン。なければ一般ユーザーを作る（IDはメールの@の前）
 - `/auth/googlelink`: ログイン中のアカウントに Google をつなぐ（オーナーなど既存アカウントはこれで）
 - Google だけで作ったアカウントはパスワードなし。`/auth/password` で今のPWなしに初めのPWを決められる
+
+### SNS 運用方針（関係者のみ）
+投稿予約ボード（/owner/board/）の「SNS 運用方針」と行の手順メモ（ⓘ）は内部資料なので、公開リポジトリに置かない。ハブにログインした社員（member）だけが `/internal/sns-ops`（KV `in:sns-ops`）から読む（2026-12-04）。形は `{ updated, notion?, ja: { title, sections: [{ h, body, note? }], tips: { 'nacha|IG 動画': '…' } }, ko: { … } }`。入れ方：`npx wrangler kv key put --namespace-id ae0f234e8af148f693c88d4f0272c414 "in:sns-ops" --path sns-ops.json --remote`
