@@ -1218,3 +1218,25 @@ details.field > summary .cr { margin-left: auto; color: var(--muted); font-size:
 .result .redo { margin: 14px 0; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 8px; text-align: left; }
 .result .redo.on { border-style: solid; background: var(--ok-soft); }
 .result .redo p { margin: 0 0 8px; }
+
+/* ランダム勉強（2026-12-04） */
+button.rndc { display: flex; align-items: center; gap: 12px; width: 100%; margin: 12px 0 0; padding: 12px 14px; text-align: left; font: inherit; color: var(--ink); background: var(--card); border: 1px dashed var(--line); border-radius: 10px; cursor: pointer; }
+button.rndc .ri { font-size: 24px; }
+button.rndc b { display: block; }
+.rnd .k { margin: 14px 0 2px; color: var(--muted); font-size: 13px; }
+.rnd h1.rt { margin: 0 0 10px; font-size: 22px; }
+.rnd .rtext { font-size: 17px; line-height: 1.7; }
+.rnd .src { margin: 6px 0 14px; }
+.rnd .row { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
+.rnd .likeb { font: inherit; font-size: 15px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--lamp); background: var(--card); color: var(--ink); cursor: pointer; }
+.rnd .likeb.on { background: var(--lamp-soft); font-weight: 600; }
+.rnd h2.rq { font-size: 19px; margin: 18px 0 12px; }
+.rnd .opts { display: grid; gap: 8px; }
+.rnd .opt { text-align: left; }
+.rnd .opt.right { background: var(--ok-soft); border-color: var(--ok); }
+.rnd .opt.wrong { background: var(--ng-soft); border-color: var(--ng); }
+.rprof { margin-top: 18px; }
+.rprof .rbox { margin: 8px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+.rprof .rbox b { display: block; }
+.rprof .rbox p { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.rprof .rchip { padding: 3px 10px; border-radius: 999px; background: var(--sea-soft); font-size: 13px; }

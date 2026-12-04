@@ -453,3 +453,11 @@ Object.assign(window.LANG_UI.en, {
   'むずかしかった？ 同じレベルをもう1学期やってもいいです。単位と記録はそのまま。': 'Was it hard? You can stay at this level for one more term. Your credits and records stay as they are.',
   '{0} をもう1学期やる': 'Do {0} one more term'
 });
+window.LANG_UI.ja = window.LANG_UI.ja || {};
+Object.assign(window.LANG_UI.ja, {
+  'Random study': 'ランダム勉強', 'A very short story from any topic · about 1 min': 'いろいろな話題から、とても短い話 · 約1分', 'Listen': '聞く', 'Interesting!': '面白い！',
+  '{0} quick questions': '{0}問だけ', 'Another one': 'もう1つ', 'Stories read: {0}.': 'これまで {0} 話。', 'Your top interest so far: {0}': 'いちばんの興味（今のところ）：{0}',
+  'Your interests (Random study)': 'あなたの興味（ランダム勉強から）', 'Stories read: {0}. About 30 show the overall shape. Not part of your grades.': 'これまで {0} 話。30 話くらいで全体の形が見えます。成績には入りません。',
+  'Grow it': '伸ばす', 'You like it and do well': '好きで、よくできる', 'Nurture it': '育てる', 'You like it. Skill is still growing': '好き。力はこれから', 'Hidden talent': '隠れた才能', 'You do well, even if it is not your favorite': 'いちばん好きではなくても、よくできる',
+  'Try sometimes': 'ときどき試す', 'Still few signals here': 'まだ手がかりが少ない', 'Not sure yet:': 'まだわからない：'
+});
