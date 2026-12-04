@@ -309,7 +309,7 @@
             ['M', 'Yes! Thank you so much!'],
             ['J', 'Let’s go home. You must be hungry.']
           ],
-          gloss: [['roommate', 'ルームメイト', 3, 'a person who shares a home with you'], ['find', '見つける', 3, 'to see something you were looking for'], ['color', '色', 3, 'red, blue and green are colors'], ['big', '大きい', 3, 'large; not small'], ['hungry', 'おなかがすいた', 3, 'wanting to eat']],
+          gloss: [['roommate', 'ルームメイト', 3, 'a person who shares a home with you'], ['find', '見つける', 3, 'to see something you were looking for'], ['color', '色', 3, 'red, blue and green are examples of it'], ['big', '大きい', 3, 'large; not small'], ['hungry', 'おなかがすいた', 3, 'wanting to eat']],
           qs: [
             { q: 'Who is Jake?', a: 'Mina’s new roommate', bad: ['A police officer', 'Mina’s brother', 'A doctor'], star: 3 },
             { q: 'What color is Mina’s bag?', a: 'Red', bad: ['Blue', 'Black', 'Green'], star: 3 },
@@ -530,7 +530,7 @@
             ['M', 'Do I need any medicine?'],
             ['D', 'Here is a prescription. You can pick it up at the pharmacy.']
           ],
-          gloss: [['form', '用紙', 3, 'a paper with spaces where you write information'], ['insurance', '保険', 3, 'a plan that pays your costs when something bad happens'], ['swallow', '飲みこむ', 2, 'to make food or drink go down your throat'], ['mouth', '口', 3, 'the part of your face you eat and speak with'], ['cold', 'かぜ', 3, 'a common illness with a runny nose and sore throat'], ['rest', '休み', 3, 'time when you relax or sleep'], ['plenty', 'たっぷり', 2, 'a lot'], ['medicine', '薬', 3, 'something you take to get better when you are sick'], ['prescription', '処方せん', 3, 'a doctor’s note that lets you get medicine'], ['pharmacy', '薬局', 3, 'a store that sells medicine']],
+          gloss: [['form', '用紙', 3, 'a paper with spaces where you write your name and other details'], ['insurance', '保険', 3, 'a plan that pays your costs when something bad happens'], ['swallow', '飲みこむ', 2, 'to make food or drink go down your throat'], ['mouth', '口', 3, 'the part of your face you eat and speak with'], ['cold', 'かぜ', 3, 'a common illness with a runny nose and sore throat'], ['rest', '休み', 3, 'time when you relax or sleep'], ['plenty', 'たっぷり', 2, 'a lot'], ['medicine', '薬', 3, 'something you take to get better when you are sick'], ['prescription', '処方せん', 3, 'a doctor’s note that lets you get medicine'], ['pharmacy', '薬局', 3, 'a store that sells medicine']],
           qs: [
             { q: 'What does the nurse ask for?', a: 'An insurance card', bad: ['A passport', 'Money', 'A phone number'], star: 3 },
             { q: 'What does the doctor say Mina has?', a: 'A cold', bad: ['A broken arm', 'A bad tooth', 'Nothing at all'], star: 3 },
@@ -819,7 +819,7 @@
           src: 'Original text written for Towana Academy (AI-assisted). Pike Place Market is a real public market in Seattle.',
           gloss: [['I’d like to tell you about', '〜について紹介します', 3, 'a polite way to start a short talk'], ['the best part', 'いちばんいいところ', 3, 'the most enjoyable or important part'], ['crowded', '混んでいる', 3, 'full of people'], ['don’t forget to', '忘れずに〜して', 3, 'a friendly way to remind someone to do something']],
           qs: [
-            { q: 'What is Mina’s favorite part of the market?', a: 'The fish market', bad: ['The boats', 'The parking lot', 'The flower shop'], star: 3 },
+            { q: 'What is Mina’s favorite part of the market?', a: 'Where the workers throw fish', bad: ['Where you watch the boats', 'The parking lot', 'The flower shop'], star: 3 },
             { q: 'When does Mina recommend going?', a: 'Early in the morning', bad: ['On weekend afternoons', 'Late at night', 'Only in summer'], star: 3 },
             { q: 'How does Mina start her talk?', a: 'I’d like to tell you about…', bad: ['Any questions?', 'In summary…', 'Don’t forget…'], star: 2 }
           ] },
@@ -1049,7 +1049,7 @@
             ['triple', '3倍になる', 2, '3️⃣', 'to become three times as big'], ['halve', '半分になる', 2, '🌓', 'to become half as big'],
             ['peak', 'ピーク・頂点に達する', 3, '⛰️', 'the highest point; to reach the highest point'], ['bottom out', '底を打つ', 2, '🕳️', 'to stop falling and stay at the lowest point'],
             ['level off', '横ばいになる', 2, '➖', 'to stop rising or falling and stay about the same'], ['slump', '落ち込む', 2, '😞', 'to fall suddenly and stay low'],
-            ['flat', '横ばいの', 3, '➖', 'not going up or down'], ['sharp', '急な', 3, '📐', 'sudden and large (a sharp rise)']
+            ['flat', '横ばいの', 3, '➖', 'not going up or down'], ['sharp', '急な', 3, '📐', 'sudden and large (prices went up very fast)']
           ],
           sentences: [
             { s: 'Oil prices soared after the news.', m: 'ニュースのあと原油価格が急騰した。', blank: 'soared', opts: ['soared', 'plunged', 'halved', 'slumped'], star: 3 },
@@ -1398,7 +1398,7 @@
           qs: [
             { q: 'What is the video about?', a: 'An ordinary day in Jake’s life', bad: ['How to make good coffee', 'A trip to another city', 'How to get strong fast'], star: 3 },
             { q: 'Why does Jake change his plans?', a: 'It is raining very hard.', bad: ['The gym is closed.', 'He is too tired.', 'He has no coffee.'], star: 3 },
-            { q: '"Not gonna lie, I almost skipped it" means …', a: 'Honestly, he almost did not go.', bad: ['He is lying about the gym.', 'He never goes to the gym.', 'He went to the gym twice.'], star: 3 }
+            { q: '"Not gonna lie, I almost skipped it" means …', a: 'Honestly, he almost did not go.', bad: ['He is lying about the gym.', 'He never goes to the gym.', 'He almost forgot his gym bag.'], star: 3 }
           ] },
         { id: 'bl5', title: '街頭インタビュー', titleT: 'Street interview: your comfort food', icon: '🎤', kind: 'story',
           lines: [

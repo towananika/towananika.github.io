@@ -2,7 +2,7 @@
 // ホーム画面に追加でき、電波がない時も開ける。いつもはネットを先に見る（更新がすぐ届く）。ネットがない時だけ、この端末に置いた写しを出す。
 // 置くのはこのサイトのファイルだけ（記録や名前は置かない）。ほかのサイト（ログイン用の Google など）には触らない
 const CACHE = 'towana-v3';
-const CORE = ['./', './index.html', './style.css', './app.js', './ui.js', './sync.js', './data/en.js', './data/la.js', './data/la-ja.js', './data/en-words.js', './data/en-ipa.js', './data/zh.js', './data/nen.js',
+const CORE = ['./', './index.html', './style.css', './app.js', './ui.js', './sync.js', './data/en.js', './data/la.js', './data/la-ja.js', './data/en-words.js', './data/en-ipa.js', './data/en-roots.js', './data/zh.js', './data/nen.js',
   './logo.svg', './fonts/source-serif-4.woff2', './manifest.webmanifest', './icons/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
