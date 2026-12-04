@@ -16,16 +16,22 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: token check
-        env: { T: "${{ secrets.CLOUDFLARE_API_TOKEN }}" }
-        run: '[ -n "$T" ] || { echo "::error::Secrets に CLOUDFLARE_API_TOKEN がありません"; exit 1; }'
+        env: { T: "${{ secrets.CLOUDFLARE_API_TOKEN }}", A: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}" }
+        run: |
+          [ -n "$T" ] || { echo "::error::Secrets に CLOUDFLARE_API_TOKEN がありません"; exit 1; }
+          # 値は出さず、形だけ調べる（前後の空白・改行・"Bearer " は自動で取る）
+          t=$(printf %s "$T" | sed 's/^[[:space:]]*[Bb]earer[[:space:]]*//' | tr -d '[:space:]')
+          a=$(printf %s "$A" | tr -d '[:space:]')
+          echo "token: 長さ ${#t}（元 ${#T}）, account: 長さ ${#a}"
+          if printf %s "$t" | grep -q '[^A-Za-z0-9_-]'; then echo "::error::トークンに使えない文字が入っています（別のものを貼った可能性）"; exit 1; fi
+          if printf %s "$t" | grep -qE '^[0-9a-f]{37}$'; then echo "::error::これは Global API Key です。API トークン（Edit Cloudflare Workers）を作って貼ってください"; exit 1; fi
+          printf %s "$a" | grep -qE '^[0-9a-f]{32}$' || echo "::warning::CLOUDFLARE_ACCOUNT_ID の形が32文字の英数字ではありません"
+          echo "::add-mask::$t"
+          { echo "CLOUDFLARE_API_TOKEN=$t"; echo "CLOUDFLARE_ACCOUNT_ID=$a"; } >> "$GITHUB_ENV"
       - name: test
         run: node --test hibiki/worker/*.test.mjs
       - name: deploy
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: hibiki/worker
-          wranglerVersion: "4.171.0"
+        working-directory: hibiki/worker
+        run: npx --yes wrangler@4.171.0 deploy
       - name: check
         run: curl -fsS https://hibiki-sync.jaykim-can.workers.dev | head -c 300
