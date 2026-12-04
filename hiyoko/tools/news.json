@@ -1,6 +1,13 @@
 [
 [
 "2026-12-04",
+371,
+"コメント管理の説明書を、サイトで選んだ表示言語（日本語・한국어・English）で出すように。日本語は文の切れ目で改行し、スマホでは広い表を1行ずつのカードで表示",
+"The comment management guide now shows in the site language you pick (Japanese, Korean, English). Japanese wraps at natural phrase breaks, and wide tables become one card per row on phones.",
+"댓글 관리 설명서를 사이트에서 고른 표시 언어(일본어·한국어·영어)로 보여 줍니다. 일본어는 문장 단위로 줄바꿈하고, 휴대폰에서는 넓은 표를 한 줄씩 카드로 표시합니다."
+],
+[
+"2026-12-04",
 370,
 "管理画面の上に「戻る」ボタンを追加（前のページへ。前がなければ管理トップへ）",
 "Added a \"Back\" button at the top of admin screens (goes to the previous page, or to Admin home if there is none)",

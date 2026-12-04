@@ -55,8 +55,10 @@
       }).join('') + '</ol>';
     },
     table: function (b) {
-      return head(b) + '<div class="hk-tw"><table class="hk-t"><thead><tr>' + (b.columns || []).map(function (c) { return '<th>' + md(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-        (b.rows || []).map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + (typeof c === 'number' ? num(c) : md(c)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' + sub(b.note, 'hk-note');
+      // 4列以上の表は、スマホでは1行＝1枚のカードに組みかえる（列名は data-l で各セルの前に出す）
+      var cols = b.columns || [], wide = cols.length >= 4;
+      return head(b) + '<div class="hk-tw"><table class="hk-t' + (wide ? ' hk-t-wide' : '') + '"><thead><tr>' + cols.map(function (c) { return '<th>' + md(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        (b.rows || []).map(function (r) { return '<tr>' + r.map(function (c, i) { return '<td' + (wide && cols[i] ? ' data-l="' + esc(cols[i]) + '"' : '') + '>' + (typeof c === 'number' ? num(c) : md(c)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' + sub(b.note, 'hk-note');
     },
     tree: function (b) {
       function t(items) { return '<ul>' + items.map(function (x) { return '<li><span class="hk-node">' + (x.icon ? esc(x.icon) + ' ' : '') + '<b>' + md(x.title) + '</b>' + (x.text ? ' <small>' + md(x.text) + '</small>' : '') + '</span>' + (x.children && x.children.length ? t(x.children) : '') + '</li>'; }).join('') + '</ul>'; }
