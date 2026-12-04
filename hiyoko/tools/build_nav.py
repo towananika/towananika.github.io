@@ -43,7 +43,7 @@ FOOT = {"links": [("公式リンク集", "links/"), ("開発ニュース", "news
 # empty docs (strategy/review not registered) and duplicate entries removed; rarely used settings grouped at the bottom
 ADMIN_TREE = [
   ("🏠 きょうの仕事", [("きょうの仕事", "mgt/home/", "mem")]),
-  ("✍️ 毎日の運用", [("コメント管理", "mgt/comments/", "adm"), ("投稿チェック", "internal/play/", "mem"), ("コメント管理の説明書", "internal/cmplan/", "adm")]),
+  ("✍️ 毎日の運用", [("コメント管理", "mgt/comments/", "adm"), ("投稿チェック", "internal/play/", "mem"), ("コメント管理の説明書", "internal/cmplan/", "adm"), ("作品の承認", "internal/admin/#ug-h", "adm")]),
   ("🎯 目標と数字", [("目標と計画", "mgt/", "adm")]),
   ("📚 Xのしくみ（根拠）", [("Xのしくみ（根拠）", "mgt/#xalgo", "adm")]),
   ("⚙️ 設定", [("メンバーと招待", "internal/admin/", "adm"), ("資料の登録", "internal/admin/#docs-h", "adm"), ("Instagram 取り込み", "internal/admin/#ig-h", "adm"), ("X 取り込み（CSV）", "internal/admin/#x-h", "adm"), ("ページの部品（見本）", "kit/", "adm")]),
@@ -226,10 +226,10 @@ print("ok", {k: len(v) for k, v in subs.items()})
 
 # cache-bust shared assets: ?v=<content hash> so browsers never mix new HTML with old CSS/JS
 import hashlib, glob as _g
-_ver = {n: hashlib.sha1(open(os.path.join(ROOT, n), "rb").read()).hexdigest()[:8] for n in ("style.css", "i18n.js", "nav.js", "account.js", "kit/kit.js", "kit/kit.css", "chick.js", "chicks-data.js", "maker.js")}
+_ver = {n: hashlib.sha1(open(os.path.join(ROOT, n), "rb").read()).hexdigest()[:8] for n in ("style.css", "i18n.js", "nav.js", "account.js", "kit/kit.js", "kit/kit.css", "chick.js", "chicks-data.js", "maker.js", "works.js")}
 for f in _g.glob(os.path.join(ROOT, "**", "index.html"), recursive=True):
     h = open(f, encoding="utf-8").read()
-    h2 = re.sub(r'((?:href|src)="(?:\.\./)*(style\.css|i18n\.js|nav\.js|account\.js|kit/kit\.js|kit/kit\.css|chick\.js|chicks-data\.js|maker\.js))(?:\?v=\w+)?"', lambda m: f'{m.group(1)}?v={_ver[m.group(2)]}"', h)
+    h2 = re.sub(r'((?:href|src)="(?:\.\./)*(style\.css|i18n\.js|nav\.js|account\.js|kit/kit\.js|kit/kit\.css|chick\.js|chicks-data\.js|maker\.js|works\.js))(?:\?v=\w+)?"', lambda m: f'{m.group(1)}?v={_ver[m.group(2)]}"', h)
     if h2 != h: open(f, "w", encoding="utf-8").write(h2)
 print("assets", _ver)
 

@@ -215,6 +215,32 @@
     }).catch(function () { xNote('読めませんでした'); });
   });
 
+  // みんなの作品の承認（2026-12-04）
+  var UGST = { wait: '⏳ 待ち', ok: '✅ 載せている', no: '🚫 載せない' };
+  function loadUg() {
+    call('ug_admin').then(function (o) {
+      var box = document.getElementById('ug-admin'), st = document.getElementById('ug-st'); box.innerHTML = '';
+      if (o.error) { st.textContent = '読めませんでした（' + err(o.error) + '）'; return; }
+      var items = o.items || [], w = items.filter(function (x) { return x.st === 'wait'; }).length;
+      st.textContent = '待ち ' + w + '件／ぜんぶで ' + items.length + '件';
+      items.forEach(function (x) {
+        var c = document.createElement('div'); c.className = 'ug-c ug-' + x.st;
+        c.innerHTML = '<img loading="lazy" width="160" height="160" alt=""><div><b></b><small></small></div><div class="ug-btns"></div>';
+        c.querySelector('img').src = API + 'img/' + x.id; c.querySelector('b').textContent = x.name || 'ファン';
+        c.querySelector('small').textContent = UGST[x.st] + '・' + day(x.at);
+        [['ok', '載せる'], ['no', '載せない'], ['del', '消す']].forEach(function (a) {
+          if (a[0] === x.st) return;
+          var b = btn(a[1], a[0] !== 'ok'); b.onclick = function () {
+            if (a[0] === 'del' && !window.confirm('この作品を消しますか？（もとに戻せません）')) return;
+            b.disabled = true; call('ug_set', { id: x.id, st: a[0] }).then(function (r) { if (r.error) window.alert(err(r.error)); loadUg(); });
+          };
+          c.querySelector('.ug-btns').appendChild(b);
+        });
+        box.appendChild(c);
+      });
+    });
+  }
+
   function on(u) {
     if (!u) { done = false; say('<p class="gate-msg">このページは管理者だけが使えます。</p><button type="button" class="gate-btn" data-login>Googleでログイン</button>');
       gate.querySelector('[data-login]').onclick = function () { window.triLogin && window.triLogin('google'); }; return; }
@@ -223,7 +249,7 @@
     call('list').then(function (o) {
       if (o.error === 'forbidden') { say('<p class="gate-msg">' + esc(u.email) + ' は管理者ではありません。</p>'); return; }
       if (o.error) { say('<p class="gate-msg">読み込めませんでした（' + esc(err(o.error)) + '）。</p>'); return; }
-      done = true; gate.hidden = true; body.hidden = false; NAMES = o.names || {}; ADMINS = o.admins || []; RANK = o.rank || 4; LOG = o.log || []; drawLog(); drawInvite(o.invite || ''); drawAis(o.ais || []); drawMembers(o.members); drawDocs(o.docs); loadIg(); loadX();
+      done = true; gate.hidden = true; body.hidden = false; NAMES = o.names || {}; ADMINS = o.admins || []; RANK = o.rank || 4; LOG = o.log || []; drawLog(); drawInvite(o.invite || ''); drawAis(o.ais || []); drawMembers(o.members); drawDocs(o.docs); loadIg(); loadX(); loadUg();
     }).catch(function () { say('<p class="gate-msg">サーバーにつながりませんでした。少し待ってから開き直してください。</p>'); });
   }
   say('<p class="gate-msg">確認しています…</p>');

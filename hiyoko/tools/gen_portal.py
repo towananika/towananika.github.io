@@ -193,13 +193,18 @@ shell("", "HIYOKO 非公式ファンサイト", "HIYOKOの非公式ファンサ�
 # ---------- gallery ----------
 gallery = f"""<h1>🐣 {t("ひよこギャラリー", "HIYOKO gallery", "HIYOKO 갤러리")}</h1>
 <p class="fan-note">{t("気に入ったひよこを押すと大きく見られて、友だちに送れます。", "Tap a HIYOKO to see it big and send it to a friend.", "마음에 드는 HIYOKO를 누르면 크게 보고 친구에게 보낼 수 있어요.")}</p>
+<h2 id="ug-h">🖼 {t("みんなの作品", "Everyone’s works", "모두의 작품")}</h2>
+<div id="ug-list"></div>
+<p class="ck-more"><a href="../maker/">{t("🎨 ひよこメーカーで作る ›", "🎨 Make one in the HIYOKO maker ›", "🎨 HIYOKO 메이커로 만들기 ›")}</a></p>
+<h2 id="official-h">🐣 {t("公式の絵", "Official art", "공식 그림")}</h2>
 <div id="ck-gal" class="ck-gal"></div>
 <dialog id="ck-dlg" class="ck-dlg" aria-label="ひよこ"><button type="button" class="ck-x" aria-label="{t("閉じる", "Close", "닫기")}">✕</button><div class="ck-dlg-in"></div></dialog>
 <p class="more">{ext("https://www.instagram.com/hiyoko_global/", t("📸 新しいひよこは公式Instagramで", "📸 New HIYOKO on official Instagram", "📸 새 HIYOKO는 공식 Instagram에서"), "hm-btn")}</p>
 {CK_CREDIT}
-<script src="../chicks-data.js"></script><script src="../chick.js" defer></script>"""
+<script src="../chicks-data.js"></script><script src="../chick.js" defer></script><script src="../works.js" defer></script>"""
 shell("gallery/", "ひよこギャラリー", "HIYOKO公式Instagramの絵をあつめた、非公式ファンサイトのギャラリー。", gallery)
 
+for _a, _b, _c in [('ログインしてから出してください', 'Please log in first', '먼저 로그인해 주세요'), ('画像が大きすぎました', 'The image was too big', '이미지가 너무 커요'), ('1日に出せるのは5つまでです。また明日ね', 'You can share up to 5 a day. See you tomorrow!', '하루 5개까지 올릴 수 있어요. 내일 또 만나요'), ('つながりませんでした。少し待ってからもう一度', 'Couldn’t connect. Please try again soon', '연결되지 않았어요. 잠시 후 다시 시도해 주세요'), ('いまは出せません（準備中）', 'Not available yet (getting ready)', '아직 올릴 수 없어요 (준비 중)'), ('Googleでログインしてください（だれが出したかは表示しません。ニックネームだけ出ます）', 'Please log in with Google (we only show your nickname)', 'Google로 로그인해 주세요 (닉네임만 표시돼요)'), ('送っています…', 'Sending…', '보내는 중…'), ('受け取りました！ 管理者が見てから「みんなの作品」に載ります 🐣', 'Got it! It will appear in “Everyone’s works” after an admin checks it 🐣', '받았어요! 관리자가 확인한 뒤 ‘모두의 작품’에 올라가요 🐣'), ('まだ作品がありません。ひよこメーカーで作って、いちばんに出してみよう！', 'No works yet. Make one in the HIYOKO maker and be the first!', '아직 작품이 없어요. HIYOKO 메이커로 만들어 첫 번째로 올려 보세요!')]: t(_a, _b, _c)
 # ---------- maker (2026-12-04): ファンが作って共有する。絵は変えず、上と周りにのせるだけ ----------
 for _a, _b, _c in [("月曜の朝", "Monday morning", "월요일 아침"), ("おやつの時間", "Snack time", "간식 시간"), ("がんばった自分に", "For hard-working me", "열심히 한 나에게"), ("ねむい日", "Sleepy day", "졸린 날"),
                    ("友だちに送りたい", "One to send a friend", "친구에게 보내고 싶은"), ("きょうの気分", "Today's mood", "오늘의 기분"), ("あるある", "Relatable", "공감"),
@@ -211,7 +216,12 @@ maker = f"""<h1>🎨 {t("ひよこメーカー", "HIYOKO maker", "HIYOKO 메이�
 <div class="mk-stage"><canvas id="mk-cv" width="1080" height="1080" aria-label="{t("できあがりの画像", "Your image", "완성 이미지")}"></canvas>
 <div id="mk-st-tools" class="mk-st-tools" hidden><button type="button" id="mk-small" aria-label="{t("小さく", "Smaller", "작게")}">－</button><button type="button" id="mk-big" aria-label="{t("大きく", "Bigger", "크게")}">＋</button><button type="button" id="mk-del">{t("けす", "Remove", "지우기")}</button></div>
 <div class="mk-out"><button type="button" class="ck-b" id="mk-share">{t("📤 送る・投稿する", "📤 Send / post", "📤 보내기·올리기")}</button><button type="button" class="ck-b" id="mk-save">{t("⬇ 画像を保存", "⬇ Save image", "⬇ 이미지 저장")}</button></div>
-<p class="note" id="mk-note" aria-live="polite"></p></div>
+<p class="note" id="mk-note" aria-live="polite"></p>
+<div class="ug-box"><h2 class="mk-h">🖼 {t("みんなの作品に出す", "Share to Everyone’s works", "모두의 작품에 올리기")}</h2>
+<p class="note">{t("管理者が見てから、ギャラリーの「みんなの作品」に載ります。表示されるのはニックネームだけです。", "After an admin checks it, it appears in the gallery’s “Everyone’s works”. Only your nickname is shown.", "관리자가 확인한 뒤 갤러리의 ‘모두의 작품’에 올라갑니다. 닉네임만 표시돼요.")}</p>
+<input id="ug-name" class="mk-in" maxlength="20" placeholder="{t("ニックネーム（なくてもよい）", "Nickname (optional)", "닉네임 (선택)")}" aria-label="{t("ニックネーム", "Nickname", "닉네임")}">
+<button type="button" class="ck-b" id="ug-send">{t("🖼 みんなの作品に出す", "🖼 Share to Everyone’s works", "🖼 모두의 작품에 올리기")}</button>
+<p class="note" id="ug-note" aria-live="polite"></p></div></div>
 <div class="mk-ctrl">
 <h2 class="mk-h">① {t("ひよこを選ぶ", "Pick a HIYOKO", "HIYOKO 고르기")}</h2><div id="mk-chicks" class="mk-chicks"></div>
 <h2 class="mk-h">② {t("背景の色", "Background", "배경 색")}</h2><div id="mk-bgs" class="mk-bgs"></div>
@@ -221,7 +231,7 @@ maker = f"""<h1>🎨 {t("ひよこメーカー", "HIYOKO maker", "HIYOKO 메이�
 </div></div>
 <details class="fold"><summary>{t("つかうときのお願い", "Please note", "사용할 때 부탁")}</summary><p class="note">{t("ここは非公式のファンサイトです。絵は公式Instagram @hiyoko_global のもの（© HIYOKO）で、絵そのものは変えずに使います。できた画像の右下の表示は消さないでください。人をきずつける使い方はしないでね。", "This is an unofficial fan site. The art is from official Instagram @hiyoko_global (© HIYOKO) and is used without changing it. Please keep the label in the bottom-right of your image, and don't use it to hurt anyone.", "여기는 비공식 팬사이트입니다. 그림은 공식 Instagram @hiyoko_global의 것(© HIYOKO)이며 그림 자체는 바꾸지 않고 사용합니다. 완성 이미지 오른쪽 아래 표시는 지우지 말아 주세요. 남을 상처 주는 데 쓰지 말아 주세요.")}</p></details>
 {CK_CREDIT}
-<script src="../chicks-data.js"></script><script src="../maker.js" defer></script>"""
+<script src="../chicks-data.js"></script><script src="../maker.js" defer></script><script src="../works.js" defer></script>"""
 shell("maker/", "ひよこメーカー", "HIYOKOの公式の絵に、ことばとスタンプをのせて画像を作れる非公式ファンサイトの道具。", maker)
 
 # ---------- links ----------
