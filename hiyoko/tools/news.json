@@ -1,6 +1,13 @@
 [
 [
 "2026-12-04",
+379,
+"管理画面に「会員管理」を追加：メンバーの一覧（登録日・最終ログイン）、役割の切りかえ、一時停止と削除、招待コードの期限と回数。社内資料に Google ドキュメントのような「共有」（閲覧者・編集者）を追加",
+"Added “Members” to the admin area: member list (joined, last login), role changes, pause and remove, invite codes with expiry and use limits. Internal documents now have a Google Docs–style “Share” (viewer / editor)",
+"관리 화면에 '회원 관리'를 추가했습니다: 멤버 목록(등록일·마지막 로그인), 역할 변경, 일시 정지와 삭제, 초대 코드의 기한과 횟수. 사내 자료에 Google 문서 같은 '공유'(뷰어·편집자)를 추가"
+],
+[
+"2026-12-04",
 375,
 "「みんなの作品」を追加：ひよこメーカーで作った画像を出せます（Googleでログイン、ニックネームだけ表示）。管理者が見てから、ギャラリーに載ります",
 "Added “Everyone’s works”: share images you made in the HIYOKO maker (log in with Google; only your nickname is shown). They appear in the gallery after an admin checks them",
