@@ -123,6 +123,25 @@ window.INVESTORS = [
     calls: [
       { date: "2018/2", kind: "発言", own: true, call: "テスラは5年で4,000ドル（いまの分割前）", res: "✓", out: "2021年1月に到達（予想より2年早い）。その後は大きく下げた", src: [["CNBC 2018/2/7", "https://www.cnbc.com/amp/2018/02/07/ark-chief-catherine-wood-sees-tesla-stock-going-to-4000.html"], ["Business Insider 2021/1", "https://www.businessinsider.in/stock-market/news/arks-cathie-wood-made-a-monster-call-in-2018-that-tesla-stock-would-hit-4000-her-prediction-just-came-true-2-years-early-/articleshow/80178879.cms"]] }
     ] },
+  { id: "trump", name: "ドナルド・トランプ", who: "米国の大統領（2025〜）", stance: "up", v: 2, k: 2,
+    vWhy: "大統領令と年1回の資産の届け出（公式）", kWhy: "家族の会社が暗号資産で大きく得ている",
+    one: "米国株と暗号資産の攻め。下げは選挙のせいと言う",
+    now: "11/4 に「株はまた最高値」と投稿。11/3 の中間選挙で民主党が大勝したあと、11/5 にナスダック −5.5%。本人は「民主党のせい」、11/25 にも「選挙の結果のせい」と投稿。暗号資産：ビットコインは 12/3 に1日で約 −12%、約5.3万ドル。家族の会社は2025年に暗号資産で約14億ドルの収入（6/30 の資産の届け出）。",
+    nowSrc: [["Axios 11/6", "https://www.axios.com/2026/11/06/trump-stock-market-sell-off"], ["The Hill", "https://thehill.com/homenews/administration/6203425-donald-trump-stock-market-losses-2026-midterms-economy/"], ["Fortune 12/3", "https://fortune.com/article/price-of-bitcoin-12-03-2026/"], ["CNBC 6/30", "https://www.cnbc.com/2026/06/30/trump-financial-disclosure-released.html"]],
+    fund: null,
+    plan: [
+      ["暗号資産", "国のビットコイン準備金、規制をゆるめる", "ビットコイン・取引所の株"],
+      ["エネルギー", "「掘って掘りまくれ」石油・ガスを増やす、原子力を早く認める", "石油・ガス・ウラン・送電"],
+      ["減税・規制", "米国で作る会社の法人税を下げる、金融の規制をゆるめる", "米国の小型株・銀行"],
+      ["関税・防衛", "輸入品に関税、同盟国に防衛の負担を求める", "防衛・米国で作る会社"]
+    ],
+    planNote: "政策の向きは、本人の<b>行動</b>なので確か。でも、その先の株が上がるかは別：暗号資産は政策が追い風でも大きく下げた。",
+    calls: [
+      { date: "2025/1", kind: "売買", call: "自分の名前の暗号資産（$TRUMP）を出す", res: "✗", out: "出てすぐ74ドルをこえたが、2ドルより下に。本人の側は使用料で約6.35億ドルを得た", src: [["CNBC 2026/6/30", "https://www.cnbc.com/2026/06/30/trump-financial-disclosure-released.html"], ["Startup Fortune", "https://startupfortune.com/trumps-financial-disclosure-shows-635-million-in-meme-coin-royalties-while-retail-buyers-lost-more-than-700-million/"]] },
+      { date: "2025/3", kind: "行動", call: "国のビットコイン準備金の大統領令。「米国を暗号資産の首都に」", res: "✗", out: "そのころ約9万ドル → 2026/12/3 は約5.3万ドル", src: [["Fortune 12/3", "https://fortune.com/article/price-of-bitcoin-12-03-2026/"]] },
+      { date: "2025/4/9", kind: "発言", own: true, ownWhy: "自分で関税を止めると決めた本人なので半分に数える", call: "「いまは買い時だ」と投稿", res: "✓", out: "約4時間後に関税の90日停止を発表し、S&P500 はその日 +9.5%", src: [["PBS（AP）", "https://www.pbs.org/newshour/politics/trump-told-investors-to-buy-on-social-media-hours-before-his-tariff-pause-rose-stocks-raising-questions-about-manipulation"]] }
+    ],
+    note: "大統領は、自分の決めごとで値を動かせる。だから当たっても半分に数え、③は本気かどうかだけを見る。前のページ「トランプの波に乗る」はここにまとめた。" },
   { id: "claude", ai: true, name: "Claude", who: "AI", stance: "mid", v: 0, k: 0,
     vWhy: "見立てだけ", kWhy: "お金をかけていない",
     one: "世界の株を積立。AIへの集中をへらす",
