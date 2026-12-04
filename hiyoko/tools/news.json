@@ -1,6 +1,13 @@
 [
 [
 "2026-12-04",
+364,
+"コメント返信を「作業だけ」の画面に：上で Instagram と X を切りかえ。IG は返信の候補を押すだけでコピーして投稿が開き、「返信した」で次のコメントへ。コメントごとに待ち時間の色（60分すぎは赤）。X は「通知を開く」と、返信の型を押してコピー（X の API は有料なので使いません）。説明は「返信の決まり」（説明書）に分けました",
+"Comment replies is now a work-only screen: switch Instagram / X at the top. On IG, tap a reply option to copy it and open the post; \"Replied\" jumps to the next comment. Each comment shows its wait time (red after 60 min). For X, open notifications and tap a reply template to copy (no paid X API). Explanations moved to the reply guide.",
+"댓글 답장을 '작업 전용' 화면으로: 위에서 Instagram과 X 전환. IG는 답장 후보를 누르면 복사되고 게시물이 열리며, '답장함'을 누르면 다음 댓글로. 댓글마다 대기 시간 색(60분 넘으면 빨강). X는 '알림 열기'와 답장 템플릿을 눌러 복사(유료 X API는 쓰지 않음). 설명은 '답장 규칙'(설명서)으로 분리"
+],
+[
+"2026-12-04",
 363,
 "管理画面の上に「管理トップ」へ戻るボタンを追加。管理メニューに資料を1つ追加し、表がスマホの幅に収まるように",
 "Admin screens now have an \"Admin home\" button at the top; one more document in the admin menu; tables now fit on phones",
