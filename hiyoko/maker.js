@@ -100,6 +100,11 @@
       if (navigator.clipboard) navigator.clipboard.writeText(CAP).then(function () { note('「' + CAP + '」をコピーしました。投稿の文に貼ってね'); }, function () {});
     });
   };
+  // みんなの作品に出すとき用（works.js）：選択枠なしの JPEG（幅 w）
+  window.HyMaker = { chick: function () { return st.chick.id; }, jpeg: function (w, q) {
+    return new Promise(function (ok) { var s0 = st.sel; st.sel = -1; draw.final = true; draw();
+      var c = document.createElement('canvas'); c.width = c.height = w; c.getContext('2d').drawImage(cv, 0, 0, w, w);
+      draw.final = false; st.sel = s0; draw(); ok(c.toDataURL('image/jpeg', q)); }); } };
   if (document.fonts && document.fonts.load) document.fonts.load('800 92px "M PLUS Rounded 1c"').then(draw, draw);
   load();
 })();

@@ -1,10 +1,17 @@
 [
 [
 "2026-12-04",
-0,
-"コメント管理：返信の型を「書き出し・本文・絵文字」の組み合わせにして、同じ種類のコメントが続いても前と同じ文が出ないように。どの型も書きかえずにそのまま貼れます。X の候補も同じしくみに。画面の中だけのテスト用コメントを足せるように",
-"Comment management: reply templates are now combinations of opening, body and emoji, so the same line doesn't repeat even for back-to-back comments of the same kind. Every template can be pasted as is. X suggestions use the same system. You can add a test comment that only appears on this screen.",
-"댓글 관리: 답장 템플릿을 '시작·본문·이모지' 조합으로 바꿔, 같은 종류의 댓글이 이어져도 같은 문장이 나오지 않게. 모든 템플릿은 고치지 않고 그대로 붙여 넣을 수 있습니다. X 후보도 같은 방식. 화면 안에서만 보이는 테스트 댓글을 추가할 수 있게"
+375,
+"「みんなの作品」を追加：ひよこメーカーで作った画像を出せます（Googleでログイン、ニックネームだけ表示）。管理者が見てから、ギャラリーに載ります",
+"Added “Everyone’s works”: share images you made in the HIYOKO maker (log in with Google; only your nickname is shown). They appear in the gallery after an admin checks them",
+"‘모두의 작품’ 추가: HIYOKO 메이커로 만든 이미지를 올릴 수 있어요 (Google 로그인, 닉네임만 표시). 관리자가 확인한 뒤 갤러리에 올라가요"
+],
+[
+"2026-12-04",
+373,
+"コメント管理：返信の型を「書き出し・本文・絵文字」の組み合わせにして、同じ種類のコメントが続いても前と同じ文が出ないように。どの型も書きかえずにそのまま貼れます。X の候補も同じしくみに。画面の中だけのテスト用コメントを足せるように。返信の文も各種類で増やしました（種類は16のまま）",
+"Comment management: reply templates are now combinations of opening, body and emoji, so the same line doesn't repeat even for back-to-back comments of the same kind. Every template can be pasted as is. X suggestions use the same system. You can add a test comment that only appears on this screen. More reply lines for every kind (still 16 kinds).",
+"댓글 관리: 답장 템플릿을 '시작·본문·이모지' 조합으로 바꿔, 같은 종류의 댓글이 이어져도 같은 문장이 나오지 않게. 모든 템플릿은 고치지 않고 그대로 붙여 넣을 수 있습니다. X 후보도 같은 방식. 화면 안에서만 보이는 테스트 댓글을 추가할 수 있게. 종류별 답장 문장도 늘렸어요(종류는 16개 그대로)"
 ],
 [
 "2026-12-04",
