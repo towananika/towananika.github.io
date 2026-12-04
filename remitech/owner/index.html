@@ -68,14 +68,14 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 
 <main class="wrap">
   <h1>オーナーページ</h1>
-  <p class="lead">投稿管理と予約管理を分けています。</p>
+  <p class="lead">毎日の予約の印は投稿管理、文と予定は投稿づくりで。</p>
 
   <div id="gate" class="gate"><p>確認しています…</p></div>
 
   <div id="body" hidden>
     <div class="grid">
-      <a class="proj pick" href="/remitech/owner/posts/" style="--c:#5b7bb0"><h3>投稿管理</h3><p>プロジェクトごとの投稿（文と予定）へ</p></a>
-      <a class="proj pick" href="/remitech/owner/board/" style="--c:#3E8A68"><h3>予約管理</h3><p>全プロジェクトの投稿予約ボード（予約完了の印）</p></a>
+      <a class="proj pick" href="/remitech/owner/board/" style="--c:#3E8A68"><h3>投稿管理</h3><p>全プロジェクトの予約の印・投稿しない理由・仮チェックの確定（旧：投稿予約ボード・予約管理）</p></a>
+      <a class="proj pick" href="/remitech/owner/posts/" style="--c:#5b7bb0"><h3>投稿づくり</h3><p>プロジェクトごとの投稿（文と予定）へ（旧：投稿管理）</p></a>
     </div>
 
     <h2>ほかのページ</h2>
@@ -90,7 +90,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 <footer><div class="wrap">© 2026 Towananika</div></footer>
 
 <script type="module">
-import { renderWho } from '/remitech/owner/owner-nav.js?v=2';
+import { renderWho } from '/remitech/owner/owner-nav.js?v=3';
 const $ = (id) => document.getElementById(id);
 // 昔の /owner/#reel などプロジェクトの印つきで来たら、投稿管理のそのプロジェクトへ
 if (location.hash) location.replace('/remitech/owner/posts/' + location.hash);
