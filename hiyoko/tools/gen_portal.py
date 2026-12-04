@@ -217,6 +217,7 @@ maker = f"""<h1>🎨 {t("ひよこメーカー", "HIYOKO maker", "HIYOKO 메이�
 <div id="mk-st-tools" class="mk-st-tools" hidden><button type="button" id="mk-small" aria-label="{t("小さく", "Smaller", "작게")}">－</button><button type="button" id="mk-big" aria-label="{t("大きく", "Bigger", "크게")}">＋</button><button type="button" id="mk-del">{t("けす", "Remove", "지우기")}</button></div>
 <div class="mk-out"><button type="button" class="ck-b" id="mk-share">{t("📤 送る・投稿する", "📤 Send / post", "📤 보내기·올리기")}</button><button type="button" class="ck-b" id="mk-save">{t("⬇ 画像を保存", "⬇ Save image", "⬇ 이미지 저장")}</button></div>
 <p class="note" id="mk-note" aria-live="polite"></p>
+<div id="mk-follow" class="mk-follow" hidden><p class="mk-follow-t">🐣 {t("公式をフォロー", "Follow HIYOKO", "HIYOKO 팔로우")}</p><div class="mk-follow-b"><a class="ck-b mk-ig" href="https://www.instagram.com/hiyoko_global/" target="_blank" rel="noopener">{brand("ig")}Instagram</a><a class="ck-b mk-x" href="https://x.com/HiyokoGlobal" target="_blank" rel="noopener">{brand("x")}X</a></div></div>
 <div class="ug-box"><h2 class="mk-h">🖼 {t("みんなの作品に出す", "Share to Everyone’s works", "모두의 작품에 올리기")}</h2>
 <p class="note">{t("管理者が見てから、ギャラリーの「みんなの作品」に載ります。表示されるのはニックネームだけです。", "After an admin checks it, it appears in the gallery’s “Everyone’s works”. Only your nickname is shown.", "관리자가 확인한 뒤 갤러리의 ‘모두의 작품’에 올라갑니다. 닉네임만 표시돼요.")}</p>
 <input id="ug-name" class="mk-in" maxlength="20" placeholder="{t("ニックネーム（なくてもよい）", "Nickname (optional)", "닉네임 (선택)")}" aria-label="{t("ニックネーム", "Nickname", "닉네임")}">

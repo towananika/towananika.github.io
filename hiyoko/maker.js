@@ -88,12 +88,13 @@
   // 保存・送る
   function blob() { return new Promise(function (ok) { var s = st.sel; st.sel = -1; draw.final = true; draw(); cv.toBlob(function (b) { draw.final = false; st.sel = s; draw(); ok(b); }, 'image/png'); }); }
   var CAP = '#MyHiyoko @hiyoko_global';
-  function note(t) { var n = document.getElementById('mk-note'); n.textContent = t; }
+  function note(t) { var n = document.getElementById('mk-note'); n.textContent = t; var f = document.getElementById('mk-follow'); if (f) f.hidden = false; }  // 保存・送ったあとに公式フォローを出す
   document.getElementById('mk-save').onclick = function () {
     blob().then(function (b) { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'myhiyoko.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); note('保存しました。投稿するときは ' + CAP + ' をつけてね'); });
   };
   document.getElementById('mk-share').onclick = function () {
     blob().then(function (b) {
+      document.getElementById('mk-follow').hidden = false;
       var f = new File([b], 'myhiyoko.png', { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: CAP }).catch(function () {});
       else { document.getElementById('mk-save').click(); }
