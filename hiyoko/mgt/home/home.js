@@ -77,7 +77,7 @@
     // ① 返信（ジソン）— 一番時間に追われる仕事なので一番上
     var post = [];
     if (cm && !cm.error) {
-      var open = (cm.items || []).filter(function (i) { return i.status === 'open' && i.kind !== 'bot' && Date.parse(i.at) >= CM_FROM; });
+      var open = (cm.items || []).filter(function (i) { return i.status === 'open' && i.kind !== 'bot' && (i.test || Date.parse(i.at) >= CM_FROM); });
       var red = open.filter(function (i) { return URGENT[i.kind]; }).length;
       var old = open.reduce(function (m, i) { var t = Date.parse(i.at); return t && t < m ? t : m; }, now);
       post.push(open.length ? { icon: '💬', title: '未対応コメント ' + open.length + '件', tone: red ? 'warn' : '', href: '../comments/',

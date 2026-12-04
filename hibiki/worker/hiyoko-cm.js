@@ -64,61 +64,61 @@ export function classify(text) {
 const P = (a, b = [""], e = [""]) => ({ a, b, e });
 export const TEMPLATES = {
   en: {
-    love: P(["thank you.", "thanks so much."], ["glad you like hiyoko", "that means a lot"], ["", "💛", "🐣"]),
-    praise: P(["thank you.", "thanks."], ["glad you enjoyed it", "which part did you like most?"], ["", "🐣"]),
-    emoji: ["💛", "🐣", "🥰"],
-    gif: ["good choice of gif", "thanks for the reaction 😄", "that sums it up"],
-    tag: P(["welcome, both of you.", "thanks for sharing it."], ["hope you enjoy it", "glad you found us", ""], ["", "👋", "🐣"]),
-    answer: P(["good guess.", "nice one."], ["anyone else want to try?", "let's see what others say", ""], ["", "🎯"]),
-    same: P(["same here.", "you're not the only one."], ["seems a lot of people feel this way", "thanks for sharing", ""], ["", "😮‍💨"]),
-    did: P(["nice.", "good job."], ["keep it up", "how did it go?"], ["", "💧"]),
-    hi: P(["hi.", "hello."], ["thanks for stopping by", "have a good day"], ["", "👋", "☀️"]),
-    who: P(["that's hiyoko, a little chick.", "meet hiyoko."], ["more in our bio"], ["", "🐣"]),
-    appq: P(["all the links are in our bio.", "you can start from the link in our bio."], ["tell us if you get stuck"]),
-    want: P(["good idea.", "thanks for the idea."], ["we'll pass it on", "we've noted it"], ["", "📝"]),
-    question: P(["good question.", "thanks for asking."], ["we'll check and reply here"]),
-    price: P(["we don't comment on price.", "no price talk from us, sorry."], ["happy to talk about what's live now, like happy chick and vitalis"]),
-    buy: P(["it's on coinstore."], ["search HYK/USDT"]),
-    complaint: P(["sorry about that.", "sorry for the trouble."], ["what happened? a screenshot would help us check"]),
-    other: P(["thanks for the comment", "thanks for watching"], [""], ["", "🐣", "💛"]),
+    love: P(["thank you.", "thanks so much.", "that's kind of you."], ["glad you like hiyoko", "that means a lot", "it makes our day"], ["", "💛", "🐣"]),
+    praise: P(["thank you.", "thanks.", "appreciate it."], ["glad you enjoyed it", "which part did you like most?", "more coming soon"], ["", "🐣", "✨"]),
+    emoji: ["💛", "🐣", "🥰", "✨"],
+    gif: ["good choice of gif", "thanks for the reaction 😄", "that sums it up", "perfect reaction"],
+    tag: P(["welcome, both of you.", "thanks for sharing it.", "thanks for bringing a friend."], ["hope you enjoy it", "glad you found us", "make yourselves at home", ""], ["", "👋", "🐣"]),
+    answer: P(["good guess.", "nice one.", "interesting answer."], ["anyone else want to try?", "let's see what others say", "we'll share the answer soon", ""], ["", "🎯", "🤔"]),
+    same: P(["same here.", "you're not the only one.", "we feel that too."], ["seems a lot of people feel this way", "thanks for sharing", ""], ["", "😮‍💨", "🫶"]),
+    did: P(["nice.", "good job.", "well done."], ["keep it up", "how did it go?", "one step at a time"], ["", "💧", "👏"]),
+    hi: P(["hi.", "hello.", "hey there."], ["thanks for stopping by", "have a good day", "nice to see you here"], ["", "👋", "☀️"]),
+    who: P(["that's hiyoko, a little chick.", "meet hiyoko.", "this is hiyoko."], ["more in our bio", "say hi anytime"], ["", "🐣"]),
+    appq: P(["all the links are in our bio.", "you can start from the link in our bio.", "the link in our bio has everything."], ["tell us if you get stuck", "ask here if anything is unclear"]),
+    want: P(["good idea.", "thanks for the idea.", "love that idea."], ["we'll pass it on", "we've noted it", "we'll share it with the team"], ["", "📝", "💡"]),
+    question: P(["good question.", "thanks for asking.", "let us check."], ["we'll check and reply here", "we'll get back to you here"]),
+    price: P(["we don't comment on price.", "no price talk from us, sorry.", "we can't say anything about price."], ["happy to talk about what's live now, like happy chick and vitalis"]),
+    buy: P(["it's on coinstore.", "you can find it on coinstore."], ["search HYK/USDT"]),
+    complaint: P(["sorry about that.", "sorry for the trouble.", "thanks for letting us know."], ["what happened? a screenshot would help us check", "which app was it? a screenshot would help us check"]),
+    other: P(["thanks for the comment", "thanks for watching", "glad you're here"], [""], ["", "🐣", "💛"]),
   },
   ja: {
-    love: P(["ありがとうございます。", "うれしいです、ありがとうございます。"], ["気に入ってもらえてよかったです", "この投稿が届いてよかったです"], ["", "💛", "🐣"]),
-    praise: P(["ありがとうございます。", "うれしいです。"], ["楽しんでもらえてよかったです", "どこがよかったですか？"], ["", "🐣"]),
-    emoji: ["💛", "🐣", "🥰"],
-    gif: ["いいGIFですね", "ぴったりの反応です😄", "まさにそれです"],
-    tag: P(["おふたりとも、ようこそ。", "シェアありがとうございます。"], ["楽しんでもらえたらうれしいです", "ゆっくり見ていってください", ""], ["", "👋", "🐣"]),
-    answer: P(["いい予想です。", "早いですね。"], ["ほかの人はどうですか？", "みんなの答えも楽しみです", ""], ["", "🎯"]),
-    same: P(["わかります。", "同じ人、多いみたいです。"], ["コメントありがとうございます", ""], ["", "😮‍💨"]),
-    did: P(["いいですね。", "おつかれさまです。"], ["その調子です", "どうでしたか？"], ["", "💧"]),
-    hi: P(["こんにちは。", "コメントありがとうございます。"], ["よい一日を", "今日もおつかれさまです"], ["", "👋", "☀️"]),
-    who: P(["ひよこです。", "小さなひよこ、HIYOKO です。"], ["くわしくはプロフィールのリンクへ"], ["", "🐣"]),
-    appq: P(["リンクはプロフィールにあります。", "プロフィールのリンクから始められます。"], ["つまずいたら教えてください"]),
-    want: P(["いいアイデアですね。", "アイデアありがとうございます。"], ["チームに伝えます", "メモしました"], ["", "📝"]),
-    question: P(["ご質問ありがとうございます。", "確認しますね。"], ["ここでお返事します"]),
-    price: P(["価格のことは私たちにも分からないんです。", "値段の話はしていないんです。"], ["いま動いている Happy Chick や Vitalis のことなら話せます"]),
-    buy: P(["Coinstore にあります。"], ["HYK/USDT で検索してみてください"]),
-    complaint: P(["ご不便をおかけしてすみません。", "すみません、確認します。"], ["どのアプリで、どうなりましたか？画面の写真があると助かります"]),
-    other: P(["コメントありがとうございます", "見てくれてありがとうございます"], [""], ["", "🐣", "💛"]),
+    love: P(["ありがとうございます。", "うれしいです、ありがとうございます。", "あたたかいコメント、ありがとうございます。"], ["気に入ってもらえてよかったです", "この投稿が届いてよかったです", "励みになります"], ["", "💛", "🐣"]),
+    praise: P(["ありがとうございます。", "うれしいです。", "そう言ってもらえてうれしいです。"], ["楽しんでもらえてよかったです", "どこがよかったですか？", "次の投稿もお楽しみに"], ["", "🐣", "✨"]),
+    emoji: ["💛", "🐣", "🥰", "✨"],
+    gif: ["いいGIFですね", "ぴったりの反応です😄", "まさにそれです", "その反応、うれしいです"],
+    tag: P(["おふたりとも、ようこそ。", "シェアありがとうございます。", "お友だちを呼んでくれてありがとうございます。"], ["楽しんでもらえたらうれしいです", "ゆっくり見ていってください", "これからもよろしくお願いします", ""], ["", "👋", "🐣"]),
+    answer: P(["いい予想です。", "早いですね。", "おもしろい答えです。"], ["ほかの人はどうですか？", "みんなの答えも楽しみです", "答えはもうすぐ出します", ""], ["", "🎯", "🤔"]),
+    same: P(["わかります。", "同じ人、多いみたいです。", "私たちもです。"], ["コメントありがとうございます", "共感してもらえてうれしいです", ""], ["", "😮‍💨", "🫶"]),
+    did: P(["いいですね。", "おつかれさまです。", "すばらしいです。"], ["その調子です", "どうでしたか？", "少しずつで大丈夫です"], ["", "💧", "👏"]),
+    hi: P(["こんにちは。", "コメントありがとうございます。", "来てくれてありがとうございます。"], ["よい一日を", "今日もおつかれさまです", "また遊びに来てください"], ["", "👋", "☀️"]),
+    who: P(["ひよこです。", "小さなひよこ、HIYOKO です。", "HIYOKO といいます。"], ["くわしくはプロフィールのリンクへ", "よろしくお願いします"], ["", "🐣"]),
+    appq: P(["リンクはプロフィールにあります。", "プロフィールのリンクから始められます。", "プロフィールのリンクにまとめています。"], ["つまずいたら教えてください", "わからないことはここで聞いてください"]),
+    want: P(["いいアイデアですね。", "アイデアありがとうございます。", "すてきなアイデアです。"], ["チームに伝えます", "メモしました", "参考にします"], ["", "📝", "💡"]),
+    question: P(["ご質問ありがとうございます。", "確認しますね。", "調べてみます。"], ["ここでお返事します", "わかったらここでお知らせします"]),
+    price: P(["価格のことは私たちにも分からないんです。", "値段の話はしていないんです。", "価格についてはお話しできないんです。"], ["いま動いている Happy Chick や Vitalis のことなら話せます"]),
+    buy: P(["Coinstore にあります。", "Coinstore で買えます。"], ["HYK/USDT で検索してみてください"]),
+    complaint: P(["ご不便をおかけしてすみません。", "すみません、確認します。", "教えてくれてありがとうございます。"], ["どのアプリで、どうなりましたか？画面の写真があると助かります", "どの画面で起きましたか？写真があると確認しやすいです"]),
+    other: P(["コメントありがとうございます", "見てくれてありがとうございます", "来てくれてうれしいです"], [""], ["", "🐣", "💛"]),
   },
   ko: {
-    love: P(["고마워요.", "정말 고마워요."], ["좋아해 주셔서 기뻐요", "이 게시물이 닿아서 다행이에요"], ["", "💛", "🐣"]),
-    praise: P(["힘이 돼요.", "기뻐요."], ["재밌게 봐주셔서 다행이에요", "어떤 부분이 좋았어요?"], ["", "🐣"]),
-    emoji: ["💛", "🐣", "🥰"],
-    gif: ["딱 맞는 짤이에요", "반응 고마워요😄", "바로 그거예요"],
-    tag: P(["두 분 모두 어서 오세요.", "공유 고마워요."], ["재밌게 봐주세요", "편하게 둘러보세요", ""], ["", "👋", "🐣"]),
-    answer: P(["좋은 추측이에요.", "빠르네요."], ["다른 분들은요?", "다른 분들 답도 기대돼요", ""], ["", "🎯"]),
-    same: P(["공감돼요.", "같은 분들이 많네요."], ["댓글 고마워요", ""], ["", "😮‍💨"]),
-    did: P(["좋아요.", "수고했어요."], ["그 기세로", "어땠어요?"], ["", "💧"]),
-    hi: P(["안녕하세요.", "반가워요."], ["좋은 하루 보내세요", "오늘도 수고 많으세요"], ["", "👋", "☀️"]),
-    who: P(["히요코예요.", "작은 병아리 HIYOKO예요."], ["자세한 건 프로필 링크에 있어요"], ["", "🐣"]),
-    appq: P(["링크는 프로필에 있어요.", "프로필 링크에서 시작할 수 있어요."], ["막히면 알려주세요"]),
-    want: P(["좋은 아이디어네요.", "아이디어 고마워요."], ["팀에 전할게요", "메모해 뒀어요"], ["", "📝"]),
-    question: P(["질문 고마워요.", "확인해 볼게요."], ["여기에 답글 드릴게요"]),
-    price: P(["가격은 저희도 알 수 없어요.", "가격 얘기는 하지 않아요, 미안해요."], ["지금 운영 중인 Happy Chick이랑 Vitalis 얘기라면 해드릴 수 있어요"]),
-    buy: P(["Coinstore에 있어요."], ["HYK/USDT로 검색해 보세요"]),
-    complaint: P(["불편을 드려서 죄송해요.", "죄송해요, 확인해 볼게요."], ["어떤 앱에서 어떻게 됐는지 알려주실래요? 화면 캡처가 있으면 도움이 돼요"]),
-    other: P(["댓글 고마워요", "봐주셔서 고마워요"], [""], ["", "🐣", "💛"]),
+    love: P(["고마워요.", "정말 고마워요.", "따뜻한 댓글 고마워요."], ["좋아해 주셔서 기뻐요", "이 게시물이 닿아서 다행이에요", "큰 힘이 돼요"], ["", "💛", "🐣"]),
+    praise: P(["힘이 돼요.", "기뻐요.", "그렇게 말해 주셔서 고마워요."], ["재밌게 봐주셔서 다행이에요", "어떤 부분이 좋았어요?", "다음 게시물도 기대해 주세요"], ["", "🐣", "✨"]),
+    emoji: ["💛", "🐣", "🥰", "✨"],
+    gif: ["딱 맞는 짤이에요", "반응 고마워요😄", "바로 그거예요", "완벽한 반응이에요"],
+    tag: P(["두 분 모두 어서 오세요.", "공유 고마워요.", "친구를 불러 주셔서 고마워요."], ["재밌게 봐주세요", "편하게 둘러보세요", "앞으로 잘 부탁해요", ""], ["", "👋", "🐣"]),
+    answer: P(["좋은 추측이에요.", "빠르네요.", "재밌는 답이에요."], ["다른 분들은요?", "다른 분들 답도 기대돼요", "정답은 곧 알려드릴게요", ""], ["", "🎯", "🤔"]),
+    same: P(["공감돼요.", "같은 분들이 많네요.", "저희도 그래요."], ["댓글 고마워요", "공감해 주셔서 기뻐요", ""], ["", "😮‍💨", "🫶"]),
+    did: P(["좋아요.", "수고했어요.", "멋져요."], ["그 기세로", "어땠어요?", "천천히 해도 괜찮아요"], ["", "💧", "👏"]),
+    hi: P(["안녕하세요.", "반가워요.", "와 주셔서 고마워요."], ["좋은 하루 보내세요", "오늘도 수고 많으세요", "또 놀러 오세요"], ["", "👋", "☀️"]),
+    who: P(["히요코예요.", "작은 병아리 HIYOKO예요.", "HIYOKO라고 해요."], ["자세한 건 프로필 링크에 있어요", "잘 부탁해요"], ["", "🐣"]),
+    appq: P(["링크는 프로필에 있어요.", "프로필 링크에서 시작할 수 있어요.", "프로필 링크에 모아 뒀어요."], ["막히면 알려주세요", "궁금한 건 여기서 물어보세요"]),
+    want: P(["좋은 아이디어네요.", "아이디어 고마워요.", "멋진 아이디어예요."], ["팀에 전할게요", "메모해 뒀어요", "참고할게요"], ["", "📝", "💡"]),
+    question: P(["질문 고마워요.", "확인해 볼게요.", "알아볼게요."], ["여기에 답글 드릴게요", "알게 되면 여기서 알려드릴게요"]),
+    price: P(["가격은 저희도 알 수 없어요.", "가격 얘기는 하지 않아요, 미안해요.", "가격에 대해서는 말씀드릴 수 없어요."], ["지금 운영 중인 Happy Chick이랑 Vitalis 얘기라면 해드릴 수 있어요"]),
+    buy: P(["Coinstore에 있어요.", "Coinstore에서 살 수 있어요."], ["HYK/USDT로 검색해 보세요"]),
+    complaint: P(["불편을 드려서 죄송해요.", "죄송해요, 확인해 볼게요.", "알려 주셔서 고마워요."], ["어떤 앱에서 어떻게 됐는지 알려주실래요? 화면 캡처가 있으면 도움이 돼요", "어느 화면에서 생겼나요? 캡처가 있으면 확인하기 쉬워요"]),
+    other: P(["댓글 고마워요", "봐주셔서 고마워요", "와 주셔서 기뻐요"], [""], ["", "🐣", "💛"]),
   },
 };
 function h(s) { let x = 0; for (const c of String(s)) x = (x * 31 + c.codePointAt(0)) >>> 0; return x; }
@@ -279,17 +279,24 @@ export async function cmHandle(storage, action, input, who, rank, f = fetch, now
     await storage.put("cm:items", items);
     return { ok: true, item: { ...it, opts: options(it, ctxFor(items, it, now)) } };
   }
-  // テスト用のコメントを1件（画面の中だけ。IG・X には出ない。「テスト」の札つき、cm_set {del} で消せる）
+  // テスト用のコメント（画面の中だけ。IG・X には出ない。「テスト」の札つき、cm_set {del} で消せる）
+  // { pf: "ig"|"x", n: 1〜5, text } → n件。種類がばらけるよう、見本を順番に使う
   if (action === "cm_test") {
     const items = (await storage.get("cm:items")) || {};
-    const T = ["so cute 🐣", "I love this", "gm hiyoko", "how do i buy?", "かわいい", "귀여워요", "same 😮‍💨", "I got it"];
-    const text = typeof input.text === "string" && input.text.trim() ? input.text.trim().slice(0, 300) : T[Math.floor(now / 1000) % T.length];
-    const id = "test-" + now;
-    const it = { id, post: "test", user: "test_user", text, at: new Date(now).toISOString(), likes: 0, status: "open", test: true, draft: "", kind: "", lang: "" };
-    items[id] = it;
-    Object.assign(it, draft(it, 0, ctxFor(items, it, now)), { n: 0, dt: now });
+    const T = ["so cute 🐣", "how do i buy?", "かわいい", "귀여워요", "same 😮‍💨", "I got it", "gm hiyoko", "when binance?", "アプリが開かない", "이거 뭐예요?", "I love this", "おはよう"];
+    const pf = input.pf === "x" ? "x" : "ig", n = Math.min(5, Math.max(1, Number(input.n) || 1));
+    const one = typeof input.text === "string" && input.text.trim() ? input.text.trim().slice(0, 300) : "";
+    const k0 = Math.floor(now / 1000) % T.length, out = [];
+    for (let i = 0; i < n; i++) {
+      const at = now - (n - 1 - i) * 1000, id = "test-" + pf + "-" + at;
+      const it = { id, post: "test", user: "test_user" + (i + 1), text: one || T[(k0 + i * 5) % T.length], at: new Date(at).toISOString(), likes: 0, status: "open", test: true, pf, draft: "", kind: "", lang: "" };
+      items[id] = it;
+      Object.assign(it, draft(it, 0, ctxFor(items, it, at)), { n: 0, dt: at });
+      out.push(it);
+    }
     await storage.put("cm:items", items);
-    return { ok: true, item: { ...it, opts: options(it, ctxFor(items, it, now)) } };
+    const ex = (it) => ({ ...it, opts: options(it, ctxFor(items, it, now)) });
+    return { ok: true, item: ex(out[0]), items: out.map(ex) };
   }
   // X 用（コメントは集めない）：言語と種類から候補を4つ。recent＝その端末で最近コピーした文（新しい順）→ 部品がかぶらないように選ぶ
   if (action === "cm_opts") {
