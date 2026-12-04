@@ -2282,6 +2282,16 @@
     if (nx) { const sj = subjectOf(p, nx); left = sj.units.slice(0, sj.units.indexOf(nx)).filter(u => !passed(p.id, u)).length; }
     return { last, nx, left, open: nx && unitOpen(nx) };
   }
+  // 週のペース（2026-12-04 ひびき「学期のように期限を、週ごとにやることを見せる」）：15週のうち 8週目は追いつく週、15週目は期末。
+  // 授業は残りの13週に均等に。週の締めは日曜だが、遅れても受けられる（やわらかい締め切り）。かたい締め切りは期末だけ
+  const studyWk = w => w <= 7 ? w : w === 8 ? 7 : Math.min(13, w - 1);
+  function pace(p, r, tw) {
+    if (!tw) return null;
+    const us = (r.terms[r.term] || []).flatMap(id => infoOf(p, id).sj.units || []), n = us.length; if (!n) return null;
+    const due = w => Math.ceil(n * studyWk(w) / 13), done = us.filter(u => passed(p.id, u)).length;
+    const wkN = due(tw.w) - due(tw.w - 1), left = Math.max(0, due(tw.w) - done);
+    return { n, done, left, wkN, late: Math.max(0, due(tw.w - 1) - done), catchup: tw.w === 8, finals: tw.w >= 15, wLeft: 15 - tw.w };
+  }
   function behind(p, r, tw) {   // 学期の進みより授業の進みが大きく遅れている
     if (!tw || tw.w < 4) return false;
     const us = (r.terms[r.term] || []).flatMap(id => infoOf(p, id).sj.units);
@@ -2308,16 +2318,19 @@
       : ['unit', nm(nu), (subjectOf(p, nu) ? (infoOf(p, subjectOf(p, nu).id) || {}).code + ' ' + nm(subjectOf(p, nu)) : '')];
     const name = myName(), yr = Math.min(4, Math.ceil(curSem(p) / 2));
     const planDays = (r.plan && r.plan.days.length) || 3, todayPlan = r.plan && r.plan.days.includes(new Date().getDay());
-    const studied = (S.log || {})[today()];
+    const studied = (S.log || {})[today()], pc = reg ? pace(p, r, tw) : null;
     const homeLine = studied && (studied.u || studied.r || studied.s) ? ['rest', t('Nice work today. See you tomorrow!')]
       : act[0] === 'reg' ? ['hi', t('A new term! Pick your courses with me.')]
       : act[0] === 'final' ? ['try', t('Final exam time. You have practiced for this.')]
+      : pc && pc.catchup ? ['hi', t('Catch-up week. No new lessons are due. Finish what is left, or rest.')]
+      : pc && pc.left && pc.late ? ['hi', t('A few lessons are waiting. Late is OK. One at a time.')]
       : act[0] === 'rv' ? ['hi', t('A few words want to see you again.')]
       : todayPlan ? ['hi', t("It's a class day. Just one short class?")]
       : ['hi', dayPick([t('Small steps, every day.'), t("Let's learn one thing today."), t('Ready when you are.')])];
     const items = light ? [
       ['rv', t('復習を1回'), studied && (studied.r || studied.u) ? '✓ ' + t('今日') : rv.length ? t('{0}問', Math.min(rv.length, ROUND)) : t('なし'), !!(studied && (studied.r || studied.u)), !rv.length && !nu]
     ] : [
+      ...(pc && !pc.finals && !needReg ? [['unit', t('Lessons'), pc.left ? (pc.late ? t('{0} to catch up · late is OK', pc.left) : t('{0} left · by Sunday', pc.left)) : '✓ ' + t('on pace'), !pc.left, !nu]] : []),
       ['rv', t('復習'), wk.r ? '✓' : rv.length ? t('{0}問', rv.length) : t('なし'), !!wk.r || !rv.length, !rv.length],
       ['unit', t('授業の日'), t('{0} / {1} 日', Math.min(wk.days, planDays), planDays), wk.days >= planDays, needReg],
       ['story', t('ストーリー'), wk.s ? '✓' : sto && sto.open ? nm(sto.nx) : sto && sto.nx ? t('あと {0} 回', sto.left) : t('なし'), !!wk.s, !(sto && (sto.open || sto.last))]
@@ -2344,7 +2357,7 @@
       <section class="home split campus-home">
         <div class="side">
         <div class="hello"><div class="hl"><p class="hi">${name ? t('こんにちは、{0}', esc(name)) : t('こんにちは')}</p>
-          <p class="small">${esc(termName(p))}${tw ? ' · ' + t('第{0}週 / 15', tw.w) : ''}</p></div>
+          <p class="small">${esc(termName(p))}${tw ? ' · ' + t('第{0}週 / 15', tw.w) + (pc && pc.catchup ? ' · ' + t('Catch-up week') : pc && pc.finals ? ' · ' + t('Finals week') : pc ? ' · ' + t('{0} weeks left', pc.wLeft) : '') : ''}</p></div>
           <button class="back menub" id="menuB" aria-expanded="false" aria-controls="menu" aria-label="${t('メニュー')}">☰</button></div>
         ${menu}
         ${S.liveNote ? `<div class="inote soft"><p>${t('前のテストは、終わる前にページが閉じられたので、1回受けたと数えました（答えていない問いはまちがい）。')}</p></div>` : ''}
