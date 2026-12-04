@@ -1,6 +1,13 @@
 [
 [
 "2026-12-04",
+393,
+"管理画面に「KPI」のページと説明書を追加しました（目標と数字）",
+"Added a KPI page and its guide to the admin area (Goals & numbers)",
+"관리 화면에 'KPI' 페이지와 설명서를 추가했어요(목표와 숫자)"
+],
+[
+"2026-12-04",
 389,
 "言葉をブラウザに合わせて自動で切りかえるように（英語・韓国語・日本語。自分で選んだ言葉が優先）。ひよこメーカーで保存・送ったあとに、公式Instagram・Xのフォローボタンを表示",
 "The site now opens in your browser’s language (English, Korean or Japanese; your own choice wins). After saving or sending in the HIYOKO maker, follow buttons for the official Instagram and X appear",
