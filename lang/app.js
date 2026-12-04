@@ -5,6 +5,17 @@
 (() => {
   'use strict';
   const PACKS = window.LANG_PACKS || {};
+  /* 他学科の科目を取る（クロス登録。2026-12-04 ひびき「言語以外の科目が見えない」）：英語学科の学生も、教養学科の開講中の科目を
+     選択科目（教養 gen）として申請できる。単位は 18 単位の上限の中で、ほかと同じに数える。学科ごとの記録はそのまま別。
+     英語学科の 3年秋（S5）の中に置く（1〜2年を認定された編入生でも取れるように）。おすすめ6科目には入れない（自分で選ぶ科目） */
+  if (PACKS.en && PACKS.la && PACKS.en.levels && PACKS.la.levels) {
+    const host = PACKS.en.levels.find(l => l.id === 'S5') || PACKS.en.levels[PACKS.en.levels.length - 1];
+    const have = new Set(PACKS.en.levels.flatMap(l => l.subjects.map(sj => sj.id)));
+    PACKS.la.levels.forEach(l => l.subjects.forEach(sj => {
+      if (sj.soon || !(sj.units || []).length || have.has(sj.id)) return;
+      host.subjects.push(Object.assign({}, sj, { cat: 'gen', core: false, req: false, cefr: sj.cefr || l.cefr || 'B1', xl: 'la' }));
+    }));
+  }
   const KEY = 'towana-lang-v1';
   const ROUND = 10;          // 1ラウンドの問題数（ボス1問を含む）
   const RUSH_SEC = 60;
@@ -980,9 +991,9 @@
     const r = regOf(p), cur = curSem(p), weak = weakOf(r.place);
     const score = x => {
       const d = semNo(x.l) - cur;
-      return (x.sj.cat === 'req' ? 100 : 50) + (x.sj.core ? 10 : 0) - (d === 0 ? 0 : d < 0 ? 10 * -d - 5 : 60 * d) + (sjState(p, x.sj) === 'F' ? 20 : 0) + (weak.includes(skillOfSj(x.sj)) ? 8 : 0) + goalFit(x.sj);
+      return (x.sj.cat === 'req' ? 100 : 50) + (x.sj.core ? 10 : 0) - (d === 0 ? 0 : d < 0 ? 10 * -d - 5 : 60 * d) + (sjState(p, x.sj) === 'F' ? 20 : 0) + (weak.includes(skillOfSj(x.sj)) ? 8 : 0) + goalFit(x.sj) - (x.sj.xl ? 500 : 0);
     };
-    return regChoices(p).sort((a, b) => score(b) - score(a)).slice(0, MAX_CR / 3).map(x => x.sj.id);   // 6科目（18単位）。2026-12-03 ひびき「学期で基本6つ」
+    return regChoices(p).filter(x => !x.sj.xl).sort((a, b) => score(b) - score(a)).slice(0, MAX_CR / 3).map(x => x.sj.id);   // 6科目（18単位）。2026-12-03 ひびき「学期で基本6つ」
   }
   function enroll(p, year) {   // 入学：入る学年より前の学期は「入学時に認定」。3年から入る人は編入と同じ扱い
     const r = regOf(p);
@@ -1105,6 +1116,9 @@
     window.scrollTo(0, 0);
   }
   // 受講申請のページ（#register）：おすすめ6科目が選んである。今の学期の必須はロック。18単位をこえた分は「単位外」で受けられる
+  // ほかの学科の科目は、その学科で取る（両方の学科で学べる）。受講申請の下に入口を出す（2026-12-04 ひびき「科目追加でみえないよ」）
+  const otherDept = p => { const o = ['en', 'la'].filter(id => id !== p.id && PACKS[id] && isUni(PACKS[id])); return o.length ? `<div class="odept">${o.map(id => `<button class="aptrow" data-dept="${id}"><span>${id === 'la' ? '📚' : '🗽'}</span><span><b>${esc(PACKS[id].deptT || PACKS[id].dept)}</b><span class="small">${id === 'la' ? t('HUM 100 Being Human, Psychology, Economics, Linguistics, Science, History') : t('English from zero to B2')}</span></span><span aria-hidden="true">›</span></button>`).join('')}<p class="small">${t('You can study in more than one department. Each keeps its own courses and credits.')}</p></div>` : ''; };
+  const bindOtherDept = () => app.querySelectorAll('[data-dept]').forEach(b => b.onclick = () => sail(b.dataset.dept));
   function regScreen(focusOn) {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
     setHash('register');
@@ -1124,7 +1138,7 @@
       return `<button class="regc ${st ? 'on-' + st : ''} ${lk ? 'lk' : ''}" data-id="${esc(id)}" aria-pressed="${st ? 'true' : 'false'}">
         <span class="rbox" aria-hidden="true">${lk ? '🔒' : st ? '✓' : ''}</span>
         <span class="rs"><span class="code">${esc(x.code)}</span> <b>${esc(nm(x.sj))}</b>
-          <span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}<span class="tag cefr">${esc(x.lv)}</span>${sjState(p, x.sj) === 'F' ? '<span class="tag f">F</span>' : ''}${st === 'au' ? `<span class="tag">${t('単位外')}</span>` : ''}</span></span>
+          <span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${x.sj.xl ? `<span class="tag">${t('Liberal Arts')}</span>` : catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}<span class="tag cefr">${esc(x.lv)}</span>${sjState(p, x.sj) === 'F' ? '<span class="tag f">F</span>' : ''}${st === 'au' ? `<span class="tag">${t('単位外')}</span>` : ''}</span></span>
         <span class="cr">${t('{0} 単位', x.sj.credits)}</span></button>`;
     };
     const planHtml = () => {
@@ -1145,7 +1159,8 @@
     };
     const paint = () => {
       const cr = [...sel].filter(([, v]) => v === 'cr').reduce((a, [id]) => a + infoOf(p, id).sj.credits, 0), au = [...sel].filter(([, v]) => v === 'au').length;
-      const recL = list.filter(x => rec.includes(x.sj.id)), more = list.filter(x => !rec.includes(x.sj.id) && (filter === 'all' || (filter === 'core' ? x.sj.core : x.sj.cat === filter)));
+      const recL = list.filter(x => rec.includes(x.sj.id)), more = list.filter(x => !rec.includes(x.sj.id) && !x.sj.xl && (filter === 'all' || (filter === 'core' ? x.sj.core : x.sj.cat === filter)));
+      const xl = list.filter(x => x.sj.xl && !rec.includes(x.sj.id) && (filter === 'all' || filter === 'gen'));
       const mine = list.filter(x => sel.has(x.sj.id));
       const warn = cr && cr < FT_CR ? t('12単位より少ないと、卒業が2年より先になります。') : '';
       app.innerHTML = `
@@ -1156,7 +1171,8 @@
         <ul class="regpick">${mine.map(x => `<li><span class="code">${esc(x.code)}</span> <b>${esc(nm(x.sj))}</b><span class="cr">${t('{0} 単位', x.sj.credits)}</span></li>`).join('')}</ul>
         <div class="cta"><button class="go big" id="doReg" ${cr ? '' : 'disabled'}>${t('この科目で申請する')}</button></div>
         <button class="linkb" id="editReg">${t('科目を変える')}</button>
-        <details class="plan-d" ${planOpen ? 'open' : ''}><summary>${t('わたしの週')} · ${plan.days.length ? plan.days.map(wdName).join(' ') + ' · ' + t('{0} 分', plan.min) : t('いつでも')}</summary>${planHtml()}</details>` : `
+        ${list.some(x => x.sj.xl) ? `<p class="small">📚 ${t('Liberal Arts courses (psychology, economics, linguistics…) are in “Change courses”.')}</p>` : ''}
+        ${otherDept(p)}` : `
         <div class="regsum"><div class="meter big"><i style="width:${Math.round(cr / MAX_CR * 100)}%"></i></div>
           <p>${t('選んだ単位 <b>{0}</b> / {1}', cr, MAX_CR)}${au ? ` · ${t('単位外 {0}', au)}` : ''}</p>
           ${warn ? `<p class="small warn">${warn}</p>` : ''}</div>
@@ -1164,12 +1180,14 @@
         <div class="reglist">${recL.map(card).join('')}</div>
         <h2 class="group">${t('ほかの科目')}</h2>
         <div class="chipsrow">${FIL.map(([k, l]) => `<button class="fchip ${filter === k ? 'on' : ''}" data-f="${k}">${t(l)}</button>`).join('')}</div>
-        ${more.length ? LVS.filter(v => more.some(x => x.lv === v)).map(v => `<h3 class="lvh">${esc(v)}</h3><div class="reglist">${more.filter(x => x.lv === v).map(card).join('')}</div>`).join('') : `<p class="can">${t('ありません')}</p>`}
-        <details class="plan-d" ${planOpen ? 'open' : ''}><summary>${t('わたしの週')} · ${plan.days.length ? plan.days.map(wdName).join(' ') + ' · ' + t('{0} 分', plan.min) : t('いつでも')}</summary>${planHtml()}</details>
+        ${more.length ? LVS.filter(v => more.some(x => x.lv === v)).map(v => `<h3 class="lvh">${esc(v)}</h3><div class="reglist">${more.filter(x => x.lv === v).map(card).join('')}</div>`).join('') : xl.length ? '' : `<p class="can">${t('ありません')}</p>`}
+        ${xl.length ? `<h3 class="lvh">📚 ${t('Liberal Arts courses')}</h3><p class="small">${t('Taught in clear English. They count as general education credits.')}</p><div class="reglist">${xl.map(card).join('')}</div>` : ''}
+        ${otherDept(p)}
         <div class="cta"><button class="go big" id="doReg" ${cr ? '' : 'disabled'}>${t('この科目で申請する')}</button></div>`)
         : `<p class="can">${t('いま申請できる科目がありません（受かったか、準備中です）。次の学期へ進めます。')}</p><div class="cta"><button class="go big" id="skipTerm">${t('次の学期へ')}</button></div>`}
       </section>`;
       document.getElementById('back').onclick = home;
+      bindOtherDept();
       app.querySelectorAll('.plan-d').forEach(d => d.ontoggle = () => { planOpen = d.open; });
       const ed = document.getElementById('editReg'); if (ed) ed.onclick = () => { edit = true; paint(); window.scrollTo(0, 0); };
       const keep = f => () => { f(); const y = window.scrollY; paint(); window.scrollTo(0, y); };
@@ -1190,8 +1208,7 @@
         r.terms[r.term] = [...sel].filter(([, v]) => v === 'cr').map(([id]) => id);
         r.audit = r.audit || {}; r.audit[r.term] = [...sel].filter(([, v]) => v === 'au').map(([id]) => id);
         r.tl[r.term] = tlCode(p);
-        if (!plan.fixed) plan.time = '';
-        r.plan = plan.days.length ? plan : null;
+        if (r.plan === undefined) r.plan = { days: [1, 3, 5], cue: '夜ごはんのあと', time: '', min: 15 };   // 週の予定はマイページで変える
         r.dates = r.dates || {}; if (!r.dates[r.term]) r.dates[r.term] = dates;
         save(); if (!r.pledge) letterScreen(); else home();
       };
@@ -2150,7 +2167,7 @@
     const st = sjState(p, x.sj), L = letterOf(p, x.sj);
     const stTag = { T: t('認定'), C: t('単位') + (L ? ' ' + L[1] : ''), IP: t('申請中'), A: t('単位外') + (L ? ' ' + L[1] : ''), F: 'F' }[st] || '';
     if (!full) return `<h3 class="subj"><span class="code">${esc(x.code)}</span> ${esc(nm(x.sj))}${stTag && st !== 'IP' ? `<span class="tags"><span class="cr st-${st}">${stTag}</span></span>` : ''}</h3>`;
-    return `<h3 class="subj"><span class="code">${esc(x.code)}</span> ${esc(nm(x.sj))}<span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}<span class="tag cefr">${esc(x.lv)}</span><span class="cr st-${st || 'no'}">${t('{0} 単位', x.sj.credits)}${stTag ? ' · ' + stTag : ''}</span></span></h3>`;
+    return `<h3 class="subj"><span class="code">${esc(x.code)}</span> ${esc(nm(x.sj))}<span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${x.sj.xl ? `<span class="tag">${t('Liberal Arts')}</span>` : catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}<span class="tag cefr">${esc(x.lv)}</span><span class="cr st-${st || 'no'}">${t('{0} 単位', x.sj.credits)}${stTag ? ' · ' + stTag : ''}</span></span></h3>`;
   }
   function uniSide(p) {
     const r = regOf(p), e = earned(p), aa = degOf(p, 'aa'), ba = degOf(p, 'ba');
@@ -2397,7 +2414,7 @@
     $('go').onclick = () => run(act[0]);
     app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => run(b.dataset.w));
     app.querySelectorAll('[data-tu]').forEach(b => b.onclick = () => startUnit(b.dataset.tu));
-    if ($('setPlan')) $('setPlan').onclick = () => regScreen('plan');
+    if ($('setPlan')) $('setPlan').onclick = () => myPage('week');
     if ($('toSign')) $('toSign').onclick = letterScreen;
     if ($('toPlace')) $('toPlace').onclick = startPlace;
     const mb = $('menuB'), mn = $('menu');
@@ -2406,7 +2423,7 @@
       const m = b.dataset.m;
       if (m === 'tr') return transcript();
       if (m === 'ptest') return placeReport();
-      if (m === 'reg') return regScreen('plan');
+      if (m === 'reg') return myPage('week');
       if (m === 'acct') return myPage();
       if (m === 'ics') return saveIcs(p, r);
       if (m === 'rush') return startRush();
@@ -2896,7 +2913,35 @@
       msg(t('アカウントを消しました。この端末の記録は残っています。'));
     });
   }
-  function myPage() {
+  // わたしの週（設定）：学ぶ曜日・時間・きっかけ・1回の長さ。変えるとすぐ保存（実行意図：Gollwitzer & Sheeran 2006）
+  const DEF_PLAN = { days: [1, 3, 5], cue: '夜ごはんのあと', time: '', min: 15 };
+  function weekBox(p, open) {
+    const r = regOf(p), plan = Object.assign({}, DEF_PLAN, r.plan || { days: [] }), dates = (r.dates || {})[r.term];
+    return `<details class="more weekb" id="weekBox" ${open ? 'open' : ''}><summary>${t('わたしの週')} · ${plan.days.length ? plan.days.slice().sort((a, b) => (a || 7) - (b || 7)).map(wdName).join(' ') + ' · ' + t('{0} 分', plan.min) : t('いつでも')}</summary>
+      <div class="plan">
+        <p class="small">${t('学ぶ曜日')}</p>
+        <div class="chipsrow">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button class="fchip ${plan.days.includes(d) ? 'on' : ''}" data-wd="${d}">${wdName(d)}</button>`).join('')}</div>
+        <p class="small">${t('時間')}</p>
+        <div class="chipsrow"><button class="fchip ${plan.fixed ? '' : 'on'}" data-wfix="0">${t('いつでも')}</button><button class="fchip ${plan.fixed ? 'on' : ''}" data-wfix="1">${t('時間を決める')}</button>
+          ${plan.fixed ? `<label class="fld in"><span>${t('時刻')}</span><input type="time" id="wtime" value="${esc(plan.time || '21:00')}"></label>` : ''}</div>
+        <p class="small">${t('きっかけ（任意）')}</p>
+        <div class="chipsrow">${CUES.map(c => `<button class="fchip ${plan.cue === c ? 'on' : ''}" data-wcue="${esc(c)}">${t(c)}</button>`).join('')}</div>
+        <p class="small">${t('1回')}</p>
+        <div class="chipsrow">${[10, 15, 20, 30, 45, 60].map(m => `<button class="fchip ${plan.min === m ? 'on' : ''}" data-wmin="${m}">${t('{0} 分', m)}</button>`).join('')}</div>
+        ${dates ? `<p class="small">${t('学期：{0} → {1}（15週）', esc(dShort(dates.s)), esc(dShort(dates.e)))}</p>` : ''}
+        ${plan.days.length ? `<p class="small">${t('この予定で、アプリで週 約{0}分。のこりは読む・聞くなどの自習で。', plan.days.length * plan.min)}</p>` : ''}
+      </div></details>`;
+  }
+  function bindWeek(p) {
+    const box = document.getElementById('weekBox'); if (!box) return;
+    const r = regOf(p), upd = f => { const plan = Object.assign({}, DEF_PLAN, r.plan || { days: [] }); f(plan); if (!plan.fixed) plan.time = ''; r.plan = plan; save(); box.outerHTML = weekBox(p, true); bindWeek(p); };
+    box.querySelectorAll('[data-wd]').forEach(b => b.onclick = () => upd(pl => { const d = +b.dataset.wd; pl.days = pl.days.includes(d) ? pl.days.filter(x => x !== d) : pl.days.concat(d); }));
+    box.querySelectorAll('[data-wfix]').forEach(b => b.onclick = () => upd(pl => { pl.fixed = b.dataset.wfix === '1'; if (pl.fixed && !pl.time) pl.time = '21:00'; }));
+    box.querySelectorAll('[data-wcue]').forEach(b => b.onclick = () => upd(pl => { pl.cue = pl.cue === b.dataset.wcue ? '' : b.dataset.wcue; }));
+    box.querySelectorAll('[data-wmin]').forEach(b => b.onclick = () => upd(pl => { pl.min = +b.dataset.wmin; }));
+    const tm = document.getElementById('wtime'); if (tm) tm.onchange = () => upd(pl => { pl.time = tm.value; });
+  }
+  function myPage(open) {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('mypage');
     const p = pack(), r = isUni(p) ? regOf(p) : {}, m = me(), langs = m.langs || [], o = m.opt || {};
     const signedIn = !!(window.langSync && window.langSync.state.user);
@@ -2911,6 +2956,7 @@
         <h2 class="group">${t('学びたい言語')}</h2>
         <div class="langsel">${[0, 1, 2].map(i => `<label class="fld"><span>${t(['第1', '第2', '第3'][i])}</span>${sel('lang' + i, langList, langs[i] || (i === 0 ? 'en' : ''))}</label>`).join('')}</div>
         ${isUni(pack() || {}) && !pack().noPlace ? `<button class="aptrow" id="toLab"><span>🧪</span><span><b>${t('Your language gift')}</b><span class="small">${S.apt ? esc([S.apt.style === 'ear' ? t('Listen first') : t('See first'), S.apt.goal === 'speak' ? t('Path: Speak') : t('Path: Read & listen')].join(' · ')) : t('Aptitude Lab · 8 min, optional')}</span></span><span aria-hidden="true">›</span></button>` : ''}
+        ${isUni(pack() || {}) && regOf(pack()).term ? weekBox(pack(), open === 'week') : ''}
         ${acctHtml()}
         <details class="more"><summary>${t('もっとくわしく（任意）')}</summary>
           <p class="small">${t('入れなくても学習は何も変わりません。ログインしている時だけ記録といっしょに保存し、名前なしの数として、新しい学科や教材を決めるのに使います。')}</p>
@@ -2935,6 +2981,8 @@
     const $ = id => document.getElementById(id);
     $('back').onclick = home;
     if ($('toLab')) $('toLab').onclick = () => S.apt ? aptProfile(myPage) : aptLab('mypage');
+    bindWeek(pack());
+    if (open === 'week' && $('weekBox')) $('weekBox').scrollIntoView();
     $('myName').onchange = e => { setName(e.target.value.trim()); };
     [0, 1, 2].forEach(i => { $('lang' + i).onchange = () => { m.langs = [0, 1, 2].map(k => $('lang' + k).value).filter(Boolean); save(); }; });
     const setO = (k, v) => { m.opt = m.opt || {}; if (v === '' || (Array.isArray(v) && !v.length)) delete m.opt[k]; else m.opt[k] = v; save(); };
