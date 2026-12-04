@@ -26,5 +26,6 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: hibiki/worker
+          wranglerVersion: "4.171.0"
       - name: check
         run: curl -fsS https://hibiki-sync.jaykim-can.workers.dev | head -c 300
