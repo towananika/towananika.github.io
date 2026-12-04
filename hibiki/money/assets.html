@@ -54,6 +54,12 @@
   .bs > div { display:flex; flex-direction:column; height:180px; border-radius:10px; overflow:hidden; background:var(--bg); }
   .bs i { display:flex; align-items:center; justify-content:center; text-align:center; font-style:normal; font-size:12px; color:#fff; font-weight:700; line-height:1.3; overflow:hidden; min-height:0; }
   .bsh { display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:13px; color:var(--muted); text-align:center; font-weight:700; }
+  .tb { display:grid; grid-template-columns:1fr 1fr; margin-top:10px; border-top:2px solid var(--text); font-size:13px; font-variant-numeric:tabular-nums; }
+  .tb > div { padding:4px 0; } .tb > div:first-child { border-right:1px solid var(--text); padding-right:6px; } .tb > div:last-child { padding-left:6px; }
+  .tb h3 { font-size:13px; margin:6px 0 2px; display:flex; justify-content:space-between; gap:4px; } .tb h3 small { font-weight:700; }
+  .tb p { margin:0; display:flex; justify-content:space-between; gap:4px; color:var(--muted); padding-left:6px; } .tb p span:last-child { color:var(--text); white-space:nowrap; }
+  .tbt { grid-column:1 / 3; display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--text); border-bottom:3px double var(--text); font-weight:800; font-size:13px; }
+  .tbt div { display:flex; justify-content:space-between; padding:5px 6px 5px 0; } .tbt div + div { padding:5px 0 5px 6px; border-left:1px solid var(--text); }
   .bst { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px; }
   .bst div { border-radius:12px; padding:8px; text-align:center; } .bst small { display:block; font-size:12px; color:var(--muted); }
   .bst b { display:block; font-size:15px; font-variant-numeric:tabular-nums; }
@@ -89,19 +95,17 @@
 <main>
   <a class="back" href="../#money">← ひびき</a>
   <h1>響資産</h1>
+  <script src="fs.js" data-k="bs"></script>
   <p class="lead">中心はお金の資産。持っているお金と借りているお金（負債）を種類ごとに入れます。資産 − 負債 ＝ 純資産（自分のもの）。単位はウォン（₩）。金額はこの端末とログインした端末にだけ残り、サイトには載りません。</p>
 
   <div class="card" id="bs">
-    <h2>資産と負債（バランスシート）</h2>
+    <h2>貸借対照表 <small class="note" id="bsd"></small></h2>
     <div class="bsh"><span>持っているもの＝資産</span><span>借りたもの＋自分のもの</span></div>
     <div class="bs"><div id="bsL"></div><div id="bsR"></div></div>
-    <div class="bst">
-      <div style="background:var(--sage-soft)"><small>資産</small><b id="tot">₩0</b></div>
-      <div style="background:var(--red-soft)"><small>負債</small><b id="debt">₩0</b></div>
-      <div style="background:var(--blue-soft)"><small>純資産（資本）</small><b id="net">₩0</b></div>
-    </div>
-    <div class="stack" id="stack"></div>
-    <div class="leg" id="leg"></div>
+    <div class="tb" id="tb"></div>
+    <span id="tot" hidden></span><span id="debt" hidden></span><span id="net" hidden></span>
+    <div class="stack" id="stack" hidden></div>
+    <div class="leg" id="leg" hidden></div>
     <p class="note" id="bsn"></p>
   </div>
 
@@ -252,6 +256,20 @@
     document.getElementById("tot").textContent = man(t);
     document.getElementById("debt").textContent = d ? "−" + man(d) : "₩0";
     document.getElementById("net").textContent = (nw < 0 ? "−" : "") + man(Math.abs(nw));
+    // 貸借対照表（左に資産、右に負債と純資産）。資産は 流動資産（すぐ使える）→ 投資資産 → 固定資産（長く動かさない）の順
+    function cv(c) { return S.items.filter(function (x) { return x.cat === c; }).reduce(function (a, x) { return a + val(x); }, 0); }
+    function ln(name, v) { return '<p><span>' + name + '</span><span>' + man(v) + '</span></p>'; }
+    var G = [["流動資産", ["cash"]], ["投資資産", ["fund", "coin"]], ["固定資産", ["safe", "deposit", "other"]]], left = "";
+    G.forEach(function (g) {
+      var sub = g[1].reduce(function (a, c) { return a + cv(c); }, 0); if (!sub) return;
+      left += '<h3><span>' + g[0] + '</span><small>' + man(sub) + '</small></h3>' + g[1].map(function (c) { var v = cv(c); return v ? ln(catOf(c)[1].replace(/（.*）/, ""), v) : ""; }).join("");
+    });
+    var dl = S.items.filter(function (x) { return x.cat === "debt" && val(x); });
+    var right = '<h3><span>負債</span><small>' + man(d) + '</small></h3>' + (dl.length ? dl.map(function (x) { return ln(x.name.replace(/[<&]/g, ""), val(x)); }).join("") : '<p><span>なし（あれば足す）</span><span></span></p>') +
+      '<h3><span>純資産</span><small>' + (nw < 0 ? "−" : "") + man(Math.abs(nw)) + '</small></h3>' + ln("資本（資産−負債）", Math.abs(nw)).replace('<span>₩', nw < 0 ? '<span>−₩' : '<span>₩');
+    document.getElementById("tb").innerHTML = '<div>' + (left || '<p><span>まだなし</span><span></span></p>') + '</div><div>' + right + '</div>' +
+      '<div class="tbt"><div><span>合計</span><b>' + man(t) + '</b></div><div><span>合計</span><b>' + man(t) + '</b></div></div>';
+    var dd = new Date(); document.getElementById("bsd").textContent = dd.getFullYear() + "年" + (dd.getMonth() + 1) + "月" + dd.getDate() + "日現在";
     // バランスシート：左に資産（種類ごと）、右に負債と純資産。高さは大きい方を100%に
     var top = Math.max(t, d) || 1, L = document.getElementById("bsL"), R = document.getElementById("bsR"); L.textContent = ""; R.textContent = "";
     function blk(box, v, color, label) { if (!v) return; var b = el("i"); b.style.flex = "0 0 " + (v / top * 100) + "%"; b.style.background = color; if (v / top > 0.09) b.textContent = label; box.appendChild(b); }

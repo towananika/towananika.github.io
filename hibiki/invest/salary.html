@@ -49,6 +49,7 @@
   .row.sub { grid-template-columns:1.2em 1fr 6.5em 1.6em; padding:4px 0 4px 14px; border-top:0; font-size:14px; }
   .row.sub span:nth-child(2) { color:var(--muted); } .row.sub input { font-size:15px; padding:4px 8px; }
   .row.sub input:placeholder-shown { border-style:dashed; }
+  .row.profit { background:var(--wood-soft); border-radius:10px; padding:7px 6px; border-top:0; margin:4px 0; }
   a.go { color:var(--wood); }
   .lock { color:var(--muted); font-size:13px; }
 </style>
@@ -57,16 +58,18 @@
 <main>
   <a class="back" href="./#portfolio">← 投資</a>
   <h1>給料から投資へ</h1>
+  <script src="../money/fs.js" data-k="cf"></script>
   <p class="lead">手取りから順に引いて、毎日いくら買うかまで1枚で。数字は万ウォン。書きかえると全部が動きます。</p>
 
   <div class="card">
-    <h2>毎月の流れ</h2>
+    <h2>お金の流れ（1か月）</h2>
     <div id="rows">
       <div class="row"><i></i><span>給料（手取り）</span><input id="sal" type="number" min="0" step="1" inputmode="numeric"><span class="u">万</span></div>
+      <div class="row"><i>−</i><span>生活費（②の費用）</span><b id="lifeT" class="tot">—</b><span class="u">万</span><small id="lifeN"></small></div>
+      <div id="items"></div>
+      <div class="row profit"><i>=</i><span>利益（②の残る額）</span><b id="profit" class="tot">—</b><span class="u">万</span><small>ここから積立・投資へ。どれも費用ではなく、①の資産に移るお金</small></div>
       <div class="row"><i>−</i><span>未来積立</span><input id="mirai" type="number" min="0" step="1" inputmode="numeric"><span class="u">万</span><small id="miraiN">満期まで。終わると、その分が投資にまわせる</small></div>
       <div class="row"><i>−</i><span>住宅の積立（チョンヤク）</span><input id="cheong" type="number" min="0" step="1" inputmode="numeric"><span class="u">万</span><small id="cheongN">点数と1位の資格のため、最低額だけ</small></div>
-      <div class="row"><i>−</i><span>生活費</span><b id="lifeT" class="tot">—</b><span class="u">万</span><small id="lifeN"></small></div>
-      <div id="items"></div>
       <div class="row"><i>−</i><span>予備にためる</span><input id="res" type="number" min="0" step="1" inputmode="numeric" placeholder="0"><span class="u">万</span><small>生活費6か月の現金がたまるまで。たまったら0に</small></div>
     </div>
     <div class="sum"><b>投資にまわす額</b><em id="mo">—</em></div>
@@ -119,6 +122,7 @@
     $("lifeT").textContent = Math.round(life * 10) / 10;
     $("items").innerHTML = E.map(function (x) { return '<div class="row sub"><i></i><span>' + x.name.replace(/[<&]/g, "") + '</span><b class="tot">' + Math.round(x.amt / 1e3) / 10 + '</b><span class="u">万</span></div>'; }).join("");
     $("lifeN").innerHTML = (E.length ? "家計の費用から（" + E.length + "つ）。" : "家計にまだ費用がないので、仮に目安の85万で計算。") + '<a class="go" href="../money/budget.html">家計で直す →</a>';
+    $("profit").textContent = sal ? Math.round((sal - life) * 10) / 10 : "—";
     var mo = sal ? Math.max(0, (sal - mi - ch - (life || 0) - res) * 1e4) : 0;
     $("mo").textContent = sal ? "₩" + man(mo) : "—";
     if (sal) {
