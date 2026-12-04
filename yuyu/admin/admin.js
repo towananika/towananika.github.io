@@ -147,11 +147,11 @@ function imageStep(p) {
 function snsStep(i, sn, text, prevText, id) {
   const on = isOn(id, sn);
   const [s, h] = head2(on ? '✓' : String(i), sn.name); s.classList.toggle('booked', on);
-  h.append(el('span', 'state' + (on ? ' ok' : ''), on ? `予約済み ${hm(MARKS[`${id}:${sn.keys[0]}`])}` : 'まだ'));
+  // 済んだかどうかは、見出しの横の大きな札でひと目で分かるように（色と文字の両方）
+  h.append(el('span', 'state' + (on ? ' ok' : ''), on ? '✓ 予約済み' : 'まだ予約していない'));
   const row = el('div', 'acts');
-  row.append(copyBtn(text, '文をコピー'));
-  // 色だけで分けない: 押す前は「予約したら押す」、押した後は「✓ 予約完了（取り消す）」
-  const b = el('button', 'btn ghost book' + (on ? ' on' : ''), on ? '予約を取り消す' : '✓ 予約完了にする'); b.type = 'button';
+  const cp = copyBtn(text, '文をコピー'); if (on) cp.classList.add('ghost'); row.append(cp);
+  const b = el('button', on ? 'link-b book on' : 'btn ghost book', on ? `${hm(MARKS[`${id}:${sn.keys[0]}`])} に記録 · 取り消す` : '予約したら押す ✓'); b.type = 'button';
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
   b.onclick = async () => {
     b.disabled = true;
@@ -171,7 +171,7 @@ function summary(year, posts) {
   if (!posts.length) return '投稿がまだありません';
   const done = p => SNS.every(s => isOn(`${year}-${p.month}-${p.day}`, s));
   const next = posts.find(p => !done(p)), n = posts.filter(done).length;
-  return `${posts[0].month}月 ${posts.length}本 · 予約済み ${n}本` + (next ? ` · 次は ${next.month}/${next.day}（${DOW[next.dow] || next.dow}）${kst(next)}` : ' · すべて予約完了');
+  return `${posts[0].month}月 ${posts.length}本 · 予約済み ${n}/${posts.length}本` + (next ? ` · 次は ${next.month}/${next.day}（${DOW[next.dow] || next.dow}）${kst(next)}` : ' · すべて予約完了');
 }
 
 function drawPosts() {
@@ -213,7 +213,7 @@ function drawPosts() {
     const top = el('span', 'day-top'); top.append(el('b', null, `${p.month}/${p.day}`), wk);
     c.append(top);
     // 状態は色だけでなく文字で: 全部済みは「✓ 済」、途中は「X✓ M」、次にやる日は「次」
-    if (all) c.append(el('span', 'day-st ok', '✓ 済'));
+    if (all) c.append(el('span', 'day-st ok', '✓ 予約済'));
     else {
       const dots = el('span', 'dots'); for (const s of SNS) { const o = isOn(base(p), s); dots.append(el('i', o ? 'on' : '', s.dot + (o ? '✓' : ''))); }
       c.append(dots);
@@ -231,10 +231,11 @@ function drawPosts() {
   const top = el('div', 'post-top');
   const t = el('div', 'day-title');
   t.append(el('h3', null, `${p.month}/${p.day}（${DOW[p.dow] || p.dow}）`), el('span', 'day-time', `${kst(p)} 予約`));
-  if (all) t.append(el('span', 'pill ok', '✓ 予約完了'));
+  if (all) t.append(el('span', 'pill ok', '✓ すべて予約済み'));
   else if (p === next) t.append(el('span', 'pill wait', '次にやる日'));
   top.append(t);
   card.append(top);
+  if (all) card.append(el('p', 'done-banner', '✓ この日は X・Instagram・Facebook とも予約済み。やることはありません'));
   const inner = el('div', 'post-in');
   inner.append(imageStep(p));
   const texts = { x: p.same ? (p.ig || p.x) : p.x, meta: p.ig };

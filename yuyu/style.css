@@ -297,3 +297,19 @@ details.howto{margin:0 0 12px;font-size:13px;color:var(--muted)}
   .day-b .dots i{min-width:18px;height:18px;font-size:10px;padding:0 2px}
   .day-nav .btn{flex:1 1 0}
 }
+/* 予約済みをひと目で（2026-12-04 その2） */
+.day-b.done{background:color-mix(in srgb,var(--pond) 16%,var(--card));border-color:var(--pond)}
+.day-st{font-size:12px;letter-spacing:-.02em}
+.day-b.done .day-st{font-weight:700}
+.day-b .dots i:not(.on){border-style:dashed}
+.post.day .step-h .state{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;border:1px dashed var(--saffron);color:var(--ink);white-space:nowrap}
+.post.day .step-h .state.ok{border:1px solid var(--pond);background:var(--pond);color:var(--paper);font-size:14px}
+.post.day .step.booked{background:color-mix(in srgb,var(--pond) 10%,var(--paper));border:2px solid var(--pond)}
+.post.day .step.booked .step-n{background:var(--pond)}
+.post.day .step.booked blockquote{opacity:.85}
+.link-b.book.on{font-size:13px;color:var(--muted)}
+.done-banner{margin:-4px 0 14px;padding:12px 14px;border-radius:8px;background:var(--pond);color:var(--paper);font-weight:600;font-size:15px}
+.post.day.done-day{border-color:var(--pond);border-width:2px}
+.day-b.sel.done{background:var(--pond);border-color:var(--pond)}
+.day-st{white-space:nowrap}
+@media (min-width:561px){.day-b{padding:8px 6px 8px 8px}}
