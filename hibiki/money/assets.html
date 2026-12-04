@@ -54,11 +54,18 @@
   .bs > div { display:flex; flex-direction:column; height:180px; border-radius:10px; overflow:hidden; background:var(--bg); }
   .bs i { display:flex; align-items:center; justify-content:center; text-align:center; font-style:normal; font-size:12px; color:#fff; font-weight:700; line-height:1.3; overflow:hidden; min-height:0; }
   .bsh { display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:13px; color:var(--muted); text-align:center; font-weight:700; }
-  .tb { display:grid; grid-template-columns:1fr 1fr; margin-top:10px; border-top:2px solid var(--text); font-size:13px; font-variant-numeric:tabular-nums; }
+  .tb { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); margin-top:10px; border-top:2px solid var(--text); font-size:13px; font-variant-numeric:tabular-nums; }
   .tb > div { padding:4px 0; } .tb > div:first-child { border-right:1px solid var(--text); padding-right:6px; } .tb > div:last-child { padding-left:6px; }
   .tb h3 { font-size:13px; margin:6px 0 2px; display:flex; justify-content:space-between; gap:4px; } .tb h3 small { font-weight:700; }
+  .tb button.li { all:unset; box-sizing:border-box; width:100%; cursor:pointer; display:flex; justify-content:space-between; gap:4px; color:var(--muted); padding:3px 0 3px 6px; border-radius:6px; }
+  .tb button.li:hover, .tb button.li:focus-visible { background:var(--wood-soft); }
+  .tb button.li span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+  .tb button.li span:last-child { color:var(--text); white-space:nowrap; text-decoration:underline dotted var(--border); text-underline-offset:3px; }
+  .tb button.add { all:unset; cursor:pointer; display:block; margin:4px 0 2px 6px; color:var(--wood); font-weight:700; font-size:13px; }
+  #sheet { position:sticky; bottom:8px; z-index:5; box-shadow:0 6px 24px rgba(0,0,0,.18); }
+  #listbox #list { margin-top:10px; }
   .tb p { margin:0; display:flex; justify-content:space-between; gap:4px; color:var(--muted); padding-left:6px; } .tb p span:last-child { color:var(--text); white-space:nowrap; }
-  .tbt { grid-column:1 / 3; display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--text); border-bottom:3px double var(--text); font-weight:800; font-size:13px; }
+  .tbt { grid-column:1 / 3; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); border-top:1px solid var(--text); border-bottom:3px double var(--text); font-weight:800; font-size:13px; }
   .tbt div { display:flex; justify-content:space-between; padding:5px 6px 5px 0; } .tbt div + div { padding:5px 0 5px 6px; border-left:1px solid var(--text); }
   .bst { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px; }
   .bst div { border-radius:12px; padding:8px; text-align:center; } .bst small { display:block; font-size:12px; color:var(--muted); }
@@ -100,8 +107,8 @@
 
   <div class="card" id="bs">
     <h2>貸借対照表 <small class="note" id="bsd"></small></h2>
-    <div class="bsh"><span>持っているもの＝資産</span><span>借りたもの＋自分のもの</span></div>
-    <div class="bs"><div id="bsL"></div><div id="bsR"></div></div>
+    <p class="note" style="margin:0 0 4px">行を押すと名前と金額を直せます。数字は万ウォン。</p>
+    <div class="bs" hidden style="display:none"><div id="bsL"></div><div id="bsR"></div></div>
     <div class="tb" id="tb"></div>
     <span id="tot" hidden></span><span id="debt" hidden></span><span id="net" hidden></span>
     <div class="stack" id="stack" style="display:none"></div>
@@ -133,7 +140,16 @@
     <div class="note" id="rnote"></div>
   </div>
 
-  <div class="card" id="list"></div>
+  <div class="card" id="sheet" hidden>
+    <h2 id="shT">直す</h2>
+    <form id="shF" class="edit">
+      <label>名前<input id="shN" maxlength="40" required></label>
+      <label>金額（万ウォン）<input id="shA" type="number" min="0" step="any" inputmode="decimal" required></label>
+      <label id="shKL">種類<select id="shK"></select></label>
+      <div class="btns"><button type="button" class="del" id="shD">消す</button><button type="button" id="shC">やめる</button><button class="main">保存</button></div>
+    </form>
+  </div>
+  <details class="card" id="listbox"><summary style="cursor:pointer;font-weight:700">くわしい一覧（株の数・買った値段）</summary><div id="list"></div></details>
   <div class="card" id="grow">
     <h2>成長への投資</h2>
     <p class="note" style="margin:4px 0 0">お金のほかに、自分を育てることも投資。</p>
@@ -257,18 +273,24 @@
     document.getElementById("debt").textContent = d ? "−" + man(d) : "₩0";
     document.getElementById("net").textContent = (nw < 0 ? "−" : "") + man(Math.abs(nw));
     // 貸借対照表（左に資産、右に負債と純資産）。資産は 流動資産（すぐ使える）→ 投資資産 → 固定資産（長く動かさない）の順
-    function cv(c) { return S.items.filter(function (x) { return x.cat === c; }).reduce(function (a, x) { return a + val(x); }, 0); }
-    function ln(name, v) { return '<p><span>' + name + '</span><span>' + man(v) + '</span></p>'; }
+    function mn(n) { return (n < 0 ? "−" : "") + Math.round(Math.abs(n) / 1e4).toLocaleString("ja-JP"); }
+    function esc(x) { return String(x).replace(/[<&"]/g, ""); }
+    function row(x) { return '<button type="button" class="li" data-id="' + esc(x.id) + '"><span>' + esc(x.name) + '</span><span>' + mn(val(x)) + '</span></button>'; }
     var G = [["流動資産", ["cash"]], ["投資資産", ["fund", "coin"]], ["固定資産", ["safe", "pension", "deposit", "other"]]], left = "";
     G.forEach(function (g) {
-      var sub = g[1].reduce(function (a, c) { return a + cv(c); }, 0); if (!sub) return;
-      left += '<h3><span>' + g[0] + '</span><small>' + man(sub) + '</small></h3>' + g[1].map(function (c) { var v = cv(c); return v ? ln(catOf(c)[1].replace(/（.*）/, ""), v) : ""; }).join("");
+      var its = S.items.filter(function (x) { return g[1].indexOf(x.cat) >= 0 && val(x) > 0; });
+      if (!its.length) return;
+      var sub = its.reduce(function (a, x) { return a + val(x); }, 0), stocks = its.filter(function (x) { return x.sym && x.shares > 0; });
+      var rows = its.filter(function (x) { return stocks.indexOf(x) < 0; }).sort(function (a, b) { return val(b) - val(a); }).map(row).join("");
+      if (stocks.length) rows = '<button type="button" class="li" data-agg="1"><span>米国株（' + stocks.length + '社）</span><span>' + mn(stocks.reduce(function (a, x) { return a + val(x); }, 0)) + '</span></button>' + rows;
+      left += '<h3><span>' + g[0] + '</span><small>' + mn(sub) + '</small></h3>' + rows;
     });
-    var dl = S.items.filter(function (x) { return x.cat === "debt" && val(x); });
-    var right = '<h3><span>負債</span><small>' + man(d) + '</small></h3>' + (dl.length ? dl.map(function (x) { return ln(x.name.replace(/[<&]/g, ""), val(x)); }).join("") : '<p><span>なし（あれば足す）</span><span></span></p>') +
-      '<h3><span>純資産</span><small>' + (nw < 0 ? "−" : "") + man(Math.abs(nw)) + '</small></h3>' + ln("資本（資産−負債）", Math.abs(nw)).replace('<span>₩', nw < 0 ? '<span>−₩' : '<span>₩');
-    document.getElementById("tb").innerHTML = '<div>' + (left || '<p><span>まだなし</span><span></span></p>') + '</div><div>' + right + '</div>' +
-      '<div class="tbt"><div><span>合計</span><b>' + man(t) + '</b></div><div><span>合計</span><b>' + man(t) + '</b></div></div>';
+    left += '<button type="button" class="add" data-add="asset">＋ 資産</button>';
+    var dl = S.items.filter(function (x) { return x.cat === "debt" && val(x) > 0; });
+    var right = '<h3><span>負債</span><small>' + mn(d) + '</small></h3>' + dl.map(row).join("") + '<button type="button" class="add" data-add="debt">＋ 負債</button>' +
+      '<h3><span>純資産（資本）</span><small>' + mn(nw) + '</small></h3><p><span>資産 − 負債</span><span></span></p>';
+    document.getElementById("tb").innerHTML = '<div>' + left + '</div><div>' + right + '</div>' +
+      '<div class="tbt"><div><span>資産合計</span><b>' + mn(t) + '</b></div><div><span>負債＋資本</span><b>' + mn(t) + '</b></div></div>';
     var dd = new Date(); document.getElementById("bsd").textContent = dd.getFullYear() + "年" + (dd.getMonth() + 1) + "月" + dd.getDate() + "日現在";
     // バランスシート：左に資産（種類ごと）、右に負債と純資産。高さは大きい方を100%に
     var top = Math.max(t, d) || 1, L = document.getElementById("bsL"), R = document.getElementById("bsR"); L.textContent = ""; R.textContent = "";
@@ -394,6 +416,41 @@
   document.getElementById("reset").onclick = function () {
     if (!confirm("入れた内容を消して、はじめの形にもどします。いいですか？")) return;
     S = defaults(); editing = undefined; save(); render();
+  };
+  // 貸借対照表の行を押して直す（名前・金額（万）・種類）。＋で足す
+  var sh = { it: null, kind: "asset" };
+  function openSheet(it, kind) {
+    sh.it = it; sh.kind = it ? (it.cat === "debt" ? "debt" : "asset") : kind;
+    var k = document.getElementById("shK"); k.textContent = "";
+    CATS.forEach(function (c) { if ((c[0] === "debt") === (sh.kind === "debt")) { var o = el("option", null, c[1]); o.value = c[0]; k.appendChild(o); } });
+    k.value = it ? it.cat : (sh.kind === "debt" ? "debt" : "cash");
+    document.getElementById("shKL").style.display = sh.kind === "debt" ? "none" : "";
+    document.getElementById("shT").textContent = it ? "直す" : (sh.kind === "debt" ? "負債を足す" : "資産を足す");
+    document.getElementById("shN").value = it ? it.name : "";
+    document.getElementById("shA").value = it ? Math.round(val(it) / 1e3) / 10 : "";
+    document.getElementById("shD").hidden = !it;
+    var box = document.getElementById("sheet"); box.hidden = false; box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    setTimeout(function () { document.getElementById(it ? "shA" : "shN").focus(); }, 50);
+  }
+  function closeSheet() { document.getElementById("sheet").hidden = true; sh.it = null; }
+  document.getElementById("tb").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.add) return openSheet(null, b.dataset.add);
+    if (b.dataset.agg) { var lb = document.getElementById("listbox"); lb.open = true; lb.scrollIntoView({ behavior: "smooth" }); return; }
+    var it = S.items.filter(function (x) { return x.id === b.dataset.id; })[0]; if (it) openSheet(it);
+  });
+  document.getElementById("shC").onclick = closeSheet;
+  document.getElementById("shD").onclick = function () {
+    if (!sh.it || !confirm("「" + sh.it.name + "」を消しますか？")) return;
+    var id = sh.it.id; S.items = S.items.filter(function (x) { return x.id !== id; }); save(); closeSheet(); render();
+  };
+  document.getElementById("shF").onsubmit = function (e) {
+    e.preventDefault();
+    var name = document.getElementById("shN").value.trim(), amt = Math.max(0, Math.round((+document.getElementById("shA").value || 0) * 1e4)), cat = document.getElementById("shK").value || (sh.kind === "debt" ? "debt" : "cash");
+    if (!name) return;
+    if (sh.it) { sh.it.name = name; sh.it.cat = cat; if (sh.it.shares > 0) { sh.it.shares = 0; sh.it.sym = ""; } sh.it.amt = amt; }
+    else S.items.push({ id: uid(), name: name, amt: amt, cat: cat });
+    save(); closeSheet(); render();
   };
   // 本人が教えてくれた資産（🔒 private/balance.json）を一度だけ足す。同じ名前のものがもうあれば足さない（2026-12-04）
   if (window.HibikiSync) HibikiSync.open("balance").then(function (D) {
