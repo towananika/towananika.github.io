@@ -774,15 +774,26 @@
      "outcomes": [
       "Say and read big numbers (thousand, million, billion)",
       "Describe rises and falls with the right words",
-      "Use rise by / rise to / from … to correctly",
-      "Read a chart and a data summary in English"
+      "Read charts and percentages without being misled",
+      "Choose the right statistic: median, per person, real numbers",
+      "Judge claims from data: correlation, growth and polls",
+      "Present numbers clearly in English"
      ],
      "lessons": [
       "Big numbers",
       "Up and down",
       "Rise by, rise to, from … to",
       "Percent and percentage points",
-      "Reading a chart"
+      "Reading a chart",
+      "Average or median?",
+      "Correlation is not causation",
+      "Charts that mislead",
+      "The rule of 72",
+      "Nominal and real numbers",
+      "Percentages and the base",
+      "Polls and the margin of error",
+      "Per person comparisons",
+      "Presenting numbers clearly"
      ],
      "grading": {
       "weeklyQuizzes": 40,
@@ -1887,7 +1898,7 @@
  "counts": {
   "courses": 74,
   "open": 60,
-  "lessons": 257
+  "lessons": 266
  },
  "note": "Course names, outcomes and lesson titles only. Questions and answers are not published, so that tests stay fair."
 }
