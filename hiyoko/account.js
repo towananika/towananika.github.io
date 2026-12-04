@@ -11,21 +11,41 @@
   bar.insertBefore(box, bar.firstChild);
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function link(href, text) { var a = el('a', 'hy-acct-a', text); a.href = base + href; return a; }
+  // 2026-12-04 user: 言語設定はプロフィールボタンの中。ログインしていなくても、このボタンから言語を変えられる
+  var PERSON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+  function langs(p) {
+    var H = window.HyLang; if (!H) return;
+    var w = el('div', 'lang-sw hy-acct-lang'); w.setAttribute('role', 'group'); w.setAttribute('aria-label', '言語 / Language');
+    w.appendChild(el('div', 'hy-set-h', '🌐 言語 / Language'));
+    H.list.forEach(function (l) {
+      var b = el('button'); b.type = 'button'; b.setAttribute('data-l', l); b.setAttribute('lang', l); b.setAttribute('aria-checked', H.cur() === l ? 'true' : 'false'); b.setAttribute('role', 'menuitemradio');
+      b.innerHTML = '<span>' + H.label[l] + '<small>' + H.sub[l] + '</small></span>';
+      b.addEventListener('click', function () { H.set(l); });
+      w.appendChild(b);
+    });
+    p.appendChild(w);
+  }
+  var last;
   function show(u) {
-    box.replaceChildren();
-    if (u === undefined) return;
+    last = u; box.replaceChildren();
+    var dt = el('details', 'hy-acct-d'), su = el('summary'), p = el('div', 'hy-set-p');
+    su.setAttribute('aria-label', u ? 'プロフィールと設定' : 'ログインと言語');
+    if (u) { su.appendChild(el('span', 'hy-acct-ic', (u.name || u.email || '?').trim().charAt(0).toUpperCase())); su.appendChild(el('span', 'hy-acct-n', u.name || u.email || '')); }
+    else { var ic = el('span', 'hy-acct-ic hy-acct-guest'); ic.innerHTML = PERSON; su.appendChild(ic); su.style.padding = '3px'; }
+    dt.appendChild(su);
     if (!u) {
-      var b = el('button', 'hy-acct-btn', 'ログイン'); b.type = 'button';
-      b.addEventListener('click', function () {
-        if (!window.triLogin) return;
-        b.disabled = true;
-        window.triLogin('google').catch(function () {}).then(function () { b.disabled = false; });
-      });
-      box.appendChild(b); return;
+      langs(p);
+      if (u === null) {
+        var b = el('button', 'hy-acct-btn ghost', 'ログイン'); b.type = 'button';
+        b.addEventListener('click', function () {
+          if (!window.triLogin) return;
+          b.disabled = true;
+          window.triLogin('google').catch(function () {}).then(function () { b.disabled = false; });
+        });
+        p.appendChild(b);
+      }
+      dt.appendChild(p); box.appendChild(dt); return;
     }
-    var dt = el('details', 'hy-acct-d'), su = el('summary'), ic = el('span', 'hy-acct-ic', (u.name || u.email || '?').trim().charAt(0).toUpperCase());
-    su.appendChild(ic); su.appendChild(el('span', 'hy-acct-n', u.name || u.email || '')); dt.appendChild(su);
-    var p = el('div', 'hy-set-p');
     p.appendChild(el('div', 'hy-acct-e', u.email || ''));
     // 2026-12-01: 入口は「管理画面」1つ（中のメニューで全部たどれる）。関係者以上に出す
     var mem = el('div', 'mem-only');
@@ -35,6 +55,7 @@
     adm.appendChild(link('mgt/comments/', '💬 コメント返信'));
     mem.appendChild(adm);
     p.appendChild(mem);
+    langs(p);
     var out = el('button', 'hy-acct-btn ghost', 'ログアウト'); out.type = 'button';
     out.addEventListener('click', function () { window.triLogout && window.triLogout(); });
     p.appendChild(out); dt.appendChild(p); box.appendChild(dt);
@@ -73,15 +94,18 @@
   }
   (function () { var v = ss(KEY), i = v ? v.lastIndexOf('|') : -1; if (i > 0) setRank(+v.slice(i + 1)); })();
   try { sessionStorage.removeItem('hyMember'); sessionStorage.removeItem('hyOwner'); } catch (e) {}
+  show(undefined);
+  document.addEventListener('hy-lang-ready', function () { show(last); });
   document.addEventListener('tri-user', function (e) { show(e.detail); member(e.detail); });
   import('/triathlon/login/auth.js?v=0.28').then(function () { if (window.TRI_USER !== undefined) { show(window.TRI_USER); member(window.TRI_USER); } })
-    .catch(function () { box.replaceChildren(); });
+    .catch(function () { show(null); });
   var st = document.createElement('style');
   st.textContent = '.hy-set{gap:8px;align-items:center}.hy-acct{position:relative}' +
     '.hy-acct-btn{display:inline-flex;align-items:center;min-height:36px;padding:4px 14px;border:1px solid var(--ink);border-radius:99px;background:var(--ink);color:var(--paper);font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}' +
     '.hy-acct-btn.ghost{background:transparent;color:var(--ink);width:100%;justify-content:center;margin-top:10px}.hy-acct-btn:disabled{opacity:.5}' +
     '.hy-acct-d>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:3px 12px 3px 3px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:.82rem;font-weight:700;cursor:pointer;max-width:200px}' +
     '.hy-acct-d>summary::-webkit-details-marker{display:none}.hy-acct-d[open]>summary{border-color:var(--ink)}' +
+    '.hy-acct-ic.hy-acct-guest{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}.hy-acct-lang{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.hy-acct-d>.hy-set-p>.hy-acct-lang:first-child{border-top:0;margin-top:0;padding-top:0}' +
     '.hy-acct-ic{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:.8rem;flex:none}' +
     '.hy-acct-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media (max-width:560px){.hy-acct-n{display:none}.hy-acct-d>summary{padding:3px}}' +
     '.hy-acct-e{font-size:.78rem;color:var(--muted);margin:0 0 10px;word-break:break-all}' +
