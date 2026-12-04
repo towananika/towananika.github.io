@@ -1570,7 +1570,7 @@
   const enWord = it => { const p = pack(); if (!/^en/.test(p.tts || '') || it.tts) return null;
     const W = window.EN_WORDS || {}, I = window.EN_IPA || {}, k = [it.w, String(it.w).toLowerCase()].find(x => W[x] || I[x]);
     if (!k) return null; const [ex, ety] = W[k] || ['', '']; return { ipa: I[k] || I[String(it.w).toLowerCase()] || '', exs: ex ? ex.split('|') : [], ety: ety || '' }; };
-  const markWord = (s, w) => { const h = esc(s), m = String(w).toLowerCase().split(' ')[0].replace(/[^a-z'’-]/g, '').slice(0, Math.max(3, String(w).length - 2));
+  const markWord = (s, w) => { const h = esc(s), w0 = String(w).toLowerCase().split(' ').sort((a, b) => b.length - a.length)[0].replace(/[^a-z'’-]/g, ''), m = w0.slice(0, Math.max(3, w0.length - 2));
     return m.length < 2 ? h : h.replace(new RegExp('\\b(' + m.replace(/[-'’]/g, '.') + '[a-z’\'-]*)', 'i'), '<b>$1</b>'); };
   const hasExs = w => !!(window.EN_WORDS || {})[w];
   function introCard(it) {
