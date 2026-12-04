@@ -1188,3 +1188,24 @@ details.crs { background: var(--card); border: 0; border-radius: var(--r); box-s
 .brks { text-align: center; padding-top: 40px; }
 .brks .k { font-weight: 700; color: var(--muted); margin: 0; }
 .brkt { font-size: 64px; font-weight: 700; margin: 8px 0 12px; font-variant-numeric: tabular-nums; }
+
+/* 学問の地図：種類ごとに 入門 → 基礎 → 中級（2026-12-04） */
+details.fields details.field { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 10px 12px; }
+details.field > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; list-style: none; font-size: 16px; }
+details.field > summary::-webkit-details-marker { display: none; }
+details.field > summary .cr { margin-left: auto; color: var(--muted); font-size: 13px; }
+.field .fi { font-size: 18px; }
+.field ol.path { list-style: none; margin: 10px 0 0; padding: 0 0 0 14px; border-left: 3px solid var(--line); }
+.field li.stg { position: relative; margin: 0 0 12px; }
+.field li.stg::before { content: ""; position: absolute; left: -20.5px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--card); border: 3px solid var(--sea); }
+.field li.s4::before { border-color: var(--muted); }
+.field .stn { display: block; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .03em; margin-bottom: 4px; }
+.field button.fc { display: flex; align-items: baseline; gap: 8px; width: 100%; text-align: left; font: inherit; font-size: 14px; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin: 0 0 6px; cursor: pointer; }
+.field button.fc .code { flex: none; font-size: 12px; color: var(--muted); }
+.field button.fc .fn { flex: 1; }
+.field button.fc i { flex: none; font-style: normal; font-size: 12px; color: var(--muted); }
+.field button.fc.done { background: var(--ok-soft); border-color: transparent; }
+.field button.fc.done i { color: var(--ok); }
+.field button.fc.here { border-color: var(--sea); border-left-width: 4px; }
+.field button.fc.here i { color: var(--sea); font-weight: 600; }
+.field button.fc.soon { opacity: .55; cursor: default; }

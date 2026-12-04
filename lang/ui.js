@@ -64,7 +64,7 @@ window.LANG_UI = {
     '1ラウンド10問・約3分。最後の1問は XP 2倍。正解した語も、1日・2日・4日…と間をあけて復習に戻ってきます。': '10 questions, about 3 minutes. The last one is worth double XP. Words you get right come back for review after 1, 2, 4… days.',
     '復習 {0}問': 'Review {0}', 'つづき：': 'Continue: ',
     // 入学・学年
-    '入学テスト（約4分）': 'Entrance test (about 4 min)', 'A1〜B2 を判定。A2 以上なら2年生、B2 以上なら3年生から始められます': 'Checks A1 to B2. A2 or above starts in Year 2; B2 or above starts in Year 3.',
+    '入学テスト（約4分）': 'Entrance test (about 4 min)', 'A1〜B2 を判定。B1 まで合格なら2年生、B2 まで合格なら3年生から始められます': 'Checks A1 to B2. Pass up to B1 to start in Year 2; pass up to B2 to start in Year 3.',
     'まず入学テストで、どの学年から始めるかを決めましょう。': 'First, take the entrance test to find which year to start in.',
     '1年生から始める': 'Start in Year 1', '{0}年生': 'Year {0}', 'おすすめ': 'Recommended',
     'あなたは{0}年生。{0}年生の科目がおすすめですが、どの学年の科目も受けられます。': 'You are in Year {0}. Year {0} subjects are recommended, but you can take any subject.',
@@ -110,7 +110,7 @@ Object.assign(window.LANG_UI.en, {
   '3年（学士の課程）へは、編入学テストに合格すると進めます。': 'Pass the transfer exam to move on to junior year (the bachelor\'s program).',
   '補強': 'Practice', '入学テスト': 'Entrance test', 'いまの英語の力を見て、何年生から始めるかを決めます。': 'We check your English now and decide which year you start in.',
   '約5分': 'About 5 minutes', 'A1 から B2 まで、1段階5問': 'A1 to B2, 5 questions per level', '語彙・文・読む・聞く': 'Vocabulary, sentences, reading, listening',
-  '音が出せるところで': 'Find a place where you can play sound', 'A2 以上 → 2年生': 'A2 or higher → sophomore', 'B2 以上 → 3年生から': 'B2 or higher → junior',
+  '音が出せるところで': 'Find a place where you can play sound', 'B1 まで合格 → 2年生': 'Pass up to B1 → sophomore', 'B2 以上 → 3年生から': 'B2 or higher → junior',
   'テストを始める': 'Start the test', 'テストなしで1年生から始める': 'Skip the test and start as a freshman',
   '受講申請': 'Course registration',
   '1学期 18 単位（6科目）まで。おすすめの6科目を、必須科目から先に選んであります。ほかの科目も自由に受けられますが、単位外になります（記録は残ります）。': 'Up to 18 credits (6 courses) per term. Six recommended courses are already checked, required ones first. You can take any other course too, but it counts as non-credit (the record stays).',
@@ -143,7 +143,7 @@ Object.assign(window.LANG_UI.en, {
 Object.assign(window.LANG_UI.en, {
   'いまの英語の力を見て、何年生から始めるかを決めます。': 'Find your level. Start in the right year.',
   '約5分': '5 minutes', 'A1 から B2 まで、1段階5問': 'A1 → B2', '語彙・文・読む・聞く': 'Words · Sentences · Reading · Listening',
-  '音が出せるところで': 'Turn your sound on', 'A2 以上 → 2年生': 'A2 → Year 2', 'B2 以上 → 3年生から': 'B2 → Year 3',
+  '音が出せるところで': 'Turn your sound on', 'B1 まで合格 → 2年生': 'Up to B1 → Year 2', 'B2 以上 → 3年生から': 'B2 → Year 3',
   'テストを始める': 'Start', 'テストなしで1年生から始める': 'Skip. Start in Year 1',
   '1学期 18 単位（6科目）まで。おすすめの6科目を、必須科目から先に選んであります。ほかの科目も自由に受けられますが、単位外になります（記録は残ります）。': 'Pick up to 6 courses. We picked 6 for you. Other courses are free to take, but they give no credit.',
   'この科目で申請する': 'Register', '選んだ単位 <b>{0}</b> / {1}': '<b>{0}</b> / {1} credits',
@@ -441,3 +441,8 @@ window.LANG_UI.ja = {
   '{0} minutes of study. Time for a {1}-minute break?': '{0}分勉強しました。{1}分休けいしませんか？', 'A short break helps you focus again. Stand up, drink water, look far away.': '短い休けいで、また集中できます。立って、水を飲んで、遠くを見ましょう。', 'Take a break': '休けいする', 'Keep going': 'つづける', 'Break': '休けい', 'Back to study': '勉強にもどる', 'Break over': '休けいおわり', 'Breaks': '休けい', 'Off': 'オフ', '{0} min study · {1} min break': '{0}分勉強 · {1}分休けい', 'After this much study, Towana suggests a short break at the end of a class.': 'この時間勉強すると、授業の終わりに短い休けいをすすめます。',
   '{0} weeks left': 'あと {0} 週', '{0} left · by Sunday': 'あと {0} · 日曜まで', '{0} to catch up · late is OK': 'あと {0} · 遅れても大丈夫'
 };
+Object.assign(window.LANG_UI.en, {
+  '合格したレベルから始めます。まずここでの学び方に慣れて、「自分はできる」という自信をつけてから、少しずつ上へ進みましょう。': 'You start at a level you have already passed. First get used to how we study here and build the feeling “I can do this.” Then move up step by step.',
+  '学問の地図': 'Courses by field', '種類ごとに 入門 → 基礎 → 中級。上から順に進めば、最初から学べます': 'Each field goes Intro → Basic → Intermediate. Go from the top and you start from the beginning.',
+  '入門': 'Intro', '基礎': 'Basic', '中級': 'Intermediate', 'その先': 'Further', 'ここから': 'Start here'
+});

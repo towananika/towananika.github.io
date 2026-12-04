@@ -975,6 +975,43 @@
       "weeklyQuizzes": 40,
       "finalExam": 60
      }
+    },
+    {
+     "id": "sci",
+     "code": "SCI 101",
+     "title": "Gen ed: Science 101 — The surprising natural world",
+     "credits": 3,
+     "category": "General education",
+     "area": "Science",
+     "level": "B2",
+     "status": "open",
+     "outcomes": [
+      "Explain how things fall, move and use energy",
+      "Explain what matter is made of and why water is strange",
+      "Explain how living things work and change",
+      "Explain how we learned about Earth and space",
+      "Know the key words"
+     ],
+     "lessons": [
+      "A hammer and a feather on the Moon",
+      "Why the sky is blue",
+      "The Moon is always falling",
+      "Your body, a 100-watt light bulb",
+      "Atoms are mostly empty",
+      "Why ice floats",
+      "Marie Curie’s glowing notebooks",
+      "Evolution in a few dry years",
+      "DNA and Photo 51",
+      "A messy lab and penicillin",
+      "The animal that survived space",
+      "The man who said continents move",
+      "Looking back in time",
+      "Measuring the Earth with a stick"
+     ],
+     "grading": {
+      "weeklyQuizzes": 40,
+      "finalExam": 60
+     }
     }
    ]
   },
@@ -1450,6 +1487,19 @@
       "weeklyQuizzes": 40,
       "finalExam": 60
      }
+    },
+    {
+     "id": "sci2",
+     "code": "SCI 201",
+     "title": "Gen ed: Science 201 — How nature works",
+     "credits": 3,
+     "category": "General education",
+     "area": "Science",
+     "level": "C1",
+     "status": "coming soon",
+     "outcomes": [],
+     "lessons": [],
+     "grading": null
     }
    ]
   },
@@ -1711,6 +1761,19 @@
       "weeklyQuizzes": 40,
       "finalExam": 60
      }
+    },
+    {
+     "id": "sci3",
+     "code": "SCI 301",
+     "title": "Gen ed: Science 301 — Big questions in science",
+     "credits": 3,
+     "category": "General education",
+     "area": "Science",
+     "level": "C1",
+     "status": "coming soon",
+     "outcomes": [],
+     "lessons": [],
+     "grading": null
     }
    ]
   },
@@ -1896,9 +1959,9 @@
   }
  ],
  "counts": {
-  "courses": 74,
-  "open": 60,
-  "lessons": 266
+  "courses": 77,
+  "open": 61,
+  "lessons": 280
  },
  "note": "Course names, outcomes and lesson titles only. Questions and answers are not published, so that tests stay fair."
 }

@@ -1994,10 +1994,10 @@
     let placed = null, place = [], skills = null, xfer = null;
     if (R.mode === 'place') {
       const st = R.cat.st, th = R.cat.th;
-      // 入学テスト：θ から段階を判定（段階 k は θ ≥ k + 0.5 で合格）。A2 以上なら2年生、B2 以上なら3年生から（2026-12-02 ひびき）
+      // 入学テスト：θ から段階を判定（段階 k は θ ≥ k + 0.5 で合格）。B1 まで合格なら2年生、B2 まで合格なら3年生から。教える段階まで合格した人だけその学年へ（2026-12-04 ひびき「B1 までのレベルがあってからこそ2年になる。3年も同じく」）
       place = st.map((l, si) => { const m = R.marks.filter((_, i) => R.qs[i] && R.qs[i].stage === si); return { l, ok: m.filter(x => x === 'lit').length, n: m.length, got: th >= si + 0.5 }; });
       const passedL = place.filter(x => x.got).map(x => x.l.cefr);
-      placed = { top: passedL[passedL.length - 1] || '', year: passedL.includes('B2') ? 3 : passedL.includes('A2') ? 2 : 1, th, se: R.cat.se };
+      placed = { top: passedL[passedL.length - 1] || '', year: passedL.includes('B2') ? 3 : passedL.includes('B1') ? 2 : 1, th, se: R.cat.se };
       skills = tally(R.qs, R.marks);
       if (isUni(p0)) {
         const o = regOf(p0);
@@ -2056,6 +2056,7 @@
         ${placed ? `<p class="pass ok">${placed.top ? t('{0} まで合格', esc(placed.top)) + ' · ' : ''}${t('{0}年生', placed.year)}</p>
           ${placed.re ? `<p class="can">${placed.year > placed.was ? t('上の学年へ移りました。{0}年生から始めます。', placed.year) : t('学年はそのまま（{0}年生）。受け直しは高いほうの結果を使います。', placed.year)}</p>` : ''}
           <p class="can" ${placed.re ? 'hidden' : ''}>${placed.year > 1 ? t('{0}年生から始めます。それより前の学年の単位は認定しました。', placed.year) : placed.top ? t('1年生から始めます。') : t('A1 にまだ届いていません。1年生から始めます。')}</p>
+          ${placed.top && !placed.re ? `<p class="small">${t('合格したレベルから始めます。まずここでの学び方に慣れて、「自分はできる」という自信をつけてから、少しずつ上へ進みましょう。')}</p>` : ''}
           ${place.filter(x => x.got && x.l.life).slice(-1).map(x => `<p class="can">${t('{0} ＝「{1}」力はもうあります。', esc(x.l.cefr), esc(nm(x.l, 'life')))}</p>`).join('')}
           <div class="scale">${place.map((x, k) => `<span class="${x.got ? 'got' : ''}">${esc(x.l.cefr)}</span>`).join('')}<i style="left:${Math.max(0, Math.min(100, (placed.th + 0.5) / place.length * 100))}%"></i></div>
           <p class="small">${t('{0} 問で判定（重みつきの推定）', R.qs.length)}</p>
@@ -2344,8 +2345,24 @@
         ${l0.can ? `<p class="can">${t('できること：')}${esc(nm(l0, 'can'))}</p>` : ''}
         ${xs.filter(x => !x.sj.soon).map(x => sjHead(p, x) + cbeBtn(p, x.sj) + `<ul class="units">${x.sj.units.map(u => unitCard(u)).join('')}</ul>`).join('')}
         ${soonLine(xs.filter(x => x.sj.soon).map(x => x.sj))}
-      </details>`; }).join('')}</details>`;
+      </details>`; }).join('')}</details>` + fieldMap(p);
     return h;
+  }
+  /* 学問の地図（2026-12-04 ひびき「学問に種類をつけて…段階をレベル分けして見やすく最初から勉強できるように」「応用は扱わない。最初から中級まで」）。
+     種類ごとに 入門 → 基礎 → 中級（英語の科目だけ「その先」＝C1）。押すとシラバス。単位のない最初の科目に「ここから」 */
+  const STAGES = ['入門', '基礎', '中級', 'その先'];
+  const stageOf = x => x.sj.stage || ({ A1: 1, A2: 1, B1: 2, B2: 3 }[x.lv] || 4);
+  function fieldMap(p) {
+    if (!p.fields) return '';
+    return `<details class="catalog fields"><summary><b>${t('学問の地図')}</b><small>${t('種類ごとに 入門 → 基礎 → 中級。上から順に進めば、最初から学べます')}</small></summary>` + p.fields.map(f => {
+      const xs = f.ids.map(id => infoOf(p, id)).filter(Boolean).sort((a, b) => stageOf(a) - stageOf(b) || f.ids.indexOf(a.sj.id) - f.ids.indexOf(b.sj.id));
+      const live = xs.filter(x => !x.sj.soon), got = live.filter(x => hasCr(p, x.sj)).length, here = live.find(x => !hasCr(p, x.sj));
+      const rows = [1, 2, 3, 4].map(k => { const ys = xs.filter(x => stageOf(x) === k); if (!ys.length) return '';
+        return `<li class="stg s${k}"><span class="stn">${k} · ${t(STAGES[k - 1])}</span>${ys.map(x => { const st = sjState(p, x.sj), done = hasCr(p, x.sj);
+          const tag = done ? '✓' : st === 'IP' ? t('申請中') : x === here ? t('ここから') : x.sj.soon ? t('準備中') : '';
+          return `<button class="fc${done ? ' done' : ''}${x.sj.soon ? ' soon' : ''}${x === here ? ' here' : ''}" ${x.sj.soon ? 'disabled' : `data-syl="${esc(x.sj.id)}"`}><span class="code">${esc(x.code)}</span><span class="fn">${esc(nm(x.sj))}</span>${tag ? `<i>${tag}</i>` : ''}</button>`; }).join('')}</li>`; }).join('');
+      return `<details class="field"><summary><span class="fi">${esc(f.icon)}</span><b>${esc(nm(f))}</b><span class="cr">${got} / ${live.length}</span></summary><ol class="path">${rows}</ol></details>`;
+    }).join('') + `</details>`;
   }
   function bindUni(p) {
     const $ = id => document.getElementById(id);
