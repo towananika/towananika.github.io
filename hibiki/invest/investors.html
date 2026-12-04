@@ -75,14 +75,11 @@
   .ais span { display:flex; gap:6px; align-items:flex-start; }
   .ais i { flex:none; width:4.2em; font-style:normal; font-size:12px; font-weight:800; border-radius:8px; text-align:center; padding:1px 0; }
   .ais i.l { background:var(--sage-soft); color:var(--sage); } .ais i.s { background:var(--red-soft); color:var(--red); } .ais i.c { background:var(--blue-soft); color:var(--blue); }
-  .rows { display:grid; } .rows .ai summary b { color:var(--blue); }
-  .rows details { border-top:1px solid var(--border); } .rows details:first-child { border-top:0; }
-  .rows summary { display:grid; grid-template-columns:3.4em 1fr 1.8em 1em; gap:0 8px; align-items:center; padding:8px 0; cursor:pointer; list-style:none; }
-  .rows summary::-webkit-details-marker { display:none; }
-  .rows summary::after { content:"＋"; grid-column:4; grid-row:1 / span 2; color:var(--muted); font-size:13px; } .rows details[open] summary::after { content:"−"; }
-  .rows summary .tag { grid-row:span 2; text-align:center; } .rows summary b { font-size:14px; } .rows summary small { font-size:13px; color:var(--muted); }
-  .rows details p { margin:0 0 6px; font-size:13px; } .rows .by, .why p { color:var(--muted); } .rows a, .why a { color:var(--muted); }
-  .rows details[open] { padding-bottom:6px; }
+  .rows { display:grid; }
+  .rows a.row { display:grid; grid-template-columns:3.4em 1fr 1.8em 0.8em; gap:0 8px; align-items:center; padding:8px 0; border-top:1px solid var(--border); text-decoration:none; color:var(--text); }
+  .rows a.row:first-child { border-top:0; } .rows a.row::after { content:"›"; grid-column:4; grid-row:1 / span 2; color:var(--muted); font-size:16px; }
+  .rows .tag { grid-row:span 2; text-align:center; } .rows a.row b { font-size:14px; } .rows a.row small { font-size:13px; color:var(--muted); }
+  .rows a.row.ai b { color:var(--blue); } #inst a.row { grid-template-columns:4.8em 1fr 1.8em .8em; } .why a { color:var(--muted); }
   .rows .w { grid-column:3; grid-row:1 / span 2; font-style:normal; font-weight:800; font-size:13px; text-align:center; border-radius:8px; padding:2px 0; background:var(--blue-soft); color:var(--blue); }
   .rows .w0, .rows .w1 { background:transparent; color:var(--muted); border:1px dashed var(--border); } .rows .w5, .rows .w6 { background:var(--blue); color:#fff; }
   details.why { margin-top:10px; } details.why summary { cursor:pointer; font-size:13px; font-weight:700; color:var(--wood); }
@@ -99,7 +96,7 @@
   <div class="card hero">
     <b>答え：ルールどおり積立を続ける</b>
     <p>プロの意見は割れていて、AIは3つとも「中間〜少し守り」。短い先はだれにも当てられない。</p>
-    <details class="why"><summary>根拠</summary><p>①【重み 中】向きは下の13人を重みで割ると、守り40%・中間35%・攻め25%。同じエヌビディアを買う人（テッパー・ウッド）も売る人（ルネサンス・ブリッジウォーター）もいる。②【重み 高：24年分の記録】専門家の1年後の予想は、2000〜2023年に平均で年約14ポイント外れた（<a href="https://www.fool.com/investing/2024/10/27/wall-streets-big-miss-how-the-experts-got-2024-so">Motley Fool</a>）。③【重み 中：わたしの計算】予報円で、1か月後に上がっている確率は52%。</p></details>
+    <details class="why"><summary>根拠</summary><p>①【重み 中】向きは下の13人を重み（過去の記録つき）で割ると、守りがいちばん多い。同じエヌビディアを買う人（テッパー・ウッド）も売る人（ルネサンス・ブリッジウォーター）もいる。②【重み 高：24年分の記録】専門家の1年後の予想は、2000〜2023年に平均で年約14ポイント外れた（<a href="https://www.fool.com/investing/2024/10/27/wall-streets-big-miss-how-the-experts-got-2024-so">Motley Fool</a>）。③【重み 中：わたしの計算】予報円で、1か月後に上がっている確率は52%。</p></details>
   </div>
 
   <div class="card" id="cone">
@@ -120,24 +117,16 @@
 
   <div class="card">
     <h2>だれが、どっち向き？</h2>
-    <div class="stack"><i style="width:25%;background:var(--sage)">攻め 25%</i><i style="width:35%;background:var(--wood)">中間 35%</i><i style="width:40%;background:var(--red)">守り 40%</i></div>
-    <p class="note" style="margin:0 0 6px">人数（守り7・中間4・攻め2）でなく、右の<b>重み</b>（6点満点）で割った。</p>
-    <div class="rows">
-      <details><summary><span class="tag down">守り</span><b>バーリ</b><small>アップル・コストコなど大型株10社を売り</small><em class="w w3">3</em></summary><p>11/30、自分のブログで、アップル・コストコ・JPモルガン・コカ・コーラ・GEエアロスペース・モルガン・スタンレーなど10社のショートを公表。理由は「安全な会社でも高すぎる」（アップルは利益の約42倍、コストコ約56倍）。その前の11月末に、ナスダック100と半導体の下げに賭けたもの（プット）は手じまい。公式の届け出はない。</p><p class="by">重み 3/6：確かめられる 1・当たった記録 0・お金をかけている 2（ブログでの公表（届け出なし）・下げの時期を当てる主張・実際に売っている）<br>根拠：<a href="https://www.proactiveinvestors.com/companies/news/1102758/michael-burry-bets-against-apple-coca-cola-jpmorgan-and-costco-1102758.html">Proactive Investors 12/1</a>・<a href="https://247wallst.com/investing/2026/11/28/the-big-long-michael-burry-closes-nasdaq-100-short-says-his-portfolio-is-now-almost-entirely-long/">24/7 Wall St. 11/28</a></p></details>
-      <details><summary><span class="tag down">守り</span><b>ドラッケンミラー</b><small>TSMC を94%売り、金の会社を買う</small><em class="w w5">5</em></summary><p>9月末の届け出：TSMC −94%、アルファベット・AMDは全部売り、金の採掘会社（ニューモント・バリックなど）を新しく、シーゲイト +180%。銘柄数 95→65、総額 52→45億ドル。</p><p class="by">重み 5/6：確かめられる 2・当たった記録 1・お金をかけている 2（公式の届け出・持ち株・実際のお金）<br>根拠：<a href="https://www.bbae.com/blog/13f-highlights-where-top-investors-moved-in-q3-2026/">BBAE 11/19</a></p></details>
-      <details><summary><span class="tag down">守り</span><b>ダリオ</b><small>「AIはバブル」。金を10〜15%</small><em class="w w2">2</em></summary><p>10月：「AIは典型的なバブル。はじける時が近づいている」。引き金は国の借金と金利の上がり。8月には「債券は少なめ、金を10〜15%」。ブリッジウォーター（9月末）はS&amp;P500のETF −36%、アルファベット・アマゾン・マイクロソフトを半分以上へらした。</p><p class="by">重み 2/6：確かめられる 1・当たった記録 0・お金をかけている 1（インタビューの発言・バブルの時期を当てる主張・発言だけ）<br>根拠：<a href="https://finance.yahoo.com/technology/ai/articles/ray-dalio-says-ai-bubble-003016920.html">Yahoo Finance（10月）</a>・<a href="https://www.bbae.com/blog/13f-highlights-where-top-investors-moved-in-q3-2026/">BBAE 11/19</a></p></details>
-      <details><summary><span class="tag down">守り</span><b>グランサム</b><small>米国株は高すぎ。日本などを買う</small><em class="w w3">3</em></summary><p>1月の論文で「バブルの中のバブル」。6月には米国の外（日本・カナダ・オーストラリア）をすすめる。ただし「天井のサイン（投機株の崩れなど）はまだ出ていない」とも。2021年から「超バブル」と言い続け、その間にS&amp;P500は約2倍。</p><p class="by">重み 3/6：確かめられる 1・当たった記録 1・お金をかけている 1（論文で公表・割安さが根拠だが時期は外してきた・ファンドの方針）<br>根拠：<a href="https://www.gmo.com/americas/research-library/valuing-ai-extreme-bubble-new-golden-era-or-both/">GMO 1/28</a>・<a href="https://qz.com/jeremy-grantham-ai-stock-market-valuation-peak-062626">Quartz 6月</a></p></details>
-      <details><summary><span class="tag down">守り</span><b>チャノス</b><small>テスラ・スペースXなどを売り</small><em class="w w3">3</em></summary><p>7月：約40社をショート（テスラ・スペースX、AI用データセンターを貸す会社など）。株価指数は持ったまま。「1997年より1999年に近い」。AIの設備は何年かに分けて費用にするので、いまの利益は大きく見えすぎていると見る。</p><p class="by">重み 3/6：確かめられる 1・当たった記録 0・お金をかけている 2（ポッドキャストの発言・時期を当てる主張・実際に売っている）<br>根拠：<a href="https://www.webull.com/news/15322411233076224">Benzinga 7/31</a></p></details>
-      <details><summary><span class="tag mid">中間</span><b>バークシャー</b><small>現金が多い。住宅・航空を買い、銀行を売る</small><em class="w w5">5</em></summary><p>9月末の届け出（11/16）：レナー（住宅）約2倍、デルタ航空 +12%、ベンディング・スプーンズを新しく。バンク・オブ・アメリカ −6%、キャピタル・ワン −62%、ベリサイン −34%。現金と短期国債 約3,520億ドル、自社株を96億ドル買い戻し。アップル・コカ・コーラは持ったまま。</p><p class="by">重み 5/6：確かめられる 2・当たった記録 1・お金をかけている 2（公式の届け出・持ち株・実際のお金）<br>根拠：<a href="https://hedgefundalpha.com/news/q3-2026-13f-berkshire-hathaway/">Hedge Fund Alpha 11/20</a>・<a href="https://www.bbae.com/blog/13f-highlights-where-top-investors-moved-in-q3-2026/">BBAE 11/19</a>・<a href="https://www.thestar.com.my/business/business-news/2026/11/09/berkshire-hathaway-steps-up-stock-buybacks">ロイター 11/9</a></p></details>
-      <details><summary><span class="tag mid">中間</span><b>ルネサンス</b><small>エヌビディアを売り、マイクロンを買う</small><em class="w w5">5</em></summary><p>9月末の届け出：エヌビディア・メタをほぼ全部売り、マイクロン約7倍（いちばん多い）、AMD約2倍、スペースXを新しく。人の意見でなくデータで動くファンド。</p><p class="by">重み 5/6：確かめられる 2・当たった記録 1・お金をかけている 2（公式の届け出・持ち株・実際のお金）<br>根拠：<a href="https://www.bbae.com/blog/13f-highlights-where-top-investors-moved-in-q3-2026/">BBAE 11/19</a></p></details>
-      <details><summary><span class="tag mid">中間</span><b>マークス</b><small>AIは無視できないが、勝ち組は当てにくい</small><em class="w w3">3</em></summary><p>11月のメモ「素人がAIを考える」：AIは大きな変化なので持たないのはよくない。でも、だれが勝つかを上から当てるのはとても難しい。</p><p class="by">重み 3/6：確かめられる 1・当たった記録 2・お金をかけている 0（メモの考え方・「勝ち組は当てにくい」は研究と合う・売買の話ではない）<br>根拠：<a href="https://www.brookfield.com/ja/node/3730">Brookfield（11月のメモ）</a></p></details>
-      <details><summary><span class="tag up">攻め</span><b>テッパー</b><small>マイクロン・エヌビディアを買い増し</small><em class="w w5">5</em></summary><p>9月末の届け出：マイクロン（いちばん多い、約18%）、エヌビディア +31%、スペースX 約17倍、オラクル・アプライド・マテリアルズを新しく。ブロードコム・AMD・クアルコム・アップルは全部売り。</p><p class="by">重み 5/6：確かめられる 2・当たった記録 1・お金をかけている 2（公式の届け出・持ち株・実際のお金）<br>根拠：<a href="https://www.bbae.com/blog/13f-highlights-where-top-investors-moved-in-q3-2026/">BBAE 11/19</a></p></details>
-      <details><summary><span class="tag up">攻め</span><b>キャシー・ウッド</b><small>下げたAI株・暗号資産株を買う</small><em class="w w5">5</em></summary><p>11月：コアウィーブ（約 −45% の後）、エヌビディアを再び、コインベース・サークルなど暗号資産の会社を買う。パランティア・BYD を少し売り。</p><p class="by">重み 5/6：確かめられる 2・当たった記録 1・お金をかけている 2（毎日の売買を公表・持ち株・実際のお金）<br>根拠：<a href="https://theblock.co/news/business/2026-11-17-ark-invest-buys-crypto-stocks-sells-nvidia-442080">The Block 11/17</a></p></details>
-      <details class="ai"><summary><span class="tag mid">中間</span><b>Claude</b><small>世界の株を積立。AIへの集中をへらす</small><em class="w w1">1</em></summary><p>立場：中間。買い＝世界の株の指数と、下げで買う待機のお金。へらす＝1社・AI・半導体への集中、レバレッジ。ショートしない（損に上限がない）。1年で −20%以上：25%。10年で株が預金に勝つ：65%（上の予報円から）。1年後：強気8,600・ふつう7,600・弱気6,700。</p><p class="by">重み 1/6：確かめられる 0・当たった記録 1・お金をかけている 0（記録なし・予報円の計算から出した・お金をかけていない）<br>根拠：12/4に3つのAIへ同じ質問（上の市場と投資家の話＋「長く・小さなリスクで、毎日積み立てる人へ」）をした答え</p></details>
-      <details class="ai"><summary><span class="tag down">守り</span><b>ChatGPT</b><small>全世界株を定額で。半導体をへらす</small><em class="w w0">0</em></summary><p>立場：守り寄りの中間。買い＝全世界株・S&amp;P500 を定額、米国債・現金も少し。へらす＝半導体・AIの個別株。ショートしない。1年で −20%以上：25%。10年で勝つ：75%。1年後：強気9,000・ふつう8,200・弱気6,200。「短い先ほど予想しにくい」</p><p class="by">重み 0/6：確かめられる 0・当たった記録 0・お金をかけている 0（記録なし・根拠を示さない見立て・お金をかけていない）<br>根拠：12/4に3つのAIへ同じ質問（上の市場と投資家の話＋「長く・小さなリスクで、毎日積み立てる人へ」）をした答え</p></details>
-      <details class="ai"><summary><span class="tag down">守り</span><b>Gemini</b><small>全世界株・短期国債・金。余力を残す</small><em class="w w0">0</em></summary><p>立場：守り寄りの中間。買い＝全世界株の指数・米国の短期国債・金。へらす＝半導体・大きなIT株。ショートしない。1年で −20%以上：25%。10年で勝つ：85%。1年後：強気8,200・ふつう7,700・弱気6,200。「暴落の時に買い増す余力を残す」</p><p class="by">重み 0/6：確かめられる 0・当たった記録 0・お金をかけている 0（記録なし・根拠を示さない見立て・お金をかけていない）<br>根拠：12/4に3つのAIへ同じ質問（上の市場と投資家の話＋「長く・小さなリスクで、毎日積み立てる人へ」）をした答え</p></details>
-    </div>
-    <details class="why"><summary>重みのつけ方</summary><p>3つを0〜2点で足す（6点満点）。<b>有名かどうか・お金持ちかどうかは入れない</b>。</p><p>①<b>確かめられる</b>：公式の届け出 2／本人の発言・公表 1／見立てだけ 0。②<b>当たった記録</b>：その種類の主張が研究で当たっているか。割安さ・持ち株 1〜2／暴落の時期を当てる主張 0（だれも当て続けていない）。③<b>お金をかけている</b>：実際に買い・売りしている 2／発言だけ 1／なし 0。</p><p>名前を押すと、くわしい中身と根拠が出る。AIは記録がまだないので低い。</p></details>
+    <div class="stack" id="stack"></div>
+    <p class="note" style="margin:0 0 6px">人数でなく、右の<b>重み</b>（6点満点）で割った。名前を押すと、その人の過去の記録。</p>
+    <div class="rows" id="rows"></div>
+    <details class="why"><summary>重みのつけ方</summary><p>3つを0〜2点で足す（6点満点）。<b>有名かどうか・お金持ちかどうかは入れない</b>。</p><p>①<b>確かめられる</b>：公式の届け出 2／本人の発言・公表 1／見立てだけ 0。②<b>当たった記録</b>：過去の予想・大きな売買の当たり率と、ファンドの長い成績（指数に勝ったか）から計算。③<b>お金をかけている</b>：実際に買い・売りしている 2／発言だけ 1／なし 0。</p><p><b>自分で値を動かせる問題</b>：お金が多い人は、自分で買って値を上げたり、発言でまねする人を呼んだりできる。だから③は「本気かどうか」だけで、当たりの証拠にはしない。自分の持ち株を自分で宣伝した予想は、当たっても半分（例：ウッドのテスラ）。届け出の後の値上がりは、まねした人の力のことも多い。アップルのような大きな会社は、1つのファンドでは動かしにくい。</p><p>本人が選んだ「当たった話」だけのときは、外れが抜けているかもしれないので半分まで（例：マークス）。AIは記録がまだないので0。</p></details>
+  </div>
+
+  <div class="card">
+    <h2>国の行動：金利・お金の量・支出</h2>
+    <div class="rows" id="inst"></div>
+    <details class="why"><summary>根拠</summary><p>【重み 高】金利・お金の量・国の支出は、決めた本人の<b>行動</b>なので、市場を直接動かす。いまは向かい風1つ（利上げ）と追い風2つ（お金が増える・国が使う）で、ぶつかり合っている。【重み 低】でも<b>予想</b>は特別に当たるわけではない：1992〜2014年の153回の景気後退のうち、前の年の4月に予想できたのは5回だけで、国の機関も民間も同じくらい外す（<a id="study" href="#">IMFの研究 2018</a>）。</p></details>
   </div>
 
   <div class="card">
@@ -152,7 +141,29 @@
 
   <p class="src">数字は2026年12月4日に調べたもの。投資の助言の資格は持っていない（自分用のまとめ）。</p>
 </main>
+<script src="investors-data.js"></script>
 <script>
+(function () {
+  var TAG = { up: ["up", "攻め"], mid: ["mid", "中間"], down: ["down", "守り"] };
+  var t = { up: 0, mid: 0, down: 0 }, all = 0, h = "";
+  INVESTORS.forEach(function (p) {
+    var w = invWeight(p); t[p.stance] += w; all += w;
+    h += '<a class="row' + (p.ai ? ' ai' : '') + '" href="investor.html?id=' + p.id + '"><span class="tag ' + TAG[p.stance][0] + '">' + TAG[p.stance][1] + '</span><b>' + p.name + '</b><small>' + p.one + '</small><em class="w w' + w + '">' + w + '</em></a>';
+  });
+  document.getElementById("rows").innerHTML = h;
+  var st = "";
+  [["up", "var(--sage)", "攻め"], ["mid", "var(--wood)", "中間"], ["down", "var(--red)", "守り"]].forEach(function (k) {
+    var pc = Math.round(t[k[0]] / all * 100); st += '<i style="width:' + pc + '%;background:' + k[1] + '">' + k[2] + ' ' + pc + '%</i>';
+  });
+  document.getElementById("stack").innerHTML = st;
+  var ih = "";
+  INSTITUTIONS.forEach(function (p) {
+    var c = p.wind === "追い風" ? "up" : p.wind === "向かい風" ? "down" : "mid";
+    ih += '<a class="row" href="investor.html?id=' + p.id + '"><span class="tag ' + c + '">' + (p.wind === "—" ? p.kind : p.wind) + '</span><b>' + p.name + '</b><small>' + p.one + '</small><em class="w ' + (p.weight === "高" ? "w6" : "w0") + '">' + p.weight + '</em></a>';
+  });
+  document.getElementById("inst").innerHTML = ih;
+  document.getElementById("study").href = INV_STUDY[1];
+})();
 (function () {
   // 予報円：対数正規。まん中＝割安さのモデル（株価 年+3.5%）。幅＝VIX 19.4%（2026-12-01）から、半年ほどでふつうのゆれ17%へ戻る形。いま 7,350（2026-11-30 終値）
   var S0 = 7350, G = 0.035, VIX = 0.194, LR = 0.17, TAU = 0.5, MAX = 36, Z = { p10: -1.2816, p25: -0.6745, p50: 0, p75: 0.6745, p90: 1.2816 };

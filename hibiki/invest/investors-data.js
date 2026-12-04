@@ -1,0 +1,176 @@
+// 投資家の声のデータ（AI用。人は investors.html と investor.html?id=… で見る）
+// 更新：数字・出典は手で直す。updated を変える。
+// 重み（6点満点）＝ v 確かめられる（0〜2）＋ 当たった記録（0〜2、下の record から計算）＋ k お金をかけている（0〜2）。有名さは入れない。
+// 当たった記録＝ 2 ×（使えるものの平均：calls の当たり率［✓=1・△=0.5・✗=0、「未定」は数えない］、fund.score［上回る=1・同じくらい=0.5・下回る=0］）を四捨五入。
+//   own: true ＝自分の持ち株を自分で宣伝した予想。お金と発言で自分でも値を動かせるので、✓でも0.5。
+//   selfPicked: true ＝本人が選んだ記録だけ。外れが抜けている可能性があるので、当たり率は0.5まで。
+// stance: up 攻め / mid 中間 / down 守り。src は [表示名, URL]。
+window.INV_UPDATED = "2026-12-04";
+window.INVESTORS = [
+  { id: "burry", name: "マイケル・バーリ", who: "サイオン（いまの売買は本人のブログで公表）", stance: "down", v: 1, k: 2,
+    vWhy: "ブログでの公表（届け出なし）", kWhy: "実際に売り・買いしている",
+    one: "アップル・コストコなど大型株10社を売り",
+    now: "11/30、ブログで、アップル・コストコ・JPモルガン・コカ・コーラ・GEエアロスペース・モルガン・スタンレーなど10社のショートを公表。理由は「安全な会社でも高すぎる」（アップルは利益の約42倍、コストコ約56倍）。その前の11月末に、ナスダック100と半導体の下げに賭けたもの（プット）は手じまい。",
+    nowSrc: [["Proactive Investors 12/1", "https://www.proactiveinvestors.com/companies/news/1102758/michael-burry-bets-against-apple-coca-cola-jpmorgan-and-costco-1102758.html"], ["24/7 Wall St. 11/28", "https://247wallst.com/investing/2026/11/28/the-big-long-michael-burry-closes-nasdaq-100-short-says-his-portfolio-is-now-almost-entirely-long/"]],
+    fund: { what: "サイオン・キャピタル（手数料のあと）", period: "2000/11〜2008/6", ret: "+489%（合計）", bench: "S&P500 約+2〜3%", score: 1,
+      src: [["Wikipedia（Scion）", "https://en.wikipedia.org/wiki/Scion_Asset_Management"]] },
+    calls: [
+      { date: "2005〜2007", kind: "売買", call: "米国の住宅ローンの崩れに賭ける（CDS）", res: "✓", out: "2008年の金融危機で大きくもうける（本人 約1億ドル、出資者 約7億ドル）", src: [["Wikipedia", "https://en.wikipedia.org/wiki/Michael_Burry"]] },
+      { date: "2023/1", kind: "発言", call: "「売れ」とSNSに書く", res: "✗", out: "3月に「売れと言ったのはまちがいだった」と取り消す", src: [["ETF.com", "https://www.etf.com/sections/etf-basics/michael-burry-vs-spy-and-qqq-who-wins"]] },
+      { date: "2023/8", kind: "売買", call: "S&P500 とナスダック100 の下げに大きく賭ける（プット）", res: "✗", out: "そこから S&P500 は約 +66%（2026年8月まで）", src: [["24/7 Wall St. 2026/8", "https://247wallst.com/investing/2026/08/06/is-michael-burry-wrong-about-everything/"]] },
+      { date: "2025〜2026", kind: "売買", call: "エヌビディアの下げに賭ける（プット、2027年2月まで）", res: "未定", out: "11月にエヌビディア約 −25%。まだ終わっていない", src: [["Crypto Briefing", "https://cryptobriefing.com/michael-burry-sells-half-nvidia-short/"]] }
+    ] },
+  { id: "druckenmiller", name: "スタンレー・ドラッケンミラー", who: "デュケーヌ（いまは自分のお金だけ）", stance: "down", v: 2, k: 2,
+    vWhy: "公式の届け出（13F）", kWhy: "実際のお金",
+    one: "TSMC を94%売り、金の会社を買う",
+    now: "9月末の届け出：TSMC −94%、アルファベット・AMDは全部売り、金の採掘会社（ニューモント・バリックなど）を新しく、シーゲイト +180%。銘柄数 95→65、総額 52→45億ドル。",
+    nowSrc: [["BBAE 11/19", "https://www.bbae.com/blog/13f-highlights-where-top-investors-moved-in-q3-2026/"]],
+    fund: { what: "デュケーヌ・キャピタル", period: "1986〜2010", ret: "年 約+30%、損の年なし", bench: "S&P500 は年 約10%（目安）", score: 1,
+      src: [["AOL 2010", "https://www.aol.com/2010/08/18/hedge-fund-legend-stanley-druckenmiller-closing-up-shop/"], ["MoneyWeek", "https://moneyweek.com/441992/the-worlds-greatest-investors-stanley-druckenmiller"]] },
+    calls: [
+      { date: "1992", kind: "売買", call: "ソロスのファンドで、英ポンドの下げに賭ける", res: "✓", out: "英国が為替のしくみから抜け、約15億ドルもうける", src: [["MoneyWeek", "https://moneyweek.com/441992/the-worlds-greatest-investors-stanley-druckenmiller"]] },
+      { date: "2000", kind: "売買", call: "IT株に大きく賭ける", res: "✗", out: "IT株で大きく損をし、同じ年にソロスのもとを去る", src: [["MoneyWeek", "https://moneyweek.com/441992/the-worlds-greatest-investors-stanley-druckenmiller"]] },
+      { date: "2022/9", kind: "発言", call: "「2023年に景気後退（ハードランディング）がなければ驚く」", res: "✗", out: "2023年の米国は景気後退にならず、S&P500 は上がった", src: [["CNBC 2022/9/28", "https://www.cnbc.com/2022/09/28/stanley-druckenmiller-sees-hard-landing-in-2023-with-a-possible-deeper-recession-than-many-expect.html"]] }
+    ] },
+  { id: "dalio", name: "レイ・ダリオ", who: "ブリッジウォーター創業者（運用からは引退）", stance: "down", v: 1, k: 1,
+    vWhy: "インタビューの発言", kWhy: "発言だけ（ファンドの売買は別の人）",
+    one: "「AIはバブル」。金を10〜15%",
+    now: "10月：「AIは典型的なバブル。はじける時が近づいている」。引き金は国の借金と金利の上がり。8月には「債券は少なめ、金を10〜15%」。ブリッジウォーター（9月末）はS&P500のETF −36%、アルファベット・アマゾン・マイクロソフトを半分以上へらした。",
+    nowSrc: [["Yahoo Finance（10月）", "https://finance.yahoo.com/technology/ai/articles/ray-dalio-says-ai-bubble-003016920.html"], ["BBAE 11/19", "https://www.bbae.com/blog/13f-highlights-where-top-investors-moved-in-q3-2026/"]],
+    fund: { what: "ピュア・アルファ（ヘッジファンド）", period: "1991〜2022", ret: "年 約+11.4%", bench: "S&P500 も年 約10%（目安）", score: 0.5,
+      src: [["Bloomberg 2022/7", "https://www.bloomberg.com/news/articles/2022-07-05/bridgewater-flagship-fund-gains-32-through-first-half-of-2022"]] },
+    calls: [
+      { date: "2020/1", kind: "発言", call: "「現金はゴミ（cash is trash）」、株などへ", res: "✗", out: "2〜3月にコロナで暴落。主力ファンドは2020年に約 −18.6%", src: [["Bloomberg 2020/11", "https://www.bloomberg.com/news/articles/2020-11-06/bridgewater-loss-stuck-at-18-6-in-main-fund-after-model-tweaks"]] },
+      { date: "2022", kind: "売買", call: "インフレと金利の上がりに賭ける", res: "✓", out: "株も債券も下がった年に、主力ファンドは上半期 +32%", src: [["Bloomberg 2022/7", "https://www.bloomberg.com/news/articles/2022-07-05/bridgewater-flagship-fund-gains-32-through-first-half-of-2022"]] },
+      { date: "2026/10", kind: "発言", call: "「AIバブルははじける時が近い」", res: "未定", out: "これから", src: [["Yahoo Finance", "https://finance.yahoo.com/technology/ai/articles/ray-dalio-says-ai-bubble-003016920.html"]] }
+    ] },
+  { id: "grantham", name: "ジェレミー・グランサム", who: "GMO 共同創業者", stance: "down", v: 1, k: 1,
+    vWhy: "論文で公表", kWhy: "ファンドの方針（本人の売買は見えない）",
+    one: "米国株は高すぎ。日本などを買う",
+    now: "1月の論文で「バブルの中のバブル」。6月には米国の外（日本・カナダ・オーストラリア）をすすめる。ただし「天井のサイン（投機株の崩れなど）はまだ出ていない」とも。",
+    nowSrc: [["GMO 1/28", "https://www.gmo.com/americas/research-library/valuing-ai-extreme-bubble-new-golden-era-or-both/"], ["Quartz 6月", "https://qz.com/jeremy-grantham-ai-stock-market-valuation-peak-062626"]],
+    fund: { what: "GMO の株のファンド", period: "5年（〜2026）", ret: "9本のうち、世界株の指数に勝ったのは1本", bench: "MSCI世界株", score: 0,
+      src: [["InvestmentNews 2026", "https://www.investmentnews.com/?p=216441"]] },
+    calls: [
+      { date: "2000", kind: "発言", call: "ITバブルがはじける", res: "✓", out: "ナスダックは2000〜2002年に約 −80%", src: [["Irish Times", "https://www.irishtimes.com/business/money-talk-grantham-s-track-record-1.710156"]] },
+      { date: "2006〜2007", kind: "発言", call: "米国の住宅は「典型的なバブル」", res: "✓", out: "2008年に住宅と金融が崩れる", src: [["Fortune 2026/4", "https://fortune.com/2026/04/12/jeremy-grantham-making-of-a-permabear-interview/"]] },
+      { date: "2021〜2022/1", kind: "発言", call: "「超バブル」。株は約45%下がる", res: "✗", out: "2022年は −19% で止まり、その後 S&P500 は約2倍に", src: [["CNBC 2022/1/20", "https://www.cnbc.com/2022/01/20/jeremy-grantham-says-the-end-of-bubble-extravaganza-is-coming-calls-for-stocks-to-drop-45percent.html"]] }
+    ] },
+  { id: "chanos", name: "ジム・チャノス", who: "キニコス（ヘッジファンドは2023年に閉じた）", stance: "down", v: 1, k: 2,
+    vWhy: "ポッドキャストの発言", kWhy: "実際に売っている（本人談）",
+    one: "テスラ・スペースXなどを売り",
+    now: "7月：約40社をショート（テスラ・スペースX、AI用データセンターを貸す会社など）。株価指数は持ったまま。「1997年より1999年に近い」。AIの設備は何年かに分けて費用にするので、いまの利益は大きく見えすぎていると見る。",
+    nowSrc: [["Benzinga 7/31", "https://www.webull.com/news/15322411233076224"]],
+    fund: { what: "キニコス（売り専門）", period: "2018〜2023", ret: "預かり資産 20億→4億ドル、2023年に閉じる", bench: "—", score: 0,
+      src: [["Wikipedia", "https://en.wikipedia.org/wiki/Jim_Chanos"], ["Fortune 2023/11", "https://fortune.com/2023/11/17/short-seller-jim-chanos-enron-hedge-fund-closing/"]] },
+    calls: [
+      { date: "2000〜2001", kind: "売買", call: "エンロンを売り", res: "✓", out: "2001年にエンロン破綻", src: [["MoneyWeek", "https://moneyweek.com/495688/jim-chanos-the-short-seller-who-called-enron"]] },
+      { date: "2009〜", kind: "売買", call: "中国の借金頼みの成長を売り", res: "△", out: "早すぎて3年ほど損。のちに不動産危機で当たる", src: [["Business Insider 2015", "https://www.businessinsider.in/after-three-years-of-losing-money-jim-chanos-is-back/articleshow/49001758.cms"]] },
+      { date: "2010年代〜", kind: "売買", call: "テスラを売り", res: "✗", out: "テスラは大きく上がり、本人も「痛かった」と認める", src: [["Wikipedia", "https://en.wikipedia.org/wiki/Jim_Chanos"]] }
+    ] },
+  { id: "berkshire", name: "バークシャー", who: "グレッグ・エイベル（2026年からCEO。前はバフェット）", stance: "mid", v: 2, k: 2,
+    vWhy: "公式の届け出（13F）", kWhy: "実際のお金",
+    one: "現金が多い。住宅・航空を買い、銀行を売る",
+    now: "9月末の届け出（11/16）：レナー（住宅）約2倍、デルタ航空 +12%、ベンディング・スプーンズを新しく。バンク・オブ・アメリカ −6%、キャピタル・ワン −62%、ベリサイン −34%。現金と短期国債 約3,520億ドル、自社株を96億ドル買い戻し。アップル・コカ・コーラは持ったまま。",
+    nowSrc: [["Hedge Fund Alpha 11/20", "https://hedgefundalpha.com/news/q3-2026-13f-berkshire-hathaway/"], ["BBAE 11/19", "https://www.bbae.com/blog/13f-highlights-where-top-investors-moved-in-q3-2026/"], ["ロイター 11/9", "https://www.thestar.com.my/business/business-news/2026/11/09/berkshire-hathaway-steps-up-stock-buybacks"]],
+    fund: { what: "バークシャーの株（1株の値段）", period: "1965〜2025", ret: "年 +19.7%", bench: "S&P500（配当こみ）年 +10.5%", score: 1,
+      src: [["Morningstar（2025年の手紙）", "https://www.morningstar.com/stocks/berkshire-hathaway-greg-abel-goes-conservative-with-his-debut-annual-letter-shareholders"]] },
+    calls: [
+      { date: "2008/10", kind: "発言", call: "バフェット「アメリカ株を買う。わたしは買っている」", res: "✓", out: "底は5か月後（2009/3）。その後、長く大きく上がった", src: [["New York Times 2008/10/16", "https://www.nytimes.com/2008/10/17/opinion/17buffett.html"]] }
+    ],
+    note: "長い成績はほとんどバフェットのもの。エイベルの記録はまだ1年。" },
+  { id: "renaissance", name: "ルネサンス", who: "数学で売買するファンド", stance: "mid", v: 2, k: 2,
+    vWhy: "公式の届け出（13F）", kWhy: "実際のお金",
+    one: "エヌビディアを売り、マイクロンを買う",
+    now: "9月末の届け出：エヌビディア・メタをほぼ全部売り、マイクロン約7倍（いちばん多い）、AMD約2倍、スペースXを新しく。人の意見でなくデータで動くファンド。",
+    nowSrc: [["BBAE 11/19", "https://www.bbae.com/blog/13f-highlights-where-top-investors-moved-in-q3-2026/"]],
+    fund: { what: "外部向けファンド RIEF（届け出に出るのはおもにこれ）", period: "2008〜2024", ret: "年によって大きく勝ち負け（2008 −16%、2011 指数より +32ポイント、2013 指数の約半分）", bench: "S&P500", score: 0.5,
+      src: [["Institutional Investor", "https://www.institutionalinvestor.com/article/2bsugeigosv3bg1yyvzls/premium/renaissance-returns-to-form-with-rief-fund"]] },
+    calls: [],
+    note: "社員だけのメダリオン・ファンドは年30%以上と言われるが、外の人は入れず、届け出の中身とは別もの。" },
+  { id: "marks", name: "ハワード・マークス", who: "オークツリー共同創業者", stance: "mid", v: 1, k: 0,
+    vWhy: "メモで公表", kWhy: "売買の話ではない",
+    one: "AIは無視できないが、勝ち組は当てにくい",
+    now: "11月のメモ「素人がAIを考える」：AIは大きな変化なので持たないのはよくない。でも、だれが勝つかを上から当てるのはとても難しい。",
+    nowSrc: [["Brookfield（11月のメモ）", "https://www.brookfield.com/ja/node/3730"]],
+    fund: null,
+    selfPicked: true,
+    calls: [
+      { date: "2000/1", kind: "発言", call: "メモ「bubble.com」：IT株はバブル", res: "✓", out: "2000〜2002年に S&P500 −46%、ナスダック −80%", src: [["Oaktree 2000/1/2", "https://www.oaktreecapital.com/docs/default-source/memos/2000-01-02-bubble.pdf"]] },
+      { date: "2004〜2007/7", kind: "発言", call: "お金の貸し方がゆるすぎると何度も警告", res: "✓", out: "2007年の高値から2009年6月までに S&P500 −53%", src: [["Fortune 2023/7", "https://fortune.com/2023/07/11/billionaire-investor-howard-marks-5-market-calls-3-investing-lessons/"]] },
+      { date: "2008/9", kind: "売買", call: "金融危機のさなかに買いはじめる", res: "✓", out: "底から S&P500 は約6倍に", src: [["Fortune 2023/7", "https://fortune.com/2023/07/11/billionaire-investor-howard-marks-5-market-calls-3-investing-lessons/"]] },
+      { date: "2012", kind: "発言", call: "みんな悲観しすぎ（買い時）", res: "✓", out: "2012〜2021年に S&P500 は年 +16.5%", src: [["Fortune 2023/7", "https://fortune.com/2023/07/11/billionaire-investor-howard-marks-5-market-calls-3-investing-lessons/"]] },
+      { date: "2020/3", kind: "売買", call: "コロナの暴落で買う", res: "✓", out: "底から S&P500 は +90% 以上", src: [["Fortune 2023/7", "https://fortune.com/2023/07/11/billionaire-investor-howard-marks-5-market-calls-3-investing-lessons/"]] }
+    ],
+    note: "2000年以外は、本人がメモで選んだ「当たった5つ」から。外れは入っていない可能性があるので、当たり率は半分まで（0.5）に数える。" },
+  { id: "tepper", name: "デビッド・テッパー", who: "アパルーサ", stance: "up", v: 2, k: 2,
+    vWhy: "公式の届け出（13F）", kWhy: "実際のお金",
+    one: "マイクロン・エヌビディアを買い増し",
+    now: "9月末の届け出：マイクロン（いちばん多い、約18%）、エヌビディア +31%、スペースX 約17倍、オラクル・アプライド・マテリアルズを新しく。ブロードコム・AMD・クアルコム・アップルは全部売り。",
+    nowSrc: [["BBAE 11/19", "https://www.bbae.com/blog/13f-highlights-where-top-investors-moved-in-q3-2026/"]],
+    fund: { what: "アパルーサの主力ファンド", period: "1993〜2015", ret: "年 約+25%", bench: "S&P500 年 約9.5%", score: 1,
+      src: [["CNBC 2016", "https://www.cnbc.com/2016/08/05/3-ways-to-invest-like-hedgie-legend-david-tepper.html"]] },
+    calls: [
+      { date: "2009", kind: "売買", call: "金融危機の底で、銀行の株と債券を買う（ファンドの約3割）", res: "✓", out: "数か月で最大 +330% の株も。出資者に約10億ドルの利益", src: [["MoneyWeek", "https://moneyweek.com/468619/the-worlds-greatest-investors-david-tepper"]] }
+    ] },
+  { id: "wood", name: "キャシー・ウッド", who: "ARK", stance: "up", v: 2, k: 2,
+    vWhy: "毎日の売買を公表", kWhy: "実際のお金",
+    one: "下げたAI株・暗号資産株を買う",
+    now: "11月：コアウィーブ（約 −45% の後）、エヌビディアを再び、コインベース・サークルなど暗号資産の会社を買う。パランティア・BYD を少し売り。",
+    nowSrc: [["The Block 11/17", "https://theblock.co/news/business/2026-11-17-ark-invest-buys-crypto-stocks-sells-nvidia-442080"]],
+    fund: { what: "ARKK（ETF）", period: "2014/10〜2026/4", ret: "年 +13.8%（途中で大きく上下）", bench: "S&P500 年 +13.6%", score: 0.5,
+      src: [["Motley Fool 2026/4", "https://www.fool.com/investing/2026/04/09/meet-cathie-wood-ark-innovation-etf-crushed-sp-500/"]] },
+    calls: [
+      { date: "2018/2", kind: "発言", own: true, call: "テスラは5年で4,000ドル（いまの分割前）", res: "✓", out: "2021年1月に到達（予想より2年早い）。その後は大きく下げた", src: [["CNBC 2018/2/7", "https://www.cnbc.com/amp/2018/02/07/ark-chief-catherine-wood-sees-tesla-stock-going-to-4000.html"], ["Business Insider 2021/1", "https://www.businessinsider.in/stock-market/news/arks-cathie-wood-made-a-monster-call-in-2018-that-tesla-stock-would-hit-4000-her-prediction-just-came-true-2-years-early-/articleshow/80178879.cms"]] }
+    ] },
+  { id: "claude", ai: true, name: "Claude", who: "AI", stance: "mid", v: 0, k: 0,
+    vWhy: "見立てだけ", kWhy: "お金をかけていない",
+    one: "世界の株を積立。AIへの集中をへらす",
+    now: "立場：中間。買い＝世界の株の指数と、下げで買う待機のお金。へらす＝1社・AI・半導体への集中、レバレッジ。ショートしない（損に上限がない）。1年で −20%以上：25%。10年で株が預金に勝つ：65%（予報円から）。1年後：強気8,600・ふつう7,600・弱気6,700。",
+    nowSrc: [["12/4 に同じ質問をした答え", ""]], fund: null, calls: [], note: "当たった記録はまだない。このページで、予想が当たったかを記録していく。" },
+  { id: "chatgpt", ai: true, name: "ChatGPT", who: "AI", stance: "down", v: 0, k: 0,
+    vWhy: "見立てだけ", kWhy: "お金をかけていない",
+    one: "全世界株を定額で。半導体をへらす",
+    now: "立場：守り寄りの中間。買い＝全世界株・S&P500 を定額、米国債・現金も少し。へらす＝半導体・AIの個別株。ショートしない。1年で −20%以上：25%。10年で勝つ：75%。1年後：強気9,000・ふつう8,200・弱気6,200。「短い先ほど予想しにくい」",
+    nowSrc: [["12/4 に同じ質問をした答え", ""]], fund: null, calls: [], note: "当たった記録はまだない。" },
+  { id: "gemini", ai: true, name: "Gemini", who: "AI", stance: "down", v: 0, k: 0,
+    vWhy: "見立てだけ", kWhy: "お金をかけていない",
+    one: "全世界株・短期国債・金。余力を残す",
+    now: "立場：守り寄りの中間。買い＝全世界株の指数・米国の短期国債・金。へらす＝半導体・大きなIT株。ショートしない。1年で −20%以上：25%。10年で勝つ：85%。1年後：強気8,200・ふつう7,700・弱気6,200。「暴落の時に買い増す余力を残す」",
+    nowSrc: [["12/4 に同じ質問をした答え", ""]], fund: null, calls: [], note: "当たった記録はまだない。" }
+];
+// 国・機関：行動（金利・お金の量・国の支出）は市場を直接動かすので重み高。wind は株にとっての向き。予想は特別な加点なし（研究で当たりにくい）。
+window.INSTITUTIONS = [
+  { id: "rate", name: "金利（FRB）", kind: "行動", weight: "高", wind: "向かい風",
+    one: "9月に利上げ 3.75〜4.00%。もっと上げたい人も",
+    now: "9/16 に 0.25% 利上げして 3.75〜4.00%。10/28 は据え置き（10対2。反対の2人はもっと上げたい）。次は12/9。金利が上がると、預金や債券の取り分が増えるので、株の値打ちは下がりやすい。",
+    nowSrc: [["FRB 10/28", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm"], ["FRB 9/16", "https://federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm"]],
+    why: "金利を決めるのは本人なので、決めたことは市場を直接動かす。" },
+  { id: "money", name: "お金の量（M2・FRBの買い）", kind: "行動", weight: "高", wind: "追い風",
+    one: "世の中のお金 前年比 +5.9%。FRBは国債を毎月買う",
+    now: "M2（現金と預金の量）は10月に前年比 +5.9%（2022年半ばからいちばん速い増え方）。FRBは2025年11月にお金を吸い上げるのをやめ、12月から短期国債を毎月買っている（はじめ月約400億ドル、夏には月100億ドル＋満期分）。お金が増えると、株などの値段を押し上げやすい。",
+    nowSrc: [["FRED（M2SL）", "https://fred.stlouisfed.org/series/M2SL"], ["ニューヨーク連銀", "https://tellerwindow.newyorkfed.org/2026/03/31/the-implementation-of-reserve-management-purchases-to-maintain-ample-reserves/"], ["Bloomberg Law 7月", "https://news.bloomberglaw.com/banking-law/fed-maintains-reserve-management-purchases-at-10-billion"]],
+    why: "お金を刷る・吸うのは中央銀行の行動なので、予想ではなく事実。" },
+  { id: "fiscal", name: "国の支出（赤字・支援金）", kind: "行動", weight: "高", wind: "追い風",
+    one: "2026年度の赤字 約2兆ドル。国がお金を配る形",
+    now: "米国の2026年度（〜9月）の赤字は約2兆ドル（議会予算局の7月の見通し 2.1兆ドル）。関税の収入が最高裁の判断で約2,500億ドル減った。国が借りて使うお金は、会社の売上や家計に回るので、短い目では株の追い風。長い目では借金が積み上がる（ダリオの心配）。",
+    nowSrc: [["CBO 2026/8", "https://www.cbo.gov/publication/61983"], ["Tax Foundation", "https://taxfoundation.org/blog/cbo-baseline-deficits-tariff-revenue/"], ["Fortune 2026/8", "https://fortune.com/2026/08/10/how-big-deficit-national-debt-tariffs-cbo/"]],
+    why: "使うと決めたお金は事実。ただ、借金がいつ問題になるかは予想しにくい。" },
+  { id: "imf", name: "IMF の予想", kind: "予想", weight: "低", wind: "—",
+    one: "世界の成長 3.1%。AIが空振りなら米国株 −20%",
+    now: "10月の見通し：2026年の世界の成長 3.1%（7月の3.0%から上げ）、2027年 3.4%。AIの生産性が出なければ、米国株は約 −20%、2028年に世界の生産は1.1%下にずれる、という場面も示した。",
+    nowSrc: [["Gleaner（AP）10/16", "https://jamaica-gleaner.com/article/business/20261016/imf-raises-its-forecast-world-growth-year-warns-risks-ai-boom-and-debt"], ["Wealth Professional", "https://www.wealthprofessional.ca/investments/equity-markets/imf-scenario-puts-us-equities-20-lower-if-ai-gains-stall/393774"]],
+    why: "IMFの研究：1992〜2014年の153回の景気後退のうち、前の年の4月に予想できたのは5回だけ。国の機関も民間も同じくらい外す。" }
+];
+window.INV_STUDY = ["IMF 2018「How Well Do Economists Forecast Recessions?」", "https://www.imf.org/en/publications/wp/issues/2018/03/05/how-well-do-economists-forecast-recessions-45672"];
+// 当たった記録（0〜2）と重みの計算。ページはこれを使う。
+window.invRecord = function (p) {
+  var parts = [], hit = 0, n = 0;
+  (p.calls || []).forEach(function (c) { if (c.res === "✓") { hit += c.own ? 0.5 : 1; n++; } else if (c.res === "△") { hit += 0.5; n++; } else if (c.res === "✗") n++; });
+  if (n) parts.push(p.selfPicked ? Math.min(0.5, hit / n) : hit / n);
+  if (p.fund && typeof p.fund.score === "number") parts.push(p.fund.score);
+  if (!parts.length) return { r: 0, rate: null, n: 0 };
+  var avg = parts.reduce(function (a, b) { return a + b; }, 0) / parts.length;
+  return { r: Math.round(2 * avg), rate: n ? hit / n : null, n: n };
+};
+window.invWeight = function (p) { return p.v + window.invRecord(p).r + p.k; };

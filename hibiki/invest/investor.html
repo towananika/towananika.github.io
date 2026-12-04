@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="投資家・AI・国の行動を1人ずつ：いまの売買、過去の予想と結果、ファンドの長い成績、重み。">
+<title>投資家の記録 — とわなにか</title>
+<script src="../sync.js"></script>
+<style>
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
+          --wood:#85633f; --wood-soft:#ece1d0; --sage:#5f7358; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#52708e; --blue-soft:#dde6ee; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
+            --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#e08b70; --red-soft:#3a2620; --blue:#8fb0cf; --blue-soft:#222d37; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); line-height:1.6;
+         font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:24px 16px 48px; }
+  a.back { color:var(--wood); font-size:14px; text-decoration:none; }
+  h1 { font-size:24px; margin:6px 0 4px; } h2 { font-size:16px; margin:0 0 10px; }
+  .lead { color:var(--muted); font-size:14px; margin:0 0 16px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; }
+  .hero { background:var(--wood); border-color:var(--wood); color:#fff; }
+  .hero b { display:block; font-size:20px; } .hero p { margin:6px 0 0; font-size:14px; opacity:.92; }
+  .note { color:var(--muted); font-size:13px; margin:10px 0 0; } .note b { color:var(--text); }
+  .stack { display:flex; height:28px; border-radius:10px; overflow:hidden; margin:4px 0 8px; font-size:13px; font-weight:700; color:#fff; }
+  .stack i { display:grid; place-items:center; font-style:normal; }
+  .legend { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; font-size:13px; }
+  .legend div { border-radius:10px; padding:6px 8px; } .legend b { display:block; font-size:14px; } .legend small { color:var(--muted); font-size:12px; }
+  .four { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .four div { background:var(--wood-soft); border-radius:12px; padding:10px; }
+  .four b { display:block; font-size:20px; font-variant-numeric:tabular-nums; } .four small { font-size:13px; color:var(--muted); }
+  .inv { border-top:1px solid var(--border); padding:12px 0; } .inv:first-of-type { border-top:0; padding-top:0; }
+  .ih { display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .ih b { font-size:15px; }
+  .tag { font-size:12px; font-weight:800; border-radius:999px; padding:1px 8px; }
+  .tag.up { background:var(--sage-soft); color:var(--sage); } .tag.mid { background:var(--wood-soft); color:var(--wood); } .tag.down { background:var(--red-soft); color:var(--red); }
+  .ih small { margin-left:auto; font-size:12px; color:var(--muted); }
+  .ls { display:grid; grid-template-columns:3.6em 1fr; gap:4px 8px; margin-top:6px; font-size:14px; }
+  .ls i { font-style:normal; font-size:12px; font-weight:800; border-radius:8px; text-align:center; padding:2px 0; align-self:start; }
+  .ls i.l { background:var(--sage-soft); color:var(--sage); } .ls i.s { background:var(--red-soft); color:var(--red); } .ls i.c { background:var(--blue-soft); color:var(--blue); }
+  .why { font-size:13px; color:var(--muted); margin:6px 0 0; } .why a { color:var(--muted); }
+  .theme { display:grid; gap:10px; }
+  .th b { font-size:14px; display:block; }
+  .th div { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:4px; font-size:13px; }
+  .th div span { border-radius:10px; padding:6px 8px; } .th .y { background:var(--sage-soft); } .th .n { background:var(--red-soft); }
+  .th em { display:block; font-style:normal; font-size:12px; font-weight:800; }
+  .th .y em { color:var(--sage); } .th .n em { color:var(--red); }
+  .steps { display:grid; gap:10px; } .steps div { display:flex; gap:10px; align-items:flex-start; }
+  .steps i { flex:none; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--wood-soft); color:var(--wood); font-style:normal; font-weight:800; }
+  .steps b { display:block; font-size:15px; } .steps small { font-size:13px; color:var(--muted); }
+  .warn { margin:10px 0 0; font-size:13px; font-weight:600; color:var(--red); background:var(--red-soft); border-radius:10px; padding:8px 10px; }
+  .links { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+  .links a { text-decoration:none; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px; font-size:14px; font-weight:600; text-align:center; }
+  .src { font-size:12px; color:var(--muted); } .src a { color:var(--muted); }
+  #fan { width:100%; height:auto; display:block; touch-action:pan-y; }
+  #fan text { font-size:12px; fill:var(--muted); font-family:inherit; }
+  .read { font-size:13px; margin:4px 0 0; min-height:2.6em; font-variant-numeric:tabular-nums; }
+  .key { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--muted); margin-top:4px; }
+  .key span { display:flex; align-items:center; gap:4px; } .key i { width:14px; height:10px; border-radius:3px; display:inline-block; }
+  .key i.dot { width:10px; height:10px; border-radius:50%; background:var(--surface); border:2px solid var(--text); }
+  table.t { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+  table.t th, table.t td { padding:6px 4px; border-top:1px solid var(--border); text-align:right; }
+  table.t th:first-child, table.t td:first-child { text-align:left; }
+  table.t thead th { border-top:0; color:var(--muted); font-weight:600; font-size:12px; }
+  .vs { display:grid; grid-template-columns:1fr 1fr; gap:8px; text-align:center; }
+  .vs div { border-radius:12px; padding:10px; } .vs b { display:block; font-size:24px; font-variant-numeric:tabular-nums; }
+  .vs small { font-size:13px; color:var(--muted); }
+  table.t td.bad { color:var(--red); font-weight:700; } table.t td.ok { color:var(--sage); font-weight:700; }
+  table.tl th, table.tl td { text-align:left !important; vertical-align:top; } table.tl td:first-child { white-space:nowrap; }
+  .ais { display:grid; gap:10px; margin-top:12px; }
+  .ais div { background:var(--bg); border-radius:12px; padding:10px; display:grid; gap:4px; font-size:13px; }
+  .ais b { font-size:14px; color:var(--blue); } .ais small { color:var(--muted); font-size:13px; }
+  .ais span { display:flex; gap:6px; align-items:flex-start; }
+  .ais i { flex:none; width:4.2em; font-style:normal; font-size:12px; font-weight:800; border-radius:8px; text-align:center; padding:1px 0; }
+  .ais i.l { background:var(--sage-soft); color:var(--sage); } .ais i.s { background:var(--red-soft); color:var(--red); } .ais i.c { background:var(--blue-soft); color:var(--blue); }
+  .rows { display:grid; }
+  .rows a.row { display:grid; grid-template-columns:3.4em 1fr 1.8em 0.8em; gap:0 8px; align-items:center; padding:8px 0; border-top:1px solid var(--border); text-decoration:none; color:var(--text); }
+  .rows a.row:first-child { border-top:0; } .rows a.row::after { content:"›"; grid-column:4; grid-row:1 / span 2; color:var(--muted); font-size:16px; }
+  .rows .tag { grid-row:span 2; text-align:center; } .rows a.row b { font-size:14px; } .rows a.row small { font-size:13px; color:var(--muted); }
+  .rows a.row.ai b { color:var(--blue); } #inst a.row { grid-template-columns:4.8em 1fr 1.8em .8em; } .why a { color:var(--muted); }
+  .rows .w { grid-column:3; grid-row:1 / span 2; font-style:normal; font-weight:800; font-size:13px; text-align:center; border-radius:8px; padding:2px 0; background:var(--blue-soft); color:var(--blue); }
+  .rows .w0, .rows .w1 { background:transparent; color:var(--muted); border:1px dashed var(--border); } .rows .w5, .rows .w6 { background:var(--blue); color:#fff; }
+  details.why { margin-top:10px; } details.why summary { cursor:pointer; font-size:13px; font-weight:700; color:var(--wood); }
+  .hero details.why summary, .hero details.why p, .hero details.why a { color:#fff; } .hero details.why p { opacity:.92; }
+  details.why p { font-size:13px; margin:6px 0 0; }
+  .meter { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; text-align:center; margin-top:6px; }
+  .meter div { background:var(--bg); border-radius:10px; padding:8px 4px; } .meter b { display:block; font-size:20px; color:var(--blue); } .meter small { font-size:12px; color:var(--muted); }
+  .total { display:flex; align-items:baseline; gap:8px; } .total b { font-size:28px; color:var(--blue); } .total small { color:var(--muted); font-size:13px; }
+  .call { display:grid; grid-template-columns:2em 1fr; gap:2px 8px; padding:8px 0; border-top:1px solid var(--border); font-size:14px; } .call:first-child { border-top:0; }
+  .call > i { grid-row:span 3; font-style:normal; font-weight:800; font-size:16px; text-align:center; border-radius:8px; height:28px; line-height:28px; }
+  .call i.y { background:var(--sage-soft); color:var(--sage); } .call i.n { background:var(--red-soft); color:var(--red); } .call i.m { background:var(--wood-soft); color:var(--wood); } .call i.u { background:var(--bg); color:var(--muted); }
+  .call small { font-size:13px; color:var(--muted); } .call a { color:var(--muted); }
+  .fund { display:grid; gap:6px; font-size:14px; } .fund small { color:var(--muted); font-size:13px; } .fund a { color:var(--muted); }
+  .src2 a { color:var(--muted); } .src2 { font-size:13px; color:var(--muted); margin:8px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="investors.html">← 投資家の声</a>
+  <h1 id="nm"></h1>
+  <p class="lead" id="who"></p>
+  <div id="out"></div>
+  <p class="src" id="upd"></p>
+</main>
+<script src="investors-data.js"></script>
+<script>
+(function () {
+  var id = new URLSearchParams(location.search).get("id");
+  var TAG = { up: "攻め", mid: "中間", down: "守り" };
+  function src(list) { return (list || []).map(function (x) { return x[1] ? '<a href="' + x[1] + '">' + x[0] + '</a>' : x[0]; }).join("・"); }
+  var p = INVESTORS.filter(function (x) { return x.id === id; })[0];
+  var q = INSTITUTIONS.filter(function (x) { return x.id === id; })[0];
+  var out = document.getElementById("out"), h = "";
+  document.getElementById("upd").textContent = "データ：" + INV_UPDATED + " に調べたもの。投資の助言の資格は持っていない（自分用のまとめ）。";
+  if (q) {
+    document.getElementById("nm").textContent = q.name; document.title = q.name + " — とわなにか";
+    document.getElementById("who").textContent = q.kind + "（重み " + q.weight + "）" + (q.wind !== "—" ? "・株には" + q.wind : "");
+    h += '<div class="card"><h2>いま</h2><p style="margin:0;font-size:14px">' + q.now + '</p><p class="src2">根拠：' + src(q.nowSrc) + '</p></div>';
+    h += '<div class="card"><h2>重みの理由</h2><p style="margin:0;font-size:14px">' + q.why + '</p>' + (q.id === "imf" ? '<p class="src2">根拠：<a href="' + INV_STUDY[1] + '">' + INV_STUDY[0] + '</a></p>' : '') + '</div>';
+    out.innerHTML = h; return;
+  }
+  if (!p) { out.innerHTML = '<div class="card">見つかりません。<a href="investors.html">一覧へ</a></div>'; return; }
+  var rec = invRecord(p), w = invWeight(p);
+  document.getElementById("nm").textContent = p.name; document.title = p.name + " — とわなにか";
+  document.getElementById("who").textContent = p.who + "・いまは" + TAG[p.stance];
+  h += '<div class="card"><div class="total"><b>' + w + '</b><small>/ 6 の重み</small></div><div class="meter">' +
+    '<div><b>' + p.v + '</b><small>確かめられる</small></div><div><b>' + rec.r + '</b><small>当たった記録</small></div><div><b>' + p.k + '</b><small>お金をかけている</small></div></div>' +
+    '<p class="note">' + p.vWhy + '・' + p.kWhy + '。' + (rec.n ? '過去の予想 ' + rec.n + ' 件の当たり率 ' + Math.round(rec.rate * 100) + '%' + (p.selfPicked ? '（本人が選んだ記録なので半分まで）' : '') + '。' : '数えられる過去の予想はまだない。') + '</p></div>';
+  h += '<div class="card"><h2>いま（2026年）</h2><p style="margin:0;font-size:14px">' + p.now + '</p><p class="src2">根拠：' + src(p.nowSrc) + '</p></div>';
+  if (p.fund) h += '<div class="card"><h2>ファンドの長い成績</h2><div class="fund"><b>' + p.fund.ret + '</b><span>くらべる相手：' + p.fund.bench + '</span><small>' + p.fund.what + '・' + p.fund.period + '・判定：' + (p.fund.score === 1 ? "上回る" : p.fund.score === 0.5 ? "同じくらい" : "下回る") + '</small><small>根拠：' + src(p.fund.src) + '</small></div></div>';
+  if (p.calls && p.calls.length) {
+    var c = "";
+    p.calls.forEach(function (x) {
+      var k = x.res === "✓" ? "y" : x.res === "✗" ? "n" : x.res === "△" ? "m" : "u";
+      c += '<div class="call"><i class="' + k + '">' + (x.res === "未定" ? "？" : x.res) + '</i><b>' + x.date + '・' + x.kind + '：' + x.call + '</b><small>→ ' + x.out + (x.own ? '（自分の持ち株の宣伝なので半分に数える）' : '') + '</small><small>根拠：' + src(x.src) + '</small></div>';
+    });
+    h += '<div class="card"><h2>過去の予想と大きな売買</h2>' + c + '</div>';
+  }
+  if (p.note) h += '<p class="note">' + p.note + '</p>';
+  out.innerHTML = h;
+})();
+</script>
+</body>
+</html>
