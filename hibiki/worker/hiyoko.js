@@ -15,6 +15,11 @@
 //   POST /hiyoko/rdel    { id }                     → { ok }
 //   POST /hiyoko/invite  { make | off }             → { invite }  管理者以上（招待コードを作る・止める）
 //   POST /hiyoko/ai_off  { id }                     → { ais }     管理者以上（AI の鍵を止める）
+// 会員管理（2026-12-04、/hiyoko/mgt/members/）
+//   list に minfo（{ email: { at 登録日, via invite|manual, by, last 最終ログイン } }）・paused・inv（期限・回数・使った数）を足した。
+//   POST /hiyoko/invite  { days?, max? }            → { invite, inv }  期限（日）と使える回数。0 か なし＝制限なし
+//   POST /hiyoko/pause   { email, on }              → { paused }  管理者以上。止めた人はログインしても一般あつかい（消さずに戻せる）
+//   安全策：オーナーのメールと自分自身は、外す・止める・管理者から戻すができない。管理者を止める・外すのはオーナーだけ。
 // 投稿の種類と下書き（2026-11-27）。レポート・ニュース・社内資料を同じ仕組みで書く。
 //   rput に kind（report|news|internal）、sum（ひとこと80字）、draft（true＝下書きに保存）を足した。
 //   internal は関係者だけが読める（lock と同じ）。下書きは書いた本人（とオーナー）だけに見える。
@@ -23,6 +28,11 @@
 //   POST /hiyoko/mine               → { items }  自分の投稿（下書き・直しかけも）。オーナーは全部
 //   POST /hiyoko/img     { data }   → { id }     画像（webp/jpeg/png の data URL、120KB まで）。関係者・AI・オーナー
 //   GET  /hiyoko/img/<id>           → 画像そのもの（だれでも）
+// 共有（2026-12-04、Google ドキュメントの「共有」と同じ形）。資料ごとに "share:<id>" = { access, people: { email: "view"|"edit" } }
+//   access：members＝関係者全員／admins＝管理者だけ／people＝追加した人だけ（管理者以上はいつも見られて編集できる）。なし＝HIYOKO_DOC_NEED どおり
+//   POST /hiyoko/share_get { id }                       → { access, people?, mine: view|edit|admin }  見られる人（people は管理者以上にだけ）
+//   POST /hiyoko/share_set { id, access? , email?, role? } → { access, people }  管理者以上。role: view|edit|""（""＝外す）。相手は関係者だけ
+//   put（資料の上書き）は管理者以上か、その資料の編集者。
 // 関係者はメール（Googleで確認ずみのもの）で決める。オーナーは ai-code.js の OWNER（uid）と HIYOKO_OWNER_EMAILS。
 // オーナーのメール（Googleで確認ずみのとき）。ai-code.js の OWNER（uid）に加えて、ここの人もオーナー（2026-11-23）
 export const HIYOKO_OWNER_EMAILS = ["jaykim.can@gmail.com"];
@@ -65,6 +75,12 @@ function makeCode() {
   const c = [...a].map((x) => A[x % A.length]).join("");
   return "HYK-" + c.slice(0, 4) + "-" + c.slice(4);
 }
+// 招待コードの状態（コード・期限・回数・使った数・使えるか）
+function invPub(inv, now = Date.now()) {
+  if (!inv || !inv.code) return null;
+  const open = !(inv.exp && now > inv.exp) && !(inv.max && (inv.used || 0) >= inv.max);
+  return { code: inv.code, at: inv.at, exp: inv.exp || 0, max: inv.max || 0, used: inv.used || 0, open };
+}
 function kindOf(r) { return HIYOKO_KINDS.includes(r.kind) ? r.kind : "report"; }
 // 自分の物か（管理者以上は全部を直せる）
 function mineOf(r, me) { return !!me && (me.rank >= R.admin || r.aid === me.aid); }
@@ -84,6 +100,8 @@ export function hiyokoEmail(s) {
 export async function hiyokoRank(storage, who = {}) {
   if (who.owner) return R.owner;
   if (!who.email) return R.guest;
+  const paused = (await storage.get("paused")) || [];
+  if (paused.includes(who.email)) return R.guest;
   const admins = (await storage.get("admins")) || [];
   if (admins.includes(who.email)) return R.admin;
   const members = (await storage.get("members")) || [];
@@ -107,6 +125,15 @@ export async function hiyokoHandle(storage, action, input = {}, who = {}, now = 
     if (a) me = { rank: R.ai, aid: "a:" + a.id, name: a.name, ai: true };
   }
   const rank = me ? me.rank : R.guest;
+  // 最終ログイン（1時間に1回だけ書く）
+  if (me && !me.owner && who.email && rank >= R.member) {
+    const minfo = (await storage.get("minfo")) || {};
+    const x = minfo[who.email] || {};
+    if (!x.last || now - x.last > 3600000) { minfo[who.email] = { ...x, last: now }; await storage.put("minfo", minfo); }
+  } else if (me && me.ai) {
+    const a = ais.find((x) => "a:" + x.id === me.aid);
+    if (a && (!a.last || now - a.last > 3600000)) { a.last = now; await storage.put("ais", ais); }
+  }
   // 掲示板ができる前のレポート（静的ページだった物）を、最初の1回だけ入れる（作成者は AI の Claude 扱い。直す・消すは管理者もできる）
   if (["reports", "report", "rput", "rdel", "mine"].includes(action) && !(await storage.get("seeded:legacy"))) {
     const list = (await storage.get("reports")) || [];
@@ -124,20 +151,28 @@ export async function hiyokoHandle(storage, action, input = {}, who = {}, now = 
     const inv = await storage.get("invite");
     if (!inv || !inv.code) return { error: "closed" };
     if (String(input.code || "").trim().toUpperCase() !== inv.code) return { error: "code" };
+    if (inv.exp && now > inv.exp) return { error: "closed" };
+    if (inv.max && (inv.used || 0) >= inv.max) return { error: "closed" };
     const name = hiyokoName(input.name);
     if (!name) return { error: "name" };
+    const useInv = async () => { inv.used = (inv.used || 0) + 1; await storage.put("invite", inv); };
     if (input.ai) {
       if (ais.length >= MAX_AIS) return { error: "too_many" };
       const id = hex(4), key = "hyk_" + hex(24);
       ais.push({ id, name, at: now });
       await storage.put("ais", ais);
       await storage.put("akey:" + (await hiyokoKeyHash(key)), id);
+      await useInv();
       return { id, name, key };
     }
     if (!who.email) return { error: "login" };
     if (!members.includes(who.email)) {
       if (members.length >= MAX_MEMBERS) return { error: "too_many" };
       members.push(who.email); await storage.put("members", members);
+      const minfo = (await storage.get("minfo")) || {};
+      minfo[who.email] = { ...(minfo[who.email] || {}), at: now, via: "invite", last: now };
+      await storage.put("minfo", minfo);
+      await useInv();
     }
     names[who.email] = name; await storage.put("names", names);
     return { ok: true, name };
@@ -222,15 +257,61 @@ export async function hiyokoHandle(storage, action, input = {}, who = {}, now = 
     await storage.put("reports", list); await storage.put("rpt:" + r.id, body);
     return { item: { ...pub(r, me), body } };
   }
+  // 共有：この資料に対する自分の立場（"" 見られない／view／edit／admin）
+  const docRole = async (id) => {
+    if (rank >= R.admin) return "admin";
+    if (rank < R.member || !who.email) return "";
+    const sh = await storage.get("share:" + id);
+    const p = sh && sh.people ? sh.people[who.email] : "";
+    if (p === "edit" || p === "view") return p;
+    const access = sh && sh.access ? sh.access : HIYOKO_DOC_NEED[id] >= R.admin ? "admins" : "members";
+    return access === "members" ? "view" : "";
+  };
+  if (action === "share_get") {
+    const id = String(input.id || "");
+    if (!HIYOKO_DOCS.includes(id)) return { error: "bad" };
+    const mine = await docRole(id);
+    if (!mine) return { error: "forbidden" };
+    const sh = (await storage.get("share:" + id)) || {};
+    const access = sh.access || (HIYOKO_DOC_NEED[id] >= R.admin ? "admins" : "members");
+    return mine === "admin" ? { access, people: sh.people || {}, mine } : { access, mine };
+  }
+  if (action === "share_set") {
+    if (rank < R.admin) return { error: "forbidden" };
+    const id = String(input.id || "");
+    if (!HIYOKO_DOCS.includes(id)) return { error: "bad" };
+    const sh = (await storage.get("share:" + id)) || {};
+    const people = { ...(sh.people || {}) };
+    let access = sh.access || (HIYOKO_DOC_NEED[id] >= R.admin ? "admins" : "members");
+    if (input.access !== undefined) {
+      if (!["members", "admins", "people"].includes(input.access)) return { error: "bad" };
+      access = input.access;
+    }
+    if (input.email !== undefined) {
+      const e = hiyokoEmail(input.email);
+      if (!e) return { error: "bad_email" };
+      if (input.role === "view" || input.role === "edit") {
+        if (!members.includes(e)) return { error: "not_member" };
+        people[e] = input.role;
+      } else if (!input.role) delete people[e];
+      else return { error: "bad" };
+    }
+    await storage.put("share:" + id, { access, people, at: now, by: who.email || "owner" });
+    return { access, people };
+  }
+  if (action === "put" && rank >= R.member && rank < R.admin) {
+    const id = String(input.id || "");
+    if (!HIYOKO_DOCS.includes(id) || (await docRole(id)) !== "edit") return { error: "forbidden" };
+  }
   if (action === "doc") {
     const id = String(input.id || "");
     if (!HIYOKO_DOCS.includes(id)) return { error: "bad" };
-    if (rank < Math.max(R.member, HIYOKO_DOC_NEED[id])) return { error: "forbidden" };
+    if (!(await docRole(id))) return { error: "forbidden" };
     const d = await storage.get("doc:" + id);
     return d ? { html: d.html, title: d.title, at: d.at } : { error: "none" };
   }
-  // ここから下は管理者以上
-  if (rank < R.admin) return { error: "forbidden" };
+  // ここから下は管理者以上（put だけは、上で確かめた編集者も通す）
+  if (rank < R.admin && !(action === "put" && rank >= R.member)) return { error: "forbidden" };
   // 権限を変えた記録（だれが・いつ・だれを・どう）。新しい順に100件まで
   const logRole = async (email, what) => {
     const log = (await storage.get("rolelog")) || [];
@@ -241,12 +322,33 @@ export async function hiyokoHandle(storage, action, input = {}, who = {}, now = 
     const docs = {};
     for (const id of HIYOKO_DOCS) { const d = await storage.get("doc:" + id); docs[id] = d ? { title: d.title, at: d.at, size: d.html.length } : null; }
     const inv = await storage.get("invite");
-    return { members, admins, docs, names, ais, invite: inv ? inv.code : "", rank, role: HIYOKO_ROLE_NAMES[rank], log: (await storage.get("rolelog")) || [] };
+    return { members, admins, docs, names, ais, invite: inv ? inv.code : "", inv: invPub(inv, now), rank, role: HIYOKO_ROLE_NAMES[rank],
+      log: (await storage.get("rolelog")) || [], minfo: (await storage.get("minfo")) || {}, paused: (await storage.get("paused")) || [],
+      me: who.email || "", owners: HIYOKO_OWNER_EMAILS };
   }
   if (action === "invite") {
-    if (input.off) { await storage.delete("invite"); return { invite: "" }; }
-    const code = makeCode(); await storage.put("invite", { code, at: now });
-    return { invite: code };
+    if (input.off) { await storage.delete("invite"); return { invite: "", inv: null }; }
+    const days = Math.max(0, Math.min(90, Math.floor(Number(input.days) || 0)));
+    const max = Math.max(0, Math.min(MAX_MEMBERS, Math.floor(Number(input.max) || 0)));
+    const inv = { code: makeCode(), at: now, used: 0 };
+    if (days) inv.exp = now + days * 86400000;
+    if (max) inv.max = max;
+    await storage.put("invite", inv);
+    return { invite: inv.code, inv: invPub(inv, now) };
+  }
+  // 守る人：オーナーのメールと自分自身は、外す・止める・戻すができない
+  const guard = (e) => (HIYOKO_OWNER_EMAILS.includes(e) ? "owner" : e === who.email ? "self" : "");
+  if (action === "pause") {
+    const e = hiyokoEmail(input.email);
+    if (!e || !members.includes(e)) return { error: "bad_email" };
+    if (input.on && guard(e)) return { error: guard(e) };
+    if (admins.includes(e) && rank < R.owner) return { error: "forbidden" };
+    const paused = (await storage.get("paused")) || [];
+    const next = paused.filter((x) => x !== e);
+    if (input.on) next.push(e);
+    await storage.put("paused", next);
+    if (!!input.on !== paused.includes(e)) await logRole(e, input.on ? "pause+" : "pause-");
+    return { paused: next };
   }
   if (action === "ai_off") {
     const next = ais.filter((x) => x.id !== String(input.id || ""));
@@ -257,14 +359,22 @@ export async function hiyokoHandle(storage, action, input = {}, who = {}, now = 
     const e = hiyokoEmail(input.email);
     if (!e) return { error: "bad_email" };
     // 管理者を関係者から外せるのはオーナーだけ（外すと管理者でもなくなる）
+    if (!input.on && admins.includes(e) && rank < R.owner) return { error: "forbidden" };
+    if (!input.on && guard(e)) return { error: guard(e) };
     if (!input.on && admins.includes(e)) {
-      if (rank < R.owner) return { error: "forbidden" };
       await storage.put("admins", admins.filter((x) => x !== e));
     }
     let next = members.filter((x) => x !== e);
     if (input.on) next.push(e);
     if (next.length > MAX_MEMBERS) return { error: "too_many" };
     await storage.put("members", next);
+    const minfo = (await storage.get("minfo")) || {};
+    if (input.on && !minfo[e]) { minfo[e] = { at: now, via: "manual", by: who.email || "owner" }; await storage.put("minfo", minfo); }
+    if (!input.on) {
+      if (minfo[e]) { delete minfo[e]; await storage.put("minfo", minfo); }
+      const paused = (await storage.get("paused")) || [];
+      if (paused.includes(e)) await storage.put("paused", paused.filter((x) => x !== e));
+    }
     if (!!input.on !== members.includes(e)) await logRole(e, input.on ? "member+" : "member-");
     return { members: next, admins: (await storage.get("admins")) || [] };
   }
@@ -273,6 +383,7 @@ export async function hiyokoHandle(storage, action, input = {}, who = {}, now = 
     if (rank < R.owner) return { error: "forbidden" };
     const e = hiyokoEmail(input.email);
     if (!e) return { error: "bad_email" };
+    if (!input.on && guard(e)) return { error: guard(e) };
     let next = admins.filter((x) => x !== e);
     if (input.on) {
       if (!members.includes(e)) return { error: "not_member" };

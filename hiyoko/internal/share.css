@@ -1,0 +1,24 @@
+/* 社内資料の共有（2026-12-04）。色は style.css のトークンだけ */
+.sh-head{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.sh-head h1{margin-right:auto;min-width:0}
+.sh-bar{display:flex;gap:8px;flex-wrap:wrap}
+.sh-bar .gate-btn{min-height:40px;padding:8px 16px;cursor:pointer}
+.sh-btn{background:var(--hy-yellow,#FEE377)!important;border-color:var(--hy-yellow,#FEE377)!important;color:#3A2A12!important}
+.sh-dlg{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border:0;border-radius:20px;padding:0;background:var(--card);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.sh-dlg::backdrop{background:rgba(0,0,0,.4)}
+.sh-in{padding:20px}
+.sh-in h2{font-size:1.15rem;margin:0 0 14px;overflow-wrap:anywhere}
+.sh-in h3{font-size:.9rem;margin:18px 0 8px;color:var(--muted);font-weight:600}
+.sh-in select{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;min-width:0}
+.sh-add{display:flex;gap:8px;flex-wrap:wrap}
+.sh-who{flex:1 1 200px}
+.sh-list{display:grid;gap:4px}
+.sh-p,.sh-gen{display:flex;align-items:center;gap:10px;padding:6px 0}
+.sh-av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--hy-yellow,#FEE377);color:#3A2A12;font-weight:700}
+.sh-gi{background:var(--line)}
+.sh-pt{flex:1;min-width:0}
+.sh-pt b,.sh-pt small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-pt small{color:var(--muted);font-size:.78rem}
+.sh-fix{color:var(--muted);font-size:.85rem;padding:0 8px;white-space:nowrap}
+.sh-gen select{flex:1}
+.sh-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:20px}
