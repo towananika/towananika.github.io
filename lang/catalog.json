@@ -889,10 +889,10 @@
      "level": "B2",
      "status": "open",
      "outcomes": [
-      "Retell a classic short story and explain its twist",
-      "Explain how Sherlock Holmes reasons",
+      "Retell classic short stories and explain their twists",
+      "Explain how characters in famous novels think",
       "Explain key ideas from popular nonfiction books",
-      "Judge a famous study and what later studies found",
+      "Judge famous studies and scientific explanations",
       "Know the key words"
      ],
      "lessons": [
@@ -901,7 +901,15 @@
       "The Monkey’s Paw",
       "Fast and slow thinking",
       "The psychology of money",
-      "The marshmallow test, revisited"
+      "The marshmallow test, revisited",
+      "The Tell-Tale Heart",
+      "Rip Van Winkle",
+      "Pride and Prejudice",
+      "How Frankenstein was born",
+      "Tiny habits, big results",
+      "Range: why generalists win",
+      "Why is the sky blue?",
+      "The Dunning–Kruger effect, questioned"
      ],
      "grading": {
       "weeklyQuizzes": 40,
@@ -1830,7 +1838,7 @@
  "counts": {
   "courses": 74,
   "open": 60,
-  "lessons": 208
+  "lessons": 216
  },
  "note": "Course names, outcomes and lesson titles only. Questions and answers are not published, so that tests stay fair."
 }
