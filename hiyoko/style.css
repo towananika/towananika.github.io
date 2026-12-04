@@ -864,7 +864,7 @@ body:not(.ch-x):not(.ch-ig) main h2{border-left-color:var(--hy-beak)}
 .hy-sub a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:var(--r-pill);border:2px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font:700 .95rem var(--f-head);white-space:nowrap}
 .hy-sub a:hover{border-color:var(--hy-beak)}
 .hy-sub a[aria-current="page"]{background:var(--hy-yellow);border-color:var(--hy-yellow);color:#3A2A12}
-@media (max-width:720px){.hy-sub>div{padding:8px 16px}.hy-sub a{min-height:44px;padding:0 14px;font-size:.92rem}}
+@media (max-width:720px){.hy-sub>div{padding:8px 16px;gap:6px}.hy-sub a{flex:1 1 0;justify-content:center;min-width:0;min-height:44px;padding:0 6px;font-size:.86rem}}
 /* header logo (2026-11-27): 🐣 HIYOKO = home link, small 非公式 badge; no Towananika */
 html .hy-path>a.hy-logo{display:inline-flex!important;align-items:center;gap:6px;color:var(--ink);text-decoration:none;font:800 1.2rem/1 var(--f-head);letter-spacing:.04em}
 html .hy-path>a.hy-logo:hover{color:var(--hy-ink)}

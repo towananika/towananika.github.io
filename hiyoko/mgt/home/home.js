@@ -8,6 +8,8 @@
   var gate = document.getElementById('gate'), box = document.getElementById('hm'), done = '';
   var DAY = 86400000, URGENT = { complaint: 1, buy: 1, price: 1, question: 1, appq: 1, who: 1 };  // cm.js の PRI=1 と同じ
   var REELS_WEEK = 7, GOAL = 30000;  // 目標：IGリール週7本（ヘジョン）、2029/1/1 に X+IG 3万人
+  var NS = 80;  // 北極星：X+IG の週の新規フォロー（今期の目標 80人/週。mgt.json の OKR と同じ）
+  var SEND = /send (this|it|to)|share (this|it|with)|tag (a|your)/i;  // 「送ってね」系のキャプション（12/1〜のテスト）
   function msg(t) { gate.hidden = false; box.hidden = true; gate.innerHTML = '<p class="gate-msg">' + t + '</p>'; }
   function n(v) { return Number(v || 0).toLocaleString('ja-JP'); }
   function ago(ms) { var h = Math.floor(ms / 3600000); return h >= 24 ? Math.floor(h / 24) + '日' : h >= 1 ? h + '時間' : '1時間以内'; }
@@ -16,7 +18,41 @@
       .then(function (r) { return r.json(); }).catch(function () { return { error: 'net' }; });
   }
 
-  function build(me, ig, cm, ls) {
+  function md(t) { var d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate(); }
+  // 📊 先週の成績表（2026-12-04）：北極星（週の新規フォロー）と、次に作るもの。数字→次の一手 を1か所で
+  function score(ig, xw, now) {
+    var out = [], st = [], tot = 0, next = [];
+    var xl = xw && xw.x && xw.x[xw.x.length - 1];
+    if (xl) {
+      var xn = (xl.follows || 0) - (xl.unfollows || 0); tot += xn;
+      st.push({ label: 'X（' + md(xl.week) + '〜' + (xl.days < 7 ? '・' + xl.days + '日分' : '') + '）', value: xn, unit: '人' });
+      var xt = (xl.top || [])[0];
+      if (xt && /^https:\/\/x\.com\//.test(xt.u || '')) next.push({ icon: '🐦', title: 'Xの当たりの続き（スハ）', href: xt.u,
+        text: md(xt.date) + '「' + String(xt.t).slice(0, 28) + '…」表示 ' + n(xt.imp) + '・いいね ' + n(xt.likes) + '。同じ話題・同じ形で続きを' });
+      if (now - Date.parse(xl.week) > 14 * DAY) next.push({ icon: '📥', title: 'Xの数字が古い', tone: 'warn', text: md(xl.week) + 'の週までです。X Analytics の書き出しCSVで更新してください' });
+    }
+    if (ig && !ig.error) {
+      var ks = Object.keys(ig.days || {}).sort().slice(-7), ign = 0, got = 0;
+      ks.forEach(function (k) { var d = ig.days[k]; if (d && typeof d.follows === 'number') { ign += d.follows; got++; } });
+      if (got) { tot += ign; st.push({ label: 'Instagram（直近' + got + '日）', value: ign, unit: '人' }); }
+      // 「送ってね」テスト：直近21日・リーチ100以上の投稿で、シェア率をくらべる
+      var ps = (ig.posts || []).filter(function (p) { return now - Date.parse(p.at) <= 21 * DAY && p.reach >= 100; });
+      var a = ps.filter(function (p) { return SEND.test(p.text || ''); }), b = ps.filter(function (p) { return !SEND.test(p.text || ''); });
+      var rate = function (l) { var r = 0, s = 0; l.forEach(function (p) { r += p.reach; s += p.shares || 0; }); return r ? s / r * 100 : 0; };
+      if (a.length >= 2 && b.length >= 2) {
+        var ra = rate(a), rb = rate(b), win = ra > rb * 1.2;
+        next.push({ icon: '🧪', title: '「送ってね」テスト：' + (win ? '効いています' : ra < rb * 0.8 ? '逆効果かも' : 'まだ差がない'), tone: win ? 'good' : '',
+          text: 'シェア率 あり ' + ra.toFixed(1) + '%（' + a.length + '本）／なし ' + rb.toFixed(1) + '%（' + b.length + '本）。' + (win ? 'キャプションに続けて入れる' : '入れる・入れないを半々で続ける') });
+      } else next.push({ icon: '🧪', title: '「送ってね」テスト：まだ数が足りない', text: '「send this to …」ありの投稿 ' + a.length + '本（2本以上でくらべます）' });
+    }
+    if (!st.length) return out;
+    st.push({ label: '合計（目標 ' + NS + '人/週）', value: tot, unit: '人', note: tot >= NS ? '▲ 目標に届いた' : 'あと ' + (NS - tot) + '人' });
+    out.push({ type: 'stats', heading: '📊 先週の成績表（新規フォロー）', items: st });
+    if (next.length) out.push({ type: 'cards', heading: '➡️ 次の一手', items: next });
+    return out;
+  }
+
+  function build(me, ig, cm, ls, xw) {
     var admin = me.rank >= 3, now = Date.now(), blocks = [];
     // ① 返信（ジソン）— 一番時間に追われる仕事なので一番上
     var post = [];
@@ -51,6 +87,10 @@
     var mi = blocks.indexOf(null), mk = { type: 'cards', heading: '🎨 制作（スハ・ヘジョン）', items: make };
     if (mi >= 0) blocks.splice(mi, 1, mk, prog); else blocks.push(mk);
 
+    // 成績表：月曜（数字の見直し日）は一番上、ほかの日は制作のあと
+    var sc = score(ig, xw, now);
+    if (new Date(now).getDay() === 1) blocks = sc.concat(blocks); else blocks = blocks.concat(sc);
+
     // ③ 管理者だけ：チームの準備と目標
     if (admin) {
       var adm = [];
@@ -76,8 +116,9 @@
         var rank = typeof me.rank === 'number' ? me.rank : me.owner ? 4 : me.member ? 2 : 0;
         me.rank = rank;
         if (rank < 2) { msg(u.email + ' はまだ関係者に入っていません。管理者に追加してもらってください。'); return; }
-        return Promise.all([call(tk, 'ig_data'), rank >= 3 ? call(tk, 'cm_list') : null, rank >= 3 ? call(tk, 'list') : null]).then(function (r) {
-          window.HyKit.render(box, build(me, r[0], r[1], r[2]));
+        return Promise.all([call(tk, 'ig_data'), rank >= 3 ? call(tk, 'cm_list') : null, rank >= 3 ? call(tk, 'list') : null,
+          fetch('../../analysis/week.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })]).then(function (r) {
+          window.HyKit.render(box, build(me, r[0], r[1], r[2], r[3]));
           gate.hidden = true; box.hidden = false;
         });
       });
