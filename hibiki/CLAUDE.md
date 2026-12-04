@@ -32,7 +32,7 @@
 - 愛と関係 `love`：`relations/`（🔒気持ちの記録 `private/feelings.json`）・`sns/`
 - 自分 `self`：`me/` → `me/quest/`・`about/`・`grow/`・`ask/`・`dreams/`（`hibiki-dreams-v1`、🔒夢の暮らし `private/dream-life.json`）・`timeline/`（`private/timeline.json`）
 - 学ぶ `learn`：`study/`（科目えらび → `digital.html` `view.html?n=…` `islm.html` `ch7.html` `growth.html` `words.html` `language/` `language/pictures.html`）・`license/`・`bible/`・`agi/`
-- 道具 `tools`：`youtube/`（Reader）・`money/yen.html`・`stopwatch/`・`../tool/`・`../remitech/owner/posts/`（投稿管理）・`../remitech/owner/board/`（予約管理）（オーナーページはリミテクの下 `remitech/owner/`。2026-12-04）
+- 道具 `tools`：`youtube/`（Reader）・`money/yen.html`・`stopwatch/`・`../tool/`・`../remitech/`（REMITECH：ひびきの会社。響の下に置く＝入口の道具から入る。URLは /remitech/ のまま。プロジェクトの並びは HIYOKO・NACHA・REEL・YUYU・RET、2026-12-04）・`../remitech/owner/posts/`（投稿管理）・`../remitech/owner/board/`（予約管理）（オーナーページはリミテクの下 `remitech/owner/`。2026-12-04）
 - メニューに出さないもの：`sync/`（ログイン）・`game/charge.html`・転送だけのページ（`wishes/` `growth/` `instagram/` `sleep-dreams/` `money/taurus.html` `money/lexus-350e.html`）
 年齢は `hibiki-life-age` を各ページで共有する。
 
