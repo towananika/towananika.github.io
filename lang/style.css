@@ -417,6 +417,12 @@ details.level.rec { border-color: var(--lamp); }
 .ipy { font-size: 20px; color: var(--muted); margin: 0; }
 .idef { font-size: 19px; margin: 6px 0 0; max-width: 32ch; }
 .iex { font-size: 17px; color: var(--muted); font-style: italic; margin: 4px 0 0; max-width: 34ch; }
+.ipa { font-size: 18px; color: var(--muted); margin: 0; font-family: "Charis SIL", "Doulos SIL", "Gentium Plus", "Noto Sans", "Lucida Sans Unicode", sans-serif; }
+.iexs { list-style: none; margin: 8px 0 0; padding: 0; max-width: 34ch; text-align: left; display: flex; flex-direction: column; gap: 4px; }
+.iexs li { font-size: 17px; padding-left: 14px; position: relative; }
+.iexs li::before { content: "•"; position: absolute; left: 0; color: var(--muted); }
+.iexs b { font-weight: 700; }
+.iety { font-size: 15px; color: var(--muted); margin: 8px 0 0; max-width: 34ch; text-align: left; }
 .ibad { font-size: 16px; color: var(--muted); margin: 4px 0 0; }
 .ibad s { color: var(--ng); }
 
