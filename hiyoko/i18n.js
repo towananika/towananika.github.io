@@ -137,7 +137,10 @@ function apply(lang){
 }
 function sw(){
   /* 2026-11-27: language pill "🌐 日本語 ▾" + dropdown list with ✓ on the current one */
-  var w=document.querySelector('.hy-set'), fresh=!w; if(fresh){w=document.createElement('div'); w.className='hy-set';}
+  /* 2026-12-04 user: 言語はプロフィールボタンの中へ。account.js があるページでは、そちらのメニューに出す（ボタンはここでは作らない） */
+  window.HyLang={list:L,label:LBL,sub:SUB,cur:function(){return cur;},set:function(l){try{localStorage.setItem('hiyoko-lang',l);}catch(e){} apply(l);}};
+  var host=!!document.querySelector('script[src*="account.js"]');
+  var w=document.querySelector('.hy-set'), fresh=!w&&!host; if(fresh){w=document.createElement('div'); w.className='hy-set';}
   var dt=document.createElement('details'), su=document.createElement('summary');
   dt.className='hy-lang'; su.setAttribute('aria-label','言語 / Language');
   su.innerHTML='<svg class="hy-set-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><span class="hy-lang-n">日本語</span><span class="hy-lang-v" aria-hidden="true">▾</span>';
@@ -146,10 +149,11 @@ function sw(){
   L.forEach(function(l){var b=document.createElement('button');b.type='button';b.setAttribute('role','menuitemradio');b.setAttribute('data-l',l);b.setAttribute('lang',l);
     b.innerHTML='<span>'+LBL[l]+'<small>'+SUB[l]+'</small></span>';
     b.addEventListener('click',function(){try{localStorage.setItem('hiyoko-lang',l);}catch(e){} apply(l); dt.open=false; su.focus();});d.appendChild(b);});
-  dt.appendChild(d); w.appendChild(dt);
+  dt.appendChild(d); if(!host){ w.appendChild(dt);
   document.addEventListener('click',function(e){ if(dt.open&&!dt.contains(e.target))dt.open=false; });
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&dt.open){dt.open=false;su.focus();} });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&dt.open){dt.open=false;su.focus();} }); }
   if(fresh){var m=document.querySelector('main')||document.body; m.insertBefore(w,m.firstChild);}
+  if(host)document.dispatchEvent(new Event('hy-lang-ready'));
   var st=document.createElement('style');
   st.textContent='.hy-set{display:flex;justify-content:flex-end;margin:0 0 8px;position:relative;z-index:30}.hy-lang{position:relative}'+
    '.hy-set summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--muted);font-size:.82rem;font-weight:700;cursor:pointer}.hy-set summary::-webkit-details-marker{display:none}'+
@@ -158,10 +162,10 @@ function sw(){
    '.hy-lang>summary::-webkit-details-marker{display:none}.hy-lang>summary:hover,.hy-lang[open]>summary{border-color:var(--hy-beak,#F09000)}'+
    '.hy-lang .hy-set-ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;flex:none}.hy-lang-v{font-size:.7rem;color:var(--muted)}'+
    '.hy-lang .hy-set-p{position:absolute;right:0;top:calc(100% + 6px);min-width:160px;display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(58,42,18,.15);padding:6px}'+
-   '.hy-lang .lang-sw button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;min-height:44px;background:none;border:0;border-radius:10px;padding:6px 10px;font:700 .9rem var(--f-head,inherit);color:var(--ink);cursor:pointer;text-align:left}'+
-   '.hy-lang .lang-sw button small{display:block;font-weight:400;font-size:.68rem;color:var(--muted);line-height:1.3}'+
-   '.hy-lang .lang-sw button:hover,.hy-lang .lang-sw button[aria-checked="true"]{background:var(--hy-soft,#FEF3C4)}'+
-   '.hy-lang .lang-sw button[aria-checked="true"]::after{content:"✓";color:var(--hy-beak,#F09000);font-weight:800}';
+   '.hy-lang .lang-sw button,.hy-acct .lang-sw button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;min-height:44px;background:none;border:0;border-radius:10px;padding:6px 10px;font:700 .9rem var(--f-head,inherit);color:var(--ink);cursor:pointer;text-align:left}'+
+   '.hy-lang .lang-sw button small,.hy-acct .lang-sw button small{display:block;font-weight:400;font-size:.68rem;color:var(--muted);line-height:1.3}'+
+   '.hy-lang .lang-sw button:hover,.hy-lang .lang-sw button[aria-checked="true"],.hy-acct .lang-sw button:hover,.hy-acct .lang-sw button[aria-checked="true"]{background:var(--hy-soft,#FEF3C4)}'+
+   '.hy-lang .lang-sw button[aria-checked="true"]::after,.hy-acct .lang-sw button[aria-checked="true"]::after{content:"✓";color:var(--hy-beak,#F09000);font-weight:800}';
   document.head.appendChild(st);
 }
 function init(){
