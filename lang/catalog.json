@@ -863,16 +863,27 @@
      "level": "B2",
      "status": "open",
      "outcomes": [
-      "Use the words for renting a home",
-      "Use the words for banks and credit",
-      "Ask a landlord to fix a problem politely and clearly",
-      "Explain how a credit score works"
+      "Use the words for renting, banks and credit",
+      "Handle a home problem and set up daily services",
+      "Explain how money systems work: credit, insurance and taxes",
+      "Stay safe and get care: driving, emergencies and shopping",
+      "Explain American customs at work and in daily life"
      ],
      "lessons": [
       "Renting a home",
       "Banks and credit",
       "Calling about a broken heater",
-      "What is a credit score?"
+      "What is a credit score?",
+      "How health insurance works",
+      "Filing your taxes",
+      "Driving rules to know",
+      "Emergency or urgent care?",
+      "Shopping at the supermarket",
+      "The rules of small talk",
+      "Holidays through the year",
+      "Work culture in the US",
+      "Mail and packages",
+      "Phones, power and internet"
      ],
      "grading": {
       "weeklyQuizzes": 40,
@@ -1876,7 +1887,7 @@
  "counts": {
   "courses": 74,
   "open": 60,
-  "lessons": 247
+  "lessons": 257
  },
  "note": "Course names, outcomes and lesson titles only. Questions and answers are not published, so that tests stay fair."
 }
