@@ -155,8 +155,7 @@
     return {
       income: [{ id: uid(), name: "給料（手取り）", amt: 0 }],
       expense: [
-        { id: uid(), name: "住まい（家賃・返済・管理費）", amt: 0, kind: "fixed" },
-        { id: uid(), name: "光熱費（電気・ガス・水道）", amt: 0, kind: "var" },
+        { id: uid(), name: "住まい（家賃・管理費・光熱費）", amt: 0, kind: "fixed" },
         { id: uid(), name: "通信費（携帯・ネット）", amt: 0, kind: "fixed" },
         { id: uid(), name: "食費", amt: 0, kind: "var" },
         { id: uid(), name: "日用品", amt: 0, kind: "var" },
@@ -172,18 +171,27 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   var S = load(), editing = null, memoOpen = null; // editing: {type:'income'|'expense', id|null}; memoOpen: 開いているメモの項目id
 
-  // 2026年10月の管理費明細を一度だけ家計に追加
-  var managementId = "housing-management-2026-10";
-  if (!S.expense.some(function (x) { return x.id === managementId; })) {
-    S.expense.push({
-      id: managementId,
-      name: "住居管理費（10月）",
-      amt: 92080,
-      kind: "fixed",
-      memo: "10月納付額：92,080ウォン。内訳：警備費 50,660、清掃費 23,810、一般管理費 15,920、世帯電気料 15,660、共用電気料 6,240、代行費 5,440、世帯水道料 4,500、修繕積立金 3,770、修繕維持費 3,630、TV受信料 2,500、火災保険料 520、加算金 -40,570ウォン。"
-    });
+  // 住まい（住居費）を1つにまとめる（本人 2026-12-04）：内訳に 家賃・管理費（目安10万）・光熱費・ローン利息。
+  // 以前の「住居管理費（10月）」（実際の請求 92,080）と、別の行だった「光熱費」はここへ入れる。一度だけ。
+  (function () {
+    var MK = "hibiki-budget-house-v1";
+    try { if (localStorage.getItem(MK)) return; } catch (e) { return; }
+    var OCT = "housing-management-2026-10", note = "管理費は目安10万で数える。実際の請求：2026年10月分 92,080ウォン（電気・水道の一部も管理費に入る）。";
+    var house = S.expense.filter(function (x) { return x.id !== OCT && /住/.test(x.name); })[0];
+    if (!house) { house = { id: uid(), name: "住まい（家賃・管理費・光熱費）", amt: 0, kind: "fixed" }; S.expense.unshift(house); }
+    var parts = Array.isArray(house.parts) && house.parts.length ? house.parts : (+house.amt > 0 ? [{ name: +house.amt === 100000 ? "管理費" : "これまでの額", amt: +house.amt }] : []);
+    if (!parts.some(function (q) { return /管理費/.test(q.name); })) parts.push({ name: "管理費", amt: 100000 });
+    parts.forEach(function (q) { if (/管理費/.test(q.name)) q.amt = 100000; });
+    var util = S.expense.filter(function (x) { return x !== house && /光熱/.test(x.name); });
+    var ua = util.reduce(function (t, x) { return t + (+x.amt || 0); }, 0);
+    if (!parts.some(function (q) { return /光熱/.test(q.name); })) parts.push({ name: "光熱費（ガスなど）", amt: ua });
+    S.expense = S.expense.filter(function (x) { return x.id !== OCT && util.indexOf(x) < 0; });
+    house.parts = parts; house.amt = parts.reduce(function (t, q) { return t + (+q.amt || 0); }, 0);
+    house.name = "住まい（家賃・管理費・光熱費）";
+    if ((house.memo || "").indexOf("92,080") < 0) house.memo = (house.memo ? house.memo + "\n" : "") + note;
     save();
-  }
+    try { localStorage.setItem(MK, "1"); } catch (e) {}
+  })();
   var PLAN_KEY = "hibiki-budget-plan-v1", planned = null;
   try {
     var plan = JSON.parse(localStorage.getItem(PLAN_KEY));
@@ -217,7 +225,7 @@
   }
   function won(n) { return "₩" + Math.round(n).toLocaleString("ja-JP"); }
   function man(n) { return n >= 10000 ? "（約" + (Math.round(n / 1000) / 10).toLocaleString("ja-JP") + "万ウォン）" : ""; }
-  var GUIDE = [["住", 20, 30], ["光熱", 3, 6], ["通信", 2, 4], ["食", 15, 20], ["日用", 2, 4], ["交通", 3, 8], ["保険", 3, 8]];
+  var GUIDE = [["住", 23, 36], ["通信", 2, 4], ["食", 15, 20], ["日用", 2, 4], ["交通", 3, 8], ["保険", 3, 8]];
   function guideOf(name) { return GUIDE.find(function (g) { return name.indexOf(g[0]) === 0 || (g[0].length > 1 && name.indexOf(g[0]) >= 0); }); }
   function sum(a) { return a.reduce(function (t, x) { return t + (+x.amt || 0); }, 0); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -236,9 +244,8 @@
   // 普通に暮らすための目安（月・ウォン）。手取り月240万・ソウルの一人暮らしを前提にした見立て。
   // 下限より少ないのは「節約しすぎ」のサイン、上限より多いのは見直しの目安。
   var NEED = [
-    { g: "住まい", n: "住まい（家賃・返済・管理費）", lo: 400000, hi: 450000, re: /住/ },
+    { g: "住まい", n: "住まい（家賃・返済・管理費・光熱費）", lo: 450000, hi: 550000, re: /住/ },
     { g: "生活費", n: "食費（会社の食費支援は別に数える）", lo: 300000, hi: 500000, re: /食/ },
-    { g: "生活費", n: "光熱費（電気・ガス・水道）", lo: 50000, hi: 100000, re: /光熱/ },
     { g: "生活費", n: "通信費（携帯・ネット）", lo: 30000, hi: 50000, re: /通信/ },
     { g: "生活費", n: "日用品", lo: 30000, hi: 50000, re: /日用/ },
     { g: "生活費", n: "交通費（スクーター：電気・点検の積立）", lo: 20000, hi: 40000, re: /交通/ },
@@ -294,7 +301,7 @@
     add.onclick = function () {
       if (!fields.length && Number(amount.value) > 0) append({ name:"現在の合計", amt:Number(amount.value) });
       else {
-        var names = /住/.test(category.n) ? ["家賃", "管理費", "ローン利息"] : [];
+        var names = /住/.test(category.n) ? ["家賃", "管理費", "光熱費", "ローン利息"] : [];
         append({ name:names[fields.length] || "", amt:0 });
       }
       fields[fields.length - 1].name.focus();
