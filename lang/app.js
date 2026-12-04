@@ -38,7 +38,9 @@
   // 画面の文字：言語を選んだあとはその言語で（ui.js）。海図（言語えらび）と「日本語で表示」の時だけ日本語
   const UI = window.LANG_UI || {};
   // 表示言語の切りかえはなし：英語を学ぶなら画面も英語だけ。そのかわり短く、やさしい言葉で（2026-12-02 ひびき）
-  const uiLang = () => { if (view === 'chart') return 'ja'; const pk = (window.LANG_PACKS || {})[S.lang]; return (pk && pk.ui) || 'ja'; };
+  // 言語の学科（英語など）は学ぶ言語ですべて。それ以外の学科（教養）は Language の設定（S.clang）で（2026-12-04 ひびき）
+  const langDept = pk => !(pk && pk.content);
+  const uiLang = () => { if (view === 'chart') return 'ja'; const pk = (window.LANG_PACKS || {})[S.lang]; if (pk && !langDept(pk) && S.clang === 'ja') return 'ja'; return (pk && pk.ui) || 'ja'; };
   function t(s, ...a) { const d = UI[uiLang()]; let r = (d && d[s]) || s; a.forEach((v, i) => { r = r.split('{' + i + '}').join(v); }); return r; }
   const nm = (x, f = 'title') => (uiLang() !== 'ja' && x[f + 'T']) || x[f];
   const pname = p => (uiLang() !== 'ja' && p.self) || p.name;
@@ -248,10 +250,10 @@
   const pack = () => PACKS[S.lang];
   // 英語学科は英語だけ：翻訳（日本語）を問題にもヒントにも答えにも出さない（2026-12-02 ひびき「翻訳問題は完全にだめ」）
   const enOnly = () => isUni(pack());
-  /* 授業の言語（2026-12-04 ひびき「言語以外の科目は多数の言語で提供する。基本は英語」「日本語と英語のみ」「プロフィールに言語設定を追加すればいいよ」）：
+  /* 言語選択（名前は「Language」。2026-12-04 ひびき「授業の言語ではなく、言語選択である」。2026-12-04 ひびき「言語以外の科目は多数の言語で提供する。基本は英語」「日本語と英語のみ」「プロフィールに言語設定を追加すればいいよ」）：
      言語以外の科目（いまは教養）の本文と問いを日本語でも。設定はマイページだけ（S.clang：'en' ふつう／'ja'）。画面の文字は英語のまま。
      訳は data/la-ja.js（window.LA_JA[島] = { x: 本文, q: [[問い, 答え, [ちがう3つ]], …] }）。訳がない島は英語 */
-  const jaU = id => S.clang === 'ja' && (window.LA_JA || {})[id];
+  const jaU = id => S.clang === 'ja' && !langDept((window.LANG_PACKS || {})[S.lang]) && (window.LA_JA || {})[id];
   const disp = (p, s) => p.sep === '' ? s.replace(/ /g, '') : s;   // 中国語の文はスペースを消して見せる
   function itemsOf(p) {
     if (p._items) return p._items;
@@ -1181,7 +1183,7 @@
       return `<button class="regc ${st ? 'on-' + st : ''} ${lk ? 'lk' : ''}" data-id="${esc(id)}" aria-pressed="${st ? 'true' : 'false'}">
         <span class="rbox" aria-hidden="true">${lk ? '🔒' : st ? '✓' : ''}</span>
         <span class="rs"><span class="code">${esc(x.code)}</span> <b>${esc(nm(x.sj))}</b>
-          <span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${x.sj.xl ? `<span class="tag">${t('Liberal Arts')}</span>` : catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}<span class="tag cefr">${esc(x.lv)}</span>${(x.sj.units || []).length && x.sj.units.every(u => (window.LA_JA || {})[u.id]) ? '<span class="tag">EN · 日本語</span>' : ''}${sjState(p, x.sj) === 'F' ? '<span class="tag f">F</span>' : ''}${st === 'au' ? `<span class="tag">${t('単位外')}</span>` : ''}</span></span>
+          <span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${x.sj.xl ? `<span class="tag">${t('Liberal Arts')}</span>` : catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}<span class="tag cefr">${esc(x.lv)}</span>${!langDept(p) && (x.sj.units || []).length && x.sj.units.every(u => (window.LA_JA || {})[u.id]) ? '<span class="tag">EN · 日本語</span>' : ''}${sjState(p, x.sj) === 'F' ? '<span class="tag f">F</span>' : ''}${st === 'au' ? `<span class="tag">${t('単位外')}</span>` : ''}</span></span>
         <span class="cr">${t('{0} 単位', x.sj.credits)}</span></button>`;
     };
     const planHtml = () => {
@@ -2378,6 +2380,9 @@
     const us = (r.terms[r.term] || []).flatMap(id => infoOf(p, id).sj.units);
     return us.length && us.filter(u => passed(p.id, u)).length / us.length + 0.25 < tw.w / 15;
   }
+  // 次の授業の「つかみ」：好奇心があると覚えやすい（Gruber et al. 2014）。授業の hook、なければ本文の最初の問いかけ
+  const WHENS = ['Morning', 'Lunch', 'Evening', 'Night'];
+  const hookOf = u => { if (!u || uiLang() === 'ja') return ''; if (u.hook) return u.hook; const m = typeof u.text === 'string' && u.text.match(/^[^.!?]{8,140}\?/); return m ? m[0] : ''; };
   function campusHome(p, unitCard, nu, rv) {
     const r0 = regOf(p), tt0 = timetable(p, r0), todayIds = tt0[new Date().getDay()] || [];
     for (const id of todayIds) { const u = infoOf(p, id).sj.units.find(u => unitOpen(u) && !passed(p.id, u)); if (u) { nu = u; break; } }   // 今日の科目を先に
@@ -2408,6 +2413,11 @@
       : act[0] === 'rv' ? ['hi', t('A few words want to see you again.')]
       : todayPlan ? ['hi', t("It's a class day. Just one short class?")]
       : ['hi', dayPick([t('Small steps, every day.'), t("Let's learn one thing today."), t('Ready when you are.')])];
+    // 「いつやるか」を先に決める（実行意図。決めた人は実行しやすい：Gollwitzer & Sheeran 2006）。決まった時刻の予定がある人には出さない
+    const when = S.when && S.when.d === today() ? S.when.w : '';
+    const whenHtml = studied || light || ['reg', 'xfer', 'final'].includes(act[0]) || (r.plan && r.plan.fixed && r.plan.time) ? ''
+      : when ? `<p class="whenl small">📌 ${t('Today, {0}: one class.', t(when))} <button class="link" id="whenX">${t('change')}</button></p>`
+      : `<div class="whenq"><span class="small">${t('When will you study today?')}</span>${WHENS.map(w => `<button class="whenb" data-when="${w}">${t(w)}</button>`).join('')}</div>`;
     const items = light ? [
       ['rv', t('復習を1回'), studied && (studied.r || studied.u) ? '✓ ' + t('今日') : rv.length ? t('{0}問', Math.min(rv.length, ROUND)) : t('なし'), !!(studied && (studied.r || studied.u)), !rv.length && !nu]
     ] : [
@@ -2444,9 +2454,10 @@
         ${S.liveNote ? `<div class="inote soft"><p>${t('前のテストは、終わる前にページが閉じられたので、1回受けたと数えました（答えていない問いはまちがい）。')}</p></div>` : ''}
         ${suspended(p) ? `<div class="inote"><p><b>${t('謹慎中')}</b> · ${today() >= integ(p).susp ? t('謹慎の期間は終わりました。回復相談を終えると、授業とテストにもどれます。') : t('{0} まで、授業とテストは受けられません。復習はできます。', esc(dShort(integ(p).susp)))}</p>${recBtn(p)}</div>` : needRec(p) ? `<div class="inote soft"><p>${t('回復相談が受けられます。約10分、あなたのための時間です。')}</p>${recBtn(p)}</div>` : ''}
         ${buddy(...homeLine)}
-        ${welcomeCard(p, r)}
         <button class="nextc" id="go"><span class="k">${act[0] === 'unit' ? t('次の授業') : act[0] === 'rv' ? t('今日はこれ') : t('次にやること')}</span>
-          <span class="nt">▶ ${esc(act[1])}</span>${act[2] ? `<span class="small">${esc(act[2])}</span>` : ''}${th && act[0] === 'unit' && !light ? `<span class="small thl">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))} · ${th.k} / ${th.n}</span>` : ''}</button>
+          <span class="nt">▶ ${esc(act[1])}</span>${act[2] ? `<span class="small">${esc(act[2])}${act[0] === 'unit' ? ' · ' + t('about {0} min', 5) : ''}</span>` : ''}${act[0] === 'unit' && hookOf(nu) ? `<span class="hook">💡 ${esc(hookOf(nu))}</span>` : ''}${th && act[0] === 'unit' && !light ? `<span class="small thl">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))} · ${th.k} / ${th.n}</span>` : ''}</button>
+        ${whenHtml}
+        ${welcomeCard(p, r)}
         ${th && !light && SHOW_MORE ? `<div class="themec"><p class="k">${t('いまのテーマ')} · ${th.k} / ${th.n}</p><p class="tn">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))}</p>
           <div class="tus">${th.us.map(u => `<button class="tu ${passed(p.id, u) ? 'ok' : ''}" data-tu="${esc(u.id)}" ${unitOpen(u) ? '' : 'disabled'}><span aria-hidden="true">${passed(p.id, u) ? '✓' : esc(u.icon || '•')}</span> ${esc(nm(u))}</button>`).join('')}</div></div>` : ''}
         <div class="week">
@@ -2478,6 +2489,8 @@
     app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => run(b.dataset.w));
     app.querySelectorAll('[data-tu]').forEach(b => b.onclick = () => startUnit(b.dataset.tu));
     if ($('setPlan')) $('setPlan').onclick = () => myPage('week');
+    app.querySelectorAll('[data-when]').forEach(b => b.onclick = () => { S.when = { d: today(), w: b.dataset.when }; save(); home(); });
+    if ($('whenX')) $('whenX').onclick = () => { S.when = null; save(); home(); };
     if ($('toSign')) $('toSign').onclick = letterScreen;
     if ($('toPlace')) $('toPlace').onclick = startPlace;
     const mb = $('menuB'), mn = $('menu');
@@ -3021,8 +3034,9 @@
         <div class="langsel">${[0, 1, 2].map(i => `<label class="fld"><span>${t(['第1', '第2', '第3'][i])}</span>${sel('lang' + i, langList, langs[i] || (i === 0 ? 'en' : ''))}</label>`).join('')}</div>
         ${isUni(pack() || {}) && !pack().noPlace ? `<button class="aptrow" id="toLab"><span>🧪</span><span><b>${t('Your language gift')}</b><span class="small">${S.apt ? esc([S.apt.style === 'ear' ? t('Listen first') : t('See first'), S.apt.goal === 'speak' ? t('Path: Speak') : t('Path: Read & listen')].join(' · ')) : t('Aptitude Lab · 8 min, optional')}</span></span><span aria-hidden="true">›</span></button>` : ''}
         ${isUni(pack() || {}) && regOf(pack()).term ? weekBox(pack(), open === 'week') : ''}
-        ${window.LA_JA && PACKS.la ? `<div class="clangb"><p class="small"><b>${t('Class language')}</b> · ${t('Liberal Arts classes (texts and questions). Language classes stay in English.')}</p>
-          <div class="chipsrow"><button class="fchip ${S.clang === 'ja' ? '' : 'on'}" data-clang="en">English</button><button class="fchip ${S.clang === 'ja' ? 'on' : ''}" data-clang="ja" lang="ja">日本語</button></div></div>` : ''}
+        ${window.LA_JA && PACKS.la ? `<div class="clangb"><p><b>${t('Language')}</b></p>
+          <div class="chipsrow"><button class="fchip ${S.clang === 'ja' ? '' : 'on'}" data-clang="en">English</button><button class="fchip ${S.clang === 'ja' ? 'on' : ''}" data-clang="ja" lang="ja">日本語</button></div>
+          <p class="small">${t('Used for Liberal Arts classes. Language classes stay in the language you study.')}</p></div>` : ''}
         ${acctHtml()}
         <details class="more"><summary>${t('もっとくわしく（任意）')}</summary>
           <p class="small">${t('入れなくても学習は何も変わりません。ログインしている時だけ記録といっしょに保存し、名前なしの数として、新しい学科や教材を決めるのに使います。')}</p>
