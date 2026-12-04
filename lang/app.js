@@ -1286,6 +1286,39 @@
     window.scrollTo(0, 0);
   }
   const catTag = sj => sj.cat ? `<span class="tag c-${sj.cat}">${t(CATS[sj.cat])}</span>` : '';
+  /* 休けい（2026-12-04 ひびき「間を空ける機能をつけたらどうだろう。設定はユーザーができる」）：
+     オンにした人だけ（ふつうはオフ）。決めた時間（25 分か 50 分）学んだら、授業の終わりに短い休けい（5 分）を すすめる。止めない・押しつけない。
+     短い休けいは疲れを減らし、集中をもどす（Albulescu ほか 2022 のメタ分析）。設定はマイページ（S.brk：off / 25-5 / 50-10） */
+  const BRKS = [['off', 0, 0], ['25', 25, 5], ['50', 50, 10]];
+  const brkOf = () => BRKS.find(b => b[0] === ((S.brk && S.brk.k) || 'off')) || BRKS[0];   // ふつうはオフ（ひびき「デフォルトとしてはオフ」）
+  function breakCard(t0) {
+    const [k, st, rs] = brkOf(), now = Date.now();
+    if (!S.bt || now - S.bt.last > rs * 60000 || now - S.bt.last > 30 * 60000) S.bt = { since: t0 || now, last: now }; else S.bt.last = now;
+    save();
+    if (k === 'off') return '';
+    const mins = Math.round((now - S.bt.since) / 60000);
+    if (mins < st) return '';
+    return `<div class="brkc" id="brkc"><p><b>☕ ${t('{0} minutes of study. Time for a {1}-minute break?', mins, rs)}</b></p>
+      <p class="small">${t('A short break helps you focus again. Stand up, drink water, look far away.')}</p>
+      <div class="brkb"><button class="go" id="brkGo">${t('Take a break')}</button><button class="link" id="brkNo">${t('Keep going')}</button></div></div>`;
+  }
+  function bindBrk() {
+    const g = document.getElementById('brkGo'), n = document.getElementById('brkNo');
+    if (n) n.onclick = () => { S.bt = { since: Date.now(), last: Date.now() }; save(); const c = document.getElementById('brkc'); if (c) c.remove(); };
+    if (g) g.onclick = breakScreen;
+  }
+  function breakScreen() {
+    clearInterval(timer); view = 'home'; focus(true);
+    const rs = brkOf()[2], end = Date.now() + rs * 60000;
+    app.innerHTML = `<section class="home brks"><p class="k">${t('Break')}</p><p class="brkt" id="brkT">${rs}:00</p>
+      <p class="small">${t('A short break helps you focus again. Stand up, drink water, look far away.')}</p>
+      <button class="go big" id="brkBack">${t('Back to study')}</button></section>`;
+    const done = () => { clearInterval(timer); S.bt = { since: Date.now(), last: Date.now() }; save(); home(); };
+    document.getElementById('brkBack').onclick = done;
+    timer = setInterval(() => { const left = Math.max(0, end - Date.now()), el = document.getElementById('brkT'); if (!el) return clearInterval(timer);
+      el.textContent = Math.floor(left / 60000) + ':' + String(Math.floor(left / 1000) % 60).padStart(2, '0');
+      if (!left) { clearInterval(timer); el.textContent = t('Break over'); try { sfx.good(1); } catch (e) {} S.bt = { since: Date.now(), last: Date.now() }; save(); } }, 500);
+  }
   // 成績表の「弱いところを復習」（2026-12-04 研究の調べ：成績を見るだけでは伸びない。見たらすぐ弱いところを練習）：
   // まちがえた回数が多く、まだ箱が低い語から
   const weakList = () => itemsOf(pack()).filter(it => { const st = S.items[it.k]; return st && st.w > 0 && st.box < 4 && !['c', 'e'].includes(it.kind); })
@@ -1926,6 +1959,7 @@
     if (R.mode === 'review') logAdd('r'); else if (R.mode === 'unit') logAdd(R.story ? 's' : 'u');
     if (R.mode === 'review') logAdd('kf'); else if (R.mode === 'unit') logAdd('k' + strandOf(R.unit));
     let star = 0;
+    const brkHtml = R.mode === 'place' ? '' : breakCard(R.t00);
     const p0 = pack(), semOf = u => curriculum(p0).find(l => l.subjects.some(sj => (sj.units || []).includes(u)));
     const semDone = l => !!l && l.subjects.every(sj => sj.soon || subjectDone(p0, sj));
     const sem = R.mode === 'test' ? R.level : R.mode === 'unit' ? semOf(R.unit) : null, wasDone = semDone(sem);
@@ -2043,6 +2077,7 @@
         ${perfect && SHOW_LV ? `<p class="note">${t('全部ともった！ ボーナス +20 XP')}</p>` : ''}
         ${uiLang() === 'ja' ? tipHtml() : ''}
         ${R.miss.length ? (mode === 'unit' ? `<details class="missd"><summary>${t('復習に入れたもの')} · ${R.miss.length}</summary><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul></details>` : `<h3>${t('復習に入れたもの')}</h3><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul>`) : ''}
+        ${brkHtml}
         ${mode === 'unit' ? `<div class="row one"><button class="go big" id="again">${star >= 2 ? (nextU ? '▶ ' + t('次の授業へ') : t('ホームへ')) : t('もう一回')}</button></div>
         <p class="hlink"><button class="link" id="home">${t('ホームへ')}</button></p>
         ${appealHtml()}` : `${appealHtml()}
@@ -2051,7 +2086,7 @@
           <button class="go" id="again">${mode === 'test' ? t('もう一回') : (reviewList().length ? t('つづけて復習') : t('ホームへ'))}</button>
         </div>`}
       </section>`;
-    document.getElementById('home').onclick = home; bindRec(); bindAppeal();
+    document.getElementById('home').onclick = home; bindRec(); bindAppeal(); bindBrk();
     const lvl = R.level;
     if (mode === 'place' && isUni(p0) && placed.re) { const a = document.getElementById('again'); if (placed.year > placed.was) { a.textContent = t('受講申請へ'); a.onclick = regScreen; } else { a.textContent = t('ホームへ'); a.onclick = home; } }
     else if (mode === 'place' && isUni(p0)) { const a = document.getElementById('again'); a.textContent = t('入学許可書を見る'); a.onclick = admitLetter; }
@@ -3059,6 +3094,9 @@
         ${window.LA_JA && PACKS.la ? `<div class="clangb"><p><b>${t('Language')}</b></p>
           <div class="chipsrow"><button class="fchip ${S.clang === 'ja' ? '' : 'on'}" data-clang="en">English</button><button class="fchip ${S.clang === 'ja' ? 'on' : ''}" data-clang="ja" lang="ja">日本語</button></div>
           <p class="small">${t('Used for Liberal Arts classes. Language classes stay in the language you study.')}</p></div>` : ''}
+        <div class="clangb"><p><b>${t('Breaks')}</b></p>
+          <div class="chipsrow">${BRKS.map(([k, st, rs]) => `<button class="fchip ${brkOf()[0] === k ? 'on' : ''}" data-brk="${k}">${k === 'off' ? t('Off') : t('{0} min study · {1} min break', st, rs)}</button>`).join('')}</div>
+          <p class="small">${t('After this much study, Towana suggests a short break at the end of a class.')}</p></div>
         ${acctHtml()}
         <details class="more"><summary>${t('もっとくわしく（任意）')}</summary>
           <p class="small">${t('入れなくても学習は何も変わりません。ログインしている時だけ記録といっしょに保存し、名前なしの数として、新しい学科や教材を決めるのに使います。')}</p>
@@ -3084,6 +3122,7 @@
     $('back').onclick = home;
     if ($('toLab')) $('toLab').onclick = () => S.apt ? aptProfile(myPage) : aptLab('mypage');
     bindWeek(pack());
+    app.querySelectorAll('[data-brk]').forEach(b => b.onclick = () => { S.brk = { k: b.dataset.brk }; save(); app.querySelectorAll('[data-brk]').forEach(x => x.classList.toggle('on', x === b)); });
     app.querySelectorAll('[data-clang]').forEach(b => b.onclick = () => { S.clang = b.dataset.clang === 'ja' ? 'ja' : 'en'; save(); app.querySelectorAll('[data-clang]').forEach(x => x.classList.toggle('on', x === b)); });
     if (open === 'week' && $('weekBox')) $('weekBox').scrollIntoView();
     $('myName').onchange = e => { setName(e.target.value.trim()); };
