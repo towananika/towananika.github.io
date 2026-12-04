@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>投稿予約ボード · Towananika</title>
+<meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="/remitech/owner/owner.css?v=2">
+<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+/* プロジェクトごとの投稿管理の入口。リミテクハブとは別のページ。
+   目の健康に優しく：真っ黒・真っ白を使わない、文字と地の差は読みやすい程度（約10:1）に抑える、彩度を下げる、
+   文字は16px・行間ゆったり、光る色や細い線を減らす。OS の明るさ設定（ライト・ダーク）に合わせる。各プロジェクトは自分の色（彩度を落として）で見分ける */
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.9 var(--f);letter-spacing:.02em;-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.logo{font-weight:700;letter-spacing:.08em;text-decoration:none;color:var(--text)}
+.who{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:10px;min-width:0}
+.who b{color:var(--text);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:14em}
+.who button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 12px;font:14px var(--f);cursor:pointer;transition:background .15s}
+.who button:hover{background:var(--line)}
+main{flex:1;padding-block:28px 56px}
+h1{margin:0 0 12px;font-size:1.7rem;line-height:1.4}
+.lead{margin:0 0 24px;color:var(--muted);font-size:15px}
+h2{margin:32px 0 12px;font-size:14px;letter-spacing:.1em;color:var(--muted)}
+.grid{display:grid;gap:16px}
+@media (min-width:720px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1040px){.grid{grid-template-columns:repeat(3,1fr)}}
+.proj{--cc:color-mix(in srgb,var(--c) 65%,var(--mix));display:grid;gap:12px;align-content:start;padding:18px;border:1px solid var(--line);border-left:5px solid var(--cc);border-radius:12px;background:var(--panel);scroll-margin-top:16px}
+.proj:target{box-shadow:0 0 0 2px var(--cc)}
+.proj h3{margin:0;font-size:18px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.badge{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.on{color:var(--text);border-color:var(--cc);background:color-mix(in srgb,var(--cc) 14%,transparent)}
+.sns{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.sns a{font-size:13px;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 12px;transition:color .15s,background .15s}
+.sns a:hover{color:var(--text);background:var(--panel2)}
+.stat{font-size:14px;color:var(--muted)}
+.stat .bar{display:block;height:6px;border-radius:3px;background:var(--panel2);margin-top:6px;overflow:hidden}
+.stat .bar i{display:block;height:100%;background:var(--cc)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);text-decoration:none;font:700 15px var(--f);transition:background .15s,filter .15s}
+.btn:hover{background:var(--line)}
+.btn.main{background:color-mix(in srgb,var(--cc,var(--link)) 80%,#222);border-color:transparent;color:var(--on)}
+.btn.main:hover{filter:brightness(1.08)}
+.btn[aria-disabled="true"]{opacity:.55;pointer-events:none}
+.gate{display:grid;gap:14px;max-width:440px;padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.gate p{margin:0}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 投稿予約ボード：縦がプロジェクト（その下にチャンネルの行）、横が日付 */
+/* 表はページの左端から（中央寄せの幅にしない）（2026-12-01 remitech指定） */
+main.wrap,header .wrap,footer .wrap{max-width:none}
+.out:empty{display:none}
+/* 押したあとの「予約完了」などは、下に少し出て消える小さな通知だけにする（2026-12-04 remitech：ずっと出ている必要はない） */
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,8px);background:var(--text);color:var(--bg);font-size:13px;padding:8px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.crumb{font-size:14px;margin:0 0 4px}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 12px}
+.tools select{font:15px var(--f);color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.note{font-size:13px;color:var(--muted);margin:0 0 12px}
+.board{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);scroll-behavior:smooth}
+table{border-collapse:separate;border-spacing:0;font-size:13px}
+th,td{padding:0;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap;height:34px;min-width:34px}
+thead th{position:sticky;top:0;background:var(--panel2);font-size:12px;color:var(--muted);font-weight:700;line-height:1.2;padding:4px 0;z-index:1}
+thead th small{display:block;font-weight:400}
+thead th.we{color:var(--link)}
+.rowh{position:sticky;left:0;z-index:2;background:var(--panel);text-align:left;padding:0 12px;min-width:12em;max-width:16em;border-right:1px solid var(--line)}
+thead .rowh{background:var(--panel2);z-index:3}
+/* プロジェクトは左の列に縦書き（チャンネルの行をまとめる）（2026-12-01 remitech指定） */
+/* プロジェクトごとに象徴色で区分け（2026-12-01 remitech指定）：左の列は色をしっかり、行はうすく */
+.pjh{position:sticky;left:0;z-index:2;width:44px;min-width:44px;padding:6px 0;vertical-align:top;background:color-mix(in srgb,var(--c) 72%,#1B1F26);color:#FBF9F4;border-right:1px solid var(--line);border-bottom:2px solid var(--bg)}
+.pjh small{color:inherit!important;opacity:.85}
+tr[style] td,tr[style] th.rowh{background:color-mix(in srgb,var(--c) 7%,var(--panel))}
+tr[style] th.rowh{box-shadow:inset 3px 0 0 color-mix(in srgb,var(--c) 45%,transparent)}
+.pjh b{display:block;margin:0 auto;writing-mode:vertical-rl;text-orientation:mixed;letter-spacing:.08em;font-size:14px;line-height:1}
+.pjh small{display:block;margin-top:6px;font-size:10px;font-weight:400;color:var(--muted);line-height:1.2}
+thead .pjh{background:var(--panel2);color:var(--muted);border-left:0;z-index:3;vertical-align:middle;font-size:11px}
+.rowh{left:44px}
+tr.last td,tr.last th.rowh{border-bottom:2px solid var(--line)}
+.rowh small{color:var(--muted);font-weight:400;margin-left:6px}
+/* 初めて見る人にもわかるように（2026-12-01 remitech指定）：今日の列を色で目立たせ「今日」と書く、過去の日はうすく、
+   今日より前で予約していない丸は注意の色、押せる丸はマウスを乗せると ✓ がうすく出る */
+td.today,th.today{box-shadow:inset 2px 0 0 var(--link),inset -2px 0 0 var(--link)}
+tbody td.today{background-image:linear-gradient(color-mix(in srgb,var(--link) 10%,transparent),color-mix(in srgb,var(--link) 10%,transparent))}
+thead th.today{background:var(--link);color:var(--on)}
+thead th.today small{color:var(--on)}
+thead th .tdy{display:block;font-size:10px;font-weight:700;letter-spacing:0}
+td.past .d,th.past{opacity:.45}
+td.past .d.late,td.past .d.tmp{opacity:1}
+.d.late{border:1.5px solid var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.d.now:not(.ok){border:2px solid var(--link)}
+button.d:not(.ok):hover::after{content:"✓";color:var(--ok);opacity:.6}
+tbody tr:hover td,tbody tr:hover th.rowh{filter:brightness(.97)}
+:root{--warn:#B5652B}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--warn:#D9935A}}
+:root[data-theme="dark"]{--warn:#D9935A}
+.jump{font:14px var(--f);color:var(--link);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 14px;cursor:pointer}
+.d{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:700;border:1px solid var(--line);color:transparent}
+.d.ok{background:color-mix(in srgb,var(--ok) 22%,transparent);border-color:var(--ok);color:var(--ok)}
+.d.done{background:var(--ok);border-color:var(--ok);color:var(--on)}
+.d.skip{border-style:dashed;color:var(--muted);font-size:11px;font-weight:400}
+/* 「投稿しない」の理由（2026-12-04 remitech指定）：丸をダブルクリック（スマホは長押し・2回タップ）で理由を選ぶ。理由ごとに字と色を変える */
+.d.skip.r-img{color:var(--warn);border-color:var(--warn);font-weight:700}
+.d.skip.r-dup{color:var(--link);border-color:var(--link)}
+.d.skip.r-etc{color:var(--oth);border-color:var(--oth)}
+button.d.skip:hover::after{content:none}
+#lgSkips{display:contents}
+/* 仮チェック（2026-12-04 remitech指定）：AI やほかの人が入れた予約の印は「仮」。確定はオーナーだけ。色は黄土色で、確定の緑と分ける */
+:root{--tmp:#B08A12}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tmp:#E0BE4E}}
+:root[data-theme="dark"]{--tmp:#E0BE4E}
+.d.tmp{background:color-mix(in srgb,var(--tmp) 16%,transparent);border:1.5px dashed var(--tmp);color:var(--tmp)}
+button.d.tmp:hover{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.tools .fix-btn{font:700 14px var(--f);color:var(--on);background:var(--tmp);border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
+.tools .fix-btn[hidden]{display:none}
+i.d{font-style:normal}
+.skipmenu{position:fixed;z-index:30;min-width:15em;max-width:calc(100vw - 24px);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.22);padding:6px;font-size:14px}
+.skipmenu[hidden]{display:none}
+.skipmenu p{margin:4px 8px 6px;font-size:12px;color:var(--muted)}
+.skipmenu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:14px var(--f);color:var(--text);background:none;border:0;border-radius:8px;padding:9px 8px;cursor:pointer}
+.skipmenu button:hover,.skipmenu button:focus-visible{background:var(--panel2)}
+.skipmenu button[aria-checked="true"]{font-weight:700}
+.skipmenu button[aria-checked="true"]::after{content:"✓";margin-left:auto;color:var(--ok)}
+.skipmenu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.skipmenu .d{flex:none}
+button.d{touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.d.off{border:0;color:var(--muted);opacity:.45}
+.d.off::before{content:"–"}
+button.d{padding:0;font-family:inherit;cursor:pointer;background:none;transition:transform .1s,background .15s}
+button.d:hover{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+button.d.ok:hover{background:color-mix(in srgb,var(--ok) 34%,transparent)}
+button.d:active{transform:scale(.9)}
+/* ほかの人が担当する行（例：NACHA の IG 動画はウニョン）。予定なし・まだ と見分けるため、点線の紫で囲む（頭文字は出さない）（2026-12-01 remitech指定） */
+.d.oth{border:1.5px dashed var(--oth);color:var(--oth);font-weight:700;font-size:11px}
+.d.oth.ok{border-style:solid;background:color-mix(in srgb,var(--oth) 20%,transparent)}
+/* ウニョン担当ボタン（2026-12-02 remitech指定）：オンの間は丸を押すと担当の付け外し */
+.tools .who-btn{font:14px var(--f);color:var(--oth);background:var(--panel);border:1.5px dashed var(--oth);border-radius:999px;padding:5px 14px;cursor:pointer}
+.tools .who-btn[aria-pressed="true"]{background:var(--oth);color:var(--on);border-style:solid;font-weight:700}
+body.assign .d:is(button){outline:1px dotted var(--oth);outline-offset:1px}
+body.assign .d:is(button):hover{background:color-mix(in srgb,var(--oth) 22%,transparent)}
+.rowh .tag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.6;color:var(--oth);border:1px solid var(--oth)}
+:root{--oth:#7B5EA7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--oth:#B9A2DD}}
+:root[data-theme="dark"]{--oth:#B9A2DD}
+button.d[aria-busy="true"]{opacity:.5;pointer-events:none}
+.codebox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px}
+.codebox input{font:15px var(--f);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:12em}
+.codebox button{font:700 14px var(--f);color:var(--on);background:var(--link);border:0;border-radius:8px;padding:7px 14px;cursor:pointer}
+.out{font-size:13px;color:var(--muted);min-height:1.5em;margin:0 0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;color:var(--muted);margin:10px 0 0}
+.help{margin:0 0 12px}
+.help summary{display:inline-block;cursor:pointer;font-size:14px;color:var(--link);padding:2px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.help[open] summary{margin-bottom:8px}
+.guide{margin:0;padding:12px 16px 12px 2.2em;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px;line-height:1.8}
+.guide .d{vertical-align:middle;margin:0 2px}
+.ops .guide{padding:12px 16px}.ops h3{margin:12px 0 4px;font-size:15px}.ops h3:first-child{margin-top:0}.ops pre{margin:4px 0;white-space:pre-wrap;font:14px/1.8 var(--f);background:var(--panel2);border-radius:8px;padding:8px 12px}.ops .upd{color:var(--muted);font-size:13px;margin:8px 0 0}
+.today{margin:0 0 6px;font-size:15px;font-weight:700}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend b{font-weight:400}
+/* 言語の切り替え（日本語・韓国語）（2026-12-01 remitech指定）。選んだ言語はこの端末に覚える（localStorage 'board-lang'） */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 12px}
+.top h1{margin:0}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.lang button{font:14px var(--f);color:var(--muted);background:none;border:0;padding:5px 14px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--link);color:var(--on);font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="/remitech/owner/">TOWANANIKA OWNER</a>
+  <div class="who" id="who"></div>
+</div></header>
+
+<main class="wrap">
+  <div class="top"><h1 data-t="title">投稿予約ボード</h1><div class="lang" role="group" aria-label="言語 / 언어"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="ko">한국어</button></div></div>
+
+  <div id="gate" class="gate" hidden></div>
+
+  <div id="body">
+    <div class="tools">
+      <label><span data-t="proj">プロジェクト</span> <select id="proj"><option value="">すべて</option></select></label>
+      <label><span data-t="month">月</span> <select id="month"></select></label>
+      <button type="button" class="jump" id="jump" data-t="jump">今日へ</button>
+      <button type="button" class="who-btn" id="whoBtn" aria-pressed="false">担当 ウニョン</button>
+      <button type="button" class="fix-btn" id="fixBtn" hidden></button>
+    </div>
+    <details class="help" id="help"><summary data-t="help">説明</summary>
+      <ol class="guide">
+        <li data-t="g1"><b>縦</b>はプロジェクトと SNS、<b>横</b>は日付です。青い列が今日です。オレンジの丸は、過ぎたのにまだ予約の印がない日です。</li>
+        <li data-t="g2">SNS で予約を入れたら、その日の <i class="d"></i> を押します。<i class="d ok">✓</i> になれば完了です（もう一度押すと戻ります）。最初の1回だけ、ハブの編集用パスワードを聞かれます。</li>
+        <li data-t="g3">紫の点線はほかの人の担当です。「担当 ウニョン」ボタンをオンにして丸を押すと、その日の担当を付け外しできます（もう一度ボタンを押すと予約チェックに戻ります）。行見出しの ⓘ にマウスを乗せると手順メモが出ます。</li>
+        <li data-t="g5">丸を<b>ダブルクリック</b>（スマホは<b>長押し</b>か2回タップ）すると「投稿しない」を理由つきで選べます。理由は字と色で分かれ、丸にマウスを乗せると理由が出ます。</li>
+        <li data-t="g6">黄色の点線の <i class="d tmp">✓</i> は<b>仮チェック</b>（AI やほかの人が入れた印）です。<b>確定はオーナーだけ</b>：オーナーでログインして仮チェックを押すと緑の <i class="d ok">✓</i> になります。「仮チェックを確定」ボタンでその月の分をまとめて確定できます。</li>
+        <li data-t="g4">ここで押した印はリミテクハブの予約タブにも入り、だれが見ても同じ状況が出ます。</li>
+      </ol>
+      <div class="legend"><span><i class="d ok">✓</i><b data-t="lgOk">予約済み</b></span><span><i class="d tmp">✓</i><b data-t="lgTmp">仮チェック（オーナーが確定する）</b></span><span><i class="d"></i><b data-t="lgTodo">まだ（押すと予約済み）</b></span><span id="lgSkips"></span><span><i class="d late"></i><b data-t="lgLate">過ぎたのに予約なし</b></span><span><i class="d off"></i><b data-t="lgOff">予定なし</b></span><span><i class="d oth"></i><b data-t="lgOth">ほかの人の担当（紫の点線）</b></span></div>
+    </details>
+    <details class="help ops" id="ops" hidden><summary id="opsT">SNS 運用方針（関係者のみ）</summary><div class="guide" id="opsBody"></div></details>
+    <p class="note" id="opsHint" hidden></p>
+    <p class="today" id="today" hidden></p>
+    <p class="note" id="note" hidden></p>
+    <form class="codebox" id="codebox" hidden><span data-t="codeNeed">予約完了を押すには、ハブと同じ編集用パスワードが要ります（この端末で一度だけ）。</span><input id="code" type="password" autocomplete="current-password" placeholder="編集用パスワード"><button data-t="save">保存</button></form>
+    <p class="out" id="out" aria-live="polite"></p>
+    <p class="toast" id="toast" role="status" aria-live="polite"></p>
+    <div class="skipmenu" id="skipmenu" role="menu" hidden></div>
+    <div class="board" id="board"><table id="tbl"></table></div>
+  </div>
+</main>
+
+<footer><div class="wrap">© 2026 Towananika</div></footer>
+
+<script type="module">
+import { renderWho } from '/remitech/owner/owner-nav.js?v=2';
+import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
+// 投稿予約ボード（/remitech/owner/board/。オーナーだけが見る。2026-12-01 remitech指定で /board/ から移した）：すべてのプロジェクトの投稿予約（リミテクハブの予約タブと同じ記録）。ログインなしで見られる（状況だけ。本文は出さない）
+// - 行の決まり：/remitech/book_rows.json（チャンネルごとの予約の行。返信・確認の行は出さない）
+// - 予約の記録：ハブの公開 /book の slots（キー「チャンネル|日付|SNS|時刻」、scheduled・posted・skip）
+// - YUYU は YUYU 投稿管理の md にある日だけが予定（ほかは予定なし）。予約完了は YUYU 投稿管理で押した印（このブラウザ）でも補う
+// - まだ／予約済みの丸を押すと、ハブの /book に予約完了（scheduled）を書く（編集用パスワードはハブと同じ 'remitech-team-code'）（2026-12-01 remitech指定）
+// - REEL の IG ストーリーは、ハブにまだ無い分をこの端末の投稿管理の記録（localStorage 'reel-admin-plan'）で補う
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// 画面の言葉（日本語・韓国語）
+const I18N = {
+  ja: { title: '投稿予約ボード', proj: 'プロジェクト', month: '月', all: 'すべて', help: '説明', save: '保存', ch: 'SNS・時刻', today: '今日', late: '予約されていません（過ぎた日）', jump: '今日へ', lgLate: '過ぎたのに予約なし', skipMark: '休',
+    g1: '<b>縦</b>はプロジェクトと SNS、<b>横</b>は日付です。青い列が今日です。オレンジの丸は、過ぎたのにまだ予約の印がない日です。',
+    g2: 'SNS で予約を入れたら、その日の <i class="d"></i> を押します。<i class="d ok">✓</i> になれば完了です（もう一度押すと戻ります）。最初の1回だけ、ハブの編集用パスワードを聞かれます。',
+    g3: '紫の点線はほかの人の担当です。「担当 ウニョン」ボタンをオンにして丸を押すと、その日の担当を付け外しできます（もう一度ボタンを押すと予約チェックに戻ります）。行見出しの ⓘ にマウスを乗せると手順メモが出ます。',
+    g4: 'ここで押した印はリミテクハブの予約タブにも入り、だれが見ても同じ状況が出ます。',
+    codeNeed: '予約完了を押すには、ハブと同じ編集用パスワードが要ります（この端末で一度だけ）。', codePh: '編集用パスワード',
+    lgOk: '予約済み', lgTodo: 'まだ（押すと予約済み）', lgSkip: '投稿しない', lgOff: '予定なし', lgOth: 'ほかの人の担当（紫の点線）',
+    st: { tmp: '仮チェック（オーナーの確定待ち）', ok: '予約済み', todo: 'まだ', skip: '投稿しない', off: '予定なし' }, toDone: '予約完了にする', toTodo: 'まだに戻す', booked: '予約済み', owner: '担当',
+    assignOn: (n) => `担当モード：押した枠を${n}の担当にします（もう一度押すと外れます）。ボタンをもう一度押すと予約チェックに戻ります。`, assignDone: (d, l, n, on) => `${d} ${l}：${on ? n + 'の担当' : '担当から外しました'}`, toAssign: (n) => `${n}の担当にする`, toUnassign: '担当から外す',
+    ym: (y, m) => `${y}年${m}月`, wd: ['日', '月', '火', '水', '木', '金', '土'],
+    hubFail: 'リミテクハブの予約の記録を読みこめませんでした。少し待ってから開きなおしてください。',
+    askCode: '編集用パスワードを入れると、そのまま予約完了にします。', saving: '保存しています…',
+    badCode: '編集用パスワードが違います。入れなおしてください。', many: '試行回数が多すぎます。1時間ほど待ってからもう一度。', net: 'サーバーにつながりませんでした。少し待ってからもう一度押してください。',
+    doneMsg: (d, l, on) => `${d} ${l}：${on ? '予約完了 ✓' : 'まだに戻しました'}`,
+    g6: '黄色の点線の <i class="d tmp">✓</i> は<b>仮チェック</b>（AI やほかの人が入れた印）です。<b>確定はオーナーだけ</b>：オーナーでログインして仮チェックを押すと緑の <i class="d ok">✓</i> になります。「仮チェックを確定」ボタンでその月の分をまとめて確定できます。',
+    lgTmp: '仮チェック（オーナーが確定する）', fixAll: (n) => `仮チェックを確定（${n}件）`, fixDone: (n) => `${n}件を確定しました ✓`, onlyOwner: '確定済みの印を戻せるのはオーナーだけです（オーナーでログインしてください）。', tmpMsg: (d, l) => `${d} ${l}：仮チェック（オーナーの確定待ち）`, fixMsg: (d, l) => `${d} ${l}：確定 ✓`,
+    g5: '丸を<b>ダブルクリック</b>（スマホは<b>長押し</b>か2回タップ）すると「投稿しない」を理由つきで選べます。理由は字と色で分かれ、丸にマウスを乗せると理由が出ます。',
+    skipHead: (d, l) => `${d} ${l}：投稿しない理由`, skipBack: 'まだに戻す（投稿する）', skipEtcAsk: '投稿しない理由を書いてください', skipMsg: (d, l, r) => `${d} ${l}：投稿しない（${r}）`,
+    reasons: { plan: '企画として投稿しない', img: 'Slackにイメージがない', dup: 'ほかの投稿と重なるので見送り', etc: 'その他' }, rmark: { plan: '休', img: '画', dup: '見', etc: '他' },
+    tip: {},
+    opsT: 'SNS 運用方針（関係者のみ）', opsHint: '運用方針は関係者だけが見られます。<a href="/remitech/">リミテクハブ</a>に関係者でログインすると、ここに出ます。', opsUpd: '更新',
+    words: [], owners: {} },
+  ko: { title: '게시 예약 보드', proj: '프로젝트', month: '월', all: '전체', help: '설명', save: '저장', ch: 'SNS・시간', today: '오늘', late: '예약되지 않았습니다(지난 날)', jump: '오늘로', lgLate: '지났는데 예약 없음', skipMark: '휴',
+    g1: '<b>세로</b>는 프로젝트와 SNS, <b>가로</b>는 날짜입니다. 파란 열이 오늘입니다. 주황색 동그라미는 지났는데 아직 예약 표시가 없는 날입니다.',
+    g2: 'SNS에서 예약을 걸었으면 그날의 <i class="d"></i> 를 누릅니다. <i class="d ok">✓</i> 가 되면 완료입니다(한 번 더 누르면 되돌아갑니다). 처음 한 번만 허브의 편집용 비밀번호를 묻습니다.',
+    g3: '보라색 점선은 다른 사람 담당입니다. 「담당 은영」 버튼을 켜고 동그라미를 누르면 그날의 담당을 붙이거나 뗄 수 있습니다(버튼을 다시 누르면 예약 체크로 돌아갑니다). 행 제목의 ⓘ 에 마우스를 올리면 작업 메모가 나옵니다.',
+    g4: '여기서 누른 표시는 리미테크 허브의 예약 탭에도 들어가, 누가 봐도 같은 상황이 나옵니다.',
+    codeNeed: '예약 완료를 누르려면 허브와 같은 편집용 비밀번호가 필요합니다(이 기기에서 한 번만).', codePh: '편집용 비밀번호',
+    lgOk: '예약 완료', lgTodo: '아직(누르면 예약 완료)', lgSkip: '게시 안 함', lgOff: '예정 없음', lgOth: '다른 사람 담당(보라색 점선)',
+    st: { tmp: '임시 체크(오너 확정 대기)', ok: '예약 완료', todo: '아직', skip: '게시 안 함', off: '예정 없음' }, toDone: '예약 완료로 하기', toTodo: '아직으로 되돌리기', booked: '예약 완료', owner: '담당',
+    assignOn: (n) => `담당 모드: 누른 칸을 ${n} 담당으로 합니다(한 번 더 누르면 해제). 버튼을 다시 누르면 예약 체크로 돌아갑니다.`, assignDone: (d, l, n, on) => `${d} ${l}: ${on ? n + ' 담당' : '담당에서 뺌'}`, toAssign: (n) => `${n} 담당으로 하기`, toUnassign: '담당에서 빼기',
+    ym: (y, m) => `${y}년 ${m}월`, wd: ['일', '월', '화', '수', '목', '금', '토'],
+    hubFail: '리미테크 허브의 예약 기록을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.',
+    askCode: '편집용 비밀번호를 입력하면 바로 예약 완료로 합니다.', saving: '저장 중…',
+    badCode: '편집용 비밀번호가 다릅니다. 다시 입력해 주세요.', many: '시도 횟수가 너무 많습니다. 1시간쯤 뒤에 다시 해 주세요.', net: '서버에 연결하지 못했습니다. 잠시 후 다시 눌러 주세요.',
+    doneMsg: (d, l, on) => `${d} ${l}: ${on ? '예약 완료 ✓' : '아직으로 되돌림'}`,
+    g6: '노란 점선의 <i class="d tmp">✓</i> 는 <b>임시 체크</b>(AI나 다른 사람이 넣은 표시)입니다. <b>확정은 오너만</b>: 오너로 로그인해서 임시 체크를 누르면 초록 <i class="d ok">✓</i> 가 됩니다. 「임시 체크 확정」 버튼으로 그 달 분을 한꺼번에 확정할 수 있습니다.',
+    lgTmp: '임시 체크(오너가 확정)', fixAll: (n) => `임시 체크 확정(${n}건)`, fixDone: (n) => `${n}건을 확정했습니다 ✓`, onlyOwner: '확정된 표시를 되돌릴 수 있는 것은 오너뿐입니다(오너로 로그인해 주세요).', tmpMsg: (d, l) => `${d} ${l}: 임시 체크(오너 확정 대기)`, fixMsg: (d, l) => `${d} ${l}: 확정 ✓`,
+    g5: '동그라미를 <b>더블클릭</b>(휴대폰은 <b>길게 누르기</b>나 두 번 탭)하면 「게시 안 함」을 이유와 함께 고를 수 있습니다. 이유는 글자와 색으로 나뉘고, 동그라미에 마우스를 올리면 이유가 나옵니다.',
+    skipHead: (d, l) => `${d} ${l}: 게시 안 하는 이유`, skipBack: '아직으로 되돌리기(게시함)', skipEtcAsk: '게시 안 하는 이유를 적어 주세요', skipMsg: (d, l, r) => `${d} ${l}: 게시 안 함(${r})`,
+    reasons: { plan: '기획상 게시 안 함', img: 'Slack에 이미지가 없음', dup: '다른 게시물과 겹쳐서 보류', etc: '기타' }, rmark: { plan: '휴', img: '이', dup: '보', etc: '기' },
+    tip: {},
+    // 行の名前（book_rows.json は日本語）を韓国語に置きかえる
+    words: [['IG ストーリー', 'IG 스토리'], ['ストーリー', '스토리'], ['フィード', '피드'], ['動画', '동영상'], ['スレッド', '스레드'], ['投稿予約', '게시 예약'], ['投稿', '게시'], ['長文', '장문'], ['ことば', '한마디'], ['返信', '답글']],
+    owners: { 'ウニョン': '은영' },
+    opsT: 'SNS 운영 방침(관계자 전용)', opsHint: '운영 방침은 관계자만 볼 수 있습니다. <a href="/remitech/">리미테크 허브</a>에 관계자로 로그인하면 여기에 나옵니다.', opsUpd: '업데이트' },
+};
+let lang = (() => { try { const v = localStorage.getItem('board-lang'); if (v === 'ja' || v === 'ko') return v; } catch {} return /^ko/i.test(navigator.language || '') ? 'ko' : 'ja'; })();
+const T = () => I18N[lang];
+const tw = (s) => T().words.reduce((a, [f, t]) => a.split(f).join(t), String(s || ''));  // 行の名前の言葉
+const tOwner = (n) => T().owners[n] || n;
+function applyLang() {
+  document.documentElement.lang = lang;
+  $('whoBtn').textContent = T().owner + ' ' + tOwner(ASSIGNEE);
+  document.title = T().title + ' · Towananika';
+  document.querySelectorAll('[data-t]').forEach((el) => { const v = T()[el.dataset.t]; if (typeof v === 'string') el.innerHTML = v; });
+  $('code').placeholder = T().codePh;
+  $('lgSkips').innerHTML = REASONS.map((id) => `<span><i class="d skip r-${id}">${T().rmark[id]}</i><b>${T().st.skip}：${esc(T().reasons[id])}</b></span>`).join('');
+  document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  drawOps();
+}
+const BOOK = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/book'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/book'; } })();
+const ORDER = ['hiyoko', 'nacha', 'reel', 'yuyu', 'ret'];
+const SKIP = ['ret'];  // 予約ボードに出さないプロジェクト（RET は予約の表示が要らない）（2026-12-01 remitech指定）  // 2026-12-01 remitech指定の並び
+const PF = { X: 'X', IG: 'IG', IGS: 'IG ストーリー', FB: 'FB', TT: 'TikTok', YT: 'YouTube', TG: 'Telegram' };
+let tmpList = [], chans = [], groups = [], slots = {}, memos = {}, local = {}, hubOk = false, assign = false, yuyu = { months: new Set(), days: {} };
+
+const pad = (n) => String(n).padStart(2, '0');
+const localDate = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+
+async function load() {
+  const get = (u, o) => fetch(u, o).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const [p, rows, bk, yy] = await Promise.all([get('/remitech/posts.json', { cache: 'no-cache' }), get('/remitech/book_rows.json', { cache: 'no-cache' }), get(BOOK, { cache: 'no-store' }), yuyuPlan().catch(() => null)]);
+  if (yy) yuyu = yy;
+  chans = (p?.channels || []).filter((c) => !SKIP.includes(c.id)).slice().sort((a, b) => (ORDER.indexOf(a.id) + 1 || 99) - (ORDER.indexOf(b.id) + 1 || 99));
+  groups = rows?.groups || []; slots = bk?.slots || {}; memos = bk?.memos || {}; hubOk = !!bk;
+  try { local = JSON.parse(localStorage.getItem('reel-admin-plan') || '{}'); } catch { local = {}; }
+  $('proj').innerHTML = `<option value="">${T().all}</option>` + chans.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  const q = new URLSearchParams(location.search).get('p'); if (q && chans.some((c) => c.id === q)) $('proj').value = q;
+  const now = new Date(), months = [];
+  for (let i = -1; i <= 1; i++) { const d = new Date(now.getFullYear(), now.getMonth() + i, 1); months.push(localDate(d).slice(0, 7)); }
+  $('month').innerHTML = months.map((m) => `<option value="${m}"${m === localDate(now).slice(0, 7) ? ' selected' : ''}>${T().ym(+m.slice(0, 4), +m.slice(5))}</option>`).join('');
+  render(true);
+}
+
+// 予約の行（返信・投稿確認の行は予約ではないので出さない）。REEL の Telegram は出さない（2026-12-01 remitech指定）
+// 投稿予約ボードだけの決まり（2026-12-01 remitech指定）：NACHA の X 長文・X ことば・IG ストーリーは出さない。HIYOKO の X は 17:00 だけ。
+// NACHA の動画は 12/1 から2日ごと（それ以外の日は予定なし）。NACHA の IG 動画はウニョンが担当。
+const HIDE = { nacha: ['X 長文', 'X ことば（talk）', 'IG ストーリー'], hiyoko: ['投稿 09:30', '投稿 13:00'] };
+const EVERY = { nacha: { labels: ['IG 動画', 'TikTok 動画', 'YouTube 動画'], from: '2026-12-01', days: 2 } };
+const OWNER = { 'nacha|IG 動画': 'ウニョン' };
+// 枠ごとの担当（2026-12-02 remitech指定）：「担当 ウニョン」ボタンをオンにして押した枠。ハブの /book の memos に「own|枠の鍵」で持つ（値は名前、'-' は行の決まりを外す）
+// ハブは memos を枠の鍵とだけ照らすので、own| の鍵はハブの画面に影響しない
+const ASSIGNEE = 'ウニョン';
+const ownKey = (ch, r, date) => `own|${ch}|${date}|${(r.platforms || ['X'])[0]}|${timeOn(ch, r, date)}`;
+// ボタンで付けた担当か（行の決まりの IG 動画には「ウ」を出さない。2026-12-01 remitech指定。ボタンで付けた枠だけ頭文字を出す。2026-12-02）
+const ownSet = (ch, r, date) => { const v = memos[ownKey(ch, r, date)]; return typeof v === 'string' && v && v !== '-' ? v : ''; };
+function ownerOf(ch, r, date) {
+  const v = memos[ownKey(ch, r, date)];
+  if (typeof v === 'string' && v) return v === '-' ? '' : v;
+  return OWNER[ch + '|' + r.label] || '';
+}
+// 「投稿しない」の理由（2026-12-04 remitech指定）：枠は今までどおりハブの slots に skip:true（ハブの予約タブにも「投稿しない」で出る）。
+// 理由はハブの /book の memos に「skip|枠の鍵」で持つ（値は plan / img / dup、その他は「etc:書いた文」）。ハブは memos を枠の鍵とだけ照らすので影響しない
+const REASONS = ['plan', 'img', 'dup', 'etc'];
+const slotKeyOf = (ch, r, date) => `${ch}|${date}|${(r.platforms || ['X'])[0]}|${timeOn(ch, r, date)}`;
+function reasonOf(ch, r, date) {
+  const v = memos['skip|' + slotKeyOf(ch, r, date)];
+  if (typeof v !== 'string' || !v) return { id: 'plan', text: '' };  // 理由なし（ハブで「投稿しない」にした枠）は「企画として投稿しない」と見なす
+  if (v.startsWith('etc:')) return { id: 'etc', text: v.slice(4) };
+  return { id: REASONS.includes(v) ? v : 'etc', text: REASONS.includes(v) ? '' : v };
+}
+// 仮チェックと確定（2026-12-04 remitech指定：AI のチェックは仮、確定はオーナー）。確定はハブの /book の memos「ok|枠の鍵」（値は「owner:日付」）。
+// 確定できるのはオーナーでログインしている時だけ（uid は hibiki/worker/ai-code.js の OWNER と同じ）。AI は確定しない決まり
+const OWNER_UID = '3wzoIaBNjLf9x0BW3HRUcqOHCAG2';
+const isOwner = () => { try { return !!window.triUid && window.triUid() === OWNER_UID; } catch { return false; } };
+const fixed = (ch, r, date) => { const v = memos['ok|' + slotKeyOf(ch, r, date)]; return typeof v === 'string' && v.startsWith('owner'); };
+const reasonText = (rs) => rs.id === 'etc' && rs.text ? rs.text : T().reasons[rs.id];
+// 行の手順メモ（見出しにマウスを乗せると出る）とSNS運用方針は内部資料なので、このファイルには書かない。
+// ハブにログインした関係者（member）にだけ、サーバーの /internal/sns-ops（KV in:sns-ops）から渡す（2026-12-04 remitech指定）
+// 投稿時間を変えた行：変える前の日は、前の時刻の印を読む（過去の印が「まだ」に見えないように）（2026-12-01）
+const OLD_TIME = { 'nacha|IG 動画': { before: '2026-12-01', time: '20:10' }, 'reel|IG ストーリー': { before: '2026-12-01', time: '17:00' } };
+const timeOn = (ch, r, date) => { const o = OLD_TIME[ch + '|' + r.label]; return o && date < o.before ? o.time : r.time; };
+function rowsOf(ch) {
+  return (groups.find((g) => g.channel === ch)?.rows || []).filter((r) => !r.reply && !r.check && !(HIDE[ch] || []).some((h) => h === r.label || h === r.label + ' ' + r.time));
+}
+// その日の状態：ok 予約済み / todo まだ / skip 投稿しない / off 予定なし（投稿予約ボードは予約できたかだけを出す。ハブの予約タブと同じ）
+function state(ch, r, date, opt) {
+  const dt = new Date(date + 'T00:00:00');
+  // ハブと同じ：planDays は planFrom〜planTo の間だけ効く。その外は曜日の決まり
+  if (r.planDays && date >= (r.planFrom || '') && date <= (r.planTo || '9999')) { if (!r.planDays.includes(date)) return 'off'; }
+  else if (r.weekdays && !r.weekdays.includes(dt.getDay())) return 'off';
+  // YUYU：投稿管理の md がある月は、md の投稿日だけが予定
+  const yd = ch === 'yuyu' && yuyu.months.has(date.slice(0, 7)) ? yuyu.days[date] : undefined;
+  if (ch === 'yuyu' && yuyu.months.has(date.slice(0, 7)) && !yd) return 'off';
+  const ev = EVERY[ch];
+  if (ev && ev.labels.includes(r.label) && date >= ev.from && Math.round((dt - new Date(ev.from + 'T00:00:00')) / 864e5) % ev.days) return 'off';
+  const pfs = r.platforms || ['X'];
+  const sl = pfs.map((pf) => slots[`${ch}|${date}|${pf}|${timeOn(ch, r, date)}`]).filter(Boolean);
+  if (sl.length && sl.some((x) => x.skip)) return 'skip';  // ハブの予約タブで「投稿しない」にした日
+  if (sl.length === pfs.length && sl.every((x) => x.scheduled || x.posted)) return sl.every((x) => x.posted) || fixed(ch, r, date) ? 'ok' : 'tmp';
+  if (opt && opt.hubOnly) return 'todo';
+  if (yd && ((r.platforms || ['X']).includes('X') ? yd.x : yd.meta)) return 'ok';  // YUYU 投稿管理の予約完了（このブラウザ）
+  if (ch === 'reel') {  // この端末の投稿管理の記録で補う（IG ストーリー・Telegram）
+    const pf = pfs[0], p = pf === 'IGS' ? local['IG|' + date] : null;
+    if (p && (p.st === 'booked' || p.st === 'done' || (pf === 'IGS' && p.story))) return 'ok';
+  }
+  return 'todo';
+}
+
+function render(scroll) {
+  const m = $('month').value, only = $('proj').value, today = localDate(new Date());
+  const [y, mo] = m.split('-').map(Number), n = new Date(y, mo, 0).getDate();
+  const dates = Array.from({ length: n }, (_, i) => m + '-' + pad(i + 1));
+  $('note').hidden = hubOk; $('note').textContent = hubOk ? '' : T().hubFail;
+  let html = `<thead><tr><th class="pjh">PJ</th><th class="rowh">${T().ch}</th>${dates.map((d) => { const w = new Date(d + 'T00:00:00').getDay(); return `<th class="${w === 0 || w === 6 ? 'we' : ''}${d === today ? ' today' : ''}${d < today ? ' past' : ''}" id="h-${d}">${d === today ? `<span class="tdy">${T().today}</span>` : ''}${+d.slice(8)}<small>${T().wd[w]}</small></th>`; }).join('')}</tr></thead><tbody>`;
+  for (const c of chans) {
+    if (only && c.id !== only) continue;
+    const rows = rowsOf(c.id); if (!rows.length) continue;
+    let plan = 0, ok = 0; const body = rows.map((r, ri) => {
+      const own = OWNER[c.id + '|' + r.label] || '';
+      const cells = dates.map((d) => { const s = state(c.id, r, d), ow = ownerOf(c.id, r, d), mk = ownSet(c.id, r, d) ? esc([...tOwner(ow)][0] || '') : ''; if (s !== 'off' && s !== 'skip') { plan++; if (s !== 'todo') ok++; } const late = s === 'todo' && d < today, rs = s === 'skip' ? reasonOf(c.id, r, d) : null;
+        return `<td class="${d === today ? 'today' : ''}${d < today ? ' past' : ''}" title="${esc(c.name)} ${esc(tw(r.label))} ${+d.slice(5, 7)}/${+d.slice(8)}：${late ? T().late : T().st[s]}${rs ? '（' + esc(reasonText(rs)) + '）' : ''}${ow ? ' / ' + T().owner + ' ' + tOwner(ow) : ''}">${rs ? `<button type="button" class="d skip r-${rs.id}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(tw(r.label))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().st.skip}（${esc(reasonText(rs))}）">${T().rmark[rs.id]}</button>` : s === 'todo' || s === 'tmp' || (s === 'ok' && hubOk && state(c.id, r, d, { hubOnly: true }) === 'ok') ? `<button type="button" class="d ${s === 'ok' ? 'ok' : s === 'tmp' ? 'tmp' : ''}${ow ? ' oth' : ''}${late ? ' late' : ''}${d === today ? ' now' : ''}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(tw(r.label))} ${+d.slice(5, 7)}/${+d.slice(8)}：${assign ? (ow === ASSIGNEE ? T().toUnassign : T().toAssign(tOwner(ASSIGNEE))) : s === 'ok' ? T().toTodo : s === 'tmp' ? T().st.tmp : T().toDone}">${s === 'ok' || s === 'tmp' ? '✓' : mk}</button>` : `<i class="d ${s === 'todo' ? '' : s}">${s === 'ok' ? '✓' : s === 'skip' ? T().skipMark : ''}</i>`}</td>`; }).join('');
+      const pf = (r.platforms || ['X']).map((x) => PF[x] || x).join('・');
+      const who = own ? `<span class="tag">${T().owner} ${esc(tOwner(own))}</span>` : '';
+      const lb = tw(r.label);
+      const label = r.label && !r.label.startsWith(pf) ? `${pf}<small>${esc(lb)}${r.time ? ' ' + r.time : ''}${who}</small>` : `${esc(lb || pf)}<small>${r.time || ''}${who}</small>`;
+      const tip = T().tip[c.id + '|' + tw(r.label)];
+      return `<th class="rowh" scope="row"${tip ? ` title="${esc(tip)}"` : ''}>${label}${tip ? ' <small>ⓘ</small>' : ''}</th>${cells}</tr>`;
+    });
+    const head = `<th class="pjh" rowspan="${rows.length}" scope="rowgroup" style="--c:${esc(c.color || '#5b7bb0')}" title="${esc(c.name)} ${T().booked} ${ok}/${plan}"><b>${esc(c.name.length > 8 ? c.id.toUpperCase() : c.name)}</b><small>${ok}/${plan}</small></th>`;
+    html += body.map((b, i) => `<tr style="--c:${esc(c.color || '#5b7bb0')}"${i === body.length - 1 ? ' class="last"' : ''}>` + (i ? '' : head) + b).join('');
+  }
+  $('tbl').innerHTML = html + '</tbody>';
+  tmpList = []; for (const c of chans) { if (only && c.id !== only) continue; rowsOf(c.id).forEach((r, ri) => dates.forEach((d) => { if (state(c.id, r, d) === 'tmp') tmpList.push({ ch: c.id, r, d }); })); }
+  $('fixBtn').hidden = !isOwner() || !tmpList.length || assign; $('fixBtn').textContent = T().fixAll(tmpList.length);
+  if (dates.includes(today)) {  // 今日まだの枠（初めて見た人も、まず何をすればいいか分かるように）
+    const left = [];
+    for (const c of chans) { if (only && c.id !== only) continue; for (const r of rowsOf(c.id)) if (state(c.id, r, today) === 'todo') { const pf = (r.platforms || ['X']).map((x) => PF[x] || x).join('・'); left.push(`${c.name.length > 8 ? c.id.toUpperCase() : c.name} ${r.label && !r.label.startsWith(pf) ? pf + ' ' + r.label : (r.label || pf)}${ownerOf(c.id, r, today) ? '（' + tOwner(ownerOf(c.id, r, today)) + '）' : ''}`); } }
+    $('today').textContent = left.length ? `今日まだの予約 ${left.length}件：${left.join('、')}` : '今日の予約はすべて完了です。';
+  } else $('today').textContent = '';
+  if (scroll) { const h = document.getElementById('h-' + today), b = $('board'); if (h) b.scrollLeft = Math.max(0, h.getBoundingClientRect().left - b.getBoundingClientRect().left + b.scrollLeft - b.querySelector('.rowh').offsetWidth - b.querySelector('.pjh').offsetWidth - 2 * h.offsetWidth); }
+}
+$('proj').addEventListener('change', () => render(false));
+
+// 予約完了の切り替え：ハブの予約タブと同じ枠（キー「チャンネル|日付|SNS|時刻」）に scheduled を書く。ほかの印（返信・準備中など）はそのまま
+const teamCode = () => { try { return localStorage.getItem('remitech-team-code') || ''; } catch { return ''; } };
+const setTeamCode = (v) => { try { if (v) localStorage.setItem('remitech-team-code', v); else localStorage.removeItem('remitech-team-code'); } catch {} };
+const say = (t) => { $('out').textContent = t; };
+// うまくいったときは、残る文ではなく2秒ほどで消える通知にする
+let toastTimer = 0;
+const toast = (t) => { say(''); const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200); };
+let pending = null;  // パスワードを入れたら続けて押す枠
+async function toggle(btn) {
+  const ch = btn.dataset.ch, date = btn.dataset.date, r = rowsOf(ch)[+btn.dataset.row];
+  if (!r) return;
+  if (!teamCode()) { pending = btn.dataset; $('codebox').hidden = false; $('code').focus(); say(T().askCode); return; }
+  // オーナー：まだ→確定、仮→確定、確定→まだ。ほか（AI など）：まだ⇄仮。確定済みはオーナーしか戻せない
+  const cur = state(ch, r, date), own = isOwner();
+  if (cur === 'ok' && !own) { say(T().onlyOwner); return; }
+  if (cur === 'tmp' && own) { await confirmSlots([{ ch, r, d: date }]); return; }
+  const on = cur === 'todo', pfs = r.platforms || ['X'];
+  const keys = pfs.map((pf) => `${ch}|${date}|${pf}|${timeOn(ch, r, date)}`), before = keys.map((k) => slots[k]);
+  const ok = 'ok|' + slotKeyOf(ch, r, date), okBefore = memos[ok];
+  keys.forEach((k) => { slots[k] = { ...(slots[k] || {}), scheduled: on, skip: false }; });  // 先に画面を変える
+  if (own || !on) memos[ok] = on ? 'owner:' + localDate(new Date()) : '';
+  render(false); say(T().saving);
+  let err = '';
+  for (const k of keys) {
+    const x = slots[k];
+    try {
+      const res = await fetch(BOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 's', key: k, value: { scheduled: on, reply: !!x.reply, replyAt: x.replyAt || '', status: x.status || '', skip: false }, code: teamCode() }) });
+      if (res.status === 403) { err = 'code'; break; }
+      if (res.status === 429) { err = 'many'; break; }
+      if (!res.ok) { err = 'net'; break; }
+    } catch { err = 'net'; break; }
+  }
+  if (!err && memos[ok] !== okBefore && (okBefore || memos[ok])) err = await postMemo(ok, memos[ok]);
+  if (err) {
+    keys.forEach((k, i) => { if (before[i]) slots[k] = before[i]; else delete slots[k]; });  // もとに戻す
+    if (okBefore === undefined) delete memos[ok]; else memos[ok] = okBefore;
+    render(false);
+    if (err === 'code') { setTeamCode(''); pending = btn.dataset; $('codebox').hidden = false; $('code').value = ''; $('code').focus(); }
+    say(err === 'code' ? T().badCode : err === 'many' ? T().many : T().net);
+    return;
+  }
+  const dd = `${+date.slice(5, 7)}/${+date.slice(8)}`;
+  toast(on ? (own ? T().fixMsg(dd, tw(r.label)) : T().tmpMsg(dd, tw(r.label))) : T().doneMsg(dd, tw(r.label), false));
+}
+const postMemo = async (key, value) => {
+  try {
+    const res = await fetch(BOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'm', key, value, code: teamCode() }) });
+    return res.status === 403 ? 'code' : res.status === 429 ? 'many' : res.ok ? '' : 'net';
+  } catch { return 'net'; }
+};
+// 仮チェックを確定（オーナーだけ）：memos「ok|枠の鍵」に「owner:日付」を書く
+async function confirmSlots(list) {
+  if (!isOwner() || !list.length) return;
+  if (!teamCode()) { $('codebox').hidden = false; $('code').focus(); say(T().askCode); return; }
+  const v = 'owner:' + localDate(new Date()), ks = list.map((x) => 'ok|' + slotKeyOf(x.ch, x.r, x.d)), before = ks.map((k) => memos[k]);
+  ks.forEach((k) => { memos[k] = v; }); render(false); say(T().saving);
+  let err = '', n = 0;
+  for (const k of ks) { err = await postMemo(k, v); if (err) break; n++; }
+  if (err) {
+    ks.slice(n).forEach((k, i) => { const b = before[n + i]; if (b === undefined) delete memos[k]; else memos[k] = b; });
+    render(false);
+    if (err === 'code') { setTeamCode(''); $('codebox').hidden = false; $('code').value = ''; $('code').focus(); }
+    say(err === 'code' ? T().badCode : err === 'many' ? T().many : T().net);
+    return;
+  }
+  toast(list.length === 1 ? T().fixMsg(`${+list[0].d.slice(5, 7)}/${+list[0].d.slice(8)}`, tw(list[0].r.label)) : T().fixDone(n));
+}
+$('fixBtn').addEventListener('click', () => confirmSlots(tmpList.slice()));
+// 押し方（2026-12-04 remitech指定）：1回クリック＝予約完了の切り替え、ダブルクリック（スマホは長押しか2回タップ）＝「投稿しない」の理由を選ぶ。
+// ダブルクリックと見分けるため、1回クリックは少し（0.28秒）待ってから動かす。「投稿しない」の丸は1回でも理由のメニューを開く
+let clickTimer = 0, pressTimer = 0, longDone = false, lastBtn = null, lastAt = 0;
+$('tbl').addEventListener('click', (e) => {
+  const b = e.target.closest('button.d'); if (!b) return;
+  if (longDone) { longDone = false; return; }
+  if (assign) { setOwner(b); return; }
+  if (b.classList.contains('skip')) { openSkip(b); return; }
+  const now = Date.now();
+  if (clickTimer && lastBtn === b && now - lastAt < 300) { clearTimeout(clickTimer); clickTimer = 0; openSkip(b); return; }
+  clearTimeout(clickTimer); lastBtn = b; lastAt = now; clickTimer = setTimeout(() => { clickTimer = 0; toggle(b); }, 280);
+});
+$('tbl').addEventListener('pointerdown', (e) => {
+  const b = e.target.closest('button.d'); if (!b || assign || e.pointerType === 'mouse') return;
+  clearTimeout(pressTimer); longDone = false;
+  pressTimer = setTimeout(() => { longDone = true; clearTimeout(clickTimer); clickTimer = 0; if (navigator.vibrate) navigator.vibrate(15); openSkip(b); }, 500);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => $('tbl').addEventListener(ev, () => clearTimeout(pressTimer)));
+// 右クリック（パソコン）でも理由のメニュー。長押しで出るスマホのメニューは止める
+$('tbl').addEventListener('contextmenu', (e) => { const b = e.target.closest('button.d'); if (!b || assign) return; e.preventDefault(); if (!longDone) openSkip(b); });
+// 理由のメニュー
+let menuFor = null;
+function openSkip(btn) {
+  const ch = btn.dataset.ch, date = btn.dataset.date, r = rowsOf(ch)[+btn.dataset.row];
+  if (!r) return;
+  menuFor = { ch, date, row: btn.dataset.row };
+  const cur = state(ch, r, date) === 'skip' ? reasonOf(ch, r, date) : null, m = $('skipmenu');
+  m.innerHTML = `<p>${esc(T().skipHead(`${+date.slice(5, 7)}/${+date.slice(8)}`, tw(r.label)))}</p>` +
+    REASONS.map((id) => `<button type="button" role="menuitemradio" aria-checked="${cur && cur.id === id}" data-r="${id}"><i class="d skip r-${id}">${T().rmark[id]}</i>${esc(id === 'etc' && cur && cur.id === 'etc' && cur.text ? T().reasons.etc + '：' + cur.text : T().reasons[id])}</button>`).join('') +
+    (cur ? `<hr><button type="button" role="menuitem" data-r=""><i class="d"></i>${esc(T().skipBack)}</button>` : '');
+  m.hidden = false;
+  const b = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.max(12, Math.min(innerWidth - w - 12, b.left + b.width / 2 - w / 2)) + 'px';
+  m.style.top = (b.bottom + 6 + h < innerHeight ? b.bottom + 6 : Math.max(12, b.top - h - 6)) + 'px';
+  m.querySelector('button').focus();
+}
+const closeSkip = () => { $('skipmenu').hidden = true; menuFor = null; };
+document.addEventListener('pointerdown', (e) => { if (menuFor && !e.target.closest('#skipmenu')) closeSkip(); }, true);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menuFor) closeSkip(); });
+$('board').addEventListener('scroll', () => { if (menuFor) closeSkip(); });
+$('skipmenu').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-r]'); if (!b || !menuFor) return;
+  let v = b.dataset.r;
+  if (v === 'etc') { const cur = memos['skip|' + slotKeyOf(menuFor.ch, rowsOf(menuFor.ch)[+menuFor.row], menuFor.date)]; const t = prompt(T().skipEtcAsk, typeof cur === 'string' && cur.startsWith('etc:') ? cur.slice(4) : ''); if (t === null) return; v = t.trim() ? 'etc:' + t.trim().slice(0, 60) : 'etc'; }
+  const f = menuFor; closeSkip(); setSkip(f, v);
+});
+// 「投稿しない」を書く：枠（slots）に skip（予約完了は外す）、理由は memos「skip|枠の鍵」。v が空ならまだに戻す
+async function setSkip(f, v) {
+  const ch = f.ch, date = f.date, r = rowsOf(ch)[+f.row];
+  if (!r) return;
+  if (!teamCode()) { pending = { ch, row: f.row, date, skip: v }; $('codebox').hidden = false; $('code').focus(); say(T().askCode); return; }
+  const on = !!v, pfs = r.platforms || ['X'];
+  const keys = pfs.map((pf) => `${ch}|${date}|${pf}|${timeOn(ch, r, date)}`), before = keys.map((k) => slots[k]);
+  const mk = 'skip|' + slotKeyOf(ch, r, date), mBefore = memos[mk];
+  keys.forEach((k) => { slots[k] = { ...(slots[k] || {}), skip: on, ...(on ? { scheduled: false } : {}) }; });
+  memos[mk] = on ? v : '';
+  render(false); say(T().saving);
+  let err = '';
+  const post = async (body) => {
+    try {
+      const res = await fetch(BOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, code: teamCode() }) });
+      return res.status === 403 ? 'code' : res.status === 429 ? 'many' : res.ok ? '' : 'net';
+    } catch { return 'net'; }
+  };
+  for (const k of keys) { const x = slots[k]; err = await post({ kind: 's', key: k, value: { scheduled: !!x.scheduled, reply: !!x.reply, replyAt: x.replyAt || '', status: x.status || '', skip: on } }); if (err) break; }
+  if (!err) err = await post({ kind: 'm', key: mk, value: on ? v : '' });
+  if (!err && on && memos['ok|' + slotKeyOf(ch, r, date)]) { memos['ok|' + slotKeyOf(ch, r, date)] = ''; err = await post({ kind: 'm', key: 'ok|' + slotKeyOf(ch, r, date), value: '' }); }
+  if (err) {
+    keys.forEach((k, i) => { if (before[i]) slots[k] = before[i]; else delete slots[k]; });
+    if (mBefore === undefined) delete memos[mk]; else memos[mk] = mBefore;
+    render(false);
+    if (err === 'code') { setTeamCode(''); pending = { ch, row: f.row, date, skip: v }; $('codebox').hidden = false; $('code').value = ''; $('code').focus(); }
+    say(err === 'code' ? T().badCode : err === 'many' ? T().many : T().net);
+    return;
+  }
+  const dd = `${+date.slice(5, 7)}/${+date.slice(8)}`;
+  toast(on ? T().skipMsg(dd, tw(r.label), reasonText(reasonOf(ch, r, date))) : T().doneMsg(dd, tw(r.label), false));
+}
+// 担当の付け外し：その枠の memos「own|枠の鍵」に名前を書く（外すときは、行の決まりで担当なら '-'、そうでなければ空）
+async function setOwner(btn) {
+  const ch = btn.dataset.ch, date = btn.dataset.date, r = rowsOf(ch)[+btn.dataset.row];
+  if (!r) return;
+  if (!teamCode()) { pending = btn.dataset; $('codebox').hidden = false; $('code').focus(); say(T().askCode); return; }
+  const k = ownKey(ch, r, date), before = memos[k], on = ownerOf(ch, r, date) !== ASSIGNEE;
+  const v = on ? (OWNER[ch + '|' + r.label] === ASSIGNEE ? '' : ASSIGNEE) : (OWNER[ch + '|' + r.label] ? '-' : '');
+  memos[k] = v; render(false); say(T().saving);
+  let err = '';
+  try {
+    const res = await fetch(BOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'm', key: k, value: v, code: teamCode() }) });
+    if (res.status === 403) err = 'code'; else if (res.status === 429) err = 'many'; else if (!res.ok) err = 'net';
+  } catch { err = 'net'; }
+  if (err) {
+    if (before === undefined) delete memos[k]; else memos[k] = before;
+    render(false);
+    if (err === 'code') { setTeamCode(''); pending = btn.dataset; $('codebox').hidden = false; $('code').value = ''; $('code').focus(); }
+    say(err === 'code' ? T().badCode : err === 'many' ? T().many : T().net);
+    return;
+  }
+  toast(T().assignDone(`${+date.slice(5, 7)}/${+date.slice(8)}`, tw(r.label), tOwner(ASSIGNEE), on));
+}
+// 「担当 ウニョン」ボタン：オンの間は丸を押すと担当の付け外し。もう一度押すとオフ（ふつうの予約チェック）
+function setAssign(v) {
+  assign = v; document.body.classList.toggle('assign', v);
+  $('whoBtn').setAttribute('aria-pressed', String(v));
+  render(false); say(v ? T().assignOn(tOwner(ASSIGNEE)) : '');
+}
+$('whoBtn').addEventListener('click', () => setAssign(!assign));
+$('codebox').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = $('code').value.trim(); if (!v) return;
+  setTeamCode(v); $('codebox').hidden = true;
+  if (pending && pending.skip !== undefined) { const p = pending; pending = null; setSkip(p, p.skip); return; }
+  if (pending) { const p = pending; pending = null; const b = $('tbl').querySelector(`button.d[data-ch="${p.ch}"][data-row="${p.row}"][data-date="${p.date}"]`); if (b) (assign ? setOwner : toggle)(b); }
+});
+$('month').addEventListener('change', () => render(true));
+
+// 見るのはログインなし。右上は、ログインしていれば名前のメニュー
+document.addEventListener('tri-user', (e) => { renderWho(e.detail); if (chans.length) render(false); });
+import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
+document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => {
+  lang = b.dataset.lang; try { localStorage.setItem('board-lang', lang); } catch {}
+  applyLang(); say(assign ? T().assignOn(tOwner(ASSIGNEE)) : '');
+  const pv = $('proj').value, mv = $('month').value;
+  $('proj').options[0].textContent = T().all;
+  [...$('month').options].forEach((o) => { o.textContent = T().ym(+o.value.slice(0, 4), +o.value.slice(5)); });
+  $('proj').value = pv; $('month').value = mv; render(false);
+}));
+// 「今日へ」：今月に戻して今日の列までスクロール
+$('jump').addEventListener('click', () => { const m = localDate(new Date()).slice(0, 7); if ($('month').value !== m) $('month').value = m; render(true); });
+// 説明と凡例はふだん閉じたまま（「説明」を押したときだけ）（2026-12-01 remitech指定）
+applyLang();
+// SNS 運用方針と行の手順メモ（内部資料）：ハブのログイン（localStorage 'remitech-auth'）で関係者だけがサーバーから読む（2026-12-04 remitech指定）
+// 中身の形：{ updated, notion?, ja: { title, sections: [{ h, body, note? }], tips: { 'nacha|IG 動画': '…' } }, ko: { 同じ形 } }
+var opsDoc = null, opsState = '';
+function hubToken() { try { const v = JSON.parse(localStorage.getItem('remitech-auth') || 'null'); return v && v.token && v.exp > Date.now() ? v.token : ''; } catch { return ''; } }
+function drawOps() {
+  const box = $('ops'), hint = $('opsHint'); if (!box || !hint) return;
+  const d = opsDoc && (opsDoc[lang] || opsDoc.ja);
+  box.hidden = !d; hint.hidden = !!d || opsState !== 'need';
+  hint.innerHTML = T().opsHint;
+  if (!d) return;
+  $('opsT').textContent = d.title || T().opsT;
+  $('opsBody').innerHTML = (d.sections || []).map((x) => `<h3>${esc(x.h)}</h3>${x.body ? `<pre>${esc(x.body)}</pre>` : ''}${x.note ? `<p>${esc(x.note)}</p>` : ''}`).join('')
+    + (opsDoc.notion ? `<p><a href="${esc(opsDoc.notion)}" target="_blank" rel="noopener">Notion</a></p>` : '')
+    + (opsDoc.updated ? `<p class="upd">${T().opsUpd} ${esc(opsDoc.updated)}</p>` : '');
+  for (const k of Object.keys(I18N)) I18N[k].tip = (opsDoc[k] || opsDoc.ja || {}).tips || {};
+}
+async function loadOps() {
+  const tk = hubToken(); if (!tk) { opsState = 'need'; return drawOps(); }
+  try {
+    const r = await fetch(BOOK.replace(/\/book$/, '/internal/sns-ops'), { cache: 'no-store', headers: { Authorization: 'Bearer ' + tk } });
+    if (r.ok) { opsDoc = await r.json(); opsState = 'ok'; } else opsState = r.status === 404 ? '' : 'need';
+  } catch { opsState = ''; }
+  drawOps(); if (opsDoc && chans.length) render();
+}
+
+load();
+loadOps();
+</script>
+</body>
+</html>

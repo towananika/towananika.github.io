@@ -14,4 +14,4 @@
 - 投稿管理で投稿の追加・編集・削除ができる（このブラウザの localStorage `yuyu-admin-md` に残る）。「md を書き出す」でテンプレートの形の md にして、それを `admin/data/` に入れるとサイトに反映。「テンプレート」は来月分のひな形（火・金）。「予約完了」は X と Meta ごとにこのブラウザの localStorage `yuyu-admin-marks` に残る（key は `2026-12-1:x`・`:ig`・`:fb`）
 - ヘッダー右は HIYOKO と同じ形のつまみ: 言語（地球のアイコン、選んだ言語は localStorage `yuyu-lang` に覚え、英語のページに来たらそちらへ）と、とわなにかの統合ログイン（`/triathlon/login/auth.js`）。どちらも `account.js`。ヘッダーに「とわなにか」は出さない（2026-11-30 指定）。ログイン中は「管理ページ」が出るが、見られるかどうかはサーバーが決める
 - 投稿の画像の形は、見た人が「いいね」を押し、いずれフォローしてくれるかを基準に選ぶ（2026-11-30 指定。大きさにこだわりはない）。写真は縦 4:5（1080×1350、Instagram で画面をいちばん大きく使い、X でも切られない）、手で切る絵の日は正方形 1080×1080。切り取りは AI にさせない（写真が変わる）。写真から絵や編集をするときは、先に正方形にした写真を添付し、プロンプトで同じ枠のまま出させる
-- オーナーページ `/owner/`（予約ボード `/owner/schedule/`）は、YUYU の投稿日を `admin/posts-data.js` から、予約完了を localStorage `yuyu-admin-marks` から読む（`owner/yuyu-plan.js`）。印のキーや md の形を変えるときは、そちらも合わせる
+- オーナーページ `/remitech/owner/`（投稿管理 `/remitech/owner/posts/` はこの投稿管理を枠の中に出す。予約ボード `/remitech/owner/board/`）は、YUYU の投稿日を `admin/posts-data.js` から、予約完了を localStorage `yuyu-admin-marks` から読む（`remitech/owner/yuyu-plan.js`）。印のキーや md の形を変えるときは、そちらも合わせる

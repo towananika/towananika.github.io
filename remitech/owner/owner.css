@@ -1,5 +1,5 @@
 /* オーナーページ共通：色（目に優しく、ライト・ダーク）と右上のプロフィールメニュー。
-   明るさは設定ページ（/owner/settings/）で 自動・ライト・ダーク を選べる（localStorage 'owner-theme' → html[data-theme]） */
+   明るさは設定ページ（/remitech/owner/settings/）で 自動・ライト・ダーク を選べる（localStorage 'owner-theme' → html[data-theme]） */
 :root{--bg:#F3F0E8;--panel:#FBF9F4;--panel2:#ECE8DE;--text:#33383F;--muted:#5E656E;--line:#D9D3C6;--link:#2F5E9E;--on:#FBF9F4;--mix:#8a8a8a;--f:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;color-scheme:light;--ok:#3E8A68}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1B1F26;--panel:#222831;--panel2:#2A313B;--text:#C9CED6;--muted:#9AA2AD;--line:#363E4A;--link:#9DB7DC;--on:#E6E9EE;--mix:#555;color-scheme:dark;--ok:#4E9C79}}
 :root[data-theme="dark"]{--bg:#1B1F26;--panel:#222831;--panel2:#2A313B;--text:#C9CED6;--muted:#9AA2AD;--line:#363E4A;--link:#9DB7DC;--on:#E6E9EE;--mix:#555;color-scheme:dark;--ok:#4E9C79}
