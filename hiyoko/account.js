@@ -14,16 +14,20 @@
   // 2026-12-04 user: 言語設定はプロフィールボタンの中。ログインしていなくても、このボタンから言語を変えられる
   var PERSON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
   function langs(p) {
+    // 2026-12-04 user: プロフのリストはシンプルに。「🌐 言語設定」1行だけ出し、押すと言語の選択が開く
     var H = window.HyLang; if (!H) return;
-    var w = el('div', 'lang-sw hy-acct-lang'); w.setAttribute('role', 'group'); w.setAttribute('aria-label', '言語 / Language');
-    w.appendChild(el('div', 'hy-set-h', '🌐 言語 / Language'));
+    var wrap = el('div', 'hy-acct-lang'), row = el('button', 'hy-acct-row'), list = el('div', 'lang-sw hy-acct-ls');
+    row.type = 'button'; row.setAttribute('aria-expanded', 'false');
+    row.appendChild(el('span', '', '🌐 言語設定')); var now = el('span', 'hy-acct-now', H.label[H.cur()] + ' ›'); row.appendChild(now);
+    list.hidden = true; list.setAttribute('role', 'group'); list.setAttribute('aria-label', 'Language');
+    row.addEventListener('click', function () { var o = list.hidden; list.hidden = !o; row.setAttribute('aria-expanded', o ? 'true' : 'false'); now.textContent = H.label[H.cur()] + (o ? ' ⌄' : ' ›'); });
     H.list.forEach(function (l) {
       var b = el('button'); b.type = 'button'; b.setAttribute('data-l', l); b.setAttribute('lang', l); b.setAttribute('aria-checked', H.cur() === l ? 'true' : 'false'); b.setAttribute('role', 'menuitemradio');
       b.innerHTML = '<span>' + H.label[l] + '<small>' + H.sub[l] + '</small></span>';
-      b.addEventListener('click', function () { H.set(l); });
-      w.appendChild(b);
+      b.addEventListener('click', function () { H.set(l); list.hidden = true; row.setAttribute('aria-expanded', 'false'); now.textContent = H.label[l] + ' ›'; });
+      list.appendChild(b);
     });
-    p.appendChild(w);
+    wrap.appendChild(row); wrap.appendChild(list); p.appendChild(wrap);
   }
   var last;
   function show(u) {
@@ -106,6 +110,7 @@
     '.hy-acct-d>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:3px 12px 3px 3px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:.82rem;font-weight:700;cursor:pointer;max-width:200px}' +
     '.hy-acct-d>summary::-webkit-details-marker{display:none}.hy-acct-d[open]>summary{border-color:var(--ink)}' +
     '.hy-acct-ic.hy-acct-guest{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}.hy-acct-lang{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.hy-acct-d>.hy-set-p>.hy-acct-lang:first-child{border-top:0;margin-top:0;padding-top:0}' +
+    '.hy-acct-row{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:6px 8px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:.88rem;cursor:pointer;text-align:left}.hy-acct-row:hover{background:var(--paper)}.hy-acct-now{color:var(--muted);font-size:.8rem;white-space:nowrap}.hy-acct-ls{padding:4px 0 0 8px}' +
     '.hy-acct-ic{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:.8rem;flex:none}' +
     '.hy-acct-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media (max-width:560px){.hy-acct-n{display:none}.hy-acct-d>summary{padding:3px}}' +
     '.hy-acct-e{font-size:.78rem;color:var(--muted);margin:0 0 10px;word-break:break-all}' +
