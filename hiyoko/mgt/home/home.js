@@ -120,6 +120,7 @@
           { icon: '👥', title: 'まだ関係者が0人', tone: 'warn', href: '../members/', text: 'スハ・ヘジョンのメールを入れると、2人もこの画面を使えます' });
       }
       adm.push({ icon: '🎯', title: '目標と計画', href: '../', text: '3万人までの道すじ・今期の目標' });
+      adm.push({ icon: '📈', title: 'KPI', href: '../kpi/', text: '目標に対していまどこか・効いている要因' });
       blocks.push({ type: 'cards', heading: '🧭 管理', items: adm });
       var f = ig && ig.account && ig.account.followers;
       var xf = xFollowers(xd);

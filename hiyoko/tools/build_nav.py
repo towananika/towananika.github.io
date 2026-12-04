@@ -44,12 +44,12 @@ FOOT = {"links": [("公式リンク集", "links/"), ("開発ニュース", "news
 ADMIN_TREE = [
   ("🏠 きょうの仕事", [("きょうの仕事", "mgt/home/", "mem")]),
   ("✍️ 毎日の運用", [("コメント管理", "mgt/comments/", "adm"), ("投稿チェック", "internal/play/", "mem"), ("コメント管理の説明書", "internal/cmplan/", "adm"), ("作品の承認", "internal/admin/#ug-h", "adm")]),
-  ("🎯 目標と数字", [("目標と計画", "mgt/", "adm"), ("2000人シミュ", "mgt/#sim", "adm")]),
+  ("🎯 目標と数字", [("目標と計画", "mgt/", "adm"), ("KPI", "mgt/kpi/", "adm"), ("KPIの説明書", "mgt/kpi/guide/", "adm"), ("2000人シミュ", "mgt/#sim", "adm")]),
   ("📚 Xのしくみ（根拠）", [("Xのしくみ（根拠）", "mgt/#xalgo", "adm")]),
   ("👥 会員管理", [("会員管理", "mgt/members/", "adm")]),
   ("⚙️ 設定", [("資料の登録", "internal/admin/", "adm"), ("Instagram 取り込み", "internal/admin/#ig-h", "adm"), ("X 取り込み（CSV）", "internal/admin/#x-h", "adm"), ("ページの部品（見本）", "kit/", "adm")]),
 ]
-ADMIN_PAGES = ["mgt/home/", "mgt/members/", "internal/admin/", "mgt/", "mgt/comments/", "internal/cmplan/", "internal/strategy/", "internal/review/", "internal/play/", "kit/"]
+ADMIN_PAGES = ["mgt/home/", "mgt/kpi/", "mgt/kpi/guide/", "mgt/members/", "internal/admin/", "mgt/", "mgt/comments/", "internal/cmplan/", "internal/strategy/", "internal/review/", "internal/play/", "kit/"]
 
 def admin_tree(cur):
     pre = "../" * cur.count("/")
@@ -68,7 +68,7 @@ def admin_tree(cur):
     out.append('</div></details>')
     return "".join(out)
 
-PAGES = ["", "maker/", "gallery/", "links/", "about/", "news/", "analysis/", "kpi/", "x/monthly/", "x/plan/", "internal/strategy/", "internal/review/", "internal/play/", "internal/admin/", "mgt/", "mgt/home/", "mgt/comments/", "mgt/members/", "internal/cmplan/", "kit/"]
+PAGES = ["", "maker/", "gallery/", "links/", "about/", "news/", "analysis/", "kpi/", "x/monthly/", "x/plan/", "internal/strategy/", "internal/review/", "internal/play/", "internal/admin/", "mgt/", "mgt/home/", "mgt/comments/", "mgt/members/", "mgt/kpi/", "mgt/kpi/guide/", "internal/cmplan/", "kit/"]
 # pages that fill their own "このページの目次" (report.js / join page): only tabs, left nav and footer are rebuilt
 KEEP_TOC = ["x/report/", "x/report/new/", "x/report/view/", "join/"] + [f"x/report/{n}/" for n in range(1, 100) if os.path.exists(os.path.join(ROOT, f"x/report/{n}/index.html"))]
 REDIRECTS = {"x/": "analysis/#x-overview", "ig/": "analysis/#ig-overview", "x/content/": "analysis/#x-content",
