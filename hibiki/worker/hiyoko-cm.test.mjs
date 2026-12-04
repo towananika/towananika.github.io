@@ -163,4 +163,8 @@ test('テスト用コメント：足せる・候補がつく・消せる', async
   const d = await cmHandle(s, 'cm_set', { id: r.item.id, del: true }, OWNER, 4, fake(), NOW);
   assert.equal(d.deleted, r.item.id);
   assert.deepEqual(await s.get('cm:items'), {});
+  const x = await cmHandle(s, 'cm_test', { pf: 'x', n: 3 }, OWNER, 4, fake(), NOW);
+  assert.equal(x.items.length, 3); assert.ok(x.items.every((i) => i.pf === 'x' && i.test && i.user));
+  assert.equal(new Set(x.items.map((i) => i.text)).size, 3);
+  assert.equal(Object.keys(await s.get('cm:items')).length, 3);
 });

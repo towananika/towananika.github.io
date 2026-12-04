@@ -279,17 +279,24 @@ export async function cmHandle(storage, action, input, who, rank, f = fetch, now
     await storage.put("cm:items", items);
     return { ok: true, item: { ...it, opts: options(it, ctxFor(items, it, now)) } };
   }
-  // テスト用のコメントを1件（画面の中だけ。IG・X には出ない。「テスト」の札つき、cm_set {del} で消せる）
+  // テスト用のコメント（画面の中だけ。IG・X には出ない。「テスト」の札つき、cm_set {del} で消せる）
+  // { pf: "ig"|"x", n: 1〜5, text } → n件。種類がばらけるよう、見本を順番に使う
   if (action === "cm_test") {
     const items = (await storage.get("cm:items")) || {};
-    const T = ["so cute 🐣", "I love this", "gm hiyoko", "how do i buy?", "かわいい", "귀여워요", "same 😮‍💨", "I got it"];
-    const text = typeof input.text === "string" && input.text.trim() ? input.text.trim().slice(0, 300) : T[Math.floor(now / 1000) % T.length];
-    const id = "test-" + now;
-    const it = { id, post: "test", user: "test_user", text, at: new Date(now).toISOString(), likes: 0, status: "open", test: true, draft: "", kind: "", lang: "" };
-    items[id] = it;
-    Object.assign(it, draft(it, 0, ctxFor(items, it, now)), { n: 0, dt: now });
+    const T = ["so cute 🐣", "how do i buy?", "かわいい", "귀여워요", "same 😮‍💨", "I got it", "gm hiyoko", "when binance?", "アプリが開かない", "이거 뭐예요?", "I love this", "おはよう"];
+    const pf = input.pf === "x" ? "x" : "ig", n = Math.min(5, Math.max(1, Number(input.n) || 1));
+    const one = typeof input.text === "string" && input.text.trim() ? input.text.trim().slice(0, 300) : "";
+    const k0 = Math.floor(now / 1000) % T.length, out = [];
+    for (let i = 0; i < n; i++) {
+      const at = now - (n - 1 - i) * 1000, id = "test-" + pf + "-" + at;
+      const it = { id, post: "test", user: "test_user" + (i + 1), text: one || T[(k0 + i * 5) % T.length], at: new Date(at).toISOString(), likes: 0, status: "open", test: true, pf, draft: "", kind: "", lang: "" };
+      items[id] = it;
+      Object.assign(it, draft(it, 0, ctxFor(items, it, at)), { n: 0, dt: at });
+      out.push(it);
+    }
     await storage.put("cm:items", items);
-    return { ok: true, item: { ...it, opts: options(it, ctxFor(items, it, now)) } };
+    const ex = (it) => ({ ...it, opts: options(it, ctxFor(items, it, now)) });
+    return { ok: true, item: ex(out[0]), items: out.map(ex) };
   }
   // X 用（コメントは集めない）：言語と種類から候補を4つ。recent＝その端末で最近コピーした文（新しい順）→ 部品がかぶらないように選ぶ
   if (action === "cm_opts") {
