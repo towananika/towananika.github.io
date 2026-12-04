@@ -627,7 +627,7 @@
       { id: 'a2r', title: '教養：アメリカの文化と歴史', titleT: 'Gen ed: American culture and history', credits: 3, cat: 'gen', area: 'culture', goals: [['Understand short texts about American holidays, food and history', ['us1', 'us2', 'us3'], ['c']], ['Know the key words', ['us1', 'us2', 'us3'], ['w']]], units: [
         { id: 'us1', title: '感謝祭', titleT: 'Thanksgiving', icon: '🦃', kind: 'read',
           text: 'Thanksgiving is on the fourth Thursday of November. Many families travel long distances to eat dinner together. The usual meal is roast turkey with stuffing, mashed potatoes, cranberry sauce and pumpkin pie. Before eating, some families say what they are thankful for. On TV, people watch parades and American football. The next day is called Black Friday, and many stores have big sales. For many Americans, Thanksgiving is the busiest travel weekend of the year.',
-          src: 'Original text written for Towana University (AI-assisted), describing common American customs.',
+          src: 'Original text written for Towana Academy (AI-assisted), describing common American customs.',
           gloss: [['distances', '距離', 2, 'how far it is from one place to another'], ['stuffing', '詰め物', 2, 'bread and herbs cooked inside or next to a turkey'], ['thankful', '感謝している', 3, 'happy and grateful for something'], ['parades', 'パレード', 2, 'groups of people marching in the street to celebrate']],
           qs: [
             { q: 'When is Thanksgiving?', a: 'The fourth Thursday of November', bad: ['The first Monday of September', 'December 25', 'The last Friday of October'], star: 3 },
@@ -636,7 +636,7 @@
           ] },
         { id: 'us2', title: '国立公園', titleT: 'National parks', icon: '🏞️', kind: 'read',
           text: 'In 1872, Yellowstone became the first national park in the world. Today the United States has more than 60 national parks, from the deserts of Utah to the glaciers of Alaska. Many Americans plan summer road trips to visit them. Visitors hike, camp and watch animals like bears, elk and bison. The parks have one simple rule: leave no trace. Take your trash with you, stay on the trails, and do not feed the animals.',
-          src: 'Original text written for Towana University (AI-assisted). Facts: U.S. National Park Service (Yellowstone established 1872).',
+          src: 'Original text written for Towana Academy (AI-assisted). Facts: U.S. National Park Service (Yellowstone established 1872).',
           gloss: [['national park', '国立公園', 3, 'a large area of nature protected by the government'], ['glaciers', '氷河', 2, 'very large areas of ice that move slowly'], ['road trips', '車の旅', 3, 'long trips by car for fun'], ['leave no trace', '跡を残さない', 3, 'leave a place exactly as you found it'], ['trails', '山道', 3, 'paths through nature for walking']],
           qs: [
             { q: 'What was special about Yellowstone in 1872?', a: 'It became the world’s first national park.', bad: ['It became a state.', 'It closed to visitors.', 'It was found by bears.'], star: 3 },
@@ -645,7 +645,7 @@
           ] },
         { id: 'us3', title: '移民の国', titleT: 'A nation of immigrants', icon: '🗽', kind: 'read',
           text: 'From 1892 to 1954, about 12 million immigrants came through Ellis Island, near the Statue of Liberty in New York. They came from Ireland, Italy, Germany, Poland and many other countries. Later, many people came from Latin America and Asia, including Korea, China, Vietnam and the Philippines. This is one reason why American English has words from so many languages, like "pizza", "taco" and "kimchi". It is also why many Americans can tell you where their grandparents came from.',
-          src: 'Original text written for Towana University (AI-assisted). Facts: National Park Service, Ellis Island (about 12 million immigrants, 1892–1954).',
+          src: 'Original text written for Towana Academy (AI-assisted). Facts: National Park Service, Ellis Island (about 12 million immigrants, 1892–1954).',
           gloss: [['immigrants', '移民', 3, 'people who come to live in a new country'], ['including', '〜をふくめて', 3, 'with something as part of a group'], ['grandparents', '祖父母', 3, 'the parents of your parents']],
           qs: [
             { q: 'What was Ellis Island?', a: 'A place where many immigrants entered the US', bad: ['A national park', 'A famous restaurant', 'A university'], star: 3 },
@@ -781,7 +781,7 @@
       { id: 'b1w', title: 'Writing 102：メールと短い意見文', titleT: 'Writing 102: Emails and short opinions', credits: 3, cat: 'req', goals: [['Write a polite email with a clear request', ['w2mail'], ['c']], ['Write a short opinion with a reason and an example', ['w2op'], ['c']], ['Join ideas with the right linking words', ['w2link']]], units: [
         { id: 'w2mail', title: 'ていねいなメール', titleT: 'A polite email', icon: '✉️', kind: 'read',
           text: 'Subject: Question about my order. Dear Customer Service, I ordered a blue jacket (order #4521) on May 3, but I received a black one. Could you please send me the blue jacket, or tell me how to return this one? I have attached a photo of the label. Thank you for your help. Best regards, Mina Park. — A good email has a clear subject line, a polite greeting, the problem in one or two sentences, a clear request ("Could you please …?"), and a polite closing.',
-          src: 'Original text written for Towana University (AI-assisted).',
+          src: 'Original text written for Towana Academy (AI-assisted).',
           gloss: [['received', '受け取った', 3, 'got something that was sent'], ['attached', '添付した', 3, 'added a file to an email'], ['label', 'ラベル', 2, 'a small piece of paper with information on a product'], ['closing', '結び', 2, 'the polite words at the end of a letter or email']],
           qs: [
             { q: 'What is Mina’s problem?', a: 'She got a black jacket instead of a blue one.', bad: ['Her jacket was too small.', 'Her order never arrived.', 'She paid twice.'], star: 3 },
@@ -790,7 +790,7 @@
           ] },
         { id: 'w2op', title: '短い意見文', titleT: 'A short opinion', icon: '💭', kind: 'read',
           text: 'Should students wear school uniforms? In my opinion, yes. The main reason is that uniforms save time and money. For example, my younger brother never has to choose clothes in the morning, and my parents spend less on fashion. Some people say uniforms stop students from showing their personality. That is true, but students can still show who they are through their ideas and activities. For these reasons, I think uniforms are a good idea. — Notice the shape: opinion, reason, example, the other side, and a short conclusion.',
-          src: 'Original text written for Towana University (AI-assisted).',
+          src: 'Original text written for Towana Academy (AI-assisted).',
           gloss: [['uniforms', '制服', 3, 'the same clothes that everyone in a group wears'], ['in my opinion', '私の意見では', 3, 'used before saying what you think'], ['personality', '個性', 3, 'the special character of a person'], ['conclusion', '結論', 3, 'the final part that gives the main idea again']],
           qs: [
             { q: 'What is the writer’s opinion?', a: 'Uniforms are a good idea.', bad: ['Uniforms should be banned.', 'Uniforms are too expensive.', 'It depends on the school.'], star: 3 },
@@ -816,7 +816,7 @@
             ['M', 'It gets very crowded on weekends, so I recommend going early in the morning.'],
             ['M', 'If you visit, don’t forget to try the clam chowder.']
           ],
-          src: 'Original text written for Towana University (AI-assisted). Pike Place Market is a real public market in Seattle.',
+          src: 'Original text written for Towana Academy (AI-assisted). Pike Place Market is a real public market in Seattle.',
           gloss: [['I’d like to tell you about', '〜について紹介します', 3, 'a polite way to start a short talk'], ['the best part', 'いちばんいいところ', 3, 'the most enjoyable or important part'], ['crowded', '混んでいる', 3, 'full of people'], ['don’t forget to', '忘れずに〜して', 3, 'a friendly way to remind someone to do something']],
           qs: [
             { q: 'What is Mina’s favorite part of the market?', a: 'The fish market', bad: ['The boats', 'The parking lot', 'The flower shop'], star: 3 },
@@ -1146,7 +1146,7 @@
             ['J', 'Huh. So the money’s just gone before you can blow it.'],
             ['M', 'Exactly. Out of sight, out of mind.']
           ],
-          src: 'Original script written for Towana University (AI-assisted), in the style of a casual podcast. It is general advice, not financial advice.',
+          src: 'Original script written for Towana Academy (AI-assisted), in the style of a casual podcast. It is general advice, not financial advice.',
           gloss: [['confession', '告白', 2, 'telling the truth about something you feel a little bad about'], ['stick to', '守る・続ける', 3, 'to keep following a plan or rule'], ['splurge', '散財する', 2, 'to spend a lot of money on something you enjoy'], ['paying myself first', '先に自分に払う（先取り貯金）', 3, 'saving money as soon as you are paid, before spending'], ['blow it', '使い果たす', 2, 'in casual talk, to spend money quickly and carelessly'], ['out of sight, out of mind', '見えなければ忘れる', 3, 'you stop thinking about things you cannot see']],
           qs: [
             { q: 'What is Jake’s money problem?', a: 'He spends too much on food delivery.', bad: ['He buys too many concert tickets.', 'He has no job.', 'He never checks his spending.'], star: 3 },
@@ -1163,7 +1163,7 @@
             ['M', 'Okay. Is there any way to get a credit for the lost day?'],
             ['B', 'Absolutely. I’ve applied a one-day credit to your next bill. Anything else I can help with?']
           ],
-          src: 'Original script written for Towana University (AI-assisted). The company and people are fictional.',
+          src: 'Original script written for Towana Academy (AI-assisted). The company and people are fictional.',
           gloss: [['down', '止まっている', 3, 'not working (for a system or the internet)'], ['account holder', '契約者', 3, 'the person whose name is on the account'], ['on it', '対応中で', 3, 'already working on a problem'], ['back up', '復旧して', 3, 'working again'], ['a credit', '返金・値引き', 3, 'money taken off what you must pay'], ['anything else', 'ほかにご用は', 3, 'a polite question at the end of a service call']],
           qs: [
             { q: 'Why is Mina calling?', a: 'Her internet is not working.', bad: ['Her bill is too high.', 'She wants to move.', 'She wants a faster plan.'], star: 3 },
@@ -1178,7 +1178,7 @@
             ['N', 'If you need to reschedule, give us a call at least twenty-four hours ahead, or there’s a fifty-dollar fee.'],
             ['N', 'Our number is five-five-five, two-oh-one, eight-eight-four-oh. Thanks, and have a great day.']
           ],
-          src: 'Original script written for Towana University (AI-assisted). The clinic and phone number are fictional (555 numbers are not real).',
+          src: 'Original script written for Towana Academy (AI-assisted). The clinic and phone number are fictional (555 numbers are not real).',
           gloss: [['twelfth', '12日', 2, 'number 12 in order, used for dates'], ['cleaning', '歯のクリーニング', 2, 'a visit to have your teeth cleaned'], ['have a great day', '良い一日を', 3, 'a friendly way to end a call or talk'], ['insurance card', '保険証', 3, 'a card that shows you have health insurance'], ['give us a call', 'お電話ください', 3, 'a friendly way to say “call us”'], ['ahead', '前もって', 3, 'before a certain time']],
           qs: [
             { q: 'When is Mina’s visit?', a: 'Thursday at 3:15', bad: ['Tuesday at 3:15', 'Thursday at 3:50', 'Friday at 2:15'], star: 3 },
@@ -1194,7 +1194,7 @@
             ['A', 'First one… good. Second one… good! The Hawks lead by two with four seconds left!'],
             ['A', 'The pass is in, a desperate shot from half court… no good! The Hawks win it! Unbelievable!']
           ],
-          src: 'Original script written for Towana University (AI-assisted), in the style of live basketball radio. The teams and players are fictional.',
+          src: 'Original script written for Towana Academy (AI-assisted), in the style of live basketball radio. The teams and players are fictional.',
           gloss: [['down by three', '3点負けている', 3, 'behind by three points'], ['tension', '緊張', 3, 'a feeling of worry and excitement before something happens'], ['tie game', '同点', 3, 'both teams have the same score'], ['comeback', '逆転・追い上げ', 3, 'when a team that was losing starts to win'], ['fouled', 'ファウルを受けた', 2, 'hit or stopped by a player against the rules'], ['desperate', '必死の', 2, 'tried with little hope, because there is no other choice']],
           qs: [
             { q: 'What happened in the game?', a: 'The Hawks came back from far behind and won.', bad: ['The Hawks lost by two.', 'The game ended in a tie.', 'The Hawks led the whole game.'], star: 3 },
@@ -1239,7 +1239,7 @@
             ['C', 'Sure, we’ll give you a heads-up before we enter. In the meantime, I’ll drop off a space heater tonight.'],
             ['M', 'That would be great. Thanks so much.']
           ],
-          src: 'Original script written for Towana University (AI-assisted). The people are fictional.',
+          src: 'Original script written for Towana Academy (AI-assisted). The people are fictional.',
           gloss: [['sorry to bother you', 'お手数ですが', 3, 'a polite way to start asking for help'], ['blowing', '吹き出している', 2, 'pushing air out'], ['let themselves in', '自分で鍵をあけて入る', 2, 'to open the door and go in without help'], ['a heads-up', '事前の知らせ', 3, 'a short warning before something happens'], ['in the meantime', 'それまでの間', 3, 'until something else happens'], ['space heater', '小型ヒーター', 2, 'a small heater you can carry to warm one room']],
           qs: [
             { q: 'What is the problem in Mina’s apartment?', a: 'The heater blows only cold air.', bad: ['The heater is too loud.', 'The door does not lock.', 'The water is cold.'], star: 3 },
@@ -1248,7 +1248,7 @@
           ] },
         { id: 'lu4', title: '信用スコアって何？', titleT: 'What is a credit score?', icon: '📊', kind: 'read',
           text: 'In the United States, a three-digit number follows you almost everywhere: your credit score. Most scores run from 300 to 850, and a higher score tells lenders that you are likely to pay back what you borrow. Landlords may check it before they rent you an apartment, and it can change the interest rate on a car loan by several percentage points. Newcomers are often surprised to find that they have no score at all, because their history from home does not count. The main factors are simple. Paying every bill on time matters most. Using only a small part of your credit limit helps, too; many advisers suggest staying under 30 percent. A long history raises your score, so closing your oldest card can hurt. To build a score from zero, many people start with a secured card, which is backed by a deposit, and pay it off in full each month.',
-          src: 'Original text written for Towana University (AI-assisted). It explains the US system in general terms; it is not financial advice.',
+          src: 'Original text written for Towana Academy (AI-assisted). It explains the US system in general terms; it is not financial advice.',
           gloss: [['three-digit', '3けたの', 2, 'with three numbers, such as 720'], ['lenders', '貸し手', 3, 'banks or companies that lend money'], ['newcomers', '新しく来た人', 3, 'people who have just arrived in a place'], ['credit limit', '利用限度額', 3, 'the most you are allowed to borrow on a card'], ['secured card', 'デポジット型カード', 2, 'a credit card backed by money you pay first'], ['in full', '全額', 3, 'all of it, not just part']],
           qs: [
             { q: 'What is the text mainly about?', a: 'A credit score affects much of US life, and you can build one with simple habits.', bad: ['Credit cards are dangerous for newcomers.', 'Scores from other countries count in the US.', 'Only car buyers need a credit score.'], star: 3 },
@@ -1259,7 +1259,7 @@
       { id: 'psy', title: '教養：くらしの心理学', titleT: 'Gen ed: Psychology of everyday life', credits: 3, cat: 'gen', area: 'society', cefr: 'B2', goals: [['Explain how habits form and change', ['py1'], ['c']], ['Explain why people put things off', ['py2'], ['c']], ['Explain why first impressions are hard to change', ['py3'], ['c']], ['Explain how people recover from stress', ['py4'], ['c']], ['Know the key words', ['py1', 'py2', 'py3', 'py4'], ['w']]], units: [
         { id: 'py1', title: '習慣はどうできる', titleT: 'How habits form', icon: '🔁', kind: 'read',
           text: 'Why do you check your phone the moment you wake up? Psychologists describe many habits as a loop with three parts. First comes a cue, something that triggers the behavior, like the alarm going off. Then comes the routine itself: you reach for the phone. Finally there is a reward, such as a small burst of news or messages. Repeat the loop enough times, and the behavior becomes automatic; you no longer decide to do it. This explains why willpower alone often fails. Instead of fighting the routine, it is usually easier to change the cue or the reward. If you keep your phone in another room, the cue disappears. If you want a new habit, attach it to something you already do: after I pour my coffee, I will read one page. Research suggests that new habits take weeks or even months to feel natural, so missing one day is not a disaster. What matters is getting back on track.',
-          src: 'Original text written for Towana University (AI-assisted), based on widely taught ideas in psychology.',
+          src: 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in psychology.',
           gloss: [['loop', '輪・くり返し', 2, 'a set of steps that keeps repeating'], ['behavior', '行動', 3, 'the way a person acts'], ['cue', 'きっかけ', 3, 'a signal that tells you to start doing something'], ['willpower', '意志の力', 3, 'the strength to control what you do'], ['disaster', '大失敗', 3, 'something very bad that causes a lot of trouble'], ['back on track', '元の調子にもどる', 3, 'doing the right thing again after a problem']],
           qs: [
             { q: 'What does the writer say about habits?', a: 'Habits run as a loop, and changing the cue or reward works better than willpower alone.', bad: ['Phones are bad for everyone.', 'Habits never change.', 'Willpower is the only way to change.'], star: 3 },
@@ -1268,7 +1268,7 @@
           ] },
         { id: 'py2', title: 'なぜ先のばしにする', titleT: 'Why we put things off', icon: '⏳', kind: 'read',
           text: 'Almost everyone procrastinates sometimes, but it is not simply laziness. Many researchers now see it as a problem of managing feelings. When a task makes us feel bored, anxious or unsure, avoiding it brings quick relief. We clean the kitchen, scroll through videos, or answer easy emails instead. The relief is real, but short, and the task is still waiting, now with less time. One useful trick is to make the first step tiny: open the document and write one sentence. Starting is often the hardest part, and once we begin, the bad feeling usually shrinks. Another is to be kind to yourself. In one study, students who forgave themselves for putting off studying for one exam procrastinated less before the next one. Blaming yourself tends to add more bad feelings, which makes avoiding the task even more tempting.',
-          src: 'Original text written for Towana University (AI-assisted), based on widely reported research on procrastination.',
+          src: 'Original text written for Towana Academy (AI-assisted), based on widely reported research on procrastination.',
           gloss: [['procrastinates', '先のばしにする', 3, 'delays doing something that should be done'], ['laziness', '怠け', 2, 'not wanting to work or make an effort'], ['relief', '安心・ほっとすること', 3, 'a good feeling when something bad stops'], ['shrinks', '小さくなる', 2, 'becomes smaller'], ['forgave', '許した', 2, 'stopped being angry at someone (past of forgive)'], ['tempting', 'ひかれる', 2, 'making you want to do something']],
           qs: [
             { q: 'According to the text, what is procrastination mainly about?', a: 'Avoiding bad feelings', bad: ['Being lazy', 'Having too much free time', 'Not being smart enough'], star: 3 },
@@ -1277,7 +1277,7 @@
           ] },
         { id: 'py3', title: '第一印象は消えにくい', titleT: 'Why first impressions stick', icon: '👀', kind: 'read',
           text: 'We often form an opinion of a person within seconds, and that first impression is surprisingly hard to change. Part of the reason is the halo effect: if we notice one good quality, such as a warm smile, we tend to assume other good qualities too, like honesty or intelligence. Another reason is confirmation bias. Once we have an opinion, we pay more attention to information that supports it and quietly ignore what does not. If a new coworker arrives late on the first day, we may remember every later delay and forget the many days they were early. None of this means first impressions are always wrong. But it does mean that good decisions, in hiring or in friendship, need more than a quick feeling. Some companies now use the same set of questions for every job candidate, so that a strong first impression does not decide everything.',
-          src: 'Original text written for Towana University (AI-assisted), based on widely taught ideas in social psychology.',
+          src: 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in social psychology.',
           gloss: [['first impression', '第一印象', 3, 'the opinion you form when you first meet someone'], ['halo effect', 'ハロー効果', 3, 'when one good quality makes us think a person is good in other ways'], ['hiring', '採用', 3, 'choosing and employing new workers'], ['confirmation bias', '確証バイアス', 3, 'noticing only information that supports what we already believe'], ['coworker', '同僚', 3, 'a person you work with'], ['candidate', '候補者', 3, 'a person who is trying to get a job or position']],
           qs: [
             { q: 'What is the writer’s main point about first impressions?', a: 'First impressions are hard to change because of mental shortcuts, so big decisions need more than a feeling.', bad: ['First impressions are always wrong.', 'People should smile more at work.', 'Companies should not hire late people.'], star: 3 },
@@ -1286,7 +1286,7 @@
           ] },
         { id: 'py4', title: 'ストレスから立ち直る力', titleT: 'Bouncing back from stress', icon: '🌿', kind: 'read',
           text: 'Stress is not always the enemy. A little pressure before a presentation can sharpen your focus. The trouble starts when stress stays high for weeks with no recovery. Psychologists use the word resilience for the ability to bounce back, and the good news is that it is not a fixed trait. It can be built. Three things show up again and again in research. The first is connection: people who have someone to talk to recover faster. The second is the basics, which sound boring but work: sleep, movement and regular meals. The third is how we explain bad events to ourselves. Telling yourself “this is temporary, and it is only one part of my life” protects you better than “this always happens, and it ruins everything.” Resilient people still feel pain. The difference is that they do not see it as the end of the story.',
-          src: 'Original text written for Towana University (AI-assisted), based on widely taught ideas in psychology. It is not medical advice.',
+          src: 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in psychology. It is not medical advice.',
           gloss: [['sharpen', '鋭くする', 2, 'to make clearer or stronger'], ['recovery', '回復', 3, 'getting better after something bad or tiring'], ['resilience', '立ち直る力', 3, 'the ability to recover after something difficult'], ['bounce back', '立ち直る', 3, 'to return to a good state after a problem'], ['trait', '性格の特徴', 2, 'a quality that is part of who a person is'], ['temporary', '一時的な', 3, 'lasting only for a short time']],
           qs: [
             { q: 'What is the main message about resilience?', a: 'Resilience can be built through connection, healthy basics and how we explain bad events.', bad: ['All stress is bad for you.', 'Resilient people feel no pain.', 'Resilience is something you are born with.'], star: 3 },
@@ -1393,7 +1393,7 @@
             ['J', 'Quick update: it’s pouring outside, so, uh, change of plans. We’re doing a little grocery haul instead.'],
             ['J', 'Anyway, that’s it for today. If you liked this, you know what to do. See you in the next one!']
           ],
-          src: 'Original script written for Towana University (AI-assisted), in the style of a YouTube vlog. Jake’s channel is fictional.',
+          src: 'Original script written for Towana Academy (AI-assisted), in the style of a YouTube vlog. Jake’s channel is fictional.',
           gloss: [['first things first', 'まずは', 3, 'used to say what you do before anything else'], ['literally', 'ほんとに（強めることば）', 3, 'in casual talk, used to make a point stronger'], ['not gonna lie', '正直に言うと', 3, 'a casual way to say "to be honest"'], ['pouring', '土砂降りの', 2, 'raining very hard'], ['haul', '買ってきた物', 2, 'the things you bought, shown in a video'], ['you know what to do', 'わかってるよね（いいね・登録を）', 2, 'a vlogger’s way to ask you to like the video or subscribe']],
           qs: [
             { q: 'What is the video about?', a: 'An ordinary day in Jake’s life', bad: ['How to make good coffee', 'A trip to another city', 'How to get strong fast'], star: 3 },
@@ -1409,7 +1409,7 @@
             ['J', 'Wait, can I pick two? Pizza and… okay, fine, just pizza.'],
             ['A', 'Love it. Thanks, guys! So far it’s cheese two, everything else one.']
           ],
-          src: 'Original script written for Towana University (AI-assisted), in the style of a YouTube street interview. The people are fictional.',
+          src: 'Original script written for Towana Academy (AI-assisted), in the style of a YouTube street interview. The people are fictional.',
           gloss: [['go-to', 'いつもの・定番の', 3, 'the one you always choose'], ['comfort food', 'ほっとする食べ物', 3, 'food that makes you feel happy and safe'], ['oh man', 'うわあ・いやあ', 2, 'a casual sound people make before they answer'], ['hands down', '文句なしに', 3, 'without any doubt'], ['I’d have to say', 'しいて言えば', 2, 'used before you give your answer after thinking'], ['nothing beats it', 'これにかなうものはない', 3, 'it is the best']],
           qs: [
             { q: 'What does the interviewer want to know?', a: 'What food people eat to feel good', bad: ['Where people eat lunch', 'How to cook mac and cheese', 'What food people do not like'], star: 3 },
@@ -1491,7 +1491,7 @@
           ] },
         { id: 'bf4', title: 'かたまりで読む', titleT: 'Read in chunks', icon: '✂️', kind: 'read',
           text: 'Good readers do not read one word at a time. / They read in chunks: / small groups of words / that carry one idea. / A chunk often ends / before the verb, / before a word like in, at or from, / or before words like who, that, because and when. / Look at this sentence: / The woman in the red coat / who lives next door / works at the hospital / near the station. / Each chunk answers one question: / Who? / Which woman? / What does she do? / Where? / When you read this way, / you understand English / in the order it is written, / without going back / to translate from the end.',
-          src: 'Original text written for Towana University (AI-assisted). The slashes show where the chunks are.',
+          src: 'Original text written for Towana Academy (AI-assisted). The slashes show where the chunks are.',
           gloss: [['chunks', '意味のかたまり', 3, 'small groups of words that carry one idea'], ['one word at a time', '1語ずつ', 3, 'each word alone, not in groups'], ['next door', '隣に', 3, 'in the house or room beside yours'], ['in the order', '順番どおりに', 3, 'one after another, the same way it comes'], ['going back', 'もどること', 3, 'returning to an earlier place']],
           qs: [
             { q: 'Which is the most natural way to split this sentence? "My brother who lives in Busan is a nurse."', a: 'My brother / who lives in Busan / is a nurse.', bad: ['My / brother who / lives in Busan is / a nurse.', 'My brother who / lives in / Busan is a nurse.', 'My brother who lives / in Busan is / a nurse.'], star: 3 },
@@ -1501,7 +1501,7 @@
           ] },
         { id: 'bf5', title: 'スラッシュなしで区切る', titleT: 'Chunks without slashes', icon: '🗣️', kind: 'read',
           text: 'Most people who start learning a language as adults worry about their accent. Research on second-language speakers suggests that a light accent rarely stops people from understanding you. What causes more trouble is putting the stress on the wrong part of a word, or pausing in the wrong place. If you stop in the middle of a chunk, your listeners have to guess where the idea ends. So when you read aloud, pause between chunks, not inside them. The same skill helps in reading: once your eyes learn to see groups of words, you stop translating word by word and start reading for meaning.',
-          src: 'Original text written for Towana University (AI-assisted), based on widely taught ideas about second-language speech.',
+          src: 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas about second-language speech.',
           gloss: [['accent', 'なまり', 3, 'the way a person pronounces words, often showing where they are from'], ['rarely', 'めったに〜ない', 3, 'not often'], ['pausing', '間をとること', 2, 'stopping for a short time'], ['listeners', '聞き手', 3, 'people who listen'], ['read aloud', '音読する', 3, 'to read so that other people can hear'], ['word by word', '1語ずつ', 2, 'one word and then the next, not in groups']],
           qs: [
             { q: 'Which is the best way to split the first sentence of the text?', a: 'Most people / who start learning a language / as adults / worry about their accent.', bad: ['Most / people who start / learning a / language as adults worry / about their accent.', 'Most people who start / learning a language as / adults worry about / their accent.', 'Most people who / start learning / a language as adults worry about / their accent.'], star: 3 },
@@ -1555,7 +1555,7 @@
       { id: 'c1r', title: '長文読解（経済の記事）', titleT: 'Long reading: economics articles', credits: 3, cat: 'req', hard: true, goals: [['Find the main argument of a long article', ['lr1', 'lr2', 'lr3', 'lr4', 'lr5'], ['c']], ['Know the key words of the articles', ['lr1', 'lr2', 'lr3', 'lr4', 'lr5'], ['w']]], units: [
         { id: 'lr1', title: '物価が上がるとき', titleT: 'When prices rise', icon: '🛒', kind: 'read',
           text: 'When people talk about inflation, they usually mean that the general level of prices keeps going up. A cup of coffee that cost $3 last year now costs $3.30. That may sound small, but if your salary stays the same, you can buy less with every paycheck. Economists often point to two kinds of causes. In one, demand grows faster than supply: many people want to buy, and businesses cannot produce enough, so prices rise. In the other, costs rise: energy or materials become expensive, and companies pass those costs on to customers. Central banks try to keep inflation low and steady, often around 2% a year. Their main tool is the interest rate. When rates go up, borrowing becomes more expensive, people and companies spend less, and price growth tends to slow. The trade-off is that higher rates can also slow the economy and cost jobs. That is why every rate decision is a careful balance.',
-          src: 'Original text written for Towana University (AI-assisted). It explains general economics ideas; the prices are examples.',
+          src: 'Original text written for Towana Academy (AI-assisted). It explains general economics ideas; the prices are examples.',
           gloss: [['steady', '安定した', 3, 'not changing much'], ['paycheck', '給料', 2, 'the money you get from your job each pay period'], ['borrowing', '借り入れ', 3, 'taking money that you must pay back later'], ['supply', '供給', 3, 'how much is available to buy'], ['careful', '慎重な', 3, 'thinking before you act to avoid mistakes'], ['trade-off', 'トレードオフ', 3, 'a balance where getting one thing means losing another']],
           qs: [
             { q: 'What is the main point of the article?', a: 'Inflation has different causes, and fighting it with interest rates has costs.', bad: ['Coffee is becoming too expensive in the US.', 'Central banks want prices to fall every year.', 'Higher interest rates always create jobs.'], star: 3 },
@@ -1564,7 +1564,7 @@
           ] },
         { id: 'lr2', title: '複利の力', titleT: 'The quiet power of compounding', icon: '🌱', kind: 'read',
           text: 'Imagine two friends. Jin starts saving $200 a month at 25 and stops at 35. Ava starts at 35 and saves $200 a month until 65. Jin saves for ten years; Ava saves for thirty. Who has more at 65? If both earn the same yearly return, say 6%, Jin can end up with more, even though he put in far less money. The reason is compounding: returns earn their own returns, and time makes the effect grow faster each year. This example is simplified. Real returns go up and down, and nobody can promise 6% a year. Fees and taxes also reduce growth. Still, the lesson is widely accepted: starting early matters more than starting big. For many young workers, the hardest part is not choosing an investment. It is building a habit of saving a little, every month, before spending the rest.',
-          src: 'Original text written for Towana University (AI-assisted). The numbers are a simplified example, not financial advice.',
+          src: 'Original text written for Towana Academy (AI-assisted). The numbers are a simplified example, not financial advice.',
           gloss: [['compounding', '複利', 3, 'when returns earn more returns over time'], ['promise', '約束する', 3, 'to say that something will surely happen'], ['simplified', '単純化した', 2, 'made easier to understand by leaving out details'], ['fees', '手数料', 2, 'money you pay for a service'], ['habit', '習慣', 3, 'something you do often and regularly']],
           qs: [
             { q: 'What is the main lesson of the article?', a: 'Starting to save early can matter more than saving a lot later.', bad: ['Everyone should invest $200 a month.', 'A 6% return is guaranteed.', 'Fees and taxes do not matter.'], star: 3 },
@@ -1573,7 +1573,7 @@
           ] },
         { id: 'lr3', title: '在宅勤務と都市', titleT: 'Remote work and the city', icon: '🏙️', kind: 'read',
           text: 'Since 2020, many office workers have spent part of the week working from home. This change has had effects far beyond the office. Downtown lunch spots that depended on office workers saw fewer customers on Mondays and Fridays, while cafes in residential areas got busier. Some companies reduced their office space to save money. Others redesigned their offices for meetings and teamwork rather than quiet desk work. For workers, the benefits are clear: less commuting time and more flexibility. But there are costs too. Some people feel lonely, and new employees may find it harder to learn by watching experienced colleagues. Most experts now expect a mix, often called hybrid work, to last. The open question is not whether offices will exist, but what they are for.',
-          src: 'Original text written for Towana University (AI-assisted). It describes widely reported trends in general terms.',
+          src: 'Original text written for Towana Academy (AI-assisted). It describes widely reported trends in general terms.',
           gloss: [['residential', '住宅の', 2, 'with many homes, not many offices or shops'], ['redesigned', '作り直した', 2, 'planned or made again in a new way'], ['experienced', '経験のある', 3, 'having done something many times'], ['flexibility', '柔軟性', 3, 'the ability to change easily'], ['depended', '頼っていた', 2, 'needed something in order to work or live']],
           qs: [
             { q: 'What is the writer’s main question at the end?', a: 'What offices will be used for in the future', bad: ['Whether offices will disappear', 'How much lunch costs downtown', 'Why people like cafes'], star: 3 },
@@ -1582,7 +1582,7 @@
           ] },
         { id: 'lr4', title: '都市の家はなぜ高い', titleT: 'Why city homes cost so much', icon: '🏠', kind: 'read',
           text: 'Why do homes in big cities cost so much? The simple answer is supply and demand, but the details matter. Jobs, schools and hospitals gather in large cities, so many people want to live there. Building new homes, however, is slow. Land near the center is limited, rules often decide how tall buildings can be, and construction takes years. When demand grows quickly and supply grows slowly, prices climb. Low interest rates can push prices even higher, because buyers can borrow more for the same monthly payment. Rising prices then attract investors, who buy homes hoping prices will keep going up. Governments try different tools: building public housing, changing zoning rules, or taxing people who own many homes. Each tool has its problems. Building more takes time, and some taxes may simply be passed on to renters. Many economists agree on one point, though: in the long run, cities that build more homes tend to see slower price growth.',
-          src: 'Original text written for Towana University (AI-assisted). It explains general economics ideas, not any one city.',
+          src: 'Original text written for Towana Academy (AI-assisted). It explains general economics ideas, not any one city.',
           gloss: [['gather', '集まる', 3, 'to come together in one place'], ['limited', '限られた', 3, 'not much; only a small amount'], ['construction', '建設', 3, 'the work of building something'], ['attract', '引きつける', 3, 'to make someone want to come or take part'], ['zoning', '用途地域の決まり', 2, 'rules that say what can be built in each part of a city'], ['renters', '借りて住む人', 2, 'people who pay money to live in a home they do not own']],
           qs: [
             { q: 'What is the writer’s main argument?', a: 'City home prices rise when demand grows faster than supply, and there is no easy fix.', bad: ['Low interest rates are the only cause of high prices.', 'Governments should stop building public housing.', 'Investors make cities cheaper to live in.'], star: 3 },
@@ -1591,7 +1591,7 @@
           ] },
         { id: 'lr5', title: 'お金のまちがいと心', titleT: 'Why we make money mistakes', icon: '🧠', kind: 'read',
           text: 'Traditional economics often assumed that people make rational choices with money. Behavioral economics asks what people actually do, and the answer is often surprising. Take loss aversion: for many people, losing $100 feels about twice as bad as winning $100 feels good. This is one reason investors hold falling stocks too long; selling would make the loss feel real. Another idea is mental accounting. People treat money differently depending on where it came from. A tax refund may be spent on a trip, while the same amount from a salary would be saved. Default options matter too. When companies automatically enroll workers in a retirement plan, far more people save, even though they could easily opt out. None of this means people are foolish. It means our minds use shortcuts, and good rules can work with those shortcuts instead of against them.',
-          src: 'Original text written for Towana University (AI-assisted), based on widely taught ideas in behavioral economics. The numbers are rough averages from research.',
+          src: 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in behavioral economics. The numbers are rough averages from research.',
           gloss: [['rational', '合理的な', 3, 'based on clear thinking, not feelings'], ['aversion', '強く嫌うこと', 2, 'a strong feeling of not wanting something'], ['refund', '払い戻し', 2, 'money that is paid back to you'], ['enroll', '加入させる', 2, 'to put someone’s name on a list to join something'], ['opt out', '抜ける', 3, 'to choose not to take part'], ['shortcuts', '近道', 3, 'quick ways of doing something, which are not always the best']],
           qs: [
             { q: 'What does the writer mainly want us to understand?', a: 'People use mental shortcuts with money, and good rules can work with them.', bad: ['People are foolish with money.', 'Traditional economics was always right.', 'Tax refunds should always be saved.'], star: 3 },
@@ -1791,7 +1791,7 @@
             ['D', 'So change is not a sign that a language is getting worse. It shows that people are using it.'],
             ['D', 'For next week, find one word your language borrowed, and trace where it came from.']
           ],
-          src: 'Original lecture written for Towana University (AI-assisted), based on widely taught ideas in introductory linguistics.',
+          src: 'Original lecture written for Towana Academy (AI-assisted), based on widely taught ideas in introductory linguistics.',
           gloss: [['contact', '接触', 2, 'meeting and communicating with other people or groups'], ['borrow', '借りる', 3, 'to take a word from another language'], ['efficiency', '効率', 3, 'doing something with less time or effort'], ['identity', '自分らしさ', 3, 'who a person or group feels they are'], ['trace', 'たどる', 2, 'to find the origin or history of something']],
           qs: [
             { q: 'What is the lecturer’s main message?', a: 'Languages change because people use them, and that is normal.', bad: ['English is getting worse.', 'Young people speak badly.', 'Trade is the only cause of change.'], star: 3 },
@@ -1807,7 +1807,7 @@
             ['B', 'And traffic is heavy on the bridge, so give yourself an extra fifteen minutes.'],
             ['B', 'That’s the brief. Have a good day.']
           ],
-          src: 'Original radio script written for Towana University (AI-assisted). The city and news are fictional.',
+          src: 'Original radio script written for Towana Academy (AI-assisted). The city and news are fictional.',
           gloss: [['brief', '短いニュース', 3, 'a short report with the main news'], ['council', '議会', 3, 'a group of people elected to make decisions for a city'], ['protected', '守られた', 2, 'kept safe, for example by a barrier'], ['clearing', '晴れていく', 2, 'becoming clear, with no more rain or clouds'], ['give yourself', '自分に〜をとる', 2, 'allow yourself (extra time)']],
           qs: [
             { q: 'What did the city council decide?', a: 'To add protected bike lanes', bad: ['To build a new bridge', 'To close shops downtown', 'To add parking spaces'], star: 3 },
@@ -1823,7 +1823,7 @@
             ['J', 'But looking back, I learned more that year than in any class: costs, customers, and how to keep going.'],
             ['J', 'So if you’re afraid to start something, my advice is: start small, and expect to learn.']
           ],
-          src: 'Original podcast script written for Towana University (AI-assisted). Jake’s story is fictional.',
+          src: 'Original podcast script written for Towana Academy (AI-assisted). Jake’s story is fictional.',
           gloss: [['location', '場所', 3, 'the place where something is'], ['hardly anyone', 'ほとんどだれも〜ない', 3, 'almost nobody'], ['advertise', '宣伝する', 3, 'to tell people about a product so they buy it'], ['looking back', 'ふり返ると', 3, 'thinking now about the past'], ['keep going', '続ける', 3, 'to continue even when it is hard']],
           qs: [
             { q: 'Why did Jake’s bakery fail?', a: 'Its location had too few people walking by.', bad: ['The bread was not good.', 'He opened it for only one month.', 'He spent too much on ads.'], star: 3 },
@@ -1839,7 +1839,7 @@
             ['D', 'What all of these share is trust. A note is only paper. It is worth something because we believe others will take it.'],
             ['D', 'For next time, think about this: what would happen if that trust disappeared?']
           ],
-          src: 'Original lecture written for Towana University (AI-assisted), based on widely taught ideas about the history of money.',
+          src: 'Original lecture written for Towana Academy (AI-assisted), based on widely taught ideas about the history of money.',
           gloss: [['barter', '物々交換', 3, 'trading goods for other goods, without money'], ['societies', '社会', 2, 'large groups of people who live together with shared rules'], ['stood for', '〜を表した', 3, 'was a sign or symbol of something'], ['worth something', '価値がある', 3, 'having value'], ['disappeared', '消えた', 3, 'stopped existing or could not be seen']],
           qs: [
             { q: 'What is the main idea of the lecture?', a: 'Money has changed form many times, but it always depends on trust.', bad: ['Paper money is better than coins.', 'Barter is the best way to trade.', 'Banks made money to keep metal safe.'], star: 3 },
@@ -1855,7 +1855,7 @@
             ['B', 'That’s encouraging. Any tips for busy listeners?'],
             ['D', 'Take phone calls on foot, get off the bus one stop early, and walk with a friend. It all adds up.']
           ],
-          src: 'Original radio script written for Towana University (AI-assisted). It reflects widely reported research in general terms; it is not medical advice.',
+          src: 'Original radio script written for Towana Academy (AI-assisted). It reflects widely reported research in general terms; it is not medical advice.',
           gloss: [['underrated', '過小評価された', 3, 'better or more important than people think'], ['well studied', '十分に研究された', 2, 'looked at carefully in many studies'], ['slogan', '宣伝文句', 2, 'a short, easy phrase used in advertising'], ['encouraging', '励みになる', 3, 'giving you hope or confidence'], ['on foot', '歩いて', 3, 'walking, not using a car or bus']],
           qs: [
             { q: 'What is Dr. Lee’s main message?', a: 'Walking has real benefits, and you may not need ten thousand steps.', bad: ['Everyone must walk ten thousand steps.', 'Walking only helps sleep.', 'Busy people cannot walk enough.'], star: 3 },
@@ -1867,7 +1867,7 @@
       { id: 'lhl', title: '教養：学び方の科学', titleT: 'Gen ed: The science of learning', credits: 3, cat: 'gen', area: 'science', cefr: 'B1', goals: [['Explain spacing and retrieval practice', ['lh1', 'lh2'], ['c']], ['Explain how sleep and exercise support learning', ['lh3'], ['c']], ['Know the key words', ['lh1', 'lh2', 'lh3'], ['w']]], units: [
         { id: 'lh1', title: '間をあけて復習する', titleT: 'Spacing: study a little, often', icon: '📅', kind: 'read',
           text: 'Imagine you have three hours to study new words. You can study for three hours on one night, or for one hour on three different days. Most people feel that the long session works better, because the words feel familiar at the end. But many studies show the opposite. When study is spread out over time, people usually remember more weeks later. This is called the spacing effect. A large review of studies in 2006 found it again and again, with many kinds of learners and materials. One reason may be that a short break lets you forget a little, so the next review takes more effort, and that effort helps memory. This is why Towana brings words back after one day, then a few days, then longer. A little, often, beats a lot, once.',
-          src: 'Based on: Cepeda, N. J., et al. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. Psychological Bulletin, 132(3). Text written for Towana University (AI-assisted).',
+          src: 'Based on: Cepeda, N. J., et al. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. Psychological Bulletin, 132(3). Text written for Towana Academy (AI-assisted).',
           gloss: [['session', '1回の学習時間', 3, 'a period of time spent doing one activity'], ['familiar', 'なじみのある', 3, 'easy to recognize because you have seen it before'], ['spread out', '分散した', 3, 'divided over a longer time'], ['spacing effect', '分散効果', 3, 'better memory when study is spread out over time'], ['effort', '努力', 3, 'hard work of the mind or body']],
           qs: [
             { q: 'What is the spacing effect?', a: 'People remember more when study is spread over time.', bad: ['People remember more after one long session.', 'Breaks make people forget everything.', 'Only children learn better with breaks.'], star: 3 },
@@ -1876,7 +1876,7 @@
           ] },
         { id: 'lh2', title: '思い出す練習', titleT: 'Retrieval: test yourself', icon: '🧠', kind: 'read',
           text: 'Many students review by reading their notes again. It feels productive, but it is often not the best use of time. In a well-known 2006 study, students read a short text. Some read it again; others took a practice test where they had to recall what they read. Five minutes later, the re-readers did slightly better. But one week later, the students who had practiced recalling remembered much more. Pulling information out of memory seems to make it easier to find the next time. In 2013, a team of psychologists rated ten popular study methods. Practice testing and spaced practice were the two they rated most useful. Highlighting and re-reading were rated low. So when you close the book and try to remember, you are not just checking what you know. You are building it.',
-          src: 'Based on: Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning. Psychological Science, 17(3); Dunlosky, J., et al. (2013). Improving students’ learning with effective learning techniques. Psychological Science in the Public Interest, 14(1). Text written for Towana University (AI-assisted).',
+          src: 'Based on: Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning. Psychological Science, 17(3); Dunlosky, J., et al. (2013). Improving students’ learning with effective learning techniques. Psychological Science in the Public Interest, 14(1). Text written for Towana Academy (AI-assisted).',
           gloss: [['productive', '生産的な', 2, 'getting a lot done'], ['recall', '思い出す', 3, 'to bring something back into your mind'], ['retrieval', '想起', 3, 'getting information back out of memory'], ['rated', '評価した', 2, 'judged how good something is'], ['highlighting', '線を引くこと', 2, 'marking text with a bright pen']],
           qs: [
             { q: 'What happened one week after the study?', a: 'Students who practiced recalling remembered much more.', bad: ['Re-readers remembered much more.', 'Both groups remembered the same.', 'Nobody remembered anything.'], star: 3 },
@@ -1885,7 +1885,7 @@
           ] },
         { id: 'lh3', title: '眠りと運動', titleT: 'Sleep and exercise', icon: '🌙', kind: 'read',
           text: 'Learning does not stop when you close the book. During sleep, the brain seems to replay and strengthen what you learned during the day. Studies of sleep and memory suggest that a good night’s sleep after studying helps new memories last, while staying up all night before a test tends to hurt. Exercise may help too. Reviews of research link regular aerobic exercise, such as brisk walking, running or cycling, with better attention and memory in many adults and children. The effects are real but modest: exercise will not make you a genius, and scientists are still studying how much and what kind is best. A practical plan is simple. Study a little, move your body, and protect your sleep. None of these is a shortcut. Together, they give your brain better conditions to learn.',
-          src: 'Based on: Diekelmann, S., & Born, J. (2010). The memory function of sleep. Nature Reviews Neuroscience, 11(2); Hillman, C. H., Erickson, K. I., & Kramer, A. F. (2008). Be smart, exercise your heart. Nature Reviews Neuroscience, 9(1). Text written for Towana University (AI-assisted).',
+          src: 'Based on: Diekelmann, S., & Born, J. (2010). The memory function of sleep. Nature Reviews Neuroscience, 11(2); Hillman, C. H., Erickson, K. I., & Kramer, A. F. (2008). Be smart, exercise your heart. Nature Reviews Neuroscience, 9(1). Text written for Towana Academy (AI-assisted).',
           gloss: [['replay', '再生する', 2, 'to go through something again'], ['strengthen', '強める', 3, 'to make stronger'], ['aerobic', '有酸素の', 3, 'exercise that makes you breathe harder for a long time'], ['brisk', 'きびきびした', 2, 'quick and full of energy'], ['modest', 'ほどほどの', 3, 'not very large']],
           qs: [
             { q: 'What does the text say about sleep?', a: 'Sleep after studying helps new memories last.', bad: ['Staying up all night helps on tests.', 'The brain rests completely during sleep.', 'Sleep has no link to memory.'], star: 3 },
@@ -1896,7 +1896,7 @@
       { id: 'lgq', title: '教養：論理と数のパズル', titleT: 'Gen ed: Logic and number puzzles', credits: 3, cat: 'gen', area: 'science', cefr: 'B1', goals: [['Solve logic puzzles in English', ['lp1'], ['c']], ['Reason with everyday numbers', ['lp2'], ['c']], ['Spot weak arguments', ['lp3'], ['c']]], units: [
         { id: 'lp1', title: 'だれがどこに？', titleT: 'Who sits where?', icon: '🧩', kind: 'read',
           text: 'Four friends, Ana, Ben, Cho and Dev, sit in a row of four seats, numbered 1 to 4 from left to right. Ana is not at either end. Ben sits directly to the right of Ana. Cho sits in seat 1. Dev does not sit next to Cho. Take your time: draw four boxes and try each clue. Remember that "directly to the right" means the very next seat with a higher number.',
-          src: 'Original puzzle written for Towana University (AI-assisted).',
+          src: 'Original puzzle written for Towana Academy (AI-assisted).',
           gloss: [['in a row', '一列に', 3, 'one next to another in a line'], ['either end', 'どちらの端', 3, 'the first or the last place'], ['directly', 'すぐ', 3, 'with nothing in between'], ['clue', '手がかり', 3, 'a piece of information that helps you solve something']],
           qs: [
             { q: 'Who sits in seat 2?', a: 'Ana', bad: ['Ben', 'Cho', 'Dev'], star: 3 },
@@ -1905,7 +1905,7 @@
           ] },
         { id: 'lp2', title: '暮らしの数', titleT: 'Everyday numbers', icon: '🧮', kind: 'read',
           text: 'Mina has lunch in Seattle. The bill is $40 before tax and tip. Sales tax is 10%, so the tax is $4. In many US restaurants, people tip 15% to 20% of the bill before tax. Later, Mina sees two offers for the same $80 jacket. Store A gives 25% off. Store B says "Buy one, get the second at half price", but Mina needs only one jacket. Finally, the weather app says it is 68°F. Mina remembers a simple rule: subtract 30 and divide by 2 to get a rough number in °C.',
-          src: 'Original problems written for Towana University (AI-assisted). Tax and tip customs vary by city and restaurant.',
+          src: 'Original problems written for Towana Academy (AI-assisted). Tax and tip customs vary by city and restaurant.',
           gloss: [['subtract', '引く', 3, 'to take one number away from another'], ['divide', '割る', 3, 'to split a number into equal parts'], ['offer', '提案・特売', 3, 'a special price'], ['rough', 'おおよその', 3, 'not exact']],
           qs: [
             { q: 'What is a 20% tip on the $40 bill?', a: '$8', bad: ['$4', '$10', '$20'], star: 3 },
@@ -1914,7 +1914,7 @@
           ] },
         { id: 'lp3', title: 'その理由で大丈夫？', titleT: 'Is that a good reason?', icon: '🤨', kind: 'read',
           text: 'Read three short arguments. First: "Everyone in my office uses this app, so it must be the best app." Second: "Since the city added more ice cream shops, the number of sunburns has gone up. Ice cream must cause sunburn." Third: "My friend’s grandfather smoked and lived to 95, so smoking can’t be that bad." Each one sounds reasonable at first. But each has a weak step. Good thinkers ask: Is popular the same as best? Could a third thing explain both changes? Is one story enough to judge what happens to most people?',
-          src: 'Original examples written for Towana University (AI-assisted), using common reasoning errors taught in critical thinking courses.',
+          src: 'Original examples written for Towana Academy (AI-assisted), using common reasoning errors taught in critical thinking courses.',
           gloss: [['argument', '論証', 3, 'reasons given to show that something is true'], ['reasonable', 'もっともらしい', 3, 'sensible; seeming fair'], ['popular', '人気のある', 3, 'liked by many people'], ['judge', '判断する', 3, 'to form an opinion after thinking']],
           qs: [
             { q: 'What is wrong with the first argument?', a: 'Being popular does not prove it is the best.', bad: ['The office is too small.', 'Apps cannot be compared.', 'Nothing is wrong with it.'], star: 3 },
@@ -1949,7 +1949,7 @@
             ['C', 'Son tres euros.'],
             ['M', 'Aquí tienes. ¡Gracias, adiós!']
           ],
-          src: 'Original dialogue written for Towana University (AI-assisted).',
+          src: 'Original dialogue written for Towana Academy (AI-assisted).',
           gloss: [['¿Qué quieres?', '何にする？', 3, 'what do you want? (to a friend or customer)'], ['muy bien', 'いいですね', 3, 'very good; OK'], ['¿algo más?', 'ほかには？', 3, 'anything else?'], ['son tres euros', '3ユーロです', 2, 'that is three euros'], ['aquí tienes', 'はい、どうぞ', 2, 'here you are (when you give something)']],
           qs: [
             { q: 'What does Mina order?', a: 'A coffee and some bread', bad: ['Water and bread', 'Only water', 'Two coffees'], star: 3 },
@@ -1983,7 +1983,7 @@
             ['A', 'Cinq euros, s’il vous plaît.'],
             ['M', 'Voilà. Merci, au revoir !']
           ],
-          src: 'Original dialogue written for Towana University (AI-assisted).',
+          src: 'Original dialogue written for Towana Academy (AI-assisted).',
           gloss: [['qu’est-ce que vous désirez ?', '何になさいますか', 3, 'what would you like? (polite, in a shop or café)'], ['sur place', '店内で', 3, 'to eat or drink here, in the café'], ['cinq', '5', 3, 'five'], ['voilà', 'はい、どうぞ', 2, 'here you are; there it is']],
           qs: [
             { q: 'What does Mina order in Paris?', a: 'A croissant and a tea', bad: ['A coffee and water', 'Two croissants', 'Only a tea'], star: 3 },
@@ -2058,7 +2058,7 @@
             ['C', 'Nope. Jake was just about to wash the dishes. Weren’t you, Jake?'],
             ['J', '…Yes. Yes, I was.']
           ],
-          src: 'Original script written for Towana University (AI-assisted), in the style of a TV sitcom. The scene is fictional.',
+          src: 'Original script written for Towana Academy (AI-assisted), in the style of a TV sitcom. The scene is fictional.',
           gloss: [['buddy', 'おい（友だちへの呼びかけ）', 2, 'a friendly word for a friend, often used when you are a little annoyed'], ['define', '意味をはっきり言う', 2, 'to say exactly what a word means'], ['real mature', '大人だねえ（皮肉）', 3, 'a sarcastic way to say someone is acting like a child'], ['soak', 'つけ置きする', 2, 'to leave something in water for a long time'], ['interrupting', 'じゃまをしている', 3, 'stopping something while it is happening']],
           qs: [
             { q: 'Why is Carlos annoyed?', a: 'Jake has left his dishes in the sink for days.', bad: ['Jake broke a dish.', 'Mina came in without knocking.', 'Jake used Carlos’s cup.'], star: 3 },
@@ -2129,7 +2129,7 @@
       { id: 'mnb', title: '副専攻：ビジネスの英語', titleT: 'Minor: English for Business', credits: 3, cat: 'min', goals: [['Write clear work emails', ['eb1'], ['c']], ['Run and follow a short meeting', ['eb2'], ['c']], ['Know business words', ['eb1', 'eb2', 'eb3'], ['w']]], units: [
         { id: 'eb1', title: '仕事のメール', titleT: 'Work emails that get answers', icon: '📧', kind: 'read',
           text: 'Subject: Request: sales numbers for Q3 by Friday. Hi Carlos, I hope your week is going well. Could you send me the Q3 sales numbers for the West region by Friday, December 12? I need them for the client presentation on Monday. If Friday is difficult, please let me know by Wednesday, and we can find another way. Thanks in advance, Mina. — Notice how the email works. The subject line says what is needed and when. The first sentence is friendly but short. The request comes early, with a clear deadline and a reason. It also gives the reader an easy way to say no. Short, clear, and polite emails get faster answers.',
-          src: 'Original text written for Towana University (AI-assisted). The people are fictional.',
+          src: 'Original text written for Towana Academy (AI-assisted). The people are fictional.',
           gloss: [['subject line', '件名', 3, 'the short title of an email'], ['request', '依頼', 3, 'a polite act of asking for something'], ['presentation', 'プレゼン', 3, 'a talk that shows information to a group'], ['in advance', '前もって', 3, 'before something happens'], ['region', '地域', 2, 'a large area of a country']],
           qs: [
             { q: 'What is the main purpose of Mina’s email?', a: 'To ask for sales numbers by a deadline', bad: ['To invite Carlos to a meeting', 'To complain about late work', 'To give a presentation'], star: 3 },
@@ -2171,7 +2171,7 @@
           ] },
         { id: 'ef2', title: '決算の要約を読む', titleT: 'Reading an earnings summary', icon: '🧾', kind: 'read',
           text: 'Northwind Foods reported third-quarter revenue of $2.1 billion, up 6% from a year earlier. Net income fell 3% to $140 million, as higher shipping and ingredient costs reduced margins. The company raised its full-year sales forecast but kept its profit outlook unchanged. "Demand for our frozen meals remains strong," the chief executive said, "but we expect cost pressures to continue into next year." Shares fell 2% in early trading. Analysts said investors had hoped for stronger profits after two quarters of solid growth.',
-          src: 'Original text written for Towana University (AI-assisted). Northwind Foods and all numbers are fictional.',
+          src: 'Original text written for Towana Academy (AI-assisted). Northwind Foods and all numbers are fictional.',
           gloss: [['trading', '取引', 3, 'the buying and selling of shares'], ['net', '純〜', 3, 'after all costs are taken away'], ['margins', '利益率', 3, 'the part of sales that is profit'], ['reported', '発表した', 3, 'officially said or published'], ['solid', '堅調な', 2, 'good and steady'], ['raised', '引き上げた', 3, 'made higher']],
           qs: [
             { q: 'What happened to revenue and profit?', a: 'Revenue rose, but profit fell.', bad: ['Both rose.', 'Both fell.', 'Revenue fell, but profit rose.'], star: 3 },
@@ -2187,7 +2187,7 @@
             ['C', 'So less exciting, but safer?'],
             ['M', 'Exactly. The goal is a good return you can stay with, even in a bad year.']
           ],
-          src: 'Original dialogue written for Towana University (AI-assisted). For language practice only, not financial advice.',
+          src: 'Original dialogue written for Towana Academy (AI-assisted). For language practice only, not financial advice.',
           gloss: [['exciting', 'わくわくする', 3, 'making you feel very interested and happy'], ['drop', '下がる', 3, 'to fall suddenly'], ['suggest', '提案する', 3, 'to offer an idea for someone to think about'], ['long term', '長期', 3, 'a long period of time in the future'], ['stay with', '続けられる', 2, 'to keep doing or keep holding something']],
           qs: [
             { q: 'What is Mina’s main warning?', a: 'One stock can fall as fast as it rises.', bad: ['Tech stocks always lose money.', 'Carlos’s friend lied.', 'Savings accounts are risky.'], star: 3 },
@@ -2227,7 +2227,7 @@
       { id: 'c2w', title: 'Junior Paper：短い調べ書き', titleT: 'Junior Paper: a short research paper', credits: 3, cat: 'req', hard: true, core: true, goals: [['Turn a topic into a clear research question and thesis', ['jw1'], ['c']], ['Use sources honestly: quote, paraphrase and cite', ['jw2'], ['c']], ['Organize a short paper', ['jw3'], ['c']], ['Know research-writing words', ['jw1', 'jw2', 'jw3'], ['w']]], units: [
         { id: 'jw1', title: 'テーマから主張へ', titleT: 'From topic to thesis', icon: '🎯', kind: 'read',
           text: 'A topic is a general area, like "remote work". A research question narrows it: "Does remote work help or hurt new employees in their first year?" A thesis is your answer, stated in one or two sentences: "Remote work can slow the learning of new employees, but regular mentoring can reduce this problem." A good thesis is specific, can be argued, and can be supported with evidence. "Remote work is interesting" is not a thesis, because nobody would disagree and there is nothing to prove. Before you write, test your thesis: Could a reasonable person disagree? Can I find evidence for it? Is it narrow enough for about 1,500 words?',
-          src: 'Original text written for Towana University (AI-assisted), following common guidance in university writing courses.',
+          src: 'Original text written for Towana Academy (AI-assisted), following common guidance in university writing courses.',
           gloss: [['narrows', '絞る', 3, 'makes smaller or more focused'], ['thesis', '主張（論文の中心）', 3, 'the main claim that a paper argues'], ['mentoring', '指導・メンタリング', 2, 'help and advice from someone with more experience'], ['specific', '具体的な', 3, 'clear and exact, not general']],
           qs: [
             { q: 'Which is the best thesis?', a: 'Remote work can slow the learning of new employees, but mentoring can reduce this.', bad: ['Remote work is interesting.', 'This paper is about remote work.', 'Many people work from home.'], star: 3 },
@@ -2236,7 +2236,7 @@
           ] },
         { id: 'jw2', title: '出典を正直に使う', titleT: 'Using sources honestly', icon: '📚', kind: 'read',
           text: 'Every idea or sentence you take from someone else must be credited. You have three tools. A quotation copies the exact words and puts them in quotation marks. A paraphrase restates the idea fully in your own words and sentence structure. A summary gives only the main point, much shorter. All three need a citation: the author, the year and, for quotes, the page. Changing a few words in someone’s sentence is not a paraphrase; it is still copying. Presenting another person’s words or ideas as your own is plagiarism, and at Towana it is an academic integrity violation. The same rule applies to AI: if an AI tool helped you write, say so, and check every fact it gives you against a real source.',
-          src: 'Original text written for Towana University (AI-assisted). See also the Towana Academic Integrity Policy.',
+          src: 'Original text written for Towana Academy (AI-assisted). See also the Towana Academic Integrity Policy.',
           gloss: [['credited', 'クレジットされた・出典を示した', 3, 'shown as coming from a certain person'], ['quotation', '引用', 3, 'the exact words of another person'], ['paraphrase', '言い換え', 3, 'the same idea in your own words'], ['citation', '出典表示', 3, 'a note that shows where information came from'], ['plagiarism', '剽窃', 3, 'using someone else’s words or ideas as your own']],
           qs: [
             { q: 'Which is a real paraphrase?', a: 'The idea in your own words and your own sentence structure', bad: ['The original sentence with a few words changed', 'The original words without quotation marks', 'A copy of the whole page'], star: 3 },
@@ -2245,7 +2245,7 @@
           ] },
         { id: 'jw3', title: '短い論文の形', titleT: 'The shape of a short paper', icon: '🏛️', kind: 'read',
           text: 'Most short research papers in English follow a simple shape. The introduction gives background, states the research question, and ends with the thesis. Each body paragraph makes one point that supports the thesis. It starts with a topic sentence, gives evidence from sources, and explains how that evidence supports the point. A good paper also answers a counterargument: what would someone who disagrees say, and why is your thesis still reasonable? The conclusion does not just repeat the introduction. It shows what the reader should now understand, and it may suggest what further research is needed. Finally, the reference list gives full details of every source you cited.',
-          src: 'Original text written for Towana University (AI-assisted), following common guidance in university writing courses.',
+          src: 'Original text written for Towana Academy (AI-assisted), following common guidance in university writing courses.',
           gloss: [['background', '背景', 3, 'information that helps you understand a topic'], ['topic sentence', '主題文', 3, 'the first sentence of a paragraph that states its main point'], ['counterargument', '反論', 3, 'an argument against your own position'], ['reference list', '参考文献一覧', 3, 'a list of all sources used in a paper']],
           qs: [
             { q: 'Where does the thesis usually go?', a: 'At the end of the introduction', bad: ['In the reference list', 'In the middle of the conclusion', 'In every body paragraph'], star: 3 },
