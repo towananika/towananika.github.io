@@ -438,5 +438,6 @@ window.LANG_UI.ja = {
   'You finished a whole level. I am so proud!': 'レベルをひとつ終えました。とてもうれしい！',
   'about {0} min': '約{0}分', 'change': '変える', 'on pace': '予定どおり', 'not measured': '測っていません',
   'Word origin': '語源', 'Your goal': 'あなたの目標',
+  '{0} minutes of study. Time for a {1}-minute break?': '{0}分勉強しました。{1}分休けいしませんか？', 'A short break helps you focus again. Stand up, drink water, look far away.': '短い休けいで、また集中できます。立って、水を飲んで、遠くを見ましょう。', 'Take a break': '休けいする', 'Keep going': 'つづける', 'Break': '休けい', 'Back to study': '勉強にもどる', 'Break over': '休けいおわり', 'Breaks': '休けい', 'Off': 'オフ', '{0} min study · {1} min break': '{0}分勉強 · {1}分休けい', 'After this much study, Towana suggests a short break at the end of a class.': 'この時間勉強すると、授業の終わりに短い休けいをすすめます。',
   '{0} weeks left': 'あと {0} 週', '{0} left · by Sunday': 'あと {0} · 日曜まで', '{0} to catch up · late is OK': 'あと {0} · 遅れても大丈夫'
 };
