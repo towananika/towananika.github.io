@@ -18,7 +18,8 @@
   // ストーリーの登場人物（e：絵、pitch：声の高さ）。オリジナルの人物
   cast: { M: { e: '👩🏻', name: 'Mina', pitch: 1.15, side: 'me' }, J: { e: '🧑🏼', name: 'Jake', pitch: 0.8 }, O: { e: '👮🏽', name: 'Officer', pitch: 0.9 },
     N: { e: '👩🏾‍⚕️', name: 'Nurse', pitch: 1.05 }, D: { e: '🧑🏻‍⚕️', name: 'Dr. Lee', pitch: 0.95 }, P: { e: '🧑🏽‍🔬', name: 'Pharmacist', pitch: 1.0 }, B: { e: '👩🏻‍💼', name: 'Ms. Chen', pitch: 1.1 },
-    C: { e: '🧑🏾‍🍳', name: 'Carlos', pitch: 0.85 }, A: { e: '👩🏼', name: 'Amélie', pitch: 1.1 } },
+    C: { e: '🧑🏾‍🍳', name: 'Carlos', pitch: 0.85 }, A: { e: '👩🏼', name: 'Amélie', pitch: 1.1 },
+    S: { e: '📢', name: 'Announcer', pitch: 1.0 }, K: { e: '🧑🏻‍✈️', name: 'Captain', pitch: 0.85 }, R: { e: '🧔🏻', name: 'Mr. Russo', pitch: 0.8 }, W: { e: '🧑🏽', name: 'Server', pitch: 1.05 }, E: { e: '🧑🏼‍💼', name: 'Clerk', pitch: 0.95 } },
   promise: '2年で、ゼロから B2 へ。英語で考えて、自分で学び続けられる力を。', promiseT: 'Zero to B2 in two years. Think in English, and keep learning on your own.', tts: 'en-US', start: 'S4',
   // 英語学科（Department of English）。アメリカ式：秋・春の2学期、1学期 18 単位まで申請（2026-12-02 ひびき）
   // 科目の cat：req 専攻必須 / maj 専攻選択 / gen 教養。hard：Honors（むずかしい専攻科目）
@@ -1224,7 +1225,7 @@
           ] }
       ] },
       // B2 の科目を足す（2026-12-03 ひびき「B2科目追加して」）：生活の聞き取り・アメリカの暮らし・心理学。文はすべてオリジナル
-      { id: 'l201', title: 'リスニング 201：生活の英語', titleT: 'Listening 201: Real-life English', credits: 3, cat: 'maj', cefr: 'B2', goals: [['Follow a casual podcast between friends', ['li1'], ['c']], ['Get things done on a customer service call', ['li2'], ['c']], ['Catch the key facts in a voicemail', ['li3'], ['c']], ['Follow fast live commentary', ['li4'], ['c']], ['Know the key phrases', ['li1', 'li2', 'li3', 'li4'], ['w']]], units: [
+      { id: 'l201', title: 'リスニング 201：生活の英語', titleT: 'Listening 201: Real-life English', credits: 3, cat: 'maj', cefr: 'B2', goals: [['Follow casual talk between friends and coworkers', ['li1', 'li12'], ['c']], ['Get things done on the phone', ['li2', 'li9', 'li10', 'li13'], ['c']], ['Catch the key facts in messages and announcements', ['li3', 'li5', 'li6', 'li11'], ['c']], ['Handle everyday conversations with landlords, servers and clerks', ['li7', 'li8', 'li14'], ['c']], ['Follow fast live commentary', ['li4'], ['c']], ['Know the key phrases', ['li1', 'li2', 'li3', 'li4', 'li5', 'li6', 'li7', 'li8', 'li9', 'li10', 'li11', 'li12', 'li13', 'li14'], ['w']]], units: [
         { id: 'li1', title: 'ポッドキャスト：お金の話', titleT: 'Podcast: friends talk about money', icon: '🎙️', kind: 'story',
           lines: [
             ['J', 'Okay, we’re recording. So, Mina, confession time: do you actually stick to a budget?'],
@@ -1288,6 +1289,164 @@
             { q: 'What happened in the game?', a: 'The Hawks came back from far behind and won.', bad: ['The Hawks lost by two.', 'The game ended in a tie.', 'The Hawks led the whole game.'], star: 3 },
             { q: 'How did Ortiz tie the game?', a: 'With a three-point shot from the corner', bad: ['With two free throws', 'With a shot from half court', 'With a pass to Reed'], star: 3 },
             { q: 'Why did Reed go to the line?', a: 'He was fouled.', bad: ['He called a timeout.', 'It was halftime.', 'He missed a shot.'], star: 2 }
+          ] },
+        { id: 'li5', title: '空港のアナウンス', titleT: 'Airport gate announcement', icon: '🛫', kind: 'story', hook: 'Your gate just changed, and the announcement is fast. Can you catch the new number?',
+          lines: [
+            ['S', 'Good afternoon, passengers on Flight 482 to Chicago. We have a gate change.'],
+            ['S', 'This flight will now depart from Gate C14, not B7. Again, Gate C14.'],
+            ['S', 'Due to a late-arriving aircraft, our new departure time is 4:50 p.m., about forty minutes behind schedule.'],
+            ['S', 'We’ll begin boarding in about twenty minutes, starting with passengers who need extra time, followed by Group 1.'],
+            ['S', 'Please have your boarding pass and ID ready. We apologize for the inconvenience, and thank you for your patience.']
+          ],
+          src: 'Original script written for Towana Academy (AI-assisted), in the style of an airport announcement. The flight is fictional.',
+          gloss: [['depart', '出発する', 3, 'leave, especially to start a trip'], ['behind schedule', '予定より遅れて', 3, 'later than planned'], ['boarding pass', '搭乗券', 3, 'a ticket that lets you get on a plane'], ['inconvenience', '不便', 3, 'a small problem that causes trouble']],
+          qs: [
+            { q: 'Where should passengers go now?', a: 'Gate C14', bad: ['Gate B7', 'Gate C40', 'Gate B14'], star: 3 },
+            { q: 'Why is the flight late?', a: 'The plane arrived late from another trip.', bad: ['The weather in Chicago is bad.', 'A passenger is missing.', 'The crew is sick.'], star: 3 },
+            { q: 'Who gets on the plane first?', a: 'People who need more time', bad: ['Group 1', 'People going to Chicago for work', 'People with no bags'], star: 2 }
+          ] },
+        { id: 'li6', title: '機長からのお知らせ', titleT: 'A word from the captain', icon: '✈️', kind: 'story', hook: 'The captain says “a little bumpy.” Should you be worried?',
+          lines: [
+            ['K', 'Folks, this is your captain speaking. We’re cruising at thirty-six thousand feet.'],
+            ['K', 'We’re expecting some light chop over the next twenty minutes or so, so I’ve turned on the seat belt sign.'],
+            ['K', 'Nothing to worry about, it’s just a little bumpy. Please stay in your seats with your belts fastened.'],
+            ['K', 'The good news is we’ve got a tailwind, so we should land about fifteen minutes early, around 6:10 local time.'],
+            ['K', 'Weather in Denver is clear and cold, about twenty-eight degrees. Sit back, relax, and enjoy the rest of the flight.']
+          ],
+          src: 'Original script written for Towana Academy (AI-assisted), in the style of an in-flight announcement. The flight is fictional.',
+          gloss: [['cruising', '巡航している', 2, 'flying or moving at a steady speed'], ['chop', '小さな揺れ', 2, 'small, quick movements of a plane in the air'], ['fastened', '締めた', 3, 'closed or tied so it stays in place'], ['tailwind', '追い風', 2, 'wind blowing from behind that helps you go faster']],
+          qs: [
+            { q: 'Why is the seat belt sign on?', a: 'Some light turbulence is expected.', bad: ['The plane is landing now.', 'There is a fire.', 'Food is being served.'], star: 3 },
+            { q: 'Why will they arrive early?', a: 'Wind from behind is pushing the plane.', bad: ['The pilot is flying lower.', 'They skipped a stop.', 'The weather is warm.'], star: 3 },
+            { q: 'What is the weather like at the destination?', a: 'Clear and below freezing', bad: ['Rainy and warm', 'Snowy and windy', 'Cloudy and hot'], star: 2 }
+          ] },
+        { id: 'li7', title: '大家さんと話す', titleT: 'Talking to the landlord', icon: '🔧', kind: 'story', hook: 'The heater is broken and the rent is going up. How do you push back politely?',
+          lines: [
+            ['M', 'Hi, Mr. Russo. The heater in my bedroom stopped working again on Sunday.'],
+            ['R', 'Again? Okay, I’ll have the repair guy swing by. Does Wednesday morning work for you?'],
+            ['M', 'Wednesday’s fine. Also, I got your letter about the rent going up a hundred and fifty dollars.'],
+            ['R', 'Yeah, my costs went up too. Taxes, insurance, you name it.'],
+            ['M', 'I understand, but that’s a big jump. If I sign for another year, could we meet halfway, say seventy-five?'],
+            ['R', 'Hmm… a full year? You’ve been a good tenant. Let me think it over and get back to you by Friday.']
+          ],
+          src: 'Original script written for Towana Academy (AI-assisted). The people are fictional.',
+          gloss: [['swing by', 'ちょっと寄る', 3, 'visit a place quickly'], ['you name it', 'なんでも', 2, 'and many other things too'], ['meet halfway', '歩み寄る', 3, 'agree to a deal between what two people want'], ['tenant', '借り主', 3, 'a person who pays rent to live in a place']],
+          qs: [
+            { q: 'What does Mina offer?', a: 'To stay another year if the increase is cut in half', bad: ['To pay the full increase now', 'To fix the heater herself', 'To move out on Friday'], star: 3 },
+            { q: 'Why does the landlord say he raised the rent?', a: 'His own expenses grew.', bad: ['Mina broke the heater.', 'He wants to sell the building.', 'Mina pays late.'], star: 3 },
+            { q: 'What will happen on Wednesday?', a: 'Someone will come to repair the heater.', bad: ['Mina will sign a new lease.', 'The rent will go up.', 'Mr. Russo will call her back.'], star: 2 }
+          ] },
+        { id: 'li8', title: 'レストランで注文', titleT: 'Ordering at a restaurant', icon: '🍽️', kind: 'story', hook: 'The server talks fast and asks four questions at once. Ready?',
+          lines: [
+            ['W', 'Hi there, welcome in! Can I start you off with something to drink? We’ve got a lemonade special today.'],
+            ['M', 'Just water for now, thanks. Is the pasta special very spicy? And does it have nuts? I’m allergic.'],
+            ['W', 'It’s got a little kick, but not too much. No nuts, but let me double-check with the kitchen to be safe.'],
+            ['M', 'Great, thank you. Then I’ll have the pasta, and could I get the dressing on the side for the salad?'],
+            ['W', 'You got it. And will this be on one check, or are you splitting it?'],
+            ['M', 'One check is fine. Oh, and could we get a box for leftovers later?']
+          ],
+          src: 'Original script written for Towana Academy (AI-assisted), in the style of an American restaurant. The people are fictional.',
+          gloss: [['start you off', 'まずお持ちする', 2, 'bring the first thing you order'], ['a little kick', '少しピリッとする', 2, 'a slightly spicy or strong taste'], ['on the side', '別の皿で', 3, 'served separately, not mixed in'], ['leftovers', '食べ残し', 3, 'food that is not finished and can be eaten later']],
+          qs: [
+            { q: 'Why does the server want to ask the kitchen?', a: 'To be sure there is nothing that could cause Mina’s allergy', bad: ['To check if the lemonade is free', 'To ask how spicy Mina wants it', 'To find a table'], star: 3 },
+            { q: 'How does Mina want her salad?', a: 'With the dressing in a separate dish', bad: ['With no dressing at all', 'With extra nuts', 'Very spicy'], star: 3 },
+            { q: 'What does Mina ask for at the end?', a: 'A container to take uneaten food home', bad: ['Separate checks', 'Another drink', 'The dessert menu'], star: 2 }
+          ] },
+        { id: 'li9', title: '電話面接', titleT: 'A phone interview', icon: '💼', kind: 'story', hook: '“So, tell me about yourself.” What should you say in the first thirty seconds?',
+          lines: [
+            ['B', 'Thanks for making time today, Mina. To start, could you walk me through your background?'],
+            ['M', 'Sure. I’ve worked in planning at a finance company for four years, mostly on our mobile app.'],
+            ['M', 'Last year I led a small project that cut the sign-up steps from nine to four, and sign-ups went up thirty percent.'],
+            ['B', 'Impressive. What are you looking for in your next role?'],
+            ['M', 'I’d like to work closer to investment products, where I can combine data and customer insight.'],
+            ['B', 'Great. Do you have any questions for me?'],
+            ['M', 'Yes, what does success look like in this role after the first six months?']
+          ],
+          src: 'Original script written for Towana Academy (AI-assisted), in the style of a job phone screen. The people and companies are fictional.',
+          gloss: [['walk me through', '順に説明する', 3, 'explain something step by step'], ['background', '経歴', 3, 'your past education and work experience'], ['led', '率いた', 3, 'was in charge of (past of lead)'], ['insight', '洞察', 3, 'a clear, deep understanding of something']],
+          qs: [
+            { q: 'What result does Mina give as proof of her skills?', a: 'Her project raised sign-ups by 30%.', bad: ['She worked at four companies.', 'She wrote nine apps.', 'She managed a bank branch.'], star: 3 },
+            { q: 'What kind of job does she want next?', a: 'One nearer to investment products, using data and customer understanding', bad: ['A job with fewer customers', 'A sales job abroad', 'The same job she has now'], star: 3 },
+            { q: 'Why is her final question a good one?', a: 'It shows she cares about doing well in the job.', bad: ['It asks about vacation days.', 'It is about the salary only.', 'It repeats the interviewer’s question.'], star: 2 }
+          ] },
+        { id: 'li10', title: 'オンライン診療', titleT: 'A video call with the doctor', icon: '🩺', kind: 'story', hook: 'Describing pain in English is hard. Here are the questions doctors usually ask.',
+          lines: [
+            ['D', 'Hi, Mina. Can you hear me okay? What’s been going on?'],
+            ['M', 'I’ve had a sore throat and a low fever for three days. It hurts when I swallow.'],
+            ['D', 'On a scale of one to ten, how bad is the pain? Any cough or trouble breathing?'],
+            ['M', 'Maybe a five. A little cough, but breathing is fine.'],
+            ['D', 'Okay. It sounds like a viral infection, so antibiotics won’t help. Rest, drink plenty of fluids, and you can take something for the fever.'],
+            ['D', 'If it isn’t better in a week, or if you have trouble breathing, come in to the clinic right away.']
+          ],
+          src: 'Original script written for Towana Academy (AI-assisted). The people are fictional. It is not medical advice.',
+          gloss: [['sore throat', 'のどの痛み', 3, 'pain in the throat'], ['on a scale of', '〜段階で', 3, 'using numbers to show how much'], ['viral', 'ウイルス性の', 3, 'caused by a virus'], ['fluids', '水分', 3, 'liquids such as water or juice']],
+          qs: [
+            { q: 'Why won’t the doctor give antibiotics?', a: 'The illness is probably caused by a virus.', bad: ['Mina is allergic.', 'The pain is too small.', 'The pharmacy is closed.'], star: 3 },
+            { q: 'When should Mina go to the clinic?', a: 'If she is not better in a week or cannot breathe well', bad: ['Tomorrow morning', 'Only if her cough stops', 'Never'], star: 3 },
+            { q: 'How does Mina describe her pain level?', a: 'Five out of ten', bad: ['One out of ten', 'Ten out of ten', 'Three out of ten'], star: 2 }
+          ] },
+        { id: 'li11', title: 'ラジオの交通情報', titleT: 'Traffic and weather on the radio', icon: '🚗', kind: 'story', hook: 'Two minutes of radio can save you an hour in traffic, if you catch the right detail.',
+          lines: [
+            ['A', 'Traffic and weather on the eights. If you’re heading downtown on I-5, give yourself extra time.'],
+            ['A', 'A crash near exit 165 has two left lanes blocked, and backups stretch about three miles.'],
+            ['A', 'Your best bet is Highway 99 or the light rail. Crews expect to clear the scene in about an hour.'],
+            ['A', 'Meanwhile, the bridge is moving well in both directions.'],
+            ['A', 'As for the weather, rain this morning, tapering off by noon, with a high of fifty-four. Grab that umbrella.']
+          ],
+          src: 'Original script written for Towana Academy (AI-assisted), in the style of a local radio update. The crash is fictional.',
+          gloss: [['heading', '向かっている', 3, 'going toward a place'], ['backups', '渋滞', 2, 'lines of cars that cannot move quickly'], ['your best bet', 'いちばんいい手', 3, 'the best thing you can do'], ['tapering off', 'だんだん弱まる', 2, 'slowly becoming less']],
+          qs: [
+            { q: 'What advice does the host give drivers going downtown?', a: 'Take another highway or the train.', bad: ['Use the two left lanes.', 'Wait until tomorrow.', 'Drive faster on I-5.'], star: 3 },
+            { q: 'How long will the problem last?', a: 'About an hour', bad: ['All day', 'About three miles', 'Until noon tomorrow'], star: 3 },
+            { q: 'What will the weather be like in the afternoon?', a: 'The rain should stop, and it will be cool.', bad: ['Heavy snow', 'Hot and sunny all day', 'Stronger rain'], star: 2 }
+          ] },
+        { id: 'li12', title: 'オンライン会議', titleT: 'A video meeting', icon: '💻', kind: 'story', hook: '“You’re on mute!” Five phrases every online meeting uses.',
+          lines: [
+            ['J', 'Okay, looks like everyone’s here. Carlos, I think you’re on mute.'],
+            ['C', 'Sorry, sorry! Can you hear me now? Okay. Quick update: the survey closed yesterday with about four hundred responses.'],
+            ['J', 'Nice. Mina, can you take a first pass at the results by Thursday?'],
+            ['M', 'Sure, I can have a rough draft by Thursday, but the final charts might slip to Monday.'],
+            ['J', 'That works. Let’s circle back on Monday then. Carlos, can you send everyone the raw data?'],
+            ['C', 'Will do. I’ll drop the link in the chat right after this call.']
+          ],
+          src: 'Original script written for Towana Academy (AI-assisted), in the style of a work video call. The people are fictional.',
+          gloss: [['on mute', 'ミュートで', 3, 'with your microphone turned off'], ['take a first pass', 'ざっと取りかかる', 2, 'do a first, quick version of a task'], ['slip', '遅れる', 3, 'happen later than planned'], ['circle back', 'あとでまた話す', 3, 'return to a topic later']],
+          qs: [
+            { q: 'What will Mina deliver by Thursday?', a: 'A rough version of the results', bad: ['The final charts', 'The raw data', 'A new survey'], star: 3 },
+            { q: 'What will Carlos do after the call?', a: 'Share a link to the data in the chat', bad: ['Write the final report', 'Close the survey', 'Call each person'], star: 3 },
+            { q: 'Why did nobody hear Carlos at first?', a: 'His microphone was turned off.', bad: ['He was late.', 'The internet was down.', 'He was speaking Spanish.'], star: 2 }
+          ] },
+        { id: 'li13', title: '銀行からの不正利用の電話', titleT: 'A fraud alert from the bank', icon: '🛡️', kind: 'story', hook: 'A real bank and a scammer can sound the same. One question tells them apart.',
+          lines: [
+            ['B', 'Hello, this is the fraud department at Harbor Bank. Am I speaking with Mina Park?'],
+            ['M', 'Yes, speaking.'],
+            ['B', 'We noticed two unusual charges on your card: $480 at an electronics store in Miami, and $12 at a gas station. Did you make these?'],
+            ['M', 'No, I’ve never been to Miami. But wait, how do I know this call is really from my bank?'],
+            ['B', 'Good question. We will never ask for your PIN or a code we text you. You can hang up and call the number on the back of your card.'],
+            ['M', 'Okay, I’ll do that. Thanks.']
+          ],
+          src: 'Original script written for Towana Academy (AI-assisted). The bank and people are fictional. Real advice: never share PINs or one-time codes on the phone.',
+          gloss: [['fraud', '詐欺・不正', 3, 'illegal tricks used to get money'], ['charges', '請求・利用額', 3, 'amounts of money taken for something you buy'], ['hang up', '電話を切る', 3, 'end a phone call'], ['PIN', '暗証番号', 3, 'a secret number for a bank card']],
+          qs: [
+            { q: 'Why does the bank call Mina?', a: 'There are purchases on her card she may not have made.', bad: ['She forgot to pay a bill.', 'She won a prize.', 'Her card is expiring.'], star: 3 },
+            { q: 'What is the safest thing Mina can do?', a: 'Call back using the number printed on her card', bad: ['Give the caller her PIN', 'Read out the code sent to her phone', 'Visit the store in Miami'], star: 3 },
+            { q: 'What will a real bank never ask for?', a: 'Your secret number or a code sent by text', bad: ['Your name', 'Whether you made a purchase', 'If you have time to talk'], star: 3 }
+          ] },
+        { id: 'li14', title: '返品カウンター', titleT: 'Returning something at the store', icon: '🧾', kind: 'story', hook: 'No receipt? You might still get your money back if you know what to ask.',
+          lines: [
+            ['M', 'Hi, I’d like to return this jacket. It’s a little too tight in the shoulders.'],
+            ['E', 'Sure. Do you have the receipt?'],
+            ['M', 'I don’t, sorry. It was a gift, but the tags are still on.'],
+            ['E', 'No problem. Without a receipt, I can give you store credit for the current price, or you can exchange it for another size.'],
+            ['M', 'An exchange sounds good. Do you have it in a large?'],
+            ['E', 'Let me check in the back… you’re in luck, we’ve got one left. Want to try it on first? The fitting rooms are right over there.']
+          ],
+          src: 'Original script written for Towana Academy (AI-assisted), in the style of an American store. The people are fictional.',
+          gloss: [['receipt', 'レシート', 3, 'a paper that shows what you paid'], ['store credit', 'その店で使えるクレジット', 3, 'money you can spend only at that store'], ['exchange', '交換', 3, 'giving something back and getting something else'], ['fitting rooms', '試着室', 3, 'small rooms in a store where you try on clothes']],
+          qs: [
+            { q: 'Why does Mina want to return the jacket?', a: 'It does not fit well.', bad: ['It is broken.', 'She does not like the color.', 'It was too expensive.'], star: 3 },
+            { q: 'What can Mina get without a receipt?', a: 'Credit for that store or a different size', bad: ['Her money back in cash', 'Nothing at all', 'A free jacket'], star: 3 },
+            { q: 'What does Mina decide to do?', a: 'Swap it for a bigger size', bad: ['Take store credit', 'Keep the jacket', 'Come back tomorrow'], star: 2 }
           ] }
       ] },
       { id: 'lvus', title: 'アメリカの暮らしの英語', titleT: 'Everyday English III: Living in the US', credits: 3, cat: 'maj', cefr: 'B2', goals: [['Use the words for renting a home', ['lu1']], ['Use the words for banks and credit', ['lu2']], ['Ask a landlord to fix a problem politely and clearly', ['lu3'], ['c']], ['Explain how a credit score works', ['lu4'], ['c']]], units: [
