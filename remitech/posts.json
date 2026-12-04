@@ -335,27 +335,6 @@
       }
     },
     {
-      "id": "yuyu",
-      "name": "Yuyu Kannondo",
-      "tagline": "",
-      "links": [
-        {
-          "kind": "X",
-          "handle": "@yuyukannondo",
-          "url": "https://x.com/yuyukannondo"
-        },
-        {
-          "kind": "Instagram",
-          "handle": "@yuyu.kannondo",
-          "url": "https://www.instagram.com/yuyu.kannondo/"
-        }
-      ],
-      "postTimes": [],
-      "color": "#8a6a4a",
-      "role": "measure",
-      "short": "YU"
-    },
-    {
       "shareFixed": ["IG Stories (https://www.instagram.com/stories/reelofficialch/)"],
       "id": "reel",
       "name": "REEL",
@@ -423,6 +402,27 @@
         "days": 0,
         "time": "17:00"
       }
+    },
+    {
+      "id": "yuyu",
+      "name": "Yuyu Kannondo",
+      "tagline": "",
+      "links": [
+        {
+          "kind": "X",
+          "handle": "@yuyukannondo",
+          "url": "https://x.com/yuyukannondo"
+        },
+        {
+          "kind": "Instagram",
+          "handle": "@yuyu.kannondo",
+          "url": "https://www.instagram.com/yuyu.kannondo/"
+        }
+      ],
+      "postTimes": [],
+      "color": "#8a6a4a",
+      "role": "measure",
+      "short": "YU"
     },
     {
       "id": "ret",

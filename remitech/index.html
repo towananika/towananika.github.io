@@ -7163,7 +7163,7 @@
   });
 
   var KM_ACCOUNTS = [
-    ["hiyoko", "X"], ["nacha", "X"], ["yuyu", "X"], ["reel", "X"],
+    ["hiyoko", "X"], ["nacha", "X"], ["reel", "X"], ["yuyu", "X"],
     ["hiyoko", "IG"], ["nacha", "IG"], ["reel", "IG"],
     ["hiyoko", "TT"], ["nacha", "TT"], ["hiyoko", "FB"]
   ];
@@ -7579,7 +7579,7 @@
       algoIG: ["댓글과 DM에 답하기", "영상은 끝까지 볼 수 있는 길이로 (시청 시간)", "친구에게 DM으로 보내고 싶은 내용으로 (공유 횟수)", "저장, 댓글에 답하기"] }
   };
   var stratProj = "nacha";
-  var STRAT_PROJ = ["nacha", "hiyoko", "reel", "yuyu", "ret"], STRAT_PF = ["X", "IG", "FB", "TT", "YT"];
+  var STRAT_PROJ = ["hiyoko", "nacha", "reel", "yuyu", "ret"], STRAT_PF = ["X", "IG", "FB", "TT", "YT"];
   function stratFill(str, o) { return String(str).replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
   function stratChannel(id, pf, T) {
     var posts = [], work = [];

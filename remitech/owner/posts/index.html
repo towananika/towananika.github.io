@@ -99,7 +99,7 @@ import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
 // プロジェクトとSNSは、リミテクハブの posts.json（公開）から読む。
 // 投稿管理ページがあるプロジェクトは POSTS に足していく（REEL・YUYU）。
 const POSTS = { reel: '/reel/admin/posts/', yuyu: '/yuyu/admin/posts/' };
-const ORDER = ['reel', 'ret', 'nacha', 'hiyoko', 'yuyu'];
+const ORDER = ['hiyoko', 'nacha', 'reel', 'yuyu', 'ret'];  // 並びは HIYOKO・NACHA・REEL・YUYU・RET（2026-12-04 remitech指定）
 const API = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/editor'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/editor'; } })();
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
