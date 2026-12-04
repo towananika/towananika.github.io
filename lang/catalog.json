@@ -278,16 +278,16 @@
      "level": "A2",
      "status": "open",
      "outcomes": [
-      "Work basics",
-      "Numbers and money"
+      "Use basic words for work",
+      "Talk about numbers, prices and money"
      ],
      "lessons": [
       "Work basics",
       "Numbers and money"
      ],
      "grading": {
-      "weeklyQuizzes": 100,
-      "finalExam": 0
+      "weeklyQuizzes": 40,
+      "finalExam": 60
      }
     },
     {
@@ -300,14 +300,14 @@
      "level": "A2",
      "status": "open",
      "outcomes": [
-      "Tricky spellings 1"
+      "Spell tricky everyday words correctly"
      ],
      "lessons": [
       "Tricky spellings 1"
      ],
      "grading": {
-      "weeklyQuizzes": 100,
-      "finalExam": 0
+      "weeklyQuizzes": 40,
+      "finalExam": 60
      }
     },
     {
@@ -344,9 +344,10 @@
      "level": "A2",
      "status": "open",
      "outcomes": [
-      "Episode 4: Feeling sick",
-      "Episode 5: At the clinic",
-      "Episode 6: At the pharmacy"
+      "Explain how you feel when you are sick",
+      "Talk with a doctor at a clinic",
+      "Get medicine at a pharmacy",
+      "Know the key words"
      ],
      "lessons": [
       "Episode 4: Feeling sick",
@@ -354,8 +355,8 @@
       "Episode 6: At the pharmacy"
      ],
      "grading": {
-      "weeklyQuizzes": 100,
-      "finalExam": 0
+      "weeklyQuizzes": 40,
+      "finalExam": 60
      }
     },
     {
@@ -368,16 +369,16 @@
      "level": "A2",
      "status": "open",
      "outcomes": [
-      "The body",
-      "Clinic and pharmacy"
+      "Name parts of the body and say what hurts",
+      "Use English at a clinic and pharmacy"
      ],
      "lessons": [
       "The body",
       "Clinic and pharmacy"
      ],
      "grading": {
-      "weeklyQuizzes": 100,
-      "finalExam": 0
+      "weeklyQuizzes": 40,
+      "finalExam": 60
      }
     },
     {
@@ -449,16 +450,16 @@
      "level": "B1",
      "status": "open",
      "outcomes": [
-      "Meetings and email",
-      "Stocks and markets"
+      "Use the language of meetings and email",
+      "Talk about stocks and markets"
      ],
      "lessons": [
       "Meetings and email",
       "Stocks and markets"
      ],
      "grading": {
-      "weeklyQuizzes": 100,
-      "finalExam": 0
+      "weeklyQuizzes": 40,
+      "finalExam": 60
      }
     },
     {
@@ -471,16 +472,16 @@
      "level": "B1",
      "status": "open",
      "outcomes": [
-      "Prefixes",
-      "Core roots"
+      "Use common prefixes to guess meanings",
+      "Recognize core Latin roots in new words"
      ],
      "lessons": [
       "Prefixes",
       "Core roots"
      ],
      "grading": {
-      "weeklyQuizzes": 100,
-      "finalExam": 0
+      "weeklyQuizzes": 40,
+      "finalExam": 60
      }
     },
     {
@@ -493,14 +494,14 @@
      "level": "B1",
      "status": "open",
      "outcomes": [
-      "Tricky spellings 2"
+      "Spell tricky intermediate words correctly"
      ],
      "lessons": [
       "Tricky spellings 2"
      ],
      "grading": {
-      "weeklyQuizzes": 100,
-      "finalExam": 0
+      "weeklyQuizzes": 40,
+      "finalExam": 60
      }
     },
     {
@@ -537,9 +538,10 @@
      "level": "B1",
      "status": "open",
      "outcomes": [
-      "Culture: tipping in America",
-      "Science: sleep and memory",
-      "Society: working from home"
+      "Explain American tipping customs",
+      "Explain how sleep affects memory",
+      "Discuss the pros and cons of working from home",
+      "Know the key words"
      ],
      "lessons": [
       "Culture: tipping in America",
@@ -547,8 +549,8 @@
       "Society: working from home"
      ],
      "grading": {
-      "weeklyQuizzes": 100,
-      "finalExam": 0
+      "weeklyQuizzes": 40,
+      "finalExam": 60
      }
     },
     {
@@ -622,9 +624,9 @@
      "level": "B2",
      "status": "open",
      "outcomes": [
-      "How investing works",
-      "Economic news",
-      "Reading earnings"
+      "Explain how investing works",
+      "Understand words used in economic news",
+      "Read the key numbers in an earnings report"
      ],
      "lessons": [
       "How investing works",
@@ -632,8 +634,8 @@
       "Reading earnings"
      ],
      "grading": {
-      "weeklyQuizzes": 100,
-      "finalExam": 0
+      "weeklyQuizzes": 40,
+      "finalExam": 60
      }
     },
     {
@@ -646,16 +648,16 @@
      "level": "B2",
      "status": "open",
      "outcomes": [
-      "Deals and contracts",
-      "Word partners"
+      "Use the language of deals and contracts",
+      "Use natural word partners in business English"
      ],
      "lessons": [
       "Deals and contracts",
       "Word partners"
      ],
      "grading": {
-      "weeklyQuizzes": 100,
-      "finalExam": 0
+      "weeklyQuizzes": 40,
+      "finalExam": 60
      }
     },
     {
@@ -668,16 +670,16 @@
      "level": "B2",
      "status": "open",
      "outcomes": [
-      "Endings",
-      "Taking money words apart"
+      "Use word endings to know the part of speech",
+      "Take money words apart into their roots"
      ],
      "lessons": [
       "Endings",
       "Taking money words apart"
      ],
      "grading": {
-      "weeklyQuizzes": 100,
-      "finalExam": 0
+      "weeklyQuizzes": 40,
+      "finalExam": 60
      }
     },
     {
@@ -690,14 +692,14 @@
      "level": "B2",
      "status": "open",
      "outcomes": [
-      "Money spelling"
+      "Spell money and business words correctly"
      ],
      "lessons": [
       "Money spelling"
      ],
      "grading": {
-      "weeklyQuizzes": 100,
-      "finalExam": 0
+      "weeklyQuizzes": 40,
+      "finalExam": 60
      }
     },
     {
@@ -710,18 +712,32 @@
      "level": "B2",
      "status": "open",
      "outcomes": [
-      "Rates on hold",
-      "Strong earnings lift a stock",
-      "A weak won and exporters"
+      "Understand central bank and interest-rate news",
+      "Understand company news: earnings, buybacks, mergers and IPOs",
+      "Understand reports on jobs, shopping, housing and confidence",
+      "Explain how currencies, oil and trade affect companies and people",
+      "Follow a daily market report",
+      "Know the key words"
      ],
      "lessons": [
       "Rates on hold",
       "Strong earnings lift a stock",
-      "A weak won and exporters"
+      "A weak won and exporters",
+      "Hiring beats expectations",
+      "Oil prices jump",
+      "The housing market cools",
+      "Shoppers pull back",
+      "Buybacks and dividends",
+      "A big merger",
+      "A hot IPO",
+      "An inverted yield curve",
+      "Tariffs and trade",
+      "How consumers feel",
+      "A day on the market"
      ],
      "grading": {
-      "weeklyQuizzes": 100,
-      "finalExam": 0
+      "weeklyQuizzes": 40,
+      "finalExam": 60
      }
     },
     {
@@ -734,16 +750,16 @@
      "level": "B2",
      "status": "open",
      "outcomes": [
-      "Giving opinions",
-      "Linking ideas"
+      "Give and support opinions politely",
+      "Link ideas clearly in a discussion"
      ],
      "lessons": [
       "Giving opinions",
       "Linking ideas"
      ],
      "grading": {
-      "weeklyQuizzes": 100,
-      "finalExam": 0
+      "weeklyQuizzes": 40,
+      "finalExam": 60
      }
     },
     {
@@ -1849,7 +1865,7 @@
  "counts": {
   "courses": 74,
   "open": 60,
-  "lessons": 226
+  "lessons": 237
  },
  "note": "Course names, outcomes and lesson titles only. Questions and answers are not published, so that tests stay fair."
 }
