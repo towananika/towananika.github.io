@@ -1,6 +1,13 @@
 [
 [
 "2026-12-04",
+369,
+"プロフィールのメニューをシンプルに：言語は「言語設定」の1行だけにし、押すと言語を選べます",
+"Simpler profile menu: language is now a single \"Language\" row that opens the choices when tapped",
+"프로필 메뉴를 간단하게: 언어는 '언어 설정' 한 줄만 두고, 누르면 언어를 고를 수 있어요"
+],
+[
+"2026-12-04",
 368,
 "呼び名を「コメント管理」にそろえました（メニュー・ページ名など）。説明は「コメント管理の説明書」。前の呼び名（コメント返信・返信の決まり・リプライなど）でも検索で見つかります",
 "Unified the name to \"Comment management\" (menus, page titles). The guide is now \"Comment management guide\". Old names (comment replies, reply rules) still match in search.",
