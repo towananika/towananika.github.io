@@ -4,7 +4,7 @@
    見られる物：関係者＝投稿チェック・IGの今週、管理者＝＋未対応コメント・メンバー。 */
 (function () {
   'use strict';
-  var CM_FROM = Date.parse('2026-12-05T00:00:00+09:00'); // 12/4 までのコメントは管理の対象外（コメント返信ページと同じ）
+  var CM_FROM = Date.parse('2026-12-05T00:00:00+09:00'); // 12/4 までのコメントは管理の対象外（コメント管理ページと同じ）
   var API = 'https://hibiki-sync.jaykim-can.workers.dev/hiyoko/';
   var gate = document.getElementById('gate'), box = document.getElementById('hm'), done = '';
   var DAY = 86400000, URGENT = { complaint: 1, buy: 1, price: 1, question: 1, appq: 1, who: 1 };  // cm.js の PRI=1 と同じ

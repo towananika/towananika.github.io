@@ -43,7 +43,7 @@ FOOT = {"links": [("公式リンク集", "links/"), ("開発ニュース", "news
 # empty docs (strategy/review not registered) and duplicate entries removed; rarely used settings grouped at the bottom
 ADMIN_TREE = [
   ("🏠 きょうの仕事", [("きょうの仕事", "mgt/home/", "mem")]),
-  ("✍️ 毎日の運用", [("コメント返信", "mgt/comments/", "adm"), ("投稿チェック", "internal/play/", "mem"), ("返信の決まり", "internal/cmplan/", "adm")]),
+  ("✍️ 毎日の運用", [("コメント管理", "mgt/comments/", "adm"), ("投稿チェック", "internal/play/", "mem"), ("コメント管理の説明書", "internal/cmplan/", "adm")]),
   ("🎯 目標と数字", [("目標と計画", "mgt/", "adm")]),
   ("📚 Xのしくみ（根拠）", [("Xのしくみ（根拠）", "mgt/#xalgo", "adm")]),
   ("⚙️ 設定", [("メンバーと招待", "internal/admin/", "adm"), ("資料の登録", "internal/admin/#docs-h", "adm"), ("Instagram 取り込み", "internal/admin/#ig-h", "adm"), ("X 取り込み（CSV）", "internal/admin/#x-h", "adm"), ("ページの部品（見本）", "kit/", "adm")]),
@@ -67,7 +67,7 @@ def admin_tree(cur):
     out.append('</div></details>')
     return "".join(out)
 
-PAGES = ["", "maker/", "gallery/", "links/", "about/", "news/", "analysis/", "kpi/", "x/monthly/", "x/plan/", "internal/strategy/", "internal/review/", "internal/play/", "internal/admin/", "mgt/", "mgt/home/", "mgt/comments/", "kit/"]
+PAGES = ["", "maker/", "gallery/", "links/", "about/", "news/", "analysis/", "kpi/", "x/monthly/", "x/plan/", "internal/strategy/", "internal/review/", "internal/play/", "internal/admin/", "mgt/", "mgt/home/", "mgt/comments/", "internal/cmplan/", "kit/"]
 # pages that fill their own "このページの目次" (report.js / join page): only tabs, left nav and footer are rebuilt
 KEEP_TOC = ["x/report/", "x/report/new/", "x/report/view/", "join/"] + [f"x/report/{n}/" for n in range(1, 100) if os.path.exists(os.path.join(ROOT, f"x/report/{n}/index.html"))]
 REDIRECTS = {"x/": "analysis/#x-overview", "ig/": "analysis/#ig-overview", "x/content/": "analysis/#x-content",
