@@ -1,6 +1,13 @@
 [
 [
 "2026-12-04",
+365,
+"右上の言語ボタンを、プロフィールボタンのメニューの中に移しました。ログインしていなくても、人のアイコンから言語を変えられます",
+"Moved the language switch into the profile button menu. You can change the language from the person icon even without logging in",
+"오른쪽 위 언어 버튼을 프로필 버튼 메뉴 안으로 옮겼습니다. 로그인하지 않아도 사람 아이콘에서 언어를 바꿀 수 있습니다"
+],
+[
+"2026-12-04",
 348,
 "ファンが作って楽しめるサイトに：「ひよこメーカー」（公式の絵に、ことば・スタンプ・背景色をのせて画像を保存・送る。毎日かわる「きょうのお題」つき）、ホームに毎日かわる「きょうのひよこ」、公式の絵の「ギャラリー」を追加。タブは つくる・ギャラリーを先頭に",
 "A site fans can enjoy and create with: the \"HIYOKO maker\" (put words, stickers and a background on official art, then save or send it; with a daily theme), a daily \"Today's HIYOKO\" on the home page, and a gallery of official art. The tabs now start with Make and Gallery",
