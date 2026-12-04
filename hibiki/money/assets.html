@@ -104,8 +104,8 @@
     <div class="bs"><div id="bsL"></div><div id="bsR"></div></div>
     <div class="tb" id="tb"></div>
     <span id="tot" hidden></span><span id="debt" hidden></span><span id="net" hidden></span>
-    <div class="stack" id="stack" hidden></div>
-    <div class="leg" id="leg" hidden></div>
+    <div class="stack" id="stack" style="display:none"></div>
+    <div class="leg" id="leg" style="display:none"></div>
     <p class="note" id="bsn"></p>
   </div>
 
@@ -181,7 +181,7 @@
 <script>
 (function () {
   var KEY = "hibiki-assets-v1";
-  var CATS = [["cash", "預金・現金", "#5f7358"], ["fund", "投資（株・ファンド）", "#5b7c99"], ["safe", "定期・積立", "#85633f"], ["coin", "暗号資産", "#b08a1e"], ["deposit", "住まいの保証金", "#7d6aa0"], ["other", "そのほか", "#8a7a66"], ["debt", "借金・ローン（負債）", "#a8553f"]];
+  var CATS = [["cash", "預金・現金", "#5f7358"], ["fund", "株式・ファンド", "#5b7c99"], ["safe", "定期・積立", "#85633f"], ["coin", "暗号資産", "#b08a1e"], ["deposit", "住まいの保証金", "#7d6aa0"], ["other", "そのほか", "#8a7a66"], ["debt", "借金・ローン（負債）", "#a8553f"]];
   function uid() { return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function defaults() { return { items: [{ id: uid(), name: "普通預金", amt: 0, cat: "cash" }, { id: uid(), name: "投資", amt: 0, cat: "fund" }] }; }
   function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.items) return s; } catch (e) {} return defaults(); }
@@ -407,7 +407,11 @@
       if (ex && Number.isFinite(it.was) && +ex.amt === it.was && it.amt !== it.was) { ex.amt = it.amt; ex.memo = it.memo || ex.memo; n++; }
       try { if (localStorage.getItem(mk)) return; } catch (e) { return; }
       var re = it.skip ? new RegExp(it.skip, "i") : null;
-      if (!S.items.some(function (x) { return x.id === it.id || (re && x.cat !== "debt" && re.test(x.name)); })) { S.items.push({ id:it.id, name:it.name, amt:it.amt, cat:it.cat || "other", memo:it.memo || "" }); n++; }
+      if (!S.items.some(function (x) { return x.id === it.id || (it.sym && x.sym === it.sym) || (re && x.cat !== "debt" && re.test(x.name)); })) {
+        var o = { id:it.id, name:it.name, amt:it.amt, cat:it.cat || "other", memo:it.memo || "" };
+        if (it.sym) { o.sym = it.sym; o.shares = +it.shares || 0; o.price = +it.price || 0; o.cost = +it.cost || 0; }
+        S.items.push(o); n++;
+      }
       try { localStorage.setItem(mk, "1"); } catch (e) {}
     });
     if (n) { save(); render(); }
