@@ -1088,14 +1088,11 @@
         <h1>${p.noPlace ? esc(nm(p, 'promise')) : t('2年で、ゼロから B2 へ。')}</h1>
         </div>
         <div class="ad-r">
-        ${p.noPlace ? `<p class="lead">${t('Courses are taught in clear English (about B1). No entrance test: everyone starts in Year 1.')}</p>
-        <button class="go big" id="year1">${t('Start Year 1')}</button>
-        ${PACKS.en ? `<p class="small">${t('New to English?')} <button class="link" id="toEn">${t('Start in the Department of English')}</button></p>` : ''}` : `
-        <p class="lead">${t('まず入学テスト（約5分）。あなたのレベルから始めます。')}</p>
-        ${hasSynth && !canSpeakNow() ? '' : `<p class="pledge">🔈 ${t('音が出せるところで')}</p>`}
-        <button class="go big" id="place">${t('入学テストを受ける')}</button>
-        <button class="back" id="year1">${t('テストなしで1年生から始める')}</button>`}
-        <p class="labln" ${p.noPlace ? 'hidden' : ''}><button class="link" id="toLab">🧪 ${S.apt ? t('Your language gift') : t('Find your language gift (8 min, optional)')}</button></p>
+        ${p.noPlace ? `<p class="lead">${t('Courses are taught in clear English (about B1).')}</p>` : `<p class="lead">${t('Tap start. Your first class begins right away.')}</p>`}
+        <button class="go big" id="year1">▶ ${t('Start my first class')}</button>
+        ${p.noPlace ? (PACKS.en ? `<p class="small">${t('New to English?')} <button class="link" id="toEn">${t('Start in the Department of English')}</button></p>` : '')
+          : `<p class="small">${t('Know some English already?')} <button class="link" id="place">${t('Take the placement test first (5 min)')}</button></p>`}
+        <p class="labln" hidden><button class="link" id="toLab">🧪 ${S.apt ? t('Your language gift') : t('Find your language gift (8 min, optional)')}</button></p>
         ${aboutBox(p)}
         ${polLinks()}
         </div>
@@ -1103,7 +1100,7 @@
     document.getElementById('toChart').onclick = chart;
     if (document.getElementById('place')) document.getElementById('place').onclick = startPlace;
     if (document.getElementById('toEn')) document.getElementById('toEn').onclick = () => sail('en');
-    document.getElementById('year1').onclick = () => { enroll(p, 1); save(); admitLetter(); };
+    document.getElementById('year1').onclick = () => quickStart(p);
     document.getElementById('toLab').onclick = () => S.apt ? aptProfile(admission) : aptLab('admit');
     window.scrollTo(0, 0);
   }
@@ -2367,6 +2364,7 @@
         ${S.liveNote ? `<div class="inote soft"><p>${t('前のテストは、終わる前にページが閉じられたので、1回受けたと数えました（答えていない問いはまちがい）。')}</p></div>` : ''}
         ${suspended(p) ? `<div class="inote"><p><b>${t('謹慎中')}</b> · ${today() >= integ(p).susp ? t('謹慎の期間は終わりました。回復相談を終えると、授業とテストにもどれます。') : t('{0} まで、授業とテストは受けられません。復習はできます。', esc(dShort(integ(p).susp)))}</p>${recBtn(p)}</div>` : needRec(p) ? `<div class="inote soft"><p>${t('回復相談が受けられます。約10分、あなたのための時間です。')}</p>${recBtn(p)}</div>` : ''}
         ${buddy(...homeLine)}
+        ${welcomeCard(p, r)}
         <button class="nextc" id="go"><span class="k">${act[0] === 'unit' ? t('次の授業') : act[0] === 'rv' ? t('今日はこれ') : t('次にやること')}</span>
           <span class="nt">▶ ${esc(act[1])}</span>${act[2] ? `<span class="small">${esc(act[2])}</span>` : ''}${th && act[0] === 'unit' && !light ? `<span class="small thl">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))} · ${th.k} / ${th.n}</span>` : ''}</button>
         ${th && !light && SHOW_MORE ? `<div class="themec"><p class="k">${t('いまのテーマ')} · ${th.k} / ${th.n}</p><p class="tn">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))}</p>
@@ -2400,6 +2398,8 @@
     app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => run(b.dataset.w));
     app.querySelectorAll('[data-tu]').forEach(b => b.onclick = () => startUnit(b.dataset.tu));
     if ($('setPlan')) $('setPlan').onclick = () => regScreen('plan');
+    if ($('toSign')) $('toSign').onclick = letterScreen;
+    if ($('toPlace')) $('toPlace').onclick = startPlace;
     const mb = $('menuB'), mn = $('menu');
     mb.onclick = () => { mn.hidden = !mn.hidden; mb.setAttribute('aria-expanded', mn.hidden ? 'false' : 'true'); };
     mn.querySelectorAll('.mi').forEach(b => b.onclick = () => {
@@ -2438,6 +2438,24 @@
   const PLEDGE = 'I will study English a little every day. Here, I will use only English. I will not give up.';   // 書き写す約束（自分で書くより簡単。2026-12-03 ひびき）
   const myVow = () => { try { return JSON.parse(localStorage.getItem(VOWKEY)) || {}; } catch (e) { return {}; } };
   // 入学許可書：入学テストのあとに渡す手紙。結果（学年・レベル）つき。→ 受講申請 → 誓約の署名 → 学生証（2026-12-03 ひびき）
+  /* 2タップで最初の授業へ（2026-12-04 ひびき「UIをよりシンプルに、スタートしやすく」→「2タップで最初の授業へ」）：
+     学科を選ぶ → Start で、1年生に入学・おすすめ6科目を申請・週の予定は標準（月水金）にして、すぐ1回目の授業。
+     名前・学ぶ約束（学生証）・入学テストは、最初の授業のあとにホームで案内する（任意。あとからでも） */
+  function quickStart(p) {
+    enroll(p, 1);
+    const r = regOf(p);
+    r.terms[r.term] = recommend(p); r.audit = r.audit || {}; r.audit[r.term] = []; r.tl[r.term] = tlCode(p);
+    r.plan = r.plan || { days: [1, 3, 5], cue: '夜ごはんのあと', time: '', min: 15 };
+    r.dates = r.dates || {}; if (!r.dates[r.term]) r.dates[r.term] = { s: today(), e: shiftDay(today(), 104) };
+    r.quick = today(); save();
+    const nu = nextUnit(p);
+    if (nu) startUnit(nu.id); else home();
+  }
+  // 最初の授業のあと：入学を「正式に」する案内（学ぶ約束と学生証）と、英語は入学テスト（上の学年へ進める）。どちらも任意
+  const welcomeCard = (p, r) => !r.pledge || (!p.noPlace && !r.place && retestState(p) === 'ok') ? `<div class="inote soft welc">
+      ${!r.pledge ? `<p><b>🎓 ${t('Make it official')}</b> · ${t('Sign your study pledge and get your student ID. 1 minute.')}</p><p><button class="link" id="toSign">${t('Sign now')}</button></p>` : ''}
+      ${!p.noPlace && !r.place && retestState(p) === 'ok' ? `<p><b>📊 ${t('Know some English?')}</b> · ${t('A 5-minute placement test can move you up a year.')}</p><p><button class="link" id="toPlace">${t('Take the test')}</button></p>` : ''}
+    </div>` : '';
   function admitLetter() {
     clearInterval(timer); R = null; view = 'home'; focus(true); paintHead();
     const p = pack(), r = regOf(p), yr = yrOf(r), lvs = [...new Set(curriculum(p).filter(l => yearOf(l) === yr && l.cefr).map(l => l.cefr))];

@@ -255,11 +255,10 @@
             { q: 'Which was a problem that farming brought?', a: 'Diseases spread more easily in crowded places.', bad: ['There was less food overall.', 'People had to move every day.', 'Writing disappeared.'], star: 3 },
             { q: 'What is the main idea of the text?', a: 'Farming changed human life, with both gains and costs.', bad: ['Farming only made life worse.', 'Cities came before farming.', 'Hunting is better than farming.'], star: 3 }
           ] }
-      ] }
-    ] },
-    { id: 'S2', title: '1年 春学期', titleT: 'Freshman · Spring', cefr: 'B1', subjects: [
-      { id: 'eco120', code: 'ECO 120', title: '経済心理学', titleT: 'Economic Psychology', credits: 3, cat: 'req',
-        goals: [['Explain why losses feel bigger than gains', ['lep1'], ['c']], ['Explain how framing changes choices', ['lep2'], ['c']], ['Explain present bias and how to work with it', ['lep3'], ['c']], ['Know the key words', ['lep1', 'lep2', 'lep3'], ['w']]], units: [
+      ] },
+      // 経済心理学：ひびきの学習ページの「経済心理学」1〜4講（損失回避・同調・アンカリング・現在バイアス）と同じ流れを、やさしい英語で（2026-12-04 ひびき「さっきの科目を追加して」）
+      { id: 'eco120', code: 'ECO 120', title: '経済心理学', titleT: 'Economic Psychology', credits: 3, cat: 'maj',
+        goals: [['Explain why losses feel bigger than gains', ['lep1'], ['c']], ['Explain why people follow the crowd', ['lep4'], ['c']], ['Explain anchoring and other mental shortcuts', ['lep5'], ['c']], ['Explain how framing changes choices', ['lep2'], ['c']], ['Explain present bias and how to work with it', ['lep3'], ['c']], ['Know the key words', ['lep1', 'lep4', 'lep5', 'lep2', 'lep3'], ['w']]], units: [
         { id: 'lep1', title: '損は大きく感じる', titleT: 'Losses loom larger', icon: '📉', kind: 'read',
           text: 'Imagine two offers. In the first, you get $50 for sure. In the second, a coin is flipped: heads you win $100, tails you get nothing. Most people take the sure $50. Now imagine you must lose money: lose $50 for sure, or flip a coin to lose $100 or nothing. Suddenly many people choose the gamble. Economic psychology explains this with loss aversion: losses feel roughly twice as strong as equal gains. We play safe to protect gains, but take risks to avoid a sure loss. This helps explain why investors often sell winning stocks too early and hold losing ones too long. Knowing this does not remove the feeling. But it lets us notice it, and set simple rules in advance, before the feeling arrives.',
           src: 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in behavioral economics (prospect theory). The numbers are rough averages from research. Not financial advice.',
@@ -268,6 +267,24 @@
             { q: 'What is loss aversion?', a: 'Losses feel stronger than gains of the same size.', bad: ['People never take risks.', 'People like losing money.', 'Gains feel twice as strong as losses.'], star: 3 },
             { q: 'Facing a sure loss, what do many people choose?', a: 'The gamble', bad: ['The sure loss', 'To ask a friend', 'To win $100 for sure'], star: 3 },
             { q: 'What does the text suggest doing about loss aversion?', a: 'Notice it and set simple rules in advance.', bad: ['Ignore all feelings.', 'Never invest.', 'Always take the gamble.'], star: 2 }
+          ] },
+        { id: 'lep4', title: 'みんなに合わせる心', titleT: 'Following the crowd', icon: '🐑', kind: 'read',
+          text: 'In a classic 1950s experiment, people compared the lengths of lines, a task almost nobody gets wrong alone. But when seven other people in the room, secretly working for the researcher, all gave the same wrong answer, about three in four participants went along with the group at least once. We follow others for two reasons: the group might know something we do not, and we do not want to stand out. Psychologists call the first social proof: "many people do it, so it must be right." It is a useful shortcut, but not proof. In markets, the same pull creates herding, when investors buy because everyone else is buying, pushing prices far above real value. The experiment had good news too: when even one other person gave the right answer, people followed the group much less.',
+          src: 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in social psychology (the Asch conformity experiments) and behavioral finance. Numbers are rounded. Not financial advice.',
+          gloss: [['conformity', '同調', 3, 'changing what you say or do to match a group'], ['social proof', '社会的証明', 3, 'the feeling that what many people do must be right'], ['stand out', '目立つ', 3, 'to be easy to notice because you are different'], ['herding', '群集行動', 3, 'when many investors copy each other and move the same way'], ['participant', '参加者', 2, 'a person who takes part in something']],
+          qs: [
+            { q: 'What happened in the line experiment?', a: 'Many people gave a wrong answer to match the group.', bad: ['Nobody ever made a mistake.', 'People refused to answer.', 'The group always chose the right line.'], star: 3 },
+            { q: 'What is herding in markets?', a: 'Investors buying because everyone else is buying', bad: ['Farmers selling animals', 'Banks lending money', 'Prices falling to real value'], star: 3 },
+            { q: 'What reduced conformity in the experiment?', a: 'One other person giving the right answer', bad: ['A larger group', 'A harder question', 'Paying people more'], star: 3 }
+          ] },
+        { id: 'lep5', title: '最初の数字にひっぱられる', titleT: 'Anchors and mental shortcuts', icon: '⚓', kind: 'read',
+          text: 'Our fast mind uses shortcuts to answer quickly. Most of the time they help, but they have patterns of error. One is anchoring: the first number we see pulls our later judgment toward it. A jacket marked "was $300, now $150" feels like a bargain, even if it was never worth $300. In experiments, even a random number, like the last digits of a phone number, changed how much people said they would pay for a product. Another shortcut is availability: events that are easy to remember feel more common. After news of a plane crash, many people fear flying, though driving is far more dangerous. A third is confirmation bias: we look for information that agrees with what we already believe. Before a big money decision, a simple habit helps: ask where your first number came from.',
+          src: 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in psychology and behavioral economics (heuristics and biases). Not financial advice.',
+          gloss: [['anchoring', 'アンカリング', 3, 'when the first number you see pulls your later judgment'], ['bargain', 'お買い得品', 3, 'something sold for less than its usual price'], ['availability', '思い出しやすさ', 3, 'how easily examples come to mind'], ['confirmation bias', '確証バイアス', 3, 'looking only for information that agrees with you'], ['random', 'でたらめな', 2, 'chosen by chance, without a plan']],
+          qs: [
+            { q: 'What is anchoring?', a: 'The first number we see pulls our later judgment.', bad: ['Remembering only bad news', 'Refusing to buy anything', 'Choosing the cheapest item'], star: 3 },
+            { q: 'Why do many people fear flying after a crash in the news?', a: 'Easy-to-remember events feel more common.', bad: ['Flying is more dangerous than driving.', 'Planes cost more after a crash.', 'They saw a random number.'], star: 3 },
+            { q: 'What habit does the text suggest before a big money decision?', a: 'Ask where your first number came from.', bad: ['Buy whatever is on sale.', 'Follow the news.', 'Decide as fast as possible.'], star: 2 }
           ] },
         { id: 'lep2', title: '言い方で選択が変わる', titleT: 'Framing', icon: '🖼️', kind: 'read',
           text: 'A doctor says a surgery has a ninety percent survival rate. Another says it has a ten percent death rate. The facts are the same, yet many more people choose the surgery when they hear the first version. This is the framing effect: the way information is presented changes our choices. Shops use it all the time. "Ninety-five percent fat-free" sounds healthier than "five percent fat". A price of $9.99 feels much cheaper than $10, even though the difference is one cent. Framing works because our minds react quickly to the first words and the feeling they bring. A simple defense is to reframe on purpose: when you hear one version, say the other version to yourself, and see whether your choice still feels the same.',
@@ -287,7 +304,9 @@
             { q: 'Why does "next month" never seem to come?', a: 'When the time comes, now feels more important again.', bad: ['Calendars are wrong.', 'People forget dates.', 'Saving is not possible.'], star: 3 },
             { q: 'Which plan works with present bias?', a: 'Setting up automatic savings', bad: ['Waiting until you feel ready', 'Making the first step very large', 'Removing all rewards'], star: 3 }
           ] }
-      ] },
+      ] }
+    ] },
+    { id: 'S2', title: '1年 春学期', titleT: 'Freshman · Spring', cefr: 'B1', subjects: [
       { id: 'sta110', code: 'STA 110', title: 'みんなの統計', titleT: 'Statistics for Everyone', credits: 3, cat: 'req', soon: true, units: [] },
       { id: 'phi110', code: 'PHI 110', title: '哲学：大きな問い', titleT: 'Philosophy: Big Questions', credits: 3, cat: 'req', soon: true, units: [] },
       { id: 'lit110', code: 'LIT 110', title: '世界の物語', titleT: 'World Stories', credits: 3, cat: 'maj', soon: true, units: [] },
