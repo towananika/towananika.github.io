@@ -146,12 +146,13 @@ function imageStep(p) {
 
 function snsStep(i, sn, text, prevText, id) {
   const on = isOn(id, sn);
-  const [s, h] = head2(String(i), sn.name); s.classList.toggle('booked', on);
-  const row = el('span', 'acts');
-  row.append(copyBtn(text));
-  const b = el('button', 'btn small book' + (on ? ' on' : ' ghost'), on ? `✓ 予約完了 ${hm(MARKS[`${id}:${sn.keys[0]}`])}` : '予約完了'); b.type = 'button';
+  const [s, h] = head2(on ? '✓' : String(i), sn.name); s.classList.toggle('booked', on);
+  h.append(el('span', 'state' + (on ? ' ok' : ''), on ? `予約済み ${hm(MARKS[`${id}:${sn.keys[0]}`])}` : 'まだ'));
+  const row = el('div', 'acts');
+  row.append(copyBtn(text, '文をコピー'));
+  // 色だけで分けない: 押す前は「予約したら押す」、押した後は「✓ 予約完了（取り消す）」
+  const b = el('button', 'btn ghost book' + (on ? ' on' : ''), on ? '予約を取り消す' : '✓ 予約完了にする'); b.type = 'button';
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  if (on) b.title = '押すと取り消し';
   b.onclick = async () => {
     b.disabled = true;
     for (const k of sn.keys) {
@@ -198,8 +199,7 @@ function drawPosts() {
   const fromHash = posts.find(p => location.hash === `#${p.month}-${p.day}`);
   let cur = fromHash || posts.find(p => base(p) === sel) || next || posts[0];
   sel = base(cur);
-  const marks = posts.reduce((a, p) => a + doneN(p), 0), full = posts.filter(p => doneN(p) === SNS.length).length;
-  count.textContent = ''; void marks; void full;
+  count.textContent = summary(year, posts).replace(/^\d+月 \d+本 · /, '');
 
   // 投稿日の一覧（月に10本ほどなので、カレンダーでなく日付のボタンを並べる）。X・I・F の丸が予約の状態
   const list = el('div', 'days'); list.setAttribute('aria-label', '投稿日');
@@ -207,10 +207,17 @@ function drawPosts() {
     const n = doneN(p), all = n === SNS.length, isToday = p.month * 100 + p.day === today;
     const c = el('button', 'day-b' + (all ? ' done' : '') + (p === next ? ' next' : '') + (p === cur ? ' sel' : '') + (isToday ? ' today' : ''));
     c.type = 'button'; c.setAttribute('aria-pressed', p === cur ? 'true' : 'false');
-    c.setAttribute('aria-label', `${p.month}/${p.day} ${p.kind === 'art' ? '絵' : '写真'} 予約 ${n}/${SNS.length}`);
-    c.append(el('b', null, `${p.month}/${p.day}`), el('span', 'day-w', DOW[p.dow] || p.dow));
-    const dots = el('span', 'dots'); for (const s of SNS) dots.append(el('i', isOn(base(p), s) ? 'on' : '', s.dot));
-    c.append(dots);
+    c.setAttribute('aria-label', `${p.month}/${p.day}${isToday ? '（今日）' : ''} ${all ? '予約済み' : SNS.map(s => `${s.name} ${isOn(base(p), s) ? '予約済み' : 'まだ'}`).join('、')}${p === next ? '、次にやる日' : ''}`);
+    const wk = el('span', 'day-w', DOW[p.dow] || p.dow);
+    if (p === next) wk.append(el('span', 'day-tag', '次'));
+    const top = el('span', 'day-top'); top.append(el('b', null, `${p.month}/${p.day}`), wk);
+    c.append(top);
+    // 状態は色だけでなく文字で: 全部済みは「✓ 済」、途中は「X✓ M」、次にやる日は「次」
+    if (all) c.append(el('span', 'day-st ok', '✓ 済'));
+    else {
+      const dots = el('span', 'dots'); for (const s of SNS) { const o = isOn(base(p), s); dots.append(el('i', o ? 'on' : '', s.dot + (o ? '✓' : ''))); }
+      c.append(dots);
+    }
     c.onclick = () => { editing = null; askDel = false; sel = base(p); history.replaceState(null, '', `#${p.month}-${p.day}`); drawPosts(); $('day').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     list.append(c);
   }
@@ -224,8 +231,8 @@ function drawPosts() {
   const top = el('div', 'post-top');
   const t = el('div', 'day-title');
   t.append(el('h3', null, `${p.month}/${p.day}（${DOW[p.dow] || p.dow}）`), el('span', 'day-time', `${kst(p)} 予約`));
-  if (all) t.append(el('span', 'pill ok', '予約完了 ✓'));
-  void go; void i;
+  if (all) t.append(el('span', 'pill ok', '✓ 予約完了'));
+  else if (p === next) t.append(el('span', 'pill wait', '次にやる日'));
   top.append(t);
   card.append(top);
   const inner = el('div', 'post-in');
@@ -236,8 +243,15 @@ function drawPosts() {
   const ed = el('div', 'edit-row');
   if (!askDel) ed.append(btn('この投稿を編集', 'link-b', () => { editing = id; askDel = false; drawPosts(); }), btn('削除', 'link-b danger', () => { askDel = true; drawPosts(); }));
   else ed.append(el('span', 'note', `${p.month}/${p.day} の投稿を消しますか？`), btn('削除する', 'btn small danger', () => { askDel = false; removePost(p); }), btn('やめる', 'btn ghost small', () => { askDel = false; drawPosts(); }));
-  inner.append(ed);
   card.append(inner);
+  // 前の日・次の日。この日が済んだら、次にやる日へのボタンを大きく出す
+  const nav = el('nav', 'day-nav'); nav.setAttribute('aria-label', '前の日・次の日');
+  const prev = posts[i - 1], nxt = posts[i + 1];
+  const lab = q => `${q.month}/${q.day}（${DOW[q.dow] || q.dow}）`;
+  nav.append(prev ? btn(`← ${lab(prev)}`, 'btn ghost', () => go(prev, true)) : el('span'));
+  if (all && next && next !== p) nav.append(btn(`次にやる日 ${lab(next)} →`, 'btn', () => go(next, true)));
+  else nav.append(nxt ? btn(`${lab(nxt)} →`, 'btn ghost', () => go(nxt, true)) : el('span'));
+  card.append(nav, ed);
   box.append(card);
 }
 
@@ -343,7 +357,19 @@ function drawTools() {
   }));
 }
 
+function drawUnsaved() {
+  const u = $('unsaved'); if (!u) return;
+  u.hidden = !EDITED; u.replaceChildren();
+  if (!EDITED) return;
+  const d = data(), { y, m } = ymOf(d), name = `${y}-${String(m).padStart(2, '0')}`;
+  const t = el('p'); t.append(el('b', null, 'まだ書き出していない変更があります。'), document.createTextNode(` このブラウザだけに保存中（${hm(EDITED.at)}）。別の端末やブラウザのデータ削除で消えます。「md を書き出す」で保存して Claude に渡すと、サイトに入ります。`));
+  const row = el('div', 'acts');
+  const c = copyBtn(MD, 'md をコピー'); c.className = 'btn ghost';
+  row.append(btn('md を書き出す', 'btn', () => download(`yuyu-${name}.md`, MD)), c);
+  u.append(t, row);
+}
 function drawDoc() {
+  drawUnsaved();
   const st = $('doc-st');
   if (st) st.textContent = EDITED
     ? `このブラウザで編集中（${new Date(EDITED.at).toLocaleString('ja-JP')}）。まだサイトには入っていません`
@@ -396,6 +422,13 @@ function on(u) {
   shown = u.email;
   start();
 }
+addEventListener('keydown', e => {
+  if (!shown || editing || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const { year, posts } = data(), i = posts.findIndex(p => `${year}-${p.month}-${p.day}` === sel);
+  const q = posts[i + (e.key === 'ArrowRight' ? 1 : -1)]; if (i < 0 || !q) return;
+  sel = `${year}-${q.month}-${q.day}`; history.replaceState(null, '', `#${q.month}-${q.day}`); drawPosts();
+});
 addEventListener('hashchange', () => { if (shown) { editing = null; sel = null; drawPosts(); } });
 document.addEventListener('tri-user', e => on(e.detail));
 if (window.TRI_USER !== undefined) on(window.TRI_USER);

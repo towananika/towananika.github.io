@@ -410,7 +410,7 @@ DATA_V = hashlib.sha1(json.dumps(_mds, ensure_ascii=False).encode()).hexdigest()
 _hub = head("管理", "管理者だけが使うページ。") + GATE + """<div id="admin-body" hidden>
 """ + MODE + """  <ul class="details">
     <li><a href="posts/"><b>投稿管理 →</b><span id="hub-sum">日付ごとの投稿と予約。文案・画像プロンプト。投稿の追加・編集・削除</span></a></li>
-    <li><a href="/owner/schedule/?p=yuyu"><b>予約ボード →</b><span>オーナーページ。全プロジェクトの予約（YUYU は予約完了を押したこのブラウザの分）</span></a></li>
+    <li><a href="/owner/board/?p=yuyu"><b>投稿予約ボード →</b><span>オーナーページ。全プロジェクトの予約（YUYU は予約完了を押したこのブラウザの分）</span></a></li>
     <li><a href="accounts/"><b>SNSアカウント →</b><span>X・Instagram・Facebook・Google マップ、投稿の決まり</span></a></li>
     <li><a href="../ja/"><b>公開ページ</b><span>YUYU KANNONDO（日本語）</span></a></li>
   </ul>
@@ -419,7 +419,7 @@ _hub = head("管理", "管理者だけが使うページ。") + GATE + """<div i
 <p style="margin-top:40px"><a href="../ja/">← YUYU にもどる</a></p>
 """
 ADMIN_JS = ('<script src="{up}posts.js?v=7"></script>\n<script src="{up}posts-data.js?v=' + DATA_V + '"></script>\n'
-            '<script type="module" src="{up}admin.js?v=26"></script>\n')
+            '<script type="module" src="{up}admin.js?v=27"></script>\n')
 page("ja-admin", "admin/", "管理 · YUYU KANNONDO", "YUYU KANNONDO の管理ページ（管理者だけ）。", _hub, crumb="管理",
      extra=ADMIN_JS.format(up=""), switch=False)
 
@@ -459,7 +459,8 @@ _acc = "\n".join(
   (f'<details><summary>プロフィール文</summary>{bio}</details>' if bio else '') + '</section>'
   for n, h, st, links, memo, bio in _sns)
 _posts = head("投稿管理", "") + GATE + """<div id="admin-body" hidden>
-""" + MODE + """  <h2 id="days"><span id="posts-head">投稿</span></h2>
+""" + MODE + """  <div id="unsaved" class="unsaved" role="status" hidden></div>
+  <h2 id="days"><span id="posts-head">投稿</span></h2>
   <p class="progress" id="posts-count"></p>
   <div id="posts" class="posts"></div>
   <details class="more-info md-box">
