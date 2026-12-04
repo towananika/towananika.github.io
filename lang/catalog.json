@@ -862,17 +862,28 @@
      "level": "B2",
      "status": "open",
      "outcomes": [
-      "Explain how habits form and change",
-      "Explain why people put things off",
-      "Explain why first impressions are hard to change",
-      "Explain how people recover from stress",
+      "Explain how habits, putting things off and stress work",
+      "Explain how memory and sleep work",
+      "Explain how other people and first impressions shape our judgment",
+      "Explain common biases in decisions",
+      "Explain what motivates us and makes us happy",
       "Know the key words"
      ],
      "lessons": [
       "How habits form",
       "Why we put things off",
       "Why first impressions stick",
-      "Bouncing back from stress"
+      "Bouncing back from stress",
+      "Why we forget",
+      "Sleep and memory",
+      "Going along with the group",
+      "Why losses hurt more",
+      "The power of the first number",
+      "Too many choices?",
+      "Flow: losing track of time",
+      "When rewards backfire",
+      "Getting used to happiness",
+      "Spending money on others"
      ],
      "grading": {
       "weeklyQuizzes": 40,
@@ -1838,7 +1849,7 @@
  "counts": {
   "courses": 74,
   "open": 60,
-  "lessons": 216
+  "lessons": 226
  },
  "note": "Course names, outcomes and lesson titles only. Questions and answers are not published, so that tests stay fair."
 }
