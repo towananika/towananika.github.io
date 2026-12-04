@@ -35,7 +35,8 @@
   const aboutBox = p => p.about ? `<details class="rules about"><summary>${t('学校について')}</summary>
       <p class="motto"><i>${esc(p.about.motto)}</i> · ${esc(nm(p.about, 'mottoJ'))}</p>
       <p><b>${t('ビジョン')}</b><br>${esc(nm(p.about, 'vision'))}</p>
-      <p><b>${t('ミッション')}</b><br>${esc(nm(p.about, 'mission'))}</p></details>` : '';
+      <p><b>${t('ミッション')}</b><br>${esc(nm(p.about, 'mission'))}</p>
+      <p class="small">${t('Towana Academy is not an accredited university yet. Its degrees, credits and GPA are its own honest records of learning.')}</p></details>` : '';
   // マスコット「Nex」（ラッコ）：絵文字1つで作る相棒。ラッコは手をつないで眠る＝Nexus（つながり）。2026-12-04
   // 寄付：お金の機能は入れない。外のサービス（Ko-fi など）へのリンク1行だけ。URL を入れるとマイページに出る（空なら出ない）。2026-12-04
   const DONATE_URL = '';
@@ -745,7 +746,7 @@
             <p class="small pmatch" id="pmatch" aria-live="polite"></p></div>`
         : `<h1>${t('おかえりなさい')}</h1><p class="lead">${t('回復相談を終えました。成績表に記録されます。')} ${suspended(p) ? t('{0} から、授業とテストにもどれます。それまでは復習ができます。', esc(dShort(g.susp))) : g.dis ? '' : t('授業とテストに、またもどれます。')}</p>
           ${st.help.size ? `<h2 class="group">${t('わたしの次の一歩')}</h2><ul class="recsteps">${[...st.help].map(i => `<li>${t(REC_HELP[i])}</li>`).join('')}</ul>` : ''}`;
-      app.innerHTML = `<section class="admit letter recov"><div class="paper"><p class="dept">${t('とわな大学')} · ${t('回復相談')}</p>${body}</div>
+      app.innerHTML = `<section class="admit letter recov"><div class="paper"><p class="dept">${t('とわなアカデミー')} · ${t('回復相談')}</p>${body}</div>
         <div class="row">${s === 5 ? `<button class="go big" id="recDone">${t('ホームへ')}</button>` : s === 3 ? '' : `<button class="go ghost" id="recBack">${s ? t('もどる') : t('あとで')}</button><button class="go big" id="recNext" ${s === 1 && !st.why.size ? 'disabled' : ''} ${s === 4 ? 'disabled' : ''}>${s === 4 ? t('署名する') : s === 0 ? t('始める') : t('次へ')}</button>`}</div></section>`;
       const $ = id => document.getElementById(id);
       app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const i = +b.dataset.w; st.why.has(i) ? st.why.delete(i) : st.why.add(i); paint(); });
@@ -1080,7 +1081,7 @@
       <section class="admit first">
         <button class="back" id="toChart" aria-label="${t('海図へもどる')}">⚓</button>
         <div class="ad-l">
-        <p class="dept">${t('とわな大学')} · ${esc(nm(p, 'dept'))}</p>
+        <p class="dept">${t('とわなアカデミー')} · ${esc(nm(p, 'dept'))}</p>
         <h1>${t('2年で、ゼロから B2 へ。')}</h1>
         </div>
         <div class="ad-r">
@@ -1487,12 +1488,12 @@
         <h2 class="group">${t('AI と手助け')}</h2>
         <p class="small">${t('課と小テストは自分の力で。期末試験は閉じたテストです。「Use it」の AI ロールプレイは自由に使えます。')} <a href="integrity/" target="_blank" rel="noopener">${t('学業上の誠実さの規定')}</a></p>
         <h2 class="group">${t('教材と出典')}</h2>
-        <ul class="syl-l">${us.map(u => `<li><b>${esc(nm(u))}</b>${u.src || u.lines || u.text ? `<br><span class="small">${u.src ? esc(u.src) : t(u.lines ? 'とわな大学のオリジナル（AI を使って作成）。人物と出来事は架空です。' : 'とわな大学のオリジナル（AI を使って作成）。')}</span>` : ''}</li>`).join('')}</ul>
+        <ul class="syl-l">${us.map(u => `<li><b>${esc(nm(u))}</b>${u.src || u.lines || u.text ? `<br><span class="small">${u.src ? esc(u.src) : t(u.lines ? 'とわなアカデミーのオリジナル（AI を使って作成）。人物と出来事は架空です。' : 'とわなアカデミーのオリジナル（AI を使って作成）。')}</span>` : ''}</li>`).join('')}</ul>
         ${sj.tts ? `<p class="small">${t('授業は英語で行います。読み上げはその言語の声です。')}</p>` : ''}
       </section>`;
     document.getElementById('back').onclick = home; window.scrollTo(0, 0);
   }
-  const srcHtml = u => `<p class="src">${t('出典：')}${u.src ? esc(u.src) : t(u.lines ? 'とわな大学のオリジナル（AI を使って作成）。人物と出来事は架空です。' : 'とわな大学のオリジナル（AI を使って作成）。')}</p>`;
+  const srcHtml = u => `<p class="src">${t('出典：')}${u.src ? esc(u.src) : t(u.lines ? 'とわなアカデミーのオリジナル（AI を使って作成）。人物と出来事は架空です。' : 'とわなアカデミーのオリジナル（AI を使って作成）。')}</p>`;
   function readScreen() {
     focus(true);
     const u = R.passage;
@@ -2117,7 +2118,7 @@
     app.innerHTML = `
       <section class="home transcript">
         <div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">${t('成績表')}</b></div>
-        <div class="campus">${LOGO}<div><p class="uni">${t('とわな大学')}</p><p class="dept">${esc(nm(p, 'dept'))}</p></div></div>
+        <div class="campus">${LOGO}<div><p class="uni">${t('とわなアカデミー')}</p><p class="dept">${esc(nm(p, 'dept'))}</p></div></div>
         <dl class="nums">
           <div><dt>GPA</dt><dd>${e.gpa != null ? e.gpa.toFixed(2) : '—'}</dd></div>
           ${firstGpa(p) != null ? `<div><dt>${t('優等の判定')}</dt><dd class="sm">${firstGpa(p).toFixed(2)}${honorOf(firstGpa(p)) && !integ(p).v.length ? ' · ' + honorOf(firstGpa(p)) : ''}</dd></div>` : ''}
@@ -2149,7 +2150,7 @@
     const r = regOf(p), e = earned(p), aa = degOf(p, 'aa'), ba = degOf(p, 'ba');
     const target = r.deg && r.deg.aa || (r.xfer && r.xfer.entry) ? ba : aa;
     return `<div class="campus">${LOGO}<div class="cinfo">
-        <p class="uni">${t('とわな大学')} · <i>Lux et Nexus</i></p>
+        <p class="uni">${t('とわなアカデミー')} · <i>Lux et Nexus</i></p>
         <p class="term"><b>${esc(termName(p))}</b>${r.deg && r.deg.aa ? `<span class="tag deg">🎓 ${esc(nm(aa))}</span>` : ''}</p>
         <p class="small">${t('{0} / {1} 単位', e.total, target.total)}${e.gpa != null ? ` · GPA <b>${e.gpa.toFixed(2)}</b>` : ''}</p>
         <p class="small">⏱ ${t('今日 {0} 分', minToday())} · ${t('合計 {0} 時間', hoursAll().toFixed(1))}</p>
@@ -2227,14 +2228,14 @@
     const ymd = x => x.replace(/-/g, ''), now = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', uid = (r.student ? r.student.id : 'tu') + '-' + r.term;
     const ev = [];
     const day = (dt, title, k) => ev.push(['BEGIN:VEVENT', `UID:${uid}-${k}@towana`, `DTSTAMP:${now}`, `DTSTART;VALUE=DATE:${ymd(dt)}`, `DTEND;VALUE=DATE:${ymd(shiftDay(dt, 1))}`, `SUMMARY:${title}`, 'END:VEVENT'].join('\r\n'));
-    day(d.s, 'Towana University: term starts', 's'); day(d.e, 'Towana University: term ends', 'e');
+    day(d.s, 'Towana Academy: term starts', 's'); day(d.e, 'Towana Academy: term ends', 'e');
     const pl = r.plan, tt = timetable(p, r);
     if (pl && pl.fixed && pl.time) pl.days.forEach(wd => {
       let first = d.s; for (let k = 0; k < 7; k++) { const [y, m, x] = first.split('-').map(Number); if (new Date(y, m - 1, x).getDay() === wd) break; first = shiftDay(first, 1); }
       const hm = pl.time.replace(':', ''), codes = (tt[wd] || []).map(id => infoOf(p, id).code).join(', ');
       ev.push(['BEGIN:VEVENT', `UID:${uid}-w${wd}@towana`, `DTSTAMP:${now}`, `DTSTART:${ymd(first)}T${hm}00`, `DURATION:PT${pl.min}M`, `RRULE:FREQ=WEEKLY;UNTIL=${ymd(d.e)}T235959`, `SUMMARY:English class${codes ? ': ' + codes : ''}`, 'URL:https://towananika.github.io/lang/', 'END:VEVENT'].join('\r\n'));
     });
-    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Towana University//Lang//EN', 'CALSCALE:GREGORIAN'].concat(ev, ['END:VCALENDAR']).join('\r\n');
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Towana Academy//Lang//EN', 'CALSCALE:GREGORIAN'].concat(ev, ['END:VCALENDAR']).join('\r\n');
   }
   function saveIcs(p, r) {
     const s2 = icsFile(p, r); if (!s2) return;
@@ -2419,7 +2420,7 @@
     app.innerHTML = `
       <section class="admit letter admletter">
         <div class="paper">
-          <div class="lhead">${LOGO}<div><p class="uni">TOWANA UNIVERSITY</p><p class="small">${t('入学課')}</p></div></div>
+          <div class="lhead">${LOGO}<div><p class="uni">TOWANA ACADEMY</p><p class="small">${t('入学課')}</p></div></div>
           <h1>${t('入学許可書')}</h1>
           <p>${t('おめでとうございます。')}</p>
           <p class="lead">${t('あなたを{0}の{1}年生として、入学を許可します。', esc(nm(p, 'dept')), yr)}</p>
@@ -2431,7 +2432,7 @@
             <div><dt>${t('卒業予定日')}</dt><dd class="blank" aria-label="${t('空欄')}"></dd></div>
           </dl>
           <p class="small">${t('学期は自分のペースで進むので、卒業予定日は空けておきます。')}</p>
-          <p class="sig"><i>Lux et Nexus</i><br>${t('とわな大学 入学課')}</p>
+          <p class="sig"><i>Lux et Nexus</i><br>${t('とわなアカデミー 入学課')}</p>
         </div>
         <p class="small">${t('次は、受講申請と、学ぶ約束の署名です。')}</p>
         <button class="go big" id="accept">${t('入学して、受講申請へ')}</button>
@@ -2449,7 +2450,7 @@
       app.innerHTML = `
         <section class="admit letter">
           <div class="paper">
-            <p class="dept">${t('とわな大学')} · ${esc(nm(p, 'dept'))}</p>
+            <p class="dept">${t('とわなアカデミー')} · ${esc(nm(p, 'dept'))}</p>
             <h1>${t('学ぶ約束')}</h1>
             <p class="lead">${t('{0}年生として、ここでしっかり学ぶことを約束します。', yr)}</p>
             <label class="fld"><span>${t('あなたの名前')}</span><input id="nm" maxlength="30" autocomplete="name" value="${esc(myName())}"></label>
@@ -2476,7 +2477,7 @@
     app.innerHTML = `
       <section class="admit letter">
         <div class="idcard">${LOGO}<div>
-          <p class="uni">TOWANA UNIVERSITY</p>
+          <p class="uni">TOWANA ACADEMY</p>
           <p class="nm">${esc(myName() || t('学生'))}</p>
           <p class="small">${esc(r.student.id)} · ${esc(nm(p, 'dept'))} · ${t('{0}年生', yr)}</p>
           <p class="small">${t('入学')} ${esc(dShort(r.student.date))} · ✋ Language Pledge</p></div></div>
@@ -2657,7 +2658,7 @@
   function chart() {
     clearInterval(timer); R = null; view = 'chart'; focus(false); paintHead(); setHash('');
     const en = PACKS.en, st = streak(), want = me().want || [];
-    const enLine = en && isUni(en) && S.reg && S.reg.en && S.reg.en.term ? termName(en) : 'とわな大学 英語学科';
+    const enLine = en && isUni(en) && S.reg && S.reg.en && S.reg.en.term ? termName(en) : 'とわなアカデミー 英語学科';
     const soon = LANGS.filter(l => l[0] !== 'en');
     app.innerHTML = `
       <section class="pickl">
@@ -2749,7 +2750,7 @@
     app.innerHTML = `
       <section class="home acctp mypage">
         <div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">${t('マイページ')}</b></div>
-        <div class="campus idc">${LOGO}<div class="cinfo"><p class="uni">${t('とわな大学')}</p>
+        <div class="campus idc">${LOGO}<div class="cinfo"><p class="uni">${t('とわなアカデミー')}</p>
           <p class="term"><b>${esc(myName() || t('学生'))}</b>${r.student ? ` <span class="sid">${esc(r.student.id)}</span>` : ''}</p>
           <label class="fld"><span>${t('名前（この端末だけ）')}</span><input id="myName" maxlength="30" value="${esc(myName())}"></label></div></div>
         <h2 class="group">${t('学びたい言語')}</h2>

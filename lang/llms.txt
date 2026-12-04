@@ -1,8 +1,8 @@
-# Towana University
+# Towana Academy
 
 > A free online school for languages. The Department of English takes learners from zero (A1) to B2 in two years, and to C1 in four. Motto: Lux et Nexus. Run by one person. No ads, no tracking.
 
-Towana University is a web app at https://towananika.github.io/lang/. Lessons are short rounds played in the browser. The whole school is taught in English. Anyone may study, with or without signing in. Without signing in, records stay in the learner's own browser.
+Towana Academy is a web app at https://towananika.github.io/lang/. Lessons are short rounds played in the browser. The whole school is taught in English. Anyone may study, with or without signing in. Without signing in, records stay in the learner's own browser.
 
 ## What you can read
 - [Course Catalog](https://towananika.github.io/lang/catalog/): every course, its level, credits, outcomes, lessons and grading
