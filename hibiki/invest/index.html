@@ -391,7 +391,7 @@
       var A = {}, B = {}, total = 0, month = 0, n3 = 0, n10 = 0;
       try { A = JSON.parse(localStorage.getItem("hibiki-assets-v1")) || {}; } catch (e) {}
       try { B = JSON.parse(localStorage.getItem("hibiki-budget-v1")) || {}; } catch (e) {}
-      total = sum(A.items || [], function (x) { return x.shares > 0 ? x.shares * (+x.price || 0) : (+x.amt || 0); });
+      total = sum((A.items || []).filter(function (x) { return x.cat !== "debt" && x.cat !== "deposit"; }), function (x) { return x.shares > 0 ? x.shares * (+x.price || 0) : (+x.amt || 0); });
       month = sum(B.expense || [], function (x) { return +x.amt || 0; });
       F.forEach(function (f) { var m = months(f.w); if (f.d < 0 && f.a) { if (m < 36) n3 += f.a * 1e4; else if (m < 120) n10 += f.a * 1e4; } });
       var t = T[r], cash, mid, lng, has = total > 0;
@@ -446,7 +446,7 @@
     function cp() {
       var A = {}, B = {}; try { A = JSON.parse(localStorage.getItem("hibiki-assets-v1")) || {}; } catch (e) {}
       try { B = JSON.parse(localStorage.getItem("hibiki-budget-v1")) || {}; } catch (e) {}
-      var p0 = sum((A.items || []).filter(function (x) { return x.cat !== "cash" && x.cat !== "safe"; }), function (x) { return x.shares > 0 ? x.shares * (+x.price || 0) : (+x.amt || 0); });
+      var p0 = sum((A.items || []).filter(function (x) { return ["cash", "safe", "debt", "deposit"].indexOf(x.cat) < 0; }), function (x) { return x.shares > 0 ? x.shares * (+x.price || 0) : (+x.amt || 0); });
       var mo = +$("pfm").value || Math.max(0, sum(B.income || [], function (x) { return +x.amt || 0; }) - sum(B.expense || [], function (x) { return +x.amt || 0; }));
       var rate = [7.8, 8.8, 9.6, 10.3][r], g = rate / 100, has = p0 > 0 || mo > 0;
       $("cpv").innerHTML = [10, 20, 30].map(function (n) {
