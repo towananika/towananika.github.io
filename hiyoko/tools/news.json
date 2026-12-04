@@ -8,6 +8,13 @@
 ],
 [
 "2026-12-04",
+363,
+"管理画面の上に「管理トップ」へ戻るボタンを追加。管理メニューに資料を1つ追加し、表がスマホの幅に収まるように",
+"Admin screens now have an \"Admin home\" button at the top; one more document in the admin menu; tables now fit on phones",
+"관리 화면 위에 '관리 홈'으로 돌아가는 버튼 추가. 관리 메뉴에 자료 1개 추가, 표가 휴대폰 폭에 맞도록"
+],
+[
+"2026-12-04",
 348,
 "ファンが作って楽しめるサイトに：「ひよこメーカー」（公式の絵に、ことば・スタンプ・背景色をのせて画像を保存・送る。毎日かわる「きょうのお題」つき）、ホームに毎日かわる「きょうのひよこ」、公式の絵の「ギャラリー」を追加。タブは つくる・ギャラリーを先頭に",
 "A site fans can enjoy and create with: the \"HIYOKO maker\" (put words, stickers and a background on official art, then save or send it; with a daily theme), a daily \"Today's HIYOKO\" on the home page, and a gallery of official art. The tabs now start with Make and Gallery",
