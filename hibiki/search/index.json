@@ -60,6 +60,12 @@
     "keywords": "株 米国株 買い時 割安 PER エヌビディア アップル マイクロソフト 時価総額 個別株 点数"
   },
   {
+    "url": "invest/investors.html",
+    "title": "投資家の声",
+    "description": "有名な投資家・ファンドとAI（Claude・ChatGPT・Gemini）のロング・ショート、S&P500の予報円、どれくらい当たるか",
+    "keywords": "投資家 ロング ショート 13F バークシャー バフェット エイベル バーリ ドラッケンミラー テッパー ダリオ グランサム チャノス キャシー・ウッド マークス ルネサンス ブリッジウォーター 予想 予報円 VIX CAPE ChatGPT Gemini"
+  },
+  {
     "url": "invest/leverage.html",
     "title": "レバレッジETF（TQQQ・SOXL）",
     "description": "2倍・3倍のETFのしくみ、実際の記録、10年後の確率、わたしのルールとの相性",
