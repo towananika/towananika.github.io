@@ -1,11 +1,12 @@
-// オーナーページ共通の右上メニュー。名前を押すと マイページ・投稿予約ボード・設定・ログアウト。
-// 使い方：import { renderWho } from '/owner/owner-nav.js'; ログイン状態が変わるたびに renderWho(user)
+// オーナーページ共通の右上メニュー。名前を押すと オーナーページ・投稿管理・予約管理・マイページ・設定・ログアウト。
+// 使い方：import { renderWho } from '/remitech/owner/owner-nav.js'; ログイン状態が変わるたびに renderWho(user)
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ITEMS = [
-  ['/owner/', 'オーナーページ'],
-  ['/owner/board/', '投稿予約ボード'],
+  ['/remitech/owner/', 'オーナーページ'],
+  ['/remitech/owner/posts/', '投稿管理'],
+  ['/remitech/owner/board/', '予約管理'],
   ['/reel/mypage/', 'マイページ'],
-  ['/owner/settings/', '設定'],
+  ['/remitech/owner/settings/', '設定'],
 ];
 export function renderWho(u) {
   const el = document.getElementById('who'); if (!el) return;
