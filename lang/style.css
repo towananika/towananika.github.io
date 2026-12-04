@@ -1109,3 +1109,7 @@ details.crs { background: var(--card); border: 0; border-radius: var(--r); box-s
 @keyframes nexHop { 0% { transform: translateY(8px) scale(.9); } 55% { transform: translateY(-6px) scale(1.04); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .result .buddy .bf { animation: none; } }
 @media (prefers-color-scheme: dark) { .buddy .bf { background: linear-gradient(160deg, #1d2b44, #1c3329); } .buddy.m-try .bf { background: linear-gradient(160deg, #3a2c1d, #3a2228); } }
+
+/* 寄付：マイページの下に1行だけ */
+.give { margin: 18px 0 6px; font-size: 14px; opacity: .8; text-align: center; }
+.give a { color: inherit; font-weight: 700; }
