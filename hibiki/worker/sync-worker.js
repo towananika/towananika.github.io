@@ -18,6 +18,7 @@
 // YUYU 管理資料: /yuyu/doc /yuyu/put /yuyu/mark（ログイン＋オーナーだけ。くわしくは yuyu.js、2026-11-30）
 // HIYOKO 社内資料: /hiyoko/doc /hiyoko/list /hiyoko/member /hiyoko/put（ログイン＋許可リスト。くわしくは hiyoko.js、2026-11-20）
 //   X の数字（CSVを管理ページで取り込み）: /hiyoko/x_put /x_data（hiyoko-x.js、2026-12-04）
+//   みんなの作品（ファンの画像、承認制）: /hiyoko/ug_post /ug_list /ug_mine /ug_admin /ug_set（hiyoko-ug.js、2026-12-04）
 //   コメント管理: /hiyoko/cm_list /cm_set /cm_redraft /cm_run（10分ごと cron。hiyoko-cm.js、2026-11-30）
 //   Instagram 自動取り込み: /hiyoko/ig_token /ig_status /ig_run /ig_off /ig_data（毎日 cron。くわしくは hiyoko-ig.js、2026-11-30）
 //   レポート掲示板: /hiyoko/me /join /reports /report /rput /rdel /invite /ai_off（招待コードで関係者・AI が自分で登録、2026-11-25）
@@ -30,6 +31,7 @@ import { yuyuHandle } from "./yuyu.js";
 import { igHandle, igRun } from "./hiyoko-ig.js";
 import { cmHandle, cmRun } from "./hiyoko-cm.js";
 import { xHandle } from "./hiyoko-x.js";
+import { ugHandle } from "./hiyoko-ug.js";
 
 const ALLOWED = ["https://towananika.github.io", "http://localhost:8899", "http://127.0.0.1:8899"];
 const MAX_BODY = 512 * 1024;
@@ -196,8 +198,8 @@ async function yuyu(action, request, env, origin) {
 
 // HIYOKO 社内資料。札で本人を確かめ、関係者（メール）かオーナーにだけ渡す。判定は hiyoko.js
 // レポート掲示板（2026-11-25）：読むのはログインなしでよい。AI は Origin なし（curl など）で X-Hiyoko-Key を使う。
-const HIYOKO_ACTIONS = ["doc", "list", "member", "put", "me", "join", "reports", "report", "rput", "rdel", "invite", "ai_off", "admin", "mine", "img", "ig_token", "ig_status", "ig_run", "ig_off", "ig_data", "cm_list", "cm_set", "cm_redraft", "cm_run", "cm_test", "cm_opts", "x_put", "x_data"];
-const HIYOKO_OPEN = ["me", "join", "reports", "report", "rput", "rdel", "mine", "img"];
+const HIYOKO_ACTIONS = ["doc", "list", "member", "put", "me", "join", "reports", "report", "rput", "rdel", "invite", "ai_off", "admin", "mine", "img", "ig_token", "ig_status", "ig_run", "ig_off", "ig_data", "cm_list", "cm_set", "cm_redraft", "cm_run", "cm_test", "cm_opts", "x_put", "x_data", "ug_post", "ug_list", "ug_mine", "ug_admin", "ug_set"];
+const HIYOKO_OPEN = ["me", "join", "reports", "report", "rput", "rdel", "mine", "img", "ug_list"];
 async function hiyoko(action, request, env, origin) {
   if (!HIYOKO_ACTIONS.includes(action)) return json({ error: "bad" }, 400, origin);
   // ブラウザは必ず Origin をつける。よそのサイトからは断る。Origin なし（AI のコマンド）は通す
@@ -234,6 +236,9 @@ export class SyncBox extends DurableObject {
   async hiyoko(action, input, who) {
     if (action.startsWith("ig_")) {
       return igHandle(this.ctx.storage, action, input, who, await hiyokoRank(this.ctx.storage, who));
+    }
+    if (action.startsWith("ug_")) {
+      return ugHandle(this.ctx.storage, action, input, who, await hiyokoRank(this.ctx.storage, who));
     }
     if (action.startsWith("x_")) {
       return xHandle(this.ctx.storage, action, input, who, await hiyokoRank(this.ctx.storage, who));
