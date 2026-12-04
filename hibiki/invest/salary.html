@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>給料から投資へ — とわなにか</title>
+<script src="../sync.js"></script>
+<style>
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
+          --wood:#85633f; --wood-soft:#ece1d0; --sage:#5f7358; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#52708e; --blue-soft:#dde6ee; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
+            --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#e08b70; --red-soft:#3a2620; --blue:#8fb0cf; --blue-soft:#222d37; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); line-height:1.6;
+         font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:24px 16px 48px; }
+  a.back { color:var(--wood); font-size:14px; text-decoration:none; }
+  h1 { font-size:24px; margin:6px 0 4px; } h2 { font-size:16px; margin:0 0 10px; }
+  .lead { color:var(--muted); font-size:14px; margin:0 0 16px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; }
+  .note { color:var(--muted); font-size:13px; margin:10px 0 0; }
+  .warn { margin:10px 0 0; font-size:13px; font-weight:600; color:var(--red); background:var(--red-soft); border-radius:10px; padding:8px 10px; }
+  .ok { margin:10px 0 0; font-size:13px; font-weight:600; color:var(--sage); background:var(--sage-soft); border-radius:10px; padding:8px 10px; }
+  .row { display:grid; grid-template-columns:1.2em 1fr 6.5em 1.6em; gap:4px 6px; align-items:center; padding:7px 0; border-top:1px solid var(--border); font-size:15px; }
+  .row:first-child { border-top:0; }
+  .row > i { font-style:normal; font-weight:800; color:var(--muted); text-align:center; }
+  .row small { grid-column:2 / 5; font-size:13px; color:var(--muted); margin-top:-4px; }
+  .row input { font:inherit; font-size:16px; text-align:right; padding:6px 8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); min-width:0; width:100%; font-variant-numeric:tabular-nums; }
+  .row span.u { font-size:13px; color:var(--muted); }
+  .sum { display:flex; align-items:baseline; gap:8px; margin-top:10px; padding:12px; border-radius:12px; background:var(--wood); color:#fff; }
+  .sum b { font-size:15px; } .sum em { margin-left:auto; font-style:normal; font-size:24px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .stack { display:flex; height:14px; border-radius:7px; overflow:hidden; margin-top:12px; background:var(--wood-soft); }
+  .stack i { display:block; height:100%; }
+  .key { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:6px; font-size:13px; color:var(--muted); }
+  .key span::before { content:""; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; background:var(--c); vertical-align:-1px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .two div { border-radius:12px; padding:12px 10px; text-align:center; }
+  .two small { display:block; font-size:13px; color:var(--muted); }
+  .two b { display:block; font-size:26px; font-variant-numeric:tabular-nums; line-height:1.3; }
+  .two em { display:block; font-style:normal; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .cmp { display:grid; grid-template-columns:1fr auto; gap:4px 8px; font-size:14px; }
+  .cmp span:nth-child(even) { text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+  .fut { display:grid; grid-template-columns:6.5em 1fr auto; gap:6px; align-items:center; padding:7px 0; border-top:1px solid var(--border); font-size:14px; }
+  .fut:first-child { border-top:0; } .fut .w { font-size:13px; color:var(--muted); } .fut b { font-variant-numeric:tabular-nums; }
+  a.go { color:var(--wood); }
+  .lock { color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./#portfolio">← 投資</a>
+  <h1>給料から投資へ</h1>
+  <p class="lead">手取りから順に引いて、毎日いくら買うかまで1枚で。数字は万ウォン。書きかえると全部が動きます。</p>
+
+  <div class="card">
+    <h2>毎月の流れ</h2>
+    <div id="rows">
+      <div class="row"><i></i><span>給料（手取り）</span><input id="sal" type="number" min="0" step="1" inputmode="numeric"><span class="u">万</span></div>
+      <div class="row"><i>−</i><span>未来積立</span><input id="mirai" type="number" min="0" step="1" inputmode="numeric"><span class="u">万</span><small id="miraiN">満期まで。終わると、その分が投資にまわせる</small></div>
+      <div class="row"><i>−</i><span>住宅の積立（チョンヤク）</span><input id="cheong" type="number" min="0" step="1" inputmode="numeric"><span class="u">万</span><small id="cheongN">点数と1位の資格のため、最低額だけ</small></div>
+      <div class="row"><i>−</i><span>生活費</span><input id="life" type="number" min="0" step="1" inputmode="numeric"><span class="u">万</span><small id="lifeN">住まい・食費・通信・交通など毎月出ていく額</small></div>
+      <div class="row"><i>−</i><span>予備にためる</span><input id="res" type="number" min="0" step="1" inputmode="numeric" placeholder="0"><span class="u">万</span><small>生活費6か月の現金がたまるまで。たまったら0に</small></div>
+    </div>
+    <div class="sum"><b>投資にまわす額</b><em id="mo">—</em></div>
+    <div class="stack" id="bar"></div>
+    <div class="key"><span style="--c:var(--blue)">積立</span><span style="--c:var(--sage)">生活費・予備</span><span style="--c:var(--wood)">投資</span></div>
+    <p class="note lock" id="lock" hidden>🔒 ログインした端末では、本人の数字（給料・積立）が最初から入ります。</p>
+  </div>
+
+  <div class="card">
+    <h2>毎日いくら買う？</h2>
+    <div class="two">
+      <div style="background:var(--wood-soft)"><small>毎日の注文（3割）</small><b id="d30">—</b><em id="d30w"></em></div>
+      <div style="background:var(--blue-soft)"><small>ドルで待つ（7割）</small><b id="w70">—</b><em id="w70w"></em></div>
+    </div>
+    <p class="note" id="dn"></p>
+    <p class="note">会社ごとの額は<a class="go" href="./#portfolio">投資ページの「毎日の積立」</a>（「下がるのを待つ」に✓で3割）、待つ分の使い方は<a class="go" href="./#dip">下落買い</a>。</p>
+  </div>
+
+  <div class="card">
+    <h2>いまの注文とくらべる</h2>
+    <div class="row" style="border-top:0"><i></i><span>いま毎日買っている額</span><input id="now" type="number" min="0" step="1" inputmode="decimal"><span class="u">$</span></div>
+    <div class="cmp" id="cmp"></div>
+    <p id="verdict"></p>
+  </div>
+
+  <div class="card">
+    <h2>これから増える</h2>
+    <div id="fut"></div>
+    <p class="note">給料が同じでも、積立が終わるたびに毎日の額が上がる。未来積立の満期のお金（まとまった額）は、一度に入れず3〜6か月に分けて。</p>
+  </div>
+</main>
+<script>
+(function () {
+  var KEY = "hibiki-salary-v1", F = ["sal", "mirai", "cheong", "life", "res", "now"], S = {}, P = null, FX = 1330, DAYS = 21;
+  function $(id) { return document.getElementById(id); }
+  try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  function num(id) { var v = $(id).value; return v === "" ? null : +v; }
+  function man(w) { return (Math.round(w / 1e3) / 10).toLocaleString() + "万"; }
+  function usd(v) { return "$" + (v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(2)); }
+  function ym(s) { if (!s) return ""; var p = s.split("-"); return p[0] + "年" + (+p[1]) + "月"; }
+  function next(s) { var p = s.split("-"), y = +p[0], m = +p[1] + 1; if (m > 12) { m = 1; y++; } return y + "-" + (m < 10 ? "0" : "") + m; }
+  // 家計の生活費：予定の額があればそれ、なければ費用の合計（30万未満は入力前とみなす）
+  function budgetLife() {
+    try { var pl = JSON.parse(localStorage.getItem("hibiki-budget-plan-v1")); if (pl && pl.monthlyExpense > 0) return pl.monthlyExpense / 1e4; } catch (e) {}
+    try { var B = JSON.parse(localStorage.getItem("hibiki-budget-v1")) || {}, t = (B.expense || []).reduce(function (a, x) { return a + (+x.amt || 0); }, 0); if (t >= 3e5) return t / 1e4; } catch (e) {}
+    return null;
+  }
+  function fill() { F.forEach(function (k) { if (S[k] !== undefined && S[k] !== "") $(k).value = S[k]; else if (P && P[k] !== undefined && k !== "life") $(k).value = P[k]; }); }
+  function draw() {
+    var sal = num("sal"), mi = num("mirai") || 0, ch = num("cheong") || 0, res = num("res") || 0, now = num("now"), life = num("life"), src = "";
+    if (life === null) {
+      var b = budgetLife();
+      if (b !== null) { life = b; src = "家計から：" + man(b * 1e4) + "（書きかえ可）"; }
+      else if (now && sal) { life = Math.max(0, sal - mi - ch - res - now * DAYS * FX / 1e4); src = "まだ空欄なので、いまの注文 $" + now + " から逆算した仮の値：約" + man(life * 1e4) + "。本当の額を入れて"; }
+    }
+    $("life").placeholder = life === null ? "?" : String(Math.round(life));
+    $("lifeN").textContent = src || "住まい・食費・通信・交通など毎月出ていく額";
+    var mo = sal ? Math.max(0, (sal - mi - ch - (life || 0) - res) * 1e4) : 0;
+    $("mo").textContent = sal ? "₩" + man(mo) : "—";
+    if (sal) {
+      var parts = [[mi + ch, "var(--blue)"], [(life || 0) + res, "var(--sage)"], [mo / 1e4, "var(--wood)"]];
+      $("bar").innerHTML = parts.map(function (p) { return '<i style="width:' + Math.max(0, p[0] / sal * 100) + '%;background:' + p[1] + '"></i>'; }).join("");
+    } else $("bar").innerHTML = "";
+    try { var o = {}; F.forEach(function (k) { o[k] = $(k).value; }); o.mo = mo; o.src = src ? "guess" : "input"; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+    // 毎日：3割を米国の取引日（月21日）で割る／7割は月ごとにドルで待つ
+    var d30 = mo * 0.3 / DAYS / FX, w70 = mo * 0.7 / FX, dAll = mo / DAYS / FX;
+    $("d30").textContent = mo ? usd(d30) : "—"; $("d30w").textContent = mo ? "取引日ごと（月約₩" + man(mo * 0.3) + "）" : "";
+    $("w70").textContent = mo ? usd(w70) : "—"; $("w70w").textContent = mo ? "毎月（₩" + man(mo * 0.7) + "）" : "";
+    $("dn").textContent = "1ドル＝" + Math.round(FX).toLocaleString() + "ウォンで計算。米国の取引日は月に約21日（土日・祝日は買わない）。全部を毎日買う（待たない）なら1日 " + (mo ? usd(dAll) : "—") + "。";
+    // いまの注文とくらべる
+    if (now) {
+      var nowMo = now * DAYS * FX, need = nowMo / 0.3;
+      $("cmp").innerHTML = "<span>いまの $" + now + " × 21日</span><span>月 ₩" + man(nowMo) + "</span>" +
+        (mo ? "<span>計算の毎日（3割）</span><span>" + usd(d30) + "</span><span>$" + now + " を3割にするのに要る投資額</span><span>月 ₩" + man(need) + "</span>" : "");
+      var v = "", cls = "warn";
+      if (!mo) v = "上に給料と生活費を入れると、くらべられます。";
+      else if (Math.abs(now - dAll) / dAll < 0.15) v = "いまの $" + now + " は「投資の全額を毎日買う」額。3割ルール（残り7割は下がるのを待つ）なら毎日 " + usd(d30) + " に下げて、毎月 " + usd(w70) + " をドルで待つ。" + (sal && need > sal * 1e4 ? "$" + now + " のまま3割にするには月₩" + man(need) + " が要り、手取り₩" + man(sal * 1e4) + " より多いので無理。" : "");
+      else if (now > d30 * 1.15) v = "3割ルールの " + usd(d30) + " より " + (Math.round(now / d30 * 10) / 10) + "倍多い。" + (sal && need > sal * 1e4 ? "$" + now + " を3割にするには月₩" + man(need) + " が要り、手取りより多い。" : "") + "注文を " + usd(d30) + " に下げるか、全額を毎日買う方針に決めるか、どちらかに。";
+      else if (now < d30 * 0.85) v = "3割ルールの " + usd(d30) + " より少ない。上げると計算どおり。";
+      else { v = "計算どおり（3割ルールの " + usd(d30) + " とほぼ同じ）。"; cls = "ok"; }
+      if (src.indexOf("逆算") >= 0) v += " ※生活費が空欄なので仮の計算。生活費を入れると確かになります。";
+      $("verdict").className = cls; $("verdict").textContent = v;
+    } else { $("cmp").innerHTML = ""; $("verdict").className = "note"; $("verdict").textContent = "いまの自動注文の額（ドル）を入れると、計算とくらべます。"; }
+    // これから増える：チョンヤクの終わり → 未来積立の満期
+    var ce = (P && P.cheongEnd) || "", me = (P && P.miraiEnd) || "";
+    $("cheongN").textContent = "点数と1位の資格のため、最低額だけ" + (ce ? "（" + ym(ce) + "まで）" : "");
+    $("miraiN").textContent = "満期" + (me ? "（" + ym(me) + "）" : "") + "まで。終わると、その分が投資にまわせる";
+    if (sal) {
+      var E = [["いま", mo, ""]];
+      if (ch && ce) E.push([ym(next(ce)) + "〜", mo + ch * 1e4, "チョンヤクが終わる +" + ch + "万"]);
+      if (mi && me) E.push([ym(next(me)) + "〜", mo + (ch + mi) * 1e4, "未来積立が満期 +" + mi + "万"]);
+      E.sort(function (a, b) { return a[1] - b[1]; });
+      $("fut").innerHTML = E.map(function (e) { return '<div class="fut"><span class="w">' + e[0] + '</span><span>月₩' + man(e[1]) + (e[2] ? '<br><small class="w">' + e[2] + '</small>' : '') + '</span><b>毎日 ' + usd(e[1] * 0.3 / DAYS / FX) + '</b></div>'; }).join("");
+    } else $("fut").innerHTML = "";
+  }
+  F.forEach(function (k) { $(k).addEventListener("input", draw); });
+  fill(); draw();
+  if (window.HibikiSync) HibikiSync.open("salary").then(function (d) { if (d) { P = d; fill(); draw(); } else $("lock").hidden = false; }).catch(function () { $("lock").hidden = false; });
+  else $("lock").hidden = false;
+  fetch("../../tool/rates.json").then(function (r) { return r.json(); }).then(function (j) { if (j.rates.USD.base) { FX = j.rates.USD.base; draw(); } }).catch(function () {});
+  window.addEventListener("storage", function () { try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {} fill(); draw(); });
+})();
+</script>
+</body>
+</html>
