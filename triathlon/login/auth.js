@@ -16,7 +16,15 @@ const app = initializeApp({
 const auth = getAuth(app);
 auth.languageCode = 'ja';
 
+// とわなにか全メンバーの名簿（2026-12-04）：確認ずみのメールでログインしたら、このサイトに来たことを1回だけ知らせる（オーナーの会員管理に出る）
+function seen(u) {
+  if (!u || !u.emailVerified) return;
+  const site = (location.pathname.split('/')[1] || 'login').toLowerCase();
+  try { if (sessionStorage.getItem('tw-seen-' + site) === u.uid) return; sessionStorage.setItem('tw-seen-' + site, u.uid); } catch (e) {}
+  u.getIdToken().then((tk) => fetch('https://hibiki-sync.jaykim-can.workers.dev/people/seen', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify({ site }) })).catch(() => {});
+}
 onAuthStateChanged(auth, (u) => {
+  seen(u);
   window.TRI_USER = u ? { name: u.displayName || 'ユーザー', photo: u.photoURL || '', email: u.email || '', verified: !!u.emailVerified } : null;
   document.dispatchEvent(new CustomEvent('tri-user', { detail: window.TRI_USER }));
 });
@@ -51,6 +59,7 @@ window.triReload = async () => {
   if (!auth.currentUser) return null;
   await reload(auth.currentUser); await auth.currentUser.getIdToken(true);
   const u = auth.currentUser;
+  seen(u);
   window.TRI_USER = { name: u.displayName || 'ユーザー', photo: u.photoURL || '', email: u.email || '', verified: !!u.emailVerified };
   document.dispatchEvent(new CustomEvent('tri-user', { detail: window.TRI_USER }));
   return window.TRI_USER;
