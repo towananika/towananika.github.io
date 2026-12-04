@@ -1,6 +1,13 @@
 [
 [
 "2026-12-04",
+382,
+"ログインを「とわなにか共通アカウント」に：Google でもメールでも登録・ログインできます（メールは確認メールのリンクを押して完了）",
+"Log in with one Towananika account: sign up or log in with Google or email (email sign-ups finish by opening the confirmation link)",
+"로그인을 '토와나니카 공통 계정'으로: Google이나 이메일로 가입·로그인할 수 있어요(이메일은 확인 메일의 링크를 누르면 완료)"
+],
+[
+"2026-12-04",
 379,
 "管理画面に「会員管理」を追加：メンバーの一覧（登録日・最終ログイン）、役割の切りかえ、一時停止と削除、招待コードの期限と回数。社内資料に Google ドキュメントのような「共有」（閲覧者・編集者）を追加",
 "Added “Members” to the admin area: member list (joined, last login), role changes, pause and remove, invite codes with expiry and use limits. Internal documents now have a Google Docs–style “Share” (viewer / editor)",

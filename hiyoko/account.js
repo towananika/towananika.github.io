@@ -40,12 +40,9 @@
     if (!u) {
       langs(p);
       if (u === null) {
-        var b = el('button', 'hy-acct-btn ghost', 'ログイン'); b.type = 'button';
-        b.addEventListener('click', function () {
-          if (!window.triLogin) return;
-          b.disabled = true;
-          window.triLogin('google').catch(function () {}).then(function () { b.disabled = false; });
-        });
+        // 2026-12-04：とわなにか共通ログイン（/login/。Google かメール）へ。終わったらこのページに戻る
+        var b = el('a', 'hy-acct-btn ghost', 'ログイン');
+        b.href = '/login/?next=' + encodeURIComponent(location.pathname + location.search + location.hash);
         p.appendChild(b);
       }
       dt.appendChild(p); box.appendChild(dt); return;
@@ -105,7 +102,7 @@
     .catch(function () { show(null); });
   var st = document.createElement('style');
   st.textContent = '.hy-set{gap:8px;align-items:center}.hy-acct{position:relative}' +
-    '.hy-acct-btn{display:inline-flex;align-items:center;min-height:36px;padding:4px 14px;border:1px solid var(--ink);border-radius:99px;background:var(--ink);color:var(--paper);font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}' +
+    '.hy-acct-btn{display:inline-flex;align-items:center;min-height:36px;padding:4px 14px;border:1px solid var(--ink);border-radius:99px;background:var(--ink);color:var(--paper);font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;text-decoration:none;box-sizing:border-box}' +
     '.hy-acct-btn.ghost{background:transparent;color:var(--ink);width:100%;justify-content:center;margin-top:10px}.hy-acct-btn:disabled{opacity:.5}' +
     '.hy-acct-d>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:3px 12px 3px 3px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:.82rem;font-weight:700;cursor:pointer;max-width:200px}' +
     '.hy-acct-d>summary::-webkit-details-marker{display:none}.hy-acct-d[open]>summary{border-color:var(--ink)}' +
