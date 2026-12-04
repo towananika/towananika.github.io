@@ -240,3 +240,82 @@ test('投稿チェック（play）は関係者が読める。一般の人は読�
   await hiyokoHandle(s, 'member', { email: 'friend@example.com', on: true }, OWNER);
   assert.deepEqual(await hiyokoHandle(s, 'doc', { id: 'play' }, { email: 'friend@example.com' }), { html: '<title>投稿チェック</title>中身', title: '投稿チェック', at: 5 });
 });
+
+test('会員管理：登録日・最終ログイン・一時停止・オーナーと自分は守る', async () => {
+  const s = store();
+  const ADM = { email: 'adm@example.com' };
+  await hiyokoHandle(s, 'member', { email: 'adm@example.com', on: true }, OWNER, 10);
+  await hiyokoHandle(s, 'admin', { email: 'adm@example.com', on: true }, OWNER, 11);
+  await hiyokoHandle(s, 'member', { email: 'm@example.com', on: true }, ADM, 12);
+  await hiyokoHandle(s, 'me', {}, { email: 'm@example.com' }, 20);
+  let l = await hiyokoHandle(s, 'list', {}, OWNER, 30);
+  assert.equal(l.minfo['m@example.com'].at, 12);
+  assert.equal(l.minfo['m@example.com'].via, 'manual');
+  assert.equal(l.minfo['m@example.com'].last, 20);
+  // 止めると読めない、戻すと読める
+  await hiyokoHandle(s, 'pause', { email: 'm@example.com', on: true }, ADM, 31);
+  assert.equal((await hiyokoHandle(s, 'me', {}, { email: 'm@example.com' })).member, false);
+  await hiyokoHandle(s, 'pause', { email: 'm@example.com', on: false }, ADM, 32);
+  assert.equal((await hiyokoHandle(s, 'me', {}, { email: 'm@example.com' })).member, true);
+  // 管理者は管理者を止められない、自分も止められない
+  await hiyokoHandle(s, 'member', { email: 'adm2@example.com', on: true }, OWNER);
+  await hiyokoHandle(s, 'admin', { email: 'adm2@example.com', on: true }, OWNER);
+  assert.deepEqual(await hiyokoHandle(s, 'pause', { email: 'adm2@example.com', on: true }, ADM), { error: 'forbidden' });
+  assert.deepEqual(await hiyokoHandle(s, 'pause', { email: 'adm@example.com', on: true }, ADM), { error: 'self' });
+  assert.deepEqual(await hiyokoHandle(s, 'member', { email: 'adm@example.com', on: false }, ADM), { error: 'forbidden' });
+  assert.deepEqual(await hiyokoHandle(s, 'admin', { email: 'adm@example.com', on: false }, { owner: true, email: 'adm@example.com' }), { error: 'self' });
+  // オーナーのメールは外せない
+  const oe = HIYOKO_OWNER_EMAILS[0];
+  await hiyokoHandle(s, 'member', { email: oe, on: true }, OWNER);
+  assert.deepEqual(await hiyokoHandle(s, 'member', { email: oe, on: false }, ADM), { error: 'owner' });
+  assert.deepEqual(await hiyokoHandle(s, 'pause', { email: oe, on: true }, ADM), { error: 'owner' });
+  // 外すと記録も消える
+  await hiyokoHandle(s, 'member', { email: 'm@example.com', on: false }, ADM, 40);
+  l = await hiyokoHandle(s, 'list', {}, OWNER, 41);
+  assert.equal(l.minfo['m@example.com'], undefined);
+  assert.ok(l.log.some((x) => x.what === 'pause+'));
+});
+
+test('招待コード：期限と回数、だれが入ったか', async () => {
+  const s = store();
+  const o = await hiyokoHandle(s, 'invite', { days: 7, max: 1 }, OWNER, 1000);
+  assert.equal(o.inv.max, 1); assert.equal(o.inv.exp, 1000 + 7 * 86400000); assert.equal(o.inv.open, true);
+  assert.deepEqual(await hiyokoHandle(s, 'join', { code: o.invite, name: 'A' }, { email: 'a@example.com' }, 2000), { ok: true, name: 'A' });
+  assert.deepEqual(await hiyokoHandle(s, 'join', { code: o.invite, name: 'B' }, { email: 'b@example.com' }, 3000), { error: 'closed' });
+  const l = await hiyokoHandle(s, 'list', {}, OWNER, 4000);
+  assert.equal(l.minfo['a@example.com'].via, 'invite'); assert.equal(l.inv.used, 1);
+  const p = await hiyokoHandle(s, 'invite', { days: 1 }, OWNER, 0);
+  assert.deepEqual(await hiyokoHandle(s, 'join', { code: p.invite, name: 'C' }, { email: 'c@example.com' }, 2 * 86400000), { error: 'closed' });
+});
+
+test('共有：閲覧者・編集者・全体の範囲', async () => {
+  const s = store();
+  const A = { email: 'a@example.com' }, B = { email: 'b@example.com' };
+  for (const e of ['a@example.com', 'b@example.com']) await hiyokoHandle(s, 'member', { email: e, on: true }, OWNER);
+  await hiyokoHandle(s, 'put', { id: 'mgt', html: '{"x":1}' }, OWNER, 5);
+  await hiyokoHandle(s, 'put', { id: 'strategy', html: '<title>s</title>' }, OWNER, 5);
+  // 初期：mgt は管理者だけ、strategy は関係者全員
+  assert.deepEqual(await hiyokoHandle(s, 'doc', { id: 'mgt' }, A), { error: 'forbidden' });
+  assert.equal((await hiyokoHandle(s, 'share_get', { id: 'strategy' }, A)).mine, 'view');
+  // 関係者は共有を変えられない
+  assert.deepEqual(await hiyokoHandle(s, 'share_set', { id: 'mgt', email: 'a@example.com', role: 'edit' }, A), { error: 'forbidden' });
+  // A を編集者に → 読めて上書きできる。B は読めない
+  await hiyokoHandle(s, 'share_set', { id: 'mgt', email: 'a@example.com', role: 'edit' }, OWNER);
+  assert.equal((await hiyokoHandle(s, 'doc', { id: 'mgt' }, A)).html, '{"x":1}');
+  assert.deepEqual(await hiyokoHandle(s, 'put', { id: 'mgt', html: '{"x":2}' }, A, 6), { ok: true, at: 6 });
+  assert.deepEqual(await hiyokoHandle(s, 'put', { id: 'strategy', html: 'x' }, A), { error: 'forbidden' });
+  assert.deepEqual(await hiyokoHandle(s, 'doc', { id: 'mgt' }, B), { error: 'forbidden' });
+  assert.equal((await hiyokoHandle(s, 'share_get', { id: 'mgt' }, A)).people, undefined);
+  // 追加した人だけ → strategy を B は読めない
+  await hiyokoHandle(s, 'share_set', { id: 'strategy', access: 'people' }, OWNER);
+  assert.deepEqual(await hiyokoHandle(s, 'doc', { id: 'strategy' }, B), { error: 'forbidden' });
+  await hiyokoHandle(s, 'share_set', { id: 'strategy', email: 'b@example.com', role: 'view' }, OWNER);
+  assert.equal((await hiyokoHandle(s, 'doc', { id: 'strategy' }, B)).html, '<title>s</title>');
+  // 関係者でない人は追加できない、外した関係者は読めない
+  assert.deepEqual(await hiyokoHandle(s, 'share_set', { id: 'strategy', email: 'z@example.com', role: 'view' }, OWNER), { error: 'not_member' });
+  await hiyokoHandle(s, 'member', { email: 'b@example.com', on: false }, OWNER);
+  assert.deepEqual(await hiyokoHandle(s, 'doc', { id: 'strategy' }, B), { error: 'forbidden' });
+  // 外す
+  await hiyokoHandle(s, 'share_set', { id: 'mgt', email: 'a@example.com', role: '' }, OWNER);
+  assert.deepEqual(await hiyokoHandle(s, 'doc', { id: 'mgt' }, A), { error: 'forbidden' });
+});

@@ -1,6 +1,34 @@
 [
 [
 "2026-12-04",
+386,
+"「みんなの作品」の投稿が使えるようになりました：ひよこメーカーで作った絵をギャラリーに送れます（管理者が確認してから載ります）。管理画面の X 取り込み（CSV）も動きます",
+"“Everyone’s works” is now open: send what you made in the HIYOKO Maker to the gallery (shown after an admin checks it). X import (CSV) in the admin area also works now",
+"'모두의 작품' 보내기가 열렸어요: 히요코 메이커로 만든 그림을 갤러리에 보낼 수 있어요(관리자가 확인한 뒤 올라가요). 관리 화면의 X 가져오기(CSV)도 작동해요"
+],
+[
+"2026-12-04",
+385,
+"会員管理に「とわなにか全体」（オーナー用）：全サイトのメンバーを1人1行で表示し、プロジェクトごとの役割と、全プロジェクト一律の役割を設定できます",
+"“All of Towananika” in Members (owner): every member across all sites in one row each, with per-project roles and a one-step role for all projects",
+"회원 관리에 '토와나니카 전체'(오너용): 모든 사이트의 멤버를 한 사람 한 줄로 보여 주고, 프로젝트별 역할과 모든 프로젝트 일괄 역할을 설정할 수 있어요"
+],
+[
+"2026-12-04",
+382,
+"ログインを「とわなにか共通アカウント」に：Google でもメールでも登録・ログインできます（メールは確認メールのリンクを押して完了）",
+"Log in with one Towananika account: sign up or log in with Google or email (email sign-ups finish by opening the confirmation link)",
+"로그인을 '토와나니카 공통 계정'으로: Google이나 이메일로 가입·로그인할 수 있어요(이메일은 확인 메일의 링크를 누르면 완료)"
+],
+[
+"2026-12-04",
+379,
+"管理画面に「会員管理」を追加：メンバーの一覧（登録日・最終ログイン）、役割の切りかえ、一時停止と削除、招待コードの期限と回数。社内資料に Google ドキュメントのような「共有」（閲覧者・編集者）を追加",
+"Added “Members” to the admin area: member list (joined, last login), role changes, pause and remove, invite codes with expiry and use limits. Internal documents now have a Google Docs–style “Share” (viewer / editor)",
+"관리 화면에 '회원 관리'를 추가했습니다: 멤버 목록(등록일·마지막 로그인), 역할 변경, 일시 정지와 삭제, 초대 코드의 기한과 횟수. 사내 자료에 Google 문서 같은 '공유'(뷰어·편집자)를 추가"
+],
+[
+"2026-12-04",
 375,
 "「みんなの作品」を追加：ひよこメーカーで作った画像を出せます（Googleでログイン、ニックネームだけ表示）。管理者が見てから、ギャラリーに載ります",
 "Added “Everyone’s works”: share images you made in the HIYOKO maker (log in with Google; only your nickname is shown). They appear in the gallery after an admin checks them",

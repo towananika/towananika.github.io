@@ -2,7 +2,7 @@
 // ログイン中の人は window.TRI_USER に入り、変わるたびに 'tri-user' イベントを出す。
 // ここは「だれか」を知るためだけに使う。ページの中身を隠す鍵には使わない（AGENTS.md）。
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { getAuth, onAuthStateChanged, GoogleAuthProvider, OAuthProvider, signInWithPopup, signInWithRedirect, signOut, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, OAuthProvider, signInWithPopup, signInWithRedirect, signOut, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, sendEmailVerification, reload } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 
 // 公開してよい値（Firebaseのウェブ用設定）
 const app = initializeApp({
@@ -16,8 +16,16 @@ const app = initializeApp({
 const auth = getAuth(app);
 auth.languageCode = 'ja';
 
+// とわなにか全メンバーの名簿（2026-12-04）：確認ずみのメールでログインしたら、このサイトに来たことを1回だけ知らせる（オーナーの会員管理に出る）
+function seen(u) {
+  if (!u || !u.emailVerified) return;
+  const site = (location.pathname.split('/')[1] || 'login').toLowerCase();
+  try { if (sessionStorage.getItem('tw-seen-' + site) === u.uid) return; sessionStorage.setItem('tw-seen-' + site, u.uid); } catch (e) {}
+  u.getIdToken().then((tk) => fetch('https://hibiki-sync.jaykim-can.workers.dev/people/seen', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify({ site }) })).catch(() => {});
+}
 onAuthStateChanged(auth, (u) => {
-  window.TRI_USER = u ? { name: u.displayName || 'ユーザー', photo: u.photoURL || '', email: u.email || '' } : null;
+  seen(u);
+  window.TRI_USER = u ? { name: u.displayName || 'ユーザー', photo: u.photoURL || '', email: u.email || '', verified: !!u.emailVerified } : null;
   document.dispatchEvent(new CustomEvent('tri-user', { detail: window.TRI_USER }));
 });
 
@@ -39,10 +47,23 @@ window.triLogout = () => signOut(auth);
 window.triMailLogin = (mail, pass) => signInWithEmailAndPassword(auth, mail, pass);
 window.triMailSignup = async (mail, pass, name) => {
   const r = await createUserWithEmailAndPassword(auth, mail, pass);
+  // メールで登録した人は、確認メールのリンクを押すまで「確認ずみ」にならない（サーバーは確認ずみのメールだけを信じる）
+  try { auth.languageCode = (localStorage.getItem('hiyoko-lang') || document.documentElement.lang || 'ja').slice(0, 2); await sendEmailVerification(r.user); } catch (e) {}
   if (name) { await updateProfile(r.user, { displayName: name }); window.TRI_USER = { name, photo: '', email: mail }; document.dispatchEvent(new CustomEvent('tri-user', { detail: window.TRI_USER })); }
   return r;
 };
 window.triMailReset = (mail) => sendPasswordResetEmail(auth, mail);
+// 確認メールをもう一度送る／リンクを押したあとに確認ずみかを読み直す（2026-12-04 とわなにか共通ログイン）
+window.triMailVerify = () => auth.currentUser ? sendEmailVerification(auth.currentUser) : Promise.reject(new Error('login'));
+window.triReload = async () => {
+  if (!auth.currentUser) return null;
+  await reload(auth.currentUser); await auth.currentUser.getIdToken(true);
+  const u = auth.currentUser;
+  seen(u);
+  window.TRI_USER = { name: u.displayName || 'ユーザー', photo: u.photoURL || '', email: u.email || '', verified: !!u.emailVerified };
+  document.dispatchEvent(new CustomEvent('tri-user', { detail: window.TRI_USER }));
+  return window.TRI_USER;
+};
 
 // データベース（Firestore）。必要なページだけが呼ぶ。だれが読めるかは Firebase のルールで決まる
 let dbp = null;

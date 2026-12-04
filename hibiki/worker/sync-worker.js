@@ -16,7 +16,8 @@
 // AI用の確認番号: /ai/issue /ai/read /ai/status /ai/revoke /ai/unlink /ai/forget（くわしくは ai-code.js、2026-11-13）
 //   GET /ai/read?code=1234&ai=名前 は URL を開くだけの AI 用（2026-11-17）
 // YUYU 管理資料: /yuyu/doc /yuyu/put /yuyu/mark（ログイン＋オーナーだけ。くわしくは yuyu.js、2026-11-30）
-// HIYOKO 社内資料: /hiyoko/doc /hiyoko/list /hiyoko/member /hiyoko/put（ログイン＋許可リスト。くわしくは hiyoko.js、2026-11-20）
+// とわなにか全メンバーの名簿: /people/seen /people/list /people/role（people.js、2026-12-04）
+// HIYOKO 社内資料: /hiyoko/doc /hiyoko/list /hiyoko/member /hiyoko/put /hiyoko/pause（会員管理 2026-12-04）（ログイン＋許可リスト。くわしくは hiyoko.js、2026-11-20）
 //   X の数字（CSVを管理ページで取り込み）: /hiyoko/x_put /x_data（hiyoko-x.js、2026-12-04）
 //   みんなの作品（ファンの画像、承認制）: /hiyoko/ug_post /ug_list /ug_mine /ug_admin /ug_set（hiyoko-ug.js、2026-12-04）
 //   コメント管理: /hiyoko/cm_list /cm_set /cm_redraft /cm_run（10分ごと cron。hiyoko-cm.js、2026-11-30）
@@ -32,6 +33,7 @@ import { igHandle, igRun } from "./hiyoko-ig.js";
 import { cmHandle, cmRun } from "./hiyoko-cm.js";
 import { xHandle } from "./hiyoko-x.js";
 import { ugHandle } from "./hiyoko-ug.js";
+import { peopleHandle } from "./people.js";
 
 const ALLOWED = ["https://towananika.github.io", "http://localhost:8899", "http://127.0.0.1:8899"];
 const MAX_BODY = 512 * 1024;
@@ -76,6 +78,8 @@ export default {
       const bin = Uint8Array.from(atob(out.b64), (c) => c.charCodeAt(0));
       return new Response(bin, { headers: { "Content-Type": out.type, "Cache-Control": "public, max-age=31536000, immutable", "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff" } });
     }
+    // とわなにか全メンバーの名簿（people.js、2026-12-04）。中身は HIYOKO と同じ箱なので、同じ入口を pp_ つきで通す
+    if (/^\/people\/(seen|list|role)$/.test(url.pathname) && request.method === "POST") return hiyoko("pp_" + url.pathname.slice(8), request, env, origin);
     if (url.pathname.startsWith("/hiyoko/") && request.method === "POST") return hiyoko(url.pathname.slice(8), request, env, origin);
     if (url.pathname.startsWith("/yuyu/") && request.method === "POST") return yuyu(url.pathname.slice(6), request, env, origin);
     if (url.pathname.startsWith("/hikari/") && request.method === "POST") return hikari(url.pathname.slice(8), request, env, origin);
@@ -198,7 +202,7 @@ async function yuyu(action, request, env, origin) {
 
 // HIYOKO 社内資料。札で本人を確かめ、関係者（メール）かオーナーにだけ渡す。判定は hiyoko.js
 // レポート掲示板（2026-11-25）：読むのはログインなしでよい。AI は Origin なし（curl など）で X-Hiyoko-Key を使う。
-const HIYOKO_ACTIONS = ["doc", "list", "member", "put", "me", "join", "reports", "report", "rput", "rdel", "invite", "ai_off", "admin", "mine", "img", "ig_token", "ig_status", "ig_run", "ig_off", "ig_data", "cm_list", "cm_set", "cm_redraft", "cm_run", "cm_test", "cm_opts", "x_put", "x_data", "ug_post", "ug_list", "ug_mine", "ug_admin", "ug_set"];
+const HIYOKO_ACTIONS = ["doc", "list", "member", "put", "me", "join", "reports", "report", "rput", "rdel", "invite", "ai_off", "admin", "mine", "img", "ig_token", "ig_status", "ig_run", "ig_off", "ig_data", "cm_list", "cm_set", "cm_redraft", "cm_run", "cm_test", "cm_opts", "x_put", "x_data", "ug_post", "ug_list", "ug_mine", "ug_admin", "ug_set", "pause", "share_get", "share_set", "pp_seen", "pp_list", "pp_role"];
 const HIYOKO_OPEN = ["me", "join", "reports", "report", "rput", "rdel", "mine", "img", "ug_list"];
 async function hiyoko(action, request, env, origin) {
   if (!HIYOKO_ACTIONS.includes(action)) return json({ error: "bad" }, 400, origin);
@@ -234,6 +238,7 @@ export class SyncBox extends DurableObject {
 
   // "hiyoko" の箱だけが使う
   async hiyoko(action, input, who) {
+    if (action.startsWith("pp_")) return peopleHandle(this.ctx.storage, action.slice(3), input, who);
     if (action.startsWith("ig_")) {
       return igHandle(this.ctx.storage, action, input, who, await hiyokoRank(this.ctx.storage, who));
     }

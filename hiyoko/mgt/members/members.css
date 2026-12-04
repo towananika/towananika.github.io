@@ -1,0 +1,68 @@
+/* 会員管理（2026-12-04）。色は style.css のトークンだけ。タブは ../comments/cm.css の .cm-tabs */
+.mb-tabs b{margin-left:2px}
+.mb-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 12px}
+.mb-tools input{min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;min-width:0}
+.mb-tools input[type=search]{flex:1 1 200px}
+.mb-add{display:flex;gap:8px;flex:1 1 280px;margin:0}
+.mb-add input{flex:1;min-width:0}
+.mb-tbl{width:100%;min-width:0;border-collapse:collapse;background:none}
+.mb-tbl th{text-align:left;font-size:.8rem;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.mb-tbl td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.mb-name b{display:block;overflow-wrap:anywhere}
+.mb-name small,.mb-at small{display:block;color:var(--muted);font-size:.78rem;overflow-wrap:anywhere}
+.mb-role select{min-height:36px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.mb-chip{display:inline-block;margin:2px 4px 2px 0;padding:2px 10px;border-radius:99px;border:1px solid var(--line);font-size:.8rem;white-space:nowrap}
+.mb-owner,.mb-admin,.mb-open{background:var(--hy-yellow,#FEE377);border-color:var(--hy-yellow,#FEE377);color:#3A2A12;font-weight:700}
+.mb-paused{background:transparent;color:var(--muted);border-style:dashed}
+.mb-acts{text-align:right;white-space:nowrap}
+.mb-acts .gate-btn{min-height:36px;padding:6px 12px;margin-left:6px}
+.mb-del{color:#c0392b !important;border-color:currentColor !important}
+.is-paused .mb-name b,.is-paused .mb-at,.is-paused .mb-last{opacity:.55}
+.mb-empty{color:var(--muted);padding:16px 0}
+.mb-inv{margin-top:28px}
+.mb-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.mb-inv-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mb-code{font-size:1.4rem;letter-spacing:.04em;font-family:ui-monospace,Menlo,Consolas,monospace}
+.mb-none{color:var(--muted)}
+.mb-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px 16px;margin:12px 0}
+.mb-facts dt{font-size:.78rem;color:var(--muted)}
+.mb-facts dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.mb-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:12px}
+.mb-make{padding-top:12px;border-top:1px solid var(--line)}
+.mb-sel{display:flex;flex-direction:column;gap:2px;font-size:.78rem;color:var(--muted)}
+.mb-sel select{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.mb-log{margin-top:24px}
+.mb-log ul{padding-left:18px;font-size:.88rem}
+.mb-log time{color:var(--muted);margin-right:6px}
+/* スマホ：1人＝1枚のカード */
+@media (max-width:640px){
+  .mb-tbl thead{display:none}
+  .mb-tbl,.mb-tbl tbody{display:block}
+  .mb-tbl tr{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .mb-tbl td{border:0;padding:0}
+  .mb-name{grid-column:1}.mb-role{grid-column:2;grid-row:1;text-align:right}
+  .mb-at,.mb-last{font-size:.85rem}
+  .mb-at::before,.mb-last::before{content:attr(data-h) " ";color:var(--muted);font-size:.78rem}
+  .mb-at small{display:inline;margin-left:4px}
+  .mb-last{text-align:right}
+  .mb-acts{grid-column:1/-1;text-align:left}
+  .mb-acts .gate-btn{margin:4px 6px 0 0}
+  .mb-add{flex-basis:100%}
+}
+/* とわなにか全体（オーナーだけ） */
+.tw-list{display:grid;border-top:1px solid var(--line)}
+.tw-row{border-bottom:1px solid var(--line)}
+.tw-row summary{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.4fr) minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 4px;cursor:pointer;list-style:none}
+.tw-row summary::-webkit-details-marker{display:none}
+.tw-row[open] summary{background:var(--card)}
+.tw-chips{display:flex;flex-wrap:wrap}
+.tw-sites{display:flex;flex-wrap:wrap;gap:4px}
+.tw-site{font-size:.75rem;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.tw-ed{display:flex;flex-wrap:wrap;gap:10px;padding:4px 4px 14px}
+.tw-all{padding-right:12px;margin-right:2px;border-right:1px solid var(--line)}
+@media (max-width:640px){
+  .tw-row summary{grid-template-columns:1fr auto}
+  .tw-chips,.tw-sites{grid-column:1/-1}
+  .tw-row .mb-last{grid-column:2;grid-row:1;font-size:.8rem}
+  .tw-all{border-right:0;padding-right:0;flex-basis:100%}
+}
