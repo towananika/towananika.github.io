@@ -1,6 +1,13 @@
 [
 [
 "2026-12-04",
+394,
+"管理メニューの「毎日の運用」に「投稿管理」を追加しました（HIYOKO の投稿予約の印だけを開きます）",
+"Added \"Post management\" to the admin menu under Daily operations (opens HIYOKO's posting checklist only)",
+"관리 메뉴 '매일 운영'에 '게시 관리'를 추가했어요(HIYOKO 게시 예약 표시만 열립니다)"
+],
+[
+"2026-12-04",
 393,
 "管理画面に「KPI」のページと説明書を追加しました（目標と数字）",
 "Added a KPI page and its guide to the admin area (Goals & numbers)",

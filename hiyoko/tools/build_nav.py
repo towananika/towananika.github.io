@@ -43,7 +43,7 @@ FOOT = {"links": [("公式リンク集", "links/"), ("開発ニュース", "news
 # empty docs (strategy/review not registered) and duplicate entries removed; rarely used settings grouped at the bottom
 ADMIN_TREE = [
   ("🏠 きょうの仕事", [("きょうの仕事", "mgt/home/", "mem")]),
-  ("✍️ 毎日の運用", [("コメント管理", "mgt/comments/", "adm"), ("投稿チェック", "internal/play/", "mem"), ("コメント管理の説明書", "internal/cmplan/", "adm"), ("作品の承認", "internal/admin/#ug-h", "adm")]),
+  ("✍️ 毎日の運用", [("投稿管理", "/remitech/owner/board/?p=hiyoko", "adm"), ("コメント管理", "mgt/comments/", "adm"), ("投稿チェック", "internal/play/", "mem"), ("コメント管理の説明書", "internal/cmplan/", "adm"), ("作品の承認", "internal/admin/#ug-h", "adm")]),
   ("🎯 目標と数字", [("目標と計画", "mgt/", "adm"), ("KPI", "mgt/kpi/", "adm"), ("KPIの説明書", "mgt/kpi/guide/", "adm"), ("2000人シミュ", "mgt/#sim", "adm")]),
   ("📚 Xのしくみ（根拠）", [("Xのしくみ（根拠）", "mgt/#xalgo", "adm")]),
   ("👥 会員管理", [("会員管理", "mgt/members/", "adm")]),
@@ -63,6 +63,7 @@ def admin_tree(cur):
             here = href.split("#")[0] == cur
             cur_a = ' aria-current="page"' if here and "#" not in href else ""
             href2 = ("#" + href.split("#")[1]) if here and "#" in href else pre + href
+            if href.startswith("/"): href2 = href  # サイトの外のページ（例：投稿管理 /remitech/owner/board/?p=hiyoko。2026-12-04）
             out.append(f'<li class="{"adm-only" if who == "adm" else "mem-only"}"><a class="page" href="{href2}"{cur_a}>{label}</a></li>')
         out.append('</ul>')
     out.append('</div></details>')
