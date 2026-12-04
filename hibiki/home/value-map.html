@@ -66,7 +66,19 @@ var coords={
 var FK="hibiki-area-feel-v1",feel={};try{feel=JSON.parse(localStorage.getItem(FK))||{}}catch(e){}
 function saveFeel(){try{localStorage.setItem(FK,JSON.stringify(feel))}catch(e){}}
 function feelSum(f){return f&&f.sun&&f.people&&f.light?f.sun+f.people+f.light:0}
+/* ===== 設定：点のつけ方はここだけ変えればよい（くわしくは AREA-MAP.md） ===== */
+var SET={
+ /* 「人にいい」の中身と重み（合計1）。social＝同年代と人の元気の平均 */
+ human:{work:.25,green:.2,social:.2,health:.2,safe:.15},
+ /* 「おすすめ」の中身と重み。あなたの感じ（feel）は1の重さで足す */
+ best:{cp:1,fin:1,human:2},feel:1,
+ /* 5段階の区切り：この値以上で1段上がる。low:1 は小さいほどよい */
+ cuts:{cp:{c:[-35,-15,10,40],low:1},life:{c:[-1.6,-0.9,-0.2,1]},car:{c:[16,26,40,55],low:1},price:{c:[35000,55000,80000,130000],low:1},
+  cost:{c:[50.5,57.5,65.5,75.5],low:1},clinic:{c:[4.7,6.1,7.5,8.8]},young:{c:[17.5,19,20.5,23]},green:{c:[15,22,30,40]},work:{c:[13,22,32,50],low:1}}
+};
 function lv(v,cuts){var n=0;cuts.forEach(function(c){if(v>=c)n++});return n}
+function cut(k,v){var x=SET.cuts[k],n=lv(v,x.c);return x.low?4-n:n}
+function wavg(w,get){var sw=0,sv=0;Object.keys(w).forEach(function(k){var v=get(k);if(v!=null){sw+=w[k];sv+=v*w[k]}});return sw?[sv/sw,sw]:null}
 var M={
  best:{t:"おすすめ",why:"「人にいい」を2倍の重さにして、距離のわりの安さ・財政の豊かさと平均。そこにあなたの感じを足した点。緑ほどおすすめ。",lo:"いまいち",hi:"おすすめ"},
  human:{t:"人にいい",why:"研究で体と心に効くとわかったもの：汝矣島までの近さ（25%）・家のまわりの緑（20%）・人とのつながりやすさ（20%）・病院と心の安全（20%）・治安（15%）。緑ほど人にいい。",lo:"いまいち",hi:"人にいい"},
@@ -92,33 +104,33 @@ function lifeOf(name){return LIFE[name]||{}}
 function costOf(x){return x.om!=null&&x.od!=null?Math.round(x.om+x.od*0.05/12):null}
 function avg(a){return a.reduce(function(p,c){return p+c},0)/a.length}
 function lifeLevel(key,name){var x=lifeOf(name),g=x.s;
- if(key==='cost'){var c=costOf(x);return c==null?null:4-lv(c,[50.5,57.5,65.5,75.5])}
- if(key==='health'){if(x.cl==null||!g)return null;return Math.round(avg([lv(x.cl,[4.7,6.1,7.5,8.8]),5-avg([g[4],g[5]])])*2)/2}
+ if(key==='cost'){var c=costOf(x);return c==null?null:cut('cost',c)}
+ if(key==='health'){if(x.cl==null||!g)return null;return Math.round(avg([cut('clinic',x.cl),5-avg([g[4],g[5]])])*2)/2}
  if(key==='safe'){if(!g)return null;return Math.round((5-(g[2]*2+g[0]+g[3]+g[1])/5)*2)/2}
- if(key==='young')return x.yo==null?null:lv(x.yo,[17.5,19,20.5,23]);
+ if(key==='young')return x.yo==null?null:cut('young',x.yo);
  return null}
 var HUM=(window.AREA_HUMAN||{areas:{}}).areas;
 function humOf(name){return HUM[name]||{}}
 function humanLevel(key,name){var h=humOf(name);
- if(key==='green')return h.g==null?null:lv(h.g,[15,22,30,40]);
- if(key==='work')return h.ym==null?null:4-lv(h.ym,[13,22,32,50]);
- var parts=[['work',.25],['green',.2],['social',.2],['health',.2],['safe',.15]],sw=0,sv=0;
- parts.forEach(function(p){var v=p[0]==='social'?socialLevel(name):level(p[0],name);if(v!=null){sw+=p[1];sv+=v*p[1]}});
- return sw>=.6?Math.round(sv/sw*10)/10:null}
+ if(key==='green')return h.g==null?null:cut('green',h.g);
+ if(key==='work')return h.ym==null?null:cut('work',h.ym);
+ var r=wavg(SET.human,function(k){return k==='social'?socialLevel(name):level(k,name)});
+ return r&&r[1]>=.6?Math.round(r[0]*10)/10:null}
 function socialLevel(name){var y=level('young',name),l=level('life',name),a=[y,l].filter(function(v){return v!=null});return a.length?avg(a):null}
 var OUT={'1':'↗ 上がりそう','0':'→ 横ばい','-1':'↘ 下がりそう'};
 function lifeScore(d){if(d.g5==null||d.age==null)return null;return d.g5/4-(d.age-45)/2}
 function level(key,name){var d=D[name]||{};
- if(key==='cp')return d.cp==null?null:4-lv(d.cp,[-35,-15,10,40]);
- if(key==='life'){var s=lifeScore(d);return s==null?null:lv(s,[-1.6,-0.9,-0.2,1])}
+ if(key==='cp')return d.cp==null?null:cut('cp',d.cp);
+ if(key==='life'){var s=lifeScore(d);return s==null?null:cut('life',s)}
  if(key==='fin')return finLevel(name);
  if(key==='cost'||key==='health'||key==='safe'||key==='young')return lifeLevel(key,name);
- if(key==='car')return d.car==null?null:4-lv(d.car,[16,26,40,55]);
+ if(key==='car')return d.car==null?null:cut('car',d.car);
  if(key==='green'||key==='work'||key==='human')return humanLevel(key,name);
- if(key==='price')return d.p84==null?null:4-lv(d.p84,[35000,55000,80000,130000]);
+ if(key==='price')return d.p84==null?null:cut('price',d.p84);
  if(key==='feel'){var s=feelSum(feel[name]);return s?[0,0,0,0,0,1,2,3,4,4][s]:null}
- var c=level('cp',name),hu=level('human',name),f=level('feel',name),a=(c!=null&&hu!=null?[c,hu,hu].concat(level('fin',name)!=null?[level('fin',name)]:[]):[]).concat(f!=null?[f]:[]);
- return a.length?Math.round(a.reduce(function(p,c){return p+c},0)/a.length*10)/10:null}
+ if(level('cp',name)==null||level('human',name)==null)return null;
+ var w=Object.assign({},SET.best);if(level('feel',name)!=null)w.feel=SET.feel;var r=wavg(w,function(k){return level(k,name)});
+ return r?Math.round(r[0]*10)/10:null}
 var key='best',selected=null;try{key=localStorage.getItem('hibiki-area-tab')||'best'}catch(e){}if(!M[key])key='best';
 var tabs=document.getElementById('tabs');Object.keys(M).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=M[k].t;b.dataset.k=k;b.onclick=function(){key=k;try{localStorage.setItem('hibiki-area-tab',k)}catch(e){}render()};tabs.append(b)});
 function man(v){return v>=10000?(Math.round(v/1000)/10)+'億':Math.round(v/100)/100+'億'}
