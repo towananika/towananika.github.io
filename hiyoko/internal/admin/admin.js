@@ -1,4 +1,4 @@
-/* HIYOKO 社内資料の管理（オーナーだけ）。関係者（メール）の追加・解除と、資料の登録。
+/* HIYOKO 管理の設定（管理者以上）。資料の登録・取り込み・作品の承認。会員と招待は ../../mgt/members/（2026-12-04）。
    判定はサーバー（hibiki-sync の /hiyoko/*、towananika/towananika.github.io の hibiki/worker/hiyoko.js）。画面の出しわけは見た目だけ。 */
 (function () {
   'use strict';
@@ -16,87 +16,7 @@
   var MSG = { forbidden: '権限がありません', bad_email: 'メールの形がちがいます', too_big: 'ファイルが大きすぎます（900KBまで）', too_many: '人数が多すぎます', not_member: '先に関係者にしてください', login: 'ログインし直してください' };
   function err(e) { return MSG[e] || e || 'エラー'; }
 
-  var NAMES = {};
-  var SITE = 'https://towananika.github.io/hiyoko/join/';
-  function drawInvite(code) {
-    document.getElementById('inv-code').textContent = code || '受付停止中';
-    document.getElementById('inv-st').textContent = code ? '招待リンク：' + SITE + '#' + code : 'コードを作ると登録を受けつけます';
-    document.getElementById('inv-make').textContent = code ? 'コードを作り直す' : 'コードを作る';
-    document.getElementById('inv-copy').hidden = !code; document.getElementById('inv-off').hidden = !code;
-    document.getElementById('inv-link').href = '../../join/' + (code ? '#' + code : '');
-    document.getElementById('inv-copy').onclick = function () {
-      var t = SITE + '#' + code, b = this;
-      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'コピーしました'; }, function () { window.prompt('このリンクを送ってください', t); });
-    };
-  }
-  document.getElementById('inv-make').onclick = function () {
-    if (this.textContent.indexOf('作り直す') >= 0 && !window.confirm('今のコードは使えなくなります。作り直しますか？（登録ずみの人はそのままです）')) return;
-    call('invite', {}).then(function (o) { if (o.error) window.alert(err(o.error)); else drawInvite(o.invite); });
-  };
-  document.getElementById('inv-off').onclick = function () {
-    if (!window.confirm('新しい登録の受付を止めますか？（登録ずみの人はそのままです）')) return;
-    call('invite', { off: true }).then(function (o) { if (o.error) window.alert(err(o.error)); else drawInvite(''); });
-  };
-  function drawAis(list) {
-    var box = document.getElementById('ais'); box.replaceChildren();
-    if (!list.length) { var tr0 = document.createElement('tr'), td0 = document.createElement('td'); td0.colSpan = 3; td0.textContent = 'まだいません'; tr0.appendChild(td0); box.appendChild(tr0); }
-    list.forEach(function (a) {
-      var tr = document.createElement('tr'), t1 = document.createElement('td'), t2 = document.createElement('td'), t3 = document.createElement('td'), b = document.createElement('button');
-      t1.textContent = a.name; t2.textContent = new Date(a.at).toLocaleDateString('ja-JP');
-      b.type = 'button'; b.className = 'gate-btn ghost'; b.textContent = '止める';
-      b.onclick = function () {
-        if (!window.confirm(a.name + ' の鍵を止めますか？')) return;
-        call('ai_off', { id: a.id }).then(function (o) { if (o.error) window.alert(err(o.error)); else drawAis(o.ais); });
-      };
-      t3.appendChild(b); tr.appendChild(t1); tr.appendChild(t2); tr.appendChild(t3); box.appendChild(tr);
-    });
-  }
-  // 権限（2026-11-30）：オーナー ＞ 管理者 ＞ 関係者。管理者にする・戻すはオーナーだけ。管理者は関係者だけを足し引きできる
-  var ADMINS = [], RANK = 0, LOG = [];
-  var WHAT = { 'member+': '関係者にした', 'member-': '関係者から外した', 'admin+': '管理者にした', 'admin-': '管理者から戻した' };
   function btn(text, ghost) { var b = document.createElement('button'); b.type = 'button'; b.className = 'gate-btn' + (ghost ? ' ghost' : ''); b.textContent = text; return b; }
-  function after(o) { if (o.admins) ADMINS = o.admins; call('list').then(function (l) { if (!l.error) { LOG = l.log || []; drawLog(); } }); }
-  function drawMembers(list) {
-    var box = document.getElementById('members'); box.replaceChildren();
-    list.forEach(function (email) {
-      var tr = document.createElement('tr'), td = document.createElement('td'), td2 = document.createElement('td'), tdr = document.createElement('td');
-      var tdn = document.createElement('td'); tdn.textContent = NAMES[email] || '';
-      var adm = ADMINS.indexOf(email) >= 0;
-      td.textContent = email; tdr.textContent = adm ? '管理者' : '関係者';
-      if (adm) tdr.className = 'adm-role';
-      td2.className = 'adm-acts';
-      if (RANK >= 4) {
-        var a = btn(adm ? '関係者に戻す' : '管理者にする', true);
-        a.onclick = function () {
-          if (!window.confirm(email + (adm ? ' を関係者に戻しますか？' : ' を管理者にしますか？（管理ページ・目標ページも使えるようになります）'))) return;
-          a.disabled = true;
-          call('admin', { email: email, on: !adm }).then(function (o) { if (o.error) { a.disabled = false; note(err(o.error)); } else { ADMINS = o.admins; drawMembers(list); after(o); } });
-        };
-        td2.appendChild(a);
-      }
-      if (!adm || RANK >= 4) {
-        var b = btn('関係者から外す', true);
-        b.onclick = function () {
-          if (!window.confirm(email + ' を関係者から外しますか？')) return;
-          b.disabled = true;
-          call('member', { email: email, on: false }).then(function (o) { if (o.error) { b.disabled = false; note(err(o.error)); } else { if (o.admins) ADMINS = o.admins; drawMembers(o.members); after(o); } });
-        };
-        td2.appendChild(b);
-      }
-      tr.appendChild(td); tr.appendChild(tdn); tr.appendChild(tdr); tr.appendChild(td2); box.appendChild(tr);
-    });
-    document.getElementById('mcount').textContent = '関係者 ' + list.length + '人（うち管理者 ' + ADMINS.filter(function (e) { return list.indexOf(e) >= 0; }).length + '人）';
-  }
-  function drawLog() {
-    var box = document.getElementById('rolelog'); if (!box) return; box.replaceChildren();
-    if (!LOG.length) { var li0 = document.createElement('li'); li0.textContent = 'まだありません'; box.appendChild(li0); return; }
-    LOG.slice(0, 20).forEach(function (x) {
-      var li = document.createElement('li');
-      li.textContent = day(x.at) + '　' + (NAMES[x.by] || x.by) + ' が ' + x.email + ' を' + (WHAT[x.what] || x.what);
-      box.appendChild(li);
-    });
-  }
-  function note(t) { document.getElementById('mnote').textContent = t; }
   function drawDocs(docs) {
     var box = document.getElementById('docs'); box.replaceChildren();
     DOCS.forEach(function (d) {
@@ -114,12 +34,6 @@
       box.appendChild(row);
     });
   }
-  document.getElementById('madd').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var input = document.getElementById('memail'), v = input.value.trim(); if (!v) return;
-    call('member', { email: v, on: true }).then(function (o) { if (o.error) note(err(o.error)); else { input.value = ''; note(''); if (o.admins) ADMINS = o.admins; drawMembers(o.members); after(o); } });
-  });
-
   // Instagram 自動取り込み（2026-11-30）。トークンはサーバーの箱だけに置く（hibiki-sync の hiyoko-ig.js）
   var IGMSG = { bad_token: 'トークンが使えませんでした。もう一度生成して貼ってください', no_token: 'まだつながっていません', ig: 'Instagram から読めませんでした', no_ig_page: 'Instagram がつながった Facebook ページが見つかりませんでした（ページを選んで許可したか確認してください）' };
   function igNote(t) { document.getElementById('ig-note').textContent = t; }
@@ -249,7 +163,7 @@
     call('list').then(function (o) {
       if (o.error === 'forbidden') { say('<p class="gate-msg">' + esc(u.email) + ' は管理者ではありません。</p>'); return; }
       if (o.error) { say('<p class="gate-msg">読み込めませんでした（' + esc(err(o.error)) + '）。</p>'); return; }
-      done = true; gate.hidden = true; body.hidden = false; NAMES = o.names || {}; ADMINS = o.admins || []; RANK = o.rank || 4; LOG = o.log || []; drawLog(); drawInvite(o.invite || ''); drawAis(o.ais || []); drawMembers(o.members); drawDocs(o.docs); loadIg(); loadX(); loadUg();
+      done = true; gate.hidden = true; body.hidden = false; drawDocs(o.docs); loadIg(); loadX(); loadUg();
     }).catch(function () { say('<p class="gate-msg">サーバーにつながりませんでした。少し待ってから開き直してください。</p>'); });
   }
   say('<p class="gate-msg">確認しています…</p>');
