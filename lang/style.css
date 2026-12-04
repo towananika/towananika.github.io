@@ -370,6 +370,14 @@ table.tr tr.got th { color: var(--ok); }
 table.tr .gr { font-weight: 800; color: var(--lamp); }
 .pass { margin: 6px 0 0; font-weight: 700; color: var(--ng); }
 .pass.ok { color: var(--ok); }
+.pass.big { font-size: 20px; margin-top: 10px; }
+.pass.big small { font-size: 14px; font-weight: 500; color: var(--muted); }
+.result .row.one { grid-template-columns: 1fr; }
+.result details.appeal summary { font-size: 13px; font-weight: 500; color: var(--muted); text-align: center; }
+.result .hlink { text-align: center; margin: 0; }
+.result .missd { margin-top: 16px; }
+.result .missd summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+.result details.appeal { margin-top: 8px; border: 0; padding: 0; font-size: 14px; }
 
 /* 学期を修めると何ができるか */
 .life { margin: 4px 0 2px; font-size: 15px; }

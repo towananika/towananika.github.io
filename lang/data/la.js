@@ -5,6 +5,7 @@
    本文はすべてオリジナル（AI と一緒に書いた）。広く教えられている考え方を、やさしい英語で。 */
 (window.LANG_PACKS = window.LANG_PACKS || {}).la = {
   id: 'la', name: '教養', self: 'Liberal Arts', ui: 'en', tts: 'en-US', noPlace: true, content: true,
+  pledge: 'I will learn a little every day. I will think with evidence and explain in my own words. I will not give up.',
   promise: 'いろんな分野を、英語で、自分の頭で考える。', promiseT: 'Many fields, one habit: think clearly, in English.',
   dept: '教養学科', deptT: 'Department of Liberal Arts',
   about: { motto: 'Lux et Nexus', mottoJ: '光と、つながり', mottoJT: 'Light and connection',
