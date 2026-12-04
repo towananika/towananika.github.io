@@ -167,4 +167,5 @@ test('テスト用コメント：足せる・候補がつく・消せる', async
   assert.equal(x.items.length, 3); assert.ok(x.items.every((i) => i.pf === 'x' && i.test && i.user));
   assert.equal(new Set(x.items.map((i) => i.text)).size, 3);
   assert.equal(Object.keys(await s.get('cm:items')).length, 3);
+  assert.equal(classify('おはよう').kind, 'hi'); assert.equal(classify('gm hiyoko').kind, 'hi');
 });
