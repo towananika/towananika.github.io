@@ -103,7 +103,6 @@
   .people .ic { background:var(--red-soft); } .people svg { stroke:var(--red); }
   .more .ic { background:var(--blue-soft); } .more svg { stroke:var(--blue); }
   .new { font-style:normal; font-size:10px; font-weight:700; color:#fff; background:var(--red); border-radius:999px; padding:2px 7px; margin-left:6px; vertical-align:2px; }
-  .simple-weather { margin:20px 0 0; }
   .memo-card { margin-top:16px; padding:14px 16px; border-radius:16px; background:var(--surface); border:1px solid var(--border); }
   .memo-card-head { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
   .memo-badge { flex:none; white-space:nowrap; font-size:12px; font-weight:700; color:var(--blue); background:var(--blue-soft); padding:2px 8px; border-radius:999px; }
@@ -116,7 +115,6 @@
   footer a { color:inherit; display:inline-block; padding:10px; }
   @media (max-width:350px) { .tiles { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 </style>
-<link rel="stylesheet" href="weather/weather.css">
 </head>
 <body>
 <div id="owner-gate" role="status"><p>本人のGoogleアカウントでログインしてください。</p><a href="sync/google.html">Googleログインを確認</a></div>
@@ -138,7 +136,6 @@
   <div id="menu">
     <a class="today" href="productivity/"><span><small>今日</small><b>今日の一歩</b><span class="d">必須は散歩10分だけ。ほかはボーナス</span></span><span class="go" aria-hidden="true">›</span></a>
     <a id="review-note" class="review" href="plan/" hidden><b>4週の見直し</b><span id="review-when"></span><span class="go" aria-hidden="true">›</span></a>
-    <section class="simple-weather weather-compact" data-weather id="home-weather" aria-label="天気予報"></section>
 
 
     <h2 id="fav-title">よく使う</h2>
@@ -240,7 +237,6 @@ document.getElementById("groups").innerHTML = GROUPS.map(function (g, i) {
 if (window.HibikiSync && HibikiSync.on()) document.getElementById("login").textContent = "ログイン中";
 </script>
 <script src="search/search.js"></script>
-<script src="weather/weather.js"></script>
 <script>window.hbLoading && hbLoading();</script>
 </body>
 </html>
