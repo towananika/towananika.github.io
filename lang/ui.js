@@ -165,7 +165,7 @@ Object.assign(window.LANG_UI.en, {
   'この端末には{0}の読み上げ音声が入っていないので、聞く問題はお休みしています。端末の設定（テキスト読み上げ）で音声を足すと出るようになります。': 'No {0} voice on this device, so listening is off.',
   '15問・80% で合格すると、この学期の科目を「認定」としてまとめて単位に（申請の 18 単位とは別）': '15 questions. 80% = credit for the whole term.',
   'F（次の学期に取り直せます）：': 'F (take it again next term): ',
-  'おしい！ もう一度。': 'Close! Try again.', '2回目で正解！ また出します': 'Right on try 2! You will see it again.',
+  'おしい！ もう一度。': 'Close! Try again.', '2回目で正解！ 半分のポイント。復習でまた出します': 'Right on try 2! Half a point. It will come back in Review.', '2回目で正解！ また出します': 'Right on try 2! You will see it again.',
   '今日 {0} 分': 'Today {0} min', '合計 {0} 時間': 'Total {0} h',
   'コア科目': 'Core courses', '教養の分野': 'Gen Ed areas', 'ここでは、学ぶ言語だけを使います。': 'Here, I use English only.',
   'あなたへのおすすめ': 'For you', 'ほかの科目': 'More courses', 'すべて': 'All', 'ありません': 'None', '単位外 {0}': '{0} non-credit',

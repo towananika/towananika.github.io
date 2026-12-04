@@ -193,6 +193,7 @@ main { max-width: 640px; margin: auto; padding: 16px 16px 120px; }
 .lamp.now { background: var(--sea-soft); outline: 2px solid var(--sea); outline-offset: -2px; }
 .lamp.lit { background: var(--lamp); box-shadow: 0 0 10px var(--lamp); }
 .lamp.out { background: var(--ng-soft); }
+.lamp.half { background: linear-gradient(90deg, var(--lamp) 50%, var(--ng-soft) 50%); }
 .lamps.big { justify-content: center; gap: 6px; margin: 10px 0; }
 .lamps.big .lamp { flex: none; width: 22px; height: 30px; border-radius: 8px 8px 10px 10px; }
 .combo { flex: none; font-size: 13px; font-weight: 700; color: var(--muted); min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
@@ -430,6 +431,9 @@ details.level.rec { border-color: var(--lamp); }
 .iexs li { font-size: 17px; padding-left: 14px; position: relative; }
 .iexs li::before { content: "•"; position: absolute; left: 0; color: var(--muted); }
 .iexs b { font-weight: 700; }
+.jkeys { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 15px; color: var(--muted); }
+.jkeys b { color: var(--ink, inherit); }
+.clangb { margin-top: 16px; }
 .iety { font-size: 15px; color: var(--muted); margin: 8px 0 0; max-width: 34ch; text-align: left; }
 .ibad { font-size: 16px; color: var(--muted); margin: 4px 0 0; }
 .ibad s { color: var(--ng); }
