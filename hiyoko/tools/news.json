@@ -1,6 +1,13 @@
 [
 [
 "2026-12-04",
+385,
+"会員管理に「とわなにか全体」（オーナー用）：全サイトのメンバーを1人1行で表示し、プロジェクトごとの役割と、全プロジェクト一律の役割を設定できます",
+"“All of Towananika” in Members (owner): every member across all sites in one row each, with per-project roles and a one-step role for all projects",
+"회원 관리에 '토와나니카 전체'(오너용): 모든 사이트의 멤버를 한 사람 한 줄로 보여 주고, 프로젝트별 역할과 모든 프로젝트 일괄 역할을 설정할 수 있어요"
+],
+[
+"2026-12-04",
 382,
 "ログインを「とわなにか共通アカウント」に：Google でもメールでも登録・ログインできます（メールは確認メールのリンクを押して完了）",
 "Log in with one Towananika account: sign up or log in with Google or email (email sign-ups finish by opening the confirmation link)",

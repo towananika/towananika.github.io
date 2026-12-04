@@ -26,6 +26,9 @@
     '新しい登録の受付を止めますか？': ['Stop accepting new sign-ups?', '새 등록 접수를 멈출까요?'],
     'このページは管理者だけが使えます。': ['Admins only.', '관리자만 쓸 수 있습니다.'], 'Googleでログイン': ['Log in with Google', 'Google로 로그인'],
     'は管理者ではありません。': ['is not an admin.', '은(는) 관리자가 아닙니다.'], '確認しています…': ['Checking…', '확인 중…'],
+    'とわなにか全体': ['All of Towananika', '토와나니카 전체'], '全プロジェクト': ['All projects', '모든 프로젝트'], '来たサイト': ['Sites', '방문한 사이트'], '役割を変える': ['Change roles', '역할 변경'],
+    '選ぶ': ['Choose', '선택'], 'トライアスロン': ['Triathlon', '트라이애슬론'], 'ひびき': ['Hibiki', '히비키'], 'ログイン': ['Login', '로그인'], '言語': ['Language', '언어'], '道具': ['Tools', '도구'],
+    'すべてのプロジェクトで': ['In all projects:', '모든 프로젝트에서'], 'にしますか？': ['— apply?', '(으)로 할까요?'],
     'サーバーにつながりませんでした。少し待ってから開き直してください。': ['Could not reach the server. Please reopen in a moment.', '서버에 연결하지 못했습니다. 잠시 후 다시 열어 주세요.']
   };
   function lang() { return window.HyLang ? window.HyLang.cur() : 'ja'; }
@@ -80,12 +83,13 @@
 
   function drawFilters(all) {
     var box = el('div', 'cm-tabs mb-tabs');
-    [['all', 'すべて'], ['admin', '管理者'], ['member', '関係者'], ['ai', 'AI'], ['paused', '停止中']].forEach(function (f) {
+    [['all', 'すべて'], ['admin', '管理者'], ['member', '関係者'], ['ai', 'AI'], ['paused', '停止中'], ['tw', 'とわなにか全体']].forEach(function (f) {
       var n = all.filter(function (r) { return f[0] === 'all' ? true : f[0] === 'paused' ? r.paused : f[0] === 'admin' ? r.role === 'admin' || r.role === 'owner' : r.role === f[0]; }).length;
       if (f[0] === 'paused' && !n) return;
+      if (f[0] === 'tw') { if (S.rank < 4) return; n = TW ? Object.keys(TW.people).length : '…'; }
       var b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', F === f[0] ? 'true' : 'false');
       b.appendChild(document.createTextNode(t(f[1]) + ' ')); b.appendChild(el('b', '', String(n)));
-      b.onclick = function () { F = f[0]; draw(); };
+      b.onclick = function () { F = f[0]; if (F === 'tw') loadTw(); draw(); };
       box.appendChild(b);
     });
     return box;
@@ -115,9 +119,61 @@
     if (r.paused) td.appendChild(el('span', 'mb-chip mb-paused', t('停止中')));
     return td;
   }
+  // とわなにか全体（オーナーだけ）：全サイトのメンバーを1人1行、プロジェクトごとの役割
+  var TW = null;
+  var PJ = { hiyoko: 'HIYOKO', nacha: 'NACHA', remitech: 'REMITECH', reel: 'REEL', yuyu: 'YUYU', triathlon: 'トライアスロン', hibiki: 'ひびき', lang: '言語', uso: 'USO', drive: 'DRIVE', tool: '道具', login: 'ログイン' };
+  function loadTw() { return call('pp_list').then(function (o) { if (!o.error) { TW = o; if (F === 'tw') draw(); } }); }
+  function twSel(cur, cb, first) {
+    var s = el('select'); (first ? [['?', first]] : []).concat([['', 'なし'], ['member', '関係者'], ['admin', '管理者']]).forEach(function (r) {
+      var o = el('option', '', t(r[1])); o.value = r[0]; if (r[0] === cur) o.selected = true; s.appendChild(o);
+    });
+    s.onchange = function () { cb(s); }; return s;
+  }
+  function twRole(email, project, role, s) {
+    s.disabled = true;
+    call('pp_role', { email: email, project: project, role: role }).then(function (o) { if (o.error) { window.alert(err(o.error)); s.disabled = false; return; } TW.roles = o.roles; load(); draw(); });
+  }
+  function drawTw(wrap) {
+    if (!TW) { wrap.appendChild(el('p', 'mb-empty', t('確認しています…'))); return; }
+    var list = Object.keys(TW.people).map(function (e) { var p = TW.people[e]; return { email: e, name: p.name || '', last: p.last || 0, sites: p.sites || {}, roles: TW.roles[e] || {} }; })
+      .filter(function (r) { return !Q || (r.name + ' ' + r.email).toLowerCase().indexOf(Q) >= 0; })
+      .sort(function (a, b) { return b.last - a.last; });
+    if (!list.length) { wrap.appendChild(el('p', 'mb-empty', t('いません'))); return; }
+    var box = el('div', 'tw-list');
+    list.forEach(function (r) {
+      var own = (TW.owners || []).indexOf(r.email) >= 0;
+      var d = el('details', 'tw-row'), sm = el('summary'), n = el('div', 'mb-name');
+      n.appendChild(el('b', '', r.name || r.email.split('@')[0])); n.appendChild(el('small', '', r.email));
+      var chips = el('div', 'tw-chips');
+      if (own) chips.appendChild(el('span', 'mb-chip mb-owner', t('オーナー')));
+      Object.keys(r.roles).forEach(function (k) { if (PJ[k] && r.roles[k]) chips.appendChild(el('span', 'mb-chip ' + (r.roles[k] === 'admin' ? 'mb-admin' : ''), t(PJ[k]) + ' · ' + t(ROLE[r.roles[k]]))); });
+      var sites = el('div', 'tw-sites'); Object.keys(r.sites).forEach(function (k) { sites.appendChild(el('span', 'tw-site', t(PJ[k] || k))); });
+      var last = el('div', 'mb-last'); last.setAttribute('data-h', t('最終ログイン')); last.textContent = ago(r.last);
+      sm.appendChild(n); sm.appendChild(chips); sm.appendChild(sites); sm.appendChild(last); d.appendChild(sm);
+      if (!own) {
+        var ed = el('div', 'tw-ed');
+        var all = el('label', 'mb-sel tw-all'); all.appendChild(el('span', '', t('全プロジェクト')));
+        all.appendChild(twSel('?', function (s) {
+          if (s.value === '?') return;
+          if (!window.confirm((r.name || r.email) + ' — ' + t('すべてのプロジェクトで') + ' ' + t(s.value ? ROLE[s.value] : 'なし') + ' ' + t('にしますか？'))) { s.value = '?'; return; }
+          twRole(r.email, 'all', s.value, s);
+        }, t('選ぶ')));
+        ed.appendChild(all);
+        (TW.projects || []).forEach(function (pj) {
+          var w = el('label', 'mb-sel'); w.appendChild(el('span', '', t(PJ[pj] || pj)));
+          w.appendChild(twSel(r.roles[pj] || '', function (s) { twRole(r.email, pj, s.value, s); }));
+          ed.appendChild(w);
+        });
+        d.appendChild(ed);
+      }
+      box.appendChild(d);
+    });
+    wrap.appendChild(box);
+  }
   function drawList() {
     var list = rows().filter(match).sort(function (a, b) { return (ORDER[a.role] - ORDER[b.role]) || ((b.info.last || 0) - (a.info.last || 0)); });
     var wrap = document.getElementById('mb-list'); wrap.replaceChildren();
+    if (F === 'tw') { drawTw(wrap); return; }
     if (!list.length) { wrap.appendChild(el('p', 'mb-empty', t('いません'))); return; }
     var tb = el('table', 'mb-tbl'), th = el('thead'), hr = el('tr');
     ['名前', '役割', '登録', '最終ログイン', ''].forEach(function (h) { hr.appendChild(el('th', '', h ? t(h) : '')); });
