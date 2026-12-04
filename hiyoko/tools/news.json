@@ -1,6 +1,13 @@
 [
 [
 "2026-12-04",
+387,
+"管理メニューに資料を1つ追加しました（目標と数字）",
+"One more document in the admin menu (Goals & numbers)",
+"관리 메뉴에 자료 1개 추가 (목표와 숫자)"
+],
+[
+"2026-12-04",
 388,
 "コメント管理：「おはよう」「こんにちは」をあいさつとして見分けるように。見出しの下の「管理者のみ」を外しました。説明書の返信の型に、種類ごとの見分け方・返し方・優先を足しました",
 "Comment management: \"おはよう\" and \"こんにちは\" are now recognized as greetings. Removed the \"admins only\" line under the title. The guide's reply templates now show how to spot each kind, how to reply and its priority",

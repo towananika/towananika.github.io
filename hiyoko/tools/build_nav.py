@@ -44,7 +44,7 @@ FOOT = {"links": [("公式リンク集", "links/"), ("開発ニュース", "news
 ADMIN_TREE = [
   ("🏠 きょうの仕事", [("きょうの仕事", "mgt/home/", "mem")]),
   ("✍️ 毎日の運用", [("コメント管理", "mgt/comments/", "adm"), ("投稿チェック", "internal/play/", "mem"), ("コメント管理の説明書", "internal/cmplan/", "adm"), ("作品の承認", "internal/admin/#ug-h", "adm")]),
-  ("🎯 目標と数字", [("目標と計画", "mgt/", "adm")]),
+  ("🎯 目標と数字", [("目標と計画", "mgt/", "adm"), ("2000人シミュ", "mgt/#sim", "adm")]),
   ("📚 Xのしくみ（根拠）", [("Xのしくみ（根拠）", "mgt/#xalgo", "adm")]),
   ("👥 会員管理", [("会員管理", "mgt/members/", "adm")]),
   ("⚙️ 設定", [("資料の登録", "internal/admin/", "adm"), ("Instagram 取り込み", "internal/admin/#ig-h", "adm"), ("X 取り込み（CSV）", "internal/admin/#x-h", "adm"), ("ページの部品（見本）", "kit/", "adm")]),
