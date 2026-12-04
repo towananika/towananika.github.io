@@ -1,6 +1,13 @@
 [
 [
 "2026-12-04",
+375,
+"「みんなの作品」を追加：ひよこメーカーで作った画像を出せます（Googleでログイン、ニックネームだけ表示）。管理者が見てから、ギャラリーに載ります",
+"Added “Everyone’s works”: share images you made in the HIYOKO maker (log in with Google; only your nickname is shown). They appear in the gallery after an admin checks them",
+"‘모두의 작품’ 추가: HIYOKO 메이커로 만든 이미지를 올릴 수 있어요 (Google 로그인, 닉네임만 표시). 관리자가 확인한 뒤 갤러리에 올라가요"
+],
+[
+"2026-12-04",
 371,
 "コメント管理の説明書を、サイトで選んだ表示言語（日本語・한국어・English）で出すように。日本語は文の切れ目で改行し、スマホでは広い表を1行ずつのカードで表示",
 "The comment management guide now shows in the site language you pick (Japanese, Korean, English). Japanese wraps at natural phrase breaks, and wide tables become one card per row on phones.",
