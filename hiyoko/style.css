@@ -635,7 +635,7 @@ html .hy-path>a.hy-logo+span.fan-badge+.adm-badge{display:inline-flex!important;
 .sitenav[data-adm] ul{margin:0 0 4px 8px;padding-left:8px;border-left:2px solid var(--line)}
 .sitenav[data-adm]>div>ul>li{margin-bottom:0}
 .sitenav[data-adm] a.page{font-weight:600}
-@media (max-width:600px){.hy-top-adm{gap:6px}.adm-home,.adm-top{font-size:.78rem;padding:5px 8px}.adm-home::before{content:"←"}.adm-top{font-size:0;padding:5px 9px}.adm-top::before{content:"🏠";font-size:.9rem}html .hy-top-adm .hy-path>a.hy-logo+span.fan-badge+.adm-badge{display:none!important}.sitenav[data-adm] .ch{margin:10px 0 2px}.sitenav[data-adm] a.page{padding-top:6px;padding-bottom:6px}}
+@media (max-width:600px){.hy-top-adm{gap:6px}.adm-home,.adm-top{font-size:.78rem;padding:5px 8px}.adm-home::before{content:"←"}html .hy-top-adm .hy-path>a.hy-logo+span.fan-badge+.adm-badge{display:none!important}.sitenav[data-adm] .ch{margin:10px 0 2px}.sitenav[data-adm] a.page{padding-top:6px;padding-bottom:6px}}
 .hy-tabs{background:var(--paper);border-bottom:1px solid var(--line)}
 .hy-tabs>div{display:flex;gap:2px;max-width:1380px;margin:0 auto;padding:0 max(2px,calc((100vw - 1380px)/2 + 2px));overflow-x:auto;scrollbar-width:none}
 .hy-tabs>div::-webkit-scrollbar{display:none}
