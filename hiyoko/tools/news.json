@@ -1,6 +1,13 @@
 [
 [
 "2026-12-04",
+367,
+"管理画面の「ホームへ」ボタンを外した（左上のHIYOKOからホームに行けるため）。「管理トップ」はスマホでも文字つきに",
+"Removed the \"Home\" button on admin screens (the HIYOKO logo already goes home). \"Admin home\" now shows its label on phones too",
+"관리 화면의 '홈으로' 버튼을 없앴습니다(왼쪽 위 HIYOKO로 홈에 갈 수 있어서). '관리 홈'은 휴대폰에서도 글자와 함께 표시"
+],
+[
+"2026-12-04",
 364,
 "コメント返信を「作業だけ」の画面に：上で Instagram と X を切りかえ。IG は返信の候補を押すだけでコピーして投稿が開き、「返信した」で次のコメントへ。コメントごとに待ち時間の色（60分すぎは赤）。X は「通知を開く」と、返信の型を押してコピー（X の API は有料なので使いません）。説明は「返信の決まり」（説明書）に分けました",
 "Comment replies is now a work-only screen: switch Instagram / X at the top. On IG, tap a reply option to copy it and open the post; \"Replied\" jumps to the next comment. Each comment shows its wait time (red after 60 min). For X, open notifications and tap a reply template to copy (no paid X API). Explanations moved to the reply guide.",
