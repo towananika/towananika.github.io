@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="TQQQ・SOXLなどレバレッジETFのしくみ、実際の記録、10年後の確率、わたしのルールとの相性。">
+<title>レバレッジETF（TQQQ・SOXL）— とわなにか</title>
+<script src="../sync.js"></script>
+<style>
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
+          --wood:#85633f; --wood-soft:#ece1d0; --sage:#5f7358; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#52708e; --blue-soft:#dde6ee; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
+            --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#e08b70; --red-soft:#3a2620; --blue:#8fb0cf; --blue-soft:#222d37; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); line-height:1.6;
+         font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:24px 16px 48px; }
+  a.back { color:var(--wood); font-size:14px; text-decoration:none; }
+  h1 { font-size:24px; margin:6px 0 4px; } h2 { font-size:16px; margin:0 0 10px; }
+  .lead { color:var(--muted); font-size:14px; margin:0 0 16px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; }
+  .hero { background:var(--wood); border-color:var(--wood); color:#fff; }
+  .hero b { display:block; font-size:20px; } .hero p { margin:6px 0 0; font-size:14px; opacity:.9; }
+  .four { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .four div { background:var(--wood-soft); border-radius:12px; padding:10px; }
+  .four b { display:block; font-size:15px; } .four small { font-size:13px; color:var(--muted); }
+  .bars { display:grid; gap:8px; }
+  .bar { display:grid; grid-template-columns:4.2em 1fr 4.6em; align-items:center; gap:8px; font-size:13px; }
+  .bar i { height:10px; border-radius:5px; background:var(--wood-soft); overflow:hidden; } .bar i b { display:block; height:100%; }
+  .bar em { font-style:normal; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+  .ast { display:grid; gap:12px; }
+  .ah { display:flex; align-items:baseline; gap:8px; } .ah b { font-size:15px; } .ah small { color:var(--muted); font-size:13px; }
+  .ah em { margin-left:auto; font-style:normal; font-size:13px; font-weight:700; color:var(--wood); }
+  .sw { display:flex; gap:3px; margin-top:4px; } .sw i { flex:1; height:6px; border-radius:3px; background:var(--wood-soft); }
+  .sw i.on { background:var(--red); }
+  .ad { font-size:13px; color:var(--muted); margin-top:2px; }
+  .vs { display:grid; grid-template-columns:1fr 1fr; gap:8px; text-align:center; }
+  .vs div { border-radius:12px; padding:10px; } .vs b { display:block; font-size:24px; font-variant-numeric:tabular-nums; }
+  .vs small { font-size:13px; color:var(--muted); }
+  q { display:block; font-size:15px; font-weight:600; margin:8px 0 0; } q::before, q::after { content:""; }
+  .rule { display:flex; gap:10px; align-items:center; padding:8px 0; border-top:1px solid var(--border); font-size:15px; cursor:pointer; }
+  .rule:first-of-type { border-top:0; } .rule input { width:20px; height:20px; accent-color:var(--sage); flex:none; }
+  .note { color:var(--muted); font-size:13px; margin:10px 0 0; }
+  .links { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .links a { text-decoration:none; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px; font-size:14px; font-weight:600; text-align:center; }
+  .boxes { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .boxes div { border-radius:12px; padding:10px 8px; display:flex; flex-direction:column; gap:4px; }
+  .boxes b { font-size:15px; } .boxes small { font-size:12px; color:var(--muted); flex:1; } .boxes em { font-style:normal; font-size:13px; font-weight:700; }
+  .warn { margin:10px 0 0; font-size:13px; font-weight:600; color:var(--red); background:var(--red-soft); border-radius:10px; padding:8px 10px; }
+  .fl { display:grid; grid-template-columns:4.4em 1fr auto auto auto; gap:6px; align-items:center; padding:7px 0; border-top:1px solid var(--border); font-size:14px; }
+  .fl:first-child { border-top:0; } .fl .w { font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .fl .a { font-weight:700; font-variant-numeric:tabular-nums; } .fl .bx { font-size:12px; font-weight:700; border-radius:999px; padding:1px 7px; }
+  .fl button { border:0; background:none; color:var(--muted); font-size:16px; cursor:pointer; padding:0 2px; }
+  .fadd { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; }
+  .fadd input, .fadd select, .fadd button { font:inherit; font-size:14px; padding:7px 8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); min-width:0; }
+  .fadd #fn, .fadd button { grid-column:1 / 3; } .fadd button { background:var(--wood); color:#fff; border-color:var(--wood); cursor:pointer; }
+  .mixes { display:grid; gap:10px; }
+  .mx { display:grid; grid-template-columns:5.2em 1fr; gap:2px 8px; align-items:center; font-size:13px; }
+  .mx > b { font-size:13px; grid-row:span 2; } .mx.pick > b { color:var(--sage); }
+  .mx div { display:flex; align-items:center; gap:6px; } .mx div i { height:8px; border-radius:4px; display:block; }
+  .mx div em { font-style:normal; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .ways { display:grid; gap:12px; }
+  .wy b { font-size:15px; display:block; } .wy .num { font-size:22px; font-weight:800; color:var(--wood); font-variant-numeric:tabular-nums; }
+  .wy small { display:block; font-size:13px; color:var(--muted); } .wy p { margin:2px 0 0; font-size:13px; font-weight:600; }
+  .steps { display:grid; gap:10px; } .steps div { display:flex; gap:10px; align-items:flex-start; }
+  .steps i { flex:none; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--wood-soft); color:var(--wood); font-style:normal; font-weight:800; }
+  .steps b { display:block; font-size:15px; } .steps small { font-size:13px; color:var(--muted); }
+  .fc { display:grid; gap:6px; } .fc div { display:flex; gap:8px; align-items:flex-start; font-size:14px; }
+  .fc i { flex:none; min-width:52px; text-align:center; font-style:normal; font-weight:800; font-size:12px; border-radius:8px; padding:3px 4px; }
+  .fc i.y { background:var(--sage-soft); color:var(--sage); } .fc i.m { background:var(--wood-soft); color:var(--wood); } .fc i.n { background:var(--red-soft); color:var(--red); }
+  .fc small { display:block; font-size:13px; color:var(--muted); }
+  .rel { display:grid; gap:6px; } .rel a { text-decoration:none; color:var(--text); background:var(--bg); border-radius:10px; padding:8px 10px; }
+  .rel b { display:block; font-size:14px; } .rel small { font-size:13px; color:var(--muted); }
+  .src { font-size:12px; color:var(--muted); } .src a { color:var(--muted); }
+  .seg { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:10px; }
+  .seg button { font:inherit; font-size:13px; padding:8px 4px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); cursor:pointer; }
+  .seg button.on { background:var(--wood); border-color:var(--wood); color:#fff; font-weight:700; }
+  .stack i { display:block; height:100%; }
+  .stack { display:flex; height:16px; border-radius:8px; overflow:hidden; margin:4px 0 10px; }
+  .pf { display:grid; grid-template-columns:12px 1fr auto auto; gap:4px 8px; align-items:center; padding:6px 0; border-top:1px solid var(--border); font-size:14px; }
+  .pf:first-child { border-top:0; } .pf i { width:12px; height:12px; border-radius:3px; }
+  .pf small { grid-column:2 / 5; font-size:12px; color:var(--muted); margin-top:-4px; }
+  .pf .p { font-weight:800; font-variant-numeric:tabular-nums; } .pf .w { font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .pick3 { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:6px; text-align:center; margin-top:8px; }
+  .pick3 div { background:var(--sage-soft); border-radius:12px; padding:8px 4px; } .pick3 b { display:block; font-size:13px; }
+  .pick3 em { font-style:normal; font-size:18px; font-weight:800; color:var(--sage); font-variant-numeric:tabular-nums; } .pick3 small { display:block; font-size:12px; color:var(--muted); }
+  .dp { display:grid; grid-template-columns:1fr 3.2em repeat(3,2.6em); gap:4px; align-items:center; padding:7px 0; border-top:1px solid var(--border); font-size:13px; }
+  .dp.h { border-top:0; font-size:12px; color:var(--muted); padding:0 0 2px; } .dp.h span { text-align:center; }
+  .dp .d { font-weight:800; text-align:right; font-variant-numeric:tabular-nums; }
+  .dp label { display:grid; place-items:center; border-radius:8px; height:26px; background:var(--bg); cursor:pointer; }
+  .dp label.go { background:var(--sage-soft); outline:2px solid var(--sage); } .dp label.done { background:var(--sage); }
+  .dp input { width:16px; height:16px; margin:0; accent-color:var(--wood); }
+  table.t { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+  table.t th, table.t td { padding:6px 4px; border-top:1px solid var(--border); text-align:right; }
+  table.t th:first-child, table.t td:first-child { text-align:left; }
+  table.t thead th { border-top:0; color:var(--muted); font-weight:600; font-size:12px; }
+  table.t tr.me td { color:var(--sage); font-weight:700; }
+  table.t td.bad { color:var(--red); font-weight:700; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">← 投資</a>
+  <h1>レバレッジETF</h1>
+  <p class="lead">TQQQ・SOXL など、指数の<b>1日の動き</b>を2倍・3倍にする商品。2026年12月4日に調べた。</p>
+
+  <div class="card hero">
+    <b>答え：ふだんは持たない（0%）</b>
+    <p>「十分いい収益を、小さなリスクで」の正反対。10年持つと、TQQQは<b style="display:inline;font-size:inherit">約8割の確率で一度 −80% まで落ちる</b>。どうしても試すなら、株の5%まで・2倍まで・半導体3倍（SOXL）は持たない。</p>
+  </div>
+
+  <div class="card">
+    <h2>名前の早見表</h2>
+    <table class="t">
+      <thead><tr><th>名前</th><th>何の</th><th>倍</th><th>手数料/年</th></tr></thead>
+      <tbody>
+        <tr class="me"><td>QQQ（QQQM）</td><td>ナスダック100</td><td>1倍</td><td>0.15〜0.2%</td></tr>
+        <tr><td>QLD</td><td>ナスダック100</td><td>2倍</td><td>約0.95%</td></tr>
+        <tr><td>TQQQ</td><td>ナスダック100</td><td>3倍</td><td>約0.82%</td></tr>
+        <tr><td>SQQQ</td><td>ナスダック100</td><td>−3倍（逆）</td><td>約0.95%</td></tr>
+        <tr><td>SSO / UPRO</td><td>S&amp;P500</td><td>2倍 / 3倍</td><td>約0.9%</td></tr>
+        <tr><td>USD / SOXL</td><td>半導体</td><td>2倍 / 3倍</td><td>約0.95%</td></tr>
+      </tbody>
+    </table>
+    <p class="note">「XQQQ」はTQQQのことと読んだ。ふつうのQQQのことなら、それは<b style="color:var(--text)">持ってよい側</b>（1倍）。</p>
+  </div>
+
+  <div class="card">
+    <h2>しくみ：毎日リセットで、ゆれるほど減る</h2>
+    <table class="t">
+      <thead><tr><th></th><th>指数（1倍）</th><th>3倍</th></tr></thead>
+      <tbody>
+        <tr><td>はじめ</td><td>100</td><td>100</td></tr>
+        <tr><td>1日目 −10%</td><td>90</td><td>70（−30%）</td></tr>
+        <tr><td>2日目 +11.1%</td><td>100</td><td>93（+33%）</td></tr>
+        <tr><td>結果</td><td>±0</td><td class="bad">−7%</td></tr>
+      </tbody>
+    </table>
+    <div class="steps" style="margin-top:12px">
+      <div><i>1</i><span><b>ゆれだけで削られる</b><small>ナスダックくらいのゆれ（年約22〜25%）だと、3倍は<b>ゆれだけで年に約20%分</b>削られる。1倍は約3%</small></span></div>
+      <div><i>2</i><span><b>借りるお金の利息がかかる</b><small>2倍分を借りて動かすので、金利（いま約4%）×2倍分＝年8〜9%分のコスト。金利が高いほど不利</small></span></div>
+      <div><i>3</i><span><b>落ちると戻りにくい</b><small>−80%から元に戻すには +400%、−90%なら +900% が要る</small></span></div>
+    </div>
+    <p class="note">だから「3倍の商品は、指数の3倍もうかる」は1日だけの話。何か月・何年だと、指数が上がっても損することがある。</p>
+  </div>
+
+  <div class="card">
+    <h2>実際の記録</h2>
+    <table class="t">
+      <thead><tr><th>名前（はじまり）</th><th>はじまりから</th><th>いちばん深い落ち</th></tr></thead>
+      <tbody>
+        <tr><td>TQQQ（2010）</td><td>+25,721%</td><td class="bad">−81.7%（2022）</td></tr>
+        <tr><td>UPRO（2009）</td><td>+11,421%</td><td class="bad">−76.8%（2020）</td></tr>
+        <tr><td>QLD（2006）</td><td>+7,535%</td><td class="bad">−83.1%（2009）</td></tr>
+        <tr><td>SSO（2006）</td><td>+1,668%</td><td class="bad">−84.7%（2009）</td></tr>
+      </tbody>
+    </table>
+    <p class="note" style="margin-top:8px">2026年11月16日まで。<b style="color:var(--text)">2022年</b>：ナスダック100 −33% のとき TQQQ −81%。半導体 −46% のとき SOXL −90%。</p>
+    <p class="warn">TQQQの大きな数字は、ナスダックが歴史的に強かった15年で、途中の −82% を耐えた人だけのもの。同じ15年がまた来るとは限らない。</p>
+  </div>
+
+  <div class="card">
+    <h2>いま起きていること（2026年11〜12月）</h2>
+    <div class="steps">
+      <div><i>1</i><span><b>11月の5日間（〜11/20）</b><small>半導体の指数 −17.5% → SOXL −47%。ナスダック100 −10% → TQQQ −29%</small></span></div>
+      <div><i>2</i><span><b>今年はじめから（11月下旬）</b><small>QQQ +7.5%、半導体ETF +40% なのに、TQQQ・SOXL は<b>ほぼ±0</b>。上がった年でも、ゆれで消えた</small></span></div>
+      <div><i>3</i><span><b>下がった週にみんな買った</b><small>同じ週、SOXLに約27億ドルが流れこんだ（韓国の個人が多い）。そのあとも半導体は弱く、12/2も半導体の指数 −2.3%</small></span></div>
+    </div>
+    <p class="note">「下がったから3倍で取り返す」は、いちばん多い負け方。</p>
+  </div>
+
+  <div class="card">
+    <h2>10年持ったら？（わたしの計算）</h2>
+    <table class="t">
+      <thead><tr><th></th><th>年の増え方<br>（真ん中）</th><th>損で<br>終わる</th><th>途中で<br>−80%</th><th>1倍に<br>勝つ</th></tr></thead>
+      <tbody>
+        <tr class="me"><td>QQQ 1倍</td><td>約9%</td><td>12%</td><td>1%</td><td>—</td></tr>
+        <tr><td>QLD 2倍</td><td>約7%</td><td>32%</td><td class="bad">41%</td><td>40%</td></tr>
+        <tr><td>TQQQ 3倍</td><td>約0%</td><td class="bad">50%</td><td class="bad">87%</td><td>28%</td></tr>
+        <tr><td>SOXL 3倍</td><td class="bad">マイナス</td><td class="bad">73%</td><td class="bad">100%</td><td>10%</td></tr>
+      </tbody>
+    </table>
+    <p class="note" style="margin-top:8px">ふつうの未来（ナスダックが年約9%で育つ）の場合。<b style="color:var(--text)">過去15年のような強い相場</b>が続けば、TQQQは年約32%・QQQに勝つ確率 約77%。それでも −80% を通る確率は約5割。</p>
+    <div class="vs" style="margin-top:10px">
+      <div style="background:var(--red-soft)"><b>約4割</b><small>TQQQが10年で<br>QQQに勝つ確率</small></div>
+      <div style="background:var(--red-soft)"><b>約8割</b><small>その途中で<br>−80% を通る確率</small></div>
+    </div>
+    <p class="note">強い相場が続く確率を3割とみて合わせた数字。平均すると大きく増えるが、真ん中は増えない。<b style="color:var(--text)">少しの大当たりが平均を引き上げる「当たりくじ」の形</b>。計算：年平均12%・ゆれ24%（半導体は16%・36%）、金利4%＋0.5%、手数料こみ、大きな日がときどき来る形で2万回ためした。約束ではない。</p>
+  </div>
+
+  <div class="card" id="crash">
+    <h2>ふだん持たず、暴落の時だけ買うのは？</h2>
+    <p class="note" style="margin:0 0 8px">ナスダック100が最高値から −20%・−30%・−40% の時に3分の1ずつ買う（<a href="./#dip" style="color:inherit">下落買い</a>と同じ形）。10年で比べた（わたしの計算、2万回）。</p>
+    <table class="t">
+      <thead><tr><th>買うもの</th><th>真ん中</th><th>損で<br>終わる</th><th>7割<br>減る</th><th>QQQ<br>に勝つ</th></tr></thead>
+      <tbody>
+        <tr class="me"><td>QQQ（1倍）</td><td>×1.96</td><td>12%</td><td>0%</td><td>—</td></tr>
+        <tr><td>TQQQ、最高値に戻ったらQQQへ</td><td>×2.30</td><td>20%</td><td class="bad">7%</td><td>67%</td></tr>
+        <tr><td>TQQQ、そのまま持つ</td><td>×1.43</td><td class="bad">41%</td><td class="bad">19%</td><td>38%</td></tr>
+      </tbody>
+    </table>
+    <div class="steps" style="margin-top:12px">
+      <div><i>1</i><span><b>2020年：大成功</b><small>−20% で買ってすぐ底（−28%）。数か月で約2倍</small></span></div>
+      <div><i>2</i><span><b>2022年：半分は苦しい</b><small>−20% で買った分は底で約 −60%。戻るまで約2年。−30% で買った分は大きく勝った</small></span></div>
+      <div><i>3</i><span><b>2008年：最後の分だけ勝ち</b><small>指数は −54% まで。早く買った分は数年かけてやっと戻る程度（3倍があった場合の推定）</small></span></div>
+      <div><i>4</i><span><b>2000年：ほぼゼロ</b><small>指数は −83% まで下がり、元に戻るのに15年。3倍は3回とも99%近くなくなる計算</small></span></div>
+    </div>
+    <p class="warn">ずっと持つよりはずっといい。でも「下がるたびに買い足し続ける」のがいちばん危ない（2000年型で全部なくなる）。やるなら：遊び枠（株の5%）の中だけ・3回まで・指数が最高値に戻ったらQQQに替える。</p>
+    <p class="note">計算は上の「10年持ったら？」と同じ前提。本当の暴落は普段よりゆれが大きいので、3倍の目減りは計算より大きくなりやすい。歴史の数字は大まかな目安（TQQQは2010年から）。</p>
+  </div>
+
+  <div class="card">
+    <h2>わたしのルールと合う？</h2>
+    <div class="fc">
+      <div><i class="n">合わない</i><span>長く持って勝つ<small>長く持つほど、ゆれで目減りする。1日用の道具</small></span></div>
+      <div><i class="n">合わない</i><span>十分いい収益を、小さなリスクで<small>最悪 −80〜90%。株100%でも最悪の年は −43%</small></span></div>
+      <div><i class="n">合わない</i><span>当てにいかない<small>買う時と売る時を当てないと勝てない商品</small></span></div>
+      <div><i class="m">条件つき</i><span>下落買い（−20・−30・−40%）<small>指数が −20% で3倍は約 −50%、−40% なら −80% 前後。遊び枠の中で、戻ったらQQQに替えるなら → <a href="#crash" style="color:inherit">暴落の時だけ</a></small></span></div>
+      <div><i class="m">条件つき</i><span>3年以内のお金は入れない<small>当然入れない。入れるなら「なくなってもいい額」だけ</small></span></div>
+    </div>
+    <p class="note">もっと増やしたいなら、3倍より<b style="color:var(--text)">株の割合を少し上げる</b>（60→80%）ほうがいい。年 約8.8%→9.6%、最悪の年は −27%→−35%。TQQQの −82% よりずっと浅い。</p>
+  </div>
+
+  <div class="card">
+    <h2>どうしても試すなら</h2>
+    <div class="steps">
+      <div><i>1</i><span><b>株の5%まで</b><small>なくなってもいい額。ビットコインと同じ「遊びの枠」</small></span></div>
+      <div><i>2</i><span><b>2倍（QLD・SSO）まで</b><small>3倍・半導体（SOXL・USD）は持たない</small></span></div>
+      <div><i>3</i><span><b>年1回、5%に戻す</b><small>上がったら売って戻す。買い足しは暴落の3回まで（<a href="#crash" style="color:inherit">上</a>）。毎日の積立には使わない</small></span></div>
+      <div><i>4</i><span><b>韓国で買う前に</b><small>金融投資教育院の事前教育（基本1時間＋深化1時間）と、基本預託金 1,000万ウォン（2026年5月から、海外のレバレッジETFも）。教育の番号はトスの「株 → メニュー → レバレッジETP教育履修」で登録。1社だけの2倍・3倍（NVDLなど）は現金3,000万ウォン＋模擬取引が要る</small></span></div>
+    </div>
+    <p class="note">制度は変わりやすいので、買う前にトス証券の案内で確かめる。投資の助言の資格は持っていない（自分用のまとめ）。</p>
+  </div>
+
+  <div class="links">
+    <a href="./#dip">下落買い</a>
+    <a href="./#portfolio">わたしのポートフォリオ</a>
+  </div>
+
+  <p class="src">出典：<a href="https://chartinglens.com/blog/leveraged-etf-decay-tqqq">ChartingLens</a>（はじまりからの記録、2026-11-16まで）、<a href="https://portfolioslab.com/tools/stock-comparison/TQQQ/QLD">PortfoliosLab</a>（いちばん深い落ち）、<a href="https://247wallst.com/investing/2026/05/26/soxl-lost-90-percent-in-2022-while-semiconductors-themselves-fell-35-percent-and-the-daily-reset-math-hasnt-changed/">24/7 Wall St.</a>（SOXL 2022）、<a href="https://finance.yahoo.com/markets/options/articles/tqqq-3x-promise-quietly-cost-140002126.html">Yahoo Finance</a>（TQQQ 2022）、<a href="https://www.marketbeat.com/articles/3-leveraged-etfs-show-how-an-18-chip-sell-off-can-turn-into-a-nearly-50-loss/">MarketBeat</a>（11月の5日間）、<a href="https://seekingalpha.com/news/4674377-pain-in-tqqq-soxl-may-offer-silver-lining-for-tech-stocks-socgen">SocGen（Seeking Alpha）</a>（今年の成績）、<a href="https://cryptobriefing.com/soxl-inflows-traders-buy-chip-dip/">Crypto Briefing</a>（27億ドル）、<a href="https://www.bloomberg.com/news/articles/2026-12-02/nasdaq-futures-fall-with-chips-under-pressure-after-marvell-miss">Bloomberg</a>（12/2）、<a href="https://www.heraldk.com/article/2026051918101764619">ヘラルド経済</a>（1,000万ウォン）、<a href="https://www.tossbank.com/articles/leverage-etf">トスバンク</a>・<a href="https://www.lawtimes.co.kr/news/articleView.html?idxno=226172">法律新聞</a>（3,000万ウォン・模擬取引）、<a href="https://investor.vanguard.com/investing/how-to-invest/model-portfolio-allocation">Vanguard</a>（株の割合）。</p>
+</main>
+</body>
+</html>
