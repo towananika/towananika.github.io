@@ -50,6 +50,13 @@
   .meter i { display:block; height:100%; background:var(--sage); }
   .stack { display:flex; height:14px; border-radius:7px; overflow:hidden; background:var(--wood-soft); margin:12px 0 8px; }
   .stack i { display:block; height:100%; }
+  .bs { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:4px; }
+  .bs > div { display:flex; flex-direction:column; height:180px; border-radius:10px; overflow:hidden; background:var(--bg); }
+  .bs i { display:flex; align-items:center; justify-content:center; text-align:center; font-style:normal; font-size:12px; color:#fff; font-weight:700; line-height:1.3; overflow:hidden; min-height:0; }
+  .bsh { display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:13px; color:var(--muted); text-align:center; font-weight:700; }
+  .bst { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px; }
+  .bst div { border-radius:12px; padding:8px; text-align:center; } .bst small { display:block; font-size:12px; color:var(--muted); }
+  .bst b { display:block; font-size:15px; font-variant-numeric:tabular-nums; }
   .leg { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:13px; color:var(--muted); }
   .leg span::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--c); margin-right:4px; }
   .ic { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:50%; color:#fff; font-size:13px; font-weight:700; margin-right:8px; vertical-align:middle; }
@@ -82,12 +89,20 @@
 <main>
   <a class="back" href="../#money">← ひびき</a>
   <h1>響資産</h1>
-  <p class="lead">中心はお金の資産。持っているお金を種類ごとに入れます。単位はウォン（₩）。金額はこの端末とログインした端末にだけ残り、サイトには載りません。</p>
+  <p class="lead">中心はお金の資産。持っているお金と借りているお金（負債）を種類ごとに入れます。資産 − 負債 ＝ 純資産（自分のもの）。単位はウォン（₩）。金額はこの端末とログインした端末にだけ残り、サイトには載りません。</p>
 
-  <div class="card">
-    <div class="sum"><div class="in left" style="grid-column:1/3;background:var(--sage-soft)"><small>合計</small><b id="tot">₩0</b></div></div>
+  <div class="card" id="bs">
+    <h2>資産と負債（バランスシート）</h2>
+    <div class="bsh"><span>持っているもの＝資産</span><span>借りたもの＋自分のもの</span></div>
+    <div class="bs"><div id="bsL"></div><div id="bsR"></div></div>
+    <div class="bst">
+      <div style="background:var(--sage-soft)"><small>資産</small><b id="tot">₩0</b></div>
+      <div style="background:var(--red-soft)"><small>負債</small><b id="debt">₩0</b></div>
+      <div style="background:var(--blue-soft)"><small>純資産（資本）</small><b id="net">₩0</b></div>
+    </div>
     <div class="stack" id="stack"></div>
     <div class="leg" id="leg"></div>
+    <p class="note" id="bsn"></p>
   </div>
 
   <div class="card" id="market">
@@ -162,7 +177,7 @@
 <script>
 (function () {
   var KEY = "hibiki-assets-v1";
-  var CATS = [["cash", "預金・現金", "#5f7358"], ["fund", "投資（株・ファンド）", "#5b7c99"], ["safe", "定期・積立", "#85633f"], ["other", "そのほか", "#a8553f"]];
+  var CATS = [["cash", "預金・現金", "#5f7358"], ["fund", "投資（株・ファンド）", "#5b7c99"], ["safe", "定期・積立", "#85633f"], ["coin", "暗号資産", "#b08a1e"], ["deposit", "住まいの保証金", "#7d6aa0"], ["other", "そのほか", "#8a7a66"], ["debt", "借金・ローン（負債）", "#a8553f"]];
   function uid() { return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function defaults() { return { items: [{ id: uid(), name: "普通預金", amt: 0, cat: "cash" }, { id: uid(), name: "投資", amt: 0, cat: "fund" }] }; }
   function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.items) return s; } catch (e) {} return defaults(); }
@@ -179,9 +194,10 @@
     e.style.background = "hsl(" + h + ",42%,42%)"; e.setAttribute("aria-hidden", "true");
     return e;
   }
-  function catOf(k) { for (var i = 0; i < CATS.length; i++) if (CATS[i][0] === k) return CATS[i]; return CATS[3]; }
+  function catOf(k) { for (var i = 0; i < CATS.length; i++) if (CATS[i][0] === k) return CATS[i]; return CATS[6]; }
   function val(x) { return x.shares > 0 ? Math.round(x.shares * (+x.price || 0)) : (+x.amt || 0); }
-  function total() { return S.items.reduce(function (t, x) { return t + val(x); }, 0); }
+  function total() { return S.items.reduce(function (t, x) { return x.cat === "debt" ? t : t + val(x); }, 0); }
+  function debts() { return S.items.reduce(function (t, x) { return x.cat === "debt" ? t + val(x) : t; }, 0); }
 
   // 預金・現金・定期（すぐ使えるお金）÷ 家計の毎月の費用 ＝ 暮らせる月数。目安は6か月
   function runway() {
@@ -231,9 +247,23 @@
   }
   function summary() {
     runway(); gains();
-    var t = total(); document.getElementById("tot").textContent = won(t);
+    var t = total(), d = debts(), nw = t - d;
+    function man(n) { return "₩" + (Math.round(n / 1e4)).toLocaleString("ja-JP") + "万"; }
+    document.getElementById("tot").textContent = man(t);
+    document.getElementById("debt").textContent = d ? "−" + man(d) : "₩0";
+    document.getElementById("net").textContent = (nw < 0 ? "−" : "") + man(Math.abs(nw));
+    // バランスシート：左に資産（種類ごと）、右に負債と純資産。高さは大きい方を100%に
+    var top = Math.max(t, d) || 1, L = document.getElementById("bsL"), R = document.getElementById("bsR"); L.textContent = ""; R.textContent = "";
+    function blk(box, v, color, label) { if (!v) return; var b = el("i"); b.style.flex = "0 0 " + (v / top * 100) + "%"; b.style.background = color; if (v / top > 0.09) b.textContent = label; box.appendChild(b); }
+    CATS.forEach(function (c) { if (c[0] !== "debt") blk(L, S.items.filter(function (x) { return x.cat === c[0]; }).reduce(function (a, x) { return a + val(x); }, 0), c[2], c[1].replace(/（.*）/, "")); });
+    blk(R, d, "var(--red)", "負債"); blk(R, Math.max(0, nw), "var(--blue)", "純資産");
+    var dep = S.items.filter(function (x) { return x.cat === "deposit"; }).reduce(function (a, x) { return a + val(x); }, 0);
+    document.getElementById("bsn").textContent = !t && !d ? "資産と負債を下の「＋ 足す」で入れると、表になります。" :
+      (nw < 0 ? "負債が資産より多い（債務超過）。まず高い金利の借金から返す。" : "資産のうち " + (t ? Math.round(d / t * 100) : 0) + "% が借りたお金、" + (t ? Math.round(nw / t * 100) : 0) + "% が自分のもの。") +
+      (dep ? "保証金は住まいを出るときに戻るお金なので資産に入れるが、投資には使えない。" : "") + (d ? "" : "借金・ローンがあれば、種類「借金・ローン（負債）」で足す。");
     var st = document.getElementById("stack"), lg = document.getElementById("leg"); st.textContent = ""; lg.textContent = "";
     CATS.forEach(function (c) {
+      if (c[0] === "debt") return;
       var v = S.items.filter(function (x) { return x.cat === c[0]; }).reduce(function (a, x) { return a + val(x); }, 0);
       if (!v || !t) return;
       var b = el("i"); b.style.width = (v / t * 100) + "%"; b.style.background = c[2]; st.appendChild(b);
@@ -302,8 +332,9 @@
       var nm = el("div", "name"); nm.appendChild(badge(it)); nm.appendChild(document.createTextNode(it.name)); nm.appendChild(el("span", "tag", c[1])); r.appendChild(nm);
       var v = val(it);
       if (it.shares > 0) nm.appendChild(el("span", "tag", it.shares.toLocaleString("ja-JP") + "株" + (it.price ? " × " + won(it.price) : "")));
-      r.appendChild(el("div", "amt" + (v ? "" : " zero"), v ? won(v) : (it.shares > 0 ? "1株の値段を入れる" : "金額を入れる")));
-      if (t > 0 && v) { var sh = el("div", "share"), bar = el("i"); bar.style.width = (v / t * 100) + "%"; bar.style.background = c[2]; sh.appendChild(bar); r.appendChild(sh); }
+      r.appendChild(el("div", "amt" + (v ? "" : " zero") + (it.cat === "debt" ? " neg" : ""), v ? (it.cat === "debt" ? "−" : "") + won(v) : (it.shares > 0 ? "1株の値段を入れる" : "金額を入れる")));
+      if (it.memo) r.appendChild(el("div", "note", it.memo));
+      if (t > 0 && v && it.cat !== "debt") { var sh = el("div", "share"), bar = el("i"); bar.style.width = (v / t * 100) + "%"; bar.style.background = c[2]; sh.appendChild(bar); r.appendChild(sh); }
       if (it.shares > 0 && it.cost > 0 && it.price > 0) {
         var g = it.shares * (it.price - it.cost), gp = (it.price / it.cost - 1) * 100;
         r.appendChild(el("div", "note " + (g >= 0 ? "pos" : "neg"), "買った値段から " + (g >= 0 ? "＋" : "−") + won(Math.abs(g)) + "（" + (gp >= 0 ? "＋" : "−") + Math.abs(Math.round(gp * 10) / 10) + "%）"));
@@ -346,6 +377,20 @@
     if (!confirm("入れた内容を消して、はじめの形にもどします。いいですか？")) return;
     S = defaults(); editing = undefined; save(); render();
   };
+  // 本人が教えてくれた資産（🔒 private/balance.json）を一度だけ足す。同じ名前のものがもうあれば足さない（2026-12-04）
+  if (window.HibikiSync) HibikiSync.open("balance").then(function (D) {
+    if (!D || !Array.isArray(D.items)) return;
+    var n = 0;
+    D.items.forEach(function (it) {
+      if (!it || typeof it.id !== "string" || typeof it.name !== "string" || !Number.isFinite(it.amt) || it.amt < 0) return;
+      var mk = "hibiki-assets-added-" + it.id;
+      try { if (localStorage.getItem(mk)) return; } catch (e) { return; }
+      var re = it.skip ? new RegExp(it.skip, "i") : null;
+      if (!S.items.some(function (x) { return x.id === it.id || (re && x.cat !== "debt" && re.test(x.name)); })) { S.items.push({ id:it.id, name:it.name, amt:it.amt, cat:it.cat || "other", memo:it.memo || "" }); n++; }
+      try { localStorage.setItem(mk, "1"); } catch (e) {}
+    });
+    if (n) { save(); render(); }
+  }).catch(function () {});
   render(); refresh();
 })();
 </script>
