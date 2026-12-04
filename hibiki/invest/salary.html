@@ -45,6 +45,10 @@
   .cmp span:nth-child(even) { text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
   .fut { display:grid; grid-template-columns:6.5em 1fr auto; gap:6px; align-items:center; padding:7px 0; border-top:1px solid var(--border); font-size:14px; }
   .fut:first-child { border-top:0; } .fut .w { font-size:13px; color:var(--muted); } .fut b { font-variant-numeric:tabular-nums; }
+  .row .tot { text-align:right; font-size:17px; padding-right:8px; font-variant-numeric:tabular-nums; }
+  .row.sub { grid-template-columns:1.2em 1fr 6.5em 1.6em; padding:4px 0 4px 14px; border-top:0; font-size:14px; }
+  .row.sub span:nth-child(2) { color:var(--muted); } .row.sub input { font-size:15px; padding:4px 8px; }
+  .row.sub input:placeholder-shown { border-style:dashed; }
   a.go { color:var(--wood); }
   .lock { color:var(--muted); font-size:13px; }
 </style>
@@ -61,7 +65,8 @@
       <div class="row"><i></i><span>給料（手取り）</span><input id="sal" type="number" min="0" step="1" inputmode="numeric"><span class="u">万</span></div>
       <div class="row"><i>−</i><span>未来積立</span><input id="mirai" type="number" min="0" step="1" inputmode="numeric"><span class="u">万</span><small id="miraiN">満期まで。終わると、その分が投資にまわせる</small></div>
       <div class="row"><i>−</i><span>住宅の積立（チョンヤク）</span><input id="cheong" type="number" min="0" step="1" inputmode="numeric"><span class="u">万</span><small id="cheongN">点数と1位の資格のため、最低額だけ</small></div>
-      <div class="row"><i>−</i><span>生活費</span><input id="life" type="number" min="0" step="1" inputmode="numeric"><span class="u">万</span><small id="lifeN">住まい・食費・通信・交通など毎月出ていく額</small></div>
+      <div class="row"><i>−</i><span>生活費</span><b id="lifeT" class="tot">—</b><span class="u">万</span><small id="lifeN"></small></div>
+      <div id="items"></div>
       <div class="row"><i>−</i><span>予備にためる</span><input id="res" type="number" min="0" step="1" inputmode="numeric" placeholder="0"><span class="u">万</span><small>生活費6か月の現金がたまるまで。たまったら0に</small></div>
     </div>
     <div class="sum"><b>投資にまわす額</b><em id="mo">—</em></div>
@@ -95,37 +100,32 @@
 </main>
 <script>
 (function () {
-  var KEY = "hibiki-salary-v1", F = ["sal", "mirai", "cheong", "life", "res", "now"], S = {}, P = null, FX = 1330, DAYS = 21;
+  var KEY = "hibiki-salary-v1", F = ["sal", "mirai", "cheong", "res", "now"], S = {}, P = null, FX = 1330, DAYS = 21;
   function $(id) { return document.getElementById(id); }
+  // 生活費は家計（money/budget.html の費用 `hibiki-budget-v1`）から読む。積立・投資の行は上で別に引くので除く
+  var SKIP = /未来積立|チョンヤク|清約|投資|貯金|貯蓄/;
+  function budget() { var B = {}; try { B = JSON.parse(localStorage.getItem("hibiki-budget-v1")) || {}; } catch (e) {} return (B.expense || []).filter(function (x) { return +x.amt > 0 && !SKIP.test(x.name); }); }
   try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
   function num(id) { var v = $(id).value; return v === "" ? null : +v; }
   function man(w) { return (Math.round(w / 1e3) / 10).toLocaleString() + "万"; }
   function usd(v) { return "$" + (v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(2)); }
   function ym(s) { if (!s) return ""; var p = s.split("-"); return p[0] + "年" + (+p[1]) + "月"; }
   function next(s) { var p = s.split("-"), y = +p[0], m = +p[1] + 1; if (m > 12) { m = 1; y++; } return y + "-" + (m < 10 ? "0" : "") + m; }
-  // 家計の生活費：予定の額があればそれ、なければ費用の合計（30万未満は入力前とみなす）
-  function budgetLife() {
-    try { var pl = JSON.parse(localStorage.getItem("hibiki-budget-plan-v1")); if (pl && pl.monthlyExpense > 0) return pl.monthlyExpense / 1e4; } catch (e) {}
-    try { var B = JSON.parse(localStorage.getItem("hibiki-budget-v1")) || {}, t = (B.expense || []).reduce(function (a, x) { return a + (+x.amt || 0); }, 0); if (t >= 3e5) return t / 1e4; } catch (e) {}
-    return null;
-  }
-  function fill() { F.forEach(function (k) { if (S[k] !== undefined && S[k] !== "") $(k).value = S[k]; else if (P && P[k] !== undefined && k !== "life") $(k).value = P[k]; }); }
+  function fill() { F.forEach(function (k) { if (S[k] !== undefined && S[k] !== "") $(k).value = S[k]; else if (P && P[k] !== undefined) $(k).value = P[k]; }); }
   function draw() {
-    var sal = num("sal"), mi = num("mirai") || 0, ch = num("cheong") || 0, res = num("res") || 0, now = num("now"), life = num("life"), src = "";
-    if (life === null) {
-      var b = budgetLife();
-      if (b !== null) { life = b; src = "家計から：" + man(b * 1e4) + "（書きかえ可）"; }
-      else if (now && sal) { life = Math.max(0, sal - mi - ch - res - now * DAYS * FX / 1e4); src = "まだ空欄なので、いまの注文 $" + now + " から逆算した仮の値：約" + man(life * 1e4) + "。本当の額を入れて"; }
-    }
-    $("life").placeholder = life === null ? "?" : String(Math.round(life));
-    $("lifeN").textContent = src || "住まい・食費・通信・交通など毎月出ていく額";
+    var sal = num("sal"), mi = num("mirai") || 0, ch = num("cheong") || 0, res = num("res") || 0, now = num("now"), life = 0, guess = 0, src = "";
+    var E = budget(); life = E.reduce(function (t, x) { return t + (+x.amt || 0); }, 0) / 1e4;
+    if (!E.length) { life = 85; guess = 85; }
+    $("lifeT").textContent = Math.round(life * 10) / 10;
+    $("items").innerHTML = E.map(function (x) { return '<div class="row sub"><i></i><span>' + x.name.replace(/[<&]/g, "") + '</span><b class="tot">' + Math.round(x.amt / 1e3) / 10 + '</b><span class="u">万</span></div>'; }).join("");
+    $("lifeN").innerHTML = (E.length ? "家計の費用から（" + E.length + "つ）。" : "家計にまだ費用がないので、仮に目安の85万で計算。") + '<a class="go" href="../money/budget.html">家計で直す →</a>';
     var mo = sal ? Math.max(0, (sal - mi - ch - (life || 0) - res) * 1e4) : 0;
     $("mo").textContent = sal ? "₩" + man(mo) : "—";
     if (sal) {
       var parts = [[mi + ch, "var(--blue)"], [(life || 0) + res, "var(--sage)"], [mo / 1e4, "var(--wood)"]];
       $("bar").innerHTML = parts.map(function (p) { return '<i style="width:' + Math.max(0, p[0] / sal * 100) + '%;background:' + p[1] + '"></i>'; }).join("");
     } else $("bar").innerHTML = "";
-    try { var o = {}; F.forEach(function (k) { o[k] = $(k).value; }); o.mo = mo; o.src = src ? "guess" : "input"; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+    try { var o = {}; F.forEach(function (k) { o[k] = $(k).value; }); o.mo = mo; o.life = life; o.src = guess ? "guess" : "budget"; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
     // 毎日：3割を米国の取引日（月21日）で割る／7割は月ごとにドルで待つ
     var d30 = mo * 0.3 / DAYS / FX, w70 = mo * 0.7 / FX, dAll = mo / DAYS / FX;
     $("d30").textContent = mo ? usd(d30) : "—"; $("d30w").textContent = mo ? "取引日ごと（月約₩" + man(mo * 0.3) + "）" : "";
@@ -142,7 +142,7 @@
       else if (now > d30 * 1.15) v = "3割ルールの " + usd(d30) + " より " + (Math.round(now / d30 * 10) / 10) + "倍多い。" + (sal && need > sal * 1e4 ? "$" + now + " を3割にするには月₩" + man(need) + " が要り、手取りより多い。" : "") + "注文を " + usd(d30) + " に下げるか、全額を毎日買う方針に決めるか、どちらかに。";
       else if (now < d30 * 0.85) v = "3割ルールの " + usd(d30) + " より少ない。上げると計算どおり。";
       else { v = "計算どおり（3割ルールの " + usd(d30) + " とほぼ同じ）。"; cls = "ok"; }
-      if (src.indexOf("逆算") >= 0) v += " ※生活費が空欄なので仮の計算。生活費を入れると確かになります。";
+      if (guess) v += " ※生活費は仮の目安。家計に費用を入れると確かになります。";
       $("verdict").className = cls; $("verdict").textContent = v;
     } else { $("cmp").innerHTML = ""; $("verdict").className = "note"; $("verdict").textContent = "いまの自動注文の額（ドル）を入れると、計算とくらべます。"; }
     // これから増える：チョンヤクの終わり → 未来積立の満期

@@ -102,7 +102,7 @@
 <main>
   <a class="back" href="../#money">← ひびき</a>
   <h1>家計</h1>
-  <p class="lead">1か月のお金 · ウォン（₩）</p>
+  <p class="lead">1か月のお金 · ウォン（₩）。残りを投資にまわす計算は <a href="../invest/salary.html" style="color:var(--wood)">給料から投資へ</a></p>
 
   <div class="card">
     <div class="sum">
@@ -606,6 +606,24 @@
     });
     render();
   }).catch(function () { /* 未ログイン時は既存の家計だけを表示する。 */ });
+  // 本人が言った毎月の額（交通・保険・医療、private/salary.json の万ウォン）を、まだ0の項目にだけ一度入れる（2026-12-04）。
+  if (window.HibikiSync) HibikiSync.open("salary").then(function (D) {
+    if (!D) return;
+    var marker = "hibiki-budget-salary-items-v1";
+    try { if (localStorage.getItem(marker)) return; } catch (e) { return; }
+    var memo = "本人の目安（2026-12-04）。";
+    function fillOne(re, name, parts) {
+      var total = parts.reduce(function (t, p) { return t + p.amt; }, 0); if (!total) return;
+      var it = S.expense.filter(function (x) { return re.test(x.name); })[0];
+      if (it && +it.amt > 0) return; // 端末で入れた額を優先する
+      if (!it) { it = { id:uid(), name:name, amt:0, kind:"fixed" }; S.expense.push(it); }
+      it.amt = total; if (parts.length > 1) it.parts = parts; it.memo = (it.memo ? it.memo + "\n" : "") + memo;
+    }
+    fillOne(/交通/, "交通費", [{ name:"交通費", amt:(+D.kotsu || 0) * 1e4 }]);
+    fillOne(/保険|医療/, "保険・医療", [{ name:"保険", amt:(+D.hoken || 0) * 1e4 }, { name:"医療", amt:(+D.iryo || 0) * 1e4 }].filter(function (p) { return p.amt > 0; }));
+    try { localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(marker, "1"); } catch (e) {}
+    render();
+  }).catch(function () {});
   render();
 })();
 </script>
