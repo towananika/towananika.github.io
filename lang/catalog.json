@@ -825,9 +825,10 @@
      "level": "B2",
      "status": "open",
      "outcomes": [
-      "Follow a casual podcast between friends",
-      "Get things done on a customer service call",
-      "Catch the key facts in a voicemail",
+      "Follow casual talk between friends and coworkers",
+      "Get things done on the phone",
+      "Catch the key facts in messages and announcements",
+      "Handle everyday conversations with landlords, servers and clerks",
       "Follow fast live commentary",
       "Know the key phrases"
      ],
@@ -835,7 +836,17 @@
       "Podcast: friends talk about money",
       "Phone call: customer service",
       "Voicemail from the dentist",
-      "Sports radio: the last two minutes"
+      "Sports radio: the last two minutes",
+      "Airport gate announcement",
+      "A word from the captain",
+      "Talking to the landlord",
+      "Ordering at a restaurant",
+      "A phone interview",
+      "A video call with the doctor",
+      "Traffic and weather on the radio",
+      "A video meeting",
+      "A fraud alert from the bank",
+      "Returning something at the store"
      ],
      "grading": {
       "weeklyQuizzes": 40,
@@ -1865,7 +1876,7 @@
  "counts": {
   "courses": 74,
   "open": 60,
-  "lessons": 237
+  "lessons": 247
  },
  "note": "Course names, outcomes and lesson titles only. Questions and answers are not published, so that tests stay fair."
 }
