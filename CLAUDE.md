@@ -4,16 +4,16 @@ towananika の公開サイトはすべてこの1つのリポジトリにある�
 
 | フォルダ | 公開URL | 中身 | 作業メモ |
 |---|---|---|---|
-| `board/` | /board/ | `/owner/board/` へ移すだけ（2026-12-01）。 | — |
-| `owner/board/` | /owner/board/ | 投稿予約ボード（オーナーだけが見る。全プロジェクト。縦がプロジェクトとチャンネルの行、横が日付。行は `remitech/book_rows.json`、記録はハブの公開 `/book`。ログインなしで見られる。丸を押すと予約完了（ハブの編集用パスワード）。丸をダブルクリック／右クリック（スマホは長押し・2回タップ）で「投稿しない」を理由つきで選ぶ（枠は slots の skip、理由は memos の `skip|枠の鍵`）。予約の印は、オーナー以外（AI など）が押すと黄色の点線の「仮チェック」、オーナーでログインして押すと緑の確定 ✓（memos の `ok|枠の鍵` = `owner:日付`）。**AI は確定しない（仮チェックまで）**。色・右上メニューは `owner/` のものを使う） | — |
+| `board/` | /board/ | `/remitech/owner/board/` へ移すだけ（2026-12-01）。 | — |
+| `remitech/owner/board/` | /remitech/owner/board/ | 予約管理＝投稿予約ボード（2026-12-04 に /owner/board/ から移した。旧URLは転送）（オーナーだけが見る。全プロジェクト。縦がプロジェクトとチャンネルの行、横が日付。行は `remitech/book_rows.json`、記録はハブの公開 `/book`。ログインなしで見られる。丸を押すと予約完了（ハブの編集用パスワード）。丸をダブルクリック／右クリック（スマホは長押し・2回タップ）で「投稿しない」を理由つきで選ぶ（枠は slots の skip、理由は memos の `skip|枠の鍵`）。予約の印は、オーナー以外（AI など）が押すと黄色の点線の「仮チェック」、オーナーでログインして押すと緑の確定 ✓（memos の `ok|枠の鍵` = `owner:日付`）。**AI は確定しない（仮チェックまで）**。色・右上メニューは `remitech/owner/` のものを使う） | — |
 | `drive/` | /drive/ | ゲーム「漢江ハイウェイ」（ドライブ。元は claude.ai のアーティファクト。ここではオフラインで動き、記録・チャットは出ない） | — |
 | `lang/` | /lang/ | とわな・言語学習（タップで遊ぶ3分ラウンドの言語ゲーム。中国語・新英語・英語（語根・スペル矯正つき）。問題は `lang/data/<言語>.js`、記録はブラウザの localStorage `towana-lang-v1` だけ。新英語＝いつもの英語の読み方のまま、同じ音のつづりをそろえた英語（`lang/data/nen.js` の先頭に決まり）） | — |
 | `hibiki/` | /hibiki/ | ひびきのライフサイト | `hibiki/CLAUDE.md` |
 | `hiyoko/` | /hiyoko/ | HIYOKO ファンサイト | `hiyoko/AGENTS.md` |
 | `nacha/` | /nacha/ | NACHA | `nacha/NACHA_CORE.md` |
 | `remitech/` | /remitech/ | REMITECH HUB（2026-12-01：古いリポジトリ towananika/remitech などの残りは全部ここへ取り込み済み（PR #219）。古いリポジトリが消えるまでは、そちらの Pages が /remitech/ を出すことがあるので、公開を確かめる時は注意） | `remitech/CLAUDE.md` |
-| `owner/` | /owner/ | オーナーページ（リミテクハブとは別。プロジェクトごとの投稿管理の入口。プロジェクトとSNSは `remitech/posts.json` から読み、投稿管理があるものは `POSTS` に足す。いまは REEL → `/reel/admin/posts/`、YUYU → `/yuyu/admin/posts/`。YUYU の予定と予約完了は `owner/yuyu-plan.js` が YUYU 投稿管理の md（`/yuyu/admin/posts-data.js`）と、このブラウザの `yuyu-admin-marks` から読む（サーバーなし）。`owner/schedule/` は `/owner/board/` へ移すだけ。`owner/settings/` 設定（明るさ）。右上メニューは `owner/owner-nav.js`、色は `owner/owner.css`） | — |
-| `reel/` | /reel/ | REEL（PLAY → REVIEW → REWARD の1枚ページ。`reel/login/` はトライアスロンと同じログイン（`triathlon/login/auth.js`）を使う。`reel/mypage/` マイページ、`reel/admin/` 管理ページ（`reel/owner/` はサイト共通のオーナーページ `/owner/` へ移すだけ）（`reel/admin/posts/` 投稿管理：文はリミテクハブの REEL 編集（Worker `/editor`）から読み、リポジトリには置かない）。右上メニューは `reel/site.js`） | — |
+| `owner/` | /owner/ | 転送だけ（2026-12-04 にオーナーページをリミテク（REMITECH。オーナーが Corex とともにやっている会社で、各プロジェクトはそこでやっている）の下 `remitech/owner/` へ移した。`/owner/` → `/remitech/owner/posts/`、`board/` `schedule/` → `/remitech/owner/board/`、`settings/` → `/remitech/owner/settings/`）。オーナーページは `remitech/owner/`（旧 `/remitech/owner/` はハブのオーナー管理タブへの転送だったが、2026-12-04 からこのページ。ハブのオーナー管理は `/remitech/#tab=owner`）：入口（投稿管理と予約管理を選ぶ）・`posts/` 投稿管理（プロジェクトを選ぶと、そのプロジェクトの投稿管理を枠の中に出す。プロジェクトとSNSは `remitech/posts.json`、投稿管理があるものは `POSTS` に足す。いまは REEL → `/reel/admin/posts/`、YUYU → `/yuyu/admin/posts/`）・`board/` 予約管理・`settings/` 設定（明るさ）。YUYU の予定は `remitech/owner/yuyu-plan.js` が `/yuyu/admin/posts-data.js` と `yuyu-admin-marks` から読む。右上メニューは `remitech/owner/owner-nav.js`、色は `remitech/owner/owner.css` | `remitech/CLAUDE.md` |
+| `reel/` | /reel/ | REEL（PLAY → REVIEW → REWARD の1枚ページ。`reel/login/` はトライアスロンと同じログイン（`triathlon/login/auth.js`）を使う。`reel/mypage/` マイページ、`reel/admin/` 管理ページ（`reel/owner/` はオーナーページの投稿管理 `/remitech/owner/posts/#reel` へ移すだけ）（`reel/admin/posts/` 投稿管理：文はリミテクハブの REEL 編集（Worker `/editor`）から読み、リポジトリには置かない）。右上メニューは `reel/site.js`） | — |
 | `tool/` | /tool/ | 生活の道具（為替・保証金など） | `tool/CLAUDE.md` |
 | `triathlon/` | /triathlon/ | ゲーム「トライアスロン」 | `triathlon/AGENTS.md` |
 | `uso/` | /uso/ | ゲーム「ひとりだけ、うそ」（AIが演じる3人のうち1人だけがうそ。話を聞いて見抜く推理。見本の事件はキーなし、AIの事件は Gemini（キーは端末の `hb-gemini-key`、響の読み取りページと同じ）。企画書は project-files の `ai-game/plan.md`） | — |
