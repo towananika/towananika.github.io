@@ -420,7 +420,22 @@
     const third = alts.map(o => it.s.replace(reFocus(it.f), (x, pre) => pre + o)).filter(x => x !== it.s && x !== it.bad);
     return choice(it, 'gpick', t('正しい文は？'), '', '', it.s, [it.bad].concat(third.slice(0, 1)), Object.assign({ say: it.say }, base));
   }
-  function makeQ(it, hard) { qLang = it.tts || null; try { return makeQ0(it, hard); } finally { qLang = null; } }
+  function makeQ(it, hard) { qLang = it.tts || null; try { return unleak(makeQ0(it, hard)); } finally { qLang = null; } }
+  // 答えが問いの中に見えていたら隠す（2026-12-04 ひびき「一部問いに答えがあるので、それは改善すべき」）。
+  // データで直すのが先。これは新しい問いでうっかり出た時の安全網。まちがいの選択肢も同じく見えている時（区切り方の問いなど）はそのまま
+  const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  function unleak(q) {
+    if (!q || q.type === 'speak' || typeof q.answer !== 'string' || !/[A-Za-z]/.test(q.answer)) return q;
+    const root = q.it && q.it.kind === 'g';
+    const vars = a => a.split(' / ').map(x => x.replace(/^-+|-+$/g, '').trim()).filter(x => x.length >= 3);
+    const re = v => root ? new RegExp('[A-Za-z]*' + reEsc(v) + '[A-Za-z]*', 'gi') : new RegExp('(^|[^A-Za-z])' + reEsc(v) + "[A-Za-z]{0,3}(?![A-Za-z'’])", 'gi');
+    const seen = (txt, a) => vars(a).some(v => { const r = re(v); r.lastIndex = 0; return r.test(txt); });
+    const fields = ['prompt', 'sub'].filter(f => typeof q[f] === 'string' && q[f] && q[f] !== '🔊');
+    if (!fields.some(f => seen(q[f], q.answer))) return q;
+    if ((q.opts || []).some(o => o !== q.answer && typeof o === 'string' && fields.some(f => seen(q[f], o)))) return q;
+    fields.forEach(f => vars(q.answer).forEach(v => { q[f] = q[f].replace(re(v), (m, pre) => (root || pre === undefined ? '' : pre) + '＿＿＿'); }));
+    return q;
+  }
   function makeQ0(it, hard) {
     const p = pack();
     if (it.kind === 'x') return gramQ(it, hard);
@@ -447,7 +462,7 @@
     const H = { hint: it.m };
     if (it.kind === 'g') {
       if (it.en) {
-        if (hard || Math.random() < 0.5) return choice(it, 'grev', t('この意味の部品は？'), it.en, 'example: ' + it.ex, it.w, distract(it, 'w', 3, ['g']), H);
+        if (hard || Math.random() < 0.5) return choice(it, 'grev', t('この意味の部品は？'), it.en, '', it.w, distract(it, 'w', 3, ['g']), H);   // 例の語には部品そのものが入っているので出さない（答えが見える）
         return choice(it, 'gmean', t('部品の意味は？'), it.w, 'example: ' + it.ex, it.en, distract(it, 'en', 3, ['g']), H);
       }
       if (hard || Math.random() < 0.5) return choice(it, 'grev', t('この意味の部品は？'), it.m, '', it.w, distract(it, 'w', 3, ['g']));
@@ -1584,7 +1599,7 @@
       ${it.def && !it.picStage ? `<p class="idef">${esc(it.def)}</p>` : ''}${jaU(it.unit) && it.m ? `<p class="idef">${esc(it.m)}</p>` : ''}${xw && xw.exs.length ? `<ul class="iexs">${xw.exs.map(e => `<li>${markWord(e, it.w)}</li>`).join('')}</ul>` : ex ? `<p class="iex">“${esc(ex)}”</p>` : ''}
       ${xw && xw.ety ? `<p class="iety"><b>${t('Word origin')}</b> · ${esc(xw.ety)}</p>` : ''}`;
     if (it.kind === 'p') return `<p class="iword">${esc(it.w)}</p>${it.def ? `<p class="idef">${esc(it.def)}</p>` : ''}${it.bad && it.bad[0] ? `<p class="ibad">${t('よくある間違い')}: <s>${esc(it.bad[0])}</s></p>` : ''}`;
-    if (it.kind === 'g') return `<p class="iword">${esc(it.w)}</p><p class="idef">${esc(it.en || '')}</p><p class="iex">${t('例：')}${esc(it.ex)}</p>`;
+    if (it.kind === 'g') return `<p class="iword">${esc(it.w)}</p><p class="idef">${esc(it.en || '')}</p><p class="iex">${t('例：')}</p><ul class="rootx">${rootEx(it).map(x => `<li>${rootMark(x, it.w)}</li>`).join('')}</ul>`;
     if (it.kind === 'd') return `<p class="iword">${esc(it.w)}</p><p class="ipy">${esc(it.parts.join(' + '))}（${esc(it.glossEn || it.gloss)}）</p>${it.def ? `<p class="idef">${esc(it.def)}</p>` : ''}`;
     if (it.kind === 'r') return `<p class="ipy">${esc(it.old)}</p><p class="iword newsp">${esc(it.w)}</p>`;
     if (it.kind === 'l') return `<p class="iword letter">${esc(it.w)}</p><p class="idef">${esc(it.m)}</p><p class="iex">${esc(it.ex)}</p>`;
@@ -1614,6 +1629,12 @@
     document.getElementById('inext').onclick = () => { if (last) { R.introDone = true; showQ(); } else { R.introI = i + 1; introScreen(); } };
     window.scrollTo(0, 0);
   }
+  // 学習ランプ（2026-12-04 ひびき「テストの上にあるものをもっとわかりやすく」）：1つ＝1問。番号、✓ 正解、½ 2回目で正解、✗ まちがい
+  // 語根の例は 5 つに固定（データの例 1 ＋ en-roots.js の 4）。よく使う語から
+  const rootMark = (x, w) => { const v = w.split(' / ').map(y => y.replace(/^-+|-+$/g, '')).filter(Boolean).sort((m, n) => n.length - m.length), h = esc(x);
+    for (const y of v) { const i = h.toLowerCase().indexOf(y.toLowerCase()); if (i >= 0) return h.slice(0, i) + '<b>' + h.slice(i, i + y.length) + '</b>' + h.slice(i + y.length); } return h; };
+  const rootEx = it => [it.ex, ...((window.EN_ROOTS || {})[it.w] || [])].filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 5);
+  const lampMark = (m, i) => m === 'lit' ? '✓' : m === 'half' ? '½' : m === 'out' ? '✗' : String(i + 1);
   function showQ() {
     if (R.intro && !R.introDone) return introScreen();
     if (R.passage && !R.readDone) return readScreen();
@@ -1621,7 +1642,7 @@
     focus(true);
     const q = R.qs[R.i]; R.t0 = Date.now(); R.done = false; R.retried = false; R.built = []; R.sure = false; R.hinted = false;
     const lamps = R.mode === 'place' ? `<span class="catbar"><i style="width:${Math.min(100, Math.round(R.i / 12 * 100))}%"></i></span>`
-      : R.qs.map((_, i) => `<span class="lamp ${R.marks[i] || ''} ${i === R.i ? 'now' : ''}"></span>`).join('');
+      : R.qs.map((_, i) => `<span class="lamp ${R.marks[i] || ''} ${i === R.i ? 'now' : ''}">${lampMark(R.marks[i], i)}</span>`).join('');
     let body = '';
     if (q.opts) {
       body = `<div class="opts ${q.opts.some(o => o.length > 22) ? 'one' : ''} ${q.bigOpts ? 'emo' : ''}">${q.opts.map((o, i) => `<button class="opt" data-i="${i}"><span class="key">${i + 1}</span><span class="otext">${esc(o)}</span></button>`).join('')}</div>`;
@@ -1643,6 +1664,7 @@
         <div class="bar">
           <button class="quit" id="quit" aria-label="${t('やめる')}">✕</button>
           <div class="lamps" aria-label="${t('{0} / {1} 問目', R.i + 1, R.qs.length)}">${lamps}</div>
+          ${R.mode === 'place' ? '' : `<span class="qn">${R.i + 1} / ${R.qs.length}</span>`}
           ${R.mode === 'place' || !SHOW_LV ? '' : `<span class="combo ${R.combo >= 3 ? 'hot' : ''}">${R.combo >= 3 ? t('連鎖 ×{0}', mult(R.combo)) : t('{0} 連続', R.combo)}</span>`}
         </div>
         <div class="qcard qa">
@@ -1726,7 +1748,7 @@
     if (it.kind === 'w') return `${it.img ? `<span class="dimg">${esc(it.img)}</span> ` : ''}<b>${esc(it.w)}</b>${it.py ? ` <small>${esc(it.py)}</small>` : ''}${it.def ? ` — ${esc(it.def)}` : ''} ${jp}`;
     if (it.kind === 'p') return `<b>${esc(it.w)}</b>${it.def ? ` — ${esc(it.def)}` : ''} ${jp}`;
     if (it.kind === 's') return `<b>${esc(disp(p, it.s))}</b>${jp ? '<br>' + jp : ''}`;
-    if (it.kind === 'g') return `<b class="letter">${esc(it.w)}</b> = ${esc(it.en || (enOnly() ? '' : it.m))} <small>（e.g. ${esc(it.ex)}）</small> ${it.en ? jp : ''}`;
+    if (it.kind === 'g') return `<b class="letter">${esc(it.w)}</b> = ${esc(it.en || (enOnly() ? '' : it.m))} <small>（e.g. ${esc(rootEx(it).join(', '))}）</small> ${it.en ? jp : ''}`;
     if (it.kind === 'd') return `<b>${esc(it.w)}</b> = ${esc(it.parts.join(' + '))}（${esc(it.glossEn || it.gloss)}）<br>${esc(it.def || (enOnly() ? '' : it.m))} ${it.def ? jp : ''}`;
     if (it.kind === 'c') return `${esc(it.q)}<br><b>${esc(it.a)}</b>`;
     if (it.kind === 'm') return `${esc(it.img)} <b>${esc(it.w)}</b> · ${esc(it.altImg)} ${esc(it.alt)}<br><small class="rulel">${esc(it.ruleT)}</small>`;
@@ -1990,7 +2012,7 @@
           <p class="can">${xfer.ok ? t('次は3年の受講申請です。') : t('弱い分野の語を {0} 語、復習に入れました（補強）。{1} からまた受けられます。', xfer.bridge, shiftDay(today(), XFER_WAIT))}</p>` : ''}
         ${mode === 'test' ? `<p class="pass ${star >= 2 ? 'ok' : ''}">${star >= 2 ? t('合格！ この段階の単位をすべて認定') : t('80% で合格。もう一回！')}</p>` : ''}
         ${mode === 'unit' ? `<p class="pass big ${star >= 2 ? 'ok' : ''}">${star >= 2 ? '✓ ' + t('合格') : t('あと少し')} · ${Math.round(R.ok / Math.max(1, R.qs.length) * 100)}%${star >= 2 ? '' : ` <small>${t('合格は 80%')}</small>`}</p>` : ''}
-        ${mode === 'place' ? '' : `<div class="lamps big">${R.marks.map(m => `<span class="lamp ${m}"></span>`).join('')}</div>`}
+        ${mode === 'place' ? '' : `<div class="lamps big">${R.marks.map((m, i) => `<span class="lamp ${m}">${lampMark(m, i)}</span>`).join('')}</div>`}
         <dl class="nums">
           ${SHOW_LV ? '' : '<!--'}<div><dt>XP</dt><dd>+${R.xp}${bonus ? ` <small>${t('＋宝箱 {0}', bonus)}</small>` : ''}</dd></div>
           <div><dt>${t('正解')}</dt><dd>${R.ok} / ${R.qs.length}</dd></div>
