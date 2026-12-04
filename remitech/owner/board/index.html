@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>投稿管理 · Towananika</title>
-<!-- 名前は「投稿管理」（2026-12-04 remitech指定）。旧名「投稿予約ボード」「予約管理」は検索用の別名として残す -->
-<meta name="description" content="投稿管理（旧：投稿予約ボード・予約管理）：全プロジェクトの投稿予約の印・投稿しない理由・仮チェックの確定">
-<meta name="keywords" content="投稿管理,投稿予約ボード,予約管理,予約ボード,投稿ボード,予約完了,仮チェック,投稿しない,게시 관리,게시 예약 보드">
+<title>予約管理 · Towananika</title>
+<!-- 名前は「予約管理」（2026-12-04 remitech指定で「投稿管理」から戻した）。旧名「投稿予約ボード」「投稿管理」は検索用の別名として残す -->
+<meta name="description" content="予約管理（旧：投稿予約ボード・投稿管理）：全プロジェクトの投稿予約の印・投稿しない理由・仮チェックの確定">
+<meta name="keywords" content="予約管理,投稿予約ボード,投稿管理,予約ボード,投稿ボード,予約完了,仮チェック,投稿しない,예약 관리,게시 관리,게시 예약 보드">
 <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
@@ -59,7 +59,7 @@ h2{margin:32px 0 12px;font-size:14px;letter-spacing:.1em;color:var(--muted)}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
-/* 投稿管理（旧：投稿予約ボード）：縦がプロジェクト（その下にチャンネルの行）、横が日付 */
+/* 予約管理（旧：投稿予約ボード・投稿管理）：縦がプロジェクト（その下にチャンネルの行）、横が日付 */
 /* 表はページの左端から（中央寄せの幅にしない）（2026-12-01 remitech指定） */
 main.wrap,header .wrap,footer .wrap{max-width:none}
 .out:empty{display:none}
@@ -187,7 +187,7 @@ a.jump{text-decoration:none;display:inline-block}
 </div></header>
 
 <main class="wrap">
-  <div class="top"><h1 data-t="title">投稿管理</h1><div class="lang" role="group" aria-label="言語 / 언어"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="ko">한국어</button></div></div>
+  <div class="top"><h1 data-t="title">予約管理</h1><div class="lang" role="group" aria-label="言語 / 언어"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="ko">한국어</button></div></div>
 
   <div id="gate" class="gate" hidden></div>
 
@@ -229,7 +229,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // 画面の言葉（日本語・韓国語）
 const I18N = {
-  ja: { title: '投稿管理', proj: 'プロジェクト', month: '月', all: 'すべて', help: '📖 説明書', hint: '丸を押す＝予約済み ・ ダブルクリック／長押し＝投稿しない（理由を選ぶ）', save: '保存', ch: 'SNS・時刻', today: '今日', late: '予約されていません（過ぎた日）', jump: '今日へ', lgLate: '過ぎたのに予約なし', skipMark: '休',
+  ja: { title: '予約管理', proj: 'プロジェクト', month: '月', all: 'すべて', help: '📖 説明書', hint: '丸を押す＝予約済み ・ ダブルクリック／長押し＝投稿しない（理由を選ぶ）', save: '保存', ch: 'SNS・時刻', today: '今日', late: '予約されていません（過ぎた日）', jump: '今日へ', lgLate: '過ぎたのに予約なし', skipMark: '休',
     g1: '<b>縦</b>はプロジェクトと SNS、<b>横</b>は日付です。青い列が今日です。オレンジの丸は、過ぎたのにまだ予約の印がない日です。',
     g2: 'SNS で予約を入れたら、その日の <i class="d"></i> を押します。<i class="d ok">✓</i> になれば完了です（もう一度押すと戻ります）。最初の1回だけ、ハブの編集用パスワードを聞かれます。',
     g3: '紫の点線はほかの人の担当です。「担当 ウニョン」ボタンをオンにして丸を押すと、その日の担当を付け外しできます（もう一度ボタンを押すと予約チェックに戻ります）。行見出しの ⓘ にマウスを乗せると手順メモが出ます。',
@@ -251,7 +251,7 @@ const I18N = {
     tip: {},
     opsT: 'SNS 運用方針（関係者のみ）', opsHint: '運用方針は関係者だけが見られます。<a href="/remitech/">リミテクハブ</a>に関係者でログインすると、ここに出ます。', opsUpd: '更新',
     words: [], owners: {} },
-  ko: { title: '게시 관리', proj: '프로젝트', month: '월', all: '전체', help: '📖 설명서', hint: '동그라미 누르기＝예약 완료 ・ 더블클릭／길게 누르기＝게시 안 함(이유 선택)', save: '저장', ch: 'SNS・시간', today: '오늘', late: '예약되지 않았습니다(지난 날)', jump: '오늘로', lgLate: '지났는데 예약 없음', skipMark: '휴',
+  ko: { title: '예약 관리', proj: '프로젝트', month: '월', all: '전체', help: '📖 설명서', hint: '동그라미 누르기＝예약 완료 ・ 더블클릭／길게 누르기＝게시 안 함(이유 선택)', save: '저장', ch: 'SNS・시간', today: '오늘', late: '예약되지 않았습니다(지난 날)', jump: '오늘로', lgLate: '지났는데 예약 없음', skipMark: '휴',
     g1: '<b>세로</b>는 프로젝트와 SNS, <b>가로</b>는 날짜입니다. 파란 열이 오늘입니다. 주황색 동그라미는 지났는데 아직 예약 표시가 없는 날입니다.',
     g2: 'SNS에서 예약을 걸었으면 그날의 <i class="d"></i> 를 누릅니다. <i class="d ok">✓</i> 가 되면 완료입니다(한 번 더 누르면 되돌아갑니다). 처음 한 번만 허브의 편집용 비밀번호를 묻습니다.',
     g3: '보라색 점선은 다른 사람 담당입니다. 「담당 은영」 버튼을 켜고 동그라미를 누르면 그날의 담당을 붙이거나 뗄 수 있습니다(버튼을 다시 누르면 예약 체크로 돌아갑니다). 행 제목의 ⓘ 에 마우스를 올리면 작업 메모가 나옵니다.',
