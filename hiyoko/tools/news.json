@@ -1,6 +1,13 @@
 [
 [
 "2026-12-04",
+386,
+"「みんなの作品」の投稿が使えるようになりました：ひよこメーカーで作った絵をギャラリーに送れます（管理者が確認してから載ります）。管理画面の X 取り込み（CSV）も動きます",
+"“Everyone’s works” is now open: send what you made in the HIYOKO Maker to the gallery (shown after an admin checks it). X import (CSV) in the admin area also works now",
+"'모두의 작품' 보내기가 열렸어요: 히요코 메이커로 만든 그림을 갤러리에 보낼 수 있어요(관리자가 확인한 뒤 올라가요). 관리 화면의 X 가져오기(CSV)도 작동해요"
+],
+[
+"2026-12-04",
 385,
 "会員管理に「とわなにか全体」（オーナー用）：全サイトのメンバーを1人1行で表示し、プロジェクトごとの役割と、全プロジェクト一律の役割を設定できます",
 "“All of Towananika” in Members (owner): every member across all sites in one row each, with per-project roles and a one-step role for all projects",
