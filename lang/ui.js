@@ -397,3 +397,46 @@ Object.assign(window.LANG_UI.en, {
   '前のテストは、終わる前にページが閉じられたので、1回受けたと数えました（答えていない問いはまちがい）。': 'Your last test was closed before it ended, so it counts as one try (unanswered questions count as wrong).'
   , '科目案内': 'Course Catalog'
 });
+
+/* 日本語の画面（2026-12-04 ひびき「UIやコンテンツはその言語で表示されるが、言語系学科でのみ、その言語ですべてが表示される」）：
+   マイページの Language で 日本語 を選ぶと、言語の学科ではない学科（いまは教養）で画面も日本語。キーは日本語の元の文なので、英語で書いたキーだけここで訳す */
+window.LANG_UI.ja = {
+  'A few lessons are waiting. Late is OK. One at a time.': '授業がいくつか待っています。遅れても大丈夫。ひとつずつ。',
+  'A few words want to see you again.': 'もう一度会いたい語があります。',
+  'A new term! Pick your courses with me.': '新しい学期！ いっしょに科目を選ぼう。',
+  'Almost there. Mistakes are how we learn. Once more?': 'あと少し。まちがいから学べます。もう1回？',
+  'Catch-up week': '追いつく週',
+  'Catch-up week. No new lessons are due. Finish what is left, or rest.': '追いつく週。新しい授業の締め切りはありません。残りを終えるか、休みましょう。',
+  'Close': '閉じる', 'Done': '完了',
+  'Final exam time. You have practiced for this.': '期末試験です。そのために練習してきました。',
+  'Finals week': '期末試験の週',
+  'Good review. Those words will stay longer now.': 'いい復習でした。これで長く覚えていられます。',
+  "It's a class day. Just one short class?": '今日は授業の日。短い授業をひとつだけ？',
+  'Language': '言語', 'Lessons': '授業',
+  "Let's learn one thing today.": '今日はひとつ学ぼう。',
+  'Liberal Arts': '教養', 'Liberal Arts courses': '教養の科目',
+  'Make it official': '正式にする',
+  'Nice work today. See you tomorrow!': '今日はよくがんばりました。また明日！',
+  'Perfect! Every lamp is on.': 'パーフェクト！ ランプが全部ついた。',
+  'Play again': 'もう一度', 'Ready when you are.': 'いつでもどうぞ。',
+  'Sign now': '署名する', 'Sign your study pledge and get your student ID. 1 minute.': '学びの誓いに署名して、学生証をもらおう。1分です。',
+  'Small steps, every day.': '毎日、小さな一歩。',
+  'Start': 'はじめる', 'Start my first class': '最初の授業をはじめる', 'Suggested': 'おすすめ',
+  'Take it again': 'もう一度受ける', 'Take the test': 'テストを受ける',
+  'Tap start. Your first class begins right away.': '「はじめる」を押すと、すぐに最初の授業です。',
+  'Taught in clear English. They count as general education credits.': 'わかりやすい英語の授業。一般教養の単位になります。',
+  'Today, {0}: one class.': '今日の{0}：授業をひとつ。',
+  'Towana Academy is not an accredited university yet. Its degrees, credits and GPA are its own honest records of learning.': 'とわなアカデミーは、まだ認定を受けた大学ではありません。学位・単位・GPA は、学びの正直な記録です。',
+  'Towana is free, with no ads. If it helps your work or life,': 'とわなは無料で、広告もありません。仕事や暮らしの役に立ったら、',
+  'you can support it': '応援できます',
+  'Used for Liberal Arts classes. Language classes stay in the language you study.': '教養の授業と画面に使います。言語の学科は、学ぶ言語ですべて表示します。',
+  'Welcome to Towana! I will study with you.': 'とわなへようこそ！ いっしょに勉強します。',
+  'When will you study today?': '今日はいつ勉強する？',
+  'Morning': '朝', 'Lunch': '昼', 'Evening': '夕方', 'Night': '夜',
+  'You can study in more than one department. Each keeps its own courses and credits.': '複数の学科で学べます。科目と単位は学科ごとです。',
+  'You did it. Nice work!': 'できました。おつかれさま！',
+  'You finished a whole level. I am so proud!': 'レベルをひとつ終えました。とてもうれしい！',
+  'about {0} min': '約{0}分', 'change': '変える', 'on pace': '予定どおり', 'not measured': '測っていません',
+  'Word origin': '語源', 'Your goal': 'あなたの目標',
+  '{0} weeks left': 'あと {0} 週', '{0} left · by Sunday': 'あと {0} · 日曜まで', '{0} to catch up · late is OK': 'あと {0} · 遅れても大丈夫'
+};

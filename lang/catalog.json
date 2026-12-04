@@ -878,6 +878,35 @@
       "weeklyQuizzes": 60,
       "finalExam": 40
      }
+    },
+    {
+     "id": "stb",
+     "code": "GEN 350",
+     "title": "Variety: Great stories and big ideas",
+     "credits": 3,
+     "category": "General education (variety)",
+     "area": "Culture",
+     "level": "B2",
+     "status": "open",
+     "outcomes": [
+      "Retell a classic short story and explain its twist",
+      "Explain how Sherlock Holmes reasons",
+      "Explain key ideas from popular nonfiction books",
+      "Judge a famous study and what later studies found",
+      "Know the key words"
+     ],
+     "lessons": [
+      "The Gift of the Magi",
+      "How Sherlock Holmes thinks",
+      "The Monkey’s Paw",
+      "Fast and slow thinking",
+      "The psychology of money",
+      "The marshmallow test, revisited"
+     ],
+     "grading": {
+      "weeklyQuizzes": 60,
+      "finalExam": 40
+     }
     }
    ]
   },
@@ -1799,9 +1828,9 @@
   }
  ],
  "counts": {
-  "courses": 73,
-  "open": 59,
-  "lessons": 202
+  "courses": 74,
+  "open": 60,
+  "lessons": 208
  },
  "note": "Course names, outcomes and lesson titles only. Questions and answers are not published, so that tests stay fair."
 }
