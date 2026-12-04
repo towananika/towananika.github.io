@@ -1,6 +1,13 @@
 [
 [
 "2026-12-04",
+368,
+"呼び名を「コメント管理」にそろえました（メニュー・ページ名など）。説明は「コメント管理の説明書」。前の呼び名（コメント返信・返信の決まり・リプライなど）でも検索で見つかります",
+"Unified the name to \"Comment management\" (menus, page titles). The guide is now \"Comment management guide\". Old names (comment replies, reply rules) still match in search.",
+"명칭을 '댓글 관리'로 통일했습니다(메뉴·페이지 이름 등). 설명은 '댓글 관리 설명서'. 이전 이름(댓글 답글·답장 규칙 등)으로도 검색됩니다."
+],
+[
+"2026-12-04",
 365,
 "右上の言語ボタンを、プロフィールボタンのメニューの中に移しました。ログインしていなくても、人のアイコンから言語を変えられます",
 "Moved the language switch into the profile button menu. You can change the language from the person icon even without logging in",
