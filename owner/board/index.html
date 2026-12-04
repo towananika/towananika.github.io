@@ -162,6 +162,7 @@ button.d[aria-busy="true"]{opacity:.5;pointer-events:none}
 .help[open] summary{margin-bottom:8px}
 .guide{margin:0;padding:12px 16px 12px 2.2em;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px;line-height:1.8}
 .guide .d{vertical-align:middle;margin:0 2px}
+.ops .guide{padding:12px 16px}.ops h3{margin:12px 0 4px;font-size:15px}.ops h3:first-child{margin-top:0}.ops pre{margin:4px 0;white-space:pre-wrap;font:14px/1.8 var(--f);background:var(--panel2);border-radius:8px;padding:8px 12px}.ops .upd{color:var(--muted);font-size:13px;margin:8px 0 0}
 .today{margin:0 0 6px;font-size:15px;font-weight:700}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend b{font-weight:400}
@@ -203,6 +204,8 @@ button.d[aria-busy="true"]{opacity:.5;pointer-events:none}
       </ol>
       <div class="legend"><span><i class="d ok">✓</i><b data-t="lgOk">予約済み</b></span><span><i class="d tmp">✓</i><b data-t="lgTmp">仮チェック（オーナーが確定する）</b></span><span><i class="d"></i><b data-t="lgTodo">まだ（押すと予約済み）</b></span><span id="lgSkips"></span><span><i class="d late"></i><b data-t="lgLate">過ぎたのに予約なし</b></span><span><i class="d off"></i><b data-t="lgOff">予定なし</b></span><span><i class="d oth"></i><b data-t="lgOth">ほかの人の担当（紫の点線）</b></span></div>
     </details>
+    <details class="help ops" id="ops" hidden><summary id="opsT">SNS 運用方針（関係者のみ）</summary><div class="guide" id="opsBody"></div></details>
+    <p class="note" id="opsHint" hidden></p>
     <p class="today" id="today" hidden></p>
     <p class="note" id="note" hidden></p>
     <form class="codebox" id="codebox" hidden><span data-t="codeNeed">予約完了を押すには、ハブと同じ編集用パスワードが要ります（この端末で一度だけ）。</span><input id="code" type="password" autocomplete="current-password" placeholder="編集用パスワード"><button data-t="save">保存</button></form>
@@ -247,7 +250,8 @@ const I18N = {
     g5: '丸を<b>ダブルクリック</b>（スマホは<b>長押し</b>か2回タップ）すると「投稿しない」を理由つきで選べます。理由は字と色で分かれ、丸にマウスを乗せると理由が出ます。',
     skipHead: (d, l) => `${d} ${l}：投稿しない理由`, skipBack: 'まだに戻す（投稿する）', skipEtcAsk: '投稿しない理由を書いてください', skipMsg: (d, l, r) => `${d} ${l}：投稿しない（${r}）`,
     reasons: { plan: '企画として投稿しない', img: 'Slackにイメージがない', dup: 'ほかの投稿と重なるので見送り', etc: 'その他' }, rmark: { plan: '休', img: '画', dup: '見', etc: '他' },
-    tip: { 'nacha|IG 動画': '21:00 に投稿（20:00 から変更）。アップロードは プロフィール → ☰ → インサイト → おすすめの方法（模範事例）→ リーチ → 右上のカメラ → 動画を選ぶ → シェア。Edits の「リンク」でリールやプロフィールへのリンクを入れ、nacha_project をタグ付けする' },
+    tip: {},
+    opsT: 'SNS 運用方針（関係者のみ）', opsHint: '運用方針は関係者だけが見られます。<a href="/remitech/">リミテクハブ</a>に関係者でログインすると、ここに出ます。', opsUpd: '更新',
     words: [], owners: {} },
   ko: { title: '게시 예약 보드', proj: '프로젝트', month: '월', all: '전체', help: '설명', save: '저장', ch: 'SNS・시간', today: '오늘', late: '예약되지 않았습니다(지난 날)', jump: '오늘로', lgLate: '지났는데 예약 없음', skipMark: '휴',
     g1: '<b>세로</b>는 프로젝트와 SNS, <b>가로</b>는 날짜입니다. 파란 열이 오늘입니다. 주황색 동그라미는 지났는데 아직 예약 표시가 없는 날입니다.',
@@ -268,10 +272,11 @@ const I18N = {
     g5: '동그라미를 <b>더블클릭</b>(휴대폰은 <b>길게 누르기</b>나 두 번 탭)하면 「게시 안 함」을 이유와 함께 고를 수 있습니다. 이유는 글자와 색으로 나뉘고, 동그라미에 마우스를 올리면 이유가 나옵니다.',
     skipHead: (d, l) => `${d} ${l}: 게시 안 하는 이유`, skipBack: '아직으로 되돌리기(게시함)', skipEtcAsk: '게시 안 하는 이유를 적어 주세요', skipMsg: (d, l, r) => `${d} ${l}: 게시 안 함(${r})`,
     reasons: { plan: '기획상 게시 안 함', img: 'Slack에 이미지가 없음', dup: '다른 게시물과 겹쳐서 보류', etc: '기타' }, rmark: { plan: '휴', img: '이', dup: '보', etc: '기' },
-    tip: { 'nacha|IG 동영상': '21:00에 게시(20:00에서 변경). 업로드 경로: 프로필 → ☰ → 인사이트 → 모범 사례 → 도달 → 오른쪽 위 카메라 → 영상 선택 → 공유. Edits의 「링크」에서 릴스나 프로필 링크를 넣고 nacha_project를 태그하기' },
+    tip: {},
     // 行の名前（book_rows.json は日本語）を韓国語に置きかえる
     words: [['IG ストーリー', 'IG 스토리'], ['ストーリー', '스토리'], ['フィード', '피드'], ['動画', '동영상'], ['スレッド', '스레드'], ['投稿予約', '게시 예약'], ['投稿', '게시'], ['長文', '장문'], ['ことば', '한마디'], ['返信', '답글']],
-    owners: { 'ウニョン': '은영' } },
+    owners: { 'ウニョン': '은영' },
+    opsT: 'SNS 운영 방침(관계자 전용)', opsHint: '운영 방침은 관계자만 볼 수 있습니다. <a href="/remitech/">리미테크 허브</a>에 관계자로 로그인하면 여기에 나옵니다.', opsUpd: '업데이트' },
 };
 let lang = (() => { try { const v = localStorage.getItem('board-lang'); if (v === 'ja' || v === 'ko') return v; } catch {} return /^ko/i.test(navigator.language || '') ? 'ko' : 'ja'; })();
 const T = () => I18N[lang];
@@ -285,6 +290,7 @@ function applyLang() {
   $('code').placeholder = T().codePh;
   $('lgSkips').innerHTML = REASONS.map((id) => `<span><i class="d skip r-${id}">${T().rmark[id]}</i><b>${T().st.skip}：${esc(T().reasons[id])}</b></span>`).join('');
   document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  drawOps();
 }
 const BOOK = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/book'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/book'; } })();
 const ORDER = ['hiyoko', 'nacha', 'reel', 'yuyu', 'ret'];
@@ -343,7 +349,8 @@ const OWNER_UID = '3wzoIaBNjLf9x0BW3HRUcqOHCAG2';
 const isOwner = () => { try { return !!window.triUid && window.triUid() === OWNER_UID; } catch { return false; } };
 const fixed = (ch, r, date) => { const v = memos['ok|' + slotKeyOf(ch, r, date)]; return typeof v === 'string' && v.startsWith('owner'); };
 const reasonText = (rs) => rs.id === 'etc' && rs.text ? rs.text : T().reasons[rs.id];
-// 行の手順メモ（見出しにマウスを乗せると出る）。NACHA の IG 動画は 21:00（20:00 から変更）（2026-12-01 チームの Slack #nacha-official）
+// 行の手順メモ（見出しにマウスを乗せると出る）とSNS運用方針は内部資料なので、このファイルには書かない。
+// ハブにログインした関係者（member）にだけ、サーバーの /internal/sns-ops（KV in:sns-ops）から渡す（2026-12-04 remitech指定）
 // 投稿時間を変えた行：変える前の日は、前の時刻の印を読む（過去の印が「まだ」に見えないように）（2026-12-01）
 const OLD_TIME = { 'nacha|IG 動画': { before: '2026-12-01', time: '20:10' }, 'reel|IG ストーリー': { before: '2026-12-01', time: '17:00' } };
 const timeOn = (ch, r, date) => { const o = OLD_TIME[ch + '|' + r.label]; return o && date < o.before ? o.time : r.time; };
@@ -608,7 +615,33 @@ document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('cli
 $('jump').addEventListener('click', () => { const m = localDate(new Date()).slice(0, 7); if ($('month').value !== m) $('month').value = m; render(true); });
 // 説明と凡例はふだん閉じたまま（「説明」を押したときだけ）（2026-12-01 remitech指定）
 applyLang();
+// SNS 運用方針と行の手順メモ（内部資料）：ハブのログイン（localStorage 'remitech-auth'）で関係者だけがサーバーから読む（2026-12-04 remitech指定）
+// 中身の形：{ updated, notion?, ja: { title, sections: [{ h, body, note? }], tips: { 'nacha|IG 動画': '…' } }, ko: { 同じ形 } }
+var opsDoc = null, opsState = '';
+function hubToken() { try { const v = JSON.parse(localStorage.getItem('remitech-auth') || 'null'); return v && v.token && v.exp > Date.now() ? v.token : ''; } catch { return ''; } }
+function drawOps() {
+  const box = $('ops'), hint = $('opsHint'); if (!box || !hint) return;
+  const d = opsDoc && (opsDoc[lang] || opsDoc.ja);
+  box.hidden = !d; hint.hidden = !!d || opsState !== 'need';
+  hint.innerHTML = T().opsHint;
+  if (!d) return;
+  $('opsT').textContent = d.title || T().opsT;
+  $('opsBody').innerHTML = (d.sections || []).map((x) => `<h3>${esc(x.h)}</h3>${x.body ? `<pre>${esc(x.body)}</pre>` : ''}${x.note ? `<p>${esc(x.note)}</p>` : ''}`).join('')
+    + (opsDoc.notion ? `<p><a href="${esc(opsDoc.notion)}" target="_blank" rel="noopener">Notion</a></p>` : '')
+    + (opsDoc.updated ? `<p class="upd">${T().opsUpd} ${esc(opsDoc.updated)}</p>` : '');
+  for (const k of Object.keys(I18N)) I18N[k].tip = (opsDoc[k] || opsDoc.ja || {}).tips || {};
+}
+async function loadOps() {
+  const tk = hubToken(); if (!tk) { opsState = 'need'; return drawOps(); }
+  try {
+    const r = await fetch(BOOK.replace(/\/book$/, '/internal/sns-ops'), { cache: 'no-store', headers: { Authorization: 'Bearer ' + tk } });
+    if (r.ok) { opsDoc = await r.json(); opsState = 'ok'; } else opsState = r.status === 404 ? '' : 'need';
+  } catch { opsState = ''; }
+  drawOps(); if (opsDoc && chans.length) render();
+}
+
 load();
+loadOps();
 </script>
 </body>
 </html>
