@@ -85,3 +85,17 @@
 .hk-go{position:absolute;right:12px;bottom:10px;font-weight:800;color:var(--hy-beak,#F09000)}
 .hk-card-warn{border-left:5px solid var(--bad)}.hk-card-good{border-left:5px solid var(--good)}
 .hk-t:not(:has(tr > :nth-child(4))){min-width:0}
+/* 2026-12-04 改行：日本語は文節で折り返す（対応ブラウザ）。行末の1文字だけ残りを減らす */
+html[lang="ja"] .hk{word-break:auto-phrase;line-break:strict}
+.hk p,.hk li,.hk td,.hk-h,.hk-hero-t{text-wrap:pretty}
+.hk td,.hk li{overflow-wrap:anywhere}
+/* 広い表（4列以上）はスマホで1行＝1枚のカード */
+@media (max-width:640px){
+  .hk-t-wide,.hk-t-wide tbody,.hk-t-wide tr,.hk-t-wide td{display:block;width:auto!important;min-width:0!important;max-width:100%}
+  .hk-t-wide thead{display:none}
+  .hk-t-wide tr{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 10px;background:var(--card)}
+  .hk-t-wide td{border:0!important;padding:3px 0!important;text-align:left!important;white-space:normal!important}
+  .hk-t-wide td:first-child{font-weight:800;font-size:1rem;padding-bottom:6px!important}
+  .hk-t-wide td[data-l]:not(:first-child)::before{content:attr(data-l);display:block;font-size:.72rem;color:var(--muted);font-weight:700}
+  .hk-tw:has(.hk-t-wide){overflow:visible;border:0}
+}
