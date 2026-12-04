@@ -16,7 +16,7 @@
 // AI用の確認番号: /ai/issue /ai/read /ai/status /ai/revoke /ai/unlink /ai/forget（くわしくは ai-code.js、2026-11-13）
 //   GET /ai/read?code=1234&ai=名前 は URL を開くだけの AI 用（2026-11-17）
 // YUYU 管理資料: /yuyu/doc /yuyu/put /yuyu/mark（ログイン＋オーナーだけ。くわしくは yuyu.js、2026-11-30）
-// HIYOKO 社内資料: /hiyoko/doc /hiyoko/list /hiyoko/member /hiyoko/put（ログイン＋許可リスト。くわしくは hiyoko.js、2026-11-20）
+// HIYOKO 社内資料: /hiyoko/doc /hiyoko/list /hiyoko/member /hiyoko/put /hiyoko/pause（会員管理 2026-12-04）（ログイン＋許可リスト。くわしくは hiyoko.js、2026-11-20）
 //   X の数字（CSVを管理ページで取り込み）: /hiyoko/x_put /x_data（hiyoko-x.js、2026-12-04）
 //   みんなの作品（ファンの画像、承認制）: /hiyoko/ug_post /ug_list /ug_mine /ug_admin /ug_set（hiyoko-ug.js、2026-12-04）
 //   コメント管理: /hiyoko/cm_list /cm_set /cm_redraft /cm_run（10分ごと cron。hiyoko-cm.js、2026-11-30）
@@ -198,7 +198,7 @@ async function yuyu(action, request, env, origin) {
 
 // HIYOKO 社内資料。札で本人を確かめ、関係者（メール）かオーナーにだけ渡す。判定は hiyoko.js
 // レポート掲示板（2026-11-25）：読むのはログインなしでよい。AI は Origin なし（curl など）で X-Hiyoko-Key を使う。
-const HIYOKO_ACTIONS = ["doc", "list", "member", "put", "me", "join", "reports", "report", "rput", "rdel", "invite", "ai_off", "admin", "mine", "img", "ig_token", "ig_status", "ig_run", "ig_off", "ig_data", "cm_list", "cm_set", "cm_redraft", "cm_run", "cm_test", "cm_opts", "x_put", "x_data", "ug_post", "ug_list", "ug_mine", "ug_admin", "ug_set"];
+const HIYOKO_ACTIONS = ["doc", "list", "member", "put", "me", "join", "reports", "report", "rput", "rdel", "invite", "ai_off", "admin", "mine", "img", "ig_token", "ig_status", "ig_run", "ig_off", "ig_data", "cm_list", "cm_set", "cm_redraft", "cm_run", "cm_test", "cm_opts", "x_put", "x_data", "ug_post", "ug_list", "ug_mine", "ug_admin", "ug_set", "pause", "share_get", "share_set"];
 const HIYOKO_OPEN = ["me", "join", "reports", "report", "rput", "rdel", "mine", "img", "ug_list"];
 async function hiyoko(action, request, env, origin) {
   if (!HIYOKO_ACTIONS.includes(action)) return json({ error: "bad" }, 400, origin);
