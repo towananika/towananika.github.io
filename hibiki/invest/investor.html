@@ -85,6 +85,7 @@
   details.why { margin-top:10px; } details.why summary { cursor:pointer; font-size:13px; font-weight:700; color:var(--wood); }
   .hero details.why summary, .hero details.why p, .hero details.why a { color:#fff; } .hero details.why p { opacity:.92; }
   details.why p { font-size:13px; margin:6px 0 0; }
+  .plan { display:grid; gap:6px; } .plan div { background:var(--bg); border-radius:10px; padding:8px 10px; display:grid; } .plan b { font-size:14px; } .plan span { font-size:13px; } .plan small { font-size:12px; color:var(--muted); }
   .meter { display:grid; gap:6px; margin-top:8px; }
   .meter div { background:var(--bg); border-radius:10px; padding:8px 10px; display:grid; grid-template-columns:1fr auto; gap:2px 8px; align-items:baseline; }
   .meter span { font-size:14px; font-weight:700; } .meter b { font-size:18px; color:var(--blue); text-align:right; } .meter b small { font-size:12px; color:var(--muted); font-weight:600; }
@@ -141,17 +142,27 @@
     bar("自分のお金をかけている？", pa[2], ["お金はかけていない", "言うだけ・一部だけ", "自分のお金で売り買いしている"][p.k] + "：" + p.kWhy) + '</div>' +
     '<p class="note">10＝はっきりそう、5＝半分くらい、0＝ない。3つの平均が重み。</p></div>';
   h += '<div class="card"><h2>いま（2026年）</h2><p style="margin:0;font-size:14px">' + p.now + '</p><p class="src2">根拠：' + src(p.nowSrc) + '</p></div>';
+  if (p.plan) {
+    h += '<div class="card"><h2>政策と、追い風とされた先</h2><div class="plan">' + p.plan.map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span><small>追い風とされた先：' + x[2] + '</small></div>'; }).join('') + '</div><p class="note">' + p.planNote + '</p></div>';
+    try {
+      var memo = localStorage.getItem("hibiki-trump-memo-v1"), al = JSON.parse(localStorage.getItem("hibiki-trump-alloc-v1") || "null"), mine = "";
+      if (al && typeof al.btc === "number") mine += '<p style="margin:0 0 6px;font-size:14px">配分：BTC ' + al.btc + '%・資源 ' + al.energy + '%・内需 ' + al.ind + '%・防衛 ' + al.defense + '%</p>';
+      if (memo) mine += '<p style="margin:0;font-size:14px;white-space:pre-wrap"></p>';
+      if (mine) { h += '<div class="card" id="mine"><h2>前のページで残したもの</h2>' + mine + '</div>'; }
+    } catch (e) { memo = null; }
+  }
   if (p.fund) h += '<div class="card"><h2>ファンドの長い成績</h2><div class="fund"><b>' + p.fund.ret + '</b><span>くらべる相手：' + p.fund.bench + '</span><small>' + p.fund.what + '・' + p.fund.period + '・判定：' + (p.fund.score === 1 ? "上回る" : p.fund.score === 0.5 ? "同じくらい" : "下回る") + '</small><small>根拠：' + src(p.fund.src) + '</small></div></div>';
   if (p.calls && p.calls.length) {
     var c = "";
     p.calls.forEach(function (x) {
       var k = x.res === "✓" ? "y" : x.res === "✗" ? "n" : x.res === "△" ? "m" : "u";
-      c += '<div class="call"><i class="' + k + '">' + (x.res === "未定" ? "？" : x.res) + '</i><b>' + x.date + '・' + x.kind + '：' + x.call + '</b><small>→ ' + x.out + (x.own ? '（自分の持ち株の宣伝なので半分に数える）' : '') + '</small><small>根拠：' + src(x.src) + '</small></div>';
+      c += '<div class="call"><i class="' + k + '">' + (x.res === "未定" ? "？" : x.res) + '</i><b>' + x.date + '・' + x.kind + '：' + x.call + '</b><small>→ ' + x.out + (x.own ? '（' + (x.ownWhy || '自分の持ち株の宣伝なので半分に数える') + '）' : '') + '</small><small>根拠：' + src(x.src) + '</small></div>';
     });
     h += '<div class="card"><h2>過去の予想と大きな売買</h2>' + c + '</div>';
   }
   if (p.note) h += '<p class="note">' + p.note + '</p>';
   out.innerHTML = h;
+  if (memo && document.querySelector("#mine p:last-child")) document.querySelector("#mine p:last-child").textContent = memo;
 })();
 </script>
 </body>
