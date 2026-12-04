@@ -60,6 +60,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 /* 表はページの左端から（中央寄せの幅にしない）（2026-12-01 remitech指定） */
 main.wrap,header .wrap,footer .wrap{max-width:none}
 .out:empty{display:none}
+/* 押したあとの「予約完了」などは、下に少し出て消える小さな通知だけにする（2026-12-04 remitech：ずっと出ている必要はない） */
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,8px);background:var(--text);color:var(--bg);font-size:13px;padding:8px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 .crumb{font-size:14px;margin:0 0 4px}
 .tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 12px}
 .tools select{font:15px var(--f);color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
@@ -176,6 +179,7 @@ button.d[aria-busy="true"]{opacity:.5;pointer-events:none}
     <p class="note" id="note" hidden></p>
     <form class="codebox" id="codebox" hidden><span data-t="codeNeed">予約完了を押すには、ハブと同じ編集用パスワードが要ります（この端末で一度だけ）。</span><input id="code" type="password" autocomplete="current-password" placeholder="編集用パスワード"><button data-t="save">保存</button></form>
     <p class="out" id="out" aria-live="polite"></p>
+    <p class="toast" id="toast" role="status" aria-live="polite"></p>
     <div class="board" id="board"><table id="tbl"></table></div>
   </div>
 </main>
@@ -203,12 +207,12 @@ const I18N = {
     codeNeed: '予約完了を押すには、ハブと同じ編集用パスワードが要ります（この端末で一度だけ）。', codePh: '編集用パスワード',
     lgOk: '予約済み', lgTodo: 'まだ（押すと予約済み）', lgSkip: '投稿しない', lgOff: '予定なし', lgOth: 'ほかの人の担当（紫の点線）',
     st: { ok: '予約済み', todo: 'まだ', skip: '投稿しない', off: '予定なし' }, toDone: '予約完了にする', toTodo: 'まだに戻す', booked: '予約済み', owner: '担当',
-    assignOn: (n) => `担当モード：押した枠を${n}の担当にします（もう一度押すと外れます）。ボタンをもう一度押すと予約チェックに戻ります。`, assignDone: (d, l, n, on) => `${d} ${l} を${on ? n + 'の担当にしました' : '担当から外しました'}（ハブにも入りました）。`, toAssign: (n) => `${n}の担当にする`, toUnassign: '担当から外す',
+    assignOn: (n) => `担当モード：押した枠を${n}の担当にします（もう一度押すと外れます）。ボタンをもう一度押すと予約チェックに戻ります。`, assignDone: (d, l, n, on) => `${d} ${l}：${on ? n + 'の担当' : '担当から外しました'}`, toAssign: (n) => `${n}の担当にする`, toUnassign: '担当から外す',
     ym: (y, m) => `${y}年${m}月`, wd: ['日', '月', '火', '水', '木', '金', '土'],
     hubFail: 'リミテクハブの予約の記録を読みこめませんでした。少し待ってから開きなおしてください。',
     askCode: '編集用パスワードを入れると、そのまま予約完了にします。', saving: '保存しています…',
     badCode: '編集用パスワードが違います。入れなおしてください。', many: '試行回数が多すぎます。1時間ほど待ってからもう一度。', net: 'サーバーにつながりませんでした。少し待ってからもう一度押してください。',
-    doneMsg: (d, l, on) => `${d} ${l} を${on ? '予約完了にしました' : 'まだに戻しました'}（ハブにも入りました）。`,
+    doneMsg: (d, l, on) => `${d} ${l}：${on ? '予約完了 ✓' : 'まだに戻しました'}`,
     tip: { 'nacha|IG 動画': '21:00 に投稿（20:00 から変更）。アップロードは プロフィール → ☰ → インサイト → おすすめの方法（模範事例）→ リーチ → 右上のカメラ → 動画を選ぶ → シェア。Edits の「リンク」でリールやプロフィールへのリンクを入れ、nacha_project をタグ付けする' },
     words: [], owners: {} },
   ko: { title: '게시 예약 보드', proj: '프로젝트', month: '월', all: '전체', help: '설명', save: '저장', ch: 'SNS・시간', today: '오늘', late: '예약되지 않았습니다(지난 날)', jump: '오늘로', lgLate: '지났는데 예약 없음', skipMark: '휴',
@@ -219,12 +223,12 @@ const I18N = {
     codeNeed: '예약 완료를 누르려면 허브와 같은 편집용 비밀번호가 필요합니다(이 기기에서 한 번만).', codePh: '편집용 비밀번호',
     lgOk: '예약 완료', lgTodo: '아직(누르면 예약 완료)', lgSkip: '게시 안 함', lgOff: '예정 없음', lgOth: '다른 사람 담당(보라색 점선)',
     st: { ok: '예약 완료', todo: '아직', skip: '게시 안 함', off: '예정 없음' }, toDone: '예약 완료로 하기', toTodo: '아직으로 되돌리기', booked: '예약 완료', owner: '담당',
-    assignOn: (n) => `담당 모드: 누른 칸을 ${n} 담당으로 합니다(한 번 더 누르면 해제). 버튼을 다시 누르면 예약 체크로 돌아갑니다.`, assignDone: (d, l, n, on) => `${d} ${l} 을(를) ${on ? n + ' 담당으로 했습니다' : '담당에서 뺐습니다'}(허브에도 반영됨).`, toAssign: (n) => `${n} 담당으로 하기`, toUnassign: '담당에서 빼기',
+    assignOn: (n) => `담당 모드: 누른 칸을 ${n} 담당으로 합니다(한 번 더 누르면 해제). 버튼을 다시 누르면 예약 체크로 돌아갑니다.`, assignDone: (d, l, n, on) => `${d} ${l}: ${on ? n + ' 담당' : '담당에서 뺌'}`, toAssign: (n) => `${n} 담당으로 하기`, toUnassign: '담당에서 빼기',
     ym: (y, m) => `${y}년 ${m}월`, wd: ['일', '월', '화', '수', '목', '금', '토'],
     hubFail: '리미테크 허브의 예약 기록을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.',
     askCode: '편집용 비밀번호를 입력하면 바로 예약 완료로 합니다.', saving: '저장 중…',
     badCode: '편집용 비밀번호가 다릅니다. 다시 입력해 주세요.', many: '시도 횟수가 너무 많습니다. 1시간쯤 뒤에 다시 해 주세요.', net: '서버에 연결하지 못했습니다. 잠시 후 다시 눌러 주세요.',
-    doneMsg: (d, l, on) => `${d} ${l} 을(를) ${on ? '예약 완료로 했습니다' : '아직으로 되돌렸습니다'}(허브에도 반영됨).`,
+    doneMsg: (d, l, on) => `${d} ${l}: ${on ? '예약 완료 ✓' : '아직으로 되돌림'}`,
     tip: { 'nacha|IG 동영상': '21:00에 게시(20:00에서 변경). 업로드 경로: 프로필 → ☰ → 인사이트 → 모범 사례 → 도달 → 오른쪽 위 카메라 → 영상 선택 → 공유. Edits의 「링크」에서 릴스나 프로필 링크를 넣고 nacha_project를 태그하기' },
     // 行の名前（book_rows.json は日本語）を韓国語に置きかえる
     words: [['IG ストーリー', 'IG 스토리'], ['ストーリー', '스토리'], ['フィード', '피드'], ['動画', '동영상'], ['スレッド', '스레드'], ['投稿予約', '게시 예약'], ['投稿', '게시'], ['長文', '장문'], ['ことば', '한마디'], ['返信', '답글']],
@@ -351,6 +355,9 @@ $('proj').addEventListener('change', () => render(false));
 const teamCode = () => { try { return localStorage.getItem('remitech-team-code') || ''; } catch { return ''; } };
 const setTeamCode = (v) => { try { if (v) localStorage.setItem('remitech-team-code', v); else localStorage.removeItem('remitech-team-code'); } catch {} };
 const say = (t) => { $('out').textContent = t; };
+// うまくいったときは、残る文ではなく2秒ほどで消える通知にする
+let toastTimer = 0;
+const toast = (t) => { say(''); const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200); };
 let pending = null;  // パスワードを入れたら続けて押す枠
 async function toggle(btn) {
   const ch = btn.dataset.ch, date = btn.dataset.date, r = rowsOf(ch)[+btn.dataset.row];
@@ -377,7 +384,7 @@ async function toggle(btn) {
     say(err === 'code' ? T().badCode : err === 'many' ? T().many : T().net);
     return;
   }
-  say(T().doneMsg(`${+date.slice(5, 7)}/${+date.slice(8)}`, tw(r.label), on));
+  toast(T().doneMsg(`${+date.slice(5, 7)}/${+date.slice(8)}`, tw(r.label), on));
 }
 $('tbl').addEventListener('click', (e) => { const b = e.target.closest('button.d'); if (b) (assign ? setOwner : toggle)(b); });
 // 担当の付け外し：その枠の memos「own|枠の鍵」に名前を書く（外すときは、行の決まりで担当なら '-'、そうでなければ空）
@@ -400,7 +407,7 @@ async function setOwner(btn) {
     say(err === 'code' ? T().badCode : err === 'many' ? T().many : T().net);
     return;
   }
-  say(T().assignDone(`${+date.slice(5, 7)}/${+date.slice(8)}`, tw(r.label), tOwner(ASSIGNEE), on));
+  toast(T().assignDone(`${+date.slice(5, 7)}/${+date.slice(8)}`, tw(r.label), tOwner(ASSIGNEE), on));
 }
 // 「担当 ウニョン」ボタン：オンの間は丸を押すと担当の付け外し。もう一度押すとオフ（ふつうの予約チェック）
 function setAssign(v) {
