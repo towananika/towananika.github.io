@@ -431,7 +431,7 @@
       ] }
     ] },
     { id: 'S2', title: '1年 春学期', titleT: 'Freshman · Spring', cefr: 'A2', life: 'アメリカに行っても、日常の会話で困らない', lifeT: 'get by in everyday conversation in America', can: '仕事やお金の身近な話で、よく使う表現がわかる', canT: 'understand common phrases about work and money', subjects: [
-      { id: 'a2v', title: '基礎語彙 II（仕事とお金）', titleT: 'Core vocabulary II (work and money)', credits: 3, cat: 'req', units: [
+      { id: 'a2v', title: '基礎語彙 II（仕事とお金）', titleT: 'Core vocabulary II (work and money)', credits: 3, cat: 'req', goals: [['Use basic words for work', ['work']], ['Talk about numbers, prices and money', ['money']]], units: [
         { id: 'work', title: '仕事の基本', titleT: 'Work basics', icon: '💼', kind: 'vocab',
           words: [
             ['deadline', '締め切り', 3, '⏰', 'the last time you can finish something'], ['schedule', '予定', 2, '📅', 'a plan of when things will happen'],
@@ -459,7 +459,7 @@
             { s: 'We must stay within the budget.', m: '予算内に収めなければならない。', blank: 'within', opts: ['within', 'among', 'between', 'beside'], star: 2 }
           ] }
       ] },
-      { id: 'a2s', title: 'つづり II', titleT: 'Spelling II', credits: 3, cat: 'maj', units: [
+      { id: 'a2s', title: 'つづり II', titleT: 'Spelling II', credits: 3, cat: 'maj', goals: [['Spell tricky everyday words correctly', ['sp1']]], units: [
         { id: 'sp1', title: 'よく間違えるつづり 1', titleT: 'Tricky spellings 1', icon: '📝', kind: 'spell',
           words: [
             ['receive', '受け取る', 3, 'recieve', 'receve', 'recive'], ['necessary', '必要な', 3, 'neccessary', 'necesary', 'neccesary'],
@@ -502,7 +502,7 @@
             ['Her English is worse than she thinks? No, it’s better!', 'Her English is badder than she thinks? No, it’s better!', 'worse', 2, ['worse', 'badder', 'worst']]
           ] }
       ] },
-      { id: 'a2st', title: 'ストーリー II（ミナ、体をこわす）', titleT: 'Story II: Mina gets sick', credits: 3, cat: 'req', units: [
+      { id: 'a2st', title: 'ストーリー II（ミナ、体をこわす）', titleT: 'Story II: Mina gets sick', credits: 3, cat: 'req', goals: [['Explain how you feel when you are sick', ['ep4'], ['c']], ['Talk with a doctor at a clinic', ['ep5'], ['c']], ['Get medicine at a pharmacy', ['ep6'], ['c']], ['Know the key words', ['ep4', 'ep5', 'ep6'], ['w']]], units: [
         { id: 'ep4', title: '4話 熱が出た', titleT: 'Episode 4: Feeling sick', icon: '🤒', kind: 'story',
           lines: [
             ['J', 'Good morning, Mina. How are you feeling?'],
@@ -554,7 +554,7 @@
             { q: 'Who calls Mina at the end?', a: 'Her new boss', bad: ['Jake', 'The doctor', 'Her mother'], star: 2 }
           ] }
       ] },
-      { id: 'a2life', title: '生活英語（体・病院・薬局）', titleT: 'Everyday English: body, clinic, pharmacy', credits: 3, cat: 'gen', area: 'culture', units: [
+      { id: 'a2life', title: '生活英語（体・病院・薬局）', titleT: 'Everyday English: body, clinic, pharmacy', credits: 3, cat: 'gen', goals: [['Name parts of the body and say what hurts', ['body']], ['Use English at a clinic and pharmacy', ['clinic']]], area: 'culture', units: [
         { id: 'body', title: '体', titleT: 'The body', icon: '🖐️', kind: 'vocab',
           words: [
             ['eye', '目', 3, '👁️', 'the part of your body you see with'], ['ear', '耳', 3, '👂', 'the part of your body you hear with'],
@@ -655,7 +655,7 @@
       ] }
     ] },
     { id: 'S3', title: '2年 秋学期', titleT: 'Sophomore · Fall', cefr: 'B1', life: '英語の国で暮らせる（仕事はまだ少し大変）', lifeT: 'live in an English-speaking country (work is still a bit hard)', can: '仕事のメールや会議、市場の話の要点がわかる', canT: 'get the main points of work emails, meetings and market talk', subjects: [
-      { id: 'b1v', title: 'ビジネス英語', titleT: 'Business English', credits: 3, cat: 'req', units: [
+      { id: 'b1v', title: 'ビジネス英語', titleT: 'Business English', credits: 3, cat: 'req', goals: [['Use the language of meetings and email', ['mail']], ['Talk about stocks and markets', ['market']]], units: [
         { id: 'mail', title: '会議とメール', titleT: 'Meetings and email', icon: '✉️', kind: 'vocab',
           words: [
             ['agenda', '議題', 2, '📝', 'a list of things to talk about in a meeting'], ['proposal', '提案', 3, '💡', 'an idea or plan that you offer to others'],
@@ -683,7 +683,7 @@
             { s: 'Investors are worried about higher interest rates.', m: '投資家は金利の上昇を心配している。', blank: 'worried', opts: ['worried', 'worry', 'worrying', 'worries'], star: 2 }
           ] }
       ] },
-      { id: 'b1r', title: '語根 I（英語の漢字）', titleT: 'Roots I', credits: 3, cat: 'maj', units: [
+      { id: 'b1r', title: '語根 I（英語の漢字）', titleT: 'Roots I', credits: 3, cat: 'maj', goals: [['Use common prefixes to guess meanings', ['rt1']], ['Recognize core Latin roots in new words', ['rt2']]], units: [
         { id: 'rt1', title: '前につく部品', titleT: 'Prefixes', icon: 're', kind: 'roots',
           list: [
             ['re-', 'もう一度・戻る', 'return', 3, 'again; back'], ['pre-', '前に', 'preview', 3, 'before'], ['in- / im-', '中へ・〜でない', 'import', 3, 'in; not'],
@@ -697,7 +697,7 @@
             ['cred', '信じる', 'credit', 3, 'believe'], ['val', '価値・強い', 'value', 3, 'worth; strong'], ['vest', '着せる', 'invest', 2, 'clothe'], ['pos', '置く', 'deposit', 2, 'put']
           ] }
       ] },
-      { id: 'b1s', title: 'つづり III', titleT: 'Spelling III', credits: 3, cat: 'maj', units: [
+      { id: 'b1s', title: 'つづり III', titleT: 'Spelling III', credits: 3, cat: 'maj', goals: [['Spell tricky intermediate words correctly', ['sp2']]], units: [
         { id: 'sp2', title: 'よく間違えるつづり 2', titleT: 'Tricky spellings 2', icon: '🖊️', kind: 'spell',
           words: [
             ['accommodate', '対応する', 3, 'accomodate', 'acommodate', 'accommadate'], ['recommend', 'すすめる', 3, 'reccomend', 'recomend', 'reccommend'],
@@ -737,7 +737,7 @@
             ['The package was delivered this morning.', 'The package delivered this morning.', 'was', 2, ['was', 'is', 'has']]
           ] }
       ] },
-      { id: 'b1ge', title: 'Core Reading II（社会と考え）', titleT: 'Core Reading II: Society and ideas', credits: 3, cat: 'gen', area: 'society', core: true, units: [
+      { id: 'b1ge', title: 'Core Reading II（社会と考え）', titleT: 'Core Reading II: Society and ideas', credits: 3, cat: 'gen', goals: [['Explain American tipping customs', ['ge1'], ['c']], ['Explain how sleep affects memory', ['ge2'], ['c']], ['Discuss the pros and cons of working from home', ['ge3'], ['c']], ['Know the key words', ['ge1', 'ge2', 'ge3'], ['w']]], area: 'society', core: true, units: [
         { id: 'ge1', title: '文化：アメリカのチップ', titleT: 'Culture: tipping in America', icon: '🍽️', kind: 'read',
           text: 'In the United States, people usually leave a tip when they eat at a restaurant. A tip is extra money for the server, often 15 to 20 percent of the bill. Many servers earn a low hourly wage, so tips are an important part of their income. Tipping is also common for taxi drivers and hair stylists. However, you do not usually tip at a fast-food restaurant, where you order at the counter. Visitors from countries without tipping often find this custom confusing at first.',
           gloss: [
@@ -855,7 +855,7 @@
       ] }
     ] },
     { id: 'S4', title: '2年 春学期', titleT: 'Sophomore · Spring', cefr: 'B2', goal: true, life: '英語で働ける', lifeT: 'work in English', can: '経済ニュースや投資の話を、細かいところまで理解できる', canT: 'understand economic news and investing talk in detail', subjects: [
-      { id: 'b2v', title: '金融英語', titleT: 'Financial English', credits: 3, cat: 'maj', units: [
+      { id: 'b2v', title: '金融英語', titleT: 'Financial English', credits: 3, cat: 'maj', goals: [['Explain how investing works', ['invest']], ['Understand words used in economic news', ['news']], ['Read the key numbers in an earnings report', ['earn']]], units: [
         { id: 'invest', title: '投資の考え方', titleT: 'How investing works', icon: '🌱', kind: 'vocab',
           words: [
             ['risk', 'リスク', 3, '⚠️', 'the chance that something bad will happen'], ['return', 'リターン', 3, '💹', 'the money you get back from an investment'],
@@ -896,7 +896,7 @@
             { s: 'Bond yields rose after the announcement.', m: '発表のあと債券の利回りが上がった。', blank: 'yields', opts: ['yields', 'fields', 'shields', 'wields'], star: 2 }
           ] }
       ] },
-      { id: 'b2b', title: 'ビジネス交渉', titleT: 'Business negotiation', credits: 3, cat: 'req', hard: true, units: [
+      { id: 'b2b', title: 'ビジネス交渉', titleT: 'Business negotiation', credits: 3, cat: 'req', goals: [['Use the language of deals and contracts', ['deal']], ['Use natural word partners in business English', ['colloc']]], hard: true, units: [
         { id: 'deal', title: '交渉と契約', titleT: 'Deals and contracts', icon: '🤝', kind: 'vocab',
           words: [
             ['negotiate', '交渉する', 3, '🤝', 'to talk with others to reach an agreement'], ['contract', '契約', 3, '📜', 'a written legal agreement'],
@@ -924,7 +924,7 @@
             { s: 'Can you keep track of our expenses?', m: '経費を把握しておいてくれる？', blank: 'track', opts: ['track', 'trace', 'trick', 'truck'], star: 2 }
           ] }
       ] },
-      { id: 'b2r', title: '語根 II（英語の漢字）', titleT: 'Roots II', credits: 3, cat: 'maj', units: [
+      { id: 'b2r', title: '語根 II（英語の漢字）', titleT: 'Roots II', credits: 3, cat: 'maj', goals: [['Use word endings to know the part of speech', ['rt3']], ['Take money words apart into their roots', ['rt4']]], units: [
         { id: 'rt3', title: 'うしろの部品', titleT: 'Endings', icon: '-tion', kind: 'roots',
           list: [
             ['-tion', '〜すること', 'inflation', 3, 'the act of'], ['-ment', '〜すること・もの', 'payment', 3, 'the result of'], ['-er / -or', '〜する人', 'investor', 3, 'a person who'],
@@ -945,7 +945,7 @@
             ['interest', ['inter', 'est'], 'あいだ＋ある', '利子', 3, 'between + be', 'money paid for using money']
           ] }
       ] },
-      { id: 'b2s', title: 'つづり IV', titleT: 'Spelling IV', credits: 3, cat: 'maj', units: [
+      { id: 'b2s', title: 'つづり IV', titleT: 'Spelling IV', credits: 3, cat: 'maj', goals: [['Spell money and business words correctly', ['sp3']]], units: [
         { id: 'sp3', title: 'お金のつづり', titleT: 'Money spelling', icon: '🪙', kind: 'spell',
           words: [
             ['financial', '金融の', 3, 'finantial', 'financal', 'finacial'], ['interest', '利子', 3, 'intrest', 'interst', 'intrerest'],
@@ -955,7 +955,7 @@
             ['currency', '通貨', 3, 'currancy', 'curency', 'currensy'], ['commission', '手数料', 2, 'comission', 'commision', 'commissian']
           ] }
       ] },
-      { id: 'b2n', title: '経済ニュース読解', titleT: 'Reading economic news', credits: 3, cat: 'req', hard: true, units: [
+      { id: 'b2n', title: '経済ニュース読解', titleT: 'Reading economic news', credits: 3, cat: 'req', goals: [['Understand central bank and interest-rate news', ['rd1', 'rd11'], ['c']], ['Understand company news: earnings, buybacks, mergers and IPOs', ['rd2', 'rd8', 'rd9', 'rd10'], ['c']], ['Understand reports on jobs, shopping, housing and confidence', ['rd4', 'rd6', 'rd7', 'rd13'], ['c']], ['Explain how currencies, oil and trade affect companies and people', ['rd3', 'rd5', 'rd12'], ['c']], ['Follow a daily market report', ['rd14'], ['c']], ['Know the key words', ['rd1', 'rd2', 'rd3', 'rd4', 'rd5', 'rd6', 'rd7', 'rd8', 'rd9', 'rd10', 'rd11', 'rd12', 'rd13', 'rd14'], ['w']]], hard: true, units: [
         { id: 'rd1', title: '金利は据え置き', titleT: 'Rates on hold', icon: '🏦', kind: 'read',
           text: 'The central bank decided to keep interest rates unchanged on Wednesday, saying that inflation is slowing but is still above its 2% target. Officials noted that the job market remains strong, which gives them time to wait for more data. Many economists had expected this decision, so the stock market reacted calmly. However, some analysts warned that if prices keep rising faster than wages, households will cut back on spending. The bank said it would consider lowering rates next year only if inflation falls steadily.',
           gloss: [
@@ -998,9 +998,97 @@
             { q: 'Whose shares rose?', a: 'Car makers and shipbuilders.', bad: ['Banks and insurers.', 'Oil importers.', 'Food companies.'], star: 2 },
             { q: 'What is a downside of a weak won?', a: 'Imported goods become more expensive.', bad: ['Exporters earn less.', 'Savings grow faster.', 'Interest rates fall.'], star: 3 },
             { q: 'Why are some investors buying dollar assets?', a: 'To protect their savings from currency losses.', bad: ['To help exporters.', 'Because the dollar is getting weaker.', 'To pay for imported oil.'], star: 2 }
+          ] },
+        { id: 'rd4', title: '雇用統計が予想を上回る', titleT: 'Hiring beats expectations', icon: '👷', kind: 'read', hook: 'Good news about jobs made stocks fall. How can that be?',
+          text: 'Employers added 260,000 jobs last month, far more than the 180,000 that economists had predicted, according to a government report released on Friday. The unemployment rate stayed at 3.9%. Hiring was strongest in health care, restaurants and construction. Average hourly pay rose 4.3% from a year earlier. The numbers suggest the economy is still growing at a healthy pace. Strangely, stocks fell after the report. Investors worried that a hot job market could keep inflation high and make the central bank wait longer before cutting interest rates. Bond yields, which tend to rise when rate cuts look less likely, climbed to their highest level in a month.',
+          gloss: [['employers', '雇い主', 3, 'people or companies that pay others to work for them'], ['predicted', '予測した', 3, 'said what would happen in the future'], ['unemployment rate', '失業率', 3, 'the share of people who want a job but do not have one'], ['construction', '建設', 3, 'the work of building houses, roads and so on'], ['hourly', '1時間あたりの', 3, 'for each hour'], ['yields', '利回り', 3, 'the income an investment pays, shown as a percentage']],
+          qs: [
+            { q: 'How did the report compare with forecasts?', a: 'Many more people were hired than economists thought.', bad: ['Fewer people found work than expected.', 'The report matched forecasts exactly.', 'Unemployment rose sharply.'], star: 3 },
+            { q: 'Why did stocks go down after good news?', a: 'Investors feared interest rates would stay high for longer.', bad: ['Companies stopped hiring.', 'Pay fell for most workers.', 'The report was delayed.'], star: 3 },
+            { q: 'In which areas did hiring grow the most?', a: 'Health care, restaurants and building', bad: ['Banks and insurance', 'Factories and farms', 'Schools and government'], star: 2 }
+          ] },
+        { id: 'rd5', title: '原油価格が急騰', titleT: 'Oil prices jump', icon: '🛢️', kind: 'read', hook: 'A decision in one meeting can change what you pay for gas and plane tickets.',
+          text: 'Oil prices rose more than 5% on Monday after a group of major oil-producing countries agreed to cut output by one million barrels a day starting next month. Brent crude, the global benchmark, traded above $90 a barrel for the first time this year. Shares of energy companies gained, while airlines, which spend heavily on fuel, fell. Higher oil prices can spread through the economy: transport becomes more expensive, and companies often pass on those costs to customers. Some analysts said the cut could add a few tenths of a percentage point to inflation. Others noted that weaker demand from slowing economies might limit how high prices can go.',
+          gloss: [['output', '生産量', 3, 'the amount of something that is produced'], ['barrels', 'バレル（たる）', 2, 'a unit for measuring oil, about 159 liters'], ['benchmark', '指標', 3, 'a standard used to compare other things'], ['fuel', '燃料', 3, 'something burned to make energy, like gas or oil'], ['pass on', '転嫁する', 3, 'make someone else pay a cost'], ['limit', '抑える', 3, 'stop something from becoming larger']],
+          qs: [
+            { q: 'What caused the price jump?', a: 'Producers agreed to pump less oil.', bad: ['A new oil field was found.', 'Airlines bought more fuel.', 'Demand fell around the world.'], star: 3 },
+            { q: 'Why did airline shares fall?', a: 'They pay a lot for fuel.', bad: ['They own oil companies.', 'Fewer people want to fly at night.', 'Their prices are set by the government.'], star: 3 },
+            { q: 'What might stop prices from rising much further?', a: 'Slower economies may want less oil.', bad: ['Airlines will stop flying.', 'Inflation will fall to zero.', 'Producers will cut more.'], star: 2 }
+          ] },
+        { id: 'rd6', title: '住宅市場が冷える', titleT: 'The housing market cools', icon: '🏠', kind: 'read', hook: 'Prices are still high, but fewer people are buying. What is going on?',
+          text: 'Sales of existing homes dropped for the third month in a row, falling 4% in October, as higher mortgage rates kept many buyers on the sidelines. The average 30-year mortgage rate is now about 7%, more than double its level three years ago. That means the monthly payment on the same house is hundreds of dollars higher. Yet prices have barely fallen. Many current owners locked in low rates years ago and do not want to sell and borrow again at today’s rates, so few homes come onto the market. With low supply and weak demand, the market is stuck. Real estate agents say first-time buyers are hit hardest.',
+          gloss: [['existing', '既存の', 3, 'already there; not new'], ['mortgage', '住宅ローン', 3, 'a loan used to buy a house'], ['on the sidelines', '様子見で', 2, 'not taking part, waiting'], ['barely', 'ほとんど〜ない', 3, 'almost not'], ['locked in', '固定した', 3, 'fixed something so it cannot change'], ['supply', '供給', 3, 'the amount of something available to buy']],
+          qs: [
+            { q: 'Why are fewer homes being sold?', a: 'Borrowing to buy a house now costs much more.', bad: ['House prices have crashed.', 'Banks stopped making loans.', 'Nobody wants to live in cities.'], star: 3 },
+            { q: 'Why have prices stayed high?', a: 'Owners with cheap old loans do not want to move.', bad: ['Builders are making too many homes.', 'Rates are falling quickly.', 'Buyers are paying in cash.'], star: 3 },
+            { q: 'Who suffers most in this market?', a: 'People buying their first home', bad: ['Owners with low rates', 'Real estate agents', 'Banks'], star: 2 }
+          ] },
+        { id: 'rd7', title: '小売売上が減少', titleT: 'Shoppers pull back', icon: '🛒', kind: 'read', hook: 'Shoppers spent less, but the stock of one discount store went up. Why?',
+          text: 'Retail sales fell 0.6% last month, the biggest drop since early last year, as consumers spent less on furniture, electronics and eating out. Economists had expected a small gain. The weakness suggests that high prices and rising credit card balances are starting to weigh on household budgets. Spending at grocery stores and discount chains held up better, a sign that shoppers are trading down to cheaper options rather than stopping spending altogether. Because consumer spending makes up roughly two-thirds of the U.S. economy, the report raised fresh concerns about growth. Shares of discount retailers rose, while department store stocks declined.',
+          gloss: [['retail', '小売', 3, 'selling goods to the public in stores or online'], ['consumers', '消費者', 3, 'people who buy goods and services'], ['balances', '残高', 3, 'the amount of money owed or kept in an account'], ['weigh on', '重荷になる', 3, 'cause problems or worry for'], ['trading down', 'より安い物に切り替えること', 2, 'buying cheaper things than before'], ['concerns', '懸念', 3, 'worries']],
+          qs: [
+            { q: 'What does the report suggest about households?', a: 'Their budgets are under pressure.', bad: ['They have more money than ever.', 'They stopped buying food.', 'They pay no credit card bills.'], star: 3 },
+            { q: 'Why did discount store shares rise?', a: 'Shoppers are switching to cheaper stores.', bad: ['They opened department stores.', 'They raised prices.', 'Retail sales grew strongly.'], star: 3 },
+            { q: 'Why is consumer spending important for growth?', a: 'It is about two-thirds of the economy.', bad: ['It is paid by the government.', 'It is only one percent of the economy.', 'It never changes.'], star: 3 }
+          ] },
+        { id: 'rd8', title: '自社株買いと配当', titleT: 'Buybacks and dividends', icon: '💵', kind: 'read', hook: 'A company gave money back to shareholders. Some investors were happy, others were not.',
+          text: 'A large technology company announced a $50 billion share buyback on Thursday and raised its quarterly dividend by 10%. In a buyback, a company uses its cash to purchase its own shares, which reduces the number of shares in the market. Each remaining share then represents a slightly bigger slice of the company, which can lift earnings per share. A dividend, by contrast, pays cash directly to shareholders. The stock rose 3% in after-hours trading. Not all investors cheered. Some argued that the money would be better spent on research or on new products, especially as competitors invest heavily in artificial intelligence.',
+          gloss: [['buyback', '自社株買い', 3, 'when a company buys its own shares'], ['dividend', '配当', 3, 'money a company pays regularly to its shareholders'], ['represents', '表す', 3, 'stands for or is equal to'], ['slice', '一切れ・分け前', 2, 'a part of something'], ['by contrast', '対照的に', 3, 'used to show a difference'], ['competitors', '競合他社', 3, 'companies that try to win the same customers']],
+          qs: [
+            { q: 'How can a buyback help earnings per share?', a: 'Profit is divided among fewer shares.', bad: ['The company sells more shares.', 'Taxes go down.', 'Customers pay more.'], star: 3 },
+            { q: 'What is the difference between a buyback and a dividend?', a: 'A dividend pays cash to owners directly.', bad: ['A dividend reduces the number of shares.', 'A buyback pays cash to customers.', 'There is no difference.'], star: 3 },
+            { q: 'Why did some investors complain?', a: 'They wanted the money used for growth, such as research.', bad: ['The dividend was cut.', 'The stock fell 30%.', 'The company had no cash.'], star: 2 }
+          ] },
+        { id: 'rd9', title: '大型合併', titleT: 'A big merger', icon: '🤝', kind: 'read', hook: 'Two rivals agree to become one company. Who has to say yes first?',
+          text: 'Two of the country’s largest grocery chains agreed to merge in a deal worth about $25 billion, the companies said on Monday. Shareholders of the smaller chain will receive $34 a share, a 30% premium over Friday’s closing price. The companies say the combined business will save $1 billion a year by sharing warehouses and buying in larger amounts, and they promise lower prices for customers. However, the deal must still be approved by competition regulators, who may worry that one company would control too much of the market in some cities. To win approval, the companies said they are ready to sell several hundred stores to a rival.',
+          gloss: [['merge', '合併する', 3, 'combine two companies into one'], ['premium', '上乗せ分・プレミアム', 3, 'an amount paid above the normal price'], ['combined', '合わさった', 3, 'joined together'], ['warehouses', '倉庫', 2, 'large buildings for storing goods'], ['approved', '承認された', 3, 'officially accepted'], ['regulators', '規制当局', 3, 'officials who make sure companies follow the rules']],
+          qs: [
+            { q: 'Why did the smaller chain’s shareholders get a premium?', a: 'The buyer pays more than the recent market price to win the deal.', bad: ['The shares had fallen to zero.', 'Regulators demanded it.', 'Customers paid it.'], star: 3 },
+            { q: 'What concern might the officials have?', a: 'One company could dominate local markets.', bad: ['The stores are too small.', 'Prices will fall too much.', 'The warehouses are old.'], star: 3 },
+            { q: 'What will the companies offer to get the deal accepted?', a: 'Selling some stores to a competitor', bad: ['Raising their prices', 'Closing all warehouses', 'Paying a bigger dividend'], star: 3 }
+          ] },
+        { id: 'rd10', title: '新規上場', titleT: 'A hot IPO', icon: '🚀', kind: 'read', hook: 'A stock rose 40% on its first day. Was that good news for the company?',
+          text: 'Shares of a popular food delivery app soared 40% in their stock market debut on Wednesday, giving the company a value of about $12 billion. The company had sold its shares to investors at $28 each in its initial public offering, or IPO, raising $1.5 billion. By the end of the day, they were trading at $39. A big first-day jump makes headlines, but some experts say it means the company “left money on the table”: if investors were willing to pay $39, the company could have sold its shares for more. The app is growing quickly but is not yet profitable, and analysts warned that its shares could be volatile in the months ahead.',
+          gloss: [['soared', '急上昇した', 3, 'rose very quickly to a high level'], ['debut', '初登場', 3, 'the first time something appears in public'], ['initial', '最初の', 3, 'happening at the beginning'], ['offering', '売り出し', 2, 'shares or bonds that are offered for sale'], ['profitable', '黒字の', 3, 'making more money than it spends'], ['volatile', '変動の激しい', 3, 'likely to change suddenly and by large amounts']],
+          qs: [
+            { q: 'How much money did the company raise from the IPO?', a: '$1.5 billion', bad: ['$12 billion', '$39 billion', '$28 billion'], star: 3 },
+            { q: 'What does “left money on the table” mean here?', a: 'It could have sold its shares at a higher price.', bad: ['It lost cash in a restaurant.', 'It paid too much tax.', 'It forgot to sell some shares.'], star: 3 },
+            { q: 'Why did analysts warn about the shares?', a: 'The company is not making a profit yet, so prices may swing.', bad: ['The app is shrinking.', 'The IPO was cancelled.', 'The shares fell on day one.'], star: 3 }
+          ] },
+        { id: 'rd11', title: '逆イールド', titleT: 'An inverted yield curve', icon: '〽️', kind: 'read', hook: 'When short loans pay more than long ones, many economists start to worry. Why?',
+          text: 'The yield on the two-year Treasury note rose above the yield on the ten-year note this week, an event known as an inverted yield curve. Normally, investors demand a higher return for lending money for a longer time, so long-term yields are higher. When the curve inverts, it suggests that investors expect interest rates to fall in the future, often because they think the economy will slow. An inverted curve has come before most U.S. recessions in the past fifty years, which is why it gets so much attention. However, it is not a perfect signal. The timing between inversion and recession has varied widely, and some inversions were followed by years of growth.',
+          gloss: [['Treasury note', '米国債（中期）', 2, 'a loan to the U.S. government that pays interest'], ['inverted', '逆転した', 3, 'turned the other way around'], ['demand', '求める', 3, 'ask for something firmly'], ['recessions', '景気後退', 3, 'periods when the economy shrinks and jobs are lost'], ['signal', '合図・兆し', 3, 'a sign that something may happen'], ['varied', 'ばらついた', 3, 'changed; was different each time']],
+          qs: [
+            { q: 'Why are long-term yields usually higher?', a: 'Lenders want more reward for tying up money longer.', bad: ['Long loans are always safer.', 'The government sets them higher by law.', 'Short loans have no risk.'], star: 3 },
+            { q: 'What does an inversion often suggest?', a: 'Investors expect rates to drop because growth may slow.', bad: ['The economy will grow faster.', 'Inflation will rise sharply.', 'Banks will stop lending.'], star: 3 },
+            { q: 'Why is it not a perfect warning?', a: 'The time until a downturn has been very different each time.', bad: ['It has never come before a recession.', 'It only happens in Europe.', 'Nobody measures it.'], star: 3 }
+          ] },
+        { id: 'rd12', title: '関税と輸出', titleT: 'Tariffs and trade', icon: '🚢', kind: 'read', hook: 'A tax on imports is meant to protect local factories. Who ends up paying it?',
+          text: 'The government announced a 25% tariff on imported steel and aluminum, saying it wants to protect domestic producers and jobs. A tariff is a tax paid by the company that brings goods into the country. Local steelmakers welcomed the move, and their shares rose. Car makers and appliance companies, which buy large amounts of metal, warned that their costs would rise and that some of the increase would reach consumers through higher prices. Trading partners said they were considering tariffs of their own on farm products in response. Economists noted that in past trade disputes, both sides often lost some exports, and the overall effect on jobs was small or negative.',
+          gloss: [['tariff', '関税', 3, 'a tax on goods that come from another country'], ['aluminum', 'アルミニウム', 2, 'a light silver-colored metal'], ['domestic', '国内の', 3, 'inside your own country'], ['appliance', '家電', 2, 'a machine used at home, like a washing machine'], ['in response', 'それに応じて', 3, 'as a reaction to something'], ['disputes', '紛争・対立', 3, 'serious disagreements']],
+          qs: [
+            { q: 'Who pays the tariff directly?', a: 'The company that imports the goods', bad: ['The foreign government', 'The local steelmaker', 'The central bank'], star: 3 },
+            { q: 'Why are car makers unhappy?', a: 'They use a lot of metal, so their costs go up.', bad: ['They sell steel abroad.', 'They do not use metal.', 'Their exports will become cheaper.'], star: 3 },
+            { q: 'What happened in past trade disputes, according to economists?', a: 'Both sides tended to lose some exports.', bad: ['Everyone gained many jobs.', 'Prices fell everywhere.', 'Only one side was affected.'], star: 3 }
+          ] },
+        { id: 'rd13', title: '消費者の気持ち', titleT: 'How consumers feel', icon: '🌡️', kind: 'read', hook: 'Can a survey about feelings move the stock market? Sometimes it can.',
+          text: 'Consumer confidence fell to a six-month low in November, according to a monthly survey that asks households about their finances and the economy. People said they were less optimistic about finding jobs and more worried about prices. The survey also asks what inflation people expect over the next year. That number rose to 4.5%, up from 3.9%. Central banks watch inflation expectations closely, because if people believe prices will keep rising, they may ask for bigger pay raises and accept higher prices, which can make inflation harder to bring down. Still, economists caution that people’s mood does not always match what they actually do; confidence surveys and spending sometimes move in different directions.',
+          gloss: [['confidence', '信頼感・自信', 3, 'a feeling that things will go well'], ['survey', '調査', 3, 'a set of questions asked to many people'], ['finances', '家計・財政', 3, 'the money a person or organization has'], ['optimistic', '楽観的な', 3, 'expecting good things to happen'], ['expectations', '予想・期待', 3, 'beliefs about what will happen'], ['caution', '注意をうながす', 2, 'warn someone to be careful']],
+          qs: [
+            { q: 'What did people say in the survey?', a: 'They felt worse about jobs and prices.', bad: ['They expected prices to fall.', 'They felt richer than ever.', 'They stopped answering questions.'], star: 3 },
+            { q: 'Why do central banks care about expected inflation?', a: 'Beliefs about rising prices can make inflation last longer.', bad: ['It decides the survey’s date.', 'It sets the price of oil.', 'It has no effect at all.'], star: 3 },
+            { q: 'What warning do economists give about this kind of survey?', a: 'How people feel and how they spend can differ.', bad: ['The survey is always wrong.', 'Only rich people answer it.', 'It is published once every ten years.'], star: 3 }
+          ] },
+        { id: 'rd14', title: '今日の市場まとめ', titleT: 'A day on the market', icon: '📰', kind: 'read', hook: 'One paragraph can tell you everything that happened in the market today. Here is how to read it.',
+          text: 'U.S. stocks ended mixed on Tuesday. The S&P 500 slipped 0.2%, the Dow Jones Industrial Average gained 0.1%, and the tech-heavy Nasdaq fell 0.5% as chip stocks gave back some of last week’s gains. Utilities and consumer staples, sectors seen as defensive, outperformed. Investors were cautious ahead of Wednesday’s inflation data. The ten-year Treasury yield edged up to 4.4%, and the dollar strengthened against the yen. Gold was little changed. In company news, a large bank rose 4% after beating profit estimates, while a sportswear maker tumbled 9% after cutting its forecast. Trading volume was lighter than average, a sign that many investors were waiting on the sidelines.',
+          gloss: [['mixed', 'まちまちの', 3, 'some up and some down'], ['sectors', '業種・セクター', 3, 'parts of the economy, like energy or banking'], ['defensive', 'ディフェンシブな（景気に左右されにくい）', 3, 'not affected much when the economy is weak'], ['outperformed', '上回った', 3, 'did better than others'], ['edged up', 'わずかに上がった', 3, 'rose slowly by a small amount'], ['volume', '出来高', 3, 'the number of shares bought and sold']],
+          qs: [
+            { q: 'Which index fell the most?', a: 'The Nasdaq', bad: ['The Dow Jones', 'The S&P 500', 'None of them fell'], star: 3 },
+            { q: 'Why were investors careful?', a: 'Important price data was coming the next day.', bad: ['The market was closed.', 'Gold prices jumped.', 'A bank failed.'], star: 3 },
+            { q: 'What does lighter trading volume suggest here?', a: 'Many people were waiting before buying or selling.', bad: ['Everyone sold their shares.', 'Prices were very high.', 'Banks stopped trading.'], star: 2 }
           ] }
       ] },
-      { id: 'b2d', title: '英語で議論 I', titleT: 'Discussing in English I', credits: 3, cat: 'req', hard: true, units: [
+      { id: 'b2d', title: '英語で議論 I', titleT: 'Discussing in English I', credits: 3, cat: 'req', goals: [['Give and support opinions politely', ['disc1']], ['Link ideas clearly in a discussion', ['disc2']]], hard: true, units: [
         { id: 'disc1', title: '意見を言う', titleT: 'Giving opinions', icon: '🗣️', kind: 'vocab',
           words: [
             ['argue', '主張する', 3, '🗣️', 'to give reasons for what you believe'], ['claim', '主張（する）', 2, '📣', 'to say something is true without proving it'],
