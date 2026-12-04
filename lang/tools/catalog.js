@@ -15,8 +15,7 @@ const AREA = { arts: 'Arts', society: 'Society', science: 'Science', culture: 'C
 function grading(sj) {   // app.js の gradingOf と同じ
   if (sj.grading) return sj.grading;
   if (!sj.goals) return { quiz: 100, final: 0 };
-  const ks = (sj.units || []).map(u => u.kind), skill = ks.filter(k => ['vocab', 'grammar', 'pairs', 'roots', 'build', 'spell'].includes(k)).length, exp = ks.filter(k => k === 'story' || k === 'read').length;
-  return skill === ks.length ? { quiz: 40, final: 60 } : exp === ks.length ? { quiz: 60, final: 40 } : { quiz: 50, final: 50 };
+  return { quiz: 40, final: 60 };   // 14講＋期末、期末を重く（2026-12-04）
 }
 const terms = P.levels.map((l, i) => {
   const [standing, season] = String(l.titleT || '').split(' · ');

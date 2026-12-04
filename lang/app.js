@@ -549,7 +549,12 @@
       .concat(p.roots ? [{ key: 'roots', title: t(p.rootsTitle || '語根'), list: p.roots.concat(p.build || []) }] : []);
   const unitById = id => { for (const g of groups(pack())) { const u = g.list.find(x => x.id === id); if (u) return { u, g }; } return null; };
   const PASS = 0.8;   // 単位の合格ライン（80%）
-  const passed = (pid, u) => (S.units[pid + '|' + u.id] || 0) >= 2;
+  // 合格＝星2つ以上。ただし紹介カードで出す語が残っている島は、まだ（次の授業で残りを紹介する。読み物・会話の島は本文で出るので数えない）
+  // 前のやり方で合格した島はそのまま（S.nw に印がある島だけ、この決まり）
+  const NEW_MAX = 6, INTRO_K = ['w', 'p', 'g', 'd', 'r', 'l'];
+  const isNewIt = it => !S.items[it.k] && INTRO_K.includes(it.kind);
+  const leftNew = (pid, u) => u.kind === 'read' || u.kind === 'story' || !PACKS[pid] || !(S.nw || {})[pid + '|' + u.id] ? 0 : itemsOf(PACKS[pid]).filter(it => it.unit === u.id && isNewIt(it)).length;
+  const passed = (pid, u) => (S.units[pid + '|' + u.id] || 0) >= 2 && !leftNew(pid, u);
   function subjectOf(p, u) { for (const l of curriculum(p)) for (const sj of l.subjects) if ((sj.units || []).includes(u)) return sj; return null; }
   function unitOpen(u) {
     const sj = subjectOf(pack(), u), list = sj ? sj.units : [u], i = list.indexOf(u);
@@ -571,12 +576,14 @@
   const quizOf = (p, u) => { const k = p.id + '|' + u.id, f = (S.first || {})[k]; return f != null ? f : ((S.best || {})[k] || 0); };
   const unitsPct = (p, sj) => { const b = sj.units.map(u => quizOf(p, u)); return b.reduce((a, x) => a + x, 0) / b.length; };
   /* 科目ごとの評価の配分（シラバス。2026-12-03 ひびき「授業別に評価基準や方法は異なる」）。データの sj.grading があればそれ。
-     なければ科目の形で：語・文法・音など「できる」を確かめる科目は期末を重く（40/60）、物語・読み物で経験を積む科目は毎週の課を重く（60/40）、ほかは 50/50 */
+     なければ、どの科目も 40/60（2026-12-04 から。前は科目の形で 40/60・60/40・50/50） */
+  const LECTURES = 14;   // 1科目＝3単位・15週（14講＋期末）
   function gradingOf(sj) {
     if (sj.grading) return sj.grading;
     if (!sj.goals) return { quiz: 100, final: 0 };
-    const ks = (sj.units || []).map(u => u.kind), skill = ks.filter(k => ['vocab', 'grammar', 'pairs', 'roots', 'build', 'spell'].includes(k)).length, exp = ks.filter(k => k === 'story' || k === 'read').length;
-    return skill === ks.length ? { quiz: 40, final: 60 } : exp === ks.length ? { quiz: 60, final: 40 } : { quiz: 50, final: 50 };
+    // 科目の形はひとつ（2026-12-04 ひびき「一つの科目は3単位、15講を基本」「それにしよ」）：14講（毎回小テスト）＋ 第15週の期末。中間なし。
+    // GPA を信頼できるものにするため、期末を重く：小テスト 40% ＋ 期末 60%（もう取った成績は S.done の点のまま変わらない）
+    return { quiz: 40, final: 60 };
   }
   const mixPct = (sj, u, f) => { const g = gradingOf(sj); return Math.round((u * g.quiz + f * g.final) / 100); };
   /* 講座は時間とともに良くしていく（2026-12-03 ひびき）。島が増えたり問いが変わったりしても、もう取った単位と成績は変えない：
@@ -824,6 +831,9 @@
   function startUnit(id) {
     const { u, g } = unitById(id), all = itemsOf(pack());
     const pool = all.filter(it => it.unit === id);
+    // はじめて会う語は、問題の前に「見て・聞いて・知る」カードで紹介してから（2026-12-02 ひびき）。よく使う語から、1回に NEW_MAX まで
+    const fresh = pool.filter(isNewIt).sort((a, b) => b.star - a.star).slice(0, NEW_MAX);
+    if (fresh.length && pool.filter(isNewIt).length > fresh.length) { S.nw = S.nw || {}; S.nw[S.lang + '|' + id] = 1; }   // 1回で紹介しきれない島に印
     let qs;
     if (u.kind === 'story') {
       // 3回まわす（聞くだけ → 読みながら → まねして言う）→ 英語で内容の問い → 会話の語を3つ
@@ -836,24 +846,27 @@
       return begin({ mode: 'unit', unit: u, qs, passage: u });
     }
     if (u.kind === 'spell' && pack().find !== false) {
-      qs = weightedPick(pool, ROUND - 3).map(it => makeQ(it)).concat(weightedPick(all.filter(it => it.kind === 'e'), 2).map(it => makeQ(it)));
+      const okS = pool.filter(it => !isNewIt(it) || fresh.includes(it));
+      qs = fresh.concat(weightedPick(okS.filter(it => !fresh.includes(it)), Math.max(0, ROUND - 3 - fresh.length))).map(it => makeQ(it)).concat(weightedPick(all.filter(it => it.kind === 'e'), 2).map(it => makeQ(it)));
     } else {
       // 1つの島が10語より少なくても10問にする（2回目は別の形で出る）
       // まぜる練習：ほかの島で復習の日が来た語を2つまぜる
       // 同じテーマのほかの島で会った語・文をまぜる（語がくり返し出る：らせん型カリキュラム）
       const mixIn = [];   // 授業のテストは、その回で学んだことだけ（2026-12-04 ひびき「学習した以外の復習も出るけど、それはなくしてほしい。復習は別でやれるように」）。復習はホームの Review から
-      const picked = weightedPick(pool, ROUND - 1 - mixIn.length).concat(mixIn);
-      while (picked.length < ROUND - 1) picked.push(pick(pool));
+      // 新しい語の割合（2026-12-04 ひびき「学習していない内容はバランスあるレートで」→「授業の中の新しい語の割合」）：
+      // 1回に紹介する新しい語は最大 NEW_MAX。紹介していない新しい語は問わない（次の回へ）。新しい語はそれぞれ1回は出し、残りは前に会った語で
+      const newOnes = fresh.map(f => f), seenP = pool.filter(it => !isNewIt(it));
+      const picked = newOnes.slice(0, ROUND - 1).concat(weightedPick(seenP, Math.max(0, ROUND - 1 - newOnes.length)));
+      while (picked.length < ROUND - 1) picked.push(pick(newOnes.length ? newOnes : seenP.length ? seenP : pool));
       const hr = hardRate(); qs = picked.map(it => makeQ(it, Math.random() < hr));
     }
     qs = shuffle(qs);
     // 最後はボス：この島の仲間でまちがえた★★★、なければこの島のいちばん大事な語を難しい形で
     const kinds = new Set(pool.map(it => it.kind));
     const weak = reviewList().filter(it => it.unit === id && kinds.has(it.kind));
-    const boss = weak[0] || weightedPick(pool.filter(it => it.star === 3), 1)[0] || pick(pool);
+    const okP = pool.filter(it => !isNewIt(it) || fresh.includes(it));   // ボスも、紹介した語か前に会った語から
+    const boss = weak[0] || weightedPick(okP.filter(it => it.star === 3), 1)[0] || pick(okP.length ? okP : pool);
     qs.push(Object.assign(makeQ(boss, true), { boss: true }));
-    // はじめて会う語は、問題の前に「見て・聞いて・知る」カードで紹介してから（2026-12-02 ひびき）
-    const fresh = pool.filter(it => !S.items[it.k] && ['w', 'p', 'g', 'd', 'r', 'l'].includes(it.kind)).sort((a, b) => b.star - a.star).slice(0, 6);   // よく使う語から、多すぎないように
     // 文法の島は、毎回まずルールのカード（例文で見る → すぐ使う）
     const rule = u.rule ? [{ kind: 'rule', u, say: u.rule.map(l => l.replace(/\*/g, '').replace(/[^\x20-\x7E]/g, ' ')).join(' ') }] : null;
     begin({ mode: 'unit', unit: u, qs, intro: rule || (fresh.length ? fresh : null), scene: u.scene || null });
@@ -1551,7 +1564,9 @@
         <ul class="syl-l">${(sj.goals || us.map(u => [nm(u)])).map(([gl]) => `<li>${esc(gl)}</li>`).join('')}</ul>
         <h2 class="group">${t('評価の方法')}</h2>
         <table class="tr">${row(t('毎週の課の小テスト'), g.quiz + '% · ' + t('各課の最初の1回の点'))}${sj.goals ? row(t('期末試験'), g.final + '% · ' + t('目標ごとに出題。学期中に再試験1回（最高 B-）')) : ''}${row(t('合格の基準'), t('80 以上で単位（B-）。A 93・A- 90・B+ 87・B 83'))}</table>
-        <p class="small">${sj.goals ? (g.final > g.quiz ? t('この科目は「できるか」を確かめる科目なので、期末を重くしています。') : g.quiz > g.final ? t('この科目は経験を積む科目なので、毎週の課を重くしています。') : t('毎週の課と期末を同じ重さで見ます。')) : t('期末試験はありません。課の小テストだけで評価します。')}</p>
+        <p class="small">${sj.goals ? (g.final > g.quiz ? t('成績を信頼できるものにするため、どの科目も期末を重くしています。') : g.quiz > g.final ? t('この科目は経験を積む科目なので、毎週の課を重くしています。') : t('毎週の課と期末を同じ重さで見ます。')) : t('期末試験はありません。課の小テストだけで評価します。')}</p>
+        <h2 class="group">${t('15週の流れ')}</h2>
+        <p class="small">${t('第1〜14週：毎週1講と小テスト。第15週：期末試験。中間試験はありません。')} ${us.length < LECTURES ? t('いま開いている講：{0} / {1}（学期の中で足していきます）', us.length, LECTURES) : ''}</p>
         <h2 class="group">${t('出席')}</h2>
         <p class="small">${t('週ごとの出席を成績表に記録します（成績には入りません）。')}</p>
         <h2 class="group">${t('AI と手助け')}</h2>
@@ -2013,7 +2028,7 @@
           ${skillTable(skills)}
           <p class="can">${xfer.ok ? t('次は3年の受講申請です。') : t('弱い分野の語を {0} 語、復習に入れました（補強）。{1} からまた受けられます。', xfer.bridge, shiftDay(today(), XFER_WAIT))}</p>` : ''}
         ${mode === 'test' ? `<p class="pass ${star >= 2 ? 'ok' : ''}">${star >= 2 ? t('合格！ この段階の単位をすべて認定') : t('80% で合格。もう一回！')}</p>` : ''}
-        ${mode === 'unit' ? `<p class="pass big ${star >= 2 ? 'ok' : ''}">${star >= 2 ? '✓ ' + t('合格') : t('あと少し')} · ${Math.round(R.ok / Math.max(1, R.qs.length) * 100)}%${star >= 2 ? '' : ` <small>${t('合格は 80%')}</small>`}</p>` : ''}
+        ${mode === 'unit' ? `<p class="pass big ${star >= 2 ? 'ok' : ''}">${star >= 2 ? '✓ ' + t('合格') : t('あと少し')} · ${Math.round(R.ok / Math.max(1, R.qs.length) * 100)}%${star >= 2 ? '' : ` <small>${t('合格は 80%')}</small>`}</p>${star >= 2 && leftNew(p0.id, R.unit) ? `<p class="small">${t('この授業の新しい語があと {0} つ。次の授業で紹介します。', leftNew(p0.id, R.unit))}</p>` : ''}` : ''}
         ${mode === 'place' ? '' : `<div class="lamps big">${R.marks.map((m, i) => `<span class="lamp ${m}">${lampMark(m, i)}</span>`).join('')}</div>`}
         <dl class="nums">
           ${SHOW_LV ? '' : '<!--'}<div><dt>XP</dt><dd>+${R.xp}${bonus ? ` <small>${t('＋宝箱 {0}', bonus)}</small>` : ''}</dd></div>
