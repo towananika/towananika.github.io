@@ -1331,6 +1331,80 @@
       el.textContent = Math.floor(left / 60000) + ':' + String(Math.floor(left / 1000) % 60).padStart(2, '0');
       if (!left) { clearInterval(timer); el.textContent = t('Break over'); try { sfx.good(1); } catch (e) {} S.bt = { since: Date.now(), last: Date.now() }; save(); } }, 500);
   }
+  /* ランダム勉強（2026-12-04 ひびき「いろいろな話題からランダム勉強を。学生がどういうことに興味または才能があるかを分かるため」「面白いボタン一つでいい」）。
+     袋から引く：13 の分野を1周するまで同じ分野は出ない（順は毎回ランダム）。読む → 「面白い！」（押さない＝ふつう）→ 2問。成績（GPA）には入れない。
+     興味＝(面白い+1)/(出た回数+3)、力＝(正解+1)/(問い+2) を自分の平均とくらべる。2回より少ない分野は「まだわからない」。低い所は「まだ少ない」と書く（苦手と言わない） */
+  const RND = window.LANG_RANDOM;
+  const hasRand = p => !!(RND && p && p.id === 'en');
+  const randSt = () => (S.rand = S.rand || { bag: [], log: [], seen: {} });
+  const rfName = f => { const x = RND.fields.find(y => y[0] === f) || [f, '•', f, f]; return x[1] + ' ' + (uiLang() === 'ja' ? x[2] : x[3]); };
+  function randPick() {
+    const st = randSt();
+    if (!st.bag.length) st.bag = shuffle(RND.fields.map(f => f[0]));
+    const f = st.bag.shift(), cs = RND.cards.filter(c => c.f === f), fresh = shuffle(cs.filter(c => !st.seen[c.id]));
+    save();
+    return fresh[0] || cs.slice().sort((a, b) => st.seen[a.id] - st.seen[b.id])[0];
+  }
+  function randProfile() {
+    const st = randSt(), o = {};
+    st.log.forEach(([d, id, f, like, ok, n]) => { const x = o[f] = o[f] || { f, n: 0, l: 0, c: 0, q: 0 }; x.n++; x.l += like; x.c += ok; x.q += n; });
+    const xs = Object.values(o).filter(x => x.n >= 2);
+    xs.forEach(x => { x.int = (x.l + 1) / (x.n + 3); x.ab = (x.c + 1) / (x.q + 2); });
+    const avg = xs.length ? xs.reduce((a, x) => a + x.ab, 0) / xs.length : 0;
+    xs.forEach(x => { x.box = x.int >= 0.4 ? (x.ab >= avg ? 'grow' : 'nurture') : (x.ab >= avg ? 'hidden' : 'try'); });
+    return { total: st.log.length, xs, unknown: RND.fields.map(f => f[0]).filter(f => !xs.some(x => x.f === f)) };
+  }
+  const RBOX = [['grow', '🌳', 'Grow it', 'You like it and do well'], ['nurture', '🌱', 'Nurture it', 'You like it. Skill is still growing'], ['hidden', '💎', 'Hidden talent', 'You do well, even if it is not your favorite'], ['try', '🎲', 'Try sometimes', 'Still few signals here']];
+  function randProfileHtml() {
+    if (!RND) return '';
+    const pr = randProfile();
+    if (!pr.total) return '';
+    return `<div class="rprof"><h2 class="group">🎲 ${t('Your interests (Random study)')}</h2>
+      <p class="small">${t('Stories read: {0}. About 30 show the overall shape. Not part of your grades.', pr.total)}</p>
+      ${RBOX.map(([k, ic, nmb, why]) => { const fs = pr.xs.filter(x => x.box === k).sort((a, b) => b.int - a.int); return fs.length ? `<div class="rbox"><b>${ic} ${t(nmb)}</b><span class="small">${t(why)}</span><p>${fs.map(x => `<span class="rchip">${esc(rfName(x.f))}</span>`).join('')}</p></div>` : ''; }).join('')}
+      ${pr.unknown.length ? `<p class="small">${t('Not sure yet:')} ${pr.unknown.map(f => esc(rfName(f))).join(t('・'))}</p>` : ''}</div>`;
+  }
+  function randomScreen() {
+    clearInterval(timer); R = null; view = 'home'; focus(true); paintHead();
+    const c = randPick(), qs = c.qs.map(q => ({ q: q.q, a: q.a, opts: shuffle([q.a].concat(q.bad)) }));
+    let liked = 0, qi = -1, ok = 0;
+    const finish = () => { const st = randSt(); st.log.push([today(), c.id, c.f, liked, ok, qs.length]); if (st.log.length > 600) st.log = st.log.slice(-600); st.seen[c.id] = Date.now(); save(); };
+    const draw = () => {
+      if (qi < 0) {
+        app.innerHTML = `<section class="home rnd"><div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">🎲 ${t('Random study')}</b></div>
+          <p class="k">${esc(rfName(c.f))}</p><h1 class="rt">${esc(c.title)}</h1>
+          <p class="rtext">${esc(c.text)}</p><p class="small src">${esc(c.src)}</p>
+          <div class="row"><button class="go ghost" id="rSay">🔊 ${t('Listen')}</button><button class="likeb ${liked ? 'on' : ''}" id="rLike" aria-pressed="${liked ? 'true' : 'false'}">⭐ ${t('Interesting!')}</button></div>
+          <button class="go big" id="rNext">▶ ${t('{0} quick questions', qs.length)}</button></section>`;
+        document.getElementById('rSay').onclick = () => speak(c.text);
+        document.getElementById('rLike').onclick = () => { liked = liked ? 0 : 1; draw(); };
+        document.getElementById('rNext').onclick = () => { try { speechSynthesis.cancel(); } catch (e) {} qi = 0; draw(); };
+      } else if (qi < qs.length) {
+        const q = qs[qi];
+        app.innerHTML = `<section class="home rnd"><div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">🎲 ${qi + 1} / ${qs.length}</b></div>
+          <h2 class="rq">${esc(q.q)}</h2><div class="opts">${q.opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><div id="rAfter"></div></section>`;
+        app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+          const right = q.opts[+b.dataset.i] === q.a; if (right) ok++;
+          app.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (q.opts[+x.dataset.i] === q.a) x.classList.add('right'); });
+          if (!right) b.classList.add('wrong');
+          try { right ? sfx.good() : sfx.bad(); } catch (e) {}
+          document.getElementById('rAfter').innerHTML = `<button class="go big" id="rGo">${t('次へ')}</button>`;
+          document.getElementById('rGo').onclick = () => { qi++; if (qi >= qs.length) finish(); draw(); };
+        });
+      } else {
+        const pr = randProfile(), top = pr.xs.filter(x => x.box === 'grow' || x.box === 'nurture').sort((a, b) => b.int - a.int)[0];
+        app.innerHTML = `<section class="home rnd"><div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">🎲 ${t('Random study')}</b></div>
+          <p class="pass ${ok === qs.length ? 'ok' : ''}">${ok} / ${qs.length}${liked ? ' · ⭐ ' + t('Interesting!') : ''}</p>
+          <p class="small">${t('Stories read: {0}.', pr.total)}${top ? ' ' + t('Your top interest so far: {0}', esc(rfName(top.f))) : ''}</p>
+          <div class="row"><button class="go ghost" id="rHome">${t('ホームへ')}</button><button class="go" id="rMore">🎲 ${t('Another one')}</button></div></section>`;
+        document.getElementById('rHome').onclick = home;
+        document.getElementById('rMore').onclick = randomScreen;
+      }
+      const bk = document.getElementById('back'); if (bk) bk.onclick = () => { try { speechSynthesis.cancel(); } catch (e) {} home(); };
+      window.scrollTo(0, 0);
+    };
+    draw();
+  }
   // 成績表の「弱いところを復習」（2026-12-04 研究の調べ：成績を見るだけでは伸びない。見たらすぐ弱いところを練習）：
   // まちがえた回数が多く、まだ箱が低い語から
   const weakList = () => itemsOf(pack()).filter(it => { const st = S.items[it.k]; return st && st.w > 0 && st.box < 4 && !['c', 'e'].includes(it.kind); })
@@ -2284,6 +2358,7 @@
         </dl>
         ${skillLvHtml(p)}
         ${weakList().length ? `<button class="go big weakb" id="weakGo">▶ ${t('弱いところを復習（{0}問）', Math.min(ROUND, weakList().length))}</button>` : ''}
+        ${hasRand(p) ? randProfileHtml() : ''}
         ${p.degrees.map(d => degreeHtml(p, d, e, r)).join('')}
         ${integTr(p)}
         ${profileHtml()}
@@ -2546,6 +2621,7 @@
           <span class="nt">▶ ${esc(act[1])}</span>${act[2] ? `<span class="small">${esc(act[2])}${act[0] === 'unit' ? ' · ' + t('about {0} min', 5) : ''}</span>` : ''}${act[0] === 'unit' && hookOf(nu) ? `<span class="hook">💡 ${esc(hookOf(nu))}</span>` : ''}${th && act[0] === 'unit' && !light ? `<span class="small thl">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))} · ${th.k} / ${th.n}</span>` : ''}</button>
         ${whenHtml}
         ${welcomeCard(p, r)}
+        ${hasRand(p) && !light ? `<button class="rndc" id="rndGo"><span class="ri">🎲</span><span><b>${t('Random study')}</b><span class="small">${t('A very short story from any topic · about 1 min')}</span></span></button>` : ''}
         ${th && !light && SHOW_MORE ? `<div class="themec"><p class="k">${t('いまのテーマ')} · ${th.k} / ${th.n}</p><p class="tn">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))}</p>
           <div class="tus">${th.us.map(u => `<button class="tu ${passed(p.id, u) ? 'ok' : ''}" data-tu="${esc(u.id)}" ${unitOpen(u) ? '' : 'disabled'}><span aria-hidden="true">${passed(p.id, u) ? '✓' : esc(u.icon || '•')}</span> ${esc(nm(u))}</button>`).join('')}</div></div>` : ''}
         <div class="week">
@@ -2574,6 +2650,7 @@
     const run = k => k === 'reg' || k === 'fewer' ? regScreen() : k === 'xfer' ? startXfer() : k === 'rv' ? (rv.length ? startReview() : startUnit(nu.id))
       : k === 'final' ? startFinal(finSj.id) : k === 'unit' ? startUnit(nu.id) : k === 'story' ? (sto && sto.open ? startUnit(sto.nx.id) : sto && sto.last ? startUnit(sto.last.id) : null) : null;
     $('go').onclick = () => run(act[0]);
+    if ($('rndGo')) $('rndGo').onclick = randomScreen;
     app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => run(b.dataset.w));
     app.querySelectorAll('[data-tu]').forEach(b => b.onclick = () => startUnit(b.dataset.tu));
     if ($('setPlan')) $('setPlan').onclick = () => myPage('week');
