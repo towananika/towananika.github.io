@@ -62,7 +62,7 @@
 
 ## 単語カード：発音記号・例文3つ・語源（2026-12-04 ひびき「例文3つ」「発音記号は単語の勉強のときのみ」「語源も」）
 - 新しいことばのカード（`introCard`）にだけ：発音記号（`data/en-ipa.js`、CMU 発音辞書から変換したアメリカ英語）、例文3つ（その語を太字）、Word origin（`data/en-words.js`）。問題の画面には出さない。
-- **単語と意味だけの科目**（島がすべて vocab）は、全部の語に例文がそろうまで受講申請に出さない（`wordOnlyThin`。ひびき「非アクティブにする。例文や使い方をわかるように改善して」）。いまの学期にもう取っている人は続けられる。1年（A1・A2）はそろった。2年以降（Business English・Financial English・Business negotiation・Discussing I・Academic vocabulary・Specialist vocabulary）は例文を書いて順に開く。
+- **単語と意味だけの科目**（島がすべて vocab）は、全部の語に例文がそろうまで受講申請に出さない（`wordOnlyThin`。ひびき「非アクティブにする。例文や使い方をわかるように改善して」）。いまの学期にもう取っている人は続けられる。1年（A1・A2）と2年（Business English・Financial English・Business negotiation・Discussing I）はそろった。3年の Academic vocabulary・Specialist vocabulary は例文を書いてから開く。
 
 ## C1 の前に B2（2026-12-04 ひびき「すべてのC1を受講した学生からはずす。B2にかえる」）
 - 3年から入る人（入学テスト・編入）も、B2（2年春）の学期は認定しない。B2 の科目を取ってから C1 へ。
