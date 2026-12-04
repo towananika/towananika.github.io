@@ -56,86 +56,135 @@ export function classify(text) {
   else if (NICE.test(t)) { kind = "praise"; const m = t.match(/\b(cute|cutie|adorable|kawaii|sweet|beautiful|funny)\b/i); word = m ? m[1].toLowerCase() : ""; }
   return { kind, lang, word, friend: tags[0] || "" };
 }
-// 返信の型（2026-11-30 改）。ボットっぽさを消す決まり：
-// 作り話（「チームみんなで…」「冷蔵庫に貼る」など）を書かない／わざと崩した言葉を使わない／はしゃぎすぎない。
-// ふつうの短い文で、相手の言葉に合わせる。同じ文は最近3日のどこかで使っていたら次の案にする。
+// 返信の型（2026-12-04 改：部品の組み合わせ）。決まり：
+// ・そのまま貼れる文だけ（相手の言葉・友だちの名前などを書きかえる型は使わない、依頼主 2026-12-04）
+// ・作り話を書かない／わざと崩した言葉を使わない／はしゃぎすぎない（「！！」なし、絵文字は1つまで）
+// ・少ない部品（書き出し a × 本文 b × 絵文字 e）を組み合わせ、最近使った部品はなるべく避けて選ぶ → 同じ文が続かない
+// 配列だけの種類は、そのまま1文ずつの候補。b・e の "" は「つけない」。
+const P = (a, b = [""], e = [""]) => ({ a, b, e });
 export const TEMPLATES = {
   en: {
-    love: ["thank you 💛", "thanks, glad you like hiyoko", "that's kind of you, thank you", "glad this one reached you"],
-    praiseW: ["thank you, glad it came across as {w}", "{w} is what we were going for, thanks", "thanks, {w} is nice to hear"],
-    praise: ["thank you, glad you enjoyed it", "thanks. which part did you like most?", "glad this one worked for you", "thanks for watching"],
-    emoji: ["💛", "🐣", "thanks for the reaction"],
+    love: P(["thank you.", "thanks so much."], ["glad you like hiyoko", "that means a lot"], ["", "💛", "🐣"]),
+    praise: P(["thank you.", "thanks."], ["glad you enjoyed it", "which part did you like most?"], ["", "🐣"]),
+    emoji: ["💛", "🐣", "🥰"],
     gif: ["good choice of gif", "thanks for the reaction 😄", "that sums it up"],
-    tag: ["hi {f}, thanks for coming by", "welcome {f} 🐣", "thanks for sharing it with {f}"],
-    answer: ["good guess", "nice. anyone else want to try?", "that was quick", "interesting guess"],
-    same: ["you're not the only one", "seems a lot of people feel the same", "glad it felt familiar"],
-    did: ["nice, keep it up 💧", "good job", "nice. how did it go?"],
-    hi: ["good morning ☀️", "hi, thanks for stopping by", "hello 👋 have a good day"],
-    who: ["this is hiyoko 🐣 more in our bio", "hiyoko, a little chick. the links in our bio have the rest", "meet hiyoko 🐣 everything else is in our bio"],
-    appq: ["all the links are in our bio. tell us if you get stuck", "start from the link in our bio. if anything breaks, tell us here"],
-    want: ["good idea, we'll pass it on", "noted, thanks for the idea 📝", "we can't promise anything, but we've noted it"],
-    question: ["good question. we'll check and reply here", "we're not sure yet. we'll check and come back to this thread"],
-    price: ["we don't comment on price. happy to talk about what's live now, like happy chick and vitalis", "no price talk from us, sorry. ask anything about the apps though"],
-    buy: ["it's on coinstore, search HYK/USDT. take your time with it", "coinstore has it, just search HYK/USDT"],
-    complaint: ["sorry about that. what happened? a screenshot would help us check", "sorry for the trouble. which app, and what do you see?", "thanks for telling us. can you share a bit more so we can look into it?"],
-    other: ["thanks for the comment", "thanks for watching 🐣", "glad you're here"],
+    tag: P(["welcome, both of you.", "thanks for sharing it."], ["hope you enjoy it", "glad you found us", ""], ["", "👋", "🐣"]),
+    answer: P(["good guess.", "nice one."], ["anyone else want to try?", "let's see what others say", ""], ["", "🎯"]),
+    same: P(["same here.", "you're not the only one."], ["seems a lot of people feel this way", "thanks for sharing", ""], ["", "😮‍💨"]),
+    did: P(["nice.", "good job."], ["keep it up", "how did it go?"], ["", "💧"]),
+    hi: P(["hi.", "hello."], ["thanks for stopping by", "have a good day"], ["", "👋", "☀️"]),
+    who: P(["that's hiyoko, a little chick.", "meet hiyoko."], ["more in our bio"], ["", "🐣"]),
+    appq: P(["all the links are in our bio.", "you can start from the link in our bio."], ["tell us if you get stuck"]),
+    want: P(["good idea.", "thanks for the idea."], ["we'll pass it on", "we've noted it"], ["", "📝"]),
+    question: P(["good question.", "thanks for asking."], ["we'll check and reply here"]),
+    price: P(["we don't comment on price.", "no price talk from us, sorry."], ["happy to talk about what's live now, like happy chick and vitalis"]),
+    buy: P(["it's on coinstore."], ["search HYK/USDT"]),
+    complaint: P(["sorry about that.", "sorry for the trouble."], ["what happened? a screenshot would help us check"]),
+    other: P(["thanks for the comment", "thanks for watching"], [""], ["", "🐣", "💛"]),
   },
   ja: {
-    love: ["ありがとうございます💛", "気に入ってもらえてよかったです", "そう言ってもらえてうれしいです", "うれしいです、ありがとうございます"],
-    praise: ["ありがとうございます。どこがよかったですか？", "楽しんでもらえてよかったです", "見てくれてありがとうございます", "ありがとうございます、励みになります"],
-    emoji: ["💛", "🐣", "反応ありがとうございます"],
-    gif: ["いいGIFですね", "ぴったりの反応です😄"],
-    tag: ["{f} さん、ようこそ👋", "シェアありがとうございます。{f} さんもようこそ"],
-    answer: ["いい予想です", "早いですね。ほかの人はどうですか？", "なるほど、その答えですね"],
-    same: ["同じ人、多いみたいです", "わかります", "共感してもらえてよかったです"],
-    did: ["いいですね、その調子です💧", "おつかれさまです", "いいですね。どうでしたか？"],
-    hi: ["おはようございます☀️", "こんにちは、見てくれてありがとうございます", "こんにちは👋 よい一日を"],
-    who: ["ひよこです🐣 くわしくはプロフィールのリンクへ", "小さなひよこ、HIYOKO です。プロフィールのリンクに全部あります"],
-    appq: ["リンクはプロフィールにあります。つまずいたら教えてください", "プロフィールのリンクから始められます。分からないところがあればここで聞いてください"],
-    want: ["いいアイデアですね。チームに伝えます", "ありがとうございます、メモしました📝", "約束はできませんが、伝えておきます"],
-    question: ["確認して、ここでお返事しますね", "チームに聞いてみます。少し待ってください"],
-    price: ["価格のことは私たちにも分からないんです。いま動いている Happy Chick や Vitalis のことなら話せます", "値段の話はしていないんです。アプリのことなら何でも聞いてください"],
-    buy: ["Coinstore で HYK/USDT を検索すると出てきます。ゆっくりどうぞ", "Coinstore にあります。HYK/USDT で検索してみてください"],
-    complaint: ["ご不便をおかけしてすみません。どのアプリで、どうなりましたか？画面の写真があると助かります", "すみません、確認します。何が起きたか、もう少しくわしく教えてもらえますか？"],
-    other: ["コメントありがとうございます", "見てくれてありがとうございます🐣"],
+    love: P(["ありがとうございます。", "うれしいです、ありがとうございます。"], ["気に入ってもらえてよかったです", "この投稿が届いてよかったです"], ["", "💛", "🐣"]),
+    praise: P(["ありがとうございます。", "うれしいです。"], ["楽しんでもらえてよかったです", "どこがよかったですか？"], ["", "🐣"]),
+    emoji: ["💛", "🐣", "🥰"],
+    gif: ["いいGIFですね", "ぴったりの反応です😄", "まさにそれです"],
+    tag: P(["おふたりとも、ようこそ。", "シェアありがとうございます。"], ["楽しんでもらえたらうれしいです", "ゆっくり見ていってください", ""], ["", "👋", "🐣"]),
+    answer: P(["いい予想です。", "早いですね。"], ["ほかの人はどうですか？", "みんなの答えも楽しみです", ""], ["", "🎯"]),
+    same: P(["わかります。", "同じ人、多いみたいです。"], ["コメントありがとうございます", ""], ["", "😮‍💨"]),
+    did: P(["いいですね。", "おつかれさまです。"], ["その調子です", "どうでしたか？"], ["", "💧"]),
+    hi: P(["こんにちは。", "コメントありがとうございます。"], ["よい一日を", "今日もおつかれさまです"], ["", "👋", "☀️"]),
+    who: P(["ひよこです。", "小さなひよこ、HIYOKO です。"], ["くわしくはプロフィールのリンクへ"], ["", "🐣"]),
+    appq: P(["リンクはプロフィールにあります。", "プロフィールのリンクから始められます。"], ["つまずいたら教えてください"]),
+    want: P(["いいアイデアですね。", "アイデアありがとうございます。"], ["チームに伝えます", "メモしました"], ["", "📝"]),
+    question: P(["ご質問ありがとうございます。", "確認しますね。"], ["ここでお返事します"]),
+    price: P(["価格のことは私たちにも分からないんです。", "値段の話はしていないんです。"], ["いま動いている Happy Chick や Vitalis のことなら話せます"]),
+    buy: P(["Coinstore にあります。"], ["HYK/USDT で検索してみてください"]),
+    complaint: P(["ご不便をおかけしてすみません。", "すみません、確認します。"], ["どのアプリで、どうなりましたか？画面の写真があると助かります"]),
+    other: P(["コメントありがとうございます", "見てくれてありがとうございます"], [""], ["", "🐣", "💛"]),
   },
   ko: {
-    love: ["고마워요💛", "좋아해 주셔서 고마워요", "마음에 들었다니 다행이에요", "그렇게 말해주셔서 고마워요"],
-    praise: ["고마워요. 어떤 부분이 좋았어요?", "재밌게 봐주셔서 다행이에요", "봐주셔서 고마워요", "고마워요, 힘이 돼요"],
-    emoji: ["💛", "🐣", "반응 고마워요"],
-    gif: ["딱 맞는 짤이에요", "반응 고마워요😄"],
-    tag: ["{f} 님 어서 오세요👋", "공유 고마워요. {f} 님도 반가워요"],
-    answer: ["좋은 추측이에요", "빠르네요. 다른 분들은요?", "그 답도 있네요"],
-    same: ["같은 분들이 많네요", "공감돼요", "공감해 주셔서 다행이에요"],
-    did: ["좋아요, 그 기세로💧", "수고했어요", "좋아요. 어땠어요?"],
-    hi: ["좋은 아침이에요☀️", "안녕하세요, 봐주셔서 고마워요", "안녕하세요👋 좋은 하루 보내세요"],
-    who: ["히요코예요🐣 자세한 건 프로필 링크에 있어요", "작은 병아리 HIYOKO예요. 프로필 링크에 다 있어요"],
-    appq: ["링크는 프로필에 있어요. 막히면 알려주세요", "프로필 링크에서 시작할 수 있어요. 모르는 게 있으면 여기 물어보세요"],
-    want: ["좋은 아이디어네요. 팀에 전할게요", "고마워요, 메모해 뒀어요📝", "약속은 못 하지만 전해둘게요"],
-    question: ["확인해서 여기에 답글 드릴게요", "팀에 물어보고 다시 알려드릴게요"],
-    price: ["가격은 저희도 알 수 없어요. 지금 운영 중인 Happy Chick이랑 Vitalis 얘기라면 해드릴 수 있어요", "가격 얘기는 하지 않아요, 미안해요. 앱에 대해서는 뭐든 물어보세요"],
-    buy: ["Coinstore에서 HYK/USDT를 검색하면 나와요. 천천히 보세요", "Coinstore에 있어요. HYK/USDT로 검색해 보세요"],
-    complaint: ["불편을 드려서 죄송해요. 어떤 앱에서 어떻게 됐는지 알려주실래요? 화면 캡처가 있으면 도움이 돼요", "죄송해요, 확인해 볼게요. 무슨 일이 있었는지 조금 더 알려주실래요?"],
-    other: ["댓글 고마워요", "봐주셔서 고마워요🐣"],
+    love: P(["고마워요.", "정말 고마워요."], ["좋아해 주셔서 기뻐요", "이 게시물이 닿아서 다행이에요"], ["", "💛", "🐣"]),
+    praise: P(["힘이 돼요.", "기뻐요."], ["재밌게 봐주셔서 다행이에요", "어떤 부분이 좋았어요?"], ["", "🐣"]),
+    emoji: ["💛", "🐣", "🥰"],
+    gif: ["딱 맞는 짤이에요", "반응 고마워요😄", "바로 그거예요"],
+    tag: P(["두 분 모두 어서 오세요.", "공유 고마워요."], ["재밌게 봐주세요", "편하게 둘러보세요", ""], ["", "👋", "🐣"]),
+    answer: P(["좋은 추측이에요.", "빠르네요."], ["다른 분들은요?", "다른 분들 답도 기대돼요", ""], ["", "🎯"]),
+    same: P(["공감돼요.", "같은 분들이 많네요."], ["댓글 고마워요", ""], ["", "😮‍💨"]),
+    did: P(["좋아요.", "수고했어요."], ["그 기세로", "어땠어요?"], ["", "💧"]),
+    hi: P(["안녕하세요.", "반가워요."], ["좋은 하루 보내세요", "오늘도 수고 많으세요"], ["", "👋", "☀️"]),
+    who: P(["히요코예요.", "작은 병아리 HIYOKO예요."], ["자세한 건 프로필 링크에 있어요"], ["", "🐣"]),
+    appq: P(["링크는 프로필에 있어요.", "프로필 링크에서 시작할 수 있어요."], ["막히면 알려주세요"]),
+    want: P(["좋은 아이디어네요.", "아이디어 고마워요."], ["팀에 전할게요", "메모해 뒀어요"], ["", "📝"]),
+    question: P(["질문 고마워요.", "확인해 볼게요."], ["여기에 답글 드릴게요"]),
+    price: P(["가격은 저희도 알 수 없어요.", "가격 얘기는 하지 않아요, 미안해요."], ["지금 운영 중인 Happy Chick이랑 Vitalis 얘기라면 해드릴 수 있어요"]),
+    buy: P(["Coinstore에 있어요."], ["HYK/USDT로 검색해 보세요"]),
+    complaint: P(["불편을 드려서 죄송해요.", "죄송해요, 확인해 볼게요."], ["어떤 앱에서 어떻게 됐는지 알려주실래요? 화면 캡처가 있으면 도움이 돼요"]),
+    other: P(["댓글 고마워요", "봐주셔서 고마워요"], [""], ["", "🐣", "💛"]),
   },
 };
 function h(s) { let x = 0; for (const c of String(s)) x = (x * 31 + c.codePointAt(0)) >>> 0; return x; }
-// n 番目の案（0から）。同じコメントには同じ案、「別の案」で n が1つ進む
-// そのコメントに合う返信の候補を全部（種類は手で直したもの it.fix を優先）
-export function options(it) {
+// 部品をつないで1文にする（英・韓はスペース、日本語はそのまま）
+function join(lang, a, b, e) {
+  const sp = lang === "ja" ? "" : " ";
+  let t = b ? a + sp + b : a.replace(/[.。]$/, "");
+  if (e) t += (lang === "en" ? " " : "") + e;
+  return t;
+}
+// その言語・種類でできる文を全部（部品の番号つき）
+export function combos(lang, kind) {
+  const L = TEMPLATES[lang] || TEMPLATES.en, T = L[kind] || L.other;
+  if (Array.isArray(T)) return T.map((t, i) => ({ t, p: [i, -1, -1] }));
+  const out = [];
+  T.a.forEach((a, i) => T.b.forEach((b, j) => T.e.forEach((e, k) => out.push({ t: join(lang, a, b, e), p: [i, j, k] }))));
+  return out;
+}
+// 最近の下書き（新しい順）とくらべて、同じ書き出し・本文・絵文字ほど点が高い（＝出にくい）。同じ文は最後に回す
+function score(c, recent, used) {
+  let s = used.has(c.t) ? 100 : 0;
+  recent.forEach((r, i) => {
+    const w = 1 / (i + 1);
+    if (r.p[0] === c.p[0]) s += 1 * w;
+    if (r.p[1] >= 0 && r.p[1] === c.p[1]) s += 1.5 * w;
+    if (r.p[2] > 0 && r.p[2] === c.p[2]) s += 0.5 * w;
+    if (r.t === c.t) s += 5 * w;
+  });
+  return s;
+}
+// ほかのコメントの下書きから「最近使った部品」を集める（同じ言語・種類、3日以内、新しい順）
+export function recentOf(items, lang, kind, now = Date.now(), skipId = "") {
+  const C = new Map(combos(lang, kind).map((c) => [c.t, c]));
+  const xs = Object.values(items || {}).filter((x) => x.id !== skipId && x.draft && x.lang === lang && x.kind === kind && now - (x.dt || Date.parse(x.at)) < 3 * DAY)
+    .sort((a, b) => (b.dt || Date.parse(b.at)) - (a.dt || Date.parse(a.at)));
+  const used = new Set(Object.values(items || {}).filter((x) => x.id !== skipId && x.draft && now - (x.dt || Date.parse(x.at)) < 3 * DAY).map((x) => x.draft));
+  return { recent: xs.map((x) => C.get(x.draft)).filter(Boolean).slice(0, 8), used };
+}
+// そのコメントに合う文を、出す順に並べる（種類は手で直したもの it.fix を優先）
+function ordered(it, ctx) {
   const c = classify(it.text), kind = it.fix || c.kind;
   if (kind === "bot") return [];
-  const L = TEMPLATES[c.lang] || TEMPLATES.en;
-  let list = L[kind] || L.other;
-  if (kind === "praise" && c.word && L.praiseW) list = L.praiseW.concat(list);
-  if (kind === "tag" && !c.friend) list = L.other;
-  return list.map((s) => s.replace("{w}", c.word).replace("{f}", c.friend));
+  const r = ctx || { recent: [], used: new Set() };
+  return combos(c.lang, kind).map((x) => ({ ...x, s: score(x, r.recent, r.used) + (h(it.id + x.t) % 1000) / 1e5 }))
+    .sort((a, b) => a.s - b.s);
+}
+// 候補の一覧（4つまで）。書き出しも本文もなるべくばらばらに
+export function options(it, ctx) {
+  const all = ordered(it, ctx), out = [], A = new Set(), B = new Set();
+  for (const pass of [0, 1, 2]) for (const x of all) {
+    if (out.length >= 4) break;
+    if (out.includes(x.t)) continue;
+    if (pass === 0 && (A.has(x.p[0]) || (x.p[1] >= 0 && B.has(x.p[1])))) continue;
+    if (pass === 1 && A.has(x.p[0]) && x.p[1] >= 0 && B.has(x.p[1])) continue;
+    out.push(x.t); A.add(x.p[0]); B.add(x.p[1]);
+  }
+  return out;
 }
 export const KINDS = ["complaint", "buy", "price", "question", "appq", "who", "tag", "answer", "love", "praise", "want", "did", "same", "hi", "emoji", "gif", "other", "bot"];
-export function draft(it, n = 0) {
-  const c = classify(it.text), kind = it.fix || c.kind, o = options(it);
-  return { kind, lang: c.lang, draft: o.length ? o[(h(it.id) + n) % o.length] : "" };
+// n 番目の案（0 がいちばん出しやすい文）
+export function draft(it, n = 0, ctx) {
+  const c = classify(it.text), kind = it.fix || c.kind, o = options(it, ctx);
+  return { kind, lang: c.lang, draft: o.length ? o[n % o.length] : "" };
 }
+// 一覧用：items 全体を見て ctx を作る
+function ctxFor(items, it, now) { const c = classify(it.text); return recentOf(items, c.lang, it.fix || c.kind, now, it.id); }
 
 async function gget(f, path, params, token) {
   const base = /^EAA/.test(token) ? FB_API : IG_API;
@@ -181,16 +230,11 @@ export async function cmRun(storage, f = fetch, now = Date.now()) {
       }
       seen[m.id] = m.comments_count;
     }
-    // 下書き：まだないもの（型から選ぶ）
+    // 下書き：まだないもの。古いコメントから順に、最近使った部品を避けて選ぶ（選んだものもすぐ「最近」に入る）
     let drafted = 0;
-        // 最近3日（どの投稿でも）に使った文もとばす。同じ文の連発がいちばんボットっぽく見えるため
-    const u = new Set();
-    for (const x of Object.values(items)) if (x.draft && now - Date.parse(x.at) < 3 * DAY) u.add(x.draft);
     for (const x of Object.values(items).sort((a, b) => Date.parse(a.at) - Date.parse(b.at))) {
       if (x.status !== "open" || x.kind) continue;
-      let n = 0, d = draft(x, 0);
-      while (d.draft && u.has(d.draft) && n < 6) d = draft(x, ++n);
-      Object.assign(x, d, { n }); if (d.draft) u.add(d.draft); drafted++;
+      Object.assign(x, draft(x, 0, ctxFor(items, x, now)), { n: 0, dt: now + drafted }); drafted++;  // dt で新しい順がわかるように1ずつずらす
     }
     for (const id of Object.keys(items)) if (now - Date.parse(items[id].at) > KEEP) delete items[id];
     for (const id of Object.keys(posts)) if (now - Date.parse(posts[id].at) > KEEP) { delete posts[id]; delete seen[id]; }
@@ -208,7 +252,8 @@ export async function cmHandle(storage, action, input, who, rank, f = fetch, now
   const r = who.owner ? HIYOKO_RANK.owner : typeof rank === "number" ? rank : HIYOKO_RANK.guest;
   if (r < HIYOKO_RANK.admin) return { error: "forbidden" };
   if (action === "cm_list") {
-    const items = Object.values((await storage.get("cm:items")) || {}).map((x) => x.status === "open" ? { ...x, opts: options(x) } : x).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+    const all = (await storage.get("cm:items")) || {};
+    const items = Object.values(all).map((x) => x.status === "open" ? { ...x, opts: options(x, ctxFor(all, x, now)) } : x).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
     const s = (await storage.get("cm:status")) || {};
     return { items, posts: (await storage.get("cm:posts")) || {}, open: items.filter((x) => x.status === "open").length,
       last: s.last || 0, ok: s.ok || 0, err: s.err || "", ig: !!(await storage.get("ig:token")) };
@@ -220,18 +265,40 @@ export async function cmHandle(storage, action, input, who, rank, f = fetch, now
     if (["open", "done", "hidden"].includes(input.status)) { it.status = input.status; it.by = input.status === "open" ? "" : (who.email || "owner"); it.done = input.status === "open" ? 0 : now; }
     if (typeof input.draft === "string") it.draft = input.draft.slice(0, 500);
     // 種類を手で直す → 候補もその種類のものに
-    if (KINDS.includes(input.kind)) { it.fix = input.kind; it.kind = input.kind; it.draft = options(it)[0] || ""; }
+    if (KINDS.includes(input.kind)) { it.fix = input.kind; it.kind = input.kind; it.draft = options(it, ctxFor(items, it, now))[0] || ""; it.dt = now; }
+    if (input.del && it.test) { delete items[it.id]; await storage.put("cm:items", items); return { ok: true, deleted: it.id }; }
     await storage.put("cm:items", items);
-    return { ok: true, item: { ...it, opts: options(it) } };
+    return { ok: true, item: { ...it, opts: options(it, ctxFor(items, it, now)) } };
   }
   if (action === "cm_redraft") {
     const items = (await storage.get("cm:items")) || {};
     const it = items[String(input.id || "")];
     if (!it) return { error: "none" };
     const n = (it.n || 0) + 1;
-    Object.assign(it, draft(it, n), { n });
+    Object.assign(it, draft(it, n, ctxFor(items, it, now)), { n, dt: now });
     await storage.put("cm:items", items);
-    return { ok: true, item: { ...it, opts: options(it) } };
+    return { ok: true, item: { ...it, opts: options(it, ctxFor(items, it, now)) } };
+  }
+  // テスト用のコメントを1件（画面の中だけ。IG・X には出ない。「テスト」の札つき、cm_set {del} で消せる）
+  if (action === "cm_test") {
+    const items = (await storage.get("cm:items")) || {};
+    const T = ["so cute 🐣", "I love this", "gm hiyoko", "how do i buy?", "かわいい", "귀여워요", "same 😮‍💨", "I got it"];
+    const text = typeof input.text === "string" && input.text.trim() ? input.text.trim().slice(0, 300) : T[Math.floor(now / 1000) % T.length];
+    const id = "test-" + now;
+    const it = { id, post: "test", user: "test_user", text, at: new Date(now).toISOString(), likes: 0, status: "open", test: true, draft: "", kind: "", lang: "" };
+    items[id] = it;
+    Object.assign(it, draft(it, 0, ctxFor(items, it, now)), { n: 0, dt: now });
+    await storage.put("cm:items", items);
+    return { ok: true, item: { ...it, opts: options(it, ctxFor(items, it, now)) } };
+  }
+  // X 用（コメントは集めない）：言語と種類から候補を4つ。recent＝その端末で最近コピーした文（新しい順）→ 部品がかぶらないように選ぶ
+  if (action === "cm_opts") {
+    const lang = ["en", "ja", "ko"].includes(input.lang) ? input.lang : "en", kind = KINDS.includes(input.kind) ? input.kind : "love";
+    const C = new Map(combos(lang, kind).map((c) => [c.t, c]));
+    const rec = (Array.isArray(input.recent) ? input.recent : []).slice(0, 12).map(String);
+    const ctx = { recent: rec.map((t) => C.get(t)).filter(Boolean), used: new Set(rec) };
+    const it = { id: "x" + (h(rec.join("|")) % 997), text: "", fix: kind };
+    return { ok: true, opts: kind === "bot" ? [] : options({ ...it, text: lang === "ja" ? "あ" : lang === "ko" ? "아" : "a" }, ctx) };
   }
   if (action === "cm_run") return cmRun(storage, f, now);
   return { error: "bad" };
