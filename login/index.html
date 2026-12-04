@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ログイン | とわなにか</title>
+<meta name="description" content="とわなにか共通アカウント（HIYOKO・NACHA・REMITECH・REEL・YUYU・トライアスロンで共通）">
+<script type="module" src="/triathlon/login/auth.js?v=0.29"></script>
+<style>
+/* とわなにか共通ログイン（2026-12-04）。どのプロジェクトからも ?next=/パス で来て、終わったら戻る */
+:root{--bg:#fffdf3;--card:#fff;--ink:#2b2416;--muted:#6b675a;--line:#e8e2cc;--acc:#3a2a12;--acc-ink:#fff;--ok:#2e7d4f;--ng:#c0392b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1a15;--card:#26231c;--ink:#f3efe2;--muted:#b3ad9a;--line:#3b372c;--acc:#fee377;--acc-ink:#2b2416;--ok:#7fd3a0;--ng:#ff8a7a}}
+:root[data-theme="dark"]{--bg:#1c1a15;--card:#26231c;--ink:#f3efe2;--muted:#b3ad9a;--line:#3b372c;--acc:#fee377;--acc-ink:#2b2416;--ok:#7fd3a0;--ng:#ff8a7a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "M PLUS Rounded 1c","Noto Sans JP",system-ui,sans-serif}
+main{max-width:440px;margin:0 auto;padding:48px 16px}
+.brand{font-weight:800;letter-spacing:.06em;color:var(--muted);font-size:.9rem;margin:0}
+h1{font-size:1.6rem;margin:4px 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:1rem;font-family:inherit;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.85rem;margin:18px 0}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+form{display:grid;gap:12px}
+label{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+input{min-height:46px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;width:100%}
+.links{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.links button{background:none;border:0;color:var(--ink);text-decoration:underline;font:inherit;font-size:.88rem;cursor:pointer;padding:6px 0}
+.msg{min-height:1.5em;margin:12px 0 0;font-size:.9rem}
+.msg.ng{color:var(--ng)}.msg.ok{color:var(--ok)}
+.me{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.av{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;background:#fee377;color:#3a2a12;font-weight:800;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.me b,.me small{display:block;overflow-wrap:anywhere}.me small{color:var(--muted)}
+.stack{display:grid;gap:10px}
+.big{font-size:2.4rem;text-align:center;margin:0}
+.center{text-align:center}
+.foot{margin-top:24px;text-align:center;font-size:.85rem}
+.foot a{color:var(--muted)}
+.lang{display:flex;justify-content:center;gap:6px;margin-top:16px}
+.lang button{background:none;border:1px solid var(--line);border-radius:99px;padding:4px 12px;color:var(--muted);font:inherit;font-size:.8rem;cursor:pointer}
+.lang button[aria-pressed="true"]{color:var(--ink);border-color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<p class="brand">TOWANANIKA</p>
+<h1 data-t="h">とわなにか アカウント</h1>
+<div class="card" id="out" hidden>
+  <button class="btn" id="g" type="button"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span data-t="g">Googleで続ける</span></button>
+  <div class="or"><span data-t="or">またはメール</span></div>
+  <form id="f" novalidate>
+    <label id="name-row" hidden><span data-t="name">名前</span><input id="name" autocomplete="nickname" maxlength="20"></label>
+    <label><span data-t="mail">メールアドレス</span><input id="mail" type="email" autocomplete="email" required></label>
+    <label><span data-t="pass">パスワード（6文字以上）</span><input id="pass" type="password" autocomplete="current-password" minlength="6" required></label>
+    <button class="btn pri" id="go" type="submit" data-t="login">ログイン</button>
+    <div class="links"><button type="button" id="toggle" data-t="toSignup">新しく登録</button><button type="button" id="reset" data-t="forgot">パスワードを忘れた</button></div>
+  </form>
+</div>
+<div class="card" id="verify" hidden>
+  <p class="big">✉️</p>
+  <p class="center"><b id="v-mail"></b></p>
+  <p class="center" data-t="vSent">確認メールを送りました。メールのリンクを押してください。</p>
+  <div class="stack"><button class="btn pri" id="v-done" type="button" data-t="vDone">確認しました</button><button class="btn" id="v-again" type="button" data-t="vAgain">もう一度送る</button><button class="btn" id="v-out" type="button" data-t="logout">ログアウト</button></div>
+</div>
+<div class="card" id="in" hidden>
+  <div class="me"><span class="av" id="av"></span><div><b id="me-name"></b><small id="me-mail"></small></div></div>
+  <div class="stack"><a class="btn pri" id="next" href="/" data-t="cont">続ける</a><button class="btn" id="out-btn" type="button" data-t="logout">ログアウト</button></div>
+</div>
+<p class="msg" id="msg" role="status"></p>
+<div class="lang" id="lang"></div>
+<p class="foot"><a href="/" data-t="home">とわなにか</a></p>
+</main>
+<script>
+(function(){
+  var T={
+    h:['とわなにか アカウント','Towananika account','토와나니카 계정'], g:['Googleで続ける','Continue with Google','Google로 계속'], or:['またはメール','or email','또는 이메일'],
+    name:['名前','Name','이름'], mail:['メールアドレス','Email','이메일'], pass:['パスワード（6文字以上）','Password (6+ characters)','비밀번호(6자 이상)'],
+    login:['ログイン','Log in','로그인'], signup:['登録する','Sign up','가입하기'], toSignup:['新しく登録','Create account','새로 가입'], toLogin:['登録ずみの方はログイン','Already have an account? Log in','이미 계정이 있으면 로그인'],
+    forgot:['パスワードを忘れた','Forgot password','비밀번호를 잊었어요'], vSent:['確認メールを送りました。メールのリンクを押してください。','We sent a confirmation email. Please open the link in it.','확인 메일을 보냈어요. 메일의 링크를 눌러 주세요.'],
+    vDone:['確認しました','I confirmed it','확인했어요'], vAgain:['もう一度送る','Send again','다시 보내기'], logout:['ログアウト','Log out','로그아웃'], cont:['続ける','Continue','계속'], home:['とわなにか','Towananika','토와나니카'],
+    sent:['送りました','Sent','보냈어요'], notYet:['まだ確認できていません','Not confirmed yet','아직 확인되지 않았어요'], resetSent:['パスワードを決めなおすメールを送りました','We sent a password reset email','비밀번호 재설정 메일을 보냈어요'],
+    needMail:['メールアドレスを入れてください','Please enter your email','이메일을 입력해 주세요'], wait:['読みこみ中です。少し待ってください','Loading. Please wait a moment','불러오는 중이에요. 잠시 기다려 주세요'],
+    'auth/invalid-email':['メールアドレスの形がちがいます','Invalid email address','이메일 형식이 달라요'], 'auth/missing-password':['パスワードを入れてください','Please enter a password','비밀번호를 입력해 주세요'],
+    'auth/weak-password':['パスワードは6文字以上にしてください','Use 6 or more characters','비밀번호는 6자 이상으로 해 주세요'], 'auth/email-already-in-use':['このメールは登録ずみです。ログインしてください','This email is already registered. Please log in','이미 가입된 이메일이에요. 로그인해 주세요'],
+    'auth/invalid-credential':['メールアドレスかパスワードがちがいます','Wrong email or password','이메일 또는 비밀번호가 달라요'], 'auth/too-many-requests':['何度も失敗しました。少し時間をおいてください','Too many tries. Please wait a little','시도가 너무 많아요. 잠시 후에 해 주세요'],
+    err:['うまくいきませんでした','Something went wrong','잘 되지 않았어요']
+  };
+  T['auth/wrong-password']=T['auth/invalid-credential']; T['auth/user-not-found']=T['auth/invalid-credential'];
+  var L=['ja','en','ko'], NAMES={ja:'日本語',en:'English',ko:'한국어'}, lang='ja';
+  try{lang=localStorage.getItem('hiyoko-lang')||'';}catch(e){}
+  if(L.indexOf(lang)<0){var n=(navigator.language||'ja').slice(0,2);lang=L.indexOf(n)>=0?n:'ja';}
+  function t(k){var v=T[k];return v?v[L.indexOf(lang)]:k;}
+  function $(id){return document.getElementById(id);}
+  var signup=false, u0;
+  function paint(){
+    document.documentElement.lang=lang; document.title=t('login')+' | '+t('home');
+    document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=t(e.getAttribute('data-t'));});
+    $('go').textContent=t(signup?'signup':'login'); $('toggle').textContent=t(signup?'toLogin':'toSignup');
+    var box=$('lang'); box.replaceChildren();
+    L.forEach(function(l){var b=document.createElement('button');b.type='button';b.textContent=NAMES[l];b.setAttribute('aria-pressed',l===lang?'true':'false');b.onclick=function(){lang=l;try{localStorage.setItem('hiyoko-lang',l);}catch(e){}paint();};box.appendChild(b);});
+  }
+  // 戻り先：このサイトの中のパスだけ
+  var next='/'; try{var q=new URLSearchParams(location.search).get('next')||'';if(/^\/(?!\/)/.test(q))next=q;}catch(e){}
+  $('next').href=next;
+  function say(k,cls,raw){var m=$('msg');m.className='msg '+(cls||'');m.textContent=raw||(k?t(k):'');}
+  function fail(e){say(T[e&&e.code]?e.code:'err','ng');}
+  function show(u){
+    u0=u; say('');
+    $('out').hidden=!!u; $('in').hidden=!u||!u.verified; $('verify').hidden=!u||!!u.verified;
+    if(!u)return;
+    if(!u.verified){$('v-mail').textContent=u.email;return;}
+    $('me-name').textContent=u.name; $('me-mail').textContent=u.email;
+    var av=$('av'); av.replaceChildren();
+    if(u.photo){var im=document.createElement('img');im.src=u.photo;im.alt='';im.referrerPolicy='no-referrer';av.appendChild(im);} else av.textContent=(u.name||u.email||'?').charAt(0).toUpperCase();
+    if(next!=='/')location.replace(next);
+  }
+  document.addEventListener('tri-user',function(e){show(e.detail);});
+  $('g').onclick=function(){if(!window.triLogin)return say('wait','ng');window.triLogin('google').catch(fail);};
+  $('toggle').onclick=function(){signup=!signup;$('name-row').hidden=!signup;$('pass').autocomplete=signup?'new-password':'current-password';say('');paint();};
+  $('f').onsubmit=function(ev){ev.preventDefault();say('');
+    if(!window.triMailLogin)return say('wait','ng');
+    var m=$('mail').value.trim(),p=$('pass').value,nm=$('name').value.trim(),b=$('go');b.disabled=true;
+    (signup?window.triMailSignup(m,p,nm):window.triMailLogin(m,p)).then(function(){$('f').reset();},fail).then(function(){b.disabled=false;});};
+  $('reset').onclick=function(){var m=$('mail').value.trim();if(!m)return say('needMail','ng');if(!window.triMailReset)return say('wait','ng');
+    window.triMailReset(m).then(function(){say('resetSent','ok');},fail);};
+  $('v-again').onclick=function(){window.triMailVerify&&window.triMailVerify().then(function(){say('sent','ok');},fail);};
+  $('v-done').onclick=function(){window.triReload&&window.triReload().then(function(u){if(u&&!u.verified)say('notYet','ng');},fail);};
+  $('v-out').onclick=$('out-btn').onclick=function(){window.triLogout&&window.triLogout();};
+  paint();
+  // auth.js がまだなら、少し待ってからログイン前の画面を出す
+  setTimeout(function(){if(window.TRI_USER===undefined)show(null);},1500);
+  if(window.TRI_USER!==undefined)show(window.TRI_USER);
+})();
+</script>
+</body>
+</html>
