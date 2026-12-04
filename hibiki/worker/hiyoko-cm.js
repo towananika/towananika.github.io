@@ -27,7 +27,7 @@ const WANT = /please (make|add|do)|make (a|more)|more (of|videos|please)|we want
 const ANS = /i got (it|you)|got (it|you)|caught|gotcha|my guess|i guess|\b(egg|number|no\.?) ?\d\b|^\s*\d\s*$|answer|정답|잡았|つかまえ|正解|答え/i;
 const DID = /drinking|drank|did it|just did|done ✅|on it|stretch(ed|ing)|i'?m drinking|마셨|했어요|飲んだ|やった|しました/i;
 const SAME = /\bsame\b|\bme\b ?(too|every|rn|today)?$|mood|literally me|so me|this is me|relatable|me fr|공감|나야|ㅇㅈ|わかる|それな|私だ/i;
-const HI = /^\s*(gm|gn|good (morning|night)|hello|hi+|hey|yo|안녕|좋은 아침|おはよう|こんにちは|おやすみ)\b/i;
+const HI = /^\s*(gm|gn|good (morning|night)|hello|hi+|hey|yo|안녕|좋은 아침|おはよう|こんにちは|おやすみ)(?![a-z])/i;
 const LOVE = /lo+ve|luv|❤|💛|💕|💖|😍|🥰|😘|사랑|좋아|好き|愛/i;
 const NICE = /\b(cute|cutie|adorable|kawaii|sweet|great|nice|cool|amazing|awesome|beautiful|funny|lol|lmao|haha+)\b|귀여|예쁘|최고|かわい|可愛|すごい|最高|笑/i;
 // 16種類（企画ドキュメント 2026-11-30）。上から順に当てはめる
@@ -286,7 +286,7 @@ export async function cmHandle(storage, action, input, who, rank, f = fetch, now
     const T = ["so cute 🐣", "how do i buy?", "かわいい", "귀여워요", "same 😮‍💨", "I got it", "gm hiyoko", "when binance?", "アプリが開かない", "이거 뭐예요?", "I love this", "おはよう"];
     const pf = input.pf === "x" ? "x" : "ig", n = Math.min(5, Math.max(1, Number(input.n) || 1));
     const one = typeof input.text === "string" && input.text.trim() ? input.text.trim().slice(0, 300) : "";
-    const k0 = Math.floor(now / 1000) % T.length, out = [];
+    const k0 = (Math.floor(now / 1000) + (pf === "x" ? 2 : 0)) % T.length, out = [];
     for (let i = 0; i < n; i++) {
       const at = now - (n - 1 - i) * 1000, id = "test-" + pf + "-" + at;
       const it = { id, post: "test", user: "test_user" + (i + 1), text: one || T[(k0 + i * 5) % T.length], at: new Date(at).toISOString(), likes: 0, status: "open", test: true, pf, draft: "", kind: "", lang: "" };
