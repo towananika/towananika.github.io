@@ -1,6 +1,13 @@
 [
 [
 "2026-12-04",
+367,
+"管理画面の「ホームへ」ボタンを外した（左上のHIYOKOからホームに行けるため）。「管理トップ」はスマホでも文字つきに",
+"Removed the \"Home\" button on admin screens (the HIYOKO logo already goes home). \"Admin home\" now shows its label on phones too",
+"관리 화면의 '홈으로' 버튼을 없앴습니다(왼쪽 위 HIYOKO로 홈에 갈 수 있어서). '관리 홈'은 휴대폰에서도 글자와 함께 표시"
+],
+[
+"2026-12-04",
 366,
 "コメント返信：12月4日までに届いたコメントは管理の対象外に（未対応のまま確定して非表示。消してはいません）。12月5日から届くコメントだけを返します",
 "Comment replies: comments received up to Dec 4 are now out of scope (left as-is and hidden, not deleted). Only comments from Dec 5 on are handled.",
