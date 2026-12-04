@@ -9,7 +9,7 @@
 - データ: `posts.json`（チャンネル・docs・telegramAt）、`book_rows.json`（予約の行）、`chores.json`（いいね・フォロー）、`kpi.json`、`schedule.json`、`plans.json`（企画タブ。月ごとの投稿企画）
 - サーバー: `worker/chores-worker.js`（Cloudflare Worker + Durable Object `HubDO`。/chores /book /code /ws）
 - 公開: GitHub Pages https://towananika.github.io/remitech/ （service worker なし）
-- オーナーページ `owner/`（2026-12-04 に /owner/ から移した。ハブの index.html とは別ページ）: 入口 `owner/` → `owner/posts/` 投稿管理（プロジェクトを選ぶと、そのプロジェクトの投稿管理 `/reel/admin/posts/`・`/yuyu/admin/posts/` を枠の中に出す）・`owner/board/` 予約管理＝投稿予約ボード（`book_rows.json` と `/book`）・`owner/settings/`。くわしくはルートの CLAUDE.md
+- オーナーページ `owner/`（2026-12-04 に /owner/ から移した。ハブの index.html とは別ページ）: 入口 `owner/` → `owner/posts/` 投稿づくり（旧名：投稿管理）（プロジェクトを選ぶと、そのプロジェクトの投稿管理 `/reel/admin/posts/`・`/yuyu/admin/posts/` を枠の中に出す）・`owner/board/` 投稿管理（旧名：投稿予約ボード・予約管理。説明書は `owner/board/guide/`）（`book_rows.json` と `/book`）・`owner/settings/`。くわしくはルートの CLAUDE.md
 
 ## トークン節約
 - **index.html を全文読まない。** 先に Grep で行を引き、`Read(offset, limit)` で 30〜150 行だけ読む
