@@ -6,6 +6,8 @@
 ひびきは日本語だけで読む（サイトの表示はすべて日本語）。**ハングルは使わない**（原本が韓国語でも）。韓国ならではの言葉は日本語に言いかえ、必要なら「補足」（`> 補足：…`）で説明する（2026-10-11）。新しい内容はトークン節約のため、まず `/mnt/project-files/hibiki/` に md で書き、Webページにするのは頼まれたときだけ（2026-10-11）。ページは文字を少なく、図・メーター・カードで見せる。
 勉強の章は HTML を作らず `study/notes/chN.md`（絵の出る md）を書き、`study/view.html?n=chN` で見せる。科目は `study/index.html`（科目えらび）に1枚足す（デジタル経済は `study/digital.html`、食の暮らしは `view.html?n=tradition7`）。難しい言葉は `study/glossary.json` に足す（選んで「あとで聞く」に入れた言葉の答え）。書き方は `study/notes/README.md`、理由は `/mnt/project-files/hibiki/study/token-research.md`。
 
+「人間心理学」を探すときは、既存の教材 [人間理解学 — 自分と人を知る](study/notes/human-understanding.md) を参照する。講座の全体像と、第1〜3講の本文がある。学習ページは `study/view.html?n=human-understanding`。
+
 ## 新しいページを足す手順
 1. `<name>/index.html` を作る。既存ページ（`timeline/` `study/` `home/`）の head と `:root` の色をそのまま写す（木 `--wood`・セージ `--sage`・青 `--blue`・赤 `--red`、ダークモード対応、`max-width:480px`）。
    見やすさの決まり（2026-12-02）：文字は12px以上、説明文・小さい字は13px以上。色は文字が読める濃さにそろえてある（明るいとき `--muted:#6b6355` `--wood:#85633f` `--sage:#5f7358` `--blue:#52708e` `--red:#a8553f`、暗いとき `--muted:#b8ae9a`）。うすい色に戻さない。
