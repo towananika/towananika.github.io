@@ -42,7 +42,7 @@ ADMIN_TREE = [
   ("🏠 きょうの仕事", [("きょうの仕事", "mgt/home/", "mem")]),
   ("✍️ 毎日の運用", [("コメント返信", "mgt/comments/", "adm"), ("投稿チェック", "internal/play/", "mem"), ("返信の決まり", "internal/cmplan/", "adm")]),
   ("🎯 目標と数字", [("目標と計画", "mgt/", "adm")]),
-  ("⚙️ 設定", [("メンバーと招待", "internal/admin/", "adm"), ("資料の登録", "internal/admin/#docs-h", "adm"), ("Instagram 取り込み", "internal/admin/#ig-h", "adm"), ("ページの部品（見本）", "kit/", "adm")]),
+  ("⚙️ 設定", [("メンバーと招待", "internal/admin/", "adm"), ("資料の登録", "internal/admin/#docs-h", "adm"), ("Instagram 取り込み", "internal/admin/#ig-h", "adm"), ("X 取り込み（CSV）", "internal/admin/#x-h", "adm"), ("ページの部品（見本）", "kit/", "adm")]),
 ]
 ADMIN_PAGES = ["mgt/home/", "internal/admin/", "mgt/", "mgt/comments/", "internal/cmplan/", "internal/strategy/", "internal/review/", "internal/play/", "kit/"]
 

@@ -20,16 +20,35 @@
 
   function md(t) { var d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate(); }
   // 📊 先週の成績表（2026-12-04）：北極星（週の新規フォロー）と、次に作るもの。数字→次の一手 を1か所で
-  function score(ig, xw, now) {
+  // X：管理ページで入れたCSV（x_data）があれば、その最後の7日。なければ SNS分析の週データ（analysis/week.json）
+  function xWeek(xd, xw) {
+    var ks = xd && !xd.error ? Object.keys(xd.days || {}).sort() : [];
+    if (ks.length) {
+      var last = ks[ks.length - 1], from = new Date(Date.parse(last) - 6 * DAY).toISOString().slice(0, 10), f = 0, u = 0, top = null;
+      ks.filter(function (k) { return k >= from; }).forEach(function (k) { f += xd.days[k].follows || 0; u += xd.days[k].unfollows || 0; });
+      (xd.posts || []).forEach(function (p) { if (p.at >= from && p.at <= last && (!top || p.imp > top.imp)) top = p; });
+      return { week: from, end: last, days: ks.filter(function (k) { return k >= from; }).length, follows: f, unfollows: u,
+        top: top ? [{ t: top.text, u: top.url, imp: top.imp, likes: top.likes, date: top.at }] : [] };
+    }
+    return xw && xw.x && xw.x[xw.x.length - 1];
+  }
+  // X のフォロワー数：入れた数（なければ 11/30 の 348）＋ そのあとの日ごとの増減
+  function xFollowers(xd) {
+    var base = xd && xd.account ? xd.account : { followers: 348, date: '2026-11-30' }, add = 0, ks = Object.keys((xd && xd.days) || {}).sort();
+    ks.forEach(function (k) { if (k > base.date) add += (xd.days[k].follows || 0) - (xd.days[k].unfollows || 0); });
+    return { n: base.followers + add, note: 'X ' + n(base.followers + add) + '（' + md(base.date) + ' ' + n(base.followers) + '人' + (add ? '＋CSVの増減' : '') + '）', last: ks[ks.length - 1] };
+  }
+  function score(ig, xw, now, xd) {
     var out = [], st = [], tot = 0, next = [];
-    var xl = xw && xw.x && xw.x[xw.x.length - 1];
+    var xl = xWeek(xd, xw);
     if (xl) {
       var xn = (xl.follows || 0) - (xl.unfollows || 0); tot += xn;
-      st.push({ label: 'X（' + md(xl.week) + '〜' + (xl.days < 7 ? '・' + xl.days + '日分' : '') + '）', value: xn, unit: '人' });
+      st.push({ label: 'X（' + md(xl.week) + '〜' + (xl.end ? md(xl.end) : '') + (xl.days < 7 ? '・' + xl.days + '日分' : '') + '）', value: xn, unit: '人' });
       var xt = (xl.top || [])[0];
       if (xt && /^https:\/\/x\.com\//.test(xt.u || '')) next.push({ icon: '🐦', title: 'Xの当たりの続き（スハ）', href: xt.u,
         text: md(xt.date) + '「' + String(xt.t).slice(0, 28) + '…」表示 ' + n(xt.imp) + '・いいね ' + n(xt.likes) + '。同じ話題・同じ形で続きを' });
-      if (now - Date.parse(xl.week) > 14 * DAY) next.push({ icon: '📥', title: 'Xの数字が古い', tone: 'warn', text: md(xl.week) + 'の週までです。X Analytics の書き出しCSVで更新してください' });
+      var xe = xl.end || new Date(Date.parse(xl.week) + 6 * DAY).toISOString().slice(0, 10);
+      if (now - Date.parse(xe) > 8 * DAY) next.push({ icon: '📥', title: 'Xの数字が古い', tone: 'warn', href: '../../internal/admin/#x-h', text: md(xe) + 'までです。X Analytics の書き出しCSVを入れてください（管理者）' });
     }
     if (ig && !ig.error) {
       var ks = Object.keys(ig.days || {}).sort().slice(-7), ign = 0, got = 0;
@@ -52,7 +71,7 @@
     return out;
   }
 
-  function build(me, ig, cm, ls, xw) {
+  function build(me, ig, cm, ls, xw, xd) {
     var admin = me.rank >= 3, now = Date.now(), blocks = [];
     // ① 返信（ジソン）— 一番時間に追われる仕事なので一番上
     var post = [];
@@ -88,7 +107,7 @@
     if (mi >= 0) blocks.splice(mi, 1, mk, prog); else blocks.push(mk);
 
     // 成績表：月曜（数字の見直し日）は一番上、ほかの日は制作のあと
-    var sc = score(ig, xw, now);
+    var sc = score(ig, xw, now, xd);
     if (new Date(now).getDay() === 1) blocks = sc.concat(blocks); else blocks = blocks.concat(sc);
 
     // ③ 管理者だけ：チームの準備と目標
@@ -102,7 +121,8 @@
       adm.push({ icon: '🎯', title: '目標と計画', href: '../', text: '3万人までの道すじ・今期の目標' });
       blocks.push({ type: 'cards', heading: '🧭 管理', items: adm });
       var f = ig && ig.account && ig.account.followers;
-      if (f) blocks.push({ type: 'goal', heading: '🐣 3万人まで', value: f + 348, target: GOAL, unit: '人', sub: 'IG ' + n(f) + '（自動）＋ X 348（11/30 手入力）。2029年1月1日まで' });
+      var xf = xFollowers(xd);
+      if (f) blocks.push({ type: 'goal', heading: '🐣 3万人まで', value: f + xf.n, target: GOAL, unit: '人', sub: 'IG ' + n(f) + '（自動）＋ ' + xf.note + '。2029年1月1日まで' });
     }
     return { noTitle: true, blocks: blocks };
   }
@@ -117,8 +137,9 @@
         me.rank = rank;
         if (rank < 2) { msg(u.email + ' はまだ関係者に入っていません。管理者に追加してもらってください。'); return; }
         return Promise.all([call(tk, 'ig_data'), rank >= 3 ? call(tk, 'cm_list') : null, rank >= 3 ? call(tk, 'list') : null,
-          fetch('../../analysis/week.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })]).then(function (r) {
-          window.HyKit.render(box, build(me, r[0], r[1], r[2], r[3]));
+          fetch('../../analysis/week.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+          call(tk, 'x_data')]).then(function (r) {
+          window.HyKit.render(box, build(me, r[0], r[1], r[2], r[3], r[4]));
           gate.hidden = true; box.hidden = false;
         });
       });
