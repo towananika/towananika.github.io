@@ -76,12 +76,12 @@
   .ais i { flex:none; width:4.2em; font-style:normal; font-size:12px; font-weight:800; border-radius:8px; text-align:center; padding:1px 0; }
   .ais i.l { background:var(--sage-soft); color:var(--sage); } .ais i.s { background:var(--red-soft); color:var(--red); } .ais i.c { background:var(--blue-soft); color:var(--blue); }
   .rows { display:grid; }
-  .rows a.row { display:grid; grid-template-columns:3.4em 1fr 1.8em 0.8em; gap:0 8px; align-items:center; padding:8px 0; border-top:1px solid var(--border); text-decoration:none; color:var(--text); }
+  .rows a.row { display:grid; grid-template-columns:3.4em 1fr 2.2em 0.8em; gap:0 8px; align-items:center; padding:8px 0; border-top:1px solid var(--border); text-decoration:none; color:var(--text); }
   .rows a.row:first-child { border-top:0; } .rows a.row::after { content:"›"; grid-column:4; grid-row:1 / span 2; color:var(--muted); font-size:16px; }
   .rows .tag { grid-row:span 2; text-align:center; } .rows a.row b { font-size:14px; } .rows a.row small { font-size:13px; color:var(--muted); }
-  .rows a.row.ai b { color:var(--blue); } #inst a.row { grid-template-columns:4.8em 1fr 1.8em .8em; } .why a { color:var(--muted); }
+  .rows a.row.ai b { color:var(--blue); } #inst a.row { grid-template-columns:4.8em 1fr 2.2em .8em; } .why a { color:var(--muted); }
   .rows .w { grid-column:3; grid-row:1 / span 2; font-style:normal; font-weight:800; font-size:13px; text-align:center; border-radius:8px; padding:2px 0; background:var(--blue-soft); color:var(--blue); }
-  .rows .w0, .rows .w1 { background:transparent; color:var(--muted); border:1px dashed var(--border); } .rows .w5, .rows .w6 { background:var(--blue); color:#fff; }
+  .rows .w.lo { background:transparent; color:var(--muted); border:1px dashed var(--border); } .rows .w.hi { background:var(--blue); color:#fff; }
   details.why { margin-top:10px; } details.why summary { cursor:pointer; font-size:13px; font-weight:700; color:var(--wood); }
   .hero details.why summary, .hero details.why p, .hero details.why a { color:#fff; } .hero details.why p { opacity:.92; }
   details.why p { font-size:13px; margin:6px 0 0; }
@@ -96,7 +96,7 @@
   <div class="card hero">
     <b>答え：ルールどおり積立を続ける</b>
     <p>プロの意見は割れていて、AIは3つとも「中間〜少し守り」。短い先はだれにも当てられない。</p>
-    <details class="why"><summary>根拠</summary><p>①【重み 中】向きは下の13人を重み（過去の記録つき）で割ると、守りがいちばん多い。同じエヌビディアを買う人（テッパー・ウッド）も売る人（ルネサンス・ブリッジウォーター）もいる。②【重み 高：24年分の記録】専門家の1年後の予想は、2000〜2023年に平均で年約14ポイント外れた（<a href="https://www.fool.com/investing/2024/10/27/wall-streets-big-miss-how-the-experts-got-2024-so">Motley Fool</a>）。③【重み 中：わたしの計算】予報円で、1か月後に上がっている確率は52%。</p></details>
+    <details class="why"><summary>根拠</summary><p>①【重み 50】向きは下の13人を重み（過去の記録つき）で割ると、守りがいちばん多い。同じエヌビディアを買う人（テッパー・ウッド）も売る人（ルネサンス・ブリッジウォーター）もいる。②【重み 80：24年分の記録】専門家の1年後の予想は、2000〜2023年に平均で年約14ポイント外れた（<a href="https://www.fool.com/investing/2024/10/27/wall-streets-big-miss-how-the-experts-got-2024-so">Motley Fool</a>）。③【重み 50：わたしの計算】予報円で、1か月後に上がっている確率は52%。</p></details>
   </div>
 
   <div class="card" id="cone">
@@ -109,24 +109,24 @@
       <div style="background:var(--sage-soft)"><b>74%</b><small>10年後に上がっている<br>（配当こみ 約80%）</small></div>
     </div>
     <details class="why"><summary>どうやって作った？（根拠）</summary>
-      <p><b>幅＝オプションの値段（VIX 19.4、12/1）【重み 高】</b>。近い先のゆれは、過去のゆれよりオプションの値段のほうがよく当たる（平均では少し大きめに出る）。半年ほどで、ふつうのゆれ（年17%）に戻る形にした。（<a href="https://www.ad-hoc-news.de/boerse/news/marktberichte/vix-closes-at-19-39-as-ai-rally-eases-volatility/70573773">VIX 12/1</a>）</p>
-      <p><b>まん中＝割安さ（株価が利益の何倍か）【重み 中】</b>。いまは約40倍と高いので、株価は年+3.5%（配当こみ約4.5%）。この方法は10年の結果の約4割を説明できる。バンガードの10年予想 年3.5〜5.5%とも同じくらい。（<a href="https://monevator.com/methods-of-making-stock-market-predictions-dont-work/">バンガードの研究</a>・<a href="https://rpc.cfainstitute.org/blogs/enterprising-investor/2026/cape-fear-why-high-stock-market-valuations">CFA協会 11/18</a>・<a href="https://www.morningstar.com/markets/experts-forecast-stock-bond-returns-2026-edition">Morningstar</a>）</p>
-      <p><b>使わなかったもの【重み 低】</b>：専門家の年末予想（平均 約14ポイント外れ）。<b>AIの予想</b>（丸）は参考に置いただけ（3つの平均、円のまん中より少し楽観）。いま7,350（11/30終値）。約束ではない。</p>
+      <p><b>幅＝オプションの値段（VIX 19.4、12/1）【重み 80】</b>。近い先のゆれは、過去のゆれよりオプションの値段のほうがよく当たる（平均では少し大きめに出る）。半年ほどで、ふつうのゆれ（年17%）に戻る形にした。（<a href="https://www.ad-hoc-news.de/boerse/news/marktberichte/vix-closes-at-19-39-as-ai-rally-eases-volatility/70573773">VIX 12/1</a>）</p>
+      <p><b>まん中＝割安さ（株価が利益の何倍か）【重み 50】</b>。いまは約40倍と高いので、株価は年+3.5%（配当こみ約4.5%）。この方法は10年の結果の約4割を説明できる。バンガードの10年予想 年3.5〜5.5%とも同じくらい。（<a href="https://monevator.com/methods-of-making-stock-market-predictions-dont-work/">バンガードの研究</a>・<a href="https://rpc.cfainstitute.org/blogs/enterprising-investor/2026/cape-fear-why-high-stock-market-valuations">CFA協会 11/18</a>・<a href="https://www.morningstar.com/markets/experts-forecast-stock-bond-returns-2026-edition">Morningstar</a>）</p>
+      <p><b>使わなかったもの【重み 20】</b>：専門家の年末予想（平均 約14ポイント外れ）。<b>AIの予想</b>（丸）は参考に置いただけ（3つの平均、円のまん中より少し楽観）。いま7,350（11/30終値）。約束ではない。</p>
     </details>
   </div>
 
   <div class="card">
     <h2>だれが、どっち向き？</h2>
     <div class="stack" id="stack"></div>
-    <p class="note" style="margin:0 0 6px">人数でなく、右の<b>重み</b>（6点満点）で割った。名前を押すと、その人の過去の記録。</p>
+    <p class="note" style="margin:0 0 6px">人数でなく、右の<b>重み</b>（0〜100）で割った。名前を押すと、その人の過去の記録。</p>
     <div class="rows" id="rows"></div>
-    <details class="why"><summary>重みのつけ方</summary><p>3つを0〜2点で足す（6点満点）。<b>有名かどうか・お金持ちかどうかは入れない</b>。</p><p>①<b>確かめられる</b>：公式の届け出 2／本人の発言・公表 1／見立てだけ 0。②<b>当たった記録</b>：過去の予想・大きな売買の当たり率と、ファンドの長い成績（指数に勝ったか）から計算。③<b>お金をかけている</b>：実際に買い・売りしている 2／発言だけ 1／なし 0。</p><p><b>自分で値を動かせる問題</b>：お金が多い人は、自分で買って値を上げたり、発言でまねする人を呼んだりできる。だから③は「本気かどうか」だけで、当たりの証拠にはしない。自分の持ち株を自分で宣伝した予想は、当たっても半分（例：ウッドのテスラ）。届け出の後の値上がりは、まねした人の力のことも多い。アップルのような大きな会社は、1つのファンドでは動かしにくい。</p><p>本人が選んだ「当たった話」だけのときは、外れが抜けているかもしれないので半分まで（例：マークス）。AIは記録がまだないので0。</p></details>
+    <details class="why"><summary>重みのつけ方</summary><p>0〜100 で、3つの平均。<b>有名かどうか・お金持ちかどうかは入れない</b>。向き（攻め・守り）は重みとは別に持つので、マイナスは使わない。</p><p>①<b>確かめられる</b>：公式の届け出 100／本人の発言・公表 50／見立てだけ 0。②<b>当たった記録</b>：過去の予想・大きな売買の当たり率と、ファンドの長い成績（指数に勝ったか）の平均。③<b>お金をかけている</b>：実際に買い・売りしている 100／発言だけ 50／なし 0。</p><p><b>自分で値を動かせる問題</b>：お金が多い人は、自分で買って値を上げたり、発言でまねする人を呼んだりできる。だから③は「本気かどうか」だけで、当たりの証拠にはしない。自分の持ち株を自分で宣伝した予想は、当たっても半分（例：ウッドのテスラ）。届け出の後の値上がりは、まねした人の力のことも多い。アップルのような大きな会社は、1つのファンドでは動かしにくい。</p><p>本人が選んだ「当たった話」だけのときは、外れが抜けているかもしれないので半分まで（例：マークス）。AIは記録がまだないので0。</p></details>
   </div>
 
   <div class="card">
     <h2>国の行動：金利・お金の量・支出</h2>
     <div class="rows" id="inst"></div>
-    <details class="why"><summary>根拠</summary><p>【重み 高】金利・お金の量・国の支出は、決めた本人の<b>行動</b>なので、市場を直接動かす。いまは向かい風1つ（利上げ）と追い風2つ（お金が増える・国が使う）で、ぶつかり合っている。【重み 低】でも<b>予想</b>は特別に当たるわけではない：1992〜2014年の153回の景気後退のうち、前の年の4月に予想できたのは5回だけで、国の機関も民間も同じくらい外す（<a id="study" href="#">IMFの研究 2018</a>）。</p></details>
+    <details class="why"><summary>根拠</summary><p>【重み 90】金利・お金の量・国の支出は、決めた本人の<b>行動</b>なので、市場を直接動かす。いまは向かい風1つ（利上げ）と追い風2つ（お金が増える・国が使う）で、ぶつかり合っている。【重み 34】でも<b>予想</b>は特別に当たるわけではない：1992〜2014年の153回の景気後退のうち、前の年の4月に予想できたのは5回だけで、国の機関も民間も同じくらい外す（<a id="study" href="#">IMFの研究 2018</a>）。</p></details>
   </div>
 
   <div class="card">
@@ -136,7 +136,7 @@
       <div><i>2</i><span><b>大きく下がったら買う</b><small>最高値から −20・−30・−40% で <a href="./#dip" style="color:inherit">下落買い</a></small></span></div>
       <div><i>3</i><span><b>1社に寄りすぎない</b><small>1社が株の2割をこえたら、新しいお金は他へ</small></span></div>
     </div>
-    <details class="why"><summary>根拠</summary><p>①【重み 高：届け出のしくみ】向きが割れ、届け出は約45日おくれ（9月末の中身が11月中旬に出る）で、ショートは届け出に出ないので、真似しても同じ結果にならない。②【重み 高：市場の記録】11月は S&amp;P500 −3.1%・IT株 −9.7%（<a href="https://www.foxbusiness.com/markets/stocks-11-30-2026">Fox Business</a>）で、ルールの −20% には遠い。③【重み 中】AI3つとも「AI・半導体への集中をへらす」（AIは重み低）。ファンドマネジャー調査（11月）でも、いちばん混んでいる取引は「半導体の買い」（<a href="https://en.paperjam.lu/article/investors-cool-on-ai-but-keep-an-overall-faith-in-equities">Paperjam</a>）。</p></details>
+    <details class="why"><summary>根拠</summary><p>①【重み 80：届け出のしくみ】向きが割れ、届け出は約45日おくれ（9月末の中身が11月中旬に出る）で、ショートは届け出に出ないので、真似しても同じ結果にならない。②【重み 80：市場の記録】11月は S&amp;P500 −3.1%・IT株 −9.7%（<a href="https://www.foxbusiness.com/markets/stocks-11-30-2026">Fox Business</a>）で、ルールの −20% には遠い。③【重み 50】AI3つとも「AI・半導体への集中をへらす」（AIは重み 0）。ファンドマネジャー調査（11月）でも、いちばん混んでいる取引は「半導体の買い」（<a href="https://en.paperjam.lu/article/investors-cool-on-ai-but-keep-an-overall-faith-in-equities">Paperjam</a>）。</p></details>
   </div>
 
   <p class="src">数字は2026年12月4日に調べたもの。投資の助言の資格は持っていない（自分用のまとめ）。</p>
@@ -148,7 +148,7 @@
   var t = { up: 0, mid: 0, down: 0 }, all = 0, h = "";
   INVESTORS.forEach(function (p) {
     var w = invWeight(p); t[p.stance] += w; all += w;
-    h += '<a class="row' + (p.ai ? ' ai' : '') + '" href="investor.html?id=' + p.id + '"><span class="tag ' + TAG[p.stance][0] + '">' + TAG[p.stance][1] + '</span><b>' + p.name + '</b><small>' + p.one + '</small><em class="w w' + w + '">' + w + '</em></a>';
+    h += '<a class="row' + (p.ai ? ' ai' : '') + '" href="investor.html?id=' + p.id + '"><span class="tag ' + TAG[p.stance][0] + '">' + TAG[p.stance][1] + '</span><b>' + p.name + '</b><small>' + p.one + '</small><em class="w ' + (w >= 70 ? 'hi' : w < 30 ? 'lo' : '') + '">' + w + '</em></a>';
   });
   document.getElementById("rows").innerHTML = h;
   var st = "";
@@ -159,7 +159,7 @@
   var ih = "";
   INSTITUTIONS.forEach(function (p) {
     var c = p.wind === "追い風" ? "up" : p.wind === "向かい風" ? "down" : "mid";
-    ih += '<a class="row" href="investor.html?id=' + p.id + '"><span class="tag ' + c + '">' + (p.wind === "—" ? p.kind : p.wind) + '</span><b>' + p.name + '</b><small>' + p.one + '</small><em class="w ' + (p.weight === "高" ? "w6" : "w0") + '">' + p.weight + '</em></a>';
+    ih += '<a class="row" href="investor.html?id=' + p.id + '"><span class="tag ' + c + '">' + (p.wind === "—" ? p.kind : p.wind) + '</span><b>' + p.name + '</b><small>' + p.one + '</small><em class="w ' + (p.weight >= 70 ? 'hi' : p.weight < 30 ? 'lo' : '') + '">' + p.weight + '</em></a>';
   });
   document.getElementById("inst").innerHTML = ih;
   document.getElementById("study").href = INV_STUDY[1];
