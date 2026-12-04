@@ -116,8 +116,8 @@
       var adm = [];
       if (ls && !ls.error) {
         var mem = (ls.members || []).length;
-        adm.push(mem ? { icon: '👥', title: '関係者 ' + mem + '人', href: '../../internal/admin/', text: '追加・権限の変更' } :
-          { icon: '👥', title: 'まだ関係者が0人', tone: 'warn', href: '../../internal/admin/', text: 'スハ・ヘジョンのメールを入れると、2人もこの画面を使えます' });
+        adm.push(mem ? { icon: '👥', title: '関係者 ' + mem + '人', href: '../members/', text: '追加・権限の変更' } :
+          { icon: '👥', title: 'まだ関係者が0人', tone: 'warn', href: '../members/', text: 'スハ・ヘジョンのメールを入れると、2人もこの画面を使えます' });
       }
       adm.push({ icon: '🎯', title: '目標と計画', href: '../', text: '3万人までの道すじ・今期の目標' });
       blocks.push({ type: 'cards', heading: '🧭 管理', items: adm });
