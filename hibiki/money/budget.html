@@ -102,18 +102,18 @@
 <main>
   <a class="back" href="../#money">← ひびき</a>
   <h1>家計</h1>
-  <p class="lead">1か月のお金 · ウォン（₩）。残りを投資にまわす計算は <a href="../invest/salary.html" style="color:var(--wood)">給料から投資へ</a></p>
+  <script src="fs.js" data-k="pl"></script>
+  <p class="lead">1か月のお金 · ウォン（₩）。積立・投資は費用ではない（お金を資産へ移すだけ）ので、ここには入れず③で。</p>
 
   <div class="card">
+    <h2>損益計算書（1か月）</h2>
     <div class="sum">
-      <div class="in"><small>所得（月）</small><b id="tin">0</b></div>
-      <div class="out"><small>費用（月）</small><b id="tout">0</b></div>
-      <div class="left" id="left"><small>残る額（月）</small><b id="tleft">0</b></div>
+      <div class="in"><small>収益（所得）</small><b id="tin">0</b></div>
+      <div class="out"><small>費用</small><b id="tout">0</b></div>
+      <div class="left" id="left"><small>利益（残る額）→ ③お金の流れへ</small><b id="tleft">0</b></div>
     </div>
     <div class="meter"><i id="mbar" style="width:0%"></i></div>
     <div class="note" id="mnote"></div>
-    <div class="stack" id="stack"></div>
-    <div class="legend"><span class="lg-house">住まい</span><span class="lg-life">生活費</span><span class="lg-care">保険・つきあい・その他</span><span class="lg-free">残り</span></div>
   </div>
 
   <section class="card" aria-labelledby="plan-title">
@@ -382,6 +382,7 @@
   }
   function renderStack() {
     var box = document.getElementById("stack"), inc = sum(S.income);
+    if (!box) return;
     box.textContent = "";
     if (!inc) return;
     var house = 0, life = 0, care = 0;
