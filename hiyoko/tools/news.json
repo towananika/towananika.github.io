@@ -1,6 +1,13 @@
 [
 [
 "2026-12-04",
+370,
+"管理画面の上に「戻る」ボタンを追加（前のページへ。前がなければ管理トップへ）",
+"Added a \"Back\" button at the top of admin screens (goes to the previous page, or to Admin home if there is none)",
+"관리 화면 위에 '뒤로' 버튼 추가(이전 페이지로, 없으면 관리 홈으로)"
+],
+[
+"2026-12-04",
 369,
 "プロフィールのメニューをシンプルに：言語は「言語設定」の1行だけにし、押すと言語を選べます",
 "Simpler profile menu: language is now a single \"Language\" row that opens the choices when tapped",
