@@ -196,7 +196,7 @@ async function yuyu(action, request, env, origin) {
 
 // HIYOKO 社内資料。札で本人を確かめ、関係者（メール）かオーナーにだけ渡す。判定は hiyoko.js
 // レポート掲示板（2026-11-25）：読むのはログインなしでよい。AI は Origin なし（curl など）で X-Hiyoko-Key を使う。
-const HIYOKO_ACTIONS = ["doc", "list", "member", "put", "me", "join", "reports", "report", "rput", "rdel", "invite", "ai_off", "admin", "mine", "img", "ig_token", "ig_status", "ig_run", "ig_off", "ig_data", "cm_list", "cm_set", "cm_redraft", "cm_run", "x_put", "x_data"];
+const HIYOKO_ACTIONS = ["doc", "list", "member", "put", "me", "join", "reports", "report", "rput", "rdel", "invite", "ai_off", "admin", "mine", "img", "ig_token", "ig_status", "ig_run", "ig_off", "ig_data", "cm_list", "cm_set", "cm_redraft", "cm_run", "cm_test", "cm_opts", "x_put", "x_data"];
 const HIYOKO_OPEN = ["me", "join", "reports", "report", "rput", "rdel", "mine", "img"];
 async function hiyoko(action, request, env, origin) {
   if (!HIYOKO_ACTIONS.includes(action)) return json({ error: "bad" }, 400, origin);
