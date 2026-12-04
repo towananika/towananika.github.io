@@ -85,6 +85,14 @@
   details.why { margin-top:10px; } details.why summary { cursor:pointer; font-size:13px; font-weight:700; color:var(--wood); }
   .hero details.why summary, .hero details.why p, .hero details.why a { color:#fff; } .hero details.why p { opacity:.92; }
   details.why p { font-size:13px; margin:6px 0 0; }
+  .sig details { border-top:1px solid var(--border); } .sig details:first-child { border-top:0; }
+  .sig summary { display:grid; grid-template-columns:3.4em 1fr 2.6em 0.8em; gap:0 8px; align-items:center; padding:8px 0; cursor:pointer; list-style:none; }
+  .sig summary::-webkit-details-marker { display:none; } .sig summary::after { content:"›"; grid-column:4; grid-row:1 / span 2; color:var(--muted); font-size:16px; transition:transform .15s; }
+  .sig details[open] summary::after { transform:rotate(90deg); }
+  .sig summary .tag { grid-row:span 2; text-align:center; } .sig summary b { font-size:14px; } .sig summary small { font-size:13px; color:var(--muted); }
+  .sig .w { grid-column:3; grid-row:1 / span 2; font-style:normal; font-weight:800; font-size:13px; text-align:center; border-radius:8px; padding:2px 0; background:var(--blue-soft); color:var(--blue); }
+  .sig .w.lo { background:transparent; color:var(--muted); border:1px dashed var(--border); } .sig .w.hi { background:var(--blue); color:#fff; }
+  .sig .body { font-size:13px; padding:0 0 10px; } .sig .body p { margin:0 0 6px; } .sig .body a { color:var(--muted); }
 </style>
 </head>
 <body>
@@ -113,6 +121,14 @@
       <p><b>まん中＝割安さ（株価が利益の何倍か）【重み 5.0】</b>。いまは約40倍と高いので、株価は年+3.5%（配当こみ約4.5%）。この方法は10年の結果の約4割を説明できる。バンガードの10年予想 年3.5〜5.5%とも同じくらい。（<a href="https://monevator.com/methods-of-making-stock-market-predictions-dont-work/">バンガードの研究</a>・<a href="https://rpc.cfainstitute.org/blogs/enterprising-investor/2026/cape-fear-why-high-stock-market-valuations">CFA協会 11/18</a>・<a href="https://www.morningstar.com/markets/experts-forecast-stock-bond-returns-2026-edition">Morningstar</a>）</p>
       <p><b>使わなかったもの【重み 2.0】</b>：専門家の年末予想（平均 約14ポイント外れ）。<b>AIの予想</b>（丸）は参考に置いただけ（3つの平均、円のまん中より少し楽観）。いま7,350（11/30終値）。約束ではない。</p>
     </details>
+  </div>
+
+  <div class="card">
+    <h2>参考の数字：恐怖指数など</h2>
+    <div class="stack" id="sigstack"></div>
+    <p class="note" style="margin:0 0 6px">いまの市場の気分。右の<b>重み</b>（10点満点）は「その数字が先を当ててきたか」。押すと、くわしい中身と根拠。</p>
+    <div class="sig" id="sig"></div>
+    <details class="why"><summary>読み方と重みのつけ方</summary><p><b>読み方</b>：重みの高い3つ（VIX・社債の上乗せ金利・長短金利の差）は、どれも大きな危険の合図を出していない。11月の強い恐れはおさまった。ただ、プロの現金は少なく（楽観）、どの数字も<b>1か月先の上げ下げはほとんど当てない</b>ので、売り買いのタイミングには使わない。</p><p><b>重み</b>：3つの平均。①<b>確かめられる</b>：取引所・公的なデータ 10／会社のまとめ・アンケート 5。②<b>当たった記録</b>：研究で、株や景気を先に当てた強さ（0〜10）。③<b>くり返し確かめられた</b>：別の研究・別の時代でも同じ 10／一部 5／ない・自分の記録だけ 0。よく見る・有名な数字かどうかは入れない。</p></details>
   </div>
 
   <div class="card">
@@ -163,6 +179,21 @@
   });
   document.getElementById("inst").innerHTML = ih;
   document.getElementById("study").href = INV_STUDY[1];
+  var MOOD = { fear: ["down", "恐れ", "var(--red)"], mid: ["mid", "ふつう", "var(--wood)"], calm: ["up", "楽観", "var(--sage)"] };
+  var mt = { fear: 0, mid: 0, calm: 0 }, mall = 0, sh = "";
+  SIGNALS.slice().sort(function (a, b) { return sigWeight(b) - sigWeight(a); }).forEach(function (q) {
+    var w = sigWeight(q), m = MOOD[q.mood]; mt[q.mood] += w; mall += w;
+    sh += '<details><summary><span class="tag ' + m[0] + '">' + m[1] + '</span><b>' + q.name + '</b><small>' + q.value + '</small><em class="w ' + (w >= 7 ? 'hi' : w < 3 ? 'lo' : '') + '">' + invFmt(w) + '</em></summary><div class="body">' +
+      '<p><b>いま</b> ' + q.one + '。</p><p><b>なに？</b> ' + q.what + '</p><p><b>当たる？</b> ' + q.research + '</p>' +
+      '<p><b>重み ' + invFmt(w) + '</b>＝（' + q.parts.join('＋') + '）÷3：' + q.partsWhy + '。</p>' +
+      '<p>根拠：' + q.src.map(function (x) { return '<a href="' + x[1] + '">' + x[0] + '</a>'; }).join('・') + '</p></div></details>';
+  });
+  document.getElementById("sig").innerHTML = sh;
+  var ms = "";
+  ["fear", "mid", "calm"].forEach(function (k) {
+    var pc = Math.round(mt[k] / mall * 100); if (pc) ms += '<i style="width:' + pc + '%;background:' + MOOD[k][2] + '">' + MOOD[k][1] + (pc < 15 ? '' : ' ' + pc + '%') + '</i>';
+  });
+  document.getElementById("sigstack").innerHTML = ms;
 })();
 (function () {
   // 予報円：対数正規。まん中＝割安さのモデル（株価 年+3.5%）。幅＝VIX 19.4%（2026-12-01）から、半年ほどでふつうのゆれ17%へ戻る形。いま 7,350（2026-11-30 終値）

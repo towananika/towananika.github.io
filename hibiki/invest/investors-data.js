@@ -177,3 +177,50 @@ window.invParts = function (p) { return [p.v * 5, window.invRecord(p).r, p.k * 5
 window.invWeight = function (p) { var a = window.invParts(p); return Math.round((a[0] + a[1] + a[2]) / 3 * 10) / 10; };
 // 表示は小数第1位まで（例 8.9・10.0・0.0）
 window.invFmt = function (x) { return Number(x).toFixed(1); };
+// 参考の数字（恐怖指数など）。重み（0.0〜10.0）＝ parts 3つの平均：①確かめられる（取引所・公的なデータ 10／会社のまとめ・アンケート 5）②当たった記録（研究で、株・景気を先に当てた強さ 0〜10）③くり返し確かめられた（別の研究・別の時代でも同じ 10／一部 5／ない・自分の記録だけ 0）。mood は市場の気分（fear 恐れ・mid ふつう・calm 楽観）。数字は手で直す。
+window.SIGNALS_UPDATED = "2026-12-04";
+window.SIGNALS = [
+  { id: "vix", name: "恐怖指数（VIX）", mood: "mid", parts: [10, 6, 10],
+    value: "18.5（12/3）。11/20 は約40", one: "ふつうの20より下。あわてる時期は過ぎた",
+    what: "S&P500 のオプションの値段から出す、これから1か月のゆれの大きさ（年率%）。20 より上は不安、30 より上は強い恐れ。",
+    research: "これからの<b>ゆれの大きさ</b>はよく当てる（過去のゆれより当たる。平均では少し大きめに出る）。<b>上がるか下がるか</b>はほとんど当てない（とても高い日のあとは、平均では少し上がりやすい程度）。だから上の予報円では幅に使っている。",
+    partsWhy: "取引所の公式の数字・ゆれは当てるが上げ下げは当てない・何十年もくり返し確かめられている",
+    src: [["Motley Fool 12/3", "https://fool.com/investing/2026/12/03/with-the-world-s-biggest-tech-stocks-down-as-much-as-57-here-s-what-the-most-popular-market-indicators-are-signaling"], ["Cboe 11/30", "https://www.cboe.com/insights/posts/week-of-11-30-2026-vix-falls-but-the-options-market-isnt-buying-the-rebound/"]] },
+  { id: "hy", name: "社債の上乗せ金利（ハイイールド）", mood: "calm", parts: [10, 6, 5],
+    value: "3.6%（11月末）。11月に +0.16", one: "長い平均（約5%）より低い＝まだ安心している",
+    what: "危ない会社にお金を貸すとき、国債よりどれだけ高い金利をもらうか。みんながこわくなると広がる。",
+    research: "研究（FRBなど）では、この中の「こわがり分」が、1年以内の景気後退をよく予想し、2007〜09年も当てた。株の上げ下げを直接当てる証拠は、それより弱い。",
+    partsWhy: "公開の指数（FRED）・景気後退はよく当てる・同じ研究者たちの確かめが中心",
+    src: [["Egan-Jones 12/3", "https://prnewswire.com/news-releases/egan-jones-examines-soft-november-clo-issuance-and-steady-credit-quality-302957259.html"], ["FRB の研究 2016", "https://www.federalreserve.gov/econresdata/notes/feds-notes/2016/recession-risk-and-the-excess-bond-premium-20160408.html"]] },
+  { id: "curve", name: "長短金利の差（10年−2年）", mood: "mid", parts: [10, 5, 5],
+    value: "+0.19%（11/30）", one: "逆転はしていないが、せまくなってきた",
+    what: "10年の国債の金利から2年の金利を引いたもの。マイナス（逆転）は、景気が悪くなる合図と言われる。",
+    research: "逆転のあと9か月〜2年半で景気後退、が長い間よく当たった。でも2022年7月からの逆転のあと、予想された2023〜24年の景気後退は来ず、空振りと見る人が多い。株のタイミングには使いにくい。",
+    partsWhy: "国の公式の数字・長く当たったが最近は空振り・何十年も確かめられたが最近くずれた",
+    src: [["FRED（T10Y2Y）", "https://fred.stlouisfed.org/series/T10Y2Y"], ["BMO 2024/9", "https://economics.bmo.com/publications/detail/9f5fe6ee-3de5-42b5-bf27-f67d7f591ebe/"]] },
+  { id: "pc", name: "プットとコールの比（Cboe）", mood: "fear", parts: [10, 1, 0],
+    value: "0.96（12/1 までの10日平均）", one: "下げへの備えがやや多め",
+    what: "下げに備える取引（プット）と、上げに賭ける取引（コール）の量の比。1 に近い・こえるほど、こわがりが多い。",
+    research: "株価指数でこの比を見ても、先の上げ下げを当てる力は研究ではほとんど見つからない（個別の株では少しある）。最近は別の目的のプットも多く、もっと当てにくいと言われる。",
+    partsWhy: "取引所の公式の数字・指数ではほぼ当てない・くり返しの確認なし",
+    src: [["MacroMicro", "https://en.macromicro.me/charts/449/us-cboe-options-put-call-ratio"], ["CXO Advisory", "https://www.cxoadvisory.com/sentiment-indicators/predictive-power-of-put-call-ratios"]] },
+  { id: "fg", name: "恐怖と欲の指数（CNN）", mood: "mid", parts: [5, 2, 0],
+    value: "49（12/3）。11/20 は 10（とても怖い）", one: "とても怖い → ふつうに戻った",
+    what: "7つの数字（株の勢い・値上がりした株の数・プットとコール・VIX・社債など）を、CNN が 0〜100 にまとめたもの。",
+    research: "中身の多くはもう起きた値動きなので、これからを当てる力は小さい。研究（2024）では先の株と少し関係があったが、売り買いの手間で消えるくらい小さい。",
+    partsWhy: "CNN のまとめ・関係はとても小さい・記録が短く、くり返しの確認なし",
+    src: [["Motley Fool 12/3", "https://fool.com/investing/2026/12/03/with-the-world-s-biggest-tech-stocks-down-as-much-as-57-here-s-what-the-most-popular-market-indicators-are-signaling"], ["CXO Advisory", "https://www.cxoadvisory.com/?p=45907"]] },
+  { id: "fms", name: "プロの現金の割合（BofA 調査）", mood: "calm", parts: [5, 3, 0],
+    value: "3.6%（11月）", one: "4%より低い＝銀行の言う「売りの合図」",
+    what: "世界のファンドマネジャーが持っている現金の割合（毎月のアンケート）。",
+    research: "4%より低いと「みんな買い切った」として売りの合図、と BofA は言う。ただ当たった記録は BofA 自身の数え方だけで、外れがどう数えられたか分からない（だから半分まで）。",
+    partsWhy: "銀行のアンケート・自分で出した記録だけ・ほかの人の確かめなし",
+    src: [["Newsquawk 11/17", "https://www.newsquawk.com/headlines/bofa-fund-manager-survey-says-just-3-of-investors-predict-a-recession-while-cash-levels-are-at-36"], ["Paperjam", "https://en.paperjam.lu/article/investors-cool-on-ai-but-keep-an-overall-faith-in-equities"]] },
+  { id: "aaii", name: "個人投資家の強気・弱気（AAII）", mood: "calm", parts: [5, 1, 0],
+    value: "強気 42.7%・弱気 34.7%（12/2 までの週）", one: "7月から一番の強気。前の週は弱気 45%",
+    what: "米国の個人投資家への毎週のアンケート。",
+    research: "「みんなが弱気なら買い時」と言われるが、研究では先の株を当てる力は弱いか、ない。時代によって向きまで変わる。",
+    partsWhy: "会のアンケート・ほぼ当てない・結果が時代でばらばら",
+    src: [["AAII", "https://www.aaii.com/sentimentsurvey"], ["AEA 2026 の論文", "https://benny.aeaweb.org/conference/2026/program/paper/6Z8QBKFb"]] }
+];
+window.sigWeight = function (s) { return Math.round((s.parts[0] + s.parts[1] + s.parts[2]) / 3 * 10) / 10; };
