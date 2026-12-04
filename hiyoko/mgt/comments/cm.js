@@ -10,6 +10,8 @@
   var pf = 'ig', xk = '', xl = 'en', tpl = null; // pf=IG/X の切りかえ、X の型（返信の説明書から読む）
   try { pf = localStorage.getItem('cm-pf') === 'x' ? 'x' : 'ig'; xl = localStorage.getItem('cm-xl') || 'en'; } catch (e) {}
   var GUIDE = '../../internal/cmplan/';
+  // 2026-12-04 オーナー決定：12/4（日本時間）までに届いたコメントは未対応のまま確定し、管理の対象外（消さずに隠すだけ）
+  var CM_FROM = Date.parse('2026-12-05T00:00:00+09:00'), past = 0;
   var KIND = { love: '💛 愛情', praise: '👏 ほめ', emoji: '😊 絵文字', gif: '🖼 GIF・スタンプ', tag: '👥 友だちタグ', answer: '🎯 参加の答え', same: '😮‍💨 あるある', did: '💧 やったよ', hi: '👋 あいさつ', who: '❓ ひよこについて', appq: '🎮 アプリの質問', want: '💡 要望', question: '❓ 質問', price: '💰 価格', buy: '🛒 買い方', complaint: '⚠️ 不満', bot: '🤖 業者っぽい', other: '💬 その他' };
   // 優先：1=すぐ 2=60分 3=今日中 9=返さない（返信の決まりページと同じ）
   var PRI = { complaint: 1, buy: 1, price: 1, question: 1, appq: 1, who: 1, tag: 2, answer: 2, love: 2, praise: 2, want: 2, did: 2, same: 2, hi: 2, emoji: 3, gif: 3, other: 3, bot: 9 };
@@ -138,6 +140,7 @@
     its.forEach(function (i) { list.appendChild(card(i)); });
     if (!its.length) list.appendChild(el('div', 'cm-empty', tab === 'open' ? '🎉 未対応のコメントはありません' : 'まだありません'));
     box.appendChild(list);
+    if (past) box.appendChild(el('p', 'cm-past', '12月4日までのコメント ' + past + '件は対象外（非表示）'));
     // 「返信した」のあと、次のカードを画面の上へ
     if (nextId && tab === 'open') { var f = list.querySelector('.cm-card'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
     nextId = '';
@@ -185,6 +188,8 @@
       if (o.error) { gate.hidden = false; gate.replaceChildren(el('p', 'gate-msg', '読みこめませんでした（' + o.error + '）。')); return; }
       // 書いている途中の下書きは消さない
       var typing = document.activeElement && document.activeElement.classList.contains('cm-draft');
+      var all = o.items || []; o.items = all.filter(function (i) { return Date.parse(i.at) >= CM_FROM; }); past = all.length - o.items.length;
+      o.open = o.items.filter(function (i) { return i.status === 'open'; }).length;
       data = o; if (!typing) render();
     }).catch(function () { gate.hidden = false; gate.replaceChildren(el('p', 'gate-msg', '読みこめませんでした。通信を確かめてください。')); });
   }

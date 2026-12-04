@@ -47,3 +47,4 @@
 .cm-wait.soon{background:var(--hy-yellow,#FEE377);color:#3A2A12}
 .cm-wait.late{background:var(--hy-cheek,#E8505B);color:#fff;font-weight:700}
 .cm-top .gate-btn{text-decoration:none}
+.cm-past{margin:16px 0 0;font-size:.75rem;color:var(--muted);text-align:center}
