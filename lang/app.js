@@ -973,11 +973,14 @@
   const weakOf = sk => Object.keys(sk || {}).filter(k => sk[k][1] && sk[k][0] / sk[k][1] < 0.8);
   // 受講申請のおすすめ6科目：必須が先（今の学期 → 前の学期の残り → 次の学期）、のこりを選択科目で。F は取り直しを先に。テストで弱い分野の科目を少し上に
   function regChoices(p) { return sjInfo(p).filter(x => !x.sj.soon && x.sj.units && !['T', 'C', 'A'].includes(sjState(p, x.sj)) && failsOf(p, x.sj.id) <= RETAKES); }
+  // 適性ラボの目標（話す／読む・聞く）：選択科目の並びを少しだけ寄せる（必須は変わらない）
+  const goalFit = sj => { const g = S.apt && S.apt.goal, n = String(sj.titleT || sj.title || ''); if (!g || sj.cat === 'req') return 0;
+    return g === 'speak' ? (/Speak|Talk|Listen|Convers|Pronun|Sound/i.test(n) ? 6 : 0) : (/Read|Writ|Liter|Listen|Book/i.test(n) ? 6 : 0); };
   function recommend(p) {
     const r = regOf(p), cur = curSem(p), weak = weakOf(r.place);
     const score = x => {
       const d = semNo(x.l) - cur;
-      return (x.sj.cat === 'req' ? 100 : 50) + (x.sj.core ? 10 : 0) - (d === 0 ? 0 : d < 0 ? 10 * -d - 5 : 60 * d) + (sjState(p, x.sj) === 'F' ? 20 : 0) + (weak.includes(skillOfSj(x.sj)) ? 8 : 0);
+      return (x.sj.cat === 'req' ? 100 : 50) + (x.sj.core ? 10 : 0) - (d === 0 ? 0 : d < 0 ? 10 * -d - 5 : 60 * d) + (sjState(p, x.sj) === 'F' ? 20 : 0) + (weak.includes(skillOfSj(x.sj)) ? 8 : 0) + goalFit(x.sj);
     };
     return regChoices(p).sort((a, b) => score(b) - score(a)).slice(0, MAX_CR / 3).map(x => x.sj.id);   // 6科目（18単位）。2026-12-03 ひびき「学期で基本6つ」
   }
@@ -1089,6 +1092,7 @@
         ${hasSynth && !canSpeakNow() ? '' : `<p class="pledge">🔈 ${t('音が出せるところで')}</p>`}
         <button class="go big" id="place">${t('入学テストを受ける')}</button>
         <button class="back" id="year1">${t('テストなしで1年生から始める')}</button>
+        <p class="labln"><button class="link" id="toLab">🧪 ${S.apt ? t('Your language gift') : t('Find your language gift (8 min, optional)')}</button></p>
         ${aboutBox(p)}
         ${polLinks()}
         </div>
@@ -1096,6 +1100,7 @@
     document.getElementById('toChart').onclick = chart;
     document.getElementById('place').onclick = startPlace;
     document.getElementById('year1').onclick = () => { enroll(p, 1); save(); admitLetter(); };
+    document.getElementById('toLab').onclick = () => S.apt ? aptProfile(admission) : aptLab('admit');
     window.scrollTo(0, 0);
   }
   // 受講申請のページ（#register）：おすすめ6科目が選んである。今の学期の必須はロック。18単位をこえた分は「単位外」で受けられる
@@ -1251,7 +1256,7 @@
   function paintTabs() {
     const nav = document.getElementById('tabs'); if (!nav) return;
     const p = pack(), k = decodeURIComponent(location.hash.slice(1)).split('/')[0];
-    const on = !R && !document.body.classList.contains('focus') && !!p && isUni(p) && phase(p) !== 'new' && ['home', 'register', 'transcript', 'mypage', 'syllabus', 'entrance-report'].includes(k);
+    const on = !R && !document.body.classList.contains('focus') && !!p && isUni(p) && phase(p) !== 'new' && ['home', 'register', 'transcript', 'mypage', 'syllabus', 'entrance-report', 'aptitude'].includes(k);
     document.body.classList.toggle('tabbed', on); nav.hidden = !on; if (!on) return;
     const cur = k === 'syllabus' ? 'register' : k === 'entrance-report' ? 'transcript' : k;
     nav.innerHTML = TABS.map(([id, l, d]) => `<a href="#${id}" data-tab="${id}" ${id === cur ? 'class="on" aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg><span>${t(l)}</span></a>`).join('');
@@ -2323,6 +2328,7 @@
         ${ph === 'study' || ph === 'ext' ? `<button class="mi" data-m="reg">🗓 ${t('科目と週の予定')}</button>` : ''}
         <button class="mi" data-m="acct">👤 ${t('マイページ')}${window.langSync && window.langSync.state.user ? '' : ' · ' + t('ログイン')}</button>
         <button class="mi" data-m="rush">⚡ ${t('60秒ラッシュ')}</button>
+        <button class="mi" data-m="lab">🧪 ${t('Aptitude Lab')}</button>
         <button class="mi" data-m="chart">🧭 ${t('ほかの言語')}</button>
         ${installEvt ? `<button class="mi" data-m="install">📲 ${t('ホーム画面に追加')}</button>` : ''}
         <button class="mi ${quiet() ? 'on' : ''}" data-m="quiet">🔇 ${t('今日は音なし')}${quiet() ? ' ✓' : ''}</button>
@@ -2388,6 +2394,7 @@
       if (m === 'ics') return saveIcs(p, r);
       if (m === 'rush') return startRush();
       if (m === 'chart') return chart();
+      if (m === 'lab') return S.apt ? aptProfile(home) : aptLab();
       if (m === 'install') { const ev = installEvt; installEvt = null; b.remove(); return ev && ev.prompt(); }
       if (m === 'b2') return startXfer();
       if (m === 'id') return letterScreen();
@@ -2508,6 +2515,7 @@
       if (k === 'register' && ok) return regScreen();
       if (k === 'transcript' && ok) return transcript();
       if (k === 'mypage') return myPage();
+      if (k === 'aptitude' && p && isUni(p)) return S.apt ? aptProfile(home) : aptLab();
       if (k === 'entrance-report' && ok && regOf(p).place) return placeReport();
       if (k === 'syllabus' && ok && arg && infoOf(p, arg)) return syllabus(arg);
       return chart();
@@ -2655,6 +2663,117 @@
   const LGROUP = [['en', '英語'], ['zh', '中国の言葉'], ['ea', '日本語・韓国語'], ['eu', 'ヨーロッパ・アメリカ大陸'], ['as', 'アジア・中東']];
   const lname = id => { const x = LANGS.find(l => l[0] === id); return x ? (uiLang() === 'ja' ? x[2] : x[3]) : id; };
   const me = () => (S.me = S.me || {});
+  const $id = id => document.getElementById(id);
+  /* ---------- 適性ラボ（Aptitude Lab）：任意・約8分。作った小さな言語「Lumi」で、音・記憶・パターンの3つを見る（MLAT の考え方）。
+     だれにでも合う学び方と目標（話す／読む・聞く、どちらも正式な道）を選ぶため。成績には入らない。2026-12-04 ひびき「適性を開発させる」 ---------- */
+  const LUMI = [['mira', '💧', 'water'], ['tolo', '🌳', 'tree'], ['sena', '☀️', 'sun'], ['kubi', '🐟', 'fish'], ['pawa', '🏠', 'house'], ['riko', '🍎', 'apple'], ['neta', '⭐', 'star'], ['dumo', '🐦', 'bird']];
+  const LAB_SOUND = [['bano', 'pano', 'bamo'], ['sekiru', 'shekiru', 'sekilu'], ['lomida', 'romida', 'lomita'], ['fenuka', 'henuka', 'fenuga'], ['tsurabi', 'surabi', 'churabi']];
+  const LAB_PAT = [
+    { ex: [['kubi', '🐟'], ['kubin', '🐟🐟🐟'], ['tolo', '🌳']], q: '🌳🌳🌳', a: 'tolon', bad: ['tolos', 'ntolo'] },
+    { ex: [['pawa', '🏠'], ['pawali', 'a small 🏠'], ['dumo', '🐦']], q: 'a small 🐦', a: 'dumoli', bad: ['lidumo', 'dumon'] },
+    { ex: [['Ta riko kam.', 'I eat an 🍎.'], ['Ta kubi kam.', 'I eat a 🐟.'], ['vel', 'see']], q: 'I see a 🐦.', a: 'Ta dumo vel.', bad: ['Ta vel dumo.', 'Vel ta dumo.'] },
+    { ex: [['Ta kam.', 'I eat.'], ['Ta kamka.', 'I ate.'], ['Ta vel.', 'I see.']], q: 'I saw.', a: 'Ta velka.', bad: ['Ta kavel.', 'Taka vel.'] },
+    { ex: [['Ta kam.', 'I eat.'], ['Ta zu kam.', "I don't eat."], ['Ta riko vel.', 'I see an 🍎.']], q: "I don't see an 🍎.", a: 'Ta riko zu vel.', bad: ['Zu ta riko vel.', 'Ta zu riko vel.'] }
+  ];
+  const LAB_WANT = [['talk', '🗣', 'Talk with people'], ['media', '🎬', 'Shows, music, books'], ['work', '💼', 'Work'], ['travel', '✈️', 'Travel'], ['exam', '📝', 'Tests and school']];
+  const labSound = () => hasSynth && !quiet() && !!voiceFor(curLang());
+  function aptLab(from) {
+    clearInterval(timer); R = null; view = 'home'; focus(true); paintHead(); setHash('aptitude');
+    const back = from === 'admit' ? admission : from === 'mypage' ? myPage : home;
+    const L = { sc: { sound: 0, mem: 0, pat: 0 }, n: { sound: 0, mem: 0, pat: 0 }, want: [] };
+    const shell = (step, body) => {
+      app.innerHTML = `<section class="lab"><div class="where"><button class="back" id="labX" aria-label="${t('Close')}">✕</button><b class="tt">${t('Aptitude Lab')}</b>${step ? `<span class="small">${step}</span>` : ''}</div>${body}</section>`;
+      $id('labX').onclick = () => { speechSynthesis && hasSynth && speechSynthesis.cancel(); focus(false); back(); };
+      window.scrollTo(0, 0);
+    };
+    const ask = (step, top, opts, right, part, next, extra) => {
+      const os = shuffle(opts);
+      shell(step, `${top}<div class="opts one">${os.map((o, i) => `<button class="opt" data-i="${i}"><span class="otext">${esc(o)}</span></button>`).join('')}</div>`);
+      if (extra) extra();
+      app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+        const ok = os[+b.dataset.i] === right; L.n[part]++; if (ok) L.sc[part]++;
+        app.querySelectorAll('.opt').forEach(x => { x.disabled = true; });
+        b.classList.add('picked'); setTimeout(next, 280);   // 正誤は見せない（テストではなく、見立てなので）
+      });
+    };
+    // 0. はじめに
+    shell('', `${buddy('hi', t("Everyone has a different gift for languages. Let's find yours."))}
+      <div class="labi"><p>${t('About 8 minutes. No grades, and no wrong people.')}</p>
+      <ol><li>${labSound() ? t('Sound: hear a new word, pick its spelling') : t('Sound: skipped (no audio here)')}</li><li>${t('Memory: learn 8 words, then find them')}</li><li>${t('Patterns: find the rule of a small new language')}</li><li>${t('Your goal')}</li></ol>
+      <p class="small">${t('The words come from Lumi, a tiny language we made, so nobody starts ahead.')}</p></div>
+      <button class="go big" id="labGo">${t('Start')}</button>`);
+    $id('labGo').onclick = () => labSound() ? sound(0) : memStudy();
+    // 1. 音（phonetic coding）
+    function sound(i) {
+      if (i >= LAB_SOUND.length) return memStudy();
+      const it = LAB_SOUND[i], w = it[0];
+      ask(t('Sound {0} / {1}', i + 1, LAB_SOUND.length), `<p class="labq">${t('Listen. Which spelling did you hear?')}</p><p><button class="go ghost" id="labPlay">🔈 ${t('Play again')}</button></p>`, it, w, 'sound', () => sound(i + 1),
+        () => { const play = () => speak(w); play(); $id('labPlay').onclick = play; });
+    }
+    // 2. 記憶（rote memory）
+    function memStudy() {
+      shell(t('Memory'), `<p class="labq">${t('Learn these 8 Lumi words. Take your time.')}</p>
+        <div class="lumi">${LUMI.map(([w, e]) => `<div><span class="le">${e}</span><b>${w}</b></div>`).join('')}</div>
+        <button class="go big" id="labGo">${t('I am ready')}</button>`);
+      $id('labGo').onclick = () => mem(0, shuffle(LUMI).slice(0, 6));
+    }
+    function mem(i, qs) {
+      if (i >= qs.length) return pat(0);
+      const [w, e] = qs[i], bad = shuffle(LUMI.filter(x => x[0] !== w)).slice(0, 3).map(x => x[0]);
+      ask(t('Memory {0} / {1}', i + 1, qs.length), `<p class="labq">${t('Which word means this?')}</p><p class="lumibig">${e}</p>`, [w].concat(bad), w, 'mem', () => mem(i + 1, qs));
+    }
+    // 3. パターン（文法への感覚・帰納的な学習）
+    function pat(i) {
+      if (i >= LAB_PAT.length) return want();
+      const it = LAB_PAT[i];
+      ask(t('Patterns {0} / {1}', i + 1, LAB_PAT.length), `<p class="labq">${t('Look at the examples. Then pick the Lumi for the last one.')}</p>
+        <table class="labex"><tbody>${it.ex.map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join('')}<tr class="labq2"><td>?</td><td>${esc(it.q)}</td></tr></tbody></table>`,
+        [it.a].concat(it.bad), it.a, 'pat', () => pat(i + 1));
+    }
+    // 4. 使いたい場面と目標
+    function want() {
+      shell(t('Your goal'), `<p class="labq">${t('What do you want English for? Pick any.')}</p>
+        <div class="chipsrow">${LAB_WANT.map(([k, e, l]) => `<button class="fchip" data-k="${k}">${e} ${t(l)}</button>`).join('')}</div>
+        <button class="go big" id="labGo">${t('See my profile')}</button>`);
+      app.querySelectorAll('.fchip').forEach(b => b.onclick = () => { const k = b.dataset.k; L.want = L.want.includes(k) ? L.want.filter(x => x !== k) : L.want.concat(k); b.classList.toggle('on'); });
+      $id('labGo').onclick = result;
+    }
+    function result() {
+      const pc = k => L.n[k] ? Math.round(L.sc[k] / L.n[k] * 100) : null;
+      const a = { d: today(), sound: pc('sound'), mem: pc('mem'), pat: pc('pat'), want: L.want };
+      a.style = a.sound != null && a.sound >= Math.max(a.mem, a.pat) - 10 ? 'ear' : 'eye';
+      const talky = L.want.includes('talk') || L.want.includes('travel'), ready = L.want.includes('media') || L.want.includes('exam');
+      a.sug = talky && !ready ? 'speak' : ready && !talky ? 'read' : a.style === 'ear' ? 'speak' : 'read';
+      a.goal = (S.apt && S.apt.goal) || a.sug;
+      S.apt = a; save(); profile(true);
+    }
+    function profile(fresh) { focus(false); aptProfile(back, fresh); }
+  }
+  // 適性のプロフィール：3つの力・合う学び方・目標（話す／読む・聞く）。目標はいつでも変えられる
+  function aptProfile(back, fresh) {
+    const a = S.apt; if (!a) return aptLab();
+    setHash('aptitude');
+    const rows = [['sound', '👂', 'Sound ear'], ['mem', '🧠', 'Word memory'], ['pat', '🧩', 'Pattern sense']];
+    const top = rows.filter(r => a[r[0]] != null).sort((x, y) => a[y[0]] - a[x[0]])[0];
+    const TIP = { sound: 'You catch sounds well. Listen first, shadow, and talk early.', mem: 'You keep words well. Grow your word bank fast, a little every day.', pat: 'You see rules fast. Look at patterns and build your own sentences.' };
+    const STY = { ear: ['🎧 Listen first', 'Hear it, say it, then read it. Shadowing and stories fit you.'], eye: ['👀 See first', 'Read it, notice the pattern, then hear and say it. Notes and examples fit you.'] };
+    const GOAL = { speak: ['🗣', 'Speak', 'Talk with people. Classes put listening and speaking first.'], read: ['📚', 'Read & listen', 'Understand books, shows and work English. Classes put reading and listening first.'] };
+    app.innerHTML = `<section class="lab">
+      <div class="where"><button class="back" id="labX" aria-label="${t('もどる')}">←</button><b class="tt">${t('Your language gift')}</b></div>
+      ${buddy(fresh ? 'joy' : 'hi', fresh ? t('Thank you! Here is what I saw.') : t('Here is your profile.'))}
+      <div class="aptc"><table class="aptb"><tbody>${rows.map(([k, e, l]) => `<tr><td>${e} ${t(l)}</td><td>${a[k] == null ? `<span class="small">${t('not measured')}</span>` : `<span class="bar"><i style="width:${Math.max(6, a[k])}%"></i></span>`}</td></tr>`).join('')}</tbody></table>
+      ${top ? `<p><b>${t('Your strength')}</b> · ${t(TIP[top[0]])}</p>` : ''}
+      <p><b>${t(STY[a.style][0])}</b> · ${t(STY[a.style][1])}</p>
+      <p class="small">${t('Every part grows with practice. This is a starting point, not a limit.')}</p></div>
+      <h2 class="group">${t('Your path')}</h2>
+      <p class="small">${t('Both paths are full, official paths with the same credits and degrees. You can change any time.')}</p>
+      <div class="paths">${['speak', 'read'].map(k => `<button class="pathc ${a.goal === k ? 'on' : ''}" data-g="${k}"><span class="pe">${GOAL[k][0]}</span><b>${t(GOAL[k][1])}</b>${a.sug === k ? ` <span class="tag">${t('Suggested')}</span>` : ''}<span class="small">${t(GOAL[k][2])}</span></button>`).join('')}</div>
+      <div class="row"><button class="go ghost" id="labAgain">${t('Take it again')}</button><button class="go" id="labDone">${t('Done')}</button></div>
+    </section>`;
+    window.scrollTo(0, 0);
+    app.querySelectorAll('.pathc').forEach(b => b.onclick = () => { S.apt.goal = b.dataset.g; save(); app.querySelectorAll('.pathc').forEach(x => x.classList.toggle('on', x === b)); });
+    $id('labX').onclick = back; $id('labDone').onclick = back; $id('labAgain').onclick = () => aptLab(back === admission ? 'admit' : back === myPage ? 'mypage' : '');
+  }
   function chart() {
     clearInterval(timer); R = null; view = 'chart'; focus(false); paintHead(); setHash('');
     const en = PACKS.en, st = streak(), want = me().want || [];
@@ -2755,6 +2874,7 @@
           <label class="fld"><span>${t('名前（この端末だけ）')}</span><input id="myName" maxlength="30" value="${esc(myName())}"></label></div></div>
         <h2 class="group">${t('学びたい言語')}</h2>
         <div class="langsel">${[0, 1, 2].map(i => `<label class="fld"><span>${t(['第1', '第2', '第3'][i])}</span>${sel('lang' + i, langList, langs[i] || (i === 0 ? 'en' : ''))}</label>`).join('')}</div>
+        ${isUni(pack() || {}) ? `<button class="aptrow" id="toLab"><span>🧪</span><span><b>${t('Your language gift')}</b><span class="small">${S.apt ? esc([S.apt.style === 'ear' ? t('Listen first') : t('See first'), S.apt.goal === 'speak' ? t('Path: Speak') : t('Path: Read & listen')].join(' · ')) : t('Aptitude Lab · 8 min, optional')}</span></span><span aria-hidden="true">›</span></button>` : ''}
         ${acctHtml()}
         <details class="more"><summary>${t('もっとくわしく（任意）')}</summary>
           <p class="small">${t('入れなくても学習は何も変わりません。ログインしている時だけ記録といっしょに保存し、名前なしの数として、新しい学科や教材を決めるのに使います。')}</p>
@@ -2778,6 +2898,7 @@
       </section>`;
     const $ = id => document.getElementById(id);
     $('back').onclick = home;
+    if ($('toLab')) $('toLab').onclick = () => S.apt ? aptProfile(myPage) : aptLab('mypage');
     $('myName').onchange = e => { setName(e.target.value.trim()); };
     [0, 1, 2].forEach(i => { $('lang' + i).onchange = () => { m.langs = [0, 1, 2].map(k => $('lang' + k).value).filter(Boolean); save(); }; });
     const setO = (k, v) => { m.opt = m.opt || {}; if (v === '' || (Array.isArray(v) && !v.length)) delete m.opt[k]; else m.opt[k] = v; save(); };
