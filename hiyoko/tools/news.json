@@ -8,6 +8,13 @@
 ],
 [
 "2026-12-04",
+366,
+"コメント返信：12月4日までに届いたコメントは管理の対象外に（未対応のまま確定して非表示。消してはいません）。12月5日から届くコメントだけを返します",
+"Comment replies: comments received up to Dec 4 are now out of scope (left as-is and hidden, not deleted). Only comments from Dec 5 on are handled.",
+"댓글 답장: 12월 4일까지 받은 댓글은 관리 대상에서 제외(미대응으로 확정하고 숨김, 삭제 아님). 12월 5일부터 받은 댓글만 답장합니다."
+],
+[
+"2026-12-04",
 364,
 "コメント返信を「作業だけ」の画面に：上で Instagram と X を切りかえ。IG は返信の候補を押すだけでコピーして投稿が開き、「返信した」で次のコメントへ。コメントごとに待ち時間の色（60分すぎは赤）。X は「通知を開く」と、返信の型を押してコピー（X の API は有料なので使いません）。説明は「返信の決まり」（説明書）に分けました",
 "Comment replies is now a work-only screen: switch Instagram / X at the top. On IG, tap a reply option to copy it and open the post; \"Replied\" jumps to the next comment. Each comment shows its wait time (red after 60 min). For X, open notifications and tap a reply template to copy (no paid X API). Explanations moved to the reply guide.",
