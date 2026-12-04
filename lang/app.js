@@ -36,6 +36,10 @@
       <p class="motto"><i>${esc(p.about.motto)}</i> · ${esc(nm(p.about, 'mottoJ'))}</p>
       <p><b>${t('ビジョン')}</b><br>${esc(nm(p.about, 'vision'))}</p>
       <p><b>${t('ミッション')}</b><br>${esc(nm(p.about, 'mission'))}</p></details>` : '';
+  // マスコット「Nex」（ラッコ）：絵文字1つで作る相棒。ラッコは手をつないで眠る＝Nexus（つながり）。2026-12-04
+  const BUDDY = '🦦';
+  const buddy = (mood, line) => `<div class="buddy m-${mood}"><span class="bf" aria-hidden="true">${BUDDY}<i>${{ joy: '🎉', ok: '✨', try: '💪', hi: '', rest: '🌙' }[mood] || ''}</i></span><p class="bb"><b>Nex</b> ${esc(line)}</p></div>`;
+  const dayPick = a => a[Math.floor(Date.now() / 864e5) % a.length];
   let frozen = false;   // 記録を読み込む・消す時：ページを閉じる前の save で古い記録を書きもどさないように
   function save() {
     if (frozen) return;
@@ -1888,8 +1892,16 @@
     const lv = level(lxpOf(S.lang)), up = lv > R.lv0;
     if (up) sfx.up();
     const mode = R.mode, unit = R.unit, fsj = R.sj, iact = R.integ;
+    const good = fin ? fin.ok : cbe ? cbe.ok : xfer ? xfer.ok : mode === 'unit' || mode === 'test' ? star >= 2 : acc >= PASS;
+    const resLine = mode === 'place' ? ['joy', t('Welcome to Towana! I will study with you.')]
+      : graduated ? ['joy', t('You finished a whole level. I am so proud!')]
+      : perfect ? ['joy', t('Perfect! Every lamp is on.')]
+      : mode === 'review' ? ['ok', t('Good review. Those words will stay longer now.')]
+      : good ? ['ok', t('You did it. Nice work!')]
+      : ['try', t('Almost there. Mistakes are how we learn. Once more?')];
     app.innerHTML = `
       <section class="result">${iact ? integNote(p0, iact) : ''}
+        ${isUni(p0) && !iact ? buddy(...resLine) : ''}
         ${closed ? termEndHtml(p0, closed) : ''}
         ${graduated ? `<p class="levelup">${t('🎓 {0} 修了！ もう「{1}」レベルです', esc(graduated.cefr), esc(nm(graduated, 'life')))}</p>` : ''}
         ${up && SHOW_LV ? `<p class="levelup">${t('レベルアップ！ Lv {0}「{1}」', lv, title(lv))}</p>` : ''}
@@ -2288,6 +2300,12 @@
     const name = myName(), yr = Math.min(4, Math.ceil(curSem(p) / 2));
     const planDays = (r.plan && r.plan.days.length) || 3, todayPlan = r.plan && r.plan.days.includes(new Date().getDay());
     const studied = (S.log || {})[today()];
+    const homeLine = studied && (studied.u || studied.r || studied.s) ? ['rest', t('Nice work today. See you tomorrow!')]
+      : act[0] === 'reg' ? ['hi', t('A new term! Pick your courses with me.')]
+      : act[0] === 'final' ? ['try', t('Final exam time. You have practiced for this.')]
+      : act[0] === 'rv' ? ['hi', t('A few words want to see you again.')]
+      : todayPlan ? ['hi', t("It's a class day. Just one short class?")]
+      : ['hi', dayPick([t('Small steps, every day.'), t("Let's learn one thing today."), t('Ready when you are.')])];
     const items = light ? [
       ['rv', t('復習を1回'), studied && (studied.r || studied.u) ? '✓ ' + t('今日') : rv.length ? t('{0}問', Math.min(rv.length, ROUND)) : t('なし'), !!(studied && (studied.r || studied.u)), !rv.length && !nu]
     ] : [
@@ -2321,6 +2339,7 @@
         ${menu}
         ${S.liveNote ? `<div class="inote soft"><p>${t('前のテストは、終わる前にページが閉じられたので、1回受けたと数えました（答えていない問いはまちがい）。')}</p></div>` : ''}
         ${suspended(p) ? `<div class="inote"><p><b>${t('謹慎中')}</b> · ${today() >= integ(p).susp ? t('謹慎の期間は終わりました。回復相談を終えると、授業とテストにもどれます。') : t('{0} まで、授業とテストは受けられません。復習はできます。', esc(dShort(integ(p).susp)))}</p>${recBtn(p)}</div>` : needRec(p) ? `<div class="inote soft"><p>${t('回復相談が受けられます。約10分、あなたのための時間です。')}</p>${recBtn(p)}</div>` : ''}
+        ${buddy(...homeLine)}
         <button class="nextc" id="go"><span class="k">${act[0] === 'unit' ? t('次の授業') : act[0] === 'rv' ? t('今日はこれ') : t('次にやること')}</span>
           <span class="nt">▶ ${esc(act[1])}</span>${act[2] ? `<span class="small">${esc(act[2])}</span>` : ''}${th && act[0] === 'unit' && !light ? `<span class="small thl">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))} · ${th.k} / ${th.n}</span>` : ''}</button>
         ${th && !light && SHOW_MORE ? `<div class="themec"><p class="k">${t('いまのテーマ')} · ${th.k} / ${th.n}</p><p class="tn">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))}</p>
