@@ -622,6 +622,22 @@
     try { localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(marker, "1"); } catch (e) {}
     render();
   }).catch(function () {});
+  // チョンセのローンの利息（毎月、private/salary.json の loanInt ウォン）を住まいの内訳「ローン利息」へ一度だけ（0か無いときだけ）。2026-12-04
+  if (window.HibikiSync) HibikiSync.open("salary").then(function (D) {
+    if (!D || !(+D.loanInt > 0)) return;
+    var mk = "hibiki-budget-loanint-v1";
+    try { if (localStorage.getItem(mk)) return; } catch (e) { return; }
+    var house = S.expense.filter(function (x) { return /住/.test(x.name); })[0];
+    if (!house) return;
+    if (!Array.isArray(house.parts) || !house.parts.length) house.parts = +house.amt > 0 ? [{ name: "これまでの額", amt: +house.amt }] : [];
+    var li = house.parts.filter(function (q) { return /ローン.*利息|利息/.test(q.name); })[0];
+    if (li && +li.amt > 0) { try { localStorage.setItem(mk, "1"); } catch (e) {} return; }
+    if (li) li.amt = +D.loanInt; else house.parts.push({ name: "ローン利息", amt: +D.loanInt });
+    house.amt = house.parts.reduce(function (t, q) { return t + (+q.amt || 0); }, 0);
+    house.memo = (house.memo ? house.memo + "\n" : "") + "ローン利息：チョンセのローンの毎月の利息（毎月8日に払う）。";
+    try { localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(mk, "1"); } catch (e) {}
+    render();
+  }).catch(function () {});
   render();
 })();
 </script>
