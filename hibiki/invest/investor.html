@@ -85,8 +85,11 @@
   details.why { margin-top:10px; } details.why summary { cursor:pointer; font-size:13px; font-weight:700; color:var(--wood); }
   .hero details.why summary, .hero details.why p, .hero details.why a { color:#fff; } .hero details.why p { opacity:.92; }
   details.why p { font-size:13px; margin:6px 0 0; }
-  .meter { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; text-align:center; margin-top:6px; }
-  .meter div { background:var(--bg); border-radius:10px; padding:8px 4px; } .meter b { display:block; font-size:20px; color:var(--blue); } .meter small { font-size:12px; color:var(--muted); }
+  .meter { display:grid; gap:6px; margin-top:8px; }
+  .meter div { background:var(--bg); border-radius:10px; padding:8px 10px; display:grid; grid-template-columns:1fr auto; gap:2px 8px; align-items:baseline; }
+  .meter span { font-size:14px; font-weight:700; } .meter b { font-size:18px; color:var(--blue); text-align:right; } .meter b small { font-size:12px; color:var(--muted); font-weight:600; }
+  .meter i { grid-column:1 / -1; height:5px; border-radius:3px; background:var(--border); overflow:hidden; } .meter i em { display:block; height:100%; background:var(--blue); }
+  .meter p { grid-column:1 / -1; margin:0; font-size:13px; color:var(--muted); }
   .total { display:flex; align-items:baseline; gap:8px; } .total b { font-size:28px; color:var(--blue); } .total small { color:var(--muted); font-size:13px; }
   .call { display:grid; grid-template-columns:2em 1fr; gap:2px 8px; padding:8px 0; border-top:1px solid var(--border); font-size:14px; } .call:first-child { border-top:0; }
   .call > i { grid-row:span 3; font-style:normal; font-weight:800; font-size:16px; text-align:center; border-radius:8px; height:28px; line-height:28px; }
@@ -123,11 +126,20 @@
   }
   if (!p) { out.innerHTML = '<div class="card">見つかりません。<a href="investors.html">一覧へ</a></div>'; return; }
   var rec = invRecord(p), w = invWeight(p), pa = invParts(p);
+  function bar(q, v, why) { return '<div><span>' + q + '</span><b>' + invFmt(v) + '<small> / 10</small></b><i><em style="width:' + v * 10 + '%"></em></i><p>' + why + '</p></div>'; }
+  function recText(p, rec) {
+    var a = [];
+    if (rec.n) a.push('過去の予想 ' + rec.n + ' 件で、当たり ' + Math.round(rec.rate * 100) + '%' + (p.selfPicked ? '（本人が選んだ話だけなので半分まで）' : ''));
+    if (p.fund && typeof p.fund.score === "number") a.push('ファンドの長い成績は、くらべる相手を' + (p.fund.score === 1 ? "上回る" : p.fund.score === 0.5 ? "同じくらい" : "下回る"));
+    return a.length ? a.join('。') + (a.length > 1 ? '。この2つの平均' : '') : 'まだ数えられる記録がない';
+  }
   document.getElementById("nm").textContent = p.name; document.title = p.name + " — とわなにか";
   document.getElementById("who").textContent = p.who + "・いまは" + TAG[p.stance];
   h += '<div class="card"><div class="total"><b>' + invFmt(w) + '</b><small>/ 10 の重み（3つの平均）</small></div><div class="meter">' +
-    '<div><b>' + invFmt(pa[0]) + '</b><small>確かめられる</small></div><div><b>' + invFmt(pa[1]) + '</b><small>当たった記録</small></div><div><b>' + invFmt(pa[2]) + '</b><small>お金をかけている</small></div></div>' +
-    '<p class="note">' + p.vWhy + '・' + p.kWhy + '。' + (rec.n ? '過去の予想 ' + rec.n + ' 件の当たり率 ' + Math.round(rec.rate * 100) + '%' + (p.selfPicked ? '（本人が選んだ記録なので半分まで）' : '') + '。' : '数えられる過去の予想はまだない。') + '</p></div>';
+    bar("売買を確かめられる？", pa[0], ["見立てだけで、確かめられない", "本人の言葉だけ（公式の届け出はない）", "公式の届け出で確かめられる"][p.v] + "：" + p.vWhy) +
+    bar("前に当たった？", pa[1], recText(p, rec)) +
+    bar("自分のお金をかけている？", pa[2], ["お金はかけていない", "言うだけ・一部だけ", "自分のお金で売り買いしている"][p.k] + "：" + p.kWhy) + '</div>' +
+    '<p class="note">10＝はっきりそう、5＝半分くらい、0＝ない。3つの平均が重み。</p></div>';
   h += '<div class="card"><h2>いま（2026年）</h2><p style="margin:0;font-size:14px">' + p.now + '</p><p class="src2">根拠：' + src(p.nowSrc) + '</p></div>';
   if (p.fund) h += '<div class="card"><h2>ファンドの長い成績</h2><div class="fund"><b>' + p.fund.ret + '</b><span>くらべる相手：' + p.fund.bench + '</span><small>' + p.fund.what + '・' + p.fund.period + '・判定：' + (p.fund.score === 1 ? "上回る" : p.fund.score === 0.5 ? "同じくらい" : "下回る") + '</small><small>根拠：' + src(p.fund.src) + '</small></div></div>';
   if (p.calls && p.calls.length) {
