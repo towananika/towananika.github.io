@@ -174,7 +174,7 @@ Object.assign(window.LANG_UI.en, {
 });
 // My Campus・入学許可書・週の予定・適応型の入学テスト・学び方（2026-12-02 企画書どおり。短い英語で）
 Object.assign(window.LANG_UI.en, {
-  '2年で、ゼロから B2 へ。': 'Zero to B2 in two years.', '年': 'years', '単位 / 学期': 'credits a term', 'レベル': 'level',
+  '4年で、ゼロから B2 へ。': 'Zero to B2 in four years.', '年': 'years', '単位 / 学期': 'credits a term', 'レベル': 'level',
   'まず入学テスト（約5分）。あなたのレベルから始めます。': 'First, a 5-minute test. You start at your level.', '入学テストを受ける': 'Take the entrance test',
   'わたしの週': 'My week', '学ぶ曜日': 'Study days', 'いつ？（きっかけ）': 'When?', '時刻': 'Time', '1回': 'Each time', '{0} 分': '{0} min',
   '学期：{0} → {1}（15週）': 'Term: {0} → {1} (15 weeks)', 'この予定で1学期 約{0}分。選んだ科目は 約{1}分。': 'Your plan: about {0} min this term. Your courses: about {1} min.',
@@ -445,4 +445,11 @@ Object.assign(window.LANG_UI.en, {
   '合格したレベルから始めます。まずここでの学び方に慣れて、「自分はできる」という自信をつけてから、少しずつ上へ進みましょう。': 'You start at a level you have already passed. First get used to how we study here and build the feeling “I can do this.” Then move up step by step.',
   '学問の地図': 'Courses by field', '種類ごとに 入門 → 基礎 → 中級。上から順に進めば、最初から学べます': 'Each field goes Intro → Basic → Intermediate. Go from the top and you start from the beginning.',
   '入門': 'Intro', '基礎': 'Basic', '中級': 'Intermediate', 'その先': 'Further', 'ここから': 'Start here'
+});
+Object.assign(window.LANG_UI.en, { '{0} でできること': 'At {0}, you can…' });
+Object.assign(window.LANG_UI.en, {
+  'OK！ 次の学期も {0} です。2回目は、きっと楽に感じます。': 'OK! Next term is {0} again. The second time will feel easier.',
+  'やっぱり次のレベルへ進む': 'Move up to the next level after all',
+  'むずかしかった？ 同じレベルをもう1学期やってもいいです。単位と記録はそのまま。': 'Was it hard? You can stay at this level for one more term. Your credits and records stay as they are.',
+  '{0} をもう1学期やる': 'Do {0} one more term'
 });

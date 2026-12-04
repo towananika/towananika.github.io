@@ -1209,3 +1209,12 @@ details.field > summary .cr { margin-left: auto; color: var(--muted); font-size:
 .field button.fc.here { border-color: var(--sea); border-left-width: 4px; }
 .field button.fc.here i { color: var(--sea); font-weight: 600; }
 .field button.fc.soon { opacity: .55; cursor: default; }
+
+/* 各レベルでできること（CEFR を短く） */
+.cando { margin: 8px 0 4px; padding: 10px 12px; border-radius: 8px; background: var(--sea-soft); font-size: 14px; }
+.cando b { display: block; margin-bottom: 4px; font-size: 13px; }
+.cando ul { margin: 0; padding-left: 18px; }
+.cando li { margin: 2px 0; }
+.result .redo { margin: 14px 0; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 8px; text-align: left; }
+.result .redo.on { border-style: solid; background: var(--ok-soft); }
+.result .redo p { margin: 0 0 8px; }

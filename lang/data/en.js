@@ -20,7 +20,7 @@
     N: { e: '👩🏾‍⚕️', name: 'Nurse', pitch: 1.05 }, D: { e: '🧑🏻‍⚕️', name: 'Dr. Lee', pitch: 0.95 }, P: { e: '🧑🏽‍🔬', name: 'Pharmacist', pitch: 1.0 }, B: { e: '👩🏻‍💼', name: 'Ms. Chen', pitch: 1.1 },
     C: { e: '🧑🏾‍🍳', name: 'Carlos', pitch: 0.85 }, A: { e: '👩🏼', name: 'Amélie', pitch: 1.1 },
     S: { e: '📢', name: 'Announcer', pitch: 1.0 }, K: { e: '🧑🏻‍✈️', name: 'Captain', pitch: 0.85 }, R: { e: '🧔🏻', name: 'Mr. Russo', pitch: 0.8 }, W: { e: '🧑🏽', name: 'Server', pitch: 1.05 }, E: { e: '🧑🏼‍💼', name: 'Clerk', pitch: 0.95 } },
-  promise: '2年で、ゼロから B2 へ。英語で考えて、自分で学び続けられる力を。', promiseT: 'Zero to B2 in two years. Think in English, and keep learning on your own.', tts: 'en-US', start: 'S4',
+  promise: '4年で、ゼロから B2 へ。むずかしい時は、やり直していい。英語で考えて、自分で学び続けられる力を。', promiseT: 'Zero to B2 in four years. When it gets hard, it’s OK to go back and redo. Think in English, and keep learning on your own.', tts: 'en-US', start: 'S4',
   // 英語学科（Department of English）。アメリカ式：秋・春の2学期、1学期 18 単位まで申請（2026-12-02 ひびき）
   // 科目の cat：req 専攻必須 / maj 専攻選択 / gen 教養。hard：Honors（むずかしい専攻科目）
   // アメリカの教育制度に従う（2026-12-02 ひびき）：準学士（2年）60、学士（4年）120。期限どおりは 15 単位×学期、12 がフルタイムの最低、18 まで。卒業は単位と分野の条件だけ（出口のテストなし。B2 チェックは任意の目安）。数字は分野ごとの最低単位、any はどの分野でもよい分
@@ -33,8 +33,8 @@
     vision: '言葉の光で、人と人がつながる世界。だれもが自分の力で、世界の人とつながれる未来。',
     visionT: 'A world where the light of language connects people, and anyone can reach the world on their own.',
     // 2026-12-04 ひびき：最上位を目指すのではなく、できるだけ多くの学生が、効率よく高い学習成果を出すこと
-    mission: 'できるだけ多くの学び手が、むだなく、高い学習成果を出せるようにする。ゼロから2年で B2 に届く学びを通して、英語で考え、自分で判断し、世界の人とつながって働ける力を育てる。',
-    missionT: 'Help as many learners as possible reach strong results, efficiently: from zero to B2 in two years, able to think in English, judge for themselves, and connect and work with people around the world.' },
+    mission: 'できるだけ多くの学び手が、むだなく、高い学習成果を出せるようにする。ゼロから4年で（ゆとりをもって）B2 に届く学びを通して、英語で考え、自分で判断し、世界の人とつながって働ける力を育てる。',
+    missionT: 'Help as many learners as possible reach strong results, efficiently: from zero to B2 in four years at a humane pace, able to think in English, judge for themselves, and connect and work with people around the world.' },
   degrees: [
     { id: 'aa', title: '準学士（英語）', titleT: 'Associate of Arts in English', after: 4, total: 60, req: 33, maj: 12, gen: 9, core: ['w101', 'a1r', 'b1ge', 'sp201'] },
     { id: 'ba', title: '学士（英語）', titleT: 'Bachelor of Arts in English', after: 8, total: 120, req: 60, maj: 24, gen: 18, min: 6, core: ['w101', 'a1r', 'b1ge', 'sp201', 'c2w', 'g1'], areas: ['arts', 'society', 'science', 'culture'] }
@@ -52,6 +52,16 @@
     { id: 'sci', icon: '🔬', title: '自然科学（理学）', titleT: 'Natural science', ids: ['sci', 'lgq', 'sci2', 'hlt', 'sci3', 'g3'] },
     { id: 'lang', icon: '🌍', title: '世界のことば', titleT: 'World languages', ids: ['spa1', 'spa2', 'fre1', 'fre2'] }
   ],
+  /* 各レベルでできること（2026-12-04 ひびき「各レベル別どれくらいできるのか説明の文」）。CEFR の全体の尺度（Council of Europe、プラスの段階は 2020 年の補遺）を、自分のことばで短く */
+  cando: {
+    A1: [['よく使う、ごく簡単な言い方がわかり、使える', 'Understand and use very common, simple everyday phrases'], ['自己紹介をして、住んでいる所や知り合いについて簡単に聞ける', 'Introduce yourself and ask simple questions about where people live and who they know'], ['相手がゆっくり話して助けてくれれば、簡単なやりとりができる', 'Have a simple exchange if the other person talks slowly and helps']],
+    A2: [['家族・買い物・近所・仕事など身近な話の文がわかる', 'Understand sentences about familiar things: family, shopping, your area, work'], ['決まった流れの簡単な用事を、情報をやりとりして済ませられる', 'Handle simple, routine tasks that need a direct exchange of information'], ['自分のことや今ほしいものを簡単なことばで言える', 'Describe your background and what you need in simple words']],
+    B1: [['仕事・学校・趣味など身近な話題なら、はっきりした話や文の要点がわかる', 'Get the main points of clear speech and writing on familiar topics'], ['旅行中のたいていの場面に対応できる', 'Deal with most situations while traveling'], ['経験や夢、予定を話し、意見に短い理由をつけられる', 'Describe experiences, dreams and plans, and give short reasons for your opinions']],
+    'B1+': [['決まった流れでない場面でも、問題を説明したり、細かいことを確かめたりできる', 'Handle less routine situations: explain a problem, complain, check details'], ['映画や本、ニュースについて、ある程度の自信をもって意見を言える', 'Give opinions on films, books and news with some confidence'], ['ふつうの速さの日常会話や簡単な話の多くについていける', 'Follow much of everyday talk at normal speed']],
+    B2: [['自分の分野の専門的な話もふくめ、複雑な文の主な考えがわかる', 'Understand the main ideas of complex texts, including technical talk in your field'], ['ネイティブと、おたがい無理なく自然に話せる', 'Talk with native speakers naturally, without strain on either side'], ['はっきりした詳しい文を書き、良い点と悪い点をあげて考えを説明できる', 'Write clear, detailed text and explain a view with its pros and cons']],
+    'B2+': [['筋道を立てて相手を説得し、反論にも答えられる', 'Argue a point persuasively and answer objections'], ['ネイティブどうしのにぎやかな会話にも、だいたいついていける', 'Follow lively conversations between native speakers'], ['場面に合わせて話し方を変え、細かい意味のちがいも伝えられる', 'Adjust your style to the situation and express fine differences in meaning']],
+    C1: [['長くむずかしい文を読み、言外の意味もくみとれる', 'Understand long, demanding texts and catch what is only implied'], ['ことばを探すことなく、なめらかに話せる', 'Express yourself fluently without searching for words'], ['人づきあい・勉強・仕事で、英語を自在に使える', 'Use English flexibly for social, academic and work purposes']]
+  },
   levels: [
     { id: 'S1', title: '1年 秋学期', titleT: 'Freshman · Fall', cefr: 'A1', life: '旅行のあいさつ・買い物ができる', lifeT: 'greet people and shop when you travel', can: '身のまわりのものや、ごく簡単な文がわかる', canT: 'understand everyday things and very simple sentences',
       // 週のテーマ：科目をこえて同じテーマ・同じ語で学ぶ（語彙・文法・書く・読む・ストーリーがつながる）。科目の中の順番は守る
@@ -868,458 +878,9 @@
           ] }
       ] }
     ] },
-    { id: 'S4', title: '2年 春学期', titleT: 'Sophomore · Spring', cefr: 'B2', goal: true, life: '英語で働ける', lifeT: 'work in English', can: '経済ニュースや投資の話を、細かいところまで理解できる', canT: 'understand economic news and investing talk in detail', subjects: [
-      { id: 'b2v', title: '金融英語', titleT: 'Financial English', credits: 3, cat: 'maj', goals: [['Explain how investing works', ['invest']], ['Understand words used in economic news', ['news']], ['Read the key numbers in an earnings report', ['earn']]], units: [
-        { id: 'invest', title: '投資の考え方', titleT: 'How investing works', icon: '🌱', kind: 'vocab',
-          words: [
-            ['risk', 'リスク', 3, '⚠️', 'the chance that something bad will happen'], ['return', 'リターン', 3, '💹', 'the money you get back from an investment'],
-            ['diversify', '分散する', 3, '🧺', 'to spread your money over many different things'], ['long-term', '長期の', 3, '🌳', 'lasting for a long time'],
-            ['portfolio', 'ポートフォリオ', 3, '🗂️', 'all the investments that one person has'], ['asset', '資産', 3, '🏠', 'something valuable that you own'],
-            ['fund', 'ファンド', 2, '🏦', 'money collected from many people to invest together'], ['compound interest', '複利', 3, '⛄', 'interest that also earns interest, like a growing snowball'],
-            ['fee', '手数料', 2, '🧾', 'money you pay for a service'], ['rebalance', '配分を戻す', 2, '🔧', 'to bring your investments back to your plan']
-          ],
-          sentences: [
-            { s: 'Diversify your portfolio to reduce risk.', m: 'リスクを減らすために分散しよう。', blank: 'reduce', opts: ['reduce', 'raise', 'remove', 'reach'], star: 3 },
-            { s: 'Compound interest works best over the long term.', m: '複利は長い期間でいちばん効く。', blank: 'over', opts: ['over', 'under', 'above', 'among'], star: 2 },
-            { s: 'Lower fees mean higher returns for investors.', m: '手数料が低いほどリターンは高くなる。', blank: 'fees', opts: ['fees', 'feels', 'fields', 'feeds'], star: 2 }
-          ] },
-        { id: 'news', title: '経済ニュース', titleT: 'Economic news', icon: '📰', kind: 'vocab',
-          words: [
-            ['inflation', 'インフレ', 3, '🎈', 'when prices go up over time'], ['interest rate', '金利', 3, '%', 'the percent you pay to borrow money'],
-            ['central bank', '中央銀行', 3, '🏛️', 'the bank that controls the money of a country'], ['exchange rate', '為替レート', 3, '💱', 'how much one currency is worth in another'],
-            ['recession', '景気後退', 3, '🥶', 'a time when the economy gets smaller'], ['growth', '成長', 2, '🌱', 'the act of getting bigger'],
-            ['forecast', '予測する', 2, '🔮', 'to say what will probably happen'], ['unemployment', '失業', 2, '🙅', 'not having a job'],
-            ['earnings', '決算・収益', 3, '📑', 'the money a company makes in a period'], ['consumer', '消費者', 2, '🛒', 'a person who buys things']
-          ],
-          sentences: [
-            { s: 'The central bank raised interest rates again.', m: '中央銀行がまた金利を上げた。', blank: 'raised', opts: ['raised', 'rose', 'risen', 'arose'], star: 3 },
-            { s: 'The won weakened against the dollar.', m: 'ウォンがドルに対して安くなった。', blank: 'against', opts: ['against', 'toward', 'beside', 'along'], star: 3 },
-            { s: 'Economists forecast slower growth next year.', m: '来年は成長が鈍ると予測されている。', blank: 'forecast', opts: ['forecast', 'forget', 'forgive', 'forbid'], star: 2 }
-          ] },
-        { id: 'earn', title: '決算を読む', titleT: 'Reading earnings', icon: '📑', kind: 'vocab',
-          words: [
-            ['guidance', '業績見通し', 3, '🧭', "a company's own forecast of its future results"], ['margin', '利益率', 3, '📐', 'the part of sales that is profit, shown as a percent'],
-            ['outlook', '見通し', 3, '🔭', 'what people expect to happen in the future'], ['shareholder', '株主', 3, '🙋', 'a person who owns shares in a company'],
-            ['acquisition', '買収', 2, '🧲', 'when one company buys another company'], ['merger', '合併', 2, '🔗', 'when two companies join and become one'],
-            ['debt', '借金・負債', 3, '💳', 'money that you owe'], ['liquidity', '流動性', 2, '🚰', 'how easily something can be turned into cash'],
-            ['yield', '利回り', 3, '🌾', 'the income from an investment, shown as a percent'], ['volatility', '変動の大きさ', 2, '🌊', 'how much and how fast prices move']
-          ],
-          sentences: [
-            { s: 'The company raised its full-year guidance.', m: '会社は通期の見通しを引き上げた。', blank: 'guidance', opts: ['guidance', 'guide', 'guided', 'guiding'], star: 3 },
-            { s: 'Margins improved thanks to lower costs.', m: 'コストが下がったおかげで利益率が改善した。', blank: 'thanks', opts: ['thanks', 'despite', 'instead', 'regardless'], star: 2 },
-            { s: 'Bond yields rose after the announcement.', m: '発表のあと債券の利回りが上がった。', blank: 'yields', opts: ['yields', 'fields', 'shields', 'wields'], star: 2 }
-          ] }
-      ] },
-      { id: 'b2b', title: 'ビジネス交渉', titleT: 'Business negotiation', credits: 3, cat: 'req', goals: [['Use the language of deals and contracts', ['deal']], ['Use natural word partners in business English', ['colloc']]], hard: true, units: [
-        { id: 'deal', title: '交渉と契約', titleT: 'Deals and contracts', icon: '🤝', kind: 'vocab',
-          words: [
-            ['negotiate', '交渉する', 3, '🤝', 'to talk with others to reach an agreement'], ['contract', '契約', 3, '📜', 'a written legal agreement'],
-            ['agreement', '合意', 3, '✍️', 'a decision that two or more sides accept'], ['terms', '条件', 3, '📃', 'the conditions of a deal'],
-            ['priority', '優先事項', 2, '🥇', 'something more important than other things'], ['compromise', '妥協', 2, '⚖️', 'when each side gives up something to agree'],
-            ['stakeholder', '利害関係者', 2, '👥', 'a person or group affected by a business'], ['counteroffer', '対案', 2, '🔁', 'a new offer made in reply to an offer'],
-            ['leverage', '交渉力・てこ', 2, '🏋️', 'power to influence a result; using borrowed money to invest'], ['commitment', '約束・責任', 3, '🔒', 'a promise to do something']
-          ],
-          sentences: [
-            { s: 'We need to reach an agreement by Friday.', m: '金曜までに合意する必要がある。', blank: 'reach', opts: ['reach', 'make', 'do', 'take'], star: 3 },
-            { s: 'Both sides made a compromise.', m: '両者が歩み寄った。', blank: 'made', opts: ['made', 'did', 'took', 'had'], star: 2 },
-            { s: 'Please review the terms of the contract.', m: '契約の条件を確認してください。', blank: 'terms', opts: ['terms', 'turns', 'teams', 'tears'], star: 2 }
-          ] },
-        { id: 'colloc', title: 'いっしょに使う語', titleT: 'Word partners', icon: '🧷', kind: 'vocab',
-          words: [
-            ['make a decision', '決める', 3, '🎯', 'to choose what to do'], ['take a risk', 'リスクをとる', 3, '🎲', 'to do something that might fail'],
-            ['meet a deadline', '締め切りを守る', 3, '🏁', 'to finish something on time'], ['raise capital', '資金を集める', 2, '🏗️', 'to get money to start or grow a business'],
-            ['cut costs', 'コストを削る', 3, '✂️', 'to spend less money'], ['place an order', '注文する', 2, '🛍️', 'to ask to buy something'],
-            ['run a business', '事業を営む', 2, '🏪', 'to manage a company'], ['pay attention', '注意する', 3, '👂', 'to listen or watch carefully'],
-            ['do research', '調べる', 3, '🔬', 'to study something carefully to find facts'], ['keep track of', '把握しておく', 2, '📌', 'to keep knowing what is happening with something']
-          ],
-          sentences: [
-            { s: 'We have to make a decision today.', m: '今日決めなければならない。', blank: 'make', opts: ['make', 'do', 'take', 'give'], star: 3 },
-            { s: 'I always do my research before investing.', m: '投資の前にいつも調べる。', blank: 'do', opts: ['do', 'make', 'take', 'have'], star: 3 },
-            { s: 'Can you keep track of our expenses?', m: '経費を把握しておいてくれる？', blank: 'track', opts: ['track', 'trace', 'trick', 'truck'], star: 2 }
-          ] }
-      ] },
-      { id: 'b2r', title: '語根 II（英語の漢字）', titleT: 'Roots II', credits: 3, cat: 'maj', goals: [['Use word endings to know the part of speech', ['rt3']], ['Take money words apart into their roots', ['rt4']]], units: [
-        { id: 'rt3', title: 'うしろの部品', titleT: 'Endings', icon: '-tion', kind: 'roots',
-          list: [
-            ['-tion', '〜すること', 'inflation', 3, 'the act of'], ['-ment', '〜すること・もの', 'payment', 3, 'the result of'], ['-er / -or', '〜する人', 'investor', 3, 'a person who'],
-            ['-able', '〜できる', 'payable', 3, 'can be'], ['-ity', '〜な性質', 'liquidity', 2, 'the quality of'], ['-ize', '〜にする', 'maximize', 2, 'to make'],
-            ['-al', '〜の', 'financial', 2, 'related to'], ['-ive', '〜する性質の', 'expensive', 2, 'tending to'], ['-ology', '〜の学問', 'biology', 1, 'the study of'], ['-ous', '〜に満ちた', 'prosperous', 1, 'full of']
-          ] },
-        { id: 'rt4', title: 'お金のことばを分解', titleT: 'Taking money words apart', icon: '🧩', kind: 'build',
-          list: [
-            ['dividend', ['divid', 'end'], '分ける＋されるもの', '配当', 3, 'divide + thing', 'money paid to people who own shares'],
-            ['inflation', ['in', 'fla', 'tion'], '中へ＋吹く＋こと', 'インフレ', 3, 'in + blow + act', 'when prices keep going up'],
-            ['capital', ['capit', 'al'], '頭＋の', '資本', 3, 'head + related to', 'money used to start or grow a business'],
-            ['equity', ['equ', 'ity'], '等しい＋性質', '株主資本', 3, 'equal + quality', "the owners' part of a company"],
-            ['credit', ['cred', 'it'], '信じる＋もの', '信用・貸し', 3, 'believe + thing', 'trust that you will pay later'],
-            ['investment', ['in', 'vest', 'ment'], '中へ＋着せる＋こと', '投資', 3, 'in + clothe + result', 'putting money into something to earn more'],
-            ['portfolio', ['port', 'folio'], '運ぶ＋紙', 'ポートフォリオ', 2, 'carry + paper', 'all the investments you have'],
-            ['revenue', ['re', 'venue'], '戻って＋来るもの', '売上', 3, 'back + come', 'money that comes in from sales'],
-            ['deposit', ['de', 'pos', 'it'], '下に＋置く＋もの', '預金', 2, 'down + put + thing', 'money you put in a bank'],
-            ['interest', ['inter', 'est'], 'あいだ＋ある', '利子', 3, 'between + be', 'money paid for using money']
-          ] }
-      ] },
-      { id: 'b2s', title: 'つづり IV', titleT: 'Spelling IV', credits: 3, cat: 'maj', goals: [['Spell money and business words correctly', ['sp3']]], units: [
-        { id: 'sp3', title: 'お金のつづり', titleT: 'Money spelling', icon: '🪙', kind: 'spell',
-          words: [
-            ['financial', '金融の', 3, 'finantial', 'financal', 'finacial'], ['interest', '利子', 3, 'intrest', 'interst', 'intrerest'],
-            ['dividend', '配当', 3, 'divident', 'dividand', 'devidend'], ['investment', '投資', 3, 'investmant', 'invesment', 'investement'],
-            ['opportunity', '機会', 3, 'oppurtunity', 'oportunity', 'opportunaty'], ['management', '経営', 2, 'managment', 'manegement', 'managemant'],
-            ['independent', '独立した', 2, 'independant', 'indipendent', 'independint'], ['portfolio', 'ポートフォリオ', 2, 'portfollio', 'portfoleo', 'portfolo'],
-            ['currency', '通貨', 3, 'currancy', 'curency', 'currensy'], ['commission', '手数料', 2, 'comission', 'commision', 'commissian']
-          ] }
-      ] },
-      { id: 'b2n', title: '経済ニュース読解', titleT: 'Reading economic news', credits: 3, cat: 'req', goals: [['Understand central bank and interest-rate news', ['rd1', 'rd11'], ['c']], ['Understand company news: earnings, buybacks, mergers and IPOs', ['rd2', 'rd8', 'rd9', 'rd10'], ['c']], ['Understand reports on jobs, shopping, housing and confidence', ['rd4', 'rd6', 'rd7', 'rd13'], ['c']], ['Explain how currencies, oil and trade affect companies and people', ['rd3', 'rd5', 'rd12'], ['c']], ['Follow a daily market report', ['rd14'], ['c']], ['Know the key words', ['rd1', 'rd2', 'rd3', 'rd4', 'rd5', 'rd6', 'rd7', 'rd8', 'rd9', 'rd10', 'rd11', 'rd12', 'rd13', 'rd14'], ['w']]], hard: true, units: [
-        { id: 'rd1', title: '金利は据え置き', titleT: 'Rates on hold', icon: '🏦', kind: 'read',
-          text: 'The central bank decided to keep interest rates unchanged on Wednesday, saying that inflation is slowing but is still above its 2% target. Officials noted that the job market remains strong, which gives them time to wait for more data. Many economists had expected this decision, so the stock market reacted calmly. However, some analysts warned that if prices keep rising faster than wages, households will cut back on spending. The bank said it would consider lowering rates next year only if inflation falls steadily.',
-          gloss: [
-            ['unchanged', '変わらない', 3, 'not different from before'], ['inflation', 'インフレ', 3, 'a general rise in prices'], ['target', '目標', 2, 'a goal you try to reach'],
-            ['officials', '当局者', 2, 'people with an important job in an organization'], ['economists', '経済学者', 2, 'experts who study how money and trade work'],
-            ['calmly', '落ち着いて', 2, 'without strong or sudden feeling'], ['analysts', 'アナリスト', 3, 'people who study information and explain it'],
-            ['wages', '賃金', 3, 'money paid to workers for their work'], ['households', '世帯', 2, 'all the people who live together in one home'], ['steadily', '着実に', 2, 'slowly and regularly']
-          ],
-          qs: [
-            { q: 'What did the central bank do?', a: 'It kept interest rates the same.', bad: ['It raised interest rates.', 'It lowered interest rates.', 'It stopped publishing data.'], star: 3 },
-            { q: 'Why did the stock market react calmly?', a: 'Most economists expected the decision.', bad: ['Inflation reached its target.', 'Wages rose quickly.', 'The bank cut rates.'], star: 3 },
-            { q: 'What risk did some analysts mention?', a: 'Households may spend less.', bad: ['Banks may close.', 'The job market may grow too fast.', 'Prices may fall below 2%.'], star: 2 },
-            { q: 'When might the bank lower rates?', a: 'Next year, if inflation falls steadily.', bad: ['Next week, no matter what.', 'When the job market gets stronger.', 'Only if wages fall.'], star: 2 }
-          ] },
-        { id: 'rd2', title: '決算で株価が上昇', titleT: 'Strong earnings lift a stock', icon: '💹', kind: 'read',
-          text: "Shares of a large chipmaker jumped 8% after it reported quarterly revenue well above analysts' forecasts. Demand for chips used in AI data centers more than doubled compared with a year earlier. The company also raised its guidance for the rest of the year. Not everything was positive, though: its profit margin narrowed slightly because of higher production costs. The chief executive said the company plans to build a new factory to meet demand, a project that will cost billions of dollars over the next three years.",
-          gloss: [
-            ['shares', '株', 3, 'small equal parts of a company that people can buy'], ['quarterly', '四半期の', 3, 'happening every three months'],
-            ['revenue', '売上高', 3, 'the money a company receives from sales'], ['forecasts', '予想', 3, 'statements about what will probably happen'],
-            ['demand', '需要', 3, 'how much people want to buy something'], ['guidance', '業績見通し', 2, "a company's own forecast of its future results"],
-            ['margin', '利益率', 2, 'the part of sales that is left as profit'], ['narrowed', '縮小した', 2, 'became smaller'],
-            ['executive', '経営幹部', 2, 'a senior manager in a company'], ['costs', 'コスト', 2, 'the money needed to make or do something']
-          ],
-          qs: [
-            { q: 'Why did the share price rise?', a: 'Revenue was much higher than expected.', bad: ['The company cut its costs.', 'Demand for phones doubled.', 'The company was sold.'], star: 3 },
-            { q: 'What happened to the profit margin?', a: 'It became a little smaller.', bad: ['It doubled.', 'It stayed exactly the same.', 'It grew because costs fell.'], star: 3 },
-            { q: 'What did the company do with its guidance?', a: 'It raised it.', bad: ['It lowered it.', 'It stopped giving it.', 'It kept it unchanged.'], star: 2 },
-            { q: 'Why does the company plan a new factory?', a: 'To meet growing demand.', bad: ['To lower its revenue.', 'To replace a closed office.', 'To pay its shareholders.'], star: 2 }
-          ] },
-        { id: 'rd3', title: 'ウォン安と輸出企業', titleT: 'A weak won and exporters', icon: '💱', kind: 'read',
-          text: 'The won fell to its weakest level against the dollar in two years this week. A weaker currency usually helps exporters, because their products become cheaper for foreign buyers, and profits earned abroad are worth more when they are changed back into won. Car makers and shipbuilders saw their shares rise. On the other hand, imported goods such as oil and food become more expensive, which can push up inflation at home. Some investors are now moving money into dollar assets, hoping to protect their savings from further losses in the currency.',
-          gloss: [
-            ['currency', '通貨', 3, 'the money used in a country'], ['exporters', '輸出企業', 3, 'companies that sell goods to other countries'],
-            ['abroad', '海外で', 2, 'in another country'], ['shipbuilders', '造船会社', 1, 'companies that make ships'],
-            ['imported', '輸入された', 3, 'brought in from another country'], ['assets', '資産', 3, 'things you own that have value'],
-            ['savings', '貯蓄', 2, 'money you keep and do not spend'], ['further', 'さらなる', 2, 'more; additional'], ['losses', '損失', 3, 'money that you lose']
-          ],
-          qs: [
-            { q: 'Why does a weak won help exporters?', a: 'Their products become cheaper for foreign buyers.', bad: ['Oil becomes cheaper.', 'Foreign buyers must pay in won.', 'Their factories move abroad.'], star: 3 },
-            { q: 'Whose shares rose?', a: 'Car makers and shipbuilders.', bad: ['Banks and insurers.', 'Oil importers.', 'Food companies.'], star: 2 },
-            { q: 'What is a downside of a weak won?', a: 'Imported goods become more expensive.', bad: ['Exporters earn less.', 'Savings grow faster.', 'Interest rates fall.'], star: 3 },
-            { q: 'Why are some investors buying dollar assets?', a: 'To protect their savings from currency losses.', bad: ['To help exporters.', 'Because the dollar is getting weaker.', 'To pay for imported oil.'], star: 2 }
-          ] },
-        { id: 'rd4', title: '雇用統計が予想を上回る', titleT: 'Hiring beats expectations', icon: '👷', kind: 'read', hook: 'Good news about jobs made stocks fall. How can that be?',
-          text: 'Employers added 260,000 jobs last month, far more than the 180,000 that economists had predicted, according to a government report released on Friday. The unemployment rate stayed at 3.9%. Hiring was strongest in health care, restaurants and construction. Average hourly pay rose 4.3% from a year earlier. The numbers suggest the economy is still growing at a healthy pace. Strangely, stocks fell after the report. Investors worried that a hot job market could keep inflation high and make the central bank wait longer before cutting interest rates. Bond yields, which tend to rise when rate cuts look less likely, climbed to their highest level in a month.',
-          gloss: [['employers', '雇い主', 3, 'people or companies that pay others to work for them'], ['predicted', '予測した', 3, 'said what would happen in the future'], ['unemployment rate', '失業率', 3, 'the share of people who want a job but do not have one'], ['construction', '建設', 3, 'the work of building houses, roads and so on'], ['hourly', '1時間あたりの', 3, 'for each hour'], ['yields', '利回り', 3, 'the income an investment pays, shown as a percentage']],
-          qs: [
-            { q: 'How did the report compare with forecasts?', a: 'Many more people were hired than economists thought.', bad: ['Fewer people found work than expected.', 'The report matched forecasts exactly.', 'Unemployment rose sharply.'], star: 3 },
-            { q: 'Why did stocks go down after good news?', a: 'Investors feared interest rates would stay high for longer.', bad: ['Companies stopped hiring.', 'Pay fell for most workers.', 'The report was delayed.'], star: 3 },
-            { q: 'In which areas did hiring grow the most?', a: 'Health care, restaurants and building', bad: ['Banks and insurance', 'Factories and farms', 'Schools and government'], star: 2 }
-          ] },
-        { id: 'rd5', title: '原油価格が急騰', titleT: 'Oil prices jump', icon: '🛢️', kind: 'read', hook: 'A decision in one meeting can change what you pay for gas and plane tickets.',
-          text: 'Oil prices rose more than 5% on Monday after a group of major oil-producing countries agreed to cut output by one million barrels a day starting next month. Brent crude, the global benchmark, traded above $90 a barrel for the first time this year. Shares of energy companies gained, while airlines, which spend heavily on fuel, fell. Higher oil prices can spread through the economy: transport becomes more expensive, and companies often pass on those costs to customers. Some analysts said the cut could add a few tenths of a percentage point to inflation. Others noted that weaker demand from slowing economies might limit how high prices can go.',
-          gloss: [['output', '生産量', 3, 'the amount of something that is produced'], ['barrels', 'バレル（たる）', 2, 'a unit for measuring oil, about 159 liters'], ['benchmark', '指標', 3, 'a standard used to compare other things'], ['fuel', '燃料', 3, 'something burned to make energy, like gas or oil'], ['pass on', '転嫁する', 3, 'make someone else pay a cost'], ['limit', '抑える', 3, 'stop something from becoming larger']],
-          qs: [
-            { q: 'What caused the price jump?', a: 'Producers agreed to pump less oil.', bad: ['A new oil field was found.', 'Airlines bought more fuel.', 'Demand fell around the world.'], star: 3 },
-            { q: 'Why did airline shares fall?', a: 'They pay a lot for fuel.', bad: ['They own oil companies.', 'Fewer people want to fly at night.', 'Their prices are set by the government.'], star: 3 },
-            { q: 'What might stop prices from rising much further?', a: 'Slower economies may want less oil.', bad: ['Airlines will stop flying.', 'Inflation will fall to zero.', 'Producers will cut more.'], star: 2 }
-          ] },
-        { id: 'rd6', title: '住宅市場が冷える', titleT: 'The housing market cools', icon: '🏠', kind: 'read', hook: 'Prices are still high, but fewer people are buying. What is going on?',
-          text: 'Sales of existing homes dropped for the third month in a row, falling 4% in October, as higher mortgage rates kept many buyers on the sidelines. The average 30-year mortgage rate is now about 7%, more than double its level three years ago. That means the monthly payment on the same house is hundreds of dollars higher. Yet prices have barely fallen. Many current owners locked in low rates years ago and do not want to sell and borrow again at today’s rates, so few homes come onto the market. With low supply and weak demand, the market is stuck. Real estate agents say first-time buyers are hit hardest.',
-          gloss: [['existing', '既存の', 3, 'already there; not new'], ['mortgage', '住宅ローン', 3, 'a loan used to buy a house'], ['on the sidelines', '様子見で', 2, 'not taking part, waiting'], ['barely', 'ほとんど〜ない', 3, 'almost not'], ['locked in', '固定した', 3, 'fixed something so it cannot change'], ['supply', '供給', 3, 'the amount of something available to buy']],
-          qs: [
-            { q: 'Why are fewer homes being sold?', a: 'Borrowing to buy a house now costs much more.', bad: ['House prices have crashed.', 'Banks stopped making loans.', 'Nobody wants to live in cities.'], star: 3 },
-            { q: 'Why have prices stayed high?', a: 'Owners with cheap old loans do not want to move.', bad: ['Builders are making too many homes.', 'Rates are falling quickly.', 'Buyers are paying in cash.'], star: 3 },
-            { q: 'Who suffers most in this market?', a: 'People buying their first home', bad: ['Owners with low rates', 'Real estate agents', 'Banks'], star: 2 }
-          ] },
-        { id: 'rd7', title: '小売売上が減少', titleT: 'Shoppers pull back', icon: '🛒', kind: 'read', hook: 'Shoppers spent less, but the stock of one discount store went up. Why?',
-          text: 'Retail sales fell 0.6% last month, the biggest drop since early last year, as consumers spent less on furniture, electronics and eating out. Economists had expected a small gain. The weakness suggests that high prices and rising credit card balances are starting to weigh on household budgets. Spending at grocery stores and discount chains held up better, a sign that shoppers are trading down to cheaper options rather than stopping spending altogether. Because consumer spending makes up roughly two-thirds of the U.S. economy, the report raised fresh concerns about growth. Shares of discount retailers rose, while department store stocks declined.',
-          gloss: [['retail', '小売', 3, 'selling goods to the public in stores or online'], ['consumers', '消費者', 3, 'people who buy goods and services'], ['balances', '残高', 3, 'the amount of money owed or kept in an account'], ['weigh on', '重荷になる', 3, 'cause problems or worry for'], ['trading down', 'より安い物に切り替えること', 2, 'buying cheaper things than before'], ['concerns', '懸念', 3, 'worries']],
-          qs: [
-            { q: 'What does the report suggest about households?', a: 'Their budgets are under pressure.', bad: ['They have more money than ever.', 'They stopped buying food.', 'They pay no credit card bills.'], star: 3 },
-            { q: 'Why did discount store shares rise?', a: 'Shoppers are switching to cheaper stores.', bad: ['They opened department stores.', 'They raised prices.', 'Retail sales grew strongly.'], star: 3 },
-            { q: 'Why is consumer spending important for growth?', a: 'It is about two-thirds of the economy.', bad: ['It is paid by the government.', 'It is only one percent of the economy.', 'It never changes.'], star: 3 }
-          ] },
-        { id: 'rd8', title: '自社株買いと配当', titleT: 'Buybacks and dividends', icon: '💵', kind: 'read', hook: 'A company gave money back to shareholders. Some investors were happy, others were not.',
-          text: 'A large technology company announced a $50 billion share buyback on Thursday and raised its quarterly dividend by 10%. In a buyback, a company uses its cash to purchase its own shares, which reduces the number of shares in the market. Each remaining share then represents a slightly bigger slice of the company, which can lift earnings per share. A dividend, by contrast, pays cash directly to shareholders. The stock rose 3% in after-hours trading. Not all investors cheered. Some argued that the money would be better spent on research or on new products, especially as competitors invest heavily in artificial intelligence.',
-          gloss: [['buyback', '自社株買い', 3, 'when a company buys its own shares'], ['dividend', '配当', 3, 'money a company pays regularly to its shareholders'], ['represents', '表す', 3, 'stands for or is equal to'], ['slice', '一切れ・分け前', 2, 'a part of something'], ['by contrast', '対照的に', 3, 'used to show a difference'], ['competitors', '競合他社', 3, 'companies that try to win the same customers']],
-          qs: [
-            { q: 'How can a buyback help earnings per share?', a: 'Profit is divided among fewer shares.', bad: ['The company sells more shares.', 'Taxes go down.', 'Customers pay more.'], star: 3 },
-            { q: 'What is the difference between a buyback and a dividend?', a: 'A dividend pays cash to owners directly.', bad: ['A dividend reduces the number of shares.', 'A buyback pays cash to customers.', 'There is no difference.'], star: 3 },
-            { q: 'Why did some investors complain?', a: 'They wanted the money used for growth, such as research.', bad: ['The dividend was cut.', 'The stock fell 30%.', 'The company had no cash.'], star: 2 }
-          ] },
-        { id: 'rd9', title: '大型合併', titleT: 'A big merger', icon: '🤝', kind: 'read', hook: 'Two rivals agree to become one company. Who has to say yes first?',
-          text: 'Two of the country’s largest grocery chains agreed to merge in a deal worth about $25 billion, the companies said on Monday. Shareholders of the smaller chain will receive $34 a share, a 30% premium over Friday’s closing price. The companies say the combined business will save $1 billion a year by sharing warehouses and buying in larger amounts, and they promise lower prices for customers. However, the deal must still be approved by competition regulators, who may worry that one company would control too much of the market in some cities. To win approval, the companies said they are ready to sell several hundred stores to a rival.',
-          gloss: [['merge', '合併する', 3, 'combine two companies into one'], ['premium', '上乗せ分・プレミアム', 3, 'an amount paid above the normal price'], ['combined', '合わさった', 3, 'joined together'], ['warehouses', '倉庫', 2, 'large buildings for storing goods'], ['approved', '承認された', 3, 'officially accepted'], ['regulators', '規制当局', 3, 'officials who make sure companies follow the rules']],
-          qs: [
-            { q: 'Why did the smaller chain’s shareholders get a premium?', a: 'The buyer pays more than the recent market price to win the deal.', bad: ['The shares had fallen to zero.', 'Regulators demanded it.', 'Customers paid it.'], star: 3 },
-            { q: 'What concern might the officials have?', a: 'One company could dominate local markets.', bad: ['The stores are too small.', 'Prices will fall too much.', 'The warehouses are old.'], star: 3 },
-            { q: 'What will the companies offer to get the deal accepted?', a: 'Selling some stores to a competitor', bad: ['Raising their prices', 'Closing all warehouses', 'Paying a bigger dividend'], star: 3 }
-          ] },
-        { id: 'rd10', title: '新規上場', titleT: 'A hot IPO', icon: '🚀', kind: 'read', hook: 'A stock rose 40% on its first day. Was that good news for the company?',
-          text: 'Shares of a popular food delivery app soared 40% in their stock market debut on Wednesday, giving the company a value of about $12 billion. The company had sold its shares to investors at $28 each in its initial public offering, or IPO, raising $1.5 billion. By the end of the day, they were trading at $39. A big first-day jump makes headlines, but some experts say it means the company “left money on the table”: if investors were willing to pay $39, the company could have sold its shares for more. The app is growing quickly but is not yet profitable, and analysts warned that its shares could be volatile in the months ahead.',
-          gloss: [['soared', '急上昇した', 3, 'rose very quickly to a high level'], ['debut', '初登場', 3, 'the first time something appears in public'], ['initial', '最初の', 3, 'happening at the beginning'], ['offering', '売り出し', 2, 'shares or bonds that are offered for sale'], ['profitable', '黒字の', 3, 'making more money than it spends'], ['volatile', '変動の激しい', 3, 'likely to change suddenly and by large amounts']],
-          qs: [
-            { q: 'How much money did the company raise from the IPO?', a: '$1.5 billion', bad: ['$12 billion', '$39 billion', '$28 billion'], star: 3 },
-            { q: 'What does “left money on the table” mean here?', a: 'It could have sold its shares at a higher price.', bad: ['It lost cash in a restaurant.', 'It paid too much tax.', 'It forgot to sell some shares.'], star: 3 },
-            { q: 'Why did analysts warn about the shares?', a: 'The company is not making a profit yet, so prices may swing.', bad: ['The app is shrinking.', 'The IPO was cancelled.', 'The shares fell on day one.'], star: 3 }
-          ] },
-        { id: 'rd11', title: '逆イールド', titleT: 'An inverted yield curve', icon: '〽️', kind: 'read', hook: 'When short loans pay more than long ones, many economists start to worry. Why?',
-          text: 'The yield on the two-year Treasury note rose above the yield on the ten-year note this week, an event known as an inverted yield curve. Normally, investors demand a higher return for lending money for a longer time, so long-term yields are higher. When the curve inverts, it suggests that investors expect interest rates to fall in the future, often because they think the economy will slow. An inverted curve has come before most U.S. recessions in the past fifty years, which is why it gets so much attention. However, it is not a perfect signal. The timing between inversion and recession has varied widely, and some inversions were followed by years of growth.',
-          gloss: [['Treasury note', '米国債（中期）', 2, 'a loan to the U.S. government that pays interest'], ['inverted', '逆転した', 3, 'turned the other way around'], ['demand', '求める', 3, 'ask for something firmly'], ['recessions', '景気後退', 3, 'periods when the economy shrinks and jobs are lost'], ['signal', '合図・兆し', 3, 'a sign that something may happen'], ['varied', 'ばらついた', 3, 'changed; was different each time']],
-          qs: [
-            { q: 'Why are long-term yields usually higher?', a: 'Lenders want more reward for tying up money longer.', bad: ['Long loans are always safer.', 'The government sets them higher by law.', 'Short loans have no risk.'], star: 3 },
-            { q: 'What does an inversion often suggest?', a: 'Investors expect rates to drop because growth may slow.', bad: ['The economy will grow faster.', 'Inflation will rise sharply.', 'Banks will stop lending.'], star: 3 },
-            { q: 'Why is it not a perfect warning?', a: 'The time until a downturn has been very different each time.', bad: ['It has never come before a recession.', 'It only happens in Europe.', 'Nobody measures it.'], star: 3 }
-          ] },
-        { id: 'rd12', title: '関税と輸出', titleT: 'Tariffs and trade', icon: '🚢', kind: 'read', hook: 'A tax on imports is meant to protect local factories. Who ends up paying it?',
-          text: 'The government announced a 25% tariff on imported steel and aluminum, saying it wants to protect domestic producers and jobs. A tariff is a tax paid by the company that brings goods into the country. Local steelmakers welcomed the move, and their shares rose. Car makers and appliance companies, which buy large amounts of metal, warned that their costs would rise and that some of the increase would reach consumers through higher prices. Trading partners said they were considering tariffs of their own on farm products in response. Economists noted that in past trade disputes, both sides often lost some exports, and the overall effect on jobs was small or negative.',
-          gloss: [['tariff', '関税', 3, 'a tax on goods that come from another country'], ['aluminum', 'アルミニウム', 2, 'a light silver-colored metal'], ['domestic', '国内の', 3, 'inside your own country'], ['appliance', '家電', 2, 'a machine used at home, like a washing machine'], ['in response', 'それに応じて', 3, 'as a reaction to something'], ['disputes', '紛争・対立', 3, 'serious disagreements']],
-          qs: [
-            { q: 'Who pays the tariff directly?', a: 'The company that imports the goods', bad: ['The foreign government', 'The local steelmaker', 'The central bank'], star: 3 },
-            { q: 'Why are car makers unhappy?', a: 'They use a lot of metal, so their costs go up.', bad: ['They sell steel abroad.', 'They do not use metal.', 'Their exports will become cheaper.'], star: 3 },
-            { q: 'What happened in past trade disputes, according to economists?', a: 'Both sides tended to lose some exports.', bad: ['Everyone gained many jobs.', 'Prices fell everywhere.', 'Only one side was affected.'], star: 3 }
-          ] },
-        { id: 'rd13', title: '消費者の気持ち', titleT: 'How consumers feel', icon: '🌡️', kind: 'read', hook: 'Can a survey about feelings move the stock market? Sometimes it can.',
-          text: 'Consumer confidence fell to a six-month low in November, according to a monthly survey that asks households about their finances and the economy. People said they were less optimistic about finding jobs and more worried about prices. The survey also asks what inflation people expect over the next year. That number rose to 4.5%, up from 3.9%. Central banks watch inflation expectations closely, because if people believe prices will keep rising, they may ask for bigger pay raises and accept higher prices, which can make inflation harder to bring down. Still, economists caution that people’s mood does not always match what they actually do; confidence surveys and spending sometimes move in different directions.',
-          gloss: [['confidence', '信頼感・自信', 3, 'a feeling that things will go well'], ['survey', '調査', 3, 'a set of questions asked to many people'], ['finances', '家計・財政', 3, 'the money a person or organization has'], ['optimistic', '楽観的な', 3, 'expecting good things to happen'], ['expectations', '予想・期待', 3, 'beliefs about what will happen'], ['caution', '注意をうながす', 2, 'warn someone to be careful']],
-          qs: [
-            { q: 'What did people say in the survey?', a: 'They felt worse about jobs and prices.', bad: ['They expected prices to fall.', 'They felt richer than ever.', 'They stopped answering questions.'], star: 3 },
-            { q: 'Why do central banks care about expected inflation?', a: 'Beliefs about rising prices can make inflation last longer.', bad: ['It decides the survey’s date.', 'It sets the price of oil.', 'It has no effect at all.'], star: 3 },
-            { q: 'What warning do economists give about this kind of survey?', a: 'How people feel and how they spend can differ.', bad: ['The survey is always wrong.', 'Only rich people answer it.', 'It is published once every ten years.'], star: 3 }
-          ] },
-        { id: 'rd14', title: '今日の市場まとめ', titleT: 'A day on the market', icon: '📰', kind: 'read', hook: 'One paragraph can tell you everything that happened in the market today. Here is how to read it.',
-          text: 'U.S. stocks ended mixed on Tuesday. The S&P 500 slipped 0.2%, the Dow Jones Industrial Average gained 0.1%, and the tech-heavy Nasdaq fell 0.5% as chip stocks gave back some of last week’s gains. Utilities and consumer staples, sectors seen as defensive, outperformed. Investors were cautious ahead of Wednesday’s inflation data. The ten-year Treasury yield edged up to 4.4%, and the dollar strengthened against the yen. Gold was little changed. In company news, a large bank rose 4% after beating profit estimates, while a sportswear maker tumbled 9% after cutting its forecast. Trading volume was lighter than average, a sign that many investors were waiting on the sidelines.',
-          gloss: [['mixed', 'まちまちの', 3, 'some up and some down'], ['sectors', '業種・セクター', 3, 'parts of the economy, like energy or banking'], ['defensive', 'ディフェンシブな（景気に左右されにくい）', 3, 'not affected much when the economy is weak'], ['outperformed', '上回った', 3, 'did better than others'], ['edged up', 'わずかに上がった', 3, 'rose slowly by a small amount'], ['volume', '出来高', 3, 'the number of shares bought and sold']],
-          qs: [
-            { q: 'Which index fell the most?', a: 'The Nasdaq', bad: ['The Dow Jones', 'The S&P 500', 'None of them fell'], star: 3 },
-            { q: 'Why were investors careful?', a: 'Important price data was coming the next day.', bad: ['The market was closed.', 'Gold prices jumped.', 'A bank failed.'], star: 3 },
-            { q: 'What does lighter trading volume suggest here?', a: 'Many people were waiting before buying or selling.', bad: ['Everyone sold their shares.', 'Prices were very high.', 'Banks stopped trading.'], star: 2 }
-          ] }
-      ] },
-      { id: 'b2d', title: '英語で議論 I', titleT: 'Discussing in English I', credits: 3, cat: 'req', goals: [['Give and support opinions politely', ['disc1']], ['Link ideas clearly in a discussion', ['disc2']]], hard: true, units: [
-        { id: 'disc1', title: '意見を言う', titleT: 'Giving opinions', icon: '🗣️', kind: 'vocab',
-          words: [
-            ['argue', '主張する', 3, '🗣️', 'to give reasons for what you believe'], ['claim', '主張（する）', 2, '📣', 'to say something is true without proving it'],
-            ['evidence', '証拠', 3, '🔍', 'facts that show something is true'], ['agree', '賛成する', 3, '👍', 'to have the same opinion as someone'],
-            ['disagree', '反対する', 3, '👎', 'to have a different opinion from someone'], ['point', '論点', 2, '📍', 'an idea or opinion in a discussion'],
-            ['assume', '思い込む・仮定する', 2, '🤔', 'to think something is true without checking'], ['convince', '納得させる', 3, '🤝', 'to make someone believe something'],
-            ['concern', '懸念', 3, '😟', 'a feeling of worry about something'], ['perspective', '見方', 2, '🔭', 'a way of thinking about something']
-          ],
-          sentences: [
-            { s: 'I see your point, but I disagree.', m: '言いたいことはわかるけど、反対です。', blank: 'point', opts: ['point', 'evidence', 'concern', 'target'], star: 3 },
-            { s: 'Do you have any evidence for that?', m: 'それには何か証拠がありますか？', blank: 'evidence', opts: ['evidence', 'concern', 'agenda', 'reply'], star: 3 },
-            { s: 'My main concern is the cost.', m: 'いちばんの懸念はコストです。', blank: 'concern', opts: ['concern', 'evidence', 'perspective', 'agenda'], star: 2 }
-          ] },
-        { id: 'disc2', title: '話をつなぐ', titleT: 'Linking ideas', icon: '🔗', kind: 'vocab',
-          words: [
-            ['however', 'しかし', 3, '↔️', 'used before a fact that is different from what was just said'], ['therefore', 'したがって', 3, '➡️', 'for that reason; as a result'],
-            ['moreover', 'さらに', 2, '➕', 'used to add more information'], ['although', '〜だけれども', 3, '⚖️', 'even though'],
-            ['instead', '代わりに', 2, '🔁', 'in place of something else'], ['overall', '全体として', 2, '🌐', 'when you consider everything'],
-            ['for instance', 'たとえば', 3, '👉', 'used to give an example'], ['in contrast', '対照的に', 2, '🌗', 'used to show a clear difference'],
-            ['as a result', 'その結果', 3, '🎯', 'because of what was just said'], ['to sum up', 'まとめると', 2, '🧾', 'used before a short summary']
-          ],
-          sentences: [
-            { s: 'Sales rose. However, profits fell.', m: '売上は増えた。しかし利益は減った。', blank: 'However', opts: ['However', 'Therefore', 'Moreover', 'Overall'], star: 3 },
-            { s: 'Demand fell. Therefore, the company cut production.', m: '需要が減った。だから会社は生産を減らした。', blank: 'Therefore', opts: ['Therefore', 'However', 'Although', 'Instead'], star: 3 },
-            { s: 'We should not sell now. Instead, we should wait.', m: '今は売らずに、代わりに待つべきだ。', blank: 'Instead', opts: ['Instead', 'Moreover', 'Overall', 'Although'], star: 2 }
-          ] }
-      ] },
-      { id: 'nd210', title: 'Numbers & Data in English：数字とグラフを英語で読む', titleT: 'Numbers & Data in English', credits: 3, cat: 'maj', goals: [['Say and read big numbers (thousand, million, billion)', ['nd1']], ['Describe rises and falls with the right words', ['nd2', 'nd3']], ['Read charts and percentages without being misled', ['nd4', 'nd5', 'nd8', 'nd11'], ['c']], ['Choose the right statistic: median, per person, real numbers', ['nd6', 'nd10', 'nd13'], ['c']], ['Judge claims from data: correlation, growth and polls', ['nd7', 'nd9', 'nd12'], ['c']], ['Present numbers clearly in English', ['nd14'], ['c']]], units: [
-        { id: 'nd1', title: '大きい数', titleT: 'Big numbers', icon: '🔢', kind: 'vocab',
-          words: [
-            ['thousand', '千', 3, '1️⃣', '1,000; English groups numbers in threes'], ['ten thousand', '1万', 3, '🔟', '10,000; there is no single English word for it'],
-            ['hundred thousand', '10万', 3, '💯', '100,000'], ['million', '100万', 3, '🏙️', '1,000,000; a thousand thousands'],
-            ['ten million', '1000万', 3, '🏟️', '10,000,000'], ['hundred million', '1億', 3, '🌏', '100,000,000'],
-            ['billion', '10億', 3, '🏦', '1,000,000,000; a thousand millions'], ['trillion', '1兆', 3, '🌌', '1,000,000,000,000; a thousand billions'],
-            ['decimal point', '小数点', 2, '⏺️', 'the dot in a number such as 2.5'], ['round', '四捨五入する', 2, '🔄', 'to change a number to the nearest simple number']
-          ],
-          sentences: [
-            { s: 'The city has about ten million people.', m: 'その都市の人口は約1000万人だ。', blank: 'ten', opts: ['ten', 'one', 'hundred', 'thousand'], star: 3 },
-            { s: 'The deal is worth 300 million dollars.', m: 'その取引は3億ドルの価値がある。', blank: 'million', opts: ['million', 'billion', 'thousand', 'trillion'], star: 3 },
-            { s: 'Sales reached 2.5 billion won.', m: '売上は25億ウォンに達した。', blank: 'billion', opts: ['billion', 'million', 'trillion', 'thousand'], star: 3 },
-            { s: 'Let’s round it to the nearest thousand.', m: '千の位で四捨五入しよう。', blank: 'round', opts: ['round', 'turn', 'cut', 'drop'], star: 2 }
-          ] },
-        { id: 'nd2', title: '上がる・下がる', titleT: 'Up and down', icon: '📈', kind: 'vocab',
-          words: [
-            ['soar', '急騰する', 3, '🚀', 'to rise suddenly and strongly'], ['plunge', '急落する', 3, '🪂', 'to fall suddenly and a lot'],
-            ['triple', '3倍になる', 2, '3️⃣', 'to become three times as big'], ['halve', '半分になる', 2, '🌓', 'to become half as big'],
-            ['peak', 'ピーク・頂点に達する', 3, '⛰️', 'the highest point; to reach the highest point'], ['bottom out', '底を打つ', 2, '🕳️', 'to stop falling and stay at the lowest point'],
-            ['level off', '横ばいになる', 2, '➖', 'to stop rising or falling and stay about the same'], ['slump', '落ち込む', 2, '😞', 'to fall suddenly and stay low'],
-            ['flat', '横ばいの', 3, '➖', 'not going up or down'], ['sharp', '急な', 3, '📐', 'sudden and large (prices went up very fast)']
-          ],
-          sentences: [
-            { s: 'Oil prices soared after the news.', m: 'ニュースのあと原油価格が急騰した。', blank: 'soared', opts: ['soared', 'plunged', 'halved', 'slumped'], star: 3 },
-            { s: 'The stock plunged 20% in one day.', m: 'その株は1日で20%急落した。', blank: 'plunged', opts: ['plunged', 'soared', 'tripled', 'peaked'], star: 3 },
-            { s: 'House prices peaked in 2021.', m: '住宅価格は2021年にピークをつけた。', blank: 'peaked', opts: ['peaked', 'bottomed', 'leveled', 'halved'], star: 2 },
-            { s: 'After a sharp fall, sales leveled off.', m: '急に落ちたあと、売上は横ばいになった。', blank: 'sharp', opts: ['sharp', 'flat', 'still', 'calm'], star: 2 }
-          ] },
-        { id: 'nd3', title: 'by と to と from', titleT: 'Rise by, rise to, from … to', icon: '🎚️', kind: 'grammar',
-          rule: ['Sales *rose by* 10%. (the size of the change)', 'Sales *rose to* $5 million. (the new level)', 'Prices *fell from* $80 *to* $60.', 'a 10% *rise in* sales (noun + in)'],
-          ruleT: 'by = how much it changed · to = where it ended · from … to = start and end · a rise / fall / increase in + thing',
-          items: [
-            ['Profits rose by 15% this year.', 'Profits rose of 15% this year.', 'by', 3, ['by', 'of', 'at']],
-            ['The rate fell to 3.5%.', 'The rate fell at 3.5%.', 'to', 3, ['to', 'at', 'by']],
-            ['Prices went up from $50 to $65.', 'Prices went up since $50 to $65.', 'from', 3, ['from', 'since', 'by']],
-            ['There was a sharp increase in demand.', 'There was a sharp increase of demand.', 'in', 3, ['in', 'of', 'on']],
-            ['Costs stood at $2 million.', 'Costs stood in $2 million.', 'at', 2, ['at', 'in', 'by']]
-          ] },
-        { id: 'nd4', title: 'パーセントとポイント', titleT: 'Percent and percentage points', icon: '％', kind: 'read',
-          text: 'Numbers about change can be confusing, even for native speakers. Imagine that an interest rate goes from 2% to 3%. It is correct to say that the rate rose by one percentage point. But it is also correct to say that it rose by 50%, because 1 is half of 2. News writers usually say "percentage point" for the first meaning, so that readers do not mix them up. Another trap is "basis point". One basis point is one hundredth of a percentage point, so 25 basis points is 0.25 percentage points. Central banks often move rates by 25 or 50 basis points. Finally, be careful with "times". "Three times as much" means the new number is three times the old one, but "three times more" is used in different ways by different writers. In your own writing, the clearest choice is to give the two numbers: from 2% to 3%.',
-          gloss: [
-            ['native speakers', 'ネイティブスピーカー', 2, 'people who learned a language as their first language'], ['percentage point', 'パーセントポイント', 3, 'the simple difference between two percents'],
-            ['correct', '正しい', 2, 'right; without mistakes'], ['imagine', '想像する', 2, 'to form a picture in your mind'],
-            ['trap', 'わな', 2, 'something that makes you make a mistake'], ['basis point', 'ベーシスポイント', 3, 'one hundredth of a percentage point'],
-            ['hundredth', '100分の1', 2, 'one of a hundred equal parts'], ['clearest', 'いちばんはっきりした', 2, 'the easiest to understand']
-          ],
-          qs: [
-            { q: 'A rate goes from 2% to 3%. Which is NOT correct?', a: 'It rose by 1%.', bad: ['It rose by one percentage point.', 'It rose by 50%.', 'It went from 2% to 3%.'], star: 3 },
-            { q: 'How many percentage points is 25 basis points?', a: '0.25', bad: ['25', '2.5', '0.025'], star: 3 },
-            { q: 'Why do news writers say "percentage point"?', a: 'So readers do not mix up the two meanings.', bad: ['Because it sounds more polite.', 'Because "percent" is old English.', 'Because central banks require it.'], star: 2 },
-            { q: 'What is the clearest way to describe a change?', a: 'Give the old and the new number.', bad: ['Use "three times more".', 'Use only basis points.', 'Round both numbers to zero.'], star: 2 }
-          ] },
-        { id: 'nd5', title: 'グラフを読む', titleT: 'Reading a chart', icon: '📊', kind: 'read',
-          text: 'The chart shows the number of visitors to a small museum in each quarter of last year. In the first quarter, the museum had about 12,000 visitors. The number rose sharply in the second quarter to 20,000, when a popular exhibition opened. It peaked in the third quarter at 26,000, helped by the summer holidays. In the fourth quarter, visitors fell back to 15,000, which was still a quarter more than at the start of the year. Overall, the museum welcomed roughly 73,000 people, its best year so far. The director said the goal for next year is to keep the fourth-quarter level from dropping below 15,000 by adding evening events in winter.',
-          gloss: [
-            ['welcomed', '迎えた', 2, 'received people in a friendly way'], ['visitors', '来場者', 2, 'people who come to a place'],
-            ['exhibition', '展覧会', 2, 'a public show of art or objects'], ['fell back', '（もとの方へ）下がった', 2, 'went down again after rising'],
-            ['dropping', '下がること', 2, 'going down'], ['roughly', 'およそ', 3, 'about; not exactly'],
-            ['so far', 'これまでで', 2, 'until now'], ['director', '館長・責任者', 2, 'the person who runs an organization']
-          ],
-          qs: [
-            { q: 'When did the number of visitors peak?', a: 'In the third quarter.', bad: ['In the first quarter.', 'In the second quarter.', 'In the fourth quarter.'], star: 3 },
-            { q: 'Why did visitors rise in the second quarter?', a: 'A popular exhibition opened.', bad: ['Evening events started.', 'Tickets became free.', 'The summer holidays began.'], star: 3 },
-            { q: 'How did the fourth quarter compare with the first?', a: 'About 25% higher.', bad: ['About the same.', 'About half.', 'About twice as high.'], star: 2 },
-            { q: 'What is the museum’s goal for next year?', a: 'Keep winter visitors at 15,000 or more.', bad: ['Double the summer visitors.', 'Close in the first quarter.', 'Reach 26,000 every quarter.'], star: 2 }
-          ] },
-        { id: 'nd6', title: '平均と中央値', titleT: 'Average or median?', icon: '⚖️', kind: 'read', hook: 'A billionaire walks into a café, and the average customer becomes a millionaire. Nobody got richer.',
-          text: 'Imagine ten people in a café, each earning $50,000 a year. Their average income is $50,000. Now a billionaire walks in. The average income in the room jumps to around $90 million, yet nobody else earned a single extra dollar. This is why news reports about income and house prices often use the median instead of the average, or mean. The median is the middle value when all the numbers are lined up from smallest to largest. With the billionaire in the room, the median income is still $50,000. The mean is useful when values are spread fairly evenly, but a few extreme values can pull it far away from what is typical. When you see a statistic, ask which one is being used, and whether a few unusual cases might be distorting the picture.',
-          src: 'Original text written for Towana Academy (AI-assisted).',
-          gloss: [['average', '平均', 3, 'the total divided by the number of values'], ['median', '中央値', 3, 'the middle value in a list of numbers in order'], ['mean', '平均値', 3, 'another word for the average'], ['extreme', '極端な', 3, 'very far from the usual'], ['typical', '典型的な・ふつうの', 3, 'normal for a group'], ['distorting', 'ゆがめている', 3, 'changing something so it is no longer true or accurate']],
-          qs: [
-            { q: 'Why did the café example change the average so much?', a: 'One very large income pulled the number up.', bad: ['Everyone earned more money.', 'The café raised its prices.', 'The median also became huge.'], star: 3 },
-            { q: 'Why do reports on house prices often use the median?', a: 'A few very expensive homes cannot pull it far.', bad: ['It is always higher.', 'It is easier to say.', 'It uses only expensive houses.'], star: 3 },
-            { q: 'What should you ask when you see a statistic?', a: 'Which measure is used and whether unusual values affect it', bad: ['Who is the richest person', 'How many cafés there are', 'Whether the number is even'], star: 3 }
-          ] },
-        { id: 'nd7', title: '相関と因果', titleT: 'Correlation is not causation', icon: '🍦', kind: 'read', hook: 'When ice cream sales rise, so do shark attacks. Should we ban ice cream?',
-          text: 'In many beach towns, ice cream sales and shark attacks rise and fall together. Does ice cream attract sharks? Of course not. Both go up in summer, when it is hot and more people swim. Statisticians say the two are correlated, meaning they move together, but one does not cause the other. A hidden third factor, here hot weather, explains both. Confusing correlation with causation is one of the most common mistakes in news and business. A study might find that people who drink coffee live longer, but coffee drinkers might also differ in income, health or habits. To show that one thing really causes another, researchers try to run experiments in which only one factor changes, or use careful methods to rule out other explanations. When you read “linked to,” think “moves together with,” not “causes.”',
-          src: 'Original text written for Towana Academy (AI-assisted).',
-          gloss: [['correlated', '相関している', 3, 'connected so that they change together'], ['causation', '因果関係', 3, 'when one thing makes another thing happen'], ['factor', '要因', 3, 'one of the things that affects a result'], ['confusing', '混同すること', 3, 'thinking one thing is another'], ['rule out', '除外する', 3, 'decide that something is not possible'], ['linked to', '〜と関連がある', 3, 'connected with in some way']],
-          qs: [
-            { q: 'What really explains the beach example?', a: 'Hot weather brings both more ice cream and more swimmers.', bad: ['Sharks like sweet food.', 'Ice cream shops are near the water.', 'Swimmers eat ice cream in the sea.'], star: 3 },
-            { q: 'Why can’t a coffee study alone prove coffee helps you live longer?', a: 'Coffee drinkers may be different in other ways too.', bad: ['Coffee has no effect on anything.', 'The study was too long.', 'Old people do not drink coffee.'], star: 3 },
-            { q: 'How should you read the phrase in the news?', a: 'As “they change together,” not as “one makes the other happen”', bad: ['As proof of a cause', 'As a sign the study is false', 'As a type of experiment'], star: 3 }
-          ] },
-        { id: 'nd8', title: 'だますグラフ', titleT: 'Charts that mislead', icon: '📊', kind: 'read', hook: 'Two charts, same numbers. One looks like a disaster, the other like nothing happened.',
-          text: 'Charts are powerful because we read them in a second. That is also why they can mislead. The most common trick is a cut-off vertical axis. If a chart of sales starts at 95 instead of 0, a change from 96 to 98 can look like sales doubled, even though they rose only about 2%. Always check where the axis begins. A second trick is choosing the time period. A stock that fell all year can look like a winner if the chart shows only the last two weeks. Third, watch out for charts that compare totals instead of rates; a big country will have more of almost everything simply because it has more people. Finally, three-dimensional pie charts make slices at the front look bigger. None of these charts contain false numbers, yet each can leave a false impression.',
-          src: 'Original text written for Towana Academy (AI-assisted).',
-          gloss: [['mislead', '誤解させる', 3, 'make someone believe something that is not true'], ['vertical axis', '縦軸', 3, 'the line on the left side of a chart that shows amounts'], ['doubled', '2倍になった', 3, 'became twice as big'], ['period', '期間', 3, 'a length of time'], ['rates', '比率・割合', 3, 'amounts measured against something else, like per person'], ['impression', '印象', 3, 'the feeling or idea you get about something']],
-          qs: [
-            { q: 'What is the problem with an axis that starts at 95?', a: 'Small changes look much larger than they are.', bad: ['The numbers become false.', 'The chart cannot show sales.', 'It makes growth disappear.'], star: 3 },
-            { q: 'How can choosing the time period trick readers?', a: 'A short window can hide a long fall.', bad: ['It changes the units.', 'It adds fake data.', 'It shows only totals.'], star: 3 },
-            { q: 'What does the writer say all these charts have in common?', a: 'The numbers are real, but the picture can be wrong.', bad: ['They all use pie charts.', 'They all contain errors in the data.', 'They are illegal.'], star: 3 }
-          ] },
-        { id: 'nd9', title: '72の法則', titleT: 'The rule of 72', icon: '⏳', kind: 'read', hook: 'One simple division tells you when your money will double. No calculator needed.',
-          text: 'How long does it take for money to double? Bankers and investors use a quick shortcut called the rule of 72. Divide 72 by the yearly growth rate, and you get the approximate number of years. At 6% a year, money doubles in about 12 years; at 9%, in about 8; at 3%, in about 24. The rule works because of compounding: each year’s growth is added to the total, and the next year’s growth is calculated on that bigger total. The same rule works in reverse for things you do not want to grow. With inflation at 4% a year, prices double in roughly 18 years, which means money kept in cash loses half its buying power. The rule is an estimate, most accurate for rates between about 4% and 12%, but it is a handy way to think about long-term numbers.',
-          src: 'Original text written for Towana Academy (AI-assisted). Not financial advice.',
-          gloss: [['double', '2倍になる', 3, 'become twice as big'], ['shortcut', '近道・簡便法', 3, 'a quicker way of doing something'], ['approximate', 'おおよその', 3, 'close to the exact number but not exact'], ['in reverse', '逆に', 3, 'in the opposite direction'], ['buying power', '購買力', 3, 'how much you can buy with an amount of money'], ['handy', '便利な', 3, 'useful and easy to use']],
-          qs: [
-            { q: 'At 8% a year, about how long does it take money to double?', a: 'About 9 years', bad: ['About 8 years', 'About 72 years', 'About 4 years'], star: 3 },
-            { q: 'Why does the rule work?', a: 'Growth each year is earned on a larger total.', bad: ['Banks add a bonus.', 'Inflation helps savings.', 'The rate rises every year.'], star: 3 },
-            { q: 'What does the rule tell us about 4% inflation?', a: 'Cash loses half its value in about 18 years.', bad: ['Prices fall by half.', 'Cash doubles in 18 years.', 'Inflation stops after 18 years.'], star: 3 }
-          ] },
-        { id: 'nd10', title: '名目と実質', titleT: 'Nominal and real numbers', icon: '🧮', kind: 'read', hook: 'Your salary went up 3%. Did you actually get a raise?',
-          text: 'Suppose your salary rises 3% this year. That sounds like good news, but if prices also rose 4%, you can buy less than before. Economists separate nominal numbers, which are measured in today’s money, from real numbers, which are adjusted for inflation. In this example, your nominal pay rose 3%, but your real pay fell about 1%. The same idea applies to the whole economy. Nominal GDP, the total value of goods and services, can grow simply because prices went up. Real GDP removes the effect of higher prices to show whether the economy actually produced more. Long-term comparisons need real numbers too. A movie that earned $100 million in 1980 would need far more than that today to match it. When someone shows a big rise over many years, ask: is this nominal or real?',
-          src: 'Original text written for Towana Academy (AI-assisted).',
-          gloss: [['nominal', '名目の', 3, 'measured in current money, without adjusting for inflation'], ['adjusted', '調整された', 3, 'changed slightly to make it correct'], ['GDP', '国内総生産', 3, 'the total value of goods and services a country produces'], ['produced', '生産した', 3, 'made or grew goods'], ['comparisons', '比較', 3, 'looking at how things are similar or different'], ['match', '並ぶ・匹敵する', 3, 'be as good or as big as something else']],
-          qs: [
-            { q: 'If pay rises 3% and prices rise 4%, what happens to real pay?', a: 'It falls by about 1%.', bad: ['It rises by 7%.', 'It rises by 1%.', 'It stays the same.'], star: 3 },
-            { q: 'Why can nominal GDP grow without more production?', a: 'Higher prices alone can raise the total value.', bad: ['More people move abroad.', 'Real GDP is always higher.', 'Inflation lowers prices.'], star: 3 },
-            { q: 'What question does the writer suggest asking about long-term rises?', a: 'Has the number been corrected for inflation?', bad: ['Who made the movie?', 'Is the number written in dollars?', 'Did the economy grow last month?'], star: 3 }
-          ] },
-        { id: 'nd11', title: '割合とベース', titleT: 'Percentages and the base', icon: '🎯', kind: 'read', hook: 'A drug “doubles your risk.” From what to what? That one question changes everything.',
-          text: 'Headlines love relative numbers. “New study: this medicine doubles the risk of headaches!” sounds alarming. But double from what? If the risk goes from 1 in 10,000 to 2 in 10,000, the absolute change is tiny: one extra person in 10,000. Relative risk tells you the size of a change compared with the starting point; absolute risk tells you the actual chance. Both are true, but they create very different feelings. The same trick works in the other direction. A company might say profits grew 200%, which sounds amazing, until you learn they rose from $1 million to $3 million in a year when competitors earned billions. Percentages always need a base. When you see one, try to find the starting number and the final number, and then decide for yourself how big the change really is.',
-          src: 'Original text written for Towana Academy (AI-assisted). The medicine example is fictional.',
-          gloss: [['relative', '相対的な', 3, 'compared with something else'], ['alarming', '不安にさせる', 3, 'making people worried or afraid'], ['absolute', '絶対的な', 3, 'real and complete, not compared with anything'], ['tiny', 'とても小さい', 3, 'very small'], ['base', '基準となる数', 3, 'the starting number used to calculate a percentage'], ['competitors', '競合他社', 3, 'companies trying to win the same customers']],
-          qs: [
-            { q: 'In the headache example, how big is the real change?', a: 'One more person out of 10,000', bad: ['Half of all patients', 'Twice as many people in total', '10,000 more people'], star: 3 },
-            { q: 'Why can a 200% rise in profit be unimpressive?', a: 'The starting amount was very small.', bad: ['Profits always rise 200%.', 'It means profits fell.', 'Competitors lost money.'], star: 3 },
-            { q: 'What does the writer suggest doing with a percentage?', a: 'Look for the start and end numbers.', bad: ['Ignore it.', 'Double it.', 'Trust the headline.'], star: 3 }
-          ] },
-        { id: 'nd12', title: '世論調査の誤差', titleT: 'Polls and the margin of error', icon: '🗳️', kind: 'read', hook: 'A poll says 48% vs 46%. Is someone really ahead?',
-          text: 'Before elections, news reports are full of polls. A poll asks a sample of people, often about 1,000, instead of the whole population. If the sample is chosen well, it can describe millions of people surprisingly accurately, but never perfectly. That is why polls report a margin of error, often around plus or minus three percentage points for a sample of 1,000. If a poll says Candidate A has 48% and Candidate B has 46%, with a three-point margin, A’s true support could be anywhere from about 45% to 51%, and B’s from 43% to 49%. The race is too close to call. The margin of error also does not include other problems, such as people who refuse to answer or who change their minds. Looking at the average of many polls is usually more reliable than trusting any single one.',
-          src: 'Original text written for Towana Academy (AI-assisted).',
-          gloss: [['sample', '標本・サンプル', 3, 'a small group chosen to represent a larger group'], ['population', '母集団・全体', 3, 'all the people in a group being studied'], ['margin of error', '誤差の範囲', 3, 'how far a result could be from the true number'], ['candidate', '候補者', 3, 'a person trying to be elected'], ['too close to call', '接戦で予測できない', 3, 'so close that you cannot say who will win'], ['reliable', '信頼できる', 3, 'able to be trusted']],
-          qs: [
-            { q: 'Why is a 48% to 46% result not a clear lead?', a: 'The difference is smaller than the possible error.', bad: ['48 is less than 46.', 'Only 46 people answered.', 'The poll was not published.'], star: 3 },
-            { q: 'Which problem is NOT covered by the margin of error?', a: 'People who refuse to take part', bad: ['The small size of the sample', 'Random chance in who is chosen', 'Normal differences between samples'], star: 3 },
-            { q: 'What does the writer recommend?', a: 'Combine many polls instead of trusting one.', bad: ['Ask only 10 people.', 'Ignore all polls.', 'Trust the newest poll only.'], star: 3 }
-          ] },
-        { id: 'nd13', title: '人口あたりで比べる', titleT: 'Per person comparisons', icon: '👤', kind: 'read', hook: 'Which country is richer: the one with the bigger economy, or the one where each person has more?',
-          text: 'China’s economy is far larger than Switzerland’s, but the average Swiss person is much richer than the average Chinese person. Both statements are true, and the difference comes from population. When comparing places of very different sizes, totals can be misleading. That is why economists often use per capita numbers, meaning “per person.” GDP per capita divides a country’s total output by its population. The same idea applies everywhere: a big city will have more crimes, more hospitals and more coffee shops than a small town simply because more people live there. Rates per 100,000 people make fair comparisons possible. Per capita numbers have limits too. An average can hide large differences between rich and poor within a country. A good habit is to look at both the total and the per person number, and to ask which one fits the question.',
-          src: 'Original text written for Towana Academy (AI-assisted).',
-          gloss: [['statements', '主張・文', 3, 'things that someone says or writes'], ['per capita', '一人あたり', 3, 'for each person'], ['output', '産出量', 3, 'the amount produced'], ['crimes', '犯罪', 3, 'actions that are against the law'], ['fair', '公平な', 3, 'treating everyone in the same way'], ['hide', '隠す', 3, 'keep something from being seen']],
-          qs: [
-            { q: 'How can both statements about China and Switzerland be true?', a: 'China has many more people, so its total is bigger but each share is smaller.', bad: ['Switzerland is larger.', 'The numbers are from different years.', 'China has no GDP data.'], star: 3 },
-            { q: 'Why compare crime per 100,000 people?', a: 'So places of different sizes can be compared fairly', bad: ['Because big cities hide crimes', 'Because small towns have none', 'Because it makes numbers larger'], star: 3 },
-            { q: 'What weakness of per person numbers does the text mention?', a: 'They can hide gaps between rich and poor.', bad: ['They are always too big.', 'They only work for cities.', 'They ignore population.'], star: 3 }
-          ] },
-        { id: 'nd14', title: 'データで話す', titleT: 'Presenting numbers clearly', icon: '🎤', kind: 'read', hook: 'Your audience will remember one number at most. Make it the right one.',
-          text: 'When you present data in English, remember that less is more. Research on memory suggests that listeners hold only a few new pieces of information at once, so start with your main point, then give the one number that supports it best. Instead of “Revenue was 12,481,233 dollars,” say “Revenue was about 12.5 million dollars, up 8% from last year.” Rounded numbers are easier to hear and remember. Give comparisons that people can picture: “That is about the size of three football fields” works better than an area in square meters for most audiences. Say clearly what a chart shows before discussing details: “This chart shows monthly sales over the past two years. Notice the sharp drop in March.” Finally, end by repeating the key number and what it means for the decision your audience has to make.',
-          src: 'Original text written for Towana Academy (AI-assisted).',
-          gloss: [['present', '発表する', 3, 'show or explain information to a group'], ['less is more', '少ないほうが伝わる', 3, 'a simpler version is often more effective'], ['supports', '裏づける', 3, 'shows that something is true'], ['rounded', '丸めた（概数の）', 3, 'changed to the nearest simple number'], ['picture', '思い浮かべる', 3, 'imagine something in your mind'], ['audience', '聞き手', 3, 'the people who listen to or watch something']],
-          qs: [
-            { q: 'Why say “about 12.5 million” instead of the full number?', a: 'Listeners hear and remember simple numbers more easily.', bad: ['The full number is wrong.', 'It sounds more exact.', 'It hides bad results.'], star: 3 },
-            { q: 'What should you do before talking about a chart’s details?', a: 'Explain in one sentence what it shows.', bad: ['Show ten more slides.', 'Read every number aloud.', 'Ask the audience to guess.'], star: 3 },
-            { q: 'How should a data presentation end?', a: 'With the key figure and what it means for the decision', bad: ['With a new topic', 'With a long list of numbers', 'With the first slide again'], star: 3 }
-          ] }
-      ] },
-      { id: 'b2g', title: '上級文法（B2）', titleT: 'Advanced grammar: B2', credits: 3, cat: 'maj', goals: [['Talk about unreal situations now (If I had…, I would…)', ['g4if2']], ['Talk about the past that did not happen (If I had known…)', ['g4if3']], ['Use the present perfect continuous (I have been working)', ['g4ppc']], ['Use passives with modals and reporting verbs', ['g4pas2']]], units: [
-        { id: 'g4if2', title: 'もし今〜なら（仮定）', titleT: 'If I had…, I would…', icon: '💭', kind: 'grammar',
-          rule: ['*If* I *had* more time, I *would* travel more. (but I don’t have time)', '*If* I *were* you, I *would* ask her.', 'Not: If I would have …'],
-          ruleT: 'if + past, would + verb = not true now, imagined · use "were" for all people in formal English (If I were…) · no "would" after if',
-          items: [
-            ['If I had more money, I would buy a house.', 'If I would have more money, I would buy a house.', 'had', 3, ['had', 'have', 'would have']],
-            ['If I were you, I would take the job.', 'If I am you, I would take the job.', 'were', 3, ['were', 'am', 'will be']],
-            ['She would call if she knew the number.', 'She would call if she knows the number.', 'knew', 3, ['knew', 'knows', 'would know']],
-            ['What would you do if you lost your job?', 'What will you do if you lost your job?', 'would', 2, ['would', 'will', 'did']],
-            ['If prices fell, more people would buy.', 'If prices fell, more people will buy.', 'would', 2, ['would', 'will', 'are']]
-          ] },
-        { id: 'g4if3', title: 'もしあの時〜だったら', titleT: 'If I had known…', icon: '⏪', kind: 'grammar',
-          rule: ['*If* I *had known*, I *would have helped*. (but I didn’t know)', 'We *would have won if* we *had played* better.', 'had + past participle / would have + past participle'],
-          ruleT: 'if + had done, would have done = a past that did not happen · regret and "what if" about the past',
-          items: [
-            ['If I had left earlier, I would have caught the train.', 'If I left earlier, I would have caught the train.', 'had left', 3, ['had left', 'left', 'would leave']],
-            ['She would have passed if she had studied.', 'She would pass if she had studied.', 'would have passed', 3, ['would have passed', 'would pass', 'passed']],
-            ['If we had sold in May, we would have made money.', 'If we would have sold in May, we would have made money.', 'had sold', 3, ['had sold', 'would have sold', 'sold']],
-            ['I wouldn’t have bought it if I had seen the reviews.', 'I wouldn’t have bought it if I saw the reviews.', 'had seen', 2, ['had seen', 'saw', 'have seen']]
-          ] },
-        { id: 'g4ppc', title: '現在完了進行形', titleT: 'I have been working', icon: '⏳', kind: 'grammar',
-          rule: ['I *have been studying* English *for* two years. (and I still am)', 'It *has been raining since* this morning.', 'I *have read* three books. (finished, how many → not continuous)'],
-          ruleT: 'have/has been + -ing = an activity from the past until now · for + length, since + start · count finished things with the simple present perfect',
-          items: [
-            ['I have been waiting for an hour.', 'I am waiting for an hour.', 'have been waiting', 3, ['have been waiting', 'am waiting', 'was waiting']],
-            ['She has been working here since 2022.', 'She has been working here for 2022.', 'since', 3, ['since', 'for', 'from']],
-            ['How long have you been learning English?', 'How long are you learning English?', 'have you been', 3, ['have you been', 'are you', 'did you']],
-            ['I have written three reports today.', 'I have been writing three reports today.', 'have written', 2, ['have written', 'have been writing', 'am writing']]
-          ] },
-        { id: 'g4pas2', title: '受け身の応用', titleT: 'It should be done, it is said that…', icon: '📰', kind: 'grammar',
-          rule: ['The report *must be finished* by Friday.', 'The form *can be downloaded* online.', '*It is said that* prices will rise. / Prices *are expected to* rise.'],
-          ruleT: 'modal (can, must, should, will) + be + past participle · news style: It is said / expected / reported that … · or: X is expected to …',
-          items: [
-            ['The contract should be signed today.', 'The contract should signed today.', 'be', 3, ['be', 'been', 'being']],
-            ['It is expected that rates will fall.', 'It expects that rates will fall.', 'is expected', 3, ['is expected', 'expects', 'expected']],
-            ['The company is reported to be in talks.', 'The company is reported being in talks.', 'to be', 3, ['to be', 'being', 'be']],
-            ['All tickets must be shown at the gate.', 'All tickets must show at the gate.', 'be shown', 2, ['be shown', 'show', 'shown']]
-          ] }
-      ] },
+    { id: 'S4', title: '2年 春学期', titleT: 'Sophomore · Spring', cefr: 'B1+', life: '英語で働きはじめられる（まだゆっくり）', lifeT: 'start working in English (still at a slower pace)', can: '映画や会話、身近な話題の長めの文を、ふつうの速さでだいたいわかる', canT: 'follow films, conversations and longer texts on familiar topics at normal speed', subjects: [
       // B2 の科目を足す（2026-12-03 ひびき「B2科目追加して」）：生活の聞き取り・アメリカの暮らし・心理学。文はすべてオリジナル
-      { id: 'l201', title: 'リスニング 201：生活の英語', titleT: 'Listening 201: Real-life English', credits: 3, cat: 'maj', cefr: 'B2', goals: [['Follow casual talk between friends and coworkers', ['li1', 'li12'], ['c']], ['Get things done on the phone', ['li2', 'li9', 'li10', 'li13'], ['c']], ['Catch the key facts in messages and announcements', ['li3', 'li5', 'li6', 'li11'], ['c']], ['Handle everyday conversations with landlords, servers and clerks', ['li7', 'li8', 'li14'], ['c']], ['Follow fast live commentary', ['li4'], ['c']], ['Know the key phrases', ['li1', 'li2', 'li3', 'li4', 'li5', 'li6', 'li7', 'li8', 'li9', 'li10', 'li11', 'li12', 'li13', 'li14'], ['w']]], units: [
+      { id: 'l201', title: 'リスニング 201：生活の英語', titleT: 'Listening 201: Real-life English', credits: 3, cat: 'maj', cefr: 'B1+', goals: [['Follow casual talk between friends and coworkers', ['li1', 'li12'], ['c']], ['Get things done on the phone', ['li2', 'li9', 'li10', 'li13'], ['c']], ['Catch the key facts in messages and announcements', ['li3', 'li5', 'li6', 'li11'], ['c']], ['Handle everyday conversations with landlords, servers and clerks', ['li7', 'li8', 'li14'], ['c']], ['Follow fast live commentary', ['li4'], ['c']], ['Know the key phrases', ['li1', 'li2', 'li3', 'li4', 'li5', 'li6', 'li7', 'li8', 'li9', 'li10', 'li11', 'li12', 'li13', 'li14'], ['w']]], units: [
         { id: 'li1', title: 'ポッドキャスト：お金の話', titleT: 'Podcast: friends talk about money', icon: '🎙️', kind: 'story',
           lines: [
             ['J', 'Okay, we’re recording. So, Mina, confession time: do you actually stick to a budget?'],
@@ -1543,7 +1104,7 @@
             { q: 'What does Mina decide to do?', a: 'Swap it for a bigger size', bad: ['Take store credit', 'Keep the jacket', 'Come back tomorrow'], star: 2 }
           ] }
       ] },
-      { id: 'lvus', title: 'アメリカの暮らしの英語', titleT: 'Everyday English III: Living in the US', credits: 3, cat: 'maj', cefr: 'B2', goals: [['Use the words for renting, banks and credit', ['lu1', 'lu2']], ['Handle a home problem and set up daily services', ['lu3', 'lu13', 'lu14'], ['c']], ['Explain how money systems work: credit, insurance and taxes', ['lu4', 'lu5', 'lu6'], ['c']], ['Stay safe and get care: driving, emergencies and shopping', ['lu7', 'lu8', 'lu9'], ['c']], ['Explain American customs at work and in daily life', ['lu10', 'lu11', 'lu12'], ['c']]], units: [
+      { id: 'lvus', title: 'アメリカの暮らしの英語', titleT: 'Everyday English III: Living in the US', credits: 3, cat: 'maj', cefr: 'B1+', goals: [['Use the words for renting, banks and credit', ['lu1', 'lu2']], ['Handle a home problem and set up daily services', ['lu3', 'lu13', 'lu14'], ['c']], ['Explain how money systems work: credit, insurance and taxes', ['lu4', 'lu5', 'lu6'], ['c']], ['Stay safe and get care: driving, emergencies and shopping', ['lu7', 'lu8', 'lu9'], ['c']], ['Explain American customs at work and in daily life', ['lu10', 'lu11', 'lu12'], ['c']]], units: [
         { id: 'lu1', title: '部屋を借りる', titleT: 'Renting a home', icon: '🔑', kind: 'vocab',
           words: [
             ['lease', '賃貸契約', 3, '📝', 'a contract to rent a home for a set time'], ['security deposit', '敷金', 3, '💰', 'money you pay before moving in, returned if nothing is damaged'],
@@ -1687,7 +1248,35 @@
             { q: 'What should you ask an internet provider about?', a: 'Whether the low starting price goes up later', bad: ['Their favorite holiday', 'Their ZIP code', 'Free electricity'], star: 2 }
           ] }
       ] },
-      { id: 'psy', stage: 1, title: '教養：くらしの心理学', titleT: 'Gen ed: Psychology of everyday life', credits: 3, cat: 'gen', area: 'society', cefr: 'B2', goals: [['Explain how habits, putting things off and stress work', ['py1', 'py2', 'py4'], ['c']], ['Explain how memory and sleep work', ['py5', 'py6'], ['c']], ['Explain how other people and first impressions shape our judgment', ['py3', 'py7'], ['c']], ['Explain common biases in decisions', ['py8', 'py9', 'py10'], ['c']], ['Explain what motivates us and makes us happy', ['py11', 'py12', 'py13', 'py14'], ['c']], ['Know the key words', ['py1', 'py2', 'py3', 'py4', 'py5', 'py6', 'py7', 'py8', 'py9', 'py10', 'py11', 'py12', 'py13', 'py14'], ['w']]], units: [
+      { id: 'b2d', title: '英語で議論 I', titleT: 'Discussing in English I', credits: 3, cat: 'req', goals: [['Give and support opinions politely', ['disc1']], ['Link ideas clearly in a discussion', ['disc2']]], hard: true, units: [
+        { id: 'disc1', title: '意見を言う', titleT: 'Giving opinions', icon: '🗣️', kind: 'vocab',
+          words: [
+            ['argue', '主張する', 3, '🗣️', 'to give reasons for what you believe'], ['claim', '主張（する）', 2, '📣', 'to say something is true without proving it'],
+            ['evidence', '証拠', 3, '🔍', 'facts that show something is true'], ['agree', '賛成する', 3, '👍', 'to have the same opinion as someone'],
+            ['disagree', '反対する', 3, '👎', 'to have a different opinion from someone'], ['point', '論点', 2, '📍', 'an idea or opinion in a discussion'],
+            ['assume', '思い込む・仮定する', 2, '🤔', 'to think something is true without checking'], ['convince', '納得させる', 3, '🤝', 'to make someone believe something'],
+            ['concern', '懸念', 3, '😟', 'a feeling of worry about something'], ['perspective', '見方', 2, '🔭', 'a way of thinking about something']
+          ],
+          sentences: [
+            { s: 'I see your point, but I disagree.', m: '言いたいことはわかるけど、反対です。', blank: 'point', opts: ['point', 'evidence', 'concern', 'target'], star: 3 },
+            { s: 'Do you have any evidence for that?', m: 'それには何か証拠がありますか？', blank: 'evidence', opts: ['evidence', 'concern', 'agenda', 'reply'], star: 3 },
+            { s: 'My main concern is the cost.', m: 'いちばんの懸念はコストです。', blank: 'concern', opts: ['concern', 'evidence', 'perspective', 'agenda'], star: 2 }
+          ] },
+        { id: 'disc2', title: '話をつなぐ', titleT: 'Linking ideas', icon: '🔗', kind: 'vocab',
+          words: [
+            ['however', 'しかし', 3, '↔️', 'used before a fact that is different from what was just said'], ['therefore', 'したがって', 3, '➡️', 'for that reason; as a result'],
+            ['moreover', 'さらに', 2, '➕', 'used to add more information'], ['although', '〜だけれども', 3, '⚖️', 'even though'],
+            ['instead', '代わりに', 2, '🔁', 'in place of something else'], ['overall', '全体として', 2, '🌐', 'when you consider everything'],
+            ['for instance', 'たとえば', 3, '👉', 'used to give an example'], ['in contrast', '対照的に', 2, '🌗', 'used to show a clear difference'],
+            ['as a result', 'その結果', 3, '🎯', 'because of what was just said'], ['to sum up', 'まとめると', 2, '🧾', 'used before a short summary']
+          ],
+          sentences: [
+            { s: 'Sales rose. However, profits fell.', m: '売上は増えた。しかし利益は減った。', blank: 'However', opts: ['However', 'Therefore', 'Moreover', 'Overall'], star: 3 },
+            { s: 'Demand fell. Therefore, the company cut production.', m: '需要が減った。だから会社は生産を減らした。', blank: 'Therefore', opts: ['Therefore', 'However', 'Although', 'Instead'], star: 3 },
+            { s: 'We should not sell now. Instead, we should wait.', m: '今は売らずに、代わりに待つべきだ。', blank: 'Instead', opts: ['Instead', 'Moreover', 'Overall', 'Although'], star: 2 }
+          ] }
+      ] },
+      { id: 'psy', stage: 1, title: '教養：くらしの心理学', titleT: 'Gen ed: Psychology of everyday life', credits: 3, cat: 'gen', area: 'society', cefr: 'B1+', goals: [['Explain how habits, putting things off and stress work', ['py1', 'py2', 'py4'], ['c']], ['Explain how memory and sleep work', ['py5', 'py6'], ['c']], ['Explain how other people and first impressions shape our judgment', ['py3', 'py7'], ['c']], ['Explain common biases in decisions', ['py8', 'py9', 'py10'], ['c']], ['Explain what motivates us and makes us happy', ['py11', 'py12', 'py13', 'py14'], ['c']], ['Know the key words', ['py1', 'py2', 'py3', 'py4', 'py5', 'py6', 'py7', 'py8', 'py9', 'py10', 'py11', 'py12', 'py13', 'py14'], ['w']]], units: [
         { id: 'py1', title: '習慣はどうできる', titleT: 'How habits form', icon: '🔁', kind: 'read',
           text: 'Why do you check your phone the moment you wake up? Psychologists describe many habits as a loop with three parts. First comes a cue, something that triggers the behavior, like the alarm going off. Then comes the routine itself: you reach for the phone. Finally there is a reward, such as a small burst of news or messages. Repeat the loop enough times, and the behavior becomes automatic; you no longer decide to do it. This explains why willpower alone often fails. Instead of fighting the routine, it is usually easier to change the cue or the reward. If you keep your phone in another room, the cue disappears. If you want a new habit, attach it to something you already do: after I pour my coffee, I will read one page. Research suggests that new habits take weeks or even months to feel natural, so missing one day is not a disaster. What matters is getting back on track.',
           src: 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in psychology.',
@@ -1815,7 +1404,7 @@
             { q: 'Which limit of the research does the text mention?', a: 'Giving may not help if a person feels they have no choice.', bad: ['It only worked in Vancouver.', 'Children were never studied.', 'It works only with large amounts.'], star: 3 }
           ] }
       ] },
-      { id: 'stb', stage: 1, code: 'GEN 350', title: 'バラエティ：物語と大きなアイデア', titleT: 'Variety: Great stories and big ideas', credits: 3, cat: 'gen', area: 'culture', cefr: 'B2', variety: true, goals: [['Retell classic short stories and explain their twists', ['ss1', 'ss3', 'ss7', 'ss8'], ['c']], ['Explain how characters in famous novels think', ['ss2', 'ss9', 'ss10'], ['c']], ['Explain key ideas from popular nonfiction books', ['ss4', 'ss5', 'ss11', 'ss12'], ['c']], ['Judge famous studies and scientific explanations', ['ss6', 'ss13', 'ss14'], ['c']], ['Know the key words', ['ss1', 'ss2', 'ss3', 'ss4', 'ss5', 'ss6', 'ss7', 'ss8', 'ss9', 'ss10', 'ss11', 'ss12', 'ss13', 'ss14'], ['w']]], units: [
+      { id: 'stb', stage: 1, code: 'GEN 350', title: 'バラエティ：物語と大きなアイデア', titleT: 'Variety: Great stories and big ideas', credits: 3, cat: 'gen', area: 'culture', cefr: 'B1+', variety: true, goals: [['Retell classic short stories and explain their twists', ['ss1', 'ss3', 'ss7', 'ss8'], ['c']], ['Explain how characters in famous novels think', ['ss2', 'ss9', 'ss10'], ['c']], ['Explain key ideas from popular nonfiction books', ['ss4', 'ss5', 'ss11', 'ss12'], ['c']], ['Judge famous studies and scientific explanations', ['ss6', 'ss13', 'ss14'], ['c']], ['Know the key words', ['ss1', 'ss2', 'ss3', 'ss4', 'ss5', 'ss6', 'ss7', 'ss8', 'ss9', 'ss10', 'ss11', 'ss12', 'ss13', 'ss14'], ['w']]], units: [
         { id: 'ss1', title: '賢者の贈り物', titleT: 'The Gift of the Magi', icon: '🎁', kind: 'read', hook: 'Two people sell their most precious things for each other. Why is that a happy ending?',
           text: 'It is Christmas Eve in New York, and Della has only one dollar and eighty-seven cents. She wants to buy a present for her husband, Jim, but they are poor, and she has been saving pennies for months. The couple own two treasures: Jim’s gold watch, which once belonged to his father, and Della’s long, beautiful hair. Della makes a quick decision. She sells her hair for twenty dollars and spends almost all of it on a fine chain for Jim’s watch. When Jim comes home, he stares at her short hair, not angry, but stunned. Then he hands her his gift: a set of expensive combs for the long hair she no longer has. He had sold his watch to buy them. Neither present is useful now. Yet the narrator says these two foolish young people were the wisest of all gift-givers, because each gave up the best thing they had out of love.',
           src: 'Retold for Towana Academy from “The Gift of the Magi” by O. Henry (1905), a public-domain story.',
@@ -1943,7 +1532,7 @@
             { q: 'Which lesson links this to the marshmallow test lecture?', a: 'Well-known findings should be checked again.', bad: ['Psychology is always wrong.', 'Beginners are smarter than experts.', 'Popular ideas are always true.'], star: 3 }
           ] }
       ] },
-      { id: 'sci', code: 'SCI 101', stage: 1, title: '教養：ふしぎな自然科学（入門）', titleT: 'Gen ed: Science 101 — The surprising natural world', credits: 3, cat: 'gen', area: 'science', cefr: 'B2', goals: [['Explain how things fall, move and use energy', ['sc1', 'sc2', 'sc3', 'sc4'], ['c']], ['Explain what matter is made of and why water is strange', ['sc5', 'sc6', 'sc7'], ['c']], ['Explain how living things work and change', ['sc8', 'sc9', 'sc10', 'sc11'], ['c']], ['Explain how we learned about Earth and space', ['sc12', 'sc13', 'sc14'], ['c']], ['Know the key words', ['sc1', 'sc2', 'sc3', 'sc4', 'sc5', 'sc6', 'sc7', 'sc8', 'sc9', 'sc10', 'sc11', 'sc12', 'sc13', 'sc14'], ['w']]], units: [
+      { id: 'sci', code: 'SCI 101', stage: 1, title: '教養：ふしぎな自然科学（入門）', titleT: 'Gen ed: Science 101 — The surprising natural world', credits: 3, cat: 'gen', area: 'science', cefr: 'B1+', goals: [['Explain how things fall, move and use energy', ['sc1', 'sc2', 'sc3', 'sc4'], ['c']], ['Explain what matter is made of and why water is strange', ['sc5', 'sc6', 'sc7'], ['c']], ['Explain how living things work and change', ['sc8', 'sc9', 'sc10', 'sc11'], ['c']], ['Explain how we learned about Earth and space', ['sc12', 'sc13', 'sc14'], ['c']], ['Know the key words', ['sc1', 'sc2', 'sc3', 'sc4', 'sc5', 'sc6', 'sc7', 'sc8', 'sc9', 'sc10', 'sc11', 'sc12', 'sc13', 'sc14'], ['w']]], units: [
         { id: 'sc1', title: '月の上のハンマーと羽', titleT: 'A hammer and a feather on the Moon', icon: '🪶', kind: 'read', hook: 'Drop a hammer and a feather on the Moon. Which one lands first?',
           text: 'For about two thousand years, many people followed Aristotle: heavy objects fall faster than light ones. It seems obvious. Drop a book and a sheet of paper, and the book wins. In the early 1600s, Galileo Galilei argued that this was wrong. He rolled balls down slopes, timed them carefully, and concluded that without air in the way, all objects would fall at the same rate. The paper is slow only because air pushes against it. But how could anyone prove this without removing the air? In 1971, an astronaut named David Scott stood on the Moon, where there is almost no air. With a camera running, he held a hammer in one hand and a falcon feather in the other, and let go. Both hit the dust at the same moment. “Mr. Galileo was correct in his findings,” he said. The test took a few seconds, but it settled an argument that had lasted for centuries.',
           src: 'Original text written for Towana Academy (AI-assisted), based on the history of science and the Apollo 15 mission (1971).',
@@ -2072,7 +1661,428 @@
           ] }
       ] },
     ] },
-    { id: 'S5', title: '3年 秋学期', titleT: 'Junior · Fall', cefr: 'C1', extra: true, life: '英語で大学の勉強ができる', lifeT: 'study at university in English', can: '専門的な記事や議論を、英語のまま深く理解できる', canT: 'understand specialist articles and debates deeply, in English', subjects: [
+    { id: 'S5', title: '3年 秋学期', titleT: 'Junior · Fall', cefr: 'B2', goal: true, life: '英語で働ける', lifeT: 'work in English', can: '経済ニュースや投資の話を、細かいところまで理解できる', canT: 'understand economic news and investing talk in detail', subjects: [
+      { id: 'b2v', title: '金融英語', titleT: 'Financial English', credits: 3, cat: 'maj', goals: [['Explain how investing works', ['invest']], ['Understand words used in economic news', ['news']], ['Read the key numbers in an earnings report', ['earn']]], units: [
+        { id: 'invest', title: '投資の考え方', titleT: 'How investing works', icon: '🌱', kind: 'vocab',
+          words: [
+            ['risk', 'リスク', 3, '⚠️', 'the chance that something bad will happen'], ['return', 'リターン', 3, '💹', 'the money you get back from an investment'],
+            ['diversify', '分散する', 3, '🧺', 'to spread your money over many different things'], ['long-term', '長期の', 3, '🌳', 'lasting for a long time'],
+            ['portfolio', 'ポートフォリオ', 3, '🗂️', 'all the investments that one person has'], ['asset', '資産', 3, '🏠', 'something valuable that you own'],
+            ['fund', 'ファンド', 2, '🏦', 'money collected from many people to invest together'], ['compound interest', '複利', 3, '⛄', 'interest that also earns interest, like a growing snowball'],
+            ['fee', '手数料', 2, '🧾', 'money you pay for a service'], ['rebalance', '配分を戻す', 2, '🔧', 'to bring your investments back to your plan']
+          ],
+          sentences: [
+            { s: 'Diversify your portfolio to reduce risk.', m: 'リスクを減らすために分散しよう。', blank: 'reduce', opts: ['reduce', 'raise', 'remove', 'reach'], star: 3 },
+            { s: 'Compound interest works best over the long term.', m: '複利は長い期間でいちばん効く。', blank: 'over', opts: ['over', 'under', 'above', 'among'], star: 2 },
+            { s: 'Lower fees mean higher returns for investors.', m: '手数料が低いほどリターンは高くなる。', blank: 'fees', opts: ['fees', 'feels', 'fields', 'feeds'], star: 2 }
+          ] },
+        { id: 'news', title: '経済ニュース', titleT: 'Economic news', icon: '📰', kind: 'vocab',
+          words: [
+            ['inflation', 'インフレ', 3, '🎈', 'when prices go up over time'], ['interest rate', '金利', 3, '%', 'the percent you pay to borrow money'],
+            ['central bank', '中央銀行', 3, '🏛️', 'the bank that controls the money of a country'], ['exchange rate', '為替レート', 3, '💱', 'how much one currency is worth in another'],
+            ['recession', '景気後退', 3, '🥶', 'a time when the economy gets smaller'], ['growth', '成長', 2, '🌱', 'the act of getting bigger'],
+            ['forecast', '予測する', 2, '🔮', 'to say what will probably happen'], ['unemployment', '失業', 2, '🙅', 'not having a job'],
+            ['earnings', '決算・収益', 3, '📑', 'the money a company makes in a period'], ['consumer', '消費者', 2, '🛒', 'a person who buys things']
+          ],
+          sentences: [
+            { s: 'The central bank raised interest rates again.', m: '中央銀行がまた金利を上げた。', blank: 'raised', opts: ['raised', 'rose', 'risen', 'arose'], star: 3 },
+            { s: 'The won weakened against the dollar.', m: 'ウォンがドルに対して安くなった。', blank: 'against', opts: ['against', 'toward', 'beside', 'along'], star: 3 },
+            { s: 'Economists forecast slower growth next year.', m: '来年は成長が鈍ると予測されている。', blank: 'forecast', opts: ['forecast', 'forget', 'forgive', 'forbid'], star: 2 }
+          ] },
+        { id: 'earn', title: '決算を読む', titleT: 'Reading earnings', icon: '📑', kind: 'vocab',
+          words: [
+            ['guidance', '業績見通し', 3, '🧭', "a company's own forecast of its future results"], ['margin', '利益率', 3, '📐', 'the part of sales that is profit, shown as a percent'],
+            ['outlook', '見通し', 3, '🔭', 'what people expect to happen in the future'], ['shareholder', '株主', 3, '🙋', 'a person who owns shares in a company'],
+            ['acquisition', '買収', 2, '🧲', 'when one company buys another company'], ['merger', '合併', 2, '🔗', 'when two companies join and become one'],
+            ['debt', '借金・負債', 3, '💳', 'money that you owe'], ['liquidity', '流動性', 2, '🚰', 'how easily something can be turned into cash'],
+            ['yield', '利回り', 3, '🌾', 'the income from an investment, shown as a percent'], ['volatility', '変動の大きさ', 2, '🌊', 'how much and how fast prices move']
+          ],
+          sentences: [
+            { s: 'The company raised its full-year guidance.', m: '会社は通期の見通しを引き上げた。', blank: 'guidance', opts: ['guidance', 'guide', 'guided', 'guiding'], star: 3 },
+            { s: 'Margins improved thanks to lower costs.', m: 'コストが下がったおかげで利益率が改善した。', blank: 'thanks', opts: ['thanks', 'despite', 'instead', 'regardless'], star: 2 },
+            { s: 'Bond yields rose after the announcement.', m: '発表のあと債券の利回りが上がった。', blank: 'yields', opts: ['yields', 'fields', 'shields', 'wields'], star: 2 }
+          ] }
+      ] },
+      { id: 'b2b', title: 'ビジネス交渉', titleT: 'Business negotiation', credits: 3, cat: 'req', goals: [['Use the language of deals and contracts', ['deal']], ['Use natural word partners in business English', ['colloc']]], hard: true, units: [
+        { id: 'deal', title: '交渉と契約', titleT: 'Deals and contracts', icon: '🤝', kind: 'vocab',
+          words: [
+            ['negotiate', '交渉する', 3, '🤝', 'to talk with others to reach an agreement'], ['contract', '契約', 3, '📜', 'a written legal agreement'],
+            ['agreement', '合意', 3, '✍️', 'a decision that two or more sides accept'], ['terms', '条件', 3, '📃', 'the conditions of a deal'],
+            ['priority', '優先事項', 2, '🥇', 'something more important than other things'], ['compromise', '妥協', 2, '⚖️', 'when each side gives up something to agree'],
+            ['stakeholder', '利害関係者', 2, '👥', 'a person or group affected by a business'], ['counteroffer', '対案', 2, '🔁', 'a new offer made in reply to an offer'],
+            ['leverage', '交渉力・てこ', 2, '🏋️', 'power to influence a result; using borrowed money to invest'], ['commitment', '約束・責任', 3, '🔒', 'a promise to do something']
+          ],
+          sentences: [
+            { s: 'We need to reach an agreement by Friday.', m: '金曜までに合意する必要がある。', blank: 'reach', opts: ['reach', 'make', 'do', 'take'], star: 3 },
+            { s: 'Both sides made a compromise.', m: '両者が歩み寄った。', blank: 'made', opts: ['made', 'did', 'took', 'had'], star: 2 },
+            { s: 'Please review the terms of the contract.', m: '契約の条件を確認してください。', blank: 'terms', opts: ['terms', 'turns', 'teams', 'tears'], star: 2 }
+          ] },
+        { id: 'colloc', title: 'いっしょに使う語', titleT: 'Word partners', icon: '🧷', kind: 'vocab',
+          words: [
+            ['make a decision', '決める', 3, '🎯', 'to choose what to do'], ['take a risk', 'リスクをとる', 3, '🎲', 'to do something that might fail'],
+            ['meet a deadline', '締め切りを守る', 3, '🏁', 'to finish something on time'], ['raise capital', '資金を集める', 2, '🏗️', 'to get money to start or grow a business'],
+            ['cut costs', 'コストを削る', 3, '✂️', 'to spend less money'], ['place an order', '注文する', 2, '🛍️', 'to ask to buy something'],
+            ['run a business', '事業を営む', 2, '🏪', 'to manage a company'], ['pay attention', '注意する', 3, '👂', 'to listen or watch carefully'],
+            ['do research', '調べる', 3, '🔬', 'to study something carefully to find facts'], ['keep track of', '把握しておく', 2, '📌', 'to keep knowing what is happening with something']
+          ],
+          sentences: [
+            { s: 'We have to make a decision today.', m: '今日決めなければならない。', blank: 'make', opts: ['make', 'do', 'take', 'give'], star: 3 },
+            { s: 'I always do my research before investing.', m: '投資の前にいつも調べる。', blank: 'do', opts: ['do', 'make', 'take', 'have'], star: 3 },
+            { s: 'Can you keep track of our expenses?', m: '経費を把握しておいてくれる？', blank: 'track', opts: ['track', 'trace', 'trick', 'truck'], star: 2 }
+          ] }
+      ] },
+      { id: 'b2n', title: '経済ニュース読解', titleT: 'Reading economic news', credits: 3, cat: 'req', goals: [['Understand central bank and interest-rate news', ['rd1', 'rd11'], ['c']], ['Understand company news: earnings, buybacks, mergers and IPOs', ['rd2', 'rd8', 'rd9', 'rd10'], ['c']], ['Understand reports on jobs, shopping, housing and confidence', ['rd4', 'rd6', 'rd7', 'rd13'], ['c']], ['Explain how currencies, oil and trade affect companies and people', ['rd3', 'rd5', 'rd12'], ['c']], ['Follow a daily market report', ['rd14'], ['c']], ['Know the key words', ['rd1', 'rd2', 'rd3', 'rd4', 'rd5', 'rd6', 'rd7', 'rd8', 'rd9', 'rd10', 'rd11', 'rd12', 'rd13', 'rd14'], ['w']]], hard: true, units: [
+        { id: 'rd1', title: '金利は据え置き', titleT: 'Rates on hold', icon: '🏦', kind: 'read',
+          text: 'The central bank decided to keep interest rates unchanged on Wednesday, saying that inflation is slowing but is still above its 2% target. Officials noted that the job market remains strong, which gives them time to wait for more data. Many economists had expected this decision, so the stock market reacted calmly. However, some analysts warned that if prices keep rising faster than wages, households will cut back on spending. The bank said it would consider lowering rates next year only if inflation falls steadily.',
+          gloss: [
+            ['unchanged', '変わらない', 3, 'not different from before'], ['inflation', 'インフレ', 3, 'a general rise in prices'], ['target', '目標', 2, 'a goal you try to reach'],
+            ['officials', '当局者', 2, 'people with an important job in an organization'], ['economists', '経済学者', 2, 'experts who study how money and trade work'],
+            ['calmly', '落ち着いて', 2, 'without strong or sudden feeling'], ['analysts', 'アナリスト', 3, 'people who study information and explain it'],
+            ['wages', '賃金', 3, 'money paid to workers for their work'], ['households', '世帯', 2, 'all the people who live together in one home'], ['steadily', '着実に', 2, 'slowly and regularly']
+          ],
+          qs: [
+            { q: 'What did the central bank do?', a: 'It kept interest rates the same.', bad: ['It raised interest rates.', 'It lowered interest rates.', 'It stopped publishing data.'], star: 3 },
+            { q: 'Why did the stock market react calmly?', a: 'Most economists expected the decision.', bad: ['Inflation reached its target.', 'Wages rose quickly.', 'The bank cut rates.'], star: 3 },
+            { q: 'What risk did some analysts mention?', a: 'Households may spend less.', bad: ['Banks may close.', 'The job market may grow too fast.', 'Prices may fall below 2%.'], star: 2 },
+            { q: 'When might the bank lower rates?', a: 'Next year, if inflation falls steadily.', bad: ['Next week, no matter what.', 'When the job market gets stronger.', 'Only if wages fall.'], star: 2 }
+          ] },
+        { id: 'rd2', title: '決算で株価が上昇', titleT: 'Strong earnings lift a stock', icon: '💹', kind: 'read',
+          text: "Shares of a large chipmaker jumped 8% after it reported quarterly revenue well above analysts' forecasts. Demand for chips used in AI data centers more than doubled compared with a year earlier. The company also raised its guidance for the rest of the year. Not everything was positive, though: its profit margin narrowed slightly because of higher production costs. The chief executive said the company plans to build a new factory to meet demand, a project that will cost billions of dollars over the next three years.",
+          gloss: [
+            ['shares', '株', 3, 'small equal parts of a company that people can buy'], ['quarterly', '四半期の', 3, 'happening every three months'],
+            ['revenue', '売上高', 3, 'the money a company receives from sales'], ['forecasts', '予想', 3, 'statements about what will probably happen'],
+            ['demand', '需要', 3, 'how much people want to buy something'], ['guidance', '業績見通し', 2, "a company's own forecast of its future results"],
+            ['margin', '利益率', 2, 'the part of sales that is left as profit'], ['narrowed', '縮小した', 2, 'became smaller'],
+            ['executive', '経営幹部', 2, 'a senior manager in a company'], ['costs', 'コスト', 2, 'the money needed to make or do something']
+          ],
+          qs: [
+            { q: 'Why did the share price rise?', a: 'Revenue was much higher than expected.', bad: ['The company cut its costs.', 'Demand for phones doubled.', 'The company was sold.'], star: 3 },
+            { q: 'What happened to the profit margin?', a: 'It became a little smaller.', bad: ['It doubled.', 'It stayed exactly the same.', 'It grew because costs fell.'], star: 3 },
+            { q: 'What did the company do with its guidance?', a: 'It raised it.', bad: ['It lowered it.', 'It stopped giving it.', 'It kept it unchanged.'], star: 2 },
+            { q: 'Why does the company plan a new factory?', a: 'To meet growing demand.', bad: ['To lower its revenue.', 'To replace a closed office.', 'To pay its shareholders.'], star: 2 }
+          ] },
+        { id: 'rd3', title: 'ウォン安と輸出企業', titleT: 'A weak won and exporters', icon: '💱', kind: 'read',
+          text: 'The won fell to its weakest level against the dollar in two years this week. A weaker currency usually helps exporters, because their products become cheaper for foreign buyers, and profits earned abroad are worth more when they are changed back into won. Car makers and shipbuilders saw their shares rise. On the other hand, imported goods such as oil and food become more expensive, which can push up inflation at home. Some investors are now moving money into dollar assets, hoping to protect their savings from further losses in the currency.',
+          gloss: [
+            ['currency', '通貨', 3, 'the money used in a country'], ['exporters', '輸出企業', 3, 'companies that sell goods to other countries'],
+            ['abroad', '海外で', 2, 'in another country'], ['shipbuilders', '造船会社', 1, 'companies that make ships'],
+            ['imported', '輸入された', 3, 'brought in from another country'], ['assets', '資産', 3, 'things you own that have value'],
+            ['savings', '貯蓄', 2, 'money you keep and do not spend'], ['further', 'さらなる', 2, 'more; additional'], ['losses', '損失', 3, 'money that you lose']
+          ],
+          qs: [
+            { q: 'Why does a weak won help exporters?', a: 'Their products become cheaper for foreign buyers.', bad: ['Oil becomes cheaper.', 'Foreign buyers must pay in won.', 'Their factories move abroad.'], star: 3 },
+            { q: 'Whose shares rose?', a: 'Car makers and shipbuilders.', bad: ['Banks and insurers.', 'Oil importers.', 'Food companies.'], star: 2 },
+            { q: 'What is a downside of a weak won?', a: 'Imported goods become more expensive.', bad: ['Exporters earn less.', 'Savings grow faster.', 'Interest rates fall.'], star: 3 },
+            { q: 'Why are some investors buying dollar assets?', a: 'To protect their savings from currency losses.', bad: ['To help exporters.', 'Because the dollar is getting weaker.', 'To pay for imported oil.'], star: 2 }
+          ] },
+        { id: 'rd4', title: '雇用統計が予想を上回る', titleT: 'Hiring beats expectations', icon: '👷', kind: 'read', hook: 'Good news about jobs made stocks fall. How can that be?',
+          text: 'Employers added 260,000 jobs last month, far more than the 180,000 that economists had predicted, according to a government report released on Friday. The unemployment rate stayed at 3.9%. Hiring was strongest in health care, restaurants and construction. Average hourly pay rose 4.3% from a year earlier. The numbers suggest the economy is still growing at a healthy pace. Strangely, stocks fell after the report. Investors worried that a hot job market could keep inflation high and make the central bank wait longer before cutting interest rates. Bond yields, which tend to rise when rate cuts look less likely, climbed to their highest level in a month.',
+          gloss: [['employers', '雇い主', 3, 'people or companies that pay others to work for them'], ['predicted', '予測した', 3, 'said what would happen in the future'], ['unemployment rate', '失業率', 3, 'the share of people who want a job but do not have one'], ['construction', '建設', 3, 'the work of building houses, roads and so on'], ['hourly', '1時間あたりの', 3, 'for each hour'], ['yields', '利回り', 3, 'the income an investment pays, shown as a percentage']],
+          qs: [
+            { q: 'How did the report compare with forecasts?', a: 'Many more people were hired than economists thought.', bad: ['Fewer people found work than expected.', 'The report matched forecasts exactly.', 'Unemployment rose sharply.'], star: 3 },
+            { q: 'Why did stocks go down after good news?', a: 'Investors feared interest rates would stay high for longer.', bad: ['Companies stopped hiring.', 'Pay fell for most workers.', 'The report was delayed.'], star: 3 },
+            { q: 'In which areas did hiring grow the most?', a: 'Health care, restaurants and building', bad: ['Banks and insurance', 'Factories and farms', 'Schools and government'], star: 2 }
+          ] },
+        { id: 'rd5', title: '原油価格が急騰', titleT: 'Oil prices jump', icon: '🛢️', kind: 'read', hook: 'A decision in one meeting can change what you pay for gas and plane tickets.',
+          text: 'Oil prices rose more than 5% on Monday after a group of major oil-producing countries agreed to cut output by one million barrels a day starting next month. Brent crude, the global benchmark, traded above $90 a barrel for the first time this year. Shares of energy companies gained, while airlines, which spend heavily on fuel, fell. Higher oil prices can spread through the economy: transport becomes more expensive, and companies often pass on those costs to customers. Some analysts said the cut could add a few tenths of a percentage point to inflation. Others noted that weaker demand from slowing economies might limit how high prices can go.',
+          gloss: [['output', '生産量', 3, 'the amount of something that is produced'], ['barrels', 'バレル（たる）', 2, 'a unit for measuring oil, about 159 liters'], ['benchmark', '指標', 3, 'a standard used to compare other things'], ['fuel', '燃料', 3, 'something burned to make energy, like gas or oil'], ['pass on', '転嫁する', 3, 'make someone else pay a cost'], ['limit', '抑える', 3, 'stop something from becoming larger']],
+          qs: [
+            { q: 'What caused the price jump?', a: 'Producers agreed to pump less oil.', bad: ['A new oil field was found.', 'Airlines bought more fuel.', 'Demand fell around the world.'], star: 3 },
+            { q: 'Why did airline shares fall?', a: 'They pay a lot for fuel.', bad: ['They own oil companies.', 'Fewer people want to fly at night.', 'Their prices are set by the government.'], star: 3 },
+            { q: 'What might stop prices from rising much further?', a: 'Slower economies may want less oil.', bad: ['Airlines will stop flying.', 'Inflation will fall to zero.', 'Producers will cut more.'], star: 2 }
+          ] },
+        { id: 'rd6', title: '住宅市場が冷える', titleT: 'The housing market cools', icon: '🏠', kind: 'read', hook: 'Prices are still high, but fewer people are buying. What is going on?',
+          text: 'Sales of existing homes dropped for the third month in a row, falling 4% in October, as higher mortgage rates kept many buyers on the sidelines. The average 30-year mortgage rate is now about 7%, more than double its level three years ago. That means the monthly payment on the same house is hundreds of dollars higher. Yet prices have barely fallen. Many current owners locked in low rates years ago and do not want to sell and borrow again at today’s rates, so few homes come onto the market. With low supply and weak demand, the market is stuck. Real estate agents say first-time buyers are hit hardest.',
+          gloss: [['existing', '既存の', 3, 'already there; not new'], ['mortgage', '住宅ローン', 3, 'a loan used to buy a house'], ['on the sidelines', '様子見で', 2, 'not taking part, waiting'], ['barely', 'ほとんど〜ない', 3, 'almost not'], ['locked in', '固定した', 3, 'fixed something so it cannot change'], ['supply', '供給', 3, 'the amount of something available to buy']],
+          qs: [
+            { q: 'Why are fewer homes being sold?', a: 'Borrowing to buy a house now costs much more.', bad: ['House prices have crashed.', 'Banks stopped making loans.', 'Nobody wants to live in cities.'], star: 3 },
+            { q: 'Why have prices stayed high?', a: 'Owners with cheap old loans do not want to move.', bad: ['Builders are making too many homes.', 'Rates are falling quickly.', 'Buyers are paying in cash.'], star: 3 },
+            { q: 'Who suffers most in this market?', a: 'People buying their first home', bad: ['Owners with low rates', 'Real estate agents', 'Banks'], star: 2 }
+          ] },
+        { id: 'rd7', title: '小売売上が減少', titleT: 'Shoppers pull back', icon: '🛒', kind: 'read', hook: 'Shoppers spent less, but the stock of one discount store went up. Why?',
+          text: 'Retail sales fell 0.6% last month, the biggest drop since early last year, as consumers spent less on furniture, electronics and eating out. Economists had expected a small gain. The weakness suggests that high prices and rising credit card balances are starting to weigh on household budgets. Spending at grocery stores and discount chains held up better, a sign that shoppers are trading down to cheaper options rather than stopping spending altogether. Because consumer spending makes up roughly two-thirds of the U.S. economy, the report raised fresh concerns about growth. Shares of discount retailers rose, while department store stocks declined.',
+          gloss: [['retail', '小売', 3, 'selling goods to the public in stores or online'], ['consumers', '消費者', 3, 'people who buy goods and services'], ['balances', '残高', 3, 'the amount of money owed or kept in an account'], ['weigh on', '重荷になる', 3, 'cause problems or worry for'], ['trading down', 'より安い物に切り替えること', 2, 'buying cheaper things than before'], ['concerns', '懸念', 3, 'worries']],
+          qs: [
+            { q: 'What does the report suggest about households?', a: 'Their budgets are under pressure.', bad: ['They have more money than ever.', 'They stopped buying food.', 'They pay no credit card bills.'], star: 3 },
+            { q: 'Why did discount store shares rise?', a: 'Shoppers are switching to cheaper stores.', bad: ['They opened department stores.', 'They raised prices.', 'Retail sales grew strongly.'], star: 3 },
+            { q: 'Why is consumer spending important for growth?', a: 'It is about two-thirds of the economy.', bad: ['It is paid by the government.', 'It is only one percent of the economy.', 'It never changes.'], star: 3 }
+          ] },
+        { id: 'rd8', title: '自社株買いと配当', titleT: 'Buybacks and dividends', icon: '💵', kind: 'read', hook: 'A company gave money back to shareholders. Some investors were happy, others were not.',
+          text: 'A large technology company announced a $50 billion share buyback on Thursday and raised its quarterly dividend by 10%. In a buyback, a company uses its cash to purchase its own shares, which reduces the number of shares in the market. Each remaining share then represents a slightly bigger slice of the company, which can lift earnings per share. A dividend, by contrast, pays cash directly to shareholders. The stock rose 3% in after-hours trading. Not all investors cheered. Some argued that the money would be better spent on research or on new products, especially as competitors invest heavily in artificial intelligence.',
+          gloss: [['buyback', '自社株買い', 3, 'when a company buys its own shares'], ['dividend', '配当', 3, 'money a company pays regularly to its shareholders'], ['represents', '表す', 3, 'stands for or is equal to'], ['slice', '一切れ・分け前', 2, 'a part of something'], ['by contrast', '対照的に', 3, 'used to show a difference'], ['competitors', '競合他社', 3, 'companies that try to win the same customers']],
+          qs: [
+            { q: 'How can a buyback help earnings per share?', a: 'Profit is divided among fewer shares.', bad: ['The company sells more shares.', 'Taxes go down.', 'Customers pay more.'], star: 3 },
+            { q: 'What is the difference between a buyback and a dividend?', a: 'A dividend pays cash to owners directly.', bad: ['A dividend reduces the number of shares.', 'A buyback pays cash to customers.', 'There is no difference.'], star: 3 },
+            { q: 'Why did some investors complain?', a: 'They wanted the money used for growth, such as research.', bad: ['The dividend was cut.', 'The stock fell 30%.', 'The company had no cash.'], star: 2 }
+          ] },
+        { id: 'rd9', title: '大型合併', titleT: 'A big merger', icon: '🤝', kind: 'read', hook: 'Two rivals agree to become one company. Who has to say yes first?',
+          text: 'Two of the country’s largest grocery chains agreed to merge in a deal worth about $25 billion, the companies said on Monday. Shareholders of the smaller chain will receive $34 a share, a 30% premium over Friday’s closing price. The companies say the combined business will save $1 billion a year by sharing warehouses and buying in larger amounts, and they promise lower prices for customers. However, the deal must still be approved by competition regulators, who may worry that one company would control too much of the market in some cities. To win approval, the companies said they are ready to sell several hundred stores to a rival.',
+          gloss: [['merge', '合併する', 3, 'combine two companies into one'], ['premium', '上乗せ分・プレミアム', 3, 'an amount paid above the normal price'], ['combined', '合わさった', 3, 'joined together'], ['warehouses', '倉庫', 2, 'large buildings for storing goods'], ['approved', '承認された', 3, 'officially accepted'], ['regulators', '規制当局', 3, 'officials who make sure companies follow the rules']],
+          qs: [
+            { q: 'Why did the smaller chain’s shareholders get a premium?', a: 'The buyer pays more than the recent market price to win the deal.', bad: ['The shares had fallen to zero.', 'Regulators demanded it.', 'Customers paid it.'], star: 3 },
+            { q: 'What concern might the officials have?', a: 'One company could dominate local markets.', bad: ['The stores are too small.', 'Prices will fall too much.', 'The warehouses are old.'], star: 3 },
+            { q: 'What will the companies offer to get the deal accepted?', a: 'Selling some stores to a competitor', bad: ['Raising their prices', 'Closing all warehouses', 'Paying a bigger dividend'], star: 3 }
+          ] },
+        { id: 'rd10', title: '新規上場', titleT: 'A hot IPO', icon: '🚀', kind: 'read', hook: 'A stock rose 40% on its first day. Was that good news for the company?',
+          text: 'Shares of a popular food delivery app soared 40% in their stock market debut on Wednesday, giving the company a value of about $12 billion. The company had sold its shares to investors at $28 each in its initial public offering, or IPO, raising $1.5 billion. By the end of the day, they were trading at $39. A big first-day jump makes headlines, but some experts say it means the company “left money on the table”: if investors were willing to pay $39, the company could have sold its shares for more. The app is growing quickly but is not yet profitable, and analysts warned that its shares could be volatile in the months ahead.',
+          gloss: [['soared', '急上昇した', 3, 'rose very quickly to a high level'], ['debut', '初登場', 3, 'the first time something appears in public'], ['initial', '最初の', 3, 'happening at the beginning'], ['offering', '売り出し', 2, 'shares or bonds that are offered for sale'], ['profitable', '黒字の', 3, 'making more money than it spends'], ['volatile', '変動の激しい', 3, 'likely to change suddenly and by large amounts']],
+          qs: [
+            { q: 'How much money did the company raise from the IPO?', a: '$1.5 billion', bad: ['$12 billion', '$39 billion', '$28 billion'], star: 3 },
+            { q: 'What does “left money on the table” mean here?', a: 'It could have sold its shares at a higher price.', bad: ['It lost cash in a restaurant.', 'It paid too much tax.', 'It forgot to sell some shares.'], star: 3 },
+            { q: 'Why did analysts warn about the shares?', a: 'The company is not making a profit yet, so prices may swing.', bad: ['The app is shrinking.', 'The IPO was cancelled.', 'The shares fell on day one.'], star: 3 }
+          ] },
+        { id: 'rd11', title: '逆イールド', titleT: 'An inverted yield curve', icon: '〽️', kind: 'read', hook: 'When short loans pay more than long ones, many economists start to worry. Why?',
+          text: 'The yield on the two-year Treasury note rose above the yield on the ten-year note this week, an event known as an inverted yield curve. Normally, investors demand a higher return for lending money for a longer time, so long-term yields are higher. When the curve inverts, it suggests that investors expect interest rates to fall in the future, often because they think the economy will slow. An inverted curve has come before most U.S. recessions in the past fifty years, which is why it gets so much attention. However, it is not a perfect signal. The timing between inversion and recession has varied widely, and some inversions were followed by years of growth.',
+          gloss: [['Treasury note', '米国債（中期）', 2, 'a loan to the U.S. government that pays interest'], ['inverted', '逆転した', 3, 'turned the other way around'], ['demand', '求める', 3, 'ask for something firmly'], ['recessions', '景気後退', 3, 'periods when the economy shrinks and jobs are lost'], ['signal', '合図・兆し', 3, 'a sign that something may happen'], ['varied', 'ばらついた', 3, 'changed; was different each time']],
+          qs: [
+            { q: 'Why are long-term yields usually higher?', a: 'Lenders want more reward for tying up money longer.', bad: ['Long loans are always safer.', 'The government sets them higher by law.', 'Short loans have no risk.'], star: 3 },
+            { q: 'What does an inversion often suggest?', a: 'Investors expect rates to drop because growth may slow.', bad: ['The economy will grow faster.', 'Inflation will rise sharply.', 'Banks will stop lending.'], star: 3 },
+            { q: 'Why is it not a perfect warning?', a: 'The time until a downturn has been very different each time.', bad: ['It has never come before a recession.', 'It only happens in Europe.', 'Nobody measures it.'], star: 3 }
+          ] },
+        { id: 'rd12', title: '関税と輸出', titleT: 'Tariffs and trade', icon: '🚢', kind: 'read', hook: 'A tax on imports is meant to protect local factories. Who ends up paying it?',
+          text: 'The government announced a 25% tariff on imported steel and aluminum, saying it wants to protect domestic producers and jobs. A tariff is a tax paid by the company that brings goods into the country. Local steelmakers welcomed the move, and their shares rose. Car makers and appliance companies, which buy large amounts of metal, warned that their costs would rise and that some of the increase would reach consumers through higher prices. Trading partners said they were considering tariffs of their own on farm products in response. Economists noted that in past trade disputes, both sides often lost some exports, and the overall effect on jobs was small or negative.',
+          gloss: [['tariff', '関税', 3, 'a tax on goods that come from another country'], ['aluminum', 'アルミニウム', 2, 'a light silver-colored metal'], ['domestic', '国内の', 3, 'inside your own country'], ['appliance', '家電', 2, 'a machine used at home, like a washing machine'], ['in response', 'それに応じて', 3, 'as a reaction to something'], ['disputes', '紛争・対立', 3, 'serious disagreements']],
+          qs: [
+            { q: 'Who pays the tariff directly?', a: 'The company that imports the goods', bad: ['The foreign government', 'The local steelmaker', 'The central bank'], star: 3 },
+            { q: 'Why are car makers unhappy?', a: 'They use a lot of metal, so their costs go up.', bad: ['They sell steel abroad.', 'They do not use metal.', 'Their exports will become cheaper.'], star: 3 },
+            { q: 'What happened in past trade disputes, according to economists?', a: 'Both sides tended to lose some exports.', bad: ['Everyone gained many jobs.', 'Prices fell everywhere.', 'Only one side was affected.'], star: 3 }
+          ] },
+        { id: 'rd13', title: '消費者の気持ち', titleT: 'How consumers feel', icon: '🌡️', kind: 'read', hook: 'Can a survey about feelings move the stock market? Sometimes it can.',
+          text: 'Consumer confidence fell to a six-month low in November, according to a monthly survey that asks households about their finances and the economy. People said they were less optimistic about finding jobs and more worried about prices. The survey also asks what inflation people expect over the next year. That number rose to 4.5%, up from 3.9%. Central banks watch inflation expectations closely, because if people believe prices will keep rising, they may ask for bigger pay raises and accept higher prices, which can make inflation harder to bring down. Still, economists caution that people’s mood does not always match what they actually do; confidence surveys and spending sometimes move in different directions.',
+          gloss: [['confidence', '信頼感・自信', 3, 'a feeling that things will go well'], ['survey', '調査', 3, 'a set of questions asked to many people'], ['finances', '家計・財政', 3, 'the money a person or organization has'], ['optimistic', '楽観的な', 3, 'expecting good things to happen'], ['expectations', '予想・期待', 3, 'beliefs about what will happen'], ['caution', '注意をうながす', 2, 'warn someone to be careful']],
+          qs: [
+            { q: 'What did people say in the survey?', a: 'They felt worse about jobs and prices.', bad: ['They expected prices to fall.', 'They felt richer than ever.', 'They stopped answering questions.'], star: 3 },
+            { q: 'Why do central banks care about expected inflation?', a: 'Beliefs about rising prices can make inflation last longer.', bad: ['It decides the survey’s date.', 'It sets the price of oil.', 'It has no effect at all.'], star: 3 },
+            { q: 'What warning do economists give about this kind of survey?', a: 'How people feel and how they spend can differ.', bad: ['The survey is always wrong.', 'Only rich people answer it.', 'It is published once every ten years.'], star: 3 }
+          ] },
+        { id: 'rd14', title: '今日の市場まとめ', titleT: 'A day on the market', icon: '📰', kind: 'read', hook: 'One paragraph can tell you everything that happened in the market today. Here is how to read it.',
+          text: 'U.S. stocks ended mixed on Tuesday. The S&P 500 slipped 0.2%, the Dow Jones Industrial Average gained 0.1%, and the tech-heavy Nasdaq fell 0.5% as chip stocks gave back some of last week’s gains. Utilities and consumer staples, sectors seen as defensive, outperformed. Investors were cautious ahead of Wednesday’s inflation data. The ten-year Treasury yield edged up to 4.4%, and the dollar strengthened against the yen. Gold was little changed. In company news, a large bank rose 4% after beating profit estimates, while a sportswear maker tumbled 9% after cutting its forecast. Trading volume was lighter than average, a sign that many investors were waiting on the sidelines.',
+          gloss: [['mixed', 'まちまちの', 3, 'some up and some down'], ['sectors', '業種・セクター', 3, 'parts of the economy, like energy or banking'], ['defensive', 'ディフェンシブな（景気に左右されにくい）', 3, 'not affected much when the economy is weak'], ['outperformed', '上回った', 3, 'did better than others'], ['edged up', 'わずかに上がった', 3, 'rose slowly by a small amount'], ['volume', '出来高', 3, 'the number of shares bought and sold']],
+          qs: [
+            { q: 'Which index fell the most?', a: 'The Nasdaq', bad: ['The Dow Jones', 'The S&P 500', 'None of them fell'], star: 3 },
+            { q: 'Why were investors careful?', a: 'Important price data was coming the next day.', bad: ['The market was closed.', 'Gold prices jumped.', 'A bank failed.'], star: 3 },
+            { q: 'What does lighter trading volume suggest here?', a: 'Many people were waiting before buying or selling.', bad: ['Everyone sold their shares.', 'Prices were very high.', 'Banks stopped trading.'], star: 2 }
+          ] }
+      ] },
+      { id: 'nd210', title: 'Numbers & Data in English：数字とグラフを英語で読む', titleT: 'Numbers & Data in English', credits: 3, cat: 'maj', goals: [['Say and read big numbers (thousand, million, billion)', ['nd1']], ['Describe rises and falls with the right words', ['nd2', 'nd3']], ['Read charts and percentages without being misled', ['nd4', 'nd5', 'nd8', 'nd11'], ['c']], ['Choose the right statistic: median, per person, real numbers', ['nd6', 'nd10', 'nd13'], ['c']], ['Judge claims from data: correlation, growth and polls', ['nd7', 'nd9', 'nd12'], ['c']], ['Present numbers clearly in English', ['nd14'], ['c']]], units: [
+        { id: 'nd1', title: '大きい数', titleT: 'Big numbers', icon: '🔢', kind: 'vocab',
+          words: [
+            ['thousand', '千', 3, '1️⃣', '1,000; English groups numbers in threes'], ['ten thousand', '1万', 3, '🔟', '10,000; there is no single English word for it'],
+            ['hundred thousand', '10万', 3, '💯', '100,000'], ['million', '100万', 3, '🏙️', '1,000,000; a thousand thousands'],
+            ['ten million', '1000万', 3, '🏟️', '10,000,000'], ['hundred million', '1億', 3, '🌏', '100,000,000'],
+            ['billion', '10億', 3, '🏦', '1,000,000,000; a thousand millions'], ['trillion', '1兆', 3, '🌌', '1,000,000,000,000; a thousand billions'],
+            ['decimal point', '小数点', 2, '⏺️', 'the dot in a number such as 2.5'], ['round', '四捨五入する', 2, '🔄', 'to change a number to the nearest simple number']
+          ],
+          sentences: [
+            { s: 'The city has about ten million people.', m: 'その都市の人口は約1000万人だ。', blank: 'ten', opts: ['ten', 'one', 'hundred', 'thousand'], star: 3 },
+            { s: 'The deal is worth 300 million dollars.', m: 'その取引は3億ドルの価値がある。', blank: 'million', opts: ['million', 'billion', 'thousand', 'trillion'], star: 3 },
+            { s: 'Sales reached 2.5 billion won.', m: '売上は25億ウォンに達した。', blank: 'billion', opts: ['billion', 'million', 'trillion', 'thousand'], star: 3 },
+            { s: 'Let’s round it to the nearest thousand.', m: '千の位で四捨五入しよう。', blank: 'round', opts: ['round', 'turn', 'cut', 'drop'], star: 2 }
+          ] },
+        { id: 'nd2', title: '上がる・下がる', titleT: 'Up and down', icon: '📈', kind: 'vocab',
+          words: [
+            ['soar', '急騰する', 3, '🚀', 'to rise suddenly and strongly'], ['plunge', '急落する', 3, '🪂', 'to fall suddenly and a lot'],
+            ['triple', '3倍になる', 2, '3️⃣', 'to become three times as big'], ['halve', '半分になる', 2, '🌓', 'to become half as big'],
+            ['peak', 'ピーク・頂点に達する', 3, '⛰️', 'the highest point; to reach the highest point'], ['bottom out', '底を打つ', 2, '🕳️', 'to stop falling and stay at the lowest point'],
+            ['level off', '横ばいになる', 2, '➖', 'to stop rising or falling and stay about the same'], ['slump', '落ち込む', 2, '😞', 'to fall suddenly and stay low'],
+            ['flat', '横ばいの', 3, '➖', 'not going up or down'], ['sharp', '急な', 3, '📐', 'sudden and large (prices went up very fast)']
+          ],
+          sentences: [
+            { s: 'Oil prices soared after the news.', m: 'ニュースのあと原油価格が急騰した。', blank: 'soared', opts: ['soared', 'plunged', 'halved', 'slumped'], star: 3 },
+            { s: 'The stock plunged 20% in one day.', m: 'その株は1日で20%急落した。', blank: 'plunged', opts: ['plunged', 'soared', 'tripled', 'peaked'], star: 3 },
+            { s: 'House prices peaked in 2021.', m: '住宅価格は2021年にピークをつけた。', blank: 'peaked', opts: ['peaked', 'bottomed', 'leveled', 'halved'], star: 2 },
+            { s: 'After a sharp fall, sales leveled off.', m: '急に落ちたあと、売上は横ばいになった。', blank: 'sharp', opts: ['sharp', 'flat', 'still', 'calm'], star: 2 }
+          ] },
+        { id: 'nd3', title: 'by と to と from', titleT: 'Rise by, rise to, from … to', icon: '🎚️', kind: 'grammar',
+          rule: ['Sales *rose by* 10%. (the size of the change)', 'Sales *rose to* $5 million. (the new level)', 'Prices *fell from* $80 *to* $60.', 'a 10% *rise in* sales (noun + in)'],
+          ruleT: 'by = how much it changed · to = where it ended · from … to = start and end · a rise / fall / increase in + thing',
+          items: [
+            ['Profits rose by 15% this year.', 'Profits rose of 15% this year.', 'by', 3, ['by', 'of', 'at']],
+            ['The rate fell to 3.5%.', 'The rate fell at 3.5%.', 'to', 3, ['to', 'at', 'by']],
+            ['Prices went up from $50 to $65.', 'Prices went up since $50 to $65.', 'from', 3, ['from', 'since', 'by']],
+            ['There was a sharp increase in demand.', 'There was a sharp increase of demand.', 'in', 3, ['in', 'of', 'on']],
+            ['Costs stood at $2 million.', 'Costs stood in $2 million.', 'at', 2, ['at', 'in', 'by']]
+          ] },
+        { id: 'nd4', title: 'パーセントとポイント', titleT: 'Percent and percentage points', icon: '％', kind: 'read',
+          text: 'Numbers about change can be confusing, even for native speakers. Imagine that an interest rate goes from 2% to 3%. It is correct to say that the rate rose by one percentage point. But it is also correct to say that it rose by 50%, because 1 is half of 2. News writers usually say "percentage point" for the first meaning, so that readers do not mix them up. Another trap is "basis point". One basis point is one hundredth of a percentage point, so 25 basis points is 0.25 percentage points. Central banks often move rates by 25 or 50 basis points. Finally, be careful with "times". "Three times as much" means the new number is three times the old one, but "three times more" is used in different ways by different writers. In your own writing, the clearest choice is to give the two numbers: from 2% to 3%.',
+          gloss: [
+            ['native speakers', 'ネイティブスピーカー', 2, 'people who learned a language as their first language'], ['percentage point', 'パーセントポイント', 3, 'the simple difference between two percents'],
+            ['correct', '正しい', 2, 'right; without mistakes'], ['imagine', '想像する', 2, 'to form a picture in your mind'],
+            ['trap', 'わな', 2, 'something that makes you make a mistake'], ['basis point', 'ベーシスポイント', 3, 'one hundredth of a percentage point'],
+            ['hundredth', '100分の1', 2, 'one of a hundred equal parts'], ['clearest', 'いちばんはっきりした', 2, 'the easiest to understand']
+          ],
+          qs: [
+            { q: 'A rate goes from 2% to 3%. Which is NOT correct?', a: 'It rose by 1%.', bad: ['It rose by one percentage point.', 'It rose by 50%.', 'It went from 2% to 3%.'], star: 3 },
+            { q: 'How many percentage points is 25 basis points?', a: '0.25', bad: ['25', '2.5', '0.025'], star: 3 },
+            { q: 'Why do news writers say "percentage point"?', a: 'So readers do not mix up the two meanings.', bad: ['Because it sounds more polite.', 'Because "percent" is old English.', 'Because central banks require it.'], star: 2 },
+            { q: 'What is the clearest way to describe a change?', a: 'Give the old and the new number.', bad: ['Use "three times more".', 'Use only basis points.', 'Round both numbers to zero.'], star: 2 }
+          ] },
+        { id: 'nd5', title: 'グラフを読む', titleT: 'Reading a chart', icon: '📊', kind: 'read',
+          text: 'The chart shows the number of visitors to a small museum in each quarter of last year. In the first quarter, the museum had about 12,000 visitors. The number rose sharply in the second quarter to 20,000, when a popular exhibition opened. It peaked in the third quarter at 26,000, helped by the summer holidays. In the fourth quarter, visitors fell back to 15,000, which was still a quarter more than at the start of the year. Overall, the museum welcomed roughly 73,000 people, its best year so far. The director said the goal for next year is to keep the fourth-quarter level from dropping below 15,000 by adding evening events in winter.',
+          gloss: [
+            ['welcomed', '迎えた', 2, 'received people in a friendly way'], ['visitors', '来場者', 2, 'people who come to a place'],
+            ['exhibition', '展覧会', 2, 'a public show of art or objects'], ['fell back', '（もとの方へ）下がった', 2, 'went down again after rising'],
+            ['dropping', '下がること', 2, 'going down'], ['roughly', 'およそ', 3, 'about; not exactly'],
+            ['so far', 'これまでで', 2, 'until now'], ['director', '館長・責任者', 2, 'the person who runs an organization']
+          ],
+          qs: [
+            { q: 'When did the number of visitors peak?', a: 'In the third quarter.', bad: ['In the first quarter.', 'In the second quarter.', 'In the fourth quarter.'], star: 3 },
+            { q: 'Why did visitors rise in the second quarter?', a: 'A popular exhibition opened.', bad: ['Evening events started.', 'Tickets became free.', 'The summer holidays began.'], star: 3 },
+            { q: 'How did the fourth quarter compare with the first?', a: 'About 25% higher.', bad: ['About the same.', 'About half.', 'About twice as high.'], star: 2 },
+            { q: 'What is the museum’s goal for next year?', a: 'Keep winter visitors at 15,000 or more.', bad: ['Double the summer visitors.', 'Close in the first quarter.', 'Reach 26,000 every quarter.'], star: 2 }
+          ] },
+        { id: 'nd6', title: '平均と中央値', titleT: 'Average or median?', icon: '⚖️', kind: 'read', hook: 'A billionaire walks into a café, and the average customer becomes a millionaire. Nobody got richer.',
+          text: 'Imagine ten people in a café, each earning $50,000 a year. Their average income is $50,000. Now a billionaire walks in. The average income in the room jumps to around $90 million, yet nobody else earned a single extra dollar. This is why news reports about income and house prices often use the median instead of the average, or mean. The median is the middle value when all the numbers are lined up from smallest to largest. With the billionaire in the room, the median income is still $50,000. The mean is useful when values are spread fairly evenly, but a few extreme values can pull it far away from what is typical. When you see a statistic, ask which one is being used, and whether a few unusual cases might be distorting the picture.',
+          src: 'Original text written for Towana Academy (AI-assisted).',
+          gloss: [['average', '平均', 3, 'the total divided by the number of values'], ['median', '中央値', 3, 'the middle value in a list of numbers in order'], ['mean', '平均値', 3, 'another word for the average'], ['extreme', '極端な', 3, 'very far from the usual'], ['typical', '典型的な・ふつうの', 3, 'normal for a group'], ['distorting', 'ゆがめている', 3, 'changing something so it is no longer true or accurate']],
+          qs: [
+            { q: 'Why did the café example change the average so much?', a: 'One very large income pulled the number up.', bad: ['Everyone earned more money.', 'The café raised its prices.', 'The median also became huge.'], star: 3 },
+            { q: 'Why do reports on house prices often use the median?', a: 'A few very expensive homes cannot pull it far.', bad: ['It is always higher.', 'It is easier to say.', 'It uses only expensive houses.'], star: 3 },
+            { q: 'What should you ask when you see a statistic?', a: 'Which measure is used and whether unusual values affect it', bad: ['Who is the richest person', 'How many cafés there are', 'Whether the number is even'], star: 3 }
+          ] },
+        { id: 'nd7', title: '相関と因果', titleT: 'Correlation is not causation', icon: '🍦', kind: 'read', hook: 'When ice cream sales rise, so do shark attacks. Should we ban ice cream?',
+          text: 'In many beach towns, ice cream sales and shark attacks rise and fall together. Does ice cream attract sharks? Of course not. Both go up in summer, when it is hot and more people swim. Statisticians say the two are correlated, meaning they move together, but one does not cause the other. A hidden third factor, here hot weather, explains both. Confusing correlation with causation is one of the most common mistakes in news and business. A study might find that people who drink coffee live longer, but coffee drinkers might also differ in income, health or habits. To show that one thing really causes another, researchers try to run experiments in which only one factor changes, or use careful methods to rule out other explanations. When you read “linked to,” think “moves together with,” not “causes.”',
+          src: 'Original text written for Towana Academy (AI-assisted).',
+          gloss: [['correlated', '相関している', 3, 'connected so that they change together'], ['causation', '因果関係', 3, 'when one thing makes another thing happen'], ['factor', '要因', 3, 'one of the things that affects a result'], ['confusing', '混同すること', 3, 'thinking one thing is another'], ['rule out', '除外する', 3, 'decide that something is not possible'], ['linked to', '〜と関連がある', 3, 'connected with in some way']],
+          qs: [
+            { q: 'What really explains the beach example?', a: 'Hot weather brings both more ice cream and more swimmers.', bad: ['Sharks like sweet food.', 'Ice cream shops are near the water.', 'Swimmers eat ice cream in the sea.'], star: 3 },
+            { q: 'Why can’t a coffee study alone prove coffee helps you live longer?', a: 'Coffee drinkers may be different in other ways too.', bad: ['Coffee has no effect on anything.', 'The study was too long.', 'Old people do not drink coffee.'], star: 3 },
+            { q: 'How should you read the phrase in the news?', a: 'As “they change together,” not as “one makes the other happen”', bad: ['As proof of a cause', 'As a sign the study is false', 'As a type of experiment'], star: 3 }
+          ] },
+        { id: 'nd8', title: 'だますグラフ', titleT: 'Charts that mislead', icon: '📊', kind: 'read', hook: 'Two charts, same numbers. One looks like a disaster, the other like nothing happened.',
+          text: 'Charts are powerful because we read them in a second. That is also why they can mislead. The most common trick is a cut-off vertical axis. If a chart of sales starts at 95 instead of 0, a change from 96 to 98 can look like sales doubled, even though they rose only about 2%. Always check where the axis begins. A second trick is choosing the time period. A stock that fell all year can look like a winner if the chart shows only the last two weeks. Third, watch out for charts that compare totals instead of rates; a big country will have more of almost everything simply because it has more people. Finally, three-dimensional pie charts make slices at the front look bigger. None of these charts contain false numbers, yet each can leave a false impression.',
+          src: 'Original text written for Towana Academy (AI-assisted).',
+          gloss: [['mislead', '誤解させる', 3, 'make someone believe something that is not true'], ['vertical axis', '縦軸', 3, 'the line on the left side of a chart that shows amounts'], ['doubled', '2倍になった', 3, 'became twice as big'], ['period', '期間', 3, 'a length of time'], ['rates', '比率・割合', 3, 'amounts measured against something else, like per person'], ['impression', '印象', 3, 'the feeling or idea you get about something']],
+          qs: [
+            { q: 'What is the problem with an axis that starts at 95?', a: 'Small changes look much larger than they are.', bad: ['The numbers become false.', 'The chart cannot show sales.', 'It makes growth disappear.'], star: 3 },
+            { q: 'How can choosing the time period trick readers?', a: 'A short window can hide a long fall.', bad: ['It changes the units.', 'It adds fake data.', 'It shows only totals.'], star: 3 },
+            { q: 'What does the writer say all these charts have in common?', a: 'The numbers are real, but the picture can be wrong.', bad: ['They all use pie charts.', 'They all contain errors in the data.', 'They are illegal.'], star: 3 }
+          ] },
+        { id: 'nd9', title: '72の法則', titleT: 'The rule of 72', icon: '⏳', kind: 'read', hook: 'One simple division tells you when your money will double. No calculator needed.',
+          text: 'How long does it take for money to double? Bankers and investors use a quick shortcut called the rule of 72. Divide 72 by the yearly growth rate, and you get the approximate number of years. At 6% a year, money doubles in about 12 years; at 9%, in about 8; at 3%, in about 24. The rule works because of compounding: each year’s growth is added to the total, and the next year’s growth is calculated on that bigger total. The same rule works in reverse for things you do not want to grow. With inflation at 4% a year, prices double in roughly 18 years, which means money kept in cash loses half its buying power. The rule is an estimate, most accurate for rates between about 4% and 12%, but it is a handy way to think about long-term numbers.',
+          src: 'Original text written for Towana Academy (AI-assisted). Not financial advice.',
+          gloss: [['double', '2倍になる', 3, 'become twice as big'], ['shortcut', '近道・簡便法', 3, 'a quicker way of doing something'], ['approximate', 'おおよその', 3, 'close to the exact number but not exact'], ['in reverse', '逆に', 3, 'in the opposite direction'], ['buying power', '購買力', 3, 'how much you can buy with an amount of money'], ['handy', '便利な', 3, 'useful and easy to use']],
+          qs: [
+            { q: 'At 8% a year, about how long does it take money to double?', a: 'About 9 years', bad: ['About 8 years', 'About 72 years', 'About 4 years'], star: 3 },
+            { q: 'Why does the rule work?', a: 'Growth each year is earned on a larger total.', bad: ['Banks add a bonus.', 'Inflation helps savings.', 'The rate rises every year.'], star: 3 },
+            { q: 'What does the rule tell us about 4% inflation?', a: 'Cash loses half its value in about 18 years.', bad: ['Prices fall by half.', 'Cash doubles in 18 years.', 'Inflation stops after 18 years.'], star: 3 }
+          ] },
+        { id: 'nd10', title: '名目と実質', titleT: 'Nominal and real numbers', icon: '🧮', kind: 'read', hook: 'Your salary went up 3%. Did you actually get a raise?',
+          text: 'Suppose your salary rises 3% this year. That sounds like good news, but if prices also rose 4%, you can buy less than before. Economists separate nominal numbers, which are measured in today’s money, from real numbers, which are adjusted for inflation. In this example, your nominal pay rose 3%, but your real pay fell about 1%. The same idea applies to the whole economy. Nominal GDP, the total value of goods and services, can grow simply because prices went up. Real GDP removes the effect of higher prices to show whether the economy actually produced more. Long-term comparisons need real numbers too. A movie that earned $100 million in 1980 would need far more than that today to match it. When someone shows a big rise over many years, ask: is this nominal or real?',
+          src: 'Original text written for Towana Academy (AI-assisted).',
+          gloss: [['nominal', '名目の', 3, 'measured in current money, without adjusting for inflation'], ['adjusted', '調整された', 3, 'changed slightly to make it correct'], ['GDP', '国内総生産', 3, 'the total value of goods and services a country produces'], ['produced', '生産した', 3, 'made or grew goods'], ['comparisons', '比較', 3, 'looking at how things are similar or different'], ['match', '並ぶ・匹敵する', 3, 'be as good or as big as something else']],
+          qs: [
+            { q: 'If pay rises 3% and prices rise 4%, what happens to real pay?', a: 'It falls by about 1%.', bad: ['It rises by 7%.', 'It rises by 1%.', 'It stays the same.'], star: 3 },
+            { q: 'Why can nominal GDP grow without more production?', a: 'Higher prices alone can raise the total value.', bad: ['More people move abroad.', 'Real GDP is always higher.', 'Inflation lowers prices.'], star: 3 },
+            { q: 'What question does the writer suggest asking about long-term rises?', a: 'Has the number been corrected for inflation?', bad: ['Who made the movie?', 'Is the number written in dollars?', 'Did the economy grow last month?'], star: 3 }
+          ] },
+        { id: 'nd11', title: '割合とベース', titleT: 'Percentages and the base', icon: '🎯', kind: 'read', hook: 'A drug “doubles your risk.” From what to what? That one question changes everything.',
+          text: 'Headlines love relative numbers. “New study: this medicine doubles the risk of headaches!” sounds alarming. But double from what? If the risk goes from 1 in 10,000 to 2 in 10,000, the absolute change is tiny: one extra person in 10,000. Relative risk tells you the size of a change compared with the starting point; absolute risk tells you the actual chance. Both are true, but they create very different feelings. The same trick works in the other direction. A company might say profits grew 200%, which sounds amazing, until you learn they rose from $1 million to $3 million in a year when competitors earned billions. Percentages always need a base. When you see one, try to find the starting number and the final number, and then decide for yourself how big the change really is.',
+          src: 'Original text written for Towana Academy (AI-assisted). The medicine example is fictional.',
+          gloss: [['relative', '相対的な', 3, 'compared with something else'], ['alarming', '不安にさせる', 3, 'making people worried or afraid'], ['absolute', '絶対的な', 3, 'real and complete, not compared with anything'], ['tiny', 'とても小さい', 3, 'very small'], ['base', '基準となる数', 3, 'the starting number used to calculate a percentage'], ['competitors', '競合他社', 3, 'companies trying to win the same customers']],
+          qs: [
+            { q: 'In the headache example, how big is the real change?', a: 'One more person out of 10,000', bad: ['Half of all patients', 'Twice as many people in total', '10,000 more people'], star: 3 },
+            { q: 'Why can a 200% rise in profit be unimpressive?', a: 'The starting amount was very small.', bad: ['Profits always rise 200%.', 'It means profits fell.', 'Competitors lost money.'], star: 3 },
+            { q: 'What does the writer suggest doing with a percentage?', a: 'Look for the start and end numbers.', bad: ['Ignore it.', 'Double it.', 'Trust the headline.'], star: 3 }
+          ] },
+        { id: 'nd12', title: '世論調査の誤差', titleT: 'Polls and the margin of error', icon: '🗳️', kind: 'read', hook: 'A poll says 48% vs 46%. Is someone really ahead?',
+          text: 'Before elections, news reports are full of polls. A poll asks a sample of people, often about 1,000, instead of the whole population. If the sample is chosen well, it can describe millions of people surprisingly accurately, but never perfectly. That is why polls report a margin of error, often around plus or minus three percentage points for a sample of 1,000. If a poll says Candidate A has 48% and Candidate B has 46%, with a three-point margin, A’s true support could be anywhere from about 45% to 51%, and B’s from 43% to 49%. The race is too close to call. The margin of error also does not include other problems, such as people who refuse to answer or who change their minds. Looking at the average of many polls is usually more reliable than trusting any single one.',
+          src: 'Original text written for Towana Academy (AI-assisted).',
+          gloss: [['sample', '標本・サンプル', 3, 'a small group chosen to represent a larger group'], ['population', '母集団・全体', 3, 'all the people in a group being studied'], ['margin of error', '誤差の範囲', 3, 'how far a result could be from the true number'], ['candidate', '候補者', 3, 'a person trying to be elected'], ['too close to call', '接戦で予測できない', 3, 'so close that you cannot say who will win'], ['reliable', '信頼できる', 3, 'able to be trusted']],
+          qs: [
+            { q: 'Why is a 48% to 46% result not a clear lead?', a: 'The difference is smaller than the possible error.', bad: ['48 is less than 46.', 'Only 46 people answered.', 'The poll was not published.'], star: 3 },
+            { q: 'Which problem is NOT covered by the margin of error?', a: 'People who refuse to take part', bad: ['The small size of the sample', 'Random chance in who is chosen', 'Normal differences between samples'], star: 3 },
+            { q: 'What does the writer recommend?', a: 'Combine many polls instead of trusting one.', bad: ['Ask only 10 people.', 'Ignore all polls.', 'Trust the newest poll only.'], star: 3 }
+          ] },
+        { id: 'nd13', title: '人口あたりで比べる', titleT: 'Per person comparisons', icon: '👤', kind: 'read', hook: 'Which country is richer: the one with the bigger economy, or the one where each person has more?',
+          text: 'China’s economy is far larger than Switzerland’s, but the average Swiss person is much richer than the average Chinese person. Both statements are true, and the difference comes from population. When comparing places of very different sizes, totals can be misleading. That is why economists often use per capita numbers, meaning “per person.” GDP per capita divides a country’s total output by its population. The same idea applies everywhere: a big city will have more crimes, more hospitals and more coffee shops than a small town simply because more people live there. Rates per 100,000 people make fair comparisons possible. Per capita numbers have limits too. An average can hide large differences between rich and poor within a country. A good habit is to look at both the total and the per person number, and to ask which one fits the question.',
+          src: 'Original text written for Towana Academy (AI-assisted).',
+          gloss: [['statements', '主張・文', 3, 'things that someone says or writes'], ['per capita', '一人あたり', 3, 'for each person'], ['output', '産出量', 3, 'the amount produced'], ['crimes', '犯罪', 3, 'actions that are against the law'], ['fair', '公平な', 3, 'treating everyone in the same way'], ['hide', '隠す', 3, 'keep something from being seen']],
+          qs: [
+            { q: 'How can both statements about China and Switzerland be true?', a: 'China has many more people, so its total is bigger but each share is smaller.', bad: ['Switzerland is larger.', 'The numbers are from different years.', 'China has no GDP data.'], star: 3 },
+            { q: 'Why compare crime per 100,000 people?', a: 'So places of different sizes can be compared fairly', bad: ['Because big cities hide crimes', 'Because small towns have none', 'Because it makes numbers larger'], star: 3 },
+            { q: 'What weakness of per person numbers does the text mention?', a: 'They can hide gaps between rich and poor.', bad: ['They are always too big.', 'They only work for cities.', 'They ignore population.'], star: 3 }
+          ] },
+        { id: 'nd14', title: 'データで話す', titleT: 'Presenting numbers clearly', icon: '🎤', kind: 'read', hook: 'Your audience will remember one number at most. Make it the right one.',
+          text: 'When you present data in English, remember that less is more. Research on memory suggests that listeners hold only a few new pieces of information at once, so start with your main point, then give the one number that supports it best. Instead of “Revenue was 12,481,233 dollars,” say “Revenue was about 12.5 million dollars, up 8% from last year.” Rounded numbers are easier to hear and remember. Give comparisons that people can picture: “That is about the size of three football fields” works better than an area in square meters for most audiences. Say clearly what a chart shows before discussing details: “This chart shows monthly sales over the past two years. Notice the sharp drop in March.” Finally, end by repeating the key number and what it means for the decision your audience has to make.',
+          src: 'Original text written for Towana Academy (AI-assisted).',
+          gloss: [['present', '発表する', 3, 'show or explain information to a group'], ['less is more', '少ないほうが伝わる', 3, 'a simpler version is often more effective'], ['supports', '裏づける', 3, 'shows that something is true'], ['rounded', '丸めた（概数の）', 3, 'changed to the nearest simple number'], ['picture', '思い浮かべる', 3, 'imagine something in your mind'], ['audience', '聞き手', 3, 'the people who listen to or watch something']],
+          qs: [
+            { q: 'Why say “about 12.5 million” instead of the full number?', a: 'Listeners hear and remember simple numbers more easily.', bad: ['The full number is wrong.', 'It sounds more exact.', 'It hides bad results.'], star: 3 },
+            { q: 'What should you do before talking about a chart’s details?', a: 'Explain in one sentence what it shows.', bad: ['Show ten more slides.', 'Read every number aloud.', 'Ask the audience to guess.'], star: 3 },
+            { q: 'How should a data presentation end?', a: 'With the key figure and what it means for the decision', bad: ['With a new topic', 'With a long list of numbers', 'With the first slide again'], star: 3 }
+          ] }
+      ] },
+      { id: 'b2g', title: '上級文法（B2）', titleT: 'Advanced grammar: B2', credits: 3, cat: 'maj', goals: [['Talk about unreal situations now (If I had…, I would…)', ['g4if2']], ['Talk about the past that did not happen (If I had known…)', ['g4if3']], ['Use the present perfect continuous (I have been working)', ['g4ppc']], ['Use passives with modals and reporting verbs', ['g4pas2']]], units: [
+        { id: 'g4if2', title: 'もし今〜なら（仮定）', titleT: 'If I had…, I would…', icon: '💭', kind: 'grammar',
+          rule: ['*If* I *had* more time, I *would* travel more. (but I don’t have time)', '*If* I *were* you, I *would* ask her.', 'Not: If I would have …'],
+          ruleT: 'if + past, would + verb = not true now, imagined · use "were" for all people in formal English (If I were…) · no "would" after if',
+          items: [
+            ['If I had more money, I would buy a house.', 'If I would have more money, I would buy a house.', 'had', 3, ['had', 'have', 'would have']],
+            ['If I were you, I would take the job.', 'If I am you, I would take the job.', 'were', 3, ['were', 'am', 'will be']],
+            ['She would call if she knew the number.', 'She would call if she knows the number.', 'knew', 3, ['knew', 'knows', 'would know']],
+            ['What would you do if you lost your job?', 'What will you do if you lost your job?', 'would', 2, ['would', 'will', 'did']],
+            ['If prices fell, more people would buy.', 'If prices fell, more people will buy.', 'would', 2, ['would', 'will', 'are']]
+          ] },
+        { id: 'g4if3', title: 'もしあの時〜だったら', titleT: 'If I had known…', icon: '⏪', kind: 'grammar',
+          rule: ['*If* I *had known*, I *would have helped*. (but I didn’t know)', 'We *would have won if* we *had played* better.', 'had + past participle / would have + past participle'],
+          ruleT: 'if + had done, would have done = a past that did not happen · regret and "what if" about the past',
+          items: [
+            ['If I had left earlier, I would have caught the train.', 'If I left earlier, I would have caught the train.', 'had left', 3, ['had left', 'left', 'would leave']],
+            ['She would have passed if she had studied.', 'She would pass if she had studied.', 'would have passed', 3, ['would have passed', 'would pass', 'passed']],
+            ['If we had sold in May, we would have made money.', 'If we would have sold in May, we would have made money.', 'had sold', 3, ['had sold', 'would have sold', 'sold']],
+            ['I wouldn’t have bought it if I had seen the reviews.', 'I wouldn’t have bought it if I saw the reviews.', 'had seen', 2, ['had seen', 'saw', 'have seen']]
+          ] },
+        { id: 'g4ppc', title: '現在完了進行形', titleT: 'I have been working', icon: '⏳', kind: 'grammar',
+          rule: ['I *have been studying* English *for* two years. (and I still am)', 'It *has been raining since* this morning.', 'I *have read* three books. (finished, how many → not continuous)'],
+          ruleT: 'have/has been + -ing = an activity from the past until now · for + length, since + start · count finished things with the simple present perfect',
+          items: [
+            ['I have been waiting for an hour.', 'I am waiting for an hour.', 'have been waiting', 3, ['have been waiting', 'am waiting', 'was waiting']],
+            ['She has been working here since 2022.', 'She has been working here for 2022.', 'since', 3, ['since', 'for', 'from']],
+            ['How long have you been learning English?', 'How long are you learning English?', 'have you been', 3, ['have you been', 'are you', 'did you']],
+            ['I have written three reports today.', 'I have been writing three reports today.', 'have written', 2, ['have written', 'have been writing', 'am writing']]
+          ] },
+        { id: 'g4pas2', title: '受け身の応用', titleT: 'It should be done, it is said that…', icon: '📰', kind: 'grammar',
+          rule: ['The report *must be finished* by Friday.', 'The form *can be downloaded* online.', '*It is said that* prices will rise. / Prices *are expected to* rise.'],
+          ruleT: 'modal (can, must, should, will) + be + past participle · news style: It is said / expected / reported that … · or: X is expected to …',
+          items: [
+            ['The contract should be signed today.', 'The contract should signed today.', 'be', 3, ['be', 'been', 'being']],
+            ['It is expected that rates will fall.', 'It expects that rates will fall.', 'is expected', 3, ['is expected', 'expects', 'expected']],
+            ['The company is reported to be in talks.', 'The company is reported being in talks.', 'to be', 3, ['to be', 'being', 'be']],
+            ['All tickets must be shown at the gate.', 'All tickets must show at the gate.', 'be shown', 2, ['be shown', 'show', 'shown']]
+          ] }
+      ] },
+      { id: 'b2r', title: '語根 II（英語の漢字）', titleT: 'Roots II', credits: 3, cat: 'maj', goals: [['Use word endings to know the part of speech', ['rt3']], ['Take money words apart into their roots', ['rt4']]], units: [
+        { id: 'rt3', title: 'うしろの部品', titleT: 'Endings', icon: '-tion', kind: 'roots',
+          list: [
+            ['-tion', '〜すること', 'inflation', 3, 'the act of'], ['-ment', '〜すること・もの', 'payment', 3, 'the result of'], ['-er / -or', '〜する人', 'investor', 3, 'a person who'],
+            ['-able', '〜できる', 'payable', 3, 'can be'], ['-ity', '〜な性質', 'liquidity', 2, 'the quality of'], ['-ize', '〜にする', 'maximize', 2, 'to make'],
+            ['-al', '〜の', 'financial', 2, 'related to'], ['-ive', '〜する性質の', 'expensive', 2, 'tending to'], ['-ology', '〜の学問', 'biology', 1, 'the study of'], ['-ous', '〜に満ちた', 'prosperous', 1, 'full of']
+          ] },
+        { id: 'rt4', title: 'お金のことばを分解', titleT: 'Taking money words apart', icon: '🧩', kind: 'build',
+          list: [
+            ['dividend', ['divid', 'end'], '分ける＋されるもの', '配当', 3, 'divide + thing', 'money paid to people who own shares'],
+            ['inflation', ['in', 'fla', 'tion'], '中へ＋吹く＋こと', 'インフレ', 3, 'in + blow + act', 'when prices keep going up'],
+            ['capital', ['capit', 'al'], '頭＋の', '資本', 3, 'head + related to', 'money used to start or grow a business'],
+            ['equity', ['equ', 'ity'], '等しい＋性質', '株主資本', 3, 'equal + quality', "the owners' part of a company"],
+            ['credit', ['cred', 'it'], '信じる＋もの', '信用・貸し', 3, 'believe + thing', 'trust that you will pay later'],
+            ['investment', ['in', 'vest', 'ment'], '中へ＋着せる＋こと', '投資', 3, 'in + clothe + result', 'putting money into something to earn more'],
+            ['portfolio', ['port', 'folio'], '運ぶ＋紙', 'ポートフォリオ', 2, 'carry + paper', 'all the investments you have'],
+            ['revenue', ['re', 'venue'], '戻って＋来るもの', '売上', 3, 'back + come', 'money that comes in from sales'],
+            ['deposit', ['de', 'pos', 'it'], '下に＋置く＋もの', '預金', 2, 'down + put + thing', 'money you put in a bank'],
+            ['interest', ['inter', 'est'], 'あいだ＋ある', '利子', 3, 'between + be', 'money paid for using money']
+          ] }
+      ] },
+      { id: 'b2s', title: 'つづり IV', titleT: 'Spelling IV', credits: 3, cat: 'maj', goals: [['Spell money and business words correctly', ['sp3']]], units: [
+        { id: 'sp3', title: 'お金のつづり', titleT: 'Money spelling', icon: '🪙', kind: 'spell',
+          words: [
+            ['financial', '金融の', 3, 'finantial', 'financal', 'finacial'], ['interest', '利子', 3, 'intrest', 'interst', 'intrerest'],
+            ['dividend', '配当', 3, 'divident', 'dividand', 'devidend'], ['investment', '投資', 3, 'investmant', 'invesment', 'investement'],
+            ['opportunity', '機会', 3, 'oppurtunity', 'oportunity', 'opportunaty'], ['management', '経営', 2, 'managment', 'manegement', 'managemant'],
+            ['independent', '独立した', 2, 'independant', 'indipendent', 'independint'], ['portfolio', 'ポートフォリオ', 2, 'portfollio', 'portfoleo', 'portfolo'],
+            ['currency', '通貨', 3, 'currancy', 'curency', 'currensy'], ['commission', '手数料', 2, 'comission', 'commision', 'commissian']
+          ] }
+      ] },
       // 補講（Bridge）：編入生が飛ばした下の学年の大事なところと、「受験英語 → 使える英語」（2026-12-03 ひびき）。東アジアの学習者が弱いところ（発音・聞き取り・会話の型・速読）。どの学年でも取れる専攻選択
       { id: 'brr', title: '補講：ラテン語・ギリシャ語の語根', titleT: 'Bridge: Latin and Greek roots', credits: 3, cat: 'maj', bridge: true, cefr: 'B1', goals: [['Know common prefixes and what they add', ['br1']], ['Know common Latin roots', ['br2']], ['Know common Greek roots', ['br3']], ['Take long words apart to guess their meaning', ['br4']]], units: [
         { id: 'br1', title: 'よく使う前の部品', titleT: 'Prefixes you see every day', icon: 'un', kind: 'roots',
@@ -2286,94 +2296,78 @@
             { q: 'Where should you pause when you read aloud?', a: 'Between chunks', bad: ['Inside chunks', 'After every word', 'Only at the end of the text'], star: 3 }
           ] }
       ] },
-      // 3年（C1）：B2 からは授業より「経験」を増やす（2026-12-03 ひびき）。長く読む・聞く・話し合う量を多く、問いは要旨・意図・推論を中心に
-      { id: 'c1a', title: 'アカデミック語彙', titleT: 'Academic vocabulary', credits: 3, cat: 'req', goals: [['Use words for ideas and arguments', ['av1']], ['Use words for change and cause', ['av2']], ['Use words for research and evidence', ['av3']], ['Compare and contrast ideas', ['av4']], ['Make careful claims without saying too much', ['av5']]], units: [
-        { id: 'av1', title: '考えと主張のことば', titleT: 'Words for ideas and arguments', icon: '💡', kind: 'vocab',
+    ] },
+    { id: 'S6', title: '3年 春学期', titleT: 'Junior · Spring', cefr: 'B2+', life: '英語で大学の授業についていける', lifeT: 'keep up with university classes in English', can: '講義や議論を英語のまま追い、自分の考えを筋道立てて伝えられる', canT: 'follow lectures and debates in English and argue your view clearly', subjects: [
+      { id: 'c1s', title: '要約と言い換え', titleT: 'Summarizing and paraphrasing', credits: 3, cat: 'maj', goals: [['Report what writers say with the right verb', ['sm1']], ['Find the main idea and the best summary', ['sm2']], ['Say the same idea in other words', ['sm3']], ['Summarize a short talk and use sources honestly', ['sm4', 'sm5']]], units: [
+        { id: 'sm1', title: '引用の動詞', titleT: 'Reporting verbs', icon: '🗞️', kind: 'vocab',
           words: [
-            ['concept', '概念', 3, '💡', 'a general idea about what something is or how it works'], ['assumption', '前提', 3, '🧱', 'something you believe is true without proof'],
-            ['framework', '枠組み', 2, '🗂️', 'a set of ideas used to understand or plan something'], ['implication', '含意・影響', 3, '🌊', 'a possible result or meaning that is not said directly'],
-            ['interpret', '解釈する', 3, '🔎', 'to decide what something means'], ['emphasize', '強調する', 3, '❗', 'to show that something is very important'],
-            ['acknowledge', '認める', 2, '🙇', 'to accept that something is true'], ['contradict', '矛盾する', 2, '⚡', 'to say or show the opposite of something'],
-            ['coherent', '筋の通った', 2, '🧵', 'clear and logical, with parts that fit together'], ['valid', '妥当な', 3, '✔️', 'based on good reasons; logically correct']
+            ['state', '述べる', 3, '📢', 'to say something clearly and formally'], ['assert', '断言する', 2, '💡', 'to state firmly that something is true'],
+            ['point out', '指摘する', 3, '👉', 'to tell people a fact they may not have noticed'], ['conclude', '結論づける', 3, '🏁', 'to decide something after looking at the facts'],
+            ['contend', '強く論じる', 2, '🥊', 'to say firmly that something is true, in an argument'], ['concede', '（しぶしぶ）認める', 2, '🙇', 'to admit that something is true, often unwillingly'],
+            ['propose', '提案する', 2, '📝', 'to offer a plan or idea for others to consider'], ['question', '疑問を投げかける', 2, '❓', 'to say you are not sure something is true'],
+            ['maintain', '主張し続ける', 2, '🧱', 'to keep saying that something is true'], ['outline', '概要を述べる', 2, '🗺️', 'to describe the main points only']
+          ],
+          sentences: [
+            { s: 'The author suggests that cities need more trees.', m: '著者は都市にもっと木が必要だと示唆している。', blank: 'suggests', opts: ['suggests', 'denies', 'forgets', 'orders'], star: 3 },
+            { s: 'She points out that the data is ten years old.', m: '彼女はそのデータが10年前のものだと指摘している。', blank: 'points', opts: ['points', 'shows', 'turns', 'makes'], star: 3 },
+            { s: 'The study concludes that sleep helps memory.', m: 'その研究は睡眠が記憶を助けると結論づけている。', blank: 'concludes', opts: ['concludes', 'includes', 'excludes', 'precludes'], star: 3 },
+            { s: 'He concedes that his plan is expensive.', m: '彼は自分の計画が高くつくことを認めている。', blank: 'concedes', opts: ['concedes', 'conceals', 'conceives', 'concerns'], star: 2 }
           ] },
-        { id: 'av2', title: '変化と原因のことば', titleT: 'Words for change and cause', icon: '📈', kind: 'vocab',
+        { id: 'sm2', title: '要点をつかむ', titleT: 'Find the main idea', icon: '🎯', kind: 'read',
+          text: 'Many people believe that multitasking makes them more productive. They answer emails during meetings, check their phones while studying, and listen to podcasts while writing. Research tells a different story. When we switch between two tasks, the brain needs time to stop one set of rules and start another, and this "switching cost" adds up over a day. In one well-known type of experiment, people who switched often made more mistakes and finished more slowly than people who did one task at a time. There are exceptions: walking while talking is easy, because one of the tasks is automatic. But for work that needs thinking, doing one thing at a time is usually faster in the end. The practical lesson is simple: group similar tasks, turn off notifications, and give hard work your full attention for a set period.',
+          gloss: [
+            ['multitasking', '同時に複数のことをすること', 3, 'doing several things at the same time'], ['set period', '決まった時間', 2, 'a fixed length of time'],
+            ['switch', '切り替える', 3, 'to change from one thing to another'], ['adds up', '積み重なる', 2, 'becomes large when you put small amounts together'],
+            ['exceptions', '例外', 2, 'cases that do not follow the rule'], ['automatic', '無意識の・自動の', 2, 'done without thinking'],
+            ['in the end', '結局は', 2, 'finally, after everything'], ['attention', '注意', 3, 'the act of focusing your mind on something']
+          ],
+          qs: [
+            { q: 'What is the best one-sentence summary?', a: 'For thinking work, doing one task at a time is usually faster than multitasking.', bad: ['Multitasking makes most people more productive.', 'Walking and talking at the same time is hard.', 'Podcasts help people write faster.'], star: 3 },
+            { q: 'What is the "switching cost"?', a: 'The time the brain needs to change from one task to another.', bad: ['The price of a new phone.', 'The money lost in meetings.', 'The energy used for walking.'], star: 3 },
+            { q: 'Why is walking while talking easy?', a: 'One of the tasks is automatic.', bad: ['Both tasks need a lot of thinking.', 'It is done for a set period.', 'There are no notifications.'], star: 2 },
+            { q: 'Which detail is an example, not the main idea?', a: 'People answer emails during meetings.', bad: ['Switching tasks has a cost.', 'One task at a time is usually faster.', 'Hard work needs full attention.'], star: 2 }
+          ] },
+        { id: 'sm3', title: '言い換えのことば', titleT: 'Saying it another way', icon: '🔁', kind: 'vocab',
           words: [
-            ['fluctuate', '上下に変動する', 3, '〰️', 'to go up and down again and again'], ['decline', '減少（する）', 3, '📉', 'to become smaller or weaker'],
-            ['surge', '急増（する）', 2, '🚀', 'to rise suddenly and strongly'], ['stabilize', '安定する', 2, '⚓', 'to stop changing and become steady'],
-            ['trigger', '引き金（になる）', 3, '🔫', 'to make something start to happen'], ['consequence', '結果', 3, '🧨', 'something that happens because of an action'],
-            ['factor', '要因', 3, '🧩', 'one of the things that causes a result'], ['shift', '移行（する）', 3, '↪️', 'a change from one state or direction to another'],
-            ['gradual', '徐々の', 2, '🐌', 'happening slowly over a long time'], ['substantial', 'かなりの', 2, '🏋️', 'large in amount or importance']
+            ['diminish', '減る・減らす', 2, '⬇️', 'a formal way to say "get smaller"'], ['commence', '始まる', 2, '▶️', 'a formal way to say "begin"'],
+            ['crucial', 'きわめて重要な', 3, '🔑', 'another way to say "very important"'], ['approximately', 'およそ', 3, '≈', 'another way to say "about" (with numbers)'],
+            ['obtain', '得る', 2, '📥', 'a formal way to say "get"'], ['demonstrate', '示す', 3, '🧪', 'a formal way to say "show"'],
+            ['numerous', '多数の', 2, '🔢', 'a formal way to say "many"'], ['sufficient', '十分な', 2, '✅', 'a formal way to say "enough"'],
+            ['consequently', 'その結果', 2, '➡️', 'a formal way to say "so"'], ['primarily', '主に', 2, '🥇', 'a formal way to say "mainly"']
+          ],
+          sentences: [
+            { s: 'The results demonstrate a clear link.', m: '結果ははっきりした関係を示している。', blank: 'demonstrate', opts: ['demonstrate', 'demand', 'decline', 'deny'], star: 3 },
+            { s: 'Sales declined by approximately 5%.', m: '売上はおよそ5%減少した。', blank: 'approximately', opts: ['approximately', 'exactly', 'appropriately', 'apparently'], star: 3 },
+            { s: 'Sleep is crucial for learning.', m: '睡眠は学習にきわめて重要だ。', blank: 'crucial', opts: ['crucial', 'cruel', 'crude', 'casual'], star: 2 },
+            { s: 'We did not have sufficient data.', m: '十分なデータがなかった。', blank: 'sufficient', opts: ['sufficient', 'efficient', 'deficient', 'proficient'], star: 2 }
           ] },
-        { id: 'av3', title: '調査と証拠のことば', titleT: 'Words for research and evidence', icon: '🔬', kind: 'vocab',
-          words: [
-            ['hypothesis', '仮説', 3, '❓', 'an idea that is tested to see if it is true'], ['sample', '標本・サンプル', 3, '🧪', 'a small group chosen to study a larger group'],
-            ['data', 'データ', 3, '📊', 'facts and numbers collected to study something'], ['indicate', '示す', 3, '👉', 'to show that something is probably true'],
-            ['correlation', '相関', 2, '🔗', 'a connection where two things change together'], ['bias', '偏り', 3, '⚖️', 'an unfair tendency that changes a result'],
-            ['significant', '有意な・重要な', 3, '⭐', 'large or important enough to matter'], ['method', '方法', 2, '🛠️', 'a planned way of doing something'],
-            ['findings', '研究結果', 3, '📄', 'the results of a study'], ['limitation', '限界', 2, '🚧', 'a weak point that makes a result less certain']
-          ] },
-        { id: 'av4', title: '比べることば', titleT: 'Words for comparing and contrasting', icon: '🆚', kind: 'vocab',
-          words: [
-            ['comparable', '比べられる・同程度の', 3, '🟰', 'similar enough to be compared'], ['distinct', 'はっきり異なる', 3, '🔀', 'clearly different from something else'],
-            ['whereas', '〜である一方', 3, '↔️', 'used to show how two facts are different'], ['similarity', '類似点', 3, '👯', 'a way in which two things are alike'],
-            ['equivalent', '同等のもの', 2, '⚖️', 'something equal in value, amount or meaning'], ['parallel', '似ている点', 2, '🛤️', 'a way in which two things are similar'],
-            ['resemble', '似ている', 2, '🪞', 'to look like or be like something else'], ['counterpart', '相当するもの', 2, '🤝', 'a person or thing with the same role in another place'],
-            ['relative', '相対的な', 2, '📏', 'judged by comparing it with something else'], ['conversely', '逆に', 2, '🔄', 'in the opposite way']
-          ] },
-        { id: 'av5', title: '慎重に言うことば', titleT: 'Words for careful claims', icon: '🤔', kind: 'vocab',
-          words: [
-            ['arguably', '〜と言ってもよい', 3, '🗣️', 'used to say something can be argued, though not everyone agrees'], ['tend', '〜しがちだ', 3, '📐', 'to usually do or be something'],
-            ['imply', 'それとなく示す', 3, '💭', 'to show that something may be true, without saying it directly'], ['presumably', 'おそらく', 2, '🧐', 'used to say what you think is probably true'],
-            ['potential', '可能性のある', 3, '🌱', 'possible in the future but not yet real'], ['somewhat', 'いくぶん', 2, '🤏', 'to some degree; a little'],
-            ['uncertain', '不確かな', 3, '🌫️', 'not known or not sure'], ['generally', '一般に', 3, '🌐', 'in most cases'],
-            ['to some extent', 'ある程度', 3, '🎚️', 'partly, but not fully'], ['likelihood', '見込み', 2, '🎲', 'how probable it is that something will happen']
-          ] }
-      ] },
-      { id: 'c1r', title: '長文読解（経済の記事）', titleT: 'Long reading: economics articles', credits: 3, cat: 'req', hard: true, goals: [['Find the main argument of a long article', ['lr1', 'lr2', 'lr3', 'lr4', 'lr5'], ['c']], ['Know the key words of the articles', ['lr1', 'lr2', 'lr3', 'lr4', 'lr5'], ['w']]], units: [
-        { id: 'lr1', title: '物価が上がるとき', titleT: 'When prices rise', icon: '🛒', kind: 'read',
-          text: 'When people talk about inflation, they usually mean that the general level of prices keeps going up. A cup of coffee that cost $3 last year now costs $3.30. That may sound small, but if your salary stays the same, you can buy less with every paycheck. Economists often point to two kinds of causes. In one, demand grows faster than supply: many people want to buy, and businesses cannot produce enough, so prices rise. In the other, costs rise: energy or materials become expensive, and companies pass those costs on to customers. Central banks try to keep inflation low and steady, often around 2% a year. Their main tool is the interest rate. When rates go up, borrowing becomes more expensive, people and companies spend less, and price growth tends to slow. The trade-off is that higher rates can also slow the economy and cost jobs. That is why every rate decision is a careful balance.',
-          src: 'Original text written for Towana Academy (AI-assisted). It explains general economics ideas; the prices are examples.',
-          gloss: [['steady', '安定した', 3, 'not changing much'], ['paycheck', '給料', 2, 'the money you get from your job each pay period'], ['borrowing', '借り入れ', 3, 'taking money that you must pay back later'], ['supply', '供給', 3, 'how much is available to buy'], ['careful', '慎重な', 3, 'thinking before you act to avoid mistakes'], ['trade-off', 'トレードオフ', 3, 'a balance where getting one thing means losing another']],
+        { id: 'sm4', title: '話を要約する', titleT: 'Summarizing a short talk', icon: '🎙️', kind: 'read',
+          text: 'Good morning. Today I want to talk about why small companies often grow faster than large ones, at least for a while. The first reason is size itself: if a company with ten customers wins ten more, it doubles, but a company with ten thousand customers needs ten thousand more to do the same. The second reason is speed. Small teams can decide in a day what a large firm might discuss for a month. The third reason is focus. A small company usually does one thing, so all its energy goes there. However, I want to be careful here. Most small companies do not grow at all, and many close within five years. So the fair conclusion is not that small is better, but that the small companies which survive have a natural advantage in growth rate. Next week, we will look at what happens when they become large.',
+          gloss: [
+            ['at least', '少なくとも', 2, 'not less than; used to limit what you say'], ['doubles', '2倍になる', 2, 'becomes twice as big'],
+            ['firm', '会社', 2, 'a company'], ['focus', '集中', 3, 'giving attention to one main thing'],
+            ['survive', '生き残る', 3, 'to continue to exist after a difficult time'], ['advantage', '有利な点', 3, 'something that helps you do better than others'],
+            ['growth rate', '成長率', 3, 'how fast something gets bigger, often shown as a percent'], ['fair', '公平な・妥当な', 2, 'reasonable and based on the facts']
+          ],
           qs: [
-            { q: 'What is the main point of the article?', a: 'Inflation has different causes, and fighting it with interest rates has costs.', bad: ['Coffee is becoming too expensive in the US.', 'Central banks want prices to fall every year.', 'Higher interest rates always create jobs.'], star: 3 },
-            { q: 'Why can a small price rise hurt people?', a: 'If salaries stay the same, people can buy less.', bad: ['Because coffee is a need, not a want.', 'Because banks close when prices rise.', 'Because supply always falls first.'], star: 3 },
-            { q: 'What is the "trade-off" of higher interest rates?', a: 'They can slow prices but also slow the economy.', bad: ['They make borrowing cheaper.', 'They raise salaries for everyone.', 'They stop all spending.'], star: 3 }
+            { q: 'Which summary is the most accurate?', a: 'Small companies that survive can grow faster because of size, speed and focus.', bad: ['Small companies are always better than large ones.', 'Most small companies double every year.', 'Large companies decide faster than small ones.'], star: 3 },
+            { q: 'What warning does the speaker give?', a: 'Most small companies do not grow, and many close.', bad: ['Large companies will soon disappear.', 'Speed is not important.', 'Customers prefer large firms.'], star: 3 },
+            { q: 'Which is the best paraphrase of "small teams can decide in a day"?', a: 'Small teams make decisions quickly.', bad: ['Small teams work only one day a week.', 'Small teams never discuss plans.', 'Small teams decide every day.'], star: 2 },
+            { q: 'What will the next talk be about?', a: 'What happens when small companies become large.', bad: ['Why small companies close.', 'How to win ten customers.', 'Why focus is bad.'], star: 1 }
           ] },
-        { id: 'lr2', title: '複利の力', titleT: 'The quiet power of compounding', icon: '🌱', kind: 'read',
-          text: 'Imagine two friends. Jin starts saving $200 a month at 25 and stops at 35. Ava starts at 35 and saves $200 a month until 65. Jin saves for ten years; Ava saves for thirty. Who has more at 65? If both earn the same yearly return, say 6%, Jin can end up with more, even though he put in far less money. The reason is compounding: returns earn their own returns, and time makes the effect grow faster each year. This example is simplified. Real returns go up and down, and nobody can promise 6% a year. Fees and taxes also reduce growth. Still, the lesson is widely accepted: starting early matters more than starting big. For many young workers, the hardest part is not choosing an investment. It is building a habit of saving a little, every month, before spending the rest.',
-          src: 'Original text written for Towana Academy (AI-assisted). The numbers are a simplified example, not financial advice.',
-          gloss: [['compounding', '複利', 3, 'when returns earn more returns over time'], ['promise', '約束する', 3, 'to say that something will surely happen'], ['simplified', '単純化した', 2, 'made easier to understand by leaving out details'], ['fees', '手数料', 2, 'money you pay for a service'], ['habit', '習慣', 3, 'something you do often and regularly']],
+        { id: 'sm5', title: '出典を正直に使う', titleT: 'Using sources honestly', icon: '🧾', kind: 'read',
+          text: 'When you use another person’s ideas, you must say where they came from. There are three honest ways to do this. A quotation copies the exact words and puts them in quotation marks, with the source. Use it when the wording itself matters. A paraphrase gives one idea in your own words and your own sentence structure, at about the same length, with the source. A summary gives only the main points, much shorter than the original, also with the source. A common mistake is "patchwriting": changing a few words in the original sentence but keeping its shape. Even with a source, this is not a real paraphrase. A simple method helps: read the passage, close it, write the idea from memory, and then check that you have kept the meaning but not the sentence. Remember that facts everybody knows, such as the date of a famous event, do not need a source.',
+          gloss: [
+            ['quotation marks', '引用符', 3, 'the marks " " put around words copied exactly'], ['wording', '言葉づかい', 2, 'the exact words used to say something'],
+            ['from memory', '記憶から', 2, 'without looking at the text'], ['structure', '構造', 2, 'the way the parts of something are put together'],
+            ['original', '原文', 3, 'the first text, before any changes'], ['patchwriting', '継ぎはぎ書き', 2, 'changing only a few words of a source sentence'],
+            ['passage', '一節', 2, 'a short part of a text'], ['source', '出典', 3, 'where information comes from']
+          ],
           qs: [
-            { q: 'What is the main lesson of the article?', a: 'Starting to save early can matter more than saving a lot later.', bad: ['Everyone should invest $200 a month.', 'A 6% return is guaranteed.', 'Fees and taxes do not matter.'], star: 3 },
-            { q: 'Why might Jin have more money at 65?', a: 'His money had more time to compound.', bad: ['He saved more money in total.', 'He chose a better bank.', 'Ava stopped saving early.'], star: 3 },
-            { q: 'Which statement would the writer agree with?', a: 'The example is simplified, and real returns change.', bad: ['Returns are the same every year.', 'Saving is easy for young workers.', 'Choosing an investment is the hardest part.'], star: 2 }
-          ] },
-        { id: 'lr3', title: '在宅勤務と都市', titleT: 'Remote work and the city', icon: '🏙️', kind: 'read',
-          text: 'Since 2020, many office workers have spent part of the week working from home. This change has had effects far beyond the office. Downtown lunch spots that depended on office workers saw fewer customers on Mondays and Fridays, while cafes in residential areas got busier. Some companies reduced their office space to save money. Others redesigned their offices for meetings and teamwork rather than quiet desk work. For workers, the benefits are clear: less commuting time and more flexibility. But there are costs too. Some people feel lonely, and new employees may find it harder to learn by watching experienced colleagues. Most experts now expect a mix, often called hybrid work, to last. The open question is not whether offices will exist, but what they are for.',
-          src: 'Original text written for Towana Academy (AI-assisted). It describes widely reported trends in general terms.',
-          gloss: [['residential', '住宅の', 2, 'with many homes, not many offices or shops'], ['redesigned', '作り直した', 2, 'planned or made again in a new way'], ['experienced', '経験のある', 3, 'having done something many times'], ['flexibility', '柔軟性', 3, 'the ability to change easily'], ['depended', '頼っていた', 2, 'needed something in order to work or live']],
-          qs: [
-            { q: 'What is the writer’s main question at the end?', a: 'What offices will be used for in the future', bad: ['Whether offices will disappear', 'How much lunch costs downtown', 'Why people like cafes'], star: 3 },
-            { q: 'Which is a cost of remote work in the article?', a: 'New employees may learn less from colleagues.', bad: ['Workers spend more time commuting.', 'Cafes near homes get fewer customers.', 'Companies need more office space.'], star: 3 },
-            { q: 'Why did downtown lunch spots see fewer customers?', a: 'Fewer office workers came downtown on some days.', bad: ['Prices downtown went up.', 'They closed on Mondays and Fridays.', 'People stopped eating lunch.'], star: 2 }
-          ] },
-        { id: 'lr4', title: '都市の家はなぜ高い', titleT: 'Why city homes cost so much', icon: '🏠', kind: 'read',
-          text: 'Why do homes in big cities cost so much? The simple answer is supply and demand, but the details matter. Jobs, schools and hospitals gather in large cities, so many people want to live there. Building new homes, however, is slow. Land near the center is limited, rules often decide how tall buildings can be, and construction takes years. When demand grows quickly and supply grows slowly, prices climb. Low interest rates can push prices even higher, because buyers can borrow more for the same monthly payment. Rising prices then attract investors, who buy homes hoping prices will keep going up. Governments try different tools: building public housing, changing zoning rules, or taxing people who own many homes. Each tool has its problems. Building more takes time, and some taxes may simply be passed on to renters. Many economists agree on one point, though: in the long run, cities that build more homes tend to see slower price growth.',
-          src: 'Original text written for Towana Academy (AI-assisted). It explains general economics ideas, not any one city.',
-          gloss: [['gather', '集まる', 3, 'to come together in one place'], ['limited', '限られた', 3, 'not much; only a small amount'], ['construction', '建設', 3, 'the work of building something'], ['attract', '引きつける', 3, 'to make someone want to come or take part'], ['zoning', '用途地域の決まり', 2, 'rules that say what can be built in each part of a city'], ['renters', '借りて住む人', 2, 'people who pay money to live in a home they do not own']],
-          qs: [
-            { q: 'What is the writer’s main argument?', a: 'City home prices rise when demand grows faster than supply, and there is no easy fix.', bad: ['Low interest rates are the only cause of high prices.', 'Governments should stop building public housing.', 'Investors make cities cheaper to live in.'], star: 3 },
-            { q: 'Why can low interest rates push prices higher?', a: 'Buyers can borrow more for the same monthly payment.', bad: ['Builders can work faster.', 'Investors leave the market.', 'Land near the center grows.'], star: 3 },
-            { q: 'What do many economists agree on?', a: 'Cities that build more homes tend to see slower price growth.', bad: ['Taxes always lower rents.', 'Public housing raises prices.', 'Prices never fall in big cities.'], star: 3 }
-          ] },
-        { id: 'lr5', title: 'お金のまちがいと心', titleT: 'Why we make money mistakes', icon: '🧠', kind: 'read',
-          text: 'Traditional economics often assumed that people make rational choices with money. Behavioral economics asks what people actually do, and the answer is often surprising. Take loss aversion: for many people, losing $100 feels about twice as bad as winning $100 feels good. This is one reason investors hold falling stocks too long; selling would make the loss feel real. Another idea is mental accounting. People treat money differently depending on where it came from. A tax refund may be spent on a trip, while the same amount from a salary would be saved. Default options matter too. When companies automatically enroll workers in a retirement plan, far more people save, even though they could easily opt out. None of this means people are foolish. It means our minds use shortcuts, and good rules can work with those shortcuts instead of against them.',
-          src: 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in behavioral economics. The numbers are rough averages from research.',
-          gloss: [['rational', '合理的な', 3, 'based on clear thinking, not feelings'], ['aversion', '強く嫌うこと', 2, 'a strong feeling of not wanting something'], ['refund', '払い戻し', 2, 'money that is paid back to you'], ['enroll', '加入させる', 2, 'to put someone’s name on a list to join something'], ['opt out', '抜ける', 3, 'to choose not to take part'], ['shortcuts', '近道', 3, 'quick ways of doing something, which are not always the best']],
-          qs: [
-            { q: 'What does the writer mainly want us to understand?', a: 'People use mental shortcuts with money, and good rules can work with them.', bad: ['People are foolish with money.', 'Traditional economics was always right.', 'Tax refunds should always be saved.'], star: 3 },
-            { q: 'What does loss aversion mean?', a: 'A loss feels stronger than a gain of the same size.', bad: ['People avoid spending money on trips.', 'Investors sell falling stocks quickly.', 'People prefer cash to stocks.'], star: 3 },
-            { q: 'Why do more people save when they are enrolled automatically?', a: 'Most people keep the default option.', bad: ['They are not allowed to opt out.', 'The company pays all their savings.', 'Their salaries go up.'], star: 3 }
+            { q: 'What is the difference between a paraphrase and a summary?', a: 'A summary is much shorter and gives only the main points.', bad: ['A paraphrase needs no source.', 'A summary copies the exact words.', 'There is no difference.'], star: 3 },
+            { q: 'Why is "patchwriting" a problem?', a: 'It keeps the original sentence shape, so it is not your own writing.', bad: ['It is too short.', 'It uses quotation marks.', 'It changes the meaning completely.'], star: 3 },
+            { q: 'When should you use a quotation?', a: 'When the exact wording matters.', bad: ['When you want to save time.', 'For facts everybody knows.', 'When you do not know the source.'], star: 2 },
+            { q: 'What does NOT need a source?', a: 'A fact that everybody knows.', bad: ['A paraphrase of an article.', 'A summary of a book.', 'A short quotation.'], star: 2 }
           ] }
       ] },
       { id: 'c1d', title: 'ディスカッション', titleT: 'Discussion', credits: 3, cat: 'req', hard: true, goals: [['Follow each person’s position in a discussion', ['dc1', 'dc2', 'dc3', 'dc4', 'dc5'], ['c']], ['Use phrases for agreeing, disagreeing and building on ideas', ['dc1', 'dc2', 'dc3', 'dc4', 'dc5'], ['w']]], units: [
@@ -2451,111 +2445,6 @@
             { q: 'What does the group agree on?', a: 'Servers should get fair pay.', bad: ['Tips should be twenty percent.', 'Prices should never go up.', 'Tipping is never stressful.'], star: 3 },
             { q: 'Why does Mina defend tipping?', a: 'Many servers need tips to live.', bad: ['She likes leaving big tips.', 'Restaurants are too cheap.', 'Customers like higher prices.'], star: 3 },
             { q: 'What problem does Mina see with higher prices?', a: 'Customers may go to other restaurants.', bad: ['Servers would earn less.', 'Menus would be harder to read.', 'Tips would go up too.'], star: 2 }
-          ] }
-      ] },
-      { id: 'c1s', title: '要約と言い換え', titleT: 'Summarizing and paraphrasing', credits: 3, cat: 'maj', goals: [['Report what writers say with the right verb', ['sm1']], ['Find the main idea and the best summary', ['sm2']], ['Say the same idea in other words', ['sm3']], ['Summarize a short talk and use sources honestly', ['sm4', 'sm5']]], units: [
-        { id: 'sm1', title: '引用の動詞', titleT: 'Reporting verbs', icon: '🗞️', kind: 'vocab',
-          words: [
-            ['state', '述べる', 3, '📢', 'to say something clearly and formally'], ['assert', '断言する', 2, '💡', 'to state firmly that something is true'],
-            ['point out', '指摘する', 3, '👉', 'to tell people a fact they may not have noticed'], ['conclude', '結論づける', 3, '🏁', 'to decide something after looking at the facts'],
-            ['contend', '強く論じる', 2, '🥊', 'to say firmly that something is true, in an argument'], ['concede', '（しぶしぶ）認める', 2, '🙇', 'to admit that something is true, often unwillingly'],
-            ['propose', '提案する', 2, '📝', 'to offer a plan or idea for others to consider'], ['question', '疑問を投げかける', 2, '❓', 'to say you are not sure something is true'],
-            ['maintain', '主張し続ける', 2, '🧱', 'to keep saying that something is true'], ['outline', '概要を述べる', 2, '🗺️', 'to describe the main points only']
-          ],
-          sentences: [
-            { s: 'The author suggests that cities need more trees.', m: '著者は都市にもっと木が必要だと示唆している。', blank: 'suggests', opts: ['suggests', 'denies', 'forgets', 'orders'], star: 3 },
-            { s: 'She points out that the data is ten years old.', m: '彼女はそのデータが10年前のものだと指摘している。', blank: 'points', opts: ['points', 'shows', 'turns', 'makes'], star: 3 },
-            { s: 'The study concludes that sleep helps memory.', m: 'その研究は睡眠が記憶を助けると結論づけている。', blank: 'concludes', opts: ['concludes', 'includes', 'excludes', 'precludes'], star: 3 },
-            { s: 'He concedes that his plan is expensive.', m: '彼は自分の計画が高くつくことを認めている。', blank: 'concedes', opts: ['concedes', 'conceals', 'conceives', 'concerns'], star: 2 }
-          ] },
-        { id: 'sm2', title: '要点をつかむ', titleT: 'Find the main idea', icon: '🎯', kind: 'read',
-          text: 'Many people believe that multitasking makes them more productive. They answer emails during meetings, check their phones while studying, and listen to podcasts while writing. Research tells a different story. When we switch between two tasks, the brain needs time to stop one set of rules and start another, and this "switching cost" adds up over a day. In one well-known type of experiment, people who switched often made more mistakes and finished more slowly than people who did one task at a time. There are exceptions: walking while talking is easy, because one of the tasks is automatic. But for work that needs thinking, doing one thing at a time is usually faster in the end. The practical lesson is simple: group similar tasks, turn off notifications, and give hard work your full attention for a set period.',
-          gloss: [
-            ['multitasking', '同時に複数のことをすること', 3, 'doing several things at the same time'], ['set period', '決まった時間', 2, 'a fixed length of time'],
-            ['switch', '切り替える', 3, 'to change from one thing to another'], ['adds up', '積み重なる', 2, 'becomes large when you put small amounts together'],
-            ['exceptions', '例外', 2, 'cases that do not follow the rule'], ['automatic', '無意識の・自動の', 2, 'done without thinking'],
-            ['in the end', '結局は', 2, 'finally, after everything'], ['attention', '注意', 3, 'the act of focusing your mind on something']
-          ],
-          qs: [
-            { q: 'What is the best one-sentence summary?', a: 'For thinking work, doing one task at a time is usually faster than multitasking.', bad: ['Multitasking makes most people more productive.', 'Walking and talking at the same time is hard.', 'Podcasts help people write faster.'], star: 3 },
-            { q: 'What is the "switching cost"?', a: 'The time the brain needs to change from one task to another.', bad: ['The price of a new phone.', 'The money lost in meetings.', 'The energy used for walking.'], star: 3 },
-            { q: 'Why is walking while talking easy?', a: 'One of the tasks is automatic.', bad: ['Both tasks need a lot of thinking.', 'It is done for a set period.', 'There are no notifications.'], star: 2 },
-            { q: 'Which detail is an example, not the main idea?', a: 'People answer emails during meetings.', bad: ['Switching tasks has a cost.', 'One task at a time is usually faster.', 'Hard work needs full attention.'], star: 2 }
-          ] },
-        { id: 'sm3', title: '言い換えのことば', titleT: 'Saying it another way', icon: '🔁', kind: 'vocab',
-          words: [
-            ['diminish', '減る・減らす', 2, '⬇️', 'a formal way to say "get smaller"'], ['commence', '始まる', 2, '▶️', 'a formal way to say "begin"'],
-            ['crucial', 'きわめて重要な', 3, '🔑', 'another way to say "very important"'], ['approximately', 'およそ', 3, '≈', 'another way to say "about" (with numbers)'],
-            ['obtain', '得る', 2, '📥', 'a formal way to say "get"'], ['demonstrate', '示す', 3, '🧪', 'a formal way to say "show"'],
-            ['numerous', '多数の', 2, '🔢', 'a formal way to say "many"'], ['sufficient', '十分な', 2, '✅', 'a formal way to say "enough"'],
-            ['consequently', 'その結果', 2, '➡️', 'a formal way to say "so"'], ['primarily', '主に', 2, '🥇', 'a formal way to say "mainly"']
-          ],
-          sentences: [
-            { s: 'The results demonstrate a clear link.', m: '結果ははっきりした関係を示している。', blank: 'demonstrate', opts: ['demonstrate', 'demand', 'decline', 'deny'], star: 3 },
-            { s: 'Sales declined by approximately 5%.', m: '売上はおよそ5%減少した。', blank: 'approximately', opts: ['approximately', 'exactly', 'appropriately', 'apparently'], star: 3 },
-            { s: 'Sleep is crucial for learning.', m: '睡眠は学習にきわめて重要だ。', blank: 'crucial', opts: ['crucial', 'cruel', 'crude', 'casual'], star: 2 },
-            { s: 'We did not have sufficient data.', m: '十分なデータがなかった。', blank: 'sufficient', opts: ['sufficient', 'efficient', 'deficient', 'proficient'], star: 2 }
-          ] },
-        { id: 'sm4', title: '話を要約する', titleT: 'Summarizing a short talk', icon: '🎙️', kind: 'read',
-          text: 'Good morning. Today I want to talk about why small companies often grow faster than large ones, at least for a while. The first reason is size itself: if a company with ten customers wins ten more, it doubles, but a company with ten thousand customers needs ten thousand more to do the same. The second reason is speed. Small teams can decide in a day what a large firm might discuss for a month. The third reason is focus. A small company usually does one thing, so all its energy goes there. However, I want to be careful here. Most small companies do not grow at all, and many close within five years. So the fair conclusion is not that small is better, but that the small companies which survive have a natural advantage in growth rate. Next week, we will look at what happens when they become large.',
-          gloss: [
-            ['at least', '少なくとも', 2, 'not less than; used to limit what you say'], ['doubles', '2倍になる', 2, 'becomes twice as big'],
-            ['firm', '会社', 2, 'a company'], ['focus', '集中', 3, 'giving attention to one main thing'],
-            ['survive', '生き残る', 3, 'to continue to exist after a difficult time'], ['advantage', '有利な点', 3, 'something that helps you do better than others'],
-            ['growth rate', '成長率', 3, 'how fast something gets bigger, often shown as a percent'], ['fair', '公平な・妥当な', 2, 'reasonable and based on the facts']
-          ],
-          qs: [
-            { q: 'Which summary is the most accurate?', a: 'Small companies that survive can grow faster because of size, speed and focus.', bad: ['Small companies are always better than large ones.', 'Most small companies double every year.', 'Large companies decide faster than small ones.'], star: 3 },
-            { q: 'What warning does the speaker give?', a: 'Most small companies do not grow, and many close.', bad: ['Large companies will soon disappear.', 'Speed is not important.', 'Customers prefer large firms.'], star: 3 },
-            { q: 'Which is the best paraphrase of "small teams can decide in a day"?', a: 'Small teams make decisions quickly.', bad: ['Small teams work only one day a week.', 'Small teams never discuss plans.', 'Small teams decide every day.'], star: 2 },
-            { q: 'What will the next talk be about?', a: 'What happens when small companies become large.', bad: ['Why small companies close.', 'How to win ten customers.', 'Why focus is bad.'], star: 1 }
-          ] },
-        { id: 'sm5', title: '出典を正直に使う', titleT: 'Using sources honestly', icon: '🧾', kind: 'read',
-          text: 'When you use another person’s ideas, you must say where they came from. There are three honest ways to do this. A quotation copies the exact words and puts them in quotation marks, with the source. Use it when the wording itself matters. A paraphrase gives one idea in your own words and your own sentence structure, at about the same length, with the source. A summary gives only the main points, much shorter than the original, also with the source. A common mistake is "patchwriting": changing a few words in the original sentence but keeping its shape. Even with a source, this is not a real paraphrase. A simple method helps: read the passage, close it, write the idea from memory, and then check that you have kept the meaning but not the sentence. Remember that facts everybody knows, such as the date of a famous event, do not need a source.',
-          gloss: [
-            ['quotation marks', '引用符', 3, 'the marks " " put around words copied exactly'], ['wording', '言葉づかい', 2, 'the exact words used to say something'],
-            ['from memory', '記憶から', 2, 'without looking at the text'], ['structure', '構造', 2, 'the way the parts of something are put together'],
-            ['original', '原文', 3, 'the first text, before any changes'], ['patchwriting', '継ぎはぎ書き', 2, 'changing only a few words of a source sentence'],
-            ['passage', '一節', 2, 'a short part of a text'], ['source', '出典', 3, 'where information comes from']
-          ],
-          qs: [
-            { q: 'What is the difference between a paraphrase and a summary?', a: 'A summary is much shorter and gives only the main points.', bad: ['A paraphrase needs no source.', 'A summary copies the exact words.', 'There is no difference.'], star: 3 },
-            { q: 'Why is "patchwriting" a problem?', a: 'It keeps the original sentence shape, so it is not your own writing.', bad: ['It is too short.', 'It uses quotation marks.', 'It changes the meaning completely.'], star: 3 },
-            { q: 'When should you use a quotation?', a: 'When the exact wording matters.', bad: ['When you want to save time.', 'For facts everybody knows.', 'When you do not know the source.'], star: 2 },
-            { q: 'What does NOT need a source?', a: 'A fact that everybody knows.', bad: ['A paraphrase of an article.', 'A summary of a book.', 'A short quotation.'], star: 2 }
-          ] }
-      ] },
-      { id: 'c1g', title: '語根 III', titleT: 'Roots III', credits: 3, cat: 'maj', goals: [['Know the endings of academic words (-logy, -ism, -cracy)', ['rt5']], ['Know Greek roots used in science', ['rt6']], ['Know Latin roots used in law and money', ['rt7']], ['Take long academic words apart', ['rt8']]], units: [
-        { id: 'rt5', title: '学問の部品', titleT: 'Endings of academic words', icon: '🎓', kind: 'roots',
-          list: [
-            ['-sophy', '〜の知恵', 'philosophy', 2, 'wisdom'], ['-ism', '〜主義', 'capitalism', 3, 'a belief or system'], ['-ist', '〜する人・〜主義者', 'economist', 3, 'a person who does or believes'],
-            ['-cracy', '〜による政治', 'democracy', 3, 'rule by'], ['-graphy', '〜を書いたもの', 'biography', 2, 'writing about'], ['-meter', '〜を測るもの', 'thermometer', 2, 'a tool that measures'],
-            ['-phobia', '〜への恐れ', 'claustrophobia', 1, 'a strong fear of'], ['-scope', '〜を見る道具', 'microscope', 2, 'a tool for looking'], ['-ics', '〜学（技術）', 'economics', 3, 'the science or skill of'], ['-nomy', '〜の法則・管理', 'astronomy', 2, 'the laws or management of']
-          ] },
-        { id: 'rt6', title: '科学のギリシャ語', titleT: 'Greek roots in science', icon: '🔬', kind: 'roots',
-          list: [
-            ['geo', '大地', 'geology', 3, 'earth'], ['path', '感情・病気', 'empathy', 2, 'feeling, disease'], ['gen', '生まれ', 'genetics', 3, 'birth, kind'],
-            ['therm', '熱', 'thermal', 2, 'heat'], ['hydr', '水', 'hydrogen', 2, 'water'], ['astr', '星', 'astronaut', 2, 'star'],
-            ['crypt', '隠れた', 'cryptocurrency', 3, 'hidden'], ['morph', '形', 'metamorphosis', 1, 'shape'], ['poly', '多くの', 'polygon', 2, 'many'], ['dynam', '力', 'dynamic', 2, 'power']
-          ] },
-        { id: 'rt7', title: '法律とお金のラテン語', titleT: 'Latin roots in law and money', icon: '⚖️', kind: 'roots',
-          list: [
-            ['jud / jur', '裁く・法', 'jury', 3, 'judge, law'], ['leg', '法律', 'legal', 3, 'law'], ['fid', '信じる', 'confidence', 3, 'trust'],
-            ['just', '正しい', 'justice', 2, 'right, fair'], ['merc', '取引', 'commerce', 2, 'trade'], ['pend / pens', 'つるす・払う', 'pension', 2, 'hang, pay'],
-            ['sum', '最高・全体', 'summary', 2, 'highest, total'], ['nom', '名前', 'nominal', 2, 'name'], ['cens', '評価する', 'census', 1, 'assess, count'], ['deb', '借りがある', 'debit', 2, 'owe']
-          ] },
-        { id: 'rt8', title: '長い学術語を分解', titleT: 'Taking long academic words apart', icon: '🧩', kind: 'build',
-          list: [
-            ['chronological', ['chrono', 'log', 'ical'], '時間＋言葉・理＋の', '年代順の', 3, 'time + word, reason + related to', 'arranged in the order things happened'],
-            ['autobiography', ['auto', 'bio', 'graphy'], '自分＋生命＋書いたもの', '自伝', 3, 'self + life + writing', 'a book a person writes about their own life'],
-            ['jurisdiction', ['juris', 'dict', 'ion'], '法＋言う＋こと', '管轄', 2, 'law + say + act', 'the official power to make legal decisions'],
-            ['fiduciary', ['fid', 'uciary'], '信じる＋に関する', '受託者の', 2, 'trust + related to', 'holding money for someone who trusts you'],
-            ['hydroelectric', ['hydro', 'electr', 'ic'], '水＋電気＋の', '水力発電の', 2, 'water + electricity + related to', 'making electricity from moving water'],
-            ['legislation', ['legis', 'lat', 'ion'], '法律＋運ぶ＋こと', '法律・立法', 3, 'law + carry + act', 'laws made by a government'],
-            ['geothermal', ['geo', 'therm', 'al'], '大地＋熱＋の', '地熱の', 2, 'earth + heat + related to', 'using the heat inside the earth'],
-            ['psychotherapy', ['psycho', 'therapy'], '心＋手当て', '心理療法', 2, 'mind + care', 'treating problems of the mind by talking'],
-            ['democratic', ['demo', 'crat', 'ic'], '人びと＋支配＋の', '民主的な', 3, 'people + rule + related to', 'based on the idea that people choose their leaders'],
-            ['confidential', ['con', 'fid', 'ential'], 'ともに＋信じる＋の', '機密の', 3, 'with + trust + related to', 'meant to be kept secret']
           ] }
       ] },
       { id: 'c1l', title: '上級リスニング（講義とラジオ）', titleT: 'Advanced listening: lectures and radio', credits: 3, cat: 'req', goals: [['Follow the main idea of a talk', ['al1', 'al2', 'al3', 'al4', 'al5'], ['c']], ['Know the key words of the talks', ['al1', 'al2', 'al3', 'al4', 'al5'], ['w']]], units: [
@@ -2901,8 +2790,255 @@
           ] }
       ] },
       { id: 'sci2', code: 'SCI 201', stage: 2, title: '教養：自然科学（基礎）', titleT: 'Gen ed: Science 201 — How nature works', credits: 3, cat: 'gen', area: 'science', soon: true },
+      { id: 'eth', stage: 2, code: 'GEN 453', title: 'バラエティ：倫理と大きな問い', titleT: 'Variety: Ethics and big questions', credits: 3, cat: 'gen', area: 'society', variety: true, goals: [['Use the words of moral arguments', ['et1']], ['Explain a classic thought experiment', ['et2']], ['Discuss fairness with reasons on both sides', ['et3']], ['Argue about AI and decisions about people', ['et4']]], units: [
+        { id: 'et1', title: '倫理のことば', titleT: 'Words of ethics', icon: '⚖️', kind: 'vocab',
+          words: [
+            ['ethics', '倫理', 3, '🧭', 'ideas about what is right and wrong'], ['moral', '道徳的な', 3, '😇', 'about what is right and wrong in behavior'],
+            ['dilemma', 'ジレンマ', 3, '🔀', 'a hard choice between two options that both have problems'], ['fairness', '公正さ', 3, '🤝', 'treating people equally and reasonably'],
+            ['duty', '義務', 3, '📌', 'something you must do because it is right or required'], ['rights', '権利', 3, '🗽', 'things every person should be allowed to have or do'],
+            ['harm', '害', 3, '🩹', 'damage or injury'], ['justify', '正当化する', 3, '🧾', 'to give good reasons for something'],
+            ['principle', '原則', 3, '🏛️', 'a basic rule or belief that guides how you act'], ['outcome', '結果', 3, '🎯', 'the result of an action or event']
+          ],
+          sentences: [
+            { s: 'It is a real moral dilemma.', m: 'それは本当に道徳的なジレンマだ。', blank: 'dilemma', opts: ['dilemma', 'diploma', 'dialogue', 'distance'], star: 3 },
+            { s: 'How can you justify that decision?', m: 'その決定をどう正当化できるの？', blank: 'justify', opts: ['justify', 'satisfy', 'simplify', 'qualify'], star: 3 },
+            { s: 'Honesty is an important principle for me.', m: '正直さは私にとって大切な原則だ。', blank: 'principle', opts: ['principle', 'principal', 'practice', 'privilege'], star: 2 }
+          ] },
+        { id: 'et2', title: 'トロッコ問題', titleT: 'The trolley problem', icon: '🚃', kind: 'read',
+          text: 'The trolley problem is a famous thought experiment in ethics. A runaway trolley is heading toward five people on the track. You are standing next to a lever. If you pull it, the trolley will switch to a side track, where it will hit one person instead of five. Should you pull the lever? Many people say yes: saving five lives is better than saving one. This view looks at outcomes. Now change the story. You are on a bridge above the track, next to a large stranger. The only way to stop the trolley is to push him onto the track. The numbers are the same, five against one, but most people say no. Why the difference? One answer is that there is a moral line between letting harm happen and using a person as a tool. Philosophers still argue about where that line is, and the question matters today for self-driving cars.',
+          gloss: [
+            ['thought experiment', '思考実験', 3, 'an imagined situation used to test an idea'], ['runaway', '暴走する', 2, 'moving and out of control'],
+            ['track', '線路', 2, 'the metal rails that a train runs on'], ['lever', 'レバー', 2, 'a handle you pull or push to control a machine'],
+            ['stranger', '見知らぬ人', 2, 'a person you do not know'], ['tool', '道具', 2, 'something you use to do a job'],
+            ['philosophers', '哲学者', 3, 'people who study deep questions about life, truth and right and wrong'], ['self-driving', '自動運転の', 3, 'able to drive without a human driver']
+          ],
+          qs: [
+            { q: 'In the first story, why do many people pull the lever?', a: 'Saving five lives is better than saving one.', bad: ['They want to stop the trolley completely.', 'They know the one person.', 'The lever is easy to reach.'], star: 3 },
+            { q: 'What changes in the bridge story?', a: 'You must push a person to stop the trolley.', bad: ['There are more people on the track.', 'The trolley is slower.', 'There is no side track and no bridge.'], star: 3 },
+            { q: 'What possible moral line does the text describe?', a: 'Between letting harm happen and using a person as a tool.', bad: ['Between trains and cars.', 'Between strangers and friends.', 'Between five and six people.'], star: 3 },
+            { q: 'Why does the question matter today?', a: 'Self-driving cars may face similar choices.', bad: ['Trolleys are common again.', 'Bridges are getting higher.', 'Philosophers have finally agreed.'], star: 2 }
+          ] },
+        { id: 'et3', title: '公平な給料とは', titleT: 'What is a fair wage?', icon: '💵', kind: 'read',
+          text: 'Two people do the same job in the same company. One works faster and makes fewer mistakes. Should they be paid the same? There are good arguments on both sides. Supporters of equal pay say that the same job should have the same price, and that judging "speed" can be unfair, because some tasks are easier than others and managers may have favorites. Supporters of pay for performance say that rewarding better work is fair, and that it encourages everyone to improve. Many companies try to combine the two ideas: a base salary that is the same for the same role, plus a bonus based on clear, measurable goals. Whatever you think, notice how the word "fair" can support both answers. In a good discussion, you first agree on what "fair" means, and only then argue about the answer.',
+          gloss: [
+            ['arguments', '論拠', 3, 'reasons given to show that something is true or right'], ['judging', '評価すること', 2, 'forming an opinion about how good something is'],
+            ['favorites', 'お気に入り', 2, 'people who are liked more than others'], ['performance', '成果', 3, 'how well someone does their work'],
+            ['rewarding', '報いること', 2, 'giving something good in return for good work'], ['encourages', '促す', 2, 'makes someone more likely to do something'],
+            ['base salary', '基本給', 3, 'the fixed pay before any extra money'], ['measurable', '測ることができる', 2, 'able to be counted or measured']
+          ],
+          qs: [
+            { q: 'What is one argument for equal pay?', a: 'Judging speed can be unfair.', bad: ['Faster workers deserve more.', 'Bonuses encourage everyone.', 'Managers never have favorites.'], star: 3 },
+            { q: 'What is one argument for pay for performance?', a: 'It encourages everyone to improve.', bad: ['The same job should have the same price.', 'Some tasks are easier than others.', 'It removes the need for goals.'], star: 3 },
+            { q: 'How do many companies combine the two ideas?', a: 'The same base salary plus a bonus for clear goals.', bad: ['No salary, only bonuses.', 'Higher pay for older workers only.', 'Random bonuses for everyone.'], star: 2 },
+            { q: 'What does the text say a good discussion should do first?', a: 'Agree on what "fair" means.', bad: ['Decide who is right.', 'Ask a manager.', 'Avoid the word "fair".'], star: 2 }
+          ] },
+        { id: 'et4', title: 'AI に人を判断させるべきか', titleT: 'Should AI decide about people?', icon: '🤖', kind: 'read',
+          text: 'Banks, employers and even courts have started to use computer programs to help decide who gets a loan, a job interview or an early release. Supporters argue that algorithms can be more consistent than humans, who get tired, hungry or influenced by first impressions. Critics answer that an algorithm learns from past data, and past data can contain old unfairness. If a company hired mostly one type of person in the past, a program trained on those records may continue the pattern. There is also the question of accountability: if a program rejects you, who explains why, and who can you appeal to? Many experts suggest a middle path. Programs may help, but a human should make the final decision, the reasons should be explained in plain words, and the results should be checked regularly for unfair patterns.',
+          gloss: [
+            ['employers', '雇用主', 2, 'people or companies that pay others to work'], ['release', '釈放', 2, 'letting someone go free'],
+            ['algorithms', 'アルゴリズム', 3, 'sets of steps a computer follows to solve a problem'], ['consistent', '一貫した', 3, 'always behaving in the same way'],
+            ['impressions', '印象', 2, 'feelings or opinions about someone from the first meeting'], ['courts', '裁判所', 2, 'places where legal cases are decided'],
+            ['accountability', '説明責任', 3, 'being responsible for decisions and able to explain them'], ['appeal', '異議を申し立てる', 2, 'to ask for a decision to be changed']
+          ],
+          qs: [
+            { q: 'Why do supporters like algorithms?', a: 'They can be more consistent than tired or hungry humans.', bad: ['They never use data.', 'They are always kind.', 'They give everyone a loan.'], star: 3 },
+            { q: 'What is the critics’ main worry?', a: 'Programs can repeat unfairness in past data.', bad: ['Programs are too slow.', 'Programs cost too much.', 'Programs cannot read.'], star: 3 },
+            { q: 'What is the problem of accountability?', a: 'It may be unclear who explains a decision and handles appeals.', bad: ['Programs refuse to work at night.', 'Humans make too many decisions.', 'Courts do not use computers.'], star: 2 },
+            { q: 'Which is part of the "middle path"?', a: 'A human makes the final decision.', bad: ['Programs decide everything alone.', 'Stop using data completely.', 'Keep the reasons secret.'], star: 2 }
+          ] }
+      ] },
+      { id: 'art', stage: 2, code: 'GEN 454', title: 'バラエティ：アートとデザイン', titleT: 'Variety: Art and design', credits: 3, cat: 'gen', area: 'arts', variety: true, goals: [['Describe art with the right words', ['ar1']], ['Look at a painting slowly and talk about it', ['ar2']], ['Explain what makes everyday design good', ['ar3']], ['Read about an artist’s life and work', ['ar4']]], units: [
+        { id: 'ar1', title: 'アートのことば', titleT: 'Words of art', icon: '🎨', kind: 'vocab',
+          words: [
+            ['curator', '学芸員', 2, '🧑‍💼', 'a person who chooses and looks after the art in a museum'], ['gallery', '画廊・展示室', 3, '🏛️', 'a room or building where art is shown'],
+            ['sculpture', '彫刻', 3, '🗿', 'art made by shaping stone, wood or metal'], ['portrait', '肖像画', 3, '🧑‍🎨', 'a painting or photo of a person'],
+            ['landscape', '風景画', 3, '🏞️', 'a picture of the countryside or nature'], ['abstract', '抽象的な', 3, '🔷', 'showing shapes and colors, not real things'],
+            ['composition', '構図', 2, '📐', 'the way the parts of a picture are arranged'], ['contrast', '対比・コントラスト', 3, '🌗', 'a clear difference, such as light against dark'],
+            ['masterpiece', '傑作', 3, '🏆', 'a very great work of art'], ['sketch', 'スケッチ', 3, '✏️', 'a quick, simple drawing']
+          ],
+          sentences: [
+            { s: 'The museum has a famous portrait of the queen.', m: 'その美術館には有名な女王の肖像画がある。', blank: 'portrait', opts: ['portrait', 'landscape', 'sculpture', 'sketch'], star: 3 },
+            { s: 'I like the strong contrast between light and dark.', m: '明暗の強い対比が好きだ。', blank: 'contrast', opts: ['contrast', 'contract', 'context', 'contest'], star: 3 },
+            { s: 'Abstract art does not show real objects.', m: '抽象芸術は実際の物を描かない。', blank: 'Abstract', opts: ['Abstract', 'Absent', 'Absolute', 'Abroad'], star: 2 }
+          ] },
+        { id: 'ar2', title: '絵をゆっくり見る', titleT: 'Looking at a painting slowly', icon: '🖼️', kind: 'read',
+          text: 'Studies of museum visitors have found that many people look at a painting for only a few seconds before moving on. Some museums now invite visitors to try "slow looking": choosing one work and spending ten minutes with it. A simple method has three steps. First, describe only what you see, without judging: colors, shapes, people, light. Second, ask questions: Where is the light coming from? What is happening just outside the frame? Why did the artist place this figure in the corner? Third, think about feeling: What mood does the picture create, and how? This method is also excellent language practice. You need precise words for colors and positions, and you need to give reasons. Try describing a painting out loud in English, and you will discover how much you see when you are forced to name it.',
+          gloss: [
+            ['seconds', '秒', 2, 'very short units of time; 60 make a minute'], ['invite', '誘う', 2, 'to ask someone to do something'],
+            ['spending', '（時間を）過ごすこと', 2, 'using time for something'], ['frame', '額縁・枠', 2, 'the border around a picture'],
+            ['figure', '人物（像）', 2, 'the shape of a person in a picture'], ['mood', '雰囲気', 3, 'the feeling that something creates'],
+            ['precise', '正確な', 3, 'exact and clear'], ['discover', '気づく・発見する', 2, 'to find out something new']
+          ],
+          qs: [
+            { q: 'What is "slow looking"?', a: 'Spending about ten minutes with one work.', bad: ['Walking slowly through the whole museum.', 'Looking only at famous paintings.', 'Reading every label first.'], star: 3 },
+            { q: 'What should you do in the first step?', a: 'Describe what you see without judging.', bad: ['Decide if the painting is good.', 'Read about the artist.', 'Take a photo.'], star: 3 },
+            { q: 'Which is a question from the second step?', a: 'Where is the light coming from?', bad: ['How much is the painting worth?', 'Is the museum open late?', 'Who bought it?'], star: 2 },
+            { q: 'Why is this good language practice?', a: 'You need precise words and reasons.', bad: ['You can stay silent.', 'You only use simple words.', 'You read a lot of history.'], star: 2 }
+          ] },
+        { id: 'ar3', title: 'よいデザインは目立たない', titleT: 'Good design goes unnoticed', icon: '🚪', kind: 'read',
+          text: 'Have you ever pulled a door that should be pushed? If so, it was probably not your fault. Designers say that a good object tells you how to use it. A flat metal plate on a door says "push", while a handle says "pull". When a door has a handle but must be pushed, people get confused, and a sign saying PUSH is a sign of poor design. The same idea applies to many things: a light switch that sits right next to the light it controls, a phone app whose most important button is the biggest, a kettle whose shape keeps your hand away from the steam. Good design often goes unnoticed, because everything simply works. We only notice design when it fails. Next time you feel stupid using an object, ask yourself whether the object, not you, is to blame.',
+          gloss: [
+            ['fault', '責任・落ち度', 2, 'responsibility for a mistake'], ['designers', 'デザイナー', 2, 'people who plan how things look and work'],
+            ['plate', '板', 2, 'a flat, thin piece of metal or glass'], ['handle', '取っ手', 3, 'the part of an object you hold'],
+            ['confused', '混乱した', 2, 'not able to understand or decide'], ['kettle', 'やかん', 2, 'a pot used to boil water'],
+            ['steam', '湯気', 2, 'the hot gas that comes from boiling water'], ['unnoticed', '気づかれない', 2, 'not seen or noticed']
+          ],
+          qs: [
+            { q: 'What does a flat metal plate on a door tell you?', a: 'Push.', bad: ['Pull.', 'Knock.', 'Lock.'], star: 3 },
+            { q: 'Why is a PUSH sign often "a sign of poor design"?', a: 'A good door would show how to use it without a sign.', bad: ['Signs are too expensive.', 'Nobody can read signs.', 'Doors should always be pulled.'], star: 3 },
+            { q: 'Why does good design often go unnoticed?', a: 'Everything simply works.', bad: ['It is always hidden.', 'It is very ugly.', 'People never use it.'], star: 2 },
+            { q: 'What does the writer suggest when you feel stupid using an object?', a: 'Ask whether the object is to blame.', bad: ['Read the manual twice.', 'Buy a new one.', 'Ask a designer for help.'], star: 2 }
+          ] },
+        { id: 'ar4', title: 'ゴッホの手紙', titleT: 'Van Gogh’s letters', icon: '🌻', kind: 'read',
+          text: 'Vincent van Gogh is one of the most famous painters in history, but during his life he was almost unknown, and he sold very little of his work. Much of what we know about him comes from letters. He wrote hundreds of them, most to his younger brother Theo, an art dealer who supported him with money for years. In the letters, Vincent describes the paintings he is working on, sometimes with small sketches, and explains why he chose certain colors. He writes about books, about other painters, and about his hopes and struggles. The letters show a man who worked extremely hard and thought deeply about his art. After both brothers died, Theo’s widow, Jo, collected the letters and the paintings and worked to make Vincent known. Without her, the world might never have heard of him.',
+          gloss: [
+            ['unknown', '無名の', 2, 'not known by many people'], ['dealer', '画商・販売人', 2, 'a person who buys and sells things'],
+            ['supported', '支えた', 2, 'helped someone, often with money'], ['certain', 'ある・特定の', 2, 'particular; specific'],
+            ['struggles', '苦闘', 2, 'difficult efforts over a long time'], ['extremely', 'きわめて', 2, 'very; to a very great degree'],
+            ['widow', '未亡人', 2, 'a woman whose husband has died'], ['collected', '集めた', 2, 'brought things together in one place']
+          ],
+          qs: [
+            { q: 'Was Van Gogh famous during his life?', a: 'No, he was almost unknown.', bad: ['Yes, he was very rich.', 'Yes, in every country.', 'Only as a writer.'], star: 3 },
+            { q: 'Who received most of his letters?', a: 'His younger brother Theo.', bad: ['His teacher.', 'Other painters.', 'A museum.'], star: 3 },
+            { q: 'What do the letters often include?', a: 'Small sketches and reasons for his colors.', bad: ['Prices of his paintings.', 'Photos of his family.', 'Only short greetings.'], star: 2 },
+            { q: 'What did Jo do?', a: 'She collected his work and letters and made him known.', bad: ['She painted with him.', 'She sold his letters to a dealer.', 'She wrote his biography in his lifetime.'], star: 2 }
+          ] }
+      ] },
+      { id: 'sci3', code: 'SCI 301', stage: 3, title: '教養：自然科学（中級）', titleT: 'Gen ed: Science 301 — Big questions in science', credits: 3, cat: 'gen', area: 'science', soon: true },
     ] },
-    { id: 'S6', title: '3年 春学期', titleT: 'Junior · Spring', cefr: 'C1', extra: true, life: '専門家として英語を使える', lifeT: 'use English as a professional', can: 'どんな話題でも、ほぼ母語のように正確にわかり、細かいニュアンスも伝えられる', canT: 'understand almost anything precisely and express fine nuances', subjects: [
+    { id: 'S7', title: '4年 秋学期', titleT: 'Senior · Fall', cefr: 'C1', extra: true, track: '専門', life: '英語で大学の勉強ができる', lifeT: 'study at university in English', can: '自分の仕事の分野（金融・証券）で、英語の資料を読み書きできる', canT: 'read and write English documents in your field (finance and securities)', subjects: [
+      // 3年（C1）：B2 からは授業より「経験」を増やす（2026-12-03 ひびき）。長く読む・聞く・話し合う量を多く、問いは要旨・意図・推論を中心に
+      { id: 'c1a', title: 'アカデミック語彙', titleT: 'Academic vocabulary', credits: 3, cat: 'req', goals: [['Use words for ideas and arguments', ['av1']], ['Use words for change and cause', ['av2']], ['Use words for research and evidence', ['av3']], ['Compare and contrast ideas', ['av4']], ['Make careful claims without saying too much', ['av5']]], units: [
+        { id: 'av1', title: '考えと主張のことば', titleT: 'Words for ideas and arguments', icon: '💡', kind: 'vocab',
+          words: [
+            ['concept', '概念', 3, '💡', 'a general idea about what something is or how it works'], ['assumption', '前提', 3, '🧱', 'something you believe is true without proof'],
+            ['framework', '枠組み', 2, '🗂️', 'a set of ideas used to understand or plan something'], ['implication', '含意・影響', 3, '🌊', 'a possible result or meaning that is not said directly'],
+            ['interpret', '解釈する', 3, '🔎', 'to decide what something means'], ['emphasize', '強調する', 3, '❗', 'to show that something is very important'],
+            ['acknowledge', '認める', 2, '🙇', 'to accept that something is true'], ['contradict', '矛盾する', 2, '⚡', 'to say or show the opposite of something'],
+            ['coherent', '筋の通った', 2, '🧵', 'clear and logical, with parts that fit together'], ['valid', '妥当な', 3, '✔️', 'based on good reasons; logically correct']
+          ] },
+        { id: 'av2', title: '変化と原因のことば', titleT: 'Words for change and cause', icon: '📈', kind: 'vocab',
+          words: [
+            ['fluctuate', '上下に変動する', 3, '〰️', 'to go up and down again and again'], ['decline', '減少（する）', 3, '📉', 'to become smaller or weaker'],
+            ['surge', '急増（する）', 2, '🚀', 'to rise suddenly and strongly'], ['stabilize', '安定する', 2, '⚓', 'to stop changing and become steady'],
+            ['trigger', '引き金（になる）', 3, '🔫', 'to make something start to happen'], ['consequence', '結果', 3, '🧨', 'something that happens because of an action'],
+            ['factor', '要因', 3, '🧩', 'one of the things that causes a result'], ['shift', '移行（する）', 3, '↪️', 'a change from one state or direction to another'],
+            ['gradual', '徐々の', 2, '🐌', 'happening slowly over a long time'], ['substantial', 'かなりの', 2, '🏋️', 'large in amount or importance']
+          ] },
+        { id: 'av3', title: '調査と証拠のことば', titleT: 'Words for research and evidence', icon: '🔬', kind: 'vocab',
+          words: [
+            ['hypothesis', '仮説', 3, '❓', 'an idea that is tested to see if it is true'], ['sample', '標本・サンプル', 3, '🧪', 'a small group chosen to study a larger group'],
+            ['data', 'データ', 3, '📊', 'facts and numbers collected to study something'], ['indicate', '示す', 3, '👉', 'to show that something is probably true'],
+            ['correlation', '相関', 2, '🔗', 'a connection where two things change together'], ['bias', '偏り', 3, '⚖️', 'an unfair tendency that changes a result'],
+            ['significant', '有意な・重要な', 3, '⭐', 'large or important enough to matter'], ['method', '方法', 2, '🛠️', 'a planned way of doing something'],
+            ['findings', '研究結果', 3, '📄', 'the results of a study'], ['limitation', '限界', 2, '🚧', 'a weak point that makes a result less certain']
+          ] },
+        { id: 'av4', title: '比べることば', titleT: 'Words for comparing and contrasting', icon: '🆚', kind: 'vocab',
+          words: [
+            ['comparable', '比べられる・同程度の', 3, '🟰', 'similar enough to be compared'], ['distinct', 'はっきり異なる', 3, '🔀', 'clearly different from something else'],
+            ['whereas', '〜である一方', 3, '↔️', 'used to show how two facts are different'], ['similarity', '類似点', 3, '👯', 'a way in which two things are alike'],
+            ['equivalent', '同等のもの', 2, '⚖️', 'something equal in value, amount or meaning'], ['parallel', '似ている点', 2, '🛤️', 'a way in which two things are similar'],
+            ['resemble', '似ている', 2, '🪞', 'to look like or be like something else'], ['counterpart', '相当するもの', 2, '🤝', 'a person or thing with the same role in another place'],
+            ['relative', '相対的な', 2, '📏', 'judged by comparing it with something else'], ['conversely', '逆に', 2, '🔄', 'in the opposite way']
+          ] },
+        { id: 'av5', title: '慎重に言うことば', titleT: 'Words for careful claims', icon: '🤔', kind: 'vocab',
+          words: [
+            ['arguably', '〜と言ってもよい', 3, '🗣️', 'used to say something can be argued, though not everyone agrees'], ['tend', '〜しがちだ', 3, '📐', 'to usually do or be something'],
+            ['imply', 'それとなく示す', 3, '💭', 'to show that something may be true, without saying it directly'], ['presumably', 'おそらく', 2, '🧐', 'used to say what you think is probably true'],
+            ['potential', '可能性のある', 3, '🌱', 'possible in the future but not yet real'], ['somewhat', 'いくぶん', 2, '🤏', 'to some degree; a little'],
+            ['uncertain', '不確かな', 3, '🌫️', 'not known or not sure'], ['generally', '一般に', 3, '🌐', 'in most cases'],
+            ['to some extent', 'ある程度', 3, '🎚️', 'partly, but not fully'], ['likelihood', '見込み', 2, '🎲', 'how probable it is that something will happen']
+          ] }
+      ] },
+      { id: 'c1r', title: '長文読解（経済の記事）', titleT: 'Long reading: economics articles', credits: 3, cat: 'req', hard: true, goals: [['Find the main argument of a long article', ['lr1', 'lr2', 'lr3', 'lr4', 'lr5'], ['c']], ['Know the key words of the articles', ['lr1', 'lr2', 'lr3', 'lr4', 'lr5'], ['w']]], units: [
+        { id: 'lr1', title: '物価が上がるとき', titleT: 'When prices rise', icon: '🛒', kind: 'read',
+          text: 'When people talk about inflation, they usually mean that the general level of prices keeps going up. A cup of coffee that cost $3 last year now costs $3.30. That may sound small, but if your salary stays the same, you can buy less with every paycheck. Economists often point to two kinds of causes. In one, demand grows faster than supply: many people want to buy, and businesses cannot produce enough, so prices rise. In the other, costs rise: energy or materials become expensive, and companies pass those costs on to customers. Central banks try to keep inflation low and steady, often around 2% a year. Their main tool is the interest rate. When rates go up, borrowing becomes more expensive, people and companies spend less, and price growth tends to slow. The trade-off is that higher rates can also slow the economy and cost jobs. That is why every rate decision is a careful balance.',
+          src: 'Original text written for Towana Academy (AI-assisted). It explains general economics ideas; the prices are examples.',
+          gloss: [['steady', '安定した', 3, 'not changing much'], ['paycheck', '給料', 2, 'the money you get from your job each pay period'], ['borrowing', '借り入れ', 3, 'taking money that you must pay back later'], ['supply', '供給', 3, 'how much is available to buy'], ['careful', '慎重な', 3, 'thinking before you act to avoid mistakes'], ['trade-off', 'トレードオフ', 3, 'a balance where getting one thing means losing another']],
+          qs: [
+            { q: 'What is the main point of the article?', a: 'Inflation has different causes, and fighting it with interest rates has costs.', bad: ['Coffee is becoming too expensive in the US.', 'Central banks want prices to fall every year.', 'Higher interest rates always create jobs.'], star: 3 },
+            { q: 'Why can a small price rise hurt people?', a: 'If salaries stay the same, people can buy less.', bad: ['Because coffee is a need, not a want.', 'Because banks close when prices rise.', 'Because supply always falls first.'], star: 3 },
+            { q: 'What is the "trade-off" of higher interest rates?', a: 'They can slow prices but also slow the economy.', bad: ['They make borrowing cheaper.', 'They raise salaries for everyone.', 'They stop all spending.'], star: 3 }
+          ] },
+        { id: 'lr2', title: '複利の力', titleT: 'The quiet power of compounding', icon: '🌱', kind: 'read',
+          text: 'Imagine two friends. Jin starts saving $200 a month at 25 and stops at 35. Ava starts at 35 and saves $200 a month until 65. Jin saves for ten years; Ava saves for thirty. Who has more at 65? If both earn the same yearly return, say 6%, Jin can end up with more, even though he put in far less money. The reason is compounding: returns earn their own returns, and time makes the effect grow faster each year. This example is simplified. Real returns go up and down, and nobody can promise 6% a year. Fees and taxes also reduce growth. Still, the lesson is widely accepted: starting early matters more than starting big. For many young workers, the hardest part is not choosing an investment. It is building a habit of saving a little, every month, before spending the rest.',
+          src: 'Original text written for Towana Academy (AI-assisted). The numbers are a simplified example, not financial advice.',
+          gloss: [['compounding', '複利', 3, 'when returns earn more returns over time'], ['promise', '約束する', 3, 'to say that something will surely happen'], ['simplified', '単純化した', 2, 'made easier to understand by leaving out details'], ['fees', '手数料', 2, 'money you pay for a service'], ['habit', '習慣', 3, 'something you do often and regularly']],
+          qs: [
+            { q: 'What is the main lesson of the article?', a: 'Starting to save early can matter more than saving a lot later.', bad: ['Everyone should invest $200 a month.', 'A 6% return is guaranteed.', 'Fees and taxes do not matter.'], star: 3 },
+            { q: 'Why might Jin have more money at 65?', a: 'His money had more time to compound.', bad: ['He saved more money in total.', 'He chose a better bank.', 'Ava stopped saving early.'], star: 3 },
+            { q: 'Which statement would the writer agree with?', a: 'The example is simplified, and real returns change.', bad: ['Returns are the same every year.', 'Saving is easy for young workers.', 'Choosing an investment is the hardest part.'], star: 2 }
+          ] },
+        { id: 'lr3', title: '在宅勤務と都市', titleT: 'Remote work and the city', icon: '🏙️', kind: 'read',
+          text: 'Since 2020, many office workers have spent part of the week working from home. This change has had effects far beyond the office. Downtown lunch spots that depended on office workers saw fewer customers on Mondays and Fridays, while cafes in residential areas got busier. Some companies reduced their office space to save money. Others redesigned their offices for meetings and teamwork rather than quiet desk work. For workers, the benefits are clear: less commuting time and more flexibility. But there are costs too. Some people feel lonely, and new employees may find it harder to learn by watching experienced colleagues. Most experts now expect a mix, often called hybrid work, to last. The open question is not whether offices will exist, but what they are for.',
+          src: 'Original text written for Towana Academy (AI-assisted). It describes widely reported trends in general terms.',
+          gloss: [['residential', '住宅の', 2, 'with many homes, not many offices or shops'], ['redesigned', '作り直した', 2, 'planned or made again in a new way'], ['experienced', '経験のある', 3, 'having done something many times'], ['flexibility', '柔軟性', 3, 'the ability to change easily'], ['depended', '頼っていた', 2, 'needed something in order to work or live']],
+          qs: [
+            { q: 'What is the writer’s main question at the end?', a: 'What offices will be used for in the future', bad: ['Whether offices will disappear', 'How much lunch costs downtown', 'Why people like cafes'], star: 3 },
+            { q: 'Which is a cost of remote work in the article?', a: 'New employees may learn less from colleagues.', bad: ['Workers spend more time commuting.', 'Cafes near homes get fewer customers.', 'Companies need more office space.'], star: 3 },
+            { q: 'Why did downtown lunch spots see fewer customers?', a: 'Fewer office workers came downtown on some days.', bad: ['Prices downtown went up.', 'They closed on Mondays and Fridays.', 'People stopped eating lunch.'], star: 2 }
+          ] },
+        { id: 'lr4', title: '都市の家はなぜ高い', titleT: 'Why city homes cost so much', icon: '🏠', kind: 'read',
+          text: 'Why do homes in big cities cost so much? The simple answer is supply and demand, but the details matter. Jobs, schools and hospitals gather in large cities, so many people want to live there. Building new homes, however, is slow. Land near the center is limited, rules often decide how tall buildings can be, and construction takes years. When demand grows quickly and supply grows slowly, prices climb. Low interest rates can push prices even higher, because buyers can borrow more for the same monthly payment. Rising prices then attract investors, who buy homes hoping prices will keep going up. Governments try different tools: building public housing, changing zoning rules, or taxing people who own many homes. Each tool has its problems. Building more takes time, and some taxes may simply be passed on to renters. Many economists agree on one point, though: in the long run, cities that build more homes tend to see slower price growth.',
+          src: 'Original text written for Towana Academy (AI-assisted). It explains general economics ideas, not any one city.',
+          gloss: [['gather', '集まる', 3, 'to come together in one place'], ['limited', '限られた', 3, 'not much; only a small amount'], ['construction', '建設', 3, 'the work of building something'], ['attract', '引きつける', 3, 'to make someone want to come or take part'], ['zoning', '用途地域の決まり', 2, 'rules that say what can be built in each part of a city'], ['renters', '借りて住む人', 2, 'people who pay money to live in a home they do not own']],
+          qs: [
+            { q: 'What is the writer’s main argument?', a: 'City home prices rise when demand grows faster than supply, and there is no easy fix.', bad: ['Low interest rates are the only cause of high prices.', 'Governments should stop building public housing.', 'Investors make cities cheaper to live in.'], star: 3 },
+            { q: 'Why can low interest rates push prices higher?', a: 'Buyers can borrow more for the same monthly payment.', bad: ['Builders can work faster.', 'Investors leave the market.', 'Land near the center grows.'], star: 3 },
+            { q: 'What do many economists agree on?', a: 'Cities that build more homes tend to see slower price growth.', bad: ['Taxes always lower rents.', 'Public housing raises prices.', 'Prices never fall in big cities.'], star: 3 }
+          ] },
+        { id: 'lr5', title: 'お金のまちがいと心', titleT: 'Why we make money mistakes', icon: '🧠', kind: 'read',
+          text: 'Traditional economics often assumed that people make rational choices with money. Behavioral economics asks what people actually do, and the answer is often surprising. Take loss aversion: for many people, losing $100 feels about twice as bad as winning $100 feels good. This is one reason investors hold falling stocks too long; selling would make the loss feel real. Another idea is mental accounting. People treat money differently depending on where it came from. A tax refund may be spent on a trip, while the same amount from a salary would be saved. Default options matter too. When companies automatically enroll workers in a retirement plan, far more people save, even though they could easily opt out. None of this means people are foolish. It means our minds use shortcuts, and good rules can work with those shortcuts instead of against them.',
+          src: 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in behavioral economics. The numbers are rough averages from research.',
+          gloss: [['rational', '合理的な', 3, 'based on clear thinking, not feelings'], ['aversion', '強く嫌うこと', 2, 'a strong feeling of not wanting something'], ['refund', '払い戻し', 2, 'money that is paid back to you'], ['enroll', '加入させる', 2, 'to put someone’s name on a list to join something'], ['opt out', '抜ける', 3, 'to choose not to take part'], ['shortcuts', '近道', 3, 'quick ways of doing something, which are not always the best']],
+          qs: [
+            { q: 'What does the writer mainly want us to understand?', a: 'People use mental shortcuts with money, and good rules can work with them.', bad: ['People are foolish with money.', 'Traditional economics was always right.', 'Tax refunds should always be saved.'], star: 3 },
+            { q: 'What does loss aversion mean?', a: 'A loss feels stronger than a gain of the same size.', bad: ['People avoid spending money on trips.', 'Investors sell falling stocks quickly.', 'People prefer cash to stocks.'], star: 3 },
+            { q: 'Why do more people save when they are enrolled automatically?', a: 'Most people keep the default option.', bad: ['They are not allowed to opt out.', 'The company pays all their savings.', 'Their salaries go up.'], star: 3 }
+          ] }
+      ] },
+      { id: 'c1g', title: '語根 III', titleT: 'Roots III', credits: 3, cat: 'maj', goals: [['Know the endings of academic words (-logy, -ism, -cracy)', ['rt5']], ['Know Greek roots used in science', ['rt6']], ['Know Latin roots used in law and money', ['rt7']], ['Take long academic words apart', ['rt8']]], units: [
+        { id: 'rt5', title: '学問の部品', titleT: 'Endings of academic words', icon: '🎓', kind: 'roots',
+          list: [
+            ['-sophy', '〜の知恵', 'philosophy', 2, 'wisdom'], ['-ism', '〜主義', 'capitalism', 3, 'a belief or system'], ['-ist', '〜する人・〜主義者', 'economist', 3, 'a person who does or believes'],
+            ['-cracy', '〜による政治', 'democracy', 3, 'rule by'], ['-graphy', '〜を書いたもの', 'biography', 2, 'writing about'], ['-meter', '〜を測るもの', 'thermometer', 2, 'a tool that measures'],
+            ['-phobia', '〜への恐れ', 'claustrophobia', 1, 'a strong fear of'], ['-scope', '〜を見る道具', 'microscope', 2, 'a tool for looking'], ['-ics', '〜学（技術）', 'economics', 3, 'the science or skill of'], ['-nomy', '〜の法則・管理', 'astronomy', 2, 'the laws or management of']
+          ] },
+        { id: 'rt6', title: '科学のギリシャ語', titleT: 'Greek roots in science', icon: '🔬', kind: 'roots',
+          list: [
+            ['geo', '大地', 'geology', 3, 'earth'], ['path', '感情・病気', 'empathy', 2, 'feeling, disease'], ['gen', '生まれ', 'genetics', 3, 'birth, kind'],
+            ['therm', '熱', 'thermal', 2, 'heat'], ['hydr', '水', 'hydrogen', 2, 'water'], ['astr', '星', 'astronaut', 2, 'star'],
+            ['crypt', '隠れた', 'cryptocurrency', 3, 'hidden'], ['morph', '形', 'metamorphosis', 1, 'shape'], ['poly', '多くの', 'polygon', 2, 'many'], ['dynam', '力', 'dynamic', 2, 'power']
+          ] },
+        { id: 'rt7', title: '法律とお金のラテン語', titleT: 'Latin roots in law and money', icon: '⚖️', kind: 'roots',
+          list: [
+            ['jud / jur', '裁く・法', 'jury', 3, 'judge, law'], ['leg', '法律', 'legal', 3, 'law'], ['fid', '信じる', 'confidence', 3, 'trust'],
+            ['just', '正しい', 'justice', 2, 'right, fair'], ['merc', '取引', 'commerce', 2, 'trade'], ['pend / pens', 'つるす・払う', 'pension', 2, 'hang, pay'],
+            ['sum', '最高・全体', 'summary', 2, 'highest, total'], ['nom', '名前', 'nominal', 2, 'name'], ['cens', '評価する', 'census', 1, 'assess, count'], ['deb', '借りがある', 'debit', 2, 'owe']
+          ] },
+        { id: 'rt8', title: '長い学術語を分解', titleT: 'Taking long academic words apart', icon: '🧩', kind: 'build',
+          list: [
+            ['chronological', ['chrono', 'log', 'ical'], '時間＋言葉・理＋の', '年代順の', 3, 'time + word, reason + related to', 'arranged in the order things happened'],
+            ['autobiography', ['auto', 'bio', 'graphy'], '自分＋生命＋書いたもの', '自伝', 3, 'self + life + writing', 'a book a person writes about their own life'],
+            ['jurisdiction', ['juris', 'dict', 'ion'], '法＋言う＋こと', '管轄', 2, 'law + say + act', 'the official power to make legal decisions'],
+            ['fiduciary', ['fid', 'uciary'], '信じる＋に関する', '受託者の', 2, 'trust + related to', 'holding money for someone who trusts you'],
+            ['hydroelectric', ['hydro', 'electr', 'ic'], '水＋電気＋の', '水力発電の', 2, 'water + electricity + related to', 'making electricity from moving water'],
+            ['legislation', ['legis', 'lat', 'ion'], '法律＋運ぶ＋こと', '法律・立法', 3, 'law + carry + act', 'laws made by a government'],
+            ['geothermal', ['geo', 'therm', 'al'], '大地＋熱＋の', '地熱の', 2, 'earth + heat + related to', 'using the heat inside the earth'],
+            ['psychotherapy', ['psycho', 'therapy'], '心＋手当て', '心理療法', 2, 'mind + care', 'treating problems of the mind by talking'],
+            ['democratic', ['demo', 'crat', 'ic'], '人びと＋支配＋の', '民主的な', 3, 'people + rule + related to', 'based on the idea that people choose their leaders'],
+            ['confidential', ['con', 'fid', 'ential'], 'ともに＋信じる＋の', '機密の', 3, 'with + trust + related to', 'meant to be kept secret']
+          ] }
+      ] },
+      { id: 'm1', title: '証券レポート講読', titleT: 'Reading broker reports', credits: 3, cat: 'maj', soon: true },
+      { id: 'm2', title: 'IR・決算説明会の英語', titleT: 'English for IR and earnings calls', credits: 3, cat: 'maj', hard: true, soon: true },
+      { id: 'm3', title: '金融英語演習', titleT: 'Financial English practice', credits: 3, cat: 'maj', soon: true },
+      { id: 'm4', title: 'ゼミ I', titleT: 'Seminar I', credits: 3, cat: 'req', soon: true },
+      { id: 'm5', stage: 2, title: '教養：いろいろな地域の英語（イギリス・オーストラリア・アメリカの地方）', titleT: 'General studies: Englishes around the world (UK, Australia, US regions)', credits: 3, cat: 'gen', area: 'culture', soon: true },
+      { id: 'm6', stage: 2, title: '教養：心理学の英語', titleT: 'Gen ed: psychology in English', credits: 3, cat: 'gen', area: 'science', soon: true },
+      { id: 'tut', title: 'AI チュートリアル（毎週の作文と話し合い）', titleT: 'AI tutorial (weekly essay and talk)', credits: 3, cat: 'maj', hard: true, soon: true }
+    ] },
+    { id: 'S8', title: '4年 春学期', titleT: 'Senior · Spring', cefr: 'C1', extra: true, track: '専門', life: '専門家として英語を使える', lifeT: 'use English as a professional', can: '英語で調べ、まとめ、発表できる（卒業研究）', canT: 'research, summarize and present in English (graduation project)', subjects: [
       // Minor（副専攻）：「English for ___」。学士の卒業単位のうち少し（6単位）を必須に（2026-12-03 ひびき）
       { id: 'mnb', title: '副専攻：ビジネスの英語', titleT: 'Minor: English for Business', credits: 3, cat: 'min', goals: [['Write clear work emails', ['eb1'], ['c']], ['Run and follow a short meeting', ['eb2'], ['c']], ['Know business words', ['eb1', 'eb2', 'eb3'], ['w']]], units: [
         { id: 'eb1', title: '仕事のメール', titleT: 'Work emails that get answers', icon: '📧', kind: 'read',
@@ -3230,132 +3366,6 @@
             { q: 'What is the simple test in the text?', a: 'If an English speaker would never say it, rewrite it.', bad: ['If it is short, it is correct.', 'If it has an apology, it is polite.', 'If it is literal, it is natural.'], star: 2 }
           ] }
       ] },
-      { id: 'eth', stage: 2, code: 'GEN 453', title: 'バラエティ：倫理と大きな問い', titleT: 'Variety: Ethics and big questions', credits: 3, cat: 'gen', area: 'society', variety: true, goals: [['Use the words of moral arguments', ['et1']], ['Explain a classic thought experiment', ['et2']], ['Discuss fairness with reasons on both sides', ['et3']], ['Argue about AI and decisions about people', ['et4']]], units: [
-        { id: 'et1', title: '倫理のことば', titleT: 'Words of ethics', icon: '⚖️', kind: 'vocab',
-          words: [
-            ['ethics', '倫理', 3, '🧭', 'ideas about what is right and wrong'], ['moral', '道徳的な', 3, '😇', 'about what is right and wrong in behavior'],
-            ['dilemma', 'ジレンマ', 3, '🔀', 'a hard choice between two options that both have problems'], ['fairness', '公正さ', 3, '🤝', 'treating people equally and reasonably'],
-            ['duty', '義務', 3, '📌', 'something you must do because it is right or required'], ['rights', '権利', 3, '🗽', 'things every person should be allowed to have or do'],
-            ['harm', '害', 3, '🩹', 'damage or injury'], ['justify', '正当化する', 3, '🧾', 'to give good reasons for something'],
-            ['principle', '原則', 3, '🏛️', 'a basic rule or belief that guides how you act'], ['outcome', '結果', 3, '🎯', 'the result of an action or event']
-          ],
-          sentences: [
-            { s: 'It is a real moral dilemma.', m: 'それは本当に道徳的なジレンマだ。', blank: 'dilemma', opts: ['dilemma', 'diploma', 'dialogue', 'distance'], star: 3 },
-            { s: 'How can you justify that decision?', m: 'その決定をどう正当化できるの？', blank: 'justify', opts: ['justify', 'satisfy', 'simplify', 'qualify'], star: 3 },
-            { s: 'Honesty is an important principle for me.', m: '正直さは私にとって大切な原則だ。', blank: 'principle', opts: ['principle', 'principal', 'practice', 'privilege'], star: 2 }
-          ] },
-        { id: 'et2', title: 'トロッコ問題', titleT: 'The trolley problem', icon: '🚃', kind: 'read',
-          text: 'The trolley problem is a famous thought experiment in ethics. A runaway trolley is heading toward five people on the track. You are standing next to a lever. If you pull it, the trolley will switch to a side track, where it will hit one person instead of five. Should you pull the lever? Many people say yes: saving five lives is better than saving one. This view looks at outcomes. Now change the story. You are on a bridge above the track, next to a large stranger. The only way to stop the trolley is to push him onto the track. The numbers are the same, five against one, but most people say no. Why the difference? One answer is that there is a moral line between letting harm happen and using a person as a tool. Philosophers still argue about where that line is, and the question matters today for self-driving cars.',
-          gloss: [
-            ['thought experiment', '思考実験', 3, 'an imagined situation used to test an idea'], ['runaway', '暴走する', 2, 'moving and out of control'],
-            ['track', '線路', 2, 'the metal rails that a train runs on'], ['lever', 'レバー', 2, 'a handle you pull or push to control a machine'],
-            ['stranger', '見知らぬ人', 2, 'a person you do not know'], ['tool', '道具', 2, 'something you use to do a job'],
-            ['philosophers', '哲学者', 3, 'people who study deep questions about life, truth and right and wrong'], ['self-driving', '自動運転の', 3, 'able to drive without a human driver']
-          ],
-          qs: [
-            { q: 'In the first story, why do many people pull the lever?', a: 'Saving five lives is better than saving one.', bad: ['They want to stop the trolley completely.', 'They know the one person.', 'The lever is easy to reach.'], star: 3 },
-            { q: 'What changes in the bridge story?', a: 'You must push a person to stop the trolley.', bad: ['There are more people on the track.', 'The trolley is slower.', 'There is no side track and no bridge.'], star: 3 },
-            { q: 'What possible moral line does the text describe?', a: 'Between letting harm happen and using a person as a tool.', bad: ['Between trains and cars.', 'Between strangers and friends.', 'Between five and six people.'], star: 3 },
-            { q: 'Why does the question matter today?', a: 'Self-driving cars may face similar choices.', bad: ['Trolleys are common again.', 'Bridges are getting higher.', 'Philosophers have finally agreed.'], star: 2 }
-          ] },
-        { id: 'et3', title: '公平な給料とは', titleT: 'What is a fair wage?', icon: '💵', kind: 'read',
-          text: 'Two people do the same job in the same company. One works faster and makes fewer mistakes. Should they be paid the same? There are good arguments on both sides. Supporters of equal pay say that the same job should have the same price, and that judging "speed" can be unfair, because some tasks are easier than others and managers may have favorites. Supporters of pay for performance say that rewarding better work is fair, and that it encourages everyone to improve. Many companies try to combine the two ideas: a base salary that is the same for the same role, plus a bonus based on clear, measurable goals. Whatever you think, notice how the word "fair" can support both answers. In a good discussion, you first agree on what "fair" means, and only then argue about the answer.',
-          gloss: [
-            ['arguments', '論拠', 3, 'reasons given to show that something is true or right'], ['judging', '評価すること', 2, 'forming an opinion about how good something is'],
-            ['favorites', 'お気に入り', 2, 'people who are liked more than others'], ['performance', '成果', 3, 'how well someone does their work'],
-            ['rewarding', '報いること', 2, 'giving something good in return for good work'], ['encourages', '促す', 2, 'makes someone more likely to do something'],
-            ['base salary', '基本給', 3, 'the fixed pay before any extra money'], ['measurable', '測ることができる', 2, 'able to be counted or measured']
-          ],
-          qs: [
-            { q: 'What is one argument for equal pay?', a: 'Judging speed can be unfair.', bad: ['Faster workers deserve more.', 'Bonuses encourage everyone.', 'Managers never have favorites.'], star: 3 },
-            { q: 'What is one argument for pay for performance?', a: 'It encourages everyone to improve.', bad: ['The same job should have the same price.', 'Some tasks are easier than others.', 'It removes the need for goals.'], star: 3 },
-            { q: 'How do many companies combine the two ideas?', a: 'The same base salary plus a bonus for clear goals.', bad: ['No salary, only bonuses.', 'Higher pay for older workers only.', 'Random bonuses for everyone.'], star: 2 },
-            { q: 'What does the text say a good discussion should do first?', a: 'Agree on what "fair" means.', bad: ['Decide who is right.', 'Ask a manager.', 'Avoid the word "fair".'], star: 2 }
-          ] },
-        { id: 'et4', title: 'AI に人を判断させるべきか', titleT: 'Should AI decide about people?', icon: '🤖', kind: 'read',
-          text: 'Banks, employers and even courts have started to use computer programs to help decide who gets a loan, a job interview or an early release. Supporters argue that algorithms can be more consistent than humans, who get tired, hungry or influenced by first impressions. Critics answer that an algorithm learns from past data, and past data can contain old unfairness. If a company hired mostly one type of person in the past, a program trained on those records may continue the pattern. There is also the question of accountability: if a program rejects you, who explains why, and who can you appeal to? Many experts suggest a middle path. Programs may help, but a human should make the final decision, the reasons should be explained in plain words, and the results should be checked regularly for unfair patterns.',
-          gloss: [
-            ['employers', '雇用主', 2, 'people or companies that pay others to work'], ['release', '釈放', 2, 'letting someone go free'],
-            ['algorithms', 'アルゴリズム', 3, 'sets of steps a computer follows to solve a problem'], ['consistent', '一貫した', 3, 'always behaving in the same way'],
-            ['impressions', '印象', 2, 'feelings or opinions about someone from the first meeting'], ['courts', '裁判所', 2, 'places where legal cases are decided'],
-            ['accountability', '説明責任', 3, 'being responsible for decisions and able to explain them'], ['appeal', '異議を申し立てる', 2, 'to ask for a decision to be changed']
-          ],
-          qs: [
-            { q: 'Why do supporters like algorithms?', a: 'They can be more consistent than tired or hungry humans.', bad: ['They never use data.', 'They are always kind.', 'They give everyone a loan.'], star: 3 },
-            { q: 'What is the critics’ main worry?', a: 'Programs can repeat unfairness in past data.', bad: ['Programs are too slow.', 'Programs cost too much.', 'Programs cannot read.'], star: 3 },
-            { q: 'What is the problem of accountability?', a: 'It may be unclear who explains a decision and handles appeals.', bad: ['Programs refuse to work at night.', 'Humans make too many decisions.', 'Courts do not use computers.'], star: 2 },
-            { q: 'Which is part of the "middle path"?', a: 'A human makes the final decision.', bad: ['Programs decide everything alone.', 'Stop using data completely.', 'Keep the reasons secret.'], star: 2 }
-          ] }
-      ] },
-      { id: 'art', stage: 2, code: 'GEN 454', title: 'バラエティ：アートとデザイン', titleT: 'Variety: Art and design', credits: 3, cat: 'gen', area: 'arts', variety: true, goals: [['Describe art with the right words', ['ar1']], ['Look at a painting slowly and talk about it', ['ar2']], ['Explain what makes everyday design good', ['ar3']], ['Read about an artist’s life and work', ['ar4']]], units: [
-        { id: 'ar1', title: 'アートのことば', titleT: 'Words of art', icon: '🎨', kind: 'vocab',
-          words: [
-            ['curator', '学芸員', 2, '🧑‍💼', 'a person who chooses and looks after the art in a museum'], ['gallery', '画廊・展示室', 3, '🏛️', 'a room or building where art is shown'],
-            ['sculpture', '彫刻', 3, '🗿', 'art made by shaping stone, wood or metal'], ['portrait', '肖像画', 3, '🧑‍🎨', 'a painting or photo of a person'],
-            ['landscape', '風景画', 3, '🏞️', 'a picture of the countryside or nature'], ['abstract', '抽象的な', 3, '🔷', 'showing shapes and colors, not real things'],
-            ['composition', '構図', 2, '📐', 'the way the parts of a picture are arranged'], ['contrast', '対比・コントラスト', 3, '🌗', 'a clear difference, such as light against dark'],
-            ['masterpiece', '傑作', 3, '🏆', 'a very great work of art'], ['sketch', 'スケッチ', 3, '✏️', 'a quick, simple drawing']
-          ],
-          sentences: [
-            { s: 'The museum has a famous portrait of the queen.', m: 'その美術館には有名な女王の肖像画がある。', blank: 'portrait', opts: ['portrait', 'landscape', 'sculpture', 'sketch'], star: 3 },
-            { s: 'I like the strong contrast between light and dark.', m: '明暗の強い対比が好きだ。', blank: 'contrast', opts: ['contrast', 'contract', 'context', 'contest'], star: 3 },
-            { s: 'Abstract art does not show real objects.', m: '抽象芸術は実際の物を描かない。', blank: 'Abstract', opts: ['Abstract', 'Absent', 'Absolute', 'Abroad'], star: 2 }
-          ] },
-        { id: 'ar2', title: '絵をゆっくり見る', titleT: 'Looking at a painting slowly', icon: '🖼️', kind: 'read',
-          text: 'Studies of museum visitors have found that many people look at a painting for only a few seconds before moving on. Some museums now invite visitors to try "slow looking": choosing one work and spending ten minutes with it. A simple method has three steps. First, describe only what you see, without judging: colors, shapes, people, light. Second, ask questions: Where is the light coming from? What is happening just outside the frame? Why did the artist place this figure in the corner? Third, think about feeling: What mood does the picture create, and how? This method is also excellent language practice. You need precise words for colors and positions, and you need to give reasons. Try describing a painting out loud in English, and you will discover how much you see when you are forced to name it.',
-          gloss: [
-            ['seconds', '秒', 2, 'very short units of time; 60 make a minute'], ['invite', '誘う', 2, 'to ask someone to do something'],
-            ['spending', '（時間を）過ごすこと', 2, 'using time for something'], ['frame', '額縁・枠', 2, 'the border around a picture'],
-            ['figure', '人物（像）', 2, 'the shape of a person in a picture'], ['mood', '雰囲気', 3, 'the feeling that something creates'],
-            ['precise', '正確な', 3, 'exact and clear'], ['discover', '気づく・発見する', 2, 'to find out something new']
-          ],
-          qs: [
-            { q: 'What is "slow looking"?', a: 'Spending about ten minutes with one work.', bad: ['Walking slowly through the whole museum.', 'Looking only at famous paintings.', 'Reading every label first.'], star: 3 },
-            { q: 'What should you do in the first step?', a: 'Describe what you see without judging.', bad: ['Decide if the painting is good.', 'Read about the artist.', 'Take a photo.'], star: 3 },
-            { q: 'Which is a question from the second step?', a: 'Where is the light coming from?', bad: ['How much is the painting worth?', 'Is the museum open late?', 'Who bought it?'], star: 2 },
-            { q: 'Why is this good language practice?', a: 'You need precise words and reasons.', bad: ['You can stay silent.', 'You only use simple words.', 'You read a lot of history.'], star: 2 }
-          ] },
-        { id: 'ar3', title: 'よいデザインは目立たない', titleT: 'Good design goes unnoticed', icon: '🚪', kind: 'read',
-          text: 'Have you ever pulled a door that should be pushed? If so, it was probably not your fault. Designers say that a good object tells you how to use it. A flat metal plate on a door says "push", while a handle says "pull". When a door has a handle but must be pushed, people get confused, and a sign saying PUSH is a sign of poor design. The same idea applies to many things: a light switch that sits right next to the light it controls, a phone app whose most important button is the biggest, a kettle whose shape keeps your hand away from the steam. Good design often goes unnoticed, because everything simply works. We only notice design when it fails. Next time you feel stupid using an object, ask yourself whether the object, not you, is to blame.',
-          gloss: [
-            ['fault', '責任・落ち度', 2, 'responsibility for a mistake'], ['designers', 'デザイナー', 2, 'people who plan how things look and work'],
-            ['plate', '板', 2, 'a flat, thin piece of metal or glass'], ['handle', '取っ手', 3, 'the part of an object you hold'],
-            ['confused', '混乱した', 2, 'not able to understand or decide'], ['kettle', 'やかん', 2, 'a pot used to boil water'],
-            ['steam', '湯気', 2, 'the hot gas that comes from boiling water'], ['unnoticed', '気づかれない', 2, 'not seen or noticed']
-          ],
-          qs: [
-            { q: 'What does a flat metal plate on a door tell you?', a: 'Push.', bad: ['Pull.', 'Knock.', 'Lock.'], star: 3 },
-            { q: 'Why is a PUSH sign often "a sign of poor design"?', a: 'A good door would show how to use it without a sign.', bad: ['Signs are too expensive.', 'Nobody can read signs.', 'Doors should always be pulled.'], star: 3 },
-            { q: 'Why does good design often go unnoticed?', a: 'Everything simply works.', bad: ['It is always hidden.', 'It is very ugly.', 'People never use it.'], star: 2 },
-            { q: 'What does the writer suggest when you feel stupid using an object?', a: 'Ask whether the object is to blame.', bad: ['Read the manual twice.', 'Buy a new one.', 'Ask a designer for help.'], star: 2 }
-          ] },
-        { id: 'ar4', title: 'ゴッホの手紙', titleT: 'Van Gogh’s letters', icon: '🌻', kind: 'read',
-          text: 'Vincent van Gogh is one of the most famous painters in history, but during his life he was almost unknown, and he sold very little of his work. Much of what we know about him comes from letters. He wrote hundreds of them, most to his younger brother Theo, an art dealer who supported him with money for years. In the letters, Vincent describes the paintings he is working on, sometimes with small sketches, and explains why he chose certain colors. He writes about books, about other painters, and about his hopes and struggles. The letters show a man who worked extremely hard and thought deeply about his art. After both brothers died, Theo’s widow, Jo, collected the letters and the paintings and worked to make Vincent known. Without her, the world might never have heard of him.',
-          gloss: [
-            ['unknown', '無名の', 2, 'not known by many people'], ['dealer', '画商・販売人', 2, 'a person who buys and sells things'],
-            ['supported', '支えた', 2, 'helped someone, often with money'], ['certain', 'ある・特定の', 2, 'particular; specific'],
-            ['struggles', '苦闘', 2, 'difficult efforts over a long time'], ['extremely', 'きわめて', 2, 'very; to a very great degree'],
-            ['widow', '未亡人', 2, 'a woman whose husband has died'], ['collected', '集めた', 2, 'brought things together in one place']
-          ],
-          qs: [
-            { q: 'Was Van Gogh famous during his life?', a: 'No, he was almost unknown.', bad: ['Yes, he was very rich.', 'Yes, in every country.', 'Only as a writer.'], star: 3 },
-            { q: 'Who received most of his letters?', a: 'His younger brother Theo.', bad: ['His teacher.', 'Other painters.', 'A museum.'], star: 3 },
-            { q: 'What do the letters often include?', a: 'Small sketches and reasons for his colors.', bad: ['Prices of his paintings.', 'Photos of his family.', 'Only short greetings.'], star: 2 },
-            { q: 'What did Jo do?', a: 'She collected his work and letters and made him known.', bad: ['She painted with him.', 'She sold his letters to a dealer.', 'She wrote his biography in his lifetime.'], star: 2 }
-          ] }
-      ] },
-      { id: 'sci3', code: 'SCI 301', stage: 3, title: '教養：自然科学（中級）', titleT: 'Gen ed: Science 301 — Big questions in science', credits: 3, cat: 'gen', area: 'science', soon: true },
-    ] },
-    { id: 'S7', title: '4年 秋学期', titleT: 'Senior · Fall', track: '専門', can: '自分の仕事の分野（金融・証券）で、英語の資料を読み書きできる', canT: 'read and write English documents in your field (finance and securities)', subjects: [
-      { id: 'm1', title: '証券レポート講読', titleT: 'Reading broker reports', credits: 3, cat: 'maj', soon: true },
-      { id: 'm2', title: 'IR・決算説明会の英語', titleT: 'English for IR and earnings calls', credits: 3, cat: 'maj', hard: true, soon: true },
-      { id: 'm3', title: '金融英語演習', titleT: 'Financial English practice', credits: 3, cat: 'maj', soon: true },
-      { id: 'm4', title: 'ゼミ I', titleT: 'Seminar I', credits: 3, cat: 'req', soon: true },
-      { id: 'm5', stage: 2, title: '教養：いろいろな地域の英語（イギリス・オーストラリア・アメリカの地方）', titleT: 'General studies: Englishes around the world (UK, Australia, US regions)', credits: 3, cat: 'gen', area: 'culture', soon: true },
-      { id: 'm6', stage: 2, title: '教養：心理学の英語', titleT: 'Gen ed: psychology in English', credits: 3, cat: 'gen', area: 'science', soon: true },
-      { id: 'tut', title: 'AI チュートリアル（毎週の作文と話し合い）', titleT: 'AI tutorial (weekly essay and talk)', credits: 3, cat: 'maj', hard: true, soon: true }
-    ] },
-    { id: 'S8', title: '4年 春学期', titleT: 'Senior · Spring', track: '専門', can: '英語で調べ、まとめ、発表できる（卒業研究）', canT: 'research, summarize and present in English (graduation project)', subjects: [
       { id: 'g1', title: '卒業研究（英文レポート）', titleT: 'Senior thesis (English report)', credits: 6, cat: 'req', hard: true, core: true, soon: true },
       { id: 'g2', title: 'ゼミ II', titleT: 'Seminar II', credits: 3, cat: 'req', soon: true },
       { id: 'g3', stage: 3, title: '教養：科学と技術の英語', titleT: 'Gen ed: science and technology in English', credits: 3, cat: 'gen', area: 'science', soon: true },
