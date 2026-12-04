@@ -67,7 +67,11 @@
   details.sm a { color:inherit; }
   table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; font-variant-numeric:tabular-nums; }
   td, th { padding:3px 4px; border-bottom:1px solid var(--border); text-align:right; } td:first-child, th:first-child { text-align:left; }
-  ul.src { padding-left:1.2em; } ul.src li { margin:4px 0; }
+  ul.src { padding-left:1.2em; }
+ ol.cond { margin:8px 0 0; padding-left:1.4em; font-size:14px; } ol.cond li { margin:10px 0; }
+ ol.cond small { display:block; font-size:13px; color:var(--muted); line-height:1.55; margin-top:2px; }
+ .tag { font-size:11px; padding:1px 7px; border-radius:999px; vertical-align:1px; white-space:nowrap; }
+ .t1 { background:var(--sage-soft); color:var(--sage); } .t2 { background:var(--wood-soft); color:var(--wood); } .t3 { background:var(--blue-soft); color:var(--blue); } ul.src li { margin:4px 0; }
 </style>
 </head>
 <body>
@@ -77,29 +81,87 @@
   <p class="lead">家は、毎日の気分と体をつくる場所。値段より先に「人にとってよいか」で見る。</p>
 
   <div class="card">
-    <h2>人にとってよい家の6つの条件</h2>
-    <div class="six">
-      <div><b>☀️ 日当たり</b><small>朝の光で体内時計がそろい、眠りと気分がよくなる。南向き・前が開けている。</small></div>
-      <div><b>🌳 歩いて緑へ</b><small>自然の中で週2時間すごす人は、健康と満足度が高い。公園・川まで歩いて10分。</small></div>
-      <div><b>🚇 通勤が短い</b><small>片道1時間の通勤は、満足度で見ると給料4割分の損。片道30分以内が目安。</small></div>
-      <div><b>🔇 静か</b><small>道路の音は眠りと心臓に効く。大通り・線路から離れた側の部屋。</small></div>
-      <div><b>🤝 人とつながる</b><small>幸せを一番長く支えるのは、よい人間関係。友だち・家族に会いやすい所。</small></div>
-      <div><b>💰 払える</b><small>住まい代は手取りの3割まで。残りで体・学び・人に使えると、暮らしが回る。</small></div>
-    </div>
+    <h2>研究でわかった「人にいい住まい」</h2>
+    <p class="body">人を長く元気にするのは、<b>人とのつながり・動くこと・光と緑・よく眠れる静けさ</b>。家と地域は、それを毎日しやすくする道具です。効き目が大きい順に並べました。</p>
+    <ol class="cond">
+      <li><b>🤝 人とつながれる</b> <span class="tag t1">地域＋自分</span><small>つながりが強い人は、生きのびる見込みが約1.5倍。友だちと会うのが月1回より少ない人は、うつの症状が約2倍。友だち・家族に30分で会える、同年代が多い、カフェ・ジム・集まりがある所。</small></li>
+      <li><b>🚇 通勤が短い</b> <span class="tag t1">地域</span><small>通勤が毎日20分のびると、仕事の満足は給料が2割へったのと同じくらい下がる。浮いた時間は、睡眠・運動・人に回せる。片道30分以内が目安。</small></li>
+      <li><b>🌳 家の近くに緑</b> <span class="tag t1">地域</span><small>家から500m の中の緑が少しふえるごとに、早く亡くなる人が約4%へる。自然の中に週2時間いる人は、健康と幸せの感じが高い。山が遠くにあるより、歩いて行ける小さな緑が効く。</small></li>
+      <li><b>☀️ 外の光と日当たり</b> <span class="tag t2">家</span><small>昼に外の光をあびる時間が1時間ふえるごとに、うつ・不眠が少し少ない（数%ずつ）。南向き・前が開けている部屋、朝に外を歩ける道。</small></li>
+      <li><b>🚶 歩ける街</b> <span class="tag t1">地域</span><small>駅・店・公園が歩ける所に住む人は、週に最大90分多く体を動かす。ソウルでは歩く習慣のある人が69%（全国は49%）。</small></li>
+      <li><b>🔇 静か</b> <span class="tag t2">家</span><small>道路の音が10dB 大きいと、心臓の病気が約8%ふえる。大通り・線路から離れた側の部屋。</small></li>
+      <li><b>🌫 きれいな空気</b> <span class="tag t2">家</span><small>PM2.5 が10ふえると、早く亡くなる人が約8%ふえる。ただ首都圏の中は年平均13〜20くらいで差が小さいので、地域より「大通りのすぐ横をさける」方が効く。</small></li>
+      <li><b>🛡 安心・🏥 病院</b> <span class="tag t1">地域</span><small>夜も歩ける安心さは、歩く・人に会うことの土台。近くの診療所は、早めに見てもらえる安心。</small></li>
+      <li><b>💰 払える</b> <span class="tag t3">自分</span><small>住まい代は手取りの3割まで。残りで体・学び・人に使えると、上のどれもが回る。</small></li>
+    </ol>
+    <p class="note">「地域」は暮らしマップで選べるもの、「家」は同じ地域の中でも建物ごとに違うので見に行って選ぶもの。</p>
     <details class="sm"><summary>根拠</summary>
       <ul class="src">
-        <li>日当たり：朝の光は体内時計を合わせ、睡眠と気分を整える（睡眠・概日リズムの研究の一般的な結論）。</li>
-        <li>緑：White ほか（2019, Scientific Reports）約2万人の調査で、自然の中に週120分以上いる人は健康・幸福感が高い。</li>
-        <li>通勤：Stutzer & Frey（2008）片道1時間の通勤をする人が同じ満足を得るには、給料が約4割多く必要。</li>
-        <li>音：WHO 環境騒音ガイドライン（2018）道路の音は昼夜平均 53dB 以下をすすめる。</li>
-        <li>人間関係：ハーバード成人発達研究（80年以上の追跡）。</li>
+        <li>つながり：Holt-Lunstad ほか（2010、PLoS Medicine、148の研究・約30万人）つながりが強い人は生きのびる見込みが1.5倍。同（2015）孤立 +29%・孤独 +26%・ひとり暮らし +32%。<a href="https://www.kdca.go.kr/" target="_blank" rel="noopener">疾病管理庁</a>（2026年4月、2025年地域社会健康調査の分析）友だちとの交流が月1回未満だとうつ症状が2.0倍。</li>
+        <li>通勤：Chatterjee ほか（2017、英国2万6千人）1日20分ふえると仕事の満足は給料19%減と同じ。Stutzer & Frey（2008）片道1時間なら給料が約4割多くないと同じ満足にならない。</li>
+        <li>緑：Rojas-Rueda ほか（2019、Lancet Planetary Health、9つの追跡研究・830万人）家から500m 以内の緑の指数（NDVI）0.1あたり死亡 −4%。White ほか（2019、Scientific Reports）自然の中に週120分。</li>
+        <li>光：Burns ほか（2021、Journal of Affective Disorders、英国バイオバンク約40万人）外の光1時間ごとに、うつのなりやすさ 2〜8%低い・不眠 3〜6%低い。</li>
+        <li>歩ける街：Sallis ほか（2016、Lancet、14都市・6,822人、歩数計で測定）。<a href="https://www.kdca.go.kr/" target="_blank" rel="noopener">疾病管理庁</a> 2025年地域社会健康調査（歩く習慣：全国49.2%、ソウル69%）。</li>
+        <li>音：WHO 欧州 環境騒音ガイドライン（2018）のための研究のまとめ。道路の音10dB ごとに心臓の病気（虚血性心疾患）1.08倍。すすめる値は昼夜平均53dB 以下。</li>
+        <li>空気：Chen & Hoek（2020、Environment International、100以上の研究）PM2.5 10µg/m³ ごとに死亡1.08倍。首都圏の値は京畿道保健環境研究院（2025年、道の平均18、市ごとに13〜20）。</li>
         <li>払える：住まい代が収入の3割をこえると「住居費の負担が重い」とされる国際的な目安。</li>
+        <li>どれも「その所に住む人はこうだった」という観察の研究で、引っ越せば必ずそうなるという意味ではありません。</li>
       </ul>
     </details>
   </div>
 
   <div class="card rel">
-    <a href="../home/value-map.html"><b>首都圏の暮らしマップ ›</b><small>66地域を、距離のわりの安さ・人の元気・自分の感じでくらべる</small></a>
+    <a href="../home/value-map.html"><b>首都圏の暮らしマップ ›</b><small>66地域を「人にいい」（汝矣島までの近さ・家のまわりの緑・つながり・病院・治安）と、安さ・財政でくらべる</small></a>
+  </div>
+
+  <div class="card">
+    <h2>💎 お金持ちは実際どこを買う？</h2>
+    <p class="body">2024年、ソウルで30億ウォン以上のアパートが売れたのは2,305件。どこで売れたかを見ると、ほぼ2つの区に集まっています。</p>
+    <div class="bars">
+      <div class="bar"><span>江南区</span><span class="t"><i style="width:100%;background:var(--wood)"></i></span><b>40%</b></div>
+      <div class="bar"><span>瑞草区</span><span class="t"><i style="width:90%;background:var(--wood)"></i></span><b>36%</b></div>
+      <div class="bar"><span>龍山区</span><span class="t"><i style="width:21%;background:var(--wood)"></i></span><b>8%</b></div>
+      <div class="bar"><span>松坡区</span><span class="t"><i style="width:15%;background:var(--wood)"></i></span><b>6%</b></div>
+      <div class="bar"><span>永登浦区</span><span class="t"><i style="width:12%;background:var(--wood)"></i></span><b>5%</b></div>
+      <div class="bar"><span>城東区</span><span class="t"><i style="width:5%;background:var(--wood)"></i></span><b>2%</b></div>
+    </div>
+    <p class="body"><b>選ぶ理由は5つ</b>：①大きな仕事の中心（江南・汝矣島・都心）に近い ②学校と塾（大峙洞など） ③漢江と大きな公園 ④新しくて大きな団地 ⑤静かさと人目の少なさ（漢南洞など）。働く人の給料の平均も、瑞草・江南・龍山・果川が上位です。</p>
+    <p class="body"><b>「人にいい」とくらべると</b>：暮らしマップの「人にいい」の上位にも瑞草と果川が入ります。お金持ちが選ぶ所は、通勤・緑・病院の条件もそろっている、ということ。ちがいは、お金持ちは<b>学校と資産の値上がり</b>を重く見ること。ひとり暮らしなら学校の重みは小さいので、同じ条件をもっと安くそろえられる所（安養・光明など。果川は条件は最高だが値段も江南なみ）が見つかります。</p>
+    <details class="sm"><summary>根拠</summary>
+      <ul class="src">
+        <li>30億以上の取引：国土交通部の実取引（2024年、取り消しを除く）を集計した報道（<a href="https://www.fnnews.com/news/202502200602260959" target="_blank" rel="noopener">ファイナンシャルニュース 2025年</a> ほか）。江南928件・瑞草833件・龍山191件・松坡142件・永登浦113件・城東50件。2026年も25億超の取引の約78%が江南・瑞草・松坡。</li>
+        <li>給料：国税庁の年末調整（2020年分）の1人あたり平均給与、瑞草7,410万・江南7,400万・龍山6,470万・果川6,100万ウォン（<a href="https://mobile.newsis.com/view/NISX20220824_0001989606" target="_blank" rel="noopener">ニューシス 2022年</a>）。</li>
+      </ul>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>🏗 「管理のいい準新築」作戦は合っている？</h2>
+    <p class="body"><b>だいたい合っている（わたしの見立てで約7割）。</b>新築は高すぎ、古すぎは修理と建て替えの話が重い。その間をねらうのは、お金と体の両方に理があります。</p>
+    <ul class="watch">
+      <li><b>値上がり</b>：2025年2月〜2026年1月の1年は、<b>築5〜10年がいちばん上がった</b>（+11.1%、築5年以下は+9.2%）。10年で見ても、上がり率のトップは新築ではなかった。「新しいほど得」とは限らない。</li>
+      <li><b>体</b>：新築は家具や壁から出るホルムアルデヒドが、入居2か月ごろにいちばん高く、約3年でほぼ消える。<b>築3年をすぎた家は空気の面でも安心</b>。</li>
+      <li><b>管理を数字で見る</b>：共同住宅管理情報システム（K-apt）で、長期修繕の積立金・管理費の中身を見る。世帯数が多い団地ほど、管理費が割安で管理もしっかりしやすい。</li>
+    </ul>
+    <p class="body"><b>まちがいになりうる所</b>：①首都圏は2026〜2028年に新築がいちばん少ないので、新築との値段の差がまた開くかも ②築15年をこえると配管・エレベーターの大きな修理が近づく ③小さい団地は管理が弱くなりやすい。<b>築5〜15年・大きめの団地・積立金がちゃんとある</b>、にしぼると外れにくい。</p>
+    <details class="sm"><summary>根拠</summary>
+      <ul class="src">
+        <li>築年数別の値上がり：韓国不動産院 年齢別売買価格指数（2025年2月〜2026年1月）。10年の比較は不動産会社ジプトスの分析（2015→2025、<a href="https://v.daum.net/v/20250624111723369" target="_blank" rel="noopener">報道</a>）：ソウル84㎡は新築の値上がり額が最大、59㎡は築21〜30年の上がり率が161%で最大。</li>
+        <li>新築の空気：国立環境科学院の新築共同住宅の調査（入居後に濃度が上がって約2か月で最高、その後へる）を引いた研究（<a href="https://koreascience.kr/article/JAKO202103551312931.pdf" target="_blank" rel="noopener">2021年</a>）。</li>
+        <li>「約7割」は上の数字からのわたしの見立てで、統計の値ではありません。</li>
+      </ul>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>🌆 龍山のこれから</h2>
+    <p class="body">龍山国際業務地区（ヨンサン・ソウルコア）は<b>2025年11月に工事が始まり</b>、道路・公園などは2028年まで、会社と住む人の入居は<b>2030年から</b>（2030〜2035年に順に完成）。まわりもあわせて約1万3千戸の家ができる計画です。</p>
+    <p class="body">暮らしマップでは、龍山は<b>汝矣島まで車6分・病院も安心</b>。弱いのは<b>家のまわりの緑（16%）と治安の等級</b>。米軍基地のあとにできる龍山公園は一部だけ開いていて、ぜんぶできると緑の点は大きく上がるはず。「これから素敵になる街」という読みは、計画の数字とも合っています。値段は新しい団地ほど先に上がるので、ここでも<b>準新築・駅から歩ける・大通りから一本入った所</b>が作戦に合います。</p>
+    <details class="sm"><summary>根拠</summary>
+      <ul class="src">
+        <li><a href="https://mediahub.seoul.go.kr/archives/2016210" target="_blank" rel="noopener">ソウル市（2025年11月）</a>：着工、2028年に敷地づくり、2030年入居目標。住宅は業務地区6千戸＋周辺7,103戸。</li>
+      </ul>
+    </details>
   </div>
 
   <div class="card take">
