@@ -31,8 +31,9 @@
   about: { motto: 'Lux et Nexus', mottoJ: '光と、つながり', mottoJT: 'Light and connection',
     vision: '言葉の光で、人と人がつながる世界。だれもが自分の力で、世界の人とつながれる未来。',
     visionT: 'A world where the light of language connects people, and anyone can reach the world on their own.',
-    mission: 'とわな大学は、ゼロから2年で B2 に届く学びを通して、英語で考え、自分で判断し、世界の人とつながって働ける学び手を育てる。',
-    missionT: 'Towana University helps learners go from zero to B2 in two years, so they can think in English, judge for themselves, and connect and work with people around the world.' },
+    // 2026-12-04 ひびき：最上位を目指すのではなく、できるだけ多くの学生が、効率よく高い学習成果を出すこと
+    mission: 'できるだけ多くの学び手が、むだなく、高い学習成果を出せるようにする。ゼロから2年で B2 に届く学びを通して、英語で考え、自分で判断し、世界の人とつながって働ける力を育てる。',
+    missionT: 'Help as many learners as possible reach strong results, efficiently: from zero to B2 in two years, able to think in English, judge for themselves, and connect and work with people around the world.' },
   degrees: [
     { id: 'aa', title: '準学士（英語）', titleT: 'Associate of Arts in English', after: 4, total: 60, req: 33, maj: 12, gen: 9, core: ['w101', 'a1r', 'b1ge', 'sp201'] },
     { id: 'ba', title: '学士（英語）', titleT: 'Bachelor of Arts in English', after: 8, total: 120, req: 60, maj: 24, gen: 18, min: 6, core: ['w101', 'a1r', 'b1ge', 'sp201', 'c2w', 'g1'], areas: ['arts', 'society', 'science', 'culture'] }
