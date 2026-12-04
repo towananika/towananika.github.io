@@ -185,7 +185,7 @@
     var w = sigWeight(q), m = MOOD[q.mood]; mt[q.mood] += w; mall += w;
     sh += '<details><summary><span class="tag ' + m[0] + '">' + m[1] + '</span><b>' + q.name + '</b><small>' + q.value + '</small><em class="w ' + (w >= 7 ? 'hi' : w < 3 ? 'lo' : '') + '">' + invFmt(w) + '</em></summary><div class="body">' +
       '<p><b>いま</b> ' + q.one + '。</p><p><b>なに？</b> ' + q.what + '</p><p><b>当たる？</b> ' + q.research + '</p>' +
-      '<p><b>重み ' + invFmt(w) + '</b>＝（' + q.parts.join('＋') + '）÷3：' + q.partsWhy + '。</p>' +
+      '<p><b>重み ' + invFmt(w) + ' / 10</b>（3つの平均。10＝はっきりそう、5＝半分、0＝ない）</p><p>' + ["数字を確かめられる？", "先を当ててきた？", "くり返し確かめられた？"].map(function (lb, i) { return lb + ' <b>' + invFmt(q.parts[i]) + '</b>：' + q.partsWhy.split('・')[i]; }).join('<br>') + '</p>' +
       '<p>根拠：' + q.src.map(function (x) { return '<a href="' + x[1] + '">' + x[0] + '</a>'; }).join('・') + '</p></div></details>';
   });
   document.getElementById("sig").innerHTML = sh;
