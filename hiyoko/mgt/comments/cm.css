@@ -35,3 +35,15 @@
 .cm-opts-h{font-size:.75rem;color:var(--muted)}
 .cm-opt{text-align:left;min-height:36px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer;overflow-wrap:anywhere}
 .cm-opt[aria-pressed="true"]{border-color:var(--hy-yellow,#FEE377);box-shadow:0 0 0 2px var(--hy-yellow,#FEE377);font-weight:700}
+/* 2026-12-04 作業だけの画面：IG/X 切りかえ・説明書リンク・待ち時間の色 */
+.cm-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
+.cm-seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px;background:var(--card)}
+.cm-seg button{min-height:36px;padding:6px 16px;border:0;border-radius:99px;background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.cm-seg button[aria-pressed="true"]{background:var(--hy-yellow,#FEE377);color:#3A2A12}
+.cm-guide{font-size:.85rem;color:var(--muted);text-decoration:none;padding:6px 4px}
+.cm-guide:hover{text-decoration:underline}
+.cm-wait{margin-left:6px;padding:1px 8px;border-radius:99px;font-size:.75rem;white-space:nowrap}
+.cm-wait.ok{background:rgba(60,170,90,.15)}
+.cm-wait.soon{background:var(--hy-yellow,#FEE377);color:#3A2A12}
+.cm-wait.late{background:var(--hy-cheek,#E8505B);color:#fff;font-weight:700}
+.cm-top .gate-btn{text-decoration:none}
