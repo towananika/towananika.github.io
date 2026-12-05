@@ -292,7 +292,7 @@ function applyLang() {
 }
 const BOOK = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/book'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/book'; } })();
 const ORDER = ['hiyoko', 'nacha', 'reel', 'yuyu', 'ret'];
-const SKIP = ['ret'];  // 予約ボードに出さないプロジェクト（RET は予約の表示が要らない）（2026-12-01 remitech指定）  // 2026-12-01 remitech指定の並び
+const SKIP = [];  // 予約ボードに出さないプロジェクト。RET は 2026-12-01 に外したが、2026-12-05 に毎週土曜の X・IG（09:00 韓国時間）で戻した（remitech指定）
 const PF = { X: 'X', IG: 'IG', IGS: 'IG ストーリー', FB: 'FB', TT: 'TikTok', YT: 'YouTube', TG: 'Telegram' };
 let tmpList = [], chans = [], groups = [], slots = {}, memos = {}, local = {}, hubOk = false, assign = false, yuyu = { months: new Set(), days: {} };
 
