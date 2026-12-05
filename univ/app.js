@@ -246,7 +246,7 @@
   }
   if (hasSynth) {
     loadVoices();
-    try { speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (!R) { if (view === 'chart') chart(); else if (!/^#(transcript|mypage|syllabus|entrance-report|register|dept)/.test(location.hash)) home(); } }); } catch (e) { /* 古いブラウザ */ }
+    try { speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (!R) { if (view === 'chart') chart(); else if (PAGE === 'learn' && !/^(transcript|mypage|syllabus|entrance-report|register|aptitude)/.test(curHash())) home(); } }); } catch (e) { /* 古いブラウザ */ }
   }
   const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* なし */ } };
 
@@ -983,15 +983,37 @@
   /* 科目の版（2026-12-05 ひびき「同じ科目でも、年度と学期によって内容は改善される」「講座の内容は毎月修正または変更される、変更されないこともある」）
      版＝月（'2027-01' → 2027年1月版）。内容を変えるのは月の区切りで、変えない月もある。誤字・バグの直しはいつでも（版は変えない）。
      内容を変えたら、その科目の sj.ed を新しい月にする（なければ ED0）。学生が申請した時の版を r.eds[科目] に残し、シラバスと成績表に出す。
-     途中で版が変わっても、取った点・単位・成績はそのまま。続きは新しい版で学ぶ */
+     途中で版が変わっても、取った点・単位・成績はそのまま。
+     学ぶ版（2026-12-05 ひびき「学生が学習する講座は受講申請した日が属する月のものである」）：受講申請した日の月の版に固定し、学期の途中で新しい版が出ても、その学生は申請した月の版のまま終える。
+     そのために、内容を変える前の版を data/ed/<科目>-<版>.js に残す：window.TW_ED[科目][版] = { units, ja: { 講: LA_JA の形 }, fmt: { 講: LA_FMT の形 } }（index.html に足す）。
+     変えてよいもの（2026-12-05 ひびき「わかった」）：学習目標（sj.goals）と合格基準（80%）は版が変わっても固定。月ごとに変えるのは例・話・データ・説明・問題の入れかえだけ。だから古い版にも goals は持たせない。
+     新しい版（sj.ed）は前もって入れておける。その月になるまでに申請した人には、前の版が出る */
   const ED0 = '2026-12';
   const edOf = sj => (sj && sj.ed) || ED0;
+  const edList = sj => [edOf(sj)].concat(Object.keys(((window.TW_ED || {})[sj.id]) || {})).filter((e, i, a) => a.indexOf(e) === i).sort();
+  const edFor = (sj, month) => { const es = edList(sj), ok = es.filter(e => e <= month); return ok.length ? ok[ok.length - 1] : es[0]; };   // その月に出ていた版
+  // 学生が申請した版が今の版とちがい、古い版のデータがあるときは、その科目の講と訳を古い版に入れかえる（目標は固定なので入れかえない。この端末のこの学生だけ）
+  function edApply(p) {
+    const r = p && S.reg && S.reg[p.id]; if (!r || !r.eds) return;
+    Object.entries(r.eds).forEach(([id, e]) => {
+      const old = ((window.TW_ED || {})[id] || {})[e]; if (!old) return;
+      Object.values(PACKS).forEach(pk => (pk.levels || []).forEach(l => (l.subjects || []).forEach(sj => {
+        if (!sj || sj.id !== id || sj._ed === e || edOf(sj) === e) return;
+        if (old.units) sj.units = old.units; sj._ed = e;
+      })));
+      if (old.ja) Object.assign(window.LA_JA = window.LA_JA || {}, old.ja);
+      if (old.fmt) Object.assign(window.LA_FMT = window.LA_FMT || {}, old.fmt);
+      Object.values(PACKS).forEach(pk => { delete pk._sj; });
+    });
+  }
   const edName = e => { const [y, m] = String(e).split('-').map(Number); return uiLang() === 'ja' ? `${y}年${m}月版` : `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${y} edition`; };
   const edTook = (p, id) => ((regOf(p) || {}).eds || {})[id];
   function edSync(p) {
     if (!p || !isUni(p)) return; const r = regOf(p); if (!r || !r.terms) return;
     r.eds = r.eds || {};
-    Object.values(r.terms).forEach(ids => (ids || []).forEach(id => { if (!r.eds[id]) { const x = infoOf(p, id); if (x) r.eds[id] = edOf(x.sj); } }));
+    const month = today().slice(0, 7); let added = false;
+    Object.values(r.terms).forEach(ids => (ids || []).forEach(id => { if (!r.eds[id]) { const x = infoOf(p, id); if (x) { r.eds[id] = edFor(x.sj, month); added = true; } } }));
+    if (added) edApply(p);
   }
   const LVS = ['A1', 'A2', 'B1', 'B1+', 'B2', 'B2+', 'C1', 'C2'];
   // 各レベルでできること（CEFR を短く。data の cando）
@@ -1633,12 +1655,12 @@
     ['mypage', ['わたし', 'Me'], '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>']];
   function paintTabs() {
     const nav = document.getElementById('tabs'); if (!nav) return;
-    const p = pack(), [k, a2] = decodeURIComponent(location.hash.slice(1)).split('/');
+    const p = pack(), [k, a2] = curHash().split('/');
     // 自分の学科のページ（学科紹介・教育課程）も学習ページの中から見るので、タブを出したまま「授業」に
     const on = !R && !document.body.classList.contains('focus') && !!p && isUni(p) && phase(p) !== 'new' && (['home', 'register', 'transcript', 'mypage', 'syllabus', 'entrance-report', 'aptitude'].includes(k) || (k === 'dept' && a2 === p.id));
     document.body.classList.toggle('tabbed', on); nav.hidden = !on; if (!on) return;
     const cur = k === 'syllabus' || k === 'dept' ? 'register' : k === 'entrance-report' ? 'transcript' : k;
-    nav.innerHTML = TABS.map(([id, l, d]) => `<a href="#${id}" data-tab="${id}" ${id === cur ? 'class="on" aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg><span>${uiLang() === 'ja' ? l[0] : l[1]}</span></a>`).join('');
+    nav.innerHTML = TABS.map(([id, l, d]) => `<a href="${urlOf(id)}" data-tab="${id}" ${id === cur ? 'class="on" aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg><span>${uiLang() === 'ja' ? l[0] : l[1]}</span></a>`).join('');
     nav.querySelectorAll('a').forEach(a => a.onclick = e => {
       e.preventDefault(); if (R) return; window.scrollTo(0, 0);
       const id = a.dataset.tab; if (id === 'home') home(); else if (id === 'register') regScreen(); else if (id === 'transcript') transcript(); else myPage();
@@ -1896,7 +1918,7 @@
         <ul class="syl-l">${us.map(u => `<li><b>${esc(nm(u))}</b>${u.src || u.lines || u.text ? `<br><span class="small">${u.src ? esc(u.src) : t(u.lines ? 'とわなアカデミーのオリジナル（AI を使って作成）。人物と出来事は架空です。' : 'とわなアカデミーのオリジナル（AI を使って作成）。')}</span>` : ''}</li>`).join('')}</ul>
         ${sj.tts ? `<p class="small">${t('授業は英語で行います。読み上げはその言語の声です。')}</p>` : ''}
         <h2 class="group">${t('版と改善')}</h2>
-        <p class="small">${t('科目の内容は、月の区切りで直したり新しくしたりします（変えない月もあります）。誤字の直しはいつでも。学んでいる途中で新しい版になっても、取った点・単位・成績はそのままで、続きは新しい版で学びます。')}</p>
+        <p class="small">${t('科目の内容は、月の区切りで直したり新しくしたりします（変えない月もあります）。誤字の直しはいつでも。')} ${t('学習目標と合格基準（80%）はどの版でも同じです。月ごとに変わるのは例・話・データ・説明・問題だけです。')} ${t('あなたが学ぶのは、受講を申請した月の版です。学期の途中で新しい版が出ても、申請した版のまま終えられます。')}</p>
       </section>`;
     document.getElementById('back').onclick = home; window.scrollTo(0, 0);
   }
@@ -3297,21 +3319,35 @@
   /* ページごとの URL（2026-12-03 ひびき「各ページにURLを指定、移動しやすく。ただ、不正防止機能はいれる」）
      #home #register #transcript #mypage #entrance-report #syllabus/<科目>。課とテストには URL を作らない（途中から入れない）。
      どの URL も、入学しているか・謹慎中でないかなど、ふだんの画面と同じ確かめを通る。課やテストのあいだの「もどる」は止める */
+  /* 3つのページを別の URL に（2026-12-05 ひびき「大学ページと学習ページ、学科ページを別に置く」「学習ページは univ/learn に」）
+     大学 /univ/（#univ）・学科 /univ/dept/#<学科>・学習 /univ/learn/#home など。学科と学習のページは boot.js が index.html を読みこむ（window.TW_PAGE）。
+     ちがうページの画面に移る時は、そのページの URL を開く。古い URL（/univ/#home・/univ/#dept/la）は新しい URL へ転送 */
+  const PAGE = window.TW_PAGE === 'learn' || window.TW_PAGE === 'dept' ? window.TW_PAGE : 'univ';
+  const BASE = new URL(PAGE === 'univ' ? './' : '../', location.href).pathname.replace(/index\.html$/, '');
+  const LEARN_K = ['home', 'register', 'transcript', 'mypage', 'syllabus', 'entrance-report', 'aptitude'];
+  const pageOf = h => { const k = String(h || '').split('/')[0]; return LEARN_K.includes(k) ? 'learn' : k === 'dept' ? 'dept' : 'univ'; };
+  const hashIn = h => pageOf(h) === 'dept' ? String(h).split('/')[1] || '' : h || '';
+  const urlOf = h => { const pg = pageOf(h), x = hashIn(h); return BASE + (pg === 'univ' ? '' : pg + '/') + (x ? '#' + x : ''); };
+  const curHash = () => { const x = decodeURIComponent(location.hash.slice(1)); return PAGE === 'dept' && x && !x.startsWith('dept/') ? 'dept/' + x : x; };
   let routing = false;
   function setHash(h) {
     queueMicrotask(paintTabs);
+    if (pageOf(h) !== PAGE) { try { (routing ? location.replace : location.assign).call(location, urlOf(h)); } catch (e) { /* なし */ } return; }
     if (routing) return;
-    const want = h ? '#' + h : '';
+    const want = hashIn(h) ? '#' + hashIn(h) : '';
     if (location.hash === want) return;
-    try { history.pushState(null, '', want || location.pathname + location.search); } catch (e) { /* なし */ }
+    try { history.pushState(null, '', location.pathname + location.search + want); } catch (e) { /* なし */ }   // <base> があるので、いつも完全なパスで
   }
   function route() {
-    const [k, arg] = decodeURIComponent(location.hash.slice(1)).split('/'), p = pack(), ok = !!p && isUni(p) && phase(p) !== 'new';
+    const [k, arg] = curHash().split('/'), p = pack(), ok = !!p && isUni(p) && phase(p) !== 'new';
+    // 古い URL の転送：大学のページの #home や #dept/la は、学習・学科のページへ
+    if (PAGE === 'univ' && k && pageOf(k) !== 'univ') return location.replace(urlOf(curHash()));
+    if (PAGE === 'univ' && !k && ok) return location.replace(urlOf('home'));   // 入学している人が /univ/ を開くと学習ページへ
     routing = true;
     try {
       if (k === 'home' && p) return home();
       if (k === 'univ') return chart();
-      if (!k && ok) return home();
+      if (!k && ok && PAGE === 'learn') return home();
       if (k === 'dept' && PACKS[arg] && isUni(PACKS[arg])) return deptPage(arg);
       if (k === 'register' && ok) return regScreen();
       if (k === 'transcript' && ok) return transcript();
@@ -3683,7 +3719,7 @@
     const mineD = S.lang === id && phase(d) !== 'new';
     app.innerHTML = `
       <section class="home dept"${ja ? ' lang="ja"' : ' lang="en"'}>
-        <div class="where"><button class="back" id="back" aria-label="${L('もどる', 'Back')}">←</button><nav class="crumbs" aria-label="${L('いまの場所', 'You are here')}"><a href="#univ">${L('とわなアカデミー', 'Towana Academy')}</a> › <b>${L('学科', 'Department')}</b></nav></div>
+        <div class="where"><button class="back" id="back" aria-label="${L('もどる', 'Back')}">←</button><nav class="crumbs" aria-label="${L('いまの場所', 'You are here')}"><a href="${urlOf('univ')}">${L('とわなアカデミー', 'Towana Academy')}</a> › <b>${L('学科', 'Department')}</b></nav></div>
         <p class="dico" aria-hidden="true">${I.icon || '📚'}</p>
         <h1 class="syt">${esc(ja ? d.dept : (d.deptT || d.dept))}</h1>
         <p class="sydesc">${esc(ja ? (d.promise || '') : (d.promiseT || d.promise || ''))}</p>
@@ -3700,7 +3736,7 @@
         <ul class="syl-l">${(d.degrees || []).map(g => `<li><b>${esc(ja ? g.title : g.titleT)}</b> · ${L(`${g.total} 単位（ふつうは ${g.after / 2} 年）`, `${g.total} credits (usually ${g.after / 2} years)`)}</li>`).join('')}</ul>
         ${mineD ? '' : `<button class="go big" id="dGo">${L('この学科で学ぶ', 'Study in this department')}</button>`}
         ${S.reg && S.reg[id] && S.reg[id].term ? '' : `<button class="go ghost" id="dApply">🎓 ${L('この学科に出願する', 'Apply to this department')}</button>`}
-        ${others.length ? `<h2 class="group">${L('ほかの学科', 'Other departments')}</h2><p class="small dlinks">${others.map(o => `<a href="#dept/${o}">${DICON(o)} ${esc(ja ? (PACKS[o].dept || PACKS[o].name) : (PACKS[o].deptT || PACKS[o].dept))}</a>`).join(' · ')}</p>` : ''}
+        ${others.length ? `<h2 class="group">${L('ほかの学科', 'Other departments')}</h2><p class="small dlinks">${others.map(o => `<a href="${urlOf('dept/' + o)}">${DICON(o)} ${esc(ja ? (PACKS[o].dept || PACKS[o].name) : (PACKS[o].deptT || PACKS[o].dept))}</a>`).join(' · ')}</p>` : ''}
       </section>`;
     document.getElementById('back').onclick = () => (S.lang === id && pack() ? home() : chart());
     ['dGo', 'dGo0'].forEach(k => { const b = document.getElementById(k); if (b) b.onclick = () => { if (!S.clang) S.clang = ja ? 'ja' : 'en'; sail(id); }; });
@@ -3798,7 +3834,7 @@
         if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = t('本当に置きかえますか？ もう一度押すと、この端末の今の記録は消えます。'); return; }
         frozen = true; clearTimeout(timer);
         try { Object.keys(localStorage).filter(k => k.startsWith('towana-lang')).forEach(k => localStorage.removeItem(k)); keys.forEach(k => localStorage.setItem(k, d.keys[k])); } catch (er) { frozen = false; return msg(t('読み込めませんでした。')); }
-        location.replace(location.pathname + '#home'); location.reload();
+        location.replace(urlOf('home')); if (PAGE === 'learn') location.reload();
       };
     };
   }
@@ -3810,7 +3846,7 @@
       if (window.langSync && window.langSync.state.user) await window.langSync.wipe();
       frozen = true;
       try { Object.keys(localStorage).filter(k => k.startsWith('towana-lang')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* なし */ }
-      location.replace(location.pathname);
+      location.replace(BASE);
     });
     twice($('delAcct'), t('本当に消しますか？ もう一度押すと、クラウドの記録とログインのアカウントが消えます。とわなにかの他のページのログインも消えます。'), async () => {
       await window.langSync.deleteAccount();
@@ -3980,8 +4016,9 @@
   // ホーム画面に追加（PWA）：sw.js がこのサイトのファイルだけを端末に置き、電波がない時も開ける。テストの自動操作中は入れない
   let installEvt = null;
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
-  if ('serviceWorker' in navigator && !navigator.webdriver) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  if ('serviceWorker' in navigator && !navigator.webdriver) window.addEventListener('load', () => navigator.serviceWorker.register(BASE + 'sw.js').catch(() => {}));
   // 途中で閉じた課・テストを先に片づけてから、URL のページへ（入学していない時などは海図へ）
+  Object.keys(S.reg || {}).forEach(id => { if (PACKS[id]) edApply(PACKS[id]); });   // 申請した月の版で学ぶ
   c1ToB2();
   liveRecover();
   route();

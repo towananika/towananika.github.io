@@ -1,0 +1,15 @@
+/* 学科のページ（/univ/dept/）と学習のページ（/univ/learn/）の読みこみ（2026-12-05 ひびき「大学ページと学習ページ、学科ページを別に置く」「学習ページは univ/learn に」）。
+   中身は /univ/index.html ひとつだけ（科目のファイルを足すのは index.html だけでよい）。このファイルがそれを読み、頭（スタイル）・体（ヘッダー・タブ・本文）・スクリプトを順に入れる。
+   各ページは <base href="../"> なので、data/・style.css・privacy/ などはそのまま /univ/ のものを指す。どのページかは window.TW_PAGE（app.js が見る） */
+(() => {
+  // async = false：並べた順に実行される（いっせいに読みこむので速い）
+  const add = (src, mod) => { const s = document.createElement('script'); s.src = src; if (mod) s.type = 'module'; s.async = false; document.body.appendChild(s); };
+  fetch('index.html', { cache: 'no-cache' }).then(r => r.text()).catch(() => caches.match('index.html').then(r => r ? r.text() : '')).then(html => {
+    const d = new DOMParser().parseFromString(html, 'text/html');
+    d.head.querySelectorAll('meta[name], link, style').forEach(n => { if (!(n.tagName === 'META' && n.name === 'viewport' && document.querySelector('meta[name=viewport]'))) document.head.appendChild(document.importNode(n, true)); });
+    const scripts = [...d.body.querySelectorAll('script')].map(s => [s.getAttribute('src'), s.type === 'module']);
+    d.body.querySelectorAll('script').forEach(s => s.remove());
+    document.body.innerHTML = d.body.innerHTML;
+    for (const [src, mod] of scripts) if (src) add(src, mod);
+  });
+})();

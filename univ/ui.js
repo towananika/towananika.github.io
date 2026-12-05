@@ -548,8 +548,9 @@ Object.assign(window.LANG_UI.en, {
 Object.assign(window.LANG_UI.en, { '合格通知を開く': 'Open your admission letter' });
 // 科目の版（月ごと。2026-12-05）
 Object.assign(window.LANG_UI.en, {
-  'あなたが受け始めた版：{0}': 'You started with the {0}', '版と改善': 'Editions and updates',
-  '科目の内容は、月の区切りで直したり新しくしたりします（変えない月もあります）。誤字の直しはいつでも。学んでいる途中で新しい版になっても、取った点・単位・成績はそのままで、続きは新しい版で学びます。': 'Course content is fixed or improved at the turn of each month (some months it does not change). Typos are fixed any time. If a new edition arrives while you are taking a course, your scores, credits and grade stay as they are, and you continue in the new edition.'
+  'あなたが受け始めた版：{0}': 'You started with the {0}', '学習目標と合格基準（80%）はどの版でも同じです。月ごとに変わるのは例・話・データ・説明・問題だけです。': 'The learning goals and the pass mark (80%) are the same in every edition. Only examples, stories, data, explanations and questions change from month to month.', '版と改善': 'Editions and updates',
+  '科目の内容は、月の区切りで直したり新しくしたりします（変えない月もあります）。誤字の直しはいつでも。': 'Course content is fixed or improved at the turn of each month (some months it does not change). Typos are fixed any time.',
+  'あなたが学ぶのは、受講を申請した月の版です。学期の途中で新しい版が出ても、申請した版のまま終えられます。': 'You study the edition of the month you registered for the course. If a new edition comes out during the term, you finish in the edition you registered for.'
 });
 // わたしの伸ばしどころ（2026-12-05）
 Object.assign(window.LANG_UI.en, {
