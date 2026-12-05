@@ -2271,7 +2271,9 @@
     if (R.mode === 'unit') {
       // 80% 以上で合格（★2）。90% 以上は★3。合格していないと単位にならない
       star = acc >= 0.9 ? 3 : acc >= PASS ? 2 : 1;
-      const k = S.lang + '|' + R.unit.id; S.units[k] = Math.max(S.units[k] || 0, star);
+      const k = S.lang + '|' + R.unit.id;
+      if ((S.units[k] || 0) < 2) { S.ntry = S.ntry || {}; S.ntry[k] = (S.ntry[k] || 0) + 1; }   // 合格するまでに何回この講をしたか（伸ばしどころ）
+      S.units[k] = Math.max(S.units[k] || 0, star);
       if (star >= 2) { S.passOn = S.passOn || {}; if (!S.passOn[k]) S.passOn[k] = today(); }   // いつ合格したか（ホームの「今週できるようになったこと」）
       S.best = S.best || {}; S.best[k] = Math.max(S.best[k] || 0, Math.round(acc * 100));
       S.first = S.first || {}; if (S.first[k] == null) S.first[k] = Math.round(acc * 100);   // 成績に入るのは最初の1回
@@ -2565,6 +2567,72 @@
         ${S.ret && S.ret[1] >= 5 ? `<li>${t('7日以上たっても覚えていた語：{0}%', Math.round(S.ret[0] / S.ret[1] * 100))}</li>` : ''}
         ${avg ? `<li>${t('学んだ日の平均：{0} 分', avg)}</li>` : ''}
       </ul>`;
+  }
+  /* わたしの伸ばしどころ（2026-12-05 ひびき「学生ごとに、すぐ学べること・学びづらいこと・苦手なことを探して伸ばす。学生に合った教育を」）
+     目標ごと（目標がない科目は科目ごと）に、講の最初の1回の点と、合格までの回数から3つに分ける：
+     よく身についている（最初の点 90%〜 で、ほぼ1回で合格）・ふつう・あと少し（最初の点 80% 未満か、合格まで平均2回以上）。講を2つ以上した目標だけ。
+     伸ばし方は、効果の根拠がはっきりしているマスタリー学習（Bloom：まず「あと少し」を短い復習と別の説明で身につけてから先へ。よく身についた目標は深める問いで先へ）。
+     思い出す練習（復習）・自分のことばで説明する（深める問い）も研究で効果がある。学習スタイル（視覚型など）で分けることはしない（根拠が弱い：Pashler ほか 2008）。
+     ことばは責めない：「苦手」とは言わず「あと少し」 */
+  function growData(p) {
+    const out = [], F = window.LA_FMT || {};
+    sjInfo(p).forEach(x => {
+      const sj = x.sj; if (sj.soon || !(sj.units || []).length) return;
+      const items = sj.goals ? sj.goals.map(([g, us], gi) => ({ g: gTxt(g), gi, us })) : [{ g: nm(sj), gi: -1, us: sj.units.map(u => u.id) }];
+      items.forEach(it => {
+        const uo = sj.units.filter(u => it.us.includes(u.id) && (S.first || {})[p.id + '|' + u.id] != null); if (uo.length < 2) return;
+        const fs = uo.map(u => S.first[p.id + '|' + u.id]), acc = fs.reduce((a, v) => a + v, 0) / fs.length;
+        const tr = uo.map(u => { const k = p.id + '|' + u.id, n = (S.ntry || {})[k], ok = passed(p.id, u); return n != null ? (ok ? n : n + 1) : (S.first[k] >= 80 ? 1 : 2); });
+        const tries = tr.reduce((a, v) => a + v, 0) / tr.length;
+        const st = acc >= 90 && tries <= 1.25 ? 'up' : acc < 80 || tries >= 2 ? 'grow' : 'ok';
+        const low = uo.slice().sort((a, b) => S.first[p.id + '|' + a.id] - S.first[p.id + '|' + b.id]);
+        const next = sj.units.find(u => !passed(p.id, u));
+        out.push(Object.assign(it, { sj, code: x.code, acc, tries, st, alt: low.find(u => F[u.id]), deep: uo.filter(u => F[u.id] && u.hook).sort(() => Math.random() - 0.5)[0], next, rev: uo.map(u => u.id) }));
+      });
+    });
+    return out;
+  }
+  function nobiHtml(p) {
+    const d = growData(p);
+    if (!d.length) return `<h2 class="group">${t('わたしの伸ばしどころ')}</h2><p class="can">${t('講を2つ以上すると、身につきやすい目標と、あと少しの目標がここに出ます。')}</p>`;
+    const grow = d.filter(x => x.st === 'grow').sort((a, b) => a.acc - b.acc).slice(0, 3), up = d.filter(x => x.st === 'up').sort((a, b) => b.acc - a.acc).slice(0, 3), ok = d.filter(x => x.st === 'ok').length;
+    const meta = x => t('最初の点 {0}% · 合格まで平均 {1} 回', Math.round(x.acc), x.tries.toFixed(1));
+    const row = (x, btns) => `<li><p><b>${esc(x.g)}</b> <small>${esc(x.code)}</small></p><p class="small">${meta(x)}</p><p class="growb">${btns}</p></li>`;
+    return `<h2 class="group">${t('わたしの伸ばしどころ')}</h2>
+      <p class="small">${t('講の最初の点と、合格までの回数から、目標ごとに見ています。')}</p>
+      ${grow.length ? `<h3 class="growh">🌱 ${t('あと少し（もう一度で伸びる）')}</h3><ul class="growl">${grow.map(x => row(x, `<button class="fchip" data-grw="${esc(x.sj.id)}|${x.gi}">↺ ${t('短い復習')}</button>${x.alt ? `<button class="fchip" data-galt="${esc(x.alt.id)}">📄 ${t('まとめで見直す')}</button>` : ''}`)).join('')}</ul>` : ''}
+      ${up.length ? `<h3 class="growh">⭐ ${t('よく身についている')}</h3><ul class="growl">${up.map(x => row(x, `${x.deep ? `<button class="fchip" data-gdeep="${esc(x.deep.id)}">💡 ${t('深める問い')}</button>` : ''}${x.next ? `<button class="fchip" data-gnext="${esc(x.next.id)}">▶ ${t('次の講へ')}</button>` : ''}`)).join('')}</ul>` : ''}
+      ${ok ? `<p class="small">${t('ふつう：{0} つの目標', ok)}</p>` : ''}
+      <div id="growPane" aria-live="polite"></div>
+      <details class="more"><summary>${t('この伸ばし方について')}</summary>
+        <p class="small">${t('まず「あと少し」の目標を短く復習して身につけてから、先へ進みます（マスタリー学習。効果が大きいと分かっている方法です）。よく身についた目標は、自分のことばで説明する「深める問い」でさらに伸ばします。')}</p>
+        <p class="small">${t('「目で見る型」「耳で聞く型」のような学習スタイルで分けることはしません。合わせても成績が上がるという根拠が弱いためです。')}</p>
+        <p class="small">${t('点は成績には入りません。あなたの端末の記録だけから出しています。')}</p></details>`;
+  }
+  function growBind(p) {
+    const pane = document.getElementById('growPane'); if (!pane) return;
+    const F = window.LA_FMT || {};
+    app.querySelectorAll('[data-grw]').forEach(b => b.onclick = () => {
+      const [id, gi] = b.dataset.grw.split('|'), x = growData(p).find(y => y.sj.id === id && String(y.gi) === gi); if (!x) return;
+      const us = new Set(x.rev), pool = itemsOf(p).filter(it => us.has(it.unit) && it.kind !== 'e');
+      const qs = weightedPick(pool, ROUND).map(it => it.kind === 'c' ? readQ(p, it) : makeQ(it));
+      if (qs.length) begin({ mode: 'review', qs });
+    });
+    const unitBox = (id, deep) => {
+      const o = unitById(id); if (!o) return; const u = o.u, J = jaU(u.id), f = F[u.id] || {}, ja = !!J;
+      const b = ja ? f.bj : f.b, sm = (ja ? f.sj : f.s) || [], ks = (ja ? f.kj : f.k) || [];
+      const ans = `<section class="bluf"><h3>${t('この講の答え')}</h3><p>${esc(b || '')}</p></section>${sm.length ? `<ul>${sm.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}${ks.length ? `<p class="small">${t('大事な語')}：${ks.map(esc).join(' · ')}</p>` : ''}`;
+      pane.innerHTML = `<div class="growp"><p><b>${esc(nm(u))}</b></p>${deep ? `<p>${esc(ja ? J.h : u.hook)}</p>
+        <label class="fld"><span>${t('自分のことばで、1〜2文で説明してみよう（保存しません）')}</span><textarea id="gdTxt" rows="3"></textarea></label>
+        <button class="go" id="gdShow">${t('答えと見くらべる')}</button><div id="gdAns" hidden>${ans}</div>` : ans}
+        <p><button class="back" id="gpClose">${t('とじる')}</button></p></div>`;
+      const sh = document.getElementById('gdShow'); if (sh) sh.onclick = () => { document.getElementById('gdAns').hidden = false; sh.hidden = true; };
+      document.getElementById('gpClose').onclick = () => { pane.innerHTML = ''; };
+      pane.scrollIntoView({ block: 'nearest' });
+    };
+    app.querySelectorAll('[data-galt]').forEach(b => b.onclick = () => unitBox(b.dataset.galt, false));
+    app.querySelectorAll('[data-gdeep]').forEach(b => b.onclick = () => unitBox(b.dataset.gdeep, true));
+    app.querySelectorAll('[data-gnext]').forEach(b => b.onclick = () => startUnit(b.dataset.gnext));
   }
   // 技能ごとの英語レベル（成績表）：その技能の科目で単位（C・T）がある、いちばん上のレベル。GPA といっしょに「何ができるか」を示す
   const SKILL_N = [['vocab', '語彙'], ['read', '読む'], ['listen', '聞く'], ['sent', '文法と書く']];
@@ -3809,7 +3877,7 @@
           <button class="golink" data-go="id"><span aria-hidden="true">🪪</span><span>${t(r.pledge ? '学生証と署名の記録' : '入学の署名をする')}</span><span class="gr" aria-hidden="true">›</span></button>
           ${(window.DEPT_INTRO || {})[p.id] ? `<button class="golink" data-go="dept"><span aria-hidden="true">🏫</span><span>${t('学科紹介・教育課程')}</span><span class="gr" aria-hidden="true">›</span></button>` : ''}
           <button class="golink" data-go="univ"><span aria-hidden="true">🏛️</span><span>${t('大学のページ（学科の一覧・出願）')}</span><span class="gr" aria-hidden="true">›</span></button>
-        </div>${aboutBox(p)}` : ''}
+        </div>${aboutBox(p)}${regOf(p).term ? nobiHtml(p) : ''}` : ''}
         <h2 class="group">${t('学びたい言語')}</h2>
         <div class="langsel">${[0, 1, 2].map(i => `<label class="fld"><span>${t(['第1', '第2', '第3'][i])}</span>${sel('lang' + i, langList, langs[i] || (i === 0 ? 'en' : ''))}</label>`).join('')}</div>
         ${isUni(pack() || {}) && !pack().noPlace ? `<button class="aptrow" id="toLab"><span>🧪</span><span><b>${t('Your language gift')}</b><span class="small">${S.apt ? esc([S.apt.style === 'ear' ? t('Listen first') : t('See first'), S.apt.goal === 'speak' ? t('Path: Speak') : t('Path: Read & listen')].join(' · ')) : t('Aptitude Lab · 8 min, optional')}</span></span><span aria-hidden="true">›</span></button>` : ''}
@@ -3848,6 +3916,7 @@
       </section>`;
     const $ = id => document.getElementById(id);
     $('back').onclick = home;
+    if (isUni(p || {})) growBind(p);
     if ($('toLab')) $('toLab').onclick = () => S.apt ? aptProfile(myPage) : aptLab('mypage');
     bindWeek(pack());
     bindBrkBox(); bindHelpBox();

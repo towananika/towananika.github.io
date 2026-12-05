@@ -1498,3 +1498,11 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 /* 科目の版（2026-12-05） */
 .edl { margin: -4px 0 8px; }
 .tr th small.ed { display: block; font-weight: 400; font-size: 11px; color: var(--muted); }
+/* わたしの伸ばしどころ（2026-12-05） */
+.growh { font-size: 15px; margin: 12px 0 4px; }
+.growl { list-style: none; padding: 0; margin: 0; }
+.growl li { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 12px; margin: 6px 0; }
+.growl li p { margin: 2px 0; }
+.growb { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px !important; }
+.growp { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 12px; margin: 10px 0; }
+.growp textarea { width: 100%; box-sizing: border-box; font: inherit; }
