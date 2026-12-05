@@ -21,20 +21,38 @@ auth.languageCode = 'ja';
 
 const state = { user: null, status: 'out' };   // status: out / loading / ok / error
 const tell = () => document.dispatchEvent(new CustomEvent('lang-user', { detail: state }));
-let timer = null, pending = null;
+let timer = null, pending = null, ready = false, pulledAt = 0;
 
+// クラウドの記録を読んで、この端末の記録と合わせる（多いほう・新しいほうを残す。app.js の LANG_STATE.merge）
+async function pull() {
+  const snap = await getDoc(doc(db, 'langProgress', state.user.uid));
+  pulledAt = Date.now();
+  const remote = snap.exists() ? JSON.parse(snap.data().s || '{}') : null;
+  return window.LANG_STATE ? window.LANG_STATE.merge(remote) : null;
+}
+// 送る前に、いちどクラウドを読んで合わせる（2026-12-05 ひびき「PC で勉強したことがスマホで同期されなくなった」）：
+// ほかの端末が先に送った記録を、古い記録で上書きして消さないように
 async function push(s) {
-  if (!state.user) return;
+  if (!state.user || !ready) return;
+  pending = null;
   try {
-    await setDoc(doc(db, 'langProgress', state.user.uid), { s: JSON.stringify(s), at: serverTimestamp() });
+    const merged = (await pull()) || s;
+    await setDoc(doc(db, 'langProgress', state.user.uid), { s: JSON.stringify(merged), at: serverTimestamp() });
     if (state.status !== 'ok') { state.status = 'ok'; tell(); }
   } catch (e) { state.status = 'error'; tell(); }
 }
+const flush = () => { if (pending) { clearTimeout(timer); push(pending); } };
+// 画面を離れる時は待たずに送る。もどった時は、ほかの端末で進んだ分を読む
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') return flush();
+  if (state.user && ready && !pending && Date.now() - pulledAt > 15000) pull().catch(() => {});
+});
+window.addEventListener('pagehide', flush);
 
 window.langSync = {
   state,
   // app.js の save() から呼ばれる。3秒まとめて送る
-  push(s) { if (!state.user) return; pending = s; clearTimeout(timer); timer = setTimeout(() => push(pending), 3000); },
+  push(s) { if (!state.user) return; pending = s; if (!ready) return; clearTimeout(timer); timer = setTimeout(() => push(pending), 3000); },
   async google() {
     const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
     try { await signInWithPopup(auth, p); }
@@ -56,14 +74,13 @@ window.langSync = {
 
 onAuthStateChanged(auth, async u => {
   state.user = u ? { uid: u.uid, name: u.displayName || (u.email || '').split('@')[0] || '' } : null;
-  if (!u) { state.status = 'out'; tell(); return; }
+  ready = false; clearTimeout(timer);
+  if (!u) { state.status = 'out'; pending = null; tell(); return; }
   state.status = 'loading'; tell();
   try {
-    const snap = await getDoc(doc(db, 'langProgress', u.uid));
-    const remote = snap.exists() ? JSON.parse(snap.data().s || '{}') : null;
-    // この端末の記録とクラウドの記録を合わせる（多いほう・新しいほうを残す）
-    const merged = window.LANG_STATE ? window.LANG_STATE.merge(remote) : null;
-    state.status = 'ok';
+    // 合わせ終わるまでは送らない（合わせる前の古い記録で、クラウドを上書きしないように）
+    const merged = await pull();
+    ready = true; state.status = 'ok';
     if (merged) await push(merged);
   } catch (e) { state.status = 'error'; }
   tell();
