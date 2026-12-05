@@ -1281,3 +1281,110 @@ button.rndc b { display: block; }
 #trvFb .why, #trvFb .ok { margin: 10px 0 8px; line-height: 1.6; }
 .trv.done p { margin: 4px 0; }
 .win, .grow { font-size: 14px; line-height: 1.6; margin: 8px 0 0; }
+
+/* ===== 目にやさしい色・読みやすさ・押しやすさ（2026-12-05 ひびき「UIやカラー設計でひとの目に優しくしたい」「理解しやすいUI」「モバイル最適化」）
+   - 背景は真っ白・真っ黒にしない。文字は WCAG AA（4.5:1）以上、でも強すぎない（本文 約12:1）
+   - 彩度を下げた学校の色：赤（夕日）・緑（葉）・青（水）。ライト/ダークは端末に合わせる
+   - --lamp は文字にも使うので AA を満たす濃さに。光る飾りは --glow
+   - 押せるところは 44px 以上。アイコンには文字を添える ===== */
+:root {
+  --paper: #f4f1e9; --card: #fbf9f4; --line: #e2dccf; --ink: #262e42; --muted: #565d70;
+  --school: #2a4466; --sea: #2f4c75; --sea-soft: #e2e8f1;
+  --ok: #2c6e4f; --ok-soft: #dcece2; --ng: #a2453a; --ng-soft: #f4e1dc;
+  --lamp: #855d12; --lamp-soft: #f5ecda; --glow: #d6a64a;
+  --rgb-r: #b05a46; --rgb-g: #3f7a57; --rgb-b: #36659a; --on-accent: #fbf9f4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #161d2c; --card: #1d2638; --line: #2e3a52; --ink: #dce1ea; --muted: #a1a9bb;
+    --school: #2a4466; --sea: #97b3dc; --sea-soft: #24324b;
+    --ok: #82c6a1; --ok-soft: #20372d; --ng: #e49a8b; --ng-soft: #3e2824;
+    --lamp: #d9b26a; --lamp-soft: #3a3224; --glow: #c99a45;
+    --rgb-r: #cf8a78; --rgb-g: #84b998; --rgb-b: #8eaed8; --on-accent: #141b29;
+  }
+}
+/* 光る飾りは --glow（文字用の --lamp より明るい） */
+.lamp.lit, .streak.lit .lantern, .rbar span { background: var(--glow); box-shadow: 0 0 8px var(--glow); }
+.rbar span { box-shadow: none; }
+.lamp.half { background: linear-gradient(90deg, var(--glow) 50%, var(--ng-soft) 50%); }
+.xpbar span { background: linear-gradient(90deg, var(--sea), var(--glow)); }
+:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
+/* 色の上の文字：ライトは明るく、ダークは暗く（ダークで明るい青の上に白い字にならない） */
+.tag.c-req, .fchip.on, .scale span.got, .who.in, .promise, .imark.sm { color: var(--on-accent); }
+.nextc { background: var(--school); color: #f3f1ea; box-shadow: 0 6px 18px rgba(30, 50, 80, .18); }
+@media (prefers-color-scheme: dark) { .nextc { background: #2a4466; } }
+.nextc .small, .nextc .hook { color: #f3f1ea; }
+/* 次の授業：押すと何が起きるかを言葉で（CSS の固定の英語をやめた） */
+.nextc::after { content: none; }
+.nextc .go-l { justify-self: start; margin-top: 12px; background: #f3f1ea; color: #22395a; font-weight: 800; font-size: 16px; padding: 10px 20px; border-radius: 999px; min-height: 44px; display: inline-flex; align-items: center; }
+/* 文字：少し大きく、行間をとる */
+body { line-height: 1.7; }
+.small, small { font-size: max(13px, .8em); }
+.psg-text { line-height: 1.9; }
+.psgbox .psg-text, details.psg .psg-text { font-size: 17px; line-height: 1.8; }
+.detail { font-size: 17px; line-height: 1.6; }
+/* 押せるところは 44px 以上 */
+.sound, .who, .quit, .back, .whenb, .fchip, .cbeb, .linkb, .fc, .hintb, .say.small, .pill, .link.big { min-height: 44px; }
+.sound, .quit, .back { min-width: 44px; }
+select { min-height: 44px; }
+summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
+.whenb, .fchip { display: inline-flex; align-items: center; justify-content: center; }
+#toPlace { display: inline-flex; align-items: center; min-height: 44px; }
+/* アイコンに文字を添える */
+.sound { width: auto; padding: 0 10px; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: var(--muted); border-radius: 999px; white-space: nowrap; }
+.quit { display: inline-flex; align-items: center; gap: 4px; height: auto; border-radius: 999px; padding: 0 12px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.quit .ql { font-size: 13px; }
+.campus-home .menub, .campus-home .hello .menub { width: auto; height: 44px; padding: 0 12px; font-size: 16px !important; display: inline-flex; align-items: center; gap: 6px; }
+.menub .ql { font-size: 13px; font-weight: 700; }
+.play.simple .quit { min-width: 44px; }
+@media (max-width: 370px) { .sound .ql { display: none; } }
+/* 上のバー：正解で伸びる */
+.qbar { flex: 1; min-width: 0; height: 14px; border-radius: 99px; background: var(--line); overflow: hidden; position: relative; align-self: center; }
+.qbar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--ok), color-mix(in srgb, var(--ok) 60%, var(--glow))); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+.qbar.up i { animation: qglow .9s ease-out; }
+@keyframes qglow { 0% { filter: brightness(1); } 35% { filter: brightness(1.25); box-shadow: 0 0 10px var(--glow); } 100% { filter: brightness(1); } }
+@media (prefers-reduced-motion: reduce) { .qbar i { transition: none; } .qbar.up i { animation: none; } }
+/* 入学の署名（2026-12-05） */
+.signing .paper { display: grid; gap: 12px; }
+.signing h1 { margin: 4px 0 0; }
+.sgsteps { margin: 0; padding: 0; list-style: none; counter-reset: sg; display: grid; gap: 18px; }
+.sgsteps > li { counter-increment: sg; border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 8px; }
+.sgsteps h2 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+.sgsteps h2::before { content: counter(sg); flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--sea-soft); color: var(--sea); font-size: 15px; }
+.sgsteps p { margin: 0; }
+.sgsteps .motto { font-size: 18px; }
+.ckrow { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); cursor: pointer; font-weight: 700; }
+.ckrow input { width: 22px; height: 22px; accent-color: var(--sea); flex: none; }
+.sigbox { position: relative; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); height: 150px; }
+.sigbox canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; color: var(--ink); cursor: crosshair; border-radius: 12px; }
+.sigx { position: absolute; left: 14px; bottom: 30px; color: var(--muted); font-size: 18px; pointer-events: none; }
+.sigbox::after { content: ""; position: absolute; left: 36px; right: 16px; bottom: 36px; border-bottom: 1px solid var(--line); pointer-events: none; }
+.sigrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sgleft { text-align: center; color: var(--muted); margin: 0; }
+.sigrec { display: grid; gap: 8px; }
+.sigrec h2 { margin: 0; font-size: 18px; }
+.sigrec .stamp { margin: 0; justify-self: start; padding: 4px 12px; border: 2px solid var(--ok); color: var(--ok); border-radius: 8px; font-weight: 800; transform: rotate(-2deg); }
+.sigimg { width: 100%; max-width: 360px; height: auto; border-bottom: 1px solid var(--line); }
+@media (prefers-color-scheme: dark) { .sigimg { filter: none; } }
+.signm { margin: 0; font-weight: 700; }
+/* 署名は「紙」に書く：ダークでも明るい紙と濃いインク（あとでどちらの明るさで見ても読める） */
+.sigbox { background: #f4f1e9; border-color: #d9d2c2; }
+.sigbox canvas { color: #262e42; }
+.sigx { color: #7a7f8c; }
+.sigbox::after { border-color: #cfc7b6; }
+.sigimg { background: #f4f1e9; border-radius: 8px; border-bottom: 0; }
+/* 上の帯：せまい画面では校名を短く（ログイン・効果音のボタンとぶつからないように） */
+.top { gap: 8px; }
+@media (max-width: 430px) { .brand .b2 { display: none; } }
+/* 行き先のボタン（マイページ・受講申請・成績表）：アイコン＋言葉＋› で、押すと開くことがわかる */
+.golinks { display: grid; gap: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--r, 14px); overflow: hidden; margin: 12px 0; }
+.golink { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 16px; border: 0; border-bottom: 1px solid var(--line); background: var(--card); text-align: left; font-weight: 700; font-size: 16px; color: var(--ink); }
+.golinks .golink:last-child { border-bottom: 0; }
+.golink .gr { margin-left: auto; color: var(--muted); font-size: 22px; }
+.golink.slim { border: 1px solid var(--line); border-radius: 14px; margin: 0 0 12px; min-height: 48px; }
+.golink:hover { background: var(--sea-soft); }
+.setrow { margin-bottom: 8px; }
+/* もどる：矢印に言葉を添える */
+.where .back, .back { width: auto; }
+.where .back { padding: 0 12px; display: inline-flex; align-items: center; gap: 4px; font-size: 14px; }
+.where .back .ql { font-size: 13px; }

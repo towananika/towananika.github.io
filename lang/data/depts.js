@@ -20,6 +20,7 @@
   const base = (id, name, self, dept, deptT, promise, promiseT, core1, core2) => ({
     id, name, self, ui: 'en', tts: 'en-US', noPlace: true, content: true, dept, deptT, promise, promiseT, about,
     pledge: la ? la.pledge : 'I will learn a little every day. I will think with evidence and explain in my own words. I will not give up.',
+    pledgeJ: la ? la.pledgeJ : '毎日少しずつ学びます。根拠をもとに考え、自分の言葉で説明します。あきらめません。',
     degrees: [
       { id: 'aa', title: '準学士（' + name + '）', titleT: 'Associate of Arts in ' + self, after: 4, total: 60, req: 30, maj: 12, gen: 9, core: core1 },
       { id: 'ba', title: '学士（' + name + '）', titleT: 'Bachelor of Arts in ' + self, after: 8, total: 120, req: 54, maj: 24, gen: 18, core: core1.concat(core2) }

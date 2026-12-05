@@ -477,3 +477,26 @@ Object.assign(window.LANG_UI.ja, {
   'Try sometimes': 'ときどき試す', 'Still few signals here': 'まだ手がかりが少ない', 'Not sure yet:': 'まだわからない：'
 });
 Object.assign(window.LANG_UI.en, { 'まず読む。': 'Read first.' });
+Object.assign(window.LANG_UI.en, { '授業をはじめる': 'Start class', '復習をはじめる': 'Start review', 'はじめる': 'Start' });
+Object.assign(window.LANG_UI.zh, { '授業をはじめる': '开始上课', '復習をはじめる': '开始复习', 'はじめる': '开始' });
+Object.assign(window.LANG_UI.en, { '正解の分だけ伸びるバー': 'Progress: grows with each correct answer' });
+// 入学の署名（2026-12-05）
+Object.assign(window.LANG_UI.en, {
+  '入学の署名': 'Matriculation signing', '2回目からの授業と期末試験は、入学の署名をしてから受けられます。約2分です。': 'From your second class on, classes and final exams open after you sign the matriculation register. About 2 minutes.',
+  '{0}年生として、学生名簿に署名します。署名の前に、次の3つをしてください。': 'You are signing the student register as a Year {0} student. Before you sign, do these three things.',
+  '学校の理念を読む': 'Read our mission', '誠実さの約束': 'Honor code',
+  '課題とテストは、自分の力で取り組みます。人やAIに代わりに解いてもらいません。': 'I do my own assignments and tests. No person or AI does them for me.',
+  'まちがいも、正直な記録として受け入れます。': 'I accept my mistakes as an honest record.',
+  '約束を破ったときは、規定どおり謹慎や退学になることがあります。': 'Breaking this code can lead to suspension or expulsion, as the rules say.',
+  '理念と誠実さの約束を読みました': 'I have read the mission and the honor code', '約束を書き写す': 'Copy the pledge',
+  '名前を書いて署名する': 'Write your name and sign', '署名欄：指やマウスで名前を書きます': 'Signature box: write your name with a finger or mouse',
+  '指やマウスで、署名欄に名前を書きます': 'Sign in the box with a finger or mouse', '書き直す': 'Clear and redo',
+  '日付': 'Date', '学籍番号': 'Student ID', '名前と署名はこの端末にだけ残ります。': 'Your name and signature stay only on this device.',
+  '署名して入学する': 'Sign and enroll', 'あとで署名する': 'Sign later', '理念を読む': 'read the mission', '名前': 'name', '署名': 'signature',
+  'あと：{0}': 'Still to do: {0}', '署名できます': 'Ready to sign', '署名しました。ようこそ、とわなアカデミーへ。': 'Signed. Welcome to Towana Academy.',
+  '署名済み': 'Signed', '入学の署名の記録': 'Matriculation record', '署名した日': 'Signed on', '学科': 'Department',
+  'この記録はこの端末にだけ残ります。': 'This record stays only on this device.', '授業へ進む': 'Go to class',
+  '誠実さの宣誓': 'Honor statement', '理念を読み、約束を書き写して署名すると、2回目からの授業に進めます。約2分。': 'Read the mission, copy the pledge and sign to unlock your next classes. About 2 minutes.',
+  '署名へ進む': 'Go to signing', '学生証と署名の記録': 'Student ID and signing record', '入学の署名をする': 'Sign the register'
+});
+Object.assign(window.LANG_UI.en, { '設定': 'Settings', 'ほかの学科・言語を見る': 'Other departments and languages' });
