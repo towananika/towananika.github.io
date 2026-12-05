@@ -1427,7 +1427,33 @@
     const g = document.getElementById('brkGo');
     if (g) g.onclick = breakScreen;
   }
-  const KIND = ['Your brain keeps working while you rest. This is part of learning.', 'Stand up and stretch. Look at something far away.', 'Drink some water. You did good work.', 'Close your eyes for a minute. Breathe slowly.', 'Walk a little. Moving helps memory.'];
+  /* 学び方の工夫（2026-12-05 ひびき「学習と休憩のバランスや研究で学習効率のために改善をいれて」）：
+     どれも結果の画面の小さな一言だけで、授業は止めない。マイページでひとつずつオフにできる（ふつうはオン。S.helps[k] = 0 でオフ）
+     ① 1日の目安：今日 60 分をこえたら、続きは明日に分けるとよく残る（分散学習：Cepeda ほか 2006）。1日1回
+     ② 夜の勉強：23時〜4時は寝ることをすすめる（睡眠中に記憶が整理される：Diekelmann & Born 2010）
+     ③ 目を休める：休けいをオフにしていて、続けて20分学んだら、20秒遠くを見る（20-20-20。米国眼科学会のすすめ）
+     休けいの画面にも、スマホを見ずに静かに休むと覚えたことが残りやすい（Dewar ほか 2012）を足した */
+  const HELPS = [['day', '📅', '1日の目安（60分）'], ['night', '🌙', '夜は寝ることをすすめる'], ['eye', '👀', '20分ごとに目を休める']];
+  const helpOn = k => !(S.helps && S.helps[k] === 0);
+  function helpNote() {   // 結果の画面の一言（いちばん大事なもの1つだけ）
+    const h = new Date().getHours(), m = minToday(), now = Date.now();
+    if (helpOn('night') && (h >= 23 || h < 4)) return ['🌙', t('もう遅い時間です。眠っている間に、今日学んだことが記憶に整理されます。続きは明日の朝の復習で。')];
+    if (helpOn('day') && m >= 60 && S.dayNote !== today()) { S.dayNote = today(); save(); return ['📅', t('今日はもう {0} 分学びました。続きは明日に分けたほうが、長く残ります。', m)]; }
+    if (helpOn('eye') && brkOf()[0] === 'off' && S.bt && now - S.bt.since >= 20 * 60000 && (!S.eyeAt || now - S.eyeAt >= 20 * 60000)) { S.eyeAt = now; save(); return ['👀', t('続けて20分学びました。20秒だけ、遠く（6メートルほど先）を見て目を休めましょう。')]; }
+    return null;
+  }
+  function helpBox() {
+    return `<div class="clangb" id="helpBox"><p><b>${t('学び方の工夫')}</b></p>
+      <div class="chipsrow">${HELPS.map(([k, e, lab]) => `<button class="fchip ${helpOn(k) ? 'on' : ''}" data-help="${k}" aria-pressed="${helpOn(k)}">${e} ${t(lab)}</button>`).join('')}</div>
+      <p class="small">${t('研究にもとづく小さな一言を、授業の終わりに出します。授業は止めません。押すとオン・オフ。')}</p></div>`;
+  }
+  function bindHelpBox() {
+    app.querySelectorAll('[data-help]').forEach(b => b.onclick = () => {
+      const k = b.dataset.help; S.helps = S.helps || {}; S.helps[k] = helpOn(k) ? 0 : 1; save();
+      const box = document.getElementById('helpBox'); if (box) { box.outerHTML = helpBox(); bindHelpBox(); }
+    });
+  }
+  const KIND = ['Rest without your phone. Quiet rest helps new memories settle.', 'Your brain keeps working while you rest. This is part of learning.', 'Stand up and stretch. Look at something far away.', 'Drink some water. You did good work.', 'Close your eyes for a minute. Breathe slowly.', 'Walk a little. Moving helps memory.'];
   function breakScreen() {
     clearInterval(timer); R = null; view = 'home'; focus(true); setHash('home');
     const end = S.brkEnd > Date.now() ? S.brkEnd : Date.now();
@@ -2216,6 +2242,7 @@
     if (R.mode === 'review') logAdd('kf'); else if (R.mode === 'unit') logAdd('k' + strandOf(R.unit));
     let star = 0;
     const brkHtml = R.mode === 'place' ? '' : breakCard(R.t00, acc, ['unit', 'review'].includes(R.mode) ? R.qs.length : 0);
+    const hn = !brkHtml && !CLOSED.includes(R.mode) ? helpNote() : null;
     const p0 = pack(), semOf = u => curriculum(p0).find(l => l.subjects.some(sj => (sj.units || []).includes(u)));
     const semDone = l => !!l && l.subjects.every(sj => sj.soon || subjectDone(p0, sj));
     const sem = R.mode === 'test' ? R.level : R.mode === 'unit' ? semOf(R.unit) : null, wasDone = semDone(sem);
@@ -2347,7 +2374,7 @@
         ${perfect && SHOW_LV ? `<p class="note">${t('全部ともった！ ボーナス +20 XP')}</p>` : ''}
         ${uiLang() === 'ja' ? tipHtml() : ''}
         ${R.miss.length ? (mode === 'unit' ? `<details class="missd"><summary>${t('復習に入れたもの')} · ${R.miss.length}</summary><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul></details>` : `<h3>${t('復習に入れたもの')}</h3><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul>`) : ''}
-        ${brkHtml}
+        ${brkHtml}${hn ? `<p class="hnote"><span aria-hidden="true">${hn[0]}</span> ${hn[1]}</p>` : ''}
         ${mode === 'unit' ? `<div class="row one"><button class="go big" id="again">${star >= 2 ? (nextU ? '▶ ' + t('次の授業へ') : t('ホームへ')) : t('もう一回')}</button></div>
         <p class="hlink"><button class="link" id="home">${t('ホームへ')}</button></p>
         ${appealHtml()}` : `${appealHtml()}
@@ -3788,6 +3815,7 @@
           ${installEvt ? `<button class="fchip" data-go="install">📲 ${t('ホーム画面に追加')}</button>` : ''}
         </div>
         ${brkBox()}
+        ${helpBox()}
         ${acctHtml()}
         <details class="more"><summary>${t('もっとくわしく（任意）')}</summary>
           <p class="small">${t('入れなくても学習は何も変わりません。ログインしている時だけ記録といっしょに保存し、名前なしの数として、新しい学科や教材を決めるのに使います。')}</p>
@@ -3813,7 +3841,7 @@
     $('back').onclick = home;
     if ($('toLab')) $('toLab').onclick = () => S.apt ? aptProfile(myPage) : aptLab('mypage');
     bindWeek(pack());
-    bindBrkBox();
+    bindBrkBox(); bindHelpBox();
     app.querySelectorAll('[data-clang]').forEach(b => b.onclick = () => { S.clang = b.dataset.clang === 'ja' ? 'ja' : 'en'; save(); app.querySelectorAll('[data-clang]').forEach(x => x.classList.toggle('on', x === b)); });
     if (open === 'week' && $('weekBox')) $('weekBox').scrollIntoView();
     if (open === 'set' && $('setH')) $('setH').scrollIntoView();
