@@ -85,6 +85,20 @@
     ])
   });
 
+  /* ---------- 日本学科（2026-12-05 ひびき「韓国・日本・中国の学科」）：韓国学科と同じ形の地域研究 ---------- */
+  P.jps = Object.assign(base('jps', '日本学', 'Japanese Studies', '日本学科', 'Department of Japanese Studies', '日本の歴史・文化・暮らし・ことばを、物語で知る。', 'Know Japan through stories: its history, culture, daily life and language.', ['jpn101', 'jpn110'], ['jpn301', 'jpn490']), {
+    levels: levels([
+      [soon('jpn101', 'JPN 101', '日本学入門', 'Introduction to Japanese Studies', 'req', { core: true }), soon('jpn110', 'JPN 110', '日本語入門 I', 'Elementary Japanese I', 'req', { core: true }), share('la101', { cat: 'gen', area: 'thinking' }), share('hum100', { cat: 'gen', core: false, area: 'society' })],
+      [soon('jpn111', 'JPN 111', '日本語入門 II', 'Elementary Japanese II', 'req'), soon('jpn120', 'JPN 120', '日本の歴史', 'Japanese History', 'req'), soon('jpn130', 'JPN 130', '日本の暮らしと社会', 'Everyday Life and Society in Japan', 'maj'), share('la105', { cat: 'gen', core: false, area: 'writing' })],
+      [soon('jpn201', 'JPN 201', '現代日本の大衆文化：アニメ・漫画・ゲーム', 'Contemporary Japanese Popular Culture: Anime, Manga and Games', 'req'), soon('jpn210', 'JPN 210', '日本の経済と企業', 'Japanese Economy and Business', 'maj'), soon('jpn220', 'JPN 220', '日本語中級 I', 'Intermediate Japanese I', 'req'), share('his101', { cat: 'gen', area: 'culture' })],
+      [soon('jpn230', 'JPN 230', '日本の食と季節の行事', 'Food and Seasonal Festivals of Japan', 'maj'), soon('jpn240', 'JPN 240', '日本の旅と地域', 'Travel and Regions of Japan', 'maj'), soon('jpn221', 'JPN 221', '日本語中級 II', 'Intermediate Japanese II', 'req'), share('lin110', { cat: 'gen', area: 'culture' })],
+      [soon('jpn301', 'JPN 301', '日本と東アジア', 'Japan and East Asia', 'req', { core: true }), soon('jpn310', 'JPN 310', '日本の映画とアニメーション', 'Japanese Film and Animation', 'maj'), soon('jpn320', 'JPN 320', '日本の文学', 'Japanese Literature', 'maj')],
+      [soon('jpn330', 'JPN 330', '高齢化する社会と働き方', 'An Aging Society and the Future of Work', 'maj'), soon('jpn350', 'JPN 350', 'ジュニア論文', 'Junior Paper', 'req')],
+      [soon('jpn410', 'JPN 410', '日本学ゼミ', 'Seminar in Japanese Studies', 'req')],
+      [soon('jpn490', 'JPN 490', '卒業研究', 'Senior Thesis', 'req', { core: true, credits: 6 })]
+    ])
+  });
+
   /* ---------- 学科紹介 ---------- */
   window.DEPT_INTRO = {
     en: { icon: '🗽', en: {
@@ -132,6 +146,14 @@
       learn: 'From history (Hangul, kingdoms, war and growth, democracy) to culture (kimchi, holidays, the Korean Wave, how people relate) and everyday life (apartments and jeonse, exams, a changing family), plus a first step into Korean. Know Korea through stories.',
       reach: 'Intro → Basic → Intermediate. Korean language up to intermediate conversation, reading and writing. Specialist research and interpreter or translator training are not offered.',
       years: ['Intro: Introduction to Korean Studies, Elementary Korean, Korean history, and daily life and society.', 'Basic: popular culture, economy and business, food and festivals, travel and regions, and Intermediate Korean.', 'Intermediate: Korea and East Asia, film and drama, literature, and family and work.', 'Bring it together: a Korean Studies seminar and a senior thesis.'] } };
+  window.DEPT_INTRO.jps = { icon: '🗾', ja: {
+      learn: 'かな文字の誕生、鎖国と黒船、明治の改革、新幹線と戦後の成長といった歴史から、和食とうま味・季節の行事・アニメ・おもてなしの文化、時間どおりの鉄道・コンビニ・働き方・高齢化といった今の暮らし、そして日本語の入門まで。日本を、物語で知ります。',
+      reach: '入門 → 基礎 → 中級まで。日本語は入門と中級の会話・読み書きまで。専門の研究や通訳・翻訳の訓練は扱いません。',
+      years: ['入門：日本学入門・日本語入門・日本の歴史・暮らしと社会。', '基礎：大衆文化（アニメ・漫画・ゲーム）・経済と企業・食と季節の行事・旅と地域・日本語中級。', '中級：日本と東アジア・映画とアニメーション・文学・高齢化と働き方。', 'まとめ：日本学ゼミと卒業研究。'] },
+    en: {
+      learn: 'From history (the birth of kana, the closed country and the black ships, the Meiji reforms, the bullet train and postwar growth) to culture (washoku and umami, seasonal festivals, anime, omotenashi) and everyday life (on-time trains, convenience stores, work, an aging society), plus a first step into Japanese. Know Japan through stories.',
+      reach: 'Intro → Basic → Intermediate. Japanese language up to intermediate conversation, reading and writing. Specialist research and interpreter or translator training are not offered.',
+      years: ['Intro: Introduction to Japanese Studies, Elementary Japanese, Japanese history, and daily life and society.', 'Basic: popular culture (anime, manga, games), economy and business, food and seasonal festivals, travel and regions, and Intermediate Japanese.', 'Intermediate: Japan and East Asia, film and animation, literature, and aging and work.', 'Bring it together: a Japanese Studies seminar and a senior thesis.'] } };
   window.DEPT_HOW = {
     ja: ['少なく教えて、多く学ぶ。1回の講は5分ほど。毎回、話のつかみ（物語・意外な事実）から始めます。', '読んだら、すぐ自分で思い出す小テスト。忘れかけたころに自動で復習します。', '根拠で考え、自分の言葉で説明する。どの学科も、この考える習慣を大事にします。'],
     en: ['Teach less, learn more. Each class takes about 5 minutes and starts with a hook: a story or a surprising fact.', 'Right after reading, a short quiz helps you recall it. Reviews come back just as you start to forget.', 'Think with evidence and explain in your own words. Every department builds these habits of mind.']
