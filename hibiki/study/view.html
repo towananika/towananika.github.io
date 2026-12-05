@@ -21,9 +21,9 @@
          font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; }
   main { max-width:520px; margin:0 auto; padding:8px 16px 48px; }
   /* 学習に集中する形（2026-11-21）：上は細い帯だけ。講えらび・目次は開いたときだけ出す */
-  .bar { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:8px; max-width:520px; margin:0 auto; padding:8px 16px; background:var(--bg); font-size:14px; }
-  .bar > a { color:var(--muted); text-decoration:none; white-space:nowrap; }
-  .bar #prog { position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--sage); transform-origin:left; transform:scaleX(0); }
+  header.bar { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:8px; max-width:520px; margin:0 auto; padding:8px 16px; background:var(--bg); font-size:14px; }
+  header.bar > a { color:var(--muted); text-decoration:none; white-space:nowrap; }
+  header.bar #prog { position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--sage); transform-origin:left; transform:scaleX(0); }
   .fz { display:flex; gap:2px; margin-left:auto; flex:none; white-space:nowrap; } .fz button { all:unset; cursor:pointer; box-sizing:border-box; min-width:34px; height:32px; padding:0 6px; display:grid; place-items:center; border-radius:8px; color:var(--muted); font-weight:700; font-size:13px; }
   .fz button:focus-visible { outline:2px solid var(--blue); }
   .pick { position:relative; min-width:0; flex:1; display:flex; justify-content:center; }
