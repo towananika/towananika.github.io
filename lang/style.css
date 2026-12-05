@@ -1424,3 +1424,32 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .fitl .fb i { display: block; height: 100%; background: var(--sea); border-radius: 99px; }
 .fitl b { grid-column: 2; grid-row: 1 / span 2; font-size: 20px; color: var(--sea); }
 .fitl .fw { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+
+/* 出願（2026-12-05）：学科 → 出願書 → 入学テスト → 審査 → 合格通知 → 署名 */
+.aplsteps { list-style: none; display: flex; gap: 4px; margin: 14px 0 6px; padding: 0; width: 100%; max-width: 480px; }
+.aplsteps li { flex: 1; display: grid; justify-items: center; gap: 2px; font-size: 11px; color: var(--muted); text-align: center; line-height: 1.2; min-width: 0; }
+.aplsteps li i { font-style: normal; width: 24px; height: 24px; border-radius: 99px; display: grid; place-items: center; border: 1.5px solid var(--line); background: var(--card); font-size: 12px; font-weight: 700; }
+.aplsteps li.done i { background: var(--ok); border-color: var(--ok); color: var(--on-accent, #fff); }
+.aplsteps li.now i { background: var(--sea); border-color: var(--sea); color: var(--on-accent, #fff); }
+.aplsteps li.now span { color: var(--ink); font-weight: 700; }
+.apply .paper { text-align: left; }
+.apply h1 { margin: 10px 0 6px; }
+.apply .lead { color: var(--muted); }
+.apldeps { display: grid; gap: 10px; width: 100%; max-width: 480px; margin: 8px 0 12px; }
+.apldeps .ltile.main { min-height: 72px; }
+.apldeps .ltile .ln b { font-size: 18px; }
+.apply .fld { width: 100%; max-width: 480px; margin: 10px 0; }
+.fld textarea { font: inherit; font-size: 16px; font-weight: 400; color: var(--ink); padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); width: 100%; resize: vertical; line-height: 1.5; }
+.apply .chipsrow .fchip { min-height: 44px; }
+.aplLang { justify-content: flex-end; width: 100%; max-width: 480px; }
+.aplq { font-size: 18px; line-height: 1.55; margin: 12px 0; }
+.apply .opts { width: 100%; max-width: 480px; }
+.apply .opt.picked { border-color: var(--sea); background: var(--sea-soft); }
+.aplrev { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 10px; font-size: 16px; }
+.aplrev li { color: var(--muted); transition: color .3s; }
+.aplrev li i { font-style: normal; display: inline-block; width: 22px; color: var(--muted); }
+.aplrev li.ok { color: var(--ink); }
+.aplrev li.ok i { color: var(--ok); font-weight: 700; }
+.aplwhy { border-left: 3px solid var(--glow); padding: 6px 10px; margin: 10px 0; background: var(--card); font-size: 15px; line-height: 1.55; text-align: left; }
+.aplgo { border-color: var(--sea); }
+@media (prefers-reduced-motion: reduce) { .aplrev li { transition: none; } }

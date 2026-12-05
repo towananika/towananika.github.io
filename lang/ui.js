@@ -500,3 +500,9 @@ Object.assign(window.LANG_UI.en, {
   '署名へ進む': 'Go to signing', '学生証と署名の記録': 'Student ID and signing record', '入学の署名をする': 'Sign the register'
 });
 Object.assign(window.LANG_UI.en, { '設定': 'Settings', 'ほかの学科・言語を見る': 'Other departments and languages' });
+Object.assign(window.LANG_UI.en, {   // 出願（2026-12-05）
+  '審査へ進む': 'Go to review', '出願して入学する（約10分）': 'Apply for admission (about 10 min)',
+  'あなたが出願書に書いたこと': 'What you wrote in your application', '{0} / {1} 問': '{0} / {1}',
+  '次は、入学の署名です。そのあと受講申請へ進みます。': 'Next: sign the register. Then you pick your courses.',
+  '合格を受けて、入学の署名へ': 'Accept and sign the register'
+});
