@@ -1960,6 +1960,8 @@
     st.last = today(); S.items[it.k] = st;
   }
 
+  /* 日本語で受けている教養などの科目：内容の問いの答え合わせも日本語で（2026-12-05 ひびき「回答のとき、英語で表示されるもの」） */
+  const jaC = it => { const jq = it && it.kind === 'c' && (jaU(it.unit) || {}).q; return jq ? jq.at(it.qi) : null; };
   function detailOf(q) {
     const it = q.it, p = pack();
     const jp = enOnly() ? '' : `<small class="jp">${esc(it.m || '')}</small>`;
@@ -1968,7 +1970,7 @@
     if (it.kind === 's') return `<b>${esc(disp(p, it.s))}</b>${jp ? '<br>' + jp : ''}`;
     if (it.kind === 'g') return `<b class="letter">${esc(it.w)}</b> = ${esc(it.en || (enOnly() ? '' : it.m))} <small>（e.g. ${esc(rootEx(it).join(', '))}）</small> ${it.en ? jp : ''}`;
     if (it.kind === 'd') return `<b>${esc(it.w)}</b> = ${esc(it.parts.join(' + '))}（${esc(it.glossEn || it.gloss)}）<br>${esc(it.def || (enOnly() ? '' : it.m))} ${it.def ? jp : ''}`;
-    if (it.kind === 'c') return `${esc(it.q)}<br><b>${esc(it.a)}</b>`;
+    if (it.kind === 'c') { const j = jaC(it); return `${esc(j ? j[0] : it.q)}<br><b>${esc(j ? j[1] : it.a)}</b>`; }
     if (it.kind === 'm') return `${esc(it.img)} <b>${esc(it.w)}</b> · ${esc(it.altImg)} ${esc(it.alt)}<br><small class="rulel">${esc(it.ruleT)}</small>`;
     if (it.kind === 'x') return `<b>${esc(it.s)}</b><br><small class="rulel">${t('ルール')}: ${esc(it.ruleT)}</small>`;
     if (it.kind === 'l') return `<b class="letter">${esc(it.w)}</b> = ${esc(it.m)}　<small>${t('例：')}${esc(it.ex)}</small>`;
@@ -2037,7 +2039,24 @@
     const sa = document.getElementById('sayAns'); if (sa) sa.onclick = () => speak(q.say);
     if (!ok && !['s', 'e', 'c'].includes(q.it.kind)) speak(q.say);
     const nx = document.getElementById('next'); nx.focus({ preventScroll: true }); nx.onclick = next;
+    fitSheet();
   }
+  /* 答え合わせの帯は画面の下に重なる。縦長の画面でも、えらんだ答えと正しい答えが帯の上に見えるように、
+     帯の高さだけ下をあけて、かくれていたら少しだけ上へ送る（2026-12-05 ひびき「正解したとき、縦長のUIだと、選択肢が見えなくなる」） */
+  function fitSheet() {
+    const sh = document.getElementById('sheet'), pl = app.querySelector('.play');
+    if (!sh || sh.hidden || !pl) return;
+    pl.style.setProperty('--sheet-h', sh.offsetHeight + 'px'); pl.classList.add('answered');
+    requestAnimationFrame(() => {
+      const ws = [...app.querySelectorAll('.opt.right, .opt.wrong, .word.right, .word.wrong, #built.right, #built.wrong')];
+      if (!ws.length) return;
+      const rs = ws.map(e => e.getBoundingClientRect()), top = Math.min(...rs.map(r => r.top)), bot = Math.max(...rs.map(r => r.bottom));
+      const lim = innerHeight - sh.offsetHeight - 10;
+      if (bot > lim) scrollBy({ top: Math.min(bot - lim, Math.max(0, top - 8)), behavior: 'smooth' });
+    });
+  }
+  addEventListener('resize', fitSheet);
+
   function next() {
     R.i++; liveSet();
     // 入学テスト：力の推定がじゅうぶん確かになったら終わり。まだなら次の問いを選ぶ
@@ -2060,7 +2079,7 @@
     if (it.kind === 's') return disp(p, it.s);
     if (it.kind === 'x') return it.s;
     if (it.kind === 'm') return it.img + ' ' + it.w + ' · ' + it.altImg + ' ' + it.alt;
-    if (it.kind === 'c') return it.q + ' → ' + it.a;
+    if (it.kind === 'c') { const j = jaC(it); return j ? j[0] + ' → ' + j[1] : it.q + ' → ' + it.a; }
     if (it.kind === 'e') return q.fix + '（' + it.s + '）';
     if (it.kind === 'r') return it.old + ' → ' + it.w;
     if (it.kind === 'l') return it.w + ' = ' + it.m;
@@ -2085,7 +2104,7 @@
   const APPEAL_URL = 'https://github.com/towananika/towananika.github.io/issues/new';
   const APPEAL_WHY = ['答えがまちがっている', '正しい答えが2つある', '問いがわかりにくい', 'つづり・文のまちがい', '音・読み上げのまちがい'];
   const appealQs = () => (R.qs || []).map((q, i) => ({ q, i })).filter(x => x.q && x.q.it && R.marks[x.i]).sort((a, b) => (R.marks[a.i] === 'lit') - (R.marks[b.i] === 'lit')).filter((x, j, l) => l.findIndex(y => y.q.it.k === x.q.it.k) === j);
-  const appealLabel = q => isClosed(R) ? (q.it.q || q.it.s || q.it.w || '') : missText(q);
+  const appealLabel = q => isClosed(R) ? ((jaC(q.it) || [])[0] || q.it.q || q.it.s || q.it.w || '') : missText(q);
   function appealHtml() {
     const list = appealQs(); if (!list.length || !isUni(pack())) return '';
     const sent = new Set((S.reports || []).map(r => r.k));
