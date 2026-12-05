@@ -1246,3 +1246,14 @@ button.rndc b { display: block; }
 /* 休けいのロック・自分のリズム（2026-12-05） */
 .brkk { font-size: 17px; line-height: 1.6; margin: 8px 0 12px; }
 .rhy { border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 8px; }
+/* 学科紹介・教育課程（2026-12-05） */
+.dept .dico { font-size: 40px; margin: 8px 0 0; }
+.dyear { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0; background: var(--card); }
+.dyear summary { cursor: pointer; line-height: 1.5; }
+.dsem { font-weight: 700; margin: 10px 0 4px; font-size: 14px; }
+.dcl { list-style: none; padding: 0; margin: 0 0 6px; }
+.dcl li { padding: 3px 0; font-size: 15px; }
+.dcl li.soon { color: var(--muted); }
+.dcl .code { font-size: 12px; margin-right: 6px; }
+.dlinks a { margin-right: 2px; white-space: nowrap; }
+.dept #dGo { margin: 16px 0 8px; }

@@ -6,7 +6,7 @@
 (window.LANG_PACKS = window.LANG_PACKS || {}).la = {
   id: 'la', name: '教養', self: 'Liberal Arts', ui: 'en', tts: 'en-US', noPlace: true, content: true,
   pledge: 'I will learn a little every day. I will think with evidence and explain in my own words. I will not give up.',
-  promise: 'いろんな分野を、英語で、自分の頭で考える。', promiseT: 'Many fields, one habit: think clearly, in English.',
+  promise: 'いろんな分野を、自分の頭で考える。', promiseT: 'Many fields, one habit: think clearly.',
   dept: '教養学科', deptT: 'Department of Liberal Arts',
   about: { motto: 'Lux et Nexus', mottoJ: '光と、つながり', mottoJT: 'Light and connection',
     vision: '言葉の光で、人と人がつながる世界。だれもが自分の力で、世界の人とつながれる未来。',

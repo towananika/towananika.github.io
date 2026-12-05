@@ -1,0 +1,115 @@
+/* 学科の紹介と、教養から生まれた新しい学科（2026-12-05）
+   ひびき「学科紹介とか教育課程紹介とかあればいいな」「教養学科に力を入れたい」「関連に心理学科、哲学学科なども」「AI学科」。
+   - 心理学科（psy）・哲学科（phi）・AI学科（ai）：教養学科（la）と同じしくみ（content: true。表示は選んだ言語、語の説明なし）。
+     入門（100番台）→ 基礎（200番台）→ 中級（300番台）。応用は扱わない（ひびき「この十和名大学では応用は扱わない」）。4年は中級のゼミと卒業研究。
+   - 開いている教養の科目（心理学入門・批判的思考など）は、同じ科目をそのまま共有する（講の記録は学科ごとに別）。
+   - まだ中身のない科目は soon（準備中）。学科紹介の4年の道すじには出す。
+   - DEPT_INTRO：学科紹介のページ（#dept/学科）の文。日本語（ja）と英語（en）。英語学科のページは英語だけ（言語の学科は学ぶ言語で）。 */
+(() => {
+  const P = window.LANG_PACKS = window.LANG_PACKS || {};
+  const la = P.la;
+  const find = id => { for (const l of (la ? la.levels : [])) for (const sj of l.subjects) if (sj.id === id) return sj; return null; };
+  // 教養の科目を共有する（区分だけ変える）。units は同じもの
+  const share = (id, extra) => { const sj = find(id); return sj ? Object.assign({}, sj, extra || {}) : null; };
+  const soon = (id, code, title, titleT, cat, extra) => Object.assign({ id, code, title, titleT, credits: 3, cat, soon: true, units: [] }, extra || {});
+  const lv = (id, title, titleT, cefr, subjects) => ({ id, title, titleT, cefr, subjects: subjects.filter(Boolean) });
+  const T = [['1年 秋学期', 'Freshman · Fall'], ['1年 春学期', 'Freshman · Spring'], ['2年 秋学期', 'Sophomore · Fall'], ['2年 春学期', 'Sophomore · Spring'], ['3年 秋学期', 'Junior · Fall'], ['3年 春学期', 'Junior · Spring'], ['4年 秋学期', 'Senior · Fall'], ['4年 春学期', 'Senior · Spring']];
+  const CEFR = ['B1', 'B1', 'B2', 'B2', 'C1', 'C1', 'C1', 'C1'];
+  const levels = semesters => semesters.map((subs, i) => lv('S' + (i + 1), T[i][0], T[i][1], CEFR[i], subs));
+  const about = la ? la.about : undefined;
+  const base = (id, name, self, dept, deptT, promise, promiseT, core1, core2) => ({
+    id, name, self, ui: 'en', tts: 'en-US', noPlace: true, content: true, dept, deptT, promise, promiseT, about,
+    pledge: la ? la.pledge : 'I will learn a little every day. I will think with evidence and explain in my own words. I will not give up.',
+    degrees: [
+      { id: 'aa', title: '準学士（' + name + '）', titleT: 'Associate of Arts in ' + self, after: 4, total: 60, req: 30, maj: 12, gen: 9, core: core1 },
+      { id: 'ba', title: '学士（' + name + '）', titleT: 'Bachelor of Arts in ' + self, after: 8, total: 120, req: 54, maj: 24, gen: 18, core: core1.concat(core2) }
+    ]
+  });
+
+  /* ---------- 心理学科 ---------- */
+  P.psy = Object.assign(base('psy', '心理学', 'Psychology', '心理学科', 'Department of Psychology', '心のしくみを、証拠で学ぶ。', 'Learn how the mind works, with evidence.', ['psy101', 'psy110'], ['psy310', 'psy490']), {
+    levels: levels([
+      [share('psy101', { cat: 'req', core: true }), share('eco120', { code: 'PSY 120', cat: 'maj' }), share('la101', { cat: 'gen', area: 'thinking' }), share('hum100', { cat: 'gen', core: false, area: 'society' }), soon('psb110', 'BIO 110', '人体生物学', 'Human Biology', 'gen', { area: 'science' })],
+      [soon('psy110', 'PSY 110', '心理学研究法入門', 'Introduction to Research Methods in Psychology', 'req', { core: true, descT: 'How do psychologists know what they know? Experiments, surveys and the famous studies that changed the field.', desc: '心理学者はどうやって確かめるのか。実験、調査、そして分野を変えた有名な研究。' }),
+        soon('psy130', 'PSY 130', '発達心理学入門', 'Introduction to Developmental Psychology', 'req'), soon('psy140', 'PSY 140', '社会心理学入門', 'Introduction to Social Psychology', 'req'), soon('pss110', 'STA 110', '統計学入門', 'Introduction to Statistics', 'gen', { area: 'math' }), share('la105', { cat: 'gen', core: false, area: 'writing' })],
+      [soon('psy201', 'PSY 201', '認知心理学', 'Cognitive Psychology', 'req'), soon('psy210', 'PSY 210', '学習と記憶の心理学', 'Psychology of Learning and Memory', 'req'), soon('psy220', 'PSY 220', '感情の心理学', 'Psychology of Emotion', 'maj'), soon('psy230', 'PSY 230', 'パーソナリティ心理学', 'Personality Psychology', 'maj')],
+      [soon('psy240', 'PSY 240', '生物心理学：脳と行動', 'Biological Psychology: Brain and Behavior', 'req'), soon('psy250', 'PSY 250', '臨床心理学の基礎', 'Foundations of Clinical Psychology', 'maj'), soon('psy260', 'PSY 260', '文化心理学', 'Cultural Psychology', 'maj'), soon('psy270', 'PSY 270', '幸福の心理学', 'Psychology of Well-Being', 'maj')],
+      [soon('psy301', 'PSY 301', '意思決定の心理学', 'Psychology of Judgment and Decision Making', 'req'), soon('psy310', 'PSY 310', '心理統計', 'Statistics for Psychology', 'req', { core: true }), soon('psy320', 'PSY 320', '人間関係の心理学：友情・恋愛・家族', 'Psychology of Relationships: Friendship, Love and Family', 'maj')],
+      [soon('psy330', 'PSY 330', '動機づけの心理学', 'Psychology of Motivation', 'maj'), soon('psy340', 'PSY 340', '健康心理学', 'Health Psychology', 'maj'), soon('psy350', 'PSY 350', 'ジュニア論文', 'Junior Paper', 'req')],
+      [soon('psy410', 'PSY 410', '心理学ゼミ', 'Seminar in Psychology', 'req'), soon('psy420', 'PSY 420', '心と人工知能', 'Mind and Artificial Intelligence', 'maj')],
+      [soon('psy490', 'PSY 490', '卒業研究', 'Senior Thesis', 'req', { core: true, credits: 6 })]
+    ])
+  });
+
+  /* ---------- 哲学科 ---------- */
+  P.phi = Object.assign(base('phi', '哲学', 'Philosophy', '哲学科', 'Department of Philosophy', '大きな問いを、ていねいに考える。', 'Think carefully about the big questions.', ['phi101', 'phi110'], ['phi301', 'phi490']), {
+    levels: levels([
+      [soon('phi101', 'PHI 101', '哲学入門', 'Introduction to Philosophy', 'req', { core: true }), soon('phi110', 'PHI 110', '論理学入門', 'Introduction to Logic', 'req', { core: true }), share('la101', { cat: 'gen', area: 'thinking' }), share('hum100', { cat: 'gen', core: false, area: 'society' })],
+      [soon('phi120', 'PHI 120', '倫理学入門', 'Introduction to Ethics', 'req'), soon('phi130', 'PHI 130', '古代ギリシャ哲学', 'Ancient Greek Philosophy', 'maj'), soon('phi140', 'PHI 140', '東アジア思想入門', 'Introduction to East Asian Thought', 'maj'), share('his101', { cat: 'gen', area: 'culture' }), share('la105', { cat: 'gen', core: false, area: 'writing' })],
+      [soon('phi201', 'PHI 201', '認識論：知るとはどういうことか', 'Epistemology: What Is Knowledge?', 'req'), soon('phi210', 'PHI 210', '近代哲学', 'Modern Philosophy', 'maj'), soon('phi220', 'PHI 220', '政治哲学：正義とは', 'Political Philosophy: Justice', 'maj'), soon('phi230', 'PHI 230', '美学', 'Aesthetics', 'maj')],
+      [soon('phi240', 'PHI 240', '科学哲学', 'Philosophy of Science', 'req'), soon('phi250', 'PHI 250', '心の哲学', 'Philosophy of Mind', 'maj'), soon('phi260', 'PHI 260', '言語哲学', 'Philosophy of Language', 'maj'), share('sci101', { cat: 'gen', area: 'science' })],
+      [soon('phi301', 'PHI 301', '現代倫理学', 'Contemporary Ethics', 'req', { core: true }), soon('phi310', 'PHI 310', '実存主義', 'Existentialism', 'maj'), soon('phi320', 'PHI 320', '東アジアの哲学', 'East Asian Philosophy', 'maj')],
+      [soon('phi330', 'PHI 330', '幸福と生きる意味の哲学', 'Philosophy of Happiness and Meaning', 'maj'), soon('phi340', 'PHI 340', '人工知能の哲学', 'Philosophy of Artificial Intelligence', 'maj'), soon('phi350', 'PHI 350', 'ジュニア論文', 'Junior Paper', 'req')],
+      [soon('phi410', 'PHI 410', '哲学ゼミ', 'Seminar in Philosophy', 'req')],
+      [soon('phi490', 'PHI 490', '卒業研究', 'Senior Thesis', 'req', { core: true, credits: 6 })]
+    ])
+  });
+
+  /* ---------- AI学科 ---------- */
+  P.ai = Object.assign(base('ai', 'AI', 'Artificial Intelligence', 'AI学科', 'Department of Artificial Intelligence', 'AI のしくみを知り、上手に、正しく使う。', 'Understand how AI works, and use it well and wisely.', ['ai101', 'ai110'], ['ai301', 'ai490']), {
+    levels: levels([
+      [soon('ai101', 'AI 101', '人工知能入門', 'Introduction to Artificial Intelligence', 'req', { core: true }), soon('ai110', 'AI 110', 'AI リテラシー', 'AI Literacy', 'req', { core: true }), share('la101', { cat: 'gen', area: 'thinking' }), share('hum100', { cat: 'gen', core: false, area: 'society' })],
+      [soon('ai120', 'AI 120', 'コンピューティングの基礎', 'Foundations of Computing', 'req'), soon('ai130', 'AI 130', 'AI 倫理入門', 'Introduction to AI Ethics', 'req'), soon('ais110', 'STA 110', '統計学入門', 'Introduction to Statistics', 'gen', { area: 'math' }), share('la105', { cat: 'gen', core: false, area: 'writing' })],
+      [soon('ai201', 'AI 201', '機械学習の基礎', 'Foundations of Machine Learning', 'req'), soon('ai210', 'AI 210', 'AI のための確率', 'Probability for AI', 'req'), soon('ai220', 'AI 220', '言語と AI', 'Language and AI', 'maj'), share('lin110', { cat: 'gen', area: 'culture' })],
+      [soon('ai240', 'AI 240', 'ニューラルネットワーク入門', 'Introduction to Neural Networks', 'req'), soon('ai250', 'AI 250', '人と AI のインタラクション', 'Human–AI Interaction', 'maj'), soon('ai260', 'AI 260', '人工知能と社会', 'Artificial Intelligence and Society', 'maj')],
+      [soon('ai301', 'AI 301', '機械学習（中級）', 'Intermediate Machine Learning', 'req', { core: true }), soon('ai310', 'AI 310', '大規模言語モデルのしくみ', 'How Large Language Models Work', 'maj'), soon('ai320', 'AI 320', 'AI の安全性と信頼性', 'AI Safety and Reliability', 'maj')],
+      [soon('ai330', 'AI 330', '認知科学と AI', 'Cognitive Science and AI', 'maj'), soon('ai340', 'AI 340', 'AI ガバナンス', 'AI Governance', 'maj'), soon('ai350', 'AI 350', 'ジュニア論文', 'Junior Paper', 'req')],
+      [soon('ai410', 'AI 410', 'AI ゼミ', 'Seminar in AI', 'req')],
+      [soon('ai490', 'AI 490', '卒業研究', 'Senior Thesis', 'req', { core: true, credits: 6 })]
+    ])
+  });
+
+  /* ---------- 学科紹介 ---------- */
+  window.DEPT_INTRO = {
+    en: { icon: '🗽', en: {
+      learn: 'American English from zero, with a real college structure: vocabulary, grammar, sounds, reading, listening, speaking and writing, plus general education about life and culture in the US.',
+      reach: 'Six levels, one per semester: A1, A2, B1, B1+, B2, B2+. The goal is B2 in four years. If a level is hard, you can redo it. Year 4 adds C1 for those who want more.',
+      years: ['Foundations: everyday words, basic grammar, sounds, and short stories (A1–A2).', 'Into real life: business English, intermediate grammar, roots, reading and listening (B1–B1+).', 'Reaching B2: financial English, negotiation, discussion, economic news, and variety courses.', 'Going further: B2+ and C1, a junior paper, seminars, and a minor if you like.'] } },
+    la: { icon: '📚', ja: {
+      learn: 'アメリカのリベラルアーツ大学の形で、心・社会・自然・歴史・ことばを広く学びます。考える力（批判的思考）と書く力を土台に、ひとつの問いを、いくつもの分野の目で見る習慣を育てます。',
+      reach: 'どの分野も 入門 → 基礎 → 中級 まで。応用や専門の研究は扱いません（もっと深く進みたい人は、ここで作った土台を持って次の学校へ）。',
+      years: ['広く始める：人間学入門・批判的思考・学術的文章作法、心理学・経済学・科学・歴史・言語学の入門。', '土台を固める：統計・倫理・社会・文化・芸術の基礎。2年で準学士（60単位）。', '中級へ：研究方法論とゼミ。自分の問いを立て、調べて、説明する。', 'つなげる：分野をつなぐ学際研究と、卒業研究。'] },
+      en: {
+      learn: 'In the style of an American liberal arts college, you study the mind, society, nature, history and language. Critical thinking and writing are the base, and you build the habit of looking at one question through many fields.',
+      reach: 'Every field goes Intro → Basic → Intermediate. Advanced and specialist study is not offered here: take the base you build here to your next school.',
+      years: ['Start wide: Human Studies, Critical Thinking, Academic Writing, and introductions to psychology, economics, science, history and linguistics.', 'Build the base: statistics, ethics, society, culture and the arts. An associate degree (60 credits) after two years.', 'Go intermediate: research methods and seminars. Ask your own question, look into it, and explain it.', 'Connect: interdisciplinary study and a senior thesis.'] } },
+    psy: { icon: '🧠', ja: {
+      learn: '人はなぜそう考え、感じ、行動するのか。記憶・学習・感情・人間関係・意思決定を、実験とデータで学びます。毎回、有名な研究や身近な話から始めます。',
+      reach: '入門 → 基礎 → 中級まで。カウンセリングなどの臨床の資格や、専門の研究は扱いません。',
+      years: ['入門：心理学入門・経済心理学・研究法入門・発達・社会心理学。', '基礎：認知・学習と記憶・感情・パーソナリティ・脳と行動。', '中級：意思決定・心理統計・人間関係（友情・恋愛・家族）・動機づけ・健康。', 'まとめ：心理学ゼミと卒業研究。'] },
+      en: {
+      learn: 'Why do people think, feel and act the way they do? Study memory, learning, emotion, relationships and decisions through experiments and data. Each class starts from a famous study or an everyday story.',
+      reach: 'Intro → Basic → Intermediate. Clinical training (such as counseling licenses) and specialist research are not offered.',
+      years: ['Intro: Introduction to Psychology, Economic Psychology, research methods, development and social psychology.', 'Basic: cognition, learning and memory, emotion, personality, brain and behavior.', 'Intermediate: decision making, statistics, relationships (friendship, love, family), motivation and health.', 'Bring it together: a psychology seminar and a senior thesis.'] } },
+    phi: { icon: '🏛️', ja: {
+      learn: '何が正しいのか、知るとはどういうことか、よく生きるとは。ソクラテスから東アジアの思想、AI の時代の問いまで、大きな問いをていねいに考え、自分の言葉で説明する力を育てます。',
+      reach: '入門 → 基礎 → 中級まで。専門の研究や原典の深い読みは扱いません。',
+      years: ['入門：哲学入門・論理学入門・倫理学入門・古代ギリシャ・東アジアの思想。', '基礎：認識論・近代哲学・正義・美学・科学と心と言語の哲学。', '中級：現代倫理学・実存主義・東アジアの哲学・幸福と生きる意味・AI の哲学。', 'まとめ：哲学ゼミと卒業研究。'] },
+      en: {
+      learn: 'What is right? What does it mean to know something? How should we live? From Socrates to East Asian thought to questions of the AI age, learn to think carefully about big questions and explain them in your own words.',
+      reach: 'Intro → Basic → Intermediate. Specialist research and close reading of original texts are not offered.',
+      years: ['Intro: Introduction to Philosophy, Logic, Ethics, Ancient Greek Philosophy and East Asian Thought.', 'Basic: knowledge, modern philosophy, justice, beauty, and the philosophy of science, mind and language.', 'Intermediate: contemporary ethics, existentialism, East Asian philosophy, happiness and meaning, and the philosophy of AI.', 'Bring it together: a philosophy seminar and a senior thesis.'] } },
+    ai: { icon: '🤖', ja: {
+      learn: 'AI はどう生まれ、どう動き、社会をどう変えるのか。歴史としくみ、上手な使い方、倫理と安全を、物語から学びます。プログラミングの経験はいりません。',
+      reach: '入門 → 基礎 → 中級まで。AI を作る仕事のための専門の技術（応用・研究開発）は扱いません。',
+      years: ['入門：人工知能入門（歴史としくみ）・AI リテラシー・コンピューティングの基礎・AI 倫理入門。', '基礎：機械学習・確率・言語と AI・ニューラルネットワーク・人と AI。', '中級：機械学習（中級）・大規模言語モデルのしくみ・安全性と信頼性・ガバナンス。', 'まとめ：AI ゼミと卒業研究。'] },
+      en: {
+      learn: 'Where did AI come from, how does it work, and how is it changing society? Learn its history and inner workings, how to use it well, and its ethics and safety, through stories. No programming experience needed.',
+      reach: 'Intro → Basic → Intermediate. Specialist skills for building AI (advanced engineering and research) are not offered.',
+      years: ['Intro: Introduction to AI (history and how it works), AI Literacy, Foundations of Computing, and AI Ethics.', 'Basic: machine learning, probability, language and AI, neural networks, and people and AI.', 'Intermediate: machine learning, how large language models work, safety and reliability, and governance.', 'Bring it together: an AI seminar and a senior thesis.'] } }
+  };
+  window.DEPT_HOW = {
+    ja: ['少なく教えて、多く学ぶ。1回の講は5分ほど。毎回、話のつかみ（物語・意外な事実）から始めます。', '読んだら、すぐ自分で思い出す小テスト。忘れかけたころに自動で復習します。', '根拠で考え、自分の言葉で説明する。どの学科も、この考える習慣を大事にします。'],
+    en: ['Teach less, learn more. Each class takes about 5 minutes and starts with a hook: a story or a surprising fact.', 'Right after reading, a short quiz helps you recall it. Reviews come back just as you start to forget.', 'Think with evidence and explain in your own words. Every department builds these habits of mind.']
+  };
+})();
