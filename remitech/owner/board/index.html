@@ -178,6 +178,27 @@ a.jump{text-decoration:none;display:inline-block}
 .lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
 .lang button{font:14px var(--f);color:var(--muted);background:none;border:0;padding:5px 14px;cursor:pointer}
 .lang button[aria-pressed="true"]{background:var(--link);color:var(--on);font-weight:700}
+.dayview{display:none}
+/* スマホは1日ずつのカード（2026-12-05） */
+@media (max-width:719px){
+.board{display:none}.dayview{display:block}
+.daynav{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;background:var(--bg)}
+.daynav button{width:48px;height:44px;font:700 24px/1 var(--f);color:var(--link);background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.daynav button:disabled{opacity:.35;cursor:default}
+.dlabel{font-size:20px;display:flex;align-items:baseline;gap:4px}.dlabel small{font-size:14px;color:var(--muted);font-weight:400}.dlabel.we small{color:var(--link)}
+.dlabel .tdy{margin-left:6px;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--link);color:var(--on);align-self:center}
+#dayList{min-height:50vh;touch-action:pan-y}
+.dsum{margin:4px 0 8px;font-size:14px;color:var(--muted)}.dnone{margin:24px 0;text-align:center;color:var(--muted)}
+.dcard{margin:0 0 12px;border:1px solid var(--line);border-left:6px solid color-mix(in srgb,var(--c) 72%,#1B1F26);border-radius:10px;background:var(--panel);overflow:hidden}
+.dcard h3{margin:0;padding:6px 12px;font-size:15px;background:color-mix(in srgb,var(--c) 14%,var(--panel))}
+.dcard ul{list-style:none;margin:0;padding:0}
+.dcard li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--line)}
+.dcard .dt{font-variant-numeric:tabular-nums;font-weight:700;width:3.2em;flex:none}
+.dcard .dn{flex:1;min-width:0;line-height:1.4}.dcard .dn small{color:var(--muted)}
+.dcard .dn em{font-style:normal;font-size:12px;color:var(--oth);margin-left:6px}
+.dcard .ds{display:block;font-size:12px;color:var(--muted)}.dcard li.late .ds{color:var(--warn);font-weight:700}.dcard li.ok .ds{color:var(--ok)}
+.dcard .dd{flex:none}.dcard .dd .d{width:36px;height:36px}
+}
 </style>
 </head>
 <body>
@@ -209,6 +230,7 @@ a.jump{text-decoration:none;display:inline-block}
     <p class="toast" id="toast" role="status" aria-live="polite"></p>
     <div class="skipmenu" id="skipmenu" role="menu" hidden></div>
     <div class="board" id="board"><table id="tbl"></table></div>
+    <div class="dayview" id="dayView"><div class="daynav"><button type="button" id="dayPrev" aria-label="前の日">‹</button><b id="dayLabel"></b><button type="button" id="dayNext" aria-label="次の日">›</button></div><div id="dayList"></div></div>
     <p class="hint" data-t="hint">丸を押す＝予約済み ・ ダブルクリック／長押し＝投稿しない（理由を選ぶ）</p>
     <div class="legend" id="legend"><span><i class="d ok">✓</i><b data-t="lgOk">予約済み</b></span><span><i class="d tmp">✓</i><b data-t="lgTmp">仮チェック（オーナーが確定する）</b></span><span><i class="d"></i><b data-t="lgTodo">まだ（押すと予約済み）</b></span><span id="lgSkips"></span><span><i class="d late"></i><b data-t="lgLate">過ぎたのに予約なし</b></span><span><i class="d off"></i><b data-t="lgOff">予定なし</b></span><span><i class="d oth"></i><b data-t="lgOth">ほかの人の担当（紫の点線）</b></span></div>
   </div>
@@ -379,6 +401,15 @@ function state(ch, r, date, opt) {
   return 'todo';
 }
 
+// 1つの枠（行×日）の丸。表とスマホの1日表示で同じものを使う（2026-12-05）
+function cellOf(c, r, ri, d, today) {
+  const s = state(c.id, r, d), ow = ownerOf(c.id, r, d), mk = ownSet(c.id, r, d) ? esc([...tOwner(ow)][0] || '') : '';
+  const late = s === 'todo' && d < today, rs = s === 'skip' ? reasonOf(c.id, r, d) : null;
+  const title = `${esc(c.name)} ${esc(tw(r.label))} ${+d.slice(5, 7)}/${+d.slice(8)}：${late ? T().late : T().st[s]}${rs ? '（' + esc(reasonText(rs)) + '）' : ''}${ow ? ' / ' + T().owner + ' ' + tOwner(ow) : ''}`;
+  const dot = rs ? `<button type="button" class="d skip r-${rs.id}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(tw(r.label))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().st.skip}（${esc(reasonText(rs))}）">${T().rmark[rs.id]}</button>` : s === 'todo' || s === 'tmp' || (s === 'ok' && hubOk && state(c.id, r, d, { hubOnly: true }) === 'ok') ? `<button type="button" class="d ${s === 'ok' ? 'ok' : s === 'tmp' ? 'tmp' : ''}${ow ? ' oth' : ''}${late ? ' late' : ''}${d === today ? ' now' : ''}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(tw(r.label))} ${+d.slice(5, 7)}/${+d.slice(8)}：${assign ? (ow === ASSIGNEE ? T().toUnassign : T().toAssign(tOwner(ASSIGNEE))) : s === 'ok' ? T().toTodo : s === 'tmp' ? T().st.tmp : T().toDone}">${s === 'ok' || s === 'tmp' ? '✓' : mk}</button>` : `<i class="d ${s === 'todo' ? '' : s}">${s === 'ok' ? '✓' : s === 'skip' ? T().skipMark : ''}</i>`;
+  return { s, ow, late, rs, title, dot };
+}
+
 function render(scroll) {
   const m = $('month').value, only = $('proj').value, today = localDate(new Date());
   const [y, mo] = m.split('-').map(Number), n = new Date(y, mo, 0).getDate();
@@ -390,8 +421,8 @@ function render(scroll) {
     const rows = rowsOf(c.id); if (!rows.length) continue;
     let plan = 0, ok = 0; const body = rows.map((r, ri) => {
       const own = OWNER[c.id + '|' + r.label] || '';
-      const cells = dates.map((d) => { const s = state(c.id, r, d), ow = ownerOf(c.id, r, d), mk = ownSet(c.id, r, d) ? esc([...tOwner(ow)][0] || '') : ''; if (s !== 'off' && s !== 'skip') { plan++; if (s !== 'todo') ok++; } const late = s === 'todo' && d < today, rs = s === 'skip' ? reasonOf(c.id, r, d) : null;
-        return `<td class="${d === today ? 'today' : ''}${d < today ? ' past' : ''}" title="${esc(c.name)} ${esc(tw(r.label))} ${+d.slice(5, 7)}/${+d.slice(8)}：${late ? T().late : T().st[s]}${rs ? '（' + esc(reasonText(rs)) + '）' : ''}${ow ? ' / ' + T().owner + ' ' + tOwner(ow) : ''}">${rs ? `<button type="button" class="d skip r-${rs.id}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(tw(r.label))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().st.skip}（${esc(reasonText(rs))}）">${T().rmark[rs.id]}</button>` : s === 'todo' || s === 'tmp' || (s === 'ok' && hubOk && state(c.id, r, d, { hubOnly: true }) === 'ok') ? `<button type="button" class="d ${s === 'ok' ? 'ok' : s === 'tmp' ? 'tmp' : ''}${ow ? ' oth' : ''}${late ? ' late' : ''}${d === today ? ' now' : ''}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(tw(r.label))} ${+d.slice(5, 7)}/${+d.slice(8)}：${assign ? (ow === ASSIGNEE ? T().toUnassign : T().toAssign(tOwner(ASSIGNEE))) : s === 'ok' ? T().toTodo : s === 'tmp' ? T().st.tmp : T().toDone}">${s === 'ok' || s === 'tmp' ? '✓' : mk}</button>` : `<i class="d ${s === 'todo' ? '' : s}">${s === 'ok' ? '✓' : s === 'skip' ? T().skipMark : ''}</i>`}</td>`; }).join('');
+      const cells = dates.map((d) => { const x = cellOf(c, r, ri, d, today), s = x.s; if (s !== 'off' && s !== 'skip') { plan++; if (s !== 'todo') ok++; }
+        return `<td class="${d === today ? 'today' : ''}${d < today ? ' past' : ''}" title="${x.title}">${x.dot}</td>`; }).join('');
       const pf = (r.platforms || ['X']).map((x) => PF[x] || x).join('・');
       const who = own ? `<span class="tag">${T().owner} ${esc(tOwner(own))}</span>` : '';
       const lb = tw(r.label);
@@ -410,9 +441,47 @@ function render(scroll) {
     for (const c of chans) { if (only && c.id !== only) continue; for (const r of rowsOf(c.id)) if (state(c.id, r, today) === 'todo') { const pf = (r.platforms || ['X']).map((x) => PF[x] || x).join('・'); left.push(`${c.name.length > 8 ? c.id.toUpperCase() : c.name} ${r.label && !r.label.startsWith(pf) ? pf + ' ' + r.label : (r.label || pf)}${ownerOf(c.id, r, today) ? '（' + tOwner(ownerOf(c.id, r, today)) + '）' : ''}`); } }
     $('today').textContent = left.length ? `今日まだの予約 ${left.length}件：${left.join('、')}` : '今日の予約はすべて完了です。';
   } else $('today').textContent = '';
+  renderDay();
   if (scroll) { const h = document.getElementById('h-' + today), b = $('board'); if (h) b.scrollLeft = Math.max(0, h.getBoundingClientRect().left - b.getBoundingClientRect().left + b.scrollLeft - b.querySelector('.rowh').offsetWidth - b.querySelector('.pjh').offsetWidth - 2 * h.offsetWidth); }
 }
 $('proj').addEventListener('change', () => render(false));
+// スマホ（幅 719px 以下）は表の代わりに1日ずつ、その日の枠をカードで並べる（2026-12-05 remitech指定：各日の投稿予約をスマホで確かめたい）
+// ‹ › か左右のスワイプで前後の日へ。丸の押し方は表と同じ。パソコンの表は変えない
+let day = '';
+function renderDay() {
+  const m = $('month').value, only = $('proj').value, today = localDate(new Date());
+  if (!day || day.slice(0, 7) !== m) day = today.slice(0, 7) === m ? today : m + '-01';
+  const dt = new Date(day + 'T00:00:00'), w = dt.getDay();
+  $('dayLabel').innerHTML = `${+day.slice(5, 7)}/${+day.slice(8)}<small>（${T().wd[w]}）</small>${day === today ? `<span class="tdy">${T().today}</span>` : ''}`;
+  $('dayLabel').className = 'dlabel' + (w === 0 || w === 6 ? ' we' : '');
+  const opts = [...$('month').options].map((o) => o.value), d0 = opts[0] + '-01', last = opts[opts.length - 1];
+  const prev = new Date(dt); prev.setDate(prev.getDate() - 1); const next = new Date(dt); next.setDate(next.getDate() + 1);
+  $('dayPrev').disabled = localDate(prev) < d0; $('dayNext').disabled = localDate(next).slice(0, 7) > last;
+  let html = '', plan = 0, ok = 0;
+  for (const c of chans) {
+    if (only && c.id !== only) continue;
+    const items = rowsOf(c.id).map((r, ri) => ({ r, ri, x: cellOf(c, r, ri, day, today) })).filter((o) => o.x.s !== 'off').sort((a, b) => (timeOn(c.id, a.r, day) || '').localeCompare(timeOn(c.id, b.r, day) || ''));  // 時刻の順
+    if (!items.length) continue;
+    html += `<section class="dcard" style="--c:${esc(c.color || '#5b7bb0')}"><h3>${esc(c.name)}</h3><ul>` + items.map(({ r, ri, x }) => {
+      if (x.s !== 'skip') { plan++; if (x.s !== 'todo') ok++; }
+      const pf = (r.platforms || ['X']).map((p) => PF[p] || p).join('・'), lb = tw(r.label);
+      const name = r.label && !r.label.startsWith(pf) ? `${pf} <small>${esc(lb)}</small>` : esc(lb || pf);
+      const st = x.late ? T().lgLate : x.rs ? T().st.skip + '：' + esc(reasonText(x.rs)) : T().st[x.s];
+      return `<li class="${x.s}${x.late ? ' late' : ''}"><span class="dt">${esc(timeOn(c.id, r, day) || '')}</span><span class="dn">${name}${x.ow ? `<em>${T().owner} ${esc(tOwner(x.ow))}</em>` : ''}<span class="ds">${st}</span></span><span class="dd">${x.dot}</span></li>`;
+    }).join('') + '</ul></section>';
+  }
+  $('dayList').innerHTML = html ? `<p class="dsum">${T().booked} ${ok}/${plan}</p>` + html : `<p class="dnone">${T().st.off}</p>`;
+}
+function moveDay(n) {
+  const dt = new Date(day + 'T00:00:00'); dt.setDate(dt.getDate() + n); const nd = localDate(dt);
+  if (![...$('month').options].some((o) => o.value === nd.slice(0, 7))) return;
+  day = nd; if ($('month').value !== nd.slice(0, 7)) { $('month').value = nd.slice(0, 7); render(false); } else renderDay();
+}
+$('dayPrev').addEventListener('click', () => moveDay(-1));
+$('dayNext').addEventListener('click', () => moveDay(1));
+let swX = 0, swY = 0;
+$('dayList').addEventListener('touchstart', (e) => { swX = e.touches[0].clientX; swY = e.touches[0].clientY; }, { passive: true });
+$('dayList').addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - swX, dy = e.changedTouches[0].clientY - swY; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) moveDay(dx < 0 ? 1 : -1); }, { passive: true });
 
 // 予約完了の切り替え：ハブの予約タブと同じ枠（キー「チャンネル|日付|SNS|時刻」）に scheduled を書く。ほかの印（返信・準備中など）はそのまま
 const teamCode = () => { try { return localStorage.getItem('remitech-team-code') || ''; } catch { return ''; } };
@@ -484,8 +553,9 @@ async function confirmSlots(list) {
 $('fixBtn').addEventListener('click', () => confirmSlots(tmpList.slice()));
 // 押し方（2026-12-04 remitech指定）：1回クリック＝予約完了の切り替え、ダブルクリック（スマホは長押しか2回タップ）＝「投稿しない」の理由を選ぶ。
 // ダブルクリックと見分けるため、1回クリックは少し（0.28秒）待ってから動かす。「投稿しない」の丸は1回でも理由のメニューを開く
+const BOARDS = [$('tbl'), $('dayList')];
 let clickTimer = 0, pressTimer = 0, longDone = false, lastBtn = null, lastAt = 0;
-$('tbl').addEventListener('click', (e) => {
+BOARDS.forEach((el) => el.addEventListener('click', (e) => {
   const b = e.target.closest('button.d'); if (!b) return;
   if (longDone) { longDone = false; return; }
   if (assign) { setOwner(b); return; }
@@ -493,15 +563,15 @@ $('tbl').addEventListener('click', (e) => {
   const now = Date.now();
   if (clickTimer && lastBtn === b && now - lastAt < 300) { clearTimeout(clickTimer); clickTimer = 0; openSkip(b); return; }
   clearTimeout(clickTimer); lastBtn = b; lastAt = now; clickTimer = setTimeout(() => { clickTimer = 0; toggle(b); }, 280);
-});
-$('tbl').addEventListener('pointerdown', (e) => {
+}));
+BOARDS.forEach((el) => el.addEventListener('pointerdown', (e) => {
   const b = e.target.closest('button.d'); if (!b || assign || e.pointerType === 'mouse') return;
   clearTimeout(pressTimer); longDone = false;
   pressTimer = setTimeout(() => { longDone = true; clearTimeout(clickTimer); clickTimer = 0; if (navigator.vibrate) navigator.vibrate(15); openSkip(b); }, 500);
-});
-['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => $('tbl').addEventListener(ev, () => clearTimeout(pressTimer)));
+}));
+['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => BOARDS.forEach((el) => el.addEventListener(ev, () => clearTimeout(pressTimer))));
 // 右クリック（パソコン）でも理由のメニュー。長押しで出るスマホのメニューは止める
-$('tbl').addEventListener('contextmenu', (e) => { const b = e.target.closest('button.d'); if (!b || assign) return; e.preventDefault(); if (!longDone) openSkip(b); });
+BOARDS.forEach((el) => el.addEventListener('contextmenu', (e) => { const b = e.target.closest('button.d'); if (!b || assign) return; e.preventDefault(); if (!longDone) openSkip(b); }));
 // 理由のメニュー
 let menuFor = null;
 function openSkip(btn) {
@@ -610,7 +680,7 @@ document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('cli
   $('proj').value = pv; $('month').value = mv; render(false);
 }));
 // 「今日へ」：今月に戻して今日の列までスクロール
-$('jump').addEventListener('click', () => { const m = localDate(new Date()).slice(0, 7); if ($('month').value !== m) $('month').value = m; render(true); });
+$('jump').addEventListener('click', () => { day = ''; const m = localDate(new Date()).slice(0, 7); if ($('month').value !== m) $('month').value = m; render(true); });
 // 説明と凡例はふだん閉じたまま（「説明」を押したときだけ）（2026-12-01 remitech指定）
 applyLang();
 // SNS 運用方針と行の手順メモ（内部資料）：ハブのログイン（localStorage 'remitech-auth'）で関係者だけがサーバーから読む（2026-12-04 remitech指定）
