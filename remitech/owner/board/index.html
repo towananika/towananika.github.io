@@ -377,8 +377,9 @@ const reasonText = (rs) => rs.id === 'etc' && rs.text ? rs.text : T().reasons[rs
 // 行の手順メモ（見出しにマウスを乗せると出る）とSNS運用方針は内部資料なので、このファイルには書かない。
 // ハブにログインした関係者（member）にだけ、サーバーの /internal/sns-ops（KV in:sns-ops）から渡す（2026-12-04 remitech指定）
 // 投稿時間を変えた行：変える前の日は、前の時刻の印を読む（過去の印が「まだ」に見えないように）（2026-12-01）
-const OLD_TIME = { 'nacha|IG 動画': { before: '2026-12-01', time: '20:10' }, 'reel|IG ストーリー': { before: '2026-12-01', time: '17:00' } };
-const timeOn = (ch, r, date) => { const o = OLD_TIME[ch + '|' + r.label]; return o && date < o.before ? o.time : r.time; };
+// 古い順に並べる。NACHA の IG 動画（リール）は 12/6 から 21:00 → 12:00（2026-12-05 remitech指定）
+const OLD_TIME = { 'nacha|IG 動画': [{ before: '2026-12-01', time: '20:10' }, { before: '2026-12-06', time: '21:00' }], 'reel|IG ストーリー': [{ before: '2026-12-01', time: '17:00' }] };
+const timeOn = (ch, r, date) => { const o = (OLD_TIME[ch + '|' + r.label] || []).find((x) => date < x.before); return o ? o.time : r.time; };
 // 行は時刻の順、同じ時刻は SNS の順（2026-12-05 remitech指定）。丸の data-row はこの順の番号
 const PF_ORDER = ['X', 'IG', 'IGS', 'FB', 'TT', 'YT', 'TG'];
 const pfRank = (r) => PF_ORDER.indexOf((r.platforms || ['X'])[0]) + 1 || 99;
