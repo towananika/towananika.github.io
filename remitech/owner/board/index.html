@@ -191,15 +191,18 @@ a.jump{text-decoration:none;display:inline-block}
 .dlabel .tdy{margin-left:6px;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--link);color:var(--on);align-self:center}
 #dayList{min-height:50vh;touch-action:pan-y}
 .dsum{margin:4px 0 8px;font-size:14px;color:var(--muted)}.dnone{margin:24px 0;text-align:center;color:var(--muted)}
-.dcard{margin:0 0 12px;border:1px solid var(--line);border-left:6px solid color-mix(in srgb,var(--c) 72%,#1B1F26);border-radius:10px;background:var(--panel);overflow:hidden}
-.dcard h3{margin:0;padding:6px 12px;font-size:15px;background:color-mix(in srgb,var(--c) 14%,var(--panel))}
-.dcard ul{list-style:none;margin:0;padding:0}
-.dcard li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--line)}
-.dcard .dt{font-variant-numeric:tabular-nums;font-weight:700;width:3.2em;flex:none}
-.dcard .dn{flex:1;min-width:0;line-height:1.4}.dcard .dn small{color:var(--muted)}
-.dcard .dn em{font-style:normal;font-size:12px;color:var(--oth);margin-left:6px}
-.dcard .ds{display:block;font-size:12px;color:var(--muted)}.dcard li.late .ds{color:var(--warn);font-weight:700}.dcard li.ok .ds{color:var(--ok)}
-.dcard .dd{flex:none}.dcard .dd .d{width:36px;height:36px}
+.wk{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px}
+.wk th,.wk td{height:40px;min-width:0;padding:0;border-bottom:1px solid var(--line)}
+.wk thead th{width:calc((100% - 96px)/7);background:var(--panel2);font-size:13px;line-height:1.2;padding:4px 0;position:static}
+.wk thead th:first-child{width:96px}
+.wk thead th.we{color:var(--link)}.wk thead th.today{background:var(--link);color:var(--on)}.wk thead th.today small{color:var(--on)}
+.wk tbody th[scope=row]{text-align:left;padding:2px 6px 2px 8px;line-height:1.25;white-space:normal;font-size:13px;box-shadow:inset 4px 0 0 color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 7%,var(--panel))}
+.wk tbody th small{color:var(--muted);font-weight:400}.wk .wt{display:block;font-size:11px;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+.wk tr.wp th{text-align:left;padding:4px 10px;height:auto;font-size:14px;color:#FBF9F4;background:color-mix(in srgb,var(--c) 72%,#1B1F26)}
+.wk tbody tr.wp th small{margin-left:8px;font-weight:400;font-size:12px;opacity:.9;color:inherit}
+.wk td.today{box-shadow:inset 2px 0 0 var(--link),inset -2px 0 0 var(--link)}
+.wk td.past .d{opacity:.45}.wk td.past .d.late,.wk td.past .d.tmp{opacity:1}
+.wk .d{width:28px;height:28px}
 }
 </style>
 </head>
@@ -232,7 +235,7 @@ a.jump{text-decoration:none;display:inline-block}
     <p class="toast" id="toast" role="status" aria-live="polite"></p>
     <div class="skipmenu" id="skipmenu" role="menu" hidden></div>
     <div class="board" id="board"><table id="tbl"></table></div>
-    <div class="dayview" id="dayView"><div class="daynav"><button type="button" id="dayPrev" aria-label="前の日">‹</button><b id="dayLabel"></b><button type="button" id="dayNext" aria-label="次の日">›</button></div><div id="dayList"></div></div>
+    <div class="dayview" id="dayView"><div class="daynav"><button type="button" id="dayPrev" aria-label="前の7日">‹</button><b id="dayLabel"></b><button type="button" id="dayNext" aria-label="次の7日">›</button></div><div id="dayList"></div></div>
     <p class="hint" data-t="hint">丸を押す＝予約済み ・ ダブルクリック／長押し＝投稿しない（理由を選ぶ）</p>
     <div class="legend" id="legend"><span><i class="d ok">✓</i><b data-t="lgOk">予約済み</b></span><span><i class="d tmp">✓</i><b data-t="lgTmp">仮チェック（オーナーが確定する）</b></span><span><i class="d"></i><b data-t="lgTodo">まだ（押すと予約済み）</b></span><span id="lgSkips"></span><span><i class="d late"></i><b data-t="lgLate">過ぎたのに予約なし</b></span><span><i class="d off"></i><b data-t="lgOff">予定なし</b></span><span><i class="d oth"></i><b data-t="lgOth">ほかの人の担当（紫の点線）</b></span></div>
   </div>
@@ -461,42 +464,47 @@ function render(scroll) {
   if (scroll) { const h = document.getElementById('h-' + today), b = $('board'); if (h) b.scrollLeft = Math.max(0, h.getBoundingClientRect().left - b.getBoundingClientRect().left + b.scrollLeft - b.querySelector('.rowh').offsetWidth - b.querySelector('.pjh').offsetWidth - 2 * h.offsetWidth); }
 }
 $('proj').addEventListener('change', () => render(false));
-// スマホ（幅 719px 以下）は表の代わりに1日ずつ、その日の枠をカードで並べる（2026-12-05 remitech指定：各日の投稿予約をスマホで確かめたい）
-// ‹ › か左右のスワイプで前後の日へ。丸の押し方は表と同じ。パソコンの表は変えない
-let day = '';
+// スマホ（幅 719px 以下）は表の代わりに、今日から7日間の表（2026-12-05 remitech指定：今日からあと7日間の投稿予約がどうなっているか見たい）
+// 縦はプロジェクトごとの行（SNS・種類・時刻）、横は7日。‹ › か左右のスワイプで7日ずつ動く。丸の押し方は表と同じ。パソコンの表は変えない
+let day = '';  // 7日の最初の日
+const addDays = (d, n) => { const x = new Date(d + 'T00:00:00'); x.setDate(x.getDate() + n); return localDate(x); };
 function renderDay() {
   const m = $('month').value, only = $('proj').value, today = localDate(new Date());
   if (!day || day.slice(0, 7) !== m) day = today.slice(0, 7) === m ? today : m + '-01';
-  const dt = new Date(day + 'T00:00:00'), w = dt.getDay();
-  $('dayLabel').innerHTML = `${+day.slice(5, 7)}/${+day.slice(8)}<small>（${T().wd[w]}）</small>${day === today ? `<span class="tdy">${T().today}</span>` : ''}`;
-  $('dayLabel').className = 'dlabel' + (w === 0 || w === 6 ? ' we' : '');
-  const opts = [...$('month').options].map((o) => o.value), d0 = opts[0] + '-01', last = opts[opts.length - 1];
-  const prev = new Date(dt); prev.setDate(prev.getDate() - 1); const next = new Date(dt); next.setDate(next.getDate() + 1);
-  $('dayPrev').disabled = localDate(prev) < d0; $('dayNext').disabled = localDate(next).slice(0, 7) > last;
-  let html = '', plan = 0, ok = 0;
+  const days = Array.from({ length: 7 }, (_, i) => addDays(day, i)), end = days[6];
+  const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8)}`;
+  $('dayLabel').innerHTML = `${md(day)}<small>（${T().wd[new Date(day + 'T00:00:00').getDay()]}）</small> 〜 ${md(end)}<small>（${T().wd[new Date(end + 'T00:00:00').getDay()]}）</small>`;
+  $('dayLabel').className = 'dlabel';
+  const opts = [...$('month').options].map((o) => o.value);
+  $('dayPrev').disabled = addDays(day, -1).slice(0, 7) < opts[0]; $('dayNext').disabled = addDays(day, 7).slice(0, 7) > opts[opts.length - 1];
+  let body = '', plan = 0, ok = 0;
   for (const c of chans) {
     if (only && c.id !== only) continue;
-    const items = rowsOf(c.id).map((r, ri) => ({ r, ri, x: cellOf(c, r, ri, day, today) })).filter((o) => o.x.s !== 'off');  // rowsOf で時刻の順
-    if (!items.length) continue;
-    html += `<section class="dcard" style="--c:${esc(c.color || '#5b7bb0')}"><h3>${esc(c.name)}</h3><ul>` + items.map(({ r, ri, x }) => {
-      if (x.s !== 'skip') { plan++; if (x.s !== 'todo') ok++; }
-      const nm = nameOf(c.id, r), name = `<b>${esc(nm.pf)}</b>${nm.kind ? ` <small>${esc(tw(nm.kind))}</small>` : ''}`;
-      const st = x.late ? T().lgLate : x.rs ? T().st.skip + '：' + esc(reasonText(x.rs)) : T().st[x.s];
-      return `<li class="${x.s}${x.late ? ' late' : ''}"><span class="dt">${esc(timeOn(c.id, r, day) || '')}</span><span class="dn">${name}${x.ow ? `<em>${T().owner} ${esc(tOwner(x.ow))}</em>` : ''}<span class="ds">${st}</span></span><span class="dd">${x.dot}</span></li>`;
-    }).join('') + '</ul></section>';
+    const rows = rowsOf(c.id).map((r, ri) => ({ r, ri, xs: days.map((d) => cellOf(c, r, ri, d, today)) })).filter((o) => o.xs.some((x) => x.s !== 'off'));
+    if (!rows.length) continue;
+    let po = 0, pp = 0;
+    const tr = rows.map(({ r, xs }) => {
+      const nm = nameOf(c.id, r);
+      xs.forEach((x) => { if (x.s !== 'off' && x.s !== 'skip') { pp++; if (x.s !== 'todo') po++; } });
+      return `<tr style="--c:${esc(c.color || '#5b7bb0')}"><th scope="row"><b>${esc(nm.pf)}</b>${nm.kind ? ` <small>${esc(tw(nm.kind))}</small>` : ''}<span class="wt">${esc(r.time || '')}</span></th>` +
+        xs.map((x, i) => `<td class="${days[i] === today ? 'today' : ''}${days[i] < today ? ' past' : ''}" title="${x.title}">${x.dot}</td>`).join('') + '</tr>';
+    }).join('');
+    plan += pp; ok += po;
+    body += `<tr class="wp" style="--c:${esc(c.color || '#5b7bb0')}"><th colspan="8">${esc(c.name)}<small>${T().booked} ${po}/${pp}</small></th></tr>` + tr;
   }
-  $('dayList').innerHTML = html ? `<p class="dsum">${T().booked} ${ok}/${plan}</p>` + html : `<p class="dnone">${T().st.off}</p>`;
+  const head = `<thead><tr><th></th>${days.map((d) => { const w = new Date(d + 'T00:00:00').getDay(); return `<th class="${w === 0 || w === 6 ? 'we' : ''}${d === today ? ' today' : ''}">${+d.slice(8)}<small>${d === today ? T().today : T().wd[w]}</small></th>`; }).join('')}</tr></thead>`;
+  $('dayList').innerHTML = body ? `<p class="dsum">${T().booked} ${ok}/${plan}</p><table class="wk">${head}<tbody>${body}</tbody></table>` : `<p class="dnone">${T().st.off}</p>`;
 }
 function moveDay(n) {
-  const dt = new Date(day + 'T00:00:00'); dt.setDate(dt.getDate() + n); const nd = localDate(dt);
+  const nd = addDays(day, n);
   if (![...$('month').options].some((o) => o.value === nd.slice(0, 7))) return;
   day = nd; if ($('month').value !== nd.slice(0, 7)) { $('month').value = nd.slice(0, 7); render(false); } else renderDay();
 }
-$('dayPrev').addEventListener('click', () => moveDay(-1));
-$('dayNext').addEventListener('click', () => moveDay(1));
+$('dayPrev').addEventListener('click', () => moveDay(-7));
+$('dayNext').addEventListener('click', () => moveDay(7));
 let swX = 0, swY = 0;
 $('dayList').addEventListener('touchstart', (e) => { swX = e.touches[0].clientX; swY = e.touches[0].clientY; }, { passive: true });
-$('dayList').addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - swX, dy = e.changedTouches[0].clientY - swY; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) moveDay(dx < 0 ? 1 : -1); }, { passive: true });
+$('dayList').addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - swX, dy = e.changedTouches[0].clientY - swY; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) moveDay(dx < 0 ? 7 : -7); }, { passive: true });
 
 // 予約完了の切り替え：ハブの予約タブと同じ枠（キー「チャンネル|日付|SNS|時刻」）に scheduled を書く。ほかの印（返信・準備中など）はそのまま
 const teamCode = () => { try { return localStorage.getItem('remitech-team-code') || ''; } catch { return ''; } };
