@@ -120,7 +120,7 @@
     <h2>いま安い？ <small class="note" id="mdate"></small></h2>
     <div class="mk" id="mk"></div>
     <p class="note" id="mnote"></p>
-    <p class="note"><a href="../invest/" style="color:var(--wood)">投資の考え方（長期で勝つ）→</a></p>
+    <p class="note"><a href="../invest/bitcoin.html" style="color:var(--wood)">ビットコインは、ビットコインのボードへ →</a><br><a href="../invest/" style="color:var(--wood)">投資の考え方（長期で勝つ）→</a></p>
   </div>
 
   <div class="card" id="gain" hidden>
@@ -169,14 +169,12 @@
 // ── いま安い？（市場の値段。ときどき書き換える。値段は公開の数字だけで、持っている額は入れない）
 (function () {
   var M = {
-    date: "2026年12月5日",
+    date: "2026年11月30日",
     items: [
-      { name: "ビットコイン", now: 44600, high: 126000, highWhen: "2025年10月", unit: "$",
-        odds: [["1年後に今より上", 65], ["3年後に今より上", 70], ["途中でさらに3割下がる", 25, 1]], say: "極度の恐怖。少し有利。でも量子の心配で上下がとても大きい" },
       { name: "米国株", sub: "S&P500", now: 7347, high: 7819, highWhen: "2026年10月", unit: "",
         odds: [["1年後に今より上", 70], ["10年後に今より上", 90]], say: "有利。上下も小さめ" }
     ],
-    note: "最高値からどれだけ下がったか。安いことと、これから上がることは別です。％は過去の動きからの目安で、約束ではありません（株の％は、米国株が上がった年の割合など）。買うなら一度に全部ではなく、毎月少しずつ。出典：ビットコインは Coinbase（12月5日）、株は Yahoo Finance（11月30日）"
+    note: "最高値からどれだけ下がったか。安いことと、これから上がることは別です。％は過去の動きからの目安で、約束ではありません（株の％は、米国株が上がった年の割合など）。買うなら一度に全部ではなく、毎月少しずつ。出典：Yahoo Finance（11月30日）"
   };
   var $ = function (id) { return document.getElementById(id); };
   $("mdate").textContent = M.date;
