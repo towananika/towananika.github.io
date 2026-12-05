@@ -1,6 +1,6 @@
 // ログインと同期（だれでも使える）。とわなにかの他のページ（トライアスロン・REEL）と同じ Firebase のアカウント。
 // ログインしなくても遊べる（記録はこの端末の localStorage）。ログインすると記録をクラウドにも置き、別の端末でも続きから。
-// クラウドに置くのは記録（XP・単位・復習の状態など）だけ。名前やメールは置かない。
+// クラウドに置くのは記録（XP・単位・復習の状態など）と、端末だけにあった学習の記録（学生証の名前・誓約・出願書など。x）。メールは置かない。
 // Firestore のルール：langProgress/{uid} は本人だけが読み書きできる（univ/CLOUD.md）。
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAuth, deleteUser, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
@@ -28,7 +28,7 @@ async function pull() {
   const snap = await getDoc(doc(db, 'langProgress', state.user.uid));
   pulledAt = Date.now();
   const remote = snap.exists() ? JSON.parse(snap.data().s || '{}') : null;
-  return window.LANG_STATE ? window.LANG_STATE.merge(remote) : null;
+  return window.LANG_STATE ? window.LANG_STATE.merge(remote, snap.exists() ? snap.data().x : null) : null;
 }
 // 送る前に、いちどクラウドを読んで合わせる（2026-12-05 ひびき「PC で勉強したことがスマホで同期されなくなった」）：
 // ほかの端末が先に送った記録を、古い記録で上書きして消さないように
@@ -37,7 +37,7 @@ async function push(s) {
   pending = null;
   try {
     const merged = (await pull()) || s;
-    await setDoc(doc(db, 'langProgress', state.user.uid), { s: JSON.stringify(merged), at: serverTimestamp() });
+    await setDoc(doc(db, 'langProgress', state.user.uid), { s: JSON.stringify(merged), x: window.LANG_SIDE ? window.LANG_SIDE.get() : {}, at: serverTimestamp() });
     if (state.status !== 'ok') { state.status = 'ok'; tell(); }
   } catch (e) { state.status = 'error'; tell(); }
 }
@@ -52,6 +52,8 @@ window.addEventListener('pagehide', flush);
 window.langSync = {
   state,
   // app.js の save() から呼ばれる。3秒まとめて送る
+  // 課・テストが終わった時：待たずに送る
+  now() { if (state.user && ready && pending) { clearTimeout(timer); push(pending); } },
   push(s) { if (!state.user) return; pending = s; if (!ready) return; clearTimeout(timer); timer = setTimeout(() => push(pending), 3000); },
   async google() {
     const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });

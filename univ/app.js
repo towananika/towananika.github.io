@@ -69,11 +69,28 @@
     if (window.langSync) window.langSync.push(S);   // ログイン中はクラウドにも（sync.js）
   }
   // ログインした時：この端末の記録とクラウドの記録を合わせる。数は多いほう、復習の状態は新しいほう
+  /* 端末だけにあった記録（学生証の名前・署名した誓約・出願書・立て直しの答え・学習リズム）も、ログインしたら同じアカウントのすべての端末で共有する
+     （2026-12-05 ひびき「ログインしたユーザーの学習情報とか全ては共有されるように」）。クラウドの langProgress/{uid} の x に入れる。本人だけが読める */
+  const sideKeys = () => { try { return Object.keys(localStorage).filter(k => k.startsWith('towana-lang-') && k !== KEY); } catch (e) { return []; } };
+  window.LANG_SIDE = {
+    get() { const o = {}; sideKeys().forEach(k => { try { o[k] = localStorage.getItem(k); } catch (e) { /* なし */ } }); return o; },
+    // この端末にないものはクラウドから。両方にあれば、この端末のまま（学習リズムだけは長いほう）
+    merge(x) {
+      if (!x || typeof x !== 'object') return false; let ch = false;
+      Object.entries(x).forEach(([k, v]) => {
+        if (!k.startsWith('towana-lang-') || k === KEY || typeof v !== 'string') return;
+        let a = null; try { a = localStorage.getItem(k); } catch (e) { /* なし */ }
+        if (!a || (k === RKEY && v.length > a.length)) { try { localStorage.setItem(k, v); ch = true; } catch (e) { /* なし */ } }
+      });
+      return ch;
+    }
+  };
   // 最初に合わせる時は、この端末で開いた時の時刻で比べる（開いただけで動く save で、この端末が「新しい」にならないように）
   let at0 = S.at || 0;
   window.LANG_STATE = {
-    merge(r) {
+    merge(r, x) {
       if (r && typeof r === 'object') {
+        const sideCh = window.LANG_SIDE.merge(x);
         const stab = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v);   // キーの順に左右されない比べ方
         const before = stab(S), rNew = (r.at || 0) > (at0 != null ? at0 : (S.at || 0)); at0 = null;
         // 学科と出願（2026-12-05 ひびき「PC で勉強したことがスマホでログインしたら同期されなくなった」）：
@@ -112,7 +129,7 @@
           ['susp', 'dis', 'placeBlock'].forEach(f => { if ((v[f] || '') > (a[f] || '')) a[f] = v[f]; }); if (v.past && !a.past) a.past = v.past; S.integ[k] = a; }); }
         try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* なし */ }
         // 変わった時だけ、いまのページを描き直す（課・テストの途中は描き直さない）
-        if (!R && !frozen && stab(S) !== before) { Object.keys(S.reg || {}).forEach(id => { if (PACKS[id]) edApply(PACKS[id]); }); route(); }
+        if (!R && !frozen && (stab(S) !== before || sideCh)) { Object.keys(S.reg || {}).forEach(id => { if (PACKS[id]) edApply(PACKS[id]); }); route(); }
       }
       return S;
     }
@@ -1474,7 +1491,7 @@
      休けい中は授業・復習・ラッシュ・ランダム勉強を開けない（成績表・マイページは見られる）。残り時間とやさしい一言を出す。入学テスト・編入テストは止めない。
      短い休けいは疲れを減らし、集中をもどす（Albulescu ほか 2022 のメタ分析）。設定はマイページ（S.brk：off / 25-5 / 50-10 / me＝自分のリズム）
      自分のリズム（2026-12-05 ひびき「学生ごとにこの勉強・休憩の時間は勉強しながら分析し提案する」）：授業・復習ごとに
-     [続けて学んだ分, 正答率, 1問の秒] をこの端末だけ（towana-lang-rhythm、クラウドに送らない）に残し、最初の20分とくらべて
+     [続けて学んだ分, 正答率, 1問の秒] をこの端末（towana-lang-rhythm。ログイン中は LANG_SIDE でクラウドにも）に残し、最初の20分とくらべて
      正答率が8点以上下がるか、1問の時間が1.25倍になる所を見つける。12回分たまるまでは提案しない。決めつけず、使うかは学生が選ぶ */
   const BRKS = [['off', 0, 0], ['25', 25, 5], ['50', 50, 10]];
   const brkOf = () => { const b = S.brk || {}; if (b.k === 'me' && b.st > 0 && b.rs > 0) return ['me', b.st, b.rs]; return BRKS.find(x => x[0] === (b.k || 'off')) || BRKS[0]; };
@@ -2430,7 +2447,7 @@
     const graduated = sem && sem.life && !wasDone && semDone(sem) ? sem : null;
     const closed = (R.mode === 'unit' || R.mode === 'test' || R.mode === 'final' || R.mode === 'cbe') && isUni(p0) && termReady(p0) ? closeTerm(p0) : null;
     const bonus = questBonus();
-    save();
+    save(); if (window.langSync && window.langSync.now) window.langSync.now();   // 課・テストが終わったら、待たずにクラウドへ（2026-12-05 ひびき「テスト完了するときにそのデータを保存」）
     const lv = level(lxpOf(S.lang)), up = lv > R.lv0;
     const mode = R.mode, unit = R.unit, fsj = R.sj, iact = R.integ;
     const good = fin ? fin.ok : cbe ? cbe.ok : xfer ? xfer.ok : mode === 'unit' || mode === 'test' ? star >= 2 : acc >= PASS;
@@ -3204,7 +3221,7 @@
     </div>` : '';
   /* 出願（2026-12-05 ひびき「大学に志願するページとかちゃんとつくればやる気出るかも」）：
      名門大学の出願のように ①学科を選ぶ → ②出願書（名前・学びたいこと・目標）→ ③入学テスト → ④審査中 → ⑤合格通知書 → ⑥入学の署名 → 受講申請。
-     「2タップで最初の授業」は別の入り口として残す。出願書の文はこの端末だけ（towana-lang-apply）。表示は選んだ言語 */
+     「2タップで最初の授業」は別の入り口として残す。出願書の文はこの端末（towana-lang-apply。ログイン中は LANG_SIDE でクラウドにも）。表示は選んだ言語 */
   const APLKEY = 'towana-lang-apply';
   const myApl = () => { try { return JSON.parse(localStorage.getItem(APLKEY)) || {}; } catch (e) { return {}; } };
   // 教養などの学科の入学テスト：考える力・読む力の6問（成績には入らない。全員1年に入学し、結果は合格通知に書く）
