@@ -398,6 +398,16 @@ table.tr .gr { font-weight: 800; color: var(--lamp); }
 .gw.on { background: var(--lamp); color: #2a1d00; border-radius: 4px; }
 .gloss { position: sticky; bottom: 84px; margin: 0; background: var(--card); border: 2px solid var(--sea); border-radius: 12px; padding: 10px 12px; font-size: 16px; box-shadow: var(--shadow); }
 .gloss .jp { display: block; color: var(--muted); font-size: 14px; margin-top: 4px; }
+.psg-text p { margin: 0 0 .9em; }
+.psg-text p:last-child { margin-bottom: 0; }
+.psg-text b { font-weight: 700; }
+.psg-text h3 { font-size: 13px; letter-spacing: .04em; color: var(--muted); margin: 0 0 6px; font-weight: 700; }
+.psg-text .bluf { background: var(--sea-soft); border-left: 4px solid var(--sea); border-radius: 6px; padding: 10px 12px; margin: 0 0 16px; }
+.psg-text .bluf p { margin: 0; font-weight: 700; line-height: 1.6; }
+.psg-text h3.ph { margin-top: 4px; }
+.psg-text .sumbox { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
+.psg-text .sumbox ul { margin: 0; padding-left: 1.2em; line-height: 1.7; }
+.psg-text .sumbox li { margin: 0 0 4px; }
 details.psg { margin: 0 0 12px; }
 details.psg summary { cursor: pointer; color: var(--sea); font-weight: 700; padding: 6px 0; }
 details.psg .psg-text { font-size: 16px; box-shadow: none; border: 1px solid var(--line); }
