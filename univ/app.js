@@ -174,25 +174,43 @@
     return S.quest;
   }
 
-  /* ---------- 音 ---------- */
-  let ac = null;
-  function tone(freqs, dur) {
+  /* ---------- 音 ----------
+     効果音（2026-12-05 ひびき「効果音を使った学習効率を高めよう」）。研究に合わせて：
+     ・答えたすぐあとに、短く小さく、いつも同じ音（すぐのフィードバックと結びつく。Hattie & Timperley 2007、Kluger & DeNisi 1996）
+     ・まちがいは低くやわらかい1音だけ。ブザーのような罰の音にしない（不安は学習の邪魔になる。Pekrun 2006）
+     ・読む・聞く間は鳴らさない。音楽も流さない（関係のない音は理解を下げる：一貫性の原則 Mayer & Moreno 2003、無関係音効果 Salamé & Baddeley 1982）
+     ・合格の時だけ少し長い音（区切りのごほうび）。オン・オフは右上のプロフィールのメニュー */
+  /* 押した瞬間に鳴るように（2026-12-05 ひびき「音がちょっと遅れて再生させるように感じる」）：
+     音の部品（AudioContext）は最初の音で作ると立ち上がりに時間がかかり、スマホでは止まった状態から始まる。
+     そこで、画面に指が触れた時（pointerdown。押し終わる前）に先に作って起こしておく。止まっていたらその都度起こす */
+  let ac = null, acWarm = false;
+  const acGet = () => {
+    if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C({ latencyHint: 'interactive' }); }
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+    return ac;
+  };
+  ['pointerdown', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, () => {
+    if (!S.sound) return;
+    try { const c = acGet(); if (c && !acWarm) { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); acWarm = true; } } catch (e) { /* なし */ }
+  }, { capture: true, passive: true }));
+  function tone(freqs, dur, vol) {
     if (!S.sound) return;
     try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      const t = ac.currentTime; dur = dur || 0.09;
+      const ac = acGet(); if (!ac) return;
+      const t = ac.currentTime; dur = dur || 0.1; vol = vol || 0.06;
       freqs.forEach((f, i) => {
-        const o = ac.createOscillator(), g = ac.createGain(), s = t + i * dur;
-        o.type = 'triangle'; o.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.14, s + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
-        o.connect(g).connect(ac.destination); o.start(s); o.stop(s + dur + 0.02);
+        const o = ac.createOscillator(), g = ac.createGain(), s = t + i * dur * 0.8;
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(vol, s + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, s + dur * 1.6);
+        o.connect(g).connect(ac.destination); o.start(s); o.stop(s + dur * 1.6 + 0.03);
       });
     } catch (e) { /* 音なしで続ける */ }
   }
   const sfx = {
     good: c => tone(c >= 5 ? [660, 880, 1175] : [660, 880]),
-    bad: () => tone([247, 196], 0.12),
-    up: () => tone([523, 659, 784, 1047], 0.11)
+    bad: () => tone([262], 0.16, 0.04),
+    pass: () => tone([523, 659, 784, 1047], 0.12, 0.05),
+    up: () => tone([523, 659, 784, 1047], 0.12, 0.05)
   };
   // 読み上げ：その言語の声を端末から選ぶ。合う声がない端末では音声の問題を出さない
   //（声を指定しないと、韓国語や日本語の声が英語・中国語を読んでしまう端末がある）
@@ -2151,16 +2169,17 @@
       return;
     }
     R.done = true;
-    const second = R.retried && ok; if (second) ok = false;   // 記録（復習）では「まちがい」のまま。点は半分（下）
+    const second = R.retried && ok; if (second) ok = false;
+    if (R.mode !== 'place') { if (second) sfx.good(1); else if (ok) sfx.good(R.combo + 1); else sfx.bad(); }   // 音は記録・保存より先に（押した瞬間に鳴るように）   // 記録（復習）では「まちがい」のまま。点は半分（下）
     if (R.mode !== 'place') { record(q.it, ok); noteAnswer(q, ok); }   // 力テストは習っていない語も出るので、復習には入れない
     let gain = 0, fast = false;
     if (ok) {
       R.ok++; R.combo++; R.maxCombo = Math.max(R.maxCombo, R.combo);
       fast = !R.hinted && secs < (q.chips ? 9 : 4);
       gain = Math.round((q.boss ? 20 : 10) * mult(R.combo) * (R.hinted ? 0.5 : 1)) + (fast ? 3 : 0);
-      R.xp += gain; R.marks[R.i] = 'lit'; if (R.mode !== 'place') { sfx.good(R.combo); buzz(15); }
+      R.xp += gain; R.marks[R.i] = 'lit'; if (R.mode !== 'place') buzz(15);
     } else {
-      R.combo = 0; R.marks[R.i] = second ? 'half' : 'out'; R.miss.push(q); if (second) { R.ok += 0.5; gain = 5; R.xp += gain; sfx.good(1); } else if (R.mode !== 'place') { sfx.bad(); buzz([40, 40, 40]); }   // 2回目の正解は半分のポイント（2026-12-04 ひびき「2回目で正解しても学習したポイントあげて」）
+      R.combo = 0; R.marks[R.i] = second ? 'half' : 'out'; R.miss.push(q); if (second) { R.ok += 0.5; gain = 5; R.xp += gain; } else if (R.mode !== 'place') buzz([40, 40, 40]);   // 2回目の正解は半分のポイント（2026-12-04 ひびき「2回目で正解しても学習したポイントあげて」）
     }
     // 入学テスト：正誤は見せずに次へ（裏で力を計算して、次の問いの難しさを決める）
     if (R.mode === 'place') {
@@ -2372,9 +2391,9 @@
     const bonus = questBonus();
     save();
     const lv = level(lxpOf(S.lang)), up = lv > R.lv0;
-    if (up) sfx.up();
     const mode = R.mode, unit = R.unit, fsj = R.sj, iact = R.integ;
     const good = fin ? fin.ok : cbe ? cbe.ok : xfer ? xfer.ok : mode === 'unit' || mode === 'test' ? star >= 2 : acc >= PASS;
+    try { if (up || (good && mode !== 'review' && mode !== 'place' && !iact)) setTimeout(sfx.pass, 250); } catch (e) { /* なし */ }   // 合格の音（最後の正解の音のあとに）
     const nextU = mode === 'unit' && star >= 2 ? nextUnit(p0) : null;
     const uSj = mode === 'unit' && star >= 2 && isUni(p0) ? (sjInfo(p0).find(x => (x.sj.units || []).some(u => u.id === unit.id)) || {}).sj : null;
     const nudgePrac = !!(uSj && uSj.goals && !pracOf(p0, uSj) && !unitsDone(p0, uSj) && passedUs(p0, uSj).length === Math.ceil(uSj.units.length / 2));
@@ -2915,9 +2934,10 @@
     ss.forEach(x => { const w = words(x); let n = 0; aw.forEach(a => { if (w.has(a)) n++; }); if (n > bs) { bs = n; best = x; } });
     return bs ? best : '';
   }
+  // 今日の復習の答え合わせ：授業の問題と同じ形（2026-12-05 ひびき「UIがちょっと違う」）。帯は画面に重ねず、カードの中に出す
   function trvWhy(q) {
     const it = q.it;
-    if (it.kind === 'c') { const ev = evidence(it, q.answer); return `${t('正しくは')} <b>${esc(q.answer)}</b>${ev ? `<br>${t('本文：')}“${esc(ev)}”` : ''}`; }
+    if (it.kind === 'c') { const ev = evidence(it, q.answer); return `<b>${esc(q.answer)}</b>${ev ? `<br>${t('本文：')}“${esc(ev)}”` : ''}`; }
     return detailOf(q);
   }
   function trvHtml(p) {
@@ -2928,17 +2948,20 @@
     trvHtml.q = q;
     return `<div class="trv" id="trv"><p class="k">🔁 ${t('今日の復習')} · ${v.i + 1} / ${v.ks.length}</p>
       <p class="small">${esc(q.label || '')}</p><p class="tq">${esc(q.prompt)}</p>${q.sub ? `<p class="small">${esc(q.sub)}</p>` : ''}
-      <div class="topts">${q.opts.map((o, i) => `<button class="topt" data-ti="${i}">${esc(o)}</button>`).join('')}</div><div id="trvFb"></div></div>`;
+      <div class="opts one">${q.opts.map((o, i) => `<button class="opt" data-ti="${i}"><span class="key">${i + 1}</span><span class="otext">${esc(o)}</span></button>`).join('')}</div><div id="trvFb"></div></div>`;
   }
   function bindTrv(p) {
     const box = document.getElementById('trv'); if (!box) return;
     box.querySelectorAll('[data-ti]').forEach(b => b.onclick = () => {
       const q = trvHtml.q, v = S.trv, ok = q.opts[+b.dataset.ti] === q.answer;
+      try { ok ? sfx.good(1) : sfx.bad(); } catch (e) { /* なし */ }
       record(q.it, ok); if (ok) v.ok++; v.i++; save();
       box.querySelectorAll('[data-ti]').forEach(x => { x.disabled = true; if (q.opts[+x.dataset.ti] === q.answer) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
-      try { ok ? sfx.good(1) : sfx.bad(); } catch (e) { /* なし */ }
-      document.getElementById('trvFb').innerHTML = `${ok ? `<p class="ok">${t('正解！')}</p>` : `<p class="why">💡 ${trvWhy(q)}</p>`}<button class="go" id="trvNx">${v.i < v.ks.length ? t('つぎへ') : t('おわり')}</button>`;
-      document.getElementById('trvNx').onclick = () => { box.outerHTML = trvHtml(p); bindTrv(p); };
+      const fb = document.getElementById('trvFb'); fb.className = 'tfb ' + (ok ? 'ok' : 'ng');
+      fb.innerHTML = `<p class="verdict">${ok ? t(pick(['正解！', 'いいね！', 'ともった！'])) : t('おしい。正しくは')}</p>
+        <p class="detail">${trvWhy(q)}</p><button class="go" id="trvNx">${v.i < v.ks.length ? t('つぎへ') : t('おわり')}</button>`;
+      const nx = document.getElementById('trvNx'); nx.focus({ preventScroll: true });
+      nx.onclick = () => { box.outerHTML = trvHtml(p); bindTrv(p); };
     });
   }
   // 今週できるようになったこと（1行）
@@ -3984,32 +4007,78 @@
 
   /* 右上のログイン（2026-12-03 ひびき「ログイン機能いれて」）：ログインはマイページにあったが見つけにくかった。
      ログインしていない時は「Log in」、している時は名前の頭文字。押すとマイページのログインへ。どの画面でも（入学前も） */
+  /* 右上のプロフィール（2026-12-05 ひびき「プロフィールをクリックしたらメニューのドロップダウンが開けるように。もっとも学生が予想できる一般なデザインで」）
+     ふつうのサイトと同じ形：右上の丸いアイコン（名前の頭文字、名前がなければ人の形）→ 押すと下にメニュー。
+     上から：名前とログインの状態 → ページ（学習・マイページ・成績表）→ おすすめ（今日の復習・ランダム勉強）→ 設定（効果音・表示の言語・ホーム画面に追加）→ 大学のページ → ログアウト。
+     メニューの外を押す・Esc で閉じる。課・テストの途中は開かない（上の帯ごと隠れる） */
+  const PERSON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="8.5" r="4" fill="currentColor"/><path d="M4 20.5c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" fill="currentColor"/></svg>';
+  const whoName = () => { const ls = window.langSync, u = ls && ls.state.user; return (u && u.name) || myName() || ''; };
+  const whoAv = () => { const n = whoName().trim(); return n ? esc(n[0].toUpperCase()) : PERSON; };
   function paintWho() {
     const w = document.getElementById('who'); if (!w) return;
     const ls = window.langSync, u = ls && ls.state.user;
-    w.hidden = !ls;   // どの画面でも出す（2026-12-03 ひびき「まずは表示して」）。読み込み中だけ隠す
-    if (w.hidden) return;
+    w.hidden = false;
     w.classList.toggle('in', !!u);
-    w.textContent = u ? ((u.name || '?').trim()[0] || '?').toUpperCase() : t('ログイン');
-    w.title = u ? t('ログイン中') + (u.name ? ' · ' + u.name : '') : t('ログイン');
-    w.setAttribute('aria-label', w.title);
+    w.innerHTML = `<span class="av">${whoAv()}</span>`;
+    w.title = t('アカウントと設定');
+    w.setAttribute('aria-label', w.title + (u ? ' · ' + t('ログイン中') : ''));
   }
-  document.getElementById('who').onclick = e => {
-    e.preventDefault(); if (R) return;
-    if (PACKS.en && !(pack() && isUni(pack()))) S.lang = 'en';   // 言語えらびから押した時も、マイページは英語で
-    myPage();
-    const a = app.querySelector('.acct'); if (a) a.scrollIntoView({ block: 'center' });
-  };
+  const um = document.getElementById('umenu'), whoB = document.getElementById('who');
+  function umClose(back) { if (!um || um.hidden) return; um.hidden = true; whoB.setAttribute('aria-expanded', 'false'); if (back) whoB.focus(); }
+  function umHtml() {
+    const ls = window.langSync, u = ls && ls.state.user, p = pack(), uni = !!(p && isUni(p)), r = uni ? regOf(p) : {}, inLearn = PAGE === 'learn' && uni && r.term;
+    const rv = inLearn ? reviewList().length : 0;
+    const mi = (go, ic, label, end) => `<button class="mi" role="menuitem" data-um="${go}"><span class="mic" aria-hidden="true">${ic}</span><span class="ml">${label}</span>${end || ''}</button>`;
+    const showLang = !!(window.LA_JA && PACKS.la && !(p && langDept(p)));
+    return `<div class="umh"><span class="av big ${u ? 'in' : ''}">${whoAv()}</span><div><b>${esc(whoName() || t('ゲスト'))}</b>
+        <span class="small">${u ? t('ログイン中 · 記録はクラウドにも保存') : t('ログインしていません')}</span></div></div>
+      ${!u ? `<div class="umlogin">${mi('login', '🔑', t('ログイン・登録'))}</div>` : ''}
+      <div class="umg">${uni && r.term ? mi('home', '🏠', t('学習ページ')) : ''}${mi('mypage', '👤', t('マイページ'))}${uni && r.term ? mi('transcript', '📄', t('成績表')) : ''}</div>
+      ${rv || (inLearn && hasRand(p)) ? `<div class="umg">${rv ? mi('review', '🔁', t('今日の復習'), `<span class="mb">${rv}</span>`) : ''}${inLearn && hasRand(p) ? mi('random', '🎲', t('ランダム勉強')) : ''}</div>` : ''}
+      <div class="umg"><p class="umt">${t('設定')}</p>
+        <button class="mi" role="menuitemcheckbox" aria-checked="${S.sound ? 'true' : 'false'}" data-um="sound"><span class="mic" aria-hidden="true">${S.sound ? '🔔' : '🔕'}</span><span class="ml">${t('効果音')}</span><span class="sw ${S.sound ? 'on' : ''}" aria-hidden="true"><i></i></span></button>
+        ${showLang ? `<div class="mi mrow"><span class="mic" aria-hidden="true">🌐</span><span class="ml">${t('授業の言語')}</span><span class="seg" role="group"><button role="menuitemradio" aria-checked="${S.clang === 'ja'}" data-um="ja" lang="ja" class="${S.clang === 'ja' ? 'on' : ''}">日本語</button><button role="menuitemradio" aria-checked="${S.clang !== 'ja'}" data-um="en" lang="en" class="${S.clang === 'ja' ? '' : 'on'}">English</button></span></div>` : ''}
+        ${installEvt ? mi('install', '📲', t('ホーム画面に追加')) : ''}
+        ${mi('settings', '⚙️', t('すべての設定'))}</div>
+      <div class="umg">${mi('univ', '🏛️', t('大学のページ'))}${u ? mi('logout', '↪️', t('ログアウト')) : ''}</div>
+      <p class="umf"><a href="terms/" target="_blank" rel="noopener">${t('利用規約')}</a><a href="privacy/" target="_blank" rel="noopener">${t('プライバシーポリシー')}</a></p>`;
+  }
+  function umOpen() {
+    um.innerHTML = umHtml(); um.hidden = false; whoB.setAttribute('aria-expanded', 'true');
+    const f = um.querySelector('.mi:not(.mrow), .seg button'); if (f) f.focus({ preventScroll: true });
+  }
+  whoB.onclick = e => { e.preventDefault(); e.stopPropagation(); if (R) return; um.hidden ? umOpen() : umClose(); };
+  document.addEventListener('click', e => { const path = e.composedPath(); if (!um.hidden && !path.includes(um) && !path.includes(whoB)) umClose(); });   // 中身を描き直しても、メニューの中の押しは閉じない
+  document.addEventListener('keydown', e => {
+    if (um.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); umClose(true); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const xs = [...um.querySelectorAll('button')], i = xs.indexOf(document.activeElement);
+      e.preventDefault(); xs[(i + (e.key === 'ArrowDown' ? 1 : xs.length - 1)) % xs.length].focus();
+    }
+  });
+  um.addEventListener('click', e => {
+    const b = e.target.closest('[data-um]'); if (!b) return;
+    const k = b.dataset.um;
+    if (k === 'sound') { S.sound = !S.sound; save(); if (S.sound) sfx.good(1); um.innerHTML = umHtml(); const x = um.querySelector('[data-um="sound"]'); if (x) x.focus(); return; }   // 押したらその場で切りかえ（閉じない）
+    if (k === 'ja' || k === 'en') { if ((S.clang === 'ja') !== (k === 'ja')) { S.clang = k; save(); umClose(); route(); } return; }
+    umClose();
+    if (k === 'login') { if (PACKS.en && !(pack() && isUni(pack()))) S.lang = 'en'; myPage(); const a = app.querySelector('.acct'); if (a) a.scrollIntoView({ block: 'center' }); }
+    else if (k === 'mypage') myPage();
+    else if (k === 'settings') myPage('set');
+    else if (k === 'home') home();
+    else if (k === 'transcript') transcript();
+    else if (k === 'review') startReview();
+    else if (k === 'random') randomScreen();
+    else if (k === 'install') { const ev = installEvt; installEvt = null; if (ev) ev.prompt(); }
+    else if (k === 'univ') chart();
+    else if (k === 'logout') { try { window.langSync.logout(); } catch (er) { /* なし */ } }
+  });
   function paintHead() {
-    paintWho();
+    paintWho(); umClose();
     const here = document.querySelector('.top .here'); if (here) here.textContent = view === 'chart' ? t('大学') : view === 'dept' ? t('学科') : t('学習');
     const L = uiLang(); document.documentElement.lang = L === 'zh' ? 'zh-CN' : L;
-    paintSound();
   }
-  const snd = document.getElementById('sound');
-  const paintSound = () => { snd.innerHTML = `<span aria-hidden="true">${S.sound ? '🔔' : '🔕'}</span> <span class="ql">${t(S.sound ? '効果音オン' : '効果音オフ')}</span>`; snd.removeAttribute('aria-label'); };   // アイコンだけにしない（2026-12-05 わかりやすいUI）
-  snd.onclick = () => { S.sound = !S.sound; save(); paintSound(); };
-  paintSound();
   // 上の校名：ホームへ。課・テストの途中は押しても抜けない（不正防止）
   const brand = document.querySelector('.top .brand');
   if (brand) brand.onclick = e => { e.preventDefault(); if (R) return; if (pack()) home(); else chart(); };

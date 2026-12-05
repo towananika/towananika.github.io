@@ -1274,11 +1274,13 @@ button.rndc b { display: block; }
 .trv { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 12px 0; background: var(--card); }
 .trv .k { font-weight: 700; margin: 0 0 4px; }
 .trv .tq { font-size: 17px; line-height: 1.5; margin: 4px 0 10px; }
-.topts { display: grid; gap: 8px; }
-.topt { text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg, transparent); font-size: 15px; line-height: 1.4; color: inherit; }
-.topt.right { border-color: #2e8b57; box-shadow: inset 3px 0 0 #2e8b57; }
-.topt.wrong { border-color: #c0392b; box-shadow: inset 3px 0 0 #c0392b; }
-#trvFb .why, #trvFb .ok { margin: 10px 0 8px; line-height: 1.6; }
+.trv .opts { margin-top: 6px; gap: 8px; }
+.trv .opt { min-height: 48px; font-size: 16px; }
+.tfb { margin-top: 10px; padding: 10px 12px; border-radius: 8px; border-top: 2px solid; }
+.tfb.ok { background: var(--ok-soft); border-color: var(--ok); }
+.tfb.ng { background: var(--ng-soft); border-color: var(--ng); }
+.tfb.ok .verdict { color: var(--ok); }
+.tfb.ng .verdict { color: var(--ng); }
 .trv.done p { margin: 4px 0; }
 .win, .grow { font-size: 14px; line-height: 1.6; margin: 8px 0 0; }
 
@@ -1512,3 +1514,34 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .chips.steps .chip, .built.steps .chip { text-align: left; white-space: normal; font-size: 15px; line-height: 1.4; }
 .built.steps { counter-reset: st; }
 .built.steps .chip::before { counter-increment: st; content: counter(st) ". "; font-weight: 700; }
+/* 右上のプロフィールとメニュー（2026-12-05 ひびき「プロフィールをクリックしたらメニューのドロップダウン」）：ふつうのサイトと同じ形 */
+.who, .who.in { width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; display: inline-grid; place-items: center; }
+.who .av, .umh .av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--sea-soft); color: var(--sea); font-family: var(--serif); font-size: 16px; font-weight: 700; }
+.who.in .av, .umh .av.in { background: var(--school); color: var(--on-accent, #fff); }
+.who:hover .av, .who[aria-expanded="true"] .av { box-shadow: 0 0 0 3px var(--line); }
+.umenu { position: absolute; top: calc(100% - 4px); right: 12px; z-index: 30; width: min(300px, calc(100vw - 24px)); max-height: calc(100vh - 72px); overflow-y: auto;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(29, 39, 64, .18); padding: 6px 0; animation: umIn .12s ease-out; }
+.umenu[hidden] { display: none; }
+@keyframes umIn { from { opacity: 0; transform: translateY(-4px); } }
+.umh { display: flex; align-items: center; gap: 12px; padding: 10px 16px 12px; }
+.umh .av.big { width: 44px; height: 44px; font-size: 20px; flex: none; }
+.umh b { display: block; font-size: 16px; overflow-wrap: anywhere; }
+.umh .small { display: block; margin: 0; }
+.umg { border-top: 1px solid var(--line); padding: 4px 0; }
+.umt { margin: 6px 16px 2px; font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
+.mi { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border: 0; background: none; text-align: left; font-size: 15px; color: var(--ink); }
+.mi:hover, .mi:focus-visible { background: var(--sea-soft); outline: none; }
+.mrow:hover { background: none; }
+.mic { width: 22px; text-align: center; flex: none; }
+.ml { flex: 1; min-width: 0; }
+.mb { flex: none; min-width: 22px; padding: 0 7px; border-radius: 999px; background: var(--lamp); color: #1d2740; font-size: 12px; font-weight: 700; text-align: center; line-height: 22px; }
+.umlogin .mi { color: var(--sea); font-weight: 700; }
+.sw { flex: none; width: 36px; height: 20px; border-radius: 999px; background: var(--line); position: relative; transition: background .15s; }
+.sw i { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: left .15s; }
+.sw.on { background: var(--ok); }
+.sw.on i { left: 18px; }
+.seg { flex: none; display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.seg button { border: 0; background: none; padding: 4px 10px; min-height: 32px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.seg button.on { background: var(--sea); color: var(--on-accent, #fff); }
+.umf { border-top: 1px solid var(--line); margin: 4px 0 0; padding: 8px 16px 4px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; }
+.umf a { color: var(--muted); }

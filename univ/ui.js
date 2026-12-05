@@ -569,3 +569,9 @@ Object.assign(window.LANG_UI.en, {
 });
 // 手順をならべる（2026-12-05）
 Object.assign(window.LANG_UI.en, { '手順をならべる': 'Put the steps in order', '手順': 'Steps', '手順のならべかえ': 'Ordering steps' });
+// 右上のプロフィールのメニュー（2026-12-05）
+Object.assign(window.LANG_UI.en, {
+  'アカウントと設定': 'Account and settings', 'ゲスト': 'Guest', 'ログイン中 · 記録はクラウドにも保存': 'Logged in · progress saved to the cloud',
+  'ログインしていません': 'Not logged in', 'ログイン・登録': 'Log in or sign up', '学習ページ': 'Study page', 'ランダム勉強': 'Random study',
+  '効果音': 'Sound effects', '授業の言語': 'Class language', 'すべての設定': 'All settings', '大学のページ': 'University page'
+});
