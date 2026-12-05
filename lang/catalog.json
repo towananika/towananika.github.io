@@ -86,6 +86,7 @@
      "credits": 3,
      "category": "Major requirement",
      "area": null,
+     "description": null,
      "level": "A1",
      "status": "open",
      "outcomes": [
@@ -118,6 +119,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "A1",
      "status": "open",
      "outcomes": [
@@ -138,6 +140,7 @@
      "credits": 3,
      "category": "Major requirement",
      "area": null,
+     "description": null,
      "level": "A1",
      "status": "open",
      "outcomes": [
@@ -163,10 +166,11 @@
     {
      "id": "a1st",
      "code": "ENG 104",
-     "title": "Story I: Mina goes to Seattle",
+     "title": "English Through Narrative I",
      "credits": 3,
      "category": "Major requirement",
      "area": null,
+     "description": "Mina moves to Seattle: arriving, a lost bag, the first night. Each episode uses the week’s grammar in a real scene.",
      "level": "A1",
      "status": "open",
      "outcomes": [
@@ -190,6 +194,7 @@
      "credits": 3,
      "category": "Major requirement",
      "area": null,
+     "description": null,
      "level": "A1",
      "status": "open",
      "outcomes": [
@@ -212,10 +217,11 @@
     {
      "id": "a1p",
      "code": "ENG 106",
-     "title": "Sounds: hear and say (r/l, b/v …)",
+     "title": "English Phonetics I: Sound Contrasts",
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": "Hear and say the pairs that East Asian learners mix up most: r/l, b/v and more.",
      "level": "A1",
      "status": "open",
      "outcomes": [
@@ -240,6 +246,7 @@
      "credits": 3,
      "category": "General education",
      "area": "Arts",
+     "description": null,
      "level": "A1",
      "status": "open",
      "outcomes": [
@@ -275,6 +282,7 @@
      "credits": 3,
      "category": "Major requirement",
      "area": null,
+     "description": null,
      "level": "A2",
      "status": "open",
      "outcomes": [
@@ -297,6 +305,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "A2",
      "status": "open",
      "outcomes": [
@@ -317,6 +326,7 @@
      "credits": 3,
      "category": "Major requirement",
      "area": null,
+     "description": null,
      "level": "A2",
      "status": "open",
      "outcomes": [
@@ -337,10 +347,11 @@
     {
      "id": "a2st",
      "code": "ENG 111",
-     "title": "Story II: Mina gets sick",
+     "title": "English Through Narrative II",
      "credits": 3,
      "category": "Major requirement",
      "area": null,
+     "description": "Mina gets sick far from home: from the first cough to the clinic and the pharmacy.",
      "level": "A2",
      "status": "open",
      "outcomes": [
@@ -362,10 +373,11 @@
     {
      "id": "a2life",
      "code": "GEN 112",
-     "title": "Everyday English: body, clinic, pharmacy",
+     "title": "English for Health Care Settings",
      "credits": 3,
      "category": "General education",
      "area": "Culture",
+     "description": "Your body, the clinic and the pharmacy: what to say when you feel sick abroad.",
      "level": "A2",
      "status": "open",
      "outcomes": [
@@ -384,10 +396,11 @@
     {
      "id": "usu",
      "code": "GEN 113",
-     "title": "Gen ed: US units, how much is that?",
+     "title": "Gen ed: US Systems of Measurement",
      "credits": 3,
      "category": "General education",
      "area": "Science",
+     "description": "How tall is 5 feet 6? Is 80°F hot? Pounds, miles, cups and Fahrenheit, made easy.",
      "level": "A2",
      "status": "open",
      "outcomes": [
@@ -408,10 +421,11 @@
     {
      "id": "a2r",
      "code": "GEN 114",
-     "title": "Gen ed: American culture and history",
+     "title": "Gen ed: Introduction to American Studies",
      "credits": 3,
      "category": "General education",
      "area": "Culture",
+     "description": "Thanksgiving, national parks and a nation of immigrants: the stories behind American life.",
      "level": "A2",
      "status": "open",
      "outcomes": [
@@ -447,6 +461,7 @@
      "credits": 3,
      "category": "Major requirement",
      "area": null,
+     "description": null,
      "level": "B1",
      "status": "open",
      "outcomes": [
@@ -465,10 +480,11 @@
     {
      "id": "b1r",
      "code": "ENG 202",
-     "title": "Roots I",
+     "title": "Morphology I: Word Roots",
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": "Roots are the “kanji” of English: learn one root and unlock many words.",
      "level": "B1",
      "status": "open",
      "outcomes": [
@@ -491,6 +507,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "B1",
      "status": "open",
      "outcomes": [
@@ -511,6 +528,7 @@
      "credits": 3,
      "category": "Major requirement",
      "area": null,
+     "description": null,
      "level": "B1",
      "status": "open",
      "outcomes": [
@@ -535,6 +553,7 @@
      "credits": 3,
      "category": "General education",
      "area": "Society",
+     "description": null,
      "level": "B1",
      "status": "open",
      "outcomes": [
@@ -560,6 +579,7 @@
      "credits": 3,
      "category": "Major requirement",
      "area": null,
+     "description": null,
      "level": "B1",
      "status": "open",
      "outcomes": [
@@ -584,6 +604,7 @@
      "credits": 3,
      "category": "Major requirement",
      "area": null,
+     "description": null,
      "level": "B1",
      "status": "open",
      "outcomes": [
@@ -621,6 +642,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "B1+",
      "status": "open",
      "outcomes": [
@@ -655,10 +677,11 @@
     {
      "id": "lvus",
      "code": "ENG 209",
-     "title": "Everyday English III: Living in the US",
+     "title": "English for Life in the United States",
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": "Renting, banking, the DMV and small talk: the English you need when you move to the US.",
      "level": "B1+",
      "status": "open",
      "outcomes": [
@@ -696,6 +719,7 @@
      "credits": 3,
      "category": "Major requirement",
      "area": null,
+     "description": null,
      "level": "B1+",
      "status": "open",
      "outcomes": [
@@ -714,10 +738,11 @@
     {
      "id": "psy",
      "code": "GEN 211",
-     "title": "Gen ed: Psychology of everyday life",
+     "title": "Gen ed: Survey of Psychology",
      "credits": 3,
      "category": "General education",
      "area": "Society",
+     "description": "Why we put things off, why losses hurt more, why rewards can backfire: 14 short stories from psychology.",
      "level": "B1+",
      "status": "open",
      "outcomes": [
@@ -752,10 +777,11 @@
     {
      "id": "stb",
      "code": "GEN 350",
-     "title": "Variety: Great stories and big ideas",
+     "title": "Variety: Literature and Ideas",
      "credits": 3,
      "category": "General education (variety)",
      "area": "Culture",
+     "description": "Famous short stories and big ideas, side by side: O. Henry, Sherlock Holmes, Frankenstein, the marshmallow test and more.",
      "level": "B1+",
      "status": "open",
      "outcomes": [
@@ -789,10 +815,11 @@
     {
      "id": "sci",
      "code": "SCI 101",
-     "title": "Gen ed: Science 101 — The surprising natural world",
+     "title": "Gen ed: Introduction to Natural Science",
      "credits": 3,
      "category": "General education",
      "area": "Science",
+     "description": "A hammer and a feather on the Moon, glowing notebooks, a messy lab that gave us penicillin: one surprising story a week.",
      "level": "B1+",
      "status": "open",
      "outcomes": [
@@ -838,10 +865,11 @@
     {
      "id": "b2v",
      "code": "ENG 301",
-     "title": "Financial English: Famous money stories",
+     "title": "Financial English: Introduction to Financial History",
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": "When tulips cost more than a house, the weekend Lehman fell, the GameStop squeeze: the famous money stories that explain how markets work.",
      "level": "B2",
      "status": "open",
      "outcomes": [
@@ -874,10 +902,11 @@
     {
      "id": "b2b",
      "code": "ENG 302H",
-     "title": "Business negotiation: Deals that made history",
+     "title": "Business English: Negotiation Studies",
      "credits": 3,
      "category": "Major requirement",
      "area": null,
+     "description": "Two sisters and one orange, thirteen days at Camp David, Van Halen’s brown M&M’s: the deals that teach how negotiation works.",
      "level": "B2",
      "status": "open",
      "outcomes": [
@@ -910,10 +939,11 @@
     {
      "id": "b2n",
      "code": "ENG 303H",
-     "title": "Reading economic news",
+     "title": "Reading Economic Journalism",
      "credits": 3,
      "category": "Major requirement",
      "area": null,
+     "description": "Read real-style economic news: rates, prices, jobs and markets.",
      "level": "B2",
      "status": "open",
      "outcomes": [
@@ -952,6 +982,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "B2",
      "status": "open",
      "outcomes": [
@@ -990,6 +1021,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "B2",
      "status": "open",
      "outcomes": [
@@ -1016,6 +1048,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "B2",
      "status": "open",
      "outcomes": [
@@ -1038,6 +1071,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "B2",
      "status": "open",
      "outcomes": [
@@ -1058,6 +1092,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "B1",
      "status": "open",
      "outcomes": [
@@ -1084,6 +1119,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "B1",
      "status": "open",
      "outcomes": [
@@ -1108,6 +1144,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "B1",
      "status": "open",
      "outcomes": [
@@ -1136,6 +1173,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "B1",
      "status": "open",
      "outcomes": [
@@ -1161,6 +1199,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "B1",
      "status": "open",
      "outcomes": [
@@ -1201,6 +1240,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "B2+",
      "status": "open",
      "outcomes": [
@@ -1228,6 +1268,7 @@
      "credits": 3,
      "category": "Major requirement",
      "area": null,
+     "description": null,
      "level": "B2+",
      "status": "open",
      "outcomes": [
@@ -1253,6 +1294,7 @@
      "credits": 3,
      "category": "Major requirement",
      "area": null,
+     "description": null,
      "level": "B2+",
      "status": "open",
      "outcomes": [
@@ -1274,10 +1316,11 @@
     {
      "id": "lhl",
      "code": "GEN 217",
-     "title": "Gen ed: The science of learning",
+     "title": "Gen ed: Learning Science",
      "credits": 3,
      "category": "General education",
      "area": "Science",
+     "description": "Why studying a little, often, beats cramming, and why testing yourself works.",
      "level": "B1",
      "status": "open",
      "outcomes": [
@@ -1298,10 +1341,11 @@
     {
      "id": "lgq",
      "code": "GEN 218",
-     "title": "Gen ed: Logic and number puzzles",
+     "title": "Gen ed: Logic and Mathematical Reasoning",
      "credits": 3,
      "category": "General education",
      "area": "Science",
+     "description": "Who sits where? Is that a good reason? Puzzles that train clear thinking.",
      "level": "B1",
      "status": "open",
      "outcomes": [
@@ -1326,6 +1370,7 @@
      "credits": 3,
      "category": "General education",
      "area": "World languages",
+     "description": null,
      "level": "B1",
      "status": "open",
      "outcomes": [
@@ -1350,6 +1395,7 @@
      "credits": 3,
      "category": "General education",
      "area": "World languages",
+     "description": null,
      "level": "B1",
      "status": "coming soon",
      "outcomes": [],
@@ -1363,6 +1409,7 @@
      "credits": 3,
      "category": "General education",
      "area": "World languages",
+     "description": null,
      "level": "B1",
      "status": "open",
      "outcomes": [
@@ -1387,6 +1434,7 @@
      "credits": 3,
      "category": "General education",
      "area": "World languages",
+     "description": null,
      "level": "B1",
      "status": "coming soon",
      "outcomes": [],
@@ -1396,10 +1444,11 @@
     {
      "id": "ftv",
      "code": "GEN 451",
-     "title": "Variety: Film and TV English",
+     "title": "Variety: English in Film and Television",
      "credits": 3,
      "category": "General education (variety)",
      "area": "Arts",
+     "description": "Learn how people really talk, from famous kinds of scenes in movies and TV (original scripts).",
      "level": "B2+",
      "status": "open",
      "outcomes": [
@@ -1424,10 +1473,11 @@
     {
      "id": "hlt",
      "code": "GEN 452",
-     "title": "Variety: Health and medicine in English",
+     "title": "Variety: Medical English",
      "credits": 3,
      "category": "General education (variety)",
      "area": "Science",
+     "description": "Health news, doctors’ visits and how medicine finds out what works.",
      "level": "B2+",
      "status": "open",
      "outcomes": [
@@ -1450,10 +1500,11 @@
     {
      "id": "sci2",
      "code": "SCI 201",
-     "title": "Gen ed: Science 201 — How nature works",
+     "title": "Gen ed: Foundations of Natural Science",
      "credits": 3,
      "category": "General education",
      "area": "Science",
+     "description": "How nature works, one level deeper.",
      "level": "B2+",
      "status": "coming soon",
      "outcomes": [],
@@ -1463,10 +1514,11 @@
     {
      "id": "eth",
      "code": "GEN 453",
-     "title": "Variety: Ethics and big questions",
+     "title": "Variety: Introduction to Ethics",
      "credits": 3,
      "category": "General education (variety)",
      "area": "Society",
+     "description": "The trolley problem, the ring of invisibility and other big questions about right and wrong.",
      "level": "B2+",
      "status": "open",
      "outcomes": [
@@ -1489,10 +1541,11 @@
     {
      "id": "art",
      "code": "GEN 454",
-     "title": "Variety: Art and design",
+     "title": "Variety: Art and Design Studies",
      "credits": 3,
      "category": "General education (variety)",
      "area": "Arts",
+     "description": "Why some art and design works on us: color, shape, and the stories behind famous works.",
      "level": "B2+",
      "status": "open",
      "outcomes": [
@@ -1515,10 +1568,11 @@
     {
      "id": "sci3",
      "code": "SCI 301",
-     "title": "Gen ed: Science 301 — Big questions in science",
+     "title": "Gen ed: Intermediate Natural Science",
      "credits": 3,
      "category": "General education",
      "area": "Science",
+     "description": "The big open questions scientists are still asking.",
      "level": "B2+",
      "status": "coming soon",
      "outcomes": [],
@@ -1544,6 +1598,7 @@
      "credits": 3,
      "category": "Major requirement",
      "area": null,
+     "description": null,
      "level": "C1",
      "status": "open",
      "outcomes": [
@@ -1572,6 +1627,7 @@
      "credits": 3,
      "category": "Major requirement",
      "area": null,
+     "description": null,
      "level": "C1",
      "status": "open",
      "outcomes": [
@@ -1597,6 +1653,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "C1",
      "status": "open",
      "outcomes": [
@@ -1623,6 +1680,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "C1",
      "status": "coming soon",
      "outcomes": [],
@@ -1636,6 +1694,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "C1",
      "status": "coming soon",
      "outcomes": [],
@@ -1649,6 +1708,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "C1",
      "status": "coming soon",
      "outcomes": [],
@@ -1662,6 +1722,7 @@
      "credits": 3,
      "category": "Major requirement",
      "area": null,
+     "description": null,
      "level": "C1",
      "status": "coming soon",
      "outcomes": [],
@@ -1671,10 +1732,11 @@
     {
      "id": "m5",
      "code": "GEN 408",
-     "title": "General studies: Englishes around the world (UK, Australia, US regions)",
+     "title": "Gen ed: World Englishes",
      "credits": 3,
      "category": "General education",
      "area": "Culture",
+     "description": "British, Australian and regional American English: how and why English sounds different around the world.",
      "level": "C1",
      "status": "coming soon",
      "outcomes": [],
@@ -1688,6 +1750,7 @@
      "credits": 3,
      "category": "General education",
      "area": "Science",
+     "description": null,
      "level": "C1",
      "status": "coming soon",
      "outcomes": [],
@@ -1701,6 +1764,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "C1",
      "status": "coming soon",
      "outcomes": [],
@@ -1726,6 +1790,7 @@
      "credits": 3,
      "category": "Minor",
      "area": null,
+     "description": null,
      "level": "C1",
      "status": "open",
      "outcomes": [
@@ -1750,6 +1815,7 @@
      "credits": 3,
      "category": "Minor",
      "area": null,
+     "description": null,
      "level": "C1",
      "status": "open",
      "outcomes": [
@@ -1774,6 +1840,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "C1",
      "status": "open",
      "outcomes": [
@@ -1797,6 +1864,7 @@
      "credits": 3,
      "category": "Major requirement",
      "area": null,
+     "description": null,
      "level": "C1",
      "status": "open",
      "outcomes": [
@@ -1822,6 +1890,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "C1",
      "status": "open",
      "outcomes": [
@@ -1845,6 +1914,7 @@
      "credits": 3,
      "category": "Major requirement",
      "area": null,
+     "description": null,
      "level": "C1",
      "status": "open",
      "outcomes": [
@@ -1869,6 +1939,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "C1",
      "status": "open",
      "outcomes": [
@@ -1897,6 +1968,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "C1",
      "status": "open",
      "outcomes": [
@@ -1923,6 +1995,7 @@
      "credits": 6,
      "category": "Major requirement",
      "area": null,
+     "description": null,
      "level": "C1",
      "status": "coming soon",
      "outcomes": [],
@@ -1936,6 +2009,7 @@
      "credits": 3,
      "category": "Major requirement",
      "area": null,
+     "description": null,
      "level": "C1",
      "status": "coming soon",
      "outcomes": [],
@@ -1949,6 +2023,7 @@
      "credits": 3,
      "category": "General education",
      "area": "Science",
+     "description": null,
      "level": "C1",
      "status": "coming soon",
      "outcomes": [],
@@ -1958,10 +2033,11 @@
     {
      "id": "g4",
      "code": "GEN 422",
-     "title": "Gen ed: American society and politics",
+     "title": "Gen ed: American Government and Society",
      "credits": 3,
      "category": "General education",
      "area": "Society",
+     "description": null,
      "level": "C1",
      "status": "coming soon",
      "outcomes": [],
@@ -1975,6 +2051,7 @@
      "credits": 3,
      "category": "Major elective",
      "area": null,
+     "description": null,
      "level": "C1",
      "status": "coming soon",
      "outcomes": [],

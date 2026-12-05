@@ -306,7 +306,7 @@
             ['There is some water in the glass.', 'There are some water in the glass.', 'is', 1, ['is', 'are', 'am']]
           ] }
       ] },
-      { id: 'a1st', title: 'ストーリー I（ミナ、シアトルへ）', titleT: 'Story I: Mina goes to Seattle', credits: 3, cat: 'req', goals: [['Understand what happens in each episode', ['ep1', 'ep2', 'ep3'], ['c']], ['Know the key words of the story', ['ep1', 'ep2', 'ep3'], ['w']]], units: [
+      { id: 'a1st', title: '物語で学ぶ英語 I', titleT: 'English Through Narrative I', descT: 'Mina moves to Seattle: arriving, a lost bag, the first night. Each episode uses the week’s grammar in a real scene.', credits: 3, cat: 'req', goals: [['Understand what happens in each episode', ['ep1', 'ep2', 'ep3'], ['c']], ['Know the key words of the story', ['ep1', 'ep2', 'ep3'], ['w']]], units: [
         { id: 'ep1', title: '1話 シアトルに着く', titleT: 'Episode 1: Arriving in Seattle', icon: '🛬', kind: 'story', next: '…Where is Mina’s bag? (next episode)', nextT: '…Where is Mina’s bag? (next episode)',
           lines: [
             ['O', 'Hello. Can I see your passport, please?'],
@@ -397,7 +397,7 @@
           ] }
       ] },
       // 発音と聞き分け：ミニマルペア（1つの音だけちがう2語）。声がない端末は絵とつづりで。ルールのカードに口の形のコツ
-      { id: 'a1p', title: '発音と聞き分け（r/l・b/v など）', titleT: 'Sounds: hear and say (r/l, b/v …)', credits: 3, cat: 'maj', goals: [['Hear and say r and l', ['prl']], ['Hear and say b/v and th/s', ['pbv']], ['Hear short and long vowels', ['pvow']]], units: [
+      { id: 'a1p', title: '英語音声学 I：音の対立', titleT: 'English Phonetics I: Sound Contrasts', descT: 'Hear and say the pairs that East Asian learners mix up most: r/l, b/v and more.', credits: 3, cat: 'maj', goals: [['Hear and say r and l', ['prl']], ['Hear and say b/v and th/s', ['pbv']], ['Hear short and long vowels', ['pvow']]], units: [
         { id: 'prl', title: 'r と l', titleT: 'r and l', icon: '👅', kind: 'pairs',
           rule: ['*r*: round your lips. The tongue does not touch.', '*l*: the tongue touches behind your top teeth.', '*r*ight ➡️ · *l*ight 💡'],
           ruleT: 'r: the tongue touches nothing · l: the tongue touches behind the top teeth',
@@ -526,7 +526,7 @@
             ['Her English is worse than she thinks? No, it’s better!', 'Her English is badder than she thinks? No, it’s better!', 'worse', 2, ['worse', 'badder', 'worst']]
           ] }
       ] },
-      { id: 'a2st', title: 'ストーリー II（ミナ、体をこわす）', titleT: 'Story II: Mina gets sick', credits: 3, cat: 'req', goals: [['Explain how you feel when you are sick', ['ep4'], ['c']], ['Talk with a doctor at a clinic', ['ep5'], ['c']], ['Get medicine at a pharmacy', ['ep6'], ['c']], ['Know the key words', ['ep4', 'ep5', 'ep6'], ['w']]], units: [
+      { id: 'a2st', title: '物語で学ぶ英語 II', titleT: 'English Through Narrative II', descT: 'Mina gets sick far from home: from the first cough to the clinic and the pharmacy.', credits: 3, cat: 'req', goals: [['Explain how you feel when you are sick', ['ep4'], ['c']], ['Talk with a doctor at a clinic', ['ep5'], ['c']], ['Get medicine at a pharmacy', ['ep6'], ['c']], ['Know the key words', ['ep4', 'ep5', 'ep6'], ['w']]], units: [
         { id: 'ep4', title: '4話 熱が出た', titleT: 'Episode 4: Feeling sick', icon: '🤒', kind: 'story',
           lines: [
             ['J', 'Good morning, Mina. How are you feeling?'],
@@ -578,7 +578,7 @@
             { q: 'Who calls Mina at the end?', a: 'Her new boss', bad: ['Jake', 'The doctor', 'Her mother'], star: 2 }
           ] }
       ] },
-      { id: 'a2life', stage: 1, title: '生活英語（体・病院・薬局）', titleT: 'Everyday English: body, clinic, pharmacy', credits: 3, cat: 'gen', goals: [['Name parts of the body and say what hurts', ['body']], ['Use English at a clinic and pharmacy', ['clinic']]], area: 'culture', units: [
+      { id: 'a2life', stage: 1, title: '医療場面の英語', titleT: 'English for Health Care Settings', descT: 'Your body, the clinic and the pharmacy: what to say when you feel sick abroad.', credits: 3, cat: 'gen', goals: [['Name parts of the body and say what hurts', ['body']], ['Use English at a clinic and pharmacy', ['clinic']]], area: 'culture', units: [
         { id: 'body', title: '体', titleT: 'The body', icon: '🖐️', kind: 'vocab',
           words: [
             ['eye', '目', 3, '👁️', 'the part of your body you see with'], ['ear', '耳', 3, '👂', 'the part of your body you hear with'],
@@ -607,7 +607,7 @@
           ] }
       ] },
       // 教養：アメリカの単位。アメリカでは実際にフィート・ポンド・°F を使う。体でわかる目安で「どれくらい？」をつかむ（2026-12-02 ひびき）
-      { id: 'usu', stage: 1, title: '教養：アメリカの単位（どれくらい？）', titleT: 'Gen ed: US units, how much is that?', credits: 3, cat: 'gen', goals: [['Picture lengths in inches, feet and miles', ['uslen']], ['Picture weights and amounts in pounds, cups and gallons', ['uswt']], ['Read temperatures in °F', ['ustemp']]], area: 'science', units: [
+      { id: 'usu', stage: 1, title: '教養：アメリカの度量衡', titleT: 'Gen ed: US Systems of Measurement', descT: 'How tall is 5 feet 6? Is 80°F hot? Pounds, miles, cups and Fahrenheit, made easy.', credits: 3, cat: 'gen', goals: [['Picture lengths in inches, feet and miles', ['uslen']], ['Picture weights and amounts in pounds, cups and gallons', ['uswt']], ['Read temperatures in °F', ['ustemp']]], area: 'science', units: [
         { id: 'uslen', title: '長さと身長', titleT: 'Length and height', icon: '📏', kind: 'vocab',
           words: [
             ['inch', 'インチ（約2.5cm）', 3, '📏', 'about 2.5 cm, about the width of your thumb'], ['feet', 'フィート（1フィート約30cm）', 3, '👣', 'one foot is 12 inches, about 30 cm; a tall man is about 6 feet'],
@@ -648,7 +648,7 @@
             { q: 'What is a quick way to change °C to °F?', a: 'Double it and add 30.', bad: ['Add 100.', 'Cut it in half.', 'Take away 30.'], star: 2 }
           ] }
       ] },
-      { id: 'a2r', stage: 1, title: '教養：アメリカの文化と歴史', titleT: 'Gen ed: American culture and history', credits: 3, cat: 'gen', area: 'culture', goals: [['Understand short texts about American holidays, food and history', ['us1', 'us2', 'us3'], ['c']], ['Know the key words', ['us1', 'us2', 'us3'], ['w']]], units: [
+      { id: 'a2r', stage: 1, title: '教養：アメリカ研究入門', titleT: 'Gen ed: Introduction to American Studies', descT: 'Thanksgiving, national parks and a nation of immigrants: the stories behind American life.', credits: 3, cat: 'gen', area: 'culture', goals: [['Understand short texts about American holidays, food and history', ['us1', 'us2', 'us3'], ['c']], ['Know the key words', ['us1', 'us2', 'us3'], ['w']]], units: [
         { id: 'us1', title: '感謝祭', titleT: 'Thanksgiving', icon: '🦃', kind: 'read',
           text: 'Thanksgiving is on the fourth Thursday of November. Many families travel long distances to eat dinner together. The usual meal is roast turkey with stuffing, mashed potatoes, cranberry sauce and pumpkin pie. Before eating, some families say what they are thankful for. On TV, people watch parades and American football. The next day is called Black Friday, and many stores have big sales. For many Americans, Thanksgiving is the busiest travel weekend of the year.',
           src: 'Original text written for Towana Academy (AI-assisted), describing common American customs.',
@@ -707,7 +707,7 @@
             { s: 'Investors are worried about higher interest rates.', m: '投資家は金利の上昇を心配している。', blank: 'worried', opts: ['worried', 'worry', 'worrying', 'worries'], star: 2 }
           ] }
       ] },
-      { id: 'b1r', title: '語根 I（英語の漢字）', titleT: 'Roots I', credits: 3, cat: 'maj', goals: [['Use common prefixes to guess meanings', ['rt1']], ['Recognize core Latin roots in new words', ['rt2']]], units: [
+      { id: 'b1r', title: '形態論 I：語根', titleT: 'Morphology I: Word Roots', descT: 'Roots are the “kanji” of English: learn one root and unlock many words.', credits: 3, cat: 'maj', goals: [['Use common prefixes to guess meanings', ['rt1']], ['Recognize core Latin roots in new words', ['rt2']]], units: [
         { id: 'rt1', title: '前につく部品', titleT: 'Prefixes', icon: 're', kind: 'roots',
           list: [
             ['re-', 'もう一度・戻る', 'return', 3, 'again; back'], ['pre-', '前に', 'preview', 3, 'before'], ['in- / im-', '中へ・〜でない', 'import', 3, 'in; not'],
@@ -1104,7 +1104,7 @@
             { q: 'What does Mina decide to do?', a: 'Swap it for a bigger size', bad: ['Take store credit', 'Keep the jacket', 'Come back tomorrow'], star: 2 }
           ] }
       ] },
-      { id: 'lvus', title: 'アメリカの暮らしの英語', titleT: 'Everyday English III: Living in the US', credits: 3, cat: 'maj', cefr: 'B1+', goals: [['Use the words for renting, banks and credit', ['lu1', 'lu2']], ['Handle a home problem and set up daily services', ['lu3', 'lu13', 'lu14'], ['c']], ['Explain how money systems work: credit, insurance and taxes', ['lu4', 'lu5', 'lu6'], ['c']], ['Stay safe and get care: driving, emergencies and shopping', ['lu7', 'lu8', 'lu9'], ['c']], ['Explain American customs at work and in daily life', ['lu10', 'lu11', 'lu12'], ['c']]], units: [
+      { id: 'lvus', title: '米国生活の英語', titleT: 'English for Life in the United States', descT: 'Renting, banking, the DMV and small talk: the English you need when you move to the US.', credits: 3, cat: 'maj', cefr: 'B1+', goals: [['Use the words for renting, banks and credit', ['lu1', 'lu2']], ['Handle a home problem and set up daily services', ['lu3', 'lu13', 'lu14'], ['c']], ['Explain how money systems work: credit, insurance and taxes', ['lu4', 'lu5', 'lu6'], ['c']], ['Stay safe and get care: driving, emergencies and shopping', ['lu7', 'lu8', 'lu9'], ['c']], ['Explain American customs at work and in daily life', ['lu10', 'lu11', 'lu12'], ['c']]], units: [
         { id: 'lu1', title: '部屋を借りる', titleT: 'Renting a home', icon: '🔑', kind: 'vocab',
           words: [
             ['lease', '賃貸契約', 3, '📝', 'a contract to rent a home for a set time'], ['security deposit', '敷金', 3, '💰', 'money you pay before moving in, returned if nothing is damaged'],
@@ -1276,7 +1276,7 @@
             { s: 'We should not sell now. Instead, we should wait.', m: '今は売らずに、代わりに待つべきだ。', blank: 'Instead', opts: ['Instead', 'Moreover', 'Overall', 'Although'], star: 2 }
           ] }
       ] },
-      { id: 'psy', stage: 1, title: '教養：くらしの心理学', titleT: 'Gen ed: Psychology of everyday life', credits: 3, cat: 'gen', area: 'society', cefr: 'B1+', goals: [['Explain how habits, putting things off and stress work', ['py1', 'py2', 'py4'], ['c']], ['Explain how memory and sleep work', ['py5', 'py6'], ['c']], ['Explain how other people and first impressions shape our judgment', ['py3', 'py7'], ['c']], ['Explain common biases in decisions', ['py8', 'py9', 'py10'], ['c']], ['Explain what motivates us and makes us happy', ['py11', 'py12', 'py13', 'py14'], ['c']], ['Know the key words', ['py1', 'py2', 'py3', 'py4', 'py5', 'py6', 'py7', 'py8', 'py9', 'py10', 'py11', 'py12', 'py13', 'py14'], ['w']]], units: [
+      { id: 'psy', stage: 1, title: '教養：心理学概論', titleT: 'Gen ed: Survey of Psychology', descT: 'Why we put things off, why losses hurt more, why rewards can backfire: 14 short stories from psychology.', credits: 3, cat: 'gen', area: 'society', cefr: 'B1+', goals: [['Explain how habits, putting things off and stress work', ['py1', 'py2', 'py4'], ['c']], ['Explain how memory and sleep work', ['py5', 'py6'], ['c']], ['Explain how other people and first impressions shape our judgment', ['py3', 'py7'], ['c']], ['Explain common biases in decisions', ['py8', 'py9', 'py10'], ['c']], ['Explain what motivates us and makes us happy', ['py11', 'py12', 'py13', 'py14'], ['c']], ['Know the key words', ['py1', 'py2', 'py3', 'py4', 'py5', 'py6', 'py7', 'py8', 'py9', 'py10', 'py11', 'py12', 'py13', 'py14'], ['w']]], units: [
         { id: 'py1', title: '習慣はどうできる', titleT: 'How habits form', icon: '🔁', kind: 'read',
           text: 'Why do you check your phone the moment you wake up? Psychologists describe many habits as a loop with three parts. First comes a cue, something that triggers the behavior, like the alarm going off. Then comes the routine itself: you reach for the phone. Finally there is a reward, such as a small burst of news or messages. Repeat the loop enough times, and the behavior becomes automatic; you no longer decide to do it. This explains why willpower alone often fails. Instead of fighting the routine, it is usually easier to change the cue or the reward. If you keep your phone in another room, the cue disappears. If you want a new habit, attach it to something you already do: after I pour my coffee, I will read one page. Research suggests that new habits take weeks or even months to feel natural, so missing one day is not a disaster. What matters is getting back on track.',
           src: 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in psychology.',
@@ -1404,7 +1404,7 @@
             { q: 'Which limit of the research does the text mention?', a: 'Giving may not help if a person feels they have no choice.', bad: ['It only worked in Vancouver.', 'Children were never studied.', 'It works only with large amounts.'], star: 3 }
           ] }
       ] },
-      { id: 'stb', stage: 1, code: 'GEN 350', title: 'バラエティ：物語と大きなアイデア', titleT: 'Variety: Great stories and big ideas', credits: 3, cat: 'gen', area: 'culture', cefr: 'B1+', variety: true, goals: [['Retell classic short stories and explain their twists', ['ss1', 'ss3', 'ss7', 'ss8'], ['c']], ['Explain how characters in famous novels think', ['ss2', 'ss9', 'ss10'], ['c']], ['Explain key ideas from popular nonfiction books', ['ss4', 'ss5', 'ss11', 'ss12'], ['c']], ['Judge famous studies and scientific explanations', ['ss6', 'ss13', 'ss14'], ['c']], ['Know the key words', ['ss1', 'ss2', 'ss3', 'ss4', 'ss5', 'ss6', 'ss7', 'ss8', 'ss9', 'ss10', 'ss11', 'ss12', 'ss13', 'ss14'], ['w']]], units: [
+      { id: 'stb', stage: 1, code: 'GEN 350', title: 'バラエティ：文学と思想', titleT: 'Variety: Literature and Ideas', descT: 'Famous short stories and big ideas, side by side: O. Henry, Sherlock Holmes, Frankenstein, the marshmallow test and more.', credits: 3, cat: 'gen', area: 'culture', cefr: 'B1+', variety: true, goals: [['Retell classic short stories and explain their twists', ['ss1', 'ss3', 'ss7', 'ss8'], ['c']], ['Explain how characters in famous novels think', ['ss2', 'ss9', 'ss10'], ['c']], ['Explain key ideas from popular nonfiction books', ['ss4', 'ss5', 'ss11', 'ss12'], ['c']], ['Judge famous studies and scientific explanations', ['ss6', 'ss13', 'ss14'], ['c']], ['Know the key words', ['ss1', 'ss2', 'ss3', 'ss4', 'ss5', 'ss6', 'ss7', 'ss8', 'ss9', 'ss10', 'ss11', 'ss12', 'ss13', 'ss14'], ['w']]], units: [
         { id: 'ss1', title: '賢者の贈り物', titleT: 'The Gift of the Magi', icon: '🎁', kind: 'read', hook: 'Two people sell their most precious things for each other. Why is that a happy ending?',
           text: 'It is Christmas Eve in New York, and Della has only one dollar and eighty-seven cents. She wants to buy a present for her husband, Jim, but they are poor, and she has been saving pennies for months. The couple own two treasures: Jim’s gold watch, which once belonged to his father, and Della’s long, beautiful hair. Della makes a quick decision. She sells her hair for twenty dollars and spends almost all of it on a fine chain for Jim’s watch. When Jim comes home, he stares at her short hair, not angry, but stunned. Then he hands her his gift: a set of expensive combs for the long hair she no longer has. He had sold his watch to buy them. Neither present is useful now. Yet the narrator says these two foolish young people were the wisest of all gift-givers, because each gave up the best thing they had out of love.',
           src: 'Retold for Towana Academy from “The Gift of the Magi” by O. Henry (1905), a public-domain story.',
@@ -1532,7 +1532,7 @@
             { q: 'Which lesson links this to the marshmallow test lecture?', a: 'Well-known findings should be checked again.', bad: ['Psychology is always wrong.', 'Beginners are smarter than experts.', 'Popular ideas are always true.'], star: 3 }
           ] }
       ] },
-      { id: 'sci', code: 'SCI 101', stage: 1, title: '教養：ふしぎな自然科学（入門）', titleT: 'Gen ed: Science 101 — The surprising natural world', credits: 3, cat: 'gen', area: 'science', cefr: 'B1+', goals: [['Explain how things fall, move and use energy', ['sc1', 'sc2', 'sc3', 'sc4'], ['c']], ['Explain what matter is made of and why water is strange', ['sc5', 'sc6', 'sc7'], ['c']], ['Explain how living things work and change', ['sc8', 'sc9', 'sc10', 'sc11'], ['c']], ['Explain how we learned about Earth and space', ['sc12', 'sc13', 'sc14'], ['c']], ['Know the key words', ['sc1', 'sc2', 'sc3', 'sc4', 'sc5', 'sc6', 'sc7', 'sc8', 'sc9', 'sc10', 'sc11', 'sc12', 'sc13', 'sc14'], ['w']]], units: [
+      { id: 'sci', code: 'SCI 101', stage: 1, title: '教養：自然科学入門', titleT: 'Gen ed: Introduction to Natural Science', descT: 'A hammer and a feather on the Moon, glowing notebooks, a messy lab that gave us penicillin: one surprising story a week.', credits: 3, cat: 'gen', area: 'science', cefr: 'B1+', goals: [['Explain how things fall, move and use energy', ['sc1', 'sc2', 'sc3', 'sc4'], ['c']], ['Explain what matter is made of and why water is strange', ['sc5', 'sc6', 'sc7'], ['c']], ['Explain how living things work and change', ['sc8', 'sc9', 'sc10', 'sc11'], ['c']], ['Explain how we learned about Earth and space', ['sc12', 'sc13', 'sc14'], ['c']], ['Know the key words', ['sc1', 'sc2', 'sc3', 'sc4', 'sc5', 'sc6', 'sc7', 'sc8', 'sc9', 'sc10', 'sc11', 'sc12', 'sc13', 'sc14'], ['w']]], units: [
         { id: 'sc1', title: '月の上のハンマーと羽', titleT: 'A hammer and a feather on the Moon', icon: '🪶', kind: 'read', hook: 'Drop a hammer and a feather on the Moon. Which one lands first?',
           text: 'For about two thousand years, many people followed Aristotle: heavy objects fall faster than light ones. It seems obvious. Drop a book and a sheet of paper, and the book wins. In the early 1600s, Galileo Galilei argued that this was wrong. He rolled balls down slopes, timed them carefully, and concluded that without air in the way, all objects would fall at the same rate. The paper is slow only because air pushes against it. But how could anyone prove this without removing the air? In 1971, an astronaut named David Scott stood on the Moon, where there is almost no air. With a camera running, he held a hammer in one hand and a falcon feather in the other, and let go. Both hit the dust at the same moment. “Mr. Galileo was correct in his findings,” he said. The test took a few seconds, but it settled an argument that had lasted for centuries.',
           src: 'Original text written for Towana Academy (AI-assisted), based on the history of science and the Apollo 15 mission (1971).',
@@ -1662,7 +1662,7 @@
       ] },
     ] },
     { id: 'S5', title: '3年 秋学期', titleT: 'Junior · Fall', cefr: 'B2', goal: true, life: '英語で働ける', lifeT: 'work in English', can: '経済ニュースや投資の話を、細かいところまで理解できる', canT: 'understand economic news and investing talk in detail', subjects: [
-      { id: 'b2v', title: '金融英語：お金の有名な話', titleT: 'Financial English: Famous money stories', credits: 3, cat: 'maj', goals: [['Explain famous bubbles and crashes and what caused them', ['mf1', 'mf2', 'mf6', 'mf10'], ['c']], ['Explain how shares, index funds and fees work', ['mf3', 'mf4', 'mf5'], ['c']], ['Explain how money and banks can fail, and how to spot fraud', ['mf7', 'mf8', 'mf9', 'mf11'], ['c']], ['Know the key words of investing, economic news and earnings', ['invest', 'news', 'earn'], ['w']]], units: [
+      { id: 'b2v', title: '金融英語：金融史入門', titleT: 'Financial English: Introduction to Financial History', descT: 'When tulips cost more than a house, the weekend Lehman fell, the GameStop squeeze: the famous money stories that explain how markets work.', credits: 3, cat: 'maj', goals: [['Explain famous bubbles and crashes and what caused them', ['mf1', 'mf2', 'mf6', 'mf10'], ['c']], ['Explain how shares, index funds and fees work', ['mf3', 'mf4', 'mf5'], ['c']], ['Explain how money and banks can fail, and how to spot fraud', ['mf7', 'mf8', 'mf9', 'mf11'], ['c']], ['Know the key words of investing, economic news and earnings', ['invest', 'news', 'earn'], ['w']]], units: [
         { id: 'mf1', title: 'チューリップ・バブル', titleT: 'When tulips cost more than a house', icon: '🌷', kind: 'read', hook: 'In 1637, one flower bulb was said to be worth more than a house in Amsterdam.',
           text: 'In the 1630s, the Dutch Republic was rich, and tulips were the latest luxury. Rare bulbs with striped, flame-like petals were especially prized. Soon people who had never grown a flower began to speculate, buying bulbs, or simply contracts to buy them later, only because they expected to sell them at a higher price. At the peak, in early 1637, a single rare bulb was reportedly priced higher than a fine house in Amsterdam. Then, in February 1637, buyers suddenly stopped showing up at an auction, and prices collapsed within days. For centuries, “tulip mania” has been told as the first great financial bubble. Modern historians say the legend is exaggerated: few people were ruined, and the trade involved a fairly small group of merchants. But the basic pattern is familiar. When people buy something only because the price is rising, the price can fall just as fast.',
           src: 'Original text written for Towana Academy (AI-assisted), based on the history of the 1630s Dutch tulip trade and modern research such as Anne Goldgar’s.',
@@ -1802,7 +1802,7 @@
             { q: 'What did Harry Markopolos do?', a: 'He warned regulators for years, but was ignored.', bad: ['He helped Madoff hide money.', 'He invested all his savings with Madoff.', 'He wrote the 1920 law.'], star: 2 }
           ] }
       ] },
-      { id: 'b2b', title: 'ビジネス交渉：歴史に残る交渉', titleT: 'Business negotiation: Deals that made history', credits: 3, cat: 'req', goals: [['Explain the key ideas of negotiation: interests, anchors and your plan B', ['ng1', 'ng2', 'ng3', 'ng10'], ['c']], ['Retell famous negotiations and why they worked', ['ng4', 'ng5', 'ng6', 'ng7', 'ng11'], ['c']], ['Handle contracts, culture and your own pay with care', ['ng8', 'ng9', 'ng12'], ['c']], ['Use the words and word partners of deals and contracts', ['deal', 'colloc'], ['w']]], hard: true, units: [
+      { id: 'b2b', title: 'ビジネス英語：交渉学', titleT: 'Business English: Negotiation Studies', descT: 'Two sisters and one orange, thirteen days at Camp David, Van Halen’s brown M&M’s: the deals that teach how negotiation works.', credits: 3, cat: 'req', goals: [['Explain the key ideas of negotiation: interests, anchors and your plan B', ['ng1', 'ng2', 'ng3', 'ng10'], ['c']], ['Retell famous negotiations and why they worked', ['ng4', 'ng5', 'ng6', 'ng7', 'ng11'], ['c']], ['Handle contracts, culture and your own pay with care', ['ng8', 'ng9', 'ng12'], ['c']], ['Use the words and word partners of deals and contracts', ['deal', 'colloc'], ['w']]], hard: true, units: [
         { id: 'ng1', title: 'オレンジを分ける', titleT: 'Two sisters and one orange', icon: '🍊', kind: 'read', hook: 'Two sisters fight over one orange. Cutting it in half is the worst answer. Why?',
           text: 'A famous story in negotiation classes goes like this. Two sisters both want the last orange. After arguing, they cut it in half and each takes one piece. The first sister squeezes her half for juice and throws away the peel. The second sister peels her half, uses the peel to bake a cake, and throws away the fruit. Each could have had twice as much if they had asked one simple question: why do you want it? In the 1981 book Getting to Yes, Roger Fisher and William Ury used examples like this to explain the difference between positions and interests. A position is what you say you want: “I want the orange.” An interest is the reason behind it: juice, or peel for a cake. When people argue only about positions, they often split things in half. When they talk about interests, they can find solutions that give both sides more.',
           src: 'Original text written for Towana Academy (AI-assisted), retelling a classic teaching example associated with Fisher and Ury’s Getting to Yes (1981).',
@@ -1938,7 +1938,7 @@
             { q: 'Why does a small difference at the start matter?', a: 'Future raises are often a percentage of current pay.', bad: ['Taxes are lower for new workers.', 'You can never change jobs later.', 'Companies pay a bonus only once.'], star: 3 }
           ] }
       ] },
-      { id: 'b2n', title: '経済ニュース読解', titleT: 'Reading economic news', credits: 3, cat: 'req', goals: [['Understand central bank and interest-rate news', ['rd1', 'rd11'], ['c']], ['Understand company news: earnings, buybacks, mergers and IPOs', ['rd2', 'rd8', 'rd9', 'rd10'], ['c']], ['Understand reports on jobs, shopping, housing and confidence', ['rd4', 'rd6', 'rd7', 'rd13'], ['c']], ['Explain how currencies, oil and trade affect companies and people', ['rd3', 'rd5', 'rd12'], ['c']], ['Follow a daily market report', ['rd14'], ['c']], ['Know the key words', ['rd1', 'rd2', 'rd3', 'rd4', 'rd5', 'rd6', 'rd7', 'rd8', 'rd9', 'rd10', 'rd11', 'rd12', 'rd13', 'rd14'], ['w']]], hard: true, units: [
+      { id: 'b2n', title: '経済報道の講読', titleT: 'Reading Economic Journalism', descT: 'Read real-style economic news: rates, prices, jobs and markets.', credits: 3, cat: 'req', goals: [['Understand central bank and interest-rate news', ['rd1', 'rd11'], ['c']], ['Understand company news: earnings, buybacks, mergers and IPOs', ['rd2', 'rd8', 'rd9', 'rd10'], ['c']], ['Understand reports on jobs, shopping, housing and confidence', ['rd4', 'rd6', 'rd7', 'rd13'], ['c']], ['Explain how currencies, oil and trade affect companies and people', ['rd3', 'rd5', 'rd12'], ['c']], ['Follow a daily market report', ['rd14'], ['c']], ['Know the key words', ['rd1', 'rd2', 'rd3', 'rd4', 'rd5', 'rd6', 'rd7', 'rd8', 'rd9', 'rd10', 'rd11', 'rd12', 'rd13', 'rd14'], ['w']]], hard: true, units: [
         { id: 'rd1', title: '金利は据え置き', titleT: 'Rates on hold', icon: '🏦', kind: 'read',
           text: 'The central bank decided to keep interest rates unchanged on Wednesday, saying that inflation is slowing but is still above its 2% target. Officials noted that the job market remains strong, which gives them time to wait for more data. Many economists had expected this decision, so the stock market reacted calmly. However, some analysts warned that if prices keep rising faster than wages, households will cut back on spending. The bank said it would consider lowering rates next year only if inflation falls steadily.',
           gloss: [
@@ -2737,7 +2737,7 @@
           ] }
       ] },
       // 教養（どの学年でも。B1）：学び方の科学と、論理・数のパズル（2026-12-03 ひびき「頭を良くする科目」「言語ばかりだと疲れる」）。効果は研究の範囲で、言いすぎない
-      { id: 'lhl', stage: 1, title: '教養：学び方の科学', titleT: 'Gen ed: The science of learning', credits: 3, cat: 'gen', area: 'science', cefr: 'B1', goals: [['Explain spacing and retrieval practice', ['lh1', 'lh2'], ['c']], ['Explain how sleep and exercise support learning', ['lh3'], ['c']], ['Know the key words', ['lh1', 'lh2', 'lh3'], ['w']]], units: [
+      { id: 'lhl', stage: 1, title: '教養：学習科学', titleT: 'Gen ed: Learning Science', descT: 'Why studying a little, often, beats cramming, and why testing yourself works.', credits: 3, cat: 'gen', area: 'science', cefr: 'B1', goals: [['Explain spacing and retrieval practice', ['lh1', 'lh2'], ['c']], ['Explain how sleep and exercise support learning', ['lh3'], ['c']], ['Know the key words', ['lh1', 'lh2', 'lh3'], ['w']]], units: [
         { id: 'lh1', title: '間をあけて復習する', titleT: 'Spacing: study a little, often', icon: '📅', kind: 'read',
           text: 'Imagine you have three hours to study new words. You can study for three hours on one night, or for one hour on three different days. Most people feel that the long session works better, because the words feel familiar at the end. But many studies show the opposite. When study is spread out over time, people usually remember more weeks later. This is called the spacing effect. A large review of studies in 2006 found it again and again, with many kinds of learners and materials. One reason may be that a short break lets you forget a little, so the next review takes more effort, and that effort helps memory. This is why Towana brings words back after one day, then a few days, then longer. A little, often, beats a lot, once.',
           src: 'Based on: Cepeda, N. J., et al. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. Psychological Bulletin, 132(3). Text written for Towana Academy (AI-assisted).',
@@ -2766,7 +2766,7 @@
             { q: 'What practical plan does the text give?', a: 'Study a little, move your body, and protect your sleep.', bad: ['Study all night before tests.', 'Exercise instead of studying.', 'Find a shortcut to learning.'], star: 2 }
           ] }
       ] },
-      { id: 'lgq', stage: 1, title: '教養：論理と数のパズル', titleT: 'Gen ed: Logic and number puzzles', credits: 3, cat: 'gen', area: 'science', cefr: 'B1', goals: [['Solve logic puzzles in English', ['lp1'], ['c']], ['Reason with everyday numbers', ['lp2'], ['c']], ['Spot weak arguments', ['lp3'], ['c']]], units: [
+      { id: 'lgq', stage: 1, title: '教養：論理学と数学的思考', titleT: 'Gen ed: Logic and Mathematical Reasoning', descT: 'Who sits where? Is that a good reason? Puzzles that train clear thinking.', credits: 3, cat: 'gen', area: 'science', cefr: 'B1', goals: [['Solve logic puzzles in English', ['lp1'], ['c']], ['Reason with everyday numbers', ['lp2'], ['c']], ['Spot weak arguments', ['lp3'], ['c']]], units: [
         { id: 'lp1', title: 'だれがどこに？', titleT: 'Who sits where?', icon: '🧩', kind: 'read',
           text: 'Four friends, Ana, Ben, Cho and Dev, sit in a row of four seats, numbered 1 to 4 from left to right. Ana is not at either end. Ben sits directly to the right of Ana. Cho sits in seat 1. Dev does not sit next to Cho. Take your time: draw four boxes and try each clue. Remember that "directly to the right" means the very next seat with a higher number.',
           src: 'Original puzzle written for Towana Academy (AI-assisted).',
@@ -2865,7 +2865,7 @@
           ] }
       ] },
       { id: 'fre2', stage: 2, title: '教養：フランス語 102', titleT: 'Gen ed: French 102 — Everyday French', code: 'FRE 102', tts: 'fr-FR', tlv: 'A2', credits: 3, cat: 'gen', area: 'language', cefr: 'B1', soon: true },
-      { id: 'ftv', stage: 2, code: 'GEN 451', title: 'バラエティ：映画とドラマの英語', titleT: 'Variety: Film and TV English', credits: 3, cat: 'gen', area: 'arts', variety: true, goals: [['Talk about films and series with the right words', ['fv1']], ['Understand how natural TV dialogue works', ['fv2']], ['Read a scene and catch what people really mean', ['fv3']], ['Use subtitles wisely to learn', ['fv4']], ['Follow a fast sitcom scene and its jokes', ['fv5'], ['c']]], units: [
+      { id: 'ftv', stage: 2, code: 'GEN 451', title: 'バラエティ：映像メディアの英語', titleT: 'Variety: English in Film and Television', descT: 'Learn how people really talk, from famous kinds of scenes in movies and TV (original scripts).', credits: 3, cat: 'gen', area: 'arts', variety: true, goals: [['Talk about films and series with the right words', ['fv1']], ['Understand how natural TV dialogue works', ['fv2']], ['Read a scene and catch what people really mean', ['fv3']], ['Use subtitles wisely to learn', ['fv4']], ['Follow a fast sitcom scene and its jokes', ['fv5'], ['c']]], units: [
         { id: 'fv1', title: '映画のことば', titleT: 'Words of film', icon: '🎬', kind: 'vocab',
           words: [
             ['plot', '筋・あらすじ', 3, '🧵', 'the story of a film or book: what happens'], ['scene', '場面', 3, '🎞️', 'one part of a film that happens in one place and time'],
@@ -2939,7 +2939,7 @@
             { q: 'Why does Jake finally say "Yes, I was"?', a: 'Carlos puts him on the spot in front of Mina.', bad: ['He loves washing dishes.', 'Mina asks him to help.', 'The dishes have finished soaking.'], star: 2 }
           ] }
       ] },
-      { id: 'hlt', stage: 2, code: 'GEN 452', title: 'バラエティ：健康と医療の英語', titleT: 'Variety: Health and medicine in English', credits: 3, cat: 'gen', area: 'science', variety: true, goals: [['Use the words doctors and patients use', ['hm1']], ['Explain how the body fights illness', ['hm2']], ['Read the directions and warnings on medicine', ['hm3']], ['Understand health news without being misled', ['hm4']]], units: [
+      { id: 'hlt', stage: 2, code: 'GEN 452', title: 'バラエティ：医療英語', titleT: 'Variety: Medical English', descT: 'Health news, doctors’ visits and how medicine finds out what works.', credits: 3, cat: 'gen', area: 'science', variety: true, goals: [['Use the words doctors and patients use', ['hm1']], ['Explain how the body fights illness', ['hm2']], ['Read the directions and warnings on medicine', ['hm3']], ['Understand health news without being misled', ['hm4']]], units: [
         { id: 'hm1', title: '診察のことば', titleT: 'Words at the doctor’s', icon: '🩺', kind: 'vocab',
           words: [
             ['symptom', '症状', 3, '🤒', 'a sign of an illness, such as a fever or a cough'], ['diagnosis', '診断', 3, '🔎', 'what a doctor decides is wrong with you'],
@@ -2996,8 +2996,8 @@
             { q: 'What makes evidence stronger?', a: 'Many studies pointing the same way.', bad: ['A surprising headline.', 'One very large mouse study.', 'A famous newspaper.'], star: 2 }
           ] }
       ] },
-      { id: 'sci2', code: 'SCI 201', stage: 2, title: '教養：自然科学（基礎）', titleT: 'Gen ed: Science 201 — How nature works', credits: 3, cat: 'gen', area: 'science', soon: true },
-      { id: 'eth', stage: 2, code: 'GEN 453', title: 'バラエティ：倫理と大きな問い', titleT: 'Variety: Ethics and big questions', credits: 3, cat: 'gen', area: 'society', variety: true, goals: [['Use the words of moral arguments', ['et1']], ['Explain a classic thought experiment', ['et2']], ['Discuss fairness with reasons on both sides', ['et3']], ['Argue about AI and decisions about people', ['et4']]], units: [
+      { id: 'sci2', code: 'SCI 201', stage: 2, title: '教養：自然科学基礎', titleT: 'Gen ed: Foundations of Natural Science', descT: 'How nature works, one level deeper.', credits: 3, cat: 'gen', area: 'science', soon: true },
+      { id: 'eth', stage: 2, code: 'GEN 453', title: 'バラエティ：倫理学入門', titleT: 'Variety: Introduction to Ethics', descT: 'The trolley problem, the ring of invisibility and other big questions about right and wrong.', credits: 3, cat: 'gen', area: 'society', variety: true, goals: [['Use the words of moral arguments', ['et1']], ['Explain a classic thought experiment', ['et2']], ['Discuss fairness with reasons on both sides', ['et3']], ['Argue about AI and decisions about people', ['et4']]], units: [
         { id: 'et1', title: '倫理のことば', titleT: 'Words of ethics', icon: '⚖️', kind: 'vocab',
           words: [
             ['ethics', '倫理', 3, '🧭', 'ideas about what is right and wrong'], ['moral', '道徳的な', 3, '😇', 'about what is right and wrong in behavior'],
@@ -3054,7 +3054,7 @@
             { q: 'Which is part of the "middle path"?', a: 'A human makes the final decision.', bad: ['Programs decide everything alone.', 'Stop using data completely.', 'Keep the reasons secret.'], star: 2 }
           ] }
       ] },
-      { id: 'art', stage: 2, code: 'GEN 454', title: 'バラエティ：アートとデザイン', titleT: 'Variety: Art and design', credits: 3, cat: 'gen', area: 'arts', variety: true, goals: [['Describe art with the right words', ['ar1']], ['Look at a painting slowly and talk about it', ['ar2']], ['Explain what makes everyday design good', ['ar3']], ['Read about an artist’s life and work', ['ar4']]], units: [
+      { id: 'art', stage: 2, code: 'GEN 454', title: 'バラエティ：美術・デザイン論', titleT: 'Variety: Art and Design Studies', descT: 'Why some art and design works on us: color, shape, and the stories behind famous works.', credits: 3, cat: 'gen', area: 'arts', variety: true, goals: [['Describe art with the right words', ['ar1']], ['Look at a painting slowly and talk about it', ['ar2']], ['Explain what makes everyday design good', ['ar3']], ['Read about an artist’s life and work', ['ar4']]], units: [
         { id: 'ar1', title: 'アートのことば', titleT: 'Words of art', icon: '🎨', kind: 'vocab',
           words: [
             ['curator', '学芸員', 2, '🧑‍💼', 'a person who chooses and looks after the art in a museum'], ['gallery', '画廊・展示室', 3, '🏛️', 'a room or building where art is shown'],
@@ -3111,7 +3111,7 @@
             { q: 'What did Jo do?', a: 'She collected his work and letters and made him known.', bad: ['She painted with him.', 'She sold his letters to a dealer.', 'She wrote his biography in his lifetime.'], star: 2 }
           ] }
       ] },
-      { id: 'sci3', code: 'SCI 301', stage: 3, title: '教養：自然科学（中級）', titleT: 'Gen ed: Science 301 — Big questions in science', credits: 3, cat: 'gen', area: 'science', soon: true },
+      { id: 'sci3', code: 'SCI 301', stage: 3, title: '教養：自然科学（中級）', titleT: 'Gen ed: Intermediate Natural Science', descT: 'The big open questions scientists are still asking.', credits: 3, cat: 'gen', area: 'science', soon: true },
     ] },
     { id: 'S7', title: '4年 秋学期', titleT: 'Senior · Fall', cefr: 'C1', extra: true, track: '専門', life: '英語で大学の勉強ができる', lifeT: 'study at university in English', can: '自分の仕事の分野（金融・証券）で、英語の資料を読み書きできる', canT: 'read and write English documents in your field (finance and securities)', subjects: [
       // 3年（C1）：B2 からは授業より「経験」を増やす（2026-12-03 ひびき）。長く読む・聞く・話し合う量を多く、問いは要旨・意図・推論を中心に
@@ -3241,7 +3241,7 @@
       { id: 'm2', title: 'IR・決算説明会の英語', titleT: 'English for IR and earnings calls', credits: 3, cat: 'maj', hard: true, soon: true },
       { id: 'm3', title: '金融英語演習', titleT: 'Financial English practice', credits: 3, cat: 'maj', soon: true },
       { id: 'm4', title: 'ゼミ I', titleT: 'Seminar I', credits: 3, cat: 'req', soon: true },
-      { id: 'm5', stage: 2, title: '教養：いろいろな地域の英語（イギリス・オーストラリア・アメリカの地方）', titleT: 'General studies: Englishes around the world (UK, Australia, US regions)', credits: 3, cat: 'gen', area: 'culture', soon: true },
+      { id: 'm5', stage: 2, title: '教養：世界英語論（イギリス・オーストラリア・アメリカの地方）', titleT: 'Gen ed: World Englishes', descT: 'British, Australian and regional American English: how and why English sounds different around the world.', credits: 3, cat: 'gen', area: 'culture', soon: true },
       { id: 'm6', stage: 2, title: '教養：心理学の英語', titleT: 'Gen ed: psychology in English', credits: 3, cat: 'gen', area: 'science', soon: true },
       { id: 'tut', title: 'AI チュートリアル（毎週の作文と話し合い）', titleT: 'AI tutorial (weekly essay and talk)', credits: 3, cat: 'maj', hard: true, soon: true }
     ] },
@@ -3576,7 +3576,7 @@
       { id: 'g1', title: '卒業研究（英文レポート）', titleT: 'Senior thesis (English report)', credits: 6, cat: 'req', hard: true, core: true, soon: true },
       { id: 'g2', title: 'ゼミ II', titleT: 'Seminar II', credits: 3, cat: 'req', soon: true },
       { id: 'g3', stage: 3, title: '教養：科学と技術の英語', titleT: 'Gen ed: science and technology in English', credits: 3, cat: 'gen', area: 'science', soon: true },
-      { id: 'g4', stage: 2, title: '教養：アメリカの社会と政治', titleT: 'Gen ed: American society and politics', credits: 3, cat: 'gen', area: 'society', soon: true },
+      { id: 'g4', stage: 2, title: '教養：アメリカの政治と社会', titleT: 'Gen ed: American Government and Society', credits: 3, cat: 'gen', area: 'society', soon: true },
       { id: 'g5', title: '専攻選択：英語の歴史', titleT: 'Major elective: history of English', credits: 3, cat: 'maj', soon: true }
     ] }
   ]
