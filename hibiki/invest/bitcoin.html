@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="ビットコインのいまの値段、わたしの分け買い、確率の見立て、ニュースの事実確かめ、量子のリスク、ルール、市場の記録。">
+<title>ビットコイン — とわなにか</title>
+<script src="../sync.js"></script>
+<!--
+  直し方（AI・人どちらも）：中身はぜんぶ下の <script> の B だけ。HTML・CSS は直さなくていい。
+  ・上のボード（今）… B.now を上書きする（値段・指数・分け買い・見立て・ルール・次に見る日）
+      分け買いは plan の done（true=購入済み、false=注文中）。金額・数量は書かない（予算の％だけ）
+  ・下の記録 … B.log の「先頭」に1件足す（新しいものが上。新しい B.open 日分だけ開き、ほかはたたむ）
+      k：種類（ニュースの確かめ／見立ての変化／分け買い／市場記録／予想帳）
+      facts：[種類, 文, 補足]。種類 "y"=事実 / "m"=まだ分からない / "n"=確かめられない
+      p：ふつうの文、a：リンク [名前, URL]
+  ・見立てを変えたら、B.now.odds を直し、B.log に「見立ての変化」を1件足す（前→後を書く）
+-->
+<style>
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
+          --wood:#85633f; --wood-soft:#ece1d0; --sage:#5f7358; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#52708e; --blue-soft:#dde6ee; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
+            --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#e08b70; --red-soft:#3a2620; --blue:#8fb0cf; --blue-soft:#222d37; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); line-height:1.6;
+         font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:24px 16px 48px; }
+  a.back { color:var(--wood); font-size:14px; text-decoration:none; }
+  h1 { font-size:24px; margin:6px 0 4px; } h2 { font-size:16px; margin:0 0 10px; } h3 { font-size:13px; margin:10px 0 4px; color:var(--muted); } h3:first-child { margin-top:0; }
+  .lead { color:var(--muted); font-size:14px; margin:0 0 16px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; }
+  .hero { background:var(--wood); border-color:var(--wood); color:#fff; }
+  .hero b { display:block; font-size:20px; } .hero p { margin:6px 0 0; font-size:14px; opacity:.9; }
+  .vs { display:grid; grid-template-columns:1fr 1fr; gap:8px; text-align:center; }
+  .vs div { border-radius:12px; padding:10px; background:var(--wood-soft); } .vs b { display:block; font-size:22px; font-variant-numeric:tabular-nums; }
+  .vs small { font-size:13px; color:var(--muted); }
+  .steps { display:grid; gap:10px; } .steps > div { display:flex; gap:10px; align-items:flex-start; }
+  .steps i { flex:none; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--wood-soft); color:var(--wood); font-style:normal; font-weight:800; }
+  .steps .ok i { background:var(--sage); color:#fff; }
+  .steps b { display:block; font-size:15px; } .steps small { font-size:13px; color:var(--muted); }
+  .tag { display:inline-block; font-size:12px; font-weight:700; border-radius:999px; padding:0 8px; margin-left:6px; vertical-align:1px; }
+  .tag.ok { background:var(--sage-soft); color:var(--sage); } .tag.wait { background:var(--wood-soft); color:var(--wood); }
+  .od { display:grid; gap:8px; }
+  .od div { display:grid; grid-template-columns:1fr 30% 2.6em; gap:6px; align-items:center; font-size:13px; }
+  .od i { height:10px; border-radius:5px; background:var(--wood-soft); overflow:hidden; } .od i b { display:block; height:100%; }
+  .od em { font-style:normal; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+  .fc { display:grid; gap:8px; } .fc div { display:flex; gap:8px; align-items:flex-start; font-size:14px; }
+  .fc i { flex:none; min-width:52px; text-align:center; font-style:normal; font-weight:800; font-size:12px; border-radius:8px; padding:3px 4px; }
+  .fc i.y { background:var(--sage-soft); color:var(--sage); } .fc i.m { background:var(--wood-soft); color:var(--wood); } .fc i.n { background:var(--red-soft); color:var(--red); }
+  .fc small { display:block; font-size:12px; color:var(--muted); }
+  .rules { margin:0; padding-left:1.3em; font-size:14px; } .rules li { margin:4px 0; }
+  .board { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+  .board .card { margin:0; padding:12px; } .board .wide { grid-column:1 / 3; }
+  .board h2 { font-size:13px; color:var(--muted); margin:0 0 6px; font-weight:700; }
+  .big { font-size:26px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.2; } .big small { font-size:13px; font-weight:600; color:var(--muted); }
+  .sub { font-size:13px; color:var(--muted); margin:2px 0 0; }
+  .meter { height:8px; border-radius:4px; background:var(--wood-soft); overflow:hidden; margin:6px 0 2px; } .meter b { display:block; height:100%; }
+  .mini { display:grid; gap:6px; font-size:13px; } .mini div { display:flex; gap:6px; align-items:flex-start; }
+  #rl { grid-template-columns:1fr 1fr; } .mini .ok { color:var(--sage); font-weight:800; } .mini .wait { color:var(--wood); font-weight:800; }
+  .watch { display:grid; gap:4px; font-size:13px; } .watch div { display:grid; grid-template-columns:6.5em 1fr; gap:6px; } .watch b { font-variant-numeric:tabular-nums; color:var(--wood); }
+  .sec { font-size:16px; margin:22px 0 10px; }
+  .rec { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:12px 14px; margin-bottom:10px; }
+  .rec summary { cursor:pointer; list-style:none; } .rec summary::-webkit-details-marker { display:none; }
+  .rec summary small { color:var(--muted); font-size:12px; } .rec summary b { display:block; font-size:15px; }
+  .rec[open] summary { margin-bottom:8px; }
+  .rec p { margin:6px 0; font-size:14px; } .rec a { color:var(--wood); font-size:13px; }
+  .kd { display:inline-block; font-size:12px; font-weight:700; border-radius:999px; padding:0 7px; margin-right:4px; background:var(--wood-soft); color:var(--wood); }
+  .note { color:var(--muted); font-size:13px; margin:10px 0 0; }
+  .rel { display:grid; gap:6px; } .rel a { text-decoration:none; color:var(--text); background:var(--bg); border-radius:10px; padding:8px 10px; }
+  .rel b { display:block; font-size:14px; } .rel small { font-size:13px; color:var(--muted); }
+  .src { font-size:12px; color:var(--muted); } .src a { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">← 投資</a>
+  <h1>ビットコイン</h1>
+  <p class="lead" id="lead"></p>
+
+  <div class="board">
+    <div class="card wide hero"><b id="hb"></b><p id="hp"></p></div>
+    <div class="card"><h2>いま安い？</h2><div class="big" id="dn"></div><div class="meter"><b id="dm"></b></div><p class="sub" id="dp"></p></div>
+    <div class="card"><h2>こわさ</h2><div class="big" id="fg"></div><p class="sub" id="fgs"></p></div>
+    <div class="card wide" id="plan"><h2>わたしの分け買い</h2><div class="mini" id="steps"></div><p class="sub" id="pn"></p></div>
+    <div class="card wide" id="odds"><h2>これからの見立て</h2><div id="oddbox"></div></div>
+    <div class="card wide" id="rules"><h2>わたしのルール</h2><div class="mini" id="rl"></div></div>
+    <div class="card wide"><h2>次に見る日</h2><div class="watch" id="wt"></div></div>
+  </div>
+
+  <h2 class="sec">日付ごとの記録</h2>
+  <div id="lg"></div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>サイトの中でもっと</h2>
+    <div class="rel">
+      <a href="./#portfolio"><b>わたしのポートフォリオ</b><small>ビットコインは全体の5%まで。配分は自動で出す</small></a>
+      <a href="./#dip"><b>大きく下がった時に見る3つ</b><small>3年以内のお金でない・5%枠未満・3〜6回に分ける</small></a>
+      <a href="../money/assets.html"><b>響資産</b><small>持っているものの表（暗号資産も）</small></a>
+      <a href="../study/view.html?n=ch8"><b>ブロックチェーン（デジタル経済 8章）</b><small>しくみの勉強</small></a>
+    </div>
+  </div>
+  <p class="note">投資の助言の資格は持っていない（自分用のまとめ）。％は過去の動きからの目安で、約束ではない。</p>
+</main>
+<script>
+// ── ここだけ直す ─────────────────────────────────────────────
+var B = {
+  open: 1,   // いちばん新しい日から何日分の記録を開いておくか（ほかはたたむ）
+
+  // 上のボード（今）
+  now: {
+    date: "2026-12-05",
+    price: 44600,            // ドル（Coinbase）
+    upbit: "約6,160万ウォン",
+    high: 126210, highWhen: "2025-10-06",
+    realized: 52900,         // みんなの平均買い値（実現価格、Glassnode）
+    fng: 9,                  // 恐怖と強欲の指数（0〜100）
+    verdict: "極度の恐怖。長い目では少し有利。でも量子の心配で、上下はとても大きい。",
+    plan: [
+      { t: "① いま 予算の35%", s: "成行", done: true },
+      { t: "② 6,100万ウォン 予算の32.5%", s: "12/4 の急落で約定", done: true },
+      { t: "③ 5,400万ウォン 予算の32.5%", s: "あと約 −12%。届かなければ 2027-02-04 に成行", done: false }
+    ],
+    planNote: "2026-12-04 に決めた。10年持つ。",
+    odds: [
+      { h: "3か月", rows: [["一度でも4万ドルを割る", 45, 1], ["3か月後 4〜5.5万ドル", 50], ["3か月後 5.5万ドルより上", 25]] },
+      { h: "1年後", rows: [["今より上", 65], ["6万ドルより上", 40], ["3万ドル未満", 10, 1]] },
+      { h: "10年持つと", rows: [["買った値段より上", 65], ["ほぼ同じか少し下", 15], ["大きく下", 20, 1]] }
+    ],
+    rules: ["全体の5%まで", "3年以内のお金は入れない", "3回に分ける。期日が来たら買う", "下がっても売らない", "ニュースで売り買いしない"],
+    watch: [["12-09", "米国の金利決定（利上げ予想 約93%）"], ["2027-01末", "量子の対策案（開発者）"], ["2027-02-04", "③の期日"]]
+  },
+
+  // 下の記録（新しいものを上に足す）
+  log: [
+    { d: "2026-12-05", k: "見立ての変化", t: "10年の見立てを下げた（量子の心配）",
+      p: ["10年持つと：買った値段より上 70% → 65%、大きく下 15% → 20%。ビットコインの暗号がいま破られたわけではないが、「対策が決まる前に量子計算機が近づく」という道が少し太くなったため。"],
+      facts: [
+        ["y", "いま破られてはいない", "ビットコインの署名（楕円曲線）を破るには、誤りを直せる量子ビットが千以上いる（CoinShares）。いまの機械はそこまで届かない"],
+        ["m", "狙われやすいのは、公開鍵が見えている古いコイン（全体の約1/4）", "初期のコインや、使い回したアドレス。取引所の多くは見えないアドレスに置いている（Coinbase）"],
+        ["m", "対策の案は 2027年1月末までに出すと開発者が言っている", "CoinDesk の報道だけ。案が決まるか・いつ使えるかは別"]
+      ] },
+    { d: "2026-12-05", k: "分け買い", t: "②が約定。残りは③だけ",
+      p: ["12月4日の急落で Upbit の安値が 6,014万ウォンになり、②の指値（6,100万ウォン）で買えた。③（5,400万ウォン）は注文中。"] },
+    { d: "2026-12-05", k: "ニュースの確かめ", t: "量子・AIの心配で2年ぶりの安値",
+      p: ["12月3〜4日に急落。4日の安値 41,679ドル（Coinbase）、最高値から −67%。"],
+      facts: [
+        ["y", "12/2 NSA（米国の国家安全保障局）が「AI企業から暗号に関わる発見の報告があった。量子に強い暗号へ急いで移れ」と発表", "同時に米政府は「すぐに広く危ないものではない」。どの暗号かは非公表"],
+        ["y", "11/30 Anthropic の論文は「格子暗号（量子に強い新しい暗号）」の理論の話", "専門家の会 CIRG・Cloudflare は「いま使われている仕組みに実害なし」。ビットコインの暗号（楕円曲線）の話ではない"],
+        ["y", "12/3 米国のビットコインETFから1日で約7.2億ドル流出。損切りの合計は過去最大（約40億ドル）", "The Block・Glassnode。11月は約 −25%（2022年6月以来いちばん悪い月）"],
+        ["m", "12/9 米国の金利決定。市場は約93%で利上げと見ている", "CME FedWatch（報道経由）。0.5%の利上げなら、さらに下がりやすい"],
+        ["n", "「AIが RSA-2048（いまの暗号）を破った」", "SNSのうわさ。FTの取材でも「破られていない」"]
+      ],
+      a: [["NSA（The Hacker News）", "https://thehackernews.com/2026/12/nsa-urges-immediate-post-quantum.html"], ["CIRG", "https://cirg.org/statements/1/"], ["Cloudflare", "https://blog.cloudflare.com/pq-is-still-safe/"], ["CoinDesk 12/3", "https://www.coindesk.com/markets/2026/12/03/live-updates-bitcoin-nosedives-below-usd53-000-as-quantum-fears-grip-crypto"], ["The Block", "https://www.theblock.co/news/markets/2026-12-04-bitcoin-etfs-shed-716-million-as-volume-spikes-amid-largest-capitulation-day-ever-450147"]] },
+    { d: "2026-12-04", k: "分け買い", t: "「恐怖に買え」。3回に分けて買うと決めた",
+      p: ["Upbit 約7,060万ウォン（最高値から −60%）、恐怖と強欲の指数 6。みんなの平均買い値（約5.3万ドル）と200週平均（約6.9万ドル）を下回った。過去にこの形は2015・2018・2020・2022年の底のあたり。ただ過去の底はさらに −20〜25% 下（最高値から −77〜−84%）。",
+          "①いま35%、②6,100万ウォン（約4.5万ドル、2か月で届く確率 約50%）、③5,400万ウォン（約4.0万ドル、約25〜30%）。全部待つと「買えなかった」になりやすいので、期日が来たら買う。10年の見立て：上 70%／同じ 15%／大きく下 15%。"] },
+    { d: "2026-12-03", k: "見立ての変化", t: "大きく下がった時に見る3つ",
+      p: ["$56,200（−55%）。下がったことは、買う理由にも売る理由にもならない。見るのは ①3年以内のお金でない ②5%枠より少ない ③3〜6回に分ける、の3つだけ。"] },
+    { d: "2026-12-01", k: "見立ての変化", t: "はじめての見立て",
+      p: ["$60,500（最高値から −52%）。1年後に今より上 60%、3年後 70%、途中で3割下がる 40%。少し有利。でも上下がとても大きい。"] },
+    { d: "2026-11-24", k: "予想帳", t: "1 BTCはいずれ10億米ドルに達するか",
+      p: ["ひびきの予想は「BTCの購買力そのものが上がることより、追加発行できるドルの購買力低下が主な理由になる」。期限と確信度は未設定。判定は保留。",
+          "検証ではドル建て価格の到達と、米国の消費者物価で調整したBTC価格を別々に追う。仮に出発点が6万ドルで、BTCで買える物の量が一定なら、10億ドルに達するには米国の物価が約1万6700倍になる必要がある。"],
+      a: [["米労働統計局の購買力の計算方法", "https://www.bls.gov/cpi/factsheets/purchasing-power-constant-dollars.htm"]] },
+    { d: "2026-11-23", k: "市場記録", t: "フアン氏復帰の日、急騰はどこまで続いたか",
+      p: ["22時55分ごろ（韓国・日本時間）、NVIDIAがジェンスン・フアン氏のCEO復帰を発表。同じ5分間にCoinbaseのBTCは約61,060ドルから一時63,833ドルへ上昇した。23時25分からの5分間に64,534ドルをつけ、翌0時20分には約63,111ドルまで戻った。",
+          "発表に反応した買いに、下落を見込んで売っていた人の買い戻しが重なった、という説明は値動きと整合する。上昇が続かず当日始値近くまで戻ったことは確認できる。一方、反落の主因が短期筋の利益確定だったかは未確認。"],
+      a: [["NVIDIA公式発表", "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Board-Reinstates-Jensen-Huang-as-President-CEO-and-Board-Director/default.aspx"], ["Coinbaseの5分足を照合した報道", "https://tradingnotified.com/bitcoin/bitcoin-tops-64000-nvidia-huang-tech-rally/"], ["当日の反落と先物市場の分析", "https://crypto.news/bitcoin-rally-fades-short-squeeze-64k/"]] }
+  ]
+};
+// ────────────────────────────────────────────────────────────
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var usd = function (n) { return "$" + n.toLocaleString("en-US"); };
+  var N = B.now, TAG = { y: "事実", m: "まだ不明", n: "確かめられない" };
+  var down = Math.round((1 - N.price / N.high) * 100), vsReal = Math.round((N.price / N.realized - 1) * 100);
+
+  $("lead").textContent = "上は「今」（" + N.date + "）。下は日付ごとの記録。事実と見立て（％）を分けて書く。";
+  $("hb").textContent = usd(N.price) + "（Upbit " + N.upbit + "）";
+  $("hp").textContent = N.verdict;
+
+  $("dn").innerHTML = "−" + down + "%";
+  $("dm").style.cssText = "width:" + down + "%;background:var(--" + (down >= 30 ? "blue" : "sage") + ")";
+  $("dp").textContent = "最高値 " + usd(N.high) + "（" + N.highWhen.slice(0, 7) + "）から。みんなの平均買い値より " + (vsReal > 0 ? "+" : "") + vsReal + "%";
+  $("fg").innerHTML = N.fng + " <small>/ 100</small>";
+  $("fgs").textContent = "恐怖と強欲の指数。" + (N.fng < 25 ? "極度の恐怖" : N.fng < 45 ? "恐怖" : N.fng < 55 ? "ふつう" : "強欲") + "。安いことと、上がることは別";
+
+  $("steps").innerHTML = N.plan.map(function (p) {
+    return '<div><span class="' + (p.done ? "ok" : "wait") + '">' + (p.done ? "✓" : "…") + "</span><span><b>" + esc(p.t) + "</b> " +
+      (p.done ? "購入済み" : "注文中") + '<br><span class="sub">' + esc(p.s) + "</span></span></div>";
+  }).join("");
+  $("pn").textContent = N.planNote;
+
+  $("oddbox").innerHTML = N.odds.map(function (g) {
+    return "<h3>" + esc(g.h) + '</h3><div class="od">' + g.rows.map(function (r) {
+      return "<div><span>" + esc(r[0]) + '</span><i><b style="width:' + r[1] + "%;background:var(--" + (r[2] ? "red" : "sage") + ')"></b></i><em>' + r[1] + "%</em></div>";
+    }).join("") + "</div>";
+  }).join("");
+
+  $("rl").innerHTML = N.rules.map(function (r) { return '<div><span class="ok">・</span><span>' + esc(r) + "</span></div>"; }).join("");
+  $("wt").innerHTML = N.watch.map(function (w) { return "<div><b>" + esc(w[0]) + "</b><span>" + esc(w[1]) + "</span></div>"; }).join("");
+
+  var days = []; B.log.forEach(function (e) { if (days.indexOf(e.d) < 0) days.push(e.d); });
+  $("lg").innerHTML = B.log.map(function (e) {
+    var f = e.facts ? '<div class="fc">' + e.facts.map(function (x) { return '<div><i class="' + x[0] + '">' + TAG[x[0]] + "</i><span>" + esc(x[1]) + "<small>" + esc(x[2]) + "</small></span></div>"; }).join("") + "</div>" : "";
+    return '<details class="rec"' + (days.indexOf(e.d) < B.open ? " open" : "") + "><summary><small><span class=\"kd\">" + esc(e.k) + "</span>" + e.d + "</small><b>" + esc(e.t) + "</b></summary>" +
+      (e.p || []).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + f +
+      (e.a ? "<p>" + e.a.map(function (a) { return '<a href="' + a[1] + '">' + esc(a[0]) + "</a>"; }).join(" · ") + "</p>" : "") + "</details>";
+  }).join("");
+})();
+</script>
+</body>
+</html>
