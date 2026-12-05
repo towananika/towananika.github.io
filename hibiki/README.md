@@ -17,6 +17,7 @@ YouTube Reader：`youtube/` の既存ブックマーク方式に加え、PC内�
 - `health/` 健康（健康ボード：ボタンで記録→調子と14日の流れ）、`sleep/` 睡眠メモ（`hibiki-sleep-v1`）、`relations/` 愛と関係（🔒気持ちの記録は `private/feelings.json`）、`invest/realestate.html` 不動産（人にとってよい家の6つの条件。詳しい分析は `invest/capital.html` 首都圏の供給と値段：入居・着工のグラフと値段の確率、2026-12-02 の数字）、`home/` 住まい（入居チェック。`home/value-map.html` 首都圏の暮らしマップ：66地域を距離のわりの安さ・人の元気・車の時間・84㎡の値段・わたしの感じで色分け。データは `home/area-data.js`（2026-12-01 集計、根拠は共有フォルダ `hibiki/home/area-evaluation.md`）、感じは `hibiki-area-feel-v1`）
 - `study/` 勉強（7章は `study/ch7.html` にくわしく。放送大学「デジタル経済の理解」全15章、進み具合は `hibiki-study-digital-v1`。貨幣金融論8講は `study/view.html?n=money8`、上級マクロ経済論8〜15講は `study/view.html?n=macro8`〜`macro15`）
 - 入口の「学ぶ」→「人間心理学」から[人間理解学の教材](study/view.html?n=human-understanding)を開ける。
+- 入口の「学ぶ」→「韓国学」：`study/view.html?n=korea-power`（小さな国が大きな成果を出せた理由。成果の数字・原動力の％・通説チェック・確認テスト。とわなアカデミー韓国学科の素材にも使う、2026-12-05）
 - 勉強ノートは説明の直後に4択の確認問題を表示。選ぶと正誤と理由が分かり、やり直せる。
 - `study/` の週別プラン：形成評価期間8/17〜12/13を基準に、各15講・週1講の目安を表示（公式講割りではない）。講座カード内のグラフで、完了は緑、今週の目安は青に表示。総講数や完了数の分数は一覧に表示しない。週別プラン・学習週の設定画面は設けず、講座のグラフを押すと、その科目の各講の完了状況を記録できる（`hibiki-study-plan-v1`）。
 - 世界の宗教5講「キリスト教」：`study/view.html?n=religion5`／6講「イスラム教」：`?n=religion6`（特徴の柱・言いかえ練習・確認テスト）
