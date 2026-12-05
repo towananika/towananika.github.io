@@ -1728,9 +1728,9 @@
     const nav = document.getElementById('tabs'); if (!nav) return;
     const p = pack(), [k, a2] = curHash().split('/');
     // 自分の学科のページ（学科紹介・教育課程）も学習ページの中から見るので、タブを出したまま「授業」に
-    const on = !R && !document.body.classList.contains('focus') && !!p && isUni(p) && phase(p) !== 'new' && (['home', 'register', 'transcript', 'mypage', 'syllabus', 'course', 'entrance-report', 'aptitude'].includes(k) || (k === 'dept' && a2 === p.id));
+    const on = !R && !document.body.classList.contains('focus') && !!p && isUni(p) && phase(p) !== 'new' && (['home', 'review', 'register', 'transcript', 'mypage', 'syllabus', 'course', 'entrance-report', 'aptitude'].includes(k) || (k === 'dept' && a2 === p.id));
     document.body.classList.toggle('tabbed', on); nav.hidden = !on; if (!on) return;
-    const cur = k === 'syllabus' || k === 'dept' ? 'register' : k === 'course' ? 'home' : k === 'entrance-report' ? 'transcript' : k;
+    const cur = k === 'syllabus' || k === 'dept' ? 'register' : k === 'course' || k === 'review' ? 'home' : k === 'entrance-report' ? 'transcript' : k;
     nav.innerHTML = TABS.map(([id, l, d]) => `<a href="${urlOf(id)}" data-tab="${id}" ${id === cur ? 'class="on" aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg><span>${uiLang() === 'ja' ? l[0] : l[1]}</span></a>`).join('');
     nav.querySelectorAll('a').forEach(a => a.onclick = e => {
       e.preventDefault(); if (R) return; window.scrollTo(0, 0);
@@ -3075,6 +3075,19 @@
       nx.onclick = () => { box.outerHTML = trvHtml(p); bindTrv(p); };
     });
   }
+  /* 今日の復習は別のページ（2026-12-05 ひびき「学習ページで今日の復習は他のページにして」）：learn/#review。
+     今日のタブには出さない。プロフィールのメニュー「今日の復習」から開く。3問のあと、まだ復習がある時は「もっと復習する」 */
+  function reviewPage() {
+    clearInterval(timer); R = null; view = 'home'; focus(false); setHash('review'); paintHead();
+    const p = pack(), rv = reviewList(), v = trvInit(p);
+    app.innerHTML = `<section class="home revpage"><p class="small">${t('忘れかけたものから3問。点数はつきません。')}</p>
+      ${v.ks.length ? trvHtml(p) : `<div class="trv done"><p>✓ ${t('今日の復習はありません。また明日。')}</p></div>`}
+      ${rv.length ? `<p><button class="go ghost" id="rvMore">${t('もっと復習する（{0}問）', Math.min(rv.length, ROUND))}</button></p>` : ''}
+      <p><button class="link" id="rvHome">← ${t('今日')}</button></p></section>`;
+    bindTrv(p);
+    const m = document.getElementById('rvMore'); if (m) m.onclick = startReview;
+    document.getElementById('rvHome').onclick = home;
+  }
   // 今週できるようになったこと（1行）
   function weekWin(p) {
     const ws = weekStart(today()), po = S.passOn || {}, wk = id => (po[p.id + '|' + id] || '') >= ws, ok = id => (S.units[p.id + '|' + id] || 0) >= 2;
@@ -3147,31 +3160,39 @@
       ['unit', t('授業の日'), t('{0} / {1} 日', Math.min(wk.days, planDays), planDays), wk.days >= planDays, needReg],
       ...(sto ? [['story', t('ストーリー'), wk.s ? '✓' : sto && sto.open ? nm(sto.nx) : sto && sto.nx ? t('あと {0} 回', sto.left) : t('なし'), !!wk.s, !(sto && (sto.open || sto.last))]] : [])
     ];
+    /* 学習ページ＝科目の棚（2026-12-05 ひびき「全く新しい学習ページを企画して。受講科目だけ並べる」→「シンプルな形で。本質に充実したい」→ A 科目の棚）：
+       受講中の科目だけをカードで並べ、各カードに進み具合と「次の講」のボタン1つ。申請・編入学テストなど、しないと進めないことだけ上に1つ。
+       今日の復習は別のページ（#review）、今週・目標は成績のタブ */
+    const incIds = Object.keys(r.inc || {}).filter(id => r.inc[id] < r.term && !subjectDone(p, infoOf(p, id).sj));
+    const audIds = reg ? ((r.audit || {})[r.term] || []).filter(id => !cur.includes(id)) : [];
+    const shelf = cur.concat(incIds.filter(id => !cur.includes(id)), audIds).map(id => {
+      const x = infoOf(p, id), us = x.sj.units || [], got = us.filter(u => passed(p.id, u)).length, ni = us.findIndex(u => !passed(p.id, u) && unitOpen(u)), nx = us[ni];
+      const fin = needFinal(p, x.sj), done = subjectDone(p, x.sj), tag = incIds.includes(id) ? 'I' : audIds.includes(id) ? t('単位外') : '';
+      const btn = done ? `<p class="sdone">✓ ${t('修了')}</p>`
+        : fin ? `<button class="sgo fin" data-fin="${esc(id)}">▶ ${t('期末試験')}</button>`
+        : nx ? `<button class="sgo" data-tu="${esc(nx.id)}"><span>▶ ${t('第{0}講', ni + 1)} · ${esc(nm(nx))}</span><small>${t('about {0} min', uMin(nx))}</small></button>` : '';
+      return `<div class="shelf-c ${done ? 'done' : ''}"><button class="shead" data-crs="${esc(id)}"><span class="code">${esc(x.code)}${tag ? ` · ${esc(tag)}` : ''}</span><b>${esc(nm(x.sj))}</b><span class="cnum">${got} / ${us.length}</span></button>
+        <span class="cbar"><i style="width:${us.length ? Math.round(got / us.length * 100) : 0}%"></i></span>${btn}</div>`;
+    }).join('');
+    const must = needReg ? ['reg', t('受講申請'), t('この学期の科目を選ぶ')] : canX ? ['xfer', t('編入学テスト'), t('3年へ進むテスト')] : null;
     app.innerHTML = `
-      <section class="home split campus-home">
-        <div class="side">
-        <div class="hello"><div class="hl"><p class="hi">${name ? t('こんにちは、{0}', esc(name)) : t('こんにちは')}</p>
-          <p class="small">${esc(termName(p))}${tw ? ' · ' + t('第{0}週 / 15', tw.w) + (pc && pc.catchup ? ' · ' + t('Catch-up week') : pc && pc.finals ? ' · ' + t('Finals week') : pc ? ' · ' + t('{0} weeks left', pc.wLeft) : '') : ''}</p></div>
-</div>
+      <section class="home shelf-home">
+        ${tw ? `<p class="small sterm">${esc(termName(p))} · ${t('第{0}週 / 15', tw.w)}${pc && pc.finals ? ' · ' + t('Finals week') : ''}</p>` : ''}
         ${S.liveNote ? `<div class="inote soft"><p>${t('前のテストは、終わる前にページが閉じられたので、1回受けたと数えました（答えていない問いはまちがい）。')}</p></div>` : ''}
-        ${suspended(p) ? `<div class="inote"><p><b>${t('謹慎中')}</b> · ${today() >= integ(p).susp ? t('謹慎の期間は終わりました。回復相談を終えると、授業とテストにもどれます。') : t('{0} まで、授業とテストは受けられません。復習はできます。', esc(dShort(integ(p).susp)))}</p>${recBtn(p)}</div>` : needRec(p) ? `<div class="inote soft"><p>${t('回復相談が受けられます。約10分、あなたのための時間です。')}</p>${recBtn(p)}</div>` : ''}
-        <button class="nextc" id="go"><span class="k">${act[0] === 'unit' ? t('次の授業') : act[0] === 'rv' ? t('今日はこれ') : t('次にやること')}</span>
-          <span class="nt">▶ ${esc(act[1])}</span>${act[2] ? `<span class="small">${esc(act[2])}${act[0] === 'unit' ? ' · ' + t('about {0} min', uMin(nu)) : ''}</span>` : ''}${act[0] === 'unit' && hookOf(nu) ? `<span class="hook">💡 ${esc(hookOf(nu))}</span>` : ''}${th && act[0] === 'unit' && !light ? `<span class="small thl">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))} · ${th.k} / ${th.n}</span>` : ''}<span class="go-l">${t(act[0] === 'unit' ? '授業をはじめる' : act[0] === 'rv' ? '復習をはじめる' : 'はじめる')} →</span></button>
-        ${trvOn ? trvHtml(p) : ''}
-        ${welcomeCard(p, r)}
-        </div>
-        <div class="mainc">
-        ${light ? `<div class="lightc"><p><b>${t('おかえりなさい 👋')}</b></p><p>${t('今週は復習だけで大丈夫。1日1回でOK。')}</p>${reg ? `<p class="small">${t('今学期が重いなら')} <button class="link" data-w="fewer">${t('科目を減らす')}</button></p>` : ''}</div>`
-          : behind(p, r, tw) ? `<div class="lightc"><p>${t('予定より少しゆっくり。それで大丈夫。')}</p><p class="small"><button class="link" data-w="fewer">${t('科目を減らす')}</button></p></div>` : ''}
-        ${uniHome(p, unitCard, act[0] === 'unit' ? nu : null)}
-        </div>
+        ${suspended(p) ? `<div class="inote"><p><b>${t('謹慎中')}</b></p></div>` : ''}
+        ${must ? `<button class="nextc" id="go"><span class="k">${t('次にやること')}</span><span class="nt">▶ ${esc(must[1])}</span><span class="small">${esc(must[2])}</span></button>` : ''}
+        ${shelf ? `<div class="shelf">${shelf}</div>` : ''}
+        ${ph === 'xfer' || ph === 'ext' ? uniHome(p, unitCard, null) : ''}
+        <p class="foot"><button class="link" id="toReg2">${t('受講申請を見直す')}</button></p>
       </section>`;
     delete S.liveNote;   // 一度見せたら消す
     // 今日のタブは科目だけ（2026-12-05 ひびき「学習ページで科目以外は削除していいのでは？」）：次の授業・今日の復習・科目。今週・目標・単位は成績のタブ（progHtml）へ
     const $ = id => document.getElementById(id);
     const run = k => k === 'reg' || k === 'fewer' ? regScreen() : k === 'xfer' ? startXfer() : k === 'rv' ? (rv.length ? startReview() : startUnit(nu.id))
       : k === 'final' ? prepScreen(finSj.id) : k === 'unit' ? startUnit(nu.id) : k === 'story' ? (sto && sto.open ? startUnit(sto.nx.id) : sto && sto.last ? startUnit(sto.last.id) : null) : null;
-    $('go').onclick = () => run(act[0]);
+    if ($('go')) $('go').onclick = () => run(must ? must[0] : act[0]);
+    app.querySelectorAll('[data-fin]').forEach(b => b.onclick = () => prepScreen(b.dataset.fin));
+    if ($('toReg2')) $('toReg2').onclick = regScreen;
     if ($('rndGo')) $('rndGo').onclick = randomScreen;
     bindTrv(p);
     app.querySelectorAll('[data-gsyl]').forEach(b => b.onclick = () => syllabus(b.dataset.gsyl));
@@ -3440,7 +3461,7 @@
      ちがうページの画面に移る時は、そのページの URL を開く。古い URL（/univ/#home・/univ/#dept/la）は新しい URL へ転送 */
   const PAGE = window.TW_PAGE === 'learn' || window.TW_PAGE === 'dept' ? window.TW_PAGE : 'univ';
   const BASE = new URL(PAGE === 'univ' ? './' : '../', location.href).pathname.replace(/index\.html$/, '');
-  const LEARN_K = ['home', 'register', 'transcript', 'mypage', 'syllabus', 'course', 'entrance-report', 'aptitude'];
+  const LEARN_K = ['home', 'review', 'register', 'transcript', 'mypage', 'syllabus', 'course', 'entrance-report', 'aptitude'];
   const pageOf = h => { const k = String(h || '').split('/')[0]; return LEARN_K.includes(k) ? 'learn' : k === 'dept' ? 'dept' : 'univ'; };
   const hashIn = h => pageOf(h) === 'dept' ? String(h).split('/')[1] || '' : h || '';
   const urlOf = h => { const pg = pageOf(h), x = hashIn(h); return BASE + (pg === 'univ' ? '' : pg + '/') + (x ? '#' + x : ''); };
@@ -3465,6 +3486,7 @@
       if (k === 'univ') return chart();
       if (!k && ok && PAGE === 'learn') return home();
       if (k === 'dept' && PACKS[arg] && isUni(PACKS[arg])) return deptPage(arg);
+      if (k === 'review' && ok) return reviewPage();
       if (k === 'register' && ok) return regScreen();
       if (k === 'transcript' && ok) return transcript();
       if (k === 'mypage') return myPage();
@@ -4224,14 +4246,14 @@
   function umClose(back) { if (!um || um.hidden) return; um.hidden = true; whoB.setAttribute('aria-expanded', 'false'); if (back) whoB.focus(); }
   function umHtml() {
     const ls = window.langSync, u = ls && ls.state.user, p = pack(), uni = !!(p && isUni(p)), r = uni ? regOf(p) : {}, inLearn = PAGE === 'learn' && uni && r.term;
-    const rv = inLearn ? reviewList().length : 0;
+    const rv = inLearn ? reviewList().length : 0, trvN = inLearn ? (v => v.ks.length - Math.min(v.i, v.ks.length))(trvInit(p)) : 0;
     const mi = (go, ic, label, end) => `<button class="mi" role="menuitem" data-um="${go}"><span class="mic" aria-hidden="true">${ic}</span><span class="ml">${label}</span>${end || ''}</button>`;
     const showLang = !!(window.LA_JA && PACKS.la && !(p && langDept(p)));
     return `<div class="umh"><span class="av big ${u ? 'in' : ''}">${whoAv()}</span><div><b>${esc(whoName() || t('ゲスト'))}</b>
         <span class="small">${u ? t('ログイン中 · 記録はクラウドにも保存') : t('ログインしていません')}</span></div></div>
       ${!u ? `<div class="umlogin">${mi('login', '🔑', t('ログイン・登録'))}</div>` : ''}
       <div class="umg">${uni && r.term ? mi('home', '🏠', t('学習ページ')) : ''}${mi('mypage', '👤', t('マイページ'))}${uni && r.term ? mi('transcript', '📄', t('成績表')) : ''}</div>
-      ${rv || (inLearn && hasRand(p)) ? `<div class="umg">${rv ? mi('review', '🔁', t('今日の復習'), `<span class="mb">${rv}</span>`) : ''}${inLearn && hasRand(p) ? mi('random', '🎲', t('ランダム勉強')) : ''}</div>` : ''}
+      ${rv || trvN || (inLearn && hasRand(p)) ? `<div class="umg">${rv || trvN ? mi('review', '🔁', t('今日の復習'), `<span class="mb">${trvN || rv}</span>`) : ''}${inLearn && hasRand(p) ? mi('random', '🎲', t('ランダム勉強')) : ''}</div>` : ''}
       <div class="umg"><p class="umt">${t('設定')}</p>
         <button class="mi" role="menuitemcheckbox" aria-checked="${S.sound ? 'true' : 'false'}" data-um="sound"><span class="mic" aria-hidden="true">${S.sound ? '🔔' : '🔕'}</span><span class="ml">${t('効果音')}</span><span class="sw ${S.sound ? 'on' : ''}" aria-hidden="true"><i></i></span></button>
         ${showLang ? `<div class="mi mrow"><span class="mic" aria-hidden="true">🌐</span><span class="ml">${t('授業の言語')}</span><span class="seg" role="group"><button role="menuitemradio" aria-checked="${S.clang === 'ja'}" data-um="ja" lang="ja" class="${S.clang === 'ja' ? 'on' : ''}">日本語</button><button role="menuitemradio" aria-checked="${S.clang !== 'ja'}" data-um="en" lang="en" class="${S.clang === 'ja' ? '' : 'on'}">English</button></span></div>` : ''}
@@ -4265,7 +4287,7 @@
     else if (k === 'settings') myPage('set');
     else if (k === 'home') home();
     else if (k === 'transcript') transcript();
-    else if (k === 'review') startReview();
+    else if (k === 'review') { if (PAGE === 'learn') reviewPage(); else location.assign(urlOf('review')); }
     else if (k === 'random') randomScreen();
     else if (k === 'install') { const ev = installEvt; installEvt = null; if (ev) ev.prompt(); }
     else if (k === 'univ') chart();
@@ -4275,7 +4297,7 @@
   function pageName(short) {
     if (R) return R.unit ? nm(R.unit) : t('テスト');
     const [k, a] = curHash().split('/'), p = pack(), x = p && a && isUni(p) ? infoOf(p, a) : null;
-    const M = { home: '今日', register: '受講申請', transcript: '成績表', mypage: 'マイページ', 'entrance-report': '入学テストの結果', aptitude: '適性ラボ' };
+    const M = { home: '今日', review: '今日の復習', register: '受講申請', transcript: '成績表', mypage: 'マイページ', 'entrance-report': '入学テストの結果', aptitude: '適性ラボ' };
     if (M[k] && PAGE === 'learn') return t(M[k]);
     if (k === 'syllabus') return t('シラバス') + (x ? ' · ' + x.code : '');
     if (k === 'course') return x ? (short ? x.code : x.code + ' ' + nm(x.sj)) : t('科目のページ');
