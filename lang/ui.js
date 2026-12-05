@@ -104,6 +104,8 @@ window.LANG_UI = {
 };
 // 大学（英語学科）：入学テスト・受講申請・成績表・学位（2026-12-02）
 Object.assign(window.LANG_UI.en, {
+  '今日の復習': 'Today’s review', '{0} / {1} 問 正解。また明日。': '{0} / {1} right. See you tomorrow.', '正しくは': 'The answer is', '本文：': 'The text says: ',
+  '今週できるようになったこと：': 'This week you learned to:', '今週合格した講：': 'Passed this week:', 'ほか {0}': '+{0} more', '{0}：好きで、よくできる分野です。': '{0}: you enjoy it and do well.', 'おすすめ：': 'Try: ',
   '学科紹介・教育課程': 'Department and curriculum',
   'これまでの記録': 'Earlier record', '2年 延長学期': 'Sophomore · extra term', '4年 延長学期': 'Senior · extra term',
   '入学前': 'Not enrolled yet', '卒業': 'Graduated', '準学士 · 編入学テスト待ち': 'Associate degree · transfer exam next',
