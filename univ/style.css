@@ -1495,3 +1495,6 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 /* 志願書をシンプルに（2026-12-05）：学科はチップで選ぶ */
 .apldeps.chipsrow { display: flex; flex-wrap: wrap; gap: 8px; }
 .apply .fld input { width: 100%; }
+/* 科目の版（2026-12-05） */
+.edl { margin: -4px 0 8px; }
+.tr th small.ed { display: block; font-weight: 400; font-size: 11px; color: var(--muted); }
