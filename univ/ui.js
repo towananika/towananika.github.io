@@ -590,13 +590,13 @@ Object.assign(window.LANG_UI.en, {
 Object.assign(window.LANG_UI.en, { 'このペースなら、ちょうど締切の日に終わります。': 'At this pace you will finish right on the due date.' });
 // 合格のきまり（2026-12-05）
 Object.assign(window.LANG_UI.en, {
-  '成績に入りません · 80% で次の講へ。何回でもやり直せます': 'Not graded · 80% to move on. Retake as often as you like',
-  '小テストは練習です。まちがえても大丈夫。何回でもやり直して、80% で次の講へ進みます。成績を信頼できるものにするため、成績は期末試験で決めます。': 'Quizzes are practice. Mistakes are fine. Retake them as often as you like and move on at 80%. To keep grades trustworthy, your grade comes from the final exam.',
+  '成績に入りません · 80% でその講に合格。何回でもやり直せます': 'Not graded · 80% passes the lecture. Retake as often as you like',
+  '小テストは練習です。まちがえても大丈夫。何回でもやり直して、80% でその講に合格です。講は第1〜14講まで、どれからでも受けられます。成績を信頼できるものにするため、成績は期末試験で決めます。': 'Quizzes are practice. Mistakes are fine. Retake them as often as you like; 80% passes the lecture. All lectures 1–14 are open, in any order. To keep grades trustworthy, your grade comes from the final exam.',
   '期末 80 以上で単位。小テストの点は成績に入りません。': 'Credit at 80 or more on the final. Quiz scores are not graded.',
   'この科目で学んだことから出題。80 以上で単位': 'Questions from what you learned in this course. Credit at 80 or more',
   '期末 {0} 点 · 科目の成績 {1}': 'Final {0} · Course grade {1}'
 });
-Object.assign(window.LANG_UI.en, { '期末試験がある科目は、期末試験の点が成績（小テストは練習で、80% で次の講へ。何回でもやり直せます）。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。': 'In courses with a final exam, the final exam score is the grade (quizzes are practice: 80% to move on, retake any time). R = retaken (GPA uses the new grade), I = incomplete. Honors use first-attempt grades.' });
+Object.assign(window.LANG_UI.en, { '期末試験がある科目は、期末試験の点が成績（小テストは練習で、80% でその講に合格。何回でもやり直せます）。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。': 'In courses with a final exam, the final exam score is the grade (quizzes are practice: 80% passes the lecture, retake any time). R = retaken (GPA uses the new grade), I = incomplete. Honors use first-attempt grades.' });
 Object.assign(window.LANG_UI.en, { 'どの科目も、押せば外せます（いつでも）。外しても、それまでの点は消えません。もう一度申請すれば続きから。': 'Tap any course to remove it (any time). Your scores so far stay. Register again to pick up where you left off.' });
 Object.assign(window.LANG_UI.en, { '{0}年': 'Year {0}', '{0}年の科目': 'Year {0} courses', 'いまの学年': 'Your year' });
 Object.assign(window.LANG_UI.en, { '{0}〜{1}年': 'Years {0}–{1}' });

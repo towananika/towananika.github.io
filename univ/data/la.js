@@ -46,7 +46,7 @@
           src: 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in psychology (dual-process theory). The bat-and-ball puzzle is a well-known example.',
           gloss: [['automatic', '自動的な', 3, 'happening without you deciding or thinking'], ['effortless', '楽な', 2, 'needing no hard work'], ['familiar', 'なじみのある', 3, 'well known to you'], ['jump to conclusions', '早合点する', 3, 'to decide something too quickly, without enough facts'], ['lazy', 'なまけた', 3, 'not wanting to work or try']],
           qs: [
-            { q: 'How much does the ball cost?', a: 'Five cents', bad: ['Ten cents', 'One dollar', 'One dollar and ten cents'], star: 2 },
+            { q: 'Which is an example of fast thinking?', a: 'Noticing at once that a friend looks angry', bad: ['Comparing two phone plans line by line', 'Checking a long calculation', 'Planning a budget for a trip'], star: 2 },
             { q: 'What is a weakness of fast thinking?', a: 'It jumps to conclusions.', bad: ['It is always slow.', 'It cannot read faces.', 'It is very tiring.'], star: 3 },
             { q: 'When does the text suggest using slow thinking?', a: 'When a decision is important or an answer feels too easy', bad: ['Only when driving', 'Never; it is too tiring', 'When reading faces'], star: 3 }
           ] },
