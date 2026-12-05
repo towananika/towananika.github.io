@@ -2684,7 +2684,7 @@
   // 伸ばす分野のおすすめ科目（ランダム勉強から）
   const REC_F = { love: ['psy101', 'hum100', 'lvus', 'b2d'], family: ['hum100', 'psy101', 'lvus'], friends: ['psy101', 'hum100', 'b2d'], pets: ['sci', 'sci101', 'his101'],
     sports: ['hlt', 'psy', 'lhl'], talk: ['b2d', 'c1d', 'brc', 'psy101', 'lin110'], modern: ['b2n', 'eco101', 'lvus'], travel: ['lvus', 'a2r', 'usu', 'his101'],
-    science: ['sci', 'sci101', 'his101'], mind: ['psy', 'psy101', 'eco120', 'lhl'], money: ['b2v', 'eco101', 'eco120', 'b2n'], arts: ['art', 'ftv', 'stb', 'lin110'], food: ['a2life', 'hlt', 'sci101'] };
+    science: ['sci', 'sci101', 'his101'], mind: ['psy', 'psy101', 'eco120', 'lhl'], money: ['b2v', 'eco101', 'eco120', 'eco130', 'b2n'], arts: ['art', 'ftv', 'stb', 'lin110'], food: ['a2life', 'hlt', 'sci101'] };
   function growRec(p) {
     if (!RND) return null;
     const grow = randProfile().xs.filter(x => x.box === 'grow').sort((a, b) => b.int - a.int);
