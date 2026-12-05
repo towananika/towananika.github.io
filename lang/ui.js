@@ -506,3 +506,26 @@ Object.assign(window.LANG_UI.en, {   // 出願（2026-12-05）
   '次は、入学の署名です。そのあと受講申請へ進みます。': 'Next: sign the register. Then you pick your courses.',
   '合格を受けて、入学の署名へ': 'Accept and sign the register'
 });
+Object.assign(window.LANG_UI.en, {   // 期末の準備（2026-12-05）
+  'できている': 'Ready', 'もう少し': 'Almost', '復習しよう': 'Review this', '期末の準備': 'Final prep',
+  '期末試験の準備はできた？': 'Ready for the final?',
+  '学習目標ごとの準備度です。講の小テストの点と、練習テストの結果から出しています。80 が合格の目安。': 'How ready you are for each learning goal, from your class quizzes and practice tests. 80 is the passing line.',
+  '最後の練習テスト：{0} · {1} 点（成績には入りません）': 'Last practice test: {0} · {1} points (not graded)',
+  '弱い目標を復習（{0}つ）': 'Review weak goals ({0})', '練習テスト（成績に入らない）': 'Practice test (not graded)',
+  '講の半分を合格すると、練習テストができます。': 'Pass half of the classes to unlock the practice test.',
+  '期末試験を受ける': 'Take the final exam', '期末試験のしくみ': 'How the final works',
+  '学習目標ごとに {0} 問、ぜんぶで {1} 問。講の小テストと同じ形です。': '{0} questions per learning goal, {1} in all. Same format as your class quizzes.',
+  '小テスト {0}% ＋ 期末 {1}% で 80 なら単位。': 'Quizzes {0}% + final {1}%. 80 earns the credit.',
+  'はじめる前に誠実さの宣誓。ヒントなし、自分の力だけで。': 'Honor statement first. No hints; on your own.',
+  '80 にとどかなければ、弱い目標を復習して、学期中にもう1回（最高 B-）。': 'Under 80? Review your weak goals and retake once this term (up to B-).',
+  '練習テストは何回でも。毎回ちがう問いが出やすくなっています。': 'Practice as often as you like. Each try favors new questions.',
+  '根拠：思い出す練習と、間をあけた復習が、いちばん効く学び方です。': 'Why: practice testing and spaced review are the best-supported ways to learn.',
+  '練習テストと準備チェック（成績に入らない）': 'Practice test and readiness check (not graded)',
+  '練習テスト': 'Practice test', '練習 {0} 点（成績には入りません）': 'Practice: {0} points (not graded)',
+  '期末と同じ形で 80 を超えました。この調子です。': 'Over 80 in the final’s format. Keep it up.',
+  '弱い目標を復習すると、期末の準備が進みます。': 'Review your weak goals to get ready for the final.',
+  'まだ': 'not yet', '準備チェックへ': 'Readiness check',
+  '講の半分を終えました。成績に入らない練習テストで、期末と同じ形を試せます。': 'You are halfway. Try the final’s format in an ungraded practice test.'
+});
+Object.assign(window.LANG_UI.en, { 'まだ学んでいない': 'Not studied yet' });
+Object.assign(window.LANG_UI.en, { '講をすべて合格すると受けられます': 'Pass all classes first.', '講の半分を終えたら、成績に入らない練習テストと準備チェックで期末にそなえます。': 'From the halfway point, an ungraded practice test and a readiness check help you prepare for the final.' });
