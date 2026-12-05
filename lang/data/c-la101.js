@@ -72,12 +72,9 @@
   const ORDER = ['lct1', 'lct4', 'lct2', 'lct5', 'lct3', 'lct6', 'lct7', 'lct8', 'lct9', 'lct10', 'lct11', 'lct12', 'lct13', 'lct14'];
   sj.units = ORDER.map(id => have[id]).filter(Boolean);
   sj.goals = [
-    ['Tell a claim from its evidence and test explanations', ['lct1', 'lct4'], ['c']],
-    ['Spot traps in arguments and in our own thinking', ['lct2', 'lct5'], ['c']],
-    ['Explain why "together" is not "because" and who may be missing', ['lct3', 'lct6'], ['c']],
-    ['Use base rates and expect regression to the mean', ['lct7', 'lct8'], ['c']],
-    ['Read numbers fairly and explain fair tests', ['lct9', 'lct10'], ['c']],
-    ['Check sources and prefer simple explanations', ['lct11', 'lct12'], ['c']],
+    ['Separate claims from evidence and spot traps in arguments and in your own thinking', ['lct1', 'lct4', 'lct2', 'lct5'], ['c']],
+    ['Avoid common errors about causes, missing cases, base rates and regression to the mean', ['lct3', 'lct6', 'lct7', 'lct8'], ['c']],
+    ['Read numbers and sources fairly and explain what makes a test fair', ['lct9', 'lct10', 'lct11', 'lct12'], ['c']],
     ['Argue fairly and update beliefs with probabilities', ['lct13', 'lct14'], ['c']]
   ];
   sj.desc = '計算する馬ハンス、2-4-6 のなぞ、帰ってきた戦闘機の穴、99% 正しい検査、にせの手術、ミステリーサークル、超予測者まで。だまされない頭と、考えを正しい強さで持つ習慣をつくる14講。';
@@ -121,3 +118,9 @@
     'Argue fairly and update beliefs with probabilities': '公平に議論し、確率で考えを更新できる'
   });
 })();
+// 能力基準（2026-12-05 ひびき「学習目標を達成すれば、3時間もしなくても授業としては良い」）：目標を3〜5つのはっきりした形に。目標ごとに3〜4講、各講の問いがその目標の確かめ
+Object.assign(window.LA_JA_G = window.LA_JA_G || {}, {
+  'Separate claims from evidence and spot traps in arguments and in your own thinking': '主張と根拠を分け、議論と自分の考えのわなに気づける',
+  'Avoid common errors about causes, missing cases, base rates and regression to the mean': '原因・見えない例・基準率・平均への回帰についてのまちがいをさけられる',
+  'Read numbers and sources fairly and explain what makes a test fair': '数と情報源を公平に読み、公平なテストの条件を説明できる'
+});

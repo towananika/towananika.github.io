@@ -79,13 +79,10 @@
        ['What did critics answer?', 'Maybe the whole system understands.', ['The man should leave the room.', 'Computers cannot follow rules.', 'Searle was right about everything.']]])
   ];
   const goals = [
-    ['Explain what philosophy is and why Socrates questioned', ['lph1', 'lph2'], ['c']],
-    ['Explain questions about knowledge and reality', ['lph3', 'lph4'], ['c']],
+    ['Explain, starting with Socrates, what philosophy asks about knowledge and reality', ['lph1', 'lph2', 'lph3', 'lph4'], ['c']],
     ['Explain puzzles of identity and reasoning from experience', ['lph5', 'lph6'], ['c']],
-    ['Explain Confucian ideas about goodness', ['lph7', 'lph8'], ['c']],
-    ['Compare consequences and duties in ethics', ['lph9', 'lph10'], ['c']],
-    ['Explain ideas about character and a good life', ['lph11', 'lph12'], ['c']],
-    ['Explain debates about free will and machine minds', ['lph13', 'lph14'], ['c']]
+    ['Compare ideas of goodness: Confucian ethics, consequences and duties', ['lph7', 'lph8', 'lph9', 'lph10'], ['c']],
+    ['Explain ideas of character and a good life, free will and machine minds', ['lph11', 'lph12', 'lph13', 'lph14'], ['c']]
   ];
   const sj = { id: 'phi101', code: 'PHI 101', title: '哲学入門', titleT: 'Introduction to Philosophy', credits: 3, cat: 'req', core: true, goals, units,
     desc: 'いちばん賢いのは「知らないと知る」人。洞窟の影、蝶の夢、テセウスの船、路面電車、姿が消える指輪、中国語の部屋まで。ソクラテスと孔子から始めて、大きな問いを物語で考える14講。',
@@ -136,3 +133,9 @@
     'Explain debates about free will and machine minds': '自由意志と、機械の心についての議論を説明できる'
   });
 })();
+// 能力基準（2026-12-05 ひびき「学習目標を達成すれば、3時間もしなくても授業としては良い」）：目標を3〜5つのはっきりした形に。目標ごとに3〜4講、各講の問いがその目標の確かめ
+Object.assign(window.LA_JA_G = window.LA_JA_G || {}, {
+  'Explain, starting with Socrates, what philosophy asks about knowledge and reality': 'ソクラテスから始め、知ることと本当にあるものについての哲学の問いを説明できる',
+  'Compare ideas of goodness: Confucian ethics, consequences and duties': '儒家の考え・結果・義務から、善さについての考えをくらべられる',
+  'Explain ideas of character and a good life, free will and machine minds': '人格とよい人生、自由意志と機械の心についての考えを説明できる'
+});

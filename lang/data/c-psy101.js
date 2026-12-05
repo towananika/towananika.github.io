@@ -82,12 +82,9 @@
   const ORDER = ['lps1', 'lps4', 'lps5', 'lps6', 'lps2', 'lps7', 'lps8', 'lps9', 'lps3', 'lps10', 'lps11', 'lps12', 'lps13', 'lps14'];
   sj.units = ORDER.map(id => have[id]).filter(Boolean);
   sj.goals = [
-    ['Explain how psychology tests ideas about the mind', ['lps1', 'lps4'], ['c']],
-    ['Explain why perception and attention are the brain’s best guess', ['lps5', 'lps6'], ['c']],
-    ['Explain how memory works and how it changes', ['lps2', 'lps7'], ['c']],
-    ['Explain how we learn connections and form bonds', ['lps8', 'lps9'], ['c']],
-    ['Explain motivation and emotion', ['lps3', 'lps10'], ['c']],
-    ['Explain how groups and authority influence people', ['lps11', 'lps12'], ['c']],
+    ['Explain how psychology tests ideas and why perception is the brain’s best guess', ['lps1', 'lps4', 'lps5', 'lps6'], ['c']],
+    ['Explain how we remember, learn connections and form bonds', ['lps2', 'lps7', 'lps8', 'lps9'], ['c']],
+    ['Explain what moves us: motivation, emotion, groups and authority', ['lps3', 'lps10', 'lps11', 'lps12'], ['c']],
     ['Describe personality and how to handle stress', ['lps13', 'lps14'], ['c']]
   ];
   sj.desc = 'なぜ半分の人がゴリラを見落としたのか。たった一語で記憶が変わるのはなぜか。鉄の棒が頭を通った男、あのドレスの色、パブロフの犬まで、有名な研究の物語で心のしくみを学ぶ14講。';
@@ -133,3 +130,9 @@
     'Describe personality and how to handle stress': '性格と、ストレスとのつきあい方を説明できる'
   });
 })();
+// 能力基準（2026-12-05 ひびき「学習目標を達成すれば、3時間もしなくても授業としては良い」）：目標を3〜5つのはっきりした形に。目標ごとに3〜4講、各講の問いがその目標の確かめ
+Object.assign(window.LA_JA_G = window.LA_JA_G || {}, {
+  'Explain how psychology tests ideas and why perception is the brain’s best guess': '心理学が考えをどう確かめるか、知覚がなぜ脳の推測なのかを説明できる',
+  'Explain how we remember, learn connections and form bonds': '記憶・結びつきの学習・きずなのしくみを説明できる',
+  'Explain what moves us: motivation, emotion, groups and authority': 'やる気・感情・集団・権威が人をどう動かすか説明できる'
+});

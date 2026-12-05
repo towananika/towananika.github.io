@@ -73,12 +73,9 @@
   const ORDER = ['lwr1', 'lwr12', 'lwr4', 'lwr2', 'lwr8', 'lwr9', 'lwr10', 'lwr11', 'lwr5', 'lwr6', 'lwr13', 'lwr7', 'lwr3', 'lwr14'];
   sj.units = ORDER.map(id => have[id]).filter(Boolean);
   sj.goals = [
-    ['Find one clear main point and get started', ['lwr1', 'lwr12'], ['c']],
-    ['Write for your reader and build a paragraph', ['lwr4', 'lwr2'], ['c']],
-    ['Organize a piece and answer counterarguments', ['lwr8', 'lwr9'], ['c']],
-    ['Choose sources carefully and cite them honestly', ['lwr10', 'lwr11'], ['c']],
-    ['Write in plain, clear words', ['lwr5', 'lwr6'], ['c']],
-    ['Cut what is not needed and learn from model writing', ['lwr13', 'lwr7'], ['c']],
+    ['Find one main point and build paragraphs for your reader', ['lwr1', 'lwr12', 'lwr4', 'lwr2'], ['c']],
+    ['Organize an argument, answer counterarguments and cite sources honestly', ['lwr8', 'lwr9', 'lwr10', 'lwr11'], ['c']],
+    ['Write plainly: clear words, nothing extra, lessons from models', ['lwr5', 'lwr6', 'lwr13', 'lwr7'], ['c']],
     ['Revise your own writing', ['lwr3', 'lwr14'], ['c']]
   ];
   sj.desc = '書くことで考えをはっきりさせる。何も書かれていない論文、だれも当てられなかった歌、ダーウィンの「難点」の章、5年見つからなかったにせの戦争、巨人の肩、オーウェルの6つの決まり、でたらめ論文事件、フランクリンの練習、ヘミングウェイの39回。物語でたどる14講。';
@@ -121,3 +118,9 @@
     'Revise your own writing': '自分の文章を書き直せる'
   });
 })();
+// 能力基準（2026-12-05 ひびき「学習目標を達成すれば、3時間もしなくても授業としては良い」）：目標を3〜5つのはっきりした形に。目標ごとに3〜4講、各講の問いがその目標の確かめ
+Object.assign(window.LA_JA_G = window.LA_JA_G || {}, {
+  'Find one main point and build paragraphs for your reader': '言いたいことを1つに決め、読み手のために段落を組み立てられる',
+  'Organize an argument, answer counterarguments and cite sources honestly': '議論を組み立て、反論にこたえ、情報源を誠実に引用できる',
+  'Write plainly: clear words, nothing extra, lessons from models': 'やさしいことばで、むだなく、手本から学んで書ける'
+});

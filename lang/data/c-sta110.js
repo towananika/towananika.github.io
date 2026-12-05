@@ -82,12 +82,9 @@
        ['What did Rosling argue?', 'We need data, not fear, to see what is improving and what is not.', ['The world has no problems.', 'News is always correct.', 'Statistics cannot help us.']]])
   ];
   const goals = [
-    ['Explain why statistics matters and the difference between mean and median', ['lst1', 'lst2'], ['c']],
-    ['Explain spread and how many guesses can average out', ['lst3', 'lst4'], ['c']],
-    ['Explain surprising probabilities and the law of large numbers', ['lst5', 'lst6'], ['c']],
-    ['Explain estimating from a sample and why we always plot data', ['lst7', 'lst8'], ['c']],
-    ['Explain Simpson’s paradox and how a fair test works', ['lst9', 'lst10'], ['c']],
-    ['Spot false findings and misleading graphs', ['lst11', 'lst12'], ['c']],
+    ['Describe data with its center and spread', ['lst1', 'lst2', 'lst3', 'lst4'], ['c']],
+    ['Explain probability, samples and why we always plot data', ['lst5', 'lst6', 'lst7', 'lst8'], ['c']],
+    ['Spot misleading comparisons, false findings and graphs, and explain a fair test', ['lst9', 'lst10', 'lst11', 'lst12'], ['c']],
     ['Use data to make decisions and to see the world clearly', ['lst13', 'lst14'], ['c']]
   ];
   delete sj.soon;
@@ -136,3 +133,9 @@
     'Use data to make decisions and to see the world clearly': 'データを使って決め、世界をはっきり見られる'
   });
 })();
+// 能力基準（2026-12-05 ひびき「学習目標を達成すれば、3時間もしなくても授業としては良い」）：目標を3〜5つのはっきりした形に。目標ごとに3〜4講、各講の問いがその目標の確かめ
+Object.assign(window.LA_JA_G = window.LA_JA_G || {}, {
+  'Describe data with its center and spread': '中心とばらつきでデータを説明できる',
+  'Explain probability, samples and why we always plot data': '確率・標本・データを必ず図にする理由を説明できる',
+  'Spot misleading comparisons, false findings and graphs, and explain a fair test': '誤解をまねく比べ方・にせの発見・グラフを見ぬき、公平なテストを説明できる'
+});

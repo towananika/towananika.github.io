@@ -1476,3 +1476,5 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .prepinfo { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 4px 14px; margin: 10px 0 24px; }
 .prepinfo summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
 .prepinfo ul { margin: 0 0 8px; padding-left: 1.2em; line-height: 1.6; }
+.aplgo > span:nth-child(2) { display: grid; gap: 2px; }
+.aplgo small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
