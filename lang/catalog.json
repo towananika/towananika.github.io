@@ -838,21 +838,33 @@
     {
      "id": "b2v",
      "code": "ENG 301",
-     "title": "Financial English",
+     "title": "Financial English: Famous money stories",
      "credits": 3,
      "category": "Major elective",
      "area": null,
      "level": "B2",
      "status": "open",
      "outcomes": [
-      "Explain how investing works",
-      "Understand words used in economic news",
-      "Read the key numbers in an earnings report"
+      "Explain famous bubbles and crashes and what caused them",
+      "Explain how shares, index funds and fees work",
+      "Explain how money and banks can fail, and how to spot fraud",
+      "Know the key words of investing, economic news and earnings"
      ],
      "lessons": [
+      "When tulips cost more than a house",
+      "Even Newton lost money",
       "How investing works",
+      "The world’s first shares",
+      "Bogle’s folly",
+      "Buffett’s million-dollar bet",
+      "Black Monday",
       "Economic news",
-      "Reading earnings"
+      "The 100-trillion-dollar note",
+      "The weekend Lehman fell",
+      "A bank run by smartphone",
+      "Reading earnings",
+      "The GameStop squeeze",
+      "Too good to be true"
      ],
      "grading": {
       "weeklyQuizzes": 40,
@@ -862,19 +874,33 @@
     {
      "id": "b2b",
      "code": "ENG 302H",
-     "title": "Business negotiation",
+     "title": "Business negotiation: Deals that made history",
      "credits": 3,
      "category": "Major requirement",
      "area": null,
      "level": "B2",
      "status": "open",
      "outcomes": [
-      "Use the language of deals and contracts",
-      "Use natural word partners in business English"
+      "Explain the key ideas of negotiation: interests, anchors and your plan B",
+      "Retell famous negotiations and why they worked",
+      "Handle contracts, culture and your own pay with care",
+      "Use the words and word partners of deals and contracts"
      ],
      "lessons": [
+      "Two sisters and one orange",
       "Deals and contracts",
-      "Word partners"
+      "The power of the first number",
+      "Your best plan B",
+      "Thirteen days at Camp David",
+      "They only wanted a port",
+      "Seward’s folly",
+      "Word partners",
+      "When a rival came to the rescue",
+      "Van Halen and the brown M&M’s",
+      "When “yes” does not mean yes",
+      "Why deals happen at the last minute",
+      "Disney, Pixar and a broken partnership",
+      "Asking for a better offer"
      ],
      "grading": {
       "weeklyQuizzes": 40,
@@ -1961,7 +1987,7 @@
  "counts": {
   "courses": 77,
   "open": 61,
-  "lessons": 280
+  "lessons": 303
  },
  "note": "Course names, outcomes and lesson titles only. Questions and answers are not published, so that tests stay fair."
 }
