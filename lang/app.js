@@ -2118,6 +2118,7 @@
       // 80% 以上で合格（★2）。90% 以上は★3。合格していないと単位にならない
       star = acc >= 0.9 ? 3 : acc >= PASS ? 2 : 1;
       const k = S.lang + '|' + R.unit.id; S.units[k] = Math.max(S.units[k] || 0, star);
+      if (star >= 2) { S.passOn = S.passOn || {}; if (!S.passOn[k]) S.passOn[k] = today(); }   // いつ合格したか（ホームの「今週できるようになったこと」）
       S.best = S.best || {}; S.best[k] = Math.max(S.best[k] || 0, Math.round(acc * 100));
       S.first = S.first || {}; if (S.first[k] == null) S.first[k] = Math.round(acc * 100);   // 成績に入るのは最初の1回
     }
@@ -2611,7 +2612,92 @@
   }
   // 次の授業の「つかみ」：好奇心があると覚えやすい（Gruber et al. 2014）。授業の hook、なければ本文の最初の問いかけ
   const WHENS = ['Morning', 'Lunch', 'Evening', 'Night'];
-  const hookOf = u => { if (!u || uiLang() === 'ja') return ''; if (u.hook) return u.hook; const m = typeof u.text === 'string' && u.text.match(/^[^.!?]{8,140}\?/); return m ? m[0] : ''; };
+  const hookOf = u => { const jx = u && jaU(u.id); if (jx) { if (jx.h) return jx.h; const m = String(jx.x || '').match(/^[^。！？]{4,80}？/); return m ? m[0] : ''; } if (!u || uiLang() === 'ja') return ''; if (u.hook) return u.hook; const m = typeof u.text === 'string' && u.text.match(/^[^.!?]{8,140}\?/); return m ? m[0] : ''; };
+  /* ホームの改善（2026-12-05 ひびき「学生のホーム画面を改善したい。提案を3つ」→「いいね」で3つとも採用）
+     1. 次の1つだけを大きなボタンで（約5分・その日の話のつかみ）。今日の復習がある日は、大きなボタンはいつも次の授業。
+     2. 今日の復習：忘れかけたもの（復習の日が来たもの）から3問を、ホームでそのまま。まちがえたら「なぜ」を一言（語の意味・ルール・本文のその文）。
+        記録は授業の復習と同じ（record）。教養などの学科は本文の問いから出す。点や XP はつけない。
+     3. 成果は連続日数ではなく「今週できるようになったこと」を1行（科目の目標で、今週そろったもの。なければ今週合格した講）。
+        ランダム勉強で「伸ばす（Grow it）」に入った分野があれば、おすすめ科目を1つ（いまの学科の開いている科目を先に、なければほかの学科） */
+  const TRV_N = 3;
+  const trvItems = p => itemsOf(p).filter(it => isDue(it) && (it.kind !== 'c' || !langDept(p)))
+    .sort((a, b) => b.star - a.star || stat(a).box - stat(b).box || stat(b).w - stat(a).w);
+  function trvQ(it) {
+    for (let i = 0; i < 4; i++) {
+      let q = null; try { q = makeQ(it); } catch (e) { q = null; }
+      if (q && q.opts && q.opts.length >= 2 && !q.chips && !q.auto && q.type !== 'speak' && q.prompt !== '🔊') return q;
+    }
+    return null;
+  }
+  function trvInit(p) {
+    const k0 = p.id + '|' + today();
+    if (S.trv && S.trv.d === k0) return S.trv;
+    const ks = []; for (const it of trvItems(p).slice(0, 20)) { if (ks.length >= TRV_N) break; if (trvQ(it)) ks.push(it.k); }
+    S.trv = { d: k0, ks, i: 0, ok: 0 }; return S.trv;
+  }
+  // 本文の問いの「なぜ」：答えにいちばん近い本文の1文
+  function evidence(it, ans) {
+    const jx = jaU(it.unit), u = (unitById(it.unit) || {}).u || {}, txt = jx ? jx.x : String(u.text || '');
+    const ss = txt.split(jx ? /(?<=[。！？])/ : /(?<=[.!?])\s+/).map(x => x.trim()).filter(Boolean);
+    const words = x => new Set(String(x).toLowerCase().match(jx ? /[\p{L}\p{N}]{2}/gu : /[a-z0-9]{3,}/g) || []);
+    const aw = words(ans); let best = '', bs = 0;
+    ss.forEach(x => { const w = words(x); let n = 0; aw.forEach(a => { if (w.has(a)) n++; }); if (n > bs) { bs = n; best = x; } });
+    return bs ? best : '';
+  }
+  function trvWhy(q) {
+    const it = q.it;
+    if (it.kind === 'c') { const ev = evidence(it, q.answer); return `${t('正しくは')} <b>${esc(q.answer)}</b>${ev ? `<br>${t('本文：')}“${esc(ev)}”` : ''}`; }
+    return detailOf(q);
+  }
+  function trvHtml(p) {
+    const v = trvInit(p); if (!v.ks.length) return '';
+    if (v.i >= v.ks.length) return `<div class="trv done" id="trv"><p class="k">🔁 ${t('今日の復習')}</p><p>✓ ${t('{0} / {1} 問 正解。また明日。', v.ok, v.ks.length)}</p></div>`;
+    const it = itemsOf(p).find(x => x.k === v.ks[v.i]), q = it && trvQ(it);
+    if (!q) { v.i++; save(); return trvHtml(p); }
+    trvHtml.q = q;
+    return `<div class="trv" id="trv"><p class="k">🔁 ${t('今日の復習')} · ${v.i + 1} / ${v.ks.length}</p>
+      <p class="small">${esc(q.label || '')}</p><p class="tq">${esc(q.prompt)}</p>${q.sub ? `<p class="small">${esc(q.sub)}</p>` : ''}
+      <div class="topts">${q.opts.map((o, i) => `<button class="topt" data-ti="${i}">${esc(o)}</button>`).join('')}</div><div id="trvFb"></div></div>`;
+  }
+  function bindTrv(p) {
+    const box = document.getElementById('trv'); if (!box) return;
+    box.querySelectorAll('[data-ti]').forEach(b => b.onclick = () => {
+      const q = trvHtml.q, v = S.trv, ok = q.opts[+b.dataset.ti] === q.answer;
+      record(q.it, ok); if (ok) v.ok++; v.i++; save();
+      box.querySelectorAll('[data-ti]').forEach(x => { x.disabled = true; if (q.opts[+x.dataset.ti] === q.answer) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+      try { ok ? sfx.good(1) : sfx.bad(); } catch (e) { /* なし */ }
+      document.getElementById('trvFb').innerHTML = `${ok ? `<p class="ok">${t('正解！')}</p>` : `<p class="why">💡 ${trvWhy(q)}</p>`}<button class="go" id="trvNx">${v.i < v.ks.length ? t('つぎへ') : t('おわり')}</button>`;
+      document.getElementById('trvNx').onclick = () => { box.outerHTML = trvHtml(p); bindTrv(p); };
+    });
+  }
+  // 今週できるようになったこと（1行）
+  function weekWin(p) {
+    const ws = weekStart(today()), po = S.passOn || {}, wk = id => (po[p.id + '|' + id] || '') >= ws, ok = id => (S.units[p.id + '|' + id] || 0) >= 2;
+    const goals = [], units = [];
+    sjInfo(p).forEach(x => {
+      (x.sj.goals || []).forEach(g => { const ids = g[1] || []; if (ids.length && ids.every(ok) && ids.some(wk)) goals.push(gTxt(g[0])); });
+      (x.sj.units || []).forEach(u => { if (wk(u.id)) units.push(nm(u)); });
+    });
+    const list = goals.length ? goals : units; if (!list.length) return '';
+    return `<p class="win">🌟 <b>${goals.length ? t('今週できるようになったこと：') : t('今週合格した講：')}</b> ${list.slice(0, 2).map(esc).join(t('・'))}${list.length > 2 ? ' ' + t('ほか {0}', list.length - 2) : ''}</p>`;
+  }
+  // 伸ばす分野のおすすめ科目（ランダム勉強から）
+  const REC_F = { love: ['psy101', 'hum100', 'lvus', 'b2d'], family: ['hum100', 'psy101', 'lvus'], friends: ['psy101', 'hum100', 'b2d'], pets: ['sci', 'sci101', 'his101'],
+    sports: ['hlt', 'psy', 'lhl'], talk: ['b2d', 'c1d', 'brc', 'psy101', 'lin110'], modern: ['b2n', 'eco101', 'lvus'], travel: ['lvus', 'a2r', 'usu', 'his101'],
+    science: ['sci', 'sci101', 'his101'], mind: ['psy', 'psy101', 'eco120', 'lhl'], money: ['b2v', 'eco101', 'eco120', 'b2n'], arts: ['art', 'ftv', 'stb', 'lin110'], food: ['a2life', 'hlt', 'sci101'] };
+  function growRec(p) {
+    if (!RND) return null;
+    const grow = randProfile().xs.filter(x => x.box === 'grow').sort((a, b) => b.int - a.int);
+    const openIn = (pk, id) => { const pp = PACKS[pk]; if (!pp || !isUni(pp)) return null; const x = sjInfo(pp).find(y => y.sj.id === id && !y.sj.soon && !y.sj.xl && (y.sj.units || []).length); return x && !subjectDone(pp, x.sj) ? x : null; };
+    for (const g of grow) for (const id of REC_F[g.f] || []) { const x = openIn(p.id, id); if (x) return { f: g.f, x, pk: p.id }; }
+    for (const g of grow) for (const id of REC_F[g.f] || []) for (const pk of ['en'].concat(CDEPTS)) { const x = openIn(pk, id); if (x) return { f: g.f, x, pk }; }
+    return null;
+  }
+  function growHtml(p) {
+    const r = growRec(p); if (!r) return '';
+    const here = r.pk === p.id, nmx = esc(r.x.code + ' ' + nm(r.x.sj));
+    return `<p class="grow">🌳 ${t('{0}：好きで、よくできる分野です。', esc(rfName(r.f)))} ${t('おすすめ：')}${here ? `<button class="link" data-gsyl="${esc(r.x.sj.id)}">${nmx}</button>` : `<a href="#dept/${esc(r.pk)}">${nmx}</a> <span class="small">(${esc(PACKS[r.pk].deptT || PACKS[r.pk].dept)})</span>`}</p>`;
+  }
   function campusHome(p, unitCard, nu, rv) {
     const r0 = regOf(p), tt0 = timetable(p, r0), todayIds = tt0[new Date().getDay()] || [];
     for (const id of todayIds) { const u = infoOf(p, id).sj.units.find(u => unitOpen(u) && !passed(p.id, u)); if (u) { nu = u; break; } }   // 今日の科目を先に
@@ -2625,7 +2711,8 @@
     const cur = reg ? r.terms[r.term] : [], crReg = cur.reduce((a, id) => a + infoOf(p, id).sj.credits, 0), crGot = cur.filter(id => subjectDone(p, infoOf(p, id).sj)).reduce((a, id) => a + infoOf(p, id).sj.credits, 0);
     const needReg = (ph === 'study' || ph === 'ext') && !r.terms[r.term];
     const canX = ph === 'xfer' && xferReady(p);
-    const doRv = rv.length && (light || rv.length >= 5 || !((S.log || {})[today()] || {}).r);   // その日の最初は復習から
+    const trvOn = !light && trvInit(p).ks.length > 0;   // 今日の復習（ホームで3問）がある日は、大きなボタンは次の授業
+    const doRv = rv.length && (light || (!trvOn && (rv.length >= 5 || !((S.log || {})[today()] || {}).r)));   // その日の最初は復習から
     const finSj = cur.concat(Object.keys(r.inc || {}).filter(id => r.inc[id] < r.term)).map(id => infoOf(p, id).sj).find(sj => needFinal(p, sj)) || null;
     const act = needReg ? ['reg', t('受講申請'), t('この学期の科目を選ぶ')] : canX ? ['xfer', t('編入学テスト'), t('3年へ進むテスト')]
       : finSj ? ['final', t('期末試験：{0}', nm(finSj)), infoOf(p, finSj.id).code]
@@ -2687,6 +2774,7 @@
         <button class="nextc" id="go"><span class="k">${act[0] === 'unit' ? t('次の授業') : act[0] === 'rv' ? t('今日はこれ') : t('次にやること')}</span>
           <span class="nt">▶ ${esc(act[1])}</span>${act[2] ? `<span class="small">${esc(act[2])}${act[0] === 'unit' ? ' · ' + t('about {0} min', 5) : ''}</span>` : ''}${act[0] === 'unit' && hookOf(nu) ? `<span class="hook">💡 ${esc(hookOf(nu))}</span>` : ''}${th && act[0] === 'unit' && !light ? `<span class="small thl">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))} · ${th.k} / ${th.n}</span>` : ''}</button>
         ${whenHtml}
+        ${trvOn ? trvHtml(p) : ''}
         ${welcomeCard(p, r)}
         ${hasRand(p) && !light ? `<button class="rndc" id="rndGo"><span class="ri">🎲</span><span><b>${t('Random study')}</b><span class="small">${t('A very short story from any topic · about 1 min')}</span></span></button>` : ''}
         ${th && !light && SHOW_MORE ? `<div class="themec"><p class="k">${t('いまのテーマ')} · ${th.k} / ${th.n}</p><p class="tn">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))}</p>
@@ -2697,6 +2785,7 @@
           ${todayPlan && !studied ? `<p class="small today">${t('今日は授業の日。')}${r.plan.fixed && r.plan.time ? ' ' + esc(r.plan.time) : ' ' + t('いつでもどうぞ。')}</p>` : ''}
           ${SHOW_MORE ? '' : '<!--'}<div class="strands" title="Nation's four strands">${STRANDS.map(([k, l]) => { const v = sw[k], mx = Math.max(1, ...Object.values(sw)); return `<span class="sd"><span class="trk"><i style="height:${Math.round(v / mx * 100)}%"></i></span><b>${t(l)}</b></span>`; }).join('')}</div>${SHOW_MORE ? '' : '-->'}
           <ul>${items.map(([k, l, c, ok, off]) => `<li><button class="wk ${ok ? 'ok' : ''}" data-w="${k}" ${off ? 'disabled' : ''}><span class="chk">${ok ? '✓' : ''}</span><span class="wl">${l}</span><span class="cnt">${esc(c)}</span></button></li>`).join('')}</ul>
+          ${light ? '' : weekWin(p) + growHtml(p)}
           ${reg && !light ? attWhy() : ''}
         </div>
         ${sto && SHOW_MORE ? `<div class="storyc"><p class="k">📖 ${t('ストーリー')}</p>
@@ -2718,6 +2807,8 @@
       : k === 'final' ? startFinal(finSj.id) : k === 'unit' ? startUnit(nu.id) : k === 'story' ? (sto && sto.open ? startUnit(sto.nx.id) : sto && sto.last ? startUnit(sto.last.id) : null) : null;
     $('go').onclick = () => run(act[0]);
     if ($('rndGo')) $('rndGo').onclick = randomScreen;
+    bindTrv(p);
+    app.querySelectorAll('[data-gsyl]').forEach(b => b.onclick = () => syllabus(b.dataset.gsyl));
     app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => run(b.dataset.w));
     app.querySelectorAll('[data-tu]').forEach(b => b.onclick = () => startUnit(b.dataset.tu));
     if ($('setPlan')) $('setPlan').onclick = () => myPage('week');

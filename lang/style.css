@@ -1257,3 +1257,14 @@ button.rndc b { display: block; }
 .dcl .code { font-size: 12px; margin-right: 6px; }
 .dlinks a { margin-right: 2px; white-space: nowrap; }
 .dept #dGo { margin: 16px 0 8px; }
+/* ホーム：今日の復習・今週できるようになったこと・おすすめ（2026-12-05） */
+.trv { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 12px 0; background: var(--card); }
+.trv .k { font-weight: 700; margin: 0 0 4px; }
+.trv .tq { font-size: 17px; line-height: 1.5; margin: 4px 0 10px; }
+.topts { display: grid; gap: 8px; }
+.topt { text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg, transparent); font-size: 15px; line-height: 1.4; color: inherit; }
+.topt.right { border-color: #2e8b57; box-shadow: inset 3px 0 0 #2e8b57; }
+.topt.wrong { border-color: #c0392b; box-shadow: inset 3px 0 0 #c0392b; }
+#trvFb .why, #trvFb .ok { margin: 10px 0 8px; line-height: 1.6; }
+.trv.done p { margin: 4px 0; }
+.win, .grow { font-size: 14px; line-height: 1.6; margin: 8px 0 0; }
