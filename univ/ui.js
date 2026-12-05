@@ -501,7 +501,7 @@ Object.assign(window.LANG_UI.en, {
 });
 Object.assign(window.LANG_UI.en, { '設定': 'Settings', 'ほかの学科・言語を見る': 'Other departments and languages' });
 Object.assign(window.LANG_UI.en, {   // 出願（2026-12-05）
-  '審査へ進む': 'Go to review', '出願して入学する（約10分）': 'Apply for admission (about 10 min)',
+  '審査へ進む': 'Go to review', '出願して入学する（約5分）': 'Apply for admission (about 5 min)',
   'あなたが出願書に書いたこと': 'What you wrote in your application', '{0} / {1} 問': '{0} / {1}',
   '次は、入学の署名です。そのあと受講申請へ進みます。': 'Next: sign the register. Then you pick your courses.',
   '合格を受けて、入学の署名へ': 'Accept and sign the register'
@@ -538,3 +538,11 @@ Object.assign(window.LANG_UI.en, {   // 学び方の工夫（2026-12-05）
   '続けて20分学びました。20秒だけ、遠く（6メートルほど先）を見て目を休めましょう。': '20 minutes in a row. Rest your eyes: look at something about 6 meters away for 20 seconds.'
 });
 Object.assign(window.LANG_UI.ja, { 'Rest without your phone. Quiet rest helps new memories settle.': 'スマホを見ずに休みましょう。静かに休むと、覚えたことが残りやすくなります。' });
+// 3つの層（大学・学科・学習）と4つのタブ（2026-12-05）
+Object.assign(window.LANG_UI.en, {
+  '大学': 'University', '学科': 'Department', '学習': 'Study',
+  '覚えたことを、60秒でどれだけ答えられるか': 'How much can you answer in 60 seconds?',
+  '学科と教育課程': 'Department and curriculum', '4年の道すじ・知識ツリー・自分に合うか': 'The four years, the knowledge tree, and how well it fits you',
+  '今学期': 'This term', '大学のページ（学科の一覧・出願）': 'University page (departments, applying)'
+});
+Object.assign(window.LANG_UI.en, { '合格通知を開く': 'Open your admission letter' });
