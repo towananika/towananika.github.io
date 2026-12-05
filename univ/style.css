@@ -1479,3 +1479,19 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .aplgo > span:nth-child(2) { display: grid; gap: 2px; }
 .aplgo small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
 .hnote { display: flex; gap: 8px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--sea); border-radius: 10px; padding: 10px 12px; margin: 10px 0; font-size: 15px; line-height: 1.55; text-align: left; }
+/* 3つの層：大学のページ・学科のページ（2026-12-05） */
+.crumbs { font-size: 14px; color: var(--muted); }
+.crumbs a { color: var(--rgb-b); }
+.crumbs b { color: var(--ink); }
+.dacts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 4px; }
+.dacts .go { margin: 0; }
+.uhero { text-align: center; padding: 8px 0 4px; }
+.uhero .logo { width: 56px; height: 56px; }
+.uhero .motto { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+#toStudy small { display: block; font-weight: 400; font-size: 13px; opacity: .85; }
+.uvals li { margin-bottom: 6px; }
+.univ .ltile.main { margin-bottom: 10px; min-height: 76px; }
+.soonl { margin-top: 16px; }
+/* 志願書をシンプルに（2026-12-05）：学科はチップで選ぶ */
+.apldeps.chipsrow { display: flex; flex-wrap: wrap; gap: 8px; }
+.apply .fld input { width: 100%; }
