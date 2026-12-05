@@ -609,3 +609,12 @@ Object.assign(window.LANG_UI.en, {
   '今日の復習はありません。また明日。': 'No review for today. See you tomorrow.',
   'もっと復習する（{0}問）': 'Review more ({0} questions)', '今日': 'Today', '第{0}講': 'Lecture {0}', '修了': 'Completed'
 });
+// 受講申請＝好きなものを探すページ（2026-12-05）
+Object.assign(window.LANG_UI.en, {
+  '今学期にとる科目': 'Courses this term', '{0} / {1} 単位': '{0} / {1} credits', '外す': 'Remove', '下から気になる科目を選んでください。': 'Pick anything that looks interesting below.',
+  'どれも、試すだけで大丈夫。合わなければいつでも外せて、点は消えません。': 'Just try things. If a course is not for you, remove it any time. Your scores stay.',
+  '好きなものを探す': 'Find what you like', 'おすすめ': 'For you', 'まだ試していない分野': 'Fields you have not tried', 'ほかの学科': 'Other departments', 'すべて': 'All',
+  'とる': 'Take', 'シラバス': 'Syllabus', 'そのほか': 'Other', 'どの分野も、もう試しています。': 'You have tried every field.', 'ここに出せる科目はありません。': 'No courses here.',
+  '経済学': 'Economics', '心理学': 'Psychology', '人間学': 'Human studies', '自然科学': 'Natural science', '歴史': 'History', '教養の基礎': 'Liberal arts basics', '言語学': 'Linguistics',
+  '統計': 'Statistics', '文学': 'Literature', '哲学': 'Philosophy', '生物学': 'Biology', '社会学': 'Sociology', '人類学': 'Anthropology', '韓国学': 'Korean studies', '日本学': 'Japanese studies', '中国語圏': 'Chinese-speaking world', '教養': 'General education', '英語': 'English'
+});

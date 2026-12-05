@@ -1619,3 +1619,26 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .shelf-c .sgo.fin { background: var(--lamp); color: #1d2740; }
 .shelf-c .sdone { margin: 0; color: var(--ok); font-weight: 600; }
 .shelf-home .foot { margin-top: 16px; text-align: center; }
+
+/* 受講申請＝好きなものを探す（2026-12-05） */
+.reg.disc .mysel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 8px 0 18px; display: flex; flex-direction: column; gap: 10px; }
+.reg.disc .mysel .k { margin: 0; font-weight: 700; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.reg.disc .mysel .k .cr { font-weight: 400; color: var(--muted); font-size: 13px; }
+.selchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.selchip { border: 1px solid var(--sea); background: var(--sea-soft); color: var(--sea); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; min-height: 36px; }
+.selchip.au { border-style: dashed; }
+.selchip .code { font-size: 12px; opacity: .8; }
+.dchips { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
+.dchips .fchip { white-space: nowrap; }
+.dgrid { display: grid; gap: 12px; margin: 12px 0 18px; }
+@media (min-width: 760px) { .dgrid { grid-template-columns: 1fr 1fr; } }
+.dcard { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.dcard.on { border-color: var(--ok); box-shadow: inset 4px 0 0 var(--ok); }
+.dcard .dhead { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 2px; color: var(--ink); }
+.dcard .dhead .code { font-size: 12px; color: var(--muted); }
+.dcard .dhead b { font-size: 17px; line-height: 1.35; }
+.dcard .ddesc { margin: 0; color: var(--ink); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.dcard .dhook { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.dcard .drow { display: flex; align-items: center; gap: 14px; }
+.dcard .dtake { min-height: 44px; padding: 8px 18px; border-radius: 10px; border: 1px solid var(--sea); background: var(--card); color: var(--sea); font: inherit; font-weight: 700; cursor: pointer; }
+.dcard.on .dtake { background: var(--ok); border-color: var(--ok); color: #fff; }
