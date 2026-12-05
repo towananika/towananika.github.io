@@ -73,12 +73,9 @@
   const ORDER = ['lec1', 'lec2', 'lec3', 'lec4', 'lec5', 'lec11', 'lec9', 'lec10', 'lec6', 'lec8', 'lec7', 'lec12', 'lec13', 'lec14'];
   sj.units = ORDER.map(id => have[id]).filter(Boolean);
   sj.goals = [
-    ['Explain scarcity, opportunity cost and how prices are set', ['lec1', 'lec2'], ['c']],
-    ['Explain incentives and why specialization makes us richer', ['lec3', 'lec4'], ['c']],
-    ['Explain why trade helps and why missing information can break a market', ['lec5', 'lec11'], ['c']],
-    ['Explain costs to others and how shared resources can be protected', ['lec9', 'lec10'], ['c']],
-    ['Explain what money is and how interest grows over time', ['lec6', 'lec8'], ['c']],
-    ['Explain inflation and recessions', ['lec7', 'lec12'], ['c']],
+    ['Explain scarcity, prices, incentives and specialization', ['lec1', 'lec2', 'lec3', 'lec4'], ['c']],
+    ['Explain when markets work and when they fail: trade, missing information, costs to others and shared resources', ['lec5', 'lec11', 'lec9', 'lec10'], ['c']],
+    ['Explain money, interest, inflation and recessions', ['lec6', 'lec8', 'lec7', 'lec12'], ['c']],
     ['Explain how we measure an economy and why countries grow', ['lec13', 'lec14'], ['c']]
   ];
   sj.desc = '毎日の選択から世界の経済まで。ピン工場、ワインと布の貿易、海に沈んだ石のお金、100兆ドル札、フランクリンの200年の贈り物、ロンドンの大悪臭、中古車の「レモン」、大恐慌、そして韓国とガーナ。物語でたどる14講。';
@@ -121,3 +118,9 @@
     'Explain how we measure an economy and why countries grow': '経済の測り方と、国が成長する理由を説明できる'
   });
 })();
+// 能力基準（2026-12-05 ひびき「学習目標を達成すれば、3時間もしなくても授業としては良い」）：目標を3〜5つのはっきりした形に。目標ごとに3〜4講、各講の問いがその目標の確かめ
+Object.assign(window.LA_JA_G = window.LA_JA_G || {}, {
+  'Explain scarcity, prices, incentives and specialization': '希少性・値段・インセンティブ・分業を説明できる',
+  'Explain when markets work and when they fail: trade, missing information, costs to others and shared resources': '市場がうまく働く時とこわれる時（貿易・情報の差・ほかの人へのコスト・共有の資源）を説明できる',
+  'Explain money, interest, inflation and recessions': 'お金・利子・インフレ・不況を説明できる'
+});

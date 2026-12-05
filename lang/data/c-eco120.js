@@ -64,12 +64,9 @@
   const ORDER = ['lep1', 'lep6', 'lep7', 'lep8', 'lep2', 'lep5', 'lep13', 'lep12', 'lep4', 'lep10', 'lep3', 'lep9', 'lep11', 'lep14'];
   sj.units = ORDER.map(id => have[id]).filter(Boolean);
   sj.goals = [
-    ['Explain why losses feel bigger and why we overvalue what we own', ['lep1', 'lep6'], ['c']],
-    ['Explain why our own effort and past costs pull our choices', ['lep7', 'lep8'], ['c']],
-    ['Explain how framing and anchors change choices', ['lep2', 'lep5'], ['c']],
-    ['Explain how we misread chance and overrate our own skill', ['lep13', 'lep12'], ['c']],
-    ['Explain how other people and fairness shape economic choices', ['lep4', 'lep10'], ['c']],
-    ['Explain present bias and the power of defaults', ['lep3', 'lep9'], ['c']],
+    ['Explain how losses, ownership, effort and past costs pull our choices', ['lep1', 'lep6', 'lep7', 'lep8'], ['c']],
+    ['Explain how framing, anchors, chance and overconfidence mislead us', ['lep2', 'lep5', 'lep13', 'lep12'], ['c']],
+    ['Explain fairness, other people, present bias and defaults', ['lep4', 'lep10', 'lep3', 'lep9'], ['c']],
     ['Use money and choice design to live better', ['lep11', 'lep14'], ['c']]
   ];
   sj.desc = '人はいつも合理的ではない。損の痛み、マグカップの値段、自分で組み立てた家具、コンコルドの誤り、黒が26回続いたルーレット、平均より上の運転手、最後通牒ゲーム、臓器提供とデフォルト、人のために使う5ドル、トイレのハエ。お金と心の14講。';
@@ -108,3 +105,9 @@
     'Use money and choice design to live better': 'お金と選択のデザインを、よりよく生きるために使える'
   });
 })();
+// 能力基準（2026-12-05 ひびき「学習目標を達成すれば、3時間もしなくても授業としては良い」）：目標を3〜5つのはっきりした形に。目標ごとに3〜4講、各講の問いがその目標の確かめ
+Object.assign(window.LA_JA_G = window.LA_JA_G || {}, {
+  'Explain how losses, ownership, effort and past costs pull our choices': '損・持ち物・手間・過去のコストが選択をどうひっぱるか説明できる',
+  'Explain how framing, anchors, chance and overconfidence mislead us': '言い方・最初の数字・偶然・自信過剰が判断をどうまどわせるか説明できる',
+  'Explain fairness, other people, present bias and defaults': '公平さ・ほかの人・現在バイアス・デフォルトの力を説明できる'
+});

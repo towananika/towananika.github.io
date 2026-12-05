@@ -73,12 +73,9 @@
   const ORDER = ['lsc1', 'lsc4', 'lsc5', 'lsc6', 'lsc7', 'lsc8', 'lsc9', 'lsc10', 'lsc11', 'lsc2', 'lsc12', 'lsc13', 'lsc14', 'lsc3'];
   sj.units = ORDER.map(id => have[id]).filter(Boolean);
   sj.goals = [
-    ['Describe a fair test and why it needs a comparison group', ['lsc1', 'lsc4'], ['c']],
-    ['Explain how tools, observation and data reveal causes', ['lsc5', 'lsc6'], ['c']],
-    ['Explain the role of chance and why correlation is not causation', ['lsc7', 'lsc8'], ['c']],
-    ['Explain why samples and measurements must be made carefully', ['lsc9', 'lsc10'], ['c']],
-    ['Explain how predictions and checking by others test ideas', ['lsc11', 'lsc2'], ['c']],
-    ['Explain why new evidence can be resisted and how science changes its mind', ['lsc12', 'lsc13'], ['c']],
+    ['Describe a fair test and how observation and data reveal causes', ['lsc1', 'lsc4', 'lsc5', 'lsc6'], ['c']],
+    ['Explain chance, correlation, sampling and careful measurement', ['lsc7', 'lsc8', 'lsc9', 'lsc10'], ['c']],
+    ['Explain how science tests predictions, checks itself and changes its mind', ['lsc11', 'lsc2', 'lsc12', 'lsc13'], ['c']],
     ['Judge surprising claims and explain uncertainty in science', ['lsc14', 'lsc3'], ['c']]
   ];
   sj.desc = '科学はどうやって正しさに近づくのか。船の上の12人、ガリレオの望遠鏡、コレラの地図、フレミングのカビ、コウノトリと赤ちゃん、はずれた大調査、単位をまちがえた探査機、ハレー彗星、手を洗えと言った医者、菌を飲んだ医者、光より速いニュートリノ。物語でたどる14講。';
@@ -121,3 +118,9 @@
     'Judge surprising claims and explain uncertainty in science': 'おどろく主張を見きわめ、科学の不確かさを説明できる'
   });
 })();
+// 能力基準（2026-12-05 ひびき「学習目標を達成すれば、3時間もしなくても授業としては良い」）：目標を3〜5つのはっきりした形に。目標ごとに3〜4講、各講の問いがその目標の確かめ
+Object.assign(window.LA_JA_G = window.LA_JA_G || {}, {
+  'Describe a fair test and how observation and data reveal causes': '公平な実験と、観察とデータが原因を明らかにするしくみを説明できる',
+  'Explain chance, correlation, sampling and careful measurement': '偶然・相関・標本・ていねいな測定を説明できる',
+  'Explain how science tests predictions, checks itself and changes its mind': '科学が予測をためし、たがいに確かめ、考えを変えるしくみを説明できる'
+});

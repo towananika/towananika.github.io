@@ -82,12 +82,9 @@
        ['According to the lecture, what do great stories like this do?', 'They remind adults of what they forgot.', ['They are only for small children.', 'They teach how to fly planes.', 'They replace school.']]])
   ];
   const goals = [
-    ['Explain why people tell stories and what the oldest stories ask', ['llt1', 'llt2'], ['c']],
-    ['Explain how stories were passed on by voice and traveled across languages', ['llt3', 'llt4'], ['c']],
-    ['Explain classic stories from Japan and Korea', ['llt5', 'llt6'], ['c']],
-    ['Explain how Cervantes and Shakespeare changed storytelling', ['llt7', 'llt8'], ['c']],
-    ['Explain how stories answer fears and change over time', ['llt9', 'llt10'], ['c']],
-    ['Explain how modern writers used stories to challenge society', ['llt11', 'llt12'], ['c']],
+    ['Explain why people tell stories and how stories traveled by voice and across languages', ['llt1', 'llt2', 'llt3', 'llt4'], ['c']],
+    ['Explain classic stories from East Asia and how Cervantes and Shakespeare changed storytelling', ['llt5', 'llt6', 'llt7', 'llt8'], ['c']],
+    ['Explain how stories answer fears and challenge society over time', ['llt9', 'llt10', 'llt11', 'llt12'], ['c']],
     ['Interpret strange and simple stories about being human', ['llt13', 'llt14'], ['c']]
   ];
   delete sj.soon;
@@ -136,3 +133,9 @@
     'Interpret strange and simple stories about being human': '人間についての奇妙な物語と素朴な物語を読みとける'
   });
 })();
+// 能力基準（2026-12-05 ひびき「学習目標を達成すれば、3時間もしなくても授業としては良い」）：目標を3〜5つのはっきりした形に。目標ごとに3〜4講、各講の問いがその目標の確かめ
+Object.assign(window.LA_JA_G = window.LA_JA_G || {}, {
+  'Explain why people tell stories and how stories traveled by voice and across languages': '人が物語を語る理由と、物語が声と翻訳でどう旅したかを説明できる',
+  'Explain classic stories from East Asia and how Cervantes and Shakespeare changed storytelling': '東アジアの古典と、セルバンテス・シェイクスピアが変えた物語の語り方を説明できる',
+  'Explain how stories answer fears and challenge society over time': '物語がおそれにこたえ、時代とともに社会に問いかけるしくみを説明できる'
+});

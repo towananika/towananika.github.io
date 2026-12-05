@@ -68,12 +68,9 @@
   const ORDER = ['lln1', 'lln5', 'lln6', 'lln7', 'lln2', 'lln3', 'lln4', 'lln9', 'lln10', 'lln11', 'lln12', 'lln8', 'lln13', 'lln14'];
   sj.units = ORDER.map(id => have[id]).filter(Boolean);
   sj.goals = [
-    ['Explain what linguistics studies and how a new language can be born', ['lln1', 'lln5'], ['c']],
-    ['Explain how children and babies learn language', ['lln6', 'lln7'], ['c']],
-    ['Explain why the "same" sound can sound different, and how sounds link', ['lln2', 'lln3'], ['c']],
-    ['Use breath to speak clearly, and explain links between sound and meaning', ['lln4', 'lln9'], ['c']],
-    ['Explain how writing can show sound and how context adds meaning', ['lln10', 'lln11'], ['c']],
-    ['Explain how language may shape attention and how languages are related', ['lln12', 'lln8'], ['c']],
+    ['Explain what linguistics studies and how languages are born and learned', ['lln1', 'lln5', 'lln6', 'lln7'], ['c']],
+    ['Explain how speech sounds work and how sound links to meaning', ['lln2', 'lln3', 'lln4', 'lln9'], ['c']],
+    ['Explain writing and context, and how languages shape attention and are related', ['lln10', 'lln11', 'lln12', 'lln8'], ['c']],
     ['Explain how languages change, disappear and come back', ['lln13', 'lln14'], ['c']]
   ];
   sj.desc = '言葉を科学する。子どもたちが作った手話、ウグ・テスト、世界中の音を聞き分ける赤ちゃん、ブーバとキキ、口の形をしたハングル、推薦状のなぞ、右も左もない言葉、言語の家族、「nice」の意味の旅、よみがえったヘブライ語。発音のしくみもふくめた14講。';
@@ -114,3 +111,9 @@
     'Explain how languages change, disappear and come back': '言語がどう変わり、消え、よみがえるかを説明できる'
   });
 })();
+// 能力基準（2026-12-05 ひびき「学習目標を達成すれば、3時間もしなくても授業としては良い」）：目標を3〜5つのはっきりした形に。目標ごとに3〜4講、各講の問いがその目標の確かめ
+Object.assign(window.LA_JA_G = window.LA_JA_G || {}, {
+  'Explain what linguistics studies and how languages are born and learned': '言語学が何を研究し、言語がどう生まれ、どう学ばれるかを説明できる',
+  'Explain how speech sounds work and how sound links to meaning': '話しことばの音のしくみと、音と意味のつながりを説明できる',
+  'Explain writing and context, and how languages shape attention and are related': '文字と場面、言語が注意を形づくることと言語どうしのつながりを説明できる'
+});

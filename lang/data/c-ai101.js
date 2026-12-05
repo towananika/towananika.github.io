@@ -78,12 +78,9 @@
        ['What does AI safety work focus on?', 'Clear goals, testing, human oversight and correction', ['Making AI faster only', 'Removing all humans', 'Hiding mistakes']]])
   ];
   const goals = [
-    ['Explain how the idea of artificial intelligence began', ['lai1', 'lai2'], ['c']],
-    ['Compare rule-based AI and learning from examples', ['lai3', 'lai4'], ['c']],
-    ['Explain neural networks and why deep learning took off', ['lai5', 'lai6'], ['c']],
-    ['Explain reinforcement learning and language models', ['lai7', 'lai8'], ['c']],
-    ['Use AI tools carefully and to learn', ['lai9', 'lai10'], ['c']],
-    ['Explain bias and deepfakes and how to respond', ['lai11', 'lai12'], ['c']],
+    ['Explain how AI began and compare rule-based AI with learning from examples', ['lai1', 'lai2', 'lai3', 'lai4'], ['c']],
+    ['Explain neural networks, deep learning, reinforcement learning and language models', ['lai5', 'lai6', 'lai7', 'lai8'], ['c']],
+    ['Use AI tools carefully and respond to bias and deepfakes', ['lai9', 'lai10', 'lai11', 'lai12'], ['c']],
     ['Discuss AI, work and safety', ['lai13', 'lai14'], ['c']]
   ];
   const sj = { id: 'ai101', code: 'AI 101', title: '人工知能入門', titleT: 'Introduction to Artificial Intelligence', credits: 3, cat: 'req', core: true, goals, units,
@@ -132,3 +129,9 @@
     'Discuss AI, work and safety': 'AI と仕事と安全について話し合える'
   });
 })();
+// 能力基準（2026-12-05 ひびき「学習目標を達成すれば、3時間もしなくても授業としては良い」）：目標を3〜5つのはっきりした形に。目標ごとに3〜4講、各講の問いがその目標の確かめ
+Object.assign(window.LA_JA_G = window.LA_JA_G || {}, {
+  'Explain how AI began and compare rule-based AI with learning from examples': 'AI の始まりを説明し、規則で作る AI と例から学ぶ AI をくらべられる',
+  'Explain neural networks, deep learning, reinforcement learning and language models': 'ニューラルネットワーク・深層学習・強化学習・言語モデルを説明できる',
+  'Use AI tools carefully and respond to bias and deepfakes': 'AI の道具を気をつけて使い、バイアスとディープフェイクに対処できる'
+});

@@ -529,3 +529,4 @@ Object.assign(window.LANG_UI.en, {   // 期末の準備（2026-12-05）
 });
 Object.assign(window.LANG_UI.en, { 'まだ学んでいない': 'Not studied yet' });
 Object.assign(window.LANG_UI.en, { '講をすべて合格すると受けられます': 'Pass all classes first.', '講の半分を終えたら、成績に入らない練習テストと準備チェックで期末にそなえます。': 'From the halfway point, an ungraded practice test and a readiness check help you prepare for the final.' });
+Object.assign(window.LANG_UI.en, { '単位は、かけた時間ではなく、学習目標を身につけたかで決まります。講の小テストと期末試験が、目標ごとに確かめます。時間は目安で、人によってちがいます。': 'Credit depends on mastering the learning goals, not on hours spent. Class quizzes and the final check each goal. Times are only a guide and differ from person to person.' });

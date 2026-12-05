@@ -73,12 +73,9 @@
   const ORDER = ['lhi1', 'lhi4', 'lhi5', 'lhi6', 'lhi2', 'lhi7', 'lhi8', 'lhi3', 'lhi9', 'lhi11', 'lhi10', 'lhi12', 'lhi13', 'lhi14'];
   sj.units = ORDER.map(id => have[id]).filter(Boolean);
   sj.goals = [
-    ['Describe how stars made the elements and how long the universe’s history is', ['lhi1', 'lhi4'], ['c']],
-    ['Explain how life changed the Earth and how chance events shaped life', ['lhi5', 'lhi6'], ['c']],
-    ['Explain what made humans different, including symbols and art', ['lhi2', 'lhi7'], ['c']],
-    ['Explain how farming and the first cities began', ['lhi8', 'lhi3'], ['c']],
-    ['Explain how writing and printing spread knowledge', ['lhi9', 'lhi11'], ['c']],
-    ['Explain how disease and exchange connected the world', ['lhi10', 'lhi12'], ['c']],
+    ['Describe the long story of the universe, the Earth and life', ['lhi1', 'lhi4', 'lhi5', 'lhi6'], ['c']],
+    ['Explain what made humans different and how farming and cities began', ['lhi2', 'lhi7', 'lhi8', 'lhi3'], ['c']],
+    ['Explain how writing, printing, disease and exchange connected the world', ['lhi9', 'lhi11', 'lhi10', 'lhi12'], ['c']],
     ['Explain how fossil fuels changed life and why humans now shape the planet', ['lhi13', 'lhi14'], ['c']]
   ];
   sj.desc = '138億年をひとつの物語に。星で生まれた元素、宇宙カレンダー、酸素を作った小さな命、恐竜を終わらせた石、犬が見つけた洞窟の絵、農業より古い神殿、帳簿だった最初の文字、直指とグーテンベルク、黒死病、キムチとトウガラシ、石炭と蒸気、そして地球の出。物語でたどる14講。';
@@ -121,3 +118,9 @@
     'Explain how fossil fuels changed life and why humans now shape the planet': '化石燃料が暮らしをどう変え、なぜ今人間が地球を形づくっているか説明できる'
   });
 })();
+// 能力基準（2026-12-05 ひびき「学習目標を達成すれば、3時間もしなくても授業としては良い」）：目標を3〜5つのはっきりした形に。目標ごとに3〜4講、各講の問いがその目標の確かめ
+Object.assign(window.LA_JA_G = window.LA_JA_G || {}, {
+  'Describe the long story of the universe, the Earth and life': '宇宙・地球・生命の長い物語を説明できる',
+  'Explain what made humans different and how farming and cities began': '人間らしさと、農業と町の始まりを説明できる',
+  'Explain how writing, printing, disease and exchange connected the world': '文字・印刷・病気・交換が世界をどうつないだか説明できる'
+});

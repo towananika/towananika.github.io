@@ -82,12 +82,9 @@
        ['What question does the course end with?', 'Who can change the rules, how, and what could break it?', ['When should I buy bitcoin?', 'How many pizzas can I buy?', 'Who is Satoshi Nakamoto?']]])
   ];
   const goals = [
-    ['Explain the double-spending problem and why Bitcoin was created', ['lbt1', 'lbt2'], ['c']],
-    ['Explain how a blockchain and mining work', ['lbt3', 'lbt4'], ['c']],
-    ['Explain how bitcoin got a price and why private keys matter', ['lbt5', 'lbt6'], ['c']],
-    ['Explain the risk of exchanges and how halvings fix the supply', ['lbt7', 'lbt8'], ['c']],
-    ['Explain price swings and how bitcoin has been used and traced', ['lbt9', 'lbt10'], ['c']],
-    ['Explain how countries and financial markets have responded', ['lbt11', 'lbt12'], ['c']],
+    ['Explain why Bitcoin was created and how a blockchain and mining work', ['lbt1', 'lbt2', 'lbt3', 'lbt4'], ['c']],
+    ['Explain how bitcoin got a price, why keys matter, exchange risks and halvings', ['lbt5', 'lbt6', 'lbt7', 'lbt8'], ['c']],
+    ['Explain price swings, how bitcoin has been used and traced, and how countries and markets responded', ['lbt9', 'lbt10', 'lbt11', 'lbt12'], ['c']],
     ['Compare other digital money and explain future risks such as quantum computing', ['lbt13', 'lbt14'], ['c']]
   ];
   const sj = { id: 'eco130', code: 'ECO 130', title: 'デジタル通貨論入門', titleT: 'Introduction to Digital Currency', credits: 3, cat: 'maj', units, goals,
@@ -168,3 +165,9 @@
       bj: '未来の大きな量子コンピュータは、ビットコインを守る署名をこわしうる。そしてビットコインの決まりを変えるには時間がかかる。', sj: ['ショアは1994年、量子コンピュータならこの数学を解けると示した。', '今のマシンはまだ小さすぎる。公開鍵が見えているコインがいちばん危ない。', 'どんなお金にも問う：だれが、どう決まりを変えられ、何がそれをこわしうるか。'], kj: ['量子コンピュータ', '耐量子', 'だれが、どうやって決まりを変えられる'] }
   });
 })();
+// 能力基準（2026-12-05 ひびき「学習目標を達成すれば、3時間もしなくても授業としては良い」）：目標を3〜5つのはっきりした形に。目標ごとに3〜4講、各講の問いがその目標の確かめ
+Object.assign(window.LA_JA_G = window.LA_JA_G || {}, {
+  'Explain why Bitcoin was created and how a blockchain and mining work': 'ビットコインが作られた理由と、ブロックチェーンと採掘のしくみを説明できる',
+  'Explain how bitcoin got a price, why keys matter, exchange risks and halvings': '値段がついた経緯・秘密鍵の大切さ・取引所のリスク・半減期を説明できる',
+  'Explain price swings, how bitcoin has been used and traced, and how countries and markets responded': '値動き・使われ方と追跡・国や市場の対応を説明できる'
+});
