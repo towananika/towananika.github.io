@@ -1549,11 +1549,23 @@
       return m[2] ? `<span class="nw">${b}${esc(m[2])}</span>` : b;
     }).join('');
   }
-  function passageHtml(u) {
-    const J = jaU(u.id); if (J) return J.x.split('\n').map(x => `<p>${esc(x)}</p>`).join('');
-    if (u.noGloss && !u.lines) return String(u.text).split('\n').map(x => `<p>${esc(x)}</p>`).join('');
+  /* 読み物の形（2026-12-05 ひびき「教科書的な文ではなく、情報収集に特化した文構造」）：
+     この講の答え（1行・逆ピラミッド）→ 物語と説明（短い段落・大事な語は太字）→ まとめ（箇条書き）。
+     答え・まとめ・太字の語は window.LA_FMT[id] = { b, s: [], k: [], bj, sj: [], kj: [] }（英語 / 日本語）。ないときは段落を短く分けるだけ */
+  const sents = (s, ja) => String(s).split(ja ? /(?<=[。！？][」』）]?)(?![」』）])/ : /(?<!\b(?:Mr|Mrs|Ms|Dr|St|Mt)\.)(?<=[.!?]["”’)]?)\s+(?=["“‘(]?[A-Z0-9])/);
+  const chunks = (s, ja) => { const out = []; let cur = ''; const lim = ja ? 120 : 280;
+    String(s).split('\n').forEach(par => { sents(par, ja).forEach(x => { x = x.trim(); if (!x) return; if (cur && (cur + x).length > lim) { out.push(cur); cur = x; } else cur = cur ? cur + (ja ? '' : ' ') + x : x; }); if (cur) { out.push(cur); cur = ''; } });
+    return out; };
+  const boldK = (h, ks) => (ks || []).reduce((acc, k) => { const e = esc(k).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return acc.replace(new RegExp('(^|[^\\w>])(' + e + ')', 'i'), '$1<b>$2</b>'); }, h);
+  function passageHtml(u, full) {
     if (u.lines) return u.lines.map(([w, x]) => `<p><b>${esc(castOf(w).name)}:</b> ${glossHtml(x, u.gloss)}</p>`).join('');
-    return glossHtml(u.text, u.gloss);
+    const J = jaU(u.id), F = (window.LA_FMT || {})[u.id] || {}, ja = !!J;
+    const b = ja ? F.bj : F.b, sm = (ja ? F.sj : F.s) || [], ks = ja ? F.kj : F.k;
+    const body = J ? chunks(J.x, true).map(x => `<p>${boldK(esc(x), ks)}</p>`).join('')
+      : u.noGloss ? chunks(u.text).map(x => `<p>${boldK(esc(x), ks)}</p>`).join('')
+      : chunks(u.text).map(x => `<p>${glossHtml(x, u.gloss)}</p>`).join('');
+    if (!full || (!b && !sm.length)) return body;
+    return `${b ? `<section class="bluf"><h3>${t('この講の答え')}</h3><p>${boldK(esc(b), ks)}</p></section>` : ''}<h3 class="ph">${t('物語と説明')}</h3>${body}${sm.length ? `<section class="sumbox"><h3>${t('まとめ')}</h3><ul>${sm.map(x => `<li>${boldK(esc(x), ks)}</li>`).join('')}</ul></section>` : ''}`;
   }
   function bindGloss(u, box) {
     const g = {}; u.gloss.forEach(([w, m, , def]) => { g[w.toLowerCase()] = [def, m]; });
@@ -1775,7 +1787,7 @@
       <section class="play reading">
         <div class="bar"><button class="quit" id="quit" aria-label="${t('やめる')}">✕</button><b class="rt">${esc(jaU(u.id) ? u.title : nm(u))}</b>${canSpeakNow() && !jaU(u.id) ? `<button class="say" id="sayAll" aria-label="${t('読み上げ')}">🔊</button>` : '<span></span>'}</div>
         <p class="qlabel">${u.noGloss ? t('まず読む。') : t('まず読む。線のある語をタップすると英語の説明が出ます')}</p>
-        <article class="psg-text">${passageHtml(u)}</article>
+        <article class="psg-text">${passageHtml(u, true)}</article>
         <p class="gloss" id="gloss" hidden></p>
         ${srcHtml(u)}
         <div class="cta"><button class="go big" id="toQ">${t('読んだ → 問題へ（{0}問）', R.qs.length)}</button></div>
