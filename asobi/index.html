@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="description" content="あそびの好みさがし。1分のミニゲームを遊んで1タップで答えると、自分が好きなゲームの種類が％で分かる。">
+<meta name="theme-color" content="#12203a">
+<title>あそびの好みさがし | とわなにか</title>
+<style>
+:root{
+  --bg:#12203a; --panel:#1b2c4d; --tile:#24385f; --line:#33507f; --ink:#f4f7ff; --sub:#a9b8d8;
+  --acc:#ffcf4a; --acc-ink:#2a2000; --good:#6fe0a0; --bad:#ff7a7a;
+  --f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:radial-gradient(120% 60% at 50% 0%,#24407a 0%,var(--bg) 60%) fixed;background-color:var(--bg);color:var(--ink);font:400 15px/1.65 var(--f);min-height:100vh;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+a{color:var(--acc)}
+.wrap{max-width:520px;margin:0 auto;padding:14px 16px calc(40px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.top b{font-size:15px}
+.top .sp{flex:1}
+.top button{background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:4px 10px;font-size:14px}
+h1{font-size:26px;margin:16px 0 4px;text-align:center}
+h2{font-size:20px;margin:6px 0}
+.sub{color:var(--sub);font-size:13px}
+.center{text-align:center}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.btn{display:block;width:100%;border-radius:14px;padding:13px 16px;font-weight:800;font-size:16px;background:var(--acc);color:var(--acc-ink);margin-top:10px;text-align:center;text-decoration:none}
+.btn.ghost{background:var(--tile);color:var(--ink);border:1px solid var(--line);font-weight:700}
+.btn:disabled{opacity:.4}
+.list{display:grid;gap:8px;margin:12px 0}
+.item{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-align:left;width:100%}
+.item .ic{font-size:32px;flex:none;width:40px;text-align:center}
+.item .tx{flex:1;min-width:0}
+.item .tx b{display:block}
+.item .tx small{color:var(--sub);font-size:12px;display:block;line-height:1.4}
+.item .rt{font-size:22px;flex:none}
+.big{font-size:56px;line-height:1.2;text-align:center}
+.rate{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+.rate button{background:var(--tile);border:2px solid var(--line);border-radius:14px;padding:10px 4px;font-size:15px;font-weight:700}
+.rate button span{display:block;font-size:30px}
+.rate button.on{border-color:var(--acc);background:#3a4a2a}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{background:var(--tile);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px}
+.chips button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.bar .nm{width:128px;flex:none}
+.bar .tr{flex:1;height:14px;background:rgba(255,255,255,.1);border-radius:8px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:linear-gradient(90deg,#ffcf4a,#ff8f5c)}
+.bar .pc{width:44px;text-align:right;font-weight:700}
+.copy{background:rgba(0,0,0,.25);border-radius:12px;padding:10px;font-size:13px;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+/* mini games */
+.play{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0;min-height:360px}
+.hud{display:flex;justify-content:space-between;font-weight:700;margin-bottom:8px}
+.msg{text-align:center;min-height:28px;font-weight:700}
+/* timing */
+.lanes{display:grid;gap:4px;margin:8px 0}
+.lane{position:relative;height:34px;background:rgba(255,255,255,.06);border-radius:8px;border-right:3px dashed rgba(255,255,255,.4)}
+.lane.me{background:rgba(255,207,74,.18)}
+.lane span{position:absolute;top:1px;font-size:26px;line-height:32px;transform:translateX(-100%) scaleX(-1);transition:left .2s linear}
+.lane small{position:absolute;left:4px;top:8px;font-size:11px;color:var(--sub)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin:8px 0}
+.stats div{background:var(--tile);border-radius:12px;padding:6px 0;font-size:13px}
+.stats b{display:block;font-size:20px}
+.cheer{font-size:20px}
+.track{position:relative;height:56px;background:rgba(255,255,255,.08);border-radius:14px;overflow:hidden;margin:40px 0 20px}
+.zone{position:absolute;top:0;bottom:0;background:rgba(111,224,160,.35);border-left:2px solid var(--good);border-right:2px solid var(--good)}
+.zone .core{position:absolute;top:0;bottom:0;left:35%;width:30%;background:rgba(111,224,160,.55)}
+.mark{position:absolute;top:4px;bottom:4px;width:8px;border-radius:4px;background:var(--acc);margin-left:-4px}
+.tapzone{display:block;width:100%;height:140px;border-radius:18px;background:var(--tile);border:2px dashed var(--line);font-size:22px;font-weight:800}
+/* lights */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:270px;margin:16px auto}
+.grid3 button{aspect-ratio:1;border-radius:16px;background:#2a3554;font-size:40px;transition:background .15s}
+.grid3 button.on{background:#ffe38a;box-shadow:0 0 18px #ffcf4a}
+/* liar */
+.who{display:grid;gap:8px;margin:10px 0}
+.who div{background:var(--tile);border-radius:14px;padding:8px 12px;font-size:15px}
+.who div b{font-size:26px;vertical-align:-4px;margin-right:6px}
+.pick3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pick3 button{background:var(--tile);border:2px solid var(--line);border-radius:14px;font-size:38px;padding:6px 0}
+/* garden */
+.pots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.pots button{background:#3b2a1e;border-radius:16px;height:96px;font-size:40px;position:relative}
+.pots button small{position:absolute;left:6px;right:6px;bottom:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}
+.pots button small i{display:block;height:100%;background:var(--good)}
+.shelf{display:flex;flex-wrap:wrap;gap:4px;min-height:40px;font-size:26px;background:rgba(0,0,0,.2);border-radius:12px;padding:6px}
+/* dice */
+.die{font-size:90px;text-align:center;line-height:1.1;margin:10px 0}
+.die.shake{animation:shake .35s}
+@keyframes shake{25%{transform:rotate(-15deg)}75%{transform:rotate(15deg)}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* story */
+.story p{font-size:16px;line-height:1.8}
+.story .sc{font-size:44px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+(() => {
+// ---------- data ----------
+// 遊びの種類。kind=中で遊ぶミニゲーム, link=べつのページで遊ぶ
+const GAMES = [
+  {id:'race', ic:'📣', nm:'かけっこ応援', genre:'育てて見守る・応援', desc:'3回だけ練習をえらんで、あとはレースを見守って応援。', kind:'mini'},
+  {id:'timing', ic:'⚡', nm:'タイミング', genre:'アクション・反射', desc:'動く光が緑に入ったらタップ。指で気持ちよく。', kind:'mini'},
+  {id:'lights', ic:'💡', nm:'あかり消し', genre:'パズル・考える', desc:'押すと十字にあかりが変わる。全部消せる？', kind:'mini'},
+  {id:'liar', ic:'🕵️', nm:'うそつきはだれ', genre:'推理・なぞとき', desc:'3人のうち1人だけうそ。言葉から見抜く。', kind:'mini'},
+  {id:'story', ic:'📖', nm:'終電のあと', genre:'物語・えらぶ', desc:'終電をのがした夜。えらんだ道で結末が変わる。', kind:'mini'},
+  {id:'garden', ic:'🌱', nm:'30秒の庭', genre:'育てる・集める', desc:'水をあげて花をさかせ、めずらしい花を集める。', kind:'mini'},
+  {id:'dice', ic:'🎲', nm:'もう1回？', genre:'運・ドキドキ', desc:'ふるほど点がたまる。でも⚀が出たら0点。やめどきは？', kind:'mini'},
+  {id:'nyanya', ic:'🐱', nm:'にゃん屋', genre:'つくる・組み合わせ', desc:'材料を2つまぜて料理に。お客さんを😋に。（べつのページ）', kind:'link', href:'/nyanya/'},
+  {id:'uso', ic:'🤖', nm:'ひとりだけ、うそ', genre:'AIと話す', desc:'AIが演じる3人に質問して、うそつきを見抜く。（べつのページ）', kind:'link', href:'/uso/'},
+];
+const RATES = [{v:3,ic:'😆',t:'もっとやりたい'},{v:2,ic:'🙂',t:'楽しい'},{v:1,ic:'😐',t:'ふつう'},{v:0,ic:'😴',t:'つまらない'}];
+const TAGS = ['🧠 考える','💓 ドキドキ','✨ 気持ちいい','🐱 かわいい','📖 物語','🎒 集める','🛠️ 自分で作る','⏱️ 短くて楽','🏆 うまくなる'];
+const NEXT = { // 好きな種類 → 次に試すとよさそうなゲームの形
+  race:'育成してレースや試合を見る形、スポーツの監督・マネージャー、編成して戦いを見るオートバトラー',
+  timing:'リズムゲーム、ランゲーム（走って飛ぶ）',
+  lights:'倉庫番・スライドパズル・数独のような「解けた！」系',
+  liar:'推理アドベンチャー、脱出ゲーム、人狼',
+  story:'選択肢で進むノベル、短い物語ゲーム',
+  garden:'ほったらかし育成、図鑑うめ、箱庭づくり',
+  dice:'ローグライク（毎回ちがう冒険）、ボードゲーム',
+  nyanya:'料理・合成パズル、クラフト、街づくり',
+  uso:'AIと話す遊び、会話で進むなぞとき',
+};
+
+// ---------- save ----------
+const SKEY='asobi-taste-v1';
+const S=Object.assign({r:{}},JSON.parse(localStorage.getItem(SKEY)||'{}')); // r[id]={v,tags:[],n}
+const save=()=>localStorage.setItem(SKEY,JSON.stringify(S));
+const app=document.getElementById('app');
+const h=(s)=>{app.innerHTML=s; window.scrollTo(0,0);};
+const $=(q)=>app.querySelector(q);
+const rnd=n=>Math.floor(Math.random()*n);
+let timers=[]; const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t;};
+const every=(f,ms)=>{const t=setInterval(f,ms);timers.push(t);return t;};
+function stop(){timers.forEach(t=>{clearTimeout(t);clearInterval(t);});timers=[];cancelAnimationFrame(raf);}
+let raf=0;
+
+// ---------- home ----------
+function home(){
+  stop();
+  const done=GAMES.filter(g=>S.r[g.id]).length;
+  const nextG=GAMES.find(g=>!S.r[g.id]);
+  h(`<h1>🎮 あそびの好みさがし</h1>
+  <p class="center sub">1分くらいのミニゲームを遊んで、1タップで「どうだった？」。<br>遊ぶほど、好きなゲームの種類が見えてくる。</p>
+  ${nextG?`<button class="btn" id="go">${done?'つづき：':'はじめる：'}${nextG.ic} ${nextG.nm}</button>`:''}
+  <button class="btn ${done>=3?'':'ghost'}" id="res" ${done?'':'disabled'}>📊 わたしの好み（${done}/${GAMES.length}）</button>
+  <div class="list">${GAMES.map(g=>{const r=S.r[g.id];return `<button class="item" data-id="${g.id}"><span class="ic">${g.ic}</span><span class="tx"><b>${g.nm}</b><small>${g.genre}　${g.desc}</small></span><span class="rt">${r?RATES.find(x=>x.v===r.v).ic:'▶'}</span></button>`;}).join('')}</div>
+  <p class="center sub">記録はこの端末にだけ残ります。</p>`);
+  if(nextG) $('#go').onclick=()=>open(nextG);
+  $('#res').onclick=results;
+  app.querySelectorAll('.item').forEach(b=>b.onclick=()=>open(GAMES.find(g=>g.id===b.dataset.id)));
+}
+function shell(g, inner){
+  h(`<div class="top"><button id="back">← もどる</button><span class="sp"></span><b>${g.ic} ${g.nm}</b></div>
+  <p class="sub" style="margin:2px 0">${g.genre}：${g.desc}</p><div class="play" id="play">${inner}</div>`);
+  $('#back').onclick=home;
+}
+function open(g){
+  stop();
+  if(g.kind==='link'){
+    shell(g, `<div class="big">${g.ic}</div><p class="center">べつのページで遊んでから、ここにもどって答えてね。<br><span class="sub">1〜3分くらい遊べば十分です。</span></p>
+      <a class="btn" href="${g.href}" target="_blank" rel="noopener">${g.nm} をひらく</a>
+      <button class="btn ghost" id="rateNow">遊んだ → 答える</button>`);
+    $('#rateNow').onclick=()=>rate(g,'');
+    return;
+  }
+  MINI[g.id](g);
+}
+
+// ---------- rating ----------
+function rate(g, summary){
+  stop();
+  const prev=S.r[g.id]; let v=prev?prev.v:null; const tags=new Set(prev?prev.tags:[]);
+  h(`<div class="top"><button id="back">← もどる</button><span class="sp"></span><b>${g.ic} ${g.nm}</b></div>
+  <div class="card center">${summary?`<p style="margin:0 0 6px">${summary}</p>`:''}<h2>どうだった？</h2>
+  <div class="rate">${RATES.map(r=>`<button data-v="${r.v}" class="${v===r.v?'on':''}"><span>${r.ic}</span>${r.t}</button>`).join('')}</div>
+  <p class="sub" style="margin:10px 0 0">よかったところ（あれば・いくつでも）</p>
+  <div class="chips">${TAGS.map(t=>`<button class="${tags.has(t)?'on':''}">${t}</button>`).join('')}</div>
+  <button class="btn" id="ok" ${v===null?'disabled':''}>つぎへ</button>
+  <button class="btn ghost" id="again">もう一回あそぶ</button></div>`);
+  $('#back').onclick=home;
+  app.querySelectorAll('.rate button').forEach(b=>b.onclick=()=>{v=+b.dataset.v;app.querySelectorAll('.rate button').forEach(x=>x.classList.toggle('on',x===b));$('#ok').disabled=false;});
+  app.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{const t=b.textContent;tags.has(t)?tags.delete(t):tags.add(t);b.classList.toggle('on');});
+  $('#again').onclick=()=>open(g);
+  $('#ok').onclick=()=>{
+    S.r[g.id]={v,tags:[...tags],n:((prev&&prev.n)||0)+1,at:new Date().toISOString().slice(0,10)}; save();
+    const nextG=GAMES.find(x=>!S.r[x.id]);
+    if(nextG) open(nextG); else results();
+  };
+}
+
+// ---------- results ----------
+function results(){
+  stop();
+  const rated=GAMES.filter(g=>S.r[g.id]);
+  const sorted=[...rated].sort((a,b)=>S.r[b.id].v-S.r[a.id].v);
+  // 好き度：自分の答えを、いちばん好き=100 にそろえずに、そのまま％（😆=100, 🙂=67, 😐=33, 😴=0）
+  const pct=id=>Math.round(S.r[id].v/3*100);
+  const tagCount={}; rated.forEach(g=>S.r[g.id].tags.forEach(t=>tagCount[t]=(tagCount[t]||0)+1));
+  const tagSorted=Object.entries(tagCount).sort((a,b)=>b[1]-a[1]);
+  const tagTotal=tagSorted.reduce((s,x)=>s+x[1],0);
+  const top=sorted.filter(g=>S.r[g.id].v===S.r[sorted[0].id].v && S.r[g.id].v>=2);
+  const left=GAMES.length-rated.length;
+  const lines=[`あそびの好みさがし（${new Date().toISOString().slice(0,10)}、${rated.length}/${GAMES.length}）`,
+    ...sorted.map(g=>`${g.ic}${g.nm}（${g.genre}）${RATES.find(r=>r.v===S.r[g.id].v).ic}${S.r[g.id].tags.length?' '+S.r[g.id].tags.join(' '):''}`)];
+  h(`<div class="top"><button id="back">← もどる</button><span class="sp"></span><b>📊 わたしの好み</b></div>
+  <div class="card">
+    <h2>好きな種類</h2>
+    ${sorted.map(g=>`<div class="bar"><span class="nm">${g.ic} ${g.genre}</span><span class="tr"><i style="width:${pct(g.id)}%"></i></span><span class="pc">${pct(g.id)}%</span></div>`).join('')}
+    ${left?`<p class="sub">まだ ${left}つ 遊んでいません。全部やると、もっとはっきりします。</p>`:''}
+  </div>
+  ${tagTotal?`<div class="card"><h2>楽しいと感じたところ</h2>
+    ${tagSorted.map(([t,c])=>`<div class="bar"><span class="nm">${t}</span><span class="tr"><i style="width:${Math.round(c/tagTotal*100)}%"></i></span><span class="pc">${Math.round(c/tagTotal*100)}%</span></div>`).join('')}</div>`:''}
+  ${top.length?`<div class="card"><h2>つぎに試すなら</h2>${top.map(g=>`<p style="margin:6px 0">${g.ic} <b>${g.genre}</b> が好きなら → ${NEXT[g.id]}</p>`).join('')}</div>`:''}
+  <div class="card"><h2>AIに伝える</h2><p class="sub">コピーしてチャットに貼ると、好みに合わせたゲームを一緒に考えられます。</p>
+    <div class="copy" id="copyTx">${lines.join('\n')}</div><button class="btn" id="copy">コピー</button></div>
+  <button class="btn ghost" id="reset">答えを全部消してやり直す</button>`);
+  $('#back').onclick=home;
+  $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(lines.join('\n'));$('#copy').textContent='コピーしました';}catch(e){$('#copy').textContent='長押しでコピーしてね';}};
+  $('#reset').onclick=()=>{ if($('#reset').dataset.sure){S.r={};save();home();} else {$('#reset').dataset.sure=1;$('#reset').textContent='もう一度押すと消えます';} };
+}
+
+// ---------- mini games ----------
+const MINI={};
+
+// 📣 かけっこ応援：3回えらんで育てる → レースはオートで進む。📣で3回だけ応援。
+MINI.race=g=>{
+  const st={spd:3,sta:3,guts:3}; let turn=0;
+  const NAMES={spd:'🏃 スピード',sta:'🫀 スタミナ',guts:'🔥 こんじょう'};
+  const EV=[['☀️ いい天気、調子がいい！',1],['🍙 差し入れでやる気アップ',1],['😪 ちょっと寝不足…',-1],['🤝 ライバルと練習、燃えた！',1],['',0],['',0]];
+  const stats=()=>`<div class="stats">${Object.keys(NAMES).map(k=>`<div>${NAMES[k]}<b>${st[k]}</b></div>`).join('')}</div>`;
+  const train=()=>{
+    shell(g,`<div class="hud"><span>練習 ${turn+1}/3</span><span>きみの走者 🐥</span></div>${stats()}
+      <p class="center">どの練習をする？</p>
+      <div class="list">${Object.keys(NAMES).map(k=>`<button class="item" data-k="${k}"><span class="tx"><b>${NAMES[k]}をのばす</b><small>${k==='spd'?'はじめから速い':k==='sta'?'最後までバテない':'最後のふんばり・応援がよく効く'}</small></span></button>`).join('')}</div><p class="msg" id="ev"></p>`);
+    app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
+      st[b.dataset.k]+=2+rnd(2); const e=EV[rnd(EV.length)]; const ks=Object.keys(st); if(e[1]){ const k=ks[rnd(3)]; st[k]=Math.max(1,st[k]+e[1]); }
+      turn++; if(e[0]){ $('#ev').textContent=e[0]; app.querySelectorAll('[data-k]').forEach(x=>x.disabled=true); later(()=>turn>=3?race():train(),1100);} else turn>=3?race():train();
+    });
+  };
+  const race=()=>{
+    const rivals=[['🐢',{spd:3,sta:9,guts:5}],['🐇',{spd:9,sta:3,guts:4}],['🦊',{spd:6,sta:6,guts:5}],['🐧',{spd:5,sta:5,guts:8}],['🐿️',{spd:7,sta:5,guts:5}]];
+    const R=[['🐥',st,true],...rivals.map(([e,s])=>[e,s,false])].map(([e,s,me])=>({e,s,me,x:0,boost:0,done:0}));
+    R.sort(()=>Math.random()-.5);
+    let cheers=3, t=0, finished=[], lead='';
+    shell(g,`<div class="hud"><span id="tl">スタート！</span><span>🐥がきみの走者</span></div>${stats()}
+      <div class="lanes">${R.map((r,i)=>`<div class="lane ${r.me?'me':''}"><small>${r.me?'きみ':''}</small><span id="r${i}" style="left:6%">${r.e}</span></div>`).join('')}</div>
+      <div class="msg" id="cm">よーい…</div>
+      <button class="btn cheer" id="ch">📣 がんばれ！（あと3回）</button>`);
+    $('#ch').onclick=()=>{ if(!cheers) return; cheers--; const me=R.find(r=>r.me); me.boost=14+me.s.guts; $('#ch').textContent=cheers?`📣 がんばれ！（あと${cheers}回）`:'📣 声はとどいた！'; if(!cheers) $('#ch').disabled=true; if(navigator.vibrate) navigator.vibrate(20); };
+    every(()=>{
+      t++;
+      R.forEach((r,i)=>{ if(r.done) return;
+        const p=r.x/100; // 0→1
+        let v=.9 + r.s.spd*.12*(1-p*.6) - Math.max(0,p-.45)*(10-r.s.sta)*.22 + (p>.8? r.s.guts*.08:0) + (Math.random()-.5)*.6;
+        if(r.boost>0){ v+=.9; r.boost--; }
+        r.x=Math.min(100,r.x+Math.max(.3,v));
+        $('#r'+i).style.left=(6+r.x*.9)+'%';
+        if(r.x>=100){ r.done=1; finished.push(r); }
+      });
+      const order=[...R].sort((a,b)=>b.x-a.x), me=R.find(r=>r.me), pos=order.indexOf(me)+1, p=order[0].x;
+      $('#tl').textContent=p<30?'前半':p<70?'中盤':p<100?'さいごの直線！':'ゴール！';
+      if(order[0].e!==lead && !finished.length){ lead=order[0].e; $('#cm').textContent=`${lead} が先頭！ 🐥は${pos}位`; }
+      else if(t%6===0 && !me.done) $('#cm').textContent=`🐥 いま ${pos}位${p>70?'、ここから！':''}`;
+      if(me.done && finished.length>=R.length || finished.length===R.length){
+        stop(); const rank=finished.indexOf(me)+1;
+        $('#cm').textContent=rank===1?'🏆 1着！！ 🐥やった！':`🐥 ${rank}着でゴール`;
+        later(()=>rate(g,`📣 🐥 ${rank}着（6人中）　🏃${st.spd} 🫀${st.sta} 🔥${st.guts}`),1600);
+      }
+    },200);
+  };
+  train();
+};
+
+// ⚡ タイミング：8回。だんだん速く、緑は細く。
+MINI.timing=g=>{
+  let round=0, score=0, pos=0, dir=1, speed=.55, zone={l:40,w:30}, last=performance.now(), active=true;
+  shell(g,`<div class="hud"><span id="rd">1/8</span><span id="sc">0点</span></div>
+    <div class="track" id="tr"><div class="zone" id="zn"><div class="core"></div></div><div class="mark" id="mk"></div></div>
+    <div class="msg" id="ms">緑に入ったらタップ！</div>
+    <button class="tapzone" id="tap">タップ</button>`);
+  const mk=$('#mk'), zn=$('#zn');
+  const setZone=()=>{zone.w=Math.max(10,30-round*2.5); zone.l=10+rnd(80-zone.w); zn.style.left=zone.l+'%'; zn.style.width=zone.w+'%';};
+  setZone();
+  const loop=t=>{const dt=t-last; last=t; if(active){pos+=dir*speed*dt/10; if(pos>100){pos=100;dir=-1;} if(pos<0){pos=0;dir=1;} mk.style.left=pos+'%';} raf=requestAnimationFrame(loop);};
+  raf=requestAnimationFrame(loop);
+  $('#tap').onpointerdown=e=>{
+    e.preventDefault(); if(!active) return;
+    const c=zone.l+zone.w/2, d=Math.abs(pos-c);
+    let m, p;
+    if(d<=zone.w*.15){m='🌟 ぴったり！';p=3;} else if(d<=zone.w/2){m='⭕ いいね';p=1;} else {m='💨 おしい';p=0;}
+    score+=p; round++; $('#ms').textContent=m; $('#sc').textContent=score+'点';
+    if(navigator.vibrate&&p) navigator.vibrate(p===3?30:10);
+    if(round>=8){active=false; later(()=>rate(g,`⚡ ${score}点（満点24）`),700); return;}
+    $('#rd').textContent=(round+1)+'/8'; speed+=.12; active=false; later(()=>{setZone();active=true;},350);
+  };
+};
+
+// 💡 あかり消し：3問（やさしい→ふつう）。押すと十字が反転。
+MINI.lights=g=>{
+  const presses=[2,3,5]; let q=0, moves=0, total=0, board=[];
+  const flip=(b,i)=>{const r=Math.floor(i/3),c=i%3;[[r,c],[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([y,x])=>{if(y>=0&&y<3&&x>=0&&x<3)b[y*3+x]^=1;});};
+  const make=()=>{board=Array(9).fill(0); const used=new Set(); while(used.size<presses[q]) used.add(rnd(9)); used.forEach(i=>flip(board,i)); if(board.every(x=>!x)) return make(); moves=0;};
+  const draw=()=>{shell(g,`<div class="hud"><span>${q+1}/3問</span><span>${moves}手</span></div>
+      <div class="msg">あかり💡を全部消そう（押すと十字に変わる）</div>
+      <div class="grid3">${board.map((x,i)=>`<button data-i="${i}" class="${x?'on':''}">${x?'💡':''}</button>`).join('')}</div>
+      <button class="btn ghost" id="skip">むずかしい → つぎへ</button>`);
+    app.querySelectorAll('.grid3 button').forEach(b=>b.onclick=()=>{flip(board,+b.dataset.i);moves++;total++;
+      if(board.every(x=>!x)){draw();$('.msg').textContent='✨ 全部消えた！';later(next,700);} else draw();});
+    $('#skip').onclick=()=>{total+=10;next();};
+  };
+  const next=()=>{q++; if(q>=3) return rate(g,`💡 3問　合計 ${total}手`); make(); draw();};
+  make(); draw();
+};
+
+// 🕵️ うそつきはだれ：3問。うそつきは1人だけ。
+MINI.liar=g=>{
+  const Q=[
+    {who:['🐶','🐱','🐰'], s:['「🐰はうそつきだよ」','「🐶はうそつきだよ」','「🐱は正直だよ」'], ask:'うそつきはだれ？', a:0,
+     why:'🐶がうそなら、🐰は正直・🐱の話も本当で、ぴったり1人。ほかの人がうそだと2人以上うそになる。'},
+    {who:['🦊','🐻','🐼'], s:['「クッキーをとったのは🐻」','「とったのは🐼だよ」','「ぼくはとってない」'], ask:'クッキーをとったのはだれ？', a:1,
+     why:'🐻がとったなら、うそは🐻だけ。🐼だと🦊と🐼の2人がうそになる。'},
+    {who:['🐸','🐤','🐹'], s:['「🐤は正直だよ」','「🐹はうそつきだよ」','「🐸はうそつきだよ」'], ask:'うそつきはだれ？', a:2,
+     why:'🐹がうそなら、🐸も🐤も本当のことを言っていて、ぴったり1人。'},
+  ];
+  let q=0, ok=0;
+  const draw=()=>{const P=Q[q];
+    shell(g,`<div class="hud"><span>${q+1}/3問</span><span>せいかい ${ok}</span></div>
+      <p class="center" style="margin:4px 0">3人のうち、<b>うそつきは1人だけ</b>。</p>
+      <div class="who">${P.who.map((w,i)=>`<div><b>${w}</b>${P.s[i]}</div>`).join('')}</div>
+      <p class="center"><b>${P.ask}</b></p>
+      <div class="pick3">${P.who.map((w,i)=>`<button data-i="${i}">${w}</button>`).join('')}</div>
+      <p class="sub" id="why" style="min-height:44px"></p>`);
+    app.querySelectorAll('.pick3 button').forEach(b=>b.onclick=()=>{
+      const right=+b.dataset.i===P.a; if(right) ok++;
+      app.querySelectorAll('.pick3 button').forEach(x=>{x.disabled=true; if(+x.dataset.i===P.a) x.style.borderColor='var(--good)';});
+      $('#why').textContent=(right?'⭕ せいかい！ ':'❌ ざんねん。')+P.why;
+      later(()=>{q++; q>=3?rate(g,`🕵️ 3問中 ${ok}問 せいかい`):draw();}, right?1800:3200);
+    });
+  };
+  draw();
+};
+
+// 📖 終電のあと：2回えらんで結末へ。
+MINI.story=g=>{
+  const N={
+    s:{sc:'🚉🌙',t:'金曜の夜。改札の前で、終電が行ってしまった。スマホの電池は 8%。',c:[['🚶 歩いて帰る','walk'],['🏪 コンビニで朝を待つ','conv'],['🐈 ねこについていく','cat']]},
+    walk:{sc:'🌉🚶',t:'漢江の橋をわたる。風が冷たい。前から、同じように歩く人が来る。',c:[['🙂 話しかける','walk2'],['🎧 イヤホンで自分の世界','walk3']]},
+    conv:{sc:'🏪☕',t:'コンビニのイートイン。となりの席の人が、同じカップ麺を食べている。',c:[['🍜 「それ、おいしいですか」','conv2'],['📱 電池を充電させてもらう','conv3']]},
+    cat:{sc:'🐈🏮',t:'ねこは路地の奥へ。ちょうちんが1つだけ灯った、小さな屋台があった。',c:[['🍢 すわってみる','cat2'],['👀 のぞくだけにする','cat3']]},
+    walk2:{end:'🌅',t:'その人も終電をのがしていた。2時間歩いて、朝日の中で別れた。名前は聞かなかった。',title:'名前のない友だち'},
+    walk3:{end:'🎶',t:'好きな曲を10回くり返して、家に着いた。足は痛いけど、頭はすっきり。',title:'ひとりの夜も悪くない'},
+    conv2:{end:'🤝',t:'話してみると、同じ会社のビルで働いていた。月曜、エレベーターで目が合った。',title:'小さな偶然'},
+    conv3:{end:'🚕',t:'店員さんが充電器を貸してくれた。始発で帰って、その店にまた行こうと決めた。',title:'やさしさのお返し'},
+    cat2:{end:'🐱',t:'店主はねこだった。「つかれてるにゃ」と出されたおにぎりは、なぜか泣くほどおいしかった。',title:'夜だけの屋台'},
+    cat3:{end:'🌫️',t:'まばたきをすると、屋台は消えていた。手には、あたたかいおにぎりが1つ。',title:'ゆめか、ほんとか'},
+  };
+  let path=[];
+  const draw=k=>{const n=N[k];
+    if(n.end){ shell(g,`<div class="story"><div class="sc">${n.end}</div><p>${n.t}</p><p class="center"><b>結末「${n.title}」</b></p></div>
+        <button class="btn" id="ok">答える</button><button class="btn ghost" id="re">ほかの道もえらぶ</button>`);
+      $('#ok').onclick=()=>rate(g,`📖 結末「${n.title}」`); $('#re').onclick=()=>draw('s'); return; }
+    shell(g,`<div class="story"><div class="sc">${n.sc}</div><p>${n.t}</p></div><div class="list">${n.c.map(([t,to])=>`<button class="item" data-to="${to}"><span class="tx"><b>${t}</b></span></button>`).join('')}</div>`);
+    app.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{path.push(b.dataset.to);draw(b.dataset.to);});
+  };
+  draw('s');
+};
+
+// 🌱 30秒の庭：鉢をタップで水やり。5回でさく。めずらしい花ほど少ない。
+MINI.garden=g=>{
+  const FL=[['🌼',40],['🌷',25],['🌻',15],['🌹',10],['🌸',6],['🪷',3],['🌈',1]]; // [花, 出やすさ]
+  const pickF=()=>{let r=Math.random()*100;for(const [f,w] of FL){if((r-=w)<0)return f;}return '🌼';};
+  let pots=[0,0,0,0,0,0], got=[], time=30, started=false;
+  shell(g,`<div class="hud"><span id="tm">⏱️ 30</span><span id="ct">🌸 0本</span></div>
+    <div class="msg" id="ms">鉢をタップして水やり💧（5回でさく）</div>
+    <div class="pots">${pots.map((_,i)=>`<button data-i="${i}">🌱<small><i style="width:0"></i></small></button>`).join('')}</div>
+    <p class="sub">集めた花（🌈がいちばんめずらしい）</p><div class="shelf" id="sh"></div>`);
+  const tick=()=>{time--; $('#tm').textContent='⏱️ '+time; if(time<=0){stop(); const rare=got.filter(f=>['🌸','🪷','🌈'].includes(f)).length;
+      $('#ms').textContent='おしまい！'; later(()=>rate(g,`🌱 ${got.length}本　種類 ${new Set(got).size}/7　めずらしい花 ${rare}`),900);}};
+  app.querySelectorAll('.pots button').forEach(b=>b.onclick=()=>{
+    if(time<=0) return; if(!started){started=true; every(tick,1000);}
+    const i=+b.dataset.i; pots[i]++;
+    if(pots[i]>=5){ const f=pickF(); got.push(f); pots[i]=0; b.firstChild.textContent=f; $('#sh').textContent=got.join('');
+      $('#ct').textContent='🌸 '+got.length+'本'; $('#ms').textContent=f==='🌈'?'🌈 まぼろしの花！':['🌸','🪷'].includes(f)?f+' めずらしい！':f+' さいた';
+      if(navigator.vibrate) navigator.vibrate(f==='🌈'?[40,40,40]:15);
+      later(()=>{b.firstChild.textContent='🌱';},450);
+    } else b.firstChild.textContent=pots[i]>=3?'🌿':'🌱';
+    b.querySelector('i').style.width=(pots[i]/5*100)+'%';
+  });
+};
+
+// 🎲 もう1回？：5ラウンド。ふった目がたまる。⚀でそのラウンドは0。
+MINI.dice=g=>{
+  const F=['⚀','⚁','⚂','⚃','⚄','⚅']; let round=1, pot=0, bank=0, rolls=0, best=0;
+  const draw=(face,msg)=>{shell(g,`<div class="hud"><span>${round}/5ラウンド</span><span>ためた点 ${bank}</span></div>
+      <div class="die" id="die">${face||'🎲'}</div>
+      <div class="msg">${msg||'ふるほど点がたまる。⚀が出たら、このラウンドは0点。'}</div>
+      <p class="center" style="font-size:22px;margin:6px 0">このラウンド：<b>${pot}</b>点</p>
+      <div class="two"><button class="btn" id="roll">🎲 ふる</button><button class="btn ghost" id="keep" ${pot?'':'disabled'}>✋ やめて取る</button></div>`);
+    $('#roll').onclick=roll; $('#keep').onclick=keep;};
+  const endR=()=>{ round++; pot=0; if(round>5){ later(()=>rate(g,`🎲 合計 ${bank}点（いちばんねばったのは ${best}回）`),900); return true;} return false; };
+  const roll=()=>{ const n=rnd(6); rolls++; best=Math.max(best,rolls);
+    if(n===0){ const lost=pot; if(navigator.vibrate) navigator.vibrate([60,40,60]); pot=0; rolls=0; const fin=endR(); draw(F[0],`💥 ⚀！ ${lost}点が消えた…`); $('#die').classList.add('shake'); if(fin) app.querySelectorAll('.two button').forEach(b=>b.disabled=true); return; }
+    pot+=n+1; draw(F[n], n>=4?'🔥 いい目！ まだふる？':'まだふる？'); $('#die').classList.add('shake'); };
+  const keep=()=>{ bank+=pot; const got=pot; rolls=0; const fin=endR(); draw('💰',`✋ ${got}点を取った`); if(fin) app.querySelectorAll('.two button').forEach(b=>b.disabled=true); };
+  draw();
+};
+
+home();
+})();
+</script>
+</body>
+</html>
