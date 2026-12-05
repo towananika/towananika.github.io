@@ -3536,10 +3536,10 @@
     SCI: ['🔬', '科学', 'Science'], HIS: ['🏛️', '歴史学', 'History'], LIN: ['🔤', '言語学', 'Linguistics'], STA: ['📊', '統計学', 'Statistics'], PHI: ['🤔', '哲学', 'Philosophy'],
     LIT: ['📖', '文学', 'Literature'], BIO: ['🧬', '生物学', 'Biology'], SOC: ['👥', '社会学', 'Sociology'], ANT: ['🌏', '人類学', 'Anthropology'], ART: ['🎨', '芸術', 'Arts'],
     ENV: ['🌿', '環境学', 'Environment'], DAT: ['💻', 'データ', 'Data'], POL: ['⚖️', '政治学', 'Political Science'], AI: ['🤖', '人工知能', 'Artificial Intelligence'],
-    KOR: ['🇰🇷', '韓国学', 'Korean Studies'], JPN: ['🗾', '日本学', 'Japanese Studies'] };
+    KOR: ['🇰🇷', '韓国学', 'Korean Studies'], JPN: ['🗾', '日本学', 'Japanese Studies'], CHN: ['🏮', '中国語圏研究', 'Chinese Studies'] };
   const KST = [['入門', 'Intro'], ['基礎', 'Basic'], ['中級', 'Intermediate'], ['その先', 'Beyond']];
   const KAREA = [[['PSY', 'HUM'], 'mind', '🧠', '心と人間', 'Mind and people'], [['ECO', 'SOC', 'POL', 'ANT'], 'soc', '💰', '社会とお金', 'Society and money'],
-    [['SCI', 'BIO', 'ENV'], 'nat', '🔬', '自然と科学', 'Nature and science'], [['HIS', 'ART', 'LIT', 'KOR', 'JPN'], 'cul', '🏛️', '歴史と文化', 'History and culture'],
+    [['SCI', 'BIO', 'ENV'], 'nat', '🔬', '自然と科学', 'Nature and science'], [['HIS', 'ART', 'LIT', 'KOR', 'JPN', 'CHN'], 'cul', '🏛️', '歴史と文化', 'History and culture'],
     [['LA', 'LIN', 'PHI'], 'think', '🔤', 'ことばと考え方', 'Language and thinking'], [['STA', 'DAT', 'AI'], 'data', '📊', 'データとAI', 'Data and AI']];
   function ktreeHtml(d, L, ja) {
     const xs = sjInfo(d).filter(x => !x.sj.xl), enr = !!(S.reg && S.reg[d.id] && S.reg[d.id].term), mine = enr && S.lang === d.id;
@@ -3574,9 +3574,9 @@
   /* あなたに合いそうな学科・科目：ランダム勉強の4つの箱・適性ラボ・英語の技能・授業の最初の点から。手がかりの重みを足して％に（決めつけない目安） */
   const RMAP = { mind: [{ psy: 1, phi: .3 }, ['psy101', 'eco120']], science: [{ la: .7, ai: .5 }, ['sci101', 'bio110']], money: [{ la: 1 }, ['eco101', 'eco130']],
     arts: [{ la: .8, phi: .3 }, ['lit110', 'hum100']], talk: [{ psy: .6, en: .4 }, ['psy101', 'soc110']], friends: [{ psy: .7 }, ['psy101', 'soc110']],
-    love: [{ psy: .8 }, ['psy101', 'hum100']], family: [{ psy: .5, la: .4 }, ['soc110', 'ant110']], travel: [{ en: .7, la: .4, kor: .5, jps: .5 }, ['ant110', 'his101', 'kor101', 'jpn101']],
-    food: [{ la: .6, kor: .4, jps: .4 }, ['ant110', 'bio110', 'kor101', 'jpn101']], modern: [{ ai: .8, la: .3 }, ['ai101', 'eco130']], sports: [{ la: .5 }, ['bio110']], pets: [{ la: .4, psy: .3 }, ['bio110']] };
-  const PFX_D = { PSY: 'psy', PHI: 'phi', AI: 'ai', KOR: 'kor', JPN: 'jps' };
+    love: [{ psy: .8 }, ['psy101', 'hum100']], family: [{ psy: .5, la: .4 }, ['soc110', 'ant110']], travel: [{ en: .7, la: .4, kor: .5, jps: .5, chs: .5 }, ['ant110', 'his101', 'kor101', 'jpn101', 'chn101']],
+    food: [{ la: .6, kor: .4, jps: .4, chs: .4 }, ['ant110', 'bio110', 'kor101', 'jpn101', 'chn101']], modern: [{ ai: .8, la: .3 }, ['ai101', 'eco130']], sports: [{ la: .5 }, ['bio110']], pets: [{ la: .4, psy: .3 }, ['bio110']] };
+  const PFX_D = { PSY: 'psy', PHI: 'phi', AI: 'ai', KOR: 'kor', JPN: 'jps', CHN: 'chs' };
   function fitOf(ja) {
     const L = (a, b) => ja ? a : b, deps = ['en'].concat(CDEPTS).filter(id => PACKS[id] && isUni(PACKS[id]));
     const sc = {}, why = {}, cw = {}; deps.forEach(id => { sc[id] = 0; why[id] = []; });
