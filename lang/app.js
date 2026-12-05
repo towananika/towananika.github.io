@@ -1204,7 +1204,7 @@
       return `<button class="regc ${st ? 'on-' + st : ''} ${lk ? 'lk' : ''}" data-id="${esc(id)}" aria-pressed="${st ? 'true' : 'false'}">
         <span class="rbox" aria-hidden="true">${lk ? '🔒' : st ? '✓' : ''}</span>
         <span class="rs"><span class="code">${esc(x.code)}</span> <b>${esc(nm(x.sj))}</b>
-          <span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${x.sj.xl ? `<span class="tag">${t('Liberal Arts')}</span>` : catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}<span class="tag cefr">${esc(x.lv)}</span>${!langDept(p) && (x.sj.units || []).length && x.sj.units.every(u => (window.LA_JA || {})[u.id]) ? '<span class="tag">EN · 日本語</span>' : ''}${sjState(p, x.sj) === 'F' ? '<span class="tag f">F</span>' : ''}${st === 'au' ? `<span class="tag">${t('単位外')}</span>` : ''}</span></span>
+          <span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${x.sj.xl ? `<span class="tag">${t('Liberal Arts')}</span>` : catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}<span class="tag cefr">${esc(x.lv)}</span>${!langDept(p) && (x.sj.units || []).length && x.sj.units.every(u => (window.LA_JA || {})[u.id]) ? '<span class="tag">EN · 日本語</span>' : ''}${sjState(p, x.sj) === 'F' ? '<span class="tag f">F</span>' : ''}${st === 'au' ? `<span class="tag">${t('単位外')}</span>` : ''}</span>${nm(x.sj, 'desc') ? `<span class="rdesc">${esc(nm(x.sj, 'desc'))}</span>` : ''}</span>
         <span class="cr">${t('{0} 単位', x.sj.credits)}</span></button>`;
     };
     const planHtml = () => {
@@ -1688,6 +1688,7 @@
         <div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">${t('シラバス')}</b></div>
         <p class="small"><span class="code">${esc(x.code)}</span> · ${t('{0} 単位', sj.credits)} · ${t(CATS[sj.cat])} · ${t('英語のレベル')} ${esc(x.lv)}${sj.tlv ? ' · ' + t('目標 {0}', esc(sj.tlv)) : ''}</p>
         <h1 class="syt">${esc(nm(sj))}</h1>
+        ${nm(sj, 'desc') ? `<p class="sydesc">${esc(nm(sj, 'desc'))}</p>` : ''}
         <h2 class="group">${t('この科目でできるようになること')}</h2>
         <ul class="syl-l">${(sj.goals || us.map(u => [nm(u)])).map(([gl]) => `<li>${esc(gTxt(gl))}</li>`).join('')}</ul>
         <h2 class="group">${t('評価の方法')}</h2>

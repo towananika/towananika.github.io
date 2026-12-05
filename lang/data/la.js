@@ -20,7 +20,7 @@
   levels: [
     { id: 'S1', title: '1年 秋学期', titleT: 'Freshman · Fall', cefr: 'B1', subjects: [
       // 基礎の1科目（2026-12-04 ひびき「人間学や教養学など」「基礎の1科目を優先して」）：人間を、からだ・心・社会・意味の4つの目で見て、最後につなげる。教養学科の入口
-      { id: 'hum100', code: 'HUM 100', title: '人間とは何か：教養への入口', titleT: 'Being Human: An Introduction to the Liberal Arts', credits: 3, cat: 'req', core: true,
+      { id: 'hum100', code: 'HUM 100', title: '人間学入門', titleT: 'Introduction to Human Studies', desc: 'からだ・心・社会・意味の4つの目で「人間とは何か」を見る、教養学科の入口。バットとボールの値段のなぞから始まります。', descT: 'What is a human being? Look through four lenses: body, mind, society and meaning. The door into the liberal arts, starting with a famous bat-and-ball puzzle.', credits: 3, cat: 'req', core: true,
         goals: [['Explain why liberal arts study many fields', ['lhm1'], ['c']], ['Describe humans as living animals', ['lhm2'], ['c']], ['Explain fast and slow thinking', ['lhm3'], ['c']], ['Explain why humans need each other', ['lhm4'], ['c']], ['Compare ideas of a good life', ['lhm5'], ['c']], ['Look at one question through many fields', ['lhm6'], ['c']]], units: [
         { id: 'lhm1', title: 'なぜ広く学ぶのか', titleT: 'Why study broadly?', icon: '🧭', kind: 'read',
           text: 'The words "liberal arts" come from Latin and mean the skills of a free person. In ancient times, these were the subjects a citizen needed to think, speak, and take part in public life. Today the idea is similar. A liberal arts education does not train you for one job. It trains you to learn anything, to judge evidence, and to understand people who are different from you. Many of the hardest problems, from climate change to loneliness, do not belong to one field. A doctor who understands economics, or an engineer who understands psychology, often sees what specialists miss. People sometimes describe the goal as a T shape: deep knowledge in one area, and a wide base that connects to many others.',
@@ -77,7 +77,7 @@
             { q: 'Why does the historian’s point matter?', a: 'Electric light changed sleep very recently for the human body.', bad: ['People slept less in the past.', 'History explains brain waste.', 'Light helps memory.'], star: 2 }
           ] }
       ] },
-      { id: 'la101', code: 'LA 101', title: '考える力', titleT: 'Thinking Clearly', credits: 3, cat: 'req', core: true,
+      { id: 'la101', code: 'LA 101', title: '批判的思考', titleT: 'Critical Thinking', desc: '主張と根拠、よくある議論のまちがい、「一緒に起きる」と「原因」の違い。だまされない頭を作る。', descT: 'Claims and evidence, common thinking traps, and why “together” is not “because”.', credits: 3, cat: 'req', core: true,
         goals: [['Tell a claim from the evidence for it', ['lct1'], ['c']], ['Spot common mistakes in arguments', ['lct2'], ['c']], ['Explain why "together" does not mean "because"', ['lct3'], ['c']]], units: [
         { id: 'lct1', title: '主張と根拠', titleT: 'Claims and evidence', icon: '🔎', kind: 'read',
           text: 'Every day we hear claims: "This diet works." "Prices will fall next year." A claim is something a person says is true. Thinking clearly starts with one simple question: what is the evidence? Evidence is the information that supports a claim, such as data, a study, or something we can check for ourselves. Not all evidence is equal. One friend’s story is weak evidence; a careful study of thousands of people is much stronger. We should also ask who is making the claim and what they gain if we believe it. A company that sells a diet has a reason to say it works. None of this means we should doubt everything. It means we should believe things as strongly as the evidence allows, and change our minds when better evidence appears.',
@@ -107,7 +107,7 @@
             { q: 'How do experiments help find real causes?', a: 'They change one thing for one group chosen by chance and compare.', bad: ['They ask people what they think.', 'They read many headlines.', 'They only use one person.'], star: 3 }
           ] }
       ] },
-      { id: 'la105', code: 'LA 105', title: '考えるための文章', titleT: 'Writing to Think', credits: 3, cat: 'req', core: true,
+      { id: 'la105', code: 'LA 105', title: '学術的文章作法', titleT: 'Academic Writing', desc: '言いたいことを1つに、段落を組み立て、書き直す。書くことで考えをはっきりさせる。', descT: 'One clear main point, a well-built paragraph, and the power of revising: writing to think.', credits: 3, cat: 'req', core: true,
         goals: [['Write one clear main point', ['lwr1'], ['c']], ['Build a paragraph that supports it', ['lwr2'], ['c']], ['Revise your own writing', ['lwr3'], ['c']]], units: [
         { id: 'lwr1', title: '言いたいことを1つに', titleT: 'One clear main point', icon: '🎯', kind: 'read',
           text: 'Good writing begins before you write. Ask yourself: if the reader remembers only one sentence, what should it be? That sentence is your main point, often called a thesis. A strong thesis makes a claim that someone could disagree with. "Social media exists" is not a thesis; everyone agrees. "Schools should teach students how social media apps are designed to hold attention" is a thesis, because it takes a position. Put it early, usually at the end of the first paragraph, so the reader knows where you are going. Many writers find that they discover their real point while writing a first draft. That is normal. Writing is a way of thinking, not only a way of reporting what you already think.',
@@ -167,7 +167,7 @@
             { q: 'What does the text suggest when motivation is low?', a: 'Ask which of the three needs is missing.', bad: ['Give up the activity.', 'Add more punishment.', 'Only think about money.'], star: 2 }
           ] }
       ] },
-      { id: 'eco101', code: 'ECO 101', title: '身近な経済学', titleT: 'Economics in Everyday Life', credits: 3, cat: 'req',
+      { id: 'eco101', code: 'ECO 101', title: '経済学入門', titleT: 'Introduction to Economics', desc: '希少性と機会費用、需要と供給、インセンティブ。毎日の選択から経済を考える。', descT: 'Scarcity, opportunity cost, supply and demand, and incentives: economics in the choices you make every day.', credits: 3, cat: 'req',
         goals: [['Explain scarcity and opportunity cost', ['lec1'], ['c']], ['Explain how supply and demand set prices', ['lec2'], ['c']], ['Explain how incentives change behavior', ['lec3'], ['c']]], units: [
         { id: 'lec1', title: '希少性と機会費用', titleT: 'Scarcity and opportunity cost', icon: '⏳', kind: 'read',
           text: 'Economics begins with a simple fact: we cannot have everything. Time, money, and resources are limited, but our wants are not. Economists call this scarcity. Because of scarcity, every choice has a cost, and the real cost is not only the money you pay. It is the best thing you gave up. If you spend Saturday studying, the opportunity cost might be a day at the beach, or the money you could have earned at work. This idea helps explain many decisions. A student who leaves a good job to go to school pays not only tuition but also the salary they no longer receive. Thinking about opportunity cost does not tell you what to choose. It helps you see the full price of each option before you decide.',
@@ -197,7 +197,7 @@
             { q: 'How does a tax on sugary drinks work as an incentive?', a: 'It raises the cost, so people buy fewer.', bad: ['It makes drinks taste better.', 'It gives drinks away free.', 'It hides the price.'], star: 2 }
           ] }
       ] },
-      { id: 'sci101', code: 'SCI 101', title: '科学のしくみ', titleT: 'How Science Works', credits: 3, cat: 'gen', area: 'science',
+      { id: 'sci101', code: 'SCI 101', title: '科学方法論入門', titleT: 'Introduction to Scientific Method', desc: '仮説をためし、確かめ合い、不確かさと付き合う。科学がどうやって正しさに近づくのか。', descT: 'Testing ideas, checking each other, and living with uncertainty: how science gets closer to the truth.', credits: 3, cat: 'gen', area: 'science',
         goals: [['Describe the steps of a scientific test', ['lsc1'], ['c']], ['Explain why results are checked by others', ['lsc2'], ['c']], ['Explain uncertainty in science', ['lsc3'], ['c']]], units: [
         { id: 'lsc1', title: '仮説をためす', titleT: 'Testing an idea', icon: '🧪', kind: 'read',
           text: 'Science is less a list of facts than a way of finding things out. It often starts with a question: why do some plants grow faster than others? A scientist then offers a hypothesis, a possible answer that can be tested, such as "plants grow faster with more light." Next comes a fair test. Two groups of plants get the same water, soil, and temperature; only the light is different. This one changed factor is called the variable. If the plants with more light grow faster, the hypothesis is supported. If not, it is rejected, and that is also useful. A good hypothesis must be able to fail. "Plants grow faster when they feel happy" is hard to test, because we cannot measure a plant’s happiness.',
@@ -227,7 +227,7 @@
             { q: 'Why is knowing a medicine helps two in three people valuable?', a: 'It is useful even if we cannot say who will be helped.', bad: ['It proves the medicine always works.', 'It shows science is ignorant.', 'It means one in three gets worse.'], star: 2 }
           ] }
       ] },
-      { id: 'his101', code: 'HIS 101', title: 'ビッグヒストリー', titleT: 'Big History: From Stars to Cities', credits: 3, cat: 'gen', area: 'culture',
+      { id: 'his101', code: 'HIS 101', title: 'ビッグヒストリー入門', titleT: 'Introduction to Big History', desc: '星の中で生まれた元素から、人間らしさ、農業と最初の都市まで。138億年をひとつの物語に。', descT: 'From atoms made in the stars to the first farms and cities: 13.8 billion years as one story.', credits: 3, cat: 'gen', area: 'culture',
         goals: [['Describe how stars made the elements', ['lhi1'], ['c']], ['Explain what made humans different', ['lhi2'], ['c']], ['Explain how farming changed human life', ['lhi3'], ['c']]], units: [
         { id: 'lhi1', title: '星から生まれた', titleT: 'Made in the stars', icon: '✨', kind: 'read',
           text: 'Big History tells the story of everything, from the beginning of the universe to today. About 13.8 billion years ago, the universe began in an event scientists call the Big Bang. At first there were only the simplest elements, mostly hydrogen and helium. Then gravity pulled gas together into stars. Inside stars, heat and pressure joined small atoms into larger ones, creating elements such as carbon and oxygen. When large stars died in huge explosions, they threw these elements into space. Much later, some of this material formed our Sun, the Earth, and eventually living things. The carbon in your body and the oxygen you breathe were made inside stars that died long before the Earth existed. In a real sense, we are made of star dust.',
@@ -258,7 +258,7 @@
           ] }
       ] },
       // 言語学と声（2026-12-04 ひびき「言語学、呼吸法とか」「おなじ発音なのに何となく違うことについてとか」）：言葉のしくみ → 同じ音が違って聞こえる理由（息・長さ・強さ・リズム）→ つながる音と抑揚 → 息と声。短い版（4講）
-      { id: 'lin110', code: 'LIN 110', title: '言葉と声：言語学への入口', titleT: 'Language and Voice: An Introduction to Linguistics', credits: 3, cat: 'maj',
+      { id: 'lin110', code: 'LIN 110', title: '言語学入門', titleT: 'Introduction to Linguistics', desc: '言葉を科学する。同じ音なのに違って聞こえる理由、つながる音、息が声をつくるしくみ。', descT: 'The science of language: why the same sound can feel different, how sounds link, and how breath makes the voice.', credits: 3, cat: 'maj',
         goals: [['Explain what linguistics studies', ['lln1'], ['c']], ['Explain why the "same" sound can sound different', ['lln2'], ['c']], ['Explain linking, weak forms and intonation', ['lln3'], ['c']], ['Use breath to speak clearly and calmly', ['lln4'], ['c']]], units: [
         { id: 'lln1', title: '言葉を科学する', titleT: 'What linguists study', icon: '🗣️', kind: 'read',
           text: 'Linguistics is the scientific study of language. A linguist does not ask whether a sentence is "good" or "bad." Instead, a linguist asks how people actually speak and why. Linguists look at language in layers. Phonetics studies the sounds we make with our mouth, throat and breath. Phonology studies how each language organizes those sounds into a system. Grammar, or syntax, studies how words are put together into sentences. Semantics studies meaning, and pragmatics studies how meaning changes with the situation: "It is cold in here" can be a fact or a polite request to close the window. Every human language, spoken or signed, has all of these layers. No language is more primitive than another. Children learn any of them easily, which suggests the human brain is ready for language from birth.',
@@ -348,46 +348,46 @@
       ] }
     ] },
     { id: 'S2', title: '1年 春学期', titleT: 'Freshman · Spring', cefr: 'B1', subjects: [
-      { id: 'sta110', code: 'STA 110', title: 'みんなの統計', titleT: 'Statistics for Everyone', credits: 3, cat: 'req', soon: true, units: [] },
-      { id: 'phi110', code: 'PHI 110', title: '哲学：大きな問い', titleT: 'Philosophy: Big Questions', credits: 3, cat: 'req', soon: true, units: [] },
-      { id: 'lit110', code: 'LIT 110', title: '世界の物語', titleT: 'World Stories', credits: 3, cat: 'maj', soon: true, units: [] },
-      { id: 'bio110', code: 'BIO 110', title: 'からだの生物学', titleT: 'Biology of the Human Body', credits: 3, cat: 'gen', area: 'science', soon: true, units: [] },
+      { id: 'sta110', code: 'STA 110', title: '統計学入門', titleT: 'Introduction to Statistics', credits: 3, cat: 'req', soon: true, units: [] },
+      { id: 'phi110', code: 'PHI 110', title: '哲学入門', titleT: 'Introduction to Philosophy', credits: 3, cat: 'req', soon: true, units: [] },
+      { id: 'lit110', code: 'LIT 110', title: '世界文学入門', titleT: 'Introduction to World Literature', desc: '世界の物語を読み、人がなぜ物語を必要とするのかを考える。', descT: 'Read stories from around the world and ask why people need stories.', credits: 3, cat: 'maj', soon: true, units: [] },
+      { id: 'bio110', code: 'BIO 110', title: '人体生物学', titleT: 'Human Biology', credits: 3, cat: 'gen', area: 'science', soon: true, units: [] },
       { id: 'soc110', code: 'SOC 110', title: '社会学入門', titleT: 'Introduction to Sociology', credits: 3, cat: 'maj', soon: true, units: [] },
-      { id: 'ant110', code: 'ANT 110', title: '文化人類学', titleT: 'Cultural Anthropology: Ways of Being Human', credits: 3, cat: 'maj', soon: true, units: [] }
+      { id: 'ant110', code: 'ANT 110', title: '文化人類学入門', titleT: 'Introduction to Cultural Anthropology', desc: '人間の暮らし方はなぜこんなに違うのか。', descT: 'Why do people live in such different ways?', credits: 3, cat: 'maj', soon: true, units: [] }
     ] },
     { id: 'S3', title: '2年 秋学期', titleT: 'Sophomore · Fall', cefr: 'B2', subjects: [
-      { id: 'eth201', code: 'PHI 201', title: '倫理学', titleT: 'Ethics: How Should We Live?', credits: 3, cat: 'req', soon: true, units: [] },
+      { id: 'eth201', code: 'PHI 201', title: '倫理学', titleT: 'Ethics', desc: 'どう生きるべきか。', descT: 'How should we live?', credits: 3, cat: 'req', soon: true, units: [] },
       { id: 'psy201', code: 'PSY 201', title: '社会心理学', titleT: 'Social Psychology', credits: 3, cat: 'req', soon: true, units: [] },
-      { id: 'eco201', code: 'ECO 201', title: '世界とお金', titleT: 'Money, Markets and the World', credits: 3, cat: 'req', soon: true, units: [] },
-      { id: 'his201', code: 'HIS 201', title: '近代の世界史', titleT: 'The Modern World', credits: 3, cat: 'maj', soon: true, units: [] },
-      { id: 'art201', code: 'ART 201', title: '芸術の見方', titleT: 'How to Look at Art', credits: 3, cat: 'gen', area: 'arts', soon: true, units: [] },
+      { id: 'eco201', code: 'ECO 201', title: '国際経済学', titleT: 'International Economics', desc: 'お金と市場と世界のつながり。', descT: 'Money, markets and the world.', credits: 3, cat: 'req', soon: true, units: [] },
+      { id: 'his201', code: 'HIS 201', title: '近代世界史', titleT: 'Modern World History', credits: 3, cat: 'maj', soon: true, units: [] },
+      { id: 'art201', code: 'ART 201', title: '美術史入門', titleT: 'Introduction to Art History', desc: '芸術の見方を学ぶ。', descT: 'How to look at art.', credits: 3, cat: 'gen', area: 'arts', soon: true, units: [] },
       { id: 'env201', code: 'ENV 201', title: '環境の科学', titleT: 'Environmental Science', credits: 3, cat: 'maj', soon: true, units: [] },
-      { id: 'hum230', code: 'HUM 230', title: '幸せとウェルビーイング', titleT: 'Happiness and Well-Being', credits: 3, cat: 'gen', area: 'society', soon: true, units: [] }
+      { id: 'hum230', code: 'HUM 230', title: '幸福の心理学', titleT: 'Psychology of Well-Being', desc: '幸せとは何か、どうすれば続くのか。', descT: 'What is happiness, and what makes it last?', credits: 3, cat: 'gen', area: 'society', soon: true, units: [] }
     ] },
     { id: 'S4', title: '2年 春学期', titleT: 'Sophomore · Spring', cefr: 'B2', subjects: [
-      { id: 'dat210', code: 'DAT 210', title: 'データと社会', titleT: 'Data and Society', credits: 3, cat: 'req', soon: true, units: [] },
-      { id: 'pol210', code: 'POL 210', title: '政治のしくみ', titleT: 'How Politics Works', credits: 3, cat: 'req', soon: true, units: [] },
-      { id: 'cog210', code: 'PSY 210', title: '学びと脳', titleT: 'Learning and the Brain', credits: 3, cat: 'maj', soon: true, units: [] },
-      { id: 'phy210', code: 'SCI 210', title: '身近な物理', titleT: 'Physics of Everyday Things', credits: 3, cat: 'gen', area: 'science', soon: true, units: [] },
-      { id: 'rel210', code: 'HUM 210', title: '世界の宗教', titleT: 'World Religions', credits: 3, cat: 'maj', soon: true, units: [] },
-      { id: 'mus210', code: 'ART 210', title: '音楽を聴く', titleT: 'Listening to Music', credits: 3, cat: 'gen', area: 'arts', soon: true, units: [] },
-      { id: 'hum220', code: 'HUM 220', title: '人の一生と発達', titleT: 'Human Development Across Life', credits: 3, cat: 'maj', soon: true, units: [] }
+      { id: 'dat210', code: 'DAT 210', title: 'データサイエンス入門', titleT: 'Introduction to Data Science', desc: 'データは社会をどう変えるのか。', descT: 'How data shapes society.', credits: 3, cat: 'req', soon: true, units: [] },
+      { id: 'pol210', code: 'POL 210', title: '政治学入門', titleT: 'Introduction to Political Science', desc: '政治のしくみ。', descT: 'How politics works.', credits: 3, cat: 'req', soon: true, units: [] },
+      { id: 'cog210', code: 'PSY 210', title: '認知心理学', titleT: 'Cognitive Psychology', desc: '学びと脳のしくみ。', descT: 'How the brain learns.', credits: 3, cat: 'maj', soon: true, units: [] },
+      { id: 'phy210', code: 'SCI 210', title: '物理学入門', titleT: 'Introduction to Physics', desc: '身近なものの物理。', descT: 'The physics of everyday things.', credits: 3, cat: 'gen', area: 'science', soon: true, units: [] },
+      { id: 'rel210', code: 'HUM 210', title: '宗教学入門', titleT: 'Introduction to Religious Studies', desc: '世界の宗教。', descT: 'World religions.', credits: 3, cat: 'maj', soon: true, units: [] },
+      { id: 'mus210', code: 'ART 210', title: '音楽学入門', titleT: 'Introduction to Musicology', desc: '音楽を聴く力。', descT: 'Learning to listen to music.', credits: 3, cat: 'gen', area: 'arts', soon: true, units: [] },
+      { id: 'hum220', code: 'HUM 220', title: '発達心理学', titleT: 'Developmental Psychology', desc: '人の一生と発達。', descT: 'Human development across life.', credits: 3, cat: 'maj', soon: true, units: [] }
     ] },
     { id: 'S5', title: '3年 秋学期', titleT: 'Junior · Fall', cefr: 'C1', subjects: [
-      { id: 'la301', code: 'LA 301', title: 'ゼミ：問いを立てる', titleT: 'Seminar: Asking Good Questions', credits: 3, cat: 'req', core: true, soon: true, units: [] },
-      { id: 'rm301', code: 'LA 302', title: '調べ方', titleT: 'Research Methods', credits: 3, cat: 'req', soon: true, units: [] },
+      { id: 'la301', code: 'LA 301', title: '研究ゼミ I', titleT: 'Research Seminar I', desc: '問いを立てる。', descT: 'Asking good questions.', credits: 3, cat: 'req', core: true, soon: true, units: [] },
+      { id: 'rm301', code: 'LA 302', title: '研究方法論', titleT: 'Research Methods', credits: 3, cat: 'req', soon: true, units: [] },
       { id: 'beh301', code: 'ECO 301', title: '行動経済学', titleT: 'Behavioral Economics', credits: 3, cat: 'maj', soon: true, units: [] },
-      { id: 'his301', code: 'HIS 301', title: '東アジアと世界', titleT: 'East Asia and the World', credits: 3, cat: 'maj', soon: true, units: [] }
+      { id: 'his301', code: 'HIS 301', title: '東アジア史', titleT: 'East Asian History', desc: '東アジアと世界。', descT: 'East Asia and the world.', credits: 3, cat: 'maj', soon: true, units: [] }
     ] },
     { id: 'S6', title: '3年 春学期', titleT: 'Junior · Spring', cefr: 'C1', subjects: [
       { id: 'jp350', code: 'LA 350', title: 'ジュニア論文', titleT: 'Junior Paper', credits: 3, cat: 'req', soon: true, units: [] },
-      { id: 'dec350', code: 'PSY 350', title: '判断と意思決定', titleT: 'Judgment and Decision Making', credits: 3, cat: 'maj', soon: true, units: [] },
+      { id: 'dec350', code: 'PSY 350', title: '意思決定論', titleT: 'Judgment and Decision Making', credits: 3, cat: 'maj', soon: true, units: [] },
       { id: 'phi350', code: 'PHI 350', title: '心の哲学', titleT: 'Philosophy of Mind', credits: 3, cat: 'maj', soon: true, units: [] },
-      { id: 'hum350', code: 'HUM 350', title: '人間学ゼミ：生きる意味', titleT: 'Human Studies Seminar: Meaning and Mortality', credits: 3, cat: 'maj', soon: true, units: [] }
+      { id: 'hum350', code: 'HUM 350', title: '人間学ゼミ', titleT: 'Seminar in Human Studies', desc: '生きる意味と死。', descT: 'Meaning and mortality.', credits: 3, cat: 'maj', soon: true, units: [] }
     ] },
     { id: 'S7', title: '4年 秋学期', titleT: 'Senior · Fall', cefr: 'C1', subjects: [
-      { id: 'cap401', code: 'LA 410', title: '分野をつなぐ', titleT: 'Connecting the Fields', credits: 3, cat: 'req', soon: true, units: [] },
-      { id: 'ai401', code: 'LA 420', title: 'AI と社会', titleT: 'AI and Society', credits: 3, cat: 'maj', soon: true, units: [] }
+      { id: 'cap401', code: 'LA 410', title: '学際研究', titleT: 'Interdisciplinary Studies', desc: '分野をつなぐ。', descT: 'Connecting the fields.', credits: 3, cat: 'req', soon: true, units: [] },
+      { id: 'ai401', code: 'LA 420', title: '人工知能と社会', titleT: 'Artificial Intelligence and Society', credits: 3, cat: 'maj', soon: true, units: [] }
     ] },
     { id: 'S8', title: '4年 春学期', titleT: 'Senior · Spring', cefr: 'C1', subjects: [
       { id: 'la401', code: 'LA 490', title: '卒業研究', titleT: 'Senior Thesis', credits: 6, cat: 'req', core: true, soon: true, units: [] }

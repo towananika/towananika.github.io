@@ -28,6 +28,7 @@ const terms = P.levels.map((l, i) => {
       return {
         id: sj.id, code: sj.code || ((sj.cat === 'gen' ? 'GEN ' : 'ENG ') + (b + seen[b]) + (sj.hard ? 'H' : '')),
         title: sj.titleT || sj.title, credits: sj.credits, category: (CAT[sj.cat] || sj.cat) + (sj.variety ? ' (variety)' : ''), area: sj.area ? (AREA[sj.area] || sj.area) : null,
+        description: sj.descT || null,
         level: lv, status: ready ? 'open' : 'coming soon',
         outcomes: ready ? (sj.goals || units.map(u => [u.titleT || u.title])).map(x => x[0]) : [],
         lessons: units.map(u => u.titleT || u.title),
@@ -55,6 +56,7 @@ const deg = degrees.map(d => `<tr><th>${esc(d.title)}</th><td>${d.totalCredits} 
 const course = c => `
     <details class="course" id="${esc(c.id)}">
       <summary><span class="code">${esc(c.code)}</span> <b>${esc(c.title)}</b> <span class="meta">${c.credits} cr · ${esc(c.category)}${c.area ? ' · ' + esc(c.area) : ''} · ${esc(c.level)}${c.status === 'open' ? '' : ' · <em>coming soon</em>'}</span></summary>
+      ${c.description ? `<p>${esc(c.description)}</p>` : ''}
       ${c.outcomes.length ? `<p class="h">You will be able to</p><ul>${c.outcomes.map(o => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}
       ${c.lessons.length ? `<p class="h">Lessons</p><ol>${c.lessons.map(o => `<li>${esc(o)}</li>`).join('')}</ol>` : ''}
       ${c.grading ? `<p class="h">Grading</p><p>Weekly quizzes ${c.grading.weeklyQuizzes}%${c.grading.finalExam ? ` · Final exam ${c.grading.finalExam}%` : ''} · Pass at 80 (B-)</p>` : ''}
