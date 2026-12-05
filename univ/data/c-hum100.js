@@ -30,7 +30,7 @@
     // ---- 2. 心：速い考え・記憶・機械の中の心 ----
     U('lhx4', 'バットとボールの問題', 'The bat and the ball', '⚾', 'A bat and a ball cost $1.10. The bat costs $1 more than the ball. How much is the ball?',
       'Try this before you read on. A bat and a ball cost $1.10 together. The bat costs $1.00 more than the ball. How much is the ball? Most people quickly think 10 cents. But then the bat would cost $1.10, and the total would be $1.20. The right answer is 5 cents. In the early 2000s, psychologist Shane Frederick gave this question to thousands of students. At top universities such as Harvard, MIT and Princeton, more than half gave the quick, wrong answer. Psychologist Daniel Kahneman used it to explain two kinds of thinking. System 1 is fast and automatic; it is great for faces and danger, but it jumps to easy answers. System 2 is slow and careful, but lazy; it only works when we push it. Online, headlines and ads are built for System 1. When something feels obviously true, that is the moment to check.',
-      [['What is the right price of the ball?', '5 cents', ['10 cents', '$1.00', '1 cent']],
+      [['Why do so many people answer “10 cents” to the bat-and-ball puzzle?', 'System 1 jumps to an easy answer, and System 2 does not check it.', ['Most people cannot add small numbers.', 'The puzzle has two right answers.', 'People answer slowly and carefully.']],
        ['What is System 2 like?', 'Slow and careful, but lazy', ['Fast and automatic', 'Always switched on', 'Only for recognizing faces']],
        ['A headline says, "This one food melts fat overnight!" and it feels true. What should you do?', 'Slow down and check it with System 2.', ['Share it quickly before others do.', 'Trust it because it feels true.', 'Believe it if it has many likes.']]]),
     U('lhx5', '記憶をなくした男と、検索の時代', 'The man without new memories, and the age of search', '🧩', 'If you can look anything up, what does your brain still remember?',
@@ -115,7 +115,7 @@
         ['ソラは1日3000歩で、1万歩なんて無理だと感じています。研究からいえることは？', '数千歩ふやすだけでも、大きな効果がある。', ['1万歩より少ない歩きは意味がない。', '数えるのをやめて、もっと座っていればいい。', '走ることだけが運動になる。']]] },
     lhx4: { h: 'バットとボールで1ドル10セント。バットはボールより1ドル高い。ボールはいくら？',
       x: '読み進める前に、ためしてください。バットとボールは合わせて1ドル10セントです。バットはボールより1ドル高いです。ボールはいくらでしょう？ ほとんどの人は、すぐに「10セント」と思います。でもそれだと、バットは1ドル10セントになり、合計は1ドル20セントになってしまいます。正しい答えは5セントです。2000年代のはじめ、心理学者シェーン・フレデリックは、この問題を何千人もの学生に出しました。ハーバード、MIT、プリンストンのような一流大学でも、半分以上が、すぐに浮かぶまちがった答えを書きました。心理学者ダニエル・カーネマンは、これを使って2つの考え方を説明しました。システム1は速くて自動的です。顔や危険にはすばらしいのですが、かんたんな答えに飛びつきます。システム2は遅くてていねいですが、なまけものです。押してあげないと動きません。ネットの見出しや広告は、システム1に向けて作られています。「どう見ても本当だ」と感じたときこそ、確かめるときです。',
-      q: [['ボールの正しい値段は？', '5セント', ['10セント', '1ドル', '1セント']],
+      q: [['バットとボールの問題で、多くの人が「10セント」と答えてしまうのはなぜ？', 'システム1がかんたんな答えに飛びつき、システム2が確かめないから。', ['ほとんどの人は小さな数の足し算ができないから。', '正しい答えが2つあるから。', 'みんなゆっくりていねいに答えるから。']],
         ['システム2はどんな考え方？', '遅くてていねいだが、なまけもの', ['速くて自動的', 'いつも動いている', '顔を見分けるためだけのもの']],
         ['見出しに「この食べ物ひとつで、ひと晩で脂肪が消える！」とあり、本当だと感じました。どうする？', 'ゆっくり考えて、システム2で確かめる。', ['人より先にすぐシェアする。', '本当だと感じるので信じる。', '「いいね」が多ければ信じる。']]] },
     lhx5: { h: 'なんでも検索できるなら、脳はまだ何を覚えているのか？',

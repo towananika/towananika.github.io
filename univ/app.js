@@ -582,9 +582,12 @@
   const leftNew = (pid, u) => u.kind === 'read' || u.kind === 'story' || !PACKS[pid] || !(S.nw || {})[pid + '|' + u.id] ? 0 : itemsOf(PACKS[pid]).filter(it => it.unit === u.id && isNewIt(it)).length;
   const passed = (pid, u) => (S.units[pid + '|' + u.id] || 0) >= 2 && !leftNew(pid, u);
   function subjectOf(p, u) { for (const l of curriculum(p)) for (const sj of l.subjects) if ((sj.units || []).includes(u)) return sj; return null; }
+  /* 科目の講は、はじめから全部開いている（2026-12-05 ひびき「14講までオープンにして」）。前は1つ前の講をやると次が開いた。
+     80点は「その講に合格」の印（期末を受けるには全部の講に合格）。おすすめの「次の講」は、いまも順番どおり */
   function unitOpen(u) {
-    const sj = subjectOf(pack(), u), list = sj ? sj.units : [u], i = list.indexOf(u);
-    return i <= 0 || (S.units[S.lang + '|' + list[i - 1].id] || 0) > 0;
+    if (subjectOf(pack(), u)) return true;
+    const list = [u], i = list.indexOf(u);
+    return i <= 0;
   }
   // 期末試験（2026-12-02 ひびき「テストはその科目ごとに必要な知識・内容を問う」）：科目の学習目標 goals [[目標, 島[], 問いの種類?]] ごとに、その島から出題。
   // goals がある科目は、島をすべて合格したあと期末試験 80% 以上で単位になる
@@ -608,7 +611,7 @@
     if (sj.grading) return sj.grading;
     if (!sj.goals) return { quiz: 100, final: 0 };
     // 科目の形はひとつ（2026-12-04 ひびき「一つの科目は3単位、15講を基本」「それにしよ」）：14講（毎回小テスト）＋ 第15週の期末。中間なし。
-    // 合格のきまり（2026-12-05 ひびき「そうしよ」）：毎回の小テストは 80% で次の講へ進む目安。何回でもやり直せて、点は成績に入らない。
+    // 合格のきまり（2026-12-05 ひびき「そうしよ」）：毎回の小テストは 80% でその講に合格（講は全部はじめから開いている。2026-12-05「14講までオープンにして」）。何回でもやり直せて、点は成績に入らない。
     // 成績は期末試験だけ：80 で単位、再試験は学期中に1回（最高 B-）で成績の信用を守る（前は 小テスト 40% ＋ 期末 60%。もう取った成績は S.done の点のまま）
     return { quiz: 0, final: 100 };
   }
@@ -1934,8 +1937,8 @@
         <ul class="syl-l">${(sj.goals || us.map(u => [nm(u)])).map(([gl]) => `<li>${esc(gTxt(gl))}</li>`).join('')}</ul>
         ${sj.goals ? `<p class="small">${t('単位は、かけた時間ではなく、学習目標を身につけたかで決まります。講の小テストと期末試験が、目標ごとに確かめます。時間は目安で、人によってちがいます。')}</p>` : ''}
         <h2 class="group">${t('評価の方法')}</h2>
-        <table class="tr">${row(t('毎週の課の小テスト'), g.quiz ? g.quiz + '% · ' + t('各課の最初の1回の点') : t('成績に入りません · 80% で次の講へ。何回でもやり直せます'))}${sj.goals ? row(t('期末試験'), g.final + '% · ' + t('目標ごとに出題。学期中に再試験1回（最高 B-）')) : ''}${row(t('合格の基準'), t('80 以上で単位（B-）。A 93・A- 90・B+ 87・B 83'))}</table>
-        <p class="small">${sj.goals ? (!g.quiz ? t('小テストは練習です。まちがえても大丈夫。何回でもやり直して、80% で次の講へ進みます。成績を信頼できるものにするため、成績は期末試験で決めます。') : g.final > g.quiz ? t('成績を信頼できるものにするため、どの科目も期末を重くしています。') : g.quiz > g.final ? t('この科目は経験を積む科目なので、毎週の課を重くしています。') : t('毎週の課と期末を同じ重さで見ます。')) : t('期末試験はありません。課の小テストだけで評価します。')}</p>
+        <table class="tr">${row(t('毎週の課の小テスト'), g.quiz ? g.quiz + '% · ' + t('各課の最初の1回の点') : t('成績に入りません · 80% でその講に合格。何回でもやり直せます'))}${sj.goals ? row(t('期末試験'), g.final + '% · ' + t('目標ごとに出題。学期中に再試験1回（最高 B-）')) : ''}${row(t('合格の基準'), t('80 以上で単位（B-）。A 93・A- 90・B+ 87・B 83'))}</table>
+        <p class="small">${sj.goals ? (!g.quiz ? t('小テストは練習です。まちがえても大丈夫。何回でもやり直して、80% でその講に合格です。講は第1〜14講まで、どれからでも受けられます。成績を信頼できるものにするため、成績は期末試験で決めます。') : g.final > g.quiz ? t('成績を信頼できるものにするため、どの科目も期末を重くしています。') : g.quiz > g.final ? t('この科目は経験を積む科目なので、毎週の課を重くしています。') : t('毎週の課と期末を同じ重さで見ます。')) : t('期末試験はありません。課の小テストだけで評価します。')}</p>
         <h2 class="group">${t('15週の流れ')}</h2>
         <p class="small">${t('第1〜14週：毎週1講と小テスト。第15週：期末試験。中間試験はありません。')} ${sj.goals ? t('講の半分を終えたら、成績に入らない練習テストと準備チェックで期末にそなえます。') + ' ' : ''}${us.length < LECTURES ? t('いま開いている講：{0} / {1}（学期の中で足していきます）', us.length, LECTURES) : ''}</p>
         <h2 class="group">${t('出席')}</h2>
@@ -2742,7 +2745,7 @@
           ${(() => { const a = (r.att || {})[k] || (+k === r.term && !r.closed[k] ? attendance(p, +k) : null); return a ? `<p class="small">${t('出席 {0}%（{1}週・やむを得ない欠席 {2}週を除く）', a.pct, a.weeks, a.ex)}</p>` : ''; })()}
           <table class="tr grades">${head}${r.terms[k].map(id => { const x = infoOf(p, id); const st = (r.fails[k] || []).includes(id) ? 'F' : sjState(p, x.sj); return row(x, st, st !== 'F' && Object.keys(r.fails).some(j => +j < +k && r.fails[j].includes(id))); }).join('')}</table>`).join('')}
         ${audit.length ? `<h2 class="group">${t('単位外（申請していない科目）')}</h2><table class="tr grades">${head}${audit.map(x => row(x, 'A')).join('')}</table><p class="can">${t('受かった記録は残りますが、単位と GPA には入りません。')}</p>` : ''}
-        <p class="foot">${t('成績は島ごとの最初の1回の点の平均：A 93%〜、A- 90%〜、B+ 87%〜、B 83%〜、B- 80%〜（合格）。学期を終えた時にまだ合格していない科目は F。GPA は A=4.0 … B-=2.7、F=0。T は認定。')} ${t('期末試験がある科目は、期末試験の点が成績（小テストは練習で、80% で次の講へ。何回でもやり直せます）。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。')}</p>
+        <p class="foot">${t('成績は島ごとの最初の1回の点の平均：A 93%〜、A- 90%〜、B+ 87%〜、B 83%〜、B- 80%〜（合格）。学期を終えた時にまだ合格していない科目は F。GPA は A=4.0 … B-=2.7、F=0。T は認定。')} ${t('期末試験がある科目は、期末試験の点が成績（小テストは練習で、80% でその講に合格。何回でもやり直せます）。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。')}</p>
       </section>`;
     document.getElementById('back').onclick = home; bindGoal(p);
     const wg = document.getElementById('weakGo'); if (wg) wg.onclick = startWeak;
