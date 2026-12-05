@@ -2148,7 +2148,7 @@
     if (it.kind === 's') return `<b>${esc(disp(p, it.s))}</b>${jp ? '<br>' + jp : ''}`;
     if (it.kind === 'g') return `<b class="letter">${esc(it.w)}</b> = ${esc(it.en || (enOnly() ? '' : it.m))} <small>（e.g. ${esc(rootEx(it).join(', '))}）</small> ${it.en ? jp : ''}`;
     if (it.kind === 'd') return `<b>${esc(it.w)}</b> = ${esc(it.parts.join(' + '))}（${esc(it.glossEn || it.gloss)}）<br>${esc(it.def || (enOnly() ? '' : it.m))} ${it.def ? jp : ''}`;
-    if (it.kind === 'c') { const j = jaC(it); return `${esc(j ? j[0] : it.q)}<br><b>${esc(j ? j[1] : it.a)}</b>`; }
+    if (it.kind === 'c') { const j = jaC(it), a = j ? j[1] : it.a, ev = evidence(it, a); return `<b>${esc(a)}</b>${ev ? `<br><small>${t('本文：')}“${esc(ev)}”</small>` : ''}`; }   // 問いはくり返さない（2026-12-05 ひびき「問いと答えを繰り返すのは必要な表示だろうか」）
     if (it.kind === 'm') return `${esc(it.img)} <b>${esc(it.w)}</b> · ${esc(it.altImg)} ${esc(it.alt)}<br><small class="rulel">${esc(it.ruleT)}</small>`;
     if (it.kind === 'x') return `<b>${esc(it.s)}</b><br><small class="rulel">${t('ルール')}: ${esc(it.ruleT)}</small>`;
     if (it.kind === 'l') return `<b class="letter">${esc(it.w)}</b> = ${esc(it.m)}　<small>${t('例：')}${esc(it.ex)}</small>`;
@@ -2213,7 +2213,7 @@
       <p class="verdict">${second ? t('2回目で正解！ 半分のポイント。復習でまた出します') : ok ? (R.combo >= 5 ? t('灯りが連なる！') : t(pick(['正解！', 'いいね！', 'ともった！']))) : t('おしい。正しくは')}
         ${ok && SHOW_LV ? `<span class="gain">+${gain} XP${fast ? ' · ' + t('はやい！') : ''}</span>` : ''}</p>
       ${!ok ? whyLine(q, btn) : ''}
-      <p class="detail">${detailOf(q)}${canSpeakNow() && q.say ? ` <button class="say small" id="sayAns" aria-label="${t('読み上げ')}">🔊</button>` : ''}</p>
+      ${ok && q.it.kind === 'c' ? '' : `<p class="detail">${detailOf(q)}${canSpeakNow() && q.say ? ` <button class="say small" id="sayAns" aria-label="${t('読み上げ')}">🔊</button>` : ''}</p>`}
       <button class="go" id="next">${R.i + 1 < R.qs.length ? t('つぎへ') : t('けっかを見る')}</button>`;
     sheet.hidden = false;
     const sa = document.getElementById('sayAns'); if (sa) sa.onclick = () => speak(q.say);
@@ -3021,7 +3021,7 @@
       box.querySelectorAll('[data-ti]').forEach(x => { x.disabled = true; if (q.opts[+x.dataset.ti] === q.answer) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
       const fb = document.getElementById('trvFb'); fb.className = 'tfb ' + (ok ? 'ok' : 'ng');
       fb.innerHTML = `<p class="verdict">${ok ? t(pick(['正解！', 'いいね！', 'ともった！'])) : t('おしい。正しくは')}</p>
-        <p class="detail">${trvWhy(q)}</p><button class="go" id="trvNx">${v.i < v.ks.length ? t('つぎへ') : t('おわり')}</button>`;
+        ${ok && q.it.kind === 'c' ? '' : `<p class="detail">${trvWhy(q)}</p>`}<button class="go" id="trvNx">${v.i < v.ks.length ? t('つぎへ') : t('おわり')}</button>`;
       const nx = document.getElementById('trvNx'); nx.focus({ preventScroll: true });
       nx.onclick = () => { box.outerHTML = trvHtml(p); bindTrv(p); };
     });
