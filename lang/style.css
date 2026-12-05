@@ -1453,3 +1453,26 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .aplwhy { border-left: 3px solid var(--glow); padding: 6px 10px; margin: 10px 0; background: var(--card); font-size: 15px; line-height: 1.55; text-align: left; }
 .aplgo { border-color: var(--sea); }
 @media (prefers-reduced-motion: reduce) { .aplrev li { transition: none; } }
+
+/* 期末の準備（2026-12-05）：目標ごとの準備度・練習テスト・弱い目標の復習 */
+.prep h1 { font-size: 24px; margin: 6px 0; }
+.prepg { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 10px; }
+.prepg li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.prepg li.st-ok { border-left-color: var(--ok); }
+.prepg li.st-mid { border-left-color: var(--glow); }
+.prepg li.st-low { border-left-color: var(--ng); }
+.prepg .pm { grid-column: 1 / -1; font-size: 13px; font-weight: 700; color: var(--muted); }
+.prepg .st-ok .pm { color: var(--ok); }
+.prepg .st-low .pm { color: var(--ng); }
+.prepg .st-mid .pm { color: var(--lamp); }
+.prepg .pm i { font-style: normal; }
+.prepg .pg { grid-column: 1 / -1; line-height: 1.5; }
+.prepg .fb { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.prepg .fb i { display: block; height: 100%; background: var(--sea); border-radius: 99px; }
+.prepg li > b { font-size: 18px; color: var(--sea); }
+.prepbtns { display: grid; gap: 10px; margin: 14px 0; }
+.prepbtns .go { width: 100%; min-height: 48px; }
+.prepbtns .small { margin: -4px 0 0; }
+.prepinfo { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 4px 14px; margin: 10px 0 24px; }
+.prepinfo summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.prepinfo ul { margin: 0 0 8px; padding-left: 1.2em; line-height: 1.6; }

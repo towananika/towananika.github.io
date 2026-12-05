@@ -612,27 +612,89 @@
   const needFinal = (p, sj) => !!sj.goals && unitsDone(p, sj) && !finalOk(p, sj) && finLeft(p, sj) > 0;
   const failsOf = (p, id) => Object.values(regOf(p).fails || {}).filter(l => l.includes(id)).length;
   function startGoalReview(id, gis) {   // 期末で弱かった目標の島から、ゆっくり復習（再試験の前に）
-    const p = pack(), sj = infoOf(p, id).sj, us = new Set(gis.flatMap(i => sj.goals[i][1])), kinds = new Set(gis.flatMap(i => sj.goals[i][2] || []));
+    const p = pack(), sj = infoOf(p, id).sj, us = new Set(gis.flatMap(i => sj.goals[i][1]).filter(u => { const o = (sj.units || []).find(x => x.id === u); return !o || passed(p.id, o); })), kinds = new Set(gis.flatMap(i => sj.goals[i][2] || []));
     const pool = itemsOf(p).filter(it => us.has(it.unit) && it.kind !== 'e' && (!kinds.size || kinds.has(it.kind)));
     const qs = weightedPick(pool, ROUND).map(it => it.kind === 'c' ? readQ(p, it) : makeQ(it));
     if (qs.length) begin({ mode: 'review', qs }); else home();
   }
-  function finalQs(p, sj) {   // 期末の問い：学習目標ごとに同じ数ずつ
-    const all = itemsOf(p), n = Math.max(2, Math.round(12 / sj.goals.length)), qs = [];
+  /* 期末の問い：学習目標ごとに同じ数ずつ。問いの集まりは毎回の小テストと同じ（同じ形で練習できる）。
+     前の2回（練習テスト・期末・再試験）に出た問いは、ほかに足りるだけあれば避ける（2026-12-05 ひびき「期末テストを信頼できるしっかりものに」：ローテーション）。
+     only：練習テストでは合格した講だけから */
+  function finalQs(p, sj, only) {
+    const all = itemsOf(p), n = Math.max(2, Math.round(12 / sj.goals.length)), qs = [], fk = finKey(p, sj);
+    S.finSeen = S.finSeen || {}; const seen = new Set(S.finSeen[fk] || []), used = [];
     sj.goals.forEach(([, us, kinds], gi) => {
-      const pool = all.filter(it => us.includes(it.unit) && it.kind !== 'e' && (!kinds || kinds.includes(it.kind)));
+      const pool0 = all.filter(it => us.includes(it.unit) && (!only || only.has(it.unit)) && it.kind !== 'e' && (!kinds || kinds.includes(it.kind)));
+      const fresh = pool0.filter(it => !seen.has(it.k)), pool = fresh.length >= n ? fresh : pool0;
       weightedPick(pool, n).forEach(it => {
+        used.push(it.k);
         let q = it.kind === 'c' ? readQ(p, it) : makeQ(it, Math.random() < 0.5);
         if (q.type === 'speak') q = makeQ(it, true);
         delete q.hint; q.goal = gi; qs.push(q);
       });
     });
+    S.finSeen[fk] = used.concat([...seen]).slice(0, used.length * 2);
     return shuffle(qs);
   }
   function startFinal(id) {
     const p = pack(), sj = infoOf(p, id).sj;
     const f = finOf(p, sj), term = regOf(p).term; if (!f || f.term !== term) S.fin[finKey(p, sj)] = { term, tries: 0, best: null, cap: false, first: f && f.first };
     begin({ mode: 'final', sj, qs: finalQs(p, sj) });
+  }
+  /* 期末の準備（2026-12-05 ひびき「テストは少なくするけど、いきなりしっかりしたテストで大変かもしれない。学生に良い構造化を」）：
+     ① 毎回の講の小テスト＝期末と同じ問いの集まり ② 講の半分を合格したら、成績に入らない練習テスト（期末と同じ形・ヒントなし）
+     ③ 期末の前に「準備はできた？」：目標ごとの準備度（講の点＋練習テスト）を見せ、弱い目標は復習へ。期末はいつでも受けられる（止めない）。
+     根拠：思い出す練習（practice testing）と間をあけた復習が、いちばん効く学び方（Dunlosky ほか 2013） */
+  const pracOf = (p, sj) => (S.prac || {})[finKey(p, sj)] || null;
+  const passedUs = (p, sj) => (sj.units || []).filter(u => passed(p.id, u));
+  const pracOpen = (p, sj) => !!sj.goals && passedUs(p, sj).length >= Math.ceil((sj.units || []).length / 2);
+  function goalReady(p, sj) {   // 目標ごとの準備度（0〜100）：講の点（いちばん新しい力に近い最高点）4 ＋ 練習テスト 6
+    const pr = pracOf(p, sj);
+    return sj.goals.map(([g, us], gi) => {
+      const uo = (sj.units || []).filter(u => us.includes(u.id)), q = uo.length ? uo.reduce((a, u) => a + (passed(p.id, u) ? Math.max(quizOf(p, u), (S.best || {})[p.id + '|' + u.id] || 0) : 0), 0) / uo.length : 0;
+      const x = pr && pr.g && pr.g[gi] && pr.g[gi][1] ? pr.g[gi][0] / pr.g[gi][1] * 100 : null;
+      const v = Math.round(x == null ? q : 0.4 * q + 0.6 * x), any = uo.some(u => passed(p.id, u));
+      return { g, gi, v, st: !any ? 'new' : v >= 80 ? 'ok' : v >= 60 ? 'mid' : 'low' };
+    });
+  }
+  function startPrac(id) {
+    const p = pack(), sj = infoOf(p, id).sj, only = new Set(passedUs(p, sj).map(u => u.id));
+    const qs = finalQs(p, sj, only); if (!qs.length) return prepScreen(id);
+    begin({ mode: 'prac', sj, qs });
+  }
+  function prepScreen(id) {
+    clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
+    const p = pack(), x = infoOf(p, id), sj = x.sj, rd = goalReady(p, sj), weak = rd.filter(r => r.st === 'mid' || r.st === 'low'), pr = pracOf(p, sj);
+    const open = unitsDone(p, sj), left = finLeft(p, sj), ok = finalOk(p, sj), po = pracOpen(p, sj), n = Math.max(2, Math.round(12 / sj.goals.length));
+    const ST = { ok: ['✓', t('できている')], mid: ['△', t('もう少し')], low: ['✗', t('復習しよう')], new: ['○', t('まだ学んでいない')] };
+    app.innerHTML = `
+      <section class="home prep">
+        <div class="where"><button class="back" id="back">← <span class="ql">${t('もどる')}</span></button><b class="tt">${t('期末の準備')}</b></div>
+        <p class="small"><span class="code">${esc(x.code)}</span> · ${esc(nm(sj))}</p>
+        <h1>${t('期末試験の準備はできた？')}</h1>
+        <p class="small">${t('学習目標ごとの準備度です。講の小テストの点と、練習テストの結果から出しています。80 が合格の目安。')}</p>
+        <ul class="prepg">${rd.map(r => `<li class="st-${r.st}"><span class="pm"><i aria-hidden="true">${ST[r.st][0]}</i> ${ST[r.st][1]}</span><span class="pg">${esc(gTxt(r.g))}</span><span class="fb" aria-hidden="true"><i style="width:${r.v}%"></i></span><b>${r.v}</b></li>`).join('')}</ul>
+        ${pr ? `<p class="small">${t('最後の練習テスト：{0} · {1} 点（成績には入りません）', dLong(pr.d), pr.sc)}</p>` : ''}
+        <div class="prepbtns">
+          ${weak.length ? `<button class="go ${open ? '' : 'big'}" id="pRev">🔁 ${t('弱い目標を復習（{0}つ）', weak.length)}</button>` : ''}
+          <button class="go ghost" id="pPrac" ${po ? '' : 'disabled'}>📝 ${t('練習テスト（成績に入らない）')}</button>
+          ${po ? '' : `<p class="small">${t('講の半分を合格すると、練習テストができます。')}</p>`}
+          <button class="go ${open && !weak.length ? 'big' : open ? '' : 'ghost'}" id="pFin" ${open && left && !ok ? '' : 'disabled'}>${ok ? '✓ ' + t('合格') : t('期末試験を受ける')}</button>
+          ${!open ? `<p class="small">${t('講をすべて合格すると受けられます')}</p>` : ''}
+        </div>
+        <details class="prepinfo"><summary>${t('期末試験のしくみ')}</summary><ul>
+          <li>${t('学習目標ごとに {0} 問、ぜんぶで {1} 問。講の小テストと同じ形です。', n, n * sj.goals.length)}</li>
+          <li>${t('小テスト {0}% ＋ 期末 {1}% で 80 なら単位。', gradingOf(sj).quiz, gradingOf(sj).final)}</li>
+          <li>${t('はじめる前に誠実さの宣誓。ヒントなし、自分の力だけで。')}</li>
+          <li>${t('80 にとどかなければ、弱い目標を復習して、学期中にもう1回（最高 B-）。')}</li>
+          <li>${t('練習テストは何回でも。毎回ちがう問いが出やすくなっています。')}</li>
+        </ul><p class="small">${t('根拠：思い出す練習と、間をあけた復習が、いちばん効く学び方です。')}</p></details>
+      </section>`;
+    window.scrollTo(0, 0);
+    document.getElementById('back').onclick = home;
+    const rv = document.getElementById('pRev'); if (rv) rv.onclick = () => startGoalReview(id, weak.map(r => r.gi));
+    document.getElementById('pPrac').onclick = () => startPrac(id);
+    document.getElementById('pFin').onclick = () => startFinal(id);
   }
   // 試験で単位（Credit by Exam）：授業を受けずに期末と同じ試験。80 で単位（T・GPA に入らない）。1科目1回、ぜんぶで 15 単位まで（アメリカの大学のやり方）
   function startCbe(id) { const p = pack(), sj = infoOf(p, id).sj; begin({ mode: 'cbe', sj, qs: finalQs(p, sj) }); }
@@ -1774,7 +1836,7 @@
         <table class="tr">${row(t('毎週の課の小テスト'), g.quiz + '% · ' + t('各課の最初の1回の点'))}${sj.goals ? row(t('期末試験'), g.final + '% · ' + t('目標ごとに出題。学期中に再試験1回（最高 B-）')) : ''}${row(t('合格の基準'), t('80 以上で単位（B-）。A 93・A- 90・B+ 87・B 83'))}</table>
         <p class="small">${sj.goals ? (g.final > g.quiz ? t('成績を信頼できるものにするため、どの科目も期末を重くしています。') : g.quiz > g.final ? t('この科目は経験を積む科目なので、毎週の課を重くしています。') : t('毎週の課と期末を同じ重さで見ます。')) : t('期末試験はありません。課の小テストだけで評価します。')}</p>
         <h2 class="group">${t('15週の流れ')}</h2>
-        <p class="small">${t('第1〜14週：毎週1講と小テスト。第15週：期末試験。中間試験はありません。')} ${us.length < LECTURES ? t('いま開いている講：{0} / {1}（学期の中で足していきます）', us.length, LECTURES) : ''}</p>
+        <p class="small">${t('第1〜14週：毎週1講と小テスト。第15週：期末試験。中間試験はありません。')} ${sj.goals ? t('講の半分を終えたら、成績に入らない練習テストと準備チェックで期末にそなえます。') + ' ' : ''}${us.length < LECTURES ? t('いま開いている講：{0} / {1}（学期の中で足していきます）', us.length, LECTURES) : ''}</p>
         <h2 class="group">${t('出席')}</h2>
         <p class="small">${t('週ごとの出席を成績表に記録します（成績には入りません）。')}</p>
         <h2 class="group">${t('AI と手助け')}</h2>
@@ -2179,6 +2241,11 @@
       const pct = coursePct(p0, sj); if (f.first == null && f.tries === 1) f.first = pct;   // 優等は初回の成績で
       fin = { ok: pct >= 80, sc, pct, left: finLeft(p0, sj), cap: f.cap, goals: R.sj.goals.map(([g], gi) => { const ix = R.qs.map((q, i) => q.goal === gi ? i : -1).filter(i => i >= 0); return [g, ix.filter(i => R.marks[i] === 'lit').length, ix.length]; }) };
     }
+    let prac = null;
+    if (R.mode === 'prac') {
+      const sj = R.sj, sc = Math.round(acc * 100), g = sj.goals.map((x, gi) => { const ix = R.qs.map((q, i) => q.goal === gi ? i : -1).filter(i => i >= 0); return [ix.filter(i => R.marks[i] === 'lit').length, ix.length]; });
+      S.prac = S.prac || {}; S.prac[finKey(p0, sj)] = { d: today(), sc, g }; prac = { sc, g };
+    }
     if (R.mode === 'test' && star) R.level.subjects.forEach(sj => { if (sj.goals) { S.fin = S.fin || {}; const f = S.fin[finKey(p0, sj)] = S.fin[finKey(p0, sj)] || { term: regOf(p0).term, tries: 1 }; f.best = Math.max(f.best || 0, Math.round(acc * 100)); } });
     let cbe = null;
     if (R.mode === 'cbe') {
@@ -2231,6 +2298,8 @@
     const mode = R.mode, unit = R.unit, fsj = R.sj, iact = R.integ;
     const good = fin ? fin.ok : cbe ? cbe.ok : xfer ? xfer.ok : mode === 'unit' || mode === 'test' ? star >= 2 : acc >= PASS;
     const nextU = mode === 'unit' && star >= 2 ? nextUnit(p0) : null;
+    const uSj = mode === 'unit' && star >= 2 && isUni(p0) ? (sjInfo(p0).find(x => (x.sj.units || []).some(u => u.id === unit.id)) || {}).sj : null;
+    const nudgePrac = !!(uSj && uSj.goals && !pracOf(p0, uSj) && !unitsDone(p0, uSj) && passedUs(p0, uSj).length === Math.ceil(uSj.units.length / 2));
     const resLine = mode === 'place' ? ['joy', t('Welcome to Towana! I will study with you.')]
       : graduated ? ['joy', t('You finished a whole level. I am so proud!')]
       : perfect ? ['joy', t('Perfect! Every lamp is on.')]
@@ -2243,7 +2312,11 @@
         ${closed ? termEndHtml(p0, closed) : ''}
         ${graduated ? `<p class="levelup">${t('🎓 {0} 修了！ もう「{1}」レベルです', esc(graduated.cefr), esc(nm(graduated, 'life')))}</p>` : ''}
         ${up && SHOW_LV ? `<p class="levelup">${t('レベルアップ！ Lv {0}「{1}」', lv, title(lv))}</p>` : ''}
-        <h2>${mode === 'unit' ? esc(nm(unit)) : mode === 'test' ? t('{0} 認定テスト', esc(R.level.cefr || nm(R.level))) : mode === 'place' ? t('入学テスト') : mode === 'xfer' ? t('B2 チェック（任意）') : mode === 'final' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('期末試験') : mode === 'cbe' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('試験で単位') : t('復習')}</h2>
+        <h2>${mode === 'unit' ? esc(nm(unit)) : mode === 'test' ? t('{0} 認定テスト', esc(R.level.cefr || nm(R.level))) : mode === 'place' ? t('入学テスト') : mode === 'xfer' ? t('B2 チェック（任意）') : mode === 'final' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('期末試験') : mode === 'cbe' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('試験で単位') : mode === 'prac' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('練習テスト') : t('復習')}</h2>
+        ${prac ? `<p class="pass ${prac.sc >= 80 ? 'ok' : ''}">${t('練習 {0} 点（成績には入りません）', prac.sc)}</p>
+          <p class="can">${prac.sc >= 80 ? t('期末と同じ形で 80 を超えました。この調子です。') : t('弱い目標を復習すると、期末の準備が進みます。')}</p>
+          <table class="prof goals"><tbody>${fsj.goals.map(([g], i) => { const [o, n] = prac.g[i]; return `<tr><td>${!n ? '–' : o === n ? '✓' : o / n >= 0.5 ? '△' : '✗'}</td><td>${esc(gTxt(g))}</td><td>${n ? o + ' / ' + n : t('まだ')}</td></tr>`; }).join('')}</tbody></table>` : ''}
+        ${mode === 'unit' && nudgePrac ? `<p class="can">📝 ${t('講の半分を終えました。成績に入らない練習テストで、期末と同じ形を試せます。')} <button class="linkb" id="toPrep">${t('練習テストと準備チェック（成績に入らない）')}</button></p>` : ''}
         ${fin ? `<p class="pass ${fin.ok ? 'ok' : ''}">${t('期末 {0} 点 · 科目の成績 {1}（小テスト {2}% ＋ 期末 {3}%）', fin.sc, fin.pct, gradingOf(fsj).quiz, gradingOf(fsj).final)}</p>
           <p class="can">${fin.ok ? t('合格！ この科目の単位がとれました。') + (fin.cap ? ' ' + t('再試験なので成績は B- まで。') : '') : fin.left ? t('80 で合格。✗ の目標を復習してから、学期中にもう1回だけ受けられます（最高 B-）。') : t('今学期は F。後の学期にこの科目を取り直せます（2回まで）。')}</p>
           <table class="prof goals"><tbody>${fin.goals.map(([g, o, n]) => `<tr><td>${o === n ? '✓' : o / n >= 0.5 ? '△' : '✗'}</td><td>${esc(gTxt(g))}</td><td>${o} / ${n}</td></tr>`).join('')}</tbody></table>` : ''}
@@ -2283,6 +2356,7 @@
         </div>`}
       </section>`;
     document.getElementById('home').onclick = home; bindRec(); bindAppeal(); bindBrk();
+    if (document.getElementById('toPrep')) document.getElementById('toPrep').onclick = () => prepScreen(uSj.id);
     const lvl = R.level;
     if (mode === 'place' && isUni(p0) && placed.re) { const a = document.getElementById('again'); if (placed.year > placed.was) { a.textContent = t('受講申請へ'); a.onclick = regScreen; } else { a.textContent = t('ホームへ'); a.onclick = home; } }
     else if (mode === 'place' && isUni(p0) && S.apl && S.apl.dept === p0.id && !S.apl.ok) { const a = document.getElementById('again'); a.textContent = t('審査へ進む'); a.onclick = () => applyScreen(p0.id, 'review'); }
@@ -2291,6 +2365,7 @@
     else if (closed && isUni(p0) && ['study', 'ext'].includes(phase(p0))) { const a = document.getElementById('again'); a.textContent = t('次の学期の受講申請へ'); a.onclick = regScreen; }
     else if (closed && isUni(p0) && phase(p0) === 'xfer') { const a = document.getElementById('again'); a.textContent = t('編入学テストへ'); a.onclick = home; }
     else if (mode === 'xfer') { const a = document.getElementById('again'); a.textContent = t('補強の復習'); a.onclick = () => reviewList().length ? startReview() : home(); }
+    else if (mode === 'prac') { const a = document.getElementById('again'); a.textContent = t('準備チェックへ'); a.onclick = () => prepScreen(fsj.id); }
     else if (mode === 'final') {
       const a = document.getElementById('again');
       if (fin.ok || !fin.left) { a.textContent = t('ホームへ'); a.onclick = home; }
@@ -2505,9 +2580,9 @@
     if (!sj.goals) return '';
     const f = finOf(p, sj), ok = finalOk(p, sj), open = unitsDone(p, sj), left = finLeft(p, sj), pct = coursePct(p, sj), r = regOf(p), inc = (r.inc || {})[sj.id];
     return `<button class="mode testb final ${ok ? 'done' : ''}" data-final="${esc(sj.id)}" ${open && left && !ok ? '' : 'disabled'}><b>${ok ? '✓ ' : '📝 '}${t('期末試験')}${f && f.best != null ? ` · ${f.best}` : ''}${pct != null && f && f.best != null ? ` · ${t('成績 {0}', pct)}` : ''}</b>
-      <span>${ok ? t('合格') : !open ? t('島をすべて合格すると受けられます') : left === FIN_TRIES ? t('この科目で学んだことから出題。小テスト {0}% ＋ 期末 {1}% で 80 なら単位', gradingOf(sj).quiz, gradingOf(sj).final) : left ? t('再試験はあと1回（最高 B-）') : t('今学期の期末は終わり。後の学期に取り直せます')}</span>
+      <span>${ok ? t('合格') : !open ? t('講をすべて合格すると受けられます') : left === FIN_TRIES ? t('この科目で学んだことから出題。小テスト {0}% ＋ 期末 {1}% で 80 なら単位', gradingOf(sj).quiz, gradingOf(sj).final) : left ? t('再試験はあと1回（最高 B-）') : t('今学期の期末は終わり。後の学期に取り直せます')}</span>
       ${!ok && open && !inc && left < FIN_TRIES ? `<span class="incl" data-inc="${esc(sj.id)}">${t('特別な事情がある時は「I（未完了）」に')}</span>` : inc ? `<span class="incl">I · ${t('次の学期の終わりまでに')}</span>` : ''}
-      <span class="goalsl">${sj.goals.map(([g]) => '• ' + esc(gTxt(g))).join('<br>')}</span></button>${!open ? cbeBtn(p, sj) : ''}`;
+      <span class="goalsl">${sj.goals.map(([g]) => '• ' + esc(gTxt(g))).join('<br>')}</span></button>${!ok && !open && pracOpen(p, sj) ? `<button class="cbeb" data-prep="${esc(sj.id)}">📝 ${t('練習テストと準備チェック（成績に入らない）')}</button>` : ''}${!open ? cbeBtn(p, sj) : ''}`;
   }
   const cbeBtn = (p, sj) => canCbe(p, sj) ? `<button class="cbeb" data-cbe="${esc(sj.id)}">${t('もう知っている？ 試験で単位をとる（1回だけ）')}</button>` : '';
   function uniHome(p, unitCard, nu) {
@@ -2839,7 +2914,7 @@
     delete S.liveNote;   // 一度見せたら消す
     const $ = id => document.getElementById(id);
     const run = k => k === 'reg' || k === 'fewer' ? regScreen() : k === 'xfer' ? startXfer() : k === 'rv' ? (rv.length ? startReview() : startUnit(nu.id))
-      : k === 'final' ? startFinal(finSj.id) : k === 'unit' ? startUnit(nu.id) : k === 'story' ? (sto && sto.open ? startUnit(sto.nx.id) : sto && sto.last ? startUnit(sto.last.id) : null) : null;
+      : k === 'final' ? prepScreen(finSj.id) : k === 'unit' ? startUnit(nu.id) : k === 'story' ? (sto && sto.open ? startUnit(sto.nx.id) : sto && sto.last ? startUnit(sto.last.id) : null) : null;
     $('go').onclick = () => run(act[0]);
     if ($('rndGo')) $('rndGo').onclick = randomScreen;
     bindTrv(p);
@@ -2878,7 +2953,8 @@
     app.querySelectorAll('.unit').forEach(b => b.onclick = () => startUnit(b.dataset.u));
     bindUni(p);
     app.querySelectorAll('[data-test]').forEach(b => b.onclick = () => startTest(b.dataset.test));
-    app.querySelectorAll('[data-final]').forEach(b => b.onclick = () => startFinal(b.dataset.final));
+    app.querySelectorAll('[data-final]').forEach(b => b.onclick = () => prepScreen(b.dataset.final));
+    app.querySelectorAll('[data-prep]').forEach(b => b.onclick = () => prepScreen(b.dataset.prep));
     app.querySelectorAll('[data-syl]').forEach(b => b.onclick = () => syllabus(b.dataset.syl));
     app.querySelectorAll('[data-cbe]').forEach(b => b.onclick = () => { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = t('はじめる？ 1回だけ。80 で単位、とどかなければ授業で'); return; } startCbe(b.dataset.cbe); });
     app.querySelectorAll('[data-inc]').forEach(b => b.onclick = e => { e.stopPropagation(); const r = regOf(pack()); r.inc = r.inc || {}; r.inc[b.dataset.inc] = r.term; save(); home(); });
@@ -3237,7 +3313,8 @@
     const tb = document.getElementById('toTr'); if (tb) tb.onclick = transcript;
     if (uni) bindUni(p);
     app.querySelectorAll('[data-test]').forEach(b => b.onclick = () => startTest(b.dataset.test));
-    app.querySelectorAll('[data-final]').forEach(b => b.onclick = () => startFinal(b.dataset.final));
+    app.querySelectorAll('[data-final]').forEach(b => b.onclick = () => prepScreen(b.dataset.final));
+    app.querySelectorAll('[data-prep]').forEach(b => b.onclick = () => prepScreen(b.dataset.prep));
     app.querySelectorAll('[data-syl]').forEach(b => b.onclick = () => syllabus(b.dataset.syl));
     app.querySelectorAll('[data-cbe]').forEach(b => b.onclick = () => { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = t('はじめる？ 1回だけ。80 で単位、とどかなければ授業で'); return; } startCbe(b.dataset.cbe); });
     app.querySelectorAll('[data-inc]').forEach(b => b.onclick = e => { e.stopPropagation(); const r = regOf(pack()); r.inc = r.inc || {}; r.inc[b.dataset.inc] = r.term; save(); home(); });
