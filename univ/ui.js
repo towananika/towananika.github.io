@@ -575,3 +575,25 @@ Object.assign(window.LANG_UI.en, {
   'ログインしていません': 'Not logged in', 'ログイン・登録': 'Log in or sign up', '学習ページ': 'Study page', 'ランダム勉強': 'Random study',
   '効果音': 'Sound effects', '授業の言語': 'Class language', 'すべての設定': 'All settings', '大学のページ': 'University page'
 });
+// わたしの目標（2026-12-05）
+Object.assign(window.LANG_UI.en, {
+  '目標のグラフ：実績 {0} / {1} 講、締切 {2}': 'Goal chart: {0} of {1} lectures done, due {2}', '締切': 'Due', '実績': 'Done', '予定': 'Plan', 'このペースの予想': 'At this pace',
+  '目標と締切日を決める': 'Set a goal and a due date', '進み具合をグラフで追って、締切に間に合いそうかがわかります': 'Track your progress on a chart and see if you will finish on time',
+  '2週間後': 'In 2 weeks', '1か月後': 'In 1 month', '学期の終わり': 'End of term', 'わたしの目標': 'My goal', '何を': 'What', '今学期の全科目': 'All courses this term',
+  'いつまでに': 'By when', '日付': 'Date', 'この目標にする': 'Set this goal', '変える': 'Change', '{0} まで': 'by {0}', 'あと {0} 日': '{0} days left', '講': 'lectures',
+  '達成！ {0} 講すべて合格しました。': 'Done! You passed all {0} lectures.', '締切を過ぎました。あと {0} 講。新しい締切を決めましょう。': 'The due date has passed. {0} lectures left. Set a new date.',
+  '1講合格すると、このペースの予想が出ます。締切までに、週 {0} 講が目安です。': 'Pass one lecture to see a forecast. To finish on time, aim for {0} lectures a week.',
+  'このペースなら {0} に終わります（締切の {1} 日前）。': 'At this pace you will finish on {0} ({1} days early).',
+  'このペースだと {0} になります（締切の {1} 日あと）。間に合わせるには、週 {2} 講。': 'At this pace you will finish on {0} ({1} days late). To finish on time: {2} lectures a week.',
+  '合格した講の数で見ています（期末試験は入りません）。予想は、目標を決めた日からの平均のペースです。': 'Counts passed lectures (not finals). The forecast uses your average pace since you set the goal.'
+});
+Object.assign(window.LANG_UI.en, { 'このペースなら、ちょうど締切の日に終わります。': 'At this pace you will finish right on the due date.' });
+// 合格のきまり（2026-12-05）
+Object.assign(window.LANG_UI.en, {
+  '成績に入りません · 80% で次の講へ。何回でもやり直せます': 'Not graded · 80% to move on. Retake as often as you like',
+  '小テストは練習です。まちがえても大丈夫。何回でもやり直して、80% で次の講へ進みます。成績を信頼できるものにするため、成績は期末試験で決めます。': 'Quizzes are practice. Mistakes are fine. Retake them as often as you like and move on at 80%. To keep grades trustworthy, your grade comes from the final exam.',
+  '期末 80 以上で単位。小テストの点は成績に入りません。': 'Credit at 80 or more on the final. Quiz scores are not graded.',
+  'この科目で学んだことから出題。80 以上で単位': 'Questions from what you learned in this course. Credit at 80 or more',
+  '期末 {0} 点 · 科目の成績 {1}': 'Final {0} · Course grade {1}'
+});
+Object.assign(window.LANG_UI.en, { '期末試験がある科目は、期末試験の点が成績（小テストは練習で、80% で次の講へ。何回でもやり直せます）。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。': 'In courses with a final exam, the final exam score is the grade (quizzes are practice: 80% to move on, retake any time). R = retaken (GPA uses the new grade), I = incomplete. Honors use first-attempt grades.' });

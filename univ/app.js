@@ -608,8 +608,9 @@
     if (sj.grading) return sj.grading;
     if (!sj.goals) return { quiz: 100, final: 0 };
     // 科目の形はひとつ（2026-12-04 ひびき「一つの科目は3単位、15講を基本」「それにしよ」）：14講（毎回小テスト）＋ 第15週の期末。中間なし。
-    // GPA を信頼できるものにするため、期末を重く：小テスト 40% ＋ 期末 60%（もう取った成績は S.done の点のまま変わらない）
-    return { quiz: 40, final: 60 };
+    // 合格のきまり（2026-12-05 ひびき「そうしよ」）：毎回の小テストは 80% で次の講へ進む目安。何回でもやり直せて、点は成績に入らない。
+    // 成績は期末試験だけ：80 で単位、再試験は学期中に1回（最高 B-）で成績の信用を守る（前は 小テスト 40% ＋ 期末 60%。もう取った成績は S.done の点のまま）
+    return { quiz: 0, final: 100 };
   }
   const mixPct = (sj, u, f) => { const g = gradingOf(sj); return Math.round((u * g.quiz + f * g.final) / 100); };
   /* 講座は時間とともに良くしていく（2026-12-03 ひびき）。島が増えたり問いが変わったりしても、もう取った単位と成績は変えない：
@@ -705,7 +706,7 @@
         </div>
         <details class="prepinfo"><summary>${t('期末試験のしくみ')}</summary><ul>
           <li>${t('学習目標ごとに {0} 問、ぜんぶで {1} 問。講の小テストと同じ形です。', n, n * sj.goals.length)}</li>
-          <li>${t('小テスト {0}% ＋ 期末 {1}% で 80 なら単位。', gradingOf(sj).quiz, gradingOf(sj).final)}</li>
+          <li>${gradingOf(sj).quiz ? t('小テスト {0}% ＋ 期末 {1}% で 80 なら単位。', gradingOf(sj).quiz, gradingOf(sj).final) : t('期末 80 以上で単位。小テストの点は成績に入りません。')}</li>
           <li>${t('はじめる前に誠実さの宣誓。ヒントなし、自分の力だけで。')}</li>
           <li>${t('80 にとどかなければ、弱い目標を復習して、学期中にもう1回（最高 B-）。')}</li>
           <li>${t('練習テストは何回でも。毎回ちがう問いが出やすくなっています。')}</li>
@@ -1924,8 +1925,8 @@
         <ul class="syl-l">${(sj.goals || us.map(u => [nm(u)])).map(([gl]) => `<li>${esc(gTxt(gl))}</li>`).join('')}</ul>
         ${sj.goals ? `<p class="small">${t('単位は、かけた時間ではなく、学習目標を身につけたかで決まります。講の小テストと期末試験が、目標ごとに確かめます。時間は目安で、人によってちがいます。')}</p>` : ''}
         <h2 class="group">${t('評価の方法')}</h2>
-        <table class="tr">${row(t('毎週の課の小テスト'), g.quiz + '% · ' + t('各課の最初の1回の点'))}${sj.goals ? row(t('期末試験'), g.final + '% · ' + t('目標ごとに出題。学期中に再試験1回（最高 B-）')) : ''}${row(t('合格の基準'), t('80 以上で単位（B-）。A 93・A- 90・B+ 87・B 83'))}</table>
-        <p class="small">${sj.goals ? (g.final > g.quiz ? t('成績を信頼できるものにするため、どの科目も期末を重くしています。') : g.quiz > g.final ? t('この科目は経験を積む科目なので、毎週の課を重くしています。') : t('毎週の課と期末を同じ重さで見ます。')) : t('期末試験はありません。課の小テストだけで評価します。')}</p>
+        <table class="tr">${row(t('毎週の課の小テスト'), g.quiz ? g.quiz + '% · ' + t('各課の最初の1回の点') : t('成績に入りません · 80% で次の講へ。何回でもやり直せます'))}${sj.goals ? row(t('期末試験'), g.final + '% · ' + t('目標ごとに出題。学期中に再試験1回（最高 B-）')) : ''}${row(t('合格の基準'), t('80 以上で単位（B-）。A 93・A- 90・B+ 87・B 83'))}</table>
+        <p class="small">${sj.goals ? (!g.quiz ? t('小テストは練習です。まちがえても大丈夫。何回でもやり直して、80% で次の講へ進みます。成績を信頼できるものにするため、成績は期末試験で決めます。') : g.final > g.quiz ? t('成績を信頼できるものにするため、どの科目も期末を重くしています。') : g.quiz > g.final ? t('この科目は経験を積む科目なので、毎週の課を重くしています。') : t('毎週の課と期末を同じ重さで見ます。')) : t('期末試験はありません。課の小テストだけで評価します。')}</p>
         <h2 class="group">${t('15週の流れ')}</h2>
         <p class="small">${t('第1〜14週：毎週1講と小テスト。第15週：期末試験。中間試験はありません。')} ${sj.goals ? t('講の半分を終えたら、成績に入らない練習テストと準備チェックで期末にそなえます。') + ' ' : ''}${us.length < LECTURES ? t('いま開いている講：{0} / {1}（学期の中で足していきます）', us.length, LECTURES) : ''}</p>
         <h2 class="group">${t('出席')}</h2>
@@ -2414,7 +2415,7 @@
           <p class="can">${prac.sc >= 80 ? t('期末と同じ形で 80 を超えました。この調子です。') : t('弱い目標を復習すると、期末の準備が進みます。')}</p>
           <table class="prof goals"><tbody>${fsj.goals.map(([g], i) => { const [o, n] = prac.g[i]; return `<tr><td>${!n ? '–' : o === n ? '✓' : o / n >= 0.5 ? '△' : '✗'}</td><td>${esc(gTxt(g))}</td><td>${n ? o + ' / ' + n : t('まだ')}</td></tr>`; }).join('')}</tbody></table>` : ''}
         ${mode === 'unit' && nudgePrac ? `<p class="can">📝 ${t('講の半分を終えました。成績に入らない練習テストで、期末と同じ形を試せます。')} <button class="linkb" id="toPrep">${t('練習テストと準備チェック（成績に入らない）')}</button></p>` : ''}
-        ${fin ? `<p class="pass ${fin.ok ? 'ok' : ''}">${t('期末 {0} 点 · 科目の成績 {1}（小テスト {2}% ＋ 期末 {3}%）', fin.sc, fin.pct, gradingOf(fsj).quiz, gradingOf(fsj).final)}</p>
+        ${fin ? `<p class="pass ${fin.ok ? 'ok' : ''}">${gradingOf(fsj).quiz ? t('期末 {0} 点 · 科目の成績 {1}（小テスト {2}% ＋ 期末 {3}%）', fin.sc, fin.pct, gradingOf(fsj).quiz, gradingOf(fsj).final) : t('期末 {0} 点 · 科目の成績 {1}', fin.sc, fin.pct)}</p>
           <p class="can">${fin.ok ? t('合格！ この科目の単位がとれました。') + (fin.cap ? ' ' + t('再試験なので成績は B- まで。') : '') : fin.left ? t('80 で合格。✗ の目標を復習してから、学期中にもう1回だけ受けられます（最高 B-）。') : t('今学期は F。後の学期にこの科目を取り直せます（2回まで）。')}</p>
           <table class="prof goals"><tbody>${fin.goals.map(([g, o, n]) => `<tr><td>${o === n ? '✓' : o / n >= 0.5 ? '△' : '✗'}</td><td>${esc(gTxt(g))}</td><td>${o} / ${n}</td></tr>`).join('')}</tbody></table>` : ''}
         ${placed ? `<p class="pass ok">${placed.top ? t('{0} まで合格', esc(placed.top)) + ' · ' : ''}${t('{0}年生', placed.year)}</p>
@@ -2723,7 +2724,7 @@
           ${(() => { const a = (r.att || {})[k] || (+k === r.term && !r.closed[k] ? attendance(p, +k) : null); return a ? `<p class="small">${t('出席 {0}%（{1}週・やむを得ない欠席 {2}週を除く）', a.pct, a.weeks, a.ex)}</p>` : ''; })()}
           <table class="tr grades">${head}${r.terms[k].map(id => { const x = infoOf(p, id); const st = (r.fails[k] || []).includes(id) ? 'F' : sjState(p, x.sj); return row(x, st, st !== 'F' && Object.keys(r.fails).some(j => +j < +k && r.fails[j].includes(id))); }).join('')}</table>`).join('')}
         ${audit.length ? `<h2 class="group">${t('単位外（申請していない科目）')}</h2><table class="tr grades">${head}${audit.map(x => row(x, 'A')).join('')}</table><p class="can">${t('受かった記録は残りますが、単位と GPA には入りません。')}</p>` : ''}
-        <p class="foot">${t('成績は島ごとの最初の1回の点の平均：A 93%〜、A- 90%〜、B+ 87%〜、B 83%〜、B- 80%〜（合格）。学期を終えた時にまだ合格していない科目は F。GPA は A=4.0 … B-=2.7、F=0。T は認定。')} ${t('期末試験がある科目は、小テスト 50% ＋ 期末 50%。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。')}</p>
+        <p class="foot">${t('成績は島ごとの最初の1回の点の平均：A 93%〜、A- 90%〜、B+ 87%〜、B 83%〜、B- 80%〜（合格）。学期を終えた時にまだ合格していない科目は F。GPA は A=4.0 … B-=2.7、F=0。T は認定。')} ${t('期末試験がある科目は、期末試験の点が成績（小テストは練習で、80% で次の講へ。何回でもやり直せます）。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。')}</p>
       </section>`;
     document.getElementById('back').onclick = home;
     const wg = document.getElementById('weakGo'); if (wg) wg.onclick = startWeak;
@@ -2751,7 +2752,7 @@
     if (!sj.goals) return '';
     const f = finOf(p, sj), ok = finalOk(p, sj), open = unitsDone(p, sj), left = finLeft(p, sj), pct = coursePct(p, sj), r = regOf(p), inc = (r.inc || {})[sj.id];
     return `<button class="mode testb final ${ok ? 'done' : ''}" data-final="${esc(sj.id)}" ${open && left && !ok ? '' : 'disabled'}><b>${ok ? '✓ ' : '📝 '}${t('期末試験')}${f && f.best != null ? ` · ${f.best}` : ''}${pct != null && f && f.best != null ? ` · ${t('成績 {0}', pct)}` : ''}</b>
-      <span>${ok ? t('合格') : !open ? t('講をすべて合格すると受けられます') : left === FIN_TRIES ? t('この科目で学んだことから出題。小テスト {0}% ＋ 期末 {1}% で 80 なら単位', gradingOf(sj).quiz, gradingOf(sj).final) : left ? t('再試験はあと1回（最高 B-）') : t('今学期の期末は終わり。後の学期に取り直せます')}</span>
+      <span>${ok ? t('合格') : !open ? t('講をすべて合格すると受けられます') : left === FIN_TRIES ? (gradingOf(sj).quiz ? t('この科目で学んだことから出題。小テスト {0}% ＋ 期末 {1}% で 80 なら単位', gradingOf(sj).quiz, gradingOf(sj).final) : t('この科目で学んだことから出題。80 以上で単位')) : left ? t('再試験はあと1回（最高 B-）') : t('今学期の期末は終わり。後の学期に取り直せます')}</span>
       ${!ok && open && !inc && left < FIN_TRIES ? `<span class="incl" data-inc="${esc(sj.id)}">${t('特別な事情がある時は「I（未完了）」に')}</span>` : inc ? `<span class="incl">I · ${t('次の学期の終わりまでに')}</span>` : ''}
       <span class="goalsl">${sj.goals.map(([g]) => '• ' + esc(gTxt(g))).join('<br>')}</span></button>${!ok && !open && pracOpen(p, sj) ? `<button class="cbeb" data-prep="${esc(sj.id)}">📝 ${t('練習テストと準備チェック（成績に入らない）')}</button>` : ''}${!open ? cbeBtn(p, sj) : ''}`;
   }
@@ -3063,6 +3064,7 @@
           ${light ? '' : weekWin(p) + growHtml(p)}
           ${reg && !light ? attWhy() : ''}
         </div>
+        ${reg && !light ? goalHtml(p) : ''}
         ${sto && SHOW_MORE ? `<div class="storyc"><p class="k">📖 ${t('ストーリー')}</p>
           <p class="cl">${sto.last && sto.last.next ? '“' + esc(nm(sto.last, 'next')) + '”' : esc(t('ミナの1年が、ここから始まる。'))}</p>
           ${sto.nx ? (sto.open ? `<button class="back" data-w="story">▶ ${esc(nm(sto.nx))}</button>` : `<p class="small">${t('次の話「{0}」まで、あと {1} 回', esc(nm(sto.nx)), sto.left)}</p>`) : ''}</div>` : ''}
@@ -3087,6 +3089,7 @@
     app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => run(b.dataset.w));
     app.querySelectorAll('[data-tu]').forEach(b => b.onclick = () => startUnit(b.dataset.tu));
     if ($('setPlan')) $('setPlan').onclick = () => myPage('week');
+    bindGoal(p);
     app.querySelectorAll('[data-when]').forEach(b => b.onclick = () => { S.when = { d: today(), w: b.dataset.when }; save(); home(); });
     if ($('whenX')) $('whenX').onclick = () => { S.when = null; save(); home(); };
     if ($('toSign')) $('toSign').onclick = letterScreen;
@@ -3878,6 +3881,108 @@
   }
   // わたしの週（設定）：学ぶ曜日・時間・きっかけ・1回の長さ。変えるとすぐ保存（実行意図：Gollwitzer & Sheeran 2006）
   const DEF_PLAN = { days: [1, 3, 5], cue: '夜ごはんのあと', time: '', min: 15 };
+  /* わたしの目標（2026-12-05 ひびき「勉強するときに目標をきめ、締切日まで追跡及び学習状況をグラフで表示すれば、目標日に勉強完了できそうってことがわかるかも」）
+     何を（今学期の全科目か1科目）× いつまでに（締切日）を決めると、合格した講の数を日ごとに数え、
+     予定の線（はじめ → 締切にゴール）・実績の線・このペースの予想の線を1つのグラフに出し、「締切に間に合いそうか」を1行で言う。
+     根拠：具体的な目標と締切（Locke & Latham 2002）、進み具合を見て記録すると目標に届きやすい（Harkin ほか 2016、138の研究のメタ分析）。
+     数えるのは合格した講（S.passOn の日付）。期末試験は数えない。r.goal = { sc: 'all' | 科目id, from, due } */
+  const goalIds = (p, g) => { const r = regOf(p), ids = (r.terms || {})[r.term] || []; return g.sc === 'all' ? ids : ids.includes(g.sc) ? [g.sc] : []; };
+  function goalData(p, g) {
+    const us = []; goalIds(p, g).forEach(id => { const x = infoOf(p, id); if (x) (x.sj.units || []).forEach(u => us.push(u)); });
+    const po = S.passOn || {}, on = u => passed(p.id, u) ? (po[p.id + '|' + u.id] || g.from) : null;   // 日付のない古い合格は、はじめの日に
+    const dates = us.map(on), tot = us.length, now = today();
+    const at = d => dates.filter(x => x && x <= d).length;
+    const n0 = dates.filter(x => x && x < g.from).length, done = at(now);
+    const el = Math.max(1, dayDiff(g.from, now) + 1), gained = done - n0, rate = gained / el;   // 1日あたりの講（はじめの日から）
+    const left = tot - done, dleft = dayDiff(now, g.due);
+    const fc = left <= 0 ? now : rate > 0 ? shiftDay(now, Math.ceil(left / rate)) : null;
+    return { tot, done, n0, at, rate, left, dleft, fc, need: dleft > 0 ? left / dleft : left };
+  }
+  function goalChart(p, g, d) {
+    const W = 320, H = 150, L = 30, R = 10, T = 12, B = 24, now = today();
+    const end = goalEnd(g, d);
+    const span = Math.max(1, dayDiff(g.from, end)), X = dt => L + (W - L - R) * Math.min(1, Math.max(0, dayDiff(g.from, dt) / span)), Y = n => T + (H - T - B) * (1 - n / Math.max(1, d.tot));
+    const days = []; for (let i = 0, k = Math.min(dayDiff(g.from, now), span); i <= k; i++) days.push(shiftDay(g.from, i));
+    const act = days.map(dt => `${X(dt).toFixed(1)},${Y(d.at(dt)).toFixed(1)}`).join(' ');
+    const plan = `${X(g.from)},${Y(d.n0)} ${X(g.due)},${Y(d.tot)}`;
+    const fcl = d.fc && d.left > 0 && now <= end ? `<line class="gfc" x1="${X(now)}" y1="${Y(d.done)}" x2="${X(d.fc <= end ? d.fc : end)}" y2="${Y(d.fc <= end ? d.tot : d.done + d.rate * dayDiff(now, end))}"/>` : '';
+    const tick = (dt, a) => `<text x="${X(dt)}" y="${H - 6}" text-anchor="${a}">${esc(dShort(dt))}</text>`;
+    return `<div class="gchart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('目標のグラフ：実績 {0} / {1} 講、締切 {2}', d.done, d.tot, dShort(g.due)))}">
+      <line class="gax" x1="${L}" y1="${Y(0)}" x2="${W - R}" y2="${Y(0)}"/><line class="ggrid" x1="${L}" y1="${Y(d.tot)}" x2="${W - R}" y2="${Y(d.tot)}"/>
+      <text x="${L - 6}" y="${Y(d.tot) + 4}" text-anchor="end">${d.tot}</text><text x="${L - 6}" y="${Y(0) + 4}" text-anchor="end">0</text>
+      <line class="gdue" x1="${X(g.due)}" y1="${T - 4}" x2="${X(g.due)}" y2="${Y(0)}"/>
+      <polyline class="gplan" points="${plan}"/>${fcl}<polyline class="gact" points="${act}"/>
+      <circle class="gnow" cx="${X(now)}" cy="${Y(d.done)}" r="4.5"/>
+      ${tick(g.from, 'start')}<text x="${X(g.due)}" y="${H - 6}" text-anchor="${end === g.due ? 'end' : 'middle'}">${t('締切')} ${esc(dShort(g.due))}</text>${end !== g.due && X(end) - X(g.due) > 80 ? tick(end, 'end') : ''}
+      <line class="ghx" x1="0" y1="${T}" x2="0" y2="${Y(0)}" hidden/></svg><div class="gtip" hidden></div></div>
+      <p class="glg"><span><i class="la"></i>${t('実績')}</span><span><i class="lp"></i>${t('予定')}</span>${fcl ? `<span><i class="lf"></i>${t('このペースの予想')}</span>` : ''}</p>`;
+  }
+  function goalHtml(p, edit) {
+    const r = regOf(p); if (!r || !r.term) return '';
+    const ids = (r.terms || {})[r.term] || []; if (!ids.length) return '';
+    const g = r.goal, dates = (r.dates || {})[r.term];
+    if (edit || !g) {
+      if (!edit) return `<button class="rndc goalc0" id="goalSet"><span class="ri" aria-hidden="true">🎯</span><span><b>${t('目標と締切日を決める')}</b><span class="small">${t('進み具合をグラフで追って、締切に間に合いそうかがわかります')}</span></span></button>`;
+      const sc = (g && g.sc) || 'all', due = (g && g.due) || (dates && dates.e > today() ? dates.e : shiftDay(today(), 30));
+      const quick = [[t('2週間後'), shiftDay(today(), 14)], [t('1か月後'), shiftDay(today(), 30)]].concat(dates && dates.e > today() ? [[t('学期の終わり'), dates.e]] : []);
+      return `<div class="goalc" id="goalBox"><p class="k">🎯 ${t('わたしの目標')}</p>
+        <p class="small">${t('何を')}</p><div class="chipsrow">${['all'].concat(ids).map(id => { const x = id === 'all' ? null : infoOf(p, id); return `<button class="fchip ${sc === id ? 'on' : ''}" data-gsc="${esc(id)}">${id === 'all' ? t('今学期の全科目') : esc(x ? x.code : id)}</button>`; }).join('')}</div>
+        <p class="small">${t('いつまでに')}</p><div class="chipsrow">${quick.map(([l, v]) => `<button class="fchip ${due === v ? 'on' : ''}" data-gdue="${v}">${l}</button>`).join('')}
+          <label class="fld in"><span>${t('日付')}</span><input type="date" id="gDue" min="${shiftDay(today(), 1)}" value="${esc(due)}"></label></div>
+        <div class="row"><button class="go" id="gSave">${t('この目標にする')}</button>${g ? `<button class="go ghost" id="gCancel">${t('もどる')}</button>` : ''}</div></div>`;
+    }
+    const ids2 = goalIds(p, g); if (!ids2.length) return '';
+    const d = goalData(p, g), x = g.sc === 'all' ? null : infoOf(p, g.sc);
+    const what = x ? `${esc(x.code)} ${esc(nm(x.sj))}` : t('今学期の全科目');
+    const perW = n => Math.max(1, Math.ceil(n * 7));
+    const over = d.dleft < 0 && d.left > 0;
+    const st = d.left <= 0 ? ['ok', '✓', t('達成！ {0} 講すべて合格しました。', d.tot)]
+      : over ? ['ng', '!', t('締切を過ぎました。あと {0} 講。新しい締切を決めましょう。', d.left)]
+      : !d.fc ? ['', '•', d.done - d.n0 > 0 ? '' : t('1講合格すると、このペースの予想が出ます。締切までに、週 {0} 講が目安です。', perW(d.need))]
+      : d.fc < g.due ? ['ok', '✓', t('このペースなら {0} に終わります（締切の {1} 日前）。', dShort(d.fc), dayDiff(d.fc, g.due))]
+      : d.fc === g.due ? ['ok', '✓', t('このペースなら、ちょうど締切の日に終わります。')]
+      : ['late', '!', t('このペースだと {0} になります（締切の {1} 日あと）。間に合わせるには、週 {2} 講。', dShort(d.fc), dayDiff(g.due, d.fc), perW(d.need))];
+    return `<div class="goalc" id="goalBox"><p class="k">🎯 ${t('わたしの目標')} <button class="link" id="goalEdit">${t('変える')}</button></p>
+      <p class="gwhat"><b>${what}</b> · ${t('{0} まで', esc(dShort(g.due)))}${d.dleft > 0 && d.left > 0 ? ` · ${t('あと {0} 日', d.dleft)}` : ''}</p>
+      <p class="gnum"><b>${d.done}</b> / ${d.tot} ${t('講')}</p>
+      ${goalChart(p, g, d)}
+      ${st[2] ? `<p class="gst ${st[0]}"><span aria-hidden="true">${st[1]}</span> ${st[2]}</p>` : ''}
+      <p class="small">${t('合格した講の数で見ています（期末試験は入りません）。予想は、目標を決めた日からの平均のペースです。')}</p></div>`;
+  }
+  function bindGoal(p, edit) {
+    const box = document.getElementById('goalBox') || document.getElementById('goalSet'); if (!box) return;
+    const r = regOf(p), redraw = e => { box.outerHTML = goalHtml(p, e); bindGoal(p, e); }, $ = id => document.getElementById(id);
+    if ($('goalSet')) { $('goalSet').onclick = () => redraw(true); return; }
+    if ($('goalEdit')) $('goalEdit').onclick = () => redraw(true);
+    if (!edit) { goalHover(); return; }
+    let sc = (r.goal && r.goal.sc) || 'all';
+    box.querySelectorAll('[data-gsc]').forEach(b => b.onclick = () => { sc = b.dataset.gsc; box.querySelectorAll('[data-gsc]').forEach(x => x.classList.toggle('on', x === b)); });
+    box.querySelectorAll('[data-gdue]').forEach(b => b.onclick = () => { $('gDue').value = b.dataset.gdue; box.querySelectorAll('[data-gdue]').forEach(x => x.classList.toggle('on', x === b)); });
+    $('gDue').oninput = () => box.querySelectorAll('[data-gdue]').forEach(x => x.classList.toggle('on', x.dataset.gdue === $('gDue').value));
+    $('gSave').onclick = () => {
+      const due = $('gDue').value; if (!/^\d{4}-\d\d-\d\d$/.test(due) || due <= today()) { $('gDue').focus(); return; }
+      const same = r.goal && r.goal.sc === sc;   // 同じ範囲で締切だけ変える時は、はじめの日を残す（線が続く）
+      r.goal = { sc, from: same ? r.goal.from : today(), due }; save(); redraw(false);
+    };
+    if ($('gCancel')) $('gCancel').onclick = () => redraw(false);
+  }
+  // グラフに指・マウスをのせると、その日の実績と予定を出す
+  function goalHover() {
+    const box = document.querySelector('#goalBox .gchart'); if (!box) return;
+    const p = pack(), g = regOf(p).goal, d = goalData(p, g), svg = box.querySelector('svg'), tip = box.querySelector('.gtip'), hx = box.querySelector('.ghx');
+    const W = 320, L = 30, R = 10, now = today();
+    const show = e => {
+      const rc = svg.getBoundingClientRect(), vx = (e.clientX - rc.left) / rc.width * W; if (vx < L || vx > W - R) { tip.hidden = true; hx.setAttribute('hidden', ''); return; }
+      const total = Math.max(1, dayDiff(g.from, goalEnd(g, d))), dt = shiftDay(g.from, Math.round((vx - L) / (W - L - R) * total));
+      const planN = Math.min(d.tot, Math.round(d.n0 + (d.tot - d.n0) * Math.min(1, dayDiff(g.from, dt) / Math.max(1, dayDiff(g.from, g.due)))));
+      tip.innerHTML = `<b>${esc(dShort(dt))}</b><br>${dt <= now ? t('実績') + ' ' + d.at(dt) + ' · ' : ''}${t('予定')} ${planN}`;
+      tip.hidden = false; const px = (vx / W) * rc.width; tip.style.left = Math.min(rc.width - 110, Math.max(0, px - 55)) + 'px';
+      hx.setAttribute('x1', vx); hx.setAttribute('x2', vx); hx.removeAttribute('hidden');
+    };
+    svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show);
+    svg.addEventListener('pointerleave', () => { tip.hidden = true; hx.setAttribute('hidden', ''); });
+  }
+  const goalEnd = (g, d) => d.fc && d.fc > g.due ? (dayDiff(g.from, d.fc) <= dayDiff(g.from, g.due) * 1.6 ? d.fc : shiftDay(g.from, Math.round(dayDiff(g.from, g.due) * 1.6))) : g.due;
   function weekBox(p, open) {
     const r = regOf(p), plan = Object.assign({}, DEF_PLAN, r.plan || { days: [] }), dates = (r.dates || {})[r.term];
     return `<details class="more weekb" id="weekBox" ${open ? 'open' : ''}><summary>${t('わたしの週')} · ${plan.days.length ? plan.days.slice().sort((a, b) => (a || 7) - (b || 7)).map(wdName).join(' ') + ' · ' + t('{0} 分', plan.min) : t('いつでも')}</summary>
