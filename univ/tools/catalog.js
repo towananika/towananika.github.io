@@ -15,7 +15,7 @@ const AREA = { arts: 'Arts', society: 'Society', science: 'Science', culture: 'C
 function grading(sj) {   // app.js の gradingOf と同じ
   if (sj.grading) return sj.grading;
   if (!sj.goals) return { quiz: 100, final: 0 };
-  return { quiz: 40, final: 60 };   // 14講＋期末、期末を重く（2026-12-04）
+  return { quiz: 0, final: 100 };   // 小テストは練習（80% で次へ・何回でも）、成績は期末だけ（2026-12-05）
 }
 const terms = P.levels.map((l, i) => {
   const [standing, season] = String(l.titleT || '').split(' · ');
@@ -59,7 +59,7 @@ const course = c => `
       ${c.description ? `<p>${esc(c.description)}</p>` : ''}
       ${c.outcomes.length ? `<p class="h">You will be able to</p><ul>${c.outcomes.map(o => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}
       ${c.lessons.length ? `<p class="h">Lessons</p><ol>${c.lessons.map(o => `<li>${esc(o)}</li>`).join('')}</ol>` : ''}
-      ${c.grading ? `<p class="h">Grading</p><p>Weekly quizzes ${c.grading.weeklyQuizzes}%${c.grading.finalExam ? ` · Final exam ${c.grading.finalExam}%` : ''} · Pass at 80 (B-)</p>` : ''}
+      ${c.grading ? `<p class="h">Grading</p><p>${c.grading.weeklyQuizzes ? `Weekly quizzes ${c.grading.weeklyQuizzes}%${c.grading.finalExam ? ` · Final exam ${c.grading.finalExam}%` : ''}` : 'Weekly quizzes: practice, 80% to move on, retake any time · Grade from the final exam'} · Pass at 80 (B-)</p>` : ''}
     </details>`;
 const html = `<!doctype html>
 <html lang="en">
