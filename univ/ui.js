@@ -603,3 +603,9 @@ Object.assign(window.LANG_UI.en, { '{0}〜{1}年': 'Years {0}–{1}' });
 // ページ名・科目のページ（2026-12-05）
 Object.assign(window.LANG_UI.en, { '入学テストの結果': 'Entrance test report', '適性ラボ': 'Aptitude Lab', '科目のページ': 'Course page', 'テスト': 'Test',
   'いまの科目': 'Now', '合格した講 {0} / {1}': 'Lectures passed: {0} / {1}', '次の講：{0}': 'Next: {0}', '第 {0} 講': 'Lecture {0}' });
+// 今日の復習のページ（2026-12-05）
+Object.assign(window.LANG_UI.en, {
+  '忘れかけたものから3問。点数はつきません。': 'Three questions on things you are starting to forget. No score.',
+  '今日の復習はありません。また明日。': 'No review for today. See you tomorrow.',
+  'もっと復習する（{0}問）': 'Review more ({0} questions)', '今日': 'Today', '第{0}講': 'Lecture {0}', '修了': 'Completed'
+});
