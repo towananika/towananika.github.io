@@ -90,6 +90,8 @@ thead .pjh{background:var(--panel2);color:var(--muted);border-left:0;z-index:3;v
 .rowh{left:44px}
 tr.last td,tr.last th.rowh{border-bottom:2px solid var(--line)}
 .rowh small{color:var(--muted);font-weight:400;margin-left:6px}
+th.rowh[scope="row"]{white-space:nowrap;min-width:15em;max-width:none}.rowh .rn{display:inline-block;vertical-align:middle}
+.rowh .rn small{font-size:13px}.rowh .rt{float:right;margin-left:10px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 /* 初めて見る人にもわかるように（2026-12-01 remitech指定）：今日の列を色で目立たせ「今日」と書く、過去の日はうすく、
    今日より前で予約していない丸は注意の色、押せる丸はマウスを乗せると ✓ がうすく出る */
 td.today,th.today{box-shadow:inset 2px 0 0 var(--link),inset -2px 0 0 var(--link)}
@@ -374,9 +376,24 @@ const reasonText = (rs) => rs.id === 'etc' && rs.text ? rs.text : T().reasons[rs
 // 投稿時間を変えた行：変える前の日は、前の時刻の印を読む（過去の印が「まだ」に見えないように）（2026-12-01）
 const OLD_TIME = { 'nacha|IG 動画': { before: '2026-12-01', time: '20:10' }, 'reel|IG ストーリー': { before: '2026-12-01', time: '17:00' } };
 const timeOn = (ch, r, date) => { const o = OLD_TIME[ch + '|' + r.label]; return o && date < o.before ? o.time : r.time; };
+// 行は時刻の順、同じ時刻は SNS の順（2026-12-05 remitech指定）。丸の data-row はこの順の番号
+const PF_ORDER = ['X', 'IG', 'IGS', 'FB', 'TT', 'YT', 'TG'];
+const pfRank = (r) => PF_ORDER.indexOf((r.platforms || ['X'])[0]) + 1 || 99;
 function rowsOf(ch) {
-  return (groups.find((g) => g.channel === ch)?.rows || []).filter((r) => !r.reply && !r.check && !(HIDE[ch] || []).some((h) => h === r.label || h === r.label + ' ' + r.time));
+  return (groups.find((g) => g.channel === ch)?.rows || []).filter((r) => !r.reply && !r.check && !(HIDE[ch] || []).some((h) => h === r.label || h === r.label + ' ' + r.time))
+    .slice().sort((a, b) => (a.time || '').localeCompare(b.time || '') || pfRank(a) - pfRank(b));
 }
+// 行の名前をそろえる（2026-12-05 remitech指定）：SNS名（太字）＋種類（細字）。種類は 投稿・スレッド・フィード・ストーリー・動画 など。ハブのデータ（label）は変えず、表示だけ
+const PF_NAME = { X: 'X', IG: 'IG', IGS: 'IG', FB: 'FB', TT: 'TikTok', YT: 'YouTube', TG: 'Telegram' };
+const KIND_FIX = { 'ret|X 投稿予約': '投稿', 'ret|IG 投稿予約': 'フィード' };
+function nameOf(ch, r) {
+  const pf = (r.platforms || ['X']).map((x) => PF_NAME[x] || x).join('・');
+  let k = KIND_FIX[ch + '|' + r.label];
+  if (k === undefined) { k = r.label || ''; for (const p of [pf, ...(r.platforms || []).map((x) => PF_NAME[x] || x)]) if (k.startsWith(p + ' ')) { k = k.slice(p.length + 1); break; } }
+  if (!k && (r.platforms || [])[0] === 'IGS') k = 'ストーリー';
+  return { pf, kind: k };
+}
+const nameText = (ch, r) => { const n = nameOf(ch, r); return n.pf + (n.kind ? ' ' + tw(n.kind) : ''); };
 // その日の状態：ok 予約済み / todo まだ / skip 投稿しない / off 予定なし（投稿予約ボードは予約できたかだけを出す。ハブの予約タブと同じ）
 function state(ch, r, date, opt) {
   const dt = new Date(date + 'T00:00:00');
@@ -405,8 +422,8 @@ function state(ch, r, date, opt) {
 function cellOf(c, r, ri, d, today) {
   const s = state(c.id, r, d), ow = ownerOf(c.id, r, d), mk = ownSet(c.id, r, d) ? esc([...tOwner(ow)][0] || '') : '';
   const late = s === 'todo' && d < today, rs = s === 'skip' ? reasonOf(c.id, r, d) : null;
-  const title = `${esc(c.name)} ${esc(tw(r.label))} ${+d.slice(5, 7)}/${+d.slice(8)}：${late ? T().late : T().st[s]}${rs ? '（' + esc(reasonText(rs)) + '）' : ''}${ow ? ' / ' + T().owner + ' ' + tOwner(ow) : ''}`;
-  const dot = rs ? `<button type="button" class="d skip r-${rs.id}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(tw(r.label))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().st.skip}（${esc(reasonText(rs))}）">${T().rmark[rs.id]}</button>` : s === 'todo' || s === 'tmp' || (s === 'ok' && hubOk && state(c.id, r, d, { hubOnly: true }) === 'ok') ? `<button type="button" class="d ${s === 'ok' ? 'ok' : s === 'tmp' ? 'tmp' : ''}${ow ? ' oth' : ''}${late ? ' late' : ''}${d === today ? ' now' : ''}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(tw(r.label))} ${+d.slice(5, 7)}/${+d.slice(8)}：${assign ? (ow === ASSIGNEE ? T().toUnassign : T().toAssign(tOwner(ASSIGNEE))) : s === 'ok' ? T().toTodo : s === 'tmp' ? T().st.tmp : T().toDone}">${s === 'ok' || s === 'tmp' ? '✓' : mk}</button>` : `<i class="d ${s === 'todo' ? '' : s}">${s === 'ok' ? '✓' : s === 'skip' ? T().skipMark : ''}</i>`;
+  const title = `${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${late ? T().late : T().st[s]}${rs ? '（' + esc(reasonText(rs)) + '）' : ''}${ow ? ' / ' + T().owner + ' ' + tOwner(ow) : ''}`;
+  const dot = rs ? `<button type="button" class="d skip r-${rs.id}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().st.skip}（${esc(reasonText(rs))}）">${T().rmark[rs.id]}</button>` : s === 'todo' || s === 'tmp' || (s === 'ok' && hubOk && state(c.id, r, d, { hubOnly: true }) === 'ok') ? `<button type="button" class="d ${s === 'ok' ? 'ok' : s === 'tmp' ? 'tmp' : ''}${ow ? ' oth' : ''}${late ? ' late' : ''}${d === today ? ' now' : ''}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${assign ? (ow === ASSIGNEE ? T().toUnassign : T().toAssign(tOwner(ASSIGNEE))) : s === 'ok' ? T().toTodo : s === 'tmp' ? T().st.tmp : T().toDone}">${s === 'ok' || s === 'tmp' ? '✓' : mk}</button>` : `<i class="d ${s === 'todo' ? '' : s}">${s === 'ok' ? '✓' : s === 'skip' ? T().skipMark : ''}</i>`;
   return { s, ow, late, rs, title, dot };
 }
 
@@ -423,10 +440,9 @@ function render(scroll) {
       const own = OWNER[c.id + '|' + r.label] || '';
       const cells = dates.map((d) => { const x = cellOf(c, r, ri, d, today), s = x.s; if (s !== 'off' && s !== 'skip') { plan++; if (s !== 'todo') ok++; }
         return `<td class="${d === today ? 'today' : ''}${d < today ? ' past' : ''}" title="${x.title}">${x.dot}</td>`; }).join('');
-      const pf = (r.platforms || ['X']).map((x) => PF[x] || x).join('・');
       const who = own ? `<span class="tag">${T().owner} ${esc(tOwner(own))}</span>` : '';
-      const lb = tw(r.label);
-      const label = r.label && !r.label.startsWith(pf) ? `${pf}<small>${esc(lb)}${r.time ? ' ' + r.time : ''}${who}</small>` : `${esc(lb || pf)}<small>${r.time || ''}${who}</small>`;
+      const nm = nameOf(c.id, r);
+      const label = `<span class="rn"><b>${esc(nm.pf)}</b>${nm.kind ? `<small>${esc(tw(nm.kind))}</small>` : ''}${who}</span><span class="rt">${esc(r.time || '')}</span>`;
       const tip = T().tip[c.id + '|' + tw(r.label)];
       return `<th class="rowh" scope="row"${tip ? ` title="${esc(tip)}"` : ''}>${label}${tip ? ' <small>ⓘ</small>' : ''}</th>${cells}</tr>`;
     });
@@ -438,7 +454,7 @@ function render(scroll) {
   $('fixBtn').hidden = !isOwner() || !tmpList.length || assign; $('fixBtn').textContent = T().fixAll(tmpList.length);
   if (dates.includes(today)) {  // 今日まだの枠（初めて見た人も、まず何をすればいいか分かるように）
     const left = [];
-    for (const c of chans) { if (only && c.id !== only) continue; for (const r of rowsOf(c.id)) if (state(c.id, r, today) === 'todo') { const pf = (r.platforms || ['X']).map((x) => PF[x] || x).join('・'); left.push(`${c.name.length > 8 ? c.id.toUpperCase() : c.name} ${r.label && !r.label.startsWith(pf) ? pf + ' ' + r.label : (r.label || pf)}${ownerOf(c.id, r, today) ? '（' + tOwner(ownerOf(c.id, r, today)) + '）' : ''}`); } }
+    for (const c of chans) { if (only && c.id !== only) continue; for (const r of rowsOf(c.id)) if (state(c.id, r, today) === 'todo') { left.push(`${c.name.length > 8 ? c.id.toUpperCase() : c.name} ${nameText(c.id, r)}${ownerOf(c.id, r, today) ? '（' + tOwner(ownerOf(c.id, r, today)) + '）' : ''}`); } }
     $('today').textContent = left.length ? `今日まだの予約 ${left.length}件：${left.join('、')}` : '今日の予約はすべて完了です。';
   } else $('today').textContent = '';
   renderDay();
@@ -460,12 +476,11 @@ function renderDay() {
   let html = '', plan = 0, ok = 0;
   for (const c of chans) {
     if (only && c.id !== only) continue;
-    const items = rowsOf(c.id).map((r, ri) => ({ r, ri, x: cellOf(c, r, ri, day, today) })).filter((o) => o.x.s !== 'off').sort((a, b) => (timeOn(c.id, a.r, day) || '').localeCompare(timeOn(c.id, b.r, day) || ''));  // 時刻の順
+    const items = rowsOf(c.id).map((r, ri) => ({ r, ri, x: cellOf(c, r, ri, day, today) })).filter((o) => o.x.s !== 'off');  // rowsOf で時刻の順
     if (!items.length) continue;
     html += `<section class="dcard" style="--c:${esc(c.color || '#5b7bb0')}"><h3>${esc(c.name)}</h3><ul>` + items.map(({ r, ri, x }) => {
       if (x.s !== 'skip') { plan++; if (x.s !== 'todo') ok++; }
-      const pf = (r.platforms || ['X']).map((p) => PF[p] || p).join('・'), lb = tw(r.label);
-      const name = r.label && !r.label.startsWith(pf) ? `${pf} <small>${esc(lb)}</small>` : esc(lb || pf);
+      const nm = nameOf(c.id, r), name = `<b>${esc(nm.pf)}</b>${nm.kind ? ` <small>${esc(tw(nm.kind))}</small>` : ''}`;
       const st = x.late ? T().lgLate : x.rs ? T().st.skip + '：' + esc(reasonText(x.rs)) : T().st[x.s];
       return `<li class="${x.s}${x.late ? ' late' : ''}"><span class="dt">${esc(timeOn(c.id, r, day) || '')}</span><span class="dn">${name}${x.ow ? `<em>${T().owner} ${esc(tOwner(x.ow))}</em>` : ''}<span class="ds">${st}</span></span><span class="dd">${x.dot}</span></li>`;
     }).join('') + '</ul></section>';
@@ -525,7 +540,7 @@ async function toggle(btn) {
     return;
   }
   const dd = `${+date.slice(5, 7)}/${+date.slice(8)}`;
-  toast(on ? (own ? T().fixMsg(dd, tw(r.label)) : T().tmpMsg(dd, tw(r.label))) : T().doneMsg(dd, tw(r.label), false));
+  toast(on ? (own ? T().fixMsg(dd, nameText(ch, r)) : T().tmpMsg(dd, nameText(ch, r))) : T().doneMsg(dd, nameText(ch, r), false));
 }
 const postMemo = async (key, value) => {
   try {
@@ -548,7 +563,7 @@ async function confirmSlots(list) {
     say(err === 'code' ? T().badCode : err === 'many' ? T().many : T().net);
     return;
   }
-  toast(list.length === 1 ? T().fixMsg(`${+list[0].d.slice(5, 7)}/${+list[0].d.slice(8)}`, tw(list[0].r.label)) : T().fixDone(n));
+  toast(list.length === 1 ? T().fixMsg(`${+list[0].d.slice(5, 7)}/${+list[0].d.slice(8)}`, nameText(list[0].ch, list[0].r)) : T().fixDone(n));
 }
 $('fixBtn').addEventListener('click', () => confirmSlots(tmpList.slice()));
 // 押し方（2026-12-04 remitech指定）：1回クリック＝予約完了の切り替え、ダブルクリック（スマホは長押しか2回タップ）＝「投稿しない」の理由を選ぶ。
@@ -579,7 +594,7 @@ function openSkip(btn) {
   if (!r) return;
   menuFor = { ch, date, row: btn.dataset.row };
   const cur = state(ch, r, date) === 'skip' ? reasonOf(ch, r, date) : null, m = $('skipmenu');
-  m.innerHTML = `<p>${esc(T().skipHead(`${+date.slice(5, 7)}/${+date.slice(8)}`, tw(r.label)))}</p>` +
+  m.innerHTML = `<p>${esc(T().skipHead(`${+date.slice(5, 7)}/${+date.slice(8)}`, nameText(ch, r)))}</p>` +
     REASONS.map((id) => `<button type="button" role="menuitemradio" aria-checked="${cur && cur.id === id}" data-r="${id}"><i class="d skip r-${id}">${T().rmark[id]}</i>${esc(id === 'etc' && cur && cur.id === 'etc' && cur.text ? T().reasons.etc + '：' + cur.text : T().reasons[id])}</button>`).join('') +
     (cur ? `<hr><button type="button" role="menuitem" data-r=""><i class="d"></i>${esc(T().skipBack)}</button>` : '');
   m.hidden = false;
@@ -628,7 +643,7 @@ async function setSkip(f, v) {
     return;
   }
   const dd = `${+date.slice(5, 7)}/${+date.slice(8)}`;
-  toast(on ? T().skipMsg(dd, tw(r.label), reasonText(reasonOf(ch, r, date))) : T().doneMsg(dd, tw(r.label), false));
+  toast(on ? T().skipMsg(dd, nameText(ch, r), reasonText(reasonOf(ch, r, date))) : T().doneMsg(dd, nameText(ch, r), false));
 }
 // 担当の付け外し：その枠の memos「own|枠の鍵」に名前を書く（外すときは、行の決まりで担当なら '-'、そうでなければ空）
 async function setOwner(btn) {
@@ -650,7 +665,7 @@ async function setOwner(btn) {
     say(err === 'code' ? T().badCode : err === 'many' ? T().many : T().net);
     return;
   }
-  toast(T().assignDone(`${+date.slice(5, 7)}/${+date.slice(8)}`, tw(r.label), tOwner(ASSIGNEE), on));
+  toast(T().assignDone(`${+date.slice(5, 7)}/${+date.slice(8)}`, nameText(ch, r), tOwner(ASSIGNEE), on));
 }
 // 「担当 ウニョン」ボタン：オンの間は丸を押すと担当の付け外し。もう一度押すとオフ（ふつうの予約チェック）
 function setAssign(v) {
