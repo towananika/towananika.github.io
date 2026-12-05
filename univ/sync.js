@@ -1,7 +1,7 @@
 // ログインと同期（だれでも使える）。とわなにかの他のページ（トライアスロン・REEL）と同じ Firebase のアカウント。
 // ログインしなくても遊べる（記録はこの端末の localStorage）。ログインすると記録をクラウドにも置き、別の端末でも続きから。
 // クラウドに置くのは記録（XP・単位・復習の状態など）だけ。名前やメールは置かない。
-// Firestore のルール：langProgress/{uid} は本人だけが読み書きできる（lang/CLOUD.md）。
+// Firestore のルール：langProgress/{uid} は本人だけが読み書きできる（univ/CLOUD.md）。
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAuth, deleteUser, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';

@@ -1,12 +1,12 @@
 // 科目案内（Course Catalog）を data/en.js から作る：catalog/index.html（人が読む）と catalog.json（AI・アプリが読む）
 // 2026-12-03 ひびき「外部ユーザーやAIも訪問して使って良い」。問題と答えは出さない（テストの信頼のため）。科目名・目標・島の名前・成績の付け方だけ
-// 使い方：lang フォルダで  node tools/catalog.js
+// 使い方：univ フォルダで  node tools/catalog.js
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 global.window = {};
 require(path.join(ROOT, 'data/en.js'));
 const P = window.LANG_PACKS.en;
-const URL = 'https://towananika.github.io/lang/';
+const URL = 'https://towananika.github.io/univ/';
 
 // 番号は app.js の sjInfo と同じ決め方（100番台＝A1・A2、200＝B1、300＝B2、400＝C1 以上。教養は GEN）
 const band = { A1: 100, A2: 100, B1: 200, 'B1+': 200, B2: 300, 'B2+': 300 }, seen = {};
