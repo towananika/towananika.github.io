@@ -566,3 +566,5 @@ Object.assign(window.LANG_UI.en, {
   '大事な語': 'Key terms', '自分のことばで、1〜2文で説明してみよう（保存しません）': 'Explain it in your own words, in 1–2 sentences (not saved)',
   '答えと見くらべる': 'Compare with the answer', 'とじる': 'Close'
 });
+// 手順をならべる（2026-12-05）
+Object.assign(window.LANG_UI.en, { '手順をならべる': 'Put the steps in order', '手順': 'Steps', '手順のならべかえ': 'Ordering steps' });
