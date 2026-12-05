@@ -277,6 +277,9 @@ main { max-width: 640px; margin: auto; padding: 16px 16px 120px; }
 .gain { font-size: 15px; color: var(--lamp); }
 .detail { margin: 0 auto 10px; font-size: 16px; overflow-wrap: anywhere; }
 .detail .newsp, .detail .letter { font-size: 22px; color: var(--sea); }
+/* 答え合わせの帯が出たら、その高さだけ下をあけて、選択肢が帯の下にかくれないようにする */
+.play.answered { padding-bottom: calc(var(--sheet-h, 0px) + 8px); }
+.play.answered .opt:disabled:not(.right):not(.wrong) { opacity: .55; }
 
 /* ---------- ラッシュ ---------- */
 .clock { flex: 1; height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; }
