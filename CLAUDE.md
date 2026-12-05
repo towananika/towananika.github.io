@@ -19,6 +19,8 @@ towananika の公開サイトはすべてこの1つのリポジトリにある�
 | `tool/` | /tool/ | 生活の道具（為替・保証金など） | `tool/CLAUDE.md` |
 | `triathlon/` | /triathlon/ | ゲーム「トライアスロン」 | `triathlon/AGENTS.md` |
 | `uso/` | /uso/ | ゲーム「ひとりだけ、うそ」（AIが演じる3人のうち1人だけがうそ。話を聞いて見抜く推理。見本の事件はキーなし、AIの事件は Gemini（キーは端末の `hb-gemini-key`、響の読み取りページと同じ）。企画書は project-files の `ai-game/plan.md`） | — |
+| `asobi/` | /asobi/ | あそびの好みさがし（2026-12-05。1分のミニゲームを遊んで1タップで評価→好きなゲームの種類を％で。記録は localStorage `asobi-taste-v1`。結果はコピーしてAIに貼れる。ミニゲームは `MINI.<id>`、一覧は `GAMES`） | — |
+| `nyanya/` | /nyanya/ | ゲーム「にゃん屋（仮）」（2026-12-05。ねこの屋台、絵文字の材料を2つまぜて料理を投げる。企画書は project-files の `emoji-game/plan.md`。記録は localStorage `nyanya-v1`。レシピは `RECIPES`、夜は `NIGHTS`） | — |
 | `yuyu/` | /yuyu/ | YUYU KANNONDO（カンボジアの観音堂の SNS の記録） | `yuyu/CLAUDE.md` |
 
 - 作業は該当フォルダの中で。そのフォルダの CLAUDE.md / AGENTS.md の決まりに従う。コマンド（`node tools/...` など）もそのフォルダで実行する。
