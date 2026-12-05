@@ -551,3 +551,18 @@ Object.assign(window.LANG_UI.en, {
   'あなたが受け始めた版：{0}': 'You started with the {0}', '版と改善': 'Editions and updates',
   '科目の内容は、月の区切りで直したり新しくしたりします（変えない月もあります）。誤字の直しはいつでも。学んでいる途中で新しい版になっても、取った点・単位・成績はそのままで、続きは新しい版で学びます。': 'Course content is fixed or improved at the turn of each month (some months it does not change). Typos are fixed any time. If a new edition arrives while you are taking a course, your scores, credits and grade stay as they are, and you continue in the new edition.'
 });
+// わたしの伸ばしどころ（2026-12-05）
+Object.assign(window.LANG_UI.en, {
+  'わたしの伸ばしどころ': 'Where you can grow',
+  '講を2つ以上すると、身につきやすい目標と、あと少しの目標がここに出ます。': 'After two or more lectures, the goals that come easily to you and the ones that need a little more will show here.',
+  '最初の点 {0}% · 合格まで平均 {1} 回': 'First score {0}% · {1} tries to pass on average',
+  '講の最初の点と、合格までの回数から、目標ごとに見ています。': 'Based on your first score in each lecture and how many tries it took to pass, goal by goal.',
+  'あと少し（もう一度で伸びる）': 'Almost there (one more round helps)', '短い復習': 'Short review', 'まとめで見直す': 'See the summary',
+  'よく身についている': 'Going well', '深める問い': 'Go deeper', '次の講へ': 'Next lecture', 'ふつう：{0} つの目標': 'Goals on track: {0}',
+  'この伸ばし方について': 'About this way of growing',
+  'まず「あと少し」の目標を短く復習して身につけてから、先へ進みます（マスタリー学習。効果が大きいと分かっている方法です）。よく身についた目標は、自分のことばで説明する「深める問い」でさらに伸ばします。': 'First, a short review of the goals that are almost there, so you master them before moving on (mastery learning, a method with strong evidence). For goals that are going well, "Go deeper" asks you to explain in your own words.',
+  '「目で見る型」「耳で聞く型」のような学習スタイルで分けることはしません。合わせても成績が上がるという根拠が弱いためです。': 'We do not sort you into learning styles like "visual" or "auditory". There is little evidence that matching them improves results.',
+  '点は成績には入りません。あなたの端末の記録だけから出しています。': 'This is not part of your grades. It comes only from the record on your device.',
+  '大事な語': 'Key terms', '自分のことばで、1〜2文で説明してみよう（保存しません）': 'Explain it in your own words, in 1–2 sentences (not saved)',
+  '答えと見くらべる': 'Compare with the answer', 'とじる': 'Close'
+});
