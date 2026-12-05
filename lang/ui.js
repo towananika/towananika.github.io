@@ -439,6 +439,15 @@ window.LANG_UI.ja = {
   'about {0} min': '約{0}分', 'change': '変える', 'on pace': '予定どおり', 'not measured': '測っていません',
   'Word origin': '語源', 'Your goal': 'あなたの目標',
   '{0} minutes of study. Time for a {1}-minute break?': '{0}分勉強しました。{1}分休けいしませんか？', 'A short break helps you focus again. Stand up, drink water, look far away.': '短い休けいで、また集中できます。立って、水を飲んで、遠くを見ましょう。', 'Take a break': '休けいする', 'Keep going': 'つづける', 'Break': '休けい', 'Back to study': '勉強にもどる', 'Break over': '休けいおわり', 'Breaks': '休けい', 'Off': 'オフ', '{0} min study · {1} min break': '{0}分勉強 · {1}分休けい', 'After this much study, Towana suggests a short break at the end of a class.': 'この時間勉強すると、授業の終わりに短い休けいをすすめます。',
+  '{0} minutes of study. Now a {1}-minute break.': '{0}分勉強しました。ここで{1}分の休けいです。', 'Classes open again at {0}.': '{0} に授業がまた開きます。', 'Start the break': '休けいを始める',
+  'Classes open again when the timer ends.': 'タイマーが終わると、授業がまた開きます。', 'You can turn breaks off in My Page.': '休けいはマイページでオフにできます。', 'Home': 'ホーム',
+  'Your brain keeps working while you rest. This is part of learning.': '休んでいる間も、脳は覚えたことを整理しています。これも勉強のうちです。', 'Stand up and stretch. Look at something far away.': '立って、のびをしましょう。遠くを見て。',
+  'Drink some water. You did good work.': '水を一杯どうぞ。よくがんばりました。', 'Close your eyes for a minute. Breathe slowly.': '1分だけ目を閉じて、ゆっくり息をしましょう。', 'Walk a little. Moving helps memory.': '少し歩きましょう。体を動かすと覚えやすくなります。',
+  'Your rhythm': 'あなたのリズム', 'Your answers stay steady even after {0} minutes.': '{0}分たっても、答えの正しさと速さは落ちていません。', 'After about {0} minutes, your accuracy falls by {1} points.': '{0}分ごろから、正答率が {1} 点下がります。',
+  'After about {0} minutes, you answer more slowly.': '{0}分ごろから、答えるのがおそくなります。', 'Suggestion: {0} min study · {1} min break. (from {2} classes)': 'おすすめ：{0}分勉強 · {1}分休けい（{2}回の授業から）', 'You use this rhythm.': 'このリズムを使っています。', 'Use {0} + {1}': '{0} + {1} を使う',
+  'To suggest your rhythm, Towana needs some longer study sessions (20 minutes or more).': 'リズムを出すには、20分以上続けて勉強した記録がもう少し要ります。',
+  'Towana learns your rhythm as you study: when your answers slow down or start to slip. Suggestion after {0} classes ({1} so far).': '勉強しながら、答えがおそくなったり、まちがいが増えたりする時間を見つけます。{0}回の授業のあとに提案します（いま {1} 回）。',
+  'When it is on, a break starts after this much study, and classes stay closed until the break ends.': 'オンにすると、この時間勉強したら休けいが始まり、終わるまで授業は開きません。', 'The rhythm record stays on this device only.': 'リズムの記録はこの端末の中だけに置きます。',
   '{0} weeks left': 'あと {0} 週', '{0} left · by Sunday': 'あと {0} · 日曜まで', '{0} to catch up · late is OK': 'あと {0} · 遅れても大丈夫'
 };
 Object.assign(window.LANG_UI.en, {
