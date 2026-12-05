@@ -286,6 +286,8 @@
           // 読み物：本文の語（説明つき）は語として、内容の問いは 'c' として（'c' は本文といっしょの時だけ出す）
           if (!u.noGloss) u.gloss.forEach(([w, m, star, def]) => out.push({ k: p.id + '|w|' + w, kind: 'w', unit: u.id, w, m, star, def, say: w, picStage: false }));
           u.qs.forEach((c, qi) => out.push({ k: p.id + '|c|' + c.q, kind: 'c', unit: u.id, q: c.q, a: c.a, bad: c.bad, star: c.star, say: c.a, qi }));
+          // 手順をならべる（2026-12-05 ひびき「分かるべきこと・知識・方法・順番を学習素材に」）：u.steps があれば1問
+          if (u.steps) out.push({ k: p.id + '|c|' + u.id + '|ord', kind: 'c', ord: true, unit: u.id, q: u.stepsQ || 'Put the steps in the right order.', a: u.steps.join(' → '), steps: u.steps, star: 3, say: '', qi: -1 });
         } else if (u.kind === 'roots') {
           u.list.forEach(([w, m, ex, star, en]) => out.push({ k: p.id + '|g|' + w, kind: 'g', unit: u.id, w, m, ex, star, en, say: ex }));
         } else if (u.kind === 'build') {
@@ -453,6 +455,7 @@
         return choice(it, 'mhear', t('聞き分ける'), '🔊', '', it.img + ' ' + it.w, [it.altImg + ' ' + it.alt], { say: it.say, auto: true });
       return choice(it, 'mpic', t('絵に合う語は？'), it.img, '', it.w, [it.alt], { say: it.say, sayBtn: true, bigPrompt: true });
     }
+    if (it.kind === 'c' && it.ord) { const J = jaU(it.unit), st = J && J.st ? J.st : it.steps; const f = unitById(it.unit), un = f ? f.u : null; return { it, type: 'steps', label: t('手順をならべる'), prompt: J && J.st ? (J.stq || (un ? un.title + '：' : '') + '正しい順にならべよう。') : (un && un.titleT ? un.titleT + ': ' : '') + it.q, answer: st.join(' '), chips: shuffle(st.slice()) }; }
     if (it.kind === 'c') { const jq = (jaU(it.unit) || {}).q, j = jq && jq.at(it.qi); return j ? choice(it, 'read', t('本文の内容は？'), j[0], '', j[1], j[2], { passage: true }) : choice(it, 'read', t('本文の内容は？'), it.q, '', it.a, it.bad, { passage: true }); }
     if (it.kind === 'l') {
       if (hard || Math.random() < 0.5) return choice(it, 'lhear', t('この音のつづりは？'), it.m, '', it.w, distract(it, 'w', 3, ['l']), { say: it.say, sayBtn: true });
@@ -1677,7 +1680,8 @@
       : u.noGloss ? chunks(u.text).map(x => `<p>${boldK(esc(x), ks)}</p>`).join('')
       : chunks(u.text).map(x => `<p>${glossHtml(x, u.gloss)}</p>`).join('');
     if (!full || (!b && !sm.length)) return body;
-    return `${b ? `<section class="bluf"><h3>${t('この講の答え')}</h3><p>${boldK(esc(b), ks)}</p></section>` : ''}<h3 class="ph">${t('物語と説明')}</h3>${body}${sm.length ? `<section class="sumbox"><h3>${t('まとめ')}</h3><ul>${sm.map(x => `<li>${boldK(esc(x), ks)}</li>`).join('')}</ul></section>` : ''}`;
+    const st = (J && J.st) || u.steps;   // 手順（番号つき）：暮らしの科目など
+    return `${b ? `<section class="bluf"><h3>${t('この講の答え')}</h3><p>${boldK(esc(b), ks)}</p></section>` : ''}<h3 class="ph">${t('物語と説明')}</h3>${body}${st ? `<section class="sumbox stepbox"><h3>${t('手順')}</h3><ol>${st.map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>` : ''}${sm.length ? `<section class="sumbox"><h3>${t('まとめ')}</h3><ul>${sm.map(x => `<li>${boldK(esc(x), ks)}</li>`).join('')}</ul></section>` : ''}`;
   }
   function bindGloss(u, box) {
     const g = {}; u.gloss.forEach(([w, m, , def]) => { g[w.toLowerCase()] = [def, m]; });
@@ -1896,7 +1900,7 @@
       </section>`;
     document.getElementById('back').onclick = home; window.scrollTo(0, 0);
   }
-  const srcHtml = u => jaU(u.id) ? `<p class="src">出典：とわなアカデミーのオリジナル（AI を使って作成）。広く教えられている内容をもとに書いています。</p>` : `<p class="src">${t('出典：')}${u.src ? esc(u.src) : t(u.lines ? 'とわなアカデミーのオリジナル（AI を使って作成）。人物と出来事は架空です。' : 'とわなアカデミーのオリジナル（AI を使って作成）。')}</p>`;
+  const srcHtml = u => jaU(u.id) && jaU(u.id).src ? `<p class="src">出典：${esc(jaU(u.id).src)}</p>` : jaU(u.id) ? `<p class="src">出典：とわなアカデミーのオリジナル（AI を使って作成）。広く教えられている内容をもとに書いています。</p>` : `<p class="src">${t('出典：')}${u.src ? esc(u.src) : t(u.lines ? 'とわなアカデミーのオリジナル（AI を使って作成）。人物と出来事は架空です。' : 'とわなアカデミーのオリジナル（AI を使って作成）。')}</p>`;
   function readScreen() {
     focus(true);
     const u = R.passage;
@@ -2082,7 +2086,7 @@
   }
 
   /* 日本語で受けている教養などの科目：内容の問いの答え合わせも日本語で（2026-12-05 ひびき「回答のとき、英語で表示されるもの」） */
-  const jaC = it => { const jq = it && it.kind === 'c' && (jaU(it.unit) || {}).q; return jq ? jq.at(it.qi) : null; };
+  const jaC = it => { if (it && it.ord) { const J = jaU(it.unit); return J && J.st ? [J.stq || '正しい順にならべよう。', J.st.join(' → ')] : null; } const jq = it && it.kind === 'c' && (jaU(it.unit) || {}).q; return jq ? jq.at(it.qi) : null; };
   function detailOf(q) {
     const it = q.it, p = pack();
     const jp = enOnly() ? '' : `<small class="jp">${esc(it.m || '')}</small>`;
@@ -2547,7 +2551,7 @@
       <table class="tr">${coreOf(p, d).length ? row(t('コア科目'), coreOf(p, d).filter(x => hasCr(p, x.sj)).length, coreOf(p, d).length) : ''}${areasOf(p, d).length ? row(t('教養の分野'), areasOf(p, d).filter(a => areaDone(p, a)).length, areasOf(p, d).length) : ''}${row(t('専攻必須'), e.req, d.req)}${row(t('専攻選択'), e.maj, d.maj)}${row(t('教養'), e.gen, d.gen)}${d.min ? row(t('副専攻'), e.min, d.min) : ''}${any ? row(t('自由選択'), Math.max(0, e.total - Math.min(e.req, d.req) - Math.min(e.maj, d.maj) - Math.min(e.gen, d.gen) - Math.min(e.min, d.min || 0)), any) : ''}${row(t('合計'), e.total, d.total)}${termsNeed(r, d) ? row(t('登録して終えた学期'), termsDone(r), termsNeed(r, d)) : ''}</table></div>`;
   }
   // わたしの学び方（成績表の中）：答えの記録だけから。データが少ない間は「まだ」と出す
-  const TYPES = { pic: '絵 → 語', hearpic: '聞いて絵', listen: '聞きとり', def: '説明 → 語', wdef: '語 → 説明', order: 'ならべかえ', fill: '穴うめ', spell: 'つづり', tiles: 'つづりを組み立てる', find: 'まちがい探し', gpick: '正しい文', gfill: '文法の穴うめ', gfix: 'まちがいを直す', mhear: '聞き分け', mpic: '音とつづり', read: '読む', speak: '話す', grev: '語の部品', gmean: '語の部品', guess: '分けて当てる' };
+  const TYPES = { steps: '手順のならべかえ', pic: '絵 → 語', hearpic: '聞いて絵', listen: '聞きとり', def: '説明 → 語', wdef: '語 → 説明', order: 'ならべかえ', fill: '穴うめ', spell: 'つづり', tiles: 'つづりを組み立てる', find: 'まちがい探し', gpick: '正しい文', gfill: '文法の穴うめ', gfix: 'まちがいを直す', mhear: '聞き分け', mpic: '音とつづり', read: '読む', speak: '話す', grev: '語の部品', gmean: '語の部品', guess: '分けて当てる' };
   const SLOTS = [['朝', [5, 11]], ['昼', [12, 17]], ['夜', [18, 22]], ['深夜', [23, 4]]];
   function profileHtml() {
     const rows = {}; Object.entries(S.qt || {}).forEach(([k, a]) => { const n = TYPES[k] || k; const o = rows[n] = rows[n] || [0, 0]; o[0] += a[0]; o[1] += a[1]; });

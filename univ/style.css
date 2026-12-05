@@ -1507,3 +1507,8 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .growp { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 12px; margin: 10px 0; }
 .growp textarea { width: 100%; box-sizing: border-box; font: inherit; }
 .dcl small.dtp { display: block; color: var(--muted, #667); font-size: 12px; line-height: 1.45; margin: 2px 0 2px; }
+/* 手順をならべる（2026-12-05） */
+.chips.steps, .built.steps { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
+.chips.steps .chip, .built.steps .chip { text-align: left; white-space: normal; font-size: 15px; line-height: 1.4; }
+.built.steps { counter-reset: st; }
+.built.steps .chip::before { counter-increment: st; content: counter(st) ". "; font-weight: 700; }
