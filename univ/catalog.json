@@ -1220,6 +1220,44 @@
       "weeklyQuizzes": 0,
       "finalExam": 100
      }
+    },
+    {
+     "id": "gmc",
+     "code": "ENG 250",
+     "title": "Bridge: The Germanic core of English",
+     "credits": 3,
+     "category": "Major elective",
+     "area": null,
+     "description": "Why does English have two words for almost everything: begin and commence, ask and inquire, cow and beef? The short everyday words are Germanic; the long formal ones came later from French and Latin. Master the core first.",
+     "level": "B1",
+     "status": "open",
+     "outcomes": [
+      "Explain where the two layers of English words came from",
+      "Match everyday Germanic words with their formal French and Latin partners",
+      "Build meaning with Germanic tools: phrasal verbs, strong verbs and compounds",
+      "Choose the right layer for speaking and writing",
+      "Know the key words"
+     ],
+     "lessons": [
+      "1066: The year English got two layers",
+      "The most common words are Germanic",
+      "Cow in the field, beef on the table",
+      "Phrasal verbs: small verbs, big meanings",
+      "Begin or commence: same meaning, different feeling",
+      "Body words: hand and manual",
+      "Home and family: words with German cousins",
+      "Why the most common verbs are irregular",
+      "Building words the Germanic way",
+      "The power of short words",
+      "Father and pater: a sound rule",
+      "The word “they” came from the Vikings",
+      "Core words at work",
+      "Using both layers well"
+     ],
+     "grading": {
+      "weeklyQuizzes": 0,
+      "finalExam": 100
+     }
     }
    ]
   },
@@ -2062,9 +2100,9 @@
   }
  ],
  "counts": {
-  "courses": 77,
-  "open": 61,
-  "lessons": 303
+  "courses": 78,
+  "open": 62,
+  "lessons": 317
  },
  "note": "Course names, outcomes and lesson titles only. Questions and answers are not published, so that tests stay fair."
 }
