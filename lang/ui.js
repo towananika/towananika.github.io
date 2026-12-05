@@ -530,3 +530,11 @@ Object.assign(window.LANG_UI.en, {   // 期末の準備（2026-12-05）
 Object.assign(window.LANG_UI.en, { 'まだ学んでいない': 'Not studied yet' });
 Object.assign(window.LANG_UI.en, { '講をすべて合格すると受けられます': 'Pass all classes first.', '講の半分を終えたら、成績に入らない練習テストと準備チェックで期末にそなえます。': 'From the halfway point, an ungraded practice test and a readiness check help you prepare for the final.' });
 Object.assign(window.LANG_UI.en, { '単位は、かけた時間ではなく、学習目標を身につけたかで決まります。講の小テストと期末試験が、目標ごとに確かめます。時間は目安で、人によってちがいます。': 'Credit depends on mastering the learning goals, not on hours spent. Class quizzes and the final check each goal. Times are only a guide and differ from person to person.' });
+Object.assign(window.LANG_UI.en, {   // 学び方の工夫（2026-12-05）
+  '学び方の工夫': 'Study helpers', '1日の目安（60分）': 'Daily guide (60 min)', '夜は寝ることをすすめる': 'Suggest sleep at night', '20分ごとに目を休める': 'Rest your eyes every 20 min',
+  '研究にもとづく小さな一言を、授業の終わりに出します。授業は止めません。押すとオン・オフ。': 'Short research-based tips at the end of a class. They never stop your class. Tap to turn each on or off.',
+  'もう遅い時間です。眠っている間に、今日学んだことが記憶に整理されます。続きは明日の朝の復習で。': 'It is late. Sleep helps today’s learning settle into memory. Pick it up with tomorrow morning’s review.',
+  '今日はもう {0} 分学びました。続きは明日に分けたほうが、長く残ります。': 'You have studied {0} minutes today. Spreading the rest over tomorrow helps it last longer.',
+  '続けて20分学びました。20秒だけ、遠く（6メートルほど先）を見て目を休めましょう。': '20 minutes in a row. Rest your eyes: look at something about 6 meters away for 20 seconds.'
+});
+Object.assign(window.LANG_UI.ja, { 'Rest without your phone. Quiet rest helps new memories settle.': 'スマホを見ずに休みましょう。静かに休むと、覚えたことが残りやすくなります。' });
