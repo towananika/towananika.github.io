@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="description" content="にゃん屋（仮）。ねこの屋台で、絵文字の材料を2つまぜて投げると料理になる。つかれたお客さんを😋に。1夜1〜3分。">
+<meta name="theme-color" content="#1a1430">
+<title>にゃん屋（仮） | とわなにか</title>
+<style>
+:root{
+  --bg:#1a1430; --panel:#2a2148; --tile:#352a5a; --line:#4a3d78; --ink:#fff6e8; --sub:#b9acd6;
+  --lamp:#ffb547; --lamp-ink:#2a1a00; --good:#6fe0a0; --bad:#ff7a7a;
+  --f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:linear-gradient(180deg,#120d26 0%,#2b1d4a 55%,#3d2340 100%);color:var(--ink);font:400 15px/1.6 var(--f);user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.app{position:relative;max-width:520px;height:100%;margin:0 auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+/* far background made of emoji */
+.far{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.far span{position:absolute;opacity:.13;filter:saturate(.6)}
+.top{display:flex;align-items:center;gap:8px;padding:10px 14px;z-index:2}
+.top .night{font-weight:800;letter-spacing:.05em}
+.top .sp{flex:1}
+.top button{background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:4px 10px;font-size:18px}
+/* stage */
+.stage{position:relative;flex:1;display:flex;justify-content:center;align-items:center;gap:6px;z-index:1;min-height:0}
+.cust{position:relative;display:flex;flex-direction:column;align-items:center;width:46%;max-width:220px;transition:transform .4s,opacity .4s}
+.cust.in{animation:walkin .5s ease-out}
+.cust.out{transform:translateX(120%);opacity:0}
+@keyframes walkin{from{transform:translateX(-120%);opacity:0}to{transform:none;opacity:1}}
+.says{background:#fff6e8;color:#222;border-radius:14px;padding:2px 10px;font-size:20px;position:relative;margin-bottom:6px;white-space:nowrap}
+.says:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:#fff6e8;border-bottom:0}
+.want{background:rgba(255,255,255,.1);border:1px dashed rgba(255,255,255,.35);border-radius:14px;padding:2px 10px;font-size:20px;margin-bottom:6px;white-space:nowrap}
+.want b{font-size:26px;vertical-align:-3px}
+.face{position:relative;font-size:76px;line-height:1.1}
+.mood{position:absolute;right:-14px;top:-6px;font-size:34px;transition:transform .15s}
+.mood.pop{transform:scale(1.4)}
+.gauge{width:80%;height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:6px}
+.gauge i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd36e,#ff9d5c);transition:width .4s}
+.stage.two .says,.stage.two .want{font-size:15px;padding:2px 7px}.stage.two .want b{font-size:20px}.stage.two .face{font-size:60px}
+.left{font-size:13px;color:var(--sub);margin-top:2px}
+/* counter */
+.counter{position:relative;z-index:2;background:linear-gradient(180deg,#6b3b22,#4a2716);border-top:6px solid #8a5233;padding:8px 12px 12px;border-radius:18px 18px 0 0}
+.catrow{display:flex;align-items:center;gap:10px;margin:-44px 0 6px}
+.cat{font-size:52px;line-height:1;transition:transform .15s}
+.cat.pop{transform:scale(1.25) rotate(-8deg)}
+.line{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 10px;font-size:14px;min-height:36px}
+.hand{font-size:22px;background:rgba(0,0,0,.25);border-radius:12px;padding:2px 10px;white-space:nowrap}
+.tray{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ing{font-size:34px;line-height:1;background:#f5e3c6;border-radius:14px;padding:10px 0;box-shadow:0 3px 0 #b8916a;transition:transform .1s}
+.ing:active{transform:translateY(2px);box-shadow:0 1px 0 #b8916a}
+.ing.sel{background:#ffd36e;transform:translateY(-4px)}
+.ing.hint{animation:hint 1s infinite}
+@keyframes hint{50%{box-shadow:0 0 0 4px #fff,0 3px 0 #b8916a}}
+.tray.busy{pointer-events:none;opacity:.85}
+/* fx */
+.fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+.fly{position:absolute;font-size:40px;line-height:1;transform:translate(-50%,-50%);will-change:transform}
+/* overlays */
+.ov{position:fixed;inset:0;z-index:60;background:rgba(10,6,24,.82);display:flex;align-items:center;justify-content:center;padding:20px}
+.box{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px 20px;text-align:center;max-height:90vh;overflow:auto}
+.box h1{font-size:30px;margin:6px 0 2px;letter-spacing:.08em}
+.box h2{font-size:22px;margin:4px 0}
+.big{font-size:64px;line-height:1.2}
+.sub{color:var(--sub);font-size:14px;margin:4px 0 14px}
+.btn{display:block;width:100%;border-radius:14px;padding:13px 16px;font-weight:800;font-size:17px;background:var(--lamp);color:var(--lamp-ink);margin-top:10px}
+.btn.ghost{background:var(--tile);color:var(--ink);border:1px solid var(--line)}
+.nights{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.nights button{background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:8px 0;font-size:22px;line-height:1.2}
+.nights button small{display:block;font-size:11px;color:var(--sub)}
+.nights button:disabled{opacity:.3}
+.book{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
+.book div{background:var(--tile);border-radius:12px;padding:6px 0;font-size:30px;line-height:1.2}
+.book div small{display:block;font-size:10px;color:var(--sub)}
+.book .no{opacity:.35;filter:grayscale(1)}
+.stars{font-size:40px;letter-spacing:4px}
+.share{background:var(--tile);border-radius:12px;padding:8px;font-size:22px;margin:8px 0}
+.lan{font-size:48px;animation:sway 3s ease-in-out infinite;display:inline-block;transform-origin:top}
+@keyframes sway{50%{transform:rotate(6deg)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="far" id="far"></div>
+  <div class="top">
+    <span class="night" id="nightLabel">🌙</span>
+    <span class="sp"></span>
+    <button id="bookBtn" aria-label="レシピ帳">📖</button>
+    <button id="soundBtn" aria-label="音">🔔</button>
+    <button id="homeBtn" aria-label="タイトルへ">🏮</button>
+  </div>
+  <div class="stage" id="stage"></div>
+  <div class="counter">
+    <div class="catrow">
+      <div class="cat" id="cat">😺</div>
+      <div class="line" id="line">…</div>
+      <div class="hand" id="hand" hidden></div>
+    </div>
+    <div class="tray" id="tray"></div>
+  </div>
+</div>
+<div class="fx" id="fx"></div>
+<div class="ov" id="ov"><div class="box" id="box"></div></div>
+
+<script>
+(() => {
+// ---------- data ----------
+// 2つの材料 → 料理。キーは並べかえた組み合わせ。
+const RECIPES = {
+  '🍚🧂':'🍙','🥚🔥':'🍳','🌾🔥':'🍞','🌾💧':'🍜','🫘💧':'☕','🥬🔥':'🍲','🌿💧':'🍵','🍓🥛':'🍰',
+  // かくし料理（自由にまぜて見つける）
+  '🍚🔥':'🍘','🌾🥛':'🥞','🥚🥛':'🍮','🍓💧':'🧃','🥬🧂':'🥗','🥬🌶️':'🫕','🍚💧':'🥣','🌿🥛':'🧋','🫘🥛':'🍫','🌶️🔥':'🌋'
+};
+const NAMES = {'🍙':'おにぎり','🍳':'目玉焼き','🍞':'パン','🍜':'ラーメン','☕':'コーヒー','🍲':'なべ','🍵':'お茶','🍰':'ケーキ',
+  '🍘':'せんべい','🥞':'ホットケーキ','🍮':'プリン','🧃':'ジュース','🥗':'サラダ','🫕':'チゲ','🥣':'おかゆ','🧋':'ラテ','🍫':'チョコ','🌋':'激辛マグマ'};
+const MAIN = ['🍙','🍳','🍞','🍜','☕','🍲','🍵','🍰'];
+const SPICY = new Set(['🌶️','🫕','🌋']);
+const key = (a,b) => [a,b].sort().join('');
+const split = s => [...new Intl.Segmenter('ja',{granularity:'grapheme'}).segment(s)].map(x=>x.segment);
+for (const k of Object.keys(RECIPES)){ const [a,b]=split(k), v=RECIPES[k]; delete RECIPES[k]; RECIPES[key(a,b)]=v; }
+const ingOf = {}; for (const [k,v] of Object.entries(RECIPES)) if (!ingOf[v]) ingOf[v] = k;
+const ING_ORDER = ['🍚','🧂','🥚','🔥','🌾','💧','🌶️','🫘','🥬','🌿','🍓','🥛'];
+
+// 夜ごとのお客さん。who=人, says=絵文字の悩み, want=食べたいもの（順に）, base=ふだんの顔
+const C = (who,says,want,base='😩') => ({who,says,want,base});
+const NIGHTS = [
+  {t:'0夜目',theme:'🏮',ings:4,gift:'🌾',cat:'きょうから屋台をひらくにゃ',
+    q:[[C('🧑‍💼','😩🌙',['🍙'])]]},
+  {t:'1夜目',theme:'📅',ings:5,gift:'💧',cat:'月曜の朝はみんなつらいにゃ',
+    q:[[C('🧑‍💼','📅☀️😩',['🍳','🍙'])],[C('👩‍💼','⏰🏃‍♀️💦',['🍞'],'😰')],[C('🧑‍💻','💻🌙😴',['🍳'],'😪')]]},
+  {t:'2夜目',theme:'💸',ings:7,gift:'🫘',cat:'給料日前でも、おなかはすくにゃ',
+    q:[[C('🧑‍🎓','💸😢',['🍜'],'😢')],[C('👨‍🎓','📚💸🪙',['🍙','🍜'],'😔')],[C('🧔','🪙❓',['🍞','🍜'],'😐')]]},
+  {t:'3夜目',theme:'⏰',ings:8,gift:'🥬',cat:'締め切り明けには、これにゃ',
+    q:[[C('🧑‍💻','⏰✅😮‍💨',['☕'],'😮‍💨')],[C('👩‍🎨','🎨🌙',['☕','🍞'],'😵')],[C('🧑‍🏫','📝📝📝',['🍳','☕'],'😩')]]},
+  {t:'4夜目',theme:'🥶',ings:9,gift:'🌿',cat:'さむい夜は、あったかいのにゃ',
+    q:[[C('🧑','🥶❄️',['🍲'],'🥶')],[C('👵','🌨️🦵',['🍲','☕'],'🥶')],[C('🧑‍🔧','🔧🥶',['🍜','🍲'],'🥶')]]},
+  {t:'5夜目',theme:'😴',ings:10,gift:'🍓🥛',cat:'ふたり同時にゃ！ほしい人に飛んでいくにゃ',
+    q:[[C('🧑‍💼','😴🌙',['🍵']),C('🧑‍🎓','📚😪',['☕'],'😪')],[C('👩','🛏️❌',['🍵','🍙'],'😵‍💫'),C('🧓','😴🕰️',['🍲'],'😪')]]},
+  {t:'6夜目',theme:'🎂',ings:12,gift:null,cat:'きょうは、だれかの特別な日にゃ',
+    q:[[C('👨‍💼','🍺🍺',['🍜'],'🥴')],[C('🧑','🎂😔',['🍰','☕'],'🥲')],[C('👧','🎒🌙',['🍮'],'😶')]]},
+  {t:'7夜目',theme:'🌧️',ings:12,gift:null,cat:'大雨の大行列にゃ！がんばるにゃ！',
+    q:[[C('🧑‍💼','🌧️☂️',['🍲']),C('🧑‍🎓','🌧️💸',['🍜'],'😢')],[C('👵','🌧️🥶',['🍵'],'🥶'),C('🧑‍💻','🌧️💻',['☕'],'😪')],
+       [C('👩‍🍳','🌧️😮‍💨',['🍙'],'😮‍💨'),C('🧑‍🎨','🌧️🎨',['🍰'],'🥲')],[C('👮','🌧️🚓',['🍳','🍞'],'😤')]]},
+];
+// トレーに出す材料：ING_ORDER の先頭から ings 個（🌶️ は2夜目からのいたずら材料）。
+function trayFor(n){ return ING_ORDER.slice(0, NIGHTS[n].ings); }
+
+// ---------- save ----------
+const SKEY = 'nyanya-v1';
+const S = Object.assign({cleared:-1, stars:{}, book:[], sound:true}, JSON.parse(localStorage.getItem(SKEY)||'{}'));
+const save = () => localStorage.setItem(SKEY, JSON.stringify(S));
+
+// ---------- sound ----------
+let ac;
+function tone(f, d=.12, type='sine', v=.15, slide=0){
+  if (!S.sound) return;
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.type = type; o.frequency.setValueAtTime(f,t); if (slide) o.frequency.exponentialRampToValueAtTime(f*slide,t+d);
+    g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t+d);
+  }catch(e){}
+}
+const SND = {
+  tap:()=>tone(660,.06,'triangle',.1),
+  pop:()=>{tone(520,.12,'sine',.18,2.2)},
+  yum:()=>{tone(660,.1,'triangle',.15);setTimeout(()=>tone(880,.14,'triangle',.15),90)},
+  full:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.16,'triangle',.14),i*90)),
+  bad:()=>tone(200,.25,'sawtooth',.08,.6),
+  fire:()=>tone(120,.4,'sawtooth',.12,3),
+  meh:()=>tone(330,.18,'sine',.1,.8),
+};
+
+// ---------- dom ----------
+const $ = id => document.getElementById(id);
+const stage=$('stage'), tray=$('tray'), cat=$('cat'), line=$('line'), hand=$('hand'), fx=$('fx'), ov=$('ov'), box=$('box');
+(function far(){ const f=$('far'); const items=['🌕','🏯','🏮','🏮','⛩️','🌙','🏙️','🏮'];
+  items.forEach((e,i)=>{const s=document.createElement('span');s.textContent=e;s.style.fontSize=(60+((i*37)%70))+'px';
+    s.style.left=((i*29)%90)+'%';s.style.top=((i*17)%45)+'%';f.appendChild(s);}); })();
+
+function say(text, face){ line.textContent = text; if (face){ cat.textContent = face; cat.classList.add('pop'); setTimeout(()=>cat.classList.remove('pop'),180);} }
+function show(html){ box.innerHTML = html; ov.hidden = false; }
+function hide(){ ov.hidden = true; }
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+function center(el){ const r=el.getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height/2}; }
+function spawn(txt, p, size=40){ const d=document.createElement('div'); d.className='fly'; d.textContent=txt; d.style.left=p.x+'px'; d.style.top=p.y+'px'; d.style.fontSize=size+'px'; fx.appendChild(d); return d; }
+function arc(el, from, to, ms, lift=80){
+  const dx=to.x-from.x, dy=to.y-from.y;
+  return el.animate([
+    {transform:'translate(-50%,-50%) translate(0,0) rotate(0)'},
+    {transform:`translate(-50%,-50%) translate(${dx/2}px,${dy/2-lift}px) rotate(180deg)`},
+    {transform:`translate(-50%,-50%) translate(${dx}px,${dy}px) rotate(360deg)`}],
+    {duration:ms, easing:'ease-in-out', fill:'forwards'}).finished;
+}
+function burst(txt, p, n=6, spread=70, ms=700){
+  for (let i=0;i<n;i++){ const a=(Math.PI*2*i/n)+Math.random()*.5, d=spawn(txt,p,22);
+    d.animate([{transform:'translate(-50%,-50%) scale(.6)',opacity:1},{transform:`translate(-50%,-50%) translate(${Math.cos(a)*spread}px,${Math.sin(a)*spread}px) scale(1.1)`,opacity:0}],{duration:ms,easing:'ease-out'}).finished.then(()=>d.remove()); }
+}
+function floatUp(txt, p, ms=900){ const d=spawn(txt,p,30);
+  d.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:'translate(-50%,-150%)',opacity:0}],{duration:ms,easing:'ease-out'}).finished.then(()=>d.remove()); }
+
+// ---------- game state ----------
+let G = null; // {n, free, groups, gi, active:[cust], misses, sad, sel}
+
+function buildTray(list){
+  tray.innerHTML='';
+  list.forEach(e=>{ const b=document.createElement('button'); b.className='ing'; b.textContent=e; b.dataset.e=e; b.onclick=()=>pick(e,b); tray.appendChild(b); });
+}
+function setHand(){ if (!G.sel){ hand.hidden=true; return; } hand.hidden=false; hand.textContent = G.sel.e+' ＋ ？'; }
+
+function startNight(n){
+  hide();
+  G = {n, free:false, gi:0, active:[], misses:0, sad:0, sel:null, coins:0};
+  $('nightLabel').textContent = '🌙 '+NIGHTS[n].t+' '+NIGHTS[n].theme;
+  buildTray(trayFor(n));
+  say(NIGHTS[n].cat, '😺');
+  stage.innerHTML='';
+  nextGroup();
+}
+function nextGroup(){
+  const N = NIGHTS[G.n];
+  if (G.gi >= N.q.length) return endNight();
+  stage.innerHTML='';
+  stage.classList.toggle('two', N.q[G.gi].length>1);
+  G.active = N.q[G.gi].map(c => makeCust(c));
+  G.gi++;
+  hints();
+}
+function makeCust(c){
+  const el=document.createElement('div'); el.className='cust in';
+  el.innerHTML=`<div class="says">${c.says}</div><div class="want"></div><div class="face">${c.who}<span class="mood">${c.base}</span></div><div class="gauge"><i></i></div><div class="left"></div>`;
+  stage.appendChild(el);
+  const cu = {c, el, idx:0, throws:c.want.length+2, done:false};
+  paintCust(cu); return cu;
+}
+function paintCust(cu){
+  const w = cu.c.want[cu.idx]; const want = cu.el.querySelector('.want');
+  if (w){ const [a,b] = split(ingOf[w]); want.innerHTML = `💭 ${a}＋${b} → <b>${w}</b>`; } else want.innerHTML='💭 <b>😋</b>';
+  cu.el.querySelector('.gauge i').style.width = (100*cu.idx/cu.c.want.length)+'%';
+  cu.el.querySelector('.left').textContent = cu.done ? '' : '🍽️'.repeat(Math.max(0,cu.throws));
+}
+function mood(cu, m, ms){ const s=cu.el.querySelector('.mood'); s.textContent=m; s.classList.add('pop'); setTimeout(()=>s.classList.remove('pop'),150);
+  if (ms) setTimeout(()=>{ if(!cu.done) s.textContent=cu.c.base; }, ms); }
+function hints(){
+  tray.querySelectorAll('.ing').forEach(b=>b.classList.remove('hint'));
+  if (!G || G.free || G.n!==0) return; // 手がかりの光は0夜目だけ
+  const cu = G.active.find(x=>!x.done); if (!cu) return;
+  const need = split(ingOf[cu.c.want[cu.idx]]);
+  const want = G.sel ? need.filter(e=>e!==G.sel.e) : need;
+  tray.querySelectorAll('.ing').forEach(b=>{ if (want.includes(b.dataset.e)) b.classList.add('hint'); });
+}
+
+function pick(e, btn){
+  if (!G) return;
+  SND.tap();
+  if (!G.sel){ G.sel={e,btn}; btn.classList.add('sel'); setHand(); hints(); return; }
+  if (G.sel.e===e){ btn.classList.remove('sel'); G.sel=null; setHand(); hints(); return; }
+  const first=G.sel; G.sel=null; first.btn.classList.remove('sel'); setHand();
+  throwMix(first.e, first.btn, e, btn);
+}
+
+async function throwMix(a, ba, b, bb){
+  if (!G.free && !G.active.some(x=>!x.done)) return;
+  tray.classList.add('busy');
+  const dish = RECIPES[key(a,b)] || (a==='🌶️'||b==='🌶️' ? '🌶️' : '💨');
+  // 投げる先
+  let target = null;
+  if (!G.free){ const live=G.active.filter(x=>!x.done); target = live.find(x=>x.c.want[x.idx]===dish) || live[0]; }
+  const sr = stage.getBoundingClientRect();
+  const mid = target ? {x:(center(target.el.querySelector('.face')).x + sr.left+sr.width/2)/2, y:sr.top+sr.height*.78}
+                     : {x:sr.left+sr.width/2, y:sr.top+sr.height*.5};
+  // 2つの材料が空中へ
+  const pa=center(ba), pb=center(bb), fa=spawn(a,pa), fb=spawn(b,pb);
+  await Promise.all([arc(fa,pa,mid,380,60), arc(fb,pb,mid,380,90)]);
+  fa.remove(); fb.remove();
+  SND.pop(); burst('✨', mid, 7, 50, 500);
+  const d = spawn(dish, mid, 54);
+  await d.animate([{transform:'translate(-50%,-50%) scale(.2)'},{transform:'translate(-50%,-50%) scale(1.3)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:220}).finished;
+  // 図鑑
+  let fresh=false;
+  if (NAMES[dish] && !S.book.includes(dish)){ S.book.push(dish); save(); fresh=true; }
+  if (G.free){ await freeShow(dish, d, mid, fresh); tray.classList.remove('busy'); return; }
+  const to = center(target.el.querySelector('.face'));
+  await arc(d, mid, to, 330, 40); d.remove();
+  await react(target, dish, to, fresh);
+  tray.classList.remove('busy');
+}
+
+async function react(cu, dish, p, fresh){
+  const want = cu.c.want[cu.idx];
+  cu.throws--;
+  if (dish===want){
+    SND.yum(); mood(cu,'😋'); burst(Math.random()<.5?'💕':'✨', p, 6, 60);
+    cu.idx++;
+    if (fresh) floatUp('📖NEW', {x:p.x, y:p.y-60});
+    if (cu.idx>=cu.c.want.length){
+      cu.done=true; paintCust(cu); say(pick1(['まんぷくにゃ！','よかったにゃ〜','また来てにゃ','いい顔にゃ']), '😻');
+      SND.full(); await wait(500); mood(cu, cu.c.says.includes('🎂') ? '🥹' : '😊'); floatUp('🪙', p); G.coins++;
+      if (cu.c.says.includes('🎂')){ floatUp('🕯️',{x:p.x-30,y:p.y-30}); say('おたんじょうび、おめでとうにゃ 🕯️','😽'); await wait(700); }
+      await wait(600); cu.el.classList.add('out'); await wait(420); return afterCust();
+    }
+    say(pick1(['おいしそうにゃ','その調子にゃ','つぎはこれにゃ']), '😸');
+  } else if (SPICY.has(dish)){
+    SND.fire(); mood(cu,'🥵',1100); G.misses++;
+    for (let i=0;i<3;i++){ setTimeout(()=>{ const f=spawn('🔥',p,30); f.animate([{transform:'translate(-50%,-50%) scale(.5)',opacity:1},{transform:`translate(-50%,-50%) translate(${(i-1)*50}px,-90px) scale(1.6)`,opacity:0}],{duration:600}).finished.then(()=>f.remove()); }, i*120); }
+    say(pick1(['からすぎたにゃ！','火をふいたにゃ😹','あーあ、激辛にゃ']), '😹');
+  } else if (dish==='💨'){
+    SND.bad(); mood(cu,'😵‍💫',1000); burst('💨', p, 5, 40); G.misses++;
+    say(pick1(['けむりになったにゃ…','その2つはまざらないにゃ','💭を見てにゃ']), '🙀');
+  } else {
+    SND.meh(); mood(cu,'🤔',1000); G.misses++;
+    say(`${NAMES[dish]||dish}…ほしいのは ${want} にゃ`, '🙀');
+  }
+  paintCust(cu);
+  if (cu.throws<=0 && !cu.done){
+    cu.done=true; G.sad++; await wait(500); mood(cu,'😿'); say('帰っちゃったにゃ…つぎがんばるにゃ','😿');
+    await wait(700); cu.el.classList.add('out'); await wait(420); return afterCust();
+  }
+  hints();
+}
+function afterCust(){ hints(); if (G.active.every(x=>x.done)) setTimeout(nextGroup, 150); }
+const pick1 = a => a[Math.floor(Math.random()*a.length)];
+
+function endNight(){
+  const n=G.n, N=NIGHTS[n];
+  let st = G.misses===0 ? 3 : G.misses<=2 ? 2 : 1; if (G.sad) st = Math.min(st,1);
+  if (n===0) st=3;
+  S.stars[n] = Math.max(S.stars[n]||0, st); S.cleared = Math.max(S.cleared, n); save();
+  const share = `🐱${N.theme} ${N.t} ${'⭐'.repeat(st)} 😋×${G.coins}`;
+  const last = n===NIGHTS.length-1;
+  say(st===3?'かんぺきにゃ！':'おつかれにゃ', st===3?'😻':'😺');
+  show(`<div class="big">${last?'☀️':'🌙'}</div><h2>${N.t} おしまい</h2>
+    <div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div>
+    <p class="sub">😋 ${G.coins}人 ／ ちがう料理 ${G.misses}回${G.sad?` ／ 😿 ${G.sad}人`:''}</p>
+    ${N.gift?`<p>お礼に新しい材料 <span style="font-size:30px">${N.gift}</span></p>`:''}
+    <div class="share" id="shareTxt">${share}</div>
+    <button class="btn ghost" id="shareBtn">結果をシェア</button>
+    ${last?`<button class="btn" id="endBtn">朝が来た ☀️</button>`:`<button class="btn" id="nextBtn">つぎの夜へ</button>`}
+    <button class="btn ghost" id="againBtn">もう一回</button>`);
+  $('shareBtn').onclick = async ()=>{ const t=share+'\nhttps://towananika.github.io/nyanya/';
+    try{ if (navigator.share) await navigator.share({text:t}); else { await navigator.clipboard.writeText(t); $('shareBtn').textContent='コピーしたにゃ'; } }catch(e){} };
+  $('againBtn').onclick = ()=>startNight(n);
+  if (last) $('endBtn').onclick = ending; else $('nextBtn').onclick = ()=>startNight(n+1);
+}
+function ending(){
+  show(`<div class="big">☀️🏮😼</div><h2>大行列、のりきった！</h2>
+    <p class="sub">雨がやんで朝が来た。<br>にゃん屋は街の人気店になったにゃ。</p>
+    <div class="big" style="font-size:40px">🧑‍💼👩‍💼🧑‍💻🧑‍🎓👵🧑‍🔧👧</div>
+    <p>これからは <b>自由にまぜる台所</b> で、かくし料理をさがせるにゃ。</p>
+    <button class="btn" id="freeBtn">台所へ 🍳</button><button class="btn ghost" id="tBtn">タイトルへ</button>`);
+  $('freeBtn').onclick = freeKitchen; $('tBtn').onclick = title;
+}
+
+// ---------- free kitchen ----------
+function freeKitchen(){
+  hide(); G = {free:true, sel:null};
+  $('nightLabel').textContent='🍳 自由にまぜる台所';
+  buildTray(ING_ORDER); stage.classList.remove('two'); stage.innerHTML='<div class="big" style="opacity:.5">🍽️</div>';
+  const left = Object.keys(NAMES).length - S.book.length;
+  say(left ? `まだ見つけてない料理が ${left}こ あるにゃ` : 'ぜんぶ見つけたにゃ！天才にゃ', '😼');
+}
+async function freeShow(dish, d, p, fresh){
+  if (fresh){ SND.full(); burst('🎉',p,8,80); floatUp('📖NEW',{x:p.x,y:p.y-50}); }
+  else if (dish==='💨'){ SND.bad(); burst('💨',p,5,40); }
+  else if (dish==='🌶️'){ SND.fire(); }
+  const nm = NAMES[dish];
+  say(nm ? `${dish} ${nm}${fresh?'！はじめて見つけたにゃ':'にゃ'}` : (dish==='💨'?'けむりにゃ…':'からいだけにゃ🥵'), fresh?'😻':nm?'😸':'🙀');
+  await d.animate([{opacity:1},{opacity:0,transform:'translate(-50%,-50%) translateY(-40px)'}],{duration:900,delay:300,fill:'forwards'}).finished; d.remove();
+}
+
+// ---------- screens ----------
+function title(){
+  G=null; stage.innerHTML=''; tray.innerHTML=''; hand.hidden=true; $('nightLabel').textContent='🌙';
+  say('いらっしゃいにゃ','😺');
+  const next = Math.min(S.cleared+1, NIGHTS.length-1);
+  const nights = NIGHTS.map((N,i)=>`<button data-n="${i}" ${i>S.cleared+1?'disabled':''}>${i>S.cleared+1?'🔒':N.theme}<small>${i}夜 ${S.stars[i]?'⭐'.repeat(S.stars[i]):''}</small></button>`).join('');
+  show(`<div class="lan">🏮</div><div class="big">🐱</div><h1>にゃん屋</h1><p class="sub">（仮）ねこの夜の屋台</p>
+    <p style="font-size:14px">材料を<b>2つタップ</b>すると、空中でまざって料理になって飛んでいく。<br>💭 のほしい料理で、お客さんを 😋 に。</p>
+    <button class="btn" id="goBtn">${S.cleared<0?'ひらく':'つづき：'+NIGHTS[next].t}</button>
+    <div class="nights">${nights}</div>
+    ${S.cleared>=NIGHTS.length-1?'<button class="btn ghost" id="freeBtn">🍳 自由にまぜる台所</button>':''}
+    <button class="btn ghost" id="bk">📖 レシピ帳 ${S.book.length}/${Object.keys(NAMES).length}</button>`);
+  $('goBtn').onclick=()=>startNight(next);
+  box.querySelectorAll('.nights button').forEach(b=>b.onclick=()=>startNight(+b.dataset.n));
+  if ($('freeBtn')) $('freeBtn').onclick=freeKitchen;
+  $('bk').onclick=()=>book(title);
+}
+function book(back){
+  const all = Object.keys(NAMES);
+  const cells = all.map(d=>S.book.includes(d) ? `<div>${d}<small>${NAMES[d]}</small></div>` : `<div class="no">❓<small>${MAIN.includes(d)?'':'かくし'}</small></div>`).join('');
+  show(`<h2>📖 レシピ帳</h2><p class="sub">${S.book.length} / ${all.length}　かくし料理は台所でさがせるにゃ</p><div class="book">${cells}</div><button class="btn" id="bkBack">もどる</button>`);
+  $('bkBack').onclick = back || hide;
+}
+$('bookBtn').onclick = ()=> book(G ? hide : title);
+$('homeBtn').onclick = title;
+const paintSound=()=>$('soundBtn').textContent=S.sound?'🔔':'🔕';
+$('soundBtn').onclick = ()=>{ S.sound=!S.sound; save(); paintSound(); };
+paintSound();
+title();
+})();
+</script>
+</body>
+</html>
