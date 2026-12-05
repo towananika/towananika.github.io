@@ -1243,3 +1243,6 @@ button.rndc b { display: block; }
 /* 科目の説明（2026-12-05 ひびき「科目名は学問として」：物語・つかみは説明へ） */
 .rdesc { display: block; flex-basis: 100%; font-size: 13px; line-height: 1.5; color: var(--muted); font-weight: 400; margin-top: 4px; }
 .sydesc { color: var(--muted); line-height: 1.6; margin: -4px 0 12px; }
+/* 休けいのロック・自分のリズム（2026-12-05） */
+.brkk { font-size: 17px; line-height: 1.6; margin: 8px 0 12px; }
+.rhy { border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 8px; }

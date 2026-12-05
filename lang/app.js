@@ -832,6 +832,7 @@
   }
 
   function startUnit(id) {
+    if (brkGate()) return;
     const { u, g } = unitById(id), all = itemsOf(pack());
     const pool = all.filter(it => it.unit === id);
     // はじめて会う語は、問題の前に「見て・聞いて・知る」カードで紹介してから（2026-12-02 ひびき）。よく使う語から、1回に NEW_MAX まで
@@ -1302,37 +1303,91 @@
   }
   const catTag = sj => sj.cat ? `<span class="tag c-${sj.cat}">${t(CATS[sj.cat])}</span>` : '';
   /* 休けい（2026-12-04 ひびき「間を空ける機能をつけたらどうだろう。設定はユーザーができる」）：
-     オンにした人だけ（ふつうはオフ）。決めた時間（25 分か 50 分）学んだら、授業の終わりに短い休けい（5 分）を すすめる。止めない・押しつけない。
-     短い休けいは疲れを減らし、集中をもどす（Albulescu ほか 2022 のメタ分析）。設定はマイページ（S.brk：off / 25-5 / 50-10） */
+     オンにした人だけ（ふつうはオフ。ひびき「デフォルトとしてオフ」）。決めた時間学んだら、授業の終わりに休けいが始まる。
+     2026-12-05 ひびき「連続して勉強し続けるのは良くない。休憩時間は勉強できないようにしたい。ただこれはオフできる」：
+     休けい中は授業・復習・ラッシュ・ランダム勉強を開けない（成績表・マイページは見られる）。残り時間とやさしい一言を出す。入学テスト・編入テストは止めない。
+     短い休けいは疲れを減らし、集中をもどす（Albulescu ほか 2022 のメタ分析）。設定はマイページ（S.brk：off / 25-5 / 50-10 / me＝自分のリズム）
+     自分のリズム（2026-12-05 ひびき「学生ごとにこの勉強・休憩の時間は勉強しながら分析し提案する」）：授業・復習ごとに
+     [続けて学んだ分, 正答率, 1問の秒] をこの端末だけ（towana-lang-rhythm、クラウドに送らない）に残し、最初の20分とくらべて
+     正答率が8点以上下がるか、1問の時間が1.25倍になる所を見つける。12回分たまるまでは提案しない。決めつけず、使うかは学生が選ぶ */
   const BRKS = [['off', 0, 0], ['25', 25, 5], ['50', 50, 10]];
-  const brkOf = () => BRKS.find(b => b[0] === ((S.brk && S.brk.k) || 'off')) || BRKS[0];   // ふつうはオフ（ひびき「デフォルトとしてはオフ」）
-  function breakCard(t0) {
-    const [k, st, rs] = brkOf(), now = Date.now();
-    if (!S.bt || now - S.bt.last > rs * 60000 || now - S.bt.last > 30 * 60000) S.bt = { since: t0 || now, last: now }; else S.bt.last = now;
+  const brkOf = () => { const b = S.brk || {}; if (b.k === 'me' && b.st > 0 && b.rs > 0) return ['me', b.st, b.rs]; return BRKS.find(x => x[0] === (b.k || 'off')) || BRKS[0]; };
+  const RKEY = 'towana-lang-rhythm';
+  const rLog = () => { try { const a = JSON.parse(localStorage.getItem(RKEY)); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  function rAdd(min, acc, sec) {
+    if (!(min >= 0) || !(acc >= 0) || !(sec > 0)) return;
+    const a = rLog().concat([[Math.round(min * 10) / 10, Math.round(acc * 100) / 100, Math.round(sec)]]).slice(-120);
+    try { localStorage.setItem(RKEY, JSON.stringify(a)); } catch (e) { /* なし */ }
+  }
+  const RNEED = 12;
+  function rhythm() {
+    const L = rLog(), n = L.length, avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+    const med = a => { const b = a.slice().sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
+    const early = L.filter(x => x[0] < 20);
+    if (n < RNEED || early.length < 4) return { n };
+    const base = avg(early.map(x => x[1])), baseT = med(early.map(x => x[2]));
+    let seen = 0;
+    for (const b of [20, 30, 40, 50, 60]) {
+      const seg = L.filter(x => x[0] >= b && (b === 60 || x[0] < b + 10));
+      if (seg.length < 3) continue;
+      seen = b + 10;
+      const a = avg(seg.map(x => x[1])), tt = med(seg.map(x => x[2]));
+      if (base - a >= 0.08 || tt >= baseT * 1.25) return { n, st: b, rs: Math.max(5, Math.round(b / 5)), drop: Math.max(0, Math.round((base - a) * 100)) };
+    }
+    return seen ? { n, st: 50, rs: 10, fine: Math.min(seen, 60) } : { n, late: true };
+  }
+  const brkLeft = () => brkOf()[0] !== 'off' && S.brkEnd > Date.now() ? S.brkEnd - Date.now() : 0;
+  const brkGate = () => { if (!brkLeft()) return false; breakScreen(); return true; };   // 休けい中なら授業を開かず、休けいの画面へ
+  function breakCard(t0, acc, n) {
+    const [k, st, rs] = brkOf(), now = Date.now(), gap = Math.max(rs, 10) * 60000;
+    if (!S.bt || now - S.bt.last > gap) S.bt = { since: t0 || now, last: now }; else S.bt.last = now;
+    if (n && t0) rAdd(((t0 + now) / 2 - S.bt.since) / 60000, acc, (now - t0) / 1000 / n);
     save();
     if (k === 'off') return '';
     const mins = Math.round((now - S.bt.since) / 60000);
     if (mins < st) return '';
-    return `<div class="brkc" id="brkc"><p><b>☕ ${t('{0} minutes of study. Time for a {1}-minute break?', mins, rs)}</b></p>
-      <p class="small">${t('A short break helps you focus again. Stand up, drink water, look far away.')}</p>
-      <div class="brkb"><button class="go" id="brkGo">${t('Take a break')}</button><button class="link" id="brkNo">${t('Keep going')}</button></div></div>`;
+    S.brkEnd = now + rs * 60000; S.bt = { since: S.brkEnd, last: S.brkEnd }; save();
+    const at = new Date(S.brkEnd).toTimeString().slice(0, 5);
+    return `<div class="brkc" id="brkc"><p><b>☕ ${t('{0} minutes of study. Now a {1}-minute break.', mins, rs)}</b></p>
+      <p class="small">${t('Classes open again at {0}.', at)} ${t('A short break helps you focus again. Stand up, drink water, look far away.')}</p>
+      <div class="brkb"><button class="go" id="brkGo">${t('Start the break')}</button></div></div>`;
   }
   function bindBrk() {
-    const g = document.getElementById('brkGo'), n = document.getElementById('brkNo');
-    if (n) n.onclick = () => { S.bt = { since: Date.now(), last: Date.now() }; save(); const c = document.getElementById('brkc'); if (c) c.remove(); };
+    const g = document.getElementById('brkGo');
     if (g) g.onclick = breakScreen;
   }
+  const KIND = ['Your brain keeps working while you rest. This is part of learning.', 'Stand up and stretch. Look at something far away.', 'Drink some water. You did good work.', 'Close your eyes for a minute. Breathe slowly.', 'Walk a little. Moving helps memory.'];
   function breakScreen() {
-    clearInterval(timer); view = 'home'; focus(true);
-    const rs = brkOf()[2], end = Date.now() + rs * 60000;
-    app.innerHTML = `<section class="home brks"><p class="k">${t('Break')}</p><p class="brkt" id="brkT">${rs}:00</p>
-      <p class="small">${t('A short break helps you focus again. Stand up, drink water, look far away.')}</p>
-      <button class="go big" id="brkBack">${t('Back to study')}</button></section>`;
-    const done = () => { clearInterval(timer); S.bt = { since: Date.now(), last: Date.now() }; save(); home(); };
-    document.getElementById('brkBack').onclick = done;
-    timer = setInterval(() => { const left = Math.max(0, end - Date.now()), el = document.getElementById('brkT'); if (!el) return clearInterval(timer);
+    clearInterval(timer); R = null; view = 'home'; focus(true); setHash('home');
+    const end = S.brkEnd > Date.now() ? S.brkEnd : Date.now();
+    app.innerHTML = `<section class="home brks"><p class="k">☕ ${t('Break')}</p><p class="brkt" id="brkT"></p>
+      <p class="brkk">${t(pick(KIND))}</p>
+      <p class="small">${t('Classes open again when the timer ends.')} ${t('You can turn breaks off in My Page.')}</p>
+      <button class="go big" id="brkBack">${t('Home')}</button></section>`;
+    document.getElementById('brkBack').onclick = () => { clearInterval(timer); home(); };
+    const tick = () => { const left = Math.max(0, end - Date.now()), el = document.getElementById('brkT'); if (!el) return clearInterval(timer);
       el.textContent = Math.floor(left / 60000) + ':' + String(Math.floor(left / 1000) % 60).padStart(2, '0');
-      if (!left) { clearInterval(timer); el.textContent = t('Break over'); try { sfx.good(1); } catch (e) {} S.bt = { since: Date.now(), last: Date.now() }; save(); } }, 500);
+      if (!left) { clearInterval(timer); el.textContent = t('Break over'); try { sfx.good(1); } catch (e) {} S.brkEnd = 0; save(); document.getElementById('brkBack').textContent = t('Back to study'); } };
+    tick(); timer = setInterval(tick, 500);
+  }
+  // マイページ：休けいの設定と、自分のリズムの提案
+  function brkBox() {
+    const r = rhythm(), cur = brkOf();
+    const chip = (k, st, rs, lab) => `<button class="fchip ${cur[0] === k ? 'on' : ''}" data-brk="${k}"${k === 'me' ? ` data-st="${st}" data-rs="${rs}"` : ''}>${lab}</button>`;
+    const sug = r.st ? `<div class="rhy"><p><b>${t('Your rhythm')}</b></p>
+        <p class="small">${r.fine ? t('Your answers stay steady even after {0} minutes.', r.fine) : r.drop >= 8 ? t('After about {0} minutes, your accuracy falls by {1} points.', r.st, r.drop) : t('After about {0} minutes, you answer more slowly.', r.st)} ${t('Suggestion: {0} min study · {1} min break. (from {2} classes)', r.st, r.rs, r.n)}</p>
+        ${cur[0] === 'me' && cur[1] === r.st && cur[2] === r.rs ? `<p class="small">✓ ${t('You use this rhythm.')}</p>` : `<div class="chipsrow">${chip('me', r.st, r.rs, t('Use {0} + {1}', r.st, r.rs))}</div>`}</div>`
+      : `<p class="small">${r.late ? t('To suggest your rhythm, Towana needs some longer study sessions (20 minutes or more).') : t('Towana learns your rhythm as you study: when your answers slow down or start to slip. Suggestion after {0} classes ({1} so far).', RNEED, r.n)}</p>`;
+    return `<div class="clangb" id="brkBox"><p><b>${t('Breaks')}</b></p>
+      <div class="chipsrow">${BRKS.map(([k, st, rs]) => chip(k, st, rs, k === 'off' ? t('Off') : t('{0} min study · {1} min break', st, rs))).join('')}${cur[0] === 'me' ? chip('me', cur[1], cur[2], t('{0} min study · {1} min break', cur[1], cur[2])) : ''}</div>
+      <p class="small">${t('When it is on, a break starts after this much study, and classes stay closed until the break ends.')}</p>
+      ${sug}<p class="small">${t('The rhythm record stays on this device only.')}</p></div>`;
+  }
+  function bindBrkBox() {
+    app.querySelectorAll('[data-brk]').forEach(b => b.onclick = () => {
+      const k = b.dataset.brk; S.brk = k === 'me' ? { k, st: +b.dataset.st, rs: +b.dataset.rs } : { k }; if (k === 'off') S.brkEnd = 0; save();
+      const box = document.getElementById('brkBox'); if (box) { box.outerHTML = brkBox(); bindBrkBox(); }
+    });
   }
   /* ランダム勉強（2026-12-04 ひびき「いろいろな話題からランダム勉強を。学生がどういうことに興味または才能があるかを分かるため」「面白いボタン一つでいい」）。
      袋から引く：13 の分野を1周するまで同じ分野は出ない（順は毎回ランダム）。読む → 「面白い！」（押さない＝ふつう）→ 2問。成績（GPA）には入れない。
@@ -1368,6 +1423,7 @@
       ${pr.unknown.length ? `<p class="small">${t('Not sure yet:')} ${pr.unknown.map(f => esc(rfName(f))).join(t('・'))}</p>` : ''}</div>`;
   }
   function randomScreen() {
+    if (brkGate()) return;
     clearInterval(timer); R = null; view = 'home'; focus(true); paintHead();
     const c = randPick(), qs = c.qs.map(q => ({ q: q.q, a: q.a, opts: shuffle([q.a].concat(q.bad)) }));
     let liked = 0, qi = -1, ok = 0;
@@ -1442,6 +1498,7 @@
   }
   function begin(r) {
     const p = pack();
+    if (!['place', 'xfer'].includes(r.mode) && brkGate()) return;
     if (blockedFor(p, r.mode)) return integBlock(p);
     if (CLOSED.includes(r.mode) && isUni(p) && !r.oath) return oathScreen(r);
     R = Object.assign({ t00: Date.now(), i: 0, ok: 0, combo: 0, maxCombo: 0, xp: 0, miss: [], marks: [], lv0: level(lxpOf(S.lang)) }, r);
@@ -2049,7 +2106,7 @@
     if (R.mode === 'review') logAdd('r'); else if (R.mode === 'unit') logAdd(R.story ? 's' : 'u');
     if (R.mode === 'review') logAdd('kf'); else if (R.mode === 'unit') logAdd('k' + strandOf(R.unit));
     let star = 0;
-    const brkHtml = R.mode === 'place' ? '' : breakCard(R.t00);
+    const brkHtml = R.mode === 'place' ? '' : breakCard(R.t00, acc, ['unit', 'review'].includes(R.mode) ? R.qs.length : 0);
     const p0 = pack(), semOf = u => curriculum(p0).find(l => l.subjects.some(sj => (sj.units || []).includes(u)));
     const semDone = l => !!l && l.subjects.every(sj => sj.soon || subjectDone(p0, sj));
     const sem = R.mode === 'test' ? R.level : R.mode === 'unit' ? semOf(R.unit) : null, wasDone = semDone(sem);
@@ -2212,6 +2269,7 @@
     return { it, top: it.w + (it.py ? '  ' + it.py : ''), bottom: truth ? it.m : distract(it, 'm', 1, [it.kind])[0], truth, show: it.w + ' = ' + it.m };
   }
   function startRush() {
+    if (brkGate()) return;
     focus(true);
     const pool = itemsOf(pack()).filter(it => ['w', 'p', 'r', 'l', 'g', 'd'].includes(it.kind));
     R = { mode: 'rush', end: Date.now() + RUSH_SEC * 1000, score: 0, combo: 0, maxCombo: 0, pool, lv0: level(lxpOf(S.lang)), miss: 0 };
@@ -3206,9 +3264,7 @@
         ${window.LA_JA && PACKS.la ? `<div class="clangb"><p><b>${t('Language')}</b></p>
           <div class="chipsrow"><button class="fchip ${S.clang === 'ja' ? '' : 'on'}" data-clang="en">English</button><button class="fchip ${S.clang === 'ja' ? 'on' : ''}" data-clang="ja" lang="ja">日本語</button></div>
           <p class="small">${t('Used for Liberal Arts classes. Language classes stay in the language you study.')}</p></div>` : ''}
-        <div class="clangb"><p><b>${t('Breaks')}</b></p>
-          <div class="chipsrow">${BRKS.map(([k, st, rs]) => `<button class="fchip ${brkOf()[0] === k ? 'on' : ''}" data-brk="${k}">${k === 'off' ? t('Off') : t('{0} min study · {1} min break', st, rs)}</button>`).join('')}</div>
-          <p class="small">${t('After this much study, Towana suggests a short break at the end of a class.')}</p></div>
+        ${brkBox()}
         ${acctHtml()}
         <details class="more"><summary>${t('もっとくわしく（任意）')}</summary>
           <p class="small">${t('入れなくても学習は何も変わりません。ログインしている時だけ記録といっしょに保存し、名前なしの数として、新しい学科や教材を決めるのに使います。')}</p>
@@ -3234,7 +3290,7 @@
     $('back').onclick = home;
     if ($('toLab')) $('toLab').onclick = () => S.apt ? aptProfile(myPage) : aptLab('mypage');
     bindWeek(pack());
-    app.querySelectorAll('[data-brk]').forEach(b => b.onclick = () => { S.brk = { k: b.dataset.brk }; save(); app.querySelectorAll('[data-brk]').forEach(x => x.classList.toggle('on', x === b)); });
+    bindBrkBox();
     app.querySelectorAll('[data-clang]').forEach(b => b.onclick = () => { S.clang = b.dataset.clang === 'ja' ? 'ja' : 'en'; save(); app.querySelectorAll('[data-clang]').forEach(x => x.classList.toggle('on', x === b)); });
     if (open === 'week' && $('weekBox')) $('weekBox').scrollIntoView();
     $('myName').onchange = e => { setName(e.target.value.trim()); };
