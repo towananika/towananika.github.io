@@ -3327,6 +3327,96 @@
   /* 学科紹介・教育課程（2026-12-05 ひびき「学科紹介とか教育課程紹介とかあればいいな」）。#dept/学科
      何を学ぶか・どこまで行くか・どう学ぶか・4年の道すじ（学期ごとの科目）・学位。
      言語の学科は学ぶ言語（英語）で、教養・心理・哲学・AI は選んだ表示言語（日本語か英語）で出す */
+  /* 知識ツリー（2026-12-05 ひびき「学科ページ…学ぶことや教育課程、知識ツリーが見えて、自分の適性とつなぐように」）
+     分野ごとに 入門 → 基礎 → 中級 の段。上の段を学ぶと下の段へ進める。済み ✓・学習中 ●・ここから ▶・まだ ○・準備中 …
+     英語学科は p.fields、教養などは科目番号の頭（PSY・ECO…）で分野を分け、番号の百の位で段を決める（100 入門・200 基礎・300/400 中級） */
+  const PFX = { LA: ['🎓', '教養の基礎', 'Liberal Arts core'], HUM: ['🧍', '人間学', 'Human Studies'], PSY: ['🧠', '心理学', 'Psychology'], ECO: ['💰', '経済学', 'Economics'],
+    SCI: ['🔬', '科学', 'Science'], HIS: ['🏛️', '歴史学', 'History'], LIN: ['🔤', '言語学', 'Linguistics'], STA: ['📊', '統計学', 'Statistics'], PHI: ['🤔', '哲学', 'Philosophy'],
+    LIT: ['📖', '文学', 'Literature'], BIO: ['🧬', '生物学', 'Biology'], SOC: ['👥', '社会学', 'Sociology'], ANT: ['🌏', '人類学', 'Anthropology'], ART: ['🎨', '芸術', 'Arts'],
+    ENV: ['🌿', '環境学', 'Environment'], DAT: ['💻', 'データ', 'Data'], POL: ['⚖️', '政治学', 'Political Science'], AI: ['🤖', '人工知能', 'Artificial Intelligence'] };
+  const KST = [['入門', 'Intro'], ['基礎', 'Basic'], ['中級', 'Intermediate'], ['その先', 'Beyond']];
+  const KAREA = [[['PSY', 'HUM'], 'mind', '🧠', '心と人間', 'Mind and people'], [['ECO', 'SOC', 'POL', 'ANT'], 'soc', '💰', '社会とお金', 'Society and money'],
+    [['SCI', 'BIO', 'ENV'], 'nat', '🔬', '自然と科学', 'Nature and science'], [['HIS', 'ART', 'LIT'], 'cul', '🏛️', '歴史と文化', 'History and culture'],
+    [['LA', 'LIN', 'PHI'], 'think', '🔤', 'ことばと考え方', 'Language and thinking'], [['STA', 'DAT', 'AI'], 'data', '📊', 'データとAI', 'Data and AI']];
+  function ktreeHtml(d, L, ja) {
+    const xs = sjInfo(d).filter(x => !x.sj.xl), enr = !!(S.reg && S.reg[d.id] && S.reg[d.id].term), mine = enr && S.lang === d.id;
+    const st = x => x.sj.soon ? 'soon' : !enr ? 'todo' : hasCr(d, x.sj) ? 'done' : sjState(d, x.sj) === 'IP' ? 'ip' : 'todo';
+    const stg = x => d.fields ? stageOf(x) : Math.min(3, Math.max(1, Math.floor((parseInt(String(x.code).replace(/\D+/g, ''), 10) || 100) / 100)));
+    let groups;
+    if (d.fields) groups = d.fields.map(f => ({ ic: f.icon, nm: ja ? f.title : (f.titleT || f.title), xs: f.ids.map(id => xs.find(x => x.sj.id === id)).filter(Boolean) }));
+    else {
+      // 分野は6つの大きな領域にまとめる（多すぎると迷う）。心理・哲学・AI学科は、自分の学問を先頭に1本で
+      const own = { psy: 'PSY', phi: 'PHI', ai: 'AI' }[d.id], by = new Map();
+      xs.forEach(x => { const k = String(x.code).split(/\s/)[0] || 'LA', a = k === own ? 'own' : (KAREA.find(z => z[0].includes(k)) || KAREA[4])[1]; if (!by.has(a)) by.set(a, []); by.get(a).push(x); });
+      groups = [['own'].concat(KAREA.map(z => z[1]))].flat().filter(a => by.has(a)).map(a => { if (a === 'own') { const f = PFX[own]; return { ic: f[0], nm: ja ? f[1] : f[2], xs: by.get(a) }; } const z = KAREA.find(y => y[1] === a); return { ic: z[2], nm: ja ? z[3] : z[4], xs: by.get(a) }; });
+    }
+    groups = groups.filter(g => g.xs.length);
+    const all = groups.flatMap(g => g.xs), n = s => all.filter(x => st(x) === s).length;
+    const lab = { done: L('済み', 'Done'), ip: L('学習中', 'Studying'), next: L('ここから', 'Start here'), todo: L('まだ', 'Not yet'), soon: L('準備中', 'Coming soon') };
+    const mark = { done: '✓', ip: '●', next: '▶', todo: '○', soon: '…' };
+    const body = groups.map((g, gi) => {
+      const next = g.xs.filter(x => st(x) === 'todo').sort((a, b) => stg(a) - stg(b))[0];
+      const got = g.xs.filter(x => st(x) === 'done').length, live = g.xs.filter(x => !x.sj.soon).length;
+      const rows = [1, 2, 3, 4].map(k => { const ys = g.xs.filter(x => stg(x) === k); if (!ys.length) return '';
+        return `<li class="kst"><span class="kstn">${k} · ${L(KST[k - 1][0], KST[k - 1][1])}</span><div class="kcs">${ys.map(x => { const s = x === next && enr ? 'next' : st(x);
+          return `<${mine && !x.sj.soon ? `button data-syl="${esc(x.sj.id)}"` : 'span'} class="kc k-${s}"><i aria-hidden="true">${mark[s]}</i><span class="code">${esc(x.code)}</span><span class="kn">${esc(ja ? x.sj.title : (x.sj.titleT || x.sj.title))}</span><span class="vh">${lab[s]}</span></${mine && !x.sj.soon ? 'button' : 'span'}>`; }).join('')}</div></li>`; }).join('');
+      return `<details class="ktree"${gi < 2 ? ' open' : ''}><summary><span class="fi" aria-hidden="true">${g.ic}</span><b>${esc(g.nm)}</b><span class="cr">${got} / ${live}</span></summary><ol class="kt">${rows}</ol></details>`;
+    }).join('');
+    return `<h2 class="group" id="ktree">${L('知識ツリー', 'Knowledge tree')}</h2>
+      <p class="small">${L('分野ごとに、上の段（入門）から下の段（中級）へ進みます。上の段を学ぶと、下の段の科目がよくわかります。', 'Each field goes from the top step (Intro) down to Intermediate. The upper step prepares you for the next.')}</p>
+      <p class="klegend">${['done', 'ip', 'next', 'todo', 'soon'].map(s => `<span class="kc k-${s} sm"><i aria-hidden="true">${mark[s]}</i>${lab[s]}</span>`).join('')}</p>
+      ${enr ? `<p class="kwhere"><b>${L('いまの位置', 'Where you are')}</b> · ${L('済み', 'Done')} ${n('done')} · ${L('学習中', 'Studying')} ${n('ip')} · ${L('まだ', 'Not yet')} ${n('todo')}</p>` : `<p class="small">${L('この学科で学びはじめると、済み・学習中がここに出ます。', 'Start in this department to see your progress here.')}</p>`}
+      ${body}`;
+  }
+  /* あなたに合いそうな学科・科目：ランダム勉強の4つの箱・適性ラボ・英語の技能・授業の最初の点から。手がかりの重みを足して％に（決めつけない目安） */
+  const RMAP = { mind: [{ psy: 1, phi: .3 }, ['psy101', 'eco120']], science: [{ la: .7, ai: .5 }, ['sci101', 'bio110']], money: [{ la: 1 }, ['eco101', 'eco130']],
+    arts: [{ la: .8, phi: .3 }, ['lit110', 'hum100']], talk: [{ psy: .6, en: .4 }, ['psy101', 'soc110']], friends: [{ psy: .7 }, ['psy101', 'soc110']],
+    love: [{ psy: .8 }, ['psy101', 'hum100']], family: [{ psy: .5, la: .4 }, ['soc110', 'ant110']], travel: [{ en: .7, la: .4 }, ['ant110', 'his101']],
+    food: [{ la: .6 }, ['ant110', 'bio110']], modern: [{ ai: .8, la: .3 }, ['ai101', 'eco130']], sports: [{ la: .5 }, ['bio110']], pets: [{ la: .4, psy: .3 }, ['bio110']] };
+  const PFX_D = { PSY: 'psy', PHI: 'phi', AI: 'ai' };
+  function fitOf(ja) {
+    const L = (a, b) => ja ? a : b, deps = ['en'].concat(CDEPTS).filter(id => PACKS[id] && isUni(PACKS[id]));
+    const sc = {}, why = {}, cw = {}; deps.forEach(id => { sc[id] = 0; why[id] = []; });
+    let clues = 0;
+    const add = (d, w, r, cs) => { if (!(d in sc) || w <= 0) return; sc[d] += w; why[d].push([w, r]); (cs || []).forEach(c => { cw[c] = (cw[c] || 0) + w; }); };
+    if (RND) {
+      const BW = { grow: 1, hidden: .8, nurture: .7, try: .15 }, BN = { grow: ['伸ばす', 'Grow it'], hidden: ['隠れた才能', 'Hidden talent'], nurture: ['育てる', 'Nurture it'], try: ['ときどき試す', 'Try sometimes'] };
+      randProfile().xs.forEach(x => { const m = RMAP[x.f]; if (!m || x.box === 'try') return; clues++; m[1].forEach(c => { cw[c] = (cw[c] || 0) + BW[x.box]; }); Object.entries(m[0]).forEach(([d, k]) => add(d, BW[x.box] * k, L(`ランダム勉強で「${rfName(x.f)}」が「${BN[x.box][0]}」`, `Random study: “${rfName(x.f)}” is in ${BN[x.box][1]}`))); });
+    }
+    const a = S.apt;
+    if (a) {
+      clues++;
+      if (a.pat >= 70) { add('phi', .6, L(`適性ラボのパターン ${a.pat}%：きまりを見つける力`, `Aptitude Lab patterns ${a.pat}%: finding rules`), ['phi101', 'lin110']); add('ai', .6, L(`適性ラボのパターン ${a.pat}%`, `Aptitude Lab patterns ${a.pat}%`), ['ai101', 'sta110']); add('la', .3, L(`適性ラボのパターン ${a.pat}%`, `Aptitude Lab patterns ${a.pat}%`), ['lin110']); }
+      if (a.mem >= 70) add('en', .6, L(`適性ラボの記憶 ${a.mem}%：ことばを覚える力`, `Aptitude Lab memory ${a.mem}%: remembering words`));
+      if (a.sound >= 70) add('en', .5, L(`適性ラボの音 ${a.sound}%：音を聞き分ける力`, `Aptitude Lab sound ${a.sound}%: hearing sounds`));
+      if ((a.want || []).some(k => k === 'talk' || k === 'travel')) add('en', .5, L('使いたい場面：話す・旅行', 'You want English to talk and travel'));
+    }
+    const en = PACKS.en;
+    if (en && S.reg && S.reg.en && S.reg.en.term) {
+      let top = ''; sjInfo(en).forEach(x => { if (!x.sj.soon && x.sj.units && skillOfSj(x.sj) === 'read' && hasCr(en, x.sj) && LVS.indexOf(x.lv) > LVS.indexOf(top)) top = x.lv; });
+      if (top) { clues++; if (LVS.indexOf(top) >= 2) ['la', 'psy', 'phi', 'ai'].forEach(d => add(d, .3, L(`英語の「読む」が ${top}：英語で教養の授業を受けられる`, `English reading at ${top}: ready for classes in English`))); else add('en', .3, L(`英語の「読む」は ${top}：英語をもう少し`, `English reading at ${top}: a bit more English first`)); }
+    }
+    // 授業の最初の点：自分の平均より高い分野
+    const fx = {}; Object.entries(S.first || {}).forEach(([k, v]) => { const [pid, uid] = k.split('|'), p = PACKS[pid]; if (!p || !p.content) return; const x = sjInfo(p).find(y => (y.sj.units || []).some(u => u.id === uid)); if (!x) return; const f = String(x.code).split(/\s/)[0]; (fx[f] = fx[f] || []).push(v); });
+    const fl = Object.entries(fx).filter(([, vs]) => vs.length >= 2).map(([f, vs]) => [f, vs.reduce((s, v) => s + v, 0) / vs.length]);
+    if (fl.length >= 2) { const avg = fl.reduce((s, [, v]) => s + v, 0) / fl.length; fl.forEach(([f, v]) => { if (v > avg + 3) { clues++; add(PFX_D[f] || 'la', Math.min(1, (v - avg) / 20), L(`授業の最初の点：${(PFX[f] || [, f])[1]} が平均より高い（${Math.round(v)}点）`, `First-try scores: ${(PFX[f] || [, , f])[2]} above your average (${Math.round(v)})`)); } }); }
+    const tot = deps.reduce((s, d) => s + sc[d] + .25, 0);
+    const rows = deps.map(d => ({ d, pct: Math.round((sc[d] + .25) / tot * 100), why: why[d].sort((x, y) => y[0] - x[0]).map(x => x[1]).filter((r, i, arr) => arr.indexOf(r) === i).slice(0, 2) })).sort((x, y) => y.pct - x.pct);
+    const cs = Object.entries(cw).sort((x, y) => y[1] - x[1]).map(([id]) => id);
+    return { clues, rows, cs };
+  }
+  function fitHtml(cur, ja) {
+    const L = (a, b) => ja ? a : b, f = fitOf(ja), dn = id => { const p = PACKS[id]; return ja ? p.dept : (p.deptT || p.dept); };
+    if (!f.clues) return `<div class="fitc"><h2 class="group">${L('あなたに合いそうな学科・科目', 'Departments and courses that may suit you')}</h2>
+      <p class="small">${L('まだ手がかりがありません。授業を受けたり、英語学科のランダム勉強や適性ラボをためしたりすると、ここに％と理由が出ます。', 'No clues yet. Take some classes, or try Random study and the Aptitude Lab in the Department of English. Then a % and the reasons show here.')}</p></div>`;
+    const findC = id => { for (const d of ['la'].concat(CDEPTS)) { const p = PACKS[d]; const x = p && sjInfo(p).find(y => y.sj.id === id); if (x) return x; } return null; };
+    const doneC = x => Object.keys(S.reg || {}).some(pid => PACKS[pid] && PACKS[pid].content && S.reg[pid].term && infoOf(PACKS[pid], x.sj.id) && hasCr(PACKS[pid], x.sj));
+    const cs = f.cs.map(findC).filter(x => x && !x.sj.soon && !doneC(x)).slice(0, 3);
+    return `<div class="fitc"><h2 class="group">${L('あなたに合いそうな学科・科目', 'Departments and courses that may suit you')}</h2>
+      <p class="small">${L(`手がかり ${f.clues} 個からの目安です。決めつけではありません。`, `An estimate from ${f.clues} clue(s). Not a verdict.`)}</p>
+      <ul class="fitl">${f.rows.map(r => `<li class="${r.d === cur ? 'cur' : ''}"><span class="fn">${DICON(r.d)} ${esc(dn(r.d))}${r.d === cur ? ` <small>${L('この学科', 'this one')}</small>` : ''}</span><span class="fb" aria-hidden="true"><i style="width:${r.pct}%"></i></span><b>${r.pct}%</b>${r.why.length ? `<span class="fw">${r.why.map(esc).join(' · ')}</span>` : ''}</li>`).join('')}</ul>
+      ${cs.length ? `<p class="small"><b>${L('おすすめの科目', 'Suggested courses')}</b> · ${cs.map(x => `${esc(x.code)} ${esc(ja ? x.sj.title : (x.sj.titleT || x.sj.title))}`).join(' · ')}</p>` : ''}</div>`;
+  }
   function deptPage(id) {
     clearInterval(timer); R = null; view = 'dept'; focus(false); paintHead(); setHash('dept/' + id);
     const d = PACKS[id], I = (window.DEPT_INTRO || {})[id] || {}, ja = !langDept(d) && S.clang === 'ja' && !!I.ja, L = (a, b) => ja ? a : b;
@@ -3349,6 +3439,8 @@
         <h2 class="group">${L('4年の道すじ', 'The four years')}</h2>
         ${yrs.map((ls, y) => ls.length ? `<details class="dyear"${y === 0 ? ' open' : ''}><summary><b>${L((y + 1) + '年', ['Year 1', 'Year 2', 'Year 3', 'Year 4'][y])}</b> <span class="small">${esc((X.years || [])[y] || '')}</span></summary>
           ${ls.map(l => `<p class="dsem">${esc(lvName(l))}${langDept(d) && l.cefr ? ' · ' + esc(l.cefr) : ''}</p>${crs(l)}`).join('')}</details>` : '').join('')}
+        ${ktreeHtml(d, L, ja)}
+        ${fitHtml(id, ja)}
         <h2 class="group">${L('学位', 'Degrees')}</h2>
         <ul class="syl-l">${(d.degrees || []).map(g => `<li><b>${esc(ja ? g.title : g.titleT)}</b> · ${L(`${g.total} 単位（ふつうは ${g.after / 2} 年）`, `${g.total} credits (usually ${g.after / 2} years)`)}</li>`).join('')}</ul>
         <button class="go big" id="dGo">${L('この学科で学ぶ', 'Study in this department')}</button>
@@ -3356,6 +3448,7 @@
       </section>`;
     document.getElementById('back').onclick = () => (S.lang === id && pack() ? home() : chart());
     document.getElementById('dGo').onclick = () => sail(id);
+    app.querySelectorAll('.ktree [data-syl]').forEach(b => b.onclick = () => syllabus(b.dataset.syl));
     window.scrollTo(0, 0);
   }
   function chart() {
