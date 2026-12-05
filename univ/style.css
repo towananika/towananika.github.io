@@ -1576,3 +1576,26 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .gst.ok span { background: var(--ok); }
 .gst.late span { background: var(--lamp); }
 .gst.ng span { background: var(--ng); }
+/* ページ名（2026-12-05）：校名のとなりに、いまのページ */
+.top .brand { margin-right: 0; }
+.top .here { display: block; margin-right: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; color: var(--ink); }
+.top .here::before { content: "/"; margin: 0 8px 0 2px; color: var(--muted); font-weight: 400; opacity: .7; }
+.top .here:empty { display: none; }
+@media (max-width: 480px) { .top .brand .b2 { display: none; } }
+/* 科目の行（2026-12-05 ひびき「科目は閉めて、クリックしたらページ移動」） */
+.crsrow { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px; margin: 0 0 8px; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 10px; color: var(--ink); min-height: 56px; }
+.crsrow:hover { border-color: var(--sea); }
+.crsrow.cur { border-color: var(--sea); box-shadow: inset 4px 0 0 var(--sea); }
+.crsrow.sm { padding: 8px 12px; min-height: 48px; margin-bottom: 6px; }
+.crsrow .cmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.crsrow .ctop { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.crsrow .ctop .tag.now { background: var(--sea-soft); color: var(--sea); }
+.crsrow b { font-size: 16px; overflow-wrap: anywhere; }
+.crsrow.sm b { font-size: 15px; font-weight: 600; }
+.crsrow .cnum { flex: none; font-size: 14px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.crsrow .gr { flex: none; color: var(--muted); font-size: 20px; }
+.cbar { display: block; height: 4px; border-radius: 99px; background: var(--line); overflow: hidden; max-width: 260px; }
+.cbar i { display: block; height: 100%; background: var(--sea); border-radius: 99px; }
+.course .cprog2 { display: flex; align-items: center; gap: 10px; margin: 6px 0 14px; }
+.course .cprog2 .cbar { flex: 1; height: 6px; max-width: none; }
+.course .go.big { width: 100%; margin-bottom: 8px; }
