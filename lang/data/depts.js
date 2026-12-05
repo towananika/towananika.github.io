@@ -70,6 +70,21 @@
     ])
   });
 
+  /* ---------- 韓国学科（2026-12-05 ひびき「韓国・日本・中国の学科」「文化とか」「生活とか」） ----------
+     地域研究（area studies）の学科：歴史・文化（大衆文化・食・祝日）・今の暮らし（住まい・仕事・旅・新しいもの）・ことばの入門。表示は選んだ言語 */
+  P.kor = Object.assign(base('kor', '韓国学', 'Korean Studies', '韓国学科', 'Department of Korean Studies', '韓国の歴史・文化・暮らし・ことばを、物語で知る。', 'Know Korea through stories: its history, culture, daily life and language.', ['kor101', 'kor110'], ['kor301', 'kor490']), {
+    levels: levels([
+      [soon('kor101', 'KOR 101', '韓国学入門', 'Introduction to Korean Studies', 'req', { core: true }), soon('kor110', 'KOR 110', '韓国語入門 I', 'Elementary Korean I', 'req', { core: true }), share('la101', { cat: 'gen', area: 'thinking' }), share('hum100', { cat: 'gen', core: false, area: 'society' })],
+      [soon('kor111', 'KOR 111', '韓国語入門 II', 'Elementary Korean II', 'req'), soon('kor120', 'KOR 120', '韓国の歴史', 'Korean History', 'req'), soon('kor130', 'KOR 130', '韓国の暮らしと社会', 'Everyday Life and Society in Korea', 'maj'), share('la105', { cat: 'gen', core: false, area: 'writing' })],
+      [soon('kor201', 'KOR 201', '現代韓国の大衆文化', 'Contemporary Korean Popular Culture', 'req'), soon('kor210', 'KOR 210', '韓国の経済と企業', 'Korean Economy and Business', 'maj'), soon('kor220', 'KOR 220', '韓国語中級 I', 'Intermediate Korean I', 'req'), share('his101', { cat: 'gen', area: 'culture' })],
+      [soon('kor230', 'KOR 230', '韓国の食と祝祭', 'Food and Festivals of Korea', 'maj'), soon('kor240', 'KOR 240', '韓国の旅と地域', 'Travel and Regions of Korea', 'maj'), soon('kor221', 'KOR 221', '韓国語中級 II', 'Intermediate Korean II', 'req'), share('lin110', { cat: 'gen', area: 'culture' })],
+      [soon('kor301', 'KOR 301', '韓国と東アジア', 'Korea and East Asia', 'req', { core: true }), soon('kor310', 'KOR 310', '韓国の映画とドラマ', 'Korean Film and Drama', 'maj'), soon('kor320', 'KOR 320', '韓国の文学', 'Korean Literature', 'maj')],
+      [soon('kor330', 'KOR 330', '変わる韓国の家族と仕事', 'Family and Work in a Changing Korea', 'maj'), soon('kor350', 'KOR 350', 'ジュニア論文', 'Junior Paper', 'req')],
+      [soon('kor410', 'KOR 410', '韓国学ゼミ', 'Seminar in Korean Studies', 'req')],
+      [soon('kor490', 'KOR 490', '卒業研究', 'Senior Thesis', 'req', { core: true, credits: 6 })]
+    ])
+  });
+
   /* ---------- 学科紹介 ---------- */
   window.DEPT_INTRO = {
     en: { icon: '🗽', en: {
@@ -109,6 +124,14 @@
       reach: 'Intro → Basic → Intermediate. Specialist skills for building AI (advanced engineering and research) are not offered.',
       years: ['Intro: Introduction to AI (history and how it works), AI Literacy, Foundations of Computing, and AI Ethics.', 'Basic: machine learning, probability, language and AI, neural networks, and people and AI.', 'Intermediate: machine learning, how large language models work, safety and reliability, and governance.', 'Bring it together: an AI seminar and a senior thesis.'] } }
   };
+  window.DEPT_INTRO.kor = { icon: '🇰🇷', ja: {
+      learn: 'ハングルと王朝、戦争と成長、民主化といった歴史から、キムチ・祝日・韓流・人づきあいの文化、マンションとチョンセ・受験・家族の変化といった今の暮らし、そして韓国語の入門まで。韓国を、物語で知ります。',
+      reach: '入門 → 基礎 → 中級まで。韓国語は入門と中級の会話・読み書きまで。専門の研究や通訳・翻訳の訓練は扱いません。',
+      years: ['入門：韓国学入門・韓国語入門・韓国の歴史・暮らしと社会。', '基礎：大衆文化・経済と企業・食と祝祭・旅と地域・韓国語中級。', '中級：韓国と東アジア・映画とドラマ・文学・家族と仕事。', 'まとめ：韓国学ゼミと卒業研究。'] },
+    en: {
+      learn: 'From history (Hangul, kingdoms, war and growth, democracy) to culture (kimchi, holidays, the Korean Wave, how people relate) and everyday life (apartments and jeonse, exams, a changing family), plus a first step into Korean. Know Korea through stories.',
+      reach: 'Intro → Basic → Intermediate. Korean language up to intermediate conversation, reading and writing. Specialist research and interpreter or translator training are not offered.',
+      years: ['Intro: Introduction to Korean Studies, Elementary Korean, Korean history, and daily life and society.', 'Basic: popular culture, economy and business, food and festivals, travel and regions, and Intermediate Korean.', 'Intermediate: Korea and East Asia, film and drama, literature, and family and work.', 'Bring it together: a Korean Studies seminar and a senior thesis.'] } };
   window.DEPT_HOW = {
     ja: ['少なく教えて、多く学ぶ。1回の講は5分ほど。毎回、話のつかみ（物語・意外な事実）から始めます。', '読んだら、すぐ自分で思い出す小テスト。忘れかけたころに自動で復習します。', '根拠で考え、自分の言葉で説明する。どの学科も、この考える習慣を大事にします。'],
     en: ['Teach less, learn more. Each class takes about 5 minutes and starts with a hook: a story or a surprising fact.', 'Right after reading, a short quiz helps you recall it. Reviews come back just as you start to forget.', 'Think with evidence and explain in your own words. Every department builds these habits of mind.']
