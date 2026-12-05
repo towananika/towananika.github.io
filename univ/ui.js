@@ -546,3 +546,8 @@ Object.assign(window.LANG_UI.en, {
   '今学期': 'This term', '大学のページ（学科の一覧・出願）': 'University page (departments, applying)'
 });
 Object.assign(window.LANG_UI.en, { '合格通知を開く': 'Open your admission letter' });
+// 科目の版（月ごと。2026-12-05）
+Object.assign(window.LANG_UI.en, {
+  'あなたが受け始めた版：{0}': 'You started with the {0}', '版と改善': 'Editions and updates',
+  '科目の内容は、月の区切りで直したり新しくしたりします（変えない月もあります）。誤字の直しはいつでも。学んでいる途中で新しい版になっても、取った点・単位・成績はそのままで、続きは新しい版で学びます。': 'Course content is fixed or improved at the turn of each month (some months it does not change). Typos are fixed any time. If a new edition arrives while you are taking a course, your scores, credits and grade stay as they are, and you continue in the new edition.'
+});

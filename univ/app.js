@@ -977,6 +977,19 @@
     return (p._sj = out);
   }
   const infoOf = (p, id) => sjInfo(p).find(x => x.sj.id === id);
+  /* 科目の版（2026-12-05 ひびき「同じ科目でも、年度と学期によって内容は改善される」「講座の内容は毎月修正または変更される、変更されないこともある」）
+     版＝月（'2027-01' → 2027年1月版）。内容を変えるのは月の区切りで、変えない月もある。誤字・バグの直しはいつでも（版は変えない）。
+     内容を変えたら、その科目の sj.ed を新しい月にする（なければ ED0）。学生が申請した時の版を r.eds[科目] に残し、シラバスと成績表に出す。
+     途中で版が変わっても、取った点・単位・成績はそのまま。続きは新しい版で学ぶ */
+  const ED0 = '2026-12';
+  const edOf = sj => (sj && sj.ed) || ED0;
+  const edName = e => { const [y, m] = String(e).split('-').map(Number); return uiLang() === 'ja' ? `${y}年${m}月版` : `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${y} edition`; };
+  const edTook = (p, id) => ((regOf(p) || {}).eds || {})[id];
+  function edSync(p) {
+    if (!p || !isUni(p)) return; const r = regOf(p); if (!r || !r.terms) return;
+    r.eds = r.eds || {};
+    Object.values(r.terms).forEach(ids => (ids || []).forEach(id => { if (!r.eds[id]) { const x = infoOf(p, id); if (x) r.eds[id] = edOf(x.sj); } }));
+  }
   const LVS = ['A1', 'A2', 'B1', 'B1+', 'B2', 'B2+', 'C1', 'C2'];
   // 各レベルでできること（CEFR を短く。data の cando）
   const candoHtml = (p, v, head) => { const c = (p.cando || {})[v]; return c ? `<div class="cando">${head ? `<b>${head}</b>` : ''}<ul>${c.map(([ja, en]) => `<li>${esc(uiLang() === 'ja' ? ja : en)}</li>`).join('')}</ul></div>` : ''; };
@@ -1347,7 +1360,7 @@
       });
       const go = document.getElementById('doReg');
       if (go) go.onclick = () => {
-        r.terms[r.term] = [...sel].filter(([, v]) => v === 'cr').map(([id]) => id);
+        r.terms[r.term] = [...sel].filter(([, v]) => v === 'cr').map(([id]) => id); edSync(p);
         r.audit = r.audit || {}; r.audit[r.term] = [...sel].filter(([, v]) => v === 'au').map(([id]) => id);
         r.tl[r.term] = tlCode(p);
         if (r.plan === undefined) r.plan = { days: [1, 3, 5], cue: '夜ごはんのあと', time: '', min: 15 };   // 週の予定はマイページで変える
@@ -1855,11 +1868,13 @@
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('syllabus/' + id);
     const p = pack(), x = infoOf(p, id), sj = x.sj, g = gradingOf(sj), us = sj.units || [];
     const row = (a, b) => `<tr><th>${a}</th><td>${b}</td></tr>`;
+    edSync(p); const took = edTook(p, id);
     app.innerHTML = `
       <section class="home syllabus">
         <div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">${t('シラバス')}</b></div>
         <p class="small"><span class="code">${esc(x.code)}</span> · ${t('{0} 単位', sj.credits)} · ${t(CATS[sj.cat])} · ${t('英語のレベル')} ${esc(x.lv)}${sj.tlv ? ' · ' + t('目標 {0}', esc(sj.tlv)) : ''}</p>
         <h1 class="syt">${esc(nm(sj))}</h1>
+        <p class="small edl">${esc(edName(edOf(sj)))}${took && took !== edOf(sj) ? ' · ' + t('あなたが受け始めた版：{0}', esc(edName(took))) : ''}</p>
         ${nm(sj, 'desc') ? `<p class="sydesc">${esc(nm(sj, 'desc'))}</p>` : ''}
         <h2 class="group">${t('この科目でできるようになること')}</h2>
         <ul class="syl-l">${(sj.goals || us.map(u => [nm(u)])).map(([gl]) => `<li>${esc(gTxt(gl))}</li>`).join('')}</ul>
@@ -1876,6 +1891,8 @@
         <h2 class="group">${t('教材と出典')}</h2>
         <ul class="syl-l">${us.map(u => `<li><b>${esc(nm(u))}</b>${u.src || u.lines || u.text ? `<br><span class="small">${u.src ? esc(u.src) : t(u.lines ? 'とわなアカデミーのオリジナル（AI を使って作成）。人物と出来事は架空です。' : 'とわなアカデミーのオリジナル（AI を使って作成）。')}</span>` : ''}</li>`).join('')}</ul>
         ${sj.tts ? `<p class="small">${t('授業は英語で行います。読み上げはその言語の声です。')}</p>` : ''}
+        <h2 class="group">${t('版と改善')}</h2>
+        <p class="small">${t('科目の内容は、月の区切りで直したり新しくしたりします（変えない月もあります）。誤字の直しはいつでも。学んでいる途中で新しい版になっても、取った点・単位・成績はそのままで、続きは新しい版で学びます。')}</p>
       </section>`;
     document.getElementById('back').onclick = home; window.scrollTo(0, 0);
   }
@@ -2561,7 +2578,8 @@
   function transcript() {
     view = 'home'; focus(false); setHash('transcript');
     const p = pack(), r = regOf(p), e = earned(p), all = sjInfo(p);
-    const row = (x, st, rep) => { const L = letterOf(p, x.sj); return `<tr class="${st === 'C' || st === 'T' ? 'got' : ''}"><td class="code">${esc(x.code)}</td><th>${esc(nm(x.sj))}${x.sj.hard ? ' <small>Honors</small>' : ''}</th><td class="ct">${t(CATS[x.sj.cat])}</td><td>${x.sj.credits}</td><td class="gr">${st === 'T' ? 'T' : st === 'IP' ? t('申請中') : st === 'F' ? (integ(p).xf[x.sj.id] ? 'XF' : 'F') : st === 'I' ? 'I' : L ? L[1] + (rep ? ' R' : '') : '—'}</td></tr>`; };
+    edSync(p);
+    const row = (x, st, rep) => { const L = letterOf(p, x.sj); return `<tr class="${st === 'C' || st === 'T' ? 'got' : ''}"><td class="code">${esc(x.code)}</td><th>${esc(nm(x.sj))}${x.sj.hard ? ' <small>Honors</small>' : ''}<small class="ed">${esc(edName(edTook(p, x.sj.id) || edOf(x.sj)))}</small></th><td class="ct">${t(CATS[x.sj.cat])}</td><td>${x.sj.credits}</td><td class="gr">${st === 'T' ? 'T' : st === 'IP' ? t('申請中') : st === 'F' ? (integ(p).xf[x.sj.id] ? 'XF' : 'F') : st === 'I' ? 'I' : L ? L[1] + (rep ? ' R' : '') : '—'}</td></tr>`; };
     const terms = Object.keys(r.terms).sort((a, b) => a - b);
     const audit = all.filter(x => sjState(p, x.sj) === 'A');
     const kja = !langDept(p) && S.clang === 'ja';
@@ -2979,7 +2997,7 @@
   function quickStart(p) {
     enroll(p, 1);
     const r = regOf(p);
-    r.terms[r.term] = recommend(p); r.audit = r.audit || {}; r.audit[r.term] = []; r.tl[r.term] = tlCode(p);
+    r.terms[r.term] = recommend(p); edSync(p); r.audit = r.audit || {}; r.audit[r.term] = []; r.tl[r.term] = tlCode(p);
     r.plan = r.plan || { days: [1, 3, 5], cue: '夜ごはんのあと', time: '', min: 15 };
     r.dates = r.dates || {}; if (!r.dates[r.term]) r.dates[r.term] = { s: today(), e: shiftDay(today(), 104) };
     r.quick = today(); save();
