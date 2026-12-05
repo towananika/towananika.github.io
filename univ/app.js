@@ -3674,7 +3674,7 @@
     const sName = sj => ja ? sj.title : (sj.titleT || sj.title);
     const lvName = l => ja ? l.title : (l.titleT || l.title);
     const cmap = new Map(sjInfo(d).map(x => [x.sj.id, x.code])), code = (l, sj) => cmap.get(sj.id) || sj.code || '';
-    const crs = l => `<ul class="dcl">${l.subjects.filter(sj => !sj.xl).map(sj => `<li class="${sj.soon ? 'soon' : ''}"><span class="code">${esc(code(l, sj))}</span> ${esc(sName(sj))}${sj.soon ? ` <small>${L('準備中', 'coming soon')}</small>` : ''}</li>`).join('')}</ul>`;
+    const crs = l => `<ul class="dcl">${l.subjects.filter(sj => !sj.xl).map(sj => `<li class="${sj.soon ? 'soon' : ''}"><span class="code">${esc(code(l, sj))}</span> ${esc(sName(sj))}${sj.soon ? ` <small>${L('準備中', 'coming soon')}</small>` : ''}${sj.tp ? `<small class="dtp">${esc(ja ? sj.tp[0] : sj.tp[1])}</small>` : ''}</li>`).join('')}</ul>`;
     const others = ['en'].concat(CDEPTS).filter(o => o !== id && PACKS[o] && isUni(PACKS[o]));
     const mineD = S.lang === id && phase(d) !== 'new';
     app.innerHTML = `

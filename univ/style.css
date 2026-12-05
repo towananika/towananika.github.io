@@ -1506,3 +1506,4 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .growb { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px !important; }
 .growp { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 12px; margin: 10px 0; }
 .growp textarea { width: 100%; box-sizing: border-box; font: inherit; }
+.dcl small.dtp { display: block; color: var(--muted, #667); font-size: 12px; line-height: 1.45; margin: 2px 0 2px; }
