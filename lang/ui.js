@@ -104,6 +104,7 @@ window.LANG_UI = {
 };
 // 大学（英語学科）：入学テスト・受講申請・成績表・学位（2026-12-02）
 Object.assign(window.LANG_UI.en, {
+  '学科紹介・教育課程': 'Department and curriculum',
   'これまでの記録': 'Earlier record', '2年 延長学期': 'Sophomore · extra term', '4年 延長学期': 'Senior · extra term',
   '入学前': 'Not enrolled yet', '卒業': 'Graduated', '準学士 · 編入学テスト待ち': 'Associate degree · transfer exam next',
   '{0} 修了！': '{0} complete!', '{0} を取得！': 'You earned the {0}!', 'F（次の学期に取り直せます）：': 'F (you can retake it next term): ',
@@ -448,6 +449,9 @@ window.LANG_UI.ja = {
   'To suggest your rhythm, Towana needs some longer study sessions (20 minutes or more).': 'リズムを出すには、20分以上続けて勉強した記録がもう少し要ります。',
   'Towana learns your rhythm as you study: when your answers slow down or start to slip. Suggestion after {0} classes ({1} so far).': '勉強しながら、答えがおそくなったり、まちがいが増えたりする時間を見つけます。{0}回の授業のあとに提案します（いま {1} 回）。',
   'When it is on, a break starts after this much study, and classes stay closed until the break ends.': 'オンにすると、この時間勉強したら休けいが始まり、終わるまで授業は開きません。', 'The rhythm record stays on this device only.': 'リズムの記録はこの端末の中だけに置きます。',
+  'Human Studies, Psychology, Economics, Linguistics, Science, History': '人間学・心理学・経済学・言語学・科学・歴史', 'Mind, memory, emotion and relationships': '心・記憶・感情・人間関係', 'Big questions, logic and ethics': '大きな問い・論理・倫理', 'How AI works, how to use it, and its ethics': 'AI のしくみ・使い方・倫理', 'English from zero to B2': 'ゼロから B2 までの英語',
+  'You can study in more than one department. Each keeps its own courses and credits.': 'いくつの学科でも学べます。科目と単位は学科ごとに別です。',
+  'Classes are in clear English or in Japanese. Choose in My Page.': '授業は、わかりやすい英語か日本語で受けられます。マイページで選べます。',
   '{0} weeks left': 'あと {0} 週', '{0} left · by Sunday': 'あと {0} · 日曜まで', '{0} to catch up · late is OK': 'あと {0} · 遅れても大丈夫'
 };
 Object.assign(window.LANG_UI.en, {

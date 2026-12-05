@@ -9,14 +9,16 @@
      選択科目（教養 gen）として申請できる。単位は 18 単位の上限の中で、ほかと同じに数える。学科ごとの記録はそのまま別。
      英語学科の 3年秋（S5）の中に置く（1〜2年を認定された編入生でも取れるように）。おすすめ6科目には入れない（自分で選ぶ科目） */
   /* 教養学科の科目には語の説明を出さない（2026-12-05 ひびき「選択した表示言語のコンテンツが有るべきで、単語説明は不要」）。英語学科で取る時も同じ */
-  if (PACKS.la && PACKS.la.levels) PACKS.la.levels.forEach(l => l.subjects.forEach(sj => (sj.units || []).forEach(u => { u.noGloss = true; })));
-  if (PACKS.en && PACKS.la && PACKS.en.levels && PACKS.la.levels) {
+  const CDEPTS = Object.keys(PACKS).filter(id => PACKS[id].content && PACKS[id].levels);   // 言語ではない学科（教養・心理・哲学・AI。2026-12-05 心理学科・哲学科・AI学科を追加）
+  CDEPTS.forEach(id => PACKS[id].levels.forEach(l => l.subjects.forEach(sj => (sj.units || []).forEach(u => { u.noGloss = true; }))));
+  if (PACKS.en && PACKS.en.levels) {
     const host = PACKS.en.levels.find(l => l.id === 'S5') || PACKS.en.levels[PACKS.en.levels.length - 1];
     const have = new Set(PACKS.en.levels.flatMap(l => l.subjects.map(sj => sj.id)));
-    PACKS.la.levels.forEach(l => l.subjects.forEach(sj => {
+    CDEPTS.forEach(id => PACKS[id].levels.forEach(l => l.subjects.forEach(sj => {
       if (sj.soon || !(sj.units || []).length || have.has(sj.id)) return;
-      host.subjects.push(Object.assign({}, sj, { cat: 'gen', core: false, req: false, cefr: sj.cefr || l.cefr || 'B1', xl: 'la' }));
-    }));
+      have.add(sj.id);
+      host.subjects.push(Object.assign({}, sj, { cat: 'gen', core: false, req: false, cefr: sj.cefr || l.cefr || 'B1', xl: id }));
+    })));
   }
   const KEY = 'towana-lang-v1';
   const ROUND = 10;          // 1ラウンドの問題数（ボス1問を含む）
@@ -244,7 +246,7 @@
   }
   if (hasSynth) {
     loadVoices();
-    try { speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (!R) { if (view === 'chart') chart(); else if (!/^#(transcript|mypage|syllabus|entrance-report|register)/.test(location.hash)) home(); } }); } catch (e) { /* 古いブラウザ */ }
+    try { speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (!R) { if (view === 'chart') chart(); else if (!/^#(transcript|mypage|syllabus|entrance-report|register|dept)/.test(location.hash)) home(); } }); } catch (e) { /* 古いブラウザ */ }
   }
   const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* なし */ } };
 
@@ -1166,7 +1168,7 @@
         <h1>${p.noPlace ? esc(nm(p, 'promise')) : t('4年で、ゼロから B2 へ。')}</h1>
         </div>
         <div class="ad-r">
-        ${p.noPlace ? `<p class="lead">${t('Courses are taught in clear English (about B1).')}</p>` : `<p class="lead">${t('Tap start. Your first class begins right away.')}</p>`}
+        ${p.noPlace ? `<p class="lead">${t(p.content ? 'Classes are in clear English or in Japanese. Choose in My Page.' : 'Courses are taught in clear English (about B1).')}</p>` : `<p class="lead">${t('Tap start. Your first class begins right away.')}</p>`}
         <button class="go big" id="year1">▶ ${t('Start my first class')}</button>
         ${p.noPlace ? (PACKS.en ? `<p class="small">${t('New to English?')} <button class="link" id="toEn">${t('Start in the Department of English')}</button></p>` : '')
           : `<p class="small">${t('Know some English already?')} <button class="link" id="place">${t('Take the placement test first (5 min)')}</button></p>`}
@@ -1184,7 +1186,9 @@
   }
   // 受講申請のページ（#register）：おすすめ6科目が選んである。今の学期の必須はロック。18単位をこえた分は「単位外」で受けられる
   // ほかの学科の科目は、その学科で取る（両方の学科で学べる）。受講申請の下に入口を出す（2026-12-04 ひびき「科目追加でみえないよ」）
-  const otherDept = p => { const o = ['en', 'la'].filter(id => id !== p.id && PACKS[id] && isUni(PACKS[id])); return o.length ? `<div class="odept">${o.map(id => `<button class="aptrow" data-dept="${id}"><span>${id === 'la' ? '📚' : '🗽'}</span><span><b>${esc(PACKS[id].deptT || PACKS[id].dept)}</b><span class="small">${id === 'la' ? t('HUM 100 Being Human, Psychology, Economics, Linguistics, Science, History') : t('English from zero to B2')}</span></span><span aria-hidden="true">›</span></button>`).join('')}<p class="small">${t('You can study in more than one department. Each keeps its own courses and credits.')}</p></div>` : ''; };
+  const DICON = id => ((window.DEPT_INTRO || {})[id] || {}).icon || '📚';
+  const DLINE = { en: 'English from zero to B2', la: 'Human Studies, Psychology, Economics, Linguistics, Science, History', psy: 'Mind, memory, emotion and relationships', phi: 'Big questions, logic and ethics', ai: 'How AI works, how to use it, and its ethics' };
+  const otherDept = p => { const o = ['en'].concat(CDEPTS).filter(id => id !== p.id && PACKS[id] && isUni(PACKS[id])); return o.length ? `<div class="odept">${o.map(id => `<button class="aptrow" data-dept="${id}"><span>${DICON(id)}</span><span><b>${esc(PACKS[id].deptT || PACKS[id].dept)}</b><span class="small">${t(DLINE[id] || '')}</span></span><span aria-hidden="true">›</span></button>`).join('')}<p class="small">${t('You can study in more than one department. Each keeps its own courses and credits.')}</p></div>` : ''; };
   const bindOtherDept = () => app.querySelectorAll('[data-dept]').forEach(b => b.onclick = () => sail(b.dataset.dept));
   function regScreen(focusOn) {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
@@ -1205,7 +1209,7 @@
       return `<button class="regc ${st ? 'on-' + st : ''} ${lk ? 'lk' : ''}" data-id="${esc(id)}" aria-pressed="${st ? 'true' : 'false'}">
         <span class="rbox" aria-hidden="true">${lk ? '🔒' : st ? '✓' : ''}</span>
         <span class="rs"><span class="code">${esc(x.code)}</span> <b>${esc(nm(x.sj))}</b>
-          <span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${x.sj.xl ? `<span class="tag">${t('Liberal Arts')}</span>` : catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}<span class="tag cefr">${esc(x.lv)}</span>${!langDept(p) && (x.sj.units || []).length && x.sj.units.every(u => (window.LA_JA || {})[u.id]) ? '<span class="tag">EN · 日本語</span>' : ''}${sjState(p, x.sj) === 'F' ? '<span class="tag f">F</span>' : ''}${st === 'au' ? `<span class="tag">${t('単位外')}</span>` : ''}</span>${nm(x.sj, 'desc') ? `<span class="rdesc">${esc(nm(x.sj, 'desc'))}</span>` : ''}</span>
+          <span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${x.sj.xl ? `<span class="tag">${esc((PACKS[x.sj.xl] || {}).self || t('Liberal Arts'))}</span>` : catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}<span class="tag cefr">${esc(x.lv)}</span>${!langDept(p) && (x.sj.units || []).length && x.sj.units.every(u => (window.LA_JA || {})[u.id]) ? '<span class="tag">EN · 日本語</span>' : ''}${sjState(p, x.sj) === 'F' ? '<span class="tag f">F</span>' : ''}${st === 'au' ? `<span class="tag">${t('単位外')}</span>` : ''}</span>${nm(x.sj, 'desc') ? `<span class="rdesc">${esc(nm(x.sj, 'desc'))}</span>` : ''}</span>
         <span class="cr">${t('{0} 単位', x.sj.credits)}</span></button>`;
     };
     const planHtml = () => {
@@ -2440,7 +2444,7 @@
     const st = sjState(p, x.sj), L = letterOf(p, x.sj);
     const stTag = { T: t('認定'), C: t('単位') + (L ? ' ' + L[1] : ''), IP: t('申請中'), A: t('単位外') + (L ? ' ' + L[1] : ''), F: 'F' }[st] || '';
     if (!full) return `<h3 class="subj"><span class="code">${esc(x.code)}</span> ${esc(nm(x.sj))}${stTag && st !== 'IP' ? `<span class="tags"><span class="cr st-${st}">${stTag}</span></span>` : ''}</h3>`;
-    return `<h3 class="subj"><span class="code">${esc(x.code)}</span> ${esc(nm(x.sj))}<span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${x.sj.xl ? `<span class="tag">${t('Liberal Arts')}</span>` : catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}<span class="tag cefr">${esc(x.lv)}</span><span class="cr st-${st || 'no'}">${t('{0} 単位', x.sj.credits)}${stTag ? ' · ' + stTag : ''}</span></span></h3>`;
+    return `<h3 class="subj"><span class="code">${esc(x.code)}</span> ${esc(nm(x.sj))}<span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${x.sj.xl ? `<span class="tag">${esc((PACKS[x.sj.xl] || {}).self || t('Liberal Arts'))}</span>` : catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}<span class="tag cefr">${esc(x.lv)}</span><span class="cr st-${st || 'no'}">${t('{0} 単位', x.sj.credits)}${stTag ? ' · ' + stTag : ''}</span></span></h3>`;
   }
   function uniSide(p) {
     const r = regOf(p), e = earned(p), aa = degOf(p, 'aa'), ba = degOf(p, 'ba');
@@ -2653,6 +2657,7 @@
     ];
     const menu = `<div class="menu" id="menu" hidden>
         <button class="mi" data-m="tr">📜 ${t('成績表')}</button>
+        ${(window.DEPT_INTRO || {})[p.id] ? `<button class="mi" data-m="dept">🏫 ${t('学科紹介・教育課程')}</button>` : ''}
         ${r.place ? `<button class="mi" data-m="ptest">📊 ${t('入学テストの結果と分析')}</button>` : ''}
         ${ph === 'study' || ph === 'ext' ? `<button class="mi" data-m="reg">🗓 ${t('科目と週の予定')}</button>` : ''}
         <button class="mi" data-m="acct">👤 ${t('マイページ')}${window.langSync && window.langSync.state.user ? '' : ' · ' + t('ログイン')}</button>
@@ -2725,6 +2730,7 @@
     mn.querySelectorAll('.mi').forEach(b => b.onclick = () => {
       const m = b.dataset.m;
       if (m === 'tr') return transcript();
+      if (m === 'dept') return deptPage(p.id);
       if (m === 'ptest') return placeReport();
       if (m === 'reg') return myPage('week');
       if (m === 'acct') return myPage();
@@ -2868,6 +2874,7 @@
     routing = true;
     try {
       if (k === 'home' && p) return home();
+      if (k === 'dept' && PACKS[arg] && isUni(PACKS[arg])) return deptPage(arg);
       if (k === 'register' && ok) return regScreen();
       if (k === 'transcript' && ok) return transcript();
       if (k === 'mypage') return myPage();
@@ -3130,6 +3137,40 @@
     app.querySelectorAll('.pathc').forEach(b => b.onclick = () => { S.apt.goal = b.dataset.g; save(); app.querySelectorAll('.pathc').forEach(x => x.classList.toggle('on', x === b)); });
     $id('labX').onclick = back; $id('labDone').onclick = back; $id('labAgain').onclick = () => aptLab(back === admission ? 'admit' : back === myPage ? 'mypage' : '');
   }
+  /* 学科紹介・教育課程（2026-12-05 ひびき「学科紹介とか教育課程紹介とかあればいいな」）。#dept/学科
+     何を学ぶか・どこまで行くか・どう学ぶか・4年の道すじ（学期ごとの科目）・学位。
+     言語の学科は学ぶ言語（英語）で、教養・心理・哲学・AI は選んだ表示言語（日本語か英語）で出す */
+  function deptPage(id) {
+    clearInterval(timer); R = null; view = 'dept'; focus(false); paintHead(); setHash('dept/' + id);
+    const d = PACKS[id], I = (window.DEPT_INTRO || {})[id] || {}, ja = !langDept(d) && S.clang === 'ja' && !!I.ja, L = (a, b) => ja ? a : b;
+    const X = (ja ? I.ja : I.en) || I.en || I.ja || {}, how = (window.DEPT_HOW || {})[ja ? 'ja' : 'en'] || [];
+    const lvs = d.levels || [], yrs = [0, 1, 2, 3].map(y => lvs.slice(y * 2, y * 2 + 2));
+    const sName = sj => ja ? sj.title : (sj.titleT || sj.title);
+    const lvName = l => ja ? l.title : (l.titleT || l.title);
+    const cmap = new Map(sjInfo(d).map(x => [x.sj.id, x.code])), code = (l, sj) => cmap.get(sj.id) || sj.code || '';
+    const crs = l => `<ul class="dcl">${l.subjects.filter(sj => !sj.xl).map(sj => `<li class="${sj.soon ? 'soon' : ''}"><span class="code">${esc(code(l, sj))}</span> ${esc(sName(sj))}${sj.soon ? ` <small>${L('準備中', 'coming soon')}</small>` : ''}</li>`).join('')}</ul>`;
+    const others = ['en'].concat(CDEPTS).filter(o => o !== id && PACKS[o] && isUni(PACKS[o]));
+    app.innerHTML = `
+      <section class="home dept"${ja ? ' lang="ja"' : ' lang="en"'}>
+        <div class="where"><button class="back" id="back" aria-label="${L('もどる', 'Back')}">←</button><b class="tt">${L('学科紹介・教育課程', 'Department and curriculum')}</b></div>
+        <p class="dico" aria-hidden="true">${I.icon || '📚'}</p>
+        <h1 class="syt">${esc(ja ? d.dept : (d.deptT || d.dept))}</h1>
+        <p class="sydesc">${esc(ja ? (d.promise || '') : (d.promiseT || d.promise || ''))}</p>
+        <h2 class="group">${L('何を学ぶか', 'What you learn')}</h2><p>${esc(X.learn || '')}</p>
+        <h2 class="group">${L('どこまで行くか', 'How far you go')}</h2><p>${esc(X.reach || '')}</p>
+        <h2 class="group">${L('どう学ぶか', 'How you learn')}</h2><ul class="syl-l">${how.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
+        <h2 class="group">${L('4年の道すじ', 'The four years')}</h2>
+        ${yrs.map((ls, y) => ls.length ? `<details class="dyear"${y === 0 ? ' open' : ''}><summary><b>${L((y + 1) + '年', ['Year 1', 'Year 2', 'Year 3', 'Year 4'][y])}</b> <span class="small">${esc((X.years || [])[y] || '')}</span></summary>
+          ${ls.map(l => `<p class="dsem">${esc(lvName(l))}${langDept(d) && l.cefr ? ' · ' + esc(l.cefr) : ''}</p>${crs(l)}`).join('')}</details>` : '').join('')}
+        <h2 class="group">${L('学位', 'Degrees')}</h2>
+        <ul class="syl-l">${(d.degrees || []).map(g => `<li><b>${esc(ja ? g.title : g.titleT)}</b> · ${L(`${g.total} 単位（ふつうは ${g.after / 2} 年）`, `${g.total} credits (usually ${g.after / 2} years)`)}</li>`).join('')}</ul>
+        <button class="go big" id="dGo">${L('この学科で学ぶ', 'Study in this department')}</button>
+        ${others.length ? `<h2 class="group">${L('ほかの学科', 'Other departments')}</h2><p class="small dlinks">${others.map(o => `<a href="#dept/${o}">${DICON(o)} ${esc(ja ? (PACKS[o].dept || PACKS[o].name) : (PACKS[o].deptT || PACKS[o].dept))}</a>`).join(' · ')}</p>` : ''}
+      </section>`;
+    document.getElementById('back').onclick = () => (S.lang === id && pack() ? home() : chart());
+    document.getElementById('dGo').onclick = () => sail(id);
+    window.scrollTo(0, 0);
+  }
   function chart() {
     clearInterval(timer); R = null; view = 'chart'; focus(false); paintHead(); setHash('');
     const en = PACKS.en, st = streak(), want = me().want || [];
@@ -3140,7 +3181,8 @@
         <h1 class="chart-h">何を学ぶ？</h1>
         <p class="chart-sub">タップするだけで始まります。</p>
         ${en ? `<button class="ltile main" data-l="en"><span class="flag" aria-hidden="true">🗽</span><span class="ln"><b>アメリカ英語</b><small>${esc(enLine)}</small></span><span class="lgo">▶</span></button>` : ''}
-        ${PACKS.la ? `<button class="ltile main" data-l="la"><span class="flag" aria-hidden="true">📚</span><span class="ln"><b>教養学科</b><small>${esc(S.reg && S.reg.la && S.reg.la.term ? termName(PACKS.la) : 'Liberal Arts · 心・社会・自然・歴史を英語で')}</small></span><span class="lgo">▶</span></button>` : ''}
+        ${CDEPTS.map(id => { const d = PACKS[id]; return `<button class="ltile main" data-l="${id}"><span class="flag" aria-hidden="true">${DICON(id)}</span><span class="ln"><b>${esc(d.dept)}</b><small>${esc(S.reg && S.reg[id] && S.reg[id].term ? termName(d) : d.self + ' · ' + d.promise)}</small></span><span class="lgo">▶</span></button>`; }).join('')}
+        <p class="small dlinks">学科紹介・教育課程：${['en'].concat(CDEPTS).filter(id => PACKS[id]).map(id => `<a href="#dept/${id}">${esc(PACKS[id].dept || PACKS[id].name)}</a>`).join(' · ')}</p>
         ${st ? `<p class="small streakl">🔥 ${st}日つづけて（1日休んでもOK）</p>` : ''}
         <h2 class="group">準備中の学科</h2>
         <p class="small">言語は地域の言葉が基準です。学びたいものを押してください。次に開く学科を決める参考にします。</p>
