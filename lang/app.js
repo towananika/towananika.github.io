@@ -640,7 +640,8 @@
      閉じたテスト（入学テスト・期末・試験で単位・B2 チェック）：始める前に誓いの文を書き写す。テスト中にページを離れたら1回目は注意、2回目でテストが終わり違反。
      コピー・貼りつけは使えない。途中でやめたら、答えていない問いはまちがい（開いた試験は1回と数える）。
      違反 1回目＝その回は 0 点・成績表に警告、2回目＝その科目 XF（GPA に 0 が残る）・14日の謹慎、3回目＝退学（180日たてば入学し直せる。前の記録は残る） */
-  const CLOSED = ['place', 'final', 'cbe', 'xfer'], OATH = 'I will complete this test on my own and accept my honest result.', SUSP_DAYS = 14, READMIT_DAYS = 180;
+  const CLOSED = ['place', 'final', 'cbe', 'xfer'], OATH_EN = 'I will complete this test on my own and accept my honest result.', OATH_JA = 'このテストを自分の力だけで受け、正直な結果を受け入れます。', SUSP_DAYS = 14, READMIT_DAYS = 180;
+  const oathTxt = () => uiLang() === 'ja' ? OATH_JA : OATH_EN;   // 宣誓は表示言語で（2026-12-05 ひびき「言語は表示言語に」）
   function integ(p) { S.integ = S.integ || {}; return (S.integ[p.id] = S.integ[p.id] || { v: [], xf: {} }); }
   const suspended = p => { const g = integ(p); return !!g.susp && (today() < g.susp || g.v.some(v => v.act === 'susp' && !v.rec)); };   // 謹慎明けは回復相談を終えてから
   const dismissed = p => !!integ(p).dis;
@@ -652,11 +653,11 @@
     if (act === 'dis') g.dis = today();
     save(); return act;
   }
-  const normTxt = x => x.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const normTxt = x => String(x).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');   // 記号・空白は見ない（日本語の文も書き写せる。2026-12-05）
   // 書き写し：どこまで合っているかを見せる。貼りつけはできない（自分の手で）
   function copyCheck(vI, pm, want, onChange) {
     const run = () => {
-      const w = normTxt(want), got = normTxt(vI.value), same = got === w;
+      const w = normTxt(want), got = normTxt(vI.value), same = !!got && got === w;
       let k = 0; while (k < got.length && got[k] === w[k]) k++;
       pm.textContent = !got ? '' : same ? '✓ ' + t('ぴったり') : k === got.length ? t('その調子') : t('ちがうところがあります');
       pm.className = 'small pmatch ' + (same ? 'ok' : got && k < got.length ? 'ng' : '');
@@ -678,8 +679,8 @@
             <li>${t('テスト中はこのページから離れません。1回目は注意、2回目でテストが終わり、違反になります。')}</li>
             <li>${t('コピーと貼りつけは使えません。途中でやめると、答えていない問いはまちがいになります。')}</li>
           </ul>
-          <div class="pledgebox"><p><b>✋ Honor Statement</b></p>
-            <p class="ptext">${esc(OATH)}</p>
+          <div class="pledgebox"><p><b>✋ ${t('誠実さの宣誓')}</b></p>
+            <p class="ptext">${esc(oathTxt())}</p>
             <label class="fld"><span>${t('上の文を、そのまま書き写してください')}</span><textarea id="vow" rows="2" autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea></label>
             <p class="small pmatch" id="pmatch" aria-live="polite"></p>
           </div>
@@ -688,7 +689,7 @@
         <div class="row"><button class="go ghost" id="back">${t('もどる')}</button><button class="go big" id="sign" disabled>${t('テストを始める')}</button></div>
       </section>`;
     const sg = document.getElementById('sign');
-    copyCheck(document.getElementById('vow'), document.getElementById('pmatch'), OATH, ok => { sg.disabled = !ok; });
+    copyCheck(document.getElementById('vow'), document.getElementById('pmatch'), oathTxt(), ok => { sg.disabled = !ok; });
     document.getElementById('back').onclick = home;
     sg.onclick = () => begin(Object.assign(r, { oath: today() }));
     window.scrollTo(0, 0);
@@ -835,6 +836,7 @@
 
   function startUnit(id) {
     if (brkGate()) return;
+    if (needSign(pack())) return signScreen(() => startUnit(id));   // 2回目からの授業は、入学の署名のあと
     const { u, g } = unitById(id), all = itemsOf(pack());
     const pool = all.filter(it => it.unit === id);
     // はじめて会う語は、問題の前に「見て・聞いて・知る」カードで紹介してから（2026-12-02 ひびき）。よく使う語から、1回に NEW_MAX まで
@@ -1236,7 +1238,8 @@
       const warn = cr && cr < FT_CR ? t('12単位より少ないと、卒業が2年より先になります。') : '';
       app.innerHTML = `
       <section class="home reg">
-        <div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">${t('受講申請')}</b><span class="tag rec">${esc(termName(p))}</span></div>
+        <div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">${t('受講申請')}</b><span class="tag rec">${esc(termName(p))}</span></div>
+        ${(window.DEPT_INTRO || {})[p.id] ? `<button class="golink slim" data-go="dept"><span aria-hidden="true">🏫</span><span>${t('学科紹介・教育課程')}</span><span class="gr" aria-hidden="true">›</span></button>` : ''}
         ${list.length ? (!edit ? `
         <p class="regone">${t('この学期は、この {0} 科目（{1} 単位）をおすすめします。', mine.length, cr)}</p>
         <ul class="regpick">${mine.map(x => `<li><span class="code">${esc(x.code)}</span> <b>${esc(nm(x.sj))}</b><span class="cr">${t('{0} 単位', x.sj.credits)}</span></li>`).join('')}</ul>
@@ -1434,7 +1437,7 @@
     const finish = () => { const st = randSt(); st.log.push([today(), c.id, c.f, liked, ok, qs.length]); if (st.log.length > 600) st.log = st.log.slice(-600); st.seen[c.id] = Date.now(); save(); };
     const draw = () => {
       if (qi < 0) {
-        app.innerHTML = `<section class="home rnd"><div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">🎲 ${t('Random study')}</b></div>
+        app.innerHTML = `<section class="home rnd"><div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">🎲 ${t('Random study')}</b></div>
           <p class="k">${esc(rfName(c.f))}</p><h1 class="rt">${esc(c.title)}</h1>
           <p class="rtext">${esc(c.text)}</p><p class="small src">${esc(c.src)}</p>
           <div class="row"><button class="go ghost" id="rSay">🔊 ${t('Listen')}</button><button class="likeb ${liked ? 'on' : ''}" id="rLike" aria-pressed="${liked ? 'true' : 'false'}">⭐ ${t('Interesting!')}</button></div>
@@ -1444,7 +1447,7 @@
         document.getElementById('rNext').onclick = () => { try { speechSynthesis.cancel(); } catch (e) {} qi = 0; draw(); };
       } else if (qi < qs.length) {
         const q = qs[qi];
-        app.innerHTML = `<section class="home rnd"><div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">🎲 ${qi + 1} / ${qs.length}</b></div>
+        app.innerHTML = `<section class="home rnd"><div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">🎲 ${qi + 1} / ${qs.length}</b></div>
           <h2 class="rq">${esc(q.q)}</h2><div class="opts">${q.opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><div id="rAfter"></div></section>`;
         app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
           const right = q.opts[+b.dataset.i] === q.a; if (right) ok++;
@@ -1456,7 +1459,7 @@
         });
       } else {
         const pr = randProfile(), top = pr.xs.filter(x => x.box === 'grow' || x.box === 'nurture').sort((a, b) => b.int - a.int)[0];
-        app.innerHTML = `<section class="home rnd"><div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">🎲 ${t('Random study')}</b></div>
+        app.innerHTML = `<section class="home rnd"><div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">🎲 ${t('Random study')}</b></div>
           <p class="pass ${ok === qs.length ? 'ok' : ''}">${ok} / ${qs.length}${liked ? ' · ⭐ ' + t('Interesting!') : ''}</p>
           <p class="small">${t('Stories read: {0}.', pr.total)}${top ? ' ' + t('Your top interest so far: {0}', esc(rfName(top.f))) : ''}</p>
           <div class="row"><button class="go ghost" id="rHome">${t('ホームへ')}</button><button class="go" id="rMore">🎲 ${t('Another one')}</button></div></section>`;
@@ -1504,6 +1507,7 @@
     const p = pack();
     if (!['place', 'xfer'].includes(r.mode) && brkGate()) return;
     if (blockedFor(p, r.mode)) return integBlock(p);
+    if (['final', 'cbe'].includes(r.mode) && isUni(p) && !signedOk(p)) return signScreen(() => begin(r));   // 成績のつく試験も、署名のあと
     if (CLOSED.includes(r.mode) && isUni(p) && !r.oath) return oathScreen(r);
     R = Object.assign({ t00: Date.now(), i: 0, ok: 0, combo: 0, maxCombo: 0, xp: 0, miss: [], marks: [], lv0: level(lxpOf(S.lang)) }, r);
     liveSet(); showQ();
@@ -1597,7 +1601,7 @@
     const pass = R.pass, PASS_L = { 1: t('1回目：聞くだけ（字は見ないで）'), 2: t('2回目：読みながら聞く（線の語はタップ）'), 3: t('3回目：まねして言う（シャドーイング）') };
     app.innerHTML = `
       <section class="play story">
-        <div class="bar"><button class="quit" id="quit" aria-label="${t('やめる')}">✕</button><b class="rt">${esc(nm(u))}</b>
+        <div class="bar"><button class="quit" id="quit">✕ <span class="ql">${t('やめる')}</span></button><b class="rt">${esc(nm(u))}</b>
           ${voice ? `<button class="say ${S.slow ? 'on' : ''}" id="slow" aria-pressed="${S.slow ? 'true' : 'false'}" aria-label="${t('ゆっくり')}">🐢</button>` : ''}</div>
         <p class="qlabel">${PASS_L[pass]}</p>
         <ol class="strip">${u.lines.map(([w, x], i) => { const c = castOf(w); return `<li class="pl ${c.side || ''}" data-i="${i}"><span class="av" aria-hidden="true">${esc(c.e)}</span>
@@ -1631,7 +1635,7 @@
     const me = (sc.lines.find(([w]) => castOf(w).side === 'me') || ['M'])[0], meName = castOf(me).name;
     app.innerHTML = `
       <section class="play story scene">
-        <div class="bar"><button class="quit" id="quit" aria-label="${t('やめる')}">✕</button><b class="rt">${esc(sc.icon || '')} ${esc(nm(sc))}</b>
+        <div class="bar"><button class="quit" id="quit">✕ <span class="ql">${t('やめる')}</span></button><b class="rt">${esc(sc.icon || '')} ${esc(nm(sc))}</b>
           ${voice ? `<button class="say ${S.slow ? 'on' : ''}" id="slow" aria-pressed="${S.slow ? 'true' : 'false'}" aria-label="${t('ゆっくり')}">🐢</button>` : '<span></span>'}</div>
         <p class="qlabel">${t('使ってみる')} · ${voice ? t('聞いてから、{0}のせりふをまねして言う', esc(meName)) : t('{0}のせりふを声に出して読む', esc(meName))}</p>
         <ol class="strip">${sc.lines.map(([w, x], i) => { const c = castOf(w), mine = w === me; return `<li class="pl ${c.side || ''}" data-i="${i}"><span class="av" aria-hidden="true">${esc(c.e)}</span>
@@ -1697,7 +1701,7 @@
       const key = aiKey(), done = T.msgs.filter(m => m.me).length >= AIMAX;
       app.innerHTML = `
       <section class="play story scene talk">
-        <div class="bar"><button class="quit" id="quit" aria-label="${t('やめる')}">✕</button><b class="rt">💬 ${esc(nm(sc))}</b><span class="tag ai" title="AI allowed">🤖 AI OK</span></div>
+        <div class="bar"><button class="quit" id="quit">✕ <span class="ql">${t('やめる')}</span></button><b class="rt">💬 ${esc(nm(sc))}</b><span class="tag ai" title="AI allowed">🤖 AI OK</span></div>
         ${!key ? `<div class="aikey"><p>${t('AI と話すには、Google Gemini の API キーが要ります。キーはこの端末だけに保存します。')}</p>
           <label class="fld"><span>Gemini API key</span><input id="aik" type="password" autocomplete="off"></label><button class="go" id="aiks">${t('保存')}</button></div>`
         : `<p class="qlabel">${t('あなたは {0}。{1} と自由に話してみよう（{2}回まで）', esc(mc.name), esc(oc.name), AIMAX)}</p>
@@ -1734,7 +1738,7 @@
     const st = x.st || [];
     app.innerHTML = `
       <section class="home preport">
-        <div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">${t('入学テストの結果と分析')}</b></div>
+        <div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">${t('入学テストの結果と分析')}</b></div>
         <p class="small">${x.d ? esc(dShort(x.d)) : ''}${x.n ? ' · ' + t('{0} 問', x.n) : ''}${all.length > 1 ? ' · ' + t('受け直しをふくめて {0} 回', all.length) : ''}</p>
         <p class="pass ok">${x.top ? t('{0} まで合格', esc(x.top)) + ' · ' : ''}${t('{0}年生', x.year || r.yr || 1)}</p>
         ${st.length ? `<h2 class="group">${t('レベルごと')}</h2><div class="scale">${st.map(([c, , , g]) => `<span class="${g ? 'got' : ''}">${esc(c)}</span>`).join('')}${x.th != null ? `<i style="left:${Math.max(0, Math.min(100, (x.th + 0.5) / st.length * 100))}%"></i>` : ''}</div>
@@ -1758,7 +1762,7 @@
     const row = (a, b) => `<tr><th>${a}</th><td>${b}</td></tr>`;
     app.innerHTML = `
       <section class="home syllabus">
-        <div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">${t('シラバス')}</b></div>
+        <div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">${t('シラバス')}</b></div>
         <p class="small"><span class="code">${esc(x.code)}</span> · ${t('{0} 単位', sj.credits)} · ${t(CATS[sj.cat])} · ${t('英語のレベル')} ${esc(x.lv)}${sj.tlv ? ' · ' + t('目標 {0}', esc(sj.tlv)) : ''}</p>
         <h1 class="syt">${esc(nm(sj))}</h1>
         ${nm(sj, 'desc') ? `<p class="sydesc">${esc(nm(sj, 'desc'))}</p>` : ''}
@@ -1785,7 +1789,7 @@
     const u = R.passage;
     app.innerHTML = `
       <section class="play reading">
-        <div class="bar"><button class="quit" id="quit" aria-label="${t('やめる')}">✕</button><b class="rt">${esc(jaU(u.id) ? u.title : nm(u))}</b>${canSpeakNow() && !jaU(u.id) ? `<button class="say" id="sayAll" aria-label="${t('読み上げ')}">🔊</button>` : '<span></span>'}</div>
+        <div class="bar"><button class="quit" id="quit">✕ <span class="ql">${t('やめる')}</span></button><b class="rt">${esc(jaU(u.id) ? u.title : nm(u))}</b>${canSpeakNow() && !jaU(u.id) ? `<button class="say" id="sayAll" aria-label="${t('読み上げ')}">🔊</button>` : '<span></span>'}</div>
         <p class="qlabel">${u.noGloss ? t('まず読む。') : t('まず読む。線のある語をタップすると英語の説明が出ます')}</p>
         <article class="psg-text">${passageHtml(u, true)}</article>
         <p class="gloss" id="gloss" hidden></p>
@@ -1830,7 +1834,7 @@
     const jp = it.kind === 'l' || enOnly() ? '' : it.m;
     app.innerHTML = `
       <section class="play intro">
-        <div class="bar"><button class="quit" id="quit" aria-label="${t('やめる')}">✕</button>
+        <div class="bar"><button class="quit" id="quit">✕ <span class="ql">${t('やめる')}</span></button>
           <div class="lamps">${list.map((_, k) => `<span class="lamp ${k < i ? 'lit' : ''} ${k === i ? 'now' : ''}"></span>`).join('')}</div><span class="combo">${it.kind === 'rule' ? t('ルール') : t('新しいことば')}</span></div>
         <div class="qcard icard">
           <p class="qlabel">${it.kind === 'rule' ? t('まず例を見る') : t('まず覚える') + ' · ' + (i + 1) + ' / ' + list.length}${jp ? `<button class="hintb" id="hintb" type="button">${t('ヒント')}</button>` : ''}</p>
@@ -1852,6 +1856,10 @@
   const rootMark = (x, w) => { const v = w.split(' / ').map(y => y.replace(/^-+|-+$/g, '')).filter(Boolean).sort((m, n) => n.length - m.length), h = esc(x);
     for (const y of v) { const i = h.toLowerCase().indexOf(y.toLowerCase()); if (i >= 0) return h.slice(0, i) + '<b>' + h.slice(i, i + y.length) + '</b>' + h.slice(i + y.length); } return h; };
   const rootEx = it => [it.ex, ...((window.EN_ROOTS || {})[it.w] || [])].filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 5);
+  /* 上のバー：正解するたびに、なめらかに伸びる。まちがえても減らさず、そのまま（2026-12-05 ひびき「ミニテストで正解したとき、上のバーがあがったらいいな」） */
+  const qPct = () => Math.min(100, Math.round(R.ok / Math.max(1, R.qs.length) * 100));
+  const qbarHtml = () => `<span class="qbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${qPct()}" aria-label="${t('正解の分だけ伸びるバー')}"><i style="width:${qPct()}%"></i></span>`;
+  function qbarUp() { const b = app.querySelector('.qbar'); if (!b) return; const i = b.querySelector('i'); requestAnimationFrame(() => { i.style.width = qPct() + '%'; b.setAttribute('aria-valuenow', qPct()); b.classList.remove('up'); void b.offsetWidth; b.classList.add('up'); }); }
   const lampMark = (m, i) => m === 'lit' ? '✓' : m === 'half' ? '½' : m === 'out' ? '✗' : String(i + 1);
   function showQ() {
     if (R.intro && !R.introDone) return introScreen();
@@ -1860,7 +1868,7 @@
     focus(true);
     const q = R.qs[R.i]; R.t0 = Date.now(); R.done = false; R.retried = false; R.built = []; R.sure = false; R.hinted = false;
     const lamps = R.mode === 'place' ? `<span class="catbar"><i style="width:${Math.min(100, Math.round(R.i / 12 * 100))}%"></i></span>`
-      : R.qs.map((_, i) => `<span class="lamp ${R.marks[i] || ''} ${i === R.i ? 'now' : ''}">${lampMark(R.marks[i], i)}</span>`).join('');
+      : qbarHtml();
     let body = '';
     if (q.opts) {
       body = `<div class="opts ${q.opts.some(o => o.length > 22) ? 'one' : ''} ${q.bigOpts ? 'emo' : ''}">${q.opts.map((o, i) => `<button class="opt" data-i="${i}"><span class="key">${i + 1}</span><span class="otext">${esc(o)}</span></button>`).join('')}</div>`;
@@ -1880,7 +1888,7 @@
     app.innerHTML = `
       <section class="play ${q.boss && SHOW_LV ? 'is-boss' : ''} ${q.psgU ? 'fit' : ''} ${R.mode === 'place' ? 'simple' : ''} ${isClosed(R) ? 'closed' : ''}">
         <div class="bar">
-          <button class="quit" id="quit" aria-label="${t('やめる')}">✕</button>
+          <button class="quit" id="quit">✕ <span class="ql">${t('やめる')}</span></button>
           <div class="lamps" aria-label="${t('{0} / {1} 問目', R.i + 1, R.qs.length)}">${lamps}</div>
           ${R.mode === 'place' ? '' : `<span class="qn">${R.i + 1} / ${R.qs.length}</span>`}
           ${R.mode === 'place' || !SHOW_LV ? '' : `<span class="combo ${R.combo >= 3 ? 'hot' : ''}">${R.combo >= 3 ? t('連鎖 ×{0}', mult(R.combo)) : t('{0} 連続', R.combo)}</span>`}
@@ -2022,6 +2030,7 @@
       if (btn) btn.classList.add('picked');
       setTimeout(next, 260); return;
     }
+    if (ok || second) qbarUp();
     const q0 = quest(); q0.combo = Math.max(q0.combo, R.combo);
     app.querySelectorAll('.opt').forEach(b => { const v = q.opts[+b.dataset.i]; if (v === q.answer) b.classList.add('right'); else if (b === btn) b.classList.add('wrong'); b.disabled = true; });
     app.querySelectorAll('.word').forEach(b => { if (+b.dataset.w === q.answer) b.classList.add('right'); else if (b === btn) b.classList.add('wrong'); b.disabled = true; });
@@ -2312,7 +2321,7 @@
     app.innerHTML = `
       <section class="play rush">
         <div class="bar">
-          <button class="quit" id="quit" aria-label="${t('やめる')}">✕</button>
+          <button class="quit" id="quit">✕ <span class="ql">${t('やめる')}</span></button>
           <div class="clock"><span id="clockbar"></span></div>
           <span class="combo" id="rscore">0</span>
         </div>
@@ -2446,8 +2455,9 @@
     const head = `<tr class="th"><td>${t('番号')}</td><th>${t('科目')}</th><td>${t('分野')}</td><td>${t('単位')}</td><td>${t('成績')}</td></tr>`;
     app.innerHTML = `
       <section class="home transcript">
-        <div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">${t('成績表')}</b></div>
+        <div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">${t('成績表')}</b></div>
         <div class="campus">${LOGO}<div><p class="uni">${t('とわなアカデミー')}</p><p class="dept">${esc(nm(p, 'dept'))}</p></div></div>
+        ${r.place ? `<button class="golink slim" data-go="ptest"><span aria-hidden="true">📊</span><span>${t('入学テストの結果と分析')}</span><span class="gr" aria-hidden="true">›</span></button>` : ''}
         <dl class="nums">
           <div><dt>GPA</dt><dd>${e.gpa != null ? e.gpa.toFixed(2) : '—'}</dd></div>
           ${firstGpa(p) != null ? `<div><dt>${t('優等の判定')}</dt><dd class="sm">${firstGpa(p).toFixed(2)}${honorOf(firstGpa(p)) && !integ(p).v.length ? ' · ' + honorOf(firstGpa(p)) : ''}</dd></div>` : ''}
@@ -2773,19 +2783,10 @@
       ['unit', t('授業の日'), t('{0} / {1} 日', Math.min(wk.days, planDays), planDays), wk.days >= planDays, needReg],
       ...(sto ? [['story', t('ストーリー'), wk.s ? '✓' : sto && sto.open ? nm(sto.nx) : sto && sto.nx ? t('あと {0} 回', sto.left) : t('なし'), !!wk.s, !(sto && (sto.open || sto.last))]] : [])
     ];
+    /* メニューは最小限（2026-12-05 ひびき「メニューをシンプル化する」）。成績表・科目・マイページは下のタブ、
+       学科紹介・署名の記録・ほかの学科・設定（音・ゆっくり・休憩）はマイページ、入学テストの結果は成績表へ */
     const menu = `<div class="menu" id="menu" hidden>
-        <button class="mi" data-m="tr">📜 ${t('成績表')}</button>
-        ${(window.DEPT_INTRO || {})[p.id] ? `<button class="mi" data-m="dept">🏫 ${t('学科紹介・教育課程')}</button>` : ''}
-        ${r.place ? `<button class="mi" data-m="ptest">📊 ${t('入学テストの結果と分析')}</button>` : ''}
-        ${ph === 'study' || ph === 'ext' ? `<button class="mi" data-m="reg">🗓 ${t('科目と週の予定')}</button>` : ''}
-        <button class="mi" data-m="acct">👤 ${t('マイページ')}${window.langSync && window.langSync.state.user ? '' : ' · ' + t('ログイン')}</button>
         <button class="mi" data-m="rush">⚡ ${t('60秒ラッシュ')}</button>
-        ${p.noPlace ? '' : `<button class="mi" data-m="lab">🧪 ${t('Aptitude Lab')}</button>`}
-        <button class="mi" data-m="chart">🧭 ${t('ほかの言語')}</button>
-        ${installEvt ? `<button class="mi" data-m="install">📲 ${t('ホーム画面に追加')}</button>` : ''}
-        <button class="mi ${quiet() ? 'on' : ''}" data-m="quiet">🔇 ${t('今日は音なし')}${quiet() ? ' ✓' : ''}</button>
-        <button class="mi ${S.slow ? 'on' : ''}" data-m="slow">🐢 ${t('ゆっくり読む')}${S.slow ? ' ✓' : ''}</button>
-        ${!r.pledge ? `<button class="mi" data-m="id">🪪 ${t('学生証をもらう')}</button>` : ''}
         ${retestState(p) === 'ok' ? `<button class="mi" data-m="retake" id="retake">↺ ${t('入学テストを受け直す（1回だけ）')}</button>` : retestState(p) === 'wait' ? `<button class="mi" disabled>↺ ${t('入学テストの受け直しは明日から（1回だけ）')}</button>` : ''}
         ${curSem(p) >= 4 && !p.noPlace ? `<button class="mi" data-m="b2">🎯 ${t('B2 チェック（任意）')}</button>` : ''}
         ${reg ? `<button class="mi" data-m="ics">📅 ${t('カレンダーに入れる')}</button>` : ''}
@@ -2797,13 +2798,13 @@
         <div class="side">
         <div class="hello"><div class="hl"><p class="hi">${name ? t('こんにちは、{0}', esc(name)) : t('こんにちは')}</p>
           <p class="small">${esc(termName(p))}${tw ? ' · ' + t('第{0}週 / 15', tw.w) + (pc && pc.catchup ? ' · ' + t('Catch-up week') : pc && pc.finals ? ' · ' + t('Finals week') : pc ? ' · ' + t('{0} weeks left', pc.wLeft) : '') : ''}</p></div>
-          <button class="back menub" id="menuB" aria-expanded="false" aria-controls="menu" aria-label="${t('メニュー')}">☰</button></div>
+          <button class="back menub" id="menuB" aria-expanded="false" aria-controls="menu" >☰ <span class="ql">${t('メニュー')}</span></button></div>
         ${menu}
         ${S.liveNote ? `<div class="inote soft"><p>${t('前のテストは、終わる前にページが閉じられたので、1回受けたと数えました（答えていない問いはまちがい）。')}</p></div>` : ''}
         ${suspended(p) ? `<div class="inote"><p><b>${t('謹慎中')}</b> · ${today() >= integ(p).susp ? t('謹慎の期間は終わりました。回復相談を終えると、授業とテストにもどれます。') : t('{0} まで、授業とテストは受けられません。復習はできます。', esc(dShort(integ(p).susp)))}</p>${recBtn(p)}</div>` : needRec(p) ? `<div class="inote soft"><p>${t('回復相談が受けられます。約10分、あなたのための時間です。')}</p>${recBtn(p)}</div>` : ''}
         ${buddy(...homeLine)}
         <button class="nextc" id="go"><span class="k">${act[0] === 'unit' ? t('次の授業') : act[0] === 'rv' ? t('今日はこれ') : t('次にやること')}</span>
-          <span class="nt">▶ ${esc(act[1])}</span>${act[2] ? `<span class="small">${esc(act[2])}${act[0] === 'unit' ? ' · ' + t('about {0} min', 5) : ''}</span>` : ''}${act[0] === 'unit' && hookOf(nu) ? `<span class="hook">💡 ${esc(hookOf(nu))}</span>` : ''}${th && act[0] === 'unit' && !light ? `<span class="small thl">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))} · ${th.k} / ${th.n}</span>` : ''}</button>
+          <span class="nt">▶ ${esc(act[1])}</span>${act[2] ? `<span class="small">${esc(act[2])}${act[0] === 'unit' ? ' · ' + t('about {0} min', 5) : ''}</span>` : ''}${act[0] === 'unit' && hookOf(nu) ? `<span class="hook">💡 ${esc(hookOf(nu))}</span>` : ''}${th && act[0] === 'unit' && !light ? `<span class="small thl">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))} · ${th.k} / ${th.n}</span>` : ''}<span class="go-l">${t(act[0] === 'unit' ? '授業をはじめる' : act[0] === 'rv' ? '復習をはじめる' : 'はじめる')} →</span></button>
         ${whenHtml}
         ${trvOn ? trvHtml(p) : ''}
         ${welcomeCard(p, r)}
@@ -2884,7 +2885,7 @@
   // 入学許可書：名前と、自分の言葉の約束に署名 → 学生証 → ログインのおすすめ → 受講申請（Cialdini のコミットメント・WOOP）
   const VOWKEY = 'towana-lang-vow';
   const PLEDGE0 = 'I will study English a little every day. Here, I will use only English. I will not give up.';
-  const pledgeOf = p => (p && p.pledge) || PLEDGE0;   // 学科ごとの約束（2026-12-04 ひびき「教養学科なのに誓いの内容が英語学科になってる」）   // 書き写す約束（自分で書くより簡単。2026-12-03 ひびき）
+  const pledgeOf = p => (p && uiLang() === 'ja' && p.pledgeJ) || (p && p.pledge) || PLEDGE0;   // 学科ごとの約束（2026-12-04 ひびき「教養学科なのに誓いの内容が英語学科になってる」）   // 書き写す約束（自分で書くより簡単。2026-12-03 ひびき）
   const myVow = () => { try { return JSON.parse(localStorage.getItem(VOWKEY)) || {}; } catch (e) { return {}; } };
   // 入学許可書：入学テストのあとに渡す手紙。結果（学年・レベル）つき。→ 受講申請 → 誓約の署名 → 学生証（2026-12-03 ひびき）
   /* 2タップで最初の授業へ（2026-12-04 ひびき「UIをよりシンプルに、スタートしやすく」→「2タップで最初の授業へ」）：
@@ -2902,7 +2903,7 @@
   }
   // 最初の授業のあと：入学を「正式に」する案内（学ぶ約束と学生証）と、英語は入学テスト（上の学年へ進める）。どちらも任意
   const welcomeCard = (p, r) => !r.pledge || (!p.noPlace && !r.place && retestState(p) === 'ok') ? `<div class="inote soft welc">
-      ${!r.pledge ? `<p><b>🎓 ${t('Make it official')}</b> · ${t('Sign your study pledge and get your student ID. 1 minute.')}</p><p><button class="link" id="toSign">${t('Sign now')}</button></p>` : ''}
+      ${!r.pledge ? `<p><b>🎓 ${t('入学の署名')}</b> · ${t('理念を読み、約束を書き写して署名すると、2回目からの授業に進めます。約2分。')}</p><p><button class="link" id="toSign">${t('署名へ進む')}</button></p>` : ''}
       ${!p.noPlace && !r.place && retestState(p) === 'ok' ? `<p><b>📊 ${t('Know some English?')}</b> · ${t('A 5-minute placement test can move you up a year.')}</p><p><button class="link" id="toPlace">${t('Take the test')}</button></p>` : ''}
     </div>` : '';
   function admitLetter() {
@@ -2932,52 +2933,116 @@
     document.getElementById('accept').onclick = regScreen;
     window.scrollTo(0, 0);
   }
-  function letterScreen() {
-    clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
-    const p = pack(), r = regOf(p), yr = Math.min(4, Math.ceil((r.term || 1) / 2));
+  /* 入学の署名（2026-12-05 ひびき「入学署名みたいなものをちゃんとさせよう」「言語は表示言語に」）
+     名門大学の入学式で名簿に署名するように：①学校の理念と誠実さの約束を読む → ②約束の文を書き写す → ③名前を書き、指やマウスで署名。
+     日付と学籍番号の入った「署名済み」の記録を残し、学生証からいつでも見られる。文はすべて表示言語（My Page の Language）。
+     最初の授業は署名なしで受けられる（2タップのまま）。2回目からの授業と期末試験は、署名のあとで */
+  const signedOk = p => { const r = p && isUni(p) && regOf(p); return !r || !!r.pledge; };
+  const needSign = p => !!p && isUni(p) && phase(p) !== 'new' && !signedOk(p) && Object.keys(S.units || {}).some(k => k.startsWith(p.id + '|'));
+  function sigPad(cv, onInk) {
+    const ctx = cv.getContext('2d'); let len = 0, last = null;
+    const size = () => { const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1; cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); ctx.setTransform(d, 0, 0, d, 0, 0); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = ctx.fillStyle = getComputedStyle(cv).color; len = 0; onInk(0); };
+    const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    cv.onpointerdown = e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* なし */ } last = pt(e); ctx.beginPath(); ctx.arc(last[0], last[1], 1.2, 0, 7); ctx.fill(); };
+    cv.onpointermove = e => { if (!last) return; const q = pt(e); ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); len += Math.hypot(q[0] - last[0], q[1] - last[1]); last = q; onInk(len); };
+    cv.onpointerup = cv.onpointercancel = () => { last = null; };
+    size(); return { clear: size };
+  }
+  function signScreen(after) {
+    clearInterval(timer); R = null; view = 'home'; focus(true); paintHead();
+    const p = pack(), r = regOf(p), yr = Math.min(4, Math.ceil((r.term || 1) / 2)), ab = p.about;
     if (!r.student) r.student = { id: 'TU-' + today().slice(0, 4) + '-' + String(1000 + Math.floor(Math.random() * 9000)), date: today() };
     save();
-    if (!r.pledge) {
-      app.innerHTML = `
-        <section class="admit letter">
-          <div class="paper">
-            <p class="dept">${t('とわなアカデミー')} · ${esc(nm(p, 'dept'))}</p>
-            <h1>${t('学ぶ約束')}</h1>
-            <p class="lead">${t('{0}年生として、ここでしっかり学ぶことを約束します。', yr)}</p>
-            <label class="fld"><span>${t('あなたの名前')}</span><input id="nm" maxlength="30" autocomplete="name" value="${esc(myName())}"></label>
-            <div class="pledgebox"><p><b>✋ Language Pledge</b></p>
-              <p class="ptext" id="ptext">${esc(pledgeOf(pack()))}</p>
-              <label class="fld"><span>${t('上の約束を、そのまま書き写してください')}</span><textarea id="vow" rows="3" autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea></label>
-              <p class="small pmatch" id="pmatch" aria-live="polite"></p>
-            </div>
-            <p class="small">${t('名前と約束はこの端末にだけ残ります。')}</p>
-          </div>
-          <button class="go big" id="sign" disabled>✍ ${t('署名する')}</button>
-        </section>`;
-      const nmI = document.getElementById('nm'), vI = document.getElementById('vow'), sg = document.getElementById('sign'), pm = document.getElementById('pmatch');
-      let same = false; const ok = () => { sg.disabled = !nmI.value.trim() || !same; };
-      copyCheck(vI, pm, pledgeOf(pack()), v => { same = v; ok(); }); nmI.oninput = ok;
-      sg.onclick = () => {
-        setName(nmI.value.trim());
-        try { localStorage.setItem(VOWKEY, JSON.stringify({ vow: pledgeOf(pack()), woop: '' })); } catch (e) { /* なし */ }
-        r.pledge = today(); save(); tone([523, 659, 784], 0.12); letterScreen();
-      };
-      window.scrollTo(0, 0); return;
-    }
+    const vow = pledgeOf(p);
+    app.innerHTML = `
+      <section class="admit letter signing">
+        <div class="paper">
+          <div class="lhead">${LOGO}<div><p class="uni">TOWANA ACADEMY</p><p class="small">${esc(nm(p, 'dept'))}</p></div></div>
+          <h1>${t('入学の署名')}</h1>
+          ${after ? `<p class="inote soft">${t('2回目からの授業と期末試験は、入学の署名をしてから受けられます。約2分です。')}</p>` : ''}
+          <p class="lead">${t('{0}年生として、学生名簿に署名します。署名の前に、次の3つをしてください。', yr)}</p>
+          <ol class="sgsteps">
+            <li><h2>${t('学校の理念を読む')}</h2>
+              ${ab ? `<p class="motto"><i>${esc(ab.motto)}</i> · ${esc(nm(ab, 'mottoJ'))}</p>
+              <p><b>${t('ビジョン')}</b><br>${esc(nm(ab, 'vision'))}</p>
+              <p><b>${t('ミッション')}</b><br>${esc(nm(ab, 'mission'))}</p>` : ''}
+              <p><b>${t('誠実さの約束')}</b></p>
+              <ul class="orules">
+                <li>${t('課題とテストは、自分の力で取り組みます。人やAIに代わりに解いてもらいません。')}</li>
+                <li>${t('まちがいも、正直な記録として受け入れます。')}</li>
+                <li>${t('約束を破ったときは、規定どおり謹慎や退学になることがあります。')}</li>
+              </ul>
+              <p class="small"><a href="integrity/" target="_blank" rel="noopener">${t('学業上の誠実さの規定')}</a></p>
+              <label class="ckrow"><input type="checkbox" id="readOk"> <span>${t('理念と誠実さの約束を読みました')}</span></label></li>
+            <li><h2>${t('約束を書き写す')}</h2>
+              <div class="pledgebox"><p class="ptext" id="ptext">${esc(vow)}</p>
+                <label class="fld"><span>${t('上の約束を、そのまま書き写してください')}</span><textarea id="vow" rows="3" autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea></label>
+                <p class="small pmatch" id="pmatch" aria-live="polite"></p></div></li>
+            <li><h2>${t('名前を書いて署名する')}</h2>
+              <label class="fld"><span>${t('あなたの名前')}</span><input id="nm" maxlength="30" autocomplete="name" value="${esc(myName())}"></label>
+              <div class="sigbox"><canvas id="pad" aria-label="${t('署名欄：指やマウスで名前を書きます')}"></canvas><span class="sigx" aria-hidden="true">✕</span></div>
+              <div class="sigrow"><span class="small">${t('指やマウスで、署名欄に名前を書きます')}</span><button class="back" id="padClr" type="button">${t('書き直す')}</button></div></li>
+          </ol>
+          <dl class="lfacts"><div><dt>${t('日付')}</dt><dd>${esc(dLong(today()))}</dd></div><div><dt>${t('学籍番号')}</dt><dd>${esc(r.student.id)}</dd></div></dl>
+          <p class="small">${t('名前と署名はこの端末にだけ残ります。')}</p>
+        </div>
+        <p class="small sgleft" id="sgleft" aria-live="polite"></p>
+        <button class="go big" id="sign" disabled>✍ ${t('署名して入学する')}</button>
+        <button class="link" id="later">${t('あとで署名する')}</button>
+      </section>`;
+    const $$ = id => document.getElementById(id), sg = $$('sign');
+    let same = false, ink = 0;
+    const ok = () => {
+      const left = [!$$('readOk').checked && t('理念を読む'), !same && t('約束を書き写す'), !$$('nm').value.trim() && t('名前'), ink < 40 && t('署名')].filter(Boolean);
+      sg.disabled = left.length > 0; $$('sgleft').textContent = left.length ? t('あと：{0}', left.join(' · ')) : '✓ ' + t('署名できます');
+    };
+    copyCheck($$('vow'), $$('pmatch'), vow, v => { same = v; ok(); });
+    $$('nm').oninput = ok; $$('readOk').onchange = ok;
+    const pad = sigPad($$('pad'), n => { ink = n; ok(); });
+    $$('padClr').onclick = () => pad.clear();
+    $$('later').onclick = home;
+    sg.onclick = () => {
+      const name = $$('nm').value.trim(); setName(name);
+      let img = ''; try { img = $$('pad').toDataURL('image/png'); } catch (e) { /* なし */ }
+      const rec = { vow, woop: '', name, sig: img, date: today(), at: new Date().toISOString(), id: r.student.id, lang: uiLang() };
+      try { localStorage.setItem(VOWKEY, JSON.stringify(rec)); } catch (e) { try { rec.sig = ''; localStorage.setItem(VOWKEY, JSON.stringify(rec)); } catch (e2) { /* なし */ } }
+      r.pledge = today(); save(); tone([523, 659, 784], 0.12);
+      letterScreen(after, true);
+    };
+    ok(); window.scrollTo(0, 0);
+  }
+  function letterScreen(after, fresh) {
+    clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
+    const p = pack(), r = regOf(p), yr = Math.min(4, Math.ceil((r.term || 1) / 2)), go = typeof after === 'function' ? after : null;
+    if (!r.pledge) return signScreen(go);
+    if (!r.student) { r.student = { id: 'TU-' + today().slice(0, 4) + '-' + String(1000 + Math.floor(Math.random() * 9000)), date: today() }; save(); }
     const v = myVow(), inSync = window.langSync && window.langSync.state.user;
     app.innerHTML = `
       <section class="admit letter">
+        ${fresh ? `<p class="lead">🎓 ${t('署名しました。ようこそ、とわなアカデミーへ。')}</p>` : ''}
         <div class="idcard">${LOGO}<div>
           <p class="uni">TOWANA ACADEMY</p>
           <p class="nm">${esc(myName() || t('学生'))}</p>
           <p class="small">${esc(r.student.id)} · ${esc(nm(p, 'dept'))} · ${t('{0}年生', yr)}</p>
-          <p class="small">${t('入学')} ${esc(dShort(r.student.date))} · ✋ Language Pledge</p></div></div>
-        ${v.vow ? `<p class="vow">“${esc(v.vow)}”</p>` : ''}
+          <p class="small">${t('入学')} ${esc(dShort(r.student.date))}</p></div></div>
+        <div class="paper sigrec">
+          <p class="stamp">✓ ${t('署名済み')}</p>
+          <h2>${t('入学の署名の記録')}</h2>
+          <dl class="lfacts">
+            <div><dt>${t('署名した日')}</dt><dd>${esc(dLong(v.date || r.pledge))}</dd></div>
+            <div><dt>${t('学籍番号')}</dt><dd>${esc(v.id || r.student.id)}</dd></div>
+            <div><dt>${t('学科')}</dt><dd>${esc(nm(p, 'dept'))}</dd></div>
+          </dl>
+          ${v.vow ? `<p class="vow">“${esc(v.vow)}”</p>` : ''}
+          ${v.sig && /^data:image\/png;base64,/.test(v.sig) ? `<img class="sigimg" src="${v.sig}" alt="${t('署名')}">` : ''}
+          <p class="signm">${esc(v.name || myName() || '')}</p>
+          <p class="small">${t('この記録はこの端末にだけ残ります。')}</p>
+        </div>
         ${inSync ? '' : `<h2 class="group">${t('記録を守る（ログイン）')}</h2>${acctHtml()}`}
-        <button class="go big" id="toReg">${(r.terms || {})[r.term] ? t('My Campus へ') : t('受講申請へ')}</button>
+        <button class="go big" id="toReg">${go ? t('授業へ進む') : (r.terms || {})[r.term] ? t('My Campus へ') : t('受講申請へ')}</button>
       </section>`;
     bindAcct();
-    document.getElementById('toReg').onclick = (r.terms || {})[r.term] ? home : regScreen;
+    document.getElementById('toReg').onclick = go || ((r.terms || {})[r.term] ? home : regScreen);
     window.scrollTo(0, 0);
   }
   /* ページごとの URL（2026-12-03 ひびき「各ページにURLを指定、移動しやすく。ただ、不正防止機能はいれる」）
@@ -3244,7 +3309,7 @@
     const STY = { ear: ['🎧 Listen first', 'Hear it, say it, then read it. Shadowing and stories fit you.'], eye: ['👀 See first', 'Read it, notice the pattern, then hear and say it. Notes and examples fit you.'] };
     const GOAL = { speak: ['🗣', 'Speak', 'Talk with people. Classes put listening and speaking first.'], read: ['📚', 'Read & listen', 'Understand books, shows and work English. Classes put reading and listening first.'] };
     app.innerHTML = `<section class="lab">
-      <div class="where"><button class="back" id="labX" aria-label="${t('もどる')}">←</button><b class="tt">${t('Your language gift')}</b></div>
+      <div class="where"><button class="back" id="labX" >← <span class="ql">${t('もどる')}</span></button><b class="tt">${t('Your language gift')}</b></div>
       ${buddy(fresh ? 'joy' : 'hi', fresh ? t('Thank you! Here is what I saw.') : t('Here is your profile.'))}
       <div class="aptc"><table class="aptb"><tbody>${rows.map(([k, e, l]) => `<tr><td>${e} ${t(l)}</td><td>${a[k] == null ? `<span class="small">${t('not measured')}</span>` : `<span class="bar"><i style="width:${Math.max(6, a[k])}%"></i></span>`}</td></tr>`).join('')}</tbody></table>
       ${top ? `<p><b>${t('Your strength')}</b> · ${t(TIP[top[0]])}</p>` : ''}
@@ -3409,6 +3474,17 @@
     box.querySelectorAll('[data-wmin]').forEach(b => b.onclick = () => upd(pl => { pl.min = +b.dataset.wmin; }));
     const tm = document.getElementById('wtime'); if (tm) tm.onchange = () => upd(pl => { pl.time = tm.value; });
   }
+  function goAct(m) {
+    const p = pack();
+    if (m === 'dept') return deptPage(p.id);
+    if (m === 'ptest') return placeReport();
+    if (m === 'chart') return chart();
+    if (m === 'id') return letterScreen();
+    if (m === 'quiet') { S.quiet = quiet() ? null : today(); save(); return myPage('set'); }
+    if (m === 'slow') { S.slow = !S.slow; save(); return myPage('set'); }
+    if (m === 'install') { const ev = installEvt; installEvt = null; if (ev) ev.prompt(); return myPage('set'); }
+  }
+  app.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && !R) { e.preventDefault(); goAct(b.dataset.go); } });
   function myPage(open) {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('mypage');
     const p = pack(), r = isUni(p) ? regOf(p) : {}, m = me(), langs = m.langs || [], o = m.opt || {};
@@ -3417,10 +3493,15 @@
     const langList = LANGS.map(([id, , ja, en]) => [id, ja, en]);
     app.innerHTML = `
       <section class="home acctp mypage">
-        <div class="where"><button class="back" id="back" aria-label="${t('もどる')}">←</button><b class="tt">${t('マイページ')}</b></div>
+        <div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">${t('マイページ')}</b></div>
         <div class="campus idc">${LOGO}<div class="cinfo"><p class="uni">${t('とわなアカデミー')}</p>
           <p class="term"><b>${esc(myName() || t('学生'))}</b>${r.student ? ` <span class="sid">${esc(r.student.id)}</span>` : ''}</p>
           <label class="fld"><span>${t('名前（この端末だけ）')}</span><input id="myName" maxlength="30" value="${esc(myName())}"></label></div></div>
+        ${isUni(p || {}) ? `<div class="golinks">
+          <button class="golink" data-go="id"><span aria-hidden="true">🪪</span><span>${t(r.pledge ? '学生証と署名の記録' : '入学の署名をする')}</span><span class="gr" aria-hidden="true">›</span></button>
+          ${(window.DEPT_INTRO || {})[p.id] ? `<button class="golink" data-go="dept"><span aria-hidden="true">🏫</span><span>${t('学科紹介・教育課程')}</span><span class="gr" aria-hidden="true">›</span></button>` : ''}
+          <button class="golink" data-go="chart"><span aria-hidden="true">🧭</span><span>${t('ほかの学科・言語を見る')}</span><span class="gr" aria-hidden="true">›</span></button>
+        </div>` : ''}
         <h2 class="group">${t('学びたい言語')}</h2>
         <div class="langsel">${[0, 1, 2].map(i => `<label class="fld"><span>${t(['第1', '第2', '第3'][i])}</span>${sel('lang' + i, langList, langs[i] || (i === 0 ? 'en' : ''))}</label>`).join('')}</div>
         ${isUni(pack() || {}) && !pack().noPlace ? `<button class="aptrow" id="toLab"><span>🧪</span><span><b>${t('Your language gift')}</b><span class="small">${S.apt ? esc([S.apt.style === 'ear' ? t('Listen first') : t('See first'), S.apt.goal === 'speak' ? t('Path: Speak') : t('Path: Read & listen')].join(' · ')) : t('Aptitude Lab · 8 min, optional')}</span></span><span aria-hidden="true">›</span></button>` : ''}
@@ -3428,6 +3509,12 @@
         ${window.LA_JA && PACKS.la ? `<div class="clangb"><p><b>${t('Language')}</b></p>
           <div class="chipsrow"><button class="fchip ${S.clang === 'ja' ? '' : 'on'}" data-clang="en">English</button><button class="fchip ${S.clang === 'ja' ? 'on' : ''}" data-clang="ja" lang="ja">日本語</button></div>
           <p class="small">${t('Used for Liberal Arts classes. Language classes stay in the language you study.')}</p></div>` : ''}
+        <h2 class="group" id="setH">${t('設定')}</h2>
+        <div class="chipsrow setrow">
+          <button class="fchip ${quiet() ? 'on' : ''}" data-go="quiet" aria-pressed="${quiet() ? 'true' : 'false'}">🔇 ${t('今日は音なし')}</button>
+          <button class="fchip ${S.slow ? 'on' : ''}" data-go="slow" aria-pressed="${S.slow ? 'true' : 'false'}">🐢 ${t('ゆっくり読む')}</button>
+          ${installEvt ? `<button class="fchip" data-go="install">📲 ${t('ホーム画面に追加')}</button>` : ''}
+        </div>
         ${brkBox()}
         ${acctHtml()}
         <details class="more"><summary>${t('もっとくわしく（任意）')}</summary>
@@ -3457,6 +3544,7 @@
     bindBrkBox();
     app.querySelectorAll('[data-clang]').forEach(b => b.onclick = () => { S.clang = b.dataset.clang === 'ja' ? 'ja' : 'en'; save(); app.querySelectorAll('[data-clang]').forEach(x => x.classList.toggle('on', x === b)); });
     if (open === 'week' && $('weekBox')) $('weekBox').scrollIntoView();
+    if (open === 'set' && $('setH')) $('setH').scrollIntoView();
     $('myName').onchange = e => { setName(e.target.value.trim()); };
     [0, 1, 2].forEach(i => { $('lang' + i).onchange = () => { m.langs = [0, 1, 2].map(k => $('lang' + k).value).filter(Boolean); save(); }; });
     const setO = (k, v) => { m.opt = m.opt || {}; if (v === '' || (Array.isArray(v) && !v.length)) delete m.opt[k]; else m.opt[k] = v; save(); };
@@ -3501,7 +3589,7 @@
     paintSound();
   }
   const snd = document.getElementById('sound');
-  const paintSound = () => { snd.textContent = S.sound ? '🔔' : '🔕'; snd.setAttribute('aria-label', S.sound ? t('効果音オン') : t('効果音オフ')); };
+  const paintSound = () => { snd.innerHTML = `<span aria-hidden="true">${S.sound ? '🔔' : '🔕'}</span> <span class="ql">${t(S.sound ? '効果音オン' : '効果音オフ')}</span>`; snd.removeAttribute('aria-label'); };   // アイコンだけにしない（2026-12-05 わかりやすいUI）
   snd.onclick = () => { S.sound = !S.sound; save(); paintSound(); };
   paintSound();
   // 上の校名：ホームへ。課・テストの途中は押しても抜けない（不正防止）
