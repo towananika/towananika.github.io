@@ -461,3 +461,4 @@ Object.assign(window.LANG_UI.ja, {
   'Grow it': '伸ばす', 'You like it and do well': '好きで、よくできる', 'Nurture it': '育てる', 'You like it. Skill is still growing': '好き。力はこれから', 'Hidden talent': '隠れた才能', 'You do well, even if it is not your favorite': 'いちばん好きではなくても、よくできる',
   'Try sometimes': 'ときどき試す', 'Still few signals here': 'まだ手がかりが少ない', 'Not sure yet:': 'まだわからない：'
 });
+Object.assign(window.LANG_UI.en, { 'まず読む。': 'Read first.' });

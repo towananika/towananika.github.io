@@ -1,7 +1,7 @@
 /* 教養学科（Department of Liberal Arts）：2026-12-04 ひびき「いろんな学科の科目も勉強できるように」「教養学科としてカリキュラムおよび科目を追加」。
    アメリカのリベラルアーツ大学の形：1〜2年は広く（考える力・書く力・心理・経済・科学・歴史・哲学・統計…）、3〜4年はゼミと卒業研究。
    授業は「わかりやすい英語」（B1 くらい）。英語学科と同じ仕組み（受講申請・単位・成績・期末・学位）を使う。入学テストはない（言語の学科ではないので）。
-   科目の番号は自分の番号（LA・PSY・ECO・SCI・HIS…）。unit.kind は英語学科と同じ（read：本文・語の説明・内容の問い）。
+   科目の番号は自分の番号（LA・PSY・ECO・SCI・HIS…）。unit.kind は英語学科と同じ（read：本文・内容の問い）。語の説明（gloss）は出さない（2026-12-05 ひびき「単語説明は不要」。データには残してある）。
    本文はすべてオリジナル（AI と一緒に書いた）。広く教えられている考え方を、やさしい英語で。 */
 (window.LANG_PACKS = window.LANG_PACKS || {}).la = {
   id: 'la', name: '教養', self: 'Liberal Arts', ui: 'en', tts: 'en-US', noPlace: true, content: true,
@@ -21,7 +21,7 @@
     { id: 'S1', title: '1年 秋学期', titleT: 'Freshman · Fall', cefr: 'B1', subjects: [
       // 基礎の1科目（2026-12-04 ひびき「人間学や教養学など」「基礎の1科目を優先して」）：人間を、からだ・心・社会・意味の4つの目で見て、最後につなげる。教養学科の入口
       { id: 'hum100', code: 'HUM 100', title: '人間とは何か：教養への入口', titleT: 'Being Human: An Introduction to the Liberal Arts', credits: 3, cat: 'req', core: true,
-        goals: [['Explain why liberal arts study many fields', ['lhm1'], ['c']], ['Describe humans as living animals', ['lhm2'], ['c']], ['Explain fast and slow thinking', ['lhm3'], ['c']], ['Explain why humans need each other', ['lhm4'], ['c']], ['Compare ideas of a good life', ['lhm5'], ['c']], ['Look at one question through many fields', ['lhm6'], ['c']], ['Know the key words', ['lhm1', 'lhm2', 'lhm3', 'lhm4', 'lhm5', 'lhm6'], ['w']]], units: [
+        goals: [['Explain why liberal arts study many fields', ['lhm1'], ['c']], ['Describe humans as living animals', ['lhm2'], ['c']], ['Explain fast and slow thinking', ['lhm3'], ['c']], ['Explain why humans need each other', ['lhm4'], ['c']], ['Compare ideas of a good life', ['lhm5'], ['c']], ['Look at one question through many fields', ['lhm6'], ['c']]], units: [
         { id: 'lhm1', title: 'なぜ広く学ぶのか', titleT: 'Why study broadly?', icon: '🧭', kind: 'read',
           text: 'The words "liberal arts" come from Latin and mean the skills of a free person. In ancient times, these were the subjects a citizen needed to think, speak, and take part in public life. Today the idea is similar. A liberal arts education does not train you for one job. It trains you to learn anything, to judge evidence, and to understand people who are different from you. Many of the hardest problems, from climate change to loneliness, do not belong to one field. A doctor who understands economics, or an engineer who understands psychology, often sees what specialists miss. People sometimes describe the goal as a T shape: deep knowledge in one area, and a wide base that connects to many others.',
           src: 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas about liberal education.',
@@ -78,7 +78,7 @@
           ] }
       ] },
       { id: 'la101', code: 'LA 101', title: '考える力', titleT: 'Thinking Clearly', credits: 3, cat: 'req', core: true,
-        goals: [['Tell a claim from the evidence for it', ['lct1'], ['c']], ['Spot common mistakes in arguments', ['lct2'], ['c']], ['Explain why "together" does not mean "because"', ['lct3'], ['c']], ['Know the key words', ['lct1', 'lct2', 'lct3'], ['w']]], units: [
+        goals: [['Tell a claim from the evidence for it', ['lct1'], ['c']], ['Spot common mistakes in arguments', ['lct2'], ['c']], ['Explain why "together" does not mean "because"', ['lct3'], ['c']]], units: [
         { id: 'lct1', title: '主張と根拠', titleT: 'Claims and evidence', icon: '🔎', kind: 'read',
           text: 'Every day we hear claims: "This diet works." "Prices will fall next year." A claim is something a person says is true. Thinking clearly starts with one simple question: what is the evidence? Evidence is the information that supports a claim, such as data, a study, or something we can check for ourselves. Not all evidence is equal. One friend’s story is weak evidence; a careful study of thousands of people is much stronger. We should also ask who is making the claim and what they gain if we believe it. A company that sells a diet has a reason to say it works. None of this means we should doubt everything. It means we should believe things as strongly as the evidence allows, and change our minds when better evidence appears.',
           src: 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in critical thinking.',
@@ -108,7 +108,7 @@
           ] }
       ] },
       { id: 'la105', code: 'LA 105', title: '考えるための文章', titleT: 'Writing to Think', credits: 3, cat: 'req', core: true,
-        goals: [['Write one clear main point', ['lwr1'], ['c']], ['Build a paragraph that supports it', ['lwr2'], ['c']], ['Revise your own writing', ['lwr3'], ['c']], ['Know the key words', ['lwr1', 'lwr2', 'lwr3'], ['w']]], units: [
+        goals: [['Write one clear main point', ['lwr1'], ['c']], ['Build a paragraph that supports it', ['lwr2'], ['c']], ['Revise your own writing', ['lwr3'], ['c']]], units: [
         { id: 'lwr1', title: '言いたいことを1つに', titleT: 'One clear main point', icon: '🎯', kind: 'read',
           text: 'Good writing begins before you write. Ask yourself: if the reader remembers only one sentence, what should it be? That sentence is your main point, often called a thesis. A strong thesis makes a claim that someone could disagree with. "Social media exists" is not a thesis; everyone agrees. "Schools should teach students how social media apps are designed to hold attention" is a thesis, because it takes a position. Put it early, usually at the end of the first paragraph, so the reader knows where you are going. Many writers find that they discover their real point while writing a first draft. That is normal. Writing is a way of thinking, not only a way of reporting what you already think.',
           src: 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in college writing.',
@@ -138,7 +138,7 @@
           ] }
       ] },
       { id: 'psy101', code: 'PSY 101', title: '心理学入門', titleT: 'Introduction to Psychology', credits: 3, cat: 'req',
-        goals: [['Explain how psychology studies the mind', ['lps1'], ['c']], ['Explain how memory works and fails', ['lps2'], ['c']], ['Explain what drives motivation', ['lps3'], ['c']], ['Know the key words', ['lps1', 'lps2', 'lps3'], ['w']]], units: [
+        goals: [['Explain how psychology studies the mind', ['lps1'], ['c']], ['Explain how memory works and fails', ['lps2'], ['c']], ['Explain what drives motivation', ['lps3'], ['c']]], units: [
         { id: 'lps1', title: '心理学とは', titleT: 'What psychology studies', icon: '🧠', kind: 'read',
           text: 'Psychology is the scientific study of the mind and behavior. That word "scientific" matters. People have always had ideas about why we act as we do, but many popular beliefs turn out to be false when tested. For example, many people believe that we use only ten percent of our brains; brain scans show we use nearly all of it. Psychologists test ideas by observing people, running experiments, and measuring results carefully. They study many areas: how children develop, how we see and remember, how groups influence us, and what helps people with mental health problems. Because people are complex, results are often stated as tendencies, not rules. A finding might be true for most people, most of the time, but not for every person.',
           src: 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in introductory psychology.',
@@ -168,7 +168,7 @@
           ] }
       ] },
       { id: 'eco101', code: 'ECO 101', title: '身近な経済学', titleT: 'Economics in Everyday Life', credits: 3, cat: 'req',
-        goals: [['Explain scarcity and opportunity cost', ['lec1'], ['c']], ['Explain how supply and demand set prices', ['lec2'], ['c']], ['Explain how incentives change behavior', ['lec3'], ['c']], ['Know the key words', ['lec1', 'lec2', 'lec3'], ['w']]], units: [
+        goals: [['Explain scarcity and opportunity cost', ['lec1'], ['c']], ['Explain how supply and demand set prices', ['lec2'], ['c']], ['Explain how incentives change behavior', ['lec3'], ['c']]], units: [
         { id: 'lec1', title: '希少性と機会費用', titleT: 'Scarcity and opportunity cost', icon: '⏳', kind: 'read',
           text: 'Economics begins with a simple fact: we cannot have everything. Time, money, and resources are limited, but our wants are not. Economists call this scarcity. Because of scarcity, every choice has a cost, and the real cost is not only the money you pay. It is the best thing you gave up. If you spend Saturday studying, the opportunity cost might be a day at the beach, or the money you could have earned at work. This idea helps explain many decisions. A student who leaves a good job to go to school pays not only tuition but also the salary they no longer receive. Thinking about opportunity cost does not tell you what to choose. It helps you see the full price of each option before you decide.',
           src: 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in introductory economics.',
@@ -198,7 +198,7 @@
           ] }
       ] },
       { id: 'sci101', code: 'SCI 101', title: '科学のしくみ', titleT: 'How Science Works', credits: 3, cat: 'gen', area: 'science',
-        goals: [['Describe the steps of a scientific test', ['lsc1'], ['c']], ['Explain why results are checked by others', ['lsc2'], ['c']], ['Explain uncertainty in science', ['lsc3'], ['c']], ['Know the key words', ['lsc1', 'lsc2', 'lsc3'], ['w']]], units: [
+        goals: [['Describe the steps of a scientific test', ['lsc1'], ['c']], ['Explain why results are checked by others', ['lsc2'], ['c']], ['Explain uncertainty in science', ['lsc3'], ['c']]], units: [
         { id: 'lsc1', title: '仮説をためす', titleT: 'Testing an idea', icon: '🧪', kind: 'read',
           text: 'Science is less a list of facts than a way of finding things out. It often starts with a question: why do some plants grow faster than others? A scientist then offers a hypothesis, a possible answer that can be tested, such as "plants grow faster with more light." Next comes a fair test. Two groups of plants get the same water, soil, and temperature; only the light is different. This one changed factor is called the variable. If the plants with more light grow faster, the hypothesis is supported. If not, it is rejected, and that is also useful. A good hypothesis must be able to fail. "Plants grow faster when they feel happy" is hard to test, because we cannot measure a plant’s happiness.',
           src: 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas about the scientific method.',
@@ -228,7 +228,7 @@
           ] }
       ] },
       { id: 'his101', code: 'HIS 101', title: 'ビッグヒストリー', titleT: 'Big History: From Stars to Cities', credits: 3, cat: 'gen', area: 'culture',
-        goals: [['Describe how stars made the elements', ['lhi1'], ['c']], ['Explain what made humans different', ['lhi2'], ['c']], ['Explain how farming changed human life', ['lhi3'], ['c']], ['Know the key words', ['lhi1', 'lhi2', 'lhi3'], ['w']]], units: [
+        goals: [['Describe how stars made the elements', ['lhi1'], ['c']], ['Explain what made humans different', ['lhi2'], ['c']], ['Explain how farming changed human life', ['lhi3'], ['c']]], units: [
         { id: 'lhi1', title: '星から生まれた', titleT: 'Made in the stars', icon: '✨', kind: 'read',
           text: 'Big History tells the story of everything, from the beginning of the universe to today. About 13.8 billion years ago, the universe began in an event scientists call the Big Bang. At first there were only the simplest elements, mostly hydrogen and helium. Then gravity pulled gas together into stars. Inside stars, heat and pressure joined small atoms into larger ones, creating elements such as carbon and oxygen. When large stars died in huge explosions, they threw these elements into space. Much later, some of this material formed our Sun, the Earth, and eventually living things. The carbon in your body and the oxygen you breathe were made inside stars that died long before the Earth existed. In a real sense, we are made of star dust.',
           src: 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in astronomy and Big History. Dates are rounded.',
@@ -259,7 +259,7 @@
       ] },
       // 言語学と声（2026-12-04 ひびき「言語学、呼吸法とか」「おなじ発音なのに何となく違うことについてとか」）：言葉のしくみ → 同じ音が違って聞こえる理由（息・長さ・強さ・リズム）→ つながる音と抑揚 → 息と声。短い版（4講）
       { id: 'lin110', code: 'LIN 110', title: '言葉と声：言語学への入口', titleT: 'Language and Voice: An Introduction to Linguistics', credits: 3, cat: 'maj',
-        goals: [['Explain what linguistics studies', ['lln1'], ['c']], ['Explain why the "same" sound can sound different', ['lln2'], ['c']], ['Explain linking, weak forms and intonation', ['lln3'], ['c']], ['Use breath to speak clearly and calmly', ['lln4'], ['c']], ['Know the key words', ['lln1', 'lln2', 'lln3', 'lln4'], ['w']]], units: [
+        goals: [['Explain what linguistics studies', ['lln1'], ['c']], ['Explain why the "same" sound can sound different', ['lln2'], ['c']], ['Explain linking, weak forms and intonation', ['lln3'], ['c']], ['Use breath to speak clearly and calmly', ['lln4'], ['c']]], units: [
         { id: 'lln1', title: '言葉を科学する', titleT: 'What linguists study', icon: '🗣️', kind: 'read',
           text: 'Linguistics is the scientific study of language. A linguist does not ask whether a sentence is "good" or "bad." Instead, a linguist asks how people actually speak and why. Linguists look at language in layers. Phonetics studies the sounds we make with our mouth, throat and breath. Phonology studies how each language organizes those sounds into a system. Grammar, or syntax, studies how words are put together into sentences. Semantics studies meaning, and pragmatics studies how meaning changes with the situation: "It is cold in here" can be a fact or a polite request to close the window. Every human language, spoken or signed, has all of these layers. No language is more primitive than another. Children learn any of them easily, which suggests the human brain is ready for language from birth.',
           src: 'Original text written for Towana Academy (AI-assisted), based on ideas widely taught in introductory linguistics.',
@@ -299,7 +299,7 @@
       ] },
       // 経済心理学：ひびきの学習ページの「経済心理学」1〜4講（損失回避・同調・アンカリング・現在バイアス）と同じ流れを、やさしい英語で（2026-12-04 ひびき「さっきの科目を追加して」）
       { id: 'eco120', code: 'ECO 120', title: '経済心理学', titleT: 'Economic Psychology', credits: 3, cat: 'maj',
-        goals: [['Explain why losses feel bigger than gains', ['lep1'], ['c']], ['Explain why people follow the crowd', ['lep4'], ['c']], ['Explain anchoring and other mental shortcuts', ['lep5'], ['c']], ['Explain how framing changes choices', ['lep2'], ['c']], ['Explain present bias and how to work with it', ['lep3'], ['c']], ['Know the key words', ['lep1', 'lep4', 'lep5', 'lep2', 'lep3'], ['w']]], units: [
+        goals: [['Explain why losses feel bigger than gains', ['lep1'], ['c']], ['Explain why people follow the crowd', ['lep4'], ['c']], ['Explain anchoring and other mental shortcuts', ['lep5'], ['c']], ['Explain how framing changes choices', ['lep2'], ['c']], ['Explain present bias and how to work with it', ['lep3'], ['c']]], units: [
         { id: 'lep1', title: '損は大きく感じる', titleT: 'Losses loom larger', icon: '📉', kind: 'read',
           text: 'Imagine two offers. In the first, you get $50 for sure. In the second, a coin is flipped: heads you win $100, tails you get nothing. Most people take the sure $50. Now imagine you must lose money: lose $50 for sure, or flip a coin to lose $100 or nothing. Suddenly many people choose the gamble. Economic psychology explains this with loss aversion: losses feel roughly twice as strong as equal gains. We play safe to protect gains, but take risks to avoid a sure loss. This helps explain why investors often sell winning stocks too early and hold losing ones too long. Knowing this does not remove the feeling. But it lets us notice it, and set simple rules in advance, before the feeling arrives.',
           src: 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in behavioral economics (prospect theory). The numbers are rough averages from research. Not financial advice.',

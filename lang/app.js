@@ -8,6 +8,8 @@
   /* 他学科の科目を取る（クロス登録。2026-12-04 ひびき「言語以外の科目が見えない」）：英語学科の学生も、教養学科の開講中の科目を
      選択科目（教養 gen）として申請できる。単位は 18 単位の上限の中で、ほかと同じに数える。学科ごとの記録はそのまま別。
      英語学科の 3年秋（S5）の中に置く（1〜2年を認定された編入生でも取れるように）。おすすめ6科目には入れない（自分で選ぶ科目） */
+  /* 教養学科の科目には語の説明を出さない（2026-12-05 ひびき「選択した表示言語のコンテンツが有るべきで、単語説明は不要」）。英語学科で取る時も同じ */
+  if (PACKS.la && PACKS.la.levels) PACKS.la.levels.forEach(l => l.subjects.forEach(sj => (sj.units || []).forEach(u => { u.noGloss = true; })));
   if (PACKS.en && PACKS.la && PACKS.en.levels && PACKS.la.levels) {
     const host = PACKS.en.levels.find(l => l.id === 'S5') || PACKS.en.levels[PACKS.en.levels.length - 1];
     const have = new Set(PACKS.en.levels.flatMap(l => l.subjects.map(sj => sj.id)));
@@ -253,6 +255,7 @@
   /* 言語選択（名前は「Language」。2026-12-04 ひびき「授業の言語ではなく、言語選択である」。2026-12-04 ひびき「言語以外の科目は多数の言語で提供する。基本は英語」「日本語と英語のみ」「プロフィールに言語設定を追加すればいいよ」）：
      言語以外の科目（いまは教養）の本文と問いを日本語でも。設定はマイページだけ（S.clang：'en' ふつう／'ja'）。画面の文字は英語のまま。
      訳は data/la-ja.js（window.LA_JA[島] = { x: 本文, q: [[問い, 答え, [ちがう3つ]], …] }）。訳がない島は英語 */
+  const gTxt = g => (S.clang === 'ja' && !langDept((window.LANG_PACKS || {})[S.lang]) && (window.LA_JA_G || {})[g]) || g;   // 教養の目標の日本語
   const jaU = id => S.clang === 'ja' && !langDept((window.LANG_PACKS || {})[S.lang]) && (window.LA_JA || {})[id];
   const disp = (p, s) => p.sep === '' ? s.replace(/ /g, '') : s;   // 中国語の文はスペースを消して見せる
   function itemsOf(p) {
@@ -275,11 +278,11 @@
           u.words.forEach(([w, m, star, ...bad]) => out.push({ k: p.id + '|p|' + w, kind: 'p', unit: u.id, w, m, star, bad, say: w }));
         } else if (u.kind === 'story') {
           // ストーリー：会話の語（説明つき）と内容の問い
-          u.gloss.forEach(([w, m, star, def]) => out.push({ k: p.id + '|w|' + w, kind: 'w', unit: u.id, w, m, star, def, say: w, picStage: false }));
+          if (!u.noGloss) u.gloss.forEach(([w, m, star, def]) => out.push({ k: p.id + '|w|' + w, kind: 'w', unit: u.id, w, m, star, def, say: w, picStage: false }));
           u.qs.forEach((c, qi) => out.push({ k: p.id + '|c|' + c.q, kind: 'c', unit: u.id, q: c.q, a: c.a, bad: c.bad, star: c.star, say: c.a, qi }));
         } else if (u.kind === 'read') {
           // 読み物：本文の語（説明つき）は語として、内容の問いは 'c' として（'c' は本文といっしょの時だけ出す）
-          u.gloss.forEach(([w, m, star, def]) => out.push({ k: p.id + '|w|' + w, kind: 'w', unit: u.id, w, m, star, def, say: w, picStage: false }));
+          if (!u.noGloss) u.gloss.forEach(([w, m, star, def]) => out.push({ k: p.id + '|w|' + w, kind: 'w', unit: u.id, w, m, star, def, say: w, picStage: false }));
           u.qs.forEach((c, qi) => out.push({ k: p.id + '|c|' + c.q, kind: 'c', unit: u.id, q: c.q, a: c.a, bad: c.bad, star: c.star, say: c.a, qi }));
         } else if (u.kind === 'roots') {
           u.list.forEach(([w, m, ex, star, en]) => out.push({ k: p.id + '|g|' + w, kind: 'g', unit: u.id, w, m, ex, star, en, say: ex }));
@@ -1487,6 +1490,7 @@
   }
   function passageHtml(u) {
     const J = jaU(u.id); if (J) return J.x.split('\n').map(x => `<p>${esc(x)}</p>`).join('');
+    if (u.noGloss && !u.lines) return String(u.text).split('\n').map(x => `<p>${esc(x)}</p>`).join('');
     if (u.lines) return u.lines.map(([w, x]) => `<p><b>${esc(castOf(w).name)}:</b> ${glossHtml(x, u.gloss)}</p>`).join('');
     return glossHtml(u.text, u.gloss);
   }
@@ -1685,7 +1689,7 @@
         <p class="small"><span class="code">${esc(x.code)}</span> · ${t('{0} 単位', sj.credits)} · ${t(CATS[sj.cat])} · ${t('英語のレベル')} ${esc(x.lv)}${sj.tlv ? ' · ' + t('目標 {0}', esc(sj.tlv)) : ''}</p>
         <h1 class="syt">${esc(nm(sj))}</h1>
         <h2 class="group">${t('この科目でできるようになること')}</h2>
-        <ul class="syl-l">${(sj.goals || us.map(u => [nm(u)])).map(([gl]) => `<li>${esc(gl)}</li>`).join('')}</ul>
+        <ul class="syl-l">${(sj.goals || us.map(u => [nm(u)])).map(([gl]) => `<li>${esc(gTxt(gl))}</li>`).join('')}</ul>
         <h2 class="group">${t('評価の方法')}</h2>
         <table class="tr">${row(t('毎週の課の小テスト'), g.quiz + '% · ' + t('各課の最初の1回の点'))}${sj.goals ? row(t('期末試験'), g.final + '% · ' + t('目標ごとに出題。学期中に再試験1回（最高 B-）')) : ''}${row(t('合格の基準'), t('80 以上で単位（B-）。A 93・A- 90・B+ 87・B 83'))}</table>
         <p class="small">${sj.goals ? (g.final > g.quiz ? t('成績を信頼できるものにするため、どの科目も期末を重くしています。') : g.quiz > g.final ? t('この科目は経験を積む科目なので、毎週の課を重くしています。') : t('毎週の課と期末を同じ重さで見ます。')) : t('期末試験はありません。課の小テストだけで評価します。')}</p>
@@ -1701,16 +1705,15 @@
       </section>`;
     document.getElementById('back').onclick = home; window.scrollTo(0, 0);
   }
-  const srcHtml = u => `<p class="src">${t('出典：')}${u.src ? esc(u.src) : t(u.lines ? 'とわなアカデミーのオリジナル（AI を使って作成）。人物と出来事は架空です。' : 'とわなアカデミーのオリジナル（AI を使って作成）。')}</p>`;
+  const srcHtml = u => jaU(u.id) ? `<p class="src">出典：とわなアカデミーのオリジナル（AI を使って作成）。広く教えられている内容をもとに書いています。</p>` : `<p class="src">${t('出典：')}${u.src ? esc(u.src) : t(u.lines ? 'とわなアカデミーのオリジナル（AI を使って作成）。人物と出来事は架空です。' : 'とわなアカデミーのオリジナル（AI を使って作成）。')}</p>`;
   function readScreen() {
     focus(true);
     const u = R.passage;
     app.innerHTML = `
       <section class="play reading">
         <div class="bar"><button class="quit" id="quit" aria-label="${t('やめる')}">✕</button><b class="rt">${esc(jaU(u.id) ? u.title : nm(u))}</b>${canSpeakNow() && !jaU(u.id) ? `<button class="say" id="sayAll" aria-label="${t('読み上げ')}">🔊</button>` : '<span></span>'}</div>
-        <p class="qlabel">${jaU(u.id) ? 'まず読む（日本語）。下はこの回の英語のキーワード' : t('まず読む。線のある語をタップすると英語の説明が出ます')}</p>
+        <p class="qlabel">${u.noGloss ? t('まず読む。') : t('まず読む。線のある語をタップすると英語の説明が出ます')}</p>
         <article class="psg-text">${passageHtml(u)}</article>
-        ${jaU(u.id) ? `<ul class="jkeys">${u.gloss.map(([w, m]) => `<li><b>${esc(w)}</b> · ${esc(m)}</li>`).join('')}</ul>` : ''}
         <p class="gloss" id="gloss" hidden></p>
         ${srcHtml(u)}
         <div class="cta"><button class="go big" id="toQ">${t('読んだ → 問題へ（{0}問）', R.qs.length)}</button></div>
@@ -2138,7 +2141,7 @@
         <h2>${mode === 'unit' ? esc(nm(unit)) : mode === 'test' ? t('{0} 認定テスト', esc(R.level.cefr || nm(R.level))) : mode === 'place' ? t('入学テスト') : mode === 'xfer' ? t('B2 チェック（任意）') : mode === 'final' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('期末試験') : mode === 'cbe' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('試験で単位') : t('復習')}</h2>
         ${fin ? `<p class="pass ${fin.ok ? 'ok' : ''}">${t('期末 {0} 点 · 科目の成績 {1}（小テスト {2}% ＋ 期末 {3}%）', fin.sc, fin.pct, gradingOf(fsj).quiz, gradingOf(fsj).final)}</p>
           <p class="can">${fin.ok ? t('合格！ この科目の単位がとれました。') + (fin.cap ? ' ' + t('再試験なので成績は B- まで。') : '') : fin.left ? t('80 で合格。✗ の目標を復習してから、学期中にもう1回だけ受けられます（最高 B-）。') : t('今学期は F。後の学期にこの科目を取り直せます（2回まで）。')}</p>
-          <table class="prof goals"><tbody>${fin.goals.map(([g, o, n]) => `<tr><td>${o === n ? '✓' : o / n >= 0.5 ? '△' : '✗'}</td><td>${esc(g)}</td><td>${o} / ${n}</td></tr>`).join('')}</tbody></table>` : ''}
+          <table class="prof goals"><tbody>${fin.goals.map(([g, o, n]) => `<tr><td>${o === n ? '✓' : o / n >= 0.5 ? '△' : '✗'}</td><td>${esc(gTxt(g))}</td><td>${o} / ${n}</td></tr>`).join('')}</tbody></table>` : ''}
         ${placed ? `<p class="pass ok">${placed.top ? t('{0} まで合格', esc(placed.top)) + ' · ' : ''}${t('{0}年生', placed.year)}</p>
           ${placed.re ? `<p class="can">${placed.year > placed.was ? t('上の学年へ移りました。{0}年生から始めます。', placed.year) : t('学年はそのまま（{0}年生）。受け直しは高いほうの結果を使います。', placed.year)}</p>` : ''}
           <p class="can" ${placed.re ? 'hidden' : ''}>${placed.year > 1 ? t('{0}年生から始めます。それより前の学年の単位は認定しました。', placed.year) : placed.top ? t('1年生から始めます。') : t('A1 にまだ届いていません。1年生から始めます。')}</p>
@@ -2396,7 +2399,7 @@
     return `<button class="mode testb final ${ok ? 'done' : ''}" data-final="${esc(sj.id)}" ${open && left && !ok ? '' : 'disabled'}><b>${ok ? '✓ ' : '📝 '}${t('期末試験')}${f && f.best != null ? ` · ${f.best}` : ''}${pct != null && f && f.best != null ? ` · ${t('成績 {0}', pct)}` : ''}</b>
       <span>${ok ? t('合格') : !open ? t('島をすべて合格すると受けられます') : left === FIN_TRIES ? t('この科目で学んだことから出題。小テスト {0}% ＋ 期末 {1}% で 80 なら単位', gradingOf(sj).quiz, gradingOf(sj).final) : left ? t('再試験はあと1回（最高 B-）') : t('今学期の期末は終わり。後の学期に取り直せます')}</span>
       ${!ok && open && !inc && left < FIN_TRIES ? `<span class="incl" data-inc="${esc(sj.id)}">${t('特別な事情がある時は「I（未完了）」に')}</span>` : inc ? `<span class="incl">I · ${t('次の学期の終わりまでに')}</span>` : ''}
-      <span class="goalsl">${sj.goals.map(([g]) => '• ' + esc(g)).join('<br>')}</span></button>${!open ? cbeBtn(p, sj) : ''}`;
+      <span class="goalsl">${sj.goals.map(([g]) => '• ' + esc(gTxt(g))).join('<br>')}</span></button>${!open ? cbeBtn(p, sj) : ''}`;
   }
   const cbeBtn = (p, sj) => canCbe(p, sj) ? `<button class="cbeb" data-cbe="${esc(sj.id)}">${t('もう知っている？ 試験で単位をとる（1回だけ）')}</button>` : '';
   function uniHome(p, unitCard, nu) {
