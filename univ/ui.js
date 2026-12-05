@@ -106,7 +106,7 @@ window.LANG_UI = {
 Object.assign(window.LANG_UI.en, {
   '今日の復習': 'Today’s review', '{0} / {1} 問 正解。また明日。': '{0} / {1} right. See you tomorrow.', '正しくは': 'The answer is', '本文：': 'The text says: ',
   '今週できるようになったこと：': 'This week you learned to:', '今週合格した講：': 'Passed this week:', 'ほか {0}': '+{0} more', '{0}：好きで、よくできる分野です。': '{0}: you enjoy it and do well.', 'おすすめ：': 'Try: ',
-  '学科紹介・教育課程': 'Department and curriculum', 'この講の答え': 'The answer, in one line', '物語と説明': 'Story and explanation', 'まとめ': 'Summary',
+  '学科紹介・教育課程': 'Department and curriculum', 'この講の答え': 'The answer, in one line', 'もっと読む：': 'Read more: ', '物語と説明': 'Story and explanation', 'まとめ': 'Summary',
   'これまでの記録': 'Earlier record', '2年 延長学期': 'Sophomore · extra term', '4年 延長学期': 'Senior · extra term',
   '入学前': 'Not enrolled yet', '卒業': 'Graduated', '準学士 · 編入学テスト待ち': 'Associate degree · transfer exam next',
   '{0} 修了！': '{0} complete!', '{0} を取得！': 'You earned the {0}!', 'F（次の学期に取り直せます）：': 'F (you can retake it next term): ',

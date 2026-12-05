@@ -645,8 +645,10 @@
   /* 期末の問い：学習目標ごとに同じ数ずつ。問いの集まりは毎回の小テストと同じ（同じ形で練習できる）。
      前の2回（練習テスト・期末・再試験）に出た問いは、ほかに足りるだけあれば避ける（2026-12-05 ひびき「期末テストを信頼できるしっかりものに」：ローテーション）。
      only：練習テストでは合格した講だけから */
+  // 期末の問いの数：ふつうは約12問。厚くした科目は sj.finN（約30問）
+  const finPer = sj => Math.max(2, Math.round((sj.finN || 12) / sj.goals.length));
   function finalQs(p, sj, only) {
-    const all = itemsOf(p), n = Math.max(2, Math.round(12 / sj.goals.length)), qs = [], fk = finKey(p, sj);
+    const all = itemsOf(p), n = finPer(sj), qs = [], fk = finKey(p, sj);
     S.finSeen = S.finSeen || {}; const seen = new Set(S.finSeen[fk] || []), used = [];
     sj.goals.forEach(([, us, kinds], gi) => {
       const pool0 = all.filter(it => us.includes(it.unit) && (!only || only.has(it.unit)) && it.kind !== 'e' && (!kinds || kinds.includes(it.kind)));
@@ -690,7 +692,7 @@
   function prepScreen(id) {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
     const p = pack(), x = infoOf(p, id), sj = x.sj, rd = goalReady(p, sj), weak = rd.filter(r => r.st === 'mid' || r.st === 'low'), pr = pracOf(p, sj);
-    const open = unitsDone(p, sj), left = finLeft(p, sj), ok = finalOk(p, sj), po = pracOpen(p, sj), n = Math.max(2, Math.round(12 / sj.goals.length));
+    const open = unitsDone(p, sj), left = finLeft(p, sj), ok = finalOk(p, sj), po = pracOpen(p, sj), n = finPer(sj);
     const ST = { ok: ['✓', t('できている')], mid: ['△', t('もう少し')], low: ['✗', t('復習しよう')], new: ['○', t('まだ学んでいない')] };
     app.innerHTML = `
       <section class="home prep">
@@ -1732,9 +1734,12 @@
     const body = J ? chunks(J.x, true).map(x => `<p>${boldK(esc(x), ks)}</p>`).join('')
       : u.noGloss ? chunks(u.text).map(x => `<p>${boldK(esc(x), ks)}</p>`).join('')
       : chunks(u.text).map(x => `<p>${glossHtml(x, u.gloss)}</p>`).join('');
-    if (!full || (!b && !sm.length)) return body;
+    // 厚くした講の続きの節（2026-12-05 ひびき「経済の３つ科目のみ厚く」）：u.more / LA_JA[id].m = [[見出し, 本文], …]
+    const mo = (J ? J.m : u.more) || [];
+    const more = mo.map(([h, x]) => `<h3 class="ph">${esc(h)}</h3>${chunks(x, ja).map(y => `<p>${boldK(esc(y), ks)}</p>`).join('')}`).join('');
+    if (!full || (!b && !sm.length)) return body + more;
     const st = (J && J.st) || u.steps;   // 手順（番号つき）：暮らしの科目など
-    return `${b ? `<section class="bluf"><h3>${t('この講の答え')}</h3><p>${boldK(esc(b), ks)}</p></section>` : ''}<h3 class="ph">${t('物語と説明')}</h3>${body}${st ? `<section class="sumbox stepbox"><h3>${t('手順')}</h3><ol>${st.map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>` : ''}${sm.length ? `<section class="sumbox"><h3>${t('まとめ')}</h3><ul>${sm.map(x => `<li>${boldK(esc(x), ks)}</li>`).join('')}</ul></section>` : ''}`;
+    return `${b ? `<section class="bluf"><h3>${t('この講の答え')}</h3><p>${boldK(esc(b), ks)}</p></section>` : ''}<h3 class="ph">${t('物語と説明')}</h3>${body}${more}${st ? `<section class="sumbox stepbox"><h3>${t('手順')}</h3><ol>${st.map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>` : ''}${sm.length ? `<section class="sumbox"><h3>${t('まとめ')}</h3><ul>${sm.map(x => `<li>${boldK(esc(x), ks)}</li>`).join('')}</ul></section>` : ''}`;
   }
   function bindGloss(u, box) {
     const g = {}; u.gloss.forEach(([w, m, , def]) => { g[w.toLowerCase()] = [def, m]; });
@@ -1953,7 +1958,9 @@
       </section>`;
     document.getElementById('back').onclick = home; window.scrollTo(0, 0);
   }
-  const srcHtml = u => jaU(u.id) && jaU(u.id).src ? `<p class="src">出典：${esc(jaU(u.id).src)}</p>` : jaU(u.id) ? `<p class="src">出典：とわなアカデミーのオリジナル（AI を使って作成）。広く教えられている内容をもとに書いています。</p>` : `<p class="src">${t('出典：')}${u.src ? esc(u.src) : t(u.lines ? 'とわなアカデミーのオリジナル（AI を使って作成）。人物と出来事は架空です。' : 'とわなアカデミーのオリジナル（AI を使って作成）。')}</p>`;
+  const rdHtml = u => u.rd ? `<p class="src rd">📖 ${t('もっと読む：')}<a href="${esc(u.rd[1])}" target="_blank" rel="noopener">${esc(u.rd[0])}</a></p>` : '';
+  const srcHtml = u => rdHtml(u) + srcHtml0(u);
+  const srcHtml0 = u => jaU(u.id) && jaU(u.id).src ? `<p class="src">出典：${esc(jaU(u.id).src)}</p>` : jaU(u.id) ? `<p class="src">出典：とわなアカデミーのオリジナル（AI を使って作成）。広く教えられている内容をもとに書いています。</p>` : `<p class="src">${t('出典：')}${u.src ? esc(u.src) : t(u.lines ? 'とわなアカデミーのオリジナル（AI を使って作成）。人物と出来事は架空です。' : 'とわなアカデミーのオリジナル（AI を使って作成）。')}</p>`;
   function readScreen() {
     focus(true);
     const u = R.passage;
@@ -2964,6 +2971,10 @@
   }
   // 次の授業の「つかみ」：好奇心があると覚えやすい（Gruber et al. 2014）。授業の hook、なければ本文の最初の問いかけ
   const WHENS = ['Morning', 'Lunch', 'Evening', 'Night'];
+  // 授業の時間の目安：読む量（日本語 400字/分・英語 180語/分）＋ 問い1つ約0.7分。5分きざみ
+  const uMin = u => { if (!u || u.kind !== 'read' || u.lines) return 5; const J = jaU(u.id), mo = (J ? J.m : u.more) || [];
+    const len = J ? String(J.x || '').length + mo.reduce((a, x) => a + x[1].length, 0) : String(u.text || '').split(/\s+/).length + mo.reduce((a, x) => a + x[1].split(/\s+/).length, 0);
+    return Math.max(5, Math.round((len / (J ? 400 : 180) + (u.qs || []).length * 0.7) / 5) * 5); };
   const hookOf = u => { const jx = u && jaU(u.id); if (jx) { if (jx.h) return jx.h; const m = String(jx.x || '').match(/^[^。！？]{4,80}？/); return m ? m[0] : ''; } if (!u || uiLang() === 'ja') return ''; if (u.hook) return u.hook; const m = typeof u.text === 'string' && u.text.match(/^[^.!?]{8,140}\?/); return m ? m[0] : ''; };
   /* ホームの改善（2026-12-05 ひびき「学生のホーム画面を改善したい。提案を3つ」→「いいね」で3つとも採用）
      1. 次の1つだけを大きなボタンで（約5分・その日の話のつかみ）。今日の復習がある日は、大きなボタンはいつも次の授業。
@@ -2989,7 +3000,7 @@
   }
   // 本文の問いの「なぜ」：答えにいちばん近い本文の1文
   function evidence(it, ans) {
-    const jx = jaU(it.unit), u = (unitById(it.unit) || {}).u || {}, txt = jx ? jx.x : String(u.text || '');
+    const jx = jaU(it.unit), u = (unitById(it.unit) || {}).u || {}, mo = (jx ? jx.m : u.more) || [], txt = (jx ? jx.x : String(u.text || '')) + mo.map(x => (jx ? '' : ' ') + x[1]).join('');
     const ss = txt.split(jx ? /(?<=[。！？])/ : /(?<=[.!?])\s+/).map(x => x.trim()).filter(Boolean);
     const words = x => new Set(String(x).toLowerCase().match(jx ? /[\p{L}\p{N}]{2}/gu : /[a-z0-9]{3,}/g) || []);
     const aw = words(ans); let best = '', bs = 0;
@@ -3107,7 +3118,7 @@
         ${S.liveNote ? `<div class="inote soft"><p>${t('前のテストは、終わる前にページが閉じられたので、1回受けたと数えました（答えていない問いはまちがい）。')}</p></div>` : ''}
         ${suspended(p) ? `<div class="inote"><p><b>${t('謹慎中')}</b> · ${today() >= integ(p).susp ? t('謹慎の期間は終わりました。回復相談を終えると、授業とテストにもどれます。') : t('{0} まで、授業とテストは受けられません。復習はできます。', esc(dShort(integ(p).susp)))}</p>${recBtn(p)}</div>` : needRec(p) ? `<div class="inote soft"><p>${t('回復相談が受けられます。約10分、あなたのための時間です。')}</p>${recBtn(p)}</div>` : ''}
         <button class="nextc" id="go"><span class="k">${act[0] === 'unit' ? t('次の授業') : act[0] === 'rv' ? t('今日はこれ') : t('次にやること')}</span>
-          <span class="nt">▶ ${esc(act[1])}</span>${act[2] ? `<span class="small">${esc(act[2])}${act[0] === 'unit' ? ' · ' + t('about {0} min', 5) : ''}</span>` : ''}${act[0] === 'unit' && hookOf(nu) ? `<span class="hook">💡 ${esc(hookOf(nu))}</span>` : ''}${th && act[0] === 'unit' && !light ? `<span class="small thl">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))} · ${th.k} / ${th.n}</span>` : ''}<span class="go-l">${t(act[0] === 'unit' ? '授業をはじめる' : act[0] === 'rv' ? '復習をはじめる' : 'はじめる')} →</span></button>
+          <span class="nt">▶ ${esc(act[1])}</span>${act[2] ? `<span class="small">${esc(act[2])}${act[0] === 'unit' ? ' · ' + t('about {0} min', uMin(nu)) : ''}</span>` : ''}${act[0] === 'unit' && hookOf(nu) ? `<span class="hook">💡 ${esc(hookOf(nu))}</span>` : ''}${th && act[0] === 'unit' && !light ? `<span class="small thl">${esc(th.w.icon || '')} ${esc(nm(th.w, 'theme'))} · ${th.k} / ${th.n}</span>` : ''}<span class="go-l">${t(act[0] === 'unit' ? '授業をはじめる' : act[0] === 'rv' ? '復習をはじめる' : 'はじめる')} →</span></button>
         ${trvOn ? trvHtml(p) : ''}
         ${welcomeCard(p, r)}
         </div>
