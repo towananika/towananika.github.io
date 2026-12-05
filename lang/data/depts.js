@@ -99,6 +99,20 @@
     ])
   });
 
+  /* ---------- 中国語圏学科（2026-12-05 ひびき「中国は北京・上海・広州・台湾のちがいも」）：韓国・日本と同じ形の地域研究。政治の立場はとらない ---------- */
+  P.chs = Object.assign(base('chs', '中国語圏研究', 'Chinese Studies', '中国語圏学科', 'Department of Chinese Studies', '北京・上海・広州・台湾。中国語圏の歴史・文化・暮らし・ことばを、物語で知る。', 'Beijing, Shanghai, Guangzhou and Taiwan: know the Chinese-speaking world through stories.', ['chn101', 'chn110'], ['chn301', 'chn490']), {
+    levels: levels([
+      [soon('chn101', 'CHN 101', '中国語圏入門', 'Introduction to the Chinese-Speaking World', 'req', { core: true }), soon('chn110', 'CHN 110', '中国語入門 I', 'Elementary Mandarin I', 'req', { core: true }), share('la101', { cat: 'gen', area: 'thinking' }), share('hum100', { cat: 'gen', core: false, area: 'society' })],
+      [soon('chn111', 'CHN 111', '中国語入門 II', 'Elementary Mandarin II', 'req'), soon('chn120', 'CHN 120', '中国の歴史', 'Chinese History', 'req'), soon('chn130', 'CHN 130', '地域でくらべる中国語圏：北京・上海・広州・台湾', 'Regions of the Chinese-Speaking World: Beijing, Shanghai, Guangzhou and Taiwan', 'maj'), share('la105', { cat: 'gen', core: false, area: 'writing' })],
+      [soon('chn201', 'CHN 201', '現代中国語圏の大衆文化', 'Contemporary Popular Culture in the Chinese-Speaking World', 'req'), soon('chn210', 'CHN 210', '中国語圏の経済と企業', 'Economy and Business in the Chinese-Speaking World', 'maj'), soon('chn220', 'CHN 220', '中国語中級 I', 'Intermediate Mandarin I', 'req'), share('his101', { cat: 'gen', area: 'culture' })],
+      [soon('chn230', 'CHN 230', '中国語圏の食と祝祭', 'Food and Festivals of the Chinese-Speaking World', 'maj'), soon('chn240', 'CHN 240', '広東語入門', 'Introduction to Cantonese', 'maj'), soon('chn221', 'CHN 221', '中国語中級 II', 'Intermediate Mandarin II', 'req'), share('lin110', { cat: 'gen', area: 'culture' })],
+      [soon('chn301', 'CHN 301', '中国語圏と東アジア', 'The Chinese-Speaking World and East Asia', 'req', { core: true }), soon('chn310', 'CHN 310', '中国語圏の映画', 'Film of the Chinese-Speaking World', 'maj'), soon('chn320', 'CHN 320', '中国語圏の文学', 'Literature of the Chinese-Speaking World', 'maj')],
+      [soon('chn330', 'CHN 330', '変わる家族と若者', 'Changing Families and Young People', 'maj'), soon('chn350', 'CHN 350', 'ジュニア論文', 'Junior Paper', 'req')],
+      [soon('chn410', 'CHN 410', '中国語圏研究ゼミ', 'Seminar in Chinese Studies', 'req')],
+      [soon('chn490', 'CHN 490', '卒業研究', 'Senior Thesis', 'req', { core: true, credits: 6 })]
+    ])
+  });
+
   /* ---------- 学科紹介 ---------- */
   window.DEPT_INTRO = {
     en: { icon: '🗽', en: {
@@ -154,6 +168,14 @@
       learn: 'From history (the birth of kana, the closed country and the black ships, the Meiji reforms, the bullet train and postwar growth) to culture (washoku and umami, seasonal festivals, anime, omotenashi) and everyday life (on-time trains, convenience stores, work, an aging society), plus a first step into Japanese. Know Japan through stories.',
       reach: 'Intro → Basic → Intermediate. Japanese language up to intermediate conversation, reading and writing. Specialist research and interpreter or translator training are not offered.',
       years: ['Intro: Introduction to Japanese Studies, Elementary Japanese, Japanese history, and daily life and society.', 'Basic: popular culture (anime, manga, games), economy and business, food and seasonal festivals, travel and regions, and Intermediate Japanese.', 'Intermediate: Japan and East Asia, film and animation, literature, and aging and work.', 'Bring it together: a Japanese Studies seminar and a senior thesis.'] } };
+  window.DEPT_INTRO.chs = { icon: '🏮', ja: {
+      learn: '漢字と科挙、四大発明、20世紀の大きな変化という歴史から、北京・上海・広州・台湾の地域のちがい（歴史・食・話し方）、スーパーアプリ・米と麦・春節の大移動・若者のプレッシャーといった今の暮らし、そして中国語（標準中国語）の入門まで。中国語圏を、物語で知ります。政治については事実を伝え、立場はとりません。',
+      reach: '入門 → 基礎 → 中級まで。標準中国語は中級の会話・読み書きまで、広東語は入門まで。専門の研究や通訳・翻訳の訓練は扱いません。',
+      years: ['入門：中国語圏入門・中国語入門・中国の歴史・地域でくらべる中国語圏。', '基礎：大衆文化・経済と企業・食と祝祭・広東語入門・中国語中級。', '中級：中国語圏と東アジア・映画・文学・家族と若者。', 'まとめ：中国語圏研究ゼミと卒業研究。'] },
+    en: {
+      learn: 'From history (one script, the imperial exams, the four great inventions, the 20th century) to regional differences between Beijing, Shanghai, Guangzhou and Taiwan (history, food and speech) and everyday life (super-apps, rice and wheat, the New Year journey, pressures on young people), plus a first step into Mandarin. Politics is presented as facts, without taking sides.',
+      reach: 'Intro → Basic → Intermediate. Mandarin up to intermediate conversation, reading and writing; Cantonese at the intro level. Specialist research and interpreter or translator training are not offered.',
+      years: ['Intro: Introduction to the Chinese-Speaking World, Elementary Mandarin, Chinese history, and regions compared.', 'Basic: popular culture, economy and business, food and festivals, Introduction to Cantonese, and Intermediate Mandarin.', 'Intermediate: the Chinese-speaking world and East Asia, film, literature, and families and young people.', 'Bring it together: a Chinese Studies seminar and a senior thesis.'] } };
   window.DEPT_HOW = {
     ja: ['少なく教えて、多く学ぶ。1回の講は5分ほど。毎回、話のつかみ（物語・意外な事実）から始めます。', '読んだら、すぐ自分で思い出す小テスト。忘れかけたころに自動で復習します。', '根拠で考え、自分の言葉で説明する。どの学科も、この考える習慣を大事にします。'],
     en: ['Teach less, learn more. Each class takes about 5 minutes and starts with a hook: a story or a surprising fact.', 'Right after reading, a short quiz helps you recall it. Reviews come back just as you start to forget.', 'Think with evidence and explain in your own words. Every department builds these habits of mind.']
