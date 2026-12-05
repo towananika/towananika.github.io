@@ -3,7 +3,7 @@
   "short_name": "Towana",
   "description": "A free online school for English. Zero to B2 in two years.",
   "lang": "en",
-  "start_url": "./#home",
+  "start_url": "./learn/#home",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
