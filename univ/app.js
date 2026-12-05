@@ -64,13 +64,23 @@
   let frozen = false;   // 記録を読み込む・消す時：ページを閉じる前の save で古い記録を書きもどさないように
   function save() {
     if (frozen) return;
+    S.at = Date.now();   // 最後に記録が変わった時（ほかの端末と合わせる時に、新しいほうを選ぶ）
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 保存できなくても遊べる */ }
     if (window.langSync) window.langSync.push(S);   // ログイン中はクラウドにも（sync.js）
   }
   // ログインした時：この端末の記録とクラウドの記録を合わせる。数は多いほう、復習の状態は新しいほう
+  // 最初に合わせる時は、この端末で開いた時の時刻で比べる（開いただけで動く save で、この端末が「新しい」にならないように）
+  let at0 = S.at || 0;
   window.LANG_STATE = {
     merge(r) {
       if (r && typeof r === 'object') {
+        const stab = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v);   // キーの順に左右されない比べ方
+        const before = stab(S), rNew = (r.at || 0) > (at0 != null ? at0 : (S.at || 0)); at0 = null;
+        // 学科と出願（2026-12-05 ひびき「PC で勉強したことがスマホでログインしたら同期されなくなった」）：
+        // 入学している学科を、まだ入学していない端末にも。どちらも入学していれば、新しく使ったほう
+        const inAt = (x, id) => !!(id && x.reg && x.reg[id] && x.reg[id].term);
+        if (r.lang && PACKS[r.lang] && inAt(r, r.lang) && (!inAt(S, S.lang) || rNew)) { S.lang = r.lang; if (r.apl) S.apl = r.apl; }
+        if (rNew) ['clang', 'sound', 'slow', 'helps', 'apt', 'when', 'quiet', 'rand'].forEach(k => { if (r[k] !== undefined) S[k] = r[k]; });
         const max = (a, b) => { const o = Object.assign({}, a || {}); Object.entries(b || {}).forEach(([k, v]) => { if (typeof v === 'number' && !(o[k] >= v)) o[k] = v; }); return o; };
         S.xp = Math.max(S.xp || 0, r.xp || 0);
         ['lxp', 'units', 'best', 'rush', 'grade', 'time'].forEach(k => { S[k] = max(S[k], r[k]); });
@@ -85,13 +95,24 @@
         S.days = [...new Set([...(S.days || []), ...(r.days || [])])].sort().slice(-400);
         if (r.openLv) S.openLv = Object.assign({}, r.openLv, S.openLv);
         // 大学の記録（受講申請・学期・学位）：先に進んでいるほう
-        if (r.reg) { S.reg = S.reg || {}; const sc = x => x ? (x.term || 0) * 1000 + Object.keys(x.closed || {}).length * 10 + Object.keys(x.terms || {}).length : -1; Object.entries(r.reg).forEach(([k, v]) => { if (sc(v) > sc(S.reg[k])) S.reg[k] = v; }); }
+        if (r.reg) { S.reg = S.reg || {}; const sc = x => x ? (x.term || 0) * 1000 + Object.keys(x.closed || {}).length * 10 + Object.keys(x.terms || {}).length : -1; Object.entries(r.reg).forEach(([k, v]) => { const a = sc(v), b = sc(S.reg[k]); if (a > b || (a === b && rNew)) S.reg[k] = v; }); }
+        // 期末試験・練習テスト・合格した日・講の回数（科目ごと）：よいほう・先のほう
+        if (r.fin) { S.fin = S.fin || {}; Object.entries(r.fin).forEach(([k, v]) => { const a = S.fin[k]; if (!a || (v.best || 0) > (a.best || 0)) S.fin[k] = Object.assign({}, v, { tries: Math.max(v.tries || 0, (a && a.tries) || 0) }); }); }
+        if (r.prac) { S.prac = S.prac || {}; Object.entries(r.prac).forEach(([k, v]) => { const a = S.prac[k]; if (!a || (v.d || '') > (a.d || '')) S.prac[k] = v; }); }
+        if (r.passOn) { S.passOn = S.passOn || {}; Object.entries(r.passOn).forEach(([k, v]) => { if (!S.passOn[k] || v < S.passOn[k]) S.passOn[k] = v; }); }
+        S.ntry = max(S.ntry, r.ntry);
+        if (r.done) S.done = Object.assign({}, r.done, S.done);
+        if (r.regPast) { S.regPast = S.regPast || {}; Object.entries(r.regPast).forEach(([k, v]) => { if ((v || []).length > (S.regPast[k] || []).length) S.regPast[k] = v; }); }
+        // そのほか、この端末にまだない記録は、クラウドのものを使う（あとで足した記録も、ここで抜けないように）
+        Object.keys(r).forEach(k => { if (S[k] === undefined && k !== 'live' && k !== 'trv') S[k] = r[k]; });
+        S.at = Math.max(S.at || 0, r.at || 0);
         // 学業上の誠実さの記録：どちらにあっても残す
         if (r.integ) { S.integ = S.integ || {}; Object.entries(r.integ).forEach(([k, v]) => { const a = S.integ[k] || { v: [], xf: {} }, seen = new Set(a.v.map(x => x.d + x.mode + x.sj));
           v.v.forEach(x => { if (!seen.has(x.d + x.mode + x.sj)) a.v.push(x); }); a.v.sort((x, y) => x.d < y.d ? -1 : 1); a.xf = Object.assign({}, v.xf, a.xf);
           ['susp', 'dis', 'placeBlock'].forEach(f => { if ((v[f] || '') > (a[f] || '')) a[f] = v[f]; }); if (v.past && !a.past) a.past = v.past; S.integ[k] = a; }); }
         try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* なし */ }
-        if (!R) (view === 'chart' ? chart() : home());
+        // 変わった時だけ、いまのページを描き直す（課・テストの途中は描き直さない）
+        if (!R && !frozen && stab(S) !== before) { Object.keys(S.reg || {}).forEach(id => { if (PACKS[id]) edApply(PACKS[id]); }); route(); }
       }
       return S;
     }
