@@ -1172,6 +1172,7 @@
         <div class="ad-r">
         ${p.noPlace ? `<p class="lead">${t(p.content ? 'Classes are in clear English or in Japanese. Choose in My Page.' : 'Courses are taught in clear English (about B1).')}</p>` : `<p class="lead">${t('Tap start. Your first class begins right away.')}</p>`}
         <button class="go big" id="year1">▶ ${t('Start my first class')}</button>
+        <button class="go ghost" id="toApply">🎓 ${t('出願して入学する（約10分）')}</button>
         ${p.noPlace ? (PACKS.en ? `<p class="small">${t('New to English?')} <button class="link" id="toEn">${t('Start in the Department of English')}</button></p>` : '')
           : `<p class="small">${t('Know some English already?')} <button class="link" id="place">${t('Take the placement test first (5 min)')}</button></p>`}
         <p class="labln" hidden><button class="link" id="toLab">🧪 ${S.apt ? t('Your language gift') : t('Find your language gift (8 min, optional)')}</button></p>
@@ -1183,6 +1184,7 @@
     if (document.getElementById('place')) document.getElementById('place').onclick = startPlace;
     if (document.getElementById('toEn')) document.getElementById('toEn').onclick = () => sail('en');
     document.getElementById('year1').onclick = () => quickStart(p);
+    document.getElementById('toApply').onclick = () => applyScreen(p.id, 'form');
     document.getElementById('toLab').onclick = () => S.apt ? aptProfile(admission) : aptLab('admit');
     window.scrollTo(0, 0);
   }
@@ -2283,6 +2285,7 @@
     document.getElementById('home').onclick = home; bindRec(); bindAppeal(); bindBrk();
     const lvl = R.level;
     if (mode === 'place' && isUni(p0) && placed.re) { const a = document.getElementById('again'); if (placed.year > placed.was) { a.textContent = t('受講申請へ'); a.onclick = regScreen; } else { a.textContent = t('ホームへ'); a.onclick = home; } }
+    else if (mode === 'place' && isUni(p0) && S.apl && S.apl.dept === p0.id && !S.apl.ok) { const a = document.getElementById('again'); a.textContent = t('審査へ進む'); a.onclick = () => applyScreen(p0.id, 'review'); }
     else if (mode === 'place' && isUni(p0)) { const a = document.getElementById('again'); a.textContent = t('入学許可書を見る'); a.onclick = admitLetter; }
     else if (mode === 'place' || (mode === 'xfer' && xfer.ok)) { const a = document.getElementById('again'); a.textContent = t('受講申請へ'); a.onclick = isUni(p0) ? regScreen : home; }
     else if (closed && isUni(p0) && ['study', 'ext'].includes(phase(p0))) { const a = document.getElementById('again'); a.textContent = t('次の学期の受講申請へ'); a.onclick = regScreen; }
@@ -2906,9 +2909,102 @@
       ${!r.pledge ? `<p><b>🎓 ${t('入学の署名')}</b> · ${t('理念を読み、約束を書き写して署名すると、2回目からの授業に進めます。約2分。')}</p><p><button class="link" id="toSign">${t('署名へ進む')}</button></p>` : ''}
       ${!p.noPlace && !r.place && retestState(p) === 'ok' ? `<p><b>📊 ${t('Know some English?')}</b> · ${t('A 5-minute placement test can move you up a year.')}</p><p><button class="link" id="toPlace">${t('Take the test')}</button></p>` : ''}
     </div>` : '';
+  /* 出願（2026-12-05 ひびき「大学に志願するページとかちゃんとつくればやる気出るかも」）：
+     名門大学の出願のように ①学科を選ぶ → ②出願書（名前・学びたいこと・目標）→ ③入学テスト → ④審査中 → ⑤合格通知書 → ⑥入学の署名 → 受講申請。
+     「2タップで最初の授業」は別の入り口として残す。出願書の文はこの端末だけ（towana-lang-apply）。表示は選んだ言語 */
+  const APLKEY = 'towana-lang-apply';
+  const myApl = () => { try { return JSON.parse(localStorage.getItem(APLKEY)) || {}; } catch (e) { return {}; } };
+  const APL_GOAL = [['work', '💼', '仕事に使う', 'Use it at work'], ['study', '🎓', '大学・大学院へ', 'Go on to university or grad school'], ['life', '🌱', '教養として', 'For a fuller life'], ['world', '🌏', '世界とつながる', 'Connect with the world'], ['fun', '🎨', '好きだから', 'Because I love it']];
+  // 教養などの学科の入学テスト：考える力・読む力の6問（成績には入らない。全員1年に入学し、結果は合格通知に書く）
+  const APL_TEST = [
+    ['ノートとペンで1100円。ノートはペンより1000円高い。ペンはいくら？', '50円', ['100円', '10円', '1000円'], 'A notebook and a pen cost 1,100 yen. The notebook costs 1,000 yen more than the pen. How much is the pen?', '50 yen', ['100 yen', '10 yen', '1,000 yen']],
+    ['5台の機械で5個の部品を作るのに5分かかる。100台で100個作るには？', '5分', ['100分', '20分', '1分'], 'Five machines make five parts in five minutes. How long do 100 machines take to make 100 parts?', '5 minutes', ['100 minutes', '20 minutes', '1 minute']],
+    ['ミアは雨の日はいつもバスに乗る。今日ミアは歩いた。かならず正しいのは？', '今日は雨ではない。', ['今日は雨だ。', 'ミアはバスの定期をもっていない。', 'ミアは歩くのが好きだ。'], 'Mia always takes the bus when it rains. Today Mia walked. What must be true?', 'It is not raining today.', ['It is raining today.', 'Mia has no bus pass.', 'Mia likes walking.']],
+    ['「コーヒーを飲む人は長生き」という研究。次にいちばん聞くべきことは？', 'コーヒーを飲む人は、ほかの点でもちがっていないか？', ['コーヒーはいくらか？', 'コーヒーは人気か？', 'コーヒーを発明したのはだれか？'], 'A study finds that coffee drinkers live longer. What is the best next question?', 'Are coffee drinkers different in other ways too?', ['How much does coffee cost?', 'Is coffee popular?', 'Who invented coffee?']],
+    ['「ハチは花から花へ花粉を運ぶ。ハチがいないと多くの果物や野菜はよく育たない。ハチは多くの場所でへっている。」要点は？', 'ハチは食べ物を育てるのに大切で、今あぶない状態にある。', ['ハチは人をさすので危ない。', '果物は花から生まれない。', 'ハチは野菜を食べる。'], '"Bees carry pollen from flower to flower. Without them, many fruits and vegetables grow poorly. Bee numbers are falling in many places." What is the main point?', 'Bees matter for growing food, and they are in trouble.', ['Bees are dangerous because they sting.', 'Fruit does not come from flowers.', 'Bees eat vegetables.']],
+    ['値段が10％上がり、そのあと10％下がった。はじめとくらべると？', '少し安い', ['同じ', '少し高い', '20％安い'], 'A price rose 10% and then fell 10%. Compared with the start, it is now...', 'a little lower', ['the same', 'a little higher', '20% lower']]
+  ];
+  function applyScreen(id, step) {
+    clearInterval(timer); R = null; view = 'home'; focus(true); paintHead();
+    if (!S.clang) { S.clang = 'ja'; save(); }   // 出願の表示言語＝ My Page の Language（はじめての人は、入口のページと同じ日本語）
+    const ja = S.clang === 'ja', L = (a, b) => ja ? a : b, A = myApl();
+    const deps = ['en'].concat(CDEPTS).filter(d => PACKS[d] && isUni(PACKS[d])), dn = d => ja ? PACKS[d].dept : (PACKS[d].deptT || PACKS[d].dept);
+    const steps = [L('学科', 'Department'), L('出願書', 'Application'), L('テスト', 'Entrance test'), L('審査', 'Review'), L('合格通知', 'Letter'), L('署名', 'Signing')];
+    const bar = k => `<ol class="aplsteps" aria-label="${L('出願の流れ', 'Application steps')}">${steps.map((s, i) => `<li class="${i < k ? 'done' : i === k ? 'now' : ''}"${i === k ? ' aria-current="step"' : ''}><i>${i < k ? '✓' : i + 1}</i><span>${s}</span></li>`).join('')}</ol>`;
+    const shell = (k, body) => { app.innerHTML = `<section class="admit letter admletter apply"${ja ? ' lang="ja"' : ''}><div class="paper">
+        <div class="lhead">${LOGO}<div><p class="uni">TOWANA ACADEMY</p><p class="small">${L('入学課 · 出願', 'Office of Admissions · Apply')}</p></div></div>
+        ${bar(k)}${body}</div></section>`; window.scrollTo(0, 0); };
+    if (!step) {
+      shell(0, `<div class="chipsrow aplLang"><button class="fchip ${ja ? '' : 'on'}" data-al="en">English</button><button class="fchip ${ja ? 'on' : ''}" data-al="ja" lang="ja">日本語</button></div>
+        <h1>${L('どの学科に出願しますか？', 'Which department are you applying to?')}</h1>
+        <p class="lead">${L('出願書・入学テスト・審査をへて、合格通知書と入学の署名まで。約10分です。', 'Application, entrance test and review, then your admission letter and signing. About 10 minutes.')}</p>
+        <div class="apldeps">${deps.map(d => `<button class="ltile main" data-ad="${d}"><span class="flag" aria-hidden="true">${DICON(d)}</span><span class="ln"><b>${esc(dn(d))}</b><small>${esc(ja ? (PACKS[d].promise || '') : (PACKS[d].promiseT || PACKS[d].promise || ''))}</small></span><span class="lgo">›</span></button>`).join('')}</div>
+        <button class="link" id="aplBack">${L('もどる', 'Back')}</button>`);
+      app.querySelectorAll('[data-ad]').forEach(b => b.onclick = () => applyScreen(b.dataset.ad, 'form'));
+      app.querySelectorAll('[data-al]').forEach(b => b.onclick = () => { S.clang = b.dataset.al; save(); applyScreen(); });
+      document.getElementById('aplBack').onclick = chart; return;
+    }
+    if (step === 'form') {
+      shell(1, `<h1>${L('出願書', 'Application form')}</h1>
+        <p class="dept">${DICON(id)} ${esc(dn(id))}</p>
+        <label class="fld"><span>${L('あなたの名前', 'Your name')}</span><input id="aNm" maxlength="30" autocomplete="name" value="${esc(myName() || A.name || '')}"></label>
+        <label class="fld"><span>${L('この学科で学びたいこと（ひとこと）', 'What do you want to learn here? (a sentence or two)')}</span><textarea id="aWhy" rows="3" maxlength="300" placeholder="${L('例：人の心のしくみを知って、仕事に生かしたい', 'e.g. I want to understand how people think and use it at work')}">${esc(A.dept === id ? A.why || '' : '')}</textarea></label>
+        <p class="small"><b>${L('目標', 'Your goal')}</b></p>
+        <div class="chipsrow">${APL_GOAL.map(([k, e, a, b]) => `<button class="fchip ${A.dept === id && A.goal === k ? 'on' : ''}" data-ag="${k}" aria-pressed="${A.dept === id && A.goal === k}">${e} ${L(a, b)}</button>`).join('')}</div>
+        <p class="small">${L('出願書はこの端末にだけ残ります。審査では、書いた内容で落とすことはありません。', 'Your form stays only on this device. Nobody is turned down for what they write.')}</p>
+        <p class="small" id="aLeft" aria-live="polite"></p>
+        <button class="go big" id="aNext" disabled>${L('出願書を出して、入学テストへ', 'Submit and go to the entrance test')}</button>
+        <button class="link" id="aplBack">${L('学科を選びなおす', 'Choose another department')}</button>`);
+      let goal = A.dept === id ? A.goal || '' : '';
+      const $$ = x => document.getElementById(x), ok = () => { const left = [!$$('aNm').value.trim() && L('名前', 'name'), $$('aWhy').value.trim().length < 5 && L('学びたいこと', 'what you want to learn'), !goal && L('目標', 'goal')].filter(Boolean); $$('aNext').disabled = left.length > 0; $$('aLeft').textContent = left.length ? L('あと：', 'Still to do: ') + left.join(' · ') : ''; };
+      app.querySelectorAll('[data-ag]').forEach(b => b.onclick = () => { goal = b.dataset.ag; app.querySelectorAll('[data-ag]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); ok(); });
+      $$('aNm').oninput = ok; $$('aWhy').oninput = ok; ok();
+      $$('aplBack').onclick = () => applyScreen();
+      $$('aNext').onclick = () => {
+        const rec = { dept: id, name: $$('aNm').value.trim(), why: $$('aWhy').value.trim(), goal, date: today() };
+        try { localStorage.setItem(APLKEY, JSON.stringify(rec)); } catch (e) { /* なし */ }
+        setName(rec.name); S.apl = { dept: id, d: today() }; S.lang = id; save();
+        const p = pack();
+        if (!p.noPlace) return startPlace();   // 英語学科：いつもの入学テスト（終わると「審査へ進む」）
+        applyScreen(id, 'test');
+      };
+      return;
+    }
+    if (step === 'test') {
+      const qs = APL_TEST.map(x => ja ? [x[0], x[1], x[2]] : [x[3], x[4], x[5]]);
+      let i = 0, got = 0;
+      const ask = () => {
+        if (i >= qs.length) { S.apl = Object.assign(S.apl || {}, { test: [got, qs.length] }); save(); return applyScreen(id, 'review'); }
+        const [q, a, bad] = qs[i], opts = shuffle([a].concat(bad));
+        shell(2, `<h1>${L('入学テスト', 'Entrance test')}</h1>
+          <p class="small">${L('考える力と読む力の6問。成績には入りません。自分の力で答えてください。', 'Six questions on thinking and reading. Not part of your grades. Answer on your own.')} · ${i + 1} / ${qs.length}</p>
+          <span class="qbar" aria-hidden="true"><i style="width:${Math.round(i / qs.length * 100)}%"></i></span>
+          <p class="prompt aplq">${esc(q)}</p>
+          <div class="opts">${opts.map((o, k) => `<button class="opt" data-k="${k}"><span class="key">${k + 1}</span><span>${esc(o)}</span></button>`).join('')}</div>`);
+        app.querySelectorAll('.opt').forEach(b => b.onclick = () => { if (opts[+b.dataset.k] === a) got++; i++; app.querySelectorAll('.opt').forEach(x => { x.disabled = true; }); b.classList.add('picked'); setTimeout(ask, 220); });
+      };
+      return ask();
+    }
+    if (step === 'review') {
+      shell(3, `<h1>${L('審査中…', 'Under review…')}</h1>
+        <ul class="aplrev">${[L('出願書を確認', 'Checking your application'), L('入学テストを採点', 'Scoring your entrance test'), L('学年を決める', 'Deciding your year')].map((s, k) => `<li data-k="${k}"><i>○</i> ${s}</li>`).join('')}</ul>
+        <p class="small">${L('自動で審査しています。数秒で終わります。', 'This review is automatic and takes a few seconds.')}</p>
+        <button class="go big" id="aOpen" hidden>✉ ${L('合格通知を開く', 'Open your admission letter')}</button>`);
+      const lis = [...app.querySelectorAll('.aplrev li')];
+      lis.forEach((li, k) => setTimeout(() => { li.classList.add('ok'); li.querySelector('i').textContent = '✓'; }, 700 * (k + 1)));
+      setTimeout(() => {
+        const p = PACKS[id]; S.lang = id;
+        if (!(S.reg && S.reg[id] && S.reg[id].term)) enroll(p, 1);
+        S.apl = Object.assign(S.apl || {}, { ok: today() }); save();
+        const b = document.getElementById('aOpen'); if (b) { b.hidden = false; b.focus(); b.onclick = admitLetter; tone([523, 659, 784], 0.1); }
+      }, 700 * (lis.length + 1));
+      return;
+    }
+  }
   function admitLetter() {
     clearInterval(timer); R = null; view = 'home'; focus(true); paintHead();
     const p = pack(), r = regOf(p), yr = yrOf(r), lvs = [...new Set(curriculum(p).filter(l => yearOf(l) === yr && l.cefr).map(l => l.cefr))];
+    const apl = !!(S.apl && S.apl.dept === p.id && S.apl.ok), A = apl ? myApl() : {};
     app.innerHTML = `
       <section class="admit letter admletter">
         <div class="paper">
@@ -2917,20 +3013,21 @@
           <p>${t('おめでとうございます。')}</p>
           <p class="lead">${t('あなたを{0}の{1}年生として、入学を許可します。', esc(nm(p, 'dept')), yr)}</p>
           <dl class="lfacts">
-            ${r.top ? `<div><dt>${t('入学テスト')}</dt><dd>${t('{0} まで合格', esc(r.top))}</dd></div>` : ''}
+            ${r.top ? `<div><dt>${t('入学テスト')}</dt><dd>${t('{0} まで合格', esc(r.top))}</dd></div>` : apl && S.apl.test ? `<div><dt>${t('入学テスト')}</dt><dd>${t('{0} / {1} 問', S.apl.test[0], S.apl.test[1])}</dd></div>` : ''}
             <div><dt>${t('学年')}</dt><dd>${t('{0}年生', yr)}${lvs.length ? ' · ' + esc([...new Set(lvs)].join(' → ')) : ''}</dd></div>
             ${yr > 1 ? `<div><dt>${t('認定した単位')}</dt><dd>${t('{0} 単位ぶん', earned(p).T)}</dd></div>` : ''}
             <div><dt>${t('入学日')}</dt><dd>${esc(dLong(r.enrolled || today()))}</dd></div>
             <div><dt>${t('卒業予定日')}</dt><dd class="blank" aria-label="${t('空欄')}"></dd></div>
           </dl>
           <p class="small">${t('学期は自分のペースで進むので、卒業予定日は空けておきます。')}</p>
+          ${apl && A.why ? `<p class="aplwhy"><b>${t('あなたが出願書に書いたこと')}</b><br>“${esc(A.why)}”</p>` : ''}
           <p class="sig"><i>Lux et Nexus</i><br>${t('とわなアカデミー 入学課')}</p>
         </div>
-        <p class="small">${t('次は、受講申請と、学ぶ約束の署名です。')}</p>
-        <button class="go big" id="accept">${t('入学して、受講申請へ')}</button>
+        <p class="small">${apl && !r.pledge ? t('次は、入学の署名です。そのあと受講申請へ進みます。') : t('次は、受講申請と、学ぶ約束の署名です。')}</p>
+        <button class="go big" id="accept">${apl && !r.pledge ? t('合格を受けて、入学の署名へ') : t('入学して、受講申請へ')}</button>
       </section>`;
     tone([523, 659, 784], 0.12);
-    document.getElementById('accept').onclick = regScreen;
+    document.getElementById('accept').onclick = apl && !r.pledge ? () => signScreen(regScreen) : regScreen;
     window.scrollTo(0, 0);
   }
   /* 入学の署名（2026-12-05 ひびき「入学署名みたいなものをちゃんとさせよう」「言語は表示言語に」）
@@ -3444,10 +3541,12 @@
         <h2 class="group">${L('学位', 'Degrees')}</h2>
         <ul class="syl-l">${(d.degrees || []).map(g => `<li><b>${esc(ja ? g.title : g.titleT)}</b> · ${L(`${g.total} 単位（ふつうは ${g.after / 2} 年）`, `${g.total} credits (usually ${g.after / 2} years)`)}</li>`).join('')}</ul>
         <button class="go big" id="dGo">${L('この学科で学ぶ', 'Study in this department')}</button>
+        ${S.reg && S.reg[id] && S.reg[id].term ? '' : `<button class="go ghost" id="dApply">🎓 ${L('この学科に出願する', 'Apply to this department')}</button>`}
         ${others.length ? `<h2 class="group">${L('ほかの学科', 'Other departments')}</h2><p class="small dlinks">${others.map(o => `<a href="#dept/${o}">${DICON(o)} ${esc(ja ? (PACKS[o].dept || PACKS[o].name) : (PACKS[o].deptT || PACKS[o].dept))}</a>`).join(' · ')}</p>` : ''}
       </section>`;
     document.getElementById('back').onclick = () => (S.lang === id && pack() ? home() : chart());
     document.getElementById('dGo').onclick = () => sail(id);
+    if (document.getElementById('dApply')) document.getElementById('dApply').onclick = () => applyScreen(id, 'form');
     app.querySelectorAll('.ktree [data-syl]').forEach(b => b.onclick = () => syllabus(b.dataset.syl));
     window.scrollTo(0, 0);
   }
@@ -3462,6 +3561,7 @@
         <p class="chart-sub">タップするだけで始まります。</p>
         ${en ? `<button class="ltile main" data-l="en"><span class="flag" aria-hidden="true">🗽</span><span class="ln"><b>アメリカ英語</b><small>${esc(enLine)}</small></span><span class="lgo">▶</span></button>` : ''}
         ${CDEPTS.map(id => { const d = PACKS[id]; return `<button class="ltile main" data-l="${id}"><span class="flag" aria-hidden="true">${DICON(id)}</span><span class="ln"><b>${esc(d.dept)}</b><small>${esc(S.reg && S.reg[id] && S.reg[id].term ? termName(d) : d.self + ' · ' + d.promise)}</small></span><span class="lgo">▶</span></button>`; }).join('')}
+        <button class="golink slim aplgo" id="toApply"><span aria-hidden="true">🎓</span><span>出願して入学する<small>出願書 → 入学テスト → 合格通知 → 署名（約10分）</small></span><span class="gr" aria-hidden="true">›</span></button>
         <p class="small dlinks">学科紹介・教育課程：${['en'].concat(CDEPTS).filter(id => PACKS[id]).map(id => `<a href="#dept/${id}">${esc(PACKS[id].dept || PACKS[id].name)}</a>`).join(' · ')}</p>
         ${st ? `<p class="small streakl">🔥 ${st}日つづけて（1日休んでもOK）</p>` : ''}
         <h2 class="group">準備中の学科</h2>
@@ -3471,6 +3571,7 @@
         ${acctHtml()}
       </section>`;
     app.querySelectorAll('[data-l]').forEach(el => el.onclick = () => sail(el.dataset.l));
+    document.getElementById('toApply').onclick = () => applyScreen();
     app.querySelectorAll('[data-want]').forEach(el => el.onclick = () => { const w = me().want = me().want || [], id = el.dataset.want; me().want = w.includes(id) ? w.filter(x => x !== id) : w.concat(id); save(); const y = window.scrollY; chart(); window.scrollTo(0, y); });
     bindAcct();
     save();
