@@ -600,3 +600,6 @@ Object.assign(window.LANG_UI.en, { '期末試験がある科目は、期末試�
 Object.assign(window.LANG_UI.en, { 'どの科目も、押せば外せます（いつでも）。外しても、それまでの点は消えません。もう一度申請すれば続きから。': 'Tap any course to remove it (any time). Your scores so far stay. Register again to pick up where you left off.' });
 Object.assign(window.LANG_UI.en, { '{0}年': 'Year {0}', '{0}年の科目': 'Year {0} courses', 'いまの学年': 'Your year' });
 Object.assign(window.LANG_UI.en, { '{0}〜{1}年': 'Years {0}–{1}' });
+// ページ名・科目のページ（2026-12-05）
+Object.assign(window.LANG_UI.en, { '入学テストの結果': 'Entrance test report', '適性ラボ': 'Aptitude Lab', '科目のページ': 'Course page', 'テスト': 'Test',
+  'いまの科目': 'Now', '合格した講 {0} / {1}': 'Lectures passed: {0} / {1}', '次の講：{0}': 'Next: {0}', '第 {0} 講': 'Lecture {0}' });
