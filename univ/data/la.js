@@ -85,8 +85,8 @@
           src: 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in critical thinking.',
           gloss: [['claim', '主張', 3, 'something a person says is true'], ['evidence', '根拠', 3, 'information that shows whether a claim is true'], ['data', 'データ', 3, 'facts and numbers collected to study something'], ['study', '研究', 2, 'careful work to find out facts about something'], ['doubt', '疑う', 2, 'to feel that something may not be true']],
           qs: [
-            { q: 'What is the main idea of the text?', a: 'Believe a claim only as strongly as the evidence allows.', bad: ['Never believe any claim you hear.', 'Stories from friends are the best evidence.', 'Companies always tell the truth.'], star: 3 },
-            { q: 'Which is the strongest evidence, according to the text?', a: 'A careful study of thousands of people', bad: ['One friend’s story', 'An advertisement', 'A famous person’s opinion'], star: 3 },
+            { q: 'What is a basic rule of critical thinking about claims?', a: 'Believe a claim only as strongly as the evidence allows.', bad: ['Never believe any claim you hear.', 'Stories from friends are the best evidence.', 'Companies always tell the truth.'], star: 3 },
+            { q: 'Which is usually the strongest evidence for a health claim?', a: 'A careful study of thousands of people', bad: ['One friend’s story', 'An advertisement', 'A famous person’s opinion'], star: 3 },
             { q: 'Why should we ask who is making a claim?', a: 'They may gain something if we believe it.', bad: ['Only experts can make claims.', 'It tells us the claim is false.', 'It saves time.'], star: 2 }
           ] },
         { id: 'lct2', title: 'よくある議論のまちがい', titleT: 'Common thinking traps', icon: '🪤', kind: 'read',
@@ -104,7 +104,7 @@
           gloss: [['correlated', '相関がある', 3, 'changing together in a regular way'], ['cause', '原因・引き起こす', 3, 'to make something happen'], ['proof', '証明', 3, 'facts that show something is certainly true'], ['experiment', '実験', 3, 'a test done to find out what causes what'], ['reversed', '逆の', 2, 'going the opposite way']],
           qs: [
             { q: 'Why do ice cream sales and drownings rise together?', a: 'Hot weather causes both.', bad: ['Ice cream causes drowning.', 'Drowning makes people buy ice cream.', 'Shops are near the sea.'], star: 3 },
-            { q: 'What is the main point of the text?', a: 'Two things changing together does not prove one causes the other.', bad: ['Correlation is always useless.', 'Coffee helps people live longer.', 'Experiments are not needed.'], star: 3 },
+            { q: 'What is the key point about correlation and causation?', a: 'Two things changing together does not prove one causes the other.', bad: ['Correlation is always useless.', 'Coffee helps people live longer.', 'Experiments are not needed.'], star: 3 },
             { q: 'How do experiments help find real causes?', a: 'They change one thing for one group chosen by chance and compare.', bad: ['They ask people what they think.', 'They read many headlines.', 'They only use one person.'], star: 3 }
           ] }
       ] },
@@ -116,7 +116,7 @@
           gloss: [['thesis', '主張の文', 3, 'the main point a piece of writing argues for'], ['position', '立場', 3, 'what you think about a question'], ['draft', '下書き', 3, 'an early version of a piece of writing'], ['disagree', '反対する', 3, 'to have a different opinion'], ['discover', '見つける', 2, 'to find something for the first time']],
           qs: [
             { q: 'Which sentence is a thesis?', a: 'Cities should make public transport free for students.', bad: ['Cities have buses.', 'Many people live in cities.', 'This essay is about cities.'], star: 3 },
-            { q: 'Where does the text suggest putting the thesis?', a: 'Early, usually at the end of the first paragraph', bad: ['Only in the title', 'In the last sentence', 'Nowhere; the reader should guess'], star: 2 },
+            { q: 'In academic writing, where is the thesis usually placed?', a: 'Early, usually at the end of the first paragraph', bad: ['Only in the title', 'In the last sentence', 'Nowhere; the reader should guess'], star: 2 },
             { q: 'What does "writing is a way of thinking" mean here?', a: 'You may find your real point while writing a draft.', bad: ['You should never write a draft.', 'Thinking is not needed for writing.', 'Writers only report facts.'], star: 3 }
           ] },
         { id: 'lwr2', title: '段落の組み立て', titleT: 'Building a paragraph', icon: '🧱', kind: 'read',
@@ -125,7 +125,7 @@
           gloss: [['paragraph', '段落', 3, 'a group of sentences about one idea'], ['topic sentence', '中心文', 3, 'the sentence that says what a paragraph is about'], ['support', '裏づけ', 3, 'facts or examples that show a point is true'], ['connect', 'つなげる', 3, 'to show how two things are related'], ['strengthen', '強める', 2, 'to make something stronger']],
           qs: [
             { q: 'What step do many weak paragraphs skip?', a: 'Explaining how the support connects to the point', bad: ['The topic sentence', 'Using any examples', 'Writing more than one idea'], star: 3 },
-            { q: 'What order does the text suggest?', a: 'Point, proof, and "so what"', bad: ['Proof, title, and question', 'Story, joke, and summary', 'Question, answer, and list'], star: 3 },
+            { q: 'What is a common order for a strong paragraph?', a: 'Point, proof, and "so what"', bad: ['Proof, title, and question', 'Story, joke, and summary', 'Question, answer, and list'], star: 3 },
             { q: 'Why keep one idea per paragraph?', a: 'It keeps the reader with you.', bad: ['It makes paragraphs longer.', 'Teachers require it for grades.', 'It hides weak support.'], star: 2 }
           ] },
         { id: 'lwr3', title: '書き直す力', titleT: 'Revising your writing', icon: '✏️', kind: 'read',
@@ -155,7 +155,7 @@
           gloss: [['encode', '記憶に入れる', 3, 'to take information into memory'], ['store', '保存する', 3, 'to keep something for later'], ['retrieve', '思い出す・取り出す', 3, 'to bring information back from memory'], ['witness', '目撃者', 2, 'a person who sees something happen'], ['cram', '詰めこむ', 2, 'to study a lot in a short time just before a test']],
           qs: [
             { q: 'Why might you forget where you put your keys?', a: 'You never encoded it because you did not pay attention.', bad: ['The memory was stored too well.', 'You slept too much.', 'Keys are hard to see.'], star: 3 },
-            { q: 'Which study method does the text recommend?', a: 'Testing yourself and spreading practice over days', bad: ['Rereading many times in one night', 'Studying without sleep', 'Only listening to lectures'], star: 3 },
+            { q: 'Which study methods does memory research support most strongly?', a: 'Testing yourself and spreading practice over days', bad: ['Rereading many times in one night', 'Studying without sleep', 'Only listening to lectures'], star: 3 },
             { q: 'Why can honest witnesses be wrong?', a: 'Memories change each time we recall them.', bad: ['They want to lie.', 'They never saw anything.', 'Memory works like a video.'], star: 3 }
           ] },
         { id: 'lps3', title: 'やる気はどこから', titleT: 'What drives motivation', icon: '🔥', kind: 'read',
@@ -165,7 +165,7 @@
           qs: [
             { q: 'Which is an example of intrinsic motivation?', a: 'Reading a book because the story is interesting', bad: ['Working for a bonus', 'Studying to avoid punishment', 'Running to win a prize'], star: 3 },
             { q: 'What three needs does the theory name?', a: 'Autonomy, competence and relatedness', bad: ['Money, grades and praise', 'Sleep, food and water', 'Speed, size and strength'], star: 3 },
-            { q: 'What does the text suggest when motivation is low?', a: 'Ask which of the three needs is missing.', bad: ['Give up the activity.', 'Add more punishment.', 'Only think about money.'], star: 2 }
+            { q: 'According to self-determination theory, what should you check when motivation is low?', a: 'Ask which of the three needs is missing.', bad: ['Give up the activity.', 'Add more punishment.', 'Only think about money.'], star: 2 }
           ] }
       ] },
       { id: 'eco101', code: 'ECO 101', title: '経済学入門', titleT: 'Introduction to Economics', desc: '希少性と機会費用、需要と供給、インセンティブ。毎日の選択から経済を考える。', descT: 'Scarcity, opportunity cost, supply and demand, and incentives: economics in the choices you make every day.', credits: 3, cat: 'req',
@@ -186,7 +186,7 @@
           qs: [
             { q: 'Why are strawberries cheap in summer?', a: 'Farmers have plenty to sell, so supply is high.', bad: ['Nobody wants strawberries in summer.', 'The government sets the price.', 'Strawberries taste worse in summer.'], star: 3 },
             { q: 'What usually happens to demand when the price goes up?', a: 'People buy less.', bad: ['People buy more.', 'Nothing changes.', 'Sellers buy it.'], star: 3 },
-            { q: 'What does the text call prices?', a: 'Signals that show what is scarce', bad: ['Rules made by banks', 'Random numbers', 'Taxes on buyers'], star: 2 }
+            { q: 'What role do prices play in a market economy?', a: 'Signals that show what is scarce', bad: ['Rules made by banks', 'Random numbers', 'Taxes on buyers'], star: 2 }
           ] },
         { id: 'lec3', title: 'インセンティブ', titleT: 'Incentives', icon: '🥕', kind: 'read',
           text: 'An incentive is anything that changes the costs or benefits of a choice, and people respond to incentives. A tax on sugary drinks makes them more expensive, and people buy fewer. A free coffee after ten visits brings customers back. But incentives can also backfire. In one famous story, a city paid people for every dead rat they brought in, hoping to reduce the rats. Some people started raising rats to collect the money. Economists say that when a number becomes a target, people may chase the number instead of the goal. A school that rewards teachers only for test scores may get more test practice and less real learning. Good incentive design starts by asking: what will people actually do, not what we hope they will do?',
@@ -207,7 +207,7 @@
           qs: [
             { q: 'In a fair test, what should be different between the groups?', a: 'Only one factor, such as light', bad: ['Everything', 'Water, soil and light', 'Nothing at all'], star: 3 },
             { q: 'Why is "plants grow faster when they feel happy" a poor hypothesis?', a: 'We cannot measure a plant’s happiness, so it cannot be tested.', bad: ['Plants are always happy.', 'It is too short.', 'Scientists do not study plants.'], star: 3 },
-            { q: 'What does the text say about a rejected hypothesis?', a: 'It is also useful.', bad: ['It is a waste of time.', 'It means the scientist failed.', 'It must be hidden.'], star: 2 }
+            { q: 'In science, what is true of a hypothesis that a test rejects?', a: 'It is also useful.', bad: ['It is a waste of time.', 'It means the scientist failed.', 'It must be hidden.'], star: 2 }
           ] },
         { id: 'lsc2', title: '確かめ合う科学', titleT: 'Checking each other', icon: '🤝', kind: 'read',
           text: 'One scientist’s result is only a beginning. Before a study is published in a serious journal, other experts read it and look for problems. This is called peer review. It catches many mistakes, but not all. That is why replication matters: other teams repeat the study to see if they get the same result. When several teams find the same thing, our confidence grows. When they cannot, the original finding may have been a fluke. In recent years, some well-known findings in psychology and medicine failed to replicate, which led to better habits, such as sharing data and stating plans before collecting results. This is not a weakness of science. Science is built to correct itself, slowly, by checking and rechecking.',
@@ -215,7 +215,7 @@
           gloss: [['journal', '学術誌', 3, 'a magazine where scientists publish their studies'], ['peer review', '査読', 3, 'checking of a study by other experts before it is published'], ['replication', '再現', 3, 'repeating a study to see if the result is the same'], ['confidence', '確信', 2, 'a feeling that something is true'], ['fluke', 'まぐれ', 2, 'something that happens by chance']],
           qs: [
             { q: 'What is replication?', a: 'Other teams repeating a study to check the result', bad: ['Copying another study’s words', 'Publishing in two journals', 'Reviewing your own work'], star: 3 },
-            { q: 'Why does the text say science corrects itself?', a: 'Results are checked and rechecked by others.', bad: ['Scientists never make mistakes.', 'Journals publish everything.', 'One study is enough.'], star: 3 },
+            { q: 'Why is science said to correct itself?', a: 'Results are checked and rechecked by others.', bad: ['Scientists never make mistakes.', 'Journals publish everything.', 'One study is enough.'], star: 3 },
             { q: 'What happened after some findings failed to replicate?', a: 'Scientists adopted better habits, like sharing data.', bad: ['Science was stopped.', 'All journals closed.', 'Nothing changed.'], star: 2 }
           ] },
         { id: 'lsc3', title: '科学と不確かさ', titleT: 'Living with uncertainty', icon: '🌫️', kind: 'read',
@@ -224,7 +224,7 @@
           gloss: [['forecast', '予報', 3, 'a statement about what will probably happen'], ['uncertain', '不確かな', 3, 'not known for sure'], ['reasonable', '筋の通った', 3, 'fair and sensible'], ['ignorance', '無知', 2, 'not knowing about something'], ['valuable', '価値のある', 3, 'very useful or important']],
           qs: [
             { q: 'What does a 70% rain forecast mean?', a: 'On days like this, it rains about seven times in ten.', bad: ['It will rain for 70% of the day.', 'The forecast is wrong if it stays dry.', '70% of the city will get rain.'], star: 3 },
-            { q: 'What question do good thinkers ask, according to the text?', a: '"How sure should we be, and why?"', bad: ['"Is it proved?"', '"Who said it?"', '"Is it in the news?"'], star: 3 },
+            { q: 'What question do good scientific thinkers ask about a claim?', a: '"How sure should we be, and why?"', bad: ['"Is it proved?"', '"Who said it?"', '"Is it in the news?"'], star: 3 },
             { q: 'Why is knowing a medicine helps two in three people valuable?', a: 'It is useful even if we cannot say who will be helped.', bad: ['It proves the medicine always works.', 'It shows science is ignorant.', 'It means one in three gets worse.'], star: 2 }
           ] }
       ] },
@@ -255,7 +255,7 @@
           qs: [
             { q: 'Why could some people stop farming in early cities?', a: 'There was surplus food.', bad: ['Farming was banned.', 'There were no crops.', 'Everyone became a soldier.'], star: 3 },
             { q: 'Which was a problem that farming brought?', a: 'Diseases spread more easily in crowded places.', bad: ['There was less food overall.', 'People had to move every day.', 'Writing disappeared.'], star: 3 },
-            { q: 'What is the main idea of the text?', a: 'Farming changed human life, with both gains and costs.', bad: ['Farming only made life worse.', 'Cities came before farming.', 'Hunting is better than farming.'], star: 3 }
+            { q: 'How did farming change human life?', a: 'Farming changed human life, with both gains and costs.', bad: ['Farming only made life worse.', 'Cities came before farming.', 'Hunting is better than farming.'], star: 3 }
           ] }
       ] },
       // 言語学と声（2026-12-04 ひびき「言語学、呼吸法とか」「おなじ発音なのに何となく違うことについてとか」）：言葉のしくみ → 同じ音が違って聞こえる理由（息・長さ・強さ・リズム）→ つながる音と抑揚 → 息と声。短い版（4講）
@@ -268,7 +268,7 @@
           qs: [
             { q: 'What does a linguist mainly ask?', a: 'How people actually speak and why', bad: ['Which sentences are bad', 'Which language is the best', 'How to spell every word'], star: 3 },
             { q: 'Which layer studies how meaning changes with the situation?', a: 'Pragmatics', bad: ['Phonetics', 'Syntax', 'Spelling'], star: 3 },
-            { q: 'What does the text say about all human languages?', a: 'Each one has sounds, grammar and meaning, and none is more primitive.', bad: ['Only spoken languages have grammar.', 'Some languages have no system.', 'Adults learn them more easily than children.'], star: 3 }
+            { q: 'What do linguists say about all human languages?', a: 'Each one has sounds, grammar and meaning, and none is more primitive.', bad: ['Only spoken languages have grammar.', 'Some languages have no system.', 'Adults learn them more easily than children.'], star: 3 }
           ] },
         { id: 'lln2', title: '同じ音なのに、なぜか違う', titleT: 'Same sound, different feel', icon: '👂', kind: 'read',
           text: 'Have you ever said an English word with the right sounds, but it still sounded a little foreign? Often the difference is not in the letters but in small details. The first is breath. In English, p, t and k at the start of a stressed syllable come with a small puff of air: hold a paper in front of your mouth and say "pin," and the paper moves. Without the puff, "pin" can sound like "bin." The second is length. English vowels get longer before b, d and g: the vowel in "bead" is longer than in "beat." Listeners use this length, more than the last consonant, to hear the difference. The third is stress and rhythm. English makes stressed syllables long, loud and clear, and squeezes the others short. If every syllable gets the same time, as in Japanese or Korean, the words are correct but the music is not. Fixing these details often helps more than fixing single sounds.',
@@ -295,7 +295,7 @@
           qs: [
             { q: 'What happens to the voice when breathing is fast and shallow?', a: 'It gets thin and you run out of air.', bad: ['It becomes deep and calm.', 'It gets louder and slower.', 'Nothing changes.'], star: 3 },
             { q: 'In low breathing, what should move out when you breathe in?', a: 'Your belly', bad: ['Your shoulders', 'Your chin', 'Your hands'], star: 3 },
-            { q: 'What does the text suggest before you speak?', a: 'Take one low breath, say one idea, then pause.', bad: ['Speak as fast as possible.', 'Hold your breath until the end.', 'Fix every grammar mistake first.'], star: 3 }
+            { q: 'What do voice coaches advise just before you speak?', a: 'Take one low breath, say one idea, then pause.', bad: ['Speak as fast as possible.', 'Hold your breath until the end.', 'Fix every grammar mistake first.'], star: 3 }
           ] }
       ] },
       // 経済心理学：ひびきの学習ページの「経済心理学」1〜4講（損失回避・同調・アンカリング・現在バイアス）と同じ流れを、やさしい英語で（2026-12-04 ひびき「さっきの科目を追加して」）
@@ -308,7 +308,7 @@
           qs: [
             { q: 'What is loss aversion?', a: 'Losses feel stronger than gains of the same size.', bad: ['People never take risks.', 'People like losing money.', 'Gains feel twice as strong as losses.'], star: 3 },
             { q: 'Facing a sure loss, what do many people choose?', a: 'The gamble', bad: ['The sure loss', 'To ask a friend', 'To win $100 for sure'], star: 3 },
-            { q: 'What does the text suggest doing about loss aversion?', a: 'Notice it and set simple rules in advance.', bad: ['Ignore all feelings.', 'Never invest.', 'Always take the gamble.'], star: 2 }
+            { q: 'What do behavioral economists advise about loss aversion?', a: 'Notice it and set simple rules in advance.', bad: ['Ignore all feelings.', 'Never invest.', 'Always take the gamble.'], star: 2 }
           ] },
         { id: 'lep4', title: 'みんなに合わせる心', titleT: 'Following the crowd', icon: '🐑', kind: 'read',
           text: 'In a classic 1950s experiment, people compared the lengths of lines, a task almost nobody gets wrong alone. But when seven other people in the room, secretly working for the researcher, all gave the same wrong answer, about three in four participants went along with the group at least once. We follow others for two reasons: the group might know something we do not, and we do not want to stand out. Psychologists call the first social proof: "many people do it, so it must be right." It is a useful shortcut, but not proof. In markets, the same pull creates herding, when investors buy because everyone else is buying, pushing prices far above real value. The experiment had good news too: when even one other person gave the right answer, people followed the group much less.',
@@ -326,7 +326,7 @@
           qs: [
             { q: 'What is anchoring?', a: 'The first number we see pulls our later judgment.', bad: ['Remembering only bad news', 'Refusing to buy anything', 'Choosing the cheapest item'], star: 3 },
             { q: 'Why do many people fear flying after a crash in the news?', a: 'Easy-to-remember events feel more common.', bad: ['Flying is more dangerous than driving.', 'Planes cost more after a crash.', 'They saw a random number.'], star: 3 },
-            { q: 'What habit does the text suggest before a big money decision?', a: 'Ask where your first number came from.', bad: ['Buy whatever is on sale.', 'Follow the news.', 'Decide as fast as possible.'], star: 2 }
+            { q: 'Which habit helps against anchoring before a big money decision?', a: 'Ask where your first number came from.', bad: ['Buy whatever is on sale.', 'Follow the news.', 'Decide as fast as possible.'], star: 2 }
           ] },
         { id: 'lep2', title: '言い方で選択が変わる', titleT: 'Framing', icon: '🖼️', kind: 'read',
           text: 'A doctor says a surgery has a ninety percent survival rate. Another says it has a ten percent death rate. The facts are the same, yet many more people choose the surgery when they hear the first version. This is the framing effect: the way information is presented changes our choices. Shops use it all the time. "Ninety-five percent fat-free" sounds healthier than "five percent fat". A price of $9.99 feels much cheaper than $10, even though the difference is one cent. Framing works because our minds react quickly to the first words and the feeling they bring. A simple defense is to reframe on purpose: when you hear one version, say the other version to yourself, and see whether your choice still feels the same.',
@@ -335,7 +335,7 @@
           qs: [
             { q: 'What is the framing effect?', a: 'The way information is presented changes our choices.', bad: ['Doctors give wrong numbers.', 'Prices always end in .99.', 'Facts change over time.'], star: 3 },
             { q: 'Why does $9.99 feel cheaper than $10?', a: 'Our minds react quickly to the first number.', bad: ['It is much cheaper.', 'Shops lose money on it.', 'Tax is included.'], star: 3 },
-            { q: 'What defense does the text suggest?', a: 'Say the other version to yourself and compare.', bad: ['Never buy anything on sale.', 'Only trust doctors.', 'Choose the first option you hear.'], star: 2 }
+            { q: 'What is a good defense against framing effects?', a: 'Say the other version to yourself and compare.', bad: ['Never buy anything on sale.', 'Only trust doctors.', 'Choose the first option you hear.'], star: 2 }
           ] },
         { id: 'lep3', title: '今がいちばん大事？', titleT: 'Present bias', icon: '⌛', kind: 'read',
           text: 'Would you take $100 today or $110 next week? Many people take the $100. But ask the same people to choose between $100 in a year or $110 in a year and a week, and most wait for the $110. The extra week is the same, but when the reward is right in front of us, now feels far more important. Economists call this present bias. It explains why we plan to start saving or exercising "next month", and why next month never seems to come. Good plans work with this bias instead of fighting it. Automatic savings move money before we can spend it. Small rewards for today’s effort make the future feel closer. And making the first step tiny, like one push-up, lowers the cost of starting now.',
