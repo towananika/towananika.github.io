@@ -597,3 +597,4 @@ Object.assign(window.LANG_UI.en, {
   '期末 {0} 点 · 科目の成績 {1}': 'Final {0} · Course grade {1}'
 });
 Object.assign(window.LANG_UI.en, { '期末試験がある科目は、期末試験の点が成績（小テストは練習で、80% で次の講へ。何回でもやり直せます）。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。': 'In courses with a final exam, the final exam score is the grade (quizzes are practice: 80% to move on, retake any time). R = retaken (GPA uses the new grade), I = incomplete. Honors use first-attempt grades.' });
+Object.assign(window.LANG_UI.en, { 'どの科目も、押せば外せます（いつでも）。外しても、それまでの点は消えません。もう一度申請すれば続きから。': 'Tap any course to remove it (any time). Your scores so far stay. Register again to pick up where you left off.' });

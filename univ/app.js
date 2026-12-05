@@ -1307,7 +1307,7 @@
     document.getElementById('toLab').onclick = () => S.apt ? aptProfile(admission) : aptLab('admit');
     window.scrollTo(0, 0);
   }
-  // 受講申請のページ（#register）：おすすめ6科目が選んである。今の学期の必須はロック。18単位をこえた分は「単位外」で受けられる
+  // 受講申請のページ（#register）：おすすめ6科目が選んである。どの科目も自由に外せる（2026-12-05）。18単位をこえた分は「単位外」で受けられる
   // ほかの学科の科目は、その学科で取る（両方の学科で学べる）。受講申請の下に入口を出す（2026-12-04 ひびき「科目追加でみえないよ」）
   const DICON = id => ((window.DEPT_INTRO || {})[id] || {}).icon || '📚';
   const DLINE = { en: 'English from zero to B2', la: 'Human Studies, Psychology, Economics, Linguistics, Science, History', psy: 'Mind, memory, emotion and relationships', phi: 'Big questions, logic and ethics', ai: 'How AI works, how to use it, and its ethics' };
@@ -1318,7 +1318,7 @@
     setHash('register');
     if (blockedFor(pack(), 'reg')) return integBlock(pack());
     const p = pack(), r = regOf(p), list = regChoices(p), rec = recommend(p), cs = curSem(p);
-    const locked = new Set(rec.filter(id => { const x = infoOf(p, id); return x.sj.cat === 'req' && semNo(x.l) === cs; }));
+    const locked = new Set();   // 科目はどれも自由に外せる（2026-12-05 ひびき「受講申請で科目は自由に解除できる」。前は今の学期の必須をロックしていた）。外しても、それまでの点は消えない
     const sel = new Map();   // id → 'cr'（単位）/ 'au'（単位外）
     (r.terms[r.term] || rec).forEach(id => sel.set(id, 'cr'));
     ((r.audit || {})[r.term] || []).forEach(id => sel.set(id, 'au'));
@@ -1371,7 +1371,8 @@
         ${otherDept(p)}` : `
         <div class="regsum"><div class="meter big"><i style="width:${Math.round(cr / MAX_CR * 100)}%"></i></div>
           <p>${t('選んだ単位 <b>{0}</b> / {1}', cr, MAX_CR)}${au ? ` · ${t('単位外 {0}', au)}` : ''}</p>
-          ${warn ? `<p class="small warn">${warn}</p>` : ''}</div>
+          ${warn ? `<p class="small warn">${warn}</p>` : ''}
+          <p class="small">${t('どの科目も、押せば外せます（いつでも）。外しても、それまでの点は消えません。もう一度申請すれば続きから。')}</p></div>
         <h2 class="group">${t('あなたへのおすすめ')}</h2>
         <div class="reglist">${recL.map(card).join('')}</div>
         <h2 class="group">${t('ほかの科目')}</h2>
@@ -1404,7 +1405,9 @@
       });
       const go = document.getElementById('doReg');
       if (go) go.onclick = () => {
-        r.terms[r.term] = [...sel].filter(([, v]) => v === 'cr').map(([id]) => id); edSync(p);
+        r.terms[r.term] = [...sel].filter(([, v]) => v === 'cr').map(([id]) => id);
+        if (r.eds) { const on = new Set(Object.values(r.terms).flat()); Object.keys(r.eds).forEach(id => { if (!on.has(id) && !doneRec(p, infoOf(p, id) ? infoOf(p, id).sj : { id })) delete r.eds[id]; }); }   // 外した科目は、次に申請した月の版で
+        edSync(p);
         r.audit = r.audit || {}; r.audit[r.term] = [...sel].filter(([, v]) => v === 'au').map(([id]) => id);
         r.tl[r.term] = tlCode(p);
         if (r.plan === undefined) r.plan = { days: [1, 3, 5], cue: '夜ごはんのあと', time: '', min: 15 };   // 週の予定はマイページで変える
