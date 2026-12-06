@@ -1196,7 +1196,7 @@
   function sjState(p, sj) {
     const r = regOf(p), x = infoOf(p, sj.id);
     if (x && r.granted.includes(x.l.id)) return 'T';
-    if (cbeOk(p, sj.id)) return 'T';
+    if (cbeOk(p, sj.id) || (r.xcr || {})[sj.id]) return 'T';   // 試験で単位・ほかの大学の成績の読み込み
     const reg = Object.keys(r.terms).filter(k => r.terms[k].includes(sj.id)), done = subjectDone(p, sj);
     if (reg.length && done) return 'C';
     if (reg.some(k => +k === r.term && !r.closed[k])) return 'IP';
@@ -1220,14 +1220,16 @@
      在学要件：学位の単位の 1/4（準学士 15・学士 30）は、とわなで取る（認定でない単位） */
   const grantCap = r => (r.granted || []).length * 15;
   const resNeed = d => Math.ceil(d.total / 4);
+  const ownCr = e => e.total - (e.G || 0) - (e.X || 0);   // とわなで取った単位（編入の認定・ほかの大学の成績の認定をのぞく）
   function earned(p) {
-    const o = { req: 0, maj: 0, gen: 0, min: 0, total: 0, T: 0, G: 0, gp: 0, gcr: 0, gpa: null }, r = regOf(p), gc = { req: 0, maj: 0, gen: 0, min: 0 };
+    const o = { req: 0, maj: 0, gen: 0, min: 0, total: 0, T: 0, G: 0, X: 0, gp: 0, gcr: 0, gpa: null }, r = regOf(p), gc = { req: 0, maj: 0, gen: 0, min: 0 };
     sjInfo(p).forEach(({ sj, l }) => {
       const st = sjState(p, sj), c = sj.credits;
-      if (st === 'T' || st === 'C') { o[sj.cat] += c; o.total += c; if (st === 'T') o.T += c; if (st === 'T' && (r.granted || []).includes(l.id)) { o.G += c; gc[sj.cat] = (gc[sj.cat] || 0) + c; } }
+      if (st === 'T' || st === 'C') { o[sj.cat] += c; o.total += c; if (st === 'T') o.T += c; if (st === 'T' && (r.granted || []).includes(l.id)) { o.G += c; gc[sj.cat] = (gc[sj.cat] || 0) + c; } else if (st === 'T' && (r.xcr || {})[sj.id]) o.X += c; }
       if (st === 'C' && letterOf(p, sj)) { o.gp += letterOf(p, sj)[2] * c; o.gcr += c; }
       if (st === 'F' || (integ(p).xf || {})[sj.id]) o.gcr += c;   // XF は取り直しても GPA に 0 が残る
     });
+    Object.values(r.xext || {}).forEach(v => { o.total += v.cr; o.T += v.cr; o.X += v.cr; });   // とわなに同じ科目がない、ほかの大学の科目：自由選択の単位として認定
     if (o.gcr) o.gpa = o.gp / o.gcr;
     let over = o.G - grantCap(r);
     for (const k of ['gen', 'maj', 'min', 'req']) { if (over <= 0) break; const cut = Math.min(over, gc[k] || 0); o[k] -= cut; o.total -= cut; o.T -= cut; o.G -= cut; over -= cut; }
@@ -1244,7 +1246,7 @@
   const termsNeed = (r, d) => Math.max(0, d.after - entryTerm(r) + 1);
   const termsDone = r => Object.keys(r.closed || {}).filter(k => +k >= entryTerm(r) && (r.terms[k] || []).length).length;
   const termsOk = (p, d) => { const r = regOf(p); return termsDone(r) >= termsNeed(r, d); };
-  const degreeMet = (d, e, p = pack()) => e.req >= d.req && e.maj >= d.maj && e.gen >= d.gen && e.min >= (d.min || 0) && e.total >= d.total && e.total - (e.G || 0) >= resNeed(d)
+  const degreeMet = (d, e, p = pack()) => e.req >= d.req && e.maj >= d.maj && e.gen >= d.gen && e.min >= (d.min || 0) && e.total >= d.total && ownCr(e) >= resNeed(d)
     && coreOf(p, d).every(x => hasCr(p, x.sj)) && areasOf(p, d).every(a => areaDone(p, a));
   function skillOfSj(sj) { const k = new Set((sj.units || []).map(u => u.kind)); return k.has('story') ? 'listen' : k.has('read') ? 'read' : k.has('spell') || k.has('grammar') ? 'sent' : 'vocab'; }
   const weakOf = sk => Object.keys(sk || {}).filter(k => sk[k][1] && sk[k][0] / sk[k][1] < 0.8);
@@ -2930,6 +2932,7 @@
     const gr = z => z.st === 'T' ? 'T' : z.st === 'IP' ? t('期末のあと') : z.st === 'F' ? (integ(p).xf[z.x.sj.id] ? 'XF' : 'F') : z.st === 'I' ? 'I' : z.L ? z.L[1] + (z.rep ? ' R' : '') : '—';
     app.innerHTML = `
       <section class="home transcript gr2">
+        <div class="trmenu" role="group" aria-label="${esc(t('成績のメニュー'))}"><button class="back" id="trImp">⬆ ${t('成績を読み込む')}</button><button class="back" id="trPrint">🖨 ${t('成績証明書を印刷')}</button></div>
         <div class="trsel">
           <label><span>${t('年度')}</span><select id="trAy">${ays.map(a => `<option value="${a == null ? '' : a}"${a === cur.ay ? ' selected' : ''}>${ayName(a)}</option>`).join('')}</select></label>
           <label><span>${t('学期')}</span><select id="trTerm">${inAy.map(x => `<option value="${x.k}"${x.k === k ? ' selected' : ''}>${esc(x.name)}${+x.k === r.term && !r.closed[x.k] ? ' · ' + t('いま') : ''}</option>`).join('')}</select></label>
@@ -2938,9 +2941,11 @@
           ${rows.map(z => `<tr class="${z.st === 'C' || z.st === 'T' ? 'got' : ''}"><td class="code">${esc(z.x.code)}</td><th>${esc(nm(z.x.sj))}</th><td>${z.x.sj.credits}</td><td class="gr">${gr(z)}</td></tr>`).join('') || `<tr><td colspan="4" class="can">${t('この学期の科目はありません')}</td></tr>`}
         </table>
         <dl class="nums trsum"><div><dt>${t('この学期の単位')}</dt><dd>${got}</dd></div><div><dt>${t('この学期の GPA')}</dt><dd>${gpa != null ? gpa.toFixed(2) : '—'}</dd></div></dl>
-        <p class="trprint"><button class="go ghost" id="trPrint">🖨 ${t('成績証明書を印刷')}</button><span class="small">${t('期末のあとに決まった成績だけが載ります。PDF にも保存できます。')}</span></p>
+        ${Object.keys(r.xcr || {}).length + Object.keys(r.xext || {}).length ? `<h2 class="group">${t('ほかの大学の成績の認定')}</h2><table class="tr grades">${Object.entries(r.xcr || {}).map(([id, v]) => { const x = infoOf(p, id); return x ? `<tr class="got"><td class="code">${esc(x.code)}</td><th>${esc(nm(x.sj))}<br><small>${esc(v.school)} · ${esc(v.name)}</small></th><td>${x.sj.credits}</td><td class="gr">T (${esc(v.grade)})</td></tr>` : ''; }).join('')}${Object.values(r.xext || {}).map(v => `<tr class="got"><td class="code">—</td><th>${esc(v.name)}<br><small>${esc(v.school)} · ${t('自由選択')}</small></th><td>${v.cr}</td><td class="gr">T (${esc(v.grade)})</td></tr>`).join('')}</table>` : ''}
+        <p class="small">${t('成績証明書には、期末のあとに決まった成績と、認定（T）の科目が載ります。PDF にも保存できます。')}</p>
       </section>`;
     document.getElementById('trPrint').onclick = printTranscript;
+    document.getElementById('trImp').onclick = () => importPage();
     document.getElementById('trTerm').onchange = e => transcript(e.target.value);
     document.getElementById('trAy').onchange = e => { const a = e.target.value === '' ? null : +e.target.value, x = T.filter(y => y.ay === a); transcript(x.length ? x[x.length - 1].k : undefined); };
     window.scrollTo(0, 0);
@@ -2966,6 +2971,12 @@
     if (!(r.terms[r.term] && r.terms[r.term].length && !r.closed[r.term])) gap(last, today());   // いまも未登録なら、休み中・除籍のできごとも履歴に   // 日付のない古い記録は、休み中・除籍に数えない
     hist.forEach(h => { if (h.k === 'readmit') { ev.push([h.d, t('再入学'), t('単位はすべて残る')]); if (h.d > last) last = h.d; } });
     if (r.deg) Object.entries(r.deg).forEach(([id, d]) => { const dg = degOf(p, id); if (dg && d) ev.push([d, t('学位授与'), nm(dg)]); });
+    if (r.xsign) ev.push([r.xsign.d, t('正直さの約束に署名'), t('成績の読み込み') + ' · ' + r.xsign.name]);
+    Object.entries(r.xcr || {}).forEach(([id, v]) => { const x = infoOf(p, id); if (x) ev.push([v.d, t('単位の認定'), x.code + ' · ' + v.school + (v.file ? ' · 📎 ' + v.file.n : '')]); });
+    Object.values(r.xext || {}).forEach(v => ev.push([v.d, t('単位の認定'), v.name + '（' + t('自由選択') + '）· ' + v.school + (v.file ? ' · 📎 ' + v.file.n : '')]));
+    (r.xlog || []).forEach(x => ev.push([x.d, t(x.k === 'fix' ? '訂正' : '読み込みの取り下げ'), x.what]));   // うっかりの間違いを自分で直した記録（処分ではない）
+    (r.xask || []).forEach(x => ev.push([x.d, t('学校からの確認のお願い'), t('成績の読み込み') + ' · ' + t('{0} までに直す', dLong(shiftDay(x.d, XFIX_DAYS))) + (x.done ? ' · ✓ ' + t('直しました') : '')]));
+    (r.sanc || []).forEach(x => ev.push([x.d, t({ adm: '入学の取り消し', xfer: '編入の認定の取り消し', xcr: '認定単位の取り消し', deg: '学位の取り消し', dis: '退学' }[x.k] || '処分'), x.why || t('学業上の誠実さの規定')]));   // 改ざんなどの処分の記録（r.sanc = [{ d, k, why }]。運営が書く）
     if (g.susp) ev.push([shiftDay(g.susp, -SUSP_DAYS), t('謹慎'), t('学業上の誠実さの規定')]);
     if (g.dis) ev.push([g.dis, t('退学'), t('学業上の誠実さの規定')]);
     ev.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
@@ -3000,6 +3011,7 @@
       <li><b>除籍</b>：4学期続けて科目を登録しないと除籍。学費がないので、未納による除籍はありません。</li>
       <li><b>再入学</b>：いつでも申し込めます。取った単位と成績はすべて残り、試験はありません。その時の科目の版で続けます。</li>
       <li><b>退学</b>：学業上の誠実さの規定の違反が3回で退学。退学から180日（約半年）たてば、新入生としてもう一度出願できます。</li>
+      <li><b>試験と記録の改ざん</b>：入学試験・編入試験での不正は、結果を取り消し、入学後に分かれば入学（編入の学年と認定単位）を取り消し。読み込んだ成績の偽造・書きかえや、記録を手で書きかえることは、読み込んだ単位をすべて取り消して、1回で退学（1年たてば新入生として出願できる）。卒業後に分かれば、学位を取り消します。うっかりの間違い（ちがう証明書を添えたなど）は、自分で気づいたらいつでも「直す」か「取り消す」でなおせ、処分はありません（履歴に「訂正」と残ります）。学校が気づいたときは知らせるので、14日のうちに直せば処分はありません。処分になるのは、わざと偽ったときと、知らせても直さないときだけです。</li>
       <li><b>卒業</b>：学位に必要な単位・コア科目・学期の数がそろうと卒業。学位の単位の1/4は、とわなで取ります（在学要件）。</li></ul>`;
   /* 証明書の印刷（2026-12-06 ひびき「成績証明書をプリントするボタンあればいいな」「卒業もまた同じく。（卒業したら）」）。
      ブラウザの印刷（PDF に保存も）で出す。印刷の時だけ #printdoc を見せる（style.css の @media print）。校章・校名・学生名・学籍番号・発行日・「未認定」の注記。
@@ -3014,6 +3026,93 @@
     setTimeout(() => { try { window.print(); } catch (e) { done(); } }, 60);
   }
   const certWho = (p, r) => `<dl class="pdw"><div><dt>氏名 / Name</dt><dd>${esc(myName() || '—')}</dd></div><div><dt>学籍番号 / Student ID</dt><dd>${esc(r.student ? r.student.id : '—')}</dd></div><div><dt>学科 / Department</dt><dd>${esc(p.dept || '')}${p.deptT ? ' / ' + esc(p.deptT) : ''}</dd></div><div><dt>入学日 / Enrolled</dt><dd>${esc(r.enrolled || (r.student && r.student.date) || '—')}</dd></div></dl>`;
+  /* 成績の読み込み（2026-12-06 ひびき「成績読み込みは必要だろうか」「いま大学生でとわなだいがくもやっている。１ねｎとか２ねんとか成績あるなら、その受講した科目は再受講しないかぎりやる必要はない」「成績タブでメニューを作る。そこで成績読み込みと印刷」
+     「成績の読み込みは不正または事実と異なることをしないことを同意する署名をして、添付をアップできるように」「読み込んだら、その科目の成績と単位を認定する」）：
+     ①はじめに正直さの約束を書き写して名前で署名（r.xsign）→ ②ほかの大学の科目を、同じ中身のとわなの科目に結びつけ、証明書などのファイルを添えて読み込む → その場で認定。
+     r.xcr[科目] = { d, school, name, grade, cr, file:{n,s,t} }。とわなに同じ科目がない時も認定（ひびき「もし、その科目がなくなっても認定」）：r.xext[id] に入れ、自由選択の単位に数える。
+     多くの学生が同じ科目を持ちこむなら「とわなで開くべき科目」の合図（ひびき）。いまは記録が端末だけなので、学校側で数えるにはサーバーでの合計が要る（志願の数と同じ仕組みで）。sjState は T（認定）。成績は証明書と成績のページに（ほかの大学の成績）として出すが、GPA には入れない（アメリカの大学の編入単位と同じ）。
+     添付ファイルはこの端末の IndexedDB（towana-files）にだけ置き、送らない（privacy/ に書いた）。認定した単位は「とわなで取る単位（学位の1/4）」に数えない（ownCr） */
+  const XGR = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'P'];
+  const XOATH = 'ほかの大学の成績を、事実のとおりに正直に読み込みます。成績・科目・証明書の偽造や書きかえはしません。うっかりの間違いは、気づいたらすぐに直します。わざと偽ったとき、または間違いを知らされても14日のうちに直さないときは、読み込んだ単位がすべて取り消され、退学になることに同意します。';
+  const FDB = () => new Promise((ok, ng) => { const q = indexedDB.open('towana-files', 1); q.onupgradeneeded = () => q.result.createObjectStore('f'); q.onsuccess = () => ok(q.result); q.onerror = () => ng(q.error); });
+  const fPut = (k, v) => FDB().then(db => new Promise((ok, ng) => { const tx = db.transaction('f', 'readwrite'); tx.objectStore('f').put(v, k); tx.oncomplete = () => ok(); tx.onerror = () => ng(tx.error); }));
+  const fGet = k => FDB().then(db => new Promise((ok, ng) => { const q = db.transaction('f').objectStore('f').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ng(q.error); }));
+  const fDel = k => FDB().then(db => new Promise(ok => { const tx = db.transaction('f', 'readwrite'); tx.objectStore('f').delete(k); tx.oncomplete = () => ok(); tx.onerror = () => ok(); }));
+  /* うっかりの間違い（2026-12-06 ひびき「例えば間違ってほかの成績証明を添付したらどうする」→ 決まりに「いいね」）：
+     自分で気づいたら、いつでも「直す」（差し替え）か「取り消す」（取り下げ）。処分なし。学籍の履歴に r.xlog = [{ d, k:'fix'|'drop', what }] として残す。
+     学校が気づいたら r.xask = [{ d, id, why }]（運営が書く）で知らせ、14日（XFIX_DAYS）の訂正期間。期間内に直すか取り下げれば処分なし。
+     処分（r.sanc）は、わざと偽ったときと、知らせても直さないときだけ */
+  const XFIX_DAYS = 14;
+  const xItem = (r, id) => (r.xcr || {})[id] || (r.xext || {})[id];
+  const xWhat = (p, id, v) => { const x = infoOf(p, id); return (x ? x.code : v.name) + ' · ' + v.school; };
+  const xAsks = r => (r.xask || []).filter(a => !a.done && xItem(r, a.id));
+  const xLog = (r, k, what) => { (r.xlog = r.xlog || []).push({ d: today(), k, what }); (r.xask || []).forEach(a => { if (!a.done && xItem(r, a.id) === undefined) a.done = today(); }); };
+  function importPage(edit) {
+    view = 'home'; focus(false); setHash('transcript/import');
+    const p = pack(), r = regOf(p), xs = r.xcr || {}, xe = r.xext || {}, ev = edit && xItem(r, edit), asks = xAsks(r);
+    const cand = sjInfo(p).filter(x => x.sj.goals && !notReady(x.sj) && !xs[x.sj.id] && !['C', 'T', 'IP'].includes(sjState(p, x.sj)));
+    const head = `<div class="where"><button class="back" id="impBack">← <span class="ql">${t('成績')}</span></button><b class="tt">${t('成績を読み込む')}</b></div>
+        <p>${t('ほかの大学でとった科目の成績を持ってくると、同じ中身のとわなの科目は受け直さなくてよくなります。読み込んだ科目は、その場で単位と成績を認定します。')}</p>
+        <ul class="strl small"><li>${t('認定した科目は T（認定）と書かれ、ほかの大学の成績もいっしょに載ります。GPA には入りません。')}</li><li>${t('証明書などのファイルを添えます。ファイルはこの端末にだけ置き、送りません。')}</li><li>${t('学位の単位の1/4は、とわなで取ります（認定した単位はふくみません）。')}</li><li>${t('まちがえて読み込んだら（ちがう証明書を添えたなど）、いつでも「直す」か「取り消す」でなおせます。自分で直した間違いは違反になりません。')}</li></ul>`;
+    if (!r.xsign) {
+      app.innerHTML = `<section class="home transcript gr2 trimp">${head}
+        <div class="pledgebox"><p><b>✋ ${t('正直さの約束')}</b></p><p class="ptext">${esc(XOATH)}</p>
+          <label class="fld"><span>${t('上の文を、そのまま書き写してください')}</span><textarea id="xVow" rows="3" autocomplete="off" spellcheck="false"></textarea></label>
+          <p class="small pmatch" id="xMatch" aria-live="polite"></p>
+          <label class="fld"><span>${t('署名（あなたの名前）')}</span><input id="xSig" maxlength="30" autocomplete="name" value="${esc(myName() || '')}"></label>
+          <button class="go big" id="xSign" disabled>${t('同意して署名する')}</button></div>
+        <p class="small"><a href="integrity/" target="_blank" rel="noopener">${t('学業上の誠実さの規定')}</a></p></section>`;
+      const $$ = x => document.getElementById(x); let same = false;
+      const ok = () => { $$('xSign').disabled = !same || !$$('xSig').value.trim(); };
+      copyCheck($$('xVow'), $$('xMatch'), XOATH, v => { same = v; ok(); }); $$('xSig').oninput = ok;
+      $$('xSign').onclick = () => { r.xsign = { d: today(), name: $$('xSig').value.trim() }; save(); importPage(); };
+      $$('impBack').onclick = () => transcript(); window.scrollTo(0, 0); return;
+    }
+    app.innerHTML = `
+      <section class="home transcript gr2 trimp">${head}
+        <p class="small">✓ ${t('{0} に「{1}」の名前で正直さの約束に署名しました。', esc(dLong(r.xsign.d)), esc(r.xsign.name))}</p>
+        ${asks.map(a => { const v = xItem(r, a.id), due = shiftDay(a.d, XFIX_DAYS); return `<div class="xask"><b>${t('学校からの確認のお願い')}</b><p>${t('「{0}」の読み込みに、事実と合わないところがあるかもしれません。', esc(xWhat(p, a.id, v)))}${a.why ? '（' + esc(a.why) + '）' : ''}</p><p>${t('{0} までに「直す」か「取り消す」をしてください。期限までに直せば、処分はありません。', esc(dLong(due)))}</p></div>`; }).join('')}
+        ${Object.keys(xs).length + Object.keys(xe).length ? `<h2 class="group">${t('認定した科目')}</h2><ul class="gcore ximp">${Object.entries(xs).concat(Object.entries(xe)).map(([id, v]) => { const x = infoOf(p, id); return `<li class="got"><div><b>${x ? `<span class="code">${esc(x.code)}</span> ${esc(nm(x.sj))}` : `${esc(v.name)} <span class="small">（${t('自由選択')}）</span>`} · T</b><span class="small">${esc(v.school)} · ${esc(v.name)} · ${esc(v.grade)} · ${t('{0} 単位', v.cr)} · ${esc(dLong(v.d))}</span>${v.file ? `<span class="small">📎 <button class="link" data-xf="${esc(id)}">${esc(v.file.n)}</button>（${t('この端末だけ')}）</span>` : ''}</div><span class="xbtns"><button class="link" data-xed="${esc(id)}">${t('直す')}</button><button class="link" data-xdel="${esc(id)}">${t('取り消す')}</button></span></li>`; }).join('')}</ul>` : ''}
+        <h2 class="group" id="xFormH">${ev ? t('読み込みを直す') : t('科目を読み込む')}</h2>
+        <div class="ximpf">
+          ${ev ? `<p class="small">${t('「{0}」を直します。ちがうファイルを添えていたら、正しいファイルを選んでください（選ばなければ今のファイルのまま）。直したことは学籍の履歴に「訂正」として残ります。', esc(xWhat(p, edit, ev)))}</p>` : `<label class="fld"><span>${t('とわなの科目（同じ中身のもの）')}</span><select id="xSj">${cand.map(x => `<option value="${esc(x.sj.id)}">${esc(x.code)} ${esc(nm(x.sj))}</option>`).join('')}<option value="">${t('とわなに同じ科目がない（自由選択の単位に）')}</option></select></label>`}
+          <label class="fld"><span>${t('大学の名前')}</span><input id="xSc" maxlength="60" autocomplete="organization" value="${ev ? esc(ev.school) : ''}"></label>
+          <label class="fld"><span>${t('その大学での科目の名前')}</span><input id="xNm" maxlength="80" value="${ev ? esc(ev.name) : ''}"></label>
+          <div class="xrow"><label class="fld"><span>${t('成績')}</span><select id="xGr">${XGR.map(g => `<option${ev && ev.grade === g ? ' selected' : ''}>${g}</option>`).join('')}</select></label>
+          <label class="fld"><span>${t('単位')}</span><input id="xCr" type="number" min="1" max="6" value="${ev ? ev.cr : 3}" inputmode="numeric"></label></div>
+          <label class="fld"><span>${ev ? t('正しいファイル（PDF か画像、10MB まで）') : t('証明書などのファイル（PDF か画像、10MB まで）')}</span><input id="xFile" type="file" accept="application/pdf,image/*"></label>
+          <button class="go big" id="xAdd" disabled>${ev ? t('直して保存する') : t('読み込んで認定する')}</button>
+          ${ev ? `<button class="link" id="xCancel">${t('やめる')}</button>` : ''}
+          <p class="small" id="xMsg" aria-live="polite">${t('C- 以上（または P）の科目だけ読み込めます。')}</p></div>
+      </section>`;
+    const $$ = x => document.getElementById(x);
+    $$('impBack').onclick = () => transcript();
+    app.querySelectorAll('[data-xdel]').forEach(b => b.onclick = () => { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = t('本当に取り消す？'); return; } const id = b.dataset.xdel, v = xItem(r, id); if (v) { const w = xWhat(p, id, v); if (r.xcr) delete r.xcr[id]; if (r.xext) delete r.xext[id]; xLog(r, 'drop', w); } save(); fDel('xcr|' + id).finally(() => importPage()); });
+    app.querySelectorAll('[data-xed]').forEach(b => b.onclick = () => { importPage(b.dataset.xed); const h = document.getElementById('xFormH'); if (h) h.scrollIntoView(); });
+    app.querySelectorAll('[data-xf]').forEach(b => b.onclick = () => fGet('xcr|' + b.dataset.xf).then(f => { if (f) window.open(URL.createObjectURL(f), '_blank', 'noopener'); else b.textContent += ' ' + t('（この端末にはありません）'); }).catch(() => {}));
+    if ($$('xAdd')) {
+      const ok = () => { const f = $$('xFile').files[0]; $$('xAdd').disabled = !$$('xSc').value.trim() || !$$('xNm').value.trim() || (!f && !ev) || (f && f.size > 10e6); if (f && f.size > 10e6) $$('xMsg').textContent = t('ファイルが大きすぎます（10MB まで）。'); };
+      $$('xSc').oninput = ok; $$('xNm').oninput = ok; $$('xFile').onchange = ok; $$('xGr').onchange = ok; $$('xCr').oninput = ok; ok();
+      if ($$('xCancel')) $$('xCancel').onclick = () => importPage();
+      if (ev) $$('xAdd').onclick = async () => {
+        const f = $$('xFile').files[0]; $$('xAdd').disabled = true;
+        if (f) { try { await fPut('xcr|' + edit, f); } catch (e) { $$('xMsg').textContent = t('ファイルを保存できませんでした。もう一度ためしてください。'); $$('xAdd').disabled = false; return; } }
+        const nv = { school: $$('xSc').value.trim(), name: $$('xNm').value.trim(), grade: $$('xGr').value, cr: (r.xcr || {})[edit] ? ev.cr : Math.max(1, Math.min(6, +$$('xCr').value || 3)) };
+        const ch = [nv.school !== ev.school && t('大学'), nv.name !== ev.name && t('科目の名前'), nv.grade !== ev.grade && t('成績') + ' ' + ev.grade + '→' + nv.grade, nv.cr !== ev.cr && t('単位'), f && t('ファイル')].filter(Boolean);
+        Object.assign(ev, nv, { fix: today() }, f ? { file: { n: f.name.slice(0, 80), s: f.size, t: f.type } } : {});
+        (r.xask || []).forEach(a => { if (!a.done && a.id === edit) a.done = today(); });
+        if (ch.length) xLog(r, 'fix', xWhat(p, edit, ev) + ' · ' + ch.join('・'));
+        save(); importPage();
+      };
+      else $$('xAdd').onclick = async () => {
+        const sid = $$('xSj').value, id = sid || 'x' + Date.now().toString(36), f = $$('xFile').files[0]; $$('xAdd').disabled = true;
+        try { await fPut('xcr|' + id, f); } catch (e) { $$('xMsg').textContent = t('ファイルを保存できませんでした。もう一度ためしてください。'); $$('xAdd').disabled = false; return; }
+        const box = sid ? (r.xcr = r.xcr || {}) : (r.xext = r.xext || {}); box[id] = { d: today(), school: $$('xSc').value.trim(), name: $$('xNm').value.trim(), grade: $$('xGr').value, cr: Math.max(1, Math.min(6, +$$('xCr').value || 3)), file: { n: f.name.slice(0, 80), s: f.size, t: f.type } };
+        save(); importPage();
+      };
+    }
+    window.scrollTo(0, 0);
+  }
   function printTranscript() {
     const p = pack(), r = regOf(p), e = earned(p);
     const ks = Object.keys(r.terms).sort((a, b) => a - b);
@@ -3026,8 +3125,11 @@
       return `<h2>${esc(name)}</h2><table><tr><th>番号 Code</th><th>科目 Course</th><th>単位 Cr</th><th>成績 Grade</th></tr>${rows.map(([x, gr, c]) => `<tr><td>${esc(x.code)}</td><td>${esc(x.sj.title)}${x.sj.titleT ? `<br><small>${esc(x.sj.titleT)}</small>` : ''}</td><td>${c}</td><td>${esc(gr)}</td></tr>`).join('')}</table>
         <p class="pds">この学期の単位 ${rows.reduce((a, z) => a + z[2], 0)} · GPA ${gpa != null ? gpa.toFixed(2) : '—'}</p>`;
     }).join('');
-    printDoc('成績証明書 <span>Official Transcript</span>', certWho(p, r) + (terms || '<p>まだ確定した成績はありません。/ No final grades yet.</p>')
-      + `<p class="pdt">合計単位 Total credits <b>${e.total}</b>${e.G ? `（編入の認定 ${e.G} をふくむ / incl. ${e.G} transfer）` : ''} · 通算 GPA Cumulative GPA <b>${e.gpa != null ? e.gpa.toFixed(2) : '—'}</b></p>
+    const inTerm = new Set(Object.values(r.terms).flat()), tx = sjInfo(p).filter(x => !inTerm.has(x.sj.id) && (cbeOk(p, x.sj.id) || (r.xcr || {})[x.sj.id]));
+    const xe = Object.values(r.xext || {});
+    const trs = tx.length || xe.length ? `<h2>認定 Credit by transfer / exam</h2><table><tr><th>番号 Code</th><th>科目 Course</th><th>単位 Cr</th><th>成績 Grade</th></tr>${tx.map(x => { const v = (r.xcr || {})[x.sj.id]; return `<tr><td>${esc(x.code)}</td><td>${esc(x.sj.title)}${v ? `<br><small>${esc(v.school)} · ${esc(v.name)}（${esc(v.grade)}）</small>` : ''}</td><td>${x.sj.credits}</td><td>T${v ? ` (${esc(v.grade)})` : ''}</td></tr>`; }).join('')}${xe.map(v => `<tr><td>—</td><td>${esc(v.name)}<br><small>${esc(v.school)} · 自由選択 / Elective</small></td><td>${v.cr}</td><td>T (${esc(v.grade)})</td></tr>`).join('')}</table><p class="pds">T＝認定。かっこの中はほかの大学の成績で、GPA には入りません / T = transfer; the grade in brackets is from the other university and is not in the GPA</p>` : '';
+    printDoc('成績証明書 <span>Official Transcript</span>', certWho(p, r) + ((terms + trs) || '<p>まだ確定した成績はありません。/ No final grades yet.</p>')
+      + `<p class="pdt">合計単位 Total credits <b>${e.total}</b>${e.G ? `（編入の認定 ${e.G} をふくむ / incl. ${e.G} transfer）` : ''}${e.X ? `（ほかの大学の成績の認定 ${e.X} をふくむ / incl. ${e.X} from other universities）` : ''} · 通算 GPA Cumulative GPA <b>${e.gpa != null ? e.gpa.toFixed(2) : '—'}</b></p>
         <p class="small">T＝認定 / transfer credit · 成績は期末試験のあとに確定 / Grades are final only after the final exam.</p>`);
   }
   function printDiploma(id) {
@@ -3056,9 +3158,9 @@
     view = 'home'; focus(false); setHash('grad');
     const p = pack(), r = regOf(p), e = earned(p);
     const one = d => {
-      const got = r.deg && r.deg[d.id], any = d.total - d.req - d.maj - d.gen - (d.min || 0), left = Math.max(0, d.total - e.total, resNeed(d) - (e.total - (e.G || 0)));
+      const got = r.deg && r.deg[d.id], any = d.total - d.req - d.maj - d.gen - (d.min || 0), left = Math.max(0, d.total - e.total, resNeed(d) - ownCr(e));
       const free = Math.max(0, e.total - Math.min(e.req, d.req) - Math.min(e.maj, d.maj) - Math.min(e.gen, d.gen) - Math.min(e.min, d.min || 0));
-      const rows = [[t('専攻必須'), e.req, d.req], [t('専攻選択'), e.maj, d.maj], [t('教養'), e.gen, d.gen]].concat(d.min ? [[t('副専攻'), e.min, d.min]] : [], any > 0 ? [[t('自由選択'), free, any]] : [], [[t('とわなで取る単位'), e.total - (e.G || 0), resNeed(d)]]);
+      const rows = [[t('専攻必須'), e.req, d.req], [t('専攻選択'), e.maj, d.maj], [t('教養'), e.gen, d.gen]].concat(d.min ? [[t('副専攻'), e.min, d.min]] : [], any > 0 ? [[t('自由選択'), free, any]] : [], [[t('とわなで取る単位'), ownCr(e), resNeed(d)]]);
       const row = ([l, h, n]) => `<tr class="${h >= n ? 'got' : ''}"><th>${l}</th><td>${Math.min(h, n)} / ${n}</td><td>${h >= n ? '✓' : t('あと {0}', n - h)}</td></tr>`;
       const core = (d.core || []).map(id => infoOf(p, id)).filter(Boolean);
       const tn = termsNeed(r, d), td = termsDone(r);
@@ -3937,7 +4039,7 @@
       if (k === 'review' && ok) return reviewPage();
       if (k === 'map' && ok) return mapPage(arg);
       if (k === 'register' && ok) return regScreen();
-      if (k === 'transcript' && ok) return transcript();
+      if (k === 'transcript' && ok) return arg === 'import' ? importPage() : transcript();
       if (k === 'grad' && ok) return gradPage();
       if (k === 'status' && ok) return statusPage();
       if (k === 'mypage') return myPage(arg);
@@ -4635,6 +4737,7 @@
       if (window.langSync && window.langSync.state.user) await window.langSync.wipe();
       frozen = true;
       try { Object.keys(localStorage).filter(k => k.startsWith('towana-lang')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* なし */ }
+      try { indexedDB.deleteDatabase('towana-files'); } catch (e) { /* なし */ }   // 成績の読み込みの添付ファイル
       location.replace(BASE);
     });
     twice($('delAcct'), t('本当に消しますか？ もう一度押すと、クラウドの記録とログインのアカウントが消えます。とわなにかの他のページのログインも消えます。'), async () => {
