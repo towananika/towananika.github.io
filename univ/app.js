@@ -4113,6 +4113,7 @@
      中身は日本語だけ（view = 'chart'）。お知らせは NEWS に足す（新しいものを上に） */
   const USITE = { about: ['🏛️', '大学案内', '理念・使命・価値・学年暦'], academics: ['📚', '学部と学科', '5つの学部と学科・科目カタログ'], admissions: ['🎓', '入学', '新入生・編入生・始められる日'], life: ['🌱', '学生生活', '在学生の入口・学びの道具'], news: ['📰', 'お知らせ', '新しいこと'] };
   const NEWS = [
+    ['2026-12-06', '文字と、校名の言語を新しくしました', '文字は Noto と Source の一族にそろえ、本文を大きく、行間を広くしました。校名は1つの言語だけで出し、上の言語の切りかえで日本語・English・한국어・中文を選べます。'],
     ['2026-12-06', '校章が「双葉」になりました', '1つの種（Wonder）から、「なぜ？」と「ありがとう」の2枚の葉が開く形です。正式な書類には、双葉を葉の輪で囲んだ、文字のない円の印を使います。'],
     ['2026-12-06', '大学の土台を、理念・使命・価値の3つにしました', '理念は Wonder（当たり前だと思わない）。そこから「なぜ？」（世界を知る）と「ありがとう」（世界とつながる）が伸びます。'],
     ['2026-12-06', '大学の使命と4つの価値を決めました', '「やさしく、ともに学び、まちがえても戻ってこられる場所で、一人ひとりを良い方向へ導く。」価値は、やさしさ・協力・立ち戻る勇気・よりよくする、の4つです。'],
@@ -4127,9 +4128,20 @@
   ];
   // ウェブの形（2026-12-06 ひびき「大学ページでもっと現実っぽく、ウェブってかんじに。いまはモバイル用にみえる」）：
   // 上に校名とメニューの帯（スマホはメニューが横に流れる）、PC は横いっぱいの帯と段組み、下に紺のリンク集
+  /* 校名は1つの言語だけ（2026-12-06 ひびき「ロゴは１つの言語のみ。言語べつに用意…まずは日本語、英語、東アジア言語。言語設定を追加」）。
+     S.ulang：大学のページの言語（ヘッダーの言語の切りかえと、マイページの設定）。いまは校名だけが変わり、本文は日本語のまま。中国語名は音をあてた仮の名 */
+  const UNAME = { ja: 'とわな大学', en: 'Towana Academy', ko: '토와나대학교', zh: '托瓦納大學' };
+  const ULANGS = [['ja', '日本語'], ['en', 'English'], ['ko', '한국어'], ['zh', '中文']];
+  const ulang = () => UNAME[S.ulang] ? S.ulang : 'ja';
+  const uLangAttr = () => ulang() === 'zh' ? 'zh-Hant' : ulang();
+  const uName = () => UNAME[ulang()];
+  const uLangSel = cls => `<select class="${cls}" aria-label="言語 · Language">${ULANGS.map(([v, n]) => `<option value="${v}" lang="${v === 'zh' ? 'zh-Hant' : v}"${v === ulang() ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
+  function setULang(v) { if (!UNAME[v]) return; S.ulang = v; save(); paintBrand(); if (view === 'chart') { const y = window.scrollY; route(); window.scrollTo(0, y); } }
+  function paintBrand() { const b = document.querySelector('.top .brand'); if (b) b.innerHTML = `<img src="logo.svg" alt=""><span lang="${uLangAttr()}">${esc(uName())}</span>`; paintName(); }
+  document.addEventListener('change', e => { if (e.target && e.target.matches && e.target.matches('.uwlsel, .mylsel')) setULang(e.target.value); });
   const UW_LOGO = `<img class="uwlogo" src="seal.svg" alt="" width="52" height="52">`;   // 紋章の右に大学名（2026-12-06 ひびき）
-  const usNav = cur => { const mine = enrolled(); return `<header class="uwhead"><div class="uwbar"><div class="uw-in"><span>オンラインの大学 · Online university</span><span class="uwutil">${mine ? `<a href="${urlOf('home')}">私の科目</a>` : `<a href="${urlOf('life')}">在学生の方</a>`}<a href="${urlOf('mypage')}">${mine ? 'マイページ' : 'ログイン'}</a><a href="catalog/">科目カタログ</a></span></div></div>
-    <div class="uw-in uwmain"><a class="uwbrand" href="${urlOf('univ')}">${UW_LOGO}<span><b>とわな大学</b><small>TOWANA ACADEMY</small></span></a>
+  const usNav = cur => { const mine = enrolled(); return `<header class="uwhead"><div class="uwbar"><div class="uw-in"><span>オンラインの大学 · Online university</span><span class="uwutil">${mine ? `<a href="${urlOf('home')}">私の科目</a>` : `<a href="${urlOf('life')}">在学生の方</a>`}<a href="${urlOf('mypage')}">${mine ? 'マイページ' : 'ログイン'}</a><a href="catalog/">科目カタログ</a>${uLangSel('uwlsel')}</span></div></div>
+    <div class="uw-in uwmain"><a class="uwbrand" href="${urlOf('univ')}">${UW_LOGO}<span><b lang="${uLangAttr()}" class="ul-${ulang()}">${esc(uName())}</b></span></a>
     <nav class="uwnav" aria-label="大学のページ">${UPG.map(k => `<a href="${urlOf(k)}" class="${cur === k ? 'on' : ''}"${cur === k ? ' aria-current="page"' : ''}>${USITE[k][1]}</a>`).join('')}</nav>
     ${mine ? '' : `<button class="uwapply" data-apply>出願する</button>`}</div></header>`; };
   /* 下のリンク集（2026-12-06 ひびき「フッダー改善して。いまでも結構良い」）：名門大学のフッターの形。
@@ -4549,6 +4561,7 @@
           <div class="chipsrow"><button class="fchip ${S.clang === 'ja' ? '' : 'on'}" data-clang="en">English</button><button class="fchip ${S.clang === 'ja' ? 'on' : ''}" data-clang="ja" lang="ja">日本語</button></div>
           <p class="small">${t('Used for Liberal Arts classes. Language classes stay in the language you study.')}</p></div>` : ''}
         <h2 class="group" id="setH">${t('設定')}</h2>
+        <label class="fld mylang"><span>${t('大学の言語')} · Language</span>${uLangSel('mylsel')}</label>
         <div class="chipsrow setrow">
           <button class="fchip ${quiet() ? 'on' : ''}" data-go="quiet" aria-pressed="${quiet() ? 'true' : 'false'}">🔇 ${t('今日は音なし')}</button>
           <button class="fchip ${S.slow ? 'on' : ''}" data-go="slow" aria-pressed="${S.slow ? 'true' : 'false'}">🐢 ${t('ゆっくり読む')}</button>
@@ -4703,7 +4716,7 @@
   function paintName() {
     const here = document.querySelector('.top .here'), n = pageName(true);
     if (here) here.textContent = n;
-    try { document.title = pageName() + (uiLang() === 'ja' ? ' · とわな大学' : ' · Towana Academy'); } catch (e) { /* なし */ }
+    try { document.title = pageName() + ' · ' + uName(); } catch (e) { /* なし */ }
   }
   function paintHead() {
     paintWho(); umClose(); paintName();
@@ -4712,6 +4725,7 @@
   }
   // 上の校名：ホームへ。課・テストの途中は押しても抜けない（不正防止）
   const brand = document.querySelector('.top .brand');
+  paintBrand();
   if (brand) brand.onclick = e => { e.preventDefault(); if (R) return; if (pack() && PAGE !== 'univ' && !UPG.includes(PAGE)) home(); else chart(); };
   // ホーム画面に追加（PWA）：sw.js がこのサイトのファイルだけを端末に置き、電波がない時も開ける。テストの自動操作中は入れない
   let installEvt = null;
