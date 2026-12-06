@@ -4210,7 +4210,7 @@
         </div>
         <h2 class="group">校章と色</h2>
         <div class="ucrest">${LOGO}${SEAL}<ul class="ucolors"><li><i style="background:#215187"></i>外洋の海 · ありがとう（Nexus）の葉</li><li><i style="background:#8EB4FF"></i>晴れた空 · なぜ？（Lux）の葉</li></ul></div>
-        <p class="small">校章は「双葉」。下の丸い種が理念の Wonder（当たり前だと思わない）で、そこから「なぜ？」と「ありがとう」の2枚の葉が開きます。芽は、学びが始まったばかりで、だれでも伸びることのしるしです。合格通知や学位記などの正式な書類には、葉の輪とラテン語の名前（UNIVERSITAS TOWANA）、モットー、創立年（MMXXVI＝2026）を入れた円の印を使います。色は本物の海と空からとりました（海の色の国際的な物さし Forel-Ule の FU2 と、晴れた日の空）。</p>
+        <p class="small">校章は「双葉」。下の丸い種が理念の Wonder（当たり前だと思わない）で、そこから「なぜ？」と「ありがとう」の2枚の葉が開きます。芽は、学びが始まったばかりで、だれでも伸びることのしるしです。合格通知や学位記などの正式な書類には、葉の輪とラテン語の名前（UNIVERSITAS TOWANA）、モットーを入れた円の印を使います。色は本物の海と空からとりました（海の色の国際的な物さし Forel-Ule の FU2 と、晴れた日の空）。</p>
         <h2 class="group" id="cal">学年暦</h2>
         <table class="tr ucal"><tr><th>学期</th><th>期間</th></tr>${yr.map(q => `<tr${q.s <= today() && today() <= q.e ? ' class="now"' : ''}><td>${esc(q.n)}学期</td><td>${esc(dShort(q.s))} 〜 ${esc(dShort(q.e))}</td></tr>`).join('')}</table>
         <p class="small">年4回（クォーター制）。学期のあいだは休みです。申請した日の学期から、次の学期の終わりまでが1つの学期になります。</p>`;
