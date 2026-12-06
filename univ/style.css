@@ -2113,7 +2113,7 @@ body.uweb .uwside a.on { color: var(--uw-acc) !important; font-weight: 700; box-
 .uwfoot .uwfcta p { margin: 0; } .uwfoot .uwfcta b { display: block; font-size: 22px; color: var(--uw-ink, var(--ink)); letter-spacing: .04em; } .uwfoot .uwfcta span { font-size: 14.5px; }
 .uwfoot .uwfcta > div { display: flex; align-items: center; gap: 18px; flex: none; }
 .uwfoot .uwfcta .uwbtn { color: #fff !important; padding: 12px 28px; display: inline-flex; } .uwfoot .uwfcta .uwmore { display: inline; padding: 0; color: var(--uw-acc, var(--sea)) !important; }
-.uwfoot .uwfcols { grid-template-columns: 1.5fr repeat(4, 1fr); }
+.uwfoot .uwfcols { grid-template-columns: repeat(4, 1fr); }
 .uwfoot .uwfbrand .uwlogo { width: 64px; height: 64px; }
 .uwfoot .uwfbrand .uwmotto { margin-top: 6px; }
 .uwfoot .uwcopy { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
