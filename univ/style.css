@@ -378,6 +378,7 @@ table.tr th { text-align: left; font-weight: 600; padding: 8px; }
 table.tr td { padding: 8px; color: var(--muted); white-space: nowrap; }
 table.tr tr + tr th, table.tr tr + tr td { border-top: 1px solid var(--line); }
 table.tr tr.got th { color: var(--ok); }
+table.uorg td { white-space: normal; vertical-align: top; color: var(--ink, inherit); } table.uorg td:first-child { min-width: 7.5em; } table.uorg td:nth-child(2) { white-space: nowrap; } table.uorg small { color: var(--muted); font-size: 12px; }   /* 大学の組織（2026-12-07） */
 table.tr .gr { font-weight: 800; color: var(--lamp); }
 .pass { margin: 6px 0 0; font-weight: 700; color: var(--ng); }
 .pass.ok { color: var(--ok); }

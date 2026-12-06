@@ -4562,7 +4562,7 @@
   // 大学のサイト（2026-12-06 ひびき「大学ページは本当に大学ページのように」→ 5つの別ページ）：トップ /univ/ と、大学案内・学部と学科・入学・学生生活・お知らせ
   const UPG = ['about', 'academics', 'admissions', 'students', 'news'];   // 学生生活 → 在学生の方へ（2026-12-06 ひびき「おすすめで」「ここに結構多くをいれたらいいかも」。URL は /univ/students/、古い /univ/life/ は転送）
   // 大学案内の下位ページ（2026-12-06 ひびき「理念とか使命とか別ページとして独立」）：/univ/about/<id>/（window.TW_PAGE = 'about/<id>'）
-  const ABOUT_SUB = [['philosophy', '理念', 'Wonder（気づき）― なぜ？とありがとう'], ['mission', '使命', 'この大学がすることと、学び方'], ['values', '価値', '大切にする4つのこと'], ['promises', '3つの約束', '授業・成績・誠実さ'], ['identity', '校章と色', '双葉の校章と、海と空の色']];   // 学年暦は 在学生の方へ に移した（2026-12-06）
+  const ABOUT_SUB = [['philosophy', '理念', 'Wonder（気づき）― なぜ？とありがとう'], ['mission', '使命', 'この大学がすることと、学び方'], ['values', '価値', '大切にする4つのこと'], ['promises', '3つの約束', '授業・成績・誠実さ'], ['identity', '校章と色', '双葉の校章と、海と空の色'], ['organization', '大学の組織', '9つの大学と、学部・学科']];   // 大学の組織（2026-12-07 ひびき「これは大学ページでもあった方がいい」）   // 学年暦は 在学生の方へ に移した（2026-12-06）
   /* 大学のサイトの基本の形（2026-12-06 ひびき「学部と学科も大学案内みたいに下位ページをつかい、それを基本サイト構成とする」）：
      上のメニューのページ＝目次、中身は1つずつ別のページ（/univ/<ページ>/<id>/）。左の案内はその下位ページへのリンク。
      例外：入学は1ページ（新入生と編入生をまとめる、2026-12-06 ひびき）、お知らせは一覧。下位ページを足す時はフォルダ（index.html）も作る */
@@ -5160,6 +5160,21 @@
         </div>`,
         identity: `        <div class="ucrest">${SEAL}<ul class="ucolors"><li><i style="background:#215187"></i>外洋の海 · ありがとう（Nexus）の葉</li><li><i style="background:#8EB4FF"></i>晴れた空 · なぜ？（Lux）の葉</li></ul></div>
         <p class="small">校章は、二重の輪と点の輪の中に、月桂樹の葉の輪と「双葉」をおいた円の印です。まん中の双葉は、下の丸い種が理念の Wonder（当たり前だと思わない）で、そこから「なぜ？」と「ありがとう」の2枚の葉が開きます。芽は、学びが始まったばかりで、だれでも伸びることのしるしです。サイト・学習ページ・書類のどこでも、この校章を使います（ブラウザのタブの小さな絵だけは、小さすぎるので双葉だけ）。文字は入れず、形だけで「とわな」とわかるようにしています。色は本物の海と空からとりました（海の色の国際的な物さし Forel-Ule の FU2 と、晴れた日の空）。</p>`,
+        organization: (() => {   // 大学の組織（2026-12-07 ひびき「9つの大学…学問の学びと職業の学びは公式的なグループではなくて、ただ見やすくするだけ」）。中身は CLG・KEI から
+          const row = c => c[3].map(kk => { const K = KEI.find(x => x[0] === kk); if (!K) return ''; const ds = K[2].filter(f => FLD[f] && !NOT_DEPT.includes(f)).map(f => esc(dn(f))).join('・');
+            return `<tr><td><b>${esc(c[1])}</b><br><small>${esc(c[2])}</small></td><td><a href="${urlOf('academics/' + kk)}">${esc(K[1])}</a></td><td>${ds}</td></tr>`; }).join('');
+          const tb = g => `<table class="tr uorg"><tr><th>大学</th><th>学部</th><th>学科</th></tr>${CLG.filter(c => c[4] === g).map(row).join('')}</table>`;
+          return `        <p>とわな大学（Towana University）の中には <b>${CLG.length}つの大学</b>（College・School）があり、それぞれの大学に学部、学部の中に学科があります。</p>
+        <p class="umission">とわな大学 › 大学 › 学部 › 学科</p>
+        <p>学部は学位を決める土台、学科はそこから選ぶ専攻です。入学したら、だれでも自由専攻で、どの大学の科目もとれます。</p>
+        <p class="small">下の「学問の学び」と「職業の学び」は、正式な段ではありません。大学を見やすく2つに分けて並べているだけです。</p>
+        <h2 class="group">学問の学び <span class="small">Arts &amp; Sciences</span></h2>
+        <p class="small">知ること・考えることそのものを学ぶ大学。大学院では PhD へ。</p>
+        ${tb('as')}
+        <h2 class="group">職業の学び <span class="small">Professional Schools</span></h2>
+        <p class="small">学んだことを仕事に使う大学。大学院では MBA・JD・EdD・MFA など職業ごとの学位へ。</p>
+        ${tb('pro')}
+        <p><a class="go ghost" href="${urlOf('academics')}">学部と学科をくわしく見る →</a></p>`; })(),
         calendar: `        <table class="tr ucal"><tr><th>学期</th><th>期間</th></tr>${yr.map(q => `<tr${q.s <= today() && today() <= q.e ? ' class="now"' : ''}><td>${esc(q.n)}学期</td><td>${esc(dShort(q.s))} 〜 ${esc(dShort(q.e))}</td></tr>`).join('')}</table>
         <p class="small">年4回（クォーター制）。学期のあいだは休みです。申請した日の学期から、次の学期の終わりまでが1つの学期になります。</p>`
       };
