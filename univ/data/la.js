@@ -16,7 +16,7 @@
     missionT: 'Help as many learners as possible reach strong results, efficiently: learn widely about the mind, society, nature and history, think with evidence, and explain it in your own words.' },
   degrees: [
     { id: 'aa', title: '準学士（教養）', titleT: 'Associate of Arts in Liberal Arts', after: 4, total: 60, req: 30, maj: 6, gen: 15, core: ['hum100', 'la101', 'la105'] },
-    { id: 'ba', title: '学士（教養）', titleT: 'Bachelor of Arts in Liberal Arts', after: 8, total: 120, req: 54, maj: 12, gen: 30, core: ['hum100', 'la101', 'la105', 'la301', 'la401'] }
+    { id: 'ba', title: '学士（教養）', titleT: 'Bachelor of Arts in Liberal Arts', after: 8, total: 120, req: 54, maj: 12, gen: 30, core: ['hum100', 'la101', 'la105'] }   // 研究ゼミ・卒業プロジェクトは選択（2026-12-06 ひびき「4年生の学際研究と卒業研究はやらなくてもいい」）
   ],
   levels: [
     { id: 'S1', title: '1年 秋学期', titleT: 'Freshman · Fall', cefr: 'B1', subjects: [
@@ -379,23 +379,23 @@
       { id: 'hum220', code: 'HUM 220', title: '発達心理学', titleT: 'Developmental Psychology', desc: '人の一生と発達。', descT: 'Human development across life.', credits: 3, cat: 'maj', soon: true, units: [] }
     ] },
     { id: 'S5', title: '3年 秋学期', titleT: 'Junior · Fall', cefr: 'C1', subjects: [
-      { id: 'la301', code: 'LA 301', title: '研究ゼミ I', titleT: 'Research Seminar I', desc: '問いを立てる。', descT: 'Asking good questions.', credits: 3, cat: 'req', core: true, soon: true, units: [] },
-      { id: 'rm301', code: 'LA 302', title: '研究方法論', titleT: 'Research Methods', credits: 3, cat: 'req', soon: true, units: [] },
+      { id: 'la301', code: 'LA 301', title: '研究ゼミ I', titleT: 'Research Seminar I', desc: '問いを立てる。', descT: 'Asking good questions.', credits: 3, cat: 'gen', soon: true, units: [] },
+      { id: 'rm301', code: 'LA 302', title: '研究方法論', titleT: 'Research Methods', credits: 3, cat: 'gen', soon: true, units: [] },
       { id: 'beh301', code: 'ECO 301', title: '行動経済学', titleT: 'Behavioral Economics', credits: 3, cat: 'maj', soon: true, units: [] },
       { id: 'his301', code: 'HIS 301', title: '東アジア史', titleT: 'East Asian History', desc: '東アジアと世界。', descT: 'East Asia and the world.', credits: 3, cat: 'maj', soon: true, units: [] }
     ] },
     { id: 'S6', title: '3年 春学期', titleT: 'Junior · Spring', cefr: 'C1', subjects: [
-      { id: 'jp350', code: 'LA 350', title: 'ジュニア論文', titleT: 'Junior Paper', credits: 3, cat: 'req', soon: true, units: [] },
+      { id: 'jp350', code: 'LA 350', title: 'ジュニア論文', titleT: 'Junior Paper', credits: 3, cat: 'gen', soon: true, units: [] },
       { id: 'dec350', code: 'PSY 350', title: '意思決定論', titleT: 'Judgment and Decision Making', credits: 3, cat: 'maj', soon: true, units: [] },
       { id: 'phi350', code: 'PHI 350', title: '心の哲学', titleT: 'Philosophy of Mind', credits: 3, cat: 'maj', soon: true, units: [] },
       { id: 'hum350', code: 'HUM 350', title: '人間学ゼミ', titleT: 'Seminar in Human Studies', desc: '生きる意味と死。', descT: 'Meaning and mortality.', credits: 3, cat: 'maj', soon: true, units: [] }
     ] },
     { id: 'S7', title: '4年 秋学期', titleT: 'Senior · Fall', cefr: 'C1', subjects: [
-      { id: 'cap401', code: 'LA 410', title: '学際研究', titleT: 'Interdisciplinary Studies', desc: '分野をつなぐ。', descT: 'Connecting the fields.', credits: 3, cat: 'req', soon: true, units: [] },
+      { id: 'cap401', code: 'LA 410', title: '学際研究', titleT: 'Interdisciplinary Studies', desc: '分野をつなぐ。', descT: 'Connecting the fields.', credits: 3, cat: 'gen', soon: true, units: [] },
       { id: 'ai401', code: 'LA 420', title: '人工知能と社会', titleT: 'Artificial Intelligence and Society', credits: 3, cat: 'maj', soon: true, units: [] }
     ] },
     { id: 'S8', title: '4年 春学期', titleT: 'Senior · Spring', cefr: 'C1', subjects: [
-      { id: 'la401', code: 'LA 490', title: '卒業研究', titleT: 'Senior Thesis', credits: 6, cat: 'req', core: true, soon: true, units: [] }
+      { id: 'la401', code: 'LA 490', title: '卒業プロジェクト', titleT: 'Senior Project', credits: 6, cat: 'gen', soon: true, units: [] }
     ] }
   ]
 };
