@@ -2426,3 +2426,29 @@ body.uweb .uwcards .uwfac:hover b { text-decoration: underline; }
   body.uweb .uwcards .uwfac { background: #1C2433; box-shadow: none; }
 }
 body.uweb .uwnum + .uwsec.alt { padding-top: 64px; }
+
+/* お知らせのボード：日付・区分・見出しの行（表の行なので線あり） */
+.unews.board li { padding: 0; border-bottom: 1px solid var(--uw-line, var(--line)); }
+.unews.board li > a, .unews.board summary { display: grid; grid-template-columns: 6.2em 4.6em 1fr; align-items: baseline; gap: 12px; padding: 14px 4px; color: inherit; text-decoration: none; cursor: pointer; list-style: none; }
+.unews.board summary::-webkit-details-marker { display: none; }
+.unews.board summary::after { content: '＋'; color: var(--uw-mut, var(--muted)); grid-column: 4; }
+.unews.board details[open] summary::after { content: '－'; }
+.unews.board li > a:hover b, .unews.board summary:hover b { color: var(--uw-acc, #215187); text-decoration: underline; }
+.unews.board time { display: inline; font-size: 14px; }
+.unews.board b { font-size: 16px; font-weight: 600; line-height: 1.6; }
+.unews.board .ntag { justify-self: start; font-size: 12.5px; font-weight: 700; padding: 1px 9px; border-radius: 99px; background: #E8EDF5; color: #215187; white-space: nowrap; }
+.unews.board .ntag.t-adm { background: #215187; color: #fff; }
+.unews.board .ntag.t-uni { background: var(--uw-tint, #F0EEE8); color: var(--uw-ink, #1F2937); }
+.unews.board details p { margin: 0 4px 16px calc(6.2em + 4.6em + 24px); font-size: 15.5px; line-height: 1.85; color: var(--uw-mut, var(--muted)); }
+@media (max-width: 860px) {
+  .unews.board li > a, .unews.board summary { grid-template-columns: auto 1fr auto; row-gap: 4px; }
+  .unews.board b { grid-column: 1 / -1; }
+  .unews.board summary::after { grid-column: 3; grid-row: 1; }
+  .unews.board details p { margin-left: 4px; }
+}
+@media (prefers-color-scheme: dark) {
+  .unews.board .ntag { background: #1E2A3D; color: #8EB4FF; }
+  .unews.board .ntag.t-adm { background: #8EB4FF; color: #121821; }
+  .unews.board .ntag.t-uni { background: #1C2433; color: inherit; }
+}
+.unews.board details { scroll-margin-top: 140px; }
