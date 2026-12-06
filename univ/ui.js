@@ -626,3 +626,5 @@ Object.assign(window.LANG_UI.en, { '2回目で正解（½）': 'Right on try 2 (
 Object.assign(window.LANG_UI.en, { 'ミニテスト': 'Mini-test', '授業': 'Class', '認定テスト': 'Level test', 'の結果': ' · Result', '修了日を決める': 'Set a finish date', '{0} 修了': 'Finish by {0}', 'あと {0} 週': '{0} weeks left', '今週 あと {0} 講': '{0} more this week', '今週の分はおわり': 'This week done', '全部おわり': 'All done', '今週 第{0}講まで': 'this week: to L{0}', '今週 ✓': 'this week ✓', '決める': 'Set', 'なしにする': 'Remove' });
 Object.assign(window.LANG_UI.en, { '冬学期': 'Winter term', '春学期': 'Spring term', '夏学期': 'Summer term', '秋学期': 'Fall term' });
 Object.assign(window.LANG_UI.en, { '知識マップ': 'Knowledge map', 'わたし': 'Me', '{0} 科目 · {1} 講': '{0} courses · {1} lectures', '{0} 講に出てくる': 'in {0} lectures', '授業を開く': 'Open the class', '授業に合格すると、ここに知識が広がります。': 'Pass a class and your knowledge grows here.' });
+// 季節の学期（2026-12-06）
+Object.assign(window.LANG_UI.en, { '冬': 'Winter', '春': 'Spring', '夏': 'Summer', '秋': 'Fall', '{0}〜{1}学期': '{0}–{1} term', '第{0}週 / {1}': 'Week {0} / {1}', '学期：{0} → {1}（{2}週）': 'Term: {0} → {1} ({2} weeks)' });
