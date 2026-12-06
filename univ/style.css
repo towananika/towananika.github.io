@@ -1676,3 +1676,33 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .result.lean .lamps.big { margin: 6px 0 22px; }
 .result.lean .hnote { margin-top: 16px; }
 .aprep .apform[hidden] { display: none; }
+/* ページの名前を見えやすく（2026-12-06 ひびき「そのページの名前を見えやすいところに」）：上の帯は校名のとなりに太字で、授業・テストの画面は上に1行 */
+.top .here { display: block; margin-right: auto; font-size: 16px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.top .here::before { content: ""; display: inline-block; width: 1px; height: 16px; margin: 0 12px 0 2px; background: var(--line); vertical-align: -2px; opacity: 1; }
+.top .brand { margin-right: 0; flex: none; }
+.pgname { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+.pgname b { color: var(--ink); font-size: 15px; }
+.result.lean .pgname { margin-bottom: 0; }
+/* 修了日と今週の分（2026-12-06）：全体の棒と、科目ごとの棒に、今週の分を黄色で重ねる */
+.gline { margin: 4px 0 18px; }
+.gline .gset { all: unset; cursor: pointer; display: block; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 12px; color: var(--sea); font-weight: 700; font-size: 15px; text-align: center; }
+.gline .gset:focus-visible { outline: 2px solid var(--sea); }
+.gline.on { padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.gline .gtop { margin: 0 0 10px; display: flex; align-items: baseline; gap: 10px; }
+.gline .gtop b { font-size: 17px; }
+.gline .gtop span { color: var(--muted); font-size: 14px; }
+.gline .gtop .link { margin-left: auto; font-size: 14px; }
+.gbar { display: flex; height: 12px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.gbar i { display: block; height: 100%; background: var(--ok); }
+.gbar i.wk, .srow .cbar i.wk { background: var(--lamp); }
+.srow .cbar { display: flex; }
+.gline .gnow { margin: 8px 0 0; font-size: 18px; font-weight: 800; }
+.gline.edit { padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.gline.edit input[type=date] { font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; }
+.gline.edit .row { display: flex; gap: 8px; }
+.srow .wkt { color: #8a5a00; font-weight: 700; }
+.srow .wkt.ok { color: var(--ok); }
+@media (prefers-color-scheme: dark) { .srow .wkt { color: var(--lamp); } }
+.gbar i, .srow .cbar i { border-radius: 0; }
+.gbar i.wk, .srow .cbar i.wk { background: repeating-linear-gradient(135deg, var(--lamp) 0 5px, color-mix(in srgb, var(--lamp) 45%, transparent) 5px 10px); }
+.srow .wkt { font-family: var(--sans, inherit); }

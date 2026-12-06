@@ -1728,10 +1728,10 @@
   const focus = on => { document.body.classList.toggle('focus', on); queueMicrotask(paintTabs); };
   /* 下のタブ（2026-12-03 ひびき「モバイルでも見やすく」：Duolingo・Coursera・Khan Academy・Canvas のように、よく使う4つのページを親指の届く下に）。
      入学したあとの4ページと科目のページだけ。課・テスト・入学の画面（body.focus）では出さない。PC では上にならぶ */
-  const TABS = [['home', ['今日', 'Today'], '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'],
-    ['register', ['授業', 'Classes'], '<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13v-4"/>'],
-    ['transcript', ['成績', 'Grades'], '<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6M9 8h3"/>'],
-    ['mypage', ['わたし', 'Me'], '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>']];
+  const TABS = [['home', ['学習', 'Study'], '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'],
+    ['register', ['受講申請', 'Pick courses'], '<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13v-4"/>'],
+    ['transcript', ['成績表', 'Transcript'], '<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6M9 8h3"/>'],
+    ['mypage', ['マイページ', 'My page'], '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>']];
   function paintTabs() {
     paintName();
     const nav = document.getElementById('tabs'); if (!nav) return;
@@ -2014,6 +2014,7 @@
     const u = R.passage;
     app.innerHTML = `
       <section class="play reading">
+        ${whereBar(null, R.unit)}
         <div class="bar"><button class="quit" id="quit">✕ <span class="ql">${t('やめる')}</span></button><b class="rt">${esc(jaU(u.id) ? u.title : nm(u))}</b>${canSpeakNow() && !jaU(u.id) ? `<button class="say" id="sayAll" aria-label="${t('読み上げ')}">🔊</button>` : '<span></span>'}</div>
         <p class="qlabel">${u.noGloss ? t('まず読む。') : t('まず読む。線のある語をタップすると英語の説明が出ます')}</p>
         <article class="psg-text">${passageHtml(u, true)}</article>
@@ -2024,7 +2025,7 @@
     bindGloss(u, document.getElementById('gloss'));
     document.getElementById('quit').onclick = home;
     const sa = document.getElementById('sayAll'); if (sa) sa.onclick = () => speak(u.text);
-    document.getElementById('toQ').onclick = () => { R.readDone = true; showQ(); };
+    document.getElementById('toQ').onclick = () => { R.readDone = true; paintName(); showQ(); };
     window.scrollTo(0, 0);
   }
   // 紹介カード：絵・語・音・英語の説明・例文。日本語はボタンを押した時だけ
@@ -2112,6 +2113,7 @@
       : `${esc(q.prompt)}${sayHere ? ` <button class="say" data-say aria-label="${t('読み上げ')}">🔊</button>` : ''}`;
     app.innerHTML = `
       <section class="play ${q.boss && SHOW_LV ? 'is-boss' : ''} ${q.psgU ? 'fit' : ''} ${R.mode === 'place' ? 'simple' : ''} ${isClosed(R) ? 'closed' : ''}">
+        ${whereBar(null, R.mode === 'unit' ? R.unit : null)}
         <div class="bar">
           <button class="quit" id="quit">✕ <span class="ql">${t('やめる')}</span></button>
           <div class="lamps" aria-label="${t('{0} / {1} 問目', R.i + 1, R.qs.length)}">${lamps}</div>
@@ -2475,7 +2477,7 @@
     // ミニテスト（授業・復習）の結果は、点数・合格・ランプ・次へのボタンだけ（2026-12-06 ひびき「ミニテストの結果画面をもっとシンプルに」）
     const lean = mode === 'unit' || mode === 'review';
     app.innerHTML = `
-      <section class="result ${lean ? 'lean' : ''}">${iact ? integNote(p0, iact) : ''}
+      <section class="result ${lean ? 'lean' : ''}">${lean ? whereBar(mode, mode === 'unit' ? unit : null, uiLang() === 'ja' ? 'の結果' : ' · Result') : ''}${iact ? integNote(p0, iact) : ''}
         ${isUni(p0) && !iact && !lean ? buddy(...resLine) : ''}
         ${closed ? termEndHtml(p0, closed) : ''}
         ${graduated ? `<p class="levelup">${t('🎓 {0} 修了！ もう「{1}」レベルです', esc(graduated.cefr), esc(nm(graduated, 'life')))}</p>` : ''}
@@ -3176,15 +3178,29 @@
        今日の復習は別のページ（#review）、今週・目標は成績のタブ */
     const incIds = Object.keys(r.inc || {}).filter(id => r.inc[id] < r.term && !subjectDone(p, infoOf(p, id).sj));
     const audIds = reg ? ((r.audit || {})[r.term] || []).filter(id => !cur.includes(id)) : [];
+    /* 修了日と今週の分（2026-12-06 ひびき「学習完了日付を設定して、今週までやるべきところをおしえてくれれば」「説明が多いとだめ」「グラフでシンプルに」）：
+       終わらせる日（r.goal.due）を決めると、科目ごとに「今週の日曜までに第N講まで」を出す。週のはじめ（月曜）までの合格数から、残りを残りの週で等分。
+       グラフは進み具合の棒に、今週の分を色を変えて重ねるだけ。言葉は日付と「今週 あと N 講」だけ */
+    const gl = reg && r.goal && r.goal.due ? r.goal : null, gIds = gl ? goalIds(p, gl) : [];
+    const mon = shiftDay(today(), -((new Date().getDay() + 6) % 7)), wLeft = gl ? Math.max(1, Math.ceil((dayDiff(mon, gl.due) + 1) / 7)) : 0;
+    const wkT = (id, us) => {   // その科目の、今週の日曜までの目標（合格した講の数）
+      if (!gl || !gIds.includes(id)) return null;
+      const po = S.passOn || {}, before = us.filter(u => passed(p.id, u) && (po[p.id + '|' + u.id] || '') < mon).length;
+      return gl.due < mon ? us.length : Math.min(us.length, before + Math.ceil((us.length - before) / wLeft));
+    };
+    let gTot = 0, gGot = 0, gTgt = 0;
     const shelf = cur.concat(incIds.filter(id => !cur.includes(id)), audIds).map(id => {
       const x = infoOf(p, id), us = x.sj.units || [], got = us.filter(u => passed(p.id, u)).length, ni = us.findIndex(u => !passed(p.id, u) && unitOpen(u)), nx = us[ni];
+      const tg = wkT(id, us); if (tg != null) { gTot += us.length; gGot += got; gTgt += Math.max(got, tg); }
+      const pc0 = n => us.length ? Math.round(n / us.length * 100) : 0;
       const fin = needFinal(p, x.sj), done = subjectDone(p, x.sj), tag = incIds.includes(id) ? 'I' : audIds.includes(id) ? t('単位外') : '';
       // 1科目1行（2026-12-06 ひびき「科目がひと目で見えない」）：番号・名前・進み具合、右に「次の講」のボタン
       const btn = done ? `<span class="sdone">✓ ${t('修了')}</span>`
         : fin ? `<button class="sgo fin" data-fin="${esc(id)}">${t('期末')}</button>`
         : nx ? `<button class="sgo" data-tu="${esc(nx.id)}" title="${esc(nm(nx))}">▶ ${t('第{0}講', ni + 1)}</button>` : '';
-      return `<li class="srow ${done ? 'done' : ''}"><button class="shead" data-crs="${esc(id)}"><span class="code">${esc(x.code)}${tag ? ` · ${esc(tag)}` : ''} · ${got}/${us.length}</span><b>${esc(nm(x.sj))}</b>
-        <span class="cbar"><i style="width:${us.length ? Math.round(got / us.length * 100) : 0}%"></i></span></button>${btn}</li>`;
+      const wk = tg == null || done ? '' : tg > got ? ` · <span class="wkt">${t('今週 第{0}講まで', tg)}</span>` : ` · <span class="wkt ok">${t('今週 ✓')}</span>`;
+      return `<li class="srow ${done ? 'done' : ''}"><button class="shead" data-crs="${esc(id)}"><span class="code">${esc(x.code)}${tag ? ` · ${esc(tag)}` : ''} · ${got}/${us.length}${wk}</span><b>${esc(nm(x.sj))}</b>
+        <span class="cbar"><i style="width:${pc0(got)}%"></i>${tg != null && tg > got ? `<i class="wk" style="width:${pc0(tg - got)}%"></i>` : ''}</span></button>${btn}</li>`;
     }).join('');
     const must = needReg ? ['reg', t('受講申請'), t('この学期の科目を選ぶ')] : canX ? ['xfer', t('編入学テスト'), t('3年へ進むテスト')] : null;
     app.innerHTML = `
@@ -3193,6 +3209,7 @@
         ${S.liveNote ? `<div class="inote soft"><p>${t('前のテストは、終わる前にページが閉じられたので、1回受けたと数えました（答えていない問いはまちがい）。')}</p></div>` : ''}
         ${suspended(p) ? `<div class="inote"><p><b>${t('謹慎中')}</b></p></div>` : ''}
         ${must ? `<button class="nextc" id="go"><span class="k">${t('次にやること')}</span><span class="nt">▶ ${esc(must[1])}</span><span class="small">${esc(must[2])}</span></button>` : ''}
+        ${reg && shelf ? goalLine(gl, gTot, gGot, gTgt, wLeft) : ''}
         ${shelf ? `<h2 class="group">${t('今学期の科目')}</h2><ul class="shelf">${shelf}</ul>` : ''}
         ${ph === 'xfer' || ph === 'ext' ? uniHome(p, unitCard, null) : ''}
         <p class="foot"><button class="link" id="toReg2">${t('受講申請を見直す')}</button></p>
@@ -3205,6 +3222,7 @@
     if ($('go')) $('go').onclick = () => run(must ? must[0] : act[0]);
     app.querySelectorAll('[data-fin]').forEach(b => b.onclick = () => prepScreen(b.dataset.fin));
     if ($('toReg2')) $('toReg2').onclick = regScreen;
+    bindGoalLine(p);
     if ($('rndGo')) $('rndGo').onclick = randomScreen;
     bindTrv(p);
     app.querySelectorAll('[data-gsyl]').forEach(b => b.onclick = () => syllabus(b.dataset.gsyl));
@@ -4011,6 +4029,32 @@
      予定の線（はじめ → 締切にゴール）・実績の線・このペースの予想の線を1つのグラフに出し、「締切に間に合いそうか」を1行で言う。
      根拠：具体的な目標と締切（Locke & Latham 2002）、進み具合を見て記録すると目標に届きやすい（Harkin ほか 2016、138の研究のメタ分析）。
      数えるのは合格した講（S.passOn の日付）。期末試験は数えない。r.goal = { sc: 'all' | 科目id, from, due } */
+  // 学習ページの「修了日」：決めていない時は1行のボタン、決めた時は日付・全体の棒（今週の分は別の色）・「今週 あと N 講」
+  function goalLine(g, tot, got, tgt, wl) {
+    if (!g || !tot) return `<div class="gline" id="gline"><button class="gset" id="gOpen">🎯 ${t('修了日を決める')}</button></div>`;
+    const pc = n => Math.round(n / tot * 100), left = Math.max(0, tgt - got), over = g.due < today();
+    return `<div class="gline on" id="gline"><p class="gtop"><b>🎯 ${t('{0} 修了', esc(dShort(g.due)))}</b> <span>${over ? '' : t('あと {0} 週', wl)}</span> <button class="link" id="gOpen">${t('変える')}</button></p>
+      <span class="gbar" role="img" aria-label="${esc(t('{0} / {1} 講', got, tot))}"><i style="width:${pc(got)}%"></i>${left ? `<i class="wk" style="width:${pc(left)}%"></i>` : ''}</span>
+      <p class="gnow">${got >= tot ? '✓ ' + t('全部おわり') : left ? t('今週 あと {0} 講', left) : '✓ ' + t('今週の分はおわり')}</p></div>`;
+  }
+  function bindGoalLine(p) {
+    const o = document.getElementById('gOpen'); if (!o) return;
+    o.onclick = () => {
+      const r = regOf(p), dates = (r.dates || {})[r.term], cur0 = r.goal && r.goal.due;
+      const quick = [[t('2週間後'), shiftDay(today(), 14)], [t('1か月後'), shiftDay(today(), 30)]].concat(dates && dates.e > today() ? [[t('学期の終わり'), dates.e]] : []);
+      const box = document.getElementById('gline');
+      box.className = 'gline edit';
+      box.innerHTML = `<div class="chipsrow">${quick.map(([l, v]) => `<button class="fchip" data-gq="${v}">${l}</button>`).join('')}<input type="date" id="gDue2" min="${shiftDay(today(), 1)}" value="${esc(cur0 && cur0 > today() ? cur0 : '')}" aria-label="${t('日付')}"></div>
+        <div class="row"><button class="go" id="gOk">${t('決める')}</button>${cur0 ? `<button class="go ghost" id="gDel">${t('なしにする')}</button>` : ''}</div>`;
+      const inp = document.getElementById('gDue2');
+      box.querySelectorAll('[data-gq]').forEach(b => b.onclick = () => { inp.value = b.dataset.gq; box.querySelectorAll('[data-gq]').forEach(x => x.classList.toggle('on', x === b)); });
+      document.getElementById('gOk').onclick = () => {
+        const due = inp.value; if (!/^\d{4}-\d\d-\d\d$/.test(due) || due <= today()) { inp.focus(); return; }
+        r.goal = { sc: (r.goal && r.goal.sc) || 'all', from: (r.goal && r.goal.from) || today(), due }; save(); home();
+      };
+      const d = document.getElementById('gDel'); if (d) d.onclick = () => { r.goal = null; save(); home(); };
+    };
+  }
   const goalIds = (p, g) => { const r = regOf(p), ids = (r.terms || {})[r.term] || []; return g.sc === 'all' ? ids : ids.includes(g.sc) ? [g.sc] : []; };
   function goalData(p, g) {
     const us = []; goalIds(p, g).forEach(id => { const x = infoOf(p, id); if (x) (x.sj.units || []).forEach(u => us.push(u)); });
@@ -4308,9 +4352,9 @@
   });
   /* ページ名（2026-12-05 ひびき「各ページでページ名をつけてわかりやすくして」）：上の帯の校名のとなりと、ブラウザのタブ名に出す */
   function pageName(short) {
-    if (R) return R.unit ? nm(R.unit) : t('テスト');
+    if (R) { const w = R.unit ? unitWhere(R.unit) : ''; return modeName() + (w ? ' · ' + w : ''); }
     const [k, a] = curHash().split('/'), p = pack(), x = p && a && isUni(p) ? infoOf(p, a) : null;
-    const M = { home: '今日', review: '今日の復習', register: '受講申請', transcript: '成績表', mypage: 'マイページ', 'entrance-report': '入学テストの結果', aptitude: '適性ラボ' };
+    const M = { home: '学習', review: '今日の復習', register: '受講申請', transcript: '成績表', mypage: 'マイページ', 'entrance-report': '入学テストの結果', aptitude: '適性ラボ' };
     if (M[k] && PAGE === 'learn') return t(M[k]);
     if (k === 'syllabus') return t('シラバス') + (x ? ' · ' + x.code : '');
     if (k === 'course') return x ? (short ? x.code : x.code + ' ' + nm(x.sj)) : t('科目のページ');
@@ -4318,6 +4362,15 @@
     if (PAGE === 'univ' || view === 'chart') return t('大学');
     return t('学習');
   }
+  /* 授業・ミニテスト・結果の画面（上の帯がない画面）でも、いまどこかを1行で（2026-12-06 ひびき「学習ページとかミニテストとか、そのページの名前を見えやすいところに」） */
+  const MODE_NAME = { unit: 'ミニテスト', review: '今日の復習', final: '期末試験', prac: '練習テスト', test: '認定テスト', place: '入学テスト', xfer: 'B2 チェック（任意）', cbe: '試験で単位', rush: '60秒ラッシュ' };
+  function modeName(mode) { if (!mode && R && R.mode === 'unit' && !R.readDone && R.passage) return t('授業'); return t(MODE_NAME[mode || (R && R.mode)] || 'テスト'); }
+  function unitWhere(u) {
+    const p = pack(), x = p && isUni(p) ? sjInfo(p).find(y => (y.sj.units || []).some(z => z.id === u.id)) : null;
+    if (!x) return nm(u);
+    return x.code + ' ' + t('第{0}講', x.sj.units.findIndex(z => z.id === u.id) + 1);
+  }
+  const whereBar = (mode, u, suffix) => `<p class="pgname"><b>${esc(modeName(mode))}${suffix ? esc(suffix) : ''}</b>${u ? ' <span>· ' + esc(unitWhere(u)) + '</span>' : ''}</p>`;
   function paintName() {
     const here = document.querySelector('.top .here'), n = pageName(true);
     if (here) here.textContent = n;
