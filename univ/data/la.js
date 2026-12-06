@@ -361,6 +361,10 @@
       { id: 'psy201', code: 'PSY 201', title: '社会心理学', titleT: 'Social Psychology', credits: 3, cat: 'req', soon: true, units: [] },
       { id: 'eco201', code: 'ECO 201', title: '国際経済学', titleT: 'International Economics', desc: 'お金と市場と世界のつながり。', descT: 'Money, markets and the world.', credits: 3, cat: 'req', soon: true, units: [] },
       { id: 'his201', code: 'HIS 201', title: '近代世界史', titleT: 'Modern World History', credits: 3, cat: 'maj', soon: true, units: [] },
+      /* メディア制作学科（MDA）の情報デザインの科目（2026-12-06 ひびき「文章とか情報を…配置を良くして理解しやすくすることもある。それも技術」）。準備中 */
+      { id: 'mda110', code: 'MDA 110', title: '情報デザイン入門', titleT: 'Introduction to Information Design', desc: '同じ情報でも、並べ方・見出し・余白・図で、わかりやすさは大きく変わる。伝わる配置の原則を学ぶ。', descT: 'The same information becomes easy or hard to grasp depending on order, headings, space and diagrams. Learn the principles of layouts that communicate.', credits: 3, cat: 'gen', ga: 'lang', soon: true, units: [] },
+      { id: 'mda210', code: 'MDA 210', title: 'データ可視化入門', titleT: 'Introduction to Data Visualization', desc: '数字を、正しく一目でわかるグラフや図にする。だますグラフの見抜き方も。', descT: 'Turn numbers into charts that are honest and clear at a glance, and spot misleading ones.', credits: 3, cat: 'maj', soon: true, units: [] },
+      { id: 'mda220', code: 'MDA 220', title: 'レイアウトとタイポグラフィ', titleT: 'Layout and Typography', desc: '文字の大きさ・行の長さ・まとまり・視線の流れで、読みやすい紙面と画面を組む。', descT: 'Build readable pages and screens with type size, line length, grouping and the flow of the eye.', credits: 3, cat: 'maj', soon: true, units: [] },
       { id: 'art201', code: 'ART 201', title: '美術史入門', titleT: 'Introduction to Art History', desc: '芸術の見方を学ぶ。', descT: 'How to look at art.', credits: 3, cat: 'gen', area: 'arts', soon: true, units: [] },
       { id: 'env201', code: 'ENV 201', title: '環境の科学', titleT: 'Environmental Science', credits: 3, cat: 'maj', soon: true, units: [] },
       { id: 'hum230', code: 'HUM 230', title: '幸福の心理学', titleT: 'Psychology of Well-Being', desc: '幸せとは何か、どうすれば続くのか。', descT: 'What is happiness, and what makes it last?', credits: 3, cat: 'gen', area: 'society', soon: true, units: [] }
