@@ -2360,3 +2360,4 @@ table.tr.ureq { font-size: 16px; table-layout: auto; }
 @media (prefers-color-scheme: dark) { .status .stapply li, .gradd .plgoal { background: #1C2433; } .gradd .plbar { background: #2c3850; } .status .stnow.st-leave b { color: #8fd0a0; } }
 .gradd .gcat th .small { display: block; font-weight: 400; }
 .gradd .gcat td .small { display: block; }
+.gradd .gcat .gch td, .gradd .gcat .gch th { font-size: 14px; color: var(--muted); font-weight: 400; padding-top: 6px; padding-bottom: 6px; }
