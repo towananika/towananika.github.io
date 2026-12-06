@@ -7,7 +7,7 @@
   const la = (window.LANG_PACKS || {}).la; if (!la) return;
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === 'sci101') sj = x; }));
   if (!sj) return;
-  const SRC = 'Original text written for Towana Academy (AI-assisted), based on well-known episodes in the history of science. Numbers are rounded.';
+  const SRC = 'Original text written for Towana University (AI-assisted), based on well-known episodes in the history of science. Numbers are rounded.';
   const U = (id, title, titleT, icon, hook, text, qs) => ({ id, title, titleT, icon, kind: 'read', hook, text, src: SRC, gloss: [], qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   const NEW = [
     U('lsc4', '船の上の12人', 'Twelve sailors and two oranges', '🍊', 'How did one ship doctor find a cure that had escaped sailors for centuries?',

@@ -7,7 +7,7 @@
   const la = (window.LANG_PACKS || {}).la; if (!la || !la.levels) return;
   const lv = la.levels.find(l => l.id === 'S3') || la.levels[2]; if (!lv) return;
   if (lv.subjects.some(x => x.id === 'eco210')) return;
-  const SRC = 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in money and banking and public central bank materials. Numbers are rounded. Checked 2026-12-05. Not financial advice.';
+  const SRC = 'Original text written for Towana University (AI-assisted), based on widely taught ideas in money and banking and public central bank materials. Numbers are rounded. Checked 2026-12-05. Not financial advice.';
   const U = (id, title, titleT, icon, hook, text, qs) => ({ id, title, titleT, icon, kind: 'read', hook, text, src: SRC, gloss: [], qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   const units = [
     U('lmn1', '金融のしくみ', 'How finance connects savers and borrowers', '🔁', 'Why does money need to move from people who have extra to people who need it?',

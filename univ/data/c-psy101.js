@@ -5,7 +5,7 @@
   const la = (window.LANG_PACKS || {}).la; if (!la) return;
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === 'psy101') sj = x; }));
   if (!sj) return;
-  const SRC = 'Original text written for Towana Academy (AI-assisted), based on widely taught research in psychology. Numbers are rounded.';
+  const SRC = 'Original text written for Towana University (AI-assisted), based on widely taught research in psychology. Numbers are rounded.';
   const U = (id, title, titleT, icon, hook, text, qs) => ({ id, title, titleT, icon, kind: 'read', hook, text, src: SRC, gloss: [], qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   const NEW = [
     U('lps4', '鉄の棒が頭を通った男', 'The man with an iron rod in his head', '🧩',

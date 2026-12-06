@@ -124,7 +124,7 @@ Object.assign(window.LANG_UI.en, {
   '次は3年の科目選択です。': 'Next is junior-year course registration.', '弱い分野の語を {0} 語、復習に入れました（補強）。{1} からまた受けられます。': 'We added {0} words from your weak skills to review (practice). You can retake it from {1}.',
   '科目選択へ': 'Go to course registration', '補強の復習': 'Practice weak skills', '{0} 取得': 'earned {0}',
   '専攻必須': 'Major required', '専攻選択': 'Major elective', '教養': 'General education', 'どの分野でも': 'Any area', '合計': 'Total',
-  '申請中': 'In progress', '番号': 'No.', '科目': 'Course', '分野': 'Area', '単位': 'Credits', '成績': 'Grade', 'とわな大学': 'Towana Academy', 'いま': 'Now',
+  '申請中': 'In progress', '番号': 'No.', '科目': 'Course', '分野': 'Area', '単位': 'Credits', '成績': 'Grade', 'とわな大学': 'Towana University', 'いま': 'Now',
   '認定（入学時・認定テスト）': 'Credit by placement or exam', 'いまの学期': 'This term', '単位外（申請していない科目）': 'Non-credit (not registered)',
   '受かった記録は残りますが、単位と GPA には入りません。': 'Your passes are recorded, but they do not count toward credits or GPA.',
   '成績は島ごとの最高点の平均：A 93%〜、A- 90%〜、B+ 87%〜、B 83%〜、B- 80%〜（合格）。学期を終えた時にまだ合格していない科目は F。GPA は A=4.0 … B-=2.7、F=0。T は認定。': 'Grade = average of your best score on each island: A 93%+, A- 90%+, B+ 87%+, B 83%+, B- 80%+ (pass). A registered course not passed when the term ends is an F. GPA: A=4.0 … B-=2.7, F=0. T = credit by placement or exam.',
@@ -305,7 +305,7 @@ Object.assign(window.LANG_UI.en, {
   'あなたを{0}の{1}年生として、入学を許可します。': 'You are admitted to the {0} as a Year {1} student.',
   '学年': 'Year', '{0} 単位ぶん': '{0} credits', '認定した単位': 'Credits granted', '入学日': 'Date of entry', '卒業予定日': 'Expected graduation', '空欄': 'blank',
   '学期は自分のペースで進むので、卒業予定日は空けておきます。': 'You move through terms at your own pace, so this is left blank.',
-  'とわな大学 入学課': 'Office of Admissions, Towana Academy',
+  'とわな大学 入学課': 'Office of Admissions, Towana University',
   '次は、科目選択と、学ぶ約束の署名です。': 'Next: register for courses, then sign your study pledge.',
   '入学して、科目選択へ': 'Accept and register', '学ぶ約束': 'Study pledge',
   '{0}年生として、ここでしっかり学ぶことを約束します。': 'As a Year {0} student, I promise to do my best here.', '署名する': 'Sign', 'My Campus へ': 'Go to My Campus'
@@ -353,7 +353,7 @@ Object.assign(window.LANG_UI.en, {
   '回復相談が受けられます。約10分、あなたのための時間です。': 'A recovery session is open for you. About 10 minutes, just for you.'
 });
 Object.assign(window.LANG_UI.en, { 'レベル {0}': 'Level {0}', 'いまのレベル': 'Your level' });
-Object.assign(window.LANG_UI.en, { '出典：': 'Source: ', 'とわな大学のオリジナル（AI を使って作成）。人物と出来事は架空です。': 'Original text written for Towana Academy (AI-assisted). The people and events are fictional.', 'とわな大学のオリジナル（AI を使って作成）。': 'Original text written for Towana Academy (AI-assisted).' });
+Object.assign(window.LANG_UI.en, { '出典：': 'Source: ', 'とわな大学のオリジナル（AI を使って作成）。人物と出来事は架空です。': 'Original text written for Towana University (AI-assisted). The people and events are fictional.', 'とわな大学のオリジナル（AI を使って作成）。': 'Original text written for Towana University (AI-assisted).' });
 Object.assign(window.LANG_UI.en, { '副専攻': 'Minor', '自由選択': 'Free electives' });
 Object.assign(window.LANG_UI.en, {
   '成績は島ごとの最初の1回の点の平均：A 93%〜、A- 90%〜、B+ 87%〜、B 83%〜、B- 80%〜（合格）。学期を終えた時にまだ合格していない科目は F。GPA は A=4.0 … B-=2.7、F=0。T は認定。': 'Quiz grade = average of your first try on each island (you can practice again, but the first try counts): A 93%+, A- 90%+, B+ 87%+, B 83%+, B- 80%+ (pass). A registered course not passed when the term ends is an F. GPA: A=4.0 … B-=2.7, F=0. T = credit by placement or exam.',
@@ -429,7 +429,7 @@ window.LANG_UI.ja = {
   'Tap start. Your first class begins right away.': '「はじめる」を押すと、すぐに最初の授業です。',
   'Taught in clear English. They count as general education credits.': 'わかりやすい英語の授業。一般教養の単位になります。',
   'Today, {0}: one class.': '今日の{0}：授業をひとつ。',
-  'Towana Academy is not an accredited university yet. Its degrees, credits and GPA are its own honest records of learning.': 'とわな大学は、まだ公的な認定を受けていません。学位・単位・GPA は、学びの正直な記録です。',
+  'Towana University is not an accredited university yet. Its degrees, credits and GPA are its own honest records of learning.': 'とわな大学は、まだ公的な認定を受けていません。学位・単位・GPA は、学びの正直な記録です。',
   'Towana is free, with no ads. If it helps your work or life,': 'とわなは無料で、広告もありません。仕事や暮らしの役に立ったら、',
   'you can support it': '応援できます',
   'Used for Liberal Arts classes. Language classes stay in the language you study.': '教養の授業と画面に使います。言語の学科は、学ぶ言語ですべて表示します。',
@@ -493,7 +493,7 @@ Object.assign(window.LANG_UI.en, {
   '指やマウスで、署名欄に名前を書きます': 'Sign in the box with a finger or mouse', '書き直す': 'Clear and redo',
   '日付': 'Date', '学籍番号': 'Student ID', '名前と署名はこの端末にだけ残ります。': 'Your name and signature stay only on this device.',
   '署名して入学する': 'Sign and enroll', 'あとで署名する': 'Sign later', '理念を読む': 'read the mission', '名前': 'name', '署名': 'signature',
-  'あと：{0}': 'Still to do: {0}', '署名できます': 'Ready to sign', '署名しました。ようこそ、とわな大学へ。': 'Signed. Welcome to Towana Academy.',
+  'あと：{0}': 'Still to do: {0}', '署名できます': 'Ready to sign', '署名しました。ようこそ、とわな大学へ。': 'Signed. Welcome to Towana University.',
   '署名済み': 'Signed', '入学の署名の記録': 'Matriculation record', '署名した日': 'Signed on', '学科': 'Department',
   'この記録はこの端末にだけ残ります。': 'This record stays only on this device.', '授業へ進む': 'Go to class',
   '誠実さの宣誓': 'Honor statement', '理念を読み、約束を書き写して署名すると、2回目からの授業に進めます。約2分。': 'Read the mission, copy the pledge and sign to unlock your next classes. About 2 minutes.',

@@ -8,7 +8,7 @@
   const la = (window.LANG_PACKS || {}).la; if (!la) return;
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === 'hum100') sj = x; }));
   if (!sj) return;
-  const SRC = 'Original text written for Towana Academy (AI-assisted), based on well-known studies and events. Numbers are rounded.';
+  const SRC = 'Original text written for Towana University (AI-assisted), based on well-known studies and events. Numbers are rounded.';
   const U = (id, title, titleT, icon, hook, text, qs) => ({ id, title, titleT, icon, kind: 'read', hook, text, src: SRC, gloss: [], qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   sj.units = [
     // ---- 1. からだ：注意・睡眠・動くこと ----

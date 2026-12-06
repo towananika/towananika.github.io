@@ -7,7 +7,7 @@
   const la = (window.LANG_PACKS || {}).la; if (!la) return;
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === 'sta110') sj = x; }));
   if (!sj) return;
-  const SRC = 'Original text written for Towana Academy (AI-assisted), based on widely taught examples in statistics. Numbers are rounded.';
+  const SRC = 'Original text written for Towana University (AI-assisted), based on widely taught examples in statistics. Numbers are rounded.';
   const U = (id, title, titleT, icon, hook, text, qs) => ({ id, title, titleT, icon, kind: 'read', hook, text, src: SRC, gloss: [], qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   const units = [
     U('lst1', 'ナイチンゲールのバラの図', 'Nightingale’s rose', '🌹', 'How did a nurse use a chart to save thousands of soldiers?',

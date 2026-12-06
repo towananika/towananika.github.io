@@ -7,7 +7,7 @@
   const la = (window.LANG_PACKS || {}).la; if (!la || !la.levels) return;
   const lv = la.levels.find(l => l.id === 'S2') || la.levels[1]; if (!lv) return;
   if (lv.subjects.some(x => x.id === 'eco130')) return;
-  const SRC = 'Original text written for Towana Academy (AI-assisted), based on widely reported events and public documents. Numbers are rounded. This course explains how digital currency works; it is not investment advice.';
+  const SRC = 'Original text written for Towana University (AI-assisted), based on widely reported events and public documents. Numbers are rounded. This course explains how digital currency works; it is not investment advice.';
   const U = (id, title, titleT, icon, hook, text, qs) => ({ id, title, titleT, icon, kind: 'read', hook, text, src: SRC, gloss: [], qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   const units = [
     U('lbt1', 'コピーできるお金の問題', 'The problem of copyable money', '📋', 'If you can copy a photo, why can’t you copy digital money?',

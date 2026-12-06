@@ -4,7 +4,7 @@
    本文はすべてオリジナル（AI と一緒に書いた）。広く教えられている考え方を、やさしい英語で。古典の引用は短く、言いかえで。日本語版は LA_JA に足す（h＝つかみ）。 */
 (() => {
   const P = window.LANG_PACKS || {};
-  const SRC = 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in philosophy. Classic texts are paraphrased.';
+  const SRC = 'Original text written for Towana University (AI-assisted), based on widely taught ideas in philosophy. Classic texts are paraphrased.';
   const U = (id, title, titleT, icon, hook, text, qs) => ({ id, title, titleT, icon, kind: 'read', hook, text, src: SRC, gloss: [], qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   const units = [
     U('lph1', 'いちばん賢い人', 'The wisest man in Athens', '🏛️', 'Why was the wisest man the one who knew he knew nothing?',

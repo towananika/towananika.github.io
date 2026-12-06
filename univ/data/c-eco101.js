@@ -7,7 +7,7 @@
   const la = (window.LANG_PACKS || {}).la; if (!la) return;
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === 'eco101') sj = x; }));
   if (!sj) return;
-  const SRC = 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in economics and well-known historical cases. Numbers are rounded.';
+  const SRC = 'Original text written for Towana University (AI-assisted), based on widely taught ideas in economics and well-known historical cases. Numbers are rounded.';
   const U = (id, title, titleT, icon, hook, text, qs) => ({ id, title, titleT, icon, kind: 'read', hook, text, src: SRC, gloss: [], qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   const NEW = [
     U('lec4', 'ピン工場と分業', 'The pin factory', '📌', 'How can ten workers make 48,000 pins a day when one worker can hardly make twenty?',

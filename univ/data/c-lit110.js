@@ -7,7 +7,7 @@
   const la = (window.LANG_PACKS || {}).la; if (!la) return;
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === 'lit110') sj = x; }));
   if (!sj) return;
-  const SRC = 'Original text written for Towana Academy (AI-assisted). Plots are summarized in our own words; dates are approximate where scholars disagree.';
+  const SRC = 'Original text written for Towana University (AI-assisted). Plots are summarized in our own words; dates are approximate where scholars disagree.';
   const U = (id, title, titleT, icon, hook, text, qs) => ({ id, title, titleT, icon, kind: 'read', hook, text, src: SRC, gloss: [], qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   const units = [
     U('llt1', '千一夜のシェヘラザード', 'Scheherazade’s thousand and one nights', '🌙', 'Can a story save your life?',

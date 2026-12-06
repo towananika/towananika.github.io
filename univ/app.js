@@ -82,7 +82,7 @@
       <p class="motto"><i>${esc(p.about.motto)}</i> · ${esc(nm(p.about, 'mottoJ'))}</p>
       <p><b>${t('ビジョン')}</b><br>${esc(nm(p.about, 'vision'))}</p>
       <p><b>${t('ミッション')}</b><br>${esc(nm(p.about, 'mission'))}</p>
-      <p class="small">${t('Towana Academy is not an accredited university yet. Its degrees, credits and GPA are its own honest records of learning.')}</p></details>` : '';
+      <p class="small">${t('Towana University is not an accredited university yet. Its degrees, credits and GPA are its own honest records of learning.')}</p></details>` : '';
   // マスコット「Nex」（ラッコ）：絵文字1つで作る相棒。ラッコは手をつないで眠る＝Nexus（つながり）。2026-12-04
   // 寄付：お金の機能は入れない。外のサービス（Ko-fi など）へのリンク1行だけ。URL を入れるとマイページに出る（空なら出ない）。2026-12-04
   const DONATE_URL = '';
@@ -3069,14 +3069,14 @@
     const ymd = x => x.replace(/-/g, ''), now = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', uid = (r.student ? r.student.id : 'tu') + '-' + r.term;
     const ev = [];
     const day = (dt, title, k) => ev.push(['BEGIN:VEVENT', `UID:${uid}-${k}@towana`, `DTSTAMP:${now}`, `DTSTART;VALUE=DATE:${ymd(dt)}`, `DTEND;VALUE=DATE:${ymd(shiftDay(dt, 1))}`, `SUMMARY:${title}`, 'END:VEVENT'].join('\r\n'));
-    day(d.s, 'Towana Academy: term starts', 's'); day(d.e, 'Towana Academy: term ends', 'e');
+    day(d.s, 'Towana University: term starts', 's'); day(d.e, 'Towana University: term ends', 'e');
     const pl = r.plan, tt = timetable(p, r);
     if (pl && pl.fixed && pl.time) pl.days.forEach(wd => {
       let first = d.s; for (let k = 0; k < 7; k++) { const [y, m, x] = first.split('-').map(Number); if (new Date(y, m - 1, x).getDay() === wd) break; first = shiftDay(first, 1); }
       const hm = pl.time.replace(':', ''), codes = (tt[wd] || []).map(id => infoOf(p, id).code).join(', ');
       ev.push(['BEGIN:VEVENT', `UID:${uid}-w${wd}@towana`, `DTSTAMP:${now}`, `DTSTART:${ymd(first)}T${hm}00`, `DURATION:PT${pl.min}M`, `RRULE:FREQ=WEEKLY;UNTIL=${ymd(d.e)}T235959`, `SUMMARY:English class${codes ? ': ' + codes : ''}`, 'URL:https://towananika.github.io/lang/', 'END:VEVENT'].join('\r\n'));
     });
-    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Towana Academy//Lang//EN', 'CALSCALE:GREGORIAN'].concat(ev, ['END:VCALENDAR']).join('\r\n');
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Towana University//Lang//EN', 'CALSCALE:GREGORIAN'].concat(ev, ['END:VCALENDAR']).join('\r\n');
   }
   function saveIcs(p, r) {
     const s2 = icsFile(p, r); if (!s2) return;
@@ -3475,7 +3475,7 @@
     const steps = [L('出願書', 'Application'), L('入学テスト', 'Entrance test'), L('合格通知', 'Letter')];
     const bar = k => `<ol class="aplsteps" aria-label="${L('出願の流れ', 'Application steps')}">${steps.map((s, i) => `<li class="${i < k ? 'done' : i === k ? 'now' : ''}"${i === k ? ' aria-current="step"' : ''}><i>${i < k ? '✓' : i + 1}</i><span>${s}</span></li>`).join('')}</ol>`;
     const shell = (k, body) => { app.innerHTML = `<section class="admit letter admletter apply"${ja ? ' lang="ja"' : ''}><div class="paper">
-        <div class="lhead">${SEAL}<div><p class="uni">TOWANA ACADEMY</p><p class="small">${L('入学課 · 出願', 'Office of Admissions · Apply')}</p></div></div>
+        <div class="lhead">${SEAL}<div><p class="uni">TOWANA UNIVERSITY</p><p class="small">${L('入学課 · 出願', 'Office of Admissions · Apply')}</p></div></div>
         ${bar(k)}${body}</div></section>`; window.scrollTo(0, 0); };
     if (!step || step === 'form') {
       let dep = id && PACKS[id] ? id : (A.dept && PACKS[A.dept] ? A.dept : '');
@@ -3532,7 +3532,7 @@
     app.innerHTML = `
       <section class="admit letter admletter">
         <div class="paper">
-          <div class="lhead">${SEAL}<div><p class="uni">TOWANA ACADEMY</p><p class="small">${t('入学課')}</p></div></div>
+          <div class="lhead">${SEAL}<div><p class="uni">TOWANA UNIVERSITY</p><p class="small">${t('入学課')}</p></div></div>
           <h1>${t('入学許可書')}</h1>
           <p>${t('おめでとうございます。')}</p>
           <p class="lead">${t('あなたを{0}の{1}年生として、入学を許可します。', esc(nm(p, 'dept')), yr)}</p>
@@ -3578,7 +3578,7 @@
     app.innerHTML = `
       <section class="admit letter signing">
         <div class="paper">
-          <div class="lhead">${SEAL}<div><p class="uni">TOWANA ACADEMY</p><p class="small">${esc(nm(p, 'dept'))}</p></div></div>
+          <div class="lhead">${SEAL}<div><p class="uni">TOWANA UNIVERSITY</p><p class="small">${esc(nm(p, 'dept'))}</p></div></div>
           <h1>${t('入学の署名')}</h1>
           ${after ? `<p class="inote soft">${t('2回目からの授業と期末試験は、入学の署名をしてから受けられます。約2分です。')}</p>` : ''}
           <p class="lead">${t('{0}年生として、学生名簿に署名します。署名の前に、次の3つをしてください。', yr)}</p>
@@ -3642,7 +3642,7 @@
       <section class="admit letter">
         ${fresh ? `<p class="lead">🎓 ${t('署名しました。ようこそ、とわな大学へ。')}</p>` : ''}
         <div class="idcard">${LOGO}<div>
-          <p class="uni">TOWANA ACADEMY</p>
+          <p class="uni">TOWANA UNIVERSITY</p>
           <p class="nm">${esc(myName() || t('学生'))}</p>
           <p class="small">${esc(r.student.id)} · ${esc(nm(p, 'dept'))} · ${t('{0}年生', yr)}</p>
           <p class="small">${t('入学')} ${esc(dShort(r.student.date))}</p></div></div>
@@ -4079,7 +4079,7 @@
     const mineD = S.lang === id && phase(d) !== 'new';
     app.innerHTML = `
       <section class="home dept"${ja ? ' lang="ja"' : ' lang="en"'}>
-        <div class="where"><button class="back" id="back" aria-label="${L('もどる', 'Back')}">←</button><nav class="crumbs" aria-label="${L('いまの場所', 'You are here')}"><a href="${urlOf('univ')}">${L('とわな大学', 'Towana Academy')}</a> › <b>${L('学科', 'Department')}</b></nav></div>
+        <div class="where"><button class="back" id="back" aria-label="${L('もどる', 'Back')}">←</button><nav class="crumbs" aria-label="${L('いまの場所', 'You are here')}"><a href="${urlOf('univ')}">${L('とわな大学', 'Towana University')}</a> › <b>${L('学科', 'Department')}</b></nav></div>
         <p class="dico" aria-hidden="true">${I.icon || '📚'}</p>
         <h1 class="syt">${esc(ja ? d.dept : (d.deptT || d.dept))}</h1>
         <p class="sydesc">${esc(ja ? (d.promise || '') : (d.promiseT || d.promise || ''))}</p>
@@ -4113,6 +4113,7 @@
      中身は日本語だけ（view = 'chart'）。お知らせは NEWS に足す（新しいものを上に） */
   const USITE = { about: ['🏛️', '大学案内', '理念・使命・価値・学年暦'], academics: ['📚', '学部と学科', '5つの学部と学科・科目カタログ'], admissions: ['🎓', '入学', '新入生・編入生・始められる日'], life: ['🌱', '学生生活', '在学生の入口・学びの道具'], news: ['📰', 'お知らせ', '新しいこと'] };
   const NEWS = [
+    ['2026-12-06', '英語の名前を Towana University にしました', '日本語の名前は、とわな大学のままです。出願は入学のページからです。'],
     ['2026-12-06', '文字と、校名の言語を新しくしました', '文字は Noto と Source の一族にそろえ、本文を大きく、行間を広くしました。校名は1つの言語だけで出し、上の言語の切りかえで日本語・English・한국어・中文を選べます。'],
     ['2026-12-06', '校章が「双葉」になりました', '1つの種（Wonder）から、「なぜ？」と「ありがとう」の2枚の葉が開く形です。正式な書類には、双葉を葉の輪で囲んだ、文字のない円の印を使います。'],
     ['2026-12-06', '大学の土台を、理念・使命・価値の3つにしました', '理念は Wonder（当たり前だと思わない）。そこから「なぜ？」（世界を知る）と「ありがとう」（世界とつながる）が伸びます。'],
@@ -4130,7 +4131,7 @@
   // 上に校名とメニューの帯（スマホはメニューが横に流れる）、PC は横いっぱいの帯と段組み、下に紺のリンク集
   /* 校名は1つの言語だけ（2026-12-06 ひびき「ロゴは１つの言語のみ。言語べつに用意…まずは日本語、英語、東アジア言語。言語設定を追加」）。
      S.ulang：大学のページの言語（ヘッダーの言語の切りかえと、マイページの設定）。いまは校名だけが変わり、本文は日本語のまま。中国語名は音をあてた仮の名 */
-  const UNAME = { ja: 'とわな大学', en: 'Towana Academy', ko: '토와나대학교', zh: '托瓦納大學' };
+  const UNAME = { ja: 'とわな大学', en: 'Towana University', ko: '토와나대학교', zh: '托瓦納大學' };
   const ULANGS = [['ja', '日本語'], ['en', 'English'], ['ko', '한국어'], ['zh', '中文']];
   const ulang = () => UNAME[S.ulang] ? S.ulang : 'ja';
   const uLangAttr = () => ulang() === 'zh' ? 'zh-Hant' : ulang();
@@ -4143,19 +4144,19 @@
   const usNav = cur => { const mine = enrolled(); return `<header class="uwhead"><div class="uwbar"><div class="uw-in"><span>オンラインの大学 · Online university</span><span class="uwutil">${mine ? `<a href="${urlOf('home')}">私の科目</a>` : `<a href="${urlOf('life')}">在学生の方</a>`}<a href="${urlOf('mypage')}">${mine ? 'マイページ' : 'ログイン'}</a><a href="catalog/">科目カタログ</a>${uLangSel('uwlsel')}</span></div></div>
     <div class="uw-in uwmain"><a class="uwbrand" href="${urlOf('univ')}">${UW_LOGO}<span><b lang="${uLangAttr()}" class="ul-${ulang()}">${esc(uName())}</b></span></a>
     <nav class="uwnav" aria-label="大学のページ">${UPG.map(k => `<a href="${urlOf(k)}" class="${cur === k ? 'on' : ''}"${cur === k ? ' aria-current="page"' : ''}>${USITE[k][1]}</a>`).join('')}</nav>
-    ${mine ? '' : `<button class="uwapply" data-apply>出願する</button>`}</div></header>`; };
+    </div></header>`; };   // 出願するボタンはなし。出願は入学のページで（2026-12-06 ひびき「出願するは不要。入学でやるから」）
   /* 下のリンク集（2026-12-06 ひびき「フッダー改善して。いまでも結構良い」）：名門大学のフッターの形。
      上に「学ぶ」への入口1行、まん中に校章と4つの列（関わりのある別ページもここ）、いちばん下に権利の行と上へ戻る */
   const usFoot = () => { const mine = enrolled(); return `<footer class="uwfoot"><div class="uw-in">
     <div class="uwfcta"><p><b>とわな大学で学ぶ</b><span>いつでも始められます。授業料はかかりません。</span></p>
-      <div>${mine ? `<a class="uwbtn" href="${urlOf('home')}">私の科目へ</a>` : `<button class="uwbtn" data-apply>出願する</button>`}<a class="uwmore" href="catalog/">科目カタログを見る →</a></div></div>
+      <div>${mine ? `<a class="uwbtn" href="${urlOf('home')}">私の科目へ</a>` : `<a class="uwbtn" href="${urlOf('admissions')}">入学について</a>`}<a class="uwmore" href="catalog/">科目カタログを見る →</a></div></div>
     <div class="uwfcols">
     <!-- 校章と校名の列はなし（上のヘッダーにあるので。2026-12-06 ひびき「とわなロゴのところはいらない」） -->
     <div><h4>大学について</h4><a href="${urlOf('about')}">大学案内</a><a href="${urlOf('about/calendar')}">学年暦</a><a href="${urlOf('news')}">お知らせ</a></div>
     <div><h4>学び</h4><a href="${urlOf('academics')}">学部と学科</a><a href="catalog/">科目カタログ</a><a href="${urlOf('dept/en')}">英語学科</a></div>
     <div><h4>入学</h4><a href="${urlOf('admissions')}">入学案内</a><a href="${urlOf('admissions')}#fresh">新入生</a><a href="${urlOf('admissions')}#xfer">編入生</a></div>
     <div><h4>在学生</h4><a href="${urlOf('home')}">私の科目</a><a href="${urlOf('life')}">学生生活</a><a href="integrity/">学業上の誠実さの規定</a></div></div>
-    <div class="uwcopy"><p>© 2026 Towana Academy · まだ公的な認定は受けていません。学位・単位・GPA は、学びの正直な記録です。</p>
+    <div class="uwcopy"><p>© 2026 Towana University · まだ公的な認定は受けていません。学位・単位・GPA は、学びの正直な記録です。</p>
       <p class="uwlegal"><a href="terms/">利用規約</a><a href="privacy/">プライバシーポリシー</a><a href="#" data-top>ページの上へ ↑</a></p></div></div></footer>`; };
   // 広い帯の絵：夜明けの空・太陽・緑の丘・青い水（校章の3色）
   const uniCount = () => {
@@ -4177,13 +4178,13 @@
           <p class="uwkick">${esc((ab.motto || 'Lux et Nexus').toUpperCase())}</p>
           <h1>物語で学ぶ、<br>オンラインの大学。</h1>
           <p class="uwlead">世界のトップ大学の学びの体験を、だれでも、いちばん効率よく。どの授業も実話から始まる物語です。</p>
-          <div class="uwcta">${mine ? `<a class="uwbtn" href="${urlOf('home')}">▶ 私の科目へ</a><span class="uwnow">${esc(termName(mine))}</span>` : `<button class="uwbtn" data-apply>出願する</button><a class="uwmore" href="${urlOf('academics')}">学部と学科を見る →</a>`}</div></div></div></section>
+          <div class="uwcta">${mine ? `<a class="uwbtn" href="${urlOf('home')}">▶ 私の科目へ</a><span class="uwnow">${esc(termName(mine))}</span>` : `<a class="uwbtn" href="${urlOf('admissions')}">入学について</a><a class="uwmore" href="${urlOf('academics')}">学部と学科を見る →</a>`}</div></div></div></section>
         <section class="uwsec"><div class="uw-in"><div class="uwsech"><h2>学部</h2><a href="${urlOf('academics')}">すべての学部と学科 →</a></div>
           <div class="uwgrid5">${kei.map(([kk, kn, fs]) => `<a class="uwfac" href="${urlOf('academics')}#${kk}"><b>${esc(kn)}</b><small>${fs.map(f => esc(FLD[f] ? FLD[f][1] : f)).join('・')}</small></a>`).join('')}</div></div></section>
         <section class="uwsec alt"><div class="uw-in uwcols">
           <div class="uwnewsbox"><div class="uwsech"><h2>お知らせ</h2><a href="${urlOf('news')}">一覧 →</a></div>${newsList(4)}</div>
           <aside class="uwcal"><div class="uwsech"><h2>学年暦</h2><a href="${urlOf('about/calendar')}">くわしく →</a></div><ul>${yr.map(q => `<li class="${q.s <= today() && today() <= q.e ? 'now' : ''}"><b>${esc(q.n)}学期</b><span>${esc(dShort(q.s))} 〜 ${esc(dShort(q.e))}</span></li>`).join('')}</ul></aside></div></section>
-        <section class="uwsec"><div class="uw-in uwjoin"><div><h2>いつでも、ここから始められます。</h2><p>出願書・入学テスト・合格通知まで約5分。ログインしなくても出願できます。</p></div>${mine ? `<a class="uwbtn" href="${urlOf('home')}">私の科目へ</a>` : `<button class="uwbtn" data-apply>出願する</button>`}</div></section>
+        <section class="uwsec"><div class="uw-in uwjoin"><div><h2>いつでも、ここから始められます。</h2><p>出願書・入学テスト・合格通知まで約5分。ログインしなくても出願できます。</p></div>${mine ? `<a class="uwbtn" href="${urlOf('home')}">私の科目へ</a>` : `<a class="uwbtn" href="${urlOf('admissions')}">入学について</a>`}</div></section>
         ${usFoot()}
       </div>`;
     app.querySelectorAll('[data-apply]').forEach(b => b.onclick = () => applyScreen());
@@ -4232,8 +4233,7 @@
         <p class="small">年4回（クォーター制）。学期のあいだは休みです。申請した日の学期から、次の学期の終わりまでが1つの学期になります。</p>`
       };
       if (sub) {
-        const n = ABOUT_SUB.findIndex(x => x[0] === sub), pv = ABOUT_SUB[n - 1], nx = ABOUT_SUB[n + 1];
-        h = AB[sub] + `<nav class="uwpn" aria-label="前後のページ">${pv ? `<a href="${urlOf('about/' + pv[0])}"><small>← 前へ</small>${pv[1]}</a>` : '<span></span>'}${nx ? `<a class="nx" href="${urlOf('about/' + nx[0])}"><small>次へ →</small>${nx[1]}</a>` : ''}</nav>`;
+        h = AB[sub];   // 前へ・次へ はなし（2026-12-06 ひびき「次へ使命　これ要らない」）
       } else {
         h = `<p>とわな大学は、物語で学ぶオンラインの大学です。大学の土台は、<b>理念 → 使命 → 価値</b> の3つ。その考えと、校章・学年暦をここにまとめています。</p>
         <p class="umotto big"><i>${esc(ab.motto || 'Lux et Nexus')}</i><br><span>${esc(ab.mottoJ || '光と、つながり')}</span></p>
@@ -4716,7 +4716,7 @@
   function paintName() {
     const here = document.querySelector('.top .here'), n = pageName(true);
     if (here) here.textContent = n;
-    try { document.title = pageName() + ' · ' + uName(); } catch (e) { /* なし */ }
+    try { const pn = pageName(); document.title = pn === t('とわな大学') ? uName() : pn + ' · ' + uName(); } catch (e) { /* なし */ }
   }
   function paintHead() {
     paintWho(); umClose(); paintName();
