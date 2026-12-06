@@ -2096,7 +2096,7 @@
   }
   /* 聞き取りの科目（2026-12-06、data/c-brl.js）：u.pre＝聞く前のねらい（1回目に出す）、u.rule＝この講の音 { n: 説明, ex: [[ゆっくり, ふつうの速さ], …] }（2回目から出す） */
   const ruleN = r => uiLang() === 'ja' ? r.n : (r.nT || r.n);
-  const ruleHtml = r => `<section class="srule"><h3>${t('この講の音')}</h3><p>${esc(ruleN(r))}</p><table><tbody>${r.ex.map(([a, b]) => `<tr><td>${esc(a)}</td><td aria-hidden="true">→</td><td><b>${esc(b)}</b></td></tr>`).join('')}</tbody></table></section>`;
+  const ruleHtml = r => `<section class="srule"><h3>${t(r.h || 'この講の音')}</h3><p>${esc(ruleN(r))}</p><table><tbody>${r.ex.map(([a, b]) => `<tr><td>${esc(a)}</td><td aria-hidden="true">→</td><td><b>${esc(b)}</b></td></tr>`).join('')}</tbody></table></section>`;
   function storyScreen() {
     focus(true);
     const u = R.story, voice = canSpeakNow();
