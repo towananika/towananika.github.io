@@ -1128,6 +1128,7 @@
         if (g >= 3) r.xfer = { ok: today(), entry: true };
       }
     }
+    if (r.plan && ('major' in r.plan || 'minor' in r.plan)) { const { major, minor, d, ...rest } = r.plan; r.mplan = r.mplan || { major, minor, d }; r.plan = Array.isArray(rest.days) ? rest : { days: [1, 3, 5], cue: '夜ごはんのあと', time: '', min: 15 }; }   // 2026-12-06 PR 590 で希望専攻を週の予定と同じ r.plan に入れてしまった：r.mplan へ移し、週の予定を戻す
     return r;
   }
   function phase(p) {
@@ -1470,12 +1471,12 @@
   }
   const fldName = f => FLD[f] ? FLD[f][1] : f;
   /* 希望専攻と副専攻（2026-12-06 ひびき「学籍ー専攻でクリックし、希望専攻と副専攻を選択できる」）：
-     学籍 → 専攻の行 → #status/major。r.plan = { major, minor, d }（学科の頭文字。'' はえらばない）。届け出は r.planLog に残し、学籍の履歴に出す。
+     学籍 → 専攻の行 → #status/major。r.mplan = { major, minor, d }（学科の頭文字。週の予定 r.plan とは別。'' はえらばない）。届け出は r.planLog に残し、学籍の履歴に出す。
      希望専攻は宣言だけ：自由専攻のまま、どの科目もとれる。専攻は今までどおり要件（MAJOR_CR・MAJOR_UP）を満たした学科に付く（希望していなくても）。
      副専攻（minor）は、届け出た学科で MINOR_CR 単位、うち 300番台以上 MINOR_UP 単位（アメリカの大学の minor 15〜18単位と同じくらい。仮の数字、ひびきにまだ聞いていない）。
      副専攻は届け出たものだけ学位に書く（アメリカの大学と同じ）。専攻と同じ学科は副専攻にできない */
   const MINOR_CR = 18, MINOR_UP = 6;
-  const planOf = p => regOf(p).plan || { major: '', minor: '' };
+  const planOf = p => regOf(p).mplan || { major: '', minor: '' };
   const minorOf = p => { const f = planOf(p).minor; if (!f) return null; const o = majorsOf(p).find(x => x.f === f) || { f, cr: 0, up: 0, avail: 0, upAvail: 0 };
     return Object.assign({}, o, { met: o.cr >= MINOR_CR && o.up >= MINOR_UP, open: o.avail >= MINOR_CR && o.upAvail >= MINOR_UP }); };
   const minorNow = p => { const o = minorOf(p); return o && o.met && !majorsOf(p).some(m => m.met && m.f === o.f) ? t(fldName(o.f)) : ''; };
@@ -3119,7 +3120,7 @@
       $$('plMsg').textContent = same ? t('専攻と同じ学科は副専攻にできません。') : '';
       $$('plSave').disabled = same || (a === (pl.major || '') && b === (pl.minor || '')); };
     $$('plMaj').onchange = ok; $$('plMin').onchange = ok;
-    $$('plSave').onclick = () => { r.plan = { major: $$('plMaj').value, minor: $$('plMin').value, d: today() }; (r.planLog = r.planLog || []).push(Object.assign({}, r.plan)); save(); statusPage(); };
+    $$('plSave').onclick = () => { r.mplan = { major: $$('plMaj').value, minor: $$('plMin').value, d: today() }; (r.planLog = r.planLog || []).push(Object.assign({}, r.mplan)); save(); statusPage(); };
     $$('plBack').onclick = () => statusPage(); $$('plGrad').onclick = () => gradPage();
     window.scrollTo(0, 0);
   }
@@ -3271,12 +3272,12 @@
       /* 卒業タブは総単位と3つの区分だけ（ひびき「卒業で総単位と区分単位だけあればいい」「卒業には専攻と教養、あれば副専攻のみをだいじにみればいい」）：
          専攻＝専攻必須＋専攻選択、教養、副専攻（学籍でえらんだ時か、学位に副専攻がある時だけ）。自由選択は総単位の中。卒業の判定（degreeMet）は変えない */
       const pl = p.id === UNI && d.total >= 120 ? planOf(p) : {}, pm = pl.major && (majorsOf(p).find(o => o.f === pl.major) || { f: pl.major, cr: 0, met: false }), pn = pl.minor && minorOf(p);
-      const rows = [[t('専攻') + (pm ? `<span class="small">${t('希望：{0}', esc(t(fldName(pm.f))))} ${Math.min(pm.cr, MAJOR_CR)} / ${MAJOR_CR}${pm.met ? ' ✓' : ''}</span>` : ''), e.req + e.maj, d.req + d.maj], [t('教養'), e.gen, d.gen]]
+      const rows = [[t('専攻') + (pm ? `<span class="small">${t('希望：{0}', esc(t(fldName(pm.f))))} ${pm.cr} / ${MAJOR_CR}${pm.met ? ' ✓' : ''}</span>` : ''), e.req + e.maj, d.req + d.maj], [t('教養'), e.gen, d.gen]]
         .concat(pn ? [[t('副専攻') + `<span class="small">${esc(t(fldName(pn.f)))}</span>`, pn.cr, MINOR_CR, pn.met]] : d.min ? [[t('副専攻'), e.min, d.min]] : []);
-      const row = ([l, h, n, ok]) => { ok = ok === undefined ? h >= n : ok; return `<tr class="${ok ? 'got' : ''}"><th>${l}</th><td>${Math.min(h, n)} / ${n}</td><td>${ok ? '✓' : t('あと {0}', Math.max(0, n - h)) + `<span class="small">${t('{0}科目', Math.ceil(Math.max(0, n - h) / 3))}</span>`}</td></tr>`; };   // 科目は3単位が基本（ひびき「科目は３単位を基本とするので、それにあわせる」）：要件の数はすべて3の倍数、残りは何科目分かも出す
+      const row = ([l, h, n, ok]) => { ok = ok === undefined ? h >= n : ok; return `<tr class="${ok ? 'got' : ''}"><th>${l}</th><td><b>${h}</b> / ${n}</td><td>${ok ? '✓' : t('あと {0}', Math.max(0, n - h)) + `<span class="small">${t('{0}科目', Math.ceil(Math.max(0, n - h) / 3))}</span>`}</td></tr>`; };   // 科目は3単位が基本（ひびき「科目は３単位を基本とするので、それにあわせる」）：要件の数はすべて3の倍数、残りは何科目分かも出す
       return `<section class="gradd ${got ? 'got' : ''}">
-        <p class="gbig">${t('総単位')} <b>${Math.min(e.total, d.total)} / ${d.total}</b><span class="small"> · ${got ? t('{0} に卒業', esc(got)) : left ? t('あと {0} 単位（{1}科目）', left, Math.ceil(left / 3)) : t('単位はそろいました')}</span></p>
-        <table class="tr grades gcat">${rows.map(row).join('')}</table>
+        <p class="gbig">${t('総単位')} <b>${e.total} / ${d.total}</b><span class="small"> · ${got ? t('{0} に卒業', esc(got)) : left ? t('あと {0} 単位（{1}科目）', left, Math.ceil(left / 3)) : t('単位はそろいました')}</span></p>
+        <table class="tr grades gcat"><tr class="gch"><th></th><td>${t('取得 / 必要')}</td><td>${t('残り')}</td></tr>${rows.map(row).join('')}</table>
         ${got ? `<p><button class="go ghost" data-diploma="${esc(d.id)}">🖨 ${t('卒業証明書を印刷')}</button></p>` : ''}
       </section>`;
     };
