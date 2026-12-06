@@ -628,3 +628,4 @@ Object.assign(window.LANG_UI.en, { '冬学期': 'Winter term', '春学期': 'Spr
 Object.assign(window.LANG_UI.en, { '知識マップ': 'Knowledge map', 'わたし': 'Me', '{0} 科目 · {1} 講': '{0} courses · {1} lectures', '{0} 講に出てくる': 'in {0} lectures', '授業を開く': 'Open the class', '授業に合格すると、ここに知識が広がります。': 'Pass a class and your knowledge grows here.' });
 // 季節の学期（2026-12-06）
 Object.assign(window.LANG_UI.en, { '冬': 'Winter', '春': 'Spring', '夏': 'Summer', '秋': 'Fall', '{0}〜{1}学期': '{0}–{1} term', '第{0}週 / {1}': 'Week {0} / {1}', '学期：{0} → {1}（{2}週）': 'Term: {0} → {1} ({2} weeks)' });
+Object.assign(window.LANG_UI.en, { '今週 第{0}講まで（あと {1}）': 'This week: to Lecture {0} ({1} to go)' });

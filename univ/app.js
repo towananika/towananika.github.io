@@ -3273,9 +3273,10 @@
       const btn = done ? `<span class="sdone">✓ ${t('修了')}</span>`
         : fin ? `<button class="sgo fin" data-fin="${esc(id)}">${t('期末')}</button>`
         : nx ? `<button class="sgo" data-tu="${esc(nx.id)}" title="${esc(nm(nx))}">▶ ${t('第{0}講', ni + 1)}</button>` : '';
-      const wk = tg == null || done ? '' : tg > got ? ` · <span class="wkt">${t('今週 第{0}講まで', tg)}</span>` : ` · <span class="wkt ok">${t('今週 ✓')}</span>`;
-      return `<li class="srow ${done ? 'done' : ''}"><button class="shead" data-crs="${esc(id)}"><span class="code">${esc(x.code)}${tag ? ` · ${esc(tag)}` : ''} · ${got}/${us.length}${wk}</span><b>${esc(nm(x.sj))}</b>
-        <span class="cbar"><i style="width:${pc0(got)}%"></i>${tg != null && tg > got ? `<i class="wk" style="width:${pc0(tg - got)}%"></i>` : ''}</span></button>${btn}</li>`;
+      // 進み具合は科目ごと（2026-12-06 ひびき「学習進捗は科目ごとに持つべき。進捗の下に、今週進むべき進捗とか」）：棒の下に今週の分
+      const wk = tg == null || done ? '' : tg > got ? `<span class="wkt">${t('今週 第{0}講まで（あと {1}）', tg, tg - got)}</span>` : `<span class="wkt ok">✓ ${t('今週の分はおわり')}</span>`;
+      return `<li class="srow ${done ? 'done' : ''}"><div class="srow1"><button class="shead" data-crs="${esc(id)}"><span class="code">${esc(x.code)}${tag ? ` · ${esc(tag)}` : ''} · ${got}/${us.length}</span><b>${esc(nm(x.sj))}</b></button>${btn}</div>
+        <span class="cbar"><i style="width:${pc0(got)}%"></i>${tg != null && tg > got ? `<i class="wk" style="width:${pc0(tg - got)}%"></i>` : ''}</span>${wk}</li>`;
     }).join('');
     const must = needReg ? ['reg', t('受講申請'), t('この学期の科目を選ぶ')] : canX ? ['xfer', t('編入学テスト'), t('3年へ進むテスト')] : null;
     app.innerHTML = `
@@ -4106,12 +4107,9 @@
      根拠：具体的な目標と締切（Locke & Latham 2002）、進み具合を見て記録すると目標に届きやすい（Harkin ほか 2016、138の研究のメタ分析）。
      数えるのは合格した講（S.passOn の日付）。期末試験は数えない。r.goal = { sc: 'all' | 科目id, from, due } */
   // 学習ページの上：学期・修了日・全体の棒（今週の分はしましま）・「今週 あと N 講」だけ
-  function goalLine(g, tot, got, tgt, wl, term) {
+  function goalLine(g, tot, got, tgt, wl, term) {   // 学習ページの上は1行：学期・修了日・残りの週（進み具合は科目ごと）
     if (!g || !tot) return '';
-    const pc = n => Math.round(n / tot * 100), left = Math.max(0, tgt - got);
-    return `<div class="gline on" id="gline"><p class="gtop"><b>${esc(term)}</b> <span>${t('{0} 修了', esc(dShort(g.due)))} · ${t('あと {0} 週', wl)}</span></p>
-      <span class="gbar" role="img" aria-label="${esc(t('{0} / {1} 講', got, tot))}"><i style="width:${pc(got)}%"></i>${left ? `<i class="wk" style="width:${pc(left)}%"></i>` : ''}</span>
-      <p class="gnow">${got >= tot ? '✓ ' + t('全部おわり') : left ? t('今週 あと {0} 講', left) : '✓ ' + t('今週の分はおわり')}</p></div>`;
+    return `<p class="gline1"><b>${esc(term)}</b> · ${t('{0} 修了', esc(dShort(g.due)))} · ${t('あと {0} 週', wl)}</p>`;
   }
   const goalIds = (p, g) => { const r = regOf(p), ids = (r.terms || {})[r.term] || []; return g.sc === 'all' ? ids : ids.includes(g.sc) ? [g.sc] : []; };
   function goalData(p, g) {

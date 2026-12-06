@@ -1736,3 +1736,10 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .qbar.qsegs i.up { animation: qpop .35s ease-out; }
 @keyframes qpop { 50% { transform: scaleY(1.5); } }
 @media (prefers-reduced-motion: reduce) { .qbar.qsegs i.up { animation: none; } }
+/* 科目ごとの進み具合（2026-12-06）：名前とボタンの下に太めの棒、その下に今週の分 */
+.srow { flex-direction: column; align-items: stretch; gap: 6px; }
+.srow .srow1 { display: flex; align-items: center; gap: 10px; }
+.srow > .cbar { height: 8px; max-width: none; border-radius: 99px; }
+.srow .wkt { font-size: 13px; font-family: inherit; }
+.gline1 { margin: 4px 0 6px; font-size: 14px; color: var(--muted); }
+.gline1 b { color: var(--ink); font-size: 15px; }
