@@ -2354,6 +2354,7 @@
           <div class="lamps">${list.map((_, k) => `<span class="lamp ${k < i ? 'lit' : ''} ${k === i ? 'now' : ''}"></span>`).join('')}</div><span class="combo">${it.kind === 'rule' ? t('ルール') : t('新しいことば')}</span></div>
         <div class="qcard icard">
           <p class="qlabel">${it.kind === 'rule' ? t('まず例を見る') : t('まず覚える') + ' · ' + (i + 1) + ' / ' + list.length}${jp ? `<button class="hintb" id="hintb" type="button">${t('ヒント')}</button>` : ''}</p>
+          ${i === 0 && R.unit && R.unit.kit ? `${R.unit.pre ? `<p class="spre"><span aria-hidden="true">💡</span> ${esc(R.unit.pre)}</p>` : ''}${ruleHtml(R.unit.kit)}` : ''}
           ${introCard(it)}
           ${canSpeakNow() && it.say ? `<p><button class="say huge" id="isay" aria-label="${t('読み上げ')}">🔊</button></p>` : ''}
           <p class="hinttext" id="hinttext" hidden></p>
@@ -2958,7 +2959,7 @@
   /* ミニテストの結果で、学んだことをもう一度（2026-12-06 ひびき「シンプルでありながら、勉強した内容をまた見せることはどうだろう」→「そうしよ」）：
      この講のポイント（LA_FMT のまとめ、3行まで）・問題ごとの ✓✗（押すと 正解 と 本文のその文）・次の講の番号と名前・ミスがあれば「復習に入れました」1行 */
   const unitSj = u => { for (const l of (pack().levels || [])) for (const sj of l.subjects) { const i = (sj.units || []).indexOf(u); if (i >= 0) return [sj, i + 1]; } return [null, 0]; };
-  const unitPts = u => { const F = (window.LA_FMT || {})[u.id] || {}, sm = (jaU(u.id) ? F.sj : F.s) || []; return sm.length ? sm.slice(0, 3) : u.rule ? [ruleN(u.rule)].concat(u.rule.ex.slice(0, 2).map(([a, b]) => a + ' → ' + b)) : []; };
+  const unitPts = u => { const F = (window.LA_FMT || {})[u.id] || {}, sm = (jaU(u.id) ? F.sj : F.s) || []; const rk = u.kit || (u.rule && !Array.isArray(u.rule) && u.rule.ex ? u.rule : null); return sm.length ? sm.slice(0, 3) : rk ? [ruleN(rk)].concat(rk.ex.slice(0, 2).map(([a, b]) => a + ' → ' + b)) : []; };
   function unitEvid(it, q, a) {   // 本文の中で、問いと答えにいちばん近い1文
     const J = jaU(it.unit), f = unitById(it.unit), u = f && f.u; if (!u) return '';
     const ja = !!J, txt = ja ? J.x : (u.text || (u.lines || []).map(l => l[1]).join('\n')); if (!txt) return '';

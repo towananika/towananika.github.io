@@ -1,6 +1,6 @@
 /* 語根の例の語（2026-12-04 ひびき「ラテン語のルーツ、例の単語をおおめに。多すぎると雑なので個数はきめて」）：
    どの語根も、データの例1つ ＋ ここの4つ ＝ 5つ。よく使う語から順に。紹介カードと答えのあとに出す */
-window.EN_ROOTS = {
+window.EN_ROOTS = Object.assign(window.EN_ROOTS || {}, {
   "re-": ["repeat", "review", "reply", "recycle"],
   "pre-": ["prepare", "predict", "prevent", "preschool"],
   "in- / im-": ["income", "include", "impossible", "invisible"],
@@ -91,4 +91,4 @@ window.EN_ROOTS = {
   "nom": ["nominate", "denomination", "nominee", "misnomer"],
   "cens": ["censor", "censure", "censorship", "censorious"],
   "deb": ["debt", "debtor", "debenture", "indebted"],
-};
+});
