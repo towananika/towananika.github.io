@@ -6,5 +6,6 @@
   const add = (id, title, titleT) => { (E[id] = E[id] || {})['2027-01'] = Object.assign((E[id] || {})['2027-01'] || {}, { title, titleT }); };
   add('hum100', '人間科学入門', 'Introduction to the Human Sciences');
   add('brl', '英語リスニング B1：ふつうの速さで聞き取る', 'English Listening B1: Real-Speed English');   // 補講を14講の講座に（2026-12-06、data/c-brl.js）
+  add('brf', '英語リーディング B1：速く読む', 'English Reading B1: Fast Reading');   // 同じく data/c-brf.js
   add('brc', '英語会話 B1：会話の型', 'English Conversation B1: Conversation Patterns');   // 同じく data/c-brc.js
 })();
