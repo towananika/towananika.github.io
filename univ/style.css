@@ -2336,3 +2336,27 @@ table.tr.ureq { font-size: 16px; table-layout: auto; }
 .trimp .xask p { margin: 4px 0; }
 .trimp #xCancel { margin-left: 12px; }
 @media (prefers-color-scheme: dark) { .trimp .xask { background: #3A2F1C; } }
+/* 学籍：専攻の行・届け出（休学・退学）・希望専攻 */
+.status .stmj dd { padding: 0; }
+.status .stmjb, .status .stapb { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 2px 4px; border-radius: 8px; color: var(--sea, #215187); font-weight: 600; }
+.status .stmjb .small, .status .stapb .small { color: var(--muted); font-weight: 400; }
+.status .stmjb:focus-visible, .status .stapb:focus-visible { outline: 3px solid var(--sky, #8EB4FF); }
+.status .stapply { list-style: none; padding: 0; display: grid; gap: 8px; }
+.status .stapply li { background: var(--tint, #F0EEE8); border-radius: 12px; padding: 10px 12px; }
+.status .stapb { color: inherit; }
+.status .stnow.st-leave b { color: #3b6e4a; }
+.status .stnow.st-quit b { color: var(--muted); }
+.plan .ximpf select { width: 100%; min-width: 0; }
+.plan .lvn { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+.plan .lvn label { display: flex; gap: 8px; align-items: center; }
+.plan .fld.chk { display: flex; gap: 8px; align-items: center; flex-direction: row; }
+.go.danger.sure { background: #9b3b2e; }
+.gradd .plgoal { background: var(--tint, #F0EEE8); border-radius: 12px; padding: 10px 14px; margin: 8px 0; }
+.gradd .plgoal p { margin: 2px 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.gradd .plgoal .plst { margin-left: auto; font-size: 15px; }
+.gradd .plgoal.got .plst { color: #3b6e4a; }
+.gradd .plbar { height: 8px; border-radius: 4px; background: #DCD8CE; overflow: hidden; margin: 6px 0; }
+.gradd .plbar i { display: block; height: 100%; background: var(--sky, #8EB4FF); }
+@media (prefers-color-scheme: dark) { .status .stapply li, .gradd .plgoal { background: #1C2433; } .gradd .plbar { background: #2c3850; } .status .stnow.st-leave b { color: #8fd0a0; } }
+.gradd .gcat th .small { display: block; font-weight: 400; }
+.gradd .gcat td .small { display: block; }

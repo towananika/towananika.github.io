@@ -1469,6 +1469,16 @@
       .sort((a, b) => (b.met - a.met) || (b.cr - a.cr) || (b.open - a.open) || (b.avail - a.avail));
   }
   const fldName = f => FLD[f] ? FLD[f][1] : f;
+  /* 希望専攻と副専攻（2026-12-06 ひびき「学籍ー専攻でクリックし、希望専攻と副専攻を選択できる」）：
+     学籍 → 専攻の行 → #status/major。r.plan = { major, minor, d }（学科の頭文字。'' はえらばない）。届け出は r.planLog に残し、学籍の履歴に出す。
+     希望専攻は宣言だけ：自由専攻のまま、どの科目もとれる。専攻は今までどおり要件（MAJOR_CR・MAJOR_UP）を満たした学科に付く（希望していなくても）。
+     副専攻（minor）は、届け出た学科で MINOR_CR 単位、うち 300番台以上 MINOR_UP 単位（アメリカの大学の minor 15〜18単位と同じくらい。仮の数字、ひびきにまだ聞いていない）。
+     副専攻は届け出たものだけ学位に書く（アメリカの大学と同じ）。専攻と同じ学科は副専攻にできない */
+  const MINOR_CR = 18, MINOR_UP = 6;
+  const planOf = p => regOf(p).plan || { major: '', minor: '' };
+  const minorOf = p => { const f = planOf(p).minor; if (!f) return null; const o = majorsOf(p).find(x => x.f === f) || { f, cr: 0, up: 0, avail: 0, upAvail: 0 };
+    return Object.assign({}, o, { met: o.cr >= MINOR_CR && o.up >= MINOR_UP, open: o.avail >= MINOR_CR && o.upAvail >= MINOR_UP }); };
+  const minorNow = p => { const o = minorOf(p); return o && o.met && !majorsOf(p).some(m => m.met && m.f === o.f) ? t(fldName(o.f)) : ''; };
   const majorNow = p => { if (p.id !== UNI) return nm(p, 'dept'); const m = majorsOf(p).filter(o => o.met); return m.length ? m.map(o => t(fldName(o.f))).join('・') : t('自由専攻'); };
   function regScreen(focusOn) {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
@@ -2961,19 +2971,31 @@
     const start = r.enrolled || (r.student && r.student.date) || '';
     if (start) ev.push([start, t('入学'), entName]);
     const ks = Object.keys(r.terms || {}).filter(k => +k > 0 && (r.dates || {})[k] && (r.terms[k] || []).length).sort((a, b) => (r.dates[a].s < r.dates[b].s ? -1 : 1));
-    let last = start;
-    const gap = (from, to) => { if (!from || !to) return; const n = Math.floor(dayDiff(from, to) / TERM_DAYS);
+    let last = start, quit = false, leave = null;
+    const gap = (from, to) => { if (!from || !to || quit) return; const n = Math.floor(dayDiff(from, to) / TERM_DAYS);
       if (n >= 4) { ev.push([shiftDay(from, TERM_DAYS * 2), t('休み中'), t('2学期続けて未登録')]); ev.push([shiftDay(from, TERM_DAYS * 4), t('除籍'), t('4学期続けて未登録')]); }
       else if (n >= 2) ev.push([shiftDay(from, TERM_DAYS * 2), t('休み中'), t('2学期続けて未登録')]); };
-    ks.forEach(k => { const d = r.dates[k]; gap(last, d.s); const n = (r.terms[k] || []).length;
-      const ay = ayOf(d.s); ev.push([d.s, t('在学'), t('{0}年度 {1}', ay, termSpan(d.s).n) + ' · ' + t('{0} 科目', n)]); last = r.closed[k] ? d.e : (d.e < today() ? d.e : today()); });
-    if (Object.keys(r.terms || {}).some(k => +k > 0 && (r.terms[k] || []).length && !(r.dates || {})[k])) last = today();
-    if (!(r.terms[r.term] && r.terms[r.term].length && !r.closed[r.term])) gap(last, today());   // いまも未登録なら、休み中・除籍のできごとも履歴に   // 日付のない古い記録は、休み中・除籍に数えない
-    hist.forEach(h => { if (h.k === 'readmit') { ev.push([h.d, t('再入学'), t('単位はすべて残る')]); if (h.d > last) last = h.d; } });
+    /* できごとを日付の順に歩く：学期（在学）・休学（その間は除籍の数が進まない）・復学・退学の届け出・再入学（r.hist） */
+    const steps = ks.map(k => ({ d: r.dates[k].s, k: 'term', id: k })).concat(hist.map((h, i) => Object.assign({ i }, h))).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : (a.i || 0) - (b.i || 0)));
+    const endLeave = to => { if (!leave) return; const e = [leave.until, to].sort()[0]; if (e > last) last = e; leave = null; };
+    steps.forEach(h => {
+      if (h.k === 'term') { const d = r.dates[h.id]; if (leave && d.s >= leave.until) endLeave(leave.until); if (!leave) gap(last, d.s); const n = (r.terms[h.id] || []).length;
+        ev.push([d.s, t('在学'), t('{0}年度 {1}', ayOf(d.s), termSpan(d.s).n) + ' · ' + t('{0} 科目', n)]); const e = r.closed[h.id] ? d.e : (d.e < today() ? d.e : today()); if (e > last) last = e; return; }
+      if (leave && h.d >= leave.until) endLeave(leave.until);
+      if (h.k === 'leave') { if (!leave) gap(last, h.d); if (h.d > last) last = h.d; leave = h; ev.push([h.d, t('休学'), t('{0}学期 · {1} まで', h.n, dLong(h.until)) + (h.why ? ' · ' + h.why : '')]); }
+      else if (h.k === 'back') { endLeave(h.d); if (h.d > last) last = h.d; ev.push([h.d, t('復学'), '']); }
+      else if (h.k === 'quit') { endLeave(h.d); gap(last, h.d); quit = true; ev.push([h.d, t('退学（届け出）'), t('単位はすべて残る') + (h.name ? ' · ' + t('署名') + '：' + h.name : '')]); }
+      else if (h.k === 'readmit') { if (!quit) gap(last, h.d); quit = false; leave = null; if (h.d > last) last = h.d; ev.push([h.d, t('再入学'), t('単位はすべて残る')]); }
+    });
+    if (leave && today() >= leave.until) endLeave(leave.until);
+    const onLeave = !!leave;
+    if (Object.keys(r.terms || {}).some(k => +k > 0 && (r.terms[k] || []).length && !(r.dates || {})[k])) last = today();   // 日付のない古い記録は、休み中・除籍に数えない
+    if (!onLeave && !(r.terms[r.term] && r.terms[r.term].length && !r.closed[r.term])) gap(last, today());   // いまも未登録なら、休み中・除籍のできごとも履歴に
     if (r.deg) Object.entries(r.deg).forEach(([id, d]) => { const dg = degOf(p, id); if (dg && d) ev.push([d, t('学位授与'), nm(dg)]); });
     if (r.xsign) ev.push([r.xsign.d, t('正直さの約束に署名'), t('成績の読み込み') + ' · ' + r.xsign.name]);
     Object.entries(r.xcr || {}).forEach(([id, v]) => { const x = infoOf(p, id); if (x) ev.push([v.d, t('単位の認定'), x.code + ' · ' + v.school + (v.file ? ' · 📎 ' + v.file.n : '')]); });
     Object.values(r.xext || {}).forEach(v => ev.push([v.d, t('単位の認定'), v.name + '（' + t('自由選択') + '）· ' + v.school + (v.file ? ' · 📎 ' + v.file.n : '')]));
+    (r.planLog || []).forEach(x => ev.push([x.d, t('希望専攻・副専攻の届け出'), [t('希望専攻') + '：' + (x.major ? t(fldName(x.major)) : t('なし')), t('副専攻') + '：' + (x.minor ? t(fldName(x.minor)) : t('なし'))].join(' · ')]));
     (r.xlog || []).forEach(x => ev.push([x.d, t(x.k === 'fix' ? '訂正' : '読み込みの取り下げ'), x.what]));   // うっかりの間違いを自分で直した記録（処分ではない）
     (r.xask || []).forEach(x => ev.push([x.d, t('学校からの確認のお願い'), t('成績の読み込み') + ' · ' + t('{0} までに直す', dLong(shiftDay(x.d, XFIX_DAYS))) + (x.done ? ' · ✓ ' + t('直しました') : '')]));
     (r.sanc || []).forEach(x => ev.push([x.d, t({ adm: '入学の取り消し', xfer: '編入の認定の取り消し', xcr: '認定単位の取り消し', deg: '学位の取り消し', dis: '退学' }[x.k] || '処分'), x.why || t('学業上の誠実さの規定')]));   // 改ざんなどの処分の記録（r.sanc = [{ d, k, why }]。運営が書く）
@@ -2981,12 +3003,13 @@
     if (g.dis) ev.push([g.dis, t('退学'), t('学業上の誠実さの規定')]);
     ev.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
     const cur = r.terms[r.term] && r.terms[r.term].length && !r.closed[r.term];
-    const lapse = cur ? 0 : Math.floor(dayDiff(last || today(), today()) / TERM_DAYS);
-    const st = dismissed(p) ? 'dis' : r.deg && r.deg.ba ? 'grad' : cur ? 'in' : lapse >= 4 ? 'out' : lapse >= 2 ? 'rest' : 'in';
-    return { r, ev, st, ent, entName, start, lapse };
+    const lapse = cur || onLeave || quit ? 0 : Math.floor(dayDiff(last || today(), today()) / TERM_DAYS);
+    const st = dismissed(p) ? 'dis' : r.deg && r.deg.ba ? 'grad' : quit ? 'quit' : onLeave ? 'leave' : cur ? 'in' : lapse >= 4 ? 'out' : lapse >= 2 ? 'rest' : 'in';
+    return { r, ev, st, ent, entName, start, lapse, leave };
   }
-  const ST_NAME = { in: '在学', rest: '休み中', out: '除籍', grad: '卒業', dis: '退学' };
-  const enrollOut = p => isUni(p) && regOf(p).term && enrollInfo(p).st === 'out';
+  const ST_NAME = { in: '在学', rest: '休み中', leave: '休学中', out: '除籍', quit: '退学', grad: '卒業', dis: '退学' };
+  const enrollOut = p => isUni(p) && regOf(p).term && ['out', 'quit'].includes(enrollInfo(p).st);
+  const histAdd = (p, h) => { const r = regOf(p); (r.hist = r.hist || []).push(Object.assign({ d: today() }, h)); save(); };
   function readmit(p) { const r = regOf(p); r.hist = r.hist || []; r.hist.push({ d: today(), k: 'readmit' }); save(); }
   function statusPage() {
     view = 'home'; focus(false); setHash('status');
@@ -2994,25 +3017,123 @@
     const fact = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '';
     app.innerHTML = `
       <section class="home transcript gr2 status">
-        <p class="stnow st-${x.st}"><span class="small">${t('いまの学籍')}</span><b>${t(ST_NAME[x.st])}</b>${x.st === 'rest' ? `<span class="small">${t('{0}学期 科目を登録していません。あと {1}学期で除籍になります。科目を選べば、すぐ在学にもどります。', x.lapse, 4 - x.lapse)}</span>` : x.st === 'out' ? `<span class="small">${t('4学期続けて科目を登録しなかったので除籍になりました。再入学はいつでもでき、取った単位はすべて残ります。')}</span>` : ''}</p>
-        ${x.st === 'out' ? `<p><button class="go" id="reAdmit">${t('再入学する')}</button></p>` : ''}
-        <dl class="nums stfacts">${fact(t('学籍番号'), esc(r.student ? r.student.id : t('署名のあとに出ます')))}${p.id === UNI ? fact(t('専攻'), esc(majorNow(p))) : fact(t('学科'), esc(nm(p, 'dept')))}${fact(t('学年'), x.st === 'grad' ? t('卒業') : t('{0}年', yr))}${fact(t('入学'), esc(x.start ? dLong(x.start) : '—'))}${fact(t('入学の形'), esc(x.entName))}${e.G ? fact(t('編入の認定単位'), e.G) : ''}</dl>
+        <p class="stnow st-${x.st}"><span class="small">${t('いまの学籍')}</span><b>${t(ST_NAME[x.st])}</b>${x.st === 'rest' ? `<span class="small">${t('{0}学期 科目を登録していません。あと {1}学期で除籍になります。科目を選べば、すぐ在学にもどります。', x.lapse, 4 - x.lapse)}</span>` : x.st === 'out' ? `<span class="small">${t('4学期続けて科目を登録しなかったので除籍になりました。再入学はいつでもでき、取った単位はすべて残ります。')}</span>` : x.st === 'quit' ? `<span class="small">${t('退学を届け出ました。取った単位と成績はすべて残ります。再入学はいつでもでき、試験はありません。')}</span>` : x.st === 'leave' ? `<span class="small">${t('{0} まで休学中です。休学のあいだは、除籍までの数は進みません。いつでも復学できます。', dLong(x.leave.until))}</span>` : ''}</p>
+        ${['out', 'quit'].includes(x.st) ? `<p><button class="go" id="reAdmit">${t('再入学する')}</button></p>` : x.st === 'leave' ? `<p><button class="go" id="goBack">${t('復学する')}</button></p>` : ''}
+        <dl class="nums stfacts">${fact(t('学籍番号'), esc(r.student ? r.student.id : t('署名のあとに出ます')))}${p.id === UNI ? `<div class="stmj"><dt>${t('専攻')}</dt><dd><button class="stmjb" id="toPlan">${esc(majorNow(p))}${planOf(p).major || planOf(p).minor ? `<span class="small">${[planOf(p).major && t('希望') + '：' + t(fldName(planOf(p).major)), planOf(p).minor && t('副専攻') + '：' + t(fldName(planOf(p).minor))].filter(Boolean).join(' · ')}</span>` : `<span class="small">${t('希望専攻・副専攻をえらぶ')}</span>`} ›</button></dd></div>` : fact(t('学科'), esc(nm(p, 'dept')))}${fact(t('学年'), x.st === 'grad' ? t('卒業') : t('{0}年', yr))}${fact(t('入学'), esc(x.start ? dLong(x.start) : '—'))}${fact(t('入学の形'), esc(x.entName))}${e.G ? fact(t('編入の認定単位'), e.G) : ''}</dl>
         <h2 class="group">${t('学籍の履歴')}</h2>
         <ol class="sthist">${x.ev.map(([d, k, v]) => `<li><span class="sd">${esc(dLong(d))}</span><b>${esc(k)}</b><span class="small">${esc(v || '')}</span></li>`).join('') || `<li class="can">${t('まだありません')}</li>`}</ol>
+        ${['in', 'rest', 'leave'].includes(x.st) ? `<h2 class="group">${t('届け出')}</h2><ul class="gcore stapply">
+          ${x.st !== 'leave' ? `<li><button class="stapb" id="toLeave"><b>${t('休学を届け出る')}</b><span class="small">${t('1〜2学期お休みする。そのあいだ除籍までの数は進まない')}</span> ›</button></li>` : ''}
+          <li><button class="stapb" id="toQuit"><b>${t('退学を届け出る')}</b><span class="small">${t('とわなをやめる。単位は残り、いつでも再入学できる')}</span> ›</button></li></ul>` : ''}
         <details class="strule"><summary>${t('学籍の決まり')}</summary>${STATUS_RULES()}</details>
       </section>`;
     const b = document.getElementById('reAdmit'); if (b) b.onclick = () => { readmit(p); statusPage(); };
+    const gb = document.getElementById('goBack'); if (gb) gb.onclick = () => { histAdd(p, { k: 'back' }); statusPage(); };
+    const lv = document.getElementById('toLeave'); if (lv) lv.onclick = () => leavePage();
+    const qt = document.getElementById('toQuit'); if (qt) qt.onclick = () => quitPage();
+    const pl = document.getElementById('toPlan'); if (pl) pl.onclick = () => planPage();
+    window.scrollTo(0, 0);
+  }
+  /* 休学と退学の届け出（2026-12-06 ひびき「休学や退学申請はどこに？」）：学籍タブの「届け出」から。
+     休学：1か2学期をえらぶ（理由は書かなくてよい）→ r.hist {k:'leave', n, until, why}。休学のあいだは休み中・除籍の数が進まない（enrollInfo）。いつでも「復学する」→ {k:'back'}。終わる日が来れば自動で終わる。
+     退学：わかったことを確かめて名前で署名 → {k:'quit', name}。学籍は「退学」、取った単位・成績・学位はすべて残る。再入学はいつでも（試験なし、その時の版）。科目を選ぶ画面は学籍へ（enrollOut）。
+     不正による退学（誠実さの規定）とは別のもの（あちらは180日まで出願できない） */
+  function leavePage() {
+    view = 'home'; focus(false); setHash('status/leave');
+    const p = pack();
+    app.innerHTML = `
+      <section class="home transcript gr2 status plan">
+        <div class="where"><button class="back" id="lvBack">← <span class="ql">${t('学籍')}</span></button><b class="tt">${t('休学を届け出る')}</b></div>
+        <ul class="strl small">
+          <li>${t('休学のあいだは、科目を登録しなくても「休み中」や「除籍」にはなりません。')}</li>
+          <li>${t('取った単位・成績・今学期の科目はそのまま残ります。復習はいつでもできます。')}</li>
+          <li>${t('いつでも「復学する」でもどれます。期間が終わると、自動で休学が終わります。')}</li>
+          <li>${t('もっと休むときは、復学のあと、もう一度届け出てください。')}</li>
+        </ul>
+        <div class="ximpf">
+          <fieldset class="fld lvn"><span>${t('休む期間')}</span>
+            <label><input type="radio" name="lvN" value="1" checked> ${t('1学期（約半年）')}</label>
+            <label><input type="radio" name="lvN" value="2"> ${t('2学期（約1年）')}</label></fieldset>
+          <label class="fld"><span>${t('理由（書かなくてもよい）')}</span><select id="lvWhy"><option value="">${t('書かない')}</option>${['仕事', '体と心の休み', '家族', 'お金', 'ほかの勉強', 'そのほか'].map(w => `<option>${t(w)}</option>`).join('')}</select></label>
+          <p class="small" id="lvTo"></p>
+          <button class="go big" id="lvGo">${t('休学を届け出る')}</button>
+        </div>
+      </section>`;
+    const $$ = x => document.getElementById(x), n = () => +(app.querySelector('input[name=lvN]:checked') || {}).value || 1;
+    const show = () => { $$('lvTo').textContent = t('{0} まで休学します。', dLong(shiftDay(today(), TERM_DAYS * n()))); };
+    app.querySelectorAll('input[name=lvN]').forEach(i => i.onchange = show); show();
+    $$('lvGo').onclick = () => { histAdd(p, { k: 'leave', n: n(), until: shiftDay(today(), TERM_DAYS * n()), why: $$('lvWhy').value }); statusPage(); };
+    $$('lvBack').onclick = () => statusPage(); window.scrollTo(0, 0);
+  }
+  function quitPage() {
+    view = 'home'; focus(false); setHash('status/quit');
+    const p = pack(), e = earned(p);
+    app.innerHTML = `
+      <section class="home transcript gr2 status plan">
+        <div class="where"><button class="back" id="qtBack">← <span class="ql">${t('学籍')}</span></button><b class="tt">${t('退学を届け出る')}</b></div>
+        <p>${t('少し休みたいだけなら、<b>休学</b>もえらべます。休学なら、学籍はそのままです。')} <button class="link" id="qtLeave">${t('休学を届け出る')} ›</button></p>
+        <h2 class="group">${t('退学すると')}</h2>
+        <ul class="strl">
+          <li>${t('学籍は「退学」になり、科目の登録や期末試験はできなくなります。')}</li>
+          <li>${t('取った単位（いま {0} 単位）・成績・学位は、すべて残ります。成績証明書もそのまま出せます。', e.total)}</li>
+          <li>${t('再入学は、いつでもできます。試験はなく、取った単位はそのまま使えます（その時の科目の版で続けます）。')}</li>
+        </ul>
+        <div class="ximpf">
+          <label class="fld chk"><input type="checkbox" id="qtOk"> ${t('上のことを読んで、わかりました')}</label>
+          <label class="fld"><span>${t('署名（あなたの名前）')}</span><input id="qtSig" maxlength="30" autocomplete="name" value="${esc(myName() || '')}"></label>
+          <button class="go big danger" id="qtGo" disabled>${t('退学を届け出る')}</button>
+          <p class="small" id="qtMsg" aria-live="polite"></p>
+        </div>
+      </section>`;
+    const $$ = x => document.getElementById(x);
+    const ok = () => { $$('qtGo').disabled = !$$('qtOk').checked || !$$('qtSig').value.trim(); };
+    $$('qtOk').onchange = ok; $$('qtSig').oninput = ok; ok();
+    $$('qtGo').onclick = () => { const b = $$('qtGo'); if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = t('本当に退学する'); $$('qtMsg').textContent = t('もう一度押すと、届け出ます。'); return; }
+      histAdd(p, { k: 'quit', name: $$('qtSig').value.trim() }); statusPage(); };
+    $$('qtLeave').onclick = () => leavePage(); $$('qtBack').onclick = () => statusPage(); window.scrollTo(0, 0);
+  }
+  function planPage() {
+    view = 'home'; focus(false); setHash('status/major');
+    const p = pack(), r = regOf(p), pl = planOf(p), ms = majorsOf(p);
+    const opt = (sel, kind) => `<option value="">${t('えらばない')}</option>` + ms.map(o => { const ok = kind === 'minor' ? (o.avail >= MINOR_CR && o.upAvail >= MINOR_UP) : o.open; return `<option value="${o.f}"${sel === o.f ? ' selected' : ''}>${FLD[o.f][0]} ${esc(t(fldName(o.f)))}${ok ? '' : '（' + t('準備中') + '）'}</option>`; }).join('');
+    app.innerHTML = `
+      <section class="home transcript gr2 status plan">
+        <div class="where"><button class="back" id="plBack">← <span class="ql">${t('学籍')}</span></button><b class="tt">${t('希望専攻と副専攻')}</b></div>
+        <p>${t('いまの専攻')}：<b>${esc(majorNow(p))}</b>${minorNow(p) ? ` · ${t('副専攻')}：<b>${esc(minorNow(p))}</b>` : ''}</p>
+        <ul class="strl small">
+          <li>${t('<b>希望専攻</b>は、めざす学科を届け出るだけです。届け出ても自由専攻のままで、どの科目も自由にとれます。いつでも変えられます。')}</li>
+          <li>${t('<b>専攻</b>は、1つの学科の科目で {0} 単位（{2}科目、うち 300番台以上 {1} 単位）をとると付きます。希望していない学科でも、満たせば付きます。', MAJOR_CR, MAJOR_UP, MAJOR_CR / 3)}</li>
+          <li>${t('<b>副専攻</b>は、届け出た学科の科目で {0} 単位（{2}科目、うち 300番台以上 {1} 単位）をとると、卒業証明書に書かれます。専攻と同じ学科はえらべません。', MINOR_CR, MINOR_UP, MINOR_CR / 3)}</li>
+          <li>${t('準備中：その学科の科目（14講そろったもの）がまだ足りず、いまは要件を満たせません。えらんでおくことはできます。')}</li>
+        </ul>
+        <div class="ximpf">
+          <label class="fld"><span>${t('希望専攻')}</span><select id="plMaj">${opt(pl.major, 'major')}</select></label>
+          <label class="fld"><span>${t('副専攻')}</span><select id="plMin">${opt(pl.minor, 'minor')}</select></label>
+          <button class="go big" id="plSave" disabled>${t('届け出る')}</button>
+          <p class="small" id="plMsg" aria-live="polite"></p>
+        </div>
+        <p><button class="link" id="plGrad">${t('卒業タブで単位を見る')} ›</button></p>
+      </section>`;
+    const $$ = x => document.getElementById(x);
+    const ok = () => { const a = $$('plMaj').value, b = $$('plMin').value, same = a && a === b;
+      $$('plMsg').textContent = same ? t('専攻と同じ学科は副専攻にできません。') : '';
+      $$('plSave').disabled = same || (a === (pl.major || '') && b === (pl.minor || '')); };
+    $$('plMaj').onchange = ok; $$('plMin').onchange = ok;
+    $$('plSave').onclick = () => { r.plan = { major: $$('plMaj').value, minor: $$('plMin').value, d: today() }; (r.planLog = r.planLog || []).push(Object.assign({}, r.plan)); save(); statusPage(); };
+    $$('plBack').onclick = () => statusPage(); $$('plGrad').onclick = () => gradPage();
     window.scrollTo(0, 0);
   }
   const STATUS_RULES = () => `<ul class="strl">
       <li><b>入学</b>：新入生（1年から）、2年編入（30単位を認定・のこり6学期が目安）、3年編入（60単位を認定・のこり4学期が目安）。</li>
       <li><b>在学</b>：その学期に科目を登録していれば在学です。</li>
       <li><b>休み中</b>：2学期続けて科目を登録しないと「休み中」。届け出はいりません。科目を選べば、すぐ在学にもどります。</li>
+      <li><b>休学</b>：学籍の「休学を届け出る」から、1か2学期を選んで休めます（理由は書かなくてもよい）。休学のあいだは、休み中・除籍までの数は進みません。いつでも「復学する」でもどれ、期間が終われば自動で終わります。</li>
       <li><b>除籍</b>：4学期続けて科目を登録しないと除籍。学費がないので、未納による除籍はありません。</li>
+      <li><b>退学（届け出）</b>：学籍の「退学を届け出る」から、確かめて署名すると退学になります。取った単位・成績・学位はすべて残り、再入学はいつでもできます（試験なし）。</li>
       <li><b>再入学</b>：いつでも申し込めます。取った単位と成績はすべて残り、試験はありません。その時の科目の版で続けます。</li>
-      <li><b>退学</b>：学業上の誠実さの規定の違反が3回で退学。退学から180日（約半年）たてば、新入生としてもう一度出願できます。</li>
+      <li><b>退学（処分）</b>：学業上の誠実さの規定の違反が3回で退学。退学から180日（約半年）たてば、新入生としてもう一度出願できます。</li>
       <li><b>試験と記録の改ざん</b>：入学試験・編入試験での不正は、結果を取り消し、入学後に分かれば入学（編入の学年と認定単位）を取り消し。読み込んだ成績の偽造・書きかえや、記録を手で書きかえることは、読み込んだ単位をすべて取り消して、1回で退学（1年たてば新入生として出願できる）。卒業後に分かれば、学位を取り消します。うっかりの間違い（ちがう証明書を添えたなど）は、自分で気づいたらいつでも「直す」か「取り消す」でなおせ、処分はありません（履歴に「訂正」と残ります）。学校が気づいたときは知らせるので、14日のうちに直せば処分はありません。処分になるのは、わざと偽ったときと、知らせても直さないときだけです。</li>
-      <li><b>卒業</b>：学位に必要な単位・コア科目・学期の数がそろうと卒業。学位の単位の1/4は、とわなで取ります（在学要件）。</li></ul>`;
+      <li><b>卒業</b>：学位に必要な単位・コア科目・学期の数がそろうと卒業。学位の単位の1/4は、とわなで取ります（在学要件）。F が少しあっても、ほかの科目で総単位と区分（専攻・教養・副専攻）の単位がそろえば卒業できます。卒業に最低の GPA はありません（コア科目の F だけは、取り直して合格が必要です）。</li></ul>`;
   /* 証明書の印刷（2026-12-06 ひびき「成績証明書をプリントするボタンあればいいな」「卒業もまた同じく。（卒業したら）」）。
      ブラウザの印刷（PDF に保存も）で出す。印刷の時だけ #printdoc を見せる（style.css の @media print）。校章・校名・学生名・学籍番号・発行日・「未認定」の注記。
      成績証明書は、期末のあとに決まった成績だけ（単位 C・認定 T・F）。申請中（期末前）の科目は載せない。卒業証明書は、学位をとった人だけ */
@@ -3137,47 +3258,32 @@
     printDoc('卒業証明書 <span>Certificate of Graduation</span>', certWho(p, r)
       + `<div class="pdd"><p>上記の者は、本学所定の課程を修め、<b>${esc(d.title)}</b> の学位を授与されたことを証明します。</p>
         <p><i>This is to certify that the above student has completed the required program and was awarded the degree of <b>${esc(d.titleT || d.title)}</b>.</i></p>
-        ${p.id === UNI && d.total >= 120 ? `<p>専攻 / Major: <b>${esc(majorNow(p))}</b></p>` : ''}
+        ${p.id === UNI && d.total >= 120 ? `<p>専攻 / Major: <b>${esc(majorNow(p))}</b></p>${minorNow(p) ? `<p>副専攻 / Minor: <b>${esc(minorNow(p))}</b></p>` : ''}` : ''}
         <p>学位授与日 / Date conferred: <b>${esc(on)}</b></p></div>`);
   }
   /* 卒業まで（2026-12-06 ひびき「卒業ページを追加する。卒業するために必要な単位とかがみれる」）：#grad。成績の上と、マイページの学籍から入る。
-     学位ごとに：あと何単位か・区分ごとの単位（取った / 必要）・コア科目（✓／まだ／準備中）・登録して終えた学期。数は earned・coreOf・termsDone と同じ（卒業の判定 degreeMet と同じもの） */
-  function majorSec(p) {
-    const ms = majorsOf(p), now = majorNow(p);
-    const row = o => `<tr class="${o.met ? 'got' : ''}"><th>${FLD[o.f] ? `<span aria-hidden="true">${FLD[o.f][0]}</span> ` : ''}${esc(t(fldName(o.f)))}</th><td>${Math.min(o.cr, MAJOR_CR)} / ${MAJOR_CR}<span class="small"> · ${t('300番台')} ${Math.min(o.up, MAJOR_UP)} / ${MAJOR_UP}</span></td><td>${o.met ? '✓' : o.open ? t('あと {0}', Math.max(MAJOR_CR - o.cr, MAJOR_UP - o.up)) : t('準備中')}</td></tr>`;
-    const mine = ms.filter(o => o.cr > 0), rest = ms.filter(o => !o.cr);
-    return `<section class="gradd majors">
-      <h2 class="group">${t('専攻')}</h2>
-      <p class="gbig">${t('いまの専攻')}：<b>${esc(now)}</b></p>
-      <p class="small">${t('入学したら、だれでも自由専攻です。どの科目も自由にとれます。1つの学科の科目で {0} 単位（うち 300番台以上 {1} 単位）をとると、その学科が専攻になり、学士の学位に書かれます。満たさなければ、学士（自由専攻）です。', MAJOR_CR, MAJOR_UP)}</p>
-      ${mine.length ? `<table class="tr grades">${mine.map(row).join('')}</table>` : `<p class="can">${t('まだ単位をとった学科はありません。')}</p>`}
-      ${rest.length ? `<details class="mjrest"><summary>${t('ほかの学科（{0}）', rest.length)}</summary><table class="tr grades">${rest.map(row).join('')}</table><p class="small">${t('準備中：14講そろった科目がまだ足りず、この学科はまだ専攻にできません。')}</p></details>` : ''}
-    </section>`;
-  }
+     （2026-12-06 夕、総単位＋専攻・教養・副専攻だけに）学位ごとに：あと何単位か・区分ごとの単位（取った / 必要）・コア科目（✓／まだ／準備中）・登録して終えた学期。数は earned・coreOf・termsDone と同じ（卒業の判定 degreeMet と同じもの） */
   function gradPage() {
     view = 'home'; focus(false); setHash('grad');
     const p = pack(), r = regOf(p), e = earned(p);
     const one = d => {
-      const got = r.deg && r.deg[d.id], any = d.total - d.req - d.maj - d.gen - (d.min || 0), left = Math.max(0, d.total - e.total, resNeed(d) - ownCr(e));
-      const free = Math.max(0, e.total - Math.min(e.req, d.req) - Math.min(e.maj, d.maj) - Math.min(e.gen, d.gen) - Math.min(e.min, d.min || 0));
-      const rows = [[t('専攻必須'), e.req, d.req], [t('専攻選択'), e.maj, d.maj], [t('教養'), e.gen, d.gen]].concat(d.min ? [[t('副専攻'), e.min, d.min]] : [], any > 0 ? [[t('自由選択'), free, any]] : [], [[t('とわなで取る単位'), ownCr(e), resNeed(d)]]);
-      const row = ([l, h, n]) => `<tr class="${h >= n ? 'got' : ''}"><th>${l}</th><td>${Math.min(h, n)} / ${n}</td><td>${h >= n ? '✓' : t('あと {0}', n - h)}</td></tr>`;
-      const core = (d.core || []).map(id => infoOf(p, id)).filter(Boolean);
-      const tn = termsNeed(r, d), td = termsDone(r);
+      const got = r.deg && r.deg[d.id], left = Math.max(0, d.total - e.total, resNeed(d) - ownCr(e));
+      /* 卒業タブは総単位と3つの区分だけ（ひびき「卒業で総単位と区分単位だけあればいい」「卒業には専攻と教養、あれば副専攻のみをだいじにみればいい」）：
+         専攻＝専攻必須＋専攻選択、教養、副専攻（学籍でえらんだ時か、学位に副専攻がある時だけ）。自由選択は総単位の中。卒業の判定（degreeMet）は変えない */
+      const pl = p.id === UNI && d.total >= 120 ? planOf(p) : {}, pm = pl.major && (majorsOf(p).find(o => o.f === pl.major) || { f: pl.major, cr: 0, met: false }), pn = pl.minor && minorOf(p);
+      const rows = [[t('専攻') + (pm ? `<span class="small">${t('希望：{0}', esc(t(fldName(pm.f))))} ${Math.min(pm.cr, MAJOR_CR)} / ${MAJOR_CR}${pm.met ? ' ✓' : ''}</span>` : ''), e.req + e.maj, d.req + d.maj], [t('教養'), e.gen, d.gen]]
+        .concat(pn ? [[t('副専攻') + `<span class="small">${esc(t(fldName(pn.f)))}</span>`, pn.cr, MINOR_CR, pn.met]] : d.min ? [[t('副専攻'), e.min, d.min]] : []);
+      const row = ([l, h, n, ok]) => { ok = ok === undefined ? h >= n : ok; return `<tr class="${ok ? 'got' : ''}"><th>${l}</th><td>${Math.min(h, n)} / ${n}</td><td>${ok ? '✓' : t('あと {0}', Math.max(0, n - h)) + `<span class="small">${t('{0}科目', Math.ceil(Math.max(0, n - h) / 3))}</span>`}</td></tr>`; };   // 科目は3単位が基本（ひびき「科目は３単位を基本とするので、それにあわせる」）：要件の数はすべて3の倍数、残りは何科目分かも出す
       return `<section class="gradd ${got ? 'got' : ''}">
-        <h2 class="group">${got ? '🎓 ' : ''}${esc(nm(d))}</h2>
-        <p class="gbig">${got ? t('{0} に取得', esc(got)) : left ? t('あと <b>{0}</b> 単位', left) : t('単位はそろいました')}<span class="small"> · ${t('{0} / {1} 単位', Math.min(e.total, d.total), d.total)}${e.G ? ' · ' + t('編入の認定 {0} 単位をふくむ', e.G) : ''}</span></p>
-        <table class="tr grades">${rows.map(row).join('')}${tn ? row([t('登録して終えた学期'), td, tn]) : ''}</table>
+        <p class="gbig">${t('総単位')} <b>${Math.min(e.total, d.total)} / ${d.total}</b><span class="small"> · ${got ? t('{0} に卒業', esc(got)) : left ? t('あと {0} 単位（{1}科目）', left, Math.ceil(left / 3)) : t('単位はそろいました')}</span></p>
+        <table class="tr grades gcat">${rows.map(row).join('')}</table>
         ${got ? `<p><button class="go ghost" data-diploma="${esc(d.id)}">🖨 ${t('卒業証明書を印刷')}</button></p>` : ''}
-        ${core.length ? `<h3 class="lvh">${t('コア科目（必ずとる）')}</h3><ul class="gcore">${core.map(x => { const ok = hasCr(p, x.sj), soon = notReady(x.sj) && !ok && sjState(p, x.sj) !== 'IP'; return `<li class="${ok ? 'got' : ''}"><span aria-hidden="true">${ok ? '✓' : '○'}</span><span class="code">${esc(x.code)}</span> ${esc(nm(x.sj))}${soon ? ` <small>${t('準備中')}</small>` : sjState(p, x.sj) === 'IP' ? ` <small>${t('申請中')}</small>` : ''}</li>`; }).join('')}</ul>` : ''}
       </section>`;
     };
     app.innerHTML = `
       <section class="home transcript gr2 grad">
-        <p class="small">${t('卒業は、単位の合計・区分ごとの単位・コア科目・学期の数がすべてそろった時です。単位は、受かった科目（認定をふくむ）だけ数えます。')}${regOf(pack()).granted.length ? ' ' + t('編入生は、入学前の学期1つにつき15単位まで認定され（2年編入 30・3年編入 60）、学位の単位の1/4は、とわなで取ります。') : ''}</p>
-        ${p.degrees.map(one).join('')}
-        ${p.id === UNI ? majorSec(p) : ''}
-      </section>`;
+        ${one(p.degrees[p.degrees.length - 1])}
+      </section>`;   // 卒業（いちばん上の学位）だけ。学位の名前の見出しは出さない（ひびき「学士とか表現いらない」）。証明書には学位の名前を残す
     app.querySelectorAll('[data-diploma]').forEach(b => b.onclick = () => printDiploma(b.dataset.diploma));
     window.scrollTo(0, 0);
   }
@@ -4041,7 +4147,7 @@
       if (k === 'register' && ok) return regScreen();
       if (k === 'transcript' && ok) return arg === 'import' ? importPage() : transcript();
       if (k === 'grad' && ok) return gradPage();
-      if (k === 'status' && ok) return statusPage();
+      if (k === 'status' && ok) { const s0 = enrollInfo(pack()).st; return arg === 'major' && p && p.id === UNI ? planPage() : arg === 'leave' && ['in', 'rest'].includes(s0) ? leavePage() : arg === 'quit' && ['in', 'rest', 'leave'].includes(s0) ? quitPage() : statusPage(); }
       if (k === 'mypage') return myPage(arg);
       if (k === 'aptitude' && p && isUni(p)) return S.apt ? aptProfile(home) : aptLab();
       if (k === 'entrance-report' && ok && regOf(p).place) return placeReport();
