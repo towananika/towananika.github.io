@@ -7,7 +7,7 @@
   const la = (window.LANG_PACKS || {}).la; if (!la) return;
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === 'lin110') sj = x; }));
   if (!sj) return;
-  const SRC = 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas and well-known studies in linguistics. Numbers are rounded.';
+  const SRC = 'Original text written for Towana University (AI-assisted), based on widely taught ideas and well-known studies in linguistics. Numbers are rounded.';
   const U = (id, title, titleT, icon, hook, text, qs) => ({ id, title, titleT, icon, kind: 'read', hook, text, src: SRC, gloss: [], qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   const NEW = [
     U('lln5', '子どもたちが作った手話', 'The children who invented a language', '🤟', 'Can a group of children create a brand-new language?',

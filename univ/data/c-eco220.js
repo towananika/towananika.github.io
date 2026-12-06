@@ -7,7 +7,7 @@
   const la = (window.LANG_PACKS || {}).la; if (!la || !la.levels) return;
   const lv = la.levels.find(l => l.id === 'S4') || la.levels[3]; if (!lv) return;
   if (lv.subjects.some(x => x.id === 'eco220')) return;
-  const SRC = 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in the economics of digital markets and the studies named in the text. Numbers are rounded. Checked 2026-12-05.';
+  const SRC = 'Original text written for Towana University (AI-assisted), based on widely taught ideas in the economics of digital markets and the studies named in the text. Numbers are rounded. Checked 2026-12-05.';
   const U = (id, title, titleT, icon, hook, text, qs) => ({ id, title, titleT, icon, kind: 'read', hook, text, src: SRC, gloss: [], qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   const units = [
     U('ldx1', 'デジタル経済の特徴', 'What makes the digital economy different', '💡', 'Why did music go from CDs you buy to songs you stream?',

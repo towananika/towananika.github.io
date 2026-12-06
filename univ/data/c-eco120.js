@@ -8,7 +8,7 @@
   const la = (window.LANG_PACKS || {}).la; if (!la) return;
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === 'eco120') sj = x; }));
   if (!sj) return;
-  const SRC = 'Original text written for Towana Academy (AI-assisted), based on well-known studies in behavioral economics and psychology. Numbers are rounded.';
+  const SRC = 'Original text written for Towana University (AI-assisted), based on well-known studies in behavioral economics and psychology. Numbers are rounded.';
   const U = (id, title, titleT, icon, hook, text, qs) => ({ id, title, titleT, icon, kind: 'read', hook, text, src: SRC, gloss: [], qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   const NEW = [
     U('lep6', 'マグカップの値段', 'The coffee mug experiment', '☕', 'Why does a mug become more valuable the moment it is yours?',

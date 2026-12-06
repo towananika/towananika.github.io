@@ -40,7 +40,7 @@ const terms = P.levels.map((l, i) => {
 const degrees = P.degrees.map(d => ({ id: d.id, title: d.titleT, afterTerms: d.after, totalCredits: d.total, majorRequired: d.req, majorElective: d.maj, generalEducation: d.gen, minor: d.min || 0, coreCourses: d.core }));
 const all = terms.flatMap(t => t.courses);
 const data = {
-  school: 'Towana Academy', motto: P.about.motto, mission: P.about.missionT, department: P.deptT || 'Department of English',
+  school: 'Towana University', motto: P.about.motto, mission: P.about.missionT, department: P.deptT || 'Department of English',
   url: URL, catalog: URL + 'catalog/', policies: { terms: URL + 'terms/', privacy: URL + 'privacy/', integrity: URL + 'integrity/' },
   cost: 'free', accredited: false, language: 'English (the whole school is taught in English)',
   rules: { coursesPerTerm: { recommended: 6 }, creditsPerTerm: { recommended: 18, onTime: 15, fullTimeMin: 12, max: 18 }, passMark: 80, letterGrades: { A: 93, 'A-': 90, 'B+': 87, B: 83, 'B-': 80 } },
@@ -66,8 +66,8 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Course Catalog · Towana Academy</title>
-<meta name="description" content="Every course at Towana Academy, a free online school for English: levels A1 to C1, credits, what you will be able to do, lessons and grading.">
+<title>Course Catalog · Towana University</title>
+<meta name="description" content="Every course at Towana University, a free online school for English: levels A1 to C1, credits, what you will be able to do, lessons and grading.">
 <link rel="alternate" type="application/json" href="../catalog.json" title="Course catalog (JSON)">
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="../policy.css">
@@ -84,10 +84,10 @@ const html = `<!doctype html>
 </head>
 <body>
 <main class="doc">
-  <p class="crest"><img src="../logo.svg" alt="">Towana Academy · Lux et Nexus</p>
+  <p class="crest"><img src="../logo.svg" alt="">Towana University · Lux et Nexus</p>
   <h1>Course Catalog</h1>
   <p class="meta">Department of English · ${data.counts.courses} courses · ${data.counts.open} open now</p>
-  <p class="lead">Towana Academy is a free online school. Anyone can study here, with or without signing in. This page lists every course, from the first word (A1) to specialist English (C1). <a href="../">Start studying</a></p>
+  <p class="lead">Towana University is a free online school. Anyone can study here, with or without signing in. This page lists every course, from the first word (A1) to specialist English (C1). <a href="../">Start studying</a></p>
   <h2>Degrees</h2>
   <table>${deg}</table>
   <p class="small">We suggest 6 courses (18 credits) a term. 15 credits a term keeps the associate degree on time, 12 is the full-time minimum, and 18 is the most. Each course is 3 credits unless noted. Lessons are short rounds you play in the browser. Towana is not an accredited university; its credits are its own record of your learning (see the <a href="../terms/">Terms of Use</a>).</p>
@@ -96,7 +96,7 @@ ${terms.filter(t => t.year === y).map(t => `  <h3>${esc(t.standing)} · ${esc(t.
   ${t.canDo ? `<p class="can">Goal: ${esc(t.canDo)}.</p>` : ''}${t.courses.map(course).join('')}`).join('\n')}`).join('\n')}
   <h2>For AI and apps</h2>
   <p>The same catalog is at <a href="../catalog.json">catalog.json</a>, and a short guide for AI is at <a href="../llms.txt">llms.txt</a>. AI may read these pages and help people learn. Questions and answers are not published here, so that tests stay fair.</p>
-  <nav class="pol"><a href="../">Towana Academy</a><a href="../terms/">Terms of Use</a><a href="../privacy/">Privacy Policy</a><a href="../integrity/">Academic Integrity</a></nav>
+  <nav class="pol"><a href="../">Towana University</a><a href="../terms/">Terms of Use</a><a href="../privacy/">Privacy Policy</a><a href="../integrity/">Academic Integrity</a></nav>
 </main>
 </body>
 </html>
@@ -105,11 +105,11 @@ fs.mkdirSync(path.join(ROOT, 'catalog'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'catalog/index.html'), html);
 
 // AI 向けの案内（llms.txt）
-const llms = `# Towana Academy
+const llms = `# Towana University
 
 > A free online school for languages. The Department of English takes learners from zero (A1) to B2 in two years, and to C1 in four. Motto: ${P.about.motto}. Run by one person. No ads, no tracking.
 
-Towana Academy is a web app at ${URL}. Lessons are short rounds played in the browser. The whole school is taught in English. Anyone may study, with or without signing in. Without signing in, records stay in the learner's own browser.
+Towana University is a web app at ${URL}. Lessons are short rounds played in the browser. The whole school is taught in English. Anyone may study, with or without signing in. Without signing in, records stay in the learner's own browser.
 
 ## What you can read
 - [Course Catalog](${URL}catalog/): every course, its level, credits, outcomes, lessons and grading

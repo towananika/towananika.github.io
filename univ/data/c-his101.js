@@ -7,7 +7,7 @@
   const la = (window.LANG_PACKS || {}).la; if (!la) return;
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === 'his101') sj = x; }));
   if (!sj) return;
-  const SRC = 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas in Big History and well-known historical findings. Numbers are rounded, and some dates are still debated.';
+  const SRC = 'Original text written for Towana University (AI-assisted), based on widely taught ideas in Big History and well-known historical findings. Numbers are rounded, and some dates are still debated.';
   const U = (id, title, titleT, icon, hook, text, qs) => ({ id, title, titleT, icon, kind: 'read', hook, text, src: SRC, gloss: [], qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   const NEW = [
     U('lhi4', '宇宙カレンダー', 'The cosmic calendar', '📅', 'If the history of the universe were one year, when would humans appear?',

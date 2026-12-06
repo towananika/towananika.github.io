@@ -7,7 +7,7 @@
   const la = (window.LANG_PACKS || {}).la; if (!la) return;
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === 'la105') sj = x; }));
   if (!sj) return;
-  const SRC = 'Original text written for Towana Academy (AI-assisted), based on widely taught ideas about writing and well-known cases. Quotations are short or paraphrased.';
+  const SRC = 'Original text written for Towana University (AI-assisted), based on widely taught ideas about writing and well-known cases. Quotations are short or paraphrased.';
   const U = (id, title, titleT, icon, hook, text, qs) => ({ id, title, titleT, icon, kind: 'read', hook, text, src: SRC, gloss: [], qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   const NEW = [
     U('lwr4', '指で歌をたたく実験', 'The song nobody could guess', '🥁', 'Why is it so hard to remember what it was like not to know something?',
