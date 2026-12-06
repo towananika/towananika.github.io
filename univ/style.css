@@ -2078,3 +2078,6 @@ body.uweb .usite details.more { background: transparent; border: 1px solid var(-
 /* 校章が盾の形になったので、角を丸めない（2026-12-06） */
 .logo, .brand img, .crest img, .uwlogo, .idcard .logo, .admletter .lhead .logo { border-radius: 0 !important; object-fit: contain; }
 .ucrest .logo.seal { width: 88px; height: 88px; }
+/* 入学：新入生と編入生（2026-12-06） */
+.uadm a { padding: 20px 22px; } .uadm b { font-size: 22px; }
+.uwcontent #fresh, .uwcontent #xfer { scroll-margin-top: 130px; }

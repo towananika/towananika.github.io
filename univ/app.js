@@ -4107,7 +4107,7 @@
   /* 大学のサイト（2026-12-06 ひびき「大学ページは本当に大学ページのようにしたい」「大学に関するページ構成を考える」→ 5つの別ページ）
      トップ（/univ/）：校名・標語・出願と在学生の入口・5つの入口・数字・お知らせ。各ページの上に同じ案内（usnav）、下に規則。
      中身は日本語だけ（view = 'chart'）。お知らせは NEWS に足す（新しいものを上に） */
-  const USITE = { about: ['🏛️', '大学案内', '原点・理念・使命と価値・学年暦'], academics: ['📚', '学部と学科', '5つの学部と学科・科目カタログ'], admissions: ['🎓', '入学', '出願の流れ・始められる日'], life: ['🌱', '学生生活', '在学生の入口・学びの道具'], news: ['📰', 'お知らせ', '新しいこと'] };
+  const USITE = { about: ['🏛️', '大学案内', '原点・理念・使命と価値・学年暦'], academics: ['📚', '学部と学科', '5つの学部と学科・科目カタログ'], admissions: ['🎓', '入学', '新入生・編入生・始められる日'], life: ['🌱', '学生生活', '在学生の入口・学びの道具'], news: ['📰', 'お知らせ', '新しいこと'] };
   const NEWS = [
     ['2026-12-06', '大学の原点と「2つのことば」', 'とわな大学は universitas ― 教える人と学ぶ人の共同体です。土台は「なぜ？」（光）と「ありがとう」（つながり）の2つのことば。大学案内にのせました。'],
     ['2026-12-06', '新しい校章ができました', 'ふだんは盾の校章、合格通知などの正式な書類には円の印を使います。空と水平線と昇る太陽は、モットーの「光（Lux）」です。'],
@@ -4227,14 +4227,20 @@
         <p class="small tries">${PACKS.zh ? `<button class="link" data-l="zh">標準中国語をためす（作りかけ）</button>` : ''}${PACKS.nen ? ` · <button class="link" data-l="nen">新英語（非公式の実験）</button>` : ''}</p>`;
     } else if (k === 'admissions') {
       const sp = termSpan(today());
-      h = `<h2 class="group">出願の流れ</h2>
-        <ol class="usteps"><li><b>出願書</b><span>学びたいことと、学ぶ時間</span></li><li><b>入学テスト</b><span>いまの力をはかって、始める学年を決めます</span></li><li><b>合格通知</b><span>入学の誓いに署名して、入学です</span></li></ol>
+      // 新入生と編入生を1つのページに（2026-12-06 ひびき「入学ページに新入生と編入生ページを一つのページでする」）：上で2つを並べ、下にそれぞれの流れ
+      h = `<p>とわな大学への入学は2つ。はじめて大学で学ぶ<b>新入生</b>と、途中の学年から入る<b>編入生</b>です。どちらも同じ出願から始まります。</p>
+        <div class="upaths uadm"><a href="#fresh" data-jump="fresh"><b>新入生</b><span>はじめて大学で学ぶ人。1年から（英語学科は、入学テストで2年からになることも）。</span><em>流れを見る ↓</em></a>
+        <a href="#xfer" data-jump="xfer"><b>編入生</b><span>すでに力がある人、とわなで準学士をとった人。3年から。</span><em>流れを見る ↓</em></a></div>
+        ${mine ? `<button class="go big" id="toStudy">▶ 私の科目へ</button>` : `<button class="go big" id="toApply">出願する</button>`}
         <p class="small">ぜんぶで約5分。ログインしなくても出願できます。</p>
-        ${mine ? `<button class="go big" id="toStudy">▶ 私の科目へ</button>` : `<button class="go big" id="toApply">🎓 出願する</button>`}
+        <h2 class="group" id="fresh">新入生</h2>
+        <ol class="usteps"><li><b>出願書</b><span>学びたいことと、学ぶ時間</span></li><li><b>入学テスト</b><span>いまの力をはかって、始める学年を決めます</span></li><li><b>合格通知</b><span>入学の誓いに署名して、入学です</span></li></ol>
+        <div class="ucols3 two"><div><b>英語学科</b><p>ゼロからでも始められます。入学テストで A2 の力があれば2年から。</p></div><div><b>専攻未定</b><p>入門の科目から。学科を選ばずに、好きな科目をとれます。</p></div></div>
+        <h2 class="group" id="xfer">編入生</h2>
+        <ol class="usteps"><li><b>出願書</b><span>新入生と同じ出願書です</span></li><li><b>テスト</b><span>入学テストで B2 の力があれば、3年から入学できます</span></li><li><b>認定と合格通知</b><span>1〜2年の分は入学のときに認定。署名して入学です</span></li></ol>
+        <div class="ucols3 two"><div><b>とわなの準学士から</b><p>60単位で準学士をとったあと、編入学テストに合格すると3年へ進めます。</p></div><div><b>足りない基礎は</b><p>1〜2年の内容で抜けているところは、橋わたしの科目（ブリッジ）で補えます。</p></div></div>
         <h2 class="group">いつ始められるか</h2>
-        <p>いつでも始められます。いま出願すると <b>${esc(sp.n)}</b>（${esc(dShort(sp.s))} 〜 ${esc(dShort(sp.e))}）です。</p>
-        <h2 class="group">学部と学年</h2>
-        <div class="ucols3"><div><b>英語学科</b><p>ゼロからでも始められます。入学テストで、始める学年が決まります。</p></div><div><b>専攻未定</b><p>入門の科目から。学科を選ばずに、好きな科目をとれます。</p></div><div><b>編入</b><p>準学士（60単位）のあと、編入学テストに合格すると3年へ進めます。</p></div></div>
+        <p>新入生も編入生も、いつでも始められます。いま出願すると <b>${esc(sp.n)}</b>（${esc(dShort(sp.s))} 〜 ${esc(dShort(sp.e))}）です。</p>
         <h2 class="group">必要なもの</h2>
         <p>スマホかパソコンだけ。記録はこの端末に残ります。ログインすると、別の端末でも続きから学べます。</p>`;
     } else if (k === 'life') {
@@ -4261,6 +4267,7 @@
     app.querySelectorAll('[data-want]').forEach(el => el.onclick = () => { const w = me().want = me().want || [], id = el.dataset.want; me().want = w.includes(id) ? w.filter(x => x !== id) : w.concat(id); save(); const y = window.scrollY; uniSite(k); const dd = app.querySelector('details.soonl'); if (dd) dd.open = true; window.scrollTo(0, y); });
     if (k === 'life' && !mine) bindAcct();
     app.querySelectorAll('.ucard.off').forEach(a => a.onclick = e => e.preventDefault());
+    app.querySelectorAll('[data-jump]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById(a.dataset.jump); if (t) t.scrollIntoView({ behavior: 'smooth' }); });   // ページ内の場所へ（# は道すじに使っているので、動かすだけ）
     const nv = app.querySelector('.uwnav'), on = nv && nv.querySelector('.on'); if (on) nv.scrollLeft = Math.max(0, on.offsetLeft - nv.offsetLeft - 40);   // スマホでも、いまのページの名前が見えるように
     save(); window.scrollTo(0, 0);
     const ae = anc && document.getElementById(anc); if (ae) setTimeout(() => ae.scrollIntoView(), 30);
