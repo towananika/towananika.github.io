@@ -747,3 +747,7 @@
 - `CLG` in app.js（名前を変えるときはここだけ）：文理大学 College of Arts and Sciences（教養・人文・社会科学・理）／工科大学 College of Engineering／医療保健大学 College of Health Sciences／経営大学 Business School／法科大学 Law School／教育大学 College of Education／芸術大学 College of the Arts。
 - 学問の学びの大学の名前は Claude のおすすめ「文理大学」（ひびきは「一般大学」か「ただ大学」で迷っていた。あとで変えてよい）。
 - 英語名：Business School・Law School などは〇〇大学の名前。学部は School of 〇〇（教養学部も School of Liberal Arts に）。学位・卒業要件は変えない。
+
+## 健康科学科は理学部へ（2026-12-07 ひびき「理学部に入れよう」）
+- 医療保健学部・医療保健大学はなくした。健康科学科 HSC は 文理大学 › 理学部、学位は 学士（理学）Bachelor of Science。/academics/hea/ は nat/ へ転送。
+- 医療保健の学部・大学は、免許につながる課程を作るときに改めて作る。
