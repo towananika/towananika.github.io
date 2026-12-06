@@ -88,14 +88,8 @@
      "area": null,
      "description": null,
      "level": "A1",
-     "status": "open",
-     "outcomes": [
-      "Talk about people and family",
-      "Name foods and everyday things",
-      "Name actions, clothes and colors",
-      "Talk about time and weather",
-      "Name places in town and in nature"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "People and family",
       "Food",
@@ -107,10 +101,7 @@
       "Weather and feelings",
       "Around town"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "a1s",
@@ -121,17 +112,12 @@
      "area": null,
      "description": null,
      "level": "A1",
-     "status": "open",
-     "outcomes": [
-      "Spell common tricky words"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Spelling common words"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "a1g",
@@ -142,14 +128,8 @@
      "area": null,
      "description": null,
      "level": "A1",
-     "status": "open",
-     "outcomes": [
-      "Use am, is, are",
-      "Use a, an and plurals",
-      "Use the present simple (works, goes)",
-      "Make negatives and questions (don't, can)",
-      "Say what there is"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "I am, you are",
       "a, an, and plurals",
@@ -158,10 +138,7 @@
       "I can swim",
       "There is, there are"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "a1st",
@@ -172,20 +149,14 @@
      "area": null,
      "description": "Mina moves to Seattle: arriving, a lost bag, the first night. Each episode uses the week’s grammar in a real scene.",
      "level": "A1",
-     "status": "open",
-     "outcomes": [
-      "Understand what happens in each episode",
-      "Know the key words of the story"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Episode 1: Arriving in Seattle",
       "Episode 2: The lost bag",
       "Episode 3: The first night"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "w101",
@@ -196,23 +167,15 @@
      "area": null,
      "description": null,
      "level": "A1",
-     "status": "open",
-     "outcomes": [
-      "Use capital letters",
-      "End sentences with . ? !",
-      "Join ideas with and, but, because",
-      "Put words in the right order"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Capital letters",
       "Periods and question marks",
       "and, but, because",
       "Word order"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "a1p",
@@ -223,21 +186,14 @@
      "area": null,
      "description": "Hear and say the pairs that East Asian learners mix up most: r/l, b/v and more.",
      "level": "A1",
-     "status": "open",
-     "outcomes": [
-      "Hear and say r and l",
-      "Hear and say b/v and th/s",
-      "Hear short and long vowels"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "r and l",
       "b and v, th and s",
       "Short and long vowels"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "a1r",
@@ -248,20 +204,14 @@
      "area": "Arts",
      "description": null,
      "level": "A1",
-     "status": "open",
-     "outcomes": [
-      "Understand short stories",
-      "Know the key words of the stories"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "The red umbrella",
       "The painter next door",
       "The letter in the book"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     }
    ]
   },
@@ -284,19 +234,13 @@
      "area": null,
      "description": null,
      "level": "A2",
-     "status": "open",
-     "outcomes": [
-      "Use basic words for work",
-      "Talk about numbers, prices and money"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Work basics",
       "Numbers and money"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "a2s",
@@ -307,17 +251,12 @@
      "area": null,
      "description": null,
      "level": "A2",
-     "status": "open",
-     "outcomes": [
-      "Spell tricky everyday words correctly"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Tricky spellings 1"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "a2g",
@@ -328,21 +267,14 @@
      "area": null,
      "description": null,
      "level": "A2",
-     "status": "open",
-     "outcomes": [
-      "Talk about the past (went, didn’t go)",
-      "Talk about the future (will, going to)",
-      "Compare things (bigger, more expensive)"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "I went, I didn’t go",
       "will and going to",
       "bigger, more expensive"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "a2st",
@@ -353,22 +285,14 @@
      "area": null,
      "description": "Mina gets sick far from home: from the first cough to the clinic and the pharmacy.",
      "level": "A2",
-     "status": "open",
-     "outcomes": [
-      "Explain how you feel when you are sick",
-      "Talk with a doctor at a clinic",
-      "Get medicine at a pharmacy",
-      "Know the key words"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Episode 4: Feeling sick",
       "Episode 5: At the clinic",
       "Episode 6: At the pharmacy"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "a2life",
@@ -379,19 +303,13 @@
      "area": "Culture",
      "description": "Your body, the clinic and the pharmacy: what to say when you feel sick abroad.",
      "level": "A2",
-     "status": "open",
-     "outcomes": [
-      "Name parts of the body and say what hurts",
-      "Use English at a clinic and pharmacy"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "The body",
       "Clinic and pharmacy"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "usu",
@@ -402,21 +320,14 @@
      "area": "Science",
      "description": "How tall is 5 feet 6? Is 80°F hot? Pounds, miles, cups and Fahrenheit, made easy.",
      "level": "A2",
-     "status": "open",
-     "outcomes": [
-      "Picture lengths in inches, feet and miles",
-      "Picture weights and amounts in pounds, cups and gallons",
-      "Read temperatures in °F"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Length and height",
       "Weight and volume",
       "Temperature in °F"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "a2r",
@@ -427,20 +338,14 @@
      "area": "Culture",
      "description": "Thanksgiving, national parks and a nation of immigrants: the stories behind American life.",
      "level": "A2",
-     "status": "open",
-     "outcomes": [
-      "Understand short texts about American holidays, food and history",
-      "Know the key words"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Thanksgiving",
       "National parks",
       "A nation of immigrants"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     }
    ]
   },
@@ -463,19 +368,13 @@
      "area": null,
      "description": null,
      "level": "B1",
-     "status": "open",
-     "outcomes": [
-      "Use the language of meetings and email",
-      "Talk about stocks and markets"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Meetings and email",
       "Stocks and markets"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "b1r",
@@ -486,19 +385,13 @@
      "area": null,
      "description": "Roots are the “kanji” of English: learn one root and unlock many words.",
      "level": "B1",
-     "status": "open",
-     "outcomes": [
-      "Use common prefixes to guess meanings",
-      "Recognize core Latin roots in new words"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Prefixes",
       "Core roots"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "b1s",
@@ -509,17 +402,12 @@
      "area": null,
      "description": null,
      "level": "B1",
-     "status": "open",
-     "outcomes": [
-      "Spell tricky intermediate words correctly"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Tricky spellings 2"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "b1g",
@@ -530,21 +418,14 @@
      "area": null,
      "description": null,
      "level": "B1",
-     "status": "open",
-     "outcomes": [
-      "Use the present perfect (have been, have done)",
-      "Use if-sentences about real situations",
-      "Use the passive (is made, was built)"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "I have been, I have done",
       "If it rains, I will…",
       "It is made, it was built"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "b1ge",
@@ -555,22 +436,14 @@
      "area": "Society",
      "description": null,
      "level": "B1",
-     "status": "open",
-     "outcomes": [
-      "Explain American tipping customs",
-      "Explain how sleep affects memory",
-      "Discuss the pros and cons of working from home",
-      "Know the key words"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Culture: tipping in America",
       "Science: sleep and memory",
       "Society: working from home"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "b1w",
@@ -581,21 +454,14 @@
      "area": null,
      "description": null,
      "level": "B1",
-     "status": "open",
-     "outcomes": [
-      "Write a polite email with a clear request",
-      "Write a short opinion with a reason and an example",
-      "Join ideas with the right linking words"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "A polite email",
       "A short opinion",
       "Linking words"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "sp201",
@@ -606,22 +472,14 @@
      "area": null,
      "description": null,
      "level": "B1",
-     "status": "open",
-     "outcomes": [
-      "Describe a place clearly",
-      "Give a short opinion with reasons",
-      "Answer questions in an interview",
-      "Know useful phrases for talking"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Describing a place",
       "A short opinion, out loud",
       "Answering in an interview"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     }
    ]
   },
@@ -721,19 +579,13 @@
      "area": null,
      "description": null,
      "level": "B1+",
-     "status": "open",
-     "outcomes": [
-      "Give and support opinions politely",
-      "Link ideas clearly in a discussion"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Giving opinions",
       "Linking ideas"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "psy",
@@ -1023,23 +875,15 @@
      "area": null,
      "description": null,
      "level": "B2",
-     "status": "open",
-     "outcomes": [
-      "Talk about unreal situations now (If I had…, I would…)",
-      "Talk about the past that did not happen (If I had known…)",
-      "Use the present perfect continuous (I have been working)",
-      "Use passives with modals and reporting verbs"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "If I had…, I would…",
       "If I had known…",
       "I have been working",
       "It should be done, it is said that…"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "b2r",
@@ -1050,19 +894,13 @@
      "area": null,
      "description": null,
      "level": "B2",
-     "status": "open",
-     "outcomes": [
-      "Use word endings to know the part of speech",
-      "Take money words apart into their roots"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Endings",
       "Taking money words apart"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "b2s",
@@ -1073,17 +911,12 @@
      "area": null,
      "description": null,
      "level": "B2",
-     "status": "open",
-     "outcomes": [
-      "Spell money and business words correctly"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Money spelling"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "brr",
@@ -1094,23 +927,15 @@
      "area": null,
      "description": null,
      "level": "B1",
-     "status": "open",
-     "outcomes": [
-      "Know common prefixes and what they add",
-      "Know common Latin roots",
-      "Know common Greek roots",
-      "Take long words apart to guess their meaning"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Prefixes you see every day",
       "Latin roots",
       "Greek roots",
       "Taking long words apart"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "brs",
@@ -1121,21 +946,14 @@
      "area": null,
      "description": null,
      "level": "B1",
-     "status": "open",
-     "outcomes": [
-      "Hear and say f and p",
-      "Hear and say s, sh and z",
-      "Hear and say the last sound of a word"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "f and p",
       "s, sh and z",
       "The last sound of a word"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "brl",
@@ -1146,14 +964,8 @@
      "area": null,
      "description": null,
      "level": "B1",
-     "status": "open",
-     "outcomes": [
-      "Understand gonna, wanna and gotta",
-      "Understand sounds that join together",
-      "Follow a fast, casual talk",
-      "Follow YouTube-style talk: vlogs and street interviews",
-      "Know the casual phrases of online video"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Gonna, wanna, gotta",
       "Sounds that join together",
@@ -1161,10 +973,7 @@
       "Vlog: a day in my life",
       "Street interview: your comfort food"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "brc",
@@ -1175,22 +984,14 @@
      "area": null,
      "description": null,
      "level": "B1",
-     "status": "open",
-     "outcomes": [
-      "Start small talk and answer naturally",
-      "Keep a talk going with short reactions",
-      "Ask again and buy time when you do not understand",
-      "Know the key phrases"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Small talk: answer and ask back",
       "Keep it going: short reactions",
       "Ask again and buy time"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "brf",
@@ -1201,14 +1002,8 @@
      "area": null,
      "description": null,
      "level": "B1",
-     "status": "open",
-     "outcomes": [
-      "Find the main idea quickly",
-      "Read in chunks, in the order English is written",
-      "Scan for facts you need",
-      "Guess new words from the words around them",
-      "Know the key words of the texts"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Find the main idea",
       "Scan for facts",
@@ -1216,10 +1011,7 @@
       "Read in chunks",
       "Chunks without slashes"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "gmc",
@@ -1318,13 +1110,8 @@
      "area": null,
      "description": null,
      "level": "B2+",
-     "status": "open",
-     "outcomes": [
-      "Report what writers say with the right verb",
-      "Find the main idea and the best summary",
-      "Say the same idea in other words",
-      "Summarize a short talk and use sources honestly"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Reporting verbs",
       "Find the main idea",
@@ -1332,10 +1119,7 @@
       "Summarizing a short talk",
       "Using sources honestly"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "c1d",
@@ -1346,11 +1130,8 @@
      "area": null,
      "description": null,
      "level": "B2+",
-     "status": "open",
-     "outcomes": [
-      "Follow each person’s position in a discussion",
-      "Use phrases for agreeing, disagreeing and building on ideas"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "A four-day work week?",
       "Will cash disappear?",
@@ -1358,10 +1139,7 @@
       "Too many tourists?",
       "Tipping: yes or no?"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "c1l",
@@ -1372,11 +1150,8 @@
      "area": null,
      "description": null,
      "level": "B2+",
-     "status": "open",
-     "outcomes": [
-      "Follow the main idea of a talk",
-      "Know the key words of the talks"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Lecture: why languages change",
       "Radio: the morning brief",
@@ -1384,10 +1159,7 @@
       "Lecture: a short history of money",
       "Radio interview: the power of walking"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "lhl",
@@ -1398,21 +1170,14 @@
      "area": "Science",
      "description": "Why studying a little, often, beats cramming, and why testing yourself works.",
      "level": "B1",
-     "status": "open",
-     "outcomes": [
-      "Explain spacing and retrieval practice",
-      "Explain how sleep and exercise support learning",
-      "Know the key words"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Spacing: study a little, often",
       "Retrieval: test yourself",
       "Sleep and exercise"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "lgq",
@@ -1423,21 +1188,14 @@
      "area": "Science",
      "description": "Who sits where? Is that a good reason? Puzzles that train clear thinking.",
      "level": "B1",
-     "status": "open",
-     "outcomes": [
-      "Solve logic puzzles in English",
-      "Reason with everyday numbers",
-      "Spot weak arguments"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Who sits where?",
       "Everyday numbers",
       "Is that a good reason?"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "spa1",
@@ -1448,21 +1206,14 @@
      "area": "World languages",
      "description": null,
      "level": "B1",
-     "status": "open",
-     "outcomes": [
-      "Greet people and introduce yourself in Spanish",
-      "Use numbers and café words",
-      "Order in a café and ask the price"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Hola! Greetings",
       "Numbers and the café",
       "At a café in Madrid"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "spa2",
@@ -1487,21 +1238,14 @@
      "area": "World languages",
      "description": null,
      "level": "B1",
-     "status": "open",
-     "outcomes": [
-      "Greet people and introduce yourself in French",
-      "Use numbers and café words",
-      "Order in a café and ask the price"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Bonjour! Greetings",
       "Numbers and the café",
       "At a café in Paris"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "fre2",
@@ -1526,14 +1270,8 @@
      "area": "Arts",
      "description": "Learn how people really talk, from famous kinds of scenes in movies and TV (original scripts).",
      "level": "B2+",
-     "status": "open",
-     "outcomes": [
-      "Talk about films and series with the right words",
-      "Understand how natural TV dialogue works",
-      "Read a scene and catch what people really mean",
-      "Use subtitles wisely to learn",
-      "Follow a fast sitcom scene and its jokes"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Words of film",
       "Why TV dialogue sounds real",
@@ -1541,10 +1279,7 @@
       "Using subtitles wisely",
       "Sitcom scene: whose dishes?"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "hlt",
@@ -1555,23 +1290,15 @@
      "area": "Science",
      "description": "Health news, doctors’ visits and how medicine finds out what works.",
      "level": "B2+",
-     "status": "open",
-     "outcomes": [
-      "Use the words doctors and patients use",
-      "Explain how the body fights illness",
-      "Read the directions and warnings on medicine",
-      "Understand health news without being misled"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Words at the doctor’s",
       "How vaccines train the body",
       "Reading medicine directions",
       "Reading health news"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "sci2",
@@ -1596,23 +1323,15 @@
      "area": "Society",
      "description": "The trolley problem, the ring of invisibility and other big questions about right and wrong.",
      "level": "B2+",
-     "status": "open",
-     "outcomes": [
-      "Use the words of moral arguments",
-      "Explain a classic thought experiment",
-      "Discuss fairness with reasons on both sides",
-      "Argue about AI and decisions about people"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Words of ethics",
       "The trolley problem",
       "What is a fair wage?",
       "Should AI decide about people?"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "art",
@@ -1623,23 +1342,15 @@
      "area": "Arts",
      "description": "Why some art and design works on us: color, shape, and the stories behind famous works.",
      "level": "B2+",
-     "status": "open",
-     "outcomes": [
-      "Describe art with the right words",
-      "Look at a painting slowly and talk about it",
-      "Explain what makes everyday design good",
-      "Read about an artist’s life and work"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Words of art",
       "Looking at a painting slowly",
       "Good design goes unnoticed",
       "Van Gogh’s letters"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "sci3",
@@ -1676,14 +1387,8 @@
      "area": null,
      "description": null,
      "level": "C1",
-     "status": "open",
-     "outcomes": [
-      "Use words for ideas and arguments",
-      "Use words for change and cause",
-      "Use words for research and evidence",
-      "Compare and contrast ideas",
-      "Make careful claims without saying too much"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Words for ideas and arguments",
       "Words for change and cause",
@@ -1691,10 +1396,7 @@
       "Words for comparing and contrasting",
       "Words for careful claims"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "c1r",
@@ -1705,11 +1407,8 @@
      "area": null,
      "description": null,
      "level": "C1",
-     "status": "open",
-     "outcomes": [
-      "Find the main argument of a long article",
-      "Know the key words of the articles"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "When prices rise",
       "The quiet power of compounding",
@@ -1717,10 +1416,7 @@
       "Why city homes cost so much",
       "Why we make money mistakes"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "c1g",
@@ -1731,23 +1427,15 @@
      "area": null,
      "description": null,
      "level": "C1",
-     "status": "open",
-     "outcomes": [
-      "Know the endings of academic words (-logy, -ism, -cracy)",
-      "Know Greek roots used in science",
-      "Know Latin roots used in law and money",
-      "Take long academic words apart"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Endings of academic words",
       "Greek roots in science",
       "Latin roots in law and money",
       "Taking long academic words apart"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "m1",
@@ -1868,21 +1556,14 @@
      "area": null,
      "description": null,
      "level": "C1",
-     "status": "open",
-     "outcomes": [
-      "Write clear work emails",
-      "Run and follow a short meeting",
-      "Know business words"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Work emails that get answers",
       "A short meeting",
       "Words for teamwork"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "mnf",
@@ -1893,21 +1574,14 @@
      "area": null,
      "description": null,
      "level": "C1",
-     "status": "open",
-     "outcomes": [
-      "Read a short earnings summary",
-      "Explain risk to a client in plain English",
-      "Know market words"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Investing words",
       "Reading an earnings summary",
       "Explaining risk to a client"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "c2b",
@@ -1918,20 +1592,14 @@
      "area": null,
      "description": null,
      "level": "C1",
-     "status": "open",
-     "outcomes": [
-      "Understand short passages from classic English texts",
-      "Know older and literary words"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Tom Sawyer paints the fence",
       "The first lines of Pride and Prejudice",
       "The Gettysburg Address"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "c2w",
@@ -1942,22 +1610,14 @@
      "area": null,
      "description": null,
      "level": "C1",
-     "status": "open",
-     "outcomes": [
-      "Turn a topic into a clear research question and thesis",
-      "Use sources honestly: quote, paraphrase and cite",
-      "Organize a short paper",
-      "Know research-writing words"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "From topic to thesis",
       "Using sources honestly",
       "The shape of a short paper"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "c2n",
@@ -1968,20 +1628,14 @@
      "area": null,
      "description": null,
      "level": "C1",
-     "status": "open",
-     "outcomes": [
-      "Choose the right verb for looking and speaking",
-      "Choose words with the right strength"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Ways of looking",
       "Ways of speaking",
       "Strong and soft words"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "c2p",
@@ -1992,21 +1646,14 @@
      "area": null,
      "description": null,
      "level": "C1",
-     "status": "open",
-     "outcomes": [
-      "Follow a short talk and its structure",
-      "Handle questions after a talk",
-      "Use signposting phrases"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Signposting phrases",
       "A three-minute talk",
       "Handling questions"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "c2f",
@@ -2017,14 +1664,8 @@
      "area": null,
      "description": null,
      "level": "C1",
-     "status": "open",
-     "outcomes": [
-      "Read the main financial statements",
-      "Use the words of stocks and bonds",
-      "Explain funds and how they are run",
-      "Talk about risk and the rules of finance",
-      "Follow the words of the whole economy"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Financial statements",
       "Stocks and bonds",
@@ -2032,10 +1673,7 @@
       "Risk and regulation",
       "The whole economy"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "c2i",
@@ -2046,23 +1684,15 @@
      "area": null,
      "description": null,
      "level": "C1",
-     "status": "open",
-     "outcomes": [
-      "Know the basic words of interpreting and translation",
-      "Avoid false friends between Asian languages and English",
-      "Change big numbers between Asian and English units",
-      "Choose natural English over word-for-word translation"
-     ],
+     "status": "coming soon",
+     "outcomes": [],
      "lessons": [
       "Words of interpreting",
       "False friends",
       "Interpreting numbers",
       "Beyond word for word"
      ],
-     "grading": {
-      "weeklyQuizzes": 0,
-      "finalExam": 100
-     }
+     "grading": null
     },
     {
      "id": "g1",
@@ -2139,7 +1769,7 @@
  ],
  "counts": {
   "courses": 79,
-  "open": 63,
+  "open": 11,
   "lessons": 331
  },
  "note": "Course names, outcomes and lesson titles only. Questions and answers are not published, so that tests stay fair."

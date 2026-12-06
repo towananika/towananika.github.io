@@ -1243,7 +1243,11 @@
   /* C1 の科目は、B2 の必修がそろってから（2026-12-04 ひびき「すべてのC1を受講した学生からはずす。B2にかえる」）。B2 は語・読む・聞く・文法の土台 */
   const b2Done = p => sjInfo(p).filter(x => (x.lv === 'B2' || x.lv === 'B2+') && x.sj.cat === 'req' && !x.sj.soon && !wordOnlyThin(p, x.sj)).every(x => ['T', 'C'].includes(sjState(p, x.sj)));
   const c1Locked = (p, x) => ['C1', 'C2'].includes(x.lv) && !p.noPlace && !b2Done(p);
-  function regChoices(p) { const r = regOf(p), now = r.terms[r.term] || []; return sjInfo(p).filter(x => !x.sj.soon && x.sj.units && !(wordOnlyThin(p, x.sj) && !now.includes(x.sj.id)) && !(c1Locked(p, x) && !now.includes(x.sj.id)) && !['T', 'C', 'A'].includes(sjState(p, x.sj)) && failsOf(p, x.sj.id) <= RETAKES); }
+  /* 14講そろうまで準備中（2026-12-06 ひびき「講座は14講とテストが用意されるまでは準備中または非表示にして」）。
+     講（どの講にも小テストがつく）が READY_N に足りない科目は、科目選択に出さず、学科・大学のページでは「準備中」。いまの学期にもう取っている人は続けられる */
+  const READY_N = 14;
+  const notReady = sj => !!sj.soon || (sj.units || []).length < READY_N;
+  function regChoices(p) { const r = regOf(p), now = r.terms[r.term] || []; return sjInfo(p).filter(x => !x.sj.soon && x.sj.units && !(notReady(x.sj) && !now.includes(x.sj.id)) && !(wordOnlyThin(p, x.sj) && !now.includes(x.sj.id)) && !(c1Locked(p, x) && !now.includes(x.sj.id)) && !['T', 'C', 'A'].includes(sjState(p, x.sj)) && failsOf(p, x.sj.id) <= RETAKES); }
   /* 学科をなくして1つに：英語以外の学科の記録を、教養（la）の記録へ写す（一度だけ。元の記録は消さない）。
      講の点・合格日・最初の点・回数・最高点・復習の語・期末と練習テスト。申請は、教養に入学していなければ学科の申請をそのまま写し、
      入学していれば今学期の科目を足す（18 単位をこえる分は単位外）。いまの学科が英語以外なら、教養へ切りかえる */
@@ -3287,7 +3291,7 @@
   function growRec(p) {
     if (!RND) return null;
     const grow = randProfile().xs.filter(x => x.box === 'grow').sort((a, b) => b.int - a.int);
-    const openIn = (pk, id) => { const pp = PACKS[pk]; if (!pp || !isUni(pp)) return null; const x = sjInfo(pp).find(y => y.sj.id === id && !y.sj.soon && !y.sj.xl && (y.sj.units || []).length); return x && !subjectDone(pp, x.sj) ? x : null; };
+    const openIn = (pk, id) => { const pp = PACKS[pk]; if (!pp || !isUni(pp)) return null; const x = sjInfo(pp).find(y => y.sj.id === id && !notReady(y.sj) && !y.sj.xl); return x && !subjectDone(pp, x.sj) ? x : null; };
     for (const g of grow) for (const id of REC_F[g.f] || []) { const x = openIn(p.id, id); if (x) return { f: g.f, x, pk: p.id }; }
     for (const g of grow) for (const id of REC_F[g.f] || []) for (const pk of ['en'].concat(CDEPTS)) { const x = openIn(pk, id); if (x) return { f: g.f, x, pk }; }
     return null;
@@ -4009,7 +4013,7 @@
     [['LA', 'LIN', 'PHI'], 'think', '🔤', 'ことばと考え方', 'Language and thinking'], [['STA', 'DAT', 'AI'], 'data', '📊', 'データとAI', 'Data and AI']];
   function ktreeHtml(d, L, ja) {
     const xs = sjInfo(d).filter(x => !x.sj.xl), enr = !!(S.reg && S.reg[d.id] && S.reg[d.id].term), mine = enr && S.lang === d.id;
-    const st = x => x.sj.soon ? 'soon' : !enr ? 'todo' : hasCr(d, x.sj) ? 'done' : sjState(d, x.sj) === 'IP' ? 'ip' : 'todo';
+    const st = x => x.sj.soon || (notReady(x.sj) && !(enr && (hasCr(d, x.sj) || sjState(d, x.sj) === 'IP'))) ? 'soon' : !enr ? 'todo' : hasCr(d, x.sj) ? 'done' : sjState(d, x.sj) === 'IP' ? 'ip' : 'todo';
     const stg = x => d.fields ? stageOf(x) : Math.min(3, Math.max(1, Math.floor((parseInt(String(x.code).replace(/\D+/g, ''), 10) || 100) / 100)));
     let groups;
     if (d.fields) groups = d.fields.map(f => ({ ic: f.icon, nm: ja ? f.title : (f.titleT || f.title), xs: f.ids.map(id => xs.find(x => x.sj.id === id)).filter(Boolean) }));
@@ -4025,7 +4029,7 @@
     const mark = { done: '✓', ip: '●', next: '▶', todo: '○', soon: '…' };
     const body = groups.map((g, gi) => {
       const next = g.xs.filter(x => st(x) === 'todo').sort((a, b) => stg(a) - stg(b))[0];
-      const got = g.xs.filter(x => st(x) === 'done').length, live = g.xs.filter(x => !x.sj.soon).length;
+      const got = g.xs.filter(x => st(x) === 'done').length, live = g.xs.filter(x => st(x) !== 'soon').length;
       const rows = [1, 2, 3, 4].map(k => { const ys = g.xs.filter(x => stg(x) === k); if (!ys.length) return '';
         return `<li class="kst"><span class="kstn">${k} · ${L(KST[k - 1][0], KST[k - 1][1])}</span><div class="kcs">${ys.map(x => { const s = x === next && enr ? 'next' : st(x);
           return `<${mine && !x.sj.soon ? `button data-syl="${esc(x.sj.id)}"` : 'span'} class="kc k-${s}"><i aria-hidden="true">${mark[s]}</i><span class="code">${esc(x.code)}</span><span class="kn">${esc(ja ? x.sj.title : (x.sj.titleT || x.sj.title))}</span><span class="vh">${lab[s]}</span></${mine && !x.sj.soon ? 'button' : 'span'}>`; }).join('')}</div></li>`; }).join('');
@@ -4080,7 +4084,7 @@
       <p class="small">${L('まだ手がかりがありません。授業を受けたり、英語学科のランダム勉強や適性ラボをためしたりすると、ここに％と理由が出ます。', 'No clues yet. Take some classes, or try Random study and the Aptitude Lab in the Department of English. Then a % and the reasons show here.')}</p></div>`;
     const findC = id => { for (const d of ['la'].concat(CDEPTS)) { const p = PACKS[d]; const x = p && sjInfo(p).find(y => y.sj.id === id); if (x) return x; } return null; };
     const doneC = x => Object.keys(S.reg || {}).some(pid => PACKS[pid] && PACKS[pid].content && S.reg[pid].term && infoOf(PACKS[pid], x.sj.id) && hasCr(PACKS[pid], x.sj));
-    const cs = f.cs.map(findC).filter(x => x && !x.sj.soon && !doneC(x)).slice(0, 3);
+    const cs = f.cs.map(findC).filter(x => x && !notReady(x.sj) && !doneC(x)).slice(0, 3);
     return `<div class="fitc"><h2 class="group">${L('あなたに合いそうな学科・科目', 'Departments and courses that may suit you')}</h2>
       <p class="small">${L(`手がかり ${f.clues} 個からの目安です。決めつけではありません。`, `An estimate from ${f.clues} clue(s). Not a verdict.`)}</p>
       <ul class="fitl">${f.rows.map(r => `<li class="${r.d === cur ? 'cur' : ''}"><span class="fn">${DICON(r.d)} ${esc(dn(r.d))}${r.d === cur ? ` <small>${L('この学科', 'this one')}</small>` : ''}</span><span class="fb" aria-hidden="true"><i style="width:${r.pct}%"></i></span><b>${r.pct}%</b>${r.why.length ? `<span class="fw">${r.why.map(esc).join(' · ')}</span>` : ''}</li>`).join('')}</ul>
@@ -4094,7 +4098,7 @@
     const sName = sj => ja ? sj.title : (sj.titleT || sj.title);
     const lvName = l => ja ? l.title : (l.titleT || l.title);
     const cmap = new Map(sjInfo(d).map(x => [x.sj.id, x.code])), code = (l, sj) => cmap.get(sj.id) || sj.code || '';
-    const crs = l => `<ul class="dcl">${l.subjects.filter(sj => !sj.xl).map(sj => `<li class="${sj.soon ? 'soon' : ''}"><span class="code">${esc(code(l, sj))}</span> ${esc(sName(sj))}${sj.soon ? ` <small>${L('準備中', 'coming soon')}</small>` : ''}${sj.tp ? `<small class="dtp">${esc(ja ? sj.tp[0] : sj.tp[1])}</small>` : ''}</li>`).join('')}</ul>`;
+    const crs = l => `<ul class="dcl">${l.subjects.filter(sj => !sj.xl).map(sj => `<li class="${notReady(sj) ? 'soon' : ''}"><span class="code">${esc(code(l, sj))}</span> ${esc(sName(sj))}${notReady(sj) ? ` <small>${L('準備中', 'coming soon')}</small>` : ''}${sj.tp ? `<small class="dtp">${esc(ja ? sj.tp[0] : sj.tp[1])}</small>` : ''}</li>`).join('')}</ul>`;
     const others = OPEN_D.filter(o => o !== id && PACKS[o] && isUni(PACKS[o]));
     const mineD = S.lang === id && phase(d) !== 'new';
     app.innerHTML = `
@@ -4180,7 +4184,7 @@
       <p class="uwlegal"><a href="terms/">利用規約</a><a href="privacy/">プライバシーポリシー</a><a href="#" data-top>ページの上へ ↑</a></p></div></div></footer>`; };
   // 広い帯の絵：夜明けの空・太陽・緑の丘・青い水（校章の3色）
   const uniCount = () => {
-    const open = d => d && d.levels ? sjInfo(d).filter(x => !x.sj.soon && !x.sj.xl && (x.sj.units || []).length) : [];
+    const open = d => d && d.levels ? sjInfo(d).filter(x => !notReady(x.sj) && !x.sj.xl) : [];
     const la = open(PACKS[UNI]), en = open(PACKS.en), f = new Set(la.map(x => String(x.code).split(' ')[0]));
     return { la, en, fields: f, n: new Set(la.concat(en).map(x => x.sj.id)).size };
   };
