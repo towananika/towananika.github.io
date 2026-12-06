@@ -1470,7 +1470,7 @@
   const bindOtherDept = () => app.querySelectorAll('[data-dept]').forEach(b => b.onclick = () => sail(b.dataset.dept));
   // 分野の名前（学科に fields がない時は、科目の番号の頭で分ける）
   // 学部（2026-12-06 ひびき「系列にせず、用語あると思う」：大学の用語どおり 学部 › 学科）。分野（科目番号の頭）＝学科 → 学部
-  const KEI = [['hum', '人文学部', ['HUM', 'PHI', 'HIS', 'LIT', 'LIN', 'KOR', 'JPN', 'CHN', 'ENG', 'ANG']], ['soc', '社会科学部', ['ECO', 'PSY', 'SOC', 'ANT']], ['nat', '理学部', ['SCI', 'BIO', 'STA']], ['eng', '工学部', ['AI']], ['gen', '教養学部', ['LA', 'GEN', 'xl', 'etc']]];
+  const KEI = [['hum', '人文学部', ['HUM', 'PHI', 'HIS', 'LIT', 'LIN', 'KOR', 'JPN', 'CHN', 'ENG', 'ANG']], ['soc', '社会科学部', ['ECO', 'PSY', 'SOC', 'ANT']], ['nat', '理学部', ['SCI', 'BIO', 'STA']], ['eng', '工学部', ['AI']], ['gen', '教養学部', ['LAS', 'LA', 'GEN', 'xl', 'etc']]];
   // 専攻（2026-12-06 ひびき「それも追加しよ」：大学 → 学部 → 学科 → 専攻）。科目の多い学科だけ。専攻を決めなくても、どの科目もとれる。
   // 番号で決める学科は科目番号の一覧、英語学科は科目名で（教養の科目などは専攻なし）
   const AREA = f => [['life', '社会と暮らし', [101, 105, 130, 135].map(n => f + ' ' + n)], ['pol', '政治と論争', [215, 250, 340].map(n => f + ' ' + n)]];
@@ -1478,7 +1478,13 @@
     ENG: [['biz', 'ビジネス・金融の英語', /ビジネス|金融|経済|交渉|Numbers/], ['ling', '英語学（音・語・文法）', /英語語彙|音声学|形態論|語根|つづり|文法|ゲルマン|ラテン|まちがえやすい音/], ['rw', '読む・書く', /Reading|Writing|講読|要約|Paper|長文|読む|原書|ニュアンス|翻訳/], ['sp', '話す・聞く', /語彙|物語|会話|Speaking|リスニング|議論|ディスカッション|プレゼン|生活|医療|聞き取る|通訳/]] };
   const majorOf = x => { const f = String(x.code).split(' ')[0], ms = MAJ[f]; if (!ms) return ''; const c = String(x.code).replace(/H$/, ''); const m = ms.find(([, , r]) => Array.isArray(r) ? r.includes(c) : r.test(x.sj.title || '')); return m ? m[0] : ''; };
   const keiOf = f => (KEI.find(k => k[2].includes(f)) || KEI[KEI.length - 1])[0];
-  const FLD = { ECO: ['💰', '経済学'], PSY: ['🧠', '心理学'], HUM: ['🧍', '人間学'], SCI: ['🔬', '自然科学'], HIS: ['🏺', '歴史'], LA: ['🧭', '教養の基礎'], LIN: ['🗣️', '言語学'], STA: ['📊', '統計'], LIT: ['📚', '文学'], PHI: ['🤔', '哲学'], AI: ['🤖', 'AI'], BIO: ['🧬', '生物学'], SOC: ['👥', '社会学'], ANT: ['🌏', '人類学'], KOR: ['🇰🇷', '韓国学'], JPN: ['🇯🇵', '日本学'], CHN: ['🏮', '中国語圏'], GEN: ['🎨', '教養'], ENG: ['🔤', '英語'], ANG: ['🗽', '英語圏地域'] };
+  const FLD = { ECO: ['💰', '経済学'], PSY: ['🧠', '心理学'], HUM: ['🧍', '人間学'], SCI: ['🔬', '自然科学'], HIS: ['🏺', '歴史'], LA: ['🧭', '教養の基礎'], LIN: ['🗣️', '言語学'], STA: ['📊', '統計'], LIT: ['📚', '文学'], PHI: ['🤔', '哲学'], AI: ['🤖', 'AI'], BIO: ['🧬', '生物学'], SOC: ['👥', '社会学'], ANT: ['🌏', '人類学'], KOR: ['🇰🇷', '韓国学'], JPN: ['🇯🇵', '日本学'], CHN: ['🏮', '中国語圏'], GEN: ['🎨', '幅広いテーマ'], ENG: ['🔤', '英語'], ANG: ['🗽', '英語圏地域'], LAS: ['🧩', '教養学'] };
+  /* 教養（卒業要件）と教養学科（専攻）は別もの（2026-12-06 ひびき「教養と教養学科はことなるので、教養学科追加して」）：
+     教養＝すべての学生がとる 30 単位（区分「教養」の科目）。LA（教養の基礎）と GEN（幅広いテーマ）は科目のまとまりで、学科ではない（専攻にできない）。
+     教養学科 LAS＝分野をまたぐ専攻（アメリカの Liberal Studies・ICU の形）。自分の番号の科目はなく、人文・社会科学・理・工の科目を組み合わせる：
+     FAC_REQ.gen 36（300番台以上 12）、そのうち LAS_SPREAD 3 つ以上の学部からそれぞれ LAS_FAC 6 単位以上。数えない科目：区分が教養の科目（教養に数えるので）、英語学科のことばの科目、
+     ほかに届け出た専攻・副専攻の学科の科目。1つの科目は1回だけ：教養学科に数えた科目は、ほかの学科の専攻には数えない。届け出たときだけ数える */
+  const LAS_SPREAD = 3, LAS_FAC = 6, NOT_DEPT = ['LA', 'GEN'];
   /* 自由専攻と専攻（2026-12-06 ひびき「とわなに入学したら自由選考となる。どの科目も自由に受けられる。専攻をとるには、決まった専攻科目など卒業要件を満たすべき」）：
      入学したらだれでも自由専攻。1つの学科（科目番号の前の文字）の科目で MAJOR_CR 単位、うち 300番台以上 MAJOR_UP 単位をとると、その学科が専攻（学士の学位に書く）。
      アメリカの大学の major（30〜36単位・上級科目つき）と同じくらい。満たさなければ学士（自由専攻）。2つ満たせば2つとも（ダブルメジャー）。
@@ -1501,7 +1507,7 @@
   function majorsOf(p) {
     const m = {}; if (!p || !isUni(p)) return [];
     const pm = (regOf(p).mplan || {}).major, seen = new Set();   // 同じ科目が2つの学科に入るときは、主専攻の学科に1回だけ
-    sjInfo(p).slice().sort((a, b) => (String(b.code).split(' ')[0] === pm) - (String(a.code).split(' ')[0] === pm)).forEach(x => { const [f, no] = String(x.code).split(' '), n = parseInt(no, 10) || 0; if (!FLD[f] || f === 'LA' || seen.has(x.sj.id)) return; seen.add(x.sj.id);
+    sjInfo(p).slice().sort((a, b) => (String(b.code).split(' ')[0] === pm) - (String(a.code).split(' ')[0] === pm)).forEach(x => { const [f, no] = String(x.code).split(' '), n = parseInt(no, 10) || 0; if (!FLD[f] || NOT_DEPT.includes(f) || f === 'LAS' || seen.has(x.sj.id)) return; seen.add(x.sj.id);
       const o = m[f] = m[f] || { f, cr: 0, up: 0, own: 0, avail: 0, upAvail: 0 }, c = x.sj.credits || 0, r0 = regOf(p);
       if (!notReady(x.sj)) { o.avail += c; if (n >= 300) o.upAvail += c; }
       if (hasCr(p, x.sj)) { o.cr += c; if (n >= 300) o.up += c; if (!(r0.granted || []).includes(x.l.id) && !(r0.xcr || {})[x.sj.id]) o.own += c; } });
@@ -1511,7 +1517,18 @@
     Object.keys(XLIST).forEach(f => { if (!FLD[f]) return; XLIST[f].forEach(g => { const src = m[g]; if (!src || !mine2.includes(f) || mine2.includes(g)) return;   // 届け出た専攻にだけ。二重専攻で両方なら、重ねて数えない
       const o = m[f] = m[f] || { f, cr: 0, up: 0, own: 0, avail: 0, upAvail: 0 }, add = Math.min(XL_MAX, src.cr), r = add / (src.cr || 1);
       o.cr += add; o.up += Math.min(add, src.up); o.own += Math.min(add, Math.round(src.own * r)); o.xl = add; o.avail += Math.min(XL_MAX, src.avail); o.upAvail += Math.min(XL_MAX, src.upAvail); }); });
-    return Object.values(m).map(o => { const [MC, MU] = majReqOf(o.f); return Object.assign(o, { need: MC, needUp: MU, ownNeed: ownNeed(MC), met: o.cr >= MC && o.up >= MU && o.own >= ownNeed(MC), open: o.avail >= MC && o.upAvail >= MU }); })
+    { const mp = regOf(p).mplan || {}, decl = mine2.includes('LAS'), other = [pm, pm2, mp.minor, mp.minor2].filter(f => f && f !== 'LAS'), used = new Set(), r0 = regOf(p);   // 教養学科（上の LAS の説明）
+      const o = { f: 'LAS', cr: 0, up: 0, own: 0, avail: 0, upAvail: 0, fac: {}, facA: {} };
+      sjInfo(p).forEach(x => { const [f, no] = String(x.code).split(' '), n = parseInt(no, 10) || 0, k = keiOf(f), c = x.sj.credits || 0;
+        if (!FLD[f] || f === 'ENG' || f === 'LAS' || NOT_DEPT.includes(f) && f !== 'LA' || other.includes(f) || x.sj.cat === 'gen' || used.has(x.sj.id)) return; used.add(x.sj.id);
+        if (!notReady(x.sj)) { o.avail += c; if (n >= 300) o.upAvail += c; o.facA[k] = (o.facA[k] || 0) + c; }
+        if (!decl || !hasCr(p, x.sj)) return;
+        const own = !(r0.granted || []).includes(x.l.id) && !(r0.xcr || {})[x.sj.id];
+        o.cr += c; if (n >= 300) o.up += c; if (own) o.own += c; o.fac[k] = (o.fac[k] || 0) + c;
+        const q = m[f]; if (q) { q.cr -= c; if (n >= 300) q.up -= c; if (own) q.own -= c; } });   // 教養学科に数えた科目は、ほかの学科には数えない
+      const spr = fc => Object.keys(fc).filter(k => k !== 'gen' && fc[k] >= LAS_FAC).length;
+      o.spread = spr(o.fac); o.spreadA = spr(o.facA); m.LAS = o; }
+    return Object.values(m).map(o => { const [MC, MU] = majReqOf(o.f), sp = o.f !== 'LAS' || o.spread >= LAS_SPREAD, spA = o.f !== 'LAS' || o.spreadA >= LAS_SPREAD; return Object.assign(o, { need: MC, needUp: MU, ownNeed: ownNeed(MC), met: o.cr >= MC && o.up >= MU && o.own >= ownNeed(MC) && sp, open: o.avail >= MC && o.upAvail >= MU && spA }); })
       .sort((a, b) => (b.met - a.met) || (b.cr - a.cr) || (b.open - a.open) || (b.avail - a.avail));
   }
   const fldName = f => FLD[f] ? FLD[f][1] : f;
@@ -1524,18 +1541,19 @@
   /* 専攻ごとの必要単位（2026-12-06 ひびき「必要単位を専攻ごとにせつめいすべき」）：学部の中の学科（科目番号の前の文字）ごとに、専攻の単位・うち300番台以上・とわな大学で最低。
      卒業要件のページ（gradRulesHtml）と卒業タブ（gradPage の折りたたみ）で同じ表。数字は FAC_REQ（学部ごと）から */
   function majTableHtml(mine) {
-    const FN = KEI.filter(k => k[0] !== 'gen'), cnt = n => `<span class="small">${t('{0}科目', n / 3)}</span>`;
+    const FN = KEI.map(([k, l, fs]) => [k, l, k === 'gen' ? ['LAS'] : fs]), cnt = n => `<span class="small">${t('{0}科目', n / 3)}</span>`;
     const ex = KEI[1][2][0], [ec, eu] = majReqOf(ex);
     return `<p>${t('専攻をとるには、その学科の科目（科目番号の前の文字が同じもの）で、次の単位を修得します。たとえば{0}は、{1} の科目で {2} 単位（{3}科目）、そのうち300番台以上の科目で {4} 単位、とわな大学で {5} 単位以上です。', esc(t(fldName(ex))), ex, ec, ec / 3, eu, ownNeed(ec))}</p>
       <div class="tscroll"><table class="tr grades majtab"><tr class="gch"><th>${t('専攻')}</th><td>${t('必要')}</td><td>${t('うち300番台以上')}</td><td>${t('とわなで最低')}</td></tr>${FN.map(([k, l, fs]) => `<tr class="mfac"><th colspan="4">${t(l)}</th></tr>` + fs.filter(f => FLD[f]).map(f => { const [c, u] = majReqOf(f); return `<tr class="${(mine || []).includes(f) ? 'on' : ''}"><th>${esc(t(fldName(f)))}<span class="small">${f}</span></th><td><b>${c}</b>${cnt(c)}</td><td>${u}</td><td>${ownNeed(c)}</td></tr>`; }).join('')).join('')}</table></div>
-      <p class="small">${t(FAC_WHY)} ${t('第二専攻も同じ数です。副専攻は、どの学科でも {0} 単位（うち300番台以上 {1}、とわな大学で {2} 以上）です。', MINOR_CR, MINOR_UP, ownNeed(MINOR_CR))}</p>`;
+      <p class="small">${t('<b>教養学科</b>は、自分の番号の科目がない、分野をまたぐ専攻です。人文・社会科学・理・工の科目を組み合わせ、そのうち {0} つ以上の学部からそれぞれ {1} 単位以上とります。区分が「教養」の科目（卒業要件の教養に数える科目）と、英語学科のことばの科目は数えません。', LAS_SPREAD, LAS_FAC)}</p>
+      <p class="small">${t(FAC_WHY)} ${t('第二専攻も同じ数です。副専攻は、どの学科でも {0} 単位（うち300番台以上 {1}、とわな大学で {2} 以上）です。教養学科は副専攻にはできません。', MINOR_CR, MINOR_UP, ownNeed(MINOR_CR))}</p>`;
   }
   const FAC_INTRO = {
     hum: ['人間が考え、語り、書いてきたものを学ぶ', '人文学部は、ことば・考え・歴史・文学・文化を通して「人間とは何か」を学ぶ学部です。昔の人の言葉や外国の文化にふれ、自分とちがう見方を本気で理解しようとすることで、ものごとを深く読み、自分の言葉で考えを伝えられる人を育てます。'],
     soc: ['人と社会がどう動くかを、理論とデータで学ぶ', '社会科学部は、お金・心・人の集まり・文化のしくみを、理論とデータで学ぶ学部です。身のまわりの出来事やニュースを「なぜそうなるのか」から説明でき、よりよい選択と社会のしくみづくりに生かせる人を育てます。'],
     nat: ['自然のしくみを、観察と数で確かめる', '理学部は、物質・生命・データを相手に、観察し、仮説を立て、数で確かめる学部です。思いこみではなく証拠で考え、わからないことを順序だてて調べられる人を育てます。'],
     eng: ['学んだ知識で、役に立つものを作る', '工学部は、知識を使って、実際に動くもの・役に立つしくみを作る学部です。いまは AI 学科から始め、AI のしくみと限界を理解して、上手に使い、責任をもって作れる人を育てます。'],
-    gen: ['どの学部でも土台になる、考える力と書く力', '教養学部は、考える・書く・調べる・数で見るといった、どの分野でも使う土台を学ぶ学部です。すべての学生がここで基礎を固め、学部をこえて学び続けられる人を育てます。']
+    gen: ['すべての学生の教養と、分野をまたぐ教養学科', '教養学部には2つの役割があります。1つは、すべての学生がとる<b>教養</b>（卒業要件の30単位）の科目を開くこと。もう1つは、人文・社会・自然の分野を組み合わせて専攻をつくる<b>教養学科</b>をおくことです。ひとつの分野にしばられず、広く学びながら深く考えられる人を育てます。']
   };
   const DEPT_INTRO = {
     HUM: '人間らしさとは何かを、心・体・社会・文化をまたいで考えます。', PHI: '正しさ・幸せ・知ることの意味など、答えの出にくい問いを筋道立てて考えます。',
@@ -1546,7 +1564,8 @@
     PSY: '心と行動のしくみを、実験と研究の結果から学びます。', SOC: '家族・学校・会社など、人の集まりと社会のルールを学びます。',
     ANT: '世界のさまざまな暮らし方を知り、「ふつう」を問い直します。', SCI: '物質・エネルギー・地球と宇宙など、自然の基本の法則を学びます。',
     BIO: '細胞から生態系まで、生命のしくみと進化を学びます。', STA: 'データの集め方・読み方を学び、数字にだまされない目を育てます。',
-    AI: 'AI のしくみ・使い方・限界と、社会への影響を学びます。', LA: '考える技術・書く力など、すべての学びの土台をつくります。', GEN: '学部をこえた幅広いテーマを学びます。'
+    AI: 'AI のしくみ・使い方・限界と、社会への影響を学びます。', LA: '考える技術・書く力など、すべての学びの土台をつくります。', GEN: '学部をこえた幅広いテーマを学びます。',
+    LAS: '人文・社会科学・理・工のうち3つ以上の学部の科目を組み合わせ、広さと深さをそなえた自分の専攻をつくります。'
   };
   /* 卒業要件の本文（2026-12-06 ひびき「卒業要件をどっかにいれればいいな」「学習ページでも見れるようにすべきかも」）：
      大学のサイト students/requirements/（在学生の方へ › 学籍 › 卒業要件）と、マイ学習の 卒業 → #grad/rules の両方がこの1つを出す（数字は FAC_REQ・MINOR_CR・学位のデータから） */
@@ -1559,7 +1578,7 @@
       <h2 class="group">必要な単位</h2>
       <table class="tr grades"><tr class="gch"><th></th><td>単位</td></tr>
         <tr><th>総単位</th><td><b>${ba.total}</b></td></tr>
-        <tr><th>教養</th><td><b>${ba.gen}</b></td></tr>
+        <tr><th>教養<span class="small">すべての学生。教養学科（専攻）とは別</span></th><td><b>${ba.gen}</b></td></tr>
         <tr><th>主専攻<span class="small">専攻ごと（下の表）</span></th><td><b>${FAC_REQ.hum[0]}〜${FAC_REQ.eng[0]}</b></td></tr>
         <tr><th>副専攻<span class="small">届け出たときだけ。1つにつき</span></th><td><b>${MINOR_CR}</b></td></tr></table>
       <p class="small">教養・専攻・副専攻に入らない科目の単位も、総単位に数えます。</p>
@@ -3235,8 +3254,8 @@
   function planPage() {
     view = 'home'; focus(false); setHash('status/major');
     const p = pack(), r = regOf(p), pl = planOf(p), ms = majorsOf(p);
-    const ms2 = ms.concat(Object.keys(FLD).filter(f => f !== 'LA' && !ms.some(o => o.f === f)).map(f => ({ f, avail: 0, upAvail: 0, open: false })));   // 科目がまだない学科も非アクティブで出す
-    const opt = (sel, kind) => `<option value="">${t('選択しない')}</option>` + ms2.map(o => { const ok = kind === 'minor' ? (o.avail >= MINOR_CR && o.upAvail >= MINOR_UP) : o.open; return `<option value="${o.f}"${sel === o.f ? ' selected' : ok ? '' : ' disabled'}>${FLD[o.f][0]} ${esc(t(fldName(o.f)))}${ok ? '' : '（' + t('準備中') + '）'}</option>`; }).join('');
+    const ms2 = ms.filter(o => !NOT_DEPT.includes(o.f)).sort((a, b) => (a.f === 'LAS') - (b.f === 'LAS')).concat(Object.keys(FLD).filter(f => !NOT_DEPT.includes(f) && !ms.some(o => o.f === f)).map(f => ({ f, avail: 0, upAvail: 0, open: false })));   // 科目がまだない学科も非アクティブで出す
+    const opt = (sel, kind) => `<option value="">${t('選択しない')}</option>` + ms2.filter(o => kind !== 'minor' || o.f !== 'LAS').map(o => { const ok = kind === 'minor' ? (o.avail >= MINOR_CR && o.upAvail >= MINOR_UP) : o.open; return `<option value="${o.f}"${sel === o.f ? ' selected' : ok ? '' : ' disabled'}>${FLD[o.f][0]} ${esc(t(fldName(o.f)))}${ok ? '' : '（' + t('準備中') + '）'}</option>`; }).join('');
     app.innerHTML = `
       <section class="home transcript gr2 status plan">
         <div class="where"><button class="back" id="plBack">← <span class="ql">${t('学籍')}</span></button><b class="tt">${t('専攻の届け出')}</b></div>
@@ -3246,6 +3265,7 @@
           <li>${t('届け出は、めざす学科の宣言です。届け出たあとも自由専攻のままで、どの科目も履修できます。いつでも変更できます。')}</li>
           <li>${t('<b>主専攻・第二専攻</b>：それぞれ1つの学科で、学部ごとに決まった単位をとります（人文学部・社会科学部 {0}、理学部 {1}、工学部 {2}。どれも300番台以上の単位をふくむ）。両方の学科に入る科目は主専攻に数え、第二専攻には重ねて数えません。', FAC_REQ.hum[0], FAC_REQ.nat[0], FAC_REQ.eng[0])}</li>
           <li class="small">${t(FAC_WHY)}</li>
+          <li>${t('<b>教養学科</b>（分野をまたぐ専攻）：{0} 単位（うち300番台以上 {1}）を、{2} つ以上の学部からそれぞれ {3} 単位以上とって組み合わせます。卒業要件の<b>教養</b>（すべての学生がとる30単位）とは別です。教養に数えた科目と、ほかに届け出た専攻・副専攻の学科の科目は数えません。', FAC_REQ.gen[0], FAC_REQ.gen[1], LAS_SPREAD, LAS_FAC)}</li>
           <li>${t('<b>副専攻</b>：1つにつき、主専攻とは別の学科で {0} 単位（{2}科目、うち300番台以上 {1} 単位）。2つ取るときは、それぞれが {0} 単位を満たす必要があります（2つ合わせて {3} 単位、ではありません）。', MINOR_CR, MINOR_UP, MINOR_CR / 3, MINOR_CR * 2)}</li>
           <li>${t('学位は1つで、主専攻（二重専攻なら第二専攻も）の名前が書かれます。副専攻は学位ではなく、成績証明書と卒業証明書に記載されます。')}</li>
           <li>${t('届け出ていない学科でも、主専攻の要件を満たせば専攻として認められます。')}</li>
@@ -3439,7 +3459,7 @@
       /* 卒業タブは総単位と3つの区分だけ（ひびき「卒業で総単位と区分単位だけあればいい」「卒業には専攻と教養、あれば副専攻のみをだいじにみればいい」）：
          専攻＝専攻必須＋専攻選択、教養、副専攻（学籍でえらんだ時か、学位に副専攻がある時だけ）。どの区分にも入らない単位は総単位にだけ数える（2026-12-06 ひびき「自由選択は消して」）。卒業の判定（degreeMet）は変えない */
       const pl = p.id === UNI && d.total >= 120 ? planOf(p) : {}, pm = pl.major && (majorsOf(p).find(o => o.f === pl.major) || { f: pl.major, cr: 0, met: false }), pm2 = pl.major2 && (majorsOf(p).find(o => o.f === pl.major2) || { f: pl.major2, cr: 0, met: false }), pns = pl.major ? minorsOf(p) : (pl.minor ? minorsOf(p) : []);
-      const rows = [[p.id === UNI ? t('専攻科目') + `<span class="small">${t('学位課程の必修・選択')}</span>` : t('専攻'), e.req + e.maj, d.req + d.maj]].concat(pm ? [[t('主専攻') + `<span class="small">${esc(t(fldName(pm.f)))} · ${t('300番台以上 {0} / {1}', pm.up || 0, majReqOf(pm.f)[1])} · ${t('とわな大学で {0} / {1} 以上', pm.own || 0, ownNeed(majReqOf(pm.f)[0]))}</span>`, pm.cr, majReqOf(pm.f)[0], pm.met]] : [], pm2 ? [[t('第二専攻') + `<span class="small">${esc(t(fldName(pm2.f)))} · ${t('300番台以上 {0} / {1}', pm2.up || 0, majReqOf(pm2.f)[1])} · ${t('とわな大学で {0} / {1} 以上', pm2.own || 0, ownNeed(majReqOf(pm2.f)[0]))}</span>`, pm2.cr, majReqOf(pm2.f)[0], pm2.met]] : [], [[t('教養'), e.gen, d.gen]])
+      const rows = [[p.id === UNI ? t('専攻科目') + `<span class="small">${t('学位課程の必修・選択')}</span>` : t('専攻'), e.req + e.maj, d.req + d.maj]].concat(pm ? [[t('主専攻') + `<span class="small">${esc(t(fldName(pm.f)))} · ${t('300番台以上 {0} / {1}', pm.up || 0, majReqOf(pm.f)[1])}${pm.f === 'LAS' ? ' · ' + t('{0}つ以上の学部 {1} / {0}', LAS_SPREAD, pm.spread || 0) : ''} · ${t('とわな大学で {0} / {1} 以上', pm.own || 0, ownNeed(majReqOf(pm.f)[0]))}</span>`, pm.cr, majReqOf(pm.f)[0], pm.met]] : [], pm2 ? [[t('第二専攻') + `<span class="small">${esc(t(fldName(pm2.f)))} · ${t('300番台以上 {0} / {1}', pm2.up || 0, majReqOf(pm2.f)[1])}${pm2.f === 'LAS' ? ' · ' + t('{0}つ以上の学部 {1} / {0}', LAS_SPREAD, pm2.spread || 0) : ''} · ${t('とわな大学で {0} / {1} 以上', pm2.own || 0, ownNeed(majReqOf(pm2.f)[0]))}</span>`, pm2.cr, majReqOf(pm2.f)[0], pm2.met]] : [], [[t('教養'), e.gen, d.gen]])
         .concat(pns.length ? pns.map((pn, i) => [t(pns.length > 1 ? '副専攻{0}' : '副専攻', i + 1) + `<span class="small">${esc(t(fldName(pn.f)))} · ${t('とわな大学で {0} / {1} 以上', pn.own || 0, ownNeed(MINOR_CR))}</span>`, pn.cr, MINOR_CR, pn.met]) : d.min ? [[t('副専攻'), e.min, d.min]] : []);
       const row = ([l, h, n, ok]) => { ok = ok === undefined ? h >= n : ok; return `<tr class="${ok ? 'got' : ''}"><th>${l}</th><td><b>${h}</b> / ${n}</td><td>${ok ? '✓' : t('あと {0}', Math.max(0, n - h)) + `<span class="small">${t('{0}科目', Math.ceil(Math.max(0, n - h) / 3))}</span>`}</td></tr>`; };   // 科目は3単位が基本（ひびき「科目は３単位を基本とするので、それにあわせる」）：要件の数はすべて3の倍数、残りは何科目分かも出す
       return `<section class="gradd ${got ? 'got' : ''}">
@@ -4905,7 +4925,7 @@
     clearInterval(timer); R = null; view = 'chart'; focus(false); paintHead(); setHash(k);
     const ab = (PACKS.en && PACKS.en.about) || {}, mine = enrolled(), c = uniCount(), SB = sub && PSUB[k].find(x => x[0] === sub), sub2 = sub && sub === SUB ? SUB2 : '', KB = sub2 && KIDS[k][sub].find(x => x[0] === sub2), KG = sub && KIDS[k] && KIDS[k][sub];
     const fl = KEI.map(([kk, kn, fs]) => [kn, fs.filter(f => c.fields.has(f)), kk]).filter(([, fs]) => fs.length);
-    const dn = f => { const x = FLD[f] ? FLD[f][1] : f; return /科$|基礎/.test(x) ? x : /学$/.test(x) ? x + '科' : x + '学科'; };
+    const dn = f => { const x = FLD[f] ? FLD[f][1] : f; if (NOT_DEPT.includes(f)) return x; return /科$|基礎/.test(x) ? x : /学$/.test(x) ? x + '科' : x + '学科'; };
     const subDesc = (kk, d) => FAC_INTRO[kk] ? FAC_INTRO[kk][0] : d;   // 学部の説明＝ひとことの紹介
     const T = KB ? ['', KB[1], KB[2]] : SB ? ['', SB[1], subDesc(SB[0], SB[2])] : USITE[k];
     const kidIdx = (k2, g) => `<ul class="uwidx">${KIDS[k2][g].map(([id, nmx, d]) => `<li><a href="${urlOf(k2 + '/' + g + '/' + id)}"><b>${nmx}</b><span>${esc(d)}</span></a></li>`).join('')}</ul>`;   // まとめのページ＝その下の項目の一覧
@@ -4961,13 +4981,17 @@
       const nOf = x => new Set(c.la.concat(c.en).filter(y => String(y.code).startsWith(x + ' ')).map(y => y.sj.id)).size;
       const fac = kk => { const K = KEI.find(x => x[0] === kk); if (!K) return '';
         const fi = FAC_INTRO[kk] || ['', ''];
-        const fs = K[2].filter(f => FLD[f]).sort((x, y) => (nOf(y) > 0) - (nOf(x) > 0));
-        const card = x => { const n = nOf(x); return `<div class="udcard${n ? '' : ' off'}"${n ? '' : ' aria-disabled="true"'}><b><span aria-hidden="true">${FLD[x][0]}</span> ${esc(dn(x))}</b><p>${esc(DEPT_INTRO[x] || '')}</p><small>${n ? n + ' 科目' : '準備中'}</small></div>`; };
+        const lasO = (() => { const P = PACKS[UNI]; return P ? majorsOf(P).find(o => o.f === 'LAS') : null; })();
+        const fs = K[2].filter(f => FLD[f] && !NOT_DEPT.includes(f)).sort((x, y) => (nOf(y) > 0) - (nOf(x) > 0));
+        const card = x => { const n = x === 'LAS' ? (lasO && lasO.open ? 1 : 0) : nOf(x); if (x === 'LAS') return `<div class="udcard${n ? '' : ' off'}"${n ? '' : ' aria-disabled="true"'}><b><span aria-hidden="true">${FLD[x][0]}</span> ${esc(dn(x))}</b><p>${esc(DEPT_INTRO[x] || '')}</p><small>${n ? '分野をまたぐ専攻' : '準備中'}</small></div>`; return `<div class="udcard${n ? '' : ' off'}"${n ? '' : ' aria-disabled="true"'}><b><span aria-hidden="true">${FLD[x][0]}</span> ${esc(dn(x))}</b><p>${esc(DEPT_INTRO[x] || '')}</p><small>${n ? n + ' 科目' : '準備中'}</small></div>`; };
         const lang = kk === 'hum' ? soon.map(([id, f, ja]) => `<button class="udcard off lang${want.includes(id) ? ' on' : ''}" data-want="${id}" aria-pressed="${want.includes(id) ? 'true' : 'false'}"><b><span aria-hidden="true">${f}</span> ${esc(ja)}</b><p>${esc(ja)}を、ことば・暮らし・文化から学ぶ学科です。</p><small>準備中 · ${want.includes(id) ? '✓ 学びたい' : '学びたい'}</small></button>`).join('') : '';
         return `<div class="ufacintro"><p>${fi[1]}</p></div>
         <h2 class="group">学科</h2>
         <div class="udgrid">${fs.map(card).join('')}${lang}</div>
-        <p class="small">うすい学科は準備中です。${kk === 'hum' ? '言語の学科は「学びたい」を押すと、次に開く学科を決める参考にします。' : ''}</p>
+        <p class="small">うすい学科は準備中です。${kk === 'hum' ? '言語の学科は「学びたい」を押すと、次に開く学科を決める参考にします。' : ''}${kk === 'gen' ? `教養学科は、300番台以上の科目と、3つめの学部（理学部・工学部）の科目がそろうと開きます（要件は<a href="${urlOf('students/status/requirements')}">卒業要件</a>）。` : ''}</p>
+        ${kk === 'gen' ? `<h2 class="group">教養科目（すべての学生）</h2>
+        <p><b>教養</b>は学科ではなく、どの専攻の学生もとる卒業要件の1つです（30単位）。区分が「教養」の科目がこれに入り、いろいろな学部にあります。教養に数えた科目は、教養学科の専攻には数えません。</p>
+        <div class="udgrid">${NOT_DEPT.filter(f => nOf(f)).map(x => `<div class="udcard"><b><span aria-hidden="true">${FLD[x][0]}</span> ${esc(dn(x))}</b><p>${esc(DEPT_INTRO[x] || '')}</p><small>${nOf(x)} 科目</small></div>`).join('')}</div>` : ''}
         ${kk === 'hum' && (PACKS.zh || PACKS.nen) ? `<p class="small tries">${PACKS.zh ? `<button class="link" data-l="zh">標準中国語をためす（作りかけ）</button>` : ''}${PACKS.nen ? ` · <button class="link" data-l="nen">新英語（非公式の実験）</button>` : ''}</p>` : ''}`; };
       h = sub ? fac(sub) : idx('academics', `<p>とわな大学には5つの学部があり、学部の中に学科があります。入学したら、だれでも<b>自由専攻</b>で、どの学部の科目もとれます。</p>`) + `<p><a class="go ghost" href="catalog/">科目カタログ（すべての科目） →</a></p>`;
     } else if (k === 'admissions') {
