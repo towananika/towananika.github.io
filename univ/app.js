@@ -4800,7 +4800,6 @@
     const qs = qtrsAround(today()), qi = qs.findIndex(q => q.e >= today()), yr = qs.slice(qi, qi + 4);
     /* ホームを華やかに（2026-12-06 ひびき「大学ホーム画面がちょっとじみかな」→ 見本 B「数字の帯と学部カード」、「学部の数は別に知らせるべきものではない」）：
        上は空色のグラデーション＋右に大きな校章（PC だけ）、その下に 開学・授業料・開講中の科目 の数字の帯、学部は白いカード（開講中／準備中） */
-    const kei = KEI.map(([kk, kn, fs]) => [kk, kn, fs.filter(f => FLD[f]), fs.some(f => c.fields.has(f))]);
     app.innerHTML = `
       <div class="usite uweb-top">
         ${usNav('top')}
@@ -4812,8 +4811,7 @@
           <div class="uwcta">${mine ? `<a class="uwbtn" href="${urlOf('home')}">▶ マイ学習へ</a><span class="uwnow">${esc(termName(mine))}</span>` : `<a class="uwbtn" href="${urlOf('admissions')}">入学について</a><a class="uwmore" href="${urlOf('academics')}">学部と学科を見る →</a>`}</div></div>
           <div class="uwseal" aria-hidden="true"><img src="${BASE}seal.svg" alt=""></div></div></section>
         <section class="uwnum"><div class="uw-in"><p><b>2027<small>.3</small></b><span>開学</span></p><p><b>0<small>円</small></b><span>授業料</span></p><p><b>${c.n}</b><span>開講中の科目</span></p></div></section>
-        <section class="uwsec"><div class="uw-in"><div class="uwsech"><h2>学部</h2><a href="${urlOf('academics')}">すべての学部と学科 →</a></div>
-          <div class="uwgrid5 uwcards">${kei.map(([kk, kn, fs, on]) => `<a class="uwfac" href="${urlOf('academics/' + kk)}"><b>${esc(kn)}</b><small>${fs.map(f => esc(FLD[f][1])).join('・')}</small><i class="${on ? '' : 'off'}">${on ? '開講中' : '準備中'}</i></a>`).join('')}</div></div></section>
+        <!-- 学部のカードはなし（2026-12-06 ひびき「大学ホームで学部はなくていい」。上の「学部と学科を見る」から） -->
         <section class="uwsec alt"><div class="uw-in uwcols">
           <div class="uwnewsbox"><div class="uwsech"><h2>お知らせ</h2><a href="${urlOf('news')}">一覧 →</a></div>${newsList(4)}</div>
           <aside class="uwcal"><div class="uwsech"><h2>学年暦</h2><a href="${urlOf('about/calendar')}">くわしく →</a></div><ul>${yr.map(q => `<li class="${q.s <= today() && today() <= q.e ? 'now' : ''}"><b>${esc(q.n)}学期</b><span>${esc(dShort(q.s))} 〜 ${esc(dShort(q.e))}</span></li>`).join('')}</ul></aside></div></section>
