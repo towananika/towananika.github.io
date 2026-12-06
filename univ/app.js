@@ -3347,10 +3347,11 @@
       const btn = done ? `<span class="sdone">✓ ${t('修了')}</span>`
         : fin ? `<button class="sgo fin" data-fin="${esc(id)}">${t('期末')}</button>`
         : nx ? `<button class="sgo" data-tu="${esc(nx.id)}" title="${esc(nm(nx))}">▶ ${t('第{0}講', ni + 1)}</button>` : '';
-      // 進み具合は科目ごと（2026-12-06 ひびき「学習進捗は科目ごとに持つべき。進捗の下に、今週進むべき進捗とか」）：棒の下に今週の分
-      const wk = tg == null || done ? '' : tg > got ? `<span class="wkt">${t('今週 第{0}講まで（あと {1}）', tg, tg - got)}</span>` : `<span class="wkt ok">✓ ${t('今週の分はおわり')}</span>`;
+      // 進み具合は科目ごと（2026-12-06 ひびき「学習進捗は科目ごとに持つべき」）。今週の目標は文ではなく、棒に重ねた目じるし（2026-12-06 ひびき「テキストではなく、グラフに重ねて」）
+      const tgOn = tg != null && !done, mk = tgOn ? `<b class="tgt ${tg <= got ? 'ok' : ''}" style="left:${pc0(tg)}%" aria-hidden="true"></b>` : '';
+      const lbl = tgOn ? (tg > got ? t('今週 第{0}講まで（あと {1}）', tg, tg - got) : t('今週の分はおわり')) : '';
       return `<li class="srow ${done ? 'done' : ''}"><div class="srow1"><button class="shead" data-crs="${esc(id)}"><span class="code">${esc(x.code)}${tag ? ` · ${esc(tag)}` : ''} · ${got}/${us.length}</span><b>${esc(nm(x.sj))}</b></button>${btn}</div>
-        <span class="cbar"><i style="width:${pc0(got)}%"></i>${tg != null && tg > got ? `<i class="wk" style="width:${pc0(tg - got)}%"></i>` : ''}</span>${wk}</li>`;
+        <span class="cwrap"${lbl ? ` role="img" aria-label="${esc(lbl)}" title="${esc(lbl)}"` : ''}><span class="cbar"><i style="width:${pc0(got)}%"></i>${tgOn && tg > got ? `<i class="wk" style="width:${pc0(tg - got)}%"></i>` : ''}</span>${mk}</span></li>`;
     }).join('');
     const must = needReg ? ['reg', t('科目選択'), t('この学期の科目を選ぶ')] : canX ? ['xfer', t('編入学テスト'), t('3年へ進むテスト')] : null;
     app.innerHTML = `
