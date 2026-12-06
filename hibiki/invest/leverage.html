@@ -39,7 +39,7 @@
   .ad { font-size:13px; color:var(--muted); margin-top:2px; }
   .vs { display:grid; grid-template-columns:1fr 1fr; gap:8px; text-align:center; }
   .vs div { border-radius:12px; padding:10px; } .vs b { display:block; font-size:24px; font-variant-numeric:tabular-nums; }
-  .vs small { font-size:13px; color:var(--muted); }
+  .vs small { font-size:13px; color:var(--muted); } .vs.sm b { font-size:19px; }
   q { display:block; font-size:15px; font-weight:600; margin:8px 0 0; } q::before, q::after { content:""; }
   .rule { display:flex; gap:10px; align-items:center; padding:8px 0; border-top:1px solid var(--border); font-size:15px; cursor:pointer; }
   .rule:first-of-type { border-top:0; } .rule input { width:20px; height:20px; accent-color:var(--sage); flex:none; }
@@ -99,17 +99,112 @@
   table.t thead th { border-top:0; color:var(--muted); font-weight:600; font-size:12px; }
   table.t tr.me td { color:var(--sage); font-weight:700; }
   table.t td.bad { color:var(--red); font-weight:700; }
+  .fam { margin:12px 0 4px; font-size:13px; color:var(--muted); font-weight:700; } .fam:first-child { margin-top:0; }
+  .fam small { font-weight:400; }
+  .px { display:grid; grid-template-columns:4.4em 2.2em 4.6em 1fr 3.6em; gap:6px; align-items:center; padding:6px 0; border-top:1px solid var(--border); font-size:13px; font-variant-numeric:tabular-nums; }
+  .px.h { border-top:0; padding:0 0 2px; font-size:12px; color:var(--muted); }
+  .px b { font-size:14px; } .px .x { font-size:12px; font-weight:700; border-radius:999px; text-align:center; padding:0 4px; }
+  .px .x1 { background:var(--sage-soft); color:var(--sage); } .px .x2 { background:var(--wood-soft); color:var(--wood); } .px .x3 { background:var(--red-soft); color:var(--red); }
+  .px .p { text-align:right; } .px .y { text-align:right; font-weight:700; }
+  .px .dd { display:flex; align-items:center; gap:4px; } .px .dd i { flex:1; height:8px; border-radius:4px; background:var(--wood-soft); overflow:hidden; } .px .dd i b { display:block; height:100%; background:var(--red); }
+  .px .dd em { font-style:normal; font-weight:700; min-width:3.2em; text-align:right; }
+  .bk td small { font-size:12px; color:var(--muted); font-weight:400; } .bk td b { font-size:14px; }
+  .bk tr.fh td { text-align:left; font-weight:700; color:var(--text); padding-top:12px; } .bk tr.fh small { font-weight:400; }
+  .neg { color:var(--red); } .pos { color:var(--sage); }
 </style>
 </head>
 <body>
 <main>
   <a class="back" href="./">← 投資</a>
   <h1>レバレッジETF</h1>
-  <p class="lead">TQQQ・SOXL など、指数の<b>1日の動き</b>を2倍・3倍にする商品。2026年12月4日に調べた。</p>
+  <p class="lead" id="lead">TQQQ・SOXL など、指数の<b>1日の動き</b>を2倍・3倍にする商品と、その1倍版をくらべる。</p>
 
   <div class="card hero">
-    <b>答え：ふだんは持たない（0%）</b>
-    <p>「十分いい収益を、小さなリスクで」の正反対。10年持つと、TQQQは<b style="display:inline;font-size:inherit">約8割の確率で一度 −80% まで落ちる</b>。どうしても試すなら、株の5%まで・2倍まで・半導体3倍（SOXL）は持たない。</p>
+    <b>答え：投資としては魅力なし。ふだんは持たない（0%）</b>
+    <p>平均（期待値）は大きく見えるが、それは<b style="display:inline;font-size:inherit">少しの大当たり</b>が引き上げた数字。10年後の<b style="display:inline;font-size:inherit">真ん中の人</b>は、3倍より1倍のほうが多く残る（ナスダック：1倍 ×2.4、3倍 ×1.0）。試すなら「なくなってもいい額」の遊び枠だけ。</p>
+  </div>
+
+  <div class="card" id="now">
+    <h2>いまの値段（1倍と並べて）</h2>
+    <div id="board"></div>
+    <p class="note" id="boardNote"></p>
+  </div>
+
+  <div class="card" id="back">
+    <h2>指数が高値に戻ったら、3倍も戻る？</h2>
+    <p class="note" style="margin:0 0 8px">戻らない。1倍は高値に戻れば元どおり。でも3倍は、戻るまでの<b style="color:var(--text)">ゆれ</b>で削られた分が残る（わたしの計算）。</p>
+    <div id="backT"></div>
+    <p class="note">計算：3倍の値段 ≒ 今 ×（指数の伸び）³ × ゆれの目減り × 利息と手数料。ゆれが大きく、戻るのが遅いほど低くなる。約束ではない。</p>
+  </div>
+
+  <div class="card" id="expect">
+    <h2>期待リターン：100万ウォンを10年</h2>
+    <table class="t">
+      <thead><tr><th></th><th>平均<br>（期待値）</th><th>真ん中<br>の人</th><th>半分<br>以下に</th><th>1倍に<br>勝つ</th></tr></thead>
+      <tbody>
+        <tr class="me"><td>S&amp;P500 1倍</td><td>266万</td><td>229万</td><td>0%</td><td>—</td></tr>
+        <tr><td>SSO 2倍</td><td>425万</td><td>238万</td><td>7%</td><td>53%</td></tr>
+        <tr><td>UPRO 3倍</td><td>727万</td><td>199万</td><td>19%</td><td>45%</td></tr>
+        <tr class="me"><td>QQQ 1倍</td><td>324万</td><td>243万</td><td>2%</td><td>—</td></tr>
+        <tr><td>QLD 2倍</td><td>623万</td><td>200万</td><td class="bad">18%</td><td>40%</td></tr>
+        <tr><td>TQQQ 3倍</td><td>1,211万</td><td class="bad">97万</td><td class="bad">39%</td><td>28%</td></tr>
+        <tr class="me"><td>SOXX・SMH 1倍</td><td>495万</td><td>256万</td><td>8%</td><td>—</td></tr>
+        <tr><td>USD 2倍</td><td>1,567万</td><td class="bad">105万</td><td class="bad">38%</td><td>22%</td></tr>
+        <tr><td>SOXL 3倍</td><td>4,746万</td><td class="bad">11万</td><td class="bad">67%</td><td class="bad">9%</td></tr>
+      </tbody>
+    </table>
+    <div class="vs sm" style="margin-top:10px">
+      <div style="background:var(--red-soft)"><b>100人に6人</b><small>SOXLで平均（4,746万）<br>より多く残る人</small></div>
+      <div style="background:var(--red-soft)"><b>100人に67人</b><small>SOXLで10年後<br>半分以下になる人</small></div>
+    </div>
+    <p class="note"><b style="color:var(--text)">「期待値が高い＝魅力」ではない。</b>平均は数人の大当たりで決まり、ほとんどの人はそれより少ない。持ち続けて増えるかは<b style="color:var(--text)">真ん中</b>で見る。真ん中で1倍に近いのは S&amp;P500 の2倍（SSO）だけ。</p>
+    <p class="note">10年の途中で一度 <b style="color:var(--text)">−80%</b> を通る確率：SSO 9%、QLD 41%、UPRO 47%、TQQQ 87%、USD 86%、SOXL ほぼ100%（1倍は 0〜11%）。</p>
+    <p class="note">計算（わたし、2万回）：年平均 S&amp;P500 10%・ゆれ17%、ナスダック 12%・24%、半導体 16%・36%。借りる利息 4%＋0.5%、手数料こみ、大きな日がときどき来る形。ふだんのゆれで計算したので、<b style="color:var(--text)">いま（半導体のゆれ 年約67%）が続けば3倍はもっと悪い</b>。</p>
+  </div>
+
+  <div class="card" id="kelly">
+    <h2>数学で見た「ちょうどいい倍率」</h2>
+    <p class="note" style="margin:0 0 8px">長く増やすのにいちばんいい倍率（ケリー基準＝（平均の伸び − 利息）÷ ゆれ²）。これより上げると、平均は上がっても<b style="color:var(--text)">長い目の増え方は下がる</b>。実際は予想がずれるので、その半分が安全とされる。</p>
+    <table class="t">
+      <thead><tr><th></th><th>理屈の最大</th><th>半分（安全）</th><th>3倍は</th></tr></thead>
+      <tbody>
+        <tr><td>S&amp;P500</td><td>約2.1倍</td><td>約1倍</td><td>上げすぎ</td></tr>
+        <tr><td>ナスダック100</td><td>約1.4倍</td><td>約0.7倍</td><td class="bad">2倍以上上</td></tr>
+        <tr><td>半導体</td><td>約0.9倍</td><td>約0.5倍</td><td class="bad">3倍以上上</td></tr>
+      </tbody>
+    </table>
+    <p class="note">半導体は<b style="color:var(--text)">1倍でもすでに「ちょうどいい」を超えている</b>。いまのゆれ（年約67%）だと理屈の最大は約0.3倍。</p>
+  </div>
+
+  <div class="card" id="m90">
+    <h2>高値から −90% で少し買うのは？</h2>
+    <div class="vs" style="margin-bottom:10px">
+      <div><b id="m90a"></b><small id="m90as"></small></div>
+      <div><b id="m90b"></b><small id="m90bs"></small></div>
+    </div>
+    <p class="note" style="margin:0 0 6px">昔の指数から3倍を作り直して、−90% で買ったら3年後どうなったか（わたしの計算。利息・手数料こみ、配当なしで少し低め）：</p>
+    <table class="t">
+      <thead><tr><th>−90% に届いた時</th><th>1年後</th><th>3年後</th></tr></thead>
+      <tbody>
+        <tr><td>半導体3倍 1996年</td><td>×4.9</td><td>×4.1</td></tr>
+        <tr><td>半導体3倍 1998年</td><td>×2.7</td><td class="bad">×0.6</td></tr>
+        <tr><td>半導体3倍 2000年</td><td class="bad">×0.02</td><td class="bad">ほぼ0</td></tr>
+        <tr><td>半導体3倍 2008年</td><td class="bad">×0.35</td><td class="bad">×0.3</td></tr>
+        <tr><td>SOXL 2022年（本物）</td><td>×2.8</td><td>×6.1</td></tr>
+        <tr><td>ナスダック3倍 2000年</td><td class="bad">×0.07</td><td class="bad">×0.02</td></tr>
+        <tr><td>ナスダック3倍 2008年</td><td>×2.0</td><td>×3.6</td></tr>
+      </tbody>
+    </table>
+    <div class="vs" style="margin-top:10px">
+      <div style="background:var(--sage-soft)"><b>×2.2</b><small>半導体3倍の5回の平均<br>（3年後）</small></div>
+      <div style="background:var(--red-soft)"><b>5回に3回</b><small>3年後に損<br>（真ん中は ×0.6）</small></div>
+    </div>
+    <p class="note">ここでも「平均はプラス、でも多くは損」の当たりくじの形。−90% は「もう下がらない」合図ではない（2000年は −90% のあと、さらに約98%減った）。指数が本当に戻るときだけ大きく勝つ。</p>
+    <div class="steps" style="margin-top:12px">
+      <div><i>1</i><span><b>資産の1〜2%だけ・1回だけ</b><small>ゼロになっても困らない額。下がっても買い足さない</small></span></div>
+      <div><i>2</i><span><b>指数が高値に戻ったら1倍へ</b><small>SOXL → SOXX か SMH、TQQQ → QQQ に乗りかえる（<a href="#crash" style="color:inherit">下の暴落買い</a>と同じ）</small></span></div>
+      <div><i>3</i><span><b>ドル平均（毎月の積立）には使わない</b><small>3倍を少しずつ買い続けると、ゆれの目減りを毎月買うことになる</small></span></div>
+    </div>
   </div>
 
   <div class="card">
@@ -117,15 +212,17 @@
     <table class="t">
       <thead><tr><th>名前</th><th>何の</th><th>倍</th><th>手数料/年</th></tr></thead>
       <tbody>
+        <tr class="me"><td>SPY（VOO）</td><td>S&amp;P500</td><td>1倍</td><td>0.03〜0.09%</td></tr>
+        <tr><td>SSO / UPRO</td><td>S&amp;P500</td><td>2倍 / 3倍</td><td>約0.9%</td></tr>
         <tr class="me"><td>QQQ（QQQM）</td><td>ナスダック100</td><td>1倍</td><td>0.15〜0.2%</td></tr>
         <tr><td>QLD</td><td>ナスダック100</td><td>2倍</td><td>約0.95%</td></tr>
         <tr><td>TQQQ</td><td>ナスダック100</td><td>3倍</td><td>約0.82%</td></tr>
         <tr><td>SQQQ</td><td>ナスダック100</td><td>−3倍（逆）</td><td>約0.95%</td></tr>
-        <tr><td>SSO / UPRO</td><td>S&amp;P500</td><td>2倍 / 3倍</td><td>約0.9%</td></tr>
+        <tr class="me"><td>SOXX / SMH</td><td>半導体</td><td>1倍</td><td>約0.35%</td></tr>
         <tr><td>USD / SOXL</td><td>半導体</td><td>2倍 / 3倍</td><td>約0.95%</td></tr>
       </tbody>
     </table>
-    <p class="note">「XQQQ」はTQQQのことと読んだ。ふつうのQQQのことなら、それは<b style="color:var(--text)">持ってよい側</b>（1倍）。</p>
+    <p class="note">SOXXはSOXLと同じ半導体の指数の1倍。SMHは大きい会社の比重が高い（エヌビディア・TSMCが多い）。1倍は<b style="color:var(--text)">持ってよい側</b>。ただし半導体1倍も1つの業種なので、株の一部まで。</p>
   </div>
 
   <div class="card">
@@ -163,32 +260,14 @@
   </div>
 
   <div class="card">
-    <h2>いま起きていること（2026年11〜12月）</h2>
+    <h2>いま起きていること（2026年6〜12月）</h2>
     <div class="steps">
       <div><i>1</i><span><b>11月の5日間（〜11/20）</b><small>半導体の指数 −17.5% → SOXL −47%。ナスダック100 −10% → TQQQ −29%</small></span></div>
-      <div><i>2</i><span><b>今年はじめから（11月下旬）</b><small>QQQ +7.5%、半導体ETF +40% なのに、TQQQ・SOXL は<b>ほぼ±0</b>。上がった年でも、ゆれで消えた</small></span></div>
+      <div><i>2</i><span><b>今年はじめから（12/4）</b><small>SOXX +37%・QQQ +7% なのに、SOXL −9%・TQQQ −6%。<b>指数が上がった年でも、3倍は損</b>。ゆれで消えた</small></span></div>
       <div><i>3</i><span><b>下がった週にみんな買った</b><small>同じ週、SOXLに約27億ドルが流れこんだ（韓国の個人が多い）。そのあとも半導体は弱く、12/2も半導体の指数 −2.3%</small></span></div>
+      <div><i>4</i><span><b>12/4：1日で SOXL −20%</b><small>半導体の指数 −6.4% → SOXL −19.8%。6月22日の高値から、指数 −36% に対し SOXL <b>−87%</b></small></span></div>
     </div>
     <p class="note">「下がったから3倍で取り返す」は、いちばん多い負け方。</p>
-  </div>
-
-  <div class="card">
-    <h2>10年持ったら？（わたしの計算）</h2>
-    <table class="t">
-      <thead><tr><th></th><th>年の増え方<br>（真ん中）</th><th>損で<br>終わる</th><th>途中で<br>−80%</th><th>1倍に<br>勝つ</th></tr></thead>
-      <tbody>
-        <tr class="me"><td>QQQ 1倍</td><td>約9%</td><td>12%</td><td>1%</td><td>—</td></tr>
-        <tr><td>QLD 2倍</td><td>約7%</td><td>32%</td><td class="bad">41%</td><td>40%</td></tr>
-        <tr><td>TQQQ 3倍</td><td>約0%</td><td class="bad">50%</td><td class="bad">87%</td><td>28%</td></tr>
-        <tr><td>SOXL 3倍</td><td class="bad">マイナス</td><td class="bad">73%</td><td class="bad">100%</td><td>10%</td></tr>
-      </tbody>
-    </table>
-    <p class="note" style="margin-top:8px">ふつうの未来（ナスダックが年約9%で育つ）の場合。<b style="color:var(--text)">過去15年のような強い相場</b>が続けば、TQQQは年約32%・QQQに勝つ確率 約77%。それでも −80% を通る確率は約5割。</p>
-    <div class="vs" style="margin-top:10px">
-      <div style="background:var(--red-soft)"><b>約4割</b><small>TQQQが10年で<br>QQQに勝つ確率</small></div>
-      <div style="background:var(--red-soft)"><b>約8割</b><small>その途中で<br>−80% を通る確率</small></div>
-    </div>
-    <p class="note">強い相場が続く確率を3割とみて合わせた数字。平均すると大きく増えるが、真ん中は増えない。<b style="color:var(--text)">少しの大当たりが平均を引き上げる「当たりくじ」の形</b>。計算：年平均12%・ゆれ24%（半導体は16%・36%）、金利4%＋0.5%、手数料こみ、大きな日がときどき来る形で2万回ためした。約束ではない。</p>
   </div>
 
   <div class="card" id="crash">
@@ -240,7 +319,90 @@
     <a href="./#portfolio">わたしのポートフォリオ</a>
   </div>
 
-  <p class="src">出典：<a href="https://chartinglens.com/blog/leveraged-etf-decay-tqqq">ChartingLens</a>（はじまりからの記録、2026-11-16まで）、<a href="https://portfolioslab.com/tools/stock-comparison/TQQQ/QLD">PortfoliosLab</a>（いちばん深い落ち）、<a href="https://247wallst.com/investing/2026/05/26/soxl-lost-90-percent-in-2022-while-semiconductors-themselves-fell-35-percent-and-the-daily-reset-math-hasnt-changed/">24/7 Wall St.</a>（SOXL 2022）、<a href="https://finance.yahoo.com/markets/options/articles/tqqq-3x-promise-quietly-cost-140002126.html">Yahoo Finance</a>（TQQQ 2022）、<a href="https://www.marketbeat.com/articles/3-leveraged-etfs-show-how-an-18-chip-sell-off-can-turn-into-a-nearly-50-loss/">MarketBeat</a>（11月の5日間）、<a href="https://seekingalpha.com/news/4674377-pain-in-tqqq-soxl-may-offer-silver-lining-for-tech-stocks-socgen">SocGen（Seeking Alpha）</a>（今年の成績）、<a href="https://cryptobriefing.com/soxl-inflows-traders-buy-chip-dip/">Crypto Briefing</a>（27億ドル）、<a href="https://www.bloomberg.com/news/articles/2026-12-02/nasdaq-futures-fall-with-chips-under-pressure-after-marvell-miss">Bloomberg</a>（12/2）、<a href="https://www.heraldk.com/article/2026051918101764619">ヘラルド経済</a>（1,000万ウォン）、<a href="https://www.tossbank.com/articles/leverage-etf">トスバンク</a>・<a href="https://www.lawtimes.co.kr/news/articleView.html?idxno=226172">法律新聞</a>（3,000万ウォン・模擬取引）、<a href="https://investor.vanguard.com/investing/how-to-invest/model-portfolio-allocation">Vanguard</a>（株の割合）。</p>
+  <p class="src">出典：<a href="https://finance.yahoo.com/quote/SOXL/history/">Yahoo Finance</a>（いまの値段・高値・今年、2026-12-04の終わり値。−90%の歴史は1985年からの指数と短期金利で3倍を作り直した）、<a href="https://chartinglens.com/blog/leveraged-etf-decay-tqqq">ChartingLens</a>（はじまりからの記録、2026-11-16まで）、<a href="https://portfolioslab.com/tools/stock-comparison/TQQQ/QLD">PortfoliosLab</a>（いちばん深い落ち）、<a href="https://247wallst.com/investing/2026/05/26/soxl-lost-90-percent-in-2022-while-semiconductors-themselves-fell-35-percent-and-the-daily-reset-math-hasnt-changed/">24/7 Wall St.</a>（SOXL 2022）、<a href="https://finance.yahoo.com/markets/options/articles/tqqq-3x-promise-quietly-cost-140002126.html">Yahoo Finance</a>（TQQQ 2022）、<a href="https://www.marketbeat.com/articles/3-leveraged-etfs-show-how-an-18-chip-sell-off-can-turn-into-a-nearly-50-loss/">MarketBeat</a>（11月の5日間）、<a href="https://seekingalpha.com/news/4674377-pain-in-tqqq-soxl-may-offer-silver-lining-for-tech-stocks-socgen">SocGen（Seeking Alpha）</a>（今年の成績）、<a href="https://cryptobriefing.com/soxl-inflows-traders-buy-chip-dip/">Crypto Briefing</a>（27億ドル）、<a href="https://www.bloomberg.com/news/articles/2026-12-02/nasdaq-futures-fall-with-chips-under-pressure-after-marvell-miss">Bloomberg</a>（12/2）、<a href="https://www.heraldk.com/article/2026051918101764619">ヘラルド経済</a>（1,000万ウォン）、<a href="https://www.tossbank.com/articles/leverage-etf">トスバンク</a>・<a href="https://www.lawtimes.co.kr/news/articleView.html?idxno=226172">法律新聞</a>（3,000万ウォン・模擬取引）、<a href="https://investor.vanguard.com/investing/how-to-invest/model-portfolio-allocation">Vanguard</a>（株の割合）。</p>
+<script>
+// ── ここだけ直す（値段は Yahoo Finance の終わり値。高値も終わり値） ──────────
+var L = {
+  date: "2026-12-04",          // いちばん新しい終わり値の日（米国）
+  fams: [
+    { name: "半導体", idx: { n: "半導体の指数（SOX）", now: 9362.48, high: 14634.72 },
+      fast: { t: 1, v: 0.36, l: "1年で戻る・ふだんのゆれ" }, slow: { t: 2, v: 0.45, l: "2年かかる・大きいゆれ" },
+      rows: [
+        { n: "SOXX", x: 1, p: 137.60, hi: 218.34, hd: "06-22", ytd: 37.3 },
+        { n: "SMH",  x: 1, p: 440.79, hi: 668.91, hd: "06-22", ytd: 22.4 },
+        { n: "USD",  x: 2, p: 40.51,  hi: 113.53, hd: "06-02", ytd: -22.5 },
+        { n: "SOXL", x: 3, p: 38.20,  hi: 300.77, hd: "06-22", ytd: -9.1 } ] },
+    { name: "ナスダック100", idx: { n: "ナスダック100", now: 26895.39, high: 31224.47 },
+      fast: { t: 0.5, v: 0.22, l: "半年で戻る・ふだんのゆれ" }, slow: { t: 1.5, v: 0.30, l: "1年半かかる・大きいゆれ" },
+      rows: [
+        { n: "QQQ",  x: 1, p: 654.41, hi: 759.66, hd: "10-06", ytd: 6.9 },
+        { n: "QLD",  x: 2, p: 72.42,  hi: 100.77, hd: "10-06", ytd: 3.0 },
+        { n: "TQQQ", x: 3, p: 49.39,  hi: 87.22,  hd: "06-02", ytd: -5.8 } ] },
+    { name: "S&P500", idx: { n: "S&P500", now: 7297.07, high: 7818.93 },
+      fast: { t: 0.5, v: 0.15, l: "半年で戻る・ふだんのゆれ" }, slow: { t: 1.5, v: 0.22, l: "1年半かかる・大きいゆれ" },
+      rows: [
+        { n: "SPY",  x: 1, p: 728.08, hi: 779.09, hd: "10-06", ytd: 7.6 },
+        { n: "SSO",  x: 2, p: 61.97,  hi: 72.52,  hd: "08-13", ytd: 7.6 },
+        { n: "UPRO", x: 3, p: 121.89, hi: 157.68, hd: "08-13", ytd: 6.0 } ] }
+  ],
+  rate: 0.04,                  // 借りる利息（米国の短期金利）
+  m90: "SOXL"                  // −90% ラインを見る商品
+};
+// ─────────────────────────────────────────────────────────────
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var pct = function (v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(0) + "%"; };
+  var usd = function (v) { return "$" + (v >= 100 ? v.toFixed(0) : v.toFixed(2)); };
+  var md = +L.date.slice(5, 7) + "月" + (+L.date.slice(8)) + "日";
+  $("lead").innerHTML = "TQQQ・SOXL など、指数の<b>1日の動き</b>を2倍・3倍にする商品と、その1倍版をくらべる。値段は " + md + " の終わり値（2026年12月6日に更新）。";
+  var h = "";
+  L.fams.forEach(function (f) {
+    var idd = (f.idx.now / f.idx.high - 1) * 100;
+    h += '<div class="fam">' + f.name + ' <small>（指数は高値から ' + pct(idd) + '）</small></div>';
+    h += '<div class="px h"><span>名前</span><span>倍</span><span style="text-align:right">値段</span><span>高値から</span><span style="text-align:right">今年</span></div>';
+    f.rows.forEach(function (r) {
+      var dd = (r.p / r.hi - 1) * 100;
+      h += '<div class="px"><b>' + r.n + '</b><span class="x x' + r.x + '">' + r.x + '倍</span><span class="p">' + usd(r.p) + '</span>' +
+        '<span class="dd"><i><b style="width:' + Math.min(100, -dd).toFixed(0) + '%"></b></i><em class="' + (dd < -50 ? "neg" : "") + '">' + pct(dd) + '</em></span>' +
+        '<span class="y ' + (r.ytd < 0 ? "neg" : "pos") + '">' + pct(r.ytd) + '</span></div>';
+    });
+  });
+  $("board").innerHTML = h;
+  var s0 = L.fams[0], s3 = s0.rows[3], s1 = s0.rows[0];
+  $("boardNote").innerHTML = "高値は2026年の終わり値の最高。同じ指数でも、<b style=\"color:var(--text)\">1倍 " + pct((s1.p / s1.hi - 1) * 100) + " に対して SOXL " + pct((s3.p / s3.hi - 1) * 100) + "</b>。今年は指数が上がったのに、2倍・3倍の半導体は年初より下。今年＝配当こみ。";
+
+  // 指数が高値に戻ったときの見こみ
+  function est(r, f, sc) {
+    var g = f.idx.high / f.idx.now, x = r.x;
+    var cost = ((x - 1) * (L.rate + 0.005) + 0.0095) * sc.t;
+    return r.p * Math.pow(g, x) * Math.exp(-(x * x - x) * sc.v * sc.v / 2 * sc.t) * Math.exp(-cost);
+  }
+  var t = '<table class="t bk"><thead><tr><th></th><th>早く戻る</th><th>ゆっくり戻る</th></tr></thead><tbody>';
+  L.fams.forEach(function (f) {
+    var need = (f.idx.high / f.idx.now - 1) * 100;
+    t += '<tr class="fh"><td colspan="3">' + f.name + "：指数はあと " + pct(need) + "で高値<br><small>早く＝" + f.fast.l + "、ゆっくり＝" + f.slow.l + "</small></td></tr>";
+    f.rows.forEach(function (r) {
+      if (r.x === 1) return;
+      var cell = function (sc) {
+        var v = est(r, f, sc), ofHi = v / r.hi * 100, cls = ofHi < 50 ? ' class="bad"' : "";
+        return "<td" + cls + "><b>高値の" + ofHi.toFixed(0) + "%</b><br><small>" + usd(v) + "・今から" + pct((v / r.p - 1) * 100) + "</small></td>";
+      };
+      t += '<tr><td style="white-space:nowrap">' + r.n + " <small>" + r.x + "倍</small></td>" + cell(f.fast) + cell(f.slow) + "</tr>";
+    });
+  });
+  t += "</tbody></table>";
+  $("backT").innerHTML = t;
+
+  // −90% ライン
+  var m;
+  L.fams.forEach(function (f) { f.rows.forEach(function (r) { if (r.n === L.m90) m = r; }); });
+  var line = m.hi * 0.1, away = (line / m.p - 1) * 100;
+  $("m90a").textContent = usd(line);
+  $("m90as").innerHTML = m.n + " の −90% ライン<br>（いま " + usd(m.p) + "、高値から " + pct((m.p / m.hi - 1) * 100) + "）";
+  $("m90b").textContent = away < 0 ? "あと " + pct(away) : "届いた";
+  $("m90bs").innerHTML = away < 0 ? "ラインまで<br>（1日で −20% もある）" : "いま −90% より下";
+})();
+</script>
 </main>
 </body>
 </html>
