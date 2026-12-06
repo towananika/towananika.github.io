@@ -2318,3 +2318,21 @@ table.tr.ureq { font-size: 16px; table-layout: auto; }
 .addcrs { display: block; width: 100%; min-height: 56px; margin: 14px 0 6px; border: 0; border-radius: 999px; background: #E8EDF5; color: #215187; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
 .addcrs:hover { background: #DCE4F0; }
 @media (prefers-color-scheme: dark) { .addcrs { background: #1E2A3D; color: #8EB4FF; } .addcrs:hover { background: #24324a; } }
+/* 成績のメニュー（読み込み・印刷）と、成績の読み込み（2026-12-06） */
+.trmenu { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.trimp .ximp li { justify-content: space-between; align-items: flex-start; }
+.trimp .ximp li > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.trimp .xbtns { display: flex; gap: 8px; align-items: center; flex: none; }
+.trimp .ximpf { display: grid; gap: 10px; }
+.trimp .xrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.trimp .fld select, .trimp .fld input[type=number] { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); }
+.trimp .ximp { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 6px; }
+.trimp .ximp li { display: flex; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--tint, #F0EEE8); }
+@media (prefers-color-scheme: dark) { .trimp .ximp li { background: #1C2433; } }
+.trimp .ximpf, .trimp .ximpf .fld { min-width: 0; }
+.trimp .ximpf select, .trimp .ximpf input { width: 100%; max-width: 100%; box-sizing: border-box; }
+.trmenu .back { flex: 1 1 auto; }
+.trimp .xask { background: #FBF1DC; border-radius: 10px; padding: 12px 16px; margin: 12px 0; }
+.trimp .xask p { margin: 4px 0; }
+.trimp #xCancel { margin-left: 12px; }
+@media (prefers-color-scheme: dark) { .trimp .xask { background: #3A2F1C; } }
