@@ -1506,6 +1506,24 @@
      副専攻（minor）は、届け出た学科で MINOR_CR 単位、うち 300番台以上 MINOR_UP 単位（アメリカの大学の minor 15〜18単位と同じくらい。仮の数字、ひびきにまだ聞いていない）。
      副専攻は届け出たものだけ学位に書く（アメリカの大学と同じ）。専攻と同じ学科は副専攻にできない */
   const MINOR_CR = 18, MINOR_UP = 6;
+  const FAC_INTRO = {
+    hum: ['人間が考え、語り、書いてきたものを学ぶ', '人文学部は、ことば・考え・歴史・文学・文化を通して「人間とは何か」を学ぶ学部です。昔の人の言葉や外国の文化にふれ、自分とちがう見方を本気で理解しようとすることで、ものごとを深く読み、自分の言葉で考えを伝えられる人を育てます。'],
+    soc: ['人と社会がどう動くかを、理論とデータで学ぶ', '社会科学部は、お金・心・人の集まり・文化のしくみを、理論とデータで学ぶ学部です。身のまわりの出来事やニュースを「なぜそうなるのか」から説明でき、よりよい選択と社会のしくみづくりに生かせる人を育てます。'],
+    nat: ['自然のしくみを、観察と数で確かめる', '理学部は、物質・生命・データを相手に、観察し、仮説を立て、数で確かめる学部です。思いこみではなく証拠で考え、わからないことを順序だてて調べられる人を育てます。'],
+    eng: ['学んだ知識で、役に立つものを作る', '工学部は、知識を使って、実際に動くもの・役に立つしくみを作る学部です。いまは AI 学科から始め、AI のしくみと限界を理解して、上手に使い、責任をもって作れる人を育てます。'],
+    gen: ['どの学部でも土台になる、考える力と書く力', '教養学部は、考える・書く・調べる・数で見るといった、どの分野でも使う土台を学ぶ学部です。すべての学生がここで基礎を固め、学部をこえて学び続けられる人を育てます。']
+  };
+  const DEPT_INTRO = {
+    HUM: '人間らしさとは何かを、心・体・社会・文化をまたいで考えます。', PHI: '正しさ・幸せ・知ることの意味など、答えの出にくい問いを筋道立てて考えます。',
+    HIS: '過去の出来事を資料から読み解き、いまの世界がどうできたかを学びます。', LIT: '物語や詩を深く読み、人の心と時代を言葉から理解します。',
+    LIN: 'ことばのしくみ（音・語・文・意味）を科学として調べます。', KOR: '韓国の社会・政治・文化・暮らしを、ことばといっしょに学びます。',
+    JPN: '日本の社会・政治・文化・暮らしを、内と外の両方の目で学びます。', CHN: '中国本土・台湾・香港などの社会と文化を、地域ごとに学びます。',
+    ENG: 'ゼロから B2 まで、聞く・話す・読む・書くを物語で身につけます。', ECO: 'お金・市場・仕事のしくみを学び、身近な選択から国の経済までを説明します。',
+    PSY: '心と行動のしくみを、実験と研究の結果から学びます。', SOC: '家族・学校・会社など、人の集まりと社会のルールを学びます。',
+    ANT: '世界のさまざまな暮らし方を知り、「ふつう」を問い直します。', SCI: '物質・エネルギー・地球と宇宙など、自然の基本の法則を学びます。',
+    BIO: '細胞から生態系まで、生命のしくみと進化を学びます。', STA: 'データの集め方・読み方を学び、数字にだまされない目を育てます。',
+    AI: 'AI のしくみ・使い方・限界と、社会への影響を学びます。', LA: '考える技術・書く力など、すべての学びの土台をつくります。', GEN: '学部をこえた幅広いテーマを学びます。'
+  };
   /* 卒業要件の本文（2026-12-06 ひびき「卒業要件をどっかにいれればいいな」「学習ページでも見れるようにすべきかも」）：
      大学のサイト academics/requirements/ と、マイ学習の 卒業 → #grad/rules の両方がこの1つを出す（数字は FAC_REQ・MINOR_CR・学位のデータから） */
   function gradRulesHtml() {
@@ -3173,7 +3191,8 @@
   function planPage() {
     view = 'home'; focus(false); setHash('status/major');
     const p = pack(), r = regOf(p), pl = planOf(p), ms = majorsOf(p);
-    const opt = (sel, kind) => `<option value="">${t('選択しない')}</option>` + ms.map(o => { const ok = kind === 'minor' ? (o.avail >= MINOR_CR && o.upAvail >= MINOR_UP) : o.open; return `<option value="${o.f}"${sel === o.f ? ' selected' : ''}>${FLD[o.f][0]} ${esc(t(fldName(o.f)))}${ok ? '' : '（' + t('準備中') + '）'}</option>`; }).join('');
+    const ms2 = ms.concat(Object.keys(FLD).filter(f => f !== 'LA' && !ms.some(o => o.f === f)).map(f => ({ f, avail: 0, upAvail: 0, open: false })));   // 科目がまだない学科も非アクティブで出す
+    const opt = (sel, kind) => `<option value="">${t('選択しない')}</option>` + ms2.map(o => { const ok = kind === 'minor' ? (o.avail >= MINOR_CR && o.upAvail >= MINOR_UP) : o.open; return `<option value="${o.f}"${sel === o.f ? ' selected' : ok ? '' : ' disabled'}>${FLD[o.f][0]} ${esc(t(fldName(o.f)))}${ok ? '' : '（' + t('準備中') + '）'}</option>`; }).join('');
     app.innerHTML = `
       <section class="home transcript gr2 status plan">
         <div class="where"><button class="back" id="plBack">← <span class="ql">${t('学籍')}</span></button><b class="tt">${t('専攻の届け出')}</b></div>
@@ -4270,7 +4289,7 @@
      例外：入学は1ページ（新入生と編入生をまとめる、2026-12-06 ひびき）、お知らせは一覧。下位ページを足す時はフォルダ（index.html）も作る */
   const PSUB = {
     about: ABOUT_SUB,
-    academics: [['hum', '人文学部', ''], ['soc', '社会科学部', ''], ['nat', '理学部', ''], ['eng', '工学部', ''], ['gen', '教養学部', ''], ['degrees', '学位', '準学士と学士・単位と年数'], ['requirements', '卒業要件', '必要な単位・専攻の形・編入の単位'], ['soon', '準備中の学科', '次に開く学科に投票']],
+    academics: [['hum', '人文学部', ''], ['soc', '社会科学部', ''], ['nat', '理学部', ''], ['eng', '工学部', ''], ['gen', '教養学部', ''], ['degrees', '学位', '準学士と学士・単位と年数'], ['requirements', '卒業要件', '必要な単位・専攻の形・編入の単位']],
     life: [['students', '在学生の入口', 'マイ学習・科目選択・成績・マイページ'], ['tools', '学びの道具', '今日の復習・物語・適性ラボ'], ['rules', '学生の決まり', '誠実さの規定・利用規約・プライバシー']]
   };
   const [TW0, TW1] = String(window.TW_PAGE || '').split('/');
@@ -4779,7 +4798,9 @@
     const ab = (PACKS.en && PACKS.en.about) || {}, mine = enrolled(), c = uniCount();
     setHash(mine ? 'univ' : '');
     const qs = qtrsAround(today()), qi = qs.findIndex(q => q.e >= today()), yr = qs.slice(qi, qi + 4);
-    const kei = KEI.map(([kk, kn, fs]) => [kk, kn, fs.filter(f => c.fields.has(f))]).filter(([, , fs]) => fs.length);
+    /* ホームを華やかに（2026-12-06 ひびき「大学ホーム画面がちょっとじみかな」→ 見本 B「数字の帯と学部カード」、「学部の数は別に知らせるべきものではない」）：
+       上は空色のグラデーション＋右に大きな校章（PC だけ）、その下に 開学・授業料・開講中の科目 の数字の帯、学部は白いカード（開講中／準備中） */
+    const kei = KEI.map(([kk, kn, fs]) => [kk, kn, fs.filter(f => FLD[f]), fs.some(f => c.fields.has(f))]);
     app.innerHTML = `
       <div class="usite uweb-top">
         ${usNav('top')}
@@ -4788,9 +4809,11 @@
           ${preOpen() ? `<p class="uwopen">2027年3月開学 · プレオープン中</p>` : ''}
           <h1>物語で学ぶ、<br>オンラインの大学。</h1>
           <p class="uwlead">世界のトップ大学の学びの体験を、だれでも、いちばん効率よく。どの授業も実話から始まる物語です。</p>
-          <div class="uwcta">${mine ? `<a class="uwbtn" href="${urlOf('home')}">▶ マイ学習へ</a><span class="uwnow">${esc(termName(mine))}</span>` : `<a class="uwbtn" href="${urlOf('admissions')}">入学について</a><a class="uwmore" href="${urlOf('academics')}">学部と学科を見る →</a>`}</div></div></div></section>
+          <div class="uwcta">${mine ? `<a class="uwbtn" href="${urlOf('home')}">▶ マイ学習へ</a><span class="uwnow">${esc(termName(mine))}</span>` : `<a class="uwbtn" href="${urlOf('admissions')}">入学について</a><a class="uwmore" href="${urlOf('academics')}">学部と学科を見る →</a>`}</div></div>
+          <div class="uwseal" aria-hidden="true"><img src="${BASE}seal.svg" alt=""></div></div></section>
+        <section class="uwnum"><div class="uw-in"><p><b>2027<small>.3</small></b><span>開学</span></p><p><b>0<small>円</small></b><span>授業料</span></p><p><b>${c.n}</b><span>開講中の科目</span></p></div></section>
         <section class="uwsec"><div class="uw-in"><div class="uwsech"><h2>学部</h2><a href="${urlOf('academics')}">すべての学部と学科 →</a></div>
-          <div class="uwgrid5">${kei.map(([kk, kn, fs]) => `<a class="uwfac" href="${urlOf('academics/' + kk)}"><b>${esc(kn)}</b><small>${fs.map(f => esc(FLD[f] ? FLD[f][1] : f)).join('・')}</small></a>`).join('')}</div></div></section>
+          <div class="uwgrid5 uwcards">${kei.map(([kk, kn, fs, on]) => `<a class="uwfac" href="${urlOf('academics/' + kk)}"><b>${esc(kn)}</b><small>${fs.map(f => esc(FLD[f][1])).join('・')}</small><i class="${on ? '' : 'off'}">${on ? '開講中' : '準備中'}</i></a>`).join('')}</div></div></section>
         <section class="uwsec alt"><div class="uw-in uwcols">
           <div class="uwnewsbox"><div class="uwsech"><h2>お知らせ</h2><a href="${urlOf('news')}">一覧 →</a></div>${newsList(4)}</div>
           <aside class="uwcal"><div class="uwsech"><h2>学年暦</h2><a href="${urlOf('about/calendar')}">くわしく →</a></div><ul>${yr.map(q => `<li class="${q.s <= today() && today() <= q.e ? 'now' : ''}"><b>${esc(q.n)}学期</b><span>${esc(dShort(q.s))} 〜 ${esc(dShort(q.e))}</span></li>`).join('')}</ul></aside></div></section>
@@ -4804,15 +4827,16 @@
   const newsList = n => `<ul class="unews">${NEWS.slice(0, n).map(([d, h, b]) => `<li><time datetime="${d}">${esc(d.replace(/-/g, '.'))}</time><b>${esc(h)}</b>${n > 3 ? `<p class="small">${esc(b)}</p>` : ''}</li>`).join('')}</ul>`;
   function uniSite(k, sub) {
     const anc = decodeURIComponent(location.hash.slice(1));   // #fresh などのページ内の場所
-    if (k === 'about' && !SUB && anc === 'cal') return location.replace(urlOf('about/calendar'));   // 古い URL（about/#cal）は学年暦のページへ
+    if (k === 'about' && !SUB && anc === 'cal') return location.replace(urlOf('about/calendar'));
+    if (k === 'academics' && TW1 === 'soon') return location.replace(location.pathname.replace(/soon\/(index\.html)?$/, 'hum/'));   // 準備中の学科のページはなくした（各学部に非アクティブで）   // 古い URL（about/#cal）は学年暦のページへ
     sub = PSUB[k] && k === PAGE && sub === SUB ? SUB : '';
     clearInterval(timer); R = null; view = 'chart'; focus(false); paintHead(); setHash(k);
     const ab = (PACKS.en && PACKS.en.about) || {}, mine = enrolled(), c = uniCount(), SB = sub && PSUB[k].find(x => x[0] === sub);
     const fl = KEI.map(([kk, kn, fs]) => [kn, fs.filter(f => c.fields.has(f)), kk]).filter(([, fs]) => fs.length);
     const dn = f => { const x = FLD[f] ? FLD[f][1] : f; return /科$|基礎/.test(x) ? x : /学$/.test(x) ? x + '科' : x + '学科'; };
-    const subDesc = (kk, d) => { const f = fl.find(x => x[2] === kk); return f ? f[1].map(dn).join('・') : d; };   // 学部の説明＝その学部の学科
+    const subDesc = (kk, d) => FAC_INTRO[kk] ? FAC_INTRO[kk][0] : d;   // 学部の説明＝ひとことの紹介
     const T = SB ? ['', SB[1], subDesc(SB[0], SB[2])] : USITE[k];
-    const idx = (k2, lead) => `${lead}<ul class="uwidx">${PSUB[k2].filter(([id]) => k2 !== 'academics' || fl.some(x => x[2] === id) || !KEI.some(x => x[0] === id)).map(([id, nmx, d]) => `<li><a href="${urlOf(k2 + '/' + id)}"><b>${nmx}</b><span>${esc(subDesc(id, d))}</span></a></li>`).join('')}</ul>`;   // 目次
+    const idx = (k2, lead) => `${lead}<ul class="uwidx">${PSUB[k2].map(([id, nmx, d]) => `<li><a href="${urlOf(k2 + '/' + id)}"><b>${nmx}</b><span>${esc(subDesc(id, d))}</span></a></li>`).join('')}</ul>`;   // 目次
     let h = '';
     if (k === 'about') {
       const qs = qtrsAround(today()), i = qs.findIndex(q => q.e >= today()), yr = qs.slice(i, i + 4);
@@ -4855,18 +4879,29 @@
         ${idx('about', '')}`;
       }
     } else if (k === 'academics') {
-      const want = me().want || [], soon = LANGS.filter(l => l[0] !== 'en');
-      const fac = kk => { const f = fl.find(x => x[2] === kk); return f ? `<div class="udgrid">${f[1].map(x => `<div class="udcard"><b>${FLD[x] ? `<span aria-hidden="true">${FLD[x][0]}</span> ` : ''}${esc(dn(x))}</b><small>${c.la.filter(y => String(y.code).startsWith(x + ' ')).length} 科目${(majorsOf(PACKS[UNI]).find(o => o.f === x) || {}).open ? ' · 専攻にできます' : ' · 専攻は科目がそろってから'}</small>${MAJ[x] ? `<ul class="umjl">${MAJ[x].map(m => `<li>${esc(m[1])}</li>`).join('')}</ul>` : ''}</div>`).join('')}</div><p class="small">${(() => { const k0 = keiOf(f[1][0]), r0 = FAC_REQ[k0]; return k0 === 'gen' ? '' : `この学部の専攻に必要な単位：<b>${r0[0]} 単位</b>（${r0[0] / 3}科目、うち300番台以上 ${r0[1]}）。${FAC_WHY}`; })()}</p>
-        <p class="small">学科の中の道すじが専攻です（決めなくても、どの科目もとれます）。すべての科目は<a href="catalog/">科目カタログ</a>で見られます。</p>` : ''; };
+      const want = me().want || [], soon = LANGS.filter(l => l[6] !== 'en');   // 英語の仲間（イギリス・オーストラリア）は英語学科の中
+      /* 学部のページ（2026-12-06 ひびき「準備中の学科は削除。各学科のところに非アクティブとしていれておいて」「学部紹介では専攻非表示」）：
+         その学部の学科をすべて出し、開いている科目がない学科は 非アクティブ（うすく・準備中）。専攻・コースはここには出さない（学籍と卒業要件で）。
+         言語の学科（英語以外）は人文学部に非アクティブで並べ、「学びたい」を押すと次に開く学科の参考にする（前の 準備中の学科 ページの代わり） */
+      /* 学部と学科の紹介（2026-12-06 ひびき「学部ページから学部に関する紹介をして、各学科の紹介があるのがいいかも」）：
+         学部は 何を学ぶか＋どんな人を育てるか、学科は1文。専攻の単位や理由はここには書かない（卒業要件のページだけ。ひびき「これは不要」） */
+      const nOf = x => new Set(c.la.concat(c.en).filter(y => String(y.code).startsWith(x + ' ')).map(y => y.sj.id)).size;
+      const fac = kk => { const K = KEI.find(x => x[0] === kk); if (!K) return '';
+        const fi = FAC_INTRO[kk] || ['', ''];
+        const fs = K[2].filter(f => FLD[f]).sort((x, y) => (nOf(y) > 0) - (nOf(x) > 0));
+        const card = x => { const n = nOf(x); return `<div class="udcard${n ? '' : ' off'}"${n ? '' : ' aria-disabled="true"'}><b><span aria-hidden="true">${FLD[x][0]}</span> ${esc(dn(x))}</b><p>${esc(DEPT_INTRO[x] || '')}</p><small>${n ? n + ' 科目' : '準備中'}</small></div>`; };
+        const lang = kk === 'hum' ? soon.map(([id, f, ja]) => `<button class="udcard off lang${want.includes(id) ? ' on' : ''}" data-want="${id}" aria-pressed="${want.includes(id) ? 'true' : 'false'}"><b><span aria-hidden="true">${f}</span> ${esc(ja)}</b><p>${esc(ja)}を、ことば・暮らし・文化から学ぶ学科です。</p><small>準備中 · ${want.includes(id) ? '✓ 学びたい' : '学びたい'}</small></button>`).join('') : '';
+        return `<div class="ufacintro"><p>${fi[1]}</p></div>
+        <h2 class="group">学科</h2>
+        <div class="udgrid">${fs.map(card).join('')}${lang}</div>
+        <p class="small">うすい学科は準備中です。${kk === 'hum' ? '言語の学科は「学びたい」を押すと、次に開く学科を決める参考にします。' : ''}</p>
+        ${kk === 'hum' && (PACKS.zh || PACKS.nen) ? `<p class="small tries">${PACKS.zh ? `<button class="link" data-l="zh">標準中国語をためす（作りかけ）</button>` : ''}${PACKS.nen ? ` · <button class="link" data-l="nen">新英語（非公式の実験）</button>` : ''}</p>` : ''}`; };
       const AC = {
         requirements: gradRulesHtml(),
         degrees: `<table class="tr udeg"><tr><th>学位</th><th>単位</th><th>ふつうの年数</th></tr>${(PACKS[UNI].degrees || PACKS.en.degrees || []).map(g => `<tr><td><b>${esc(g.title)}</b></td><td>${g.total} 単位</td><td>${g.after / 2} 年</td></tr>`).join('')}</table>
-        <p class="small">単位は、かけた時間ではなく、学習目標を身につけたかで決まります。1学期は18単位まで。</p>`,
-        soon: `<p>学びたいものを押してください。次に開く学科を決める参考にします。</p>
-        ${LGROUP.map(([g, gl]) => { const ls = soon.filter(l => l[6] === g); return ls.length ? `<h2 class="group">${gl}</h2><div class="lgrid">${ls.map(([id, f, ja, , pl]) => `<button class="ltile sm ${want.includes(id) ? 'on' : ''}" data-want="${id}" aria-pressed="${want.includes(id) ? 'true' : 'false'}"><span class="flag" aria-hidden="true">${f}</span><b>${ja}</b><small class="pl">${pl}</small><small>${want.includes(id) ? '✓ 学びたい' : '学びたい'}</small></button>`).join('')}</div>` : ''; }).join('')}
-        <p class="small tries">${PACKS.zh ? `<button class="link" data-l="zh">標準中国語をためす（作りかけ）</button>` : ''}${PACKS.nen ? ` · <button class="link" data-l="nen">新英語（非公式の実験）</button>` : ''}</p>`
+        <p class="small">単位は、かけた時間ではなく、学習目標を身につけたかで決まります。1学期は18単位まで。</p>`
       };
-      h = sub ? (AC[sub] || fac(sub)) : idx('academics', `<p>大学 → 学部 → 学科 → コース。学部は学科のまとまり、学科は科目の分野、コースは学科の中の道すじです。</p><p>入学したら、だれでも<b>自由専攻</b>で、どの科目もとれます。1つの学科の科目で決まった単位をとると、その学科が<b>専攻</b>になり、学位に書かれます。専攻に必要な単位は学部ごとに違います：人文学部・社会科学部 ${FAC_REQ.hum[0]}、理学部 ${FAC_REQ.nat[0]}、工学部 ${FAC_REQ.eng[0]}（うち300番台以上 ${FAC_REQ.hum[1]}〜${FAC_REQ.eng[1]}）。${FAC_WHY}</p><p>専攻の形は、主専攻のみ・二重専攻（主専攻＋第二専攻。両方の学科に入る科目は主専攻に数え、重ねて数えない）・主専攻＋副専攻・主専攻＋副専攻2つ（副専攻は1つにつき ${MINOR_CR} 単位）から選べます。</p>`) + `<p><a class="go ghost" href="catalog/">科目カタログ（すべての科目） →</a></p>`;
+      h = sub ? (AC[sub] || fac(sub)) : idx('academics', `<p>とわな大学には5つの学部があり、学部の中に学科があります。入学したら、だれでも<b>自由専攻</b>で、どの学部の科目もとれます。専攻や卒業に必要な単位は<a href="${urlOf('academics/requirements')}">卒業要件</a>にまとめています。</p>`) + `<p><a class="go ghost" href="catalog/">科目カタログ（すべての科目） →</a></p>`;
     } else if (k === 'admissions') {
       const OT = termSpan(OPEN_DAY);
       // 新入生と編入生を1つのページに（2026-12-06 ひびき「入学ページに新入生と編入生ページを一つのページでする」）：上で2つを並べ、下にそれぞれの流れ
@@ -4935,7 +4970,7 @@
     /* 左の案内＝このページの下位ページ（2026-12-06 ひびき「大学案内をクリックしたら、左には大学案内の下位ページを表示してほしい」）：
        ページの見出し（h2.group）を順に並べ、押すとそこへ。関わりのある別ページは下のリンク集。スクロールに合わせて今いる見出しに印 */
     // 大学案内は、下位ページが別のページなので、左はそのページへのリンク（2026-12-06 ひびき「理念とか使命とか別ページとして独立」）
-    if (PSUB[k]) { const side = app.querySelector('.uwside'); side.innerHTML = `<p class="uwside-h"><a href="${urlOf(k)}">${USITE[k][1]}</a></p>` + PSUB[k].filter(([id]) => k !== 'academics' || fl.some(x => x[2] === id) || !KEI.some(x => x[0] === id)).map(([id, nmx]) => `<a href="${urlOf(k + '/' + id)}" class="${id === sub ? 'on' : ''}"${id === sub ? ' aria-current="page"' : ''}>${nmx}</a>`).join(''); }
+    if (PSUB[k]) { const side = app.querySelector('.uwside'); side.innerHTML = `<p class="uwside-h"><a href="${urlOf(k)}">${USITE[k][1]}</a></p>` + PSUB[k].map(([id, nmx]) => `<a href="${urlOf(k + '/' + id)}" class="${id === sub ? 'on' : ''}"${id === sub ? ' aria-current="page"' : ''}>${nmx}</a>`).join(''); }
     else { const side = app.querySelector('.uwside'), hs = [...app.querySelectorAll('.uwcontent h2.group')];
       hs.forEach((h2, i) => { if (!h2.id) h2.id = 'sec' + (i + 1); });
       side.innerHTML = `<p class="uwside-h"><a href="${urlOf(k)}">${T[1]}</a></p>` + hs.map(h2 => `<a href="#${h2.id}" data-jump="${h2.id}">${esc(h2.textContent.trim())}</a>`).join('')
