@@ -1758,3 +1758,10 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .course .crtg button.on{background:var(--sea);color:var(--card);font-weight:700}
 .course .crmsg{color:var(--ng)}
 .reg.disc .dsel2:not([hidden]){margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+/* 今週の目標＝棒に重ねた目じるし（2026-12-06 ひびき「テキストではなく、グラフに重ねて」）：たての線と上の小さな三角。届いたら緑 */
+.srow .cwrap { position: relative; display: block; margin: 6px 0 2px; }
+.srow .cwrap > .cbar { height: 8px; max-width: none; border-radius: 99px; }
+.srow .tgt { position: absolute; top: -5px; bottom: -3px; width: 3px; margin-left: -1.5px; background: var(--ink); border-radius: 2px; }
+.srow .tgt::before { content: ""; position: absolute; top: -5px; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-top: 6px solid var(--ink); border-bottom: 0; }
+.srow .tgt.ok { background: var(--ok); box-shadow: 0 0 0 1.5px var(--card); }
+.srow .tgt.ok::before { border-top-color: var(--ok); }
