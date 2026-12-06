@@ -2194,6 +2194,16 @@ body.uweb .apbody .admit.letter { margin-top: 8px; }
 .gr2 .trsel { display: flex; gap: 12px; flex-wrap: wrap; margin: 8px 0 16px; }
 .gr2 .trsel label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); flex: 1 1 140px; }
 .gr2 .trsel select { font: inherit; font-size: 16px; color: var(--ink); padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+/* 卒業まで（#grad、2026-12-06）：大きな数1つ＋表＋コア科目。線はふやさない */
+.golink .gsub { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--muted); }
+.grad .gradd { margin: 8px 0 28px; }
+.grad .gbig { font-size: 18px; margin: 4px 0 10px; }
+.grad .gbig b { font-size: 28px; color: var(--sea, #215187); }
+.grad .gcore { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 6px; }
+.grad .gcore li { display: flex; gap: 8px; align-items: baseline; padding: 8px 12px; border-radius: 10px; background: var(--tint, #F0EEE8); }
+.grad .gcore li.got span[aria-hidden] { color: var(--sea, #215187); font-weight: 700; }
+.grad .gcore small { color: var(--muted); margin-left: auto; }
+@media (prefers-color-scheme: dark) { .grad .gcore li { background: #1C2433; } }
 .gr2 .trsum { margin-top: 14px; }
 
 /* マイページ＝学生ポータル型（2026-12-06 案A）：学生証＋4つのまとまり。1行押すとその項目の画面へ */
