@@ -2250,3 +2250,31 @@ body.tabbed main:has(.reg.disc) { padding-bottom: calc(210px + env(safe-area-ins
 .reg.disc .drow3 { border-top: 0; }
 .reg.disc .regbar .rbi { flex: 1; min-width: 0; }
 .reg.disc .regbar .go { width: auto; min-width: 0; }
+/* 証明書の印刷（2026-12-06）：画面では見せず、印刷の時だけ #printdoc を出す。紙は白・墨の文字、校章の青を点で */
+#printdoc { display: none; }
+.trprint { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.trprint .go { width: auto; margin: 0; }
+@media print {
+  @page { size: A4; margin: 16mm; }
+  body.printing > *:not(#printdoc) { display: none !important; }
+  body.printing #printdoc { display: block; color: #1F2937; background: #fff; font-family: 'Noto Sans JP', sans-serif; font-size: 11pt; line-height: 1.6; }
+  #printdoc .pdh { display: flex; gap: 14px; align-items: center; border-bottom: 2px solid #215187; padding-bottom: 10px; margin-bottom: 14px; }
+  #printdoc .pdu { margin: 0; font-weight: 700; color: #215187; font-size: 13pt; }
+  #printdoc .pdu span { font-weight: 400; font-size: 10pt; margin-left: 6px; }
+  #printdoc h1 { margin: 2px 0 0; font-size: 18pt; }
+  #printdoc h1 span { font-size: 11pt; font-weight: 400; margin-left: 8px; color: #4B5563; }
+  #printdoc .pdw { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; margin: 0 0 14px; }
+  #printdoc .pdw dt { font-size: 8.5pt; color: #4B5563; }
+  #printdoc .pdw dd { margin: 0; font-weight: 700; }
+  #printdoc h2 { font-size: 11.5pt; margin: 14px 0 4px; color: #215187; }
+  #printdoc table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+  #printdoc th, #printdoc td { text-align: left; padding: 4px 6px; border-bottom: 1px solid #D8DDE6; vertical-align: top; }
+  #printdoc th { font-size: 8.5pt; color: #4B5563; font-weight: 400; }
+  #printdoc td small { color: #4B5563; }
+  #printdoc .pds { margin: 4px 0 0; font-size: 9.5pt; text-align: right; }
+  #printdoc .pdt { margin: 16px 0 4px; font-size: 11pt; }
+  #printdoc .pdd { margin: 30px 0; font-size: 13pt; line-height: 2; }
+  #printdoc .pdn { margin-top: 24px; font-size: 8.5pt; color: #4B5563; border-top: 1px solid #D8DDE6; padding-top: 8px; }
+  #printdoc .pdi { font-size: 9pt; text-align: right; margin: 4px 0 0; }
+  #printdoc tr, #printdoc h2 { break-inside: avoid; }
+}
