@@ -1706,3 +1706,23 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .gbar i, .srow .cbar i { border-radius: 0; }
 .gbar i.wk, .srow .cbar i.wk { background: repeating-linear-gradient(135deg, var(--lamp) 0 5px, color-mix(in srgb, var(--lamp) 45%, transparent) 5px 10px); }
 .srow .wkt { font-family: var(--sans, inherit); }
+/* 知識マップ（お試し 2026-12-06） */
+.mappage { max-width: 560px; margin: 0 auto; text-align: center; }
+.mapup { text-align: left; margin: 0 0 4px; }
+.mapbox { background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.mapsvg { display: block; width: 100%; height: auto; max-height: 70vh; animation: mapin .25s ease-out; }
+@keyframes mapin { from { opacity: 0; transform: scale(.96); } }
+.mapsvg line { stroke: var(--line); stroke-width: 2; }
+.mapsvg .mn circle { fill: var(--paper); stroke: var(--sea); stroke-width: 2; }
+.mapsvg .mn.c0 circle { fill: var(--sea-soft); stroke-width: 3; }
+.mapsvg .mn[data-mk] { cursor: pointer; }
+.mapsvg .mn[data-mk]:hover circle, .mapsvg .mn[data-mk]:focus circle { fill: var(--sea-soft); }
+.mapsvg .mn:focus { outline: none; }
+.mapsvg text { text-anchor: middle; fill: var(--ink); }
+.mapsvg .ic { font-size: 17px; font-weight: 700; }
+.mapsvg .c0 .ic { font-size: 26px; }
+.mapsvg .lb { font-size: 12px; font-weight: 600; }
+.mapme { margin: 12px 0 0; display: flex; flex-direction: column; gap: 2px; }
+.mapme b { font-size: 19px; }
+.mapme span { color: var(--muted); font-size: 14px; }
+.mapgo .go { max-width: 320px; margin: 12px auto 0; display: block; }
