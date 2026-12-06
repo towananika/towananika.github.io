@@ -5,6 +5,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 global.window = {};
 require(path.join(ROOT, 'data/en.js'));
+fs.readdirSync(path.join(ROOT, 'data')).filter(f => /^c-eng.*\.js$/.test(f)).forEach(f => require(path.join(ROOT, 'data', f)));   // 英語学科の科目で別ファイルのもの（ENG 120 など）
 const P = window.LANG_PACKS.en;
 const URL = 'https://towananika.github.io/univ/';
 
