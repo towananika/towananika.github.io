@@ -23,8 +23,20 @@
       const host = PACKS[UNI].levels.find(x => x.id === l.id) || PACKS[UNI].levels[0];
       host.subjects.push(Object.assign({}, sj, { cat: 'gen', core: false, req: false, from: id }));
     })));
+    // 英語学科の科目も同じ一覧に（2026-12-06 ひびき「学科に英語学科ついか」）：番号は英語学科と同じ ENG ○○○（sjInfo と同じ数え方）。第二外国語・GEN などほかの番号の科目は入れない
+    if (PACKS.en && PACKS.en.levels) {
+      const band = { A1: 100, A2: 100, B1: 200, 'B1+': 200, B2: 300, 'B2+': 300 }, seen = {};
+      PACKS.en.levels.forEach(l => l.subjects.forEach(sj => {
+        const b = band[sj.cefr || l.cefr || 'C1'] || 400; if (!sj.code) seen[b] = (seen[b] || 0) + 1;
+        const code = sj.code || 'ENG ' + (b + seen[b]) + (sj.hard ? 'H' : '');
+        if (sj.soon || sj.xl || !(sj.units || []).length || have.has(sj.id) || !code.startsWith('ENG ')) return;
+        have.add(sj.id);
+        const host = PACKS[UNI].levels.find(x => x.id === l.id) || PACKS[UNI].levels[0];
+        host.subjects.push(Object.assign({}, sj, { code, cat: 'gen', core: false, req: false, from: 'en', cefr: sj.cefr || l.cefr }));
+      }));
+    }
     CDEPTS.forEach(id => { DNAME[id] = [PACKS[id].dept, String(PACKS[id].deptT || PACKS[id].dept).replace(/^Department of /, '')]; });
-    PACKS[UNI].dept = '教養学部'; PACKS[UNI].deptT = 'College of Liberal Arts';   // 学科ではなく、すべての分野をふくむ1つの学部
+    PACKS[UNI].dept = '専攻未定'; PACKS[UNI].deptT = 'Undeclared';   // 学部・学科を決めず、どの学部の科目もとれる（2026-12-06 ひびき「系列にせず、用語ある」→ まとまりは学部、入学はアメリカの「専攻未定」）
   }
   const OPEN_D = ['en', UNI];
   const toUni = id => CDEPTS.includes(id) ? UNI : id;   // 古い学科の入口（心理・韓国など）は、教養学部へ   // 入学・案内に出す入口は2つだけ：英語と、ほかのすべて（英語もあとで1つにする。2026-12-06 ひびき「英語も同じ一覧に（あとで）」）
@@ -1414,8 +1426,8 @@
   const otherDept = p => { const o = OPEN_D.filter(id => id !== p.id && PACKS[id] && isUni(PACKS[id])); return o.length ? `<div class="odept">${o.map(id => `<button class="aptrow" data-dept="${id}"><span>${DICON(id)}</span><span><b>${esc(PACKS[id].deptT || PACKS[id].dept)}</b><span class="small">${t(DLINE[id] || '')}</span></span><span aria-hidden="true">›</span></button>`).join('')}<p class="small">${t('You can study in more than one department. Each keeps its own courses and credits.')}</p></div>` : ''; };
   const bindOtherDept = () => app.querySelectorAll('[data-dept]').forEach(b => b.onclick = () => sail(b.dataset.dept));
   // 分野の名前（学科に fields がない時は、科目の番号の頭で分ける）
-  // 系列（韓国の大学の学科分類：人文・社会・自然・工学。教養の基礎は「教養」）。分野（科目番号の頭）→ 系列
-  const KEI = [['hum', '人文系列', ['HUM', 'PHI', 'HIS', 'LIT', 'LIN', 'KOR', 'JPN', 'CHN', 'ENG']], ['soc', '社会系列', ['ECO', 'PSY', 'SOC', 'ANT']], ['nat', '自然系列', ['SCI', 'BIO', 'STA']], ['eng', '工学系列', ['AI']], ['gen', '教養', ['LA', 'GEN', 'xl', 'etc']]];
+  // 学部（2026-12-06 ひびき「系列にせず、用語あると思う」：大学の用語どおり 学部 › 学科）。分野（科目番号の頭）＝学科 → 学部
+  const KEI = [['hum', '人文学部', ['HUM', 'PHI', 'HIS', 'LIT', 'LIN', 'KOR', 'JPN', 'CHN', 'ENG']], ['soc', '社会科学部', ['ECO', 'PSY', 'SOC', 'ANT']], ['nat', '理学部', ['SCI', 'BIO', 'STA']], ['eng', '工学部', ['AI']], ['gen', '教養学部', ['LA', 'GEN', 'xl', 'etc']]];
   const keiOf = f => (KEI.find(k => k[2].includes(f)) || KEI[KEI.length - 1])[0];
   const FLD = { ECO: ['💰', '経済学'], PSY: ['🧠', '心理学'], HUM: ['🧍', '人間学'], SCI: ['🔬', '自然科学'], HIS: ['🏺', '歴史'], LA: ['🧭', '教養の基礎'], LIN: ['🗣️', '言語学'], STA: ['📊', '統計'], LIT: ['📚', '文学'], PHI: ['🤔', '哲学'], AI: ['🤖', 'AI'], BIO: ['🧬', '生物学'], SOC: ['👥', '社会学'], ANT: ['🌏', '人類学'], KOR: ['🇰🇷', '韓国学'], JPN: ['🇯🇵', '日本学'], CHN: ['🏮', '中国語圏'], GEN: ['🎨', '教養'], ENG: ['🔤', '英語'] };
   function regScreen(focusOn) {
@@ -1486,7 +1498,7 @@
           <button class="go" id="doReg" ${cr ? '' : 'disabled'}>${t('この科目で始める')}</button>
           ${warn ? `<p class="small"><span class="warn">${warn}</span></p>` : ''}</div>
         <h2 class="group dselh">${t('学科選択')}</h2>
-        <div class="chipsrow dsel" role="group" aria-label="${esc(t('系列'))}">${['all'].concat(KEI.map(k => k[0]).filter(k => groups.some(([g]) => keiOf(g) === k))).map(k => `<button class="fchip ${(regScreen.kei || 'all') === k ? 'on' : ''}" data-kei="${k}">${k === 'all' ? t('全体') : esc(t(KEI.find(x => x[0] === k)[1]))}</button>`).join('')}</div>
+        <div class="chipsrow dsel" role="group" aria-label="${esc(t('学部'))}">${['all'].concat(KEI.map(k => k[0]).filter(k => groups.some(([g]) => keiOf(g) === k))).map(k => `<button class="fchip ${(regScreen.kei || 'all') === k ? 'on' : ''}" data-kei="${k}">${k === 'all' ? t('全体') : esc(t(KEI.find(x => x[0] === k)[1]))}</button>`).join('')}</div>
         <div class="chipsrow dsel2" id="dsel2"></div>
         <div class="csearch"><input type="search" id="csq" placeholder="🔍 ${esc(t('科目をさがす'))}" aria-label="${esc(t('科目をさがす'))}" value="${esc(regScreen.q || '')}" autocomplete="off"></div>
         <p class="small cnone" id="cnone" hidden>${t('見つかりません')}</p>
@@ -4085,10 +4097,11 @@
   /* 大学のサイト（2026-12-06 ひびき「大学ページは本当に大学ページのようにしたい」「大学に関するページ構成を考える」→ 5つの別ページ）
      トップ（/univ/）：校名・標語・出願と在学生の入口・5つの入口・数字・お知らせ。各ページの上に同じ案内（usnav）、下に規則。
      中身は日本語だけ（view = 'chart'）。お知らせは NEWS に足す（新しいものを上に） */
-  const USITE = { about: ['🏛️', '大学案内', '理念・校章・学年暦'], academics: ['📚', '学部と学科', '英語学科・教養学部・科目カタログ'], admissions: ['🎓', '入学', '出願の流れ・始められる日'], life: ['🌱', '学生生活', '在学生の入口・学びの道具'], news: ['📰', 'お知らせ', '新しいこと'] };
+  const USITE = { about: ['🏛️', '大学案内', '理念・校章・学年暦'], academics: ['📚', '学部と学科', '5つの学部と学科・科目カタログ'], admissions: ['🎓', '入学', '出願の流れ・始められる日'], life: ['🌱', '学生生活', '在学生の入口・学びの道具'], news: ['📰', 'お知らせ', '新しいこと'] };
   const NEWS = [
+    ['2026-12-06', '科目選択に英語学科の科目が入りました', '人文学部の「英語学科」から、英語の科目もほかの科目と同じ一覧で選べます。'],
     ['2026-12-06', '日本語の名前を「とわな大学」にしました', '英語の名前は Towana Academy のままです。大学のページも、大学案内・学部と学科・入学・学生生活・お知らせの5つに分けました。'],
-    ['2026-12-06', '学科の区分をなくし、科目を1つの一覧にしました', '英語以外の科目は、教養学部の中で系列と学科から選べます。単位外にするかは、科目のページで決められます。'],
+    ['2026-12-06', '学科の区分をなくし、科目を1つの一覧にしました', '科目は、学部と学科から選べます。単位外にするかは、科目のページで決められます。'],
     ['2026-12-06', '学期を年4回のクォーター制にしました', '秋・冬・春・夏の4つ。申請した日の学期から、次の学期の終わりまでが1つの学期です。'],
     ['2026-12-06', '知識マップ（お試し）を公開しました', '合格した講と、その中の大事なことばを、マインドマップのように広げて見られます。'],
     ['2026-12-05', '韓国学・日本学・中国語圏の科目を公開しました', 'それぞれ入門から、社会・政治・暮らしまでの6科目です。']
@@ -4098,7 +4111,7 @@
   const uniCount = () => {
     const open = d => d && d.levels ? sjInfo(d).filter(x => !x.sj.soon && !x.sj.xl && (x.sj.units || []).length) : [];
     const la = open(PACKS[UNI]), en = open(PACKS.en), f = new Set(la.map(x => String(x.code).split(' ')[0]));
-    return { la, en, fields: f, n: la.length + en.length };
+    return { la, en, fields: f, n: new Set(la.concat(en).map(x => x.sj.id)).size };
   };
   const enrolled = () => { const p = pack(); return p && isUni(p) && phase(p) !== 'new' ? p : null; };
   function chart() {
@@ -4115,7 +4128,7 @@
           ${mine ? `<p class="small">${esc(termName(mine))}${st ? ` · 🔥 ${st}日つづけて` : ''}</p>` : ''}</div>
         <div class="ucards">${UPG.map(k => `<a class="ucard" href="${urlOf(k)}"><span class="ui" aria-hidden="true">${USITE[k][0]}</span><b>${USITE[k][1]}</b><small>${USITE[k][2]}</small></a>`).join('')}</div>
         <h2 class="group">数字で見る とわな大学</h2>
-        <div class="ufacts"><p><b>2</b><span>学部</span></p><p><b>${c.fields.size + 1}</b><span>学科</span></p><p><b>${c.n}</b><span>開講科目</span></p><p><b>4</b><span>学期（年）</span></p></div>
+        <div class="ufacts"><p><b>${KEI.filter(k => k[2].some(f => c.fields.has(f))).length}</b><span>学部</span></p><p><b>${c.fields.size}</b><span>学科</span></p><p><b>${c.n}</b><span>開講科目</span></p><p><b>4</b><span>学期（年）</span></p></div>
         <h2 class="group">お知らせ</h2>
         ${newsList(3)}
         <p class="small"><a href="${urlOf('news')}">お知らせをすべて見る ›</a></p>
@@ -4153,12 +4166,12 @@
     } else if (k === 'academics') {
       const fl = KEI.map(([kk, kn, fs]) => [kn, fs.filter(f => c.fields.has(f))]).filter(([, fs]) => fs.length);
       const want = me().want || [], soon = LANGS.filter(l => l[0] !== 'en');
-      h = `<h2 class="group">学部</h2>
-        <a class="ltile main" href="${urlOf('dept/en')}"><span class="flag" aria-hidden="true">🗽</span><span class="ln"><b>${esc(PACKS.en.dept || '英語学科')}</b><small>アメリカ英語 · ゼロから4年で B2 · ${c.en.length}科目</small></span><span class="lgo" aria-hidden="true">›</span></a>
-        <a class="ltile main" href="${urlOf('dept/' + UNI)}"><span class="flag" aria-hidden="true">📚</span><span class="ln"><b>${esc(PACKS[UNI].dept)}</b><small>${esc(PACKS[UNI].promise || '')} · ${c.la.length}科目</small></span><span class="lgo" aria-hidden="true">›</span></a>
-        <h2 class="group">教養学部の系列と学科</h2>
-        <p class="small">学科は科目の分野です。所属を決めなくても、どの学科の科目もとれます。</p>
-        ${fl.map(([kn, fs]) => `<h3 class="ukei">${esc(kn)}</h3><p class="ufl">${fs.map(f => `<span>${FLD[f] ? FLD[f][0] + ' ' + esc(FLD[f][1]) : esc(f)} <small>${c.la.filter(x => String(x.code).startsWith(f + ' ')).length}</small></span>`).join('')}</p>`).join('')}
+      const dn = f => { const x = FLD[f] ? FLD[f][1] : f; return /科$|基礎/.test(x) ? x : /学$/.test(x) ? x + '科' : x + '学科'; };
+      h = `<p class="small">学部は学科のまとまりです。学科は科目の分野。所属を決めなくても、どの学部・学科の科目もとれます。</p>
+        ${fl.map(([kn, fs]) => `<h2 class="group ukei">${esc(kn)}</h2><p class="ufl">${fs.map(f => `<span>${FLD[f] ? FLD[f][0] + ' ' : ''}${esc(dn(f))} <small>${c.la.filter(x => String(x.code).startsWith(f + ' ')).length}</small></span>`).join('')}</p>`).join('')}
+        <h2 class="group">入学の2つの道</h2>
+        <a class="ltile main" href="${urlOf('dept/en')}"><span class="flag" aria-hidden="true">🗽</span><span class="ln"><b>${esc(PACKS.en.dept || '英語学科')}</b><small>アメリカ英語 · ゼロから4年で B2 · 入学テストで学年が決まる</small></span><span class="lgo" aria-hidden="true">›</span></a>
+        <a class="ltile main" href="${urlOf('dept/' + UNI)}"><span class="flag" aria-hidden="true">🧭</span><span class="ln"><b>${esc(PACKS[UNI].dept)}</b><small>どの学部の科目もとれる · あとで専攻を決められる</small></span><span class="lgo" aria-hidden="true">›</span></a>
         <p><a class="go ghost" href="catalog/">📖 科目カタログ（すべての科目）</a></p>
         <h2 class="group">学位</h2>
         <ul class="syl-l">${(PACKS[UNI].degrees || PACKS.en.degrees || []).map(g => `<li><b>${esc(g.title)}</b> · ${g.total} 単位（ふつうは ${g.after / 2} 年）</li>`).join('')}</ul>
@@ -4176,7 +4189,7 @@
         <h2 class="group">いつ始められるか</h2>
         <p>いつでも始められます。いま出願すると <b>${esc(sp.n)}</b>（${esc(dShort(sp.s))} 〜 ${esc(dShort(sp.e))}）です。</p>
         <h2 class="group">学部と学年</h2>
-        <ul class="syl-l"><li><b>英語学科</b> · ゼロからでも始められます。入学テストで、始める学年が決まります。</li><li><b>教養学部</b> · 入門の科目から。学科を選ばずに、好きな科目をとれます。</li><li><b>編入</b> · 準学士（60単位）のあと、編入学テストに合格すると3年へ進めます。</li></ul>
+        <ul class="syl-l"><li><b>英語学科</b> · ゼロからでも始められます。入学テストで、始める学年が決まります。</li><li><b>専攻未定</b> · 入門の科目から。学科を選ばずに、好きな科目をとれます。</li><li><b>編入</b> · 準学士（60単位）のあと、編入学テストに合格すると3年へ進めます。</li></ul>
         <h2 class="group">必要なもの</h2>
         <p>スマホかパソコンだけ。記録はこの端末に残ります。ログインすると、別の端末でも続きから学べます。</p>`;
     } else if (k === 'life') {
