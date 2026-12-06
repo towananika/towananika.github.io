@@ -2224,3 +2224,29 @@ body.uweb .apbody .admit.letter { margin-top: 8px; }
 /* ミニテストが80%に届かなかった講：「↻ 第N講 67%」は空色の面で（もう一回） */
 .srow .sgo.retry { background: var(--uw-skyt, #E8EDF5); color: var(--sea); box-shadow: inset 0 0 0 1px var(--sea); }
 .srow .sgo.retry small { font-weight: 400; opacity: .8; margin-left: 2px; }
+/* 科目選択 案 A（2026-12-06 ひびき「A 学科ごとにたたむ」）：学部のタブ → 学科の行（押すと開く）、「この科目で始める」は下の帯。色は海の青と空の面だけ、線はふやさない */
+.reg.disc .regbar { position: fixed; left: 0; right: 0; bottom: calc(56px + env(safe-area-inset-bottom)); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; background: var(--sea-soft); }
+.reg.disc .regbar .rbi { font-size: 14px; display: flex; flex-direction: column; }
+.reg.disc .regbar .rbi b { font-size: 16px; }
+.reg.disc .regbar .warn { font-size: 12px; }
+.reg.disc .regbar .go { margin: 0; flex: none; padding: 10px 18px; border-radius: 999px; }
+body.tabbed main:has(.reg.disc) { padding-bottom: calc(210px + env(safe-area-inset-bottom)); }
+@media (min-width: 900px) { .reg.disc .regbar { bottom: 0; max-width: 760px; margin: 0 auto; border-radius: 14px 14px 0 0; } }
+.reg.disc .csearch { margin: 8px 0 4px; }
+.reg.disc .dtabs { display: flex; gap: 18px; overflow-x: auto; margin: 6px 0 12px; scrollbar-width: none; }
+.reg.disc .dtabs button { flex: none; border: 0; background: none; font: inherit; font-size: 15px; color: var(--muted); padding: 6px 0; cursor: pointer; }
+.reg.disc .dtabs button.on { color: var(--sea); font-weight: 700; box-shadow: inset 0 -3px 0 var(--sky, #8EB4FF); }
+.reg.disc .dgrp { margin: 0 0 6px; border-radius: 12px; background: var(--card); overflow: hidden; }
+.reg.disc .dgrp .dfold { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 8px 14px; background: var(--sea-soft); background: color-mix(in srgb, var(--sea-soft) 55%, var(--card)); }
+.reg.disc .dgrp .dfold::-webkit-details-marker { display: none; }
+.reg.disc .dgrp .dfold::after { content: '›'; color: var(--muted); font-size: 18px; transition: transform .15s; }
+.reg.disc .dgrp[open] .dfold { background: var(--sea-soft); }
+.reg.disc .dgrp[open] .dfold::after { transform: rotate(90deg); }
+.reg.disc .dgrp .dfn { flex: 1; font-size: 16px; font-weight: 700; }
+.reg.disc .dgrp .dfn small { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 8px; }
+.reg.disc .dgrp .dsn { font-size: 12px; font-weight: 700; color: var(--sea); }
+.reg.disc .dgrp .dmj { padding: 8px 12px 0; }
+.reg.disc .dgrp .dlist { margin: 0; padding: 4px 0; list-style: none; }
+.reg.disc .drow3 { border-top: 0; }
+.reg.disc .regbar .rbi { flex: 1; min-width: 0; }
+.reg.disc .regbar .go { width: auto; min-width: 0; }
