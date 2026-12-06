@@ -2381,3 +2381,5 @@ table.tr.ureq { font-size: 16px; table-layout: auto; }
 .plan .fld[hidden], .trimp [hidden], .apply .fld[hidden] { display: none !important; }
 .sim .simtab th .small { display: block; white-space: normal; font-weight: 400; font-size: 12px; line-height: 1.4; }
 .sim .simtab th { white-space: normal; }
+/* 卒業要件の本文（サイトと卒業タブで共通） */
+.gradrules th .small { display: block; font-weight: 400; }
