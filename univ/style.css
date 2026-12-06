@@ -189,7 +189,7 @@ main { max-width: 640px; margin: auto; padding: 16px 16px 120px; }
 .quit { flex: none; border: 1px solid var(--line-strong); background: var(--card); border-radius: 10px; height: 36px; min-width: 36px; padding: 0 8px; font-size: 15px; }
 .quit.sure { border-color: var(--ng); color: var(--ng); }
 .lamps { flex: 1; display: flex; gap: 4px; min-width: 0; }
-.lamp { flex: 1; height: 22px; border-radius: 7px; background: var(--line); transition: background .25s, box-shadow .25s; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--muted); line-height: 1; font-variant-numeric: tabular-nums; }
+.lamp { flex: 1; height: 22px; border-radius: 7px; background: var(--fill); transition: background .25s, box-shadow .25s; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--muted); line-height: 1; font-variant-numeric: tabular-nums; }
 .lamp.lit { color: #3a2a00; }
 .lamp.out { color: var(--ng); }
 .lamp.half { color: #3a2a00; }
@@ -282,7 +282,7 @@ main { max-width: 640px; margin: auto; padding: 16px 16px 120px; }
 .play.answered .opt:disabled:not(.right):not(.wrong) { opacity: .55; }
 
 /* ---------- ラッシュ ---------- */
-.clock { flex: 1; height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.clock { flex: 1; height: 12px; border-radius: 6px; background: var(--fill); overflow: hidden; }
 .clock span { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--ng), var(--lamp)); transition: width .1s linear; }
 .rush .combo { font-size: 22px; color: var(--lamp); min-width: 40px; }
 .rush .prompt { text-align: center; font-size: 34px; }
@@ -698,7 +698,7 @@ table.grades .ct { font-size: 12px; }
 
 /* 授業：まちがいの理由・入学テスト */
 .why { margin: 0 0 6px; font-size: 14px; color: var(--muted); }
-.catbar { flex: 1; height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.catbar { flex: 1; height: 10px; border-radius: 99px; background: var(--fill); overflow: hidden; }
 .catbar i { display: block; height: 100%; background: var(--rgb-b); transition: width .3s; }
 .opt.picked { border-color: var(--rgb-b); box-shadow: inset 0 0 0 2px var(--rgb-b); }
 .scale { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 10px 0 6px; }
@@ -799,7 +799,7 @@ table.prof.goals td:nth-child(2) { width: 100%; }
 /* 4つの柱（今週のバランス） */
 .strands { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
 .strands .sd { display: flex; flex-direction: column; align-items: stretch; gap: 4px; font-size: 11px; color: var(--muted); text-align: center; }
-.strands .trk { height: 28px; border-radius: 6px; background: var(--line); display: flex; align-items: flex-end; overflow: hidden; }
+.strands .trk { height: 28px; border-radius: 6px; background: var(--fill); display: flex; align-items: flex-end; overflow: hidden; }
 .strands .trk i { display: block; width: 100%; background: var(--rgb-g); }
 .strands .sd b { font-weight: 600; }
 
@@ -867,7 +867,7 @@ table.prof.goals td:nth-child(2) { width: 100%; }
 /* ---------- 入学テスト：本当にシンプルに（問いと選択肢だけ） ---------- */
 .play.simple .bar { margin-bottom: 18px; gap: 14px; }
 .play.simple .quit { border: 0; background: none; color: var(--muted); min-width: 28px; padding: 0; }
-.play.simple .catbar { height: 3px; background: var(--line); }
+.play.simple .catbar { height: 3px; background: var(--fill); }
 .play.simple .catbar i { background: var(--ink); }
 .play.simple .qcard { background: none; border: 0; box-shadow: none; padding: 0; }
 .play.simple .qlabel { font-size: 13px; letter-spacing: .02em; }
@@ -1350,7 +1350,7 @@ summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
 .play.simple .quit { min-width: 44px; }
 @media (max-width: 370px) { .sound .ql { display: none; } }
 /* 上のバー：正解で伸びる */
-.qbar { flex: 1; min-width: 0; height: 14px; border-radius: 99px; background: var(--line); overflow: hidden; position: relative; align-self: center; }
+.qbar { flex: 1; min-width: 0; height: 14px; border-radius: 99px; background: var(--fill); overflow: hidden; position: relative; align-self: center; }
 .qbar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--ok), color-mix(in srgb, var(--ok) 60%, var(--glow))); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
 .qbar.up i { animation: qglow .9s ease-out; }
 @keyframes qglow { 0% { filter: brightness(1); } 35% { filter: brightness(1.25); box-shadow: 0 0 10px var(--glow); } 100% { filter: brightness(1); } }
@@ -1431,7 +1431,7 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .fitl li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
 .fitl li.cur { border: 2px solid var(--sea); }
 .fitl .fn { font-weight: 700; }
-.fitl .fb { grid-column: 1; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.fitl .fb { grid-column: 1; height: 8px; border-radius: 99px; background: var(--fill); overflow: hidden; }
 .fitl .fb i { display: block; height: 100%; background: var(--sea); border-radius: 99px; }
 .fitl b { grid-column: 2; grid-row: 1 / span 2; font-size: 20px; color: var(--sea); }
 .fitl .fw { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
@@ -1478,7 +1478,7 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .prepg .st-mid .pm { color: var(--lamp); }
 .prepg .pm i { font-style: normal; }
 .prepg .pg { grid-column: 1 / -1; line-height: 1.5; }
-.prepg .fb { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.prepg .fb { height: 8px; border-radius: 99px; background: var(--fill); overflow: hidden; }
 .prepg .fb i { display: block; height: 100%; background: var(--sea); border-radius: 99px; }
 .prepg li > b { font-size: 18px; color: var(--sea); }
 .prepbtns { display: grid; gap: 10px; margin: 14px 0; }
@@ -1603,7 +1603,7 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .crsrow.sm b { font-size: 15px; font-weight: 600; }
 .crsrow .cnum { flex: none; font-size: 14px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
 .crsrow .gr { flex: none; color: var(--muted); font-size: 20px; }
-.cbar { display: block; height: 4px; border-radius: 99px; background: var(--line); overflow: hidden; max-width: 260px; }
+.cbar { display: block; height: 4px; border-radius: 99px; background: var(--fill); overflow: hidden; max-width: 260px; }
 .cbar i { display: block; height: 100%; background: var(--sea); border-radius: 99px; }
 .course .cprog2 { display: flex; align-items: center; gap: 10px; margin: 6px 0 14px; }
 .course .cprog2 .cbar { flex: 1; height: 6px; max-width: none; }
@@ -1699,7 +1699,7 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .gline .gtop b { font-size: 17px; }
 .gline .gtop span { color: var(--muted); font-size: 14px; }
 .gline .gtop .link { margin-left: auto; font-size: 14px; }
-.gbar { display: flex; height: 12px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.gbar { display: flex; height: 12px; border-radius: 99px; background: var(--fill); overflow: hidden; }
 .gbar i { display: block; height: 100%; background: var(--ok); }
 .gbar i.wk, .srow .cbar i.wk { background: var(--lamp); }
 .srow .cbar { display: flex; }
@@ -1735,10 +1735,10 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .mapgo .go { max-width: 320px; margin: 12px auto 0; display: block; }
 /* 上のバー：1問1マス、答えたら進む（2026-12-06） */
 .qbar.qsegs { display: flex; gap: 3px; background: none; border-radius: 0; overflow: visible; height: 12px; }
-.qbar.qsegs i { flex: 1; width: auto; height: 100%; border-radius: 99px; background: var(--line); transition: background-color .3s ease; animation: none; }
+.qbar.qsegs i { flex: 1; width: auto; height: 100%; border-radius: 99px; background: var(--fill); transition: background-color .3s ease; animation: none; }
 .qbar.qsegs i.lit { background: var(--ok); }
-.qbar.qsegs i.half { background: color-mix(in srgb, var(--ok) 50%, var(--line)); }
-.qbar.qsegs i.out { background: color-mix(in srgb, var(--ng) 55%, var(--line)); }
+.qbar.qsegs i.half { background: color-mix(in srgb, var(--ok) 50%, var(--fill)); }
+.qbar.qsegs i.out { background: color-mix(in srgb, var(--ng) 55%, var(--fill)); }
 .qbar.qsegs i.now.off { box-shadow: inset 0 0 0 2px var(--sea); }
 .qbar.qsegs i.up { animation: qpop .35s ease-out; }
 @keyframes qpop { 50% { transform: scaleY(1.5); } }
@@ -1767,8 +1767,8 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .reg.disc .dsel2:not([hidden]){margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
 /* 学期の週＝ブロック（2026-12-06 ひびき「学期によってグラフをブロックに」）：合格した講で左から緑に、今週までにやる分はうすい黄、今週は枠、最後（期末）は少し離す */
 .srow .wblk { display: flex; gap: 2px; margin: 4px 0 2px; }
-.srow .wblk i { flex: 1; min-width: 0; height: 10px; border-radius: 3px; background: linear-gradient(to right, var(--ok) var(--f), var(--line) var(--f)); }
-.srow .wblk i.due { background: linear-gradient(to right, var(--ok) var(--f), color-mix(in srgb, var(--lamp) 50%, var(--line)) var(--f)); }
+.srow .wblk i { flex: 1; min-width: 0; height: 10px; border-radius: 3px; background: linear-gradient(to right, var(--ok) var(--f), var(--fill) var(--f)); }
+.srow .wblk i.due { background: linear-gradient(to right, var(--ok) var(--f), color-mix(in srgb, var(--lamp) 50%, var(--fill)) var(--f)); }
 .srow .wblk i.now { box-shadow: 0 0 0 2px var(--sea); }
 .srow .wblk i.fx { }
 /* 学習ページの科目の行：名前の下に％、単位外の科目にだけ小さな印（2026-12-06） */
@@ -2576,7 +2576,10 @@ details.gmaj { margin: 22px 0 6px; } details.gmaj summary { cursor: pointer; pad
    背景を少しベージュ（#ECE9E1）、カードは白 → 差 1.2倍。ふつうの線 --line は 2.5倍（#A9A397）。
    押すところ（選択肢・入力欄・ボタンの枠）だけ --line-strong（#8E897E、3.5倍 = WCAG のボタンの線 3:1 以上）。
    大学サイトは背景 #F8F7F3 のまま、線を 2.3倍、うすい面（--uw-tint・空色の面）を 1.2倍に。 */
-:root { --paper: #ECE9E1; --card: #FFFFFF; --line: #A9A397; --line-strong: #8E897E; --tint: #E2DDD1; }
+/* 2026-12-06 夜 ひびき「ちょっと濃くなった。モニターごとに違う」→ M まん中：背景を #F2F0EA（カードとの差 1.14倍）に明るく。区別は線（2.5倍）と影で。
+   進みぐあいバーなどの空きの部分は --fill（線より うすい）にして、画面が重くならないように */
+:root { --paper: #F2F0EA; --card: #FFFFFF; --line: #A9A397; --line-strong: #8E897E; --tint: #E6E2D8; --fill: #DAD5CA;
+  --shadow: 0 1px 2px rgba(29, 39, 64, .08), 0 4px 14px rgba(29, 39, 64, .06); }
 @media (prefers-color-scheme: dark) {
-  :root { --card: #222B3C; --line: #4A5670; --line-strong: #66738F; --tint: #1F2838; }
+  :root { --card: #222B3C; --line: #4A5670; --line-strong: #66738F; --tint: #1F2838; --fill: #333E54; }
 }
