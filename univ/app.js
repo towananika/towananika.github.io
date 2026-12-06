@@ -1528,8 +1528,9 @@
   /* 英語の学位名は一般的な形（2026-12-06 ひびき「じゃあ一般的なそれを使おう」）：教養学部も Bachelor of Arts。分野は証書の別の行に「Major: 〇〇」（全学部で同じ書き方） */
   const facOf = f => (KEI.find(k => k[2].includes(f)) || ['gen'])[0];
   const DEPT_DEG = {};
-  /* 〇〇大学（2026-12-07 ひびき「職業の学びは各学部ごとに大学をつけよう」）：[id, 日本語名, 英語名, 学部, 'as'＝学問の学び / 'pro'＝職業の学び]。名前を変えるときはここだけ */
-  const CLG = [['as', '文理大学', 'College of Arts and Sciences', ['gen', 'hum', 'soc', 'nat'], 'as'],
+  /* 〇〇大学（2026-12-07 ひびき「職業の学びは各学部ごとに大学をつけよう」、文理大学は「教養大学、人文大学のあの形にしたい」で4つに分けた。学部＝学位を決める土台、学科＝そこから分かれる専攻）：[id, 日本語名, 英語名, 学部, 'as'＝学問の学び / 'pro'＝職業の学び]。名前を変えるときはここだけ */
+  const CLG = [['lib', '教養大学', 'College of Liberal Arts', ['gen'], 'as'], ['hum', '人文大学', 'College of Humanities', ['hum'], 'as'],
+    ['soc', '社会科学大学', 'College of Social Sciences', ['soc'], 'as'], ['nat', '理学大学', 'College of Science', ['nat'], 'as'],
     ['eng', '工科大学', 'College of Engineering', ['eng'], 'pro'],
     ['bus', '経営大学', 'Business School', ['bus'], 'pro'], ['law', '法科大学', 'Law School', ['law'], 'pro'],
     ['edu', '教育大学', 'College of Education', ['edu'], 'pro'], ['art', '芸術大学', 'College of the Arts', ['art'], 'pro']];
@@ -5195,19 +5196,19 @@
       const AC = PSUB.academics, li = ([id, nmx, d]) => `<li><a href="${urlOf('academics/' + id)}"><b>${nmx}</b><span>${esc(subDesc(id, d))}</span></a></li>`, later = AC.filter(x => !facOpen(x[0]));
       /* 学部と学科の一覧（2026-12-07 ひびき「学問の学びは一般大学…職業の学びは各学部ごとに大学をつけよう。例えば工学部は工科大学の下に工学部」）：
          とわな大学 › 〇〇大学 › 学部 › 学科 の4段（韓国の総合大学の 공과대학・경영대학 と同じ形）。〇〇大学の名前は CLG だけで変えられる。
-         学問の学び（その上が PhD）＝文理大学 1つに教養・人文・社会科学・理。職業の学び（MD・JD・EdD・MBA・MFA など職業の学位がある）＝学部ごとに大学。
+         学問の学び（その上が PhD）＝教養・人文・社会科学・理の4大学（はじめは文理大学1つだったが分けた）。職業の学び（MD・JD・EdD・MBA・MFA など職業の学位がある）＝学部ごとに大学。
          工学は PhD も多いが Engineering School として分かれ、仕事の資格に直結するので職業の側。芸術は作り手の最終学位が MFA・DMA なので職業の側。学位・卒業要件は変えない。開いていない学部はうすく */
       const PRO_NEXT = { eng: 'MEng・PhD', bus: 'MBA・DBA', law: 'JD・LLM', edu: 'MEd・EdD', art: 'MFA・DMA' };
-      const liC = x => { const C = clgOf(x[0]), one = C && C[4] === 'pro'; let o = li(x); if (one) o = o.replace(`<b>${x[1]}</b>`, `<b>${esc(C[1])} › ${x[1]}</b>`); return PRO_NEXT[x[0]] ? o.replace('</span></a></li>', `<br><small>${one ? esc(C[2]) + ' · ' : ''}この先の学位：${PRO_NEXT[x[0]]}</small></span></a></li>`) : o; };
+      const liC = x => { const C = clgOf(x[0]), one = !!C; let o = li(x); if (one) o = o.replace(`<b>${x[1]}</b>`, `<b>${esc(C[1])} › ${x[1]}</b>`); return PRO_NEXT[x[0]] ? o.replace('</span></a></li>', `<br><small>${one ? esc(C[2]) + ' · ' : ''}この先の学位：${PRO_NEXT[x[0]]}</small></span></a></li>`) : o; };
       const ulOf = ids => { const xs = ids.map(id => AC.find(x => x[0] === id)).filter(Boolean), on = xs.filter(x => facOpen(x[0])), off = xs.filter(x => !facOpen(x[0]));
         return `${on.length ? `<ul class="uwidx">${on.map(liC).join('')}</ul>` : ''}${off.length ? `<ul class="uwidx off">${off.map(liC).join('')}</ul>` : ''}`; };
-      const AS = CLG.find(c => c[4] === 'as'), PRO = CLG.filter(c => c[4] === 'pro');
-      h = sub ? fac(sub) : `<p>とわな大学の中には${CLG.length}つの<b>大学</b>があり、その下に学部、学部の中に学科があります（とわな大学 › 〇〇大学 › 学部 › 学科）。学ぶことそのものが目的の<b>学問の学び</b>は${esc(AS[1])}1つにまとめ、仕事に使う<b>職業の学び</b>は学部ごとに大学があります。入学したら、だれでも<b>自由専攻</b>で、どの大学・学部の科目もとれます。</p>
-        <h2 class="group">${esc(AS[1])} <span class="small">${esc(AS[2])}（学問の学び）</span></h2>
-        <p>知ること・考えることそのものを学ぶ4つの学部です。大学院まで進むと、その上は <b>PhD</b>（Doctor of Philosophy）です。PhD の Philosophy は「哲学」ではなく、昔の大学で神学・法学・医学以外の学問をまとめて呼んだ名前の名残です。</p>
-        ${ulOf(AS[3])}
+      const AS = CLG.filter(c => c[4] === 'as'), PRO = CLG.filter(c => c[4] === 'pro');
+      h = sub ? fac(sub) : `<p>とわな大学の中には${CLG.length}つの<b>大学</b>があり、それぞれの大学に学部、学部の中に学科があります（とわな大学 › 〇〇大学 › 学部 › 学科）。学部は学位を決める土台、学科はそこから分かれる専攻です。入学したら、だれでも<b>自由専攻</b>で、どの大学・学部の科目もとれます。</p>
+        <h2 class="group">学問の学び <span class="small">Arts &amp; Sciences</span></h2>
+        <p>知ること・考えることそのものを学ぶ大学です。大学院まで進むと、その上は <b>PhD</b>（Doctor of Philosophy）です。PhD の Philosophy は「哲学」ではなく、昔の大学で神学・法学・医学以外の学問をまとめて呼んだ名前の名残です。</p>
+        ${ulOf(AS.flatMap(c => c[3]))}
         <h2 class="group">職業の学び <span class="small">Professional Schools</span></h2>
-        <p>学んだことを仕事に使う学部で、学部ごとに大学があります。大学院では、医学の MD・法学の JD・教育の EdD・経営の MBA と DBA・芸術の MFA のように、職業ごとの学位があります（工学は PhD も多い）。とわなでは、${esc(AS[1])}と同じ<b>学士</b>で、入門〜中級までです（資格や免許への道はありません）。</p>
+        <p>学んだことを仕事に使う大学です。大学院では、医学の MD・法学の JD・教育の EdD・経営の MBA と DBA・芸術の MFA のように、職業ごとの学位があります（工学は PhD も多い）。とわなでは、学問の学びと同じ<b>学士</b>で、入門〜中級までです（資格や免許への道はありません）。</p>
         ${ulOf(PRO.flatMap(c => c[3]))}
         ${later.length ? `<p class="small">うすい学部は、学科と科目を準備中です。科目ができると濃くなります。</p>` : ''}` + `<p><a class="go ghost" href="catalog/">科目カタログ（すべての科目） →</a></p>`;
     } else if (k === 'admissions') {
