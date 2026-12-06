@@ -1552,7 +1552,7 @@
     const pm = (regOf(p).mplan || {}).major, seen = new Set();   // 同じ科目が2つの学科に入るときは、主専攻の学科に1回だけ
     /* 教養の科目（区分 gen）は、その学科の専攻に GEN_MAJ 単位（3科目）まで数える（2026-12-06 ひびき「教養だけど専攻として認められる科目があれば…指定してもいい」「専攻として認められる教養の範囲は9単位まで」）。
        指定＝科目番号の学科（PHI 115 → 哲学）と、科目の majFor:['PSY'] に書いた学科。届け出た主専攻の学科を先に。教養学科の自分の科目 LAS は下の LAS の中で数える（この上限なし） */
-    const GEN_MAJ = 9, gfOf = x => { const f = String(x.code).split(' ')[0], fs = [f].concat(x.sj.majFor || []); return x.sj.cat === 'gen' && pm && fs.includes(pm) ? pm : f; };
+    const GEN_MAJ = 9, MAJ_FOR = { hum230: ['PSY'], la110: ['PSY'], bio110: ['HSC'], phi115: ['LAW'] }, gfOf = x => { const f = String(x.code).split(' ')[0], fs = [f].concat(x.sj.majFor || MAJ_FOR[x.sj.id] || []); return x.sj.cat === 'gen' && pm && fs.includes(pm) ? pm : f; };
     sjInfo(p).slice().sort((a, b) => (gfOf(b) === pm) - (gfOf(a) === pm)).forEach(x => { const f = gfOf(x), no = String(x.code).split(' ')[1], n = parseInt(no, 10) || 0; if (!FLD[f] || NOT_DEPT.includes(f) || f === 'LAS' || seen.has(x.sj.id)) return; seen.add(x.sj.id);
       const o = m[f] = m[f] || { f, cr: 0, up: 0, own: 0, avail: 0, upAvail: 0, gA: 0, gC: 0 }, g = x.sj.cat === 'gen', r0 = regOf(p);
       const cA = g ? Math.max(0, Math.min(x.sj.credits || 0, GEN_MAJ - o.gA)) : x.sj.credits || 0;
