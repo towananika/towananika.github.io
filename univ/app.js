@@ -2355,6 +2355,7 @@
         <h1 class="syt">${esc(nm(sj))}</h1>
         <p class="small edl">${esc(edName(edFor(sj, today().slice(0, 7))))}${took && took !== edFor(sj, today().slice(0, 7)) ? ' · ' + t('あなたが受け始めた版：{0}', esc(edName(took))) : ''}</p>
         ${nm(sj, 'desc') ? `<p class="sydesc">${esc(nm(sj, 'desc'))}</p>` : ''}
+        ${sj.pow ? `<p class="sypow"><b>${uiLang() === 'ja' ? '鍛える力' : 'Skill you build'}</b>${uiLang() === 'ja' ? '：' : ': '}${esc(sj.pow[uiLang() === 'ja' ? 0 : 1])}</p>` : ''}
         <h2 class="group">${t('この科目でできるようになること')}</h2>
         <ul class="syl-l">${(sj.goals || us.map(u => [nm(u)])).map(([gl]) => `<li>${esc(gTxt(gl))}</li>`).join('')}</ul>
         ${sj.goals ? `<p class="small">${t('単位は、かけた時間ではなく、学習目標を身につけたかで決まります。講の小テストと期末試験が、目標ごとに確かめます。時間は目安で、人によってちがいます。')}</p>` : ''}
