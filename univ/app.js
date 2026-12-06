@@ -3181,7 +3181,8 @@
     /* 修了日と今週の分（2026-12-06 ひびき「学習完了日付を設定して、今週までやるべきところをおしえてくれれば」「説明が多いとだめ」「グラフでシンプルに」）：
        終わらせる日（r.goal.due）を決めると、科目ごとに「今週の日曜までに第N講まで」を出す。週のはじめ（月曜）までの合格数から、残りを残りの週で等分。
        グラフは進み具合の棒に、今週の分を色を変えて重ねるだけ。言葉は日付と「今週 あと N 講」だけ */
-    const gl = reg && r.goal && r.goal.due ? r.goal : null, gIds = gl ? goalIds(p, gl) : [];
+    // 修了日は学期（春夏秋冬）の終わりに自動で（2026-12-06 ひびき「学習完了日は学期によって区分される。春夏秋冬」「自動に」）
+    const sea = seasonOf(today()), gl = reg ? { sc: 'all', due: sea.e } : null, gIds = gl ? goalIds(p, gl) : [];
     const mon = shiftDay(today(), -((new Date().getDay() + 6) % 7)), wLeft = gl ? Math.max(1, Math.ceil((dayDiff(mon, gl.due) + 1) / 7)) : 0;
     const wkT = (id, us) => {   // その科目の、今週の日曜までの目標（合格した講の数）
       if (!gl || !gIds.includes(id)) return null;
@@ -3205,11 +3206,11 @@
     const must = needReg ? ['reg', t('受講申請'), t('この学期の科目を選ぶ')] : canX ? ['xfer', t('編入学テスト'), t('3年へ進むテスト')] : null;
     app.innerHTML = `
       <section class="home shelf-home">
-        ${tw ? `<p class="small sterm">${esc(termName(p))} · ${t('第{0}週 / 15', tw.w)}${pc && pc.finals ? ' · ' + t('Finals week') : ''}</p>` : ''}
+        ${tw && !(reg && shelf) ? `<p class="small sterm">${esc(termName(p))} · ${t('第{0}週 / 15', tw.w)}${pc && pc.finals ? ' · ' + t('Finals week') : ''}</p>` : ''}
         ${S.liveNote ? `<div class="inote soft"><p>${t('前のテストは、終わる前にページが閉じられたので、1回受けたと数えました（答えていない問いはまちがい）。')}</p></div>` : ''}
         ${suspended(p) ? `<div class="inote"><p><b>${t('謹慎中')}</b></p></div>` : ''}
         ${must ? `<button class="nextc" id="go"><span class="k">${t('次にやること')}</span><span class="nt">▶ ${esc(must[1])}</span><span class="small">${esc(must[2])}</span></button>` : ''}
-        ${reg && shelf ? goalLine(gl, gTot, gGot, gTgt, wLeft) : ''}
+        ${reg && shelf ? goalLine(gl, gTot, gGot, gTgt, wLeft, t('{0}年', yr) + ' ' + t(sea.n)) : ''}
         ${shelf ? `<h2 class="group">${t('今学期の科目')}</h2><ul class="shelf">${shelf}</ul>` : ''}
         ${ph === 'xfer' || ph === 'ext' ? uniHome(p, unitCard, null) : ''}
         <p class="foot"><button class="link" id="toReg2">${t('受講申請を見直す')}</button></p>
@@ -3222,7 +3223,6 @@
     if ($('go')) $('go').onclick = () => run(must ? must[0] : act[0]);
     app.querySelectorAll('[data-fin]').forEach(b => b.onclick = () => prepScreen(b.dataset.fin));
     if ($('toReg2')) $('toReg2').onclick = regScreen;
-    bindGoalLine(p);
     if ($('rndGo')) $('rndGo').onclick = randomScreen;
     bindTrv(p);
     app.querySelectorAll('[data-gsyl]').forEach(b => b.onclick = () => syllabus(b.dataset.gsyl));
@@ -4029,31 +4029,19 @@
      予定の線（はじめ → 締切にゴール）・実績の線・このペースの予想の線を1つのグラフに出し、「締切に間に合いそうか」を1行で言う。
      根拠：具体的な目標と締切（Locke & Latham 2002）、進み具合を見て記録すると目標に届きやすい（Harkin ほか 2016、138の研究のメタ分析）。
      数えるのは合格した講（S.passOn の日付）。期末試験は数えない。r.goal = { sc: 'all' | 科目id, from, due } */
-  // 学習ページの「修了日」：決めていない時は1行のボタン、決めた時は日付・全体の棒（今週の分は別の色）・「今週 あと N 講」
-  function goalLine(g, tot, got, tgt, wl) {
-    if (!g || !tot) return `<div class="gline" id="gline"><button class="gset" id="gOpen">🎯 ${t('修了日を決める')}</button></div>`;
-    const pc = n => Math.round(n / tot * 100), left = Math.max(0, tgt - got), over = g.due < today();
-    return `<div class="gline on" id="gline"><p class="gtop"><b>🎯 ${t('{0} 修了', esc(dShort(g.due)))}</b> <span>${over ? '' : t('あと {0} 週', wl)}</span> <button class="link" id="gOpen">${t('変える')}</button></p>
+  // 学期は暦の季節で：春 3〜5月・夏 6〜8月・秋 9〜11月・冬 12〜2月。修了日はその季節の最後の日
+  function seasonOf(d) {
+    const [y, m] = d.split('-').map(Number), k = Math.floor((m % 12) / 3);   // 0 冬 1 春 2 夏 3 秋
+    const em = [2, 5, 8, 11][k], ey = k === 0 && m === 12 ? y + 1 : y;
+    return { n: ['冬学期', '春学期', '夏学期', '秋学期'][k], e: fmt(new Date(ey, em, 0)) };
+  }
+  // 学習ページの上：学期・修了日・全体の棒（今週の分はしましま）・「今週 あと N 講」だけ
+  function goalLine(g, tot, got, tgt, wl, term) {
+    if (!g || !tot) return '';
+    const pc = n => Math.round(n / tot * 100), left = Math.max(0, tgt - got);
+    return `<div class="gline on" id="gline"><p class="gtop"><b>${esc(term)}</b> <span>${t('{0} 修了', esc(dShort(g.due)))} · ${t('あと {0} 週', wl)}</span></p>
       <span class="gbar" role="img" aria-label="${esc(t('{0} / {1} 講', got, tot))}"><i style="width:${pc(got)}%"></i>${left ? `<i class="wk" style="width:${pc(left)}%"></i>` : ''}</span>
       <p class="gnow">${got >= tot ? '✓ ' + t('全部おわり') : left ? t('今週 あと {0} 講', left) : '✓ ' + t('今週の分はおわり')}</p></div>`;
-  }
-  function bindGoalLine(p) {
-    const o = document.getElementById('gOpen'); if (!o) return;
-    o.onclick = () => {
-      const r = regOf(p), dates = (r.dates || {})[r.term], cur0 = r.goal && r.goal.due;
-      const quick = [[t('2週間後'), shiftDay(today(), 14)], [t('1か月後'), shiftDay(today(), 30)]].concat(dates && dates.e > today() ? [[t('学期の終わり'), dates.e]] : []);
-      const box = document.getElementById('gline');
-      box.className = 'gline edit';
-      box.innerHTML = `<div class="chipsrow">${quick.map(([l, v]) => `<button class="fchip" data-gq="${v}">${l}</button>`).join('')}<input type="date" id="gDue2" min="${shiftDay(today(), 1)}" value="${esc(cur0 && cur0 > today() ? cur0 : '')}" aria-label="${t('日付')}"></div>
-        <div class="row"><button class="go" id="gOk">${t('決める')}</button>${cur0 ? `<button class="go ghost" id="gDel">${t('なしにする')}</button>` : ''}</div>`;
-      const inp = document.getElementById('gDue2');
-      box.querySelectorAll('[data-gq]').forEach(b => b.onclick = () => { inp.value = b.dataset.gq; box.querySelectorAll('[data-gq]').forEach(x => x.classList.toggle('on', x === b)); });
-      document.getElementById('gOk').onclick = () => {
-        const due = inp.value; if (!/^\d{4}-\d\d-\d\d$/.test(due) || due <= today()) { inp.focus(); return; }
-        r.goal = { sc: (r.goal && r.goal.sc) || 'all', from: (r.goal && r.goal.from) || today(), due }; save(); home();
-      };
-      const d = document.getElementById('gDel'); if (d) d.onclick = () => { r.goal = null; save(); home(); };
-    };
   }
   const goalIds = (p, g) => { const r = regOf(p), ids = (r.terms || {})[r.term] || []; return g.sc === 'all' ? ids : ids.includes(g.sc) ? [g.sc] : []; };
   function goalData(p, g) {
