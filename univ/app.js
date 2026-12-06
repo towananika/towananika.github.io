@@ -1219,24 +1219,32 @@
   /* 編入の認定単位（2026-12-06 ひびき「編入生のとき、必要な取得単位はすくないのが普通よね」）：入学前の学期（r.granted）1つにつき 15 単位まで
      （2年編入 30・3年編入 60。アメリカの大学の編入と同じくらい）。その学期の科目をすべて足すと多すぎるので、上限をこえた分は 教養 → 専攻選択 → 副専攻 → 専攻必須 の順に数えない。
      在学要件：学位の単位の 1/4（準学士 15・学士 30）は、とわなで取る（認定でない単位） */
-  const grantCap = r => (r.granted || []).length * 15;
+  /* → アメリカ式に（2026-12-06 ひびき「それを適用。２年なら30単位、３年なら、６０単位を読み込む」「４年編入は普通ないでしょ」）：学期ごとの15単位はやめた。
+     編入の認定は学年で 2年編入 30・3年編入 60（grantCap、最大 60。ほかの大学で4年だった人も3年編入）。
+     入学後の成績の読み込みと合わせても、とわな大学で最低 resNeed（学士 30）を修得する（xferMax = 総単位 − resNeed。画面には 90 を出さない） */
+  const grantCap = r => r.yr ? Math.min(60, Math.max(0, (r.yr - 1) * 30)) : Math.min(60, (r.granted || []).length * 15);
   const resNeed = d => Math.ceil(d.total / 4);
+  const xferMax = d => d.total - resNeed(d);
   const ownCr = e => e.total - (e.G || 0) - (e.X || 0);
   /* 認定した単位に、その成績をとった大学の名前をつける（2026-12-06 ひびき「その成績の大学名をつける」）：
      編入の認定（r.granted）は前の大学（出願書の「前の大学の名前」→ r.prevSchool。あとから学籍で書ける）、ほかの大学の成績の読み込みは v.school、試験で認定（CBE）は「とわな大学（試験）」 */
   const prevSchool = p => { const r = regOf(p); return r.prevSchool || (S.apl && S.apl.dept === p.id && S.apl.kind && S.apl.kind !== 'new' && S.apl.school) || ''; };   // とわなで取った単位（編入の認定・ほかの大学の成績の認定をのぞく）
   function earned(p) {
-    const o = { req: 0, maj: 0, gen: 0, min: 0, total: 0, T: 0, G: 0, X: 0, gp: 0, gcr: 0, gpa: null }, r = regOf(p), gc = { req: 0, maj: 0, gen: 0, min: 0 };
+    const o = { req: 0, maj: 0, gen: 0, min: 0, total: 0, T: 0, G: 0, X: 0, gp: 0, gcr: 0, gpa: null }, r = regOf(p), gc = { req: 0, maj: 0, gen: 0, min: 0 }, xc = { req: 0, maj: 0, gen: 0, min: 0 };
     sjInfo(p).forEach(({ sj, l }) => {
       const st = sjState(p, sj), c = sj.credits;
-      if (st === 'T' || st === 'C') { o[sj.cat] += c; o.total += c; if (st === 'T') o.T += c; if (st === 'T' && (r.granted || []).includes(l.id)) { o.G += c; gc[sj.cat] = (gc[sj.cat] || 0) + c; } else if (st === 'T' && (r.xcr || {})[sj.id]) o.X += c; }
+      if (st === 'T' || st === 'C') { o[sj.cat] += c; o.total += c; if (st === 'T') o.T += c; if (st === 'T' && (r.granted || []).includes(l.id)) { o.G += c; gc[sj.cat] = (gc[sj.cat] || 0) + c; } else if (st === 'T' && (r.xcr || {})[sj.id]) { o.X += c; xc[sj.cat] = (xc[sj.cat] || 0) + c; } }
       if (st === 'C' && letterOf(p, sj)) { o.gp += letterOf(p, sj)[2] * c; o.gcr += c; }
       if (st === 'F' || (integ(p).xf || {})[sj.id]) o.gcr += c;   // XF は取り直しても GPA に 0 が残る
     });
-    Object.values(r.xext || {}).forEach(v => { o.total += v.cr; o.T += v.cr; o.X += v.cr; });   // とわなに同じ科目がない、ほかの大学の科目：自由選択の単位として認定
+    let xe = 0; Object.values(r.xext || {}).forEach(v => { o.total += v.cr; o.T += v.cr; o.X += v.cr; xe += v.cr; });   // とわなに同じ科目がない、ほかの大学の科目：自由選択の単位として認定
     if (o.gcr) o.gpa = o.gp / o.gcr;
     let over = o.G - grantCap(r);
     for (const k of ['gen', 'maj', 'min', 'req']) { if (over <= 0) break; const cut = Math.min(over, gc[k] || 0); o[k] -= cut; gc[k] -= cut; o.total -= cut; o.T -= cut; o.G -= cut; over -= cut; }
+    const dx = (p.degrees || [])[(p.degrees || []).length - 1];   // 編入＋読み込みは合わせて xferMax まで（こえた分は、自由選択 → 教養 → 専攻選択 → 副専攻 → 専攻必須 の順に数えない）
+    let overX = dx ? o.G + o.X - xferMax(dx) : 0;
+    if (overX > 0) { const cut = Math.min(overX, xe); o.total -= cut; o.T -= cut; o.X -= cut; overX -= cut; }
+    for (const k of ['gen', 'maj', 'min', 'req']) { if (overX <= 0) break; const cut = Math.min(overX, xc[k] || 0); o[k] -= cut; o.total -= cut; o.T -= cut; o.X -= cut; overX -= cut; }
     /* 編入の認定は先に教養に充てる（2026-12-06 ひびき「まずはそれに上げて」教養 30）：前の大学の単位は、学士の教養が埋まるまで教養として数え、残りは元の区分に */
     const dg = (p.degrees || [])[(p.degrees || []).length - 1];
     let move = dg ? Math.max(0, dg.gen - o.gen) : 0;
@@ -1487,7 +1495,7 @@
       if (!notReady(x.sj)) { o.avail += c; if (n >= 300) o.upAvail += c; }
       if (hasCr(p, x.sj)) { o.cr += c; if (n >= 300) o.up += c; if (!(r0.granted || []).includes(x.l.id) && !(r0.xcr || {})[x.sj.id]) o.own += c; } });
     /* 編入・成績の読み込みの単位も、内容が合えば専攻・副専攻に数える（2026-12-06 ひびき「そうする。ただし持ってこれる単位は学期ごとに15単位ずつ」、アメリカの大学と同じ）。
-       ただし、それぞれの専攻・副専攻の半分以上（ownNeed）は、とわな大学で修得する。持ってこられる単位は前の学期1つにつき15単位まで（grantCap）のまま */
+       ただし、それぞれの専攻・副専攻の半分以上（ownNeed）は、とわな大学で修得する。編入の認定は最大 60（grantCap）、読み込みと合わせても とわなで最低 resNeed */
     return Object.values(m).map(o => { const [MC, MU] = majReqOf(o.f); return Object.assign(o, { need: MC, needUp: MU, ownNeed: ownNeed(MC), met: o.cr >= MC && o.up >= MU && o.own >= ownNeed(MC), open: o.avail >= MC && o.upAvail >= MU }); })
       .sort((a, b) => (b.met - a.met) || (b.cr - a.cr) || (b.open - a.open) || (b.avail - a.avail));
   }
@@ -3141,7 +3149,7 @@
           <li>${t('<b>副専攻</b>：1つにつき、主専攻とは別の学科で {0} 単位（{2}科目、うち300番台以上 {1} 単位）。2つ取るときは、それぞれが {0} 単位を満たす必要があります（2つ合わせて {3} 単位、ではありません）。', MINOR_CR, MINOR_UP, MINOR_CR / 3, MINOR_CR * 2)}</li>
           <li>${t('学位は1つで、主専攻（二重専攻なら第二専攻も）の名前が書かれます。副専攻は学位ではなく、成績証明書と卒業証明書に記載されます。')}</li>
           <li>${t('届け出ていない学科でも、主専攻の要件を満たせば専攻として認められます。')}</li>
-          <li>${t('編入や成績の読み込みで認定した単位も、内容が合えば専攻・副専攻に数えます。ただし、それぞれの専攻・副専攻の半分以上は、とわな大学で修得します。持ってこられる単位は、前の大学の1学期につき15単位までです。')}</li>
+          <li>${t('編入や成績の読み込みで認定した単位も、内容が合えば専攻・副専攻に数えます。ただし、それぞれの専攻・副専攻の半分以上は、とわな大学で修得します。編入で認定するのは最大60単位（3年編入）です。成績の読み込みと合わせても、学位の単位のうち最低30単位はとわな大学で修得します。')}</li>
           <li>${t('（準備中）の学科は、開講している科目がまだ足りず、いまは要件を満たせません。届け出ておくことはできます。')}</li>
         </ul>
         <div class="ximpf">
@@ -3175,7 +3183,7 @@
     window.scrollTo(0, 0);
   }
   const STATUS_RULES = () => `<ul class="strl">
-      <li><b>入学</b>：新入生（1年から）、2年編入（30単位を認定・のこり6学期が目安）、3年編入（60単位を認定・のこり4学期が目安）。</li>
+      <li><b>入学</b>：新入生（1年から）、2年編入（30単位を認定・のこり6学期が目安）、3年編入（60単位を認定・のこり4学期が目安）。4年編入はありません（ほかの大学で4年の人も3年編入）。学位の単位のうち最低30単位は、とわな大学で修得します。</li>
       <li><b>在学</b>：その学期に科目を登録していれば在学です。</li>
       <li><b>休み中</b>：2学期続けて科目を登録しないと「休み中」。届け出はいりません。科目を選べば、すぐ在学にもどります。</li>
       <li><b>休学</b>：学籍の「休学を届け出る」から、1か2学期を選んで休めます（理由は書かなくてもよい）。休学のあいだは、休み中・除籍までの数は進みません。いつでも「復学する」でもどれ、期間が終われば自動で終わります。</li>
@@ -3221,11 +3229,11 @@
   const xLog = (r, k, what) => { (r.xlog = r.xlog || []).push({ d: today(), k, what }); (r.xask || []).forEach(a => { if (!a.done && xItem(r, a.id) === undefined) a.done = today(); }); };
   function importPage(edit) {
     view = 'home'; focus(false); setHash('transcript/import');
-    const p = pack(), r = regOf(p), xs = r.xcr || {}, xe = r.xext || {}, ev = edit && xItem(r, edit), asks = xAsks(r);
+    const p = pack(), r = regOf(p), xs = r.xcr || {}, xe = r.xext || {}, ev = edit && xItem(r, edit), asks = xAsks(r), dgx = p.degrees[p.degrees.length - 1];
     const cand = sjInfo(p).filter(x => x.sj.goals && !notReady(x.sj) && !xs[x.sj.id] && !['C', 'T', 'IP'].includes(sjState(p, x.sj)));
     const head = `<div class="where"><button class="back" id="impBack">← <span class="ql">${t('成績')}</span></button><b class="tt">${t('成績を読み込む')}</b></div>
         <p>${t('ほかの大学でとった科目の成績を持ってくると、同じ中身のとわなの科目は受け直さなくてよくなります。読み込んだ科目は、その場で単位と成績を認定します。')}</p>
-        <ul class="strl small"><li>${t('認定した科目は T（認定）と書かれ、ほかの大学の成績もいっしょに載ります。GPA には入りません。')}</li><li>${t('証明書などのファイルを添えます。ファイルはこの端末にだけ置き、送りません。')}</li><li>${t('学位の単位の1/4は、とわなで取ります（認定した単位はふくみません）。')}</li><li>${t('まちがえて読み込んだら（ちがう証明書を添えたなど）、いつでも「直す」か「取り消す」でなおせます。自分で直した間違いは違反になりません。')}</li></ul>`;
+        <ul class="strl small"><li>${t('認定した科目は T（認定）と書かれ、ほかの大学の成績もいっしょに載ります。GPA には入りません。')}</li><li>${t('証明書などのファイルを添えます。ファイルはこの端末にだけ置き、送りません。')}</li><li>${t('学位の単位のうち最低 {0} 単位は、とわな大学で修得します（認定した単位はふくみません）。編入の認定と合わせて、それをこえる分は読み込めません。', resNeed(dgx))}</li><li>${t('まちがえて読み込んだら（ちがう証明書を添えたなど）、いつでも「直す」か「取り消す」でなおせます。自分で直した間違いは違反になりません。')}</li></ul>`;
     if (!r.xsign) {
       app.innerHTML = `<section class="home transcript gr2 trimp">${head}
         <div class="pledgebox"><p><b>✋ ${t('正直さの約束')}</b></p><p class="ptext">${esc(XOATH)}</p>
@@ -3277,7 +3285,9 @@
         save(); importPage();
       };
       else $$('xAdd').onclick = async () => {
-        const sid = $$('xSj').value, id = sid || 'x' + Date.now().toString(36), f = $$('xFile').files[0]; $$('xAdd').disabled = true;
+        const sid = $$('xSj').value, id = sid || 'x' + Date.now().toString(36), f = $$('xFile').files[0], e0 = earned(p), addCr = sid ? ((infoOf(p, sid) || {}).sj || {}).credits || 3 : Math.max(1, Math.min(6, +$$('xCr').value || 3));
+        if (e0.G + e0.X + addCr > xferMax(dgx)) { $$('xMsg').textContent = t('これ以上は読み込めません。学位の単位のうち最低 {0} 単位は、とわな大学で修得します（いま認定 {1} 単位）。', resNeed(dgx), e0.G + e0.X); return; }
+        $$('xAdd').disabled = true;
         try { await fPut('xcr|' + id, f); } catch (e) { $$('xMsg').textContent = t('ファイルを保存できませんでした。もう一度ためしてください。'); $$('xAdd').disabled = false; return; }
         const box = sid ? (r.xcr = r.xcr || {}) : (r.xext = r.xext || {}); box[id] = { d: today(), school: $$('xSc').value.trim(), name: $$('xNm').value.trim(), grade: $$('xGr').value, cr: Math.max(1, Math.min(6, +$$('xCr').value || 3)), file: { n: f.name.slice(0, 80), s: f.size, t: f.type } };
         save(); importPage();
@@ -3372,7 +3382,7 @@
           ${uni ? Array.from({ length: minC / MINOR_CR }, (_, i) => row(t(minC > MINOR_CR ? '副専攻{0}' : '副専攻', i + 1), MINOR_CR, ownNeed(MINOR_CR), t('主専攻とは別の学科で。うち300番台以上 {0}', MINOR_UP))).join('') : minC ? row(t('副専攻'), minC, 0) : ''}
           ${row(t('自由選択'), free, 0)}
         </table>
-        <p class="small">${t('卒業要件は、新入生も編入生も同じです。編入やほかの大学の成績の読み込みで認定された単位は、この中を埋めます（先に教養、残りは内容が合えば専攻・副専攻）。持ってこられる単位は、前の学期1つにつき15単位までです。「とわな大学で最低」は、とわな大学で修得しなければならない単位です（学位の1/4、専攻・副専攻はそれぞれ半分）。')}</p>
+        <p class="small">${t('卒業要件は、新入生も編入生も同じです。編入やほかの大学の成績の読み込みで認定された単位は、この中を埋めます（先に教養、残りは内容が合えば専攻・副専攻）。編入で認定するのは最大60単位（3年編入）で、読み込みと合わせても最低30単位はとわな大学で修得します。「とわな大学で最低」は、とわな大学で修得しなければならない単位です（学位の1/4、専攻・副専攻はそれぞれ半分）。')}</p>
         ${uni ? `<h2 class="group">${t('専攻の形と必要な単位')}<span class="small"> · ${t('主専攻：{0}', t(FACS.find(f => f[0] === S0.fa)[1]))}${S0.pt === 'dbl' ? ' · ' + t('第二専攻：{0}', t(FACS.find(f => f[0] === S0.fb)[1])) : ''}</span></h2><div class="tscroll"><table class="tr grades simtab pattab">${(() => {
           const P = MPAT.map(([k]) => ({ k, l: { one: '主専攻のみ', dbl: '二重専攻', min1: '主専攻＋副専攻', min2: '主専攻＋副専攻2つ' }[k], ...calc(...PN[k]) }));
           const line = (l, f, cls) => `<tr${cls ? ` class="${cls}"` : ''}><th>${l}</th>${P.map(x => `<td class="${x.k === S0.pt ? 'on' : ''}">${f(x)}</td>`).join('')}</tr>`;
@@ -4820,7 +4830,7 @@
         <div class="ucols3 two"><div><b>英語学科</b><p>ゼロからでも始められます。1年の A1 から。</p></div><div><b>自由専攻</b><p>入学すると、だれでも自由専攻から。どの学部の科目も自由にとれます。</p></div></div>
         <h2 class="group" id="xfer">編入生</h2>
         <ol class="usteps"><li><b>出願書</b><span>新入生と同じ出願書で「2年編入」か「3年編入」を選びます</span></li><li><b>編入試験</b><span>英語学科は英語の力を約5分で（B1 で2年・B2 で3年）。自由専攻は、それより前の学年の科目から20問で、80点で合格</span></li><li><b>認定と合格通知</b><span>2年編入は30単位、3年編入は60単位を入学のときに認定。届かなければ1年から入学します</span></li></ol>
-        <div class="ucols3 two"><div><b>とわなの準学士から</b><p>60単位で準学士をとったあと、B2 チェックに合格すると3年へ進めます。</p></div><div><b>足りない基礎は</b><p>1〜2年の内容で抜けているところは、橋わたしの科目（ブリッジ）で補えます。学位の単位の1/4は、とわなで取ります。</p></div></div>
+        <div class="ucols3 two"><div><b>とわなの準学士から</b><p>60単位で準学士をとったあと、B2 チェックに合格すると3年へ進めます。</p></div><div><b>足りない基礎は</b><p>1〜2年の内容で抜けているところは、橋わたしの科目（ブリッジ）で補えます。編入で認定するのは最大60単位（3年編入）。ほかの大学で4年だった人も3年編入です。</p></div></div>
         <h2 class="group" id="boshu">学生募集（2027年度）</h2>
         <table class="tr ureq"><tbody>
           <tr><th>募集する課程</th><td>${(PACKS[UNI].degrees || []).concat(PACKS.en ? (PACKS.en.degrees || []) : []).filter((g, i, a) => a.findIndex(x => x.title === g.title) === i).map(g => esc(g.title) + '（' + g.total + '単位）').join('、') || '準学士（60単位）・学士（120単位）'}</td></tr>
