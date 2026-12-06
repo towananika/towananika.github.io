@@ -2195,3 +2195,19 @@ body.uweb .apbody .admit.letter { margin-top: 8px; }
 .gr2 .trsel label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); flex: 1 1 140px; }
 .gr2 .trsel select { font: inherit; font-size: 16px; color: var(--ink); padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
 .gr2 .trsum { margin-top: 14px; }
+
+/* マイページ＝学生ポータル型（2026-12-06 案A）：学生証＋4つのまとまり。1行押すとその項目の画面へ */
+.mypage .myid { margin-bottom: 8px; }
+.mypage .myid .small { margin-top: 2px; }
+.mygh { margin: 22px 4px 6px; font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
+.mylst { background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.myrow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 12px 14px; border: 0; background: none; font: inherit; font-size: 16px; color: var(--ink); text-align: left; cursor: pointer; }
+.myrow + .myrow { box-shadow: inset 0 1px 0 var(--line); }
+.myrow > span:first-child { flex: 1; font-weight: 600; }
+.myrow i { font-style: normal; font-size: 14px; color: var(--muted); max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.myrow .gr { color: var(--muted); font-size: 18px; }
+.myrow:hover, .myrow:focus-visible { background: var(--sea-soft, rgba(33,81,135,.06)); }
+.mysub .mybody { display: grid; gap: 12px; }
+.mysub .mybody > .clangb, .mysub .mybody > .acct, .mysub .mybody > details.more { margin-top: 0; }
+.mysub details.weekb > summary { pointer-events: none; list-style: none; }
+.mysub details.weekb > summary::-webkit-details-marker { display: none; }
