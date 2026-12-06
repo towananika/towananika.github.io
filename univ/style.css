@@ -1767,3 +1767,72 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 /* 学習ページの科目の行：名前の下に％、単位外の科目にだけ小さな印（2026-12-06） */
 .srow .shead .smeta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px; }
 .srow .shead .stag { font-size: 11px; padding: 0 6px; border: 1px solid var(--line); border-radius: 99px; }
+/* 大学のサイト（2026-12-06 ひびき「大学ページは本当に大学ページのように」）：トップと5つのページ。上に同じ案内、下に規則 */
+.usite { max-width: 880px; margin: 0 auto; padding-bottom: 24px; }
+.usnav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 18px; padding: 0 16px 8px; border-bottom: 1px solid var(--line); }
+.usnav::-webkit-scrollbar { display: none; }
+.usnav a { flex: none; padding: 8px 12px; border-radius: 99px; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.usnav a:hover { background: var(--sea-soft); }
+.usnav a.on { background: var(--sea); color: var(--card); }
+.ushero { text-align: center; padding: 36px 20px 30px; border-radius: 20px; background: linear-gradient(160deg, #182640, #24406b); color: #f6f3ec; }
+.ushero .logo { width: 72px; height: 72px; }
+.ushero .uen { margin: 14px 0 0; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; opacity: .8; }
+.ushero h1 { margin: 2px 0 6px; font-size: 34px; letter-spacing: .12em; font-family: var(--serif, Georgia, serif); }
+.ushero .umotto { margin: 0; font-size: 16px; opacity: .92; }
+.ushero .ulead { margin: 6px 0 18px; font-size: 15px; opacity: .85; }
+.ushero .uacts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.ushero .uacts .go { min-width: 150px; background: #f2b544; color: #182640; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.ushero .uacts .go.ghost { background: transparent; color: #f6f3ec; box-shadow: inset 0 0 0 2px rgba(246, 243, 236, .7); }
+.ushero .small { color: #f6f3ec; opacity: .8; margin: 12px 0 0; }
+.ucards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 18px 0 8px; }
+.ucard { display: flex; flex-direction: column; gap: 4px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); text-decoration: none; }
+.ucard:hover { border-color: var(--sea); }
+.ucard .ui { font-size: 24px; }
+.ucard b { font-size: 16px; }
+.ucard small { color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+.ucard.off { opacity: .5; cursor: default; }
+.ufacts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.ufacts p { margin: 0; text-align: center; padding: 12px 4px; border-radius: 12px; background: var(--sea-soft); }
+.ufacts b { display: block; font-size: 26px; color: var(--sea); font-variant-numeric: tabular-nums; }
+.ufacts span { font-size: 12.5px; color: var(--muted); }
+.unews { list-style: none; padding: 0; margin: 0; }
+.unews li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.unews time { display: block; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.unews b { font-size: 15px; }
+.unews p { margin: 4px 0 0; }
+.uh1 { font-size: 26px; margin: 4px 0 8px; }
+.umotto.big { font-size: 22px; color: var(--sea); line-height: 1.5; }
+.umotto.big span { font-size: 16px; color: var(--muted); }
+.ucrest { display: flex; align-items: center; gap: 18px; }
+.ucrest .logo { width: 72px; height: 72px; }
+.ucolors { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.ucolors i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: 8px; }
+.ucal tr.now td { font-weight: 700; color: var(--sea); }
+.ukei { font-size: 15px; margin: 14px 0 6px; }
+.ufl { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.ufl span { padding: 5px 10px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); font-size: 14px; }
+.ufl small { color: var(--muted); margin-left: 2px; }
+.usteps { padding-left: 0; list-style: none; counter-reset: st; margin: 0 0 8px; }
+.usteps li { counter-increment: st; display: flex; flex-direction: column; padding: 10px 0 10px 44px; position: relative; border-bottom: 1px dashed var(--line); }
+.usteps li::before { content: counter(st); position: absolute; left: 0; top: 10px; width: 30px; height: 30px; border-radius: 50%; background: var(--sea); color: var(--card); display: grid; place-items: center; font-weight: 700; }
+.usteps span { font-size: 13.5px; color: var(--muted); }
+.usite a.ltile { text-decoration: none; color: inherit; }
+.usfoot { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); text-align: center; }
+.usfoot p { margin: 0 0 4px; }
+@media (min-width: 760px) { main:has(.usite) { max-width: 920px; } .ucards { grid-template-columns: repeat(5, 1fr); } .ucards.four { grid-template-columns: repeat(4, 1fr); } }
+.srow .shead .sname { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.srow .shead .sname b { min-width: 0; }
+.srow .shead .sname .stag { flex: none; font-size: 11px; color: var(--muted); padding: 0 6px; border: 1px solid var(--line); border-radius: 99px; }
+/* 月の区切り（2026-12-06）：月が変わる週の前を少しあけ、いちばん上に月の目もり */
+.srow .wblk i.mbrk { margin-left: 5px; }
+.shelf .saxis { padding-top: 6px; padding-bottom: 0; border-bottom: 0; }
+.srow .wmon i { background: none; height: 14px; position: relative; overflow: visible; }
+.srow .wmon i span { position: absolute; left: 0; bottom: 0; font-size: 11px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ushero .logo { display: block; margin: 0 auto; }
+.ushero .uacts .go { width: auto; flex: 0 1 240px; margin: 0; }
+.usite :is(p, li, footer) > a:not(.go) { color: var(--sea); }
+.usnav a, .usnav a:not(.go) { color: var(--ink); }
+.usnav a.on { color: var(--card); }
+.usite .usnav a { color: var(--ink); }
+.usite .usnav a.on { color: var(--card); }
+.usite a.go { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 15px; padding: 10px 18px; width: auto; }

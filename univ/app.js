@@ -319,7 +319,7 @@
   }
   if (hasSynth) {
     loadVoices();
-    try { speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (!R) { if (view === 'chart') chart(); else if (PAGE === 'learn' && !/^(transcript|mypage|syllabus|course|entrance-report|register|aptitude)/.test(curHash())) home(); } }); } catch (e) { /* 古いブラウザ */ }
+    try { speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (!R) { if (view === 'chart') { if (UPG.includes(PAGE)) route(); else chart(); } else if (PAGE === 'learn' && !/^(transcript|mypage|syllabus|course|entrance-report|register|aptitude)/.test(curHash())) home(); } }); } catch (e) { /* 古いブラウザ */ }
   }
   const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* なし */ } };
 
@@ -936,7 +936,7 @@
             <p class="small pmatch" id="pmatch" aria-live="polite"></p></div>`
         : `<h1>${t('おかえりなさい')}</h1><p class="lead">${t('回復相談を終えました。成績表に記録されます。')} ${suspended(p) ? t('{0} から、授業とテストにもどれます。それまでは復習ができます。', esc(dShort(g.susp))) : g.dis ? '' : t('授業とテストに、またもどれます。')}</p>
           ${st.help.size ? `<h2 class="group">${t('わたしの次の一歩')}</h2><ul class="recsteps">${[...st.help].map(i => `<li>${t(REC_HELP[i])}</li>`).join('')}</ul>` : ''}`;
-      app.innerHTML = `<section class="admit letter recov"><div class="paper"><p class="dept">${t('とわなアカデミー')} · ${t('回復相談')}</p>${body}</div>
+      app.innerHTML = `<section class="admit letter recov"><div class="paper"><p class="dept">${t('とわな大学')} · ${t('回復相談')}</p>${body}</div>
         <div class="row">${s === 5 ? `<button class="go big" id="recDone">${t('ホームへ')}</button>` : s === 3 ? '' : `<button class="go ghost" id="recBack">${s ? t('もどる') : t('あとで')}</button><button class="go big" id="recNext" ${s === 1 && !st.why.size ? 'disabled' : ''} ${s === 4 ? 'disabled' : ''}>${s === 4 ? t('署名する') : s === 0 ? t('始める') : t('次へ')}</button>`}</div></section>`;
       const $ = id => document.getElementById(id);
       app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const i = +b.dataset.w; st.why.has(i) ? st.why.delete(i) : st.why.add(i); paint(); });
@@ -1385,7 +1385,7 @@
       <section class="admit first">
         <button class="back" id="toChart" aria-label="${t('海図へもどる')}">⚓</button>
         <div class="ad-l">
-        <p class="dept">${t('とわなアカデミー')} · ${esc(nm(p, 'dept'))}</p>
+        <p class="dept">${t('とわな大学')} · ${esc(nm(p, 'dept'))}</p>
         <h1>${p.noPlace ? esc(nm(p, 'promise')) : t('4年で、ゼロから B2 へ。')}</h1>
         </div>
         <div class="ad-r">
@@ -2072,7 +2072,7 @@
         <h2 class="group">${t('AI と手助け')}</h2>
         <p class="small">${t('課と小テストは自分の力で。期末試験は閉じたテストです。「Use it」の AI ロールプレイは自由に使えます。')} <a href="integrity/" target="_blank" rel="noopener">${t('学業上の誠実さの規定')}</a></p>
         <h2 class="group">${t('教材と出典')}</h2>
-        <ul class="syl-l">${us.map(u => `<li><b>${esc(nm(u))}</b>${u.src || u.lines || u.text ? `<br><span class="small">${u.src ? esc(u.src) : t(u.lines ? 'とわなアカデミーのオリジナル（AI を使って作成）。人物と出来事は架空です。' : 'とわなアカデミーのオリジナル（AI を使って作成）。')}</span>` : ''}</li>`).join('')}</ul>
+        <ul class="syl-l">${us.map(u => `<li><b>${esc(nm(u))}</b>${u.src || u.lines || u.text ? `<br><span class="small">${u.src ? esc(u.src) : t(u.lines ? 'とわな大学のオリジナル（AI を使って作成）。人物と出来事は架空です。' : 'とわな大学のオリジナル（AI を使って作成）。')}</span>` : ''}</li>`).join('')}</ul>
         ${sj.tts ? `<p class="small">${t('授業は英語で行います。読み上げはその言語の声です。')}</p>` : ''}
         <h2 class="group">${t('版と改善')}</h2>
         <p class="small">${t('科目の内容は、月の区切りで直したり新しくしたりします（変えない月もあります）。誤字の直しはいつでも。')} ${t('学習目標と合格基準（80%）はどの版でも同じです。月ごとに変わるのは例・話・データ・説明・問題だけです。')} ${t('あなたが学ぶのは、受講を申請した月の版です。学期の途中で新しい版が出ても、申請した版のまま終えられます。')}</p>
@@ -2082,7 +2082,7 @@
   }
   const rdHtml = u => u.rd ? `<p class="src rd">📖 ${t('もっと読む：')}<a href="${esc(u.rd[1])}" target="_blank" rel="noopener">${esc(u.rd[0])}</a></p>` : '';
   const srcHtml = u => rdHtml(u) + srcHtml0(u);
-  const srcHtml0 = u => jaU(u.id) && jaU(u.id).src ? `<p class="src">出典：${esc(jaU(u.id).src)}</p>` : jaU(u.id) ? `<p class="src">出典：とわなアカデミーのオリジナル（AI を使って作成）。広く教えられている内容をもとに書いています。</p>` : `<p class="src">${t('出典：')}${u.src ? esc(u.src) : t(u.lines ? 'とわなアカデミーのオリジナル（AI を使って作成）。人物と出来事は架空です。' : 'とわなアカデミーのオリジナル（AI を使って作成）。')}</p>`;
+  const srcHtml0 = u => jaU(u.id) && jaU(u.id).src ? `<p class="src">出典：${esc(jaU(u.id).src)}</p>` : jaU(u.id) ? `<p class="src">出典：とわな大学のオリジナル（AI を使って作成）。広く教えられている内容をもとに書いています。</p>` : `<p class="src">${t('出典：')}${u.src ? esc(u.src) : t(u.lines ? 'とわな大学のオリジナル（AI を使って作成）。人物と出来事は架空です。' : 'とわな大学のオリジナル（AI を使って作成）。')}</p>`;
   function readScreen() {
     focus(true);
     const u = R.passage;
@@ -2855,7 +2855,7 @@
     app.innerHTML = `
       <section class="home transcript">
         <div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">${grName()}</b></div>
-        <div class="campus">${LOGO}<div><p class="uni">${t('とわなアカデミー')}</p><p class="dept">${esc(nm(p, 'dept'))}</p></div></div>
+        <div class="campus">${LOGO}<div><p class="uni">${t('とわな大学')}</p><p class="dept">${esc(nm(p, 'dept'))}</p></div></div>
         ${progHtml(p)}
         ${r.place ? `<button class="golink slim" data-go="ptest"><span aria-hidden="true">📊</span><span>${t('入学テストの結果と分析')}</span><span class="gr" aria-hidden="true">›</span></button>` : ''}
         ${retestState(p) === 'ok' ? `<button class="golink slim" data-go="retake"><span aria-hidden="true">↺</span><span>${t('入学テストを受け直す（1回だけ）')}</span><span class="gr" aria-hidden="true">›</span></button>` : retestState(p) === 'wait' ? `<button class="golink slim" disabled><span aria-hidden="true">↺</span><span>${t('入学テストの受け直しは明日から（1回だけ）')}</span></button>` : ''}
@@ -2897,7 +2897,7 @@
     const r = regOf(p), e = earned(p), aa = degOf(p, 'aa'), ba = degOf(p, 'ba');
     const target = r.deg && r.deg.aa || (r.xfer && r.xfer.entry) ? ba : aa;
     return `<div class="campus">${LOGO}<div class="cinfo">
-        <p class="uni">${t('とわなアカデミー')} · <i>Lux et Nexus</i></p>
+        <p class="uni">${t('とわな大学')} · <i>Lux et Nexus</i></p>
         <p class="term"><b>${esc(termName(p))}</b>${r.deg && r.deg.aa ? `<span class="tag deg">🎓 ${esc(nm(aa))}</span>` : ''}</p>
         <p class="small">${t('{0} / {1} 単位', e.total, target.total)}${e.gpa != null ? ` · GPA <b>${e.gpa.toFixed(2)}</b>` : ''}</p>
         <p class="small">⏱ ${t('今日 {0} 分', minToday())} · ${t('合計 {0} 時間', hoursAll().toFixed(1))}</p>
@@ -3335,6 +3335,10 @@
     // 学期の週ごとの計画（2026-12-06 ひびき「学期によってグラフをブロックに」「学期期間により、ブロックはことなる」）：
     // 学期の週の数だけブロック。講は最後の週（期末）の前までに等分、最後のブロックは期末
     const planTo = (L, w) => { const N = tw ? tw.n : 1, lw = Math.max(1, N - 1); return w <= 0 ? 0 : w >= N ? L : Math.min(L, Math.ceil(L * w / lw)); };
+    // 月の区切り（2026-12-06 ひびき「月の区切りで、進捗が異なるとき、勉強プランがしやすい」）：週の始まりの日の月が変わるブロックの前を少しあけ、上に月の目もりを1行
+    const wMon = w => tw ? +shiftDay(tw.s, 7 * (w - 1)).slice(5, 7) : 0, mStart = w => w > 1 && tw && w < tw.n && wMon(w) !== wMon(w - 1);
+    const mLabel = w => { try { return new Date(2026, wMon(w) - 1, 1).toLocaleDateString(uiLang() === 'ja' ? 'ja-JP' : 'en-US', { month: 'short' }); } catch (e) { return wMon(w) + ''; } };
+    const mAxis = () => tw ? `<li class="srow saxis" aria-hidden="true"><span class="wblk wmon">${Array.from({ length: tw.n }, (_, k) => { const w = k + 1, lb = w < tw.n && (w === 1 || mStart(w)); return `<i class="${tw && w === tw.n ? 'fx' : ''} ${mStart(w) ? 'mbrk' : ''}">${lb ? `<span>${esc(mLabel(w))}</span>` : ''}</i>`; }).join('')}</span></li>` : '';
     const wkT = (id, us) => (!gl || !tw || !gIds.includes(id)) ? null : planTo(us.length, tw.w);   // 今週の終わりまでに合格していたい講の数
     let gTot = 0, gGot = 0, gTgt = 0;
     const shelf = cur.concat(incIds.filter(id => !cur.includes(id)), audIds).map(id => {
@@ -3342,7 +3346,7 @@
       const tg = wkT(id, us); if (tg != null) { gTot += us.length; gGot += got; gTgt += Math.max(got, tg); }
       const pc0 = n => us.length ? Math.round(n / us.length * 100) : 0;
       const fin = needFinal(p, x.sj), done = subjectDone(p, x.sj), tag = incIds.includes(id) ? 'I' : audIds.includes(id) ? t('単位外') : '';
-      // 1科目1行（2026-12-06 ひびき「科目がひと目で見えない」）：名前・進み具合、右に「次の講」のボタン。科目番号と「6/14」は出さず％だけ、単位外の科目にだけ小さな印（2026-12-06 ひびき）
+      // 1科目1行（2026-12-06 ひびき「科目がひと目で見えない」）：名前・進み具合、右に「次の講」のボタン。科目番号・「6/14」・％は出さず週のブロックだけ、単位外の科目にだけ名前の右に小さな印（2026-12-06 ひびき）
       const btn = done ? `<span class="sdone">✓ ${t('修了')}</span>`
         : fin ? `<button class="sgo fin" data-fin="${esc(id)}">${t('期末')}</button>`
         : nx ? `<button class="sgo" data-tu="${esc(nx.id)}" title="${esc(nm(nx))}">▶ ${t('第{0}講', ni + 1)}</button>` : '';
@@ -3354,8 +3358,8 @@
         : `<span class="wblk"${lbl ? ` role="img" aria-label="${esc(lbl)}" title="${esc(lbl)}"` : ''}>${Array.from({ length: tw ? tw.n : 1 }, (_, k) => {
             const w = k + 1, lo = planTo(us.length, w - 1), hi = planTo(us.length, w), last = tw && w === tw.n;
             const f = done ? 1 : last ? 0 : hi > lo ? Math.max(0, Math.min(1, (got - lo) / (hi - lo))) : got >= hi ? 1 : 0;
-            return `<i class="${tw && w === tw.w && !done ? 'now' : ''} ${tw && w <= tw.w && f < 1 && !done ? 'due' : ''} ${last ? 'fx' : ''}" style="--f:${Math.round(f * 100)}%"></i>`; }).join('')}</span>`;
-      return `<li class="srow ${done ? 'done' : ''}"><div class="srow1"><button class="shead" data-crs="${esc(id)}" title="${esc(x.code)}"><b>${esc(nm(x.sj))}</b><span class="smeta">${pc0(got)}%${tag ? ` <span class="stag">${esc(tag)}</span>` : ''}</span></button>${btn}</div>
+            return `<i class="${tw && w === tw.w && !done ? 'now' : ''} ${tw && w <= tw.w && f < 1 && !done ? 'due' : ''} ${last ? 'fx' : ''} ${mStart(w) ? 'mbrk' : ''}" style="--f:${Math.round(f * 100)}%"></i>`; }).join('')}</span>`;
+      return `<li class="srow ${done ? 'done' : ''}"><div class="srow1"><button class="shead" data-crs="${esc(id)}" title="${esc(x.code)}"><span class="sname"><b>${esc(nm(x.sj))}</b>${tag ? `<span class="stag">${esc(tag)}</span>` : ''}</span></button>${btn}</div>
         ${bar}</li>`;
     }).join('');
     const must = needReg ? ['reg', t('科目選択'), t('この学期の科目を選ぶ')] : canX ? ['xfer', t('編入学テスト'), t('3年へ進むテスト')] : null;
@@ -3366,7 +3370,7 @@
         ${suspended(p) ? `<div class="inote"><p><b>${t('謹慎中')}</b></p></div>` : ''}
         ${must ? `<button class="nextc" id="go"><span class="k">${t('次にやること')}</span><span class="nt">▶ ${esc(must[1])}</span><span class="small">${esc(must[2])}</span></button>` : ''}
         ${reg && shelf ? goalLine(gl, gTot, gGot, gTgt, wLeft, termName(p)) : ''}
-        ${shelf ? `<h2 class="group">${t('今学期の科目')}</h2><ul class="shelf">${shelf}</ul>` : ''}
+        ${shelf ? `<h2 class="group">${t('今学期の科目')}</h2><ul class="shelf">${mAxis()}${shelf}</ul>` : ''}
         ${ph === 'xfer' || ph === 'ext' ? uniHome(p, unitCard, null) : ''}
         <p class="foot"><button class="link" id="toReg2">${t('科目選択を見直す')}</button> · <button class="link" id="toMap">🗺️ ${t('知識マップ')}</button></p>
       </section>`;
@@ -3519,7 +3523,7 @@
           </dl>
           <p class="small">${t('学期は自分のペースで進むので、卒業予定日は空けておきます。')}</p>
           ${apl && A.why ? `<p class="aplwhy"><b>${t('あなたが出願書に書いたこと')}</b><br>“${esc(A.why)}”</p>` : ''}
-          <p class="sig"><i>Lux et Nexus</i><br>${t('とわなアカデミー 入学課')}</p>
+          <p class="sig"><i>Lux et Nexus</i><br>${t('とわな大学 入学課')}</p>
         </div>
         <p class="small">${apl && !r.pledge ? t('次は、入学の署名です。そのあと科目選択へ進みます。') : t('次は、科目選択と、学ぶ約束の署名です。')}</p>
         <button class="go big" id="accept">${apl && !r.pledge ? t('合格を受けて、入学の署名へ') : t('入学して、科目選択へ')}</button>
@@ -3614,7 +3618,7 @@
     const v = myVow(), inSync = window.langSync && window.langSync.state.user;
     app.innerHTML = `
       <section class="admit letter">
-        ${fresh ? `<p class="lead">🎓 ${t('署名しました。ようこそ、とわなアカデミーへ。')}</p>` : ''}
+        ${fresh ? `<p class="lead">🎓 ${t('署名しました。ようこそ、とわな大学へ。')}</p>` : ''}
         <div class="idcard">${LOGO}<div>
           <p class="uni">TOWANA ACADEMY</p>
           <p class="nm">${esc(myName() || t('学生'))}</p>
@@ -3646,13 +3650,15 @@
   /* 3つのページを別の URL に（2026-12-05 ひびき「大学ページと学習ページ、学科ページを別に置く」「学習ページは univ/learn に」）
      大学 /univ/（#univ）・学科 /univ/dept/#<学科>・学習 /univ/learn/#home など。学科と学習のページは boot.js が index.html を読みこむ（window.TW_PAGE）。
      ちがうページの画面に移る時は、そのページの URL を開く。古い URL（/univ/#home・/univ/#dept/la）は新しい URL へ転送 */
-  const PAGE = window.TW_PAGE === 'learn' || window.TW_PAGE === 'dept' ? window.TW_PAGE : 'univ';
+  // 大学のサイト（2026-12-06 ひびき「大学ページは本当に大学ページのように」→ 5つの別ページ）：トップ /univ/ と、大学案内・学部と学科・入学・学生生活・お知らせ
+  const UPG = ['about', 'academics', 'admissions', 'life', 'news'];
+  const PAGE = ['learn', 'dept'].concat(UPG).includes(window.TW_PAGE) ? window.TW_PAGE : 'univ';
   const BASE = new URL(PAGE === 'univ' ? './' : '../', location.href).pathname.replace(/index\.html$/, '');
   const LEARN_K = ['home', 'review', 'map', 'register', 'transcript', 'mypage', 'syllabus', 'course', 'entrance-report', 'aptitude'];
-  const pageOf = h => { const k = String(h || '').split('/')[0]; return LEARN_K.includes(k) ? 'learn' : k === 'dept' ? 'dept' : 'univ'; };
-  const hashIn = h => pageOf(h) === 'dept' ? String(h).split('/')[1] || '' : h || '';
+  const pageOf = h => { const k = String(h || '').split('/')[0]; return LEARN_K.includes(k) ? 'learn' : k === 'dept' ? 'dept' : UPG.includes(k) ? k : 'univ'; };
+  const hashIn = h => pageOf(h) === 'dept' ? String(h).split('/')[1] || '' : UPG.includes(pageOf(h)) ? '' : h || '';
   const urlOf = h => { const pg = pageOf(h), x = hashIn(h); return BASE + (pg === 'univ' ? '' : pg + '/') + (x ? '#' + x : ''); };
-  const curHash = () => { const x = decodeURIComponent(location.hash.slice(1)); return PAGE === 'dept' && x && !x.startsWith('dept/') ? 'dept/' + x : x; };
+  const curHash = () => { if (UPG.includes(PAGE)) return PAGE; const x = decodeURIComponent(location.hash.slice(1)); return PAGE === 'dept' && x && !x.startsWith('dept/') ? 'dept/' + x : x; };
   let routing = false;
   function setHash(h) {
     queueMicrotask(paintTabs);
@@ -3671,6 +3677,7 @@
     try {
       if (k === 'home' && p) return home();
       if (k === 'univ') return chart();
+      if (UPG.includes(k)) return uniSite(k);
       if (!k && ok && PAGE === 'learn') return home();
       if (k === 'dept' && PACKS[arg] && isUni(PACKS[arg])) return deptPage(arg);
       if (k === 'review' && ok) return reviewPage();
@@ -4046,7 +4053,7 @@
     const mineD = S.lang === id && phase(d) !== 'new';
     app.innerHTML = `
       <section class="home dept"${ja ? ' lang="ja"' : ' lang="en"'}>
-        <div class="where"><button class="back" id="back" aria-label="${L('もどる', 'Back')}">←</button><nav class="crumbs" aria-label="${L('いまの場所', 'You are here')}"><a href="${urlOf('univ')}">${L('とわなアカデミー', 'Towana Academy')}</a> › <b>${L('学科', 'Department')}</b></nav></div>
+        <div class="where"><button class="back" id="back" aria-label="${L('もどる', 'Back')}">←</button><nav class="crumbs" aria-label="${L('いまの場所', 'You are here')}"><a href="${urlOf('univ')}">${L('とわな大学', 'Towana Academy')}</a> › <b>${L('学科', 'Department')}</b></nav></div>
         <p class="dico" aria-hidden="true">${I.icon || '📚'}</p>
         <h1 class="syt">${esc(ja ? d.dept : (d.deptT || d.dept))}</h1>
         <p class="sydesc">${esc(ja ? (d.promise || '') : (d.promiseT || d.promise || ''))}</p>
@@ -4075,46 +4082,125 @@
   /* 大学のページ（2026-12-05 ひびき「大学、学科、学習ページを別にする」）：3つの層
      ① 大学（ここ。/univ/ の入口、#univ）：理念・学科の一覧・出願 ② 学科（#dept/<id>）：教育課程・知識ツリー・合うか ③ 学習（#home などの4つのタブ）。
      入学している人が /univ/ を開くと学習ページへ。大学のページへは「わたし」から */
+  /* 大学のサイト（2026-12-06 ひびき「大学ページは本当に大学ページのようにしたい」「大学に関するページ構成を考える」→ 5つの別ページ）
+     トップ（/univ/）：校名・標語・出願と在学生の入口・5つの入口・数字・お知らせ。各ページの上に同じ案内（usnav）、下に規則。
+     中身は日本語だけ（view = 'chart'）。お知らせは NEWS に足す（新しいものを上に） */
+  const USITE = { about: ['🏛️', '大学案内', '理念・校章・学年暦'], academics: ['📚', '学部と学科', '英語学科・教養学部・科目カタログ'], admissions: ['🎓', '入学', '出願の流れ・始められる日'], life: ['🌱', '学生生活', '在学生の入口・学びの道具'], news: ['📰', 'お知らせ', '新しいこと'] };
+  const NEWS = [
+    ['2026-12-06', '日本語の名前を「とわな大学」にしました', '英語の名前は Towana Academy のままです。大学のページも、大学案内・学部と学科・入学・学生生活・お知らせの5つに分けました。'],
+    ['2026-12-06', '学科の区分をなくし、科目を1つの一覧にしました', '英語以外の科目は、教養学部の中で系列と学科から選べます。単位外にするかは、科目のページで決められます。'],
+    ['2026-12-06', '学期を年4回のクォーター制にしました', '秋・冬・春・夏の4つ。申請した日の学期から、次の学期の終わりまでが1つの学期です。'],
+    ['2026-12-06', '知識マップ（お試し）を公開しました', '合格した講と、その中の大事なことばを、マインドマップのように広げて見られます。'],
+    ['2026-12-05', '韓国学・日本学・中国語圏の科目を公開しました', 'それぞれ入門から、社会・政治・暮らしまでの6科目です。']
+  ];
+  const usNav = cur => `<nav class="usnav" aria-label="大学のページ"><a href="${urlOf('univ')}" class="${cur === 'top' ? 'on' : ''}">トップ</a>${UPG.map(k => `<a href="${urlOf(k)}" class="${cur === k ? 'on' : ''}"${cur === k ? ' aria-current="page"' : ''}>${USITE[k][1]}</a>`).join('')}</nav>`;
+  const usFoot = () => `<footer class="usfoot"><p><b>とわな大学</b> · Towana Academy · <i>Lux et Nexus</i></p><p class="small">オンラインの大学（まだ公的な認定は受けていません。学位・単位・GPA は、学びの正直な記録です）</p>${polLinks()}</footer>`;
+  const uniCount = () => {
+    const open = d => d && d.levels ? sjInfo(d).filter(x => !x.sj.soon && !x.sj.xl && (x.sj.units || []).length) : [];
+    const la = open(PACKS[UNI]), en = open(PACKS.en), f = new Set(la.map(x => String(x.code).split(' ')[0]));
+    return { la, en, fields: f, n: la.length + en.length };
+  };
+  const enrolled = () => { const p = pack(); return p && isUni(p) && phase(p) !== 'new' ? p : null; };
   function chart() {
     clearInterval(timer); R = null; view = 'chart'; focus(false); paintHead();
-    const en = PACKS.en, st = streak(), want = me().want || [], ab = (en && en.about) || {};
-    const mine = pack() && isUni(pack()) && phase(pack()) !== 'new' ? pack() : null;
+    const ab = (PACKS.en && PACKS.en.about) || {}, mine = enrolled(), c = uniCount(), st = streak();
     setHash(mine ? 'univ' : '');
-    const soon = LANGS.filter(l => l[0] !== 'en');
-    const depts = OPEN_D.filter(id => PACKS[id] && isUni(PACKS[id]));
-    const sub = id => { const d = PACKS[id]; return S.reg && S.reg[id] && S.reg[id].term ? termName(d) : id === 'en' ? 'アメリカ英語 · ゼロから4年で B2' : d.promise; };
     app.innerHTML = `
-      <section class="pickl univ">
-        <div class="uhero">${LOGO}<h1 class="chart-h">とわなアカデミー</h1>
-          <p class="motto"><i>${esc(ab.motto || 'Lux et Nexus')}</i> · ${esc(ab.mottoJ || '光と、つながり')}</p>
-          <p class="chart-sub">物語で学ぶ、オンラインの大学。</p></div>
-        ${mine ? `<button class="go big" id="toStudy">▶ 学習ページへ<small>${esc(mine.dept || mine.name)} · ${esc(termName(mine))}</small></button>` : ''}
-        <h2 class="group">大学について</h2>
+      <section class="usite utop">
+        ${usNav('top')}
+        <div class="ushero">${LOGO}<p class="uen">Towana Academy</p><h1>とわな大学</h1>
+          <p class="umotto"><i>${esc(ab.motto || 'Lux et Nexus')}</i> — ${esc(ab.mottoJ || '光と、つながり')}</p>
+          <p class="ulead">物語で学ぶ、オンラインの大学。</p>
+          <div class="uacts">${mine ? `<button class="go" id="toStudy">▶ 私の科目へ</button>` : `<button class="go" id="toApply">🎓 出願する</button><a class="go ghost" href="${urlOf('life')}">在学生の方</a>`}</div>
+          ${mine ? `<p class="small">${esc(termName(mine))}${st ? ` · 🔥 ${st}日つづけて` : ''}</p>` : ''}</div>
+        <div class="ucards">${UPG.map(k => `<a class="ucard" href="${urlOf(k)}"><span class="ui" aria-hidden="true">${USITE[k][0]}</span><b>${USITE[k][1]}</b><small>${USITE[k][2]}</small></a>`).join('')}</div>
+        <h2 class="group">数字で見る とわな大学</h2>
+        <div class="ufacts"><p><b>2</b><span>学部</span></p><p><b>${c.fields.size + 1}</b><span>学科</span></p><p><b>${c.n}</b><span>開講科目</span></p><p><b>4</b><span>学期（年）</span></p></div>
+        <h2 class="group">お知らせ</h2>
+        ${newsList(3)}
+        <p class="small"><a href="${urlOf('news')}">お知らせをすべて見る ›</a></p>
+        ${mine ? '' : acctHtml()}
+        ${usFoot()}
+      </section>`;
+    if (document.getElementById('toStudy')) document.getElementById('toStudy').onclick = home;
+    if (document.getElementById('toApply')) document.getElementById('toApply').onclick = () => applyScreen();
+    if (!mine) bindAcct();
+    save(); window.scrollTo(0, 0);
+  }
+  const newsList = n => `<ul class="unews">${NEWS.slice(0, n).map(([d, h, b]) => `<li><time datetime="${d}">${esc(d.replace(/-/g, '.'))}</time><b>${esc(h)}</b>${n > 3 ? `<p class="small">${esc(b)}</p>` : ''}</li>`).join('')}</ul>`;
+  function uniSite(k) {
+    clearInterval(timer); R = null; view = 'chart'; focus(false); paintHead(); setHash(k);
+    const ab = (PACKS.en && PACKS.en.about) || {}, mine = enrolled(), c = uniCount(), T = USITE[k];
+    let h = '';
+    if (k === 'about') {
+      const qs = qtrsAround(today()), i = qs.findIndex(q => q.e >= today()), yr = qs.slice(i, i + 4);
+      h = `<h2 class="group">理念</h2>
+        <p class="umotto big"><i>${esc(ab.motto || 'Lux et Nexus')}</i><br><span>${esc(ab.mottoJ || '光と、つながり')}</span></p>
+        <p>${esc(ab.vision || '')}</p>
+        <p>世界のトップ大学の学びの体験を、だれでも、いちばん効率よく。</p>
+        <h2 class="group">3つの約束</h2>
         <ul class="syl-l uvals">
-          <li><b>ビジョン</b> · ${esc(ab.vision || '')}</li>
           <li><b>学び方</b> · どの授業も実話から始まる物語。単位は、かけた時間ではなく、学習目標を身につけたかで決まります。</li>
           <li><b>成績</b> · かんたんにはしません。期末試験は目標ごとに出題し、成績は正直につけます。</li>
+          <li><b>誠実さ</b> · 自分の力で学びます。<a href="integrity/">学業上の誠実さの規定</a>があります。</li>
         </ul>
-        <h2 class="group">学科</h2>
-        <p class="small">学科を押すと、教育課程・知識ツリー・自分に合うかが見られます。</p>
-        ${depts.map(id => `<button class="ltile main" data-dept="${id}"><span class="flag" aria-hidden="true">${id === 'en' ? '🗽' : DICON(id)}</span><span class="ln"><b>${esc(PACKS[id].dept || PACKS[id].name)}</b><small>${esc(sub(id))}</small></span><span class="lgo" aria-hidden="true">›</span></button>`).join('')}
-        <button class="golink slim aplgo" id="toApply"><span aria-hidden="true">🎓</span><span>出願して入学する<small>出願書 → 入学テスト → 合格通知（約5分）</small></span><span class="gr" aria-hidden="true">›</span></button>
-        ${st ? `<p class="small streakl">🔥 ${st}日つづけて（1日休んでもOK）</p>` : ''}
+        <h2 class="group">校章と色</h2>
+        <div class="ucrest">${LOGO}<ul class="ucolors"><li><i style="background:#d9573b"></i>赤 · 太陽</li><li><i style="background:#3f9a5b"></i>緑 · 葉</li><li><i style="background:#3d7fc4"></i>青 · 水</li></ul></div>
+        <p class="small">人も自然の一部です。太陽・葉・水が、学ぶ人を育てます。</p>
+        <h2 class="group">学年暦</h2>
+        <table class="tr ucal"><tr><th>学期</th><th>期間</th></tr>${yr.map(q => `<tr${q.s <= today() && today() <= q.e ? ' class="now"' : ''}><td>${esc(q.n)}学期</td><td>${esc(dShort(q.s))} 〜 ${esc(dShort(q.e))}</td></tr>`).join('')}</table>
+        <p class="small">年4回（クォーター制）。学期のあいだは休みです。申請した日の学期から、次の学期の終わりまでが1つの学期になります。</p>`;
+    } else if (k === 'academics') {
+      const fl = KEI.map(([kk, kn, fs]) => [kn, fs.filter(f => c.fields.has(f))]).filter(([, fs]) => fs.length);
+      const want = me().want || [], soon = LANGS.filter(l => l[0] !== 'en');
+      h = `<h2 class="group">学部</h2>
+        <a class="ltile main" href="${urlOf('dept/en')}"><span class="flag" aria-hidden="true">🗽</span><span class="ln"><b>${esc(PACKS.en.dept || '英語学科')}</b><small>アメリカ英語 · ゼロから4年で B2 · ${c.en.length}科目</small></span><span class="lgo" aria-hidden="true">›</span></a>
+        <a class="ltile main" href="${urlOf('dept/' + UNI)}"><span class="flag" aria-hidden="true">📚</span><span class="ln"><b>${esc(PACKS[UNI].dept)}</b><small>${esc(PACKS[UNI].promise || '')} · ${c.la.length}科目</small></span><span class="lgo" aria-hidden="true">›</span></a>
+        <h2 class="group">教養学部の系列と学科</h2>
+        <p class="small">学科は科目の分野です。所属を決めなくても、どの学科の科目もとれます。</p>
+        ${fl.map(([kn, fs]) => `<h3 class="ukei">${esc(kn)}</h3><p class="ufl">${fs.map(f => `<span>${FLD[f] ? FLD[f][0] + ' ' + esc(FLD[f][1]) : esc(f)} <small>${c.la.filter(x => String(x.code).startsWith(f + ' ')).length}</small></span>`).join('')}</p>`).join('')}
+        <p><a class="go ghost" href="catalog/">📖 科目カタログ（すべての科目）</a></p>
+        <h2 class="group">学位</h2>
+        <ul class="syl-l">${(PACKS[UNI].degrees || PACKS.en.degrees || []).map(g => `<li><b>${esc(g.title)}</b> · ${g.total} 単位（ふつうは ${g.after / 2} 年）</li>`).join('')}</ul>
         <details class="more soonl"><summary>準備中の学科（学びたいものに投票）</summary>
-        <p class="small">言語は地域の言葉が基準です。学びたいものを押してください。次に開く学科を決める参考にします。</p>
+        <p class="small">学びたいものを押してください。次に開く学科を決める参考にします。</p>
         ${LGROUP.map(([g, gl]) => { const ls = soon.filter(l => l[6] === g); return ls.length ? `<p class="lgh">${gl}</p><div class="lgrid">${ls.map(([id, f, ja, , pl]) => `<button class="ltile sm ${want.includes(id) ? 'on' : ''}" data-want="${id}" aria-pressed="${want.includes(id) ? 'true' : 'false'}"><span class="flag" aria-hidden="true">${f}</span><b>${ja}</b><small class="pl">${pl}</small><small>${want.includes(id) ? '✓ 学びたい' : '学びたい'}</small></button>`).join('')}</div>` : ''; }).join('')}
         </details>
-        <p class="small tries">${PACKS.zh ? `<button class="link" data-l="zh">標準中国語をためす（作りかけ）</button>` : ''}${PACKS.nen ? ` · <button class="link" data-l="nen">新英語（非公式の実験）</button>` : ''}</p>
-        ${acctHtml()}
-        ${polLinks()}
-      </section>`;
-    app.querySelectorAll('[data-l]').forEach(el => el.onclick = () => sail(el.dataset.l));
-    app.querySelectorAll('[data-dept]').forEach(el => el.onclick = () => deptPage(el.dataset.dept));
+        <p class="small tries">${PACKS.zh ? `<button class="link" data-l="zh">標準中国語をためす（作りかけ）</button>` : ''}${PACKS.nen ? ` · <button class="link" data-l="nen">新英語（非公式の実験）</button>` : ''}</p>`;
+    } else if (k === 'admissions') {
+      const sp = termSpan(today());
+      h = `<h2 class="group">出願の流れ</h2>
+        <ol class="usteps"><li><b>出願書</b><span>学びたいことと、学ぶ時間</span></li><li><b>入学テスト</b><span>いまの力をはかって、始める学年を決めます</span></li><li><b>合格通知</b><span>入学の誓いに署名して、入学です</span></li></ol>
+        <p class="small">ぜんぶで約5分。ログインしなくても出願できます。</p>
+        ${mine ? `<button class="go big" id="toStudy">▶ 私の科目へ</button>` : `<button class="go big" id="toApply">🎓 出願する</button>`}
+        <h2 class="group">いつ始められるか</h2>
+        <p>いつでも始められます。いま出願すると <b>${esc(sp.n)}</b>（${esc(dShort(sp.s))} 〜 ${esc(dShort(sp.e))}）です。</p>
+        <h2 class="group">学部と学年</h2>
+        <ul class="syl-l"><li><b>英語学科</b> · ゼロからでも始められます。入学テストで、始める学年が決まります。</li><li><b>教養学部</b> · 入門の科目から。学科を選ばずに、好きな科目をとれます。</li><li><b>編入</b> · 準学士（60単位）のあと、編入学テストに合格すると3年へ進めます。</li></ul>
+        <h2 class="group">必要なもの</h2>
+        <p>スマホかパソコンだけ。記録はこの端末に残ります。ログインすると、別の端末でも続きから学べます。</p>`;
+    } else if (k === 'life') {
+      const L4 = [['home', '🏠', '私の科目', '今学期の科目と、今週やる分'], ['register', '📖', '科目選択', '次に学ぶ科目を選ぶ'], ['transcript', '📄', '成績', '単位・GPA・成績表'], ['mypage', '👤', 'マイページ', '名前・ログイン・設定']];
+      h = `<h2 class="group">在学生の入口</h2>
+        ${mine ? '' : `<p class="small">入学すると使えます。<a href="${urlOf('admissions')}">入学について ›</a></p>`}
+        <div class="ucards four">${L4.map(([kk, ic, nmx, d]) => `<a class="ucard ${mine || kk === 'mypage' ? '' : 'off'}" href="${urlOf(kk)}"><span class="ui" aria-hidden="true">${ic}</span><b>${nmx}</b><small>${d}</small></a>`).join('')}</div>
+        <h2 class="group">学びの道具</h2>
+        <ul class="syl-l"><li><b>今日の復習</b> · まちがえた問題と、忘れかけたことを短く。</li><li><b>知識マップ</b>（お試し）· 学んだことを、マインドマップのように広げて見る。</li><li><b>物語</b> · どの授業も実話から始まる物語。続きが気になる1行で、次の授業へ。</li><li><b>適性ラボ</b> · 答え方から、自分に合う学び方と分野を見つける。</li></ul>
+        <h2 class="group">学生の決まり</h2>
+        <p><a href="integrity/">学業上の誠実さの規定</a> · <a href="terms/">利用規約</a> · <a href="privacy/">プライバシーポリシー</a></p>
+        ${mine ? '' : acctHtml()}`;
+    } else if (k === 'news') {
+      h = newsList(NEWS.length);
+    }
+    app.innerHTML = `<section class="usite page">${usNav(k)}<h1 class="uh1"><span aria-hidden="true">${T[0]}</span> ${T[1]}</h1>${h}${usFoot()}</section>`;
     if (document.getElementById('toStudy')) document.getElementById('toStudy').onclick = home;
-    document.getElementById('toApply').onclick = () => applyScreen();
-    app.querySelectorAll('[data-want]').forEach(el => el.onclick = () => { const w = me().want = me().want || [], id = el.dataset.want; me().want = w.includes(id) ? w.filter(x => x !== id) : w.concat(id); save(); const y = window.scrollY; chart(); const dd = app.querySelector('details.soonl'); if (dd) dd.open = true; window.scrollTo(0, y); });
-    bindAcct();
-    save();
+    if (document.getElementById('toApply')) document.getElementById('toApply').onclick = () => applyScreen();
+    app.querySelectorAll('[data-l]').forEach(el => el.onclick = () => sail(el.dataset.l));
+    app.querySelectorAll('[data-want]').forEach(el => el.onclick = () => { const w = me().want = me().want || [], id = el.dataset.want; me().want = w.includes(id) ? w.filter(x => x !== id) : w.concat(id); save(); const y = window.scrollY; uniSite(k); const dd = app.querySelector('details.soonl'); if (dd) dd.open = true; window.scrollTo(0, y); });
+    if (k === 'life' && !mine) bindAcct();
+    app.querySelectorAll('.ucard.off').forEach(a => a.onclick = e => e.preventDefault());
+    const nv = app.querySelector('.usnav'), on = nv && nv.querySelector('.on'); if (on) nv.scrollLeft = Math.max(0, on.offsetLeft - nv.offsetLeft - 40);   // スマホでも、いまのページの名前が見えるように
+    save(); window.scrollTo(0, 0);
   }
   function sail(id) { id = toUni(id); S.lang = id; save(); tone([392, 523, 659], 0.1); home(); window.scrollTo(0, 0); }
   /* マイページ（Home のメニューから）：名前・学生番号・ログイン・第1〜3学習言語。
@@ -4344,7 +4430,7 @@
     app.innerHTML = `
       <section class="home acctp mypage">
         <div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">${t('マイページ')}</b></div>
-        <div class="campus idc">${LOGO}<div class="cinfo"><p class="uni">${t('とわなアカデミー')}</p>
+        <div class="campus idc">${LOGO}<div class="cinfo"><p class="uni">${t('とわな大学')}</p>
           <p class="term"><b>${esc(myName() || t('学生'))}</b>${r.student ? ` <span class="sid">${esc(r.student.id)}</span>` : ''}</p>
           <label class="fld"><span>${t('名前（この端末だけ）')}</span><input id="myName" maxlength="30" value="${esc(myName())}"></label></div></div>
         ${isUni(p || {}) ? `<div class="golinks">
@@ -4498,7 +4584,8 @@
     if (k === 'syllabus') return t('シラバス') + (x ? ' · ' + x.code : '');
     if (k === 'course') return x ? (short ? x.code : x.code + ' ' + nm(x.sj)) : t('科目のページ');
     if (k === 'dept' || PAGE === 'dept') { const d = PACKS[a] || PACKS[(curHash().split('/')[1]) || '']; return d && d.dept ? nm(d, 'dept') : t('学科'); }
-    if (PAGE === 'univ' || view === 'chart') return t('大学');
+    if (UPG.includes(PAGE)) return USITE[PAGE][1];
+    if (PAGE === 'univ' || view === 'chart') return t('とわな大学');
     return t('私の科目');
   }
   /* 授業・ミニテスト・結果の画面（上の帯がない画面）でも、いまどこかを1行で（2026-12-06 ひびき「学習ページとかミニテストとか、そのページの名前を見えやすいところに」） */
@@ -4513,7 +4600,7 @@
   function paintName() {
     const here = document.querySelector('.top .here'), n = pageName(true);
     if (here) here.textContent = n;
-    try { document.title = pageName() + ' · Towana Academy'; } catch (e) { /* なし */ }
+    try { document.title = pageName() + (uiLang() === 'ja' ? ' · とわな大学' : ' · Towana Academy'); } catch (e) { /* なし */ }
   }
   function paintHead() {
     paintWho(); umClose(); paintName();
@@ -4521,7 +4608,7 @@
   }
   // 上の校名：ホームへ。課・テストの途中は押しても抜けない（不正防止）
   const brand = document.querySelector('.top .brand');
-  if (brand) brand.onclick = e => { e.preventDefault(); if (R) return; if (pack()) home(); else chart(); };
+  if (brand) brand.onclick = e => { e.preventDefault(); if (R) return; if (pack() && PAGE !== 'univ' && !UPG.includes(PAGE)) home(); else chart(); };
   // ホーム画面に追加（PWA）：sw.js がこのサイトのファイルだけを端末に置き、電波がない時も開ける。テストの自動操作中は入れない
   let installEvt = null;
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
