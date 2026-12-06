@@ -634,6 +634,6 @@ Object.assign(window.LANG_UI.en, { '科目をさがす': 'Search courses', '見�
 Object.assign(window.LANG_UI.en, { '科目選択': 'Courses', '科目選択へ': 'Go to courses', '次の学期の科目選択へ': 'Pick next term’s courses', '科目選択を見直す': 'Change courses', 'この科目で始める': 'Start these courses' });
 Object.assign(window.LANG_UI.en, { '全体': 'All', '学科': 'Department' });
 Object.assign(window.LANG_UI.en, { '学科選択': 'Departments', '系列': 'Division', '人文系列': 'Humanities', '社会系列': 'Social sciences', '自然系列': 'Natural sciences', '工学系列': 'Engineering', '単位は {0} まで。いまは {1} 単位なので、ほかの科目を単位外にしてから。': 'Up to {0} credits. You have {1} now, so set another course to non-credit first.' });
-Object.assign(window.LANG_UI.en, { '私の科目': 'My courses' });   // 学習 → 私の科目（2026-12-06 ひびき）
+Object.assign(window.LANG_UI.en, { 'マイ学習': 'My Learning' });   // 学習 → 私の科目 → マイ学習（2026-12-06 ひびき「まいがくしゅうにする」）
 Object.assign(window.LANG_UI.en, { '学部': 'School', '人文学部': 'Humanities', '社会科学部': 'Social Sciences', '理学部': 'Science', '工学部': 'Engineering', '教養学部': 'General Education', '専攻未定': 'Undeclared' });   // 系列 → 学部（2026-12-06）
 Object.assign(window.LANG_UI.en, { '専攻': 'Major', '経済理論': 'Economic theory', '金融': 'Finance', '行動・デジタル経済': 'Behavioral & digital economics', '社会と暮らし': 'Society & life', '政治と論争': 'Politics & debates', 'ビジネス・金融の英語': 'Business & finance English', '英語学（音・語・文法）': 'English linguistics', '読む・書く': 'Reading & writing', '話す・聞く': 'Speaking & listening' });   // 専攻（2026-12-06）
