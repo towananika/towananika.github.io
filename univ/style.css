@@ -1850,7 +1850,9 @@ body.uweb .usite { max-width: none; margin: 0; padding: 0; }
 .uwbar a:hover { text-decoration: underline; }
 .uwmain { display: flex; align-items: center; gap: 28px; min-height: 76px; }
 .uwbrand { display: flex; align-items: center; gap: 12px; color: var(--ink) !important; text-decoration: none; flex: none; }
-.uwlogo { width: 44px; height: 44px; }
+.uwlogo { width: 52px; height: 52px; }
+.uwfoot .uwlogo { width: 64px; height: 64px; }
+.uwbrand { gap: 14px; }
 .uwbrand b { display: block; font-size: 21px; letter-spacing: .08em; font-family: var(--serif, Georgia, serif); }
 .uwbrand small { display: block; font-size: 10.5px; letter-spacing: .28em; color: var(--muted); }
 .uwnav { display: flex; gap: 4px; margin-left: auto; }
