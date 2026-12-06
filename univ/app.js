@@ -284,7 +284,8 @@
   }
   function quitGuard(btn, go, note) { if (btn) btn.onclick = () => btn.classList.contains('sure') ? go() : quitAsk(btn, note); }
   const sfx = {
-    good: c => tone(c >= 5 ? [660, 880, 1175] : [660, 880]),
+    good: () => tone([660, 880]),   // 連続正解の特別な音はなし（2026-12-06 ひびき「連続正解の音を全問正解の時だけ」→「そうしよ」）：ふだんは正解・まちがいの短い音だけ
+    perfect: () => tone([523, 659, 784, 1047, 1319], 0.12, 0.05),   // ミニテストで全問正解の時だけ（結果を出す時）
     bad: () => tone([262], 0.16, 0.04),
     pass: () => tone([523, 659, 784, 1047], 0.12, 0.05),
     up: () => tone([523, 659, 784, 1047], 0.12, 0.05)
@@ -2770,7 +2771,7 @@
     const lv = level(lxpOf(S.lang)), up = lv > R.lv0;
     const mode = R.mode, unit = R.unit, fsj = R.sj, iact = R.integ;
     const good = fin ? fin.ok : cbe ? cbe.ok : adm ? adm.ok : xfer ? xfer.ok : mode === 'unit' || mode === 'test' ? star >= 2 : acc >= PASS;
-    try { if (up || (good && mode !== 'review' && mode !== 'place' && !iact)) sfx.pass(); } catch (e) { /* なし */ }   // 合格の音：結果を出す前、保存より先に（2026-12-06 ひびき「結果を見るとき…遅れないように」。前は 250ms 待っていた）
+    try { if (perfect && (mode === 'unit' || mode === 'review') && !iact) sfx.perfect(); else if (up || (good && mode !== 'review' && mode !== 'place' && !iact)) sfx.pass(); } catch (e) { /* なし */ }   // 合格の音：結果を出す前、保存より先に（2026-12-06 ひびき「結果を見るとき…遅れないように」。前は 250ms 待っていた）
     saveNow();
     const nextU = mode === 'unit' && star >= 2 ? nextUnit(p0) : null;
     const nextLbl = u => { const [sj, no] = unitSj(u), [sj0] = unitSj(unit), cd = sj && sj !== sj0 ? (infoOf(p0, sj.id) || {}).code : ''; return no ? `${cd ? esc(cd) + ' ' : ''}${t('第{0}講', no)} ${esc(nm(u))}` : t('次の授業へ'); };
