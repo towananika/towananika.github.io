@@ -467,7 +467,7 @@ details.level.rec { border-color: var(--lamp); }
 .skipsp { display: block; margin: 10px auto 0; }
 
 /* 約束（2年でゼロから B2） */
-.promise { margin: 0 0 12px; padding: 12px 14px; border-radius: 8px; background: var(--sea); color: #fff; font-size: 15px; line-height: 1.6; }
+.promise { margin: 0 0 12px; padding: 12px 14px; border-radius: 8px; background: var(--sea); color: var(--on-accent, #fff); font-size: 15px; line-height: 1.6; }
 .promise b { display: block; font-size: 19px; }
 
 /* ストーリー（声つきの会話） */
@@ -1116,7 +1116,7 @@ h1, h2, h3, .tt, .result h2, .hello .hi, .campus-home .hello .hi, .nextc .nt, .w
 .nextc { border: 0; border-radius: 22px; padding: 20px 20px 18px; background: linear-gradient(135deg, #1e3a5f 0%, #2d5b93 100%); box-shadow: 0 10px 24px rgba(30, 58, 95, .28); }
 .nextc .k { letter-spacing: .02em; text-transform: none; font-size: 13px; opacity: .8; }
 .nextc .nt { font-size: 22px; font-weight: 800; }
-.nextc::after { content: "Continue  →"; justify-self: start; margin-top: 12px; background: #fff; color: #1e3a5f; font-weight: 800; font-size: 15px; padding: 10px 18px; border-radius: 999px; }
+.nextc::after { content: "Continue  →"; justify-self: start; margin-top: 12px; background: #F8F7F3; color: #1e3a5f; font-weight: 800; font-size: 15px; padding: 10px 18px; border-radius: 999px; }
 /* カード：白く、丸く、少し浮く */
 .week, .degree, .menu, .campus, details.more, .acct, .lightc, .themec, .storyc, .qcard, .regsj, table.tr { border-radius: var(--r); border-color: var(--line); box-shadow: var(--lift); }
 .week { border: 0; }
@@ -1292,16 +1292,16 @@ button.rndc b { display: block; }
    - --lamp は文字にも使うので AA を満たす濃さに。光る飾りは --glow
    - 押せるところは 44px 以上。アイコンには文字を添える ===== */
 :root {
-  --paper: #f4f1e9; --card: #fbf9f4; --line: #e2dccf; --ink: #262e42; --muted: #565d70;
-  --school: #2a4466; --sea: #2f4c75; --sea-soft: #e2e8f1;
+  --paper: #F8F7F3; --card: #FCFBF7; --line: #E2DFD7; --ink: #1F2937; --muted: #5B6472;
+  --school: #215187; --sea: #215187; --sea-soft: #E3EAF3;
   --ok: #2c6e4f; --ok-soft: #dcece2; --ng: #a2453a; --ng-soft: #f4e1dc;
   --lamp: #855d12; --lamp-soft: #f5ecda; --glow: #d6a64a;
   --rgb-r: #b05a46; --rgb-g: #3f7a57; --rgb-b: #36659a; --on-accent: #fbf9f4;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #161d2c; --card: #1d2638; --line: #2e3a52; --ink: #dce1ea; --muted: #a1a9bb;
-    --school: #2a4466; --sea: #97b3dc; --sea-soft: #24324b;
+    --paper: #161D29; --card: #1C2432; --line: #2E3848; --ink: #E2E6EC; --muted: #A6AEBC;
+    --school: #215187; --sea: #8EB4FF; --sea-soft: #22304A;
     --ok: #82c6a1; --ok-soft: #20372d; --ng: #e49a8b; --ng-soft: #3e2824;
     --lamp: #d9b26a; --lamp-soft: #3a3224; --glow: #c99a45;
     --rgb-r: #cf8a78; --rgb-g: #84b998; --rgb-b: #8eaed8; --on-accent: #141b29;
@@ -1615,7 +1615,7 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .srow .shead:focus-visible { outline: 2px solid var(--sea); outline-offset: 3px; border-radius: 4px; }
 .srow .cbar { display: block; height: 4px; background: var(--sea-soft); border-radius: 2px; overflow: hidden; }
 .srow .cbar i { display: block; height: 100%; background: var(--ok); }
-.srow .sgo { flex: none; min-height: 40px; padding: 6px 12px; border: 0; border-radius: 8px; background: var(--sea); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.srow .sgo { flex: none; min-height: 40px; padding: 6px 12px; border: 0; border-radius: 8px; background: var(--sea); color: var(--on-accent, #fff); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .srow .sgo.fin { background: var(--lamp); color: #1d2740; }
 .srow .sdone { flex: none; color: var(--ok); font-weight: 600; font-size: 14px; }
 .shelf-home .foot { margin-top: 16px; text-align: center; }
@@ -2001,7 +2001,7 @@ body.uweb .uw-in { max-width: 1240px; padding-left: 40px; padding-right: 40px; }
 /* ===== 大学のサイト：A 余白（2026-12-06 ひびき、デザイン A を選択。「目に優しい白または背景色に」） =====
    色は大学の色の2つだけ：外洋の海 #215187（Forel-Ule FU2）と晴れた空 #8EB4FF。背景は真っ白でなく、少し温かい紙の白 #F8F7F3、文字も真っ黒でなく #1F2937。
    飾り（景色の絵・色つきの帯・影・絵文字）はなし。余白と文字の大きさで分ける（Reinecke 2013・Tuch 2012：複雑さが低く、よくある形が好まれる） */
-body.uweb { --uw-sea: #215187; --uw-sky: #8EB4FF; --uw-paper: #F8F7F3; --uw-ink: #1F2937; --uw-mut: #5B6472; --uw-line: #E4E2DC; --sea: #215187; background: var(--uw-paper); color: var(--uw-ink); color-scheme: light; }
+body.uweb { --uw-sea: #215187; --uw-sky: #8EB4FF; --uw-paper: #F8F7F3; --uw-ink: #1F2937; --uw-mut: #5B6472; --uw-line: #E4E2DC; --uw-acc: #215187; --uw-btn: #215187; --sea: #215187; background: var(--uw-paper); color: var(--uw-ink); color-scheme: light dark; }
 body.uweb .usite, body.uweb main { background: var(--uw-paper); color: var(--uw-ink); }
 body.uweb .uwhead { background: var(--uw-paper); border-bottom: 1px solid var(--uw-line); }
 body.uweb .uwbar { background: transparent; color: var(--uw-mut); border-bottom: 1px solid var(--uw-line); }
@@ -2009,17 +2009,17 @@ body.uweb .uwbar a { color: var(--uw-mut) !important; }
 body.uweb .uwbrand, body.uweb .uwnav a { color: var(--uw-ink) !important; }
 body.uweb .uwbrand small { color: var(--uw-mut); }
 body.uweb .uwnav a { font-weight: 500; }
-body.uweb .uwnav a.on { border-bottom-color: var(--uw-sea); color: var(--uw-sea) !important; }
-body.uweb .uwapply, body.uweb .uwbtn { background: var(--uw-sea); color: #fff !important; border-radius: 4px; }
+body.uweb .uwnav a.on { border-bottom-color: var(--uw-acc); color: var(--uw-acc) !important; }
+body.uweb .uwapply, body.uweb .uwbtn { background: var(--uw-btn); color: #fff !important; border-radius: 4px; }
 body.uweb .uwapply:focus-visible, body.uweb .uwbtn:focus-visible { outline-color: var(--uw-sky); }
-body.uweb .uwmore { color: var(--uw-sea) !important; font-weight: 700; text-decoration: none; padding: 12px 4px; }
+body.uweb .uwmore { color: var(--uw-acc) !important; font-weight: 700; text-decoration: none; padding: 12px 4px; }
 body.uweb .uwmore:hover { text-decoration: underline; }
 /* 上の大きな文字（絵はなし） */
 body.uweb .uwhero, body.uweb .uwpage-h { background: transparent; color: var(--uw-ink); border-bottom: 1px solid var(--uw-line); }
 body.uweb .uwscene { display: none; }
 body.uweb .uwhero .uw-in { min-height: 0; align-items: flex-start; }
 body.uweb .uwhero-t { max-width: 720px; padding: 112px 0 96px; }
-body.uweb .uwkick { color: var(--uw-sea); opacity: 1; letter-spacing: .3em; font-size: 13px; margin-bottom: 22px; }
+body.uweb .uwkick { color: var(--uw-acc); opacity: 1; letter-spacing: .3em; font-size: 13px; margin-bottom: 22px; }
 body.uweb .uwhero h1 { font-size: 54px; line-height: 1.35; font-family: inherit; letter-spacing: .02em; font-weight: 700; margin-bottom: 24px; }
 body.uweb .uwlead { color: var(--uw-mut); opacity: 1; font-size: 18px; line-height: 1.9; margin-bottom: 36px; }
 body.uweb .uwcta { gap: 22px; } body.uweb .uwcta .uwbtn { padding: 15px 34px; font-size: 16px; }
@@ -2033,32 +2033,32 @@ body.uweb .uwsec { padding: 72px 0; }
 body.uweb .uwsec.alt { background: transparent; border: 0; padding-top: 0; }
 body.uweb .uwsech { border-bottom: 1px solid var(--uw-line); padding-bottom: 14px; margin-bottom: 0; }
 body.uweb .uwsech h2, body.uweb .uwjoin h2 { font-family: inherit; font-size: 24px; letter-spacing: .04em; }
-body.uweb .uwsech a { color: var(--uw-sea) !important; font-weight: 700; }
+body.uweb .uwsech a { color: var(--uw-acc) !important; font-weight: 700; }
 body.uweb .uwgrid5 { gap: 0; }
 body.uweb .uwfac, body.uweb .uwfac:nth-child(n) { background: transparent; border: 0; border-bottom: 1px solid var(--uw-line); border-radius: 0; box-shadow: none; padding: 22px 18px 22px 0; transform: none; }
 body.uweb .uwfac b { font-size: 17px; } body.uweb .uwfac small { color: var(--uw-mut); font-size: 13.5px; line-height: 1.7; }
-body.uweb .uwfac:hover b { color: var(--uw-sea); }
+body.uweb .uwfac:hover b { color: var(--uw-acc); }
 body.uweb .uwcal li { border-bottom-color: var(--uw-line); }
-body.uweb .uwcal li.now { color: var(--uw-sea); } body.uweb .uwcal li.now b::after { color: var(--uw-sea); }
+body.uweb .uwcal li.now { color: var(--uw-acc); } body.uweb .uwcal li.now b::after { color: var(--uw-acc); }
 body.uweb .uwjoin p { color: var(--uw-mut); }
 body.uweb .uwsec:has(.uwjoin) { border-top: 1px solid var(--uw-line); }
 /* 下のページ */
 body.uweb .uwside { border-top: 1px solid var(--uw-line); }
 body.uweb .uwside a { font-weight: 500; border-bottom-color: var(--uw-line); }
-body.uweb .uwside a.on { color: var(--uw-sea) !important; font-weight: 700; } body.uweb .uwside a.on::before { content: ""; }
+body.uweb .uwside a.on { color: var(--uw-acc) !important; font-weight: 700; } body.uweb .uwside a.on::before { content: ""; }
 body.uweb .uwcontent .group { font-family: inherit; border-bottom-color: var(--uw-line); }
 body.uweb .udcard, body.uweb .upaths a { background: transparent; border: 1px solid var(--uw-line); border-top: 1px solid var(--uw-line); box-shadow: none; }
 body.uweb .udcard b, body.uweb .upaths b { color: var(--uw-ink); }
 body.uweb .ucols3 > div { border-top: 1px solid var(--uw-line); padding-top: 14px; }
 body.uweb .usteps li { background: transparent; border-top: 1px solid var(--uw-line); }
-body.uweb .usteps li::before { background: var(--uw-sea); }
+body.uweb .usteps li::before { background: var(--uw-btn); }
 body.uweb .usite table, body.uweb .usite .tr { background: transparent; box-shadow: none; }
-body.uweb .usite .go.ghost { background: transparent; border: 1px solid var(--uw-line); color: var(--uw-sea) !important; }
-body.uweb .usite .go.big { background: var(--uw-sea); }
+body.uweb .usite .go.ghost { background: transparent; border: 1px solid var(--uw-line); color: var(--uw-acc) !important; }
+body.uweb .usite .go.big { background: var(--uw-btn); }
 /* 下のリンク集：紙の白のまま、線で区切る */
 body.uweb .uwfoot { background: var(--uw-paper); color: var(--uw-mut); border-top: 1px solid var(--uw-line); }
 body.uweb .uwfoot h4, body.uweb .uwfbrand p { color: var(--uw-ink); }
-body.uweb .uwfoot a { color: var(--uw-mut) !important; } body.uweb .uwfoot a:hover { color: var(--uw-sea) !important; }
+body.uweb .uwfoot a { color: var(--uw-mut) !important; } body.uweb .uwfoot a:hover { color: var(--uw-acc) !important; }
 body.uweb .uwfbrand .uwmotto { color: var(--uw-mut); }
 body.uweb .uwcopy { border-top-color: var(--uw-line); }
 @media (max-width: 860px) {
@@ -2072,7 +2072,7 @@ body.uweb .usite details.more { background: transparent; border: 1px solid var(-
 /* 使命と4つの価値（2026-12-06 ひびき） */
 .umission { font-size: 22px; line-height: 1.8; font-weight: 700; color: var(--uw-ink, var(--ink)); margin: 8px 0 4px; }
 .ucols3.four { grid-template-columns: repeat(4, 1fr); }
-.ucols3 > div small { display: block; font-size: 12px; letter-spacing: .12em; color: var(--uw-sea, var(--sea)); margin-top: 2px; }
+.ucols3 > div small { display: block; font-size: 12px; letter-spacing: .12em; color: var(--uw-acc, var(--sea)); margin-top: 2px; }
 @media (max-width: 860px) { .ucols3.four { grid-template-columns: 1fr 1fr; } .umission { font-size: 18px; } }
 @media (max-width: 480px) { .ucols3.four { grid-template-columns: 1fr; } }
 /* 校章が盾の形になったので、角を丸めない（2026-12-06） */
@@ -2081,3 +2081,15 @@ body.uweb .usite details.more { background: transparent; border: 1px solid var(-
 /* 入学：新入生と編入生（2026-12-06） */
 .uadm a { padding: 20px 22px; } .uadm b { font-size: 22px; }
 .uwcontent #fresh, .uwcontent #xfer { scroll-margin-top: 130px; }
+/* 目にやさしく（2026-12-06 ひびき「目に優しいことが最優先。人を思う気持ちで背景色を作っている」）
+   ・昼：少し温かい紙の白 #F8F7F3。真っ白の面は使わない。文字は真っ黒でなく #1F2937（約14:1。AA を十分こえ、まぶしすぎない）
+   ・夜：端末が暗い設定なら自動で暗く。背景は夜空 #161D29（真っ黒でなく紺がかった灰）、文字は月明かりの白 #E2E6EC。
+   ・色も形も、すべて自然の中で見つけられるもの（univ/METHOD.md「色と形は自然から」）
+     字の色の海 #215187 は暗い背景で読みにくいので、夜は晴れた空 #8EB4FF を文字とリンクに使う
+   ・本文は 16〜17px、行間 1.8 前後 */
+@media (prefers-color-scheme: dark) {
+  body.uweb { --uw-paper: #161D29; --uw-ink: #E2E6EC; --uw-mut: #A6AEBC; --uw-line: #2E3848; --uw-acc: #8EB4FF; --uw-btn: #2B5F9E; --sea: #8EB4FF; }
+  body.uweb .uwapply, body.uweb .uwbtn, body.uweb .usite .go.big { color: #F3F5F8 !important; }
+  .sigbox, .sigimg { background: #E9E6DE; }
+  .nextc::after { background: var(--paper); color: var(--ink); }
+}
