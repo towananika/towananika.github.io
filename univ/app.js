@@ -3360,10 +3360,7 @@
     // 学期の週ごとの計画（2026-12-06 ひびき「学期によってグラフをブロックに」「学期期間により、ブロックはことなる」）：
     // 学期の週の数だけブロック。講は最後の週（期末）の前までに等分、最後のブロックは期末
     const planTo = (L, w) => { const N = tw ? tw.n : 1, lw = Math.max(1, N - 1); return w <= 0 ? 0 : w >= N ? L : Math.min(L, Math.ceil(L * w / lw)); };
-    // 月の区切り（2026-12-06 ひびき「月の区切りで、進捗が異なるとき、勉強プランがしやすい」）：週の始まりの日の月が変わるブロックの前を少しあけ、上に月の目もりを1行
-    const wMon = w => tw ? +shiftDay(tw.s, 7 * (w - 1)).slice(5, 7) : 0, mStart = w => w > 1 && tw && w < tw.n && wMon(w) !== wMon(w - 1);
-    const mLabel = w => { try { return new Date(2026, wMon(w) - 1, 1).toLocaleDateString(uiLang() === 'ja' ? 'ja-JP' : 'en-US', { month: 'short' }); } catch (e) { return wMon(w) + ''; } };
-    const mAxis = () => tw ? `<li class="srow saxis" aria-hidden="true"><span class="wblk wmon">${Array.from({ length: tw.n }, (_, k) => { const w = k + 1, lb = w < tw.n && (w === 1 || mStart(w)); return `<i class="${tw && w === tw.n ? 'fx' : ''} ${mStart(w) ? 'mbrk' : ''}">${lb ? `<span>${esc(mLabel(w))}</span>` : ''}${w === tw.w ? `<em>${esc(t('今週'))}</em>` : ''}</i>`; }).join('')}</span></li>` : '';   // 今週の上に「今週 ▼」（2026-12-06 ひびき「大きさだけだとちょっとみにくい」）
+    // 月の表示はなし（2026-12-06 ひびき「月表示はいらなくていい」「ブロックもシンプルに並べる」）：週のブロックを同じ間かくで並べるだけ。月の目もり・月の区切りのすき間・期末の前のすき間はなくした
     const wkT = (id, us) => (!gl || !tw || !gIds.includes(id)) ? null : planTo(us.length, tw.w);   // 今週の終わりまでに合格していたい講の数
     let gTot = 0, gGot = 0, gTgt = 0;
     const shelf = cur.concat(incIds.filter(id => !cur.includes(id)), audIds).map(id => {
@@ -3383,7 +3380,7 @@
         : `<span class="wblk"${lbl ? ` role="img" aria-label="${esc(lbl)}" title="${esc(lbl)}"` : ''}>${Array.from({ length: tw ? tw.n : 1 }, (_, k) => {
             const w = k + 1, lo = planTo(us.length, w - 1), hi = planTo(us.length, w), last = tw && w === tw.n;
             const f = done ? 1 : last ? 0 : hi > lo ? Math.max(0, Math.min(1, (got - lo) / (hi - lo))) : got >= hi ? 1 : 0;
-            return `<i class="${tw && w === tw.w && !done ? 'now' : ''} ${tw && w <= tw.w && f < 1 && !done ? 'due' : ''} ${last ? 'fx' : ''} ${mStart(w) ? 'mbrk' : ''}" style="--f:${Math.round(f * 100)}%"></i>`; }).join('')}</span>`;
+            return `<i class="${tw && w === tw.w && !done ? 'now' : ''} ${tw && w <= tw.w && f < 1 && !done ? 'due' : ''} ${last ? 'fx' : ''}" style="--f:${Math.round(f * 100)}%"></i>`; }).join('')}</span>`;
       return `<li class="srow ${done ? 'done' : ''}"><div class="srow1"><button class="shead" data-crs="${esc(id)}" title="${esc(x.code)}"><span class="sname"><b>${esc(nm(x.sj))}</b>${tag ? `<span class="stag">${esc(tag)}</span>` : ''}</span></button>${btn}</div>
         ${bar}</li>`;
     }).join('');
@@ -3395,7 +3392,7 @@
         ${suspended(p) ? `<div class="inote"><p><b>${t('謹慎中')}</b></p></div>` : ''}
         ${must ? `<button class="nextc" id="go"><span class="k">${t('次にやること')}</span><span class="nt">▶ ${esc(must[1])}</span><span class="small">${esc(must[2])}</span></button>` : ''}
         ${reg && shelf ? goalLine(gl, gTot, gGot, gTgt, wLeft, termName(p)) : ''}
-        ${shelf ? `<h2 class="group">${t('今学期の科目')}</h2><ul class="shelf">${mAxis()}${shelf}</ul>` : ''}
+        ${shelf ? `<h2 class="group">${t('今学期の科目')}</h2><ul class="shelf">${shelf}</ul>` : ''}
         ${ph === 'xfer' || ph === 'ext' ? uniHome(p, unitCard, null) : ''}
         <p class="foot"><button class="link" id="toReg2">${t('科目選択を見直す')}</button> · <button class="link" id="toMap">🗺️ ${t('知識マップ')}</button></p>
       </section>`;
