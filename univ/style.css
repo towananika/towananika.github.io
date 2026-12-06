@@ -2425,3 +2425,4 @@ body.uweb .uwcards .uwfac:hover b { text-decoration: underline; }
   .uwnum, body.uweb .uwcards .uwfac i { background: #1E2A3D; }
   body.uweb .uwcards .uwfac { background: #1C2433; box-shadow: none; }
 }
+body.uweb .uwnum + .uwsec.alt { padding-top: 64px; }
