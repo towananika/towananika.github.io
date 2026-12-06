@@ -2129,6 +2129,7 @@
           <p class="hinttext" id="hinttext" hidden></p>
           </div>
           <div class="answer">${body}</div>
+          ${appealHtml(q)}
         </div>
         <div class="sheet" id="sheet" hidden></div>
       </section>`;
@@ -2138,6 +2139,7 @@
     if (q.auto) setTimeout(() => speak(q.say), 250);
     const hb = document.getElementById('hintb');
     if (hb) hb.onclick = () => { if (R.done) return; R.hinted = true; hb.disabled = true; const t = document.getElementById('hinttext'); t.textContent = '日本語：' + q.hint; t.hidden = false; };
+    bindAppeal(q);
     app.querySelectorAll('[data-say]').forEach(b => b.onclick = () => speak(q.say));
     const quit = document.getElementById('quit');
     quit.onclick = () => {
@@ -2211,6 +2213,8 @@
     return `<b>${esc(q.words[q.answer])}</b> → <b>${esc(q.fix)}</b><br>${esc(it.s)}`;
   }
 
+  // 2回目で正解：答えはもう緑で見えているので、くり返さず根拠（本文）だけ（2026-12-06 ミニテストの見なおし）
+  const evLine = it => { const j = jaC(it), ev = evidence(it, j ? j[1] : it.a); return ev ? `<p class="detail"><small>${t('本文：')}“${esc(ev)}”</small></p>` : ''; };
   // まちがえた時：選んだ答えが何だったかを1行で（人ではなく課題へのフィードバック：Kluger & DeNisi 1996）
   function whyLine(q, btn) {
     if (!q.opts || !btn || !btn.classList.contains('opt')) return '';
@@ -2265,10 +2269,10 @@
     const sheet = document.getElementById('sheet');
     sheet.className = 'sheet ' + (ok || second ? 'ok' : 'ng');
     sheet.innerHTML = `
-      <p class="verdict">${second ? t('2回目で正解！ 半分のポイント。復習でまた出します') : ok ? (R.combo >= 5 ? t('灯りが連なる！') : t(pick(['正解！', 'いいね！', 'ともった！']))) : t('おしい。正しくは')}
+      <p class="verdict">${second ? t('2回目で正解（½）') : ok ? (R.combo >= 5 ? t('{0} 問連続！', R.combo) : t(pick(['正解！', 'いいね！']))) : t('おしい。正しくは')}
         ${ok && SHOW_LV ? `<span class="gain">+${gain} XP${fast ? ' · ' + t('はやい！') : ''}</span>` : ''}</p>
       ${!ok ? whyLine(q, btn) : ''}
-      ${ok && q.it.kind === 'c' ? '' : `<p class="detail">${detailOf(q)}${canSpeakNow() && q.say ? ` <button class="say small" id="sayAns" aria-label="${t('読み上げ')}">🔊</button>` : ''}</p>`}
+      ${ok && q.it.kind === 'c' ? '' : second && q.it.kind === 'c' ? evLine(q.it) : `<p class="detail">${detailOf(q)}${canSpeakNow() && q.say ? ` <button class="say small" id="sayAns" aria-label="${t('読み上げ')}">🔊</button>` : ''}</p>`}
       <button class="go" id="next">${R.i + 1 < R.qs.length ? t('つぎへ') : t('けっかを見る')}</button>`;
     sheet.hidden = false;
     const sa = document.getElementById('sayAns'); if (sa) sa.onclick = () => speak(q.say);
@@ -2338,34 +2342,33 @@
      閉じたテスト（入学テストなど）は答えを見せないよう、問いの語・文だけを出す */
   const APPEAL_URL = 'https://github.com/towananika/towananika.github.io/issues/new';
   const APPEAL_WHY = ['答えがまちがっている', '正しい答えが2つある', '問いがわかりにくい', 'つづり・文のまちがい', '音・読み上げのまちがい'];
-  const appealQs = () => (R.qs || []).map((q, i) => ({ q, i })).filter(x => x.q && x.q.it && R.marks[x.i]).sort((a, b) => (R.marks[a.i] === 'lit') - (R.marks[b.i] === 'lit')).filter((x, j, l) => l.findIndex(y => y.q.it.k === x.q.it.k) === j);
-  const appealLabel = q => isClosed(R) ? ((jaC(q.it) || [])[0] || q.it.q || q.it.s || q.it.w || '') : missText(q);
-  function appealHtml() {
-    const list = appealQs(); if (!list.length || !isUni(pack())) return '';
-    const sent = new Set((S.reports || []).map(r => r.k));
-    return `<details class="appeal"><summary>${t('問題がおかしい？ 知らせる')}</summary>
-      <p class="small">${t('人もAIもまちがえます。おかしいと思う問題を選んで、理由を押してください。確かめて、正しければ問題を直します。')}</p>
-      <ul class="aplist">${list.map(({ q, i }) => `<li><button class="apq" data-ai="${i}" ${sent.has(q.it.k) ? 'disabled' : ''}><span>${R.marks[i] === 'lit' ? '✓' : '✗'}</span>${esc(appealLabel(q))}${sent.has(q.it.k) ? ` <small>· ${t('報告ずみ')}</small>` : ''}</button></li>`).join('')}</ul>
-      <div class="apform" id="apform" hidden><p class="small"><b id="apwhat"></b></p>
-        <div class="chipsrow">${APPEAL_WHY.map((w, j) => `<button class="fchip" data-aw="${j}">${t(w)}</button>`).join('')}</div>
+    const appealLabel = q => isClosed(R) ? ((jaC(q.it) || [])[0] || q.it.q || q.it.s || q.it.w || '') : missText(q);
+  /* 2026-12-06 ひびき「問題がおかしいときは、その問いのときにボタンがあればよい」：結果の画面のリストをやめて、各問いの下に小さなボタン。
+     押すと理由のボタンが開く。送るとその問いは「報告ずみ」。答えの前でも後でも押せる。入学テストには出さない */
+  const canAppeal = q => R && R.mode !== 'place' && q && q.it && isUni(pack());
+  function appealHtml(q) {
+    if (!canAppeal(q)) return '';
+    const sent = (S.reports || []).some(r => r.k === q.it.k);
+    return `<div class="aprep"><button class="link aprepb" id="aprepb" type="button" aria-expanded="false" ${sent ? 'disabled' : ''}>${sent ? t('報告ずみ') : '⚑ ' + t('問題がおかしい？')}</button>
+      <div class="apform" id="apform" hidden>
+        <div class="chipsrow">${APPEAL_WHY.map((w, j) => `<button class="fchip" data-aw="${j}" type="button">${t(w)}</button>`).join('')}</div>
         <label class="fld"><span>${t('くわしく（任意・英語で）')}</span><textarea id="apnote" rows="2" maxlength="400"></textarea></label>
-        <button class="go" id="apsend" disabled>${t('報告を送る（GitHub が開きます）')}</button>
-        <p class="small">${t('報告は公開されます。名前や個人の情報は書かないでください。')}</p></div></details>`;
+        <button class="go" id="apsend" type="button" disabled>${t('報告を送る（GitHub が開きます）')}</button>
+        <p class="small">${t('報告は公開されます。名前や個人の情報は書かないでください。')}</p></div></div>`;
   }
-  function bindAppeal() {
-    const f = document.getElementById('apform'); if (!f) return;
-    const r0 = R; let cur = null, why = null;
-    app.querySelectorAll('.apq').forEach(b => b.onclick = () => { cur = r0.qs[+b.dataset.ai]; app.querySelectorAll('.apq').forEach(x => x.classList.toggle('on', x === b)); document.getElementById('apwhat').textContent = appealLabel(cur); f.hidden = false; });
-    app.querySelectorAll('[data-aw]').forEach(b => b.onclick = () => { why = +b.dataset.aw; app.querySelectorAll('[data-aw]').forEach(x => x.classList.toggle('on', x === b)); document.getElementById('apsend').disabled = false; });
+  function bindAppeal(q) {
+    const b = document.getElementById('aprepb'), f = document.getElementById('apform'); if (!b || !f) return;
+    const r0 = R; let why = null;
+    b.onclick = () => { f.hidden = !f.hidden; b.setAttribute('aria-expanded', String(!f.hidden)); if (!f.hidden) f.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+    f.querySelectorAll('[data-aw]').forEach(x => x.onclick = () => { why = +x.dataset.aw; f.querySelectorAll('[data-aw]').forEach(y => y.classList.toggle('on', y === x)); document.getElementById('apsend').disabled = false; });
     document.getElementById('apsend').onclick = () => {
-      if (!cur || why == null) return;
-      const note = document.getElementById('apnote').value.trim(), it = cur.it, unit = r0.unit ? r0.unit.id : (r0.sj ? r0.sj.id : r0.mode);
-      const body = ['**Question report** (from the result screen)', '', '- Item: `' + it.k + '`', '- Unit: `' + (it.unit || unit) + '` · Test: `' + r0.mode + '`', '- Shown: ' + appealLabel(cur), '- Reason: ' + UI.en[APPEAL_WHY[why]], note ? '- Note: ' + note : '', '- Date: ' + today()].filter(Boolean).join('\n');
+      if (why == null) return;
+      const note = document.getElementById('apnote').value.trim(), it = q.it, unit = r0.unit ? r0.unit.id : (r0.sj ? r0.sj.id : r0.mode);
+      const body = ['**Question report** (from the question screen)', '', '- Item: `' + it.k + '`', '- Unit: `' + (it.unit || unit) + '` · Test: `' + r0.mode + '`', '- Shown: ' + appealLabel(q), '- Reason: ' + UI.en[APPEAL_WHY[why]], note ? '- Note: ' + note : '', '- Date: ' + today()].filter(Boolean).join('\n');
       const url = APPEAL_URL + '?title=' + encodeURIComponent('[Question report] ' + (it.unit || unit) + ': ' + UI.en[APPEAL_WHY[why]]) + '&body=' + encodeURIComponent(body);
       window.open(url, '_blank', 'noopener');
       S.reports = (S.reports || []).concat({ d: today(), k: it.k, why }).slice(-200); save();
-      const b = app.querySelector('.apq.on'); if (b) { b.disabled = true; b.insertAdjacentHTML('beforeend', ` <small>· ${t('報告ずみ')}</small>`); b.classList.remove('on'); }
-      f.hidden = true; cur = null; why = null; document.getElementById('apnote').value = ''; app.querySelectorAll('[data-aw]').forEach(x => x.classList.remove('on')); document.getElementById('apsend').disabled = true;
+      f.hidden = true; b.disabled = true; b.textContent = t('報告ずみ'); b.setAttribute('aria-expanded', 'false');
     };
   }
   function finish() {
@@ -2463,17 +2466,17 @@
     const good = fin ? fin.ok : cbe ? cbe.ok : xfer ? xfer.ok : mode === 'unit' || mode === 'test' ? star >= 2 : acc >= PASS;
     try { if (up || (good && mode !== 'review' && mode !== 'place' && !iact)) setTimeout(sfx.pass, 250); } catch (e) { /* なし */ }   // 合格の音（最後の正解の音のあとに）
     const nextU = mode === 'unit' && star >= 2 ? nextUnit(p0) : null;
-    const uSj = mode === 'unit' && star >= 2 && isUni(p0) ? (sjInfo(p0).find(x => (x.sj.units || []).some(u => u.id === unit.id)) || {}).sj : null;
-    const nudgePrac = !!(uSj && uSj.goals && !pracOf(p0, uSj) && !unitsDone(p0, uSj) && passedUs(p0, uSj).length === Math.ceil(uSj.units.length / 2));
     const resLine = mode === 'place' ? ['joy', t('Welcome to Towana! I will study with you.')]
       : graduated ? ['joy', t('You finished a whole level. I am so proud!')]
       : perfect ? ['joy', t('Perfect! Every lamp is on.')]
       : mode === 'review' ? ['ok', t('Good review. Those words will stay longer now.')]
       : good ? ['ok', t('You did it. Nice work!')]
       : ['try', t('Almost there. Mistakes are how we learn. Once more?')];
+    // ミニテスト（授業・復習）の結果は、点数・合格・ランプ・次へのボタンだけ（2026-12-06 ひびき「ミニテストの結果画面をもっとシンプルに」）
+    const lean = mode === 'unit' || mode === 'review';
     app.innerHTML = `
-      <section class="result">${iact ? integNote(p0, iact) : ''}
-        ${isUni(p0) && !iact ? buddy(...resLine) : ''}
+      <section class="result ${lean ? 'lean' : ''}">${iact ? integNote(p0, iact) : ''}
+        ${isUni(p0) && !iact && !lean ? buddy(...resLine) : ''}
         ${closed ? termEndHtml(p0, closed) : ''}
         ${graduated ? `<p class="levelup">${t('🎓 {0} 修了！ もう「{1}」レベルです', esc(graduated.cefr), esc(nm(graduated, 'life')))}</p>` : ''}
         ${up && SHOW_LV ? `<p class="levelup">${t('レベルアップ！ Lv {0}「{1}」', lv, title(lv))}</p>` : ''}
@@ -2481,7 +2484,6 @@
         ${prac ? `<p class="pass ${prac.sc >= 80 ? 'ok' : ''}">${t('練習 {0} 点（成績には入りません）', prac.sc)}</p>
           <p class="can">${prac.sc >= 80 ? t('期末と同じ形で 80 を超えました。この調子です。') : t('弱い目標を復習すると、期末の準備が進みます。')}</p>
           <table class="prof goals"><tbody>${fsj.goals.map(([g], i) => { const [o, n] = prac.g[i]; return `<tr><td>${!n ? '–' : o === n ? '✓' : o / n >= 0.5 ? '△' : '✗'}</td><td>${esc(gTxt(g))}</td><td>${n ? o + ' / ' + n : t('まだ')}</td></tr>`; }).join('')}</tbody></table>` : ''}
-        ${mode === 'unit' && nudgePrac ? `<p class="can">📝 ${t('講の半分を終えました。成績に入らない練習テストで、期末と同じ形を試せます。')} <button class="linkb" id="toPrep">${t('練習テストと準備チェック（成績に入らない）')}</button></p>` : ''}
         ${fin ? `<p class="pass ${fin.ok ? 'ok' : ''}">${gradingOf(fsj).quiz ? t('期末 {0} 点 · 科目の成績 {1}（小テスト {2}% ＋ 期末 {3}%）', fin.sc, fin.pct, gradingOf(fsj).quiz, gradingOf(fsj).final) : t('期末 {0} 点 · 科目の成績 {1}', fin.sc, fin.pct)}</p>
           <p class="can">${fin.ok ? t('合格！ この科目の単位がとれました。') + (fin.cap ? ' ' + t('再試験なので成績は B- まで。') : '') : fin.left ? t('80 で合格。✗ の目標を復習してから、学期中にもう1回だけ受けられます（最高 B-）。') : t('今学期は F。後の学期にこの科目を取り直せます（2回まで）。')}</p>
           <table class="prof goals"><tbody>${fin.goals.map(([g, o, n]) => `<tr><td>${o === n ? '✓' : o / n >= 0.5 ? '△' : '✗'}</td><td>${esc(gTxt(g))}</td><td>${o} / ${n}</td></tr>`).join('')}</tbody></table>` : ''}
@@ -2501,7 +2503,7 @@
           ${skillTable(skills)}
           <p class="can">${xfer.ok ? t('次は3年の受講申請です。') : t('弱い分野の語を {0} 語、復習に入れました（補強）。{1} からまた受けられます。', xfer.bridge, shiftDay(today(), XFER_WAIT))}</p>` : ''}
         ${mode === 'test' ? `<p class="pass ${star >= 2 ? 'ok' : ''}">${star >= 2 ? t('合格！ この段階の単位をすべて認定') : t('80% で合格。もう一回！')}</p>` : ''}
-        ${mode === 'unit' ? `<p class="pass big ${star >= 2 ? 'ok' : ''}">${star >= 2 ? '✓ ' + t('合格') : t('あと少し')} · ${Math.round(R.ok / Math.max(1, R.qs.length) * 100)}%${star >= 2 ? '' : ` <small>${t('合格は 80%')}</small>`}</p>${star >= 2 && leftNew(p0.id, R.unit) ? `<p class="small">${t('この授業の新しい語があと {0} つ。次の授業で紹介します。', leftNew(p0.id, R.unit))}</p>` : ''}` : ''}
+        ${mode === 'unit' ? `<p class="pass big ${star >= 2 ? 'ok' : ''}">${star >= 2 ? '✓ ' + t('合格') : t('あと少し')} · ${Math.round(R.ok / Math.max(1, R.qs.length) * 100)}%${star >= 2 ? '' : ` <small>${t('合格は 80%')}</small>`}</p>${star >= 2 && leftNew(p0.id, R.unit) && !lean ? `<p class="small">${t('この授業の新しい語があと {0} つ。次の授業で紹介します。', leftNew(p0.id, R.unit))}</p>` : ''}` : ''}
         ${mode === 'place' ? '' : `<div class="lamps big">${R.marks.map((m, i) => `<span class="lamp ${m}">${lampMark(m, i)}</span>`).join('')}</div>`}
         <dl class="nums">
           ${SHOW_LV ? '' : '<!--'}<div><dt>XP</dt><dd>+${R.xp}${bonus ? ` <small>${t('＋宝箱 {0}', bonus)}</small>` : ''}</dd></div>
@@ -2509,19 +2511,18 @@
           <div><dt>${t('最長連鎖')}</dt><dd>${R.maxCombo}</dd></div>${SHOW_LV ? '' : '-->'}
         </dl>
         ${perfect && SHOW_LV ? `<p class="note">${t('全部ともった！ ボーナス +20 XP')}</p>` : ''}
-        ${uiLang() === 'ja' ? tipHtml() : ''}
-        ${R.miss.length ? (mode === 'unit' ? `<details class="missd"><summary>${t('復習に入れたもの')} · ${R.miss.length}</summary><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul></details>` : `<h3>${t('復習に入れたもの')}</h3><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul>`) : ''}
-        ${brkHtml}${hn ? `<p class="hnote"><span aria-hidden="true">${hn[0]}</span> ${hn[1]}</p>` : ''}
+        ${uiLang() === 'ja' && !lean ? tipHtml() : ''}
+        ${R.miss.length && !lean ? (mode === 'unit' ? `<details class="missd"><summary>${t('復習に入れたもの')} · ${R.miss.length}</summary><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul></details>` : `<h3>${t('復習に入れたもの')}</h3><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul>`) : ''}
+        ${brkHtml}
         ${mode === 'unit' ? `<div class="row one"><button class="go big" id="again">${star >= 2 ? (nextU ? '▶ ' + t('次の授業へ') : t('ホームへ')) : t('もう一回')}</button></div>
-        <p class="hlink"><button class="link" id="home">${t('ホームへ')}</button></p>
-        ${appealHtml()}` : `${appealHtml()}
+        ${star >= 2 && !nextU ? '' : `<p class="hlink"><button class="link" id="home">${t('ホームへ')}</button></p>`}` : `
         <div class="row">
           <button class="go ghost" id="home">${t('ホームへ')}</button>
           <button class="go" id="again">${mode === 'test' ? t('もう一回') : (reviewList().length ? t('つづけて復習') : t('ホームへ'))}</button>
         </div>`}
+        ${hn ? `<p class="hnote"><span aria-hidden="true">${hn[0]}</span> ${hn[1]}</p>` : ''}
       </section>`;
-    document.getElementById('home').onclick = home; bindRec(); bindAppeal(); bindBrk();
-    if (document.getElementById('toPrep')) document.getElementById('toPrep').onclick = () => prepScreen(uSj.id);
+    const hm = document.getElementById('home'); if (hm) hm.onclick = home; bindRec(); bindBrk();
     const lvl = R.level;
     if (mode === 'place' && isUni(p0) && placed.re) { const a = document.getElementById('again'); if (placed.year > placed.was) { a.textContent = t('受講申請へ'); a.onclick = regScreen; } else { a.textContent = t('ホームへ'); a.onclick = home; } }
     else if (mode === 'place' && isUni(p0) && S.apl && S.apl.dept === p0.id && !S.apl.ok) { const a = document.getElementById('again'); a.textContent = t('合格通知を開く'); a.onclick = () => applyScreen(p0.id, 'review'); }
@@ -3079,7 +3080,7 @@
       record(q.it, ok); if (ok) v.ok++; v.i++; save();
       box.querySelectorAll('[data-ti]').forEach(x => { x.disabled = true; if (q.opts[+x.dataset.ti] === q.answer) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
       const fb = document.getElementById('trvFb'); fb.className = 'tfb ' + (ok ? 'ok' : 'ng');
-      fb.innerHTML = `<p class="verdict">${ok ? t(pick(['正解！', 'いいね！', 'ともった！'])) : t('おしい。正しくは')}</p>
+      fb.innerHTML = `<p class="verdict">${ok ? t(pick(['正解！', 'いいね！'])) : t('おしい。正しくは')}</p>
         ${ok && q.it.kind === 'c' ? '' : `<p class="detail">${trvWhy(q)}</p>`}<button class="go" id="trvNx">${v.i < v.ks.length ? t('つぎへ') : t('おわり')}</button>`;
       const nx = document.getElementById('trvNx'); nx.focus({ preventScroll: true });
       nx.onclick = () => { box.outerHTML = trvHtml(p); bindTrv(p); };
@@ -4230,6 +4231,7 @@
   /* ---------- キーボード ---------- */
   document.addEventListener('keydown', e => {
     if (!R || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/^(TEXTAREA|INPUT)$/.test((e.target && e.target.tagName) || '')) return;   // 報告の欄に書いている時は、数字で答えない
     if (R.mode === 'rush') { if (e.key === 'ArrowLeft' || e.key === 'o') rushAnswer(true); if (e.key === 'ArrowRight' || e.key === 'x') rushAnswer(false); return; }
     if (R.done && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); next(); return; }
     const k = +e.key; if (!R.done && k >= 1 && k <= 4) { const b = app.querySelector(`.opt[data-i="${k - 1}"]`); if (b) b.click(); }
