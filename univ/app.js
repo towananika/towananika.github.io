@@ -3729,7 +3729,7 @@
       if (k === 'map' && ok) return mapPage(arg);
       if (k === 'register' && ok) return regScreen();
       if (k === 'transcript' && ok) return transcript();
-      if (k === 'mypage') return myPage();
+      if (k === 'mypage') return myPage(arg);
       if (k === 'aptitude' && p && isUni(p)) return S.apt ? aptProfile(home) : aptLab();
       if (k === 'entrance-report' && ok && regOf(p).place) return placeReport();
       if (k === 'syllabus' && ok && arg && infoOf(p, arg)) return syllabus(arg);
@@ -4555,78 +4555,111 @@
     if (m === 'install') { const ev = installEvt; installEvt = null; if (ev) ev.prompt(); return myPage('set'); }
   }
   app.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && !R && !b.disabled) { e.preventDefault(); goAct(b.dataset.go, b); } });
+  /* マイページ（2026-12-06 ひびき「マイページ改善が欲しい」→ 案A 学生ポータル型）：
+     上に学生証、その下に「学籍・学び・設定・アカウント」の4つのまとまり。1行押すと、その項目だけの画面（#mypage/<項目>）へ */
+  const MYSEC = { name: '名前', week: 'わたしの週', langs: '学びたい言語', nobi: 'わたしの伸ばしどころ', set: '言語と音', help: '休けいと学び方の工夫', acct: 'ログイン', more: 'もっとくわしく（任意）', data: 'あなたのデータ' };
   function myPage(open) {
-    clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('mypage');
-    const p = pack(), r = isUni(p) ? regOf(p) : {}, m = me(), langs = m.langs || [], o = m.opt || {};
-    const signedIn = !!(window.langSync && window.langSync.state.user);
+    clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
+    const p = pack(), uni = isUni(p || {}), r = uni ? regOf(p) : {}, m = me(), langs = m.langs || [], o = m.opt || {};
+    const signedIn = !!(window.langSync && window.langSync.state.user), ls = window.langSync && window.langSync.state;
+    const term = uni && !!r.term;
+    const sec = MYSEC[open] && !((open === 'week' || open === 'nobi') && !term) ? open : '';
+    setHash(sec ? 'mypage/' + sec : 'mypage');
     const sel = (id, list, v) => `<select id="${id}"><option value="">—</option>${list.map(([k, a, b]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${esc(uiLang() === 'ja' ? a : b)}</option>`).join('')}</select>`;
     const langList = LANGS.map(([id, , ja, en]) => [id, ja, en]);
-    app.innerHTML = `
+    const $ = id => document.getElementById(id);
+    if (!sec) {
+      const plan = term ? Object.assign({}, DEF_PLAN, r.plan || { days: [] }) : null;
+      const wk = plan ? (plan.days.length ? plan.days.slice().sort((x, y) => (x || 7) - (y || 7)).map(wdName).join('') + ' · ' + t('{0} 分', plan.min) : t('いつでも')) : '';
+      const l1 = LANGS.find(x => x[0] === (langs[0] || 'en'));
+      const row = (attr, lab, val) => `<button class="myrow" ${attr}><span>${lab}</span>${val ? `<i>${val}</i>` : ''}<span class="gr" aria-hidden="true">›</span></button>`;
+      const my = k => `data-my="${k}"`;
+      const grp = (h, rows) => rows.filter(Boolean).length ? `<p class="mygh">${h}</p><div class="mylst">${rows.filter(Boolean).join('')}</div>` : '';
+      app.innerHTML = `
       <section class="home acctp mypage">
-        <div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">${t('マイページ')}</b></div>
-        <div class="campus idc">${LOGO}<div class="cinfo"><p class="uni">${t('とわな大学')}</p>
-          <p class="term"><b>${esc(myName() || t('学生'))}</b>${r.student ? ` <span class="sid">${esc(r.student.id)}</span>` : ''}</p>
-          <label class="fld"><span>${t('名前（この端末だけ）')}</span><input id="myName" maxlength="30" value="${esc(myName())}"></label></div></div>
-        ${isUni(p || {}) ? `<div class="golinks">
-          <button class="golink" data-go="id"><span aria-hidden="true">🪪</span><span>${t(r.pledge ? '学生証と署名の記録' : '入学の署名をする')}</span><span class="gr" aria-hidden="true">›</span></button>
-          ${(window.DEPT_INTRO || {})[p.id] ? `<button class="golink" data-go="dept"><span aria-hidden="true">🏫</span><span>${t('学科紹介・教育課程')}</span><span class="gr" aria-hidden="true">›</span></button>` : ''}
-          <button class="golink" data-go="univ"><span aria-hidden="true">🏛️</span><span>${t('大学のページ（学科の一覧・出願）')}</span><span class="gr" aria-hidden="true">›</span></button>
-        </div>${aboutBox(p)}${regOf(p).term ? nobiHtml(p) : ''}` : ''}
-        <h2 class="group">${t('学びたい言語')}</h2>
-        <div class="langsel">${[0, 1, 2].map(i => `<label class="fld"><span>${t(['第1', '第2', '第3'][i])}</span>${sel('lang' + i, langList, langs[i] || (i === 0 ? 'en' : ''))}</label>`).join('')}</div>
-        ${isUni(pack() || {}) && !pack().noPlace ? `<button class="aptrow" id="toLab"><span>🧪</span><span><b>${t('Your language gift')}</b><span class="small">${S.apt ? esc([S.apt.style === 'ear' ? t('Listen first') : t('See first'), S.apt.goal === 'speak' ? t('Path: Speak') : t('Path: Read & listen')].join(' · ')) : t('Aptitude Lab · 8 min, optional')}</span></span><span aria-hidden="true">›</span></button>` : ''}
-        ${isUni(pack() || {}) && regOf(pack()).term ? weekBox(pack(), open === 'week') : ''}
-        ${window.LA_JA && PACKS.la ? `<div class="clangb"><p><b>${t('Language')}</b></p>
+        <div class="campus idc myid">${LOGO}<div class="cinfo"><p class="uni">${esc(uName())}</p>
+          <p class="term"><b>${esc(myName() || t('学生'))}</b></p>
+          ${uni ? `<p class="small">${r.student ? `<span class="sid">${esc(r.student.id)}</span> · ` : ''}${esc(termName(p))}</p>` : ''}</div></div>
+        ${grp(t('学籍'), [
+          row(my('name'), t('名前'), esc(myName() || t('まだ'))),
+          uni && row('data-go="id"', t('学生証と署名'), r.pledge ? '' : t('署名がまだ')),
+          uni && r.place && row('data-go="ptest"', t('入学テストの結果'), ''),
+          uni && (window.DEPT_INTRO || {})[p.id] && row('data-go="dept"', t('学科紹介・教育課程'), '')])}
+        ${grp(t('学び'), [
+          term && row(my('week'), t('わたしの週'), esc(wk)),
+          row(my('langs'), t('学びたい言語'), l1 ? esc(uiLang() === 'ja' ? l1[2] : l1[3]) : ''),
+          uni && !p.noPlace && row('id="toLab"', t('自分に合う学び方'), S.apt ? '' : t('8分・任意')),
+          term && row(my('nobi'), t('わたしの伸ばしどころ'), '')])}
+        ${grp(t('設定'), [
+          row(my('set'), t('言語と音'), esc((ULANGS.find(x => x[0] === ulang()) || ['', ''])[1]) + (quiet() ? ' · ' + t('音なし') : '')),
+          row(my('help'), t('休けいと学び方の工夫'), '')])}
+        ${grp(t('アカウント'), [
+          row(my('acct'), t('ログイン'), signedIn ? esc(ls.user.name || t('ログイン中')) : t('していません')),
+          row(my('more'), t('もっとくわしく（任意）'), ''),
+          row(my('data'), t('あなたのデータ'), '')])}
+        ${giveHtml()}
+        ${polLinks()}
+      </section>`;
+      app.querySelectorAll('[data-my]').forEach(b => b.onclick = () => myPage(b.dataset.my));
+      if ($('toLab')) $('toLab').onclick = () => S.apt ? aptProfile(myPage) : aptLab('mypage');
+      window.scrollTo(0, 0);
+      return;
+    }
+    const body = {
+      name: () => `<label class="fld"><span>${t('名前（この端末だけ）')}</span><input id="myName" maxlength="30" value="${esc(myName())}"></label>
+        <p class="small">${t('学生証と書類に出ます。名前はこの端末にだけ置き、クラウドには送りません。')}</p>`,
+      week: () => weekBox(p, true),
+      langs: () => `<div class="langsel">${[0, 1, 2].map(i => `<label class="fld"><span>${t(['第1', '第2', '第3'][i])}</span>${sel('lang' + i, langList, langs[i] || (i === 0 ? 'en' : ''))}</label>`).join('')}</div>
+        <p class="small">${t('学びたい順に3つまで。次に開く学科を決める参考にします。')}</p>`,
+      nobi: () => nobiHtml(p).replace(/<h2 class="group">[^<]*<\/h2>/, ''),   // 見出しは上の行と同じなので外す
+      set: () => `<label class="fld mylang"><span>${t('大学の言語')} · Language</span>${uLangSel('mylsel')}</label>
+        ${window.LA_JA && PACKS.la ? `<div class="clangb"><p><b>${t('教養の授業の言語')}</b></p>
           <div class="chipsrow"><button class="fchip ${S.clang === 'ja' ? '' : 'on'}" data-clang="en">English</button><button class="fchip ${S.clang === 'ja' ? 'on' : ''}" data-clang="ja" lang="ja">日本語</button></div>
-          <p class="small">${t('Used for Liberal Arts classes. Language classes stay in the language you study.')}</p></div>` : ''}
-        <h2 class="group" id="setH">${t('設定')}</h2>
-        <label class="fld mylang"><span>${t('大学の言語')} · Language</span>${uLangSel('mylsel')}</label>
+          <p class="small">${t('言語の学科の授業は、学ぶ言語のままです。')}</p></div>` : ''}
         <div class="chipsrow setrow">
           <button class="fchip ${quiet() ? 'on' : ''}" data-go="quiet" aria-pressed="${quiet() ? 'true' : 'false'}">🔇 ${t('今日は音なし')}</button>
           <button class="fchip ${S.slow ? 'on' : ''}" data-go="slow" aria-pressed="${S.slow ? 'true' : 'false'}">🐢 ${t('ゆっくり読む')}</button>
           ${installEvt ? `<button class="fchip" data-go="install">📲 ${t('ホーム画面に追加')}</button>` : ''}
         </div>
-        ${hasSynth && !canSpeakNow() ? `<p class="small">🔈 ${t('この端末には{0}の読み上げ音声が入っていないので、聞く問題はお休みしています。端末の設定（テキスト読み上げ）で音声を足すと出るようになります。', t(((pack() || {}).tts || '').startsWith('zh') ? '中国語' : '英語'))}</p>` : ''}
-        ${brkBox()}
-        ${helpBox()}
-        ${acctHtml()}
-        <details class="more"><summary>${t('もっとくわしく（任意）')}</summary>
-          <p class="small">${t('入れなくても学習は何も変わりません。ログインしている時だけ記録といっしょに保存し、名前なしの数として、新しい学科や教材を決めるのに使います。')}</p>
+        ${hasSynth && !canSpeakNow() ? `<p class="small">🔈 ${t('この端末には{0}の読み上げ音声が入っていないので、聞く問題はお休みしています。端末の設定（テキスト読み上げ）で音声を足すと出るようになります。', t(((pack() || {}).tts || '').startsWith('zh') ? '中国語' : '英語'))}</p>` : ''}`,
+      help: () => brkBox() + helpBox(),
+      acct: () => acctHtml(),
+      more: () => `<p class="small">${t('入れなくても学習は何も変わりません。ログインしている時だけ記録といっしょに保存し、名前なしの数として、新しい学科や教材を決めるのに使います。')}</p>
           <div class="optgrid">${OPT.map(([k, lab, list]) => `<label class="fld"><span>${esc(L2(lab))}</span>${sel('o_' + k, list === 'LANGS' ? langList : list, o[k])}</label>`).join('')}
             <label class="fld"><span>${t('いつまでに')}</span><input type="month" id="o_goal" value="${esc(o.goal || '')}"></label></div>
           ${MULTI.map(([k, lab, list]) => `<p class="small"><b>${esc(L2(lab))}</b></p><div class="chipsrow">${list.map(x => `<button class="fchip ${(o[k] || []).includes(x[0]) ? 'on' : ''}" data-mk="${k}" data-mv="${x[0]}">${esc(L3(x))}</button>`).join('')}</div>`).join('')}
-          <p><button class="back" id="delOpt">${t('くわしい情報を消す')}</button></p>
-        </details>
-        <details class="more mydata"><summary>${t('あなたのデータ')}</summary>
-          <p class="small">${t('記録はこの端末にあります。ログインしている時は、クラウドにも写しがあります。')}</p>
+          <p><button class="back" id="delOpt">${t('くわしい情報を消す')}</button></p>`,
+      data: () => `<p class="small">${t('記録はこの端末にあります。ログインしている時は、クラウドにも写しがあります。')}</p>
           <p class="small"><b>${t('別の端末へ移す')}</b> · ${t('ログインしなくても、記録をファイルに書き出して、別の端末で読み込めます。ファイルはあなたの手元にだけあります。')}</p>
           <p class="mvrow"><button class="back" id="expRec">⬇ ${t('記録を書き出す')}</button><label class="back" for="impFile">⬆ ${t('記録を読み込む')}</label><input type="file" id="impFile" accept=".json,application/json" hidden></p>
           <p class="small" id="impMsg" aria-live="polite"></p>
           <p><button class="back danger" id="impGo" hidden></button></p>
           <p><button class="back danger" id="delRec">${t('記録を消す')}</button></p>
           ${signedIn ? `<p><button class="back danger" id="delAcct">${t('ログインのアカウントを消す')}</button></p>` : `<p class="small">${t('クラウドの写しも消すには、先にログインしてください。')}</p>`}
-          <p class="small" id="delMsg" aria-live="polite"></p>
-        </details>
-        ${giveHtml()}
-        ${polLinks()}
+          <p class="small" id="delMsg" aria-live="polite"></p>`
+    };
+    app.innerHTML = `
+      <section class="home acctp mypage mysub">
+        <div class="where"><button class="back" id="back">← <span class="ql">${t('マイページ')}</span></button><b class="tt">${t(MYSEC[sec])}</b></div>
+        <div class="mybody">${body[sec]()}</div>
       </section>`;
-    const $ = id => document.getElementById(id);
-    $('back').onclick = home;
-    if (isUni(p || {})) growBind(p);
-    if ($('toLab')) $('toLab').onclick = () => S.apt ? aptProfile(myPage) : aptLab('mypage');
-    bindWeek(pack());
-    bindBrkBox(); bindHelpBox();
-    app.querySelectorAll('[data-clang]').forEach(b => b.onclick = () => { S.clang = b.dataset.clang === 'ja' ? 'ja' : 'en'; save(); app.querySelectorAll('[data-clang]').forEach(x => x.classList.toggle('on', x === b)); });
-    if (open === 'week' && $('weekBox')) $('weekBox').scrollIntoView();
-    if (open === 'set' && $('setH')) $('setH').scrollIntoView();
-    $('myName').onchange = e => { setName(e.target.value.trim()); };
-    [0, 1, 2].forEach(i => { $('lang' + i).onchange = () => { m.langs = [0, 1, 2].map(k => $('lang' + k).value).filter(Boolean); save(); }; });
-    const setO = (k, v) => { m.opt = m.opt || {}; if (v === '' || (Array.isArray(v) && !v.length)) delete m.opt[k]; else m.opt[k] = v; save(); };
-    OPT.forEach(([k]) => { $('o_' + k).onchange = e => setO(k, e.target.value); });
-    $('o_goal').onchange = e => setO('goal', e.target.value);
-    app.querySelectorAll('[data-mk]').forEach(b => b.onclick = () => { const k = b.dataset.mk, v = b.dataset.mv, cur = (m.opt && m.opt[k]) || []; setO(k, cur.includes(v) ? cur.filter(x => x !== v) : cur.concat(v)); b.classList.toggle('on'); });
-    $('delOpt').onclick = () => { delete m.opt; save(); myPage(); app.querySelector('details.more').open = true; };
-    bindData(); bindAcct(); window.scrollTo(0, 0);
+    $('back').onclick = () => myPage();
+    if (sec === 'name') $('myName').onchange = e => { setName(e.target.value.trim()); };
+    if (sec === 'week') bindWeek(p);
+    if (sec === 'nobi') growBind(p);
+    if (sec === 'help') { bindBrkBox(); bindHelpBox(); }
+    if (sec === 'set') app.querySelectorAll('[data-clang]').forEach(b => b.onclick = () => { S.clang = b.dataset.clang === 'ja' ? 'ja' : 'en'; save(); app.querySelectorAll('[data-clang]').forEach(x => x.classList.toggle('on', x === b)); });
+    if (sec === 'langs') [0, 1, 2].forEach(i => { $('lang' + i).onchange = () => { m.langs = [0, 1, 2].map(k => $('lang' + k).value).filter(Boolean); save(); }; });
+    if (sec === 'more') {
+      const setO = (k, v) => { m.opt = m.opt || {}; if (v === '' || (Array.isArray(v) && !v.length)) delete m.opt[k]; else m.opt[k] = v; save(); };
+      OPT.forEach(([k]) => { $('o_' + k).onchange = e => setO(k, e.target.value); });
+      $('o_goal').onchange = e => setO('goal', e.target.value);
+      app.querySelectorAll('[data-mk]').forEach(b => b.onclick = () => { const k = b.dataset.mk, v = b.dataset.mv, cur = (m.opt && m.opt[k]) || []; setO(k, cur.includes(v) ? cur.filter(x => x !== v) : cur.concat(v)); b.classList.toggle('on'); });
+      $('delOpt').onclick = () => { delete m.opt; save(); myPage('more'); };
+    }
+    if (sec === 'data') bindData();
+    if (sec === 'acct') bindAcct();
+    window.scrollTo(0, 0);
   }
 
 
@@ -4697,7 +4730,7 @@
     if (k === 'sound') { S.sound = !S.sound; save(); if (S.sound) sfx.good(1); um.innerHTML = umHtml(); const x = um.querySelector('[data-um="sound"]'); if (x) x.focus(); return; }   // 押したらその場で切りかえ（閉じない）
     if (k === 'ja' || k === 'en') { if ((S.clang === 'ja') !== (k === 'ja')) { S.clang = k; save(); umClose(); route(); } return; }
     umClose();
-    if (k === 'login') { if (PACKS.en && !(pack() && isUni(pack()))) S.lang = 'en'; myPage(); const a = app.querySelector('.acct'); if (a) a.scrollIntoView({ block: 'center' }); }
+    if (k === 'login') { if (PACKS.en && !(pack() && isUni(pack()))) S.lang = 'en'; myPage('acct'); }
     else if (k === 'mypage') myPage();
     else if (k === 'settings') myPage('set');
     else if (k === 'home') home();
