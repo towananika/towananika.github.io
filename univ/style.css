@@ -326,7 +326,9 @@ body.focus .top { display: none; }
 body.focus main { padding-top: 12px; padding-bottom: 16px; }
 .play { min-height: calc(100dvh - 28px); display: flex; flex-direction: column; }
 .play .qcard { flex: 1; display: flex; flex-direction: column; }
-.answer { margin-top: auto; padding-top: 12px; }
+.answer { padding-top: 14px; }
+/* 2026-12-06：問いと選択肢のあいだに大きな空白が出ていた。問いのすぐ下に選択肢、カードは中身の高さだけ */
+.play:not(.fit) .qcard { flex: 0 0 auto; }
 .answer .opts, .answer .built { margin-top: 0; }
 .result .row { position: sticky; bottom: 0; padding: 12px 0 calc(8px + env(safe-area-inset-bottom)); background: var(--card); }
 .tip { text-align: left; margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--sea-soft); font-size: 14px; }
@@ -1660,3 +1662,17 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .drow3 summary .cr { flex: none; font-size: 12px; color: var(--muted); }
 .drow3 details p { margin: 4px 0; font-size: 14px; line-height: 1.6; }
 .drow3 details .dhook { color: var(--muted); }
+
+/* ミニテストの見なおし（2026-12-06） */
+.sheet > .go { display: block; }   /* PC で「つぎへ」が左にずれていた（ボタンは inline-block なので margin auto が効かない） */
+.aprep { margin-top: 10px; text-align: right; }
+.aprepb { font-size: 13px; color: var(--muted); font-weight: 500; text-decoration: none; min-height: 36px; padding: 0 4px; }
+.aprepb:disabled { opacity: .7; }
+.aprep .apform { text-align: left; margin-top: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.aprep .apform .chipsrow { margin-bottom: 8px; }
+.result.lean { text-align: center; }
+.result.lean h2 { margin-top: 8px; }
+.result.lean .pass.big { margin: 14px 0 10px; }
+.result.lean .lamps.big { margin: 6px 0 22px; }
+.result.lean .hnote { margin-top: 16px; }
+.aprep .apform[hidden] { display: none; }

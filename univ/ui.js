@@ -620,3 +620,5 @@ Object.assign(window.LANG_UI.en, {
 });
 // 1科目1行（2026-12-06）
 Object.assign(window.LANG_UI.en, { '{0} 科目': '{0} courses', '期末': 'Final', 'まだ試していない': 'Not tried yet', '試すだけで大丈夫。いつでも外せて、点は消えません。': 'Just try. Remove any time; your scores stay.' });
+// ミニテストの見なおし（2026-12-06）
+Object.assign(window.LANG_UI.en, { '2回目で正解（½）': 'Right on try 2 (½)', '{0} 問連続！': '{0} in a row!', '問題がおかしい？': 'Problem with this question?' });
