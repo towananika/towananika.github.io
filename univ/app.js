@@ -1119,6 +1119,19 @@
       Object.values(PACKS).forEach(pk => { delete pk._sj; });
     });
   }
+  /* まだ出ていない版（sj.ed が今月より先。例：12月に入れた2027年1月版）は、科目を申請していない人にも見せない（2026-12-06）。
+     起動の時に、その月に出ている版（TW_ED の古い版）に入れかえる。申請した人は、このあと edApply が申請した月の版にそろえる。 */
+  function edHideFuture() {
+    const month = today().slice(0, 7);
+    Object.values(PACKS).forEach(pk => (pk.levels || []).forEach(l => (l.subjects || []).forEach(sj => {
+      if (!sj || !sj.units || sj._ed || edOf(sj) <= month) return;
+      const e = edFor(sj, month), old = ((window.TW_ED || {})[sj.id] || {})[e]; if (!old || !old.units) return;
+      sj.units = old.units; sj._ed = e;
+      if (old.ja) Object.assign(window.LA_JA = window.LA_JA || {}, old.ja);
+      if (old.fmt) Object.assign(window.LA_FMT = window.LA_FMT || {}, old.fmt);
+      delete pk._sj;
+    })));
+  }
   const edName = e => { const [y, m] = String(e).split('-').map(Number); return uiLang() === 'ja' ? `${y}年${m}月版` : `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${y} edition`; };
   const edTook = (p, id) => ((regOf(p) || {}).eds || {})[id];
   function edSync(p) {
@@ -5811,6 +5824,7 @@
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
   if ('serviceWorker' in navigator && !navigator.webdriver) window.addEventListener('load', () => navigator.serviceWorker.register(BASE + 'sw.js').catch(() => {}));
   // 途中で閉じた課・テストを先に片づけてから、URL のページへ（入学していない時などは海図へ）
+  edHideFuture();   // まだ出ていない版は見せない
   Object.keys(S.reg || {}).forEach(id => { if (PACKS[id]) edApply(PACKS[id]); });   // 申請した月の版で学ぶ
   c1ToB2();
   unifyDepts();
