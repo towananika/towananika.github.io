@@ -2755,7 +2755,7 @@
     return groups(p)[0].list[0];
   }
   const credits = (p, l) => l.subjects.reduce((a, sj) => [a[0] + ((isUni(p) ? ['T', 'C'].includes(sjState(p, sj)) : subjectDone(p, sj)) ? sj.credits : 0), a[1] + sj.credits], [0, 0]);
-  const LOGO = `<img class="logo" src="logo.svg" alt="" width="40" height="40">`;
+  const LOGO = `<img class="logo" src="logo.svg" alt="" width="40" height="40">`, SEAL = `<img class="logo seal" src="seal.svg" alt="" width="40" height="40">`;   // 正式な書類（合格通知など）は円の印
   // 学位の進み（分野ごと）
   function degreeHtml(p, d, e, r) {
     const got = r.deg && r.deg[d.id], any = d.total - d.req - d.maj - d.gen - (d.min || 0);
@@ -3475,7 +3475,7 @@
     const steps = [L('出願書', 'Application'), L('入学テスト', 'Entrance test'), L('合格通知', 'Letter')];
     const bar = k => `<ol class="aplsteps" aria-label="${L('出願の流れ', 'Application steps')}">${steps.map((s, i) => `<li class="${i < k ? 'done' : i === k ? 'now' : ''}"${i === k ? ' aria-current="step"' : ''}><i>${i < k ? '✓' : i + 1}</i><span>${s}</span></li>`).join('')}</ol>`;
     const shell = (k, body) => { app.innerHTML = `<section class="admit letter admletter apply"${ja ? ' lang="ja"' : ''}><div class="paper">
-        <div class="lhead">${LOGO}<div><p class="uni">TOWANA ACADEMY</p><p class="small">${L('入学課 · 出願', 'Office of Admissions · Apply')}</p></div></div>
+        <div class="lhead">${SEAL}<div><p class="uni">TOWANA ACADEMY</p><p class="small">${L('入学課 · 出願', 'Office of Admissions · Apply')}</p></div></div>
         ${bar(k)}${body}</div></section>`; window.scrollTo(0, 0); };
     if (!step || step === 'form') {
       let dep = id && PACKS[id] ? id : (A.dept && PACKS[A.dept] ? A.dept : '');
@@ -3532,7 +3532,7 @@
     app.innerHTML = `
       <section class="admit letter admletter">
         <div class="paper">
-          <div class="lhead">${LOGO}<div><p class="uni">TOWANA ACADEMY</p><p class="small">${t('入学課')}</p></div></div>
+          <div class="lhead">${SEAL}<div><p class="uni">TOWANA ACADEMY</p><p class="small">${t('入学課')}</p></div></div>
           <h1>${t('入学許可書')}</h1>
           <p>${t('おめでとうございます。')}</p>
           <p class="lead">${t('あなたを{0}の{1}年生として、入学を許可します。', esc(nm(p, 'dept')), yr)}</p>
@@ -3578,7 +3578,7 @@
     app.innerHTML = `
       <section class="admit letter signing">
         <div class="paper">
-          <div class="lhead">${LOGO}<div><p class="uni">TOWANA ACADEMY</p><p class="small">${esc(nm(p, 'dept'))}</p></div></div>
+          <div class="lhead">${SEAL}<div><p class="uni">TOWANA ACADEMY</p><p class="small">${esc(nm(p, 'dept'))}</p></div></div>
           <h1>${t('入学の署名')}</h1>
           ${after ? `<p class="inote soft">${t('2回目からの授業と期末試験は、入学の署名をしてから受けられます。約2分です。')}</p>` : ''}
           <p class="lead">${t('{0}年生として、学生名簿に署名します。署名の前に、次の3つをしてください。', yr)}</p>
@@ -4109,6 +4109,7 @@
      中身は日本語だけ（view = 'chart'）。お知らせは NEWS に足す（新しいものを上に） */
   const USITE = { about: ['🏛️', '大学案内', '理念・使命と価値・学年暦'], academics: ['📚', '学部と学科', '5つの学部と学科・科目カタログ'], admissions: ['🎓', '入学', '出願の流れ・始められる日'], life: ['🌱', '学生生活', '在学生の入口・学びの道具'], news: ['📰', 'お知らせ', '新しいこと'] };
   const NEWS = [
+    ['2026-12-06', '新しい校章ができました', 'ふだんは盾の校章、合格通知などの正式な書類には円の印を使います。空と水平線と昇る太陽は、モットーの「光（Lux）」です。'],
     ['2026-12-06', '大学の使命と4つの価値を決めました', '「やさしく、ともに学び、まちがえても戻ってこられる場所で、一人ひとりを良い方向へ導く。」価値は、やさしさ・協力・立ち戻る勇気・よりよくする、の4つです。'],
     ['2026-12-06', '大学の色とページのデザインを新しくしました', '大学の色は、本物の海と空の色からとった「外洋の海」と「晴れた空」。ページは、目にやさしい白と文字だけのシンプルな形にしました。'],
     ['2026-12-06', '学科の下に「専攻」ができました', '大学 → 学部 → 学科 → 専攻。科目選択で専攻ごとに科目をしぼれます。専攻は決めなくても、どの科目もとれます。'],
@@ -4193,8 +4194,8 @@
           <div><b>誠実さ</b><p>自分の力で学びます。<a href="integrity/">学業上の誠実さの規定</a>があります。</p></div>
         </div>
         <h2 class="group">校章と色</h2>
-        <div class="ucrest">${LOGO}<ul class="ucolors"><li><i style="background:#d9573b"></i>赤 · 太陽</li><li><i style="background:#3f9a5b"></i>緑 · 葉</li><li><i style="background:#3d7fc4"></i>青 · 水</li></ul></div>
-        <p class="small">人も自然の一部です。太陽・葉・水が、学ぶ人を育てます。</p>
+        <div class="ucrest">${LOGO}${SEAL}<ul class="ucolors"><li><i style="background:#215187"></i>外洋の海 · 大学の色</li><li><i style="background:#8EB4FF"></i>晴れた空 · 大学の色</li><li><i style="background:#D9573B"></i>太陽 · 光（Lux）</li></ul></div>
+        <p class="small">ふだんは盾の校章、合格通知などの正式な書類には円の印を使います。色は本物の海と空からとりました（海の色の国際的な物さし Forel-Ule の FU2 と、晴れた日の空）。昇る太陽は、モットーの「光（Lux）」です。</p>
         <h2 class="group" id="cal">学年暦</h2>
         <table class="tr ucal"><tr><th>学期</th><th>期間</th></tr>${yr.map(q => `<tr${q.s <= today() && today() <= q.e ? ' class="now"' : ''}><td>${esc(q.n)}学期</td><td>${esc(dShort(q.s))} 〜 ${esc(dShort(q.e))}</td></tr>`).join('')}</table>
         <p class="small">年4回（クォーター制）。学期のあいだは休みです。申請した日の学期から、次の学期の終わりまでが1つの学期になります。</p>`;
