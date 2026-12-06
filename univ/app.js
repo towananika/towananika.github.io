@@ -75,7 +75,9 @@
   const langDept = pk => !(pk && pk.content);
   const uiLang = () => { if (view === 'chart') return 'ja'; const pk = (window.LANG_PACKS || {})[S.lang]; if (pk && !langDept(pk) && S.clang === 'ja') return 'ja'; return (pk && pk.ui) || 'ja'; };
   function t(s, ...a) { const d = UI[uiLang()]; let r = (d && d[s]) || s; a.forEach((v, i) => { r = r.split('{' + i + '}').join(v); }); return r; }
-  const nm = (x, f = 'title') => (uiLang() !== 'ja' && x[f + 'T']) || x[f];
+  /* 科目の名前も版ごと（2026-12-06 ひびき「直すのは次の版」）：data/ed/ の TW_ED[科目][版] に title / titleT / desc / descT があれば、その学生の版（受け始めた版、なければ今月の版）の名前を出す */
+  const edNm = x => { const E = x && x.id && x.units && (window.TW_ED || {})[x.id]; if (!E) return null; let e = ''; try { e = edTook(pack(), x.id); } catch (_) { e = ''; } if (!e) { try { e = edFor(x, today().slice(0, 7)); } catch (_) { e = ''; } } return E[e] || null; };
+  const nm = (x, f = 'title') => { const v = edNm(x) || {}; return (uiLang() !== 'ja' && (v[f + 'T'] || x[f + 'T'])) || v[f] || x[f]; };
   const pname = p => (uiLang() !== 'ja' && p.self) || p.name;
   // 学校について：標語・ビジョン・ミッション（名門大学の「短い標語＋1文のミッション」の形。2026-12-02）
   const aboutBox = p => p.about ? `<details class="rules about"><summary>${t('学校について')}</summary>
@@ -1436,7 +1438,7 @@
   // 番号で決める学科は科目番号の一覧、英語学科は科目名で（教養の科目などは専攻なし）
   const AREA = f => [['life', '社会と暮らし', [101, 105, 130, 135].map(n => f + ' ' + n)], ['pol', '政治と論争', [215, 250, 340].map(n => f + ' ' + n)]];
   const MAJ = { ECO: [['theory', '経済理論', ['ECO 101', 'ECO 310']], ['fin', '金融', ['ECO 130', 'ECO 210']], ['beh', '行動・デジタル経済', ['ECO 120', 'ECO 220']]], KOR: AREA('KOR'), JPN: AREA('JPN'), CHN: AREA('CHN'),
-    ENG: [['biz', 'ビジネス・金融の英語', /ビジネス|金融|経済|交渉|Numbers/], ['ling', '英語学（音・語・文法）', /音声学|形態論|語根|つづり|文法|ゲルマン|ラテン|まちがえやすい音/], ['rw', '読む・書く', /Reading|Writing|講読|要約|Paper|長文|読む|原書|ニュアンス|翻訳/], ['sp', '話す・聞く', /語彙|物語|会話|Speaking|リスニング|議論|ディスカッション|プレゼン|生活|医療|聞き取る|通訳/]] };
+    ENG: [['biz', 'ビジネス・金融の英語', /ビジネス|金融|経済|交渉|Numbers/], ['ling', '英語学（音・語・文法）', /英語語彙|音声学|形態論|語根|つづり|文法|ゲルマン|ラテン|まちがえやすい音/], ['rw', '読む・書く', /Reading|Writing|講読|要約|Paper|長文|読む|原書|ニュアンス|翻訳/], ['sp', '話す・聞く', /語彙|物語|会話|Speaking|リスニング|議論|ディスカッション|プレゼン|生活|医療|聞き取る|通訳/]] };
   const majorOf = x => { const f = String(x.code).split(' ')[0], ms = MAJ[f]; if (!ms) return ''; const c = String(x.code).replace(/H$/, ''); const m = ms.find(([, , r]) => Array.isArray(r) ? r.includes(c) : r.test(x.sj.title || '')); return m ? m[0] : ''; };
   const keiOf = f => (KEI.find(k => k[2].includes(f)) || KEI[KEI.length - 1])[0];
   const FLD = { ECO: ['💰', '経済学'], PSY: ['🧠', '心理学'], HUM: ['🧍', '人間学'], SCI: ['🔬', '自然科学'], HIS: ['🏺', '歴史'], LA: ['🧭', '教養の基礎'], LIN: ['🗣️', '言語学'], STA: ['📊', '統計'], LIT: ['📚', '文学'], PHI: ['🤔', '哲学'], AI: ['🤖', 'AI'], BIO: ['🧬', '生物学'], SOC: ['👥', '社会学'], ANT: ['🌏', '人類学'], KOR: ['🇰🇷', '韓国学'], JPN: ['🇯🇵', '日本学'], CHN: ['🏮', '中国語圏'], GEN: ['🎨', '教養'], ENG: ['🔤', '英語'] };
@@ -2086,7 +2088,7 @@
         <div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">${t('シラバス')}</b></div>
         <p class="small"><span class="code">${esc(x.code)}</span> · ${t('{0} 単位', sj.credits)} · ${t(CATS[sj.cat])} · ${t('{0}年の科目', yearOf(x.l))}${langDept(pack()) || sj.xl ? ' · ' + t('英語のレベル') + ' ' + esc(x.lv) : ''}${sj.tlv ? ' · ' + t('目標 {0}', esc(sj.tlv)) : ''}</p>
         <h1 class="syt">${esc(nm(sj))}</h1>
-        <p class="small edl">${esc(edName(edOf(sj)))}${took && took !== edOf(sj) ? ' · ' + t('あなたが受け始めた版：{0}', esc(edName(took))) : ''}</p>
+        <p class="small edl">${esc(edName(edFor(sj, today().slice(0, 7))))}${took && took !== edFor(sj, today().slice(0, 7)) ? ' · ' + t('あなたが受け始めた版：{0}', esc(edName(took))) : ''}</p>
         ${nm(sj, 'desc') ? `<p class="sydesc">${esc(nm(sj, 'desc'))}</p>` : ''}
         <h2 class="group">${t('この科目でできるようになること')}</h2>
         <ul class="syl-l">${(sj.goals || us.map(u => [nm(u)])).map(([gl]) => `<li>${esc(gTxt(gl))}</li>`).join('')}</ul>
@@ -4095,7 +4097,7 @@
     const d = PACKS[id], I = (window.DEPT_INTRO || {})[id] || {}, ja = !langDept(d) && (S.clang || 'ja') === 'ja' && !!I.ja, L = (a, b) => ja ? a : b;
     const X = (ja ? I.ja : I.en) || I.en || I.ja || {}, how = (window.DEPT_HOW || {})[ja ? 'ja' : 'en'] || [];
     const lvs = d.levels || [], yrs = [0, 1, 2, 3].map(y => lvs.slice(y * 2, y * 2 + 2));
-    const sName = sj => ja ? sj.title : (sj.titleT || sj.title);
+    const sName = sj => { const v = edNm(sj) || {}; return ja ? (v.title || sj.title) : (v.titleT || sj.titleT || v.title || sj.title); };
     const lvName = l => ja ? l.title : (l.titleT || l.title);
     const cmap = new Map(sjInfo(d).map(x => [x.sj.id, x.code])), code = (l, sj) => cmap.get(sj.id) || sj.code || '';
     const crs = l => `<ul class="dcl">${l.subjects.filter(sj => !sj.xl).map(sj => `<li class="${notReady(sj) ? 'soon' : ''}"><span class="code">${esc(code(l, sj))}</span> ${esc(sName(sj))}${notReady(sj) ? ` <small>${L('準備中', 'coming soon')}</small>` : ''}${sj.tp ? `<small class="dtp">${esc(ja ? sj.tp[0] : sj.tp[1])}</small>` : ''}</li>`).join('')}</ul>`;

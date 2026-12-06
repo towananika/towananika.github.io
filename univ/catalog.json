@@ -346,6 +346,44 @@
       "A nation of immigrants"
      ],
      "grading": null
+    },
+    {
+     "id": "bas",
+     "code": "ENG 120",
+     "title": "English Vocabulary A2: Speaking and Writing with Core Words",
+     "credits": 3,
+     "category": "Major elective",
+     "area": null,
+     "description": "In 1930, C. K. Ogden said you could say almost anything in English with 850 words. Use his idea: speak and write with short, common words — get, give, make, take, put, a few small words like up and off — and explain anything, even when you forget the word.",
+     "level": "A2",
+     "status": "open",
+     "outcomes": [
+      "Talk about everyday actions with the working verbs (go, come, get, give, make, do, take, put, keep, let, send)",
+      "Use a verb and a small word in place of a long formal verb",
+      "Explain a word you do not know with common words",
+      "Speak and write in short, plain sentences",
+      "Know the key words"
+     ],
+     "lessons": [
+      "850 words for everything: the Basic English experiment",
+      "The working verbs: go, come, give, get",
+      "How much can one “get” say?",
+      "make and do, have and take",
+      "put, keep, let, send",
+      "Small words with directions",
+      "Say it with a verb and a small word",
+      "Long words, short words",
+      "Explain a word you don’t know",
+      "Build words to say more",
+      "One idea per sentence",
+      "Short words for everyday scenes",
+      "Plain emails and explanations",
+      "Your story in 100 words"
+     ],
+     "grading": {
+      "weeklyQuizzes": 0,
+      "finalExam": 100
+     }
     }
    ]
   },
@@ -1768,9 +1806,9 @@
   }
  ],
  "counts": {
-  "courses": 79,
-  "open": 11,
-  "lessons": 331
+  "courses": 80,
+  "open": 12,
+  "lessons": 345
  },
  "note": "Course names, outcomes and lesson titles only. Questions and answers are not published, so that tests stay fair."
 }
