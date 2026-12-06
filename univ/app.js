@@ -2591,7 +2591,7 @@
     const sheet = document.getElementById('sheet');
     sheet.className = 'sheet ' + (ok || second ? 'ok' : 'ng');
     sheet.innerHTML = `
-      <p class="verdict">${second ? t('2回目で正解（点はなし）') : ok ? (R.combo >= 5 ? t('{0} 問連続！', R.combo) : t(pick(['正解！', 'いいね！']))) : t('おしい。正しくは')}
+      <p class="verdict">${second ? t('2回目で正解（点はなし）') : ok ? t('正解！') : t('おしい。正しくは')}
         ${ok && SHOW_LV ? `<span class="gain">+${gain} XP${fast ? ' · ' + t('はやい！') : ''}</span>` : ''}</p>
       ${!ok ? whyLine(q, btn) : ''}
       ${ok && q.it.kind === 'c' ? '' : second && q.it.kind === 'c' ? evLine(q.it) : `<p class="detail">${detailOf(q)}${canSpeakNow() && q.say ? ` <button class="say small" id="sayAns" aria-label="${t('読み上げ')}">🔊</button>` : ''}</p>`}
@@ -2838,15 +2838,15 @@
         ${mode === 'test' ? `<p class="pass ${star >= 2 ? 'ok' : ''}">${star >= 2 ? t('合格！ この段階の単位をすべて認定') : t('80% で合格。もう一回！')}</p>` : ''}
         ${mode === 'unit' ? `<p class="pass big ${star >= 2 ? 'ok' : ''}">${star >= 2 ? '✓ ' + t('合格') : t('あと少し')} · ${Math.round(R.ok / Math.max(1, R.qs.length) * 100)}%${star >= 2 ? '' : ` <small>${t('合格は 80%')}</small>`}</p>${star >= 2 && leftNew(p0.id, R.unit) && !lean ? `<p class="small">${t('この授業の新しい語があと {0} つ。次の授業で紹介します。', leftNew(p0.id, R.unit))}</p>` : ''}` : ''}
         ${mode === 'unit' && unitPts(unit).length ? `<section class="sumbox rpts"><h3>${t('この講のポイント')}</h3><ul>${unitPts(unit).map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
-        ${mode === 'unit' ? resQsHtml() + (R.miss.length ? `<p class="small rqmiss">${t('まちがえた {0} 問は、復習に入れました。', R.miss.length)}</p>` : '') : mode === 'place' ? '' : `<div class="lamps big">${R.marks.map((m, i) => `<span class="lamp ${m}">${lampMark(m, i)}</span>`).join('')}</div>`}
+        ${mode === 'unit' ? '' : mode === 'place' ? '' : `<div class="lamps big">${R.marks.map((m, i) => `<span class="lamp ${m}">${lampMark(m, i)}</span>`).join('')}</div>`}
         <dl class="nums">
           ${SHOW_LV ? '' : '<!--'}<div><dt>XP</dt><dd>+${R.xp}${bonus ? ` <small>${t('＋宝箱 {0}', bonus)}</small>` : ''}</dd></div>
           <div><dt>${t('正解')}</dt><dd>${R.ok} / ${R.qs.length}</dd></div>
           <div><dt>${t('最長連鎖')}</dt><dd>${R.maxCombo}</dd></div>${SHOW_LV ? '' : '-->'}
         </dl>
         ${perfect && SHOW_LV ? `<p class="note">${t('全部ともった！ ボーナス +20 XP')}</p>` : ''}
-        ${uiLang() === 'ja' && !lean ? tipHtml() : ''}
-        ${R.miss.length && !lean ? (mode === 'unit' ? `<details class="missd"><summary>${t('復習に入れたもの')} · ${R.miss.length}</summary><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul></details>` : `<h3>${t('復習に入れたもの')}</h3><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul>`) : ''}
+        ${uiLang() === 'ja' && !lean && mode !== 'unit' ? tipHtml() : ''}
+        ${R.miss.length && !lean && mode !== 'unit' ? (mode === 'unit' ? `<details class="missd"><summary>${t('復習に入れたもの')} · ${R.miss.length}</summary><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul></details>` : `<h3>${t('復習に入れたもの')}</h3><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul>`) : ''}
         ${brkHtml}
         ${mode === 'unit' ? `<div class="row one"><button class="go big" id="again">${star >= 2 ? (nextU ? '▶ ' + nextLbl(nextU) : t('マイ学習へ')) : t('もう一回')}</button></div>
         ${star >= 2 && !nextU ? '' : `<p class="hlink"><button class="link" id="home">${t('マイ学習へ')}</button></p>`}` : `
@@ -2988,6 +2988,8 @@
     String(txt).split('\n').forEach(par => sents(par, ja).forEach(x => { const T = toks(x); let sc = 0; A.forEach(w => { if (T.has(w)) sc += 2; }); Q.forEach(w => { if (T.has(w)) sc += 1; }); if (sc > bs) { bs = sc; best = x.trim(); } }));
     return bs >= 2 ? best : '';
   }
+  /* 2026-12-06 ひびき「結果のところをポイントだけ残そう」：講のミニテストの結果は 合格・％・この講のポイント・次へ だけ。
+     問題ごとの ✓✗、ヒント、復習に入れたものの一覧は出さない（まちがえた問いは裏で復習に入る）。resQsHtml はいまは使わない */
   function resQsHtml() {
     return `<ul class="resq">${R.qs.map((q, i) => { const m = R.marks[i], ok = m === 'lit', it = q.it, mk = `<span class="rqm ${ok ? 'ok' : 'ng'}" aria-label="${ok ? t('正解') : t('まちがい')}">${ok ? '✓' : '✗'}</span>`;
       if (it.kind !== 'c' || it.ord) return `<li class="rqp">${mk}<span>${esc(missText(q))}</span></li>`;
