@@ -2119,3 +2119,17 @@ body.uweb .uwside a.on { color: var(--uw-acc) !important; font-weight: 700; box-
 .uwfoot .uwcopy { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .uwfoot .uwcopy p { margin: 0; } .uwfoot .uwlegal { display: flex; gap: 20px; } .uwfoot .uwlegal a { display: inline; padding: 0; font-size: 12.5px; }
 @media (max-width: 860px) { .uwfoot .uwfcta { flex-direction: column; align-items: flex-start; } .uwfoot .uwfcols { grid-template-columns: 1fr 1fr; } }
+/* 大学案内の目次と、下位ページの前後リンク（2026-12-06 ひびき「理念とか使命とか別ページとして独立」） */
+.uwidx { list-style: none; margin: 28px 0 0; padding: 0; border-top: 1px solid var(--uw-line, var(--line)); }
+.uwidx li { border-bottom: 1px solid var(--uw-line, var(--line)); }
+.uwidx a { display: grid; grid-template-columns: 180px 1fr auto; gap: 16px; align-items: baseline; padding: 18px 4px; color: var(--uw-ink, var(--ink)) !important; text-decoration: none; }
+.uwidx a::after { content: "→"; color: var(--uw-acc, var(--sea)); }
+.uwidx a b { font-size: 18px; } .uwidx a span { color: var(--uw-mut, var(--muted)); font-size: 15px; }
+.uwidx a:hover b { color: var(--uw-acc, var(--sea)); text-decoration: underline; text-underline-offset: 4px; }
+.uwpn { display: flex; justify-content: space-between; gap: 16px; margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--uw-line, var(--line)); }
+.uwpn a { display: flex; flex-direction: column; color: var(--uw-ink, var(--ink)) !important; text-decoration: none; font-weight: 600; font-size: 17px; }
+.uwpn a small { font-weight: 400; font-size: 13px; color: var(--uw-mut, var(--muted)); }
+.uwpn a.nx { text-align: right; margin-left: auto; }
+.uwpn a:hover { color: var(--uw-acc, var(--sea)) !important; }
+@media (max-width: 860px) { .uwidx a { grid-template-columns: 1fr auto; gap: 2px 12px; } .uwidx a span { grid-column: 1; grid-row: 2; } .uwidx a::after { grid-row: 1 / 3; grid-column: 2; align-self: center; } }
+@media (max-width: 860px) { .uwbody { grid-template-columns: 1fr; gap: 0; } .uwpn a { font-size: 15px; } }   /* スマホは1列（PC向けの 240px 1fr が上書きしていたのを直す） */
