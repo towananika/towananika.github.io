@@ -739,3 +739,9 @@
 - 根拠：Arts & Sciences の上は PhD（Philosophy＝昔の「神学・法学・医学以外の学問」）。Professional Schools は MD・JD・EdD・MBA/DBA・MFA など職業ごとの学位がある。工学は PhD も多いが Engineering School として分かれ、技術士など仕事に直結。芸術は作り手の最終学位が MFA・DMA。
 - 学士・卒業要件・学位名は変わらない。
 - 職業の学部の英語名はその職業でふつうの呼び名（ひびき「スクールはビジネススクール、ロースクールでいいよ」）：経営学部 Business School・法学部 Law School・芸術学部 School of the Arts。医療保健学部は MD を出さないので School of Health Sciences、教育・工学など他は School of 〇〇、教養学部は College of Liberal Arts。日本語は〇〇学部（ひびきに確認中）。Professional Schools の一覧に「この先の学位」（MEng・PhD／MPH・MD／MBA・DBA／JD・LLM／MEd・EdD／MFA・DMA、PRO_NEXT）。とわなは学士まで。
+
+## 〇〇大学の段（2026-12-07 ひびき「学問の学びは一般大学…職業の学びは各学部ごとに大学をつけよう。例えば工学部は工科大学の下に工学部」）
+- 階層は とわな大学 › 〇〇大学 › 学部 › 学科 の4段（韓国の総合大学の 공과대학・경영대학 と同じ形）。URL は増やさない（/academics/<学部>/ のまま）。
+- `CLG` in app.js（名前を変えるときはここだけ）：文理大学 College of Arts and Sciences（教養・人文・社会科学・理）／工科大学 College of Engineering／医療保健大学 College of Health Sciences／経営大学 Business School／法科大学 Law School／教育大学 College of Education／芸術大学 College of the Arts。
+- 学問の学びの大学の名前は Claude のおすすめ「文理大学」（ひびきは「一般大学」か「ただ大学」で迷っていた。あとで変えてよい）。
+- 英語名：Business School・Law School などは〇〇大学の名前。学部は School of 〇〇（教養学部も School of Liberal Arts に）。学位・卒業要件は変えない。
