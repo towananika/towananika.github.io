@@ -2190,3 +2190,8 @@ body.uweb .apbody .admit.letter { margin-top: 8px; }
 /* 校章を基本に（2026-12-06 ひびき「基本校章をつかって」）：書類の上の帯も大学の2色（海と空）に */
 :root { --rgb-stripe: linear-gradient(90deg, #215187 0 50%, #8EB4FF 50% 100%); }
 .top .brand img, .campus .logo.seal, .idcard .logo.seal { border-radius: 0; box-shadow: none; background: none; }
+/* 成績：年度と学期を選ぶだけ（2026-12-06 ひびき「せいせきは、年度と学期を選択して見れるように。ほかはいらん」） */
+.gr2 .trsel { display: flex; gap: 12px; flex-wrap: wrap; margin: 8px 0 16px; }
+.gr2 .trsel label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); flex: 1 1 140px; }
+.gr2 .trsel select { font: inherit; font-size: 16px; color: var(--ink); padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.gr2 .trsum { margin-top: 14px; }
