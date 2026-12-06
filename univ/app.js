@@ -3641,14 +3641,18 @@
   /* 合格（定員内）と合格（定員外）（2026-12-06 ひびき「合格（定員内）と合格（定員外）をつくる。定員内は普通の合格。これを設けるのは、志願する学生がどれだけあるかによって、学校の学科への工数を配分できるから」）：
      学科ごと・入学の形ごとに定員（INTAKE）を置く。定員までの合格は「定員内」、こえた分は「定員外」。だれも落とさない（学びはだれでも）。
      学生には見せない（ひびき「入学したときに、定員内外のことは学生はわかるようにすべきなのか？」→「そうだけ」）：合格通知・学籍タブは「合格」だけ。マイページの「あなたのデータ」にだけ記録として出す。
-     定員外でも学び・単位・学位・扱いは同じ（ひびき「おなじ」。違うのは表示と集計だけ）。合格した数（ADMITTED）は、数える仕組みができるまで手で入れる（いまは 0 なので全員が定員内）。
+     定員外でも学び・単位・学位・扱いは同じ（ひびき「おなじ」。違うのは表示と集計だけ）。区分は下のカットスコアで決まる。
      r.quota = { d, kind:'new'|'xfer', in:true|false } を合格通知の時に1回だけ記録する */
   const INTAKE = { en: { new: 500, xfer: 100 }, la: { new: 500, xfer: 100 } };
-  const ADMITTED = { en: { new: 0, xfer: 0 }, la: { new: 0, xfer: 0 } };
+  /* カットスコア（ひびき「ただ、カットスコアより低いのは自分がわかるので」）：定員内・定員外は試験の点で分かれる。
+     カットスコア＝その募集期の志願者の点を高い順に並べ、定員の人数めの点。点と比べれば自分でわかるので、合格通知に自分の点とカットスコアを正直に出す（「定員外」という言葉は出さない）。
+     志願の点を集める仕組みができるまでは、カットスコア＝合格ライン（編入試験 80）。試験のない入り方（プレオープン中の新入生・英語学科の段階判定）は区分なし＝定員内 */
+  const CUT = { la: { xfer: 80 } };
+  const cutOf = (p, kind) => ((CUT[p.id] || {})[kind]);
   function setQuota(p) {
     const r = regOf(p); if (r.quota) return r.quota;
-    const kind = (r.yr || 1) > 1 ? 'xfer' : 'new', cap = (INTAKE[p.id] || {})[kind], n = ((ADMITTED[p.id] || {})[kind]) || 0;
-    r.quota = { d: today(), kind, in: !cap || n < cap }; return r.quota;
+    const kind = (r.yr || 1) > 1 ? 'xfer' : 'new', cut = cutOf(p, kind), sc = r.adm ? r.adm.sc : null;
+    r.quota = { d: today(), kind, in: cut == null || sc == null || sc >= cut, sc, cut: cut == null ? null : cut }; return r.quota;
   }
   // 出願はいつも入学のページの下（/univ/admissions/apply/#<学科>）で。ほかのページからは、そこを開く
   function goApply(id) {
@@ -3741,6 +3745,7 @@
           <dl class="lfacts">
             <div><dt>${t('入学の形')}</dt><dd>${esc(enrollInfo(p).entName)}</dd></div>
             ${r.top ? `<div><dt>${t('編入試験')}</dt><dd>${t('{0} まで合格', esc(r.top))}</dd></div>` : r.adm ? `<div><dt>${t('編入試験')}</dt><dd>${t('{0} 点', r.adm.sc)}${r.adm.ok ? '' : ' · ' + t('{0}年編入の基準に届かず', r.adm.want)}</dd></div>` : ''}
+            ${r.quota && r.quota.sc != null && r.quota.cut != null ? `<div><dt>${t('カットスコア')}</dt><dd>${t('{0} 点', r.quota.cut)}</dd></div>` : ''}
             <div><dt>${t('学年')}</dt><dd>${t('{0}年生', yr)}${lvs.length ? ' · ' + esc([...new Set(lvs)].join(' → ')) : ''}</dd></div>
             ${yr > 1 ? `<div><dt>${t('認定した単位')}</dt><dd>${t('{0} 単位ぶん', earned(p).T)}</dd></div>` : ''}
             <div><dt>${t('入学日')}</dt><dd>${esc(dLong(r.enrolled || today()))}</dd></div>
@@ -4500,7 +4505,7 @@
           <tr><th>募集する課程</th><td>${(PACKS[UNI].degrees || []).concat(PACKS.en ? (PACKS.en.degrees || []) : []).filter((g, i, a) => a.findIndex(x => x.title === g.title) === i).map(g => esc(g.title) + '（' + g.total + '単位）').join('、') || '準学士（60単位）・学士（120単位）'}</td></tr>
           <tr><th>学科</th><td>英語学科・自由専攻（教養学部ほか、すべての学部の科目をとれます）</td></tr>
           <tr><th>定員（目安）</th><td><table class="tr ureq uquota"><tr><th>学科</th><th>新入生</th><th>編入生</th></tr>${Object.entries(INTAKE).filter(([d]) => PACKS[d]).map(([d, q]) => `<tr><td>${esc(PACKS[d].dept)}</td><td>${q.new.toLocaleString()} 人</td><td>${q.xfer.toLocaleString()} 人</td></tr>`).join('')}</table>
-            学科ごとに定員の目安があります。定員をこえても、同じ条件で入学できます（学び・単位・学位・扱いは同じです）。定員は、学科ごとにどれだけ志願があるかを見て、先生と教材づくりの手間を学科に配分するためのものです。</td></tr>
+            学科ごとに定員の目安があります。定員をこえても、同じ条件で入学できます（学び・単位・学位・扱いは同じです）。定員は、学科ごとにどれだけ志願があるかを見て、先生と教材づくりの手間を学科に配分するためのものです。<br><b>カットスコア</b>：試験の点を高い順に並べて、定員の人数めの点です。合格通知に、自分の点とカットスコアが出ます。プレオープン中は、カットスコア＝合格ライン（編入試験 80点）です。</td></tr>
           <tr><th>出願資格</th><td>年齢・学歴の条件はありません。自分で学びを進められる人。編入生は、編入試験に合格すること。</td></tr>
           <tr><th>選考</th><td>新入生：入学試験（2027年3月の開学から）。入学試験は、とわな付属高校の卒業試験と同じ試験です。付属高校で3年学んだ人は、その成績で入学できます。高校を学ばずに大学だけで学びたい人が、この試験を受けます。生活に必要な基本の知識（お金・心・人との関係・体と暮らしなど）が中心で、範囲は広く20〜25問。常識で解ける問いもあります。プレオープン中は試験なし。編入生：編入試験（80点で合格。英語学科は B1・B2 の判定）。</td></tr>
           <tr><th>出願期間</th><td>随時（いつでも）。出願した日の学期から学べます。開学後の最初の学期から学ぶ人は、${esc(dLong(OT.s))}の前日までに。</td></tr>
