@@ -2480,3 +2480,13 @@ body.uweb .uwnum + .uwsec.alt { padding-top: 64px; }
 @media (max-width: 860px) and (prefers-color-scheme: dark) { .uwtoc a { background: #1E2A3D; color: #8EB4FF !important; } }
 .uwside a.kid { padding-left: 18px; font-size: 14px; }
 .uwside a.kid::before { content: '└ '; color: var(--uw-mut, var(--muted)); }
+
+/* 専攻ごとの必要単位（majTableHtml） */
+.majtab tr.mfac th { padding-top: 18px; font-size: 14px; color: var(--uw-mut, var(--muted)); font-weight: 700; border-bottom: 0; }
+.majtab th, .majtab td { white-space: nowrap; }
+.majtab th .small { margin-left: 6px; display: inline; }
+.majtab td .small { display: block; }
+.majtab tr.gch td { white-space: normal; font-size: 13px; }
+.majtab tr.on th, .majtab tr.on td { background: #E8EDF5; }
+@media (prefers-color-scheme: dark) { .majtab tr.on th, .majtab tr.on td { background: #1E2A3D; } }
+details.gmaj { margin: 22px 0 6px; } details.gmaj summary { cursor: pointer; padding: 8px 0; }

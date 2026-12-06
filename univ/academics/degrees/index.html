@@ -1,15 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<base href="../../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Towana University</title>
-<!-- academics（大学のサイト）：中身は ../index.html から boot.js が読みこむ（科目のファイルは index.html にだけ足す） -->
-<script>window.TW_PAGE = 'academics/degrees';</script>
-<script src="boot.js"></script>
+<meta name="robots" content="noindex">
+<!-- 学位のページは 2026-12-06 になくした（ひびき「学部と学科に学位もなくして」）。学位の数字は卒業要件（/univ/students/requirements/）にある。古いリンクのための転送だけ -->
+<script>location.replace('/univ/students/requirements/' + location.search + location.hash);</script>
+<meta http-equiv="refresh" content="0; url=/univ/students/requirements/">
 </head>
-<body>
-<noscript><p>このページは JavaScript で動きます。</p></noscript>
-</body>
+<body><p><a href="/univ/students/requirements/">卒業要件</a></p></body>
 </html>
