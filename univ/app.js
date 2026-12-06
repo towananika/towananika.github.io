@@ -1062,6 +1062,12 @@
      B2 チェック（もとの編入学テスト）はメニューから任意で。落ちたら弱い分野を表で見せ、その分野の語を復習に入れる。 */
   const SHOW_LV = false;
   const SHOW_MORE = false;   // ホームはシンプルに：時間割・4本の柱・テーマ・ストーリーのカードは出さない（2026-12-03 ひびき）   // ゲームのレベル・XP・連鎖・クエストは画面に出さない（計算と記録はそのまま。2026-12-03 ひびき）
+  /* 科目の単位は 2・3・4・6 のどれか（2026-12-06 ひびき「講座の単位を２，３，４，６に設定できる。１単位は毎週１時間勉強する量が目安」）。CR_OK。
+     1単位＝毎週1時間の学習が目安（時間は目安だけ。合否は学習目標で決まる＝能力基準のまま）。科目の中身の量に合わせて data の credits を選ぶ。ふつうは 3。
+     受講の上限は韓国の大学と同じ形（2026-12-06 ひびき「韓国のようにしよ」）：ふつう MAX_CR 18、成績優秀なら HONOR_CR 21。目安は 15〜18（CR_GUIDE）。
+     成績優秀（deanOf）＝前の学期（終えた学期のうち、いちばん新しい学期）に HONOR_MIN 12 単位以上の成績がつき、GPA が HONOR_GPA 3.5 以上（4.0 満点）で F がない。
+     入学して最初の学期は前の学期がないので対象外。条件はとわなの仮の数字（コーディネーターの案。ひびきに見せてある） */
+  const CR_OK = [2, 3, 4, 6], CR_GUIDE = [15, 18], HONOR_CR = 21, HONOR_GPA = 3.5, HONOR_MIN = 12;
   const MAX_CR = 18, STD_CR = 15, FT_CR = 12, XFER_WAIT = 3, ADD_DROP = 14, CBE_MAX = 15;   // 追加・取り消し期間（2週）と、試験で単位の上限（2026-12-03 ひびき：アメリカの方針どおり）   // アメリカの制度：期限どおり 15、フルタイムの最低 12、18 まで。1単位＝自習もふくめ15時間（週1時間）（2026-12-02 ひびき）
   const CATS = { req: '専攻必須', maj: '専攻選択', gen: '教養', min: '副専攻' };   // 副専攻＝Minor。どの区分にも入らない単位は総単位にだけ数える
   const SKILLS = { vocab: '語彙', sent: '文', read: '読む', listen: '聞く' };
@@ -1264,6 +1270,19 @@
   const coreOf = (p, d) => (d.core || []).map(id => infoOf(p, id)).filter(x => x && !x.sj.soon);
   const areasOf = (p, d) => (d.areas || []).filter(a => sjInfo(p).some(x => x.sj.area === a && !x.sj.soon));
   const hasCr = (p, sj) => ['T', 'C'].includes(sjState(p, sj));
+  function termGpaOf(p, k) {   // その学期の成績の単位・GPA・F があるか（成績表と同じ数え方）
+    const r = regOf(p), ids = ((r && r.terms) || {})[k] || []; let cr = 0, pts = 0, f = false;
+    ids.forEach(id => { const x = infoOf(p, id); if (!x) return; const st = ((r.fails || {})[k] || []).includes(id) ? 'F' : sjState(p, x.sj), L = letterOf(p, x.sj), c = x.sj.credits || 0;
+      if (st === 'F') { f = true; cr += c; } else if (st === 'C' && L) { cr += c; pts += L[2] * c; } });
+    return { cr, gpa: cr ? pts / cr : null, f };
+  }
+  function deanOf(p) {
+    if (!p || !isUni(p)) return null; const r = regOf(p); if (!r || !r.terms) return null;
+    const prev = Object.keys(r.terms).map(Number).filter(k => k < r.term && (r.closed || {})[k]).sort((a, b) => b - a)[0]; if (!prev) return null;
+    const g = termGpaOf(p, prev); return g.cr >= HONOR_MIN && !g.f && g.gpa != null && g.gpa >= HONOR_GPA ? Object.assign({ k: prev }, g) : null;
+  }
+  const maxCr = p => deanOf(p) ? HONOR_CR : MAX_CR;
+  const crHours = c => t('週 約{0}時間', c);   // 1単位＝毎週1時間の目安
   const areaDone = (p, a) => sjInfo(p).some(x => x.sj.area === a && hasCr(p, x.sj));
   /* 卒業要件の学期数（2026-12-03 ひびき「新入生基準8学期の登録」「編入生はそれなりに」）：入った学期から d.after までの学期数。
      学士は 1年入学 8・2年 6・3年 4、準学士は 1年 4・2年 2。科目を登録して終えた学期だけ数える */
@@ -1601,7 +1620,7 @@
       <h2 class="group">成績と学期</h2>
       <ul class="strl"><li>F の科目は 0 単位です。F が少しあっても、ほかの科目で単位がそろえば卒業できます。卒業に最低の GPA はありません。</li>
         <li>ただし、コア科目（学位の必修）は合格が必要です。F なら取り直します。</li>
-        <li>科目を登録して終えた学期の数も見ます：学士は 新入生 ${ba.after || 8}・2年編入 ${(ba.after || 8) - 2}・3年編入 ${(ba.after || 8) - 4} 学期。1学期は18単位（6科目）までです。</li>
+        <li>科目を登録して終えた学期の数も見ます：学士は 新入生 ${ba.after || 8}・2年編入 ${(ba.after || 8) - 2}・3年編入 ${(ba.after || 8) - 4} 学期。1学期は18単位まで（前の学期の GPA が 3.5 以上なら21単位まで）です。</li>
         <li>単位は、かけた時間ではなく、学習目標を身につけたかで決まります。要件がそろうと学士の学位を授与します（ふつうは4年）。</li></ul>
       <p class="small">数字は単位数です（3単位＝1科目）。専攻と副専攻の単位はいまの仮の数字で、科目がそろうにつれて見直すことがあります。</p></div>`;
   }
@@ -1666,8 +1685,9 @@
          選ぶだけでは登録されない（かごと同じ）。「確定する」で今学期の科目になる。確定のあとも、いつでも外して「変更を確定」できる（外しても点は消えない） */
       const keyOf = ([id, v]) => id + '|' + v, saved = new Set((r.terms[r.term] || []).map(id => id + '|cr').concat(((r.audit || {})[r.term] || []).map(id => id + '|au')));
       const registered = !!r.terms[r.term], changed = !registered || saved.size !== sel.size || [...sel].some(e => !saved.has(keyOf(e)));
-      const selHtml = `<div class="regsel" id="regsel"><p class="rsh"><b>${t('選択した科目')}</b><span>${t('{0} / {1} 単位', cr, MAX_CR)}</span>${registered ? (changed ? `<span class="tag warn">${t('未確定の変更')}</span>` : `<span class="tag ok">${t('確定済み')}</span>`) : `<span class="tag warn">${t('未確定')}</span>`}</p>
+      const selHtml = `<div class="regsel" id="regsel"><p class="rsh"><b>${t('選択した科目')}</b><span>${t('{0} / {1} 単位', cr, maxCr(p))}</span>${registered ? (changed ? `<span class="tag warn">${t('未確定の変更')}</span>` : `<span class="tag ok">${t('確定済み')}</span>`) : `<span class="tag warn">${t('未確定')}</span>`}</p>
         ${mine.length ? `<ul>${mine.map(x => `<li><span class="code">${esc(x.code)}</span><b>${esc(nm(x.sj))}</b>${sel.get(x.sj.id) === 'au' ? `<span class="tag">${t('単位外')}</span>` : ''}<span class="cr">${t('{0} 単位', x.sj.credits)}</span><button class="rx" data-id="${esc(x.sj.id)}" aria-label="${esc(t('外す') + ' ' + nm(x.sj))}">✕</button></li>`).join('')}</ul>` : `<p class="small">${t('下の一覧から科目を選んでください。')}</p>`}
+        <p class="small">${t('目安は {0}〜{1} 単位（1単位＝毎週1時間）。', CR_GUIDE[0], CR_GUIDE[1])}${deanOf(p) ? t('前の学期の成績が優秀（GPA {0}）なので、今学期は {1} 単位までとれます。', deanOf(p).gpa.toFixed(2), HONOR_CR) : t('上限は {0} 単位。前の学期の GPA が {1} 以上なら {2} 単位まで。', MAX_CR, HONOR_GPA, HONOR_CR)}</p>
         <p class="small">${t('選んだだけでは登録されません。「確定する」を押すと今学期の科目になります。確定のあとも、科目はいつでも外せます（それまでの点は消えません）。')}</p></div>`;
       /* 科目選択＝新しい興味を探して、選んで、試してみるページ（2026-12-05 ひびき「科目選択ページでは、新しい興味あるものを探して選んで勉強してみる。
          この経験は、一つの講座をやり通すより、自分の好きなものを探すためにでもある」）。
@@ -1687,7 +1707,7 @@
       <section class="home reg disc">
         <div class="where"><button class="back" id="regBack">← <span class="ql">${t('マイ学習')}</span></button><b class="tt">${t('科目選択')}</b></div>
         ${list.length ? `
-        <div class="regbar" role="region" aria-label="${esc(t('今学期にとる科目'))}"><span class="rbi"><b>${t('{0} 科目', mine.length)}</b><span>${t('{0} / {1} 単位', cr, MAX_CR)}${au ? ' · ' + t('単位外 {0}', au) : ''}</span>${warn ? `<small class="warn">${warn}</small>` : ''}</span>
+        <div class="regbar" role="region" aria-label="${esc(t('今学期にとる科目'))}"><span class="rbi"><b>${t('{0} 科目', mine.length)}</b><span>${t('{0} / {1} 単位', cr, maxCr(p))}${au ? ' · ' + t('単位外 {0}', au) : ''}</span>${warn ? `<small class="warn">${warn}</small>` : ''}</span>
           <button class="go" id="doReg" ${cr && changed ? '' : 'disabled'}>${registered ? (changed ? t('変更を確定') : t('確定済み')) : t('確定する')}</button></div>
         ${selHtml}
         <div class="csearch"><input type="search" id="csq" placeholder="🔍 ${esc(t('科目をさがす'))}" aria-label="${esc(t('科目をさがす'))}" value="${esc(regScreen.q || '')}" autocomplete="off"></div>
@@ -1731,7 +1751,7 @@
       app.querySelectorAll('.regc, .dtk, .regsel .rx').forEach(b => b.onclick = () => {
         const id = b.dataset.id; if (locked.has(id)) return;
         const c = infoOf(p, id).sj.credits;
-        if (sel.has(id)) sel.delete(id); else sel.set(id, cr + c <= MAX_CR ? 'cr' : 'au');
+        if (sel.has(id)) sel.delete(id); else sel.set(id, cr + c <= maxCr(p) ? 'cr' : 'au');
         const y = window.scrollY; paint(); window.scrollTo(0, y);
       });
       const bk = document.getElementById('regBack');   // 確定していない変更があれば、1回だけ確かめる
@@ -2270,7 +2290,7 @@
     app.innerHTML = `
       <section class="home syllabus">
         <div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">${t('シラバス')}</b></div>
-        <p class="small"><span class="code">${esc(x.code)}</span> · ${t('{0} 単位', sj.credits)} · ${t(CATS[sj.cat])} · ${t('{0}年の科目', yearOf(x.l))}${langDept(pack()) || sj.xl ? ' · ' + t('英語のレベル') + ' ' + esc(x.lv) : ''}${sj.tlv ? ' · ' + t('目標 {0}', esc(sj.tlv)) : ''}</p>
+        <p class="small"><span class="code">${esc(x.code)}</span> · ${t('{0} 単位', sj.credits)}（${crHours(sj.credits)}）· ${t(CATS[sj.cat])} · ${t('{0}年の科目', yearOf(x.l))}${langDept(pack()) || sj.xl ? ' · ' + t('英語のレベル') + ' ' + esc(x.lv) : ''}${sj.tlv ? ' · ' + t('目標 {0}', esc(sj.tlv)) : ''}</p>
         <h1 class="syt">${esc(nm(sj))}</h1>
         <p class="small edl">${esc(edName(edFor(sj, today().slice(0, 7))))}${took && took !== edFor(sj, today().slice(0, 7)) ? ' · ' + t('あなたが受け始めた版：{0}', esc(edName(took))) : ''}</p>
         ${nm(sj, 'desc') ? `<p class="sydesc">${esc(nm(sj, 'desc'))}</p>` : ''}
@@ -3636,7 +3656,7 @@
       const cur = r.terms[r.term] = r.terms[r.term] || [], au = (r.audit = r.audit || {})[r.term] = r.audit[r.term] || [];
       if (to === 'cr') {
         const have = cur.reduce((n, k) => n + ((infoOf(p, k) || {}).sj || {}).credits || 0, 0);
-        if (have + sj.credits > MAX_CR) { const m = $('crMsg'); m.hidden = false; m.textContent = t('単位は {0} まで。いまは {1} 単位なので、ほかの科目を単位外にしてから。', MAX_CR, have); return; }
+        if (have + sj.credits > maxCr(p)) { const m = $('crMsg'); m.hidden = false; m.textContent = t('単位は {0} まで。いまは {1} 単位なので、ほかの科目を単位外にしてから。', maxCr(p), have); return; }
         au.splice(au.indexOf(id), 1); cur.push(id);
       } else { cur.splice(cur.indexOf(id), 1); au.push(id); }
       save(); courseScreen(id);
@@ -5119,7 +5139,7 @@
         portal: `${mine ? '' : `<p class="small">入学すると使えます。<a href="${urlOf('admissions')}">入学について ›</a></p>`}
         <div class="ucards four">${L4.map(([kk, ic, nmx, d]) => `<a class="ucard ${mine || kk === 'mypage' ? '' : 'off'}" href="${urlOf(kk)}"><span class="ui" aria-hidden="true">${ic}</span><b>${nmx}</b><small>${d}</small></a>`).join('')}</div>
         ${mine ? '' : acctHtml()}`,
-        registration: `<h2 class="group">科目の登録</h2><ul class="strl"><li>マイ学習の「＋ 科目を追加・変更」から、学期ごとに登録します。</li><li>1学期は <b>${MAX_CR} 単位（6科目）まで</b>です。こえる分は「単位外」（単位にならない受講）でとれます。</li><li>登録できるのは、14講とテストがそろった科目です。</li></ul>
+        registration: `<h2 class="group">科目の登録</h2><ul class="strl"><li>マイ学習の「＋ 科目を追加・変更」から、学期ごとに登録します。</li><li>1学期は <b>${MAX_CR} 単位まで</b>です。目安は ${CR_GUIDE[0]}〜${CR_GUIDE[1]} 単位です。こえる分は「単位外」（単位にならない受講）でとれます。</li><li><b>成績優秀</b>：前の学期に ${HONOR_MIN} 単位以上の成績がつき、GPA が ${HONOR_GPA} 以上（4.0 満点）で F がなければ、次の学期は <b>${HONOR_CR} 単位まで</b>とれます。入学して最初の学期は対象外です。</li><li>科目の単位は 2・3・4・6 のどれかで、ふつうは 3 単位です。<b>1単位は毎週1時間</b>の学習が目安です（時間は目安で、単位は学習目標を身につけたかで決まります）。</li><li>登録できるのは、14講とテストがそろった科目です。</li></ul>
         <h2 class="group">変更と取り消し</h2><ul class="strl"><li>学期の途中でも、科目を足したり外したりできます。外しても、それまでの点は消えません。</li></ul>
         <h2 class="group">関係するページ</h2><p><a href="${urlOf('students/courses/calendar')}">学年暦</a> · <a href="${urlOf('students/status/requirements')}">卒業要件</a> · <a href="catalog/">科目カタログ</a></p>`,
         grades: `<h2 class="group">成績のつけ方</h2><p>期末試験は学習目標ごとに出題し、点で成績をつけます。80 点から合格です。</p>
