@@ -531,3 +531,10 @@
 ## 入学を下位ページに（2026-12-06）
 - ひびき「入学ページに毎学習は違う」「入学のメニューを他のウェブをみてそれらしきにつくって」：入学は1ページをやめ、PSUB.admissions = freshman 新入生・transfer 編入生・requirements 募集要項・exam 入学試験・steps 出願の流れ・fees 学費・schedule 日程・faq よくある質問（中身は uniSite の AD）。WGU（入学の要件・学費・編入の単位・手順）、放送大学（入学資格・学費・出願）、日本と韓国の大学（募集要項・入試・学費・日程・FAQ）にならった。説明会・問い合わせは人とサーバーが要るので置かない。
 - 入学は出願する人のためだけ：マイ学習への入口は出さない。出願ボタンは [data-apply] → goApply()。古い #fresh #xfer #boshu #plan は下位ページへ転送。
+
+## 在学生の方へを5つに・3段目は別ページ・入学は6つ（2026-12-06）
+- ひびき「メニューが１０こくらいあるみたいだけど、数をへらして」「在学生の方への下メニューからまた下メニューもべつページで区分して」：PSUB.students = portal 学生のページ・courses 履修と成績・status 学籍と卒業・support 学びのサポート・rules 規則とよくある質問。その下の項目は KIDS.students[まとめ] で、別ページ /univ/students/<まとめ>/<項目>/（TW_PAGE 3段、SUB2、base ../../../）。まとめのページは項目の一覧（kidIdx）。
+- 学籍は basics 在学と休み中・leave 休学・quit 退学と再入学・disc 処分と改ざん・requirements 卒業要件・certificates 証明書に分けた（statusSections(gs, flow)）。
+- 左の案内：いまのまとめの下に項目のリンク（.uwsub.kids、スマホはチップ）。項目のページでは見出しの目次は出さない。
+- 古いURL（students/registration など、academics/requirements・degrees、about/calendar、life/*）は新しい場所へ転送。
+- 入学は6つ（新入生・編入生・募集要項・入学試験・学費・よくある質問）。出願の流れは新入生・編入生とよくある質問へ、日程は募集要項へ（steps/ schedule/ は転送）。

@@ -2490,3 +2490,15 @@ body.uweb .uwnum + .uwsec.alt { padding-top: 64px; }
 .majtab tr.on th, .majtab tr.on td { background: #E8EDF5; }
 @media (prefers-color-scheme: dark) { .majtab tr.on th, .majtab tr.on td { background: #1E2A3D; } }
 details.gmaj { margin: 22px 0 6px; } details.gmaj summary { cursor: pointer; padding: 8px 0; }
+
+/* 在学生の方へ：まとめの下の項目（別ページへのリンク） */
+.uwside .uwsub.kids a { font-weight: 500; }
+.uwside .uwsub a.here::before { content: none; }
+.uwside .uwsub.kids a.here { box-shadow: inset 3px 0 0 var(--uw-acc, #215187); padding-left: 10px; }
+@media (max-width: 860px) {
+  .uwside .uwsub.kids { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; gap: 6px 8px; width: 100%; padding: 8px 0 4px; margin: 0; border-bottom: 0; }
+  .uwside .uwsub.kids a, .uwside .uwsub.kids a.here { margin: 0; flex: 0 0 auto; box-shadow: none !important; }
+  .uwside .uwsub.kids a { padding: 5px 12px !important; border-radius: 99px; background: #E8EDF5; color: #215187 !important; font-size: 13px; }
+  .uwside .uwsub.kids a.here { background: #215187; color: #fff !important; }
+}
+@media (max-width: 860px) and (prefers-color-scheme: dark) { .uwside .uwsub.kids a { background: #1E2A3D; color: #8EB4FF !important; } .uwside .uwsub.kids a.here { background: #8EB4FF; color: #10151f !important; } }
