@@ -631,7 +631,7 @@ Object.assign(window.LANG_UI.en, { '冬': 'Winter', '春': 'Spring', '夏': 'Sum
 Object.assign(window.LANG_UI.en, { '今週 第{0}講まで（あと {1}）': 'This week: to Lecture {0} ({1} to go)' });
 Object.assign(window.LANG_UI.en, { '科目をさがす': 'Search courses', '見つかりません': 'No courses found' });
 // 「受講申請」→「科目選択」（2026-12-06 ひびき「科目選択にしよ」）
-Object.assign(window.LANG_UI.en, { '科目選択': 'Courses', '科目選択へ': 'Go to courses', '次の学期の科目選択へ': 'Pick next term’s courses', '科目選択を見直す': 'Change courses', 'この科目で始める': 'Start these courses' });
+Object.assign(window.LANG_UI.en, { '科目選択': 'Courses', '科目を追加・変更': 'Add or change courses', '科目選択へ': 'Go to courses', '次の学期の科目選択へ': 'Pick next term’s courses', '科目選択を見直す': 'Change courses', 'この科目で始める': 'Start these courses' });
 Object.assign(window.LANG_UI.en, { '全体': 'All', '学科': 'Department' });
 Object.assign(window.LANG_UI.en, { '学科選択': 'Departments', '系列': 'Division', '人文系列': 'Humanities', '社会系列': 'Social sciences', '自然系列': 'Natural sciences', '工学系列': 'Engineering', '単位は {0} まで。いまは {1} 単位なので、ほかの科目を単位外にしてから。': 'Up to {0} credits. You have {1} now, so set another course to non-credit first.' });
 Object.assign(window.LANG_UI.en, { 'マイ学習': 'My Learning' });   // 学習 → 私の科目 → マイ学習（2026-12-06 ひびき「まいがくしゅうにする」）

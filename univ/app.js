@@ -1531,6 +1531,7 @@
             ${ds ? `<p>${esc(ds)}</p>` : ''}${hk ? `<p class="dhook">💡 ${esc(hk)}</p>` : ''}<button class="link" data-syl="${esc(id)}">${t('シラバス')} ›</button></details></li>`; };
       app.innerHTML = `
       <section class="home reg disc">
+        <div class="where"><button class="back" id="regBack">← <span class="ql">${t('マイ学習')}</span></button><b class="tt">${t('科目選択')}</b></div>
         ${list.length ? `
         <div class="regbar" role="region" aria-label="${esc(t('今学期にとる科目'))}"><span class="rbi"><b>${t('{0} 科目', mine.length)}</b><span>${t('{0} / {1} 単位', cr, MAX_CR)}${au ? ' · ' + t('単位外 {0}', au) : ''}</span>${warn ? `<small class="warn">${warn}</small>` : ''}</span>
           <button class="go" id="doReg" ${cr ? '' : 'disabled'}>${t('この科目で始める')}</button></div>
@@ -1583,6 +1584,7 @@
         if (sel.has(id)) sel.delete(id); else sel.set(id, cr + c <= MAX_CR ? 'cr' : 'au');
         const y = window.scrollY; paint(); window.scrollTo(0, y);
       });
+      if (document.getElementById('regBack')) document.getElementById('regBack').onclick = home;
       const go = document.getElementById('doReg');
       if (go) go.onclick = () => {
         r.terms[r.term] = [...sel].filter(([, v]) => v === 'cr').map(([id]) => id);
@@ -1851,8 +1853,8 @@
   const focus = on => { document.body.classList.toggle('focus', on); queueMicrotask(paintTabs); };
   /* 下のタブ（2026-12-03 ひびき「モバイルでも見やすく」：Duolingo・Coursera・Khan Academy・Canvas のように、よく使う4つのページを親指の届く下に）。
      入学したあとの4ページと科目のページだけ。課・テスト・入学の画面（body.focus）では出さない。PC では上にならぶ */
+  // 科目選択はタブにせず、マイ学習の下のページ（2026-12-06 ひびき「科目選択を毎学習の下に置こう」）。マイ学習の「＋ 科目を追加・変更」から入る
   const TABS = [['home', ['マイ学習', 'My Learning'], '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'],
-    ['register', ['科目選択', 'Courses'], '<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13v-4"/>'],
     ['transcript', ['成績', 'Grades'], '<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6M9 8h3"/>'],
     ['status', ['学籍', 'Status'], '<path d="M4 4h16v16H4z"/><circle cx="9" cy="10" r="2.2"/><path d="M6 16c.8-1.8 1.9-2.6 3-2.6s2.2.8 3 2.6M14 9h3.5M14 13h3.5"/>'],   // 学籍タブ（2026-12-06 ひびき「学籍タブを作って」）
     ['grad', ['卒業', 'Graduation'], '<path d="M2 9.5 12 5l10 4.5-10 4.5z"/><path d="M6 11.5v4.5c3.5 2.3 8.5 2.3 12 0v-4.5"/>'],   // 卒業タブ（2026-12-06 ひびき「卒業タブを追加して」）
@@ -1864,11 +1866,11 @@
     // 自分の学科のページ（学科紹介・教育課程）も学習ページの中から見るので、タブを出したまま「授業」に
     const on = !R && !document.body.classList.contains('focus') && !!p && isUni(p) && phase(p) !== 'new' && (['home', 'review', 'map', 'register', 'transcript', 'status', 'grad', 'mypage', 'syllabus', 'course', 'entrance-report', 'aptitude'].includes(k) || (k === 'dept' && a2 === p.id));
     document.body.classList.toggle('tabbed', on); nav.hidden = !on; if (!on) return;
-    const cur = k === 'syllabus' || k === 'dept' ? 'register' : k === 'course' || k === 'review' || k === 'map' ? 'home' : k === 'entrance-report' ? 'transcript' : k;
+    const cur = k === 'syllabus' || k === 'dept' || k === 'register' || k === 'course' || k === 'review' || k === 'map' ? 'home' : k === 'entrance-report' ? 'transcript' : k;
     nav.innerHTML = TABS.map(([id, l, d]) => `<a href="${urlOf(id)}" data-tab="${id}" ${id === cur ? 'class="on" aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg><span>${uiLang() === 'ja' ? l[0] : l[1]}</span></a>`).join('');
     nav.querySelectorAll('a').forEach(a => a.onclick = e => {
       e.preventDefault(); if (R) return; window.scrollTo(0, 0);
-      const id = a.dataset.tab; if (id === 'home') home(); else if (id === 'register') regScreen(); else if (id === 'transcript') transcript(); else if (id === 'grad') gradPage(); else if (id === 'status') statusPage(); else myPage();
+      const id = a.dataset.tab; if (id === 'home') home(); else if (id === 'transcript') transcript(); else if (id === 'grad') gradPage(); else if (id === 'status') statusPage(); else myPage();
     });
   }
   // 本文：説明のある語はタップで英語の説明（日本語はその下に小さく、押した時だけ）
@@ -3177,7 +3179,7 @@
       h += `<h2 class="group">${t('今学期の科目')} <span class="cr">${t('{0} 単位', cur.reduce((a, id) => a + infoOf(p, id).sj.credits, 0))}</span></h2>`
         + cur.map(id => crsRow(p, infoOf(p, id), nu)).join('')
         + aud.map(id => crsRow(p, infoOf(p, id), nu, t('単位外'))).join('')
-        + `<p class="foot"><button class="back" id="toReg2">${t('科目選択を見直す')}</button></p>`;
+        + `<button class="addcrs" id="toReg2">＋ ${t('科目を追加・変更')}</button>`;
     }
     const cs = curSem(p);
     h += `<details class="catalog" ${cur.length ? '' : 'open'}><summary><b>${t('すべての科目')}</b></summary>
@@ -3561,7 +3563,7 @@
         ${reg && shelf ? goalLine(gl, gTot, gGot, gTgt, wLeft, termName(p)) : ''}
         ${shelf ? `<h2 class="group">${t('今学期の科目')}</h2><ul class="shelf">${shelf}</ul>` : ''}
         ${ph === 'xfer' || ph === 'ext' ? uniHome(p, unitCard, null) : ''}
-        <p class="foot"><button class="link" id="toReg2">${t('科目選択を見直す')}</button></p>
+        <button class="addcrs" id="toReg2">＋ ${t('科目を追加・変更')}</button>
       </section>`;
     delete S.liveNote;   // 一度見せたら消す
     // 今日のタブは科目だけ（2026-12-05 ひびき「学習ページで科目以外は削除していいのでは？」）：次の授業・今日の復習・科目。今週・目標・単位は成績のタブ（progHtml）へ
@@ -4534,7 +4536,7 @@
         <li>志願が定員より多くても、学びたい人が学べるようにします。入学試験は5つのカテゴリ（お金と仕事・心・体と暮らし・関係・社会）に分かれ、平均60点以上、かつどのカテゴリも40点以上なら合格です。届かなかった人は、付属高校の内容で学んでから、もう一度受けられます。</li>
         <li>出題の軸は「これを知っておけば、幸せで、満足して、独立した個人として生きられる」ことです。専門知識より、生活に必要な基本の知識が中心です。問題は、付属高校の内容が決まってから作ります。</li></ul>`;
     } else if (k === 'life') {
-      const L4 = [['home', '🏠', 'マイ学習', '今学期の科目と、今週やる分'], ['register', '📖', '科目選択', '次に学ぶ科目を選ぶ'], ['transcript', '📄', '成績', '単位・GPA・成績表'], ['status', '🪪', '学籍', '在学の状態・履歴・決まり'], ['grad', '🎓', '卒業', '必要な単位と残り'], ['mypage', '👤', 'マイページ', '名前・ログイン・設定']];
+      const L4 = [['home', '🏠', 'マイ学習', '今学期の科目・科目の追加と変更'], ['transcript', '📄', '成績', '単位・GPA・成績表'], ['status', '🪪', '学籍', '在学の状態・履歴・決まり'], ['grad', '🎓', '卒業', '必要な単位と残り'], ['mypage', '👤', 'マイページ', '名前・ログイン・設定']];
       const LF = {
         students: `${mine ? '' : `<p class="small">入学すると使えます。<a href="${urlOf('admissions')}">入学について ›</a></p>`}
         <div class="ucards four">${L4.map(([kk, ic, nmx, d]) => `<a class="ucard ${mine || kk === 'mypage' ? '' : 'off'}" href="${urlOf(kk)}"><span class="ui" aria-hidden="true">${ic}</span><b>${nmx}</b><small>${d}</small></a>`).join('')}</div>

@@ -2314,3 +2314,7 @@ table.tr.ureq { font-size: 16px; table-layout: auto; }
 .aplk:disabled { opacity: .45; cursor: not-allowed; }
 @media (max-width: 520px) { .aplkinds { grid-template-columns: 1fr; } }
 @media (prefers-color-scheme: dark) { .aplk.on { background: #1E2A3D; border-color: #8EB4FF; box-shadow: inset 0 0 0 1px #8EB4FF; } }
+/* マイ学習「＋ 科目を追加・変更」（2026-12-06 案A：一覧のすぐ下に大きな丸い空色のボタン）。科目選択はタブでなく、ここから入る */
+.addcrs { display: block; width: 100%; min-height: 56px; margin: 14px 0 6px; border: 0; border-radius: 999px; background: #E8EDF5; color: #215187; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+.addcrs:hover { background: #DCE4F0; }
+@media (prefers-color-scheme: dark) { .addcrs { background: #1E2A3D; color: #8EB4FF; } .addcrs:hover { background: #24324a; } }
