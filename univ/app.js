@@ -1520,16 +1520,17 @@
   // 学部（2026-12-06 ひびき「系列にせず、用語あると思う」：大学の用語どおり 学部 › 学科）。分野（科目番号の頭）＝学科 → 学部
   /* 学部は学位の系列に合わせる（2026-12-07 ひびき「その系列に合わせて学部を追加しよう」）：人文・社会科学・理学・工学・医療保健・専門職（経営・法・教育）・芸術、と分野をまたぐ教養学部。
      健康科学科は理学部→医療保健学部、法学科は社会科学部→法学部（専門職学部は 2026-12-07 ひびき「経営学部、法学部、教育学部は別々に」で3つに分けた）、メディア制作学科は人文学部→芸術学部へ。学科がまだない学部は、学部と学科のページで「これから開く学部」にまとめる */
-  const KEI = [['hum', '人文学部', ['HUM', 'PHI', 'HIS', 'LIT', 'LIN', 'KOR', 'JPN', 'CHN', 'ENG', 'ANG', 'REL']], ['soc', '社会科学部', ['ECO', 'PSY', 'SOC', 'ANT']], ['nat', '理学部', ['SCI', 'BIO', 'STA']], ['eng', '工学部', ['AI']], ['hea', '医療保健学部', ['HSC']], ['bus', '経営学部', ['BUS']], ['law', '法学部', ['LAW']], ['edu', '教育学部', ['EDU']], ['art', '芸術学部', ['MDA', 'ART']], ['gen', '教養学部', ['LAS', 'LA', 'GEN', 'xl', 'etc']]];
+  /* 健康科学科は理学部に戻した（2026-12-07 ひびき「理学部に入れよう」）。医療保健学部・医療保健大学は、免許につながる課程を作るときに改めて作る */
+  const KEI = [['hum', '人文学部', ['HUM', 'PHI', 'HIS', 'LIT', 'LIN', 'KOR', 'JPN', 'CHN', 'ENG', 'ANG', 'REL']], ['soc', '社会科学部', ['ECO', 'PSY', 'SOC', 'ANT']], ['nat', '理学部', ['SCI', 'BIO', 'STA', 'HSC']], ['eng', '工学部', ['AI']], ['bus', '経営学部', ['BUS']], ['law', '法学部', ['LAW']], ['edu', '教育学部', ['EDU']], ['art', '芸術学部', ['MDA', 'ART']], ['gen', '教養学部', ['LAS', 'LA', 'GEN', 'xl', 'etc']]];
   /* 学位名は学部ごと（2026-12-06 ひびき「ICU の方法に従う」「学部別にするんじゃない？」）：学位名は主専攻の学部で決まり、専攻名は証書に別の行で書く（ICU の 学士（教養）＋メジャー と同じ形）。
      専攻がそろっていない（自由専攻）卒業は 学士（教養）。二重専攻でも学位は1つで、主専攻の学部の名前。準学士は今までどおり */
-  const FAC_DEG = { hum: ['学士（人文学）', 'Bachelor of Arts'], soc: ['学士（社会科学）', 'Bachelor of Arts'], nat: ['学士（理学）', 'Bachelor of Science'], eng: ['学士（工学）', 'Bachelor of Engineering'], hea: ['学士（保健学）', 'Bachelor of Science'], bus: ['学士（経営学）', 'Bachelor of Business Administration'], law: ['学士（法学）', 'Bachelor of Arts'], edu: ['学士（教育学）', 'Bachelor of Arts'], art: ['学士（芸術学）', 'Bachelor of Arts'], gen: ['学士（教養）', 'Bachelor of Arts'] };
+  const FAC_DEG = { hum: ['学士（人文学）', 'Bachelor of Arts'], soc: ['学士（社会科学）', 'Bachelor of Arts'], nat: ['学士（理学）', 'Bachelor of Science'], eng: ['学士（工学）', 'Bachelor of Engineering'], bus: ['学士（経営学）', 'Bachelor of Business Administration'], law: ['学士（法学）', 'Bachelor of Arts'], edu: ['学士（教育学）', 'Bachelor of Arts'], art: ['学士（芸術学）', 'Bachelor of Arts'], gen: ['学士（教養）', 'Bachelor of Arts'] };
   /* 英語の学位名は一般的な形（2026-12-06 ひびき「じゃあ一般的なそれを使おう」）：教養学部も Bachelor of Arts。分野は証書の別の行に「Major: 〇〇」（全学部で同じ書き方） */
   const facOf = f => (KEI.find(k => k[2].includes(f)) || ['gen'])[0];
   const DEPT_DEG = {};
   /* 〇〇大学（2026-12-07 ひびき「職業の学びは各学部ごとに大学をつけよう」）：[id, 日本語名, 英語名, 学部, 'as'＝学問の学び / 'pro'＝職業の学び]。名前を変えるときはここだけ */
   const CLG = [['as', '文理大学', 'College of Arts and Sciences', ['gen', 'hum', 'soc', 'nat'], 'as'],
-    ['eng', '工科大学', 'College of Engineering', ['eng'], 'pro'], ['hea', '医療保健大学', 'College of Health Sciences', ['hea'], 'pro'],
+    ['eng', '工科大学', 'College of Engineering', ['eng'], 'pro'],
     ['bus', '経営大学', 'Business School', ['bus'], 'pro'], ['law', '法科大学', 'Law School', ['law'], 'pro'],
     ['edu', '教育大学', 'College of Education', ['edu'], 'pro'], ['art', '芸術大学', 'College of the Arts', ['art'], 'pro']];
   const clgOf = kk => CLG.find(c => c[3].includes(kk));   // 学科ごとに学位名を変えたいときだけ（専門職学部は 2026-12-07 に経営・法・教育の3学部に分けたので、いまは空）
@@ -1570,7 +1571,7 @@
   const ownNeed = n => Math.ceil(n / 2 / 3) * 3;   // 専攻・副専攻のうち、とわな大学で修得する単位（半分以上、3の倍数）
   /* 学部ごとの専攻の単位（2026-12-06 ひびき「学部別に違っていいけど、それは説明を書いて」）：アメリカの大学と同じく、積み上げる内容が多い分野ほど多い。
      人文学部・社会科学部 36（300番台以上 12）、理学部 42（12）、工学部 48（15）。3の倍数で、どれも総単位 120 に収まる。FAC_WHY を表のそばに出す */
-  const FAC_REQ = { hum: [36, 12], soc: [36, 12], nat: [42, 12], eng: [48, 15], hea: [42, 12], bus: [36, 12], law: [36, 12], edu: [36, 12], art: [36, 12], gen: [36, 12] };
+  const FAC_REQ = { hum: [36, 12], soc: [36, 12], nat: [42, 12], eng: [48, 15], bus: [36, 12], law: [36, 12], edu: [36, 12], art: [36, 12], gen: [36, 12] };
   const FAC_WHY = '学部ごとに違うのは、理学部・工学部では基礎から順に積み上げる科目（数学・実験・プログラミングなど）が多いためです（アメリカの大学と同じ考え方）。';
   const majReqOf = f => FAC_REQ[keiOf(f)] || FAC_REQ.hum;
   const MAJOR_CR = FAC_REQ.hum[0], MAJOR_UP = FAC_REQ.hum[1];   // いちばん少ない学部の数（説明用）
@@ -1631,7 +1632,6 @@
     soc: ['人と社会がどう動くかを、理論とデータで学ぶ', '社会科学部は、お金・心・人の集まり・文化のしくみを、理論とデータで学ぶ学部です。身のまわりの出来事やニュースを「なぜそうなるのか」から説明でき、よりよい選択と社会のしくみづくりに生かせる人を育てます。'],
     nat: ['自然のしくみを、観察と数で確かめる', '理学部は、物質・生命・データを相手に、観察し、仮説を立て、数で確かめる学部です。思いこみではなく証拠で考え、わからないことを順序だてて調べられる人を育てます。'],
     eng: ['学んだ知識で、役に立つものを作る', '工学部は、知識を使って、実際に動くもの・役に立つしくみを作る学部です。いまは AI 学科から始め、AI のしくみと限界を理解して、上手に使い、責任をもって作れる人を育てます。'],
-    hea: ['体と健康を、科学の目で守る', '医療保健学部は、体のしくみ・病気・健康を守るしくみを、科学の証拠から学ぶ学部です。自分と家族の健康を正しく判断でき、医療や保健の道に進む準備ができる人を育てます。医師や看護師などの資格にはつながりません。'],
     bus: ['会社と組織が、どう価値とお金を生むかを学ぶ', '経営学部は、会社やお店、組織がどう動き、どう価値とお金を生むのかを、戦略・お金・人・マーケティングのしくみから学ぶ学部です。数字と根拠で判断できる人を育てます。'],
     law: ['社会のルールと権利のしくみを学ぶ', '法学部は、法の考え方・憲法・契約・権利など、社会のルールがどう作られ、どう使われるかを学ぶ学部です。筋道を立てて考え、公平に判断できる人を育てます。弁護士などの資格にはつながりません。'],
     edu: ['人がどう学び、どう教えると伝わるかを学ぶ', '教育学部は、人がどう学ぶのか、どう教えると伝わるのかを、学びの科学と教育のしくみから学ぶ学部です。自分の学びと、人に教えることの両方に生かせる人を育てます。教員の資格にはつながりません。'],
@@ -4566,7 +4566,7 @@
      例外：入学は1ページ（新入生と編入生をまとめる、2026-12-06 ひびき）、お知らせは一覧。下位ページを足す時はフォルダ（index.html）も作る */
   const PSUB = {
     about: ABOUT_SUB,
-    academics: [['gen', '教養学部', ''], ['hum', '人文学部', ''], ['soc', '社会科学部', ''], ['nat', '理学部', ''], ['eng', '工学部', ''], ['hea', '医療保健学部', ''], ['bus', '経営学部', ''], ['law', '法学部', ''], ['edu', '教育学部', ''], ['art', '芸術学部', '']],   // 並びは Arts & Sciences → Professional Schools（2026-12-07）   // 学位のページはなくした（2026-12-06 ひびき「学部と学科に学位もなくして」）。degrees/ は卒業要件へ転送
+    academics: [['gen', '教養学部', ''], ['hum', '人文学部', ''], ['soc', '社会科学部', ''], ['nat', '理学部', ''], ['eng', '工学部', ''], ['bus', '経営学部', ''], ['law', '法学部', ''], ['edu', '教育学部', ''], ['art', '芸術学部', '']],   // 並びは Arts & Sciences → Professional Schools（2026-12-07）   // 学位のページはなくした（2026-12-06 ひびき「学部と学科に学位もなくして」）。degrees/ は卒業要件へ転送
     admissions: [['freshman', '新入生', '1年から・入学までの流れ'], ['transfer', '編入生', '2年編入・3年編入・認定する単位'], ['requirements', '募集要項', '募集する課程・出願資格・定員・日程'], ['exam', '入学試験', '入学試験・編入試験・合格の基準'], ['fees', '学費', '入学金・授業料・試験料'], ['faq', 'よくある質問', '出願・試験・単位・お金']],   // 6つに（2026-12-06 ひびき「メニューが１０こくらいあるみたいだけど、数をへらして」）：出願の流れは新入生・編入生へ、日程は募集要項へ
     students: [['portal', '学生のページ', 'マイ学習・成績・学籍・卒業・マイページ'], ['courses', '履修と成績', '科目の登録・成績・単位認定・学年暦'], ['status', '学籍と卒業', '在学・休学・退学・卒業要件・証明書'], ['support', '学びのサポート', '学び方・道具・使いやすさ・ログイン・相談'], ['rules', '規則とよくある質問', '学則と誠実さ・よくある質問']]
   };
@@ -5115,6 +5115,7 @@
     if (k === 'about' && !SUB && anc === 'cal') return location.replace(urlOf('students/courses/calendar'));
     const ADOLD = { fresh: 'freshman', xfer: 'transfer', boshu: 'requirements', plan: 'requirements' };
     if (k === 'admissions' && !SUB && ADOLD[anc]) return location.replace(urlOf('admissions/' + ADOLD[anc]));   // 入学は1ページだった（〜2026-12-06）：古い #fresh などは下位ページへ
+    if (k === 'academics' && TW1 === 'hea') return location.replace(location.pathname.replace(/hea\/(index\.html)?$/, 'nat/'));   // 医療保健学部はなくし、健康科学科は理学部へ戻した（2026-12-07 ひびき「理学部に入れよう」）
     if (k === 'academics' && TW1 === 'pro') return location.replace(location.pathname.replace(/pro\/(index\.html)?$/, 'bus/'));   // 専門職学部は3学部に分けた（2026-12-07）
     if (k === 'academics' && TW1 === 'soon') return location.replace(location.pathname.replace(/soon\/(index\.html)?$/, 'hum/'));   // 準備中の学科のページはなくした（各学部に非アクティブで）   // 古い URL（about/#cal）は学年暦のページへ
     sub = PSUB[k] && k === PAGE && sub === SUB ? SUB : '';
@@ -5196,7 +5197,7 @@
          とわな大学 › 〇〇大学 › 学部 › 学科 の4段（韓国の総合大学の 공과대학・경영대학 と同じ形）。〇〇大学の名前は CLG だけで変えられる。
          学問の学び（その上が PhD）＝文理大学 1つに教養・人文・社会科学・理。職業の学び（MD・JD・EdD・MBA・MFA など職業の学位がある）＝学部ごとに大学。
          工学は PhD も多いが Engineering School として分かれ、仕事の資格に直結するので職業の側。芸術は作り手の最終学位が MFA・DMA なので職業の側。学位・卒業要件は変えない。開いていない学部はうすく */
-      const PRO_NEXT = { eng: 'MEng・PhD', hea: 'MPH・MD', bus: 'MBA・DBA', law: 'JD・LLM', edu: 'MEd・EdD', art: 'MFA・DMA' };
+      const PRO_NEXT = { eng: 'MEng・PhD', bus: 'MBA・DBA', law: 'JD・LLM', edu: 'MEd・EdD', art: 'MFA・DMA' };
       const liC = x => { const C = clgOf(x[0]), one = C && C[4] === 'pro'; let o = li(x); if (one) o = o.replace(`<b>${x[1]}</b>`, `<b>${esc(C[1])} › ${x[1]}</b>`); return PRO_NEXT[x[0]] ? o.replace('</span></a></li>', `<br><small>${one ? esc(C[2]) + ' · ' : ''}この先の学位：${PRO_NEXT[x[0]]}</small></span></a></li>`) : o; };
       const ulOf = ids => { const xs = ids.map(id => AC.find(x => x[0] === id)).filter(Boolean), on = xs.filter(x => facOpen(x[0])), off = xs.filter(x => !facOpen(x[0]));
         return `${on.length ? `<ul class="uwidx">${on.map(liC).join('')}</ul>` : ''}${off.length ? `<ul class="uwidx off">${off.map(liC).join('')}</ul>` : ''}`; };
