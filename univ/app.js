@@ -1428,6 +1428,12 @@
   // 分野の名前（学科に fields がない時は、科目の番号の頭で分ける）
   // 学部（2026-12-06 ひびき「系列にせず、用語あると思う」：大学の用語どおり 学部 › 学科）。分野（科目番号の頭）＝学科 → 学部
   const KEI = [['hum', '人文学部', ['HUM', 'PHI', 'HIS', 'LIT', 'LIN', 'KOR', 'JPN', 'CHN', 'ENG']], ['soc', '社会科学部', ['ECO', 'PSY', 'SOC', 'ANT']], ['nat', '理学部', ['SCI', 'BIO', 'STA']], ['eng', '工学部', ['AI']], ['gen', '教養学部', ['LA', 'GEN', 'xl', 'etc']]];
+  // 専攻（2026-12-06 ひびき「それも追加しよ」：大学 → 学部 → 学科 → 専攻）。科目の多い学科だけ。専攻を決めなくても、どの科目もとれる。
+  // 番号で決める学科は科目番号の一覧、英語学科は科目名で（教養の科目などは専攻なし）
+  const AREA = f => [['life', '社会と暮らし', [101, 105, 130, 135].map(n => f + ' ' + n)], ['pol', '政治と論争', [215, 250, 340].map(n => f + ' ' + n)]];
+  const MAJ = { ECO: [['theory', '経済理論', ['ECO 101', 'ECO 310']], ['fin', '金融', ['ECO 130', 'ECO 210']], ['beh', '行動・デジタル経済', ['ECO 120', 'ECO 220']]], KOR: AREA('KOR'), JPN: AREA('JPN'), CHN: AREA('CHN'),
+    ENG: [['biz', 'ビジネス・金融の英語', /ビジネス|金融|経済|交渉|Numbers/], ['ling', '英語学（音・語・文法）', /音声学|形態論|語根|つづり|文法|ゲルマン|ラテン|まちがえやすい音/], ['rw', '読む・書く', /Reading|Writing|講読|要約|Paper|長文|読む|原書|ニュアンス|翻訳/], ['sp', '話す・聞く', /語彙|物語|会話|Speaking|リスニング|議論|ディスカッション|プレゼン|生活|医療|聞き取る|通訳/]] };
+  const majorOf = x => { const f = String(x.code).split(' ')[0], ms = MAJ[f]; if (!ms) return ''; const c = String(x.code).replace(/H$/, ''); const m = ms.find(([, , r]) => Array.isArray(r) ? r.includes(c) : r.test(x.sj.title || '')); return m ? m[0] : ''; };
   const keiOf = f => (KEI.find(k => k[2].includes(f)) || KEI[KEI.length - 1])[0];
   const FLD = { ECO: ['💰', '経済学'], PSY: ['🧠', '心理学'], HUM: ['🧍', '人間学'], SCI: ['🔬', '自然科学'], HIS: ['🏺', '歴史'], LA: ['🧭', '教養の基礎'], LIN: ['🗣️', '言語学'], STA: ['📊', '統計'], LIT: ['📚', '文学'], PHI: ['🤔', '哲学'], AI: ['🤖', 'AI'], BIO: ['🧬', '生物学'], SOC: ['👥', '社会学'], ANT: ['🌏', '人類学'], KOR: ['🇰🇷', '韓国学'], JPN: ['🇯🇵', '日本学'], CHN: ['🏮', '中国語圏'], GEN: ['🎨', '教養'], ENG: ['🔤', '英語'] };
   function regScreen(focusOn) {
@@ -1487,7 +1493,7 @@
       // ひと目で全部（2026-12-06 ひびき「科目がひと目で見えない」）：オンライン大学の科目一覧のように、分野ごとに1科目1行。説明とつかみは押すと開く
       const groups = fks.map(k => [k, pool.filter(x => fOf(x) === k)]).concat(list.some(x => x.sj.xl) ? [['xl', list.filter(x => x.sj.xl)]] : []);
       const drow = x => { const id = x.sj.id, st = sel.get(id), u1 = (x.sj.units || [])[0], hk = u1 ? hookOf(u1) : '', ds = nm(x.sj, 'desc') || '';
-        return `<li class="drow3 ${st ? 'on' : ''}" data-q="${esc([x.code, nm(x.sj), x.sj.title || '', ds, hk].join(' ').toLowerCase())}"><button class="dtk" data-id="${esc(id)}" aria-pressed="${st ? 'true' : 'false'}" aria-label="${esc((st ? t('外す') : t('とる')) + ' ' + nm(x.sj))}">${st ? '✓' : '＋'}</button>
+        return `<li class="drow3 ${st ? 'on' : ''}" data-mj="${majorOf(x)}" data-q="${esc([x.code, nm(x.sj), x.sj.title || '', ds, hk].join(' ').toLowerCase())}"><button class="dtk" data-id="${esc(id)}" aria-pressed="${st ? 'true' : 'false'}" aria-label="${esc((st ? t('外す') : t('とる')) + ' ' + nm(x.sj))}">${st ? '✓' : '＋'}</button>
           <details><summary><span class="code">${esc(x.code)}</span><span class="dn">${esc(nm(x.sj))}${rec.includes(id) ? ' <span class="tag rec">' + t('おすすめ') + '</span>' : ''}${st === 'au' ? ' <span class="tag">' + t('単位外') + '</span>' : ''}</span><span class="cr">${x.sj.credits}</span></summary>
             ${ds ? `<p>${esc(ds)}</p>` : ''}${hk ? `<p class="dhook">💡 ${esc(hk)}</p>` : ''}<button class="link" data-syl="${esc(id)}">${t('シラバス')} ›</button></details></li>`; };
       app.innerHTML = `
@@ -1500,6 +1506,7 @@
         <h2 class="group dselh">${t('学科選択')}</h2>
         <div class="chipsrow dsel" role="group" aria-label="${esc(t('学部'))}">${['all'].concat(KEI.map(k => k[0]).filter(k => groups.some(([g]) => keiOf(g) === k))).map(k => `<button class="fchip ${(regScreen.kei || 'all') === k ? 'on' : ''}" data-kei="${k}">${k === 'all' ? t('全体') : esc(t(KEI.find(x => x[0] === k)[1]))}</button>`).join('')}</div>
         <div class="chipsrow dsel2" id="dsel2"></div>
+        <div class="chipsrow dsel3" id="dsel3" role="group" aria-label="${esc(t('専攻'))}" hidden></div>
         <div class="csearch"><input type="search" id="csq" placeholder="🔍 ${esc(t('科目をさがす'))}" aria-label="${esc(t('科目をさがす'))}" value="${esc(regScreen.q || '')}" autocomplete="off"></div>
         <p class="small cnone" id="cnone" hidden>${t('見つかりません')}</p>
         ${groups.map(([k, xs]) => `<section class="dgrp" id="g-${esc(k)}" data-fn="${esc((k === 'xl' ? t('ほかの学科') : fName(k)).toLowerCase())}"><h3 class="lvh">${esc(k === 'xl' ? '📚 ' + t('ほかの学科') : fName(k))}</h3><ul class="dlist">${xs.map(drow).join('')}</ul></section>`).join('')}
@@ -1516,9 +1523,9 @@
       // 学科でしぼる（2026-12-06 ひびき「科目選択でまずは、学科選択するように。基本は全体」）：ふつうは全体
       // 2026-12-06 ひびき「学科は学科分類による属したものにし、系列に集める」：学科＝科目の分野（経済学・心理学…）、系列＝韓国の大学の学科分類（人文・社会・自然・工学）＋教養。全体 → 系列 → 学科
       const qIn = document.getElementById('csq'), applyQ = () => {
-        const q = (regScreen.q || '').trim().toLowerCase(), kk = regScreen.kei || 'all', ff = regScreen.fld || 'all'; let any = false;
+        const q = (regScreen.q || '').trim().toLowerCase(), kk = regScreen.kei || 'all', ff = regScreen.fld || 'all', mm = regScreen.mj || 'all'; let any = false;
         app.querySelectorAll('.dgrp').forEach(g => { const fm = q && g.dataset.fn.includes(q), gk = g.id.slice(2), inK = (kk === 'all' || keiOf(gk) === kk) && (ff === 'all' || gk === ff); let n = 0;
-          g.querySelectorAll('.drow3').forEach(li => { const on = inK && (!q || fm || q.split(/\s+/).every(w => li.dataset.q.includes(w))); li.hidden = !on; if (on) n++; });
+          g.querySelectorAll('.drow3').forEach(li => { const on = inK && (mm === 'all' || li.dataset.mj === mm) && (!q || fm || q.split(/\s+/).every(w => li.dataset.q.includes(w))); li.hidden = !on; if (on) n++; });
           g.hidden = !n; if (n) any = true; });
         const nn = document.getElementById('cnone'); if (nn) nn.hidden = any;
       };
@@ -1527,8 +1534,14 @@
         const fs = kk === 'all' ? [] : groups.map(([g]) => g).filter(g => keiOf(g) === kk);
         box.hidden = fs.length < 2;
         box.innerHTML = fs.length < 2 ? '' : ['all'].concat(fs).map(f => `<button class="fchip sm ${(regScreen.fld || 'all') === f ? 'on' : ''}" data-fld="${esc(f)}">${f === 'all' ? t('すべて') : esc(fName(f) + (uiLang() !== 'ja' || /科$|基礎|教養/.test(fName(f)) ? '' : /学$/.test(fName(f)) ? '科' : '学科'))}</button>`).join('');
-        box.querySelectorAll('[data-fld]').forEach(b => b.onclick = () => { regScreen.fld = b.dataset.fld; paintF(); applyQ(); }); };
-      app.querySelectorAll('[data-kei]').forEach(b => b.onclick = () => { regScreen.kei = b.dataset.kei; regScreen.fld = 'all'; app.querySelectorAll('[data-kei]').forEach(x => x.classList.toggle('on', x === b)); paintF(); applyQ(); });
+        box.querySelectorAll('[data-fld]').forEach(b => b.onclick = () => { regScreen.fld = b.dataset.fld; regScreen.mj = 'all'; paintF(); applyQ(); });
+        paintM(fs); };
+      const paintM = fs => { const box = document.getElementById('dsel3'); if (!box) return;   // 学科を1つにしぼった時だけ、その学科の専攻
+        const f = (regScreen.fld && regScreen.fld !== 'all') ? regScreen.fld : fs.length === 1 ? fs[0] : (regScreen.kei && regScreen.kei !== 'all' && groups.filter(([g]) => keiOf(g) === regScreen.kei).length === 1 ? groups.find(([g]) => keiOf(g) === regScreen.kei)[0] : ''), ms = MAJ[f];
+        box.hidden = !ms; if (!ms) { regScreen.mj = 'all'; box.innerHTML = ''; return; }
+        box.innerHTML = `<span class="mjl">${t('専攻')}</span>` + [['all', t('すべて')]].concat(ms.map(([k, n]) => [k, t(n)])).map(([k, n]) => `<button class="fchip sm ${(regScreen.mj || 'all') === k ? 'on' : ''}" data-mj="${k}">${esc(n)}</button>`).join('');
+        box.querySelectorAll('button[data-mj]').forEach(b => b.onclick = () => { regScreen.mj = b.dataset.mj; paintM(fs); applyQ(); }); };
+      app.querySelectorAll('[data-kei]').forEach(b => b.onclick = () => { regScreen.kei = b.dataset.kei; regScreen.fld = 'all'; regScreen.mj = 'all'; app.querySelectorAll('[data-kei]').forEach(x => x.classList.toggle('on', x === b)); paintF(); applyQ(); });
       paintF();
       app.querySelectorAll('.plan-d').forEach(d => d.ontoggle = () => { planOpen = d.open; });
       const ed = document.getElementById('editReg'); if (ed) ed.onclick = () => { edit = true; paint(); window.scrollTo(0, 0); };
@@ -4099,6 +4112,7 @@
      中身は日本語だけ（view = 'chart'）。お知らせは NEWS に足す（新しいものを上に） */
   const USITE = { about: ['🏛️', '大学案内', '理念・校章・学年暦'], academics: ['📚', '学部と学科', '5つの学部と学科・科目カタログ'], admissions: ['🎓', '入学', '出願の流れ・始められる日'], life: ['🌱', '学生生活', '在学生の入口・学びの道具'], news: ['📰', 'お知らせ', '新しいこと'] };
   const NEWS = [
+    ['2026-12-06', '学科の下に「専攻」ができました', '大学 → 学部 → 学科 → 専攻。科目選択で専攻ごとに科目をしぼれます。専攻は決めなくても、どの科目もとれます。'],
     ['2026-12-06', '科目選択に英語学科の科目が入りました', '人文学部の「英語学科」から、英語の科目もほかの科目と同じ一覧で選べます。'],
     ['2026-12-06', '日本語の名前を「とわな大学」にしました', '英語の名前は Towana Academy のままです。大学のページも、大学案内・学部と学科・入学・学生生活・お知らせの5つに分けました。'],
     ['2026-12-06', '学科の区分をなくし、科目を1つの一覧にしました', '科目は、学部と学科から選べます。単位外にするかは、科目のページで決められます。'],
@@ -4191,8 +4205,8 @@
       const fl = KEI.map(([kk, kn, fs]) => [kn, fs.filter(f => c.fields.has(f)), kk]).filter(([, fs]) => fs.length);
       const want = me().want || [], soon = LANGS.filter(l => l[0] !== 'en');
       const dn = f => { const x = FLD[f] ? FLD[f][1] : f; return /科$|基礎/.test(x) ? x : /学$/.test(x) ? x + '科' : x + '学科'; };
-      h = `<p class="small">学部は学科のまとまりです。学科は科目の分野。所属を決めなくても、どの学部・学科の科目もとれます。</p>
-        ${fl.map(([kn, fs, kk]) => `<h2 class="group ukei" id="${kk}">${esc(kn)}</h2><p class="ufl">${fs.map(f => `<span>${FLD[f] ? FLD[f][0] + ' ' : ''}${esc(dn(f))} <small>${c.la.filter(x => String(x.code).startsWith(f + ' ')).length}</small></span>`).join('')}</p>`).join('')}
+      h = `<p class="small">大学 → 学部 → 学科 → 専攻。学部は学科のまとまり、学科は科目の分野、専攻は学科の中の道すじです。所属や専攻を決めなくても、どの科目もとれます。</p>
+        ${fl.map(([kn, fs, kk]) => `<h2 class="group ukei" id="${kk}">${esc(kn)}</h2><p class="ufl">${fs.map(f => `<span>${FLD[f] ? FLD[f][0] + ' ' : ''}${esc(dn(f))} <small>${c.la.filter(x => String(x.code).startsWith(f + ' ')).length}</small>${MAJ[f] ? `<em class="umj">専攻：${MAJ[f].map(m => esc(m[1])).join('・')}</em>` : ''}</span>`).join('')}</p>`).join('')}
         <h2 class="group">入学の2つの道</h2>
         <a class="ltile main" href="${urlOf('dept/en')}"><span class="flag" aria-hidden="true">🗽</span><span class="ln"><b>${esc(PACKS.en.dept || '英語学科')}</b><small>アメリカ英語 · ゼロから4年で B2 · 入学テストで学年が決まる</small></span><span class="lgo" aria-hidden="true">›</span></a>
         <a class="ltile main" href="${urlOf('dept/' + UNI)}"><span class="flag" aria-hidden="true">🧭</span><span class="ln"><b>${esc(PACKS[UNI].dept)}</b><small>どの学部の科目もとれる · あとで専攻を決められる</small></span><span class="lgo" aria-hidden="true">›</span></a>
