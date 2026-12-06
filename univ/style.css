@@ -1998,3 +1998,74 @@ body.uweb .uw-in { max-width: 1240px; padding-left: 40px; padding-right: 40px; }
 }
 @media (max-width: 480px) { .udgrid { grid-template-columns: 1fr; } }
 @media (min-width: 861px) { .uwcontent .go.big { width: auto; display: inline-flex; padding: 14px 48px; border-radius: 6px; } .uwcontent .go.ghost { border-radius: 6px; } }
+/* ===== 大学のサイト：A 余白（2026-12-06 ひびき、デザイン A を選択。「目に優しい白または背景色に」） =====
+   色は大学の色の2つだけ：外洋の海 #215187（Forel-Ule FU2）と晴れた空 #8EB4FF。背景は真っ白でなく、少し温かい紙の白 #F8F7F3、文字も真っ黒でなく #1F2937。
+   飾り（景色の絵・色つきの帯・影・絵文字）はなし。余白と文字の大きさで分ける（Reinecke 2013・Tuch 2012：複雑さが低く、よくある形が好まれる） */
+body.uweb { --uw-sea: #215187; --uw-sky: #8EB4FF; --uw-paper: #F8F7F3; --uw-ink: #1F2937; --uw-mut: #5B6472; --uw-line: #E4E2DC; --sea: #215187; background: var(--uw-paper); color: var(--uw-ink); color-scheme: light; }
+body.uweb .usite, body.uweb main { background: var(--uw-paper); color: var(--uw-ink); }
+body.uweb .uwhead { background: var(--uw-paper); border-bottom: 1px solid var(--uw-line); }
+body.uweb .uwbar { background: transparent; color: var(--uw-mut); border-bottom: 1px solid var(--uw-line); }
+body.uweb .uwbar a { color: var(--uw-mut) !important; }
+body.uweb .uwbrand, body.uweb .uwnav a { color: var(--uw-ink) !important; }
+body.uweb .uwbrand small { color: var(--uw-mut); }
+body.uweb .uwnav a { font-weight: 500; }
+body.uweb .uwnav a.on { border-bottom-color: var(--uw-sea); color: var(--uw-sea) !important; }
+body.uweb .uwapply, body.uweb .uwbtn { background: var(--uw-sea); color: #fff !important; border-radius: 4px; }
+body.uweb .uwapply:focus-visible, body.uweb .uwbtn:focus-visible { outline-color: var(--uw-sky); }
+body.uweb .uwmore { color: var(--uw-sea) !important; font-weight: 700; text-decoration: none; padding: 12px 4px; }
+body.uweb .uwmore:hover { text-decoration: underline; }
+/* 上の大きな文字（絵はなし） */
+body.uweb .uwhero, body.uweb .uwpage-h { background: transparent; color: var(--uw-ink); border-bottom: 1px solid var(--uw-line); }
+body.uweb .uwscene { display: none; }
+body.uweb .uwhero .uw-in { min-height: 0; align-items: flex-start; }
+body.uweb .uwhero-t { max-width: 720px; padding: 112px 0 96px; }
+body.uweb .uwkick { color: var(--uw-sea); opacity: 1; letter-spacing: .3em; font-size: 13px; margin-bottom: 22px; }
+body.uweb .uwhero h1 { font-size: 54px; line-height: 1.35; font-family: inherit; letter-spacing: .02em; font-weight: 700; margin-bottom: 24px; }
+body.uweb .uwlead { color: var(--uw-mut); opacity: 1; font-size: 18px; line-height: 1.9; margin-bottom: 36px; }
+body.uweb .uwcta { gap: 22px; } body.uweb .uwcta .uwbtn { padding: 15px 34px; font-size: 16px; }
+body.uweb .uwnow { color: var(--uw-mut); opacity: 1; }
+body.uweb .uwpage-h .uw-in { padding-top: 48px; padding-bottom: 44px; }
+body.uweb .uwpage-h h1 { font-family: inherit; font-size: 40px; color: var(--uw-ink); }
+body.uweb .uwpage-h p { color: var(--uw-mut); opacity: 1; }
+body.uweb .uwcrumb, body.uweb .uwcrumb a { color: var(--uw-mut) !important; }
+/* 区切り：線と余白だけ */
+body.uweb .uwsec { padding: 72px 0; }
+body.uweb .uwsec.alt { background: transparent; border: 0; padding-top: 0; }
+body.uweb .uwsech { border-bottom: 1px solid var(--uw-line); padding-bottom: 14px; margin-bottom: 0; }
+body.uweb .uwsech h2, body.uweb .uwjoin h2 { font-family: inherit; font-size: 24px; letter-spacing: .04em; }
+body.uweb .uwsech a { color: var(--uw-sea) !important; font-weight: 700; }
+body.uweb .uwgrid5 { gap: 0; }
+body.uweb .uwfac, body.uweb .uwfac:nth-child(n) { background: transparent; border: 0; border-bottom: 1px solid var(--uw-line); border-radius: 0; box-shadow: none; padding: 22px 18px 22px 0; transform: none; }
+body.uweb .uwfac b { font-size: 17px; } body.uweb .uwfac small { color: var(--uw-mut); font-size: 13.5px; line-height: 1.7; }
+body.uweb .uwfac:hover b { color: var(--uw-sea); }
+body.uweb .uwcal li { border-bottom-color: var(--uw-line); }
+body.uweb .uwcal li.now { color: var(--uw-sea); } body.uweb .uwcal li.now b::after { color: var(--uw-sea); }
+body.uweb .uwjoin p { color: var(--uw-mut); }
+body.uweb .uwsec:has(.uwjoin) { border-top: 1px solid var(--uw-line); }
+/* 下のページ */
+body.uweb .uwside { border-top: 1px solid var(--uw-line); }
+body.uweb .uwside a { font-weight: 500; border-bottom-color: var(--uw-line); }
+body.uweb .uwside a.on { color: var(--uw-sea) !important; font-weight: 700; } body.uweb .uwside a.on::before { content: ""; }
+body.uweb .uwcontent .group { font-family: inherit; border-bottom-color: var(--uw-line); }
+body.uweb .udcard, body.uweb .upaths a { background: transparent; border: 1px solid var(--uw-line); border-top: 1px solid var(--uw-line); box-shadow: none; }
+body.uweb .udcard b, body.uweb .upaths b { color: var(--uw-ink); }
+body.uweb .ucols3 > div { border-top: 1px solid var(--uw-line); padding-top: 14px; }
+body.uweb .usteps li { background: transparent; border-top: 1px solid var(--uw-line); }
+body.uweb .usteps li::before { background: var(--uw-sea); }
+body.uweb .usite table, body.uweb .usite .tr { background: transparent; box-shadow: none; }
+body.uweb .usite .go.ghost { background: transparent; border: 1px solid var(--uw-line); color: var(--uw-sea) !important; }
+body.uweb .usite .go.big { background: var(--uw-sea); }
+/* 下のリンク集：紙の白のまま、線で区切る */
+body.uweb .uwfoot { background: var(--uw-paper); color: var(--uw-mut); border-top: 1px solid var(--uw-line); }
+body.uweb .uwfoot h4, body.uweb .uwfbrand p { color: var(--uw-ink); }
+body.uweb .uwfoot a { color: var(--uw-mut) !important; } body.uweb .uwfoot a:hover { color: var(--uw-sea) !important; }
+body.uweb .uwfbrand .uwmotto { color: var(--uw-mut); }
+body.uweb .uwcopy { border-top-color: var(--uw-line); }
+@media (max-width: 860px) {
+  body.uweb .uwhero-t { padding: 56px 0 48px; } body.uweb .uwhero h1 { font-size: 34px; } body.uweb .uwlead { font-size: 16px; }
+  body.uweb .uwpage-h .uw-in { padding-top: 28px; padding-bottom: 28px; } body.uweb .uwpage-h h1 { font-size: 30px; }
+  body.uweb .uwsec { padding: 44px 0; } body.uweb .uwgrid5 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) { body.uweb .uwgrid5 { grid-template-columns: 1fr; } }
+body.uweb .udcard b span, body.uweb .upaths .flag { display: none; }
+body.uweb .usite details.more { background: transparent; border: 1px solid var(--uw-line); box-shadow: none; border-radius: 4px; }
