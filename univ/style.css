@@ -1960,3 +1960,41 @@ body.uweb .usite { max-width: none; margin: 0; padding: 0; }
 .dsel3 .mjl { font-size: 12.5px; color: var(--muted); margin-right: 2px; }
 .ufl span:has(.umj) { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px; border-radius: 12px; }
 .ufl .umj { flex-basis: 100%; font-style: normal; font-size: 12px; color: var(--muted); }
+/* 大学のページをPC向けに（2026-12-06 ひびき「大学ページをPC用にして」）：チップや丸いボタンではなく、ウェブの大学サイトらしい格子・表・段組みに */
+body.uweb .uw-in { max-width: 1240px; padding-left: 40px; padding-right: 40px; }
+.uwbody { grid-template-columns: 240px 1fr; gap: 64px; }
+.uwcontent { max-width: none; }
+.uwcontent > p.small:first-child { font-size: 15px; }
+.udgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin: 14px 0 8px; }
+.udcard { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--sea); padding: 16px 18px; display: flex; flex-direction: column; gap: 2px; }
+.udcard b { font-size: 17px; }
+.udcard small { color: var(--muted); font-size: 13px; }
+.umjl { margin: 8px 0 0; padding: 8px 0 0 18px; border-top: 1px dashed var(--line); font-size: 14px; line-height: 1.7; }
+.umjl::before { content: "専攻"; display: block; margin-left: -18px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.upaths { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 14px 0 16px; }
+.upaths a { display: flex; flex-direction: column; gap: 6px; padding: 22px 24px; background: var(--card); border: 1px solid var(--line); color: var(--ink) !important; text-decoration: none; transition: box-shadow .15s; }
+.upaths a:hover { box-shadow: 0 8px 24px rgba(19,32,58,.12); }
+.upaths .flag { font-size: 34px; line-height: 1; }
+.upaths b { font-size: 20px; }
+.upaths span:not(.flag) { color: var(--muted); font-size: 15px; }
+.upaths em { font-style: normal; font-weight: 700; color: var(--sea); margin-top: auto; padding-top: 8px; }
+.ucols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 14px 0 8px; }
+.ucols3.two { grid-template-columns: 1fr 1fr; }
+.ucols3 > div { border-top: 3px solid var(--sea); padding-top: 10px; }
+.ucols3 > div b { font-size: 17px; }
+.ucols3 > div p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+.udeg { width: 100%; }
+@media (min-width: 861px) {
+  .usteps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .usteps li { border: 1px solid var(--line); border-top: 3px solid var(--sea); background: var(--card); padding: 54px 18px 18px; }
+  .usteps li::before { left: 18px; top: 14px; }
+  .usteps li b { font-size: 17px; } .usteps span { font-size: 14.5px; }
+  .uwcontent table.ucal { max-width: 560px; }
+}
+@media (max-width: 860px) {
+  body.uweb .uw-in { padding-left: 16px; padding-right: 16px; }
+  .upaths, .ucols3, .ucols3.two { grid-template-columns: 1fr; }
+  .udgrid { grid-template-columns: 1fr 1fr; gap: 10px; }
+}
+@media (max-width: 480px) { .udgrid { grid-template-columns: 1fr; } }
+@media (min-width: 861px) { .uwcontent .go.big { width: auto; display: inline-flex; padding: 14px 48px; border-radius: 6px; } .uwcontent .go.ghost { border-radius: 6px; } }
