@@ -4109,6 +4109,7 @@
      中身は日本語だけ（view = 'chart'）。お知らせは NEWS に足す（新しいものを上に） */
   const USITE = { about: ['🏛️', '大学案内', '理念・校章・学年暦'], academics: ['📚', '学部と学科', '5つの学部と学科・科目カタログ'], admissions: ['🎓', '入学', '出願の流れ・始められる日'], life: ['🌱', '学生生活', '在学生の入口・学びの道具'], news: ['📰', 'お知らせ', '新しいこと'] };
   const NEWS = [
+    ['2026-12-06', '大学の色とページのデザインを新しくしました', '大学の色は、本物の海と空の色からとった「外洋の海」と「晴れた空」。ページは、目にやさしい白と文字だけのシンプルな形にしました。'],
     ['2026-12-06', '学科の下に「専攻」ができました', '大学 → 学部 → 学科 → 専攻。科目選択で専攻ごとに科目をしぼれます。専攻は決めなくても、どの科目もとれます。'],
     ['2026-12-06', '科目選択に英語学科の科目が入りました', '人文学部の「英語学科」から、英語の科目もほかの科目と同じ一覧で選べます。'],
     ['2026-12-06', '日本語の名前を「とわな大学」にしました', '英語の名前は Towana Academy のままです。大学のページも、大学案内・学部と学科・入学・学生生活・お知らせの5つに分けました。'],
@@ -4132,14 +4133,6 @@
     <div><h4>規則</h4><a href="terms/">利用規約</a><a href="privacy/">プライバシーポリシー</a><a href="integrity/">学業上の誠実さの規定</a></div></div>
     <p class="uwcopy">© 2026 Towana Academy · まだ公的な認定は受けていません。学位・単位・GPA は、学びの正直な記録です。</p></div></footer>`;
   // 広い帯の絵：夜明けの空・太陽・緑の丘・青い水（校章の3色）
-  const UW_SCENE = `<svg class="uwscene" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="uwsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#13203a"/><stop offset=".62" stop-color="#24406b"/><stop offset="1" stop-color="#7c5a5a"/></linearGradient><radialGradient id="uwglow" cx=".72" cy=".62" r=".35"><stop offset="0" stop-color="#f2b544" stop-opacity=".55"/><stop offset="1" stop-color="#f2b544" stop-opacity="0"/></radialGradient></defs>
-    <rect width="1200" height="420" fill="url(#uwsky)"/><rect width="1200" height="420" fill="url(#uwglow)"/>
-    <g fill="#f7f3ea" opacity=".7"><circle cx="160" cy="60" r="1.6"/><circle cx="300" cy="110" r="1.2"/><circle cx="520" cy="44" r="1.4"/><circle cx="640" cy="120" r="1"/><circle cx="980" cy="70" r="1.5"/><circle cx="1110" cy="40" r="1.1"/><circle cx="820" cy="30" r="1.2"/></g>
-    <circle cx="870" cy="268" r="58" fill="#D9573B"/>
-    <path d="M0 300 C180 250 330 262 470 292 C620 324 760 262 900 282 C1020 300 1110 286 1200 270 V420 H0Z" fill="#2f6e47"/>
-    <path d="M0 330 C200 300 380 318 560 338 C760 360 960 318 1200 322 V420 H0Z" fill="#3F8F5A"/>
-    <path d="M0 368 C240 352 520 380 760 366 C960 354 1080 360 1200 352 V420 H0Z" fill="#3B7BBF"/>
-    <path d="M60 392 H260 M420 384 H600 M820 396 H1040" stroke="#f7f3ea" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/></svg>`;
   const uniCount = () => {
     const open = d => d && d.levels ? sjInfo(d).filter(x => !x.sj.soon && !x.sj.xl && (x.sj.units || []).length) : [];
     const la = open(PACKS[UNI]), en = open(PACKS.en), f = new Set(la.map(x => String(x.code).split(' ')[0]));
@@ -4152,22 +4145,19 @@
     setHash(mine ? 'univ' : '');
     const qs = qtrsAround(today()), qi = qs.findIndex(q => q.e >= today()), yr = qs.slice(qi, qi + 4);
     const kei = KEI.map(([kk, kn, fs]) => [kk, kn, fs.filter(f => c.fields.has(f))]).filter(([, , fs]) => fs.length);
-    const KICON = { hum: '📜', soc: '🏛️', nat: '🔬', eng: '🤖', gen: '🧭' };
     app.innerHTML = `
       <div class="usite uweb-top">
         ${usNav('top')}
-        <section class="uwhero">${UW_SCENE}<div class="uw-in"><div class="uwhero-t">
-          <p class="uwkick">TOWANA ACADEMY · <i>${esc(ab.motto || 'Lux et Nexus')}</i></p>
+        <section class="uwhero"><div class="uw-in"><div class="uwhero-t">
+          <p class="uwkick">${esc((ab.motto || 'Lux et Nexus').toUpperCase())}</p>
           <h1>物語で学ぶ、<br>オンラインの大学。</h1>
           <p class="uwlead">世界のトップ大学の学びの体験を、だれでも、いちばん効率よく。どの授業も実話から始まる物語です。</p>
-          <div class="uwcta">${mine ? `<a class="uwbtn gold" href="${urlOf('home')}">▶ 私の科目へ</a><span class="uwnow">${esc(termName(mine))}</span>` : `<button class="uwbtn gold" data-apply>出願する</button><a class="uwbtn line" href="${urlOf('academics')}">学部と学科を見る</a>`}</div></div></div></section>
-        <section class="uwquick"><div class="uw-in">${['about', 'academics', 'admissions', 'life'].map(k => `<a href="${urlOf(k)}"><span aria-hidden="true">${USITE[k][0]}</span><b>${USITE[k][1]}</b><small>${USITE[k][2]}</small><i aria-hidden="true">→</i></a>`).join('')}</div></section>
+          <div class="uwcta">${mine ? `<a class="uwbtn" href="${urlOf('home')}">▶ 私の科目へ</a><span class="uwnow">${esc(termName(mine))}</span>` : `<button class="uwbtn" data-apply>出願する</button><a class="uwmore" href="${urlOf('academics')}">学部と学科を見る →</a>`}</div></div></div></section>
         <section class="uwsec"><div class="uw-in"><div class="uwsech"><h2>学部</h2><a href="${urlOf('academics')}">すべての学部と学科 →</a></div>
-          <div class="uwgrid5">${kei.map(([kk, kn, fs]) => `<a class="uwfac" href="${urlOf('academics')}#${kk}"><span aria-hidden="true">${KICON[kk] || '📚'}</span><b>${esc(kn)}</b><small>${fs.map(f => esc(FLD[f] ? FLD[f][1] : f)).join('・')}</small></a>`).join('')}</div></div></section>
+          <div class="uwgrid5">${kei.map(([kk, kn, fs]) => `<a class="uwfac" href="${urlOf('academics')}#${kk}"><b>${esc(kn)}</b><small>${fs.map(f => esc(FLD[f] ? FLD[f][1] : f)).join('・')}</small></a>`).join('')}</div></div></section>
         <section class="uwsec alt"><div class="uw-in uwcols">
           <div class="uwnewsbox"><div class="uwsech"><h2>お知らせ</h2><a href="${urlOf('news')}">一覧 →</a></div>${newsList(4)}</div>
           <aside class="uwcal"><div class="uwsech"><h2>学年暦</h2><a href="${urlOf('about')}#cal">くわしく →</a></div><ul>${yr.map(q => `<li class="${q.s <= today() && today() <= q.e ? 'now' : ''}"><b>${esc(q.n)}学期</b><span>${esc(dShort(q.s))} 〜 ${esc(dShort(q.e))}</span></li>`).join('')}</ul></aside></div></section>
-        <section class="uwfacts"><div class="uw-in"><p><b>${kei.length}</b><span>学部</span></p><p><b>${c.fields.size}</b><span>学科</span></p><p><b>${c.n}</b><span>開講科目</span></p><p><b>4</b><span>学期 / 年</span></p></div></section>
         <section class="uwsec"><div class="uw-in uwjoin"><div><h2>いつでも、ここから始められます。</h2><p>出願書・入学テスト・合格通知まで約5分。ログインしなくても出願できます。</p></div>${mine ? `<a class="uwbtn" href="${urlOf('home')}">私の科目へ</a>` : `<button class="uwbtn" data-apply>出願する</button>`}</div></section>
         ${usFoot()}
       </div>`;
@@ -4207,7 +4197,7 @@
         <h2 class="group">入学の2つの道</h2>
         <div class="upaths"><a href="${urlOf('dept/en')}"><span class="flag" aria-hidden="true">🗽</span><b>${esc(PACKS.en.dept || '英語学科')}</b><span>アメリカ英語。ゼロから4年で B2。入学テストで学年が決まります。</span><em>くわしく →</em></a>
         <a href="${urlOf('dept/' + UNI)}"><span class="flag" aria-hidden="true">🧭</span><b>${esc(PACKS[UNI].dept)}</b><span>どの学部の科目もとれます。専攻はあとで決められます。</span><em>くわしく →</em></a></div>
-        <p><a class="go ghost" href="catalog/">📖 科目カタログ（すべての科目）</a></p>
+        <p><a class="go ghost" href="catalog/">科目カタログ（すべての科目） →</a></p>
         <h2 class="group">学位</h2>
         <table class="tr udeg"><tr><th>学位</th><th>単位</th><th>ふつうの年数</th></tr>${(PACKS[UNI].degrees || PACKS.en.degrees || []).map(g => `<tr><td><b>${esc(g.title)}</b></td><td>${g.total} 単位</td><td>${g.after / 2} 年</td></tr>`).join('')}</table>
         <details class="more soonl"><summary>準備中の学科（学びたいものに投票）</summary>
@@ -4241,7 +4231,7 @@
       h = newsList(NEWS.length);
     }
     app.innerHTML = `<div class="usite">${usNav(k)}
-      <section class="uwpage-h">${UW_SCENE}<div class="uw-in"><p class="uwcrumb"><a href="${urlOf('univ')}">トップ</a> › ${T[1]}</p><h1>${T[1]}</h1><p>${T[2]}</p></div></section>
+      <section class="uwpage-h"><div class="uw-in"><p class="uwcrumb"><a href="${urlOf('univ')}">トップ</a> › ${T[1]}</p><h1>${T[1]}</h1><p>${T[2]}</p></div></section>
       <div class="uw-in uwbody"><nav class="uwside" aria-label="${T[1]}">${UPG.map(x => `<a href="${urlOf(x)}" class="${x === k ? 'on' : ''}">${USITE[x][1]}</a>`).join('')}</nav><div class="uwcontent">${h}</div></div>
       ${usFoot()}</div>`;
     app.querySelectorAll('[data-apply]').forEach(b => b.onclick = () => applyScreen());
