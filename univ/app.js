@@ -2908,10 +2908,48 @@
           ${rows.map(z => `<tr class="${z.st === 'C' || z.st === 'T' ? 'got' : ''}"><td class="code">${esc(z.x.code)}</td><th>${esc(nm(z.x.sj))}</th><td>${z.x.sj.credits}</td><td class="gr">${gr(z)}</td></tr>`).join('') || `<tr><td colspan="4" class="can">${t('この学期の科目はありません')}</td></tr>`}
         </table>
         <dl class="nums trsum"><div><dt>${t('この学期の単位')}</dt><dd>${got}</dd></div><div><dt>${t('この学期の GPA')}</dt><dd>${gpa != null ? gpa.toFixed(2) : '—'}</dd></div></dl>
+        <p class="trprint"><button class="go ghost" id="trPrint">🖨 ${t('成績証明書を印刷')}</button><span class="small">${t('期末のあとに決まった成績だけが載ります。PDF にも保存できます。')}</span></p>
       </section>`;
+    document.getElementById('trPrint').onclick = printTranscript;
     document.getElementById('trTerm').onchange = e => transcript(e.target.value);
     document.getElementById('trAy').onchange = e => { const a = e.target.value === '' ? null : +e.target.value, x = T.filter(y => y.ay === a); transcript(x.length ? x[x.length - 1].k : undefined); };
     window.scrollTo(0, 0);
+  }
+  /* 証明書の印刷（2026-12-06 ひびき「成績証明書をプリントするボタンあればいいな」「卒業もまた同じく。（卒業したら）」）。
+     ブラウザの印刷（PDF に保存も）で出す。印刷の時だけ #printdoc を見せる（style.css の @media print）。校章・校名・学生名・学籍番号・発行日・「未認定」の注記。
+     成績証明書は、期末のあとに決まった成績だけ（単位 C・認定 T・F）。申請中（期末前）の科目は載せない。卒業証明書は、学位をとった人だけ */
+  const CERT_NOTE = 'とわな大学は、まだ公的な認定（アクレディテーション）を受けていません。この証明書の単位・成績・学位は、とわな大学の正直な学びの記録で、公的な学位の証明にはなりません。 / Towana University is not accredited yet. The credits, grades and degrees shown here are its own honest records of learning, not an official degree.';
+  function printDoc(title, body) {
+    let d = document.getElementById('printdoc'); if (!d) { d = document.createElement('div'); d.id = 'printdoc'; document.body.appendChild(d); }
+    d.innerHTML = `<div class="pd"><header class="pdh"><img src="${BASE}seal.svg" alt="" width="64" height="64"><div><p class="pdu">とわな大学 <span>Towana University</span></p><h1>${title}</h1></div></header>${body}<p class="pdn">${esc(CERT_NOTE)}</p><p class="pdi">${esc('発行日 / Issued: ' + today())}</p></div>`;
+    document.body.classList.add('printing');
+    const done = () => { document.body.classList.remove('printing'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    setTimeout(() => { try { window.print(); } catch (e) { done(); } }, 60);
+  }
+  const certWho = (p, r) => `<dl class="pdw"><div><dt>氏名 / Name</dt><dd>${esc(myName() || '—')}</dd></div><div><dt>学籍番号 / Student ID</dt><dd>${esc(r.student ? r.student.id : '—')}</dd></div><div><dt>学科 / Department</dt><dd>${esc(p.dept || '')}${p.deptT ? ' / ' + esc(p.deptT) : ''}</dd></div><div><dt>入学日 / Enrolled</dt><dd>${esc(r.enrolled || (r.student && r.student.date) || '—')}</dd></div></dl>`;
+  function printTranscript() {
+    const p = pack(), r = regOf(p), e = earned(p);
+    const ks = Object.keys(r.terms).sort((a, b) => a - b);
+    const terms = ks.map(k => {
+      const d = (r.dates || {})[k], name = d ? ayOf(d.s) + '年度 ' + termSpan(d.s).n : tlName(p, k === '0' ? '0' : r.tl[k] || 'S' + k);
+      const rows = (r.terms[k] || []).map(id => { const x = infoOf(p, id); if (!x) return null; const st = (r.fails[k] || []).includes(id) ? 'F' : sjState(p, x.sj), L = letterOf(p, x.sj);
+        if (st === 'C' && L) return [x, L[1], x.sj.credits, L[2]]; if (st === 'T') return [x, 'T', x.sj.credits, null]; if (st === 'F') return [x, integ(p).xf[id] ? 'XF' : 'F', 0, 0]; return null; }).filter(Boolean);
+      if (!rows.length) return '';
+      const g = rows.filter(z => z[3] != null), gcr = g.reduce((a, z) => a + z[0].sj.credits, 0), gpa = gcr ? g.reduce((a, z) => a + z[3] * z[0].sj.credits, 0) / gcr : null;
+      return `<h2>${esc(name)}</h2><table><tr><th>番号 Code</th><th>科目 Course</th><th>単位 Cr</th><th>成績 Grade</th></tr>${rows.map(([x, gr, c]) => `<tr><td>${esc(x.code)}</td><td>${esc(x.sj.title)}${x.sj.titleT ? `<br><small>${esc(x.sj.titleT)}</small>` : ''}</td><td>${c}</td><td>${esc(gr)}</td></tr>`).join('')}</table>
+        <p class="pds">この学期の単位 ${rows.reduce((a, z) => a + z[2], 0)} · GPA ${gpa != null ? gpa.toFixed(2) : '—'}</p>`;
+    }).join('');
+    printDoc('成績証明書 <span>Official Transcript</span>', certWho(p, r) + (terms || '<p>まだ確定した成績はありません。/ No final grades yet.</p>')
+      + `<p class="pdt">合計単位 Total credits <b>${e.total}</b>${e.G ? `（編入の認定 ${e.G} をふくむ / incl. ${e.G} transfer）` : ''} · 通算 GPA Cumulative GPA <b>${e.gpa != null ? e.gpa.toFixed(2) : '—'}</b></p>
+        <p class="small">T＝認定 / transfer credit · 成績は期末試験のあとに確定 / Grades are final only after the final exam.</p>`);
+  }
+  function printDiploma(id) {
+    const p = pack(), r = regOf(p), d = degOf(p, id), on = r.deg && r.deg[id]; if (!d || !on) return;
+    printDoc('卒業証明書 <span>Certificate of Graduation</span>', certWho(p, r)
+      + `<div class="pdd"><p>上記の者は、本学所定の課程を修め、<b>${esc(d.title)}</b> の学位を授与されたことを証明します。</p>
+        <p><i>This is to certify that the above student has completed the required program and was awarded the degree of <b>${esc(d.titleT || d.title)}</b>.</i></p>
+        <p>学位授与日 / Date conferred: <b>${esc(on)}</b></p></div>`);
   }
   /* 卒業まで（2026-12-06 ひびき「卒業ページを追加する。卒業するために必要な単位とかがみれる」）：#grad。成績の上と、マイページの学籍から入る。
      学位ごとに：あと何単位か・区分ごとの単位（取った / 必要）・コア科目（✓／まだ／準備中）・登録して終えた学期。数は earned・coreOf・termsDone と同じ（卒業の判定 degreeMet と同じもの） */
@@ -2929,6 +2967,7 @@
         <h2 class="group">${got ? '🎓 ' : ''}${esc(nm(d))}</h2>
         <p class="gbig">${got ? t('{0} に取得', esc(got)) : left ? t('あと <b>{0}</b> 単位', left) : t('単位はそろいました')}<span class="small"> · ${t('{0} / {1} 単位', Math.min(e.total, d.total), d.total)}${e.G ? ' · ' + t('編入の認定 {0} 単位をふくむ', e.G) : ''}</span></p>
         <table class="tr grades">${rows.map(row).join('')}${tn ? row([t('登録して終えた学期'), td, tn]) : ''}</table>
+        ${got ? `<p><button class="go ghost" data-diploma="${esc(d.id)}">🖨 ${t('卒業証明書を印刷')}</button></p>` : ''}
         ${core.length ? `<h3 class="lvh">${t('コア科目（必ずとる）')}</h3><ul class="gcore">${core.map(x => { const ok = hasCr(p, x.sj), soon = notReady(x.sj) && !ok && sjState(p, x.sj) !== 'IP'; return `<li class="${ok ? 'got' : ''}"><span aria-hidden="true">${ok ? '✓' : '○'}</span><span class="code">${esc(x.code)}</span> ${esc(nm(x.sj))}${soon ? ` <small>${t('準備中')}</small>` : sjState(p, x.sj) === 'IP' ? ` <small>${t('申請中')}</small>` : ''}</li>`; }).join('')}</ul>` : ''}
       </section>`;
     };
@@ -2936,8 +2975,8 @@
       <section class="home transcript gr2 grad">
         <p class="small">${t('卒業は、単位の合計・区分ごとの単位・コア科目・学期の数がすべてそろった時です。単位は、受かった科目（認定をふくむ）だけ数えます。')}${regOf(pack()).granted.length ? ' ' + t('編入生は、入学前の学期1つにつき15単位まで認定され（2年編入 30・3年編入 60）、学位の単位の1/4は、とわなで取ります。') : ''}</p>
         ${p.degrees.map(one).join('')}
-        <div class="golinks"><button class="golink slim" data-go="trn"><span aria-hidden="true">📄</span><span>${esc(grName())}</span><span class="gr" aria-hidden="true">›</span></button></div>
       </section>`;
+    app.querySelectorAll('[data-diploma]').forEach(b => b.onclick = () => printDiploma(b.dataset.diploma));
     window.scrollTo(0, 0);
   }
   // 科目の見出し：番号・分野・Honors・CEFR・状態
