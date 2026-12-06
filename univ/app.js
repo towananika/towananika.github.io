@@ -1506,6 +1506,43 @@
      副専攻（minor）は、届け出た学科で MINOR_CR 単位、うち 300番台以上 MINOR_UP 単位（アメリカの大学の minor 15〜18単位と同じくらい。仮の数字、ひびきにまだ聞いていない）。
      副専攻は届け出たものだけ学位に書く（アメリカの大学と同じ）。専攻と同じ学科は副専攻にできない */
   const MINOR_CR = 18, MINOR_UP = 6;
+  /* 卒業要件の本文（2026-12-06 ひびき「卒業要件をどっかにいれればいいな」「学習ページでも見れるようにすべきかも」）：
+     大学のサイト academics/requirements/ と、マイ学習の 卒業 → #grad/rules の両方がこの1つを出す（数字は FAC_REQ・MINOR_CR・学位のデータから） */
+  function gradRulesHtml() {
+    const P = PACKS[UNI] || PACKS.en, D = (P && P.degrees) || [], aa = D.find(d => d.id === 'aa') || { total: 60, gen: 15 }, ba = D.find(d => d.id === 'ba') || { total: 120, gen: 30, after: 8 };
+    const res = Math.ceil(ba.total / 4), H = FAC_REQ.hum[0];
+    const FN = [['hum', '人文学部'], ['soc', '社会科学部'], ['nat', '理学部'], ['eng', '工学部']];
+    const pat = [['主専攻のみ', H], ['二重専攻（主専攻＋第二専攻）', H * 2], ['主専攻＋副専攻', H + MINOR_CR], ['主専攻＋副専攻2つ', H + MINOR_CR * 2]];
+    return `<div class="gradrules">
+      <p>卒業に必要なのは、<b>総単位</b>と、<b>教養・専攻（あれば副専攻）</b>の単位です。要件は、新入生も編入生も同じです。科目は1つ3単位が基本です。</p>
+      <h2 class="group">必要な単位</h2>
+      <table class="tr grades"><tr class="gch"><th></th><td>学士</td><td>準学士</td></tr>
+        <tr><th>総単位</th><td><b>${ba.total}</b></td><td>${aa.total}</td></tr>
+        <tr><th>教養</th><td><b>${ba.gen}</b></td><td>${aa.gen}</td></tr>
+        <tr><th>主専攻<span class="small">学部ごと（下の表）</span></th><td><b>${FAC_REQ.hum[0]}〜${FAC_REQ.eng[0]}</b></td><td>—</td></tr>
+        <tr><th>副専攻<span class="small">届け出たときだけ。1つにつき</span></th><td><b>${MINOR_CR}</b></td><td>—</td></tr>
+        <tr><th>自由選択</th><td>のこり</td><td>のこり</td></tr></table>
+      <h2 class="group">学部ごとの専攻の単位</h2>
+      <table class="tr grades"><tr class="gch"><th>学部</th><td>専攻</td><td>うち300番台以上</td></tr>${FN.map(([k, l]) => `<tr><th>${l}</th><td><b>${FAC_REQ[k][0]}</b></td><td>${FAC_REQ[k][1]}</td></tr>`).join('')}</table>
+      <p class="small">${FAC_WHY} 副専攻は、どの学部でも ${MINOR_CR} 単位（うち300番台以上 ${MINOR_UP}）です。</p>
+      <h2 class="group">専攻の形</h2>
+      <p>入学したら、だれでも<b>自由専攻</b>です。専攻の形は4つから選べます（人文学部・社会科学部の例）。</p>
+      <table class="tr grades"><tr class="gch"><th>形</th><td>専攻・副専攻の単位</td></tr>${pat.map(([l, n]) => `<tr><th>${l}</th><td><b>${n}</b></td></tr>`).join('')}</table>
+      <ul class="strl"><li>主専攻・第二専攻・副専攻は、それぞれが要件をすべて満たします。副専攻2つは、1つずつ ${MINOR_CR} 単位です（2つ合わせて ${MINOR_CR * 2} 単位、ではありません）。</li>
+        <li>両方の学科に入る科目は<b>主専攻に数え</b>、第二専攻・副専攻には重ねて数えません。</li>
+        <li>第二専攻と副専攻は同時に取れません。</li>
+        <li>二重専攻の学位は1つで、主専攻と第二専攻の名前が書かれます。副専攻は学位ではなく、成績証明書と卒業証明書に記載されます。</li></ul>
+      <h2 class="group">編入・ほかの大学の単位</h2>
+      <ul class="strl"><li>入学のときの認定は、<b>2年編入 30単位</b>・<b>3年編入 60単位</b>です。4年編入はありません（ほかの大学で4年だった人も3年編入）。</li>
+        <li>入学のあと、ほかの大学の成績を読み込んで認定することもできます（T と書かれ、GPA には入りません）。</li>
+        <li>認定した単位は、先に教養に充て、残りは内容が合えば専攻・副専攻にも数えます。</li>
+        <li>それぞれの専攻・副専攻の<b>半分以上</b>と、学位の単位のうち<b>最低 ${res} 単位</b>は、とわな大学で修得します。</li></ul>
+      <h2 class="group">成績と学期</h2>
+      <ul class="strl"><li>F の科目は 0 単位です。F が少しあっても、ほかの科目で単位がそろえば卒業できます。卒業に最低の GPA はありません。</li>
+        <li>ただし、コア科目（学位の必修）は合格が必要です。F なら取り直します。</li>
+        <li>科目を登録して終えた学期の数も見ます：学士は 新入生 ${ba.after || 8}・2年編入 ${(ba.after || 8) - 2}・3年編入 ${(ba.after || 8) - 4} 学期。1学期は18単位（6科目）までです。</li></ul>
+      <p class="small">数字は単位数です（3単位＝1科目）。専攻と副専攻の単位はいまの仮の数字で、科目がそろうにつれて見直すことがあります。</p></div>`;
+  }
   const planOf = p => regOf(p).mplan || { major: '', minor: '' };
   /* 専攻の形は4つだけ（2026-12-06 ひびき「１つ専攻、二重専攻、1+副専攻、1+２つの副専攻」）：MPAT。二重専攻と副専攻はいっしょにとれない。副専攻の2つめは r.mplan.minor2 */
   /* 呼び名（2026-12-06 ひびき「その表現にしよ」）：1つめの専攻＝主専攻（first major）、2つめ＝第二専攻（second major）。二重専攻＝主専攻＋第二専攻 */
@@ -3347,9 +3384,22 @@
         ${one(p.degrees[p.degrees.length - 1])}
         <p><button class="addcrs" id="toSim">🧮 ${t('卒業要件のシミュレーション')}</button></p>
         <p class="small">${t('専攻の形（二重専攻・副専攻）や学部を変えたときに、必要な単位がどう変わるかを確認できます。')}</p>
+        <p><button class="addcrs" id="toRules">📘 ${t('卒業要件')}</button></p>
+        <p class="small">${t('卒業に必要な単位・専攻の形・編入の単位などの決まりです。')}</p>
       </section>`;   // 卒業（いちばん上の学位）だけ。学位の名前の見出しは出さない（ひびき「学士とか表現いらない」）。証明書には学位の名前を残す
     app.querySelectorAll('[data-diploma]').forEach(b => b.onclick = () => printDiploma(b.dataset.diploma));
     document.getElementById('toSim').onclick = () => simPage();
+    document.getElementById('toRules').onclick = () => gradRulesPage();
+    window.scrollTo(0, 0);
+  }
+  function gradRulesPage() {
+    view = 'home'; focus(false); setHash('grad/rules');
+    app.innerHTML = `<section class="home transcript gr2 grad">
+        <div class="where"><button class="back" id="ruleBack">← <span class="ql">${t('卒業')}</span></button><b class="tt">${t('卒業要件')}</b></div>
+        ${gradRulesHtml()}
+        <p><button class="addcrs" id="toSim2">🧮 ${t('卒業要件のシミュレーション')}</button></p></section>`;
+    document.getElementById('ruleBack').onclick = () => gradPage();
+    document.getElementById('toSim2').onclick = () => simPage();
     window.scrollTo(0, 0);
   }
   /* 卒業要件のシミュレーション（2026-12-06 ひびき「編入別また副専攻や複数専攻なども見れるようにシミュページを下に置く。全面には普通に自分の場合の卒業要件で良い」）：#grad/sim。
@@ -4220,7 +4270,7 @@
      例外：入学は1ページ（新入生と編入生をまとめる、2026-12-06 ひびき）、お知らせは一覧。下位ページを足す時はフォルダ（index.html）も作る */
   const PSUB = {
     about: ABOUT_SUB,
-    academics: [['hum', '人文学部', ''], ['soc', '社会科学部', ''], ['nat', '理学部', ''], ['eng', '工学部', ''], ['gen', '教養学部', ''], ['degrees', '学位', '準学士と学士・単位と年数'], ['soon', '準備中の学科', '次に開く学科に投票']],
+    academics: [['hum', '人文学部', ''], ['soc', '社会科学部', ''], ['nat', '理学部', ''], ['eng', '工学部', ''], ['gen', '教養学部', ''], ['degrees', '学位', '準学士と学士・単位と年数'], ['requirements', '卒業要件', '必要な単位・専攻の形・編入の単位'], ['soon', '準備中の学科', '次に開く学科に投票']],
     life: [['students', '在学生の入口', 'マイ学習・科目選択・成績・マイページ'], ['tools', '学びの道具', '今日の復習・物語・適性ラボ'], ['rules', '学生の決まり', '誠実さの規定・利用規約・プライバシー']]
   };
   const [TW0, TW1] = String(window.TW_PAGE || '').split('/');
@@ -4260,7 +4310,7 @@
       if (k === 'map' && ok) return mapPage(arg);
       if (k === 'register' && ok) return regScreen();
       if (k === 'transcript' && ok) return arg === 'import' ? importPage() : transcript();
-      if (k === 'grad' && ok) return arg === 'sim' ? simPage() : gradPage();
+      if (k === 'grad' && ok) return arg === 'sim' ? simPage() : arg === 'rules' ? gradRulesPage() : gradPage();
       if (k === 'status' && ok) { const s0 = enrollInfo(pack()).st; return arg === 'major' && p && p.id === UNI ? planPage() : arg === 'leave' && ['in', 'rest'].includes(s0) ? leavePage() : arg === 'quit' && ['in', 'rest', 'leave'].includes(s0) ? quitPage() : statusPage(); }
       if (k === 'mypage') return myPage(arg);
       if (k === 'aptitude' && p && isUni(p)) return S.apt ? aptProfile(home) : aptLab();
@@ -4712,7 +4762,7 @@
     <div class="uwfcols">
     <!-- 校章と校名の列はなし（上のヘッダーにあるので。2026-12-06 ひびき「とわなロゴのところはいらない」） -->
     <div><h4>大学について</h4><a href="${urlOf('about')}">大学案内</a><a href="${urlOf('about/calendar')}">学年暦</a><a href="${urlOf('news')}">お知らせ</a></div>
-    <div><h4>学び</h4><a href="${urlOf('academics')}">学部と学科</a><a href="catalog/">科目カタログ</a><a href="${urlOf('dept/en')}">英語学科</a></div>
+    <div><h4>学び</h4><a href="${urlOf('academics')}">学部と学科</a><a href="${urlOf('academics/requirements')}">卒業要件</a><a href="catalog/">科目カタログ</a><a href="${urlOf('dept/en')}">英語学科</a></div>
     <div><h4>入学</h4><a href="${urlOf('admissions')}">入学案内</a><a href="${urlOf('admissions')}#fresh">新入生</a><a href="${urlOf('admissions')}#xfer">編入生</a></div>
     <div><h4>在学生</h4><a href="${urlOf('home')}">マイ学習</a><a href="${urlOf('life')}">学生生活</a><a href="integrity/">学業上の誠実さの規定</a></div></div>
     <div class="uwcopy"><p>© 2026 Towana University · まだ公的な認定は受けていません。学位・単位・GPA は、学びの正直な記録です。</p>
@@ -4809,6 +4859,7 @@
       const fac = kk => { const f = fl.find(x => x[2] === kk); return f ? `<div class="udgrid">${f[1].map(x => `<div class="udcard"><b>${FLD[x] ? `<span aria-hidden="true">${FLD[x][0]}</span> ` : ''}${esc(dn(x))}</b><small>${c.la.filter(y => String(y.code).startsWith(x + ' ')).length} 科目${(majorsOf(PACKS[UNI]).find(o => o.f === x) || {}).open ? ' · 専攻にできます' : ' · 専攻は科目がそろってから'}</small>${MAJ[x] ? `<ul class="umjl">${MAJ[x].map(m => `<li>${esc(m[1])}</li>`).join('')}</ul>` : ''}</div>`).join('')}</div><p class="small">${(() => { const k0 = keiOf(f[1][0]), r0 = FAC_REQ[k0]; return k0 === 'gen' ? '' : `この学部の専攻に必要な単位：<b>${r0[0]} 単位</b>（${r0[0] / 3}科目、うち300番台以上 ${r0[1]}）。${FAC_WHY}`; })()}</p>
         <p class="small">学科の中の道すじが専攻です（決めなくても、どの科目もとれます）。すべての科目は<a href="catalog/">科目カタログ</a>で見られます。</p>` : ''; };
       const AC = {
+        requirements: gradRulesHtml(),
         degrees: `<table class="tr udeg"><tr><th>学位</th><th>単位</th><th>ふつうの年数</th></tr>${(PACKS[UNI].degrees || PACKS.en.degrees || []).map(g => `<tr><td><b>${esc(g.title)}</b></td><td>${g.total} 単位</td><td>${g.after / 2} 年</td></tr>`).join('')}</table>
         <p class="small">単位は、かけた時間ではなく、学習目標を身につけたかで決まります。1学期は18単位まで。</p>`,
         soon: `<p>学びたいものを押してください。次に開く学科を決める参考にします。</p>
@@ -4830,7 +4881,7 @@
         <div class="ucols3 two"><div><b>英語学科</b><p>ゼロからでも始められます。1年の A1 から。</p></div><div><b>自由専攻</b><p>入学すると、だれでも自由専攻から。どの学部の科目も自由にとれます。</p></div></div>
         <h2 class="group" id="xfer">編入生</h2>
         <ol class="usteps"><li><b>出願書</b><span>新入生と同じ出願書で「2年編入」か「3年編入」を選びます</span></li><li><b>編入試験</b><span>英語学科は英語の力を約5分で（B1 で2年・B2 で3年）。自由専攻は、それより前の学年の科目から20問で、80点で合格</span></li><li><b>認定と合格通知</b><span>2年編入は30単位、3年編入は60単位を入学のときに認定。届かなければ1年から入学します</span></li></ol>
-        <div class="ucols3 two"><div><b>とわなの準学士から</b><p>60単位で準学士をとったあと、B2 チェックに合格すると3年へ進めます。</p></div><div><b>足りない基礎は</b><p>1〜2年の内容で抜けているところは、橋わたしの科目（ブリッジ）で補えます。編入で認定するのは最大60単位（3年編入）。ほかの大学で4年だった人も3年編入です。</p></div></div>
+        <div class="ucols3 two"><div><b>とわなの準学士から</b><p>60単位で準学士をとったあと、B2 チェックに合格すると3年へ進めます。</p></div><div><b>足りない基礎は</b><p>1〜2年の内容で抜けているところは、橋わたしの科目（ブリッジ）で補えます。編入で認定するのは最大60単位（3年編入）。ほかの大学で4年だった人も3年編入です。<a href="${urlOf('academics/requirements')}">卒業要件 →</a></p></div></div>
         <h2 class="group" id="boshu">学生募集（2027年度）</h2>
         <table class="tr ureq"><tbody>
           <tr><th>募集する課程</th><td>${(PACKS[UNI].degrees || []).concat(PACKS.en ? (PACKS.en.degrees || []) : []).filter((g, i, a) => a.findIndex(x => x.title === g.title) === i).map(g => esc(g.title) + '（' + g.total + '単位）').join('、') || '準学士（60単位）・学士（120単位）'}</td></tr>
