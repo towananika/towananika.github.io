@@ -1494,7 +1494,7 @@
   const KEI = [['hum', '人文学部', ['HUM', 'PHI', 'HIS', 'LIT', 'LIN', 'KOR', 'JPN', 'CHN', 'ENG', 'ANG']], ['soc', '社会科学部', ['ECO', 'PSY', 'SOC', 'ANT']], ['nat', '理学部', ['SCI', 'BIO', 'STA']], ['eng', '工学部', ['AI']], ['gen', '教養学部', ['LAS', 'LA', 'GEN', 'xl', 'etc']]];
   /* 学位名は学部ごと（2026-12-06 ひびき「ICU の方法に従う」「学部別にするんじゃない？」）：学位名は主専攻の学部で決まり、専攻名は証書に別の行で書く（ICU の 学士（教養）＋メジャー と同じ形）。
      専攻がそろっていない（自由専攻）卒業は 学士（教養）。二重専攻でも学位は1つで、主専攻の学部の名前。準学士は今までどおり */
-  const FAC_DEG = { hum: ['学士（人文学）', 'Bachelor of Arts in Humanities'], soc: ['学士（社会科学）', 'Bachelor of Arts in Social Sciences'], nat: ['学士（理学）', 'Bachelor of Science'], eng: ['学士（工学）', 'Bachelor of Engineering'], gen: ['学士（教養）', 'Bachelor of Arts in Liberal Arts'] };
+  const FAC_DEG = { hum: ['学士（人文学）', 'Bachelor of Arts'], soc: ['学士（社会科学）', 'Bachelor of Arts'], nat: ['学士（理学）', 'Bachelor of Science'], eng: ['学士（工学）', 'Bachelor of Engineering'], gen: ['学士（教養）', 'Bachelor of Arts in Liberal Arts'] };
   const facOf = f => (KEI.find(k => k[2].includes(f)) || ['gen'])[0];
   const dipMajors = p => { if (p.id !== UNI) return { m1: p.id === 'en' ? 'ENG' : '', m2: '' }; const pl = planOf(p), met = majorsOf(p).filter(o => o.met).map(o => o.f), m1 = pl.major && met.includes(pl.major) ? pl.major : (met[0] || ''); return { m1, m2: pl.major2 && met.includes(pl.major2) && pl.major2 !== m1 ? pl.major2 : '' }; };
   const degNm = (p, d) => d.total >= 120 ? FAC_DEG[facOf(dipMajors(p).m1)] : [d.title, d.titleT || d.title];
