@@ -1842,9 +1842,9 @@
     const nav = document.getElementById('tabs'); if (!nav) return;
     const p = pack(), [k, a2] = curHash().split('/');
     // 自分の学科のページ（学科紹介・教育課程）も学習ページの中から見るので、タブを出したまま「授業」に
-    const on = !R && !document.body.classList.contains('focus') && !!p && isUni(p) && phase(p) !== 'new' && (['home', 'review', 'map', 'register', 'transcript', 'mypage', 'syllabus', 'course', 'entrance-report', 'aptitude'].includes(k) || (k === 'dept' && a2 === p.id));
+    const on = !R && !document.body.classList.contains('focus') && !!p && isUni(p) && phase(p) !== 'new' && (['home', 'review', 'map', 'register', 'transcript', 'grad', 'mypage', 'syllabus', 'course', 'entrance-report', 'aptitude'].includes(k) || (k === 'dept' && a2 === p.id));
     document.body.classList.toggle('tabbed', on); nav.hidden = !on; if (!on) return;
-    const cur = k === 'syllabus' || k === 'dept' ? 'register' : k === 'course' || k === 'review' || k === 'map' ? 'home' : k === 'entrance-report' ? 'transcript' : k;
+    const cur = k === 'syllabus' || k === 'dept' ? 'register' : k === 'course' || k === 'review' || k === 'map' ? 'home' : k === 'entrance-report' || k === 'grad' ? 'transcript' : k;
     nav.innerHTML = TABS.map(([id, l, d]) => `<a href="${urlOf(id)}" data-tab="${id}" ${id === cur ? 'class="on" aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg><span>${uiLang() === 'ja' ? l[0] : l[1]}</span></a>`).join('');
     nav.querySelectorAll('a').forEach(a => a.onclick = e => {
       e.preventDefault(); if (R) return; window.scrollTo(0, 0);
@@ -2877,13 +2877,14 @@
   /* 成績（2026-12-06 ひびき「せいせきは、年度と学期を選択して見れるように。ほかはいらん」）：
      年度と学期を選ぶと、その学期の科目と成績だけ。下にその学期の単位と GPA。年度はアメリカ式（秋に始まる：2026年度＝2026年秋〜2027年夏） */
   const ayOf = d => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m >= 9 ? y : y - 1; };
+  const gradLink = () => `<div class="golinks"><button class="golink slim" data-go="grad"><span aria-hidden="true">🎓</span><span>${t('卒業まで')}</span><span class="gsub">${t('必要な単位と残り')}</span><span class="gr" aria-hidden="true">›</span></button></div>`;
   function transcript(pick) {
     view = 'home'; focus(false); setHash('transcript');
     const p = pack(), r = regOf(p);
     edSync(p);
     const T = Object.keys(r.terms).sort((a, b) => a - b).map(k => { const d = (r.dates || {})[k]; return { k, ay: d ? ayOf(d.s) : null, name: d ? termSpan(d.s).n : tlName(p, k === '0' ? '0' : r.tl[k] || 'S' + k) }; });
     if (!T.length) {
-      app.innerHTML = `<section class="home transcript gr2"><p class="can">${t('まだ成績はありません。科目を選んで学び始めると、ここに学期ごとの成績が出ます。')}</p></section>`;
+      app.innerHTML = `<section class="home transcript gr2"><p class="can">${t('まだ成績はありません。科目を選んで学び始めると、ここに学期ごとの成績が出ます。')}</p>${gradLink()}</section>`;
       return;
     }
     const cur = T.find(x => x.k === String(pick)) || T.find(x => +x.k === r.term) || T[T.length - 1];
@@ -2898,6 +2899,7 @@
     const gr = z => z.st === 'T' ? 'T' : z.st === 'IP' ? t('申請中') : z.st === 'F' ? (integ(p).xf[z.x.sj.id] ? 'XF' : 'F') : z.st === 'I' ? 'I' : z.L ? z.L[1] + (z.rep ? ' R' : '') : '—';
     app.innerHTML = `
       <section class="home transcript gr2">
+        ${gradLink()}
         <div class="trsel">
           <label><span>${t('年度')}</span><select id="trAy">${ays.map(a => `<option value="${a == null ? '' : a}"${a === cur.ay ? ' selected' : ''}>${ayName(a)}</option>`).join('')}</select></label>
           <label><span>${t('学期')}</span><select id="trTerm">${inAy.map(x => `<option value="${x.k}"${x.k === k ? ' selected' : ''}>${esc(x.name)}${+x.k === r.term && !r.closed[x.k] ? ' · ' + t('いま') : ''}</option>`).join('')}</select></label>
@@ -2909,6 +2911,33 @@
       </section>`;
     document.getElementById('trTerm').onchange = e => transcript(e.target.value);
     document.getElementById('trAy').onchange = e => { const a = e.target.value === '' ? null : +e.target.value, x = T.filter(y => y.ay === a); transcript(x.length ? x[x.length - 1].k : undefined); };
+    window.scrollTo(0, 0);
+  }
+  /* 卒業まで（2026-12-06 ひびき「卒業ページを追加する。卒業するために必要な単位とかがみれる」）：#grad。成績の上と、マイページの学籍から入る。
+     学位ごとに：あと何単位か・区分ごとの単位（取った / 必要）・コア科目（✓／まだ／準備中）・登録して終えた学期。数は earned・coreOf・termsDone と同じ（卒業の判定 degreeMet と同じもの） */
+  function gradPage() {
+    view = 'home'; focus(false); setHash('grad');
+    const p = pack(), r = regOf(p), e = earned(p);
+    const one = d => {
+      const got = r.deg && r.deg[d.id], any = d.total - d.req - d.maj - d.gen - (d.min || 0), left = Math.max(0, d.total - e.total);
+      const free = Math.max(0, e.total - Math.min(e.req, d.req) - Math.min(e.maj, d.maj) - Math.min(e.gen, d.gen) - Math.min(e.min, d.min || 0));
+      const rows = [[t('専攻必須'), e.req, d.req], [t('専攻選択'), e.maj, d.maj], [t('教養'), e.gen, d.gen]].concat(d.min ? [[t('副専攻'), e.min, d.min]] : [], any > 0 ? [[t('自由選択'), free, any]] : []);
+      const row = ([l, h, n]) => `<tr class="${h >= n ? 'got' : ''}"><th>${l}</th><td>${Math.min(h, n)} / ${n}</td><td>${h >= n ? '✓' : t('あと {0}', n - h)}</td></tr>`;
+      const core = (d.core || []).map(id => infoOf(p, id)).filter(Boolean);
+      const tn = termsNeed(r, d), td = termsDone(r);
+      return `<section class="gradd ${got ? 'got' : ''}">
+        <h2 class="group">${got ? '🎓 ' : ''}${esc(nm(d))}</h2>
+        <p class="gbig">${got ? t('{0} に取得', esc(got)) : left ? t('あと <b>{0}</b> 単位', left) : t('単位はそろいました')}<span class="small"> · ${t('{0} / {1} 単位', Math.min(e.total, d.total), d.total)}</span></p>
+        <table class="tr grades">${rows.map(row).join('')}${tn ? row([t('登録して終えた学期'), td, tn]) : ''}</table>
+        ${core.length ? `<h3 class="lvh">${t('コア科目（必ずとる）')}</h3><ul class="gcore">${core.map(x => { const ok = hasCr(p, x.sj), soon = notReady(x.sj) && !ok && sjState(p, x.sj) !== 'IP'; return `<li class="${ok ? 'got' : ''}"><span aria-hidden="true">${ok ? '✓' : '○'}</span><span class="code">${esc(x.code)}</span> ${esc(nm(x.sj))}${soon ? ` <small>${t('準備中')}</small>` : sjState(p, x.sj) === 'IP' ? ` <small>${t('申請中')}</small>` : ''}</li>`; }).join('')}</ul>` : ''}
+      </section>`;
+    };
+    app.innerHTML = `
+      <section class="home transcript gr2 grad">
+        <p class="small">${t('卒業は、単位の合計・区分ごとの単位・コア科目・学期の数がすべてそろった時です。単位は、受かった科目（認定をふくむ）だけ数えます。')}</p>
+        ${p.degrees.map(one).join('')}
+        <div class="golinks"><button class="golink slim" data-go="trn"><span aria-hidden="true">📄</span><span>${esc(grName())}</span><span class="gr" aria-hidden="true">›</span></button></div>
+      </section>`;
     window.scrollTo(0, 0);
   }
   // 科目の見出し：番号・分野・Honors・CEFR・状態
@@ -3703,7 +3732,7 @@
   const PAGE = ['learn', 'dept'].concat(UPG).includes(TW0) ? TW0 : 'univ';
   const SUB = (PSUB[PAGE] && PSUB[PAGE].some(x => x[0] === TW1)) || (PAGE === 'admissions' && TW1 === 'apply') ? TW1 : '';   // 出願は入学の下 /univ/admissions/apply/（2026-12-06 ひびき「入学ページと学習ページを区分する」）
   const BASE = new URL(PAGE === 'univ' ? './' : SUB ? '../../' : '../', location.href).pathname.replace(/index\.html$/, '');
-  const LEARN_K = ['home', 'review', 'map', 'register', 'transcript', 'mypage', 'syllabus', 'course', 'entrance-report', 'aptitude'];
+  const LEARN_K = ['home', 'review', 'map', 'register', 'transcript', 'grad', 'mypage', 'syllabus', 'course', 'entrance-report', 'aptitude'];
   const pageOf = h => { const k = String(h || '').split('/')[0]; return LEARN_K.includes(k) ? 'learn' : k === 'dept' ? 'dept' : UPG.includes(k) ? k : 'univ'; };
   const hashIn = h => pageOf(h) === 'dept' ? String(h).split('/')[1] || '' : UPG.includes(pageOf(h)) ? '' : h || '';
   const urlOf = h => { const pg = pageOf(h), x = hashIn(h), sb = UPG.includes(pg) ? String(h).split('/')[1] || '' : ''; return BASE + (pg === 'univ' ? '' : pg + '/') + (sb ? sb + '/' : '') + (x ? '#' + x : ''); };
@@ -3736,6 +3765,7 @@
       if (k === 'map' && ok) return mapPage(arg);
       if (k === 'register' && ok) return regScreen();
       if (k === 'transcript' && ok) return transcript();
+      if (k === 'grad' && ok) return gradPage();
       if (k === 'mypage') return myPage(arg);
       if (k === 'aptitude' && p && isUni(p)) return S.apt ? aptProfile(home) : aptLab();
       if (k === 'entrance-report' && ok && regOf(p).place) return placeReport();
@@ -4548,6 +4578,8 @@
     if (m === 'ics') return saveIcs(p, regOf(p));
     if (m === 'b2') return startXfer();
     if (m === 'univ') return chart();
+    if (m === 'grad') return gradPage();
+    if (m === 'trn') return transcript();
     if (m === 'retake' || m === 'end') {
       if (b && !b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = m === 'end' ? t('本当に終える？ まだの科目は F') : t('受け直す？ 1回だけ。上がれば上の学年へ、下がっても今のまま'); return; }
       if (m === 'retake') return startPlace();
@@ -4590,6 +4622,7 @@
         ${grp(t('学籍'), [
           row(my('name'), t('名前'), esc(myName() || t('まだ'))),
           uni && row('data-go="id"', t('学生証と署名'), r.pledge ? '' : t('署名がまだ')),
+          uni && r.term && row('data-go="grad"', t('卒業まで'), t('必要な単位と残り')),
           uni && r.place && row('data-go="ptest"', t('入学テストの結果'), ''),
           uni && (window.DEPT_INTRO || {})[p.id] && row('data-go="dept"', t('学科紹介・教育課程'), '')])}
         ${grp(t('学び'), [
@@ -4754,7 +4787,7 @@
   function pageName(short) {
     if (R) { const w = R.unit ? unitWhere(R.unit) : ''; return modeName() + (w ? ' · ' + w : ''); }
     const [k, a] = curHash().split('/'), p = pack(), x = p && a && isUni(p) ? infoOf(p, a) : null;
-    const M = { home: 'マイ学習', review: '今日の復習', map: '知識マップ', register: '科目選択', transcript: '成績', mypage: 'マイページ', 'entrance-report': '入学テストの結果', aptitude: '適性ラボ' };
+    const M = { home: 'マイ学習', review: '今日の復習', map: '知識マップ', register: '科目選択', transcript: '成績', grad: '卒業まで', mypage: 'マイページ', 'entrance-report': '入学テストの結果', aptitude: '適性ラボ' };
     if (M[k] && PAGE === 'learn') return k === 'transcript' ? grName() : t(M[k]);
     if (k === 'syllabus') return t('シラバス') + (x ? ' · ' + x.code : '');
     if (k === 'course') return x ? (short ? x.code : x.code + ' ' + nm(x.sj)) : t('科目のページ');
