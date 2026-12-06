@@ -4560,7 +4560,7 @@
      例外：入学は1ページ（新入生と編入生をまとめる、2026-12-06 ひびき）、お知らせは一覧。下位ページを足す時はフォルダ（index.html）も作る */
   const PSUB = {
     about: ABOUT_SUB,
-    academics: [['gen', '教養学部', ''], ['hum', '人文学部', ''], ['soc', '社会科学部', ''], ['nat', '理学部', ''], ['eng', '工学部', ''], ['hea', '医療保健学部', ''], ['bus', '経営学部', ''], ['law', '法学部', ''], ['edu', '教育学部', ''], ['art', '芸術学部', '']],   // 並びは学問の学部→職業の学部（2026-12-07）   // 学位のページはなくした（2026-12-06 ひびき「学部と学科に学位もなくして」）。degrees/ は卒業要件へ転送
+    academics: [['gen', '教養学部', ''], ['hum', '人文学部', ''], ['soc', '社会科学部', ''], ['nat', '理学部', ''], ['eng', '工学部', ''], ['hea', '医療保健学部', ''], ['bus', '経営学部', ''], ['law', '法学部', ''], ['edu', '教育学部', ''], ['art', '芸術学部', '']],   // 並びは学問系→職業系（2026-12-07）   // 学位のページはなくした（2026-12-06 ひびき「学部と学科に学位もなくして」）。degrees/ は卒業要件へ転送
     admissions: [['freshman', '新入生', '1年から・入学までの流れ'], ['transfer', '編入生', '2年編入・3年編入・認定する単位'], ['requirements', '募集要項', '募集する課程・出願資格・定員・日程'], ['exam', '入学試験', '入学試験・編入試験・合格の基準'], ['fees', '学費', '入学金・授業料・試験料'], ['faq', 'よくある質問', '出願・試験・単位・お金']],   // 6つに（2026-12-06 ひびき「メニューが１０こくらいあるみたいだけど、数をへらして」）：出願の流れは新入生・編入生へ、日程は募集要項へ
     students: [['portal', '学生のページ', 'マイ学習・成績・学籍・卒業・マイページ'], ['courses', '履修と成績', '科目の登録・成績・単位認定・学年暦'], ['status', '学籍と卒業', '在学・休学・退学・卒業要件・証明書'], ['support', '学びのサポート', '学び方・道具・使いやすさ・ログイン・相談'], ['rules', '規則とよくある質問', '学則と誠実さ・よくある質問']]
   };
@@ -5185,15 +5185,15 @@
         ${kk === 'hum' && (PACKS.zh || PACKS.nen) ? `<p class="small tries">${PACKS.zh ? `<button class="link" data-l="zh">標準中国語をためす（作りかけ）</button>` : ''}${PACKS.nen ? ` · <button class="link" data-l="nen">新英語（非公式の実験）</button>` : ''}</p>` : ''}`; };
       const facOpen = kk => { const K = KEI.find(x => x[0] === kk); return !!K && (kk === 'gen' || K[2].some(f => FLD[f] && !NOT_DEPT.includes(f) && nOf(f) > 0)); };   // 開いている科目のある学科がある学部
       const AC = PSUB.academics, li = ([id, nmx, d]) => `<li><a href="${urlOf('academics/' + id)}"><b>${nmx}</b><span>${esc(subDesc(id, d))}</span></a></li>`, later = AC.filter(x => !facOpen(x[0]));
-      /* 学部の上の2つのまとまり（2026-12-07 ひびき「フィロソフィー、ドクター・オブ・フィロソフィーになっていて、他は職業の博士…学部の上をいくつか作らないと」）：
-         学問の学部（Arts & Sciences）＝その上が PhD（学術博士）の学部。職業の学部（Professional Schools）＝仕事に結びつき、MD・JD・EdD・DBA・MFA など職業の学位・博士がある学部。
+      /* 学部の上の2つの系（2026-12-07 ひびき「学部の上にまた学部はおかしい」で「学問の学部」→「学問系」。とわな大学 › 系 › 学部 › 学科。ひびき ひびき「フィロソフィー、ドクター・オブ・フィロソフィーになっていて、他は職業の博士…学部の上をいくつか作らないと」）：
+         学問系（Arts & Sciences）＝その上が PhD（学術博士）の学部。職業系（Professional Schools）＝仕事に結びつき、MD・JD・EdD・DBA・MFA など職業の学位・博士がある学部。
          工学：アメリカでは PhD がふつうだが、学部は Engineering School として分かれ、技術士（PE）など仕事の資格に直結するので職業の側。芸術：作る人の最終学位が MFA・DMA（職業の学位）なので職業の側（美術史・音楽学は学問だが、とわなの芸術学部は作り手の目を育てる学部）。
          学部は同じ学士（学部の中身・卒業要件は変わらない）。開いていない学部は同じまとまりの中でうすく出す */
-      const GRP = [['学問の学部', 'Arts & Sciences', ['gen', 'hum', 'soc', 'nat'], '知ること・考えることそのものを学ぶ学部です。大学院まで進むと、その上は <b>PhD</b>（Doctor of Philosophy）です。PhD の Philosophy は「哲学」ではなく、昔の大学で神学・法学・医学以外の学問をまとめて呼んだ名前の名残です。'],
-        ['職業の学部', 'Professional Schools', ['eng', 'hea', 'bus', 'law', 'edu', 'art'], '学んだことを仕事に使う学部です。大学院では、医学の MD・法学の JD・教育の EdD・経営の MBA と DBA・芸術の MFA のように、職業ごとの学位があります（工学は PhD も多い）。とわなでは、学問の学部と同じ<b>学士</b>で、入門〜中級までです（資格や免許への道はありません）。']];
+      const GRP = [['学問系', 'Arts & Sciences', ['gen', 'hum', 'soc', 'nat'], '知ること・考えることそのものを学ぶ学部です。大学院まで進むと、その上は <b>PhD</b>（Doctor of Philosophy）です。PhD の Philosophy は「哲学」ではなく、昔の大学で神学・法学・医学以外の学問をまとめて呼んだ名前の名残です。'],
+        ['職業系', 'Professional Schools', ['eng', 'hea', 'bus', 'law', 'edu', 'art'], '学んだことを仕事に使う学部です。大学院では、医学の MD・法学の JD・教育の EdD・経営の MBA と DBA・芸術の MFA のように、職業ごとの学位があります（工学は PhD も多い）。とわなでは、学問系と同じ<b>学士</b>で、入門〜中級までです（資格や免許への道はありません）。']];
       const grp = ([nmj, nme, ids, d]) => { const xs = ids.map(id => AC.find(x => x[0] === id)).filter(Boolean), on = xs.filter(x => facOpen(x[0])), off = xs.filter(x => !facOpen(x[0]));
         return `<h2 class="group">${nmj} <span class="small">${nme}</span></h2><p>${d}</p>${on.length ? `<ul class="uwidx">${on.map(li).join('')}</ul>` : ''}${off.length ? `<ul class="uwidx off">${off.map(li).join('')}</ul>` : ''}`; };
-      h = sub ? fac(sub) : `<p>とわな大学には${AC.length < 10 ? AC.length + 'つ' : AC.length}の学部があり、学部の中に学科があります。学部は大きく<b>学問の学部</b>と<b>職業の学部</b>の2つに分かれます。入学したら、だれでも<b>自由専攻</b>で、どの学部の科目もとれます。</p>
+      h = sub ? fac(sub) : `<p>とわな大学には${AC.length < 10 ? AC.length + 'つ' : AC.length}の学部があり、学部の中に学科があります。学部は大きく<b>学問系</b>と<b>職業系</b>の2つの系に分かれます（とわな大学 › 系 › 学部 › 学科）。大学グループではなく、ハーバード大学が学問の Faculty of Arts and Sciences と法・医・経営などの専門の School を1つの大学にまとめているのと同じ、1つの大学の中の分け方です。入学したら、だれでも<b>自由専攻</b>で、どの学部の科目もとれます。</p>
         ${GRP.map(grp).join('')}
         ${later.length ? `<p class="small">うすい学部は、学科と科目を準備中です。科目ができると濃くなります。</p>` : ''}` + `<p><a class="go ghost" href="catalog/">科目カタログ（すべての科目） →</a></p>`;
     } else if (k === 'admissions') {
