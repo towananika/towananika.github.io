@@ -1492,6 +1492,12 @@
   // 分野の名前（学科に fields がない時は、科目の番号の頭で分ける）
   // 学部（2026-12-06 ひびき「系列にせず、用語あると思う」：大学の用語どおり 学部 › 学科）。分野（科目番号の頭）＝学科 → 学部
   const KEI = [['hum', '人文学部', ['HUM', 'PHI', 'HIS', 'LIT', 'LIN', 'KOR', 'JPN', 'CHN', 'ENG', 'ANG']], ['soc', '社会科学部', ['ECO', 'PSY', 'SOC', 'ANT']], ['nat', '理学部', ['SCI', 'BIO', 'STA']], ['eng', '工学部', ['AI']], ['gen', '教養学部', ['LAS', 'LA', 'GEN', 'xl', 'etc']]];
+  /* 学位名は学部ごと（2026-12-06 ひびき「ICU の方法に従う」「学部別にするんじゃない？」）：学位名は主専攻の学部で決まり、専攻名は証書に別の行で書く（ICU の 学士（教養）＋メジャー と同じ形）。
+     専攻がそろっていない（自由専攻）卒業は 学士（教養）。二重専攻でも学位は1つで、主専攻の学部の名前。準学士は今までどおり */
+  const FAC_DEG = { hum: ['学士（人文学）', 'Bachelor of Arts in Humanities'], soc: ['学士（社会科学）', 'Bachelor of Arts in Social Sciences'], nat: ['学士（理学）', 'Bachelor of Science'], eng: ['学士（工学）', 'Bachelor of Engineering'], gen: ['学士（教養）', 'Bachelor of Arts in Liberal Arts'] };
+  const facOf = f => (KEI.find(k => k[2].includes(f)) || ['gen'])[0];
+  const dipMajors = p => { if (p.id !== UNI) return { m1: p.id === 'en' ? 'ENG' : '', m2: '' }; const pl = planOf(p), met = majorsOf(p).filter(o => o.met).map(o => o.f), m1 = pl.major && met.includes(pl.major) ? pl.major : (met[0] || ''); return { m1, m2: pl.major2 && met.includes(pl.major2) && pl.major2 !== m1 ? pl.major2 : '' }; };
+  const degNm = (p, d) => d.total >= 120 ? FAC_DEG[facOf(dipMajors(p).m1)] : [d.title, d.titleT || d.title];
   // 専攻（2026-12-06 ひびき「それも追加しよ」：大学 → 学部 → 学科 → 専攻）。科目の多い学科だけ。専攻を決めなくても、どの科目もとれる。
   // 番号で決める学科は科目番号の一覧、英語学科は科目名で（教養の科目などは専攻なし）
   const AREA = f => [['life', '社会と暮らし', [101, 105, 130, 135].map(n => f + ' ' + n)], ['pol', '政治と論争', [215, 250, 340].map(n => f + ' ' + n)]];
@@ -1614,6 +1620,9 @@
         <li>第二専攻と副専攻は同時に取れません。</li>
         <li><b>相互認定</b>：英語学科と英語圏地域学科は、相手の学科の科目を専攻の単位に<b>9単位（3科目）まで</b>数えられます（専攻を届け出たとき）。1つの科目は1回だけ数えます（両方を二重専攻にしたときは、相手の学科の科目は数えません）。</li>
         <li>二重専攻の学位は1つで、主専攻と第二専攻の名前が書かれます。副専攻は学位ではなく、成績証明書と卒業証明書に記載されます。</li></ul>
+      <h2 class="group">学位の名前</h2>
+      <p>学位の名前は<b>主専攻の学部</b>で決まり、専攻の名前は卒業証明書に別の行で書きます（例：学士（人文学）・主専攻 哲学）。専攻を満たさずに卒業したときは 学士（教養）です。</p>
+      <table class="tr ureq"><tbody>${KEI.map(([k, l]) => `<tr><th>${l}</th><td>${FAC_DEG[k][0]}<span class="small"> · ${FAC_DEG[k][1]}</span></td></tr>`).join('')}</tbody></table>
       <h2 class="group">編入・ほかの大学の単位</h2>
       <ul class="strl"><li>入学のときの認定は、<b>2年編入 30単位</b>・<b>3年編入 60単位</b>です。4年編入はありません（ほかの大学で4年だった人も3年編入）。</li>
         <li>入学のあと、ほかの大学の成績を読み込んで認定することもできます（T と書かれ、GPA には入りません）。</li>
@@ -3197,7 +3206,7 @@
     const onLeave = !!leave;
     if (Object.keys(r.terms || {}).some(k => +k > 0 && (r.terms[k] || []).length && !(r.dates || {})[k])) last = today();   // 日付のない古い記録は、休み中・除籍に数えない
     if (!onLeave && !(r.terms[r.term] && r.terms[r.term].length && !r.closed[r.term])) gap(last, today());   // いまも未登録なら、休み中・除籍のできごとも履歴に
-    if (r.deg) Object.entries(r.deg).forEach(([id, d]) => { const dg = degOf(p, id); if (dg && d) ev.push([d, t('学位授与'), nm(dg)]); });
+    if (r.deg) Object.entries(r.deg).forEach(([id, d]) => { const dg = degOf(p, id); if (dg && d) ev.push([d, t('学位授与'), dg.total >= 120 ? t(degNm(p, dg)[0]) : nm(dg)]); });
     if (r.xsign) ev.push([r.xsign.d, t('正直さの約束に署名'), t('成績の読み込み') + ' · ' + r.xsign.name]);
     Object.entries(r.xcr || {}).forEach(([id, v]) => { const x = infoOf(p, id); if (x) ev.push([v.d, t('単位の認定'), x.code + ' · ' + v.school + (v.file ? ' · 📎 ' + v.file.n : '')]); });
     Object.values(r.xext || {}).forEach(v => ev.push([v.d, t('単位の認定'), v.name + '（' + t('総単位に数える') + '）· ' + v.school + (v.file ? ' · 📎 ' + v.file.n : '')]));
@@ -3376,7 +3385,7 @@
           <li class="small">${t(FAC_WHY)}</li>
           <li>${t('<b>教養学科</b>（分野をまたぐ専攻）：{0} 単位（うち300番台以上 {1}）を、{2} つ以上の学部からそれぞれ {3} 単位以上とって組み合わせます。卒業要件の<b>教養</b>（すべての学生がとる30単位）とは別です。教養に数えた科目と、ほかに届け出た専攻・副専攻の学科の科目は数えません。', FAC_REQ.gen[0], FAC_REQ.gen[1], LAS_SPREAD, LAS_FAC)}</li>
           <li>${t('<b>副専攻</b>：1つにつき、主専攻とは別の学科で {0} 単位（{2}科目、うち300番台以上 {1} 単位）。2つ取るときは、それぞれが {0} 単位を満たす必要があります（2つ合わせて {3} 単位、ではありません）。', MINOR_CR, MINOR_UP, MINOR_CR / 3, MINOR_CR * 2)}</li>
-          <li>${t('学位は1つで、主専攻（二重専攻なら第二専攻も）の名前が書かれます。副専攻は学位ではなく、成績証明書と卒業証明書に記載されます。')}</li>
+          <li>${t('学位は1つで、名前は<b>主専攻の学部</b>で決まります（人文学部なら 学士（人文学）、教養学部なら 学士（教養））。主専攻（二重専攻なら第二専攻も）の名前は別の行に書かれます。副専攻は学位ではなく、成績証明書と卒業証明書に記載されます。')}</li>
           <li>${t('届け出ていない学科でも、主専攻の要件を満たせば専攻として認められます。')}</li>
           <li>${t('編入や成績の読み込みで認定した単位も、内容が合えば専攻・副専攻に数えます。ただし、それぞれの専攻・副専攻の半分以上は、とわな大学で修得します。編入で認定するのは最大60単位（3年編入）です。成績の読み込みと合わせても、学位の単位のうち最低30単位はとわな大学で修得します。')}</li>
           <li>${t('（準備中）の学科は、開講している科目がまだ足りず、いまは要件を満たせません。届け出ておくことはできます。')}</li>
@@ -3557,10 +3566,11 @@
   }
   function printDiploma(id) {
     const p = pack(), r = regOf(p), d = degOf(p, id), on = r.deg && r.deg[id]; if (!d || !on) return;
+    const [dj, de] = degNm(p, d);
     printDoc('卒業証明書 <span>Certificate of Graduation</span>', certWho(p, r)
-      + `<div class="pdd"><p>上記の者は、本学所定の課程を修め、<b>${esc(d.title)}</b> の学位を授与されたことを証明します。</p>
-        <p><i>This is to certify that the above student has completed the required program and was awarded the degree of <b>${esc(d.titleT || d.title)}</b>.</i></p>
-        ${p.id === UNI && d.total >= 120 ? (() => { const pl = planOf(p), met = majorsOf(p).filter(o => o.met).map(o => o.f), m1 = pl.major && met.includes(pl.major) ? pl.major : met[0], m2 = pl.major2 && met.includes(pl.major2) && pl.major2 !== m1 ? pl.major2 : '';
+      + `<div class="pdd"><p>上記の者は、本学所定の課程を修め、<b>${esc(dj)}</b> の学位を授与されたことを証明します。</p>
+        <p><i>This is to certify that the above student has completed the required program and was awarded the degree of <b>${esc(de)}</b>.</i></p>
+        ${p.id === UNI && d.total >= 120 ? (() => { const { m1, m2 } = dipMajors(p);
           return m1 ? `<p>主専攻 / First major: <b>${esc(t(fldName(m1)))}</b></p>${m2 ? `<p>第二専攻 / Second major: <b>${esc(t(fldName(m2)))}</b></p>` : ''}` : `<p>専攻 / Major: <b>${esc(majorNow(p))}</b></p>`; })() + (minorNow(p) ? `<p>副専攻 / Minor: <b>${esc(minorNow(p))}</b></p>` : '') : ''}
         <p>学位授与日 / Date conferred: <b>${esc(on)}</b></p></div>`);
   }
@@ -5129,7 +5139,7 @@
         requirements: `<p>2027年度の学生募集の要項です。数字はいまの目安で、変わることがあります。</p>
         <h2 class="group">募集の内容</h2>
         <table class="tr ureq"><tbody>
-          <tr><th>募集する課程</th><td>${(PACKS[UNI].degrees || []).concat(PACKS.en ? (PACKS.en.degrees || []) : []).filter((g, i, a) => g.id !== 'aa' && a.findIndex(x => x.title === g.title) === i).map(g => esc(g.title) + '（' + g.total + '単位）').join('、') || '学士（120単位）'}</td></tr>
+          <tr><th>募集する課程</th><td>${(PACKS[UNI].degrees || []).concat(PACKS.en ? (PACKS.en.degrees || []) : []).filter(g => g.id !== 'aa').length ? '学士（120単位）。学位の名前は主専攻の学部ごと：' + KEI.map(k => FAC_DEG[k[0]][0]).join('・') : '学士（120単位）'}</td></tr>
           <tr><th>学科</th><td>英語学科・自由専攻（教養学部ほか、すべての学部の科目をとれます）</td></tr>
           <tr><th>出願資格</th><td>年齢・学歴の条件はありません。自分で学びを進められる人。編入生は、編入試験に合格すること。</td></tr>
           <tr><th>選考</th><td>新入生：入学試験（2027年3月の開学から。プレオープン中は試験なし）。編入生：編入試験。くわしくは<a href="${L('exam')}">入学試験</a>。</td></tr>
