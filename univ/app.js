@@ -1056,7 +1056,7 @@
   }
   /* ---------- 大学のしくみ（英語学科）：アメリカ式の学期・科目選択・単位・学位（2026-12-02 ひびき） ----------
      学期は 秋・春。term 1＝1年秋 … 8＝4年春。学期ごとに 18 単位（6科目）まで申請。申請していない科目に受かっても「単位外」（記録だけ）。
-     申請した科目がすべて合格すると学期が終わる（「学期を終える」でも終われる。その時まだの科目は F）。
+     申請した科目がすべて合格すると学期が終わる。学年暦の最終日を過ぎても終わる（autoEnd。その時まだの科目は F。「学期を終える」ボタンは 2026-12-06 になくした）。
      4学期のあと：準学士（60）がそろえば取得して3年へ（アメリカの制度：出口のテストなし）。そろわなければ「2年 延長学期」で続ける。
      B2 チェック（もとの編入学テスト）はメニューから任意で。落ちたら弱い分野を表で見せ、その分野の語を復習に入れる。 */
   const SHOW_LV = false;
@@ -1661,15 +1661,10 @@
           return `<details class="dgrp" id="g-${esc(k)}" data-fn="${esc((k === 'xl' ? t('ほかの学科') : fName(k)).toLowerCase())}"${(regScreen.open || new Set()).has(k) ? ' open' : ''}><summary class="dfold"><span class="dfn">${esc(k === 'xl' ? t('ほかの学科') : fName(k).replace(/^\S+\s/, ''))}<small>${t('{0} 科目', xs.length)}</small></span><span class="dsn">${ns ? t('{0} 選択', ns) : ''}</span></summary>
             ${ms ? `<div class="chipsrow dmj" role="group" aria-label="${esc(t('コース'))}">${[['all', t('すべて')]].concat(ms.map(([m, n]) => [m, t(n)])).map(([m, n]) => `<button class="fchip sm ${((regScreen.mjg || {})[k] || 'all') === m ? 'on' : ''}" data-mjg="${esc(k)}" data-mj="${m}">${esc(n)}</button>`).join('')}</div>` : ''}
             <ul class="dlist">${xs.map(drow).join('')}</ul></details>`; }).join('')}
-        ${otherDept(p) ? `<details class="odx"><summary>${t('ほかの学科')}</summary>${otherDept(p)}</details>` : ''}`
+`
         : `<p class="can">${t('いま申請できる科目がありません（受かったか、準備中です）。次の学期へ進めます。')}</p><div class="cta"><button class="go big" id="skipTerm">${t('次の学期へ')}</button></div>`}
-        <div class="golinks">
-          ${(window.DEPT_INTRO || {})[p.id] ? `<button class="golink slim" data-go="dept"><span aria-hidden="true">🏫</span><span>${t('学科と教育課程')}</span><span class="gr" aria-hidden="true">›</span></button>` : ''}
-          ${r.terms[r.term] ? `<button class="golink slim" data-go="ics"><span aria-hidden="true">📅</span><span>${t('カレンダーに入れる')}</span><span class="gr" aria-hidden="true">›</span></button>
-          <button class="golink slim" data-go="end"><span aria-hidden="true">⏹</span><span>${t('学期を終える')}</span><span class="gr" aria-hidden="true">›</span></button>` : ''}</div>
       </section>`;
       app.querySelectorAll('[data-syl]').forEach(b => b.onclick = () => { regScreen.draft = { k: dk, sel: [...sel] }; syllabus.from = 'reg'; syllabus(b.dataset.syl); });
-      bindOtherDept();
       // 科目をさがす（2026-12-06 ひびき「科目の検索機能もつける」）：番号・名前・説明・分野で、打つたびにしぼる。空の分野はかくす
       // 学科でしぼる（2026-12-06 ひびき「科目選択でまずは、学科選択するように。基本は全体」）：ふつうは全体
       // 2026-12-06 ひびき「学科は学科分類による属したものにし、系列に集める」：学科＝科目の分野（経済学・心理学…）、系列＝韓国の大学の学科分類（人文・社会・自然・工学）＋教養。全体 → 系列 → 学科
@@ -4390,8 +4385,15 @@
     if (R) { try { history.pushState(null, '', location.href); } catch (e) { /* なし */ } return; }   // 課・テストの途中は、もどるで抜けない
     route();
   });
+  /* 学期は学年暦の最終日のあと、自動で終わる（2026-12-06「学期を終える」ボタンをなくしたため）。まだの科目は F（closeTerm と同じ。I は次の学期まで） */
+  function autoEnd(p) {
+    if (!isUni(p)) return null; const r = regOf(p), d = (r.dates || {})[r.term];
+    if (!r.terms[r.term] || !r.terms[r.term].length || r.closed[r.term] || !d || !(d.e < today())) return null;
+    const c = closeTerm(p); save(); return c;
+  }
   function home() {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
+    { const p0 = pack(), c0 = p0 && autoEnd(p0); if (c0) autoEnd.last = { c: c0, at: Date.now() }; const L = autoEnd.last; if (L && Date.now() - L.at < 1200) return termEndScreen(L.c); }   // 開いた直後に home が2回呼ばれても、終わった学期の画面を出す
     setHash('home');
     const p = pack(), xp = lxpOf(p.id), lv = level(xp), isle = isleOf(p), a = lvStart(lv), b = lvStart(lv + 1), q = quest();
     const rv = reviewList(), rv3 = rv.filter(it => it.star === 3).length;
@@ -5063,7 +5065,7 @@
         <h2 class="group">認定の上限</h2><ul class="strl"><li>学位の単位のうち最低30単位と、それぞれの専攻・副専攻の半分以上は、とわな大学で修得します。くわしくは<a href="${urlOf('students/status/requirements')}">卒業要件</a>へ。</li></ul>`,
         basics: statusSections(['enter', 'stay'], false), leave: statusSections(['leave']), quit: statusSections(['quit', 'out']), disc: statusSections(['disc'], false),
         requirements: `<ul class="strl">${STATUS_ITEMS.filter(x => x[0] === 'grad').map(([, t0, x]) => `<li><b>${t0}</b>：${x}</li>`).join('')}</ul>` + gradRulesHtml(),   // 卒業要件は 学籍 の下（2026-12-06 ひびき「学籍に卒業要件をいれたい」）。古い academics/requirements/ は転送
-        calendar: `<table class="tr ucal"><tr><th>学期</th><th>期間</th></tr>${yr.map(q => `<tr${q.s <= today() && today() <= q.e ? ' class="now"' : ''}><td>${esc(q.n)}学期</td><td>${esc(dShort(q.s))} 〜 ${esc(dShort(q.e))}</td></tr>`).join('')}</table>
+        calendar: `${mine && (regOf(mine).dates || {})[regOf(mine).term] && (regOf(mine).terms[regOf(mine).term] || []).length ? `<p><button class="go ghost" data-ics="1">📅 今学期をカレンダーに入れる</button></p><p class="small">学期の初日と最終日（学ぶ曜日と時間を決めた人は、毎週の予定も）を、スマホやパソコンのカレンダーに入れるファイルです。</p>` : ''}<table class="tr ucal"><tr><th>学期</th><th>期間</th></tr>${yr.map(q => `<tr${q.s <= today() && today() <= q.e ? ' class="now"' : ''}><td>${esc(q.n)}学期</td><td>${esc(dShort(q.s))} 〜 ${esc(dShort(q.e))}</td></tr>`).join('')}</table>
         <p class="small">年4回（クォーター制）。学期のあいだは休みです。申請した日の学期から、次の学期の終わりまでが1つの学期になります。</p>`,
         certificates: `<ul class="strl"><li><b>成績証明書</b>：成績タブのメニュー「印刷」から。PDF にも保存できます。</li><li><b>卒業証明書</b>：卒業すると、卒業タブに印刷のボタンが出ます。</li><li>証明書には、とわな大学がまだ公的な認定を受けていないことを書いています。単位・成績・学位は、とわな大学の正直な学びの記録です。</li></ul>`,
         learning: `<h2 class="group">時間の使い方</h2><ul class="strl"><li>マイページの「わたしの週」で、学ぶ曜日を決めておくと続けやすくなります。授業は週ごとに分かれていて、遅れても受けられます。</li><li>長く1回より、短く何回も。1回20〜30分で区切ると、覚えたことが残りやすくなります。</li></ul>
@@ -5100,7 +5102,7 @@
       <div class="uw-in uwbody"><nav class="uwside" aria-label="${USITE[k][1]}"></nav><div class="uwcontent">${h}</div></div>
       ${usFoot()}</div>`;
     app.querySelectorAll('[data-apply]').forEach(b => b.onclick = () => goApply());
-    app.querySelectorAll('[data-apply]').forEach(b => b.onclick = () => goApply());
+    app.querySelectorAll('[data-ics]').forEach(b => b.onclick = () => saveIcs(mine, regOf(mine)));   // カレンダーに入れる：科目選択の下から学年暦へ移した（2026-12-06）
     app.querySelectorAll('[data-l]').forEach(el => el.onclick = () => sail(el.dataset.l));
     app.querySelectorAll('[data-np]').forEach(a => a.onclick = e => { e.preventDefault(); const u = location.pathname + '#p' + a.dataset.np; history.replaceState(null, '', u); uniSite(k, sub); history.replaceState(null, '', u); window.scrollTo(0, 0); });
     app.querySelectorAll('[data-want]').forEach(el => el.onclick = () => { const w = me().want = me().want || [], id = el.dataset.want; me().want = w.includes(id) ? w.filter(x => x !== id) : w.concat(id); save(); const y = window.scrollY; uniSite(k, sub); window.scrollTo(0, y); });
