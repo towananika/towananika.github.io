@@ -36,8 +36,8 @@
     mission: 'できるだけ多くの学び手が、むだなく、高い学習成果を出せるようにする。ゼロから4年で（ゆとりをもって）B2 に届く学びを通して、英語で考え、自分で判断し、世界の人とつながって働ける力を育てる。',
     missionT: 'Help as many learners as possible reach strong results, efficiently: from zero to B2 in four years at a humane pace, able to think in English, judge for themselves, and connect and work with people around the world.' },
   degrees: [
-    { id: 'aa', title: '準学士（英語）', titleT: 'Associate of Arts in English', after: 4, total: 60, req: 33, maj: 12, gen: 9, core: ['w101', 'a1r', 'b1ge', 'sp201'] },
-    { id: 'ba', title: '学士（英語）', titleT: 'Bachelor of Arts in English', after: 8, total: 120, req: 60, maj: 24, gen: 18, min: 6, core: ['w101', 'a1r', 'b1ge', 'sp201', 'c2w', 'g1'], areas: ['arts', 'society', 'science', 'culture'] }
+    { id: 'aa', title: '準学士（英語）', titleT: 'Associate of Arts in English', after: 4, total: 60, req: 33, maj: 6, gen: 15, core: ['w101', 'a1r', 'b1ge', 'sp201'] },
+    { id: 'ba', title: '学士（英語）', titleT: 'Bachelor of Arts in English', after: 8, total: 120, req: 60, maj: 12, gen: 30, min: 6, core: ['w101', 'a1r', 'b1ge', 'sp201', 'c2w', 'g1'], areas: ['arts', 'society', 'science', 'culture'] }
   ],
   /* 学問の地図（2026-12-04 ひびき「学問に種類をつけて、基礎から応用まで段階…レベル分けして見やすく最初から勉強できるように」「応用は扱わない。最初から中級まで」）。
      段階：1 入門・2 基礎・3 中級（科目の stage、なければ英語のレベルから：A1/A2→1・B1→2・B2→3・C1 以上→4「その先」＝英語の科目だけ） */
