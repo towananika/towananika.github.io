@@ -2528,3 +2528,22 @@ details.gmaj { margin: 22px 0 6px; } details.gmaj summary { cursor: pointer; pad
 .regsel .rx { flex: none; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 50%; background: none; color: var(--muted); }
 .regsel .small { margin: 8px 0 0; }
 .where .back.sure { color: var(--ng); }
+
+/* ミニテストの結果：この講のポイント・問題ごとの答え（2026-12-06） */
+.result.lean .rpts { text-align: left; margin: 4px 0 14px; }
+.result.lean .rpts ul { margin: 0; padding-left: 1.2em; }
+.resq { list-style: none; margin: 0 0 8px; padding: 0; text-align: left; }
+.resq li { border-top: 1px solid var(--line); }
+.resq li:last-child { border-bottom: 1px solid var(--line); }
+.resq summary, .resq .rqp { display: flex; gap: 10px; align-items: flex-start; padding: 10px 2px; cursor: pointer; list-style: none; }
+.resq .rqp { cursor: default; }
+.resq summary::-webkit-details-marker { display: none; }
+.resq summary::after { content: "›"; margin-left: auto; color: var(--muted); transition: transform .15s; }
+.resq details[open] summary::after { transform: rotate(90deg); }
+.resq .rqm { flex: none; width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; font-weight: 700; font-size: 14px; }
+.resq .rqm.ok { background: #E3F2E6; color: #23733A; }
+.resq .rqm.ng { background: #FBE7E4; color: #B3392B; }
+.resq details p { margin: 0 0 10px 34px; font-size: 15px; }
+.resq .rqev { color: var(--muted); }
+.result.lean .rqmiss { margin: 6px 0 14px; }
+@media (prefers-color-scheme: dark) { .resq .rqm.ok { background: #1F3A27; color: #8FD6A2; } .resq .rqm.ng { background: #44241F; color: #F2A79C; } }
