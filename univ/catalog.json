@@ -1258,6 +1258,44 @@
       "weeklyQuizzes": 0,
       "finalExam": 100
      }
+    },
+    {
+     "id": "lyr",
+     "code": "ENG 251",
+     "title": "Bridge: Two layers of English words",
+     "credits": 3,
+     "category": "Major elective",
+     "area": null,
+     "description": "Is “table” Germanic or Latin? What about “beautiful”? Learn four clues that tell you where a word came from, see the French, Latin and Greek waves inside the formal layer, and use both layers on purpose, the way you already use wago and kango.",
+     "level": "B1",
+     "status": "open",
+     "outcomes": [
+      "Tell a word’s layer from its length, endings, spelling and stress",
+      "Explain the French, Latin and Greek waves in the formal layer",
+      "Connect plain words with their Latin and Greek partners to read academic English",
+      "Rewrite a message in the right layer for the reader",
+      "Know the key words"
+     ],
+     "lessons": [
+      "A map of English words",
+      "Clue 1: Length",
+      "Clue 2: Endings",
+      "Clue 3: Spelling",
+      "Clue 4: Stress",
+      "Latin came in three waves",
+      "Latin twins: loyal and legal",
+      "The Greek layer: science and ideas",
+      "Plain nouns, Latin adjectives",
+      "Heavy nouns: the academic style",
+      "Academic words are mostly Latin and Greek",
+      "Compare with wago, kango and gairaigo",
+      "Mixed words and tricky words",
+      "Choosing the layer for your reader"
+     ],
+     "grading": {
+      "weeklyQuizzes": 0,
+      "finalExam": 100
+     }
     }
    ]
   },
@@ -2100,9 +2138,9 @@
   }
  ],
  "counts": {
-  "courses": 78,
-  "open": 62,
-  "lessons": 317
+  "courses": 79,
+  "open": 63,
+  "lessons": 331
  },
  "note": "Course names, outcomes and lesson titles only. Questions and answers are not published, so that tests stay fair."
 }
