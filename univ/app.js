@@ -3342,19 +3342,20 @@
       const tg = wkT(id, us); if (tg != null) { gTot += us.length; gGot += got; gTgt += Math.max(got, tg); }
       const pc0 = n => us.length ? Math.round(n / us.length * 100) : 0;
       const fin = needFinal(p, x.sj), done = subjectDone(p, x.sj), tag = incIds.includes(id) ? 'I' : audIds.includes(id) ? t('単位外') : '';
-      // 1科目1行（2026-12-06 ひびき「科目がひと目で見えない」）：番号・名前・進み具合、右に「次の講」のボタン
+      // 1科目1行（2026-12-06 ひびき「科目がひと目で見えない」）：名前・進み具合、右に「次の講」のボタン。科目番号と「6/14」は出さず％だけ、単位外の科目にだけ小さな印（2026-12-06 ひびき）
       const btn = done ? `<span class="sdone">✓ ${t('修了')}</span>`
         : fin ? `<button class="sgo fin" data-fin="${esc(id)}">${t('期末')}</button>`
         : nx ? `<button class="sgo" data-tu="${esc(nx.id)}" title="${esc(nm(nx))}">▶ ${t('第{0}講', ni + 1)}</button>` : '';
       // 進み具合は科目ごと（2026-12-06 ひびき「学習進捗は科目ごとに持つべき」）。今週の目標は文ではなくグラフで（「テキストではなく、グラフに」）：
       // 学期の週＝ブロック。合格した講でブロックが左から緑に埋まり、今週のブロックは枠で示す。最後のブロックは期末
-      const lbl = tg == null || done ? '' : tg > got ? t('今週 第{0}講まで（あと {1}）', tg, tg - got) : t('今週の分はおわり');
-      const bar = tg == null && !done ? `<span class="cbar"><i style="width:${pc0(got)}%"></i></span>`
+      const tb = tw && reg ? planTo(us.length, tw.w) : null;   // ブロックは単位外の科目にも
+      const lbl = tb == null || done ? '' : tb > got ? t('今週 第{0}講まで（あと {1}）', tb, tb - got) : t('今週の分はおわり');
+      const bar = tb == null && !done ? `<span class="cbar"><i style="width:${pc0(got)}%"></i></span>`
         : `<span class="wblk"${lbl ? ` role="img" aria-label="${esc(lbl)}" title="${esc(lbl)}"` : ''}>${Array.from({ length: tw ? tw.n : 1 }, (_, k) => {
             const w = k + 1, lo = planTo(us.length, w - 1), hi = planTo(us.length, w), last = tw && w === tw.n;
             const f = done ? 1 : last ? 0 : hi > lo ? Math.max(0, Math.min(1, (got - lo) / (hi - lo))) : got >= hi ? 1 : 0;
             return `<i class="${tw && w === tw.w && !done ? 'now' : ''} ${tw && w <= tw.w && f < 1 && !done ? 'due' : ''} ${last ? 'fx' : ''}" style="--f:${Math.round(f * 100)}%"></i>`; }).join('')}</span>`;
-      return `<li class="srow ${done ? 'done' : ''}"><div class="srow1"><button class="shead" data-crs="${esc(id)}"><span class="code">${esc(x.code)}${tag ? ` · ${esc(tag)}` : ''} · ${got}/${us.length}</span><b>${esc(nm(x.sj))}</b></button>${btn}</div>
+      return `<li class="srow ${done ? 'done' : ''}"><div class="srow1"><button class="shead" data-crs="${esc(id)}" title="${esc(x.code)}"><b>${esc(nm(x.sj))}</b><span class="smeta">${pc0(got)}%${tag ? ` <span class="stag">${esc(tag)}</span>` : ''}</span></button>${btn}</div>
         ${bar}</li>`;
     }).join('');
     const must = needReg ? ['reg', t('科目選択'), t('この学期の科目を選ぶ')] : canX ? ['xfer', t('編入学テスト'), t('3年へ進むテスト')] : null;
