@@ -1743,3 +1743,11 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .srow .wkt { font-size: 13px; font-family: inherit; }
 .gline1 { margin: 4px 0 6px; font-size: 14px; color: var(--muted); }
 .gline1 b { color: var(--ink); font-size: 15px; }
+/* 受講申請をシンプルに＋さがす（2026-12-06） */
+.reg.disc .csearch { margin: 18px 0 6px; position: sticky; top: 0; z-index: 3; background: var(--bg, var(--paper)); padding: 6px 0; }
+.reg.disc .csearch input { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.reg.disc .csearch input:focus { outline: 2px solid var(--sea); outline-offset: 1px; }
+.reg.disc .cnone { text-align: center; margin: 16px 0; }
+.drow3[hidden], .dgrp[hidden] { display: none; }
+.odx { margin: 18px 0 0; }
+.odx > summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--sea); }

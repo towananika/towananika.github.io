@@ -629,3 +629,4 @@ Object.assign(window.LANG_UI.en, { '知識マップ': 'Knowledge map', 'わた�
 // 季節の学期（2026-12-06）
 Object.assign(window.LANG_UI.en, { '冬': 'Winter', '春': 'Spring', '夏': 'Summer', '秋': 'Fall', '{0}〜{1}学期': '{0}–{1} term', '第{0}週 / {1}': 'Week {0} / {1}', '学期：{0} → {1}（{2}週）': 'Term: {0} → {1} ({2} weeks)' });
 Object.assign(window.LANG_UI.en, { '今週 第{0}講まで（あと {1}）': 'This week: to Lecture {0} ({1} to go)' });
+Object.assign(window.LANG_UI.en, { '科目をさがす': 'Search courses', '見つかりません': 'No courses found' });
