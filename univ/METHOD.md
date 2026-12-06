@@ -731,8 +731,7 @@
 - 教養の科目の指定：LAS 250 経営学 → 経営学、LA 110 学習科学入門 → 心理学・教育学（MAJ_FOR）。
 - 専門職学部は分けた（2026-12-07 ひびき「経営学部、法学部、教育学部は別々にした方がいい」）：経営学部 bus（School of Business、学士（経営学）BBA）・法学部 law（School of Law、学士（法学）BA）・教育学部 edu（School of Education、学士（教育学）BA）。学部は10。古い academics/pro/ は経営学部へ転送。
 
-## 学部の上の2つの系（2026-12-07 ひびき「PhD 以外は職業の博士…学部の上をいくつか作らないと」「学部の上にまた学部はおかしい」）
-- 階層は とわな大学 › 系 › 学部 › 学科。系は大学グループではなく1つの大学の中の分け方（ハーバードの Faculty of Arts and Sciences と専門の Schools と同じ）。系はページの見出しだけで、URL の階層は増やさない。
-- 学部と学科のページで、学部を **学問系（Arts & Sciences）**＝教養・人文・社会科学・理 と **職業系（Professional Schools）**＝工・医療保健・経営・法・教育・芸術 に分けて見せる（`GRP` in app.js、PSUB.academics の並びも同じ）。
-- 分け方の根拠：学問系の上は PhD（Philosophy＝昔の「神学・法学・医学以外の学問」）。職業系は MD・JD・EdD・MBA/DBA・MFA など職業ごとの学位がある。工学は PhD も多いが、学部が Engineering School として分かれ、技術士など仕事に直結するので職業の側。芸術は作り手の最終学位が MFA・DMA なので職業の側。
-- 学士・卒業要件・学位名は変わらない（どちらも学士、入門〜中級、資格への道はない）。
+## 学部の並べ方：Arts & Sciences と Professional Schools（2026-12-07 ひびき「PhD 以外は職業の博士…」「学部の上にまた学部はおかしい」「系は一般的じゃない」）
+- 階層は とわな大学 › 学部 › 学科 の3段のまま。上のまとまりは正式な段にせず、学部と学科ページの見出しで **Arts & Sciences（学問の学び）**＝教養・人文・社会科学・理 と **Professional Schools（職業の学び）**＝工・医療保健・経営・法・教育・芸術 に分けて並べるだけ（ハーバードなどと同じ。`GRP` in app.js、PSUB.academics の並びも同じ）。
+- 根拠：Arts & Sciences の上は PhD（Philosophy＝昔の「神学・法学・医学以外の学問」）。Professional Schools は MD・JD・EdD・MBA/DBA・MFA など職業ごとの学位がある。工学は PhD も多いが Engineering School として分かれ、技術士など仕事に直結。芸術は作り手の最終学位が MFA・DMA。
+- 学士・卒業要件・学位名は変わらない。
