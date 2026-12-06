@@ -551,7 +551,7 @@ table.grades .ct { font-size: 12px; }
 /* 入学テストのページ：シンプルに */
 .admit { position: relative; text-align: center; padding: 28px 4px 40px; display: grid; gap: 14px; justify-items: center; }
 .admit > #toChart { position: absolute; left: 0; top: 0; width: 40px; height: 40px; padding: 0; font-size: 18px; }
-.admit::before { content: ""; width: 88px; height: 88px; border-radius: 8px; background: url(logo.svg) center / cover; box-shadow: var(--shadow); }
+.admit::before { content: ""; width: 88px; height: 88px; border-radius: 8px; background: url(seal.svg) center / contain no-repeat; box-shadow: none; }
 .admit .dept { margin: 0; font-size: 14px; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
 .admit h1 { margin: -6px 0 0; font-size: 30px; letter-spacing: .04em; }
 .admit .lead { margin: 0; font-size: 16px; max-width: 30em; }
@@ -851,7 +851,7 @@ table.prof.goals td:nth-child(2) { width: 100%; }
   .admit.first { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 0 24px; padding: 8px 4px 16px; }
   .admit.first::before { display: none; }
   .admit.first .ad-l, .admit.first .ad-r { display: grid; gap: 10px; justify-items: center; }
-  .admit.first .ad-l::before { content: ""; width: 64px; height: 64px; border-radius: 8px; background: url(logo.svg) center / cover; box-shadow: var(--shadow); }
+  .admit.first .ad-l::before { content: ""; width: 64px; height: 64px; border-radius: 8px; background: url(seal.svg) center / contain no-repeat; box-shadow: none; }
   .admit.first h1 { font-size: 24px; margin: 0; }
   .admit.first .go.big { min-height: 48px; }
   .admit.first .facts li { padding-block: 6px; }
@@ -2183,3 +2183,10 @@ body.uweb .uwside a.on { background: var(--uw-skyt); }
 body.uweb .uwcontent > .uwpn { max-width: none; }
 body.uweb .uwbar .uwlsel { height: 24px; min-height: 0; width: auto; padding: 0 4px; font-size: 12.5px; line-height: 1; margin: 0; align-self: center; }
 @media (max-width: 860px) { body.uweb .uwbar .uwlsel { font-size: 16px; height: 28px; } }   /* iPhone で押した時に拡大されないように 16px */
+/* 出願は入学のページの中（2026-12-06 ひびき「入学ページと学習ページを区分する」）：大学のサイトの枠に、出願書の紙を置く */
+body.uweb .apcrumb { padding-top: 24px; }
+body.uweb .apbody { padding: 8px 16px 64px; }
+body.uweb .apbody .admit.letter { margin-top: 8px; }
+/* 校章を基本に（2026-12-06 ひびき「基本校章をつかって」）：書類の上の帯も大学の2色（海と空）に */
+:root { --rgb-stripe: linear-gradient(90deg, #215187 0 50%, #8EB4FF 50% 100%); }
+.top .brand img, .campus .logo.seal, .idcard .logo.seal { border-radius: 0; box-shadow: none; background: none; }

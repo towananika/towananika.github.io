@@ -331,7 +331,7 @@
   }
   if (hasSynth) {
     loadVoices();
-    try { speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (!R) { if (view === 'chart') { if (UPG.includes(PAGE)) route(); else chart(); } else if (PAGE === 'learn' && !/^(transcript|mypage|syllabus|course|entrance-report|register|aptitude)/.test(curHash())) home(); } }); } catch (e) { /* 古いブラウザ */ }
+    try { speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (!R) { if (view === 'chart') { route(); } else if (PAGE === 'learn' && !/^(transcript|mypage|syllabus|course|entrance-report|register|aptitude)/.test(curHash())) home(); } }); } catch (e) { /* 古いブラウザ */ }
   }
   const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* なし */ } };
 
@@ -1415,7 +1415,7 @@
     if (document.getElementById('place')) document.getElementById('place').onclick = startPlace;
     if (document.getElementById('toEn')) document.getElementById('toEn').onclick = () => sail('en');
     document.getElementById('year1').onclick = () => quickStart(p);
-    document.getElementById('toApply').onclick = () => applyScreen(p.id, 'form');
+    document.getElementById('toApply').onclick = () => goApply(p.id);
     document.getElementById('toLab').onclick = () => S.apt ? aptProfile(admission) : aptLab('admit');
     window.scrollTo(0, 0);
   }
@@ -2755,7 +2755,7 @@
     return groups(p)[0].list[0];
   }
   const credits = (p, l) => l.subjects.reduce((a, sj) => [a[0] + ((isUni(p) ? ['T', 'C'].includes(sjState(p, sj)) : subjectDone(p, sj)) ? sj.credits : 0), a[1] + sj.credits], [0, 0]);
-  const LOGO = `<img class="logo" src="logo.svg" alt="" width="40" height="40">`, SEAL = `<img class="logo seal" src="seal.svg" alt="" width="40" height="40">`;   // 正式な書類（合格通知など）は円の印
+  const LOGO = `<img class="logo seal" src="seal.svg" alt="" width="40" height="40">`, SEAL = `<img class="logo seal" src="seal.svg" alt="" width="40" height="40">`;   // 正式な書類（合格通知など）は円の印
   // 学位の進み（分野ごと）
   function degreeHtml(p, d, e, r) {
     const got = r.deg && r.deg[d.id], any = d.total - d.req - d.maj - d.gen - (d.min || 0);
@@ -3466,6 +3466,20 @@
     ['「ハチは花から花へ花粉を運ぶ。ハチがいないと多くの果物や野菜はよく育たない。ハチは多くの場所でへっている。」要点は？', 'ハチは食べ物を育てるのに大切で、今あぶない状態にある。', ['ハチは人をさすので危ない。', '果物は花から生まれない。', 'ハチは野菜を食べる。'], '"Bees carry pollen from flower to flower. Without them, many fruits and vegetables grow poorly. Bee numbers are falling in many places." What is the main point?', 'Bees matter for growing food, and they are in trouble.', ['Bees are dangerous because they sting.', 'Fruit does not come from flowers.', 'Bees eat vegetables.']],
     ['値段が10％上がり、そのあと10％下がった。はじめとくらべると？', '少し安い', ['同じ', '少し高い', '20％安い'], 'A price rose 10% and then fell 10%. Compared with the start, it is now...', 'a little lower', ['the same', 'a little higher', '20% lower']]
   ];
+  // 出願はいつも入学のページの下（/univ/admissions/apply/#<学科>）で。ほかのページからは、そこを開く
+  function goApply(id) {
+    if (PAGE === 'admissions' && SUB === 'apply') return applyScreen(id);
+    location.assign(urlOf('admissions/apply') + (id && PACKS[id] ? '#' + id : ''));
+  }
+  // 入学のページの中の出願・合格通知・署名は、大学のサイトの枠（上のメニューと下のリンク集）に入れる。中の要素は動かすだけ（押した時の動きは残る）
+  function apFrame() {
+    if (PAGE !== 'admissions') return;
+    document.body.classList.add('uweb');
+    const kids = [...app.childNodes];
+    app.innerHTML = `<div class="usite">${usNav('admissions')}<div class="uw-in apcrumb"><p class="uwcrumb"><a href="${urlOf('univ')}">トップ</a> › <a href="${urlOf('admissions')}">入学</a> › 出願</p></div><div class="apbody"></div>${usFoot()}</div>`;
+    app.querySelector('.apbody').append(...kids);
+    app.querySelectorAll('[data-top]').forEach(a => a.onclick = e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
   function applyScreen(id, step) {
     id = toUni(id);
     clearInterval(timer); R = null; view = 'home'; focus(true); paintHead();
@@ -3476,7 +3490,7 @@
     const bar = k => `<ol class="aplsteps" aria-label="${L('出願の流れ', 'Application steps')}">${steps.map((s, i) => `<li class="${i < k ? 'done' : i === k ? 'now' : ''}"${i === k ? ' aria-current="step"' : ''}><i>${i < k ? '✓' : i + 1}</i><span>${s}</span></li>`).join('')}</ol>`;
     const shell = (k, body) => { app.innerHTML = `<section class="admit letter admletter apply"${ja ? ' lang="ja"' : ''}><div class="paper">
         <div class="lhead">${SEAL}<div><p class="uni">TOWANA UNIVERSITY</p><p class="small">${L('入学課 · 出願', 'Office of Admissions · Apply')}</p></div></div>
-        ${bar(k)}${body}</div></section>`; window.scrollTo(0, 0); };
+        ${bar(k)}${body}</div></section>`; apFrame(); window.scrollTo(0, 0); };
     if (!step || step === 'form') {
       let dep = id && PACKS[id] ? id : (A.dept && PACKS[A.dept] ? A.dept : '');
       shell(0, `<h1>${L('出願書', 'Application')}</h1>
@@ -3492,7 +3506,7 @@
       app.querySelectorAll('[data-ad]').forEach(b => b.onclick = () => { dep = b.dataset.ad; app.querySelectorAll('[data-ad]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); ok(); });
       app.querySelectorAll('[data-al]').forEach(b => b.onclick = () => { S.clang = b.dataset.al; save(); applyScreen(dep); });
       $$('aNm').oninput = ok; ok();
-      $$('aplBack').onclick = () => (id && PACKS[id] ? deptPage(id) : chart());
+      $$('aplBack').onclick = () => location.assign(urlOf('admissions'));
       $$('aNext').onclick = () => {
         const rec = { dept: dep, name: $$('aNm').value.trim(), why: $$('aWhy').value.trim(), date: today() };
         try { localStorage.setItem(APLKEY, JSON.stringify(rec)); } catch (e) { /* なし */ }
@@ -3552,7 +3566,7 @@
       </section>`;
     tone([523, 659, 784], 0.12);
     document.getElementById('accept').onclick = apl && !r.pledge ? () => signScreen(regScreen) : regScreen;
-    window.scrollTo(0, 0);
+    apFrame(); window.scrollTo(0, 0);
   }
   /* 入学の署名（2026-12-05 ひびき「入学署名みたいなものをちゃんとさせよう」「言語は表示言語に」）
      名門大学の入学式で名簿に署名するように：①学校の理念と誠実さの約束を読む → ②約束の文を書き写す → ③名前を書き、指やマウスで署名。
@@ -3630,7 +3644,7 @@
       r.pledge = today(); save(); tone([523, 659, 784], 0.12);
       letterScreen(after, true);
     };
-    ok(); window.scrollTo(0, 0);
+    ok(); apFrame(); window.scrollTo(0, 0);
   }
   function letterScreen(after, fresh) {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
@@ -3678,7 +3692,7 @@
   const ABOUT_SUB = [['philosophy', '理念', 'Wonder（気づき）― なぜ？とありがとう'], ['mission', '使命', 'この大学がすることと、学び方'], ['values', '価値', '大切にする4つのこと'], ['promises', '3つの約束', '授業・成績・誠実さ'], ['identity', '校章と色', '双葉の校章と、海と空の色'], ['calendar', '学年暦', '年4回の学期と、その期間']];
   const [TW0, TW1] = String(window.TW_PAGE || '').split('/');
   const PAGE = ['learn', 'dept'].concat(UPG).includes(TW0) ? TW0 : 'univ';
-  const SUB = PAGE === 'about' && ABOUT_SUB.some(x => x[0] === TW1) ? TW1 : '';
+  const SUB = (PAGE === 'about' && ABOUT_SUB.some(x => x[0] === TW1)) || (PAGE === 'admissions' && TW1 === 'apply') ? TW1 : '';   // 出願は入学の下 /univ/admissions/apply/（2026-12-06 ひびき「入学ページと学習ページを区分する」）
   const BASE = new URL(PAGE === 'univ' ? './' : SUB ? '../../' : '../', location.href).pathname.replace(/index\.html$/, '');
   const LEARN_K = ['home', 'review', 'map', 'register', 'transcript', 'mypage', 'syllabus', 'course', 'entrance-report', 'aptitude'];
   const pageOf = h => { const k = String(h || '').split('/')[0]; return LEARN_K.includes(k) ? 'learn' : k === 'dept' ? 'dept' : UPG.includes(k) ? k : 'univ'; };
@@ -3699,8 +3713,11 @@
     // 古い URL の転送：大学のページの #home や #dept/la は、学習・学科のページへ
     if (PAGE === 'univ' && k && pageOf(k) !== 'univ') return location.replace(urlOf(curHash()));
     if (PAGE === 'univ' && !k && ok) return location.replace(urlOf('home'));   // 入学している人が /univ/ を開くと学習ページへ
+    // 学習ページは入学した学生だけ。まだの人は入学のページへ（2026-12-06 ひびき「入学ページと学習ページを区分する」）
+    if (PAGE === 'learn' && !ok && !['mypage', 'aptitude'].includes(k)) return location.replace(urlOf('admissions'));
     routing = true;
     try {
+      if (k === 'admissions' && arg === 'apply') { const d = decodeURIComponent(location.hash.slice(1)); return applyScreen(PACKS[d] ? d : undefined); }
       if (k === 'home' && p) return home();
       if (k === 'univ') return chart();
       if (UPG.includes(k)) return uniSite(k, arg);
@@ -3730,7 +3747,7 @@
     const qv = { xp: q.xp, combo: q.combo, rush: q.rush };
     const qdone = QUESTS.filter(x => qv[x.id] >= x.goal).length;
     if (isUni(p) && dismissed(p)) return integBlock(p);
-    if (isUni(p) && phase(p) === 'new') return admission();   // 入学していない人は、まず入学テストのページへ
+    if (isUni(p) && phase(p) === 'new') return goApply(p.id);   // 入学していない人は、入学のページの出願へ（学習ページには入らない）
     const uni = isUni(p), nu = nextUnit(p), cl = curLevel(p), g = 0;
     let n = 0;
     // 下の大きいボタン：申請がまだ → 科目選択、編入学テストを受けられる → テスト、復習がたまった → 復習、ほかは続き
@@ -4100,7 +4117,7 @@
       </section>`;
     document.getElementById('back').onclick = () => (S.lang === id && pack() ? home() : chart());
     ['dGo', 'dGo0'].forEach(k => { const b = document.getElementById(k); if (b) b.onclick = () => { if (!S.clang) S.clang = ja ? 'ja' : 'en'; sail(id); }; });
-    ['dApply', 'dApply0'].forEach(k => { const b = document.getElementById(k); if (b) b.onclick = () => applyScreen(id, 'form'); });
+    ['dApply', 'dApply0'].forEach(k => { const b = document.getElementById(k); if (b) b.onclick = () => goApply(id); });
     if (document.getElementById('dHome')) document.getElementById('dHome').onclick = home;
     app.querySelectorAll('.ktree [data-syl]').forEach(b => b.onclick = () => syllabus(b.dataset.syl));
     window.scrollTo(0, 0);
@@ -4138,7 +4155,7 @@
   const uName = () => UNAME[ulang()];
   const uLangSel = cls => `<select class="${cls}" aria-label="言語 · Language">${ULANGS.map(([v, n]) => `<option value="${v}" lang="${v === 'zh' ? 'zh-Hant' : v}"${v === ulang() ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
   function setULang(v) { if (!UNAME[v]) return; S.ulang = v; save(); paintBrand(); if (view === 'chart') { const y = window.scrollY; route(); window.scrollTo(0, y); } }
-  function paintBrand() { const b = document.querySelector('.top .brand'); if (b) b.innerHTML = `<img src="logo.svg" alt=""><span lang="${uLangAttr()}">${esc(uName())}</span>`; paintName(); }
+  function paintBrand() { const b = document.querySelector('.top .brand'); if (b) b.innerHTML = `<img src="seal.svg" alt=""><span lang="${uLangAttr()}">${esc(uName())}</span>`; paintName(); }
   document.addEventListener('change', e => { if (e.target && e.target.matches && e.target.matches('.uwlsel, .mylsel')) setULang(e.target.value); });
   const UW_LOGO = `<img class="uwlogo" src="seal.svg" alt="" width="52" height="52">`;   // 紋章の右に大学名（2026-12-06 ひびき）
   const usNav = cur => { const mine = enrolled(); return `<header class="uwhead"><div class="uwbar"><div class="uw-in"><span>オンラインの大学 · Online university</span><span class="uwutil">${mine ? `<a href="${urlOf('home')}">私の科目</a>` : `<a href="${urlOf('life')}">在学生の方</a>`}<a href="${urlOf('mypage')}">${mine ? 'マイページ' : 'ログイン'}</a><a href="catalog/">科目カタログ</a>${uLangSel('uwlsel')}</span></div></div>
@@ -4187,7 +4204,7 @@
         <section class="uwsec"><div class="uw-in uwjoin"><div><h2>いつでも、ここから始められます。</h2><p>出願書・入学テスト・合格通知まで約5分。ログインしなくても出願できます。</p></div>${mine ? `<a class="uwbtn" href="${urlOf('home')}">私の科目へ</a>` : `<a class="uwbtn" href="${urlOf('admissions')}">入学について</a>`}</div></section>
         ${usFoot()}
       </div>`;
-    app.querySelectorAll('[data-apply]').forEach(b => b.onclick = () => applyScreen());
+    app.querySelectorAll('[data-apply]').forEach(b => b.onclick = () => goApply());
     app.querySelectorAll('[data-top]').forEach(a => a.onclick = e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     save(); window.scrollTo(0, 0);
   }
@@ -4227,8 +4244,8 @@
           <div><b>成績</b><p>かんたんにはしません。期末試験は目標ごとに出題し、成績は正直につけます。</p></div>
           <div><b>誠実さ</b><p>自分の力で学びます。<a href="integrity/">学業上の誠実さの規定</a>があります。</p></div>
         </div>`,
-        identity: `        <div class="ucrest">${LOGO}${SEAL}<ul class="ucolors"><li><i style="background:#215187"></i>外洋の海 · ありがとう（Nexus）の葉</li><li><i style="background:#8EB4FF"></i>晴れた空 · なぜ？（Lux）の葉</li></ul></div>
-        <p class="small">校章は「双葉」。下の丸い種が理念の Wonder（当たり前だと思わない）で、そこから「なぜ？」と「ありがとう」の2枚の葉が開きます。芽は、学びが始まったばかりで、だれでも伸びることのしるしです。合格通知や学位記などの正式な書類には、双葉を月桂樹の葉の輪で囲んだ円の印を使います。印に文字は入れず、形だけで「とわな」とわかるようにしています。色は本物の海と空からとりました（海の色の国際的な物さし Forel-Ule の FU2 と、晴れた日の空）。</p>`,
+        identity: `        <div class="ucrest">${SEAL}<ul class="ucolors"><li><i style="background:#215187"></i>外洋の海 · ありがとう（Nexus）の葉</li><li><i style="background:#8EB4FF"></i>晴れた空 · なぜ？（Lux）の葉</li></ul></div>
+        <p class="small">校章は、二重の輪と点の輪の中に、月桂樹の葉の輪と「双葉」をおいた円の印です。まん中の双葉は、下の丸い種が理念の Wonder（当たり前だと思わない）で、そこから「なぜ？」と「ありがとう」の2枚の葉が開きます。芽は、学びが始まったばかりで、だれでも伸びることのしるしです。サイト・学習ページ・書類のどこでも、この校章を使います（ブラウザのタブの小さな絵だけは、小さすぎるので双葉だけ）。文字は入れず、形だけで「とわな」とわかるようにしています。色は本物の海と空からとりました（海の色の国際的な物さし Forel-Ule の FU2 と、晴れた日の空）。</p>`,
         calendar: `        <table class="tr ucal"><tr><th>学期</th><th>期間</th></tr>${yr.map(q => `<tr${q.s <= today() && today() <= q.e ? ' class="now"' : ''}><td>${esc(q.n)}学期</td><td>${esc(dShort(q.s))} 〜 ${esc(dShort(q.e))}</td></tr>`).join('')}</table>
         <p class="small">年4回（クォーター制）。学期のあいだは休みです。申請した日の学期から、次の学期の終わりまでが1つの学期になります。</p>`
       };
@@ -4291,9 +4308,9 @@
       <section class="uwpage-h"><div class="uw-in"><p class="uwcrumb"><a href="${urlOf('univ')}">トップ</a> › ${sub ? `<a href="${urlOf(k)}">${USITE[k][1]}</a> › ` : ''}${T[1]}</p><h1>${T[1]}</h1><p>${T[2]}</p></div></section>
       <div class="uw-in uwbody"><nav class="uwside" aria-label="${USITE[k][1]}"></nav><div class="uwcontent">${h}</div></div>
       ${usFoot()}</div>`;
-    app.querySelectorAll('[data-apply]').forEach(b => b.onclick = () => applyScreen());
+    app.querySelectorAll('[data-apply]').forEach(b => b.onclick = () => goApply());
     if (document.getElementById('toStudy')) document.getElementById('toStudy').onclick = home;
-    if (document.getElementById('toApply')) document.getElementById('toApply').onclick = () => applyScreen();
+    if (document.getElementById('toApply')) document.getElementById('toApply').onclick = () => goApply();
     app.querySelectorAll('[data-l]').forEach(el => el.onclick = () => sail(el.dataset.l));
     app.querySelectorAll('[data-want]').forEach(el => el.onclick = () => { const w = me().want = me().want || [], id = el.dataset.want; me().want = w.includes(id) ? w.filter(x => x !== id) : w.concat(id); save(); const y = window.scrollY; uniSite(k); const dd = app.querySelector('details.soonl'); if (dd) dd.open = true; window.scrollTo(0, y); });
     if (k === 'life' && !mine) bindAcct();
@@ -4700,7 +4717,7 @@
     if (k === 'syllabus') return t('シラバス') + (x ? ' · ' + x.code : '');
     if (k === 'course') return x ? (short ? x.code : x.code + ' ' + nm(x.sj)) : t('科目のページ');
     if (k === 'dept' || PAGE === 'dept') { const d = PACKS[a] || PACKS[(curHash().split('/')[1]) || '']; return d && d.dept ? nm(d, 'dept') : t('学科'); }
-    if (UPG.includes(PAGE)) return SUB ? ABOUT_SUB.find(x => x[0] === SUB)[1] : USITE[PAGE][1];
+    if (UPG.includes(PAGE)) return SUB === 'apply' ? '出願' : SUB ? ABOUT_SUB.find(x => x[0] === SUB)[1] : USITE[PAGE][1];
     if (PAGE === 'univ' || view === 'chart') return t('とわな大学');
     return t('私の科目');
   }
