@@ -2868,47 +2868,41 @@
       <p class="small">${d >= plan ? '✓ ' : ''}${t('授業の日')} ${t('{0} / {1} 日', d, plan)}</p>
       ${weekWin(p)}${attWhy()}</div>${goalHtml(p)}`;
   }
-  function transcript() {
+  /* 成績（2026-12-06 ひびき「せいせきは、年度と学期を選択して見れるように。ほかはいらん」）：
+     年度と学期を選ぶと、その学期の科目と成績だけ。下にその学期の単位と GPA。年度はアメリカ式（秋に始まる：2026年度＝2026年秋〜2027年夏） */
+  const ayOf = d => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m >= 9 ? y : y - 1; };
+  function transcript(pick) {
     view = 'home'; focus(false); setHash('transcript');
-    const p = pack(), r = regOf(p), e = earned(p), all = sjInfo(p);
+    const p = pack(), r = regOf(p);
     edSync(p);
-    const row = (x, st, rep) => { const L = letterOf(p, x.sj); return `<tr class="${st === 'C' || st === 'T' ? 'got' : ''}"><td class="code">${esc(x.code)}</td><th>${esc(nm(x.sj))}${x.sj.hard ? ' <small>Honors</small>' : ''}<small class="ed">${esc(edName(edTook(p, x.sj.id) || edOf(x.sj)))}</small></th><td class="ct">${t(CATS[x.sj.cat])}</td><td>${x.sj.credits}</td><td class="gr">${st === 'T' ? 'T' : st === 'IP' ? t('申請中') : st === 'F' ? (integ(p).xf[x.sj.id] ? 'XF' : 'F') : st === 'I' ? 'I' : L ? L[1] + (rep ? ' R' : '') : '—'}</td></tr>`; };
-    const terms = Object.keys(r.terms).sort((a, b) => a - b);
-    const audit = all.filter(x => sjState(p, x.sj) === 'A');
-    const kja = !langDept(p) && S.clang === 'ja';
-    const head = `<tr class="th"><td>${t('番号')}</td><th>${t('科目')}</th><td>${t('分野')}</td><td>${t('単位')}</td><td>${t('成績')}</td></tr>`;
+    const T = Object.keys(r.terms).sort((a, b) => a - b).map(k => { const d = (r.dates || {})[k]; return { k, ay: d ? ayOf(d.s) : null, name: d ? termSpan(d.s).n : tlName(p, k === '0' ? '0' : r.tl[k] || 'S' + k) }; });
+    if (!T.length) {
+      app.innerHTML = `<section class="home transcript gr2"><p class="can">${t('まだ成績はありません。科目を選んで学び始めると、ここに学期ごとの成績が出ます。')}</p></section>`;
+      return;
+    }
+    const cur = T.find(x => x.k === String(pick)) || T.find(x => +x.k === r.term) || T[T.length - 1];
+    const ays = [...new Set(T.map(x => x.ay))];
+    const ayName = a => a == null ? t('以前の記録') : t('{0}年度', a);
+    const inAy = T.filter(x => x.ay === cur.ay);
+    const k = cur.k, ids = r.terms[k] || [];
+    const rows = ids.map(id => { const x = infoOf(p, id); if (!x) return null; const st = (r.fails[k] || []).includes(id) ? 'F' : sjState(p, x.sj); return { x, st, L: letterOf(p, x.sj), rep: st !== 'F' && Object.keys(r.fails).some(j => +j < +k && r.fails[j].includes(id)) }; }).filter(Boolean);
+    const gp = rows.filter(z => (z.st === 'C' && z.L) || z.st === 'F'), cr = gp.reduce((n, z) => n + z.x.sj.credits, 0);
+    const gpa = cr ? gp.reduce((n, z) => n + (z.st === 'F' ? 0 : z.L[2]) * z.x.sj.credits, 0) / cr : null;
+    const got = rows.filter(z => z.st === 'C' || z.st === 'T').reduce((n, z) => n + z.x.sj.credits, 0);
+    const gr = z => z.st === 'T' ? 'T' : z.st === 'IP' ? t('申請中') : z.st === 'F' ? (integ(p).xf[z.x.sj.id] ? 'XF' : 'F') : z.st === 'I' ? 'I' : z.L ? z.L[1] + (z.rep ? ' R' : '') : '—';
     app.innerHTML = `
-      <section class="home transcript">
-        <div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">${grName()}</b></div>
-        <div class="campus">${LOGO}<div><p class="uni">${t('とわな大学')}</p><p class="dept">${esc(nm(p, 'dept'))}</p></div></div>
-        ${progHtml(p)}
-        ${r.place ? `<button class="golink slim" data-go="ptest"><span aria-hidden="true">📊</span><span>${t('入学テストの結果と分析')}</span><span class="gr" aria-hidden="true">›</span></button>` : ''}
-        ${retestState(p) === 'ok' ? `<button class="golink slim" data-go="retake"><span aria-hidden="true">↺</span><span>${t('入学テストを受け直す（1回だけ）')}</span><span class="gr" aria-hidden="true">›</span></button>` : retestState(p) === 'wait' ? `<button class="golink slim" disabled><span aria-hidden="true">↺</span><span>${t('入学テストの受け直しは明日から（1回だけ）')}</span></button>` : ''}
-        ${curSem(p) >= 4 && !p.noPlace ? `<button class="golink slim" data-go="b2"><span aria-hidden="true">🎯</span><span>${t('B2 チェック（任意）')}</span><span class="gr" aria-hidden="true">›</span></button>` : ''}
-        <button class="golink slim" data-go="id"><span aria-hidden="true">🪪</span><span>${t(r.pledge ? '学生証と署名の記録' : '入学の署名をする')}</span><span class="gr" aria-hidden="true">›</span></button>
-        <dl class="nums">
-          <div><dt>GPA</dt><dd>${e.gpa != null ? e.gpa.toFixed(2) : '—'}</dd></div>
-          ${firstGpa(p) != null ? `<div><dt>${t('優等の判定')}</dt><dd class="sm">${firstGpa(p).toFixed(2)}${honorOf(firstGpa(p)) && !integ(p).v.length ? ' · ' + honorOf(firstGpa(p)) : ''}</dd></div>` : ''}
-          <div><dt>${t('単位')}</dt><dd>${e.total}</dd></div>
-          <div><dt>${t('いま')}</dt><dd class="sm">${esc(termName(p))}</dd></div>
-        </dl>
-        ${skillLvHtml(p)}
-        ${weakList().length ? `<button class="go big weakb" id="weakGo">▶ ${t('弱いところを復習（{0}問）', Math.min(ROUND, weakList().length))}</button>` : ''}
-        ${hasRand(p) ? randProfileHtml() : ''}
-        ${p.degrees.map(d => degreeHtml(p, d, e, r)).join('')}
-        ${ktreeHtml(p, (a, b) => kja ? a : b, kja)}
-        ${integTr(p)}
-        ${profileHtml()}
-        ${r.granted.length ? `<h2 class="group">${t('認定（入学時・認定テスト）')}</h2><p class="can">${r.granted.map(id => esc(lvName(curriculum(p).find(l => l.id === id)))).join(t('・'))} · ${t('{0} 単位', e.T)}</p>` : ''}
-        ${terms.map(k => `<h2 class="group">${esc(tlName(p, k === '0' ? '0' : r.tl[k] || 'S' + k))}${+k === r.term && !r.closed[k] ? ` <span class="tag rec">${t('いまの学期')}</span>` : ''}</h2>
-          ${(() => { const a = (r.att || {})[k] || (+k === r.term && !r.closed[k] ? attendance(p, +k) : null); return a ? `<p class="small">${t('出席 {0}%（{1}週・やむを得ない欠席 {2}週を除く）', a.pct, a.weeks, a.ex)}</p>` : ''; })()}
-          <table class="tr grades">${head}${r.terms[k].map(id => { const x = infoOf(p, id); const st = (r.fails[k] || []).includes(id) ? 'F' : sjState(p, x.sj); return row(x, st, st !== 'F' && Object.keys(r.fails).some(j => +j < +k && r.fails[j].includes(id))); }).join('')}</table>`).join('')}
-        ${audit.length ? `<h2 class="group">${t('単位外（申請していない科目）')}</h2><table class="tr grades">${head}${audit.map(x => row(x, 'A')).join('')}</table><p class="can">${t('受かった記録は残りますが、単位と GPA には入りません。')}</p>` : ''}
-        <p class="foot">${t('成績は島ごとの最初の1回の点の平均：A 93%〜、A- 90%〜、B+ 87%〜、B 83%〜、B- 80%〜（合格）。学期を終えた時にまだ合格していない科目は F。GPA は A=4.0 … B-=2.7、F=0。T は認定。')} ${t('期末試験がある科目は、期末試験の点が成績（小テストは練習で、80% でその講に合格。何回でもやり直せます）。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。')}</p>
+      <section class="home transcript gr2">
+        <div class="trsel">
+          <label><span>${t('年度')}</span><select id="trAy">${ays.map(a => `<option value="${a == null ? '' : a}"${a === cur.ay ? ' selected' : ''}>${ayName(a)}</option>`).join('')}</select></label>
+          <label><span>${t('学期')}</span><select id="trTerm">${inAy.map(x => `<option value="${x.k}"${x.k === k ? ' selected' : ''}>${esc(x.name)}${+x.k === r.term && !r.closed[x.k] ? ' · ' + t('いま') : ''}</option>`).join('')}</select></label>
+        </div>
+        <table class="tr grades"><tr class="th"><td>${t('番号')}</td><th>${t('科目')}</th><td>${t('単位')}</td><td>${t('成績')}</td></tr>
+          ${rows.map(z => `<tr class="${z.st === 'C' || z.st === 'T' ? 'got' : ''}"><td class="code">${esc(z.x.code)}</td><th>${esc(nm(z.x.sj))}</th><td>${z.x.sj.credits}</td><td class="gr">${gr(z)}</td></tr>`).join('') || `<tr><td colspan="4" class="can">${t('この学期の科目はありません')}</td></tr>`}
+        </table>
+        <dl class="nums trsum"><div><dt>${t('この学期の単位')}</dt><dd>${got}</dd></div><div><dt>${t('この学期の GPA')}</dt><dd>${gpa != null ? gpa.toFixed(2) : '—'}</dd></div></dl>
       </section>`;
-    document.getElementById('back').onclick = home; bindGoal(p);
-    const wg = document.getElementById('weakGo'); if (wg) wg.onclick = startWeak;
-    app.querySelectorAll('.ktree [data-syl]').forEach(b => b.onclick = () => syllabus(b.dataset.syl));
+    document.getElementById('trTerm').onchange = e => transcript(e.target.value);
+    document.getElementById('trAy').onchange = e => { const a = e.target.value === '' ? null : +e.target.value, x = T.filter(y => y.ay === a); transcript(x.length ? x[x.length - 1].k : undefined); };
     window.scrollTo(0, 0);
   }
   // 科目の見出し：番号・分野・Honors・CEFR・状態
