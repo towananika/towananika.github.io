@@ -3336,70 +3336,53 @@
       <section class="home transcript gr2 grad">
         ${one(p.degrees[p.degrees.length - 1])}
         <p><button class="addcrs" id="toSim">🧮 ${t('卒業要件のシミュレーション')}</button></p>
-        <p class="small">${t('入学の形（新入生・編入）や専攻の形を変えたときに、必要な単位がどう変わるかを確認できます。')}</p>
+        <p class="small">${t('専攻の形（二重専攻・副専攻）や学部を変えたときに、必要な単位がどう変わるかを確認できます。')}</p>
       </section>`;   // 卒業（いちばん上の学位）だけ。学位の名前の見出しは出さない（ひびき「学士とか表現いらない」）。証明書には学位の名前を残す
     app.querySelectorAll('[data-diploma]').forEach(b => b.onclick = () => printDiploma(b.dataset.diploma));
     document.getElementById('toSim').onclick = () => simPage();
     window.scrollTo(0, 0);
   }
   /* 卒業要件のシミュレーション（2026-12-06 ひびき「編入別また副専攻や複数専攻なども見れるようにシミュページを下に置く。全面には普通に自分の場合の卒業要件で良い」）：#grad/sim。
-     入学の形（新入生・2年編入 30・3年編入 60）× 専攻（1つ・二重専攻。ひびき「二重専攻わかった」。学位は1つで専攻名が2つ、副専攻は学位でなく記録への注記）× 副専攻（なし・あり）で、必要な単位・科目・学期の目安を出す。
-     考え方：総単位は学位の total。編入の認定は教養に先に当てる（アメリカの編入と同じ）。専攻・副専攻の単位は認定では満たせない（majorsOf と同じ）。
-     とわなで取る単位 = max(総単位 − 認定, のこりの教養 + 専攻 × 数 + 副専攻, 学位の1/4)。総単位をこえる分は「多くとる」と出す。1学期 18 単位（6科目）で学期の目安 */
+     → 入学の形では分けない（ひびき「編入生による違いはないかも」）。専攻の形 × 学部 → 卒業に必要な単位（だれでも同じ）と、とわな大学で修得する最低。認定の単位はその中を埋めるだけ */
   function simPage(o) {
     view = 'home'; focus(false); setHash('grad/sim');
     const p = pack(), d = p.degrees[p.degrees.length - 1], uni = p.id === UNI;
-    const pl0 = planOf(p), S0 = Object.assign({ k: ({ 2: 'x2', 3: 'x3' })[Math.min(3, regOf(p).yr || 1)] || 'new', pt: uni ? patOf(pl0) : 'one', fa: pl0.major ? keiOf(pl0.major) : 'hum', fb: pl0.major2 ? keiOf(pl0.major2) : 'hum' }, o || {});
+    const pl0 = planOf(p), S0 = Object.assign({ pt: uni ? patOf(pl0) : 'one', fa: pl0.major ? keiOf(pl0.major) : 'hum', fb: pl0.major2 ? keiOf(pl0.major2) : 'hum' }, o || {});
     const FACS = KEI.filter(k => k[0] !== 'gen').map(k => [k[0], k[1]]);
     const PN = { one: [1, 0], dbl: [2, 0], min1: [1, 1], min2: [1, 2] };
-    const calc = (k, n, m, fa = S0.fa, fb = S0.fb) => { const G = { new: 0, x2: 30, x3: 60 }[k], genLeft = Math.max(0, d.gen - G), majN = uni ? n : 0, minC = uni ? m * MINOR_CR : d.min || 0;
-      const [mc, mu] = FAC_REQ[fa], [mc2, mu2] = FAC_REQ[fb];
-      let tr = Math.max(0, G - Math.min(G, d.gen));   // 編入の単位は先に教養へ、のこりを専攻・副専攻へ（内容が合うとき。半分以上はとわな大学で）
-      const part = need => { const use = Math.min(tr, need - ownNeed(need)); tr -= use; return need - use; };
-      const o1 = majN ? part(mc) : 0, o2 = majN > 1 ? part(mc2) : 0, om = uni ? Array.from({ length: m }, () => part(MINOR_CR)) : [];
-      const fixed = genLeft + o1 + (majN > 1 ? o2 : 0) + (uni ? om.reduce((a, b) => a + b, 0) : minC), own = Math.max(d.total - G, fixed, Math.ceil(d.total / 4 / 3) * 3); return { G, genLeft, majN, minC, mc, mu, mc2, mu2, o1, o2, om, fixed, own, total: G + own }; };
-    const { G, genLeft, majN, minC, mc, mu, mc2, mu2, o1, o2, om, fixed, own, total } = calc(S0.k, ...PN[S0.pt]), extra = total - d.total;
-    const free = Math.max(0, own - fixed), terms = Math.ceil(own / 18);
+    /* 入学の形で分けない（2026-12-06 ひびき「編入生も専攻と教養を持ってこれるから、編入生による違いはないかも」）：卒業要件はだれでも同じ。
+       編入・成績の読み込みで認定した単位は、その中を埋めるだけ（教養 → 内容が合えば専攻・副専攻）。とわな大学で修得する最低（学位の1/4・専攻と副専攻の半分）は列で出す */
+    const calc = (n, m, fa = S0.fa, fb = S0.fb) => { const majN = uni ? n : 0, [mc, mu] = FAC_REQ[fa], [mc2, mu2] = FAC_REQ[fb];
+      const majC = uni ? mc + (majN > 1 ? mc2 : 0) : d.req + d.maj, minC = uni ? m * MINOR_CR : d.min || 0, fixed = d.gen + majC + minC, total = Math.max(d.total, fixed);
+      return { majN, mc, mu, mc2, mu2, majC, minC, total, free: total - fixed }; };
+    const { majN, mc, mu, mc2, mu2, majC, minC, total, free } = calc(...PN[S0.pt]), extra = total - d.total, resid = Math.ceil(d.total / 4 / 3) * 3;
     const chip = (key, v, lab) => `<button class="fchip ${S0[key] === v ? 'on' : ''}" data-sk="${key}" data-sv="${v}" aria-pressed="${S0[key] === v}">${lab}</button>`;
-    const row = (l, n, note) => `<tr><th>${l}${note ? `<span class="small">${note}</span>` : ''}</th><td><b>${n < 0 ? '−' + -n : n}</b></td><td>${n ? (n < 0 ? '−' : '') + t('{0}科目', Math.abs(n) / 3) : '—'}</td></tr>`;
+    const row = (l, n, own, note) => `<tr><th>${l}${note ? `<span class="small">${note}</span>` : ''}</th><td><b>${n}</b><span class="small">${n ? t('{0}科目', n / 3) : '—'}</span></td><td>${own || '—'}</td></tr>`;
     app.innerHTML = `
       <section class="home transcript gr2 grad sim">
         <div class="where"><button class="back" id="simBack">← <span class="ql">${t('卒業')}</span></button><b class="tt">${t('卒業要件のシミュレーション')}</b></div>
-        <p class="small"><b>${t('入学の形')}</b></p><div class="chipsrow">${chip('k', 'new', t('新入生'))}${chip('k', 'x2', t('2年編入'))}${chip('k', 'x3', t('3年編入'))}</div>
         ${uni ? `<p class="small"><b>${t('専攻の形')}</b></p><div class="chipsrow">${MPAT.map(([k, l]) => chip('pt', k, t(l))).join('')}</div>
         <p class="small"><b>${t('主専攻の学部')}</b></p><div class="chipsrow">${FACS.map(([k, l]) => chip('fa', k, t(l))).join('')}</div>
         ${S0.pt === 'dbl' ? `<p class="small"><b>${t('第二専攻の学部')}</b></p><div class="chipsrow">${FACS.map(([k, l]) => chip('fb', k, t(l))).join('')}</div>` : ''}` : ''}
-        <p class="gbig">${t('とわな大学で修得する単位')} <b>${own}</b><span class="small"> · ${t('{0}科目', own / 3)} · ${t('目安 {0}学期（約{1}年）', terms, Math.round(terms / 2 * 10) / 10)}</span></p>
-        <table class="tr grades gcat"><tr class="gch"><th></th><td>${t('単位')}</td><td>${t('科目')}</td></tr>
-          ${row(t('総単位'), total, extra > 0 ? t('原則の {0} 単位より {1} 単位多い', d.total, extra) : '')}
-          ${G ? row(t('編入で認定'), G, t('前の大学の単位。先に教養に充てる')) : ''}
-          ${row(t('教養'), genLeft, G ? t('編入前は {0}', d.gen) : '')}
-          ${uni ? row(t('主専攻'), mc, t('1つの学科で。うち300番台以上 {0}', mu) + (G ? t('・とわな大学で {0}', o1) : '')) + (majN > 1 ? row(t('第二専攻'), mc2, t('主専攻とは別の学科で。うち300番台以上 {0}', mu2) + (G ? t('・とわな大学で {0}', o2) : '')) : '') : row(t('専攻'), d.req + d.maj, '')}
-          ${uni ? Array.from({ length: minC / MINOR_CR }, (_, i) => row(t(minC > MINOR_CR ? '副専攻{0}' : '副専攻', i + 1), MINOR_CR, t('主専攻とは別の学科で。うち300番台以上 {0}', MINOR_UP) + (G ? t('・とわな大学で {0}', om[i]) : ''))).join('') : minC ? row(t('副専攻'), minC, '') : ''}
-          ${row(t('自由選択'), free, '')}
+        <p class="gbig">${t('卒業に必要な単位')} <b>${total}</b><span class="small"> · ${t('{0}科目', total / 3)}${extra > 0 ? ' · ' + t('原則の {0} 単位より {1} 単位多い', d.total, extra) : ''}</span></p>
+        <table class="tr grades gcat simtab"><tr class="gch"><th></th><td>${t('必要')}</td><td>${t('とわな大学で最低')}</td></tr>
+          ${row(t('総単位'), total, resid, t('学位の1/4はとわな大学で'))}
+          ${row(t('教養'), d.gen, 0)}
+          ${uni ? row(t('主専攻'), mc, ownNeed(mc), t('1つの学科で。うち300番台以上 {0}', mu)) + (majN > 1 ? row(t('第二専攻'), mc2, ownNeed(mc2), t('主専攻とは別の学科で。うち300番台以上 {0}', mu2)) : '') : row(t('専攻'), majC, 0)}
+          ${uni ? Array.from({ length: minC / MINOR_CR }, (_, i) => row(t(minC > MINOR_CR ? '副専攻{0}' : '副専攻', i + 1), MINOR_CR, ownNeed(MINOR_CR), t('主専攻とは別の学科で。うち300番台以上 {0}', MINOR_UP))).join('') : minC ? row(t('副専攻'), minC, 0) : ''}
+          ${row(t('自由選択'), free, 0)}
         </table>
-        <p class="small">${t('学期数は、1学期 18 単位（6科目）で計算した目安です。編入の単位は、先に教養に充て、残りは内容が合えば専攻・副専攻にも数えます（この計算は、内容が合うときの最少です）。専攻・副専攻はそれぞれ半分以上を、学位に必要な単位は1/4以上を、とわな大学で修得します。')}${extra > 0 ? ' ' + t('専攻・副専攻の単位が自由選択の枠に収まらないため、総単位が原則より多くなります。') : ''}</p>
-        <h2 class="group">${t('卒業要件の表')}</h2>
-        <div class="tscroll"><table class="tr grades simtab">${(() => { const K = [['new', t('新入生')], ['x2', t('2年編入')], ['x3', t('3年編入')]], A = K.map(([k]) => calc(k, 1, 0));
-          const cell = (i, x) => x.own > A[i].own ? `<b>${x.own}</b><span class="small">+${x.own - A[i].own}</span>` : `${x.own}`;
-          const line = (l, f, cls) => `<tr${cls ? ` class="${cls}"` : ''}><th>${l}</th>${K.map(([k], i) => `<td class="${k === S0.k ? 'on' : ''}">${f(k, i)}</td>`).join('')}</tr>`;
-          return `<tr class="gch"><th></th>${K.map(([k, l]) => `<td class="${k === S0.k ? 'on' : ''}">${l}</td>`).join('')}</tr>`
-            + line(t('教養'), (k, i) => A[i].genLeft || '—')
-            + `<tr class="gch own"><th colspan="4">${t('とわな大学で修得する単位')}</th></tr>`
-            + line(uni ? t('主専攻のみ') : t('合計'), (k, i) => `<b>${A[i].own}</b>`)
-            + (uni ? line(t('二重専攻'), (k, i) => cell(i, calc(k, 2, 0))) + line(t('主専攻＋副専攻'), (k, i) => cell(i, calc(k, 1, 1))) + line(t('主専攻＋副専攻2つ'), (k, i) => cell(i, calc(k, 1, 2))) : ''); })()}
-        </table></div>
-        ${uni ? `<h2 class="group">${t('学部ごとの専攻の単位')}</h2><table class="tr grades simtab"><tr class="gch"><th>${t('学部')}</th><td>${t('専攻')}</td><td>${t('うち300番台以上')}</td></tr>${FACS.map(([k, l]) => `<tr class="${k === S0.fa ? 'on' : ''}"><th>${t(l)}<span class="small">${KEI.find(x => x[0] === k)[2].filter(f => FLD[f]).map(f => t(fldName(f))).join('・')}</span></th><td><b>${FAC_REQ[k][0]}</b><span class="small">${t('{0}科目', FAC_REQ[k][0] / 3)}</span></td><td>${FAC_REQ[k][1]}</td></tr>`).join('')}</table>
-        <p class="small">${t(FAC_WHY)} ${t('副専攻は、どの学部でも {0} 単位（うち300番台以上 {1}）です。', MINOR_CR, MINOR_UP)}</p>` : ''}
+        <p class="small">${t('卒業要件は、新入生も編入生も同じです。編入やほかの大学の成績の読み込みで認定された単位は、この中を埋めます（先に教養、残りは内容が合えば専攻・副専攻）。持ってこられる単位は、前の学期1つにつき15単位までです。「とわな大学で最低」は、とわな大学で修得しなければならない単位です（学位の1/4、専攻・副専攻はそれぞれ半分）。')}</p>
         ${uni ? `<h2 class="group">${t('専攻の形と必要な単位')}<span class="small"> · ${t('主専攻：{0}', t(FACS.find(f => f[0] === S0.fa)[1]))}${S0.pt === 'dbl' ? ' · ' + t('第二専攻：{0}', t(FACS.find(f => f[0] === S0.fb)[1])) : ''}</span></h2><div class="tscroll"><table class="tr grades simtab pattab">${(() => {
-          const P = MPAT.map(([k, l]) => ({ k, l: { one: '主専攻のみ', dbl: '二重専攻', min1: '主専攻＋副専攻', min2: '主専攻＋副専攻2つ' }[k], mj: k === 'dbl' ? 2 : 1, mi: k === 'min1' ? 1 : k === 'min2' ? 2 : 0 }));
-          const c = FAC_REQ[S0.fa][0], c2 = FAC_REQ[S0.fb][0], sum = x => c + (x.mj > 1 ? c2 : 0) + MINOR_CR * x.mi;
+          const P = MPAT.map(([k]) => ({ k, l: { one: '主専攻のみ', dbl: '二重専攻', min1: '主専攻＋副専攻', min2: '主専攻＋副専攻2つ' }[k], ...calc(...PN[k]) }));
           const line = (l, f, cls) => `<tr${cls ? ` class="${cls}"` : ''}><th>${l}</th>${P.map(x => `<td class="${x.k === S0.pt ? 'on' : ''}">${f(x)}</td>`).join('')}</tr>`;
-          return `<tr class="gch"><th></th>${P.map(x => `<td class="${x.k === S0.pt ? 'on' : ''}">${esc(t(x.l)).replace(/^(主専攻|二重)/, '$1<br>').replace('<br>専攻', '<br>専攻')}</td>`).join('')}</tr>`
-            + line(t('主専攻'), () => c) + line(t('第二専攻'), x => x.mj > 1 ? c2 : '—') + line(t('副専攻1'), x => x.mi ? MINOR_CR : '—') + line(t('副専攻2'), x => x.mi > 1 ? MINOR_CR : '—')
-            + line(t('合計'), x => `<b>${sum(x)}</b><span class="small">${t('{0}科目', sum(x) / 3)}</span>`, 'own'); })()}</table></div>
-        <p class="small">${t('主専攻と第二専攻は、それぞれが専攻の要件をすべて満たす必要があります（アメリカの大学と同じ）。両方の学科に入る科目は主専攻に数え、第二専攻・副専攻には重ねて数えません。副専攻1・副専攻2も、それぞれが {0} 単位を満たす必要があります。', MINOR_CR)}</p>` : ''}
-        <p class="small">${t('数字は単位数です（3単位＝1科目）。総単位は原則 {0} 単位です。+ は、専攻・副専攻の単位が自由選択の枠に収まらず、原則より多く修得が必要になる単位です。', d.total)}</p>
+          return `<tr class="gch"><th></th>${P.map(x => `<td class="${x.k === S0.pt ? 'on' : ''}">${esc(t(x.l)).replace(/^(主専攻|二重)/, '$1<br>')}</td>`).join('')}</tr>`
+            + line(t('教養'), () => d.gen) + line(t('主専攻'), x => x.mc) + line(t('第二専攻'), x => x.majN > 1 ? x.mc2 : '—') + line(t('副専攻1'), x => x.minC ? MINOR_CR : '—') + line(t('副専攻2'), x => x.minC > MINOR_CR ? MINOR_CR : '—')
+            + line(t('自由選択'), x => x.free) + line(t('総単位'), x => `<b>${x.total}</b>${x.total > d.total ? `<span class="small">+${x.total - d.total}</span>` : ''}`, 'own'); })()}</table></div>
+        <p class="small">${t('主専攻と第二専攻は、それぞれが専攻の要件をすべて満たす必要があります（アメリカの大学と同じ）。両方の学科に入る科目は主専攻に数え、第二専攻・副専攻には重ねて数えません。副専攻1・副専攻2も、それぞれが {0} 単位を満たす必要があります。+ は、専攻・副専攻が自由選択の枠に収まらず、原則の {1} 単位より多く必要になる単位です。', MINOR_CR, d.total)}</p>
+        <h2 class="group">${t('学部ごとの専攻の単位')}</h2><table class="tr grades simtab"><tr class="gch"><th>${t('学部')}</th><td>${t('専攻')}</td><td>${t('うち300番台以上')}</td></tr>${FACS.map(([k, l]) => `<tr class="${k === S0.fa ? 'on' : ''}"><th>${t(l)}<span class="small">${KEI.find(x => x[0] === k)[2].filter(f => FLD[f]).map(f => t(fldName(f))).join('・')}</span></th><td><b>${FAC_REQ[k][0]}</b><span class="small">${t('{0}科目', FAC_REQ[k][0] / 3)}</span></td><td>${FAC_REQ[k][1]}</td></tr>`).join('')}</table>
+        <p class="small">${t(FAC_WHY)} ${t('副専攻は、どの学部でも {0} 単位（うち300番台以上 {1}）です。', MINOR_CR, MINOR_UP)}</p>` : ''}
+        <p class="small">${t('数字は単位数です（3単位＝1科目）。')}</p>
         ${uni ? `<ul class="strl small"><li>${t('<b>二重専攻</b>（主専攻＋第二専攻）：学位は1つで、主専攻と第二専攻の名前が書かれます（例：主専攻 心理学・第二専攻 経済学）。')}</li><li>${t('<b>副専攻</b>：学位ではなく、成績証明書と卒業証明書に記載されます。')}</li></ul>` : ''}
       </section>`;
     app.querySelectorAll('[data-sk]').forEach(b => b.onclick = () => { const k = b.dataset.sk, v = b.dataset.sv; simPage(Object.assign({}, S0, { [k]: v })); });
