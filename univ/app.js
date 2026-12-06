@@ -4107,8 +4107,6 @@
   /* 大学のサイト（2026-12-06 ひびき「大学ページは本当に大学ページのようにしたい」「大学に関するページ構成を考える」→ 5つの別ページ）
      トップ（/univ/）：校名・標語・出願と在学生の入口・5つの入口・数字・お知らせ。各ページの上に同じ案内（usnav）、下に規則。
      中身は日本語だけ（view = 'chart'）。お知らせは NEWS に足す（新しいものを上に） */
-  // 左の案内の下に出す、関わりのある別ページ
-  const USUB = { about: [['integrity/', '学業上の誠実さの規定'], ['terms/', '利用規約'], ['privacy/', 'プライバシーポリシー']], academics: [['catalog/', '科目カタログ']], life: [['integrity/', '学業上の誠実さの規定']] };
   const USITE = { about: ['🏛️', '大学案内', '理念・使命・価値・学年暦'], academics: ['📚', '学部と学科', '5つの学部と学科・科目カタログ'], admissions: ['🎓', '入学', '新入生・編入生・始められる日'], life: ['🌱', '学生生活', '在学生の入口・学びの道具'], news: ['📰', 'お知らせ', '新しいこと'] };
   const NEWS = [
     ['2026-12-06', '校章が「双葉」になりました', '1つの種（Wonder）から、「なぜ？」と「ありがとう」の2枚の葉が開く形です。正式な書類には、双葉を葉の輪で囲んだ、文字のない円の印を使います。'],
@@ -4130,13 +4128,19 @@
     <div class="uw-in uwmain"><a class="uwbrand" href="${urlOf('univ')}">${UW_LOGO}<span><b>とわな大学</b><small>TOWANA ACADEMY</small></span></a>
     <nav class="uwnav" aria-label="大学のページ">${UPG.map(k => `<a href="${urlOf(k)}" class="${cur === k ? 'on' : ''}"${cur === k ? ' aria-current="page"' : ''}>${USITE[k][1]}</a>`).join('')}</nav>
     ${mine ? '' : `<button class="uwapply" data-apply>出願する</button>`}</div></header>`; };
-  const usFoot = () => `<footer class="uwfoot"><div class="uw-in"><div class="uwfcols">
-    <div class="uwfbrand">${UW_LOGO}<p><b>とわな大学</b><br>Towana Academy</p><p class="uwmotto"><i>Lux et Nexus</i> — 光と、つながり</p></div>
-    <div><h4>大学</h4><a href="${urlOf('about')}">大学案内</a><a href="${urlOf('about')}#cal">学年暦</a><a href="${urlOf('news')}">お知らせ</a></div>
+  /* 下のリンク集（2026-12-06 ひびき「フッダー改善して。いまでも結構良い」）：名門大学のフッターの形。
+     上に「学ぶ」への入口1行、まん中に校章と4つの列（関わりのある別ページもここ）、いちばん下に権利の行と上へ戻る */
+  const usFoot = () => { const mine = enrolled(); return `<footer class="uwfoot"><div class="uw-in">
+    <div class="uwfcta"><p><b>とわな大学で学ぶ</b><span>いつでも始められます。授業料はかかりません。</span></p>
+      <div>${mine ? `<a class="uwbtn" href="${urlOf('home')}">私の科目へ</a>` : `<button class="uwbtn" data-apply>出願する</button>`}<a class="uwmore" href="catalog/">科目カタログを見る →</a></div></div>
+    <div class="uwfcols">
+    <div class="uwfbrand">${UW_LOGO}<p><b>とわな大学</b><br>Towana Academy</p><p class="uwmotto"><i>Lux et Nexus</i> — 光と、つながり</p><p class="uwmotto">オンラインの大学 · 日本語と英語で学べます</p></div>
+    <div><h4>大学について</h4><a href="${urlOf('about')}">大学案内</a><a href="${urlOf('about')}#cal">学年暦</a><a href="${urlOf('news')}">お知らせ</a></div>
     <div><h4>学び</h4><a href="${urlOf('academics')}">学部と学科</a><a href="catalog/">科目カタログ</a><a href="${urlOf('dept/en')}">英語学科</a></div>
-    <div><h4>入学・在学生</h4><a href="${urlOf('admissions')}">入学</a><a href="${urlOf('life')}">学生生活</a><a href="${urlOf('home')}">私の科目</a></div>
-    <div><h4>規則</h4><a href="terms/">利用規約</a><a href="privacy/">プライバシーポリシー</a><a href="integrity/">学業上の誠実さの規定</a></div></div>
-    <p class="uwcopy">© 2026 Towana Academy · まだ公的な認定は受けていません。学位・単位・GPA は、学びの正直な記録です。</p></div></footer>`;
+    <div><h4>入学</h4><a href="${urlOf('admissions')}">入学案内</a><a href="${urlOf('admissions')}#fresh">新入生</a><a href="${urlOf('admissions')}#xfer">編入生</a></div>
+    <div><h4>在学生</h4><a href="${urlOf('home')}">私の科目</a><a href="${urlOf('life')}">学生生活</a><a href="integrity/">学業上の誠実さの規定</a></div></div>
+    <div class="uwcopy"><p>© 2026 Towana Academy · まだ公的な認定は受けていません。学位・単位・GPA は、学びの正直な記録です。</p>
+      <p class="uwlegal"><a href="terms/">利用規約</a><a href="privacy/">プライバシーポリシー</a><a href="#" data-top>ページの上へ ↑</a></p></div></div></footer>`; };
   // 広い帯の絵：夜明けの空・太陽・緑の丘・青い水（校章の3色）
   const uniCount = () => {
     const open = d => d && d.levels ? sjInfo(d).filter(x => !x.sj.soon && !x.sj.xl && (x.sj.units || []).length) : [];
@@ -4167,6 +4171,7 @@
         ${usFoot()}
       </div>`;
     app.querySelectorAll('[data-apply]').forEach(b => b.onclick = () => applyScreen());
+    app.querySelectorAll('[data-top]').forEach(a => a.onclick = e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     save(); window.scrollTo(0, 0);
   }
   const newsList = n => `<ul class="unews">${NEWS.slice(0, n).map(([d, h, b]) => `<li><time datetime="${d}">${esc(d.replace(/-/g, '.'))}</time><b>${esc(h)}</b>${n > 3 ? `<p class="small">${esc(b)}</p>` : ''}</li>`).join('')}</ul>`;
@@ -4272,17 +4277,17 @@
     if (k === 'life' && !mine) bindAcct();
     app.querySelectorAll('.ucard.off').forEach(a => a.onclick = e => e.preventDefault());
     /* 左の案内＝このページの下位ページ（2026-12-06 ひびき「大学案内をクリックしたら、左には大学案内の下位ページを表示してほしい」）：
-       ページの見出し（h2.group）を順に並べ、押すとそこへ。下に関わりのある別ページ（USUB）。スクロールに合わせて今いる見出しに印 */
+       ページの見出し（h2.group）を順に並べ、押すとそこへ。関わりのある別ページは下のリンク集。スクロールに合わせて今いる見出しに印 */
     { const side = app.querySelector('.uwside'), hs = [...app.querySelectorAll('.uwcontent h2.group')];
       hs.forEach((h2, i) => { if (!h2.id) h2.id = 'sec' + (i + 1); });
-      const sub = USUB[k] || [];
       side.innerHTML = `<p class="uwside-h"><a href="${urlOf(k)}">${T[1]}</a></p>` + hs.map(h2 => `<a href="#${h2.id}" data-jump="${h2.id}">${esc(h2.textContent.trim())}</a>`).join('')
-        + (sub.length ? `<p class="uwside-sub">関連ページ</p>` + sub.map(([u, n]) => `<a class="ext" href="${u}">${n}</a>`).join('') : '');
+;   // 関わりのある別ページは下のリンク集（フッター）へ（2026-12-06 ひびき「関連ページの内容はフッダーにいれて」）
       const links = [...side.querySelectorAll('[data-jump]')];
       if (links.length && 'IntersectionObserver' in window) {
         const io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.dataset.jump === e.target.id)); }); }, { rootMargin: '-140px 0px -65% 0px' });
         hs.forEach(h2 => io.observe(h2)); links[0].classList.add('on');
       } }
+    app.querySelectorAll('[data-top]').forEach(a => a.onclick = e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     app.querySelectorAll('[data-jump]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById(a.dataset.jump); if (t) t.scrollIntoView({ behavior: 'smooth' }); });   // ページ内の場所へ（# は道すじに使っているので、動かすだけ）
     const nv = app.querySelector('.uwnav'), on = nv && nv.querySelector('.on'); if (on) nv.scrollLeft = Math.max(0, on.offsetLeft - nv.offsetLeft - 40);   // スマホでも、いまのページの名前が見えるように
     save(); window.scrollTo(0, 0);
