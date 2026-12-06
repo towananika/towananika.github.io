@@ -52,7 +52,7 @@ button:disabled { cursor: default; }
 .brand { font-weight: 700; text-decoration: none; color: inherit; }
 .here { color: var(--muted); font-size: 14px; margin-right: auto; }
 .here::before { content: "/"; margin-right: 10px; opacity: .5; }
-.sound { background: none; border: 1px solid var(--line); border-radius: 10px; width: 40px; height: 36px; }
+.sound { background: none; border: 1px solid var(--line-strong); border-radius: 10px; width: 40px; height: 36px; }
 main { max-width: 640px; margin: auto; padding: 16px 16px 120px; }
 .nojs { max-width: 640px; margin: 24px auto; padding: 0 16px; }
 
@@ -171,7 +171,7 @@ main { max-width: 640px; margin: auto; padding: 16px 16px 120px; }
 .boat.go { animation: none; }
 @keyframes bob { 50% { margin-top: -3px; } }
 .isles { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
-.row-isle { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.row-isle { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; text-align: left; background: var(--card); border: 1px solid var(--line-strong); border-radius: 8px; }
 .row-isle:hover { border-color: var(--lamp); }
 .rtext { display: grid; min-width: 0; flex: 1; }
 .rtext small { color: var(--muted); font-size: 12px; }
@@ -179,14 +179,14 @@ main { max-width: 640px; margin: auto; padding: 16px 16px 120px; }
 .rbar { flex: none; width: 64px; height: 8px; border-radius: 99px; background: var(--sea-soft); overflow: hidden; }
 .rbar span { display: block; height: 100%; background: var(--lamp); }
 .where { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-.back { flex: none; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 700; }
+.back { flex: none; border: 1px solid var(--line-strong); background: var(--card); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 700; }
 .wname { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
 .wname b { font-size: 18px; }
 .wisle { color: var(--muted); font-size: 12px; }
 
 /* ---------- 問題 ---------- */
 .bar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-.quit { flex: none; border: 1px solid var(--line); background: var(--card); border-radius: 10px; height: 36px; min-width: 36px; padding: 0 8px; font-size: 15px; }
+.quit { flex: none; border: 1px solid var(--line-strong); background: var(--card); border-radius: 10px; height: 36px; min-width: 36px; padding: 0 8px; font-size: 15px; }
 .quit.sure { border-color: var(--ng); color: var(--ng); }
 .lamps { flex: 1; display: flex; gap: 4px; min-width: 0; }
 .lamp { flex: 1; height: 22px; border-radius: 7px; background: var(--line); transition: background .25s, box-shadow .25s; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--muted); line-height: 1; font-variant-numeric: tabular-nums; }
@@ -224,19 +224,19 @@ main { max-width: 640px; margin: auto; padding: 16px 16px 120px; }
 .opts.one { grid-template-columns: 1fr; }
 .opt {
   display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 10px 12px; text-align: left;
-  background: var(--card); border: 2px solid var(--line); border-radius: 8px; font-size: 18px; font-weight: 600;
+  background: var(--card); border: 2px solid var(--line-strong); border-radius: 8px; font-size: 18px; font-weight: 600;
   transition: transform .08s, border-color .15s, background .15s;
 }
 .opt:not(:disabled):hover { border-color: var(--sea); }
 .opt:not(:disabled):active { transform: scale(.98); }
 .otext { overflow-wrap: anywhere; }
-.key { flex: none; width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line); font-size: 12px; color: var(--muted); display: grid; place-items: center; font-weight: 600; }
+.key { flex: none; width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line-strong); font-size: 12px; color: var(--muted); display: grid; place-items: center; font-weight: 600; }
 .opt.right { border-color: var(--ok); background: var(--ok-soft); }
 .opt.wrong { border-color: var(--ng); background: var(--ng-soft); animation: shake .3s; }
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 
 .built {
-  min-height: 62px; margin-top: 12px; padding: 10px; border: 2px dashed var(--line); border-radius: 8px;
+  min-height: 62px; margin-top: 12px; padding: 10px; border: 2px dashed var(--line-strong); border-radius: 8px;
   display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
 }
 .built.tiles { gap: 4px; justify-content: center; }
@@ -245,7 +245,7 @@ main { max-width: 640px; margin: auto; padding: 16px 16px 120px; }
 .hint { color: var(--muted); font-size: 14px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; justify-content: center; }
 .chip {
-  min-width: 44px; min-height: 44px; padding: 6px 12px; border: 2px solid var(--line); border-bottom-width: 4px;
+  min-width: 44px; min-height: 44px; padding: 6px 12px; border: 2px solid var(--line-strong); border-bottom-width: 4px;
   background: var(--card); border-radius: 12px; font-size: 19px; font-weight: 700;
 }
 .chip:disabled { opacity: .25; }
@@ -257,7 +257,7 @@ main { max-width: 640px; margin: auto; padding: 16px 16px 120px; }
   font-weight: 700; font-size: 18px; margin-top: 4px;
 }
 .go:disabled { opacity: .4; }
-.go.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); }
+.go.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line-strong); }
 .sent { font-size: 21px; line-height: 2.1; margin: 12px 0 0; }
 .word { border: 0; border-bottom: 2px dotted var(--muted); background: none; padding: 0 2px; font-size: inherit; }
 .word.right { color: var(--ok); border-color: var(--ok); }
@@ -349,7 +349,7 @@ details.quests ul { margin-top: 8px; }
 .cta .go { display: block; max-width: 608px; margin: 0 auto; min-height: 56px; font-size: 19px; box-shadow: var(--shadow); }
 
 /* ---------- その言語で理解する ---------- */
-.hintb { margin-left: 8px; border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 0 10px; font-size: 12px; color: var(--muted); }
+.hintb { margin-left: 8px; border: 1px solid var(--line-strong); background: var(--card); border-radius: 99px; padding: 0 10px; font-size: 12px; color: var(--muted); }
 .hintb:disabled { opacity: .5; }
 .hinttext { margin: 4px 0 0; font-size: 14px; color: var(--muted); background: var(--sea-soft); border-radius: 10px; padding: 4px 10px; }
 .opts.emo .opt { justify-content: center; font-size: 40px; min-height: 84px; }
@@ -441,7 +441,7 @@ details.level.rec { border-color: var(--lamp); }
 .acct details.mail summary { cursor: pointer; color: var(--sea); font-weight: 700; padding: 4px 0; }
 .acct details.mail { display: grid; gap: 8px; }
 .acct details.mail[open] { display: grid; }
-.acct input { font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); width: 100%; box-sizing: border-box; margin-top: 8px; }
+.acct input { font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper); color: var(--ink); width: 100%; box-sizing: border-box; margin-top: 8px; }
 .acct .row { display: flex; gap: 8px; margin-top: 8px; }
 .acct .row .go { flex: 1; }
 
@@ -676,7 +676,7 @@ table.grades .ct { font-size: 12px; }
 .paper h1 { margin: 0; font-size: 26px; text-align: left; }
 .paper p { margin: 0; }
 .fld { display: grid; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 600; }
-.fld input { font: inherit; font-size: 17px; font-weight: 400; color: var(--ink); padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); width: 100%; }
+.fld input { font: inherit; font-size: 17px; font-weight: 400; color: var(--ink); padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper); width: 100%; }
 .fld.in { display: inline-flex; align-items: center; gap: 6px; }
 .fld.in input { width: auto; padding: 4px 8px; font-size: 14px; }
 .pledgebox { display: grid; gap: 10px; border-left: 4px solid var(--rgb-b); padding: 4px 0 4px 12px; }
@@ -747,7 +747,7 @@ table.prof td:nth-child(2) { font-weight: 700; width: 48px; }
 .ttd.now b { color: var(--rgb-b); }
 
 /* マイページ */
-.mypage select { font: inherit; font-size: 16px; color: var(--ink); padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); width: 100%; }
+.mypage select { font: inherit; font-size: 16px; color: var(--ink); padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper); width: 100%; }
 .mypage .idc .fld { margin-top: 8px; }
 .langsel, .optgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
 details.more { margin-top: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
@@ -779,7 +779,7 @@ details.more[open] { display: grid; gap: 10px; }
 .aitalk { text-align: center; margin: 14px 0 0; }
 .talk .fix { margin: 6px 0 0; font-size: 14px; color: var(--rgb-g); }
 .talkin { display: flex; gap: 8px; align-items: center; margin: 12px 0 0; }
-.talkin input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: inherit; }
+.talkin input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--card); color: inherit; }
 .talkin .go { width: auto; padding: 10px 16px; }
 .aikey { display: grid; gap: 10px; margin: 12px 0; }
 
@@ -874,7 +874,7 @@ table.prof.goals td:nth-child(2) { width: 100%; }
 .play.simple .imp { display: none; }
 .play.simple .prompt { font-weight: 600; }
 .play.simple .opts { gap: 8px; }
-.play.simple .opt { border: 1px solid var(--line); border-radius: 12px; font-weight: 500; background: var(--card); box-shadow: none; }
+.play.simple .opt { border: 1px solid var(--line-strong); border-radius: 12px; font-weight: 500; background: var(--card); box-shadow: none; }
 .play.simple .opt:not(:disabled):hover { border-color: var(--ink); }
 .play.simple .opt.picked { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .play.simple .key { display: none; }
@@ -914,7 +914,7 @@ table.prof.goals td:nth-child(2) { width: 100%; }
 .lfacts dd.blank { border-bottom: 1px dashed var(--muted); min-height: 1.3em; max-width: 10em; }
 .admletter .sig { margin-top: 10px; text-align: right; color: var(--muted); font-size: 14px; line-height: 1.6; }
 .ptext { font-size: 18px; font-weight: 600; line-height: 1.6; font-family: Georgia, 'Times New Roman', serif; }
-.pledgebox textarea { width: 100%; font: inherit; font-size: 17px; line-height: 1.5; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); resize: vertical; }
+.pledgebox textarea { width: 100%; font: inherit; font-size: 17px; line-height: 1.5; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper); color: var(--ink); resize: vertical; }
 .pmatch { min-height: 1.4em; margin: 0; }
 .pmatch.ok { color: var(--ok); font-weight: 700; }
 .pmatch.ng { color: var(--ng); }
@@ -994,7 +994,7 @@ details.appeal[open] { display: grid; gap: 10px; }
 .apq.on { border-color: var(--sea); background: var(--sea-soft); }
 .apq:disabled { opacity: .6; cursor: default; }
 .apform { display: grid; gap: 10px; }
-.apform textarea { font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; width: 100%; box-sizing: border-box; }
+.apform textarea { font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); border: 1px solid var(--line-strong); border-radius: 10px; padding: 8px 10px; width: 100%; box-sizing: border-box; }
 
 /* 出席：なぜ毎日少しずつ？ */
 details.attwhy { margin-top: 8px; }
@@ -1450,7 +1450,7 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .apldeps .ltile.main { min-height: 72px; }
 .apldeps .ltile .ln b { font-size: 18px; }
 .apply .fld { width: 100%; max-width: 480px; margin: 10px 0; }
-.fld textarea { font: inherit; font-size: 16px; font-weight: 400; color: var(--ink); padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); width: 100%; resize: vertical; line-height: 1.5; }
+.fld textarea { font: inherit; font-size: 16px; font-weight: 400; color: var(--ink); padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper); width: 100%; resize: vertical; line-height: 1.5; }
 .apply .chipsrow .fchip { min-height: 44px; }
 .aplLang { justify-content: flex-end; width: 100%; max-width: 480px; }
 .aplq { font-size: 18px; line-height: 1.55; margin: 12px 0; }
@@ -1705,7 +1705,7 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .srow .cbar { display: flex; }
 .gline .gnow { margin: 8px 0 0; font-size: 18px; font-weight: 800; }
 .gline.edit { padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
-.gline.edit input[type=date] { font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; }
+.gline.edit input[type=date] { font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); border: 1px solid var(--line-strong); border-radius: 10px; padding: 6px 8px; }
 .gline.edit .row { display: flex; gap: 8px; }
 .srow .wkt { color: #8a5a00; font-weight: 700; }
 .srow .wkt.ok { color: var(--ok); }
@@ -1752,7 +1752,7 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .gline1 b { color: var(--ink); font-size: 15px; }
 /* 受講申請をシンプルに＋さがす（2026-12-06） */
 .reg.disc .csearch { margin: 18px 0 6px; position: sticky; top: 0; z-index: 3; background: var(--bg, var(--paper)); padding: 6px 0; }
-.reg.disc .csearch input { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.reg.disc .csearch input { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: var(--ink); background: var(--card); border: 1px solid var(--line-strong); border-radius: 12px; padding: 12px 14px; }
 .reg.disc .csearch input:focus { outline: 2px solid var(--sea); outline-offset: 1px; }
 .reg.disc .cnone { text-align: center; margin: 16px 0; }
 .drow3[hidden], .dgrp[hidden] { display: none; }
@@ -2010,7 +2010,7 @@ body.uweb .uw-in { max-width: 1240px; padding-left: 40px; padding-right: 40px; }
 /* ===== 大学のサイト：A 余白（2026-12-06 ひびき、デザイン A を選択。「目に優しい白または背景色に」） =====
    色は大学の色の2つだけ：外洋の海 #215187（Forel-Ule FU2）と晴れた空 #8EB4FF。背景は真っ白でなく、少し温かい紙の白 #F8F7F3、文字も真っ黒でなく #1F2937。
    飾り（景色の絵・色つきの帯・影・絵文字）はなし。余白と文字の大きさで分ける（Reinecke 2013・Tuch 2012：複雑さが低く、よくある形が好まれる） */
-body.uweb { --uw-sea: #215187; --uw-sky: #8EB4FF; --uw-paper: #F8F7F3; --uw-ink: #1F2937; --uw-mut: #5B6472; --uw-line: #E4E2DC; --uw-acc: #215187; --uw-btn: #215187; --sea: #215187; background: var(--uw-paper); color: var(--uw-ink); color-scheme: light dark; }
+body.uweb { --uw-sea: #215187; --uw-sky: #8EB4FF; --uw-paper: #F8F7F3; --uw-ink: #1F2937; --uw-mut: #5B6472; --uw-line: #A9A397; --uw-acc: #215187; --uw-btn: #215187; --sea: #215187; background: var(--uw-paper); color: var(--uw-ink); color-scheme: light dark; }
 body.uweb .usite, body.uweb main { background: var(--uw-paper); color: var(--uw-ink); }
 body.uweb .uwhead { background: var(--uw-paper); border-bottom: 1px solid var(--uw-line); }
 body.uweb .uwbar { background: transparent; color: var(--uw-mut); border-bottom: 1px solid var(--uw-line); }
@@ -2097,7 +2097,7 @@ body.uweb .usite details.more { background: transparent; border: 1px solid var(-
      字の色の海 #215187 は暗い背景で読みにくいので、夜は晴れた空 #8EB4FF を文字とリンクに使う
    ・本文は 16〜17px、行間 1.8 前後 */
 @media (prefers-color-scheme: dark) {
-  body.uweb { --uw-paper: #161D29; --uw-ink: #E2E6EC; --uw-mut: #A6AEBC; --uw-line: #2E3848; --uw-acc: #8EB4FF; --uw-btn: #2B5F9E; --sea: #8EB4FF; }
+  body.uweb { --uw-paper: #161D29; --uw-ink: #E2E6EC; --uw-mut: #A6AEBC; --uw-line: #4A5670; --uw-acc: #8EB4FF; --uw-btn: #2B5F9E; --sea: #8EB4FF; }
   body.uweb .uwapply, body.uweb .uwbtn, body.uweb .usite .go.big { color: #F3F5F8 !important; }
   .sigbox, .sigimg { background: #E9E6DE; }
   .nextc::after { background: var(--paper); color: var(--ink); }
@@ -2142,7 +2142,7 @@ body.uweb .uwside a.on { color: var(--uw-acc) !important; font-weight: 700; box-
 @media (max-width: 860px) { .uwbody { grid-template-columns: 1fr; gap: 0; } .uwpn a { font-size: 15px; } }   /* スマホは1列（PC向けの 240px 1fr が上書きしていたのを直す） */
 /* 線を減らす（2026-12-06 ひびき「線があるけど、ちょっとみづらいかも」）：区切りは余白と、うすい面（紙より少しだけ濃い色）で。
    残す線は、ヘッダーの下の1本と、目次・表の行の区切りだけ。飾りの線（見出しの下線・左の案内の1行ごとの線・段の上の線・カードの枠）はなくす */
-body.uweb { --uw-tint: #F0EEE8; }
+body.uweb { --uw-tint: #E9E5DB; }
 @media (prefers-color-scheme: dark) { body.uweb { --uw-tint: #1C2433; } }
 body.uweb .uwbar { border-bottom: 0; }
 body.uweb .uwpage-h { border-bottom: 0; background: var(--uw-tint); }
@@ -2180,7 +2180,7 @@ body.uweb .uwcontent .small, body.uweb .uwcontent small { font-size: 15px; }
 .uwutil .uwlsel, .mylsel { font: inherit; font-size: 13px; color: inherit; background: transparent; border: 1px solid var(--uw-line, var(--line)); border-radius: 4px; padding: 1px 6px; margin-left: 4px; }
 .mylang { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 12px; } .mylang .mylsel { font-size: 15px; padding: 6px 8px; max-width: 240px; }
 /* ブランド色は「点で効かせる」（2026-12-06 ひびき C）：ページの頭はうすい空色の面と海の青の題、見出しの横に空色の線、左の案内の今いるところに空色の面 */
-body.uweb { --uw-skyt: #E8EDF5; --uw-title: #215187; }
+body.uweb { --uw-skyt: #D9E3F3; --uw-title: #215187; }
 @media (prefers-color-scheme: dark) { body.uweb { --uw-skyt: #1E2A3D; --uw-title: #8EB4FF; } }
 body.uweb .uwpage-h { background: var(--uw-skyt); }
 body.uweb .uwpage-h h1 { color: var(--uw-title); }
@@ -2200,7 +2200,7 @@ body.uweb .apbody .admit.letter { margin-top: 8px; }
 /* 成績：年度と学期を選ぶだけ（2026-12-06 ひびき「せいせきは、年度と学期を選択して見れるように。ほかはいらん」） */
 .gr2 .trsel { display: flex; gap: 12px; flex-wrap: wrap; margin: 8px 0 16px; }
 .gr2 .trsel label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); flex: 1 1 140px; }
-.gr2 .trsel select { font: inherit; font-size: 16px; color: var(--ink); padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.gr2 .trsel select { font: inherit; font-size: 16px; color: var(--ink); padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); }
 /* 卒業まで（#grad、2026-12-06）：大きな数1つ＋表＋コア科目。線はふやさない */
 .golink .gsub { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--muted); }
 .grad .gradd { margin: 8px 0 28px; }
@@ -2246,7 +2246,7 @@ body.uweb .apbody .admit.letter { margin-top: 8px; }
 .mysub details.weekb > summary { pointer-events: none; list-style: none; }
 .mysub details.weekb > summary::-webkit-details-marker { display: none; }
 /* ミニテストが80%に届かなかった講：「↻ 第N講 67%」は空色の面で（もう一回） */
-.srow .sgo.retry { background: var(--uw-skyt, #E8EDF5); color: var(--sea); box-shadow: inset 0 0 0 1px var(--sea); }
+.srow .sgo.retry { background: var(--uw-skyt, #D9E3F3); color: var(--sea); box-shadow: inset 0 0 0 1px var(--sea); }
 .srow .sgo.retry small { font-weight: 400; opacity: .8; margin-left: 2px; }
 /* 科目選択 案 A（2026-12-06 ひびき「A 学科ごとにたたむ」）：学部のタブ → 学科の行（押すと開く）、「この科目で始める」は下の帯。色は海の青と空の面だけ、線はふやさない */
 .reg.disc .regbar { position: fixed; left: 0; right: 0; bottom: calc(56px + env(safe-area-inset-bottom)); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; background: var(--sea-soft); }
@@ -2304,9 +2304,9 @@ body.tabbed main:has(.reg.disc) { padding-bottom: calc(210px + env(safe-area-ins
 }
 
 /* 開学とプレオープン（2026-12-06）：空の淡い面に1行。線は使わない */
-.preopen { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 12px 16px; border-radius: 10px; background: #E8EDF5; margin: 0 0 18px; }
+.preopen { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 12px 16px; border-radius: 10px; background: #D9E3F3; margin: 0 0 18px; }
 .preopen b { color: var(--sea, #215187); }
-.uwopen { display: inline-block; margin: 0 0 10px; padding: 4px 12px; border-radius: 999px; background: #E8EDF5; color: #215187; font-size: 14px; font-weight: 700; }
+.uwopen { display: inline-block; margin: 0 0 10px; padding: 4px 12px; border-radius: 999px; background: #D9E3F3; color: #215187; font-size: 14px; font-weight: 700; }
 @media (prefers-color-scheme: dark) { .preopen, .uwopen { background: #1E2A3D; } .preopen b, .uwopen { color: #8EB4FF; } }
 /* 募集要項の表 */
 table.tr.ureq th { width: 9em; text-align: left; vertical-align: top; white-space: nowrap; }
@@ -2317,12 +2317,12 @@ table.tr.ureq { font-size: 16px; table-layout: auto; }
 .aplkinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 4px; }
 .aplk { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card, #fff); font: inherit; color: var(--ink); cursor: pointer; }
 .aplk span { font-size: 13px; color: var(--muted); }
-.aplk.on { border-color: #215187; box-shadow: inset 0 0 0 1px #215187; background: #E8EDF5; }
+.aplk.on { border-color: #215187; box-shadow: inset 0 0 0 1px #215187; background: #D9E3F3; }
 .aplk:disabled { opacity: .45; cursor: not-allowed; }
 @media (max-width: 520px) { .aplkinds { grid-template-columns: 1fr; } }
 @media (prefers-color-scheme: dark) { .aplk.on { background: #1E2A3D; border-color: #8EB4FF; box-shadow: inset 0 0 0 1px #8EB4FF; } }
 /* マイ学習「＋ 科目を追加・変更」（2026-12-06 案A：一覧のすぐ下に大きな丸い空色のボタン）。科目選択はタブでなく、ここから入る */
-.addcrs { display: block; width: 100%; min-height: 56px; margin: 14px 0 6px; border: 0; border-radius: 999px; background: #E8EDF5; color: #215187; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+.addcrs { display: block; width: 100%; min-height: 56px; margin: 14px 0 6px; border: 0; border-radius: 999px; background: #D9E3F3; color: #215187; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
 .addcrs:hover { background: #DCE4F0; }
 @media (prefers-color-scheme: dark) { .addcrs { background: #1E2A3D; color: #8EB4FF; } .addcrs:hover { background: #24324a; } }
 /* 成績のメニュー（読み込み・印刷）と、成績の読み込み（2026-12-06） */
@@ -2332,7 +2332,7 @@ table.tr.ureq { font-size: 16px; table-layout: auto; }
 .trimp .xbtns { display: flex; gap: 8px; align-items: center; flex: none; }
 .trimp .ximpf { display: grid; gap: 10px; }
 .trimp .xrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.trimp .fld select, .trimp .fld input[type=number] { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); }
+.trimp .fld select, .trimp .fld input[type=number] { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); }
 .trimp .ximp { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 6px; }
 .trimp .ximp li { display: flex; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--tint, #F0EEE8); }
 @media (prefers-color-scheme: dark) { .trimp .ximp li { background: #1C2433; } }
@@ -2377,9 +2377,9 @@ table.tr.ureq { font-size: 16px; table-layout: auto; }
 .sim .simtab td, .sim .simtab th { font-size: 15px; padding-left: 6px; padding-right: 6px; white-space: nowrap; text-align: center; }
 .sim .simtab th { text-align: left; }
 .sim .simtab td .small { display: block; font-size: 12px; }
-.sim .simtab tr.on th, .sim .simtab tr.on td { background: #E8EDF5; }
+.sim .simtab tr.on th, .sim .simtab tr.on td { background: #D9E3F3; }
 @media (prefers-color-scheme: dark) { .sim .simtab tr.on th, .sim .simtab tr.on td { background: #1E2A3D; } }
-.sim .simtab td.on { background: #E8EDF5; }
+.sim .simtab td.on { background: #D9E3F3; }
 .sim .simtab tr.own th, .sim .simtab tr.own td { border-top: 2px solid var(--sky, #8EB4FF); }
 @media (prefers-color-scheme: dark) { .sim .simtab td.on { background: #1E2A3D; } }
 .plan .chipsrow .fchip, .sim .chipsrow .fchip { white-space: normal; text-align: left; max-width: 100%; }
@@ -2407,7 +2407,7 @@ body.uweb .uwhero .uw-in { display: flex; align-items: center; justify-content: 
 body.uweb .uwhero h1 { color: #215187; }
 .uwseal { flex: none; width: 300px; height: 300px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 14px rgba(255,255,255,.55), 0 20px 50px rgba(33,81,135,.12); display: grid; place-items: center; }
 .uwseal img { width: 82%; }
-.uwnum { background: #E8EDF5; padding: 34px 0; }
+.uwnum { background: #D9E3F3; padding: 34px 0; }
 .uwnum .uw-in { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: center; }
 .uwnum p { margin: 0; }
 .uwnum b { display: block; font-size: 38px; color: #215187; line-height: 1.2; font-weight: 700; }
@@ -2417,7 +2417,7 @@ body.uweb .uwgrid5.uwcards { display: grid; grid-template-columns: repeat(3, 1fr
 body.uweb .uwcards .uwfac { background: #fff; border: 0; border-radius: 12px; padding: 22px 20px 22px 25px; box-shadow: 0 1px 2px rgba(31,41,55,.05), 0 6px 20px rgba(33,81,135,.06); position: relative; overflow: hidden; }
 body.uweb .uwcards .uwfac::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: #8EB4FF; }
 body.uweb .uwcards .uwfac b { color: #215187; font-size: 18px; }
-body.uweb .uwcards .uwfac i { font-style: normal; font-size: 13px; color: #215187; background: #E8EDF5; border-radius: 99px; padding: 2px 10px; align-self: flex-start; margin-top: 4px; }
+body.uweb .uwcards .uwfac i { font-style: normal; font-size: 13px; color: #215187; background: #D9E3F3; border-radius: 99px; padding: 2px 10px; align-self: flex-start; margin-top: 4px; }
 body.uweb .uwcards .uwfac i.off { color: var(--uw-mut, #5B6577); background: var(--uw-tint, #F0EEE8); }
 body.uweb .uwcards .uwfac:hover b { text-decoration: underline; }
 @media (max-width: 860px) {
@@ -2443,7 +2443,7 @@ body.uweb .uwnum + .uwsec.alt { padding-top: 64px; }
 .unews.board li > a:hover b, .unews.board summary:hover b { color: var(--uw-acc, #215187); text-decoration: underline; }
 .unews.board time { display: inline; font-size: 14px; }
 .unews.board b { font-size: 16px; font-weight: 600; line-height: 1.6; }
-.unews.board .ntag { justify-self: start; font-size: 12.5px; font-weight: 700; padding: 1px 9px; border-radius: 99px; background: #E8EDF5; color: #215187; white-space: nowrap; }
+.unews.board .ntag { justify-self: start; font-size: 12.5px; font-weight: 700; padding: 1px 9px; border-radius: 99px; background: #D9E3F3; color: #215187; white-space: nowrap; }
 .unews.board .ntag.t-adm { background: #215187; color: #fff; }
 .unews.board .ntag.t-uni { background: var(--uw-tint, #F0EEE8); color: var(--uw-ink, #1F2937); }
 .unews.board details p { margin: 0 4px 16px calc(6.2em + 4.6em + 24px); font-size: 15.5px; line-height: 1.85; color: var(--uw-mut, var(--muted)); }
@@ -2482,7 +2482,7 @@ body.uweb .uwnum + .uwsec.alt { padding-top: 64px; }
 @media (max-width: 860px) {
   .uwside .uwsub { display: none; } .uwside a.kid { padding-left: 0 !important; } body .uwside a.kid::before { content: none; }
   .uwtoc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
-  .uwtoc a { font-size: 14px; padding: 6px 12px; border-radius: 99px; background: #E8EDF5; color: #215187 !important; text-decoration: none; font-weight: 600; }
+  .uwtoc a { font-size: 14px; padding: 6px 12px; border-radius: 99px; background: #D9E3F3; color: #215187 !important; text-decoration: none; font-weight: 600; }
 }
 @media (max-width: 860px) and (prefers-color-scheme: dark) { .uwtoc a { background: #1E2A3D; color: #8EB4FF !important; } }
 .uwside a.kid { padding-left: 18px; font-size: 14px; }
@@ -2494,7 +2494,7 @@ body.uweb .uwnum + .uwsec.alt { padding-top: 64px; }
 .majtab th .small { margin-left: 6px; display: inline; }
 .majtab td .small { display: block; }
 .majtab tr.gch td { white-space: normal; font-size: 13px; }
-.majtab tr.on th, .majtab tr.on td { background: #E8EDF5; }
+.majtab tr.on th, .majtab tr.on td { background: #D9E3F3; }
 @media (prefers-color-scheme: dark) { .majtab tr.on th, .majtab tr.on td { background: #1E2A3D; } }
 details.gmaj { margin: 22px 0 6px; } details.gmaj summary { cursor: pointer; padding: 8px 0; }
 
@@ -2505,7 +2505,7 @@ details.gmaj { margin: 22px 0 6px; } details.gmaj summary { cursor: pointer; pad
 @media (max-width: 860px) {
   .uwside .uwsub.kids { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; gap: 6px 8px; width: 100%; padding: 8px 0 4px; margin: 0; border-bottom: 0; }
   .uwside .uwsub.kids a, .uwside .uwsub.kids a.here { margin: 0; flex: 0 0 auto; box-shadow: none !important; }
-  .uwside .uwsub.kids a { padding: 5px 12px !important; border-radius: 99px; background: #E8EDF5; color: #215187 !important; font-size: 13px; }
+  .uwside .uwsub.kids a { padding: 5px 12px !important; border-radius: 99px; background: #D9E3F3; color: #215187 !important; font-size: 13px; }
   .uwside .uwsub.kids a.here { background: #215187; color: #fff !important; }
 }
 @media (max-width: 860px) and (prefers-color-scheme: dark) { .uwside .uwsub.kids a { background: #1E2A3D; color: #8EB4FF !important; } .uwside .uwsub.kids a.here { background: #8EB4FF; color: #10151f !important; } }
@@ -2549,7 +2549,7 @@ details.gmaj { margin: 22px 0 6px; } details.gmaj summary { cursor: pointer; pad
 @media (prefers-color-scheme: dark) { .resq .rqm.ok { background: #1F3A27; color: #8FD6A2; } .resq .rqm.ng { background: #44241F; color: #F2A79C; } }
 
 /* 聞き取りの科目：聞く前のねらい・この講の音（2026-12-06） */
-.story .spre { margin: 4px 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--uw-sky-soft, #E8EDF5); font-size: 15px; }
+.story .spre { margin: 4px 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--uw-sky-soft, #D9E3F3); font-size: 15px; }
 .story .srule { margin: 4px 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
 .story .srule h3 { margin: 0 0 4px; font-size: 14px; }
 .story .srule p { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
@@ -2569,4 +2569,14 @@ details.gmaj { margin: 22px 0 6px; } details.gmaj summary { cursor: pointer; pad
   .play .sheet > * { max-width: none; margin-left: 0; margin-right: 0; }
   .play.answered { padding-bottom: 0; }
   .play .sheet .go { width: 100%; }
+}
+
+/* ===== 色の差を見えるように（2026-12-06 ひびき「一部モニター画面では背景が白く、テキストと背景の区分の色違いが見えない」→ まん中の案「それにしよ」）=====
+   測ったら 背景とカード 1.04倍・線 1.3倍 で、白く映るモニターでは区別できなかった。
+   背景を少しベージュ（#ECE9E1）、カードは白 → 差 1.2倍。ふつうの線 --line は 2.5倍（#A9A397）。
+   押すところ（選択肢・入力欄・ボタンの枠）だけ --line-strong（#8E897E、3.5倍 = WCAG のボタンの線 3:1 以上）。
+   大学サイトは背景 #F8F7F3 のまま、線を 2.3倍、うすい面（--uw-tint・空色の面）を 1.2倍に。 */
+:root { --paper: #ECE9E1; --card: #FFFFFF; --line: #A9A397; --line-strong: #8E897E; --tint: #E2DDD1; }
+@media (prefers-color-scheme: dark) {
+  :root { --card: #222B3C; --line: #4A5670; --line-strong: #66738F; --tint: #1F2838; }
 }
