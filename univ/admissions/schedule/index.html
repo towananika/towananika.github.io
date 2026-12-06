@@ -1,15 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<base href="../../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Towana University</title>
-<!-- admissions（大学のサイト・入学）：中身は ../index.html から boot.js が読みこむ（科目のファイルは index.html にだけ足す） -->
-<script>window.TW_PAGE = 'admissions/schedule';</script>
-<script src="boot.js"></script>
+<meta name="robots" content="noindex">
+<!-- 入学のメニューは 2026-12-06 に6つにした。古いリンクのための転送だけ -->
+<script>location.replace('/univ/admissions/requirements/' + location.search + location.hash);</script>
+<meta http-equiv="refresh" content="0; url=/univ/admissions/requirements/">
 </head>
-<body>
-<noscript><p>このページは JavaScript で動きます。</p></noscript>
-</body>
+<body><p><a href="/univ/admissions/requirements/">募集要項</a></p></body>
 </html>

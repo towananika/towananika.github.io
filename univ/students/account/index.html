@@ -1,15 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<base href="../../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Towana University</title>
-<!-- students（大学のサイト）：中身は ../index.html から boot.js が読みこむ（科目のファイルは index.html にだけ足す） -->
-<script>window.TW_PAGE = 'students/account';</script>
-<script src="boot.js"></script>
+<meta name="robots" content="noindex">
+<!-- 在学生の方へは 2026-12-06 に5つにまとめ、項目はその下のページへ移った。古いリンクのための転送だけ -->
+<script>location.replace('/univ/students/support/account/' + location.search + location.hash);</script>
+<meta http-equiv="refresh" content="0; url=/univ/students/support/account/">
 </head>
-<body>
-<noscript><p>このページは JavaScript で動きます。</p></noscript>
-</body>
+<body><p><a href="/univ/students/support/account/">ログインと記録</a></p></body>
 </html>
