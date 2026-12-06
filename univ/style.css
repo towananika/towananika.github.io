@@ -1751,3 +1751,10 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .drow3[hidden], .dgrp[hidden] { display: none; }
 .odx { margin: 18px 0 0; }
 .odx > summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--sea); }
+.reg.disc .dsel { margin: 18px 0 0; }
+/* 科目のページ：単位／単位外（2026-12-06） */
+.course .crtg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:4px 0 8px}
+.course .crtg button{border:0;background:transparent;padding:6px 14px;font:inherit;font-size:.9em;color:inherit;cursor:pointer}
+.course .crtg button.on{background:var(--sea);color:var(--card);font-weight:700}
+.course .crmsg{color:var(--ng)}
+.reg.disc .dsel2:not([hidden]){margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}

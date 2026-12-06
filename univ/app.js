@@ -11,6 +11,23 @@
   /* 教養学科の科目には語の説明を出さない（2026-12-05 ひびき「選択した表示言語のコンテンツが有るべきで、単語説明は不要」）。英語学科で取る時も同じ */
   const CDEPTS = Object.keys(PACKS).filter(id => PACKS[id].content && PACKS[id].levels);   // 言語ではない学科（教養・心理・哲学・AI。2026-12-05 心理学科・哲学科・AI学科を追加）
   CDEPTS.forEach(id => PACKS[id].levels.forEach(l => l.subjects.forEach(sj => (sj.units || []).forEach(u => { u.noGloss = true; }))));
+  /* 学科をなくして1つに（2026-12-06 ひびき「学科区分をなくし統一する。受講したすべてを見れるように。学科はべつに選択しなくてよい」）：
+     英語以外の学科（心理・哲学・AI・韓国・日本・中国語圏）の開講中の科目を、ぜんぶ教養（la）の一覧に入れる。同じ学期（S1〜S8）の場所に、教養の選択科目（gen）として。
+     科目の番号（KOR 101 など）と中身はそのまま。学生の記録は unifyDepts() で教養の記録へ写す（元は消さない） */
+  const UNI = 'la', DNAME = {};   // DNAME：もとの学科の名前（科目選択の「学科」でしぼる時に使う）
+  if (PACKS[UNI] && PACKS[UNI].levels) {
+    const have = new Set(PACKS[UNI].levels.flatMap(l => l.subjects.map(sj => sj.id)));
+    CDEPTS.filter(id => id !== UNI).forEach(id => PACKS[id].levels.forEach(l => l.subjects.forEach(sj => {
+      if (sj.soon || !(sj.units || []).length || have.has(sj.id)) return;
+      have.add(sj.id);
+      const host = PACKS[UNI].levels.find(x => x.id === l.id) || PACKS[UNI].levels[0];
+      host.subjects.push(Object.assign({}, sj, { cat: 'gen', core: false, req: false, from: id }));
+    })));
+    CDEPTS.forEach(id => { DNAME[id] = [PACKS[id].dept, String(PACKS[id].deptT || PACKS[id].dept).replace(/^Department of /, '')]; });
+    PACKS[UNI].dept = '教養学部'; PACKS[UNI].deptT = 'College of Liberal Arts';   // 学科ではなく、すべての分野をふくむ1つの学部
+  }
+  const OPEN_D = ['en', UNI];
+  const toUni = id => CDEPTS.includes(id) ? UNI : id;   // 古い学科の入口（心理・韓国など）は、教養学部へ   // 入学・案内に出す入口は2つだけ：英語と、ほかのすべて（英語もあとで1つにする。2026-12-06 ひびき「英語も同じ一覧に（あとで）」）
   if (PACKS.en && PACKS.en.levels) {
     const host = PACKS.en.levels.find(l => l.id === 'S5') || PACKS.en.levels[PACKS.en.levels.length - 1];
     const have = new Set(PACKS.en.levels.flatMap(l => l.subjects.map(sj => sj.id)));
@@ -111,7 +128,7 @@
         S.items = it;
         S.days = [...new Set([...(S.days || []), ...(r.days || [])])].sort().slice(-400);
         if (r.openLv) S.openLv = Object.assign({}, r.openLv, S.openLv);
-        // 大学の記録（受講申請・学期・学位）：先に進んでいるほう
+        // 大学の記録（科目選択・学期・学位）：先に進んでいるほう
         if (r.reg) { S.reg = S.reg || {}; const sc = x => x ? (x.term || 0) * 1000 + Object.keys(x.closed || {}).length * 10 + Object.keys(x.terms || {}).length : -1; Object.entries(r.reg).forEach(([k, v]) => { const a = sc(v), b = sc(S.reg[k]); if (a > b || (a === b && rNew)) S.reg[k] = v; }); }
         // 期末試験・練習テスト・合格した日・講の回数（科目ごと）：よいほう・先のほう
         if (r.fin) { S.fin = S.fin || {}; Object.entries(r.fin).forEach(([k, v]) => { const a = S.fin[k]; if (!a || (v.best || 0) > (a.best || 0)) S.fin[k] = Object.assign({}, v, { tries: Math.max(v.tries || 0, (a && a.tries) || 0) }); }); }
@@ -1015,7 +1032,7 @@
     const qs = shuffle(weightedPick(pool, 15)).map(it => makeQ(it, Math.random() < 0.4));
     begin({ mode: 'test', level: lv, qs });
   }
-  /* ---------- 大学のしくみ（英語学科）：アメリカ式の学期・受講申請・単位・学位（2026-12-02 ひびき） ----------
+  /* ---------- 大学のしくみ（英語学科）：アメリカ式の学期・科目選択・単位・学位（2026-12-02 ひびき） ----------
      学期は 秋・春。term 1＝1年秋 … 8＝4年春。学期ごとに 18 単位（6科目）まで申請。申請していない科目に受かっても「単位外」（記録だけ）。
      申請した科目がすべて合格すると学期が終わる（「学期を終える」でも終われる。その時まだの科目は F）。
      4学期のあと：準学士（60）がそろえば取得して3年へ（アメリカの制度：出口のテストなし）。そろわなければ「2年 延長学期」で続ける。
@@ -1051,7 +1068,7 @@
      版＝月（'2027-01' → 2027年1月版）。内容を変えるのは月の区切りで、変えない月もある。誤字・バグの直しはいつでも（版は変えない）。
      内容を変えたら、その科目の sj.ed を新しい月にする（なければ ED0）。学生が申請した時の版を r.eds[科目] に残し、シラバスと成績表に出す。
      途中で版が変わっても、取った点・単位・成績はそのまま。
-     学ぶ版（2026-12-05 ひびき「学生が学習する講座は受講申請した日が属する月のものである」）：受講申請した日の月の版に固定し、学期の途中で新しい版が出ても、その学生は申請した月の版のまま終える。
+     学ぶ版（2026-12-05 ひびき「学生が学習する講座は科目選択した日が属する月のものである」）：科目選択した日の月の版に固定し、学期の途中で新しい版が出ても、その学生は申請した月の版のまま終える。
      そのために、内容を変える前の版を data/ed/<科目>-<版>.js に残す：window.TW_ED[科目][版] = { units, ja: { 講: LA_JA の形 }, fmt: { 講: LA_FMT の形 } }（index.html に足す）。
      変えてよいもの（2026-12-05 ひびき「わかった」）：学習目標（sj.goals）と合格基準（80%）は版が変わっても固定。月ごとに変えるのは例・話・データ・説明・問題の入れかえだけ。だから古い版にも goals は持たせない。
      新しい版（sj.ed）は前もって入れておける。その月になるまでに申請した人には、前の版が出る */
@@ -1207,7 +1224,7 @@
     && coreOf(p, d).every(x => hasCr(p, x.sj)) && areasOf(p, d).every(a => areaDone(p, a));
   function skillOfSj(sj) { const k = new Set((sj.units || []).map(u => u.kind)); return k.has('story') ? 'listen' : k.has('read') ? 'read' : k.has('spell') || k.has('grammar') ? 'sent' : 'vocab'; }
   const weakOf = sk => Object.keys(sk || {}).filter(k => sk[k][1] && sk[k][0] / sk[k][1] < 0.8);
-  // 受講申請のおすすめ6科目：必須が先（今の学期 → 前の学期の残り → 次の学期）、のこりを選択科目で。F は取り直しを先に。テストで弱い分野の科目を少し上に
+  // 科目選択のおすすめ6科目：必須が先（今の学期 → 前の学期の残り → 次の学期）、のこりを選択科目で。F は取り直しを先に。テストで弱い分野の科目を少し上に
   /* 単語と意味だけの科目（島がすべて vocab）は、全部の語に例文がそろうまで開かない（2026-12-04 ひびき「単語と意味だけの講座は非アクティブにする。例文や使い方をわかるように改善して」）。
      いまの学期にもう申請している人は、そのまま続けられる（外すこともできる） */
   const wordOnlyThin = (p, sj) => /^en/.test(p.tts || '') && !sj.tts && (sj.units || []).length && sj.units.every(u => u.kind === 'vocab') && sj.units.some(u => u.words.some(w => !hasExs(w[0])));
@@ -1215,6 +1232,29 @@
   const b2Done = p => sjInfo(p).filter(x => (x.lv === 'B2' || x.lv === 'B2+') && x.sj.cat === 'req' && !x.sj.soon && !wordOnlyThin(p, x.sj)).every(x => ['T', 'C'].includes(sjState(p, x.sj)));
   const c1Locked = (p, x) => ['C1', 'C2'].includes(x.lv) && !p.noPlace && !b2Done(p);
   function regChoices(p) { const r = regOf(p), now = r.terms[r.term] || []; return sjInfo(p).filter(x => !x.sj.soon && x.sj.units && !(wordOnlyThin(p, x.sj) && !now.includes(x.sj.id)) && !(c1Locked(p, x) && !now.includes(x.sj.id)) && !['T', 'C', 'A'].includes(sjState(p, x.sj)) && failsOf(p, x.sj.id) <= RETAKES); }
+  /* 学科をなくして1つに：英語以外の学科の記録を、教養（la）の記録へ写す（一度だけ。元の記録は消さない）。
+     講の点・合格日・最初の点・回数・最高点・復習の語・期末と練習テスト。申請は、教養に入学していなければ学科の申請をそのまま写し、
+     入学していれば今学期の科目を足す（18 単位をこえる分は単位外）。いまの学科が英語以外なら、教養へ切りかえる */
+  function unifyDepts() {
+    if (!PACKS[UNI]) return;   // 記録の写しは毎回（同じ結果になる。クラウドから古い学科の記録が来ても写る）。申請の写しは一度だけ
+    const others = CDEPTS.filter(id => id !== UNI);
+    const copy = (o, mode) => { if (!o) return; Object.keys(o).forEach(k => { const i = k.indexOf('|'); if (i < 0 || !others.includes(k.slice(0, i))) return;
+      const k2 = UNI + k.slice(i), v = o[k];
+      if (o[k2] == null) o[k2] = v; else if (mode === 'max') o[k2] = Math.max(o[k2], v); else if (mode === 'min' && v < o[k2]) o[k2] = v; }); };
+    copy(S.units, 'max'); copy(S.best, 'max'); copy(S.passOn, 'min'); copy(S.first); copy(S.ntry); copy(S.items); copy(S.fin); copy(S.prac);
+    S.reg = S.reg || {};
+    if (!S.uni1) others.forEach(id => {
+      const r = S.reg[id]; if (!r || !r.term) return;
+      const u = S.reg[UNI];
+      if (!u || !u.term) { S.reg[UNI] = JSON.parse(JSON.stringify(r)); return; }
+      const mine = (r.terms || {})[r.term] || [], cur = u.terms[u.term] = u.terms[u.term] || [], au = (u.audit = u.audit || {})[u.term] = u.audit[u.term] || [];
+      let cr = cur.reduce((a, sid) => a + ((infoOf(PACKS[UNI], sid) || { sj: { credits: 3 } }).sj.credits), 0);
+      mine.forEach(sid => { if (!infoOf(PACKS[UNI], sid) || cur.includes(sid) || au.includes(sid)) return; const c = infoOf(PACKS[UNI], sid).sj.credits; if (cr + c <= MAX_CR) { cur.push(sid); cr += c; } else au.push(sid); });
+    });
+    if (others.includes(S.lang) || (S.lang !== 'en' && S.reg[UNI] && S.reg[UNI].term && !(S.reg[S.lang] && S.reg[S.lang].term))) S.lang = UNI;
+    if (S.apl && others.includes(S.apl.dept)) S.apl.dept = UNI;
+    if (!S.uni1) S.uni1 = today(); save();
+  }
   /* いま C1 の科目を取っている学生：一度だけ、C1 を外して B2 の科目にかえる。3年から入った人の B2 の認定も外す（進みの記録は消さない。あとで C1 を取る時にそのまま使える） */
   function c1ToB2() {
     Object.keys(S.reg || {}).forEach(id => {
@@ -1367,20 +1407,23 @@
     document.getElementById('toLab').onclick = () => S.apt ? aptProfile(admission) : aptLab('admit');
     window.scrollTo(0, 0);
   }
-  // 受講申請のページ（#register）：おすすめ6科目が選んである。どの科目も自由に外せる（2026-12-05）。18単位をこえた分は「単位外」で受けられる
-  // ほかの学科の科目は、その学科で取る（両方の学科で学べる）。受講申請の下に入口を出す（2026-12-04 ひびき「科目追加でみえないよ」）
+  // 科目選択のページ（#register）：おすすめ6科目が選んである。どの科目も自由に外せる（2026-12-05）。18単位をこえた分は「単位外」で受けられる
+  // ほかの学科の科目は、その学科で取る（両方の学科で学べる）。科目選択の下に入口を出す（2026-12-04 ひびき「科目追加でみえないよ」）
   const DICON = id => ((window.DEPT_INTRO || {})[id] || {}).icon || '📚';
   const DLINE = { en: 'English from zero to B2', la: 'Human Studies, Psychology, Economics, Linguistics, Science, History', psy: 'Mind, memory, emotion and relationships', phi: 'Big questions, logic and ethics', ai: 'How AI works, how to use it, and its ethics' };
-  const otherDept = p => { const o = ['en'].concat(CDEPTS).filter(id => id !== p.id && PACKS[id] && isUni(PACKS[id])); return o.length ? `<div class="odept">${o.map(id => `<button class="aptrow" data-dept="${id}"><span>${DICON(id)}</span><span><b>${esc(PACKS[id].deptT || PACKS[id].dept)}</b><span class="small">${t(DLINE[id] || '')}</span></span><span aria-hidden="true">›</span></button>`).join('')}<p class="small">${t('You can study in more than one department. Each keeps its own courses and credits.')}</p></div>` : ''; };
+  const otherDept = p => { const o = OPEN_D.filter(id => id !== p.id && PACKS[id] && isUni(PACKS[id])); return o.length ? `<div class="odept">${o.map(id => `<button class="aptrow" data-dept="${id}"><span>${DICON(id)}</span><span><b>${esc(PACKS[id].deptT || PACKS[id].dept)}</b><span class="small">${t(DLINE[id] || '')}</span></span><span aria-hidden="true">›</span></button>`).join('')}<p class="small">${t('You can study in more than one department. Each keeps its own courses and credits.')}</p></div>` : ''; };
   const bindOtherDept = () => app.querySelectorAll('[data-dept]').forEach(b => b.onclick = () => sail(b.dataset.dept));
   // 分野の名前（学科に fields がない時は、科目の番号の頭で分ける）
+  // 系列（韓国の大学の学科分類：人文・社会・自然・工学。教養の基礎は「教養」）。分野（科目番号の頭）→ 系列
+  const KEI = [['hum', '人文系列', ['HUM', 'PHI', 'HIS', 'LIT', 'LIN', 'KOR', 'JPN', 'CHN', 'ENG']], ['soc', '社会系列', ['ECO', 'PSY', 'SOC', 'ANT']], ['nat', '自然系列', ['SCI', 'BIO', 'STA']], ['eng', '工学系列', ['AI']], ['gen', '教養', ['LA', 'GEN', 'xl', 'etc']]];
+  const keiOf = f => (KEI.find(k => k[2].includes(f)) || KEI[KEI.length - 1])[0];
   const FLD = { ECO: ['💰', '経済学'], PSY: ['🧠', '心理学'], HUM: ['🧍', '人間学'], SCI: ['🔬', '自然科学'], HIS: ['🏺', '歴史'], LA: ['🧭', '教養の基礎'], LIN: ['🗣️', '言語学'], STA: ['📊', '統計'], LIT: ['📚', '文学'], PHI: ['🤔', '哲学'], AI: ['🤖', 'AI'], BIO: ['🧬', '生物学'], SOC: ['👥', '社会学'], ANT: ['🌏', '人類学'], KOR: ['🇰🇷', '韓国学'], JPN: ['🇯🇵', '日本学'], CHN: ['🏮', '中国語圏'], GEN: ['🎨', '教養'], ENG: ['🔤', '英語'] };
   function regScreen(focusOn) {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
     setHash('register');
     if (blockedFor(pack(), 'reg')) return integBlock(pack());
     const p = pack(), r = regOf(p), list = regChoices(p), rec = recommend(p), cs = curSem(p);
-    const locked = new Set();   // 科目はどれも自由に外せる（2026-12-05 ひびき「受講申請で科目は自由に解除できる」。前は今の学期の必須をロックしていた）。外しても、それまでの点は消えない
+    const locked = new Set();   // 科目はどれも自由に外せる（2026-12-05 ひびき「科目選択で科目は自由に解除できる」。前は今の学期の必須をロックしていた）。外しても、それまでの点は消えない
     const sel = new Map();   // id → 'cr'（単位）/ 'au'（単位外）
     const dk = p.id + '|' + r.term;
     if (regScreen.draft && regScreen.draft.k === dk) regScreen.draft.sel.forEach(([id, v]) => sel.set(id, v));   // シラバスを見てもどった時は、選びかけをそのまま
@@ -1421,7 +1464,7 @@
       const xl = list.filter(x => x.sj.xl && !rec.includes(x.sj.id) && (filter === 'all' || filter === 'gen'));
       const mine = list.filter(x => sel.has(x.sj.id));
       const warn = cr && cr < FT_CR ? t('12単位より少ないと、卒業が2年より先になります。') : '';
-      /* 受講申請＝新しい興味を探して、選んで、試してみるページ（2026-12-05 ひびき「受講申請ページでは、新しい興味あるものを探して選んで勉強してみる。
+      /* 科目選択＝新しい興味を探して、選んで、試してみるページ（2026-12-05 ひびき「科目選択ページでは、新しい興味あるものを探して選んで勉強してみる。
          この経験は、一つの講座をやり通すより、自分の好きなものを探すためにでもある」）。
          上に「今学期にとる科目」（押せば外れる）と申請ボタン。下は探すための棚：おすすめ・まだ試していない分野・分野ごと・ほかの学科。
          各カードに、科目の説明1行と第1講のつかみ（💡）、「＋ とる」とシラバス。外すのはいつでも自由（点は消えない） */
@@ -1440,8 +1483,11 @@
         ${list.length ? `
         <div class="mysel"><p class="k">${t('今学期にとる科目')} <span class="cr">${t('{0} / {1} 単位', cr, MAX_CR)}${au ? ' · ' + t('単位外 {0}', au) : ''}</span></p>
           ${mine.length ? `<div class="selchips">${mine.map(x => `<button class="selchip ${sel.get(x.sj.id) === 'au' ? 'au' : ''}" data-id="${esc(x.sj.id)}" aria-label="${esc(t('外す') + ' ' + nm(x.sj))}"><span class="code">${esc(x.code)}</span> ${esc(nm(x.sj))} <span aria-hidden="true">✕</span></button>`).join('')}</div>` : `<p class="small">${t('下から気になる科目を選んでください。')}</p>`}
-          <button class="go" id="doReg" ${cr ? '' : 'disabled'}>${t('この科目で申請する')}</button>
+          <button class="go" id="doReg" ${cr ? '' : 'disabled'}>${t('この科目で始める')}</button>
           ${warn ? `<p class="small"><span class="warn">${warn}</span></p>` : ''}</div>
+        <h2 class="group dselh">${t('学科選択')}</h2>
+        <div class="chipsrow dsel" role="group" aria-label="${esc(t('系列'))}">${['all'].concat(KEI.map(k => k[0]).filter(k => groups.some(([g]) => keiOf(g) === k))).map(k => `<button class="fchip ${(regScreen.kei || 'all') === k ? 'on' : ''}" data-kei="${k}">${k === 'all' ? t('全体') : esc(t(KEI.find(x => x[0] === k)[1]))}</button>`).join('')}</div>
+        <div class="chipsrow dsel2" id="dsel2"></div>
         <div class="csearch"><input type="search" id="csq" placeholder="🔍 ${esc(t('科目をさがす'))}" aria-label="${esc(t('科目をさがす'))}" value="${esc(regScreen.q || '')}" autocomplete="off"></div>
         <p class="small cnone" id="cnone" hidden>${t('見つかりません')}</p>
         ${groups.map(([k, xs]) => `<section class="dgrp" id="g-${esc(k)}" data-fn="${esc((k === 'xl' ? t('ほかの学科') : fName(k)).toLowerCase())}"><h3 class="lvh">${esc(k === 'xl' ? '📚 ' + t('ほかの学科') : fName(k))}</h3><ul class="dlist">${xs.map(drow).join('')}</ul></section>`).join('')}
@@ -1455,14 +1501,23 @@
       app.querySelectorAll('[data-syl]').forEach(b => b.onclick = () => { regScreen.draft = { k: dk, sel: [...sel] }; syllabus.from = 'reg'; syllabus(b.dataset.syl); });
       bindOtherDept();
       // 科目をさがす（2026-12-06 ひびき「科目の検索機能もつける」）：番号・名前・説明・分野で、打つたびにしぼる。空の分野はかくす
+      // 学科でしぼる（2026-12-06 ひびき「科目選択でまずは、学科選択するように。基本は全体」）：ふつうは全体
+      // 2026-12-06 ひびき「学科は学科分類による属したものにし、系列に集める」：学科＝科目の分野（経済学・心理学…）、系列＝韓国の大学の学科分類（人文・社会・自然・工学）＋教養。全体 → 系列 → 学科
       const qIn = document.getElementById('csq'), applyQ = () => {
-        const q = (regScreen.q || '').trim().toLowerCase(); let any = false;
-        app.querySelectorAll('.dgrp').forEach(g => { const fm = q && g.dataset.fn.includes(q); let n = 0;
-          g.querySelectorAll('.drow3').forEach(li => { const on = !q || fm || q.split(/\s+/).every(w => li.dataset.q.includes(w)); li.hidden = !on; if (on) n++; });
+        const q = (regScreen.q || '').trim().toLowerCase(), kk = regScreen.kei || 'all', ff = regScreen.fld || 'all'; let any = false;
+        app.querySelectorAll('.dgrp').forEach(g => { const fm = q && g.dataset.fn.includes(q), gk = g.id.slice(2), inK = (kk === 'all' || keiOf(gk) === kk) && (ff === 'all' || gk === ff); let n = 0;
+          g.querySelectorAll('.drow3').forEach(li => { const on = inK && (!q || fm || q.split(/\s+/).every(w => li.dataset.q.includes(w))); li.hidden = !on; if (on) n++; });
           g.hidden = !n; if (n) any = true; });
         const nn = document.getElementById('cnone'); if (nn) nn.hidden = any;
       };
       if (qIn) { qIn.oninput = () => { regScreen.q = qIn.value; applyQ(); }; applyQ(); }
+      const paintF = () => { const box = document.getElementById('dsel2'), kk = regScreen.kei || 'all'; if (!box) return;
+        const fs = kk === 'all' ? [] : groups.map(([g]) => g).filter(g => keiOf(g) === kk);
+        box.hidden = fs.length < 2;
+        box.innerHTML = fs.length < 2 ? '' : ['all'].concat(fs).map(f => `<button class="fchip sm ${(regScreen.fld || 'all') === f ? 'on' : ''}" data-fld="${esc(f)}">${f === 'all' ? t('すべて') : esc(fName(f) + (uiLang() !== 'ja' || /科$|基礎|教養/.test(fName(f)) ? '' : /学$/.test(fName(f)) ? '科' : '学科'))}</button>`).join('');
+        box.querySelectorAll('[data-fld]').forEach(b => b.onclick = () => { regScreen.fld = b.dataset.fld; paintF(); applyQ(); }); };
+      app.querySelectorAll('[data-kei]').forEach(b => b.onclick = () => { regScreen.kei = b.dataset.kei; regScreen.fld = 'all'; app.querySelectorAll('[data-kei]').forEach(x => x.classList.toggle('on', x === b)); paintF(); applyQ(); });
+      paintF();
       app.querySelectorAll('.plan-d').forEach(d => d.ontoggle = () => { planOpen = d.open; });
       const ed = document.getElementById('editReg'); if (ed) ed.onclick = () => { edit = true; paint(); window.scrollTo(0, 0); };
       const keep = f => () => { f(); const y = window.scrollY; paint(); window.scrollTo(0, y); };
@@ -1504,7 +1559,7 @@
     const canRedo = next && was && semNo(was) <= 6 && was.cefr && langDept(p);   // 英語の6段階（A1〜B2+）だけ
     const redoHtml = !canRedo ? '' : redone ? `<div class="redo on"><p>${t('OK！ 次の学期も {0} です。2回目は、きっと楽に感じます。', esc(was.cefr))}</p><button class="linkb" id="redo">${t('やっぱり次のレベルへ進む')}</button></div>`
       : `<div class="redo"><p>${t('むずかしかった？ 同じレベルをもう1学期やってもいいです。単位と記録はそのまま。')}</p><button class="go ghost" id="redo">${t('{0} をもう1学期やる', esc(was.cefr))}</button></div>`;
-    app.innerHTML = `<section class="result">${termEndHtml(p, c)}${redoHtml}<div class="row"><button class="go ghost" id="home">${t('ホームへ')}</button>${next ? `<button class="go" id="again">${t('次の学期の受講申請へ')}</button>` : ''}</div></section>`;
+    app.innerHTML = `<section class="result">${termEndHtml(p, c)}${redoHtml}<div class="row"><button class="go ghost" id="home">${t('ホームへ')}</button>${next ? `<button class="go" id="again">${t('次の学期の科目選択へ')}</button>` : ''}</div></section>`;
     if (canRedo) document.getElementById('redo').onclick = () => { r.redo = r.redo || {};
       if (redone) { r.rep = Math.max(0, (r.rep || 0) - 1); delete r.redo[r.term]; } else { r.rep = (r.rep || 0) + 1; r.redo[r.term] = was.id; }
       S.openLv = S.openLv || {}; S.openLv[p.id] = 'S' + curSem(p); save(); termEndScreen(c); };
@@ -1748,7 +1803,7 @@
   /* 下のタブ（2026-12-03 ひびき「モバイルでも見やすく」：Duolingo・Coursera・Khan Academy・Canvas のように、よく使う4つのページを親指の届く下に）。
      入学したあとの4ページと科目のページだけ。課・テスト・入学の画面（body.focus）では出さない。PC では上にならぶ */
   const TABS = [['home', ['学習', 'Study'], '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'],
-    ['register', ['受講申請', 'Pick courses'], '<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13v-4"/>'],
+    ['register', ['科目選択', 'Courses'], '<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13v-4"/>'],
     ['transcript', ['成績表', 'Transcript'], '<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6M9 8h3"/>'],
     ['mypage', ['マイページ', 'My page'], '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>']];
   function paintTabs() {
@@ -1984,7 +2039,7 @@
         ${weak.length ? `<p class="can"><b>${t('のばしたいところ')}</b>: ${weak.map(k => t(SKILLS[k])).join(t('・'))}</p>` : ''}
         ${exam ? `<div class="inote soft"><p>${t('読む・語彙は強く、聞くが弱めです。入試の英語で学んだ人によくある形です。音と会話の補講が、ちょうどこのために作ってあります。')}</p></div>` : ''}
         ${brs.length ? `<h2 class="group">${t('おすすめの補講')}</h2><ul class="regpick">${brs.map(y => `<li><span class="code">${esc(y.code)}</span> <b>${esc(nm(y.sj))}</b><span class="cr">${t('{0} 単位', y.sj.credits)}</span></li>`).join('')}</ul>
-          <button class="linkb" id="toReg">${t('受講申請で選ぶ')}</button>` : ''}
+          <button class="linkb" id="toReg">${t('科目選択で選ぶ')}</button>` : ''}
         <p class="foot">${t('入学テストは、答えに合わせてむずかしさが変わります（正しければ上、まちがえれば下）。最後に、答えの重みつきでレベルを推定します。結果は受け直し（1回）の高いほうを使います。')}</p>
       </section>`;
     document.getElementById('back').onclick = home;
@@ -2519,12 +2574,12 @@
           <div class="scale">${place.map((x, k) => `<span class="${x.got ? 'got' : ''}">${esc(x.l.cefr)}</span>`).join('')}<i style="left:${Math.max(0, Math.min(100, (placed.th + 0.5) / place.length * 100))}%"></i></div>
           <p class="small">${t('{0} 問で判定（重みつきの推定）', R.qs.length)}</p>
           <h3>${t('分野ごと')}</h3>${skillTable(skills)}
-          <p class="can">${t('次は入学許可書と受講申請です。')}</p>` : ''}
+          <p class="can">${t('次は入学許可書と科目選択です。')}</p>` : ''}
         ${cbe ? `<p class="pass ${cbe.ok ? 'ok' : ''}">${t('{0} 点', cbe.sc)}</p>
           <p class="can">${cbe.ok ? t('合格！ {0} の単位を認定しました（T。GPA には入りません）。', esc(cbe.code)) : t('80 にとどきませんでした。この科目は授業で学びます（試験で単位は1回だけ）。')}</p>` : ''}
         ${xfer ? `<p class="pass ${xfer.ok ? 'ok' : ''}">${xfer.ok ? t('B2 に届いています！ 英語で働ける力です') : t('B2 まで、もう少し。弱い分野を復習に入れました')}</p>
           ${skillTable(skills)}
-          <p class="can">${xfer.ok ? t('次は3年の受講申請です。') : t('弱い分野の語を {0} 語、復習に入れました（補強）。{1} からまた受けられます。', xfer.bridge, shiftDay(today(), XFER_WAIT))}</p>` : ''}
+          <p class="can">${xfer.ok ? t('次は3年の科目選択です。') : t('弱い分野の語を {0} 語、復習に入れました（補強）。{1} からまた受けられます。', xfer.bridge, shiftDay(today(), XFER_WAIT))}</p>` : ''}
         ${mode === 'test' ? `<p class="pass ${star >= 2 ? 'ok' : ''}">${star >= 2 ? t('合格！ この段階の単位をすべて認定') : t('80% で合格。もう一回！')}</p>` : ''}
         ${mode === 'unit' ? `<p class="pass big ${star >= 2 ? 'ok' : ''}">${star >= 2 ? '✓ ' + t('合格') : t('あと少し')} · ${Math.round(R.ok / Math.max(1, R.qs.length) * 100)}%${star >= 2 ? '' : ` <small>${t('合格は 80%')}</small>`}</p>${star >= 2 && leftNew(p0.id, R.unit) && !lean ? `<p class="small">${t('この授業の新しい語があと {0} つ。次の授業で紹介します。', leftNew(p0.id, R.unit))}</p>` : ''}` : ''}
         ${mode === 'place' ? '' : `<div class="lamps big">${R.marks.map((m, i) => `<span class="lamp ${m}">${lampMark(m, i)}</span>`).join('')}</div>`}
@@ -2547,11 +2602,11 @@
       </section>`;
     const hm = document.getElementById('home'); if (hm) hm.onclick = home; bindRec(); bindBrk();
     const lvl = R.level;
-    if (mode === 'place' && isUni(p0) && placed.re) { const a = document.getElementById('again'); if (placed.year > placed.was) { a.textContent = t('受講申請へ'); a.onclick = regScreen; } else { a.textContent = t('ホームへ'); a.onclick = home; } }
+    if (mode === 'place' && isUni(p0) && placed.re) { const a = document.getElementById('again'); if (placed.year > placed.was) { a.textContent = t('科目選択へ'); a.onclick = regScreen; } else { a.textContent = t('ホームへ'); a.onclick = home; } }
     else if (mode === 'place' && isUni(p0) && S.apl && S.apl.dept === p0.id && !S.apl.ok) { const a = document.getElementById('again'); a.textContent = t('合格通知を開く'); a.onclick = () => applyScreen(p0.id, 'review'); }
     else if (mode === 'place' && isUni(p0)) { const a = document.getElementById('again'); a.textContent = t('入学許可書を見る'); a.onclick = admitLetter; }
-    else if (mode === 'place' || (mode === 'xfer' && xfer.ok)) { const a = document.getElementById('again'); a.textContent = t('受講申請へ'); a.onclick = isUni(p0) ? regScreen : home; }
-    else if (closed && isUni(p0) && ['study', 'ext'].includes(phase(p0))) { const a = document.getElementById('again'); a.textContent = t('次の学期の受講申請へ'); a.onclick = regScreen; }
+    else if (mode === 'place' || (mode === 'xfer' && xfer.ok)) { const a = document.getElementById('again'); a.textContent = t('科目選択へ'); a.onclick = isUni(p0) ? regScreen : home; }
+    else if (closed && isUni(p0) && ['study', 'ext'].includes(phase(p0))) { const a = document.getElementById('again'); a.textContent = t('次の学期の科目選択へ'); a.onclick = regScreen; }
     else if (closed && isUni(p0) && phase(p0) === 'xfer') { const a = document.getElementById('again'); a.textContent = t('編入学テストへ'); a.onclick = home; }
     else if (mode === 'xfer') { const a = document.getElementById('again'); a.textContent = t('補強の復習'); a.onclick = () => reviewList().length ? startReview() : home(); }
     else if (mode === 'prac') { const a = document.getElementById('again'); a.textContent = t('準備チェックへ'); a.onclick = () => prepScreen(fsj.id); }
@@ -2872,10 +2927,12 @@
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('course/' + id);
     const sj = x.sj, us = sj.units || [], got = us.filter(u => passed(p.id, u)).length, r = regOf(p);
     const nx = us.find(u => !passed(p.id, u) && unitOpen(u)), aud = ((r.audit || {})[r.term] || []).includes(id);
+    const inCur = ((r.terms || {})[r.term] || []).includes(id), canAu = (inCur || aud) && !(r.closed || {})[r.term] && !subjectDone(p, sj);   // 単位／単位外はこのページで（2026-12-06 ひびき「科目選択ページでは選択に集中」）
     app.innerHTML = `<section class="home course">
       <div class="where"><button class="back" id="back">← <span class="ql">${t('もどる')}</span></button><b class="tt">${t('科目のページ')}</b></div>
-      <p class="small"><span class="code">${esc(x.code)}</span> · ${t('{0} 単位', sj.credits)}${aud ? ' · ' + t('単位外') : ''}</p>
+      <p class="small"><span class="code">${esc(x.code)}</span> · ${t('{0} 単位', sj.credits)}${aud && !canAu ? ' · ' + t('単位外') : ''}</p>
       <h1 class="syt">${esc(nm(sj))}</h1>
+      ${canAu ? `<div class="crtg" role="group" aria-label="${esc(t('単位'))}"><button class="${aud ? '' : 'on'}" data-crm="cr">${t('単位')}</button><button class="${aud ? 'on' : ''}" data-crm="au">${t('単位外')}</button></div><p class="small crmsg" id="crMsg" hidden></p>` : ''}
       <div class="cprog2"><span class="cbar"><i style="width:${us.length ? Math.round(got / us.length * 100) : 0}%"></i></span><span class="small">${t('合格した講 {0} / {1}', got, us.length)}</span></div>
       ${nx ? `<button class="go big" id="cNext">▶ ${t('次の講：{0}', esc(nm(nx)))}</button>` : ''}
       <h2 class="group">${t('講')}</h2>
@@ -2896,6 +2953,16 @@
     app.querySelectorAll('[data-syl]').forEach(b => b.onclick = () => syllabus(b.dataset.syl));
     app.querySelectorAll('[data-cbe]').forEach(b => b.onclick = () => { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = t('はじめる？ 1回だけ。80 で単位、とどかなければ授業で'); return; } startCbe(b.dataset.cbe); });
     app.querySelectorAll('[data-inc]').forEach(b => b.onclick = e => { e.stopPropagation(); r.inc = r.inc || {}; r.inc[b.dataset.inc] = r.term; save(); courseScreen(id); });
+    app.querySelectorAll('[data-crm]').forEach(b => b.onclick = () => {
+      const to = b.dataset.crm; if ((to === 'au') === aud) return;
+      const cur = r.terms[r.term] = r.terms[r.term] || [], au = (r.audit = r.audit || {})[r.term] = r.audit[r.term] || [];
+      if (to === 'cr') {
+        const have = cur.reduce((n, k) => n + ((infoOf(p, k) || {}).sj || {}).credits || 0, 0);
+        if (have + sj.credits > MAX_CR) { const m = $('crMsg'); m.hidden = false; m.textContent = t('単位は {0} まで。いまは {1} 単位なので、ほかの科目を単位外にしてから。', MAX_CR, have); return; }
+        au.splice(au.indexOf(id), 1); cur.push(id);
+      } else { cur.splice(cur.indexOf(id), 1); au.push(id); }
+      save(); courseScreen(id);
+    });
     window.scrollTo(0, 0);
   }
   function uniHome(p, unitCard, nu) {
@@ -2919,7 +2986,7 @@
       h += `<h2 class="group">${t('今学期の科目')} <span class="cr">${t('{0} 単位', cur.reduce((a, id) => a + infoOf(p, id).sj.credits, 0))}</span></h2>`
         + cur.map(id => crsRow(p, infoOf(p, id), nu)).join('')
         + aud.map(id => crsRow(p, infoOf(p, id), nu, t('単位外'))).join('')
-        + `<p class="foot"><button class="back" id="toReg2">${t('受講申請を見直す')}</button></p>`;
+        + `<p class="foot"><button class="back" id="toReg2">${t('科目選択を見直す')}</button></p>`;
     }
     const cs = curSem(p);
     h += `<details class="catalog" ${cur.length ? '' : 'open'}><summary><b>${t('すべての科目')}</b></summary>
@@ -3226,7 +3293,7 @@
     const trvOn = !light && trvInit(p).ks.length > 0;   // 今日の復習（ホームで3問）がある日は、大きなボタンは次の授業
     const doRv = rv.length && (light || (!trvOn && (rv.length >= 5 || !((S.log || {})[today()] || {}).r)));   // その日の最初は復習から
     const finSj = cur.concat(Object.keys(r.inc || {}).filter(id => r.inc[id] < r.term)).map(id => infoOf(p, id).sj).find(sj => needFinal(p, sj)) || null;
-    const act = needReg ? ['reg', t('受講申請'), t('この学期の科目を選ぶ')] : canX ? ['xfer', t('編入学テスト'), t('3年へ進むテスト')]
+    const act = needReg ? ['reg', t('科目選択'), t('この学期の科目を選ぶ')] : canX ? ['xfer', t('編入学テスト'), t('3年へ進むテスト')]
       : finSj ? ['final', t('期末試験：{0}', nm(finSj)), infoOf(p, finSj.id).code]
       : doRv ? ['rv', t('復習 {0}問', Math.min(rv.length, ROUND)), light ? t('1日1回でOK') : t('忘れかけた語から')]
       : ['unit', nm(nu), (subjectOf(p, nu) ? (infoOf(p, subjectOf(p, nu).id) || {}).code + ' ' + nm(subjectOf(p, nu)) : '')];
@@ -3285,7 +3352,7 @@
       return `<li class="srow ${done ? 'done' : ''}"><div class="srow1"><button class="shead" data-crs="${esc(id)}"><span class="code">${esc(x.code)}${tag ? ` · ${esc(tag)}` : ''} · ${got}/${us.length}</span><b>${esc(nm(x.sj))}</b></button>${btn}</div>
         <span class="cbar"><i style="width:${pc0(got)}%"></i>${tg != null && tg > got ? `<i class="wk" style="width:${pc0(tg - got)}%"></i>` : ''}</span>${wk}</li>`;
     }).join('');
-    const must = needReg ? ['reg', t('受講申請'), t('この学期の科目を選ぶ')] : canX ? ['xfer', t('編入学テスト'), t('3年へ進むテスト')] : null;
+    const must = needReg ? ['reg', t('科目選択'), t('この学期の科目を選ぶ')] : canX ? ['xfer', t('編入学テスト'), t('3年へ進むテスト')] : null;
     app.innerHTML = `
       <section class="home shelf-home">
         ${tw && !(reg && shelf) ? `<p class="small sterm">${esc(termName(p))} · ${t('第{0}週 / {1}', tw.w, tw.n)}${pc && pc.finals ? ' · ' + t('Finals week') : ''}</p>` : ''}
@@ -3295,7 +3362,7 @@
         ${reg && shelf ? goalLine(gl, gTot, gGot, gTgt, wLeft, termName(p)) : ''}
         ${shelf ? `<h2 class="group">${t('今学期の科目')}</h2><ul class="shelf">${shelf}</ul>` : ''}
         ${ph === 'xfer' || ph === 'ext' ? uniHome(p, unitCard, null) : ''}
-        <p class="foot"><button class="link" id="toReg2">${t('受講申請を見直す')}</button> · <button class="link" id="toMap">🗺️ ${t('知識マップ')}</button></p>
+        <p class="foot"><button class="link" id="toReg2">${t('科目選択を見直す')}</button> · <button class="link" id="toMap">🗺️ ${t('知識マップ')}</button></p>
       </section>`;
     delete S.liveNote;   // 一度見せたら消す
     // 今日のタブは科目だけ（2026-12-05 ひびき「学習ページで科目以外は削除していいのでは？」）：次の授業・今日の復習・科目。今週・目標・単位は成績のタブ（progHtml）へ
@@ -3329,12 +3396,12 @@
     app.querySelectorAll('details.level').forEach(d => d.addEventListener('toggle', () => { if (d.open && /^S/.test(d.dataset.lv)) { S.openLv = S.openLv || {}; S.openLv[p.id] = d.dataset.lv; save(); } }));
     save();
   }
-  // 入学許可書：名前と、自分の言葉の約束に署名 → 学生証 → ログインのおすすめ → 受講申請（Cialdini のコミットメント・WOOP）
+  // 入学許可書：名前と、自分の言葉の約束に署名 → 学生証 → ログインのおすすめ → 科目選択（Cialdini のコミットメント・WOOP）
   const VOWKEY = 'towana-lang-vow';
   const PLEDGE0 = 'I will study English a little every day. Here, I will use only English. I will not give up.';
   const pledgeOf = p => (p && uiLang() === 'ja' && p.pledgeJ) || (p && p.pledge) || PLEDGE0;   // 学科ごとの約束（2026-12-04 ひびき「教養学科なのに誓いの内容が英語学科になってる」）   // 書き写す約束（自分で書くより簡単。2026-12-03 ひびき）
   const myVow = () => { try { return JSON.parse(localStorage.getItem(VOWKEY)) || {}; } catch (e) { return {}; } };
-  // 入学許可書：入学テストのあとに渡す手紙。結果（学年・レベル）つき。→ 受講申請 → 誓約の署名 → 学生証（2026-12-03 ひびき）
+  // 入学許可書：入学テストのあとに渡す手紙。結果（学年・レベル）つき。→ 科目選択 → 誓約の署名 → 学生証（2026-12-03 ひびき）
   /* 2タップで最初の授業へ（2026-12-04 ひびき「UIをよりシンプルに、スタートしやすく」→「2タップで最初の授業へ」）：
      学科を選ぶ → Start で、1年生に入学・おすすめ6科目を申請・週の予定は標準（月水金）にして、すぐ1回目の授業。
      名前・学ぶ約束（学生証）・入学テストは、最初の授業のあとにホームで案内する（任意。あとからでも） */
@@ -3354,7 +3421,7 @@
       ${!p.noPlace && !r.place && retestState(p) === 'ok' ? `<p><b>📊 ${t('Know some English?')}</b> · ${t('A 5-minute placement test can move you up a year.')}</p><p><button class="link" id="toPlace">${t('Take the test')}</button></p>` : ''}
     </div>` : '';
   /* 出願（2026-12-05 ひびき「大学に志願するページとかちゃんとつくればやる気出るかも」）：
-     名門大学の出願のように ①学科を選ぶ → ②出願書（名前・学びたいこと・目標）→ ③入学テスト → ④審査中 → ⑤合格通知書 → ⑥入学の署名 → 受講申請。
+     名門大学の出願のように ①学科を選ぶ → ②出願書（名前・学びたいこと・目標）→ ③入学テスト → ④審査中 → ⑤合格通知書 → ⑥入学の署名 → 科目選択。
      「2タップで最初の授業」は別の入り口として残す。出願書の文はこの端末（towana-lang-apply。ログイン中は LANG_SIDE でクラウドにも）。表示は選んだ言語 */
   const APLKEY = 'towana-lang-apply';
   const myApl = () => { try { return JSON.parse(localStorage.getItem(APLKEY)) || {}; } catch (e) { return {}; } };
@@ -3368,10 +3435,11 @@
     ['値段が10％上がり、そのあと10％下がった。はじめとくらべると？', '少し安い', ['同じ', '少し高い', '20％安い'], 'A price rose 10% and then fell 10%. Compared with the start, it is now...', 'a little lower', ['the same', 'a little higher', '20% lower']]
   ];
   function applyScreen(id, step) {
+    id = toUni(id);
     clearInterval(timer); R = null; view = 'home'; focus(true); paintHead();
     if (!S.clang) { S.clang = 'ja'; save(); }   // 出願の表示言語＝ My Page の Language（はじめての人は、入口のページと同じ日本語）
     const ja = S.clang === 'ja', L = (a, b) => ja ? a : b, A = myApl();
-    const deps = ['en'].concat(CDEPTS).filter(d => PACKS[d] && isUni(PACKS[d])), dn = d => ja ? PACKS[d].dept : (PACKS[d].deptT || PACKS[d].dept);
+    const deps = OPEN_D.filter(d => PACKS[d] && isUni(PACKS[d])), dn = d => ja ? PACKS[d].dept : (PACKS[d].deptT || PACKS[d].dept);
     const steps = [L('出願書', 'Application'), L('入学テスト', 'Entrance test'), L('合格通知', 'Letter')];
     const bar = k => `<ol class="aplsteps" aria-label="${L('出願の流れ', 'Application steps')}">${steps.map((s, i) => `<li class="${i < k ? 'done' : i === k ? 'now' : ''}"${i === k ? ' aria-current="step"' : ''}><i>${i < k ? '✓' : i + 1}</i><span>${s}</span></li>`).join('')}</ol>`;
     const shell = (k, body) => { app.innerHTML = `<section class="admit letter admletter apply"${ja ? ' lang="ja"' : ''}><div class="paper">
@@ -3447,8 +3515,8 @@
           ${apl && A.why ? `<p class="aplwhy"><b>${t('あなたが出願書に書いたこと')}</b><br>“${esc(A.why)}”</p>` : ''}
           <p class="sig"><i>Lux et Nexus</i><br>${t('とわなアカデミー 入学課')}</p>
         </div>
-        <p class="small">${apl && !r.pledge ? t('次は、入学の署名です。そのあと受講申請へ進みます。') : t('次は、受講申請と、学ぶ約束の署名です。')}</p>
-        <button class="go big" id="accept">${apl && !r.pledge ? t('合格を受けて、入学の署名へ') : t('入学して、受講申請へ')}</button>
+        <p class="small">${apl && !r.pledge ? t('次は、入学の署名です。そのあと科目選択へ進みます。') : t('次は、科目選択と、学ぶ約束の署名です。')}</p>
+        <button class="go big" id="accept">${apl && !r.pledge ? t('合格を受けて、入学の署名へ') : t('入学して、科目選択へ')}</button>
       </section>`;
     tone([523, 659, 784], 0.12);
     document.getElementById('accept').onclick = apl && !r.pledge ? () => signScreen(regScreen) : regScreen;
@@ -3560,7 +3628,7 @@
           <p class="small">${t('この記録はこの端末にだけ残ります。')}</p>
         </div>
         ${inSync ? '' : `<h2 class="group">${t('記録を守る（ログイン）')}</h2>${acctHtml()}`}
-        <button class="go big" id="toReg">${go ? t('授業へ進む') : (r.terms || {})[r.term] ? t('My Campus へ') : t('受講申請へ')}</button>
+        <button class="go big" id="toReg">${go ? t('授業へ進む') : (r.terms || {})[r.term] ? t('My Campus へ') : t('科目選択へ')}</button>
       </section>`;
     bindAcct();
     document.getElementById('toReg').onclick = go || ((r.terms || {})[r.term] ? home : regScreen);
@@ -3626,11 +3694,11 @@
     if (isUni(p) && phase(p) === 'new') return admission();   // 入学していない人は、まず入学テストのページへ
     const uni = isUni(p), nu = nextUnit(p), cl = curLevel(p), g = 0;
     let n = 0;
-    // 下の大きいボタン：申請がまだ → 受講申請、編入学テストを受けられる → テスト、復習がたまった → 復習、ほかは続き
+    // 下の大きいボタン：申請がまだ → 科目選択、編入学テストを受けられる → テスト、復習がたまった → 復習、ほかは続き
     const r0 = uni ? regOf(p) : null, ph = uni ? phase(p) : '';
     const needReg = uni && (ph === 'study' || ph === 'ext') && !r0.terms[r0.term];
     const canX = uni && ph === 'xfer' && xferReady(p);
-    const goLabel = needReg ? t('受講申請') : canX ? t('編入学テスト') : rv.length >= 5 ? t('復習 {0}問', Math.min(rv.length, ROUND)) : t('つづき：') + esc(nm(nu));
+    const goLabel = needReg ? t('科目選択') : canX ? t('編入学テスト') : rv.length >= 5 ? t('復習 {0}問', Math.min(rv.length, ROUND)) : t('つづき：') + esc(nm(nu));
     const goAct = () => needReg ? regScreen() : canX ? startXfer() : rv.length >= 5 ? startReview() : startUnit(nu.id);
     const unitCard = (u, list) => {
       n++;
@@ -3968,7 +4036,7 @@
     const lvName = l => ja ? l.title : (l.titleT || l.title);
     const cmap = new Map(sjInfo(d).map(x => [x.sj.id, x.code])), code = (l, sj) => cmap.get(sj.id) || sj.code || '';
     const crs = l => `<ul class="dcl">${l.subjects.filter(sj => !sj.xl).map(sj => `<li class="${sj.soon ? 'soon' : ''}"><span class="code">${esc(code(l, sj))}</span> ${esc(sName(sj))}${sj.soon ? ` <small>${L('準備中', 'coming soon')}</small>` : ''}${sj.tp ? `<small class="dtp">${esc(ja ? sj.tp[0] : sj.tp[1])}</small>` : ''}</li>`).join('')}</ul>`;
-    const others = ['en'].concat(CDEPTS).filter(o => o !== id && PACKS[o] && isUni(PACKS[o]));
+    const others = OPEN_D.filter(o => o !== id && PACKS[o] && isUni(PACKS[o]));
     const mineD = S.lang === id && phase(d) !== 'new';
     app.innerHTML = `
       <section class="home dept"${ja ? ' lang="ja"' : ' lang="en"'}>
@@ -4007,7 +4075,7 @@
     const mine = pack() && isUni(pack()) && phase(pack()) !== 'new' ? pack() : null;
     setHash(mine ? 'univ' : '');
     const soon = LANGS.filter(l => l[0] !== 'en');
-    const depts = ['en'].concat(CDEPTS).filter(id => PACKS[id] && isUni(PACKS[id]));
+    const depts = OPEN_D.filter(id => PACKS[id] && isUni(PACKS[id]));
     const sub = id => { const d = PACKS[id]; return S.reg && S.reg[id] && S.reg[id].term ? termName(d) : id === 'en' ? 'アメリカ英語 · ゼロから4年で B2' : d.promise; };
     app.innerHTML = `
       <section class="pickl univ">
@@ -4042,7 +4110,7 @@
     bindAcct();
     save();
   }
-  function sail(id) { S.lang = id; save(); tone([392, 523, 659], 0.1); home(); window.scrollTo(0, 0); }
+  function sail(id) { id = toUni(id); S.lang = id; save(); tone([392, 523, 659], 0.1); home(); window.scrollTo(0, 0); }
   /* マイページ（Home のメニューから）：名前・学生番号・ログイン・第1〜3学習言語。
      くわしい情報は「もっとくわしく（任意）」の中だけ。入れなくても何も変わらない。統計は名前なしの数だけ。いつでも消せる */
   const OPT = [
@@ -4418,7 +4486,7 @@
   function pageName(short) {
     if (R) { const w = R.unit ? unitWhere(R.unit) : ''; return modeName() + (w ? ' · ' + w : ''); }
     const [k, a] = curHash().split('/'), p = pack(), x = p && a && isUni(p) ? infoOf(p, a) : null;
-    const M = { home: '学習', review: '今日の復習', map: '知識マップ', register: '受講申請', transcript: '成績表', mypage: 'マイページ', 'entrance-report': '入学テストの結果', aptitude: '適性ラボ' };
+    const M = { home: '学習', review: '今日の復習', map: '知識マップ', register: '科目選択', transcript: '成績表', mypage: 'マイページ', 'entrance-report': '入学テストの結果', aptitude: '適性ラボ' };
     if (M[k] && PAGE === 'learn') return t(M[k]);
     if (k === 'syllabus') return t('シラバス') + (x ? ' · ' + x.code : '');
     if (k === 'course') return x ? (short ? x.code : x.code + ' ' + nm(x.sj)) : t('科目のページ');
@@ -4454,6 +4522,7 @@
   // 途中で閉じた課・テストを先に片づけてから、URL のページへ（入学していない時などは海図へ）
   Object.keys(S.reg || {}).forEach(id => { if (PACKS[id]) edApply(PACKS[id]); });   // 申請した月の版で学ぶ
   c1ToB2();
+  unifyDepts();
   liveRecover();
   route();
 })();

@@ -102,7 +102,7 @@ window.LANG_UI = {
     '復習 {0}問': '复习 {0} 题', 'つづき：': '继续：', '新しいことば': '新词', 'まず覚える': '先学一学', '問題へ': '开始做题', 'よくある間違い': '常见错误', '声に出して言う': '说出来', 'ゆっくり': '慢一点', '1回目：聞くだけ（字は見ないで）': '第1遍：只听（不看字）', '2回目：読みながら聞く（線の語はタップ）': '第2遍：边听边读（点有线的词）', '3回目：まねして言う（シャドーイング）': '第3遍：跟着说（影子跟读）', '会話を見る': '看对话', '🎤 話す': '🎤 说', '今は話せない': '现在不方便说', '聞き取り中…': '正在听…', '聞こえた：': '听到：', '聞き取れませんでした。もう一度どうぞ': '没听清，请再说一次。'
   }
 };
-// 大学（英語学科）：入学テスト・受講申請・成績表・学位（2026-12-02）
+// 大学（英語学科）：入学テスト・科目選択・成績表・学位（2026-12-02）
 Object.assign(window.LANG_UI.en, {
   '今日の復習': 'Today’s review', '{0} / {1} 問 正解。また明日。': '{0} / {1} right. See you tomorrow.', '正しくは': 'The answer is', '本文：': 'The text says: ',
   '今週できるようになったこと：': 'This week you learned to:', '今週合格した講：': 'Passed this week:', 'ほか {0}': '+{0} more', '{0}：好きで、よくできる分野です。': '{0}: you enjoy it and do well.', 'おすすめ：': 'Try: ',
@@ -115,14 +115,14 @@ Object.assign(window.LANG_UI.en, {
   '約5分': 'About 5 minutes', 'A1 から B2 まで、1段階5問': 'A1 to B2, 5 questions per level', '語彙・文・読む・聞く': 'Vocabulary, sentences, reading, listening',
   '音が出せるところで': 'Find a place where you can play sound', 'B1 まで合格 → 2年生': 'Pass up to B1 → sophomore', 'B2 以上 → 3年生から': 'B2 or higher → junior',
   'テストを始める': 'Start the test', 'テストなしで1年生から始める': 'Skip the test and start as a freshman',
-  '受講申請': 'Course registration',
+  '科目選択': 'Course registration',
   '1学期 18 単位（6科目）まで。おすすめの6科目を、必須科目から先に選んであります。ほかの科目も自由に受けられますが、単位外になります（記録は残ります）。': 'Up to 18 credits (6 courses) per term. Six recommended courses are already checked, required ones first. You can take any other course too, but it counts as non-credit (the record stays).',
-  'この科目で申請する': 'Register for these courses', 'いま申請できる科目がありません（受かったか、準備中です）。次の学期へ進めます。': 'There are no courses to register for right now (passed or coming soon). You can move on to the next term.',
+  'この科目で始める': 'Register for these courses', 'いま申請できる科目がありません（受かったか、準備中です）。次の学期へ進めます。': 'There are no courses to register for right now (passed or coming soon). You can move on to the next term.',
   '次の学期へ': 'Go to the next term', '選んだ単位 <b>{0}</b> / {1}': 'Selected credits <b>{0}</b> / {1}', '編入学テスト': 'Transfer exam',
-  '1年生から始めます。': 'You start as a freshman.', '分野ごと': 'By skill', '次は受講申請です。結果から、おすすめの6科目を選んであります。': 'Next is course registration. Six courses are recommended from your results.',
+  '1年生から始めます。': 'You start as a freshman.', '分野ごと': 'By skill', '次は科目選択です。結果から、おすすめの6科目を選んであります。': 'Next is course registration. Six courses are recommended from your results.',
   '合格！ 3年生（学士の課程）へ進みます': 'Passed! You move on to junior year (bachelor\'s program)', '今回は不合格。準学士はそのままです': 'Not passed this time. You keep your associate degree',
-  '次は3年の受講申請です。': 'Next is junior-year course registration.', '弱い分野の語を {0} 語、復習に入れました（補強）。{1} からまた受けられます。': 'We added {0} words from your weak skills to review (practice). You can retake it from {1}.',
-  '受講申請へ': 'Go to course registration', '補強の復習': 'Practice weak skills', '{0} 取得': 'earned {0}',
+  '次は3年の科目選択です。': 'Next is junior-year course registration.', '弱い分野の語を {0} 語、復習に入れました（補強）。{1} からまた受けられます。': 'We added {0} words from your weak skills to review (practice). You can retake it from {1}.',
+  '科目選択へ': 'Go to course registration', '補強の復習': 'Practice weak skills', '{0} 取得': 'earned {0}',
   '専攻必須': 'Major required', '専攻選択': 'Major elective', '教養': 'General education', 'どの分野でも': 'Any area', '合計': 'Total',
   '申請中': 'In progress', '番号': 'No.', '科目': 'Course', '分野': 'Area', '単位': 'Credits', '成績': 'Grade', 'とわなアカデミー': 'Towana Academy', 'いま': 'Now',
   '認定（入学時・認定テスト）': 'Credit by placement or exam', 'いまの学期': 'This term', '単位外（申請していない科目）': 'Non-credit (not registered)',
@@ -139,7 +139,7 @@ Object.assign(window.LANG_UI.en, {
   '学期を終える': 'End the term', 'すべての科目': 'All courses', 'どの学年の科目も受けられます。申請していない科目は単位外（記録は残ります）': 'You can take courses from any year. Courses you did not register for are non-credit (the record stays)',
   '15問・80% で合格すると、この学期の科目を「認定」としてまとめて単位に（申請の 18 単位とは別）': '15 questions. Score 80% to get credit for all of this term\'s courses at once (separate from the 18-credit limit)',
   '本当に終える？ まだの科目は F': 'End it? Unpassed courses become F',
-  '次の学期の受講申請へ': 'Register for next term', '編入学テストへ': 'Go to the transfer exam',
+  '次の学期の科目選択へ': 'Register for next term', '編入学テストへ': 'Go to the transfer exam',
   '語彙': 'Vocabulary', '文': 'Sentences', '読む': 'Reading', '聞く': 'Listening'
 });
 // 英語の画面はやさしく短く（2026-12-02 ひびき「英語が多くて複雑。シンプルに」）
@@ -149,12 +149,12 @@ Object.assign(window.LANG_UI.en, {
   '音が出せるところで': 'Turn your sound on', 'B1 まで合格 → 2年生': 'Up to B1 → Year 2', 'B2 以上 → 3年生から': 'B2 → Year 3',
   'テストを始める': 'Start', 'テストなしで1年生から始める': 'Skip. Start in Year 1',
   '1学期 18 単位（6科目）まで。おすすめの6科目を、必須科目から先に選んであります。ほかの科目も自由に受けられますが、単位外になります（記録は残ります）。': 'Pick up to 6 courses. We picked 6 for you. Other courses are free to take, but they give no credit.',
-  'この科目で申請する': 'Register', '選んだ単位 <b>{0}</b> / {1}': '<b>{0}</b> / {1} credits',
+  'この科目で始める': 'Register', '選んだ単位 <b>{0}</b> / {1}': '<b>{0}</b> / {1} credits',
   'いま申請できる科目がありません（受かったか、準備中です）。次の学期へ進めます。': 'No courses to pick right now.',
-  '次は受講申請です。結果から、おすすめの6科目を選んであります。': 'Next: pick your courses.',
+  '次は科目選択です。結果から、おすすめの6科目を選んであります。': 'Next: pick your courses.',
   '{0}年生から始めます。それより前の学年の単位は認定しました。': 'You start in Year {0}.', 'A1 にまだ届いていません。1年生から始めます。': 'You start in Year 1.',
   '専攻必須': 'Required', '専攻選択': 'Elective', '教養': 'Gen Ed', 'どの分野でも': 'Any',
-  '{0} / {1} 単位': '{0} / {1} credits', '受講申請': 'Pick courses', '受講申請へ': 'Pick courses', '次の学期の受講申請へ': 'Pick next term’s courses',
+  '{0} / {1} 単位': '{0} / {1} credits', '科目選択': 'Pick courses', '科目選択へ': 'Pick courses', '次の学期の科目選択へ': 'Pick next term’s courses',
   'この学期の科目を選ぶ（18単位・6科目まで）。おすすめの6科目が選んであります': 'Up to 6 courses. We picked 6 for you.',
   '今学期の科目': 'My courses', 'すべての科目': 'All courses', '学期を終える': 'End term', '本当に終える？ まだの科目は F': 'Sure? Unfinished = F',
   '準学士まで、あと少し。足りない分野の科目を申請しましょう。': 'Almost there. Pick the courses you still need.',
@@ -164,7 +164,7 @@ Object.assign(window.LANG_UI.en, {
   '落ちても準学士はそのまま。科目は単位外で受けられます。': 'You keep your degree if you fail.',
   '弱い分野の語を {0} 語、復習に入れました（補強）。{1} からまた受けられます。': '{0} words added to Review. Next try: {1}.',
   '今回は不合格。準学士はそのままです': 'Not this time. You keep your degree.', '合格！ 3年生（学士の課程）へ進みます': 'Passed! On to Year 3.',
-  '次は3年の受講申請です。': 'Next: pick your Year 3 courses.', '準学士 · 編入学テスト待ち': 'Next: transfer exam',
+  '次は3年の科目選択です。': 'Next: pick your Year 3 courses.', '準学士 · 編入学テスト待ち': 'Next: transfer exam',
   'この端末には{0}の読み上げ音声が入っていないので、聞く問題はお休みしています。端末の設定（テキスト読み上げ）で音声を足すと出るようになります。': 'No {0} voice on this device, so listening is off.',
   '15問・80% で合格すると、この学期の科目を「認定」としてまとめて単位に（申請の 18 単位とは別）': '15 questions. 80% = credit for the whole term.',
   'F（次の学期に取り直せます）：': 'F (take it again next term): ',
@@ -172,7 +172,7 @@ Object.assign(window.LANG_UI.en, {
   '今日 {0} 分': 'Today {0} min', '合計 {0} 時間': 'Total {0} h',
   'コア科目': 'Core courses', '教養の分野': 'Gen Ed areas', 'ここでは、学ぶ言語だけを使います。': 'Here, I use English only.',
   'あなたへのおすすめ': 'For you', 'ほかの科目': 'More courses', 'すべて': 'All', 'ありません': 'None', '単位外 {0}': '{0} non-credit',
-  '18単位をこえた科目は「単位外」で受けられます（記録は残ります）。': 'Over 18 credits? You can still take it as non-credit.', '受講申請を見直す': 'Change courses',
+  '18単位をこえた科目は「単位外」で受けられます（記録は残ります）。': 'Over 18 credits? You can still take it as non-credit.', '科目選択を見直す': 'Change courses',
   '学校について': 'About the school', 'ビジョン': 'Vision', 'ミッション': 'Mission'
 });
 // My Campus・入学許可書・週の予定・適応型の入学テスト・学び方（2026-12-02 企画書どおり。短い英語で）
@@ -183,7 +183,7 @@ Object.assign(window.LANG_UI.en, {
   '学期：{0} → {1}（15週）': 'Term: {0} → {1} (15 weeks)', 'この予定で1学期 約{0}分。選んだ科目は 約{1}分。': 'Your plan: about {0} min this term. Your courses: about {1} min.',
   '科目を減らすか、日をふやしましょう。': 'Pick fewer courses or add a day.', '曜日を選ばなくても申請できます。あとでメニューから決められます。': 'You can set your days later in the menu.',
   '{0} 問目': 'Q {0}', 'は、つづりがちがいます。': 'is not the right spelling.', 'は、この文に合いません。': 'does not fit here.', 'あなたの答え：': 'You chose: ',
-  '{0} 問で判定（重みつきの推定）': 'Based on {0} questions.', '次は入学許可書と受講申請です。': 'Next: your admission letter.',
+  '{0} 問で判定（重みつきの推定）': 'Based on {0} questions.', '次は入学許可書と科目選択です。': 'Next: your admission letter.',
   'わたしの学び方': 'How I learn best', 'もう少し学ぶと、あなたに合う学び方がここに出ます。': 'Study a little more. Your learning profile will show here.',
   'いちばん正解が多い時間：{0}': 'Your best time: {0}', '「{0}」は少し多めに出しています。': 'You get a bit more “{0}” practice.',
   '7日以上たっても覚えていた語：{0}%': 'Words you remembered after 7+ days: {0}%', '学んだ日の平均：{0} 分': 'Average study day: {0} min',
@@ -299,15 +299,15 @@ Object.assign(window.LANG_UI.en, {
   '上の学年へ移りました。{0}年生から始めます。': 'You moved up. You start in Year {0}.',
   '学年はそのまま（{0}年生）。受け直しは高いほうの結果を使います。': 'Your year stays the same (Year {0}). We use your higher result.'
 });
-// 入学許可書 → 受講申請 → 学ぶ約束（2026-12-03）
+// 入学許可書 → 科目選択 → 学ぶ約束（2026-12-03）
 Object.assign(window.LANG_UI.en, {
   '入学許可書を見る': 'See your admission letter', '入学課': 'Office of Admissions', 'おめでとうございます。': 'Congratulations!',
   'あなたを{0}の{1}年生として、入学を許可します。': 'You are admitted to the {0} as a Year {1} student.',
   '学年': 'Year', '{0} 単位ぶん': '{0} credits', '認定した単位': 'Credits granted', '入学日': 'Date of entry', '卒業予定日': 'Expected graduation', '空欄': 'blank',
   '学期は自分のペースで進むので、卒業予定日は空けておきます。': 'You move through terms at your own pace, so this is left blank.',
   'とわなアカデミー 入学課': 'Office of Admissions, Towana Academy',
-  '次は、受講申請と、学ぶ約束の署名です。': 'Next: register for courses, then sign your study pledge.',
-  '入学して、受講申請へ': 'Accept and register', '学ぶ約束': 'Study pledge',
+  '次は、科目選択と、学ぶ約束の署名です。': 'Next: register for courses, then sign your study pledge.',
+  '入学して、科目選択へ': 'Accept and register', '学ぶ約束': 'Study pledge',
   '{0}年生として、ここでしっかり学ぶことを約束します。': 'As a Year {0} student, I promise to do my best here.', '署名する': 'Sign', 'My Campus へ': 'Go to My Campus'
 });
 Object.assign(window.LANG_UI.en, { '上の約束を、そのまま書き写してください': 'Copy the pledge above, word for word', 'ぴったり': 'Perfect match', 'その調子': 'Keep going', 'ちがうところがあります': 'Something is different' });
@@ -394,7 +394,7 @@ Object.assign(window.LANG_UI.en, {
   '入学テストの結果と分析': 'Entrance test report', '{0} 問': '{0} questions', '受け直しをふくめて {0} 回': '{0} tries, with the retest',
   'レベルごと': 'By level', 'まだ': 'Not yet', '出題なし': 'Not tested', '強み': 'Strengths', 'のばしたいところ': 'To work on',
   '読む・語彙は強く、聞くが弱めです。入試の英語で学んだ人によくある形です。音と会話の補講が、ちょうどこのために作ってあります。': 'Your reading and vocabulary are strong, and your listening is weaker. This is common for learners who studied English for entrance exams. The sound and conversation Bridge courses are made for exactly this.',
-  'おすすめの補講': 'Recommended Bridge courses', '受講申請で選ぶ': 'Choose them in registration',
+  'おすすめの補講': 'Recommended Bridge courses', '科目選択で選ぶ': 'Choose them in registration',
   '入学テストは、答えに合わせてむずかしさが変わります（正しければ上、まちがえれば下）。最後に、答えの重みつきでレベルを推定します。結果は受け直し（1回）の高いほうを使います。': 'The entrance test adapts to your answers: it gets harder when you are right and easier when you are wrong. At the end, your level is estimated from weighted answers. If you retake it (once), the higher result counts.',
   'テストの途中でページを閉じたため、入学テストは明日からまた受けられます。': 'The page was closed during the test, so you can take the entrance test again from tomorrow.',
   '前のテストは、終わる前にページが閉じられたので、1回受けたと数えました（答えていない問いはまちがい）。': 'Your last test was closed before it ended, so it counts as one try (unanswered questions count as wrong).'
@@ -503,7 +503,7 @@ Object.assign(window.LANG_UI.en, { '設定': 'Settings', 'ほかの学科・言�
 Object.assign(window.LANG_UI.en, {   // 出願（2026-12-05）
   '審査へ進む': 'Go to review', '出願して入学する（約5分）': 'Apply for admission (about 5 min)',
   'あなたが出願書に書いたこと': 'What you wrote in your application', '{0} / {1} 問': '{0} / {1}',
-  '次は、入学の署名です。そのあと受講申請へ進みます。': 'Next: sign the register. Then you pick your courses.',
+  '次は、入学の署名です。そのあと科目選択へ進みます。': 'Next: sign the register. Then you pick your courses.',
   '合格を受けて、入学の署名へ': 'Accept and sign the register'
 });
 Object.assign(window.LANG_UI.en, {   // 期末の準備（2026-12-05）
@@ -609,7 +609,7 @@ Object.assign(window.LANG_UI.en, {
   '今日の復習はありません。また明日。': 'No review for today. See you tomorrow.',
   'もっと復習する（{0}問）': 'Review more ({0} questions)', '今日': 'Today', '第{0}講': 'Lecture {0}', '修了': 'Completed'
 });
-// 受講申請＝好きなものを探すページ（2026-12-05）
+// 科目選択＝好きなものを探すページ（2026-12-05）
 Object.assign(window.LANG_UI.en, {
   '今学期にとる科目': 'Courses this term', '{0} / {1} 単位': '{0} / {1} credits', '外す': 'Remove', '下から気になる科目を選んでください。': 'Pick anything that looks interesting below.',
   'どれも、試すだけで大丈夫。合わなければいつでも外せて、点は消えません。': 'Just try things. If a course is not for you, remove it any time. Your scores stay.',
@@ -630,3 +630,7 @@ Object.assign(window.LANG_UI.en, { '知識マップ': 'Knowledge map', 'わた�
 Object.assign(window.LANG_UI.en, { '冬': 'Winter', '春': 'Spring', '夏': 'Summer', '秋': 'Fall', '{0}〜{1}学期': '{0}–{1} term', '第{0}週 / {1}': 'Week {0} / {1}', '学期：{0} → {1}（{2}週）': 'Term: {0} → {1} ({2} weeks)' });
 Object.assign(window.LANG_UI.en, { '今週 第{0}講まで（あと {1}）': 'This week: to Lecture {0} ({1} to go)' });
 Object.assign(window.LANG_UI.en, { '科目をさがす': 'Search courses', '見つかりません': 'No courses found' });
+// 「受講申請」→「科目選択」（2026-12-06 ひびき「科目選択にしよ」）
+Object.assign(window.LANG_UI.en, { '科目選択': 'Courses', '科目選択へ': 'Go to courses', '次の学期の科目選択へ': 'Pick next term’s courses', '科目選択を見直す': 'Change courses', 'この科目で始める': 'Start these courses' });
+Object.assign(window.LANG_UI.en, { '全体': 'All', '学科': 'Department' });
+Object.assign(window.LANG_UI.en, { '学科選択': 'Departments', '系列': 'Division', '人文系列': 'Humanities', '社会系列': 'Social sciences', '自然系列': 'Natural sciences', '工学系列': 'Engineering', '単位は {0} まで。いまは {1} 単位なので、ほかの科目を単位外にしてから。': 'Up to {0} credits. You have {1} now, so set another course to non-credit first.' });
