@@ -2075,3 +2075,6 @@ body.uweb .usite details.more { background: transparent; border: 1px solid var(-
 .ucols3 > div small { display: block; font-size: 12px; letter-spacing: .12em; color: var(--uw-sea, var(--sea)); margin-top: 2px; }
 @media (max-width: 860px) { .ucols3.four { grid-template-columns: 1fr 1fr; } .umission { font-size: 18px; } }
 @media (max-width: 480px) { .ucols3.four { grid-template-columns: 1fr; } }
+/* 校章が盾の形になったので、角を丸めない（2026-12-06） */
+.logo, .brand img, .crest img, .uwlogo, .idcard .logo, .admletter .lhead .logo { border-radius: 0 !important; object-fit: contain; }
+.ucrest .logo.seal { width: 88px; height: 88px; }
