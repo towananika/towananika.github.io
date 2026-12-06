@@ -3311,8 +3311,9 @@
     view = 'home'; focus(false); setHash('grad/sim');
     const p = pack(), d = p.degrees[p.degrees.length - 1], uni = p.id === UNI;
     const S0 = Object.assign({ k: ({ 2: 'x2', 3: 'x3' })[Math.min(3, regOf(p).yr || 1)] || 'new', n: uni && planOf(p).major2 ? 2 : 1, m: !!planOf(p).minor }, o || {});
-    const G = { new: 0, x2: 30, x3: 60 }[S0.k], genLeft = Math.max(0, d.gen - G), majN = uni ? S0.n : 0, minC = uni && S0.m ? MINOR_CR : d.min || 0;
-    const fixed = genLeft + majN * MAJOR_CR + (uni ? minC : 0), own = Math.max(d.total - G, fixed, Math.ceil(d.total / 4 / 3) * 3), total = G + own, extra = total - d.total;
+    const calc = (k, n, m) => { const G = { new: 0, x2: 30, x3: 60 }[k], genLeft = Math.max(0, d.gen - G), majN = uni ? n : 0, minC = uni && m ? MINOR_CR : d.min || 0;
+      const fixed = genLeft + majN * MAJOR_CR + (uni ? minC : 0), own = Math.max(d.total - G, fixed, Math.ceil(d.total / 4 / 3) * 3); return { G, genLeft, majN, minC, fixed, own, total: G + own }; };
+    const { G, genLeft, majN, minC, fixed, own, total } = calc(S0.k, S0.n, S0.m), extra = total - d.total;
     const free = Math.max(0, own - fixed), terms = Math.ceil(own / 18);
     const chip = (key, v, lab) => `<button class="fchip ${S0[key] === v ? 'on' : ''}" data-sk="${key}" data-sv="${v}" aria-pressed="${S0[key] === v}">${lab}</button>`;
     const row = (l, n, note) => `<tr><th>${l}${note ? `<span class="small">${note}</span>` : ''}</th><td><b>${n}</b></td><td>${n ? t('{0}科目', n / 3) : '—'}</td></tr>`;
@@ -3332,6 +3333,19 @@
           ${row(t('自由に選ぶ単位'), free, '')}
         </table>
         <p class="small">${t('1学期 18 単位（6科目）で数えた目安です。編入で認定した単位は、専攻と副専攻には数えません。学位の単位の1/4は、とわなで取ります。')}${extra > 0 ? ' ' + t('専攻や副専攻の科目が多いので、ふつうの総単位をこえます。') : ''}</p>
+        <h2 class="group">${t('卒業要件の表')}</h2>
+        <div class="tscroll"><table class="tr grades simtab">${(() => { const K = [['new', t('新入生')], ['x2', t('2年編入')], ['x3', t('3年編入')]], A = K.map(([k]) => calc(k, 1, false));
+          const cell = (i, x) => x.own > A[i].own ? `<b>${x.own}</b><span class="small">+${x.own - A[i].own}</span>` : `${x.own}`;
+          const line = (l, f, cls) => `<tr${cls ? ` class="${cls}"` : ''}><th>${l}</th>${K.map(([k], i) => `<td class="${k === S0.k ? 'on' : ''}">${f(k, i)}</td>`).join('')}</tr>`;
+          return `<tr class="gch"><th></th>${K.map(([k, l]) => `<td class="${k === S0.k ? 'on' : ''}">${l}</td>`).join('')}</tr>`
+            + line(t('総単位'), (k, i) => A[i].total)
+            + line(t('編入で認定'), (k, i) => A[i].G || '—')
+            + line(t('とわなで取る'), (k, i) => `<b>${A[i].own}</b>`, 'own')
+            + line(t('うち教養'), (k, i) => A[i].genLeft || '—')
+            + line(t('うち専攻'), () => uni ? MAJOR_CR : d.req + d.maj)
+            + (uni ? line(t('＋副専攻'), (k, i) => cell(i, calc(k, 1, true))) + line(t('＋二重専攻'), (k, i) => cell(i, calc(k, 2, false))) + line(t('＋両方'), (k, i) => cell(i, calc(k, 2, true))) : ''); })()}
+        </table></div>
+        <p class="small">${t('単位の数です（3単位＝1科目）。「＋副専攻」「＋二重専攻」「＋両方」は、それを足したときに、とわなで取る単位です（+ はふえる単位。足しても自由に選ぶ単位の中に入れば、ふえません）。')}</p>
         ${uni ? `<ul class="strl small"><li>${t('<b>二重専攻</b>：2つの学科の専攻要件を満たすと、学位は1つのまま、2つの専攻名が書かれます（例：心理学・経済学）。')}</li><li>${t('<b>副専攻</b>：学位ではありません。記録と卒業証明書に「副専攻」として書かれます。')}</li></ul>` : ''}
       </section>`;
     app.querySelectorAll('[data-sk]').forEach(b => b.onclick = () => { const k = b.dataset.sk, v = b.dataset.sv; simPage(Object.assign({}, S0, { [k]: k === 'n' ? +v : k === 'm' ? v === 'true' : v })); });

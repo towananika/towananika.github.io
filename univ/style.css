@@ -2366,3 +2366,12 @@ table.tr.ureq { font-size: 16px; table-layout: auto; }
 .sim .chipsrow { margin: 4px 0 10px; }
 .sim .gbig { margin-top: 18px; }
 .sim .gcat th .small { display: block; font-weight: 400; }
+.sim .tscroll { overflow-x: auto; margin: 0 -4px; }
+.sim .simtab td, .sim .simtab th { font-size: 15px; padding-left: 6px; padding-right: 6px; white-space: nowrap; text-align: center; }
+.sim .simtab th { text-align: left; }
+.sim .simtab td .small { display: block; font-size: 12px; }
+.sim .simtab tr.on th, .sim .simtab tr.on td { background: #E8EDF5; }
+@media (prefers-color-scheme: dark) { .sim .simtab tr.on th, .sim .simtab tr.on td { background: #1E2A3D; } }
+.sim .simtab td.on { background: #E8EDF5; }
+.sim .simtab tr.own th, .sim .simtab tr.own td { border-top: 2px solid var(--sky, #8EB4FF); }
+@media (prefers-color-scheme: dark) { .sim .simtab td.on { background: #1E2A3D; } }
