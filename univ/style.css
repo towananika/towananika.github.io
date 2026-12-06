@@ -38,7 +38,7 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--paper); color: var(--ink);
-  font: 17px/1.65 system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", "Noto Sans SC", sans-serif;
+  font: 17px/1.65 "Noto Sans JP", system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", "Noto Sans SC", sans-serif;   /* 文字は Noto / Source の一族（2026-12-06 ひびき B） */
   min-height: 100vh;
 }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -2156,3 +2156,30 @@ body.uweb .uwcopy { border-top: 0; }
 body.uweb .uwpn { border-top: 0; margin-top: 64px; }
 body.uweb .uwidx { border-top: 0; }
 @media (max-width: 860px) { body.uweb .uwside:has(a) { border-bottom: 0; } body.uweb .uwpage-h .uw-in { padding-bottom: 32px; } }
+
+/* 文字（2026-12-06 ひびき「文字とフォントを確定」「見やすく健康的なもの」→ B Noto / Source）：
+   大きめ・行間ひろめ・細い字なし（Rello ら 2016：18pt まで読みやすさと理解が上がる。Wallace ら 2022：全員に一番のフォントはない）。
+   大学のページの本文は 18px・行間 1.9・1行は約40字まで。校名は言語ごとの明朝（Noto Serif JP・KR・TC）と、英語は Source Serif 4 */
+body.uweb .uwcontent { font-size: 18px; line-height: 1.9; }
+body.uweb .uwcontent > * { max-width: 44em; }
+body.uweb .uwcontent > .ucols3, body.uweb .uwcontent > .udgrid, body.uweb .uwcontent > .upaths, body.uweb .uwcontent > .usteps, body.uweb .uwcontent > .ucards, body.uweb .uwcontent > table { max-width: none; }
+body.uweb .uwcontent .small, body.uweb .uwcontent small { font-size: 15px; }
+.uwbrand b { font-weight: 700; letter-spacing: .06em; }
+.uwbrand b:lang(ja) { font-family: 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif; }
+.uwbrand b:lang(en) { font-family: 'Source Serif 4', Georgia, serif; letter-spacing: .02em; font-size: 23px; }
+.uwbrand b:lang(ko) { font-family: 'Noto Serif KR', 'Nanum Myeongjo', serif; }
+.uwbrand b:lang(zh-Hant) { font-family: 'Noto Serif TC', 'PMingLiU', serif; }
+.top .brand span:lang(ja) { font-family: 'Noto Serif JP', serif; } .top .brand span:lang(ko) { font-family: 'Noto Serif KR', serif; } .top .brand span:lang(zh-Hant) { font-family: 'Noto Serif TC', serif; } .top .brand span:lang(en) { font-family: 'Source Serif 4', Georgia, serif; }
+.uwutil .uwlsel, .mylsel { font: inherit; font-size: 13px; color: inherit; background: transparent; border: 1px solid var(--uw-line, var(--line)); border-radius: 4px; padding: 1px 6px; margin-left: 4px; }
+.mylang { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 12px; } .mylang .mylsel { font-size: 15px; padding: 6px 8px; max-width: 240px; }
+/* ブランド色は「点で効かせる」（2026-12-06 ひびき C）：ページの頭はうすい空色の面と海の青の題、見出しの横に空色の線、左の案内の今いるところに空色の面 */
+body.uweb { --uw-skyt: #E8EDF5; --uw-title: #215187; }
+@media (prefers-color-scheme: dark) { body.uweb { --uw-skyt: #1E2A3D; --uw-title: #8EB4FF; } }
+body.uweb .uwpage-h { background: var(--uw-skyt); }
+body.uweb .uwpage-h h1 { color: var(--uw-title); }
+body.uweb .uwnav a.on { border-bottom-width: 4px; }
+body.uweb .uwcontent h2.group { padding-left: 14px; box-shadow: inset 4px 0 0 #8EB4FF; }
+body.uweb .uwside a.on { background: var(--uw-skyt); }
+body.uweb .uwcontent > .uwpn { max-width: none; }
+body.uweb .uwbar .uwlsel { height: 24px; min-height: 0; width: auto; padding: 0 4px; font-size: 12.5px; line-height: 1; margin: 0; align-self: center; }
+@media (max-width: 860px) { body.uweb .uwbar .uwlsel { font-size: 16px; height: 28px; } }   /* iPhone で押した時に拡大されないように 16px */
