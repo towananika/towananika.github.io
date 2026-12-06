@@ -3350,7 +3350,7 @@
     // 月の区切り（2026-12-06 ひびき「月の区切りで、進捗が異なるとき、勉強プランがしやすい」）：週の始まりの日の月が変わるブロックの前を少しあけ、上に月の目もりを1行
     const wMon = w => tw ? +shiftDay(tw.s, 7 * (w - 1)).slice(5, 7) : 0, mStart = w => w > 1 && tw && w < tw.n && wMon(w) !== wMon(w - 1);
     const mLabel = w => { try { return new Date(2026, wMon(w) - 1, 1).toLocaleDateString(uiLang() === 'ja' ? 'ja-JP' : 'en-US', { month: 'short' }); } catch (e) { return wMon(w) + ''; } };
-    const mAxis = () => tw ? `<li class="srow saxis" aria-hidden="true"><span class="wblk wmon">${Array.from({ length: tw.n }, (_, k) => { const w = k + 1, lb = w < tw.n && (w === 1 || mStart(w)); return `<i class="${tw && w === tw.n ? 'fx' : ''} ${mStart(w) ? 'mbrk' : ''}">${lb ? `<span>${esc(mLabel(w))}</span>` : ''}</i>`; }).join('')}</span></li>` : '';
+    const mAxis = () => tw ? `<li class="srow saxis" aria-hidden="true"><span class="wblk wmon">${Array.from({ length: tw.n }, (_, k) => { const w = k + 1, lb = w < tw.n && (w === 1 || mStart(w)); return `<i class="${tw && w === tw.n ? 'fx' : ''} ${mStart(w) ? 'mbrk' : ''}">${lb ? `<span>${esc(mLabel(w))}</span>` : ''}${w === tw.w ? `<em>${esc(t('今週'))}</em>` : ''}</i>`; }).join('')}</span></li>` : '';   // 今週の上に「今週 ▼」（2026-12-06 ひびき「大きさだけだとちょっとみにくい」）
     const wkT = (id, us) => (!gl || !tw || !gIds.includes(id)) ? null : planTo(us.length, tw.w);   // 今週の終わりまでに合格していたい講の数
     let gTot = 0, gGot = 0, gTgt = 0;
     const shelf = cur.concat(incIds.filter(id => !cur.includes(id)), audIds).map(id => {
@@ -4106,8 +4106,29 @@
     ['2026-12-06', '知識マップ（お試し）を公開しました', '合格した講と、その中の大事なことばを、マインドマップのように広げて見られます。'],
     ['2026-12-05', '韓国学・日本学・中国語圏の科目を公開しました', 'それぞれ入門から、社会・政治・暮らしまでの6科目です。']
   ];
-  const usNav = cur => `<nav class="usnav" aria-label="大学のページ"><a href="${urlOf('univ')}" class="${cur === 'top' ? 'on' : ''}">トップ</a>${UPG.map(k => `<a href="${urlOf(k)}" class="${cur === k ? 'on' : ''}"${cur === k ? ' aria-current="page"' : ''}>${USITE[k][1]}</a>`).join('')}</nav>`;
-  const usFoot = () => `<footer class="usfoot"><p><b>とわな大学</b> · Towana Academy · <i>Lux et Nexus</i></p><p class="small">オンラインの大学（まだ公的な認定は受けていません。学位・単位・GPA は、学びの正直な記録です）</p>${polLinks()}</footer>`;
+  // ウェブの形（2026-12-06 ひびき「大学ページでもっと現実っぽく、ウェブってかんじに。いまはモバイル用にみえる」）：
+  // 上に校名とメニューの帯（スマホはメニューが横に流れる）、PC は横いっぱいの帯と段組み、下に紺のリンク集
+  const UW_LOGO = `<img class="uwlogo" src="logo.svg" alt="" width="44" height="44">`;
+  const usNav = cur => { const mine = enrolled(); return `<header class="uwhead"><div class="uwbar"><div class="uw-in"><span>オンラインの大学 · Online university</span><span class="uwutil">${mine ? `<a href="${urlOf('home')}">私の科目</a>` : `<a href="${urlOf('life')}">在学生の方</a>`}<a href="${urlOf('mypage')}">${mine ? 'マイページ' : 'ログイン'}</a><a href="catalog/">科目カタログ</a></span></div></div>
+    <div class="uw-in uwmain"><a class="uwbrand" href="${urlOf('univ')}">${UW_LOGO}<span><b>とわな大学</b><small>TOWANA ACADEMY</small></span></a>
+    <nav class="uwnav" aria-label="大学のページ">${UPG.map(k => `<a href="${urlOf(k)}" class="${cur === k ? 'on' : ''}"${cur === k ? ' aria-current="page"' : ''}>${USITE[k][1]}</a>`).join('')}</nav>
+    ${mine ? '' : `<button class="uwapply" data-apply>出願する</button>`}</div></header>`; };
+  const usFoot = () => `<footer class="uwfoot"><div class="uw-in"><div class="uwfcols">
+    <div class="uwfbrand">${UW_LOGO}<p><b>とわな大学</b><br>Towana Academy</p><p class="uwmotto"><i>Lux et Nexus</i> — 光と、つながり</p></div>
+    <div><h4>大学</h4><a href="${urlOf('about')}">大学案内</a><a href="${urlOf('about')}#cal">学年暦</a><a href="${urlOf('news')}">お知らせ</a></div>
+    <div><h4>学び</h4><a href="${urlOf('academics')}">学部と学科</a><a href="catalog/">科目カタログ</a><a href="${urlOf('dept/en')}">英語学科</a></div>
+    <div><h4>入学・在学生</h4><a href="${urlOf('admissions')}">入学</a><a href="${urlOf('life')}">学生生活</a><a href="${urlOf('home')}">私の科目</a></div>
+    <div><h4>規則</h4><a href="terms/">利用規約</a><a href="privacy/">プライバシーポリシー</a><a href="integrity/">学業上の誠実さの規定</a></div></div>
+    <p class="uwcopy">© 2026 Towana Academy · まだ公的な認定は受けていません。学位・単位・GPA は、学びの正直な記録です。</p></div></footer>`;
+  // 広い帯の絵：夜明けの空・太陽・緑の丘・青い水（校章の3色）
+  const UW_SCENE = `<svg class="uwscene" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="uwsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#13203a"/><stop offset=".62" stop-color="#24406b"/><stop offset="1" stop-color="#7c5a5a"/></linearGradient><radialGradient id="uwglow" cx=".72" cy=".62" r=".35"><stop offset="0" stop-color="#f2b544" stop-opacity=".55"/><stop offset="1" stop-color="#f2b544" stop-opacity="0"/></radialGradient></defs>
+    <rect width="1200" height="420" fill="url(#uwsky)"/><rect width="1200" height="420" fill="url(#uwglow)"/>
+    <g fill="#f7f3ea" opacity=".7"><circle cx="160" cy="60" r="1.6"/><circle cx="300" cy="110" r="1.2"/><circle cx="520" cy="44" r="1.4"/><circle cx="640" cy="120" r="1"/><circle cx="980" cy="70" r="1.5"/><circle cx="1110" cy="40" r="1.1"/><circle cx="820" cy="30" r="1.2"/></g>
+    <circle cx="870" cy="268" r="58" fill="#D9573B"/>
+    <path d="M0 300 C180 250 330 262 470 292 C620 324 760 262 900 282 C1020 300 1110 286 1200 270 V420 H0Z" fill="#2f6e47"/>
+    <path d="M0 330 C200 300 380 318 560 338 C760 360 960 318 1200 322 V420 H0Z" fill="#3F8F5A"/>
+    <path d="M0 368 C240 352 520 380 760 366 C960 354 1080 360 1200 352 V420 H0Z" fill="#3B7BBF"/>
+    <path d="M60 392 H260 M420 384 H600 M820 396 H1040" stroke="#f7f3ea" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/></svg>`;
   const uniCount = () => {
     const open = d => d && d.levels ? sjInfo(d).filter(x => !x.sj.soon && !x.sj.xl && (x.sj.units || []).length) : [];
     const la = open(PACKS[UNI]), en = open(PACKS.en), f = new Set(la.map(x => String(x.code).split(' ')[0]));
@@ -4116,32 +4137,35 @@
   const enrolled = () => { const p = pack(); return p && isUni(p) && phase(p) !== 'new' ? p : null; };
   function chart() {
     clearInterval(timer); R = null; view = 'chart'; focus(false); paintHead();
-    const ab = (PACKS.en && PACKS.en.about) || {}, mine = enrolled(), c = uniCount(), st = streak();
+    const ab = (PACKS.en && PACKS.en.about) || {}, mine = enrolled(), c = uniCount();
     setHash(mine ? 'univ' : '');
+    const qs = qtrsAround(today()), qi = qs.findIndex(q => q.e >= today()), yr = qs.slice(qi, qi + 4);
+    const kei = KEI.map(([kk, kn, fs]) => [kk, kn, fs.filter(f => c.fields.has(f))]).filter(([, , fs]) => fs.length);
+    const KICON = { hum: '📜', soc: '🏛️', nat: '🔬', eng: '🤖', gen: '🧭' };
     app.innerHTML = `
-      <section class="usite utop">
+      <div class="usite uweb-top">
         ${usNav('top')}
-        <div class="ushero">${LOGO}<p class="uen">Towana Academy</p><h1>とわな大学</h1>
-          <p class="umotto"><i>${esc(ab.motto || 'Lux et Nexus')}</i> — ${esc(ab.mottoJ || '光と、つながり')}</p>
-          <p class="ulead">物語で学ぶ、オンラインの大学。</p>
-          <div class="uacts">${mine ? `<button class="go" id="toStudy">▶ 私の科目へ</button>` : `<button class="go" id="toApply">🎓 出願する</button><a class="go ghost" href="${urlOf('life')}">在学生の方</a>`}</div>
-          ${mine ? `<p class="small">${esc(termName(mine))}${st ? ` · 🔥 ${st}日つづけて` : ''}</p>` : ''}</div>
-        <div class="ucards">${UPG.map(k => `<a class="ucard" href="${urlOf(k)}"><span class="ui" aria-hidden="true">${USITE[k][0]}</span><b>${USITE[k][1]}</b><small>${USITE[k][2]}</small></a>`).join('')}</div>
-        <h2 class="group">数字で見る とわな大学</h2>
-        <div class="ufacts"><p><b>${KEI.filter(k => k[2].some(f => c.fields.has(f))).length}</b><span>学部</span></p><p><b>${c.fields.size}</b><span>学科</span></p><p><b>${c.n}</b><span>開講科目</span></p><p><b>4</b><span>学期（年）</span></p></div>
-        <h2 class="group">お知らせ</h2>
-        ${newsList(3)}
-        <p class="small"><a href="${urlOf('news')}">お知らせをすべて見る ›</a></p>
-        ${mine ? '' : acctHtml()}
+        <section class="uwhero">${UW_SCENE}<div class="uw-in"><div class="uwhero-t">
+          <p class="uwkick">TOWANA ACADEMY · <i>${esc(ab.motto || 'Lux et Nexus')}</i></p>
+          <h1>物語で学ぶ、<br>オンラインの大学。</h1>
+          <p class="uwlead">世界のトップ大学の学びの体験を、だれでも、いちばん効率よく。どの授業も実話から始まる物語です。</p>
+          <div class="uwcta">${mine ? `<a class="uwbtn gold" href="${urlOf('home')}">▶ 私の科目へ</a><span class="uwnow">${esc(termName(mine))}</span>` : `<button class="uwbtn gold" data-apply>出願する</button><a class="uwbtn line" href="${urlOf('academics')}">学部と学科を見る</a>`}</div></div></div></section>
+        <section class="uwquick"><div class="uw-in">${['about', 'academics', 'admissions', 'life'].map(k => `<a href="${urlOf(k)}"><span aria-hidden="true">${USITE[k][0]}</span><b>${USITE[k][1]}</b><small>${USITE[k][2]}</small><i aria-hidden="true">→</i></a>`).join('')}</div></section>
+        <section class="uwsec"><div class="uw-in"><div class="uwsech"><h2>学部</h2><a href="${urlOf('academics')}">すべての学部と学科 →</a></div>
+          <div class="uwgrid5">${kei.map(([kk, kn, fs]) => `<a class="uwfac" href="${urlOf('academics')}#${kk}"><span aria-hidden="true">${KICON[kk] || '📚'}</span><b>${esc(kn)}</b><small>${fs.map(f => esc(FLD[f] ? FLD[f][1] : f)).join('・')}</small></a>`).join('')}</div></div></section>
+        <section class="uwsec alt"><div class="uw-in uwcols">
+          <div class="uwnewsbox"><div class="uwsech"><h2>お知らせ</h2><a href="${urlOf('news')}">一覧 →</a></div>${newsList(4)}</div>
+          <aside class="uwcal"><div class="uwsech"><h2>学年暦</h2><a href="${urlOf('about')}#cal">くわしく →</a></div><ul>${yr.map(q => `<li class="${q.s <= today() && today() <= q.e ? 'now' : ''}"><b>${esc(q.n)}学期</b><span>${esc(dShort(q.s))} 〜 ${esc(dShort(q.e))}</span></li>`).join('')}</ul></aside></div></section>
+        <section class="uwfacts"><div class="uw-in"><p><b>${kei.length}</b><span>学部</span></p><p><b>${c.fields.size}</b><span>学科</span></p><p><b>${c.n}</b><span>開講科目</span></p><p><b>4</b><span>学期 / 年</span></p></div></section>
+        <section class="uwsec"><div class="uw-in uwjoin"><div><h2>いつでも、ここから始められます。</h2><p>出願書・入学テスト・合格通知まで約5分。ログインしなくても出願できます。</p></div>${mine ? `<a class="uwbtn" href="${urlOf('home')}">私の科目へ</a>` : `<button class="uwbtn" data-apply>出願する</button>`}</div></section>
         ${usFoot()}
-      </section>`;
-    if (document.getElementById('toStudy')) document.getElementById('toStudy').onclick = home;
-    if (document.getElementById('toApply')) document.getElementById('toApply').onclick = () => applyScreen();
-    if (!mine) bindAcct();
+      </div>`;
+    app.querySelectorAll('[data-apply]').forEach(b => b.onclick = () => applyScreen());
     save(); window.scrollTo(0, 0);
   }
   const newsList = n => `<ul class="unews">${NEWS.slice(0, n).map(([d, h, b]) => `<li><time datetime="${d}">${esc(d.replace(/-/g, '.'))}</time><b>${esc(h)}</b>${n > 3 ? `<p class="small">${esc(b)}</p>` : ''}</li>`).join('')}</ul>`;
   function uniSite(k) {
+    const anc = decodeURIComponent(location.hash.slice(1));   // #cal などのページ内の場所
     clearInterval(timer); R = null; view = 'chart'; focus(false); paintHead(); setHash(k);
     const ab = (PACKS.en && PACKS.en.about) || {}, mine = enrolled(), c = uniCount(), T = USITE[k];
     let h = '';
@@ -4160,15 +4184,15 @@
         <h2 class="group">校章と色</h2>
         <div class="ucrest">${LOGO}<ul class="ucolors"><li><i style="background:#d9573b"></i>赤 · 太陽</li><li><i style="background:#3f9a5b"></i>緑 · 葉</li><li><i style="background:#3d7fc4"></i>青 · 水</li></ul></div>
         <p class="small">人も自然の一部です。太陽・葉・水が、学ぶ人を育てます。</p>
-        <h2 class="group">学年暦</h2>
+        <h2 class="group" id="cal">学年暦</h2>
         <table class="tr ucal"><tr><th>学期</th><th>期間</th></tr>${yr.map(q => `<tr${q.s <= today() && today() <= q.e ? ' class="now"' : ''}><td>${esc(q.n)}学期</td><td>${esc(dShort(q.s))} 〜 ${esc(dShort(q.e))}</td></tr>`).join('')}</table>
         <p class="small">年4回（クォーター制）。学期のあいだは休みです。申請した日の学期から、次の学期の終わりまでが1つの学期になります。</p>`;
     } else if (k === 'academics') {
-      const fl = KEI.map(([kk, kn, fs]) => [kn, fs.filter(f => c.fields.has(f))]).filter(([, fs]) => fs.length);
+      const fl = KEI.map(([kk, kn, fs]) => [kn, fs.filter(f => c.fields.has(f)), kk]).filter(([, fs]) => fs.length);
       const want = me().want || [], soon = LANGS.filter(l => l[0] !== 'en');
       const dn = f => { const x = FLD[f] ? FLD[f][1] : f; return /科$|基礎/.test(x) ? x : /学$/.test(x) ? x + '科' : x + '学科'; };
       h = `<p class="small">学部は学科のまとまりです。学科は科目の分野。所属を決めなくても、どの学部・学科の科目もとれます。</p>
-        ${fl.map(([kn, fs]) => `<h2 class="group ukei">${esc(kn)}</h2><p class="ufl">${fs.map(f => `<span>${FLD[f] ? FLD[f][0] + ' ' : ''}${esc(dn(f))} <small>${c.la.filter(x => String(x.code).startsWith(f + ' ')).length}</small></span>`).join('')}</p>`).join('')}
+        ${fl.map(([kn, fs, kk]) => `<h2 class="group ukei" id="${kk}">${esc(kn)}</h2><p class="ufl">${fs.map(f => `<span>${FLD[f] ? FLD[f][0] + ' ' : ''}${esc(dn(f))} <small>${c.la.filter(x => String(x.code).startsWith(f + ' ')).length}</small></span>`).join('')}</p>`).join('')}
         <h2 class="group">入学の2つの道</h2>
         <a class="ltile main" href="${urlOf('dept/en')}"><span class="flag" aria-hidden="true">🗽</span><span class="ln"><b>${esc(PACKS.en.dept || '英語学科')}</b><small>アメリカ英語 · ゼロから4年で B2 · 入学テストで学年が決まる</small></span><span class="lgo" aria-hidden="true">›</span></a>
         <a class="ltile main" href="${urlOf('dept/' + UNI)}"><span class="flag" aria-hidden="true">🧭</span><span class="ln"><b>${esc(PACKS[UNI].dept)}</b><small>どの学部の科目もとれる · あとで専攻を決められる</small></span><span class="lgo" aria-hidden="true">›</span></a>
@@ -4205,15 +4229,20 @@
     } else if (k === 'news') {
       h = newsList(NEWS.length);
     }
-    app.innerHTML = `<section class="usite page">${usNav(k)}<h1 class="uh1"><span aria-hidden="true">${T[0]}</span> ${T[1]}</h1>${h}${usFoot()}</section>`;
+    app.innerHTML = `<div class="usite">${usNav(k)}
+      <section class="uwpage-h">${UW_SCENE}<div class="uw-in"><p class="uwcrumb"><a href="${urlOf('univ')}">トップ</a> › ${T[1]}</p><h1>${T[1]}</h1><p>${T[2]}</p></div></section>
+      <div class="uw-in uwbody"><nav class="uwside" aria-label="${T[1]}">${UPG.map(x => `<a href="${urlOf(x)}" class="${x === k ? 'on' : ''}">${USITE[x][1]}</a>`).join('')}</nav><div class="uwcontent">${h}</div></div>
+      ${usFoot()}</div>`;
+    app.querySelectorAll('[data-apply]').forEach(b => b.onclick = () => applyScreen());
     if (document.getElementById('toStudy')) document.getElementById('toStudy').onclick = home;
     if (document.getElementById('toApply')) document.getElementById('toApply').onclick = () => applyScreen();
     app.querySelectorAll('[data-l]').forEach(el => el.onclick = () => sail(el.dataset.l));
     app.querySelectorAll('[data-want]').forEach(el => el.onclick = () => { const w = me().want = me().want || [], id = el.dataset.want; me().want = w.includes(id) ? w.filter(x => x !== id) : w.concat(id); save(); const y = window.scrollY; uniSite(k); const dd = app.querySelector('details.soonl'); if (dd) dd.open = true; window.scrollTo(0, y); });
     if (k === 'life' && !mine) bindAcct();
     app.querySelectorAll('.ucard.off').forEach(a => a.onclick = e => e.preventDefault());
-    const nv = app.querySelector('.usnav'), on = nv && nv.querySelector('.on'); if (on) nv.scrollLeft = Math.max(0, on.offsetLeft - nv.offsetLeft - 40);   // スマホでも、いまのページの名前が見えるように
+    const nv = app.querySelector('.uwnav'), on = nv && nv.querySelector('.on'); if (on) nv.scrollLeft = Math.max(0, on.offsetLeft - nv.offsetLeft - 40);   // スマホでも、いまのページの名前が見えるように
     save(); window.scrollTo(0, 0);
+    const ae = anc && document.getElementById(anc); if (ae) setTimeout(() => ae.scrollIntoView(), 30);
   }
   function sail(id) { id = toUni(id); S.lang = id; save(); tone([392, 523, 659], 0.1); home(); window.scrollTo(0, 0); }
   /* マイページ（Home のメニューから）：名前・学生番号・ログイン・第1〜3学習言語。
@@ -4617,6 +4646,7 @@
   }
   function paintHead() {
     paintWho(); umClose(); paintName();
+    document.body.classList.toggle('uweb', view === 'chart');   // 大学のサイトはウェブの形（アプリの上の帯・タブは出さない）
     const L = uiLang(); document.documentElement.lang = L === 'zh' ? 'zh-CN' : L;
   }
   // 上の校名：ホームへ。課・テストの途中は押しても抜けない（不正防止）
