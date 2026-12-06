@@ -2583,3 +2583,12 @@ details.gmaj { margin: 22px 0 6px; } details.gmaj summary { cursor: pointer; pad
 @media (prefers-color-scheme: dark) {
   :root { --card: #222B3C; --line: #4A5670; --line-strong: #66738F; --tint: #1F2838; --fill: #333E54; }
 }
+
+/* 登録金（2026-12-06）：明細の表。支援金はマイナス、お支払いは太く */
+.fee .feet td:nth-child(2), .fee .feet td:nth-child(3), .fee .feet th:nth-child(2), .fee .feet th:nth-child(3) { text-align: right; white-space: nowrap; }
+.fee .feet tr.fsum th, .fee .feet tr.faid th, .fee .feet tr.fpay th { text-align: left; font-weight: 600; }
+.fee .feet tr.faid td { color: var(--ok); }
+.fee .feet tr.fpay th, .fee .feet tr.fpay td { font-size: 18px; border-top: 2px solid var(--line-strong); }
+.fee .feet { width: 100%; min-width: 0; }
+.fee .feet td:first-child, .fee .feet th:first-child { white-space: normal; }
+.fee .feet .fdesc { display: block; }
