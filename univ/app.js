@@ -1284,6 +1284,17 @@
   const maxCr = p => deanOf(p) ? HONOR_CR : MAX_CR;
   const crHours = c => t('週 約{0}時間', c);   // 1単位＝毎週1時間の目安
   const areaDone = (p, a) => sjInfo(p).some(x => x.sj.area === a && hasCr(p, x.sj));
+  /* 7つの学び（2026-12-06 ひびき「それでしよう」：中世の自由七科の現代版。教養必修＝7分野から1科目ずつ、のこりは教養選択）。
+     科目の欄 ga（教養学科の LAS 科目はファイルに書く。前からある科目は GA_DEF）。その分野の科目なら、専攻の科目でも分野を満たす（アメリカの分野必修と同じ）。
+     科目がまだない分野は、科目ができるまで条件に入れない。教養学科の学生には、7分野は教養必修ではなく専攻必修（ひびき「教養学科では…専攻必須」：majorsOf の LAS の met に入れる） */
+  const SEVEN = [['lang', '言葉'], ['logic', '論理'], ['num', '数'], ['nat', '自然'], ['soc', '人間と社会'], ['cul', '文化と歴史'], ['eth', '倫理']];
+  const GA_DEF = { la105: 'lang', lin110: 'lang', la101: 'logic', la110: 'logic', sta110: 'num', dat210: 'num', sci101: 'nat', bio110: 'nat', phy210: 'nat', env201: 'nat', hum100: 'soc', psy101: 'soc', eco101: 'soc', soc110: 'soc', hum230: 'soc', his101: 'cul', lit110: 'cul', ant110: 'cul', art201: 'cul', mus210: 'cul', rel210: 'cul', phi101: 'eth', phi115: 'eth', eth201: 'eth' };
+  const gaOf = sj => (sj && (sj.ga || GA_DEF[sj.id])) || '';
+  const gaNm = a => (SEVEN.find(x => x[0] === a) || ['', ''])[1];
+  const sevenOf = p => p && p.id === UNI ? SEVEN.map(x => x[0]).filter(a => sjInfo(p).some(x => gaOf(x.sj) === a && !notReady(x.sj))) : [];
+  const sevenDone = (p, a) => sjInfo(p).some(x => gaOf(x.sj) === a && hasCr(p, x.sj));
+  const sevenLas = p => { const pl = regOf(p).mplan || {}; return pl.major === 'LAS' || pl.major2 === 'LAS'; };
+  const sevenGot = p => sevenOf(p).filter(a => sevenDone(p, a)).length;
   /* 卒業要件の学期数（2026-12-03 ひびき「新入生基準8学期の登録」「編入生はそれなりに」）：入った学期から d.after までの学期数。
      学士は 1年入学 8・2年 6・3年 4、準学士は 1年 4・2年 2。科目を登録して終えた学期だけ数える */
   const entryTerm = r => r.yr ? (r.yr - 1) * 2 + 1 : Math.max(1, Math.min(...Object.keys(r.terms || {}).map(Number).filter(k => k > 0).concat([r.term || 1])));
@@ -1291,7 +1302,7 @@
   const termsDone = r => Object.keys(r.closed || {}).filter(k => +k >= entryTerm(r) && (r.terms[k] || []).length).length;
   const termsOk = (p, d) => { const r = regOf(p); return termsDone(r) >= termsNeed(r, d); };
   const degreeMet = (d, e, p = pack()) => e.req >= d.req && e.maj >= d.maj && e.gen >= d.gen && e.min >= (d.min || 0) && e.total >= d.total && ownCr(e) >= resNeed(d)
-    && coreOf(p, d).every(x => hasCr(p, x.sj)) && areasOf(p, d).every(a => areaDone(p, a));
+    && coreOf(p, d).every(x => hasCr(p, x.sj)) && areasOf(p, d).every(a => areaDone(p, a)) && (d.total < 120 || sevenLas(p) || sevenGot(p) >= sevenOf(p).length);
   function skillOfSj(sj) { const k = new Set((sj.units || []).map(u => u.kind)); return k.has('story') ? 'listen' : k.has('read') ? 'read' : k.has('spell') || k.has('grammar') ? 'sent' : 'vocab'; }
   const weakOf = sk => Object.keys(sk || {}).filter(k => sk[k][1] && sk[k][0] / sk[k][1] < 0.8);
   // 科目選択のおすすめ6科目：必須が先（今の学期 → 前の学期の残り → 次の学期）、のこりを選択科目で。F は取り直しを先に。テストで弱い分野の科目を少し上に
@@ -1558,8 +1569,8 @@
         o.cr += c; if (n >= 300) o.up += c; if (own) o.own += c; o.fac[k] = (o.fac[k] || 0) + c;
         const q = m[f]; if (q) { q.cr -= c; if (n >= 300) q.up -= c; if (own) q.own -= c; } });   // 教養学科に数えた科目は、ほかの学科には数えない
       const spr = fc => Object.keys(fc).filter(k => k !== 'gen' && fc[k] >= LAS_FAC).length;
-      o.spread = spr(o.fac); o.spreadA = spr(o.facA); m.LAS = o; }
-    return Object.values(m).map(o => { const [MC, MU] = majReqOf(o.f), sp = o.f !== 'LAS' || o.spread >= LAS_SPREAD, spA = o.f !== 'LAS' || o.spreadA >= LAS_SPREAD; return Object.assign(o, { need: MC, needUp: MU, ownNeed: ownNeed(MC), met: o.cr >= MC && o.up >= MU && o.own >= ownNeed(MC) && sp, open: o.avail >= MC && o.upAvail >= MU && spA }); })
+      o.spread = spr(o.fac); o.spreadA = spr(o.facA); o.seven = sevenGot(p); o.sevenN = sevenOf(p).length; m.LAS = o; }   // 7つの学びは教養学科の専攻必修
+    return Object.values(m).map(o => { const [MC, MU] = majReqOf(o.f), sp = o.f !== 'LAS' || o.spread >= LAS_SPREAD && o.seven >= o.sevenN, spA = o.f !== 'LAS' || o.spreadA >= LAS_SPREAD; return Object.assign(o, { need: MC, needUp: MU, ownNeed: ownNeed(MC), met: o.cr >= MC && o.up >= MU && o.own >= ownNeed(MC) && sp, open: o.avail >= MC && o.upAvail >= MU && spA }); })
       .sort((a, b) => (b.met - a.met) || (b.cr - a.cr) || (b.open - a.open) || (b.avail - a.avail));
   }
   const fldName = f => FLD[f] ? FLD[f][1] : f;
@@ -1615,6 +1626,11 @@
         <tr><th>主専攻<span class="small">専攻ごと（下の表）</span></th><td><b>${FAC_REQ.hum[0]}〜${FAC_REQ.eng[0]}</b></td></tr>
         <tr><th>副専攻<span class="small">届け出たときだけ。1つにつき</span></th><td><b>${MINOR_CR}</b></td></tr></table>
       <p class="small">教養・専攻・副専攻に入らない科目の単位も、総単位に数えます。</p>
+      <h2 class="group">7つの学び（教養必修）</h2>
+      <p>教養 ${ba.gen} 単位のうち、<b>7つの分野から1科目ずつ（${SEVEN.length * 3} 単位）</b>が教養必修です。のこりの ${ba.gen - SEVEN.length * 3} 単位は、好きな教養科目をえらぶ教養選択です。中世の大学の「自由七科」を、いまの学びに合わせたものです。</p>
+      <table class="tr ureq"><tbody>${SEVEN.map(([k, l]) => { const xs = P ? sjInfo(P).filter(x => gaOf(x.sj) === k && !notReady(x.sj)) : []; return `<tr><th>${l}</th><td>${xs.length ? xs.map(x => esc(x.code) + ' ' + esc(x.sj.title)).join('、') : '<span class="small">科目を準備中（できるまでは条件に入れません）</span>'}</td></tr>`; }).join('')}</tbody></table>
+      <ul class="strl small"><li>その分野の科目なら、専攻の科目でも分野を満たします（単位は1回だけ数えます）。</li>
+        <li><b>教養学科</b>の学生にとって、7つの学びは教養必修ではなく<b>専攻必修</b>です（教養学科の専攻の中でそろえます）。</li></ul>
       <h2 class="group">専攻ごとの必要単位</h2>
       ${majTableHtml()}
       <h2 class="group">専攻の組み合わせ</h2>
@@ -1805,7 +1821,7 @@
     if (next) document.getElementById('again').onclick = regScreen;
     window.scrollTo(0, 0);
   }
-  const catTag = sj => sj.cat ? `<span class="tag c-${sj.cat}">${t(CATS[sj.cat])}</span>` : '';
+  const catTag = sj => (sj.cat ? `<span class="tag c-${sj.cat}">${t(CATS[sj.cat])}</span>` : '') + (gaOf(sj) && pack() && pack().id === UNI ? `<span class="tag c-ga" title="${t('7つの学び')}">${t(gaNm(gaOf(sj)))}</span>` : '');
   /* 休けい（2026-12-04 ひびき「間を空ける機能をつけたらどうだろう。設定はユーザーができる」）：
      オンにした人だけ（ふつうはオフ。ひびき「デフォルトとしてオフ」）。決めた時間学んだら、授業の終わりに休けいが始まる。
      2026-12-05 ひびき「連続して勉強し続けるのは良くない。休憩時間は勉強できないようにしたい。ただこれはオフできる」：
@@ -2306,7 +2322,7 @@
     app.innerHTML = `
       <section class="home syllabus">
         <div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">${t('シラバス')}</b></div>
-        <p class="small"><span class="code">${esc(x.code)}</span> · ${t('{0} 単位', sj.credits)}（${crHours(sj.credits)}）· ${t(CATS[sj.cat])} · ${t('{0}年の科目', yearOf(x.l))}${langDept(pack()) || sj.xl ? ' · ' + t('英語のレベル') + ' ' + esc(x.lv) : ''}${sj.tlv ? ' · ' + t('目標 {0}', esc(sj.tlv)) : ''}</p>
+        <p class="small"><span class="code">${esc(x.code)}</span> · ${t('{0} 単位', sj.credits)}（${crHours(sj.credits)}）· ${t(CATS[sj.cat])}${gaOf(sj) ? ' · ' + t('7つの学び：{0}', t(gaNm(gaOf(sj)))) : ''} · ${t('{0}年の科目', yearOf(x.l))}${langDept(pack()) || sj.xl ? ' · ' + t('英語のレベル') + ' ' + esc(x.lv) : ''}${sj.tlv ? ' · ' + t('目標 {0}', esc(sj.tlv)) : ''}</p>
         <h1 class="syt">${esc(nm(sj))}</h1>
         <p class="small edl">${esc(edName(edFor(sj, today().slice(0, 7))))}${took && took !== edFor(sj, today().slice(0, 7)) ? ' · ' + t('あなたが受け始めた版：{0}', esc(edName(took))) : ''}</p>
         ${nm(sj, 'desc') ? `<p class="sydesc">${esc(nm(sj, 'desc'))}</p>` : ''}
@@ -3029,7 +3045,7 @@
     const got = r.deg && r.deg[d.id];
     const row = (label, have, need) => `<tr class="${have >= need ? 'got' : ''}"><th>${label}</th><td>${Math.min(have, need)} / ${need}</td><td><span class="meter"><i style="width:${Math.min(100, Math.round(have / need * 100))}%"></i></span></td></tr>`;
     return `<div class="degree ${got ? 'got' : ''}"><p><b>${got ? '🎓 ' : ''}${esc(nm(d))}</b> <small>${got ? t('{0} 取得', got) : t('{0} 単位', d.total)}</small></p>
-      <table class="tr">${coreOf(p, d).length ? row(t('コア科目'), coreOf(p, d).filter(x => hasCr(p, x.sj)).length, coreOf(p, d).length) : ''}${areasOf(p, d).length ? row(t('教養の分野'), areasOf(p, d).filter(a => areaDone(p, a)).length, areasOf(p, d).length) : ''}${row(t('専攻必須'), e.req, d.req)}${row(t('専攻選択'), e.maj, d.maj)}${row(t('教養'), e.gen, d.gen)}${d.min ? row(t('副専攻'), e.min, d.min) : ''}${row(t('合計'), e.total, d.total)}${termsNeed(r, d) ? row(t('登録して終えた学期'), termsDone(r), termsNeed(r, d)) : ''}</table></div>`;
+      <table class="tr">${coreOf(p, d).length ? row(t('コア科目'), coreOf(p, d).filter(x => hasCr(p, x.sj)).length, coreOf(p, d).length) : ''}${areasOf(p, d).length ? row(t('教養の分野'), areasOf(p, d).filter(a => areaDone(p, a)).length, areasOf(p, d).length) : ''}${row(t('専攻必須'), e.req, d.req)}${row(t('専攻選択'), e.maj, d.maj)}${row(t('教養'), e.gen, d.gen)}${p.id === UNI && d.total >= 120 && sevenOf(p).length ? row(t('7つの学び'), sevenGot(p), sevenOf(p).length) : ''}${d.min ? row(t('副専攻'), e.min, d.min) : ''}${row(t('合計'), e.total, d.total)}${termsNeed(r, d) ? row(t('登録して終えた学期'), termsDone(r), termsNeed(r, d)) : ''}</table></div>`;
   }
   // わたしの学び方（成績表の中）：答えの記録だけから。データが少ない間は「まだ」と出す
   const TYPES = { steps: '手順のならべかえ', pic: '絵 → 語', hearpic: '聞いて絵', listen: '聞きとり', def: '説明 → 語', wdef: '語 → 説明', order: 'ならべかえ', fill: '穴うめ', spell: 'つづり', tiles: 'つづりを組み立てる', find: 'まちがい探し', gpick: '正しい文', gfill: '文法の穴うめ', gfix: 'まちがいを直す', mhear: '聞き分け', mpic: '音とつづり', read: '読む', speak: '話す', grev: '語の部品', gmean: '語の部品', guess: '分けて当てる' };
@@ -3589,7 +3605,7 @@
       /* 卒業タブは総単位と3つの区分だけ（ひびき「卒業で総単位と区分単位だけあればいい」「卒業には専攻と教養、あれば副専攻のみをだいじにみればいい」）：
          専攻＝専攻必須＋専攻選択、教養、副専攻（学籍でえらんだ時か、学位に副専攻がある時だけ）。どの区分にも入らない単位は総単位にだけ数える（2026-12-06 ひびき「自由選択は消して」）。卒業の判定（degreeMet）は変えない */
       const pl = p.id === UNI && d.total >= 120 ? planOf(p) : {}, pm = pl.major && (majorsOf(p).find(o => o.f === pl.major) || { f: pl.major, cr: 0, met: false }), pm2 = pl.major2 && (majorsOf(p).find(o => o.f === pl.major2) || { f: pl.major2, cr: 0, met: false }), pns = pl.major ? minorsOf(p) : (pl.minor ? minorsOf(p) : []);
-      const rows = [[p.id === UNI ? t('専攻科目') + `<span class="small">${t('学位課程の必修・選択')}</span>` : t('専攻'), e.req + e.maj, d.req + d.maj]].concat(pm ? [[t('主専攻') + `<span class="small">${esc(t(fldName(pm.f)))} · ${t('300番台以上 {0} / {1}', pm.up || 0, majReqOf(pm.f)[1])}${pm.f === 'LAS' ? ' · ' + t('{0}つ以上の学部 {1} / {0}', LAS_SPREAD, pm.spread || 0) : ''} · ${t('とわな大学で {0} / {1} 以上', pm.own || 0, ownNeed(majReqOf(pm.f)[0]))}</span>`, pm.cr, majReqOf(pm.f)[0], pm.met]] : [], pm2 ? [[t('第二専攻') + `<span class="small">${esc(t(fldName(pm2.f)))} · ${t('300番台以上 {0} / {1}', pm2.up || 0, majReqOf(pm2.f)[1])}${pm2.f === 'LAS' ? ' · ' + t('{0}つ以上の学部 {1} / {0}', LAS_SPREAD, pm2.spread || 0) : ''} · ${t('とわな大学で {0} / {1} 以上', pm2.own || 0, ownNeed(majReqOf(pm2.f)[0]))}</span>`, pm2.cr, majReqOf(pm2.f)[0], pm2.met]] : [], [[t('教養'), e.gen, d.gen]])
+      const rows = [[p.id === UNI ? t('専攻科目') + `<span class="small">${t('学位課程の必修・選択')}</span>` : t('専攻'), e.req + e.maj, d.req + d.maj]].concat(pm ? [[t('主専攻') + `<span class="small">${esc(t(fldName(pm.f)))} · ${t('300番台以上 {0} / {1}', pm.up || 0, majReqOf(pm.f)[1])}${pm.f === 'LAS' ? ' · ' + t('{0}つ以上の学部 {1} / {0}', LAS_SPREAD, pm.spread || 0) : ''} · ${t('とわな大学で {0} / {1} 以上', pm.own || 0, ownNeed(majReqOf(pm.f)[0]))}</span>`, pm.cr, majReqOf(pm.f)[0], pm.met]] : [], pm2 ? [[t('第二専攻') + `<span class="small">${esc(t(fldName(pm2.f)))} · ${t('300番台以上 {0} / {1}', pm2.up || 0, majReqOf(pm2.f)[1])}${pm2.f === 'LAS' ? ' · ' + t('{0}つ以上の学部 {1} / {0}', LAS_SPREAD, pm2.spread || 0) : ''} · ${t('とわな大学で {0} / {1} 以上', pm2.own || 0, ownNeed(majReqOf(pm2.f)[0]))}</span>`, pm2.cr, majReqOf(pm2.f)[0], pm2.met]] : [], [[t('教養'), e.gen, d.gen]], p.id === UNI && d.total >= 120 && sevenOf(p).length ? [[t(sevenLas(p) ? '7つの学び（教養学科の専攻必修）' : '教養必修（7つの学び）') + `<span class="small">${sevenOf(p).map(a => (sevenDone(p, a) ? '✓' : '・') + t(gaNm(a))).join(' ')}</span>`, sevenGot(p) * 3, sevenOf(p).length * 3]] : [])
         .concat(pns.length ? pns.map((pn, i) => [t(pns.length > 1 ? '副専攻{0}' : '副専攻', i + 1) + `<span class="small">${esc(t(fldName(pn.f)))} · ${t('とわな大学で {0} / {1} 以上', pn.own || 0, ownNeed(MINOR_CR))}</span>`, pn.cr, MINOR_CR, pn.met]) : d.min ? [[t('副専攻'), e.min, d.min]] : []);
       const row = ([l, h, n, ok]) => { ok = ok === undefined ? h >= n : ok; return `<tr class="${ok ? 'got' : ''}"><th>${l}</th><td><b>${h}</b> / ${n}</td><td>${ok ? '✓' : t('あと {0}', Math.max(0, n - h)) + `<span class="small">${t('{0}科目', Math.ceil(Math.max(0, n - h) / 3))}</span>`}</td></tr>`; };   // 科目は3単位が基本（ひびき「科目は３単位を基本とするので、それにあわせる」）：要件の数はすべて3の倍数、残りは何科目分かも出す
       return `<section class="gradd ${got ? 'got' : ''}">

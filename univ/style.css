@@ -528,6 +528,7 @@ details.level.rec { border-color: var(--lamp); }
 .tag.c-req { color: #fff; background: var(--rgb-b); }
 .tag.c-maj { color: var(--rgb-b); background: transparent; box-shadow: inset 0 0 0 1px var(--rgb-b); }
 .tag.c-gen, .tag.cefr { color: var(--muted); background: var(--sea-soft); }
+.tag.c-ga { color: var(--muted); background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
 .tag.hon { color: var(--ink); background: transparent; box-shadow: inset 0 0 0 1px var(--ink); }
 .tag.f { color: var(--ng); background: var(--ng-soft); }
 .cr.st-C, .cr.st-T { color: var(--ok); background: var(--ok-soft); }
