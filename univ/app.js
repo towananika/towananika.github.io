@@ -1634,6 +1634,13 @@
       const xl = list.filter(x => x.sj.xl && !rec.includes(x.sj.id) && (filter === 'all' || filter === 'gen'));
       const mine = list.filter(x => sel.has(x.sj.id));
       const warn = cr && cr < FT_CR ? t('12単位より少ないと、卒業が2年より先になります。') : '';
+      /* 選択した科目を上に・確定ボタン（2026-12-06 ひびき「科目選択の上に選択した科目があればいいだろうか」「そうする。また、確定ボタンも必要」）：
+         選ぶだけでは登録されない（かごと同じ）。「確定する」で今学期の科目になる。確定のあとも、いつでも外して「変更を確定」できる（外しても点は消えない） */
+      const keyOf = ([id, v]) => id + '|' + v, saved = new Set((r.terms[r.term] || []).map(id => id + '|cr').concat(((r.audit || {})[r.term] || []).map(id => id + '|au')));
+      const registered = !!r.terms[r.term], changed = !registered || saved.size !== sel.size || [...sel].some(e => !saved.has(keyOf(e)));
+      const selHtml = `<div class="regsel" id="regsel"><p class="rsh"><b>${t('選択した科目')}</b><span>${t('{0} / {1} 単位', cr, MAX_CR)}</span>${registered ? (changed ? `<span class="tag warn">${t('未確定の変更')}</span>` : `<span class="tag ok">${t('確定済み')}</span>`) : `<span class="tag warn">${t('未確定')}</span>`}</p>
+        ${mine.length ? `<ul>${mine.map(x => `<li><span class="code">${esc(x.code)}</span><b>${esc(nm(x.sj))}</b>${sel.get(x.sj.id) === 'au' ? `<span class="tag">${t('単位外')}</span>` : ''}<span class="cr">${t('{0} 単位', x.sj.credits)}</span><button class="rx" data-id="${esc(x.sj.id)}" aria-label="${esc(t('外す') + ' ' + nm(x.sj))}">✕</button></li>`).join('')}</ul>` : `<p class="small">${t('下の一覧から科目を選んでください。')}</p>`}
+        <p class="small">${t('選んだだけでは登録されません。「確定する」を押すと今学期の科目になります。確定のあとも、科目はいつでも外せます（それまでの点は消えません）。')}</p></div>`;
       /* 科目選択＝新しい興味を探して、選んで、試してみるページ（2026-12-05 ひびき「科目選択ページでは、新しい興味あるものを探して選んで勉強してみる。
          この経験は、一つの講座をやり通すより、自分の好きなものを探すためにでもある」）。
          上に「今学期にとる科目」（押せば外れる）と申請ボタン。下は探すための棚：おすすめ・まだ試していない分野・分野ごと・ほかの学科。
@@ -1653,7 +1660,8 @@
         <div class="where"><button class="back" id="regBack">← <span class="ql">${t('マイ学習')}</span></button><b class="tt">${t('科目選択')}</b></div>
         ${list.length ? `
         <div class="regbar" role="region" aria-label="${esc(t('今学期にとる科目'))}"><span class="rbi"><b>${t('{0} 科目', mine.length)}</b><span>${t('{0} / {1} 単位', cr, MAX_CR)}${au ? ' · ' + t('単位外 {0}', au) : ''}</span>${warn ? `<small class="warn">${warn}</small>` : ''}</span>
-          <button class="go" id="doReg" ${cr ? '' : 'disabled'}>${t('この科目で始める')}</button></div>
+          <button class="go" id="doReg" ${cr && changed ? '' : 'disabled'}>${registered ? (changed ? t('変更を確定') : t('確定済み')) : t('確定する')}</button></div>
+        ${selHtml}
         <div class="csearch"><input type="search" id="csq" placeholder="🔍 ${esc(t('科目をさがす'))}" aria-label="${esc(t('科目をさがす'))}" value="${esc(regScreen.q || '')}" autocomplete="off"></div>
         <div class="dtabs" role="tablist" aria-label="${esc(t('学部'))}">${['all'].concat(KEI.map(k => k[0]).filter(k => groups.some(([g]) => keiOf(g) === k))).map(k => `<button role="tab" class="${(regScreen.kei || 'all') === k ? 'on' : ''}" aria-selected="${(regScreen.kei || 'all') === k}" data-kei="${k}">${k === 'all' ? t('全体') : esc(t({ hum: '人文', soc: '社会科学', nat: '理学', eng: '工学', gen: '教養' }[k] || KEI.find(x => x[0] === k)[1]))}</button>`).join('')}</div>
         <p class="small cnone" id="cnone" hidden>${t('見つかりません')}</p>
@@ -1692,13 +1700,14 @@
       const pt = document.getElementById('ptime'); if (pt) pt.onchange = () => { plan.time = pt.value; };
       app.querySelectorAll('.fchip[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; const y = window.scrollY; paint(); window.scrollTo(0, y); });
       app.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => { const g = document.getElementById('g-' + b.dataset.jump); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-      app.querySelectorAll('.regc, .dtk').forEach(b => b.onclick = () => {
+      app.querySelectorAll('.regc, .dtk, .regsel .rx').forEach(b => b.onclick = () => {
         const id = b.dataset.id; if (locked.has(id)) return;
         const c = infoOf(p, id).sj.credits;
         if (sel.has(id)) sel.delete(id); else sel.set(id, cr + c <= MAX_CR ? 'cr' : 'au');
         const y = window.scrollY; paint(); window.scrollTo(0, y);
       });
-      if (document.getElementById('regBack')) document.getElementById('regBack').onclick = home;
+      const bk = document.getElementById('regBack');   // 確定していない変更があれば、1回だけ確かめる
+      if (bk) bk.onclick = () => { if (!changed || !mine.length || bk.classList.contains('sure')) return home(); bk.classList.add('sure'); bk.innerHTML = '← <span class="ql">' + t('確定せずにもどる？') + '</span>'; };
       const go = document.getElementById('doReg');
       if (go) go.onclick = () => {
         r.terms[r.term] = [...sel].filter(([, v]) => v === 'cr').map(([id]) => id);
