@@ -5191,8 +5191,11 @@
          学部は同じ学士（学部の中身・卒業要件は変わらない）。開いていない学部は同じまとまりの中でうすく出す */
       const GRP = [['Arts & Sciences', '学問の学び', ['gen', 'hum', 'soc', 'nat'], '知ること・考えることそのものを学ぶ学部です。大学院まで進むと、その上は <b>PhD</b>（Doctor of Philosophy）です。PhD の Philosophy は「哲学」ではなく、昔の大学で神学・法学・医学以外の学問をまとめて呼んだ名前の名残です。'],
         ['Professional Schools', '職業の学び', ['eng', 'hea', 'bus', 'law', 'edu', 'art'], '学んだことを仕事に使う学部です。大学院では、医学の MD・法学の JD・教育の EdD・経営の MBA と DBA・芸術の MFA のように、職業ごとの学位があります（工学は PhD も多い）。とわなでは、Arts & Sciences と同じ<b>学士</b>で、入門〜中級までです（資格や免許への道はありません）。']];
+      /* 職業の学部は、その先の職業の学位を名前の横に（2026-12-07 ひびき「職業の博士はいろいろあるから、まずそれらの学位名から見て」）。とわなは学士まで */
+      const PRO_NEXT = { eng: 'MEng・PhD', hea: 'MPH・MD', bus: 'MBA・DBA', law: 'JD・LLM', edu: 'MEd・EdD', art: 'MFA・DMA' };
+      const liP = x => PRO_NEXT[x[0]] ? li(x).replace('</span></a></li>', `<br><small>この先の学位：${PRO_NEXT[x[0]]}</small></span></a></li>`) : li(x);
       const grp = ([nmj, nme, ids, d]) => { const xs = ids.map(id => AC.find(x => x[0] === id)).filter(Boolean), on = xs.filter(x => facOpen(x[0])), off = xs.filter(x => !facOpen(x[0]));
-        return `<h2 class="group">${nmj} <span class="small">（${nme}）</span></h2><p>${d}</p>${on.length ? `<ul class="uwidx">${on.map(li).join('')}</ul>` : ''}${off.length ? `<ul class="uwidx off">${off.map(li).join('')}</ul>` : ''}`; };
+        return `<h2 class="group">${nmj} <span class="small">（${nme}）</span></h2><p>${d}</p>${on.length ? `<ul class="uwidx">${on.map(liP).join('')}</ul>` : ''}${off.length ? `<ul class="uwidx off">${off.map(liP).join('')}</ul>` : ''}`; };
       h = sub ? fac(sub) : `<p>とわな大学には${AC.length < 10 ? AC.length + 'つ' : AC.length}の学部があり、学部の中に学科があります。学部は、学ぶことそのものが目的の <b>Arts & Sciences（学問の学び）</b>と、仕事に使う <b>Professional Schools（職業の学び）</b>に分けて並べています（ハーバードなどアメリカの大学と同じ並べ方で、学部の上にもう1つ段があるわけではありません）。入学したら、だれでも<b>自由専攻</b>で、どの学部の科目もとれます。</p>
         ${GRP.map(grp).join('')}
         ${later.length ? `<p class="small">うすい学部は、学科と科目を準備中です。科目ができると濃くなります。</p>` : ''}` + `<p><a class="go ghost" href="catalog/">科目カタログ（すべての科目） →</a></p>`;
