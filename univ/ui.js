@@ -618,3 +618,5 @@ Object.assign(window.LANG_UI.en, {
   '経済学': 'Economics', '心理学': 'Psychology', '人間学': 'Human studies', '自然科学': 'Natural science', '歴史': 'History', '教養の基礎': 'Liberal arts basics', '言語学': 'Linguistics',
   '統計': 'Statistics', '文学': 'Literature', '哲学': 'Philosophy', '生物学': 'Biology', '社会学': 'Sociology', '人類学': 'Anthropology', '韓国学': 'Korean studies', '日本学': 'Japanese studies', '中国語圏': 'Chinese-speaking world', '教養': 'General education', '英語': 'English'
 });
+// 1科目1行（2026-12-06）
+Object.assign(window.LANG_UI.en, { '{0} 科目': '{0} courses', '期末': 'Final', 'まだ試していない': 'Not tried yet', '試すだけで大丈夫。いつでも外せて、点は消えません。': 'Just try. Remove any time; your scores stay.' });
