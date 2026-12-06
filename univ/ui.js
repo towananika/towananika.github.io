@@ -634,3 +634,4 @@ Object.assign(window.LANG_UI.en, { '科目をさがす': 'Search courses', '見�
 Object.assign(window.LANG_UI.en, { '科目選択': 'Courses', '科目選択へ': 'Go to courses', '次の学期の科目選択へ': 'Pick next term’s courses', '科目選択を見直す': 'Change courses', 'この科目で始める': 'Start these courses' });
 Object.assign(window.LANG_UI.en, { '全体': 'All', '学科': 'Department' });
 Object.assign(window.LANG_UI.en, { '学科選択': 'Departments', '系列': 'Division', '人文系列': 'Humanities', '社会系列': 'Social sciences', '自然系列': 'Natural sciences', '工学系列': 'Engineering', '単位は {0} まで。いまは {1} 単位なので、ほかの科目を単位外にしてから。': 'Up to {0} credits. You have {1} now, so set another course to non-credit first.' });
+Object.assign(window.LANG_UI.en, { '私の科目': 'My courses' });   // 学習 → 私の科目（2026-12-06 ひびき）
