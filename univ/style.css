@@ -2206,6 +2206,23 @@ body.uweb .apbody .admit.letter { margin-top: 8px; }
 @media (prefers-color-scheme: dark) { .grad .gcore li { background: #1C2433; } }
 .gr2 .trsum { margin-top: 14px; }
 
+/* 学籍（#status、2026-12-06）：いまの学籍を大きく1つ＋事実の表＋履歴（日付・できごと）＋決まり */
+.status .stnow { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 12px; background: var(--tint, #F0EEE8); margin: 4px 0 12px; }
+.status .stnow b { font-size: 28px; color: var(--sea, #215187); }
+.status .stnow.st-rest b { color: #8a5a00; }
+.status .stnow.st-out b, .status .stnow.st-dis b { color: var(--muted); }
+.status .stfacts { grid-template-columns: repeat(2, 1fr); }
+.status .stfacts dd { font-size: 16px; line-height: 1.4; padding: 2px 4px 0; }
+.status .sthist { list-style: none; padding: 0; margin: 6px 0 18px; }
+.status .sthist li { display: grid; grid-template-columns: 8.5em 5em 1fr; gap: 8px; align-items: baseline; padding: 8px 4px; }
+.status .sthist li + li { box-shadow: inset 0 1px 0 var(--line); }
+.status .sthist .sd { color: var(--muted); font-variant-numeric: tabular-nums; }
+.status .strule summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
+.status .strl { padding-left: 1.2em; }
+.status .strl li { margin: 6px 0; }
+@media (max-width: 420px) { .status .sthist li { grid-template-columns: 8.5em 1fr; } .status .sthist li .small { grid-column: 2; } }
+@media (prefers-color-scheme: dark) { .status .stnow { background: #1C2433; } .status .stnow.st-rest b { color: #e0b25a; } .status .stnow b { color: var(--sky, #8EB4FF); } }
+
 /* マイページ＝学生ポータル型（2026-12-06 案A）：学生証＋4つのまとまり。1行押すとその項目の画面へ */
 .mypage .myid { margin-bottom: 8px; }
 .mypage .myid .small { margin-top: 2px; }
