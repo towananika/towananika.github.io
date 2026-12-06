@@ -2375,3 +2375,7 @@ table.tr.ureq { font-size: 16px; table-layout: auto; }
 .sim .simtab td.on { background: #E8EDF5; }
 .sim .simtab tr.own th, .sim .simtab tr.own td { border-top: 2px solid var(--sky, #8EB4FF); }
 @media (prefers-color-scheme: dark) { .sim .simtab td.on { background: #1E2A3D; } }
+.plan .chipsrow .fchip, .sim .chipsrow .fchip { white-space: normal; text-align: left; max-width: 100%; }
+.sim .pattab td, .sim .pattab .gch td { white-space: normal; font-size: 13px; line-height: 1.35; min-width: 52px; }
+.sim .simtab tr.gch.own th { font-weight: 600; color: var(--sea, #215187); text-align: left; padding-top: 10px; }
+.plan .fld[hidden], .trimp [hidden], .apply .fld[hidden] { display: none !important; }
