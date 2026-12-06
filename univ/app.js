@@ -1523,7 +1523,8 @@
   const KEI = [['hum', '人文学部', ['HUM', 'PHI', 'HIS', 'LIT', 'LIN', 'KOR', 'JPN', 'CHN', 'ENG', 'ANG', 'REL']], ['soc', '社会科学部', ['ECO', 'PSY', 'SOC', 'ANT']], ['nat', '理学部', ['SCI', 'BIO', 'STA']], ['eng', '工学部', ['AI']], ['hea', '医療保健学部', ['HSC']], ['bus', '経営学部', ['BUS']], ['law', '法学部', ['LAW']], ['edu', '教育学部', ['EDU']], ['art', '芸術学部', ['MDA', 'ART']], ['gen', '教養学部', ['LAS', 'LA', 'GEN', 'xl', 'etc']]];
   /* 学位名は学部ごと（2026-12-06 ひびき「ICU の方法に従う」「学部別にするんじゃない？」）：学位名は主専攻の学部で決まり、専攻名は証書に別の行で書く（ICU の 学士（教養）＋メジャー と同じ形）。
      専攻がそろっていない（自由専攻）卒業は 学士（教養）。二重専攻でも学位は1つで、主専攻の学部の名前。準学士は今までどおり */
-  const FAC_DEG = { hum: ['学士（人文学）', 'Bachelor of Arts'], soc: ['学士（社会科学）', 'Bachelor of Arts'], nat: ['学士（理学）', 'Bachelor of Science'], eng: ['学士（工学）', 'Bachelor of Engineering'], hea: ['学士（保健学）', 'Bachelor of Science'], bus: ['学士（経営学）', 'Bachelor of Business Administration'], law: ['学士（法学）', 'Bachelor of Arts'], edu: ['学士（教育学）', 'Bachelor of Arts'], art: ['学士（芸術学）', 'Bachelor of Arts'], gen: ['学士（教養）', 'Bachelor of Arts in Liberal Arts'] };
+  const FAC_DEG = { hum: ['学士（人文学）', 'Bachelor of Arts'], soc: ['学士（社会科学）', 'Bachelor of Arts'], nat: ['学士（理学）', 'Bachelor of Science'], eng: ['学士（工学）', 'Bachelor of Engineering'], hea: ['学士（保健学）', 'Bachelor of Science'], bus: ['学士（経営学）', 'Bachelor of Business Administration'], law: ['学士（法学）', 'Bachelor of Arts'], edu: ['学士（教育学）', 'Bachelor of Arts'], art: ['学士（芸術学）', 'Bachelor of Arts'], gen: ['学士（教養）', 'Bachelor of Arts'] };
+  /* 英語の学位名は一般的な形（2026-12-06 ひびき「じゃあ一般的なそれを使おう」）：教養学部も Bachelor of Arts。分野は証書の別の行に「Major: 〇〇」（全学部で同じ書き方） */
   const facOf = f => (KEI.find(k => k[2].includes(f)) || ['gen'])[0];
   const DEPT_DEG = {};   // 学科ごとに学位名を変えたいときだけ（専門職学部は 2026-12-07 に経営・法・教育の3学部に分けたので、いまは空）
   const dipMajors = p => { if (p.id !== UNI) return { m1: p.id === 'en' ? 'ENG' : '', m2: '' }; const pl = planOf(p), met = majorsOf(p).filter(o => o.met).map(o => o.f), m1 = pl.major && met.includes(pl.major) ? pl.major : (met[0] || ''); return { m1, m2: pl.major2 && met.includes(pl.major2) && pl.major2 !== m1 ? pl.major2 : '' }; };
@@ -3637,7 +3638,7 @@
       + `<div class="pdd"><p>上記の者は、本学所定の課程を修め、<b>${esc(dj)}</b> の学位を授与されたことを証明します。</p>
         <p><i>This is to certify that the above student has completed the required program and was awarded the degree of <b>${esc(de)}</b>.</i></p>
         ${p.id === UNI && d.total >= 120 ? (() => { const { m1, m2 } = dipMajors(p);
-          return m1 ? `<p>主専攻 / First major: <b>${esc(t(fldName(m1)))}</b></p>${m2 ? `<p>第二専攻 / Second major: <b>${esc(t(fldName(m2)))}</b></p>` : ''}` : `<p>専攻 / Major: <b>${esc(majorNow(p))}</b></p>`; })() + (minorNow(p) ? `<p>副専攻 / Minor: <b>${esc(minorNow(p))}</b></p>` : '') : ''}
+          return m1 ? `<p>主専攻 / Major: <b>${esc(t(fldName(m1)))}</b></p>${m2 ? `<p>第二専攻 / Major: <b>${esc(t(fldName(m2)))}</b></p>` : ''}` : `<p>専攻 / Major: <b>${esc(majorNow(p))}</b></p>`; })() + (minorNow(p) ? `<p>副専攻 / Minor: <b>${esc(minorNow(p))}</b></p>` : '') : ''}
         <p>学位授与日 / Date conferred: <b>${esc(on)}</b></p></div>`);
   }
   /* 卒業まで（2026-12-06 ひびき「卒業ページを追加する。卒業するために必要な単位とかがみれる」）：#grad。成績の上と、マイページの学籍から入る。
