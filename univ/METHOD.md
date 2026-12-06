@@ -737,4 +737,4 @@
 - 階層は とわな大学 › 学部 › 学科 の3段のまま。上のまとまりは正式な段にせず、学部と学科ページの見出しで **Arts & Sciences（学問の学び）**＝教養・人文・社会科学・理 と **Professional Schools（職業の学び）**＝工・医療保健・経営・法・教育・芸術 に分けて並べるだけ（ハーバードなどと同じ。`GRP` in app.js、PSUB.academics の並びも同じ）。
 - 根拠：Arts & Sciences の上は PhD（Philosophy＝昔の「神学・法学・医学以外の学問」）。Professional Schools は MD・JD・EdD・MBA/DBA・MFA など職業ごとの学位がある。工学は PhD も多いが Engineering School として分かれ、技術士など仕事に直結。芸術は作り手の最終学位が MFA・DMA。
 - 学士・卒業要件・学位名は変わらない。
-- 学部の英語名はすべて School of 〇〇（教養学部だけ College of Liberal Arts）。Business School・Law School は一度つけたが、独立した経営大学・法科大学院に見えて「大学 › 学部 › 学科」が崩れるのでやめた（ひびき「ビジネススクールだったら経営大学だから学部にしたらダメ」）。日本語は〇〇学部。Professional Schools の一覧に「この先の学位」（MEng・PhD／MPH・MD／MBA・DBA／JD・LLM／MEd・EdD／MFA・DMA、PRO_NEXT）を出す。とわなは学士まで。
+- 職業の学部の英語名はその職業でふつうの呼び名（ひびき「スクールはビジネススクール、ロースクールでいいよ」）：経営学部 Business School・法学部 Law School・芸術学部 School of the Arts。医療保健学部は MD を出さないので School of Health Sciences、教育・工学など他は School of 〇〇、教養学部は College of Liberal Arts。日本語は〇〇学部（ひびきに確認中）。Professional Schools の一覧に「この先の学位」（MEng・PhD／MPH・MD／MBA・DBA／JD・LLM／MEd・EdD／MFA・DMA、PRO_NEXT）。とわなは学士まで。
