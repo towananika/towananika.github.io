@@ -1221,7 +1221,10 @@
      在学要件：学位の単位の 1/4（準学士 15・学士 30）は、とわなで取る（認定でない単位） */
   const grantCap = r => (r.granted || []).length * 15;
   const resNeed = d => Math.ceil(d.total / 4);
-  const ownCr = e => e.total - (e.G || 0) - (e.X || 0);   // とわなで取った単位（編入の認定・ほかの大学の成績の認定をのぞく）
+  const ownCr = e => e.total - (e.G || 0) - (e.X || 0);
+  /* 認定した単位に、その成績をとった大学の名前をつける（2026-12-06 ひびき「その成績の大学名をつける」）：
+     編入の認定（r.granted）は前の大学（出願書の「前の大学の名前」→ r.prevSchool。あとから学籍で書ける）、ほかの大学の成績の読み込みは v.school、試験で認定（CBE）は「とわな大学（試験）」 */
+  const prevSchool = p => { const r = regOf(p); return r.prevSchool || (S.apl && S.apl.dept === p.id && S.apl.kind && S.apl.kind !== 'new' && S.apl.school) || ''; };   // とわなで取った単位（編入の認定・ほかの大学の成績の認定をのぞく）
   function earned(p) {
     const o = { req: 0, maj: 0, gen: 0, min: 0, total: 0, T: 0, G: 0, X: 0, gp: 0, gcr: 0, gpa: null }, r = regOf(p), gc = { req: 0, maj: 0, gen: 0, min: 0 };
     sjInfo(p).forEach(({ sj, l }) => {
@@ -1320,6 +1323,7 @@
     const r = regOf(p);
     r.term = (year - 1) * 2 + 1; r.yr = year; r.enrolled = today(); r.granted = curriculum(p).filter(l => yearOf(l) < year && !(year >= 3 && l.cefr === 'B2')).map(l => l.id);   // B2 は認定しない：3年から入る人も B2 の科目を取ってから C1 へ（2026-12-04 ひびき「C1をはずす。B2にかえる」）
     delete r.terms[r.term]; r.xfer = year >= 3 ? { ok: today(), entry: true } : null;
+    if (year >= 2 && !r.prevSchool && S.apl && S.apl.dept === p.id && S.apl.school) r.prevSchool = S.apl.school;   // 編入の認定単位に書く前の大学の名前
     S.openLv = S.openLv || {}; S.openLv[p.id] = 'S' + r.term;
   }
   function termReady(p) { const r = regOf(p), list = r.terms[r.term]; return !!(list && list.length && !r.closed[r.term] && list.every(id => subjectDone(p, infoOf(p, id).sj) || (r.inc || {})[id] === r.term || cbeOk(p, id))); }
@@ -2940,7 +2944,8 @@
     const gp = rows.filter(z => (z.st === 'C' && z.L) || z.st === 'F'), cr = gp.reduce((n, z) => n + z.x.sj.credits, 0);
     const gpa = cr ? gp.reduce((n, z) => n + (z.st === 'F' ? 0 : z.L[2]) * z.x.sj.credits, 0) / cr : null;
     const got = rows.filter(z => z.st === 'C' || z.st === 'T').reduce((n, z) => n + z.x.sj.credits, 0);
-    const gr = z => z.st === 'T' ? 'T' : z.st === 'IP' ? t('期末のあと') : z.st === 'F' ? (integ(p).xf[z.x.sj.id] ? 'XF' : 'F') : z.st === 'I' ? 'I' : z.L ? z.L[1] + (z.rep ? ' R' : '') : '—';
+    const tSc = sj => { const v = (r.xcr || {})[sj.id]; return v ? v.school : cbeOk(p, sj.id) ? t('とわな大学（試験）') : prevSchool(p); };
+    const gr = z => z.st === 'T' ? 'T' + (tSc(z.x.sj) ? `<small class="tsc">${esc(tSc(z.x.sj))}</small>` : '') : z.st === 'IP' ? t('期末のあと') : z.st === 'F' ? (integ(p).xf[z.x.sj.id] ? 'XF' : 'F') : z.st === 'I' ? 'I' : z.L ? z.L[1] + (z.rep ? ' R' : '') : '—';
     app.innerHTML = `
       <section class="home transcript gr2">
         <div class="trmenu" role="group" aria-label="${esc(t('成績のメニュー'))}"><button class="back" id="trImp">⬆ ${t('成績を読み込む')}</button><button class="back" id="trPrint">🖨 ${t('成績証明書を印刷')}</button></div>
@@ -2952,7 +2957,8 @@
           ${rows.map(z => `<tr class="${z.st === 'C' || z.st === 'T' ? 'got' : ''}"><td class="code">${esc(z.x.code)}</td><th>${esc(nm(z.x.sj))}</th><td>${z.x.sj.credits}</td><td class="gr">${gr(z)}</td></tr>`).join('') || `<tr><td colspan="4" class="can">${t('この学期の科目はありません')}</td></tr>`}
         </table>
         <dl class="nums trsum"><div><dt>${t('この学期の単位')}</dt><dd>${got}</dd></div><div><dt>${t('この学期の GPA')}</dt><dd>${gpa != null ? gpa.toFixed(2) : '—'}</dd></div></dl>
-        ${Object.keys(r.xcr || {}).length + Object.keys(r.xext || {}).length ? `<h2 class="group">${t('ほかの大学の成績の認定')}</h2><table class="tr grades">${Object.entries(r.xcr || {}).map(([id, v]) => { const x = infoOf(p, id); return x ? `<tr class="got"><td class="code">${esc(x.code)}</td><th>${esc(nm(x.sj))}<br><small>${esc(v.school)} · ${esc(v.name)}</small></th><td>${x.sj.credits}</td><td class="gr">T (${esc(v.grade)})</td></tr>` : ''; }).join('')}${Object.values(r.xext || {}).map(v => `<tr class="got"><td class="code">—</td><th>${esc(v.name)}<br><small>${esc(v.school)} · ${t('自由選択')}</small></th><td>${v.cr}</td><td class="gr">T (${esc(v.grade)})</td></tr>`).join('')}</table>` : ''}
+        ${earned(p).G ? `<h2 class="group">${t('編入の認定')}</h2><table class="tr grades"><tr class="got"><td class="code">—</td><th>${t('前の学年の科目')}<br><small>${prevSchool(p) ? esc(prevSchool(p)) : t('前の大学（学籍で名前を書けます）')}</small></th><td>${earned(p).G}</td><td class="gr">T</td></tr></table>` : ''}
+        ${Object.keys(r.xcr || {}).length + Object.keys(r.xext || {}).length ? `<h2 class="group">${t('ほかの大学の成績の認定')}</h2><table class="tr grades">${Object.entries(r.xcr || {}).map(([id, v]) => { const x = infoOf(p, id); return x ? `<tr class="got"><td class="code">${esc(x.code)}</td><th>${esc(nm(x.sj))}<br><small>${esc(v.school)} · ${esc(v.name)}</small></th><td>${x.sj.credits}</td><td class="gr">T (${esc(v.grade)})<small class="tsc">${esc(v.school)}</small></td></tr>` : ''; }).join('')}${Object.values(r.xext || {}).map(v => `<tr class="got"><td class="code">—</td><th>${esc(v.name)}<br><small>${esc(v.school)} · ${t('自由選択')}</small></th><td>${v.cr}</td><td class="gr">T (${esc(v.grade)})<small class="tsc">${esc(v.school)}</small></td></tr>`).join('')}</table>` : ''}
         <p class="small">${t('成績証明書には、期末のあとに決まった成績と、認定（T）の科目が載ります。PDF にも保存できます。')}</p>
       </section>`;
     document.getElementById('trPrint').onclick = printTranscript;
@@ -2970,7 +2976,7 @@
     const r = regOf(p), g = integ(p), ev = [], hist = r.hist || [];
     const ent = r.yr || 1, entName = ent >= 3 ? t('3年編入（60単位認定）') : ent === 2 ? t('2年編入（30単位認定）') : t('新入生（1年）');
     const start = r.enrolled || (r.student && r.student.date) || '';
-    if (start) ev.push([start, t('入学'), entName]);
+    if (start) ev.push([start, t('入学'), entName + (ent >= 2 && prevSchool(p) ? ' · ' + prevSchool(p) : '')]);
     const ks = Object.keys(r.terms || {}).filter(k => +k > 0 && (r.dates || {})[k] && (r.terms[k] || []).length).sort((a, b) => (r.dates[a].s < r.dates[b].s ? -1 : 1));
     let last = start, quit = false, leave = null;
     const gap = (from, to) => { if (!from || !to || quit) return; const n = Math.floor(dayDiff(from, to) / TERM_DAYS);
@@ -3020,7 +3026,8 @@
       <section class="home transcript gr2 status">
         <p class="stnow st-${x.st}"><span class="small">${t('いまの学籍')}</span><b>${t(ST_NAME[x.st])}</b>${x.st === 'rest' ? `<span class="small">${t('{0}学期 科目を登録していません。あと {1}学期で除籍になります。科目を選べば、すぐ在学にもどります。', x.lapse, 4 - x.lapse)}</span>` : x.st === 'out' ? `<span class="small">${t('4学期続けて科目を登録しなかったので除籍になりました。再入学はいつでもでき、取った単位はすべて残ります。')}</span>` : x.st === 'quit' ? `<span class="small">${t('退学を届け出ました。取った単位と成績はすべて残ります。再入学はいつでもでき、試験はありません。')}</span>` : x.st === 'leave' ? `<span class="small">${t('{0} まで休学中です。休学のあいだは、除籍までの数は進みません。いつでも復学できます。', dLong(x.leave.until))}</span>` : ''}</p>
         ${['out', 'quit'].includes(x.st) ? `<p><button class="go" id="reAdmit">${t('再入学する')}</button></p>` : x.st === 'leave' ? `<p><button class="go" id="goBack">${t('復学する')}</button></p>` : ''}
-        <dl class="nums stfacts">${fact(t('学籍番号'), esc(r.student ? r.student.id : t('署名のあとに出ます')))}${p.id === UNI ? `<div class="stmj"><dt>${t('専攻')}</dt><dd><button class="stmjb" id="toPlan">${esc(majorNow(p))}${planOf(p).major || planOf(p).minor ? `<span class="small">${[planOf(p).major && t('希望') + '：' + t(fldName(planOf(p).major)), planOf(p).minor && t('副専攻') + '：' + t(fldName(planOf(p).minor))].filter(Boolean).join(' · ')}</span>` : `<span class="small">${t('希望専攻・副専攻をえらぶ')}</span>`} ›</button></dd></div>` : fact(t('学科'), esc(nm(p, 'dept')))}${fact(t('学年'), x.st === 'grad' ? t('卒業') : t('{0}年', yr))}${fact(t('入学'), esc(x.start ? dLong(x.start) : '—'))}${fact(t('入学の形'), esc(x.entName))}${e.G ? fact(t('編入の認定単位'), e.G) : ''}</dl>
+        <dl class="nums stfacts">${fact(t('学籍番号'), esc(r.student ? r.student.id : t('署名のあとに出ます')))}${p.id === UNI ? `<div class="stmj"><dt>${t('専攻')}</dt><dd><button class="stmjb" id="toPlan">${esc(majorNow(p))}${planOf(p).major || planOf(p).minor ? `<span class="small">${[planOf(p).major && t('希望') + '：' + t(fldName(planOf(p).major)), planOf(p).minor && t('副専攻') + '：' + t(fldName(planOf(p).minor))].filter(Boolean).join(' · ')}</span>` : `<span class="small">${t('希望専攻・副専攻をえらぶ')}</span>`} ›</button></dd></div>` : fact(t('学科'), esc(nm(p, 'dept')))}${fact(t('学年'), x.st === 'grad' ? t('卒業') : t('{0}年', yr))}${fact(t('入学'), esc(x.start ? dLong(x.start) : '—'))}${fact(t('入学の形'), esc(x.entName))}${e.G ? `<div class="stxs"><dt>${t('編入の認定単位')}</dt><dd>${e.G}<span class="small">${prevSchool(p) ? esc(prevSchool(p)) + ' · ' : ''}<button class="link" id="stSc">${prevSchool(p) ? t('直す') : t('前の大学の名前を書く')}</button></span></dd></div>` : ''}</dl>
+        <div class="ximpf" id="stScF" hidden><label class="fld"><span>${t('前の大学の名前（編入で認定した単位に書かれます）')}</span><input id="stScI" maxlength="60" autocomplete="organization" value="${esc(prevSchool(p))}"></label><button class="go" id="stScS">${t('保存する')}</button></div>
         <h2 class="group">${t('学籍の履歴')}</h2>
         <ol class="sthist">${x.ev.map(([d, k, v]) => `<li><span class="sd">${esc(dLong(d))}</span><b>${esc(k)}</b><span class="small">${esc(v || '')}</span></li>`).join('') || `<li class="can">${t('まだありません')}</li>`}</ol>
         ${['in', 'rest', 'leave'].includes(x.st) ? `<h2 class="group">${t('届け出')}</h2><ul class="gcore stapply">
@@ -3030,6 +3037,8 @@
       </section>`;
     const b = document.getElementById('reAdmit'); if (b) b.onclick = () => { readmit(p); statusPage(); };
     const gb = document.getElementById('goBack'); if (gb) gb.onclick = () => { histAdd(p, { k: 'back' }); statusPage(); };
+    const sc = document.getElementById('stSc'); if (sc) sc.onclick = () => { const f = document.getElementById('stScF'); f.hidden = false; document.getElementById('stScI').focus(); };
+    const scs = document.getElementById('stScS'); if (scs) scs.onclick = () => { const v = document.getElementById('stScI').value.trim(); r.prevSchool = v; save(); statusPage(); };
     const lv = document.getElementById('toLeave'); if (lv) lv.onclick = () => leavePage();
     const qt = document.getElementById('toQuit'); if (qt) qt.onclick = () => quitPage();
     const pl = document.getElementById('toPlan'); if (pl) pl.onclick = () => planPage();
@@ -3249,9 +3258,9 @@
     }).join('');
     const inTerm = new Set(Object.values(r.terms).flat()), tx = sjInfo(p).filter(x => !inTerm.has(x.sj.id) && (cbeOk(p, x.sj.id) || (r.xcr || {})[x.sj.id]));
     const xe = Object.values(r.xext || {});
-    const trs = tx.length || xe.length ? `<h2>認定 Credit by transfer / exam</h2><table><tr><th>番号 Code</th><th>科目 Course</th><th>単位 Cr</th><th>成績 Grade</th></tr>${tx.map(x => { const v = (r.xcr || {})[x.sj.id]; return `<tr><td>${esc(x.code)}</td><td>${esc(x.sj.title)}${v ? `<br><small>${esc(v.school)} · ${esc(v.name)}（${esc(v.grade)}）</small>` : ''}</td><td>${x.sj.credits}</td><td>T${v ? ` (${esc(v.grade)})` : ''}</td></tr>`; }).join('')}${xe.map(v => `<tr><td>—</td><td>${esc(v.name)}<br><small>${esc(v.school)} · 自由選択 / Elective</small></td><td>${v.cr}</td><td>T (${esc(v.grade)})</td></tr>`).join('')}</table><p class="pds">T＝認定。かっこの中はほかの大学の成績で、GPA には入りません / T = transfer; the grade in brackets is from the other university and is not in the GPA</p>` : '';
+    const trs = tx.length || xe.length ? `<h2>認定 Credit by transfer / exam</h2><table><tr><th>番号 Code</th><th>科目 Course</th><th>単位 Cr</th><th>成績 Grade</th></tr>${tx.map(x => { const v = (r.xcr || {})[x.sj.id]; return `<tr><td>${esc(x.code)}</td><td>${esc(x.sj.title)}${v ? `<br><small>${esc(v.school)} · ${esc(v.name)}（${esc(v.grade)}）</small>` : '<br><small>とわな大学（試験で認定）/ Towana University, credit by exam</small>'}</td><td>${x.sj.credits}</td><td>T${v ? ` (${esc(v.grade)})` : ''}</td></tr>`; }).join('')}${xe.map(v => `<tr><td>—</td><td>${esc(v.name)}<br><small>${esc(v.school)} · 自由選択 / Elective</small></td><td>${v.cr}</td><td>T (${esc(v.grade)})</td></tr>`).join('')}</table><p class="pds">T＝認定。かっこの中はほかの大学の成績で、GPA には入りません / T = transfer; the grade in brackets is from the other university and is not in the GPA</p>` : '';
     printDoc('成績証明書 <span>Official Transcript</span>', certWho(p, r) + ((terms + trs) || '<p>まだ確定した成績はありません。/ No final grades yet.</p>')
-      + `<p class="pdt">合計単位 Total credits <b>${e.total}</b>${e.G ? `（編入の認定 ${e.G} をふくむ / incl. ${e.G} transfer）` : ''}${e.X ? `（ほかの大学の成績の認定 ${e.X} をふくむ / incl. ${e.X} from other universities）` : ''} · 通算 GPA Cumulative GPA <b>${e.gpa != null ? e.gpa.toFixed(2) : '—'}</b></p>
+      + `<p class="pdt">合計単位 Total credits <b>${e.total}</b>${e.G ? `（編入の認定 ${e.G}${prevSchool(p) ? '・' + esc(prevSchool(p)) : ''} をふくむ / incl. ${e.G} transfer${prevSchool(p) ? ' from ' + esc(prevSchool(p)) : ''}）` : ''}${e.X ? `（ほかの大学の成績の認定 ${e.X} をふくむ / incl. ${e.X} from other universities）` : ''} · 通算 GPA Cumulative GPA <b>${e.gpa != null ? e.gpa.toFixed(2) : '—'}</b></p>
         <p class="small">T＝認定 / transfer credit · 成績は期末試験のあとに確定 / Grades are final only after the final exam.</p>`);
   }
   function printDiploma(id) {
@@ -3908,6 +3917,7 @@
         <p class="small"><b>2. ${L('入学の形', 'How you enter')}</b></p>
         <div class="aplkinds">${KINDS.map(([k, a, b]) => `<button class="aplk ${k === kind ? 'on' : ''}" data-ak="${k}" aria-pressed="${k === kind}"><b>${a}</b><span>${b}</span></button>`).join('')}</div>
         <p class="small" id="aKnote"></p>
+        <label class="fld" id="aScW" hidden><span>${L('前の大学の名前（編入で認定する単位に書かれます）', 'Your previous university (shown with your transfer credits)')}</span><input id="aSc" maxlength="60" autocomplete="organization" value="${esc((S.apl && S.apl.school) || '')}"></label>
         <label class="fld"><span><b>3. ${L('あなたの名前', 'Your name')}</b></span><input id="aNm" maxlength="30" autocomplete="name" value="${esc(myName() || A.name || '')}"></label>
         <label class="fld"><span>${L('学びたいこと（任意・ひとこと。合格通知に書かれます）', 'What you want to learn (optional, one line; quoted in your letter)')}</span><input id="aWhy" maxlength="120" value="${esc(A.why || '')}" placeholder="${L('例：人の心のしくみを知りたい', 'e.g. how people think')}"></label>
         <button class="go big" id="aNext" disabled></button>
@@ -3923,16 +3933,17 @@
           : L(`編入試験：${yrs}の科目から${ADM_N}問。80 点で合格です。届かなければ1年から入学します。`, `Transfer exam: ${ADM_N} questions from ${yrs} courses. Pass at 80. Otherwise you start in year 1.`))
           + (dep && (!kOk('x2') || !kOk('x3')) ? ' ' + L('（科目がまだそろっていない学年への編入は、準備中です）', '(Transfer into some years opens once their courses are ready.)') : '');
         $$('aNext').textContent = kind === 'new' ? L('出願して、合格通知へ', 'Apply and get my letter') : L('編入試験へ', 'Go to the transfer exam');
-        $$('aNext').disabled = !dep || !$$('aNm').value.trim(); };
+        $$('aScW').hidden = kind === 'new';
+        $$('aNext').disabled = !dep || !$$('aNm').value.trim() || (kind !== 'new' && !$$('aSc').value.trim()); };
       app.querySelectorAll('[data-ad]').forEach(b => b.onclick = () => { dep = b.dataset.ad; app.querySelectorAll('[data-ad]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); ok(); });
       app.querySelectorAll('[data-ak]').forEach(b => b.onclick = () => { kind = b.dataset.ak; ok(); });
       app.querySelectorAll('[data-al]').forEach(b => b.onclick = () => { S.clang = b.dataset.al; save(); applyScreen(dep); });
-      $$('aNm').oninput = ok; ok();
+      $$('aNm').oninput = ok; $$('aSc').oninput = ok; ok();
       $$('aplBack').onclick = () => location.assign(urlOf('admissions'));
       $$('aNext').onclick = () => {
-        const rec = { dept: dep, kind, name: $$('aNm').value.trim(), why: $$('aWhy').value.trim(), date: today() };
+        const rec = { dept: dep, kind, name: $$('aNm').value.trim(), why: $$('aWhy').value.trim(), date: today(), school: kind === 'new' ? '' : $$('aSc').value.trim() };
         try { localStorage.setItem(APLKEY, JSON.stringify(rec)); } catch (e) { /* なし */ }
-        setName(rec.name); S.apl = { dept: dep, d: today(), kind }; S.lang = dep; save();
+        setName(rec.name); S.apl = { dept: dep, d: today(), kind, school: rec.school }; S.lang = dep; save();
         if (kind === 'new') return applyScreen(dep, 'review');   // 新入生：試験なし
         if (!pack().noPlace) return startPlace();   // 英語学科の編入試験（終わると「合格通知を開く」）
         startAdm(kind === 'x2' ? 2 : 3);

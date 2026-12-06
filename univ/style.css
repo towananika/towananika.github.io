@@ -2361,3 +2361,5 @@ table.tr.ureq { font-size: 16px; table-layout: auto; }
 .gradd .gcat th .small { display: block; font-weight: 400; }
 .gradd .gcat td .small { display: block; }
 .gradd .gcat .gch td, .gradd .gcat .gch th { font-size: 14px; color: var(--muted); font-weight: 400; padding-top: 6px; padding-bottom: 6px; }
+.transcript .gr .tsc { display: block; font-size: 12px; color: var(--muted); font-weight: 400; line-height: 1.3; }
+.status .stxs dd .small { display: block; }
