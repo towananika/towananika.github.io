@@ -2556,3 +2556,17 @@ details.gmaj { margin: 22px 0 6px; } details.gmaj summary { cursor: pointer; pad
 .story .srule table { border-collapse: collapse; font-size: 15px; }
 .story .srule td { padding: 3px 8px 3px 0; vertical-align: top; }
 @media (prefers-color-scheme: dark) { .story .spre { background: #1E2A3D; } }
+
+/* 答え合わせ（2026-12-06 ひびき「UIとしてちゃんと区域わけできてる？」→「改善」）：
+   正しい答えに ✓、えらんだまちがいに ✕。PC では帯を画面の下に離さず、問題カードのすぐ下に同じ幅で出す（下に流れても画面の下にくっつく） */
+.opt.right::after, .opt.wrong::after { margin-left: auto; padding-left: 8px; font-weight: 800; font-size: 20px; }
+.opt.right::after { content: '✓'; color: var(--ok); }
+.opt.wrong::after { content: '✕'; color: var(--ng); }
+@media (min-width: 960px) {
+  .play .sheet { position: sticky; bottom: 12px; left: auto; right: auto; margin-top: 12px; border: 2px solid; border-radius: 16px; padding: 16px 32px; }
+  .play .sheet.ok { border-color: var(--ok); }
+  .play .sheet.ng { border-color: var(--ng); }
+  .play .sheet > * { max-width: none; margin-left: 0; margin-right: 0; }
+  .play.answered { padding-bottom: 0; }
+  .play .sheet .go { width: 100%; }
+}
