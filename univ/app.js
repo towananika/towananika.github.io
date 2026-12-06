@@ -36,7 +36,7 @@
       }));
     }
     CDEPTS.forEach(id => { DNAME[id] = [PACKS[id].dept, String(PACKS[id].deptT || PACKS[id].dept).replace(/^Department of /, '')]; });
-    PACKS[UNI].dept = '専攻未定'; PACKS[UNI].deptT = 'Undeclared';   // 学部・学科を決めず、どの学部の科目もとれる（2026-12-06 ひびき「系列にせず、用語ある」→ まとまりは学部、入学はアメリカの「専攻未定」）
+    PACKS[UNI].dept = '自由専攻'; PACKS[UNI].deptT = 'Open major';   // 2026-12-06 ひびき「とわなに入学したら自由選考（自由専攻）となる」   // 学部・学科を決めず、どの学部の科目もとれる（2026-12-06 ひびき「系列にせず、用語ある」→ まとまりは学部、入学はアメリカの「専攻未定」）
   }
   const OPEN_D = ['en', UNI];
   const toUni = id => CDEPTS.includes(id) ? UNI : id;   // 古い学科の入口（心理・韓国など）は、教養学部へ   // 入学・案内に出す入口は2つだけ：英語と、ほかのすべて（英語もあとで1つにする。2026-12-06 ひびき「英語も同じ一覧に（あとで）」）
@@ -795,10 +795,10 @@
   // 試験で単位（Credit by Exam）：授業を受けずに期末と同じ試験。80 で単位（T・GPA に入らない）。1科目1回、ぜんぶで 15 単位まで（アメリカの大学のやり方）
   function startCbe(id) { const p = pack(), sj = infoOf(p, id).sj; begin({ mode: 'cbe', sj, qs: finalQs(p, sj) }); }
   /* 学業上の誠実さ（Academic Integrity。2026-12-03 ひびき「とわなの GPA が信頼されるように。簡単ではなく正直に。テストの不正は謹慎か退学」）。規定は /lang/integrity/
-     閉じたテスト（入学テスト・期末・試験で単位・B2 チェック）：始める前に誓いの文を書き写す。テスト中にページを離れたら1回目は注意、2回目でテストが終わり違反。
+     閉じたテスト（編入試験・期末・試験で単位・B2 チェック）：始める前に誓いの文を書き写す。テスト中にページを離れたら1回目は注意、2回目でテストが終わり違反。
      コピー・貼りつけは使えない。途中でやめたら、答えていない問いはまちがい（開いた試験は1回と数える）。
      違反 1回目＝その回は 0 点・成績表に警告、2回目＝その科目 XF（GPA に 0 が残る）・14日の謹慎、3回目＝退学（180日たてば入学し直せる。前の記録は残る） */
-  const CLOSED = ['place', 'final', 'cbe', 'xfer'], OATH_EN = 'I will complete this test on my own and accept my honest result.', OATH_JA = 'このテストを自分の力だけで受け、正直な結果を受け入れます。', SUSP_DAYS = 14, READMIT_DAYS = 180;
+  const CLOSED = ['place', 'adm', 'final', 'cbe', 'xfer'], OATH_EN = 'I will complete this test on my own and accept my honest result.', OATH_JA = 'このテストを自分の力だけで受け、正直な結果を受け入れます。', SUSP_DAYS = 14, READMIT_DAYS = 180;
   const oathTxt = () => uiLang() === 'ja' ? OATH_JA : OATH_EN;   // 宣誓は表示言語で（2026-12-05 ひびき「言語は表示言語に」）
   function integ(p) { S.integ = S.integ || {}; return (S.integ[p.id] = S.integ[p.id] || { v: [], xf: {} }); }
   const suspended = p => { const g = integ(p); return !!g.susp && (today() < g.susp || g.v.some(v => v.act === 'susp' && !v.rec)); };   // 謹慎明けは回復相談を終えてから
@@ -823,7 +823,7 @@
     };
     vI.oninput = run; vI.onpaste = e => e.preventDefault(); vI.ondrop = e => e.preventDefault(); run();
   }
-  const testName = (p, r) => r.mode === 'place' ? t('入学テスト') : r.mode === 'xfer' ? t('B2 チェック（任意）') : esc(infoOf(p, r.sj.id).code) + ' · ' + (r.mode === 'cbe' ? t('試験で単位') : t('期末試験'));
+  const testName = (p, r) => r.mode === 'place' || r.mode === 'adm' ? t('編入試験') : r.mode === 'xfer' ? t('B2 チェック（任意）') : esc(infoOf(p, r.sj.id).code) + ' · ' + (r.mode === 'cbe' ? t('試験で単位') : t('期末試験'));
   function oathScreen(r) {
     clearInterval(timer); R = null; view = 'home'; focus(true);
     const p = pack();
@@ -883,7 +883,7 @@
   function integNote(p, act, place) {
     const g = integ(p);
     return `<div class="inote"><p><b>⚠ ${t('学業上の誠実さの違反')}</b></p>
-      <p>${t('テスト中にページを2回離れたため、テストは終わりました。この回は 0 点です。')}${place ? ' ' + (regOf(p).term ? t('受け直しはこれで使いました。') : t('入学テストは明日からまた受けられます。')) : ''}</p>
+      <p>${t('テスト中にページを2回離れたため、テストは終わりました。この回は 0 点です。')}${place ? ' ' + (regOf(p).term ? t('受け直しはこれで使いました。') : t('編入試験は明日からまた受けられます。')) : ''}</p>
       <p>${act === 'warn' ? t('1回目の違反：成績表に警告が残ります。') : act === 'susp' ? t('2回目の違反：この科目は XF になり、{0} まで謹慎です（授業とテストは受けられません。復習はできます）。', esc(dShort(g.susp))) : t('3回目の違反：退学です。')}</p>
       <p>${t('責めるためではなく、次に進むための時間があります。回復相談（約10分）を受けてください。')}</p>
       <p class="small"><a href="integrity/" target="_blank" rel="noopener">${t('学業上の誠実さの規定')}</a></p>${recBtn(p)}</div>`;
@@ -899,9 +899,9 @@
     const g = integ(p), back = g.dis ? shiftDay(g.dis, READMIT_DAYS) : '', canRe = g.dis && today() >= back && !needRec(p);
     app.innerHTML = `
       <section class="home">
-        <div class="inote"><p><b>${g.dis ? t('退学') : g.placeBlock && today() < g.placeBlock && !regOf(p).term ? t('入学テストは明日から') : t('謹慎中')}</b></p>
+        <div class="inote"><p><b>${g.dis ? t('退学') : g.placeBlock && today() < g.placeBlock && !regOf(p).term ? t('編入試験は明日から') : t('謹慎中')}</b></p>
           <p>${g.dis ? t('{0} に、学業上の誠実さの違反が3回になり、退学になりました。', esc(dShort(g.dis))) + ' ' + (canRe ? t('もう一度、新しく入学できます。前の記録は成績表に残ります。') : t('{0} から、新しく入学し直せます。', esc(dShort(back))))
-            : g.placeBlock && today() < g.placeBlock && !regOf(p).term ? t(g.placeWhy === 'closed' ? 'テストの途中でページを閉じたため、入学テストは明日からまた受けられます。' : 'テスト中にページを2回離れたため、入学テストは明日からまた受けられます。')
+            : g.placeBlock && today() < g.placeBlock && !regOf(p).term ? t(g.placeWhy === 'closed' ? 'テストの途中でページを閉じたため、編入試験は明日からまた受けられます。' : 'テスト中にページを2回離れたため、編入試験は明日からまた受けられます。')
             : today() >= g.susp ? t('謹慎の期間は終わりました。回復相談を終えると、授業とテストにもどれます。') : t('{0} まで、授業とテストは受けられません。復習はできます。', esc(dShort(g.susp)))}</p>
           <p class="small"><a href="integrity/" target="_blank" rel="noopener">${t('学業上の誠実さの規定')}</a></p>${recBtn(p)}</div>
         <div class="row">${canRe ? `<button class="go" id="readmit">${t('もう一度入学する')}</button>` : ''}${!g.dis && reviewList().length ? `<button class="go" id="rev">${t('復習')}</button>` : ''}${g.dis ? '' : `<button class="go ghost" id="back">${t('ホームへ')}</button>`}</div>
@@ -980,7 +980,7 @@
   function integTr(p) {
     const g = integ(p), rows = (g.past || []).flatMap(x => x.v.concat([{ d: x.dis, act: 'dis', mode: '' }])).concat(g.v);
     if (!rows.length) return '';
-    const what = v => (v.mode === 'place' ? t('入学テスト') : v.mode === 'xfer' ? t('B2 チェック（任意）') : v.sj && infoOf(p, v.sj) ? esc(infoOf(p, v.sj).code) + ' · ' + (v.mode === 'cbe' ? t('試験で単位') : t('期末試験')) : '');
+    const what = v => (v.mode === 'place' || v.mode === 'adm' ? t('編入試験') : v.mode === 'xfer' ? t('B2 チェック（任意）') : v.sj && infoOf(p, v.sj) ? esc(infoOf(p, v.sj).code) + ' · ' + (v.mode === 'cbe' ? t('試験で単位') : t('期末試験')) : '');
     const act = v => v.act === 'warn' ? t('警告') : v.act === 'susp' ? t('XF・謹慎 {0} 日', SUSP_DAYS) : t('退学');
     return `<h2 class="group">${t('学業上の誠実さ')}</h2><table class="tr grades">${rows.map(v => `<tr><td class="code">${esc(dShort(v.d))}</td><th>${what(v) || '—'}</th><td>${act(v)}${v.rec ? ' · ' + t('回復相談 済') : ''}</td></tr>`).join('')}</table>`;
   }
@@ -1183,7 +1183,7 @@
     const r = regOf(p), st = sjState(p, sj), f = finOf(p, sj);
     return isUni(p) && r.term > 0 && !!sj.goals && !sj.soon && ['', 'IP'].includes(st) && !(r.cbe || {})[sj.id] && !failsOf(p, sj.id) && !(f && f.tries) && cbeCr(p) + sj.credits <= CBE_MAX;
   }
-  // 入学テストの受け直し：入学したあと1回だけ。次の日から、最初の学期の追加・取り消し期間（2週）のうち。上がれば上の学年へ、下がっても今の学年のまま
+  // 編入試験の受け直し：入学したあと1回だけ。次の日から、最初の学期の追加・取り消し期間（2週）のうち。上がれば上の学年へ、下がっても今の学年のまま
   const yrOf = r => r.yr || (r.granted.length ? Math.max(...r.granted.map(id => yearOf(curriculum(pack()).find(l => l.id === id) || { id }))) + 1 : 1);
   function retestState(p) {
     const r = regOf(p);
@@ -1355,7 +1355,7 @@
     });
     return qs;
   }
-  /* 入学テストは適応型（CAT・項目反応理論）：答えるたびに、学生には正誤を見せずに力（θ）を推定し、次の問いの難しさを合わせる。
+  /* 編入試験は適応型（CAT・項目反応理論）：答えるたびに、学生には正誤を見せずに力（θ）を推定し、次の問いの難しさを合わせる。
      1問ごとに重み：難しさ b（CEFR の段階 A1=0 … B2=3 ＋分野の差＋語の大事さ）、識別力 a（分野ごと）、当て推量 c（4択なら 1/4）。
      3パラメータのモデルで θ を事後平均（EAP）で出し、いちばん情報量が多い難しさの問いを選ぶ。誤差が 0.5 未満（8問以上）か 15問で終わる。
      段階 k に「合格」＝ θ ≥ k + 0.5（2026-12-02 ひびき「答えで次の問いを決める」「各問に重みをつけてレベルを計算」） */
@@ -1405,7 +1405,7 @@
     const qs = examQs(p, itemsOf(p).filter(it => ids.has(it.unit)), [['vocab', 6], ['sent', 4], ['read', 4], ['listen', 4]]);
     begin({ mode: 'xfer', qs: shuffle(qs) });
   }
-  // 入学テストのページ：英語を選んで、まだ入学していない人が最初に来るところ。シンプルに
+  // 編入試験のページ：英語を選んで、まだ入学していない人が最初に来るところ。シンプルに
   function admission() {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();   // 上の校名と Log in は出す（別の端末から来た人がログインできるように）
     const p = pack();
@@ -1604,7 +1604,7 @@
   /* 休けい（2026-12-04 ひびき「間を空ける機能をつけたらどうだろう。設定はユーザーができる」）：
      オンにした人だけ（ふつうはオフ。ひびき「デフォルトとしてオフ」）。決めた時間学んだら、授業の終わりに休けいが始まる。
      2026-12-05 ひびき「連続して勉強し続けるのは良くない。休憩時間は勉強できないようにしたい。ただこれはオフできる」：
-     休けい中は授業・復習・ラッシュ・ランダム勉強を開けない（成績表・マイページは見られる）。残り時間とやさしい一言を出す。入学テスト・編入テストは止めない。
+     休けい中は授業・復習・ラッシュ・ランダム勉強を開けない（成績表・マイページは見られる）。残り時間とやさしい一言を出す。編入試験・編入テストは止めない。
      短い休けいは疲れを減らし、集中をもどす（Albulescu ほか 2022 のメタ分析）。設定はマイページ（S.brk：off / 25-5 / 50-10 / me＝自分のリズム）
      自分のリズム（2026-12-05 ひびき「学生ごとにこの勉強・休憩の時間は勉強しながら分析し提案する」）：授業・復習ごとに
      [続けて学んだ分, 正答率, 1問の秒] をこの端末（towana-lang-rhythm。ログイン中は LANG_SIDE でクラウドにも）に残し、最初の20分とくらべて
@@ -2051,7 +2051,7 @@
     if (aiKey() && !T.msgs.length) send();
   }
   // 教材の出典（2026-12-03 ひびき「記事やストーリーは根拠を」）：src があればそれ、なければ「とわなのオリジナル（AI を使って作成）」
-  /* 入学テストの結果と分析（2026-12-03 ひびき「入学テストの結果、分析も見れたら良いな」）：レベルごと・分野ごとの正答、強み・弱み、
+  /* 編入試験の結果と分析（2026-12-03 ひびき「編入試験の結果、分析も見れたら良いな」）：レベルごと・分野ごとの正答、強み・弱み、
      試験英語に多い形（読む・語彙は強く、聞くが弱い）なら補講をすすめる */
   const BRIDGE_FOR = { vocab: ['brr'], listen: ['brl', 'brs'], read: ['brf'], sent: ['brc'] };
   function placeReport() {
@@ -2064,7 +2064,7 @@
     const st = x.st || [];
     app.innerHTML = `
       <section class="home preport">
-        <div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">${t('入学テストの結果と分析')}</b></div>
+        <div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">${t('編入試験の結果と分析')}</b></div>
         <p class="small">${x.d ? esc(dShort(x.d)) : ''}${x.n ? ' · ' + t('{0} 問', x.n) : ''}${all.length > 1 ? ' · ' + t('受け直しをふくめて {0} 回', all.length) : ''}</p>
         <p class="pass ok">${x.top ? t('{0} まで合格', esc(x.top)) + ' · ' : ''}${t('{0}年生', x.year || r.yr || 1)}</p>
         ${st.length ? `<h2 class="group">${t('レベルごと')}</h2><div class="scale">${st.map(([c, , , g]) => `<span class="${g ? 'got' : ''}">${esc(c)}</span>`).join('')}${x.th != null ? `<i style="left:${Math.max(0, Math.min(100, (x.th + 0.5) / st.length * 100))}%"></i>` : ''}</div>
@@ -2075,7 +2075,7 @@
         ${exam ? `<div class="inote soft"><p>${t('読む・語彙は強く、聞くが弱めです。入試の英語で学んだ人によくある形です。音と会話の補講が、ちょうどこのために作ってあります。')}</p></div>` : ''}
         ${brs.length ? `<h2 class="group">${t('おすすめの補講')}</h2><ul class="regpick">${brs.map(y => `<li><span class="code">${esc(y.code)}</span> <b>${esc(nm(y.sj))}</b><span class="cr">${t('{0} 単位', y.sj.credits)}</span></li>`).join('')}</ul>
           <button class="linkb" id="toReg">${t('科目選択で選ぶ')}</button>` : ''}
-        <p class="foot">${t('入学テストは、答えに合わせてむずかしさが変わります（正しければ上、まちがえれば下）。最後に、答えの重みつきでレベルを推定します。結果は受け直し（1回）の高いほうを使います。')}</p>
+        <p class="foot">${t('編入試験は、答えに合わせてむずかしさが変わります（正しければ上、まちがえれば下）。最後に、答えの重みつきでレベルを推定します。結果は受け直し（1回）の高いほうを使います。')}</p>
       </section>`;
     document.getElementById('back').onclick = home;
     const tr = document.getElementById('toReg'); if (tr) tr.onclick = () => regScreen();
@@ -2366,7 +2366,7 @@
     } else {
       R.combo = 0; R.marks[R.i] = 'out'; R.miss.push(q); if (!second && R.mode !== 'place') buzz([40, 40, 40]);   // 2回目の正解は 0 点（2026-12-06 ひびき「1回間違って2番目の回答が正解だったとき½点をもらうけど、なしにしたほうがいい」「そうする」。もう一度答えられるのはそのまま。前は½点）
     }
-    // 入学テスト：正誤は見せずに次へ（裏で力を計算して、次の問いの難しさを決める）
+    // 編入試験：正誤は見せずに次へ（裏で力を計算して、次の問いの難しさを決める）
     if (R.mode === 'place') {
       catStep(ok);
       app.querySelectorAll('.opt, .word, .chip, #check').forEach(b => { b.disabled = true; });
@@ -2411,7 +2411,7 @@
 
   function next() {
     R.i++; liveSet();
-    // 入学テスト：力の推定がじゅうぶん確かになったら終わり。まだなら次の問いを選ぶ
+    // 編入試験：力の推定がじゅうぶん確かになったら終わり。まだなら次の問いを選ぶ
     if (R.mode === 'place') { const q = catDone() ? null : catQ(R); if (!q) return finish(); R.qs.push(q); }
     if (R.i < R.qs.length) showQ(); else if (R.mode === 'unit' && R.scene && !R.sceneDone) sceneScreen(); else finish();
   }
@@ -2452,12 +2452,12 @@
   const tipHtml = () => { const [h, d] = pick(TIPS); return `<p class="tip"><b>${t('なぜ効く？')} ${t(h)}</b>${t(d)}</p>`; };
   /* 問題への意見（異議申し立て）：結果の画面から。2026-12-03 ひびき「人間もAIも完全完璧ではない。間違った問題については意見を」
      サーバーがないので、GitHub の Issue を下書きした状態で開く（名前・記録は入れない）。送ったものはこの端末に記録して「Reported」に。
-     閉じたテスト（入学テストなど）は答えを見せないよう、問いの語・文だけを出す */
+     閉じたテスト（編入試験など）は答えを見せないよう、問いの語・文だけを出す */
   const APPEAL_URL = 'https://github.com/towananika/towananika.github.io/issues/new';
   const APPEAL_WHY = ['答えがまちがっている', '正しい答えが2つある', '問いがわかりにくい', 'つづり・文のまちがい', '音・読み上げのまちがい'];
     const appealLabel = q => isClosed(R) ? ((jaC(q.it) || [])[0] || q.it.q || q.it.s || q.it.w || '') : missText(q);
   /* 2026-12-06 ひびき「問題がおかしいときは、その問いのときにボタンがあればよい」：結果の画面のリストをやめて、各問いの下に小さなボタン。
-     押すと理由のボタンが開く。送るとその問いは「報告ずみ」。答えの前でも後でも押せる。入学テストには出さない */
+     押すと理由のボタンが開く。送るとその問いは「報告ずみ」。答えの前でも後でも押せる。編入試験には出さない */
   const canAppeal = q => R && R.mode !== 'place' && q && q.it && isUni(pack());
   function appealHtml(q) {
     if (!canAppeal(q)) return '';
@@ -2533,10 +2533,16 @@
       const sc = Math.round(acc * 100), r = regOf(p0); r.cbe = r.cbe || {};
       r.cbe[R.sj.id] = { d: today(), ok: sc >= 80, sc }; cbe = { ok: sc >= 80, sc, code: infoOf(p0, R.sj.id).code };
     }
+    let adm = null;
+    if (R.mode === 'adm') {   // 教養の編入試験：80 で合格 → 希望の学年へ（それより前の学期を認定）。届かなければ新入生（1年）として入学
+      const sc = Math.round(acc * 100), ok = sc >= 80, yr = ok ? R.yr : 1;
+      if (!regOf(p0).term) enroll(p0, yr);
+      regOf(p0).adm = { d: today(), sc, ok, want: R.yr }; adm = { sc, ok, yr, want: R.yr }; R.miss = [];
+    }
     let placed = null, place = [], skills = null, xfer = null;
     if (R.mode === 'place') {
       const st = R.cat.st, th = R.cat.th;
-      // 入学テスト：θ から段階を判定（段階 k は θ ≥ k + 0.5 で合格）。B1 まで合格なら2年生、B2 まで合格なら3年生から。教える段階まで合格した人だけその学年へ（2026-12-04 ひびき「B1 までのレベルがあってからこそ2年になる。3年も同じく」）
+      // 編入試験：θ から段階を判定（段階 k は θ ≥ k + 0.5 で合格）。B1 まで合格なら2年生、B2 まで合格なら3年生から。教える段階まで合格した人だけその学年へ（2026-12-04 ひびき「B1 までのレベルがあってからこそ2年になる。3年も同じく」）
       place = st.map((l, si) => { const m = R.marks.filter((_, i) => R.qs[i] && R.qs[i].stage === si); return { l, ok: m.filter(x => x === 'lit').length, n: m.length, got: th >= si + 0.5 }; });
       const passedL = place.filter(x => x.got).map(x => x.l.cefr);
       placed = { top: passedL[passedL.length - 1] || '', year: passedL.includes('B2') ? 3 : passedL.includes('B1') ? 2 : 1, th, se: R.cat.se };
@@ -2551,7 +2557,7 @@
         } else { enroll(p0, placed.year); regOf(p0).place = skills; regOf(p0).theta = Math.round(th * 100) / 100; regOf(p0).placed = today(); }
         if (!placed.re || placed.year > placed.was) regOf(p0).top = placed.top;
         const pi = { d: today(), n: R.qs.length, th: Math.round(th * 100) / 100, se: Math.round(R.cat.se * 100) / 100, st: place.map(x => [x.l.cefr, x.ok, x.n, x.got ? 1 : 0]), sk: skills, year: placed.year, top: placed.top };
-        regOf(p0).tests = (regOf(p0).tests || []).concat(pi).slice(-3);   // 入学テストの分析（受け直しもふくめて）
+        regOf(p0).tests = (regOf(p0).tests || []).concat(pi).slice(-3);   // 編入試験の分析（受け直しもふくめて）
       }
       R.miss = [];
     }
@@ -2576,7 +2582,7 @@
     save(); if (window.langSync && window.langSync.now) window.langSync.now();   // 課・テストが終わったら、待たずにクラウドへ（2026-12-05 ひびき「テスト完了するときにそのデータを保存」）
     const lv = level(lxpOf(S.lang)), up = lv > R.lv0;
     const mode = R.mode, unit = R.unit, fsj = R.sj, iact = R.integ;
-    const good = fin ? fin.ok : cbe ? cbe.ok : xfer ? xfer.ok : mode === 'unit' || mode === 'test' ? star >= 2 : acc >= PASS;
+    const good = fin ? fin.ok : cbe ? cbe.ok : adm ? adm.ok : xfer ? xfer.ok : mode === 'unit' || mode === 'test' ? star >= 2 : acc >= PASS;
     try { if (up || (good && mode !== 'review' && mode !== 'place' && !iact)) setTimeout(sfx.pass, 250); } catch (e) { /* なし */ }   // 合格の音（最後の正解の音のあとに）
     const nextU = mode === 'unit' && star >= 2 ? nextUnit(p0) : null;
     const resLine = mode === 'place' ? ['joy', t('Welcome to Towana! I will study with you.')]
@@ -2593,7 +2599,7 @@
         ${closed ? termEndHtml(p0, closed) : ''}
         ${graduated ? `<p class="levelup">${t('🎓 {0} 修了！ もう「{1}」レベルです', esc(graduated.cefr), esc(nm(graduated, 'life')))}</p>` : ''}
         ${up && SHOW_LV ? `<p class="levelup">${t('レベルアップ！ Lv {0}「{1}」', lv, title(lv))}</p>` : ''}
-        <h2>${mode === 'unit' ? esc(nm(unit)) : mode === 'test' ? t('{0} 認定テスト', esc(R.level.cefr || nm(R.level))) : mode === 'place' ? t('入学テスト') : mode === 'xfer' ? t('B2 チェック（任意）') : mode === 'final' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('期末試験') : mode === 'cbe' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('試験で単位') : mode === 'prac' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('練習テスト') : t('復習')}</h2>
+        <h2>${mode === 'unit' ? esc(nm(unit)) : mode === 'test' ? t('{0} 認定テスト', esc(R.level.cefr || nm(R.level))) : mode === 'place' || mode === 'adm' ? t('編入試験') : mode === 'xfer' ? t('B2 チェック（任意）') : mode === 'final' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('期末試験') : mode === 'cbe' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('試験で単位') : mode === 'prac' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('練習テスト') : t('復習')}</h2>
         ${prac ? `<p class="pass ${prac.sc >= 80 ? 'ok' : ''}">${t('練習 {0} 点（成績には入りません）', prac.sc)}</p>
           <p class="can">${prac.sc >= 80 ? t('期末と同じ形で 80 を超えました。この調子です。') : t('弱い目標を復習すると、期末の準備が進みます。')}</p>
           <table class="prof goals"><tbody>${fsj.goals.map(([g], i) => { const [o, n] = prac.g[i]; return `<tr><td>${!n ? '–' : o === n ? '✓' : o / n >= 0.5 ? '△' : '✗'}</td><td>${esc(gTxt(g))}</td><td>${n ? o + ' / ' + n : t('まだ')}</td></tr>`; }).join('')}</tbody></table>` : ''}
@@ -2610,6 +2616,9 @@
           <p class="small">${t('{0} 問で判定（重みつきの推定）', R.qs.length)}</p>
           <h3>${t('分野ごと')}</h3>${skillTable(skills)}
           <p class="can">${t('次は入学許可書と科目選択です。')}</p>` : ''}
+        ${adm ? `<p class="pass ${adm.ok ? 'ok' : ''}">${t('{0} 点', adm.sc)} · ${adm.ok ? t('{0}年編入に合格', adm.want) : t('新入生（1年）として入学')}</p>
+          <p class="can">${adm.ok ? t('{0}年生から始めます。それより前の学期の単位は認定しました。', adm.yr) : t('{0}年編入の基準（80 点）にとどきませんでした。1年生から始め、取った科目はそのまま単位になります。', adm.want)}</p>
+          <p class="can">${t('次は合格通知です。')}</p>` : ''}
         ${cbe ? `<p class="pass ${cbe.ok ? 'ok' : ''}">${t('{0} 点', cbe.sc)}</p>
           <p class="can">${cbe.ok ? t('合格！ {0} の単位を認定しました（T。GPA には入りません）。', esc(cbe.code)) : t('80 にとどきませんでした。この科目は授業で学びます（試験で単位は1回だけ）。')}</p>` : ''}
         ${xfer ? `<p class="pass ${xfer.ok ? 'ok' : ''}">${xfer.ok ? t('B2 に届いています！ 英語で働ける力です') : t('B2 まで、もう少し。弱い分野を復習に入れました')}</p>
@@ -2637,7 +2646,8 @@
       </section>`;
     const hm = document.getElementById('home'); if (hm) hm.onclick = home; bindRec(); bindBrk();
     const lvl = R.level;
-    if (mode === 'place' && isUni(p0) && placed.re) { const a = document.getElementById('again'); if (placed.year > placed.was) { a.textContent = t('科目選択へ'); a.onclick = regScreen; } else { a.textContent = t('ホームへ'); a.onclick = home; } }
+    if (mode === 'adm') { const a = document.getElementById('again'); a.textContent = t('合格通知を開く'); a.onclick = () => applyScreen(p0.id, 'review'); }
+    else if (mode === 'place' && isUni(p0) && placed.re) { const a = document.getElementById('again'); if (placed.year > placed.was) { a.textContent = t('科目選択へ'); a.onclick = regScreen; } else { a.textContent = t('ホームへ'); a.onclick = home; } }
     else if (mode === 'place' && isUni(p0) && S.apl && S.apl.dept === p0.id && !S.apl.ok) { const a = document.getElementById('again'); a.textContent = t('合格通知を開く'); a.onclick = () => applyScreen(p0.id, 'review'); }
     else if (mode === 'place' && isUni(p0)) { const a = document.getElementById('again'); a.textContent = t('入学許可書を見る'); a.onclick = admitLetter; }
     else if (mode === 'place' || (mode === 'xfer' && xfer.ok)) { const a = document.getElementById('again'); a.textContent = t('科目選択へ'); a.onclick = isUni(p0) ? regScreen : home; }
@@ -2919,7 +2929,7 @@
   }
   /* 学籍（2026-12-06 ひびき「除籍について」「再入学について」「入籍とか」「学籍タブを作って」「学籍履歴とかみれるように」「２年生編入と３年生編入がある」）。
      決まり：入学（新入生・2年編入 30単位認定・3年編入 60単位認定）→ 在学 → 2学期続けて科目を登録しないと「休み中」→ 4学期続けて登録しないと「除籍」。
-     学費がないので、未納による除籍はない。再入学はいつでも申し込めて、取った単位はすべて残り、入学テストはなく、その時の版で続ける。
+     学費がないので、未納による除籍はない。再入学はいつでも申し込めて、取った単位はすべて残り、試験はなく、その時の版で続ける。
      不正による退学（誠実さの規定）だけは、退学から180日たってから新入生として出願（READMIT_DAYS、integrity/ と同じ）。1学期＝約半年（termSpan と同じ）として数える */
   const TERM_DAYS = 182;
   function enrollInfo(p) {
@@ -2970,7 +2980,7 @@
       <li><b>在学</b>：その学期に科目を登録していれば在学です。</li>
       <li><b>休み中</b>：2学期続けて科目を登録しないと「休み中」。届け出はいりません。科目を選べば、すぐ在学にもどります。</li>
       <li><b>除籍</b>：4学期続けて科目を登録しないと除籍。学費がないので、未納による除籍はありません。</li>
-      <li><b>再入学</b>：いつでも申し込めます。取った単位と成績はすべて残り、入学テストはありません。その時の科目の版で続けます。</li>
+      <li><b>再入学</b>：いつでも申し込めます。取った単位と成績はすべて残り、試験はありません。その時の科目の版で続けます。</li>
       <li><b>退学</b>：学業上の誠実さの規定の違反が3回で退学。退学から180日（約半年）たてば、新入生としてもう一度出願できます。</li>
       <li><b>卒業</b>：学位に必要な単位・コア科目・学期の数がそろうと卒業。学位の単位の1/4は、とわなで取ります（在学要件）。</li></ul>`;
   /* 証明書の印刷（2026-12-06 ひびき「成績証明書をプリントするボタンあればいいな」「卒業もまた同じく。（卒業したら）」）。
@@ -3560,10 +3570,10 @@
   const PLEDGE0 = 'I will study English a little every day. Here, I will use only English. I will not give up.';
   const pledgeOf = p => (p && uiLang() === 'ja' && p.pledgeJ) || (p && p.pledge) || PLEDGE0;   // 学科ごとの約束（2026-12-04 ひびき「教養学科なのに誓いの内容が英語学科になってる」）   // 書き写す約束（自分で書くより簡単。2026-12-03 ひびき）
   const myVow = () => { try { return JSON.parse(localStorage.getItem(VOWKEY)) || {}; } catch (e) { return {}; } };
-  // 入学許可書：入学テストのあとに渡す手紙。結果（学年・レベル）つき。→ 科目選択 → 誓約の署名 → 学生証（2026-12-03 ひびき）
+  // 入学許可書：編入試験のあとに渡す手紙。結果（学年・レベル）つき。→ 科目選択 → 誓約の署名 → 学生証（2026-12-03 ひびき）
   /* 2タップで最初の授業へ（2026-12-04 ひびき「UIをよりシンプルに、スタートしやすく」→「2タップで最初の授業へ」）：
      学科を選ぶ → Start で、1年生に入学・おすすめ6科目を申請・週の予定は標準（月水金）にして、すぐ1回目の授業。
-     名前・学ぶ約束（学生証）・入学テストは、最初の授業のあとにホームで案内する（任意。あとからでも） */
+     名前・学ぶ約束（学生証）・編入試験は、最初の授業のあとにホームで案内する（任意。あとからでも） */
   function quickStart(p) {
     enroll(p, 1);
     const r = regOf(p);
@@ -3574,25 +3584,30 @@
     const nu = nextUnit(p);
     if (nu) startUnit(nu.id); else home();
   }
-  // 最初の授業のあと：入学を「正式に」する案内（学ぶ約束と学生証）と、英語は入学テスト（上の学年へ進める）。どちらも任意
+  // 最初の授業のあと：入学を「正式に」する案内（学ぶ約束と学生証）と、英語は編入試験（上の学年へ進める）。どちらも任意
   const welcomeCard = (p, r) => !r.pledge || (!p.noPlace && !r.place && retestState(p) === 'ok') ? `<div class="inote soft welc">
       ${!r.pledge ? `<p><b>🎓 ${t('入学の署名')}</b> · ${t('理念を読み、約束を書き写して署名すると、2回目からの授業に進めます。約2分。')}</p><p><button class="link" id="toSign">${t('署名へ進む')}</button></p>` : ''}
       ${!p.noPlace && !r.place && retestState(p) === 'ok' ? `<p><b>📊 ${t('Know some English?')}</b> · ${t('A 5-minute placement test can move you up a year.')}</p><p><button class="link" id="toPlace">${t('Take the test')}</button></p>` : ''}
     </div>` : '';
   /* 出願（2026-12-05 ひびき「大学に志願するページとかちゃんとつくればやる気出るかも」）：
-     名門大学の出願のように ①学科を選ぶ → ②出願書（名前・学びたいこと・目標）→ ③入学テスト → ④審査中 → ⑤合格通知書 → ⑥入学の署名 → 科目選択。
+     名門大学の出願のように ①学科を選ぶ → ②出願書（名前・学びたいこと・目標）→ ③編入試験 → ④審査中 → ⑤合格通知書 → ⑥入学の署名 → 科目選択。
      「2タップで最初の授業」は別の入り口として残す。出願書の文はこの端末（towana-lang-apply。ログイン中は LANG_SIDE でクラウドにも）。表示は選んだ言語 */
   const APLKEY = 'towana-lang-apply';
   const myApl = () => { try { return JSON.parse(localStorage.getItem(APLKEY)) || {}; } catch (e) { return {}; } };
-  // 教養などの学科の入学テスト：考える力・読む力の6問（成績には入らない。全員1年に入学し、結果は合格通知に書く）
-  const APL_TEST = [
-    ['ノートとペンで1100円。ノートはペンより1000円高い。ペンはいくら？', '50円', ['100円', '10円', '1000円'], 'A notebook and a pen cost 1,100 yen. The notebook costs 1,000 yen more than the pen. How much is the pen?', '50 yen', ['100 yen', '10 yen', '1,000 yen']],
-    ['5台の機械で5個の部品を作るのに5分かかる。100台で100個作るには？', '5分', ['100分', '20分', '1分'], 'Five machines make five parts in five minutes. How long do 100 machines take to make 100 parts?', '5 minutes', ['100 minutes', '20 minutes', '1 minute']],
-    ['ミアは雨の日はいつもバスに乗る。今日ミアは歩いた。かならず正しいのは？', '今日は雨ではない。', ['今日は雨だ。', 'ミアはバスの定期をもっていない。', 'ミアは歩くのが好きだ。'], 'Mia always takes the bus when it rains. Today Mia walked. What must be true?', 'It is not raining today.', ['It is raining today.', 'Mia has no bus pass.', 'Mia likes walking.']],
-    ['「コーヒーを飲む人は長生き」という研究。次にいちばん聞くべきことは？', 'コーヒーを飲む人は、ほかの点でもちがっていないか？', ['コーヒーはいくらか？', 'コーヒーは人気か？', 'コーヒーを発明したのはだれか？'], 'A study finds that coffee drinkers live longer. What is the best next question?', 'Are coffee drinkers different in other ways too?', ['How much does coffee cost?', 'Is coffee popular?', 'Who invented coffee?']],
-    ['「ハチは花から花へ花粉を運ぶ。ハチがいないと多くの果物や野菜はよく育たない。ハチは多くの場所でへっている。」要点は？', 'ハチは食べ物を育てるのに大切で、今あぶない状態にある。', ['ハチは人をさすので危ない。', '果物は花から生まれない。', 'ハチは野菜を食べる。'], '"Bees carry pollen from flower to flower. Without them, many fruits and vegetables grow poorly. Bee numbers are falling in many places." What is the main point?', 'Bees matter for growing food, and they are in trouble.', ['Bees are dangerous because they sting.', 'Fruit does not come from flowers.', 'Bees eat vegetables.']],
-    ['値段が10％上がり、そのあと10％下がった。はじめとくらべると？', '少し安い', ['同じ', '少し高い', '20％安い'], 'A price rose 10% and then fell 10%. Compared with the start, it is now...', 'a little lower', ['the same', 'a little higher', '20% lower']]
-  ];
+  /* 編入試験（2026-12-06 ひびき「編入生は編入試験が必要。新入生は不要」）：
+     英語学科は、いままでの適応型のテスト（startPlace。B1 まで合格で2年、B2 まで合格で3年）。
+     教養（自由専攻）は、入る学年より前の学年の科目（14講そろった科目だけ）の期末の問題から ADM_N 問。80 で合格 → その学年へ。届かなければ1年から。
+     問題のもとが ADM_MIN 講に足りない学年への編入は「準備中」 */
+  const ADM_N = 20, ADM_MIN = 10;
+  const admSubs = (p, yr) => curriculum(p).filter(l => yearOf(l) < yr).flatMap(l => l.subjects).filter(sj => sj.goals && !notReady(sj));
+  function admQs(p, yr) {
+    const sjs = admSubs(p, yr), all = itemsOf(p), per = Math.max(2, Math.ceil(ADM_N / Math.max(1, sjs.length))), qs = [];
+    sjs.forEach(sj => { const us = new Set((sj.units || []).map(u => u.id));
+      weightedPick(all.filter(it => us.has(it.unit) && it.kind !== 'e'), per).forEach(it => { let q = it.kind === 'c' ? readQ(p, it) : makeQ(it, Math.random() < 0.5); if (q.type === 'speak') q = makeQ(it, true); delete q.hint; qs.push(q); }); });
+    return shuffle(qs).slice(0, ADM_N);
+  }
+  const admOpen = (p, yr) => !p.noPlace || admSubs(p, yr).reduce((n, sj) => n + (sj.units || []).length, 0) >= ADM_MIN;
+  function startAdm(yr) { const p = pack(), qs = admQs(p, yr); if (qs.length < ADM_MIN) return applyScreen(p.id); begin({ mode: 'adm', qs, yr }); }
   // 出願はいつも入学のページの下（/univ/admissions/apply/#<学科>）で。ほかのページからは、そこを開く
   function goApply(id) {
     if (PAGE === 'admissions' && SUB === 'apply') return applyScreen(id);
@@ -3613,50 +3628,53 @@
     if (!S.clang) { S.clang = 'ja'; save(); }   // 出願の表示言語＝ My Page の Language（はじめての人は、入口のページと同じ日本語）
     const ja = S.clang === 'ja', L = (a, b) => ja ? a : b, A = myApl();
     const deps = OPEN_D.filter(d => PACKS[d] && isUni(PACKS[d])), dn = d => ja ? PACKS[d].dept : (PACKS[d].deptT || PACKS[d].dept);
-    const steps = [L('出願書', 'Application'), L('入学テスト', 'Entrance test'), L('合格通知', 'Letter')];
-    const bar = k => `<ol class="aplsteps" aria-label="${L('出願の流れ', 'Application steps')}">${steps.map((s, i) => `<li class="${i < k ? 'done' : i === k ? 'now' : ''}"${i === k ? ' aria-current="step"' : ''}><i>${i < k ? '✓' : i + 1}</i><span>${s}</span></li>`).join('')}</ol>`;
+    let kind = ['new', 'x2', 'x3'].includes(A.kind) ? A.kind : 'new';   // 入学の形：新入生（試験なし）・2年編入・3年編入（編入試験）
+    const steps = () => kind === 'new' ? [L('出願書', 'Application'), L('合格通知', 'Letter')] : [L('出願書', 'Application'), L('編入試験', 'Transfer exam'), L('合格通知', 'Letter')];
+    const bar = k => `<ol class="aplsteps" aria-label="${L('出願の流れ', 'Application steps')}">${steps().map((s, i) => `<li class="${i < k ? 'done' : i === k ? 'now' : ''}"${i === k ? ' aria-current="step"' : ''}><i>${i < k ? '✓' : i + 1}</i><span>${s}</span></li>`).join('')}</ol>`;
     const shell = (k, body) => { app.innerHTML = `<section class="admit letter admletter apply"${ja ? ' lang="ja"' : ''}><div class="paper">
         <div class="lhead">${SEAL}<div><p class="uni">TOWANA UNIVERSITY</p><p class="small">${L('入学課 · 出願', 'Office of Admissions · Apply')}</p></div></div>
-        ${bar(k)}${body}</div></section>`; apFrame(); window.scrollTo(0, 0); };
+        <div class="aplbar">${bar(k)}</div>${body}</div></section>`; apFrame(); window.scrollTo(0, 0); };
     if (!step || step === 'form') {
       let dep = id && PACKS[id] ? id : (A.dept && PACKS[A.dept] ? A.dept : '');
+      const KINDS = [['new', L('新入生', 'First-year'), preOpen() ? L('1年から · 試験なし（プレオープン中）', 'Year 1 · no exam (pre-opening)') : L('1年から', 'Year 1')], ['x2', L('2年編入', 'Transfer, year 2'), L('30単位を認定 · 編入試験', '30 credits · transfer exam')], ['x3', L('3年編入', 'Transfer, year 3'), L('60単位を認定 · 編入試験', '60 credits · transfer exam')]];
+      const kOk = k => k === 'new' || !dep || admOpen(PACKS[dep], k === 'x2' ? 2 : 3);
       shell(0, `<h1>${L('出願書', 'Application')}</h1>
-        <p class="lead">${L('2つ書くだけ。そのあと短い入学テストで、合格通知まで約5分です。', 'Just two things. Then a short entrance test and your letter, about 5 minutes.')}</p>
+        <p class="lead">${L('新入生は試験なしで、書くだけで合格通知まで進みます。編入生は、そのあと編入試験があります。', 'First-years need no exam: fill in the form and get your letter. Transfer students then take a transfer exam.')}</p>
         <p class="small"><b>1. ${L('学科', 'Department')}</b></p>
         <div class="chipsrow apldeps">${deps.map(d => `<button class="fchip ${d === dep ? 'on' : ''}" data-ad="${d}" aria-pressed="${d === dep}">${DICON(d)} ${esc(dn(d))}</button>`).join('')}</div>
-        <label class="fld"><span><b>2. ${L('あなたの名前', 'Your name')}</b></span><input id="aNm" maxlength="30" autocomplete="name" value="${esc(myName() || A.name || '')}"></label>
+        <p class="small"><b>2. ${L('入学の形', 'How you enter')}</b></p>
+        <div class="aplkinds">${KINDS.map(([k, a, b]) => `<button class="aplk ${k === kind ? 'on' : ''}" data-ak="${k}" aria-pressed="${k === kind}"><b>${a}</b><span>${b}</span></button>`).join('')}</div>
+        <p class="small" id="aKnote"></p>
+        <label class="fld"><span><b>3. ${L('あなたの名前', 'Your name')}</b></span><input id="aNm" maxlength="30" autocomplete="name" value="${esc(myName() || A.name || '')}"></label>
         <label class="fld"><span>${L('学びたいこと（任意・ひとこと。合格通知に書かれます）', 'What you want to learn (optional, one line; quoted in your letter)')}</span><input id="aWhy" maxlength="120" value="${esc(A.why || '')}" placeholder="${L('例：人の心のしくみを知りたい', 'e.g. how people think')}"></label>
-        <button class="go big" id="aNext" disabled>${L('入学テストへ', 'Go to the entrance test')}</button>
+        <button class="go big" id="aNext" disabled></button>
         <p class="small">${L('出願書はこの端末にだけ残ります。書いた内容で落とすことはありません。', 'Your form stays only on this device. Nobody is turned down for what they write.')}
           · <button class="link" data-al="${ja ? 'en' : 'ja'}"${ja ? '' : ' lang="ja"'}>${ja ? 'English' : '日本語'}</button> · <button class="link" id="aplBack">${L('やめる', 'Cancel')}</button></p>`);
-      const $$ = x => document.getElementById(x), ok = () => { $$('aNext').disabled = !dep || !$$('aNm').value.trim(); };
+      const $$ = x => document.getElementById(x), ok = () => {
+        if (!kOk(kind)) kind = 'new';
+        app.querySelectorAll('[data-ak]').forEach(x => { const on = x.dataset.ak === kind; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.disabled = !kOk(x.dataset.ak); });
+        app.querySelector('.aplbar').innerHTML = bar(0);
+        const eng = dep && !PACKS[dep].noPlace, yrs = kind === 'x2' ? L('1年', 'year-1') : L('1〜2年', 'year 1–2');
+        $$('aKnote').textContent = (kind === 'new' ? L('試験はありません。1年の科目から始めます。', 'No exam. You start with year-1 courses.')
+          : eng ? L('編入試験：英語の力を約5分で判定します。B1 まで合格で2年、B2 まで合格で3年から。届かなければ1年から入学します。', 'Transfer exam: about 5 minutes on your English. B1 means year 2, B2 means year 3. Otherwise you start in year 1.')
+          : L(`編入試験：${yrs}の科目から${ADM_N}問。80 点で合格です。届かなければ1年から入学します。`, `Transfer exam: ${ADM_N} questions from ${yrs} courses. Pass at 80. Otherwise you start in year 1.`))
+          + (dep && (!kOk('x2') || !kOk('x3')) ? ' ' + L('（科目がまだそろっていない学年への編入は、準備中です）', '(Transfer into some years opens once their courses are ready.)') : '');
+        $$('aNext').textContent = kind === 'new' ? L('出願して、合格通知へ', 'Apply and get my letter') : L('編入試験へ', 'Go to the transfer exam');
+        $$('aNext').disabled = !dep || !$$('aNm').value.trim(); };
       app.querySelectorAll('[data-ad]').forEach(b => b.onclick = () => { dep = b.dataset.ad; app.querySelectorAll('[data-ad]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); ok(); });
+      app.querySelectorAll('[data-ak]').forEach(b => b.onclick = () => { kind = b.dataset.ak; ok(); });
       app.querySelectorAll('[data-al]').forEach(b => b.onclick = () => { S.clang = b.dataset.al; save(); applyScreen(dep); });
       $$('aNm').oninput = ok; ok();
       $$('aplBack').onclick = () => location.assign(urlOf('admissions'));
       $$('aNext').onclick = () => {
-        const rec = { dept: dep, name: $$('aNm').value.trim(), why: $$('aWhy').value.trim(), date: today() };
+        const rec = { dept: dep, kind, name: $$('aNm').value.trim(), why: $$('aWhy').value.trim(), date: today() };
         try { localStorage.setItem(APLKEY, JSON.stringify(rec)); } catch (e) { /* なし */ }
-        setName(rec.name); S.apl = { dept: dep, d: today() }; S.lang = dep; save();
-        if (!pack().noPlace) return startPlace();   // 英語学科：いつもの入学テスト（終わると「合格通知を開く」）
-        applyScreen(dep, 'test');
+        setName(rec.name); S.apl = { dept: dep, d: today(), kind }; S.lang = dep; save();
+        if (kind === 'new') return applyScreen(dep, 'review');   // 新入生：試験なし
+        if (!pack().noPlace) return startPlace();   // 英語学科の編入試験（終わると「合格通知を開く」）
+        startAdm(kind === 'x2' ? 2 : 3);
       };
       return;
-    }
-    if (step === 'test') {
-      const qs = APL_TEST.map(x => ja ? [x[0], x[1], x[2]] : [x[3], x[4], x[5]]);
-      let i = 0, got = 0;
-      const ask = () => {
-        if (i >= qs.length) { S.apl = Object.assign(S.apl || {}, { test: [got, qs.length] }); save(); return applyScreen(id, 'review'); }
-        const [q, a, bad] = qs[i], opts = shuffle([a].concat(bad));
-        shell(1, `<h1>${L('入学テスト', 'Entrance test')}</h1>
-          <p class="small">${L('考える力と読む力の6問。成績には入りません。自分の力で答えてください。', 'Six questions on thinking and reading. Not part of your grades. Answer on your own.')} · ${i + 1} / ${qs.length}</p>
-          <span class="qbar" aria-hidden="true"><i style="width:${Math.round(i / qs.length * 100)}%"></i></span>
-          <p class="prompt aplq">${esc(q)}</p>
-          <div class="opts">${opts.map((o, k) => `<button class="opt" data-k="${k}"><span class="key">${k + 1}</span><span>${esc(o)}</span></button>`).join('')}</div>`);
-        app.querySelectorAll('.opt').forEach(b => b.onclick = () => { if (opts[+b.dataset.k] === a) got++; i++; app.querySelectorAll('.opt').forEach(x => { x.disabled = true; }); b.classList.add('picked'); setTimeout(ask, 220); });
-      };
-      return ask();
     }
     if (step === 'review') {
       const p = PACKS[id]; S.lang = id;
@@ -3678,7 +3696,8 @@
           <p>${t('おめでとうございます。')}</p>
           <p class="lead">${t('あなたを{0}の{1}年生として、入学を許可します。', esc(nm(p, 'dept')), yr)}</p>
           <dl class="lfacts">
-            ${r.top ? `<div><dt>${t('入学テスト')}</dt><dd>${t('{0} まで合格', esc(r.top))}</dd></div>` : apl && S.apl.test ? `<div><dt>${t('入学テスト')}</dt><dd>${t('{0} / {1} 問', S.apl.test[0], S.apl.test[1])}</dd></div>` : ''}
+            <div><dt>${t('入学の形')}</dt><dd>${esc(enrollInfo(p).entName)}</dd></div>
+            ${r.top ? `<div><dt>${t('編入試験')}</dt><dd>${t('{0} まで合格', esc(r.top))}</dd></div>` : r.adm ? `<div><dt>${t('編入試験')}</dt><dd>${t('{0} 点', r.adm.sc)}${r.adm.ok ? '' : ' · ' + t('{0}年編入の基準に届かず', r.adm.want)}</dd></div>` : ''}
             <div><dt>${t('学年')}</dt><dd>${t('{0}年生', yr)}${lvs.length ? ' · ' + esc([...new Set(lvs)].join(' → ')) : ''}</dd></div>
             ${yr > 1 ? `<div><dt>${t('認定した単位')}</dt><dd>${t('{0} 単位ぶん', earned(p).T)}</dd></div>` : ''}
             <div><dt>${t('入学日')}</dt><dd>${esc(dLong(r.enrolled || today()))}</dd></div>
@@ -4267,6 +4286,9 @@
      中身は日本語だけ（view = 'chart'）。お知らせは NEWS に足す（新しいものを上に） */
   const USITE = { about: ['🏛️', '大学案内', '理念・使命・価値・学年暦'], academics: ['📚', '学部と学科', '5つの学部と学科・科目カタログ'], admissions: ['🎓', '入学', '新入生・編入生・始められる日'], life: ['🌱', '学生生活', '在学生の入口・学びの道具'], news: ['📰', 'お知らせ', '新しいこと'] };
   const NEWS = [
+    ['2026-12-06', 'とわな大学は2027年3月に開学します', 'いまはプレオープン（試行）中です。だれでも出願して学べ、とった単位と学籍は開学のあとも続きます。入学のページに2027年度の学生募集（募集要項と日程）を載せました。'],
+    ['2026-12-06', '新入生と編入生で、入学の流れを分けました', '新入生は、プレオープン中は試験なしで入学できます。2027年3月の開学からは、新入生にも入学試験（生活の基本の知識が中心、20〜25問）を設けます。2年編入・3年編入は編入試験に合格すると、30単位・60単位を認定します。'],
+    ['2026-12-06', '学籍タブができました', '学習ページで、いまの学籍（在学・休み中・除籍・卒業）と、入学からの学籍の履歴が見られます。'],
     ['2026-12-06', '英語の名前を Towana University にしました', '日本語の名前は、とわな大学のままです。出願は入学のページからです。'],
     ['2026-12-06', '文字と、校名の言語を新しくしました', '文字は Noto と Source の一族にそろえ、本文を大きく、行間を広くしました。校名は1つの言語だけで出し、上の言語の切りかえで日本語・English・한국어・中文を選べます。'],
     ['2026-12-06', '校章が「双葉」になりました', '1つの種（Wonder）から、「なぜ？」と「ありがとう」の2枚の葉が開く形です。正式な書類には、双葉を葉の輪で囲んだ、文字のない円の印を使います。'],
@@ -4295,7 +4317,11 @@
   function paintBrand() { const b = document.querySelector('.top .brand'); if (b) b.innerHTML = `<img src="seal.svg" alt=""><span lang="${uLangAttr()}">${esc(uName())}</span>`; paintName(); }
   document.addEventListener('change', e => { if (e.target && e.target.matches && e.target.matches('.uwlsel, .mylsel')) setULang(e.target.value); });
   const UW_LOGO = `<img class="uwlogo" src="seal.svg" alt="" width="52" height="52">`;   // 紋章の右に大学名（2026-12-06 ひびき）
-  const usNav = cur => { const mine = enrolled(); return `<header class="uwhead"><div class="uwbar"><div class="uw-in"><span>オンラインの大学 · Online university</span><span class="uwutil">${mine ? `<a href="${urlOf('home')}">マイ学習</a>` : `<a href="${urlOf('life')}">在学生の方</a>`}<a href="${urlOf('mypage')}">${mine ? 'マイページ' : 'ログイン'}</a><a href="catalog/">科目カタログ</a>${uLangSel('uwlsel')}</span></div></div>
+  /* 開学（2026-12-06 ひびき「とわな大学は２０２７年３月に創立することにしよ。今は、仮オープンにすればいいだろうか」→「おおね」）：
+     開学＝2027年3月、開学後の最初の学期は 3/30 からの春〜夏学期。それまではプレオープン（試行）。プレオープン中の単位と学籍はそのまま続く */
+  const OPEN_DAY = '2027-03-30', preOpen = () => today() < OPEN_DAY;
+  const PREOPEN = () => preOpen() ? `<p class="preopen"><b>2027年3月開学</b><span>ただいまプレオープン中です。いまから学べて、とった単位と学籍は開学のあとも続きます。</span></p>` : '';
+  const usNav = cur => { const mine = enrolled(); return `<header class="uwhead"><div class="uwbar"><div class="uw-in"><span>${preOpen() ? '2027年3月開学 · ただいまプレオープン中' : 'オンラインの大学 · Online university'}</span><span class="uwutil">${mine ? `<a href="${urlOf('home')}">マイ学習</a>` : `<a href="${urlOf('life')}">在学生の方</a>`}<a href="${urlOf('mypage')}">${mine ? 'マイページ' : 'ログイン'}</a><a href="catalog/">科目カタログ</a>${uLangSel('uwlsel')}</span></div></div>
     <div class="uw-in uwmain"><a class="uwbrand" href="${urlOf('univ')}">${UW_LOGO}<span><b lang="${uLangAttr()}" class="ul-${ulang()}">${esc(uName())}</b></span></a>
     <nav class="uwnav" aria-label="大学のページ">${UPG.map(k => `<a href="${urlOf(k)}" class="${cur === k ? 'on' : ''}"${cur === k ? ' aria-current="page"' : ''}>${USITE[k][1]}</a>`).join('')}</nav>
     </div></header>`; };   // 出願するボタンはなし。出願は入学のページで（2026-12-06 ひびき「出願するは不要。入学でやるから」）
@@ -4330,6 +4356,7 @@
         ${usNav('top')}
         <section class="uwhero"><div class="uw-in"><div class="uwhero-t">
           <p class="uwkick">${esc((ab.motto || 'Lux et Nexus').toUpperCase())}</p>
+          ${preOpen() ? `<p class="uwopen">2027年3月開学 · プレオープン中</p>` : ''}
           <h1>物語で学ぶ、<br>オンラインの大学。</h1>
           <p class="uwlead">世界のトップ大学の学びの体験を、だれでも、いちばん効率よく。どの授業も実話から始まる物語です。</p>
           <div class="uwcta">${mine ? `<a class="uwbtn" href="${urlOf('home')}">▶ マイ学習へ</a><span class="uwnow">${esc(termName(mine))}</span>` : `<a class="uwbtn" href="${urlOf('admissions')}">入学について</a><a class="uwmore" href="${urlOf('academics')}">学部と学科を見る →</a>`}</div></div></div></section>
@@ -4338,7 +4365,7 @@
         <section class="uwsec alt"><div class="uw-in uwcols">
           <div class="uwnewsbox"><div class="uwsech"><h2>お知らせ</h2><a href="${urlOf('news')}">一覧 →</a></div>${newsList(4)}</div>
           <aside class="uwcal"><div class="uwsech"><h2>学年暦</h2><a href="${urlOf('about/calendar')}">くわしく →</a></div><ul>${yr.map(q => `<li class="${q.s <= today() && today() <= q.e ? 'now' : ''}"><b>${esc(q.n)}学期</b><span>${esc(dShort(q.s))} 〜 ${esc(dShort(q.e))}</span></li>`).join('')}</ul></aside></div></section>
-        <section class="uwsec"><div class="uw-in uwjoin"><div><h2>いつでも、ここから始められます。</h2><p>出願書・入学テスト・合格通知まで約5分。ログインしなくても出願できます。</p></div>${mine ? `<a class="uwbtn" href="${urlOf('home')}">マイ学習へ</a>` : `<a class="uwbtn" href="${urlOf('admissions')}">入学について</a>`}</div></section>
+        <section class="uwsec"><div class="uw-in uwjoin"><div><h2>いつでも、ここから始められます。</h2><p>新入生は試験なし。出願書を書けば、その日から学べます。ログインしなくても出願できます。</p></div>${mine ? `<a class="uwbtn" href="${urlOf('home')}">マイ学習へ</a>` : `<a class="uwbtn" href="${urlOf('admissions')}">入学について</a>`}</div></section>
         ${usFoot()}
       </div>`;
     app.querySelectorAll('[data-apply]').forEach(b => b.onclick = () => goApply());
@@ -4411,23 +4438,43 @@
       };
       h = sub ? (AC[sub] || fac(sub)) : idx('academics', `<p>大学 → 学部 → 学科 → 専攻。学部は学科のまとまり、学科は科目の分野、専攻は学科の中の道すじです。所属や専攻を決めなくても、どの科目もとれます。</p>`) + `<p><a class="go ghost" href="catalog/">科目カタログ（すべての科目） →</a></p>`;
     } else if (k === 'admissions') {
-      const sp = termSpan(today());
+      const OT = termSpan(OPEN_DAY);
       // 新入生と編入生を1つのページに（2026-12-06 ひびき「入学ページに新入生と編入生ページを一つのページでする」）：上で2つを並べ、下にそれぞれの流れ
-      h = `<p>とわな大学への入学は2つ。はじめて大学で学ぶ<b>新入生</b>と、途中の学年から入る<b>編入生</b>です。どちらも同じ出願から始まります。</p>
-        <div class="upaths uadm"><a href="#fresh" data-jump="fresh"><b>新入生</b><span>はじめて大学で学ぶ人。1年から（英語学科は、入学テストで2年からになることも）。</span><em>流れを見る ↓</em></a>
-        <a href="#xfer" data-jump="xfer"><b>編入生</b><span>すでに力がある人、とわなで準学士をとった人。3年から。</span><em>流れを見る ↓</em></a></div>
+      h = `${PREOPEN()}
+        <p>とわな大学への入学は2つ。はじめて大学で学ぶ<b>新入生</b>と、途中の学年から入る<b>編入生</b>（2年編入・3年編入）です。どちらも同じ出願書から始まります。</p>
+        <div class="upaths uadm"><a href="#fresh" data-jump="fresh"><b>新入生</b><span>1年から。プレオープン中は試験なし。2027年3月の開学からは入学試験があります。</span><em>流れを見る ↓</em></a>
+        <a href="#xfer" data-jump="xfer"><b>編入生</b><span>2年編入（30単位を認定）・3年編入（60単位を認定）。編入試験があります。</span><em>流れを見る ↓</em></a></div>
         ${mine ? `<button class="go big" id="toStudy">▶ マイ学習へ</button>` : `<button class="go big" id="toApply">出願する</button>`}
-        <p class="small">ぜんぶで約5分。ログインしなくても出願できます。</p>
+        <p class="small">${preOpen() ? '新入生は約2分（プレオープン中は試験なし）。' : ''}ログインしなくても出願できます。</p>
         <h2 class="group" id="fresh">新入生</h2>
-        <ol class="usteps"><li><b>出願書</b><span>学びたいことと、学ぶ時間</span></li><li><b>入学テスト</b><span>いまの力をはかって、始める学年を決めます</span></li><li><b>合格通知</b><span>入学の誓いに署名して、入学です</span></li></ol>
-        <div class="ucols3 two"><div><b>英語学科</b><p>ゼロからでも始められます。入学テストで A2 の力があれば2年から。</p></div><div><b>専攻未定</b><p>入門の科目から。学科を選ばずに、好きな科目をとれます。</p></div></div>
+        <ol class="usteps"><li><b>出願書</b><span>学科と名前、学びたいこと（ひとこと）</span></li><li><b>合格通知</b><span>プレオープン中は試験なし。開学からは入学試験（20〜25問）のあとに</span></li><li><b>入学の署名</b><span>学ぶ約束に署名して入学。その日から学べます</span></li></ol>
+        <div class="ucols3 two"><div><b>英語学科</b><p>ゼロからでも始められます。1年の A1 から。</p></div><div><b>自由専攻</b><p>入学すると、だれでも自由専攻から。どの学部の科目も自由にとれます。</p></div></div>
         <h2 class="group" id="xfer">編入生</h2>
-        <ol class="usteps"><li><b>出願書</b><span>新入生と同じ出願書です</span></li><li><b>テスト</b><span>入学テストで B2 の力があれば、3年から入学できます</span></li><li><b>認定と合格通知</b><span>1〜2年の分は入学のときに認定。署名して入学です</span></li></ol>
-        <div class="ucols3 two"><div><b>とわなの準学士から</b><p>60単位で準学士をとったあと、編入学テストに合格すると3年へ進めます。</p></div><div><b>足りない基礎は</b><p>1〜2年の内容で抜けているところは、橋わたしの科目（ブリッジ）で補えます。</p></div></div>
-        <h2 class="group">いつ始められるか</h2>
-        <p>新入生も編入生も、いつでも始められます。いま出願すると <b>${esc(sp.n)}</b>（${esc(dShort(sp.s))} 〜 ${esc(dShort(sp.e))}）です。</p>
-        <h2 class="group">必要なもの</h2>
-        <p>スマホかパソコンだけ。記録はこの端末に残ります。ログインすると、別の端末でも続きから学べます。</p>`;
+        <ol class="usteps"><li><b>出願書</b><span>新入生と同じ出願書で「2年編入」か「3年編入」を選びます</span></li><li><b>編入試験</b><span>英語学科は英語の力を約5分で（B1 で2年・B2 で3年）。自由専攻は、それより前の学年の科目から20問で、80点で合格</span></li><li><b>認定と合格通知</b><span>2年編入は30単位、3年編入は60単位を入学のときに認定。届かなければ1年から入学します</span></li></ol>
+        <div class="ucols3 two"><div><b>とわなの準学士から</b><p>60単位で準学士をとったあと、B2 チェックに合格すると3年へ進めます。</p></div><div><b>足りない基礎は</b><p>1〜2年の内容で抜けているところは、橋わたしの科目（ブリッジ）で補えます。学位の単位の1/4は、とわなで取ります。</p></div></div>
+        <h2 class="group" id="boshu">学生募集（2027年度）</h2>
+        <table class="tr ureq"><tbody>
+          <tr><th>募集する課程</th><td>${(PACKS[UNI].degrees || []).concat(PACKS.en ? (PACKS.en.degrees || []) : []).filter((g, i, a) => a.findIndex(x => x.title === g.title) === i).map(g => esc(g.title) + '（' + g.total + '単位）').join('、') || '準学士（60単位）・学士（120単位）'}</td></tr>
+          <tr><th>学科</th><td>英語学科・自由専攻（教養学部ほか、すべての学部の科目をとれます）</td></tr>
+          <tr><th>募集人数</th><td>定員はありません（オンラインのため）。2027年度の目安は、新入生 1,000人・編入生 200人です。</td></tr>
+          <tr><th>出願資格</th><td>年齢・学歴の条件はありません。自分で学びを進められる人。編入生は、編入試験に合格すること。</td></tr>
+          <tr><th>選考</th><td>新入生：入学試験（2027年3月の開学から。とわな付属高校で学ぶ内容＝お金・心・人との関係・体と暮らしなど生活に必要な基本の知識が中心。範囲は広く20〜25問。常識で解ける問いもあります）。プレオープン中は試験なし。編入生：編入試験（80点で合格。英語学科は B1・B2 の判定）。</td></tr>
+          <tr><th>出願期間</th><td>随時（いつでも）。出願した日の学期から学べます。開学後の最初の学期から学ぶ人は、${esc(dLong(OT.s))}の前日までに。</td></tr>
+          <tr><th>入学の時期</th><td>随時。開学後の最初の学期は ${esc(OT.n)}（${esc(dLong(OT.s))} 〜 ${esc(dLong(OT.e))}）。</td></tr>
+          <tr><th>費用</th><td>入学金・授業料はかかりません。単位につながる試験には、開学後に試験料をいただく予定です（額は決まりしだいお知らせします。プレオープン中は無料）。</td></tr>
+          <tr><th>必要なもの</th><td>スマホかパソコン。記録はこの端末に残ります。ログインすると、別の端末でも続きから学べます。</td></tr>
+        </tbody></table>
+        <h3>日程</h3>
+        <table class="tr ureq"><tbody>
+          <tr><th>2026年12月</th><td>プレオープン（試行）はじまり・出願の受け付けはじまり</td></tr>
+          <tr><th>2027年1月</th><td>科目の1月版（改善した内容）</td></tr>
+          <tr><th>2027年3月</th><td>とわな大学 開学（創立）。新入生の入学試験はじまり</td></tr>
+          <tr><th>${esc(dLong(OT.s))}</th><td>開学後の最初の学期（${esc(OT.n)}）はじまり</td></tr>
+        </tbody></table>
+        <p class="small">プレオープン中にとった単位と学籍は、開学のあともそのまま続きます。</p>
+        <h2 class="group" id="plan">今後の予定</h2>
+        <ul class="strl"><li>2027年3月の開学から、新入生にも入学試験を設けます。中身は、とわな付属高校で学ぶ内容です。専門知識よりも、生活に必要な基本の知識が中心で、範囲は広く、20〜25問ほど。試験の問題は、付属高校の内容が決まってから作ります。</li>
+        <li>とわな付属高校を卒業した人は、試験なしで入学できます（内部進学）。</li></ul>`;
     } else if (k === 'life') {
       const L4 = [['home', '🏠', 'マイ学習', '今学期の科目と、今週やる分'], ['register', '📖', '科目選択', '次に学ぶ科目を選ぶ'], ['transcript', '📄', '成績', '単位・GPA・成績表'], ['status', '🪪', '学籍', '在学の状態・履歴・決まり'], ['grad', '🎓', '卒業', '必要な単位と残り'], ['mypage', '👤', 'マイページ', '名前・ログイン・設定']];
       const LF = {
@@ -4722,7 +4769,7 @@
           row(my('name'), t('名前'), esc(myName() || t('まだ'))),
           uni && row('data-go="id"', t('学生証と署名'), r.pledge ? '' : t('署名がまだ')),
           uni && row('data-go="status"', t('学籍の状態と履歴'), t(ST_NAME[enrollInfo(p).st])),   // くわしくは学籍タブ（重ねて出さない）
-          uni && r.place && row('data-go="ptest"', t('入学テストの結果'), ''),
+          uni && r.place && row('data-go="ptest"', t('編入試験の結果'), ''),
           uni && (window.DEPT_INTRO || {})[p.id] && row('data-go="dept"', t('学科紹介・教育課程'), '')])}
         ${grp(t('学び'), [
           term && row(my('week'), t('わたしの週'), esc(wk)),
@@ -4886,7 +4933,7 @@
   function pageName(short) {
     if (R) { const w = R.unit ? unitWhere(R.unit) : ''; return modeName() + (w ? ' · ' + w : ''); }
     const [k, a] = curHash().split('/'), p = pack(), x = p && a && isUni(p) ? infoOf(p, a) : null;
-    const M = { home: 'マイ学習', review: '今日の復習', map: '知識マップ', register: '科目選択', transcript: '成績', grad: '卒業', status: '学籍', mypage: 'マイページ', 'entrance-report': '入学テストの結果', aptitude: '適性ラボ' };
+    const M = { home: 'マイ学習', review: '今日の復習', map: '知識マップ', register: '科目選択', transcript: '成績', grad: '卒業', status: '学籍', mypage: 'マイページ', 'entrance-report': '編入試験の結果', aptitude: '適性ラボ' };
     if (M[k] && PAGE === 'learn') return k === 'transcript' ? grName() : t(M[k]);
     if (k === 'syllabus') return t('シラバス') + (x ? ' · ' + x.code : '');
     if (k === 'course') return x ? (short ? x.code : x.code + ' ' + nm(x.sj)) : t('科目のページ');
@@ -4896,7 +4943,7 @@
     return t('マイ学習');
   }
   /* 授業・ミニテスト・結果の画面（上の帯がない画面）でも、いまどこかを1行で（2026-12-06 ひびき「学習ページとかミニテストとか、そのページの名前を見えやすいところに」） */
-  const MODE_NAME = { unit: 'ミニテスト', review: '今日の復習', final: '期末試験', prac: '練習テスト', test: '認定テスト', place: '入学テスト', xfer: 'B2 チェック（任意）', cbe: '試験で単位', rush: '60秒ラッシュ' };
+  const MODE_NAME = { unit: 'ミニテスト', review: '今日の復習', final: '期末試験', prac: '練習テスト', test: '認定テスト', place: '編入試験', adm: '編入試験', xfer: 'B2 チェック（任意）', cbe: '試験で単位', rush: '60秒ラッシュ' };
   function modeName(mode) { if (!mode && R && R.mode === 'unit' && !R.readDone && R.passage) return t('授業'); return t(MODE_NAME[mode || (R && R.mode)] || 'テスト'); }
   function unitWhere(u) {
     const p = pack(), x = p && isUni(p) ? sjInfo(p).find(y => (y.sj.units || []).some(z => z.id === u.id)) : null;

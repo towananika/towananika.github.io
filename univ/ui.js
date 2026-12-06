@@ -37,7 +37,7 @@ window.LANG_UI = {
     '声に出す': 'Say it out loud', '聞いたら 🔊 のあとにまねして言うと、話す力にもつながります（アウトプット仮説：Swain 1985）。': 'Repeating after 🔊 also builds speaking (output hypothesis: Swain 1985).',
     // 結果
     '🎓 {0} 修了！ もう「{1}」レベルです': '🎓 {0} complete! You can now: {1}', 'レベルアップ！ Lv {0}「{1}」': 'Level up! Lv {0} “{1}”',
-    '{0} 認定テスト': '{0} exam', '{0}力テスト': '{0} entrance test', '復習': 'Review', '{0} まで合格': 'Passed up to {0}', '{0} がちょうどいい段階': '{0} is your level',
+    '{0} 認定テスト': '{0} exam', '{0}力テスト': '{0} transfer exam', '復習': 'Review', '{0} まで合格': 'Passed up to {0}', '{0} がちょうどいい段階': '{0} is your level',
     '{0} ＝「{1}」力はもうあります。': 'You already have {0}: {1}.',
     '合格！ この段階の単位をすべて認定': 'Passed! All credits for this term granted.', '合格（80% 以上）': 'Passed (80%+)', '80% で合格。もう一回！': 'The pass mark is 80%. Try again!',
     '＋宝箱 {0}': '+ chest {0}', '正解': 'Correct', '最長連鎖': 'Best chain', '全部ともった！ ボーナス +20 XP': 'All lit! Bonus +20 XP',
@@ -64,13 +64,13 @@ window.LANG_UI = {
     '1ラウンド10問・約3分。最後の1問は XP 2倍。正解した語も、1日・2日・4日…と間をあけて復習に戻ってきます。': '10 questions, about 3 minutes. The last one is worth double XP. Words you get right come back for review after 1, 2, 4… days.',
     '復習 {0}問': 'Review {0}', 'つづき：': 'Continue: ',
     // 入学・学年
-    '入学テスト（約4分）': 'Entrance test (about 4 min)', 'A1〜B2 を判定。B1 まで合格なら2年生、B2 まで合格なら3年生から始められます': 'Checks A1 to B2. Pass up to B1 to start in Year 2; pass up to B2 to start in Year 3.',
-    'まず入学テストで、どの学年から始めるかを決めましょう。': 'First, take the entrance test to find which year to start in.',
+    '編入試験（約4分）': 'Transfer exam (about 4 min)', 'A1〜B2 を判定。B1 まで合格なら2年生、B2 まで合格なら3年生から始められます': 'Checks A1 to B2. Pass up to B1 to start in Year 2; pass up to B2 to start in Year 3.',
+    'まず編入試験で、どの学年から始めるかを決めましょう。': 'First, take the transfer exam to find which year to start in.',
     '1年生から始める': 'Start in Year 1', '{0}年生': 'Year {0}', 'おすすめ': 'Recommended',
     'あなたは{0}年生。{0}年生の科目がおすすめですが、どの学年の科目も受けられます。': 'You are in Year {0}. Year {0} subjects are recommended, but you can take any subject.',
     '{0}年生から始めます。それより前の学年の単位は認定しました。': 'You start in Year {0}. Credits for the earlier years have been granted.',
     'A1 にまだ届いていません。1年生から始めます。': 'Not at A1 yet. You start in Year 1.', '{0}年生に進級！': 'Promoted to Year {0}!',
-    '入学テストを受け直す': 'Retake the entrance test', '新しいことば': 'New words', 'まず覚える': 'Learn first', '問題へ': 'Start the questions', 'よくある間違い': 'Common mistake', '声に出して言う': 'Say it out loud', 'ゆっくり': 'Slower', '1回目：聞くだけ（字は見ないで）': 'Round 1: just listen (no text)', '2回目：読みながら聞く（線の語はタップ）': 'Round 2: listen and read (tap underlined words)', '3回目：まねして言う（シャドーイング）': 'Round 3: repeat after them (shadowing)', '会話を見る': 'Show the conversation', '🎤 話す': '🎤 Speak', '今は話せない': 'Can’t speak now', '聞き取り中…': 'Listening…', '聞こえた：': 'I heard: ', '聞き取れませんでした。もう一度どうぞ': 'I didn’t catch that. Try again.', '語彙と文で見た目安です。': 'This is a rough guide based on words and sentences.'
+    '編入試験を受け直す': 'Retake the transfer exam', '新しいことば': 'New words', 'まず覚える': 'Learn first', '問題へ': 'Start the questions', 'よくある間違い': 'Common mistake', '声に出して言う': 'Say it out loud', 'ゆっくり': 'Slower', '1回目：聞くだけ（字は見ないで）': 'Round 1: just listen (no text)', '2回目：読みながら聞く（線の語はタップ）': 'Round 2: listen and read (tap underlined words)', '3回目：まねして言う（シャドーイング）': 'Round 3: repeat after them (shadowing)', '会話を見る': 'Show the conversation', '🎤 話す': '🎤 Speak', '今は話せない': 'Can’t speak now', '聞き取り中…': 'Listening…', '聞こえた：': 'I heard: ', '聞き取れませんでした。もう一度どうぞ': 'I didn’t catch that. Try again.', '語彙と文で見た目安です。': 'This is a rough guide based on words and sentences.'
   },
   zh: {
     '言語学習': '语言学习', '日本語で表示': '用日语显示', '効果音オン': '音效开', '効果音オフ': '音效关',
@@ -102,7 +102,7 @@ window.LANG_UI = {
     '復習 {0}問': '复习 {0} 题', 'つづき：': '继续：', '新しいことば': '新词', 'まず覚える': '先学一学', '問題へ': '开始做题', 'よくある間違い': '常见错误', '声に出して言う': '说出来', 'ゆっくり': '慢一点', '1回目：聞くだけ（字は見ないで）': '第1遍：只听（不看字）', '2回目：読みながら聞く（線の語はタップ）': '第2遍：边听边读（点有线的词）', '3回目：まねして言う（シャドーイング）': '第3遍：跟着说（影子跟读）', '会話を見る': '看对话', '🎤 話す': '🎤 说', '今は話せない': '现在不方便说', '聞き取り中…': '正在听…', '聞こえた：': '听到：', '聞き取れませんでした。もう一度どうぞ': '没听清，请再说一次。'
   }
 };
-// 大学（英語学科）：入学テスト・科目選択・成績表・学位（2026-12-02）
+// 大学（英語学科）：編入試験・科目選択・成績表・学位（2026-12-02）
 Object.assign(window.LANG_UI.en, {
   '今日の復習': 'Today’s review', '{0} / {1} 問 正解。また明日。': '{0} / {1} right. See you tomorrow.', '正しくは': 'The answer is', '本文：': 'The text says: ',
   '今週できるようになったこと：': 'This week you learned to:', '今週合格した講：': 'Passed this week:', 'ほか {0}': '+{0} more', '{0}：好きで、よくできる分野です。': '{0}: you enjoy it and do well.', 'おすすめ：': 'Try: ',
@@ -111,7 +111,7 @@ Object.assign(window.LANG_UI.en, {
   '入学前': 'Not enrolled yet', '卒業': 'Graduated', '準学士 · 編入学テスト待ち': 'Associate degree · transfer exam next',
   '{0} 修了！': '{0} complete!', '{0} を取得！': 'You earned the {0}!', 'F（次の学期に取り直せます）：': 'F (you can retake it next term): ',
   '3年（学士の課程）へは、編入学テストに合格すると進めます。': 'Pass the transfer exam to move on to junior year (the bachelor\'s program).',
-  '補強': 'Practice', '入学テスト': 'Entrance test', 'いまの英語の力を見て、何年生から始めるかを決めます。': 'We check your English now and decide which year you start in.',
+  '補強': 'Practice', '編入試験': 'Transfer exam', 'いまの英語の力を見て、何年生から始めるかを決めます。': 'We check your English now and decide which year you start in.',
   '約5分': 'About 5 minutes', 'A1 から B2 まで、1段階5問': 'A1 to B2, 5 questions per level', '語彙・文・読む・聞く': 'Vocabulary, sentences, reading, listening',
   '音が出せるところで': 'Find a place where you can play sound', 'B1 まで合格 → 2年生': 'Pass up to B1 → sophomore', 'B2 以上 → 3年生から': 'B2 or higher → junior',
   'テストを始める': 'Start the test', 'テストなしで1年生から始める': 'Skip the test and start as a freshman',
@@ -175,10 +175,10 @@ Object.assign(window.LANG_UI.en, {
   '18単位をこえた科目は「単位外」で受けられます（記録は残ります）。': 'Over 18 credits? You can still take it as non-credit.', '科目選択を見直す': 'Change courses',
   '学校について': 'About the school', 'ビジョン': 'Vision', 'ミッション': 'Mission'
 });
-// My Campus・入学許可書・週の予定・適応型の入学テスト・学び方（2026-12-02 企画書どおり。短い英語で）
+// My Campus・入学許可書・週の予定・適応型の編入試験・学び方（2026-12-02 企画書どおり。短い英語で）
 Object.assign(window.LANG_UI.en, {
   '4年で、ゼロから B2 へ。': 'Zero to B2 in four years.', '年': 'years', '単位 / 学期': 'credits a term', 'レベル': 'level',
-  'まず入学テスト（約5分）。あなたのレベルから始めます。': 'First, a 5-minute test. You start at your level.', '入学テストを受ける': 'Take the entrance test',
+  'まず編入試験（約5分）。あなたのレベルから始めます。': 'First, a 5-minute test. You start at your level.', '編入試験を受ける': 'Take the transfer exam',
   'わたしの週': 'My week', '学ぶ曜日': 'Study days', 'いつ？（きっかけ）': 'When?', '時刻': 'Time', '1回': 'Each time', '{0} 分': '{0} min',
   '学期：{0} → {1}（15週）': 'Term: {0} → {1} (15 weeks)', 'この予定で1学期 約{0}分。選んだ科目は 約{1}分。': 'Your plan: about {0} min this term. Your courses: about {1} min.',
   '科目を減らすか、日をふやしましょう。': 'Pick fewer courses or add a day.', '曜日を選ばなくても申請できます。あとでメニューから決められます。': 'You can set your days later in the menu.',
@@ -286,15 +286,15 @@ Object.assign(window.LANG_UI.en, {
   '期末試験がある科目は、小テスト 50% ＋ 期末 50%。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。': 'Courses with a final: quizzes + final, weighted as in each course syllabus. R = repeated (GPA uses the new grade). I = incomplete. Honors use first-try grades.'
 });
 Object.assign(window.LANG_UI.en, { '聞く・読む': 'Input', '話す・書く': 'Output', '語と文法': 'Form', 'すらすら': 'Fluency' });
-// 入学テストの受け直し・試験で単位（Credit by Exam）（2026-12-03）
+// 編入試験の受け直し・試験で単位（Credit by Exam）（2026-12-03）
 Object.assign(window.LANG_UI.en, {
   '試験で単位': 'Credit by exam', '{0} 点': '{0} points',
   '合格！ {0} の単位を認定しました（T。GPA には入りません）。': 'Passed! You get credit for {0} (T, not in your GPA).',
   '80 にとどきませんでした。この科目は授業で学びます（試験で単位は1回だけ）。': 'Not 80 this time. Take this course in class (credit by exam is one try).',
   'もう知っている？ 試験で単位をとる（1回だけ）': 'Already know it? Get credit by exam (one try)',
   'はじめる？ 1回だけ。80 で単位、とどかなければ授業で': 'Start? One try. 80 or more gets credit.',
-  '入学テストを受け直す（1回だけ）': 'Retake the entrance test (once)',
-  '入学テストの受け直しは明日から（1回だけ）': 'Retake the entrance test from tomorrow (once)',
+  '編入試験を受け直す（1回だけ）': 'Retake the transfer exam (once)',
+  '編入試験の受け直しは明日から（1回だけ）': 'Retake the transfer exam from tomorrow (once)',
   '受け直す？ 1回だけ。上がれば上の学年へ、下がっても今のまま': 'Retake? Once only. Higher moves you up. Lower keeps your year.',
   '上の学年へ移りました。{0}年生から始めます。': 'You moved up. You start in Year {0}.',
   '学年はそのまま（{0}年生）。受け直しは高いほうの結果を使います。': 'Your year stays the same (Year {0}). We use your higher result.'
@@ -321,14 +321,14 @@ Object.assign(window.LANG_UI.en, {
   '上の文を、そのまま書き写してください': 'Copy the sentence above, word for word', '学業上の誠実さの規定': 'Academic Integrity Policy', 'テストを始める': 'Start the test',
   'テストのページを離れました': 'You left the test page', '記録しました。もう一度離れると、テストは終わり、違反になります。': 'This is recorded. If you leave again, the test ends and it counts as a violation.', 'テストにもどる': 'Back to the test',
   '学業上の誠実さの違反': 'Academic integrity violation', 'テスト中にページを2回離れたため、テストは終わりました。この回は 0 点です。': 'You left the test page twice, so the test ended. This attempt scores 0.',
-  '受け直しはこれで使いました。': 'Your one retest is used.', '入学テストは明日からまた受けられます。': 'You can take the entrance test again from tomorrow.',
+  '受け直しはこれで使いました。': 'Your one retest is used.', '編入試験は明日からまた受けられます。': 'You can take the transfer exam again from tomorrow.',
   '1回目の違反：成績表に警告が残ります。': 'First violation: a warning goes on your transcript.',
   '2回目の違反：この科目は XF になり、{0} まで謹慎です（授業とテストは受けられません。復習はできます）。': 'Second violation: this course gets XF, and you are suspended until {0} (no classes or tests; review is open).',
-  '3回目の違反：退学です。': 'Third violation: you are dismissed.', '退学': 'Dismissed', '入学テストは明日から': 'Entrance test: from tomorrow', '謹慎中': 'Suspended',
+  '3回目の違反：退学です。': 'Third violation: you are dismissed.', '退学': 'Dismissed', '編入試験は明日から': 'Transfer exam: from tomorrow', '謹慎中': 'Suspended',
   '{0} に、学業上の誠実さの違反が3回になり、退学になりました。': 'On {0}, you reached three academic integrity violations and were dismissed.',
   'もう一度、新しく入学できます。前の記録は成績表に残ります。': 'You can now apply again as a new student. Your earlier record stays on the transcript.',
   '{0} から、新しく入学し直せます。': 'You can apply again as a new student from {0}.',
-  'テスト中にページを2回離れたため、入学テストは明日からまた受けられます。': 'You left the test page twice, so you can take the entrance test again from tomorrow.',
+  'テスト中にページを2回離れたため、編入試験は明日からまた受けられます。': 'You left the test page twice, so you can take the transfer exam again from tomorrow.',
   '{0} まで、授業とテストは受けられません。復習はできます。': 'No classes or tests until {0}. Review is open.', 'もう一度入学する': 'Apply again', '復習': 'Review',
   '学業上の誠実さ': 'Academic integrity', '警告': 'Warning', 'XF・謹慎 {0} 日': 'XF · suspended {0} days'
 });
@@ -391,12 +391,12 @@ Object.assign(window.LANG_UI.en, {
   '教材と出典': 'Materials and sources', '授業は英語で行います。読み上げはその言語の声です。': 'Taught in English. Read-aloud uses a native voice for the language.',
   '合格の基準': 'To pass',
   '登録して終えた学期': 'Terms completed',
-  '入学テストの結果と分析': 'Entrance test report', '{0} 問': '{0} questions', '受け直しをふくめて {0} 回': '{0} tries, with the retest',
+  '編入試験の結果と分析': 'Transfer exam report', '{0} 問': '{0} questions', '受け直しをふくめて {0} 回': '{0} tries, with the retest',
   'レベルごと': 'By level', 'まだ': 'Not yet', '出題なし': 'Not tested', '強み': 'Strengths', 'のばしたいところ': 'To work on',
   '読む・語彙は強く、聞くが弱めです。入試の英語で学んだ人によくある形です。音と会話の補講が、ちょうどこのために作ってあります。': 'Your reading and vocabulary are strong, and your listening is weaker. This is common for learners who studied English for entrance exams. The sound and conversation Bridge courses are made for exactly this.',
   'おすすめの補講': 'Recommended Bridge courses', '科目選択で選ぶ': 'Choose them in registration',
-  '入学テストは、答えに合わせてむずかしさが変わります（正しければ上、まちがえれば下）。最後に、答えの重みつきでレベルを推定します。結果は受け直し（1回）の高いほうを使います。': 'The entrance test adapts to your answers: it gets harder when you are right and easier when you are wrong. At the end, your level is estimated from weighted answers. If you retake it (once), the higher result counts.',
-  'テストの途中でページを閉じたため、入学テストは明日からまた受けられます。': 'The page was closed during the test, so you can take the entrance test again from tomorrow.',
+  '編入試験は、答えに合わせてむずかしさが変わります（正しければ上、まちがえれば下）。最後に、答えの重みつきでレベルを推定します。結果は受け直し（1回）の高いほうを使います。': 'The transfer exam adapts to your answers: it gets harder when you are right and easier when you are wrong. At the end, your level is estimated from weighted answers. If you retake it (once), the higher result counts.',
+  'テストの途中でページを閉じたため、編入試験は明日からまた受けられます。': 'The page was closed during the test, so you can take the transfer exam again from tomorrow.',
   '前のテストは、終わる前にページが閉じられたので、1回受けたと数えました（答えていない問いはまちがい）。': 'Your last test was closed before it ended, so it counts as one try (unanswered questions count as wrong).'
   , '科目案内': 'Course Catalog'
 });
@@ -601,7 +601,7 @@ Object.assign(window.LANG_UI.en, { 'どの科目も、押せば外せます（�
 Object.assign(window.LANG_UI.en, { '{0}年': 'Year {0}', '{0}年の科目': 'Year {0} courses', 'いまの学年': 'Your year' });
 Object.assign(window.LANG_UI.en, { '{0}〜{1}年': 'Years {0}–{1}' });
 // ページ名・科目のページ（2026-12-05）
-Object.assign(window.LANG_UI.en, { '入学テストの結果': 'Entrance test report', '適性ラボ': 'Aptitude Lab', '科目のページ': 'Course page', 'テスト': 'Test',
+Object.assign(window.LANG_UI.en, { '編入試験の結果': 'Transfer exam report', '適性ラボ': 'Aptitude Lab', '科目のページ': 'Course page', 'テスト': 'Test',
   'いまの科目': 'Now', '合格した講 {0} / {1}': 'Lectures passed: {0} / {1}', '次の講：{0}': 'Next: {0}', '第 {0} 講': 'Lecture {0}' });
 // 今日の復習のページ（2026-12-05）
 Object.assign(window.LANG_UI.en, {
@@ -635,5 +635,5 @@ Object.assign(window.LANG_UI.en, { '科目選択': 'Courses', '科目選択へ':
 Object.assign(window.LANG_UI.en, { '全体': 'All', '学科': 'Department' });
 Object.assign(window.LANG_UI.en, { '学科選択': 'Departments', '系列': 'Division', '人文系列': 'Humanities', '社会系列': 'Social sciences', '自然系列': 'Natural sciences', '工学系列': 'Engineering', '単位は {0} まで。いまは {1} 単位なので、ほかの科目を単位外にしてから。': 'Up to {0} credits. You have {1} now, so set another course to non-credit first.' });
 Object.assign(window.LANG_UI.en, { 'マイ学習': 'My Learning' });   // 学習 → 私の科目 → マイ学習（2026-12-06 ひびき「まいがくしゅうにする」）
-Object.assign(window.LANG_UI.en, { '学部': 'School', '人文学部': 'Humanities', '社会科学部': 'Social Sciences', '理学部': 'Science', '工学部': 'Engineering', '教養学部': 'General Education', '専攻未定': 'Undeclared' });   // 系列 → 学部（2026-12-06）
+Object.assign(window.LANG_UI.en, { '学部': 'School', '人文学部': 'Humanities', '社会科学部': 'Social Sciences', '理学部': 'Science', '工学部': 'Engineering', '教養学部': 'General Education', '自由専攻': 'Open major' });   // 系列 → 学部（2026-12-06）
 Object.assign(window.LANG_UI.en, { '専攻': 'Major', '経済理論': 'Economic theory', '金融': 'Finance', '行動・デジタル経済': 'Behavioral & digital economics', '社会と暮らし': 'Society & life', '政治と論争': 'Politics & debates', 'ビジネス・金融の英語': 'Business & finance English', '英語学（音・語・文法）': 'English linguistics', '読む・書く': 'Reading & writing', '話す・聞く': 'Speaking & listening' });   // 専攻（2026-12-06）
