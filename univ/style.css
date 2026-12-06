@@ -2133,3 +2133,26 @@ body.uweb .uwside a.on { color: var(--uw-acc) !important; font-weight: 700; box-
 .uwpn a:hover { color: var(--uw-acc, var(--sea)) !important; }
 @media (max-width: 860px) { .uwidx a { grid-template-columns: 1fr auto; gap: 2px 12px; } .uwidx a span { grid-column: 1; grid-row: 2; } .uwidx a::after { grid-row: 1 / 3; grid-column: 2; align-self: center; } }
 @media (max-width: 860px) { .uwbody { grid-template-columns: 1fr; gap: 0; } .uwpn a { font-size: 15px; } }   /* スマホは1列（PC向けの 240px 1fr が上書きしていたのを直す） */
+/* 線を減らす（2026-12-06 ひびき「線があるけど、ちょっとみづらいかも」）：区切りは余白と、うすい面（紙より少しだけ濃い色）で。
+   残す線は、ヘッダーの下の1本と、目次・表の行の区切りだけ。飾りの線（見出しの下線・左の案内の1行ごとの線・段の上の線・カードの枠）はなくす */
+body.uweb { --uw-tint: #F0EEE8; }
+@media (prefers-color-scheme: dark) { body.uweb { --uw-tint: #1C2433; } }
+body.uweb .uwbar { border-bottom: 0; }
+body.uweb .uwpage-h { border-bottom: 0; background: var(--uw-tint); }
+body.uweb .uwpage-h .uw-in { padding-bottom: 44px; }
+body.uweb .uwside, body.uweb .uwside .uwside-h { border: 0; }
+body.uweb .uwside .uwside-h { padding-bottom: 8px; }
+body.uweb .uwside a { border-bottom: 0; padding-top: 9px; padding-bottom: 9px; }
+body.uweb .uwcontent .group { border-bottom: 0; padding-bottom: 0; margin-top: 48px; }
+body.uweb .ucols3 > div { border-top: 0; padding-top: 0; }
+body.uweb .udcard, body.uweb .upaths a, body.uweb .usteps li { border: 0; background: var(--uw-tint); border-radius: 6px; }
+body.uweb .usite details.more { border: 0; background: var(--uw-tint); }
+body.uweb .usite .go.ghost { border-color: transparent; background: var(--uw-tint); }
+body.uweb .uwsech { border-bottom: 0; }
+body.uweb .uwsec:has(.uwjoin) { border-top: 0; }
+body.uweb .uwfoot { border-top: 0; background: var(--uw-tint); }
+body.uweb .uwfoot .uwfcta { border-bottom: 0; margin-bottom: 8px; }
+body.uweb .uwcopy { border-top: 0; }
+body.uweb .uwpn { border-top: 0; margin-top: 64px; }
+body.uweb .uwidx { border-top: 0; }
+@media (max-width: 860px) { body.uweb .uwside:has(a) { border-bottom: 0; } body.uweb .uwpage-h .uw-in { padding-bottom: 32px; } }
