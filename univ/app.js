@@ -4992,7 +4992,11 @@
       };
       h = sub ? LF[sub] : idx('students', `<p>在学生に必要なことを、ここにまとめています。卒業に必要な単位は<a href="${urlOf('academics/requirements')}">卒業要件</a>にあります。</p>`);
     } else if (k === 'news') {
-      h = newsList(NEWS.length, anc);
+      /* 1ページに10件（2026-12-06 ひびき「お知らせは１ページに見られる数を制限しよ」）：#p<ページ>。#n<番号> で来たときは、そのお知らせのページを開く */
+      const NPP = 10, pages = Math.ceil(NEWS.length / NPP), m = /^n(\d+)$/.exec(anc) ? Math.floor(+anc.slice(1) / NPP) + 1 : /^p(\d+)$/.test(anc) ? +anc.slice(1) : 1, pg = Math.min(pages, Math.max(1, m));
+      const rows = NEWS.map((x, i) => [x, i]).slice((pg - 1) * NPP, pg * NPP);
+      h = `<ul class="unews board">${rows.map(([[d, hd, bd], i]) => `<li><details id="n${i}"${anc === 'n' + i ? ' open' : ''}><summary>${newsRow(d, hd)}</summary><p>${esc(bd)}</p></details></li>`).join('')}</ul>
+        ${pages > 1 ? `<nav class="upager" aria-label="お知らせのページ">${pg > 1 ? `<a href="#p${pg - 1}" data-np="${pg - 1}">← 前へ</a>` : '<span></span>'}<span class="pnums">${Array.from({ length: pages }, (_, j) => j + 1).map(j => j === pg ? `<b aria-current="page">${j}</b>` : `<a href="#p${j}" data-np="${j}">${j}</a>`).join('')}</span>${pg < pages ? `<a href="#p${pg + 1}" data-np="${pg + 1}">次へ →</a>` : '<span></span>'}</nav>` : ''}`;
     }
     app.innerHTML = `<div class="usite">${usNav(k)}
       <section class="uwpage-h"><div class="uw-in"><p class="uwcrumb"><a href="${urlOf('univ')}">トップ</a> › ${sub ? `<a href="${urlOf(k)}">${USITE[k][1]}</a> › ` : ''}${T[1]}</p><h1>${T[1]}</h1><p>${T[2]}</p></div></section>
@@ -5002,6 +5006,7 @@
     if (document.getElementById('toStudy')) document.getElementById('toStudy').onclick = home;
     if (document.getElementById('toApply')) document.getElementById('toApply').onclick = () => goApply();
     app.querySelectorAll('[data-l]').forEach(el => el.onclick = () => sail(el.dataset.l));
+    app.querySelectorAll('[data-np]').forEach(a => a.onclick = e => { e.preventDefault(); const u = location.pathname + '#p' + a.dataset.np; history.replaceState(null, '', u); uniSite(k, sub); history.replaceState(null, '', u); window.scrollTo(0, 0); });
     app.querySelectorAll('[data-want]').forEach(el => el.onclick = () => { const w = me().want = me().want || [], id = el.dataset.want; me().want = w.includes(id) ? w.filter(x => x !== id) : w.concat(id); save(); const y = window.scrollY; uniSite(k, sub); window.scrollTo(0, y); });
     if (k === 'students' && sub === 'portal' && !mine) bindAcct();
     app.querySelectorAll('.ucard.off').forEach(a => a.onclick = e => e.preventDefault());
