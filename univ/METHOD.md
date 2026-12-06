@@ -645,7 +645,7 @@
 - 専攻の手続きは学習ページの 学籍 › 専攻の届け出 で（別のポータルは作らない。ひびき「学習ページでできるのかな」）。
 
 ## 学位の名前（2026-12-06 ひびき「ICU の方法に従う」「学部別にするんじゃない？」）
-- 学位の名前は主専攻の学部で決まる（`FAC_DEG`・`degNm` in app.js）：人文学部 学士（人文学）Bachelor of Arts／社会科学部 学士（社会科学）Bachelor of Arts／理学部 学士（理学）Bachelor of Science／工学部 学士（工学）Bachelor of Engineering／教養学部 学士（教養）BA in Liberal Arts。
+- 学位の名前は主専攻の学部で決まる（`FAC_DEG`・`degNm` in app.js）：人文学部 学士（人文学）Bachelor of Arts／社会科学部 学士（社会科学）Bachelor of Arts／理学部 学士（理学）Bachelor of Science／工学部 学士（工学）Bachelor of Engineering／教養学部 学士（教養）Bachelor of Arts（2026-12-06 ひびき「じゃあ一般的なそれを使おう」で BA in Liberal Arts をやめた。分野は別の行に「Major: Liberal Arts」）。証書の専攻の行は全学部で「Major: 〇〇」（主専攻 / Major・第二専攻 / Major・副専攻 / Minor）。
 - 専攻名は卒業証明書に別の行（ICU の 学士（教養）＋メジャーと同じ形）。専攻を満たさない卒業（自由専攻）は 学士（教養）。二重専攻でも学位は1つ、主専攻の学部の名前。英語学科（en）は人文学部なので 学士（人文学）。
 - data の degrees.title（学士（教養）など）は内部の名前。表示・証書は degNm を通す。
 - 英語名（ひびき「おすすめに従う」）：人文・社会は Bachelor of Arts だけ（アメリカも日本の英語表記も BA が普通。「BA in Humanities」は人文学という専攻名に見える）。工学は日本・イギリス式の Bachelor of Engineering。
