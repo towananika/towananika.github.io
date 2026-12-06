@@ -4134,7 +4134,7 @@
     <div class="uwfcta"><p><b>とわな大学で学ぶ</b><span>いつでも始められます。授業料はかかりません。</span></p>
       <div>${mine ? `<a class="uwbtn" href="${urlOf('home')}">私の科目へ</a>` : `<button class="uwbtn" data-apply>出願する</button>`}<a class="uwmore" href="catalog/">科目カタログを見る →</a></div></div>
     <div class="uwfcols">
-    <div class="uwfbrand">${UW_LOGO}<p><b>とわな大学</b><br>Towana Academy</p><p class="uwmotto"><i>Lux et Nexus</i> — 光と、つながり</p><p class="uwmotto">オンラインの大学 · 日本語と英語で学べます</p></div>
+    <!-- 校章と校名の列はなし（上のヘッダーにあるので。2026-12-06 ひびき「とわなロゴのところはいらない」） -->
     <div><h4>大学について</h4><a href="${urlOf('about')}">大学案内</a><a href="${urlOf('about')}#cal">学年暦</a><a href="${urlOf('news')}">お知らせ</a></div>
     <div><h4>学び</h4><a href="${urlOf('academics')}">学部と学科</a><a href="catalog/">科目カタログ</a><a href="${urlOf('dept/en')}">英語学科</a></div>
     <div><h4>入学</h4><a href="${urlOf('admissions')}">入学案内</a><a href="${urlOf('admissions')}#fresh">新入生</a><a href="${urlOf('admissions')}#xfer">編入生</a></div>
