@@ -1804,7 +1804,7 @@
      入学したあとの4ページと科目のページだけ。課・テスト・入学の画面（body.focus）では出さない。PC では上にならぶ */
   const TABS = [['home', ['私の科目', 'My courses'], '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'],
     ['register', ['科目選択', 'Courses'], '<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13v-4"/>'],
-    ['transcript', ['成績表', 'Transcript'], '<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6M9 8h3"/>'],
+    ['transcript', ['成績', 'Grades'], '<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6M9 8h3"/>'],
     ['mypage', ['マイページ', 'My page'], '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>']];
   function paintTabs() {
     paintName();
@@ -2854,7 +2854,7 @@
     const head = `<tr class="th"><td>${t('番号')}</td><th>${t('科目')}</th><td>${t('分野')}</td><td>${t('単位')}</td><td>${t('成績')}</td></tr>`;
     app.innerHTML = `
       <section class="home transcript">
-        <div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">${t('成績表')}</b></div>
+        <div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">${grName()}</b></div>
         <div class="campus">${LOGO}<div><p class="uni">${t('とわなアカデミー')}</p><p class="dept">${esc(nm(p, 'dept'))}</p></div></div>
         ${progHtml(p)}
         ${r.place ? `<button class="golink slim" data-go="ptest"><span aria-hidden="true">📊</span><span>${t('入学テストの結果と分析')}</span><span class="gr" aria-hidden="true">›</span></button>` : ''}
@@ -3725,7 +3725,7 @@
             <p><b>${esc(pname(p))}</b>${p.unofficial ? `<small class="unoff">${t('非公式')}</small>` : ''}${SHOW_LV ? ` <small>Lv ${lv} ${title(lv)}</small>` : ''}</p>
             ${SHOW_LV ? `<div class="xpbar"><span style="width:${Math.round((xp - a) / (b - a) * 100)}%"></span></div>` : ''}
           </div>
-          ${p.levels ? `<button class="back tr-b" id="toTr">${t('成績表')}</button>` : ''}
+          ${p.levels ? `<button class="back tr-b" id="toTr">${grName()}</button>` : ''}
         </div>
         ${uni ? uniSide(p) : ''}
         <div class="modes">
@@ -4446,7 +4446,7 @@
     return `<div class="umh"><span class="av big ${u ? 'in' : ''}">${whoAv()}</span><div><b>${esc(whoName() || t('ゲスト'))}</b>
         <span class="small">${u ? t('ログイン中 · 記録はクラウドにも保存') : t('ログインしていません')}</span></div></div>
       ${!u ? `<div class="umlogin">${mi('login', '🔑', t('ログイン・登録'))}</div>` : ''}
-      <div class="umg">${uni && r.term ? mi('home', '🏠', t('私の科目')) : ''}${mi('mypage', '👤', t('マイページ'))}${uni && r.term ? mi('transcript', '📄', t('成績表')) : ''}${uni && r.term ? mi('map', '🗺️', t('知識マップ')) : ''}</div>
+      <div class="umg">${uni && r.term ? mi('home', '🏠', t('私の科目')) : ''}${mi('mypage', '👤', t('マイページ'))}${uni && r.term ? mi('transcript', '📄', grName()) : ''}${uni && r.term ? mi('map', '🗺️', t('知識マップ')) : ''}</div>
       ${rv || trvN || (inLearn && hasRand(p)) ? `<div class="umg">${rv || trvN ? mi('review', '🔁', t('今日の復習'), `<span class="mb">${trvN || rv}</span>`) : ''}${inLearn && hasRand(p) ? mi('random', '🎲', t('ランダム勉強')) : ''}</div>` : ''}
       <div class="umg"><p class="umt">${t('設定')}</p>
         <button class="mi" role="menuitemcheckbox" aria-checked="${S.sound ? 'true' : 'false'}" data-um="sound"><span class="mic" aria-hidden="true">${S.sound ? '🔔' : '🔕'}</span><span class="ml">${t('効果音')}</span><span class="sw ${S.sound ? 'on' : ''}" aria-hidden="true"><i></i></span></button>
@@ -4489,11 +4489,12 @@
     else if (k === 'logout') { try { window.langSync.logout(); } catch (er) { /* なし */ } }
   });
   /* ページ名（2026-12-05 ひびき「各ページでページ名をつけてわかりやすくして」）：上の帯の校名のとなりと、ブラウザのタブ名に出す */
+  const grName = () => uiLang() === 'ja' ? '成績' : 'Grades';   // 成績表 → 成績（2026-12-06 ひびき）。表の見出しの「成績」(Grade) とは英語を分ける
   function pageName(short) {
     if (R) { const w = R.unit ? unitWhere(R.unit) : ''; return modeName() + (w ? ' · ' + w : ''); }
     const [k, a] = curHash().split('/'), p = pack(), x = p && a && isUni(p) ? infoOf(p, a) : null;
-    const M = { home: '私の科目', review: '今日の復習', map: '知識マップ', register: '科目選択', transcript: '成績表', mypage: 'マイページ', 'entrance-report': '入学テストの結果', aptitude: '適性ラボ' };
-    if (M[k] && PAGE === 'learn') return t(M[k]);
+    const M = { home: '私の科目', review: '今日の復習', map: '知識マップ', register: '科目選択', transcript: '成績', mypage: 'マイページ', 'entrance-report': '入学テストの結果', aptitude: '適性ラボ' };
+    if (M[k] && PAGE === 'learn') return k === 'transcript' ? grName() : t(M[k]);
     if (k === 'syllabus') return t('シラバス') + (x ? ' · ' + x.code : '');
     if (k === 'course') return x ? (short ? x.code : x.code + ' ' + nm(x.sj)) : t('科目のページ');
     if (k === 'dept' || PAGE === 'dept') { const d = PACKS[a] || PACKS[(curHash().split('/')[1]) || '']; return d && d.dept ? nm(d, 'dept') : t('学科'); }
