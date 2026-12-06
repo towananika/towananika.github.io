@@ -4813,7 +4813,7 @@
         <section class="uwnum"><div class="uw-in"><p><b>2027<small>.3</small></b><span>開学</span></p><p><b>0<small>円</small></b><span>授業料</span></p><p><b>${c.n}</b><span>開講中の科目</span></p></div></section>
         <!-- 学部のカードはなし（2026-12-06 ひびき「大学ホームで学部はなくていい」。上の「学部と学科を見る」から） -->
         <section class="uwsec alt"><div class="uw-in uwcols">
-          <div class="uwnewsbox"><div class="uwsech"><h2>お知らせ</h2><a href="${urlOf('news')}">一覧 →</a></div>${newsList(4)}</div>
+          <div class="uwnewsbox"><div class="uwsech"><h2>お知らせ</h2><a href="${urlOf('news')}">一覧 →</a></div>${newsList(5)}</div>
           <aside class="uwcal"><div class="uwsech"><h2>学年暦</h2><a href="${urlOf('about/calendar')}">くわしく →</a></div><ul>${yr.map(q => `<li class="${q.s <= today() && today() <= q.e ? 'now' : ''}"><b>${esc(q.n)}学期</b><span>${esc(dShort(q.s))} 〜 ${esc(dShort(q.e))}</span></li>`).join('')}</ul></aside></div></section>
         <section class="uwsec"><div class="uw-in uwjoin"><div><h2>いつでも、ここから始められます。</h2><p>新入生は試験なし。出願書を書けば、その日から学べます。ログインしなくても出願できます。</p></div>${mine ? `<a class="uwbtn" href="${urlOf('home')}">マイ学習へ</a>` : `<a class="uwbtn" href="${urlOf('admissions')}">入学について</a>`}</div></section>
         ${usFoot()}
@@ -4822,7 +4822,13 @@
     app.querySelectorAll('[data-top]').forEach(a => a.onclick = e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     save(); window.scrollTo(0, 0);
   }
-  const newsList = n => `<ul class="unews">${NEWS.slice(0, n).map(([d, h, b]) => `<li><time datetime="${d}">${esc(d.replace(/-/g, '.'))}</time><b>${esc(h)}</b>${n > 3 ? `<p class="small">${esc(b)}</p>` : ''}</li>`).join('')}</ul>`;
+  /* お知らせはボード形式（2026-12-06 ひびき「お知らせをボード形式にして」）：1行 = 日付・区分・見出し。新しい順。
+     お知らせのページでは行を押すと本文が開く（details）。ホームは5行で、押すとお知らせのページのその行（#n<番号>）へ */
+  const newsCat = h => /入学|編入|新入生|出願|募集|開学/.test(h) ? '入学' : /学期|学籍|科目|専攻|学科|授業|知識マップ|卒業/.test(h) ? '学び' : /校章|名前|色|理念|使命|価値|文字|デザイン|土台/.test(h) ? '大学' : 'お知らせ';
+  const newsRow = (d, h) => `<time datetime="${d}">${esc(d.replace(/-/g, '.'))}</time><span class="ntag t-${{ 入学: 'adm', 学び: 'lrn', 大学: 'uni' }[newsCat(h)] || 'etc'}">${newsCat(h)}</span><b>${esc(h)}</b>`;
+  const newsList = (n, open) => n < NEWS.length
+    ? `<ul class="unews board">${NEWS.slice(0, n).map(([d, h], i) => `<li><a href="${urlOf('news')}#n${i}">${newsRow(d, h)}</a></li>`).join('')}</ul>`
+    : `<ul class="unews board">${NEWS.map(([d, h, bd], i) => `<li><details id="n${i}"${open === 'n' + i ? ' open' : ''}><summary>${newsRow(d, h)}</summary><p>${esc(bd)}</p></details></li>`).join('')}</ul>`;
   function uniSite(k, sub) {
     const anc = decodeURIComponent(location.hash.slice(1));   // #fresh などのページ内の場所
     if (k === 'about' && !SUB && anc === 'cal') return location.replace(urlOf('about/calendar'));
@@ -4952,7 +4958,7 @@
       };
       h = sub ? LF[sub] : idx('life', `<p>入学した学生が使うページと、学びの道具、学生の決まりです。</p>`);
     } else if (k === 'news') {
-      h = newsList(NEWS.length);
+      h = newsList(NEWS.length, anc);
     }
     app.innerHTML = `<div class="usite">${usNav(k)}
       <section class="uwpage-h"><div class="uw-in"><p class="uwcrumb"><a href="${urlOf('univ')}">トップ</a> › ${sub ? `<a href="${urlOf(k)}">${USITE[k][1]}</a> › ` : ''}${T[1]}</p><h1>${T[1]}</h1><p>${T[2]}</p></div></section>
