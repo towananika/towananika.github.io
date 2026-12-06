@@ -6,7 +6,7 @@
   const la = (window.LANG_PACKS || {}).la; if (!la || !la.levels) return;
   const ID = 'las101';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
-  if (!sj) { sj = { id: ID, code: 'LAS 101', title: '教養学入門', titleT: 'Introduction to Liberal Studies', credits: 3, cat: 'gen', area: 'thinking', fac: 'hum' }; (la.levels.find(l => l.id === 'S1') || la.levels[0]).subjects.push(sj); }
+  if (!sj) { sj = { id: ID, code: 'LAS 101', title: '教養学入門', titleT: 'Introduction to Liberal Studies', credits: 3, cat: 'gen', area: 'thinking', fac: 'hum', ga: 'logic' }; (la.levels.find(l => l.id === 'S1') || la.levels[0]).subjects.push(sj); }
   const SRC = 'Original text written for Towana University (AI-assisted), based on widely known history of the disciplines and published studies. Numbers are rounded.';
   const units = [], J = {}, F = {};
   // L(講, 絵, 題, 英題, つかみ, つかみ日, 本文, 本文日, 問い, 問い日, 形)
@@ -264,7 +264,7 @@
     ['Judge when crossing fields helps and when it misleads, and plan an interdisciplinary question', ['lsa12', 'lsa13', 'lsa14'], ['c']]
   ];
   delete sj.soon;
-  Object.assign(sj, { units, goals,
+  Object.assign(sj, { units, goals, fac: 'hum', ga: 'logic',
     desc: '大学の建物はなぜ分かれた？ 1杯のコーヒー、くじで分ける実験、800年前の日記、北斎の波、うそをつく路線図、1937年の日記、ローマ滅亡の210の答え、清渓川、音楽、ぬれない水の分子、まちがったつなぎ方、分野をこえたノーベル賞、T字型の学び方。学問の地図と証拠の種類を知り、1つの問いをいくつもの目で見る14講。',
     descT: 'Why universities split into buildings, one cup of coffee, experiments by lottery, an 800-year-old diary, Hokusai’s wave, the subway map that lies, the 1937 diarists, 210 reasons Rome fell, Cheonggyecheon, music, the molecule that is not wet, fields joined the wrong way, border-crossing Nobel Prizes and the T-shaped learner. Learn the map of knowledge and its kinds of evidence, and look at one question through many lenses: 14 lectures.' });
   Object.assign(window.LA_JA = window.LA_JA || {}, J);
