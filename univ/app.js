@@ -3331,12 +3331,11 @@
        グラフは進み具合の棒に、今週の分を色を変えて重ねるだけ。言葉は日付と「今週 あと N 講」だけ */
     // 修了日は学期（春夏秋冬）の終わりに自動で（2026-12-06 ひびき「学習完了日は学期によって区分される。春夏秋冬」「自動に」）
     const td = reg ? termDates(r) : null, gl = td ? { sc: 'all', due: td.e } : null, gIds = gl ? goalIds(p, gl) : [];
-    const mon = shiftDay(today(), -((new Date().getDay() + 6) % 7)), wLeft = gl ? Math.max(1, Math.ceil((dayDiff(mon, gl.due) + 1) / 7)) : 0;
-    const wkT = (id, us) => {   // その科目の、今週の日曜までの目標（合格した講の数）
-      if (!gl || !gIds.includes(id)) return null;
-      const po = S.passOn || {}, before = us.filter(u => passed(p.id, u) && (po[p.id + '|' + u.id] || '') < mon).length;
-      return gl.due < mon ? us.length : Math.min(us.length, before + Math.ceil((us.length - before) / wLeft));
-    };
+    const wLeft = gl && tw ? Math.max(1, tw.n - tw.w + 1) : 0;   // ブロックの数と合わせる（今週をふくむ残りの週）
+    // 学期の週ごとの計画（2026-12-06 ひびき「学期によってグラフをブロックに」「学期期間により、ブロックはことなる」）：
+    // 学期の週の数だけブロック。講は最後の週（期末）の前までに等分、最後のブロックは期末
+    const planTo = (L, w) => { const N = tw ? tw.n : 1, lw = Math.max(1, N - 1); return w <= 0 ? 0 : w >= N ? L : Math.min(L, Math.ceil(L * w / lw)); };
+    const wkT = (id, us) => (!gl || !tw || !gIds.includes(id)) ? null : planTo(us.length, tw.w);   // 今週の終わりまでに合格していたい講の数
     let gTot = 0, gGot = 0, gTgt = 0;
     const shelf = cur.concat(incIds.filter(id => !cur.includes(id)), audIds).map(id => {
       const x = infoOf(p, id), us = x.sj.units || [], got = us.filter(u => passed(p.id, u)).length, ni = us.findIndex(u => !passed(p.id, u) && unitOpen(u)), nx = us[ni];
@@ -3347,11 +3346,16 @@
       const btn = done ? `<span class="sdone">✓ ${t('修了')}</span>`
         : fin ? `<button class="sgo fin" data-fin="${esc(id)}">${t('期末')}</button>`
         : nx ? `<button class="sgo" data-tu="${esc(nx.id)}" title="${esc(nm(nx))}">▶ ${t('第{0}講', ni + 1)}</button>` : '';
-      // 進み具合は科目ごと（2026-12-06 ひびき「学習進捗は科目ごとに持つべき」）。今週の目標は文ではなく、棒に重ねた目じるし（2026-12-06 ひびき「テキストではなく、グラフに重ねて」）
-      const tgOn = tg != null && !done, mk = tgOn ? `<b class="tgt ${tg <= got ? 'ok' : ''}" style="left:${pc0(tg)}%" aria-hidden="true"></b>` : '';
-      const lbl = tgOn ? (tg > got ? t('今週 第{0}講まで（あと {1}）', tg, tg - got) : t('今週の分はおわり')) : '';
+      // 進み具合は科目ごと（2026-12-06 ひびき「学習進捗は科目ごとに持つべき」）。今週の目標は文ではなくグラフで（「テキストではなく、グラフに」）：
+      // 学期の週＝ブロック。合格した講でブロックが左から緑に埋まり、今週のブロックは枠で示す。最後のブロックは期末
+      const lbl = tg == null || done ? '' : tg > got ? t('今週 第{0}講まで（あと {1}）', tg, tg - got) : t('今週の分はおわり');
+      const bar = tg == null && !done ? `<span class="cbar"><i style="width:${pc0(got)}%"></i></span>`
+        : `<span class="wblk"${lbl ? ` role="img" aria-label="${esc(lbl)}" title="${esc(lbl)}"` : ''}>${Array.from({ length: tw ? tw.n : 1 }, (_, k) => {
+            const w = k + 1, lo = planTo(us.length, w - 1), hi = planTo(us.length, w), last = tw && w === tw.n;
+            const f = done ? 1 : last ? 0 : hi > lo ? Math.max(0, Math.min(1, (got - lo) / (hi - lo))) : got >= hi ? 1 : 0;
+            return `<i class="${tw && w === tw.w && !done ? 'now' : ''} ${tw && w <= tw.w && f < 1 && !done ? 'due' : ''} ${last ? 'fx' : ''}" style="--f:${Math.round(f * 100)}%"></i>`; }).join('')}</span>`;
       return `<li class="srow ${done ? 'done' : ''}"><div class="srow1"><button class="shead" data-crs="${esc(id)}"><span class="code">${esc(x.code)}${tag ? ` · ${esc(tag)}` : ''} · ${got}/${us.length}</span><b>${esc(nm(x.sj))}</b></button>${btn}</div>
-        <span class="cwrap"${lbl ? ` role="img" aria-label="${esc(lbl)}" title="${esc(lbl)}"` : ''}><span class="cbar"><i style="width:${pc0(got)}%"></i>${tgOn && tg > got ? `<i class="wk" style="width:${pc0(tg - got)}%"></i>` : ''}</span>${mk}</span></li>`;
+        ${bar}</li>`;
     }).join('');
     const must = needReg ? ['reg', t('科目選択'), t('この学期の科目を選ぶ')] : canX ? ['xfer', t('編入学テスト'), t('3年へ進むテスト')] : null;
     app.innerHTML = `
