@@ -2379,3 +2379,5 @@ table.tr.ureq { font-size: 16px; table-layout: auto; }
 .sim .pattab td, .sim .pattab .gch td { white-space: normal; font-size: 13px; line-height: 1.35; min-width: 52px; }
 .sim .simtab tr.gch.own th { font-weight: 600; color: var(--sea, #215187); text-align: left; padding-top: 10px; }
 .plan .fld[hidden], .trimp [hidden], .apply .fld[hidden] { display: none !important; }
+.sim .simtab th .small { display: block; white-space: normal; font-weight: 400; font-size: 12px; line-height: 1.4; }
+.sim .simtab th { white-space: normal; }
