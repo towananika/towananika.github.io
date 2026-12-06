@@ -1501,7 +1501,7 @@
   const FLD = { ECO: ['💰', '経済学'], PSY: ['🧠', '心理学'], HUM: ['🧍', '人間学'], SCI: ['🔬', '自然科学'], HIS: ['🏺', '歴史'], LA: ['🧭', '教養の基礎'], LIN: ['🗣️', '言語学'], STA: ['📊', '統計'], LIT: ['📚', '文学'], PHI: ['🤔', '哲学'], AI: ['🤖', 'AI'], BIO: ['🧬', '生物学'], SOC: ['👥', '社会学'], ANT: ['🌏', '人類学'], KOR: ['🇰🇷', '韓国学'], JPN: ['🇯🇵', '日本学'], CHN: ['🏮', '中国語圏'], GEN: ['🎨', '幅広いテーマ'], ENG: ['🔤', '英語'], ANG: ['🗽', '英語圏地域'], LAS: ['🧩', '教養学'] };
   /* 教養（卒業要件）と教養学科（専攻）は別もの（2026-12-06 ひびき「教養と教養学科はことなるので、教養学科追加して」）：
      教養＝すべての学生がとる 30 単位（区分「教養」の科目）。LA（教養の基礎）と GEN（幅広いテーマ）は科目のまとまりで、学科ではない（専攻にできない）。
-     教養学科 LAS＝分野をまたぐ専攻（アメリカの Liberal Studies・ICU の形）。自分の番号の科目はなく、人文・社会科学・理・工の科目を組み合わせる：
+     教養学科 LAS＝分野をまたぐ専攻（アメリカの Liberal Studies・ICU の形）。自分の科目 LAS（2026-12-06〜、区分は教養）と、人文・社会科学・理・工の科目を組み合わせる：
      FAC_REQ.gen 36（300番台以上 12）、そのうち LAS_SPREAD 3 つ以上の学部からそれぞれ LAS_FAC 6 単位以上。数えない科目：区分が教養の科目（教養に数えるので）、英語学科のことばの科目、
      ほかに届け出た専攻・副専攻の学科の科目。1つの科目は1回だけ：教養学科に数えた科目は、ほかの学科の専攻には数えない。届け出たときだけ数える */
   const LAS_SPREAD = 3, LAS_FAC = 6, NOT_DEPT = ['LA', 'GEN'];
@@ -1539,8 +1539,10 @@
       o.cr += add; o.up += Math.min(add, src.up); o.own += Math.min(add, Math.round(src.own * r)); o.xl = add; o.avail += Math.min(XL_MAX, src.avail); o.upAvail += Math.min(XL_MAX, src.upAvail); }); });
     { const mp = regOf(p).mplan || {}, decl = mine2.includes('LAS'), other = [pm, pm2, mp.minor, mp.minor2].filter(f => f && f !== 'LAS'), used = new Set(), r0 = regOf(p);   // 教養学科（上の LAS の説明）
       const o = { f: 'LAS', cr: 0, up: 0, own: 0, avail: 0, upAvail: 0, fac: {}, facA: {} };
-      sjInfo(p).forEach(x => { const [f, no] = String(x.code).split(' '), n = parseInt(no, 10) || 0, k = keiOf(f), c = x.sj.credits || 0;
-        if (!FLD[f] || f === 'ENG' || f === 'LAS' || NOT_DEPT.includes(f) && f !== 'LA' || other.includes(f) || x.sj.cat === 'gen' || used.has(x.sj.id)) return; used.add(x.sj.id);
+      /* 教養学科の自分の科目 LAS（2026-12-06 ひびき「教養学科の学年別科目を追加」「他の専攻の学生はそれを教養として受ける」）：
+         区分は教養（ほかの専攻の学生は教養に数える）。教養学科を届け出た学生には専攻の単位にも数える。学部の広さ（LAS_SPREAD）は科目の主な分野 sj.fac（hum・soc・nat・eng）で数える */
+      sjInfo(p).forEach(x => { const [f, no] = String(x.code).split(' '), n = parseInt(no, 10) || 0, las = f === 'LAS', k = las ? (x.sj.fac || 'gen') : keiOf(f), c = x.sj.credits || 0;
+        if (!FLD[f] || f === 'ENG' || NOT_DEPT.includes(f) && f !== 'LA' || other.includes(f) || x.sj.cat === 'gen' && !las || used.has(x.sj.id)) return; used.add(x.sj.id);
         if (!notReady(x.sj)) { o.avail += c; if (n >= 300) o.upAvail += c; o.facA[k] = (o.facA[k] || 0) + c; }
         if (!decl || !hasCr(p, x.sj)) return;
         const own = !(r0.granted || []).includes(x.l.id) && !(r0.xcr || {})[x.sj.id];
@@ -1565,7 +1567,7 @@
     const ex = KEI[1][2][0], [ec, eu] = majReqOf(ex);
     return `<p>${t('専攻をとるには、その学科の科目（科目番号の前の文字が同じもの）で、次の単位を修得します。たとえば{0}は、{1} の科目で {2} 単位（{3}科目）、そのうち300番台以上の科目で {4} 単位、とわな大学で {5} 単位以上です。', esc(t(fldName(ex))), ex, ec, ec / 3, eu, ownNeed(ec))}</p>
       <div class="tscroll"><table class="tr grades majtab"><tr class="gch"><th>${t('専攻')}</th><td>${t('必要')}</td><td>${t('うち300番台以上')}</td><td>${t('とわなで最低')}</td></tr>${FN.map(([k, l, fs]) => `<tr class="mfac"><th colspan="4">${t(l)}</th></tr>` + fs.filter(f => FLD[f]).map(f => { const [c, u] = majReqOf(f); return `<tr class="${(mine || []).includes(f) ? 'on' : ''}"><th>${esc(t(fldName(f)))}<span class="small">${f}</span></th><td><b>${c}</b>${cnt(c)}</td><td>${u}</td><td>${ownNeed(c)}</td></tr>`; }).join('')).join('')}</table></div>
-      <p class="small">${t('<b>教養学科</b>は、自分の番号の科目がない、分野をまたぐ専攻です。人文・社会科学・理・工の科目を組み合わせ、そのうち {0} つ以上の学部からそれぞれ {1} 単位以上とります。区分が「教養」の科目（卒業要件の教養に数える科目）と、英語学科のことばの科目は数えません。', LAS_SPREAD, LAS_FAC)}</p>
+      <p class="small">${t('<b>教養学科</b>は、分野をまたぐ専攻です。教養学科の科目（LAS）と、人文・社会科学・理・工の科目を組み合わせ、そのうち {0} つ以上の学部からそれぞれ {1} 単位以上とります（LAS の科目は、その科目の主な分野の学部に数えます）。LAS の科目は、ほかの専攻の学生には「教養」の科目です。ほかの学科の区分が「教養」の科目と、英語学科のことばの科目は数えません。', LAS_SPREAD, LAS_FAC)}</p>
       <p class="small">${t(FAC_WHY)} ${t('第二専攻も同じ数です。副専攻は、どの学科でも {0} 単位（うち300番台以上 {1}、とわな大学で {2} 以上）です。教養学科は副専攻にはできません。', MINOR_CR, MINOR_UP, ownNeed(MINOR_CR))}</p>`;
   }
   const FAC_INTRO = {
