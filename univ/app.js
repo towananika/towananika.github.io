@@ -1374,6 +1374,7 @@
     r.fails[n] = list.filter(id => !subjectDone(p, infoOf(p, id).sj) && r.inc[id] !== n && !cbeOk(p, id));
     const att = attendance(p, n, shiftDay(today(), 7)); if (att) { r.att = r.att || {}; r.att[n] = att; }   // 学期を終えた週までふくめて記録
     r.closed[n] = true; r.term = n + 1; r.deg = r.deg || {};
+    if (r.mplanNext) { r.mplan = r.mplanNext; delete r.mplanNext; }   // 学期の途中に届け出た専攻は、学期の区切りで入れかえる
     const e = earned(p), aa = degOf(p, 'aa'), ba = degOf(p, 'ba'), got = [];
     if (!r.deg.aa && !(r.xfer && r.xfer.entry) && termsOk(p, aa) && degreeMet(aa, e, p)) { r.deg.aa = today(); got.push(aa); }
     if (!r.deg.ba && termsOk(p, ba) && r.xfer && r.xfer.ok && degreeMet(ba, e, p)) { r.deg.ba = today(); got.push(ba); }
@@ -1552,6 +1553,7 @@
       .sort((a, b) => (b.met - a.met) || (b.cr - a.cr) || (b.open - a.open) || (b.avail - a.avail));
   }
   const fldName = f => FLD[f] ? FLD[f][1] : f;
+  const deptNm = f => { const x = fldName(f); if (NOT_DEPT.includes(f)) return x; return /科$|基礎/.test(x) ? x : /学$/.test(x) ? x + '科' : x + '学科'; };   // 経済学 → 経済学科、AI → AI学科
   /* 希望専攻と副専攻（2026-12-06 ひびき「学籍ー専攻でクリックし、希望専攻と副専攻を選択できる」）：
      学籍 → 専攻の行 → #status/major。r.mplan = { major, major2, minor, d }（学科の頭文字。major2＝二重専攻、ひびき「二重専攻もついか」。週の予定 r.plan とは別。'' はえらばない）。届け出は r.planLog に残し、学籍の履歴に出す。
      希望専攻は宣言だけ：自由専攻のまま、どの科目もとれる。専攻は今までどおり要件（MAJOR_CR・MAJOR_UP）を満たした学科に付く（希望していなくても）。
@@ -3365,9 +3367,11 @@
       <section class="home transcript gr2 status plan">
         <div class="where"><button class="back" id="plBack">← <span class="ql">${t('学籍')}</span></button><b class="tt">${t('専攻の届け出')}</b></div>
         <p>${t('いまの専攻')}：<b>${esc(majorNow(p))}</b>${minorNow(p) ? ` · ${t('副専攻')}：<b>${esc(minorNow(p))}</b>` : ''}</p>
+        ${r.mplanNext ? `<p class="preopen small">${t('次の学期から：主専攻 {0}', esc(r.mplanNext.major ? t(deptNm(r.mplanNext.major)) : t('なし')))}${r.mplanNext.major2 ? ' · ' + t('第二専攻 {0}', esc(t(deptNm(r.mplanNext.major2)))) : ''}${r.mplanNext.minor ? ' · ' + t('副専攻 {0}', esc(t(deptNm(r.mplanNext.minor)))) : ''} <button class="link" id="plUndo">${t('取り消す')}</button></p>` : ''}
         <ul class="strl small">
           <li>${t('<b>専攻の組み合わせ</b>は4つです：主専攻のみ／二重専攻（主専攻＋第二専攻）／主専攻＋副専攻／主専攻＋副専攻2つ。第二専攻と副専攻は同時に取れません。')}</li>
-          <li>${t('届け出は、めざす学科の宣言です。届け出たあとも自由専攻のままで、どの科目も履修できます。いつでも変更できます。')}</li>
+          <li>${t('届け出は、めざす学科の宣言です。どの学科の科目も履修できます。')}</li>
+          <li>${t('<b>変更は学期の区切りで</b>：科目を確定した学期の途中に届け出ると、次の学期から変わります。2年の終わりまでに主専攻を決めるのが目安です。')}</li>
           <li>${t('<b>主専攻・第二専攻</b>：それぞれ1つの学科で、学部ごとに決まった単位をとります（人文学部・社会科学部 {0}、理学部 {1}、工学部 {2}。どれも300番台以上の単位をふくむ）。両方の学科に入る科目は主専攻に数え、第二専攻には重ねて数えません。', FAC_REQ.hum[0], FAC_REQ.nat[0], FAC_REQ.eng[0])}</li>
           <li class="small">${t(FAC_WHY)}</li>
           <li>${t('<b>教養学科</b>（分野をまたぐ専攻）：{0} 単位（うち300番台以上 {1}）を、{2} つ以上の学部からそれぞれ {3} 単位以上とって組み合わせます。卒業要件の<b>教養</b>（すべての学生がとる30単位）とは別です。教養に数えた科目と、ほかに届け出た専攻・副専攻の学科の科目は数えません。', FAC_REQ.gen[0], FAC_REQ.gen[1], LAS_SPREAD, LAS_FAC)}</li>
@@ -3403,8 +3407,14 @@
     let cur = {};
     app.querySelectorAll('[data-pat]').forEach(b => b.onclick = () => { pat = b.dataset.pat; ok(); });
     ['plMaj', 'plMaj2', 'plMin', 'plMin2'].forEach(id => $$(id).onchange = ok); ok();
-    $$('plSave').onclick = () => { r.mplan = Object.assign({}, cur, { d: today() }); (r.planLog = r.planLog || []).push(Object.assign({}, r.mplan)); save(); statusPage(); };
+    $$('plSave').onclick = () => {
+      const mid = !!(r.terms && r.terms[r.term] && r.terms[r.term].length) && !(r.closed && r.closed[r.term]) && !!(pl.major || pl.major2 || pl.minor || pl.minor2);
+      const np = Object.assign({}, cur, { d: today() });
+      if (mid) { r.mplanNext = np; (r.planLog = r.planLog || []).push(Object.assign({ next: true }, np)); }   // 学期の途中：次の学期から（closeTerm で入れかえる）
+      else { r.mplan = np; delete r.mplanNext; (r.planLog = r.planLog || []).push(Object.assign({}, np)); }
+      save(); statusPage(); };
     $$('plBack').onclick = () => statusPage(); $$('plGrad').onclick = () => gradPage();
+    if ($$('plUndo')) $$('plUndo').onclick = () => { delete r.mplanNext; save(); planPage(); };
     window.scrollTo(0, 0);
   }
   /* 学籍の決まりは1つのデータ（STATUS_ITEMS）から、学籍タブ（STATUS_RULES：箇条書き）と、在学生の方へ › 学籍（statusSections：見出しごと）の両方に出す */
@@ -4254,12 +4264,18 @@
         <div class="aplbar">${bar(k)}</div>${body}</div></section>`; apFrame(); window.scrollTo(0, 0); };
     if (!step || step === 'form') {
       let dep = id && PACKS[id] ? id : (A.dept && PACKS[A.dept] ? A.dept : '');
+      /* 希望する学科を1つ（2026-12-06 ひびき「自由専攻に募集じゃない…希望する学科を一つ選んで」）：英語学科、またはとわなの学科（経済学科・心理学科…）。
+         とわなの学科をえらんだら、その学科を主専攻（希望）として届け出た形で入学する。第二専攻は入学のときはえらばない（未定） */
+      const FDS = KEI.filter(k => k[0] !== 'gen').flatMap(k => k[2]).filter(f => FLD[f] && f !== 'ENG').concat(['LAS']);
+      let maj = dep === UNI ? (A.major || (S.apl && S.apl.major) || '') : '';
       const KINDS = [['new', L('新入生', 'First-year'), preOpen() ? L('1年から · 試験なし（プレオープン中）', 'Year 1 · no exam (pre-opening)') : L('1年から', 'Year 1')], ['x2', L('2年編入', 'Transfer, year 2'), L('30単位を認定 · 編入試験', '30 credits · transfer exam')], ['x3', L('3年編入', 'Transfer, year 3'), L('60単位を認定 · 編入試験', '60 credits · transfer exam')]];
       const kOk = k => k === 'new' || !dep || admOpen(PACKS[dep], k === 'x2' ? 2 : 3);
       shell(0, `<h1>${L('出願書', 'Application')}</h1>
         <p class="lead">${L('新入生は試験なしで、書くだけで合格通知まで進みます。編入生は、そのあと編入試験があります。', 'First-years need no exam: fill in the form and get your letter. Transfer students then take a transfer exam.')}</p>
         <p class="small"><b>1. ${L('学科', 'Department')}</b></p>
-        <div class="chipsrow apldeps">${deps.map(d => `<button class="fchip ${d === dep ? 'on' : ''}" data-ad="${d}" aria-pressed="${d === dep}">${DICON(d)} ${esc(dn(d))}</button>`).join('')}</div>
+        <label class="fld"><span>${L('希望する学科を1つえらんでください（主専攻になります。あとで学期の区切りに変えられます）', 'Choose one department you want (your major; you can change it between terms)')}</span>
+          <select id="aDep"><option value="">${L('えらぶ', 'Choose')}</option>${deps.filter(d => d !== UNI).map(d => `<option value="d:${d}"${d === dep ? ' selected' : ''}>${DICON(d)} ${esc(dn(d))}</option>`).join('')}
+          ${deps.includes(UNI) ? KEI.filter(k => k[0] !== 'gen').concat([['gen', '教養学部', ['LAS']]]).map(([, kn, fs]) => `<optgroup label="${esc(kn)}">${fs.filter(f => FDS.includes(f)).map(f => `<option value="f:${f}"${dep === UNI && maj === f ? ' selected' : ''}>${FLD[f][0]} ${esc(deptNm(f))}</option>`).join('')}</optgroup>`).join('') : ''}</select></label>
         <p class="small"><b>2. ${L('入学の形', 'How you enter')}</b></p>
         <div class="aplkinds">${KINDS.map(([k, a, b]) => `<button class="aplk ${k === kind ? 'on' : ''}" data-ak="${k}" aria-pressed="${k === kind}"><b>${a}</b><span>${b}</span></button>`).join('')}</div>
         <p class="small" id="aKnote"></p>
@@ -4280,16 +4296,17 @@
           + (dep && (!kOk('x2') || !kOk('x3')) ? ' ' + L('（科目がまだそろっていない学年への編入は、準備中です）', '(Transfer into some years opens once their courses are ready.)') : '');
         $$('aNext').textContent = kind === 'new' ? L('出願して、合格通知へ', 'Apply and get my letter') : L('編入試験へ', 'Go to the transfer exam');
         $$('aScW').hidden = kind === 'new';
-        $$('aNext').disabled = !dep || !$$('aNm').value.trim() || (kind !== 'new' && !$$('aSc').value.trim()); };
+        $$('aNext').disabled = !dep || (dep === UNI && !maj) || !$$('aNm').value.trim() || (kind !== 'new' && !$$('aSc').value.trim()); };
       app.querySelectorAll('[data-ad]').forEach(b => b.onclick = () => { dep = b.dataset.ad; app.querySelectorAll('[data-ad]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); ok(); });
       app.querySelectorAll('[data-ak]').forEach(b => b.onclick = () => { kind = b.dataset.ak; ok(); });
       app.querySelectorAll('[data-al]').forEach(b => b.onclick = () => { S.clang = b.dataset.al; save(); applyScreen(dep); });
+      $$('aDep').onchange = () => { const v = $$('aDep').value; dep = v.startsWith('d:') ? v.slice(2) : v ? UNI : ''; maj = v.startsWith('f:') ? v.slice(2) : ''; ok(); };
       $$('aNm').oninput = ok; $$('aSc').oninput = ok; ok();
       $$('aplBack').onclick = () => location.assign(urlOf('admissions'));
       $$('aNext').onclick = () => {
-        const rec = { dept: dep, kind, name: $$('aNm').value.trim(), why: $$('aWhy').value.trim(), date: today(), school: kind === 'new' ? '' : $$('aSc').value.trim() };
+        const rec = { dept: dep, major: maj, kind, name: $$('aNm').value.trim(), why: $$('aWhy').value.trim(), date: today(), school: kind === 'new' ? '' : $$('aSc').value.trim() };
         try { localStorage.setItem(APLKEY, JSON.stringify(rec)); } catch (e) { /* なし */ }
-        setName(rec.name); S.apl = { dept: dep, d: today(), kind, school: rec.school }; S.lang = dep; save();
+        setName(rec.name); S.apl = { dept: dep, major: maj, d: today(), kind, school: rec.school }; S.lang = dep; save();
         if (kind === 'new') return applyScreen(dep, 'review');   // 新入生：試験なし
         if (!pack().noPlace) return startPlace();   // 英語学科の編入試験（終わると「合格通知を開く」）
         startAdm(kind === 'x2' ? 2 : 3);
@@ -4299,6 +4316,7 @@
     if (step === 'review') {
       const p = PACKS[id]; S.lang = id;
       if (!(S.reg && S.reg[id] && S.reg[id].term)) enroll(p, 1);
+      { const r0 = regOf(p); if (id === UNI && S.apl && S.apl.major && !(r0.mplan && r0.mplan.major)) { r0.mplan = { major: S.apl.major, d: today(), from: 'apply' }; (r0.planLog = r0.planLog || []).push(Object.assign({}, r0.mplan)); } }
       setQuota(p);
       S.apl = Object.assign(S.apl || {}, { ok: today() }); save();
       tone([523, 659, 784], 0.1);
@@ -4307,6 +4325,7 @@
   }
   function admitLetter() {
     clearInterval(timer); R = null; view = 'home'; focus(true); paintHead();
+    { const p0 = pack(), r0 = regOf(p0); if (p0.id === UNI && S.apl && S.apl.dept === UNI && S.apl.major && !(r0.mplan && r0.mplan.major)) { r0.mplan = { major: S.apl.major, d: today(), from: 'apply' }; (r0.planLog = r0.planLog || []).push(Object.assign({}, r0.mplan)); save(); } }
     const p = pack(), r = regOf(p), yr = yrOf(r), lvs = langDept(p) ? [...new Set(curriculum(p).filter(l => yearOf(l) === yr && l.cefr).map(l => l.cefr))] : [];
     const apl = !!(S.apl && S.apl.dept === p.id && S.apl.ok), A = apl ? myApl() : {};
     app.innerHTML = `
@@ -4315,7 +4334,7 @@
           <div class="lhead">${SEAL}<div><p class="uni">TOWANA UNIVERSITY</p><p class="small">${t('入学課')}</p></div></div>
           <h1>${t('入学許可書')}</h1>
           <p>${t('おめでとうございます。')}</p>
-          <p class="lead">${t('あなたを{0}の{1}年生として、入学を許可します。', esc(nm(p, 'dept')), yr)}</p>
+          <p class="lead">${t('あなたを{0}の{1}年生として、入学を許可します。', esc(p.id === UNI && planOf(p).major ? t(deptNm(planOf(p).major)) : nm(p, 'dept')), yr)}</p>
           <dl class="lfacts">
             <div><dt>${t('入学の形')}</dt><dd>${esc(enrollInfo(p).entName)}</dd></div>
             ${r.top ? `<div><dt>${t('編入試験')}</dt><dd>${t('{0} まで合格', esc(r.top))}</dd></div>` : r.adm ? `<div><dt>${t('編入試験')}</dt><dd>${t('{0} 点', r.adm.sc)}${r.adm.ok ? '' : ' · ' + t('{0}年編入の基準に届かず', r.adm.want)}</dd></div>` : ''}
