@@ -2452,3 +2452,8 @@ body.uweb .uwnum + .uwsec.alt { padding-top: 64px; }
   .unews.board .ntag.t-uni { background: #1C2433; color: inherit; }
 }
 .unews.board details { scroll-margin-top: 140px; }
+
+/* よくある質問 */
+.ufaq dt { font-weight: 700; margin-top: 20px; }
+.ufaq dt::before { content: 'Q. '; color: var(--uw-acc, #215187); }
+.ufaq dd { margin: 6px 0 0; color: var(--uw-mut, var(--muted)); line-height: 1.85; }
