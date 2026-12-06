@@ -24,7 +24,8 @@ const terms = P.levels.map((l, i) => {
     goal: l.lifeT || null, canDo: l.canT || null,
     courses: l.subjects.map(sj => {
       const lv = sj.cefr || l.cefr || 'C1', b = band[lv] || 400; if (!sj.code) seen[b] = (seen[b] || 0) + 1;
-      const units = sj.units || [], ready = units.length > 0 && !sj.soon, g = grading(sj);
+      // 14講そろうまで準備中（2026-12-06 ひびき「講座は14講とテストが用意されるまでは準備中または非表示にして」。app.js の notReady と同じ）
+      const units = sj.units || [], ready = units.length >= 14 && !sj.soon, g = grading(sj);
       return {
         id: sj.id, code: sj.code || ((sj.cat === 'gen' ? 'GEN ' : 'ENG ') + (b + seen[b]) + (sj.hard ? 'H' : '')),
         title: sj.titleT || sj.title, credits: sj.credits, category: (CAT[sj.cat] || sj.cat) + (sj.variety ? ' (variety)' : ''), area: sj.area ? (AREA[sj.area] || sj.area) : null,
