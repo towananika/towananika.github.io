@@ -1836,3 +1836,122 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .usite .usnav a { color: var(--ink); }
 .usite .usnav a.on { color: var(--card); }
 .usite a.go { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 15px; padding: 10px 18px; width: auto; }
+/* ===== 大学のサイト：ウェブの形（2026-12-06 ひびき「もっと現実っぽく、ウェブってかんじに。いまはモバイル用にみえる」） =====
+   body.uweb の時だけ：アプリの上の帯・下のタブを消し、本文を横いっぱいに。中身の幅は .uw-in（最大 1160px） */
+body.uweb > header.top, body.uweb > nav.tabs { display: none !important; }
+body.uweb main { max-width: none; padding: 0; margin: 0; }
+body.uweb .usite { max-width: none; margin: 0; padding: 0; }
+.uw-in { max-width: 1160px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
+.uwhead { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+.uwbar { background: #13203a; color: #c9d1e2; font-size: 12.5px; }
+.uwbar .uw-in { display: flex; justify-content: space-between; align-items: center; min-height: 34px; gap: 12px; }
+.uwutil { display: flex; gap: 18px; }
+.uwbar a { color: #f6f3ec !important; text-decoration: none; }
+.uwbar a:hover { text-decoration: underline; }
+.uwmain { display: flex; align-items: center; gap: 28px; min-height: 76px; }
+.uwbrand { display: flex; align-items: center; gap: 12px; color: var(--ink) !important; text-decoration: none; flex: none; }
+.uwlogo { width: 44px; height: 44px; }
+.uwbrand b { display: block; font-size: 21px; letter-spacing: .08em; font-family: var(--serif, Georgia, serif); }
+.uwbrand small { display: block; font-size: 10.5px; letter-spacing: .28em; color: var(--muted); }
+.uwnav { display: flex; gap: 4px; margin-left: auto; }
+.uwnav a { padding: 26px 14px; color: var(--ink) !important; text-decoration: none; font-weight: 600; font-size: 15px; border-bottom: 3px solid transparent; }
+.uwnav a:hover { color: var(--sea) !important; }
+.uwnav a.on { border-bottom-color: var(--lamp); color: var(--sea) !important; }
+.uwapply, .uwbtn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 12px 22px; border-radius: 6px; background: var(--sea); color: #fff !important; font-weight: 700; font-size: 15px; text-decoration: none; }
+.uwapply { background: #D9573B; padding: 10px 18px; }
+.uwapply:hover, .uwbtn:hover { filter: brightness(1.1); }
+.uwapply:focus-visible, .uwbtn:focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
+.uwbtn.gold { background: #f2b544; color: #13203a !important; }
+.uwbtn.line { background: transparent; box-shadow: inset 0 0 0 2px rgba(246, 243, 236, .8); }
+/* 広い帯 */
+.uwhero, .uwpage-h { position: relative; overflow: hidden; color: #f6f3ec; }
+.uwscene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.uwhero .uw-in { position: relative; min-height: 460px; display: flex; align-items: center; }
+.uwhero-t { max-width: 620px; padding: 56px 0 120px; }
+.uwkick { font-size: 13px; letter-spacing: .22em; opacity: .85; margin: 0 0 14px; }
+.uwhero h1 { font-size: 48px; line-height: 1.25; margin: 0 0 16px; font-family: var(--serif, Georgia, serif); letter-spacing: .04em; }
+.uwlead { font-size: 17px; line-height: 1.8; opacity: .92; margin: 0 0 26px; }
+.uwcta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.uwnow { font-size: 14px; opacity: .85; }
+/* すぐ行けるところ（帯の下に重ねる） */
+.uwquick { position: relative; margin-top: -56px; }
+.uwquick .uw-in { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+.uwquick a { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 12px; padding: 22px 20px; background: var(--card); border: 1px solid var(--line); margin-left: -1px; color: var(--ink) !important; text-decoration: none; box-shadow: 0 10px 30px rgba(19, 32, 58, .12); }
+.uwquick a:first-child { border-radius: 10px 0 0 10px; } .uwquick a:last-child { border-radius: 0 10px 10px 0; }
+.uwquick a span { grid-row: 1 / 3; font-size: 26px; }
+.uwquick a b { font-size: 16px; } .uwquick a small { grid-column: 2; color: var(--muted); font-size: 12.5px; }
+.uwquick a i { grid-row: 1 / 3; grid-column: 3; align-self: center; font-style: normal; color: var(--sea); }
+.uwquick a:hover { background: var(--sea-soft); }
+/* 区切り */
+.uwsec { padding: 64px 0; }
+.uwsec.alt { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.uwsech { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 18px; border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+.uwsech h2 { margin: 0; font-size: 26px; font-family: var(--serif, Georgia, serif); }
+.uwsech a { color: var(--sea) !important; font-size: 14px; font-weight: 600; text-decoration: none; }
+.uwgrid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.uwfac { display: flex; flex-direction: column; gap: 8px; padding: 22px 18px; border-top: 4px solid var(--sea); background: var(--card); color: var(--ink) !important; text-decoration: none; border-radius: 0 0 8px 8px; box-shadow: var(--shadow); }
+.uwfac:nth-child(1) { border-top-color: #D9573B; } .uwfac:nth-child(2) { border-top-color: #3F8F5A; } .uwfac:nth-child(3) { border-top-color: #3B7BBF; } .uwfac:nth-child(4) { border-top-color: #f2b544; }
+.uwfac span { font-size: 28px; } .uwfac b { font-size: 18px; } .uwfac small { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.uwfac:hover { transform: translateY(-2px); }
+.uwcols { display: grid; grid-template-columns: 2fr 1fr; gap: 48px; }
+.uwcal ul { list-style: none; margin: 0; padding: 0; }
+.uwcal li { display: flex; justify-content: space-between; padding: 14px 4px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.uwcal li.now { color: var(--sea); font-weight: 700; } .uwcal li.now b::after { content: " · いま"; font-size: 12px; color: #D9573B; }
+.uwfacts { background: #13203a; color: #f6f3ec; padding: 44px 0; }
+.uwfacts .uw-in { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; }
+.uwfacts p { margin: 0; } .uwfacts b { display: block; font-size: 46px; font-family: var(--serif, Georgia, serif); color: #f2b544; } .uwfacts span { font-size: 14px; opacity: .85; }
+.uwjoin { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.uwjoin h2 { margin: 0 0 6px; font-size: 26px; font-family: var(--serif, Georgia, serif); } .uwjoin p { margin: 0; color: var(--muted); }
+/* 下のページ：題の帯・左の目次・本文 */
+.uwpage-h .uw-in { position: relative; padding-top: 40px; padding-bottom: 90px; }
+.uwpage-h h1 { font-size: 40px; margin: 6px 0 8px; font-family: var(--serif, Georgia, serif); }
+.uwpage-h p { margin: 0; opacity: .9; }
+.uwcrumb { font-size: 13px; } .uwcrumb a { color: #f6f3ec !important; }
+.uwbody { display: grid; grid-template-columns: 220px 1fr; gap: 48px; padding-top: 40px; padding-bottom: 64px; }
+.uwside { display: flex; flex-direction: column; border-top: 3px solid var(--sea); align-self: start; position: sticky; top: 130px; }
+.uwside a { padding: 13px 4px; border-bottom: 1px solid var(--line); color: var(--ink) !important; text-decoration: none; font-weight: 600; font-size: 15px; }
+.uwside a.on { color: var(--sea) !important; } .uwside a.on::before { content: "▸ "; color: #D9573B; }
+.uwcontent { min-width: 0; max-width: 780px; font-size: 16px; line-height: 1.8; }
+.uwcontent > .group:first-child { margin-top: 0; }
+.uwcontent .group { font-size: 22px; font-family: var(--serif, Georgia, serif); border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-top: 36px; }
+/* 下のリンク集 */
+.uwfoot { background: #13203a; color: #c9d1e2; padding: 48px 0 28px; margin-top: 0; }
+.uwfcols { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 28px; }
+.uwfoot h4 { color: #f6f3ec; margin: 0 0 10px; font-size: 14px; letter-spacing: .1em; }
+.uwfoot a { display: block; color: #c9d1e2 !important; text-decoration: none; font-size: 14px; padding: 4px 0; }
+.uwfoot a:hover { color: #fff !important; text-decoration: underline; }
+.uwfbrand p { margin: 8px 0 0; color: #f6f3ec; } .uwfbrand .uwmotto { color: #c9d1e2; font-size: 13px; }
+.uwcopy { margin: 36px 0 0; padding-top: 18px; border-top: 1px solid rgba(201, 209, 226, .2); font-size: 12.5px; }
+/* スマホ・タブレット */
+@media (max-width: 1000px) {
+  .uwgrid5 { grid-template-columns: repeat(3, 1fr); }
+  .uwfcols { grid-template-columns: repeat(2, 1fr); } .uwfbrand { grid-column: 1 / -1; }
+}
+@media (max-width: 860px) {
+  .uwmain { flex-wrap: wrap; gap: 0 12px; min-height: 0; padding-top: 10px; }
+  .uwapply { margin-left: auto; padding: 8px 14px; font-size: 14px; }
+  .uwnav { order: 3; width: 100%; margin: 0 -24px; padding: 0 24px; overflow-x: auto; scrollbar-width: none; }
+  .uwnav::-webkit-scrollbar { display: none; }
+  .uwnav a { padding: 12px 10px; white-space: nowrap; font-size: 14px; }
+  .uwbar span:first-child { display: none; } .uwbar .uw-in { justify-content: flex-end; }
+  .uwhero .uw-in { min-height: 0; } .uwhero-t { padding: 40px 0 110px; } .uwhero h1 { font-size: 32px; } .uwlead { font-size: 15px; }
+  .uwquick .uw-in { grid-template-columns: 1fr 1fr; gap: 8px; } .uwquick a { margin: 0; border-radius: 10px !important; padding: 16px 14px; }
+  .uwquick a i { display: none; }
+  .uwsec { padding: 40px 0; } .uwgrid5 { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .uwcols { grid-template-columns: 1fr; gap: 32px; }
+  .uwfacts .uw-in { grid-template-columns: repeat(2, 1fr); row-gap: 20px; } .uwfacts b { font-size: 36px; }
+  .uwjoin { flex-direction: column; align-items: flex-start; }
+  .uwbody { grid-template-columns: 1fr; gap: 0; padding-top: 24px; } .uwside { display: none; }
+  .uwpage-h .uw-in { padding-top: 28px; padding-bottom: 70px; } .uwpage-h h1 { font-size: 30px; }
+  .uw-in { padding: 0 16px; }
+  .uwnav { margin: 0 -16px; padding: 0 16px; }
+}
+/* 今週のブロック（2026-12-06 ひびき「大きさだけだとちょっとみにくい」）：大きさは同じ。中に濃い枠、上の目もりに「今週 ▼」 */
+.srow .wblk i.now { box-shadow: inset 0 0 0 2px var(--ink); outline: none; }
+.srow .wmon i { height: 38px; }
+.srow .wmon i span { top: 0; bottom: auto; }
+.srow .wmon i em { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--ink); white-space: nowrap; line-height: 1; }
+.srow .wmon i em::after { content: "▼"; display: block; text-align: center; font-size: 8px; margin-top: 1px; }
+.uwhero .uw-in { align-items: flex-start; min-height: 540px; }
+.uwhero-t { padding: 64px 0 220px; }
+@media (max-width: 860px) { .uwhero .uw-in { min-height: 0; } .uwhero-t { padding: 36px 0 170px; } }
