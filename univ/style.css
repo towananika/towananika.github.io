@@ -2547,3 +2547,12 @@ details.gmaj { margin: 22px 0 6px; } details.gmaj summary { cursor: pointer; pad
 .resq .rqev { color: var(--muted); }
 .result.lean .rqmiss { margin: 6px 0 14px; }
 @media (prefers-color-scheme: dark) { .resq .rqm.ok { background: #1F3A27; color: #8FD6A2; } .resq .rqm.ng { background: #44241F; color: #F2A79C; } }
+
+/* 聞き取りの科目：聞く前のねらい・この講の音（2026-12-06） */
+.story .spre { margin: 4px 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--uw-sky-soft, #E8EDF5); font-size: 15px; }
+.story .srule { margin: 4px 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+.story .srule h3 { margin: 0 0 4px; font-size: 14px; }
+.story .srule p { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+.story .srule table { border-collapse: collapse; font-size: 15px; }
+.story .srule td { padding: 3px 8px 3px 0; vertical-align: top; }
+@media (prefers-color-scheme: dark) { .story .spre { background: #1E2A3D; } }

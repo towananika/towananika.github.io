@@ -2094,6 +2094,9 @@
     };
     step(from || 0);
   }
+  /* 聞き取りの科目（2026-12-06、data/c-brl.js）：u.pre＝聞く前のねらい（1回目に出す）、u.rule＝この講の音 { n: 説明, ex: [[ゆっくり, ふつうの速さ], …] }（2回目から出す） */
+  const ruleN = r => uiLang() === 'ja' ? r.n : (r.nT || r.n);
+  const ruleHtml = r => `<section class="srule"><h3>${t('この講の音')}</h3><p>${esc(ruleN(r))}</p><table><tbody>${r.ex.map(([a, b]) => `<tr><td>${esc(a)}</td><td aria-hidden="true">→</td><td><b>${esc(b)}</b></td></tr>`).join('')}</tbody></table></section>`;
   function storyScreen() {
     focus(true);
     const u = R.story, voice = canSpeakNow();
@@ -2104,6 +2107,7 @@
         <div class="bar"><button class="quit" id="quit">✕ <span class="ql">${t('やめる')}</span></button><b class="rt">${esc(nm(u))}</b>
           ${voice ? `<button class="say ${S.slow ? 'on' : ''}" id="slow" aria-pressed="${S.slow ? 'true' : 'false'}" aria-label="${t('ゆっくり')}">🐢</button>` : ''}</div>
         <p class="qlabel">${PASS_L[pass]}</p>
+        ${(pass === 1 || (pass === 2 && !voice)) && u.pre ? `<p class="spre"><span aria-hidden="true">🎯</span> ${t('聞く前に')}${uiLang() === 'ja' ? '：' : ': '}<b>${esc(u.pre)}</b></p>` : ''}${pass >= 2 && u.rule ? ruleHtml(u.rule) : ''}
         <ol class="strip">${u.lines.map(([w, x], i) => { const c = castOf(w); return `<li class="pl ${c.side || ''}" data-i="${i}"><span class="av" aria-hidden="true">${esc(c.e)}</span>
           <div class="bub"><small>${esc(c.name)}</small><p>${pass === 1 ? '<span class="dots">• • •</span>' : glossHtml(x, u.gloss)}</p>
           ${pass >= 2 && voice ? `<button class="say small" data-line="${i}" aria-label="${t('読み上げ')}">🔊</button>` : ''}${pass === 3 && canMic() ? `<button class="say small" data-mic="${i}" aria-label="${t('🎤 話す')}">🎤</button><span class="sc" id="sc${i}"></span>` : ''}</div></li>`; }).join('')}</ol>
@@ -2953,10 +2957,10 @@
   /* ミニテストの結果で、学んだことをもう一度（2026-12-06 ひびき「シンプルでありながら、勉強した内容をまた見せることはどうだろう」→「そうしよ」）：
      この講のポイント（LA_FMT のまとめ、3行まで）・問題ごとの ✓✗（押すと 正解 と 本文のその文）・次の講の番号と名前・ミスがあれば「復習に入れました」1行 */
   const unitSj = u => { for (const l of (pack().levels || [])) for (const sj of l.subjects) { const i = (sj.units || []).indexOf(u); if (i >= 0) return [sj, i + 1]; } return [null, 0]; };
-  const unitPts = u => { const F = (window.LA_FMT || {})[u.id] || {}, sm = (jaU(u.id) ? F.sj : F.s) || []; return sm.slice(0, 3); };
+  const unitPts = u => { const F = (window.LA_FMT || {})[u.id] || {}, sm = (jaU(u.id) ? F.sj : F.s) || []; return sm.length ? sm.slice(0, 3) : u.rule ? [ruleN(u.rule)].concat(u.rule.ex.slice(0, 2).map(([a, b]) => a + ' → ' + b)) : []; };
   function unitEvid(it, q, a) {   // 本文の中で、問いと答えにいちばん近い1文
     const J = jaU(it.unit), f = unitById(it.unit), u = f && f.u; if (!u) return '';
-    const ja = !!J, txt = ja ? J.x : u.text; if (!txt) return '';
+    const ja = !!J, txt = ja ? J.x : (u.text || (u.lines || []).map(l => l[1]).join('\n')); if (!txt) return '';
     const toks = x => { x = String(x).toLowerCase(); if (ja) { const o = new Set(); for (let i = 0; i < x.length - 1; i++) { const b = x.slice(i, i + 2); if (!/[\s、。「」？！・（）]/.test(b)) o.add(b); } return o; } return new Set(x.match(/[a-z0-9]{4,}/g) || []); };
     const A = toks(a), Q = toks(q); let best = '', bs = 0;
     String(txt).split('\n').forEach(par => sents(par, ja).forEach(x => { const T = toks(x); let sc = 0; A.forEach(w => { if (T.has(w)) sc += 2; }); Q.forEach(w => { if (T.has(w)) sc += 1; }); if (sc > bs) { bs = sc; best = x.trim(); } }));
