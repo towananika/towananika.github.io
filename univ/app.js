@@ -4187,11 +4187,11 @@
         <p>${esc(ab.vision || '')}</p>
         <p>世界のトップ大学の学びの体験を、だれでも、いちばん効率よく。</p>
         <h2 class="group">3つの約束</h2>
-        <ul class="syl-l uvals">
-          <li><b>学び方</b> · どの授業も実話から始まる物語。単位は、かけた時間ではなく、学習目標を身につけたかで決まります。</li>
-          <li><b>成績</b> · かんたんにはしません。期末試験は目標ごとに出題し、成績は正直につけます。</li>
-          <li><b>誠実さ</b> · 自分の力で学びます。<a href="integrity/">学業上の誠実さの規定</a>があります。</li>
-        </ul>
+        <div class="ucols3">
+          <div><b>学び方</b><p>どの授業も実話から始まる物語。単位は、かけた時間ではなく、学習目標を身につけたかで決まります。</p></div>
+          <div><b>成績</b><p>かんたんにはしません。期末試験は目標ごとに出題し、成績は正直につけます。</p></div>
+          <div><b>誠実さ</b><p>自分の力で学びます。<a href="integrity/">学業上の誠実さの規定</a>があります。</p></div>
+        </div>
         <h2 class="group">校章と色</h2>
         <div class="ucrest">${LOGO}<ul class="ucolors"><li><i style="background:#d9573b"></i>赤 · 太陽</li><li><i style="background:#3f9a5b"></i>緑 · 葉</li><li><i style="background:#3d7fc4"></i>青 · 水</li></ul></div>
         <p class="small">人も自然の一部です。太陽・葉・水が、学ぶ人を育てます。</p>
@@ -4203,13 +4203,13 @@
       const want = me().want || [], soon = LANGS.filter(l => l[0] !== 'en');
       const dn = f => { const x = FLD[f] ? FLD[f][1] : f; return /科$|基礎/.test(x) ? x : /学$/.test(x) ? x + '科' : x + '学科'; };
       h = `<p class="small">大学 → 学部 → 学科 → 専攻。学部は学科のまとまり、学科は科目の分野、専攻は学科の中の道すじです。所属や専攻を決めなくても、どの科目もとれます。</p>
-        ${fl.map(([kn, fs, kk]) => `<h2 class="group ukei" id="${kk}">${esc(kn)}</h2><p class="ufl">${fs.map(f => `<span>${FLD[f] ? FLD[f][0] + ' ' : ''}${esc(dn(f))} <small>${c.la.filter(x => String(x.code).startsWith(f + ' ')).length}</small>${MAJ[f] ? `<em class="umj">専攻：${MAJ[f].map(m => esc(m[1])).join('・')}</em>` : ''}</span>`).join('')}</p>`).join('')}
+        ${fl.map(([kn, fs, kk]) => `<h2 class="group ukei" id="${kk}">${esc(kn)}</h2><div class="udgrid">${fs.map(f => `<div class="udcard"><b>${FLD[f] ? `<span aria-hidden="true">${FLD[f][0]}</span> ` : ''}${esc(dn(f))}</b><small>${c.la.filter(x => String(x.code).startsWith(f + ' ')).length} 科目</small>${MAJ[f] ? `<ul class="umjl">${MAJ[f].map(m => `<li>${esc(m[1])}</li>`).join('')}</ul>` : ''}</div>`).join('')}</div>`).join('')}
         <h2 class="group">入学の2つの道</h2>
-        <a class="ltile main" href="${urlOf('dept/en')}"><span class="flag" aria-hidden="true">🗽</span><span class="ln"><b>${esc(PACKS.en.dept || '英語学科')}</b><small>アメリカ英語 · ゼロから4年で B2 · 入学テストで学年が決まる</small></span><span class="lgo" aria-hidden="true">›</span></a>
-        <a class="ltile main" href="${urlOf('dept/' + UNI)}"><span class="flag" aria-hidden="true">🧭</span><span class="ln"><b>${esc(PACKS[UNI].dept)}</b><small>どの学部の科目もとれる · あとで専攻を決められる</small></span><span class="lgo" aria-hidden="true">›</span></a>
+        <div class="upaths"><a href="${urlOf('dept/en')}"><span class="flag" aria-hidden="true">🗽</span><b>${esc(PACKS.en.dept || '英語学科')}</b><span>アメリカ英語。ゼロから4年で B2。入学テストで学年が決まります。</span><em>くわしく →</em></a>
+        <a href="${urlOf('dept/' + UNI)}"><span class="flag" aria-hidden="true">🧭</span><b>${esc(PACKS[UNI].dept)}</b><span>どの学部の科目もとれます。専攻はあとで決められます。</span><em>くわしく →</em></a></div>
         <p><a class="go ghost" href="catalog/">📖 科目カタログ（すべての科目）</a></p>
         <h2 class="group">学位</h2>
-        <ul class="syl-l">${(PACKS[UNI].degrees || PACKS.en.degrees || []).map(g => `<li><b>${esc(g.title)}</b> · ${g.total} 単位（ふつうは ${g.after / 2} 年）</li>`).join('')}</ul>
+        <table class="tr udeg"><tr><th>学位</th><th>単位</th><th>ふつうの年数</th></tr>${(PACKS[UNI].degrees || PACKS.en.degrees || []).map(g => `<tr><td><b>${esc(g.title)}</b></td><td>${g.total} 単位</td><td>${g.after / 2} 年</td></tr>`).join('')}</table>
         <details class="more soonl"><summary>準備中の学科（学びたいものに投票）</summary>
         <p class="small">学びたいものを押してください。次に開く学科を決める参考にします。</p>
         ${LGROUP.map(([g, gl]) => { const ls = soon.filter(l => l[6] === g); return ls.length ? `<p class="lgh">${gl}</p><div class="lgrid">${ls.map(([id, f, ja, , pl]) => `<button class="ltile sm ${want.includes(id) ? 'on' : ''}" data-want="${id}" aria-pressed="${want.includes(id) ? 'true' : 'false'}"><span class="flag" aria-hidden="true">${f}</span><b>${ja}</b><small class="pl">${pl}</small><small>${want.includes(id) ? '✓ 学びたい' : '学びたい'}</small></button>`).join('')}</div>` : ''; }).join('')}
@@ -4224,7 +4224,7 @@
         <h2 class="group">いつ始められるか</h2>
         <p>いつでも始められます。いま出願すると <b>${esc(sp.n)}</b>（${esc(dShort(sp.s))} 〜 ${esc(dShort(sp.e))}）です。</p>
         <h2 class="group">学部と学年</h2>
-        <ul class="syl-l"><li><b>英語学科</b> · ゼロからでも始められます。入学テストで、始める学年が決まります。</li><li><b>専攻未定</b> · 入門の科目から。学科を選ばずに、好きな科目をとれます。</li><li><b>編入</b> · 準学士（60単位）のあと、編入学テストに合格すると3年へ進めます。</li></ul>
+        <div class="ucols3"><div><b>英語学科</b><p>ゼロからでも始められます。入学テストで、始める学年が決まります。</p></div><div><b>専攻未定</b><p>入門の科目から。学科を選ばずに、好きな科目をとれます。</p></div><div><b>編入</b><p>準学士（60単位）のあと、編入学テストに合格すると3年へ進めます。</p></div></div>
         <h2 class="group">必要なもの</h2>
         <p>スマホかパソコンだけ。記録はこの端末に残ります。ログインすると、別の端末でも続きから学べます。</p>`;
     } else if (k === 'life') {
@@ -4233,7 +4233,7 @@
         ${mine ? '' : `<p class="small">入学すると使えます。<a href="${urlOf('admissions')}">入学について ›</a></p>`}
         <div class="ucards four">${L4.map(([kk, ic, nmx, d]) => `<a class="ucard ${mine || kk === 'mypage' ? '' : 'off'}" href="${urlOf(kk)}"><span class="ui" aria-hidden="true">${ic}</span><b>${nmx}</b><small>${d}</small></a>`).join('')}</div>
         <h2 class="group">学びの道具</h2>
-        <ul class="syl-l"><li><b>今日の復習</b> · まちがえた問題と、忘れかけたことを短く。</li><li><b>知識マップ</b>（お試し）· 学んだことを、マインドマップのように広げて見る。</li><li><b>物語</b> · どの授業も実話から始まる物語。続きが気になる1行で、次の授業へ。</li><li><b>適性ラボ</b> · 答え方から、自分に合う学び方と分野を見つける。</li></ul>
+        <div class="ucols3 two"><div><b>今日の復習</b><p>まちがえた問題と、忘れかけたことを短く。</p></div><div><b>知識マップ</b>（お試し）<p>学んだことを、マインドマップのように広げて見る。</p></div><div><b>物語</b><p>どの授業も実話から始まる物語。続きが気になる1行で、次の授業へ。</p></div><div><b>適性ラボ</b><p>答え方から、自分に合う学び方と分野を見つける。</p></div></div>
         <h2 class="group">学生の決まり</h2>
         <p><a href="integrity/">学業上の誠実さの規定</a> · <a href="terms/">利用規約</a> · <a href="privacy/">プライバシーポリシー</a></p>
         ${mine ? '' : acctHtml()}`;
