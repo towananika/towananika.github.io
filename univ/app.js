@@ -2032,7 +2032,13 @@
     const more = mo.map(([h, x]) => `<h3 class="ph">${esc(h)}</h3>${chunks(x, ja).map(y => `<p>${boldK(esc(y), ks)}</p>`).join('')}`).join('');
     if (!full || (!b && !sm.length)) return body + more;
     const st = (J && J.st) || u.steps;   // 手順（番号つき）：暮らしの科目など
-    return `${b ? `<section class="bluf"><h3>${t('この講の答え')}</h3><p>${boldK(esc(b), ks)}</p></section>` : ''}<h3 class="ph">${t('物語と説明')}</h3>${body}${more}${st ? `<section class="sumbox stepbox"><h3>${t('手順')}</h3><ol>${st.map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>` : ''}${sm.length ? `<section class="sumbox"><h3>${t('まとめ')}</h3><ul>${sm.map(x => `<li>${boldK(esc(x), ks)}</li>`).join('')}</ul></section>` : ''}`;
+    /* 科目ごとの形（2026-12-06 ひびき「講座は以前とはことなり、科目ごとに学習者が理解しやすく興味を持てるように構成すべき」）：
+       F.lab = { ph: [英, 日], pre: [英, 日], tr: [英, 日] } 本文・まず考える・ためすの見出し。F.pre / F.prej = [問い, [選択肢], 結果]（点にならない予想・あなたならどうする）。
+       F.tr / F.trj = 今週ためすこと・自分の勉強に使うこと など（まとめの前）。ない科目は今までどおり */
+    const L = F.lab || {}, lab = (k, d) => L[k] ? L[k][ja ? 1 : 0] : d, pre = ja ? F.prej : F.pre, tr = ja ? F.trj : F.tr;
+    const preH = pre ? `<section class="prebox"><h3>${esc(lab('pre', t('まず考えよう')))}</h3><p>${esc(pre[0])}</p><div class="preo">${pre[1].map((o, i) => `<button type="button" class="preb" data-i="${i}">${esc(o)}</button>`).join('')}</div><p class="prer" hidden>${esc(pre[2])}</p></section>` : '';
+    const trH = tr ? `<section class="sumbox trybox"><h3>${esc(lab('tr', t('ためしてみよう')))}</h3><p>${boldK(esc(tr), ks)}</p></section>` : '';
+    return `${preH}${b ? `<section class="bluf"><h3>${t('この講の答え')}</h3><p>${boldK(esc(b), ks)}</p></section>` : ''}<h3 class="ph">${esc(lab('ph', t('物語と説明')))}</h3>${body}${more}${st ? `<section class="sumbox stepbox"><h3>${t('手順')}</h3><ol>${st.map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>` : ''}${trH}${sm.length ? `<section class="sumbox"><h3>${t('まとめ')}</h3><ul>${sm.map(x => `<li>${boldK(esc(x), ks)}</li>`).join('')}</ul></section>` : ''}`;
   }
   function bindGloss(u, box) {
     const g = {}; u.gloss.forEach(([w, m, , def]) => { g[w.toLowerCase()] = [def, m]; });
@@ -2271,6 +2277,7 @@
       </section>`;
     bindGloss(u, document.getElementById('gloss'));
     quitGuard(document.getElementById('quit'), home);
+    app.querySelectorAll('.preb').forEach(b => b.onclick = () => { app.querySelectorAll('.preb').forEach(x => { x.disabled = true; x.classList.toggle('on', x === b); }); const r = app.querySelector('.prer'); if (r) r.hidden = false; });   // まず考える：選ぶと結果（点にならない）
     const sa = document.getElementById('sayAll'); if (sa) sa.onclick = () => speak(u.text);
     document.getElementById('toQ').onclick = () => { R.readDone = true; paintName(); showQ(); };
     window.scrollTo(0, 0);
