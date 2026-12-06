@@ -2095,3 +2095,16 @@ body.uweb .usite details.more { background: transparent; border: 1px solid var(-
   .sigbox, .sigimg { background: #E9E6DE; }
   .nextc::after { background: var(--paper); color: var(--ink); }
 }
+/* 左の案内＝そのページの下位ページ（2026-12-06） */
+.uwside .uwside-h { margin: 0; padding: 4px 4px 12px; border-bottom: 1px solid var(--uw-line, var(--line)); }
+.uwside .uwside-h a { padding: 0; border: 0; font-size: 18px; font-weight: 700; color: var(--uw-ink, var(--ink)) !important; }
+.uwside a.ext { font-size: 14px; color: var(--uw-mut, var(--muted)) !important; }
+.uwside .uwside-sub { margin: 22px 0 0; padding: 0 4px 6px; font-size: 12px; letter-spacing: .12em; color: var(--uw-mut, var(--muted)); border-bottom: 1px solid var(--uw-line, var(--line)); }
+body.uweb .uwside a.on { color: var(--uw-acc) !important; font-weight: 700; box-shadow: inset 3px 0 0 var(--uw-acc); padding-left: 12px; }
+@media (max-width: 860px) {
+  .uwside:has(a) { display: flex; flex-direction: row; flex-wrap: wrap; gap: 0 18px; position: static; border-top: 0; border-bottom: 1px solid var(--uw-line, var(--line)); padding-bottom: 10px; margin-bottom: 8px; }
+  .uwside .uwside-h, .uwside .uwside-sub, .uwside a.ext { display: none; }
+  .uwside a { border: 0 !important; padding: 6px 0 !important; font-size: 14px; box-shadow: none !important; }
+}
+.uwcontent h2.group { scroll-margin-top: 130px; }
+@media (max-width: 860px) { .uwcontent h2.group { scroll-margin-top: 16px; } }

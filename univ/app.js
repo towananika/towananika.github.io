@@ -4107,6 +4107,8 @@
   /* 大学のサイト（2026-12-06 ひびき「大学ページは本当に大学ページのようにしたい」「大学に関するページ構成を考える」→ 5つの別ページ）
      トップ（/univ/）：校名・標語・出願と在学生の入口・5つの入口・数字・お知らせ。各ページの上に同じ案内（usnav）、下に規則。
      中身は日本語だけ（view = 'chart'）。お知らせは NEWS に足す（新しいものを上に） */
+  // 左の案内の下に出す、関わりのある別ページ
+  const USUB = { about: [['integrity/', '学業上の誠実さの規定'], ['terms/', '利用規約'], ['privacy/', 'プライバシーポリシー']], academics: [['catalog/', '科目カタログ']], life: [['integrity/', '学業上の誠実さの規定']] };
   const USITE = { about: ['🏛️', '大学案内', '原点・理念・使命・価値・学年暦'], academics: ['📚', '学部と学科', '5つの学部と学科・科目カタログ'], admissions: ['🎓', '入学', '新入生・編入生・始められる日'], life: ['🌱', '学生生活', '在学生の入口・学びの道具'], news: ['📰', 'お知らせ', '新しいこと'] };
   const NEWS = [
     ['2026-12-06', '校章が「双葉」になりました', '1つの種（Wonder）から、「なぜ？」と「ありがとう」の2枚の葉が開く形です。正式な書類には、双葉を葉の輪で囲んだ、文字のない円の印を使います。'],
@@ -4264,7 +4266,7 @@
     }
     app.innerHTML = `<div class="usite">${usNav(k)}
       <section class="uwpage-h"><div class="uw-in"><p class="uwcrumb"><a href="${urlOf('univ')}">トップ</a> › ${T[1]}</p><h1>${T[1]}</h1><p>${T[2]}</p></div></section>
-      <div class="uw-in uwbody"><nav class="uwside" aria-label="${T[1]}">${UPG.map(x => `<a href="${urlOf(x)}" class="${x === k ? 'on' : ''}">${USITE[x][1]}</a>`).join('')}</nav><div class="uwcontent">${h}</div></div>
+      <div class="uw-in uwbody"><nav class="uwside" aria-label="${T[1]}"></nav><div class="uwcontent">${h}</div></div>
       ${usFoot()}</div>`;
     app.querySelectorAll('[data-apply]').forEach(b => b.onclick = () => applyScreen());
     if (document.getElementById('toStudy')) document.getElementById('toStudy').onclick = home;
@@ -4273,6 +4275,18 @@
     app.querySelectorAll('[data-want]').forEach(el => el.onclick = () => { const w = me().want = me().want || [], id = el.dataset.want; me().want = w.includes(id) ? w.filter(x => x !== id) : w.concat(id); save(); const y = window.scrollY; uniSite(k); const dd = app.querySelector('details.soonl'); if (dd) dd.open = true; window.scrollTo(0, y); });
     if (k === 'life' && !mine) bindAcct();
     app.querySelectorAll('.ucard.off').forEach(a => a.onclick = e => e.preventDefault());
+    /* 左の案内＝このページの下位ページ（2026-12-06 ひびき「大学案内をクリックしたら、左には大学案内の下位ページを表示してほしい」）：
+       ページの見出し（h2.group）を順に並べ、押すとそこへ。下に関わりのある別ページ（USUB）。スクロールに合わせて今いる見出しに印 */
+    { const side = app.querySelector('.uwside'), hs = [...app.querySelectorAll('.uwcontent h2.group')];
+      hs.forEach((h2, i) => { if (!h2.id) h2.id = 'sec' + (i + 1); });
+      const sub = USUB[k] || [];
+      side.innerHTML = `<p class="uwside-h"><a href="${urlOf(k)}">${T[1]}</a></p>` + hs.map(h2 => `<a href="#${h2.id}" data-jump="${h2.id}">${esc(h2.textContent.trim())}</a>`).join('')
+        + (sub.length ? `<p class="uwside-sub">関連ページ</p>` + sub.map(([u, n]) => `<a class="ext" href="${u}">${n}</a>`).join('') : '');
+      const links = [...side.querySelectorAll('[data-jump]')];
+      if (links.length && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.dataset.jump === e.target.id)); }); }, { rootMargin: '-140px 0px -65% 0px' });
+        hs.forEach(h2 => io.observe(h2)); links[0].classList.add('on');
+      } }
     app.querySelectorAll('[data-jump]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById(a.dataset.jump); if (t) t.scrollIntoView({ behavior: 'smooth' }); });   // ページ内の場所へ（# は道すじに使っているので、動かすだけ）
     const nv = app.querySelector('.uwnav'), on = nv && nv.querySelector('.on'); if (on) nv.scrollLeft = Math.max(0, on.offsetLeft - nv.offsetLeft - 40);   // スマホでも、いまのページの名前が見えるように
     save(); window.scrollTo(0, 0);
