@@ -15,8 +15,8 @@
     mission: 'できるだけ多くの学び手が、むだなく、高い学習成果を出せるようにする。心・社会・自然・歴史を広く学び、根拠で考え、自分の言葉で説明できる力を育てる。',
     missionT: 'Help as many learners as possible reach strong results, efficiently: learn widely about the mind, society, nature and history, think with evidence, and explain it in your own words.' },
   degrees: [
-    { id: 'aa', title: '準学士（教養）', titleT: 'Associate of Arts in Liberal Arts', after: 4, total: 60, req: 30, maj: 12, gen: 9, core: ['hum100', 'la101', 'la105'] },
-    { id: 'ba', title: '学士（教養）', titleT: 'Bachelor of Arts in Liberal Arts', after: 8, total: 120, req: 54, maj: 24, gen: 18, core: ['hum100', 'la101', 'la105', 'la301', 'la401'] }
+    { id: 'aa', title: '準学士（教養）', titleT: 'Associate of Arts in Liberal Arts', after: 4, total: 60, req: 30, maj: 6, gen: 15, core: ['hum100', 'la101', 'la105'] },
+    { id: 'ba', title: '学士（教養）', titleT: 'Bachelor of Arts in Liberal Arts', after: 8, total: 120, req: 54, maj: 12, gen: 30, core: ['hum100', 'la101', 'la105', 'la301', 'la401'] }
   ],
   levels: [
     { id: 'S1', title: '1年 秋学期', titleT: 'Freshman · Fall', cefr: 'B1', subjects: [
