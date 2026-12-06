@@ -1763,7 +1763,7 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .srow .wblk i { flex: 1; min-width: 0; height: 10px; border-radius: 3px; background: linear-gradient(to right, var(--ok) var(--f), var(--line) var(--f)); }
 .srow .wblk i.due { background: linear-gradient(to right, var(--ok) var(--f), color-mix(in srgb, var(--lamp) 50%, var(--line)) var(--f)); }
 .srow .wblk i.now { box-shadow: 0 0 0 2px var(--sea); }
-.srow .wblk i.fx { margin-left: 3px; }
+.srow .wblk i.fx { }
 /* 学習ページの科目の行：名前の下に％、単位外の科目にだけ小さな印（2026-12-06） */
 .srow .shead .smeta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px; }
 .srow .shead .stag { font-size: 11px; padding: 0 6px; border: 1px solid var(--line); border-radius: 99px; }
