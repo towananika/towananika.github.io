@@ -4124,7 +4124,7 @@
   ];
   // ウェブの形（2026-12-06 ひびき「大学ページでもっと現実っぽく、ウェブってかんじに。いまはモバイル用にみえる」）：
   // 上に校名とメニューの帯（スマホはメニューが横に流れる）、PC は横いっぱいの帯と段組み、下に紺のリンク集
-  const UW_LOGO = `<img class="uwlogo" src="logo.svg" alt="" width="44" height="44">`;
+  const UW_LOGO = `<img class="uwlogo" src="seal.svg" alt="" width="52" height="52">`;   // 紋章の右に大学名（2026-12-06 ひびき）
   const usNav = cur => { const mine = enrolled(); return `<header class="uwhead"><div class="uwbar"><div class="uw-in"><span>オンラインの大学 · Online university</span><span class="uwutil">${mine ? `<a href="${urlOf('home')}">私の科目</a>` : `<a href="${urlOf('life')}">在学生の方</a>`}<a href="${urlOf('mypage')}">${mine ? 'マイページ' : 'ログイン'}</a><a href="catalog/">科目カタログ</a></span></div></div>
     <div class="uw-in uwmain"><a class="uwbrand" href="${urlOf('univ')}">${UW_LOGO}<span><b>とわな大学</b><small>TOWANA ACADEMY</small></span></a>
     <nav class="uwnav" aria-label="大学のページ">${UPG.map(k => `<a href="${urlOf(k)}" class="${cur === k ? 'on' : ''}"${cur === k ? ' aria-current="page"' : ''}>${USITE[k][1]}</a>`).join('')}</nav>
