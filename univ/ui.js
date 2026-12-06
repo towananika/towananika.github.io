@@ -624,3 +624,4 @@ Object.assign(window.LANG_UI.en, { '{0} 科目': '{0} courses', '期末': 'Final
 Object.assign(window.LANG_UI.en, { '2回目で正解（½）': 'Right on try 2 (½)', '{0} 問連続！': '{0} in a row!', '問題がおかしい？': 'Problem with this question?' });
 // ページ名と修了日（2026-12-06）
 Object.assign(window.LANG_UI.en, { 'ミニテスト': 'Mini-test', '授業': 'Class', '認定テスト': 'Level test', 'の結果': ' · Result', '修了日を決める': 'Set a finish date', '{0} 修了': 'Finish by {0}', 'あと {0} 週': '{0} weeks left', '今週 あと {0} 講': '{0} more this week', '今週の分はおわり': 'This week done', '全部おわり': 'All done', '今週 第{0}講まで': 'this week: to L{0}', '今週 ✓': 'this week ✓', '決める': 'Set', 'なしにする': 'Remove' });
+Object.assign(window.LANG_UI.en, { '冬学期': 'Winter term', '春学期': 'Spring term', '夏学期': 'Summer term', '秋学期': 'Fall term' });
