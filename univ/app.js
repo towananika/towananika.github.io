@@ -2095,9 +2095,11 @@
     for (const y of v) { const i = h.toLowerCase().indexOf(y.toLowerCase()); if (i >= 0) return h.slice(0, i) + '<b>' + h.slice(i, i + y.length) + '</b>' + h.slice(i + y.length); } return h; };
   const rootEx = it => [it.ex, ...((window.EN_ROOTS || {})[it.w] || [])].filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 5);
   /* 上のバー：正解するたびに、なめらかに伸びる。まちがえても減らさず、そのまま（2026-12-05 ひびき「ミニテストで正解したとき、上のバーがあがったらいいな」） */
-  const qPct = () => Math.min(100, Math.round(R.ok / Math.max(1, R.qs.length) * 100));
-  const qbarHtml = () => `<span class="qbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${qPct()}" aria-label="${t('正解の分だけ伸びるバー')}"><i style="width:${qPct()}%"></i></span>`;
-  function qbarUp() { const b = app.querySelector('.qbar'); if (!b) return; const i = b.querySelector('i'); requestAnimationFrame(() => { i.style.width = qPct() + '%'; b.setAttribute('aria-valuenow', qPct()); b.classList.remove('up'); void b.offsetWidth; b.classList.add('up'); }); }
+  /* 2026-12-06 ひびき「不正解になったら、上のインディケーターが上がらない問題がある」：答えるたびに1マス進む（まちがいでも）。
+     マスの色で結果：緑＝正解、うすい緑＝2回目で正解、うすい赤＝まちがい、灰色＝まだ */
+  const qDone = () => R.marks.filter(m => m && m !== 'off').length;
+  const qbarHtml = () => `<span class="qbar qsegs" role="progressbar" aria-valuemin="0" aria-valuemax="${R.qs.length}" aria-valuenow="${qDone()}" aria-label="${t('{0} / {1} 問目', Math.min(R.qs.length, R.i + 1), R.qs.length)}">${R.qs.map((_, i) => `<i class="${R.marks[i] || 'off'}${i === R.i ? ' now' : ''}"></i>`).join('')}</span>`;
+  function qbarUp() { const b = app.querySelector('.qbar'); if (!b) return; requestAnimationFrame(() => { const is = b.querySelectorAll('i'); is.forEach((e, i) => { e.className = (R.marks[i] || 'off') + (i === R.i ? ' now up' : ''); }); b.setAttribute('aria-valuenow', qDone()); }); }
   const lampMark = (m, i) => m === 'lit' ? '✓' : m === 'half' ? '½' : m === 'out' ? '✗' : String(i + 1);
   function showQ() {
     if (R.intro && !R.introDone) return introScreen();
@@ -2274,7 +2276,7 @@
       if (btn) btn.classList.add('picked');
       setTimeout(next, 260); return;
     }
-    if (ok || second) qbarUp();
+    qbarUp();
     const q0 = quest(); q0.combo = Math.max(q0.combo, R.combo);
     app.querySelectorAll('.opt').forEach(b => { const v = q.opts[+b.dataset.i]; if (v === q.answer) b.classList.add('right'); else if (b === btn) b.classList.add('wrong'); b.disabled = true; });
     app.querySelectorAll('.word').forEach(b => { if (+b.dataset.w === q.answer) b.classList.add('right'); else if (b === btn) b.classList.add('wrong'); b.disabled = true; });
