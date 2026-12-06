@@ -2465,3 +2465,17 @@ body.uweb .uwnum + .uwsec.alt { padding-top: 64px; }
 .upager .pnums a, .upager .pnums b { min-width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; padding: 0; }
 .upager .pnums b { background: #215187; color: #fff; }
 @media (prefers-color-scheme: dark) { .upager .pnums b { background: #8EB4FF; color: #121821; } }
+
+/* 左の案内の入れ子（いまのページの見出し）と、スマホの目次 */
+.uwside .uwsub { display: flex; flex-direction: column; padding: 4px 0 8px 14px; border-bottom: 1px solid var(--uw-line, var(--line)); }
+.uwside .uwsub a { padding: 7px 4px; border: 0; font-size: 14px; font-weight: 400; color: var(--uw-mut, var(--muted)) !important; }
+.uwside .uwsub a.here { color: var(--uw-acc, #215187) !important; font-weight: 700; }
+.uwside a.open { border-bottom: 0; }
+.uwtoc { display: none; }
+@media (max-width: 860px) {
+  .uwtoc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+  .uwtoc a { font-size: 14px; padding: 6px 12px; border-radius: 99px; background: #E8EDF5; color: #215187 !important; text-decoration: none; font-weight: 600; }
+}
+@media (max-width: 860px) and (prefers-color-scheme: dark) { .uwtoc a { background: #1E2A3D; color: #8EB4FF !important; } }
+.uwside a.kid { padding-left: 18px; font-size: 14px; }
+.uwside a.kid::before { content: '└ '; color: var(--uw-mut, var(--muted)); }
