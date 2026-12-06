@@ -4304,6 +4304,7 @@
   const PSUB = {
     about: ABOUT_SUB,
     academics: [['hum', '人文学部', ''], ['soc', '社会科学部', ''], ['nat', '理学部', ''], ['eng', '工学部', ''], ['gen', '教養学部', '']],   // 学位のページはなくした（2026-12-06 ひびき「学部と学科に学位もなくして」）。degrees/ は卒業要件へ転送
+    admissions: [['freshman', '新入生', '1年から・入学までの流れ'], ['transfer', '編入生', '2年編入・3年編入・認定する単位'], ['requirements', '募集要項', '募集する課程・出願資格・定員'], ['exam', '入学試験', '入学試験・編入試験・合格の基準'], ['steps', '出願の流れ', '出願書から入学の署名まで'], ['fees', '学費', '入学金・授業料・試験料'], ['schedule', '日程', '開学と学期の日程'], ['faq', 'よくある質問', '出願・試験・単位・お金']],
     students: [['portal', '学生のページ', 'マイ学習・成績・学籍・卒業・マイページ'], ['registration', '履修', '科目の登録・単位の上限・取り消し'], ['grades', '成績・GPA・再試験', '成績のつけ方・GPA・期末の再試験・取り直し'], ['credit', '単位認定', '編入・ほかの大学の成績・試験で単位'], ['status', '学籍', '休学・退学・除籍・再入学'], ['requirements', '卒業要件', '必要な単位・専攻ごとの単位・編入の単位', 'status'], ['calendar', '学年暦', '年4回の学期と、その期間'], ['certificates', '証明書', '成績証明書・卒業証明書の印刷'], ['rules', '学則・誠実さ', '学業上の誠実さ・改ざんの決まり・利用規約'], ['tools', '学びの道具', '今日の復習・物語・適性ラボ'], ['study', '学び方のサポート', '時間の使い方・試験の準備・書くこと'], ['access', '使いやすさ', '文字の大きさ・暗い画面・音と読み上げ'], ['account', 'ログインと記録', 'ログイン・パスワード・端末を変えるとき'], ['faq', 'よくある質問', '費用・学位・時間など'], ['help', '相談', '困ったとき・休けい・学び方の工夫']]
   };
   const [TW0, TW1] = String(window.TW_PAGE || '').split('/');
@@ -4796,7 +4797,7 @@
     <!-- 校章と校名の列はなし（上のヘッダーにあるので。2026-12-06 ひびき「とわなロゴのところはいらない」） -->
     <div><h4>大学について</h4><a href="${urlOf('about')}">大学案内</a><a href="${urlOf('students/calendar')}">学年暦</a><a href="${urlOf('news')}">お知らせ</a></div>
     <div><h4>学び</h4><a href="${urlOf('academics')}">学部と学科</a><a href="catalog/">科目カタログ</a><a href="${urlOf('dept/en')}">英語学科</a></div>
-    <div><h4>入学</h4><a href="${urlOf('admissions')}">入学案内</a><a href="${urlOf('admissions')}#fresh">新入生</a><a href="${urlOf('admissions')}#xfer">編入生</a></div>
+    <div><h4>入学</h4><a href="${urlOf('admissions')}">入学案内</a><a href="${urlOf('admissions/freshman')}">新入生</a><a href="${urlOf('admissions/transfer')}">編入生</a><a href="${urlOf('admissions/requirements')}">募集要項</a><a href="${urlOf('admissions/faq')}">よくある質問</a></div>
     <div><h4>在学生</h4><a href="${urlOf('home')}">マイ学習</a><a href="${urlOf('students')}">在学生の方へ</a><a href="${urlOf('students/registration')}">履修</a><a href="${urlOf('students/requirements')}">卒業要件</a><a href="integrity/">学業上の誠実さの規定</a></div></div>
     <div class="uwcopy"><p>© 2026 Towana University · まだ公的な認定は受けていません。学位・単位・GPA は、学びの正直な記録です。</p>
       <p class="uwlegal"><a href="terms/">利用規約</a><a href="privacy/">プライバシーポリシー</a><a href="#" data-top>ページの上へ ↑</a></p></div></div></footer>`; };
@@ -4846,6 +4847,8 @@
   function uniSite(k, sub) {
     const anc = decodeURIComponent(location.hash.slice(1));   // #fresh などのページ内の場所
     if (k === 'about' && !SUB && anc === 'cal') return location.replace(urlOf('students/calendar'));
+    const ADOLD = { fresh: 'freshman', xfer: 'transfer', boshu: 'requirements', plan: 'schedule' };
+    if (k === 'admissions' && !SUB && ADOLD[anc]) return location.replace(urlOf('admissions/' + ADOLD[anc]));   // 入学は1ページだった（〜2026-12-06）：古い #fresh などは下位ページへ
     if (k === 'academics' && TW1 === 'soon') return location.replace(location.pathname.replace(/soon\/(index\.html)?$/, 'hum/'));   // 準備中の学科のページはなくした（各学部に非アクティブで）   // 古い URL（about/#cal）は学年暦のページへ
     sub = PSUB[k] && k === PAGE && sub === SUB ? SUB : '';
     clearInterval(timer); R = null; view = 'chart'; focus(false); paintHead(); setHash(k);
@@ -4916,46 +4919,87 @@
         ${kk === 'hum' && (PACKS.zh || PACKS.nen) ? `<p class="small tries">${PACKS.zh ? `<button class="link" data-l="zh">標準中国語をためす（作りかけ）</button>` : ''}${PACKS.nen ? ` · <button class="link" data-l="nen">新英語（非公式の実験）</button>` : ''}</p>` : ''}`; };
       h = sub ? fac(sub) : idx('academics', `<p>とわな大学には5つの学部があり、学部の中に学科があります。入学したら、だれでも<b>自由専攻</b>で、どの学部の科目もとれます。</p>`) + `<p><a class="go ghost" href="catalog/">科目カタログ（すべての科目） →</a></p>`;
     } else if (k === 'admissions') {
-      const OT = termSpan(OPEN_DAY);
-      // 新入生と編入生を1つのページに（2026-12-06 ひびき「入学ページに新入生と編入生ページを一つのページでする」）：上で2つを並べ、下にそれぞれの流れ
-      h = `${PREOPEN()}
-        <p>とわな大学への入学は2つ。はじめて大学で学ぶ<b>新入生</b>と、途中の学年から入る<b>編入生</b>（2年編入・3年編入）です。どちらも同じ出願書から始まります。</p>
-        <div class="upaths uadm"><a href="#fresh" data-jump="fresh"><b>新入生</b><span>1年から。プレオープン中は試験なし。2027年3月の開学からは入学試験があります。</span><em>流れを見る ↓</em></a>
-        <a href="#xfer" data-jump="xfer"><b>編入生</b><span>2年編入（30単位を認定）・3年編入（60単位を認定）。編入試験があります。</span><em>流れを見る ↓</em></a></div>
-        ${mine ? `<button class="go big" id="toStudy">▶ マイ学習へ</button>` : `<button class="go big" id="toApply">出願する</button>`}
-        <p class="small">${preOpen() ? '新入生は約2分（プレオープン中は試験なし）。' : ''}ログインしなくても出願できます。</p>
-        <h2 class="group" id="fresh">新入生</h2>
-        <ol class="usteps"><li><b>出願書</b><span>学科と名前、学びたいこと（ひとこと）</span></li><li><b>合格通知</b><span>プレオープン中は試験なし。開学からは入学試験（20〜25問）のあとに</span></li><li><b>入学の署名</b><span>学ぶ約束に署名して入学。その日から学べます</span></li></ol>
-        <div class="ucols3 two"><div><b>英語学科</b><p>ゼロからでも始められます。1年の A1 から。</p></div><div><b>自由専攻</b><p>入学すると、だれでも自由専攻から。どの学部の科目も自由にとれます。</p></div></div>
-        <h2 class="group" id="xfer">編入生</h2>
-        <ol class="usteps"><li><b>出願書</b><span>新入生と同じ出願書で「2年編入」か「3年編入」を選びます</span></li><li><b>編入試験</b><span>英語学科は英語の力を約5分で（B1 で2年・B2 で3年）。自由専攻は、それより前の学年の科目から20問で、80点で合格</span></li><li><b>認定と合格通知</b><span>2年編入は30単位、3年編入は60単位を入学のときに認定。届かなければ1年から入学します</span></li></ol>
-        <div class="ucols3 two"><div><b>卒業要件は同じ</b><p>編入生も新入生も、卒業に必要なのは学士の基準（120単位）だけです。認定した単位は、その中を埋めます。</p></div><div><b>足りない基礎は</b><p>1〜2年の内容で抜けているところは、橋わたしの科目（ブリッジ）で補えます。編入で認定するのは最大60単位（3年編入）。ほかの大学で4年だった人も3年編入です。<a href="${urlOf('students/requirements')}">卒業要件 →</a></p></div></div>
-        <h2 class="group" id="boshu">学生募集（2027年度）</h2>
+      const OT = termSpan(OPEN_DAY), go = `<p><button class="go big" data-apply="1">出願する</button></p><p class="small">ログインしなくても出願できます。</p>`, L = id => urlOf('admissions/' + id);
+      /* 入学を下位ページに（2026-12-06 ひびき「入学のメニューを他のウェブをみてそれらしきにつくって」「入学ページに毎学習は違う」）：
+         ほかの大学の入学のページ（WGU：入学の要件・学費・編入の単位・入学の手順、放送大学：入学資格・学費・出願、日本と韓国の大学：募集要項・入試・学費・日程・よくある質問）にならう。
+         入学は出願する人のためだけ：マイ学習への入口は出さない（在学生の方へ › 学生のページ にある）。出願の画面は今までどおり admissions/apply/ */
+      const AD = {
+        freshman: `<p>はじめて大学で学ぶ人は、<b>1年</b>から入学します。年齢・学歴の条件はありません。</p>
+        <h2 class="group">入学までの流れ</h2>
+        <ol class="usteps"><li><b>出願書</b><span>学科と名前、学びたいこと（ひとこと）</span></li><li><b>合格通知</b><span>プレオープン中は試験なし。開学（2027年3月）からは<a href="${L('exam')}">入学試験</a>（25問）のあとに</span></li><li><b>入学の署名</b><span>学ぶ約束に署名して入学。その日から学べます</span></li></ol>
+        <h2 class="group">学科と専攻</h2>
+        <div class="ucols3 two"><div><b>英語学科</b><p>ゼロからでも始められます。1年の A1 から。</p></div><div><b>自由専攻</b><p>入学すると、だれでも自由専攻から。どの学部の科目も自由にとれます。専攻は、要件を満たすととれます（<a href="${urlOf('students/requirements')}">卒業要件</a>）。</p></div></div>
+        ${go}`,
+        transfer: `<p>ほかの大学で学んだ人は、<b>2年編入</b>か<b>3年編入</b>で入学できます。入学のときに、前の大学の単位を認定します。</p>
+        <h2 class="group">入学までの流れ</h2>
+        <ol class="usteps"><li><b>出願書</b><span>新入生と同じ出願書で「2年編入」か「3年編入」を選び、前の大学の名前を書きます</span></li><li><b>編入試験</b><span>英語学科は英語の力を約5分で（B1 で2年・B2 で3年）。自由専攻は、それより前の学年の科目から20問で、80点で合格</span></li><li><b>認定と合格通知</b><span>2年編入は30単位、3年編入は60単位を入学のときに認定。届かなければ1年から入学します</span></li></ol>
+        <h2 class="group">認定する単位</h2>
+        <table class="tr ureq"><tbody><tr><th>2年編入</th><td>30単位</td></tr><tr><th>3年編入</th><td>60単位（いちばん多い場合）</td></tr><tr><th>4年編入</th><td>ありません。ほかの大学で4年だった人も3年編入です</td></tr></tbody></table>
+        <ul class="strl"><li>卒業に必要なのは、新入生と同じ学士の基準（120単位）です。認定した単位は、その中を埋めます。</li><li>最低30単位（学位の1/4）と、専攻・副専攻のそれぞれ半分以上は、とわな大学で修得します。</li><li>1〜2年の内容で抜けているところは、橋わたしの科目（ブリッジ）で補えます。</li><li>入学のあとも、ほかの大学の成績を読み込んで認定できます（<a href="${urlOf('students/credit')}">単位認定</a>）。</li></ul>
+        ${go}`,
+        requirements: `<p>2027年度の学生募集の要項です。数字はいまの目安で、変わることがあります。</p>
+        <h2 class="group">募集の内容</h2>
         <table class="tr ureq"><tbody>
           <tr><th>募集する課程</th><td>${(PACKS[UNI].degrees || []).concat(PACKS.en ? (PACKS.en.degrees || []) : []).filter((g, i, a) => g.id !== 'aa' && a.findIndex(x => x.title === g.title) === i).map(g => esc(g.title) + '（' + g.total + '単位）').join('、') || '学士（120単位）'}</td></tr>
           <tr><th>学科</th><td>英語学科・自由専攻（教養学部ほか、すべての学部の科目をとれます）</td></tr>
-          <tr><th>定員（目安）</th><td><table class="tr ureq uquota"><tr><th>学科</th><th>新入生</th><th>編入生</th></tr>${Object.entries(INTAKE).filter(([d]) => PACKS[d]).map(([d, q]) => `<tr><td>${esc(PACKS[d].dept)}</td><td>${q.new.toLocaleString()} 人</td><td>${q.xfer.toLocaleString()} 人</td></tr>`).join('')}</table>
-            学科ごとに定員の目安があります。定員をこえても、同じ条件で入学できます（学び・単位・学位・扱いは同じです）。定員は、学科ごとにどれだけ志願があるかを見て、先生と教材づくりの手間を学科に配分するためのものです。<br><b>カットスコア</b>：試験の点を高い順に並べて、定員の人数めの点です。合格通知に、自分の点とカットスコアが出ます。プレオープン中は、カットスコア＝合格ライン（編入試験 80点）です。</td></tr>
           <tr><th>出願資格</th><td>年齢・学歴の条件はありません。自分で学びを進められる人。編入生は、編入試験に合格すること。</td></tr>
-          <tr><th>選考</th><td>新入生：入学試験（2027年3月の開学から）。入学試験は、とわな付属高校の卒業試験と同じ試験です。付属高校で3年学んだ人は、その成績で入学できます。高校を学ばずに大学だけで学びたい人が、この試験を受けます。試験は「これを知っておけば、幸せで、満足して、独立した個人として生きられる」ことを問う25問で、5つのカテゴリ（お金と仕事・心・体と暮らし・関係・社会、各5問）に分かれます。<b>平均60点以上、かつどのカテゴリも40点以上</b>なら合格です。合格した人はだれでも入学でき、カットスコアより上でも下でも同じ条件です。合格通知には、カテゴリごとの点が出ます。届かなかった人は、付属高校の内容で学んでから、もう一度受けられます。常識で解ける問いもあります。プレオープン中は試験なし。編入生：編入試験（80点で合格。英語学科は B1・B2 の判定）。</td></tr>
-          <tr><th>出願期間</th><td>随時（いつでも）。出願した日の学期から学べます。開学後の最初の学期から学ぶ人は、${esc(dLong(OT.s))}の前日までに。</td></tr>
+          <tr><th>選考</th><td>新入生：入学試験（2027年3月の開学から。プレオープン中は試験なし）。編入生：編入試験。くわしくは<a href="${L('exam')}">入学試験</a>。</td></tr>
+          <tr><th>出願期間</th><td>随時（いつでも）。開学後の最初の学期から学ぶ人は、${esc(dLong(OT.s))}の前日までに。</td></tr>
           <tr><th>入学の時期</th><td>随時。開学後の最初の学期は ${esc(OT.n)}（${esc(dLong(OT.s))} 〜 ${esc(dLong(OT.e))}）。</td></tr>
-          <tr><th>費用</th><td>入学金・授業料はかかりません。単位につながる試験には、開学後に試験料をいただく予定です（額は決まりしだいお知らせします。プレオープン中は無料）。</td></tr>
+          <tr><th>費用</th><td>入学金・授業料はかかりません（<a href="${L('fees')}">学費</a>）。</td></tr>
           <tr><th>必要なもの</th><td>スマホかパソコン。記録はこの端末に残ります。ログインすると、別の端末でも続きから学べます。</td></tr>
         </tbody></table>
-        <h3>日程</h3>
+        <h2 class="group">定員（目安）</h2>
+        <table class="tr ureq uquota"><tr><th>学科</th><th>新入生</th><th>編入生</th></tr>${Object.entries(INTAKE).filter(([d]) => PACKS[d]).map(([d, q]) => `<tr><td>${esc(PACKS[d].dept)}</td><td>${q.new.toLocaleString()} 人</td><td>${q.xfer.toLocaleString()} 人</td></tr>`).join('')}</table>
+        <p>学科ごとに定員の目安があります。定員をこえても、同じ条件で入学できます（学び・単位・学位・扱いは同じです）。定員は、学科ごとにどれだけ志願があるかを見て、先生と教材づくりの手間を学科に配分するためのものです。</p>`,
+        exam: `<h2 class="group">新入生の入学試験</h2>
+        <p>2027年3月の開学から、新入生は入学試験を受けます。プレオープン中は試験なしで入学できます。</p>
+        <ul class="strl"><li>入学試験は、とわな付属高校の<b>卒業試験と同じ試験</b>です。付属高校で3年学んだ人は、その成績で入学できます。高校を学ばずに大学だけで学びたい人が、この試験を受けます。</li>
+          <li>問うのは「これを知っておけば、幸せで、満足して、独立した個人として生きられる」ことです。専門知識より、生活に必要な基本の知識が中心で、常識で解ける問いもあります。</li>
+          <li>25問を5つのカテゴリ（お金と仕事・心・体と暮らし・関係・社会、各5問）に分けます。</li></ul>
+        <table class="tr ureq"><tbody><tr><th>合格</th><td><b>平均60点以上、かつどのカテゴリも40点以上</b></td></tr><tr><th>合格通知</th><td>カテゴリごとの点と、自分の点・カットスコアが出ます</td></tr><tr><th>届かなかったら</th><td>付属高校の内容で学んでから、もう一度受けられます</td></tr></tbody></table>
+        <p class="small">問題は、付属高校の内容が決まってから作ります。</p>
+        <h2 class="group">編入試験</h2>
+        <table class="tr ureq"><tbody><tr><th>英語学科</th><td>英語の力を約5分で確かめます。B1 で2年編入、B2 で3年編入</td></tr><tr><th>自由専攻</th><td>入る学年より前の学年の科目から20問。80点で合格</td></tr><tr><th>届かなかったら</th><td>1年から入学します</td></tr></tbody></table>
+        <h2 class="group">カットスコア</h2>
+        <p>試験の点を高い順に並べて、定員の人数めの点です。合格した人はだれでも入学でき、カットスコアより上でも下でも同じ条件です。プレオープン中は、カットスコア＝合格ライン（編入試験 80点）です。</p>
+        <h2 class="group">試験の正直さ</h2>
+        <p>試験は自分の力だけで受けます。はじめに正直さの約束に署名します。カメラや画面の録画で見張ることはしません。学びは自分のためのものだからです。不正がわかったときは、結果と入学を取り消し、180日たつまで出願できません（<a href="integrity/">学業上の誠実さの規定</a>）。</p>`,
+        steps: `<p>出願から入学まで、すべてこのサイトの中でできます。書類を送る必要はありません。</p>
+        <h2 class="group">4つのステップ</h2>
+        <ol class="usteps"><li><b>出願書</b><span>学科・入学の形（新入生／2年編入／3年編入）・名前・学びたいこと。約2分</span></li><li><b>試験</b><span>編入生は編入試験。新入生は開学（2027年3月）から入学試験。プレオープン中の新入生はなし</span></li><li><b>合格通知</b><span>その場で出ます。合格の日付が学籍に残ります</span></li><li><b>入学の署名</b><span>学ぶ約束を書き写して署名すると入学。その日から科目を選んで学べます</span></li></ol>
+        <h2 class="group">出願の前に</h2>
+        <ul class="strl"><li>出願はいつでもできます（随時）。</li><li>ログインしなくても出願できます。記録はこの端末に残り、ログインすると別の端末でも続きから学べます。</li><li>編入生は、前の大学の名前が要ります。</li></ul>
+        ${go}`,
+        fees: `<p>とわな大学は、だれでも学べるように、入学金と授業料をいただきません。</p>
+        <h2 class="group">かかるお金</h2>
+        <table class="tr ureq"><tbody><tr><th>入学金</th><td><b>0円</b></td></tr><tr><th>授業料</th><td><b>0円</b></td></tr><tr><th>教材</th><td><b>0円</b>（すべてサイトの中にあります）</td></tr><tr><th>試験料</th><td>単位につながる試験に、開学（2027年3月）のあとでいただく予定です。額は決まりしだいお知らせします。プレオープン中は無料です</td></tr></tbody></table>
+        <p class="small">ほかにかかるのは、スマホかパソコンと、インターネットの通信だけです。</p>`,
+        schedule: `<h2 class="group">日程</h2>
         <table class="tr ureq"><tbody>
           <tr><th>2026年12月</th><td>プレオープン（試行）はじまり・出願の受け付けはじまり</td></tr>
           <tr><th>2027年1月</th><td>科目の1月版（改善した内容）</td></tr>
           <tr><th>2027年3月</th><td>とわな大学 開学（創立）。新入生の入学試験はじまり</td></tr>
           <tr><th>${esc(dLong(OT.s))}</th><td>開学後の最初の学期（${esc(OT.n)}）はじまり</td></tr>
         </tbody></table>
-        <p class="small">プレオープン中にとった単位と学籍は、開学のあともそのまま続きます。</p>
-        <h2 class="group" id="plan">今後の予定</h2>
-        <ul class="strl"><li>2027年3月の開学から、新入生にも入学試験を設けます。入学試験は、とわな付属高校の<b>卒業試験と同じ試験</b>です。</li>
-        <li>付属高校で3年学んだ人は、その成績（卒業試験）で入学できます。高校を学ばずに大学だけで学びたい人が、同じ試験を入学試験として受けます。</li>
-        <li>志願が定員より多くても、学びたい人が学べるようにします。入学試験は5つのカテゴリ（お金と仕事・心・体と暮らし・関係・社会）に分かれ、平均60点以上、かつどのカテゴリも40点以上なら合格です。届かなかった人は、付属高校の内容で学んでから、もう一度受けられます。</li>
-        <li>出題の軸は「これを知っておけば、幸せで、満足して、独立した個人として生きられる」ことです。専門知識より、生活に必要な基本の知識が中心です。問題は、付属高校の内容が決まってから作ります。</li></ul>`;
+        <p class="small">プレオープン中にとった単位と学籍は、開学のあともそのまま続きます。学期の日付は<a href="${urlOf('students/calendar')}">学年暦</a>にあります。</p>`,
+        faq: `<dl class="ufaq">
+        <dt>ログインしないと出願できませんか？</dt><dd>ログインしなくても出願できます。記録はこの端末に残ります。ログインすると、別の端末でも続きから学べます。</dd>
+        <dt>年齢や学歴の条件はありますか？</dt><dd>ありません。自分で学びを進められる人なら、だれでも出願できます。</dd>
+        <dt>英語がまったくできなくても入れますか？</dt><dd>入れます。英語学科は1年の A1（いちばんやさしい段階）から始まります。</dd>
+        <dt>お金はかかりますか？</dt><dd>入学金・授業料・教材はかかりません。開学のあと、単位につながる試験に試験料をいただく予定です（<a href="${L('fees')}">学費</a>）。</dd>
+        <dt>入学試験に落ちたら？</dt><dd>付属高校の内容で学んでから、もう一度受けられます。編入試験に届かなかった人は、1年から入学できます。</dd>
+        <dt>定員をこえたら入れませんか？</dt><dd>入れます。定員をこえても、同じ条件で入学できます。</dd>
+        <dt>プレオープン中にとった単位はどうなりますか？</dt><dd>開学のあともそのまま続きます。学籍も同じです。</dd>
+        <dt>ほかの大学の単位は使えますか？</dt><dd>編入なら入学のときに最大60単位を認定します。入学のあとも、成績を読み込んで認定できます（<a href="${urlOf('students/credit')}">単位認定</a>）。</dd>
+        <dt>途中で休んだり、やめたりできますか？</dt><dd>できます。休学・退学の届け出があり、再入学はいつでもできます（<a href="${urlOf('students/status')}">学籍</a>）。</dd>
+        <dt>学位は公的に認められますか？</dt><dd>まだです。とわな大学は公的な認定（アクレディテーション）を受けていません。単位・成績・学位は、とわな大学の正直な学びの記録です。</dd></dl>`
+      };
+      h = sub ? AD[sub] : idx('admissions', `${PREOPEN()}
+        <p>とわな大学への入学は2つ。はじめて大学で学ぶ<b>新入生</b>と、途中の学年から入る<b>編入生</b>（2年編入・3年編入）です。どちらも同じ出願書から始まります。</p>
+        <div class="upaths uadm"><a href="${L('freshman')}"><b>新入生</b><span>1年から。プレオープン中は試験なし。2027年3月の開学からは入学試験があります。</span><em>くわしく →</em></a>
+        <a href="${L('transfer')}"><b>編入生</b><span>2年編入（30単位を認定）・3年編入（60単位を認定）。編入試験があります。</span><em>くわしく →</em></a></div>
+        ${go}`);
     } else if (k === 'students') {
       const qs = qtrsAround(today()), i = qs.findIndex(q => q.e >= today()), yr = qs.slice(i, i + 4);
       const L4 = [['home', '🏠', 'マイ学習', '今学期の科目・科目の追加と変更'], ['transcript', '📄', '成績', '単位・GPA・成績表'], ['status', '🪪', '学籍', '在学の状態・履歴・決まり'], ['grad', '🎓', '卒業', '必要な単位と残り'], ['mypage', '👤', 'マイページ', '名前・ログイン・設定']];
@@ -5013,8 +5057,7 @@
       <div class="uw-in uwbody"><nav class="uwside" aria-label="${USITE[k][1]}"></nav><div class="uwcontent">${h}</div></div>
       ${usFoot()}</div>`;
     app.querySelectorAll('[data-apply]').forEach(b => b.onclick = () => goApply());
-    if (document.getElementById('toStudy')) document.getElementById('toStudy').onclick = home;
-    if (document.getElementById('toApply')) document.getElementById('toApply').onclick = () => goApply();
+    app.querySelectorAll('[data-apply]').forEach(b => b.onclick = () => goApply());
     app.querySelectorAll('[data-l]').forEach(el => el.onclick = () => sail(el.dataset.l));
     app.querySelectorAll('[data-np]').forEach(a => a.onclick = e => { e.preventDefault(); const u = location.pathname + '#p' + a.dataset.np; history.replaceState(null, '', u); uniSite(k, sub); history.replaceState(null, '', u); window.scrollTo(0, 0); });
     app.querySelectorAll('[data-want]').forEach(el => el.onclick = () => { const w = me().want = me().want || [], id = el.dataset.want; me().want = w.includes(id) ? w.filter(x => x !== id) : w.concat(id); save(); const y = window.scrollY; uniSite(k, sub); window.scrollTo(0, y); });
