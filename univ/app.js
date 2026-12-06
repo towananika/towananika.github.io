@@ -3366,7 +3366,7 @@
     app.innerHTML = `
       <section class="home transcript gr2 status plan">
         <div class="where"><button class="back" id="plBack">← <span class="ql">${t('学籍')}</span></button><b class="tt">${t('専攻の届け出')}</b></div>
-        <p>${t('いまの専攻')}：<b>${esc(majorNow(p))}</b>${minorNow(p) ? ` · ${t('副専攻')}：<b>${esc(minorNow(p))}</b>` : ''}</p>
+        <p>${pl.major ? `${t('届け出た主専攻')}：<b>${esc(t(deptNm(pl.major)))}</b>${pl.major2 ? ` · ${t('第二専攻')}：<b>${esc(t(deptNm(pl.major2)))}</b>` : ''}${pl.minor ? ` · ${t('副専攻')}：<b>${esc(t(deptNm(pl.minor)))}</b>` : ''}` : `${t('いまの専攻')}：<b>${esc(majorNow(p))}</b>`}</p>
         ${r.mplanNext ? `<p class="preopen small">${t('次の学期から：主専攻 {0}', esc(r.mplanNext.major ? t(deptNm(r.mplanNext.major)) : t('なし')))}${r.mplanNext.major2 ? ' · ' + t('第二専攻 {0}', esc(t(deptNm(r.mplanNext.major2)))) : ''}${r.mplanNext.minor ? ' · ' + t('副専攻 {0}', esc(t(deptNm(r.mplanNext.minor)))) : ''} <button class="link" id="plUndo">${t('取り消す')}</button></p>` : ''}
         <ul class="strl small">
           <li>${t('<b>専攻の組み合わせ</b>は4つです：主専攻のみ／二重専攻（主専攻＋第二専攻）／主専攻＋副専攻／主専攻＋副専攻2つ。第二専攻と副専攻は同時に取れません。')}</li>
