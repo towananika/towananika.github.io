@@ -2502,3 +2502,7 @@ details.gmaj { margin: 22px 0 6px; } details.gmaj summary { cursor: pointer; pad
   .uwside .uwsub.kids a.here { background: #215187; color: #fff !important; }
 }
 @media (max-width: 860px) and (prefers-color-scheme: dark) { .uwside .uwsub.kids a { background: #1E2A3D; color: #8EB4FF !important; } .uwside .uwsub.kids a.here { background: #8EB4FF; color: #10151f !important; } }
+
+/* やめる：左上にいつも見える（スクロールしてもバーは上にとどまる） */
+.play > .bar { position: sticky; top: 0; z-index: 30; background: var(--paper); padding-top: 8px; padding-bottom: 8px; }
+.quitnote { margin: -6px 0 12px; font-size: 13px; color: var(--ng); }

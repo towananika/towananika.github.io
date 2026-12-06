@@ -275,6 +275,14 @@
       });
     } catch (e) { /* 音なしで続ける */ }
   }
+  /* やめる（2026-12-06 ひびき「理由が合ったのね。わかった」）：左上にいつも見える（.bar は上にとどまる）。右上は進む方向のボタンの場所なので置かない（Duolingo・Google の全画面の決まりと同じ）。
+     押したら1回だけ確かめる：ボタンが「もう一度押すとやめる」に変わり、下に「記録は消えません」。もう一度押すとやめる */
+  const QUIT_NOTE = () => t('やめても、ここまでの記録は消えません。');
+  function quitAsk(btn, note) {
+    btn.classList.add('sure'); btn.innerHTML = '✕ <span class="ql">' + t('もう一度押すとやめる') + '</span>';
+    const bar = btn.closest('.bar'); if (bar && !bar.nextElementSibling?.classList.contains('quitnote')) { const n = document.createElement('p'); n.className = 'quitnote'; n.setAttribute('role', 'status'); n.textContent = note || QUIT_NOTE(); bar.after(n); }
+  }
+  function quitGuard(btn, go, note) { if (btn) btn.onclick = () => btn.classList.contains('sure') ? go() : quitAsk(btn, note); }
   const sfx = {
     good: c => tone(c >= 5 ? [660, 880, 1175] : [660, 880]),
     bad: () => tone([262], 0.16, 0.04),
@@ -2067,7 +2075,7 @@
         ${pass > 1 ? srcHtml(u) : ''}
         <div class="cta"><div class="row">${voice ? `<button class="go ghost" id="playAll">▶ ${t('もう一度聞く')}</button>` : ''}<button class="go" id="snext">${pass < 3 ? t('つぎへ') : t('問題へ')}</button></div></div>
       </section>`;
-    document.getElementById('quit').onclick = () => { playTok++; try { speechSynthesis.cancel(); } catch (e) { /* なし */ } home(); };
+    quitGuard(document.getElementById('quit'), () => { playTok++; try { speechSynthesis.cancel(); } catch (e) { /* なし */ } home(); });
     const sl = document.getElementById('slow'); if (sl) sl.onclick = () => { S.slow = !S.slow; save(); sl.classList.toggle('on', !!S.slow); sl.setAttribute('aria-pressed', S.slow ? 'true' : 'false'); };
     const pa = document.getElementById('playAll'); if (pa) pa.onclick = () => playLines(0);
     app.querySelectorAll('[data-line]').forEach(b => b.onclick = () => { playTok++; const [w, x] = u.lines[+b.dataset.line]; speak(x, { pitch: castOf(w).pitch }); });
@@ -2100,7 +2108,7 @@
         <div class="cta"><div class="row">${voice ? `<button class="go ghost" id="playAll">▶ ${t('もう一度聞く')}</button>` : ''}<button class="go" id="snext">${t('おわり')}</button></div></div>
       </section>`;
     const stop = () => { playTok++; try { speechSynthesis.cancel(); } catch (e) { /* なし */ } };
-    document.getElementById('quit').onclick = () => { stop(); R.sceneDone = true; finish(); };
+    quitGuard(document.getElementById('quit'), () => { stop(); R.sceneDone = true; finish(); });
     const sl = document.getElementById('slow'); if (sl) sl.onclick = () => { S.slow = !S.slow; save(); sl.classList.toggle('on', !!S.slow); sl.setAttribute('aria-pressed', S.slow ? 'true' : 'false'); };
     const pa = document.getElementById('playAll'); if (pa) pa.onclick = () => playLines(0);
     app.querySelectorAll('[data-line]').forEach(b => b.onclick = () => { playTok++; const [w, x] = sc.lines[+b.dataset.line]; speak(x, { pitch: castOf(w).pitch }); });
@@ -2168,7 +2176,8 @@
         <div class="cta"><button class="go ghost" id="tback">${t('おわり')}</button></div>
       </section>`;
       const $ = id => document.getElementById(id);
-      $('quit').onclick = $('tback').onclick = () => { try { speechSynthesis.cancel(); } catch (e) { /* なし */ } R.sceneDone = true; finish(); };
+      $('tback').onclick = () => { try { speechSynthesis.cancel(); } catch (e) { /* なし */ } R.sceneDone = true; finish(); };
+      quitGuard($('quit'), $('tback').onclick);
       if ($('aiks')) $('aiks').onclick = () => { const v = $('aik').value.trim(); if (!v) return; try { localStorage.setItem(AIKEY, v); } catch (e) { /* なし */ } paint(); if (!T.msgs.length) send(); };
       app.querySelectorAll('[data-say]').forEach(b => b.onclick = () => speak(b.dataset.say, { pitch: oc.pitch }));
       const go = () => { const v = ($('tin').value || '').trim(); if (!v || T.busy) return; T.msgs.push({ me: true, text: v.slice(0, 200) }); logAdd('ko'); send(); };
@@ -2261,7 +2270,7 @@
         <div class="cta"><button class="go big" id="toQ">${t('読んだ → 問題へ（{0}問）', R.qs.length)}</button></div>
       </section>`;
     bindGloss(u, document.getElementById('gloss'));
-    document.getElementById('quit').onclick = home;
+    quitGuard(document.getElementById('quit'), home);
     const sa = document.getElementById('sayAll'); if (sa) sa.onclick = () => speak(u.text);
     document.getElementById('toQ').onclick = () => { R.readDone = true; paintName(); showQ(); };
     window.scrollTo(0, 0);
@@ -2311,7 +2320,7 @@
     if (canSpeakNow() && it.say) setTimeout(() => speak(it.say), 250);
     const sb = document.getElementById('isay'); if (sb) sb.onclick = () => speak(it.say);
     const hb = document.getElementById('hintb'); if (hb) hb.onclick = () => { hb.disabled = true; const h = document.getElementById('hinttext'); h.textContent = '日本語：' + jp; h.hidden = false; };
-    document.getElementById('quit').onclick = home;
+    quitGuard(document.getElementById('quit'), home);
     document.getElementById('inext').onclick = () => { if (last) { R.introDone = true; showQ(); } else { R.introI = i + 1; introScreen(); } };
     window.scrollTo(0, 0);
   }
@@ -2387,10 +2396,17 @@
     quit.onclick = () => {
       if (isClosed(R) && R.sure) { R.over = true; return finish(); }   // 開いた試験は1回と数える（答えていない問いはまちがい）
       if (!isClosed(R) && R.sure && R.mode === 'unit' && R.i > 0) { const k = S.lang + '|' + R.unit.id; S.first = S.first || {}; if (S.first[k] == null) { S.first[k] = Math.round(R.ok / R.qs.length * 100); save(); } }   // 途中でやめても最初の1回は記録（答えていない問いはまちがい）
-      if (!isClosed(R) && (R.i === 0 || R.sure)) return home();
-      R.sure = true; quit.classList.add('sure'); quit.textContent = t('やめる？');
+      if (!isClosed(R) && R.sure) return home();   // 1問目でも1回だけ確かめる（2026-12-06）
+      R.sure = true; quitAsk(quit, isClosed(R) ? t('もう一度押すと終わります。答えていない問いはまちがいになり、1回と数えます。') : QUIT_NOTE());
     };
     app.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(q.opts[+b.dataset.i] === q.answer, b));
+    /* 正解の音を遅れなく（2026-12-06 ひびき「正解するとき結果を見るとき、サウンドが遅れないように」）：押し終わり（click）を待たず、指が触れた瞬間に鳴らす。
+       鳴らす音は answer() と同じ決まり（まちがいの1回目・2回目の正解・連続）。同じボタンの click では、もう鳴らさない */
+    app.querySelectorAll('.opt').forEach(b => b.addEventListener('pointerdown', () => {
+      if (R.done || R.mode === 'place' || b.disabled || R.pre === b) return;
+      const ok = q.opts[+b.dataset.i] === q.answer, again = !ok && q.opts.length > 2 && !R.retried && (R.mode === 'unit' || R.mode === 'review');
+      R.pre = b; if (again || !ok) sfx.bad(); else sfx.good(R.retried ? 1 : R.combo + 1);
+    }, { passive: true }));
     app.querySelectorAll('.word').forEach(b => b.onclick = () => answer(+b.dataset.w === q.answer, b));
     if (q.type === 'speak') {
       const mic = document.getElementById('mic'), heard = document.getElementById('heard');
@@ -2477,14 +2493,14 @@
     const q = R.qs[R.i], secs = (Date.now() - R.t0) / 1000;
     // まちがえたら、答えを見せる前に一度だけもう一度（自分で思い出すほうが残る）。2回目の正解は復習に戻す
     if (!ok && q.opts && q.opts.length > 2 && !R.retried && (R.mode === 'unit' || R.mode === 'review')) {
-      R.retried = true; sfx.bad(); buzz(30);
+      R.retried = true; if (!(R.pre && R.pre === btn)) sfx.bad(); buzz(30);
       if (btn) { btn.classList.add('wrong'); btn.disabled = true; }
       const h = document.getElementById('hinttext'); if (h) { h.textContent = t('おしい！ もう一度。'); h.hidden = false; }
       return;
     }
     R.done = true;
     const second = R.retried && ok; if (second) ok = false;
-    if (R.mode !== 'place') { if (second) sfx.good(1); else if (ok) sfx.good(R.combo + 1); else sfx.bad(); }   // 音は記録・保存より先に（押した瞬間に鳴るように）   // 記録（復習）では「まちがい」のまま。点は半分（下）
+    if (R.mode !== 'place' && !(R.pre && R.pre === btn)) { if (second) sfx.good(1); else if (ok) sfx.good(R.combo + 1); else sfx.bad(); }   // 音は記録・保存より先に（押した瞬間に鳴るように）   // 記録（復習）では「まちがい」のまま。点は半分（下）
     if (R.mode !== 'place') { record(q.it, ok); noteAnswer(q, ok); }   // 力テストは習っていない語も出るので、復習には入れない
     let gain = 0, fast = false;
     if (ok) {
@@ -2708,11 +2724,12 @@
     const graduated = sem && sem.life && !wasDone && semDone(sem) ? sem : null;
     const closed = (R.mode === 'unit' || R.mode === 'test' || R.mode === 'final' || R.mode === 'cbe') && isUni(p0) && termReady(p0) ? closeTerm(p0) : null;
     const bonus = questBonus();
-    save(); if (window.langSync && window.langSync.now) window.langSync.now();   // 課・テストが終わったら、待たずにクラウドへ（2026-12-05 ひびき「テスト完了するときにそのデータを保存」）
+    const saveNow = () => { save(); if (window.langSync && window.langSync.now) window.langSync.now(); };   // 課・テストが終わったら、待たずにクラウドへ（2026-12-05 ひびき「テスト完了するときにそのデータを保存」）
     const lv = level(lxpOf(S.lang)), up = lv > R.lv0;
     const mode = R.mode, unit = R.unit, fsj = R.sj, iact = R.integ;
     const good = fin ? fin.ok : cbe ? cbe.ok : adm ? adm.ok : xfer ? xfer.ok : mode === 'unit' || mode === 'test' ? star >= 2 : acc >= PASS;
-    try { if (up || (good && mode !== 'review' && mode !== 'place' && !iact)) setTimeout(sfx.pass, 250); } catch (e) { /* なし */ }   // 合格の音（最後の正解の音のあとに）
+    try { if (up || (good && mode !== 'review' && mode !== 'place' && !iact)) sfx.pass(); } catch (e) { /* なし */ }   // 合格の音：結果を出す前、保存より先に（2026-12-06 ひびき「結果を見るとき…遅れないように」。前は 250ms 待っていた）
+    saveNow();
     const nextU = mode === 'unit' && star >= 2 ? nextUnit(p0) : null;
     const resLine = mode === 'place' ? ['joy', t('Welcome to Towana! I will study with you.')]
       : graduated ? ['joy', t('You finished a whole level. I am so proud!')]
@@ -2833,7 +2850,7 @@
         </div>
         <p class="flash" id="flash" aria-live="polite"></p>
       </section>`;
-    document.getElementById('quit').onclick = () => { clearInterval(timer); home(); };
+    quitGuard(document.getElementById('quit'), () => { clearInterval(timer); home(); });
     document.getElementById('yes').onclick = () => rushAnswer(true);
     document.getElementById('no').onclick = () => rushAnswer(false);
     rushNext();
