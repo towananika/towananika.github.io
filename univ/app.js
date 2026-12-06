@@ -1475,7 +1475,7 @@
   }
   const fldName = f => FLD[f] ? FLD[f][1] : f;
   /* 希望専攻と副専攻（2026-12-06 ひびき「学籍ー専攻でクリックし、希望専攻と副専攻を選択できる」）：
-     学籍 → 専攻の行 → #status/major。r.mplan = { major, minor, d }（学科の頭文字。週の予定 r.plan とは別。'' はえらばない）。届け出は r.planLog に残し、学籍の履歴に出す。
+     学籍 → 専攻の行 → #status/major。r.mplan = { major, major2, minor, d }（学科の頭文字。major2＝二重専攻、ひびき「二重専攻もついか」。週の予定 r.plan とは別。'' はえらばない）。届け出は r.planLog に残し、学籍の履歴に出す。
      希望専攻は宣言だけ：自由専攻のまま、どの科目もとれる。専攻は今までどおり要件（MAJOR_CR・MAJOR_UP）を満たした学科に付く（希望していなくても）。
      副専攻（minor）は、届け出た学科で MINOR_CR 単位、うち 300番台以上 MINOR_UP 単位（アメリカの大学の minor 15〜18単位と同じくらい。仮の数字、ひびきにまだ聞いていない）。
      副専攻は届け出たものだけ学位に書く（アメリカの大学と同じ）。専攻と同じ学科は副専攻にできない */
@@ -3002,7 +3002,7 @@
     if (r.xsign) ev.push([r.xsign.d, t('正直さの約束に署名'), t('成績の読み込み') + ' · ' + r.xsign.name]);
     Object.entries(r.xcr || {}).forEach(([id, v]) => { const x = infoOf(p, id); if (x) ev.push([v.d, t('単位の認定'), x.code + ' · ' + v.school + (v.file ? ' · 📎 ' + v.file.n : '')]); });
     Object.values(r.xext || {}).forEach(v => ev.push([v.d, t('単位の認定'), v.name + '（' + t('自由選択') + '）· ' + v.school + (v.file ? ' · 📎 ' + v.file.n : '')]));
-    (r.planLog || []).forEach(x => ev.push([x.d, t('希望専攻・副専攻の届け出'), [t('希望専攻') + '：' + (x.major ? t(fldName(x.major)) : t('なし')), t('副専攻') + '：' + (x.minor ? t(fldName(x.minor)) : t('なし'))].join(' · ')]));
+    (r.planLog || []).forEach(x => ev.push([x.d, t('希望専攻・副専攻の届け出'), [t('希望専攻') + '：' + (x.major ? t(fldName(x.major)) : t('なし')) + (x.major2 ? '・' + t(fldName(x.major2)) + '（' + t('二重専攻') + '）' : ''), t('副専攻') + '：' + (x.minor ? t(fldName(x.minor)) : t('なし'))].join(' · ')]));
     (r.xlog || []).forEach(x => ev.push([x.d, t(x.k === 'fix' ? '訂正' : '読み込みの取り下げ'), x.what]));   // うっかりの間違いを自分で直した記録（処分ではない）
     (r.xask || []).forEach(x => ev.push([x.d, t('学校からの確認のお願い'), t('成績の読み込み') + ' · ' + t('{0} までに直す', dLong(shiftDay(x.d, XFIX_DAYS))) + (x.done ? ' · ✓ ' + t('直しました') : '')]));
     (r.sanc || []).forEach(x => ev.push([x.d, t({ adm: '入学の取り消し', xfer: '編入の認定の取り消し', xcr: '認定単位の取り消し', deg: '学位の取り消し', dis: '退学' }[x.k] || '処分'), x.why || t('学業上の誠実さの規定')]));   // 改ざんなどの処分の記録（r.sanc = [{ d, k, why }]。運営が書く）
@@ -3026,7 +3026,7 @@
       <section class="home transcript gr2 status">
         <p class="stnow st-${x.st}"><span class="small">${t('いまの学籍')}</span><b>${t(ST_NAME[x.st])}</b>${x.st === 'rest' ? `<span class="small">${t('{0}学期 科目を登録していません。あと {1}学期で除籍になります。科目を選べば、すぐ在学にもどります。', x.lapse, 4 - x.lapse)}</span>` : x.st === 'out' ? `<span class="small">${t('4学期続けて科目を登録しなかったので除籍になりました。再入学はいつでもでき、取った単位はすべて残ります。')}</span>` : x.st === 'quit' ? `<span class="small">${t('退学を届け出ました。取った単位と成績はすべて残ります。再入学はいつでもでき、試験はありません。')}</span>` : x.st === 'leave' ? `<span class="small">${t('{0} まで休学中です。休学のあいだは、除籍までの数は進みません。いつでも復学できます。', dLong(x.leave.until))}</span>` : ''}</p>
         ${['out', 'quit'].includes(x.st) ? `<p><button class="go" id="reAdmit">${t('再入学する')}</button></p>` : x.st === 'leave' ? `<p><button class="go" id="goBack">${t('復学する')}</button></p>` : ''}
-        <dl class="nums stfacts">${fact(t('学籍番号'), esc(r.student ? r.student.id : t('署名のあとに出ます')))}${p.id === UNI ? `<div class="stmj"><dt>${t('専攻')}</dt><dd><button class="stmjb" id="toPlan">${esc(majorNow(p))}${planOf(p).major || planOf(p).minor ? `<span class="small">${[planOf(p).major && t('希望') + '：' + t(fldName(planOf(p).major)), planOf(p).minor && t('副専攻') + '：' + t(fldName(planOf(p).minor))].filter(Boolean).join(' · ')}</span>` : `<span class="small">${t('希望専攻・副専攻をえらぶ')}</span>`} ›</button></dd></div>` : fact(t('学科'), esc(nm(p, 'dept')))}${fact(t('学年'), x.st === 'grad' ? t('卒業') : t('{0}年', yr))}${fact(t('入学'), esc(x.start ? dLong(x.start) : '—'))}${fact(t('入学の形'), esc(x.entName))}${e.G ? `<div class="stxs"><dt>${t('編入の認定単位')}</dt><dd>${e.G}<span class="small">${prevSchool(p) ? esc(prevSchool(p)) + ' · ' : ''}<button class="link" id="stSc">${prevSchool(p) ? t('直す') : t('前の大学の名前を書く')}</button></span></dd></div>` : ''}</dl>
+        <dl class="nums stfacts">${fact(t('学籍番号'), esc(r.student ? r.student.id : t('署名のあとに出ます')))}${p.id === UNI ? `<div class="stmj"><dt>${t('専攻')}</dt><dd><button class="stmjb" id="toPlan">${esc(majorNow(p))}${planOf(p).major || planOf(p).minor ? `<span class="small">${[planOf(p).major && t('希望') + '：' + t(fldName(planOf(p).major)) + (planOf(p).major2 ? '・' + t(fldName(planOf(p).major2)) : ''), planOf(p).minor && t('副専攻') + '：' + t(fldName(planOf(p).minor))].filter(Boolean).join(' · ')}</span>` : `<span class="small">${t('希望専攻・副専攻をえらぶ')}</span>`} ›</button></dd></div>` : fact(t('学科'), esc(nm(p, 'dept')))}${fact(t('学年'), x.st === 'grad' ? t('卒業') : t('{0}年', yr))}${fact(t('入学'), esc(x.start ? dLong(x.start) : '—'))}${fact(t('入学の形'), esc(x.entName))}${e.G ? `<div class="stxs"><dt>${t('編入の認定単位')}</dt><dd>${e.G}<span class="small">${prevSchool(p) ? esc(prevSchool(p)) + ' · ' : ''}<button class="link" id="stSc">${prevSchool(p) ? t('直す') : t('前の大学の名前を書く')}</button></span></dd></div>` : ''}</dl>
         <div class="ximpf" id="stScF" hidden><label class="fld"><span>${t('前の大学の名前（編入で認定した単位に書かれます）')}</span><input id="stScI" maxlength="60" autocomplete="organization" value="${esc(prevSchool(p))}"></label><button class="go" id="stScS">${t('保存する')}</button></div>
         <h2 class="group">${t('学籍の履歴')}</h2>
         <ol class="sthist">${x.ev.map(([d, k, v]) => `<li><span class="sd">${esc(dLong(d))}</span><b>${esc(k)}</b><span class="small">${esc(v || '')}</span></li>`).join('') || `<li class="can">${t('まだありません')}</li>`}</ol>
@@ -3113,11 +3113,13 @@
         <ul class="strl small">
           <li>${t('<b>希望専攻</b>は、めざす学科を届け出るだけです。届け出ても自由専攻のままで、どの科目も自由にとれます。いつでも変えられます。')}</li>
           <li>${t('<b>専攻</b>は、1つの学科の科目で {0} 単位（{2}科目、うち 300番台以上 {1} 単位）をとると付きます。希望していない学科でも、満たせば付きます。', MAJOR_CR, MAJOR_UP, MAJOR_CR / 3)}</li>
+          <li>${t('<b>二重専攻</b>は、2つの学科でそれぞれ専攻の要件を満たすことです。学位は1つのまま、2つの専攻名が書かれます。')}</li>
           <li>${t('<b>副専攻</b>は、届け出た学科の科目で {0} 単位（{2}科目、うち 300番台以上 {1} 単位）をとると、卒業証明書に書かれます。専攻と同じ学科はえらべません。', MINOR_CR, MINOR_UP, MINOR_CR / 3)}</li>
           <li>${t('準備中：その学科の科目（14講そろったもの）がまだ足りず、いまは要件を満たせません。えらんでおくことはできます。')}</li>
         </ul>
         <div class="ximpf">
           <label class="fld"><span>${t('希望専攻')}</span><select id="plMaj">${opt(pl.major, 'major')}</select></label>
+          <label class="fld"><span>${t('二重専攻（2つめの希望専攻・任意）')}</span><select id="plMaj2">${opt(pl.major2, 'major')}</select></label>
           <label class="fld"><span>${t('副専攻')}</span><select id="plMin">${opt(pl.minor, 'minor')}</select></label>
           <button class="go big" id="plSave" disabled>${t('届け出る')}</button>
           <p class="small" id="plMsg" aria-live="polite"></p>
@@ -3125,11 +3127,12 @@
         <p><button class="link" id="plGrad">${t('卒業タブで単位を見る')} ›</button></p>
       </section>`;
     const $$ = x => document.getElementById(x);
-    const ok = () => { const a = $$('plMaj').value, b = $$('plMin').value, same = a && a === b;
-      $$('plMsg').textContent = same ? t('専攻と同じ学科は副専攻にできません。') : '';
-      $$('plSave').disabled = same || (a === (pl.major || '') && b === (pl.minor || '')); };
-    $$('plMaj').onchange = ok; $$('plMin').onchange = ok;
-    $$('plSave').onclick = () => { r.mplan = { major: $$('plMaj').value, minor: $$('plMin').value, d: today() }; (r.planLog = r.planLog || []).push(Object.assign({}, r.mplan)); save(); statusPage(); };
+    const ok = () => { const a = $$('plMaj').value, a2 = $$('plMaj2').value, b = $$('plMin').value, vs = [a, a2, b].filter(Boolean), same = new Set(vs).size < vs.length, no1 = a2 && !a;
+      $$('plMsg').textContent = same ? t('専攻・二重専攻・副専攻は、ちがう学科をえらんでください。') : '';
+      if (no1) $$('plMsg').textContent = t('二重専攻は、1つめの希望専攻をえらんでから。');
+      $$('plSave').disabled = same || no1 || (a === (pl.major || '') && a2 === (pl.major2 || '') && b === (pl.minor || '')); };
+    $$('plMaj').onchange = ok; $$('plMaj2').onchange = ok; $$('plMin').onchange = ok;
+    $$('plSave').onclick = () => { r.mplan = { major: $$('plMaj').value, major2: $$('plMaj2').value, minor: $$('plMin').value, d: today() }; (r.planLog = r.planLog || []).push(Object.assign({}, r.mplan)); save(); statusPage(); };
     $$('plBack').onclick = () => statusPage(); $$('plGrad').onclick = () => gradPage();
     window.scrollTo(0, 0);
   }
@@ -3280,8 +3283,8 @@
       const got = r.deg && r.deg[d.id], left = Math.max(0, d.total - e.total, resNeed(d) - ownCr(e));
       /* 卒業タブは総単位と3つの区分だけ（ひびき「卒業で総単位と区分単位だけあればいい」「卒業には専攻と教養、あれば副専攻のみをだいじにみればいい」）：
          専攻＝専攻必須＋専攻選択、教養、副専攻（学籍でえらんだ時か、学位に副専攻がある時だけ）。自由選択は総単位の中。卒業の判定（degreeMet）は変えない */
-      const pl = p.id === UNI && d.total >= 120 ? planOf(p) : {}, pm = pl.major && (majorsOf(p).find(o => o.f === pl.major) || { f: pl.major, cr: 0, met: false }), pn = pl.minor && minorOf(p);
-      const rows = [[t('専攻') + (pm ? `<span class="small">${t('希望：{0}', esc(t(fldName(pm.f))))} ${pm.cr} / ${MAJOR_CR}${pm.met ? ' ✓' : ''}</span>` : ''), e.req + e.maj, d.req + d.maj], [t('教養'), e.gen, d.gen]]
+      const pl = p.id === UNI && d.total >= 120 ? planOf(p) : {}, pm = pl.major && (majorsOf(p).find(o => o.f === pl.major) || { f: pl.major, cr: 0, met: false }), pm2 = pl.major2 && (majorsOf(p).find(o => o.f === pl.major2) || { f: pl.major2, cr: 0, met: false }), pn = pl.minor && minorOf(p);
+      const rows = [[t('専攻') + (pm ? `<span class="small">${t('希望：{0}', esc(t(fldName(pm.f))))} ${pm.cr} / ${MAJOR_CR}${pm.met ? ' ✓' : ''}</span>` : ''), e.req + e.maj, d.req + d.maj]].concat(pm2 ? [[t('二重専攻') + `<span class="small">${esc(t(fldName(pm2.f)))}</span>`, pm2.cr, MAJOR_CR, pm2.met]] : [], [[t('教養'), e.gen, d.gen]])
         .concat(pn ? [[t('副専攻') + `<span class="small">${esc(t(fldName(pn.f)))}</span>`, pn.cr, MINOR_CR, pn.met]] : d.min ? [[t('副専攻'), e.min, d.min]] : []);
       const row = ([l, h, n, ok]) => { ok = ok === undefined ? h >= n : ok; return `<tr class="${ok ? 'got' : ''}"><th>${l}</th><td><b>${h}</b> / ${n}</td><td>${ok ? '✓' : t('あと {0}', Math.max(0, n - h)) + `<span class="small">${t('{0}科目', Math.ceil(Math.max(0, n - h) / 3))}</span>`}</td></tr>`; };   // 科目は3単位が基本（ひびき「科目は３単位を基本とするので、それにあわせる」）：要件の数はすべて3の倍数、残りは何科目分かも出す
       return `<section class="gradd ${got ? 'got' : ''}">
@@ -3293,9 +3296,47 @@
     app.innerHTML = `
       <section class="home transcript gr2 grad">
         ${one(p.degrees[p.degrees.length - 1])}
+        <p><button class="addcrs" id="toSim">🧮 ${t('卒業要件のシミュレーション')}</button></p>
+        <p class="small">${t('編入したら・専攻を2つにしたら・副専攻をとったら、何単位いるかを見られます。')}</p>
       </section>`;   // 卒業（いちばん上の学位）だけ。学位の名前の見出しは出さない（ひびき「学士とか表現いらない」）。証明書には学位の名前を残す
     app.querySelectorAll('[data-diploma]').forEach(b => b.onclick = () => printDiploma(b.dataset.diploma));
+    document.getElementById('toSim').onclick = () => simPage();
     window.scrollTo(0, 0);
+  }
+  /* 卒業要件のシミュレーション（2026-12-06 ひびき「編入別また副専攻や複数専攻なども見れるようにシミュページを下に置く。全面には普通に自分の場合の卒業要件で良い」）：#grad/sim。
+     入学の形（新入生・2年編入 30・3年編入 60）× 専攻（1つ・二重専攻。ひびき「二重専攻わかった」。学位は1つで専攻名が2つ、副専攻は学位でなく記録への注記）× 副専攻（なし・あり）で、必要な単位・科目・学期の目安を出す。
+     考え方：総単位は学位の total。編入の認定は教養に先に当てる（アメリカの編入と同じ）。専攻・副専攻の単位は認定では満たせない（majorsOf と同じ）。
+     とわなで取る単位 = max(総単位 − 認定, のこりの教養 + 専攻 × 数 + 副専攻, 学位の1/4)。総単位をこえる分は「多くとる」と出す。1学期 18 単位（6科目）で学期の目安 */
+  function simPage(o) {
+    view = 'home'; focus(false); setHash('grad/sim');
+    const p = pack(), d = p.degrees[p.degrees.length - 1], uni = p.id === UNI;
+    const S0 = Object.assign({ k: ({ 2: 'x2', 3: 'x3' })[Math.min(3, regOf(p).yr || 1)] || 'new', n: uni && planOf(p).major2 ? 2 : 1, m: !!planOf(p).minor }, o || {});
+    const G = { new: 0, x2: 30, x3: 60 }[S0.k], genLeft = Math.max(0, d.gen - G), majN = uni ? S0.n : 0, minC = uni && S0.m ? MINOR_CR : d.min || 0;
+    const fixed = genLeft + majN * MAJOR_CR + (uni ? minC : 0), own = Math.max(d.total - G, fixed, Math.ceil(d.total / 4 / 3) * 3), total = G + own, extra = total - d.total;
+    const free = Math.max(0, own - fixed), terms = Math.ceil(own / 18);
+    const chip = (key, v, lab) => `<button class="fchip ${S0[key] === v ? 'on' : ''}" data-sk="${key}" data-sv="${v}" aria-pressed="${S0[key] === v}">${lab}</button>`;
+    const row = (l, n, note) => `<tr><th>${l}${note ? `<span class="small">${note}</span>` : ''}</th><td><b>${n}</b></td><td>${n ? t('{0}科目', n / 3) : '—'}</td></tr>`;
+    app.innerHTML = `
+      <section class="home transcript gr2 grad sim">
+        <div class="where"><button class="back" id="simBack">← <span class="ql">${t('卒業')}</span></button><b class="tt">${t('卒業要件のシミュレーション')}</b></div>
+        <p class="small"><b>${t('入学の形')}</b></p><div class="chipsrow">${chip('k', 'new', t('新入生'))}${chip('k', 'x2', t('2年編入'))}${chip('k', 'x3', t('3年編入'))}</div>
+        ${uni ? `<p class="small"><b>${t('専攻')}</b></p><div class="chipsrow">${chip('n', 1, t('1つ'))}${chip('n', 2, t('二重専攻'))}</div>
+        <p class="small"><b>${t('副専攻')}</b></p><div class="chipsrow">${chip('m', false, t('なし'))}${chip('m', true, t('あり'))}</div>` : ''}
+        <p class="gbig">${t('とわなで取る単位')} <b>${own}</b><span class="small"> · ${t('{0}科目', own / 3)} · ${t('目安 {0}学期（約{1}年）', terms, Math.round(terms / 2 * 10) / 10)}</span></p>
+        <table class="tr grades gcat"><tr class="gch"><th></th><td>${t('単位')}</td><td>${t('科目')}</td></tr>
+          ${row(t('総単位'), total, extra > 0 ? t('ふつうの {0} より {1} 多い', d.total, extra) : '')}
+          ${G ? row(t('編入で認定'), G, t('前の大学の単位。教養に先に当てる')) : ''}
+          ${row(t('教養'), genLeft, G ? t('もとは {0}', d.gen) : '')}
+          ${uni ? row(t('専攻'), MAJOR_CR, t('1つの学科で（300番台以上 {0}）', MAJOR_UP)) + (majN > 1 ? row(t('二重専攻（2つめ）'), MAJOR_CR, t('べつの学科で（300番台以上 {0}）', MAJOR_UP)) : '') : row(t('専攻'), d.req + d.maj, '')}
+          ${minC ? row(t('副専攻'), minC, uni ? t('べつの学科で（300番台以上 {0}）', MINOR_UP) : '') : ''}
+          ${row(t('自由に選ぶ単位'), free, '')}
+        </table>
+        <p class="small">${t('1学期 18 単位（6科目）で数えた目安です。編入で認定した単位は、専攻と副専攻には数えません。学位の単位の1/4は、とわなで取ります。')}${extra > 0 ? ' ' + t('専攻や副専攻の科目が多いので、ふつうの総単位をこえます。') : ''}</p>
+        ${uni ? `<ul class="strl small"><li>${t('<b>二重専攻</b>：2つの学科の専攻要件を満たすと、学位は1つのまま、2つの専攻名が書かれます（例：心理学・経済学）。')}</li><li>${t('<b>副専攻</b>：学位ではありません。記録と卒業証明書に「副専攻」として書かれます。')}</li></ul>` : ''}
+      </section>`;
+    app.querySelectorAll('[data-sk]').forEach(b => b.onclick = () => { const k = b.dataset.sk, v = b.dataset.sv; simPage(Object.assign({}, S0, { [k]: k === 'n' ? +v : k === 'm' ? v === 'true' : v })); });
+    document.getElementById('simBack').onclick = () => gradPage();
+    if (!o) window.scrollTo(0, 0);
   }
   // 科目の見出し：番号・分野・Honors・CEFR・状態
   function sjHead(p, x, full) {
@@ -4158,7 +4199,7 @@
       if (k === 'map' && ok) return mapPage(arg);
       if (k === 'register' && ok) return regScreen();
       if (k === 'transcript' && ok) return arg === 'import' ? importPage() : transcript();
-      if (k === 'grad' && ok) return gradPage();
+      if (k === 'grad' && ok) return arg === 'sim' ? simPage() : gradPage();
       if (k === 'status' && ok) { const s0 = enrollInfo(pack()).st; return arg === 'major' && p && p.id === UNI ? planPage() : arg === 'leave' && ['in', 'rest'].includes(s0) ? leavePage() : arg === 'quit' && ['in', 'rest', 'leave'].includes(s0) ? quitPage() : statusPage(); }
       if (k === 'mypage') return myPage(arg);
       if (k === 'aptitude' && p && isUni(p)) return S.apt ? aptProfile(home) : aptLab();
