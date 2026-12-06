@@ -1600,28 +1600,27 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .course .cprog2 .cbar { flex: 1; height: 6px; max-width: none; }
 .course .go.big { width: 100%; margin-bottom: 8px; }
 
-/* 学習ページ＝科目の棚（2026-12-05）：科目のカードと「次の講」ボタンだけ */
+/* 学習ページ＝科目の棚（2026-12-05、2026-12-06 1科目1行に） */
 .shelf-home { max-width: 720px; margin: 0 auto; }
-.shelf-home .sterm { margin: 4px 0 12px; }
-.shelf { display: grid; gap: 12px; }
-@media (min-width: 760px) { .shelf { grid-template-columns: 1fr 1fr; } }
-.shelf-c { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-.shelf-c.done { opacity: .75; }
-.shelf-c .shead { all: unset; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; color: var(--ink); }
-.shelf-c .shead .code { grid-column: 1; font-size: 12px; color: var(--muted); }
-.shelf-c .shead b { grid-column: 1; font-size: 17px; line-height: 1.35; }
-.shelf-c .shead .cnum { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 13px; color: var(--muted); }
-.shelf-c .shead:focus-visible { outline: 2px solid var(--sea); outline-offset: 4px; border-radius: 6px; }
-.shelf-c .cbar { display: block; height: 6px; background: var(--sea-soft); border-radius: 3px; overflow: hidden; }
-.shelf-c .cbar i { display: block; height: 100%; background: var(--ok); border-radius: 3px; }
-.shelf-c .sgo { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 48px; padding: 10px 14px; border: 0; border-radius: 10px; background: var(--sea); color: #fff; text-align: left; font: inherit; font-weight: 600; cursor: pointer; }
-.shelf-c .sgo small { font-weight: 400; opacity: .85; }
-.shelf-c .sgo.fin { background: var(--lamp); color: #1d2740; }
-.shelf-c .sdone { margin: 0; color: var(--ok); font-weight: 600; }
+.shelf-home .sterm { margin: 4px 0 8px; }
+.shelf { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.srow { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--line); }
+.srow:first-child { border-top: 0; }
+.srow.done { opacity: .7; }
+.srow .shead { all: unset; cursor: pointer; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; color: var(--ink); }
+.srow .shead .code { font-size: 12px; color: var(--muted); }
+.srow .shead b { font-size: 15px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.srow .shead:focus-visible { outline: 2px solid var(--sea); outline-offset: 3px; border-radius: 4px; }
+.srow .cbar { display: block; height: 4px; background: var(--sea-soft); border-radius: 2px; overflow: hidden; }
+.srow .cbar i { display: block; height: 100%; background: var(--ok); }
+.srow .sgo { flex: none; min-height: 40px; padding: 6px 12px; border: 0; border-radius: 8px; background: var(--sea); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.srow .sgo.fin { background: var(--lamp); color: #1d2740; }
+.srow .sdone { flex: none; color: var(--ok); font-weight: 600; font-size: 14px; }
 .shelf-home .foot { margin-top: 16px; text-align: center; }
 
 /* 受講申請＝好きなものを探す（2026-12-05） */
-.reg.disc .mysel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 8px 0 18px; display: flex; flex-direction: column; gap: 10px; }
+.reg.disc .mysel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 8px 0 18px; display: flex; flex-direction: column; gap: 8px; }
+.reg.disc .mysel .small { margin: 0; }
 .reg.disc .mysel .k { margin: 0; font-weight: 700; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .reg.disc .mysel .k .cr { font-weight: 400; color: var(--muted); font-size: 13px; }
 .selchips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1642,3 +1641,22 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .dcard .drow { display: flex; align-items: center; gap: 14px; }
 .dcard .dtake { min-height: 44px; padding: 8px 18px; border-radius: 10px; border: 1px solid var(--sea); background: var(--card); color: var(--sea); font: inherit; font-weight: 700; cursor: pointer; }
 .dcard.on .dtake { background: var(--ok); border-color: var(--ok); color: #fff; }
+
+/* 受講申請：1科目1行の一覧（2026-12-06） */
+.dgrp { margin: 0 0 14px; scroll-margin-top: 70px; }
+.dgrp .lvh { margin: 14px 0 6px; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tag.new { background: var(--ok-soft); color: var(--ok); }
+.dlist { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.drow3 { display: flex; align-items: flex-start; gap: 8px; padding: 6px 10px; border-top: 1px solid var(--line); }
+.drow3:first-child { border-top: 0; }
+.drow3.on { background: var(--ok-soft); }
+.drow3 .dtk { flex: none; width: 36px; height: 36px; margin-top: 2px; border-radius: 8px; border: 1px solid var(--sea); background: var(--card); color: var(--sea); font: inherit; font-weight: 700; cursor: pointer; }
+.drow3.on .dtk { background: var(--ok); border-color: var(--ok); color: #fff; }
+.drow3 details { flex: 1; min-width: 0; }
+.drow3 summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.drow3 summary::-webkit-details-marker { display: none; }
+.drow3 summary .code { flex: none; font-size: 12px; color: var(--muted); width: 58px; }
+.drow3 summary .dn { flex: 1; min-width: 0; font-size: 15px; line-height: 1.35; }
+.drow3 summary .cr { flex: none; font-size: 12px; color: var(--muted); }
+.drow3 details p { margin: 4px 0; font-size: 14px; line-height: 1.6; }
+.drow3 details .dhook { color: var(--muted); }

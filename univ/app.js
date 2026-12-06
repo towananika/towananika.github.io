@@ -1417,24 +1417,23 @@
       const fName = k => { if (p.fields) { const f = p.fields.find(f => f.id === k); return f ? f.icon + ' ' + nm(f) : t('そのほか'); } return (FLD[k] ? FLD[k][0] + ' ' + t(FLD[k][1]) : k); };
       const pool = list.filter(x => !x.sj.xl), tried = new Set(pool.filter(x => sel.has(x.sj.id) || hasCr(p, x.sj) || Object.values(r.terms).flat().includes(x.sj.id)).map(fOf));
       const fks = [...new Set(pool.map(fOf))];
-      const shown = filter === 'rec' ? list.filter(x => rec.includes(x.sj.id)) : filter === 'new' ? pool.filter(x => !tried.has(fOf(x))) : filter === 'xl' ? list.filter(x => x.sj.xl) : filter === 'all' ? pool : pool.filter(x => fOf(x) === filter);
-      const dcard = x => { const id = x.sj.id, st = sel.get(id), u1 = (x.sj.units || [])[0], hk = u1 ? hookOf(u1) : '', ds = nm(x.sj, 'desc') || '';
-        return `<div class="dcard ${st ? 'on' : ''}"><button class="dhead" data-syl="${esc(id)}"><span class="code">${esc(x.code)} · ${esc(fName(fOf(x)))}</span><b>${esc(nm(x.sj))}</b></button>
-          ${ds ? `<p class="ddesc">${esc(ds)}</p>` : ''}${hk ? `<p class="dhook">💡 ${esc(hk)}</p>` : ''}
-          <div class="drow"><button class="dtake" data-id="${esc(id)}" aria-pressed="${st ? 'true' : 'false'}">${st ? '✓ ' + t('とる') + (st === 'au' ? ' · ' + t('単位外') : '') : '＋ ' + t('とる')}</button><button class="link" data-syl="${esc(id)}">${t('シラバス')}</button></div></div>`; };
-      const chips = [['rec', '✨ ' + t('おすすめ')], ['new', '🌱 ' + t('まだ試していない分野')], ...fks.map(k => [k, fName(k)]), ...(list.some(x => x.sj.xl) ? [['xl', '📚 ' + t('ほかの学科')]] : []), ['all', t('すべて')]];
+      // ひと目で全部（2026-12-06 ひびき「科目がひと目で見えない」）：オンライン大学の科目一覧のように、分野ごとに1科目1行。説明とつかみは押すと開く
+      const groups = fks.map(k => [k, pool.filter(x => fOf(x) === k)]).concat(list.some(x => x.sj.xl) ? [['xl', list.filter(x => x.sj.xl)]] : []);
+      const drow = x => { const id = x.sj.id, st = sel.get(id), u1 = (x.sj.units || [])[0], hk = u1 ? hookOf(u1) : '', ds = nm(x.sj, 'desc') || '';
+        return `<li class="drow3 ${st ? 'on' : ''}"><button class="dtk" data-id="${esc(id)}" aria-pressed="${st ? 'true' : 'false'}" aria-label="${esc((st ? t('外す') : t('とる')) + ' ' + nm(x.sj))}">${st ? '✓' : '＋'}</button>
+          <details><summary><span class="code">${esc(x.code)}</span><span class="dn">${esc(nm(x.sj))}${rec.includes(id) ? ' <span class="tag rec">' + t('おすすめ') + '</span>' : ''}${st === 'au' ? ' <span class="tag">' + t('単位外') + '</span>' : ''}</span><span class="cr">${x.sj.credits}</span></summary>
+            ${ds ? `<p>${esc(ds)}</p>` : ''}${hk ? `<p class="dhook">💡 ${esc(hk)}</p>` : ''}<button class="link" data-syl="${esc(id)}">${t('シラバス')} ›</button></details></li>`; };
       app.innerHTML = `
       <section class="home reg disc">
         <div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">${t('受講申請')}</b><span class="tag rec">${esc(termName(p))}</span></div>
         ${list.length ? `
         <div class="mysel"><p class="k">${t('今学期にとる科目')} <span class="cr">${t('{0} / {1} 単位', cr, MAX_CR)}${au ? ' · ' + t('単位外 {0}', au) : ''}</span></p>
           ${mine.length ? `<div class="selchips">${mine.map(x => `<button class="selchip ${sel.get(x.sj.id) === 'au' ? 'au' : ''}" data-id="${esc(x.sj.id)}" aria-label="${esc(t('外す') + ' ' + nm(x.sj))}"><span class="code">${esc(x.code)}</span> ${esc(nm(x.sj))} <span aria-hidden="true">✕</span></button>`).join('')}</div>` : `<p class="small">${t('下から気になる科目を選んでください。')}</p>`}
-          ${warn ? `<p class="small warn">${warn}</p>` : ''}
-          <button class="go big" id="doReg" ${cr ? '' : 'disabled'}>${t('この科目で申請する')}</button>
-          <p class="small">${t('どれも、試すだけで大丈夫。合わなければいつでも外せて、点は消えません。')}</p></div>
-        <h2 class="group">${t('好きなものを探す')}</h2>
-        <div class="chipsrow dchips">${chips.map(([k, l]) => `<button class="fchip ${filter === k ? 'on' : ''}" data-f="${esc(k)}">${esc(l)}</button>`).join('')}</div>
-        <div class="dgrid">${shown.length ? shown.map(dcard).join('') : `<p class="small">${filter === 'new' ? t('どの分野も、もう試しています。') : t('ここに出せる科目はありません。')}</p>`}</div>
+          <button class="go" id="doReg" ${cr ? '' : 'disabled'}>${t('この科目で申請する')}</button>
+          <p class="small">${warn ? `<span class="warn">${warn}</span> ` : ''}${t('試すだけで大丈夫。いつでも外せて、点は消えません。')}</p></div>
+        <h2 class="group">${t('好きなものを探す')} <span class="cr">${t('{0} 科目', list.length)}</span></h2>
+        <div class="chipsrow dchips">${groups.map(([k]) => `<button class="fchip" data-jump="${esc(k)}">${esc(k === 'xl' ? '📚 ' + t('ほかの学科') : fName(k))}</button>`).join('')}</div>
+        ${groups.map(([k, xs]) => `<section class="dgrp" id="g-${esc(k)}"><h3 class="lvh">${esc(k === 'xl' ? '📚 ' + t('ほかの学科') : fName(k))}${k !== 'xl' && !tried.has(k) ? ` <span class="tag new">🌱 ${t('まだ試していない')}</span>` : ''}</h3><ul class="dlist">${xs.map(drow).join('')}</ul></section>`).join('')}
         ${otherDept(p)}`
         : `<p class="can">${t('いま申請できる科目がありません（受かったか、準備中です）。次の学期へ進めます。')}</p><div class="cta"><button class="go big" id="skipTerm">${t('次の学期へ')}</button></div>`}
         <div class="golinks">
@@ -1454,7 +1453,8 @@
       app.querySelectorAll('[data-fix]').forEach(b => b.onclick = keep(() => { plan.fixed = b.dataset.fix === '1'; if (plan.fixed && !plan.time) plan.time = '21:00'; }));
       const pt = document.getElementById('ptime'); if (pt) pt.onchange = () => { plan.time = pt.value; };
       app.querySelectorAll('.fchip[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; const y = window.scrollY; paint(); window.scrollTo(0, y); });
-      app.querySelectorAll('.regc, .dtake, .selchip').forEach(b => b.onclick = () => {
+      app.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => { const g = document.getElementById('g-' + b.dataset.jump); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      app.querySelectorAll('.regc, .dtk, .selchip').forEach(b => b.onclick = () => {
         const id = b.dataset.id; if (locked.has(id)) return;
         const c = infoOf(p, id).sj.credits;
         if (sel.has(id)) sel.delete(id); else sel.set(id, cr + c <= MAX_CR ? 'cr' : 'au');
@@ -3178,11 +3178,12 @@
     const shelf = cur.concat(incIds.filter(id => !cur.includes(id)), audIds).map(id => {
       const x = infoOf(p, id), us = x.sj.units || [], got = us.filter(u => passed(p.id, u)).length, ni = us.findIndex(u => !passed(p.id, u) && unitOpen(u)), nx = us[ni];
       const fin = needFinal(p, x.sj), done = subjectDone(p, x.sj), tag = incIds.includes(id) ? 'I' : audIds.includes(id) ? t('単位外') : '';
-      const btn = done ? `<p class="sdone">✓ ${t('修了')}</p>`
-        : fin ? `<button class="sgo fin" data-fin="${esc(id)}">▶ ${t('期末試験')}</button>`
-        : nx ? `<button class="sgo" data-tu="${esc(nx.id)}"><span>▶ ${t('第{0}講', ni + 1)} · ${esc(nm(nx))}</span><small>${t('about {0} min', uMin(nx))}</small></button>` : '';
-      return `<div class="shelf-c ${done ? 'done' : ''}"><button class="shead" data-crs="${esc(id)}"><span class="code">${esc(x.code)}${tag ? ` · ${esc(tag)}` : ''}</span><b>${esc(nm(x.sj))}</b><span class="cnum">${got} / ${us.length}</span></button>
-        <span class="cbar"><i style="width:${us.length ? Math.round(got / us.length * 100) : 0}%"></i></span>${btn}</div>`;
+      // 1科目1行（2026-12-06 ひびき「科目がひと目で見えない」）：番号・名前・進み具合、右に「次の講」のボタン
+      const btn = done ? `<span class="sdone">✓ ${t('修了')}</span>`
+        : fin ? `<button class="sgo fin" data-fin="${esc(id)}">${t('期末')}</button>`
+        : nx ? `<button class="sgo" data-tu="${esc(nx.id)}" title="${esc(nm(nx))}">▶ ${t('第{0}講', ni + 1)}</button>` : '';
+      return `<li class="srow ${done ? 'done' : ''}"><button class="shead" data-crs="${esc(id)}"><span class="code">${esc(x.code)}${tag ? ` · ${esc(tag)}` : ''} · ${got}/${us.length}</span><b>${esc(nm(x.sj))}</b>
+        <span class="cbar"><i style="width:${us.length ? Math.round(got / us.length * 100) : 0}%"></i></span></button>${btn}</li>`;
     }).join('');
     const must = needReg ? ['reg', t('受講申請'), t('この学期の科目を選ぶ')] : canX ? ['xfer', t('編入学テスト'), t('3年へ進むテスト')] : null;
     app.innerHTML = `
@@ -3191,7 +3192,7 @@
         ${S.liveNote ? `<div class="inote soft"><p>${t('前のテストは、終わる前にページが閉じられたので、1回受けたと数えました（答えていない問いはまちがい）。')}</p></div>` : ''}
         ${suspended(p) ? `<div class="inote"><p><b>${t('謹慎中')}</b></p></div>` : ''}
         ${must ? `<button class="nextc" id="go"><span class="k">${t('次にやること')}</span><span class="nt">▶ ${esc(must[1])}</span><span class="small">${esc(must[2])}</span></button>` : ''}
-        ${shelf ? `<div class="shelf">${shelf}</div>` : ''}
+        ${shelf ? `<h2 class="group">${t('今学期の科目')}</h2><ul class="shelf">${shelf}</ul>` : ''}
         ${ph === 'xfer' || ph === 'ext' ? uniHome(p, unitCard, null) : ''}
         <p class="foot"><button class="link" id="toReg2">${t('受講申請を見直す')}</button></p>
       </section>`;
