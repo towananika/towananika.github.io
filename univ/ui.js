@@ -355,6 +355,7 @@ Object.assign(window.LANG_UI.en, {
 Object.assign(window.LANG_UI.en, { 'レベル {0}': 'Level {0}', 'いまのレベル': 'Your level' });
 Object.assign(window.LANG_UI.en, { '出典：': 'Source: ', 'とわな大学のオリジナル（AI を使って作成）。人物と出来事は架空です。': 'Original text written for Towana University (AI-assisted). The people and events are fictional.', 'とわな大学のオリジナル（AI を使って作成）。': 'Original text written for Towana University (AI-assisted).' });
 Object.assign(window.LANG_UI.en, { '副専攻': 'Minor', '自由選択': 'Free electives' });
+Object.assign(window.LANG_UI.en, { '総単位に数える': 'Counts toward total credits', 'とわなに同じ科目がない（総単位にだけ数える）': 'No matching Towana course (counts toward total credits only)' });
 Object.assign(window.LANG_UI.en, {
   '成績は島ごとの最初の1回の点の平均：A 93%〜、A- 90%〜、B+ 87%〜、B 83%〜、B- 80%〜（合格）。学期を終えた時にまだ合格していない科目は F。GPA は A=4.0 … B-=2.7、F=0。T は認定。': 'Quiz grade = average of your first try on each island (you can practice again, but the first try counts): A 93%+, A- 90%+, B+ 87%+, B 83%+, B- 80%+ (pass). A registered course not passed when the term ends is an F. GPA: A=4.0 … B-=2.7, F=0. T = credit by placement or exam.',
   '技能ごとの英語レベル': 'English level by skill', '語彙': 'Vocabulary', '読む': 'Reading', '聞く': 'Listening', '文法と書く': 'Grammar and writing',

@@ -1054,7 +1054,7 @@
   const SHOW_LV = false;
   const SHOW_MORE = false;   // ホームはシンプルに：時間割・4本の柱・テーマ・ストーリーのカードは出さない（2026-12-03 ひびき）   // ゲームのレベル・XP・連鎖・クエストは画面に出さない（計算と記録はそのまま。2026-12-03 ひびき）
   const MAX_CR = 18, STD_CR = 15, FT_CR = 12, XFER_WAIT = 3, ADD_DROP = 14, CBE_MAX = 15;   // 追加・取り消し期間（2週）と、試験で単位の上限（2026-12-03 ひびき：アメリカの方針どおり）   // アメリカの制度：期限どおり 15、フルタイムの最低 12、18 まで。1単位＝自習もふくめ15時間（週1時間）（2026-12-02 ひびき）
-  const CATS = { req: '専攻必須', maj: '専攻選択', gen: '教養', min: '副専攻' };   // 副専攻＝Minor。卒業単位の残りは自由選択
+  const CATS = { req: '専攻必須', maj: '専攻選択', gen: '教養', min: '副専攻' };   // 副専攻＝Minor。どの区分にも入らない単位は総単位にだけ数える
   const SKILLS = { vocab: '語彙', sent: '文', read: '読む', listen: '聞く' };
   const LETTERS = [[93, 'A', 4], [90, 'A-', 3.7], [87, 'B+', 3.3], [83, 'B', 3], [80, 'B-', 2.7]];
   const isUni = p => !!(p && p.levels && p.degrees);
@@ -1237,11 +1237,11 @@
       if (st === 'C' && letterOf(p, sj)) { o.gp += letterOf(p, sj)[2] * c; o.gcr += c; }
       if (st === 'F' || (integ(p).xf || {})[sj.id]) o.gcr += c;   // XF は取り直しても GPA に 0 が残る
     });
-    let xe = 0; Object.values(r.xext || {}).forEach(v => { o.total += v.cr; o.T += v.cr; o.X += v.cr; xe += v.cr; });   // とわなに同じ科目がない、ほかの大学の科目：自由選択の単位として認定
+    let xe = 0; Object.values(r.xext || {}).forEach(v => { o.total += v.cr; o.T += v.cr; o.X += v.cr; xe += v.cr; });   // とわなに同じ科目がない、ほかの大学の科目：認定して総単位にだけ数える
     if (o.gcr) o.gpa = o.gp / o.gcr;
     let over = o.G - grantCap(r);
     for (const k of ['gen', 'maj', 'min', 'req']) { if (over <= 0) break; const cut = Math.min(over, gc[k] || 0); o[k] -= cut; gc[k] -= cut; o.total -= cut; o.T -= cut; o.G -= cut; over -= cut; }
-    const dx = (p.degrees || [])[(p.degrees || []).length - 1];   // 編入＋読み込みは合わせて xferMax まで（こえた分は、自由選択 → 教養 → 専攻選択 → 副専攻 → 専攻必須 の順に数えない）
+    const dx = (p.degrees || [])[(p.degrees || []).length - 1];   // 編入＋読み込みは合わせて xferMax まで（こえた分は、区分に入らない単位 → 教養 → 専攻選択 → 副専攻 → 専攻必須 の順に数えない）
     let overX = dx ? o.G + o.X - xferMax(dx) : 0;
     if (overX > 0) { const cut = Math.min(overX, xe); o.total -= cut; o.T -= cut; o.X -= cut; overX -= cut; }
     for (const k of ['gen', 'maj', 'min', 'req']) { if (overX <= 0) break; const cut = Math.min(overX, xc[k] || 0); o[k] -= cut; o.total -= cut; o.T -= cut; o.X -= cut; overX -= cut; }
@@ -1527,19 +1527,19 @@
   /* 卒業要件の本文（2026-12-06 ひびき「卒業要件をどっかにいれればいいな」「学習ページでも見れるようにすべきかも」）：
      大学のサイト students/requirements/（在学生の方へ › 学籍 › 卒業要件）と、マイ学習の 卒業 → #grad/rules の両方がこの1つを出す（数字は FAC_REQ・MINOR_CR・学位のデータから） */
   function gradRulesHtml() {
-    const P = PACKS[UNI] || PACKS.en, D = (P && P.degrees) || [], aa = D.find(d => d.id === 'aa') || { total: 60, gen: 15 }, ba = D.find(d => d.id === 'ba') || { total: 120, gen: 30, after: 8 };
+    const P = PACKS[UNI] || PACKS.en, D = (P && P.degrees) || [], ba = D.find(d => d.id === 'ba') || { total: 120, gen: 30, after: 8 };   // 学士の基準だけ（2026-12-06 ひびき「学士　準学士区分ない。学士基準のみ」）
     const res = Math.ceil(ba.total / 4), H = FAC_REQ.hum[0];
     const FN = [['hum', '人文学部'], ['soc', '社会科学部'], ['nat', '理学部'], ['eng', '工学部']];
     const pat = [['主専攻のみ', H], ['二重専攻（主専攻＋第二専攻）', H * 2], ['主専攻＋副専攻', H + MINOR_CR], ['主専攻＋副専攻2つ', H + MINOR_CR * 2]];
     return `<div class="gradrules">
       <p>卒業に必要なのは、<b>総単位</b>と、<b>教養・専攻（あれば副専攻）</b>の単位です。要件は、新入生も編入生も同じです。科目は1つ3単位が基本です。</p>
       <h2 class="group">必要な単位</h2>
-      <table class="tr grades"><tr class="gch"><th></th><td>学士</td><td>準学士</td></tr>
-        <tr><th>総単位</th><td><b>${ba.total}</b></td><td>${aa.total}</td></tr>
-        <tr><th>教養</th><td><b>${ba.gen}</b></td><td>${aa.gen}</td></tr>
-        <tr><th>主専攻<span class="small">学部ごと（下の表）</span></th><td><b>${FAC_REQ.hum[0]}〜${FAC_REQ.eng[0]}</b></td><td>—</td></tr>
-        <tr><th>副専攻<span class="small">届け出たときだけ。1つにつき</span></th><td><b>${MINOR_CR}</b></td><td>—</td></tr>
-        <tr><th>自由選択</th><td>のこり</td><td>のこり</td></tr></table>
+      <table class="tr grades"><tr class="gch"><th></th><td>単位</td></tr>
+        <tr><th>総単位</th><td><b>${ba.total}</b></td></tr>
+        <tr><th>教養</th><td><b>${ba.gen}</b></td></tr>
+        <tr><th>主専攻<span class="small">学部ごと（下の表）</span></th><td><b>${FAC_REQ.hum[0]}〜${FAC_REQ.eng[0]}</b></td></tr>
+        <tr><th>副専攻<span class="small">届け出たときだけ。1つにつき</span></th><td><b>${MINOR_CR}</b></td></tr></table>
+      <p class="small">教養・専攻・副専攻に入らない科目の単位も、総単位に数えます。</p>
       <h2 class="group">学部ごとの専攻の単位</h2>
       <table class="tr grades"><tr class="gch"><th>学部</th><td>専攻</td><td>うち300番台以上</td></tr>${FN.map(([k, l]) => `<tr><th>${l}</th><td><b>${FAC_REQ[k][0]}</b></td><td>${FAC_REQ[k][1]}</td></tr>`).join('')}</table>
       <p class="small">${FAC_WHY} 副専攻は、どの学部でも ${MINOR_CR} 単位（うち300番台以上 ${MINOR_UP}）です。</p>
@@ -2899,10 +2899,10 @@
   const LOGO = `<img class="logo seal" src="seal.svg" alt="" width="40" height="40">`, SEAL = `<img class="logo seal" src="seal.svg" alt="" width="40" height="40">`;   // 正式な書類（合格通知など）は円の印
   // 学位の進み（分野ごと）
   function degreeHtml(p, d, e, r) {
-    const got = r.deg && r.deg[d.id], any = d.total - d.req - d.maj - d.gen - (d.min || 0);
+    const got = r.deg && r.deg[d.id];
     const row = (label, have, need) => `<tr class="${have >= need ? 'got' : ''}"><th>${label}</th><td>${Math.min(have, need)} / ${need}</td><td><span class="meter"><i style="width:${Math.min(100, Math.round(have / need * 100))}%"></i></span></td></tr>`;
     return `<div class="degree ${got ? 'got' : ''}"><p><b>${got ? '🎓 ' : ''}${esc(nm(d))}</b> <small>${got ? t('{0} 取得', got) : t('{0} 単位', d.total)}</small></p>
-      <table class="tr">${coreOf(p, d).length ? row(t('コア科目'), coreOf(p, d).filter(x => hasCr(p, x.sj)).length, coreOf(p, d).length) : ''}${areasOf(p, d).length ? row(t('教養の分野'), areasOf(p, d).filter(a => areaDone(p, a)).length, areasOf(p, d).length) : ''}${row(t('専攻必須'), e.req, d.req)}${row(t('専攻選択'), e.maj, d.maj)}${row(t('教養'), e.gen, d.gen)}${d.min ? row(t('副専攻'), e.min, d.min) : ''}${any ? row(t('自由選択'), Math.max(0, e.total - Math.min(e.req, d.req) - Math.min(e.maj, d.maj) - Math.min(e.gen, d.gen) - Math.min(e.min, d.min || 0)), any) : ''}${row(t('合計'), e.total, d.total)}${termsNeed(r, d) ? row(t('登録して終えた学期'), termsDone(r), termsNeed(r, d)) : ''}</table></div>`;
+      <table class="tr">${coreOf(p, d).length ? row(t('コア科目'), coreOf(p, d).filter(x => hasCr(p, x.sj)).length, coreOf(p, d).length) : ''}${areasOf(p, d).length ? row(t('教養の分野'), areasOf(p, d).filter(a => areaDone(p, a)).length, areasOf(p, d).length) : ''}${row(t('専攻必須'), e.req, d.req)}${row(t('専攻選択'), e.maj, d.maj)}${row(t('教養'), e.gen, d.gen)}${d.min ? row(t('副専攻'), e.min, d.min) : ''}${row(t('合計'), e.total, d.total)}${termsNeed(r, d) ? row(t('登録して終えた学期'), termsDone(r), termsNeed(r, d)) : ''}</table></div>`;
   }
   // わたしの学び方（成績表の中）：答えの記録だけから。データが少ない間は「まだ」と出す
   const TYPES = { steps: '手順のならべかえ', pic: '絵 → 語', hearpic: '聞いて絵', listen: '聞きとり', def: '説明 → 語', wdef: '語 → 説明', order: 'ならべかえ', fill: '穴うめ', spell: 'つづり', tiles: 'つづりを組み立てる', find: 'まちがい探し', gpick: '正しい文', gfill: '文法の穴うめ', gfix: 'まちがいを直す', mhear: '聞き分け', mpic: '音とつづり', read: '読む', speak: '話す', grev: '語の部品', gmean: '語の部品', guess: '分けて当てる' };
@@ -3044,7 +3044,7 @@
         </table>
         <dl class="nums trsum"><div><dt>${t('この学期の単位')}</dt><dd>${got}</dd></div><div><dt>${t('この学期の GPA')}</dt><dd>${gpa != null ? gpa.toFixed(2) : '—'}</dd></div></dl>
         ${earned(p).G ? `<h2 class="group">${t('編入の認定')}</h2><table class="tr grades"><tr class="got"><td class="code">—</td><th>${t('前の学年の科目')}<br><small>${prevSchool(p) ? esc(prevSchool(p)) : t('前の大学（学籍で名前を書けます）')}</small></th><td>${earned(p).G}</td><td class="gr">T</td></tr></table>` : ''}
-        ${Object.keys(r.xcr || {}).length + Object.keys(r.xext || {}).length ? `<h2 class="group">${t('ほかの大学の成績の認定')}</h2><table class="tr grades">${Object.entries(r.xcr || {}).map(([id, v]) => { const x = infoOf(p, id); return x ? `<tr class="got"><td class="code">${esc(x.code)}</td><th>${esc(nm(x.sj))}<br><small>${esc(v.school)} · ${esc(v.name)}</small></th><td>${x.sj.credits}</td><td class="gr">T (${esc(v.grade)})<small class="tsc">${esc(v.school)}</small></td></tr>` : ''; }).join('')}${Object.values(r.xext || {}).map(v => `<tr class="got"><td class="code">—</td><th>${esc(v.name)}<br><small>${esc(v.school)} · ${t('自由選択')}</small></th><td>${v.cr}</td><td class="gr">T (${esc(v.grade)})<small class="tsc">${esc(v.school)}</small></td></tr>`).join('')}</table>` : ''}
+        ${Object.keys(r.xcr || {}).length + Object.keys(r.xext || {}).length ? `<h2 class="group">${t('ほかの大学の成績の認定')}</h2><table class="tr grades">${Object.entries(r.xcr || {}).map(([id, v]) => { const x = infoOf(p, id); return x ? `<tr class="got"><td class="code">${esc(x.code)}</td><th>${esc(nm(x.sj))}<br><small>${esc(v.school)} · ${esc(v.name)}</small></th><td>${x.sj.credits}</td><td class="gr">T (${esc(v.grade)})<small class="tsc">${esc(v.school)}</small></td></tr>` : ''; }).join('')}${Object.values(r.xext || {}).map(v => `<tr class="got"><td class="code">—</td><th>${esc(v.name)}<br><small>${esc(v.school)} · ${t('総単位に数える')}</small></th><td>${v.cr}</td><td class="gr">T (${esc(v.grade)})<small class="tsc">${esc(v.school)}</small></td></tr>`).join('')}</table>` : ''}
         <p class="small">${t('成績証明書には、期末のあとに決まった成績と、認定（T）の科目が載ります。PDF にも保存できます。')}</p>
       </section>`;
     document.getElementById('trPrint').onclick = printTranscript;
@@ -3087,7 +3087,7 @@
     if (r.deg) Object.entries(r.deg).forEach(([id, d]) => { const dg = degOf(p, id); if (dg && d) ev.push([d, t('学位授与'), nm(dg)]); });
     if (r.xsign) ev.push([r.xsign.d, t('正直さの約束に署名'), t('成績の読み込み') + ' · ' + r.xsign.name]);
     Object.entries(r.xcr || {}).forEach(([id, v]) => { const x = infoOf(p, id); if (x) ev.push([v.d, t('単位の認定'), x.code + ' · ' + v.school + (v.file ? ' · 📎 ' + v.file.n : '')]); });
-    Object.values(r.xext || {}).forEach(v => ev.push([v.d, t('単位の認定'), v.name + '（' + t('自由選択') + '）· ' + v.school + (v.file ? ' · 📎 ' + v.file.n : '')]));
+    Object.values(r.xext || {}).forEach(v => ev.push([v.d, t('単位の認定'), v.name + '（' + t('総単位に数える') + '）· ' + v.school + (v.file ? ' · 📎 ' + v.file.n : '')]));
     (r.planLog || []).forEach(x => ev.push([x.d, t('専攻の届け出'), [t('主専攻') + '：' + (x.major ? t(fldName(x.major)) : t('なし'))].concat(x.major2 ? [t('第二専攻') + '：' + t(fldName(x.major2))] : []).concat([ t('副専攻') + '：' + (x.minor ? t(fldName(x.minor)) + (x.minor2 ? '・' + t(fldName(x.minor2)) : '') : t('なし'))]).join(' · ')]));
     (r.xlog || []).forEach(x => ev.push([x.d, t(x.k === 'fix' ? '訂正' : '読み込みの取り下げ'), x.what]));   // うっかりの間違いを自分で直した記録（処分ではない）
     (r.xask || []).forEach(x => ev.push([x.d, t('学校からの確認のお願い'), t('成績の読み込み') + ' · ' + t('{0} までに直す', dLong(shiftDay(x.d, XFIX_DAYS))) + (x.done ? ' · ✓ ' + t('直しました') : '')]));
@@ -3271,7 +3271,7 @@
   /* 成績の読み込み（2026-12-06 ひびき「成績読み込みは必要だろうか」「いま大学生でとわなだいがくもやっている。１ねｎとか２ねんとか成績あるなら、その受講した科目は再受講しないかぎりやる必要はない」「成績タブでメニューを作る。そこで成績読み込みと印刷」
      「成績の読み込みは不正または事実と異なることをしないことを同意する署名をして、添付をアップできるように」「読み込んだら、その科目の成績と単位を認定する」）：
      ①はじめに正直さの約束を書き写して名前で署名（r.xsign）→ ②ほかの大学の科目を、同じ中身のとわなの科目に結びつけ、証明書などのファイルを添えて読み込む → その場で認定。
-     r.xcr[科目] = { d, school, name, grade, cr, file:{n,s,t} }。とわなに同じ科目がない時も認定（ひびき「もし、その科目がなくなっても認定」）：r.xext[id] に入れ、自由選択の単位に数える。
+     r.xcr[科目] = { d, school, name, grade, cr, file:{n,s,t} }。とわなに同じ科目がない時も認定（ひびき「もし、その科目がなくなっても認定」）：r.xext[id] に入れ、総単位にだけ数える。
      多くの学生が同じ科目を持ちこむなら「とわなで開くべき科目」の合図（ひびき）。いまは記録が端末だけなので、学校側で数えるにはサーバーでの合計が要る（志願の数と同じ仕組みで）。sjState は T（認定）。成績は証明書と成績のページに（ほかの大学の成績）として出すが、GPA には入れない（アメリカの大学の編入単位と同じ）。
      添付ファイルはこの端末の IndexedDB（towana-files）にだけ置き、送らない（privacy/ に書いた）。認定した単位は「とわなで取る単位（学位の1/4）」に数えない（ownCr） */
   const XGR = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'P'];
@@ -3314,10 +3314,10 @@
       <section class="home transcript gr2 trimp">${head}
         <p class="small">✓ ${t('{0} に「{1}」の名前で正直さの約束に署名しました。', esc(dLong(r.xsign.d)), esc(r.xsign.name))}</p>
         ${asks.map(a => { const v = xItem(r, a.id), due = shiftDay(a.d, XFIX_DAYS); return `<div class="xask"><b>${t('学校からの確認のお願い')}</b><p>${t('「{0}」の読み込みに、事実と合わないところがあるかもしれません。', esc(xWhat(p, a.id, v)))}${a.why ? '（' + esc(a.why) + '）' : ''}</p><p>${t('{0} までに「直す」か「取り消す」をしてください。期限までに直せば、処分はありません。', esc(dLong(due)))}</p></div>`; }).join('')}
-        ${Object.keys(xs).length + Object.keys(xe).length ? `<h2 class="group">${t('認定した科目')}</h2><ul class="gcore ximp">${Object.entries(xs).concat(Object.entries(xe)).map(([id, v]) => { const x = infoOf(p, id); return `<li class="got"><div><b>${x ? `<span class="code">${esc(x.code)}</span> ${esc(nm(x.sj))}` : `${esc(v.name)} <span class="small">（${t('自由選択')}）</span>`} · T</b><span class="small">${esc(v.school)} · ${esc(v.name)} · ${esc(v.grade)} · ${t('{0} 単位', v.cr)} · ${esc(dLong(v.d))}</span>${v.file ? `<span class="small">📎 <button class="link" data-xf="${esc(id)}">${esc(v.file.n)}</button>（${t('この端末だけ')}）</span>` : ''}</div><span class="xbtns"><button class="link" data-xed="${esc(id)}">${t('直す')}</button><button class="link" data-xdel="${esc(id)}">${t('取り消す')}</button></span></li>`; }).join('')}</ul>` : ''}
+        ${Object.keys(xs).length + Object.keys(xe).length ? `<h2 class="group">${t('認定した科目')}</h2><ul class="gcore ximp">${Object.entries(xs).concat(Object.entries(xe)).map(([id, v]) => { const x = infoOf(p, id); return `<li class="got"><div><b>${x ? `<span class="code">${esc(x.code)}</span> ${esc(nm(x.sj))}` : `${esc(v.name)} <span class="small">（${t('総単位に数える')}）</span>`} · T</b><span class="small">${esc(v.school)} · ${esc(v.name)} · ${esc(v.grade)} · ${t('{0} 単位', v.cr)} · ${esc(dLong(v.d))}</span>${v.file ? `<span class="small">📎 <button class="link" data-xf="${esc(id)}">${esc(v.file.n)}</button>（${t('この端末だけ')}）</span>` : ''}</div><span class="xbtns"><button class="link" data-xed="${esc(id)}">${t('直す')}</button><button class="link" data-xdel="${esc(id)}">${t('取り消す')}</button></span></li>`; }).join('')}</ul>` : ''}
         <h2 class="group" id="xFormH">${ev ? t('読み込みを直す') : t('科目を読み込む')}</h2>
         <div class="ximpf">
-          ${ev ? `<p class="small">${t('「{0}」を直します。ちがうファイルを添えていたら、正しいファイルを選んでください（選ばなければ今のファイルのまま）。直したことは学籍の履歴に「訂正」として残ります。', esc(xWhat(p, edit, ev)))}</p>` : `<label class="fld"><span>${t('とわなの科目（同じ中身のもの）')}</span><select id="xSj">${cand.map(x => `<option value="${esc(x.sj.id)}">${esc(x.code)} ${esc(nm(x.sj))}</option>`).join('')}<option value="">${t('とわなに同じ科目がない（自由選択の単位に）')}</option></select></label>`}
+          ${ev ? `<p class="small">${t('「{0}」を直します。ちがうファイルを添えていたら、正しいファイルを選んでください（選ばなければ今のファイルのまま）。直したことは学籍の履歴に「訂正」として残ります。', esc(xWhat(p, edit, ev)))}</p>` : `<label class="fld"><span>${t('とわなの科目（同じ中身のもの）')}</span><select id="xSj">${cand.map(x => `<option value="${esc(x.sj.id)}">${esc(x.code)} ${esc(nm(x.sj))}</option>`).join('')}<option value="">${t('とわなに同じ科目がない（総単位にだけ数える）')}</option></select></label>`}
           <label class="fld"><span>${t('大学の名前')}</span><input id="xSc" maxlength="60" autocomplete="organization" value="${ev ? esc(ev.school) : ''}"></label>
           <label class="fld"><span>${t('その大学での科目の名前')}</span><input id="xNm" maxlength="80" value="${ev ? esc(ev.name) : ''}"></label>
           <div class="xrow"><label class="fld"><span>${t('成績')}</span><select id="xGr">${XGR.map(g => `<option${ev && ev.grade === g ? ' selected' : ''}>${g}</option>`).join('')}</select></label>
@@ -3371,7 +3371,7 @@
     }).join('');
     const inTerm = new Set(Object.values(r.terms).flat()), tx = sjInfo(p).filter(x => !inTerm.has(x.sj.id) && (cbeOk(p, x.sj.id) || (r.xcr || {})[x.sj.id]));
     const xe = Object.values(r.xext || {});
-    const trs = tx.length || xe.length ? `<h2>認定 Credit by transfer / exam</h2><table><tr><th>番号 Code</th><th>科目 Course</th><th>単位 Cr</th><th>成績 Grade</th></tr>${tx.map(x => { const v = (r.xcr || {})[x.sj.id]; return `<tr><td>${esc(x.code)}</td><td>${esc(x.sj.title)}${v ? `<br><small>${esc(v.school)} · ${esc(v.name)}（${esc(v.grade)}）</small>` : '<br><small>とわな大学（試験で認定）/ Towana University, credit by exam</small>'}</td><td>${x.sj.credits}</td><td>T${v ? ` (${esc(v.grade)})` : ''}</td></tr>`; }).join('')}${xe.map(v => `<tr><td>—</td><td>${esc(v.name)}<br><small>${esc(v.school)} · 自由選択 / Elective</small></td><td>${v.cr}</td><td>T (${esc(v.grade)})</td></tr>`).join('')}</table><p class="pds">T＝認定。かっこの中はほかの大学の成績で、GPA には入りません / T = transfer; the grade in brackets is from the other university and is not in the GPA</p>` : '';
+    const trs = tx.length || xe.length ? `<h2>認定 Credit by transfer / exam</h2><table><tr><th>番号 Code</th><th>科目 Course</th><th>単位 Cr</th><th>成績 Grade</th></tr>${tx.map(x => { const v = (r.xcr || {})[x.sj.id]; return `<tr><td>${esc(x.code)}</td><td>${esc(x.sj.title)}${v ? `<br><small>${esc(v.school)} · ${esc(v.name)}（${esc(v.grade)}）</small>` : '<br><small>とわな大学（試験で認定）/ Towana University, credit by exam</small>'}</td><td>${x.sj.credits}</td><td>T${v ? ` (${esc(v.grade)})` : ''}</td></tr>`; }).join('')}${xe.map(v => `<tr><td>—</td><td>${esc(v.name)}<br><small>${esc(v.school)} · 総単位に数える / Counts toward total credits</small></td><td>${v.cr}</td><td>T (${esc(v.grade)})</td></tr>`).join('')}</table><p class="pds">T＝認定。かっこの中はほかの大学の成績で、GPA には入りません / T = transfer; the grade in brackets is from the other university and is not in the GPA</p>` : '';
     printDoc('成績証明書 <span>Official Transcript</span>', certWho(p, r) + ((terms + trs) || '<p>まだ確定した成績はありません。/ No final grades yet.</p>')
       + `<p class="pdt">合計単位 Total credits <b>${e.total}</b>${e.G ? `（編入の認定 ${e.G}${prevSchool(p) ? '・' + esc(prevSchool(p)) : ''} をふくむ / incl. ${e.G} transfer${prevSchool(p) ? ' from ' + esc(prevSchool(p)) : ''}）` : ''}${e.X ? `（ほかの大学の成績の認定 ${e.X} をふくむ / incl. ${e.X} from other universities）` : ''} · 通算 GPA Cumulative GPA <b>${e.gpa != null ? e.gpa.toFixed(2) : '—'}</b></p>
         <p class="small">T＝認定 / transfer credit · 成績は期末試験のあとに確定 / Grades are final only after the final exam.</p>`);
@@ -3393,7 +3393,7 @@
     const one = d => {
       const got = r.deg && r.deg[d.id], left = Math.max(0, d.total - e.total, resNeed(d) - ownCr(e));
       /* 卒業タブは総単位と3つの区分だけ（ひびき「卒業で総単位と区分単位だけあればいい」「卒業には専攻と教養、あれば副専攻のみをだいじにみればいい」）：
-         専攻＝専攻必須＋専攻選択、教養、副専攻（学籍でえらんだ時か、学位に副専攻がある時だけ）。自由選択は総単位の中。卒業の判定（degreeMet）は変えない */
+         専攻＝専攻必須＋専攻選択、教養、副専攻（学籍でえらんだ時か、学位に副専攻がある時だけ）。どの区分にも入らない単位は総単位にだけ数える（2026-12-06 ひびき「自由選択は消して」）。卒業の判定（degreeMet）は変えない */
       const pl = p.id === UNI && d.total >= 120 ? planOf(p) : {}, pm = pl.major && (majorsOf(p).find(o => o.f === pl.major) || { f: pl.major, cr: 0, met: false }), pm2 = pl.major2 && (majorsOf(p).find(o => o.f === pl.major2) || { f: pl.major2, cr: 0, met: false }), pns = pl.major ? minorsOf(p) : (pl.minor ? minorsOf(p) : []);
       const rows = [[p.id === UNI ? t('専攻科目') + `<span class="small">${t('学位課程の必修・選択')}</span>` : t('専攻'), e.req + e.maj, d.req + d.maj]].concat(pm ? [[t('主専攻') + `<span class="small">${esc(t(fldName(pm.f)))} · ${t('とわな大学で {0} / {1} 以上', pm.own || 0, ownNeed(majReqOf(pm.f)[0]))}</span>`, pm.cr, majReqOf(pm.f)[0], pm.met]] : [], pm2 ? [[t('第二専攻') + `<span class="small">${esc(t(fldName(pm2.f)))} · ${t('とわな大学で {0} / {1} 以上', pm2.own || 0, ownNeed(majReqOf(pm2.f)[0]))}</span>`, pm2.cr, majReqOf(pm2.f)[0], pm2.met]] : [], [[t('教養'), e.gen, d.gen]])
         .concat(pns.length ? pns.map((pn, i) => [t(pns.length > 1 ? '副専攻{0}' : '副専攻', i + 1) + `<span class="small">${esc(t(fldName(pn.f)))} · ${t('とわな大学で {0} / {1} 以上', pn.own || 0, ownNeed(MINOR_CR))}</span>`, pn.cr, MINOR_CR, pn.met]) : d.min ? [[t('副専攻'), e.min, d.min]] : []);
@@ -3455,7 +3455,6 @@
           ${row(t('教養'), d.gen, 0)}
           ${uni ? row(t('主専攻'), mc, ownNeed(mc), t('1つの学科で。うち300番台以上 {0}', mu)) + (majN > 1 ? row(t('第二専攻'), mc2, ownNeed(mc2), t('主専攻とは別の学科で。うち300番台以上 {0}', mu2)) : '') : row(t('専攻'), majC, 0)}
           ${uni ? Array.from({ length: minC / MINOR_CR }, (_, i) => row(t(minC > MINOR_CR ? '副専攻{0}' : '副専攻', i + 1), MINOR_CR, ownNeed(MINOR_CR), t('主専攻とは別の学科で。うち300番台以上 {0}', MINOR_UP))).join('') : minC ? row(t('副専攻'), minC, 0) : ''}
-          ${row(t('自由選択'), free, 0)}
         </table>
         <p class="small">${t('卒業要件は、新入生も編入生も同じです。編入やほかの大学の成績の読み込みで認定された単位は、この中を埋めます（先に教養、残りは内容が合えば専攻・副専攻）。編入で認定するのは最大60単位（3年編入）で、読み込みと合わせても最低30単位はとわな大学で修得します。「とわな大学で最低」は、とわな大学で修得しなければならない単位です（学位の1/4、専攻・副専攻はそれぞれ半分）。')}</p>
         ${uni ? `<h2 class="group">${t('専攻の形と必要な単位')}<span class="small"> · ${t('主専攻：{0}', t(FACS.find(f => f[0] === S0.fa)[1]))}${S0.pt === 'dbl' ? ' · ' + t('第二専攻：{0}', t(FACS.find(f => f[0] === S0.fb)[1])) : ''}</span></h2><div class="tscroll"><table class="tr grades simtab pattab">${(() => {
@@ -3463,8 +3462,8 @@
           const line = (l, f, cls) => `<tr${cls ? ` class="${cls}"` : ''}><th>${l}</th>${P.map(x => `<td class="${x.k === S0.pt ? 'on' : ''}">${f(x)}</td>`).join('')}</tr>`;
           return `<tr class="gch"><th></th>${P.map(x => `<td class="${x.k === S0.pt ? 'on' : ''}">${esc(t(x.l)).replace(/^(主専攻|二重)/, '$1<br>')}</td>`).join('')}</tr>`
             + line(t('教養'), () => d.gen) + line(t('主専攻'), x => x.mc) + line(t('第二専攻'), x => x.majN > 1 ? x.mc2 : '—') + line(t('副専攻1'), x => x.minC ? MINOR_CR : '—') + line(t('副専攻2'), x => x.minC > MINOR_CR ? MINOR_CR : '—')
-            + line(t('自由選択'), x => x.free) + line(t('総単位'), x => `<b>${x.total}</b>${x.total > d.total ? `<span class="small">+${x.total - d.total}</span>` : ''}`, 'own'); })()}</table></div>
-        <p class="small">${t('主専攻と第二専攻は、それぞれが専攻の要件をすべて満たす必要があります（アメリカの大学と同じ）。両方の学科に入る科目は主専攻に数え、第二専攻・副専攻には重ねて数えません。副専攻1・副専攻2も、それぞれが {0} 単位を満たす必要があります。+ は、専攻・副専攻が自由選択の枠に収まらず、原則の {1} 単位より多く必要になる単位です。', MINOR_CR, d.total)}</p>
+            + line(t('総単位'), x => `<b>${x.total}</b>${x.total > d.total ? `<span class="small">+${x.total - d.total}</span>` : ''}`, 'own'); })()}</table></div>
+        <p class="small">${t('主専攻と第二専攻は、それぞれが専攻の要件をすべて満たす必要があります（アメリカの大学と同じ）。両方の学科に入る科目は主専攻に数え、第二専攻・副専攻には重ねて数えません。副専攻1・副専攻2も、それぞれが {0} 単位を満たす必要があります。+ は、教養・専攻・副専攻を合わせると原則の {1} 単位をこえるため、多く必要になる単位です。教養・専攻・副専攻に入らない科目の単位も、総単位に数えます。', MINOR_CR, d.total)}</p>
         <h2 class="group">${t('学部ごとの専攻の単位')}</h2><table class="tr grades simtab"><tr class="gch"><th>${t('学部')}</th><td>${t('専攻')}</td><td>${t('うち300番台以上')}</td></tr>${FACS.map(([k, l]) => `<tr class="${k === S0.fa ? 'on' : ''}"><th>${t(l)}<span class="small">${KEI.find(x => x[0] === k)[2].filter(f => FLD[f]).map(f => t(fldName(f))).join('・')}</span></th><td><b>${FAC_REQ[k][0]}</b><span class="small">${t('{0}科目', FAC_REQ[k][0] / 3)}</span></td><td>${FAC_REQ[k][1]}</td></tr>`).join('')}</table>
         <p class="small">${t(FAC_WHY)} ${t('副専攻は、どの学部でも {0} 単位（うち300番台以上 {1}）です。', MINOR_CR, MINOR_UP)}</p>` : ''}
         <p class="small">${t('数字は単位数です（3単位＝1科目）。')}</p>
@@ -4295,7 +4294,7 @@
      例外：入学は1ページ（新入生と編入生をまとめる、2026-12-06 ひびき）、お知らせは一覧。下位ページを足す時はフォルダ（index.html）も作る */
   const PSUB = {
     about: ABOUT_SUB,
-    academics: [['hum', '人文学部', ''], ['soc', '社会科学部', ''], ['nat', '理学部', ''], ['eng', '工学部', ''], ['gen', '教養学部', ''], ['degrees', '学位', '準学士と学士・単位と年数']],
+    academics: [['hum', '人文学部', ''], ['soc', '社会科学部', ''], ['nat', '理学部', ''], ['eng', '工学部', ''], ['gen', '教養学部', ''], ['degrees', '学位', '学士・単位と年数']],
     students: [['portal', '学生のページ', 'マイ学習・成績・学籍・卒業・マイページ'], ['registration', '履修', '科目の登録・単位の上限・取り消し'], ['grades', '成績・GPA・再試験', '成績のつけ方・GPA・期末の再試験・取り直し'], ['credit', '単位認定', '編入・ほかの大学の成績・試験で単位'], ['status', '学籍', '休学・退学・除籍・再入学'], ['requirements', '卒業要件', '必要な単位・専攻の形・編入の単位', 'status'], ['calendar', '学年暦', '年4回の学期と、その期間'], ['certificates', '証明書', '成績証明書・卒業証明書の印刷'], ['rules', '学則・誠実さ', '学業上の誠実さ・改ざんの決まり・利用規約'], ['tools', '学びの道具', '今日の復習・物語・適性ラボ'], ['study', '学び方のサポート', '時間の使い方・試験の準備・書くこと'], ['access', '使いやすさ', '文字の大きさ・暗い画面・音と読み上げ'], ['account', 'ログインと記録', 'ログイン・パスワード・端末を変えるとき'], ['faq', 'よくある質問', '費用・学位・時間など'], ['help', '相談', '困ったとき・休けい・学び方の工夫']]
   };
   const [TW0, TW1] = String(window.TW_PAGE || '').split('/');
@@ -4720,7 +4719,7 @@
         ${ktreeHtml(d, L, ja)}
         ${fitHtml(id, ja)}
         <h2 class="group">${L('学位', 'Degrees')}</h2>
-        <ul class="syl-l">${(d.degrees || []).map(g => `<li><b>${esc(ja ? g.title : g.titleT)}</b> · ${L(`${g.total} 単位（ふつうは ${g.after / 2} 年）`, `${g.total} credits (usually ${g.after / 2} years)`)}</li>`).join('')}</ul>
+        <ul class="syl-l">${(d.degrees || []).filter(g => g.id !== 'aa').map(g => `<li><b>${esc(ja ? g.title : g.titleT)}</b> · ${L(`${g.total} 単位（ふつうは ${g.after / 2} 年）`, `${g.total} credits (usually ${g.after / 2} years)`)}</li>`).join('')}</ul>
         ${mineD ? '' : `<button class="go big" id="dGo">${L('この学科で学ぶ', 'Study in this department')}</button>`}
         ${S.reg && S.reg[id] && S.reg[id].term ? '' : `<button class="go ghost" id="dApply">🎓 ${L('この学科に出願する', 'Apply to this department')}</button>`}
         ${others.length ? `<h2 class="group">${L('ほかの学科', 'Other departments')}</h2><p class="small dlinks">${others.map(o => `<a href="${urlOf('dept/' + o)}">${DICON(o)} ${esc(ja ? (PACKS[o].dept || PACKS[o].name) : (PACKS[o].deptT || PACKS[o].dept))}</a>`).join(' · ')}</p>` : ''}
@@ -4907,7 +4906,7 @@
         <p class="small">うすい学科は準備中です。${kk === 'hum' ? '言語の学科は「学びたい」を押すと、次に開く学科を決める参考にします。' : ''}</p>
         ${kk === 'hum' && (PACKS.zh || PACKS.nen) ? `<p class="small tries">${PACKS.zh ? `<button class="link" data-l="zh">標準中国語をためす（作りかけ）</button>` : ''}${PACKS.nen ? ` · <button class="link" data-l="nen">新英語（非公式の実験）</button>` : ''}</p>` : ''}`; };
       const AC = {
-        degrees: `<table class="tr udeg"><tr><th>学位</th><th>単位</th><th>ふつうの年数</th></tr>${(PACKS[UNI].degrees || PACKS.en.degrees || []).map(g => `<tr><td><b>${esc(g.title)}</b></td><td>${g.total} 単位</td><td>${g.after / 2} 年</td></tr>`).join('')}</table>
+        degrees: `<table class="tr udeg"><tr><th>学位</th><th>単位</th><th>ふつうの年数</th></tr>${(PACKS[UNI].degrees || PACKS.en.degrees || []).filter(g => g.id !== 'aa').map(g => `<tr><td><b>${esc(g.title)}</b></td><td>${g.total} 単位</td><td>${g.after / 2} 年</td></tr>`).join('')}</table>
         <p class="small">単位は、かけた時間ではなく、学習目標を身につけたかで決まります。1学期は18単位まで。</p>`
       };
       h = sub ? (AC[sub] || fac(sub)) : idx('academics', `<p>とわな大学には5つの学部があり、学部の中に学科があります。入学したら、だれでも<b>自由専攻</b>で、どの学部の科目もとれます。</p>`) + `<p><a class="go ghost" href="catalog/">科目カタログ（すべての科目） →</a></p>`;
@@ -4925,10 +4924,10 @@
         <div class="ucols3 two"><div><b>英語学科</b><p>ゼロからでも始められます。1年の A1 から。</p></div><div><b>自由専攻</b><p>入学すると、だれでも自由専攻から。どの学部の科目も自由にとれます。</p></div></div>
         <h2 class="group" id="xfer">編入生</h2>
         <ol class="usteps"><li><b>出願書</b><span>新入生と同じ出願書で「2年編入」か「3年編入」を選びます</span></li><li><b>編入試験</b><span>英語学科は英語の力を約5分で（B1 で2年・B2 で3年）。自由専攻は、それより前の学年の科目から20問で、80点で合格</span></li><li><b>認定と合格通知</b><span>2年編入は30単位、3年編入は60単位を入学のときに認定。届かなければ1年から入学します</span></li></ol>
-        <div class="ucols3 two"><div><b>とわなの準学士から</b><p>60単位で準学士をとったあと、B2 チェックに合格すると3年へ進めます。</p></div><div><b>足りない基礎は</b><p>1〜2年の内容で抜けているところは、橋わたしの科目（ブリッジ）で補えます。編入で認定するのは最大60単位（3年編入）。ほかの大学で4年だった人も3年編入です。<a href="${urlOf('students/requirements')}">卒業要件 →</a></p></div></div>
+        <div class="ucols3 two"><div><b>卒業要件は同じ</b><p>編入生も新入生も、卒業に必要なのは学士の基準（120単位）だけです。認定した単位は、その中を埋めます。</p></div><div><b>足りない基礎は</b><p>1〜2年の内容で抜けているところは、橋わたしの科目（ブリッジ）で補えます。編入で認定するのは最大60単位（3年編入）。ほかの大学で4年だった人も3年編入です。<a href="${urlOf('students/requirements')}">卒業要件 →</a></p></div></div>
         <h2 class="group" id="boshu">学生募集（2027年度）</h2>
         <table class="tr ureq"><tbody>
-          <tr><th>募集する課程</th><td>${(PACKS[UNI].degrees || []).concat(PACKS.en ? (PACKS.en.degrees || []) : []).filter((g, i, a) => a.findIndex(x => x.title === g.title) === i).map(g => esc(g.title) + '（' + g.total + '単位）').join('、') || '準学士（60単位）・学士（120単位）'}</td></tr>
+          <tr><th>募集する課程</th><td>${(PACKS[UNI].degrees || []).concat(PACKS.en ? (PACKS.en.degrees || []) : []).filter((g, i, a) => g.id !== 'aa' && a.findIndex(x => x.title === g.title) === i).map(g => esc(g.title) + '（' + g.total + '単位）').join('、') || '学士（120単位）'}</td></tr>
           <tr><th>学科</th><td>英語学科・自由専攻（教養学部ほか、すべての学部の科目をとれます）</td></tr>
           <tr><th>定員（目安）</th><td><table class="tr ureq uquota"><tr><th>学科</th><th>新入生</th><th>編入生</th></tr>${Object.entries(INTAKE).filter(([d]) => PACKS[d]).map(([d, q]) => `<tr><td>${esc(PACKS[d].dept)}</td><td>${q.new.toLocaleString()} 人</td><td>${q.xfer.toLocaleString()} 人</td></tr>`).join('')}</table>
             学科ごとに定員の目安があります。定員をこえても、同じ条件で入学できます（学び・単位・学位・扱いは同じです）。定員は、学科ごとにどれだけ志願があるかを見て、先生と教材づくりの手間を学科に配分するためのものです。<br><b>カットスコア</b>：試験の点を高い順に並べて、定員の人数めの点です。合格通知に、自分の点とカットスコアが出ます。プレオープン中は、カットスコア＝合格ライン（編入試験 80点）です。</td></tr>
@@ -4967,7 +4966,7 @@
         <h2 class="group">GPA</h2><ul class="strl"><li>GPA は、成績の点を単位数で重みをつけて平均したものです。認定（T）の単位は GPA に入りません。</li><li>成績は期末試験のあとに出ます。成績タブで、年度と学期を選んで見られます。</li></ul>
         <h2 class="group">再試験と取り直し</h2><ul class="strl"><li>期末試験は ${FIN_TRIES} 回まで受けられます。</li><li>F の科目は、${RETAKES} 回まで取り直せます。F が少しあっても、ほかの科目で単位がそろえば卒業できます（コア科目は合格が必要）。</li><li>小テストは何度でも練習できますが、2回目以降の正解は点になりません。</li></ul>`,
         credit: `<h2 class="group">編入の認定</h2><ul class="strl"><li>2年編入は30単位、3年編入は60単位を、入学のときに認定します。4年編入はありません。</li></ul>
-        <h2 class="group">ほかの大学の成績の読み込み</h2><ul class="strl"><li>成績タブのメニュー「成績を読み込む」から、正直さの約束に署名して、科目・成績・単位と証明書のファイルを入れます。その場で認定（T）します。</li><li>とわなに同じ科目がないときは、自由選択の単位になります。ファイルはこの端末にだけ置き、送りません。</li><li>まちがえたら、いつでも「直す」か「取り消す」でなおせます。</li></ul>
+        <h2 class="group">ほかの大学の成績の読み込み</h2><ul class="strl"><li>成績タブのメニュー「成績を読み込む」から、正直さの約束に署名して、科目・成績・単位と証明書のファイルを入れます。その場で認定（T）します。</li><li>とわなに同じ科目がないときも認定し、総単位に数えます（教養・専攻には入りません）。ファイルはこの端末にだけ置き、送りません。</li><li>まちがえたら、いつでも「直す」か「取り消す」でなおせます。</li></ul>
         <h2 class="group">試験で単位</h2><ul class="strl"><li>授業を受けずに期末と同じ試験を受け、80 点で単位（T）にできます。1科目1回、ぜんぶで ${CBE_MAX} 単位までです。</li></ul>
         <h2 class="group">認定の上限</h2><ul class="strl"><li>学位の単位のうち最低30単位と、それぞれの専攻・副専攻の半分以上は、とわな大学で修得します。くわしくは<a href="${urlOf('students/requirements')}">卒業要件</a>へ。</li></ul>`,
         status: statusSections(),

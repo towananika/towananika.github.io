@@ -122,7 +122,7 @@
     la: { icon: '📚', ja: {
       learn: 'アメリカのリベラルアーツ大学の形で、心・社会・自然・歴史・ことばを広く学びます。考える力（批判的思考）と書く力を土台に、ひとつの問いを、いくつもの分野の目で見る習慣を育てます。',
       reach: 'どの分野も 入門 → 基礎 → 中級 まで。応用や専門の研究は扱いません（もっと深く進みたい人は、ここで作った土台を持って次の学校へ）。',
-      years: ['広く始める：人間学入門・批判的思考・学術的文章作法、心理学・経済学・科学・歴史・言語学の入門。', '土台を固める：統計・倫理・社会・文化・芸術の基礎。2年で準学士（60単位）。', '中級へ：研究方法論とゼミ。自分の問いを立て、調べて、説明する。', 'つなげる：分野をつなぐ学際研究と、卒業研究。'] },
+      years: ['広く始める：人間学入門・批判的思考・学術的文章作法、心理学・経済学・科学・歴史・言語学の入門。', '土台を固める：統計・倫理・社会・文化・芸術の基礎。', '中級へ：研究方法論とゼミ。自分の問いを立て、調べて、説明する。', 'つなげる：分野をつなぐ学際研究と、卒業研究。'] },
       en: {
       learn: 'In the style of an American liberal arts college, you study the mind, society, nature, history and language. Critical thinking and writing are the base, and you build the habit of looking at one question through many fields.',
       reach: 'Every field goes Intro → Basic → Intermediate. Advanced and specialist study is not offered here: take the base you build here to your next school.',

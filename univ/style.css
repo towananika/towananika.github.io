@@ -2473,6 +2473,7 @@ body.uweb .uwnum + .uwsec.alt { padding-top: 64px; }
 .uwside a.open { border-bottom: 0; }
 .uwtoc { display: none; }
 @media (max-width: 860px) {
+  .uwside .uwsub { display: none; } .uwside a.kid { padding-left: 0 !important; } body .uwside a.kid::before { content: none; }
   .uwtoc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
   .uwtoc a { font-size: 14px; padding: 6px 12px; border-radius: 99px; background: #E8EDF5; color: #215187 !important; text-decoration: none; font-weight: 600; }
 }
