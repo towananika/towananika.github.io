@@ -3229,7 +3229,9 @@
     const r = regOf(p), ids = (r.terms || {})[r.term] || [];
     const rows = ids.map(id => infoOf(p, id)).filter(Boolean).map(x => ({ code: x.code, name: nm(x.sj), cr: x.sj.credits || 0 }));
     const cr = rows.reduce((a, x) => a + x.cr, 0), total = cr * FEE_CR, paid = (r.fees || {})[r.term];
-    return { rows, cr, total, aid: total, pay: 0, paid, due: !!ids.length && !(paid && paid.cr === cr) };
+    // 出願料・入学金は入学した最初の学期だけ（ひびき「これは新入生だから…次の学期のためには登録金だけ」）
+    const ks = Object.keys(r.terms || {}).map(Number).filter(k => !isNaN(k)), first = !ks.length || r.term <= Math.min(...ks);
+    return { rows, cr, total, aid: total, pay: 0, paid, first, due: !!ids.length && !(paid && paid.cr === cr) };
   };
   const usd = n => '$' + n.toLocaleString('en-US');
   function feePage() {
@@ -3238,12 +3240,12 @@
     app.innerHTML = `
       <section class="home transcript gr2 status fee">
         <div class="where"><button class="back" id="feeBack">← <span class="ql">${t('学籍')}</span></button><b class="tt">${t('登録金')}</b></div>
-        <h2 class="group">${t('入学のとき（1回だけ）')}</h2>
+        ${f.first ? `<h2 class="group">${t('入学のとき（1回だけ）')}</h2>
         <div class="tscroll"><table class="tr feet"><tbody>
           ${FEE_ONCE.map(([k, v, d]) => `<tr><td>${t(k)}<span class="small fdesc">${t(d)}</span></td><td></td><td>${usd(v)}</td></tr>`).join('')}
           <tr class="faid"><th>${t('出願料の払い戻し（入学したので）')}</th><td></td><td>−${usd(FEE_ONCE[0][1])}</td></tr>
           <tr class="faid"><th>${t('とわな支援金（入学金の全額）')}</th><td></td><td>−${usd(FEE_ONCE[1][1])}</td></tr>
-          <tr class="fpay"><th>${t('お支払い')}</th><td></td><td><b>${usd(0)}</b></td></tr></tbody></table></div>
+          <tr class="fpay"><th>${t('お支払い')}</th><td></td><td><b>${usd(0)}</b></td></tr></tbody></table></div>` : ''}
         <h2 class="group">${t('登録金（学期ごと）')} <span class="small">· ${esc(termName(p))}</span></h2>
         ${f.rows.length ? `<div class="tscroll"><table class="tr feet"><thead><tr><th>${t('科目')}</th><th>${t('単位')}</th><th>${t('登録金')}</th></tr></thead><tbody>
           ${f.rows.map(x => `<tr><td><span class="code">${esc(x.code)}</span> ${esc(x.name)}</td><td>${x.cr}</td><td>${usd(x.cr * FEE_CR)}</td></tr>`).join('')}
