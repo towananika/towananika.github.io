@@ -22,9 +22,6 @@
    言語は日本語・韓国語（見出し右の切りかえ。予約管理と同じ board-lang に保存。2026-12-07 remitech指定）。改行は句のまとまりで（ja は auto-phrase、ko は keep-all）。
    2026-12-07「それらのデザを参考してよいものに」：SNS分析ツール（Sprout Social・Hootsuite・Metricool）の見せ方から、SNSのアイコン・期間（11/7〜12/7）の表示・
    カードの見出しに列名（フォロワー／1か月）・チャートで「何人から何人へ・何%」を取り入れた。1行の要素は増やさない（アイコンは SNS名の一部）。
-   2026-12-07「そうしよ」（読みやすさの5つ）：①数をいちばん大きく、名前と期間は小さく薄く ②増減は色・▲▼・符号つきの数（▲ +96）
-   ③プロジェクト順ではなく、1か月で増えた人数の多い順 ④この1か月の記録がないものは下に薄くまとめる ⑤行の高さとそろえ方を全部同じに。
-   1行は SNSのアイコン＋プロジェクト名（＝アカウントへのリンク）・数・増減・線。
    色：上がった＝緑・下がった＝赤（文字と地の差 6:1 以上になる濃さ）（▲▼つきで、色だけに頼らない）。プロジェクトの色は見出しの点だけ。 */
 *{box-sizing:border-box}[hidden]{display:none!important}
 :root{--up:#236B4A;--up-bg:color-mix(in srgb,var(--up) 13%,transparent);--down:#9E3B2E;--down-bg:color-mix(in srgb,var(--down) 12%,transparent);--flat:var(--muted);--num:"Noto Sans JP",system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -58,20 +55,19 @@ h1{margin:0;font-size:18px;line-height:1.4;font-weight:700;letter-spacing:.04em;
 .note a{color:inherit}
 .note .warn{color:var(--text)}
 
-/* 2つのまとまり：増えた順（上）・この1か月の記録なし（下、薄く） */
-#out{display:grid;gap:8px;align-items:start}
-.proj{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 12px 2px;break-inside:avoid}
-.proj h2{display:grid;grid-template-columns:var(--cols);align-items:end;gap:var(--gap);margin:0;padding:6px 0 2px;font-size:11px;line-height:1.3;font-weight:500;letter-spacing:.02em;color:var(--muted)}
-.proj h2 .pn{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.proj h2 .col{text-align:right;white-space:nowrap}
-.proj.off{background:transparent}
+/* プロジェクトのまとまり（パネル） */
+#out{display:grid;gap:6px}
+.proj{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 12px 1px;break-inside:avoid}
+.proj h2{display:grid;grid-template-columns:minmax(0,1fr) auto 4.4em 56px;align-items:end;gap:12px;margin:0;padding:5px 0 0;font-size:13px;line-height:1.3;font-weight:700;letter-spacing:.04em;color:var(--text)}
+.proj h2 .pn{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.proj h2 i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.proj h2 .col{font-size:10.5px;font-weight:500;letter-spacing:.02em;color:var(--muted);text-align:right;white-space:nowrap}
 
 /* 1チャンネル1行：SNS名｜1か月の線｜数｜増減 */
-main{--cols:minmax(0,1fr) auto 4.6em 52px;--gap:12px}
-.item{display:grid;grid-template-columns:var(--cols);align-items:center;gap:var(--gap);height:30px;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto 4.4em 56px;align-items:center;gap:12px;min-height:28px;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .proj h2 + .item{border-top:0}
 .item:not(:has(.detail)):hover{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--panel2) 70%,transparent) 8%,color-mix(in srgb,var(--panel2) 70%,transparent) 92%,transparent)}
-.sns{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:color-mix(in srgb,var(--text) 78%,var(--muted));text-decoration:none;white-space:nowrap;overflow:hidden;justify-self:start;max-width:100%}
+.sns{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--text);text-decoration:none;white-space:nowrap;overflow:hidden;justify-self:start;max-width:100%}
 .sns svg{width:15px;height:15px;flex:none;fill:currentColor;opacity:.78}
 .sns span{overflow:hidden;text-overflow:ellipsis}
 .sns:hover,.sns:focus-visible{color:var(--link);text-decoration:underline;text-underline-offset:3px}
@@ -79,17 +75,15 @@ main{--cols:minmax(0,1fr) auto 4.6em 52px;--gap:12px}
 .chg{font:600 13px/1 var(--num);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;color:var(--muted)}
 .up .chg{color:var(--up)}.down .chg{color:var(--down)}
 .none .chg{font-weight:400;font-size:12px}
-.off .item{color:var(--muted)}.off .num{color:var(--muted);font-weight:500}.off .sns{color:var(--muted)}
 .spark .ln{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .spark .end{stroke:var(--panel);stroke-width:1.5}
 .up .spark .ln{stroke:var(--up)}.up .spark .end{fill:var(--up)}
 .down .spark .ln{stroke:var(--down)}.down .spark .end{fill:var(--down)}
 .flat .spark .ln{stroke:var(--flat)}.flat .spark .end{fill:var(--flat)}
-.num{font:700 19px/1 var(--num);font-variant-numeric:tabular-nums;text-align:right;letter-spacing:0}
+.num{font:700 17px/1 var(--num);font-variant-numeric:tabular-nums;text-align:right;letter-spacing:0}
 .stale .num{color:var(--muted);font-weight:500}
 
 /* 行を押すと開く大きいチャート */
-.item:has(.detail){height:auto;padding-top:5px}
 .detail{grid-column:1/-1;padding:2px 0 8px;cursor:default}
 .detail .meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin:0 0 2px}
 .detail .meta b{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
@@ -121,22 +115,19 @@ main{--cols:minmax(0,1fr) auto 4.6em 52px;--gap:12px}
   .note{font-size:13px;margin-top:2px}
   h1{font-size:22px}
   .asof{font-size:13px}
-  /* PC：左に増えた順、右に記録なし。記録なしが無いときは増えた順を2列に */
-  #out{grid-template-columns:1fr 1fr;gap:14px}
-  #out > .wide{grid-column:1/-1;columns:2;column-gap:36px}
-  #out > .wide h2{column-span:all}
-  main{--cols:minmax(0,1fr) auto 5.2em 104px;--gap:18px}
-  .proj{padding:4px 16px 6px;border-radius:12px}
-  .proj h2{font-size:12px;padding:8px 0 4px}
-  .item{height:40px}
-  .sns{font-size:14px}
+  #out{display:block;columns:2;column-gap:14px}
+  .proj{margin:0 0 14px;padding:4px 16px 6px;border-radius:12px}
+  .proj h2{font-size:14px;padding:10px 0 4px;grid-template-columns:minmax(0,1fr) auto 5em 110px;gap:18px}
+  .proj h2 .col{font-size:11.5px}
+  .item{grid-template-columns:minmax(0,1fr) auto 5em 110px;min-height:38px;gap:18px}
+  .sns{font-size:15px}
   .sns svg{width:16px;height:16px}
   .chg{font-size:14px}
   .spark{height:24px}
-  .num{font-size:22px}
+  .num{font-size:19px}
   .chart svg{height:150px}
 }
-@media (max-width:359px){main{--cols:minmax(0,1fr) auto 4.4em 40px;--gap:8px}}
+@media (max-width:359px){.item,.proj h2{grid-template-columns:minmax(0,1fr) auto 4em 44px;gap:8px}}
 </style>
 </head>
 <body>
@@ -182,8 +173,8 @@ const fmt = (n) => n.toLocaleString('ja-JP');
 // 文言（日本語・韓国語。2026-12-07 remitech指定）。言語は <html lang>（上の帯 owner-nav.js も同じものを見る）
 const TX = {
   ja: {
-    title: 'フォロワー', langs: '言語', colNum: 'フォロワー', colChg: '1か月', byGrowth: '1か月で増えた順', noData: 'この1か月の記録なし', lastCol: '最後の記録', range: (a, b) => `${a} 〜 <b>${b}</b>`,
-    tapRow: '行を押すとチャート', tapName: '名前を押すとアカウントへ',
+    title: 'フォロワー', langs: '言語', colNum: 'フォロワー', colChg: '1か月', range: (a, b) => `${a} 〜 <b>${b}</b>`,
+    tapRow: '行を押すとチャート', tapName: 'SNS名でアカウントへ',
     stale: (d) => `最後の記録は ${d}`, recount: '数えなおす（旧バージョン）',
     people: (n) => `${n}人`, month: (s, pc, a, b) => `${a} → ${b} 人（<b>${s}</b>${pc}）`, noMonth: 'この1か月の記録なし', noChart: 'この1か月の記録はありません',
     countedOn: (d) => `${d} に数えた数`, at: (d) => `${d} 時点`, lastDay: (d) => `最後に数えた日 ${d}`, since: (d) => `（${d}から）`,
@@ -194,8 +185,8 @@ const TX = {
     old: '旧バージョン（リミテクハブ）',
   },
   ko: {
-    title: '팔로워', langs: '언어', colNum: '팔로워', colChg: '1개월', byGrowth: '1개월 증가순', noData: '최근 1개월 기록 없음', lastCol: '마지막 기록', range: (a, b) => `${a} ~ <b>${b}</b>`,
-    tapRow: '줄을 누르면 차트', tapName: '이름을 누르면 계정으로',
+    title: '팔로워', langs: '언어', colNum: '팔로워', colChg: '1개월', range: (a, b) => `${a} ~ <b>${b}</b>`,
+    tapRow: '줄을 누르면 차트', tapName: 'SNS 이름을 누르면 계정으로',
     stale: (d) => `마지막 기록 ${d}`, recount: '다시 세기(이전 버전)',
     people: (n) => `${n}명`, month: (s, pc, a, b) => `${a} → ${b}명 (<b>${s}</b>${pc})`, noMonth: '최근 1개월 기록 없음', noChart: '최근 1개월 기록이 없습니다',
     countedOn: (d) => `${d}에 센 수`, at: (d) => `${d} 기준`, lastDay: (d) => `마지막으로 센 날 ${d}`, since: (d) => ` (${d}부터)`,
@@ -268,35 +259,30 @@ function chartSVG(v, end, label) {
 
 function render() {
   const { rows, chans, end, latest } = data, t = T();
-  // チャンネルを全部集めて、増えた人数の多い順に（同じなら数の多い順）。この1か月の記録がないものは別のまとまりへ
-  const list = [];
-  chans.forEach((c) => SNS.forEach(([pf, pname]) => {
-    const all = series(rows, c.id, pf);
-    if (all.length) list.push({ c, pf, pname, v: view(all, end) });
-  }));
-  const on = list.filter((x) => x.v.d !== null).sort((a, b) => b.v.d - a.v.d || b.v.cur.v - a.v.cur.v);
-  const off = list.filter((x) => x.v.d === null).sort((a, b) => b.v.cur.v - a.v.cur.v);
-  const row = ({ c, pf, pname, v }) => {
-    const k = c.id + '|' + pf, stale = end - v.cur.t > 7 * DAY;
-    const url = c.urls && c.urls[pf];
-    const label = `<svg aria-hidden="true"><use href="#ic-${pf}"/></svg><span>${esc(c.name)}</span>`;
-    const name = url ? `<a class="sns" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(t.openAcc(c.name, pname))}">${label}</a>` : `<span class="sns" title="${esc(c.name + ' ' + pname)}">${label}</span>`;
-    const title = stale ? t.countedOn(md(v.cur.t)) : t.at(md(v.cur.t));
-    const chgWord = v.d === null ? t.dir.none : t.people(sign(v.d)) + ' ' + t.dir[v.dir];
-    const chg = v.d === null ? md(v.cur.t) : (v.dir === 'up' ? '▲ ' : v.dir === 'down' ? '▼ ' : '') + sign(v.d);
-    return `<div class="item ${v.dir}${stale ? ' stale' : ''}" data-k="${esc(k)}" tabindex="0" role="button" aria-expanded="${open.has(k)}" aria-label="${esc(t.aria(c.name, pname, fmt(v.cur.v), chgWord))}">
+  let html = '';
+  chans.forEach((c) => {
+    let items = '';
+    SNS.forEach(([pf, pname]) => {
+      const all = series(rows, c.id, pf);
+      if (!all.length) return;
+      const v = view(all, end), k = c.id + '|' + pf, stale = end - v.cur.t > 7 * DAY;
+      const url = c.urls && c.urls[pf];
+      const label = `<svg aria-hidden="true"><use href="#ic-${pf}"/></svg><span>${pname}</span>`;
+      const name = url ? `<a class="sns" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(t.openAcc(c.name, pname))}">${label}</a>` : `<span class="sns">${label}</span>`;
+      const title = stale ? t.countedOn(md(v.cur.t)) : t.at(md(v.cur.t));
+      const chgWord = v.d === null ? t.dir.none : t.people(sign(v.d)) + ' ' + t.dir[v.dir];
+      items += `<div class="item ${v.dir}${stale ? ' stale' : ''}" data-k="${esc(k)}" tabindex="0" role="button" aria-expanded="${open.has(k)}" aria-label="${esc(t.aria(c.name, pname, fmt(v.cur.v), chgWord))}">
         ${name}
         <span class="num" title="${esc(title)}">${fmt(v.cur.v)}</span>
-        <span class="chg"${v.pc === null ? '' : ` title="${esc((v.pc > 0 ? '+' : '') + v.pc.toFixed(1) + '%' + t.since(md(v.base.t)))}"`}>${chg}</span>
+        <span class="chg"${v.pc === null ? '' : ` title="${esc((v.pc > 0 ? '+' : '') + v.pc.toFixed(1) + '%' + t.since(md(v.base.t)))}"`}>${v.d === null ? md(v.cur.t) : (v.dir === 'up' ? '▲' : v.dir === 'down' ? '▼' : '±') + ' ' + fmt(Math.abs(v.d))}</span>
         ${sparkSVG(v, end)}
         ${open.has(k) ? `<div class="detail" data-k="${esc(k)}"><div class="meta"><span>${v.d === null ? t.noMonth : t.month(sign(v.d), v.pc === null ? '' : ' · ' + (v.pc > 0 ? '+' : v.pc < 0 ? '−' : '±') + Math.abs(v.pc).toFixed(1) + '%', fmt(v.base.v), fmt(v.cur.v))}</span><span>${stale ? t.lastDay(md(v.cur.t)) : t.at(md(v.cur.t))}</span></div><div class="chart" data-k="${esc(k)}">${chartSVG(v, end, t.chart(c.name, pname))}<div class="tip" hidden></div></div></div>` : ''}
       </div>`;
-  };
-  // まとまりの見出しは列名をかねる（数と増減の上にそろう）
-  const panel = (cls, head, colChg, items) => `<section class="proj ${cls}"><h2><span class="pn">${head}</span><span class="col">${t.colNum}</span><span class="col">${colChg}</span><span></span></h2>${items.map(row).join('')}</section>`;
-  let html = '';
-  if (on.length) html += panel(off.length ? 'on' : 'on wide', t.byGrowth, t.colChg, on);
-  if (off.length) html += panel('off', t.noData, t.lastCol, off);
+    });
+    if (!items) return;
+    // カードの見出しに列名（分析ツールの表のように。数と増減の上にそろう）
+    html += `<section class="proj" id="p-${esc(c.id)}" style="--c:${esc(c.color || '#888')}"><h2><span class="pn"><i aria-hidden="true"></i>${esc(c.name)}</span><span class="col" aria-hidden="true">${t.colNum}</span><span class="col" aria-hidden="true">${t.colChg}</span><span></span></h2>${items}</section>`;
+  });
   $('out').innerHTML = html || `<p class="empty">${t.empty}</p>`;
   const ago = Math.round((todayT() - latest) / DAY);
   $('asof').innerHTML = t.range(md(end - RANGE * DAY), md(end));
