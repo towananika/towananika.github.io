@@ -4351,7 +4351,8 @@
     if (!step || step === 'form') {
       let dep = id && PACKS[id] ? id : (A.dept && PACKS[A.dept] ? A.dept : '');
       /* 希望する学科を1つ（2026-12-06 ひびき「自由専攻に募集じゃない…希望する学科を一つ選んで」）：英語学科、またはとわなの学科（経済学科・心理学科…）。
-         とわなの学科をえらんだら、その学科を主専攻（希望）として届け出た形で入学する。第二専攻は入学のときはえらばない（未定） */
+         とわなの学科をえらんだら、その学科を主専攻（希望）として届け出た形で入学する。第二専攻は入学のときはえらばない（未定）
+         2026-12-07 ひびき「志願学科を入れられる。第２志願学科は自由専攻にする」：第1志望＝えらぶ学科、第2志望＝自由専攻（固定の表示。S.apl.second='open'）。学部ごとの入学にはしない */
       const FDS = KEI.filter(k => k[0] !== 'gen').flatMap(k => k[2]).filter(f => FLD[f] && f !== 'ENG').concat(['LAS']);
       let maj = dep === UNI ? (A.major || (S.apl && S.apl.major) || '') : '';
       const KINDS = [['new', L('新入生', 'First-year'), preOpen() ? L('1年から · 試験なし（プレオープン中）', 'Year 1 · no exam (pre-opening)') : L('1年から', 'Year 1')], ['x2', L('2年編入', 'Transfer, year 2'), L('30単位を認定 · 編入試験', '30 credits · transfer exam')], ['x3', L('3年編入', 'Transfer, year 3'), L('60単位を認定 · 編入試験', '60 credits · transfer exam')]];
@@ -4359,9 +4360,10 @@
       shell(0, `<h1>${L('出願書', 'Application')}</h1>
         <p class="lead">${L('新入生は試験なしで、書くだけで合格通知まで進みます。編入生は、そのあと編入試験があります。', 'First-years need no exam: fill in the form and get your letter. Transfer students then take a transfer exam.')}</p>
         <p class="small"><b>1. ${L('学科', 'Department')}</b></p>
-        <label class="fld"><span>${L('希望する学科を1つえらんでください（主専攻になります。あとで学期の区切りに変えられます）', 'Choose one department you want (your major; you can change it between terms)')}</span>
+        <label class="fld"><span><b>${L('第1志望', 'First choice')}</b></span>
           <select id="aDep"><option value="">${L('えらぶ', 'Choose')}</option>${deps.filter(d => d !== UNI).map(d => `<option value="d:${d}"${d === dep ? ' selected' : ''}>${DICON(d)} ${esc(dn(d))}</option>`).join('')}
-          ${deps.includes(UNI) ? KEI.filter(k => k[0] !== 'gen').concat([['gen', '教養学部', ['LAS']]]).map(([, kn, fs]) => `<optgroup label="${esc(kn)}">${fs.filter(f => FDS.includes(f)).map(f => `<option value="f:${f}"${dep === UNI && maj === f ? ' selected' : ''}>${FLD[f][0]} ${esc(deptNm(f))}</option>`).join('')}</optgroup>`).join('') : ''}</select></label>
+          ${deps.includes(UNI) ? KEI.filter(k => k[0] !== 'gen').concat([['gen', '教養学部', ['LAS']]]).map(([, kn, fs]) => `<optgroup label="${esc(kn)}">${fs.filter(f => FDS.includes(f)).map(f => `<option value="f:${f}"${dep === UNI && maj === f ? ' selected' : ''}>${FLD[f][0]} ${esc(deptNm(f))}</option>`).join('')}</optgroup>`).join('') : ''}</select><p class="apln">${L('希望する学科を1つ。主専攻になり、学期の区切りに変えられます。', 'One department you want. It becomes your major; you can change it between terms.')}</p></label>
+        <div class="fld apl2nd"><span><b>${L('第2志望', 'Second choice')}</b></span><div class="apl2v">${L('自由専攻', 'Open major')}</div><p class="apln">${L('第1志望の学科の科目がまだそろっていないときや、学科をやめたときは、自由専攻で学びます。自由専攻でも、どの学部の科目もとれます。', 'If your first-choice department is not ready yet, or you leave it, you study as an open major. Open majors can take courses in any school.')}</p></div>
         <p class="small"><b>2. ${L('入学の形', 'How you enter')}</b></p>
         <div class="aplkinds">${KINDS.map(([k, a, b]) => `<button class="aplk ${k === kind ? 'on' : ''}" data-ak="${k}" aria-pressed="${k === kind}"><b>${a}</b><span>${b}</span></button>`).join('')}</div>
         <p class="small" id="aKnote"></p>
@@ -4390,9 +4392,9 @@
       $$('aNm').oninput = ok; $$('aSc').oninput = ok; ok();
       $$('aplBack').onclick = () => location.assign(urlOf('admissions'));
       $$('aNext').onclick = () => {
-        const rec = { dept: dep, major: maj, kind, name: $$('aNm').value.trim(), why: $$('aWhy').value.trim(), date: today(), school: kind === 'new' ? '' : $$('aSc').value.trim() };
+        const rec = { dept: dep, major: maj, second: 'open', kind, name: $$('aNm').value.trim(), why: $$('aWhy').value.trim(), date: today(), school: kind === 'new' ? '' : $$('aSc').value.trim() };
         try { localStorage.setItem(APLKEY, JSON.stringify(rec)); } catch (e) { /* なし */ }
-        setName(rec.name); S.apl = { dept: dep, major: maj, d: today(), kind, school: rec.school }; S.lang = dep; save();
+        setName(rec.name); S.apl = { dept: dep, major: maj, second: 'open', d: today(), kind, school: rec.school }; S.lang = dep; save();
         if (kind === 'new') return applyScreen(dep, 'review');   // 新入生：試験なし
         if (!pack().noPlace) return startPlace();   // 英語学科の編入試験（終わると「合格通知を開く」）
         startAdm(kind === 'x2' ? 2 : 3);
