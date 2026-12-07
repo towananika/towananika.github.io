@@ -148,8 +148,12 @@ button.d:active{transform:scale(.9)}
 .d.oth{border:1.5px dashed var(--oth);color:var(--oth);font-weight:700;font-size:11px}
 .d.oth.ok{border-style:solid;background:color-mix(in srgb,var(--oth) 20%,transparent)}
 /* ウニョン担当ボタン（2026-12-02 remitech指定）：オンの間は丸を押すと担当の付け外し */
-.tools .who-btn{font:14px var(--f);color:var(--oth);background:var(--panel);border:1.5px dashed var(--oth);border-radius:999px;padding:5px 14px;cursor:pointer}
-.tools .who-btn[aria-pressed="true"]{background:var(--oth);color:var(--on);border-style:solid;font-weight:700}
+/* 担当者モード（2026-12-07 remitech指定：ウニョン・ソヒョン・スハ・ヘジョンから選ぶ。オンの間、押した枠がその人の担当（その人が投稿）になる） */
+.tools .who-sel{display:inline-flex;align-items:center;gap:6px;font:14px var(--f);color:var(--oth);background:var(--panel);border:1.5px dashed var(--oth);border-radius:999px;padding:3px 6px 3px 14px}
+.tools .who-sel select{font:14px var(--f);color:var(--oth);background:transparent;border:0;padding:3px 4px;cursor:pointer}
+.tools .who-sel.on{background:var(--oth);color:var(--on);border-style:solid;font-weight:700}
+.tools .who-sel.on select{color:var(--on);font-weight:700}
+.tools .who-sel.on select option{color:var(--text);background:var(--panel)}
 body.assign .d:is(button){outline:1px dotted var(--oth);outline-offset:1px}
 body.assign .d:is(button):hover{background:color-mix(in srgb,var(--oth) 22%,transparent)}
 .rowh .tag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.6;color:var(--oth);border:1px solid var(--oth)}
@@ -182,6 +186,11 @@ a.jump{text-decoration:none;display:inline-block}
 /* 説明書へは見出しの右の小さな i から（2026-12-07 remitech指定） */
 .top h1 .info{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1.5px solid var(--muted);border-radius:50%;color:var(--muted);font:700 13px/1 Georgia,serif;font-style:italic;text-decoration:none}
 .top h1 .info:hover,.top h1 .info:focus-visible{color:var(--link);border-color:var(--link)}
+/* 一般／管理の切りかえ（オーナーだけに出す。一般＝ログインしていない人が見る画面のとおりに見る。2026-12-07 remitech指定） */
+.top h1 .mode{display:inline-flex;margin-left:4px;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel);font-size:13px;font-weight:400}
+.top h1 .mode[hidden]{display:none}
+.top h1 .mode button{font:13px var(--f);color:var(--muted);background:none;border:0;padding:4px 12px;cursor:pointer}
+.top h1 .mode button[aria-pressed="true"]{background:var(--text);color:var(--bg);font-weight:700}
 .lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
 .lang button{font:14px var(--f);color:var(--muted);background:none;border:0;padding:5px 14px;cursor:pointer}
 .lang button[aria-pressed="true"]{background:var(--link);color:var(--on);font-weight:700}
@@ -218,7 +227,7 @@ a.jump{text-decoration:none;display:inline-block}
 </div></header>
 
 <main class="wrap">
-  <div class="top"><h1><span data-t="title">予約管理</span><a class="info" href="guide/" title="説明書 / 설명서" aria-label="説明書 / 설명서">i</a></h1><div class="lang" role="group" aria-label="言語 / 언어"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="ko">한국어</button></div></div>
+  <div class="top"><h1><span data-t="title">予約管理</span><a class="info" href="guide/" title="説明書 / 설명서" aria-label="説明書 / 설명서">i</a><span class="mode" id="viewMode" role="group" aria-label="表示 / 보기" hidden><button type="button" data-view="gen" data-t="vGen">一般</button><button type="button" data-view="adm" data-t="vAdm">管理</button></span></h1><div class="lang" role="group" aria-label="言語 / 언어"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="ko">한국어</button></div></div>
 
   <div id="gate" class="gate" hidden></div>
 
@@ -228,7 +237,7 @@ a.jump{text-decoration:none;display:inline-block}
       <label hidden><span data-t="proj">プロジェクト</span> <select id="proj"><option value="">すべて</option></select></label>
       <label hidden><span data-t="month">月</span> <select id="month"></select></label>
       <button type="button" class="jump" id="jump" data-t="jump" hidden>今日へ</button>
-      <button type="button" class="who-btn" id="whoBtn" aria-pressed="false" hidden>担当 ウニョン</button>
+      <label class="who-sel" id="whoWrap" hidden><span data-t="whoMode">担当者モード</span> <select id="whoSel"></select></label>
       <button type="button" class="fix-btn" id="fixBtn" hidden></button>
     </div>
     <details class="help ops" id="ops" hidden><summary id="opsT">SNS 運用方針（関係者のみ）</summary><div class="guide" id="opsBody"></div></details>
@@ -264,12 +273,13 @@ const I18N = {
   ja: { title: '予約管理', proj: 'プロジェクト', month: '月', all: 'すべて', help: '📖 説明書', hint: '丸を押す＝予約済み ・ ダブルクリック／長押し＝投稿しない（理由を選ぶ）', save: '保存', ch: 'SNS・時刻', today: '今日', late: '予約されていません（過ぎた日）', jump: '今日へ', lgLate: '過ぎたのに予約なし', skipMark: '休',
     g1: '<b>縦</b>はプロジェクトと SNS、<b>横</b>は日付です。青い列が今日です。オレンジの丸は、過ぎたのにまだ予約の印がない日です。',
     g2: 'SNS で予約を入れたら、その日の <i class="d"></i> を押します。<i class="d ok">✓</i> になれば完了です（もう一度押すと戻ります）。最初の1回だけ、ハブの編集用パスワードを聞かれます。',
-    g3: '紫の点線はほかの人の担当です。「担当 ウニョン」ボタンをオンにして丸を押すと、その日の担当を付け外しできます（もう一度ボタンを押すと予約チェックに戻ります）。行見出しの ⓘ にマウスを乗せると手順メモが出ます。',
+    g3: '紫の点線はほかの人の担当です。「担当者モード」で人（ウニョン・ソヒョン・スハ・ヘジョン）を選んで丸を押すと、その日の担当（投稿する人）を付け外しできます（「オフ」を選ぶと予約チェックに戻ります）。行見出しの ⓘ にマウスを乗せると手順メモが出ます。',
     g4: 'ここで押した印はリミテクハブの予約タブにも入り、だれが見ても同じ状況が出ます。',
     codeNeed: '予約完了を押すには、ハブと同じ編集用パスワードが要ります（この端末で一度だけ）。', codePh: '編集用パスワード',
     lgOk: '予約済み', lgTodo: 'まだ（押すと予約済み）', lgSkip: '投稿しない', lgOff: '予定なし', lgOth: 'ほかの人の担当（紫の点線）',
     st: { tmp: '仮チェック（オーナーの確定待ち）', ok: '予約済み', todo: 'まだ', skip: '投稿しない', off: '予定なし' }, toDone: '予約完了にする', toTodo: 'まだに戻す', booked: '予約済み', owner: '担当',
-    assignOn: (n) => `担当モード：押した枠を${n}の担当にします（もう一度押すと外れます）。ボタンをもう一度押すと予約チェックに戻ります。`, assignDone: (d, l, n, on) => `${d} ${l}：${on ? n + 'の担当' : '担当から外しました'}`, toAssign: (n) => `${n}の担当にする`, toUnassign: '担当から外す',
+    whoMode: '担当者モード', whoOff: 'オフ', vGen: '一般', vAdm: '管理',
+    assignOn: (n) => `担当モード：押した枠を${n}の担当にします（もう一度押すと外れます）。「オフ」を選ぶと予約チェックに戻ります。`, assignDone: (d, l, n, on) => `${d} ${l}：${on ? n + 'の担当' : '担当から外しました'}`, toAssign: (n) => `${n}の担当にする`, toUnassign: '担当から外す',
     ym: (y, m) => `${y}年${m}月`, wd: ['日', '月', '火', '水', '木', '金', '土'],
     hubFail: 'リミテクハブの予約の記録を読みこめませんでした。少し待ってから開きなおしてください。',
     askCode: '編集用パスワードを入れると、そのまま予約完了にします。', saving: '保存しています…',
@@ -286,12 +296,13 @@ const I18N = {
   ko: { title: '예약 관리', proj: '프로젝트', month: '월', all: '전체', help: '📖 설명서', hint: '동그라미 누르기＝예약 완료 ・ 더블클릭／길게 누르기＝게시 안 함(이유 선택)', save: '저장', ch: 'SNS・시간', today: '오늘', late: '예약되지 않았습니다(지난 날)', jump: '오늘로', lgLate: '지났는데 예약 없음', skipMark: '휴',
     g1: '<b>세로</b>는 프로젝트와 SNS, <b>가로</b>는 날짜입니다. 파란 열이 오늘입니다. 주황색 동그라미는 지났는데 아직 예약 표시가 없는 날입니다.',
     g2: 'SNS에서 예약을 걸었으면 그날의 <i class="d"></i> 를 누릅니다. <i class="d ok">✓</i> 가 되면 완료입니다(한 번 더 누르면 되돌아갑니다). 처음 한 번만 허브의 편집용 비밀번호를 묻습니다.',
-    g3: '보라색 점선은 다른 사람 담당입니다. 「담당 은영」 버튼을 켜고 동그라미를 누르면 그날의 담당을 붙이거나 뗄 수 있습니다(버튼을 다시 누르면 예약 체크로 돌아갑니다). 행 제목의 ⓘ 에 마우스를 올리면 작업 메모가 나옵니다.',
+    g3: '보라색 점선은 다른 사람 담당입니다. 「담당자 모드」에서 사람(은영・서현・수하・혜정)을 고르고 동그라미를 누르면 그날의 담당(게시하는 사람)을 붙이거나 뗄 수 있습니다(「끄기」를 고르면 예약 체크로 돌아갑니다). 행 제목의 ⓘ 에 마우스를 올리면 작업 메모가 나옵니다.',
     g4: '여기서 누른 표시는 리미테크 허브의 예약 탭에도 들어가, 누가 봐도 같은 상황이 나옵니다.',
     codeNeed: '예약 완료를 누르려면 허브와 같은 편집용 비밀번호가 필요합니다(이 기기에서 한 번만).', codePh: '편집용 비밀번호',
     lgOk: '예약 완료', lgTodo: '아직(누르면 예약 완료)', lgSkip: '게시 안 함', lgOff: '예정 없음', lgOth: '다른 사람 담당(보라색 점선)',
     st: { tmp: '임시 체크(오너 확정 대기)', ok: '예약 완료', todo: '아직', skip: '게시 안 함', off: '예정 없음' }, toDone: '예약 완료로 하기', toTodo: '아직으로 되돌리기', booked: '예약 완료', owner: '담당',
-    assignOn: (n) => `담당 모드: 누른 칸을 ${n} 담당으로 합니다(한 번 더 누르면 해제). 버튼을 다시 누르면 예약 체크로 돌아갑니다.`, assignDone: (d, l, n, on) => `${d} ${l}: ${on ? n + ' 담당' : '담당에서 뺌'}`, toAssign: (n) => `${n} 담당으로 하기`, toUnassign: '담당에서 빼기',
+    whoMode: '담당자 모드', whoOff: '끄기', vGen: '일반', vAdm: '관리',
+    assignOn: (n) => `담당 모드: 누른 칸을 ${n} 담당으로 합니다(한 번 더 누르면 해제). 「끄기」를 고르면 예약 체크로 돌아갑니다.`, assignDone: (d, l, n, on) => `${d} ${l}: ${on ? n + ' 담당' : '담당에서 뺌'}`, toAssign: (n) => `${n} 담당으로 하기`, toUnassign: '담당에서 빼기',
     ym: (y, m) => `${y}년 ${m}월`, wd: ['일', '월', '화', '수', '목', '금', '토'],
     hubFail: '리미테크 허브의 예약 기록을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.',
     askCode: '편집용 비밀번호를 입력하면 바로 예약 완료로 합니다.', saving: '저장 중…',
@@ -305,7 +316,7 @@ const I18N = {
     tip: {},
     // 行の名前（book_rows.json は日本語）を韓国語に置きかえる
     words: [['IG ストーリー', 'IG 스토리'], ['ストーリー', '스토리'], ['フィード', '피드'], ['動画', '동영상'], ['スレッド', '스레드'], ['投稿予約', '게시 예약'], ['投稿', '게시'], ['午前', '오전'], ['午後', '오후'], ['長文', '장문'], ['ことば', '한마디'], ['返信', '답글']],
-    owners: { 'ウニョン': '은영' },
+    owners: { 'ウニョン': '은영', 'ソヒョン': '서현', 'スハ': '수하', 'ヘジョン': '혜정' },
     opsT: 'SNS 운영 방침(관계자 전용)', opsHint: '운영 방침은 관계자만 볼 수 있습니다. <a href="/remitech/">리미테크 허브</a>에 관계자로 로그인하면 여기에 나옵니다.', opsUpd: '업데이트' },
 };
 let lang = (() => { try { const v = localStorage.getItem('board-lang'); if (v === 'ja' || v === 'ko') return v; } catch {} return /^ko/i.test(navigator.language || '') ? 'ko' : 'ja'; })();
@@ -314,7 +325,7 @@ const tw = (s) => T().words.reduce((a, [f, t]) => a.split(f).join(t), String(s |
 const tOwner = (n) => T().owners[n] || n;
 function applyLang() {
   document.documentElement.lang = lang;
-  $('whoBtn').textContent = T().owner + ' ' + tOwner(ASSIGNEE);
+  $('whoSel').innerHTML = `<option value="">${T().whoOff}</option>` + PEOPLE.map((n) => `<option value="${esc(n)}">${esc(tOwner(n))}</option>`).join(''); $('whoSel').value = assign ? ASSIGNEE : '';
   document.title = T().title + ' · Towananika';
   document.querySelectorAll('[data-t]').forEach((el) => { const v = T()[el.dataset.t]; if (typeof v === 'string') el.innerHTML = v; });
   $('code').placeholder = T().codePh;
@@ -357,9 +368,11 @@ const START = { 'hiyoko|X|09:30': '2026-12-12' };
 const AMPM = ['hiyoko|X'];
 const EVERY = { nacha: { labels: ['IG 動画', 'TikTok 動画', 'YouTube 動画'], from: '2026-12-01', days: 2 } };
 const OWNER = { 'nacha|IG 動画': 'ウニョン' };
-// 枠ごとの担当（2026-12-02 remitech指定）：「担当 ウニョン」ボタンをオンにして押した枠。ハブの /book の memos に「own|枠の鍵」で持つ（値は名前、'-' は行の決まりを外す）
+// 枠ごとの担当（2026-12-02 remitech指定）：担当者モード（旧「担当 ウニョン」ボタン）で押した枠。ハブの /book の memos に「own|枠の鍵」で持つ（値は名前、'-' は行の決まりを外す）
 // ハブは memos を枠の鍵とだけ照らすので、own| の鍵はハブの画面に影響しない
-const ASSIGNEE = 'ウニョン';
+// 担当者モードで選べる人（2026-12-07 remitech指定）。丸の中の字は名前の1字目
+const PEOPLE = ['ウニョン', 'ソヒョン', 'スハ', 'ヘジョン'];
+let ASSIGNEE = 'ウニョン';
 const ownKey = (ch, r, date) => `own|${ch}|${date}|${(r.platforms || ['X'])[0]}|${timeOn(ch, r, date)}`;
 // ボタンで付けた担当か（行の決まりの IG 動画には「ウ」を出さない。2026-12-01 remitech指定。ボタンで付けた枠だけ頭文字を出す。2026-12-02）
 const ownSet = (ch, r, date) => { const v = memos[ownKey(ch, r, date)]; return typeof v === 'string' && v && v !== '-' ? v : ''; };
@@ -381,7 +394,10 @@ function reasonOf(ch, r, date) {
 // 仮チェックと確定（2026-12-04 remitech指定：AI のチェックは仮、確定はオーナー）。確定はハブの /book の memos「ok|枠の鍵」（値は「owner:日付」）。
 // 確定できるのはオーナーでログインしている時だけ（uid は hibiki/worker/ai-code.js の OWNER と同じ）。AI は確定しない決まり
 const OWNER_UID = '3wzoIaBNjLf9x0BW3HRUcqOHCAG2';
-const isOwner = () => { try { return !!window.triUid && window.triUid() === OWNER_UID; } catch { return false; } };
+const realOwner = () => { try { return !!window.triUid && window.triUid() === OWNER_UID; } catch { return false; } };
+// 「一般」にすると、オーナーでもログインしていない人と同じ画面・同じ動きになる（この端末に覚える）
+let general = (() => { try { return localStorage.getItem('board-view') === 'gen'; } catch { return false; } })();
+const isOwner = () => realOwner() && !general;
 const fixed = (ch, r, date) => { const v = memos['ok|' + slotKeyOf(ch, r, date)]; return typeof v === 'string' && v.startsWith('owner'); };
 const reasonText = (rs) => rs.id === 'etc' && rs.text ? rs.text : T().reasons[rs.id];
 // 行の手順メモ（見出しにマウスを乗せると出る）とSNS運用方針は内部資料なので、このファイルには書かない。
@@ -469,9 +485,10 @@ function render(scroll) {
   }
   $('tbl').innerHTML = html + '</tbody>';
   tmpList = []; for (const c of chans) { if (only && c.id !== only) continue; rowsOf(c.id).forEach((r, ri) => dates.forEach((d) => { if (state(c.id, r, d) === 'tmp') tmpList.push({ ch: c.id, r, d }); })); }
-  // 「担当 ウニョン」ボタンと仮チェックの凡例は管理者（オーナーでログイン）だけ（2026-12-07 remitech指定）
-  if (!isOwner() && assign) { assign = false; document.body.classList.remove('assign'); $('whoBtn').setAttribute('aria-pressed', 'false'); say(''); }
-  $('whoBtn').hidden = !isOwner(); $('lgTmpItem').hidden = !isOwner();
+  // 担当者モードと仮チェックの凡例は管理者（オーナーでログイン）だけ（2026-12-07 remitech指定）
+  if (!isOwner() && assign) { assign = false; document.body.classList.remove('assign'); $('whoSel').value = ''; $('whoWrap').classList.remove('on'); say(''); }
+  $('whoWrap').hidden = !isOwner(); $('lgTmpItem').hidden = !isOwner();
+  $('viewMode').hidden = !realOwner(); document.querySelectorAll('#viewMode button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === 'gen') === general)));
   $('fixBtn').hidden = !isOwner() || !tmpList.length || assign; $('fixBtn').textContent = T().fixAll(tmpList.length);
   if (dates.includes(today)) {  // 今日まだの枠（初めて見た人も、まず何をすればいいか分かるように）
     const left = [];
@@ -694,13 +711,13 @@ async function setOwner(btn) {
   }
   toast(T().assignDone(`${+date.slice(5, 7)}/${+date.slice(8)}`, nameText(ch, r), tOwner(ASSIGNEE), on));
 }
-// 「担当 ウニョン」ボタン：オンの間は丸を押すと担当の付け外し。もう一度押すとオフ（ふつうの予約チェック）
+// 担当者モード：人を選ぶとオン、丸を押すとその人の担当の付け外し。「オフ」でふつうの予約チェックに戻る
 function setAssign(v) {
   assign = v; document.body.classList.toggle('assign', v);
-  $('whoBtn').setAttribute('aria-pressed', String(v));
+  $('whoSel').value = v ? ASSIGNEE : ''; $('whoWrap').classList.toggle('on', v);
   render(false); say(v ? T().assignOn(tOwner(ASSIGNEE)) : '');
 }
-$('whoBtn').addEventListener('click', () => setAssign(!assign));
+$('whoSel').addEventListener('change', (e) => { const v = e.target.value; if (v) ASSIGNEE = v; setAssign(!!v); });
 $('codebox').addEventListener('submit', (e) => {
   e.preventDefault();
   const v = $('code').value.trim(); if (!v) return;
@@ -713,6 +730,10 @@ $('month').addEventListener('change', () => render(true));
 // 見るのはログインなし。右上は、ログインしていれば名前のメニュー
 document.addEventListener('tri-user', (e) => { renderWho(e.detail); if (chans.length) render(false); });
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
+document.querySelectorAll('#viewMode button').forEach((b) => b.addEventListener('click', () => {
+  general = b.dataset.view === 'gen'; try { localStorage.setItem('board-view', general ? 'gen' : 'adm'); } catch {}
+  render(false);
+}));
 document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => {
   lang = b.dataset.lang; try { localStorage.setItem('board-lang', lang); } catch {}
   applyLang(); say(assign ? T().assignOn(tOwner(ASSIGNEE)) : '');
