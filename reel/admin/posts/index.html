@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#02040A">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+JP:wght@400;700&display=swap">
 <link rel="stylesheet" href="../../reel.css">
-<link rel="stylesheet" href="posts.css?v=12">
+<link rel="stylesheet" href="posts.css?v=13">
 </head>
 <body class="app">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -26,31 +26,29 @@
   <div id="gate" class="note">確認しています…</div>
 
   <div id="body" class="layout" hidden>
-    <aside class="side">
+    <div class="top-bar">
       <nav class="tabs" role="tablist" aria-label="SNS">
         <button role="tab" data-sns="X">X</button>
         <button role="tab" data-sns="IG">Instagram</button>
         <button role="tab" data-sns="TG">Telegram</button>
       </nav>
       <div class="bar">
-        <label>月<select id="month"></select></label>
-        <label>表示<select id="only"><option value="">すべて</option><option value="plan">企画中</option><option value="ready">準備OK</option><option value="booked">予約済み</option><option value="done">投稿済</option></select></label>
+        <select id="month" aria-label="月"></select>
         <span class="count" id="count"></span>
+        <button type="button" class="cp" id="galbtn">画像の一覧</button>
+        <label class="cp up" id="bulk" title="ファイル名が日付のもの（0105.png・2027-01-05.png）を、いま選んでいる月の日に入れます">画像をまとめて入れる<input type="file" accept="image/*" multiple hidden id="bulkin"></label>
+        <a class="cp" href="/reel/img/reel-logo-white.png" download="REEL_logo_white.png" title="画像生成のときに添付すると、ロゴがそのまま入ります">ロゴ画像</a>
       </div>
-      <nav class="jump" id="jump" aria-label="日付へ移動"></nav>
-      <button type="button" class="cp gal-btn" id="galbtn" data-gal="toggle">この月の画像を一覧で見る</button>
-      <label class="cp gal-btn up" id="bulk">画像をまとめて入れる<input type="file" accept="image/*" multiple hidden id="bulkin"></label>
-      <p class="hint" id="bulkhint">ファイル名が日付のもの（1207.png・2026-12-07.png）を、いま選んでいる月・SNSの日に入れます。</p>
-      <a class="logo-dl" href="/reel/img/reel-logo-white.png" download="REEL_logo_white.png">ロゴ画像をダウンロード（白・透明PNG）<small>画像生成のときに添付すると、ロゴがそのまま入ります</small></a>
-      <section class="ref" id="ref"></section>
-    </aside>
-    <div id="list" class="list"></div>
+    </div>
+    <div id="board" class="board"></div>
   </div>
+  <div id="detail-bg" class="detail-bg"></div>
+  <aside id="detail" class="detail" hidden aria-label="この日の投稿"></aside>
   <p class="toast" id="toast" role="status" aria-live="polite"></p>
 </main>
 
 <footer class="foot">© 2026 REEL</footer>
 <script type="module" src="../../site.js"></script>
-<script type="module" src="posts.js?v=23"></script>
+<script type="module" src="posts.js?v=24"></script>
 </body>
 </html>
