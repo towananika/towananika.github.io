@@ -157,10 +157,12 @@ body.assign .d:is(button):hover{background:color-mix(in srgb,var(--oth) 22%,tran
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--oth:#B9A2DD}}
 :root[data-theme="dark"]{--oth:#B9A2DD}
 button.d[aria-busy="true"]{opacity:.5;pointer-events:none}
-.codebox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px}
+.codebox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px}
 .codebox input{font:15px var(--f);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:12em}
 .codebox button{font:700 14px var(--f);color:var(--on);background:var(--link);border:0;border-radius:8px;padding:7px 14px;cursor:pointer}
-.out{font-size:13px;color:var(--muted);min-height:1.5em;margin:0 0 8px}
+/* 知らせと編集用パスワードの枠は画面の上に重ねて出す（出ても消えても表がずれない。動きのアニメーションもなし。2026-12-07 remitech指定） */
+.out{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:26;width:max-content;max-width:calc(100vw - 24px);margin:0;padding:10px 14px;border:1.5px solid var(--warn);border-radius:10px;background:var(--panel);color:var(--text);font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
+.codebox{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:25;width:max-content;max-width:calc(100vw - 24px);box-shadow:0 8px 24px rgba(0,0,0,.22)}
 .legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;color:var(--muted);margin:10px 0 0}
 .help{margin:0 0 12px}
 /* 説明は説明書ページ（guide/）へ分けた。ボードの下には凡例と押し方の1行だけ（2026-12-04 remitech指定） */
@@ -518,15 +520,15 @@ $('dayList').addEventListener('touchend', (e) => { const dx = e.changedTouches[0
 const teamCode = () => { try { return localStorage.getItem('remitech-team-code') || ''; } catch { return ''; } };
 const setTeamCode = (v) => { try { if (v) localStorage.setItem('remitech-team-code', v); else localStorage.removeItem('remitech-team-code'); } catch {} };
 const say = (t) => { $('out').textContent = t; };
-// うまくいったときは、残る文ではなく2秒ほどで消える通知にする
-let toastTimer = 0;
-const toast = (t) => { say(''); const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200); };
+$('out').addEventListener('click', () => { if (!assign) say(''); });  // 押すと消える
+// うまくいったときは何も出さない（丸の印がすぐ変わるので十分。動くものをなくす。2026-12-07 remitech指定）。前の知らせだけ消す
+const toast = () => { if ($('out').textContent && !assign) say(''); };
 // 押したらすぐ印を変え、保存は裏で黙って行う。「保存しています…」の文は出さない（出すと表がずれて画面が動くため。2026-12-07 remitech指定）。失敗したときだけ知らせる
 let pending = null;  // パスワードを入れたら続けて押す枠
 async function toggle(btn) {
   const ch = btn.dataset.ch, date = btn.dataset.date, r = rowsOf(ch)[+btn.dataset.row];
   if (!r) return;
-  if (!teamCode()) { pending = btn.dataset; $('codebox').hidden = false; $('code').focus(); say(T().askCode); return; }
+  if (!teamCode()) { pending = btn.dataset; $('codebox').hidden = false; $('code').focus(); return; }
   // オーナー：まだ→確定、仮→確定、確定→まだ。ほか（AI など）：まだ⇄仮。確定済みはオーナーしか戻せない
   const cur = state(ch, r, date), own = isOwner();
   if (cur === 'ok' && !own) { say(T().onlyOwner); return; }
@@ -568,7 +570,7 @@ const postMemo = async (key, value) => {
 // 仮チェックを確定（オーナーだけ）：memos「ok|枠の鍵」に「owner:日付」を書く
 async function confirmSlots(list) {
   if (!isOwner() || !list.length) return;
-  if (!teamCode()) { $('codebox').hidden = false; $('code').focus(); say(T().askCode); return; }
+  if (!teamCode()) { $('codebox').hidden = false; $('code').focus(); return; }
   const v = 'owner:' + localDate(new Date()), ks = list.map((x) => 'ok|' + slotKeyOf(x.ch, x.r, x.d)), before = ks.map((k) => memos[k]);
   ks.forEach((k) => { memos[k] = v; }); render(false);
   let err = '', n = 0;
@@ -634,7 +636,7 @@ $('skipmenu').addEventListener('click', (e) => {
 async function setSkip(f, v) {
   const ch = f.ch, date = f.date, r = rowsOf(ch)[+f.row];
   if (!r) return;
-  if (!teamCode()) { pending = { ch, row: f.row, date, skip: v }; $('codebox').hidden = false; $('code').focus(); say(T().askCode); return; }
+  if (!teamCode()) { pending = { ch, row: f.row, date, skip: v }; $('codebox').hidden = false; $('code').focus(); return; }
   const on = !!v, pfs = r.platforms || ['X'];
   const keys = pfs.map((pf) => `${ch}|${date}|${pf}|${timeOn(ch, r, date)}`), before = keys.map((k) => slots[k]);
   const mk = 'skip|' + slotKeyOf(ch, r, date), mBefore = memos[mk];
@@ -666,7 +668,7 @@ async function setSkip(f, v) {
 async function setOwner(btn) {
   const ch = btn.dataset.ch, date = btn.dataset.date, r = rowsOf(ch)[+btn.dataset.row];
   if (!r) return;
-  if (!teamCode()) { pending = btn.dataset; $('codebox').hidden = false; $('code').focus(); say(T().askCode); return; }
+  if (!teamCode()) { pending = btn.dataset; $('codebox').hidden = false; $('code').focus(); return; }
   const k = ownKey(ch, r, date), before = memos[k], on = ownerOf(ch, r, date) !== ASSIGNEE;
   const v = on ? (OWNER[ch + '|' + r.label] === ASSIGNEE ? '' : ASSIGNEE) : (OWNER[ch + '|' + r.label] ? '-' : '');
   memos[k] = v; render(false);
