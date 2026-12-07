@@ -36,9 +36,9 @@ h1{margin:0;font-size:1.7rem;line-height:1.4}
 .card{position:relative;display:grid;gap:4px;padding:14px 16px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-width:0}
 .card .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
 .card .hd b,.card .hd .sns{color:var(--text);font-size:15px;font-weight:700}
-.card .hd .sns{text-decoration:none}
-.card .hd .sns:hover{text-decoration:underline}
-.card .hd .sns i{font-style:normal;font-size:.8em;color:var(--muted);margin-left:2px}
+/* SNS 名はそのアカウントへのリンク。矢印は付けず、乗せたとき色と下線で知らせる（2026-12-07 remitech指定） */
+.card .hd .sns{text-decoration:none;transition:color .15s}
+.card .hd .sns:hover,.card .hd .sns:focus-visible{color:var(--link);text-decoration:underline;text-underline-offset:3px}
 .card .row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .card .num{font-size:1.75rem;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
 .dif{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -213,7 +213,7 @@ function render() {
         dif = `<span class="dif ${cls}">${mark} ${d > 0 ? '+' : ''}${fmt(d)}<span class="pc">（${d > 0 ? '+' : ''}${pc.toFixed(1)}%）</span></span>`;
       }
       cards += `<div class="card${end - cur.t > 7 * DAY ? ' stale' : ''}" data-pf="${pf}"${end - cur.t > 7 * DAY ? ` title="${md(cur.t)} に数えた数（古い）"` : ''} style="--c:${esc(c.color || '#888')};--cc:color-mix(in srgb,var(--c) 65%,var(--mix))">
-        <div class="hd">${c.urls && c.urls[pf] ? `<a class="sns" href="${esc(c.urls[pf])}" target="_blank" rel="noopener noreferrer" title="${esc(c.name + ' の ' + pname + ' を開く')}">${pname}<i aria-hidden="true">↗</i></a>` : `<b>${pname}</b>`}<span title="最後に数えた日">${md(cur.t)}</span></div>
+        <div class="hd">${c.urls && c.urls[pf] ? `<a class="sns" href="${esc(c.urls[pf])}" target="_blank" rel="noopener noreferrer" title="${esc(c.name + ' の ' + pname + ' を開く')}">${pname}</a>` : `<b>${pname}</b>`}<span title="最後に数えた日">${md(cur.t)}</span></div>
         <div class="row"><span class="num">${fmt(cur.v)}</span>${dif}</div>
         ${sparkSVG(pts, from, end)}
         <div class="chart" data-k="${esc(c.id + '|' + pf)}">${chartSVG(pts, base, from, end, c.name + ' ' + pname + ' のフォロワー推移')}<div class="tip" hidden></div></div>
