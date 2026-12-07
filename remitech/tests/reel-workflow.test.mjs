@@ -100,6 +100,9 @@ test('weekday/weekend structures match each channel and non-staff cannot edit',a
   assert.deepEqual(R.partLabels('2026-10-27','IG'),['Feed 1','Comment']);
   assert.deepEqual(R.partLabels('2026-10-31','X'),['Feed 1']);
   assert.deepEqual(R.partLabels('2026-11-01','IG'),['Feed 1']);
+  for(const d of ['2027-01-01','2027-01-02','2027-01-04'])assert.deepEqual(R.partLabels(d,'X'),['Feed 1','Feed 2','Feed 3','Feed 4','Feed 5']);
+  assert.deepEqual(R.partLabels('2027-01-04','IG'),['Feed 1','Comment']);
+  assert.deepEqual(R.partLabels('2026-12-31','X'),['Feed 1','Feed 2','Feed 3','Comment']);
   const w=week(),c=context({seed:[w]});
   assert.equal((await c.request(action('nobo-edit',w,{en:'No access'}),{id:'guest',member:false})).status,403);
   const r=await c.request(action('nobo-edit',w,{en:'Employee revision'}),{id:'editor',member:true});assert.equal(r.status,200);assert.equal(r.week.days[0].posts.X.noboEn,'Employee revision');
@@ -252,7 +255,7 @@ test('November prepared manuscripts add a full month without overwriting NOBO ed
  let r=await c.request(null,{id:'staff',member:true});assert.equal(r.status,200);
  assert.equal(r.weeks.find(w=>w.start==='2026-10-26').days[0].posts.X.noboEn,'NOBO November 1');
  const nov=r.weeks.find(w=>w.start==='2026-11-30').days[0];assert.equal(nov.posts.X.parts.length,4);assert.equal(nov.posts.IG.parts.length,2);
- await c.request();assert.equal(reads,1);assert.equal(R.EDITOR_END_DATE,'2026-12-31');
+ await c.request();assert.equal(reads,1);assert.equal(R.EDITOR_END_DATE,'2027-01-31');
  const bad=context();bad.hub.env.CHORES.get=async key=>key==='reel:prepared:2026-11:v1'?{version:1,weeks:[{start:'2026-11-30',theme:'Bad',arc:'Bad arc',days:[{date:'2027-01-01',posts:{}}]}]}:null;
  await assert.rejects(bad.request(),/prepared-date/);assert.equal((await bad.storage.list({prefix:'reel:week:'})).size,0);
 });
