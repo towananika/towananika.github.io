@@ -95,17 +95,17 @@ async function shrink(file) {
   for (const q of [0.88, 0.8, 0.7, 0.6]) { const b = await new Promise((ok) => cv.toBlob(ok, 'image/jpeg', q)); if (b.size < 1_400_000) return b; }
   throw new Error('大きすぎます');
 }
-async function putImg(pf, date, file) {
+async function putImg(pf, date, file, quiet) {
   const a = hubToken(); if (!a) { toast('ハブにログインしてください'); return; }
-  toast('画像を入れています…');
+  if (!quiet) toast('画像を入れています…');
   try {
     const b = await shrink(file), buf = new Uint8Array(await b.arrayBuffer());
     let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
     const r = await fetch(IMG, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.token }, body: JSON.stringify({ pf, date, type: 'image/jpeg', data: btoa(bin) }) });
     if (!r.ok) throw new Error(r.status);
     const j = await r.json(); imgs[ik(pf, date)] = { at: j.item.at, size: j.item.size, type: 'image/jpeg' };
-    toast('画像を入れました'); render();
-  } catch (e) { toast('画像を入れられませんでした（' + (e.message || 'エラー') + '）'); }
+    if (!quiet) { toast('画像を入れました'); render(); } return true;
+  } catch (e) { toast('画像を入れられませんでした（' + (e.message || 'エラー') + '）'); return false; }
 }
 async function delImg(pf, date) {
   const a = hubToken(); if (!a) return;
@@ -268,7 +268,7 @@ function render() {
   if (gallery) html = `<div class="gal-h"><b>${esc(month.replace('-', '年'))}月の${esc(REF[src(sns)].name)}画像</b><button type="button" class="cp" data-gal="0">一覧を閉じる</button></div><div class="gal">${list.filter((d) => imgs[ik(src(sns), d.date)]).map((d) => { const dt = new Date(d.date + 'T00:00:00Z'); return `<a href="#d-${d.date}" data-day="${d.date}" class="gal-i"><img data-img="${ik(src(sns), d.date)}" alt="${d.date}"><span>${+d.date.slice(5, 7)}/${+d.date.slice(8)}（${WD[dt.getUTCDay()]}）${['booked', 'done'].includes(statusOf(d, d.posts?.[src(sns)])) ? ' ✓' : ''}</span></a>`; }).join('') || '<p class="empty">この月の画像はまだ入っていません。</p>'}</div>`;
   $('list').innerHTML = html || '<p class="empty">この月の投稿はまだありません。</p>';
   fillImgs();
-  $('galbtn').hidden = sns === 'TG'; $('galbtn').textContent = gallery ? '一覧を閉じる' : 'この月の画像を一覧で見る';
+  $('galbtn').hidden = $('bulk').hidden = $('bulkhint').hidden = sns === 'TG'; $('galbtn').textContent = gallery ? '一覧を閉じる' : 'この月の画像を一覧で見る';
   $('jump').innerHTML = jump;
   if (sns === 'IG' && list.length) {  // IG はフィードとストーリーの予約の進み具合を別々に
     const n = list.length, f = list.filter((d) => partDone(d.date, 'feed')).length, st = list.filter((d) => partDone(d.date, 'story')).length;
@@ -345,6 +345,19 @@ document.querySelector('.tabs').addEventListener('click', (e) => {
   sel = ''; peek = ''; history.replaceState(null, '', location.pathname + location.search); render();
 });
 $('month').addEventListener('change', render);
+// まとめて入れる：ファイル名の日付（MMDD か YYYY-MM-DD）で、いま選んでいる月・SNSの日に入れる
+$('bulkin').addEventListener('change', async (e) => {
+  const files = [...e.target.files], y = $('month').value.slice(0, 4), m = $('month').value.slice(5, 7), pf = src(sns), todo = [];
+  for (const f of files) {
+    const a = /^(\d{2})(\d{2})\.(png|jpe?g|webp)$/i.exec(f.name), b = /^(\d{4})-(\d{2})-(\d{2})\.(png|jpe?g|webp)$/i.exec(f.name);
+    const date = a ? `${y}-${a[1]}-${a[2]}` : b ? `${b[1]}-${b[2]}-${b[3]}` : '';
+    if (date && date.slice(5, 7) === m && days().some((d) => d.date === date)) todo.push([date, f]);
+  }
+  e.target.value = '';
+  if (!todo.length) { toast('この月の日付のファイルがありませんでした'); return; }
+  let ok = 0; for (const [date, f] of todo) { toast(`画像を入れています… ${ok + 1}/${todo.length}`); if (await putImg(pf, date, f, true)) ok++; }
+  toast(`${ok}/${todo.length}枚 入れました`); render();
+});
 document.addEventListener('click', (e) => { const g = e.target.closest('[data-gal]'); if (!g) return; gallery = g.dataset.gal === 'toggle' ? !gallery : false; render(); });
 // カレンダー・前後の日：選んだ1日だけ描きなおす
 document.addEventListener('click', (e) => {
