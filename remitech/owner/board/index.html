@@ -484,7 +484,7 @@ function render(scroll) {
       const tip = T().tip[c.id + '|' + tw(r.label)];
       return `<th class="rowh" scope="row"${tip ? ` title="${esc(tip)}"` : ''}>${label}${tip ? ' <small>ⓘ</small>' : ''}</th>${cells}</tr>`;
     });
-    const head = `<th class="pjh" rowspan="${rows.length}" scope="rowgroup" style="--c:${esc(c.color || '#5b7bb0')}" title="${esc(c.name)} ${T().booked} ${ok}/${plan}"><b>${esc(c.name.length > 8 ? c.id.toUpperCase() : c.name)}</b><small>${ok}/${plan}</small></th>`;
+    const head = `<th class="pjh" rowspan="${rows.length}" scope="rowgroup" style="--c:${esc(c.color || '#5b7bb0')}" title="${esc(c.name)}"><b>${esc(c.name.length > 8 ? c.id.toUpperCase() : c.name)}</b></th>`;  // 予約済みの数（N/M）は出さない（2026-12-07 remitech指定）
     html += body.map((b, i) => `<tr style="--c:${esc(c.color || '#5b7bb0')}"${i === body.length - 1 ? ' class="last"' : ''}>` + (i ? '' : head) + b).join('');
   }
   $('tbl').innerHTML = html + '</tbody>';
@@ -529,10 +529,10 @@ function renderDay() {
         xs.map((x, i) => `<td class="${days[i] === today ? 'today' : ''}${days[i] < today ? ' past' : ''}" title="${x.title}">${x.dot}</td>`).join('') + '</tr>';
     }).join('');
     plan += pp; ok += po;
-    body += `<tr class="wp" style="--c:${esc(c.color || '#5b7bb0')}"><th colspan="8">${esc(c.name)}<small>${T().booked} ${po}/${pp}</small></th></tr>` + tr;
+    body += `<tr class="wp" style="--c:${esc(c.color || '#5b7bb0')}"><th colspan="8">${esc(c.name)}</th></tr>` + tr;
   }
   const head = `<thead><tr><th></th>${days.map((d) => { const w = new Date(d + 'T00:00:00').getDay(); return `<th class="${w === 0 || w === 6 ? 'we' : ''}${d === today ? ' today' : ''}">${+d.slice(8)}<small>${d === today ? T().today : T().wd[w]}</small></th>`; }).join('')}</tr></thead>`;
-  $('dayList').innerHTML = body ? `<p class="dsum">${T().booked} ${ok}/${plan}</p><table class="wk">${head}<tbody>${body}</tbody></table>` : `<p class="dnone">${T().st.off}</p>`;
+  $('dayList').innerHTML = body ? `<table class="wk">${head}<tbody>${body}</tbody></table>` : `<p class="dnone">${T().st.off}</p>`;
 }
 function moveDay(n) {
   const nd = addDays(day, n);
