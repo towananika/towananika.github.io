@@ -521,6 +521,7 @@ const say = (t) => { $('out').textContent = t; };
 // うまくいったときは、残る文ではなく2秒ほどで消える通知にする
 let toastTimer = 0;
 const toast = (t) => { say(''); const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200); };
+// 押したらすぐ印を変え、保存は裏で黙って行う。「保存しています…」の文は出さない（出すと表がずれて画面が動くため。2026-12-07 remitech指定）。失敗したときだけ知らせる
 let pending = null;  // パスワードを入れたら続けて押す枠
 async function toggle(btn) {
   const ch = btn.dataset.ch, date = btn.dataset.date, r = rowsOf(ch)[+btn.dataset.row];
@@ -535,7 +536,7 @@ async function toggle(btn) {
   const ok = 'ok|' + slotKeyOf(ch, r, date), okBefore = memos[ok];
   keys.forEach((k) => { slots[k] = { ...(slots[k] || {}), scheduled: on, skip: false }; });  // 先に画面を変える
   if (own || !on) memos[ok] = on ? 'owner:' + localDate(new Date()) : '';
-  render(false); say(T().saving);
+  render(false);
   let err = '';
   for (const k of keys) {
     const x = slots[k];
@@ -569,7 +570,7 @@ async function confirmSlots(list) {
   if (!isOwner() || !list.length) return;
   if (!teamCode()) { $('codebox').hidden = false; $('code').focus(); say(T().askCode); return; }
   const v = 'owner:' + localDate(new Date()), ks = list.map((x) => 'ok|' + slotKeyOf(x.ch, x.r, x.d)), before = ks.map((k) => memos[k]);
-  ks.forEach((k) => { memos[k] = v; }); render(false); say(T().saving);
+  ks.forEach((k) => { memos[k] = v; }); render(false);
   let err = '', n = 0;
   for (const k of ks) { err = await postMemo(k, v); if (err) break; n++; }
   if (err) {
@@ -639,7 +640,7 @@ async function setSkip(f, v) {
   const mk = 'skip|' + slotKeyOf(ch, r, date), mBefore = memos[mk];
   keys.forEach((k) => { slots[k] = { ...(slots[k] || {}), skip: on, ...(on ? { scheduled: false } : {}) }; });
   memos[mk] = on ? v : '';
-  render(false); say(T().saving);
+  render(false);
   let err = '';
   const post = async (body) => {
     try {
@@ -668,7 +669,7 @@ async function setOwner(btn) {
   if (!teamCode()) { pending = btn.dataset; $('codebox').hidden = false; $('code').focus(); say(T().askCode); return; }
   const k = ownKey(ch, r, date), before = memos[k], on = ownerOf(ch, r, date) !== ASSIGNEE;
   const v = on ? (OWNER[ch + '|' + r.label] === ASSIGNEE ? '' : ASSIGNEE) : (OWNER[ch + '|' + r.label] ? '-' : '');
-  memos[k] = v; render(false); say(T().saving);
+  memos[k] = v; render(false);
   let err = '';
   try {
     const res = await fetch(BOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'm', key: k, value: v, code: teamCode() }) });
