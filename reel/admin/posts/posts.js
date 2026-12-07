@@ -1,296 +1,340 @@
-// REEL 投稿管理。SNS（X / Instagram / Telegram）ごとに、日付順で投稿の中身と進み具合を見る。
-// 投稿の文はリミテクハブの REEL 編集（Worker の /editor。メンバーだけ読める）から読む。この公開リポジトリには文を置かない。
+// REEL 投稿管理（ボード）。SNS（X / Instagram / Telegram）ごとに、月の投稿をカードで並べる。
+// カードを押すと、その日の投稿を開く：コピー・予約済みの記録・画像・作成／修正／削除（フィードは足す・消すが自由）。
+// 投稿の文はリミテクハブの REEL 編集（Worker の /editor。メンバーだけ読み書きできる）にある。この公開リポジトリには文を置かない。
 // 文の整形・画像プロンプトはハブと同じ関数（/remitech/reel-workflow.mjs）を使う。
-// 状態（企画中/準備OK/投稿済）とメモは、この端末のブラウザにだけ保存する。
+// 予約済み・投稿済の印はこの端末に保存し、X と IG フィードの予約はハブ（/book）にも記録する。
 import * as R from '/remitech/reel-workflow.mjs';
 import { igPrompt, storyPrompt, LOGO, ONE_SHOT } from './ig-prompt.js?v=5';
 
 const API = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/editor'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/editor'; } })();
-const HUB = '/remitech/#/prep/reel';
 const STORE = 'reel-admin-plan';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
-const wide = () => matchMedia('(min-width: 960px)').matches;
+const NAME = { X: 'X', IG: 'Instagram', TG: 'Telegram' };
+const HANDLE = { X: '@REEL_Experience', IG: '@reelofficialch', TG: 'Reel_Official' };
+const STATUS = { plan: '未作成', ready: '準備OK', booked: '予約済み', done: '投稿済' };
+const MAX_PARTS = 10;
 
-// 公式アカウントの最近の投稿（2026-12-01 に確認）。企画の目安。
-const REF = {
-  X: { name: 'X', url: 'https://x.com/REEL_Experience', handle: '@REEL_Experience',
-    style: '毎日1件。英語の短い2文（身近な場面 → 気づき）に、暗い青のAI画像1枚（「AIで作成」の表示つき）。週末はやわらかい振り返り。',
-    recent: '例：A reply arrives on a review you wrote a month ago. / The sale countdown keeps ticking.' },
-  IG: { name: 'Instagram', url: 'https://www.instagram.com/reelofficialch/', handle: '@reelofficialch',
-    style: '毎日1枚（4:5）。黒に近い紺の背景、青白い光、ガラスの物ひとつ。左上に白い太字の英語見出し、右下に REEL ロゴ。',
-    recent: '例：YOUR WORDS REACHED SOMEONE ／ …PLAY FORWARD.' },
-  TG: { name: 'Telegram', url: 'https://t.me/ReelOfficial', handle: 'Reel_Official（グループ）',
-    style: 'グループ（約50人）。外からは投稿が見えない。X と同じ日の 17:00 に、X と同じ英文を流す（ハブの設定）。',
-    recent: '' },
-};
-const STATUS = { plan: '企画中', ready: '準備OK', booked: '予約済み', done: '投稿済' };
-
-let weeks = [], visuals = {}, cores = {}, sns = 'X', plan = {}, sel = '', peek = '';  // peek: 予約済みの日を一時的に開いたとき  // sel: カレンダーで選んだ日（その1日だけ表示する）
+let weeks = [], visuals = {}, cores = {}, sns = 'X', plan = {}, open = '', edit = null, gallery = false, busy = false;
 try { plan = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch { plan = {}; }
-// ハブの予約（共有・公開の /book。本文なし）。IG フィードと X はここに記録し、予約ボードで他のメンバーも見られる（2026-12-01 remitech）
-// plan の hub: true は「ハブにも入れた」印。ハブで取り消されたら、こちらも取り消す
-const BOOK = API.replace(/\/editor$/, '/book');
-const HUBP = { IG: 'feed', X: '' };  // ハブに入れるもの：IG はフィード、X は1つ（Telegram・IG ストーリーはハブにまだ枠が無い）
-async function hubBook(date, platform, scheduled, retry = true) {
-  const a = hubToken(), w = weeks.find((x) => (x.days || []).some((d) => d.date === date));
-  if (!a || !w) return false;
-  try {
-    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.token }, body: JSON.stringify({ op: 'book', start: w.start, date, platform, scheduled, revision: w.revision }) });
-    if (r.status === 409 && retry) {  // ほかの人が同じ週を直したばかり：読みなおして1回だけやりなおす
-      const g = await fetch(API, { cache: 'no-store', headers: { Authorization: 'Bearer ' + a.token } });
-      if (g.ok) weeks = ((await g.json()).weeks || []).slice().sort((x, y) => x.start.localeCompare(y.start));
-      return hubBook(date, platform, scheduled, false);
-    }
-    if (!r.ok) return false;
-    const j = await r.json(); if (j.week) weeks = weeks.map((x) => (x.start === j.week.start ? j.week : x));
-    return true;
-  } catch { return false; }
-}
-// 読みこみ時：ハブの予約とこの端末の記録をそろえる
-async function syncHub() {
-  let slots = {}; try { const r = await fetch(BOOK, { cache: 'no-store' }); if (r.ok) slots = (await r.json()).slots || {}; else return; } catch { return; }
-  const push = [];
-  for (const d of days()) for (const pf of ['IG', 'X']) {
-    if (!d.posts?.[pf]) continue;
-    const on = !!slots[`reel|${d.date}|${pf}|17:00`]?.scheduled, k = pf + '|' + d.date, p = plan[k] || {};
-    // ハブの枠＝IG はフィード、X は本文（スレッド）。X のコメントはこの端末だけ
-    const mine = !!(p.feed || p.st === 'booked'), other = pf === 'IG' ? p.story : (p.cmt || !hasCmt(d.posts[pf], d.date));
-    if (on && !mine) { plan[k] = { ...p, feed: true, st: p.st === 'done' ? 'done' : other ? 'booked' : 'ready', hub: true }; }
-    else if (!on && mine && p.hub) { plan[k] = { ...p, feed: false, ...(p.st === 'booked' ? (pf === 'IG' ? { story: true } : { cmt: true }) : {}), st: p.st === 'done' ? 'done' : 'ready', hub: false }; }
-    else if (!on && mine && !p.hub && p.st !== 'done') push.push([d.date, pf]);
-    else if (on) plan[k] = { ...plan[k], hub: true };
-  }
-  savePlan(); render();
-  for (const [date, pf] of push) if (await hubBook(date, pf, true)) { plan[pf + '|' + date].hub = true; savePlan(); }
-}
 const savePlan = () => { try { localStorage.setItem(STORE, JSON.stringify(plan)); } catch {} };
-
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1600); }
-async function copy(text, msg) {
-  try { await navigator.clipboard.writeText(text); toast(msg || 'コピーしました'); }
-  catch { toast('コピーできませんでした'); }
-}
 
 function hubToken() {
   try { const a = JSON.parse(localStorage.getItem('remitech-auth') || 'null'); return a && a.token && a.exp > Date.now() ? a : null; } catch { return null; }
 }
+const auth = () => ({ Authorization: 'Bearer ' + hubToken()?.token });
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1800); }
+async function copy(text, msg) {
+  try { await navigator.clipboard.writeText(text); toast(msg || 'コピーしました'); } catch { toast('コピーできませんでした'); }
+}
+const sortWeeks = (ws) => ws.slice().sort((x, y) => x.start.localeCompare(y.start));
+async function reload() {
+  const r = await fetch(API, { cache: 'no-store', headers: auth() });
+  if (r.ok) weeks = sortWeeks((await r.json()).weeks || []);
+  return r;
+}
 
+// ---------- データ ----------
+const src = (s) => (s === 'TG' ? 'X' : s);  // Telegram は X の文を使う
+const key = (date) => sns + '|' + date;
+const weekOf = (date) => weeks.find((w) => w.start === R.monday(date));
+const dayOf = (date) => weekOf(date)?.days?.find((d) => d.date === date);
+const postFor = (date) => dayOf(date)?.posts?.[src(sns)];
+const isC = (p) => /comment/i.test(p.label || '');
+function partsOf(post, date) {
+  if (!post) return [];
+  const pf = src(sns);
+  if (post.parts?.length) return post.parts.map((p, i) => ({ label: p.label, en: R.formatEnglishPost(R.englishPart(post, i), date, pf), ja: p.ja }));
+  return [{ label: 'Feed 1', en: R.formatEnglishPost(R.english(post), date, pf), ja: post.ja }];
+}
+const feedText = (post, date) => partsOf(post, date).filter((p) => !isC(p)).map((p) => p.en).join('\n\n');
+function statusOf(date) {
+  const p = plan[key(date)], post = postFor(date);
+  if (p?.st === 'done') return 'done';
+  if (sns === 'IG') return p?.feed && p?.story ? 'booked' : post ? 'ready' : 'plan';
+  if (p?.st === 'booked' || p?.feed) return 'booked';
+  return post ? 'ready' : 'plan';
+}
+const partDone = (date, part) => { const p = plan[key(date)]; return !!(p?.[part] || ['booked', 'done'].includes(p?.st)); };
+function monthDays(month) {
+  const [y, m] = month.split('-').map(Number), n = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return Array.from({ length: n }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`);
+}
+function fillMonths() {
+  const today = R.today(), ms = new Set(weeks.flatMap((w) => (w.days || []).map((d) => d.date.slice(0, 7))));
+  ms.add(today.slice(0, 7));
+  const last = [...ms].sort().pop(); const [y, m] = last.split('-').map(Number);
+  ms.add(m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`);  // 次の月も作れるように
+  const list = [...ms].sort(), cur = $('month').value;
+  $('month').innerHTML = list.map((x) => `<option value="${x}">${x.replace('-', '年')}月</option>`).join('');
+  $('month').value = list.includes(cur) ? cur : list.includes(today.slice(0, 7)) ? today.slice(0, 7) : list[list.length - 1];
+}
+
+// ---------- ハブの予約（共有・公開の /book。本文なし） ----------
+const BOOK = API.replace(/\/editor$/, '/book');
+async function hubBook(date, platform, scheduled, retry = true) {
+  const w = weekOf(date); if (!hubToken() || !w) return false;
+  try {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', ...auth() }, body: JSON.stringify({ op: 'book', start: w.start, date, platform, scheduled, revision: w.revision }) });
+    if (r.status === 409 && retry) { await reload(); return hubBook(date, platform, scheduled, false); }
+    if (!r.ok) return false;
+    const j = await r.json(); if (j.week) putWeek(j.week);
+    return true;
+  } catch { return false; }
+}
+async function syncHub() {
+  let slots = {}; try { const r = await fetch(BOOK, { cache: 'no-store' }); if (!r.ok) return; slots = (await r.json()).slots || {}; } catch { return; }
+  for (const w of weeks) for (const d of w.days || []) for (const pf of ['IG', 'X']) {
+    if (!d.posts?.[pf]) continue;
+    const on = !!slots[`reel|${d.date}|${pf}|17:00`]?.scheduled, k = pf + '|' + d.date, p = plan[k] || {};
+    if (on && !p.feed) plan[k] = { ...p, feed: true, hub: true };
+    else if (!on && p.feed && p.hub && p.st !== 'done') plan[k] = { ...p, feed: false, st: p.st === 'booked' ? '' : p.st, hub: false };
+  }
+  savePlan(); render();
+}
+
+// ---------- 画像（ハブの /reel-img。メンバーだけ読める） ----------
+const IMG = API.replace(/\/editor$/, '/reel-img');
+let imgs = {}, imgOK = false; const imgURL = {};
+const ik = (pf, date) => pf + '|' + date;
+async function loadImgs() {
+  try { const r = await fetch(IMG, { cache: 'no-store', headers: auth() }); if (!r.ok) return; imgs = (await r.json()).items || {}; imgOK = true; render(); } catch {}
+}
+async function showImg(el) {
+  const k = el.dataset.img, it = imgs[k]; if (!it) return;
+  const c = imgURL[k]; if (c && c.at === it.at) { el.src = c.url; return; }
+  const [pf, date] = k.split('|');
+  try {
+    const r = await fetch(`${IMG}?pf=${pf}&date=${date}`, { headers: auth() }); if (!r.ok) return;
+    const url = URL.createObjectURL(await r.blob()); if (c) URL.revokeObjectURL(c.url);
+    imgURL[k] = { at: it.at, url }; document.querySelectorAll(`img[data-img="${k}"]`).forEach((x) => { x.src = url; });
+  } catch {}
+}
+const fillImgs = () => document.querySelectorAll('img[data-img]').forEach(showImg);
+async function putImg(pf, date, file, quiet) {
+  if (!hubToken()) { toast('ハブにログインしてください'); return false; }
+  if (!quiet) toast('画像を入れています…');
+  try {
+    // 画質を落とさないよう、原寸のまま送る（7.5MB まで）
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) throw new Error('PNG・JPEG・WebP だけ入れられます');
+    if (file.size > 7_500_000) throw new Error('7.5MB より大きい画像は入れられません');
+    const r = await fetch(`${IMG}?pf=${pf}&date=${date}`, { method: 'POST', headers: { 'Content-Type': file.type, ...auth() }, body: file });
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json(); imgs[ik(pf, date)] = { at: j.item.at, size: j.item.size, type: j.item.type };
+    if (!quiet) { toast('画像を入れました'); render(); } return true;
+  } catch (e) { toast('画像を入れられませんでした（' + (e.message || 'エラー') + '）'); return false; }
+}
+async function delImg(pf, date) {
+  try { const r = await fetch(IMG, { method: 'POST', headers: { 'Content-Type': 'application/json', ...auth() }, body: JSON.stringify({ op: 'delete', pf, date }) }); if (!r.ok) throw 0; delete imgs[ik(pf, date)]; toast('画像を外しました'); render(); }
+  catch { toast('画像を外せませんでした'); }
+}
+function promptFor(post, date) {
+  const concept = visuals[date + '|' + src(sns)] || '';
+  return sns === 'IG' ? igPrompt(feedText(post, date), concept, cores[date]) : ONE_SHOT + ' ' + R.imagePrompt(src(sns), post, concept) + ' ' + LOGO;
+}
+
+// ---------- 作成・修正・削除（ハブの /editor） ----------
+const ERR = { 'already-booked': 'ハブで予約済みの日は直せません。先に「予約済み」を外してください。', 'duplicate-text': 'ほかの日と同じ文になっています。', conflict: 'ほかの人が同じ週を直したばかりです。読みなおしたので、もう一度保存してください。', draft: '空のフィードがあるか、文が長すぎます。', structure: 'フィードの並びが正しくありません（コメントは最後に1つまで）。', theme: '週のテーマを入れてください。', 'theme-overlap': '近い週に同じテーマがあります。別のテーマにしてください。' };
+function putWeek(w) { weeks = sortWeeks([...weeks.filter((x) => x.start !== w.start), w]); }
+async function send(body) {
+  if (busy) return false; busy = true; render();
+  try {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', ...auth() }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.week) { putWeek(j.week); return true; }
+    if (r.status === 409 && j.error === 'conflict') await reload();
+    toast(ERR[j.error] || '保存できませんでした（' + (j.error || r.status) + '）'); return false;
+  } catch { toast('ハブにつながりませんでした'); return false; }
+  finally { busy = false; render(); }
+}
+function startEdit(date) {
+  const post = postFor(date);
+  const parts = post ? (post.parts?.length ? post.parts : [{ label: 'Feed 1', ja: post.ja, en: post.en }]).map((p, i) => ({ en: post.parts?.length ? R.englishPart(post, i) : R.english(post), ja: p.ja || '', comment: isC(p) }))
+    : [{ en: '', ja: '', comment: false }];
+  edit = { date, parts, theme: weekOf(date)?.theme || '' };
+}
+function readEdit() {
+  document.querySelectorAll('[data-ed]').forEach((t) => { const [i, f] = t.dataset.ed.split('|'); if (f === 'theme') edit.theme = t.value; else edit.parts[+i][f] = t.value; });
+}
+async function saveEdit() {
+  readEdit();
+  const date = edit.date, w = weekOf(date), post = postFor(date);
+  const parts = edit.parts.map((p) => ({ ja: p.ja.trim(), en: p.en.trim(), ...(p.comment ? { comment: true } : {}) }));
+  if (parts.some((p) => !p.en || !p.ja)) { toast('英語と日本語の両方を入れてください（空のフィードは × で消せます）'); return; }
+  const body = { op: post ? 'edit' : 'draft', start: R.monday(date), date, platform: src(sns), revision: w?.revision || 0, parts };
+  if (!w) { if (!edit.theme.trim()) { toast(ERR.theme); return; } body.theme = edit.theme.trim(); body.arc = edit.theme.trim(); }
+  if (await send(body)) { edit = null; toast(post ? '保存しました' : '作成しました'); render(); }
+}
+async function deletePost(date) {
+  const w = weekOf(date); if (!w || !postFor(date)) return;
+  if (!confirm(`${+date.slice(5, 7)}/${+date.slice(8)} の${NAME[src(sns)]}の投稿を消しますか？`)) return;
+  if (await send({ op: 'delete', start: w.start, date, platform: src(sns), revision: w.revision })) { edit = null; toast('消しました'); render(); }
+}
+
+// ---------- 予約済みの記録 ----------
+function setBook(date, part, on) {
+  const k = key(date); plan[k] = { ...(plan[k] || {}) };
+  if (part === 'all') { Object.assign(plan[k], { feed: false, story: false, st: '' }); }
+  else { plan[k][part] = on; if (!on && plan[k].st === 'booked') plan[k].st = ''; }
+  savePlan(); render();
+  toast(on ? '予約済みにしました' : '予約済みを外しました');
+  const pf = sns === 'TG' ? '' : sns;
+  if (pf && (part === 'feed' || part === 'all')) hubBook(date, pf, on && part !== 'all').then((ok) => { if (ok) { plan[k].hub = on; savePlan(); } else toast('ハブへの記録ができませんでした。この端末には残っています'); });
+}
+
+// ---------- 描画 ----------
+const md = (date) => `${+date.slice(5, 7)}/${+date.slice(8)}（${WD[new Date(date + 'T00:00:00Z').getUTCDay()]}）`;
+function card(date, today) {
+  const post = postFor(date), st = statusOf(date), parts = partsOf(post, date), feeds = parts.filter((p) => !isC(p)), k = ik(src(sns), date);
+  const thumb = imgs[k] && sns !== 'TG' ? `<img class="c-img" data-img="${k}" alt="">` : '';
+  return `<button type="button" class="card-d s-${st}${date === today ? ' today' : ''}${date === open ? ' sel' : ''}" data-open="${date}">
+    <span class="c-h"><b>${+date.slice(8)}</b><small>${WD[new Date(date + 'T00:00:00Z').getUTCDay()]}</small><i>${STATUS[st]}</i></span>
+    ${post ? `${thumb}<span class="c-t">${esc(feeds[0]?.en || '')}</span><span class="c-n">${feeds.length}フィード${parts.length > feeds.length ? '＋コメント' : ''}</span>` : `<span class="c-add">${sns === 'TG' ? 'Xの文がありません' : '＋ 作成'}</span>`}
+  </button>`;
+}
+function editor() {
+  const w = weekOf(edit.date), n = edit.parts.length, hasC = edit.parts.some((p) => p.comment);
+  const row = (p, i) => `<section class="blk ed${p.comment ? ' blk-comment' : ''}">
+      <header><b>${p.comment ? 'COMMENT' : 'FEED ' + (edit.parts.slice(0, i + 1).filter((x) => !x.comment).length)}${i === 0 && !p.comment && sns !== 'IG' ? ' <small>画像つき</small>' : ''}</b>
+        <span class="hd">${i > 0 ? `<button type="button" class="cp" data-ed-act="up" data-i="${i}" aria-label="上へ">↑</button>` : ''}${n > 1 ? `<button type="button" class="cp" data-ed-act="del" data-i="${i}" aria-label="このフィードを消す">×</button>` : ''}</span></header>
+      <label>英語（投稿する文）<textarea data-ed="${i}|en" rows="3">${esc(p.en)}</textarea></label>
+      <label>日本語<textarea data-ed="${i}|ja" rows="2">${esc(p.ja)}</textarea></label>
+    </section>`;
+  return `${w ? '' : `<label class="ed-theme">週のテーマ（この週の最初の投稿です）<input data-ed="0|theme" value="${esc(edit.theme)}" placeholder="例：平日の夜のゲーマーあるある"></label>`}
+    ${edit.parts.map(row).join('')}
+    <div class="acts">${n < MAX_PARTS ? `<button type="button" data-ed-act="add">＋ フィードを足す</button>` : ''}${!hasC && n < MAX_PARTS ? `<button type="button" data-ed-act="addc">＋ コメントを足す</button>` : ''}</div>
+    <div class="acts end"><button type="button" data-ed-act="cancel">やめる</button><button type="button" class="main" data-ed-act="save"${busy ? ' disabled' : ''}>${busy ? '保存しています…' : postFor(edit.date) ? '保存する' : '作成する'}</button></div>`;
+}
+function detail(date) {
+  const post = postFor(date), st = statusOf(date), parts = partsOf(post, date), k = ik(src(sns), date), has = !!imgs[k];
+  const days = monthDays($('month').value), i = days.indexOf(date);
+  const head = `<div class="dt-h"><button type="button" class="cp" data-open="${days[i - 1] || ''}"${i > 0 ? '' : ' disabled'} aria-label="前の日">‹</button>
+    <div><b>${md(date)}</b><small>${esc(weekOf(date)?.theme || '')}</small></div>
+    <button type="button" class="cp" data-open="${days[i + 1] || ''}"${i < days.length - 1 ? '' : ' disabled'} aria-label="次の日">›</button>
+    <button type="button" class="cp x" data-close aria-label="閉じる">×</button></div>`;
+  if (edit && edit.date === date) return head + editor();
+  if (!post) return head + (sns === 'TG' ? '<p class="empty">Telegram は X の文を使います。X で作成してください。</p>' : `<p class="empty">まだ投稿がありません。</p><div class="acts"><button type="button" class="main" data-ed-act="new">＋ この日の投稿を作成</button></div>`);
+  let n = 0;
+  const blocks = parts.map((p, j) => `<section class="blk${isC(p) ? ' blk-comment' : ''}"><header><b>${isC(p) ? 'COMMENT' : 'FEED ' + ++n}</b><button type="button" class="cp" data-copy="${j}">コピー</button></header>
+      <p class="text">${esc(p.en)}</p>${p.ja ? `<details><summary>日本語</summary><p class="text">${esc(p.ja)}</p></details>` : ''}</section>`).join('');
+  const bookBtn = (part, label) => partDone(date, part)
+    ? `<button type="button" class="booked" data-book="${part}" data-on="0">✓ ${label}予約済み</button>`
+    : `<button type="button" class="book" data-book="${part}" data-on="1">☐ ${label}予約済みにする</button>`;
+  const books = st === 'done' ? '<span class="booked-mark">✓ 投稿済み</span>' : sns === 'IG' ? bookBtn('feed', 'フィード') + bookBtn('story', 'ストーリー') : bookBtn('feed', '');
+  const image = sns === 'TG' ? '' : `<section class="blk blk-image"><header><b>IMAGE</b></header>
+      ${has ? `<img class="pv-img" data-img="${k}" alt="${date} の画像">` : `<p class="hint">${imgOK ? '画像はまだ入っていません。' : '画像の置き場に接続できません。'}</p>`}
+      <div class="acts"><label class="up">${has ? '画像を入れかえる' : '画像を入れる'}<input type="file" accept="image/*" data-up="${k}" hidden></label>${has ? `<button type="button" data-imgdel>外す</button>` : ''}
+        <button type="button" data-prompt="feed">${sns === 'IG' ? 'フィード（4:5）' : '画像（16:9）'}のプロンプト</button>${sns === 'IG' ? `<button type="button" data-prompt="story">ストーリー（9:16）のプロンプト</button>` : ''}</div></section>`;
+  return head + `<div class="acts">${books}<button type="button" data-copyall>本文をまとめてコピー</button></div>${blocks}${image}
+    ${sns === 'TG' ? '' : `<div class="acts end"><button type="button" data-ed-act="edit"${st === 'booked' || st === 'done' ? ' title="予約済みの日はハブで直せないことがあります"' : ''}>修正する</button><button type="button" class="danger" data-ed-act="delete">削除</button></div>`}
+    <details class="st-more"><summary>状態を変える</summary><div class="acts"><button type="button" data-st="done">投稿済みにする</button><button type="button" data-st="">記録を外す</button></div></details>`;
+}
+function render() {
+  if (!weeks) return;
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.sns === sns)));
+  const month = $('month').value, today = R.today(), ds = monthDays(month);
+  const cnt = { ready: 0, booked: 0, done: 0 }; ds.forEach((d) => { const s = statusOf(d); if (s in cnt) cnt[s]++; });
+  $('count').textContent = `作成 ${cnt.ready + cnt.booked + cnt.done}/${ds.length} ・ 予約済み ${cnt.booked + cnt.done}`;
+  if (gallery) {
+    const pf = src(sns);
+    $('board').innerHTML = `<div class="gal">${ds.filter((d) => imgs[ik(pf, d)]).map((d) => `<button type="button" class="gal-i" data-open="${d}"><img data-img="${ik(pf, d)}" alt="${d}"><span>${md(d)}</span></button>`).join('') || '<p class="empty">この月の画像はまだ入っていません。</p>'}</div>`;
+  } else {
+    // 週ごとの行（月〜日）。行の頭に週のテーマ
+    let html = '', first = new Date(ds[0] + 'T00:00:00Z').getUTCDay();
+    const lead = (first + 6) % 7;
+    for (let i = -lead; i < ds.length; i += 7) {
+      const row = Array.from({ length: 7 }, (_, j) => ds[i + j]);
+      const anyDate = row.find(Boolean), th = weekOf(anyDate)?.theme || '';
+      html += `<div class="wk"><p class="wk-h">${esc(th) || '<span>テーマ未定</span>'}</p><div class="wk-r">${row.map((d) => (d ? card(d, today) : '<span class="pad"></span>')).join('')}</div></div>`;
+    }
+    $('board').innerHTML = html;
+  }
+  const dt = $('detail');
+  if (open) { dt.innerHTML = detail(open); dt.hidden = false; document.body.classList.add('dt-open'); }
+  else { dt.hidden = true; dt.innerHTML = ''; document.body.classList.remove('dt-open'); }
+  $('galbtn').hidden = $('bulk').hidden = sns === 'TG'; $('galbtn').textContent = gallery ? 'ボードに戻る' : '画像の一覧';
+  fillImgs();
+}
+function openDay(date) { if (edit && edit.date !== date) { readEdit(); if (!confirm('編集中の内容を捨てて移りますか？')) return; edit = null; } open = date; render(); }
+
+// ---------- 操作 ----------
+document.addEventListener('click', async (e) => {
+  const t = e.target;
+  const o = t.closest('[data-open]'); if (o) { if (o.dataset.open) { gallery = false; openDay(o.dataset.open); } return; }
+  if (t.closest('[data-close]') || t.id === 'detail-bg') { if (edit) { readEdit(); if (!confirm('編集中の内容を捨てますか？')) return; } edit = null; open = ''; render(); return; }
+  if (t.closest('#galbtn')) { gallery = !gallery; render(); return; }
+  if (!open) return;
+  const date = open, post = postFor(date), parts = partsOf(post, date);
+  const c = t.closest('[data-copy]'); if (c) { copy(parts[+c.dataset.copy]?.en || '', 'コピーしました'); return; }
+  if (t.closest('[data-copyall]')) { copy(feedText(post, date), '本文をまとめてコピーしました'); return; }
+  const b = t.closest('[data-book]'); if (b) { setBook(date, b.dataset.book, b.dataset.on === '1'); return; }
+  const s = t.closest('[data-st]'); if (s) { const k = key(date); if (s.dataset.st === 'done') { plan[k] = { ...(plan[k] || {}), st: 'done' }; savePlan(); render(); toast('投稿済みにしました'); } else setBook(date, 'all', false); return; }
+  if (t.closest('[data-imgdel]')) { if (confirm('この日の画像を外しますか？')) delImg(src(sns), date); return; }
+  const p = t.closest('[data-prompt]'); if (p) { copy(p.dataset.prompt === 'story' ? storyPrompt(feedText(post, date), visuals[date + '|IG'] || '', cores[date]) : promptFor(post, date), '画像プロンプトをコピーしました'); return; }
+  const a = t.closest('[data-ed-act]'); if (!a) return;
+  const act = a.dataset.edAct;
+  if (act === 'new' || act === 'edit') { startEdit(date); render(); document.querySelector('[data-ed]')?.focus(); return; }
+  if (act === 'delete') { deletePost(date); return; }
+  if (!edit) return;
+  readEdit();
+  if (act === 'cancel') { edit = null; render(); return; }
+  if (act === 'save') { saveEdit(); return; }
+  const i = +a.dataset.i, ps = edit.parts, ci = ps.findIndex((x) => x.comment);
+  if (act === 'add') ps.splice(ci < 0 ? ps.length : ci, 0, { en: '', ja: '', comment: false });
+  if (act === 'addc') ps.push({ en: '', ja: '', comment: true });
+  if (act === 'del') ps.splice(i, 1);
+  if (act === 'up' && !ps[i].comment) [ps[i - 1], ps[i]] = [ps[i], ps[i - 1]];
+  if (ps.findIndex((x) => x.comment) >= 0) edit.parts = [...ps.filter((x) => !x.comment), ...ps.filter((x) => x.comment)];
+  render();
+});
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.dataset.up) { const f = t.files?.[0]; const [pf, date] = t.dataset.up.split('|'); if (f) putImg(pf, date, f); }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open && !edit) { open = ''; render(); } });
+document.querySelector('.tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-sns]'); if (!b) return;
+  if (edit) { readEdit(); if (!confirm('編集中の内容を捨てますか？')) return; edit = null; }
+  sns = b.dataset.sns; try { localStorage.setItem(STORE + '-sns', sns); } catch {} render();
+});
+$('month').addEventListener('change', () => { edit = null; open = ''; render(); });
+// まとめて入れる：ファイル名の日付（MMDD か YYYY-MM-DD）で、いま選んでいる月・SNSの日に入れる
+$('bulkin').addEventListener('change', async (e) => {
+  const files = [...e.target.files], y = $('month').value.slice(0, 4), m = $('month').value.slice(5, 7), pf = src(sns), todo = [];
+  for (const f of files) {
+    const a = /^(\d{2})(\d{2})\.(png|jpe?g|webp)$/i.exec(f.name), b = /^(\d{4})-(\d{2})-(\d{2})\.(png|jpe?g|webp)$/i.exec(f.name);
+    const date = a ? `${y}-${a[1]}-${a[2]}` : b ? `${b[1]}-${b[2]}-${b[3]}` : '';
+    if (date && date.slice(5, 7) === m && postFor(date)) todo.push([date, f]);
+  }
+  e.target.value = '';
+  if (!todo.length) { toast('この月の日付のファイルがありませんでした'); return; }
+  let ok = 0; for (const [date, f] of todo) { toast(`画像を入れています… ${ok + 1}/${todo.length}`); if (await putImg(pf, date, f, true)) ok++; }
+  toast(`${ok}/${todo.length}枚 入れました`); render();
+});
+try { sns = localStorage.getItem(STORE + '-sns') || 'X'; } catch {}
+if (!NAME[sns]) sns = 'X';
+
+// ---------- 入口：REEL のログイン → ハブのメンバー確認 ----------
 function gate(html) { $('gate').innerHTML = html; $('gate').hidden = false; $('body').hidden = true; }
-
 async function load() {
-  const a = hubToken();
-  if (!a) { gate('<p>投稿の文はリミテクハブにあります。リミテクハブにメンバーでログインしてから、このページを開きなおしてください。</p><a class="btn primary" href="/remitech/">リミテクハブでログイン</a>'); return; }
+  if (!hubToken()) { gate('<p>投稿の文はリミテクハブにあります。リミテクハブにメンバーでログインしてから、このページを開きなおしてください。</p><a class="btn primary" href="/remitech/">リミテクハブでログイン</a>'); return; }
   gate('<p>読みこんでいます…</p>');
   try {
     const [r, v, c] = await Promise.all([
-      fetch(API, { cache: 'no-store', headers: { Authorization: 'Bearer ' + a.token } }),
+      reload(),
       fetch('/remitech/reel-visuals.json', { cache: 'no-cache' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({})),
       fetch('ig-core.json', { cache: 'no-cache' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({})),
     ]);
     if (r.status === 401 || r.status === 403) { gate('<p>リミテクハブのメンバーとして読めませんでした。ハブでログインしなおしてください。</p><a class="btn primary" href="/remitech/">リミテクハブへ</a>'); return; }
     if (!r.ok) throw new Error(r.status);
-    weeks = ((await r.json()).weeks || []).slice().sort((x, y) => x.start.localeCompare(y.start));
     visuals = v || {}; cores = c || {};
   } catch (e) { gate('<p>読みこめませんでした（' + esc(e.message || 'エラー') + '）。少し待ってから開きなおしてください。</p>'); return; }
   $('gate').hidden = true; $('body').hidden = false;
-  fillMonths(); render(); syncHub();
+  fillMonths();
+  if (/^#d-\d{4}-\d{2}-\d{2}$/.test(location.hash)) { open = location.hash.slice(3); $('month').value = open.slice(0, 7); }
+  render(); syncHub(); loadImgs();
 }
-
-function days() {
-  const out = [];
-  for (const w of weeks) for (const d of w.days || []) out.push({ ...d, week: w });
-  return out;
-}
-function fillMonths() {
-  const today = R.today();
-  const ms = [...new Set(days().map((d) => d.date.slice(0, 7)))].sort();
-  if (!ms.includes(today.slice(0, 7))) ms.push(today.slice(0, 7));
-  $('month').innerHTML = ms.map((m) => `<option value="${m}">${m.replace('-', '年')}月</option>`).join('');
-  $('month').value = ms.includes(today.slice(0, 7)) ? today.slice(0, 7) : ms[ms.length - 1];
-}
-
-// Telegram は X の文を使う
-const src = (s) => (s === 'TG' ? 'X' : s);
-const key = (date) => sns + '|' + date;
-const hasCmt = (post, date) => partsOf(post, date).some((p) => /comment/i.test(p.label));
-// X・Telegram：本文（FEED 1〜3 は1つのスレッド）とコメントを別々に記録。両方そろったら予約済み（コメントがない日は本文だけで）
-function statusOf(d, post) {
-  const p = plan[key(d.date)];
-  if (p?.st === 'done') return 'done';
-  if (sns === 'IG') return p?.feed && p?.story ? 'booked' : p?.st || (post ? 'ready' : 'plan');
-  if (p?.st === 'booked' || (p?.feed && (p.cmt || !hasCmt(post, d.date)))) return 'booked';
-  return p?.st || (post ? 'ready' : 'plan');
-}
-const dayDone = (date) => ['booked', 'done'].includes(statusOf({ date }, postFor(date)));
-// IG はフィードとストーリーズを別々に予約する（先にフィードを順に、そのあとストーリーズを順に）
-const IGP = { feed: 'フィード', story: 'ストーリーズ' }, IGB = { feed: 'フィード', story: 'ストーリー' };
-const partDone = (date, part) => { const p = plan[key(date)]; return !!(p?.[part] || ['booked', 'done'].includes(p?.st)); };
-const XB = { feed: '本文', cmt: 'コメント' };
-// 次にやる日：IG はフィードの未予約が残っていればフィード、なければストーリーズ
-function nextTodo(vis, from, part) {
-  const today = R.today();
-  if (sns !== 'IG') return vis.find((x) => x >= from && !dayDone(x));
-  const order = part === 'story' ? ['story'] : ['feed', 'story'];
-  for (const pt of order) { const x = vis.find((y) => y >= (pt === part ? from : today) && !partDone(y, pt)); if (x) return x; }
-}
-
-function partsOf(post, date) {
-  if (!post) return [];
-  const pf = src(sns);
-  if (post.parts?.length) return post.parts.map((p, i) => ({ label: p.label, en: R.formatEnglishPost(R.englishPart(post, i), date, pf), ja: p.ja }));
-  return [{ label: '', en: R.formatEnglishPost(R.english(post), date, pf), ja: post.ja }];
-}
-
-function render() {
-  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.sns === sns)));
-  const ref = REF[sns];
-  $('ref').innerHTML = `<b>最近の投稿 ・ ${esc(ref.name)}</b><p>${esc(ref.style)}</p>${ref.recent ? `<p>${esc(ref.recent)}</p>` : ''}<p><a href="${ref.url}" target="_blank" rel="noopener">${esc(ref.handle)} を開く</a></p>`;
-  const month = $('month').value, only = $('only').value, today = R.today();
-  const list = days().filter((d) => d.date.startsWith(month));
-  let html = '', jump = '', ready = 0;
-  // 表示する1日：選んだ日 → 次のタスク → 今日 → その月の最初の日（絞りこみに合う日の中から）
-  const visible = list.filter((d) => !only || statusOf(d, d.posts?.[src(sns)]) === only).map((d) => d.date);
-  // はじめは「今日から先の、まだ予約していない日」＝次のタスク
-  const todo = nextTodo(visible, today);
-  if (!visible.includes(sel)) sel = todo || (visible.includes(today) ? today : visible[0] || '');
-  const open = wide() ? ' open' : '';
-  for (const d of list) {
-    const post = d.posts?.[src(sns)];
-    const st = statusOf(d, post);
-    if (st !== 'plan') ready++;
-    if (only && st !== only) continue;
-    const dt = new Date(d.date + 'T00:00:00Z');
-    jump += `<a href="#d-${d.date}" data-day="${d.date}"${jump ? '' : ` style="--start:${(dt.getUTCDay() + 6) % 7 + 1}"`} class="j-${st}${sns === 'IG' && st !== 'booked' && st !== 'done' && partDone(d.date, 'feed') ? ' j-half' : ''}${d.date === today ? ' j-today' : ''}${d.date === sel ? ' j-sel' : ''}"${d.date === sel ? ' aria-current="date"' : ''} title="${sns === 'IG' ? `フィード：${partDone(d.date, 'feed') ? '予約済み' : 'まだ'} ／ ストーリー：${partDone(d.date, 'story') ? '予約済み' : 'まだ'}` : STATUS[st]}">${+d.date.slice(8)}<small>${WD[dt.getUTCDay()]}</small>${sns === 'IG' && post ? `<span class="fs"><i class="${partDone(d.date, 'feed') ? 'on' : ''}">F</i><i class="${partDone(d.date, 'story') ? 'on' : ''}">S</i></span>` : ''}</a>`;
-    if (d.date !== sel) continue;
-    const i = visible.indexOf(sel);
-    html += `<div class="daynav"><button type="button" data-day="${visible[i - 1] || ''}"${i > 0 ? '' : ' disabled'} aria-label="前の日">‹ 前の日</button><h2 class="week">${esc(d.week.theme || '')}<small>${esc(d.week.angle || '')}</small></h2><button type="button" data-day="${visible[i + 1] || ''}"${i < visible.length - 1 ? '' : ' disabled'} aria-label="次の日">次の日 ›</button></div>`;
-    const parts = partsOf(post, d.date);
-    // 区分ごとのブロック（FEED・COMMENT・IMAGE）。ブロックの右上にその区分のコピー
-    const isC = (p) => /comment/i.test(p.label);
-    const feeds = parts.filter((p) => !isC(p)), comments = parts.filter(isC);
-    // X・Telegram：コピーの右に予約済み。FEED 1〜3 は同じ1つの記録、コメントは別
-    const xBook = (part) => sns === 'IG' || st === 'done' ? '' : partDone(d.date, part)
-      ? `<button class="booked" role="switch" aria-checked="true" data-act="unbook" data-part="${part}" data-date="${d.date}" title="押すと記録を取り消します">✓ 予約済み</button>`
-      : `<button class="book" role="switch" aria-checked="false" data-act="book" data-part="${part}" data-date="${d.date}" title="SNSで${XB[part]}の予約を済ませたら押す記録用。ここから投稿はしません">☐ 予約済み</button>`;
-    const block = (kind, title, p, i) => `<section class="blk blk-${kind}">
-        <header><b>${title}</b><span class="hd"><button class="cp" data-act="part" data-kind="${kind}" data-i="${i}" data-date="${d.date}">コピー</button>${xBook(kind === 'comment' ? 'cmt' : 'feed')}</span></header>
-        <p class="text">${esc(p.en)}</p>${p.ja ? `<details${open}><summary>日本語</summary><p class="text">${esc(p.ja)}</p></details>` : ''}
-      </section>`;
-    const body = parts.length
-      ? feeds.map((p, i) => block('feed', feeds.length > 1 ? `FEED ${i + 1}` : 'FEED', p, i)).join('') + comments.map((p, i) => block('comment', 'COMMENT', p, i)).join('')
-      : `<p class="empty">まだ文がありません。<a href="${HUB}?date=${d.date}&sns=${src(sns)}">ハブで書く</a></p>`;
-    const igBook = (part) => st === 'done' ? `<span class="booked-mark">✓ 投稿済み</span>` : partDone(d.date, part)
-      ? `<button class="booked" role="switch" aria-checked="true" data-act="unbook" data-part="${part}" data-date="${d.date}" title="押すと記録を取り消します">✓ ${IGB[part]}予約済み<small>（取り消す）</small></button>`
-      : `<button class="book" role="switch" aria-checked="false" data-act="book" data-part="${part}" data-date="${d.date}" title="SNSで予約を済ませたら押す記録用。ここから投稿はしません">☐ ${IGB[part]}予約済み</button>`;
-    const image = parts.length && sns !== 'TG' ? `<section class="blk blk-image">
-        <header><b>IMAGE</b></header>
-        <div class="img-acts">
-          ${sns === 'IG' ? `<div class="img-row"><button class="cp" data-act="img" data-date="${d.date}">フィード（4:5）をコピー</button><div class="acts">${igBook('feed')}</div></div>
-          <div class="img-row"><button class="cp" data-act="story" data-date="${d.date}">ストーリー（9:16）をコピー</button><div class="acts">${igBook('story')}</div></div>`
-          : `<button class="cp" data-act="img" data-date="${d.date}">画像（16:9）のプロンプトをコピー</button>`}
-        </div>
-        <p class="hint">ロゴ画像を添付して生成すると、ロゴがそのまま入ります。</p>
-      </section>` : '';
-    // SNS側で投稿予約を済ませたら押す、記録だけのチェック（ここから予約・投稿はしない）。この端末に保存
-    const book = parts.length && sns !== 'IG' && st === 'done' ? `<span class="booked-mark">✓ 投稿済み</span>` : '';
-    html += `<article class="day${st === 'done' ? ' done' : ''}${d.date === today ? ' today' : ''}" id="d-${d.date}">
-      <div class="day-h"><time datetime="${d.date}">${+d.date.slice(5, 7)}/${+d.date.slice(8)}（${WD[dt.getUTCDay()]}）</time><span class="focus">${esc(d.focus || '')}</span>
-        <select class="st" data-date="${d.date}" aria-label="状態">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === st ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
-      ${(st === 'booked' || st === 'done') && peek !== key(d.date)
-        ? `<div class="hidden-post"><p>${st === 'done' ? '✓ 投稿済み' : '✓ 予約済み'}。内容はたたんでいます（カレンダーでこの日を押すと見られます）。</p><div class="acts">${st === 'booked' ? `<button type="button" data-act="unbook" data-date="${d.date}">予約済みを取り消す</button>` : ''}${visible[i + 1] ? `<button type="button" class="cp" data-day="${visible[i + 1]}">次の日へ ›</button>` : ''}</div></div>`
-        : `<div class="col-text">${body}</div>
-      <div class="col-side">${image}${book ? `<div class="acts">${book}</div>` : ''}</div>`}
-    </article>`;
-  }
-  $('list').innerHTML = html || '<p class="empty">この月の投稿はまだありません。</p>';
-  $('jump').innerHTML = jump;
-  if (sns === 'IG' && list.length) {  // IG はフィードとストーリーの予約の進み具合を別々に
-    const n = list.length, f = list.filter((d) => partDone(d.date, 'feed')).length, st = list.filter((d) => partDone(d.date, 'story')).length;
-    const bar = (label, k, x) => `<span class="prog prog-${k}"><b>${label}</b> ${x}/${n}<i><s style="width:${Math.round(x / n * 100)}%"></s></i></span>`;
-    $('count').innerHTML = bar('フィード', 'f', f) + bar('ストーリー', 's', st) + '<span class="legend"><i class="on">F</i><i class="on">S</i> 予約済み　<i>F</i><i>S</i> まだ</span>';
-  } else $('count').textContent = list.length ? `準備OK以降 ${ready}/${list.length}日` : '';
-}
-
-const feedText = (post, date) => partsOf(post, date).filter((p) => !/comment/i.test(p.label)).map((p) => p.en).join('\n\n');
-
-// IG は 12月IGプロンプトと同じ形（ig-prompt.js）、X はハブと同じ形
-function promptFor(post, date) {
-  const concept = visuals[date + '|' + src(sns)] || '';
-  // 画像の文字は本文（Feed）だけから。コメント欄の文は使わない
-  const feed = feedText(post, date);
-  return sns === 'IG' ? igPrompt(feed, concept, cores[date]) : ONE_SHOT + ' ' + R.imagePrompt(src(sns), post, concept) + ' ' + LOGO;
-}
-
-function postFor(date) {
-  const d = days().find((x) => x.date === date);
-  return d && d.posts?.[src(sns)];
-}
-
-$('list').addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-act]'); if (!b) return;
-  const date = b.dataset.date, post = postFor(date); if (!post) return;
-  const ps = partsOf(post, date), isC = (p) => /comment/i.test(p.label);
-  if (b.dataset.act === 'part') { const list = ps.filter((p) => (b.dataset.kind === 'comment') === isC(p)); copy(list[+b.dataset.i]?.en || '', (b.dataset.kind === 'comment' ? 'コメント' : '本文') + 'をコピーしました'); return; }
-  if (b.dataset.act === 'body') copy(ps.filter((p) => !isC(p)).map((p) => p.en).join('\n\n'), '本文をコピーしました');
-  if (b.dataset.act === 'comment') copy(ps.filter(isC).map((p) => p.en).join('\n\n'), 'コメントをコピーしました');
-  if (b.dataset.act === 'book' || b.dataset.act === 'unbook') {
-    const k = key(date), on = b.dataset.act === 'book', part = b.dataset.part || 'feed'; plan[k] = plan[k] || {};
-    if (!b.dataset.part) {  // たたんだ日の「予約済みを取り消す」：その日の記録をぜんぶ取り消す
-      Object.assign(plan[k], { feed: false, story: false, cmt: false, st: 'ready' });
-    } else if (sns === 'IG') {  // IG：フィード・ストーリーズを別々に記録。両方そろったら予約済み
-      if (plan[k].st === 'booked') { plan[k].feed = plan[k].story = true; }
-      plan[k][part] = on; plan[k][part + 'At'] = on ? new Date().toISOString() : undefined;
-      plan[k].st = plan[k].feed && plan[k].story ? 'booked' : 'ready';
-    } else {  // X・Telegram：本文（FEED 1〜3 まとめて）とコメントを別々に。両方そろったら予約済み
-      if (plan[k].st === 'booked') { plan[k].feed = plan[k].cmt = true; }
-      plan[k][part] = on; plan[k][part + 'At'] = on ? new Date().toISOString() : undefined;
-      plan[k].st = 'ready'; plan[k].st = dayDone(date) ? 'booked' : 'ready';  // いったん ready にしてから数えなおす
-    }
-    const whole = sns === 'IG' ? false : plan[k].st === 'booked';
-    peek = '';
-    if (on) {  // 予約したら次のまだの日へ（IG はフィードならフィード、ストーリーズならストーリーズの次）
-      const vis = days().filter((x) => x.date.startsWith($('month').value)).map((x) => x.date);
-      // X・Telegram は本文とコメントの両方そろったら次の日付へ。片方だけならこの日のまま
-      const next = sns === 'IG' ? nextTodo(vis.filter((x) => x !== date), date, part) : whole ? vis.find((x) => x > date && !dayDone(x)) : '';
-      if (next) sel = next; else peek = key(date);
-    } else peek = key(date);
-    const what = (sns === 'IG' ? IGP[part] : XB[part]) + 'を';
-    savePlan(); render(); toast(on ? what + '予約済みにしました。' + (sns === 'IG' || whole ? '次の投稿へ' : '') : what + '予約済みの記録を取り消しました');
-    // IG フィード・X はハブにも（予約ボードで共有）。Telegram は X の文でもハブには入れない
-    const pf = sns === 'TG' ? '' : sns;
-    if (pf && part === 'feed') hubBook(date, pf, on).then((ok) => { if (ok) { plan[k].hub = on; savePlan(); } else toast('ハブへの記録ができませんでした。この端末には残っています'); });
-    return;
-  }
-  if (b.dataset.act === 'story') copy(storyPrompt(feedText(post, date), visuals[date + '|IG'] || '', cores[date]), 'ストーリーズの画像プロンプトをコピーしました');
-  if (b.dataset.act === 'img') copy(promptFor(post, date), '画像プロンプトをコピーしました');
-});
-$('list').addEventListener('change', (e) => {
-  const t = e.target; if (!t.dataset.date) return;
-  const k = key(t.dataset.date); plan[k] = plan[k] || {};
-  if (t.matches('select')) { plan[k].st = t.value; savePlan(); render(); }
-});
-document.querySelector('.tabs').addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-sns]'); if (!b) return;
-  sns = b.dataset.sns; try { localStorage.setItem(STORE + '-sns', sns); } catch {}
-  // チャンネルを替えたら、そのチャンネルでまだ予約していない最初の1件から
-  sel = ''; peek = ''; history.replaceState(null, '', location.pathname + location.search); render();
-});
-$('month').addEventListener('change', render);
-// カレンダー・前後の日：選んだ1日だけ描きなおす
-document.addEventListener('click', (e) => {
-  const a = e.target.closest('[data-day]'); if (!a || !a.dataset.day) return;
-  e.preventDefault(); sel = a.dataset.day; peek = key(sel); history.replaceState(null, '', '#d-' + sel); render();
-  if (!wide()) $('list').scrollIntoView({ block: 'start', behavior: 'smooth' });
-});
-if (/^#d-\d{4}-\d{2}-\d{2}$/.test(location.hash)) sel = location.hash.slice(3);
-matchMedia('(min-width: 960px)').addEventListener('change', () => { if (weeks.length) render(); });
-$('only').addEventListener('change', render);
-try { sns = localStorage.getItem(STORE + '-sns') || 'X'; } catch {}
-if (!REF[sns]) sns = 'X';
-
-// 入口：まず REEL のログイン（Google・メール）。そのあとハブのメンバー確認。
 let started = false;
 function onUser(u) {
   if (!u) { started = false; gate('<p>このページは管理用です。ログインしてください。</p><a class="btn primary" href="../../login/">ログインする</a>'); return; }
