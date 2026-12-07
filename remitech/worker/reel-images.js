@@ -14,9 +14,8 @@ const keyOf = (pf, date) => `reel:img:${pf}:${date}`;
 
 export async function reelImages(hub, request, origin, respond, cors) {
   const send = (body, status = 200) => respond(body, status, origin, { 'Cache-Control': 'no-store' });
-  const session = await hub.session(request);
-  if (!session) return send({ error: 'member-required' }, 401);
-  if (!(session.user.member || hub.isAdmin(session.user.id))) return send({ error: 'member-required' }, 403);
+  const session = await hub.staff(request);
+  if (!session) return send({ error: 'member-required' }, session === null ? 401 : 403);
   const storage = hub.ctx.storage;
   const url = new URL(request.url);
   if (request.method === 'GET') {

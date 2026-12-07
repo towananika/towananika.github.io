@@ -643,6 +643,17 @@ export class HubDO extends DurableObject {
   }
 
   isAdmin(id) { return this.isOwner(id); }   // 古い呼び出し用（オーナーかどうか）
+  // REEL 編集（/editor）と画像（/reel-img）に入れる人：ハブのメンバー（ハブのログイン）か、とわなにか共通ログインのオーナー（Firebase の IDトークン）。
+  // 2026-12-07 remitech「ウェブ全体を…仕組みも」：投稿づくりの中で別のログイン（ハブ）を求めないため。null＝ログインなし（401）、false＝入れない（403）
+  async staff(request) {
+    const s = await this.session(request);
+    if (s) return s.user.member || this.isAdmin(s.user.id) ? s : false;
+    const m = /^Bearer (\S{20,4096})$/.exec(request.headers.get("Authorization") || "");
+    const claims = m ? await tokenClaims(m[1]) : null;
+    if (!claims) return null;
+    const who = whoIs(claims, await this.boardConfig());
+    return who && who.owner ? { user: { id: "owner", member: true } } : false;
+  }
   role(u) { return this.P.site ? ((u && u.sites && u.sites[this.P.site]) || {}) : (u || {}); }
   setRole(u, patch) {
     if (!this.P.site) { Object.assign(u, patch); return; }

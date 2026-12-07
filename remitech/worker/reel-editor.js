@@ -72,9 +72,8 @@ async function importPrepared(hub,preparedKey=PREPARED_KEY,firstDate='2026-10-27
 }
 export async function editor(hub, request, origin, respond) {
   const send = (body,status=200) => respond(body,status,origin,{'Cache-Control':'no-store'});
-  const session=await hub.session(request);
-  if(!session)return send({error:'member-required'},401);
-  if(!(session.user.member || hub.isAdmin(session.user.id)))return send({error:'member-required'},403);
+  const session=await hub.staff(request);
+  if(!session)return send({error:'member-required'},session===null?401:403);
   await importPrepared(hub);
   await importPrepared(hub,'reel:prepared:2026-10-26-ig:v1','2026-10-26');
   await importPrepared(hub,'reel:prepared:2026-11:v1','2026-11-01');
