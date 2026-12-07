@@ -9,20 +9,27 @@
 <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="/remitech/owner/owner.css?v=3">
-<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="/remitech/owner/owner.css?v=4">
+<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}
+/* 言語（日本語／한국어）は予約管理と同じ鍵 board-lang。初めては端末の言語 */
+(function(){let l=null;try{l=localStorage.getItem('board-lang')}catch(e){}if(l!=="ja"&&l!=="ko")l=/^ko/i.test(navigator.language||"")?"ko":"ja";document.documentElement.lang=l})();</script>
 <style>
 /* フォロワー（旧名：フォロワーボード）：株価アプリのウォッチリストのように、チャンネル（プロジェクト × SNS）ごとに
    数・1か月の線・増減を1行で並べる。スマホ縦でも PC でも全部が1画面に入る（2026-12-07 remitech指定）。
    決まり（remitech指定）：合計は出さない／チャートは1か月前から今日までの1か月だけ（切り替えなし）／SNS名を押すとそのアカウントへ（矢印なし）／シンプルに。
    数字は /remitech/kpi.json（公開ファイル）、プロジェクトの名前・色・アカウントの URL は /remitech/posts.json。書き込みはしない。
    1行は SNS名・数・増減（▲▼と人数）・1か月の線だけ（2026-12-07 remitech「1行に情報が多すぎる」で札・％・点線をやめた）。
+   言語は日本語・韓国語（見出し右の切りかえ。予約管理と同じ board-lang に保存。2026-12-07 remitech指定）。改行は句のまとまりで（ja は auto-phrase、ko は keep-all）。
+   2026-12-07「それらのデザを参考してよいものに」：SNS分析ツール（Sprout Social・Hootsuite・Metricool）の見せ方から、SNSのアイコン・期間（11/7〜12/7）の表示・
+   カードの見出しに列名（フォロワー／1か月）・チャートで「何人から何人へ・何%」を取り入れた。1行の要素は増やさない（アイコンは SNS名の一部）。
    色：上がった＝緑・下がった＝赤（文字と地の差 6:1 以上になる濃さ）（▲▼つきで、色だけに頼らない）。プロジェクトの色は見出しの点だけ。 */
 *{box-sizing:border-box}[hidden]{display:none!important}
 :root{--up:#236B4A;--up-bg:color-mix(in srgb,var(--up) 13%,transparent);--down:#9E3B2E;--down-bg:color-mix(in srgb,var(--down) 12%,transparent);--flat:var(--muted);--num:"Noto Sans JP",system-ui,-apple-system,"Segoe UI",sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--up:#6FCB9C;--down:#EE9484}}
 :root[data-theme="dark"]{--up:#6FCB9C;--down:#EE9484}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--f);letter-spacing:.01em;-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--f);letter-spacing:.01em;-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column;line-break:strict;overflow-wrap:anywhere}
+:lang(ja) body{word-break:auto-phrase}:lang(ko) body{word-break:keep-all}
+footer .wrap > *{white-space:nowrap}
 a{color:var(--link);text-underline-offset:3px}
 a:focus-visible,button:focus-visible,.item:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .wrap{width:100%;max-width:1040px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-left,0px))}
@@ -34,23 +41,35 @@ main,main.wrap{flex:1;padding-block:8px 24px}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;padding-block:12px}
 
 /* 見出し */
-.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 8px}
-h1{margin:0;font-size:18px;line-height:1.4;font-weight:700;letter-spacing:.04em}
+.top{display:flex;align-items:center;gap:6px 10px;margin:0 0 8px}
+.ttl{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 10px;margin-right:auto;min-width:0}
+h1{margin:0;font-size:18px;line-height:1.4;font-weight:700;letter-spacing:.04em;white-space:nowrap}
 .asof{font-size:12px;color:var(--muted);white-space:nowrap}
 .asof b{font-weight:500;color:var(--text)}
-.asof a{color:inherit}
+.lang{display:inline-flex;flex:none;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.lang button{font:12px var(--f);color:var(--muted);background:none;border:0;padding:3px 10px;min-height:26px;cursor:pointer;white-space:nowrap}
+.lang button[aria-pressed="true"]{background:var(--link);color:var(--on);font-weight:700}
+/* 一覧の下の説明・古い記録のお知らせ：句ごとに折りかえす（句の途中で切れない） */
+.note{display:flex;flex-wrap:wrap;gap:2px 14px;margin:8px 2px 0;font-size:12px;line-height:1.5;color:var(--muted)}
+.note span{white-space:nowrap}
+.note a{color:inherit}
+.note .warn{color:var(--text)}
 
 /* プロジェクトのまとまり（パネル） */
 #out{display:grid;gap:6px}
 .proj{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 12px 1px;break-inside:avoid}
-.proj h2{display:flex;align-items:center;gap:7px;margin:0;padding:5px 0 0;font-size:13px;line-height:1.3;font-weight:700;letter-spacing:.04em;color:var(--text)}
+.proj h2{display:grid;grid-template-columns:minmax(0,1fr) auto 4.4em 56px;align-items:end;gap:12px;margin:0;padding:5px 0 0;font-size:13px;line-height:1.3;font-weight:700;letter-spacing:.04em;color:var(--text)}
+.proj h2 .pn{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .proj h2 i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.proj h2 .col{font-size:10.5px;font-weight:500;letter-spacing:.02em;color:var(--muted);text-align:right;white-space:nowrap}
 
 /* 1チャンネル1行：SNS名｜1か月の線｜数｜増減 */
 .item{display:grid;grid-template-columns:minmax(0,1fr) auto 4.4em 56px;align-items:center;gap:12px;min-height:28px;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .proj h2 + .item{border-top:0}
 .item:not(:has(.detail)):hover{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--panel2) 70%,transparent) 8%,color-mix(in srgb,var(--panel2) 70%,transparent) 92%,transparent)}
-.sns{font-size:14px;color:var(--text);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;justify-self:start;max-width:100%}
+.sns{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--text);text-decoration:none;white-space:nowrap;overflow:hidden;justify-self:start;max-width:100%}
+.sns svg{width:15px;height:15px;flex:none;fill:currentColor;opacity:.78}
+.sns span{overflow:hidden;text-overflow:ellipsis}
 .sns:hover,.sns:focus-visible{color:var(--link);text-decoration:underline;text-underline-offset:3px}
 .spark{display:block;width:100%;height:18px;overflow:visible}
 .chg{font:600 13px/1 var(--num);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;color:var(--muted)}
@@ -68,6 +87,7 @@ h1{margin:0;font-size:18px;line-height:1.4;font-weight:700;letter-spacing:.04em}
 .detail{grid-column:1/-1;padding:2px 0 8px;cursor:default}
 .detail .meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin:0 0 2px}
 .detail .meta b{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.up .detail .meta b{color:var(--up)}.down .detail .meta b{color:var(--down)}
 .chart{position:relative;touch-action:pan-y}
 .chart svg{display:block;width:100%;height:120px;overflow:visible}
 .chart .grid-l{stroke:var(--line);stroke-width:1}
@@ -92,24 +112,33 @@ h1{margin:0;font-size:18px;line-height:1.4;font-weight:700;letter-spacing:.04em}
 @media (min-width:760px){
   main,main.wrap{padding-block:20px 32px}
   .top{margin-bottom:14px}
+  .note{font-size:13px;margin-top:2px}
   h1{font-size:22px}
   .asof{font-size:13px}
   #out{display:block;columns:2;column-gap:14px}
   .proj{margin:0 0 14px;padding:4px 16px 6px;border-radius:12px}
-  .proj h2{font-size:14px;padding:10px 0 4px}
+  .proj h2{font-size:14px;padding:10px 0 4px;grid-template-columns:minmax(0,1fr) auto 5em 110px;gap:18px}
+  .proj h2 .col{font-size:11.5px}
   .item{grid-template-columns:minmax(0,1fr) auto 5em 110px;min-height:38px;gap:18px}
   .sns{font-size:15px}
+  .sns svg{width:16px;height:16px}
   .chg{font-size:14px}
   .spark{height:24px}
   .num{font-size:19px}
   .chart svg{height:150px}
 }
-@media (max-width:359px){.item{grid-template-columns:minmax(0,1fr) auto 4em 44px;gap:8px}}
+@media (max-width:359px){.item,.proj h2{grid-template-columns:minmax(0,1fr) auto 4em 44px;gap:8px}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="gUp" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--up)" stop-opacity=".22"/><stop offset="1" stop-color="var(--up)" stop-opacity="0"/></linearGradient>
+<!-- SNS のアイコン（simple-icons、CC0） -->
+  <symbol id="ic-X" viewBox="0 0 24 24"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></symbol>
+  <symbol id="ic-IG" viewBox="0 0 24 24"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></symbol>
+  <symbol id="ic-FB" viewBox="0 0 24 24"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></symbol>
+  <symbol id="ic-TT" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></symbol>
+  <symbol id="ic-YT" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></symbol>
   <linearGradient id="gDown" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--down)" stop-opacity=".2"/><stop offset="1" stop-color="var(--down)" stop-opacity="0"/></linearGradient>
 </defs></svg>
 <header><div class="wrap">
@@ -118,14 +147,18 @@ h1{margin:0;font-size:18px;line-height:1.4;font-weight:700;letter-spacing:.04em}
 </div></header>
 
 <main class="wrap">
-  <div class="top"><h1>フォロワー</h1><span class="asof" id="asof"></span></div>
-  <div id="gate" class="gate"><p>確認しています…</p></div>
+  <div class="top">
+    <div class="ttl"><h1 id="h1">フォロワー</h1><span class="asof" id="asof"></span></div>
+    <div class="lang" role="group" id="lang"><button type="button" data-lang="ja" lang="ja">日本語</button><button type="button" data-lang="ko" lang="ko">한국어</button></div>
+  </div>
+  <div id="gate" class="gate"><p>…</p></div>
   <div id="body" hidden>
-    <div id="out"><p class="empty">読み込んでいます…</p></div>
+    <div id="out"><p class="empty">…</p></div>
+    <p class="note" id="note"></p>
   </div>
 </main>
 
-<footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/">旧バージョン（リミテクハブ）</a></div></footer>
+<footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/" id="oldlink">旧バージョン（リミテクハブ）</a></div></footer>
 
 <script type="module">
 import { renderWho, loginHref } from '/remitech/owner/owner-nav.js?v=6';
@@ -137,6 +170,35 @@ const DAY = 86400000, RANGE = 30;  // チャートは1か月前から今日ま�
 const day = (s) => Date.parse(s + 'T00:00:00Z');
 const md = (t) => { const d = new Date(t); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate(); };
 const fmt = (n) => n.toLocaleString('ja-JP');
+// 文言（日本語・韓国語。2026-12-07 remitech指定）。言語は <html lang>（上の帯 owner-nav.js も同じものを見る）
+const TX = {
+  ja: {
+    title: 'フォロワー', langs: '言語', colNum: 'フォロワー', colChg: '1か月', range: (a, b) => `${a} 〜 <b>${b}</b>`,
+    tapRow: '行を押すとチャート', tapName: 'SNS名でアカウントへ',
+    stale: (d) => `最後の記録は ${d}`, recount: '数えなおす（旧バージョン）',
+    people: (n) => `${n}人`, month: (s, pc, a, b) => `${a} → ${b} 人（<b>${s}</b>${pc}）`, noMonth: 'この1か月の記録なし', noChart: 'この1か月の記録はありません',
+    countedOn: (d) => `${d} に数えた数`, at: (d) => `${d} 時点`, lastDay: (d) => `最後に数えた日 ${d}`, since: (d) => `（${d}から）`,
+    dir: { up: '増加', down: '減少', flat: '変わらず', none: '記録なし' },
+    aria: (ch, pf, n, d) => `${ch} ${pf} ${n}人、1か月で${d}`, openAcc: (ch, pf) => `${ch} の ${pf} を開く`, chart: (ch, pf) => `${ch} ${pf} のフォロワー推移`,
+    loading: '読み込んでいます…', empty: 'まだ記録がありません。', loadFail: '数字を読み込めませんでした。少し待ってから開きなおしてください。',
+    checking: '確認しています…', ownerOnly: 'このページはオーナー用です。ログインしてください。', login: 'ログインする', authFail: 'ログインの準備ができませんでした。少し待ってから開きなおしてください。',
+    old: '旧バージョン（リミテクハブ）',
+  },
+  ko: {
+    title: '팔로워', langs: '언어', colNum: '팔로워', colChg: '1개월', range: (a, b) => `${a} ~ <b>${b}</b>`,
+    tapRow: '줄을 누르면 차트', tapName: 'SNS 이름을 누르면 계정으로',
+    stale: (d) => `마지막 기록 ${d}`, recount: '다시 세기(이전 버전)',
+    people: (n) => `${n}명`, month: (s, pc, a, b) => `${a} → ${b}명 (<b>${s}</b>${pc})`, noMonth: '최근 1개월 기록 없음', noChart: '최근 1개월 기록이 없습니다',
+    countedOn: (d) => `${d}에 센 수`, at: (d) => `${d} 기준`, lastDay: (d) => `마지막으로 센 날 ${d}`, since: (d) => ` (${d}부터)`,
+    dir: { up: '증가', down: '감소', flat: '변동 없음', none: '기록 없음' },
+    aria: (ch, pf, n, d) => `${ch} ${pf} ${n}명, 1개월 ${d}`, openAcc: (ch, pf) => `${ch}의 ${pf} 열기`, chart: (ch, pf) => `${ch} ${pf} 팔로워 추이`,
+    loading: '불러오는 중…', empty: '아직 기록이 없습니다.', loadFail: '숫자를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.',
+    checking: '확인 중…', ownerOnly: '이 페이지는 오너 전용입니다. 로그인해 주세요.', login: '로그인', authFail: '로그인을 준비하지 못했습니다. 잠시 후 다시 열어 주세요.',
+    old: '이전 버전 (리미테크 허브)',
+  },
+};
+const lang = () => (document.documentElement.lang === 'ko' ? 'ko' : 'ja');
+const T = () => TX[lang()];
 const sign = (n) => (n > 0 ? '+' : n < 0 ? '−' : '±') + fmt(Math.abs(n));
 const todayT = () => { const n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()); };
 let data = null;
@@ -174,7 +236,7 @@ function sparkSVG(v, end) {
 
 function chartSVG(v, end, label) {
   const { pts, from, base } = v;
-  if (!pts.length) return '<p class="empty">この1か月の記録はありません</p>';
+  if (!pts.length) return `<p class="empty">${T().noChart}</p>`;
   const W = 320, H = 150, L = 2, R = 44, T = 10, B = 20;
   const vs = pts.map((p) => p.v);
   let lo = Math.min(...vs), hi = Math.max(...vs);
@@ -196,7 +258,7 @@ function chartSVG(v, end, label) {
 }
 
 function render() {
-  const { rows, chans, end, latest } = data;
+  const { rows, chans, end, latest } = data, t = T();
   let html = '';
   chans.forEach((c) => {
     let items = '';
@@ -205,23 +267,28 @@ function render() {
       if (!all.length) return;
       const v = view(all, end), k = c.id + '|' + pf, stale = end - v.cur.t > 7 * DAY;
       const url = c.urls && c.urls[pf];
-      const name = url ? `<a class="sns" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(c.name + ' の ' + pname + ' を開く')}">${pname}</a>` : `<span class="sns">${pname}</span>`;
-      const title = stale ? `${md(v.cur.t)} に数えた数` : `${md(v.cur.t)} 時点`;
-      const dirWord = { up: '増加', down: '減少', flat: '変わらず', none: '記録なし' }[v.dir];
-      items += `<div class="item ${v.dir}${stale ? ' stale' : ''}" data-k="${esc(k)}" tabindex="0" role="button" aria-expanded="${open.has(k)}" aria-label="${esc(`${c.name} ${pname} ${fmt(v.cur.v)}人、1か月で${v.d === null ? '記録なし' : sign(v.d) + '人（' + dirWord + '）'}`)}">
+      const label = `<svg aria-hidden="true"><use href="#ic-${pf}"/></svg><span>${pname}</span>`;
+      const name = url ? `<a class="sns" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(t.openAcc(c.name, pname))}">${label}</a>` : `<span class="sns">${label}</span>`;
+      const title = stale ? t.countedOn(md(v.cur.t)) : t.at(md(v.cur.t));
+      const chgWord = v.d === null ? t.dir.none : t.people(sign(v.d)) + ' ' + t.dir[v.dir];
+      items += `<div class="item ${v.dir}${stale ? ' stale' : ''}" data-k="${esc(k)}" tabindex="0" role="button" aria-expanded="${open.has(k)}" aria-label="${esc(t.aria(c.name, pname, fmt(v.cur.v), chgWord))}">
         ${name}
         <span class="num" title="${esc(title)}">${fmt(v.cur.v)}</span>
-        <span class="chg"${v.pc === null ? '' : ` title="${esc((v.pc > 0 ? '+' : '') + v.pc.toFixed(1) + '%（' + md(v.base.t) + 'から）')}"`}>${v.d === null ? md(v.cur.t) : (v.dir === 'up' ? '▲' : v.dir === 'down' ? '▼' : '±') + ' ' + fmt(Math.abs(v.d))}</span>
+        <span class="chg"${v.pc === null ? '' : ` title="${esc((v.pc > 0 ? '+' : '') + v.pc.toFixed(1) + '%' + t.since(md(v.base.t)))}"`}>${v.d === null ? md(v.cur.t) : (v.dir === 'up' ? '▲' : v.dir === 'down' ? '▼' : '±') + ' ' + fmt(Math.abs(v.d))}</span>
         ${sparkSVG(v, end)}
-        ${open.has(k) ? `<div class="detail" data-k="${esc(k)}"><div class="meta"><span>${v.d === null ? 'この1か月の記録なし' : `1か月で <b>${sign(v.d)}</b> 人`}</span><span>${stale ? `最後に数えた日 ${md(v.cur.t)}` : `${md(v.cur.t)} 時点`}</span></div><div class="chart" data-k="${esc(k)}">${chartSVG(v, end, c.name + ' ' + pname + ' のフォロワー推移')}<div class="tip" hidden></div></div></div>` : ''}
+        ${open.has(k) ? `<div class="detail" data-k="${esc(k)}"><div class="meta"><span>${v.d === null ? t.noMonth : t.month(sign(v.d), v.pc === null ? '' : ' · ' + (v.pc > 0 ? '+' : v.pc < 0 ? '−' : '±') + Math.abs(v.pc).toFixed(1) + '%', fmt(v.base.v), fmt(v.cur.v))}</span><span>${stale ? t.lastDay(md(v.cur.t)) : t.at(md(v.cur.t))}</span></div><div class="chart" data-k="${esc(k)}">${chartSVG(v, end, t.chart(c.name, pname))}<div class="tip" hidden></div></div></div>` : ''}
       </div>`;
     });
     if (!items) return;
-    html += `<section class="proj" id="p-${esc(c.id)}" style="--c:${esc(c.color || '#888')}"><h2><i aria-hidden="true"></i>${esc(c.name)}</h2>${items}</section>`;
+    // カードの見出しに列名（分析ツールの表のように。数と増減の上にそろう）
+    html += `<section class="proj" id="p-${esc(c.id)}" style="--c:${esc(c.color || '#888')}"><h2><span class="pn"><i aria-hidden="true"></i>${esc(c.name)}</span><span class="col" aria-hidden="true">${t.colNum}</span><span class="col" aria-hidden="true">${t.colChg}</span><span></span></h2>${items}</section>`;
   });
-  $('out').innerHTML = html || '<p class="empty">まだ記録がありません。</p>';
+  $('out').innerHTML = html || `<p class="empty">${t.empty}</p>`;
   const ago = Math.round((todayT() - latest) / DAY);
-  $('asof').innerHTML = `<b>${md(end)}</b> 時点・▲▼は1か月の増減（人）` + (ago > 3 ? `（最後の記録 ${md(latest)}・<a href="/remitech/old/#tab=kpi">数えなおす</a>）` : '');
+  $('asof').innerHTML = t.range(md(end - RANGE * DAY), md(end));
+  // 一覧の下：読み方（句ごとに折りかえす）。記録が古い（4日以上前）ときは、最後の記録と数えなおす場所も
+  $('note').innerHTML = (ago > 3 ? `<span class="warn">${esc(t.stale(md(latest)))}</span><span><a href="/remitech/old/#tab=kpi">${esc(t.recount)}</a></span>` : '')
+    + [t.tapRow, t.tapName].map((x) => `<span>${esc(x)}</span>`).join('');
 }
 
 // 行を押すと大きいチャートを開く／閉じる（SNS名はリンク）
@@ -266,24 +333,44 @@ Promise.all([
   fetch('/remitech/posts.json', { cache: 'no-cache' }).then((r) => r.json()),
 ]).then(([kpi, posts]) => {
   const rows = (kpi.rows || []).filter((r) => r.date && r.channel && r.platform);
-  if (!rows.length) { $('out').innerHTML = '<p class="empty">まだ記録がありません。</p>'; return; }
+  if (!rows.length) { $('out').innerHTML = `<p class="empty">${T().empty}</p>`; return; }
   const latest = Math.max(...rows.map((r) => day(r.date)));
   // SNS 名を押すと、そのアカウントのページへ（URL は posts.json の links）
   const known = (posts.channels || []).map((c) => ({ id: c.id, name: c.name, color: c.color, urls: Object.fromEntries((c.links || []).filter((l) => KIND[l.kind] && /^https:\/\//.test(l.url || '')).map((l) => [KIND[l.kind], l.url])) }));
   [...new Set(rows.map((r) => r.channel))].forEach((id) => { if (!known.some((c) => c.id === id)) known.push({ id, name: id.toUpperCase(), color: '#888', urls: {} }); });
   data = { rows, chans: known, end: Math.max(todayT(), latest), latest };
   render();
-}).catch(() => { $('out').innerHTML = '<p class="empty">数字を読み込めませんでした。少し待ってから開きなおしてください。</p>'; });
+}).catch(() => { $('out').innerHTML = `<p class="empty">${T().loadFail}</p>`; });
 
 // オーナー用：ログインした人だけに出す（REMITECH のほかのページと同じ）
-function gate(html) { $('gate').innerHTML = html; $('gate').hidden = false; $('body').hidden = true; }
+let gateKey = 'checking';
+function gate(key) { gateKey = key; const t = T(); $('gate').innerHTML = `<p>${t[key]}</p>` + (key === 'ownerOnly' ? `<a class="btn" href="${esc(loginHref())}">${t.login}</a>` : ''); $('gate').hidden = false; $('body').hidden = true; }
 function onUser(u) {
   renderWho(u);
-  if (!u) { gate('<p>このページはオーナー用です。ログインしてください。</p><a class="btn" href="' + loginHref() + '">ログインする</a>'); return; }
-  $('gate').hidden = true; $('body').hidden = false;
+  if (!u) { gate('ownerOnly'); return; }
+  gateKey = null; $('gate').hidden = true; $('body').hidden = false;
 }
 document.addEventListener('tri-user', (e) => onUser(e.detail));
-import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) onUser(window.TRI_USER); }).catch(() => gate('<p>ログインの準備ができませんでした。少し待ってから開きなおしてください。</p>'));
+import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) onUser(window.TRI_USER); }).catch(() => gate('authFail'));
+
+// 言語の切りかえ（日本語／한국어）。予約管理と同じ board-lang に保存して、上の帯（owner-nav.js）も <html lang> で変わる
+function applyLang() {
+  const t = T();
+  document.title = t.title + ' · REMITECH';
+  $('h1').textContent = t.title;
+  $('lang').setAttribute('aria-label', t.langs);
+  $('lang').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang())));
+  $('oldlink').textContent = t.old;
+  if (gateKey) gate(gateKey);
+  if (data) render(); else if (!$('out').querySelector('.proj')) $('out').innerHTML = `<p class="empty">${t.loading}</p>`;
+}
+$('lang').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-lang]'); if (!b || b.dataset.lang === lang()) return;
+  try { localStorage.setItem('board-lang', b.dataset.lang); } catch {}
+  document.documentElement.lang = b.dataset.lang;
+  applyLang();
+});
+applyLang();
 </script>
 </body>
 </html>
