@@ -1503,9 +1503,77 @@
       "platform": "IG",
       "followers": 4,
       "source": "auto"
+    },
+    {
+      "date": "2026-12-07",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 381,
+      "following": 259,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-07",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 112,
+      "following": 62,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-07",
+      "channel": "reel",
+      "platform": "X",
+      "followers": 782,
+      "following": 840,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-07",
+      "channel": "yuyu",
+      "platform": "X",
+      "followers": 28,
+      "following": 13,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-07",
+      "channel": "ret",
+      "platform": "X",
+      "followers": 376,
+      "following": 2167,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-07",
+      "channel": "hiyoko",
+      "platform": "TT",
+      "followers": 192,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-07",
+      "channel": "hiyoko",
+      "platform": "YT",
+      "followers": 99,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-07",
+      "channel": "nacha",
+      "platform": "TT",
+      "followers": 52,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-07",
+      "channel": "nacha",
+      "platform": "YT",
+      "followers": 32,
+      "source": "auto"
     }
   ],
-  "updated": "2026-11-05T04:24:26.380541+00:00",
+  "updated": "2026-12-07T09:07:11.982324+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
