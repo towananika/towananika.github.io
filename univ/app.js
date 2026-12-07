@@ -1850,7 +1850,7 @@
         r.tl[r.term] = tlCode(p);
         if (r.plan === undefined) r.plan = { days: [1, 3, 5], cue: '夜ごはんのあと', time: '', min: 15 };   // 週の予定はマイページで変える
         r.dates = r.dates || {}; if (!r.dates[r.term]) r.dates[r.term] = dates;
-        save(); if (!r.pledge) letterScreen(); else if (feeOf(p).due) feePage(); else home();   // 確定のあとは登録金（0ドル）へ
+        save(); if (!r.pledge) letterScreen(); else if (feeOf(p).due) feePage(); else home();   // 確定のあとは学費（0ドル）へ
       };
       const sk = document.getElementById('skipTerm');
       if (sk) sk.onclick = () => { const c = closeTerm(p); save(); termEndScreen(c); };
@@ -3301,23 +3301,25 @@
   const enrollOut = p => isUni(p) && regOf(p).term && ['out', 'quit'].includes(enrollInfo(p).st);
   const histAdd = (p, h) => { const r = regOf(p); (r.hist = r.hist || []).push(Object.assign({ d: today() }, h)); save(); };
   function readmit(p) { const r = regOf(p); r.hist = r.hist || []; r.hist.push({ d: today(), k: 'readmit' }); save(); }
-  /* 登録金（2026-12-06 ひびき「登録金支払いページを作る。登録金は今のクオリティの授業提供費用を、仮に計算しておく。
+  /* 学費（2026-12-06 ひびき「登録金支払いページを作る。登録金は今のクオリティの授業提供費用を、仮に計算しておく。
      ただ今別にそんなに高く売れるものじゃないし、割引または支援金で実際には0ドルを払うことになってる」）。
-     登録金＝1単位 FEE_CR ドル（仮）。とわな支援金で全額を出すので、お支払いは 0 ドル。カードの入力や本当の支払いは作らない。
-     「0ドルで登録を確定する」で r.fees[学期] = { d, cr, total, aid, pay } を残す。確定のあとに単位が変われば、もう一度確定する */
-  const FEE_CR = 20;
-  /* 入学のとき1回だけ（2026-12-06 ひびき「願書受付費用と登録金、授業料…入学金…それらを計算して、結果的には0にする」
+     2026-12-07 ひびき「登録金の各用語を改善する。自然に」「科目別に費用が発生するわけではない」：
+     用語を日本の大学のふつうの言い方に（登録金→授業料、とわな支援金→免除、お支払い→お支払い額、ページ名→学費。項目はひびき「出願料、入学金、授業料…この３つでシンプルに」）。
+     授業料は学期ごとの定額 FEE_TERM（取る科目・単位の数に関係なく同じ）。全額を免除するので、お支払い額は 0 ドル。カードの入力や本当の支払いは作らない。
+     「履修登録を確定する」で r.fees[学期] = { d, cr, total, aid, pay } を残す（学期に1回） */
+  const FEE_TERM = 300;
+  /* 入学時のみ（2026-12-06 ひびき「願書受付費用と登録金、授業料…入学金…それらを計算して、結果的には0にする」
      「願書受付費用は入学したら払い戻せる」）。どれも、ひとりにかかる手間の見積もり（定価や割引ではない） */
   const FEE_ONCE = [['出願料', 15, '出願書・入学試験・合格通知の処理（人の確認 約20分＋システム）', 'refund'], ['入学金', 25, '学籍・学生証・入学の署名の記録・はじめの案内', 'aid']];
-  // 1科目（3単位）を1人に出す費用の見積もり（ドル）。合わせて 60 ＝ 1単位 20
-  const FEE_WHY = [['授業づくりと見直し', 21, '14講の文・問題・音声をつくり、毎月の版で直す'], ['学びのサポート', 15, '問題の報告・質問への答え・成績の確認'], ['試験と記録', 5, '問題の入れかえ・不正対策・成績証明書'], ['サーバーと記録の保存', 2, 'サイト・ログイン・学びの記録'], ['大学の運営', 17, '規則・認定の準備・大学のサイト']];
+  // 1学期の授業を1人に出す費用の見積もり（ドル）。標準の5科目（15単位）ぶん。合わせて FEE_TERM
+  const FEE_WHY = [['授業づくりと見直し', 105, '各14講の文・問題・音声をつくり、毎月の版で直す'], ['学びのサポート', 75, '問題の報告・質問への答え・成績の確認'], ['試験と記録', 25, '問題の入れかえ・不正対策・成績証明書'], ['サーバーと記録の保存', 10, 'サイト・ログイン・学びの記録'], ['大学の運営', 85, '規則・認定の準備・大学のサイト']];
   const feeOf = p => {
     const r = regOf(p), ids = (r.terms || {})[r.term] || [];
     const rows = ids.map(id => infoOf(p, id)).filter(Boolean).map(x => ({ code: x.code, name: nm(x.sj), cr: x.sj.credits || 0 }));
-    const cr = rows.reduce((a, x) => a + x.cr, 0), total = cr * FEE_CR, paid = (r.fees || {})[r.term];
+    const cr = rows.reduce((a, x) => a + x.cr, 0), total = ids.length ? FEE_TERM : 0, paid = (r.fees || {})[r.term];
     // 出願料・入学金は入学した最初の学期だけ（ひびき「これは新入生だから…次の学期のためには登録金だけ」）
     const ks = Object.keys(r.terms || {}).map(Number).filter(k => !isNaN(k)), first = !ks.length || r.term <= Math.min(...ks);
-    return { rows, cr, total, aid: total, pay: 0, paid, first, due: !!ids.length && !(paid && paid.cr === cr) };
+    return { rows, cr, total, aid: total, pay: 0, paid, first, due: !!ids.length && !paid };
   };
   const usd = n => '$' + n.toLocaleString('en-US');
   function feePage() {
@@ -3325,31 +3327,30 @@
     const p = pack(), r = regOf(p), f = feeOf(p);
     app.innerHTML = `
       <section class="home transcript gr2 status fee">
-        <div class="where"><button class="back" id="feeBack">← <span class="ql">${t('学籍')}</span></button><b class="tt">${t('登録金')}</b></div>
-        ${f.first ? `<h2 class="group">${t('入学のとき（1回だけ）')}</h2>
+        <div class="where"><button class="back" id="feeBack">← <span class="ql">${t('学籍')}</span></button><b class="tt">${t('学費')}</b></div>
+        ${f.first ? `<h2 class="group">${t('入学時（1回のみ）')}</h2>
         <div class="tscroll"><table class="tr feet"><tbody>
           ${FEE_ONCE.map(([k, v, d]) => `<tr><td>${t(k)}<span class="small fdesc">${t(d)}</span></td><td></td><td>${usd(v)}</td></tr>`).join('')}
-          <tr class="faid"><th>${t('出願料の払い戻し（入学したので）')}</th><td></td><td>−${usd(FEE_ONCE[0][1])}</td></tr>
-          <tr class="faid"><th>${t('とわな支援金（入学金の全額）')}</th><td></td><td>−${usd(FEE_ONCE[1][1])}</td></tr>
-          <tr class="fpay"><th>${t('お支払い')}</th><td></td><td><b>${usd(0)}</b></td></tr></tbody></table></div>` : ''}
-        <h2 class="group">${t('登録金（学期ごと）')} <span class="small">· ${esc(termName(p))}</span></h2>
-        ${f.rows.length ? `<div class="tscroll"><table class="tr feet"><thead><tr><th>${t('科目')}</th><th>${t('単位')}</th><th>${t('登録金')}</th></tr></thead><tbody>
-          ${f.rows.map(x => `<tr><td><span class="code">${esc(x.code)}</span> ${esc(x.name)}</td><td>${x.cr}</td><td>${usd(x.cr * FEE_CR)}</td></tr>`).join('')}
-          <tr class="fsum"><th>${t('登録金（{0} 単位 × {1}）', f.cr, usd(FEE_CR))}</th><td></td><td>${usd(f.total)}</td></tr>
-          <tr class="faid"><th>${t('とわな支援金（全額）')}</th><td></td><td>−${usd(f.aid)}</td></tr>
-          <tr class="fpay"><th>${t('お支払い')}</th><td></td><td><b>${usd(f.pay)}</b></td></tr></tbody></table></div>
-          ${f.due ? `<p><button class="go" id="feeGo">${t('0ドルで登録を確定する')}</button></p><p class="small">${t('カードの入力や支払いはありません。登録金の全額を、とわな支援金でまかないます。')}</p>`
-            : `<p class="pass ok">✓ ${t('登録を確定しました')} <span class="small">· ${esc(dLong(f.paid.d))} · ${t('お支払い {0}', usd(f.paid.pay))}</span></p>`}`
-        : `<p class="can">${t('今学期の科目がまだ確定していません。科目選択で科目を確定すると、登録金が出ます。')}</p><p><button class="go" id="feeReg">${t('科目選択へ')}</button></p>`}
-        <details class="strule"><summary>${t('登録金の決め方（仮）')}</summary>
-          <p>${t('いまの質の授業を1人に出すのにかかる費用を、1科目（3単位）ごとに見積もりました。合わせて {0}、1単位 {1} です。', usd(FEE_CR * 3), usd(FEE_CR))}</p>
+          <tr class="faid"><th>${t('出願料の返還（入学のため）')}</th><td></td><td>−${usd(FEE_ONCE[0][1])}</td></tr>
+          <tr class="faid"><th>${t('入学金の免除（全額）')}</th><td></td><td>−${usd(FEE_ONCE[1][1])}</td></tr>
+          <tr class="fpay"><th>${t('お支払い額')}</th><td></td><td><b>${usd(0)}</b></td></tr></tbody></table></div>` : ''}
+        <h2 class="group">${t('授業料（学期ごと）')} <span class="small">· ${esc(termName(p))}</span></h2>
+        ${f.rows.length ? `<div class="tscroll"><table class="tr feet"><tbody>
+          <tr><td>${t('授業料（定額）')}<span class="small fdesc">${t('取る科目の数にかかわらず同じ額です（いまは {0} 科目・{1} 単位）', f.rows.length, f.cr)}</span></td><td></td><td>${usd(f.total)}</td></tr>
+          <tr class="faid"><th>${t('授業料の免除（全額）')}</th><td></td><td>−${usd(f.aid)}</td></tr>
+          <tr class="fpay"><th>${t('お支払い額')}</th><td></td><td><b>${usd(f.pay)}</b></td></tr></tbody></table></div>
+          ${f.due ? `<p><button class="go" id="feeGo">${t('履修登録を確定する（お支払い額 {0}）', usd(0))}</button></p><p class="small">${t('カードの入力や支払いはありません。授業料は全額免除です。')}</p>`
+            : `<p class="pass ok">✓ ${t('履修登録を確定しました')} <span class="small">· ${esc(dLong(f.paid.d))} · ${t('お支払い額 {0}', usd(f.paid.pay))}</span></p>`}`
+        : `<p class="can">${t('今学期の科目がまだ確定していません。科目選択で科目を確定すると、授業料が表示されます。')}</p><p><button class="go" id="feeReg">${t('科目選択へ')}</button></p>`}
+        <details class="strule"><summary>${t('授業料の決め方（仮）')}</summary>
+          <p>${t('いまの質の授業を1人に1学期出すのにかかる費用を、標準の5科目（15単位）ぶんで見積もりました。合わせて {0} です。科目を多く取っても少なく取っても、授業料は同じです。', usd(FEE_TERM))}</p>
           <table class="tr ureq"><tbody>${FEE_WHY.map(([k, v, d]) => `<tr><th>${t(k)}</th><td><b>${usd(v)}</b> <span class="small">${t(d)}</span></td></tr>`).join('')}</tbody></table>
           <p class="small">${t('見積もりのもと：1科目をつくり直すのに約30時間＋AIの費用、3年間使い、1年に約30人が受ける場合。学ぶ人が増えれば、1人あたりは下がります。')}</p>
-          <p class="small">${t('入学のときだけ：出願料 {0}（入学したら払い戻し）・入学金 {1}。', usd(FEE_ONCE[0][1]), usd(FEE_ONCE[1][1]))}</p>
+          <p class="small">${t('入学時のみ：出願料 {0}（入学したら返還）・入学金 {1}。', usd(FEE_ONCE[0][1]), usd(FEE_ONCE[1][1]))}</p>
           <p class="small">${t('くらべると：University of the People は授業料なしで、1科目ごとに試験料 $160〜180（学士）。WGU は半年 約 $4,000 の定額です。')}</p></details>
-        <details class="strule"><summary>${t('とわな支援金')}</summary>
-          <p>${t('とわな大学は開学前で、まだ育てている途中です。そのため、登録金の全額を、とわな支援金として学生全員に出しています。実際のお支払いは 0 ドルです。')}</p>
-          <p>${t('登録金や支援金を変えるときは、前もってお知らせします。とった単位や成績が、お金で変わることはありません。')}</p></details>
+        <details class="strule"><summary>${t('学費の免除について')}</summary>
+          <p>${t('とわな大学は開学前で、まだ育てている途中です。そのため、入学金と授業料の全額を、とわな大学の負担で学生全員に免除しています。実際のお支払い額は 0 ドルです。')}</p>
+          <p>${t('授業料や免除を変えるときは、前もってお知らせします。とった単位や成績が、お金で変わることはありません。')}</p></details>
       </section>`;
     const bk = document.getElementById('feeBack'); if (bk) bk.onclick = () => statusPage();
     const rg = document.getElementById('feeReg'); if (rg) rg.onclick = () => regScreen();
@@ -3365,7 +3366,7 @@
       <section class="home transcript gr2 status">
         <p class="stnow st-${x.st}"><span class="small">${t('いまの学籍')}</span><b>${t(ST_NAME[x.st])}</b>${x.st === 'rest' ? `<span class="small">${t('{0}学期 科目を登録していません。あと {1}学期で除籍になります。科目を選べば、すぐ在学にもどります。', x.lapse, 4 - x.lapse)}</span>` : x.st === 'out' ? `<span class="small">${t('4学期続けて科目を登録しなかったので除籍になりました。再入学はいつでもでき、取った単位はすべて残ります。')}</span>` : x.st === 'quit' ? `<span class="small">${t('退学を届け出ました。取った単位と成績はすべて残ります。再入学はいつでもでき、試験はありません。')}</span>` : x.st === 'leave' ? `<span class="small">${t('{0} まで休学中です。休学のあいだは、除籍までの数は進みません。いつでも復学できます。', dLong(x.leave.until))}</span>` : ''}</p>
         ${['out', 'quit'].includes(x.st) ? `<p><button class="go" id="reAdmit">${t('再入学する')}</button></p>` : x.st === 'leave' ? `<p><button class="go" id="goBack">${t('復学する')}</button></p>` : ''}
-        <dl class="nums stfacts">${fact(t('学籍番号'), esc(r.student ? r.student.id : t('署名のあとに出ます')))}${(() => { const f = feeOf(p); return f.rows.length ? `<div class="stfee"><dt>${t('登録金')}</dt><dd><button class="stmjb" id="toFee">${f.due ? t('確定する（{0}）', usd(f.pay)) : t('確定済み（{0}）', usd(f.paid.pay))} ›</button></dd></div>` : ''; })()}${p.id === UNI ? `<div class="stmj"><dt>${t('専攻')}</dt><dd><button class="stmjb" id="toPlan">${esc(majorNow(p))}${planOf(p).major || planOf(p).minor ? `<span class="small">${[planOf(p).major && t('主専攻') + '：' + t(fldName(planOf(p).major)), planOf(p).major2 && t('第二専攻') + '：' + t(fldName(planOf(p).major2)), planOf(p).minor && t('副専攻') + '：' + t(fldName(planOf(p).minor)) + (planOf(p).minor2 ? '・' + t(fldName(planOf(p).minor2)) : '')].filter(Boolean).join(' · ')}</span>` : `<span class="small">${t('専攻を届け出る')}</span>`} ›</button></dd></div>` : fact(t('学科'), esc(nm(p, 'dept')))}${fact(t('学年'), x.st === 'grad' ? t('卒業') : t('{0}年', yr))}${fact(t('入学'), esc(x.start ? dLong(x.start) : '—'))}${fact(t('入学の形'), esc(x.entName))}${e.G ? `<div class="stxs"><dt>${t('編入の認定単位')}</dt><dd>${e.G}<span class="small">${prevSchool(p) ? esc(prevSchool(p)) + ' · ' : ''}<button class="link" id="stSc">${prevSchool(p) ? t('直す') : t('前の大学の名前を書く')}</button></span></dd></div>` : ''}</dl>
+        <dl class="nums stfacts">${fact(t('学籍番号'), esc(r.student ? r.student.id : t('署名のあとに出ます')))}${(() => { const f = feeOf(p); return f.rows.length ? `<div class="stfee"><dt>${t('学費')}</dt><dd><button class="stmjb" id="toFee">${f.due ? t('確定する（{0}）', usd(f.pay)) : t('確定済み（{0}）', usd(f.paid.pay))} ›</button></dd></div>` : ''; })()}${p.id === UNI ? `<div class="stmj"><dt>${t('専攻')}</dt><dd><button class="stmjb" id="toPlan">${esc(majorNow(p))}${planOf(p).major || planOf(p).minor ? `<span class="small">${[planOf(p).major && t('主専攻') + '：' + t(fldName(planOf(p).major)), planOf(p).major2 && t('第二専攻') + '：' + t(fldName(planOf(p).major2)), planOf(p).minor && t('副専攻') + '：' + t(fldName(planOf(p).minor)) + (planOf(p).minor2 ? '・' + t(fldName(planOf(p).minor2)) : '')].filter(Boolean).join(' · ')}</span>` : `<span class="small">${t('専攻を届け出る')}</span>`} ›</button></dd></div>` : fact(t('学科'), esc(nm(p, 'dept')))}${fact(t('学年'), x.st === 'grad' ? t('卒業') : t('{0}年', yr))}${fact(t('入学'), esc(x.start ? dLong(x.start) : '—'))}${fact(t('入学の形'), esc(x.entName))}${e.G ? `<div class="stxs"><dt>${t('編入の認定単位')}</dt><dd>${e.G}<span class="small">${prevSchool(p) ? esc(prevSchool(p)) + ' · ' : ''}<button class="link" id="stSc">${prevSchool(p) ? t('直す') : t('前の大学の名前を書く')}</button></span></dd></div>` : ''}</dl>
         <div class="ximpf" id="stScF" hidden><label class="fld"><span>${t('前の大学の名前（編入で認定した単位に書かれます）')}</span><input id="stScI" maxlength="60" autocomplete="organization" value="${esc(prevSchool(p))}"></label><button class="go" id="stScS">${t('保存する')}</button></div>
         <h2 class="group">${t('学籍の履歴')}</h2>
         <ol class="sthist">${x.ev.map(([d, k, v]) => `<li><span class="sd">${esc(dLong(d))}</span><b>${esc(k)}</b><span class="small">${esc(v || '')}</span></li>`).join('') || `<li class="can">${t('まだありません')}</li>`}</ol>
@@ -5060,7 +5061,7 @@
   /* 下のリンク集（2026-12-06 ひびき「フッダー改善して。いまでも結構良い」）：名門大学のフッターの形。
      上に「学ぶ」への入口1行、まん中に校章と4つの列（関わりのある別ページもここ）、いちばん下に権利の行と上へ戻る */
   const usFoot = () => { const mine = enrolled(); return `<footer class="uwfoot"><div class="uw-in">
-    <div class="uwfcta"><p><b>とわな大学で学ぶ</b><span>いつでも始められます。登録金は支援金でまかなうので、お支払いは0ドルです。</span></p>
+    <div class="uwfcta"><p><b>とわな大学で学ぶ</b><span>いつでも始められます。入学金と授業料は全額免除なので、お支払い額は0ドルです。</span></p>
       <div>${mine ? `<a class="uwbtn" href="${urlOf('home')}">マイ学習へ</a>` : `<a class="uwbtn" href="${urlOf('admissions')}">入学について</a>`}<a class="uwmore" href="catalog/">科目カタログを見る →</a></div></div>
     <div class="uwfcols">
     <!-- 校章と校名の列はなし（上のヘッダーにあるので。2026-12-06 ひびき「とわなロゴのところはいらない」） -->
@@ -5262,7 +5263,7 @@
           <tr><th>選考</th><td>新入生：入学試験（2027年3月の開学から。プレオープン中は試験なし）。編入生：編入試験。くわしくは<a href="${L('exam')}">入学試験</a>。</td></tr>
           <tr><th>出願期間</th><td>随時（いつでも）。開学後の最初の学期から学ぶ人は、${esc(dLong(OT.s))}の前日までに。</td></tr>
           <tr><th>入学の時期</th><td>随時。開学後の最初の学期は ${esc(OT.n)}（${esc(dLong(OT.s))} 〜 ${esc(dLong(OT.e))}）。</td></tr>
-          <tr><th>費用</th><td>出願料 $15（入学したら払い戻し）・入学金 $25・登録金 1単位 $20（どれも仮）。入学金と登録金はとわな支援金で全額まかなうので、お支払いは0ドルです（<a href="${L('fees')}">学費</a>）。</td></tr>
+          <tr><th>費用</th><td>出願料 $15（入学したら返還）・入学金 $25・授業料 1学期 $300（どれも仮）。入学金と授業料は全額免除なので、お支払い額は0ドルです（<a href="${L('fees')}">学費</a>）。</td></tr>
           <tr><th>必要なもの</th><td>スマホかパソコン。記録はこの端末に残ります。ログインすると、別の端末でも続きから学べます。</td></tr>
         </tbody></table>
         <h2 class="group">定員（目安）</h2>
@@ -5295,11 +5296,11 @@
         <h2 class="group">出願の前に</h2>
         <ul class="strl"><li>出願はいつでもできます（随時）。</li><li>ログインしなくても出願できます。記録はこの端末に残り、ログインすると別の端末でも続きから学べます。</li><li>編入生は、前の大学の名前が要ります。</li></ul>
         ${go}`,
-        fees: `<p>とわな大学の学費は、出願料 $15・入学金 $25・登録金（授業料）1単位 <b>$20</b> です（どれも仮の額）。出願料は入学すると払い戻し、入学金と登録金は<b>とわな支援金</b>で全額をまかなうので、実際のお支払いは <b>0ドル</b>です。</p>
-        <p class="small">額は「定価」ではなく、いまの質の授業と手続きを1人に出すのにかかる費用の見積もりです。ただの無料ではなく、これだけかかるものを支援金でまかなっている、という意味で出しています。</p>
+        fees: `<p>とわな大学の学費は、出願料 $15・入学金 $25・授業料 1学期 <b>$300</b> です（どれも仮の額）。授業料は学期ごとの定額で、取る科目の数にかかわらず同じです。出願料は入学すると返還し、入学金と授業料は<b>全額免除</b>なので、実際のお支払い額は <b>0ドル</b>です。</p>
+        <p class="small">額は「定価」ではなく、いまの質の授業と手続きを1人に出すのにかかる費用の見積もりです。ただの無料ではなく、これだけかかるものをとわな大学が負担して免除している、という意味で出しています。</p>
         <h2 class="group">かかるお金</h2>
-        <table class="tr ureq"><tbody><tr><th>出願料</th><td>$15（入学したら払い戻し）</td></tr><tr><th>入学金</th><td>$25</td></tr><tr><th>登録金</th><td>1単位 $20（1科目3単位で $60、18単位で $360）</td></tr><tr><th>とわな支援金</th><td>入学金と登録金の全額</td></tr><tr><th>お支払い</th><td><b>0ドル</b></td></tr><tr><th>教材</th><td><b>0ドル</b>（すべてサイトの中にあります）</td></tr></tbody></table>
-        <p class="small">登録金は、いまの質の授業を1人に出す費用を見積もった仮の額です（1科目 $60 ＝ 授業づくり $21・学びのサポート $15・試験と記録 $5・サーバー $2・大学の運営 $17）。科目を確定すると、マイ学習の 学籍 › 登録金 で明細を見て、0ドルで登録を確定できます。カードの入力はありません。</p>
+        <table class="tr ureq"><tbody><tr><th>出願料</th><td>$15（入学したら返還）</td></tr><tr><th>入学金</th><td>$25（入学時のみ）</td></tr><tr><th>授業料</th><td>1学期 $300（定額。科目の数にかかわらず同じ）</td></tr><tr><th>学費の免除</th><td>入学金と授業料の全額</td></tr><tr><th>お支払い額</th><td><b>0ドル</b></td></tr><tr><th>教材</th><td><b>0ドル</b>（すべてサイトの中にあります）</td></tr></tbody></table>
+        <p class="small">授業料は、いまの質の授業を1人に1学期出す費用を、標準の5科目（15単位）ぶんで見積もった仮の額です（$300 ＝ 授業づくり $105・学びのサポート $75・試験と記録 $25・サーバー $10・大学の運営 $85）。科目を確定すると、マイ学習の 学籍 › 学費 で明細を見て、履修登録を確定できます（お支払い額 0ドル）。カードの入力はありません。</p>
         <p class="small">ほかにかかるのは、スマホかパソコンと、インターネットの通信だけです。</p>`,
         schedule: `<h2 class="group">日程</h2>
         <table class="tr ureq"><tbody>
@@ -5314,7 +5315,7 @@
         <dt>書類を送る必要はありますか？</dt><dd>ありません。出願から入学の署名まで、すべてこのサイトの中でできます。編入生は、前の大学の名前を出願書に書きます。</dd>
         <dt>年齢や学歴の条件はありますか？</dt><dd>ありません。自分で学びを進められる人なら、だれでも出願できます。</dd>
         <dt>英語がまったくできなくても入れますか？</dt><dd>入れます。英語学科は1年の A1（いちばんやさしい段階）から始まります。</dd>
-        <dt>お金はかかりますか？</dt><dd>実際のお支払いは0ドルです。登録金は1単位 $20（仮）ですが、とわな支援金で全額まかないます。入学金・教材もかかりません（<a href="${L('fees')}">学費</a>）。</dd>
+        <dt>お金はかかりますか？</dt><dd>実際のお支払い額は0ドルです。授業料は1学期 $300（仮・定額）ですが、全額免除です。入学金・教材もかかりません（<a href="${L('fees')}">学費</a>）。</dd>
         <dt>入学試験に落ちたら？</dt><dd>付属高校の内容で学んでから、もう一度受けられます。編入試験に届かなかった人は、1年から入学できます。</dd>
         <dt>定員をこえたら入れませんか？</dt><dd>入れます。定員をこえても、同じ条件で入学できます。</dd>
         <dt>プレオープン中にとった単位はどうなりますか？</dt><dd>開学のあともそのまま続きます。学籍も同じです。</dd>
@@ -5360,7 +5361,7 @@
         <h2 class="group">記録</h2><ul class="strl"><li>学びの記録は、まずこの端末に残ります。ログインしていると、クラウドにも写しが残り、別の端末でも同じ記録で学べます。</li><li>ログインしなくても、マイページの「あなたのデータ」から記録をファイルに書き出して、別の端末で読み込めます。</li><li>ブラウザの記録を消すと、端末の記録も消えます。ログインしておくか、書き出しておくと安心です。</li></ul>
         <p><a href="${urlOf('mypage')}">マイページへ</a> · <a href="privacy/">プライバシーポリシー</a></p>`,
         faq: `<dl class="ufaq">
-        <dt>お金はかかりますか？</dt><dd>実際のお支払いは0ドルです。登録金は1単位 $20（仮）ですが、とわな支援金で全額まかないます。登録金は、科目を確定したあと 学籍 › 登録金 で明細を見て、0ドルで確定します。</dd>
+        <dt>お金はかかりますか？</dt><dd>実際のお支払い額は0ドルです。授業料は1学期 $300（仮・定額）ですが、全額免除です。科目を確定したあと 学籍 › 学費 で明細を見て、履修登録を確定します。</dd>
         <dt>学位は公的に認められますか？</dt><dd>まだです。とわな大学は公的な認定（アクレディテーション）を受けていません。単位・成績・学位は、とわな大学の正直な学びの記録です。</dd>
         <dt>1週間にどのくらい学びますか？</dt><dd>決まった時間はありません。かけた時間より、学習目標に届くかを大切にしています。授業は週ごとに分かれていて、遅れても受けられます。</dd>
         <dt>途中でやめても大丈夫ですか？</dt><dd>大丈夫です。休学も退学もでき、いつでも再入学できます。取った単位は残ります。</dd>
