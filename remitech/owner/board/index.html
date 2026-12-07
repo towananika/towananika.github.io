@@ -359,6 +359,31 @@ async function load() {
   for (let i = -1; i <= 1; i++) { const d = new Date(now.getFullYear(), now.getMonth() + i, 1); months.push(localDate(d).slice(0, 7)); }
   $('month').innerHTML = months.map((m) => `<option value="${m}"${m === localDate(now).slice(0, 7) ? ' selected' : ''}>${T().ym(+m.slice(0, 4), +m.slice(5))}</option>`).join('');
   render(true);
+  syncLocal();
+}
+// この端末にだけある印をハブへ写す（2026-12-07 remitech指定：スマホなど別の端末でも同じ印が見えるように）。
+// REEL の IG ストーリー（REEL 投稿管理の記録 'reel-admin-plan'）と YUYU（YUYU 投稿管理の印 'yuyu-admin-marks'）は、押した端末の中にしか無かった。
+// 編集用パスワードがある端末で開いたとき、ハブにまだ枠が無い分だけを「予約済み」で書く（ハブで外した枠＝枠があるものは触らない）
+async function syncLocal() {
+  if (!hubOk || !teamCode()) return;
+  const want = [];
+  const add = (ch, r, date) => { for (const pf of r.platforms || ['X']) { const k = `${ch}|${date}|${pf}|${timeOn(ch, r, date)}`; if (!slots[k]) want.push(k); } };
+  const igs = rowsOf('reel').find((r) => (r.platforms || [])[0] === 'IGS');
+  if (igs) for (const [k, p] of Object.entries(local)) {
+    if (!k.startsWith('IG|') || !p || !(p.st === 'booked' || p.st === 'done' || p.story)) continue;
+    add('reel', igs, k.slice(3));
+  }
+  const yx = rowsOf('yuyu').find((r) => (r.platforms || []).includes('X')), ym = rowsOf('yuyu').find((r) => !(r.platforms || []).includes('X'));
+  for (const [date, v] of Object.entries(yuyu.days || {})) { if (v.x && yx) add('yuyu', yx, date); if (v.meta && ym) add('yuyu', ym, date); }
+  let n = 0;
+  for (const k of want.slice(0, 60)) {
+    try {
+      const res = await fetch(BOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 's', key: k, value: { scheduled: true, reply: false, replyAt: '', status: '', skip: false }, code: teamCode() }) });
+      if (!res.ok) break;
+      slots[k] = { scheduled: true, reply: false, replyAt: '', status: '', skip: false }; n++;
+    } catch { break; }
+  }
+  if (n) render(false);
 }
 
 // 予約の行（返信・投稿確認の行は予約ではないので出さない）。REEL の Telegram は出さない（2026-12-01 remitech指定）
