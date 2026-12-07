@@ -7,7 +7,7 @@ async function allWeeks(storage) {
   return [...weeks.values()].sort((a,b)=>a.start.localeCompare(b.start));
 }
 const isBooked = async (storage,date,pf) => !!(await storage.get(`bk:s:reel|${date}|${pf}|17:00`))?.scheduled;
-const postOK = (p,pf) => p && typeof p.ja === 'string' && p.ja.trim() && p.ja.length <= 6000 && typeof p.en === 'string' && p.en.trim() && p.en.length <= (p.parts?.length?6000:pf==='X'?240:pf==='IG'?500:6000) && (!p.parts || (Array.isArray(p.parts)&&p.parts.length<=4&&p.parts.every(part=>postOK({ja:part.ja,en:part.en},pf))));
+const postOK = (p,pf) => p && typeof p.ja === 'string' && p.ja.trim() && p.ja.length <= 6000 && typeof p.en === 'string' && p.en.trim() && p.en.length <= (p.parts?.length?6000:pf==='X'?240:pf==='IG'?500:6000) && (!p.parts || (Array.isArray(p.parts)&&p.parts.length<=5&&p.parts.every(part=>postOK({ja:part.ja,en:part.en},pf))));
 function prepared(p,date,pf){
   if(!Array.isArray(p.parts)||p.parts.length!==R.partLabels(date,pf).length)return null;
   const parts=p.parts.map((part,i)=>({label:R.partLabels(date,pf)[i],ja:typeof part.ja==='string'?part.ja.trim():'',en:typeof part.en==='string'?part.en.trim():''}));
