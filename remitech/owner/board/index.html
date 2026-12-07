@@ -161,12 +161,8 @@ body.assign .d:is(button):hover{background:color-mix(in srgb,var(--oth) 22%,tran
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--oth:#B9A2DD}}
 :root[data-theme="dark"]{--oth:#B9A2DD}
 button.d[aria-busy="true"]{opacity:.5;pointer-events:none}
-.codebox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px}
-.codebox input{font:15px var(--f);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:12em}
-.codebox button{font:700 14px var(--f);color:var(--on);background:var(--link);border:0;border-radius:8px;padding:7px 14px;cursor:pointer}
-/* 知らせと編集用パスワードの枠は画面の上に重ねて出す（出ても消えても表がずれない。動きのアニメーションもなし。2026-12-07 remitech指定） */
+/* 知らせは画面の上に重ねて出す（出ても消えても表がずれない。動きのアニメーションもなし。2026-12-07 remitech指定） */
 .out{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:26;width:max-content;max-width:calc(100vw - 24px);margin:0;padding:10px 14px;border:1.5px solid var(--warn);border-radius:10px;background:var(--panel);color:var(--text);font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
-.codebox{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:25;width:max-content;max-width:calc(100vw - 24px);box-shadow:0 8px 24px rgba(0,0,0,.22)}
 .legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;color:var(--muted);margin:10px 0 0}
 .help{margin:0 0 12px}
 /* 説明は説明書ページ（guide/）へ分けた。ボードの下には凡例と押し方の1行だけ（2026-12-04 remitech指定） */
@@ -184,6 +180,7 @@ a.jump{text-decoration:none;display:inline-block}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 12px}
 .top h1{margin:0;display:flex;align-items:center;gap:8px}
 /* 説明書へは見出しの右の小さな i から（2026-12-07 remitech指定） */
+.top h1 .info.roles{border:0;font:13px/1 var(--f);font-style:normal}
 .top h1 .info{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1.5px solid var(--muted);border-radius:50%;color:var(--muted);font:700 13px/1 Georgia,serif;font-style:italic;text-decoration:none}
 .top h1 .info:hover,.top h1 .info:focus-visible{color:var(--link);border-color:var(--link)}
 /* 一般／管理の切りかえ（オーナーだけに出す。一般＝ログインしていない人が見る画面のとおりに見る。2026-12-07 remitech指定） */
@@ -231,7 +228,7 @@ a.jump{text-decoration:none;display:inline-block}
 </div></header>
 
 <main class="wrap">
-  <div class="top"><h1><span data-t="title">予約管理</span><a class="info" href="guide/" title="説明書 / 설명서" aria-label="説明書 / 설명서">i</a><span class="mode" id="viewMode" role="group" aria-label="表示 / 보기" hidden><button type="button" data-view="gen" data-t="vGen">一般</button><button type="button" data-view="adm" data-t="vAdm">管理</button></span></h1><div class="lang" role="group" aria-label="言語 / 언어"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="ko">한국어</button></div></div>
+  <div class="top"><h1><span data-t="title">予約管理</span><a class="info" href="guide/" title="説明書 / 설명서" aria-label="説明書 / 설명서">i</a><a class="info roles" id="rolesLink" href="roles/" data-tt="roles" hidden>🔑</a><span class="mode" id="viewMode" role="group" aria-label="表示 / 보기" hidden><button type="button" data-view="gen" data-t="vGen">一般</button><button type="button" data-view="adm" data-t="vAdm">管理</button></span></h1><div class="lang" role="group" aria-label="言語 / 언어"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="ko">한국어</button></div></div>
 
   <div id="gate" class="gate" hidden></div>
 
@@ -248,7 +245,6 @@ a.jump{text-decoration:none;display:inline-block}
     <p class="note" id="opsHint" hidden></p>
     <p class="today" id="today" hidden></p>
     <p class="note" id="note" hidden></p>
-    <form class="codebox" id="codebox" hidden><span data-t="codeNeed">予約完了を押すには、ハブと同じ編集用パスワードが要ります（この端末で一度だけ）。</span><input id="code" type="password" autocomplete="current-password" placeholder="編集用パスワード"><button data-t="save">保存</button></form>
     <p class="out" id="out" aria-live="polite"></p>
     <p class="toast" id="toast" role="status" aria-live="polite"></p>
     <div class="skipmenu" id="skipmenu" role="menu" hidden></div>
@@ -268,7 +264,8 @@ import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
 // - 行の決まり：/remitech/book_rows.json（チャンネルごとの予約の行。返信・確認の行は出さない）
 // - 予約の記録：ハブの公開 /book の slots（キー「チャンネル|日付|SNS|時刻」、scheduled・posted・skip）
 // - YUYU は YUYU 投稿管理の md にある日だけが予定（ほかは予定なし）。予約完了は YUYU 投稿管理で押した印（このブラウザ）でも補う
-// - まだ／予約済みの丸を押すと、ハブの /book に予約完了（scheduled）を書く（編集用パスワードはハブと同じ 'remitech-team-code'）（2026-12-01 remitech指定）
+// - まだ／予約済みの丸を押すと、ハブの /book に予約完了（scheduled）を書く（2026-12-01 remitech指定）
+// - 書けるのはログインした人だけ（2026-12-07）：オーナーは全部、管理者は「役割と権限」（roles/）で自分の役割に付いたアカウントの行だけ。基本は何も付いていない
 // - REEL の IG ストーリーは、ハブにまだ無い分をこの端末の投稿管理の記録（localStorage 'reel-admin-plan'）で補う
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -276,18 +273,17 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const I18N = {
   ja: { title: '予約管理', proj: 'プロジェクト', month: '月', all: 'すべて', help: '📖 説明書', hint: '丸を押す＝予約済み ・ ダブルクリック／長押し＝投稿しない（理由を選ぶ）', save: '保存', ch: 'SNS・時刻', today: '今日', late: '予約されていません（過ぎた日）', jump: '今日へ', lgLate: '過ぎたのに予約なし', skipMark: '休',
     g1: '<b>縦</b>はプロジェクトと SNS、<b>横</b>は日付です。青い列が今日です。オレンジの丸は、過ぎたのにまだ予約の印がない日です。',
-    g2: 'SNS で予約を入れたら、その日の <i class="d"></i> を押します。<i class="d ok">✓</i> になれば完了です（もう一度押すと戻ります）。最初の1回だけ、ハブの編集用パスワードを聞かれます。',
+    g2: 'SNS で予約を入れたら、その日の <i class="d"></i> を押します。<i class="d ok">✓</i> になれば完了です（もう一度押すと戻ります）。押せるのは、ログインしていて、その行のアカウントを任された人だけです（オーナーが「役割と権限」で決めます）。',
     g3: '紫の点線はほかの人の担当です。「担当者モード」で人（ウニョン・ソヒョン・スハ・ヘジョン）を選んで丸を押すと、その日の担当（投稿する人）を付け外しできます（「オフ」を選ぶと予約チェックに戻ります）。行見出しの ⓘ にマウスを乗せると手順メモが出ます。',
     g4: 'ここで押した印はリミテクハブの予約タブにも入り、だれが見ても同じ状況が出ます。',
-    codeNeed: '予約完了を押すには、ハブと同じ編集用パスワードが要ります（この端末で一度だけ）。', codePh: '編集用パスワード',
     lgOk: '予約済み', lgTodo: 'まだ（押すと予約済み）', lgSkip: '投稿しない', lgOff: '予定なし', lgOth: 'ほかの人の担当（紫の点線）',
     st: { tmp: '仮チェック（オーナーの確定待ち）', ok: '予約済み', todo: 'まだ', skip: '投稿しない', off: '予定なし' }, toDone: '予約完了にする', toTodo: 'まだに戻す', booked: '予約済み', owner: '担当',
+    noRight: 'この行を変える権限がありません。ログインした担当者だけが押せます。', roles: '役割と権限',
     whoMode: '担当者モード', whoOff: 'オフ', vGen: '一般', vAdm: '管理',
     assignOn: (n) => `担当モード：押した枠を${n}の担当にします（もう一度押すと外れます）。「オフ」を選ぶと予約チェックに戻ります。`, assignDone: (d, l, n, on) => `${d} ${l}：${on ? n + 'の担当' : '担当から外しました'}`, toAssign: (n) => `${n}の担当にする`, toUnassign: '担当から外す',
     ym: (y, m) => `${y}年${m}月`, wd: ['日', '月', '火', '水', '木', '金', '土'],
     hubFail: 'リミテクハブの予約の記録を読みこめませんでした。少し待ってから開きなおしてください。',
-    askCode: '編集用パスワードを入れると、そのまま予約完了にします。', saving: '保存しています…',
-    badCode: '編集用パスワードが違います。入れなおしてください。', many: '試行回数が多すぎます。1時間ほど待ってからもう一度。', net: 'サーバーにつながりませんでした。少し待ってからもう一度押してください。',
+    many: '試行回数が多すぎます。1時間ほど待ってからもう一度。', net: 'サーバーにつながりませんでした。少し待ってからもう一度押してください。',
     doneMsg: (d, l, on) => `${d} ${l}：${on ? '予約完了 ✓' : 'まだに戻しました'}`,
     g6: '黄色の点線の <i class="d tmp">✓</i> は<b>仮チェック</b>（AI やほかの人が入れた印）です。<b>確定はオーナーだけ</b>：オーナーでログインして仮チェックを押すと緑の <i class="d ok">✓</i> になります。「仮チェックを確定」ボタンでその月の分をまとめて確定できます。',
     lgTmp: '仮チェック（オーナーが確定する）', fixAll: (n) => `仮チェックを確定（${n}件）`, fixDone: (n) => `${n}件を確定しました ✓`, onlyOwner: '確定済みの印を戻せるのはオーナーだけです（オーナーでログインしてください）。', tmpMsg: (d, l) => `${d} ${l}：仮チェック（オーナーの確定待ち）`, fixMsg: (d, l) => `${d} ${l}：確定 ✓`,
@@ -299,18 +295,17 @@ const I18N = {
     words: [], owners: {} },
   ko: { title: '예약 관리', proj: '프로젝트', month: '월', all: '전체', help: '📖 설명서', hint: '동그라미 누르기＝예약 완료 ・ 더블클릭／길게 누르기＝게시 안 함(이유 선택)', save: '저장', ch: 'SNS・시간', today: '오늘', late: '예약되지 않았습니다(지난 날)', jump: '오늘로', lgLate: '지났는데 예약 없음', skipMark: '휴',
     g1: '<b>세로</b>는 프로젝트와 SNS, <b>가로</b>는 날짜입니다. 파란 열이 오늘입니다. 주황색 동그라미는 지났는데 아직 예약 표시가 없는 날입니다.',
-    g2: 'SNS에서 예약을 걸었으면 그날의 <i class="d"></i> 를 누릅니다. <i class="d ok">✓</i> 가 되면 완료입니다(한 번 더 누르면 되돌아갑니다). 처음 한 번만 허브의 편집용 비밀번호를 묻습니다.',
+    g2: 'SNS에서 예약을 걸었으면 그날의 <i class="d"></i> 를 누릅니다. <i class="d ok">✓</i> 가 되면 완료입니다(한 번 더 누르면 되돌아갑니다). 누를 수 있는 것은 로그인한 상태에서 그 행의 계정을 맡은 사람뿐입니다(오너가 「역할과 권한」에서 정합니다).',
     g3: '보라색 점선은 다른 사람 담당입니다. 「담당자 모드」에서 사람(은영・서현・수하・혜정)을 고르고 동그라미를 누르면 그날의 담당(게시하는 사람)을 붙이거나 뗄 수 있습니다(「끄기」를 고르면 예약 체크로 돌아갑니다). 행 제목의 ⓘ 에 마우스를 올리면 작업 메모가 나옵니다.',
     g4: '여기서 누른 표시는 리미테크 허브의 예약 탭에도 들어가, 누가 봐도 같은 상황이 나옵니다.',
-    codeNeed: '예약 완료를 누르려면 허브와 같은 편집용 비밀번호가 필요합니다(이 기기에서 한 번만).', codePh: '편집용 비밀번호',
     lgOk: '예약 완료', lgTodo: '아직(누르면 예약 완료)', lgSkip: '게시 안 함', lgOff: '예정 없음', lgOth: '다른 사람 담당(보라색 점선)',
     st: { tmp: '임시 체크(오너 확정 대기)', ok: '예약 완료', todo: '아직', skip: '게시 안 함', off: '예정 없음' }, toDone: '예약 완료로 하기', toTodo: '아직으로 되돌리기', booked: '예약 완료', owner: '담당',
+    noRight: '이 행을 바꿀 권한이 없습니다. 로그인한 담당자만 누를 수 있습니다.', roles: '역할과 권한',
     whoMode: '담당자 모드', whoOff: '끄기', vGen: '일반', vAdm: '관리',
     assignOn: (n) => `담당 모드: 누른 칸을 ${n} 담당으로 합니다(한 번 더 누르면 해제). 「끄기」를 고르면 예약 체크로 돌아갑니다.`, assignDone: (d, l, n, on) => `${d} ${l}: ${on ? n + ' 담당' : '담당에서 뺌'}`, toAssign: (n) => `${n} 담당으로 하기`, toUnassign: '담당에서 빼기',
     ym: (y, m) => `${y}년 ${m}월`, wd: ['일', '월', '화', '수', '목', '금', '토'],
     hubFail: '리미테크 허브의 예약 기록을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.',
-    askCode: '편집용 비밀번호를 입력하면 바로 예약 완료로 합니다.', saving: '저장 중…',
-    badCode: '편집용 비밀번호가 다릅니다. 다시 입력해 주세요.', many: '시도 횟수가 너무 많습니다. 1시간쯤 뒤에 다시 해 주세요.', net: '서버에 연결하지 못했습니다. 잠시 후 다시 눌러 주세요.',
+    many: '시도 횟수가 너무 많습니다. 1시간쯤 뒤에 다시 해 주세요.', net: '서버에 연결하지 못했습니다. 잠시 후 다시 눌러 주세요.',
     doneMsg: (d, l, on) => `${d} ${l}: ${on ? '예약 완료 ✓' : '아직으로 되돌림'}`,
     g6: '노란 점선의 <i class="d tmp">✓</i> 는 <b>임시 체크</b>(AI나 다른 사람이 넣은 표시)입니다. <b>확정은 오너만</b>: 오너로 로그인해서 임시 체크를 누르면 초록 <i class="d ok">✓</i> 가 됩니다. 「임시 체크 확정」 버튼으로 그 달 분을 한꺼번에 확정할 수 있습니다.',
     lgTmp: '임시 체크(오너가 확정)', fixAll: (n) => `임시 체크 확정(${n}건)`, fixDone: (n) => `${n}건을 확정했습니다 ✓`, onlyOwner: '확정된 표시를 되돌릴 수 있는 것은 오너뿐입니다(오너로 로그인해 주세요).', tmpMsg: (d, l) => `${d} ${l}: 임시 체크(오너 확정 대기)`, fixMsg: (d, l) => `${d} ${l}: 확정 ✓`,
@@ -332,7 +327,7 @@ function applyLang() {
   $('whoSel').innerHTML = `<option value="">${T().whoOff}</option>` + PEOPLE.map((n) => `<option value="${esc(n)}">${esc(tOwner(n))}</option>`).join(''); $('whoSel').value = assign ? ASSIGNEE : '';
   document.title = T().title + ' · Towananika';
   document.querySelectorAll('[data-t]').forEach((el) => { const v = T()[el.dataset.t]; if (typeof v === 'string') el.innerHTML = v; });
-  $('code').placeholder = T().codePh;
+  document.querySelectorAll('[data-tt]').forEach((el) => { el.title = T()[el.dataset.tt]; el.setAttribute('aria-label', T()[el.dataset.tt]); });
   $('lgSkips').innerHTML = REASONS.map((id) => `<span><i class="d skip r-${id}">${T().rmark[id]}</i><b>${T().st.skip}：${esc(T().reasons[id])}</b></span>`).join('');
   document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   drawOps();
@@ -359,15 +354,17 @@ async function load() {
   for (let i = -1; i <= 1; i++) { const d = new Date(now.getFullYear(), now.getMonth() + i, 1); months.push(localDate(d).slice(0, 7)); }
   $('month').innerHTML = months.map((m) => `<option value="${m}"${m === localDate(now).slice(0, 7) ? ' selected' : ''}>${T().ym(+m.slice(0, 4), +m.slice(5))}</option>`).join('');
   render(true);
-  syncLocal();
+  if (meP) meP.then(() => syncLocal());
 }
 // この端末にだけある印をハブへ写す（2026-12-07 remitech指定：スマホなど別の端末でも同じ印が見えるように）。
 // REEL の IG ストーリー（REEL 投稿管理の記録 'reel-admin-plan'）と YUYU（YUYU 投稿管理の印 'yuyu-admin-marks'）は、押した端末の中にしか無かった。
 // 編集用パスワードがある端末で開いたとき、ハブにまだ枠が無い分だけを「予約済み」で書く（ハブで外した枠＝枠があるものは触らない）
+let meP = null, synced = false;  // 自分の役割を読み終わるのを待つ／写すのは1回だけ
 async function syncLocal() {
-  if (!hubOk || !teamCode()) return;
+  if (!hubOk || general || synced) return;
+  synced = true;
   const want = [];
-  const add = (ch, r, date) => { for (const pf of r.platforms || ['X']) { const k = `${ch}|${date}|${pf}|${timeOn(ch, r, date)}`; if (!slots[k]) want.push(k); } };
+  const add = (ch, r, date) => { if (!canEdit(ch, r)) return; for (const pf of r.platforms || ['X']) { const k = `${ch}|${date}|${pf}|${timeOn(ch, r, date)}`; if (!slots[k]) want.push(k); } };
   const igs = rowsOf('reel').find((r) => (r.platforms || [])[0] === 'IGS');
   if (igs) for (const [k, p] of Object.entries(local)) {
     if (!k.startsWith('IG|') || !p || !(p.st === 'booked' || p.st === 'done' || p.story)) continue;
@@ -377,11 +374,8 @@ async function syncLocal() {
   for (const [date, v] of Object.entries(yuyu.days || {})) { if (v.x && yx) add('yuyu', yx, date); if (v.meta && ym) add('yuyu', ym, date); }
   let n = 0;
   for (const k of want.slice(0, 60)) {
-    try {
-      const res = await fetch(BOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 's', key: k, value: { scheduled: true, reply: false, replyAt: '', status: '', skip: false }, code: teamCode() }) });
-      if (!res.ok) break;
-      slots[k] = { scheduled: true, reply: false, replyAt: '', status: '', skip: false }; n++;
-    } catch { break; }
+    if (await bookPost({ kind: 's', key: k, value: { scheduled: true, reply: false, replyAt: '', status: '', skip: false } })) break;
+    slots[k] = { scheduled: true, reply: false, replyAt: '', status: '', skip: false }; n++;
   }
   if (n) render(false);
 }
@@ -427,7 +421,7 @@ const realOwner = () => { try { return !!window.triUid && window.triUid() === OW
 // 「一般」にすると、オーナーでもログインしていない人と同じ画面・同じ動きになる（この端末に覚える）
 let general = (() => { try { return localStorage.getItem('board-view') === 'gen'; } catch { return false; } })();
 const isOwner = () => realOwner() && !general;
-const fixed = (ch, r, date) => { const v = memos['ok|' + slotKeyOf(ch, r, date)]; return typeof v === 'string' && v.startsWith('owner'); };
+const fixed = (ch, r, date) => { const v = memos['ok|' + slotKeyOf(ch, r, date)]; return typeof v === 'string' && (v.startsWith('owner') || v.startsWith('role:')); };  // role: は green の役割が確定した印（2026-12-07）
 const reasonText = (rs) => rs.id === 'etc' && rs.text ? rs.text : T().reasons[rs.id];
 // 行の手順メモ（見出しにマウスを乗せると出る）とSNS運用方針は内部資料なので、このファイルには書かない。
 // ハブにログインした関係者（member）にだけ、サーバーの /internal/sns-ops（KV in:sns-ops）から渡す（2026-12-04 remitech指定）
@@ -487,7 +481,9 @@ function cellOf(c, r, ri, d, today) {
   const shown = s === 'tmp' && !isOwner() ? 'ok' : s;
   const title = `${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${late ? T().late : T().st[shown]}${rs ? '（' + esc(reasonText(rs)) + '）' : ''}${ow ? ' / ' + T().owner + ' ' + tOwner(ow) : ''}`;
   const dot = rs ? `<button type="button" class="d skip r-${rs.id}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().st.skip}（${esc(reasonText(rs))}）">${T().rmark[rs.id]}</button>` : s === 'todo' || s === 'tmp' || (s === 'ok' && hubOk && state(c.id, r, d, { hubOnly: true }) === 'ok') ? `<button type="button" class="d ${shown === 'ok' ? 'ok' : shown === 'tmp' ? 'tmp' : ''}${ow ? ' oth' : ''}${late ? ' late' : ''}${d === today ? ' now' : ''}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${assign ? (ow === ASSIGNEE ? T().toUnassign : T().toAssign(tOwner(ASSIGNEE))) : shown === 'ok' ? T().toTodo : shown === 'tmp' ? T().st.tmp : T().toDone}">${s === 'ok' || s === 'tmp' ? '✓' : mk}</button>` : `<i class="d ${s === 'todo' ? '' : s}">${s === 'ok' ? '✓' : s === 'skip' ? T().skipMark : ''}</i>`;
-  return { s, ow, late, rs, title, dot };
+  // 押せない人（未ログイン・担当でない行・一般表示）には、同じ見た目の押せない印で出す（2026-12-07 remitech指定）
+  const edit = assign ? isOwner() : canEdit(c.id, r);
+  return { s, ow, late, rs, title, dot: edit ? dot : dot.replace(/^<button type="button" /, '<i ').replace(/<\/button>$/, '</i>') };
 }
 
 function render(scroll) {
@@ -517,7 +513,7 @@ function render(scroll) {
   // 担当者モードと仮チェックの凡例は管理者（オーナーでログイン）だけ（2026-12-07 remitech指定）
   if (!isOwner() && assign) { assign = false; document.body.classList.remove('assign'); $('whoSel').value = ''; $('whoWrap').classList.remove('on'); say(''); }
   $('whoWrap').hidden = !isOwner(); $('lgTmpItem').hidden = !isOwner();
-  $('viewMode').hidden = !realOwner(); document.querySelectorAll('#viewMode button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === 'gen') === general)));
+  $('viewMode').hidden = !realOwner(); $('rolesLink').hidden = !isOwner(); document.querySelectorAll('#viewMode button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === 'gen') === general)));
   $('fixBtn').hidden = !isOwner() || !tmpList.length || assign; $('fixBtn').textContent = T().fixAll(tmpList.length);
   if (dates.includes(today)) {  // 今日まだの枠（初めて見た人も、まず何をすればいいか分かるように）
     const left = [];
@@ -571,69 +567,80 @@ $('dayList').addEventListener('touchstart', (e) => { swX = e.touches[0].clientX;
 $('dayList').addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - swX, dy = e.changedTouches[0].clientY - swY; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) moveDay(dx < 0 ? 7 : -7); }, { passive: true });
 
 // 予約完了の切り替え：ハブの予約タブと同じ枠（キー「チャンネル|日付|SNS|時刻」）に scheduled を書く。ほかの印（返信・準備中など）はそのまま
-const teamCode = () => { try { return localStorage.getItem('remitech-team-code') || ''; } catch { return ''; } };
-const setTeamCode = (v) => { try { if (v) localStorage.setItem('remitech-team-code', v); else localStorage.removeItem('remitech-team-code'); } catch {} };
+// 書き込みはログイン（とわなにか共通ログインの ID トークン）で行う（2026-12-07 remitech指定）。
+// 未ログインの人はチェックできない。管理者は、管理ページ（roles/）で役割に付けたアカウントの行だけ。サーバー（/book）も同じ決まりで確かめる
+let me = { owner: false, role: null };
+const token = async () => { try { return window.triToken ? await window.triToken() : null; } catch { return null; } };
+async function bookPost(body) {
+  const tk = await token(); if (!tk) return 'login';
+  try {
+    const res = await fetch(BOOK, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify(body) });
+    return res.status === 401 || res.status === 403 ? 'scope' : res.status === 429 ? 'many' : res.ok ? '' : 'net';
+  } catch { return 'net'; }
+}
+async function loadMe() {
+  const tk = await token(); me = { owner: false, role: null }; if (!tk) return;
+  try { const r = await fetch(BOOK.replace(/\/book$/, '/board/me'), { cache: 'no-store', headers: { Authorization: 'Bearer ' + tk } }); if (r.ok) me = await r.json(); } catch {}
+}
+// 押してよい行か（一般表示では誰も押せない）。green の役割は、押すと最初から緑（確定）
+function canEdit(ch, r) {
+  if (general) return false; if (isOwner()) return true;
+  const ro = me && me.role; if (!ro) return false;
+  return (r.platforms || ['X']).every((pf) => ro.accounts.includes('*') || ro.accounts.includes(ch + '|' + pf));
+}
+const green = () => isOwner() || (!general && !!(me && me.role && me.role.green));
+const fixMark = () => (isOwner() ? 'owner' : 'role:' + ((me && me.role && me.role.name) || '')) + ':' + localDate(new Date());
+const errText = (err) => (err === 'many' ? T().many : err === 'net' ? T().net : T().noRight);
 const say = (t) => { $('out').textContent = t; };
 $('out').addEventListener('click', () => { if (!assign) say(''); });  // 押すと消える
 // うまくいったときは何も出さない（丸の印がすぐ変わるので十分。動くものをなくす。2026-12-07 remitech指定）。前の知らせだけ消す
 const toast = () => { if ($('out').textContent && !assign) say(''); };
 // 押したらすぐ印を変え、保存は裏で黙って行う。「保存しています…」の文は出さない（出すと表がずれて画面が動くため。2026-12-07 remitech指定）。失敗したときだけ知らせる
-let pending = null;  // パスワードを入れたら続けて押す枠
 async function toggle(btn) {
   const ch = btn.dataset.ch, date = btn.dataset.date, r = rowsOf(ch)[+btn.dataset.row];
   if (!r) return;
-  if (!teamCode()) { pending = btn.dataset; $('codebox').hidden = false; $('code').focus(); return; }
-  // オーナー：まだ→確定、仮→確定、確定→まだ。ほか（AI など）：まだ⇄仮。確定済みはオーナーしか戻せない
-  const cur = state(ch, r, date), own = isOwner();
+  if (!canEdit(ch, r)) { say(T().noRight); return; }
+  // オーナーと green の役割（ジソンなど）：まだ→確定、仮→確定、確定→まだ。ほかの役割：まだ⇄仮。確定済みは green の人しか戻せない
+  const cur = state(ch, r, date), own = green();
   if (cur === 'ok' && !own) { say(T().onlyOwner); return; }
   if (cur === 'tmp' && own) { await confirmSlots([{ ch, r, d: date }]); return; }
   const on = cur === 'todo', pfs = r.platforms || ['X'];
   const keys = pfs.map((pf) => `${ch}|${date}|${pf}|${timeOn(ch, r, date)}`), before = keys.map((k) => slots[k]);
   const ok = 'ok|' + slotKeyOf(ch, r, date), okBefore = memos[ok];
   keys.forEach((k) => { slots[k] = { ...(slots[k] || {}), scheduled: on, skip: false }; });  // 先に画面を変える
-  if (own || !on) memos[ok] = on ? 'owner:' + localDate(new Date()) : '';
+  if (own || !on) memos[ok] = on ? fixMark() : '';
   render(false);
   let err = '';
   for (const k of keys) {
     const x = slots[k];
-    try {
-      const res = await fetch(BOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 's', key: k, value: { scheduled: on, reply: !!x.reply, replyAt: x.replyAt || '', status: x.status || '', skip: false }, code: teamCode() }) });
-      if (res.status === 403) { err = 'code'; break; }
-      if (res.status === 429) { err = 'many'; break; }
-      if (!res.ok) { err = 'net'; break; }
-    } catch { err = 'net'; break; }
+    err = await bookPost({ kind: 's', key: k, value: { scheduled: on, reply: !!x.reply, replyAt: x.replyAt || '', status: x.status || '', skip: false } });
+    if (err) break;
   }
   if (!err && memos[ok] !== okBefore && (okBefore || memos[ok])) err = await postMemo(ok, memos[ok]);
   if (err) {
     keys.forEach((k, i) => { if (before[i]) slots[k] = before[i]; else delete slots[k]; });  // もとに戻す
     if (okBefore === undefined) delete memos[ok]; else memos[ok] = okBefore;
     render(false);
-    if (err === 'code') { setTeamCode(''); pending = btn.dataset; $('codebox').hidden = false; $('code').value = ''; $('code').focus(); }
-    say(err === 'code' ? T().badCode : err === 'many' ? T().many : T().net);
+    say(errText(err));
     return;
   }
   const dd = `${+date.slice(5, 7)}/${+date.slice(8)}`;
   toast(on ? (own ? T().fixMsg(dd, nameText(ch, r)) : T().tmpMsg(dd, nameText(ch, r))) : T().doneMsg(dd, nameText(ch, r), false));
 }
 const postMemo = async (key, value) => {
-  try {
-    const res = await fetch(BOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'm', key, value, code: teamCode() }) });
-    return res.status === 403 ? 'code' : res.status === 429 ? 'many' : res.ok ? '' : 'net';
-  } catch { return 'net'; }
+  return bookPost({ kind: 'm', key, value });
 };
 // 仮チェックを確定（オーナーだけ）：memos「ok|枠の鍵」に「owner:日付」を書く
 async function confirmSlots(list) {
-  if (!isOwner() || !list.length) return;
-  if (!teamCode()) { $('codebox').hidden = false; $('code').focus(); return; }
-  const v = 'owner:' + localDate(new Date()), ks = list.map((x) => 'ok|' + slotKeyOf(x.ch, x.r, x.d)), before = ks.map((k) => memos[k]);
+  if (!green() || !list.length) return;
+  const v = fixMark(), ks = list.map((x) => 'ok|' + slotKeyOf(x.ch, x.r, x.d)), before = ks.map((k) => memos[k]);
   ks.forEach((k) => { memos[k] = v; }); render(false);
   let err = '', n = 0;
   for (const k of ks) { err = await postMemo(k, v); if (err) break; n++; }
   if (err) {
     ks.slice(n).forEach((k, i) => { const b = before[n + i]; if (b === undefined) delete memos[k]; else memos[k] = b; });
     render(false);
-    if (err === 'code') { setTeamCode(''); $('codebox').hidden = false; $('code').value = ''; $('code').focus(); }
-    say(err === 'code' ? T().badCode : err === 'many' ? T().many : T().net);
+    say(errText(err));
     return;
   }
   toast(list.length === 1 ? T().fixMsg(`${+list[0].d.slice(5, 7)}/${+list[0].d.slice(8)}`, nameText(list[0].ch, list[0].r)) : T().fixDone(n));
@@ -690,7 +697,7 @@ $('skipmenu').addEventListener('click', (e) => {
 async function setSkip(f, v) {
   const ch = f.ch, date = f.date, r = rowsOf(ch)[+f.row];
   if (!r) return;
-  if (!teamCode()) { pending = { ch, row: f.row, date, skip: v }; $('codebox').hidden = false; $('code').focus(); return; }
+  if (!canEdit(ch, r)) { say(T().noRight); return; }
   const on = !!v, pfs = r.platforms || ['X'];
   const keys = pfs.map((pf) => `${ch}|${date}|${pf}|${timeOn(ch, r, date)}`), before = keys.map((k) => slots[k]);
   const mk = 'skip|' + slotKeyOf(ch, r, date), mBefore = memos[mk];
@@ -698,12 +705,7 @@ async function setSkip(f, v) {
   memos[mk] = on ? v : '';
   render(false);
   let err = '';
-  const post = async (body) => {
-    try {
-      const res = await fetch(BOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, code: teamCode() }) });
-      return res.status === 403 ? 'code' : res.status === 429 ? 'many' : res.ok ? '' : 'net';
-    } catch { return 'net'; }
-  };
+  const post = (body) => bookPost(body);
   for (const k of keys) { const x = slots[k]; err = await post({ kind: 's', key: k, value: { scheduled: !!x.scheduled, reply: !!x.reply, replyAt: x.replyAt || '', status: x.status || '', skip: on } }); if (err) break; }
   if (!err) err = await post({ kind: 'm', key: mk, value: on ? v : '' });
   if (!err && on && memos['ok|' + slotKeyOf(ch, r, date)]) { memos['ok|' + slotKeyOf(ch, r, date)] = ''; err = await post({ kind: 'm', key: 'ok|' + slotKeyOf(ch, r, date), value: '' }); }
@@ -711,8 +713,7 @@ async function setSkip(f, v) {
     keys.forEach((k, i) => { if (before[i]) slots[k] = before[i]; else delete slots[k]; });
     if (mBefore === undefined) delete memos[mk]; else memos[mk] = mBefore;
     render(false);
-    if (err === 'code') { setTeamCode(''); pending = { ch, row: f.row, date, skip: v }; $('codebox').hidden = false; $('code').value = ''; $('code').focus(); }
-    say(err === 'code' ? T().badCode : err === 'many' ? T().many : T().net);
+    say(errText(err));
     return;
   }
   const dd = `${+date.slice(5, 7)}/${+date.slice(8)}`;
@@ -722,20 +723,16 @@ async function setSkip(f, v) {
 async function setOwner(btn) {
   const ch = btn.dataset.ch, date = btn.dataset.date, r = rowsOf(ch)[+btn.dataset.row];
   if (!r) return;
-  if (!teamCode()) { pending = btn.dataset; $('codebox').hidden = false; $('code').focus(); return; }
+  if (!canEdit(ch, r)) { say(T().noRight); return; }
   const k = ownKey(ch, r, date), before = memos[k], on = ownerOf(ch, r, date) !== ASSIGNEE;
   const v = on ? (OWNER[ch + '|' + r.label] === ASSIGNEE ? '' : ASSIGNEE) : (OWNER[ch + '|' + r.label] ? '-' : '');
   memos[k] = v; render(false);
   let err = '';
-  try {
-    const res = await fetch(BOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'm', key: k, value: v, code: teamCode() }) });
-    if (res.status === 403) err = 'code'; else if (res.status === 429) err = 'many'; else if (!res.ok) err = 'net';
-  } catch { err = 'net'; }
+  err = await bookPost({ kind: 'm', key: k, value: v });
   if (err) {
     if (before === undefined) delete memos[k]; else memos[k] = before;
     render(false);
-    if (err === 'code') { setTeamCode(''); pending = btn.dataset; $('codebox').hidden = false; $('code').value = ''; $('code').focus(); }
-    say(err === 'code' ? T().badCode : err === 'many' ? T().many : T().net);
+    say(errText(err));
     return;
   }
   toast(T().assignDone(`${+date.slice(5, 7)}/${+date.slice(8)}`, nameText(ch, r), tOwner(ASSIGNEE), on));
@@ -747,17 +744,11 @@ function setAssign(v) {
   render(false); say(v ? T().assignOn(tOwner(ASSIGNEE)) : '');
 }
 $('whoSel').addEventListener('change', (e) => { const v = e.target.value; if (v) ASSIGNEE = v; setAssign(!!v); });
-$('codebox').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const v = $('code').value.trim(); if (!v) return;
-  setTeamCode(v); $('codebox').hidden = true;
-  if (pending && pending.skip !== undefined) { const p = pending; pending = null; setSkip(p, p.skip); return; }
-  if (pending) { const p = pending; pending = null; const b = $('tbl').querySelector(`button.d[data-ch="${p.ch}"][data-row="${p.row}"][data-date="${p.date}"]`); if (b) (assign ? setOwner : toggle)(b); }
-});
 $('month').addEventListener('change', () => render(true));
 
 // 見るのはログインなし。右上は、ログインしていれば名前のメニュー
-document.addEventListener('tri-user', (e) => { renderWho(e.detail); if (chans.length) render(false); });
+// ログインが分かったら、自分の役割（担当のアカウント）を読み、端末にだけある印をハブへ写す
+document.addEventListener('tri-user', (e) => { renderWho(e.detail); synced = false; meP = loadMe(); meP.then(() => { if (chans.length) { render(false); syncLocal(); } }); });
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 document.querySelectorAll('#viewMode button').forEach((b) => b.addEventListener('click', () => {
   general = b.dataset.view === 'gen'; try { localStorage.setItem('board-view', general ? 'gen' : 'adm'); } catch {}

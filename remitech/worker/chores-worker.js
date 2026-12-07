@@ -23,6 +23,7 @@
 //   u:<id>             ログインする人 { id, salt, hash, iter, created, member }。PW は PBKDF2（10万回）で変えた形だけ（2026-10-08）
 //   ss:<鍵のSHA-256>   ログイン中の鍵 { id, exp }。鍵そのものは持たない
 //   rl:R:/L:/I:        登録・ログインの回数制限（IP はハッシュにして持つ）
+//   board:roles        投稿管理ボードの役割 { roles:[{name,emails,accounts,green}], codeOff }（2026-12-07。board-roles.mjs）
 //   社内の文書は KV の in:<名前>（wrangler で直接入れる。リポジトリには置かない）
 //
 // 読む:  GET  /chores → { done }   GET /book → { holidays, assignees, slots, newSlots }
@@ -32,6 +33,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { editor } from "./reel-editor.js";
 import { provisionAccount } from "./provision-account.mjs";
+import { tokenClaims, cleanConfig, whoIs, allowWrite, meOf } from "./board-roles.mjs";
 
 const DAYS_KEPT = 60;
 const MAX_BODY = 1024;
@@ -46,7 +48,7 @@ export default {
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
     const url = new URL(request.url);
-    if (!["/chores", "/book", "/code", "/ws", "/editor"].includes(url.pathname) &&
+    if (!["/chores", "/book", "/code", "/ws", "/editor", "/board/me", "/board/roles"].includes(url.pathname) &&
         !/^\/(auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|google|googlelink|google-config)|internal\/[a-z0-9_-]{1,30}|nacha\/auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|dev|hits|devdocs|devput|devdel|google|googlelink|google-config)|nacha\/internal\/[a-z0-9_-]{1,30}|nacha\/hit\/[a-z0-9_-]{1,20}|fetchreq(\/state)?)$/.test(url.pathname)) {
       return json({ ok: true, service: "remitech-chores" }, 200, origin);
     }
@@ -85,6 +87,7 @@ export class HubDO extends DurableObject {
     if (url.pathname.startsWith("/nacha/hit/")) return this.hit("nacha", url.pathname.slice(11), request, origin);
     if (url.pathname.startsWith("/auth/")) return this.auth(url.pathname.slice(6), request, origin);
     if (url.pathname.startsWith("/internal/")) return this.internal(url.pathname.slice(10), request, origin);
+    if (url.pathname === "/board/me" || url.pathname === "/board/roles") return this.board(url.pathname.slice(7), request, origin);
     if (url.pathname === "/book") {
       if (request.method === "GET") return this.bookList(origin);
       if (request.method === "POST") return this.bookSave(request, origin);
@@ -269,10 +272,21 @@ export class HubDO extends DurableObject {
     let b;
     try { b = JSON.parse(text); } catch (e) { return json({ error: "bad-json" }, 400, origin); }
     if (!b) return json({ error: "bad-json" }, 400, origin);
-    const denied = await this.checkCode(request, origin, b);
-    if (denied) return denied;
     if (!BOOK_KINDS[b.kind]) return json({ error: "kind" }, 400, origin);
     if (typeof b.key !== "string" || !/^[A-Za-z0-9|_:.\-]{1,80}$/.test(b.key)) return json({ error: "key" }, 400, origin);
+    // 投稿管理ボードはログイン（Firebase の ID トークン）で書く。役割の担当の枠だけ（2026-12-07）
+    const bearer = /^Bearer (\S{20,4096})$/.exec(request.headers.get("Authorization") || "");
+    if (bearer) {
+      if (origin && !ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
+      const who = whoIs(await tokenClaims(bearer[1]), await this.boardConfig());
+      if (!who) return json({ error: "role" }, 403, origin);
+      if (!allowWrite(who, b.kind, b.key)) return json({ error: "scope" }, 403, origin);
+    } else {
+      // ハブの予約タブなど：今までどおり編集用パスワード。管理ページで止めたら（codeOff）枠とメモは書けない
+      if ((b.kind === "s" || b.kind === "m") && (await this.boardConfig()).codeOff) return json({ error: "login" }, 403, origin);
+      const denied = await this.checkCode(request, origin, b);
+      if (denied) return denied;
+    }
 
     let value = b.value;
     if (b.kind === "h") {
@@ -776,6 +790,25 @@ export class HubDO extends DurableObject {
   }
 
   // ---- パスワード ----
+  async boardConfig() { return cleanConfig(await this.ctx.storage.get("board:roles")); }
+  // /board/me（自分の役割）・/board/roles（オーナーだけ：役割の一覧を読む・書く）
+  async board(op, request, origin) {
+    if (origin && !ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
+    const m = /^Bearer (\S{20,4096})$/.exec(request.headers.get("Authorization") || "");
+    const claims = m ? await tokenClaims(m[1]) : null;
+    if (!claims) return json({ error: "login" }, 401, origin, { "Cache-Control": "no-store" });
+    const cfg = await this.boardConfig(), who = whoIs(claims, cfg);
+    if (op === "me") return json(meOf(who), 200, origin, { "Cache-Control": "no-store" });
+    if (!who || !who.owner) return json({ error: "owner" }, 403, origin);
+    if (request.method === "GET") return json(cfg, 200, origin, { "Cache-Control": "no-store" });
+    if (request.method !== "POST") return json({ error: "method" }, 405, origin);
+    const text = await request.text();
+    if (text.length > 16384) return json({ error: "too-large" }, 413, origin);
+    let b; try { b = JSON.parse(text); } catch (e) { return json({ error: "bad-json" }, 400, origin); }
+    const next = cleanConfig(b);
+    await this.ctx.storage.put("board:roles", next);
+    return json(next, 200, origin);
+  }
   async checkCode(request, origin, b) {
     const stored = await this.ctx.storage.get("cfg:codehash");
     if (!stored && !this.env.TEAM_CODE) return null;          // パスワードなしで運用中
