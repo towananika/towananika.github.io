@@ -2523,7 +2523,7 @@
         <div class="qcard qa">
           <div class="qmain">
           <p class="qlabel">${q.boss && SHOW_LV ? `<b>${t('灯台の問い')}</b> ${t('XP 2倍')} · ` : ''}${q.label}<span class="imp" title="${t('大事さ')}">${stars(q.it.star)}</span>${q.hint && !enOnly() ? `<button class="hintb" id="hintb" type="button">${t('ヒント')}</button>` : ''}</p>
-          <p class="prompt ${q.bigPrompt ? 'huge' : ''} ${q.type === 'listen' ? 'big' : ''} ${q.prompt.length > 28 ? 'long' : ''}">${promptHtml}</p>
+          <p class="prompt ${q.bigPrompt ? 'huge' : ''} ${q.type === 'listen' ? 'big' : ''}">${promptHtml}</p>
           ${q.sub ? `<p class="sub">${esc(q.sub)}</p>` : ''}
           ${q.storyQ ? `<details class="psg"><summary>${t('会話を見る')}</summary><div class="psg-text">${passageHtml(R.story)}</div><p class="gloss" id="gloss" hidden></p></details>` : ''}
           ${q.psgU ? `<div class="psgbox" tabindex="0" aria-label="${t(q.psgU.lines ? '会話を見る' : '本文を見る')}"><div class="psg-text">${passageHtml(q.psgU)}</div></div><p class="gloss" id="gloss" hidden></p>` : ''}
