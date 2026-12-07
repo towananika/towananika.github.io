@@ -678,6 +678,8 @@ table.grades .ct { font-size: 12px; }
 .paper h1 { margin: 0; font-size: 26px; text-align: left; }
 .paper p { margin: 0; }
 .fld { display: grid; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.apl2nd .apl2v { font-size: 17px; font-weight: 400; color: var(--ink); padding: 10px 12px; border: 1px dashed var(--line-strong); border-radius: 10px; background: var(--tint); }
+.apply .apln { margin: 2px 0 10px; font-size: 14px; font-weight: 400; color: var(--muted); }
 .fld input { font: inherit; font-size: 17px; font-weight: 400; color: var(--ink); padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper); width: 100%; }
 .fld.in { display: inline-flex; align-items: center; gap: 6px; }
 .fld.in input { width: auto; padding: 4px 8px; font-size: 14px; }
