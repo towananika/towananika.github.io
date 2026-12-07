@@ -178,7 +178,10 @@ a.jump{text-decoration:none;display:inline-block}
 .legend b{font-weight:400}
 /* 言語の切り替え（日本語・韓国語）（2026-12-01 remitech指定）。選んだ言語はこの端末に覚える（localStorage 'board-lang'） */
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 12px}
-.top h1{margin:0}
+.top h1{margin:0;display:flex;align-items:center;gap:8px}
+/* 説明書へは見出しの右の小さな i から（2026-12-07 remitech指定） */
+.top h1 .info{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1.5px solid var(--muted);border-radius:50%;color:var(--muted);font:700 13px/1 Georgia,serif;font-style:italic;text-decoration:none}
+.top h1 .info:hover,.top h1 .info:focus-visible{color:var(--link);border-color:var(--link)}
 .lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
 .lang button{font:14px var(--f);color:var(--muted);background:none;border:0;padding:5px 14px;cursor:pointer}
 .lang button[aria-pressed="true"]{background:var(--link);color:var(--on);font-weight:700}
@@ -215,7 +218,7 @@ a.jump{text-decoration:none;display:inline-block}
 </div></header>
 
 <main class="wrap">
-  <div class="top"><h1 data-t="title">予約管理</h1><div class="lang" role="group" aria-label="言語 / 언어"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="ko">한국어</button></div></div>
+  <div class="top"><h1><span data-t="title">予約管理</span><a class="info" href="guide/" title="説明書 / 설명서" aria-label="説明書 / 설명서">i</a></h1><div class="lang" role="group" aria-label="言語 / 언어"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="ko">한국어</button></div></div>
 
   <div id="gate" class="gate" hidden></div>
 
@@ -225,9 +228,8 @@ a.jump{text-decoration:none;display:inline-block}
       <label hidden><span data-t="proj">プロジェクト</span> <select id="proj"><option value="">すべて</option></select></label>
       <label hidden><span data-t="month">月</span> <select id="month"></select></label>
       <button type="button" class="jump" id="jump" data-t="jump" hidden>今日へ</button>
-      <button type="button" class="who-btn" id="whoBtn" aria-pressed="false">担当 ウニョン</button>
+      <button type="button" class="who-btn" id="whoBtn" aria-pressed="false" hidden>担当 ウニョン</button>
       <button type="button" class="fix-btn" id="fixBtn" hidden></button>
-      <a class="jump" href="guide/" data-t="help">📖 説明書</a>
     </div>
     <details class="help ops" id="ops" hidden><summary id="opsT">SNS 運用方針（関係者のみ）</summary><div class="guide" id="opsBody"></div></details>
     <p class="note" id="opsHint" hidden></p>
@@ -240,7 +242,7 @@ a.jump{text-decoration:none;display:inline-block}
     <div class="board" id="board"><table id="tbl"></table></div>
     <div class="dayview" id="dayView"><div class="daynav"><button type="button" id="dayPrev" aria-label="前の7日">‹</button><b id="dayLabel"></b><button type="button" id="dayNext" aria-label="次の7日">›</button></div><div id="dayList"></div></div>
     <p class="hint" data-t="hint">丸を押す＝予約済み ・ ダブルクリック／長押し＝投稿しない（理由を選ぶ）</p>
-    <div class="legend" id="legend"><span><i class="d ok">✓</i><b data-t="lgOk">予約済み</b></span><span><i class="d tmp">✓</i><b data-t="lgTmp">仮チェック（オーナーが確定する）</b></span><span><i class="d"></i><b data-t="lgTodo">まだ（押すと予約済み）</b></span><span id="lgSkips"></span><span><i class="d late"></i><b data-t="lgLate">過ぎたのに予約なし</b></span><span><i class="d off"></i><b data-t="lgOff">予定なし</b></span><span><i class="d oth"></i><b data-t="lgOth">ほかの人の担当（紫の点線）</b></span></div>
+    <div class="legend" id="legend"><span><i class="d ok">✓</i><b data-t="lgOk">予約済み</b></span><span id="lgTmpItem" hidden><i class="d tmp">✓</i><b data-t="lgTmp">仮チェック（オーナーが確定する）</b></span><span><i class="d"></i><b data-t="lgTodo">まだ（押すと予約済み）</b></span><span id="lgSkips"></span><span><i class="d late"></i><b data-t="lgLate">過ぎたのに予約なし</b></span><span><i class="d off"></i><b data-t="lgOff">予定なし</b></span><span><i class="d oth"></i><b data-t="lgOth">ほかの人の担当（紫の点線）</b></span></div>
   </div>
 </main>
 
@@ -436,8 +438,10 @@ function state(ch, r, date, opt) {
 function cellOf(c, r, ri, d, today) {
   const s = state(c.id, r, d), ow = ownerOf(c.id, r, d), mk = ownSet(c.id, r, d) ? esc([...tOwner(ow)][0] || '') : '';
   const late = s === 'todo' && d < today, rs = s === 'skip' ? reasonOf(c.id, r, d) : null;
-  const title = `${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${late ? T().late : T().st[s]}${rs ? '（' + esc(reasonText(rs)) + '）' : ''}${ow ? ' / ' + T().owner + ' ' + tOwner(ow) : ''}`;
-  const dot = rs ? `<button type="button" class="d skip r-${rs.id}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().st.skip}（${esc(reasonText(rs))}）">${T().rmark[rs.id]}</button>` : s === 'todo' || s === 'tmp' || (s === 'ok' && hubOk && state(c.id, r, d, { hubOnly: true }) === 'ok') ? `<button type="button" class="d ${s === 'ok' ? 'ok' : s === 'tmp' ? 'tmp' : ''}${ow ? ' oth' : ''}${late ? ' late' : ''}${d === today ? ' now' : ''}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${assign ? (ow === ASSIGNEE ? T().toUnassign : T().toAssign(tOwner(ASSIGNEE))) : s === 'ok' ? T().toTodo : s === 'tmp' ? T().st.tmp : T().toDone}">${s === 'ok' || s === 'tmp' ? '✓' : mk}</button>` : `<i class="d ${s === 'todo' ? '' : s}">${s === 'ok' ? '✓' : s === 'skip' ? T().skipMark : ''}</i>`;
+  // 仮チェックの区別は管理者（オーナーでログイン）だけに見せる。ほかの人には予約済みと同じ ✓ で出す（2026-12-07 remitech指定）
+  const shown = s === 'tmp' && !isOwner() ? 'ok' : s;
+  const title = `${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${late ? T().late : T().st[shown]}${rs ? '（' + esc(reasonText(rs)) + '）' : ''}${ow ? ' / ' + T().owner + ' ' + tOwner(ow) : ''}`;
+  const dot = rs ? `<button type="button" class="d skip r-${rs.id}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().st.skip}（${esc(reasonText(rs))}）">${T().rmark[rs.id]}</button>` : s === 'todo' || s === 'tmp' || (s === 'ok' && hubOk && state(c.id, r, d, { hubOnly: true }) === 'ok') ? `<button type="button" class="d ${shown === 'ok' ? 'ok' : shown === 'tmp' ? 'tmp' : ''}${ow ? ' oth' : ''}${late ? ' late' : ''}${d === today ? ' now' : ''}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${assign ? (ow === ASSIGNEE ? T().toUnassign : T().toAssign(tOwner(ASSIGNEE))) : shown === 'ok' ? T().toTodo : shown === 'tmp' ? T().st.tmp : T().toDone}">${s === 'ok' || s === 'tmp' ? '✓' : mk}</button>` : `<i class="d ${s === 'todo' ? '' : s}">${s === 'ok' ? '✓' : s === 'skip' ? T().skipMark : ''}</i>`;
   return { s, ow, late, rs, title, dot };
 }
 
@@ -465,6 +469,9 @@ function render(scroll) {
   }
   $('tbl').innerHTML = html + '</tbody>';
   tmpList = []; for (const c of chans) { if (only && c.id !== only) continue; rowsOf(c.id).forEach((r, ri) => dates.forEach((d) => { if (state(c.id, r, d) === 'tmp') tmpList.push({ ch: c.id, r, d }); })); }
+  // 「担当 ウニョン」ボタンと仮チェックの凡例は管理者（オーナーでログイン）だけ（2026-12-07 remitech指定）
+  if (!isOwner() && assign) { assign = false; document.body.classList.remove('assign'); $('whoBtn').setAttribute('aria-pressed', 'false'); say(''); }
+  $('whoBtn').hidden = !isOwner(); $('lgTmpItem').hidden = !isOwner();
   $('fixBtn').hidden = !isOwner() || !tmpList.length || assign; $('fixBtn').textContent = T().fixAll(tmpList.length);
   if (dates.includes(today)) {  // 今日まだの枠（初めて見た人も、まず何をすればいいか分かるように）
     const left = [];
