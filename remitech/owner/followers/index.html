@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>フォロワーボード · REMITECH</title>
+<meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="/remitech/owner/owner.css?v=2">
+<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+
+/* フォロワーボード（2026-12-07 remitech「フォロワーボードをレミテクページにいれて」）。
+   旧バージョン（リミテクハブ）の KPI タブと同じ kpi.json を読んで、プロジェクト×SNS のフォロワー数・前回との差・動きを一目で。
+   数字の記録・更新は今のところ旧バージョンの KPI タブで行う。このページは見るだけ（書き込まない） */
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.9 var(--f);letter-spacing:.02em;-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.logo{font-weight:700;letter-spacing:.08em;text-decoration:none;color:var(--text)}
+.who{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:10px;min-width:0}
+.who b{color:var(--text);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:14em}
+.who button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 12px;font:14px var(--f);cursor:pointer;transition:background .15s}
+.who button:hover{background:var(--line)}
+main{flex:1;padding-block:28px 56px}
+h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
+.lead{margin:0 0 24px;color:var(--muted);font-size:15px}
+h2{margin:32px 0 12px;font-size:14px;letter-spacing:.1em;color:var(--muted)}
+.grid{display:grid;gap:16px}
+@media (min-width:720px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1040px){.grid{grid-template-columns:repeat(3,1fr)}}
+.proj{--cc:color-mix(in srgb,var(--c) 65%,var(--mix));display:grid;gap:12px;align-content:start;padding:18px;border:1px solid var(--line);border-left:5px solid var(--cc);border-radius:12px;background:var(--panel);scroll-margin-top:16px}
+.proj:target{box-shadow:0 0 0 2px var(--cc)}
+.proj h3{margin:0;font-size:18px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.badge{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.on{color:var(--text);border-color:var(--cc);background:color-mix(in srgb,var(--cc) 14%,transparent)}
+.sns{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.sns a{font-size:13px;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 12px;transition:color .15s,background .15s}
+.sns a:hover{color:var(--text);background:var(--panel2)}
+.stat{font-size:14px;color:var(--muted)}
+.stat .bar{display:block;height:6px;border-radius:3px;background:var(--panel2);margin-top:6px;overflow:hidden}
+.stat .bar i{display:block;height:100%;background:var(--cc)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);text-decoration:none;font:700 15px var(--f);transition:background .15s,filter .15s}
+.btn:hover{background:var(--line)}
+.btn.main{background:color-mix(in srgb,var(--cc,var(--link)) 80%,#222);border-color:transparent;color:var(--on)}
+.btn.main:hover{filter:brightness(1.08)}
+.btn[aria-disabled="true"]{opacity:.55;pointer-events:none}
+.gate{display:grid;gap:14px;max-width:440px;padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.gate p{margin:0}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.crumb{font-size:14px;margin:0 0 4px}
+.sum{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 24px}
+.sum div{--cc:color-mix(in srgb,var(--c,var(--link)) 65%,var(--mix));padding:10px 16px;border:1px solid var(--line);border-top:4px solid var(--cc);border-radius:10px;background:var(--panel);min-width:8.5em}
+.sum span{display:block;font-size:13px;color:var(--muted)}
+.sum b{font-size:22px;font-variant-numeric:tabular-nums}
+.rows{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.row{display:grid;grid-template-columns:5.5em 1fr auto;align-items:center;gap:4px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.pf{font-size:13px;font-weight:700;color:var(--muted)}
+.num{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+.dif{font-size:13px;font-weight:700;margin-left:6px;color:var(--muted)}
+.dif.up{color:var(--ok)}
+.sub{grid-column:1/-1;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px}
+.spark{width:110px;height:34px;display:block}
+.spark polyline{fill:none;stroke:var(--cc);stroke-width:2;vector-effect:non-scaling-stroke}
+.spark circle{fill:var(--cc)}
+.note{font-size:14px;color:var(--muted);margin:24px 0 0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="/remitech/">REMITECH</a>
+  <div class="who" id="who"></div>
+</div></header>
+
+<main class="wrap">
+  <p class="crumb"><a href="/remitech/">REMITECH</a> ›</p>
+  <h1>フォロワーボード</h1>
+  <p class="lead" id="lead">プロジェクトとSNSごとのフォロワーの数。差は前に数えた日から。</p>
+
+  <div id="gate" class="gate"><p>確認しています…</p></div>
+
+  <div id="body" hidden>
+    <div class="sum" id="sum"></div>
+    <div class="grid" id="grid"></div>
+    <p class="note">数字の記録・更新は <a href="/remitech/old/#tab=kpi">旧バージョンの KPI</a> で（このページは見るだけ）。</p>
+  </div>
+</main>
+
+<footer><div class="wrap">© 2026 REMITECH</div></footer>
+
+<script type="module">
+import { renderWho } from '/remitech/owner/owner-nav.js?v=4';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const PF = [['X', 'X'], ['IG', 'Instagram'], ['FB', 'Facebook'], ['TT', 'TikTok'], ['YT', 'YouTube']];
+const n = (v) => Number(v).toLocaleString('ja-JP');
+function gate(html) { $('gate').innerHTML = html; $('gate').hidden = false; $('body').hidden = true; }
+
+// 折れ線（最後の30回ぶん）。点が1つなら横線
+function spark(vals) {
+  vals = vals.slice(-30); if (!vals.length) return '';
+  const w = 110, h = 34, p = 4, min = Math.min(...vals), span = (Math.max(...vals) - min) || 1;
+  const x = (k) => vals.length < 2 ? w / 2 : p + k * (w - p * 2) / (vals.length - 1), y = (v) => h - p - (v - min) / span * (h - p * 2);
+  const pts = vals.length < 2 ? `${p},${y(vals[0]).toFixed(1)} ${w - p},${y(vals[0]).toFixed(1)}` : vals.map((v, k) => x(k).toFixed(1) + ',' + y(v).toFixed(1)).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}"/><circle cx="${x(vals.length - 1).toFixed(1)}" cy="${y(vals[vals.length - 1]).toFixed(1)}" r="2.6"/></svg>`;
+}
+
+async function load() {
+  const [posts, kpi] = await Promise.all(['/remitech/posts.json', '/remitech/kpi.json?t=' + Date.now()].map((u) => fetch(u, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(u); return r.json(); })));
+  const rows = (kpi.rows || []).slice();
+  // 旧バージョンでこの端末にだけ残した手入力も足す（旧バージョンと同じ決まり：同じ日・同じ行がなければ足す）
+  try {
+    const loc = JSON.parse(localStorage.getItem('remitech-kpi-local') || 'null'), have = new Set(rows.map((r) => r.date + '|' + r.channel + '|' + r.platform));
+    (loc?.rows || []).forEach((r) => { if (!have.has(r.date + '|' + r.channel + '|' + r.platform)) rows.push(r); });
+  } catch {}
+  rows.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  const by = {}; rows.forEach((r) => { if (typeof r.followers === 'number') (by[r.channel + '|' + r.platform] ||= []).push(r); });
+  let all = 0, last = '', sum = '', grid = '';
+  (posts.channels || []).forEach((c) => {
+    let total = 0, items = '';
+    PF.forEach(([pf, name]) => {
+      const arr = by[c.id + '|' + pf]; if (!arr) return;
+      const cur = arr[arr.length - 1], prev = arr[arr.length - 2], d = prev ? cur.followers - prev.followers : 0;
+      total += cur.followers; if (cur.date > last) last = cur.date;
+      items += `<li class="row"><span class="pf">${name}</span><span><span class="num">${n(cur.followers)}</span>${d ? `<span class="dif${d > 0 ? ' up' : ''}">${d > 0 ? '+' : ''}${n(d)}</span>` : ''}</span>${spark(arr.map((r) => r.followers))}
+        <span class="sub"><span>${esc(cur.date)}</span>${typeof cur.following === 'number' ? `<span>フォロー ${n(cur.following)}</span>` : ''}</span></li>`;
+    });
+    if (!items) return;
+    all += total;
+    const col = esc(c.color || '#5b7bb0');
+    sum += `<div style="--c:${col}"><span>${esc(c.name)}</span><b>${n(total)}</b></div>`;
+    grid += `<section class="proj" style="--c:${col}"><h3>${esc(c.name)}<span class="badge on">${n(total)}</span></h3><ul class="rows">${items}</ul></section>`;
+  });
+  if (!grid) { $('grid').innerHTML = '<p>まだ数字がありません。</p>'; return; }
+  $('sum').innerHTML = `<div><span>合計</span><b>${n(all)}</b></div>` + sum;
+  $('grid').innerHTML = grid;
+  if (last) $('lead').textContent = `プロジェクトとSNSごとのフォロワーの数。最後に数えた日：${last}。差は前に数えた日から。`;
+}
+
+let loaded = false;
+function onUser(u) {
+  renderWho(u);
+  if (!u) { gate('<p>このページはオーナー用です。ログインしてください。</p><a class="btn main" href="/reel/login/">ログインする</a>'); return; }
+  $('gate').hidden = true; $('body').hidden = false;
+  if (!loaded) { loaded = true; load().catch(() => { $('grid').innerHTML = '<p>数字を読めませんでした。少し待ってから開きなおしてください。</p>'; }); }
+}
+document.addEventListener('tri-user', (e) => onUser(e.detail));
+import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) onUser(window.TRI_USER); }).catch(() => gate('<p>ログインの準備ができませんでした。少し待ってから開きなおしてください。</p>'));
+</script>
+</body>
+</html>

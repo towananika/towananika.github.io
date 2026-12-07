@@ -5,15 +5,16 @@
 日本語で簡潔に。結論→根拠→補足。
 
 ## 構成（覚えておけば全文を読まなくていい）
-- `index.html`（約5500行）1枚に全部。IIFE、文言は `T={en,ko,ja}` と `t()`、状態は `tab` / `filter` / `schedule` / `chores` / `kpi`
+- **2026-12-07 から `/remitech/` は REMITECH のページ（`index.html`。前のオーナーページの入口：予約管理・投稿づくり・フォロワーボード）。前のリミテクハブは旧バージョン `old/index.html`（/remitech/old/）。** `/remitech/#tab=…`・`#/…` や `kpi/` `today/` などの古いURLは old/ へ転送する。ハブのデータ（`posts.json` など）は今も `remitech/` 直下にあり、old/ からは `../` で読む
+- 旧ハブ `old/index.html`（約8900行）1枚に全部。IIFE、文言は `T={en,ko,ja}` と `t()`、状態は `tab` / `filter` / `schedule` / `chores` / `kpi`
 - データ: `posts.json`（チャンネル・docs・telegramAt）、`book_rows.json`（予約の行）、`chores.json`（いいね・フォロー）、`kpi.json`、`schedule.json`、`plans.json`（企画タブ。月ごとの投稿企画）
 - サーバー: `worker/chores-worker.js`（Cloudflare Worker + Durable Object `HubDO`。/chores /book /code /ws）
 - 公開: GitHub Pages https://towananika.github.io/remitech/ （service worker なし）
-- オーナーページ `owner/`（2026-12-04 に /owner/ から移した。ハブの index.html とは別ページ）: 入口 `owner/` → `owner/posts/` 投稿づくり（旧名：投稿管理）（プロジェクトを選ぶと、そのプロジェクトの投稿管理 `/reel/admin/posts/`・`/yuyu/admin/posts/` を枠の中に出す）・`owner/board/` 投稿管理（旧名：投稿予約ボード・予約管理。説明書は `owner/board/guide/`）（`book_rows.json` と `/book`）・`owner/settings/`。くわしくは `owner/CLAUDE.md`
+- オーナーページ `owner/`（2026-12-04 に /owner/ から移した）: 入口は `/remitech/`（`owner/` は転送だけ）→ `owner/posts/` 投稿づくり（旧名：投稿管理）（プロジェクトを選ぶと、そのプロジェクトの投稿管理 `/reel/admin/posts/`・`/yuyu/admin/posts/` を枠の中に出す）・`owner/board/` 投稿管理（旧名：投稿予約ボード・予約管理。説明書は `owner/board/guide/`）（`book_rows.json` と `/book`）・`owner/followers/` フォロワーボード（`kpi.json` を見るだけ。記録・更新は旧バージョンの KPI タブ）・`owner/settings/`。くわしくは `owner/CLAUDE.md`
 - 2026-12-01：古いリポジトリ towananika/remitech などの残りは全部ここへ取り込み済み（PR #219）
 
 ## トークン節約
-- **index.html を全文読まない。** 先に Grep で行を引き、`Read(offset, limit)` で 30〜150 行だけ読む
+- **old/index.html を全文読まない。** 先に Grep で行を引き、`Read(offset, limit)` で 30〜150 行だけ読む
   - タブの画面: `function render(Today|Likes|Book|Prep|Prep2|Kpi|Telegram|Guide|Overview|Plan)`
   - タブの切り替え: `function renderNav` / `if (tab === "`
   - 文言: `navTg:` のような key で3言語の行を一度に引く（`-o` で値だけ）

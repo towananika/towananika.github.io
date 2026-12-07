@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
-const source=await readFile(new URL('../index.html',import.meta.url),'utf8');
+const source=await readFile(new URL('../old/index.html',import.meta.url),'utf8');
 const weekend=source.slice(source.indexOf('  function bkRetWeekendBlocked('),source.indexOf('  function bkSetSlotState('));
 const monthly=source.slice(source.indexOf('  function bkMonthPlan('),source.indexOf('  // 休日: 手で切り替えた日は'));
 const booking=source.slice(source.indexOf('  function retBookingSlot('),source.indexOf('  function retInternalHTML('));
