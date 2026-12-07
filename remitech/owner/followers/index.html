@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>フォロワー · REMITECH</title>
+<meta name="description" content="フォロワー（旧名：フォロワーボード）：各プロジェクト・各SNSのフォロワー数と1か月の推移（株価のようなチャート）">
+<meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="/remitech/owner/owner.css?v=2">
+<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+/* フォロワー（旧名：フォロワーボード。2026-12-07 remitech指定で名前を短く）：各チャンネル（プロジェクト × SNS）のフォロワー数を、株価のようなチャートで1か月の推移として見る。
+   数字は /remitech/kpi.json（ハブの KPI タブと同じ記録。公開ファイル）、プロジェクトの名前と色は /remitech/posts.json。書き込みはしない。
+   色・右上メニューは remitech/owner/ のもの。目に優しく（真っ黒・真っ白なし、彩度を下げる） */
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.9 var(--f);letter-spacing:.02em;-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.logo{font-weight:700;letter-spacing:.08em;text-decoration:none;color:var(--text)}
+.who{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:10px;min-width:0}
+main{flex:1;padding-block:28px 56px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 4px}
+h1{margin:0;font-size:1.7rem;line-height:1.4}
+.range{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--panel);padding:3px}
+.range button{border:0;background:none;color:var(--muted);font:700 13px var(--f);padding:4px 12px;border-radius:999px;cursor:pointer}
+.range button[aria-pressed="true"]{background:var(--panel2);color:var(--text)}
+.note{margin:0 0 4px;font-size:13px;color:var(--muted)}
+.proj{--cc:color-mix(in srgb,var(--c) 65%,var(--mix));margin:24px 0 0;scroll-margin-top:16px}
+.proj h2{display:flex;align-items:baseline;gap:12px;margin:0 0 12px;font-size:18px;padding-left:10px;border-left:5px solid var(--cc)}
+.grid{display:grid;gap:14px}
+@media (min-width:720px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1040px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{position:relative;display:grid;gap:4px;padding:14px 16px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-width:0}
+.card .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.card .hd b{color:var(--text);font-size:15px}
+.card .row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.card .num{font-size:1.75rem;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+.dif{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dif.up{color:var(--ok)}
+.dif.down{color:var(--down)}
+.dif.flat{color:var(--muted)}
+.chart{position:relative;margin-top:4px;touch-action:pan-y}
+.chart svg{display:block;width:100%;height:130px;overflow:visible}
+.chart .grid-l{stroke:var(--line);stroke-width:1}
+.chart .ax{fill:var(--muted);font:11px var(--f)}
+.chart .ln{fill:none;stroke:var(--cc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .ar{fill:var(--cc);opacity:.14}
+.chart .dot{fill:var(--cc);stroke:var(--panel);stroke-width:2}
+.chart .xh{stroke:var(--muted);stroke-width:1}
+.tip{position:absolute;top:-6px;pointer-events:none;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px 10px;font-size:13px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.tip b{font-variant-numeric:tabular-nums}
+.tip span{color:var(--muted);margin-left:6px}
+.empty{color:var(--muted);font-size:14px;margin:8px 0}
+.crumb{font-size:14px;margin:0 0 4px}
+.btn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid transparent;background:color-mix(in srgb,var(--link) 80%,#222);color:var(--on);text-decoration:none;font:700 15px var(--f)}
+.gate{display:grid;gap:14px;max-width:440px;padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.gate p{margin:0}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
+:root{--down:#B0503F}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--down:#D98370}}
+:root[data-theme="dark"]{--down:#D98370}
+@media (max-width:560px){h1{font-size:1.35rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="/remitech/">REMITECH</a>
+  <div class="who" id="who"></div>
+</div></header>
+
+<main class="wrap">
+  <p class="crumb"><a href="/remitech/">REMITECH</a> ›</p>
+  <div class="top"><h1>フォロワー</h1>
+    <div class="range" role="group" aria-label="期間" id="range"><button type="button" data-d="30" aria-pressed="true">1か月</button><button type="button" data-d="90" aria-pressed="false">3か月</button><button type="button" data-d="0" aria-pressed="false">全期間</button></div>
+  </div>
+  <div id="gate" class="gate"><p>確認しています…</p></div>
+  <div id="body" hidden>
+  <p class="note" id="note" hidden></p>
+  <div id="out"><p class="empty">読み込んでいます…</p></div>
+  </div>
+</main>
+
+<footer><div class="wrap">© 2026 REMITECH</div></footer>
+
+<script type="module">
+import { renderWho } from '/remitech/owner/owner-nav.js?v=5';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SNS = [['X', 'X'], ['IG', 'Instagram'], ['FB', 'Facebook'], ['TT', 'TikTok'], ['YT', 'YouTube']];  // 並びは X→IG→FB→TikTok→YouTube（予約管理と同じ）
+const DAY = 86400000;
+const day = (s) => Date.parse(s + 'T00:00:00Z');
+const md = (t) => { const d = new Date(t); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate(); };
+const fmt = (n) => n.toLocaleString('ja-JP');
+let range = 30, data = null;
+try { const r = localStorage.getItem('owner-followers-range'); if (r !== null && [0, 30, 90].includes(+r)) range = +r; } catch (e) {}
+
+function series(rows, ch, pf) {
+  const by = new Map();  // 同じ日の記録は後のものを使う
+  rows.filter((r) => r.channel === ch && r.platform === pf && typeof r.followers === 'number').forEach((r) => by.set(r.date, r.followers));
+  return [...by].map(([d, v]) => ({ t: day(d), d, v })).sort((a, b) => a.t - b.t);
+}
+
+// 期間のはじめ（end から range 日前）。はじめの日より前の記録があれば、それを起点にする（株価の前日終値のように）
+function windowOf(all, end) {
+  if (!range) return { pts: all, base: all[0] };
+  const from = end - range * DAY;
+  const inside = all.filter((p) => p.t >= from);
+  const before = all.filter((p) => p.t < from).pop();
+  // 起点の記録を期間の左はしに置いて、線をそこから引く
+  const pts = before && inside.length ? [{ t: from, d: before.d, v: before.v }, ...inside] : inside;
+  return { pts, base: pts[0], from };
+}
+
+function chartSVG(pts, base, from, end, label) {
+  const W = 320, H = 130, L = 4, R = 46, T = 10, B = 22;
+  if (!pts.length) return '<p class="empty">この期間の記録はありません</p>';
+  const x0 = range ? from : pts[0].t, x1 = Math.max(end, x0 + DAY);
+  const vals = pts.map((p) => p.v).concat(base ? [base.v] : []);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (hi === lo) { hi += 1; lo = Math.max(0, lo - 1); }
+  const pad = (hi - lo) * 0.12; lo = Math.max(0, lo - pad); hi += pad;
+  const X = (t) => L + (t - x0) / (x1 - x0) * (W - L - R), Y = (v) => T + (hi - v) / (hi - lo) * (H - T - B);
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + X(p.t).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join('');
+  const area = pts.length > 1 ? line + `L${X(pts.at(-1).t).toFixed(1)} ${H - B}L${X(pts[0].t).toFixed(1)} ${H - B}Z` : '';
+  const last = pts.at(-1);
+  const ticks = [hi - pad, lo + pad].map((v) => Math.round(v));
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(label)}">
+    ${[...new Set(ticks)].map((v) => `<line class="grid-l" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${W - R + 6}" y="${Y(v) + 4}">${fmt(v)}</text>`).join('')}
+    <text class="ax" x="${L}" y="${H - 5}">${md(x0)}</text><text class="ax" x="${W - R}" y="${H - 5}" text-anchor="end">${md(x1)}</text>
+    ${area ? `<path class="ar" d="${area}"/>` : ''}<path class="ln" d="${line}"/>
+    <circle class="dot" cx="${X(last.t)}" cy="${Y(last.v)}" r="4"/>
+    <line class="xh" y1="${T}" y2="${H - B}" hidden/><circle class="dot hv" r="4" hidden/>
+  </svg>`;
+}
+
+function render() {
+  const { rows, chans, end, latest } = data;
+  let html = '';
+  chans.forEach((c) => {
+    let cards = '';
+    SNS.forEach(([pf, pname]) => {
+      const all = series(rows, c.id, pf);
+      if (!all.length) return;
+      const cur = all.at(-1);
+      const { pts, base, from } = windowOf(all, end);
+      let dif = '';
+      if (pts.length > 1 && base) {
+        const d = cur.v - base.v, pc = base.v ? d / base.v * 100 : 0;
+        const cls = d > 0 ? 'up' : d < 0 ? 'down' : 'flat', mark = d > 0 ? '▲' : d < 0 ? '▼' : '±';
+        dif = `<span class="dif ${cls}">${mark} ${d > 0 ? '+' : ''}${fmt(d)}（${d > 0 ? '+' : ''}${pc.toFixed(1)}%）</span>`;
+      }
+      cards += `<div class="card" style="--c:${esc(c.color || '#888')};--cc:color-mix(in srgb,var(--c) 65%,var(--mix))">
+        <div class="hd"><b>${pname}</b><span title="最後に数えた日">${md(cur.t)}</span></div>
+        <div class="row"><span class="num">${fmt(cur.v)}</span>${dif}</div>
+        <div class="chart" data-k="${esc(c.id + '|' + pf)}">${chartSVG(pts, base, from, end, c.name + ' ' + pname + ' のフォロワー推移')}<div class="tip" hidden></div></div>
+      </div>`;
+    });
+    if (!cards) return;
+    html += `<section class="proj" id="p-${esc(c.id)}" style="--c:${esc(c.color || '#888')}"><h2>${esc(c.name)}</h2><div class="grid">${cards}</div></section>`;
+  });
+  $('out').innerHTML = html
+    ? html
+    : '<p class="empty">まだ記録がありません。</p>';
+  const ago = Math.round((day(new Date().toISOString().slice(0, 10)) - latest) / DAY);
+  $('note').hidden = ago <= 3;
+  $('note').innerHTML = `${md(latest)} までの記録（${ago}日前）・<a href="/remitech/old/#tab=kpi">数えなおす</a>`;
+  document.querySelectorAll('#range button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.d === range)));
+}
+
+// 指を乗せる／マウスを乗せると、いちばん近い日の数を出す（十字線）
+function hover(e) {
+  const box = e.target.closest('.chart'); if (!box || !data) return;
+  const [ch, pf] = box.dataset.k.split('|');
+  const { pts } = windowOf(series(data.rows, ch, pf), data.end);
+  const svg = box.querySelector('svg'); if (!svg || !pts.length) return;
+  const r = svg.getBoundingClientRect(), vx = (e.clientX - r.left) / r.width * 320;
+  const ln = svg.querySelector('.ln'), xs = ln.getAttribute('d').match(/[ML][\d.]+ [\d.]+/g).map((s) => s.slice(1).split(' ').map(Number));
+  let i = 0; xs.forEach((p, j) => { if (Math.abs(p[0] - vx) < Math.abs(xs[i][0] - vx)) i = j; });
+  const [px, py] = xs[i], p = pts[i];
+  const xh = svg.querySelector('.xh'), hv = svg.querySelector('.hv'), tip = box.querySelector('.tip');
+  xh.setAttribute('x1', px); xh.setAttribute('x2', px); xh.hidden = false;
+  hv.setAttribute('cx', px); hv.setAttribute('cy', py); hv.hidden = false;
+  tip.innerHTML = `<b>${fmt(p.v)}</b><span>${esc(p.d)}</span>`; tip.hidden = false;
+  const tx = px / 320 * r.width; tip.style.left = Math.min(Math.max(0, tx - tip.offsetWidth / 2), r.width - tip.offsetWidth) + 'px';
+}
+function unhover(e) {
+  const box = e.target.closest('.chart'); if (!box) return;
+  box.querySelectorAll('.xh,.hv').forEach((el) => { el.hidden = true; }); const tip = box.querySelector('.tip'); if (tip) tip.hidden = true;
+}
+$('out').addEventListener('pointermove', hover);
+$('out').addEventListener('pointerdown', hover);
+$('out').addEventListener('pointerout', (e) => { if (!e.relatedTarget || !e.target.closest('.chart')?.contains(e.relatedTarget)) unhover(e); });
+$('range').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || !data) return;
+  range = +b.dataset.d; try { localStorage.setItem('owner-followers-range', String(range)); } catch (er) {}
+  render();
+});
+
+Promise.all([
+  fetch('/remitech/kpi.json', { cache: 'no-cache' }).then((r) => r.json()),
+  fetch('/remitech/posts.json', { cache: 'no-cache' }).then((r) => r.json()),
+]).then(([kpi, posts]) => {
+  const rows = (kpi.rows || []).filter((r) => r.date && r.channel && r.platform);
+  if (!rows.length) { $('out').innerHTML = '<p class="empty">まだ記録がありません。</p>'; return; }
+  const latest = Math.max(...rows.map((r) => day(r.date)));
+  const known = (posts.channels || []).map((c) => ({ id: c.id, name: c.name, color: c.color }));
+  // posts.json に無いチャンネルの記録も、名前そのままで後ろに出す
+  [...new Set(rows.map((r) => r.channel))].forEach((id) => { if (!known.some((c) => c.id === id)) known.push({ id, name: id.toUpperCase(), color: '#888' }); });
+  data = { rows, chans: known, end: latest, latest };
+  render();
+}).catch(() => { $('out').innerHTML = '<p class="empty">数字を読み込めませんでした。少し待ってから開きなおしてください。</p>'; });
+
+// オーナー用：ログインした人だけに出す（REMITECH のほかのページと同じ）
+function gate(html) { $('gate').innerHTML = html; $('gate').hidden = false; $('body').hidden = true; }
+function onUser(u) {
+  renderWho(u);
+  if (!u) { gate('<p>このページはオーナー用です。ログインしてください。</p><a class="btn" href="/reel/login/">ログインする</a>'); return; }
+  $('gate').hidden = true; $('body').hidden = false;
+}
+document.addEventListener('tri-user', (e) => onUser(e.detail));
+import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) onUser(window.TRI_USER); }).catch(() => gate('<p>ログインの準備ができませんでした。少し待ってから開きなおしてください。</p>'));
+</script>
+</body>
+</html>

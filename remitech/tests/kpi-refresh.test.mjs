@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
 
-const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const html = await readFile(new URL('../old/index.html', import.meta.url), 'utf8');
 const code = html.slice(html.indexOf('  var kmRefresh ='), html.indexOf('  function kpiManualHTML()'));
 function setup(fetch) {
   const timers = [], nodes = {}, old = {rows:[{date:'2026-10-22',channel:'hiyoko',platform:'X',followers:255}]};

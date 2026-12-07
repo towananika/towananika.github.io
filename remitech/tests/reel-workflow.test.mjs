@@ -277,6 +277,9 @@ test('board: any number of feeds, an optional last comment, and delete',async()=
   assert.deepEqual(r.week.days[0].posts.X.parts.map(p=>p.label),['Feed 1','Feed 2','Feed 3','Feed 4','Feed 5','Feed 6','Comment']);
   assert.equal((await c.request({...base,op:'edit',revision:r.week.revision,parts:[{ja:'質問',en:'Q?',comment:true},...feeds(1)]})).status,400);
   assert.equal((await c.request({...base,op:'edit',revision:r.week.revision,parts:feeds(11)})).status,400);
+  // X 無料版の上限 280 字まで（1つのフィードごと）
+  assert.equal((await c.request({...base,op:'edit',revision:r.week.revision,parts:[{ja:'長い',en:'a'.repeat(281)}]})).status,400);
+  r=await c.request({...base,op:'edit',revision:r.week.revision,parts:[{ja:'長い',en:'a'.repeat(280)},...feeds(6),{ja:'質問',en:'Your thought?',comment:true}]});assert.equal(r.status,200);
   r=await c.request({...base,op:'delete',revision:r.week.revision});assert.equal(r.status,200);assert.equal(r.week.days[0].posts.X,undefined);
   r=await c.request({...base,revision:r.week.revision,parts:feeds(1)});assert.equal(r.status,200);
   await c.storage.put('bk:s:reel|2027-01-05|X|17:00',{scheduled:true});

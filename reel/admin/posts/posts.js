@@ -318,7 +318,7 @@ if (!NAME[sns]) sns = 'X';
 // ---------- 入口：REEL のログイン → ハブのメンバー確認 ----------
 function gate(html) { $('gate').innerHTML = html; $('gate').hidden = false; $('body').hidden = true; }
 async function load() {
-  if (!hubToken()) { gate('<p>投稿の文はリミテクハブにあります。リミテクハブにメンバーでログインしてから、このページを開きなおしてください。</p><a class="btn primary" href="/remitech/">リミテクハブでログイン</a>'); return; }
+  if (!hubToken()) { gate('<p>投稿の文はリミテクハブにあります。リミテクハブにメンバーでログインしてから、このページを開きなおしてください。</p><a class="btn primary" href="/remitech/old/">リミテクハブでログイン</a>'); return; }
   gate('<p>読みこんでいます…</p>');
   try {
     const [r, v, c] = await Promise.all([
@@ -326,7 +326,7 @@ async function load() {
       fetch('/remitech/reel-visuals.json', { cache: 'no-cache' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({})),
       fetch('ig-core.json', { cache: 'no-cache' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({})),
     ]);
-    if (r.status === 401 || r.status === 403) { gate('<p>リミテクハブのメンバーとして読めませんでした。ハブでログインしなおしてください。</p><a class="btn primary" href="/remitech/">リミテクハブへ</a>'); return; }
+    if (r.status === 401 || r.status === 403) { gate('<p>リミテクハブのメンバーとして読めませんでした。ハブでログインしなおしてください。</p><a class="btn primary" href="/remitech/old/">リミテクハブへ</a>'); return; }
     if (!r.ok) throw new Error(r.status);
     visuals = v || {}; cores = c || {};
   } catch (e) { gate('<p>読みこめませんでした（' + esc(e.message || 'エラー') + '）。少し待ってから開きなおしてください。</p>'); return; }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>設定 · Towananika</title>
+<title>設定 · REMITECH</title>
 <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
@@ -73,12 +73,12 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
 </head>
 <body>
 <header><div class="wrap">
-  <a class="logo" href="/remitech/owner/">TOWANANIKA OWNER</a>
+  <a class="logo" href="/remitech/">REMITECH</a>
   <div class="who" id="who"></div>
 </div></header>
 
 <main class="wrap">
-  <p class="crumb"><a href="/remitech/owner/">オーナーページ</a> ›</p>
+  <p class="crumb"><a href="/remitech/">REMITECH</a> ›</p>
   <h1>設定</h1>
   <p class="lead">アカウントと表示の設定です。</p>
 
@@ -105,7 +105,7 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
 <footer><div class="wrap">© 2026 Towananika</div></footer>
 
 <script type="module">
-import { renderWho } from '/remitech/owner/owner-nav.js?v=3';
+import { renderWho } from '/remitech/owner/owner-nav.js?v=5';
 const $ = (id) => document.getElementById(id);
 function gate(html) { $('gate').innerHTML = html; $('gate').hidden = false; $('body').hidden = true; }
 let cur = ''; try { cur = localStorage.getItem('owner-theme') || ''; } catch {}

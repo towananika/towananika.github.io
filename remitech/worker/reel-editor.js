@@ -7,7 +7,7 @@ async function allWeeks(storage) {
   return [...weeks.values()].sort((a,b)=>a.start.localeCompare(b.start));
 }
 const isBooked = async (storage,date,pf) => !!(await storage.get(`bk:s:reel|${date}|${pf}|17:00`))?.scheduled;
-const postOK = (p,pf) => p && typeof p.ja === 'string' && p.ja.trim() && p.ja.length <= 6000 && typeof p.en === 'string' && p.en.trim() && p.en.length <= (p.parts?.length?6000:pf==='X'?240:pf==='IG'?500:6000) && (!p.parts || (Array.isArray(p.parts)&&p.parts.length>=1&&p.parts.length<=MAX_PARTS&&p.parts.every(part=>postOK({ja:part.ja,en:part.en},pf))));
+const postOK = (p,pf) => p && typeof p.ja === 'string' && p.ja.trim() && p.ja.length <= 6000 && typeof p.en === 'string' && p.en.trim() && p.en.length <= (p.parts?.length?6000:pf==='X'?280:pf==='IG'?500:6000) && (!p.parts || (Array.isArray(p.parts)&&p.parts.length>=1&&p.parts.length<=MAX_PARTS&&p.parts.every(part=>postOK({ja:part.ja,en:part.en},pf))));
 // フィードの数は決め打ちしない（投稿管理のボードで足す・消す。2026-12-07 remitech）。
 // ラベルは Feed 1, Feed 2… と順に振る。コメントは label が Comment か comment:true のもの（最後に1つまで）。
 // ラベルも印もない古い形は、数がその日の決まった枠と同じならその枠のラベルを使う
@@ -162,9 +162,9 @@ export async function editor(hub, request, origin, respond) {
         if(scoped && (!Number.isInteger(index)||index<0||index>=(p.parts?.length||1)))return fail('part');
         if(b.op==='nobo-edit'){
           if(await isBooked(tx,b.date,b.platform))return fail('already-booked',409);
-          if(typeof b.en!=='string' || !b.en.trim() || b.en.length>(p.parts?.length?6000:b.platform==='X'?240:500))return fail('draft');
+          if(typeof b.en!=='string' || !b.en.trim() || b.en.length>(p.parts?.length?6000:b.platform==='X'?280:500))return fail('draft');
           if(p.parts?.length){
-            if(!Array.isArray(b.parts) || b.parts.length!==p.parts.length || b.parts.some(s=>typeof s!=='string'||!s.trim()||s.length>(b.platform==='X'?240:500)))return fail('draft');
+            if(!Array.isArray(b.parts) || b.parts.length!==p.parts.length || b.parts.some(s=>typeof s!=='string'||!s.trim()||s.length>(b.platform==='X'?280:500)))return fail('draft');
             p.noboParts=p.parts.map((part,i)=>scoped&&i!==index?R.englishPart(p,i):b.parts[i].trim());p.noboEn=p.noboParts.join('\n\n');
             if(p.noboEn.length>6000)return fail('draft');
           }else p.noboEn=b.en.trim();
