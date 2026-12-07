@@ -2596,3 +2596,4 @@ details.gmaj { margin: 22px 0 6px; } details.gmaj summary { cursor: pointer; pad
 .fee .feet { width: 100%; min-width: 0; }
 .fee .feet td:first-child, .fee .feet th:first-child { white-space: normal; }
 .fee .feet .fdesc { display: block; }
+.usign { text-align: right; margin-top: 24px; font-weight: 600; }   /* 創立者のことば（2026-12-07） */
