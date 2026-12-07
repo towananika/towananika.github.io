@@ -193,6 +193,9 @@ a.jump{text-decoration:none;display:inline-block}
 .top h1 .mode button[aria-pressed="true"]{background:var(--text);color:var(--bg);font-weight:700}
 .lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
 /* 一般・管理と言語のスイッチは小さめ（2026-12-07 remitech指定） */
+/* スマホでは見出し・i・一般／管理・言語を1行に収める（形が崩れないように。2026-12-07 remitech指定） */
+@media (max-width:560px){.top{flex-wrap:nowrap;gap:6px}.top h1{font-size:1.3rem;gap:6px;min-width:0;white-space:nowrap}.top h1 .info{width:18px;height:18px;font-size:11px;flex:none}.top h1 .mode{margin-left:0;flex:none}.top h1 .mode button,.lang button{font-size:11px;padding:3px 7px}.lang{flex:none}}
+@media (max-width:350px){.top{gap:4px}.top h1{font-size:1.1rem;gap:4px}.top h1 .mode button,.lang button{padding:3px 5px}}
 .lang button{font:12px var(--f);color:var(--muted);background:none;border:0;padding:3px 11px;cursor:pointer}
 .lang button[aria-pressed="true"]{background:var(--link);color:var(--on);font-weight:700}
 .dayview{display:none}
