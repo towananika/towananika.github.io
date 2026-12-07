@@ -5708,6 +5708,20 @@
       "platform": "X",
       "followers": 111,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-12-07",
+      "channel": "hiyoko",
+      "platform": "IG",
+      "followers": 3150,
+      "source": "manual"
+    },
+    {
+      "date": "2026-12-07",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 390,
+      "source": "manual"
     }
   ],
   "updated": "2026-12-07T09:07:11.982324+00:00",
