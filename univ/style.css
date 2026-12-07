@@ -2502,7 +2502,6 @@ body.uweb .uwnum + .uwsec.alt { padding-top: 64px; }
 .majtab tr.gch td { white-space: normal; font-size: 13px; }
 .majtab tr.on th, .majtab tr.on td { background: #D9E3F3; }
 @media (prefers-color-scheme: dark) { .majtab tr.on th, .majtab tr.on td { background: #1E2A3D; } }
-details.gmaj { margin: 22px 0 6px; } details.gmaj summary { cursor: pointer; padding: 8px 0; }
 
 /* 在学生の方へ：まとめの下の項目（別ページへのリンク） */
 .uwside .uwsub.kids a { font-weight: 500; }
