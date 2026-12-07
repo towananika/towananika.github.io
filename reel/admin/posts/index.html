@@ -39,6 +39,8 @@
       </div>
       <nav class="jump" id="jump" aria-label="日付へ移動"></nav>
       <button type="button" class="cp gal-btn" id="galbtn" data-gal="toggle">この月の画像を一覧で見る</button>
+      <label class="cp gal-btn up" id="bulk">画像をまとめて入れる<input type="file" accept="image/*" multiple hidden id="bulkin"></label>
+      <p class="hint" id="bulkhint">ファイル名が日付のもの（1207.png・2026-12-07.png）を、いま選んでいる月・SNSの日に入れます。</p>
       <a class="logo-dl" href="/reel/img/reel-logo-white.png" download="REEL_logo_white.png">ロゴ画像をダウンロード（白・透明PNG）<small>画像生成のときに添付すると、ロゴがそのまま入ります</small></a>
       <section class="ref" id="ref"></section>
     </aside>
@@ -49,6 +51,6 @@
 
 <footer class="foot">© 2026 REEL</footer>
 <script type="module" src="../../site.js"></script>
-<script type="module" src="posts.js?v=22"></script>
+<script type="module" src="posts.js?v=23"></script>
 </body>
 </html>
