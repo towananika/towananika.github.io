@@ -221,9 +221,10 @@ a.jump{text-decoration:none;display:inline-block}
 
   <div id="body">
     <div class="tools">
-      <label><span data-t="proj">プロジェクト</span> <select id="proj"><option value="">すべて</option></select></label>
-      <label><span data-t="month">月</span> <select id="month"></select></label>
-      <button type="button" class="jump" id="jump" data-t="jump">今日へ</button>
+      <!-- プロジェクト・月・今日へは画面に出さない（2026-12-07 remitech指定）。中の仕組み（今月を出す・?p= で絞る・スマホの‹›で月をまたぐ）はこの隠した部品で動く -->
+      <label hidden><span data-t="proj">プロジェクト</span> <select id="proj"><option value="">すべて</option></select></label>
+      <label hidden><span data-t="month">月</span> <select id="month"></select></label>
+      <button type="button" class="jump" id="jump" data-t="jump" hidden>今日へ</button>
       <button type="button" class="who-btn" id="whoBtn" aria-pressed="false">担当 ウニョン</button>
       <button type="button" class="fix-btn" id="fixBtn" hidden></button>
       <a class="jump" href="guide/" data-t="help">📖 説明書</a>
