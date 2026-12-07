@@ -255,7 +255,7 @@ a.jump{text-decoration:none;display:inline-block}
   </div>
 </main>
 
-<footer><div class="wrap">© 2026 Towananika</div></footer>
+<footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/">旧バージョン（リミテクハブ）</a></div></footer>
 
 <script type="module">
 import { renderWho } from '/remitech/owner/owner-nav.js?v=6';
@@ -325,7 +325,7 @@ const tOwner = (n) => T().owners[n] || n;
 function applyLang() {
   document.documentElement.lang = lang;
   $('whoSel').innerHTML = `<option value="">${T().whoOff}</option>` + PEOPLE.map((n) => `<option value="${esc(n)}">${esc(tOwner(n))}</option>`).join(''); $('whoSel').value = assign ? ASSIGNEE : '';
-  document.title = T().title + ' · Towananika';
+  document.title = T().title + ' · REMITECH';
   document.querySelectorAll('[data-t]').forEach((el) => { const v = T()[el.dataset.t]; if (typeof v === 'string') el.innerHTML = v; });
   document.querySelectorAll('[data-tt]').forEach((el) => { el.title = T()[el.dataset.tt]; el.setAttribute('aria-label', T()[el.dataset.tt]); });
   $('lgSkips').innerHTML = REASONS.map((id) => `<span><i class="d skip r-${id}">${T().rmark[id]}</i><b>${T().st.skip}：${esc(T().reasons[id])}</b></span>`).join('');
