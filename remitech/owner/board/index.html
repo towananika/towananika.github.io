@@ -386,7 +386,9 @@ async function syncLocal() {
 // NACHA の動画は 12/1 から2日ごと（それ以外の日は予定なし）。NACHA の IG 動画はウニョンが担当。
 const HIDE = { nacha: ['X 長文', 'X ことば（talk）', 'IG ストーリー'], hiyoko: ['投稿 13:00'] };
 // 行の始まる日（この日より前は予定なし）。キーは「チャンネル|SNS|時刻」（2026-12-07 remitech指定：HIYOKO X 午前は 12/12 から）
-const START = { 'hiyoko|X|09:30': '2026-12-12' };
+const START = { 'hiyoko|X|09:30': '2026-12-12', 'hiyoko|IG|17:01': '2026-12-08' };
+// HIYOKO IG：2026-12-07 に IG 動画の行を足した（remitech指定）。それまでの「フィード」の記録（鍵 17:00）は全部「動画」の行へ（行の名前を変えただけ）。
+// 新しいフィードの行は、同じ 17:00 投稿でも記録が重ならないよう鍵の時刻を 17:01 にし、画面には showTime（17:00）を出す。12/8 から
 // 午前・午後を名前に出す行（2026-12-07 remitech指定）。キーは「チャンネル|SNS」
 const AMPM = ['hiyoko|X'];
 const EVERY = { nacha: { labels: ['IG 動画', 'TikTok 動画', 'YouTube 動画'], from: '2026-12-01', days: 2 } };
@@ -503,7 +505,7 @@ function render(scroll) {
         return `<td class="${d === today ? 'today' : ''}${d < today ? ' past' : ''}" title="${x.title}">${x.dot}</td>`; }).join('');
       const who = own ? `<span class="tag">${T().owner} ${esc(tOwner(own))}</span>` : '';
       const nm = nameOf(c.id, r);
-      const label = `<span class="rn"><b>${esc(nm.pf)}</b>${nm.kind ? `<small>${esc(tw(nm.kind))}</small>` : ''}${who}</span><span class="rt">${esc(r.time || '')}</span>`;
+      const label = `<span class="rn"><b>${esc(nm.pf)}</b>${nm.kind ? `<small>${esc(tw(nm.kind))}</small>` : ''}${who}</span><span class="rt">${esc(r.showTime || r.time || '')}</span>`;
       const tip = T().tip[c.id + '|' + tw(r.label)];
       return `<th class="rowh" scope="row"${tip ? ` title="${esc(tip)}"` : ''}>${label}${tip ? ' <small>ⓘ</small>' : ''}</th>${cells}</tr>`;
     });
@@ -548,7 +550,7 @@ function renderDay() {
     const tr = rows.map(({ r, xs }) => {
       const nm = nameOf(c.id, r);
       xs.forEach((x) => { if (x.s !== 'off' && x.s !== 'skip') { pp++; if (x.s !== 'todo') po++; } });
-      return `<tr style="--c:${esc(c.color || '#5b7bb0')}"><th scope="row"><b>${esc(nm.pf)}</b>${nm.kind ? ` <small>${esc(tw(nm.kind))}</small>` : ''}<span class="wt">${esc(r.time || '')}</span></th>` +
+      return `<tr style="--c:${esc(c.color || '#5b7bb0')}"><th scope="row"><b>${esc(nm.pf)}</b>${nm.kind ? ` <small>${esc(tw(nm.kind))}</small>` : ''}<span class="wt">${esc(r.showTime || r.time || '')}</span></th>` +
         xs.map((x, i) => `<td class="${days[i] === today ? 'today' : ''}${days[i] < today ? ' past' : ''}" title="${x.title}">${x.dot}</td>`).join('') + '</tr>';
     }).join('');
     plan += pp; ok += po;
