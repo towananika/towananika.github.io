@@ -69,13 +69,13 @@ export function createEditor(a) {
   let visuals=null,visualsLoading=false;
   async function loadVisuals(){
     if(visualsLoading)return;visualsLoading=true;
-    try{const r=await fetch('./reel-visuals.json',{cache:'no-cache'});visuals=r.ok?await r.json():{};}catch{visuals={};}finally{visualsLoading=false;if(a.active()&&pf==='IMG')render();}
+    try{const r=await fetch(new URL('./reel-visuals.json',import.meta.url),{cache:'no-cache'});visuals=r.ok?await r.json():{};}catch{visuals={};}finally{visualsLoading=false;if(a.active()&&pf==='IMG')render();}
   }
   const visualOf=(day,platform)=>visuals?.[day+'|'+platform]||'';
   let stories=null,storyLoading=false,storyError=false,lastStory={},resetArmed='',cancelArmed='',calendarOffset=0,lastBookingState='';
   async function loadStories(){
     if(storyLoading)return;storyLoading=true;
-    try{let list=a.stories?.();if(!Array.isArray(list)){const r=await fetch('./posts.json');if(!r.ok)throw Error();const j=await r.json();list=(j.channels.find(c=>c.id==='reel')||{}).snippets||[];}
+    try{let list=a.stories?.();if(!Array.isArray(list)){const r=await fetch(new URL('./posts.json',import.meta.url));if(!r.ok)throw Error();const j=await r.json();list=(j.channels.find(c=>c.id==='reel')||{}).snippets||[];}
       stories=list.map(sn=>({...sn,items:(sn.items||[]).filter(s=>typeof s==='string'&&s.trim()&&s.length<=Math.min(sn.max||25,25))}));storyError=false;
     }catch{stories=[];storyError=true;}finally{storyLoading=false;if(a.active()&&pf==='IGS')render();}
   }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-const source=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const source=readFileSync(new URL('../old/index.html',import.meta.url),'utf8');
 const bookRows=JSON.parse(readFileSync(new URL('../book_rows.json',import.meta.url)));
 const helpers=source.slice(source.indexOf('  function bkMonthPlan('),source.indexOf('  // 休日: 手で切り替えた日は'));
 function context(lang='ja'){

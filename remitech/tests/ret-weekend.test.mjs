@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-const source=await readFile(new URL('../index.html',import.meta.url),'utf8');
+const source=await readFile(new URL('../old/index.html',import.meta.url),'utf8');
 const start=source.indexOf('  function bkRetWeekendBlocked('),end=source.indexOf('  function bkSetSlotState(',start);
 const scope=vm.createContext({schedule:{slots:[]},slotCh:x=>x.channel});vm.runInContext(source.slice(start,end),scope);
 test('RET weekend mutual exclusion is per SNS and restores after cancellation',()=>{
