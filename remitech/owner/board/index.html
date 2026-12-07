@@ -435,12 +435,13 @@ const reasonText = (rs) => rs.id === 'etc' && rs.text ? rs.text : T().reasons[rs
 // 古い順に並べる。NACHA の IG 動画（リール）は 12/6 から 21:00 → 12:00（2026-12-05 remitech指定）
 const OLD_TIME = { 'nacha|IG 動画': [{ before: '2026-12-01', time: '20:10' }, { before: '2026-12-06', time: '21:00' }], 'reel|IG ストーリー': [{ before: '2026-12-01', time: '17:00' }] };
 const timeOn = (ch, r, date) => { const o = (OLD_TIME[ch + '|' + r.label] || []).find((x) => date < x.before); return o ? o.time : r.time; };
-// 行は時刻の順、同じ時刻は SNS の順（2026-12-05 remitech指定）。丸の data-row はこの順の番号
+// 行は SNS の順（X→IG→FB…。2026-12-07 remitech指定。前は時刻の順）。丸の data-row はこの順の番号（記録は枠の鍵なので順を変えても影響なし）
 const PF_ORDER = ['X', 'IG', 'IGS', 'FB', 'TT', 'YT', 'TG'];
-const pfRank = (r) => PF_ORDER.indexOf((r.platforms || ['X'])[0]) + 1 || 99;
+const pfRank = (r) => { const pf = (r.platforms || ['X'])[0]; return PF_ORDER.indexOf(pf === 'IGS' ? 'IG' : pf) + 1 || 99; };  // IG ストーリーは IG の中に入れる
+const kindRank = (r) => (/フィード/.test(r.label || '') ? 0 : (r.platforms || [])[0] === 'IGS' || /ストーリー/.test(r.label || '') ? 1 : 2);
 function rowsOf(ch) {
   return (groups.find((g) => g.channel === ch)?.rows || []).filter((r) => !r.reply && !r.check && !(HIDE[ch] || []).some((h) => h === r.label || h === r.label + ' ' + r.time))
-    .slice().sort((a, b) => (a.time || '').localeCompare(b.time || '') || pfRank(a) - pfRank(b));
+    .slice().sort((a, b) => pfRank(a) - pfRank(b) || kindRank(a) - kindRank(b) || (a.time || '').localeCompare(b.time || ''));  // SNS順（X→IG→FB…）、IG はフィード→ストーリー→ほか、あとは時刻順（2026-12-07 remitech指定）
 }
 // 行の名前をそろえる（2026-12-05 remitech指定）：SNS名（太字）＋種類（細字）。種類は 投稿・スレッド・フィード・ストーリー・動画 など。ハブのデータ（label）は変えず、表示だけ
 const PF_NAME = { X: 'X', IG: 'IG', IGS: 'IG', FB: 'FB', TT: 'TikTok', YT: 'YouTube', TG: 'Telegram' };
