@@ -49,6 +49,7 @@ h2{margin:32px 0 12px;font-size:14px;letter-spacing:.1em;color:var(--muted)}
 .sns a{font-size:13px;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 12px;transition:color .15s,background .15s}
 .sns a:hover{color:var(--text);background:var(--panel2)}
 .stat{font-size:14px;color:var(--muted)}
+.stat:empty{display:none}
 .stat .bar{display:block;height:6px;border-radius:3px;background:var(--panel2);margin-top:6px;overflow:hidden}
 .stat .bar i{display:block;height:100%;background:var(--cc)}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
@@ -123,7 +124,7 @@ function choose(id) {
   $('cur').innerHTML = `<h3>${esc(c.name)}<span class="badge${page ? ' on' : ''}">${page ? '投稿管理あり' : '準備中'}</span></h3>
     <ul class="sns">${sns}</ul>
     <div class="stat" id="stat-${esc(id)}"></div>
-    <div class="acts">${page ? `<a class="btn" href="${page}" target="_blank" rel="noopener">別のタブで開く</a>` : '<span class="btn" aria-disabled="true">投稿管理はまだありません</span>'}<a class="btn" href="/remitech/old/#/prep/${esc(id)}">ハブで見る</a></div>`;
+    <div class="acts">${page ? `<a class="btn" href="${page}" target="_blank" rel="noopener">別のタブで開く</a>` : '<span class="btn" aria-disabled="true">投稿管理はまだありません</span>'}<a class="btn" href="/remitech/old/#/prep/${esc(id)}">旧バージョンで見る</a></div>`;
   const f = $('pane');
   if (page) { if (f.dataset.src !== page) { f.dataset.src = page; f.src = page; } f.hidden = false; } else { f.hidden = true; f.removeAttribute('src'); f.dataset.src = ''; }
   if (id === 'reel') reelStat(); if (id === 'yuyu') yuyuStat();
@@ -140,13 +141,15 @@ $('pane').addEventListener('load', () => {
   } catch {}
 });
 
-// REEL：今月、文が入っている日の数（リミテクハブにログインしているときだけ）
+// REEL：今月、文が入っている日の数（ハブのログインか、共通ログインのオーナーで読めるときだけ。読めなければ何も出さない）
 async function reelStat() {
   const el = $('stat-reel'); if (!el) return;
-  let a = null; try { a = JSON.parse(localStorage.getItem('remitech-auth') || 'null'); } catch {}
-  if (!a || !(a.token && a.exp > Date.now())) { el.textContent = '今月の数は、リミテクハブにログインすると出ます。'; return; }
+  let tk = ''; try { const a = JSON.parse(localStorage.getItem('remitech-auth') || 'null'); if (a && a.token && a.exp > Date.now()) tk = a.token; } catch {}
+  if (!tk) { try { tk = window.triToken ? (await window.triToken()) || '' : ''; } catch {} }
+  if (!tk) { el.textContent = ''; return; }
   try {
-    const r = await fetch(API, { cache: 'no-store', headers: { Authorization: 'Bearer ' + a.token } });
+    const r = await fetch(API, { cache: 'no-store', headers: { Authorization: 'Bearer ' + tk } });
+    if (r.status === 401 || r.status === 403) { el.textContent = ''; return; }
     if (!r.ok) throw new Error(r.status);
     const now = new Date(), month = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
     const days = ((await r.json()).weeks || []).flatMap((w) => w.days || []).filter((d) => d.date.startsWith(month));

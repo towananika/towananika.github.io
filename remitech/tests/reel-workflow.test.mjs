@@ -20,6 +20,8 @@ function context({user={id:'admin',member:true},seed=[],ai}={}){
   for(const w of seed)storage.map.set('reel:week:'+w.start,structuredClone(w));
   const hub={ctx:{storage},env:{CHORES:{get:async()=>({weeks:seed,brief:'A real brand brief with explicit constraints'})},...(ai?{AI:{run:ai}}:{})},
     session:async()=>user?{user}:null,isAdmin:id=>id==='admin',broadcast:t=>broadcasts.push(t)};
+  // 本物の HubDO.staff と同じ：ハブのログイン（メンバーか管理者）だけ見る形。共通ログインのオーナーは staff 側の別の道
+  hub.staff=async(r)=>{const s=await hub.session(r);return s?(s.user.member||hub.isAdmin(s.user.id)?s:false):null;};
   const request=async(body,customUser)=>{
     if(customUser!==undefined)hub.session=async()=>customUser?{user:customUser}:null;
     const req=new Request('http://127.0.0.1:8787/editor',{method:body?'POST':'GET',headers:{Origin:'http://127.0.0.1:8899'},body:body?JSON.stringify(body):undefined});
