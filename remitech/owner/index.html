@@ -76,6 +76,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
     <div class="grid">
       <a class="proj pick" href="/remitech/owner/board/" style="--c:#3E8A68"><h3>予約管理</h3><p>全プロジェクトの予約の印・投稿しない理由・仮チェックの確定（旧：投稿予約ボード）</p></a>
       <a class="proj pick" href="/remitech/owner/posts/" style="--c:#5b7bb0"><h3>投稿づくり</h3><p>プロジェクトごとの投稿（文と予定）へ（旧：投稿管理）</p></a>
+      <a class="proj pick" href="/remitech/owner/followers/" style="--c:#b07a3e"><h3>フォロワーボード</h3><p>チャンネルごとのフォロワー数と1か月の推移（株価のようなチャート）</p></a>
     </div>
 
     <h2>ほかのページ</h2>
@@ -90,7 +91,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 <footer><div class="wrap">© 2026 Towananika</div></footer>
 
 <script type="module">
-import { renderWho } from '/remitech/owner/owner-nav.js?v=3';
+import { renderWho } from '/remitech/owner/owner-nav.js?v=4';
 const $ = (id) => document.getElementById(id);
 // 昔の /owner/#reel などプロジェクトの印つきで来たら、予約管理のそのプロジェクトへ
 if (location.hash) location.replace('/remitech/owner/posts/' + location.hash);
