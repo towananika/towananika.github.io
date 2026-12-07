@@ -156,5 +156,5 @@ RET本文はX・IG共通の1ページ。本文のSNS切り替えは表示しま�
 
 ## REEL の予約画像（/reel-img、2026-12-07）
 
-投稿管理（/reel/admin/posts/）で、その日に SNS で予約した画像を入れて・見るための置き場。ハブの社員・管理者だけ読める（公開リポジトリには画像を置かない）。HubDO のストレージに `reel:img:<X|IG>:<日付>`、一覧は `reel:imgidx`。1枚 1.5MB まで（ページ側で長辺 1600px の JPEG に縮める）。
+投稿管理（/reel/admin/posts/）で、その日に SNS で予約した画像を入れて・見るための置き場。ハブの社員・管理者だけ読める（公開リポジトリには画像を置かない）。HubDO のストレージに `reel:img:<X|IG>:<日付>`、一覧は `reel:imgidx`。画質を落とさないよう原寸のまま、1枚 7.5MB まで。
 Worker は `.github/workflows/remitech-deploy-worker.yml` で、`remitech/worker/` が main に入ると自動で公開される（Secrets の CLOUDFLARE_API_TOKEN を使う）。

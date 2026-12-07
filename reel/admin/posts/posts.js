@@ -112,22 +112,16 @@ async function showImg(el) {
   } catch {}
 }
 const fillImgs = () => document.querySelectorAll('img[data-img]').forEach(showImg);
-async function shrink(file) {  // 長い辺 1600px の JPEG に
-  const bmp = await createImageBitmap(file), s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
-  const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * s); cv.height = Math.round(bmp.height * s);
-  cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
-  for (const q of [0.88, 0.8, 0.7, 0.6]) { const b = await new Promise((ok) => cv.toBlob(ok, 'image/jpeg', q)); if (b.size < 1_400_000) return b; }
-  throw new Error('大きすぎます');
-}
 async function putImg(pf, date, file, quiet) {
   if (!hubToken()) { toast('ハブにログインしてください'); return false; }
   if (!quiet) toast('画像を入れています…');
   try {
-    const b = await shrink(file), buf = new Uint8Array(await b.arrayBuffer());
-    let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
-    const r = await fetch(IMG, { method: 'POST', headers: { 'Content-Type': 'application/json', ...auth() }, body: JSON.stringify({ pf, date, type: 'image/jpeg', data: btoa(bin) }) });
+    // 画質を落とさないよう、原寸のまま送る（7.5MB まで）
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) throw new Error('PNG・JPEG・WebP だけ入れられます');
+    if (file.size > 7_500_000) throw new Error('7.5MB より大きい画像は入れられません');
+    const r = await fetch(`${IMG}?pf=${pf}&date=${date}`, { method: 'POST', headers: { 'Content-Type': file.type, ...auth() }, body: file });
     if (!r.ok) throw new Error(r.status);
-    const j = await r.json(); imgs[ik(pf, date)] = { at: j.item.at, size: j.item.size, type: 'image/jpeg' };
+    const j = await r.json(); imgs[ik(pf, date)] = { at: j.item.at, size: j.item.size, type: j.item.type };
     if (!quiet) { toast('画像を入れました'); render(); } return true;
   } catch (e) { toast('画像を入れられませんでした（' + (e.message || 'エラー') + '）'); return false; }
 }
