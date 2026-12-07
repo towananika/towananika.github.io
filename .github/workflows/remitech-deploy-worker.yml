@@ -28,6 +28,7 @@ jobs:
           if printf %s "$t" | grep -qE '^[0-9a-f]{37}$'; then echo "::error::これは Global API Key です。API トークン（Edit Cloudflare Workers）を作って貼ってください"; exit 1; fi
           printf %s "$a" | grep -qE '^[0-9a-f]{32}$' || echo "::warning::CLOUDFLARE_ACCOUNT_ID の形が32文字の英数字ではありません"
           echo "::add-mask::$t"
+          { echo "CLOUDFLARE_API_TOKEN=$t"; echo "CLOUDFLARE_ACCOUNT_ID=$a"; } >> "$GITHUB_ENV"
       - name: test
         run: |
           for f in remitech/worker/*.js; do node --check "$f"; done
