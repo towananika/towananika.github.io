@@ -741,7 +741,7 @@ table.prof td:nth-child(2) { font-weight: 700; width: 48px; }
 
 /* 時間割（曜日ごと。時間はなし） */
 .ttg { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin: 4px 0 8px; }
-.ttd { display: grid; align-content: start; gap: 2px; text-align: center; background: var(--paper); border-radius: 8px; padding: 4px 2px 6px; min-height: 48px; }
+.ttd { display: grid; align-content: start; gap: 2px; text-align: center; background: var(--tint); border-radius: 8px; padding: 4px 2px 6px; min-height: 48px; }
 .ttd b { font-size: 11px; color: var(--muted); }
 .ttd span { font: 700 11px/1.2 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); }
 .ttd.on { background: var(--sea-soft); }
@@ -2582,10 +2582,13 @@ details.gmaj { margin: 22px 0 6px; } details.gmaj summary { cursor: pointer; pad
    大学サイトは背景 #F8F7F3 のまま、線を 2.3倍、うすい面（--uw-tint・空色の面）を 1.2倍に。 */
 /* 2026-12-06 夜 ひびき「ちょっと濃くなった。モニターごとに違う」→ M まん中：背景を #F2F0EA（カードとの差 1.14倍）に明るく。区別は線（2.5倍）と影で。
    進みぐあいバーなどの空きの部分は --fill（線より うすい）にして、画面が重くならないように */
-:root { --paper: #F2F0EA; --card: #FFFFFF; --line: #A9A397; --line-strong: #8E897E; --tint: #E6E2D8; --fill: #DAD5CA;
-  --shadow: 0 1px 2px rgba(29, 39, 64, .08), 0 4px 14px rgba(29, 39, 64, .06); }
+/* 2026-12-07 ひびき「２つに分けずに」→ カード「1色・白」：背景もカードも白の1色。カードは色の差ではなく、うすい線（影の代わりの 1px の輪）で区切る。
+   線・押すところの枠は青みの灰色（線 2.4倍、押すところ 3.4倍 = WCAG 3:1 以上）、空きの部分・うすい面も青みの灰色 */
+:root { --paper: #FFFFFF; --card: #FFFFFF; --line: #9FA8B5; --line-strong: #838C9A; --tint: #EEF2F7; --fill: #E1E7F0;
+  --shadow: 0 0 0 1px #CBD3DE; }
 @media (prefers-color-scheme: dark) {
-  :root { --card: #222B3C; --line: #4A5670; --line-strong: #66738F; --tint: #1F2838; --fill: #333E54; }
+  /* 暗い画面も1色（背景＝カード）。前は背景だけ明るいままだったのを直す */
+  :root { --paper: #1B2333; --card: #1B2333; --line: #4A5670; --line-strong: #66738F; --tint: #242E41; --fill: #333E54; --shadow: 0 0 0 1px #3A4760; }
 }
 
 /* 登録金（2026-12-06）：明細の表。支援金はマイナス、お支払いは太く */
