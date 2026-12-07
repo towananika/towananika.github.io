@@ -1,6 +1,6 @@
 // REEL 投稿管理（ボード）。SNS（X / Instagram / Telegram）ごとに、月の投稿をカードで並べる。
 // カードを押すと、その日の投稿を開く：コピー・予約済みの記録・画像・作成／修正／削除（フィードは足す・消すが自由）。
-// 投稿の文はリミテクハブの REEL 編集（Worker の /editor。メンバーだけ読み書きできる）にある。この公開リポジトリには文を置かない。
+// 投稿の文はリミテクハブの REEL 編集（Worker の /editor。ハブのメンバーか、共通ログインのオーナーだけ読み書きできる）にある。この公開リポジトリには文を置かない。
 // 文の整形・画像プロンプトはハブと同じ関数（/remitech/reel-workflow.mjs）を使う。
 // 予約済み・投稿済の印はこの端末に保存し、X と IG フィードの予約はハブ（/book）にも記録する。
 import * as R from '/remitech/reel-workflow.mjs';
@@ -23,14 +23,19 @@ const savePlan = () => { try { localStorage.setItem(STORE, JSON.stringify(plan))
 function hubToken() {
   try { const a = JSON.parse(localStorage.getItem('remitech-auth') || 'null'); return a && a.token && a.exp > Date.now() ? a : null; } catch { return null; }
 }
-const auth = () => ({ Authorization: 'Bearer ' + hubToken()?.token });
+// 鍵：ハブのログインがあればそれ、なければ とわなにか共通ログイン（Firebase）の IDトークン。共通ログインはオーナーだけ通る（Worker の staff。2026-12-07）
+async function bearer() {
+  const h = hubToken(); if (h) return h.token;
+  try { return window.triToken ? (await window.triToken()) || '' : ''; } catch { return ''; }
+}
+const auth = async () => ({ Authorization: 'Bearer ' + (await bearer()) });
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1800); }
 async function copy(text, msg) {
   try { await navigator.clipboard.writeText(text); toast(msg || 'コピーしました'); } catch { toast('コピーできませんでした'); }
 }
 const sortWeeks = (ws) => ws.slice().sort((x, y) => x.start.localeCompare(y.start));
 async function reload() {
-  const r = await fetch(API, { cache: 'no-store', headers: auth() });
+  const r = await fetch(API, { cache: 'no-store', headers: await auth() });
   if (r.ok) weeks = sortWeeks((await r.json()).weeks || []);
   return r;
 }
@@ -74,9 +79,9 @@ function fillMonths() {
 // ---------- ハブの予約（共有・公開の /book。本文なし） ----------
 const BOOK = API.replace(/\/editor$/, '/book');
 async function hubBook(date, platform, scheduled, retry = true) {
-  const w = weekOf(date); if (!hubToken() || !w) return false;
+  const w = weekOf(date); if (!w || !(await bearer())) return false;
   try {
-    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', ...auth() }, body: JSON.stringify({ op: 'book', start: w.start, date, platform, scheduled, revision: w.revision }) });
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(await auth()) }, body: JSON.stringify({ op: 'book', start: w.start, date, platform, scheduled, revision: w.revision }) });
     if (r.status === 409 && retry) { await reload(); return hubBook(date, platform, scheduled, false); }
     if (!r.ok) return false;
     const j = await r.json(); if (j.week) putWeek(j.week);
@@ -99,34 +104,34 @@ const IMG = API.replace(/\/editor$/, '/reel-img');
 let imgs = {}, imgOK = false; const imgURL = {};
 const ik = (pf, date) => pf + '|' + date;
 async function loadImgs() {
-  try { const r = await fetch(IMG, { cache: 'no-store', headers: auth() }); if (!r.ok) return; imgs = (await r.json()).items || {}; imgOK = true; render(); } catch {}
+  try { const r = await fetch(IMG, { cache: 'no-store', headers: await auth() }); if (!r.ok) return; imgs = (await r.json()).items || {}; imgOK = true; render(); } catch {}
 }
 async function showImg(el) {
   const k = el.dataset.img, it = imgs[k]; if (!it) return;
   const c = imgURL[k]; if (c && c.at === it.at) { el.src = c.url; return; }
   const [pf, date] = k.split('|');
   try {
-    const r = await fetch(`${IMG}?pf=${pf}&date=${date}`, { headers: auth() }); if (!r.ok) return;
+    const r = await fetch(`${IMG}?pf=${pf}&date=${date}`, { headers: await auth() }); if (!r.ok) return;
     const url = URL.createObjectURL(await r.blob()); if (c) URL.revokeObjectURL(c.url);
     imgURL[k] = { at: it.at, url }; document.querySelectorAll(`img[data-img="${k}"]`).forEach((x) => { x.src = url; });
   } catch {}
 }
 const fillImgs = () => document.querySelectorAll('img[data-img]').forEach(showImg);
 async function putImg(pf, date, file, quiet) {
-  if (!hubToken()) { toast('ハブにログインしてください'); return false; }
+  if (!(await bearer())) { toast('ログインしてください'); return false; }
   if (!quiet) toast('画像を入れています…');
   try {
     // 画質を落とさないよう、原寸のまま送る（7.5MB まで）
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) throw new Error('PNG・JPEG・WebP だけ入れられます');
     if (file.size > 7_500_000) throw new Error('7.5MB より大きい画像は入れられません');
-    const r = await fetch(`${IMG}?pf=${pf}&date=${date}`, { method: 'POST', headers: { 'Content-Type': file.type, ...auth() }, body: file });
+    const r = await fetch(`${IMG}?pf=${pf}&date=${date}`, { method: 'POST', headers: { 'Content-Type': file.type, ...(await auth()) }, body: file });
     if (!r.ok) throw new Error(r.status);
     const j = await r.json(); imgs[ik(pf, date)] = { at: j.item.at, size: j.item.size, type: j.item.type };
     if (!quiet) { toast('画像を入れました'); render(); } return true;
   } catch (e) { toast('画像を入れられませんでした（' + (e.message || 'エラー') + '）'); return false; }
 }
 async function delImg(pf, date) {
-  try { const r = await fetch(IMG, { method: 'POST', headers: { 'Content-Type': 'application/json', ...auth() }, body: JSON.stringify({ op: 'delete', pf, date }) }); if (!r.ok) throw 0; delete imgs[ik(pf, date)]; toast('画像を外しました'); render(); }
+  try { const r = await fetch(IMG, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(await auth()) }, body: JSON.stringify({ op: 'delete', pf, date }) }); if (!r.ok) throw 0; delete imgs[ik(pf, date)]; toast('画像を外しました'); render(); }
   catch { toast('画像を外せませんでした'); }
 }
 function promptFor(post, date) {
@@ -140,7 +145,7 @@ function putWeek(w) { weeks = sortWeeks([...weeks.filter((x) => x.start !== w.st
 async function send(body) {
   if (busy) return false; busy = true; render();
   try {
-    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', ...auth() }, body: JSON.stringify(body) });
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(await auth()) }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (r.ok && j.week) { putWeek(j.week); return true; }
     if (r.status === 409 && j.error === 'conflict') await reload();
@@ -318,7 +323,6 @@ if (!NAME[sns]) sns = 'X';
 // ---------- 入口：REEL のログイン → ハブのメンバー確認 ----------
 function gate(html) { $('gate').innerHTML = html; $('gate').hidden = false; $('body').hidden = true; }
 async function load() {
-  if (!hubToken()) { gate('<p>投稿の文はリミテクハブにあります。リミテクハブにメンバーでログインしてから、このページを開きなおしてください。</p><a class="btn primary" href="/remitech/old/">リミテクハブでログイン</a>'); return; }
   gate('<p>読みこんでいます…</p>');
   try {
     const [r, v, c] = await Promise.all([
@@ -326,7 +330,7 @@ async function load() {
       fetch('/remitech/reel-visuals.json', { cache: 'no-cache' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({})),
       fetch('ig-core.json', { cache: 'no-cache' }).then((x) => (x.ok ? x.json() : {})).catch(() => ({})),
     ]);
-    if (r.status === 401 || r.status === 403) { gate('<p>リミテクハブのメンバーとして読めませんでした。ハブでログインしなおしてください。</p><a class="btn primary" href="/remitech/old/">リミテクハブへ</a>'); return; }
+    if (r.status === 401 || r.status === 403) { gate('<p>このアカウントでは投稿の文を開けません。オーナーのアカウントでログインするか、リミテクハブ（旧バージョン）にメンバーでログインしてください。</p><a class="btn primary" href="/remitech/old/">リミテクハブ（旧バージョン）へ</a>'); return; }
     if (!r.ok) throw new Error(r.status);
     visuals = v || {}; cores = c || {};
   } catch (e) { gate('<p>読みこめませんでした（' + esc(e.message || 'エラー') + '）。少し待ってから開きなおしてください。</p>'); return; }
