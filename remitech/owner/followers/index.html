@@ -17,11 +17,11 @@
    決まり（remitech指定）：合計は出さない／チャートは1か月前から今日までの1か月だけ（切り替えなし）／SNS名を押すとそのアカウントへ（矢印なし）／シンプルに。
    数字は /remitech/kpi.json（公開ファイル）、プロジェクトの名前・色・アカウントの URL は /remitech/posts.json。書き込みはしない。
    1行は SNS名・数・増減（▲▼と人数）・1か月の線だけ（2026-12-07 remitech「1行に情報が多すぎる」で札・％・点線をやめた）。
-   色：上がった＝緑・下がった＝赤（▲▼つきで、色だけに頼らない）。プロジェクトの色は見出しの点だけ。 */
+   色：上がった＝緑・下がった＝赤（文字と地の差 6:1 以上になる濃さ）（▲▼つきで、色だけに頼らない）。プロジェクトの色は見出しの点だけ。 */
 *{box-sizing:border-box}[hidden]{display:none!important}
-:root{--up:#2F7D5B;--up-bg:color-mix(in srgb,var(--up) 13%,transparent);--down:#B5483A;--down-bg:color-mix(in srgb,var(--down) 12%,transparent);--flat:var(--muted);--num:"Noto Sans JP",system-ui,-apple-system,"Segoe UI",sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--up:#5DB98C;--down:#E08474}}
-:root[data-theme="dark"]{--up:#5DB98C;--down:#E08474}
+:root{--up:#236B4A;--up-bg:color-mix(in srgb,var(--up) 13%,transparent);--down:#9E3B2E;--down-bg:color-mix(in srgb,var(--down) 12%,transparent);--flat:var(--muted);--num:"Noto Sans JP",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--up:#6FCB9C;--down:#EE9484}}
+:root[data-theme="dark"]{--up:#6FCB9C;--down:#EE9484}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--f);letter-spacing:.01em;-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column}
 a{color:var(--link);text-underline-offset:3px}
 a:focus-visible,button:focus-visible,.item:focus-visible{outline:2px solid var(--link);outline-offset:2px}
