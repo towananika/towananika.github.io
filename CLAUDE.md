@@ -34,3 +34,6 @@ towananika の公開サイトはすべてこの1つのリポジトリ（2026-11-
 - 1つのフォルダの変更が他のフォルダに混ざらないよう、コミットとPRはフォルダごとに分ける。
 - サイト全体に効くもの: `.nojekyll`（Jekyll なし。`.md` はそのまま配る）、`404.html`（全体で1枚。`nacha/404.html` はここから読む）、`.github/workflows/`（Actions はルートにしか置けない。`hibiki-youtube-reader.yml`、`hibiki-youtube-summary.yml`（Gemini で要約、Secrets の GEMINI_API_KEY）、`tool-rates.yml`、`hibiki-deploy-worker.yml`（hibiki/worker を Cloudflare に公開。Secrets の CLOUDFLARE_API_TOKEN と CLOUDFLARE_ACCOUNT_ID が要る。2026-12-01 に towananika/hibiki から移した））。
 - 以前の別リポジトリ（towananika/hibiki・nacha・tool・remitech・triathlon）は履歴ごとここに取り込んだ。`git log -- hibiki/` で見られる。古いリポジトリが消えるまでは、そちらの Pages が /remitech/ などを出すことがあるので、公開を確かめる時は注意。
+
+## Compact instructions
+会話を要約（compact）するときに残すもの：ユーザーが決めたこと（本人の言葉そのまま・日付つき）、PR 番号とマージしたか、変えたファイルのパス、まだ終わっていない作業。捨てるもの：ファイルの中身の写し、コマンドの長い出力、調べたけれど使わなかった候補。
