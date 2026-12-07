@@ -130,17 +130,18 @@
   function bar(q, v, why) { return '<div><span>' + q + '</span><b>' + invFmt(v) + '<small> / 10</small></b><i><em style="width:' + v * 10 + '%"></em></i><p>' + why + '</p></div>'; }
   function recText(p, rec) {
     var a = [];
-    if (rec.n) a.push('過去の予想 ' + rec.n + ' 件で、当たり ' + Math.round(rec.rate * 100) + '%' + (p.selfPicked ? '（本人が選んだ話だけなので半分まで）' : ''));
+    if (rec.n) a.push('過去の予想 ' + rec.n + ' 件で、当たり ' + Math.round(rec.raw * 100) + '%' + (p.perma ? '（いつも同じ向きなので、✓は半分）' : '') + '。運の分を引くため5に寄せて ' + Math.round(rec.rate * 100) + '%' + (p.selfPicked ? '（本人が選んだ話だけなので半分まで）' : ''));
     if (p.fund && typeof p.fund.score === "number") a.push('ファンドの長い成績は、くらべる相手を' + (p.fund.score === 1 ? "上回る" : p.fund.score === 0.5 ? "同じくらい" : "下回る"));
     return a.length ? a.join('。') + (a.length > 1 ? '。この2つの平均' : '') : 'まだ数えられる記録がない';
   }
   document.getElementById("nm").textContent = p.name; document.title = p.name + " — とわなにか";
   document.getElementById("who").textContent = p.who + "・いまは" + TAG[p.stance];
-  h += '<div class="card"><div class="total"><b>' + invFmt(w) + '</b><small>/ 10 の重み（3つの平均）</small></div><div class="meter">' +
+  h += '<div class="card"><div class="total"><b>' + invFmt(w) + '</b><small>/ 10 の重み（4つの平均）</small></div><div class="meter">' +
     bar("売買を確かめられる？", pa[0], ["見立てだけで、確かめられない", "本人の言葉だけ（公式の届け出はない）", "公式の届け出で確かめられる"][p.v] + "：" + p.vWhy) +
     bar("前に当たった？", pa[1], recText(p, rec)) +
-    bar("自分のお金をかけている？", pa[2], ["お金はかけていない", "言うだけ・一部だけ", "自分のお金で売り買いしている"][p.k] + "：" + p.kWhy) + '</div>' +
-    '<p class="note">10＝はっきりそう、5＝半分くらい、0＝ない。3つの平均が重み。</p></div>';
+    bar("自分のお金をかけている？", pa[2], ["お金はかけていない", "言うだけ・一部だけ", "自分のお金で売り買いしている"][p.k] + "：" + p.kWhy) +
+    bar("話して得をしない？", pa[3], ["その話で本人がもうかる", "宣伝・評判になる", "売る物がない"][p.c || 0] + "：" + (p.cWhy || "") + (p.perma ? "。いつも同じ向き：" + p.permaWhy : "")) + '</div>' +
+    '<p class="note">10＝はっきりそう、5＝半分くらい、0＝ない。4つの平均が重み。<a href="investors.html" style="color:inherit">なぜこの4つ？</a></p></div>';
   h += '<div class="card"><h2>いま（2026年）</h2><p style="margin:0;font-size:14px">' + p.now + '</p><p class="src2">根拠：' + src(p.nowSrc) + '</p></div>';
   if (p.plan) {
     h += '<div class="card"><h2>政策と、追い風とされた先</h2><div class="plan">' + p.plan.map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span><small>追い風とされた先：' + x[2] + '</small></div>'; }).join('') + '</div><p class="note">' + p.planNote + '</p></div>';
