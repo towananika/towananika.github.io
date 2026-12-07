@@ -92,7 +92,7 @@ test('manual drafts add IG independently and reject overlapping week themes',asy
   body.parts=R.partLabels(body.date,'X').map((label,i)=>({label,ja:body.ja+i,en:body.en+i}));const first=await c.request(body);
   const ig=await c.request({...body,platform:'IG',revision:first.week.revision,en:'A separate IG caption.',parts:[{ja:'IG本文',en:'IG caption'},{ja:'コメント',en:'Your thought?'}]});assert.equal(ig.status,200);assert.equal(ig.week.days[0].posts.X.parts[0].en,'A discovery.0');
   const past=week('2026-10-19');past.theme=body.theme;await c.storage.put('reel:week:'+past.start,past);const clash=await c.request({...body,date:'2026-10-28',revision:0,start:'2026-10-26'});assert.equal(clash.status,409);
-  const future=await c.request({...body,start:'2026-12-28',date:'2027-01-01'});assert.equal(future.status,400);
+  const future=await c.request({...body,start:'2028-01-03',date:'2028-01-03'});assert.equal(future.status,400);
 });
 
 test('weekday/weekend structures match each channel and non-staff cannot edit',async()=>{
@@ -100,6 +100,9 @@ test('weekday/weekend structures match each channel and non-staff cannot edit',a
   assert.deepEqual(R.partLabels('2026-10-27','IG'),['Feed 1','Comment']);
   assert.deepEqual(R.partLabels('2026-10-31','X'),['Feed 1']);
   assert.deepEqual(R.partLabels('2026-11-01','IG'),['Feed 1']);
+  for(const d of ['2027-01-01','2027-01-02','2027-01-04'])assert.deepEqual(R.partLabels(d,'X'),['Feed 1','Feed 2','Feed 3','Feed 4','Feed 5']);
+  assert.deepEqual(R.partLabels('2027-01-04','IG'),['Feed 1','Comment']);
+  assert.deepEqual(R.partLabels('2026-12-31','X'),['Feed 1','Feed 2','Feed 3','Comment']);
   const w=week(),c=context({seed:[w]});
   assert.equal((await c.request(action('nobo-edit',w,{en:'No access'}),{id:'guest',member:false})).status,403);
   const r=await c.request(action('nobo-edit',w,{en:'Employee revision'}),{id:'editor',member:true});assert.equal(r.status,200);assert.equal(r.week.days[0].posts.X.noboEn,'Employee revision');
@@ -252,7 +255,7 @@ test('November prepared manuscripts add a full month without overwriting NOBO ed
  let r=await c.request(null,{id:'staff',member:true});assert.equal(r.status,200);
  assert.equal(r.weeks.find(w=>w.start==='2026-10-26').days[0].posts.X.noboEn,'NOBO November 1');
  const nov=r.weeks.find(w=>w.start==='2026-11-30').days[0];assert.equal(nov.posts.X.parts.length,4);assert.equal(nov.posts.IG.parts.length,2);
- await c.request();assert.equal(reads,1);assert.equal(R.EDITOR_END_DATE,'2026-12-31');
+ await c.request();assert.equal(reads,1);assert.equal(R.EDITOR_END_DATE,'2027-01-31');
  const bad=context();bad.hub.env.CHORES.get=async key=>key==='reel:prepared:2026-11:v1'?{version:1,weeks:[{start:'2026-11-30',theme:'Bad',arc:'Bad arc',days:[{date:'2027-01-01',posts:{}}]}]}:null;
  await assert.rejects(bad.request(),/prepared-date/);assert.equal((await bad.storage.list({prefix:'reel:week:'})).size,0);
 });
@@ -264,4 +267,18 @@ test('画像プロンプトは SNS ごとの比率・REELの既存スタイル�
   for(const p of [x,ig]){assert.match(p,/near-black navy/);assert.match(p,/Headline text: "Not the game\."/);assert.match(p,/subline: "The people\."/);assert.match(p,/REEL logo small in the bottom-right/);assert.match(p,/white only, no gradient/);assert.ok(!/do not draw any logo/.test(p));assert.match(p,/No people/);assert.ok(!/REVIEW|REWARD|→/.test(p));assert.match(p,/Idea behind the post: Not the game\. The people\. Something else\.$/);assert.ok(!p.includes('\n'));}
   const long=R.imagePrompt('IG',{parts:[{ja:'あ',en:'Every December, people open their year-in-review and see everything.'}],en:'x'});
   assert.match(long,/Headline text: "Every December"/);
+});
+
+test('board: any number of feeds, an optional last comment, and delete',async()=>{
+  const c=context();const base={op:'draft',start:'2027-01-04',date:'2027-01-05',platform:'X',revision:0,theme:'Board week',arc:'Flexible feeds'};
+  const feeds=n=>Array.from({length:n},(_,i)=>({ja:'本文'+i,en:'Feed text '+i}));
+  let r=await c.request({...base,parts:feeds(2)});assert.equal(r.status,200);assert.deepEqual(r.week.days[0].posts.X.parts.map(p=>p.label),['Feed 1','Feed 2']);
+  r=await c.request({...base,op:'edit',revision:r.week.revision,parts:[...feeds(6),{ja:'質問',en:'Your thought?',comment:true}]});assert.equal(r.status,200);
+  assert.deepEqual(r.week.days[0].posts.X.parts.map(p=>p.label),['Feed 1','Feed 2','Feed 3','Feed 4','Feed 5','Feed 6','Comment']);
+  assert.equal((await c.request({...base,op:'edit',revision:r.week.revision,parts:[{ja:'質問',en:'Q?',comment:true},...feeds(1)]})).status,400);
+  assert.equal((await c.request({...base,op:'edit',revision:r.week.revision,parts:feeds(11)})).status,400);
+  r=await c.request({...base,op:'delete',revision:r.week.revision});assert.equal(r.status,200);assert.equal(r.week.days[0].posts.X,undefined);
+  r=await c.request({...base,revision:r.week.revision,parts:feeds(1)});assert.equal(r.status,200);
+  await c.storage.put('bk:s:reel|2027-01-05|X|17:00',{scheduled:true});
+  assert.equal((await c.request({...base,op:'delete',revision:r.week.revision})).status,409);
 });
