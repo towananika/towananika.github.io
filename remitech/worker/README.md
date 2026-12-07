@@ -153,3 +153,8 @@ RET本文はX・IG共通の1ページ。本文のSNS切り替えは表示しま�
 
 ### SNS 運用方針（関係者のみ）
 投稿予約ボード（/remitech/owner/board/）の「SNS 運用方針」と行の手順メモ（ⓘ）は内部資料なので、公開リポジトリに置かない。ハブにログインした社員（member）だけが `/internal/sns-ops`（KV `in:sns-ops`）から読む（2026-12-04）。形は `{ updated, notion?, ja: { title, sections: [{ h, body, note? }], tips: { 'nacha|IG 動画': '…' } }, ko: { … } }`。入れ方：`npx wrangler kv key put --namespace-id ae0f234e8af148f693c88d4f0272c414 "in:sns-ops" --path sns-ops.json --remote`
+
+## REEL の予約画像（/reel-img、2026-12-07）
+
+投稿管理（/reel/admin/posts/）で、その日に SNS で予約した画像を入れて・見るための置き場。ハブの社員・管理者だけ読める（公開リポジトリには画像を置かない）。HubDO のストレージに `reel:img:<X|IG>:<日付>`、一覧は `reel:imgidx`。1枚 1.5MB まで（ページ側で長辺 1600px の JPEG に縮める）。
+Worker は `.github/workflows/remitech-deploy-worker.yml` で、`remitech/worker/` が main に入ると自動で公開される（Secrets の CLOUDFLARE_API_TOKEN を使う）。

@@ -31,6 +31,7 @@
 
 import { DurableObject } from "cloudflare:workers";
 import { editor } from "./reel-editor.js";
+import { reelImages } from "./reel-images.js";
 import { provisionAccount } from "./provision-account.mjs";
 
 const DAYS_KEPT = 60;
@@ -46,7 +47,7 @@ export default {
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
     const url = new URL(request.url);
-    if (!["/chores", "/book", "/code", "/ws", "/editor"].includes(url.pathname) &&
+    if (!["/chores", "/book", "/code", "/ws", "/editor", "/reel-img"].includes(url.pathname) &&
         !/^\/(auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|google|googlelink|google-config)|internal\/[a-z0-9_-]{1,30}|nacha\/auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|dev|hits|devdocs|devput|devdel|google|googlelink|google-config)|nacha\/internal\/[a-z0-9_-]{1,30}|nacha\/hit\/[a-z0-9_-]{1,20}|fetchreq(\/state)?)$/.test(url.pathname)) {
       return json({ ok: true, service: "remitech-chores" }, 200, origin);
     }
@@ -69,6 +70,7 @@ export class HubDO extends DurableObject {
     await this.seedOnce();
 
     if (url.pathname === "/editor") return editor(this, request, origin, json);
+    if (url.pathname === "/reel-img") return reelImages(this, request, origin, json, cors);
 
     if (url.pathname === "/ws") {
       if (request.headers.get("Upgrade") !== "websocket") return json({ error: "websocket" }, 426, origin);
