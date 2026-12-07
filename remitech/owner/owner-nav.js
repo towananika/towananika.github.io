@@ -1,11 +1,11 @@
-// オーナーページ共通の右上メニュー。名前を押すと REMITECH・予約管理・投稿づくり・フォロワーボード・マイページ・設定・ログアウト。
+// オーナーページ共通の右上メニュー。名前を押すと REMITECH・予約管理・投稿づくり・フォロワー・マイページ・設定・ログアウト。
 // 使い方：import { renderWho } from '/remitech/owner/owner-nav.js'; ログイン状態が変わるたびに renderWho(user)
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ITEMS = [
   ['/remitech/', 'REMITECH'],  // 2026-12-07：オーナーページ → REMITECH のページ
   ['/remitech/owner/board/', '予約管理'],  // 旧名：投稿予約ボード・投稿管理（2026-12-04 remitech指定で予約管理に）
   ['/remitech/owner/posts/', '投稿づくり'],  // 旧名：投稿管理
-  ['/remitech/owner/followers/', 'フォロワーボード'],
+  ['/remitech/owner/followers/', 'フォロワー'],  // 旧名：フォロワーボード（2026-12-07 remitech指定で短く）
   ['/reel/mypage/', 'マイページ'],
   ['/remitech/owner/settings/', '設定'],
 ];

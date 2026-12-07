@@ -14,7 +14,7 @@
 <script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* REMITECH のページ（2026-12-07 remitech指定：オーナーページをレミテクページに。前のリミテクハブは /remitech/old/ の旧バージョン）。
-   入口：予約管理・投稿づくり・フォロワーボードを選ぶ。
+   入口：予約管理・投稿づくり・フォロワーを選ぶ。
    目の健康に優しく：真っ黒・真っ白を使わない、文字と地の差は読みやすい程度（約10:1）に抑える、彩度を下げる、
    文字は16px・行間ゆったり、光る色や細い線を減らす。OS の明るさ設定（ライト・ダーク）に合わせる。各プロジェクトは自分の色（彩度を落として）で見分ける */
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -71,7 +71,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 
 <main class="wrap">
   <h1>REMITECH</h1>
-  <p class="lead">毎日の予約の印は予約管理、文と予定は投稿づくり、フォロワーの数はフォロワーボードで。</p>
+  <p class="lead">毎日の予約の印は予約管理、文と予定は投稿づくり、フォロワーの数と推移はフォロワーで。</p>
 
   <div id="gate" class="gate"><p>確認しています…</p></div>
 
@@ -79,7 +79,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
     <div class="grid">
       <a class="proj pick" href="/remitech/owner/board/" style="--c:#3E8A68"><h3>予約管理</h3><p>全プロジェクトの予約の印・投稿しない理由・仮チェックの確定（旧：投稿予約ボード）</p></a>
       <a class="proj pick" href="/remitech/owner/posts/" style="--c:#5b7bb0"><h3>投稿づくり</h3><p>プロジェクトごとの投稿（文と予定）へ（旧：投稿管理）</p></a>
-      <a class="proj pick" href="/remitech/owner/followers/" style="--c:#b0785b"><h3>フォロワーボード</h3><p>プロジェクトとSNSごとのフォロワーの数と、その動き</p></a>
+      <a class="proj pick" href="/remitech/owner/followers/" style="--c:#b0785b"><h3>フォロワー</h3><p>プロジェクトとSNSごとのフォロワーの数と、その動き</p></a>
     </div>
 
     <h2>ほかのページ</h2>
@@ -93,7 +93,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 <footer><div class="wrap">© 2026 REMITECH</div></footer>
 
 <script type="module">
-import { renderWho } from '/remitech/owner/owner-nav.js?v=4';
+import { renderWho } from '/remitech/owner/owner-nav.js?v=5';
 const $ = (id) => document.getElementById(id);
 // 前のリミテクハブ（#tab=… や #/… つき）のリンクで来たら、旧バージョンのその画面へ
 if (location.hash && location.hash !== '#') location.replace('/remitech/old/' + location.hash);
