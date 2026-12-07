@@ -1,5 +1,5 @@
 {
-  "note": "各チャンネルのフォロワー・フォロー数。1日1件ずつ足す。数えた日を date に置く。",
+  "note": "各チャンネルのフォロワー・フォロー数。1日1件ずつ足す。数えた日を date に置く。 source が x-analytics の行は、X のアナリティクス書き出し（新しいフォロー−フォロー解除）から逆算した日ごとの数（実際に数えた日の数に合うように差をならしてある）。",
   "rows": [
     {
       "date": "2026-09-10",
@@ -1571,6 +1571,4143 @@
       "platform": "YT",
       "followers": 32,
       "source": "auto"
+    },
+    {
+      "date": "2025-12-18",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 8,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2025-12-19",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 8,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2025-12-20",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 8,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2025-12-21",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 8,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2025-12-22",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 12,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2025-12-23",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 14,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2025-12-24",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 14,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2025-12-25",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 14,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2025-12-26",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 14,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2025-12-27",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 14,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2025-12-28",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 14,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2025-12-29",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 14,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2025-12-30",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 15,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2025-12-31",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 15,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-01",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 16,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-02",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 16,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-03",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 16,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-04",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 16,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-05",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 16,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-06",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 17,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-07",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 27,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-08",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 28,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-09",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 29,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-10",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 29,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-11",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 29,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-12",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 31,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-13",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 33,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-14",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 34,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-15",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 34,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-16",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 34,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-17",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 34,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-18",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 34,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-19",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 34,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-20",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 38,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-21",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 39,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-22",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 39,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-23",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 41,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-24",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 41,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-25",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 41,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-26",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 43,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-27",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 41,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-28",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 41,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-29",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 41,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-30",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 42,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-01-31",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 44,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-01",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 45,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-02",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 44,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-03",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 45,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-04",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 48,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-05",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 48,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-06",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 47,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-07",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 48,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-08",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 48,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-09",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 47,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-10",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 47,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-11",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 47,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-12",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 49,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-13",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 49,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-14",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 51,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-15",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 51,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-16",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 52,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-17",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 56,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-18",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 56,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-19",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 61,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-20",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 64,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-21",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 68,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-22",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 68,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-23",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 70,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-24",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 71,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-25",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 71,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-26",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 74,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-27",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 78,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-02-28",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 79,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-01",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 87,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-02",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 93,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-03",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 96,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-04",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 99,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-05",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 106,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-06",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 108,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-07",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 109,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-08",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 108,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-09",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 110,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-10",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 111,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-11",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 110,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-12",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 111,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-13",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 109,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-14",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 107,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-15",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 109,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-16",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 109,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-17",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 109,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-18",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 110,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-19",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 114,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-20",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 114,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-21",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 115,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-22",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 115,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-23",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 118,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-24",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 122,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-25",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 122,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-26",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 124,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-27",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 124,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-28",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 124,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-29",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 122,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-30",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 122,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-03-31",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 124,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-01",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 124,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-02",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 124,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-03",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 125,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-04",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 125,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-05",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 124,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-06",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 126,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-07",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 127,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-08",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 129,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-09",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 129,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-10",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 134,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-11",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 135,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-12",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 136,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-13",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 139,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-14",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 139,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-15",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 166,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-16",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 173,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-17",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 174,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-18",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 174,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-19",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 174,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-20",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 173,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-21",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 171,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-22",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 171,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-23",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 170,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-24",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 175,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-25",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 175,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-26",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 174,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-27",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 175,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-28",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 178,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-29",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 178,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-30",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 180,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-01",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 180,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-02",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 181,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-03",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 180,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-04",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 181,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-05",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 184,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-06",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 189,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-07",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 191,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-08",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 193,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-09",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 194,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-10",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 196,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-11",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 197,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-12",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 196,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-13",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 198,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-14",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 200,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-15",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 200,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-16",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 201,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-17",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 201,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-18",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 208,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-19",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 209,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-20",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 211,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-21",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 211,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-22",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 211,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-23",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 211,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-24",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 210,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-25",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 211,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-26",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 211,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-27",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 212,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-28",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 211,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-29",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 213,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-30",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 213,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-31",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 214,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-01",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 213,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-02",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 214,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-03",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 212,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-04",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 211,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-05",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 211,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-06",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 212,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-07",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 212,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-08",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 212,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-09",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 212,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-10",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 212,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-11",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 213,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-12",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 214,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-13",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 216,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-14",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 216,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-15",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 230,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-16",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 231,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-17",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 238,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-18",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 240,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-19",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 241,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-20",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 240,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-21",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 240,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-22",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 239,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-23",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 240,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-24",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 239,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-25",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 240,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-26",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 241,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-27",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 244,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-28",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 244,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-29",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 245,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-30",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 247,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-01",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 248,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-02",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 247,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-03",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 245,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-04",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 245,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-05",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 245,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-06",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 246,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-07",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 246,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-08",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 246,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-09",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 248,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-10",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 248,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-11",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 248,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-12",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 248,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-13",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-14",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 251,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-15",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 251,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-16",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 251,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-17",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 251,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-18",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 251,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-19",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-20",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 248,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-21",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 248,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-22",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-23",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 249,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-24",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 249,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-25",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 249,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-26",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 249,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-27",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-28",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 251,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-29",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-30",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-31",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 249,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-01",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 249,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-02",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 248,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-03",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 249,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-04",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 249,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-05",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 249,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-06",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 249,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-07",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 251,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-08",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 251,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-09",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-10",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-11",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-12",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 249,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-13",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 249,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-14",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-15",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-16",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 251,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-17",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 252,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-18",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 251,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-19",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-20",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-21",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-22",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-23",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-24",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-25",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-26",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-27",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-28",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-29",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 249,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-30",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 249,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-31",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 249,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-01",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-02",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-03",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-04",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 250,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-05",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 249,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-06",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 249,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-07",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 249,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-08",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 249,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-09",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 249,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-11",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 248,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-12",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 247,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-13",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 246,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-14",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 247,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-15",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 246,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-16",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 245,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-18",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 247,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-19",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 248,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-20",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 248,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-21",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 248,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-22",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 246,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-23",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 248,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-24",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 249,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-25",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 251,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-26",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 251,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-27",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 252,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-28",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 253,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-30",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 253,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-01",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 253,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-02",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 255,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-03",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 255,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-04",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 255,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-05",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 255,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-06",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 255,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-08",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 258,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-09",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 259,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-10",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 258,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-11",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 257,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-12",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 257,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-13",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 257,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-14",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 256,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-15",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 256,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-16",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 255,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-17",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 254,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-18",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 254,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-19",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 254,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-20",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 260,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-21",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 260,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-22",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 265,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-23",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 269,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-24",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 268,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-25",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 268,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-26",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 268,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-27",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 270,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-28",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 275,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-29",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 277,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-30",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 282,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-31",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 282,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-01",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 281,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-02",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 281,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-03",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 280,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-04",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 281,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-05",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 284,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-06",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 285,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-07",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 286,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-08",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 287,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-09",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 289,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-10",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 296,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-11",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 297,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-12",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 303,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-13",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 302,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-14",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 302,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-15",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 305,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-16",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 309,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-17",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 315,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-18",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 320,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-19",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 324,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-20",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 327,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-21",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 325,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-22",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 325,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-23",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 330,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-24",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 336,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-25",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 340,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-26",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 347,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-27",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 353,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-28",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 352,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-29",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 351,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-30",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 364,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-12-01",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 367,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-12-02",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 374,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-12-03",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 375,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-12-04",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 379,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-12-05",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 380,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-12-06",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 378,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-07",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-08",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-09",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-10",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-11",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-12",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-13",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-14",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-15",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-16",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-17",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-18",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-19",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-20",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-21",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-22",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-23",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-24",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-25",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-26",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-27",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-28",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-29",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-04-30",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 0,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-01",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 1,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-02",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 6,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-03",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 8,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-04",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 13,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-05",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 14,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-06",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 16,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-07",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 18,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-08",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 24,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-09",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 25,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-10",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 25,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-11",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 26,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-12",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 27,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-13",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 27,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-14",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 28,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-15",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 31,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-16",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 31,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-17",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 31,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-18",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 32,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-19",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 32,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-20",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 32,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-21",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 34,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-22",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 35,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-23",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 35,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-24",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 36,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-25",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 36,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-26",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 36,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-27",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 36,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-28",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 36,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-29",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 37,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-30",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 36,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-31",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 36,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-01",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 36,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-02",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 37,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-03",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 37,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-04",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 37,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-05",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 37,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-06",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 38,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-07",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 38,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-08",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 39,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-09",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 42,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-10",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 42,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-11",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 42,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-12",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 43,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-13",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 44,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-14",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 45,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-15",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 46,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-16",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 46,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-17",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 49,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-18",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 49,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-19",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 49,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-20",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 50,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-21",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 51,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-22",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 51,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-23",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 50,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-24",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 50,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-25",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 51,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-26",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 51,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-27",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 51,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-28",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 50,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-29",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 49,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-30",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 49,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-01",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 49,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-02",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 49,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-03",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 49,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-04",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 49,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-05",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 49,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-06",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 49,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-07",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 50,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-08",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 50,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-09",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 51,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-10",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 51,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-11",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 51,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-12",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 52,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-13",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 52,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-14",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 52,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-15",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 52,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-16",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 52,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-17",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 52,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-18",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 52,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-19",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 51,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-20",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 51,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-21",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 49,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-22",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 50,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-23",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 50,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-24",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 50,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-25",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 50,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-26",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 49,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-27",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 51,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-28",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 51,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-29",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 52,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-30",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 53,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-31",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 56,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-01",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 56,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-02",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 56,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-03",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 56,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-04",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 56,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-05",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 56,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-06",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 56,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-07",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 56,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-08",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 56,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-09",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 55,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-10",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 55,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-11",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 55,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-12",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 55,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-13",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 56,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-14",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 56,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-15",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 56,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-16",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 56,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-17",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 56,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-18",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 56,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-19",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 56,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-20",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 57,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-21",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 58,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-22",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 59,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-23",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 59,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-24",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 60,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-25",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 60,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-26",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 60,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-27",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 61,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-28",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 61,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-29",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 61,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-30",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 61,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-31",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 61,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-01",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 61,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-02",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 62,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-03",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 62,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-04",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 64,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-05",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 64,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-06",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 64,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-07",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 64,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-08",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 64,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-09",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 64,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-11",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 64,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-12",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 64,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-13",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 64,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-14",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 64,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-15",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 63,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-16",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 64,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-17",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 66,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-18",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 67,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-19",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 67,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-20",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 67,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-21",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 67,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-22",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 68,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-23",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 68,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-24",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 69,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-25",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 68,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-26",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 68,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-27",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 68,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-28",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 68,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-30",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 69,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-01",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 71,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-02",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 71,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-03",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 74,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-04",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 74,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-05",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 74,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-06",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 75,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-08",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 77,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-09",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 77,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-10",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 77,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-11",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 76,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-12",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 76,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-13",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 77,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-14",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 76,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-15",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 76,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-16",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 76,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-17",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 75,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-18",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 75,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-19",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 75,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-20",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 76,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-21",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 77,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-22",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 76,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-23",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 76,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-24",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 77,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-25",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 77,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-26",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 81,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-27",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 83,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-28",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 84,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-29",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 85,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-30",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 87,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-10-31",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 87,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-01",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 88,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-02",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 88,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-03",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 89,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-04",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 91,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-05",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 94,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-06",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 94,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-07",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 96,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-08",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 98,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-09",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 98,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-10",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 97,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-11",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 99,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-12",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 104,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-13",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 105,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-14",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 106,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-15",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 106,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-16",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 105,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-17",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 105,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-18",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 105,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-19",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 105,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-20",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 106,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-21",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 106,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-22",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 105,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-23",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 105,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-24",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 105,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-25",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 105,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-26",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 105,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-27",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 107,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-28",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 106,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-29",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 106,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-11-30",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 106,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-12-01",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 107,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-12-02",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 108,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-12-03",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 109,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-12-04",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 109,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-12-05",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 110,
+      "source": "x-analytics"
+    },
+    {
+      "date": "2026-12-06",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 111,
+      "source": "x-analytics"
     }
   ],
   "updated": "2026-12-07T09:07:11.982324+00:00",
