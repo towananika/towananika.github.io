@@ -25,28 +25,19 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 .logo{font-weight:700;letter-spacing:.08em;text-decoration:none;color:var(--text)}
 .who{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:10px;min-width:0}
 main{flex:1;padding-block:28px 56px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 6px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 4px}
 h1{margin:0;font-size:1.7rem;line-height:1.4}
-.lead{margin:0 0 18px;color:var(--muted);font-size:15px}
 .range{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--panel);padding:3px}
 .range button{border:0;background:none;color:var(--muted);font:700 13px var(--f);padding:4px 12px;border-radius:999px;cursor:pointer}
 .range button[aria-pressed="true"]{background:var(--panel2);color:var(--text)}
-.note{margin:0 0 18px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px;color:var(--muted)}
-.note b{color:var(--text)}
-.total{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 8px}
-.total .lbl{font-size:14px;color:var(--muted)}
-.total .num{font-size:2.2rem;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
-.projsum{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;padding:0;list-style:none}
-.projsum a{--cc:color-mix(in srgb,var(--c) 65%,var(--mix));display:inline-flex;gap:8px;align-items:baseline;text-decoration:none;color:var(--text);font-size:14px;border:1px solid var(--line);border-left:4px solid var(--cc);border-radius:8px;padding:3px 12px;background:var(--panel)}
-.projsum a span{color:var(--muted);font-size:13px}
-.proj{--cc:color-mix(in srgb,var(--c) 65%,var(--mix));margin:30px 0 0;scroll-margin-top:16px}
+.note{margin:0 0 4px;font-size:13px;color:var(--muted)}
+.proj{--cc:color-mix(in srgb,var(--c) 65%,var(--mix));margin:24px 0 0;scroll-margin-top:16px}
 .proj h2{display:flex;align-items:baseline;gap:12px;margin:0 0 12px;font-size:18px;padding-left:10px;border-left:5px solid var(--cc)}
-.proj h2 small{font-size:14px;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
 .grid{display:grid;gap:14px}
 @media (min-width:720px){.grid{grid-template-columns:repeat(2,1fr)}}
 @media (min-width:1040px){.grid{grid-template-columns:repeat(3,1fr)}}
 .card{position:relative;display:grid;gap:4px;padding:14px 16px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-width:0}
-.card .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted)}
+.card .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
 .card .hd b{color:var(--text);font-size:15px}
 .card .row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .card .num{font-size:1.75rem;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
@@ -54,7 +45,6 @@ h1{margin:0;font-size:1.7rem;line-height:1.4}
 .dif.up{color:var(--ok)}
 .dif.down{color:var(--down)}
 .dif.flat{color:var(--muted)}
-.dif small{font-weight:400;color:var(--muted);margin-left:4px}
 .chart{position:relative;margin-top:4px;touch-action:pan-y}
 .chart svg{display:block;width:100%;height:130px;overflow:visible}
 .chart .grid-l{stroke:var(--line);stroke-width:1}
@@ -67,11 +57,6 @@ h1{margin:0;font-size:1.7rem;line-height:1.4}
 .tip b{font-variant-numeric:tabular-nums}
 .tip span{color:var(--muted);margin-left:6px}
 .empty{color:var(--muted);font-size:14px;margin:8px 0}
-details{font-size:13px;color:var(--muted)}
-details summary{cursor:pointer;width:max-content}
-details table{border-collapse:collapse;margin:4px 0 2px;font-variant-numeric:tabular-nums}
-details td{padding:1px 14px 1px 0}
-.stale{font-size:12px;color:var(--muted)}
 .crumb{font-size:14px;margin:0 0 4px}
 .btn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid transparent;background:color-mix(in srgb,var(--link) 80%,#222);color:var(--on);text-decoration:none;font:700 15px var(--f)}
 .gate{display:grid;gap:14px;max-width:440px;padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
@@ -80,7 +65,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 :root{--down:#B0503F}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--down:#D98370}}
 :root[data-theme="dark"]{--down:#D98370}
-@media (max-width:560px){h1{font-size:1.35rem}.total .num{font-size:1.8rem}}
+@media (max-width:560px){h1{font-size:1.35rem}}
 </style>
 </head>
 <body>
@@ -94,7 +79,6 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   <div class="top"><h1>フォロワー</h1>
     <div class="range" role="group" aria-label="期間" id="range"><button type="button" data-d="30" aria-pressed="true">1か月</button><button type="button" data-d="90" aria-pressed="false">3か月</button><button type="button" data-d="0" aria-pressed="false">全期間</button></div>
   </div>
-  <p class="lead">チャンネルごとのフォロワー数と推移。増減は期間のはじめと最後に数えた日の差。</p>
   <div id="gate" class="gate"><p>確認しています…</p></div>
   <div id="body" hidden>
   <p class="note" id="note" hidden></p>
@@ -157,39 +141,35 @@ function chartSVG(pts, base, from, end, label) {
 
 function render() {
   const { rows, chans, end, latest } = data;
-  let total = 0, html = '', sum = '';
+  let html = '';
   chans.forEach((c) => {
-    let cards = '', ptotal = 0;
+    let cards = '';
     SNS.forEach(([pf, pname]) => {
       const all = series(rows, c.id, pf);
       if (!all.length) return;
-      const cur = all.at(-1); ptotal += cur.v;
+      const cur = all.at(-1);
       const { pts, base, from } = windowOf(all, end);
       let dif = '';
       if (pts.length > 1 && base) {
         const d = cur.v - base.v, pc = base.v ? d / base.v * 100 : 0;
         const cls = d > 0 ? 'up' : d < 0 ? 'down' : 'flat', mark = d > 0 ? '▲' : d < 0 ? '▼' : '±';
-        dif = `<span class="dif ${cls}">${mark} ${d > 0 ? '+' : ''}${fmt(d)}（${d > 0 ? '+' : ''}${pc.toFixed(1)}%）<small>${md(base.t)}から</small></span>`;
+        dif = `<span class="dif ${cls}">${mark} ${d > 0 ? '+' : ''}${fmt(d)}（${d > 0 ? '+' : ''}${pc.toFixed(1)}%）</span>`;
       }
-      const stale = Math.round((end - cur.t) / DAY);
       cards += `<div class="card" style="--c:${esc(c.color || '#888')};--cc:color-mix(in srgb,var(--c) 65%,var(--mix))">
-        <div class="hd"><b>${pname}</b><span>${md(cur.t)} に数えた${stale > 7 ? ` <span class="stale">（${stale}日前）</span>` : ''}</span></div>
+        <div class="hd"><b>${pname}</b><span title="最後に数えた日">${md(cur.t)}</span></div>
         <div class="row"><span class="num">${fmt(cur.v)}</span>${dif}</div>
         <div class="chart" data-k="${esc(c.id + '|' + pf)}">${chartSVG(pts, base, from, end, c.name + ' ' + pname + ' のフォロワー推移')}<div class="tip" hidden></div></div>
-        <details><summary>数字で見る</summary><table>${pts.slice().reverse().map((p) => `<tr><td>${esc(p.d)}</td><td>${fmt(p.v)}</td></tr>`).join('')}</table></details>
       </div>`;
     });
     if (!cards) return;
-    total += ptotal;
-    sum += `<li><a href="#p-${esc(c.id)}" style="--c:${esc(c.color || '#888')}">${esc(c.name)} <span>${fmt(ptotal)}</span></a></li>`;
-    html += `<section class="proj" id="p-${esc(c.id)}" style="--c:${esc(c.color || '#888')}"><h2>${esc(c.name)}<small>合計 ${fmt(ptotal)}</small></h2><div class="grid">${cards}</div></section>`;
+    html += `<section class="proj" id="p-${esc(c.id)}" style="--c:${esc(c.color || '#888')}"><h2>${esc(c.name)}</h2><div class="grid">${cards}</div></section>`;
   });
   $('out').innerHTML = html
-    ? `<div class="total"><span class="lbl">全チャンネルの合計</span><span class="num">${fmt(total)}</span></div><ul class="projsum">${sum}</ul>${html}`
+    ? html
     : '<p class="empty">まだ記録がありません。</p>';
   const ago = Math.round((day(new Date().toISOString().slice(0, 10)) - latest) / DAY);
   $('note').hidden = ago <= 3;
-  $('note').innerHTML = `最後に数えたのは <b>${md(latest)}</b>（${ago}日前）です。チャートはその日までの推移です。数えなおすときは <a href="/remitech/old/#tab=kpi">旧バージョンの KPI</a> の更新ボタンで（PC で動きます）。X と Facebook は手入力です。`;
+  $('note').innerHTML = `${md(latest)} までの記録（${ago}日前）・<a href="/remitech/old/#tab=kpi">数えなおす</a>`;
   document.querySelectorAll('#range button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.d === range)));
 }
 
