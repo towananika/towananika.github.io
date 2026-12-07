@@ -27,6 +27,7 @@ const REF = {
 };
 const STATUS = { plan: '企画中', ready: '準備OK', booked: '予約済み', done: '投稿済' };
 
+let gallery = false;
 let weeks = [], visuals = {}, cores = {}, sns = 'X', plan = {}, sel = '', peek = '';  // peek: 予約済みの日を一時的に開いたとき  // sel: カレンダーで選んだ日（その1日だけ表示する）
 try { plan = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch { plan = {}; }
 // ハブの予約（共有・公開の /book。本文なし）。IG フィードと X はここに記録し、予約ボードで他のメンバーも見られる（2026-12-01 remitech）
@@ -65,6 +66,60 @@ async function syncHub() {
   savePlan(); render();
   for (const [date, pf] of push) if (await hubBook(date, pf, true)) { plan[pf + '|' + date].hub = true; savePlan(); }
 }
+// 予約した画像（ハブの /reel-img。メンバーだけ読める。公開リポジトリには置かない）2026-12-07
+const IMG = API.replace(/\/editor$/, '/reel-img');
+let imgs = {}, imgOK = false; const imgURL = {};
+const ik = (pf, date) => pf + '|' + date;
+async function loadImgs() {
+  const a = hubToken(); if (!a) return;
+  try { const r = await fetch(IMG, { cache: 'no-store', headers: { Authorization: 'Bearer ' + a.token } }); if (!r.ok) return; imgs = (await r.json()).items || {}; imgOK = true; render(); } catch {}
+}
+// 画像は認証つきで読むので、blob にして <img> に入れる
+async function showImg(el) {
+  const k = el.dataset.img, it = imgs[k]; if (!it) return;
+  const c = imgURL[k]; if (c && c.at === it.at) { el.src = c.url; return; }
+  const a = hubToken(); if (!a) return;
+  const [pf, date] = k.split('|');
+  try {
+    const r = await fetch(`${IMG}?pf=${pf}&date=${date}`, { headers: { Authorization: 'Bearer ' + a.token } }); if (!r.ok) return;
+    const url = URL.createObjectURL(await r.blob()); if (c) URL.revokeObjectURL(c.url);
+    imgURL[k] = { at: it.at, url }; document.querySelectorAll(`img[data-img="${k}"]`).forEach((x) => { x.src = url; });
+  } catch {}
+}
+const fillImgs = () => document.querySelectorAll('img[data-img]').forEach(showImg);
+// 縮めて JPEG にしてから送る（長い辺 1600px）
+async function shrink(file) {
+  const bmp = await createImageBitmap(file), s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * s); cv.height = Math.round(bmp.height * s);
+  cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+  for (const q of [0.88, 0.8, 0.7, 0.6]) { const b = await new Promise((ok) => cv.toBlob(ok, 'image/jpeg', q)); if (b.size < 1_400_000) return b; }
+  throw new Error('大きすぎます');
+}
+async function putImg(pf, date, file) {
+  const a = hubToken(); if (!a) { toast('ハブにログインしてください'); return; }
+  toast('画像を入れています…');
+  try {
+    const b = await shrink(file), buf = new Uint8Array(await b.arrayBuffer());
+    let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    const r = await fetch(IMG, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.token }, body: JSON.stringify({ pf, date, type: 'image/jpeg', data: btoa(bin) }) });
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json(); imgs[ik(pf, date)] = { at: j.item.at, size: j.item.size, type: 'image/jpeg' };
+    toast('画像を入れました'); render();
+  } catch (e) { toast('画像を入れられませんでした（' + (e.message || 'エラー') + '）'); }
+}
+async function delImg(pf, date) {
+  const a = hubToken(); if (!a) return;
+  try { const r = await fetch(IMG, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.token }, body: JSON.stringify({ op: 'delete', pf, date }) }); if (!r.ok) throw 0; delete imgs[ik(pf, date)]; toast('画像を外しました'); render(); }
+  catch { toast('画像を外せませんでした'); }
+}
+// SNS での見え方（本文のスレッド＋画像＋コメント）
+function preview(d, parts) {
+  const pf = src(sns), k = ik(pf, d.date), has = !!imgs[k];
+  const isC = (p) => /comment/i.test(p.label), feeds = parts.filter((p) => !isC(p)), cmts = parts.filter(isC);
+  const img = has ? `<img class="pv-img" data-img="${k}" alt="${d.date} の画像">` : `<p class="pv-noimg">${imgOK ? '画像はまだ入っていません' : '画像の置き場に接続できません'}</p>`;
+  const one = (p, i, c) => `<div class="pv-post${c ? ' pv-c' : ''}"><span class="pv-av" aria-hidden="true"><svg><use href="#mark"/></svg></span><div><b class="pv-name">REEL <small>${esc(REF[pf]?.handle || '')}${c ? ' ・ コメント' : feeds.length > 1 ? ` ・ ${i + 1}/${feeds.length}` : ''}</small></b><p class="text">${esc(p.en)}</p>${!c && i === 0 ? img : ''}</div></div>`;
+  return `<div class="pv">${feeds.map((p, i) => one(p, i)).join('')}${cmts.map((p) => one(p, 0, true)).join('')}</div>`;
+}
 const savePlan = () => { try { localStorage.setItem(STORE, JSON.stringify(plan)); } catch {} };
 
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1600); }
@@ -95,7 +150,7 @@ async function load() {
     visuals = v || {}; cores = c || {};
   } catch (e) { gate('<p>読みこめませんでした（' + esc(e.message || 'エラー') + '）。少し待ってから開きなおしてください。</p>'); return; }
   $('gate').hidden = true; $('body').hidden = false;
-  fillMonths(); render(); syncHub();
+  fillMonths(); render(); syncHub(); loadImgs();
 }
 
 function days() {
@@ -156,6 +211,11 @@ function render() {
   const todo = nextTodo(visible, today);
   if (!visible.includes(sel)) sel = todo || (visible.includes(today) ? today : visible[0] || '');
   const open = wide() ? ' open' : '';
+  // その日に予約した画像（ハブに入れたもの）と、入れる・入れかえるボタン
+  const imgBox = (date) => { const pf = src(sns), k = ik(pf, date), has = !!imgs[k];
+    return `<div class="img-saved">${has ? `<img class="pv-img" data-img="${k}" alt="${date} の予約画像">` : ''}
+      <div class="img-row"><label class="cp up">${has ? '画像を入れかえる' : '予約した画像を入れる'}<input type="file" accept="image/*" data-up="${k}" hidden></label>${has ? `<button type="button" class="cp" data-act="imgdel" data-date="${date}">外す</button>` : ''}</div>
+      <p class="hint">${imgOK ? 'ここに入れた画像は、ログインしたメンバーだけが見られます。' : '画像の置き場（ハブ）に接続できません。'}</p></div>`; };
   for (const d of list) {
     const post = d.posts?.[src(sns)];
     const st = statusOf(d, post);
@@ -192,6 +252,7 @@ function render() {
           : `<button class="cp" data-act="img" data-date="${d.date}">画像（16:9）のプロンプトをコピー</button>`}
         </div>
         <p class="hint">ロゴ画像を添付して生成すると、ロゴがそのまま入ります。</p>
+        ${imgBox(d.date)}
       </section>` : '';
     // SNS側で投稿予約を済ませたら押す、記録だけのチェック（ここから予約・投稿はしない）。この端末に保存
     const book = parts.length && sns !== 'IG' && st === 'done' ? `<span class="booked-mark">✓ 投稿済み</span>` : '';
@@ -199,12 +260,15 @@ function render() {
       <div class="day-h"><time datetime="${d.date}">${+d.date.slice(5, 7)}/${+d.date.slice(8)}（${WD[dt.getUTCDay()]}）</time><span class="focus">${esc(d.focus || '')}</span>
         <select class="st" data-date="${d.date}" aria-label="状態">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === st ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
       ${(st === 'booked' || st === 'done') && peek !== key(d.date)
-        ? `<div class="hidden-post"><p>${st === 'done' ? '✓ 投稿済み' : '✓ 予約済み'}。内容はたたんでいます（カレンダーでこの日を押すと見られます）。</p><div class="acts">${st === 'booked' ? `<button type="button" data-act="unbook" data-date="${d.date}">予約済みを取り消す</button>` : ''}${visible[i + 1] ? `<button type="button" class="cp" data-day="${visible[i + 1]}">次の日へ ›</button>` : ''}</div></div>`
+        ? `<div class="hidden-post"><p>${st === 'done' ? '✓ 投稿済み' : '✓ 予約済み'}。予約した内容です（カレンダーでこの日を押すと、コピーなどの操作も出ます）。</p>${parts.length ? preview(d, parts) : ''}<div class="acts">${st === 'booked' ? `<button type="button" data-act="unbook" data-date="${d.date}">予約済みを取り消す</button>` : ''}${visible[i + 1] ? `<button type="button" class="cp" data-day="${visible[i + 1]}">次の日へ ›</button>` : ''}</div></div>`
         : `<div class="col-text">${body}</div>
       <div class="col-side">${image}${book ? `<div class="acts">${book}</div>` : ''}</div>`}
     </article>`;
   }
+  if (gallery) html = `<div class="gal-h"><b>${esc(month.replace('-', '年'))}月の${esc(REF[src(sns)].name)}画像</b><button type="button" class="cp" data-gal="0">一覧を閉じる</button></div><div class="gal">${list.filter((d) => imgs[ik(src(sns), d.date)]).map((d) => { const dt = new Date(d.date + 'T00:00:00Z'); return `<a href="#d-${d.date}" data-day="${d.date}" class="gal-i"><img data-img="${ik(src(sns), d.date)}" alt="${d.date}"><span>${+d.date.slice(5, 7)}/${+d.date.slice(8)}（${WD[dt.getUTCDay()]}）${['booked', 'done'].includes(statusOf(d, d.posts?.[src(sns)])) ? ' ✓' : ''}</span></a>`; }).join('') || '<p class="empty">この月の画像はまだ入っていません。</p>'}</div>`;
   $('list').innerHTML = html || '<p class="empty">この月の投稿はまだありません。</p>';
+  fillImgs();
+  $('galbtn').hidden = sns === 'TG'; $('galbtn').textContent = gallery ? '一覧を閉じる' : 'この月の画像を一覧で見る';
   $('jump').innerHTML = jump;
   if (sns === 'IG' && list.length) {  // IG はフィードとストーリーの予約の進み具合を別々に
     const n = list.length, f = list.filter((d) => partDone(d.date, 'feed')).length, st = list.filter((d) => partDone(d.date, 'story')).length;
@@ -263,11 +327,14 @@ $('list').addEventListener('click', (e) => {
     if (pf && part === 'feed') hubBook(date, pf, on).then((ok) => { if (ok) { plan[k].hub = on; savePlan(); } else toast('ハブへの記録ができませんでした。この端末には残っています'); });
     return;
   }
+  if (b.dataset.act === 'imgdel') { if (confirm('この日の画像を外しますか？')) delImg(src(sns), date); return; }
   if (b.dataset.act === 'story') copy(storyPrompt(feedText(post, date), visuals[date + '|IG'] || '', cores[date]), 'ストーリーズの画像プロンプトをコピーしました');
   if (b.dataset.act === 'img') copy(promptFor(post, date), '画像プロンプトをコピーしました');
 });
 $('list').addEventListener('change', (e) => {
-  const t = e.target; if (!t.dataset.date) return;
+  const t = e.target;
+  if (t.dataset.up) { const f = t.files?.[0]; const [pf, date] = t.dataset.up.split('|'); if (f) putImg(pf, date, f); return; }
+  if (!t.dataset.date) return;
   const k = key(t.dataset.date); plan[k] = plan[k] || {};
   if (t.matches('select')) { plan[k].st = t.value; savePlan(); render(); }
 });
@@ -278,10 +345,11 @@ document.querySelector('.tabs').addEventListener('click', (e) => {
   sel = ''; peek = ''; history.replaceState(null, '', location.pathname + location.search); render();
 });
 $('month').addEventListener('change', render);
+document.addEventListener('click', (e) => { const g = e.target.closest('[data-gal]'); if (!g) return; gallery = g.dataset.gal === 'toggle' ? !gallery : false; render(); });
 // カレンダー・前後の日：選んだ1日だけ描きなおす
 document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-day]'); if (!a || !a.dataset.day) return;
-  e.preventDefault(); sel = a.dataset.day; peek = key(sel); history.replaceState(null, '', '#d-' + sel); render();
+  e.preventDefault(); gallery = false; sel = a.dataset.day; peek = key(sel); history.replaceState(null, '', '#d-' + sel); render();
   if (!wide()) $('list').scrollIntoView({ block: 'start', behavior: 'smooth' });
 });
 if (/^#d-\d{4}-\d{2}-\d{2}$/.test(location.hash)) sel = location.hash.slice(3);
