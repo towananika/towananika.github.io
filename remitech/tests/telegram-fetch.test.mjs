@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-const s=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const s=readFileSync(new URL('../old/index.html',import.meta.url),'utf8');
 const L=k=>({kind:k});
 const CH=[{id:'hiyoko',telegramAt:{time:'17:00'},links:[L('X'),L('Instagram'),L('YouTube')]},{id:'nacha',telegramAt:{time:'09:00'},shareDayOffset:-1,links:[L('X'),L('TikTok')]},{id:'ret',links:[L('X')]}];
 const post=(url,at,extra={})=>({posts:[{url,at,...extra}]});

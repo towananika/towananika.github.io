@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
-const source=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const source=readFileSync(new URL('../old/index.html',import.meta.url),'utf8');
 const helpers=source.slice(source.indexOf('  var reelReplyRevision ='),source.indexOf('  function isReelPage()'));
 const lists=JSON.parse(readFileSync(new URL('../chores.json',import.meta.url))).lists;
 function setup(reason){

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>投稿づくり · Towananika</title>
+<title>投稿づくり · REMITECH</title>
 <meta name="keywords" content="投稿づくり,投稿管理（旧名）,プロジェクト別の投稿,文と予定">
 <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
@@ -67,12 +67,12 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 </head>
 <body>
 <header><div class="wrap">
-  <a class="logo" href="/remitech/owner/">TOWANANIKA OWNER</a>
+  <a class="logo" href="/remitech/">REMITECH</a>
   <div class="who" id="who"></div>
 </div></header>
 
 <main class="wrap">
-  <p class="crumb"><a href="/remitech/owner/">オーナーページ</a> ›</p>
+  <p class="crumb"><a href="/remitech/">REMITECH</a> ›</p>
   <h1>投稿づくり</h1>
   <p class="lead">プロジェクトを選んで、ここで投稿（文と予定）を管理します。予約の印は<a href="/remitech/owner/board/">予約管理</a>で。</p>
 
@@ -86,8 +86,8 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
     <h2>ほかのページ</h2>
     <div class="links">
       <a class="btn" href="/remitech/owner/board/">予約管理</a>
-      <a class="btn" href="/remitech/#tab=owner">リミテクハブのオーナー管理</a>
-      <a class="btn" href="/remitech/">リミテクハブ</a>
+      <a class="btn" href="/remitech/owner/followers/">フォロワーボード</a>
+      <a class="btn" href="/remitech/old/">旧バージョン（リミテクハブ）</a>
     </div>
   </div>
 </main>
@@ -132,7 +132,7 @@ function choose(id) {
   $('cur').innerHTML = `<h3>${esc(c.name)}<span class="badge${page ? ' on' : ''}">${page ? '投稿管理あり' : '準備中'}</span></h3>
     <ul class="sns">${sns}</ul>
     <div class="stat" id="stat-${esc(id)}"></div>
-    <div class="acts">${page ? `<a class="btn" href="${page}" target="_blank" rel="noopener">別のタブで開く</a>` : '<span class="btn" aria-disabled="true">投稿管理はまだありません</span>'}<a class="btn" href="/remitech/#/prep/${esc(id)}">ハブで見る</a></div>`;
+    <div class="acts">${page ? `<a class="btn" href="${page}" target="_blank" rel="noopener">別のタブで開く</a>` : '<span class="btn" aria-disabled="true">投稿管理はまだありません</span>'}<a class="btn" href="/remitech/old/#/prep/${esc(id)}">ハブで見る</a></div>`;
   const f = $('pane');
   if (page) { if (f.dataset.src !== page) { f.dataset.src = page; f.src = page; } f.hidden = false; } else { f.hidden = true; f.removeAttribute('src'); f.dataset.src = ''; }
   if (id === 'reel') reelStat(); if (id === 'yuyu') yuyuStat();

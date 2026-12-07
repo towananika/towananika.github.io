@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>予約管理 · Towananika</title>
+<title>予約管理 · REMITECH</title>
 <!-- 名前は「予約管理」（2026-12-04 remitech指定で「投稿管理」から戻した）。旧名「投稿予約ボード」「投稿管理」は検索用の別名として残す -->
 <meta name="description" content="予約管理（旧：投稿予約ボード・投稿管理）：全プロジェクトの投稿予約の印・投稿しない理由・仮チェックの確定">
 <meta name="keywords" content="予約管理,投稿予約ボード,投稿管理,予約ボード,投稿ボード,予約完了,仮チェック,投稿しない,예약 관리,게시 관리,게시 예약 보드">
@@ -226,7 +226,7 @@ a.jump{text-decoration:none;display:inline-block}
 </head>
 <body>
 <header><div class="wrap">
-  <a class="logo" href="/remitech/owner/">TOWANANIKA OWNER</a>
+  <a class="logo" href="/remitech/">REMITECH</a>
   <div class="who" id="who"></div>
 </div></header>
 
@@ -295,7 +295,7 @@ const I18N = {
     skipHead: (d, l) => `${d} ${l}：投稿しない理由`, skipBack: 'まだに戻す（投稿する）', skipEtcAsk: '投稿しない理由を書いてください', skipMsg: (d, l, r) => `${d} ${l}：投稿しない（${r}）`,
     reasons: { plan: '企画として投稿しない', img: 'Slackにイメージがない', dup: 'ほかの投稿と重なるので見送り', etc: 'その他' }, rmark: { plan: '休', img: '画', dup: '見', etc: '他' },
     tip: {},
-    opsT: 'SNS 運用方針（関係者のみ）', opsHint: '運用方針は関係者だけが見られます。<a href="/remitech/">リミテクハブ</a>に関係者でログインすると、ここに出ます。', opsUpd: '更新',
+    opsT: 'SNS 運用方針（関係者のみ）', opsHint: '運用方針は関係者だけが見られます。<a href="/remitech/old/">リミテクハブ（旧バージョン）</a>に関係者でログインすると、ここに出ます。', opsUpd: '更新',
     words: [], owners: {} },
   ko: { title: '예약 관리', proj: '프로젝트', month: '월', all: '전체', help: '📖 설명서', hint: '동그라미 누르기＝예약 완료 ・ 더블클릭／길게 누르기＝게시 안 함(이유 선택)', save: '저장', ch: 'SNS・시간', today: '오늘', late: '예약되지 않았습니다(지난 날)', jump: '오늘로', lgLate: '지났는데 예약 없음', skipMark: '휴',
     g1: '<b>세로</b>는 프로젝트와 SNS, <b>가로</b>는 날짜입니다. 파란 열이 오늘입니다. 주황색 동그라미는 지났는데 아직 예약 표시가 없는 날입니다.',
@@ -321,7 +321,7 @@ const I18N = {
     // 行の名前（book_rows.json は日本語）を韓国語に置きかえる
     words: [['IG ストーリー', 'IG 스토리'], ['ストーリー', '스토리'], ['フィード', '피드'], ['動画', '동영상'], ['スレッド', '스레드'], ['投稿予約', '게시 예약'], ['投稿', '게시'], ['午前', '오전'], ['午後', '오후'], ['長文', '장문'], ['ことば', '한마디'], ['返信', '답글']],
     owners: { 'ウニョン': '은영', 'ソヒョン': '서현', 'スハ': '수하', 'ヘジョン': '혜정' },
-    opsT: 'SNS 운영 방침(관계자 전용)', opsHint: '운영 방침은 관계자만 볼 수 있습니다. <a href="/remitech/">리미테크 허브</a>에 관계자로 로그인하면 여기에 나옵니다.', opsUpd: '업데이트' },
+    opsT: 'SNS 운영 방침(관계자 전용)', opsHint: '운영 방침은 관계자만 볼 수 있습니다. <a href="/remitech/old/">리미테크 허브(구버전)</a>에 관계자로 로그인하면 여기에 나옵니다.', opsUpd: '업데이트' },
 };
 let lang = (() => { try { const v = localStorage.getItem('board-lang'); if (v === 'ja' || v === 'ko') return v; } catch {} return /^ko/i.test(navigator.language || '') ? 'ko' : 'ja'; })();
 const T = () => I18N[lang];
@@ -435,12 +435,13 @@ const reasonText = (rs) => rs.id === 'etc' && rs.text ? rs.text : T().reasons[rs
 // 古い順に並べる。NACHA の IG 動画（リール）は 12/6 から 21:00 → 12:00（2026-12-05 remitech指定）
 const OLD_TIME = { 'nacha|IG 動画': [{ before: '2026-12-01', time: '20:10' }, { before: '2026-12-06', time: '21:00' }], 'reel|IG ストーリー': [{ before: '2026-12-01', time: '17:00' }] };
 const timeOn = (ch, r, date) => { const o = (OLD_TIME[ch + '|' + r.label] || []).find((x) => date < x.before); return o ? o.time : r.time; };
-// 行は時刻の順、同じ時刻は SNS の順（2026-12-05 remitech指定）。丸の data-row はこの順の番号
+// 行は SNS の順（X→IG→FB…。2026-12-07 remitech指定。前は時刻の順）。丸の data-row はこの順の番号（記録は枠の鍵なので順を変えても影響なし）
 const PF_ORDER = ['X', 'IG', 'IGS', 'FB', 'TT', 'YT', 'TG'];
-const pfRank = (r) => PF_ORDER.indexOf((r.platforms || ['X'])[0]) + 1 || 99;
+const pfRank = (r) => { const pf = (r.platforms || ['X'])[0]; return PF_ORDER.indexOf(pf === 'IGS' ? 'IG' : pf) + 1 || 99; };  // IG ストーリーは IG の中に入れる
+const kindRank = (r) => (/フィード/.test(r.label || '') ? 0 : (r.platforms || [])[0] === 'IGS' || /ストーリー/.test(r.label || '') ? 1 : 2);
 function rowsOf(ch) {
   return (groups.find((g) => g.channel === ch)?.rows || []).filter((r) => !r.reply && !r.check && !(HIDE[ch] || []).some((h) => h === r.label || h === r.label + ' ' + r.time))
-    .slice().sort((a, b) => (a.time || '').localeCompare(b.time || '') || pfRank(a) - pfRank(b));
+    .slice().sort((a, b) => pfRank(a) - pfRank(b) || kindRank(a) - kindRank(b) || (a.time || '').localeCompare(b.time || ''));  // SNS順（X→IG→FB…）、IG はフィード→ストーリー→ほか、あとは時刻順（2026-12-07 remitech指定）
 }
 // 行の名前をそろえる（2026-12-05 remitech指定）：SNS名（太字）＋種類（細字）。種類は 投稿・スレッド・フィード・ストーリー・動画 など。ハブのデータ（label）は変えず、表示だけ
 const PF_NAME = { X: 'X', IG: 'IG', IGS: 'IG', FB: 'FB', TT: 'TikTok', YT: 'YouTube', TG: 'Telegram' };

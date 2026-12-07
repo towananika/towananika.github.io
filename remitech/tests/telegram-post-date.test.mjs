@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-const source=await readFile(new URL('../index.html',import.meta.url),'utf8');
+const source=await readFile(new URL('../old/index.html',import.meta.url),'utf8');
 const start=source.indexOf('  function tgPostDay('),end=source.indexOf('  function tgShareText(',start);
 const scope=vm.createContext({URL});vm.runInContext(source.slice(start,end),scope);
 test('Telegram dates use Korea time across UTC midnight, independent of browser timezone',()=>{
