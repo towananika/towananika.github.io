@@ -11,6 +11,7 @@
   直し方（AI・人どちらも）：中身はぜんぶ下の <script> の B だけ。HTML・CSS は直さなくていい。
   ・上のボード（今）… B.now を上書きする（値段・指数・分け買い・見立て・ルール・次に見る日）
       分け買いは plan の done（true=購入済み、false=注文中）。金額・数量は書かない（予算の％だけ）
+      decide は「急落のときに決めること」：[問い, 答え, 補足]。答えが変わった時だけ直す
   ・下の記録 … B.log の「先頭」に1件足す（新しいものが上。新しい B.open 日分だけ開き、ほかはたたむ）
       k：種類（ニュースの確かめ／見立ての変化／分け買い／市場記録／予想帳）
       facts：[種類, 文, 補足]。種類 "y"=事実 / "m"=まだ分からない / "n"=確かめられない
@@ -71,6 +72,8 @@
   .note { color:var(--muted); font-size:13px; margin:10px 0 0; }
   .rel { display:grid; gap:6px; } .rel a { text-decoration:none; color:var(--text); background:var(--bg); border-radius:10px; padding:8px 10px; }
   .rel b { display:block; font-size:14px; } .rel small { font-size:13px; color:var(--muted); }
+  .dc { display:grid; gap:10px; font-size:14px; } .dc div { border-left:3px solid var(--wood); padding-left:10px; }
+  .dc small { display:block; font-size:13px; color:var(--muted); } .dc b { color:var(--wood); }
   .src { font-size:12px; color:var(--muted); } .src a { color:var(--muted); }
 </style>
 </head>
@@ -84,6 +87,7 @@
     <div class="card wide hero"><b id="hb"></b><p id="hp"></p></div>
     <div class="card"><h2>いま安い？</h2><div class="big" id="dn"></div><div class="meter"><b id="dm"></b></div><p class="sub" id="dp"></p></div>
     <div class="card"><h2>こわさ</h2><div class="big" id="fg"></div><p class="sub" id="fgs"></p></div>
+    <div class="card wide" id="decide"><h2>急落のときに決めること</h2><div class="dc" id="dc"></div></div>
     <div class="card wide" id="plan"><h2>わたしの分け買い</h2><div class="mini" id="steps"></div><p class="sub" id="pn"></p></div>
     <div class="card wide" id="odds"><h2>これからの見立て</h2><div id="oddbox"></div></div>
     <div class="card wide" id="rules"><h2>わたしのルール</h2><div class="mini" id="rl"></div></div>
@@ -111,17 +115,24 @@ var B = {
 
   // 上のボード（今）
   now: {
-    date: "2026-12-05",
-    price: 44600,            // ドル（Coinbase）
-    upbit: "約6,160万ウォン",
+    date: "2026-12-07",
+    price: 46600,            // ドル（Coinbase）
+    upbit: "約6,330万ウォン",
     high: 126210, highWhen: "2025-10-06",
     realized: 52900,         // みんなの平均買い値（実現価格、Glassnode）
-    fng: 9,                  // 恐怖と強欲の指数（0〜100）
-    verdict: "極度の恐怖。長い目では少し有利。でも量子の心配で、上下はとても大きい。",
+    fng: 8,                  // 恐怖と強欲の指数（0〜100）
+    verdict: "極度の恐怖。土曜に約4.1万ドルまで下げ、月曜に少し戻した。長い目では少し有利。でも上下はとても大きい。",
+    decide: [
+      ["持っている分を売る？", "売らない", "10年で買った値段より上 65%。売るのは「ビットコインの署名が本当に破られたと公式に確かめられた」か「3年以内に使うお金になった」時だけ。値段では売らない"],
+      ["③ 5,400万ウォンの注文は？", "そのまま置く", "2027-02-04 までに届く 約40%。届かなければ期日に成行で買う。値段を上げて追いかけない"],
+      ["5%の枠を上げて買い足す？", "上げない", "もう枠いっぱい。足すと「大きく下」20% の道で失う量も増える。変えるなら落ち着いた日に、理由を書いてから"],
+      ["ニュース・SNSは？", "元の発表だけで決める", "強い言葉ほど「この人は何を得る？」（再生数・講座・自分の売り買い）。こわい見出しから24時間は売り買いしない"],
+      ["いつ見直す？", "決めた日だけ", "12/9 米国の金利、2027-01末 量子の対策案、2027-02-04 ③の期日。そのほかの日は値段を見なくていい"]
+    ],
     plan: [
       { t: "① いま 予算の35%", s: "成行", done: true },
       { t: "② 6,100万ウォン 予算の32.5%", s: "12/4 の急落で約定", done: true },
-      { t: "③ 5,400万ウォン 予算の32.5%", s: "あと約 −12%。届かなければ 2027-02-04 に成行", done: false }
+      { t: "③ 5,400万ウォン 予算の32.5%", s: "あと約 −15%（12/6 の安値でも届かず）。届かなければ 2027-02-04 に成行", done: false }
     ],
     planNote: "2026-12-04 に決めた。10年持つ。",
     odds: [
@@ -135,6 +146,11 @@ var B = {
 
   // 下の記録（新しいものを上に足す）
   log: [
+    { d: "2026-12-07", k: "見立ての変化", t: "急落のときに決めること5つ（見立ての％は変えない）",
+      p: ["土曜（12/6）に約4.1万ドルまで下げ、月曜（12/7）は約4.66万ドル・Upbit 約6,330万ウォンに戻した（1日 +6〜8%）。共同声明は「NIST の量子に強い暗号には当たらない・いますぐ危険ではない」で、ビットコインの署名（楕円曲線）の名前は出ていない。下げのきっかけは本物だが、値下がりの大きさは恐怖と、借金で買っていた人の強制売り（約45億ドル）でふくらんだ。",
+          "個人が決めることは5つだけ：①持っている分は売らない ②③はそのまま ③5%枠は上げない ④元の発表だけで決め、こわい見出しから24時間は動かない ⑤見直すのは決めた日だけ。「恐怖に買う」はルールの中では③で済んでいる。",
+          "Upbit はキムチプレミアムで海外より約4%高い。"],
+      a: [["共同声明（Bitcoin Magazine）", "https://bitcoinmagazine.com/news/anthropic-openai-encryption-no-threat"], ["戻り（CoinDesk 12/5）", "https://www.coindesk.com/markets/2026/12/05/bitcoin-rebounds-to-usd44-600-as-openai-anthropic-downplay-encryption-threat"], ["12/7 Upbit（IT타임스）", "https://www.ittimes.com/news/articleView.html?idxno=88360"]] },
     { d: "2026-12-07", k: "ニュースの確かめ", t: "OpenAI と Anthropic の共同声明は本物。でも暗号はまだ破られていない",
       p: ["12/6 のYouTubeライブ（フグストーリー）の暗号資産の話を確かめた。話の筋は「いまの暗号に弱点が見つかったらしい → ビットコインは仕組みを変えないといけない → 間に合うか・古いコインをどうするかが不安で売られている」。",
           "市場が疑う3つ：①会社がないので急いで変えられるか ②持ち主がいない・動かないコイン（サトシの分 約5%など）を新しい形に移せないとき、どう扱うか ③AIが進むたびにまた変える必要が出るのでは。配信者のすすめは「買うなら現物だけ、レバレッジはだめ」で、わたしのルールと同じ。見立て（％）は変えない（12/5 に入れた量子の心配と同じ材料のため）。"],
@@ -202,6 +218,10 @@ var B = {
   $("dp").textContent = "最高値 " + usd(N.high) + "（" + N.highWhen.slice(0, 7) + "）から。みんなの平均買い値より " + (vsReal > 0 ? "+" : "") + vsReal + "%";
   $("fg").innerHTML = N.fng + " <small>/ 100</small>";
   $("fgs").textContent = "恐怖と強欲の指数。" + (N.fng < 25 ? "極度の恐怖" : N.fng < 45 ? "恐怖" : N.fng < 55 ? "ふつう" : "強欲") + "。安いことと、上がることは別";
+
+  $("dc").innerHTML = (N.decide || []).map(function (d) {
+    return "<div>" + esc(d[0]) + " → <b>" + esc(d[1]) + "</b><small>" + esc(d[2]) + "</small></div>";
+  }).join("");
 
   $("steps").innerHTML = N.plan.map(function (p) {
     return '<div><span class="' + (p.done ? "ok" : "wait") + '">' + (p.done ? "✓" : "…") + "</span><span><b>" + esc(p.t) + "</b> " +
