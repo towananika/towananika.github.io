@@ -2411,6 +2411,7 @@
       <section class="play reading">
         ${whereBar(null, R.unit)}
         <div class="bar"><button class="quit" id="quit">✕ <span class="ql">${t('やめる')}</span></button><b class="rt">${esc(jaU(u.id) ? u.title : nm(u))}</b>${canSpeakNow() && !jaU(u.id) ? `<button class="say" id="sayAll" aria-label="${t('読み上げ')}">🔊</button>` : '<span></span>'}</div>
+        ${goalTag(R.unit)}
         <p class="qlabel">${u.noGloss ? t('まず読む。') : t('まず読む。線のある語をタップすると英語の説明が出ます')}</p>
         <article class="psg-text">${passageHtml(u, true)}</article>
         <p class="gloss" id="gloss" hidden></p>
@@ -2922,7 +2923,7 @@
           ${skillTable(skills)}
           <p class="can">${xfer.ok ? t('次は3年の科目選択です。') : t('弱い分野の語を {0} 語、復習に入れました（補強）。{1} からまた受けられます。', xfer.bridge, shiftDay(today(), XFER_WAIT))}</p>` : ''}
         ${mode === 'test' ? `<p class="pass ${star >= 2 ? 'ok' : ''}">${star >= 2 ? t('合格！ この段階の単位をすべて認定') : t('80% で合格。もう一回！')}</p>` : ''}
-        ${mode === 'unit' ? `<p class="pass big ${star >= 2 ? 'ok' : ''}">${star >= 2 ? '✓ ' + t('合格') : t('あと少し')} · ${Math.round(R.ok / Math.max(1, R.qs.length) * 100)}%${star >= 2 ? '' : ` <small>${t('合格は 80%')}</small>`}</p>${star >= 2 && leftNew(p0.id, R.unit) && !lean ? `<p class="small">${t('この授業の新しい語があと {0} つ。次の授業で紹介します。', leftNew(p0.id, R.unit))}</p>` : ''}` : ''}
+        ${mode === 'unit' ? `<p class="pass big ${star >= 2 ? 'ok' : ''}">${star >= 2 ? '✓ ' + t('合格') : R.ok / Math.max(1, R.qs.length) >= 0.5 ? t('あと少し') : t('まだ')} · ${Math.round(R.ok / Math.max(1, R.qs.length) * 100)}%${star >= 2 ? '' : ` <small>${t('合格は 80%')}</small>`}</p>${star >= 2 && leftNew(p0.id, R.unit) && !lean ? `<p class="small">${t('この授業の新しい語があと {0} つ。次の授業で紹介します。', leftNew(p0.id, R.unit))}</p>` : ''}` : ''}
         ${mode === 'unit' && unitPts(unit).length ? `<section class="sumbox rpts"><h3>${t('この講のポイント')}</h3><ul>${unitPts(unit).map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
         ${mode === 'unit' ? '' : mode === 'place' ? '' : `<div class="lamps big">${R.marks.map((m, i) => `<span class="lamp ${m}">${lampMark(m, i)}</span>`).join('')}</div>`}
         <dl class="nums">
@@ -2934,7 +2935,7 @@
         ${uiLang() === 'ja' && !lean && mode !== 'unit' ? tipHtml() : ''}
         ${R.miss.length && !lean && mode !== 'unit' ? (mode === 'unit' ? `<details class="missd"><summary>${t('復習に入れたもの')} · ${R.miss.length}</summary><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul></details>` : `<h3>${t('復習に入れたもの')}</h3><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul>`) : ''}
         ${brkHtml}
-        ${mode === 'unit' ? `<div class="row one"><button class="go big" id="again">${star >= 2 ? (nextU ? '▶ ' + nextLbl(nextU) : t('マイ学習へ')) : t('もう一回')}</button></div>
+        ${mode === 'unit' ? `<div class="row one"><button class="go big" id="again">${star >= 2 ? (nextU ? '▶ ' + nextLbl(nextU) : t('マイ学習へ')) : R.passage ? t('もう一度読む') : t('もう一回')}</button></div>
         ${star >= 2 && !nextU ? '' : `<p class="hlink"><button class="link" id="home">${t('マイ学習へ')}</button></p>`}` : `
         <div class="row">
           <button class="go ghost" id="home">${t('ホームへ')}</button>
@@ -3064,6 +3065,9 @@
   }
   /* ミニテストの結果で、学んだことをもう一度（2026-12-06 ひびき「シンプルでありながら、勉強した内容をまた見せることはどうだろう」→「そうしよ」）：
      この講のポイント（LA_FMT のまとめ、3行まで）・問題ごとの ✓✗（押すと 正解 と 本文のその文）・次の講の番号と名前・ミスがあれば「復習に入れました」1行 */
+  /* 講の目標（2026-12-07 学習体験の改善）：この講がどの学習目標のためのものか。授業の最初に1行で見せる（目標が先に分かると、読むときに何をつかめばいいかが分かる） */
+  const unitGoal = u => { const [sj] = unitSj(u); if (!sj || !sj.goals) return null; const gi = sj.goals.findIndex(([, us]) => us.includes(u.id)); return gi < 0 ? null : { gi, g: sj.goals[gi][0] }; };
+  const goalTag = u => { const x = u && unitGoal(u); return x ? `<p class="ugoal"><span aria-hidden="true">🎯</span> <b>${t('目標{0}', x.gi + 1)}</b> ${esc(gTxt(x.g))}</p>` : ''; };
   const unitSj = u => { for (const l of (pack().levels || [])) for (const sj of l.subjects) { const i = (sj.units || []).indexOf(u); if (i >= 0) return [sj, i + 1]; } return [null, 0]; };
   const unitPts = u => { const F = (window.LA_FMT || {})[u.id] || {}, sm = (jaU(u.id) ? F.sj : F.s) || []; const rk = u.kit || (u.rule && !Array.isArray(u.rule) && u.rule.ex ? u.rule : null); return sm.length ? sm.slice(0, 3) : rk ? [ruleN(rk)].concat(rk.ex.slice(0, 2).map(([a, b]) => a + ' → ' + b)) : []; };
   function unitEvid(it, q, a) {   // 本文の中で、問いと答えにいちばん近い1文
@@ -3761,7 +3765,7 @@
     return `<button class="mode testb final ${ok ? 'done' : ''}" data-final="${esc(sj.id)}" ${open && left && !ok ? '' : 'disabled'}><b>${ok ? '✓ ' : '📝 '}${t('期末試験')}${f && f.best != null ? ` · ${f.best}` : ''}${pct != null && f && f.best != null ? ` · ${t('成績 {0}', pct)}` : ''}</b>
       <span>${ok ? t('合格') : !open ? t('講をすべて合格すると受けられます') : left === FIN_TRIES ? (gradingOf(sj).quiz ? t('この科目で学んだことから出題。小テスト {0}% ＋ 期末 {1}% で 80 なら単位', gradingOf(sj).quiz, gradingOf(sj).final) : t('この科目で学んだことから出題。80 以上で単位')) : left ? t('再試験はあと1回（最高 B-）') : t('今学期の期末は終わり。後の学期に取り直せます')}</span>
       ${!ok && open && !inc && left < FIN_TRIES ? `<span class="incl" data-inc="${esc(sj.id)}">${t('特別な事情がある時は「I（未完了）」に')}</span>` : inc ? `<span class="incl">I · ${t('次の学期の終わりまでに')}</span>` : ''}
-      <span class="goalsl">${sj.goals.map(([g]) => '• ' + esc(gTxt(g))).join('<br>')}</span></button>${!ok && !open && pracOpen(p, sj) ? `<button class="cbeb" data-prep="${esc(sj.id)}">📝 ${t('練習テストと準備チェック（成績に入らない）')}</button>` : ''}${!open ? cbeBtn(p, sj) : ''}`;
+</button>${!ok && !open && pracOpen(p, sj) ? `<button class="cbeb" data-prep="${esc(sj.id)}">📝 ${t('練習テストと準備チェック（成績に入らない）')}</button>` : ''}${!open ? cbeBtn(p, sj) : ''}`;
   }
   const cbeBtn = (p, sj) => canCbe(p, sj) ? `<button class="cbeb" data-cbe="${esc(sj.id)}">${t('もう知っている？ 試験で単位をとる（1回だけ）')}</button>` : '';
   /* 科目は1行にたたみ、押すと科目のページへ（2026-12-05 ひびき「科目は閉めて、クリックしたらページ移動にして」） */
@@ -3773,6 +3777,18 @@
       <span class="cmain"><span class="ctop"><span class="code">${esc(x.code)}</span>${tag ? `<span class="tag">${esc(tag)}</span>` : ''}${here ? `<span class="tag now">${t('いまの科目')}</span>` : ''}</span>
         <b>${esc(nm(x.sj))}</b>${small ? '' : `<span class="cbar"><i style="width:${us.length ? Math.round(got / us.length * 100) : 0}%"></i></span>`}</span>
       <span class="cnum">${right}</span><span class="gr" aria-hidden="true">›</span></button>`;
+  }
+  /* 科目のページの学習目標（2026-12-07 学習体験の改善。名門大学のオンライン講座のように、目標ごとのランプをいつも見せる）：
+     目標ごとに ランプ（○まだ・✗復習しよう・△もう少し・✓できている）・目標の文・その目標の講の番号・準備度（goalReady と同じ数え方。80 が目安） */
+  function cGoals(p, sj) {
+    if (!sj.goals || !sj.goals.length) return '';
+    const us = sj.units || [], rd = goalReady(p, sj), ST = { ok: ['✓', t('できている')], mid: ['△', t('もう少し')], low: ['✗', t('復習しよう')], new: ['○', t('まだ学んでいない')] };
+    // 目標の講がまだ途中なら「学習中 n/m」だけ（点は出さない。まだ学んでいない講で低く見えて、できていないように見えるため）。目標の講をすべて合格したら、準備度の点とランプ
+    return `<h2 class="group">${t('学習目標')}</h2>
+      <ol class="cgoals">${rd.map(r => { const gu = us.filter(u => sj.goals[r.gi][1].includes(u.id)), nos = gu.map(u => us.indexOf(u) + 1), got = gu.filter(u => passed(p.id, u)).length;
+        const st = r.st !== 'new' && got < gu.length ? 'mid0' : r.st, lb = st === 'mid0' ? ['◐', t('学習中')] : ST[st];
+        return `<li class="st-${st}"><span class="gl" role="img" aria-label="${esc(lb[1])}">${lb[0]}</span><span class="gt">${esc(gTxt(r.g))}${nos.length ? `<small>${t('第{0}講', nos.join('・'))}${st === 'mid0' ? ' · ' + t('学習中 {0}/{1}', got, gu.length) : ''}</small>` : ''}</span>${st === 'new' || st === 'mid0' ? '' : `<b>${r.v}</b>`}</li>`; }).join('')}</ol>
+      <p class="small cgnote">${t('目標の講をすべて合格すると点が出ます（小テストと練習テストから。80 が目安）。')}</p>`;
   }
   function courseScreen(id) {
     const p = pack(), x = p && isUni(p) && infoOf(p, id); if (!x) return home();
@@ -3787,6 +3803,7 @@
       ${canAu ? `<div class="crtg" role="group" aria-label="${esc(t('単位'))}"><button class="${aud ? '' : 'on'}" data-crm="cr">${t('単位')}</button><button class="${aud ? 'on' : ''}" data-crm="au">${t('単位外')}</button></div><p class="small crmsg" id="crMsg" hidden></p>` : ''}
       <div class="cprog2"><span class="cbar"><i style="width:${us.length ? Math.round(got / us.length * 100) : 0}%"></i></span><span class="small">${t('合格した講 {0} / {1}', got, us.length)}</span></div>
       ${nx ? `<button class="go big" id="cNext">▶ ${t('次の講：{0}', esc(nm(nx)))}</button>` : ''}
+      ${cGoals(p, sj)}
       <h2 class="group">${t('講')}</h2>
       <ul class="units">${us.map((u, i) => { const open = unitOpen(u), g = S.units[S.lang + '|' + u.id] || 0;
         return `<li><button class="unit ${g ? 'done' : ''} ${u === nx ? 'next' : ''}" data-u="${u.id}" ${open ? '' : 'disabled'}>

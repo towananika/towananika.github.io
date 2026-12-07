@@ -2601,3 +2601,19 @@ body.uweb .uwnum + .uwsec.alt { padding-top: 64px; }
 .fee .feet td:first-child, .fee .feet th:first-child { white-space: normal; }
 .fee .feet .fdesc { display: block; }
 .usign { text-align: right; margin-top: 24px; font-weight: 600; }   /* 創立者のことば（2026-12-07） */
+
+/* 科目のページの学習目標・授業の目標（2026-12-07） */
+.cgoals { list-style: none; padding: 0; margin: 6px 0 4px; display: grid; gap: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; }
+.cgoals li { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; }
+.cgoals li + li { border-top: 1px solid var(--line); }
+.cgoals .gl { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--fill); color: var(--muted); }
+.cgoals .st-ok .gl { background: var(--ok); color: var(--card); }
+.cgoals .st-mid .gl { background: var(--glow); color: #3a2c00; }
+.cgoals .st-low .gl { background: var(--ng); color: var(--card); }
+.cgoals .gt { line-height: 1.5; font-size: 15px; }
+.cgoals .gt small { display: block; font-size: 12px; color: var(--muted); }
+.cgoals li > b { font-size: 16px; color: var(--sea); min-width: 2ch; text-align: right; }
+.cgnote { margin: 0 0 14px; }
+.ugoal { margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.ugoal b { color: var(--ink, inherit); font-weight: 700; margin-right: 4px; }
+.cgoals .st-mid0 .gl { background: var(--lamp-soft, var(--fill)); color: var(--lamp, var(--muted)); }
