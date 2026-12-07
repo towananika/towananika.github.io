@@ -66,6 +66,27 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--down:#D98370}}
 :root[data-theme="dark"]{--down:#D98370}
 @media (max-width:560px){h1{font-size:1.35rem}}
+.spark{display:none}
+/* スマホ：1行1チャンネルの細い行にして、全部を一目で（2026-12-07 remitech指定）。行を押すと大きいチャートを開く */
+@media (max-width:719px){
+  main{padding-block:14px 40px}
+  .proj{margin:12px 0 0}
+  .proj h2{font-size:14px;margin:0 0 4px;padding-left:8px;border-left-width:4px}
+  .grid{gap:4px}
+  .card{grid-template-columns:5.2em 1fr 80px;align-items:center;gap:0 8px;padding:3px 10px;border-radius:8px;cursor:pointer}
+  .card .hd{grid-column:1;grid-row:1}
+  .card .hd span{display:none}
+  .card .hd b{font-size:13px}
+  .card .row{grid-column:2;grid-row:1;gap:6px;flex-wrap:nowrap;min-width:0}
+  .card .num{font-size:1.1rem}
+  .dif{font-size:12px}
+  .spark{display:block;grid-column:3;grid-row:1;width:80px;height:26px}
+  .spark polyline{fill:none;stroke:var(--cc);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+  .spark circle{fill:var(--cc)}
+  .card .chart{display:none;grid-column:1/-1}
+  .card.open .chart{display:block}
+}
+@media (max-width:380px){.dif .pc{display:none}}
 </style>
 </head>
 <body>
@@ -139,6 +160,15 @@ function chartSVG(pts, base, from, end, label) {
   </svg>`;
 }
 
+// スマホ用の小さな線（一目で見る用）
+function sparkSVG(pts) {
+  if (pts.length < 2) return '<svg class="spark" viewBox="0 0 80 26" aria-hidden="true"></svg>';
+  const x0 = pts[0].t, x1 = pts.at(-1).t || x0 + 1, vs = pts.map((p) => p.v), lo = Math.min(...vs), hi = Math.max(...vs) || 1;
+  const X = (t) => 2 + (t - x0) / Math.max(1, x1 - x0) * 72, Y = (v) => hi === lo ? 13 : 22 - (v - lo) / (hi - lo) * 18;
+  const last = pts.at(-1);
+  return `<svg class="spark" viewBox="0 0 80 26" aria-hidden="true"><polyline points="${pts.map((p) => X(p.t).toFixed(1) + ',' + Y(p.v).toFixed(1)).join(' ')}"/><circle cx="${X(last.t).toFixed(1)}" cy="${Y(last.v).toFixed(1)}" r="2.5"/></svg>`;
+}
+
 function render() {
   const { rows, chans, end, latest } = data;
   let html = '';
@@ -148,17 +178,18 @@ function render() {
       const all = series(rows, c.id, pf);
       if (!all.length) return;
       const cur = all.at(-1);
-      const { pts, base, from } = windowOf(all, end);
+      const { pts, base, from } = windowOf(all, cur.t);
       let dif = '';
       if (pts.length > 1 && base) {
         const d = cur.v - base.v, pc = base.v ? d / base.v * 100 : 0;
         const cls = d > 0 ? 'up' : d < 0 ? 'down' : 'flat', mark = d > 0 ? '▲' : d < 0 ? '▼' : '±';
-        dif = `<span class="dif ${cls}">${mark} ${d > 0 ? '+' : ''}${fmt(d)}（${d > 0 ? '+' : ''}${pc.toFixed(1)}%）</span>`;
+        dif = `<span class="dif ${cls}">${mark} ${d > 0 ? '+' : ''}${fmt(d)}<span class="pc">（${d > 0 ? '+' : ''}${pc.toFixed(1)}%）</span></span>`;
       }
-      cards += `<div class="card" style="--c:${esc(c.color || '#888')};--cc:color-mix(in srgb,var(--c) 65%,var(--mix))">
+      cards += `<div class="card" data-pf="${pf}" style="--c:${esc(c.color || '#888')};--cc:color-mix(in srgb,var(--c) 65%,var(--mix))">
         <div class="hd"><b>${pname}</b><span title="最後に数えた日">${md(cur.t)}</span></div>
         <div class="row"><span class="num">${fmt(cur.v)}</span>${dif}</div>
-        <div class="chart" data-k="${esc(c.id + '|' + pf)}">${chartSVG(pts, base, from, end, c.name + ' ' + pname + ' のフォロワー推移')}<div class="tip" hidden></div></div>
+        ${sparkSVG(pts)}
+        <div class="chart" data-k="${esc(c.id + '|' + pf)}">${chartSVG(pts, base, from, cur.t, c.name + ' ' + pname + ' のフォロワー推移')}<div class="tip" hidden></div></div>
       </div>`;
     });
     if (!cards) return;
@@ -177,7 +208,7 @@ function render() {
 function hover(e) {
   const box = e.target.closest('.chart'); if (!box || !data) return;
   const [ch, pf] = box.dataset.k.split('|');
-  const { pts } = windowOf(series(data.rows, ch, pf), data.end);
+  const all = series(data.rows, ch, pf); const { pts } = windowOf(all, all.at(-1).t);
   const svg = box.querySelector('svg'); if (!svg || !pts.length) return;
   const r = svg.getBoundingClientRect(), vx = (e.clientX - r.left) / r.width * 320;
   const ln = svg.querySelector('.ln'), xs = ln.getAttribute('d').match(/[ML][\d.]+ [\d.]+/g).map((s) => s.slice(1).split(' ').map(Number));
@@ -193,6 +224,10 @@ function unhover(e) {
   const box = e.target.closest('.chart'); if (!box) return;
   box.querySelectorAll('.xh,.hv').forEach((el) => { el.hidden = true; }); const tip = box.querySelector('.tip'); if (tip) tip.hidden = true;
 }
+$('out').addEventListener('click', (e) => {
+  if (!matchMedia('(max-width:719px)').matches || e.target.closest('.chart')) return;
+  const card = e.target.closest('.card'); if (card) card.classList.toggle('open');
+});
 $('out').addEventListener('pointermove', hover);
 $('out').addEventListener('pointerdown', hover);
 $('out').addEventListener('pointerout', (e) => { if (!e.relatedTarget || !e.target.closest('.chart')?.contains(e.relatedTarget)) unhover(e); });
