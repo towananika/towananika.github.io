@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="/remitech/owner/owner.css?v=2">
+<link rel="stylesheet" href="/remitech/owner/owner.css?v=3">
 <script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* フォロワー（旧名：フォロワーボード）：株価アプリのウォッチリストのように、チャンネル（プロジェクト × SNS）ごとに
@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:var(--panel)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 .logo{font-weight:700;font-size:14px;letter-spacing:.1em;text-decoration:none;color:var(--text)}
 .who{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:10px;min-width:0}
-main{flex:1;padding-block:8px 24px}
+main,main.wrap{flex:1;padding-block:8px 24px}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;padding-block:12px}
 
 /* 見出し */
@@ -92,7 +92,7 @@ h1{margin:0;font-size:18px;line-height:1.4;font-weight:700;letter-spacing:.04em}
 
 /* PC：パネルを2列に（高さをそろえて詰める） */
 @media (min-width:760px){
-  main{padding-block:20px 32px}
+  main,main.wrap{padding-block:20px 32px}
   .top{margin-bottom:14px}
   h1{font-size:22px}
   .asof{font-size:13px}
@@ -128,10 +128,10 @@ h1{margin:0;font-size:18px;line-height:1.4;font-weight:700;letter-spacing:.04em}
   </div>
 </main>
 
-<footer><div class="wrap">© 2026 REMITECH</div></footer>
+<footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/">旧バージョン（リミテクハブ）</a></div></footer>
 
 <script type="module">
-import { renderWho } from '/remitech/owner/owner-nav.js?v=5';
+import { renderWho, loginHref } from '/remitech/owner/owner-nav.js?v=6';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SNS = [['X', 'X'], ['IG', 'Instagram'], ['FB', 'Facebook'], ['TT', 'TikTok'], ['YT', 'YouTube']];  // 並びは X→IG→FB→TikTok→YouTube（予約管理と同じ）
@@ -283,7 +283,7 @@ Promise.all([
 function gate(html) { $('gate').innerHTML = html; $('gate').hidden = false; $('body').hidden = true; }
 function onUser(u) {
   renderWho(u);
-  if (!u) { gate('<p>このページはオーナー用です。ログインしてください。</p><a class="btn" href="/reel/login/">ログインする</a>'); return; }
+  if (!u) { gate('<p>このページはオーナー用です。ログインしてください。</p><a class="btn" href="' + loginHref() + '">ログインする</a>'); return; }
   $('gate').hidden = true; $('body').hidden = false;
 }
 document.addEventListener('tri-user', (e) => onUser(e.detail));
