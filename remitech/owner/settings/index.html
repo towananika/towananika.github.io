@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
-<link rel="stylesheet" href="/remitech/owner/owner.css?v=2">
+<link rel="stylesheet" href="/remitech/owner/owner.css?v=3">
 <script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 
@@ -58,7 +58,6 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* 設定ページ */
-.crumb{font-size:14px;margin:0 0 4px}
 .set{display:grid;gap:16px;max-width:560px}
 .card{padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);display:grid;gap:10px}
 .card h2{margin:0;font-size:15px;letter-spacing:.04em;color:var(--text)}
@@ -78,7 +77,6 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
 </div></header>
 
 <main class="wrap">
-  <p class="crumb"><a href="/remitech/">REMITECH</a> ›</p>
   <h1>設定</h1>
   <p class="lead">アカウントと表示の設定です。</p>
 
@@ -92,7 +90,7 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
     </section>
     <section class="card">
       <h2>画面の明るさ</h2>
-      <p>オーナーページ・予約管理・投稿づくり・設定に効きます。この端末に保存します。</p>
+      <p>REMITECH のすべてのページに効きます。この端末に保存します。</p>
       <div class="seg" role="radiogroup" aria-label="画面の明るさ">
         <label><input type="radio" name="theme" value="">端末に合わせる</label>
         <label><input type="radio" name="theme" value="light">ライト</label>
@@ -102,10 +100,10 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
   </div>
 </main>
 
-<footer><div class="wrap">© 2026 Towananika</div></footer>
+<footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/">旧バージョン（リミテクハブ）</a></div></footer>
 
 <script type="module">
-import { renderWho } from '/remitech/owner/owner-nav.js?v=5';
+import { renderWho, loginHref } from '/remitech/owner/owner-nav.js?v=6';
 const $ = (id) => document.getElementById(id);
 function gate(html) { $('gate').innerHTML = html; $('gate').hidden = false; $('body').hidden = true; }
 let cur = ''; try { cur = localStorage.getItem('owner-theme') || ''; } catch {}
@@ -118,7 +116,7 @@ for (const r of document.querySelectorAll('input[name="theme"]')) {
 }
 function onUser(u) {
   renderWho(u);
-  if (!u) { gate('<p>このページはオーナー用です。ログインしてください。</p><a class="btn main" href="/reel/login/">ログインする</a>'); return; }
+  if (!u) { gate('<p>このページはオーナー用です。ログインしてください。</p><a class="btn main" href="' + loginHref() + '">ログインする</a>'); return; }
   $('nm').textContent = u.name || '—'; $('em').textContent = u.email || '—';
   $('gate').hidden = true; $('body').hidden = false;
 }
