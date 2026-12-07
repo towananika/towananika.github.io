@@ -132,11 +132,17 @@
   </div>
 
   <div class="card">
+    <h2>だれの話を信じる？（研究）</h2>
+    <p class="note" style="margin:0 0 6px">人や機関の話は、<b>①行動を見る ②当たりは7割とくらべる ③回数を見る ④話して得する人は割り引く ⑤1人でなく平均</b>。押すと、研究の中身と、このページでの使い方。</p>
+    <div class="sig" id="trust"></div>
+  </div>
+
+  <div class="card">
     <h2>だれが、どっち向き？</h2>
     <div class="stack" id="stack"></div>
     <p class="note" style="margin:0 0 6px">人数でなく、右の<b>重み</b>（10点満点）で割った。名前を押すと、その人の過去の記録。</p>
     <div class="rows" id="rows"></div>
-    <details class="why"><summary>重みのつけ方</summary><p>10点満点（0.0〜10.0、小数第1位まで）で、3つの平均。<b>有名かどうか・お金持ちかどうかは入れない</b>。向き（攻め・守り）は重みとは別に持つので、マイナスは使わない。</p><p>①<b>確かめられる</b>：公式の届け出 10／本人の発言・公表 5／見立てだけ 0。②<b>当たった記録</b>：過去の予想・大きな売買の当たり率と、ファンドの長い成績（指数に勝ったか）の平均。③<b>お金をかけている</b>：実際に買い・売りしている 10／発言だけ 5／なし 0。</p><p><b>自分で値を動かせる問題</b>：お金が多い人は、自分で買って値を上げたり、発言でまねする人を呼んだりできる。だから③は「本気かどうか」だけで、当たりの証拠にはしない。自分の持ち株を自分で宣伝した予想は、当たっても半分（例：ウッドのテスラ）。届け出の後の値上がりは、まねした人の力のことも多い。アップルのような大きな会社は、1つのファンドでは動かしにくい。</p><p>本人が選んだ「当たった話」だけのときは、外れが抜けているかもしれないので半分まで（例：マークス）。AIは記録がまだないので 0.0。</p></details>
+    <details class="why"><summary>重みのつけ方</summary><p>10点満点（0.0〜10.0、小数第1位まで）で、<b>4つの平均</b>（12/7 から。根拠は上の「だれの話を信じる？」）。<b>有名かどうか・お金持ちかどうかは入れない</b>。向き（攻め・守り）は重みとは別に持つので、マイナスは使わない。</p><p>①<b>確かめられる</b>：公式の届け出 10／本人の発言・公表 5／見立てだけ 0。②<b>当たった記録</b>：過去の予想・大きな売買の当たり率と、ファンドの長い成績（指数に勝ったか）の平均。当たり率は「当たり＋1」÷「件数＋2」で、<b>記録が少ないと5に寄せる</b>（運の当たりを大きく見ない）。③<b>お金をかけている</b>：実際に買い・売りしている 10／発言だけ 5／なし 0。④<b>話して得をしない</b>：売る物がない 10／宣伝・評判になる 5／その話で商品・手数料・購読・自分の会社がもうかる 0。</p><p><b>当たっても半分に数えるもの</b>：自分の持ち株を自分で宣伝した予想（例：ウッドのテスラ。お金と発言で自分でも値を動かせる）。何年もほぼ同じ向きしか言わない人（例：グランサム・ウッド。止まった時計も1日2回合う）。本人が選んだ「当たった話」だけのときは、当たり率は半分まで（例：マークス）。AIは記録がまだないので②は 0.0。</p></details>
   </div>
 
   <div class="card">
@@ -152,7 +158,7 @@
       <div><i>2</i><span><b>大きく下がったら買う</b><small>最高値から −20・−30・−40% で <a href="./#dip" style="color:inherit">下落買い</a></small></span></div>
       <div><i>3</i><span><b>1社に寄りすぎない</b><small>1社が株の2割をこえたら、新しいお金は他へ</small></span></div>
     </div>
-    <details class="why"><summary>根拠</summary><p>①【重み 8.0：届け出のしくみ】向きが割れ、届け出は約45日おくれ（9月末の中身が11月中旬に出る）で、ショートは届け出に出ないので、真似しても同じ結果にならない。②【重み 8.0：市場の記録】11月は S&amp;P500 −3.1%・IT株 −9.7%（<a href="https://www.foxbusiness.com/markets/stocks-11-30-2026">Fox Business</a>）で、ルールの −20% には遠い。③【重み 5.0】AI3つとも「AI・半導体への集中をへらす」（AIは重み 0.0）。ファンドマネジャー調査（11月）でも、いちばん混んでいる取引は「半導体の買い」（<a href="https://en.paperjam.lu/article/investors-cool-on-ai-but-keep-an-overall-faith-in-equities">Paperjam</a>）。</p></details>
+    <details class="why"><summary>根拠</summary><p>①【重み 8.0：届け出のしくみ】向きが割れ、届け出は約45日おくれ（9月末の中身が11月中旬に出る）で、ショートは届け出に出ないので、真似しても同じ結果にならない。②【重み 8.0：市場の記録】11月は S&amp;P500 −3.1%・IT株 −9.7%（<a href="https://www.foxbusiness.com/markets/stocks-11-30-2026">Fox Business</a>）で、ルールの −20% には遠い。③【重み 5.0】AI3つとも「AI・半導体への集中をへらす」（AIは重み 1.3）。ファンドマネジャー調査（11月）でも、いちばん混んでいる取引は「半導体の買い」（<a href="https://en.paperjam.lu/article/investors-cool-on-ai-but-keep-an-overall-faith-in-equities">Paperjam</a>）。</p></details>
   </div>
 
   <p class="src">数字は2026年12月4日に調べたもの。投資の助言の資格は持っていない（自分用のまとめ）。</p>
@@ -189,6 +195,10 @@
       '<p>根拠：' + q.src.map(function (x) { return '<a href="' + x[1] + '">' + x[0] + '</a>'; }).join('・') + '</p></div></details>';
   });
   document.getElementById("sig").innerHTML = sh;
+  document.getElementById("trust").innerHTML = TRUST_STUDIES.map(function (q) {
+    return '<details><summary><span class="tag mid">' + q.tag + '</span><b>' + q.title + '</b><small>' + q.one + '</small><em class="w">' + q.stat + '</em></summary><div class="body">' +
+      '<p>' + q.body + '</p><p><b>このページでは</b> ' + q.use + '</p><p>根拠：' + q.src.map(function (x) { return '<a href="' + x[1] + '">' + x[0] + '</a>'; }).join('・') + '</p></div></details>';
+  }).join('');
   var ms = "";
   ["fear", "mid", "calm"].forEach(function (k) {
     var pc = Math.round(mt[k] / mall * 100); if (pc) ms += '<i style="width:' + pc + '%;background:' + MOOD[k][2] + '">' + MOOD[k][1] + (pc < 15 ? '' : ' ' + pc + '%') + '</i>';
