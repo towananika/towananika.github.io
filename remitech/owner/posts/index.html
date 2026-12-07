@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
-<link rel="stylesheet" href="/remitech/owner/owner.css?v=2">
+<link rel="stylesheet" href="/remitech/owner/owner.css?v=3">
 <script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* 投稿管理：プロジェクトごとの投稿管理の入口。予約管理（投稿予約ボード）とは別ページ（2026-12-04 remitech指定で分けた）。リミテクハブとも別。
@@ -30,7 +30,6 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 main{flex:1;padding-block:28px 56px}
 h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .lead{margin:0 0 24px;color:var(--muted);font-size:15px}
-.crumb{font-size:14px;margin:0 0 4px}
 /* プロジェクトを選ぶと、そのプロジェクトの投稿管理をこのページの中に出す（2026-12-04 remitech指定：各ページへ行かずにここで管理） */
 .pick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .pick button{--cc:color-mix(in srgb,var(--c) 65%,var(--mix));font:700 15px var(--f);color:var(--text);background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--cc);border-radius:9px;padding:8px 16px;cursor:pointer}
@@ -72,7 +71,6 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 </div></header>
 
 <main class="wrap">
-  <p class="crumb"><a href="/remitech/">REMITECH</a> ›</p>
   <h1>投稿づくり</h1>
   <p class="lead">プロジェクトを選んで、ここで投稿（文と予定）を管理します。予約の印は<a href="/remitech/owner/board/">予約管理</a>で。</p>
 
@@ -82,20 +80,13 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
     <nav class="pick" id="pick" role="tablist" aria-label="プロジェクト"></nav>
     <section class="proj" id="cur"></section>
     <iframe class="pane" id="pane" title="投稿管理" hidden></iframe>
-
-    <h2>ほかのページ</h2>
-    <div class="links">
-      <a class="btn" href="/remitech/owner/board/">予約管理</a>
-      <a class="btn" href="/remitech/owner/followers/">フォロワー</a>
-      <a class="btn" href="/remitech/old/">旧バージョン（リミテクハブ）</a>
-    </div>
   </div>
 </main>
 
-<footer><div class="wrap">© 2026 Towananika</div></footer>
+<footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/">旧バージョン（リミテクハブ）</a></div></footer>
 
 <script type="module">
-import { renderWho } from '/remitech/owner/owner-nav.js?v=5';
+import { renderWho, loginHref } from '/remitech/owner/owner-nav.js?v=6';
 import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
 // プロジェクトとSNSは、リミテクハブの posts.json（公開）から読む。
 // 投稿管理ページがあるプロジェクトは POSTS に足していく（REEL・YUYU）。
@@ -182,7 +173,7 @@ let started = false;
 function onUser(u) {
   if (!u) {
     started = false; renderWho(null);
-    gate('<p>このページはオーナー用です。ログインしてください。</p><a class="btn main" href="/reel/login/">ログインする</a>');
+    gate('<p>このページはオーナー用です。ログインしてください。</p><a class="btn main" href="' + loginHref() + '">ログインする</a>');
     return;
   }
   renderWho(u);

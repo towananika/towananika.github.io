@@ -1,21 +1,56 @@
-// オーナーページ共通の右上メニュー。名前を押すと REMITECH・予約管理・投稿づくり・フォロワー・マイページ・設定・ログアウト。
+// REMITECH 共通の上の帯（2026-12-07 「ウェブ全体を普通のウェブに」）。
+// どのページも <header><div class="wrap"><a class="logo">…</a><div class="who" id="who"></div></div></header> を置いて、これを import するだけ。
+//  - ロゴの横に メニュー（予約管理・投稿づくり・フォロワー）を出す。いまのページは太字。スマホは文字を小さくして1行のまま
+//  - 右はアカウント（名前を押すと メール・マイページ・設定・旧バージョン・ログアウト）。ログインしていなければ「ログイン」（共通ログイン /login/?next=いまのページ）
+//  - 言語は <html lang>（予約管理の 日本語／한국어 切りかえに合わせて変わる）
 // 使い方：import { renderWho } from '/remitech/owner/owner-nav.js'; ログイン状態が変わるたびに renderWho(user)
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const ITEMS = [
-  ['/remitech/', 'REMITECH'],  // 2026-12-07：オーナーページ → REMITECH のページ
-  ['/remitech/owner/board/', '予約管理'],  // 旧名：投稿予約ボード・投稿管理（2026-12-04 remitech指定で予約管理に）
-  ['/remitech/owner/posts/', '投稿づくり'],  // 旧名：投稿管理
-  ['/remitech/owner/followers/', 'フォロワー'],  // 旧名：フォロワーボード（2026-12-07 remitech指定で短く）
-  ['/reel/mypage/', 'マイページ'],
-  ['/remitech/owner/settings/', '設定'],
+const L = {
+  ja: { board: '予約管理', posts: '投稿づくり', followers: 'フォロワー', mypage: 'マイページ', settings: '設定', old: '旧バージョン（リミテクハブ）', logout: 'ログアウト', login: 'ログイン', nav: 'メニュー' },
+  ko: { board: '예약 관리', posts: '게시물 작성', followers: '팔로워', mypage: '마이페이지', settings: '설정', old: '이전 버전 (리미테크 허브)', logout: '로그아웃', login: '로그인', nav: '메뉴' },
+};
+const t = (k) => (L[document.documentElement.lang === 'ko' ? 'ko' : 'ja'])[k];
+// 上のメニュー（名前は 2026-12-04・12-07 remitech指定：予約管理・投稿づくり・フォロワー）
+const NAV = [
+  ['/remitech/owner/board/', 'board'],
+  ['/remitech/owner/posts/', 'posts'],
+  ['/remitech/owner/followers/', 'followers'],
 ];
-export function renderWho(u) {
-  const el = document.getElementById('who'); if (!el) return;
-  if (!u) { el.innerHTML = '<a href="/reel/login/">ログイン</a>'; return; }
-  const name = u.name || u.email || 'ACCOUNT', here = location.pathname;
-  el.innerHTML = `<div class="menu"><button type="button" class="menu-btn" id="menu-btn" aria-haspopup="true" aria-expanded="false"><span class="av" aria-hidden="true">${esc([...name][0].toUpperCase())}</span><span class="nm">${esc(name)}</span></button>
-    <div class="menu-list" id="menu-list" hidden>${u.email ? `<div class="mail">${esc(u.email)}</div>` : ''}${ITEMS.map(([h, t]) => `<a href="${h}"${here === h ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<hr><button type="button" data-act="logout">ログアウト</button></div></div>`;
+// アカウントのメニュー
+const MENU = [
+  ['/reel/mypage/', 'mypage'],
+  ['/remitech/owner/settings/', 'settings'],
+  ['/remitech/old/', 'old'],
+];
+export const loginHref = () => '/login/?next=' + encodeURIComponent(location.pathname + location.search);
+const here = () => location.pathname;
+
+function renderNav() {
+  const wrap = document.querySelector('header .wrap'); if (!wrap) return;
+  const logo = wrap.querySelector('.logo');
+  if (logo && !logo.querySelector('.mark')) logo.innerHTML = '<img class="mark" src="/remitech/favicon.svg" alt="" width="26" height="26"><span>REMITECH</span>';
+  let nav = wrap.querySelector('.gnav');
+  if (!nav) { nav = document.createElement('nav'); nav.className = 'gnav'; (logo ? logo.after(nav) : wrap.prepend(nav)); }
+  nav.setAttribute('aria-label', t('nav'));
+  nav.innerHTML = NAV.map(([h, k]) => `<a href="${h}"${here().startsWith(h) ? ' aria-current="page"' : ''}>${t(k)}</a>`).join('');
+  document.body.classList.add('has-gnav');
 }
+
+let last = null, known = false;
+export function renderWho(u) {
+  last = u === undefined ? null : u; known = true;
+  renderNav();
+  const el = document.getElementById('who'); if (!el) return;
+  if (!u) { el.innerHTML = `<a class="login-btn" href="${esc(loginHref())}">${t('login')}</a>`; return; }
+  const name = u.name || u.email || 'ACCOUNT';
+  el.innerHTML = `<div class="menu"><button type="button" class="menu-btn" id="menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="${esc(name)}"><span class="av" aria-hidden="true">${esc([...name][0].toUpperCase())}</span><span class="nm">${esc(name)}</span></button>
+    <div class="menu-list" id="menu-list" hidden>${u.email ? `<div class="mail">${esc(u.email)}</div>` : ''}${MENU.map(([h, k]) => `<a href="${h}"${here() === h ? ' aria-current="page"' : ''}>${t(k)}</a>`).join('')}<hr><button type="button" data-act="logout">${t('logout')}</button></div></div>`;
+}
+// import した時点でメニューを出す（ログインの確認を待たない）
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderNav); else renderNav();
+// 言語が変わったら文字だけ出しなおす
+new MutationObserver(() => (known ? renderWho(last) : renderNav())).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
 function close() { const l = document.getElementById('menu-list'), b = document.getElementById('menu-btn'); if (l && !l.hidden) { l.hidden = true; b?.setAttribute('aria-expanded', 'false'); } }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('#menu-btn');
