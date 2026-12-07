@@ -69,13 +69,12 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 @media (max-width:560px){h1{font-size:1.35rem}}
 .spark{display:none}
 /* スマホ：1行1チャンネルの細い行にして、全部を一目で（2026-12-07 remitech指定）。行を押すと大きいチャートを開く */
-@media (max-width:719px){
-  /* スマホ縦でも全チャンネルが1画面に入るように小さく（2026-12-07 remitech指定） */
+@media all{
+  /* 全チャンネルが1画面に入るように小さく、1チャンネル1行（2026-12-07 remitech指定。スマホ縦だけでなく PC も） */
   body{line-height:1.45}
   header .wrap{min-height:42px}
   .logo{font-size:14px}
   main{padding-block:6px 24px}
-  .crumb{display:none}
   .top{margin:0}
   h1{font-size:1.1rem}
   .note{font-size:11px;margin:0}
@@ -98,6 +97,21 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   .card.open{background:var(--panel)}
   .card.open .chart{display:block}
   .chart svg{height:110px}
+}
+@media (max-width:719px){.crumb{display:none}}
+/* PC：プロジェクトを横に並べて1画面に */
+@media (min-width:720px){
+  main{padding-block:14px 32px}
+  h1{font-size:1.35rem}
+  #out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 40px;align-items:start;max-width:960px}
+  .proj{margin:10px 0 0}
+  .proj h2{font-size:14px}
+  .grid{grid-template-columns:1fr}
+  .card{grid-template-columns:6.5em 1fr 110px;padding:3px 6px}
+  .card .hd b,.card .hd .sns{font-size:14px}
+  .card .num{font-size:17px}
+  .dif{font-size:12px}
+  .spark{width:110px;height:24px}
 }
 @media (max-width:380px){.dif .pc{display:none}}
 </style>
@@ -237,7 +251,7 @@ function unhover(e) {
   box.querySelectorAll('.xh,.hv').forEach((el) => { el.hidden = true; }); const tip = box.querySelector('.tip'); if (tip) tip.hidden = true;
 }
 $('out').addEventListener('click', (e) => {
-  if (!matchMedia('(max-width:719px)').matches || e.target.closest('.chart, a')) return;
+  if (e.target.closest('.chart, a')) return;
   const card = e.target.closest('.card'); if (card) card.classList.toggle('open');
 });
 $('out').addEventListener('pointermove', hover);
