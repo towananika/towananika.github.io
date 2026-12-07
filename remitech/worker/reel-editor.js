@@ -7,10 +7,24 @@ async function allWeeks(storage) {
   return [...weeks.values()].sort((a,b)=>a.start.localeCompare(b.start));
 }
 const isBooked = async (storage,date,pf) => !!(await storage.get(`bk:s:reel|${date}|${pf}|17:00`))?.scheduled;
-const postOK = (p,pf) => p && typeof p.ja === 'string' && p.ja.trim() && p.ja.length <= 6000 && typeof p.en === 'string' && p.en.trim() && p.en.length <= (p.parts?.length?6000:pf==='X'?240:pf==='IG'?500:6000) && (!p.parts || (Array.isArray(p.parts)&&p.parts.length<=5&&p.parts.every(part=>postOK({ja:part.ja,en:part.en},pf))));
+const postOK = (p,pf) => p && typeof p.ja === 'string' && p.ja.trim() && p.ja.length <= 6000 && typeof p.en === 'string' && p.en.trim() && p.en.length <= (p.parts?.length?6000:pf==='X'?240:pf==='IG'?500:6000) && (!p.parts || (Array.isArray(p.parts)&&p.parts.length>=1&&p.parts.length<=MAX_PARTS&&p.parts.every(part=>postOK({ja:part.ja,en:part.en},pf))));
+// フィードの数は決め打ちしない（投稿管理のボードで足す・消す。2026-12-07 remitech）。
+// ラベルは Feed 1, Feed 2… と順に振る。コメントは label が Comment か comment:true のもの（最後に1つまで）。
+// ラベルも印もない古い形は、数がその日の決まった枠と同じならその枠のラベルを使う
+const MAX_PARTS = 10;
+function partLabelsFor(parts,date,pf){
+  const def=R.partLabels(date,pf);let n=0;
+  const labels=parts.map((part,i)=>{
+    const c=part?.comment===true||/comment/i.test(part?.label||'')||(!part?.label&&part?.comment===undefined&&parts.length===def.length&&def[i]==='Comment');
+    return c?'Comment':'Feed '+(++n);
+  });
+  const cs=labels.filter(l=>l==='Comment').length;
+  return n<1||cs>1||(cs===1&&labels[labels.length-1]!=='Comment')?null:labels;
+}
 function prepared(p,date,pf){
-  if(!Array.isArray(p.parts)||p.parts.length!==R.partLabels(date,pf).length)return null;
-  const parts=p.parts.map((part,i)=>({label:R.partLabels(date,pf)[i],ja:typeof part.ja==='string'?part.ja.trim():'',en:typeof part.en==='string'?part.en.trim():''}));
+  if(!Array.isArray(p.parts)||p.parts.length<1||p.parts.length>MAX_PARTS)return null;
+  const labels=partLabelsFor(p.parts,date,pf);if(!labels)return null;
+  const parts=p.parts.map((part,i)=>({label:labels[i],ja:typeof part.ja==='string'?part.ja.trim():'',en:typeof part.en==='string'?part.en.trim():''}));
   const out={ja:parts.map(p=>p.ja).join('\n\n'),en:parts.map(p=>p.en).join('\n\n'),parts};
   return postOK(out,pf)?out:null;
 }
@@ -91,7 +105,7 @@ export async function editor(hub, request, origin, respond) {
   if(!R.dateOK(b.start) || R.monday(b.start)!==b.start)return send({error:'week'},400);
   try{
     if(b.op==='draft'){
-      if(!R.dateOK(b.date)||b.date>R.EDITOR_END_DATE||R.monday(b.date)!==b.start||!['X','IG'].includes(b.platform))return send({error:'draft'},400);
+      if(!R.dateOK(b.date)||b.date>R.BOARD_END_DATE||R.monday(b.date)!==b.start||!['X','IG'].includes(b.platform))return send({error:'draft'},400);
       const content=prepared(b,b.date,b.platform);if(!content)return send({error:'structure'},400);
       const result=await hub.ctx.storage.transaction(async tx=>{
         let w=await getWeek(tx,b.start);
@@ -131,6 +145,11 @@ export async function editor(hub, request, origin, respond) {
         p={ja:next.ja.trim(),en:next.en.trim()};
         if(next.parts)p.parts=next.parts;
         day.posts[b.platform]=p;
+      }else if(b.op==='delete'){
+        // 投稿管理のボードから、その日のその SNS の投稿を消す（予約済みの日は消さない）
+        if(!p)return fail('not-found',404);
+        if(await isBooked(tx,b.date,b.platform))return fail('already-booked',409);
+        delete day.posts[b.platform];
       }else if(b.op==='edit-japanese'){
         if(!p||!Number.isInteger(b.partIndex)||b.partIndex<0||b.partIndex>=(p.parts?.length||1)||typeof b.text!=='string'||!b.text.trim()||b.text.length>6000)return fail('draft');
         if(await isBooked(tx,b.date,b.platform))return fail('already-booked',409);

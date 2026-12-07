@@ -92,7 +92,7 @@ test('manual drafts add IG independently and reject overlapping week themes',asy
   body.parts=R.partLabels(body.date,'X').map((label,i)=>({label,ja:body.ja+i,en:body.en+i}));const first=await c.request(body);
   const ig=await c.request({...body,platform:'IG',revision:first.week.revision,en:'A separate IG caption.',parts:[{ja:'IG本文',en:'IG caption'},{ja:'コメント',en:'Your thought?'}]});assert.equal(ig.status,200);assert.equal(ig.week.days[0].posts.X.parts[0].en,'A discovery.0');
   const past=week('2026-10-19');past.theme=body.theme;await c.storage.put('reel:week:'+past.start,past);const clash=await c.request({...body,date:'2026-10-28',revision:0,start:'2026-10-26'});assert.equal(clash.status,409);
-  const future=await c.request({...body,start:'2026-12-28',date:'2027-01-01'});assert.equal(future.status,400);
+  const future=await c.request({...body,start:'2028-01-03',date:'2028-01-03'});assert.equal(future.status,400);
 });
 
 test('weekday/weekend structures match each channel and non-staff cannot edit',async()=>{
@@ -267,4 +267,18 @@ test('画像プロンプトは SNS ごとの比率・REELの既存スタイル�
   for(const p of [x,ig]){assert.match(p,/near-black navy/);assert.match(p,/Headline text: "Not the game\."/);assert.match(p,/subline: "The people\."/);assert.match(p,/REEL logo small in the bottom-right/);assert.match(p,/white only, no gradient/);assert.ok(!/do not draw any logo/.test(p));assert.match(p,/No people/);assert.ok(!/REVIEW|REWARD|→/.test(p));assert.match(p,/Idea behind the post: Not the game\. The people\. Something else\.$/);assert.ok(!p.includes('\n'));}
   const long=R.imagePrompt('IG',{parts:[{ja:'あ',en:'Every December, people open their year-in-review and see everything.'}],en:'x'});
   assert.match(long,/Headline text: "Every December"/);
+});
+
+test('board: any number of feeds, an optional last comment, and delete',async()=>{
+  const c=context();const base={op:'draft',start:'2027-01-04',date:'2027-01-05',platform:'X',revision:0,theme:'Board week',arc:'Flexible feeds'};
+  const feeds=n=>Array.from({length:n},(_,i)=>({ja:'本文'+i,en:'Feed text '+i}));
+  let r=await c.request({...base,parts:feeds(2)});assert.equal(r.status,200);assert.deepEqual(r.week.days[0].posts.X.parts.map(p=>p.label),['Feed 1','Feed 2']);
+  r=await c.request({...base,op:'edit',revision:r.week.revision,parts:[...feeds(6),{ja:'質問',en:'Your thought?',comment:true}]});assert.equal(r.status,200);
+  assert.deepEqual(r.week.days[0].posts.X.parts.map(p=>p.label),['Feed 1','Feed 2','Feed 3','Feed 4','Feed 5','Feed 6','Comment']);
+  assert.equal((await c.request({...base,op:'edit',revision:r.week.revision,parts:[{ja:'質問',en:'Q?',comment:true},...feeds(1)]})).status,400);
+  assert.equal((await c.request({...base,op:'edit',revision:r.week.revision,parts:feeds(11)})).status,400);
+  r=await c.request({...base,op:'delete',revision:r.week.revision});assert.equal(r.status,200);assert.equal(r.week.days[0].posts.X,undefined);
+  r=await c.request({...base,revision:r.week.revision,parts:feeds(1)});assert.equal(r.status,200);
+  await c.storage.put('bk:s:reel|2027-01-05|X|17:00',{scheduled:true});
+  assert.equal((await c.request({...base,op:'delete',revision:r.week.revision})).status,409);
 });
