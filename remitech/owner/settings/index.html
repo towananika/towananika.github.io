@@ -89,6 +89,14 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
       <div class="acts"><a class="btn" href="/reel/mypage/">マイページ</a><button class="btn" type="button" data-act="logout">ログアウト</button></div>
     </section>
     <section class="card">
+      <h2>言語 / 언어</h2>
+      <p>予約管理と説明書の言語です。この端末に保存します。<br>예약 관리와 설명서의 언어입니다. 이 기기에 저장됩니다.</p>
+      <div class="seg" role="radiogroup" aria-label="言語 / 언어">
+        <label><input type="radio" name="lang" value="ja" lang="ja">日本語</label>
+        <label><input type="radio" name="lang" value="ko" lang="ko">한국어</label>
+      </div>
+    </section>
+    <section class="card">
       <h2>画面の明るさ</h2>
       <p>REMITECH のすべてのページに効きます。この端末に保存します。</p>
       <div class="seg" role="radiogroup" aria-label="画面の明るさ">
@@ -114,9 +122,16 @@ for (const r of document.querySelectorAll('input[name="theme"]')) {
     if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme;
   });
 }
+// 言語（予約管理と説明書が読む 'board-lang'。まだ選んでいなければ端末の言語）
+let lg = ''; try { lg = localStorage.getItem('board-lang') || ''; } catch {}
+if (lg !== 'ja' && lg !== 'ko') lg = /^ko/i.test(navigator.language || '') ? 'ko' : 'ja';
+for (const r of document.querySelectorAll('input[name="lang"]')) {
+  r.checked = r.value === lg;
+  r.addEventListener('change', () => { try { localStorage.setItem('board-lang', r.value); } catch {} });
+}
 function onUser(u) {
   renderWho(u);
-  if (!u) { gate('<p>このページはオーナー用です。ログインしてください。</p><a class="btn main" href="' + loginHref() + '">ログインする</a>'); return; }
+  if (!u) { gate('<p>ログインしてください。</p><a class="btn main" href="' + loginHref() + '">ログインする</a>'); return; }
   $('nm').textContent = u.name || '—'; $('em').textContent = u.email || '—';
   $('gate').hidden = true; $('body').hidden = false;
 }

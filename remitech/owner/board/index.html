@@ -228,7 +228,7 @@ a.jump{text-decoration:none;display:inline-block}
 </div></header>
 
 <main class="wrap">
-  <div class="top"><h1><span data-t="title">予約管理</span><a class="info" href="guide/" title="説明書 / 설명서" aria-label="説明書 / 설명서">i</a><a class="info roles" id="rolesLink" href="roles/" data-tt="roles" hidden>🔑</a><span class="mode" id="viewMode" role="group" aria-label="表示 / 보기" hidden><button type="button" data-view="gen" data-t="vGen">一般</button><button type="button" data-view="adm" data-t="vAdm">管理</button></span></h1><div class="lang" role="group" aria-label="言語 / 언어"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="ko">한국어</button></div></div>
+  <div class="top"><h1><span data-t="title">予約管理</span><a class="info" href="guide/" title="説明書 / 설명서" aria-label="説明書 / 설명서">i</a><a class="info roles" id="rolesLink" href="roles/" data-tt="roles" hidden>🔑</a><span class="mode" id="viewMode" role="group" aria-label="表示 / 보기" hidden><button type="button" data-view="gen" data-t="vGen">一般</button><button type="button" data-view="adm" data-t="vAdm">管理</button></span></h1><div class="lang" id="langSw" role="group" aria-label="言語 / 언어"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="ko">한국어</button></div></div>
 
   <div id="gate" class="gate" hidden></div>
 
@@ -423,6 +423,8 @@ const realOwner = () => { try { return !!window.triUid && window.triUid() === OW
 // 「一般」にすると、オーナーでもログインしていない人と同じ画面・同じ動きになる（この端末に覚える）
 let general = (() => { try { return localStorage.getItem('board-view') === 'gen'; } catch { return false; } })();
 const isOwner = () => realOwner() && !general;
+// 管理の画面（オーナーの「管理」か、役割のある人）では言語の切りかえを出さない。言語は右上の名前 → 設定 → 言語で変える（2026-12-08 remitech指定）
+const adminView = () => isOwner() || (!general && !!(me && me.role));
 const fixed = (ch, r, date) => { const v = memos['ok|' + slotKeyOf(ch, r, date)]; return typeof v === 'string' && (v.startsWith('owner') || v.startsWith('role:')); };  // role: は green の役割が確定した印（2026-12-07）
 const reasonText = (rs) => rs.id === 'etc' && rs.text ? rs.text : T().reasons[rs.id];
 // 行の手順メモ（見出しにマウスを乗せると出る）とSNS運用方針は内部資料なので、このファイルには書かない。
@@ -517,7 +519,7 @@ function render(scroll) {
   // 担当者モードと仮チェックの凡例は管理者（オーナーでログイン）だけ（2026-12-07 remitech指定）
   if (!isOwner() && assign) { assign = false; document.body.classList.remove('assign'); $('whoSel').value = ''; $('whoWrap').classList.remove('on'); say(''); }
   $('whoWrap').hidden = !isOwner(); $('lgTmpItem').hidden = !isOwner();
-  $('viewMode').hidden = !realOwner(); $('rolesLink').hidden = !isOwner(); document.querySelectorAll('#viewMode button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === 'gen') === general)));
+  $('viewMode').hidden = !realOwner(); $('rolesLink').hidden = !isOwner(); $('langSw').hidden = adminView(); document.querySelectorAll('#viewMode button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === 'gen') === general)));
   $('fixBtn').hidden = !isOwner() || !tmpList.length || assign; $('fixBtn').textContent = T().fixAll(tmpList.length);
   if (dates.includes(today)) {  // 今日まだの枠（初めて見た人も、まず何をすればいいか分かるように）
     const left = [];
