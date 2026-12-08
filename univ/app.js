@@ -1558,6 +1558,11 @@
      FAC_REQ.gen 36（300番台以上 12）、そのうち LAS_SPREAD 3 つ以上の学部からそれぞれ LAS_FAC 6 単位以上。数えない科目：区分が教養の科目（教養に数えるので）、英語学科のことばの科目、
      ほかに届け出た専攻・副専攻の学科の科目。1つの科目は1回だけ：教養学科に数えた科目は、ほかの学科の専攻には数えない。届け出たときだけ数える */
   const LAS_SPREAD = 3, LAS_FAC = 6, NOT_DEPT = ['LA', 'GEN'];
+  /* 自由七科は教養学科の専攻必修（2026-12-08 ひびき「自由な中の科目を全部教養学科の専攻必須とする。学年は1年、2年、3年はその科目の内容によって分けていいし、別に偏ってもいい」）：
+     文法 170・論理 160・修辞 140（三科）＋ 算術 180・幾何 190・音楽 290・天文 210（四科）の7科目 21単位。教養学科を主専攻・第二専攻にした学生は全部とる。
+     学年は内容どおり今のまま：1年 S1 文法・論理、S2 修辞・算術・幾何、2年 S3 音と数・天文（中世の順：三科 → 算術 → 幾何 → 音楽 → 天文）。14講そろっていない科目は、そろうまで条件に入れない */
+  const LIB7 = ['las170', 'las160', 'las140', 'las180', 'las190', 'las290', 'las210'];
+  const lib7Of = p => LIB7.map(id => infoOf(p, id)).filter(x => x && !notReady(x.sj));
   /* 自由専攻と専攻（2026-12-06 ひびき「とわなに入学したら自由選考となる。どの科目も自由に受けられる。専攻をとるには、決まった専攻科目など卒業要件を満たすべき」）：
      入学したらだれでも自由専攻。1つの学科（科目番号の前の文字）の科目で MAJOR_CR 単位、うち 300番台以上 MAJOR_UP 単位をとると、その学科が専攻（学士の学位に書く）。
      アメリカの大学の major（30〜36単位・上級科目つき）と同じくらい。満たさなければ学士（自由専攻）。2つ満たせば2つとも（ダブルメジャー）。
@@ -1607,8 +1612,8 @@
         o.cr += c; if (n >= 300) o.up += c; if (own) o.own += c; o.fac[k] = (o.fac[k] || 0) + c;
         const q = m[f]; if (q) { q.cr -= c; if (n >= 300) q.up -= c; if (own) q.own -= c; } });   // 教養学科に数えた科目は、ほかの学科には数えない
       const spr = fc => Object.keys(fc).filter(k => k !== 'gen' && fc[k] >= LAS_FAC).length;
-      o.spread = spr(o.fac); o.spreadA = spr(o.facA); o.seven = sevenGot(p); o.sevenN = sevenOf(p).length; m.LAS = o; }   // 7つの学びは教養学科の専攻必修
-    return Object.values(m).map(o => { const [MC, MU] = majReqOf(o.f), sp = o.f !== 'LAS' || o.spread >= LAS_SPREAD && o.seven >= o.sevenN, spA = o.f !== 'LAS' || o.spreadA >= LAS_SPREAD; return Object.assign(o, { need: MC, needUp: MU, ownNeed: ownNeed(MC), met: o.cr >= MC && o.up >= MU && o.own >= ownNeed(MC) && sp, open: o.avail >= MC && o.upAvail >= MU && spA }); })
+      o.spread = spr(o.fac); o.spreadA = spr(o.facA); o.seven = sevenGot(p); o.sevenN = sevenOf(p).length; const l7 = lib7Of(p); o.lib = l7.filter(x => hasCr(p, x.sj)).length; o.libN = l7.length; m.LAS = o; }   // 7つの学び・自由七科は教養学科の専攻必修
+    return Object.values(m).map(o => { const [MC, MU] = majReqOf(o.f), sp = o.f !== 'LAS' || o.spread >= LAS_SPREAD && o.seven >= o.sevenN && o.lib >= o.libN, spA = o.f !== 'LAS' || o.spreadA >= LAS_SPREAD; return Object.assign(o, { need: MC, needUp: MU, ownNeed: ownNeed(MC), met: o.cr >= MC && o.up >= MU && o.own >= ownNeed(MC) && sp, open: o.avail >= MC && o.upAvail >= MU && spA }); })
       .sort((a, b) => (b.met - a.met) || (b.cr - a.cr) || (b.open - a.open) || (b.avail - a.avail));
   }
   const fldName = f => FLD[f] ? FLD[f][1] : f;
@@ -1626,7 +1631,7 @@
     const ex = KEI[1][2][0], [ec, eu] = majReqOf(ex);
     return `<p>${t('専攻をとるには、その学科の科目（科目番号の前の文字が同じもの）で、次の単位を修得します。たとえば{0}は、{1} の科目で {2} 単位（{3}科目）、そのうち300番台以上の科目で {4} 単位、とわな大学で {5} 単位以上です。', esc(t(fldName(ex))), ex, ec, ec / 3, eu, ownNeed(ec))}</p>
       <div class="tscroll"><table class="tr grades majtab"><tr class="gch"><th>${t('専攻')}</th><td>${t('必要')}</td><td>${t('うち300番台以上')}</td><td>${t('とわなで最低')}</td></tr>${FN.map(([k, l, fs]) => `<tr class="mfac"><th colspan="4">${t(l)}</th></tr>` + fs.filter(f => FLD[f]).map(f => { const [c, u] = majReqOf(f); return `<tr class="${(mine || []).includes(f) ? 'on' : ''}"><th>${esc(t(fldName(f)))}<span class="small">${f}</span></th><td><b>${c}</b>${cnt(c)}</td><td>${u}</td><td>${ownNeed(c)}</td></tr>`; }).join('')).join('')}</table></div>
-      <p class="small">${t('<b>教養学科</b>は、分野をまたぐ専攻です。教養学科の科目（LAS）と、人文・社会科学・理・工の科目を組み合わせ、そのうち {0} つ以上の学部からそれぞれ {1} 単位以上とります（LAS の科目は、その科目の主な分野の学部に数えます）。LAS の科目は、ほかの専攻の学生には「教養」の科目です。ほかの学科の区分が「教養」の科目と、英語学科のことばの科目は数えません。', LAS_SPREAD, LAS_FAC)}</p>
+      <p class="small">${t('<b>教養学科</b>は、分野をまたぐ専攻です。教養学科の科目（LAS）と、人文・社会科学・理・工の科目を組み合わせ、そのうち {0} つ以上の学部からそれぞれ {1} 単位以上とります（LAS の科目は、その科目の主な分野の学部に数えます）。<b>自由七科の7科目（文法・論理・修辞・算術・幾何・音楽・天文、21単位）は専攻必修</b>です。LAS の科目は、ほかの専攻の学生には「教養」の科目です。ほかの学科の区分が「教養」の科目と、英語学科のことばの科目は数えません。', LAS_SPREAD, LAS_FAC)}</p>
       <p class="small">${t(FAC_WHY)} ${t('第二専攻も同じ数です。副専攻は、どの学科でも {0} 単位（うち300番台以上 {1}、とわな大学で {2} 以上）です。教養学科は副専攻にはできません。', MINOR_CR, MINOR_UP, ownNeed(MINOR_CR))}</p>`;
   }
   const FAC_INTRO = {
@@ -1874,7 +1879,7 @@
     if (next) document.getElementById('again').onclick = regScreen;
     window.scrollTo(0, 0);
   }
-  const catTag = sj => (sj.cat ? `<span class="tag c-${sj.cat}">${t(CATS[sj.cat])}</span>` : '') + (gaOf(sj) && pack() && pack().id === UNI ? `<span class="tag c-ga" title="${t('7つの学び')}">${t(gaNm(gaOf(sj)))}</span>` : '');
+  const catTag = sj => (sj.cat ? `<span class="tag c-${sj.cat}">${t(CATS[sj.cat])}</span>` : '') + (LIB7.includes(sj.id) && pack() && pack().id === UNI ? `<span class="tag hon" title="${t('教養学科の専攻必修')}">${t('自由七科')}</span>` : '') + (gaOf(sj) && pack() && pack().id === UNI ? `<span class="tag c-ga" title="${t('7つの学び')}">${t(gaNm(gaOf(sj)))}</span>` : '');
   /* 休けい（2026-12-04 ひびき「間を空ける機能をつけたらどうだろう。設定はユーザーができる」）：
      オンにした人だけ（ふつうはオフ。ひびき「デフォルトとしてオフ」）。決めた時間学んだら、授業の終わりに休けいが始まる。
      2026-12-05 ひびき「連続して勉強し続けるのは良くない。休憩時間は勉強できないようにしたい。ただこれはオフできる」：
@@ -3463,7 +3468,7 @@
           <li>${t('<b>変更は学期の区切りで</b>：科目を確定した学期の途中に届け出ると、次の学期から変わります。2年の終わりまでに主専攻を決めるのが目安です。')}</li>
           <li>${t('<b>主専攻・第二専攻</b>：それぞれ1つの学科で、学部ごとに決まった単位をとります（人文学部・社会科学部 {0}、理学部 {1}、工学部 {2}。どれも300番台以上の単位をふくむ）。両方の学科に入る科目は主専攻に数え、第二専攻には重ねて数えません。', FAC_REQ.hum[0], FAC_REQ.nat[0], FAC_REQ.eng[0])}</li>
           <li class="small">${t(FAC_WHY)}</li>
-          <li>${t('<b>教養学科</b>（分野をまたぐ専攻）：{0} 単位（うち300番台以上 {1}）を、{2} つ以上の学部からそれぞれ {3} 単位以上とって組み合わせます。卒業要件の<b>教養</b>（すべての学生がとる30単位）とは別です。教養に数えた科目と、ほかに届け出た専攻・副専攻の学科の科目は数えません。', FAC_REQ.gen[0], FAC_REQ.gen[1], LAS_SPREAD, LAS_FAC)}</li>
+          <li>${t('<b>教養学科</b>（分野をまたぐ専攻）：{0} 単位（うち300番台以上 {1}）を、{2} つ以上の学部からそれぞれ {3} 単位以上とって組み合わせます。自由七科の7科目（21単位）は専攻必修です。卒業要件の<b>教養</b>（すべての学生がとる30単位）とは別です。教養に数えた科目と、ほかに届け出た専攻・副専攻の学科の科目は数えません。', FAC_REQ.gen[0], FAC_REQ.gen[1], LAS_SPREAD, LAS_FAC)}</li>
           <li>${t('<b>副専攻</b>：1つにつき、主専攻とは別の学科で {0} 単位（{2}科目、うち300番台以上 {1} 単位）。2つ取るときは、それぞれが {0} 単位を満たす必要があります（2つ合わせて {3} 単位、ではありません）。', MINOR_CR, MINOR_UP, MINOR_CR / 3, MINOR_CR * 2)}</li>
           <li>${t('学位は1つで、名前は<b>主専攻の学部</b>で決まります（人文学部なら 学士（人文学）、教養学部なら 学士（教養））。主専攻（二重専攻なら第二専攻も）の名前は別の行に書かれます。副専攻は学位ではなく、成績証明書と卒業証明書に記載されます。')}</li>
           <li>${t('届け出ていない学科でも、主専攻の要件を満たせば専攻として認められます。')}</li>
@@ -3664,7 +3669,7 @@
       /* 卒業タブは総単位と3つの区分だけ（ひびき「卒業で総単位と区分単位だけあればいい」「卒業には専攻と教養、あれば副専攻のみをだいじにみればいい」）：
          専攻＝専攻必須＋専攻選択、教養、副専攻（学籍でえらんだ時か、学位に副専攻がある時だけ）。専攻ごとの必要単位の表は卒業要件のページだけ（2026-12-07 ひびき「卒業に専攻ごとの必要単位 これは要らない。卒業要件にあるから」）。どの区分にも入らない単位は総単位にだけ数える（2026-12-06 ひびき「自由選択は消して」）。卒業の判定（degreeMet）は変えない */
       const pl = p.id === UNI && d.total >= 120 ? planOf(p) : {}, pm = pl.major && (majorsOf(p).find(o => o.f === pl.major) || { f: pl.major, cr: 0, met: false }), pm2 = pl.major2 && (majorsOf(p).find(o => o.f === pl.major2) || { f: pl.major2, cr: 0, met: false }), pns = pl.major ? minorsOf(p) : (pl.minor ? minorsOf(p) : []);
-      const rows = (uniBA(p, d) ? [] : [[t('専攻'), e.req + e.maj, d.req + d.maj]]).concat(pm ? [[t('主専攻') + `<span class="small">${esc(t(fldName(pm.f)))} · ${t('300番台以上 {0} / {1}', pm.up || 0, majReqOf(pm.f)[1])}${pm.f === 'LAS' ? ' · ' + t('{0}つ以上の学部 {1} / {0}', LAS_SPREAD, pm.spread || 0) + (pm.sevenN ? ' · ' + t('7つの学び {0} / {1}', pm.seven || 0, pm.sevenN) : '') : ''} · ${t('とわな大学で {0} / {1} 以上', pm.own || 0, ownNeed(majReqOf(pm.f)[0]))}</span>`, pm.cr, majReqOf(pm.f)[0], pm.met]] : [], pm2 ? [[t('第二専攻') + `<span class="small">${esc(t(fldName(pm2.f)))} · ${t('300番台以上 {0} / {1}', pm2.up || 0, majReqOf(pm2.f)[1])}${pm2.f === 'LAS' ? ' · ' + t('{0}つ以上の学部 {1} / {0}', LAS_SPREAD, pm2.spread || 0) : ''} · ${t('とわな大学で {0} / {1} 以上', pm2.own || 0, ownNeed(majReqOf(pm2.f)[0]))}</span>`, pm2.cr, majReqOf(pm2.f)[0], pm2.met]] : [], [[t('教養'), e.gen, d.gen]])
+      const rows = (uniBA(p, d) ? [] : [[t('専攻'), e.req + e.maj, d.req + d.maj]]).concat(pm ? [[t('主専攻') + `<span class="small">${esc(t(fldName(pm.f)))} · ${t('300番台以上 {0} / {1}', pm.up || 0, majReqOf(pm.f)[1])}${pm.f === 'LAS' ? ' · ' + t('{0}つ以上の学部 {1} / {0}', LAS_SPREAD, pm.spread || 0) + (pm.libN ? ' · ' + t('自由七科 {0} / {1}', pm.lib || 0, pm.libN) : '') + (pm.sevenN ? ' · ' + t('7つの学び {0} / {1}', pm.seven || 0, pm.sevenN) : '') : ''} · ${t('とわな大学で {0} / {1} 以上', pm.own || 0, ownNeed(majReqOf(pm.f)[0]))}</span>`, pm.cr, majReqOf(pm.f)[0], pm.met]] : [], pm2 ? [[t('第二専攻') + `<span class="small">${esc(t(fldName(pm2.f)))} · ${t('300番台以上 {0} / {1}', pm2.up || 0, majReqOf(pm2.f)[1])}${pm2.f === 'LAS' ? ' · ' + t('{0}つ以上の学部 {1} / {0}', LAS_SPREAD, pm2.spread || 0) + (pm2.libN ? ' · ' + t('自由七科 {0} / {1}', pm2.lib || 0, pm2.libN) : '') : ''} · ${t('とわな大学で {0} / {1} 以上', pm2.own || 0, ownNeed(majReqOf(pm2.f)[0]))}</span>`, pm2.cr, majReqOf(pm2.f)[0], pm2.met]] : [], [[t('教養'), e.gen, d.gen]])
         .concat(pns.length ? pns.map((pn, i) => [t(pns.length > 1 ? '副専攻{0}' : '副専攻', i + 1) + `<span class="small">${esc(t(fldName(pn.f)))} · ${t('とわな大学で {0} / {1} 以上', pn.own || 0, ownNeed(MINOR_CR))}</span>`, pn.cr, MINOR_CR, pn.met]) : d.min ? [[t('副専攻'), e.min, d.min]] : []);
       const row = ([l, h, n, ok]) => { ok = ok === undefined ? h >= n : ok; return `<tr class="${ok ? 'got' : ''}"><th>${l}</th><td><b>${h}</b> / ${n}</td><td>${ok ? '✓' : t('あと {0}', Math.max(0, n - h)) + `<span class="small">${t('{0}科目', Math.ceil(Math.max(0, n - h) / 3))}</span>`}</td></tr>`; };   // 科目は3単位が基本（ひびき「科目は３単位を基本とするので、それにあわせる」）：要件の数はすべて3の倍数、残りは何科目分かも出す
       return `<section class="gradd ${got ? 'got' : ''}">
