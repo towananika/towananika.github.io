@@ -169,9 +169,11 @@
         (s.extras||[]).forEach(function(x){var dx=el('details');dx.appendChild(el('summary',null,x.label||'そのほか'));dx.appendChild(cpBtn('コピー',x.text||''));dx.appendChild(el('div','pm-pr',x.text||''));w.appendChild(dx)});
         card.appendChild(w);
       });
+      // Reply（投稿の下に自分で返す文。2026-12-08 remitech「リプライも足す」）
+      if(day.reply){var rp=el('div','pm-slot');rp.appendChild(el('h3',null,'💬 Reply（投稿の下に返す）'));rp.appendChild(el('div','pm-txt',day.reply));var rr=el('div','pm-row');rr.appendChild(cpBtn('Reply をコピー',day.reply));rp.appendChild(rr);card.appendChild(rp)}
       if(me&&me.admin&&!(pending&&pending.view)){
         if(editing===i)card.appendChild(editForm(day,i));
-        else{var eb=el('button','pm-cp','編集（画像のあり・メモ・投稿文）');eb.type='button';eb.style.marginTop='10px';eb.addEventListener('click',function(){editing=i;draw();document.getElementById('d'+di).scrollIntoView()});card.appendChild(eb)}
+        else{var eb=el('button','pm-cp','編集（画像のあり・メモ・投稿文・Reply）');eb.type='button';eb.style.marginTop='10px';eb.addEventListener('click',function(){editing=i;draw();document.getElementById('d'+di).scrollIntoView()});card.appendChild(eb)}
       }
       L.appendChild(card);
     });
@@ -183,6 +185,7 @@
     f.appendChild(el('label',null,'画像のファイル名（例 15.png）'));var fn=el('input');fn.type='text';fn.value=(day.image&&day.image.file)||'';f.appendChild(fn);
     f.appendChild(el('label',null,'メモ'));var mm=el('textarea');mm.rows=2;mm.value=day.memo||'';f.appendChild(mm);
     var tas=(day.slots||[]).map(function(s,k){f.appendChild(el('label',null,'投稿文・英語（'+(s.time||'')+' '+(s.label||'')+'）'));var ta=el('textarea');ta.rows=6;ta.value=s.en||'';f.appendChild(ta);return ta});
+    f.appendChild(el('label',null,'Reply（英語）'));var rta=el('textarea');rta.rows=5;rta.value=day.reply||'';f.appendChild(rta);
     var r=el('div','pm-row');r.style.marginTop='8px';
     var sv=el('button','btn sm','保存する');sv.type='button';
     var cn=el('button','btn alt sm','やめる');cn.type='button';
@@ -190,7 +193,7 @@
     sv.addEventListener('click',function(){
       var nd=JSON.parse(JSON.stringify(doc)),x=nd.days[i];
       x.image={has:cb.checked,file:fn.value.trim()};x.memo=mm.value.trim();
-      tas.forEach(function(ta,k){x.slots[k].en=ta.value});
+      tas.forEach(function(ta,k){x.slots[k].en=ta.value});x.reply=rta.value.trim();
       sv.disabled=true;
       post('postput',{name:nameOf(nd),doc:nd}).then(function(j){sv.disabled=false;if(j.ok){doc=nd;doc.savedAt=j.at;doc.savedBy=me.id;editing=null;draw();toast('保存しました')}else toast('保存できませんでした（'+(j.error||j.status)+'）')},function(){sv.disabled=false;toast('通信できませんでした')});
     });
