@@ -28,6 +28,7 @@
 //   社内の文書は KV の in:<名前>（wrangler で直接入れる。リポジトリには置かない）
 //
 // 読む:  GET  /chores → { done }   GET /book → { holidays, assignees, slots, newSlots }
+// 投稿管理: POST /posts { op: me|list|get|put, project, name, doc }（全プロジェクト共通。KV。2026-12-08）
 // 書く:  POST /chores { date, id, on, code }   POST /book { kind, key, value, code }   POST /code { current, next }
 // 知らせ: GET /ws（WebSocket）→ {"t":"chores"} / {"t":"book"}
 
@@ -50,7 +51,7 @@ export default {
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
     const url = new URL(request.url);
-    if (!["/chores", "/book", "/code", "/ws", "/editor", "/reel-img", "/board/me", "/board/roles", "/board/invites", "/board/join", "/board/org"].includes(url.pathname) &&
+    if (!["/chores", "/book", "/code", "/ws", "/editor", "/reel-img", "/posts", "/board/me", "/board/roles", "/board/invites", "/board/join", "/board/org"].includes(url.pathname) &&
         !/^\/(auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|google|googlelink|google-config)|internal\/[a-z0-9_-]{1,30}|nacha\/auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|dev|hits|devdocs|devput|devdel|posts|postput|google|googlelink|google-config)|nacha\/internal\/[a-z0-9_-]{1,30}|nacha\/hit\/[a-z0-9_-]{1,20}|fetchreq(\/state)?)$/.test(url.pathname)) {
       return json({ ok: true, service: "remitech-chores" }, 200, origin);
     }
@@ -74,6 +75,7 @@ export class HubDO extends DurableObject {
 
     if (url.pathname === "/editor") return editor(this, request, origin, json);
     if (url.pathname === "/reel-img") return reelImages(this, request, origin, json, cors);
+    if (url.pathname === "/posts") return this.postsAll(request, origin);
 
     if (url.pathname === "/ws") {
       if (request.headers.get("Upgrade") !== "websocket") return json({ error: "websocket" }, 426, origin);
@@ -842,6 +844,63 @@ export class HubDO extends DurableObject {
     return json({ ok: true, name, at }, 200, origin);
   }
 
+  // ---- 投稿管理（全プロジェクト共通。2026-12-08 remitech「投稿管理画面をプロジェクトごとではなく統一」）----
+  // POST /posts { op: "me" | "list" | "get" | "put", project, name, doc }
+  // 置き場所は KV だけ（公開リポジトリには置かない）。NACHA は今までと同じ nin:posts-<sns>-<YYYY-MM>
+  // （NACHA の /nacha/auth/posts と同じ鍵なので、どちらから見ても同じ中身）。ほかは posts:<project>:<sns>-<YYYY-MM>
+  // 権限: ハブの関係者・共通ログインのオーナー = 全プロジェクトを読み書き。NACHA の関係者 = NACHA を読む、NACHA の管理者 = NACHA も書く
+  async postsAll(request, origin) {
+    if (origin && !ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
+    if (request.method !== "POST") return json({ error: "method" }, 405, origin);
+    const kv = this.env.CHORES;
+    if (!kv) return json({ error: "none" }, 503, origin);
+    const st = await this.staff(request);
+    let who = st ? { id: st.user.id, all: true, read: [], write: [] } : null;
+    if (!who) {
+      const s = await this.session(request);
+      const pu = s ? this.nacha().publicUser(s.user) : null;
+      if (pu && pu.member) who = { id: s.user.id, all: false, read: ["nacha"], write: pu.admin ? ["nacha"] : [] };
+    }
+    if (!who) return json({ error: st === null ? "login" : "member" }, st === null ? 401 : 403, origin);
+    const b = await readJson(request, 2000000);
+    if (!b || typeof b !== "object") return json({ error: "bad-json" }, 400, origin);
+    const canRead = (p) => who.all || who.read.includes(p), canWrite = (p) => who.all || who.write.includes(p);
+    if (b.op === "me") {
+      const projects = POST_PROJECTS.filter(canRead).map((id) => ({ id, write: canWrite(id) }));
+      return json({ id: who.id, all: who.all, projects }, 200, origin, { "Cache-Control": "private, no-store" });
+    }
+    const p = typeof b.project === "string" ? b.project : "";
+    if (!POST_PROJECTS.includes(p)) return json({ error: "project" }, 400, origin);
+    if (!canRead(p)) return json({ error: "member" }, 403, origin);
+    const pre = p === "nacha" ? "nin:posts-" : "posts:" + p + ":";
+    if (b.op === "list") {
+      const list = [];
+      let cursor;
+      do {
+        const page = await kv.list({ prefix: pre, cursor });
+        for (const k of page.keys) list.push(Object.assign({ name: k.name.slice(pre.length) }, k.metadata || {}));
+        cursor = page.list_complete ? null : page.cursor;
+      } while (cursor);
+      return json({ list, write: canWrite(p) }, 200, origin, { "Cache-Control": "private, no-store" });
+    }
+    const name = typeof b.name === "string" ? b.name.trim().toLowerCase() : "";
+    if (!/^[a-z]{1,8}-\d{4}-\d{2}$/.test(name)) return json({ error: "bad-name" }, 400, origin);
+    if (b.op === "get") {
+      const doc = await kv.get(pre + name, "json");
+      if (!doc) return json({ error: "none" }, 404, origin);
+      return json(doc, 200, origin, { "Cache-Control": "private, no-store" });
+    }
+    if (b.op !== "put") return json({ error: "op" }, 400, origin);
+    if (!canWrite(p)) return json({ error: "admin" }, 403, origin);
+    const doc = b.doc;
+    if (!doc || typeof doc !== "object" || !Array.isArray(doc.days) || doc.days.length > 62) return json({ error: "bad-doc" }, 400, origin);
+    const at = new Date().toISOString();
+    const meta = { title: String(doc.title || name).slice(0, 80), days: doc.days.length, by: who.id, at };
+    doc.project = p; doc.savedBy = who.id; doc.savedAt = at;
+    await kv.put(pre + name, JSON.stringify(doc), { metadata: meta });
+    return json({ ok: true, name, at }, 200, origin);
+  }
+
   // ---- パスワード ----
   async boardConfig() { return cleanConfig(await this.ctx.storage.get("board:roles")); }
   // /board/me（自分の役割）・/board/roles（オーナーだけ：役割の一覧を読む・書く）
@@ -972,6 +1031,8 @@ const REALM_HUB = { u: "u:", ss: "ss:", rc: "rc:", rl: "rl:", kv: "in:", owners:
 // NACHA（2026-11-09 Hibiki指定「とわないか統合ログイン」）: 会員・ログインはハブと共通（同じ ID・同じ鍵）。
 // 権限（関係者・管理者）だけサイトごとに u.sites.nacha に持つ。オーナーは NACHA_OWNER_IDS。社内の文書は KV の nin:<名前>
 const REALM_NACHA = { u: "u:", ss: "ss:", rc: "rc:", rl: "rl:", kv: "nin:", owners: "NACHA_OWNER_IDS", provision: true, site: "nacha" };
+// 投稿管理（/posts）で扱うプロジェクト。並びは remitech 指定（HIYOKO・NACHA・REEL・YUYU・RET）
+const POST_PROJECTS = ["hiyoko", "nacha", "reel", "yuyu", "ret"];
 const PW_ITER = 100000;                       // Workers の PBKDF2 の上限
 const SESSION_MS = 7 * 24 * 60 * 60 * 1000;   // ログインは7日
 function randHex(n) {
