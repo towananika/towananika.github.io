@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
-<link rel="stylesheet" href="/remitech/owner/owner.css?v=4">
+<link rel="stylesheet" href="/remitech/owner/owner.css?v=5">
 <script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}
 // 言語は設定の board-lang（全ページ共通。owner-nav.js）
 try{const v=localStorage.getItem('board-lang');document.documentElement.lang=v==='ja'||v==='ko'?v:(/^ko/i.test(navigator.language||'')?'ko':'ja')}catch(e){}</script>
@@ -112,9 +112,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   <h1 id="h1" data-ko="오늘">今日</h1>
   <p class="lead" id="lead" data-ko="오늘의 예약과 태스크가 앞으로 몇 건 남았는지 보여 줍니다. 누르면 그 페이지로 갑니다.">今日の予約とタスクが、あと何件かを出します。押すとそのページへ。</p>
 
-  <div id="gate" class="gate"><p data-ko="확인하고 있습니다…">確認しています…</p></div>
+  <div id="gate" class="gate" hidden></div>
 
-  <div id="body" hidden>
+  <div id="body">
     <div class="today">
       <a class="tile" id="tBook" href="/remitech/owner/board/" style="--c:#3E8A68"><div class="hd"><span data-ko="예약 관리">予約管理</span><em></em></div><p class="wait" data-ko="불러오는 중…">読みこんでいます…</p></a>
       <a class="tile" id="tTask" href="/remitech/owner/tasks/" style="--c:#8a6fae"><div class="hd"><span data-ko="태스크">タスク</span><em></em></div><p class="wait" data-ko="불러오는 중…">読みこんでいます…</p></a>
@@ -140,7 +140,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 <footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/" data-ko="이전 버전 (리미테크 허브)">旧バージョン（リミテクハブ）</a></div></footer>
 
 <script type="module">
-import { renderWho, loginHref, tr } from '/remitech/owner/owner-nav.js?v=8';
+import { renderWho, loginHref, tr } from '/remitech/owner/owner-nav.js?v=9';
 import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
 import { rowsIn, stateIn, nameOf, KO_WORDS } from '/remitech/owner/board/rules.js?v=2';
 const $ = (id) => document.getElementById(id);
@@ -149,7 +149,7 @@ if (location.hash && location.hash !== '#') location.replace('/remitech/old/' + 
 function gate(html) { $('gate').innerHTML = html; $('gate').hidden = false; $('body').hidden = true; }
 function onUser(u) {
   renderWho(u);
-  if (!u) { gate('<p>' + tr('このページはオーナー用です。ログインしてください。', '이 페이지는 오너 전용입니다. 로그인해 주세요.') + '</p><div class="links"><a class="btn main" href="' + loginHref() + '">' + tr('ログインする', '로그인') + '</a><a class="btn" href="/remitech/old/">' + tr('旧バージョン（リミテクハブ）', '이전 버전 (리미테크 허브)') + '</a></div>'); return; }
+  // 2026-12-08 remitech「一般・管理ボタンがなければ各メニューは公開」：ログインなしでも見られる
   $('gate').hidden = true; $('body').hidden = false;
   if (!started) { started = true; loadToday(); }
 }
@@ -244,7 +244,8 @@ async function taskToday(today) {
   tile($('tTask'), { left: left.length, total, items: left.slice(0, MAX).map(([t, n]) => [t || '—', n]), more: Math.max(0, left.length - MAX), allDone: tr('今日のタスクは全部済み', '오늘 태스크는 모두 완료'), late: '' });
 }
 document.addEventListener('tri-user', (e) => onUser(e.detail));
-import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) onUser(window.TRI_USER); }).catch(() => gate('<p>' + tr('ログインの準備ができませんでした。少し待ってから開きなおしてください。', '로그인을 준비하지 못했습니다. 잠시 후 다시 열어 주세요.') + '</p>'));
+import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) onUser(window.TRI_USER); }).catch(() => renderWho(null));
+if (!started) { started = true; loadToday(); }  // ログインを待たずに読む（公開）
 </script>
 </body>
 </html>

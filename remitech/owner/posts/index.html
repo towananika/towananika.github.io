@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
-<link rel="stylesheet" href="/remitech/owner/owner.css?v=4">
+<link rel="stylesheet" href="/remitech/owner/owner.css?v=5">
 <script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}
 // 言語は設定の board-lang（全ページ共通。owner-nav.js）
 try{const v=localStorage.getItem('board-lang');document.documentElement.lang=v==='ja'||v==='ko'?v:(/^ko/i.test(navigator.language||'')?'ko':'ja')}catch(e){}</script>
@@ -92,9 +92,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   <h1 data-ko="게시물 작성">投稿づくり</h1>
   <p class="lead" data-ko="프로젝트를 골라 게시물 문구와 일정을 만듭니다. 예약 표시는 &lt;a href=&quot;/remitech/owner/board/&quot;&gt;예약 관리&lt;/a&gt;에서 합니다.">プロジェクトを選んで、投稿の文と予定を作ります。予約の印は<a href="/remitech/owner/board/">予約管理</a>で付けます。</p>
 
-  <div id="gate" class="gate"><p data-ko="확인하고 있습니다…">確認しています…</p></div>
+  <div id="gate" class="gate" hidden></div>
 
-  <div id="body" hidden>
+  <div id="body">
     <nav class="pick" id="pick" role="tablist" aria-label="プロジェクト" data-ko-label="프로젝트"></nav>
     <section class="proj" id="cur"></section>
     <iframe class="pane" id="pane" title="投稿づくり" data-ko-title="게시물 작성" hidden></iframe>
@@ -104,7 +104,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 <footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/" data-ko="이전 버전 (리미테크 허브)">旧バージョン（リミテクハブ）</a></div></footer>
 
 <script type="module">
-import { renderWho, loginHref, tr } from '/remitech/owner/owner-nav.js?v=8';
+import { renderWho, loginHref, tr } from '/remitech/owner/owner-nav.js?v=9';
 import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
 // プロジェクトとSNSは、リミテクハブの posts.json（公開）から読む。
 // 投稿管理ページがあるプロジェクトは POSTS に足していく（REEL・YUYU）。
@@ -195,17 +195,14 @@ async function yuyuStat() {
 
 let started = false;
 function onUser(u) {
-  if (!u) {
-    started = false; renderWho(null);
-    gate('<p>' + tr('このページはオーナー用です。ログインしてください。', '이 페이지는 오너 전용입니다. 로그인해 주세요.') + '</p><a class="btn main" href="' + loginHref() + '">' + tr('ログインする', '로그인') + '</a>');
-    return;
-  }
+  // ログインなしでも見られる（2026-12-08 公開。中の投稿管理はそれぞれのページのログインのまま）
   renderWho(u);
     $('gate').hidden = true; $('body').hidden = false;
   if (!started) { started = true; load(); }
 }
 document.addEventListener('tri-user', (e) => onUser(e.detail));
-import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) onUser(window.TRI_USER); }).catch(() => gate('<p>' + tr('ログインの準備ができませんでした。少し待ってから開きなおしてください。', '로그인을 준비하지 못했습니다. 잠시 후 다시 열어 주세요.') + '</p>'));
+import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) onUser(window.TRI_USER); }).catch(() => renderWho(null));
+if (!started) { started = true; load(); }  // ログインを待たずに読む（公開）
 </script>
 </body>
 </html>
