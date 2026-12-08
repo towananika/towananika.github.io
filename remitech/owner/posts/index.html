@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title data-ko="게시물 작성 · REMITECH">投稿づくり · REMITECH</title>
-<meta name="keywords" content="投稿づくり,投稿管理（旧名）,プロジェクト別の投稿,文と予定">
+<title data-ko="게시물 관리 · REMITECH">投稿管理 · REMITECH</title>
+<meta name="keywords" content="投稿管理,投稿づくり（旧名）,プロジェクト別の投稿,文と予定">
 <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
@@ -14,7 +14,7 @@
 // 言語は設定の board-lang（全ページ共通。owner-nav.js）
 try{const v=localStorage.getItem('board-lang');document.documentElement.lang=v==='ja'||v==='ko'?v:(/^ko/i.test(navigator.language||'')?'ko':'ja')}catch(e){}</script>
 <style>
-/* 投稿づくり（旧名：投稿管理）：プロジェクトごとの投稿管理の入口。予約管理（投稿予約ボード）とは別ページ（2026-12-04 remitech指定で分けた）。リミテクハブとも別。
+/* 投稿管理（2026-12-08 remitech「投稿づくりを投稿管理に変更」。その前は投稿づくり、さらに前は投稿管理）：プロジェクトごとの投稿管理の入口。予約管理（投稿予約ボード）とは別ページ（2026-12-04 remitech指定で分けた）。リミテクハブとも別。
    目の健康に優しく：真っ黒・真っ白を使わない、文字と地の差は読みやすい程度（約10:1）に抑える、彩度を下げる、
    文字は16px・行間ゆったり、光る色や細い線を減らす。OS の明るさ設定（ライト・ダーク）に合わせる。各プロジェクトは自分の色（彩度を落として）で見分ける */
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -89,7 +89,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 </div></header>
 
 <main class="wrap">
-  <h1 data-ko="게시물 작성">投稿づくり</h1>
+  <h1 data-ko="게시물 관리">投稿管理</h1>
   <p class="lead" data-ko="프로젝트를 골라 게시물 문구와 일정을 만듭니다. 예약 표시는 &lt;a href=&quot;/remitech/owner/board/&quot;&gt;예약 관리&lt;/a&gt;에서 합니다.">プロジェクトを選んで、投稿の文と予定を作ります。予約の印は<a href="/remitech/owner/board/">予約管理</a>で付けます。</p>
 
   <div id="gate" class="gate" hidden></div>
@@ -97,7 +97,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   <div id="body">
     <nav class="pick" id="pick" role="tablist" aria-label="プロジェクト" data-ko-label="프로젝트"></nav>
     <section class="proj" id="cur"></section>
-    <iframe class="pane" id="pane" title="投稿づくり" data-ko-title="게시물 작성" hidden></iframe>
+    <iframe class="pane" id="pane" title="投稿管理" data-ko-title="게시물 관리" hidden></iframe>
   </div>
 </main>
 
