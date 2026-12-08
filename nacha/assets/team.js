@@ -85,10 +85,11 @@
     if($('dashOwner')) $('dashOwner').hidden=!(u&&u.ownerGoogle);   // Googleで確かめたオーナー（jaykim）だけ
     if($('dashDev')) $('dashDev').hidden=!(u&&(u.admin||u.owner));
     if($('dashDocs')) $('dashDocs').hidden=!(u&&u.member);
-    // いいね回りガイド（/nacha/like/。2026-12-08 から公開ページ。入口は関係者にだけ出す）
+    // いいね回りのしかた（管理するの中 #likeHow）とガイド（/nacha/like/）。入口は関係者にだけ出す
     var sns=!!(u&&u.member);
     if($('dashSns')) $('dashSns').hidden=!sns;
     if($('jumpSns')) $('jumpSns').hidden=!sns;
+    if($('likeHow')) $('likeHow').hidden=!sns;
     // 管理の見出しは、管理のタイルが1つでも見えるときだけ出す
     if($('grpManage')) $('grpManage').hidden=!(u&&(u.member||u.admin||u.ownerGoogle));
     if($('jumpManage')) $('jumpManage').hidden=$('grpManage').hidden;
