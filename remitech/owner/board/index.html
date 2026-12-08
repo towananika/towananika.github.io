@@ -416,7 +416,8 @@ const REASONS = ['plan', 'img', 'dup', 'etc'];
 const WIPS = ['img', 'txt'];
 // 担当者つき（2026-12-08 remitech「担当者のことも書かないとね」）：値は「img:スハ」。丸の色＝何を確認中か、丸の字＝担当者の頭文字
 const wipOf = (ch, r, date) => { const v = String(memos['wip|' + slotKeyOf(ch, r, date)] || ''), [id, who = ''] = v.split(':'); return WIPS.includes(id) ? { id, who } : null; };
-const wipText = (w) => T().wips[w.id] + (w.who ? ' / ' + T().owner + ' ' + tOwner(w.who) : '');
+// 「担当」（アップする人。例：IG動画のウニョン）と混ぜないため、確認中の人は「担当」と書かず（名前）で出す（2026-12-08 remitech）
+const wipText = (w) => T().wips[w.id] + (w.who ? '（' + tOwner(w.who) + '）' : '');
 const wipMark = (w) => w.who ? esc([...tOwner(w.who)][0] || '') : T().wmark[w.id];
 const slotKeyOf = R.slotKeyOf;
 function reasonOf(ch, r, date) {
