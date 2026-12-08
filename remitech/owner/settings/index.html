@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>設定 · REMITECH</title>
+<title data-ko="설정 · REMITECH">設定 · REMITECH</title>
 <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
-<link rel="stylesheet" href="/remitech/owner/owner.css?v=3">
-<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="/remitech/owner/owner.css?v=5">
+<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}
+// 言語は設定の board-lang（全ページ共通。owner-nav.js）
+try{const v=localStorage.getItem('board-lang');document.documentElement.lang=v==='ja'||v==='ko'?v:(/^ko/i.test(navigator.language||'')?'ko':'ja')}catch(e){}</script>
 <style>
 
 /* プロジェクトごとの投稿管理の入口。リミテクハブとは別のページ。
@@ -77,33 +79,41 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
 </div></header>
 
 <main class="wrap">
-  <h1>設定</h1>
-  <p class="lead">アカウントと表示の設定です。</p>
+  <h1 data-ko="설정">設定</h1>
+  <p class="lead" data-ko="계정과 화면 설정입니다.">アカウントと表示の設定です。</p>
 
-  <div id="gate" class="gate"><p>確認しています…</p></div>
+  <div id="gate" class="gate"><p data-ko="확인하고 있습니다…">確認しています…</p></div>
 
   <div id="body" class="set" hidden>
     <section class="card">
-      <h2>アカウント</h2>
-      <dl><dt>名前</dt><dd id="nm">—</dd><dt>メール</dt><dd id="em">—</dd></dl>
-      <div class="acts"><a class="btn" href="/reel/mypage/">マイページ</a><button class="btn" type="button" data-act="logout">ログアウト</button></div>
+      <h2 data-ko="계정">アカウント</h2>
+      <dl><dt data-ko="이름">名前</dt><dd id="nm">—</dd><dt data-ko="이메일">メール</dt><dd id="em">—</dd></dl>
+      <div class="acts"><a class="btn" href="/reel/mypage/" data-ko="마이페이지">マイページ</a><button class="btn" type="button" data-act="logout" data-ko="로그아웃">ログアウト</button></div>
     </section>
     <section class="card">
-      <h2>画面の明るさ</h2>
-      <p>REMITECH のすべてのページに効きます。この端末に保存します。</p>
-      <div class="seg" role="radiogroup" aria-label="画面の明るさ">
-        <label><input type="radio" name="theme" value="">端末に合わせる</label>
-        <label><input type="radio" name="theme" value="light">ライト</label>
-        <label><input type="radio" name="theme" value="dark">ダーク</label>
+      <h2>言語 / 언어</h2>
+      <p data-ko="REMITECH의 모든 페이지(메뉴·예약 관리·게시물 관리·팔로워·태스크)의 언어입니다. 이 기기에 저장됩니다.">REMITECH のすべてのページ（メニュー・予約管理・投稿管理・フォロワー・タスク）の言語です。この端末に保存します。</p>
+      <div class="seg" role="radiogroup" aria-label="言語 / 언어">
+        <label><input type="radio" name="lang" value="ja" lang="ja">日本語</label>
+        <label><input type="radio" name="lang" value="ko" lang="ko">한국어</label>
+      </div>
+    </section>
+    <section class="card">
+      <h2 data-ko="화면 밝기">画面の明るさ</h2>
+      <p data-ko="REMITECH의 모든 페이지에 적용됩니다. 이 기기에 저장됩니다.">REMITECH のすべてのページに効きます。この端末に保存します。</p>
+      <div class="seg" role="radiogroup" aria-label="画面の明るさ" data-ko-label="화면 밝기">
+        <label><input type="radio" name="theme" value=""><span data-ko="기기에 맞춤">端末に合わせる</span></label>
+        <label><input type="radio" name="theme" value="light"><span data-ko="라이트">ライト</span></label>
+        <label><input type="radio" name="theme" value="dark"><span data-ko="다크">ダーク</span></label>
       </div>
     </section>
   </div>
 </main>
 
-<footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/">旧バージョン（リミテクハブ）</a></div></footer>
+<footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/" data-ko="이전 버전 (리미테크 허브)">旧バージョン（リミテクハブ）</a></div></footer>
 
 <script type="module">
-import { renderWho, loginHref } from '/remitech/owner/owner-nav.js?v=6';
+import { renderWho, loginHref, tr, getLang, setLang } from '/remitech/owner/owner-nav.js?v=12';
 const $ = (id) => document.getElementById(id);
 function gate(html) { $('gate').innerHTML = html; $('gate').hidden = false; $('body').hidden = true; }
 let cur = ''; try { cur = localStorage.getItem('owner-theme') || ''; } catch {}
@@ -114,14 +124,20 @@ for (const r of document.querySelectorAll('input[name="theme"]')) {
     if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme;
   });
 }
+// 言語（'board-lang'。REMITECH の全ページが読む。まだ選んでいなければ端末の言語）。選ぶとこのページもすぐ切りかわる
+const lg = getLang();
+for (const r of document.querySelectorAll('input[name="lang"]')) {
+  r.checked = r.value === lg;
+  r.addEventListener('change', () => setLang(r.value));
+}
 function onUser(u) {
   renderWho(u);
-  if (!u) { gate('<p>このページはオーナー用です。ログインしてください。</p><a class="btn main" href="' + loginHref() + '">ログインする</a>'); return; }
+  if (!u) { gate('<p>' + tr('ログインしてください。', '로그인해 주세요.') + '</p><a class="btn main" href="' + loginHref() + '">' + tr('ログインする', '로그인') + '</a>'); return; }
   $('nm').textContent = u.name || '—'; $('em').textContent = u.email || '—';
   $('gate').hidden = true; $('body').hidden = false;
 }
 document.addEventListener('tri-user', (e) => onUser(e.detail));
-import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) onUser(window.TRI_USER); }).catch(() => gate('<p>ログインの準備ができませんでした。少し待ってから開きなおしてください。</p>'));
+import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) onUser(window.TRI_USER); }).catch(() => gate('<p>' + tr('ログインの準備ができませんでした。少し待ってから開きなおしてください。', '로그인을 준비하지 못했습니다. 잠시 후 다시 열어 주세요.') + '</p>'));
 </script>
 </body>
 </html>

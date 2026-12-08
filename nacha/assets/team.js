@@ -85,6 +85,12 @@
     if($('dashOwner')) $('dashOwner').hidden=!(u&&u.ownerGoogle);   // Googleで確かめたオーナー（jaykim）だけ
     if($('dashDev')) $('dashDev').hidden=!(u&&(u.admin||u.owner));
     if($('dashDocs')) $('dashDocs').hidden=!(u&&u.member);
+    // いいね回りのしかた（管理するの中 #likeHow）とガイド（/nacha/like/）。入口は関係者にだけ出す
+    var sns=!!(u&&u.member);
+    if($('dashSns')) $('dashSns').hidden=!sns;
+    if($('dashPosts')) $('dashPosts').hidden=!sns;   // 投稿管理（/nacha/admin/posts/）は関係者から
+    if($('jumpSns')) $('jumpSns').hidden=!sns;
+    if($('likeHow')) $('likeHow').hidden=!sns;
     // 管理の見出しは、管理のタイルが1つでも見えるときだけ出す
     if($('grpManage')) $('grpManage').hidden=!(u&&(u.member||u.admin||u.ownerGoogle));
     if($('jumpManage')) $('jumpManage').hidden=$('grpManage').hidden;
@@ -101,6 +107,7 @@
     }
     gSetup();
   }
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function roleKey(u){return u.owner?'adm_owner':u.admin?'adm_admin':u.member?'tm_member':'tm_user'}
   function load(){
     if(!(state&&state.user&&state.user.member))return render();

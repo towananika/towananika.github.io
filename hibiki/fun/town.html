@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>町づくり（ジャンル試作1） — とわなにか</title>
+<meta name="description" content="道と建物を置くと人が住み、町が育つ。5分で遊べる町づくりの試作。">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<script src="../sync.js"></script>
+<meta name="theme-color" content="#85633f">
+<style>
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
+          --wood:#85633f; --sage:#5f7358; --blue:#52708e; --red:#a8553f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
+            --wood:#c99f74; --sage:#9db394; --blue:#8fb0cf; --red:#e08b70; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Apple SD Gothic Neo",sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:24px 12px 40px; }
+  .brand { color:var(--wood); font-size:14px; letter-spacing:.1em; font-weight:600; text-decoration:none; }
+  h1 { font-size:24px; margin:12px 0 4px; }
+  .sub { color:var(--muted); font-size:14px; line-height:1.7; margin:0; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:12px; margin-top:12px; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; font-size:14px; font-weight:600; }
+  .stats span { white-space:nowrap; }
+  .goal { margin-top:8px; font-size:14px; line-height:1.6; }
+  .goal b { color:var(--wood); }
+  .meter { height:8px; border-radius:99px; background:var(--border); margin-top:6px; overflow:hidden; }
+  .meter i { display:block; height:100%; width:0; background:var(--sage); transition:width .4s; }
+  canvas { display:block; width:100%; touch-action:none; cursor:pointer; margin-top:8px; border-radius:12px; }
+  .tools { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-top:8px; }
+  .tool { font:inherit; font-size:12px; line-height:1.3; padding:6px 2px; border-radius:12px; border:1px solid var(--border);
+          background:var(--bg); color:var(--text); cursor:pointer; text-align:center; }
+  .tool b { display:block; font-size:20px; }
+  .tool small { color:var(--muted); font-size:12px; }
+  .tool[aria-pressed="true"] { border-color:var(--wood); background:var(--wood); color:#fff; }
+  .tool[aria-pressed="true"] small { color:#fff; }
+  .tool:disabled { opacity:.4; cursor:default; }
+  .row { display:flex; gap:8px; align-items:center; justify-content:space-between; margin-top:8px; }
+  .btn { font:inherit; font-size:13px; padding:7px 12px; border-radius:99px; border:1px solid var(--wood); background:none; color:var(--wood); cursor:pointer; }
+  .btn.fill { background:var(--wood); color:#fff; }
+  [hidden] { display:none !important; }
+  .row .btn { white-space:nowrap; }
+  #hint { font-size:12px; text-align:center; flex:1; }
+  #msg { min-height:3.2em; font-size:14px; line-height:1.6; margin-top:8px; }
+  #msg small { display:block; color:var(--muted); font-size:13px; }
+  .muted { color:var(--muted); font-size:13px; line-height:1.7; }
+  .react { display:flex; gap:8px; margin-top:8px; }
+  .react button { flex:1; font:inherit; font-size:14px; padding:10px 4px; border-radius:14px; border:1px solid var(--border); background:var(--bg); color:var(--text); cursor:pointer; }
+  .react button b { display:block; font-size:24px; }
+  .react button[aria-pressed="true"] { border-color:var(--wood); background:var(--wood); color:#fff; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .chips button { font:inherit; font-size:13px; padding:6px 10px; border-radius:99px; border:1px solid var(--border); background:var(--bg); color:var(--text); cursor:pointer; }
+  .chips button[aria-pressed="true"] { border-color:var(--sage); background:var(--sage); color:#fff; }
+  textarea { width:100%; font:inherit; font-size:13px; margin-top:8px; padding:8px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); }
+  a { color:var(--wood); }
+  h2 { font-size:16px; margin:0; }
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="./">← たのしみラボ</a>
+  <h1>町づくり <span style="font-size:14px;color:var(--muted);font-weight:400">ジャンル試作 1/6</span></h1>
+  
+  <p class="sub">道をつないで、家・店・公園・学校を置くと人が住みます。足りない場所があると、家の上に<b>箱</b>が出ます。それは住む人のせいではなく、町に足りないものがあるしるしです。<br><small>道はなぞると続けて引けます。2本指・ホイール・＋－で大きくでき、大きいときは家などの道具で引っぱると町が動きます。</small></p>
+
+  <section class="card">
+    <div class="stats"><span id="sDay"></span><span id="sPop"></span><span id="sMoney"></span><span id="sBox"></span></div>
+    <div class="goal" id="goal"></div>
+    <div class="meter"><i id="meter"></i></div>
+    <canvas id="cv" aria-label="町"></canvas>
+    <div class="tools" id="tools"></div>
+    <div class="row">
+      <button class="btn" id="pause">⏸ 止める</button>
+      <button class="btn" id="zout" aria-label="小さく">－</button><button class="btn" id="zin" aria-label="大きく">＋</button>
+      <span style="flex:1"></span>
+      <button class="btn" id="reset">地図をえらぶ</button>
+    </div>
+    <div class="row" id="maps" hidden></div>
+    <div id="msg"></div>
+  </section>
+
+  <section class="card">
+    <h2>遊んでみて、どうでしたか？</h2>
+    <div class="react" id="react">
+      <button data-v="0"><b>😆</b>楽しい</button>
+      <button data-v="1"><b>🙂</b>ふつう</button>
+      <button data-v="2"><b>🙅</b>いまいち</button>
+    </div>
+    <p class="muted" style="margin:10px 0 0">あてはまるものを押してください（いくつでも）。</p>
+    <div class="chips" id="chips"></div>
+    <p class="muted" style="margin:10px 0 0">下の文をコピーして Claude に貼ると、次の試作に生かします。</p>
+    <textarea id="out" rows="4" readonly></textarea>
+    <p style="margin:6px 0 0"><button class="btn" id="copy">コピー</button></p>
+  </section>
+
+  <p class="muted" style="margin-top:16px">これは「どのジャンルが好きか」をさがすための小さな試作です（町づくり → 育成 → 交通 → 建築 → 戦争戦略 → チームタクティクスの順に作ります）。物語の町（相談窓口と箱の町）の土台にもなります。</p>
+</main>
+
+<script>
+var KEY = "hibiki-town-v1", RKEY = "hibiki-genre-v1", N = 10;
+var T = {
+  road:   { e: "🛣", n: "道",   cost: 2 },
+  house:  { e: "🏠", n: "家",   cost: 10 },
+  shop:   { e: "🏪", n: "店",   cost: 20 },
+  park:   { e: "🌳", n: "公園", cost: 15 },
+  school: { e: "🏫", n: "学校", cost: 40, need: 15 },
+  erase:  { e: "🧹", n: "消す", cost: 0 }
+};
+var NEEDS = [ { k: "shop", n: "買い物", r: 3 }, { k: "park", n: "遊ぶ場所", r: 3 }, { k: "school", n: "学ぶ場所", r: 4, from: 15 } ];
+var GOALS = [
+  { t: "家を3軒建てて、道につなぐ", f: function () { return Math.min(1, linkedHouses() / 3); } },
+  { t: "人口を20人に（村から町へ）", f: function () { return Math.min(1, S.pop / 20); } },
+  { t: "人口40人で、箱をぜんぶおろす", f: function () { var b = boxes(); return Math.min(1, S.pop / 40) * (b ? 0.9 : 1); }, ok: function () { return S.pop >= 40 && boxes() === 0; } },
+  { t: "人口80人の市にして、町のまつり", f: function () { return Math.min(1, S.pop / 80); } }
+];
+
+// 地図：はじめる場所を選べる
+var MAPS = {
+  plain: { e: "🌾", n: "平野", w: function () { return false; } },
+  river: { e: "🏞", n: "川の町", w: function (x, y) { return Math.abs(x + Math.round(Math.sin(y * 0.9) * 0.8) - 6) < 1; } },
+  port:  { e: "⚓", n: "港町", w: function (x, y) { return x + y >= 14 || (y >= 8 && x >= 4); } }
+};
+function fresh(m) {
+  m = MAPS[m] ? m : "plain";
+  var g = []; for (var y0 = 0; y0 < N; y0++) for (var x0 = 0; x0 < N; x0++) g.push(MAPS[m].w(x0, y0) ? { k: "water" } : null);
+  for (var y = 0; y < N; y++) { var c = g[y * N + 3]; g[y * N + 3] = c ? { k: "road", w: 1 } : { k: "road" }; }
+  return { g: g, map: m, money: 120, day: 1, pop: 0, goal: 0, done: false };
+}
+function load() { try { var d = JSON.parse(localStorage.getItem(KEY)); if (d && d.g && d.g.length === N * N) return d; } catch (e) {} return fresh("plain"); }
+function rank() { return S.pop >= 60 ? "🏙 市" : S.pop >= 20 ? "🏘 町" : "🛖 村"; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+var S = load(), tool = "road", paused = false, fx = [], walkers = [], banner = null;
+
+function at(x, y) { return x < 0 || y < 0 || x >= N || y >= N ? null : S.g[y * N + x]; }
+function nearRoad(x, y) { return [[1,0],[-1,0],[0,1],[0,-1]].some(function (d) { var c = at(x + d[0], y + d[1]); return c && c.k === "road"; }); }
+function each(fn) { for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) { var c = S.g[y * N + x]; if (c) fn(c, x, y); } }
+function has(k, x, y, r) { var f = false; each(function (c, cx, cy) { if (c.k === k && Math.abs(cx - x) + Math.abs(cy - y) <= r) f = true; }); return f; }
+function unmet(x, y) { return NEEDS.filter(function (n) { return (!n.from || S.pop >= n.from) && !has(n.k, x, y, n.r); }); }
+function linkedHouses() { var n = 0; each(function (c, x, y) { if (c.k === "house" && nearRoad(x, y)) n++; }); return n; }
+function boxes() { var n = 0; each(function (c) { if (c.k === "house" && c.p > 0) n += (c.b || 0); }); return n; }
+
+// 1日すすめる
+function tick() {
+  if (paused) return;
+  S.day++;
+  var pop = 0, income = 0;
+  each(function (c, x, y) {
+    if (c.k !== "house") return;
+    c.p = c.p || 0;
+    var linked = nearRoad(x, y), um = linked ? unmet(x, y) : [], before = c.b || 0;
+    c.b = c.p > 0 ? um.length : 0;
+    if (before > c.b && c.p > 0) for (var i = 0; i < before - c.b; i++) fx.push({ x: x, y: y, t: 0, kind: "drop", d: i * 8 });
+    if (before < c.b) c.need = um.map(function (n) { return n.n; });
+    var cap = 5 - c.b * 1.5;
+    if (linked && c.p < cap && Math.random() < 0.55) { c.p++; fx.push({ x: x, y: y, t: 0, kind: "plus" }); }
+    pop += c.p; income += c.p;
+  });
+  each(function (c, x, y) {
+    if (c.k !== "shop") return;
+    var near = 0; each(function (h, hx, hy) { if (h.k === "house" && Math.abs(hx - x) + Math.abs(hy - y) <= 3) near += h.p || 0; });
+    income += near >= 4 ? 3 : 0;
+  });
+  S.pop = pop; S.money += Math.round(income * 0.6);
+  checkGoal(); save(); ui();
+}
+function checkGoal() {
+  if (S.done) return;
+  var g = GOALS[S.goal], ok = g.ok ? g.ok() : g.f() >= 1;
+  if (!ok) return;
+  S.money += 40 + S.goal * 30;
+  if (S.goal === GOALS.length - 1) { S.done = true; showBanner("町のまつり！", "みんなの箱がおりて、町に明かりがともりました"); }
+  else { showBanner(["町がうごきだした！", "にぎやかになってきた！", "箱が、ぜんぶおりた！"][S.goal], "ごほうび +" + (40 + S.goal * 30) + "円"); S.goal++; }
+}
+function showBanner(t, s) { banner = { t: t, s: s, age: 0 }; }
+
+// 置く
+function place(x, y, drag) {
+  var c = at(x, y), k = tool, msg = document.getElementById("msg");
+  if (x < 0) return;
+  if (k === "erase") {
+    if (!c || c.k === "water" || (drag && c.k !== "road")) return;
+    S.money += Math.floor((c.w ? 8 : T[c.k].cost) / 2); S.g[y * N + x] = c.w ? { k: "water" } : null; recount(); save(); ui(); return;
+  }
+  if (c && c.k === "water" && k === "road") {
+    if (S.money < 8) { msg.innerHTML = "橋は8円です。お金が足りません。"; return; }
+    S.money -= 8; S.g[y * N + x] = { k: "road", w: 1 }; msg.innerHTML = "🌉 橋をかけました（8円）。"; save(); ui(); return;
+  }
+  if (c && c.k === "water") { if (!drag) msg.innerHTML = "水の上には建てられません。<small>道なら橋になります（8円）。</small>"; return; }
+  if (c) { if (!drag) info(x, y); return; }
+  if (T[k].need && S.pop < T[k].need) { msg.innerHTML = T[k].n + "は人口" + T[k].need + "人から建てられます。"; return; }
+  if (S.money < T[k].cost) { msg.innerHTML = "お金が足りません。<small>日がたつと、住む人や店からお金が入ります。</small>"; return; }
+  S.money -= T[k].cost; S.g[y * N + x] = { k: k, p: 0 };
+  fx.push({ x: x, y: y, t: 0, kind: "pop" });
+  if (k === "house" && !nearRoad(x, y)) msg.innerHTML = "家が道につながっていません。<small>となりに道を引くと、人が来ます。</small>";
+  else msg.innerHTML = T[k].e + " " + T[k].n + "を置きました。";
+  checkGoal(); save(); ui();
+}
+function recount() { var p = 0; each(function (c) { if (c.k === "house") p += c.p || 0; }); S.pop = p; }
+function info(x, y) {
+  var c = at(x, y), msg = document.getElementById("msg");
+  if (c.k === "house") {
+    var um = nearRoad(x, y) ? unmet(x, y) : null;
+    msg.innerHTML = "🏠 家（" + (c.p || 0) + "人）" + (um === null ? "<small>道につながっていないので、まだだれも来ません。</small>"
+      : um.length ? "<small>箱 " + um.length + "こ：近くに" + um.map(function (n) { return n.n; }).join("・") + "がありません。この人のせいではありません。</small>"
+      : "<small>箱はありません。暮らしに要る場所がそろっています。</small>");
+  } else msg.innerHTML = T[c.k].e + " " + T[c.k].n + "<small>" + ({ road: "家は道のとなりに建てると人が来ます。", shop: "近く（3マス）に4人以上住むと、お金が入ります。", park: "近く（3マス）の家の「遊ぶ場所」の箱がおります。", school: "近く（4マス）の家の「学ぶ場所」の箱がおります。" })[c.k] + "</small>";
+}
+
+// 絵
+var cv = document.getElementById("cv"), ctx = cv.getContext("2d"), W, H, TW, TH, HU, OX, OY, DPR = 1, Z = 1, PX = 0, PY = 0;
+function size() {
+  var dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 456;
+  W = w; H = Math.round(w * 0.66);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + "px";
+  DPR = dpr; clampView();
+  TW = W / (N + 0.6); TH = TW / 2; HU = TH * 0.95; OX = W / 2; OY = H * 0.2;
+}
+function P(x, y, z) { return [OX + (x - y) * TW / 2, OY + (x + y) * TH / 2 - z * HU]; }
+function poly(pts, fill) { ctx.beginPath(); pts.forEach(function (p, i) { i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
+function shade(hex, f) {
+  var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  function k(v) { return Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)))); }
+  return "#" + ((1 << 24) | (k(r) << 16) | (k(g) << 8) | k(b)).toString(16).slice(1);
+}
+function box(x, y, w, d, z, h, c) {
+  poly([P(x, y + d, z + h), P(x + w, y + d, z + h), P(x + w, y + d, z), P(x, y + d, z)], shade(c, -0.12));
+  poly([P(x + w, y, z + h), P(x + w, y + d, z + h), P(x + w, y + d, z), P(x + w, y, z)], shade(c, -0.3));
+  poly([P(x, y, z + h), P(x + w, y, z + h), P(x + w, y + d, z + h), P(x, y + d, z + h)], shade(c, 0.12));
+}
+function B(cx, cy, w, d, z, h, c) { box(cx - w / 2, cy - d / 2, w, d, z, h, c); }
+var G = 0.25; // 地面の高さ
+function building(c, x, y, s) {
+  var cx = x + 0.5, cy = y + 0.5, z = G;
+  if (c.k === "house") {
+    var lit = S.done;
+    B(cx, cy, 0.62 * s, 0.56 * s, z, 0.5 * s, "#e6d6b8");
+    B(cx, cy, 0.7 * s, 0.64 * s, z + 0.5 * s, 0.14 * s, "#b5523b");
+    B(cx, cy, 0.44 * s, 0.38 * s, z + 0.64 * s, 0.12 * s, "#9c4431");
+    if (lit) B(cx + 0.2, cy + 0.28, 0.08, 0.08, z + 0.2, 0.12, "#ffd36b");
+  } else if (c.k === "shop") {
+    B(cx, cy, 0.74 * s, 0.6 * s, z, 0.55 * s, "#7aa6cf");
+    B(cx, cy + 0.06, 0.82 * s, 0.7 * s, z + 0.4 * s, 0.08 * s, "#f2f2f2");
+    B(cx, cy, 0.74 * s, 0.6 * s, z + 0.55 * s, 0.06 * s, "#52708e");
+  } else if (c.k === "park") {
+    B(cx, cy, 0.9, 0.9, z, 0.03, "#7fbf6a");
+    [[-0.2, -0.18], [0.2, 0.15], [-0.15, 0.22]].forEach(function (o, i) {
+      B(cx + o[0], cy + o[1], 0.08, 0.08, z, 0.25 * s, "#8a6a48");
+      B(cx + o[0], cy + o[1], 0.3 * s, 0.3 * s, z + 0.25 * s, 0.3 * s, i % 2 ? "#5f9a52" : "#6fae5e");
+    });
+  } else if (c.k === "school") {
+    B(cx, cy, 0.82 * s, 0.66 * s, z, 0.9 * s, "#ead9a0");
+    B(cx, cy, 0.86 * s, 0.7 * s, z + 0.9 * s, 0.08 * s, "#85633f");
+    B(cx + 0.25, cy - 0.2, 0.04, 0.04, z + 0.98 * s, 0.45 * s, "#555");
+    B(cx + 0.31, cy - 0.2, 0.12, 0.03, z + 1.3 * s, 0.12 * s, "#c0392b");
+  }
+}
+function roofTop(c) { return c.k === "house" ? 0.8 : c.k === "school" ? 1.1 : 0.7; }
+var hover = null;
+function clampView() {
+  Z = Math.max(1, Math.min(3, Z));
+  PX = Math.min(0, Math.max(W - W * Z, PX)); PY = Math.min(0, Math.max(H - H * Z, PY));
+}
+function zoomAt(nz, sx, sy) { var wx = (sx - PX) / Z, wy = (sy - PY) / Z; Z = Math.max(1, Math.min(3, nz)); PX = sx - wx * Z; PY = sy - wy * Z; clampView(); }
+function draw(now) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+  ctx.setTransform(DPR * Z, 0, 0, DPR * Z, DPR * PX, DPR * PY);
+  var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  poly([P(-0.3, -0.3, 0), P(N + 0.3, -0.3, 0), P(N + 0.3, N + 0.3, 0), P(-0.3, N + 0.3, 0)], dark ? "#2c3a44" : "#cfe0ea");
+  for (var s = 0; s < 2 * N; s++) for (var x = 0; x < N; x++) {
+    var y = s - x; if (y < 0 || y >= N) continue;
+    var c = at(x, y), isH = hover && hover[0] === x && hover[1] === y;
+    var col = c && c.k === "road" ? (c.w ? "#9b7b58" : "#8d8a83") : c && c.k === "water" ? ((x + y) % 2 ? "#6f9fc6" : "#6a9ac2") : ((x + y) % 2 ? "#a9cf8c" : "#a2c985");
+    if (isH) col = "#e3cf86";
+    if (c && c.k === "water") box(x, y, 1, 1, 0, G * 0.6, col); else box(x, y, 1, 1, 0, G, col);
+    if (c && c.k === "road") { var a = P(x + 0.45, y + 0.45, G + 0.001), b2 = P(x + 0.55, y + 0.55, G + 0.001); ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.fillRect(a[0] - 1, a[1] - 1, 2, 2); }
+  }
+  // 歩く人
+  walkers.forEach(function (w) {
+    var p = P(w.x, w.y, G); ctx.fillStyle = w.c; ctx.beginPath(); ctx.arc(p[0], p[1] - 4, 2.6, 0, 7); ctx.fill();
+  });
+  // 建物（奥から手前へ）
+  for (s = 0; s < 2 * N; s++) for (x = 0; x < N; x++) {
+    y = s - x; if (y < 0 || y >= N) continue;
+    c = at(x, y); if (!c || c.k === "road" || c.k === "water") continue;
+    var sc = 1; fx.forEach(function (f) { if (f.kind === "pop" && f.x === x && f.y === y) sc = 0.6 + 0.4 * Math.min(1, f.t / 12) + Math.sin(Math.min(1, f.t / 12) * Math.PI) * 0.15; });
+    building(c, x, y, sc);
+    if (c.k === "house" && c.b > 0) for (var i = 0; i < c.b; i++) {
+      var bob = Math.sin(now / 400 + x + y + i) * 0.04;
+      B(x + 0.5 + (i - (c.b - 1) / 2) * 0.3, y + 0.5, 0.26, 0.26, G + roofTop(c) + 0.15 + bob, 0.2, "#a7794b");
+    }
+    if (c.k === "house" && !nearRoad(x, y)) { var q = P(x + 0.5, y + 0.5, G + 1.1); ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#a8553f"; ctx.fillText("？", q[0], q[1]); }
+    if (S.done && c.k === "house") { var l = P(x + 0.5, y + 0.5, G + 1.25 + Math.sin(now / 300 + x) * 0.05); ctx.fillStyle = "#ffcf5a"; ctx.beginPath(); ctx.arc(l[0], l[1], 3.5, 0, 7); ctx.fill(); }
+  }
+  // 小さな動き
+  fx.forEach(function (f) {
+    var c2 = at(f.x, f.y), top = c2 ? roofTop(c2) : 0.5, t = f.t - (f.d || 0); if (t < 0) return;
+    if (f.kind === "plus") { var p = P(f.x + 0.5, f.y + 0.5, G + top + 0.3 + t * 0.02); ctx.globalAlpha = Math.max(0, 1 - t / 40); ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#3f7a3a"; ctx.fillText("+1", p[0], p[1]); ctx.globalAlpha = 1; }
+    if (f.kind === "drop") {
+      var zz = G + top + 0.35 - Math.min(1, t / 20) * (top + 0.1); ctx.globalAlpha = Math.max(0, 1 - t / 45);
+      B(f.x + 0.85, f.y + 0.5, 0.2, 0.2, Math.max(G, zz), 0.2, "#a7794b");
+      var tp = P(f.x + 0.5, f.y + 0.5, G + top + 0.6); ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#85633f"; ctx.fillText("ほどけた", tp[0], tp[1] - t * 0.3); ctx.globalAlpha = 1;
+    }
+  });
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (banner) drawBanner();
+}
+// 山場：マンガの集中線とことば
+function drawBanner() {
+  var b = banner, k = Math.min(1, b.age / 10), cx = W / 2, cy = H * 0.45;
+  ctx.save(); ctx.globalAlpha = b.age > 110 ? Math.max(0, 1 - (b.age - 110) / 20) : 1;
+  ctx.fillStyle = "rgba(255,253,247,.88)"; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "rgba(40,35,30,.55)";
+  for (var i = 0; i < 64; i++) {
+    var a = i / 64 * Math.PI * 2 + (i % 3) * 0.02, r1 = (0.2 + (i * 37 % 10) / 50) * W * (1.4 - 0.4 * k), r2 = W;
+    ctx.lineWidth = 1 + (i % 4) * 0.6; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1 * 0.7); ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2 * 0.7); ctx.stroke();
+  }
+  ctx.textAlign = "center"; ctx.fillStyle = "#2b2924";
+  var fs = Math.round(W * 0.085 * (1.3 - 0.3 * k)); ctx.font = "900 " + fs + "px sans-serif";
+  ctx.lineWidth = 6; ctx.strokeStyle = "#fff"; ctx.strokeText(b.t, cx, cy); ctx.fillText(b.t, cx, cy);
+  ctx.font = "600 14px sans-serif"; ctx.fillStyle = "#6b6355"; ctx.fillText(b.s, cx, cy + fs * 0.9);
+  ctx.restore();
+}
+
+// さわる
+function pick(ev) {
+  var rc = cv.getBoundingClientRect(), sx = (ev.clientX - rc.left - PX) / Z, sy = (ev.clientY - rc.top - PY) / Z + G * HU;
+  var a = (sx - OX) / (TW / 2), b = (sy - OY) / (TH / 2), x = Math.floor((a + b) / 2), y = Math.floor((b - a) / 2);
+  return x < 0 || y < 0 || x >= N || y >= N ? null : [x, y];
+}
+var down = false, last = null, pts = {}, pinch = null, moved = 0, startP = null;
+function local(ev) { var rc = cv.getBoundingClientRect(); return [ev.clientX - rc.left, ev.clientY - rc.top]; }
+function paints() { return tool === "road" || tool === "erase"; }
+cv.addEventListener("pointerdown", function (ev) {
+  if (banner) { banner.age = Math.max(banner.age, 110); return; }
+  try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
+  pts[ev.pointerId] = local(ev);
+  var ids = Object.keys(pts);
+  if (ids.length === 2) {
+    down = false; var a = pts[ids[0]], b = pts[ids[1]];
+    pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: Z, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], px: PX, py: PY };
+    return;
+  }
+  down = true; moved = 0; startP = local(ev);
+  var p = pick(ev); last = p ? p.join() : null;
+  if (p && paints()) place(p[0], p[1], false);
+});
+cv.addEventListener("pointermove", function (ev) {
+  var p = pick(ev); hover = p;
+  if (pts[ev.pointerId]) pts[ev.pointerId] = local(ev);
+  var ids = Object.keys(pts);
+  if (pinch && ids.length === 2) {
+    var a = pts[ids[0]], b = pts[ids[1]], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    var nz = pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d;
+    var wx = (pinch.m[0] - pinch.px) / pinch.z, wy = (pinch.m[1] - pinch.py) / pinch.z;
+    Z = Math.max(1, Math.min(3, nz)); PX = m[0] - wx * Z; PY = m[1] - wy * Z; clampView(); return;
+  }
+  if (!down) return;
+  if (!paints()) {
+    var l = local(ev), dx = l[0] - startP[0], dy = l[1] - startP[1]; moved += Math.abs(dx) + Math.abs(dy);
+    if (Z > 1) { PX += dx; PY += dy; clampView(); } startP = l; return;
+  }
+  if (p && p.join() !== last) { last = p.join(); place(p[0], p[1], true); }
+});
+function up(ev) {
+  var was = down && !pinch && !paints() && moved < 8;
+  delete pts[ev.pointerId];
+  if (Object.keys(pts).length < 2) pinch = null;
+  if (was) { var p = pick(ev); if (p) place(p[0], p[1], false); }
+  down = false;
+}
+cv.addEventListener("pointerup", up);
+cv.addEventListener("pointercancel", function (ev) { delete pts[ev.pointerId]; pinch = null; down = false; });
+cv.addEventListener("wheel", function (ev) { ev.preventDefault(); var l = local(ev); zoomAt(Z * (ev.deltaY < 0 ? 1.15 : 1 / 1.15), l[0], l[1]); }, { passive: false });
+document.getElementById("zin").onclick = function () { zoomAt(Z * 1.4, W / 2, H / 2); };
+document.getElementById("zout").onclick = function () { zoomAt(Z / 1.4, W / 2, H / 2); };
+cv.addEventListener("pointerleave", function () { hover = null; });
+
+// 画面の数字
+function ui() {
+  document.getElementById("sDay").textContent = "📅 " + S.day + "日目";
+  document.getElementById("sPop").textContent = rank() + " 👥 " + S.pop + "人";
+  document.getElementById("sMoney").textContent = "💰 " + S.money + "円";
+  var b = boxes(); document.getElementById("sBox").textContent = "📦 箱 " + b;
+  var g = GOALS[S.goal];
+  document.getElementById("goal").innerHTML = S.done ? "<b>目標クリア！</b> まつりの町になりました。好きなだけ町を広げてください。"
+    : "<b>目標 " + (S.goal + 1) + "/" + GOALS.length + "</b>　" + g.t;
+  document.getElementById("meter").style.width = (S.done ? 100 : Math.round(g.f() * 100)) + "%";
+  [].forEach.call(document.querySelectorAll(".tool"), function (bt) {
+    var t = T[bt.dataset.k]; bt.setAttribute("aria-pressed", bt.dataset.k === tool);
+    bt.disabled = !!(t.need && S.pop < t.need);
+    if (t.need) bt.querySelector("small").textContent = S.pop < t.need ? "人口" + t.need + "〜" : t.cost + "円";
+  });
+  out();
+}
+var tl = document.getElementById("tools");
+Object.keys(T).forEach(function (k) {
+  var t = T[k], bt = document.createElement("button"); bt.className = "tool"; bt.dataset.k = k;
+  bt.innerHTML = "<b>" + t.e + "</b>" + t.n + "<br><small>" + (k === "erase" ? "半分もどる" : t.cost + "円") + "</small>";
+  bt.onclick = function () { tool = k; document.getElementById("msg").innerHTML = T[k].e + " " + T[k].n + "：" + (k === "road" ? "道はなぞると続けて引けます" : k === "erase" ? "置いたものをさわると消えます" : "マスをさわると置きます"); ui(); };
+  tl.appendChild(bt);
+});
+document.getElementById("pause").onclick = function () { paused = !paused; this.textContent = paused ? "▶ 動かす" : "⏸ 止める"; };
+var mp = document.getElementById("maps");
+Object.keys(MAPS).forEach(function (k) {
+  var b = document.createElement("button"); b.className = "btn"; b.style.flex = "1"; b.textContent = MAPS[k].e + " " + MAPS[k].n;
+  b.onclick = function () {
+    if (S.pop > 0 && !b.dataset.c) { b.dataset.c = 1; b.textContent = "町が消えます。もう一度"; setTimeout(function () { b.textContent = MAPS[k].e + " " + MAPS[k].n; delete b.dataset.c; }, 3000); return; }
+    S = fresh(k); fx = []; walkers = []; save(); ui(); mp.hidden = true;
+    document.getElementById("msg").innerHTML = MAPS[k].e + " " + MAPS[k].n + "で、新しい町をはじめました。<small>水の上に道を引くと橋になります（8円）。</small>";
+  };
+  mp.appendChild(b);
+});
+document.getElementById("reset").onclick = function () { mp.hidden = !mp.hidden; };
+
+// 歩く人（道の上だけ）
+function walk() {
+  var roads = []; each(function (c, x, y) { if (c.k === "road") roads.push([x, y]); });
+  var want = Math.min(24, Math.floor(S.pop / 2));
+  while (walkers.length < want && roads.length) { var r = roads[Math.floor(Math.random() * roads.length)]; walkers.push({ x: r[0] + 0.5, y: r[1] + 0.5, tx: r[0] + 0.5, ty: r[1] + 0.5, c: ["#c46a4e", "#52708e", "#5f7358", "#85633f", "#b07aa1"][walkers.length % 5] }); }
+  walkers.length = Math.min(walkers.length, want);
+  walkers.forEach(function (w) {
+    var dx = w.tx - w.x, dy = w.ty - w.y;
+    if (Math.abs(dx) + Math.abs(dy) < 0.02) {
+      var cx = Math.floor(w.x), cy = Math.floor(w.y), opts = [[1,0],[-1,0],[0,1],[0,-1]].filter(function (d) { var c = at(cx + d[0], cy + d[1]); return c && c.k === "road"; });
+      if (!opts.length) { var c0 = at(cx, cy); if (!c0 || c0.k !== "road") w.dead = true; return; }
+      var d = opts[Math.floor(Math.random() * opts.length)]; w.tx = cx + d[0] + 0.5; w.ty = cy + d[1] + 0.5;
+    } else { w.x += Math.sign(dx) * Math.min(Math.abs(dx), 0.02); w.y += Math.sign(dy) * Math.min(Math.abs(dy), 0.02); }
+  });
+  walkers = walkers.filter(function (w) { return !w.dead; });
+}
+function frame(now) {
+  walk();
+  fx.forEach(function (f) { f.t++; }); fx = fx.filter(function (f) { return f.t < 60; });
+  if (banner) { banner.age++; if (banner.age > 130) banner = null; }
+  draw(now); requestAnimationFrame(frame);
+}
+setInterval(function () { if (!document.hidden && !banner) tick(); }, 2500);
+
+// 反応
+var CHIPS = ["置くのが楽しい", "人がふえるのが楽しい", "箱がおりるのが楽しい", "お金のやりくり", "目標があるのが良い", "まつりの場面", "むずかしい", "たいくつ", "画面が小さい", "もっと広い町がいい"];
+function rload() { try { return JSON.parse(localStorage.getItem(RKEY)) || {}; } catch (e) { return {}; } }
+var R = rload(); R.town = R.town || { r: null, tags: [] };
+function rsave() { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) {} }
+var ch = document.getElementById("chips");
+CHIPS.forEach(function (t) { var b = document.createElement("button"); b.textContent = t; b.onclick = function () { var i = R.town.tags.indexOf(t); if (i < 0) R.town.tags.push(t); else R.town.tags.splice(i, 1); rsave(); rui(); }; ch.appendChild(b); });
+[].forEach.call(document.querySelectorAll("#react button"), function (b) { b.onclick = function () { R.town.r = +b.dataset.v; R.town.date = new Date().toISOString().slice(0, 10); rsave(); rui(); }; });
+function rui() {
+  [].forEach.call(document.querySelectorAll("#react button"), function (b) { b.setAttribute("aria-pressed", R.town.r === +b.dataset.v); });
+  [].forEach.call(ch.children, function (b) { b.setAttribute("aria-pressed", R.town.tags.indexOf(b.textContent) >= 0); });
+  out();
+}
+function out() {
+  var o = document.getElementById("out"); if (!o) return;
+  o.value = "ジャンル試作1 町づくり：" + (R.town.r === null ? "（まだ）" : ["😆楽しい", "🙂ふつう", "🙅いまいち"][R.town.r]) +
+    "\n気づき：" + (R.town.tags.join("・") || "なし") + "\n記録：" + S.day + "日目・人口" + S.pop + "・目標" + (S.done ? "全クリア" : (S.goal + 1) + "/" + GOALS.length) + "・箱" + boxes();
+}
+document.getElementById("copy").onclick = function () { var o = document.getElementById("out"); o.select(); try { navigator.clipboard.writeText(o.value); } catch (e) { document.execCommand("copy"); } this.textContent = "コピーしました"; };
+
+window.addEventListener("resize", size);
+window.addEventListener("storage", function (e) { if (e.key === KEY) S = load(); if (e.key === RKEY) { R = rload(); R.town = R.town || { r: null, tags: [] }; rui(); } ui(); });
+size(); ui(); rui(); requestAnimationFrame(frame);
+if (!S.pop && S.day === 1) document.getElementById("msg").innerHTML = "まずは🏠家を、まん中の道のとなりに置いてみてください。<small>家・店・公園が近くにあると、箱が出ません。</small>";
+</script>
+</body>
+</html>

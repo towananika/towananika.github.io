@@ -1900,6 +1900,8 @@
   var THEMES = [["auto","◐"], ["light","☀"], ["dark","☾"]];
   var theme = "auto";
   try { var tv = localStorage.getItem("remitech-theme"); if (tv) theme = tv; } catch (e) {}
+  // ?theme=auto|light|dark でその明るさで開く（保存はしない）。REMITECH のタスクの枠が、設定の明るさに合わせるのに使う（2026-12-08）
+  try { var qtheme = new URLSearchParams(location.search).get("theme"); if (/^(auto|light|dark)$/.test(qtheme || "")) theme = qtheme; } catch (e) {}
   function applyTheme() {
     if (theme === "auto") document.documentElement.removeAttribute("data-theme");
     else document.documentElement.setAttribute("data-theme", theme);
@@ -1914,6 +1916,8 @@
 
   var lang = "en";
   try { var sv = localStorage.getItem("remitech-lang"); if (T[sv]) lang = sv; } catch (e) {}
+  // ?lang=ja|ko|en でその言語で開く（保存はしない）。REMITECH のタスク（/remitech/owner/tasks/）が枠の中をそのページの言語で出すのに使う（2026-12-08）
+  try { var qlang = new URLSearchParams(location.search).get("lang"); if (T[qlang]) lang = qlang; } catch (e) {}
 
   var view = document.getElementById("view");
   var navEl = document.getElementById("nav");
@@ -6958,12 +6962,14 @@
     if (/^REPLY/i.test(tk.task)) return short ? t("lkReplyShort") : t("lkReply");
     return null;
   }
+  // タスクタブのチャンネル別タグ（いいね回り用）。英語だけ（2026-12-08 remitech「英語のみで、今のように切れても良い」）。
+  // NACHA は いいね回りガイド /nacha/like/ のタグから。ほかは前の日本語タグを英語に置きかえたもの
   var LK_KEYWORDS = {
-    hiyoko: { X: ["Web3Gaming", "GameFi", "P2E"], IG: ["かわいいもの好きな人と繋がりたい", "キャラクター好きと繋がりたい", "Kawaii"] },
-    nacha: { X: ["Memecoin", "Pionex", "Web3"], IG: ["Memecoin", "Web3Community", "Nezha"] },
-    reel: { X: ["Web3Gaming", "GameFi", "GamingCommunity"], IG: ["ゲーム好きな人と繋がりたい", "GamingCommunity", "ゲームレビュー"] },
-    ret: { X: ["推し活", "ライブ好きと繋がりたい", "フォロバ"], IG: ["推し活好きな人と繋がりたい", "ライブ好きな人と繋がりたい", "グッズ"] },
-    yuyu: { X: ["寺社巡り", "お寺巡り", "フォロバ"], IG: ["寺社仏閣好きな人と繋がりたい", "お寺巡り", "TemplePhotography"] }
+    hiyoko: { X: ["Web3Gaming", "GameFi", "P2E"], IG: ["Kawaii", "KawaiiArt", "CharacterDesign"] },
+    nacha: { X: ["chibiart", "OCart", "4koma"], IG: ["chibiart", "4koma", "kawaiiart"] },
+    reel: { X: ["Web3Gaming", "GameFi", "GamingCommunity"], IG: ["GamingCommunity", "GameReview", "Gamer"] },
+    ret: { X: ["Oshikatsu", "LiveMusic", "Concert"], IG: ["Oshikatsu", "LiveMusic", "Merch"] },
+    yuyu: { X: ["Temple", "Buddhism", "Cambodia"], IG: ["TemplePhotography", "Buddhism", "Cambodia"] }
   };
   function lkKeywordsHTML(li) {
     var tags = (LK_KEYWORDS[li.channel] || {})[li.platform] || [];
@@ -8743,7 +8749,7 @@
       if (!raw) return;
       sessionStorage.removeItem("remitech-reload-state");
       var st = JSON.parse(raw);
-      if (st.lang && T[st.lang]) lang = st.lang;
+      if (st.lang && T[st.lang] && !T[qlang]) lang = st.lang;  // ?lang= で開いたとき（REMITECH のタスクの枠）は、前の画面の言語より ?lang= を優先（2026-12-08）
       if (st.tab) tab = st.tab;
       if (typeof st.filter === "string") filter = st.filter;
       if (typeof st.prepSearch === "string") prepSearch = st.prepSearch;

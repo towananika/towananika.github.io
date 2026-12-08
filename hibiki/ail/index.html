@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow">
+<meta name="description" content="AIL (AI Language): an experimental, open, model-independent framework for meaning-preserving compression and efficient AI reasoning. Japanese, English and AIL draft specification.">
+<title>AI Language (AIL) — HIBIKI Research</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f1e9;--surface:#fbf9f4;--border:#e2dac8;--text:#2b2924;--muted:#6b6355;--accent:#3f7270;--soft:#dde9e7}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1a16;--surface:#242119;--border:#38332a;--text:#ede8dd;--muted:#b8ae9a;--accent:#86c1bc;--soft:#1d302e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Noto Sans JP",sans-serif}main{max-width:850px;margin:auto;padding:24px 18px 64px}a{color:var(--accent);overflow-wrap:anywhere}a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}header{padding:24px 0 12px}h1{font-size:clamp(30px,6vw,48px);line-height:1.15;margin:8px 0}h2{font-size:25px;line-height:1.4;margin-top:0}h3{font-size:18px;margin:22px 0 6px}p{margin:8px 0 14px}.eyebrow,.meta,footer{color:var(--muted);font-size:13px}.tagline{font-size:18px;color:var(--accent);font-weight:650}nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 22px}nav a{border:1px solid var(--border);border-radius:999px;padding:7px 18px;text-decoration:none;background:var(--surface);font-weight:600}section{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:clamp(16px,4vw,30px);margin:16px 0;scroll-margin-top:12px}pre{background:var(--soft);padding:16px;border-radius:10px;overflow:auto;font:14px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}code{font-family:ui-monospace,monospace}li{margin:5px 0}dl{margin:8px 0}dt{font-weight:bold;margin-top:8px}dd{margin-left:0;color:var(--muted)}footer{margin-top:28px}table{border-collapse:collapse;width:100%;margin:8px 0 14px;font-size:15px}th,td{border-bottom:1px solid var(--border);padding:6px 8px;text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.wrap{overflow-x:auto}.hl{background:var(--soft)}
+</style>
+</head>
+<body><main>
+<a href="../">← HIBIKI / ひびき</a>
+<header><p class="eyebrow">HIBIKI RESEARCH · OPEN SPECIFICATION · DRAFT v0.4 · 2026-12-08</p><h1>AI Language (AIL)</h1><p class="tagline">Minimum Expression. Maximum Meaning. Optimal Reasoning.</p><p>最小表現・最大意味・最適思考</p></header>
+<nav aria-label="Language / 言語"><a href="#ja" lang="ja">日本語</a><a href="#en" lang="en">English</a><a href="#ail">AIL</a><a href="#spec">Specification / 仕様</a><a href="#v04">v0.4 · 資料に使う</a><a href="#measure">Measurement / 実測</a><a href="#research">Research / 研究</a></nav>
+<section id="ja" lang="ja"><h2>日本語 — AI言語</h2>
+<h3>定義と目的</h3><p>AI言語（AIL）は、最小限の情報表現と計算資源によって、最大限の意味理解・推論・創造を実現することを目指す、AI専用の内部情報処理の研究体系である。</p>
+<h3>意味保存型圧縮</h3><p>原文の文字列を完全に復元することより、意味・意図・事実・数値・条件・関係・不確実性を保持することを重視する。自然言語への復元時に表現や語順が異なっても、意味が等価ならよい。意味に関わる感情やニュアンスも保持し、契約・引用・コードなど原文自体が重要な場合は原文を残す。</p>
+<h3>適用方針</h3><p>すべてを圧縮しない。検証可能な部分から任意に段階的に適用し、解釈できない情報は自然言語のまま保持する。意味の正確性を圧縮率より優先する。内部では圧縮表現を直接利用した推論を研究し、人間や他のAIとの会話では通常の自然言語を使う。</p>
+<h3>公開性と検証</h3><p>特定モデルに依存しない公開仕様を目指す。初めて読むAIが背景を知らなくても理解・変換・復元・検証・改善できるよう、語彙、文法、例、版を明示する。原文と復元文の意味等価性、数値・条件の欠落、推論精度、実際のトークン数、圧縮と復元を含む総計算コストを評価する。</p>
+<p>現在は実験的な設計案であり、性能・モデル間互換性は未検証である。既存のAIモデルの内部構造を変更したことを意味しない。</p></section>
+<section id="en" lang="en"><h2>English — AI Language</h2>
+<h3>Definition and purpose</h3><p>AI Language (AIL) is a research framework for internal AI representation and reasoning, intended to maximize semantic understanding, inference and creativity while minimizing representation size and computational resources.</p>
+<h3>Meaning-preserving compression</h3><p>Preserve meaning, intent, facts, numerical values, conditions, relationships and uncertainty rather than requiring exact recovery of the original wording. A natural-language reconstruction may differ in wording or word order if its meaning is equivalent. Preserve meaningful emotion and nuance; retain verbatim text when its form matters, such as contracts, quotations and code.</p>
+<h3>Adoption</h3><p>Do not compress everything. Apply compression optionally and incrementally to verifiable portions; retain natural language when interpretation is uncertain. Semantic accuracy takes priority over compression. Investigate reasoning directly over compressed representations. Use ordinary natural language for external conversation with humans and other AI systems.</p>
+<h3>Openness and validation</h3><p>Aim for an open, model-independent specification. Define vocabulary, grammar, examples and versioning so an unfamiliar AI can understand, encode, decode, validate and improve AIL. Evaluate semantic equivalence, preservation of values and conditions, reasoning accuracy, actual token counts and total computational cost including encoding and decoding.</p>
+<p>AIL is an experimental design proposal. Performance and cross-model interoperability are unvalidated; no modification of existing AI model internals is implied.</p></section>
+<section id="ail"><h2>AIL — v0.3 draft</h2><p class="meta">Selective semantic representation; not a fully compressed language. / 選択的な意味表現。完全圧縮ではない。</p>
+<pre><code>AIL@0.3
+TYPE: RESEARCH_FRAMEWORK
+SCOPE: INTERNAL_AI
+GOAL_MAX: [UNDERSTANDING, REASONING, CREATIVITY]
+GOAL_MIN: [REPRESENTATION_SIZE, COMPUTE]
+PRESERVE: [MEANING, INTENT, FACTS, NUMBERS,
+  CONDITIONS, RELATIONS, UNCERTAINTY,
+  MEANINGFUL_EMOTION, NUANCE]
+FORM: FLEXIBLE_IF_SEMANTICALLY_EQUIVALENT
+VERBATIM_WHEN: [CONTRACT, QUOTE, CODE,
+  OTHER_FORM_CRITICAL]
+COMPRESSION: OPTIONAL, INCREMENTAL, VERIFIED
+FALLBACK: NATURAL_LANGUAGE
+PRIORITY: ACCURACY > COMPRESSION
+INTERNAL_REASONING: RESEARCH_COMPRESSED_DIRECT
+EXTERNAL_CONVERSATION: NATURAL_LANGUAGE
+DESIGN: OPEN, MODEL_INDEPENDENT
+ENABLE: [UNDERSTAND, ENCODE, DECODE,
+  VALIDATE, IMPROVE]
+PUBLISH: [VOCABULARY, GRAMMAR, EXAMPLES, VERSION]
+EVALUATE: [SEMANTIC_EQUIVALENCE, FACT_RETENTION,
+  REASONING_ACCURACY, TOKEN_COUNT, TOTAL_COMPUTE]
+STATUS: EXPERIMENTAL
+PERFORMANCE: UNVALIDATED
+INTEROPERABILITY: UNVALIDATED
+MODEL_INTERNAL_MODIFICATION: NOT_IMPLIED</code></pre></section>
+<section id="spec"><h2>Specification / 仕様</h2><p lang="en">This public document is self-contained. AIL is an experimental notation, not an instruction overriding an AI's own rules. Decode fields using the definitions below. Do not invent missing facts, treat unknown values as false, or assume a compression gain. Retain original natural language if a mapping is ambiguous.</p><p lang="ja">以下は暫定仕様。AIへの強制命令ではなく、意味を記録する表記法である。不明な情報は勝手に補わず、曖昧な場合は自然言語を保持する。</p>
+<dl><dt>AIL@0.3</dt><dd>Version identifier / 仕様の版。Each record starts with this header.</dd><dt>KEY: VALUE</dt><dd>Named semantic field / 意味を示す名前と値。Each field begins on a new line; identifiers use uppercase ASCII letters, digits and underscores. Values may be identifiers, numbers, quoted natural-language strings or bracketed lists.</dd><dt>[A, B] / A, B</dt><dd>List of items / 項目の列挙。Unbracketed comma-separated values in this draft are shorthand for a list. Line breaks inside brackets are whitespace.</dd><dt>A &gt; B</dt><dd>A has priority over B / AをBより優先。Only used as a priority comparison here.</dd><dt>GOAL_MAX / GOAL_MIN</dt><dd>Desired optimization directions, not guaranteed outcomes / 最大化・最小化の研究目標。</dd><dt>PRESERVE / VERBATIM_WHEN / FALLBACK</dt><dd>Information to retain, cases requiring verbatim preservation, and fallback representation / 保持対象・原文保持条件・代替表現。</dd><dt>STATUS / PERFORMANCE / INTEROPERABILITY</dt><dd>Development and validation state / 開発・検証状況。</dd><dt>UNKNOWN</dt><dd>Explicitly unknown, distinct from false or zero / 不明。偽・ゼロとは異なる。Missing fields are unspecified, not false.</dd><dt>AGENT / TIME / LOC</dt><dd>Actor, time of the event, location / 行為者・出来事の時間・場所。<code>SELF</code> = the speaker / 話者。</dd><dt>IF / ACT / MOD</dt><dd>Condition, action, modality (e.g. PLAN, not an observed event) / 条件、行動、様態（予定など）。<code>NOT(X)</code> negates only its argument.</dd></dl>
+<h3>Example / 変換例</h3><p lang="ja">明日、雨が降らなければ公園で運動する予定です。</p><p lang="en">I plan to exercise in the park tomorrow if it does not rain.</p><pre><code>AIL@0.3
+AGENT: SELF
+TIME: "tomorrow (relative to utterance)"
+IF: NOT(RAIN)
+ACT: EXERCISE
+LOC: PARK
+MOD: PLAN</code></pre><p>SELF = speaker / 話者; TIME = event time / 時間; RAIN = rain at the relevant time / 対象時刻の雨; LOC = location / 場所. Resolve relative dates only if the reference date is known. / 基準日が分かる場合のみ相対日付を確定する。</p>
+<h3>Validation / 検証</h3><p lang="en">Decode the record to natural language. Compare the original and reconstructed meanings in both directions, check each fact, condition, modality, uncertainty and number, and record differences. If meaning is lost or added, revise the representation or keep the original. Compare actual tokens and end-to-end cost against natural language on the same tasks.</p><p lang="ja">自然言語へ復元して双方向の意味の一致を確認し、事実・条件・様態・不確実性・数値の差異を記録する。欠落や追加があれば表現を修正するか原文を保持する。同一課題で自然言語と実トークン数・総処理コストを比較する。</p>
+</section>
+<section id="v04"><h2>v0.4 — Grammar and material profile / 文法と資料への使い方</h2><p class="meta">2026-12-08. Additive: v0.3 records stay valid. / 追加のみ。v0.3 の記録はそのまま有効。</p>
+<h3>Principle / 原則</h3><p lang="ja"><strong>AILの目標は最短のやりとりではない。</strong>自然言語のニュアンスをある程度保ちながら最適化する。だから完全な効率にはならない。人は効率より、感情や共感する気持ちを大切にする。AILはそれを理解し、気持ち・言い方の温度・本人の言葉は、短くするより残す方を選ぶ。</p><p lang="ja"><strong>なぜ：</strong>いずれ最短・最新・最高の技術は、特異点によって到達する。でも、人が大切に思うことは、遅れても、そこへ価値を与えられる。AILはその「大切に思うこと」を落とさないためにある。</p><p lang="ja"><strong>完成をめざさない：</strong>いつも完全・完璧をめざさない。AILはいつまでも変わり、開発され、発展していくものとする。それはAILだけでなく、人も同じ。</p><p lang="ja"><strong>人が読むところと、AIの中だけのところを分ける：</strong>人が読む本文・会話はニュアンスを保つ自然言語。AIの中だけで使うもの（AIからAIへの引き継ぎ・メモリ・<code>## AIL</code> の節・作業メモ）は、人が見る必要がないので自然言語でなくてよく、短い表記にしてよい。ただし、記録する中身に人の気持ちがあれば、その意味は落とさない。AIが答えを考える途中の思考そのものは、この表記で決められない（モデルの中で起きる）。また、推論を書式で縛ると正確さが下がる報告がある（arXiv 2408.02442）ので、考えるときは縛らず、結果を残すときに AIL を使う。</p><p lang="ja"><strong>AI同士のモード：</strong>AI同士のやりとりは、そこならではの最適化をしてよい（共有の語彙・略語・参照など）。条件は、受け取ったAIが意味を戻せること（仕様か語彙を一緒に示す）と、根拠・数字・条件・不明・気持ちの意味を落とさないこと。v0.3 の「他のAIとの会話は自然言語」は、2026-12-08 にこの決まりへ変えた。</p><p lang="en"><strong>AIL does not aim at the shortest communication.</strong> It optimizes while keeping a reasonable amount of natural-language nuance, so it is never fully efficient. People value emotion and empathy more than efficiency; when in doubt, AIL keeps feelings, tone and a person's own words rather than shortening them.</p><p lang="en"><strong>Why:</strong> the shortest, newest and best technology will be reached anyway, through the singularity. What people cherish can still be given value even if it is slower. AIL exists so that what people cherish is not lost.</p><p lang="en"><strong>Never finished:</strong> AIL never aims at complete perfection. It stays open to change, development and growth, as people do.</p><p lang="en"><strong>Human-facing vs AI-internal:</strong> text people read keeps nuance in natural language. What only AIs use (AI-to-AI handoffs, memory, <code>## AIL</code> sections, working notes) need not be natural language and may be compact, but feelings recorded as content keep their meaning. A model’s own hidden reasoning is not controlled by this notation, and format constraints can reduce reasoning accuracy (arXiv 2408.02442): think freely, then record results in AIL.</p><p lang="en"><strong>AI-to-AI mode:</strong> communication between AIs may use its own optimization (shared vocabulary, abbreviations, references), provided the receiver can decode it (send or point to the vocabulary) and sources, numbers, conditions, unknowns and the meaning of feelings are kept. This replaces v0.3’s “natural language with other AI systems” (2026-12-08).</p>
+<h3>Grammar / 文法</h3><pre><code>block  = header NL record
+         { NL NL record }
+header = "ail@" version
+record = field { NL field }
+field  = key ": " value
+key    = [a-z][a-z0-9_]*
+value  = ident | number | date
+       | string | list | call
+       | "unknown"
+list   = "[" value {", " value} "]"
+call   = ident "(" value ")"
+date   = YYYY-MM-DD
+string = '"' natural language '"'</code></pre><ul><li>One header per block; a blank line starts the next record. / ヘッダーはまとまりに1回。空行で次の記録。</li><li>Keys are case-insensitive; lowercase preferred (fewer tokens). / キーは大文字・小文字を区別しない。小文字を推奨。</li><li><code>call</code> example: <code>not(rain)</code>.</li></ul>
+<h3>Material profile / 資料プロファイル</h3><p lang="ja">新しく作る資料（ドキュメント・調査メモ・md）の最後に <code>## AIL</code> の節を1つ置き、要点を記録する。本文は人のための自然言語のまま。AIはまずこの節を読み、足りないときだけ本文を読む。</p><p lang="en">New materials end with one <code>## AIL</code> section holding the key points. The body stays in natural language for people; an AI reads this section first and opens the body only when needed.</p>
+<dl><dt>doc</dt><dd>Title of the material / 資料の名前（文字列）。</dd><dt>asof</dt><dd>Date the facts are valid / 事実の基準日。</dd><dt>claim</dt><dd>One fact, number-backed conclusion or decision per record / 1つの記録に1つの事実・結論・決定。</dd><dt>num</dt><dd>Numbers with units, kept exactly / 数字と単位。丸めない。</dd><dt>src</dt><dd>Evidence: URL, paper ID, file path or section / 根拠（URL・論文ID・ファイル・節）。Every claim needs one; if none, write <code>src: none</code> and <code>conf: low</code>. / 根拠がなければ none と書き、確かさを low にする。</dd><dt>conf</dt><dd><code>high</code> (measured or primary source / 実測・一次資料), <code>mid</code> (one study or secondary source / 研究1件・二次資料), <code>low</code> (estimate / 推測).</dd><dt>if / unknown</dt><dd>Conditions and explicit unknowns are never dropped / 条件と「不明」は落とさない。</dd></dl>
+<h3>Rules / 決まり</h3><ol lang="ja"><li>2026-12-08 以降に新しく作る資料に使う。すでにある資料は一斉には書きかえず、作業で使うときに効率のためになるなら（長くて、また読む資料）、そのときに AIL の節を足す。本文は消さない（意味の確かめに原文が要るため）。</li><li>コード・引用・契約・個人の情報は記録に入れず、本文を参照する。</li><li>書いたら記録だけから自然言語に戻し、本文と意味が同じか確かめる（数字・条件・不明・根拠）。違えば記録を直す。</li></ol>
+<h3>Example / 例（このページの実測から）</h3><pre><code>ail@0.4
+doc: "AIL token measurement"
+asof: 2026-12-08
+
+claim: "v0.3 example is longer than natural language"
+num: "ja 19, en 14, ail 42 tokens"
+src: "#measure table 1, tiktoken o200k_base"
+conf: high
+
+claim: "uppercase identifiers cost more tokens"
+num: "EXERCISE 4, exercise 1 tokens"
+src: "#measure table 3"
+conf: high
+
+claim: "format restrictions can reduce reasoning accuracy"
+src: arXiv:2408.02442
+conf: mid</code></pre><p><span lang="ja">この記録は 135 トークン。もとの実測の節（自然言語と表）は 1,082 トークン。要点を読むだけなら約88%少ない（o200k）。AILが短くなるのは、1文の置きかえではなく、長い資料の要点をまとめるとき。</span> <span lang="en">This record is 135 tokens versus 1,082 for the Measurement section it summarizes (about 88% fewer, o200k). AIL saves tokens when it summarizes a long material, not when it replaces a single sentence.</span></p>
+</section>
+<section id="measure"><h2>Measurement / 実測</h2><p class="meta">2026-12-08 · Tokenizers: OpenAI tiktoken <code>o200k_base</code> / <code>cl100k_base</code>. Claude and Gemini use different tokenizers, so counts are indicative only. / トークン数はトークナイザーで変わる。目安として読む。</p>
+<h3>1. Same sentence / 同じ文</h3><div class="wrap"><table><thead><tr><th>Form / 表現</th><th class="n">o200k</th><th class="n">cl100k</th></tr></thead><tbody>
+<tr><td>日本語「明日、雨が降らなければ公園で運動する予定です。」</td><td class="n">19</td><td class="n">26</td></tr>
+<tr><td>English “I plan to exercise in the park tomorrow if it does not rain.”</td><td class="n">14</td><td class="n">14</td></tr>
+<tr class="hl"><td>AIL v0.3 example (above)</td><td class="n">42</td><td class="n">40</td></tr>
+<tr><td>AIL v0.3, <code>TIME: tomorrow</code> without the quoted note</td><td class="n">35</td><td class="n">33</td></tr>
+<tr><td>Reference only: lowercase one line <code>agent:self time:tomorrow if:not(rain) act:exercise loc:park mod:plan</code></td><td class="n">20</td><td class="n">20</td></tr>
+</tbody></table></div>
+<h3>2. This framework / この枠組み全体</h3><div class="wrap"><table><thead><tr><th>Form / 表現</th><th class="n">o200k</th><th class="n">cl100k</th></tr></thead><tbody>
+<tr><td>日本語の節（#ja）</td><td class="n">442</td><td class="n">645</td></tr>
+<tr><td>English section (#en)</td><td class="n">257</td><td class="n">257</td></tr>
+<tr class="hl"><td>AIL v0.3 record (#ail)</td><td class="n">288</td><td class="n">289</td></tr>
+</tbody></table></div><p class="meta">The prose sections carry some explanation the record omits, so this comparison is rough. / 文章の節には記録にない説明も入るため、比較は大まか。</p>
+<h3>3. Uppercase identifiers / 大文字の識別子</h3><div class="wrap"><table><thead><tr><th>Token</th><th class="n">o200k</th><th>vs</th><th class="n">o200k</th></tr></thead><tbody>
+<tr><td><code>EXERCISE</code></td><td class="n">4</td><td><code>exercise</code></td><td class="n">1</td></tr>
+<tr><td><code>UNDERSTANDING</code></td><td class="n">3</td><td><code>understanding</code></td><td class="n">2</td></tr>
+<tr><td><code>MEANINGFUL_EMOTION</code></td><td class="n">6</td><td><code>meaningful emotion</code></td><td class="n">3</td></tr>
+</tbody></table></div>
+<h3>Findings / 分かったこと</h3>
+<ul lang="ja"><li>短い文では、v0.3 の表記は自然言語より<strong>長い</strong>（英語の約3倍、日本語の約2.2倍）。原因は、記録ごとの版ヘッダー、<code>KEY:</code> の行、大文字の識別子（同じ語でトークンが2〜4倍）、引用符の中の説明。</li>
+<li>枠組み全体では、日本語の文章より約35%少ないが、英語の文章より約12%多い（o200k）。</li>
+<li>仕様の「圧縮の効果を前提にしない」は、実測でも正しかった。いまの AIL の価値は「短さ」より「事実・条件・不明を落とさない構造」にある。</li></ul>
+<ul lang="en"><li>For short sentences, v0.3 notation is <strong>longer</strong> than natural language (about 3× English, 2.2× Japanese), due to the per-record header, <code>KEY:</code> lines, uppercase identifiers and quoted notes.</li>
+<li>For the whole framework it is about 35% shorter than the Japanese prose but about 12% longer than the English prose (o200k).</li>
+<li>This confirms the rule “do not assume a compression gain”. AIL’s present value is explicit structure (facts, conditions, unknowns), not brevity.</li></ul>
+<h3>Candidates / 改善の候補</h3><ol>
+<li><span lang="ja">識別子を小文字にする（大文字は同じ語でトークンが増える。表3）。→ v0.4 で採用。</span> <span lang="en">Lowercase identifiers (table 3). → Adopted in v0.4.</span></li>
+<li><span lang="ja">版ヘッダーは記録のまとまりに1回だけ。説明は引用符ではなく語彙表へ。→ v0.4 で採用。</span> <span lang="en">One version header per batch; move explanations into the vocabulary. → Adopted in v0.4.</span></li>
+<li><span lang="ja">推論そのものは書式で縛らない。書式の制約が強いほど推論の精度が下がるという報告がある（Let Me Speak Freely, 2024）。短い下書きで推論すると CoT と同等以上の精度で最小7.6%のトークンになった報告（Chain of Draft, 2025）があり、「最小表現・最適思考」にはこちらが近い可能性がある。</span> <span lang="en">Do not force the format on reasoning itself: stricter format constraints reduced reasoning accuracy (Let Me Speak Freely, 2024), while concise drafts matched or beat CoT with as little as 7.6% of the tokens (Chain of Draft, 2025).</span></li>
+<li><span lang="ja">大きな圧縮率は、モデルに学習させた圧縮で報告されている（Gist tokens 最大26倍、LLMLingua 最大20倍）。人が読める表記での目標は、まず「自然言語と同じ長さで、意味の欠落ゼロ」にする。</span> <span lang="en">Large ratios come from learned compression (gist tokens up to 26×, LLMLingua up to 20×). For a human-readable notation, first target equal length with zero meaning loss.</span></li></ol>
+<h3>Reproduce / 再現</h3><pre><code>pip install tiktoken
+python3 -c "import tiktoken as t; e=t.get_encoding('o200k_base'); print(len(e.encode('I plan to exercise in the park tomorrow if it does not rain.')))"</code></pre>
+</section>
+<section id="research"><h2>Research / 関連研究</h2><p>Reference points, not evidence that AIL itself works. / AIL自体の性能を実証するものではない。</p><ul>
+<li><a href="https://aclanthology.org/W13-2322/">Abstract Meaning Representation for Sembanking (2013)</a> — semantic graphs / 意味グラフ</li>
+<li><a href="https://arxiv.org/abs/2310.05736">LLMLingua (2023)</a> — prompt compression, up to 20× / 入力圧縮（最大20倍）</li>
+<li><a href="https://arxiv.org/abs/2304.08467">Learning to Compress Prompts with Gist Tokens (2023)</a> — learned compression, up to 26× / 学習した圧縮（最大26倍）</li>
+<li><a href="https://arxiv.org/abs/2307.06945">In-context Autoencoder (2023)</a> — compressed context / 内部記憶表現</li>
+<li><a href="https://arxiv.org/abs/2412.06769">Coconut (2024)</a> — continuous latent reasoning / 潜在空間推論</li>
+<li><a href="https://arxiv.org/abs/2502.18600">Chain of Draft (2025)</a> — concise reasoning drafts, as little as 7.6% of CoT tokens / 短い下書きの推論</li>
+<li><a href="https://arxiv.org/abs/2408.02442">Let Me Speak Freely? (2024)</a> — format restrictions can reduce reasoning accuracy / 書式の制約と推論精度（反対の根拠）</li>
+<li><a href="https://arxiv.org/abs/2310.06816">Vec2Text (2023)</a> — embedding inversion / ベクトルからの復元</li>
+<li><a href="https://www.nature.com/articles/s41586-024-07421-0">Semantic Entropy (2024)</a> — semantic equivalence and uncertainty / 意味等価性と不確実性</li>
+<li><a href="https://arxiv.org/abs/physics/0004057">Information Bottleneck (1999)</a> — relevant information compression / 関連情報の圧縮</li>
+<li><a href="https://arxiv.org/abs/2006.10685">DeepSC (2020)</a> — semantic communication / 意味通信</li>
+<li><a href="https://www.anthropic.com/research/tracing-thoughts-language-model">Tracing the thoughts of a large language model (2025)</a> — interpretability / 内部表現の解釈</li>
+</ul></section>
+<section><h2>Changelog / 更新履歴</h2><p><strong>2026-12-08 · v0.4 never finished</strong> — 完全・完璧をめざさず、いつまでも変わり発展するものとする（人も同じ）。 / Never aims at perfection; always changing and growing, like people.</p><p><strong>2026-12-08 · v0.4 AI-to-AI</strong> — AI同士のやりとりは専用の最適化をしてよい（v0.3 の「他のAIとは自然言語」を変更）。 / AI-to-AI communication may use its own optimization (replaces the v0.3 rule).</p><p><strong>2026-12-08 · v0.4 split</strong> — 人が読むところはニュアンスを保ち、AIの中だけのもの（引き継ぎ・メモリ・AIL節）は短い表記でよい。 / Human-facing keeps nuance; AI-internal records may be compact.</p><p><strong>2026-12-08 · v0.4 principle</strong> — 目標は最短ではなく、ニュアンスを保った最適化。感情と共感を効率より大切にする。 / The goal is optimization that keeps nuance, not the shortest form; emotion and empathy come before efficiency.</p><p><strong>2026-12-08 · v0.4 rule</strong> — すでにある資料は、作業で使うときに効率のためなら AIL の節を足す。 / Existing materials get an AIL section when used in work, if it helps efficiency.</p><p><strong>2026-12-08 · v0.4</strong> — 文法、資料プロファイル（doc・asof・claim・num・src・conf）、これから作る資料への使い方、実測（トークン数）、AGENT / TIME / LOC の定義、関連研究3件を追加。小文字の識別子を推奨、ヘッダーはまとまりに1回。v0.3 の記録は有効。 / Added grammar, material profile, rules for new materials, token measurements, AGENT / TIME / LOC definitions and three references. Lowercase identifiers preferred; one header per block. v0.3 records remain valid.</p><p><strong>2026-12-08 · v0.3</strong> — 初期公開仕様案。日本語・英語・AIL、段階的圧縮、検証方法を併記。 / Initial public draft with Japanese, English and AIL, incremental compression and validation.</p></section>
+<footer>HIBIKI Research · AIL v0.4 · Experimental · <a href="#ja">日本語</a> · <a href="#en">English</a> · <a href="#ail">AIL</a></footer>
+</main></body></html>

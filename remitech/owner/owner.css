@@ -43,6 +43,12 @@ footer a{color:var(--muted)}
   .who .login-btn{padding:0 12px;font-size:13px}
   main.wrap{padding-top:14px;padding-bottom:32px}
 }
-/* 幅の狭いスマホ（〜400px）でも、ロゴ・メニュー3つ・ログインが重ならずに1行に入るように（2026-12-07） */
-@media (max-width:400px){header .wrap{gap:4px}.gnav a{padding:0 6px;font-size:12.5px}.who .login-btn{padding:0 10px;font-size:12.5px}}
-@media (max-width:359px){.gnav a{padding:0 5px;font-size:12px}header .logo .mark{width:22px;height:22px}}
+/* 幅の狭いスマホ（〜400px）でも、ロゴ・メニュー・ログインが重ならずに1行に入るように（2026-12-07） */
+@media (max-width:400px){header .wrap{gap:4px}.gnav a{padding:0 5px;font-size:12px}.who .login-btn{padding:0 10px;font-size:12.5px}}
+/* メニューが4つ（タスクを足した。2026-12-08）でも、ログインのボタンに重ならないように：入りきらない幅では横にすべらせる */
+@media (max-width:640px){.gnav{overflow-x:auto;scrollbar-width:none}.gnav::-webkit-scrollbar{display:none}}
+@media (max-width:359px){.gnav a{padding:0 4px;font-size:11.5px}header .logo .mark{width:22px;height:22px}}
+/* 公開にしたページ（2026-12-08）：未ログインでもメニュー4つとログインが1行に入るように。〜400px は文字を詰め、〜380px はログインを印だけに */
+.who .login-btn .li{display:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media (max-width:400px){.gnav a{letter-spacing:0;padding:0 4px}.who .login-btn{padding:0 9px;font-size:12px}}
+@media (max-width:380px){.who .login-btn{width:34px;height:34px;min-height:0;padding:0;justify-content:center}.who .login-btn .li{display:block}.who .login-btn span{display:none}}

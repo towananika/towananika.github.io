@@ -24,9 +24,11 @@
 //   ss:<鍵のSHA-256>   ログイン中の鍵 { id, exp }。鍵そのものは持たない
 //   rl:R:/L:/I:        登録・ログインの回数制限（IP はハッシュにして持つ）
 //   board:roles        投稿管理ボードの役割 { roles:[{name,emails,accounts,green}], codeOff, baseAll }（2026-12-07。board-roles.mjs）
+//   board:org          組織図 { sections:[{name,boxes:[{name,members:[{name,pos}]}]}], updated }（2026-12-08。関係者以上だけ読める・オーナーだけ書く）
 //   社内の文書は KV の in:<名前>（wrangler で直接入れる。リポジトリには置かない）
 //
 // 読む:  GET  /chores → { done }   GET /book → { holidays, assignees, slots, newSlots }
+// 投稿管理: POST /posts { op: me|list|get|put, project, name, doc }（全プロジェクト共通。KV。2026-12-08）
 // 書く:  POST /chores { date, id, on, code }   POST /book { kind, key, value, code }   POST /code { current, next }
 // 知らせ: GET /ws（WebSocket）→ {"t":"chores"} / {"t":"book"}
 
@@ -34,7 +36,7 @@ import { DurableObject } from "cloudflare:workers";
 import { editor } from "./reel-editor.js";
 import { reelImages } from "./reel-images.js";
 import { provisionAccount } from "./provision-account.mjs";
-import { tokenClaims, cleanConfig, whoIs, allowWrite, meOf } from "./board-roles.mjs";
+import { tokenClaims, cleanConfig, whoIs, allowWrite, meOf, cleanInvites, makeInvite, inviteView, joinInvite, cleanOrg } from "./board-roles.mjs";
 
 const DAYS_KEPT = 60;
 const MAX_BODY = 1024;
@@ -49,7 +51,7 @@ export default {
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
     const url = new URL(request.url);
-    if (!["/chores", "/book", "/code", "/ws", "/editor", "/reel-img", "/board/me", "/board/roles"].includes(url.pathname) &&
+    if (!["/chores", "/book", "/code", "/ws", "/editor", "/reel-img", "/posts", "/board/me", "/board/roles", "/board/invites", "/board/join", "/board/org"].includes(url.pathname) &&
         !/^\/(auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|google|googlelink|google-config)|internal\/[a-z0-9_-]{1,30}|nacha\/auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|dev|hits|devdocs|devput|devdel|google|googlelink|google-config)|nacha\/internal\/[a-z0-9_-]{1,30}|nacha\/hit\/[a-z0-9_-]{1,20}|fetchreq(\/state)?)$/.test(url.pathname)) {
       return json({ ok: true, service: "remitech-chores" }, 200, origin);
     }
@@ -73,6 +75,7 @@ export class HubDO extends DurableObject {
 
     if (url.pathname === "/editor") return editor(this, request, origin, json);
     if (url.pathname === "/reel-img") return reelImages(this, request, origin, json, cors);
+    if (url.pathname === "/posts") return this.postsAll(request, origin);
 
     if (url.pathname === "/ws") {
       if (request.headers.get("Upgrade") !== "websocket") return json({ error: "websocket" }, 426, origin);
@@ -89,7 +92,7 @@ export class HubDO extends DurableObject {
     if (url.pathname.startsWith("/nacha/hit/")) return this.hit("nacha", url.pathname.slice(11), request, origin);
     if (url.pathname.startsWith("/auth/")) return this.auth(url.pathname.slice(6), request, origin);
     if (url.pathname.startsWith("/internal/")) return this.internal(url.pathname.slice(10), request, origin);
-    if (url.pathname === "/board/me" || url.pathname === "/board/roles") return this.board(url.pathname.slice(7), request, origin);
+    if (/^\/board\/(me|roles|invites|join|org)$/.test(url.pathname)) return this.board(url.pathname.slice(7), request, origin);
     if (url.pathname === "/book") {
       if (request.method === "GET") return this.bookList(origin);
       if (request.method === "POST") return this.bookSave(request, origin);
@@ -802,6 +805,63 @@ export class HubDO extends DurableObject {
     return json({ ok: true, name }, 200, origin);
   }
 
+  // ---- 投稿管理（全プロジェクト共通。2026-12-08 remitech「投稿管理画面をプロジェクトごとではなく統一」）----
+  // POST /posts { op: "me" | "list" | "get" | "put", project, name, doc }
+  // 置き場所は KV だけ（公開リポジトリには置かない）。NACHA は今までと同じ nin:posts-<sns>-<YYYY-MM>
+  // （2026-12-08 まで NACHA の画面が使っていた鍵。前の /nacha/auth/posts・postput は消した）。ほかは posts:<project>:<sns>-<YYYY-MM>
+  // 権限: ハブの関係者・共通ログインのオーナー = 全プロジェクトを読み書き。NACHA の関係者 = NACHA を読む、NACHA の管理者 = NACHA も書く
+  async postsAll(request, origin) {
+    if (origin && !ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
+    if (request.method !== "POST") return json({ error: "method" }, 405, origin);
+    const kv = this.env.CHORES;
+    if (!kv) return json({ error: "none" }, 503, origin);
+    const st = await this.staff(request);
+    let who = st ? { id: st.user.id, all: true, read: [], write: [] } : null;
+    if (!who) {
+      const s = await this.session(request);
+      const pu = s ? this.nacha().publicUser(s.user) : null;
+      if (pu && pu.member) who = { id: s.user.id, all: false, read: ["nacha"], write: pu.admin ? ["nacha"] : [] };
+    }
+    if (!who) return json({ error: st === null ? "login" : "member" }, st === null ? 401 : 403, origin);
+    const b = await readJson(request, 2000000);
+    if (!b || typeof b !== "object") return json({ error: "bad-json" }, 400, origin);
+    const canRead = (p) => who.all || who.read.includes(p), canWrite = (p) => who.all || who.write.includes(p);
+    if (b.op === "me") {
+      const projects = POST_PROJECTS.filter(canRead).map((id) => ({ id, write: canWrite(id) }));
+      return json({ id: who.id, all: who.all, projects }, 200, origin, { "Cache-Control": "private, no-store" });
+    }
+    const p = typeof b.project === "string" ? b.project : "";
+    if (!POST_PROJECTS.includes(p)) return json({ error: "project" }, 400, origin);
+    if (!canRead(p)) return json({ error: "member" }, 403, origin);
+    const pre = p === "nacha" ? "nin:posts-" : "posts:" + p + ":";
+    if (b.op === "list") {
+      const list = [];
+      let cursor;
+      do {
+        const page = await kv.list({ prefix: pre, cursor });
+        for (const k of page.keys) list.push(Object.assign({ name: k.name.slice(pre.length) }, k.metadata || {}));
+        cursor = page.list_complete ? null : page.cursor;
+      } while (cursor);
+      return json({ list, write: canWrite(p) }, 200, origin, { "Cache-Control": "private, no-store" });
+    }
+    const name = typeof b.name === "string" ? b.name.trim().toLowerCase() : "";
+    if (!/^[a-z]{1,8}-\d{4}-\d{2}$/.test(name)) return json({ error: "bad-name" }, 400, origin);
+    if (b.op === "get") {
+      const doc = await kv.get(pre + name, "json");
+      if (!doc) return json({ error: "none" }, 404, origin);
+      return json(doc, 200, origin, { "Cache-Control": "private, no-store" });
+    }
+    if (b.op !== "put") return json({ error: "op" }, 400, origin);
+    if (!canWrite(p)) return json({ error: "admin" }, 403, origin);
+    const doc = b.doc;
+    if (!doc || typeof doc !== "object" || !Array.isArray(doc.days) || doc.days.length > 62) return json({ error: "bad-doc" }, 400, origin);
+    const at = new Date().toISOString();
+    const meta = { title: String(doc.title || name).slice(0, 80), days: doc.days.length, by: who.id, at };
+    doc.project = p; doc.savedBy = who.id; doc.savedAt = at;
+    await kv.put(pre + name, JSON.stringify(doc), { metadata: meta });
+    return json({ ok: true, name, at }, 200, origin);
+  }
+
   // ---- パスワード ----
   async boardConfig() { return cleanConfig(await this.ctx.storage.get("board:roles")); }
   // /board/me（自分の役割）・/board/roles（オーナーだけ：役割の一覧を読む・書く）
@@ -812,7 +872,10 @@ export class HubDO extends DurableObject {
     if (!claims) return json({ error: "login" }, 401, origin, { "Cache-Control": "no-store" });
     const cfg = await this.boardConfig(), who = whoIs(claims, cfg);
     if (op === "me") return json(meOf(who), 200, origin, { "Cache-Control": "no-store" });
+    if (op === "join") return this.boardJoin(request, origin, claims);
+    if (op === "org") return this.boardOrg(request, origin, who);
     if (!who || !who.owner) return json({ error: "owner" }, 403, origin);
+    if (op === "invites") return this.boardInvites(request, origin);
     if (request.method === "GET") return json(cfg, 200, origin, { "Cache-Control": "no-store" });
     if (request.method !== "POST") return json({ error: "method" }, 405, origin);
     const text = await request.text();
@@ -821,6 +884,60 @@ export class HubDO extends DurableObject {
     const next = cleanConfig(b);
     await this.ctx.storage.put("board:roles", next);
     return json(next, 200, origin);
+  }
+  // 共有リンク（オーナーだけ）：GET＝一覧、POST { op:"make", role, days, uses } → { url用の合言葉 token }、{ op:"revoke", id }
+  async boardInvites(request, origin) {
+    const now = Date.now(), nc = { "Cache-Control": "no-store" };
+    let list = cleanInvites(await this.ctx.storage.get("board:invites"), now);
+    if (request.method === "GET") return json({ invites: list.map((v) => inviteView(v, now)).reverse() }, 200, origin, nc);
+    if (request.method !== "POST") return json({ error: "method" }, 405, origin);
+    const text = await request.text();
+    if (text.length > 2048) return json({ error: "too-large" }, 413, origin);
+    let b; try { b = JSON.parse(text); } catch (e) { return json({ error: "bad-json" }, 400, origin); }
+    if (b.op === "revoke") {
+      const v = list.find((x) => x.id === b.id); if (!v) return json({ error: "not-found" }, 404, origin);
+      list = list.map((x) => (x === v ? { ...x, revokedAt: x.revokedAt || now } : x));
+      await this.ctx.storage.put("board:invites", list);
+      return json({ invites: list.map((x) => inviteView(x, now)).reverse() }, 200, origin, nc);
+    }
+    if (b.op !== "make") return json({ error: "op" }, 400, origin);
+    const bytes = crypto.getRandomValues(new Uint8Array(24));
+    const token = [...bytes].map((x) => x.toString(16).padStart(2, "0")).join("");
+    const made = makeInvite(b, await this.boardConfig(), await sha256Hex("invite:" + token), now);
+    if (made.error) return json({ error: made.error }, 400, origin);
+    list = cleanInvites([...list, made.invite], now);
+    await this.ctx.storage.put("board:invites", list);
+    return json({ token, invite: inviteView(made.invite, now), invites: list.map((x) => inviteView(x, now)).reverse() }, 200, origin, nc);
+  }
+  // 組織図：GET は関係者以上（オーナー・役割のある人）、POST はオーナーだけ。中身は board:org にだけ置く（公開リポジトリに入れない）
+  async boardOrg(request, origin, who) {
+    const nc = { "Cache-Control": "no-store" };
+    if (!who) return json({ error: "staff" }, 403, origin, nc);
+    if (request.method === "GET") return json(cleanOrg(await this.ctx.storage.get("board:org")), 200, origin, nc);
+    if (request.method !== "POST") return json({ error: "method" }, 405, origin);
+    if (!who.owner) return json({ error: "owner" }, 403, origin);
+    const text = await request.text();
+    if (text.length > 32768) return json({ error: "too-large" }, 413, origin);
+    let b; try { b = JSON.parse(text); } catch (e) { return json({ error: "bad-json" }, 400, origin); }
+    const next = cleanOrg(b, Date.now());
+    await this.ctx.storage.put("board:org", next);
+    return json(next, 200, origin, nc);
+  }
+  // 共有リンクで入る（ログインした人なら誰でも）：POST { token }
+  async boardJoin(request, origin, claims) {
+    if (request.method !== "POST") return json({ error: "method" }, 405, origin);
+    const text = await request.text();
+    if (text.length > 512) return json({ error: "too-large" }, 413, origin);
+    let b; try { b = JSON.parse(text); } catch (e) { return json({ error: "bad-json" }, 400, origin); }
+    if (typeof b.token !== "string" || !/^[0-9a-f]{48}$/.test(b.token)) return json({ error: "invalid" }, 400, origin);
+    const hash = await sha256Hex("invite:" + b.token), now = Date.now();
+    const out = await this.ctx.storage.transaction(async (tx) => {
+      const r = joinInvite(cleanConfig(await tx.get("board:roles")), cleanInvites(await tx.get("board:invites"), now), hash, claims, now);
+      if (!r.error && !r.already) { await tx.put("board:roles", r.cfg); await tx.put("board:invites", r.invites); }
+      return r;
+    });
+    if (out.error) return json({ error: out.error }, out.error === "invalid" ? 404 : 403, origin, { "Cache-Control": "no-store" });
+    return json({ role: out.role, level: out.level, already: !!out.already }, 200, origin, { "Cache-Control": "no-store" });
   }
   async checkCode(request, origin, b) {
     const stored = await this.ctx.storage.get("cfg:codehash");
@@ -875,6 +992,8 @@ const REALM_HUB = { u: "u:", ss: "ss:", rc: "rc:", rl: "rl:", kv: "in:", owners:
 // NACHA（2026-11-09 Hibiki指定「とわないか統合ログイン」）: 会員・ログインはハブと共通（同じ ID・同じ鍵）。
 // 権限（関係者・管理者）だけサイトごとに u.sites.nacha に持つ。オーナーは NACHA_OWNER_IDS。社内の文書は KV の nin:<名前>
 const REALM_NACHA = { u: "u:", ss: "ss:", rc: "rc:", rl: "rl:", kv: "nin:", owners: "NACHA_OWNER_IDS", provision: true, site: "nacha" };
+// 投稿管理（/posts）で扱うプロジェクト。並びは remitech 指定（HIYOKO・NACHA・REEL・YUYU・RET）
+const POST_PROJECTS = ["hiyoko", "nacha", "reel", "yuyu", "ret"];
 const PW_ITER = 100000;                       // Workers の PBKDF2 の上限
 const SESSION_MS = 7 * 24 * 60 * 60 * 1000;   // ログインは7日
 function randHex(n) {

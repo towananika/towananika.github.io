@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
-<link rel="stylesheet" href="/remitech/owner/owner.css?v=3">
+<link rel="stylesheet" href="/remitech/owner/owner.css?v=5">
 <script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* プロジェクトごとの投稿管理の入口。リミテクハブとは別のページ。
@@ -75,7 +75,10 @@ table{border-collapse:separate;border-spacing:0;font-size:13px}
 th,td{padding:0;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap;height:34px;min-width:34px}
 thead th{position:sticky;top:0;background:var(--panel2);font-size:12px;color:var(--muted);font-weight:700;line-height:1.2;padding:4px 0;z-index:1}
 thead th small{display:block;font-weight:400}
-thead th.we{color:var(--link)}
+:root{--we:#D03A3A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--we:#F07070}}
+:root[data-theme="dark"]{--we:#F07070}
+thead th.we,thead th.we small{color:var(--we)}
 .rowh{position:sticky;left:0;z-index:2;background:var(--panel);text-align:left;padding:0 12px;min-width:12em;max-width:16em;border-right:1px solid var(--line)}
 thead .rowh{background:var(--panel2);z-index:3}
 /* プロジェクトは左の列に縦書き（チャンネルの行をまとめる）（2026-12-01 remitech指定） */
@@ -91,7 +94,7 @@ thead .pjh{background:var(--panel2);color:var(--muted);border-left:0;z-index:3;v
 tr.last td,tr.last th.rowh{border-bottom:2px solid var(--line)}
 .rowh small{color:var(--muted);font-weight:400;margin-left:6px}
 th.rowh[scope="row"]{white-space:nowrap;min-width:15em;max-width:none}.rowh .rn{display:inline-block;vertical-align:middle}
-.rowh .rn small{font-size:13px}.rowh .rt{float:right;margin-left:10px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rowh .rn small{font-size:13px}th.rowh[scope="row"]{padding-right:58px}.rowh .rt{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 /* 初めて見る人にもわかるように（2026-12-01 remitech指定）：今日の列を色で目立たせ「今日」と書く、過去の日はうすく、
    今日より前で予約していない丸は注意の色、押せる丸はマウスを乗せると ✓ がうすく出る */
 td.today,th.today{box-shadow:inset 2px 0 0 var(--link),inset -2px 0 0 var(--link)}
@@ -101,9 +104,15 @@ thead th.today small{color:var(--on)}
 thead th .tdy{display:block;font-size:10px;font-weight:700;letter-spacing:0}
 td.past .d,th.past{opacity:.45}
 td.past .d.late,td.past .d.tmp{opacity:1}
-.d.late{border:1.5px solid var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
-.d.now:not(.ok){border:2px solid var(--link)}
-button.d:not(.ok):hover::after{content:"✓";color:var(--ok);opacity:.6}
+/* 色の決まり（2026-12-08 remitech）：緑＝予約完了、黄＝仮チェック（点線の ✓）と確認中（塗りつぶし＋字）、青＝投稿確認完了、赤＝投稿ミス・重大（過ぎたのに予約なしも赤）。灰の点線＝投稿しない */
+:root{--blue:#2F6FD0;--bad:#D03A3A;--wip:#B08A12}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--blue:#6FA3F0;--bad:#F07070;--wip:#E0BE4E}}
+:root[data-theme="dark"]{--blue:#6FA3F0;--bad:#F07070;--wip:#E0BE4E}
+.d.late{border:1.5px solid var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.d.now:not(.ok){border:2px solid var(--text)}
+.d.post.p-done{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.d.post.p-miss{background:var(--bad);border-color:var(--bad);color:var(--on)}
+td.past .d.post{opacity:1}
 tbody tr:hover td,tbody tr:hover th.rowh{filter:brightness(.97)}
 :root{--warn:#B5652B}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--warn:#D9935A}}
@@ -114,20 +123,18 @@ tbody tr:hover td,tbody tr:hover th.rowh{filter:brightness(.97)}
 .d.done{background:var(--ok);border-color:var(--ok);color:var(--on)}
 .d.skip{border-style:dashed;color:var(--muted);font-size:11px;font-weight:400}
 /* 「投稿しない」の理由（2026-12-04 remitech指定）：丸をダブルクリック（スマホは長押し・2回タップ）で理由を選ぶ。理由ごとに字と色を変える */
-.d.skip.r-img{color:var(--warn);border-color:var(--warn);font-weight:700}
-.d.skip.r-dup{color:var(--link);border-color:var(--link)}
-.d.skip.r-etc{color:var(--oth);border-color:var(--oth)}
+.d.skip.r-img{font-weight:700}
 button.d.skip:hover::after{content:none}
 #lgSkips{display:contents}
-/* 仮チェック（2026-12-04 remitech指定）：AI やほかの人が入れた予約の印は「仮」。確定はオーナーだけ。色は黄土色で、確定の緑と分ける */
-:root{--tmp:#B08A12}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tmp:#E0BE4E}}
-:root[data-theme="dark"]{--tmp:#E0BE4E}
-.d.tmp{background:color-mix(in srgb,var(--tmp) 16%,transparent);border:1.5px dashed var(--tmp);color:var(--tmp)}
-button.d.tmp:hover{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}
-.tools .fix-btn{font:700 14px var(--f);color:var(--on);background:var(--tmp);border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
+/* 仮チェック（2026-12-04 remitech指定）：AI やほかの人が入れた予約の印は「仮」。確定はオーナーだけ。
+   仮チェックは黄色の点線の ✓（2026-12-08 remitech「仮チェックは黄色」）。確認中は黄色の塗りつぶしの丸＋字で見分ける。確定は緑の実線 */
+.d.tmp{background:color-mix(in srgb,var(--wip) 14%,transparent);border:1.5px dashed var(--wip);color:var(--wip)}
+.tools .fix-btn{font:700 14px var(--f);color:var(--on);background:var(--wip);border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
 .tools .fix-btn[hidden]{display:none}
 i.d{font-style:normal}
+.d.wip{font-size:11px;font-weight:700;border:1.5px solid var(--wip);color:var(--on);background:var(--wip)}
+.d.wip.w-img{background:color-mix(in srgb,var(--wip) 55%,transparent);color:var(--text)}
+td.past .d.wip{opacity:1}
 .skipmenu{position:fixed;z-index:30;min-width:15em;max-width:calc(100vw - 24px);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.22);padding:6px;font-size:14px}
 .skipmenu[hidden]{display:none}
 .skipmenu p{margin:4px 8px 6px;font-size:12px;color:var(--muted)}
@@ -137,11 +144,17 @@ i.d{font-style:normal}
 .skipmenu button[aria-checked="true"]::after{content:"✓";margin-left:auto;color:var(--ok)}
 .skipmenu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
 .skipmenu .d{flex:none}
+.skipmenu .wrow{display:flex;align-items:center;gap:3px}
+.skipmenu .wrow>button:first-child{flex:1;white-space:nowrap}
+.skipmenu button.who{width:auto;flex:none;padding:5px 8px;font-size:12px;border:1px solid var(--line);border-radius:999px}
+.skipmenu button.who.on{border-color:var(--text);font-weight:700}
+.skipmenu button.who[aria-checked="true"]::after{content:none}
+
 button.d{touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .d.off{border:0;color:var(--muted);opacity:.45}
 .d.off::before{content:"–"}
 button.d{padding:0;font-family:inherit;cursor:pointer;background:none;transition:transform .1s,background .15s}
-button.d:hover{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+button.d:hover{border-color:var(--text)}
 button.d.ok:hover{background:color-mix(in srgb,var(--ok) 34%,transparent)}
 button.d:active{transform:scale(.9)}
 /* ほかの人が担当する行（例：NACHA の IG 動画はウニョン）。予定なし・まだ と見分けるため、点線の紫で囲む（頭文字は出さない）（2026-12-01 remitech指定） */
@@ -156,7 +169,7 @@ button.d:active{transform:scale(.9)}
 .tools .who-sel.on select option{color:var(--text);background:var(--panel)}
 body.assign .d:is(button){outline:1px dotted var(--oth);outline-offset:1px}
 body.assign .d:is(button):hover{background:color-mix(in srgb,var(--oth) 22%,transparent)}
-.rowh .tag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.6;color:var(--oth);border:1px solid var(--oth)}
+.rowh .tag{display:inline-block;margin-left:6px;padding:0 5px;border-radius:999px;font-size:10px;font-weight:700;line-height:1.5;white-space:nowrap;color:var(--oth);border:1px solid var(--oth)}
 :root{--oth:#7B5EA7}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--oth:#B9A2DD}}
 :root[data-theme="dark"]{--oth:#B9A2DD}
@@ -202,7 +215,7 @@ a.jump{text-decoration:none;display:inline-block}
 .daynav{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;background:var(--bg)}
 .daynav button{width:48px;height:44px;font:700 24px/1 var(--f);color:var(--link);background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer}
 .daynav button:disabled{opacity:.35;cursor:default}
-.dlabel{font-size:20px;display:flex;align-items:baseline;gap:4px}.dlabel small{font-size:14px;color:var(--muted);font-weight:400}.dlabel.we small{color:var(--link)}
+.dlabel{font-size:20px;display:flex;align-items:baseline;gap:4px}.dlabel small{font-size:14px;color:var(--muted);font-weight:400}.dlabel.we small{color:var(--we)}
 .dlabel .tdy{margin-left:6px;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--link);color:var(--on);align-self:center}
 #dayList{min-height:50vh;touch-action:pan-y}
 .dsum{margin:4px 0 8px;font-size:14px;color:var(--muted)}.dnone{margin:24px 0;text-align:center;color:var(--muted)}
@@ -210,7 +223,7 @@ a.jump{text-decoration:none;display:inline-block}
 .wk th,.wk td{height:40px;min-width:0;padding:0;border-bottom:1px solid var(--line)}
 .wk thead th{width:calc((100% - 96px)/7);background:var(--panel2);font-size:13px;line-height:1.2;padding:4px 0;position:static}
 .wk thead th:first-child{width:96px}
-.wk thead th.we{color:var(--link)}.wk thead th.today{background:var(--link);color:var(--on)}.wk thead th.today small{color:var(--on)}
+.wk thead th.we,.wk thead th.we small{color:var(--we)}.wk thead th.today{background:var(--link);color:var(--on)}.wk thead th.today small{color:var(--on)}
 .wk tbody th[scope=row]{text-align:left;padding:2px 6px 2px 8px;line-height:1.25;white-space:normal;font-size:13px;box-shadow:inset 4px 0 0 color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 7%,var(--panel))}
 .wk tbody th small{color:var(--muted);font-weight:400}.wk .wt{display:block;font-size:11px;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
 .wk tr.wp th{text-align:left;padding:4px 10px;height:auto;font-size:14px;color:#FBF9F4;background:color-mix(in srgb,var(--c) 72%,#1B1F26)}
@@ -228,7 +241,7 @@ a.jump{text-decoration:none;display:inline-block}
 </div></header>
 
 <main class="wrap">
-  <div class="top"><h1><span data-t="title">予約管理</span><a class="info" href="guide/" title="説明書 / 설명서" aria-label="説明書 / 설명서">i</a><a class="info roles" id="rolesLink" href="roles/" data-tt="roles" hidden>🔑</a><span class="mode" id="viewMode" role="group" aria-label="表示 / 보기" hidden><button type="button" data-view="gen" data-t="vGen">一般</button><button type="button" data-view="adm" data-t="vAdm">管理</button></span></h1><div class="lang" role="group" aria-label="言語 / 언어"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="ko">한국어</button></div></div>
+  <div class="top"><h1><span data-t="title">予約管理</span><a class="info" href="guide/" title="説明書 / 설명서" aria-label="説明書 / 설명서">i</a><a class="info roles" id="rolesLink" href="roles/" data-tt="roles" hidden>🔑</a><span class="mode" id="viewMode" role="group" aria-label="表示 / 보기" hidden><button type="button" data-view="gen" data-t="vGen">一般</button><button type="button" data-view="adm" data-t="vAdm">管理</button></span></h1><div class="lang" id="langSw" role="group" aria-label="言語 / 언어"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="ko">한국어</button></div></div>
 
   <div id="gate" class="gate" hidden></div>
 
@@ -250,7 +263,7 @@ a.jump{text-decoration:none;display:inline-block}
     <div class="skipmenu" id="skipmenu" role="menu" hidden></div>
     <div class="board" id="board"><table id="tbl"></table></div>
     <div class="dayview" id="dayView"><div class="daynav"><button type="button" id="dayPrev" aria-label="前の7日">‹</button><b id="dayLabel"></b><button type="button" id="dayNext" aria-label="次の7日">›</button></div><div id="dayList"></div></div>
-    <p class="hint" data-t="hint">丸を押す＝予約済み ・ ダブルクリック／長押し＝投稿しない（理由を選ぶ）</p>
+    <p class="hint" data-t="hint">丸を押す＝予約済み ・ ダブルクリック／長押し＝仮チェック・投稿しない（選ぶ）</p>
     <div class="legend" id="legend"><span><i class="d ok">✓</i><b data-t="lgOk">予約済み</b></span><span id="lgTmpItem" hidden><i class="d tmp">✓</i><b data-t="lgTmp">仮チェック（オーナーが確定する）</b></span><span><i class="d"></i><b data-t="lgTodo">まだ（押すと予約済み）</b></span><span id="lgSkips"></span><span><i class="d late"></i><b data-t="lgLate">過ぎたのに予約なし</b></span><span><i class="d off"></i><b data-t="lgOff">予定なし</b></span><span><i class="d oth"></i><b data-t="lgOth">ほかの人の担当（紫の点線）</b></span></div>
   </div>
 </main>
@@ -258,8 +271,9 @@ a.jump{text-decoration:none;display:inline-block}
 <footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/">旧バージョン（リミテクハブ）</a></div></footer>
 
 <script type="module">
-import { renderWho } from '/remitech/owner/owner-nav.js?v=6';
+import { renderWho } from '/remitech/owner/owner-nav.js?v=12';
 import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
+import * as R from './rules.js?v=3';
 // 投稿予約ボード（/remitech/owner/board/。オーナーだけが見る。2026-12-01 remitech指定で /board/ から移した）：すべてのプロジェクトの投稿予約（リミテクハブの予約タブと同じ記録）。ログインなしで見られる（状況だけ。本文は出さない）
 // - 行の決まり：/remitech/book_rows.json（チャンネルごとの予約の行。返信・確認の行は出さない）
 // - 予約の記録：ハブの公開 /book の slots（キー「チャンネル|日付|SNS|時刻」、scheduled・posted・skip）
@@ -271,7 +285,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // 画面の言葉（日本語・韓国語）
 const I18N = {
-  ja: { title: '予約管理', proj: 'プロジェクト', month: '月', all: 'すべて', help: '📖 説明書', hint: '丸を押す＝予約済み ・ ダブルクリック／長押し＝投稿しない（理由を選ぶ）', save: '保存', ch: 'SNS・時刻', today: '今日', late: '予約されていません（過ぎた日）', jump: '今日へ', lgLate: '過ぎたのに予約なし', skipMark: '休',
+  ja: { title: '予約管理', proj: 'プロジェクト', month: '月', all: 'すべて', help: '📖 説明書', hint: '丸を押す＝予約済み ・ ダブルクリック／長押し＝仮チェック・投稿しない（選ぶ）', save: '保存', ch: 'SNS・時刻', today: '今日', late: '予約されていません（過ぎた日）', jump: '今日へ', lgLate: '過ぎたのに予約なし', skipMark: '休',
     g1: '<b>縦</b>はプロジェクトと SNS、<b>横</b>は日付です。青い列が今日です。オレンジの丸は、過ぎたのにまだ予約の印がない日です。',
     g2: 'SNS で予約を入れたら、その日の <i class="d"></i> を押します。<i class="d ok">✓</i> になれば完了です（もう一度押すと戻ります）。押せるのは、ログインしていて、その行のアカウントを任された人だけです（オーナーが「役割と権限」で決めます）。',
     g3: '紫の点線はほかの人の担当です。「担当者モード」で人（ウニョン・ソヒョン・スハ・ヘジョン）を選んで丸を押すと、その日の担当（投稿する人）を付け外しできます（「オフ」を選ぶと予約チェックに戻ります）。行見出しの ⓘ にマウスを乗せると手順メモが出ます。',
@@ -287,13 +301,13 @@ const I18N = {
     doneMsg: (d, l, on) => `${d} ${l}：${on ? '予約完了 ✓' : 'まだに戻しました'}`,
     g6: '黄色の点線の <i class="d tmp">✓</i> は<b>仮チェック</b>（AI やほかの人が入れた印）です。<b>確定はオーナーだけ</b>：オーナーでログインして仮チェックを押すと緑の <i class="d ok">✓</i> になります。「仮チェックを確定」ボタンでその月の分をまとめて確定できます。',
     lgTmp: '仮チェック（オーナーが確定する）', fixAll: (n) => `仮チェックを確定（${n}件）`, fixDone: (n) => `${n}件を確定しました ✓`, onlyOwner: '確定済みの印を戻せるのはオーナーだけです（オーナーでログインしてください）。', tmpMsg: (d, l) => `${d} ${l}：仮チェック（オーナーの確定待ち）`, fixMsg: (d, l) => `${d} ${l}：確定 ✓`,
-    g5: '丸を<b>ダブルクリック</b>（スマホは<b>長押し</b>か2回タップ）すると「投稿しない」を理由つきで選べます。理由は字と色で分かれ、丸にマウスを乗せると理由が出ます。',
-    skipHead: (d, l) => `${d} ${l}：投稿しない理由`, skipBack: 'まだに戻す（投稿する）', skipEtcAsk: '投稿しない理由を書いてください', skipMsg: (d, l, r) => `${d} ${l}：投稿しない（${r}）`,
+    g5: '丸を<b>ダブルクリック</b>（スマホは<b>長押し</b>か2回タップ）すると、<b>仮チェック</b>か「投稿しない」（理由つき）を選べます。オーナーでログインしたまま AI が作業するときも、ここから仮チェックを入れます。理由は字と色で分かれ、丸にマウスを乗せると理由が出ます。',
+    skipHead: (d, l) => `${d} ${l}`, skipSub: '投稿しない理由', tmpPick: '仮チェック', wips: { img: 'イメージ確認中', txt: 'テキスト確認中' }, posts: { done: '投稿確認完了', miss: '投稿ミス・重大' }, wmark: { img: 'イ', txt: 'テ' }, wipMsg: (d, l, w) => `${d} ${l}：${w}`, skipBack: 'まだに戻す（投稿する）', skipEtcAsk: '投稿しない理由を書いてください', skipMsg: (d, l, r) => `${d} ${l}：投稿しない（${r}）`,
     reasons: { plan: '企画として投稿しない', img: 'Slackにイメージがない', dup: 'ほかの投稿と重なるので見送り', etc: 'その他' }, rmark: { plan: '休', img: '画', dup: '見', etc: '他' },
     tip: {},
     opsT: 'SNS 運用方針（関係者のみ）', opsHint: '運用方針は関係者だけが見られます。<a href="/remitech/old/">リミテクハブ（旧バージョン）</a>に関係者でログインすると、ここに出ます。', opsUpd: '更新',
     words: [], owners: {} },
-  ko: { title: '예약 관리', proj: '프로젝트', month: '월', all: '전체', help: '📖 설명서', hint: '동그라미 누르기＝예약 완료 ・ 더블클릭／길게 누르기＝게시 안 함(이유 선택)', save: '저장', ch: 'SNS・시간', today: '오늘', late: '예약되지 않았습니다(지난 날)', jump: '오늘로', lgLate: '지났는데 예약 없음', skipMark: '휴',
+  ko: { title: '예약 관리', proj: '프로젝트', month: '월', all: '전체', help: '📖 설명서', hint: '동그라미 누르기＝예약 완료 ・ 더블클릭／길게 누르기＝임시 체크・게시 안 함(선택)', save: '저장', ch: 'SNS・시간', today: '오늘', late: '예약되지 않았습니다(지난 날)', jump: '오늘로', lgLate: '지났는데 예약 없음', skipMark: '휴',
     g1: '<b>세로</b>는 프로젝트와 SNS, <b>가로</b>는 날짜입니다. 파란 열이 오늘입니다. 주황색 동그라미는 지났는데 아직 예약 표시가 없는 날입니다.',
     g2: 'SNS에서 예약을 걸었으면 그날의 <i class="d"></i> 를 누릅니다. <i class="d ok">✓</i> 가 되면 완료입니다(한 번 더 누르면 되돌아갑니다). 누를 수 있는 것은 로그인한 상태에서 그 행의 계정을 맡은 사람뿐입니다(오너가 「역할과 권한」에서 정합니다).',
     g3: '보라색 점선은 다른 사람 담당입니다. 「담당자 모드」에서 사람(은영・서현・수하・혜정)을 고르고 동그라미를 누르면 그날의 담당(게시하는 사람)을 붙이거나 뗄 수 있습니다(「끄기」를 고르면 예약 체크로 돌아갑니다). 행 제목의 ⓘ 에 마우스를 올리면 작업 메모가 나옵니다.',
@@ -309,12 +323,12 @@ const I18N = {
     doneMsg: (d, l, on) => `${d} ${l}: ${on ? '예약 완료 ✓' : '아직으로 되돌림'}`,
     g6: '노란 점선의 <i class="d tmp">✓</i> 는 <b>임시 체크</b>(AI나 다른 사람이 넣은 표시)입니다. <b>확정은 오너만</b>: 오너로 로그인해서 임시 체크를 누르면 초록 <i class="d ok">✓</i> 가 됩니다. 「임시 체크 확정」 버튼으로 그 달 분을 한꺼번에 확정할 수 있습니다.',
     lgTmp: '임시 체크(오너가 확정)', fixAll: (n) => `임시 체크 확정(${n}건)`, fixDone: (n) => `${n}건을 확정했습니다 ✓`, onlyOwner: '확정된 표시를 되돌릴 수 있는 것은 오너뿐입니다(오너로 로그인해 주세요).', tmpMsg: (d, l) => `${d} ${l}: 임시 체크(오너 확정 대기)`, fixMsg: (d, l) => `${d} ${l}: 확정 ✓`,
-    g5: '동그라미를 <b>더블클릭</b>(휴대폰은 <b>길게 누르기</b>나 두 번 탭)하면 「게시 안 함」을 이유와 함께 고를 수 있습니다. 이유는 글자와 색으로 나뉘고, 동그라미에 마우스를 올리면 이유가 나옵니다.',
-    skipHead: (d, l) => `${d} ${l}: 게시 안 하는 이유`, skipBack: '아직으로 되돌리기(게시함)', skipEtcAsk: '게시 안 하는 이유를 적어 주세요', skipMsg: (d, l, r) => `${d} ${l}: 게시 안 함(${r})`,
+    g5: '동그라미를 <b>더블클릭</b>(휴대폰은 <b>길게 누르기</b>나 두 번 탭)하면 <b>임시 체크</b>나 「게시 안 함」(이유 포함)을 고를 수 있습니다. 오너로 로그인한 채 AI가 작업할 때도 여기서 임시 체크를 넣습니다. 이유는 글자와 색으로 나뉘고, 동그라미에 마우스를 올리면 이유가 나옵니다.',
+    skipHead: (d, l) => `${d} ${l}`, skipSub: '게시 안 하는 이유', tmpPick: '임시 체크', wips: { img: '이미지 확인 중', txt: '텍스트 확인 중' }, posts: { done: '게시 확인 완료', miss: '게시 실수・중대' }, wmark: { img: '그', txt: '글' }, wipMsg: (d, l, w) => `${d} ${l}: ${w}`, skipBack: '아직으로 되돌리기(게시함)', skipEtcAsk: '게시 안 하는 이유를 적어 주세요', skipMsg: (d, l, r) => `${d} ${l}: 게시 안 함(${r})`,
     reasons: { plan: '기획상 게시 안 함', img: 'Slack에 이미지가 없음', dup: '다른 게시물과 겹쳐서 보류', etc: '기타' }, rmark: { plan: '휴', img: '이', dup: '보', etc: '기' },
     tip: {},
     // 行の名前（book_rows.json は日本語）を韓国語に置きかえる
-    words: [['IG ストーリー', 'IG 스토리'], ['ストーリー', '스토리'], ['フィード', '피드'], ['動画', '동영상'], ['スレッド', '스레드'], ['投稿予約', '게시 예약'], ['投稿', '게시'], ['午前', '오전'], ['午後', '오후'], ['長文', '장문'], ['ことば', '한마디'], ['返信', '답글']],
+    words: R.KO_WORDS,
     owners: { 'ウニョン': '은영', 'ソヒョン': '서현', 'スハ': '수하', 'ヘジョン': '혜정' },
     opsT: 'SNS 운영 방침(관계자 전용)', opsHint: '운영 방침은 관계자만 볼 수 있습니다. <a href="/remitech/old/">리미테크 허브(구버전)</a>에 관계자로 로그인하면 여기에 나옵니다.', opsUpd: '업데이트' },
 };
@@ -328,7 +342,7 @@ function applyLang() {
   document.title = T().title + ' · REMITECH';
   document.querySelectorAll('[data-t]').forEach((el) => { const v = T()[el.dataset.t]; if (typeof v === 'string') el.innerHTML = v; });
   document.querySelectorAll('[data-tt]').forEach((el) => { el.title = T()[el.dataset.tt]; el.setAttribute('aria-label', T()[el.dataset.tt]); });
-  $('lgSkips').innerHTML = REASONS.map((id) => `<span><i class="d skip r-${id}">${T().rmark[id]}</i><b>${T().st.skip}：${esc(T().reasons[id])}</b></span>`).join('');
+  $('lgSkips').innerHTML = POSTS.map((id) => `<span><i class="d post p-${id}">${PMARK[id]}</i><b>${esc(T().posts[id])}</b></span>`).join('') + WIPS.map((id) => `<span><i class="d wip w-${id}">${T().wmark[id]}</i><b>${esc(T().wips[id])}</b></span>`).join('') + REASONS.map((id) => `<span><i class="d skip r-${id}">${T().rmark[id]}</i><b>${T().st.skip}：${esc(T().reasons[id])}</b></span>`).join('');
   document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   drawOps();
 }
@@ -380,19 +394,7 @@ async function syncLocal() {
   if (n) render(false);
 }
 
-// 予約の行（返信・投稿確認の行は予約ではないので出さない）。REEL の Telegram は出さない（2026-12-01 remitech指定）
-// 投稿予約ボードだけの決まり（2026-12-01 remitech指定）：NACHA の X 長文・X ことば・IG ストーリーは出さない。
-// HIYOKO の X は午前 09:30 と午後 17:00 の2行（2026-12-07 remitech指定。13:00 は出さない）。午前は 2026-12-12 から（12/11 までは予定なし）。
-// NACHA の動画は 12/1 から2日ごと（それ以外の日は予定なし）。NACHA の IG 動画はウニョンが担当。
-const HIDE = { nacha: ['X 長文', 'X ことば（talk）', 'IG ストーリー'], hiyoko: ['投稿 13:00'] };
-// 行の始まる日（この日より前は予定なし）。キーは「チャンネル|SNS|時刻」（2026-12-07 remitech指定：HIYOKO X 午前は 12/12 から）
-const START = { 'hiyoko|X|09:30': '2026-12-12', 'hiyoko|IG|17:01': '2026-12-08' };
-// HIYOKO IG：2026-12-07 に IG 動画の行を足した（remitech指定）。それまでの「フィード」の記録（鍵 17:00）は全部「動画」の行へ（行の名前を変えただけ）。
-// 新しいフィードの行は、同じ 17:00 投稿でも記録が重ならないよう鍵の時刻を 17:01 にし、画面には showTime（17:00）を出す。12/8 から
-// 午前・午後を名前に出す行（2026-12-07 remitech指定）。キーは「チャンネル|SNS」
-const AMPM = ['hiyoko|X'];
-const EVERY = { nacha: { labels: ['IG 動画', 'TikTok 動画', 'YouTube 動画'], from: '2026-12-01', days: 2 } };
-const OWNER = { 'nacha|IG 動画': 'ウニョン' };
+const { HIDE, START, AMPM, EVERY, OWNER } = R;  // 行の決まりは rules.js（予約管理と REMITECH の入口の「今日」で同じものを使う。2026-12-08）
 // 枠ごとの担当（2026-12-02 remitech指定）：担当者モード（旧「担当 ウニョン」ボタン）で押した枠。ハブの /book の memos に「own|枠の鍵」で持つ（値は名前、'-' は行の決まりを外す）
 // ハブは memos を枠の鍵とだけ照らすので、own| の鍵はハブの画面に影響しない
 // 担当者モードで選べる人（2026-12-07 remitech指定）。丸の中の字は名前の1字目
@@ -409,7 +411,18 @@ function ownerOf(ch, r, date) {
 // 「投稿しない」の理由（2026-12-04 remitech指定）：枠は今までどおりハブの slots に skip:true（ハブの予約タブにも「投稿しない」で出る）。
 // 理由はハブの /book の memos に「skip|枠の鍵」で持つ（値は plan / img / dup、その他は「etc:書いた文」）。ハブは memos を枠の鍵とだけ照らすので影響しない
 const REASONS = ['plan', 'img', 'dup', 'etc'];
-const slotKeyOf = (ch, r, date) => `${ch}|${date}|${(r.platforms || ['X'])[0]}|${timeOn(ch, r, date)}`;
+// 確認中（2026-12-08 remitech「予約管理で イメージ確認中 テキスト確認中みたいなのあればいいかな」）：まだ予約していない枠の途中の状態。
+// memos「wip|枠の鍵」に img / txt。まだの枠だけに出る（予約済み・投稿しないでは出さない）
+const WIPS = ['img', 'txt'];
+// 投稿のあと（2026-12-08 remitech「青は投稿確認完了（今後）」「赤は、投稿ミスまたは重大なもの」）：memos「post|枠の鍵」に done / miss。予約の状態より前に出す
+const POSTS = ['done', 'miss'], PMARK = { done: '✓', miss: '!' };
+const postOf = (ch, r, date) => { const v = memos['post|' + slotKeyOf(ch, r, date)]; return POSTS.includes(v) ? v : ''; };
+// 担当者つき（2026-12-08 remitech「担当者のことも書かないとね」）：値は「img:スハ」。丸の色＝何を確認中か、丸の字＝担当者の頭文字
+const wipOf = (ch, r, date) => { const v = String(memos['wip|' + slotKeyOf(ch, r, date)] || ''), [id, who = ''] = v.split(':'); return WIPS.includes(id) ? { id, who } : null; };
+// 「担当」（アップする人。例：IG動画のウニョン）と混ぜないため、確認中の人は「担当」と書かず（名前）で出す（2026-12-08 remitech）
+const wipText = (w) => T().wips[w.id] + (w.who ? '（' + tOwner(w.who) + '）' : '');
+const wipMark = (w) => w.who ? esc([...tOwner(w.who)][0] || '') : T().wmark[w.id];
+const slotKeyOf = R.slotKeyOf;
 function reasonOf(ch, r, date) {
   const v = memos['skip|' + slotKeyOf(ch, r, date)];
   if (typeof v !== 'string' || !v) return { id: 'plan', text: '' };  // 理由なし（ハブで「投稿しない」にした枠）は「企画として投稿しない」と見なす
@@ -423,68 +436,27 @@ const realOwner = () => { try { return !!window.triUid && window.triUid() === OW
 // 「一般」にすると、オーナーでもログインしていない人と同じ画面・同じ動きになる（この端末に覚える）
 let general = (() => { try { return localStorage.getItem('board-view') === 'gen'; } catch { return false; } })();
 const isOwner = () => realOwner() && !general;
-const fixed = (ch, r, date) => { const v = memos['ok|' + slotKeyOf(ch, r, date)]; return typeof v === 'string' && (v.startsWith('owner') || v.startsWith('role:')); };  // role: は green の役割が確定した印（2026-12-07）
+// 管理の画面（オーナーの「管理」か、役割のある人）では言語の切りかえを出さない。言語は右上の名前 → 設定 → 言語で変える（2026-12-08 remitech指定）
+const adminView = () => isOwner() || (!general && !!(me && me.role));
+const fixed = (ch, r, date) => R.fixedIn(memos, ch, r, date);
 const reasonText = (rs) => rs.id === 'etc' && rs.text ? rs.text : T().reasons[rs.id];
 // 行の手順メモ（見出しにマウスを乗せると出る）とSNS運用方針は内部資料なので、このファイルには書かない。
 // ハブにログインした関係者（member）にだけ、サーバーの /internal/sns-ops（KV in:sns-ops）から渡す（2026-12-04 remitech指定）
-// 投稿時間を変えた行：変える前の日は、前の時刻の印を読む（過去の印が「まだ」に見えないように）（2026-12-01）
-// 古い順に並べる。NACHA の IG 動画（リール）は 12/6 から 21:00 → 12:00（2026-12-05 remitech指定）
-const OLD_TIME = { 'nacha|IG 動画': [{ before: '2026-12-01', time: '20:10' }, { before: '2026-12-06', time: '21:00' }], 'reel|IG ストーリー': [{ before: '2026-12-01', time: '17:00' }] };
-const timeOn = (ch, r, date) => { const o = (OLD_TIME[ch + '|' + r.label] || []).find((x) => date < x.before); return o ? o.time : r.time; };
-// 行は SNS の順（X→IG→FB…。2026-12-07 remitech指定。前は時刻の順）。丸の data-row はこの順の番号（記録は枠の鍵なので順を変えても影響なし）
-const PF_ORDER = ['X', 'IG', 'IGS', 'FB', 'TT', 'YT', 'TG'];
-const pfRank = (r) => { const pf = (r.platforms || ['X'])[0]; return PF_ORDER.indexOf(pf === 'IGS' ? 'IG' : pf) + 1 || 99; };  // IG ストーリーは IG の中に入れる
-const kindRank = (r) => (/フィード/.test(r.label || '') ? 0 : (r.platforms || [])[0] === 'IGS' || /ストーリー/.test(r.label || '') ? 1 : 2);
-function rowsOf(ch) {
-  return (groups.find((g) => g.channel === ch)?.rows || []).filter((r) => !r.reply && !r.check && !(HIDE[ch] || []).some((h) => h === r.label || h === r.label + ' ' + r.time))
-    .slice().sort((a, b) => pfRank(a) - pfRank(b) || kindRank(a) - kindRank(b) || (a.time || '').localeCompare(b.time || ''));  // SNS順（X→IG→FB…）、IG はフィード→ストーリー→ほか、あとは時刻順（2026-12-07 remitech指定）
-}
-// 行の名前をそろえる（2026-12-05 remitech指定）：SNS名（太字）＋種類（細字）。種類は 投稿・スレッド・フィード・ストーリー・動画 など。ハブのデータ（label）は変えず、表示だけ
-const PF_NAME = { X: 'X', IG: 'IG', IGS: 'IG', FB: 'FB', TT: 'TikTok', YT: 'YouTube', TG: 'Telegram' };
-const KIND_FIX = { 'ret|X 投稿予約': '投稿', 'ret|IG 投稿予約': 'フィード' };
-function nameOf(ch, r) {
-  const pf = (r.platforms || ['X']).map((x) => PF_NAME[x] || x).join('・');
-  let k = KIND_FIX[ch + '|' + r.label];
-  if (k === undefined) { k = r.label || ''; for (const p of [pf, ...(r.platforms || []).map((x) => PF_NAME[x] || x)]) if (k.startsWith(p + ' ')) { k = k.slice(p.length + 1); break; } }
-  if (!k && (r.platforms || [])[0] === 'IGS') k = 'ストーリー';
-  if (AMPM.includes(ch + '|' + (r.platforms || ['X'])[0]) && r.time) k = (r.time < '12:00' ? '午前' : '午後') + (k ? ' ' + k : '');
-  return { pf, kind: k };
-}
+const { OLD_TIME, PF_ORDER, timeOn, pfRank, kindRank } = R;
+const rowsOf = (ch) => R.rowsIn(groups, ch);
+const { PF_NAME, KIND_FIX, nameOf } = R;
 const nameText = (ch, r) => { const n = nameOf(ch, r); return n.pf + (n.kind ? ' ' + tw(n.kind) : ''); };
-// その日の状態：ok 予約済み / todo まだ / skip 投稿しない / off 予定なし（投稿予約ボードは予約できたかだけを出す。ハブの予約タブと同じ）
-function state(ch, r, date, opt) {
-  const dt = new Date(date + 'T00:00:00');
-  // ハブと同じ：planDays は planFrom〜planTo の間だけ効く。その外は曜日の決まり
-  if (r.planDays && date >= (r.planFrom || '') && date <= (r.planTo || '9999')) { if (!r.planDays.includes(date)) return 'off'; }
-  else if (r.weekdays && !r.weekdays.includes(dt.getDay())) return 'off';
-  const st = START[`${ch}|${(r.platforms || ['X'])[0]}|${r.time}`];
-  if (st && date < st) return 'off';
-  // YUYU：投稿管理の md がある月は、md の投稿日だけが予定
-  const yd = ch === 'yuyu' && yuyu.months.has(date.slice(0, 7)) ? yuyu.days[date] : undefined;
-  if (ch === 'yuyu' && yuyu.months.has(date.slice(0, 7)) && !yd) return 'off';
-  const ev = EVERY[ch];
-  if (ev && ev.labels.includes(r.label) && date >= ev.from && Math.round((dt - new Date(ev.from + 'T00:00:00')) / 864e5) % ev.days) return 'off';
-  const pfs = r.platforms || ['X'];
-  const sl = pfs.map((pf) => slots[`${ch}|${date}|${pf}|${timeOn(ch, r, date)}`]).filter(Boolean);
-  if (sl.length && sl.some((x) => x.skip)) return 'skip';  // ハブの予約タブで「投稿しない」にした日
-  if (sl.length === pfs.length && sl.every((x) => x.scheduled || x.posted)) return sl.every((x) => x.posted) || fixed(ch, r, date) ? 'ok' : 'tmp';
-  if (opt && opt.hubOnly) return 'todo';
-  if (yd && ((r.platforms || ['X']).includes('X') ? yd.x : yd.meta)) return 'ok';  // YUYU 投稿管理の予約完了（このブラウザ）
-  if (ch === 'reel') {  // この端末の投稿管理の記録で補う（IG ストーリー・Telegram）
-    const pf = pfs[0], p = pf === 'IGS' ? local['IG|' + date] : null;
-    if (p && (p.st === 'booked' || p.st === 'done' || (pf === 'IGS' && p.story))) return 'ok';
-  }
-  return 'todo';
-}
+const state = (ch, r, date, opt) => R.stateIn({ slots, memos, local, yuyu }, ch, r, date, opt);
 
 // 1つの枠（行×日）の丸。表とスマホの1日表示で同じものを使う（2026-12-05）
 function cellOf(c, r, ri, d, today) {
   const s = state(c.id, r, d), ow = ownerOf(c.id, r, d), mk = ownSet(c.id, r, d) ? esc([...tOwner(ow)][0] || '') : '';
-  const late = s === 'todo' && d < today, rs = s === 'skip' ? reasonOf(c.id, r, d) : null;
+  const ps = s !== 'off' ? postOf(c.id, r, d) : '';
+  const late = !ps && s === 'todo' && d < today, rs = !ps && s === 'skip' ? reasonOf(c.id, r, d) : null, wp = !ps && s === 'todo' ? wipOf(c.id, r, d) : null;
   // 仮チェックの区別は管理者（オーナーでログイン）だけに見せる。ほかの人には予約済みと同じ ✓ で出す（2026-12-07 remitech指定）
   const shown = s === 'tmp' && !isOwner() ? 'ok' : s;
-  const title = `${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${late ? T().late : T().st[shown]}${rs ? '（' + esc(reasonText(rs)) + '）' : ''}${ow ? ' / ' + T().owner + ' ' + tOwner(ow) : ''}`;
-  const dot = rs ? `<button type="button" class="d skip r-${rs.id}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().st.skip}（${esc(reasonText(rs))}）">${T().rmark[rs.id]}</button>` : s === 'todo' || s === 'tmp' || (s === 'ok' && hubOk && state(c.id, r, d, { hubOnly: true }) === 'ok') ? `<button type="button" class="d ${shown === 'ok' ? 'ok' : shown === 'tmp' ? 'tmp' : ''}${ow ? ' oth' : ''}${late ? ' late' : ''}${d === today ? ' now' : ''}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${assign ? (ow === ASSIGNEE ? T().toUnassign : T().toAssign(tOwner(ASSIGNEE))) : shown === 'ok' ? T().toTodo : shown === 'tmp' ? T().st.tmp : T().toDone}">${s === 'ok' || s === 'tmp' ? '✓' : mk}</button>` : `<i class="d ${s === 'todo' ? '' : s}">${s === 'ok' ? '✓' : s === 'skip' ? T().skipMark : ''}</i>`;
+  const title = `${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${ps ? T().posts[ps] : wp ? esc(wipText(wp)) : late ? T().late : T().st[shown]}${rs ? '（' + esc(reasonText(rs)) + '）' : ''}${ow ? ' / ' + T().owner + ' ' + tOwner(ow) : ''}`;
+  const dot = ps ? `<button type="button" class="d post p-${ps}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().posts[ps]}">${PMARK[ps]}</button>` : rs ? `<button type="button" class="d skip r-${rs.id}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().st.skip}（${esc(reasonText(rs))}）">${T().rmark[rs.id]}</button>` : s === 'todo' || s === 'tmp' || (s === 'ok' && hubOk && state(c.id, r, d, { hubOnly: true }) === 'ok') ? `<button type="button" class="d ${shown === 'ok' ? 'ok' : shown === 'tmp' ? 'tmp' : ''}${wp ? ' wip w-' + wp.id : ''}${ow ? ' oth' : ''}${late ? ' late' : ''}${d === today ? ' now' : ''}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${assign ? (ow === ASSIGNEE ? T().toUnassign : T().toAssign(tOwner(ASSIGNEE))) : shown === 'ok' ? T().toTodo : shown === 'tmp' ? T().st.tmp : wp ? esc(wipText(wp)) : T().toDone}">${s === 'ok' || s === 'tmp' ? '✓' : wp ? wipMark(wp) : mk}</button>` : `<i class="d ${s === 'todo' ? '' : s}">${s === 'ok' ? '✓' : s === 'skip' ? T().skipMark : ''}</i>`;
   // 押せない人（未ログイン・担当でない行・一般表示）には、同じ見た目の押せない印で出す（2026-12-07 remitech指定）
   const edit = assign ? isOwner() : canEdit(c.id, r);
   return { s, ow, late, rs, title, dot: edit ? dot : dot.replace(/^<button type="button" /, '<i ').replace(/<\/button>$/, '</i>') };
@@ -517,7 +489,7 @@ function render(scroll) {
   // 担当者モードと仮チェックの凡例は管理者（オーナーでログイン）だけ（2026-12-07 remitech指定）
   if (!isOwner() && assign) { assign = false; document.body.classList.remove('assign'); $('whoSel').value = ''; $('whoWrap').classList.remove('on'); say(''); }
   $('whoWrap').hidden = !isOwner(); $('lgTmpItem').hidden = !isOwner();
-  $('viewMode').hidden = !realOwner(); $('rolesLink').hidden = !isOwner(); document.querySelectorAll('#viewMode button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === 'gen') === general)));
+  $('viewMode').hidden = !realOwner(); $('rolesLink').hidden = !isOwner(); $('langSw').hidden = adminView(); document.querySelectorAll('#viewMode button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === 'gen') === general)));
   $('fixBtn').hidden = !isOwner() || !tmpList.length || assign; $('fixBtn').textContent = T().fixAll(tmpList.length);
   if (dates.includes(today)) {  // 今日まだの枠（初めて見た人も、まず何をすればいいか分かるように）
     const left = [];
@@ -629,8 +601,11 @@ async function toggle(btn) {
     return;
   }
   const dd = `${+date.slice(5, 7)}/${+date.slice(8)}`;
+  if (on) clearWip(ch, r, date);
   toast(on ? (own ? T().fixMsg(dd, nameText(ch, r)) : T().tmpMsg(dd, nameText(ch, r))) : T().doneMsg(dd, nameText(ch, r), false));
 }
+// 予約済み・投稿しないにしたら、確認中の印は消す（裏で）
+const clearWip = (ch, r, date) => { const k = 'wip|' + slotKeyOf(ch, r, date); if (memos[k]) { memos[k] = ''; postMemo(k, ''); } };
 const postMemo = async (key, value) => {
   return bookPost({ kind: 'm', key, value });
 };
@@ -658,7 +633,7 @@ BOARDS.forEach((el) => el.addEventListener('click', (e) => {
   const b = e.target.closest('button.d'); if (!b) return;
   if (longDone) { longDone = false; return; }
   if (assign) { setOwner(b); return; }
-  if (b.classList.contains('skip')) { openSkip(b); return; }
+  if (b.classList.contains('skip') || b.classList.contains('post')) { openSkip(b); return; }
   const now = Date.now();
   if (clickTimer && lastBtn === b && now - lastAt < 300) { clearTimeout(clickTimer); clickTimer = 0; openSkip(b); return; }
   clearTimeout(clickTimer); lastBtn = b; lastAt = now; clickTimer = setTimeout(() => { clickTimer = 0; toggle(b); }, 280);
@@ -677,10 +652,15 @@ function openSkip(btn) {
   const ch = btn.dataset.ch, date = btn.dataset.date, r = rowsOf(ch)[+btn.dataset.row];
   if (!r) return;
   menuFor = { ch, date, row: btn.dataset.row };
-  const cur = state(ch, r, date) === 'skip' ? reasonOf(ch, r, date) : null, m = $('skipmenu');
+  const st = state(ch, r, date), cur = st === 'skip' ? reasonOf(ch, r, date) : null, wp = st === 'todo' ? wipOf(ch, r, date) : null, ps = postOf(ch, r, date), m = $('skipmenu');
+  // 仮チェックの選択肢（2026-12-08 remitech「ダブルチェックで仮チェック選択肢を追加しよ」）：オーナーのログインのまま AI が作業しても、確定ではなく仮チェックを入れられる
   m.innerHTML = `<p>${esc(T().skipHead(`${+date.slice(5, 7)}/${+date.slice(8)}`, nameText(ch, r)))}</p>` +
+    `<button type="button" role="menuitemradio" aria-checked="${st === 'tmp'}" data-r="tmp"><i class="d tmp">✓</i>${esc(T().tmpPick)}</button>` +
+    WIPS.map((id) => `<div class="wrow"><button type="button" role="menuitemradio" aria-checked="${!!wp && wp.id === id && !wp.who}" data-r="w:${id}"><i class="d wip w-${id}">${T().wmark[id]}</i>${esc(T().wips[id])}</button>` +
+      PEOPLE.map((n) => `<button type="button" class="who${wp && wp.id === id && wp.who === n ? ' on' : ''}" role="menuitemradio" aria-checked="${!!wp && wp.id === id && wp.who === n}" data-r="w:${id}:${esc(n)}" aria-label="${esc(T().wips[id] + ' / ' + tOwner(n))}">${esc(tOwner(n))}</button>`).join('') + '</div>').join('') + '<hr>' +
+    POSTS.map((id) => `<button type="button" role="menuitemradio" aria-checked="${ps === id}" data-r="p:${id}"><i class="d post p-${id}">${PMARK[id]}</i>${esc(T().posts[id])}</button>`).join('') + `<hr><p>${esc(T().skipSub)}</p>` +
     REASONS.map((id) => `<button type="button" role="menuitemradio" aria-checked="${cur && cur.id === id}" data-r="${id}"><i class="d skip r-${id}">${T().rmark[id]}</i>${esc(id === 'etc' && cur && cur.id === 'etc' && cur.text ? T().reasons.etc + '：' + cur.text : T().reasons[id])}</button>`).join('') +
-    (cur ? `<hr><button type="button" role="menuitem" data-r=""><i class="d"></i>${esc(T().skipBack)}</button>` : '');
+    (st === 'skip' || st === 'tmp' || wp || ps ? `<hr><button type="button" role="menuitem" data-r=""><i class="d"></i>${esc(T().skipBack)}</button>` : '');
   m.hidden = false;
   const b = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
   m.style.left = Math.max(12, Math.min(innerWidth - w - 12, b.left + b.width / 2 - w / 2)) + 'px';
@@ -694,6 +674,10 @@ $('board').addEventListener('scroll', () => { if (menuFor) closeSkip(); });
 $('skipmenu').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-r]'); if (!b || !menuFor) return;
   let v = b.dataset.r;
+  { const f = menuFor, r = rowsOf(f.ch)[+f.row], st = r && state(f.ch, r, f.date);
+    if (v.startsWith('p:') || (v === '' && r && postOf(f.ch, r, f.date))) { closeSkip(); setPost(f, v.slice(2)); return; }
+    if (v === 'tmp' || (v === '' && st === 'tmp')) { closeSkip(); setTmp(f, v === 'tmp'); return; }
+    if (v.startsWith('w:') || (v === '' && st === 'todo')) { closeSkip(); setWip(f, v.slice(2)); return; } }
   if (v === 'etc') { const cur = memos['skip|' + slotKeyOf(menuFor.ch, rowsOf(menuFor.ch)[+menuFor.row], menuFor.date)]; const t = prompt(T().skipEtcAsk, typeof cur === 'string' && cur.startsWith('etc:') ? cur.slice(4) : ''); if (t === null) return; v = t.trim() ? 'etc:' + t.trim().slice(0, 60) : 'etc'; }
   const f = menuFor; closeSkip(); setSkip(f, v);
 });
@@ -721,7 +705,66 @@ async function setSkip(f, v) {
     return;
   }
   const dd = `${+date.slice(5, 7)}/${+date.slice(8)}`;
+  if (on) clearWip(ch, r, date);
   toast(on ? T().skipMsg(dd, nameText(ch, r), reasonText(reasonOf(ch, r, date))) : T().doneMsg(dd, nameText(ch, r), false));
+}
+// 投稿確認完了・投稿ミスを書く（同じものをもう一度選ぶか v が空なら外す）。予約の記録（slots）は変えない
+async function setPost(f, v) {
+  const ch = f.ch, date = f.date, r = rowsOf(ch)[+f.row];
+  if (!r) return;
+  if (!canEdit(ch, r)) { say(T().noRight); return; }
+  const k = 'post|' + slotKeyOf(ch, r, date), before = memos[k];
+  if (v && before === v) v = '';
+  memos[k] = v; render(false);
+  const err = await postMemo(k, v);
+  if (err) { if (before === undefined) delete memos[k]; else memos[k] = before; render(false); say(errText(err)); return; }
+  const dd = `${+date.slice(5, 7)}/${+date.slice(8)}`;
+  toast(v ? T().wipMsg(dd, nameText(ch, r), T().posts[v]) : T().doneMsg(dd, nameText(ch, r), false));
+}
+// 確認中を書く（v が空なら外す）。まだの枠だけ
+
+async function setWip(f, v) {
+  const ch = f.ch, date = f.date, r = rowsOf(ch)[+f.row];
+  if (!r) return;
+  if (!canEdit(ch, r)) { say(T().noRight); return; }
+  if (v && state(ch, r, date) !== 'todo') return;
+  const k = 'wip|' + slotKeyOf(ch, r, date), before = memos[k];
+  if ((before || '') === v) return;
+  memos[k] = v; render(false);
+  const err = await postMemo(k, v);
+  if (err) { if (before === undefined) delete memos[k]; else memos[k] = before; render(false); say(errText(err)); return; }
+  const dd = `${+date.slice(5, 7)}/${+date.slice(8)}`;
+  toast(v ? T().wipMsg(dd, nameText(ch, r), wipText(wipOf(ch, r, date))) : T().doneMsg(dd, nameText(ch, r), false));
+}
+// 仮チェックを入れる／外す（メニューから）。枠は予約済み（scheduled）、確定の印 memos「ok|枠の鍵」は空にする。確定済みを仮に戻せるのは green の人だけ
+async function setTmp(f, on) {
+  const ch = f.ch, date = f.date, r = rowsOf(ch)[+f.row];
+  if (!r) return;
+  if (!canEdit(ch, r)) { say(T().noRight); return; }
+  const cur = state(ch, r, date);
+  if (cur === 'ok' && !green()) { say(T().onlyOwner); return; }
+  if (on && cur === 'tmp') return;
+  const pfs = r.platforms || ['X'], keys = pfs.map((pf) => `${ch}|${date}|${pf}|${timeOn(ch, r, date)}`), before = keys.map((k) => slots[k]);
+  const ok = 'ok|' + slotKeyOf(ch, r, date), okBefore = memos[ok], sk = 'skip|' + slotKeyOf(ch, r, date), skBefore = memos[sk];
+  keys.forEach((k) => { slots[k] = { ...(slots[k] || {}), scheduled: on, skip: false }; });
+  memos[ok] = ''; if (skBefore) memos[sk] = '';
+  render(false);
+  let err = '';
+  for (const k of keys) { const x = slots[k]; err = await bookPost({ kind: 's', key: k, value: { scheduled: on, reply: !!x.reply, replyAt: x.replyAt || '', status: x.status || '', skip: false } }); if (err) break; }
+  if (!err && okBefore) err = await postMemo(ok, '');
+  if (!err && skBefore) err = await postMemo(sk, '');
+  if (err) {
+    keys.forEach((k, i) => { if (before[i]) slots[k] = before[i]; else delete slots[k]; });
+    if (okBefore === undefined) delete memos[ok]; else memos[ok] = okBefore;
+    if (skBefore === undefined) delete memos[sk]; else memos[sk] = skBefore;
+    render(false);
+    say(errText(err));
+    return;
+  }
+  const dd = `${+date.slice(5, 7)}/${+date.slice(8)}`;
+  if (on) clearWip(ch, r, date);
+  toast(on ? T().tmpMsg(dd, nameText(ch, r)) : T().doneMsg(dd, nameText(ch, r), false));
+
 }
 // 担当の付け外し：その枠の memos「own|枠の鍵」に名前を書く（外すときは、行の決まりで担当なら '-'、そうでなければ空）
 async function setOwner(btn) {

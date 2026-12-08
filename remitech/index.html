@@ -10,11 +10,14 @@
 <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
-<link rel="stylesheet" href="/remitech/owner/owner.css?v=3">
-<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="/remitech/owner/owner.css?v=5">
+<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}
+// 言語は設定の board-lang（全ページ共通。owner-nav.js）
+try{const v=localStorage.getItem('board-lang');document.documentElement.lang=v==='ja'||v==='ko'?v:(/^ko/i.test(navigator.language||'')?'ko':'ja')}catch(e){}</script>
 <style>
 /* REMITECH のページ（2026-12-07 remitech指定：オーナーページをレミテクページに。前のリミテクハブは /remitech/old/ の旧バージョン）。
-   入口：予約管理・投稿づくり・フォロワーを選ぶ。
+   2026-12-08（remitech「使いやすくわかりやすく」）：入口は「今日」の画面。上に今日の予約（予約管理と同じ決まり owner/board/rules.js）とタスク（旧バージョンのタスクタブと同じ数え方）があと何件か。
+   下に予約管理・投稿管理（旧名：投稿づくり）・フォロワー・タスクのカード（スマホは上のメニューと同じなので出さず、今日の2つを1画面に）。
    目の健康に優しく：真っ黒・真っ白を使わない、文字と地の差は読みやすい程度（約10:1）に抑える、彩度を下げる、
    文字は16px・行間ゆったり、光る色や細い線を減らす。OS の明るさ設定（ライト・ダーク）に合わせる。各プロジェクトは自分の色（彩度を落として）で見分ける */
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -35,7 +38,7 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 h2{margin:32px 0 12px;font-size:14px;letter-spacing:.1em;color:var(--muted)}
 .grid{display:grid;gap:16px}
 @media (min-width:720px){.grid{grid-template-columns:repeat(2,1fr)}}
-@media (min-width:1040px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1040px){.grid{grid-template-columns:repeat(4,1fr)}}
 .proj{--cc:color-mix(in srgb,var(--c) 65%,var(--mix));display:grid;gap:12px;align-content:start;padding:18px;border:1px solid var(--line);border-left:5px solid var(--cc);border-radius:12px;background:var(--panel);scroll-margin-top:16px}
 .proj:target{box-shadow:0 0 0 2px var(--cc)}
 .proj h3{margin:0;font-size:18px;display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -65,7 +68,38 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 .pick h3{margin-top:6px}
 .pick p{margin:0;font-size:14px;color:var(--muted);line-height:1.7}
 .pick .go{margin-top:6px;font-size:14px;font-weight:700;color:var(--cc)}
-@media (max-width:640px){.pick{grid-template-columns:44px 1fr;column-gap:14px;row-gap:2px;padding:16px}.pick .ic{grid-row:span 2}.pick h3{margin:0}.pick .go{display:none}}
+/* 今日（2026-12-08 remitech「使いやすくわかりやすく」）：開いたらまず、今日の予約とタスクがあと何件かが見える。押すとそのページへ */
+.today{display:grid;gap:16px;margin-bottom:8px}
+@media (min-width:720px){.today{grid-template-columns:repeat(2,1fr)}}
+.tile{--cc:color-mix(in srgb,var(--c) 65%,var(--mix));display:grid;gap:6px;align-content:start;padding:18px 20px;border:1px solid var(--line);border-left:5px solid var(--cc);border-radius:12px;background:var(--panel);color:var(--text);text-decoration:none;transition:background .15s}
+.tile:hover{background:var(--panel2)}
+.tile .hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:14px;font-weight:700;color:var(--muted)}
+.tile .hd span{font-weight:700;color:var(--cc)}
+.tile .big{font-size:26px;font-weight:700;line-height:1.3}
+.tile .big small{font-size:15px;font-weight:400;color:var(--muted);margin-left:8px}
+.tile[data-done="true"] .big{color:var(--cc)}
+.tile .bar{display:block;height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}
+.tile .bar i{display:block;height:100%;background:var(--cc)}
+.tile ul{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:2px;font-size:14px;line-height:1.6}
+.tile li{display:flex;gap:8px;min-width:0}
+.tile li b{flex:none;font-weight:700;font-variant-numeric:tabular-nums;min-width:3.2em}
+.tile li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile p{margin:0}
+.tile .hd em{font-style:normal;font-weight:400;font-size:13px;font-variant-numeric:tabular-nums}
+.tile .late{font-size:13px;color:var(--muted)}
+.tile .wait{font-size:14px;color:var(--muted)}
+@media (max-width:640px){
+  main{padding-block:16px 32px}
+  h1{font-size:1.4rem}
+  .lead{margin-bottom:14px;font-size:14px}
+  .today{gap:10px}
+  .tile{padding:12px 14px;gap:4px}
+  .tile .big{font-size:22px}
+  .tile ul{font-size:13px}
+  .lead{display:none}
+  /* ページの4つは上のメニューと同じなので、スマホでは出さない（今日の2つが1画面に入るように） */
+  #pages,.grid{display:none}
+}
 </style>
 </head>
 <body>
@@ -75,41 +109,146 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 </div></header>
 
 <main class="wrap">
-  <h1>REMITECH</h1>
-  <p class="lead">プロジェクトの SNS を、ここからまとめて動かします。</p>
+  <h1 id="h1" data-ko="오늘">今日</h1>
+  <p class="lead" id="lead" data-ko="오늘의 예약과 태스크가 앞으로 몇 건 남았는지 보여 줍니다. 누르면 그 페이지로 갑니다.">今日の予約とタスクが、あと何件かを出します。押すとそのページへ。</p>
 
-  <div id="gate" class="gate"><p>確認しています…</p></div>
+  <div id="gate" class="gate" hidden></div>
 
-  <div id="body" hidden>
+  <div id="body">
+    <div class="today">
+      <a class="tile" id="tBook" href="/remitech/owner/board/" style="--c:#3E8A68"><div class="hd"><span data-ko="예약 관리">予約管理</span><em></em></div><p class="wait" data-ko="불러오는 중…">読みこんでいます…</p></a>
+      <a class="tile" id="tTask" data-owner-only href="/remitech/owner/tasks/" style="--c:#8a6fae"><div class="hd"><span data-ko="태스크">タスク</span><em></em></div><p class="wait" data-ko="불러오는 중…">読みこんでいます…</p></a>
+    </div>
+    <h2 id="pages" data-ko="페이지">ページ</h2>
     <div class="grid">
       <a class="proj pick" href="/remitech/owner/board/" style="--c:#3E8A68">
         <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8.5 15.5l2.2 2.2 4.8-4.8"/></svg></span>
-        <h3>予約管理</h3><p>全プロジェクトの予約の印を、日付ごとに付ける</p><span class="go" aria-hidden="true">開く →</span></a>
-      <a class="proj pick" href="/remitech/owner/posts/" style="--c:#5b7bb0">
+        <h3 data-ko="예약 관리">予約管理</h3><p data-ko="모든 프로젝트의 예약 표시를 날짜별로 체크">全プロジェクトの予約の印を、日付ごとに付ける</p><span class="go" aria-hidden="true" data-ko="열기 →">開く →</span></a>
+      <a class="proj pick" data-owner-only href="/remitech/owner/posts/" style="--c:#5b7bb0">
         <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/></svg></span>
-        <h3>投稿づくり</h3><p>プロジェクトごとに、投稿の文と予定を作る</p><span class="go" aria-hidden="true">開く →</span></a>
+        <h3 data-ko="게시물 관리">投稿管理</h3><p data-ko="프로젝트별로 게시물 문구와 일정을 만들기">プロジェクトごとに、投稿の文と予定を作る</p><span class="go" aria-hidden="true" data-ko="열기 →">開く →</span></a>
       <a class="proj pick" href="/remitech/owner/followers/" style="--c:#b0785b">
         <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 16l4.5-5 3.5 3 6-7"/><path d="M15 7h4v4"/></svg></span>
-        <h3>フォロワー</h3><p>SNS ごとのフォロワーの数と、この1か月の動き</p><span class="go" aria-hidden="true">開く →</span></a>
+        <h3 data-ko="팔로워">フォロワー</h3><p data-ko="SNS별 팔로워 수와 최근 1개월의 변화">SNS ごとのフォロワーの数と、この1か月の動き</p><span class="go" aria-hidden="true" data-ko="열기 →">開く →</span></a>
+      <a class="proj pick" data-owner-only href="/remitech/owner/tasks/" style="--c:#8a6fae">
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8.5l1.5 1.5 3-3M8 15l1.5 1.5 3-3M15 9h2M15 15.5h2"/></svg></span>
+        <h3 data-ko="태스크">タスク</h3><p data-ko="좋아요·팔로우·답글 작업을 시간을 눌러 완료 처리">いいね・フォロー・リプライの作業を、時間を押して済みにする</p><span class="go" aria-hidden="true" data-ko="열기 →">開く →</span></a>
+      <a class="proj pick" data-staff-only href="/remitech/owner/org/" style="--c:#6b8a5b">
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-4h12v4"/></svg></span>
+        <h3 data-ko="조직도">組織図</h3><p data-ko="부서와 프로젝트별 담당">部門と、プロジェクトごとの担当</p><span class="go" aria-hidden="true" data-ko="열기 →">開く →</span></a>
     </div>
   </div>
 </main>
 
-<footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/">旧バージョン（リミテクハブ）</a></div></footer>
+<footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/" data-ko="이전 버전 (리미테크 허브)">旧バージョン（リミテクハブ）</a></div></footer>
 
 <script type="module">
-import { renderWho, loginHref } from '/remitech/owner/owner-nav.js?v=6';
+import { renderWho, loginHref, tr } from '/remitech/owner/owner-nav.js?v=12';
+import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
+import { rowsIn, stateIn, nameOf, KO_WORDS } from '/remitech/owner/board/rules.js?v=3';
 const $ = (id) => document.getElementById(id);
 // 前のリミテクハブ（#tab=… や #/… つき）のリンクで来たら、旧バージョンのその画面へ
 if (location.hash && location.hash !== '#') location.replace('/remitech/old/' + location.hash);
 function gate(html) { $('gate').innerHTML = html; $('gate').hidden = false; $('body').hidden = true; }
 function onUser(u) {
   renderWho(u);
-  if (!u) { gate('<p>このページはオーナー用です。ログインしてください。</p><div class="links"><a class="btn main" href="' + loginHref() + '">ログインする</a><a class="btn" href="/remitech/old/">旧バージョン（リミテクハブ）</a></div>'); return; }
+  // 2026-12-08 remitech「一般・管理ボタンがなければ各メニューは公開」：ログインなしでも見られる
   $('gate').hidden = true; $('body').hidden = false;
+  if (!started) { started = true; loadToday(); }
+}
+let started = false;
+document.addEventListener('visibilitychange', () => { if (!document.hidden && started) loadToday(); });
+
+// ===== 今日（2026-12-08）=====
+// 予約管理：予約管理と同じ決まり（owner/board/rules.js）で、今日の枠のうち「まだ」の数。仮チェックは予約済みに数える。投稿しない・予定なしは数えない
+// タスク：旧バージョンのタスクタブと同じ数え方（chores.json の作業のうち、今日やる日のもの。この端末で非アクティブにした作業は数えない）
+const pad = (n) => String(n).padStart(2, '0');
+const ymd = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const API = (() => { try { return localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores'; } catch { return 'https://remitech-chores.jaykim-can.workers.dev/chores'; } })();
+const get = (u, o) => fetch(u, o).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const ORDER = ['hiyoko', 'nacha', 'reel', 'yuyu', 'ret'];
+const kw = (s) => (document.documentElement.lang === 'ko' ? KO_WORDS.reduce((a, [f, t]) => a.split(f).join(t), String(s || '')) : String(s || ''));
+function dateHead(now) {
+  const w = tr(['日', '月', '火', '水', '木', '金', '土'], ['일', '월', '화', '수', '목', '금', '토'])[now.getDay()];
+  $('h1').textContent = tr(`今日 ${now.getMonth() + 1}月${now.getDate()}日（${w}）`, `오늘 ${now.getMonth() + 1}월 ${now.getDate()}일 (${w})`);
+}
+function tile(el, { left, total, items, more, late, allDone }) {
+  const done = total - left;
+  el.dataset.done = String(total > 0 && left === 0);
+  el.querySelector('em').textContent = total ? tr(`${total}件中 ${done}件 済み`, `${total}건 중 ${done}건 완료`) : '';
+  el.querySelectorAll(':scope > :not(.hd)').forEach((x) => x.remove());
+  const big = !total ? tr('今日の予定はありません', '오늘은 예정이 없습니다') : left ? tr(`あと ${left}件`, `${left}건 남음`) : '✓ ' + allDone;
+  el.insertAdjacentHTML('beforeend', `<div class="big">${esc(big)}</div>` +
+    (total ? `<span class="bar"><i style="width:${Math.round(done / total * 100)}%"></i></span>` : '') +
+    (items.length ? `<ul>${items.map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}${more ? `<li><span>${esc(tr(`ほか ${more}件`, `외 ${more}건`))}</span></li>` : ''}</ul>` : '') +
+    (late ? `<p class="late">${esc(late)}</p>` : ''));
+}
+function fail(el) { el.querySelectorAll(':scope > :not(.hd)').forEach((x) => x.remove()); el.querySelector('em').textContent = ''; el.insertAdjacentHTML('beforeend', `<p class="wait">${esc(tr('読みこめませんでした。押すとページを開きます。', '불러오지 못했습니다. 누르면 페이지를 엽니다.'))}</p>`); }
+async function loadToday() {
+  const now = new Date(), today = ymd(now);
+  dateHead(now);
+  bookToday(today).catch(() => fail($('tBook')));
+  taskToday(today).catch(() => fail($('tTask')));
+}
+async function bookToday(today) {
+  const [p, rows, bk, yy] = await Promise.all([get('/remitech/posts.json', { cache: 'no-cache' }), get('/remitech/book_rows.json', { cache: 'no-cache' }), get(API.replace(/\/chores.*$/, '/book'), { cache: 'no-store' }), yuyuPlan().catch(() => null)]);
+  if (!p || !rows || !bk) throw new Error('load');
+  let local = {}; try { local = JSON.parse(localStorage.getItem('reel-admin-plan') || '{}') || {}; } catch {}
+  const ctx = { slots: bk.slots || {}, memos: bk.memos || {}, local, yuyu: yy || { months: new Set(), days: {} } };
+  const chans = (p.channels || []).slice().sort((a, b) => (ORDER.indexOf(a.id) + 1 || 99) - (ORDER.indexOf(b.id) + 1 || 99));
+  const groups = rows.groups || [];
+  // 前の7日に残っている「まだ」も数える（予約管理では赤い枠）
+  const past = []; for (let i = 1; i <= 7; i++) { const d = new Date(today + 'T00:00:00'); d.setDate(d.getDate() - i); past.push(ymd(d)); }
+  let total = 0, lateN = 0; const todo = [];
+  for (const c of chans) for (const r of rowsIn(groups, c.id)) {
+    const s = stateIn(ctx, c.id, r, today);
+    if (s === 'ok' || s === 'tmp') total++;
+    else if (s === 'todo') { total++; const n = nameOf(c.id, r); todo.push([r.showTime || r.time || '', `${c.name} ${n.pf}${n.kind ? ' ' + kw(n.kind) : ''}`]); }
+    for (const d of past) if (stateIn(ctx, c.id, r, d) === 'todo') lateN++;
+  }
+  todo.sort((a, b) => a[0].localeCompare(b[0]));
+  const MAX = 4;
+  tile($('tBook'), { left: todo.length, total, items: todo.slice(0, MAX), more: Math.max(0, todo.length - MAX), allDone: tr('今日の予約は全部済み', '오늘 예약은 모두 완료'), late: lateN ? tr(`前の7日に、まだの枠が ${lateN}件あります`, `지난 7일에 아직인 칸이 ${lateN}건 있습니다`) : '' });
+}
+async function taskToday(today) {
+  const [c, srv] = await Promise.all([get('/remitech/chores.json', { cache: 'no-cache' }), get(API, { cache: 'no-store' })]);
+  if (!c) throw new Error('load');
+  // この端末で押した印を重ねる（旧バージョンと同じ）
+  const done = Object.assign({}, ((srv && srv.done) || c.done || {})[today] || {});
+  try { const mine = JSON.parse(localStorage.getItem('remitech-chores-mine') || '{}') || {}; for (const [k, v] of Object.entries(mine[today] || {})) { if (v) done[k] = true; else delete done[k]; } } catch {}
+  let off = {}; try { off = JSON.parse(localStorage.getItem('remitech-lk-off') || '{}') || {}; } catch {}
+  const isOff = (tk) => (tk.id in off ? !!off[tk.id] : !!tk.off);
+  const wd = new Date(today + 'T00:00:00').getDay();
+  const show = (tk) => !tk.weekdays || (wd !== 0 && wd !== 6);
+  // 旧バージョンのタスクタブ（いいね）の行：いいねの行に、同じアカウントのフォロー・リプライを足す。いいねの行がないリプライは独立の行
+  const all = c.lists || [];
+  const fw = all.filter((li) => li.kind === 'follow'), rp = all.filter((li) => li.kind === 'reply'), used = new Set();
+  const lists = all.filter((li) => li.kind !== 'follow' && li.kind !== 'reply').map((li) => {
+    if (li.kind === 'csv') return li;
+    const add = fw.filter((f) => f.channel === li.channel && f.platform === li.platform).flatMap((f) => f.tasks);
+    const rep = rp.flatMap((r, i) => (r.channel === li.channel && r.platform === li.platform ? (used.add(i), r.tasks) : []));
+    return { ...li, tasks: add.concat(li.tasks, rep) };
+  });
+  rp.forEach((r, i) => { if (!used.has(i)) lists.push(r); });
+  const name = Object.fromEntries(((await get('/remitech/posts.json', { cache: 'no-cache' }))?.channels || []).map((x) => [x.id, x.name]));
+  let total = 0; const left = [];
+  for (const li of lists) for (const tk of li.tasks || []) {
+    if (!show(tk) || isOff(tk)) continue;
+    total++;
+    if (done[tk.id]) continue;
+    const m = /follow\s*([+-])\s*(\d+)/i.exec(tk.task || '');
+    const what = li.kind === 'mail' ? (li.title || tk.task || '') : m ? (m[1] === '-' ? tr('フォロー解除 ', '언팔로우 ') + '-' : tr('フォロー ', '팔로우 ') + '+') + m[2] : /^REPLY/i.test(tk.task || '') ? tr('リプライ', '답글') : tr('いいね', '좋아요');
+    left.push([/^\d{1,2}:\d{2}$/.test(tk.time || '') ? tk.time : '', li.kind === 'mail' ? what : `${name[li.channel] || li.channel || ''} ${li.platform || ''} · ${what}`]);
+  }
+  // 時刻の順（時刻のないものはあと）
+  left.sort((a, b) => (a[0] || '99').localeCompare(b[0] || '99'));
+  const MAX = 4;
+  tile($('tTask'), { left: left.length, total, items: left.slice(0, MAX).map(([t, n]) => [t || '—', n]), more: Math.max(0, left.length - MAX), allDone: tr('今日のタスクは全部済み', '오늘 태스크는 모두 완료'), late: '' });
 }
 document.addEventListener('tri-user', (e) => onUser(e.detail));
-import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) onUser(window.TRI_USER); }).catch(() => gate('<p>ログインの準備ができませんでした。少し待ってから開きなおしてください。</p>'));
+import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) onUser(window.TRI_USER); }).catch(() => renderWho(null));
+if (!started) { started = true; loadToday(); }  // ログインを待たずに読む（公開）
 </script>
 </body>
 </html>

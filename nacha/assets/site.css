@@ -2002,3 +2002,11 @@ body.modal-open{overflow:hidden}
 .mysetbtn .mst{display:grid;gap:1px;min-width:0}
 .mysetbtn .mst b{font-size:15px}
 .mysetbtn .mst small{font-size:12px;font-weight:500;color:var(--sub)}
+/* マイページ「管理する」：いいね回りのしかた（2026-12-08。テキスト中心） */
+.likehow{margin-top:12px;line-height:1.75;font-size:14px}
+.likehow h3{margin:0 0 6px;font-size:17px}
+.likehow h4{margin:14px 0 4px;font-size:15px;color:var(--acc)}
+.likehow p{margin:4px 0 8px}
+.likehow ol,.likehow ul{margin:4px 0 8px;padding-left:1.4em}
+.likehow li{margin:2px 0}
+.liketags a{color:var(--acc);text-decoration:none;white-space:nowrap;margin-right:.45em}

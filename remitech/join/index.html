@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>招待 · REMITECH</title>
+<link rel="icon" href="/remitech/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="/remitech/owner/owner.css?v=5">
+<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}
+try{const v=localStorage.getItem('board-lang');document.documentElement.lang=v==='ja'||v==='ko'?v:(/^ko/i.test(navigator.language||'')?'ko':'ja')}catch(e){}</script>
+<style>
+/* 共有リンクの入口（2026-12-08 remitech「共有機能をいれよう。リンクでアクセスしたら、関係者権限で Remitech 内ウェブにアクセスをもらうように」）。
+   リンクは /remitech/join/#合言葉。開いた人が共通ログインすると、オーナーが選んだ役割に入る（＝関係者）。
+   合言葉はアドレスの # の後ろ（サーバーのログや他のサイトに送られない）。読んだらすぐアドレスから消し、ログインのあいだだけこのタブに覚える */
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.8 var(--f);letter-spacing:.02em;-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.who{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:10px;min-width:0}
+main{flex:1}
+.card{max-width:520px;margin:24px auto 0;padding:26px 24px;border:1px solid var(--line);border-radius:14px;background:var(--panel);display:grid;gap:14px;text-align:center}
+.card .ic{width:56px;height:56px;margin:0 auto;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--link) 14%,transparent);color:var(--link)}
+.card .ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.card.ok .ic{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.card.ng .ic{background:color-mix(in srgb,#B5652B 16%,transparent);color:#B5652B}
+.card h1{margin:0;font-size:1.35rem;line-height:1.5}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.card .role{display:inline-block;margin-top:2px;padding:2px 14px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);text-decoration:none;font:700 15px var(--f);cursor:pointer}
+.btn.main{background:var(--link);border-color:var(--link);color:var(--on)}
+.btn:hover{filter:brightness(1.05)}
+.small{font-size:13px!important}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
+@media (max-width:640px){.card{margin-top:8px;padding:22px 18px}.acts .btn{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="/remitech/">REMITECH</a>
+  <div class="who" id="who"></div>
+</div></header>
+
+<main class="wrap">
+  <div class="card" id="card"><p>…</p></div>
+</main>
+
+<footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/" data-ko="이전 버전 (리미테크 허브)">旧バージョン（リミテクハブ）</a></div></footer>
+
+<script type="module">
+import { renderWho, loginHref, tr, applyLang } from '/remitech/owner/owner-nav.js?v=12';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const API = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/board/join'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/board/join'; } })();
+const KEY = 'remitech-invite';
+const IC = {
+  mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>',
+  ok: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.7"/></svg>',
+  ng: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.1"/></svg>',
+};
+applyLang();
+
+// 合言葉：# の後ろから読んで、すぐアドレスから消す（画面共有やスクショに残らないように）。ログインのあいだはこのタブに覚える
+let token = '';
+const fromHash = (location.hash || '').replace(/^#(t=)?/, '');
+if (/^[0-9a-f]{48}$/.test(fromHash)) { token = fromHash; try { sessionStorage.setItem(KEY, token); } catch {} history.replaceState(null, '', location.pathname); }
+else { try { token = sessionStorage.getItem(KEY) || ''; } catch {} }
+
+function show(kind, title, body, acts) {
+  const c = $('card'); c.className = 'card' + (kind === 'ok' ? ' ok' : kind === 'ng' ? ' ng' : '');
+  c.innerHTML = `<span class="ic" aria-hidden="true">${IC[kind === 'ok' ? 'ok' : kind === 'ng' ? 'ng' : 'mail']}</span><h1>${title}</h1>${body}${acts ? `<div class="acts">${acts}</div>` : ''}`;
+}
+const home = () => `<a class="btn main" href="/remitech/">${tr('REMITECH を開く', 'REMITECH 열기')}</a>`;
+const ERR = {
+  expired: () => tr('このリンクは期限が切れています。', '이 링크는 기한이 지났습니다.'),
+  full: () => tr('このリンクで入れる人数がいっぱいです。', '이 링크로 들어올 수 있는 인원이 다 찼습니다.'),
+  revoked: () => tr('このリンクは取り消されています。', '이 링크는 취소되었습니다.'),
+  invalid: () => tr('リンクが正しくありません。', '링크가 올바르지 않습니다.'),
+  role: () => tr('招待の役割がなくなっています。', '초대한 역할이 없어졌습니다.'),
+};
+
+let busy = false;
+async function onUser(u) {
+  renderWho(u);
+  if (!token) { show('ng', tr('招待のリンクが見つかりません', '초대 링크를 찾을 수 없습니다'), `<p>${tr('受け取ったリンクを、もう一度そのまま開いてください。', '받은 링크를 다시 그대로 열어 주세요.')}</p>`, home()); return; }
+  if (!u) {
+    show('', tr('REMITECH に招待されています', 'REMITECH에 초대되었습니다'),
+      `<p>${tr('ログインすると、招待された段階（関係者など）で REMITECH のページを使えるようになります。アカウントがなければ、ログインの画面で作れます。', '로그인하면 초대된 단계(관계자 등)로 REMITECH 페이지를 쓸 수 있습니다. 계정이 없으면 로그인 화면에서 만들 수 있습니다.')}</p>`,
+      `<a class="btn main" href="${esc(loginHref())}">${tr('ログインして参加する', '로그인하고 참여하기')}</a>`);
+    return;
+  }
+  if (busy) return; busy = true;
+  show('', tr('確認しています…', '확인하고 있습니다…'), '');
+  try {
+    const tk = window.triToken ? await window.triToken() : null;
+    const r = await fetch(API, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify({ token }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) {
+      try { sessionStorage.removeItem(KEY); } catch {}
+      // 段階（関係者・管理者）は役割で決まる（2026-12-08）
+      const lv = j.level === 'staff' ? tr('関係者', '관계자') : tr('管理者', '관리자');
+      show('ok', j.already ? tr('もう参加しています', '이미 참여하고 있습니다') : tr(lv + 'になりました', lv + '가 되었습니다'),
+        `<p>${j.role === lv ? `${tr('段階', '단계')} <span class="role">${esc(lv)}</span>` : `${tr('役割', '역할')} <span class="role">${esc(j.role)}</span> ・ ${tr('段階', '단계')} <span class="role">${esc(lv)}</span>`}</p><p>${tr('上のメニューから各ページを開けます。言語は右上の名前 → 設定で変えられます。', '위 메뉴에서 각 페이지를 열 수 있습니다. 언어는 오른쪽 위 이름 → 설정에서 바꿀 수 있습니다.')}</p>`,
+        home() + `<a class="btn" href="/remitech/owner/board/">${tr('予約管理', '예약 관리')}</a>`);
+    } else if (j.error === 'owner') {
+      show('ok', tr('オーナーのアカウントです', '오너 계정입니다'), `<p>${tr('オーナーはもう全部の権限があります。このリンクは、招待したい人に送ってください。', '오너는 이미 모든 권한이 있습니다. 이 링크는 초대할 사람에게 보내 주세요.')}</p>`, home());
+    } else if (j.error === 'verify') {
+      show('ng', tr('メールの確認がまだです', '메일 확인이 아직입니다'), `<p>${tr('ログインのメールに届いた確認のリンクを押してから、このページを開きなおしてください。Google でログインすると確認は要りません。', '로그인 메일로 온 확인 링크를 누른 뒤 이 페이지를 다시 열어 주세요. Google로 로그인하면 확인이 필요 없습니다.')}</p>`, `<a class="btn main" href="/login/?next=/remitech/join/">${tr('ログインの画面へ', '로그인 화면으로')}</a>`);
+    } else {
+      try { sessionStorage.removeItem(KEY); } catch {}
+      show('ng', tr('このリンクでは入れません', '이 링크로는 들어갈 수 없습니다'), `<p>${(ERR[j.error] || (() => tr('サーバーにつながりませんでした。少し待ってから開きなおしてください。', '서버에 연결하지 못했습니다. 잠시 후 다시 열어 주세요.')))()}</p><p class="small">${tr('招待した人に、新しいリンクをもらってください。', '초대한 사람에게 새 링크를 받아 주세요.')}</p>`, home());
+    }
+  } catch {
+    show('ng', tr('つながりませんでした', '연결하지 못했습니다'), `<p>${tr('少し待ってから開きなおしてください。', '잠시 후 다시 열어 주세요.')}</p>`);
+  }
+  busy = false;
+}
+document.addEventListener('tri-user', (e) => onUser(e.detail));
+import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) onUser(window.TRI_USER); }).catch(() => show('ng', tr('ログインの準備ができませんでした', '로그인을 준비하지 못했습니다'), `<p>${tr('少し待ってから開きなおしてください。', '잠시 후 다시 열어 주세요.')}</p>`));
+</script>
+</body>
+</html>

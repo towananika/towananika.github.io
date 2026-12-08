@@ -1,0 +1,99 @@
+/* NACHA 共通ヘッダー・フッター（chrome.js と組み）2026-12-08
+   PC は上メニュー、スマホは「≡」で開くメニュー＋下タブ。下タブは PC では出さない。 */
+.nh,.nf{--c-ink:#2b241e;--c-sub:#6e6259;--c-red:#b83823;--c-gold:#bfa15f;--c-line:#e7dccb;--c-paper:#fffdf9;
+  font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic",sans-serif;letter-spacing:.02em}
+.nh *,.nf *{box-sizing:border-box}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ── ヘッダー ── */
+.nh{position:sticky;top:0;z-index:120;background:rgba(255,253,249,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--c-line);margin:0}
+.nh-in{max-width:1120px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;gap:20px}
+.nh-logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--c-ink);flex:none}
+.nh-logo b{font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;font-size:20px;font-weight:800;letter-spacing:.18em}
+.nh-seal{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;height:28px!important;min-height:0!important;padding:0 5px!important;border:1.5px solid var(--c-red);color:var(--c-red);border-radius:5px;font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;font-size:12px!important;font-weight:800;line-height:1!important;letter-spacing:.04em;writing-mode:horizontal-tb;background:#fff}
+.nh-nav{display:flex;align-items:center;gap:4px;margin-left:auto}
+.nh-nav a{color:var(--c-ink);text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px;white-space:nowrap}
+.nh-nav a:hover{background:rgba(184,56,35,.07);color:var(--c-red)}
+.nh-nav a[aria-current="page"]{color:var(--c-red);box-shadow:inset 0 -2px 0 var(--c-red);border-radius:0}
+.nh-mobile-only{display:none}
+.nh-util{display:flex;align-items:center;gap:8px;flex:none}
+.nh-acct{font-size:13px;color:var(--c-sub);text-decoration:none;padding:7px 12px;border:1px solid var(--c-line);border-radius:999px;background:#fff;white-space:nowrap}
+.nh-acct:hover{border-color:var(--c-gold);color:var(--c-ink)}
+.nh-lang{position:relative}
+.nh-langbtn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;color:var(--c-ink);background:#fff;border:1px solid var(--c-line);border-radius:999px;padding:7px 12px;cursor:pointer}
+.nh-langbtn:hover{border-color:var(--c-gold)}
+.nh-lmenu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--c-line);border-radius:12px;box-shadow:0 8px 24px rgba(43,36,30,.12);list-style:none;margin:0;padding:6px;min-width:150px;z-index:130}
+.nh-lmenu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:6px;font:inherit;font-size:13px;color:var(--c-ink);cursor:pointer}
+.nh-lmenu button:hover,.nh-lmenu button[aria-current="true"]{background:rgba(184,56,35,.08);color:var(--c-red);font-weight:700}
+.nh-menu{display:none;width:44px;height:44px;border:1px solid var(--c-line);border-radius:10px;background:#fff;cursor:pointer;position:relative}
+.nh-bars,.nh-bars::before,.nh-bars::after{position:absolute;left:12px;width:18px;height:2px;background:var(--c-ink);border-radius:2px;content:"";transition:transform .2s}
+.nh-bars{top:21px}.nh-bars::before{left:0;top:-6px}.nh-bars::after{left:0;top:6px}
+.nh-menu[aria-expanded="true"] .nh-bars{background:transparent}
+.nh-menu[aria-expanded="true"] .nh-bars::before{transform:translateY(6px) rotate(45deg)}
+.nh-menu[aria-expanded="true"] .nh-bars::after{transform:translateY(-6px) rotate(-45deg)}
+
+@media (max-width:760px){
+  .nh-in{height:56px;padding:0 14px;gap:10px}
+  .nh-logo b{font-size:17px}
+  .nh-menu{display:inline-block}
+  .nh-langbtn span{display:none}
+  .nh-langbtn{width:44px;height:44px;justify-content:center;padding:0}
+  .nh-acct{min-height:44px;display:inline-flex;align-items:center}
+  .nh-util{margin-left:auto}
+  .nh-nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;gap:0;background:var(--c-paper);border-bottom:1px solid var(--c-line);box-shadow:0 12px 24px rgba(43,36,30,.08);padding:6px 14px 12px;margin:0}
+  .nh-nav.open{display:flex}
+  .nh-nav a{font-size:16px;padding:14px 6px;border-bottom:1px solid #f0e8dc;border-radius:0}
+  .nh-nav a[aria-current="page"]{box-shadow:none}
+  .nh-mobile-only{display:block}
+}
+
+/* ── フッター ── */
+.nf{background:#f6f0e6;border-top:1px solid var(--c-line);color:var(--c-ink);margin-top:48px}
+.nf-in{max-width:1120px;margin:0 auto;padding:40px 24px 16px;display:grid;grid-template-columns:1.4fr 1fr 1.2fr 1fr;gap:32px}
+.nf-brand p{margin:12px 0 0;font-size:13px;line-height:1.8;color:var(--c-sub)}
+.nf-col h2{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--c-gold)}
+.nf-col ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.nf-col li a{font-size:14px;color:var(--c-ink);text-decoration:none}
+.nf-col li a:hover{color:var(--c-red);text-decoration:underline}
+.nf .nf-sns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start;margin:0}
+.nf-proj li a{font-size:13px;color:var(--c-sub)}
+.nf-note{max-width:1120px;margin:0 auto;padding:12px 24px 4px;font-size:12px;color:var(--c-sub);border-top:1px solid var(--c-line)}
+.nf-copy{max-width:1120px;margin:0 auto;padding:0 24px 24px;font-size:11px;color:#9a8f83}
+@media (max-width:860px){.nf-in{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){
+  .nf-in{grid-template-columns:1fr;gap:24px;padding:32px 20px 12px}
+  .nf-col li a{display:inline-block;padding:6px 0}
+  .nf-note,.nf-copy{padding-left:20px;padding-right:20px}
+}
+
+/* ── 下タブは PC では出さない ── */
+@media (min-width:761px){
+  nav.tabs{display:none!important}
+  body{padding-bottom:0!important}
+}
+/* site.css の footer{text-align:center} などを打ち消す */
+.nf{text-align:left;font-size:14px}
+
+/* ═══ サイト全体の見た目をトップにそろえる（B1, 2026-12-08） ═══
+   chrome.css は全ページで最後に読むので、ここで色・カード・ボタン・見出しの字をそろえる。
+   色：紙 #fbf9f4／カード 白／線 #e2d7c5／朱 #b83823／墨 #2b241e。ダークモードは使わない（トップと同じ明るい紙）。 */
+html:root:not(#_){color-scheme:light;
+  --bg:#fbf9f4;--card:#fff;--ink:#2b241e;--sub:#6e6259;--line:#e2d7c5;--acc:#b83823;--accSoft:rgba(184,56,35,.08);--shadow:0 6px 20px rgba(43,36,30,.08);
+  --paper:#fbf9f4;--ink-2:#6e6259;--ink-3:#8a7d6a;--rule:#e2d7c5;--accent:#b83823}
+html body,html body.q{background:#fbf9f4;background-image:none}
+/* 二重の額縁はやめて、白いカード1枚に */
+.q .section::after,.god4::after,.blessing-card::after,.prayer-box::after,.color-palette-box::after,.lore-card::after{display:none!important}
+.q .section,.god4{background:#fff;border:1px solid #e2d7c5;border-radius:16px}
+.god4 figure,.cast-card figure{background:#f5f0e6}
+/* 見出し・タイトルの字（丸いポップ体をやめ、明朝と墨色に） */
+.pt,.bubble,.gtxt b,.omikuji q,.word q{font-family:"Shippori Mincho","Hiragino Mincho ProN",serif!important;font-weight:700!important;letter-spacing:.06em}
+.pt{color:var(--ink)!important}
+/* ボタンは朱の丸ボタン（トップと同じ） */
+.q .btn,.btn{border-radius:999px}
+.q .btn{background:#b83823;color:#fff;border-color:#b83823}
+.q .btn:hover,.q .btn:focus-visible{background:#9d2f1d;color:#fff;border-color:#9d2f1d}
+/* キャラクター：横幅をトップに近づけ、PCでは4人を横に並べる */
+body.chars{--wrap:1000px}
+@media (min-width:900px){.deck4{grid-template-columns:repeat(4,1fr)}}
+/* 本文中のリンクは朱色 */
+main p a:not([class]){color:#b83823}

@@ -306,6 +306,25 @@ memo.onchange = function() { cur().memo = memo.value; save(); };
 window.addEventListener("storage",function() { S = load(); S.days = S.days || {}; S.posts = Array.isArray(S.posts) ? S.posts : []; drawSleep(); drawDreamHistory(); });
 drawSleep(); drawDreamHistory();
 
+// チャットで話してくれた夢（本人の言葉をもとに読みやすく整えたもの）。新しい夢は下に足す。
+var SEED_DREAMS = [
+  {
+    id: "dream-20261209-trip-ski",
+    rev: 4,
+    title: "旅行先から、また別の旅行へ",
+    date: "2026-12-09",
+    createdAt: "2026-12-09T07:15:00+09:00",
+    body: [
+      "どこかへ旅行に行っていたみたい。その旅行先で、友達と一緒にまた別の旅行に行こうとしていた。たとえばスキー場のようなところだった。",
+      "でも一度、日程が変わった。私は3号線の下のあたりにいて、「これ、新幹線で行くほど遠くないんだ」と思った。それで2時間前に出発しようとしたけれど、その前に電話したほうがいいんじゃないかと思った。",
+      "カップルに会う前に、本を読めるところがあった。図書館だったのかな。そこで一冊の本を見て、その本が楽しかった。ほかの本も見てみたいな、と思った。図書館で本を借りて、ホテルの部屋で読んでいた。",
+      "私が泊まっていたのは、ホテルのようなところだった。ほかにも友達がいて、日本人2人のカップルだったと思う。彼女さんのほうは、ちょっと可愛かった気がする。",
+      "その彼女さんは優しい人だった。私が大変だったとき、ホテルの部屋に戻ろうとしていたら、優しく「どうしたの」と声をかけてくれた。私はそういう彼女が好きで、本当にいい人なんだなと思った。",
+      "それと、トイレではなく別のところですませていた（ちょっと秘密だけど、たとえばバケツのようなもの）。そんなことをしないで、トイレに行けばいいのに、と思った。",
+      "それから、前に約束していた友達に連絡して、キャンセルになったと伝えた。「言うのを忘れていた」と言っていたので、私も忘れることがあるし、そういうこともあるかな、と思った。"
+    ].join("\n\n")
+  }
+];
 // 最初の夢投稿の修正と、整理した内容の新規投稿を同期後に一度だけ行う。
 function reviseFirstDreamPost() {
   var syncReady = window.HibikiSync && HibikiSync.on() && HibikiSync.sync
@@ -346,6 +365,19 @@ function reviseFirstDreamPost() {
       S.dreamSummaryPostAdded = 1;
       changed = true;
     }
+    // チャットで聞いた夢を一度だけ足す。id ごとに版（rev）の印を残すので、消した記録は戻さない。
+    // 話の続きを聞いて rev を上げたら、残っている記録の題と本文だけを新しい版にする。
+    S.seededDreams = S.seededDreams || {};
+    SEED_DREAMS.forEach(function(x) {
+      var rev = x.rev || 1, done = S.seededDreams[x.id] || 0;
+      if (done >= rev) return;
+      var post = S.posts.filter(function(p) { return p.id === x.id; })[0];
+      var item = { id:x.id, title:x.title, body:x.body, date:x.date, createdAt:x.createdAt };
+      if (!done && !post) S.posts.push(item);
+      else if (post) { post.title = x.title; post.body = x.body; }
+      S.seededDreams[x.id] = rev;
+      changed = true;
+    });
     if (changed) {
       save();
       currentPage = 1;

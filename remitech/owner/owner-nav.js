@@ -1,27 +1,77 @@
 // REMITECH 共通の上の帯（2026-12-07 「ウェブ全体を普通のウェブに」）。
 // どのページも <header><div class="wrap"><a class="logo">…</a><div class="who" id="who"></div></div></header> を置いて、これを import するだけ。
-//  - ロゴの横に メニュー（予約管理・投稿づくり・フォロワー）を出す。いまのページは太字。スマホは文字を小さくして1行のまま
+//  - ロゴの横に メニュー（予約管理・投稿管理・フォロワー・タスク）を出す。いまのページは太字。スマホは文字を小さくして1行のまま
 //  - 右はアカウント（名前を押すと メール・マイページ・設定・旧バージョン・ログアウト）。ログインしていなければ「ログイン」（共通ログイン /login/?next=いまのページ）
 //  - 言語は <html lang>（予約管理の 日本語／한국어 切りかえに合わせて変わる）
 // 使い方：import { renderWho } from '/remitech/owner/owner-nav.js'; ログイン状態が変わるたびに renderWho(user)
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = {
-  ja: { board: '予約管理', posts: '投稿づくり', followers: 'フォロワー', mypage: 'マイページ', settings: '設定', old: '旧バージョン（リミテクハブ）', logout: 'ログアウト', login: 'ログイン', nav: 'メニュー' },
-  ko: { board: '예약 관리', posts: '게시물 작성', followers: '팔로워', mypage: '마이페이지', settings: '설정', old: '이전 버전 (리미테크 허브)', logout: '로그아웃', login: '로그인', nav: '메뉴' },
+  ja: { board: '予約管理', posts: '投稿管理', followers: 'フォロワー', tasks: 'タスク', org: '組織図', mypage: 'マイページ', settings: '設定', old: '旧バージョン（リミテクハブ）', logout: 'ログアウト', login: 'ログイン', nav: 'メニュー' },
+  ko: { board: '예약 관리', posts: '게시물 관리', followers: '팔로워', tasks: '태스크', org: '조직도', mypage: '마이페이지', settings: '설정', old: '이전 버전 (리미테크 허브)', logout: '로그아웃', login: '로그인', nav: '메뉴' },
 };
 const t = (k) => (L[document.documentElement.lang === 'ko' ? 'ko' : 'ja'])[k];
-// 上のメニュー（名前は 2026-12-04・12-07 remitech指定：予約管理・投稿づくり・フォロワー）
+// 言語（2026-12-08 remitech「わかりやすく」：全ページで同じ言語に）。設定で選ぶ 'board-lang'（ja／ko）。まだ選んでいなければ端末の言語。
+// 各ページは <head> で <html lang> をこれに合わせる（下の LANG_HEAD を写す）。訳は2通り：
+//  - 決まった文：要素に data-ko="한국어" を付ける（中身の HTML が日本語。lang が ko なら入れかえる）。aria-label は data-ko-label、title は data-ko-title
+//  - JS で作る文：tr('日本語', '한국어')
+export function getLang() { let v = ''; try { v = localStorage.getItem('board-lang') || ''; } catch {} return v === 'ja' || v === 'ko' ? v : (/^ko/i.test(navigator.language || '') ? 'ko' : 'ja'); }
+export function setLang(v) { try { localStorage.setItem('board-lang', v); } catch {} document.documentElement.lang = v; }
+export const tr = (ja, ko) => (document.documentElement.lang === 'ko' ? ko : ja);
+export function applyLang(root = document) {
+  const ko = document.documentElement.lang === 'ko';
+  for (const el of root.querySelectorAll('[data-ko]')) { if (!('ja' in el.dataset)) el.dataset.ja = el.innerHTML; el.innerHTML = ko ? el.dataset.ko : el.dataset.ja; }
+  for (const a of ['label', 'title']) {
+    const attr = a === 'label' ? 'aria-label' : 'title';
+    for (const el of root.querySelectorAll(`[data-ko-${a}]`)) {
+      if (!el.hasAttribute(`data-ja-${a}`)) el.setAttribute(`data-ja-${a}`, el.getAttribute(attr) || '');
+      el.setAttribute(attr, el.getAttribute(ko ? `data-ko-${a}` : `data-ja-${a}`));
+    }
+  }
+}
+// 上のメニュー（名前は 2026-12-04・12-07 remitech指定：予約管理・投稿づくり・フォロワー。2026-12-08 remitech「投稿づくりを投稿管理に変更」）
 const NAV = [
   ['/remitech/owner/board/', 'board'],
-  ['/remitech/owner/posts/', 'posts'],
+  ['/remitech/owner/posts/', 'posts', true],
   ['/remitech/owner/followers/', 'followers'],
+  ['/remitech/owner/tasks/', 'tasks', true],  // 2026-12-08 remitech：旧バージョンのタスク機能をそのまま
+  ['/remitech/owner/org/', 'org', 'staff'],  // 2026-12-08 remitech「リミテクの組織図を作る。これは関係者のみ」
 ];
+// オーナーだけのメニュー（3つめが true）。2026-12-08 remitech「タスクは私のためのものであるため、オーナーのみ見えるメニューとする」「投稿管理（投稿づくり）も同じく」
+// オーナー以外（ログインなし・関係者）にはメニューも入口のカードも出さず、そのページを開いたら入口 /remitech/ へ送る
+const OWNER_PAGES = NAV.filter((x) => x[2] === true).map((x) => x[0]);
+const onOwnerPage = () => OWNER_PAGES.some((h) => location.pathname.startsWith(h));
+// 関係者以上だけのメニュー（3つめが 'staff'）。一般にはメニューもカードも出さず、開いたら入口 /remitech/ へ送る
+const STAFF_PAGES = NAV.filter((x) => x[2] === 'staff').map((x) => x[0]);
+const onStaffPage = () => STAFF_PAGES.some((h) => location.pathname.startsWith(h));
+let staffOk = false;
+// 確かめ終わるまで、オーナーだけ・関係者以上だけのページは中身を隠す
+if (onOwnerPage() || onStaffPage()) document.documentElement.classList.add('owner-wait');
+{ const st = document.createElement('style'); st.textContent = 'html.owner-wait body{visibility:hidden}html:not(.is-owner) [data-owner-only]{display:none!important}html:not(.is-owner):not(.is-staff) [data-staff-only]{display:none!important}'; document.head.appendChild(st); }
 // アカウントのメニュー
 const MENU = [
   ['/reel/mypage/', 'mypage'],
   ['/remitech/owner/settings/', 'settings'],
   ['/remitech/old/', 'old'],
 ];
+// 関係者以上か（オーナー、または予約管理の「役割と権限」で役割のある人）。関係者以上には言語の切りかえを出さず、設定 → 言語で変える（2026-12-08 remitech指定）
+const OWNER_UID = '3wzoIaBNjLf9x0BW3HRUcqOHCAG2';
+export function isOwnerNow() { try { return !!window.triUid && window.triUid() === OWNER_UID; } catch { return false; } }
+const ME_API = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/board/me'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/board/me'; } })();
+let staffFor = null, staffP = null;
+export function isStaff() {
+  let uid = null; try { uid = window.triUid ? window.triUid() : null; } catch {}
+  if (!uid) return Promise.resolve(false);
+  if (uid === OWNER_UID) return Promise.resolve(true);
+  if (staffFor === uid && staffP) return staffP;
+  staffFor = uid;
+  staffP = (async () => {
+    try { const tk = window.triToken ? await window.triToken() : null; if (!tk) return false;
+      const r = await fetch(ME_API, { cache: 'no-store', headers: { Authorization: 'Bearer ' + tk } }); if (!r.ok) return false;
+      const me = await r.json(); return !!(me && (me.owner || me.role));
+    } catch { return false; }
+  })();
+  return staffP;
+}
 export const loginHref = () => '/login/?next=' + encodeURIComponent(location.pathname + location.search);
 const here = () => location.pathname;
 
@@ -32,24 +82,38 @@ function renderNav() {
   let nav = wrap.querySelector('.gnav');
   if (!nav) { nav = document.createElement('nav'); nav.className = 'gnav'; (logo ? logo.after(nav) : wrap.prepend(nav)); }
   nav.setAttribute('aria-label', t('nav'));
-  nav.innerHTML = NAV.map(([h, k]) => `<a href="${h}"${here().startsWith(h) ? ' aria-current="page"' : ''}>${t(k)}</a>`).join('');
+  const own = isOwnerNow(); document.documentElement.classList.toggle('is-owner', own);
+  nav.innerHTML = NAV.filter((x) => !x[2] || own || (x[2] === 'staff' && staffOk)).map(([h, k]) => `<a href="${h}"${here().startsWith(h) ? ' aria-current="page"' : ''}>${t(k)}</a>`).join('');
   document.body.classList.add('has-gnav');
+  requestAnimationFrame(fitNav);
 }
+// 狭いスマホでメニューが入りきらないとき（横にすべる）は、いまのページの名前が見えるところまで送る
+function fitNav() {
+  const nav = document.querySelector('header .gnav'), cur = nav && nav.querySelector('[aria-current]');
+  if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, cur.offsetLeft - nav.offsetLeft + cur.offsetWidth - nav.clientWidth);
+}
+addEventListener('load', fitNav);
 
 let last = null, known = false;
 export function renderWho(u) {
   last = u === undefined ? null : u; known = true;
   renderNav();
+  if (onOwnerPage()) { if (u && isOwnerNow()) document.documentElement.classList.remove('owner-wait'); else { location.replace('/remitech/'); return; } }
+  if (!u) { staffOk = false; document.documentElement.classList.remove('is-staff'); }
+  else isStaff().then((ok) => { if (ok !== staffOk) { staffOk = ok; document.documentElement.classList.toggle('is-staff', ok); renderNav(); } });
+  // 組織図の中身はサーバーが関係者にだけ返す（名前はリポジトリにない）。ログインしていない人には、ページがログインを案内する
+  if (onStaffPage()) { if (!u) document.documentElement.classList.remove('owner-wait'); else isStaff().then((ok) => { if (ok) document.documentElement.classList.remove('owner-wait'); else location.replace('/remitech/'); }); }
   const el = document.getElementById('who'); if (!el) return;
-  if (!u) { el.innerHTML = `<a class="login-btn" href="${esc(loginHref())}">${t('login')}</a>`; return; }
+  // ログインのボタン。幅の狭いスマホでは人の形の印だけにする（メニュー4つが1行に入るように。2026-12-08 公開にしたので未ログインの画面がふつうになった）
+  if (!u) { el.innerHTML = `<a class="login-btn" href="${esc(loginHref())}" aria-label="${t('login')}"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>${t('login')}</span></a>`; return; }
   const name = u.name || u.email || 'ACCOUNT';
   el.innerHTML = `<div class="menu"><button type="button" class="menu-btn" id="menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="${esc(name)}"><span class="av" aria-hidden="true">${esc([...name][0].toUpperCase())}</span><span class="nm">${esc(name)}</span></button>
     <div class="menu-list" id="menu-list" hidden>${u.email ? `<div class="mail">${esc(u.email)}</div>` : ''}${MENU.map(([h, k]) => `<a href="${h}"${here() === h ? ' aria-current="page"' : ''}>${t(k)}</a>`).join('')}<hr><button type="button" data-act="logout">${t('logout')}</button></div></div>`;
 }
 // import した時点でメニューを出す（ログインの確認を待たない）
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderNav); else renderNav();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { renderNav(); applyLang(); }); else { renderNav(); applyLang(); }
 // 言語が変わったら文字だけ出しなおす
-new MutationObserver(() => (known ? renderWho(last) : renderNav())).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+new MutationObserver(() => { applyLang(); known ? renderWho(last) : renderNav(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
 function close() { const l = document.getElementById('menu-list'), b = document.getElementById('menu-btn'); if (l && !l.hidden) { l.hidden = true; b?.setAttribute('aria-expanded', 'false'); } }
 document.addEventListener('click', (e) => {
