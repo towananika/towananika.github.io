@@ -55,7 +55,7 @@
 .pm-bar{position:sticky;top:58px;z-index:10}
 </style>
 <h1 class="pt">投稿管理</h1>
-<p class="ps">SNSごとの投稿の企画（投稿文・画像プロンプト・画像のあり／なし）を月ごとに見る</p>
+<p class="ps">SNSごとの投稿の企画（英語の投稿文・画像プロンプト・画像のあり／なし）を月ごとに見る</p>
 <p class="card note2" id="pmGate" hidden></p>
 <div class="card note2 pm-bar" id="pmImport" hidden></div>
 <section id="pmBox" hidden>
@@ -162,11 +162,10 @@
       (day.slots||[]).forEach(function(s){
         var w=el('div','pm-slot');
         w.appendChild(el('h3',null,(s.time?s.time+' ':'')+(s.label||'投稿')));
-        if(s.jp){w.appendChild(el('div','pm-txt',s.jp));var r=el('div','pm-row');r.appendChild(cpBtn('投稿文をコピー',s.jp));w.appendChild(r)}
-        if(s.en){var de=el('details');de.appendChild(el('summary',null,'英語の投稿文'));de.appendChild(el('div','pm-txt',s.en));de.appendChild(cpBtn('英語をコピー',s.en));w.appendChild(de)}
+        // 使うのは英語だけ（2026-12-08 remitech「使うところは英語のところだけよ」）
+        if(s.en){w.appendChild(el('div','pm-txt',s.en));var r=el('div','pm-row');r.appendChild(cpBtn('投稿文をコピー',s.en));w.appendChild(r)}
         if(s.prompt){var dp=el('details');if(!has)dp.open=false;dp.appendChild(el('summary',null,'画像プロンプト：'+(s.promptLabel||'A')));dp.appendChild(cpBtn('プロンプトをコピー',s.prompt));dp.appendChild(el('div','pm-pr',s.prompt));w.appendChild(dp)}
         (s.extras||[]).forEach(function(x){var dx=el('details');dx.appendChild(el('summary',null,x.label||'そのほか'));dx.appendChild(cpBtn('コピー',x.text||''));dx.appendChild(el('div','pm-pr',x.text||''));w.appendChild(dx)});
-        if(s.howto){var dh=el('details');dh.appendChild(el('summary',null,'画像の作り方'));dh.appendChild(el('div','pm-txt',s.howto));w.appendChild(dh)}
         card.appendChild(w);
       });
       if(me&&me.admin&&!(pending&&pending.view)){
@@ -182,7 +181,7 @@
     var l1=el('label');var cb=el('input');cb.type='checkbox';cb.checked=!!(day.image&&day.image.has);l1.appendChild(cb);l1.appendChild(document.createTextNode(' 画像あり'));f.appendChild(l1);
     f.appendChild(el('label',null,'画像のファイル名（例 15.png）'));var fn=el('input');fn.type='text';fn.value=(day.image&&day.image.file)||'';f.appendChild(fn);
     f.appendChild(el('label',null,'メモ'));var mm=el('textarea');mm.rows=2;mm.value=day.memo||'';f.appendChild(mm);
-    var tas=(day.slots||[]).map(function(s,k){f.appendChild(el('label',null,'投稿文（'+(s.time||'')+' '+(s.label||'')+'）'));var ta=el('textarea');ta.rows=6;ta.value=s.jp||'';f.appendChild(ta);return ta});
+    var tas=(day.slots||[]).map(function(s,k){f.appendChild(el('label',null,'投稿文・英語（'+(s.time||'')+' '+(s.label||'')+'）'));var ta=el('textarea');ta.rows=6;ta.value=s.en||'';f.appendChild(ta);return ta});
     var r=el('div','pm-row');r.style.marginTop='8px';
     var sv=el('button','btn sm','保存する');sv.type='button';
     var cn=el('button','btn alt sm','やめる');cn.type='button';
@@ -190,7 +189,7 @@
     sv.addEventListener('click',function(){
       var nd=JSON.parse(JSON.stringify(doc)),x=nd.days[i];
       x.image={has:cb.checked,file:fn.value.trim()};x.memo=mm.value.trim();
-      tas.forEach(function(ta,k){x.slots[k].jp=ta.value});
+      tas.forEach(function(ta,k){x.slots[k].en=ta.value});
       sv.disabled=true;
       post('postput',{name:nameOf(nd),doc:nd}).then(function(j){sv.disabled=false;if(j.ok){doc=nd;doc.savedAt=j.at;doc.savedBy=me.id;editing=null;draw();toast('保存しました')}else toast('保存できませんでした（'+(j.error||j.status)+'）')},function(){sv.disabled=false;toast('通信できませんでした')});
     });
