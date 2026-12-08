@@ -155,3 +155,22 @@ export function joinInvite(cfg, invites, hash, claims, now = Date.now()) {
   const next = invites.map((x) => (x === v ? { ...x, used: x.used + 1, joined: [...(x.joined || []), { email: mail, at: now }] } : x));
   return { cfg: { ...cfg, roles }, invites: next, role: v.role, already: false };
 }
+
+// ===== 組織図（2026-12-08 remitech「リミテクの組織図を作る。これは関係者のみ」）=====
+// 名前・役職は公開リポジトリに置かない（人事の情報）。サーバーの board:org にだけ置き、関係者以上（オーナー・役割のある人）だけが読める。
+// 書けるのはオーナーだけ（組織図のページの「編集」）。形は { sections:[{ name, boxes:[{ name, members:[{ name, pos }] }] }], updated }
+//   sections の1つめはいちばん上（代表など）。box は部門・プロジェクトなど、members はその中の人と立場（総括・メンバーなど）
+const ORG_SECTIONS = 6, ORG_BOXES = 40, ORG_MEMBERS = 20;
+const orgText = (s, n) => String(s ?? "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
+export function cleanOrg(o, now) {
+  const src = o && typeof o === "object" ? o : {};
+  const sections = (Array.isArray(src.sections) ? src.sections : []).slice(0, ORG_SECTIONS).map((s) => ({
+    name: orgText(s && s.name, 20),
+    boxes: (Array.isArray(s && s.boxes) ? s.boxes : []).slice(0, ORG_BOXES).map((b) => ({
+      name: orgText(b && b.name, 40),
+      members: (Array.isArray(b && b.members) ? b.members : []).slice(0, ORG_MEMBERS)
+        .map((m) => ({ name: orgText(m && m.name, 20), pos: orgText(m && m.pos, 60) })).filter((m) => m.name),
+    })).filter((b) => b.name),
+  })).filter((s) => s.boxes.length);
+  return { sections, updated: typeof now === "number" ? now : (typeof src.updated === "number" ? src.updated : 0) };
+}

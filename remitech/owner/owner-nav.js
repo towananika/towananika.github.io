@@ -101,7 +101,8 @@ export function renderWho(u) {
   if (onOwnerPage()) { if (u && isOwnerNow()) document.documentElement.classList.remove('owner-wait'); else { location.replace('/remitech/'); return; } }
   if (!u) { staffOk = false; document.documentElement.classList.remove('is-staff'); }
   else isStaff().then((ok) => { if (ok !== staffOk) { staffOk = ok; document.documentElement.classList.toggle('is-staff', ok); renderNav(); } });
-  if (onStaffPage()) { if (!u) { location.replace('/remitech/'); return; } isStaff().then((ok) => { if (ok) document.documentElement.classList.remove('owner-wait'); else location.replace('/remitech/'); }); }
+  // 組織図の中身はサーバーが関係者にだけ返す（名前はリポジトリにない）。ログインしていない人には、ページがログインを案内する
+  if (onStaffPage()) { if (!u) document.documentElement.classList.remove('owner-wait'); else isStaff().then((ok) => { if (ok) document.documentElement.classList.remove('owner-wait'); else location.replace('/remitech/'); }); }
   const el = document.getElementById('who'); if (!el) return;
   // ログインのボタン。幅の狭いスマホでは人の形の印だけにする（メニュー4つが1行に入るように。2026-12-08 公開にしたので未ログインの画面がふつうになった）
   if (!u) { el.innerHTML = `<a class="login-btn" href="${esc(loginHref())}" aria-label="${t('login')}"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>${t('login')}</span></a>`; return; }

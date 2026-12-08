@@ -24,6 +24,7 @@
 //   ss:<鍵のSHA-256>   ログイン中の鍵 { id, exp }。鍵そのものは持たない
 //   rl:R:/L:/I:        登録・ログインの回数制限（IP はハッシュにして持つ）
 //   board:roles        投稿管理ボードの役割 { roles:[{name,emails,accounts,green}], codeOff, baseAll }（2026-12-07。board-roles.mjs）
+//   board:org          組織図 { sections:[{name,boxes:[{name,members:[{name,pos}]}]}], updated }（2026-12-08。関係者以上だけ読める・オーナーだけ書く）
 //   社内の文書は KV の in:<名前>（wrangler で直接入れる。リポジトリには置かない）
 //
 // 読む:  GET  /chores → { done }   GET /book → { holidays, assignees, slots, newSlots }
@@ -34,7 +35,7 @@ import { DurableObject } from "cloudflare:workers";
 import { editor } from "./reel-editor.js";
 import { reelImages } from "./reel-images.js";
 import { provisionAccount } from "./provision-account.mjs";
-import { tokenClaims, cleanConfig, whoIs, allowWrite, meOf, cleanInvites, makeInvite, inviteView, joinInvite } from "./board-roles.mjs";
+import { tokenClaims, cleanConfig, whoIs, allowWrite, meOf, cleanInvites, makeInvite, inviteView, joinInvite, cleanOrg } from "./board-roles.mjs";
 
 const DAYS_KEPT = 60;
 const MAX_BODY = 1024;
@@ -49,7 +50,7 @@ export default {
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
     const url = new URL(request.url);
-    if (!["/chores", "/book", "/code", "/ws", "/editor", "/reel-img", "/board/me", "/board/roles", "/board/invites", "/board/join"].includes(url.pathname) &&
+    if (!["/chores", "/book", "/code", "/ws", "/editor", "/reel-img", "/board/me", "/board/roles", "/board/invites", "/board/join", "/board/org"].includes(url.pathname) &&
         !/^\/(auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|google|googlelink|google-config)|internal\/[a-z0-9_-]{1,30}|nacha\/auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|dev|hits|devdocs|devput|devdel|google|googlelink|google-config)|nacha\/internal\/[a-z0-9_-]{1,30}|nacha\/hit\/[a-z0-9_-]{1,20}|fetchreq(\/state)?)$/.test(url.pathname)) {
       return json({ ok: true, service: "remitech-chores" }, 200, origin);
     }
@@ -89,7 +90,7 @@ export class HubDO extends DurableObject {
     if (url.pathname.startsWith("/nacha/hit/")) return this.hit("nacha", url.pathname.slice(11), request, origin);
     if (url.pathname.startsWith("/auth/")) return this.auth(url.pathname.slice(6), request, origin);
     if (url.pathname.startsWith("/internal/")) return this.internal(url.pathname.slice(10), request, origin);
-    if (/^\/board\/(me|roles|invites|join)$/.test(url.pathname)) return this.board(url.pathname.slice(7), request, origin);
+    if (/^\/board\/(me|roles|invites|join|org)$/.test(url.pathname)) return this.board(url.pathname.slice(7), request, origin);
     if (url.pathname === "/book") {
       if (request.method === "GET") return this.bookList(origin);
       if (request.method === "POST") return this.bookSave(request, origin);
@@ -813,6 +814,7 @@ export class HubDO extends DurableObject {
     const cfg = await this.boardConfig(), who = whoIs(claims, cfg);
     if (op === "me") return json(meOf(who), 200, origin, { "Cache-Control": "no-store" });
     if (op === "join") return this.boardJoin(request, origin, claims);
+    if (op === "org") return this.boardOrg(request, origin, who);
     if (!who || !who.owner) return json({ error: "owner" }, 403, origin);
     if (op === "invites") return this.boardInvites(request, origin);
     if (request.method === "GET") return json(cfg, 200, origin, { "Cache-Control": "no-store" });
@@ -847,6 +849,20 @@ export class HubDO extends DurableObject {
     list = cleanInvites([...list, made.invite], now);
     await this.ctx.storage.put("board:invites", list);
     return json({ token, invite: inviteView(made.invite, now), invites: list.map((x) => inviteView(x, now)).reverse() }, 200, origin, nc);
+  }
+  // 組織図：GET は関係者以上（オーナー・役割のある人）、POST はオーナーだけ。中身は board:org にだけ置く（公開リポジトリに入れない）
+  async boardOrg(request, origin, who) {
+    const nc = { "Cache-Control": "no-store" };
+    if (!who) return json({ error: "staff" }, 403, origin, nc);
+    if (request.method === "GET") return json(cleanOrg(await this.ctx.storage.get("board:org")), 200, origin, nc);
+    if (request.method !== "POST") return json({ error: "method" }, 405, origin);
+    if (!who.owner) return json({ error: "owner" }, 403, origin);
+    const text = await request.text();
+    if (text.length > 32768) return json({ error: "too-large" }, 413, origin);
+    let b; try { b = JSON.parse(text); } catch (e) { return json({ error: "bad-json" }, 400, origin); }
+    const next = cleanOrg(b, Date.now());
+    await this.ctx.storage.put("board:org", next);
+    return json(next, 200, origin, nc);
   }
   // 共有リンクで入る（ログインした人なら誰でも）：POST { token }
   async boardJoin(request, origin, claims) {
