@@ -98,7 +98,7 @@ export function allowWrite(who, kind, key) {
   if (who.owner) return true;
   if (kind === "s") return covers(who.role, accountOfSlot(key));
   if (kind === "m") {
-    const m = /^(skip|ok|own)\|(.+)$/.exec(String(key || ""));
+    const m = /^(skip|ok|own|wip)\|(.+)$/.exec(String(key || ""));
     if (!m) return false;
     if (m[1] === "own") return false;                    // 担当の付け外しはオーナーだけ
     if (m[1] === "ok" && !who.role.green) return false;  // 確定（緑）は green の人だけ
