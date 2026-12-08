@@ -10,11 +10,11 @@
 <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
-<link rel="stylesheet" href="/remitech/owner/owner.css?v=3">
+<link rel="stylesheet" href="/remitech/owner/owner.css?v=4">
 <script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* REMITECH のページ（2026-12-07 remitech指定：オーナーページをレミテクページに。前のリミテクハブは /remitech/old/ の旧バージョン）。
-   入口：予約管理・投稿づくり・フォロワーを選ぶ。
+   入口：予約管理・投稿づくり・フォロワー・タスク（2026-12-08 追加）を選ぶ。
    目の健康に優しく：真っ黒・真っ白を使わない、文字と地の差は読みやすい程度（約10:1）に抑える、彩度を下げる、
    文字は16px・行間ゆったり、光る色や細い線を減らす。OS の明るさ設定（ライト・ダーク）に合わせる。各プロジェクトは自分の色（彩度を落として）で見分ける */
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -35,7 +35,7 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 h2{margin:32px 0 12px;font-size:14px;letter-spacing:.1em;color:var(--muted)}
 .grid{display:grid;gap:16px}
 @media (min-width:720px){.grid{grid-template-columns:repeat(2,1fr)}}
-@media (min-width:1040px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1040px){.grid{grid-template-columns:repeat(4,1fr)}}
 .proj{--cc:color-mix(in srgb,var(--c) 65%,var(--mix));display:grid;gap:12px;align-content:start;padding:18px;border:1px solid var(--line);border-left:5px solid var(--cc);border-radius:12px;background:var(--panel);scroll-margin-top:16px}
 .proj:target{box-shadow:0 0 0 2px var(--cc)}
 .proj h3{margin:0;font-size:18px;display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -91,6 +91,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
       <a class="proj pick" href="/remitech/owner/followers/" style="--c:#b0785b">
         <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 16l4.5-5 3.5 3 6-7"/><path d="M15 7h4v4"/></svg></span>
         <h3>フォロワー</h3><p>SNS ごとのフォロワーの数と、この1か月の動き</p><span class="go" aria-hidden="true">開く →</span></a>
+      <a class="proj pick" href="/remitech/owner/tasks/" style="--c:#8a6fae">
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8.5l1.5 1.5 3-3M8 15l1.5 1.5 3-3M15 9h2M15 15.5h2"/></svg></span>
+        <h3>タスク</h3><p>いいね・フォロー・リプライの作業を、時間を押して済みにする</p><span class="go" aria-hidden="true">開く →</span></a>
     </div>
   </div>
 </main>
@@ -98,7 +101,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 <footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/">旧バージョン（リミテクハブ）</a></div></footer>
 
 <script type="module">
-import { renderWho, loginHref } from '/remitech/owner/owner-nav.js?v=6';
+import { renderWho, loginHref } from '/remitech/owner/owner-nav.js?v=7';
 const $ = (id) => document.getElementById(id);
 // 前のリミテクハブ（#tab=… や #/… つき）のリンクで来たら、旧バージョンのその画面へ
 if (location.hash && location.hash !== '#') location.replace('/remitech/old/' + location.hash);
