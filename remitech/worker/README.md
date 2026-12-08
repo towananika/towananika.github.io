@@ -32,7 +32,6 @@ XDG_CONFIG_HOME=/workspace/.remitech-dev/config WRANGLER_SEND_METRICS=false \
 node --test tests/reel-workflow.test.mjs
 ```
 
-`posts-preview.html` は公開できるデザイン確認用ページ。新しく用意したサンプルだけを表示し、実データ・会員情報は含めず、更新処理にも接続しない。本物の投稿タブの権限制限を変えない。
 
 ## 本番の初回反映
 
