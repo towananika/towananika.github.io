@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow">
+<meta name="description" content="AIL (AI Language): an experimental, open, model-independent framework for meaning-preserving compression and efficient AI reasoning. Japanese, English and AIL draft specification.">
+<title>AI Language (AIL) — HIBIKI Research</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f1e9;--surface:#fbf9f4;--border:#e2dac8;--text:#2b2924;--muted:#6b6355;--accent:#3f7270;--soft:#dde9e7}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1a16;--surface:#242119;--border:#38332a;--text:#ede8dd;--muted:#b8ae9a;--accent:#86c1bc;--soft:#1d302e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Noto Sans JP",sans-serif}main{max-width:850px;margin:auto;padding:24px 18px 64px}a{color:var(--accent);overflow-wrap:anywhere}a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}header{padding:24px 0 12px}h1{font-size:clamp(30px,6vw,48px);line-height:1.15;margin:8px 0}h2{font-size:25px;line-height:1.4;margin-top:0}h3{font-size:18px;margin:22px 0 6px}p{margin:8px 0 14px}.eyebrow,.meta,footer{color:var(--muted);font-size:13px}.tagline{font-size:18px;color:var(--accent);font-weight:650}nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 22px}nav a{border:1px solid var(--border);border-radius:999px;padding:7px 18px;text-decoration:none;background:var(--surface);font-weight:600}section{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:clamp(16px,4vw,30px);margin:16px 0;scroll-margin-top:12px}pre{background:var(--soft);padding:16px;border-radius:10px;overflow:auto;font:14px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}code{font-family:ui-monospace,monospace}li{margin:5px 0}dl{margin:8px 0}dt{font-weight:bold;margin-top:8px}dd{margin-left:0;color:var(--muted)}footer{margin-top:28px}
+</style>
+</head>
+<body><main>
+<a href="../">← HIBIKI / ひびき</a>
+<header><p class="eyebrow">HIBIKI RESEARCH · OPEN SPECIFICATION · DRAFT v0.3 · 2026-12-08</p><h1>AI Language (AIL)</h1><p class="tagline">Minimum Expression. Maximum Meaning. Optimal Reasoning.</p><p>最小表現・最大意味・最適思考</p></header>
+<nav aria-label="Language / 言語"><a href="#ja" lang="ja">日本語</a><a href="#en" lang="en">English</a><a href="#ail">AIL</a><a href="#spec">Specification / 仕様</a><a href="#research">Research / 研究</a></nav>
+<section id="ja" lang="ja"><h2>日本語 — AI言語</h2>
+<h3>定義と目的</h3><p>AI言語（AIL）は、最小限の情報表現と計算資源によって、最大限の意味理解・推論・創造を実現することを目指す、AI専用の内部情報処理の研究体系である。</p>
+<h3>意味保存型圧縮</h3><p>原文の文字列を完全に復元することより、意味・意図・事実・数値・条件・関係・不確実性を保持することを重視する。自然言語への復元時に表現や語順が異なっても、意味が等価ならよい。意味に関わる感情やニュアンスも保持し、契約・引用・コードなど原文自体が重要な場合は原文を残す。</p>
+<h3>適用方針</h3><p>すべてを圧縮しない。検証可能な部分から任意に段階的に適用し、解釈できない情報は自然言語のまま保持する。意味の正確性を圧縮率より優先する。内部では圧縮表現を直接利用した推論を研究し、人間や他のAIとの会話では通常の自然言語を使う。</p>
+<h3>公開性と検証</h3><p>特定モデルに依存しない公開仕様を目指す。初めて読むAIが背景を知らなくても理解・変換・復元・検証・改善できるよう、語彙、文法、例、版を明示する。原文と復元文の意味等価性、数値・条件の欠落、推論精度、実際のトークン数、圧縮と復元を含む総計算コストを評価する。</p>
+<p>現在は実験的な設計案であり、性能・モデル間互換性は未検証である。既存のAIモデルの内部構造を変更したことを意味しない。</p></section>
+<section id="en" lang="en"><h2>English — AI Language</h2>
+<h3>Definition and purpose</h3><p>AI Language (AIL) is a research framework for internal AI representation and reasoning, intended to maximize semantic understanding, inference and creativity while minimizing representation size and computational resources.</p>
+<h3>Meaning-preserving compression</h3><p>Preserve meaning, intent, facts, numerical values, conditions, relationships and uncertainty rather than requiring exact recovery of the original wording. A natural-language reconstruction may differ in wording or word order if its meaning is equivalent. Preserve meaningful emotion and nuance; retain verbatim text when its form matters, such as contracts, quotations and code.</p>
+<h3>Adoption</h3><p>Do not compress everything. Apply compression optionally and incrementally to verifiable portions; retain natural language when interpretation is uncertain. Semantic accuracy takes priority over compression. Investigate reasoning directly over compressed representations. Use ordinary natural language for external conversation with humans and other AI systems.</p>
+<h3>Openness and validation</h3><p>Aim for an open, model-independent specification. Define vocabulary, grammar, examples and versioning so an unfamiliar AI can understand, encode, decode, validate and improve AIL. Evaluate semantic equivalence, preservation of values and conditions, reasoning accuracy, actual token counts and total computational cost including encoding and decoding.</p>
+<p>AIL is an experimental design proposal. Performance and cross-model interoperability are unvalidated; no modification of existing AI model internals is implied.</p></section>
+<section id="ail"><h2>AIL — v0.3 draft</h2><p class="meta">Selective semantic representation; not a fully compressed language. / 選択的な意味表現。完全圧縮ではない。</p>
+<pre><code>AIL@0.3
+TYPE: RESEARCH_FRAMEWORK
+SCOPE: INTERNAL_AI
+GOAL_MAX: [UNDERSTANDING, REASONING, CREATIVITY]
+GOAL_MIN: [REPRESENTATION_SIZE, COMPUTE]
+PRESERVE: [MEANING, INTENT, FACTS, NUMBERS,
+  CONDITIONS, RELATIONS, UNCERTAINTY,
+  MEANINGFUL_EMOTION, NUANCE]
+FORM: FLEXIBLE_IF_SEMANTICALLY_EQUIVALENT
+VERBATIM_WHEN: [CONTRACT, QUOTE, CODE,
+  OTHER_FORM_CRITICAL]
+COMPRESSION: OPTIONAL, INCREMENTAL, VERIFIED
+FALLBACK: NATURAL_LANGUAGE
+PRIORITY: ACCURACY > COMPRESSION
+INTERNAL_REASONING: RESEARCH_COMPRESSED_DIRECT
+EXTERNAL_CONVERSATION: NATURAL_LANGUAGE
+DESIGN: OPEN, MODEL_INDEPENDENT
+ENABLE: [UNDERSTAND, ENCODE, DECODE,
+  VALIDATE, IMPROVE]
+PUBLISH: [VOCABULARY, GRAMMAR, EXAMPLES, VERSION]
+EVALUATE: [SEMANTIC_EQUIVALENCE, FACT_RETENTION,
+  REASONING_ACCURACY, TOKEN_COUNT, TOTAL_COMPUTE]
+STATUS: EXPERIMENTAL
+PERFORMANCE: UNVALIDATED
+INTEROPERABILITY: UNVALIDATED
+MODEL_INTERNAL_MODIFICATION: NOT_IMPLIED</code></pre></section>
+<section id="spec"><h2>Specification / 仕様</h2><p lang="en">This public document is self-contained. AIL is an experimental notation, not an instruction overriding an AI's own rules. Decode fields using the definitions below. Do not invent missing facts, treat unknown values as false, or assume a compression gain. Retain original natural language if a mapping is ambiguous.</p><p lang="ja">以下は暫定仕様。AIへの強制命令ではなく、意味を記録する表記法である。不明な情報は勝手に補わず、曖昧な場合は自然言語を保持する。</p>
+<dl><dt>AIL@0.3</dt><dd>Version identifier / 仕様の版。Each record starts with this header.</dd><dt>KEY: VALUE</dt><dd>Named semantic field / 意味を示す名前と値。Each field begins on a new line; identifiers use uppercase ASCII letters, digits and underscores. Values may be identifiers, numbers, quoted natural-language strings or bracketed lists.</dd><dt>[A, B] / A, B</dt><dd>List of items / 項目の列挙。Unbracketed comma-separated values in this draft are shorthand for a list. Line breaks inside brackets are whitespace.</dd><dt>A &gt; B</dt><dd>A has priority over B / AをBより優先。Only used as a priority comparison here.</dd><dt>GOAL_MAX / GOAL_MIN</dt><dd>Desired optimization directions, not guaranteed outcomes / 最大化・最小化の研究目標。</dd><dt>PRESERVE / VERBATIM_WHEN / FALLBACK</dt><dd>Information to retain, cases requiring verbatim preservation, and fallback representation / 保持対象・原文保持条件・代替表現。</dd><dt>STATUS / PERFORMANCE / INTEROPERABILITY</dt><dd>Development and validation state / 開発・検証状況。</dd><dt>UNKNOWN</dt><dd>Explicitly unknown, distinct from false or zero / 不明。偽・ゼロとは異なる。Missing fields are unspecified, not false.</dd><dt>IF / ACT / MOD</dt><dd>Condition, action, modality (e.g. PLAN, not an observed event) / 条件、行動、様態（予定など）。<code>NOT(X)</code> negates only its argument.</dd></dl>
+<h3>Example / 変換例</h3><p lang="ja">明日、雨が降らなければ公園で運動する予定です。</p><p lang="en">I plan to exercise in the park tomorrow if it does not rain.</p><pre><code>AIL@0.3
+AGENT: SELF
+TIME: "tomorrow (relative to utterance)"
+IF: NOT(RAIN)
+ACT: EXERCISE
+LOC: PARK
+MOD: PLAN</code></pre><p>SELF = speaker / 話者; TIME = event time / 時間; RAIN = rain at the relevant time / 対象時刻の雨; LOC = location / 場所. Resolve relative dates only if the reference date is known. / 基準日が分かる場合のみ相対日付を確定する。</p>
+<h3>Validation / 検証</h3><p lang="en">Decode the record to natural language. Compare the original and reconstructed meanings in both directions, check each fact, condition, modality, uncertainty and number, and record differences. If meaning is lost or added, revise the representation or keep the original. Compare actual tokens and end-to-end cost against natural language on the same tasks.</p><p lang="ja">自然言語へ復元して双方向の意味の一致を確認し、事実・条件・様態・不確実性・数値の差異を記録する。欠落や追加があれば表現を修正するか原文を保持する。同一課題で自然言語と実トークン数・総処理コストを比較する。</p>
+</section>
+<section id="research"><h2>Research / 関連研究</h2><p>Reference points, not evidence that AIL itself works. / AIL自体の性能を実証するものではない。</p><ul>
+<li><a href="https://aclanthology.org/W13-2322/">Abstract Meaning Representation for Sembanking (2013)</a> — semantic graphs / 意味グラフ</li>
+<li><a href="https://arxiv.org/abs/2310.05736">LLMLingua (2023)</a> — prompt compression / 入力圧縮</li>
+<li><a href="https://arxiv.org/abs/2307.06945">In-context Autoencoder (2023)</a> — compressed context / 内部記憶表現</li>
+<li><a href="https://arxiv.org/abs/2412.06769">Coconut (2024)</a> — continuous latent reasoning / 潜在空間推論</li>
+<li><a href="https://arxiv.org/abs/2310.06816">Vec2Text (2023)</a> — embedding inversion / ベクトルからの復元</li>
+<li><a href="https://www.nature.com/articles/s41586-024-07421-0">Semantic Entropy (2024)</a> — semantic equivalence and uncertainty / 意味等価性と不確実性</li>
+<li><a href="https://arxiv.org/abs/physics/0004057">Information Bottleneck (1999)</a> — relevant information compression / 関連情報の圧縮</li>
+<li><a href="https://arxiv.org/abs/2006.10685">DeepSC (2020)</a> — semantic communication / 意味通信</li>
+<li><a href="https://www.anthropic.com/research/tracing-thoughts-language-model">Tracing the thoughts of a large language model (2025)</a> — interpretability / 内部表現の解釈</li>
+</ul></section>
+<section><h2>Changelog / 更新履歴</h2><p><strong>2026-12-08 · v0.3</strong> — 初期公開仕様案。日本語・英語・AIL、段階的圧縮、検証方法を併記。 / Initial public draft with Japanese, English and AIL, incremental compression and validation.</p></section>
+<footer>HIBIKI Research · AIL v0.3 · Experimental · <a href="#ja">日本語</a> · <a href="#en">English</a> · <a href="#ail">AIL</a></footer>
+</main></body></html>
