@@ -31,10 +31,17 @@ export function applyLang(root = document) {
 // 上のメニュー（名前は 2026-12-04・12-07 remitech指定：予約管理・投稿づくり・フォロワー）
 const NAV = [
   ['/remitech/owner/board/', 'board'],
-  ['/remitech/owner/posts/', 'posts'],
+  ['/remitech/owner/posts/', 'posts', true],
   ['/remitech/owner/followers/', 'followers'],
-  ['/remitech/owner/tasks/', 'tasks'],  // 2026-12-08 remitech：旧バージョンのタスク機能をそのまま
+  ['/remitech/owner/tasks/', 'tasks', true],  // 2026-12-08 remitech：旧バージョンのタスク機能をそのまま
 ];
+// オーナーだけのメニュー（3つめが true）。2026-12-08 remitech「タスクは私のためのものであるため、オーナーのみ見えるメニューとする」「投稿管理（投稿づくり）も同じく」
+// オーナー以外（ログインなし・関係者）にはメニューも入口のカードも出さず、そのページを開いたら入口 /remitech/ へ送る
+const OWNER_PAGES = NAV.filter((x) => x[2]).map((x) => x[0]);
+const onOwnerPage = () => OWNER_PAGES.some((h) => location.pathname.startsWith(h));
+// 確かめ終わるまで、オーナーだけのページは中身を隠す
+if (onOwnerPage()) document.documentElement.classList.add('owner-wait');
+{ const st = document.createElement('style'); st.textContent = 'html.owner-wait body{visibility:hidden}html:not(.is-owner) [data-owner-only]{display:none!important}'; document.head.appendChild(st); }
 // アカウントのメニュー
 const MENU = [
   ['/reel/mypage/', 'mypage'],
@@ -43,6 +50,7 @@ const MENU = [
 ];
 // 関係者以上か（オーナー、または予約管理の「役割と権限」で役割のある人）。関係者以上には言語の切りかえを出さず、設定 → 言語で変える（2026-12-08 remitech指定）
 const OWNER_UID = '3wzoIaBNjLf9x0BW3HRUcqOHCAG2';
+export function isOwnerNow() { try { return !!window.triUid && window.triUid() === OWNER_UID; } catch { return false; } }
 const ME_API = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/board/me'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/board/me'; } })();
 let staffFor = null, staffP = null;
 export function isStaff() {
@@ -69,7 +77,8 @@ function renderNav() {
   let nav = wrap.querySelector('.gnav');
   if (!nav) { nav = document.createElement('nav'); nav.className = 'gnav'; (logo ? logo.after(nav) : wrap.prepend(nav)); }
   nav.setAttribute('aria-label', t('nav'));
-  nav.innerHTML = NAV.map(([h, k]) => `<a href="${h}"${here().startsWith(h) ? ' aria-current="page"' : ''}>${t(k)}</a>`).join('');
+  const own = isOwnerNow(); document.documentElement.classList.toggle('is-owner', own);
+  nav.innerHTML = NAV.filter((x) => !x[2] || own).map(([h, k]) => `<a href="${h}"${here().startsWith(h) ? ' aria-current="page"' : ''}>${t(k)}</a>`).join('');
   document.body.classList.add('has-gnav');
   requestAnimationFrame(fitNav);
 }
@@ -84,6 +93,7 @@ let last = null, known = false;
 export function renderWho(u) {
   last = u === undefined ? null : u; known = true;
   renderNav();
+  if (onOwnerPage()) { if (u && isOwnerNow()) document.documentElement.classList.remove('owner-wait'); else { location.replace('/remitech/'); return; } }
   const el = document.getElementById('who'); if (!el) return;
   // ログインのボタン。幅の狭いスマホでは人の形の印だけにする（メニュー4つが1行に入るように。2026-12-08 公開にしたので未ログインの画面がふつうになった）
   if (!u) { el.innerHTML = `<a class="login-btn" href="${esc(loginHref())}" aria-label="${t('login')}"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>${t('login')}</span></a>`; return; }
