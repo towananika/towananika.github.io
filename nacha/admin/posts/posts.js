@@ -11,6 +11,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var me = null, proj = 'nacha', write = false, view = 'work', names = [], sns = '', month = '', doc = null, filter = 'all', editing = null, pending = null, first = true;
   var DOWS = ['日', '月', '火', '水', '木', '金', '土'];
+  var NOSHOW = /次善|プロンプト\s*[（(]?B\b|^\s*B\b|^\s*B[：:（(・ 　]|photoshop|フォトショ|ps\s*指示/i;
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function toast(m) { var t = $('toast'); if (!t) return; t.firstElementChild ? t.firstElementChild.textContent = m : t.textContent = m; t.hidden = false; clearTimeout(toast.k); toast.k = setTimeout(function () { t.hidden = true; }, 1600); }
@@ -144,7 +145,8 @@
       if (s.en) { b.appendChild(el('div', 'pm-txt', s.en)); var r = el('div', 'pm-row'); r.appendChild(cpBtn('投稿文をコピー', s.en)); b.appendChild(r); }
       else b.appendChild(el('p', 'pm-meta', '投稿文はまだありません'));
       if (s.prompt) { var dp = el('details'); dp.appendChild(el('summary', null, '画像プロンプト：' + (s.promptLabel || 'A'))); dp.appendChild(cpBtn('プロンプトをコピー', s.prompt)); dp.appendChild(el('div', 'pm-pr', s.prompt)); b.appendChild(dp); }
-      (s.extras || []).forEach(function (x) { var dx = el('details'); dx.appendChild(el('summary', null, x.label || 'そのほか')); dx.appendChild(cpBtn('コピー', x.text || '')); dx.appendChild(el('div', 'pm-pr', x.text || '')); b.appendChild(dx); });
+      // B次善策・フォトショップは出さない（2026-12-08 remitech「投稿管理でB次善策とかいらない。フォトショップとかも」）
+      (s.extras || []).filter(function (x) { return !NOSHOW.test((x.label || '') + ' ' + (x.text || '').slice(0, 40)); }).forEach(function (x) { var dx = el('details'); dx.appendChild(el('summary', null, x.label || 'そのほか')); dx.appendChild(cpBtn('コピー', x.text || '')); dx.appendChild(el('div', 'pm-pr', x.text || '')); b.appendChild(dx); });
       w.appendChild(b);
     });
     // Reply（投稿の下に自分で返す文。日ごとに1つ。2026-12-08 remitech「リプライも足す」）
