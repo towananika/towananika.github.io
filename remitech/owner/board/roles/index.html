@@ -47,6 +47,24 @@ h1{margin:0 0 4px;font-size:1.5rem;line-height:1.4}
 .msg{font-size:14px;color:var(--muted)}
 .msg.err{color:#B5652B;font-weight:700}
 footer{font-size:12px;color:var(--muted);padding:16px 0 70px}
+/* 共有リンク（2026-12-08） */
+.share{margin-top:20px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);display:grid;gap:10px}
+.share h2{margin:0;font-size:16px}
+.share > p{margin:0;color:var(--muted);font-size:13px}
+.mk{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14px}
+.mk label{display:inline-flex;align-items:center;gap:6px}
+.mk select{font:14px var(--f);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.newlink{display:flex;gap:8px;align-items:center;padding:10px;border:1px dashed var(--link);border-radius:10px;background:color-mix(in srgb,var(--link) 6%,transparent)}
+.newlink input{flex:1;min-width:0;font:13px ui-monospace,monospace;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.invs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.inv{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:14px}
+.inv b{font-weight:700}
+.inv .meta{grid-column:1;color:var(--muted);font-size:13px}
+.inv .ppl{grid-column:1/-1;color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.inv .st{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;font-size:12px;border:1px solid var(--line);color:var(--muted)}
+.inv .st.open{color:var(--ok);border-color:var(--ok)}
+.inv.off{opacity:.65}
+@media (max-width:640px){.newlink{flex-wrap:wrap}.newlink input{flex-basis:100%}.mk label{flex:1 1 45%}}
 </style>
 </head>
 <body>
@@ -75,6 +93,19 @@ footer{font-size:12px;color:var(--muted);padding:16px 0 70px}
       <label class="chk"><input type="checkbox" id="codeOff"> リミテクハブの予約タブ（編集用パスワード）からの書き込みも止める</label>
       <p>オンにすると、予約の印と投稿しない理由は、ここで役割を付けた人がログインして押すときだけ書けます。ハブの予約タブで印を押している人がいるあいだはオフのままにしてください。</p>
     </div>
+    <section class="share" id="share">
+      <h2>共有リンク</h2>
+      <p>リンクを開いた人が共通ログインすると、選んだ役割に入ります（関係者になる）。リンクには期限と人数があり、下の一覧から取り消せます。入った人を外すときは、上の役割のメールから消して保存してください。</p>
+      <div class="mk">
+        <label>役割 <select id="invRole"></select></label>
+        <label>期限 <select id="invDays"><option value="1">1日</option><option value="7" selected>7日</option><option value="30">30日</option></select></label>
+        <label>人数 <select id="invUses"><option value="1" selected>1人</option><option value="5">5人</option><option value="20">20人</option></select></label>
+        <button class="btn main" type="button" id="invMake">リンクを作る</button>
+      </div>
+      <div class="newlink" id="invNew" hidden><input id="invUrl" readonly aria-label="共有リンク"><button class="btn" type="button" id="invCopy">コピー</button></div>
+      <p id="invNote" hidden>このリンクは今だけ表示します（あとから見られません）。招待する人にだけ送ってください。</p>
+      <ul class="invs" id="invList"></ul>
+    </section>
   </div>
 </main>
 
@@ -96,7 +127,8 @@ const START = [
   { name: 'ヘジョン', emails: [], accounts: [], green: false },
 ];
 const PF = { X: 'X', IG: 'IG', IGS: 'IG ストーリー', FB: 'FB', TT: 'TikTok', YT: 'YouTube', TG: 'Telegram' };
-let accounts = [], cfg = { roles: [], codeOff: false, baseAll: false }, dirty = false;
+let accounts = [], cfg = { roles: [], codeOff: false, baseAll: false }, dirty = false, invites = [];
+const INV = API.replace(/\/roles$/, '/invites');
 const gate = (html) => { $('gate').innerHTML = html; $('gate').hidden = false; $('body').hidden = true; $('bar').hidden = true; };
 const say = (t, err) => { $('msg').textContent = t; $('msg').className = 'msg' + (err ? ' err' : ''); };
 const token = async () => { try { return window.triToken ? await window.triToken() : null; } catch { return null; } };
@@ -119,13 +151,57 @@ function draw() {
     return `<section class="role"><div class="top"><input type="text" data-i="${i}" data-f="name" value="${esc(r.name)}" aria-label="役割の名前" maxlength="20">
       <span><label class="chk"><input type="checkbox" data-i="${i}" data-f="green"${r.green ? ' checked' : ''}> 押すと最初から緑（確定）</label>
       <button class="btn del" type="button" data-del="${i}">削除</button></span></div>
-      <span class="lbl">ログインのメール（1行に1つ。5つまで）</span><textarea data-i="${i}" data-f="emails" spellcheck="false" autocomplete="off" placeholder="name@example.com">${esc(r.emails.join('\n'))}</textarea>
+      <span class="lbl">ログインのメール（1行に1つ。50まで。共有リンクで入った人もここに出る）</span><textarea data-i="${i}" data-f="emails" spellcheck="false" autocomplete="off" placeholder="name@example.com">${esc(r.emails.join('\n'))}</textarea>
       <span class="lbl">押せるアカウント</span><label class="chk"><input type="checkbox" data-i="${i}" data-f="all"${all ? ' checked' : ''}> 全部</label>
       <div class="acc">${boxes}</div></section>`;
   }).join('');
   $('codeOff').checked = !!cfg.codeOff;
   $('baseAll').checked = !!cfg.baseAll; $('baseNone').checked = !cfg.baseAll;
+  drawInv();
 }
+// ===== 共有リンク（2026-12-08）=====
+const ST = { open: '使える', full: '人数いっぱい', expired: '期限切れ', revoked: '取り消し' };
+const ymdhm = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+function drawInv() {
+  const cur = $('invRole').value;
+  $('invRole').innerHTML = cfg.roles.filter((r) => r.name).map((r) => `<option>${esc(r.name)}</option>`).join('');
+  if (cur && [...$('invRole').options].some((o) => o.value === cur)) $('invRole').value = cur;
+  $('invList').innerHTML = invites.length ? invites.map((v) => `<li class="inv${v.state === 'open' ? '' : ' off'}"><span><b>${esc(v.role)}</b><span class="st ${v.state}">${ST[v.state] || v.state}</span></span>
+    ${v.state === 'open' || v.state === 'full' ? `<button class="btn del" type="button" data-revoke="${esc(v.id)}">取り消す</button>` : '<span></span>'}
+    <span class="meta">${v.used}/${v.max}人 ・ 期限 ${ymdhm(v.exp)} ・ 作成 ${ymdhm(v.created)}</span>
+    ${v.joined.length ? `<span class="ppl">入った人：${v.joined.map((j) => esc(j.email)).join('、')}</span>` : ''}</li>`).join('') : '<li class="inv off"><span class="meta">まだ共有リンクはありません。</span></li>';
+}
+async function invCall(body) {
+  const tk = await token(); if (!tk) throw new Error('login');
+  const r = await fetch(INV, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify(body) } : { cache: 'no-store', headers: { Authorization: 'Bearer ' + tk } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'net');
+  return j;
+}
+async function loadInv() { try { invites = (await invCall()).invites || []; } catch { invites = []; } drawInv(); }
+$('invMake').addEventListener('click', async () => {
+  if (dirty) { say('先に役割を保存してください（保存した役割にだけリンクを作れます）。', true); return; }
+  $('invMake').disabled = true;
+  try {
+    const j = await invCall({ op: 'make', role: $('invRole').value, days: +$('invDays').value, uses: +$('invUses').value });
+    invites = j.invites || []; drawInv();
+    $('invUrl').value = location.origin + '/remitech/join/#' + j.token; $('invNew').hidden = false; $('invNote').hidden = false; $('invUrl').select();
+    say('共有リンクを作りました');
+  } catch (e) { say(e.message === 'role' ? 'その役割はまだ保存されていません。保存してからもう一度押してください。' : 'リンクを作れませんでした。少し待ってからもう一度押してください。', true); }
+  $('invMake').disabled = false;
+});
+$('invCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('invUrl').value); say('コピーしました'); } catch { $('invUrl').select(); say('選んだので、手でコピーしてください'); } });
+$('invList').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-revoke]'); if (!b) return;
+  if (!confirm('この共有リンクを取り消しますか？（もう入れなくなります。入った人はそのまま）')) return;
+  try { invites = (await invCall({ op: 'revoke', id: b.dataset.revoke })).invites || []; drawInv(); say('取り消しました'); } catch { say('取り消せませんでした。少し待ってからもう一度押してください。', true); }
+});
+// ほかの人がリンクで入ると役割のメールが増えるので、このタブに戻ったとき（未保存の変更がなければ）読みなおす
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || dirty || $('body').hidden) return;
+  try { const tk = await token(); const r = await fetch(API, { cache: 'no-store', headers: { Authorization: 'Bearer ' + tk } }); if (r.ok) { const d = await r.json(); if (Array.isArray(d.roles) && d.roles.length) { cfg = d; } } } catch {}
+  await loadInv(); draw();
+});
 const touch = () => { dirty = true; say('保存していない変更があります'); };
 $('roles').addEventListener('input', (e) => {
   const el = e.target, i = +el.dataset.i, r = cfg.roles[i]; if (!r) return;
@@ -172,6 +248,7 @@ async function onUser(u) {
     cfg = data.roles.length ? data : { roles: START.map((r) => ({ ...r, emails: [], accounts: [...r.accounts] })), codeOff: !!data.codeOff, baseAll: !!data.baseAll };
     if (!data.roles.length) { dirty = true; say('はじめての設定です。メールを入れて「保存」を押してください。'); } else say('');
     draw(); $('gate').hidden = true; $('body').hidden = false; $('bar').hidden = false;
+    loadInv();
   } catch (e) {
     gate(e.message === 'old' ? '<p>サーバーがまだ新しい形になっていません。ハブのサーバー（remitech/worker）を公開してから開きなおしてください。</p>' : '<p>サーバーにつながりませんでした。少し待ってから開きなおしてください。</p>');
   }
