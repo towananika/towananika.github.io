@@ -878,7 +878,7 @@ export class HubDO extends DurableObject {
       return r;
     });
     if (out.error) return json({ error: out.error }, out.error === "invalid" ? 404 : 403, origin, { "Cache-Control": "no-store" });
-    return json({ role: out.role, already: !!out.already }, 200, origin, { "Cache-Control": "no-store" });
+    return json({ role: out.role, level: out.level, already: !!out.already }, 200, origin, { "Cache-Control": "no-store" });
   }
   async checkCode(request, origin, b) {
     const stored = await this.ctx.storage.get("cfg:codehash");

@@ -8,6 +8,10 @@
 // - 基本は「付与したアカウントだけ」（baseAll:false、2026-12-07 指定：管理者でも基本はチェックできない）。
 //   管理ページの「基本の権限」で baseAll:true にすると、役割のある人は全部のアカウントをチェックできる
 // - 役割の一覧はサーバー（Durable Object の board:roles）にだけ置く。メールは公開リポジトリに入れない
+// - 段階（2026-12-08 remitech「一般ユーザー、関係者、管理者、オーナーであり、後者であるほど下の権限を持っている」）
+//   一般（ログインなし・役割なし）＜ 関係者（level:"staff"）＜ 管理者（level:"admin"）＜ オーナー。上の段階は下の段階の権限を全部持つ
+//   関係者：関係者だけのページ（組織図など）を見られる。予約管理の丸は押せない（accounts・green・baseAll は効かない）
+//   管理者：関係者の全部 ＋ 付けたアカウントの丸を押せる。level のない古い役割は管理者として読む
 // - 未ログインの人はボードからは書けない（ハブの予約タブは今までどおり編集用パスワードで書く。codeOff:true でそれも止める）
 
 export const OWNER_UID = "3wzoIaBNjLf9x0BW3HRUcqOHCAG2";
@@ -63,6 +67,7 @@ export function cleanConfig(c) {
     emails: [...new Set((Array.isArray(r && r.emails) ? r.emails : []).map(normEmail).filter((e) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(e)))].slice(0, MAX_EMAILS),
     accounts: [...new Set((Array.isArray(r && r.accounts) ? r.accounts : []).map(String).filter((a) => a === "*" || /^[a-z0-9_-]{1,20}\|[A-Z]{1,4}$/.test(a)))].slice(0, MAX_ACCOUNTS),
     green: !!(r && r.green),
+    level: r && r.level === "staff" ? "staff" : "admin",
   })).filter((r) => r.name);
   return { roles, codeOff: !!src.codeOff, baseAll: !!src.baseAll };
 }
@@ -75,6 +80,7 @@ export function whoIs(claims, config) {
   const mail = normEmail(claims.email);
   const role = mail && (config.roles || []).find((r) => r.emails.includes(mail));
   if (!role) return null;
+  if (role.level === "staff") return { owner: false, role: { ...role, accounts: [], green: false } };  // 関係者は押せない
   return { owner: false, role: config.baseAll ? { ...role, accounts: ["*"] } : role };
 }
 
@@ -102,10 +108,12 @@ export function allowWrite(who, kind, key) {
 }
 
 // 画面に返す自分の情報（ほかの人のメールは出さない）
+// level は general（一般）・staff（関係者）・admin（管理者）・owner（オーナー）
 export function meOf(who) {
-  if (!who) return { owner: false, role: null };
-  if (who.owner) return { owner: true, role: null };
-  return { owner: false, role: { name: who.role.name, accounts: who.role.accounts, green: who.role.green } };
+  if (!who) return { owner: false, role: null, level: "general" };
+  if (who.owner) return { owner: true, role: null, level: "owner" };
+  const level = who.role.level === "staff" ? "staff" : "admin";
+  return { owner: false, role: { name: who.role.name, accounts: who.role.accounts, green: who.role.green, level }, level };
 }
 
 // ===== 共有リンク（2026-12-08 remitech「共有機能をいれよう。リンクでアクセスしたら、関係者権限で Remitech 内ウェブにアクセスをもらうように」）=====
@@ -147,13 +155,13 @@ export function joinInvite(cfg, invites, hash, claims, now = Date.now()) {
   const st = inviteState(v, now);
   if (st !== "open") return { error: st };
   const had = (cfg.roles || []).find((r) => r.emails.includes(mail));
-  if (had) return { cfg, invites, role: had.name, already: true };
+  if (had) return { cfg, invites, role: had.name, level: had.level === "staff" ? "staff" : "admin", already: true };
   const idx = (cfg.roles || []).findIndex((r) => r.name === v.role);
   if (idx < 0) return { error: "role" };
   if (cfg.roles[idx].emails.length >= MAX_EMAILS) return { error: "full" };
   const roles = cfg.roles.map((r, i) => (i === idx ? { ...r, emails: [...r.emails, mail] } : r));
   const next = invites.map((x) => (x === v ? { ...x, used: x.used + 1, joined: [...(x.joined || []), { email: mail, at: now }] } : x));
-  return { cfg: { ...cfg, roles }, invites: next, role: v.role, already: false };
+  return { cfg: { ...cfg, roles }, invites: next, role: v.role, level: cfg.roles[idx].level === "staff" ? "staff" : "admin", already: false };
 }
 
 // ===== 組織図（2026-12-08 remitech「リミテクの組織図を作る。これは関係者のみ」）=====
