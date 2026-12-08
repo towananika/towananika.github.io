@@ -4,9 +4,9 @@
  *
  * 1か月分の形（全プロジェクト共通。NACHA の 12月の X と同じ形）:
  *   { project, sns, month:'2026-12', title,
- *     days:[{ date:'12/1', dow:'月', theme, phase?, memo,
+ *     days:[{ date:'12/1', dow:'月', theme, phase?, memo, reply?（その日の Reply。投稿の下に自分で返す文）,
  *             image:{ has, file },
- *             slots:[{ time:'21:00', label:'投稿', en, enOrig?, ja?, ko?, reply?, promptLabel, prompt, extras:[{label,text}] }] }],
+ *             slots:[{ time:'21:00', label:'投稿', en, enOrig?, ja?, ko?, promptLabel, prompt, extras:[{label,text}] }] }],
  *     savedBy, savedAt }
  *
  * 使い方: <script src="/remitech/posts-core.js"></script> → window.PostsCore
@@ -59,7 +59,7 @@
       var o = m[x.date]; if (!o) return;
       if (o.memo && !x.memo) x.memo = o.memo;
       if (hasImage(o) && !hasImage(x)) x.image = o.image;
-      (x.slots || []).forEach(function (s, i) { var os = (o.slots || [])[i]; if (os && os.reply && !s.reply) s.reply = os.reply; });
+      if (o.reply && !x.reply) x.reply = o.reply;
     });
     return nd;
   }
