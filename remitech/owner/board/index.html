@@ -250,7 +250,7 @@ a.jump{text-decoration:none;display:inline-block}
     <div class="skipmenu" id="skipmenu" role="menu" hidden></div>
     <div class="board" id="board"><table id="tbl"></table></div>
     <div class="dayview" id="dayView"><div class="daynav"><button type="button" id="dayPrev" aria-label="前の7日">‹</button><b id="dayLabel"></b><button type="button" id="dayNext" aria-label="次の7日">›</button></div><div id="dayList"></div></div>
-    <p class="hint" data-t="hint">丸を押す＝予約済み ・ ダブルクリック／長押し＝投稿しない（理由を選ぶ）</p>
+    <p class="hint" data-t="hint">丸を押す＝予約済み ・ ダブルクリック／長押し＝仮チェック・投稿しない（選ぶ）</p>
     <div class="legend" id="legend"><span><i class="d ok">✓</i><b data-t="lgOk">予約済み</b></span><span id="lgTmpItem" hidden><i class="d tmp">✓</i><b data-t="lgTmp">仮チェック（オーナーが確定する）</b></span><span><i class="d"></i><b data-t="lgTodo">まだ（押すと予約済み）</b></span><span id="lgSkips"></span><span><i class="d late"></i><b data-t="lgLate">過ぎたのに予約なし</b></span><span><i class="d off"></i><b data-t="lgOff">予定なし</b></span><span><i class="d oth"></i><b data-t="lgOth">ほかの人の担当（紫の点線）</b></span></div>
   </div>
 </main>
@@ -272,7 +272,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // 画面の言葉（日本語・韓国語）
 const I18N = {
-  ja: { title: '予約管理', proj: 'プロジェクト', month: '月', all: 'すべて', help: '📖 説明書', hint: '丸を押す＝予約済み ・ ダブルクリック／長押し＝投稿しない（理由を選ぶ）', save: '保存', ch: 'SNS・時刻', today: '今日', late: '予約されていません（過ぎた日）', jump: '今日へ', lgLate: '過ぎたのに予約なし', skipMark: '休',
+  ja: { title: '予約管理', proj: 'プロジェクト', month: '月', all: 'すべて', help: '📖 説明書', hint: '丸を押す＝予約済み ・ ダブルクリック／長押し＝仮チェック・投稿しない（選ぶ）', save: '保存', ch: 'SNS・時刻', today: '今日', late: '予約されていません（過ぎた日）', jump: '今日へ', lgLate: '過ぎたのに予約なし', skipMark: '休',
     g1: '<b>縦</b>はプロジェクトと SNS、<b>横</b>は日付です。青い列が今日です。オレンジの丸は、過ぎたのにまだ予約の印がない日です。',
     g2: 'SNS で予約を入れたら、その日の <i class="d"></i> を押します。<i class="d ok">✓</i> になれば完了です（もう一度押すと戻ります）。押せるのは、ログインしていて、その行のアカウントを任された人だけです（オーナーが「役割と権限」で決めます）。',
     g3: '紫の点線はほかの人の担当です。「担当者モード」で人（ウニョン・ソヒョン・スハ・ヘジョン）を選んで丸を押すと、その日の担当（投稿する人）を付け外しできます（「オフ」を選ぶと予約チェックに戻ります）。行見出しの ⓘ にマウスを乗せると手順メモが出ます。',
@@ -288,13 +288,13 @@ const I18N = {
     doneMsg: (d, l, on) => `${d} ${l}：${on ? '予約完了 ✓' : 'まだに戻しました'}`,
     g6: '黄色の点線の <i class="d tmp">✓</i> は<b>仮チェック</b>（AI やほかの人が入れた印）です。<b>確定はオーナーだけ</b>：オーナーでログインして仮チェックを押すと緑の <i class="d ok">✓</i> になります。「仮チェックを確定」ボタンでその月の分をまとめて確定できます。',
     lgTmp: '仮チェック（オーナーが確定する）', fixAll: (n) => `仮チェックを確定（${n}件）`, fixDone: (n) => `${n}件を確定しました ✓`, onlyOwner: '確定済みの印を戻せるのはオーナーだけです（オーナーでログインしてください）。', tmpMsg: (d, l) => `${d} ${l}：仮チェック（オーナーの確定待ち）`, fixMsg: (d, l) => `${d} ${l}：確定 ✓`,
-    g5: '丸を<b>ダブルクリック</b>（スマホは<b>長押し</b>か2回タップ）すると「投稿しない」を理由つきで選べます。理由は字と色で分かれ、丸にマウスを乗せると理由が出ます。',
-    skipHead: (d, l) => `${d} ${l}：投稿しない理由`, skipBack: 'まだに戻す（投稿する）', skipEtcAsk: '投稿しない理由を書いてください', skipMsg: (d, l, r) => `${d} ${l}：投稿しない（${r}）`,
+    g5: '丸を<b>ダブルクリック</b>（スマホは<b>長押し</b>か2回タップ）すると、<b>仮チェック</b>か「投稿しない」（理由つき）を選べます。オーナーでログインしたまま AI が作業するときも、ここから仮チェックを入れます。理由は字と色で分かれ、丸にマウスを乗せると理由が出ます。',
+    skipHead: (d, l) => `${d} ${l}`, skipSub: '投稿しない理由', tmpPick: '仮チェック', skipBack: 'まだに戻す（投稿する）', skipEtcAsk: '投稿しない理由を書いてください', skipMsg: (d, l, r) => `${d} ${l}：投稿しない（${r}）`,
     reasons: { plan: '企画として投稿しない', img: 'Slackにイメージがない', dup: 'ほかの投稿と重なるので見送り', etc: 'その他' }, rmark: { plan: '休', img: '画', dup: '見', etc: '他' },
     tip: {},
     opsT: 'SNS 運用方針（関係者のみ）', opsHint: '運用方針は関係者だけが見られます。<a href="/remitech/old/">リミテクハブ（旧バージョン）</a>に関係者でログインすると、ここに出ます。', opsUpd: '更新',
     words: [], owners: {} },
-  ko: { title: '예약 관리', proj: '프로젝트', month: '월', all: '전체', help: '📖 설명서', hint: '동그라미 누르기＝예약 완료 ・ 더블클릭／길게 누르기＝게시 안 함(이유 선택)', save: '저장', ch: 'SNS・시간', today: '오늘', late: '예약되지 않았습니다(지난 날)', jump: '오늘로', lgLate: '지났는데 예약 없음', skipMark: '휴',
+  ko: { title: '예약 관리', proj: '프로젝트', month: '월', all: '전체', help: '📖 설명서', hint: '동그라미 누르기＝예약 완료 ・ 더블클릭／길게 누르기＝임시 체크・게시 안 함(선택)', save: '저장', ch: 'SNS・시간', today: '오늘', late: '예약되지 않았습니다(지난 날)', jump: '오늘로', lgLate: '지났는데 예약 없음', skipMark: '휴',
     g1: '<b>세로</b>는 프로젝트와 SNS, <b>가로</b>는 날짜입니다. 파란 열이 오늘입니다. 주황색 동그라미는 지났는데 아직 예약 표시가 없는 날입니다.',
     g2: 'SNS에서 예약을 걸었으면 그날의 <i class="d"></i> 를 누릅니다. <i class="d ok">✓</i> 가 되면 완료입니다(한 번 더 누르면 되돌아갑니다). 누를 수 있는 것은 로그인한 상태에서 그 행의 계정을 맡은 사람뿐입니다(오너가 「역할과 권한」에서 정합니다).',
     g3: '보라색 점선은 다른 사람 담당입니다. 「담당자 모드」에서 사람(은영・서현・수하・혜정)을 고르고 동그라미를 누르면 그날의 담당(게시하는 사람)을 붙이거나 뗄 수 있습니다(「끄기」를 고르면 예약 체크로 돌아갑니다). 행 제목의 ⓘ 에 마우스를 올리면 작업 메모가 나옵니다.',
@@ -310,8 +310,8 @@ const I18N = {
     doneMsg: (d, l, on) => `${d} ${l}: ${on ? '예약 완료 ✓' : '아직으로 되돌림'}`,
     g6: '노란 점선의 <i class="d tmp">✓</i> 는 <b>임시 체크</b>(AI나 다른 사람이 넣은 표시)입니다. <b>확정은 오너만</b>: 오너로 로그인해서 임시 체크를 누르면 초록 <i class="d ok">✓</i> 가 됩니다. 「임시 체크 확정」 버튼으로 그 달 분을 한꺼번에 확정할 수 있습니다.',
     lgTmp: '임시 체크(오너가 확정)', fixAll: (n) => `임시 체크 확정(${n}건)`, fixDone: (n) => `${n}건을 확정했습니다 ✓`, onlyOwner: '확정된 표시를 되돌릴 수 있는 것은 오너뿐입니다(오너로 로그인해 주세요).', tmpMsg: (d, l) => `${d} ${l}: 임시 체크(오너 확정 대기)`, fixMsg: (d, l) => `${d} ${l}: 확정 ✓`,
-    g5: '동그라미를 <b>더블클릭</b>(휴대폰은 <b>길게 누르기</b>나 두 번 탭)하면 「게시 안 함」을 이유와 함께 고를 수 있습니다. 이유는 글자와 색으로 나뉘고, 동그라미에 마우스를 올리면 이유가 나옵니다.',
-    skipHead: (d, l) => `${d} ${l}: 게시 안 하는 이유`, skipBack: '아직으로 되돌리기(게시함)', skipEtcAsk: '게시 안 하는 이유를 적어 주세요', skipMsg: (d, l, r) => `${d} ${l}: 게시 안 함(${r})`,
+    g5: '동그라미를 <b>더블클릭</b>(휴대폰은 <b>길게 누르기</b>나 두 번 탭)하면 <b>임시 체크</b>나 「게시 안 함」(이유 포함)을 고를 수 있습니다. 오너로 로그인한 채 AI가 작업할 때도 여기서 임시 체크를 넣습니다. 이유는 글자와 색으로 나뉘고, 동그라미에 마우스를 올리면 이유가 나옵니다.',
+    skipHead: (d, l) => `${d} ${l}`, skipSub: '게시 안 하는 이유', tmpPick: '임시 체크', skipBack: '아직으로 되돌리기(게시함)', skipEtcAsk: '게시 안 하는 이유를 적어 주세요', skipMsg: (d, l, r) => `${d} ${l}: 게시 안 함(${r})`,
     reasons: { plan: '기획상 게시 안 함', img: 'Slack에 이미지가 없음', dup: '다른 게시물과 겹쳐서 보류', etc: '기타' }, rmark: { plan: '휴', img: '이', dup: '보', etc: '기' },
     tip: {},
     // 行の名前（book_rows.json は日本語）を韓国語に置きかえる
@@ -624,10 +624,12 @@ function openSkip(btn) {
   const ch = btn.dataset.ch, date = btn.dataset.date, r = rowsOf(ch)[+btn.dataset.row];
   if (!r) return;
   menuFor = { ch, date, row: btn.dataset.row };
-  const cur = state(ch, r, date) === 'skip' ? reasonOf(ch, r, date) : null, m = $('skipmenu');
+  const st = state(ch, r, date), cur = st === 'skip' ? reasonOf(ch, r, date) : null, m = $('skipmenu');
+  // 仮チェックの選択肢（2026-12-08 remitech「ダブルチェックで仮チェック選択肢を追加しよ」）：オーナーのログインのまま AI が作業しても、確定ではなく仮チェックを入れられる
   m.innerHTML = `<p>${esc(T().skipHead(`${+date.slice(5, 7)}/${+date.slice(8)}`, nameText(ch, r)))}</p>` +
+    `<button type="button" role="menuitemradio" aria-checked="${st === 'tmp'}" data-r="tmp"><i class="d tmp">✓</i>${esc(T().tmpPick)}</button><hr><p>${esc(T().skipSub)}</p>` +
     REASONS.map((id) => `<button type="button" role="menuitemradio" aria-checked="${cur && cur.id === id}" data-r="${id}"><i class="d skip r-${id}">${T().rmark[id]}</i>${esc(id === 'etc' && cur && cur.id === 'etc' && cur.text ? T().reasons.etc + '：' + cur.text : T().reasons[id])}</button>`).join('') +
-    (cur ? `<hr><button type="button" role="menuitem" data-r=""><i class="d"></i>${esc(T().skipBack)}</button>` : '');
+    (st === 'skip' || st === 'tmp' ? `<hr><button type="button" role="menuitem" data-r=""><i class="d"></i>${esc(T().skipBack)}</button>` : '');
   m.hidden = false;
   const b = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
   m.style.left = Math.max(12, Math.min(innerWidth - w - 12, b.left + b.width / 2 - w / 2)) + 'px';
@@ -641,6 +643,8 @@ $('board').addEventListener('scroll', () => { if (menuFor) closeSkip(); });
 $('skipmenu').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-r]'); if (!b || !menuFor) return;
   let v = b.dataset.r;
+  { const f = menuFor, r = rowsOf(f.ch)[+f.row], st = r && state(f.ch, r, f.date);
+    if (v === 'tmp' || (v === '' && st === 'tmp')) { closeSkip(); setTmp(f, v === 'tmp'); return; } }
   if (v === 'etc') { const cur = memos['skip|' + slotKeyOf(menuFor.ch, rowsOf(menuFor.ch)[+menuFor.row], menuFor.date)]; const t = prompt(T().skipEtcAsk, typeof cur === 'string' && cur.startsWith('etc:') ? cur.slice(4) : ''); if (t === null) return; v = t.trim() ? 'etc:' + t.trim().slice(0, 60) : 'etc'; }
   const f = menuFor; closeSkip(); setSkip(f, v);
 });
@@ -669,6 +673,34 @@ async function setSkip(f, v) {
   }
   const dd = `${+date.slice(5, 7)}/${+date.slice(8)}`;
   toast(on ? T().skipMsg(dd, nameText(ch, r), reasonText(reasonOf(ch, r, date))) : T().doneMsg(dd, nameText(ch, r), false));
+}
+// 仮チェックを入れる／外す（メニューから）。枠は予約済み（scheduled）、確定の印 memos「ok|枠の鍵」は空にする。確定済みを仮に戻せるのは green の人だけ
+async function setTmp(f, on) {
+  const ch = f.ch, date = f.date, r = rowsOf(ch)[+f.row];
+  if (!r) return;
+  if (!canEdit(ch, r)) { say(T().noRight); return; }
+  const cur = state(ch, r, date);
+  if (cur === 'ok' && !green()) { say(T().onlyOwner); return; }
+  if (on && cur === 'tmp') return;
+  const pfs = r.platforms || ['X'], keys = pfs.map((pf) => `${ch}|${date}|${pf}|${timeOn(ch, r, date)}`), before = keys.map((k) => slots[k]);
+  const ok = 'ok|' + slotKeyOf(ch, r, date), okBefore = memos[ok], sk = 'skip|' + slotKeyOf(ch, r, date), skBefore = memos[sk];
+  keys.forEach((k) => { slots[k] = { ...(slots[k] || {}), scheduled: on, skip: false }; });
+  memos[ok] = ''; if (skBefore) memos[sk] = '';
+  render(false);
+  let err = '';
+  for (const k of keys) { const x = slots[k]; err = await bookPost({ kind: 's', key: k, value: { scheduled: on, reply: !!x.reply, replyAt: x.replyAt || '', status: x.status || '', skip: false } }); if (err) break; }
+  if (!err && okBefore) err = await postMemo(ok, '');
+  if (!err && skBefore) err = await postMemo(sk, '');
+  if (err) {
+    keys.forEach((k, i) => { if (before[i]) slots[k] = before[i]; else delete slots[k]; });
+    if (okBefore === undefined) delete memos[ok]; else memos[ok] = okBefore;
+    if (skBefore === undefined) delete memos[sk]; else memos[sk] = skBefore;
+    render(false);
+    say(errText(err));
+    return;
+  }
+  const dd = `${+date.slice(5, 7)}/${+date.slice(8)}`;
+  toast(on ? T().tmpMsg(dd, nameText(ch, r)) : T().doneMsg(dd, nameText(ch, r), false));
 }
 // 担当の付け外し：その枠の memos「own|枠の鍵」に名前を書く（外すときは、行の決まりで担当なら '-'、そうでなければ空）
 async function setOwner(btn) {
