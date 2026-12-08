@@ -14,11 +14,11 @@ description: このリポジトリで変更をPRにしてマージするまで�
    gh api repos/towananika/towananika.github.io/pulls -f title="hibiki: 〜" -f head=<ブランチ> -f base=main -F draft=true -f body="$BODY"
    ```
    本文の1行目と2行目はセッションの指示にある attribution の2行。最後に Claude Code の行。
-4. **担当者とレビュー**（失敗しても先へ）:
+4. **担当者**（失敗しても先へ）:
    ```bash
    gh api repos/towananika/towananika.github.io/issues/<N>/assignees -f "assignees[]=towananika"
-   gh api repos/towananika/towananika.github.io/pulls/<N>/requested_reviewers -f "reviewers[]=towananika"
    ```
+   レビュー依頼は送らない（PRの作者が towananika 本人なので 422 で断られる。2026-12-09 PR 846 で確認）。
 5. **下書きを外してマージ**:
    ```bash
    gh api -X POST repos/towananika/towananika.github.io/pulls/<N>/ccr/ready_for_review
