@@ -88,6 +88,7 @@
     // いいね回りのしかた（管理するの中 #likeHow）とガイド（/nacha/like/）。入口は関係者にだけ出す
     var sns=!!(u&&u.member);
     if($('dashSns')) $('dashSns').hidden=!sns;
+    if($('dashPosts')) $('dashPosts').hidden=!sns;   // 投稿管理（/nacha/admin/posts/）は関係者から
     if($('jumpSns')) $('jumpSns').hidden=!sns;
     if($('likeHow')) $('likeHow').hidden=!sns;
     // 管理の見出しは、管理のタイルが1つでも見えるときだけ出す
