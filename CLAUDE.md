@@ -31,6 +31,7 @@ towananika の公開サイトはすべてこの1つのリポジトリ（2026-11-
 
 ## 全体の決まり
 - 作業は該当フォルダの中で。そのフォルダの CLAUDE.md / AGENTS.md の決まりに従う。コマンド（`node tools/...` など）もそのフォルダで実行する。
+- **AIL（2026-12-08〜、本人の希望）**：これから新しく作る資料（ドキュメント・調査メモ・md）は、最後に `## AIL` の節を1つ置き、要点を `ail@0.4` の記録（`claim`・`num`・`src`（根拠）・`conf`）で書く。本文は自然言語のまま。すでにある資料は書きかえない。資料を読むときはまず `## AIL` 節を読む。仕様は `hibiki/ail/index.html#v04`。
 - 1つのフォルダの変更が他のフォルダに混ざらないよう、コミットとPRはフォルダごとに分ける。
 - サイト全体に効くもの: `.nojekyll`（Jekyll なし。`.md` はそのまま配る）、`404.html`（全体で1枚。`nacha/404.html` はここから読む）、`.github/workflows/`（Actions はルートにしか置けない。`hibiki-youtube-reader.yml`、`hibiki-youtube-summary.yml`（Gemini で要約、Secrets の GEMINI_API_KEY）、`tool-rates.yml`、`hibiki-deploy-worker.yml`（hibiki/worker を Cloudflare に公開。Secrets の CLOUDFLARE_API_TOKEN と CLOUDFLARE_ACCOUNT_ID が要る。2026-12-01 に towananika/hibiki から移した））。
 - 以前の別リポジトリ（towananika/hibiki・nacha・tool・remitech・triathlon）は履歴ごとここに取り込んだ。`git log -- hibiki/` で見られる。古いリポジトリが消えるまでは、そちらの Pages が /remitech/ などを出すことがあるので、公開を確かめる時は注意。
