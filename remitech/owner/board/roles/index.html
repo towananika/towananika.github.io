@@ -57,6 +57,19 @@ footer{font-size:12px;color:var(--muted);padding:16px 0 70px}
 .newlink{display:flex;gap:8px;align-items:center;padding:10px;border:1px dashed var(--link);border-radius:10px;background:color-mix(in srgb,var(--link) 6%,transparent)}
 .newlink input{flex:1;min-width:0;font:13px ui-monospace,monospace;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 .invs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+/* 段階（2026-12-08） */
+.levels{margin:0 0 20px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:14px}
+.levels b{font-size:14px}
+.levels ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.levels li{display:grid;grid-template-columns:5.5em 1fr;gap:8px;align-items:baseline}
+.lv{display:inline-block;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--panel2);text-align:center;white-space:nowrap}
+.lv.admin{border-color:var(--link);color:var(--link)}
+.lv.owner{background:var(--link);border-color:var(--link);color:var(--on)}
+.levels li span:last-child{color:var(--muted)}
+.role .lvsel{font:14px var(--f);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.role .tl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.role .note{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.nostaff{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
 .inv{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:14px}
 .inv b{font-weight:700}
 .inv .meta{grid-column:1;color:var(--muted);font-size:13px}
@@ -76,7 +89,16 @@ footer{font-size:12px;color:var(--muted);padding:16px 0 70px}
 <main class="wrap">
   <p class="crumb"><a href="../">← 予約管理</a></p>
   <h1>役割と権限</h1>
-  <p class="lead">予約管理の丸を押せる人と、押せるアカウントを決めます。ログインしていない人は押せません。役割にログインのメール（とわなにか共通ログインで使うもの。確認ずみのものだけ）を足し、押せるアカウントにチェックを入れると、その人はそのアカウントの行だけ押せるようになります。何も付けていない役割の人は押せません。「押すと最初から緑」の人のチェックは確定（緑）、ほかは仮チェック（黄色）になります。</p>
+  <p class="lead">役割にログインのメール（とわなにか共通ログインで使うもの。確認ずみのものだけ）を足すと、その人は役割の段階（関係者か管理者）になります。管理者の役割では、予約管理の丸を押せるアカウントにチェックを入れます（その行だけ押せる）。「押すと最初から緑」の人のチェックは確定（緑）、ほかは仮チェック（黄色）になります。</p>
+  <div class="levels">
+    <b>段階</b>（下ほど上の段階で、上の段階は下の段階の権限を全部持ちます）
+    <ol>
+      <li><span class="lv">一般</span><span>ログインなし・役割なし。公開のページを見るだけ</span></li>
+      <li><span class="lv">関係者</span><span>一般の全部 ＋ 組織図など関係者だけのページ。予約管理の丸は押せない</span></li>
+      <li><span class="lv admin">管理者</span><span>関係者の全部 ＋ 付けたアカウントの予約管理の丸を押せる</span></li>
+      <li><span class="lv owner">オーナー</span><span>全部（この役割と権限・共有リンク・組織図の編集など）</span></li>
+    </ol>
+  </div>
 
   <div id="gate" class="gate"><p>確認しています…</p></div>
 
@@ -84,8 +106,8 @@ footer{font-size:12px;color:var(--muted);padding:16px 0 70px}
     <div class="opts">
       <p><b>基本の権限</b></p>
       <label class="chk"><input type="radio" name="base" value="none" id="baseNone"> 付けたアカウントだけ押せる（いまの決まり）</label>
-      <label class="chk"><input type="radio" name="base" value="all" id="baseAll"> 役割のある人は全部のアカウントを押せる</label>
-      <p>「全部」にすると、下のアカウントのチェックに関係なく、役割にメールが入っている人は全部の行を押せます（緑になるかどうかは役割ごとの設定のまま）。</p>
+      <label class="chk"><input type="radio" name="base" value="all" id="baseAll"> 管理者は全部のアカウントを押せる</label>
+      <p>「全部」にすると、下のアカウントのチェックに関係なく、管理者の役割にメールが入っている人は全部の行を押せます（関係者は押せないまま）（緑になるかどうかは役割ごとの設定のまま）。</p>
     </div>
     <div class="roles" id="roles"></div>
     <p><button class="btn" type="button" id="add">＋ 役割を足す</button></p>
@@ -95,7 +117,8 @@ footer{font-size:12px;color:var(--muted);padding:16px 0 70px}
     </div>
     <section class="share" id="share">
       <h2>共有リンク</h2>
-      <p>リンクを開いた人が共通ログインすると、選んだ役割に入ります（関係者になる）。リンクには期限と人数があり、下の一覧から取り消せます。入った人を外すときは、上の役割のメールから消して保存してください。</p>
+      <p>リンクを開いた人が共通ログインすると、選んだ役割に入り、その役割の段階（関係者・管理者）になります。リンクには期限と人数があり、下の一覧から取り消せます。入った人を外すときは、上の役割のメールから消して保存してください。</p>
+      <p class="nostaff" id="noStaff" hidden>関係者の役割がまだありません。<button class="btn" type="button" id="addStaff">＋ 関係者の役割を作る</button></p>
       <div class="mk">
         <label>役割 <select id="invRole"></select></label>
         <label>期限 <select id="invDays"><option value="1">1日</option><option value="7" selected>7日</option><option value="30">30日</option></select></label>
@@ -120,12 +143,14 @@ const OWNER_UID = '3wzoIaBNjLf9x0BW3HRUcqOHCAG2';
 const API = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/board/roles'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/board/roles'; } })();
 // はじめて開いたとき（サーバーにまだ何もないとき）の役割。メールはここに書かない（管理ページで入れる）
 const START = [
-  { name: 'ジソン', emails: [], accounts: [], green: true },
-  { name: 'ウニョン', emails: [], accounts: [], green: false },
-  { name: 'ソヒョン', emails: [], accounts: [], green: false },
-  { name: 'スハ', emails: [], accounts: [], green: false },
-  { name: 'ヘジョン', emails: [], accounts: [], green: false },
+  { name: 'ジソン', level: 'admin', emails: [], accounts: [], green: true },
+  { name: 'ウニョン', level: 'admin', emails: [], accounts: [], green: false },
+  { name: 'ソヒョン', level: 'admin', emails: [], accounts: [], green: false },
+  { name: 'スハ', level: 'admin', emails: [], accounts: [], green: false },
+  { name: 'ヘジョン', level: 'admin', emails: [], accounts: [], green: false },
 ];
+const lvOf = (r) => (r && r.level === 'staff' ? 'staff' : 'admin');   // level のない古い役割は管理者
+const LV = { staff: '関係者', admin: '管理者' };
 const PF = { X: 'X', IG: 'IG', IGS: 'IG ストーリー', FB: 'FB', TT: 'TikTok', YT: 'YouTube', TG: 'Telegram' };
 let accounts = [], cfg = { roles: [], codeOff: false, baseAll: false }, dirty = false, invites = [];
 const INV = API.replace(/\/roles$/, '/invites');
@@ -148,12 +173,14 @@ function draw() {
   $('roles').innerHTML = cfg.roles.map((r, i) => {
     const all = r.accounts.includes('*');
     const boxes = accounts.map((a) => `<span class="ch">${esc(a.name)}</span>` + a.pfs.map((pf) => { const k = a.ch + '|' + pf; return `<label class="chk"><input type="checkbox" data-i="${i}" data-acc="${esc(k)}"${all || r.accounts.includes(k) ? ' checked' : ''}${all ? ' disabled' : ''}> ${esc(PF[pf] || pf)}</label>`; }).join('')).join('');
-    return `<section class="role"><div class="top"><input type="text" data-i="${i}" data-f="name" value="${esc(r.name)}" aria-label="役割の名前" maxlength="20">
-      <span><label class="chk"><input type="checkbox" data-i="${i}" data-f="green"${r.green ? ' checked' : ''}> 押すと最初から緑（確定）</label>
+    const admin = lvOf(r) === 'admin';
+    return `<section class="role"><div class="top"><span class="tl"><input type="text" data-i="${i}" data-f="name" value="${esc(r.name)}" aria-label="役割の名前" maxlength="20">
+      <select class="lvsel" data-i="${i}" data-f="level" aria-label="段階"><option value="staff"${admin ? '' : ' selected'}>関係者</option><option value="admin"${admin ? ' selected' : ''}>管理者</option></select></span>
+      <span>${admin ? `<label class="chk"><input type="checkbox" data-i="${i}" data-f="green"${r.green ? ' checked' : ''}> 押すと最初から緑（確定）</label>` : ''}
       <button class="btn del" type="button" data-del="${i}">削除</button></span></div>
       <span class="lbl">ログインのメール（1行に1つ。50まで。共有リンクで入った人もここに出る）</span><textarea data-i="${i}" data-f="emails" spellcheck="false" autocomplete="off" placeholder="name@example.com">${esc(r.emails.join('\n'))}</textarea>
-      <span class="lbl">押せるアカウント</span><label class="chk"><input type="checkbox" data-i="${i}" data-f="all"${all ? ' checked' : ''}> 全部</label>
-      <div class="acc">${boxes}</div></section>`;
+      ${admin ? `<span class="lbl">押せるアカウント</span><label class="chk"><input type="checkbox" data-i="${i}" data-f="all"${all ? ' checked' : ''}> 全部</label>
+      <div class="acc">${boxes}</div>` : '<p class="note">関係者は関係者だけのページ（組織図など）を見られます。予約管理の丸は押せません（押せるようにするときは段階を管理者に）。</p>'}</section>`;
   }).join('');
   $('codeOff').checked = !!cfg.codeOff;
   $('baseAll').checked = !!cfg.baseAll; $('baseNone').checked = !cfg.baseAll;
@@ -164,8 +191,11 @@ const ST = { open: '使える', full: '人数いっぱい', expired: '期限切�
 const ymdhm = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 function drawInv() {
   const cur = $('invRole').value;
-  $('invRole').innerHTML = cfg.roles.filter((r) => r.name).map((r) => `<option>${esc(r.name)}</option>`).join('');
+  // 関係者の役割を先に（共有リンクはふつう関係者に）
+  const named = cfg.roles.filter((r) => r.name), sorted = [...named.filter((r) => lvOf(r) === 'staff'), ...named.filter((r) => lvOf(r) !== 'staff')];
+  $('invRole').innerHTML = sorted.map((r) => `<option value="${esc(r.name)}">${esc(r.name)}${r.name === LV[lvOf(r)] ? '' : `（${LV[lvOf(r)]}）`}</option>`).join('');
   if (cur && [...$('invRole').options].some((o) => o.value === cur)) $('invRole').value = cur;
+  $('noStaff').hidden = named.some((r) => lvOf(r) === 'staff');
   $('invList').innerHTML = invites.length ? invites.map((v) => `<li class="inv${v.state === 'open' ? '' : ' off'}"><span><b>${esc(v.role)}</b><span class="st ${v.state}">${ST[v.state] || v.state}</span></span>
     ${v.state === 'open' || v.state === 'full' ? `<button class="btn del" type="button" data-revoke="${esc(v.id)}">取り消す</button>` : '<span></span>'}
     <span class="meta">${v.used}/${v.max}人 ・ 期限 ${ymdhm(v.exp)} ・ 作成 ${ymdhm(v.created)}</span>
@@ -208,6 +238,7 @@ $('roles').addEventListener('input', (e) => {
   if (el.dataset.f === 'name') r.name = el.value;
   else if (el.dataset.f === 'emails') r.emails = el.value.split(/[\s,]+/).map((x) => x.trim()).filter(Boolean);
   else if (el.dataset.f === 'green') r.green = el.checked;
+  else if (el.dataset.f === 'level') { r.level = el.value === 'staff' ? 'staff' : 'admin'; draw(); }
   else if (el.dataset.f === 'all') { r.accounts = el.checked ? ['*'] : []; draw(); }
   else if (el.dataset.acc) { r.accounts = r.accounts.filter((a) => a !== '*' && a !== el.dataset.acc); if (el.checked) r.accounts.push(el.dataset.acc); }
   touch();
@@ -218,7 +249,9 @@ $('roles').addEventListener('click', (e) => {
   if (!confirm(`「${r.name || '名前なし'}」の役割を削除しますか？（保存するまで決まりません）`)) return;
   cfg.roles.splice(+b.dataset.del, 1); draw(); touch();
 });
-$('add').addEventListener('click', () => { cfg.roles.push({ name: '新しい役割', emails: [], accounts: [], green: false }); draw(); touch(); });
+// 新しい役割はいちばん下の関係者から（押せるようにするときは管理者に変える）
+$('add').addEventListener('click', () => { cfg.roles.push({ name: '新しい役割', level: 'staff', emails: [], accounts: [], green: false }); draw(); touch(); });
+$('addStaff').addEventListener('click', () => { cfg.roles.push({ name: '関係者', level: 'staff', emails: [], accounts: [], green: false }); draw(); touch(); say('関係者の役割を足しました。保存してからリンクを作ってください'); });
 $('codeOff').addEventListener('change', (e) => { cfg.codeOff = e.target.checked; touch(); });
 for (const id of ['baseAll', 'baseNone']) $(id).addEventListener('change', () => { cfg.baseAll = $('baseAll').checked; touch(); });
 $('save').addEventListener('click', async () => {
