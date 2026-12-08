@@ -5,7 +5,7 @@
   var BUNDLE_URL='./docs-bundle.enc', BUNDLE_KEY='Nacha!Temple2026#Kannon';
   var $=function(id){return document.getElementById(id)};
   var t=window.nachaT||function(k){return k};
-  var state=null, mode='login', doc=null, bundleDocs=[], activeDocId='nachadev', bundleCache=null;
+  var state=null, mode='login', doc=null, snsDoc=null, bundleDocs=[], activeDocId='nachadev', bundleCache=null;
   function read(k){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v&&v.token&&v.exp>Date.now()?v:null}catch(e){return null}}
   state=read(KEY);
   // ハブでログイン済みなら、その鍵をそのまま使う（権限は下の renew で NACHA 用に取り直す）
@@ -85,6 +85,12 @@
     if($('dashOwner')) $('dashOwner').hidden=!(u&&u.ownerGoogle);   // Googleで確かめたオーナー（jaykim）だけ
     if($('dashDev')) $('dashDev').hidden=!(u&&(u.admin||u.owner));
     if($('dashDocs')) $('dashDocs').hidden=!(u&&u.member);
+    // IG いいね回り用タグ（関係者だけ。中身はサーバーの nin:sns-like）
+    var sns=!!(u&&u.member);
+    if($('snsBox')) $('snsBox').hidden=!sns;
+    if($('dashSns')) $('dashSns').hidden=!sns;
+    if($('jumpSns')) $('jumpSns').hidden=!sns;
+    if(sns) drawSns();
     // 管理の見出しは、管理のタイルが1つでも見えるときだけ出す
     if($('grpManage')) $('grpManage').hidden=!(u&&(u.member||u.admin||u.ownerGoogle));
     if($('jumpManage')) $('jumpManage').hidden=$('grpManage').hidden;
@@ -101,6 +107,31 @@
     }
     gSetup();
   }
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function drawSns(){
+    var b=$('snsBody');if(!b)return;
+    var d=snsDoc;
+    if(!d){b.innerHTML='<p class="sns-none">'+esc(err('none'))+'</p>';return}
+    if(d.title&&$('snsT'))$('snsT').textContent=d.title;
+    var h=d.lead?'<p class="sns-lead">'+esc(d.lead)+'</p>':'';
+    (d.groups||[]).forEach(function(g){
+      var tags=(g.tags||[]).map(function(x){return String(x).replace(/^#/,'')}).filter(function(x){return /^[\w\u00c0-\uffff]{1,60}$/.test(x)});
+      h+='<div class="sns-grp"><div class="sns-gh"><h3>'+esc(g.h)+'</h3><button class="sns-copy" type="button" data-tags="'+esc(tags.map(function(x){return '#'+x}).join(' '))+'">'+esc(t('my_sns_copy'))+'</button></div><p class="sns-tags">'
+        +tags.map(function(x){return '<a href="https://www.instagram.com/explore/tags/'+encodeURIComponent(x)+'/" target="_blank" rel="noopener">#'+esc(x)+'</a>'}).join('')+'</p></div>';
+    });
+    (d.sections||[]).forEach(function(x){
+      h+='<div class="sns-sec"><h3>'+esc(x.h)+'</h3>'+(x.body?'<p>'+esc(x.body)+'</p>':'')+(x.items&&x.items.length?'<ul>'+x.items.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul>':'')+'</div>';
+    });
+    if(d.updated)h+='<p class="sns-upd">'+esc(t('my_sns_upd'))+' '+esc(d.updated)+'</p>';
+    b.innerHTML=h;
+  }
+  document.addEventListener('click',function(e){
+    var c=e.target.closest&&e.target.closest('.sns-copy');if(!c)return;
+    var txt=c.getAttribute('data-tags')||'';
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){
+      var o=c.textContent;c.textContent=t('my_sns_copied');setTimeout(function(){c.textContent=o},1500);
+    },function(){window.prompt('',txt)});
+  });
   function roleKey(u){return u.owner?'adm_owner':u.admin?'adm_admin':u.member?'tm_member':'tm_user'}
   function load(){
     if(!(state&&state.user&&state.user.member))return render();
@@ -110,8 +141,10 @@
       return r.ok?r.json():null;
     },function(){return null});
     var p2=decryptBundle(BUNDLE_KEY).catch(function(){return null});
-    Promise.all([p1,p2]).then(function(res){
+    var p3=fetch(API+'/internal/sns-like',{cache:'no-store',headers:hdr()}).then(function(r){return r.ok?r.json():null},function(){return null});
+    Promise.all([p1,p2,p3]).then(function(res){
       if(res[0])doc=res[0];
+      snsDoc=res[2]||null;
       if(!doc&&activeDocId==='nachadev')activeDocId='brand-guide';
       draw();render();
     });
@@ -379,7 +412,7 @@
     },function(){m.textContent=err('net')});
   });
   $('logoutBtn').addEventListener('click',function(){
-    var h=hdr(),tok=state&&state.token;state=null;doc=null;bundleDocs=[];save();render();
+    var h=hdr(),tok=state&&state.token;state=null;doc=null;snsDoc=null;bundleDocs=[];save();render();
     try{var hb=read(HUBKEY);if(hb&&hb.token===tok)localStorage.removeItem(HUBKEY)}catch(e){}
     fetch(API+'/auth/logout',{method:'POST',headers:h}).catch(function(){});
   });
