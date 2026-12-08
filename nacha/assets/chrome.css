@@ -73,3 +73,27 @@
 }
 /* site.css の footer{text-align:center} などを打ち消す */
 .nf{text-align:left;font-size:14px}
+
+/* ═══ サイト全体の見た目をトップにそろえる（B1, 2026-12-08） ═══
+   chrome.css は全ページで最後に読むので、ここで色・カード・ボタン・見出しの字をそろえる。
+   色：紙 #fbf9f4／カード 白／線 #e2d7c5／朱 #b83823／墨 #2b241e。ダークモードは使わない（トップと同じ明るい紙）。 */
+html:root:not(#_){color-scheme:light;
+  --bg:#fbf9f4;--card:#fff;--ink:#2b241e;--sub:#6e6259;--line:#e2d7c5;--acc:#b83823;--accSoft:rgba(184,56,35,.08);--shadow:0 6px 20px rgba(43,36,30,.08);
+  --paper:#fbf9f4;--ink-2:#6e6259;--ink-3:#8a7d6a;--rule:#e2d7c5;--accent:#b83823}
+html body,html body.q{background:#fbf9f4;background-image:none}
+/* 二重の額縁はやめて、白いカード1枚に */
+.q .section::after,.god4::after,.blessing-card::after,.prayer-box::after,.color-palette-box::after,.lore-card::after{display:none!important}
+.q .section,.god4{background:#fff;border:1px solid #e2d7c5;border-radius:16px}
+.god4 figure,.cast-card figure{background:#f5f0e6}
+/* 見出し・タイトルの字（丸いポップ体をやめ、明朝と墨色に） */
+.pt,.bubble,.gtxt b,.omikuji q,.word q{font-family:"Shippori Mincho","Hiragino Mincho ProN",serif!important;font-weight:700!important;letter-spacing:.06em}
+.pt{color:var(--ink)!important}
+/* ボタンは朱の丸ボタン（トップと同じ） */
+.q .btn,.btn{border-radius:999px}
+.q .btn{background:#b83823;color:#fff;border-color:#b83823}
+.q .btn:hover,.q .btn:focus-visible{background:#9d2f1d;color:#fff;border-color:#9d2f1d}
+/* キャラクター：横幅をトップに近づけ、PCでは4人を横に並べる */
+body.chars{--wrap:1000px}
+@media (min-width:900px){.deck4{grid-template-columns:repeat(4,1fr)}}
+/* 本文中のリンクは朱色 */
+main p a:not([class]){color:#b83823}
