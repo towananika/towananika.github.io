@@ -6958,12 +6958,14 @@
     if (/^REPLY/i.test(tk.task)) return short ? t("lkReplyShort") : t("lkReply");
     return null;
   }
+  // タスクタブのチャンネル別タグ（いいね回り用）。英語だけ（2026-12-08 remitech「英語のみで、今のように切れても良い」）。
+  // NACHA は いいね回りガイド /nacha/like/ のタグから。ほかは前の日本語タグを英語に置きかえたもの
   var LK_KEYWORDS = {
-    hiyoko: { X: ["Web3Gaming", "GameFi", "P2E"], IG: ["かわいいもの好きな人と繋がりたい", "キャラクター好きと繋がりたい", "Kawaii"] },
-    nacha: { X: ["Memecoin", "Pionex", "Web3"], IG: ["Memecoin", "Web3Community", "Nezha"] },
-    reel: { X: ["Web3Gaming", "GameFi", "GamingCommunity"], IG: ["ゲーム好きな人と繋がりたい", "GamingCommunity", "ゲームレビュー"] },
-    ret: { X: ["推し活", "ライブ好きと繋がりたい", "フォロバ"], IG: ["推し活好きな人と繋がりたい", "ライブ好きな人と繋がりたい", "グッズ"] },
-    yuyu: { X: ["寺社巡り", "お寺巡り", "フォロバ"], IG: ["寺社仏閣好きな人と繋がりたい", "お寺巡り", "TemplePhotography"] }
+    hiyoko: { X: ["Web3Gaming", "GameFi", "P2E"], IG: ["Kawaii", "KawaiiArt", "CharacterDesign"] },
+    nacha: { X: ["chibiart", "OCart", "4koma"], IG: ["chibiart", "4koma", "kawaiiart"] },
+    reel: { X: ["Web3Gaming", "GameFi", "GamingCommunity"], IG: ["GamingCommunity", "GameReview", "Gamer"] },
+    ret: { X: ["Oshikatsu", "LiveMusic", "Concert"], IG: ["Oshikatsu", "LiveMusic", "Merch"] },
+    yuyu: { X: ["Temple", "Buddhism", "Cambodia"], IG: ["TemplePhotography", "Buddhism", "Cambodia"] }
   };
   function lkKeywordsHTML(li) {
     var tags = (LK_KEYWORDS[li.channel] || {})[li.platform] || [];
