@@ -75,6 +75,11 @@
   .sun-table td { text-align:right; padding:5px 4px; border-top:1px solid var(--border); }
   .sun-table th:first-child,.sun-table td:first-child { text-align:left; }
   .sun-table tr.now td { background:var(--sage-soft); font-weight:700; }
+  .sun-table.small { font-size:13px; }
+  .sun-table tbody tr.pick { cursor:pointer; }
+  #sunCity { font:inherit; font-size:14px; padding:5px 8px; border-radius:9px; border:1px solid var(--border); background:var(--surface); color:var(--text); }
+  .sun-long { margin-top:14px; padding:12px; border-radius:12px; background:var(--blue-soft); font-size:14px; }
+  .sun-long b { color:var(--blue); }
   .sun-tips { margin:12px 0 0; padding-left:18px; font-size:14px; }
   .sun-tips li { margin:4px 0; }
 </style>
@@ -118,18 +123,36 @@ conf: mid
 claim: "成長ホルモンは時刻（22〜2時）より、寝入って最初の深い眠り（徐波睡眠）に多く出る"
 src: "Van Cauter ほか（成長ホルモン分泌と徐波睡眠の研究）"
 conf: mid
+claim: "韓国で夏に昼がいちばん長いのは北の端（江原道 高城）。冬は南の端（馬羅島・済州）"
+num: "夏至 高城14:51・ソウル14:46・済州14:23／冬至 馬羅島9:58・済州9:56・ソウル9:34・高城9:29"
+src: "同じ NOAA の式で計算（2026-12-09、/tmp/sun.py と同じ計算をページの SUN_CITIES で再現）"
+conf: high
+claim: "1年の昼の合計はどこもほぼ同じ（約4,450時間）。北ほど大気の屈折でわずかに長い"
+num: "高城 4,452h・ソウル 4,451h・済州 4,445h（差は約7時間）"
+src: "同上、365日の合計"
+conf: high
+claim: "日の出の時刻は毎年同じ日にほぼ同じ（ずれは1分ほど。うるう年の調整で行き来する）"
+src: "地球の公転周期（約365.24日）とグレゴリオ暦"
+conf: high
+claim: "日の出がいちばん早いのは東の端の独島（夏至 4:52）"
+src: "同上"
+conf: high
 unknown: "仕事の出勤時刻との兼ね合い（8:00起床で間に合うか）"
 -->
   <div class="card" id="sun">
-    <div class="row" style="margin-top:0"><b>☀️ 日の出に合わせて寝る</b><span class="muted">ソウル</span></div>
+    <div class="row" style="margin-top:0"><b>☀️ 日の出に合わせて寝る</b><select id="sunCity" aria-label="都市をえらぶ"></select></div>
     <p class="muted" style="margin:6px 0 0">暗いうちに起きるより、外が明るくなってから起きるほうが楽。日の出から逆算して、8時間眠れる時刻に寝る。</p>
     <div class="sun-now">
       <div><small>今日の日の出</small><b id="sunRise">−</b></div>
       <div><small>起きる</small><b id="sunWake">−</b></div>
       <div><small>寝る</small><b id="sunBed">−</b></div>
     </div>
-    <table class="sun-table" id="sunTable"><thead><tr><th>月</th><th>日の出</th><th>起きる</th><th>寝る</th></tr></thead><tbody></tbody></table>
-    <p class="muted" style="margin:6px 0 0">日の出は各月15日。起きる＝日の出の15分あと（6:30〜8:00の間）。</p>
+    <p class="muted" style="margin:8px 0 0;text-align:center">日の入り <b id="sunSet">−</b> ・ 昼の長さ <b id="sunDay">−</b></p>
+    <table class="sun-table small" id="sunTable"><thead><tr><th>月</th><th>日の出</th><th>日の入り</th><th>昼</th><th>起きる</th><th>寝る</th></tr></thead><tbody></tbody></table>
+    <p class="muted" style="margin:6px 0 0">各月15日。起きる＝日の出の15分あと（6:30〜8:00の間）。寝る＝その8時間前。</p>
+    <p style="margin:16px 0 0"><b>今日の都市くらべ</b> <span class="muted">（行を押すとその都市にする）</span></p>
+    <table class="sun-table small" id="sunCities"><thead><tr><th>都市</th><th>日の出</th><th>日の入り</th><th>昼</th></tr></thead><tbody></tbody></table>
+    <div class="sun-long" id="sunLong"></div>
     <ul class="sun-tips">
       <li>起きたらすぐカーテンを開けて光を浴びる。体内時計は朝の光で合う。</li>
       <li>寝る時刻より、起きる時刻をそろえるほうが大事。</li>
@@ -177,33 +200,74 @@ function hm(d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
 var today = ymd(new Date()), selectedDate = today, currentPage = 1, editingPostId = null;
 recordDate.value = today;
 
-// 日の出から寝る時刻を逆算する（ソウル。NOAA の式。決まりは上の AIL を参照）。
-function sunriseMin(y, mo, d) {
+// 日の出から寝る時刻を逆算する（NOAA の式。決まりは上の AIL を参照）。都市は S.sunCity に保存。
+var SUN_CITIES = [
+  ["ソウル",37.5665,126.978],["仁川",37.4563,126.7052],["大田",36.3504,127.3845],["大邱",35.8714,128.6014],
+  ["光州",35.1595,126.8526],["釜山",35.1796,129.0756],["蔚山",35.5384,129.3114],["江陵",37.7519,128.8761],
+  ["済州",33.4996,126.5312],["高城（いちばん北）",38.38,128.468],["馬羅島（いちばん南）",33.1175,126.2672],["独島（いちばん東）",37.2417,131.8644]
+];
+function sunMin(c, y, mo, d) {
   var doy = Math.round((Date.UTC(y, mo - 1, d) - Date.UTC(y, 0, 1)) / 864e5) + 1;
-  var g = 2 * Math.PI / 365 * (doy - 1), rad = Math.PI / 180, lat = 37.5665 * rad, lon = 126.978;
+  var g = 2 * Math.PI / 365 * (doy - 1), rad = Math.PI / 180, lat = c[1] * rad, lon = c[2];
   var eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
   var dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
   var ha = Math.acos(Math.cos(90.833 * rad) / (Math.cos(lat) * Math.cos(dec)) - Math.tan(lat) * Math.tan(dec)) / rad;
-  return 720 - 4 * (lon + ha) - eq + 540;
+  return { rise: 720 - 4 * (lon + ha) - eq + 540, set: 720 - 4 * (lon - ha) - eq + 540 };
 }
-function sunTimes(y, mo, d) {
-  var rise = sunriseMin(y, mo, d);
-  var wake = Math.min(480, Math.max(390, Math.ceil((rise + 15) / 15) * 15));
-  return { rise: rise, wake: wake, bed: (wake - 480 + 1440) % 1440 };
+function sunTimes(c, y, mo, d) {
+  var t = sunMin(c, y, mo, d);
+  t.day = t.set - t.rise;
+  t.wake = Math.min(480, Math.max(390, Math.ceil((t.rise + 15) / 15) * 15));
+  t.bed = (t.wake - 480 + 1440) % 1440;
+  return t;
 }
 function clock(m) { m = Math.round(m); return Math.floor(m / 60) % 24 + ":" + pad(m % 60); }
-(function drawSun() {
-  var n = new Date(Date.now() + 9 * 3600e3), y = n.getUTCFullYear(), mo = n.getUTCMonth() + 1;
-  var t = sunTimes(y, mo, n.getUTCDate());
+function dayLen(m) { m = Math.round(m); return Math.floor(m / 60) + "時間" + pad(m % 60) + "分"; }
+function sunRow(tb, cells, cls) {
+  var tr = document.createElement("tr"); if (cls) tr.className = cls;
+  cells.forEach(function(v) { var td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+  tb.appendChild(tr); return tr;
+}
+function cityName(c) { return c[0].replace(/（.*）/, ""); }
+SUN_CITIES.forEach(function(c, i) { var o = document.createElement("option"); o.value = i; o.textContent = cityName(c); sunCity.appendChild(o); });
+function drawSun() {
+  var ci = SUN_CITIES[S.sunCity] ? S.sunCity : 0, c = SUN_CITIES[ci];
+  sunCity.value = ci;
+  var n = new Date(Date.now() + 9 * 3600e3), y = n.getUTCFullYear(), mo = n.getUTCMonth() + 1, d = n.getUTCDate();
+  var t = sunTimes(c, y, mo, d);
   sunRise.textContent = clock(t.rise); sunWake.textContent = clock(t.wake); sunBed.textContent = clock(t.bed);
-  var tb = sunTable.querySelector("tbody");
+  sunSet.textContent = clock(t.set); sunDay.textContent = dayLen(t.day);
+  var tb = sunTable.querySelector("tbody"); tb.innerHTML = "";
   for (var i = 1; i <= 12; i++) {
-    var r = sunTimes(y, i, 15), tr = document.createElement("tr");
-    if (i === mo) tr.className = "now";
-    [i + "月", clock(r.rise), clock(r.wake), clock(r.bed)].forEach(function(v) { var td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
-    tb.appendChild(tr);
+    var r = sunTimes(c, y, i, 15);
+    sunRow(tb, [i + "月", clock(r.rise), clock(r.set), dayLen(r.day).replace("時間", ":").replace("分", ""), clock(r.wake), clock(r.bed)], i === mo ? "now" : "");
   }
-})();
+  var cb = sunCities.querySelector("tbody"); cb.innerHTML = "";
+  SUN_CITIES.forEach(function(x, j) {
+    var r = sunTimes(x, y, mo, d);
+    var tr = sunRow(cb, [x[0], clock(r.rise), clock(r.set), dayLen(r.day).replace("時間", ":").replace("分", "")], "pick" + (j === ci ? " now" : ""));
+    tr.onclick = function() { S.sunCity = j; save(); drawSun(); };
+  });
+  // 夏至・冬至で昼がいちばん長い場所を、都市の一覧から計算する。
+  function longest(mo2, d2) {
+    var best = null;
+    SUN_CITIES.forEach(function(x) { var r = sunTimes(x, y, mo2, d2); if (!best || r.day > best.day) best = { name: cityName(x), day: r.day }; });
+    return best;
+  }
+  var su = longest(6, 21), wi = longest(12, 22), me = sunTimes(c, y, 6, 21), mw = sunTimes(c, y, 12, 22);
+  sunLong.innerHTML = "";
+  [["🌞 夏（夏至）にいちばん昼が長い：", su.name + " " + dayLen(su.day), "（" + cityName(c) + " " + dayLen(me.day) + "）"],
+   ["⛄ 冬（冬至）にいちばん昼が長い：", wi.name + " " + dayLen(wi.day), "（" + cityName(c) + " " + dayLen(mw.day) + "）"]].forEach(function(a) {
+    var p = document.createElement("div"); p.textContent = a[0];
+    var b = document.createElement("b"); b.textContent = a[1]; p.appendChild(b);
+    var sm = document.createElement("span"); sm.className = "muted"; sm.textContent = " " + a[2]; p.appendChild(sm);
+    sunLong.appendChild(p);
+  });
+  var note = document.createElement("p"); note.className = "muted"; note.style.margin = "6px 0 0";
+  note.textContent = "夏は北ほど、冬は南ほど昼が長い。1年の合計はどこもほぼ同じ（約4,450時間）。同じ日付なら、日の出は毎年ほぼ同じ時刻（ずれは1分ほど）。";
+  sunLong.appendChild(note);
+}
+sunCity.onchange = function() { S.sunCity = Number(sunCity.value); save(); drawSun(); };
 // 旧形式の夢・気持ちが日付別に保存されている場合、投稿へ一度だけ引き継ぐ。
 // 既存の S.posts は消さず、同じ日付の移行済み投稿も重複させない。
 if (!S.legacyDreamsMigrated) {
@@ -385,8 +449,8 @@ wake.onchange = function() { cur().wake = wake.value; save(); drawSleep(); };
 p.onclick = function() { cur().up = (cur().up || 0) + 1; save(); drawSleep(); };
 m.onclick = function() { cur().up = Math.max(0,(cur().up || 0) - 1); save(); drawSleep(); };
 memo.onchange = function() { cur().memo = memo.value; save(); };
-window.addEventListener("storage",function() { S = load(); S.days = S.days || {}; S.posts = Array.isArray(S.posts) ? S.posts : []; drawSleep(); drawDreamHistory(); });
-drawSleep(); drawDreamHistory();
+window.addEventListener("storage",function() { S = load(); S.days = S.days || {}; S.posts = Array.isArray(S.posts) ? S.posts : []; drawSleep(); drawDreamHistory(); drawSun(); });
+drawSleep(); drawDreamHistory(); drawSun();
 
 // チャットで話してくれた夢（本人の言葉をもとに読みやすく整えたもの）。新しい夢は下に足す。
 var SEED_DREAMS = [
