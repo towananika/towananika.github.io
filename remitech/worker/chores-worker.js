@@ -51,7 +51,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
     const url = new URL(request.url);
     if (!["/chores", "/book", "/code", "/ws", "/editor", "/reel-img", "/board/me", "/board/roles", "/board/invites", "/board/join", "/board/org"].includes(url.pathname) &&
-        !/^\/(auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|google|googlelink|google-config)|internal\/[a-z0-9_-]{1,30}|nacha\/auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|dev|hits|devdocs|devput|devdel|google|googlelink|google-config)|nacha\/internal\/[a-z0-9_-]{1,30}|nacha\/hit\/[a-z0-9_-]{1,20}|fetchreq(\/state)?)$/.test(url.pathname)) {
+        !/^\/(auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|google|googlelink|google-config)|internal\/[a-z0-9_-]{1,30}|nacha\/auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|dev|hits|devdocs|devput|devdel|posts|postput|google|googlelink|google-config)|nacha\/internal\/[a-z0-9_-]{1,30}|nacha\/hit\/[a-z0-9_-]{1,20}|fetchreq(\/state)?)$/.test(url.pathname)) {
       return json({ ok: true, service: "remitech-chores" }, 200, origin);
     }
     const stub = env.HUB.get(env.HUB.idFromName("main"));
@@ -495,6 +495,7 @@ export class HubDO extends DurableObject {
     }
     if (op === "logoutall") { await this.endSessions(s.user.id, null); return json({ ok: true }, 200, origin); }
     if (this.P.site && ["devdocs", "devput", "devdel"].includes(op)) return this.devDocs(op, s, request, origin);
+    if (this.P.site && (op === "posts" || op === "postput")) return this.postsDocs(op, s, request, origin);
     if (op === "password") {
       // PW の変更は今の PW を入れ直してから（開きっぱなしの端末で勝手に変えられないように）。
       // 変えたらほかの端末はログアウト、この端末は新しい鍵に替える
@@ -801,6 +802,44 @@ export class HubDO extends DurableObject {
     const at = new Date().toISOString(), meta = { title, by: s.user.id, at };
     await kv.put(this.P.kv + name, JSON.stringify(Object.assign({ text }, meta)), { metadata: meta });
     return json({ ok: true, name }, 200, origin);
+  }
+
+  // ---- 投稿管理（NACHA の管理画面 /nacha/admin/posts/）----
+  // 月ごと・SNS ごとの投稿の企画（文・画像プロンプト）。中身は KV の nin:posts-<sns>-<YYYY-MM> だけに置く（公開リポジトリには置かない）
+  // posts: 関係者が読む（name なしなら一覧）。postput: 管理者が書く
+  async postsDocs(op, s, request, origin) {
+    const pu = this.publicUser(s.user);
+    if (!pu.member) return json({ error: "member" }, 403, origin);
+    if (op === "postput" && !pu.admin) return json({ error: "admin" }, 403, origin);
+    const kv = this.env.CHORES;
+    if (!kv) return json({ error: "none" }, 503, origin);
+    const b = await readJson(request, 2000000);
+    if (!b) return json({ error: "bad-json" }, 400, origin);
+    const name = typeof b.name === "string" ? b.name.trim().toLowerCase() : "";
+    const pre = this.P.kv + "posts-";
+    if (op === "posts" && !name) {
+      const list = [];
+      let cursor;
+      do {
+        const page = await kv.list({ prefix: pre, cursor });
+        for (const k of page.keys) list.push(Object.assign({ name: k.name.slice(pre.length) }, k.metadata || {}));
+        cursor = page.list_complete ? null : page.cursor;
+      } while (cursor);
+      return json({ list }, 200, origin, { "Cache-Control": "private, no-store" });
+    }
+    if (!/^[a-z]{1,8}-\d{4}-\d{2}$/.test(name)) return json({ error: "bad-name" }, 400, origin);
+    if (op === "posts") {
+      const doc = await kv.get(pre + name, "json");
+      if (!doc) return json({ error: "none" }, 404, origin);
+      return json(doc, 200, origin, { "Cache-Control": "private, no-store" });
+    }
+    const doc = b.doc;
+    if (!doc || typeof doc !== "object" || !Array.isArray(doc.days)) return json({ error: "bad-doc" }, 400, origin);
+    const at = new Date().toISOString();
+    const meta = { title: String(doc.title || name).slice(0, 80), days: doc.days.length, by: s.user.id, at };
+    doc.savedBy = s.user.id; doc.savedAt = at;
+    await kv.put(pre + name, JSON.stringify(doc), { metadata: meta });
+    return json({ ok: true, name, at }, 200, origin);
   }
 
   // ---- パスワード ----
