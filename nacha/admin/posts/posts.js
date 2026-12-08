@@ -143,11 +143,12 @@
       b.appendChild(el('h3', null, (s.time ? s.time + ' ' : '') + (s.label || '投稿')));
       if (s.en) { b.appendChild(el('div', 'pm-txt', s.en)); var r = el('div', 'pm-row'); r.appendChild(cpBtn('投稿文をコピー', s.en)); b.appendChild(r); }
       else b.appendChild(el('p', 'pm-meta', '投稿文はまだありません'));
-      if (s.reply) { b.appendChild(el('h3', null, '返信')); b.appendChild(el('div', 'pm-txt', s.reply)); var rr = el('div', 'pm-row'); rr.appendChild(cpBtn('返信をコピー', s.reply)); b.appendChild(rr); }
       if (s.prompt) { var dp = el('details'); dp.appendChild(el('summary', null, '画像プロンプト：' + (s.promptLabel || 'A'))); dp.appendChild(cpBtn('プロンプトをコピー', s.prompt)); dp.appendChild(el('div', 'pm-pr', s.prompt)); b.appendChild(dp); }
       (s.extras || []).forEach(function (x) { var dx = el('details'); dx.appendChild(el('summary', null, x.label || 'そのほか')); dx.appendChild(cpBtn('コピー', x.text || '')); dx.appendChild(el('div', 'pm-pr', x.text || '')); b.appendChild(dx); });
       w.appendChild(b);
     });
+    // Reply（投稿の下に自分で返す文。日ごとに1つ。2026-12-08 remitech「リプライも足す」）
+    if (day.reply) { var rp = el('div', 'pm-slot'); rp.appendChild(el('h3', null, '💬 Reply（投稿の下に返す）')); rp.appendChild(el('div', 'pm-txt', day.reply)); var rr = el('div', 'pm-row'); rr.appendChild(cpBtn('Reply をコピー', day.reply)); rp.appendChild(rr); w.appendChild(rp); }
     if (write && !(pending && pending.view)) {
       if (editing === i) w.appendChild(editForm(day, i));
       else { var eb = el('button', 'pm-cp', '編集する'); eb.type = 'button'; eb.style.marginTop = '10px'; eb.addEventListener('click', function () { editing = i; draw(); var c = $('d' + C.iso(day, doc.month)); if (c) c.scrollIntoView(); }); w.appendChild(eb); }
@@ -163,8 +164,9 @@
     var tas = (day.slots || []).map(function (s) {
       var n = (s.time || '') + ' ' + (s.label || ''), t = { en: field(f, '投稿文・英語（' + n + '）', s.en, 6) };
       if (s.enOrig) { var dz = el('details'); dz.appendChild(el('summary', null, '直す前の英語')); dz.appendChild(el('div', 'pm-txt', s.enOrig)); f.appendChild(dz); }
-      t.reply = field(f, '返信・英語（' + n + '。なければ空のまま）', s.reply, 3); return t;
+      return t;
     });
+    var rta = field(f, 'Reply（英語。なければ空のまま）', day.reply, 4);
     var r = el('div', 'pm-row'); r.style.marginTop = '8px';
     var sv = el('button', 'btn sm', '保存する'); sv.type = 'button';
     var cn = el('button', 'btn alt sm', 'やめる'); cn.type = 'button';
@@ -172,7 +174,7 @@
     sv.addEventListener('click', function () {
       var nd = JSON.parse(JSON.stringify(doc)), x = nd.days[i];
       x.theme = th.value.trim(); x.image = { has: cb.checked, file: fn.value.trim() }; x.memo = mm.value.trim();
-      tas.forEach(function (t, k) { x.slots[k].en = t.en.value; var rp = t.reply.value.trim(); if (rp) x.slots[k].reply = rp; else delete x.slots[k].reply; });
+      tas.forEach(function (t, k) { x.slots[k].en = t.en.value; }); x.reply = rta.value.trim(); if (!x.reply) delete x.reply;
       sv.disabled = true;
       C.put(proj, nd).then(function (j) { sv.disabled = false; if (j.ok) { doc = nd; doc.savedAt = j.at; doc.savedBy = me.id; editing = null; draw(); toast('保存しました'); } else toast('保存できませんでした' + err(j)); }, function () { sv.disabled = false; toast('通信できませんでした'); });
     });
