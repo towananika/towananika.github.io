@@ -65,6 +65,8 @@ export function nameOf(ch, r) {
   let k = KIND_FIX[ch + '|' + r.label];
   if (k === undefined) { k = r.label || ''; for (const p of [pf, ...(r.platforms || []).map((x) => PF_NAME[x] || x)]) if (k.startsWith(p + ' ')) { k = k.slice(p.length + 1); break; } }
   if (!k && (r.platforms || [])[0] === 'IGS') k = 'ストーリー';
+  // HIYOKO の X は「投稿」でなく「フィード」（2026-12-08 remitech「HIYOKO Xの投稿の代わりにフィードに変える」。IG・FB とそろえる）
+  if (ch === 'hiyoko' && (r.platforms || ['X'])[0] === 'X' && k === '投稿') k = 'フィード';
   if (AMPM.includes(ch + '|' + (r.platforms || ['X'])[0]) && r.time) k = (r.time < '12:00' ? '午前' : '午後') + (k ? ' ' + k : '');
   return { pf, kind: k };
 }
