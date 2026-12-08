@@ -1,0 +1,71 @@
+// 予約管理の「行」と「その日の状態」の決まり（2026-12-08 に owner/board/index.html から分けた）。
+// 予約管理（owner/board/index.html）と REMITECH の入口（/remitech/ の「今日」）が同じものを使う。決まりを変えるときはここだけ直す。
+// 状態に要るもの：slots・memos（ハブの公開 /book）、local（この端末の REEL 投稿管理の記録 'reel-admin-plan'）、yuyu（yuyu-plan.js）
+// 予約の行（返信・投稿確認の行は予約ではないので出さない）。REEL の Telegram は出さない（2026-12-01 remitech指定）
+// 投稿予約ボードだけの決まり（2026-12-01 remitech指定）：NACHA の X 長文・X ことば・IG ストーリーは出さない。
+// HIYOKO の X は午前 09:30 と午後 17:00 の2行（2026-12-07 remitech指定。13:00 は出さない）。午前は 2026-12-12 から（12/11 までは予定なし）。
+// NACHA の動画は 12/1 から2日ごと（それ以外の日は予定なし）。NACHA の IG 動画はウニョンが担当。
+export const HIDE = { nacha: ['X 長文', 'X ことば（talk）', 'IG ストーリー'], hiyoko: ['投稿 13:00'] };
+// 行の始まる日（この日より前は予定なし）。キーは「チャンネル|SNS|時刻」（2026-12-07 remitech指定：HIYOKO X 午前は 12/12 から）
+export const START = { 'hiyoko|X|09:30': '2026-12-12', 'hiyoko|IG|17:01': '2026-12-08' };
+// HIYOKO IG：2026-12-07 に IG 動画の行を足した（remitech指定）。それまでの「フィード」の記録（鍵 17:00）は全部「動画」の行へ（行の名前を変えただけ）。
+// 新しいフィードの行は、同じ 17:00 投稿でも記録が重ならないよう鍵の時刻を 17:01 にし、画面には showTime（17:00）を出す。12/8 から
+// 午前・午後を名前に出す行（2026-12-07 remitech指定）。キーは「チャンネル|SNS」
+export const AMPM = ['hiyoko|X'];
+export const EVERY = { nacha: { labels: ['IG 動画', 'TikTok 動画', 'YouTube 動画'], from: '2026-12-01', days: 2 } };
+export const OWNER = { 'nacha|IG 動画': 'ウニョン' };
+// 枠の鍵「チャンネル|日付|SNS|時刻」
+export const slotKeyOf = (ch, r, date) => `${ch}|${date}|${(r.platforms || ['X'])[0]}|${timeOn(ch, r, date)}`;
+// 投稿時間を変えた行：変える前の日は、前の時刻の印を読む（過去の印が「まだ」に見えないように）（2026-12-01）
+// 古い順に並べる。NACHA の IG 動画（リール）は 12/6 から 21:00 → 12:00（2026-12-05 remitech指定）
+export const OLD_TIME = { 'nacha|IG 動画': [{ before: '2026-12-01', time: '20:10' }, { before: '2026-12-06', time: '21:00' }], 'reel|IG ストーリー': [{ before: '2026-12-01', time: '17:00' }] };
+export const timeOn = (ch, r, date) => { const o = (OLD_TIME[ch + '|' + r.label] || []).find((x) => date < x.before); return o ? o.time : r.time; };
+// 行は SNS の順（X→IG→FB…。2026-12-07 remitech指定。前は時刻の順）。丸の data-row はこの順の番号（記録は枠の鍵なので順を変えても影響なし）
+export const PF_ORDER = ['X', 'IG', 'IGS', 'FB', 'TT', 'YT', 'TG'];
+export const pfRank = (r) => { const pf = (r.platforms || ['X'])[0]; return PF_ORDER.indexOf(pf === 'IGS' ? 'IG' : pf) + 1 || 99; };  // IG ストーリーは IG の中に入れる
+export const kindRank = (r) => (/フィード/.test(r.label || '') ? 0 : (r.platforms || [])[0] === 'IGS' || /ストーリー/.test(r.label || '') ? 1 : 2);
+export function rowsIn(groups, ch) {
+  return (groups.find((g) => g.channel === ch)?.rows || []).filter((r) => !r.reply && !r.check && !(HIDE[ch] || []).some((h) => h === r.label || h === r.label + ' ' + r.time))
+    .slice().sort((a, b) => pfRank(a) - pfRank(b) || kindRank(a) - kindRank(b) || (a.time || '').localeCompare(b.time || ''));  // SNS順（X→IG→FB…）、IG はフィード→ストーリー→ほか、あとは時刻順（2026-12-07 remitech指定）
+}
+// 仮チェックの確定（memos「ok|枠の鍵」が owner:… か role:…）
+export const fixedIn = (memos, ch, r, date) => { const v = memos['ok|' + slotKeyOf(ch, r, date)]; return typeof v === 'string' && (v.startsWith('owner') || v.startsWith('role:')); };  // role: は green の役割が確定した印（2026-12-07）
+// その日の状態：ok 予約済み / todo まだ / skip 投稿しない / off 予定なし（投稿予約ボードは予約できたかだけを出す。ハブの予約タブと同じ）
+export function stateIn({ slots, memos, local, yuyu }, ch, r, date, opt) {
+  const fixed = (c, rr, d) => fixedIn(memos, c, rr, d);
+  const dt = new Date(date + 'T00:00:00');
+  // ハブと同じ：planDays は planFrom〜planTo の間だけ効く。その外は曜日の決まり
+  if (r.planDays && date >= (r.planFrom || '') && date <= (r.planTo || '9999')) { if (!r.planDays.includes(date)) return 'off'; }
+  else if (r.weekdays && !r.weekdays.includes(dt.getDay())) return 'off';
+  const st = START[`${ch}|${(r.platforms || ['X'])[0]}|${r.time}`];
+  if (st && date < st) return 'off';
+  // YUYU：投稿管理の md がある月は、md の投稿日だけが予定
+  const yd = ch === 'yuyu' && yuyu.months.has(date.slice(0, 7)) ? yuyu.days[date] : undefined;
+  if (ch === 'yuyu' && yuyu.months.has(date.slice(0, 7)) && !yd) return 'off';
+  const ev = EVERY[ch];
+  if (ev && ev.labels.includes(r.label) && date >= ev.from && Math.round((dt - new Date(ev.from + 'T00:00:00')) / 864e5) % ev.days) return 'off';
+  const pfs = r.platforms || ['X'];
+  const sl = pfs.map((pf) => slots[`${ch}|${date}|${pf}|${timeOn(ch, r, date)}`]).filter(Boolean);
+  if (sl.length && sl.some((x) => x.skip)) return 'skip';  // ハブの予約タブで「投稿しない」にした日
+  if (sl.length === pfs.length && sl.every((x) => x.scheduled || x.posted)) return sl.every((x) => x.posted) || fixed(ch, r, date) ? 'ok' : 'tmp';
+  if (opt && opt.hubOnly) return 'todo';
+  if (yd && ((r.platforms || ['X']).includes('X') ? yd.x : yd.meta)) return 'ok';  // YUYU 投稿管理の予約完了（このブラウザ）
+  if (ch === 'reel') {  // この端末の投稿管理の記録で補う（IG ストーリー・Telegram）
+    const pf = pfs[0], p = pf === 'IGS' ? local['IG|' + date] : null;
+    if (p && (p.st === 'booked' || p.st === 'done' || (pf === 'IGS' && p.story))) return 'ok';
+  }
+  return 'todo';
+}
+// 行の名前をそろえる（2026-12-05 remitech指定）：SNS名（太字）＋種類（細字）。種類は 投稿・スレッド・フィード・ストーリー・動画 など。ハブのデータ（label）は変えず、表示だけ
+export const PF_NAME = { X: 'X', IG: 'IG', IGS: 'IG', FB: 'FB', TT: 'TikTok', YT: 'YouTube', TG: 'Telegram' };
+export const KIND_FIX = { 'ret|X 投稿予約': '投稿', 'ret|IG 投稿予約': 'フィード' };
+export function nameOf(ch, r) {
+  const pf = (r.platforms || ['X']).map((x) => PF_NAME[x] || x).join('・');
+  let k = KIND_FIX[ch + '|' + r.label];
+  if (k === undefined) { k = r.label || ''; for (const p of [pf, ...(r.platforms || []).map((x) => PF_NAME[x] || x)]) if (k.startsWith(p + ' ')) { k = k.slice(p.length + 1); break; } }
+  if (!k && (r.platforms || [])[0] === 'IGS') k = 'ストーリー';
+  if (AMPM.includes(ch + '|' + (r.platforms || ['X'])[0]) && r.time) k = (r.time < '12:00' ? '午前' : '午後') + (k ? ' ' + k : '');
+  return { pf, kind: k };
+}
+// 行の名前の言葉の韓国語（表示だけ。前から順に置きかえる）
+export const KO_WORDS = [['IG ストーリー', 'IG 스토리'], ['ストーリー', '스토리'], ['フィード', '피드'], ['動画', '동영상'], ['スレッド', '스레드'], ['投稿予約', '게시 예약'], ['投稿', '게시'], ['午前', '오전'], ['午後', '오후'], ['長文', '장문'], ['ことば', '한마디'], ['返信', '답글']];
