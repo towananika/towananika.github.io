@@ -34,7 +34,7 @@ import { DurableObject } from "cloudflare:workers";
 import { editor } from "./reel-editor.js";
 import { reelImages } from "./reel-images.js";
 import { provisionAccount } from "./provision-account.mjs";
-import { tokenClaims, cleanConfig, whoIs, allowWrite, meOf } from "./board-roles.mjs";
+import { tokenClaims, cleanConfig, whoIs, allowWrite, meOf, cleanInvites, makeInvite, inviteView, joinInvite } from "./board-roles.mjs";
 
 const DAYS_KEPT = 60;
 const MAX_BODY = 1024;
@@ -49,7 +49,7 @@ export default {
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
     const url = new URL(request.url);
-    if (!["/chores", "/book", "/code", "/ws", "/editor", "/reel-img", "/board/me", "/board/roles"].includes(url.pathname) &&
+    if (!["/chores", "/book", "/code", "/ws", "/editor", "/reel-img", "/board/me", "/board/roles", "/board/invites", "/board/join"].includes(url.pathname) &&
         !/^\/(auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|google|googlelink|google-config)|internal\/[a-z0-9_-]{1,30}|nacha\/auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|dev|hits|devdocs|devput|devdel|google|googlelink|google-config)|nacha\/internal\/[a-z0-9_-]{1,30}|nacha\/hit\/[a-z0-9_-]{1,20}|fetchreq(\/state)?)$/.test(url.pathname)) {
       return json({ ok: true, service: "remitech-chores" }, 200, origin);
     }
@@ -89,7 +89,7 @@ export class HubDO extends DurableObject {
     if (url.pathname.startsWith("/nacha/hit/")) return this.hit("nacha", url.pathname.slice(11), request, origin);
     if (url.pathname.startsWith("/auth/")) return this.auth(url.pathname.slice(6), request, origin);
     if (url.pathname.startsWith("/internal/")) return this.internal(url.pathname.slice(10), request, origin);
-    if (url.pathname === "/board/me" || url.pathname === "/board/roles") return this.board(url.pathname.slice(7), request, origin);
+    if (/^\/board\/(me|roles|invites|join)$/.test(url.pathname)) return this.board(url.pathname.slice(7), request, origin);
     if (url.pathname === "/book") {
       if (request.method === "GET") return this.bookList(origin);
       if (request.method === "POST") return this.bookSave(request, origin);
@@ -812,7 +812,9 @@ export class HubDO extends DurableObject {
     if (!claims) return json({ error: "login" }, 401, origin, { "Cache-Control": "no-store" });
     const cfg = await this.boardConfig(), who = whoIs(claims, cfg);
     if (op === "me") return json(meOf(who), 200, origin, { "Cache-Control": "no-store" });
+    if (op === "join") return this.boardJoin(request, origin, claims);
     if (!who || !who.owner) return json({ error: "owner" }, 403, origin);
+    if (op === "invites") return this.boardInvites(request, origin);
     if (request.method === "GET") return json(cfg, 200, origin, { "Cache-Control": "no-store" });
     if (request.method !== "POST") return json({ error: "method" }, 405, origin);
     const text = await request.text();
@@ -821,6 +823,46 @@ export class HubDO extends DurableObject {
     const next = cleanConfig(b);
     await this.ctx.storage.put("board:roles", next);
     return json(next, 200, origin);
+  }
+  // 共有リンク（オーナーだけ）：GET＝一覧、POST { op:"make", role, days, uses } → { url用の合言葉 token }、{ op:"revoke", id }
+  async boardInvites(request, origin) {
+    const now = Date.now(), nc = { "Cache-Control": "no-store" };
+    let list = cleanInvites(await this.ctx.storage.get("board:invites"), now);
+    if (request.method === "GET") return json({ invites: list.map((v) => inviteView(v, now)).reverse() }, 200, origin, nc);
+    if (request.method !== "POST") return json({ error: "method" }, 405, origin);
+    const text = await request.text();
+    if (text.length > 2048) return json({ error: "too-large" }, 413, origin);
+    let b; try { b = JSON.parse(text); } catch (e) { return json({ error: "bad-json" }, 400, origin); }
+    if (b.op === "revoke") {
+      const v = list.find((x) => x.id === b.id); if (!v) return json({ error: "not-found" }, 404, origin);
+      list = list.map((x) => (x === v ? { ...x, revokedAt: x.revokedAt || now } : x));
+      await this.ctx.storage.put("board:invites", list);
+      return json({ invites: list.map((x) => inviteView(x, now)).reverse() }, 200, origin, nc);
+    }
+    if (b.op !== "make") return json({ error: "op" }, 400, origin);
+    const bytes = crypto.getRandomValues(new Uint8Array(24));
+    const token = [...bytes].map((x) => x.toString(16).padStart(2, "0")).join("");
+    const made = makeInvite(b, await this.boardConfig(), await sha256Hex("invite:" + token), now);
+    if (made.error) return json({ error: made.error }, 400, origin);
+    list = cleanInvites([...list, made.invite], now);
+    await this.ctx.storage.put("board:invites", list);
+    return json({ token, invite: inviteView(made.invite, now), invites: list.map((x) => inviteView(x, now)).reverse() }, 200, origin, nc);
+  }
+  // 共有リンクで入る（ログインした人なら誰でも）：POST { token }
+  async boardJoin(request, origin, claims) {
+    if (request.method !== "POST") return json({ error: "method" }, 405, origin);
+    const text = await request.text();
+    if (text.length > 512) return json({ error: "too-large" }, 413, origin);
+    let b; try { b = JSON.parse(text); } catch (e) { return json({ error: "bad-json" }, 400, origin); }
+    if (typeof b.token !== "string" || !/^[0-9a-f]{48}$/.test(b.token)) return json({ error: "invalid" }, 400, origin);
+    const hash = await sha256Hex("invite:" + b.token), now = Date.now();
+    const out = await this.ctx.storage.transaction(async (tx) => {
+      const r = joinInvite(cleanConfig(await tx.get("board:roles")), cleanInvites(await tx.get("board:invites"), now), hash, claims, now);
+      if (!r.error && !r.already) { await tx.put("board:roles", r.cfg); await tx.put("board:invites", r.invites); }
+      return r;
+    });
+    if (out.error) return json({ error: out.error }, out.error === "invalid" ? 404 : 403, origin, { "Cache-Control": "no-store" });
+    return json({ role: out.role, already: !!out.already }, 200, origin, { "Cache-Control": "no-store" });
   }
   async checkCode(request, origin, b) {
     const stored = await this.ctx.storage.get("cfg:codehash");

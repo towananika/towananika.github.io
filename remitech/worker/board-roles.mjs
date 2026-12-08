@@ -13,7 +13,7 @@
 export const OWNER_UID = "3wzoIaBNjLf9x0BW3HRUcqOHCAG2";
 export const FIREBASE_PROJECT = "triathlon-dcb18";
 const JWKS_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
-const MAX_ROLES = 20, MAX_EMAILS = 5, MAX_ACCOUNTS = 60;
+const MAX_ROLES = 20, MAX_EMAILS = 50, MAX_ACCOUNTS = 60;  // メールは共有リンクで人が増えるので 50 まで（2026-12-08）
 
 function b64url(s) {
   s = s.replace(/-/g, "+").replace(/_/g, "/");
@@ -106,4 +106,52 @@ export function meOf(who) {
   if (!who) return { owner: false, role: null };
   if (who.owner) return { owner: true, role: null };
   return { owner: false, role: { name: who.role.name, accounts: who.role.accounts, green: who.role.green } };
+}
+
+// ===== 共有リンク（2026-12-08 remitech「共有機能をいれよう。リンクでアクセスしたら、関係者権限で Remitech 内ウェブにアクセスをもらうように」）=====
+// オーナーが役割を選んでリンクを作る。リンクを開いた人が共通ログインすると、その人の確認ずみのメールがその役割に入る（＝関係者）。
+// リンクの合言葉そのものは保存しない（sha256 だけ）。期限（日）と使える人数を付け、一覧から1件ずつ取り消せる。
+// 入った人は「役割と権限」の役割のメールに出るので、外すときはそこから消す。
+export const INVITE_DAYS = [1, 7, 30];
+export const INVITE_USES = [1, 5, 20];
+const MAX_INVITES = 50, KEEP_AFTER = 30 * 864e5;
+const isHash = (h) => typeof h === "string" && /^[0-9a-f]{64}$/.test(h);
+
+// 保存されている一覧の形をそろえる。期限・取り消しから30日過ぎたものは消す
+export function cleanInvites(list, now = Date.now()) {
+  return (Array.isArray(list) ? list : []).filter((v) => v && isHash(v.hash) && typeof v.exp === "number" && v.exp + KEEP_AFTER > now && !(v.revokedAt && v.revokedAt + KEEP_AFTER < now)).slice(-MAX_INVITES);
+}
+// 新しいリンク。だめなら { error }
+export function makeInvite(input, cfg, hash, now = Date.now()) {
+  const role = String((input && input.role) || "");
+  const days = Number(input && input.days), uses = Number(input && input.uses);
+  if (!isHash(hash)) return { error: "bad" };
+  if (!(cfg.roles || []).some((r) => r.name === role)) return { error: "role" };
+  if (!INVITE_DAYS.includes(days) || !INVITE_USES.includes(uses)) return { error: "bad" };
+  return { invite: { id: hash.slice(0, 10), hash, role, created: now, exp: now + days * 864e5, max: uses, used: 0, joined: [], revokedAt: 0 } };
+}
+export function inviteState(v, now = Date.now()) {
+  return v.revokedAt ? "revoked" : v.exp <= now ? "expired" : v.used >= v.max ? "full" : "open";
+}
+// オーナーに見せる形（合言葉の sha256 は出さない）
+export const inviteView = (v, now = Date.now()) => ({ id: v.id, role: v.role, created: v.created, exp: v.exp, max: v.max, used: v.used, joined: v.joined || [], state: inviteState(v, now) });
+
+// リンクで入る。claims は Firebase の中身。返すのは { error } か { cfg, invites, role, already }
+export function joinInvite(cfg, invites, hash, claims, now = Date.now()) {
+  if (!claims) return { error: "login" };
+  if (claims.sub === OWNER_UID) return { error: "owner" };
+  const mail = normEmail(claims.email);
+  if (claims.email_verified !== true || !mail) return { error: "verify" };
+  const v = (invites || []).find((x) => x.hash === hash);
+  if (!v) return { error: "invalid" };
+  const st = inviteState(v, now);
+  if (st !== "open") return { error: st };
+  const had = (cfg.roles || []).find((r) => r.emails.includes(mail));
+  if (had) return { cfg, invites, role: had.name, already: true };
+  const idx = (cfg.roles || []).findIndex((r) => r.name === v.role);
+  if (idx < 0) return { error: "role" };
+  if (cfg.roles[idx].emails.length >= MAX_EMAILS) return { error: "full" };
+  const roles = cfg.roles.map((r, i) => (i === idx ? { ...r, emails: [...r.emails, mail] } : r));
+  const next = invites.map((x) => (x === v ? { ...x, used: x.used + 1, joined: [...(x.joined || []), { email: mail, at: now }] } : x));
+  return { cfg: { ...cfg, roles }, invites: next, role: v.role, already: false };
 }
