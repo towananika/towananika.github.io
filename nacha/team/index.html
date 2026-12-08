@@ -51,7 +51,7 @@
     <a href="#grpManage" id="jumpManage" hidden><span aria-hidden="true">🛠</span><span data-i="my_s_manage">管理する</span></a>
     <a href="#playH"><span aria-hidden="true">🪷</span><span data-i="my_s_play">ナチャと遊ぶ</span></a>
     <a href="#mySets" id="jumpSet"><span aria-hidden="true">⚙️</span><span data-i="my_s_set">設定</span></a>
-    <a href="../like/" id="jumpSns" hidden><span aria-hidden="true">❤️</span><span data-i="my_j_sns">いいね回り</span></a>
+    <a href="#likeHow" id="jumpSns" hidden><span aria-hidden="true">❤️</span><span data-i="my_j_sns">いいね回り</span></a>
     <a href="#docBox" id="jumpDocs" hidden><span aria-hidden="true">📚</span><span data-i="tm_docs">開発資料</span></a>
   </nav>
   <!-- 1. あなたのアカウント -->
@@ -90,10 +90,10 @@
         <span class="dash-text"><b data-i="ad_title">会員の管理</b><small data-i="my_t_admin_d">メンバー一覧と、区分（権限）の変更</small></span>
         <span class="dash-badge" data-i="my_b_admin">管理者</span>
       </a>
-      <a class="dash-tile" id="dashSns" href="../like/" hidden>
+      <a class="dash-tile" id="dashSns" href="#likeHow" hidden>
         <span class="dash-icon" aria-hidden="true">❤️</span>
         <span class="dash-text"><b data-i="my_t_sns">いいね回り用タグ（IG・X）</b><small data-i="my_t_sns_d">IG と X の nacha_project でいいねしに行くタグとコツ</small></span>
-        <span class="dash-arrow" aria-hidden="true">&rarr;</span>
+        <span class="dash-arrow" aria-hidden="true">&darr;</span>
       </a>
       <a class="dash-tile" id="dashKpi" href="../kpi/">
         <span class="dash-icon" aria-hidden="true">📊</span>
@@ -106,6 +106,46 @@
         <span class="dash-arrow" aria-hidden="true">&darr;</span>
       </a>
     </div>
+    <!-- いいね回りのしかた（関係者だけに出す。2026-12-08 remitech指定「ナチャ管理ページに良いねまわりの仕方を追加。検索するタグもいれて」）。
+         タグは /mnt/project-files/internal/sns-like.json と同じ。くわしい版は /nacha/like/ -->
+    <section class="card likehow" id="likeHow" hidden>
+      <h3>❤️ いいね回りのしかた</h3>
+      <p>nacha_project で、ナチャのファンになってくれそうな人の投稿にいいねしに行く手順です。</p>
+      <h4>手順</h4>
+      <ol>
+        <li>Instagram・X に nacha_project でログインする</li>
+        <li>下のタグを押して検索を開き、Instagram は「最近」、X は「最新」タブにする</li>
+        <li>個人の新しい投稿（いいねが少ないもの）を選ぶ。「フォロー中」が多い人はフォロバしやすい</li>
+        <li>1人につき最新の 2〜3 件にいいねし、できれば短いコメントを残す</li>
+        <li>1日の量はほどほどにする（多すぎると動作制限がかかる）</li>
+      </ol>
+      <h4>いいねしない投稿</h4>
+      <ul>
+        <li>暗号資産・NFT・トークンの投稿</li>
+        <li>他社の IP（キャラクター・作品）の投稿</li>
+        <li>フォロワーが数万人以上の大きなアカウント</li>
+      </ul>
+      <h4>検索するタグ：Instagram</h4>
+      <ul class="liketags">
+      <li><b>近いジャンル</b>：<a href="https://www.instagram.com/explore/tags/chibiart/" target="_blank" rel="noopener">#chibiart</a> <a href="https://www.instagram.com/explore/tags/4koma/" target="_blank" rel="noopener">#4koma</a> <a href="https://www.instagram.com/explore/tags/webcomic/" target="_blank" rel="noopener">#webcomic</a> <a href="https://www.instagram.com/explore/tags/webtoon/" target="_blank" rel="noopener">#webtoon</a> <a href="https://www.instagram.com/explore/tags/instacomic/" target="_blank" rel="noopener">#instacomic</a> <a href="https://www.instagram.com/explore/tags/cutecharacter/" target="_blank" rel="noopener">#cutecharacter</a> <a href="https://www.instagram.com/explore/tags/originalcharacter/" target="_blank" rel="noopener">#originalcharacter</a> <a href="https://www.instagram.com/explore/tags/oc/" target="_blank" rel="noopener">#oc</a></li>
+      <li><b>近い世界観</b>：<a href="https://www.instagram.com/explore/tags/chineseart/" target="_blank" rel="noopener">#chineseart</a> <a href="https://www.instagram.com/explore/tags/dragonart/" target="_blank" rel="noopener">#dragonart</a> <a href="https://www.instagram.com/explore/tags/mythology/" target="_blank" rel="noopener">#mythology</a> <a href="https://www.instagram.com/explore/tags/nezha/" target="_blank" rel="noopener">#nezha</a> <a href="https://www.instagram.com/explore/tags/hanfu/" target="_blank" rel="noopener">#hanfu</a></li>
+      <li><b>癒やし系</b>：<a href="https://www.instagram.com/explore/tags/kawaiiart/" target="_blank" rel="noopener">#kawaiiart</a> <a href="https://www.instagram.com/explore/tags/cuteillustration/" target="_blank" rel="noopener">#cuteillustration</a> <a href="https://www.instagram.com/explore/tags/cuteart/" target="_blank" rel="noopener">#cuteart</a> <a href="https://www.instagram.com/explore/tags/cuteartwork/" target="_blank" rel="noopener">#cuteartwork</a> <a href="https://www.instagram.com/explore/tags/cutearteveryday/" target="_blank" rel="noopener">#cutearteveryday</a> <a href="https://www.instagram.com/explore/tags/kawaiiartist/" target="_blank" rel="noopener">#kawaiiartist</a> <a href="https://www.instagram.com/explore/tags/cuteanimation/" target="_blank" rel="noopener">#cuteanimation</a></li>
+      <li><b>3D キャラクター</b>：<a href="https://www.instagram.com/explore/tags/blindbox/" target="_blank" rel="noopener">#blindbox</a> <a href="https://www.instagram.com/explore/tags/3dcharacter/" target="_blank" rel="noopener">#3dcharacter</a> <a href="https://www.instagram.com/explore/tags/chibi3d/" target="_blank" rel="noopener">#chibi3d</a> <a href="https://www.instagram.com/explore/tags/arttoy/" target="_blank" rel="noopener">#arttoy</a> <a href="https://www.instagram.com/explore/tags/designertoy/" target="_blank" rel="noopener">#designertoy</a> <a href="https://www.instagram.com/explore/tags/arttoycollector/" target="_blank" rel="noopener">#arttoycollector</a> <a href="https://www.instagram.com/explore/tags/toycollector/" target="_blank" rel="noopener">#toycollector</a> <a href="https://www.instagram.com/explore/tags/indietoy/" target="_blank" rel="noopener">#indietoy</a> <a href="https://www.instagram.com/explore/tags/toyphotography/" target="_blank" rel="noopener">#toyphotography</a></li>
+      <li><b>小さなクリエイター（フォロバされやすい）</b>：<a href="https://www.instagram.com/explore/tags/smallartist/" target="_blank" rel="noopener">#smallartist</a> <a href="https://www.instagram.com/explore/tags/smallartistsupport/" target="_blank" rel="noopener">#smallartistsupport</a> <a href="https://www.instagram.com/explore/tags/artistsupport/" target="_blank" rel="noopener">#artistsupport</a> <a href="https://www.instagram.com/explore/tags/artmoots/" target="_blank" rel="noopener">#artmoots</a> <a href="https://www.instagram.com/explore/tags/originalart/" target="_blank" rel="noopener">#originalart</a></li>
+      <li><b>神様・神話</b>：<a href="https://www.instagram.com/explore/tags/deity/" target="_blank" rel="noopener">#deity</a> <a href="https://www.instagram.com/explore/tags/gods/" target="_blank" rel="noopener">#gods</a> <a href="https://www.instagram.com/explore/tags/goddess/" target="_blank" rel="noopener">#goddess</a> <a href="https://www.instagram.com/explore/tags/mythicalcreatures/" target="_blank" rel="noopener">#mythicalcreatures</a> <a href="https://www.instagram.com/explore/tags/asianmythology/" target="_blank" rel="noopener">#asianmythology</a> <a href="https://www.instagram.com/explore/tags/chinesemythology/" target="_blank" rel="noopener">#chinesemythology</a> <a href="https://www.instagram.com/explore/tags/buddhistart/" target="_blank" rel="noopener">#buddhistart</a> <a href="https://www.instagram.com/explore/tags/guanyin/" target="_blank" rel="noopener">#guanyin</a> <a href="https://www.instagram.com/explore/tags/kawaiigods/" target="_blank" rel="noopener">#kawaiigods</a></li>
+      <li><b>お守り・開運</b>：<a href="https://www.instagram.com/explore/tags/amulet/" target="_blank" rel="noopener">#amulet</a> <a href="https://www.instagram.com/explore/tags/luckycharm/" target="_blank" rel="noopener">#luckycharm</a> <a href="https://www.instagram.com/explore/tags/goodluck/" target="_blank" rel="noopener">#goodluck</a> <a href="https://www.instagram.com/explore/tags/goodvibes/" target="_blank" rel="noopener">#goodvibes</a> <a href="https://www.instagram.com/explore/tags/blessings/" target="_blank" rel="noopener">#blessings</a> <a href="https://www.instagram.com/explore/tags/manifestation/" target="_blank" rel="noopener">#manifestation</a> <a href="https://www.instagram.com/explore/tags/luckyday/" target="_blank" rel="noopener">#luckyday</a></li>
+      <li><b>お寺・参拝</b>：<a href="https://www.instagram.com/explore/tags/temple/" target="_blank" rel="noopener">#temple</a> <a href="https://www.instagram.com/explore/tags/templeart/" target="_blank" rel="noopener">#templeart</a> <a href="https://www.instagram.com/explore/tags/shrine/" target="_blank" rel="noopener">#shrine</a> <a href="https://www.instagram.com/explore/tags/prayer/" target="_blank" rel="noopener">#prayer</a> <a href="https://www.instagram.com/explore/tags/spiritualart/" target="_blank" rel="noopener">#spiritualart</a> <a href="https://www.instagram.com/explore/tags/zen/" target="_blank" rel="noopener">#zen</a></li>
+      <li><b>占い・診断</b>：<a href="https://www.instagram.com/explore/tags/dailyfortune/" target="_blank" rel="noopener">#dailyfortune</a> <a href="https://www.instagram.com/explore/tags/horoscope/" target="_blank" rel="noopener">#horoscope</a> <a href="https://www.instagram.com/explore/tags/tarotart/" target="_blank" rel="noopener">#tarotart</a> <a href="https://www.instagram.com/explore/tags/spiritanimal/" target="_blank" rel="noopener">#spiritanimal</a> <a href="https://www.instagram.com/explore/tags/zodiacart/" target="_blank" rel="noopener">#zodiacart</a></li>
+      </ul>
+      <h4>検索するタグ：X</h4>
+      <ul class="liketags">
+      <li><b>絵描きコミュニティ（相互が多い）</b>：<a href="https://x.com/search?q=%23ArtTwitter&src=typed_query&f=live" target="_blank" rel="noopener">#ArtTwitter</a> <a href="https://x.com/search?q=%23ArtShare&src=typed_query&f=live" target="_blank" rel="noopener">#ArtShare</a> <a href="https://x.com/search?q=%23artmoots&src=typed_query&f=live" target="_blank" rel="noopener">#artmoots</a> <a href="https://x.com/search?q=%23SmallArtist&src=typed_query&f=live" target="_blank" rel="noopener">#SmallArtist</a> <a href="https://x.com/search?q=%23ArtistSupport&src=typed_query&f=live" target="_blank" rel="noopener">#ArtistSupport</a> <a href="https://x.com/search?q=%23WIPWednesday&src=typed_query&f=live" target="_blank" rel="noopener">#WIPWednesday</a></li>
+      <li><b>近いジャンル</b>：<a href="https://x.com/search?q=%23chibi&src=typed_query&f=live" target="_blank" rel="noopener">#chibi</a> <a href="https://x.com/search?q=%23chibiart&src=typed_query&f=live" target="_blank" rel="noopener">#chibiart</a> <a href="https://x.com/search?q=%23OCart&src=typed_query&f=live" target="_blank" rel="noopener">#OCart</a> <a href="https://x.com/search?q=%23OriginalCharacter&src=typed_query&f=live" target="_blank" rel="noopener">#OriginalCharacter</a> <a href="https://x.com/search?q=%23CharacterDesign&src=typed_query&f=live" target="_blank" rel="noopener">#CharacterDesign</a> <a href="https://x.com/search?q=%23webcomic&src=typed_query&f=live" target="_blank" rel="noopener">#webcomic</a> <a href="https://x.com/search?q=%23comicstrip&src=typed_query&f=live" target="_blank" rel="noopener">#comicstrip</a> <a href="https://x.com/search?q=%234koma&src=typed_query&f=live" target="_blank" rel="noopener">#4koma</a> <a href="https://x.com/search?q=%23cuteart&src=typed_query&f=live" target="_blank" rel="noopener">#cuteart</a> <a href="https://x.com/search?q=%23kawaii&src=typed_query&f=live" target="_blank" rel="noopener">#kawaii</a></li>
+      <li><b>3D・トイ</b>：<a href="https://x.com/search?q=%233Dart&src=typed_query&f=live" target="_blank" rel="noopener">#3Dart</a> <a href="https://x.com/search?q=%23b3d&src=typed_query&f=live" target="_blank" rel="noopener">#b3d</a> <a href="https://x.com/search?q=%23blender3d&src=typed_query&f=live" target="_blank" rel="noopener">#blender3d</a> <a href="https://x.com/search?q=%23arttoy&src=typed_query&f=live" target="_blank" rel="noopener">#arttoy</a> <a href="https://x.com/search?q=%23designertoy&src=typed_query&f=live" target="_blank" rel="noopener">#designertoy</a> <a href="https://x.com/search?q=%23toyphotography&src=typed_query&f=live" target="_blank" rel="noopener">#toyphotography</a></li>
+      <li><b>近い世界観・事業</b>：<a href="https://x.com/search?q=%23mythology&src=typed_query&f=live" target="_blank" rel="noopener">#mythology</a> <a href="https://x.com/search?q=%23ChineseMythology&src=typed_query&f=live" target="_blank" rel="noopener">#ChineseMythology</a> <a href="https://x.com/search?q=%23Nezha&src=typed_query&f=live" target="_blank" rel="noopener">#Nezha</a> <a href="https://x.com/search?q=%23dragonart&src=typed_query&f=live" target="_blank" rel="noopener">#dragonart</a> <a href="https://x.com/search?q=%23folklore&src=typed_query&f=live" target="_blank" rel="noopener">#folklore</a> <a href="https://x.com/search?q=%23luckycharm&src=typed_query&f=live" target="_blank" rel="noopener">#luckycharm</a> <a href="https://x.com/search?q=%23goodluck&src=typed_query&f=live" target="_blank" rel="noopener">#goodluck</a></li>
+      </ul>
+      <p><a href="../like/">くわしい版（いいね回りガイド）を開く →</a></p>
+    </section>
   </div>
 
   <!-- 3. ナチャと遊ぶ（だれでも） -->
