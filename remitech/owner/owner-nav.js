@@ -10,6 +10,24 @@ const L = {
   ko: { board: '예약 관리', posts: '게시물 작성', followers: '팔로워', tasks: '태스크', mypage: '마이페이지', settings: '설정', old: '이전 버전 (리미테크 허브)', logout: '로그아웃', login: '로그인', nav: '메뉴' },
 };
 const t = (k) => (L[document.documentElement.lang === 'ko' ? 'ko' : 'ja'])[k];
+// 言語（2026-12-08 remitech「わかりやすく」：全ページで同じ言語に）。設定で選ぶ 'board-lang'（ja／ko）。まだ選んでいなければ端末の言語。
+// 各ページは <head> で <html lang> をこれに合わせる（下の LANG_HEAD を写す）。訳は2通り：
+//  - 決まった文：要素に data-ko="한국어" を付ける（中身の HTML が日本語。lang が ko なら入れかえる）。aria-label は data-ko-label、title は data-ko-title
+//  - JS で作る文：tr('日本語', '한국어')
+export function getLang() { let v = ''; try { v = localStorage.getItem('board-lang') || ''; } catch {} return v === 'ja' || v === 'ko' ? v : (/^ko/i.test(navigator.language || '') ? 'ko' : 'ja'); }
+export function setLang(v) { try { localStorage.setItem('board-lang', v); } catch {} document.documentElement.lang = v; }
+export const tr = (ja, ko) => (document.documentElement.lang === 'ko' ? ko : ja);
+export function applyLang(root = document) {
+  const ko = document.documentElement.lang === 'ko';
+  for (const el of root.querySelectorAll('[data-ko]')) { if (!('ja' in el.dataset)) el.dataset.ja = el.innerHTML; el.innerHTML = ko ? el.dataset.ko : el.dataset.ja; }
+  for (const a of ['label', 'title']) {
+    const attr = a === 'label' ? 'aria-label' : 'title';
+    for (const el of root.querySelectorAll(`[data-ko-${a}]`)) {
+      if (!el.hasAttribute(`data-ja-${a}`)) el.setAttribute(`data-ja-${a}`, el.getAttribute(attr) || '');
+      el.setAttribute(attr, el.getAttribute(ko ? `data-ko-${a}` : `data-ja-${a}`));
+    }
+  }
+}
 // 上のメニュー（名前は 2026-12-04・12-07 remitech指定：予約管理・投稿づくり・フォロワー）
 const NAV = [
   ['/remitech/owner/board/', 'board'],
@@ -55,9 +73,9 @@ export function renderWho(u) {
     <div class="menu-list" id="menu-list" hidden>${u.email ? `<div class="mail">${esc(u.email)}</div>` : ''}${MENU.map(([h, k]) => `<a href="${h}"${here() === h ? ' aria-current="page"' : ''}>${t(k)}</a>`).join('')}<hr><button type="button" data-act="logout">${t('logout')}</button></div></div>`;
 }
 // import した時点でメニューを出す（ログインの確認を待たない）
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderNav); else renderNav();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { renderNav(); applyLang(); }); else { renderNav(); applyLang(); }
 // 言語が変わったら文字だけ出しなおす
-new MutationObserver(() => (known ? renderWho(last) : renderNav())).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+new MutationObserver(() => { applyLang(); known ? renderWho(last) : renderNav(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
 function close() { const l = document.getElementById('menu-list'), b = document.getElementById('menu-btn'); if (l && !l.hidden) { l.hidden = true; b?.setAttribute('aria-expanded', 'false'); } }
 document.addEventListener('click', (e) => {

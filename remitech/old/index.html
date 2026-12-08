@@ -1914,6 +1914,8 @@
 
   var lang = "en";
   try { var sv = localStorage.getItem("remitech-lang"); if (T[sv]) lang = sv; } catch (e) {}
+  // ?lang=ja|ko|en でその言語で開く（保存はしない）。REMITECH のタスク（/remitech/owner/tasks/）が枠の中をそのページの言語で出すのに使う（2026-12-08）
+  try { var qlang = new URLSearchParams(location.search).get("lang"); if (T[qlang]) lang = qlang; } catch (e) {}
 
   var view = document.getElementById("view");
   var navEl = document.getElementById("nav");

@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>投稿づくり · REMITECH</title>
+<title data-ko="게시물 작성 · REMITECH">投稿づくり · REMITECH</title>
 <meta name="keywords" content="投稿づくり,投稿管理（旧名）,プロジェクト別の投稿,文と予定">
 <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
 <link rel="stylesheet" href="/remitech/owner/owner.css?v=4">
-<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}
+// 言語は設定の board-lang（全ページ共通。owner-nav.js）
+try{const v=localStorage.getItem('board-lang');document.documentElement.lang=v==='ja'||v==='ko'?v:(/^ko/i.test(navigator.language||'')?'ko':'ja')}catch(e){}</script>
 <style>
 /* 投稿管理：プロジェクトごとの投稿管理の入口。予約管理（投稿予約ボード）とは別ページ（2026-12-04 remitech指定で分けた）。リミテクハブとも別。
    目の健康に優しく：真っ黒・真っ白を使わない、文字と地の差は読みやすい程度（約10:1）に抑える、彩度を下げる、
@@ -72,22 +74,22 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 </div></header>
 
 <main class="wrap">
-  <h1>投稿づくり</h1>
-  <p class="lead">プロジェクトを選んで、ここで投稿（文と予定）を管理します。予約の印は<a href="/remitech/owner/board/">予約管理</a>で。</p>
+  <h1 data-ko="게시물 작성">投稿づくり</h1>
+  <p class="lead" data-ko="프로젝트를 골라 게시물 문구와 일정을 만듭니다. 예약 표시는 &lt;a href=&quot;/remitech/owner/board/&quot;&gt;예약 관리&lt;/a&gt;에서 합니다.">プロジェクトを選んで、投稿の文と予定を作ります。予約の印は<a href="/remitech/owner/board/">予約管理</a>で付けます。</p>
 
-  <div id="gate" class="gate"><p>確認しています…</p></div>
+  <div id="gate" class="gate"><p data-ko="확인하고 있습니다…">確認しています…</p></div>
 
   <div id="body" hidden>
-    <nav class="pick" id="pick" role="tablist" aria-label="プロジェクト"></nav>
+    <nav class="pick" id="pick" role="tablist" aria-label="プロジェクト" data-ko-label="프로젝트"></nav>
     <section class="proj" id="cur"></section>
-    <iframe class="pane" id="pane" title="投稿管理" hidden></iframe>
+    <iframe class="pane" id="pane" title="投稿づくり" data-ko-title="게시물 작성" hidden></iframe>
   </div>
 </main>
 
-<footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/">旧バージョン（リミテクハブ）</a></div></footer>
+<footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/" data-ko="이전 버전 (리미테크 허브)">旧バージョン（リミテクハブ）</a></div></footer>
 
 <script type="module">
-import { renderWho, loginHref } from '/remitech/owner/owner-nav.js?v=7';
+import { renderWho, loginHref, tr } from '/remitech/owner/owner-nav.js?v=8';
 import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
 // プロジェクトとSNSは、リミテクハブの posts.json（公開）から読む。
 // 投稿管理ページがあるプロジェクトは POSTS に足していく（REEL・YUYU）。
@@ -104,8 +106,8 @@ async function load() {
   try { const r = await fetch('/remitech/posts.json', { cache: 'no-cache' }); chans = (await r.json()).channels || []; } catch {}
   chans.sort((a, b) => (ORDER.indexOf(a.id) + 1 || 99) - (ORDER.indexOf(b.id) + 1 || 99));
   CHANS = chans;
-  if (!chans.length) { $('cur').innerHTML = '<p>プロジェクトを読みこめませんでした。</p>'; return; }
-  $('pick').innerHTML = chans.map((c) => `<button type="button" role="tab" data-id="${esc(c.id)}" style="--c:${esc(c.color || '#5b7bb0')}">${esc(c.name)}${POSTS[c.id] ? '' : '<small>準備中</small>'}</button>`).join('');
+  if (!chans.length) { $('cur').innerHTML = '<p>' + tr('プロジェクトを読みこめませんでした。', '프로젝트를 불러오지 못했습니다.') + '</p>'; return; }
+  $('pick').innerHTML = chans.map((c) => `<button type="button" role="tab" data-id="${esc(c.id)}" style="--c:${esc(c.color || '#5b7bb0')}">${esc(c.name)}${POSTS[c.id] ? '' : '<small>' + tr('準備中', '준비 중') + '</small>'}</button>`).join('');
   let first = location.hash.slice(1);
   if (!chans.some((c) => c.id === first)) { try { first = localStorage.getItem('owner-posts-proj') || ''; } catch {} }
   if (!chans.some((c) => c.id === first)) first = (chans.find((c) => POSTS[c.id]) || chans[0]).id;
@@ -121,10 +123,10 @@ function choose(id) {
   const page = POSTS[id];
   const sns = (c.links || []).map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.kind)}</a></li>`).join('');
   $('cur').style.setProperty('--c', c.color || '#5b7bb0');
-  $('cur').innerHTML = `<h3>${esc(c.name)}<span class="badge${page ? ' on' : ''}">${page ? '投稿管理あり' : '準備中'}</span></h3>
+  $('cur').innerHTML = `<h3>${esc(c.name)}<span class="badge${page ? ' on' : ''}">${page ? tr('使える', '사용 가능') : tr('準備中', '준비 중')}</span></h3>
     <ul class="sns">${sns}</ul>
     <div class="stat" id="stat-${esc(id)}"></div>
-    <div class="acts">${page ? `<a class="btn" href="${page}" target="_blank" rel="noopener">別のタブで開く</a>` : '<span class="btn" aria-disabled="true">投稿管理はまだありません</span>'}<a class="btn" href="/remitech/old/#/prep/${esc(id)}">旧バージョンで見る</a></div>`;
+    <div class="acts">${page ? `<a class="btn" href="${page}" target="_blank" rel="noopener">${tr('別のタブで開く', '새 탭에서 열기')}</a>` : '<span class="btn" aria-disabled="true">' + tr('まだ作れません', '아직 준비 중입니다') + '</span>'}<a class="btn" href="/remitech/old/#/prep/${esc(id)}">${tr('旧バージョンで見る', '이전 버전으로 보기')}</a></div>`;
   const f = $('pane');
   if (page) { if (f.dataset.src !== page) { f.dataset.src = page; f.src = page; } f.hidden = false; } else { f.hidden = true; f.removeAttribute('src'); f.dataset.src = ''; }
   if (id === 'reel') reelStat(); if (id === 'yuyu') yuyuStat();
@@ -134,7 +136,7 @@ $('pane').addEventListener('load', () => {
   try {
     const d = $('pane').contentDocument; if (!d || !d.head) return;
     const st = d.createElement('style');
-    st.textContent = 'body>header,body>footer,header.top,footer.foot,.crumb,nav[aria-label="breadcrumb"]{display:none!important}main{padding-top:12px!important}';
+    st.textContent = 'body>header,body>footer,header.top,footer.foot,.crumb,nav[aria-label="breadcrumb"],main>h1,main>.label{display:none!important}main{padding-top:12px!important}';
     d.head.append(st);
     // 枠の中のリンクで別のページへ移るときは、枠ではなくタブ全体で開く
     d.addEventListener('click', (e) => { const a = e.target.closest('a[href]'); if (a && !a.target && !a.hasAttribute('download') && new URL(a.href, d.baseURI).pathname !== d.location.pathname) { e.preventDefault(); location.href = a.href; } });
@@ -155,8 +157,8 @@ async function reelStat() {
     const days = ((await r.json()).weeks || []).flatMap((w) => w.days || []).filter((d) => d.date.startsWith(month));
     const total = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
     const x = days.filter((d) => d.posts?.X?.en).length, ig = days.filter((d) => d.posts?.IG?.en).length;
-    el.innerHTML = `今月の文：X ${x}/${total}日 ・ IG ${ig}/${total}日<span class="bar"><i style="width:${Math.round(Math.min(x, ig) / total * 100)}%"></i></span>`;
-  } catch (e) { el.textContent = '今月の数を読みこめませんでした。'; }
+    el.innerHTML = `${tr(`今月の文：X ${x}/${total}日 ・ IG ${ig}/${total}日`, `이번 달 문구: X ${x}/${total}일 · IG ${ig}/${total}일`)}<span class="bar"><i style="width:${Math.round(Math.min(x, ig) / total * 100)}%"></i></span>`;
+  } catch (e) { el.textContent = tr('今月の数を読みこめませんでした。', '이번 달 수를 불러오지 못했습니다.'); }
 }
 
 // YUYU：今月の投稿の数と次の投稿（予約の印は予約管理のほうで見る）
@@ -166,17 +168,17 @@ async function yuyuStat() {
     const { days } = await yuyuPlan();
     const now = new Date(), month = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0'), today = month + '-' + String(now.getDate()).padStart(2, '0');
     const list = Object.entries(days).filter(([d]) => d.startsWith(month)).sort();
-    if (!list.length) { el.textContent = '今月の投稿はまだ入っていません。'; return; }
+    if (!list.length) { el.textContent = tr('今月の投稿はまだ入っていません。', '이번 달 게시물이 아직 없습니다.'); return; }
     const next = list.find(([d]) => d >= today);
-    el.textContent = `今月 ${list.length}本${next ? ` ・ 次は ${+next[0].slice(5, 7)}/${+next[0].slice(8)} ${next[1].time || ''}` : ''}`;
-  } catch { el.textContent = '今月の投稿を読みこめませんでした。'; }
+    el.textContent = tr(`今月 ${list.length}本`, `이번 달 ${list.length}개`) + (next ? tr(' ・ 次は ', ' · 다음 ') + `${+next[0].slice(5, 7)}/${+next[0].slice(8)} ${next[1].time || ''}` : '');
+  } catch { el.textContent = tr('今月の投稿を読みこめませんでした。', '이번 달 게시물을 불러오지 못했습니다.'); }
 }
 
 let started = false;
 function onUser(u) {
   if (!u) {
     started = false; renderWho(null);
-    gate('<p>このページはオーナー用です。ログインしてください。</p><a class="btn main" href="' + loginHref() + '">ログインする</a>');
+    gate('<p>' + tr('このページはオーナー用です。ログインしてください。', '이 페이지는 오너 전용입니다. 로그인해 주세요.') + '</p><a class="btn main" href="' + loginHref() + '">' + tr('ログインする', '로그인') + '</a>');
     return;
   }
   renderWho(u);
@@ -184,7 +186,7 @@ function onUser(u) {
   if (!started) { started = true; load(); }
 }
 document.addEventListener('tri-user', (e) => onUser(e.detail));
-import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) onUser(window.TRI_USER); }).catch(() => gate('<p>ログインの準備ができませんでした。少し待ってから開きなおしてください。</p>'));
+import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) onUser(window.TRI_USER); }).catch(() => gate('<p>' + tr('ログインの準備ができませんでした。少し待ってから開きなおしてください。', '로그인을 준비하지 못했습니다. 잠시 후 다시 열어 주세요.') + '</p>'));
 </script>
 </body>
 </html>
