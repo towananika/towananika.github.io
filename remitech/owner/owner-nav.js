@@ -1,13 +1,13 @@
 // REMITECH 共通の上の帯（2026-12-07 「ウェブ全体を普通のウェブに」）。
 // どのページも <header><div class="wrap"><a class="logo">…</a><div class="who" id="who"></div></div></header> を置いて、これを import するだけ。
-//  - ロゴの横に メニュー（予約管理・投稿づくり・フォロワー・タスク）を出す。いまのページは太字。スマホは文字を小さくして1行のまま
+//  - ロゴの横に メニュー（予約管理・投稿管理・フォロワー・タスク）を出す。いまのページは太字。スマホは文字を小さくして1行のまま
 //  - 右はアカウント（名前を押すと メール・マイページ・設定・旧バージョン・ログアウト）。ログインしていなければ「ログイン」（共通ログイン /login/?next=いまのページ）
 //  - 言語は <html lang>（予約管理の 日本語／한국어 切りかえに合わせて変わる）
 // 使い方：import { renderWho } from '/remitech/owner/owner-nav.js'; ログイン状態が変わるたびに renderWho(user)
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = {
-  ja: { board: '予約管理', posts: '投稿づくり', followers: 'フォロワー', tasks: 'タスク', org: '組織図', mypage: 'マイページ', settings: '設定', old: '旧バージョン（リミテクハブ）', logout: 'ログアウト', login: 'ログイン', nav: 'メニュー' },
-  ko: { board: '예약 관리', posts: '게시물 작성', followers: '팔로워', tasks: '태스크', org: '조직도', mypage: '마이페이지', settings: '설정', old: '이전 버전 (리미테크 허브)', logout: '로그아웃', login: '로그인', nav: '메뉴' },
+  ja: { board: '予約管理', posts: '投稿管理', followers: 'フォロワー', tasks: 'タスク', org: '組織図', mypage: 'マイページ', settings: '設定', old: '旧バージョン（リミテクハブ）', logout: 'ログアウト', login: 'ログイン', nav: 'メニュー' },
+  ko: { board: '예약 관리', posts: '게시물 관리', followers: '팔로워', tasks: '태스크', org: '조직도', mypage: '마이페이지', settings: '설정', old: '이전 버전 (리미테크 허브)', logout: '로그아웃', login: '로그인', nav: '메뉴' },
 };
 const t = (k) => (L[document.documentElement.lang === 'ko' ? 'ko' : 'ja'])[k];
 // 言語（2026-12-08 remitech「わかりやすく」：全ページで同じ言語に）。設定で選ぶ 'board-lang'（ja／ko）。まだ選んでいなければ端末の言語。
@@ -28,7 +28,7 @@ export function applyLang(root = document) {
     }
   }
 }
-// 上のメニュー（名前は 2026-12-04・12-07 remitech指定：予約管理・投稿づくり・フォロワー）
+// 上のメニュー（名前は 2026-12-04・12-07 remitech指定：予約管理・投稿づくり・フォロワー。2026-12-08 remitech「投稿づくりを投稿管理に変更」）
 const NAV = [
   ['/remitech/owner/board/', 'board'],
   ['/remitech/owner/posts/', 'posts', true],
