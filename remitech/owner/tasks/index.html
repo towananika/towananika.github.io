@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>タスク · REMITECH</title>
+<title data-ko="태스크 · REMITECH">タスク · REMITECH</title>
 <meta name="keywords" content="タスク,いいね回り,フォロー,リプライ,3M / CSV">
 <link rel="icon" href="/remitech/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/remitech/apple-touch-icon.png">
@@ -12,7 +12,9 @@
 <meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
 <link rel="stylesheet" href="/remitech/owner/owner.css?v=4">
-<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}
+// 言語は設定の board-lang（全ページ共通。owner-nav.js）
+try{const v=localStorage.getItem('board-lang');document.documentElement.lang=v==='ja'||v==='ko'?v:(/^ko/i.test(navigator.language||'')?'ko':'ja')}catch(e){}</script>
 <style>
 /* タスク（2026-12-08 remitech「レミテクのページにタスクメニューを追加。旧バージョンのタスク機能をそのまま持ってきて」）。
    旧バージョン（/remitech/old/）のタスクタブ（#tab=task、中身は renderLikes）を、そのまま枠の中に出す。
@@ -45,21 +47,25 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 
 <main class="wrap">
   <div class="head">
-    <div><h1>タスク</h1><p class="lead">いいね・フォロー・リプライの作業を、時間を押して済みにする</p></div>
-    <a href="/remitech/old/#tab=task" target="_blank" rel="noopener">別のタブで開く</a>
+    <div><h1 data-ko="태스크">タスク</h1><p class="lead" data-ko="좋아요·팔로우·답글 작업을 시간을 눌러 완료 처리합니다">いいね・フォロー・リプライの作業を、時間を押して済みにします</p></div>
+    <a id="newtab" href="/remitech/old/#tab=task" target="_blank" rel="noopener" data-ko="새 탭에서 열기">別のタブで開く</a>
   </div>
-  <iframe class="pane" id="pane" title="タスク" src="/remitech/old/#tab=task"></iframe>
+  <iframe class="pane" id="pane" title="タスク" data-ko-title="태스크"></iframe>
 </main>
 
-<footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/">旧バージョン（リミテクハブ）</a></div></footer>
+<footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/" data-ko="이전 버전 (리미테크 허브)">旧バージョン（リミテクハブ）</a></div></footer>
 
 <script type="module">
-import { renderWho } from '/remitech/owner/owner-nav.js?v=7';
+import { renderWho, getLang } from '/remitech/owner/owner-nav.js?v=8';
 document.addEventListener('tri-user', (e) => renderWho(e.detail));
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 
-// 枠の中の旧バージョン：タスクタブだけを見せる
+// 枠の中の旧バージョン：タスクタブだけを見せる。言葉と明るさはこのページと同じ（旧バージョンの ?lang= ?theme=、保存はしない）
 const f = document.getElementById('pane');
+let th = 'auto'; try { th = localStorage.getItem('owner-theme') || 'auto'; } catch {}
+const src = '/remitech/old/?lang=' + getLang() + '&theme=' + th + '#tab=task';
+document.getElementById('newtab').href = src;
+f.src = src;
 let ro = null;
 f.addEventListener('load', () => {
   try {
@@ -67,7 +73,9 @@ f.addEventListener('load', () => {
     const st = d.createElement('style');
     st.textContent = '.page{padding-top:16px!important;padding-bottom:24px!important}' +
       '.page>.top{border:0!important;padding:0!important;margin:0 0 8px!important;justify-content:flex-end!important}.page>.top>div:first-child{display:none!important}' +
-      '#nav,#subnav,.page>footer,#toTop{display:none!important}';
+      '#nav,#subnav,.page>footer,#toTop{display:none!important}' +
+      // 枠の上のボタン（ログイン・言語・明るさ）と英語の説明は隠す（2026-12-08）。済みにするのに要るのは編集用パスワードだけで、要るときは枠の中に入力欄が出る。言語と明るさは REMITECH の設定に合わせてある
+      '.page>.top,#navtip{display:none!important}';
     d.head.append(st);
     // 中身の高さに合わせて枠をのばす（ページ全体で1本のスクロールにする）
     const fit = () => { const h = d.documentElement.scrollHeight; if (h > 200) f.style.height = h + 'px'; };
