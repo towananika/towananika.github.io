@@ -108,20 +108,32 @@
     gSetup();
   }
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  // IG と X のタグ一覧。X は d.x（2026-12-08）。タグは各 SNS のタグ検索（X は「最新」）へのリンク
+  var SNS_LINK={ig:function(x){return 'https://www.instagram.com/explore/tags/'+encodeURIComponent(x)+'/'},
+    x:function(x){return 'https://x.com/search?q='+encodeURIComponent('#'+x)+'&src=typed_query&f=live'}};
+  function snsPart(d,kind){
+    var link=SNS_LINK[kind],h=d.lead?'<p class="sns-lead">'+esc(d.lead)+'</p>':'';
+    (d.groups||[]).forEach(function(g){
+      var tags=(g.tags||[]).map(function(x){return String(x).replace(/^#/,'')}).filter(function(x){return /^[\w\u00c0-\uffff]{1,60}$/.test(x)});
+      h+='<div class="sns-grp"><div class="sns-gh"><h3>'+esc(g.h)+'</h3><button class="sns-copy" type="button" data-tags="'+esc(tags.map(function(x){return '#'+x}).join(' '))+'">'+esc(t('my_sns_copy'))+'</button></div><p class="sns-tags">'
+        +tags.map(function(x){return '<a href="'+link(x)+'" target="_blank" rel="noopener">#'+esc(x)+'</a>'}).join('')+'</p></div>';
+    });
+    if(d.searches&&d.searches.length){
+      h+='<div class="sns-sec"><h3>'+esc(d.searchesH||'🔎')+'</h3><ul class="sns-q">'+d.searches.map(function(q){
+        return '<li><a href="https://x.com/search?q='+encodeURIComponent(q.q||'')+'&src=typed_query&f=live" target="_blank" rel="noopener">'+esc(q.label||q.q)+'</a>'+(q.note?'<small>'+esc(q.note)+'</small>':'')+'</li>'}).join('')+'</ul></div>';
+    }
+    (d.sections||[]).forEach(function(x){
+      h+='<div class="sns-sec"><h3>'+esc(x.h)+'</h3>'+(x.body?'<p>'+esc(x.body)+'</p>':'')+(x.items&&x.items.length?'<ul>'+x.items.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul>':'')+'</div>';
+    });
+    return h;
+  }
   function drawSns(){
     var b=$('snsBody');if(!b)return;
     var d=snsDoc;
     if(!d){b.innerHTML='<p class="sns-none">'+esc(err('none'))+'</p>';return}
     if(d.title&&$('snsT'))$('snsT').textContent=d.title;
-    var h=d.lead?'<p class="sns-lead">'+esc(d.lead)+'</p>':'';
-    (d.groups||[]).forEach(function(g){
-      var tags=(g.tags||[]).map(function(x){return String(x).replace(/^#/,'')}).filter(function(x){return /^[\w\u00c0-\uffff]{1,60}$/.test(x)});
-      h+='<div class="sns-grp"><div class="sns-gh"><h3>'+esc(g.h)+'</h3><button class="sns-copy" type="button" data-tags="'+esc(tags.map(function(x){return '#'+x}).join(' '))+'">'+esc(t('my_sns_copy'))+'</button></div><p class="sns-tags">'
-        +tags.map(function(x){return '<a href="https://www.instagram.com/explore/tags/'+encodeURIComponent(x)+'/" target="_blank" rel="noopener">#'+esc(x)+'</a>'}).join('')+'</p></div>';
-    });
-    (d.sections||[]).forEach(function(x){
-      h+='<div class="sns-sec"><h3>'+esc(x.h)+'</h3>'+(x.body?'<p>'+esc(x.body)+'</p>':'')+(x.items&&x.items.length?'<ul>'+x.items.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul>':'')+'</div>';
-    });
+    var h=(d.x?'<h3 class="sns-pf">'+esc(d.igH||'Instagram')+'</h3>':'')+snsPart(d,'ig');
+    if(d.x)h+='<h3 class="sns-pf" id="snsX">'+esc(d.x.h||'X')+'</h3>'+snsPart(d.x,'x');
     if(d.updated)h+='<p class="sns-upd">'+esc(t('my_sns_upd'))+' '+esc(d.updated)+'</p>';
     b.innerHTML=h;
   }
