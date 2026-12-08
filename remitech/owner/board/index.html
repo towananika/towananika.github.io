@@ -104,7 +104,7 @@ thead th.today small{color:var(--on)}
 thead th .tdy{display:block;font-size:10px;font-weight:700;letter-spacing:0}
 td.past .d,th.past{opacity:.45}
 td.past .d.late,td.past .d.tmp{opacity:1}
-/* 色の決まり（2026-12-08 remitech）：緑＝予約完了（点線は仮）、黄＝確認中、青＝投稿確認完了、赤＝投稿ミス・重大（過ぎたのに予約なしも赤）。灰の点線＝投稿しない */
+/* 色の決まり（2026-12-08 remitech）：緑＝予約完了、黄＝仮チェック（点線の ✓）と確認中（塗りつぶし＋字）、青＝投稿確認完了、赤＝投稿ミス・重大（過ぎたのに予約なしも赤）。灰の点線＝投稿しない */
 :root{--blue:#2F6FD0;--bad:#D03A3A;--wip:#B08A12}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--blue:#6FA3F0;--bad:#F07070;--wip:#E0BE4E}}
 :root[data-theme="dark"]{--blue:#6FA3F0;--bad:#F07070;--wip:#E0BE4E}
@@ -127,13 +127,13 @@ tbody tr:hover td,tbody tr:hover th.rowh{filter:brightness(.97)}
 button.d.skip:hover::after{content:none}
 #lgSkips{display:contents}
 /* 仮チェック（2026-12-04 remitech指定）：AI やほかの人が入れた予約の印は「仮」。確定はオーナーだけ。
-   2026-12-08 から黄色は「確認中」に使うので、仮チェックは緑の点線（予約はできている・確定待ち）。確定は緑の実線 */
-.d.tmp{background:color-mix(in srgb,var(--ok) 8%,transparent);border:1.5px dashed var(--ok);color:var(--ok)}
-.tools .fix-btn{font:700 14px var(--f);color:var(--on);background:var(--ok);border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
+   仮チェックは黄色の点線の ✓（2026-12-08 remitech「仮チェックは黄色」）。確認中は黄色の塗りつぶしの丸＋字で見分ける。確定は緑の実線 */
+.d.tmp{background:color-mix(in srgb,var(--wip) 14%,transparent);border:1.5px dashed var(--wip);color:var(--wip)}
+.tools .fix-btn{font:700 14px var(--f);color:var(--on);background:var(--wip);border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
 .tools .fix-btn[hidden]{display:none}
 i.d{font-style:normal}
-.d.wip{font-size:11px;font-weight:700;border:1.5px solid var(--wip);color:var(--wip);background:color-mix(in srgb,var(--wip) 16%,transparent)}
-.d.wip.w-img{border-style:dotted}
+.d.wip{font-size:11px;font-weight:700;border:1.5px solid var(--wip);color:var(--on);background:var(--wip)}
+.d.wip.w-img{background:color-mix(in srgb,var(--wip) 55%,transparent);color:var(--text)}
 td.past .d.wip{opacity:1}
 .skipmenu{position:fixed;z-index:30;min-width:15em;max-width:calc(100vw - 24px);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.22);padding:6px;font-size:14px}
 .skipmenu[hidden]{display:none}
@@ -299,7 +299,7 @@ const I18N = {
     hubFail: 'リミテクハブの予約の記録を読みこめませんでした。少し待ってから開きなおしてください。',
     many: '試行回数が多すぎます。1時間ほど待ってからもう一度。', net: 'サーバーにつながりませんでした。少し待ってからもう一度押してください。',
     doneMsg: (d, l, on) => `${d} ${l}：${on ? '予約完了 ✓' : 'まだに戻しました'}`,
-    g6: '緑の点線の <i class="d tmp">✓</i> は<b>仮チェック</b>（AI やほかの人が入れた印）です。<b>確定はオーナーだけ</b>：オーナーでログインして仮チェックを押すと緑の <i class="d ok">✓</i> になります。「仮チェックを確定」ボタンでその月の分をまとめて確定できます。',
+    g6: '黄色の点線の <i class="d tmp">✓</i> は<b>仮チェック</b>（AI やほかの人が入れた印）です。<b>確定はオーナーだけ</b>：オーナーでログインして仮チェックを押すと緑の <i class="d ok">✓</i> になります。「仮チェックを確定」ボタンでその月の分をまとめて確定できます。',
     lgTmp: '仮チェック（オーナーが確定する）', fixAll: (n) => `仮チェックを確定（${n}件）`, fixDone: (n) => `${n}件を確定しました ✓`, onlyOwner: '確定済みの印を戻せるのはオーナーだけです（オーナーでログインしてください）。', tmpMsg: (d, l) => `${d} ${l}：仮チェック（オーナーの確定待ち）`, fixMsg: (d, l) => `${d} ${l}：確定 ✓`,
     g5: '丸を<b>ダブルクリック</b>（スマホは<b>長押し</b>か2回タップ）すると、<b>仮チェック</b>か「投稿しない」（理由つき）を選べます。オーナーでログインしたまま AI が作業するときも、ここから仮チェックを入れます。理由は字と色で分かれ、丸にマウスを乗せると理由が出ます。',
     skipHead: (d, l) => `${d} ${l}`, skipSub: '投稿しない理由', tmpPick: '仮チェック', wips: { img: 'イメージ確認中', txt: 'テキスト確認中' }, posts: { done: '投稿確認完了', miss: '投稿ミス・重大' }, wmark: { img: 'イ', txt: 'テ' }, wipMsg: (d, l, w) => `${d} ${l}：${w}`, skipBack: 'まだに戻す（投稿する）', skipEtcAsk: '投稿しない理由を書いてください', skipMsg: (d, l, r) => `${d} ${l}：投稿しない（${r}）`,
@@ -321,7 +321,7 @@ const I18N = {
     hubFail: '리미테크 허브의 예약 기록을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.',
     many: '시도 횟수가 너무 많습니다. 1시간쯤 뒤에 다시 해 주세요.', net: '서버에 연결하지 못했습니다. 잠시 후 다시 눌러 주세요.',
     doneMsg: (d, l, on) => `${d} ${l}: ${on ? '예약 완료 ✓' : '아직으로 되돌림'}`,
-    g6: '초록 점선의 <i class="d tmp">✓</i> 는 <b>임시 체크</b>(AI나 다른 사람이 넣은 표시)입니다. <b>확정은 오너만</b>: 오너로 로그인해서 임시 체크를 누르면 초록 <i class="d ok">✓</i> 가 됩니다. 「임시 체크 확정」 버튼으로 그 달 분을 한꺼번에 확정할 수 있습니다.',
+    g6: '노란 점선의 <i class="d tmp">✓</i> 는 <b>임시 체크</b>(AI나 다른 사람이 넣은 표시)입니다. <b>확정은 오너만</b>: 오너로 로그인해서 임시 체크를 누르면 초록 <i class="d ok">✓</i> 가 됩니다. 「임시 체크 확정」 버튼으로 그 달 분을 한꺼번에 확정할 수 있습니다.',
     lgTmp: '임시 체크(오너가 확정)', fixAll: (n) => `임시 체크 확정(${n}건)`, fixDone: (n) => `${n}건을 확정했습니다 ✓`, onlyOwner: '확정된 표시를 되돌릴 수 있는 것은 오너뿐입니다(오너로 로그인해 주세요).', tmpMsg: (d, l) => `${d} ${l}: 임시 체크(오너 확정 대기)`, fixMsg: (d, l) => `${d} ${l}: 확정 ✓`,
     g5: '동그라미를 <b>더블클릭</b>(휴대폰은 <b>길게 누르기</b>나 두 번 탭)하면 <b>임시 체크</b>나 「게시 안 함」(이유 포함)을 고를 수 있습니다. 오너로 로그인한 채 AI가 작업할 때도 여기서 임시 체크를 넣습니다. 이유는 글자와 색으로 나뉘고, 동그라미에 마우스를 올리면 이유가 나옵니다.',
     skipHead: (d, l) => `${d} ${l}`, skipSub: '게시 안 하는 이유', tmpPick: '임시 체크', wips: { img: '이미지 확인 중', txt: '텍스트 확인 중' }, posts: { done: '게시 확인 완료', miss: '게시 실수・중대' }, wmark: { img: '그', txt: '글' }, wipMsg: (d, l, w) => `${d} ${l}: ${w}`, skipBack: '아직으로 되돌리기(게시함)', skipEtcAsk: '게시 안 하는 이유를 적어 주세요', skipMsg: (d, l, r) => `${d} ${l}: 게시 안 함(${r})`,
