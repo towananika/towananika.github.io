@@ -41,6 +41,24 @@ const MENU = [
   ['/remitech/owner/settings/', 'settings'],
   ['/remitech/old/', 'old'],
 ];
+// 関係者以上か（オーナー、または予約管理の「役割と権限」で役割のある人）。関係者以上には言語の切りかえを出さず、設定 → 言語で変える（2026-12-08 remitech指定）
+const OWNER_UID = '3wzoIaBNjLf9x0BW3HRUcqOHCAG2';
+const ME_API = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/board/me'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/board/me'; } })();
+let staffFor = null, staffP = null;
+export function isStaff() {
+  let uid = null; try { uid = window.triUid ? window.triUid() : null; } catch {}
+  if (!uid) return Promise.resolve(false);
+  if (uid === OWNER_UID) return Promise.resolve(true);
+  if (staffFor === uid && staffP) return staffP;
+  staffFor = uid;
+  staffP = (async () => {
+    try { const tk = window.triToken ? await window.triToken() : null; if (!tk) return false;
+      const r = await fetch(ME_API, { cache: 'no-store', headers: { Authorization: 'Bearer ' + tk } }); if (!r.ok) return false;
+      const me = await r.json(); return !!(me && (me.owner || me.role));
+    } catch { return false; }
+  })();
+  return staffP;
+}
 export const loginHref = () => '/login/?next=' + encodeURIComponent(location.pathname + location.search);
 const here = () => location.pathname;
 
