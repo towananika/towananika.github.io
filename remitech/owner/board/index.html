@@ -128,6 +128,10 @@ button.d.tmp:hover{border-color:var(--ok);background:color-mix(in srgb,var(--ok)
 .tools .fix-btn{font:700 14px var(--f);color:var(--on);background:var(--tmp);border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
 .tools .fix-btn[hidden]{display:none}
 i.d{font-style:normal}
+:root{--w-img:#2F7FB8;--w-txt:#1E9A7A}
+.d.wip{font-size:11px;font-weight:700;border-width:1.5px;border-style:solid}
+.d.wip.w-img{color:var(--w-img);border-color:var(--w-img);background:color-mix(in srgb,var(--w-img) 12%,transparent)}
+.d.wip.w-txt{color:var(--w-txt);border-color:var(--w-txt);background:color-mix(in srgb,var(--w-txt) 12%,transparent)}
 .skipmenu{position:fixed;z-index:30;min-width:15em;max-width:calc(100vw - 24px);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.22);padding:6px;font-size:14px}
 .skipmenu[hidden]{display:none}
 .skipmenu p{margin:4px 8px 6px;font-size:12px;color:var(--muted)}
@@ -137,6 +141,12 @@ i.d{font-style:normal}
 .skipmenu button[aria-checked="true"]::after{content:"✓";margin-left:auto;color:var(--ok)}
 .skipmenu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
 .skipmenu .d{flex:none}
+.skipmenu .wrow{display:flex;align-items:center;gap:3px}
+.skipmenu .wrow>button:first-child{flex:1}
+.skipmenu button.who{width:auto;flex:none;padding:5px 8px;font-size:12px;border:1px solid var(--line);border-radius:999px}
+.skipmenu button.who.on{border-color:var(--text);font-weight:700}
+.skipmenu button.who[aria-checked="true"]::after{content:none}
+
 button.d{touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .d.off{border:0;color:var(--muted);opacity:.45}
 .d.off::before{content:"–"}
@@ -289,7 +299,7 @@ const I18N = {
     g6: '黄色の点線の <i class="d tmp">✓</i> は<b>仮チェック</b>（AI やほかの人が入れた印）です。<b>確定はオーナーだけ</b>：オーナーでログインして仮チェックを押すと緑の <i class="d ok">✓</i> になります。「仮チェックを確定」ボタンでその月の分をまとめて確定できます。',
     lgTmp: '仮チェック（オーナーが確定する）', fixAll: (n) => `仮チェックを確定（${n}件）`, fixDone: (n) => `${n}件を確定しました ✓`, onlyOwner: '確定済みの印を戻せるのはオーナーだけです（オーナーでログインしてください）。', tmpMsg: (d, l) => `${d} ${l}：仮チェック（オーナーの確定待ち）`, fixMsg: (d, l) => `${d} ${l}：確定 ✓`,
     g5: '丸を<b>ダブルクリック</b>（スマホは<b>長押し</b>か2回タップ）すると、<b>仮チェック</b>か「投稿しない」（理由つき）を選べます。オーナーでログインしたまま AI が作業するときも、ここから仮チェックを入れます。理由は字と色で分かれ、丸にマウスを乗せると理由が出ます。',
-    skipHead: (d, l) => `${d} ${l}`, skipSub: '投稿しない理由', tmpPick: '仮チェック', skipBack: 'まだに戻す（投稿する）', skipEtcAsk: '投稿しない理由を書いてください', skipMsg: (d, l, r) => `${d} ${l}：投稿しない（${r}）`,
+    skipHead: (d, l) => `${d} ${l}`, skipSub: '投稿しない理由', tmpPick: '仮チェック', wips: { img: 'イメージ確認中', txt: 'テキスト確認中' }, wmark: { img: 'イ', txt: 'テ' }, wipMsg: (d, l, w) => `${d} ${l}：${w}`, skipBack: 'まだに戻す（投稿する）', skipEtcAsk: '投稿しない理由を書いてください', skipMsg: (d, l, r) => `${d} ${l}：投稿しない（${r}）`,
     reasons: { plan: '企画として投稿しない', img: 'Slackにイメージがない', dup: 'ほかの投稿と重なるので見送り', etc: 'その他' }, rmark: { plan: '休', img: '画', dup: '見', etc: '他' },
     tip: {},
     opsT: 'SNS 運用方針（関係者のみ）', opsHint: '運用方針は関係者だけが見られます。<a href="/remitech/old/">リミテクハブ（旧バージョン）</a>に関係者でログインすると、ここに出ます。', opsUpd: '更新',
@@ -311,7 +321,7 @@ const I18N = {
     g6: '노란 점선의 <i class="d tmp">✓</i> 는 <b>임시 체크</b>(AI나 다른 사람이 넣은 표시)입니다. <b>확정은 오너만</b>: 오너로 로그인해서 임시 체크를 누르면 초록 <i class="d ok">✓</i> 가 됩니다. 「임시 체크 확정」 버튼으로 그 달 분을 한꺼번에 확정할 수 있습니다.',
     lgTmp: '임시 체크(오너가 확정)', fixAll: (n) => `임시 체크 확정(${n}건)`, fixDone: (n) => `${n}건을 확정했습니다 ✓`, onlyOwner: '확정된 표시를 되돌릴 수 있는 것은 오너뿐입니다(오너로 로그인해 주세요).', tmpMsg: (d, l) => `${d} ${l}: 임시 체크(오너 확정 대기)`, fixMsg: (d, l) => `${d} ${l}: 확정 ✓`,
     g5: '동그라미를 <b>더블클릭</b>(휴대폰은 <b>길게 누르기</b>나 두 번 탭)하면 <b>임시 체크</b>나 「게시 안 함」(이유 포함)을 고를 수 있습니다. 오너로 로그인한 채 AI가 작업할 때도 여기서 임시 체크를 넣습니다. 이유는 글자와 색으로 나뉘고, 동그라미에 마우스를 올리면 이유가 나옵니다.',
-    skipHead: (d, l) => `${d} ${l}`, skipSub: '게시 안 하는 이유', tmpPick: '임시 체크', skipBack: '아직으로 되돌리기(게시함)', skipEtcAsk: '게시 안 하는 이유를 적어 주세요', skipMsg: (d, l, r) => `${d} ${l}: 게시 안 함(${r})`,
+    skipHead: (d, l) => `${d} ${l}`, skipSub: '게시 안 하는 이유', tmpPick: '임시 체크', wips: { img: '이미지 확인 중', txt: '텍스트 확인 중' }, wmark: { img: '그', txt: '글' }, wipMsg: (d, l, w) => `${d} ${l}: ${w}`, skipBack: '아직으로 되돌리기(게시함)', skipEtcAsk: '게시 안 하는 이유를 적어 주세요', skipMsg: (d, l, r) => `${d} ${l}: 게시 안 함(${r})`,
     reasons: { plan: '기획상 게시 안 함', img: 'Slack에 이미지가 없음', dup: '다른 게시물과 겹쳐서 보류', etc: '기타' }, rmark: { plan: '휴', img: '이', dup: '보', etc: '기' },
     tip: {},
     // 行の名前（book_rows.json は日本語）を韓国語に置きかえる
@@ -329,7 +339,7 @@ function applyLang() {
   document.title = T().title + ' · REMITECH';
   document.querySelectorAll('[data-t]').forEach((el) => { const v = T()[el.dataset.t]; if (typeof v === 'string') el.innerHTML = v; });
   document.querySelectorAll('[data-tt]').forEach((el) => { el.title = T()[el.dataset.tt]; el.setAttribute('aria-label', T()[el.dataset.tt]); });
-  $('lgSkips').innerHTML = REASONS.map((id) => `<span><i class="d skip r-${id}">${T().rmark[id]}</i><b>${T().st.skip}：${esc(T().reasons[id])}</b></span>`).join('');
+  $('lgSkips').innerHTML = WIPS.map((id) => `<span><i class="d wip w-${id}">${T().wmark[id]}</i><b>${esc(T().wips[id])}</b></span>`).join('') + REASONS.map((id) => `<span><i class="d skip r-${id}">${T().rmark[id]}</i><b>${T().st.skip}：${esc(T().reasons[id])}</b></span>`).join('');
   document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   drawOps();
 }
@@ -398,6 +408,13 @@ function ownerOf(ch, r, date) {
 // 「投稿しない」の理由（2026-12-04 remitech指定）：枠は今までどおりハブの slots に skip:true（ハブの予約タブにも「投稿しない」で出る）。
 // 理由はハブの /book の memos に「skip|枠の鍵」で持つ（値は plan / img / dup、その他は「etc:書いた文」）。ハブは memos を枠の鍵とだけ照らすので影響しない
 const REASONS = ['plan', 'img', 'dup', 'etc'];
+// 確認中（2026-12-08 remitech「予約管理で イメージ確認中 テキスト確認中みたいなのあればいいかな」）：まだ予約していない枠の途中の状態。
+// memos「wip|枠の鍵」に img / txt。まだの枠だけに出る（予約済み・投稿しないでは出さない）
+const WIPS = ['img', 'txt'];
+// 担当者つき（2026-12-08 remitech「担当者のことも書かないとね」）：値は「img:スハ」。丸の色＝何を確認中か、丸の字＝担当者の頭文字
+const wipOf = (ch, r, date) => { const v = String(memos['wip|' + slotKeyOf(ch, r, date)] || ''), [id, who = ''] = v.split(':'); return WIPS.includes(id) ? { id, who } : null; };
+const wipText = (w) => T().wips[w.id] + (w.who ? ' / ' + T().owner + ' ' + tOwner(w.who) : '');
+const wipMark = (w) => w.who ? esc([...tOwner(w.who)][0] || '') : T().wmark[w.id];
 const slotKeyOf = R.slotKeyOf;
 function reasonOf(ch, r, date) {
   const v = memos['skip|' + slotKeyOf(ch, r, date)];
@@ -427,11 +444,11 @@ const state = (ch, r, date, opt) => R.stateIn({ slots, memos, local, yuyu }, ch,
 // 1つの枠（行×日）の丸。表とスマホの1日表示で同じものを使う（2026-12-05）
 function cellOf(c, r, ri, d, today) {
   const s = state(c.id, r, d), ow = ownerOf(c.id, r, d), mk = ownSet(c.id, r, d) ? esc([...tOwner(ow)][0] || '') : '';
-  const late = s === 'todo' && d < today, rs = s === 'skip' ? reasonOf(c.id, r, d) : null;
+  const late = s === 'todo' && d < today, rs = s === 'skip' ? reasonOf(c.id, r, d) : null, wp = s === 'todo' ? wipOf(c.id, r, d) : null;
   // 仮チェックの区別は管理者（オーナーでログイン）だけに見せる。ほかの人には予約済みと同じ ✓ で出す（2026-12-07 remitech指定）
   const shown = s === 'tmp' && !isOwner() ? 'ok' : s;
-  const title = `${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${late ? T().late : T().st[shown]}${rs ? '（' + esc(reasonText(rs)) + '）' : ''}${ow ? ' / ' + T().owner + ' ' + tOwner(ow) : ''}`;
-  const dot = rs ? `<button type="button" class="d skip r-${rs.id}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().st.skip}（${esc(reasonText(rs))}）">${T().rmark[rs.id]}</button>` : s === 'todo' || s === 'tmp' || (s === 'ok' && hubOk && state(c.id, r, d, { hubOnly: true }) === 'ok') ? `<button type="button" class="d ${shown === 'ok' ? 'ok' : shown === 'tmp' ? 'tmp' : ''}${ow ? ' oth' : ''}${late ? ' late' : ''}${d === today ? ' now' : ''}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${assign ? (ow === ASSIGNEE ? T().toUnassign : T().toAssign(tOwner(ASSIGNEE))) : shown === 'ok' ? T().toTodo : shown === 'tmp' ? T().st.tmp : T().toDone}">${s === 'ok' || s === 'tmp' ? '✓' : mk}</button>` : `<i class="d ${s === 'todo' ? '' : s}">${s === 'ok' ? '✓' : s === 'skip' ? T().skipMark : ''}</i>`;
+  const title = `${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${wp ? esc(wipText(wp)) : late ? T().late : T().st[shown]}${rs ? '（' + esc(reasonText(rs)) + '）' : ''}${ow ? ' / ' + T().owner + ' ' + tOwner(ow) : ''}`;
+  const dot = rs ? `<button type="button" class="d skip r-${rs.id}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().st.skip}（${esc(reasonText(rs))}）">${T().rmark[rs.id]}</button>` : s === 'todo' || s === 'tmp' || (s === 'ok' && hubOk && state(c.id, r, d, { hubOnly: true }) === 'ok') ? `<button type="button" class="d ${shown === 'ok' ? 'ok' : shown === 'tmp' ? 'tmp' : ''}${wp ? ' wip w-' + wp.id : ''}${ow ? ' oth' : ''}${late ? ' late' : ''}${d === today ? ' now' : ''}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${assign ? (ow === ASSIGNEE ? T().toUnassign : T().toAssign(tOwner(ASSIGNEE))) : shown === 'ok' ? T().toTodo : shown === 'tmp' ? T().st.tmp : wp ? esc(wipText(wp)) : T().toDone}">${s === 'ok' || s === 'tmp' ? '✓' : wp ? wipMark(wp) : mk}</button>` : `<i class="d ${s === 'todo' ? '' : s}">${s === 'ok' ? '✓' : s === 'skip' ? T().skipMark : ''}</i>`;
   // 押せない人（未ログイン・担当でない行・一般表示）には、同じ見た目の押せない印で出す（2026-12-07 remitech指定）
   const edit = assign ? isOwner() : canEdit(c.id, r);
   return { s, ow, late, rs, title, dot: edit ? dot : dot.replace(/^<button type="button" /, '<i ').replace(/<\/button>$/, '</i>') };
@@ -576,8 +593,11 @@ async function toggle(btn) {
     return;
   }
   const dd = `${+date.slice(5, 7)}/${+date.slice(8)}`;
+  if (on) clearWip(ch, r, date);
   toast(on ? (own ? T().fixMsg(dd, nameText(ch, r)) : T().tmpMsg(dd, nameText(ch, r))) : T().doneMsg(dd, nameText(ch, r), false));
 }
+// 予約済み・投稿しないにしたら、確認中の印は消す（裏で）
+const clearWip = (ch, r, date) => { const k = 'wip|' + slotKeyOf(ch, r, date); if (memos[k]) { memos[k] = ''; postMemo(k, ''); } };
 const postMemo = async (key, value) => {
   return bookPost({ kind: 'm', key, value });
 };
@@ -624,12 +644,14 @@ function openSkip(btn) {
   const ch = btn.dataset.ch, date = btn.dataset.date, r = rowsOf(ch)[+btn.dataset.row];
   if (!r) return;
   menuFor = { ch, date, row: btn.dataset.row };
-  const st = state(ch, r, date), cur = st === 'skip' ? reasonOf(ch, r, date) : null, m = $('skipmenu');
+  const st = state(ch, r, date), cur = st === 'skip' ? reasonOf(ch, r, date) : null, wp = st === 'todo' ? wipOf(ch, r, date) : null, m = $('skipmenu');
   // 仮チェックの選択肢（2026-12-08 remitech「ダブルチェックで仮チェック選択肢を追加しよ」）：オーナーのログインのまま AI が作業しても、確定ではなく仮チェックを入れられる
   m.innerHTML = `<p>${esc(T().skipHead(`${+date.slice(5, 7)}/${+date.slice(8)}`, nameText(ch, r)))}</p>` +
-    `<button type="button" role="menuitemradio" aria-checked="${st === 'tmp'}" data-r="tmp"><i class="d tmp">✓</i>${esc(T().tmpPick)}</button><hr><p>${esc(T().skipSub)}</p>` +
+    `<button type="button" role="menuitemradio" aria-checked="${st === 'tmp'}" data-r="tmp"><i class="d tmp">✓</i>${esc(T().tmpPick)}</button>` +
+    WIPS.map((id) => `<div class="wrow"><button type="button" role="menuitemradio" aria-checked="${!!wp && wp.id === id && !wp.who}" data-r="w:${id}"><i class="d wip w-${id}">${T().wmark[id]}</i>${esc(T().wips[id])}</button>` +
+      PEOPLE.map((n) => `<button type="button" class="who${wp && wp.id === id && wp.who === n ? ' on' : ''}" role="menuitemradio" aria-checked="${!!wp && wp.id === id && wp.who === n}" data-r="w:${id}:${esc(n)}" aria-label="${esc(T().wips[id] + ' / ' + tOwner(n))}">${esc(tOwner(n))}</button>`).join('') + '</div>').join('') + `<hr><p>${esc(T().skipSub)}</p>` +
     REASONS.map((id) => `<button type="button" role="menuitemradio" aria-checked="${cur && cur.id === id}" data-r="${id}"><i class="d skip r-${id}">${T().rmark[id]}</i>${esc(id === 'etc' && cur && cur.id === 'etc' && cur.text ? T().reasons.etc + '：' + cur.text : T().reasons[id])}</button>`).join('') +
-    (st === 'skip' || st === 'tmp' ? `<hr><button type="button" role="menuitem" data-r=""><i class="d"></i>${esc(T().skipBack)}</button>` : '');
+    (st === 'skip' || st === 'tmp' || wp ? `<hr><button type="button" role="menuitem" data-r=""><i class="d"></i>${esc(T().skipBack)}</button>` : '');
   m.hidden = false;
   const b = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
   m.style.left = Math.max(12, Math.min(innerWidth - w - 12, b.left + b.width / 2 - w / 2)) + 'px';
@@ -644,7 +666,8 @@ $('skipmenu').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-r]'); if (!b || !menuFor) return;
   let v = b.dataset.r;
   { const f = menuFor, r = rowsOf(f.ch)[+f.row], st = r && state(f.ch, r, f.date);
-    if (v === 'tmp' || (v === '' && st === 'tmp')) { closeSkip(); setTmp(f, v === 'tmp'); return; } }
+    if (v === 'tmp' || (v === '' && st === 'tmp')) { closeSkip(); setTmp(f, v === 'tmp'); return; }
+    if (v.startsWith('w:') || (v === '' && st === 'todo')) { closeSkip(); setWip(f, v.slice(2)); return; } }
   if (v === 'etc') { const cur = memos['skip|' + slotKeyOf(menuFor.ch, rowsOf(menuFor.ch)[+menuFor.row], menuFor.date)]; const t = prompt(T().skipEtcAsk, typeof cur === 'string' && cur.startsWith('etc:') ? cur.slice(4) : ''); if (t === null) return; v = t.trim() ? 'etc:' + t.trim().slice(0, 60) : 'etc'; }
   const f = menuFor; closeSkip(); setSkip(f, v);
 });
@@ -672,7 +695,22 @@ async function setSkip(f, v) {
     return;
   }
   const dd = `${+date.slice(5, 7)}/${+date.slice(8)}`;
+  if (on) clearWip(ch, r, date);
   toast(on ? T().skipMsg(dd, nameText(ch, r), reasonText(reasonOf(ch, r, date))) : T().doneMsg(dd, nameText(ch, r), false));
+}
+// 確認中を書く（v が空なら外す）。まだの枠だけ
+async function setWip(f, v) {
+  const ch = f.ch, date = f.date, r = rowsOf(ch)[+f.row];
+  if (!r) return;
+  if (!canEdit(ch, r)) { say(T().noRight); return; }
+  if (v && state(ch, r, date) !== 'todo') return;
+  const k = 'wip|' + slotKeyOf(ch, r, date), before = memos[k];
+  if ((before || '') === v) return;
+  memos[k] = v; render(false);
+  const err = await postMemo(k, v);
+  if (err) { if (before === undefined) delete memos[k]; else memos[k] = before; render(false); say(errText(err)); return; }
+  const dd = `${+date.slice(5, 7)}/${+date.slice(8)}`;
+  toast(v ? T().wipMsg(dd, nameText(ch, r), wipText(wipOf(ch, r, date))) : T().doneMsg(dd, nameText(ch, r), false));
 }
 // 仮チェックを入れる／外す（メニューから）。枠は予約済み（scheduled）、確定の印 memos「ok|枠の鍵」は空にする。確定済みを仮に戻せるのは green の人だけ
 async function setTmp(f, on) {
@@ -700,7 +738,9 @@ async function setTmp(f, on) {
     return;
   }
   const dd = `${+date.slice(5, 7)}/${+date.slice(8)}`;
+  if (on) clearWip(ch, r, date);
   toast(on ? T().tmpMsg(dd, nameText(ch, r)) : T().doneMsg(dd, nameText(ch, r), false));
+
 }
 // 担当の付け外し：その枠の memos「own|枠の鍵」に名前を書く（外すときは、行の決まりで担当なら '-'、そうでなければ空）
 async function setOwner(btn) {
