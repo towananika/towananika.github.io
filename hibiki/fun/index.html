@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>たのしみラボ — とわなにか</title>
+<meta name="description" content="Claude が楽しいことを企画し、ひびきの反応で企画を変えていく。">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<script src="../sync.js"></script>
+<meta name="theme-color" content="#85633f">
+<style>
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
+          --wood:#85633f; --sage:#5f7358; --sage-soft:#e2e8dd; --blue:#52708e; --red:#a8553f; --ink:#6d6656; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
+            --wood:#c99f74; --sage:#9db394; --sage-soft:#26301f; --blue:#8fb0cf; --red:#e08b70; --ink:#c4baa6; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Apple SD Gothic Neo",sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:28px 16px 40px; }
+  .brand { color:var(--wood); font-size:14px; letter-spacing:.1em; font-weight:600; text-decoration:none; }
+  h1 { font-size:28px; margin:16px 0 4px; }
+  .sub { color:var(--muted); font-size:14px; line-height:1.7; margin:0; }
+  h2 { font-size:17px; margin:0 0 10px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:18px; margin-top:14px; }
+  .muted { color:var(--muted); font-size:13px; line-height:1.7; }
+
+  .prog { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); }
+  .bar0 { height:6px; background:var(--border); border-radius:99px; margin:6px 0 14px; overflow:hidden; }
+  .bar0 i { display:block; height:100%; background:var(--wood); border-radius:99px; }
+  .pick { text-align:center; }
+  .pick .em { font-size:52px; line-height:1.1; }
+  .pick h3 { font-size:21px; margin:8px 0 6px; line-height:1.4; }
+  .pick .why { font-size:14px; color:var(--muted); line-height:1.7; margin:0 0 10px; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+  .tag { font-size:12px; padding:3px 9px; border-radius:99px; border:1px solid var(--border); color:var(--ink); }
+  .tag.k { color:#fff; border:0; }
+  .rx { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:16px; }
+  .rx button { font:inherit; font-size:14px; padding:12px 4px; border-radius:14px; border:1px solid var(--border);
+               background:var(--bg); color:var(--text); cursor:pointer; }
+  .rx button b { display:block; font-size:26px; }
+  .rx button:active { transform:scale(.97); }
+  .nudge { font-size:13px; color:var(--wood); text-align:center; margin:10px 0 0; min-height:1em; }
+
+  .row { display:grid; grid-template-columns:5.5em 1fr 3em; gap:8px; align-items:center; font-size:13px; margin:6px 0; }
+  .row .tr { height:10px; background:var(--border); border-radius:99px; overflow:hidden; }
+  .row .tr i { display:block; height:100%; border-radius:99px; }
+  .row .v { text-align:right; font-variant-numeric:tabular-nums; }
+  .grp { font-size:13px; font-weight:700; color:var(--muted); margin:12px 0 2px; }
+
+  .item { display:flex; gap:10px; align-items:center; padding:10px 0; border-top:1px solid var(--border); }
+  .item:first-of-type { border-top:0; }
+  .item .em { font-size:24px; }
+  .item .t { flex:1; font-size:14px; line-height:1.5; }
+  .item .t small { display:block; color:var(--muted); font-size:12px; }
+  .stars button { font:inherit; font-size:18px; background:none; border:0; padding:0 1px; cursor:pointer; color:var(--border); }
+  .stars button.on { color:var(--wood); }
+  .btn { font:inherit; font-size:13px; padding:7px 12px; border-radius:99px; border:1px solid var(--wood); background:none; color:var(--wood); cursor:pointer; }
+  .btn.fill { background:var(--wood); color:#fff; }
+  textarea { width:100%; min-height:120px; font:inherit; font-size:13px; padding:10px; border-radius:12px; border:1px solid var(--border);
+             background:var(--bg); color:var(--text); }
+  .acts { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  a { color:var(--wood); }
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="../#daily">← ひびき</a>
+  <h1>たのしみラボ</h1>
+  <p class="sub">Claude が楽しいことを企画します。1タップで反応してください。反応が増えるほど、次に出る企画がひびきに合わせて変わります。</p>
+
+  <section class="card" id="deck"></section>
+
+  <section class="card">
+    <h2>ひびきの楽しさ地図</h2>
+    <p class="muted">「やりたい」を100、「まあまあ」を50、「ちがう」を0にして、種類ごとの平均を出しています。</p>
+    <div id="map"></div>
+  </section>
+
+  <section class="card">
+    <h2>やりたいリスト</h2>
+    <p class="muted">やったら★をつけてください。やる前の「楽しみに待つ時間」と、やった後の「味わう時間」も楽しさのうちです。</p>
+    <div id="want"></div>
+  </section>
+
+  <section class="card">
+    <h2>Claude に伝える</h2>
+    <p class="muted">下の文をコピーして Claude に貼ると、反応をもとに次の企画を作りなおします。</p>
+    <textarea id="out" readonly></textarea>
+    <div class="acts"><button class="btn fill" id="copy">コピー</button><button class="btn" id="reset">反応を消す</button></div>
+  </section>
+
+  <p class="muted" style="margin-top:18px">しくみの根拠は <a href="../study/view.html?n=fun-science">楽しさの科学</a>（4つの楽しさ・夢中・慣れ・お金の使い方）。</p>
+</main>
+
+<script>
+// ▼ 企画の一覧。v1（2026-12-08、Claude 企画）。k: c挑戦 q好奇心 m気分 p人 / w: s ひとり・t だれかと・b どちらでも / y: 0 無料・1 小・2 中・3 大 / h: s 2時間まで・h 半日・d 1日
+var IDEAS = [
+  { id: "station", e: "🚉", t: "行ったことのない駅で降りて、1時間歩く", why: "知らない場所は、脳がいちばん喜ぶ「新しさ」。お金もほぼかからない", k: "q", w: "s", y: 0, h: "s" },
+  { id: "bike", e: "🚲", t: "公共自転車で、川ぞいを夕日の時間に走る", why: "体を動かす＋景色で気分が変わる。夕日の時間がいちばん味わえる", k: "mq", w: "b", y: 1, h: "s" },
+  { id: "pottery", e: "🏺", t: "一日だけの陶芸教室で、自分のコップを作る", why: "はじめての挑戦と、使うたびに思い出せる「体験から生まれる物」", k: "cq", w: "b", y: 2, h: "h" },
+  { id: "tennis", e: "🎾", t: "テニスかバドミントンの体験レッスンに行く", why: "夢の「人とスポーツ」に近い。上達・人・体がそろって慣れにくい", k: "cp", w: "t", y: 2, h: "s" },
+  { id: "sauna", e: "♨️", t: "大きなサウナ施設で、半日なにもしない", why: "気分の楽しさ。時間を気にせず体をゆるめる", k: "m", w: "b", y: 1, h: "h" },
+  { id: "mountain", e: "⛰️", t: "ソウルの近くの山に登り、頂上でおにぎり", why: "少しきつい挑戦のあとの景色は、記憶に強く残る", k: "cm", w: "b", y: 0, h: "h" },
+  { id: "baseball", e: "⚾", t: "野球場で、ひいきチームを決めて応援する", why: "見て応援する楽しさ。まわりの人と一緒に盛り上がれる", k: "pm", w: "t", y: 1, h: "h" },
+  { id: "museum", e: "🖼️", t: "ひとりで美術館に行き、好きな1枚だけ決める", why: "好奇心の楽しさ。「1枚だけ」と決めると、見方が深くなる", k: "q", w: "s", y: 1, h: "s" },
+  { id: "countdown", e: "📅", t: "1か月先に楽しみな予定を入れて、毎日カウントダウン", why: "旅行の研究では、いちばん幸せなのは「待っている間」", k: "m", w: "b", y: 0, h: "s" },
+  { id: "gift", e: "🎁", t: "大切な人に、理由をそえた小さなプレゼントを選ぶ", why: "人のためにお金を使うと、自分のために使うより幸せが高い", k: "p", w: "t", y: 1, h: "s" },
+  { id: "timebuy", e: "🧹", t: "家事代行を1回たのみ、空いた時間で好きなことをする", why: "「時間を買う」と、物を買うより幸せが高かった研究がある", k: "m", w: "s", y: 2, h: "h" },
+  { id: "market", e: "🍢", t: "昔ながらの市場で、3品だけ食べ歩き", why: "新しい味と、店の人との小さな会話", k: "qp", w: "b", y: 1, h: "s" },
+  { id: "boardgame", e: "🎲", t: "友だちとボードゲームカフェで、知らないゲームを1つ", why: "人と競う・笑う楽しさ。ルールを覚える挑戦もある", k: "pc", w: "t", y: 1, h: "s" },
+  { id: "stars", e: "🌌", t: "街の明かりがない場所へ、星を見に行く", why: "ふだん見えないものを見る驚き。気分も大きく変わる", k: "qm", w: "b", y: 2, h: "d" },
+  { id: "daytrip", e: "🚄", t: "高速鉄道で、海のある街へ日帰り", why: "移動そのものが冒険。「待つ」「行く」「思い出す」の3回楽しめる", k: "q", w: "b", y: 3, h: "d" },
+  { id: "escape", e: "🔐", t: "リアル脱出ゲームに、2〜4人で挑戦", why: "むずかしさと腕前がつりあうと夢中になる。チームで解く楽しさも", k: "cp", w: "t", y: 2, h: "s" },
+  { id: "bread", e: "🍞", t: "はじめてのパンを、家で1から焼く", why: "うまくいくか分からない挑戦と、焼けたにおいのごほうび", k: "c", w: "s", y: 1, h: "h" },
+  { id: "photo", e: "📷", t: "テーマを1つ決めて、街で写真を10枚とる", why: "いつもの道が「探す場所」に変わる。あとで見返して味わえる", k: "qc", w: "s", y: 0, h: "s" },
+  { id: "karaoke", e: "🎤", t: "新しい歌を1曲覚えて、カラオケで歌う", why: "小さな上達と、思いきり声を出す気分の楽しさ", k: "cm", w: "b", y: 1, h: "s" },
+  { id: "volunteer", e: "🤝", t: "半日のボランティアに参加する", why: "だれかの役に立つ感覚と、新しい人とのつながり", k: "p", w: "t", y: 0, h: "h" },
+  { id: "yoga", e: "🧘", t: "ヨガかピラティスの体験クラスに行く", why: "体が変わる気分と、少しずつできるポーズが増える挑戦", k: "mc", w: "b", y: 2, h: "s" },
+  { id: "tripplan", e: "🗺️", t: "行きたい国を1つ決めて、旅の計画だけ立てる", why: "計画するだけでも「楽しみに待つ」幸せが始まる", k: "qm", w: "s", y: 0, h: "s" },
+  { id: "cook", e: "🍳", t: "大切な人と、はじめての国の料理を一緒に作る", why: "新しい味×人×共同作業。思い出に残りやすい", k: "pq", w: "t", y: 1, h: "h" },
+  { id: "dance", e: "💃", t: "ダンスの1回レッスンで、1曲ぶん踊れるようになる", why: "1時間で「できた！」が見える挑戦", k: "cm", w: "b", y: 2, h: "s" },
+  { id: "picnic", e: "🧺", t: "公園の芝生でピクニック、スマホは置いておく", why: "日の光と自然の中で、人とゆっくり話す時間", k: "mp", w: "t", y: 0, h: "h" },
+  { id: "craft", e: "🧴", t: "自分だけの香りを作る香水づくり体験", why: "好みを形にする楽しさ。香りで今日を思い出せる", k: "qc", w: "b", y: 2, h: "s" },
+  { id: "run", e: "🏃", t: "5kmの市民ランに申しこみ、当日まで練習する", why: "目標・上達・当日の人の熱気。待つ時間も練習も楽しみになる", k: "cp", w: "b", y: 1, h: "d" },
+  { id: "night", e: "🌉", t: "夜景が見える場所まで、夜の散歩", why: "いつもの街がちがって見える。気分の切りかえに強い", k: "mq", w: "b", y: 0, h: "s" },
+  { id: "learn1", e: "🎸", t: "楽器を1つ選び、1か月で1曲ひけるようにする", why: "長く楽しめる「上達の楽しさ」。毎日少しずつ伸びが見える", k: "c", w: "s", y: 2, h: "s" },
+  { id: "spa", e: "🏨", t: "近くのホテルに1泊して、何も予定を入れない", why: "近くでも「旅」になる。時間をぜいたくに使う", k: "m", w: "b", y: 3, h: "d" }
+];
+// ▲
+var KIND = { c: ["挑戦", "var(--red)"], q: ["好奇心", "var(--blue)"], m: ["気分", "var(--sage)"], p: ["人", "var(--wood)"] };
+var WHO = { s: "ひとりで", t: "だれかと", b: "どちらでも" }, COST = ["無料", "安い", "ふつう", "ぜいたく"], HOURS = { s: "2時間まで", h: "半日", d: "1日" };
+var KEY = "hibiki-fun-v1";
+function load() { try { var d = JSON.parse(localStorage.getItem(KEY) || "{}"); d.r = d.r || {}; d.done = d.done || {}; return d; } catch (e) { return { r: {}, done: {} }; } }
+var S = load(), last = null;
+function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+// 種類・だれと・費用・時間ごとの「好き度」（0〜100）。反応がなければ null
+function stats() {
+  var a = {};
+  function add(k, v) { (a[k] = a[k] || { s: 0, n: 0 }); a[k].s += v; a[k].n++; }
+  IDEAS.forEach(function (x) {
+    var v = S.r[x.id]; if (v == null) return; v = v * 50;
+    x.k.split("").forEach(function (k) { add("k" + k, v); });
+    add("w" + x.w, v); add("y" + x.y, v); add("h" + x.h, v);
+  });
+  var o = {}; Object.keys(a).forEach(function (k) { o[k] = Math.round(a[k].s / a[k].n); }); return o;
+}
+// 次の企画：はじめの5つは種類をまぜて出し、あとは好き度が高そうなものから（ときどき冒険）
+function next() {
+  var left = IDEAS.filter(function (x) { return S.r[x.id] == null; });
+  if (!left.length) return null;
+  var n = Object.keys(S.r).length, st = stats();
+  if (n < 5) return left.filter(function (x) { return x.k.charAt(0) === "qcmpq".charAt(n); })[0] || left[0];
+  function guess(x) {
+    var p = []; x.k.split("").forEach(function (k) { p.push(st["k" + k]); });
+    p.push(st["w" + x.w], st["y" + x.y], st["h" + x.h]);
+    p = p.filter(function (v) { return v != null; }); return p.length ? p.reduce(function (s, v) { return s + v; }, 0) / p.length : 50;
+  }
+  if (n % 5 === 4) return left[Math.floor(Math.random() * left.length)]; // 5回に1回は冒険
+  left.sort(function (a, b) { return guess(b) - guess(a); });
+  return left[0];
+}
+var cur = null;
+function tags(x) {
+  return x.k.split("").map(function (k) { return '<span class="tag k" style="background:' + KIND[k][1] + '">' + KIND[k][0] + "</span>"; }).join("") +
+    '<span class="tag">' + WHO[x.w] + '</span><span class="tag">' + COST[x.y] + '</span><span class="tag">' + HOURS[x.h] + "</span>";
+}
+function drawDeck() {
+  var n = Object.keys(S.r).length, el = document.getElementById("deck");
+  cur = next();
+  var head = '<div class="prog"><span>Claude の企画 ' + Math.min(n + 1, IDEAS.length) + " / " + IDEAS.length + "</span><span>" +
+    (n >= 5 ? "ひびきに合わせて選んでいます" : "まずはいろいろ出します") + '</span></div><div class="bar0"><i style="width:' + Math.round(n / IDEAS.length * 100) + '%"></i></div>';
+  if (!cur) { el.innerHTML = head + '<div class="pick"><div class="em">🎉</div><h3>ぜんぶ反応しました</h3><p class="why">下の「Claude に伝える」をコピーして貼ると、ひびき用の次の企画を作ります。</p></div>'; return; }
+  el.innerHTML = head + '<div class="pick"><div class="em">' + cur.e + "</div><h3>" + esc(cur.t) + '</h3><p class="why">' + esc(cur.why) + '</p><div class="tags">' + tags(cur) + "</div></div>" +
+    '<div class="rx"><button data-v="2"><b>😆</b>やりたい</button><button data-v="1"><b>🙂</b>まあまあ</button><button data-v="0"><b>🙅</b>ちがう</button></div>' +
+    '<p class="nudge">' + (last ? last : "") + "</p>" +
+    (n ? '<p class="muted" style="text-align:center;margin:4px 0 0"><button class="btn" id="undo">ひとつ戻す</button></p>' : "");
+}
+function row(label, v, c) {
+  return '<div class="row"><span>' + label + '</span><span class="tr"><i style="width:' + (v == null ? 0 : v) + "%;background:" + c + '"></i></span><span class="v">' + (v == null ? "—" : v + "%") + "</span></div>";
+}
+function drawMap() {
+  var st = stats(), n = Object.keys(S.r).length, h = "";
+  if (!n) { document.getElementById("map").innerHTML = '<p class="muted">反応すると、ここに出ます。</p>'; return; }
+  h += '<div class="grp">楽しさの種類</div>' + ["c", "q", "m", "p"].map(function (k) { return row(KIND[k][0], st["k" + k], KIND[k][1]); }).join("");
+  h += '<div class="grp">だれと</div>' + ["s", "t", "b"].map(function (k) { return row(WHO[k], st["w" + k], "var(--ink)"); }).join("");
+  h += '<div class="grp">お金</div>' + [0, 1, 2, 3].map(function (k) { return row(COST[k], st["y" + k], "var(--ink)"); }).join("");
+  h += '<div class="grp">時間</div>' + ["s", "h", "d"].map(function (k) { return row(HOURS[k], st["h" + k], "var(--ink)"); }).join("");
+  if (n < 8) h += '<p class="muted">まだ ' + n + " 個。8個くらいから傾向が見えてきます。</p>";
+  document.getElementById("map").innerHTML = h;
+}
+function drawWant() {
+  var w = IDEAS.filter(function (x) { return S.r[x.id] === 2; });
+  document.getElementById("want").innerHTML = w.length ? w.map(function (x) {
+    var d = S.done[x.id], st = d ? d.star : 0;
+    return '<div class="item"><span class="em">' + x.e + '</span><span class="t">' + esc(x.t) + "<small>" + (d ? d.date + " にやった" : "まだ") + '</small></span><span class="stars" data-id="' + x.id + '">' +
+      [1, 2, 3, 4, 5].map(function (i) { return '<button data-s="' + i + '" class="' + (i <= st ? "on" : "") + '" aria-label="★' + i + '">★</button>'; }).join("") + "</span></div>";
+  }).join("") : '<p class="muted">「😆やりたい」を押した企画が、ここにたまります。</p>';
+}
+function drawOut() {
+  var st = stats(), L = ["たのしみラボの反応（" + new Date().toISOString().slice(0, 10) + "、企画 v1）"];
+  var lab = ["ちがう", "まあまあ", "やりたい"];
+  IDEAS.forEach(function (x) { if (S.r[x.id] != null) L.push("- " + lab[S.r[x.id]] + "：" + x.t + (S.done[x.id] ? "（やった ★" + S.done[x.id].star + "）" : "")); });
+  L.push("好き度：" + ["c", "q", "m", "p"].map(function (k) { return KIND[k][0] + " " + (st["k" + k] == null ? "—" : st["k" + k] + "%"); }).join("・"));
+  L.push("だれと：" + ["s", "t", "b"].map(function (k) { return WHO[k] + " " + (st["w" + k] == null ? "—" : st["w" + k] + "%"); }).join("・"));
+  L.push("お金：" + [0, 1, 2, 3].map(function (k) { return COST[k] + " " + (st["y" + k] == null ? "—" : st["y" + k] + "%"); }).join("・"));
+  L.push("この反応をもとに、次の企画を作りなおして。");
+  document.getElementById("out").value = L.join("\n");
+}
+function draw() { drawDeck(); drawMap(); drawWant(); drawOut(); }
+var NUDGE = ["いいですね！近い企画を次に寄せます", "なるほど、覚えておきます", "了解、この方向は減らします"];
+document.addEventListener("click", function (e) {
+  var b = e.target.closest(".rx button");
+  if (b && cur) { S.r[cur.id] = +b.dataset.v; S.order = (S.order || []).concat(cur.id); last = NUDGE[2 - b.dataset.v]; save(); draw(); return; }
+  if (e.target.id === "undo") { var o = S.order || [], id = o.pop(); if (id) { delete S.r[id]; delete S.done[id]; } S.order = o; last = null; save(); draw(); return; }
+  var s = e.target.closest(".stars button");
+  if (s) { var id2 = s.parentNode.dataset.id, v = +s.dataset.s; if (S.done[id2] && S.done[id2].star === v) delete S.done[id2]; else S.done[id2] = { star: v, date: new Date().toISOString().slice(0, 10) }; save(); drawWant(); drawOut(); return; }
+  if (e.target.id === "copy") { var t = document.getElementById("out"); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(function () { e.target.textContent = "コピーしました"; }, function () { document.execCommand("copy"); e.target.textContent = "コピーしました"; }); setTimeout(function () { e.target.textContent = "コピー"; }, 1800); return; }
+  if (e.target.id === "reset") { if (e.target.dataset.ok) { S = { r: {}, done: {} }; last = null; save(); draw(); e.target.textContent = "反応を消す"; delete e.target.dataset.ok; } else { e.target.dataset.ok = 1; e.target.textContent = "もう一度押すと消えます"; } }
+});
+window.addEventListener("storage", function (e) { if (e.key === KEY) { S = load(); draw(); } });
+draw();
+</script>
+</body>
+</html>
