@@ -2016,3 +2016,8 @@ body.modal-open{overflow:hidden}
 .sns-sec p{margin:0;font-size:13px;line-height:1.6;white-space:pre-wrap}
 .sns-sec ul{margin:0;padding-left:1.2em;font-size:13px;line-height:1.7}
 .sns-upd{margin:0 4px;font-size:12px;color:var(--sub)}
+.sns-pf{margin:16px 4px 8px;font-size:16px}
+.sns-q{list-style:none;padding:0!important}
+.sns-q li{margin:0 0 8px}
+.sns-q a{color:var(--acc);font-weight:700;word-break:break-all}
+.sns-q small{display:block;color:var(--sub);font-size:12px}
