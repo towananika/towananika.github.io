@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="/remitech/owner/owner.css?v=4">
+<link rel="stylesheet" href="/remitech/owner/owner.css?v=5">
 <script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}
 /* 言語（日本語／한국어）は予約管理と同じ鍵 board-lang。初めては端末の言語 */
 (function(){let l=null;try{l=localStorage.getItem('board-lang')}catch(e){}if(l!=="ja"&&l!=="ko")l=/^ko/i.test(navigator.language||"")?"ko":"ja";document.documentElement.lang=l})();</script>
@@ -164,8 +164,8 @@ h1{margin:0;font-size:18px;line-height:1.4;font-weight:700;letter-spacing:.04em;
     <div class="ttl"><h1 id="h1">フォロワー</h1><span class="asof" id="asof"></span></div>
     <div class="lang" role="group" id="lang"><button type="button" data-lang="ja" lang="ja">日本語</button><button type="button" data-lang="ko" lang="ko">한국어</button></div>
   </div>
-  <div id="gate" class="gate"><p>…</p></div>
-  <div id="body" hidden>
+  <div id="gate" class="gate" hidden></div>
+  <div id="body">
     <div id="out"><p class="empty">…</p></div>
     <p class="note" id="note"></p>
   </div>
@@ -174,7 +174,7 @@ h1{margin:0;font-size:18px;line-height:1.4;font-weight:700;letter-spacing:.04em;
 <footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/" id="oldlink">旧バージョン（リミテクハブ）</a></div></footer>
 
 <script type="module">
-import { renderWho, loginHref } from '/remitech/owner/owner-nav.js?v=8';
+import { renderWho, loginHref } from '/remitech/owner/owner-nav.js?v=9';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SNS = [['X', 'X'], ['IG', 'Instagram'], ['FB', 'Facebook'], ['TT', 'TikTok'], ['YT', 'YouTube']];  // 並びは X→IG→FB→TikTok→YouTube（予約管理と同じ）
@@ -358,15 +358,15 @@ Promise.all([
 }).catch(() => { $('out').innerHTML = `<p class="empty">${T().loadFail}</p>`; });
 
 // オーナー用：ログインした人だけに出す（REMITECH のほかのページと同じ）
-let gateKey = 'checking';
+let gateKey = null;
 function gate(key) { gateKey = key; const t = T(); $('gate').innerHTML = `<p>${t[key]}</p>` + (key === 'ownerOnly' ? `<a class="btn" href="${esc(loginHref())}">${t.login}</a>` : ''); $('gate').hidden = false; $('body').hidden = true; }
 function onUser(u) {
   renderWho(u);
-  if (!u) { gate('ownerOnly'); return; }
+  // ログインなしでも見られる（2026-12-08 remitech「一般・管理ボタンがなければ公開」）
   gateKey = null; $('gate').hidden = true; $('body').hidden = false;
 }
 document.addEventListener('tri-user', (e) => onUser(e.detail));
-import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) onUser(window.TRI_USER); }).catch(() => gate('authFail'));
+import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) onUser(window.TRI_USER); }).catch(() => renderWho(null));
 
 // 言語の切りかえ（日本語／한국어）。予約管理と同じ board-lang に保存して、上の帯（owner-nav.js）も <html lang> で変わる
 function applyLang() {

@@ -67,7 +67,8 @@ export function renderWho(u) {
   last = u === undefined ? null : u; known = true;
   renderNav();
   const el = document.getElementById('who'); if (!el) return;
-  if (!u) { el.innerHTML = `<a class="login-btn" href="${esc(loginHref())}">${t('login')}</a>`; return; }
+  // ログインのボタン。幅の狭いスマホでは人の形の印だけにする（メニュー4つが1行に入るように。2026-12-08 公開にしたので未ログインの画面がふつうになった）
+  if (!u) { el.innerHTML = `<a class="login-btn" href="${esc(loginHref())}" aria-label="${t('login')}"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>${t('login')}</span></a>`; return; }
   const name = u.name || u.email || 'ACCOUNT';
   el.innerHTML = `<div class="menu"><button type="button" class="menu-btn" id="menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="${esc(name)}"><span class="av" aria-hidden="true">${esc([...name][0].toUpperCase())}</span><span class="nm">${esc(name)}</span></button>
     <div class="menu-list" id="menu-list" hidden>${u.email ? `<div class="mail">${esc(u.email)}</div>` : ''}${MENU.map(([h, k]) => `<a href="${h}"${here() === h ? ' aria-current="page"' : ''}>${t(k)}</a>`).join('')}<hr><button type="button" data-act="logout">${t('logout')}</button></div></div>`;
