@@ -117,20 +117,20 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   <div id="body">
     <div class="today">
       <a class="tile" id="tBook" href="/remitech/owner/board/" style="--c:#3E8A68"><div class="hd"><span data-ko="예약 관리">予約管理</span><em></em></div><p class="wait" data-ko="불러오는 중…">読みこんでいます…</p></a>
-      <a class="tile" id="tTask" href="/remitech/owner/tasks/" style="--c:#8a6fae"><div class="hd"><span data-ko="태스크">タスク</span><em></em></div><p class="wait" data-ko="불러오는 중…">読みこんでいます…</p></a>
+      <a class="tile" id="tTask" data-owner-only href="/remitech/owner/tasks/" style="--c:#8a6fae"><div class="hd"><span data-ko="태스크">タスク</span><em></em></div><p class="wait" data-ko="불러오는 중…">読みこんでいます…</p></a>
     </div>
     <h2 id="pages" data-ko="페이지">ページ</h2>
     <div class="grid">
       <a class="proj pick" href="/remitech/owner/board/" style="--c:#3E8A68">
         <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8.5 15.5l2.2 2.2 4.8-4.8"/></svg></span>
         <h3 data-ko="예약 관리">予約管理</h3><p data-ko="모든 프로젝트의 예약 표시를 날짜별로 체크">全プロジェクトの予約の印を、日付ごとに付ける</p><span class="go" aria-hidden="true" data-ko="열기 →">開く →</span></a>
-      <a class="proj pick" href="/remitech/owner/posts/" style="--c:#5b7bb0">
+      <a class="proj pick" data-owner-only href="/remitech/owner/posts/" style="--c:#5b7bb0">
         <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/></svg></span>
         <h3 data-ko="게시물 작성">投稿づくり</h3><p data-ko="프로젝트별로 게시물 문구와 일정을 만들기">プロジェクトごとに、投稿の文と予定を作る</p><span class="go" aria-hidden="true" data-ko="열기 →">開く →</span></a>
       <a class="proj pick" href="/remitech/owner/followers/" style="--c:#b0785b">
         <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 16l4.5-5 3.5 3 6-7"/><path d="M15 7h4v4"/></svg></span>
         <h3 data-ko="팔로워">フォロワー</h3><p data-ko="SNS별 팔로워 수와 최근 1개월의 변화">SNS ごとのフォロワーの数と、この1か月の動き</p><span class="go" aria-hidden="true" data-ko="열기 →">開く →</span></a>
-      <a class="proj pick" href="/remitech/owner/tasks/" style="--c:#8a6fae">
+      <a class="proj pick" data-owner-only href="/remitech/owner/tasks/" style="--c:#8a6fae">
         <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8.5l1.5 1.5 3-3M8 15l1.5 1.5 3-3M15 9h2M15 15.5h2"/></svg></span>
         <h3 data-ko="태스크">タスク</h3><p data-ko="좋아요·팔로우·답글 작업을 시간을 눌러 완료 처리">いいね・フォロー・リプライの作業を、時間を押して済みにする</p><span class="go" aria-hidden="true" data-ko="열기 →">開く →</span></a>
     </div>
@@ -140,7 +140,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 <footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/" data-ko="이전 버전 (리미테크 허브)">旧バージョン（リミテクハブ）</a></div></footer>
 
 <script type="module">
-import { renderWho, loginHref, tr } from '/remitech/owner/owner-nav.js?v=10';
+import { renderWho, loginHref, tr } from '/remitech/owner/owner-nav.js?v=11';
 import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
 import { rowsIn, stateIn, nameOf, KO_WORDS } from '/remitech/owner/board/rules.js?v=2';
 const $ = (id) => document.getElementById(id);
