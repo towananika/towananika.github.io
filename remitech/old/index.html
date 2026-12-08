@@ -8749,7 +8749,7 @@
       if (!raw) return;
       sessionStorage.removeItem("remitech-reload-state");
       var st = JSON.parse(raw);
-      if (st.lang && T[st.lang]) lang = st.lang;
+      if (st.lang && T[st.lang] && !T[qlang]) lang = st.lang;  // ?lang= で開いたとき（REMITECH のタスクの枠）は、前の画面の言語より ?lang= を優先（2026-12-08）
       if (st.tab) tab = st.tab;
       if (typeof st.filter === "string") filter = st.filter;
       if (typeof st.prepSearch === "string") prepSearch = st.prepSearch;
