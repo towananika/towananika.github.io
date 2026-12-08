@@ -53,7 +53,7 @@
     <a href="#grpManage" id="jumpManage" hidden><span aria-hidden="true">🛠</span><span data-i="my_s_manage">管理する</span></a>
     <a href="#playH"><span aria-hidden="true">🪷</span><span data-i="my_s_play">ナチャと遊ぶ</span></a>
     <a href="#mySets" id="jumpSet"><span aria-hidden="true">⚙️</span><span data-i="my_s_set">設定</span></a>
-    <a href="#snsBox" id="jumpSns" hidden><span aria-hidden="true">❤️</span><span data-i="my_j_sns">いいね回り</span></a>
+    <a href="../like/" id="jumpSns" hidden><span aria-hidden="true">❤️</span><span data-i="my_j_sns">いいね回り</span></a>
     <a href="#docBox" id="jumpDocs" hidden><span aria-hidden="true">📚</span><span data-i="tm_docs">開発資料</span></a>
   </nav>
   <!-- 1. あなたのアカウント -->
@@ -92,10 +92,10 @@
         <span class="dash-text"><b data-i="ad_title">会員の管理</b><small data-i="my_t_admin_d">メンバー一覧と、区分（権限）の変更</small></span>
         <span class="dash-badge" data-i="my_b_admin">管理者</span>
       </a>
-      <a class="dash-tile" id="dashSns" href="#snsBox" hidden>
+      <a class="dash-tile" id="dashSns" href="../like/" hidden>
         <span class="dash-icon" aria-hidden="true">❤️</span>
-        <span class="dash-text"><b data-i="my_t_sns">いいね回り用タグ（IG・X）</b><small data-i="my_t_sns_d">IG と X の nacha_project でいいねしに行くタグとコツ（このページの下にあります）</small></span>
-        <span class="dash-arrow" aria-hidden="true">&darr;</span>
+        <span class="dash-text"><b data-i="my_t_sns">いいね回り用タグ（IG・X）</b><small data-i="my_t_sns_d">IG と X の nacha_project でいいねしに行くタグとコツ</small></span>
+        <span class="dash-arrow" aria-hidden="true">&rarr;</span>
       </a>
       <a class="dash-tile" id="dashDocs" href="#docBox" hidden>
         <span class="dash-icon" aria-hidden="true">📚</span>
@@ -127,11 +127,6 @@
 
   <!-- 4. 設定 -->
 </div>
-<!-- IG いいね回り用タグ（関係者だけ）。中身は公開リポジトリに置かず、サーバーの /nacha/internal/sns-like（KV nin:sns-like）から渡す（2026-12-08 remitech指定） -->
-<section id="snsBox" class="snsbox" hidden>
-  <div class="dochead"><h2 class="sec" id="snsT" data-i="my_t_sns">いいね回り用タグ（IG・X）</h2><span class="secret" data-i="tm_secret">社外秘・転載禁止</span></div>
-  <div id="snsBody"></div>
-</section>
 <section id="docBox" hidden>
   <div class="dochead"><h2 class="sec" data-i="tm_docs">開発資料</h2><span class="secret" data-i="tm_secret">社外秘・転載禁止</span></div>
   <div id="docBoard" class="board-grid doc-board"></div>
