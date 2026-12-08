@@ -163,7 +163,8 @@
         var w=el('div','pm-slot');
         w.appendChild(el('h3',null,(s.time?s.time+' ':'')+(s.label||'投稿')));
         // 使うのは英語だけ（2026-12-08 remitech「使うところは英語のところだけよ」）
-        if(s.en){w.appendChild(el('div','pm-txt',s.en));var r=el('div','pm-row');r.appendChild(cpBtn('投稿文をコピー',s.en));w.appendChild(r)}
+        if(s.en){w.appendChild(el('div','pm-txt',s.en));var r=el('div','pm-row');r.appendChild(cpBtn('投稿文をコピー',s.en));if(s.enOrig)r.appendChild(el('span','pm-badge ok','英語を自然に直しました'));w.appendChild(r)}
+        if(s.enOrig){var dz=el('details');dz.appendChild(el('summary',null,'直す前の英語'));dz.appendChild(el('div','pm-txt',s.enOrig));w.appendChild(dz)}
         if(s.prompt){var dp=el('details');if(!has)dp.open=false;dp.appendChild(el('summary',null,'画像プロンプト：'+(s.promptLabel||'A')));dp.appendChild(cpBtn('プロンプトをコピー',s.prompt));dp.appendChild(el('div','pm-pr',s.prompt));w.appendChild(dp)}
         (s.extras||[]).forEach(function(x){var dx=el('details');dx.appendChild(el('summary',null,x.label||'そのほか'));dx.appendChild(cpBtn('コピー',x.text||''));dx.appendChild(el('div','pm-pr',x.text||''));w.appendChild(dx)});
         card.appendChild(w);
