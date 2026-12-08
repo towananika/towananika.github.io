@@ -66,6 +66,17 @@
   .month-value { text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
   .goal { position:relative; }
   .goal:after { content:""; position:absolute; left:0; right:0; bottom:calc(35px + 75.6px); border-top:1px dashed var(--wood); }
+  .sun-now { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; text-align:center; }
+  .sun-now div { background:var(--wood-soft); border-radius:12px; padding:10px 4px; }
+  .sun-now b { display:block; font-size:22px; font-variant-numeric:tabular-nums; }
+  .sun-now small { color:var(--muted); font-size:12px; }
+  .sun-table { width:100%; border-collapse:collapse; margin-top:12px; font-size:14px; font-variant-numeric:tabular-nums; }
+  .sun-table th { color:var(--muted); font-weight:400; font-size:12px; text-align:right; padding:4px; }
+  .sun-table td { text-align:right; padding:5px 4px; border-top:1px solid var(--border); }
+  .sun-table th:first-child,.sun-table td:first-child { text-align:left; }
+  .sun-table tr.now td { background:var(--sage-soft); font-weight:700; }
+  .sun-tips { margin:12px 0 0; padding-left:18px; font-size:14px; }
+  .sun-tips li { margin:4px 0; }
 </style>
 </head>
 <body>
@@ -81,6 +92,50 @@
     <div class="row"><label>夜中に起きた</label><div class="cnt"><button id="m">−</button><b id="up">0</b><button id="p">＋</button></div></div>
     <input id="memo" maxlength="60" placeholder="ひとこと（夢・体調など）">
     <div class="row"><span class="muted" id="day"></span><span><span class="big" id="hrs">−</span> 時間</span></div>
+  </div>
+
+  <!--
+## AIL
+ail@0.4
+doc: "日の出から寝る時刻を逆算（sleep/ の☀️カード）"
+asof: 2026-12-09
+claim: "本人の気づき：23時に寝て7時前の暗いうちに起きると回復した感じがしない。24時ごろ寝て外が少し明るくなってから起きると楽"
+src: "本人のチャット 2026-12-09 07:56〜08:01 KST"
+conf: high
+claim: "本人の希望：決まった時刻ではなく、日の出（自然）に合わせて寝る時刻を逆算したい"
+src: "本人のチャット 2026-12-09"
+conf: high
+claim: "計算の決まり：起きる＝日の出+15分を15分単位に切り上げ、6:30〜8:00に収める。寝る＝起きる−8時間"
+num: "12月 日の出≈7:40→起きる8:00→寝る0:00"
+src: "このページの sunTimes()、NOAA の日の出計算式（ソウル 北緯37.57・東経126.98・UTC+9）"
+conf: high
+claim: "ソウルの日の出は夏至ごろ約5:10、1月はじめ約7:47"
+src: "NOAA Solar Calculator の式で計算"
+conf: high
+claim: "体内時計は朝の光で毎日合わせ直される。起きる時刻をそろえるほうが寝る時刻より効く"
+src: "睡眠医学の一般的な知見（概日リズムの光同調）"
+conf: mid
+claim: "成長ホルモンは時刻（22〜2時）より、寝入って最初の深い眠り（徐波睡眠）に多く出る"
+src: "Van Cauter ほか（成長ホルモン分泌と徐波睡眠の研究）"
+conf: mid
+unknown: "仕事の出勤時刻との兼ね合い（8:00起床で間に合うか）"
+-->
+  <div class="card" id="sun">
+    <div class="row" style="margin-top:0"><b>☀️ 日の出に合わせて寝る</b><span class="muted">ソウル</span></div>
+    <p class="muted" style="margin:6px 0 0">暗いうちに起きるより、外が明るくなってから起きるほうが楽。日の出から逆算して、8時間眠れる時刻に寝る。</p>
+    <div class="sun-now">
+      <div><small>今日の日の出</small><b id="sunRise">−</b></div>
+      <div><small>起きる</small><b id="sunWake">−</b></div>
+      <div><small>寝る</small><b id="sunBed">−</b></div>
+    </div>
+    <table class="sun-table" id="sunTable"><thead><tr><th>月</th><th>日の出</th><th>起きる</th><th>寝る</th></tr></thead><tbody></tbody></table>
+    <p class="muted" style="margin:6px 0 0">日の出は各月15日。起きる＝日の出の15分あと（6:30〜8:00の間）。</p>
+    <ul class="sun-tips">
+      <li>起きたらすぐカーテンを開けて光を浴びる。体内時計は朝の光で合う。</li>
+      <li>寝る時刻より、起きる時刻をそろえるほうが大事。</li>
+      <li>夏は日の出が早いので6:30に固定し、遮光カーテンで眠りを守る。</li>
+      <li>成長ホルモンは「22〜2時」より、寝入って最初の深い眠りに多く出る。</li>
+    </ul>
   </div>
 
   <section class="board">
@@ -122,6 +177,33 @@ function hm(d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
 var today = ymd(new Date()), selectedDate = today, currentPage = 1, editingPostId = null;
 recordDate.value = today;
 
+// 日の出から寝る時刻を逆算する（ソウル。NOAA の式。決まりは上の AIL を参照）。
+function sunriseMin(y, mo, d) {
+  var doy = Math.round((Date.UTC(y, mo - 1, d) - Date.UTC(y, 0, 1)) / 864e5) + 1;
+  var g = 2 * Math.PI / 365 * (doy - 1), rad = Math.PI / 180, lat = 37.5665 * rad, lon = 126.978;
+  var eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  var dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  var ha = Math.acos(Math.cos(90.833 * rad) / (Math.cos(lat) * Math.cos(dec)) - Math.tan(lat) * Math.tan(dec)) / rad;
+  return 720 - 4 * (lon + ha) - eq + 540;
+}
+function sunTimes(y, mo, d) {
+  var rise = sunriseMin(y, mo, d);
+  var wake = Math.min(480, Math.max(390, Math.ceil((rise + 15) / 15) * 15));
+  return { rise: rise, wake: wake, bed: (wake - 480 + 1440) % 1440 };
+}
+function clock(m) { m = Math.round(m); return Math.floor(m / 60) % 24 + ":" + pad(m % 60); }
+(function drawSun() {
+  var n = new Date(Date.now() + 9 * 3600e3), y = n.getUTCFullYear(), mo = n.getUTCMonth() + 1;
+  var t = sunTimes(y, mo, n.getUTCDate());
+  sunRise.textContent = clock(t.rise); sunWake.textContent = clock(t.wake); sunBed.textContent = clock(t.bed);
+  var tb = sunTable.querySelector("tbody");
+  for (var i = 1; i <= 12; i++) {
+    var r = sunTimes(y, i, 15), tr = document.createElement("tr");
+    if (i === mo) tr.className = "now";
+    [i + "月", clock(r.rise), clock(r.wake), clock(r.bed)].forEach(function(v) { var td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+    tb.appendChild(tr);
+  }
+})();
 // 旧形式の夢・気持ちが日付別に保存されている場合、投稿へ一度だけ引き継ぐ。
 // 既存の S.posts は消さず、同じ日付の移行済み投稿も重複させない。
 if (!S.legacyDreamsMigrated) {
