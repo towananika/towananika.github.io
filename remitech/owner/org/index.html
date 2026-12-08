@@ -17,7 +17,7 @@ try{const v=localStorage.getItem('board-lang');document.documentElement.lang=v==
 /* 組織図（2026-12-08 remitech「リミテクの組織図を作る。これは関係者のみ」）。
    名前・役職はこのページにもリポジトリにも書かない（公開リポジトリ）。サーバー（Worker の /board/org、保存は board:org）にだけ置き、
    関係者以上（オーナー・役割のある人）がログインしたときだけ読む。書きかえはオーナーだけ（「編集」の窓。文の形は org-text.js）。
-   いちばん上の段（代表など）を大きく、その下に段ごと（部門・プロジェクト）の枠を並べる。名前を押すと、その人がいる枠を全部光らせる。
+   枠が3つまでの段（いちばん上の人・代表など）を真ん中に大きく、その下に段ごと（部門・プロジェクト）の枠を並べる。名前を押すと、その人がいる枠を全部光らせる。
    プロジェクトの枠は posts.json のプロジェクト名と合えば、その色とSNSのアカウント（公開の情報）を出す。PCとスマホの両方で使う。 */
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 var(--f);letter-spacing:.02em;-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column}
@@ -148,8 +148,8 @@ h1{margin:0;font-size:1.7rem;line-height:1.4}
 
   <section class="edit" id="edit" hidden aria-labelledby="editH">
     <h2 id="editH" data-ko="조직도 편집 (오너만)">組織図の編集（オーナーだけ）</h2>
-    <p class="help" data-ko="<code>#</code>으로 시작하는 줄이 단(맨 위 단이 크게 나옵니다). 그 아래 줄은 <code>칸 이름: 사람(입장), 사람(입장)</code>. 입장은 생략 가능. 구분은 <code>,</code> 또는 <code>、</code>. 저장하면 서버에만 저장되고, 관계자만 볼 수 있습니다.">
-      <code>#</code> で始まる行が段（いちばん上の段が大きく出ます）。その下の行は <code>枠の名前: 人(立場), 人(立場)</code>。立場は省けます。区切りは <code>,</code> か <code>、</code>。保存するとサーバーにだけ置かれ、関係者だけが見られます。</p>
+    <p class="help" data-ko="<code>#</code>으로 시작하는 줄이 단(칸이 3개 이하인 단은 가운데에 크게 나옵니다). 그 아래 줄은 <code>칸 이름: 사람(입장), 사람(입장)</code>. 입장은 생략 가능. 구분은 <code>,</code> 또는 <code>、</code>. 저장하면 서버에만 저장되고, 관계자만 볼 수 있습니다.">
+      <code>#</code> で始まる行が段（枠が3つまでの段は真ん中に大きく出ます）。その下の行は <code>枠の名前: 人(立場), 人(立場)</code>。立場は省けます。区切りは <code>,</code> か <code>、</code>。保存するとサーバーにだけ置かれ、関係者だけが見られます。</p>
     <textarea id="src" spellcheck="false" aria-label="組織図の文" data-ko-label="조직도 텍스트"></textarea>
     <p class="edit-prev" id="prevNote"></p>
     <div class="acts">
@@ -219,9 +219,10 @@ function render() {
     gate(`<p>${tr('まだ組織図がありません。', '아직 조직도가 없습니다.')}${owner ? tr('「編集」から作れます。', '「편집」에서 만들 수 있습니다.') : ''}</p>`);
     $('tools').hidden = false; return;
   }
-  $('chart').innerHTML = secs.map((s, i) => (i === 0
-    ? `<section class="sec">${s.name ? `<h2>${esc(s.name)}</h2>` : ''}<div class="heads">${s.boxes.map((b) => boxHtml(b, true)).join('')}</div></section>`
-    : `<div class="stem" aria-hidden="true"></div><section class="sec">${s.name ? `<h2>${esc(s.name)}</h2>` : ''}<div class="grid">${s.boxes.map((b) => boxHtml(b)).join('')}</div></section>`)).join('');
+  // 枠が3つまでの段（いちばん上の人・代表など）は真ん中に大きく、それより多い段は並べる。段のあいだは1本の線だけ（2026-12-08 remitech「構造については具体的にしらない」）
+  $('chart').innerHTML = secs.map((s, i) => `${i ? '<div class="stem" aria-hidden="true"></div>' : ''}<section class="sec">${s.name ? `<h2>${esc(s.name)}</h2>` : ''}${s.boxes.length <= 3
+    ? `<div class="heads">${s.boxes.map((b) => boxHtml(b, true)).join('')}</div>`
+    : `<div class="grid">${s.boxes.map((b) => boxHtml(b)).join('')}</div>`}</section>`).join('');
   // 人ごと
   const colorOf = (box) => (PROJ.get(key(box)) || {}).color || '';
   $('people').innerHTML = byPerson(org).map((p) => `<article class="person"><h3><span class="av" aria-hidden="true">${esc([...p.name][0])}</span>${esc(p.name)}</h3><ul>${p.roles.map((r) => `<li><i class="dot" style="${colorOf(r.box) ? `--c:${esc(colorOf(r.box))}` : ''}"></i><span>${esc(r.box)}</span>${r.pos ? `<span class="p">${esc(r.pos)}</span>` : ''}</li>`).join('')}</ul></article>`).join('');
