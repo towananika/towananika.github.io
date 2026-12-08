@@ -75,7 +75,10 @@ table{border-collapse:separate;border-spacing:0;font-size:13px}
 th,td{padding:0;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap;height:34px;min-width:34px}
 thead th{position:sticky;top:0;background:var(--panel2);font-size:12px;color:var(--muted);font-weight:700;line-height:1.2;padding:4px 0;z-index:1}
 thead th small{display:block;font-weight:400}
-thead th.we{color:var(--link)}
+:root{--we:#D03A3A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--we:#F07070}}
+:root[data-theme="dark"]{--we:#F07070}
+thead th.we,thead th.we small{color:var(--we)}
 .rowh{position:sticky;left:0;z-index:2;background:var(--panel);text-align:left;padding:0 12px;min-width:12em;max-width:16em;border-right:1px solid var(--line)}
 thead .rowh{background:var(--panel2);z-index:3}
 /* プロジェクトは左の列に縦書き（チャンネルの行をまとめる）（2026-12-01 remitech指定） */
@@ -212,7 +215,7 @@ a.jump{text-decoration:none;display:inline-block}
 .daynav{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;background:var(--bg)}
 .daynav button{width:48px;height:44px;font:700 24px/1 var(--f);color:var(--link);background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer}
 .daynav button:disabled{opacity:.35;cursor:default}
-.dlabel{font-size:20px;display:flex;align-items:baseline;gap:4px}.dlabel small{font-size:14px;color:var(--muted);font-weight:400}.dlabel.we small{color:var(--link)}
+.dlabel{font-size:20px;display:flex;align-items:baseline;gap:4px}.dlabel small{font-size:14px;color:var(--muted);font-weight:400}.dlabel.we small{color:var(--we)}
 .dlabel .tdy{margin-left:6px;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--link);color:var(--on);align-self:center}
 #dayList{min-height:50vh;touch-action:pan-y}
 .dsum{margin:4px 0 8px;font-size:14px;color:var(--muted)}.dnone{margin:24px 0;text-align:center;color:var(--muted)}
@@ -220,7 +223,7 @@ a.jump{text-decoration:none;display:inline-block}
 .wk th,.wk td{height:40px;min-width:0;padding:0;border-bottom:1px solid var(--line)}
 .wk thead th{width:calc((100% - 96px)/7);background:var(--panel2);font-size:13px;line-height:1.2;padding:4px 0;position:static}
 .wk thead th:first-child{width:96px}
-.wk thead th.we{color:var(--link)}.wk thead th.today{background:var(--link);color:var(--on)}.wk thead th.today small{color:var(--on)}
+.wk thead th.we,.wk thead th.we small{color:var(--we)}.wk thead th.today{background:var(--link);color:var(--on)}.wk thead th.today small{color:var(--on)}
 .wk tbody th[scope=row]{text-align:left;padding:2px 6px 2px 8px;line-height:1.25;white-space:normal;font-size:13px;box-shadow:inset 4px 0 0 color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 7%,var(--panel))}
 .wk tbody th small{color:var(--muted);font-weight:400}.wk .wt{display:block;font-size:11px;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
 .wk tr.wp th{text-align:left;padding:4px 10px;height:auto;font-size:14px;color:#FBF9F4;background:color-mix(in srgb,var(--c) 72%,#1B1F26)}
@@ -270,7 +273,7 @@ a.jump{text-decoration:none;display:inline-block}
 <script type="module">
 import { renderWho } from '/remitech/owner/owner-nav.js?v=12';
 import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
-import * as R from './rules.js?v=2';
+import * as R from './rules.js?v=3';
 // 投稿予約ボード（/remitech/owner/board/。オーナーだけが見る。2026-12-01 remitech指定で /board/ から移した）：すべてのプロジェクトの投稿予約（リミテクハブの予約タブと同じ記録）。ログインなしで見られる（状況だけ。本文は出さない）
 // - 行の決まり：/remitech/book_rows.json（チャンネルごとの予約の行。返信・確認の行は出さない）
 // - 予約の記録：ハブの公開 /book の slots（キー「チャンネル|日付|SNS|時刻」、scheduled・posted・skip）
