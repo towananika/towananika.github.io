@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>たのしみの島（試作） — とわなにか</title>
+<meta name="description" content="やった楽しみが、箱の建物になって島に増えていく。いちばんシンプルな3Dの試作。">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<script src="../sync.js"></script>
+<meta name="theme-color" content="#85633f">
+<style>
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
+          --wood:#85633f; --sage:#5f7358; --blue:#52708e; --red:#a8553f; --ink:#6d6656; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
+            --wood:#c99f74; --sage:#9db394; --blue:#8fb0cf; --red:#e08b70; --ink:#c4baa6; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Apple SD Gothic Neo",sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:28px 16px 40px; }
+  .brand { color:var(--wood); font-size:14px; letter-spacing:.1em; font-weight:600; text-decoration:none; }
+  h1 { font-size:26px; margin:16px 0 4px; }
+  .sub { color:var(--muted); font-size:14px; line-height:1.7; margin:0; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:14px; margin-top:14px; }
+  canvas { display:block; width:100%; touch-action:manipulation; cursor:pointer; }
+  .bar { display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--muted); }
+  .btn { font:inherit; font-size:13px; padding:7px 12px; border-radius:99px; border:1px solid var(--wood); background:none; color:var(--wood); cursor:pointer; }
+  .btn.fill { background:var(--wood); color:#fff; }
+  .rot { display:flex; gap:6px; }
+  #info { min-height:3.4em; font-size:14px; line-height:1.6; margin-top:8px; }
+  #info small { display:block; color:var(--muted); font-size:13px; }
+  .legend { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; font-size:13px; color:var(--muted); margin-top:4px; }
+  .legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  .muted { color:var(--muted); font-size:13px; line-height:1.7; }
+  a { color:var(--wood); }
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="./">← たのしみラボ</a>
+  <h1>たのしみの島 <span style="font-size:14px;color:var(--muted);font-weight:400">試作</span></h1>
+  <p class="sub">「やりたい」は芽、やって★をつけると建物になります。★が多いほど高くなります。建物をさわると、何の楽しみか出ます。</p>
+
+  <section class="card">
+    <div class="bar"><span id="count"></span><span class="rot"><button class="btn" id="rl" aria-label="左に回す">⟲</button><button class="btn" id="rr" aria-label="右に回す">⟳</button></span></div>
+    <canvas id="cv" width="448" height="340" aria-label="たのしみの島"></canvas>
+    <div id="info"></div>
+  </section>
+
+  <section class="card">
+    <div class="legend">
+      <span><i style="background:#c46a4e"></i>挑戦＝塔</span>
+      <span><i style="background:#5f86ad"></i>好奇心＝家</span>
+      <span><i style="background:#6f9a5f"></i>気分＝木</span>
+      <span><i style="background:#b58a5a"></i>人＝ふたり</span>
+    </div>
+    <p class="muted" style="margin:10px 0 0">まだ何もないときは「見本」で、育った島のようすを見られます（見本は保存されません）。</p>
+    <p style="margin:8px 0 0"><button class="btn" id="demo">見本を見る</button></p>
+  </section>
+
+  <p class="muted" style="margin-top:18px">しくみ：箱だけで作った、ななめ上から見る島です。カメラは動かさず、90度ずつ回すだけにして、酔いにくく、スマホでも軽くしています。</p>
+</main>
+
+<script src="ideas.js"></script>
+<script>
+var KEY = "hibiki-fun-v1", N = 7;
+var COL = { c: "#c46a4e", q: "#5f86ad", m: "#6f9a5f", p: "#b58a5a" };
+var KNAME = { c: "挑戦", q: "好奇心", m: "気分", p: "人" };
+function load() { try { var d = JSON.parse(localStorage.getItem(KEY) || "{}"); d.r = d.r || {}; d.done = d.done || {}; return d; } catch (e) { return { r: {}, done: {} }; } }
+var S = load(), demo = null, rot = 0, sel = null;
+
+// 企画ごとの場所：島の真ん中からうずまき順に、いつも同じ場所
+var SPOTS = [];
+for (var x = 0; x < N; x++) for (var y = 0; y < N; y++) SPOTS.push([x, y]);
+SPOTS.sort(function (a, b) {
+  var c = (N - 1) / 2, da = Math.hypot(a[0] - c, a[1] - c), db = Math.hypot(b[0] - c, b[1] - c);
+  return da - db || Math.atan2(a[1] - c, a[0] - c) - Math.atan2(b[1] - c, b[0] - c);
+});
+var PLACE = {}; IDEAS.forEach(function (it, i) { PLACE[SPOTS[i][0] + "," + SPOTS[i][1]] = it; });
+
+function state() { return demo || S; }
+function stage(it) { var s = state(); if (s.done[it.id]) return "done"; if (s.r[it.id] === 2) return "want"; return null; }
+
+// 色を明るく・暗く
+function shade(hex, f) {
+  var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  function k(v) { return Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)))); }
+  return "#" + ((1 << 24) | (k(r) << 16) | (k(g) << 8) | k(b)).toString(16).slice(1);
+}
+
+var cv = document.getElementById("cv"), ctx = cv.getContext("2d"), W, H, TW, TH, HU, OX, OY;
+function size() {
+  var dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 448;
+  W = w; H = Math.round(w * 0.78);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  TW = W / (N + 1.2); TH = TW / 2; HU = TH * 0.9; OX = W / 2; OY = H * 0.26;
+}
+function P(x, y, z) { return [OX + (x - y) * TW / 2, OY + (x + y) * TH / 2 - z * HU]; }
+function poly(pts, fill) { ctx.beginPath(); pts.forEach(function (p, i) { i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
+// 回した世界での箱（x,y は左上の角、w,d は広さ、z は高さの下、h は高さ）
+function rotBox(b) {
+  for (var i = 0; i < rot; i++) b = { x: N - (b.y + b.d), y: b.x, w: b.d, d: b.w, z: b.z, h: b.h, c: b.c };
+  return b;
+}
+function box(b) {
+  b = rotBox(b);
+  var x = b.x, y = b.y, w = b.w, d = b.d, z = b.z, h = b.h;
+  poly([P(x, y + d, z + h), P(x + w, y + d, z + h), P(x + w, y + d, z), P(x, y + d, z)], shade(b.c, -0.12));
+  poly([P(x + w, y, z + h), P(x + w, y + d, z + h), P(x + w, y + d, z), P(x + w, y, z)], shade(b.c, -0.32));
+  poly([P(x, y, z + h), P(x + w, y, z + h), P(x + w, y + d, z + h), P(x, y + d, z + h)], shade(b.c, 0.12));
+}
+function shadow(x, y, r) {
+  var c = rotBox({ x: x - r, y: y - r, w: 2 * r, d: 2 * r, z: 0, h: 0 }), p = P(c.x + r, c.y + r, 0.5);
+  ctx.beginPath(); ctx.ellipse(p[0] + TW * 0.06, p[1] + TH * 0.04, r * TW * 0.75, r * TH * 0.75, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fill();
+}
+// 企画の種類ごとの形
+function shape(it, gx, gy) {
+  var st = stage(it), k = it.k.charAt(0), c = COL[k], z = 0.5, out = [];
+  if (!st) return out;
+  var cx = gx + 0.5, cy = gy + 0.5;
+  function B(dx, dy, w, d, z0, h, col) { out.push({ x: cx + dx - w / 2, y: cy + dy - d / 2, w: w, d: d, z: z0, h: h, c: col }); }
+  if (st === "want") { B(0, 0, 0.12, 0.12, z, 0.25, "#7fb069"); B(0, 0, 0.26, 0.26, z + 0.25, 0.1, "#9ccc7f"); return out; }
+  var star = state().done[it.id].star || 1, t = 0.4 + star * 0.35;
+  if (k === "c") { for (var i = 0; i < star; i++) B(0, 0, 0.5 - i * 0.05, 0.5 - i * 0.05, z + i * 0.45, 0.45, i % 2 ? shade(c, 0.15) : c); }
+  else if (k === "q") { B(0, 0, 0.7, 0.62, z, t, c); B(0, 0, 0.5, 0.44, z + t, 0.28, shade(c, -0.25)); }
+  else if (k === "m") { B(0, 0, 0.14, 0.14, z, t * 0.7, "#8a6a48"); B(0, 0, 0.62, 0.62, z + t * 0.7, 0.55 + star * 0.08, c); }
+  else { [[-0.18, 0.1], [0.18, -0.1]].forEach(function (o) { B(o[0], o[1], 0.2, 0.2, z, 0.3 + star * 0.06, c); B(o[0], o[1], 0.16, 0.16, z + 0.3 + star * 0.06, 0.16, "#e8c9a6"); }); }
+  return out;
+}
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  // 海
+  var sea = [P(-0.6, -0.6, 0), P(N + 0.6, -0.6, 0), P(N + 0.6, N + 0.6, 0), P(-0.6, N + 0.6, 0)];
+  poly(sea, "rgba(95,134,173,.28)");
+  // 地面（奥から手前へ）
+  var tiles = [];
+  for (var x = 0; x < N; x++) for (var y = 0; y < N; y++) { var r = rotBox({ x: x, y: y, w: 1, d: 1, z: 0, h: 0 }); tiles.push({ x: x, y: y, rx: r.x, ry: r.y }); }
+  tiles.sort(function (a, b) { return (a.rx + a.ry) - (b.rx + b.ry) || a.rx - b.rx; });
+  tiles.forEach(function (t) {
+    var isSel = sel && sel[0] === t.x && sel[1] === t.y;
+    box({ x: t.x, y: t.y, w: 1, d: 1, z: 0, h: 0.5, c: isSel ? "#d9c27a" : ((t.x + t.y) % 2 ? "#9cc47f" : "#94bd78") });
+  });
+  // 建物（奥から手前へ）
+  tiles.forEach(function (t) {
+    var it = PLACE[t.x + "," + t.y]; if (!it) return;
+    var bs = shape(it, t.x, t.y); if (!bs.length) return;
+    shadow(t.x + 0.5, t.y + 0.5, stage(it) === "want" ? 0.12 : 0.32);
+    bs.forEach(box);
+  });
+  var s = state(), nd = IDEAS.filter(function (i) { return s.done[i.id]; }).length, nw = IDEAS.filter(function (i) { return s.r[i.id] === 2 && !s.done[i.id]; }).length;
+  document.getElementById("count").textContent = (demo ? "見本　" : "") + "建物 " + nd + "・芽 " + nw;
+}
+// さわった場所 → 島のマス
+function pick(ev) {
+  var rc = cv.getBoundingClientRect(), sx = ev.clientX - rc.left, sy = ev.clientY - rc.top + 0.5 * HU;
+  var a = (sx - OX) / (TW / 2), b = (sy - OY) / (TH / 2), rx = Math.floor((a + b) / 2), ry = Math.floor((b - a) / 2);
+  if (rx < 0 || ry < 0 || rx >= N || ry >= N) return null;
+  for (var x = 0; x < N; x++) for (var y = 0; y < N; y++) { var r = rotBox({ x: x, y: y, w: 1, d: 1, z: 0, h: 0 }); if (r.x === rx && r.y === ry) return [x, y]; }
+  return null;
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+cv.addEventListener("click", function (ev) {
+  sel = pick(ev); var info = document.getElementById("info"), it = sel && PLACE[sel[0] + "," + sel[1]];
+  if (!it) { info.innerHTML = '<small>まだ何も建っていない場所です。</small>'; draw(); return; }
+  var st = stage(it), s = state();
+  info.innerHTML = it.e + " " + esc(it.t) + "<small>" + KNAME[it.k.charAt(0)] + "の楽しみ・" +
+    (st === "done" ? "やった ★" + s.done[it.id].star : st === "want" ? "やりたい（芽）" : "まだ。ラボで「やりたい」を押すと芽が出ます") + "</small>";
+  draw();
+});
+document.getElementById("rl").onclick = function () { rot = (rot + 3) % 4; draw(); };
+document.getElementById("rr").onclick = function () { rot = (rot + 1) % 4; draw(); };
+document.getElementById("demo").onclick = function () {
+  if (demo) { demo = null; this.textContent = "見本を見る"; }
+  else {
+    demo = { r: {}, done: {} };
+    IDEAS.forEach(function (it, i) { var v = i % 3; if (v === 0) demo.done[it.id] = { star: 1 + (i % 5) }; else if (v === 1) demo.r[it.id] = 2; });
+    this.textContent = "自分の島にもどる";
+  }
+  sel = null; document.getElementById("info").innerHTML = ""; draw();
+};
+window.addEventListener("resize", function () { size(); draw(); });
+window.addEventListener("storage", function (e) { if (e.key === KEY) { S = load(); draw(); } });
+size(); draw();
+</script>
+</body>
+</html>
