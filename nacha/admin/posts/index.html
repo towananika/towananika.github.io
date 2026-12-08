@@ -126,7 +126,7 @@
     post('posts',{}).then(function(j){
       list=(j.list||[]).sort(function(a,b){return a.name<b.name?1:-1});
       var s=$('pmSel');s.textContent='';
-      if(!list.length){var o=el('option',null,'まだ登録がありません');o.value='';s.appendChild(o);$('pmSum').textContent='';$('pmList').textContent='';return}
+      if(!list.length){var o=el('option',null,'まだ登録がありません');o.value='';s.appendChild(o);if(pending&&pending.view)draw();else{$('pmSum').textContent='';$('pmList').textContent=''}return}
       list.forEach(function(x){var m=x.name.split('-');var o=el('option',null,(SNS[m[0]]||m[0])+' '+m[1]+'年'+Number(m[2])+'月（'+(x.days||'?')+'日）');o.value=x.name;s.appendChild(o)});
       s.value=pick&&list.some(function(x){return x.name===pick})?pick:list[0].name;
       loadDoc(s.value);
