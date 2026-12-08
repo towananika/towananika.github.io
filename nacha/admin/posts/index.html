@@ -53,20 +53,60 @@
 .pm-edit input[type=text],.pm-edit textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .pm-memo{font-size:13px;margin-top:6px}
 .pm-bar{position:sticky;top:58px;z-index:10}
+.pm-head{padding:6px 0 4px}
+@media (min-width:720px){.pm-head{position:sticky;top:52px;z-index:9;background:var(--bg)}details.pm-day{scroll-margin-top:200px}}
+.pm-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.pm-tabs button{font:inherit;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:36px}
+.pm-tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.pm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.pm-stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--sub)}
+.pm-stat b{display:block;font-size:18px;color:var(--ink)}
+.pm-stat i{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:4px;overflow:hidden}
+.pm-stat i s{display:block;height:100%;background:var(--acc)}
+.pm-week{font-size:13px;font-weight:700;color:var(--sub);margin:14px 0 2px}
+details.pm-day{padding:0;margin-top:8px}
+details.pm-day>summary{list-style:none;display:grid;grid-template-columns:64px 1fr auto;gap:4px 10px;align-items:center;padding:12px 14px;cursor:pointer}
+details.pm-day>summary::-webkit-details-marker{display:none}
+.pm-d{font-weight:800;font-size:15px;line-height:1.2}
+.pm-d small{display:block;font-size:12px;font-weight:700;color:var(--sub)}
+.pm-one{min-width:0}
+.pm-one b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-one span{display:block;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-st{display:flex;gap:4px}
+.pm-dot{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--accSoft);color:var(--acc);white-space:nowrap}
+.pm-dot.ok{background:#2e7d3222;color:#2e7d32}
+.pm-body{padding:0 14px 14px}
+details.pm-day.past>summary{opacity:.6}
+@media (max-width:480px){details.pm-day>summary{grid-template-columns:52px 1fr}.pm-st{grid-column:2}}
 </style>
 <h1 class="pt">投稿管理</h1>
-<p class="ps">SNSごとの投稿の企画（英語の投稿文・画像プロンプト・画像のあり／なし）を月ごとに見る</p>
+<p class="ps">「作業」には今日からの投稿だけが出ます。行をひらいて、投稿文・Reply・画像プロンプトをコピーします。</p>
 <p class="card note2" id="pmGate" hidden></p>
 <div class="card note2 pm-bar" id="pmImport" hidden></div>
 <section id="pmBox" hidden>
-  <div class="pm-top">
-    <select id="pmSel" aria-label="月とSNS"></select>
-    <button class="btn alt sm" type="button" id="pmFileBtn" hidden>JSONファイルから読み込む</button>
-    <input type="file" id="pmFile" accept="application/json,.json" hidden>
+  <div class="pm-head">
+    <div class="pm-top">
+      <select id="pmProj" aria-label="プロジェクト" hidden></select>
+      <select id="pmMonth" aria-label="月"></select>
+    </div>
+    <div class="pm-tabs" id="pmSns" role="tablist" aria-label="SNS"></div>
+    <div class="pm-chips" id="pmView" role="tablist" aria-label="表示"></div>
   </div>
-  <p class="pm-sum" id="pmSum"></p>
-  <div class="pm-chips" id="pmChips" role="tablist"></div>
+  <div id="pmAll" hidden>
+    <div class="pm-stats" id="pmStats"></div>
+    <div class="pm-chips" id="pmChips" role="tablist" aria-label="しぼりこみ"></div>
+  </div>
   <div id="pmList"></div>
+  <div id="pmAdmin" hidden>
+    <p class="pm-sum" id="pmSum"></p>
+    <div class="pm-row" id="pmTools" style="margin-top:8px">
+      <button class="btn alt sm" type="button" id="pmNewBtn">＋ 新しい月をつくる</button>
+      <button class="btn alt sm" type="button" id="pmFileBtn">JSONファイルから読み込む</button>
+      <a class="btn alt sm" id="pmBoard" href="/remitech/owner/board/" hidden>予約管理をひらく</a>
+      <input type="file" id="pmFile" accept="application/json,.json" hidden>
+    </div>
+    <div class="card pm-edit" id="pmNew" hidden></div>
+  </div>
 </section>
 <footer class="ufoot"><div class="official">
   <p class="official-sns" aria-label="公式アカウント">
@@ -89,160 +129,7 @@
   <a href="../../quiz/"><span aria-hidden="true">🔮</span><b data-i="nav_quiz">診断</b></a>
 </nav><script src="../../assets/i18n.js"></script>
 <script src="../../assets/site.js"></script>
-<script>
-// 投稿管理（2026-12-08 remitech指定「まずナチャページの管理画面に投稿管理をつくらなければ」）。
-// 中身（投稿文・画像プロンプト）は公開リポジトリに置かず、サーバーの KV（nin:posts-<sns>-<YYYY-MM>）にだけ置く。
-// 読む: 関係者（/nacha/auth/posts）。書く: 管理者（/nacha/auth/postput）。
-// 取り込み: SNS 統合ダッシュボード（https://dash.remitech.work）から postMessage で受け取り、管理者が「保存する」を押したときだけ保存する。
-(function(){
-  var API='https://remitech-chores.jaykim-can.workers.dev/nacha', KEY='nacha-auth', HUBKEY='remitech-auth', DASH='https://dash.remitech.work';
-  var $=function(id){return document.getElementById(id)};
-  function read(k){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v&&v.token&&v.exp>Date.now()?v:null}catch(e){return null}}
-  var state=read(KEY)||read(HUBKEY), me=null, list=[], cur=null, doc=null, pending=null, filter='all', editing=null;
-  var SNS={x:'X',ig:'Instagram',fb:'Facebook',tt:'TikTok',yt:'YouTube'};
-  function hdr(){return state?{'Authorization':'Bearer '+state.token}:{}}
-  function post(op,body){return fetch(API+'/auth/'+op,{method:'POST',cache:'no-store',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(body||{})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){j.status=r.status;return j})})}
-  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
-  function toast(m){var t=$('toast');if(!t)return;t.firstElementChild?t.firstElementChild.textContent=m:t.textContent=m;t.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(function(){t.hidden=true},1600)}
-  function copy(text){(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(function(){toast('コピーしました')},function(){var a=el('textarea');a.value=text;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('コピーしました')}catch(e){}a.remove()})}
-  function cpBtn(label,text){var b=el('button','pm-cp',label);b.type='button';b.addEventListener('click',function(){copy(text)});return b}
-  function gate(html){var g=$('pmGate');g.hidden=false;g.innerHTML=html}
-  function todayKst(){return new Date(Date.now()+9*36e5).toISOString().slice(0,10)}
-  function iso(d,month){var p=String(d.date||'').split('/');return month.slice(0,5)+String(p[0]).padStart(2,'0')+'-'+String(p[1]||'').padStart(2,'0')}
-  function nameOf(d){return d.sns+'-'+d.month}
-
-  function start(){
-    if(!state){gate('このページは関係者だけが見られます。<a class="btn sm" style="display:inline-flex;margin-left:8px" href="../../team/">マイページでログイン</a>');return}
-    post('renew').then(function(j){
-      if(j.status===401){gate('ログインの期限が切れました。<a class="btn sm" style="display:inline-flex;margin-left:8px" href="../../team/">マイページでログイン</a>');return}
-      me=j.user||null;
-      if(!me||!me.member){gate('このページは関係者だけが見られます。');return}
-      $('pmBox').hidden=false;$('pmFileBtn').hidden=!me.admin;
-      loadList();
-      if(pending)showImport();
-    },function(){gate('通信できませんでした。少ししてから開き直してください。')});
-  }
-  function loadList(pick){
-    post('posts',{}).then(function(j){
-      list=(j.list||[]).sort(function(a,b){return a.name<b.name?1:-1});
-      var s=$('pmSel');s.textContent='';
-      if(!list.length){var o=el('option',null,'まだ登録がありません');o.value='';s.appendChild(o);if(pending&&pending.view)draw();else{$('pmSum').textContent='';$('pmList').textContent=''}return}
-      list.forEach(function(x){var m=x.name.split('-');var o=el('option',null,(SNS[m[0]]||m[0])+' '+m[1]+'年'+Number(m[2])+'月（'+(x.days||'?')+'日）');o.value=x.name;s.appendChild(o)});
-      s.value=pick&&list.some(function(x){return x.name===pick})?pick:list[0].name;
-      loadDoc(s.value);
-    });
-  }
-  function loadDoc(name){
-    cur=name;$('pmList').textContent='読み込み中…';
-    post('posts',{name:name}).then(function(j){if(j.status!==200||!j.days){$('pmList').textContent='読み込めませんでした';return}delete j.status;doc=j;editing=null;draw()});
-  }
-
-  function counts(d){var n={all:d.days.length,no:0,ok:0,from:0},t=todayKst();d.days.forEach(function(x){if(x.image&&x.image.has)n.ok++;else n.no++;if(iso(x,d.month)>=t)n.from++});return n}
-  function draw(){
-    var d=pending&&pending.view?pending.doc:doc;if(!d)return;
-    var n=counts(d),t=todayKst();
-    $('pmSum').innerHTML='';
-    $('pmSum').appendChild(document.createTextNode((pending&&pending.view?'【取り込み前の確認】':'')+(d.title||'')+'　'));
-    var b=el('b',null,n.all+'日');$('pmSum').appendChild(b);
-    $('pmSum').appendChild(document.createTextNode('・画像あり '+n.ok+'日・画像なし '+n.no+'日'+(d.savedAt?'　（保存 '+d.savedAt.slice(0,10)+' '+(d.savedBy||'')+'）':'')));
-    var c=$('pmChips');c.textContent='';
-    [['all','すべて',n.all],['no','画像なし',n.no],['from','今日から',n.from]].forEach(function(x){var bt=el('button',filter===x[0]?'on':'',x[1]+' '+x[2]);bt.type='button';bt.setAttribute('role','tab');bt.setAttribute('aria-selected',filter===x[0]);bt.addEventListener('click',function(){filter=x[0];draw()});c.appendChild(bt)});
-    var L=$('pmList');L.textContent='';
-    d.days.forEach(function(day,i){
-      var di=iso(day,d.month),has=!!(day.image&&day.image.has);
-      if(filter==='no'&&has)return; if(filter==='from'&&di<t)return;
-      var card=el('section','card pm-day'+(di===t?' today':''));card.id='d'+di;
-      var h=el('div','pm-h');h.appendChild(el('h2',null,day.date+'（'+(day.dow||'')+'）'));
-      var bd=el('span','pm-badge '+(has?'ok':'no'),has?'画像あり'+(day.image.file?'（'+day.image.file+'）':''):'画像なし');h.appendChild(bd);
-      if(di===t)h.appendChild(el('span','pm-badge no','今日'));
-      card.appendChild(h);
-      if(day.theme)card.appendChild(el('p','pm-theme',day.theme));
-      if(day.phase)card.appendChild(el('p','pm-meta',day.phase));
-      if(day.memo)card.appendChild(el('p','pm-memo','📝 '+day.memo));
-      (day.slots||[]).forEach(function(s){
-        var w=el('div','pm-slot');
-        w.appendChild(el('h3',null,(s.time?s.time+' ':'')+(s.label||'投稿')));
-        // 使うのは英語だけ（2026-12-08 remitech「使うところは英語のところだけよ」）
-        if(s.en){w.appendChild(el('div','pm-txt',s.en));var r=el('div','pm-row');r.appendChild(cpBtn('投稿文をコピー',s.en));if(s.enOrig)r.appendChild(el('span','pm-badge ok','英語を自然に直しました'));w.appendChild(r)}
-        if(s.enOrig){var dz=el('details');dz.appendChild(el('summary',null,'直す前の英語'));dz.appendChild(el('div','pm-txt',s.enOrig));w.appendChild(dz)}
-        if(s.prompt){var dp=el('details');if(!has)dp.open=false;dp.appendChild(el('summary',null,'画像プロンプト：'+(s.promptLabel||'A')));dp.appendChild(cpBtn('プロンプトをコピー',s.prompt));dp.appendChild(el('div','pm-pr',s.prompt));w.appendChild(dp)}
-        (s.extras||[]).forEach(function(x){var dx=el('details');dx.appendChild(el('summary',null,x.label||'そのほか'));dx.appendChild(cpBtn('コピー',x.text||''));dx.appendChild(el('div','pm-pr',x.text||''));w.appendChild(dx)});
-        card.appendChild(w);
-      });
-      // Reply（投稿の下に自分で返す文。2026-12-08 remitech「リプライも足す」）
-      if(day.reply){var rp=el('div','pm-slot');rp.appendChild(el('h3',null,'💬 Reply（投稿の下に返す）'));rp.appendChild(el('div','pm-txt',day.reply));var rr=el('div','pm-row');rr.appendChild(cpBtn('Reply をコピー',day.reply));rp.appendChild(rr);card.appendChild(rp)}
-      if(me&&me.admin&&!(pending&&pending.view)){
-        if(editing===i)card.appendChild(editForm(day,i));
-        else{var eb=el('button','pm-cp','編集（画像のあり・メモ・投稿文・Reply）');eb.type='button';eb.style.marginTop='10px';eb.addEventListener('click',function(){editing=i;draw();document.getElementById('d'+di).scrollIntoView()});card.appendChild(eb)}
-      }
-      L.appendChild(card);
-    });
-    if(!L.children.length)L.appendChild(el('p','card note2','この条件に合う日はありません'));
-  }
-  function editForm(day,i){
-    var f=el('div','pm-edit');
-    var l1=el('label');var cb=el('input');cb.type='checkbox';cb.checked=!!(day.image&&day.image.has);l1.appendChild(cb);l1.appendChild(document.createTextNode(' 画像あり'));f.appendChild(l1);
-    f.appendChild(el('label',null,'画像のファイル名（例 15.png）'));var fn=el('input');fn.type='text';fn.value=(day.image&&day.image.file)||'';f.appendChild(fn);
-    f.appendChild(el('label',null,'メモ'));var mm=el('textarea');mm.rows=2;mm.value=day.memo||'';f.appendChild(mm);
-    var tas=(day.slots||[]).map(function(s,k){f.appendChild(el('label',null,'投稿文・英語（'+(s.time||'')+' '+(s.label||'')+'）'));var ta=el('textarea');ta.rows=6;ta.value=s.en||'';f.appendChild(ta);return ta});
-    f.appendChild(el('label',null,'Reply（英語）'));var rta=el('textarea');rta.rows=5;rta.value=day.reply||'';f.appendChild(rta);
-    var r=el('div','pm-row');r.style.marginTop='8px';
-    var sv=el('button','btn sm','保存する');sv.type='button';
-    var cn=el('button','btn alt sm','やめる');cn.type='button';
-    cn.addEventListener('click',function(){editing=null;draw()});
-    sv.addEventListener('click',function(){
-      var nd=JSON.parse(JSON.stringify(doc)),x=nd.days[i];
-      x.image={has:cb.checked,file:fn.value.trim()};x.memo=mm.value.trim();
-      tas.forEach(function(ta,k){x.slots[k].en=ta.value});x.reply=rta.value.trim();
-      sv.disabled=true;
-      post('postput',{name:nameOf(nd),doc:nd}).then(function(j){sv.disabled=false;if(j.ok){doc=nd;doc.savedAt=j.at;doc.savedBy=me.id;editing=null;draw();toast('保存しました')}else toast('保存できませんでした（'+(j.error||j.status)+'）')},function(){sv.disabled=false;toast('通信できませんでした')});
-    });
-    r.appendChild(sv);r.appendChild(cn);f.appendChild(r);return f;
-  }
-
-  // ---- 取り込み（管理者だけ）----
-  function valid(d){return d&&typeof d==='object'&&/^[a-z]{1,8}$/.test(d.sns||'')&&/^\d{4}-\d{2}$/.test(d.month||'')&&Array.isArray(d.days)&&d.days.length&&d.days.length<=62}
-  // 今の記録のメモと「画像あり」は、取り込みで消さない
-  function merge(nd,old){if(!old)return nd;var m={};old.days.forEach(function(x){m[x.date]=x});nd.days.forEach(function(x){var o=m[x.date];if(!o)return;if(o.memo&&!x.memo)x.memo=o.memo;if(o.image&&o.image.has&&!(x.image&&x.image.has))x.image=o.image});return nd}
-  function showImport(){
-    var b=$('pmImport');b.hidden=false;b.textContent='';
-    var d=pending.doc;
-    if(!me){b.textContent='取り込みのデータを受け取りました。ログインを確かめています…';return}
-    if(!me.admin){b.textContent='取り込みは管理者だけができます。';return}
-    b.appendChild(document.createTextNode('「'+(d.title||nameOf(d))+'」（'+d.days.length+'日分）を受け取りました。下で中身を確かめてから保存してください。 '));
-    var r=el('div','pm-row');r.style.marginTop='8px';
-    var sv=el('button','btn sm','保存する');sv.type='button';var cn=el('button','btn alt sm','やめる');cn.type='button';
-    sv.addEventListener('click',function(){
-      sv.disabled=true;
-      post('posts',{name:nameOf(d)}).then(function(old){
-        var nd=merge(JSON.parse(JSON.stringify(d)),old&&old.days?old:null);
-        return post('postput',{name:nameOf(nd),doc:nd});
-      }).then(function(j){
-        if(j.ok){toast('保存しました');pending=null;b.hidden=true;loadList(nameOf(d))}
-        else{sv.disabled=false;toast('保存できませんでした（'+(j.error||j.status)+'）')}
-      },function(){sv.disabled=false;toast('通信できませんでした')});
-    });
-    cn.addEventListener('click',function(){pending=null;b.hidden=true;draw()});
-    r.appendChild(sv);r.appendChild(cn);b.appendChild(r);
-    pending.view=true;filter='all';draw();
-  }
-  window.addEventListener('message',function(e){
-    if(e.origin!==DASH)return;
-    var m=e.data;if(!m||m.type!=='nacha-posts-import'||!valid(m.doc))return;
-    pending={doc:m.doc};
-    try{e.source&&e.source.postMessage({type:'nacha-posts-ack',days:m.doc.days.length},e.origin)}catch(err){}
-    if($('pmBox').hidden&&me&&me.member)$('pmBox').hidden=false;
-    showImport();
-  });
-  $('pmFileBtn').addEventListener('click',function(){$('pmFile').click()});
-  $('pmFile').addEventListener('change',function(){
-    var f=this.files&&this.files[0];if(!f)return;
-    f.text().then(function(t){var d=JSON.parse(t);if(!valid(d))throw 0;pending={doc:d};showImport()}).catch(function(){toast('読み込めないファイルです')});
-    this.value='';
-  });
-  $('pmSel').addEventListener('change',function(){if(this.value)loadDoc(this.value)});
-  start();
-})();
-</script>
+<script src="/remitech/posts-core.js?v=1"></script>
+<script src="posts.js?v=1"></script>
 </body>
 </html>
