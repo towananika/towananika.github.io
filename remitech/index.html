@@ -133,6 +133,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
       <a class="proj pick" data-owner-only href="/remitech/owner/tasks/" style="--c:#8a6fae">
         <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8.5l1.5 1.5 3-3M8 15l1.5 1.5 3-3M15 9h2M15 15.5h2"/></svg></span>
         <h3 data-ko="태스크">タスク</h3><p data-ko="좋아요·팔로우·답글 작업을 시간을 눌러 완료 처리">いいね・フォロー・リプライの作業を、時間を押して済みにする</p><span class="go" aria-hidden="true" data-ko="열기 →">開く →</span></a>
+      <a class="proj pick" data-staff-only href="/remitech/owner/org/" style="--c:#6b8a5b">
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-4h12v4"/></svg></span>
+        <h3 data-ko="조직도">組織図</h3><p data-ko="부서와 프로젝트별 담당">部門と、プロジェクトごとの担当</p><span class="go" aria-hidden="true" data-ko="열기 →">開く →</span></a>
     </div>
   </div>
 </main>
@@ -140,7 +143,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 <footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/" data-ko="이전 버전 (리미테크 허브)">旧バージョン（リミテクハブ）</a></div></footer>
 
 <script type="module">
-import { renderWho, loginHref, tr } from '/remitech/owner/owner-nav.js?v=11';
+import { renderWho, loginHref, tr } from '/remitech/owner/owner-nav.js?v=12';
 import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
 import { rowsIn, stateIn, nameOf, KO_WORDS } from '/remitech/owner/board/rules.js?v=2';
 const $ = (id) => document.getElementById(id);

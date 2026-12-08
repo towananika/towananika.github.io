@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>組織図 · REMITECH</title>
+<link rel="icon" href="/remitech/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="/remitech/owner/owner.css?v=5">
+<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}
+try{const v=localStorage.getItem('board-lang');document.documentElement.lang=v==='ja'||v==='ko'?v:(/^ko/i.test(navigator.language||'')?'ko':'ja')}catch(e){}
+document.documentElement.classList.add('owner-wait')</script>
+<style>
+/* 組織図（2026-12-08 remitech「リミテクの組織図を作る。これは関係者のみ」）。関係者以上だけ（owner-nav.js の STAFF_PAGES）。
+   上：部門のツリー（代表 → 部門）。人のカードにプロジェクトの札（★＝総括）。下：プロジェクトごとの顔ぶれ。
+   中身は下の ORG と PROJ を書きかえるだけ。プロジェクトの色は /remitech/posts.json と同じ。 */
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--f);-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column}
+:lang(ja) body{word-break:auto-phrase}:lang(ko) body{word-break:keep-all}
+a{color:var(--link)}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+main{flex:1}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;padding-block:12px}
+h1{margin:0 0 20px;font-size:1.5rem}
+h2{margin:36px 0 12px;font-size:14px;letter-spacing:.1em;color:var(--muted)}
+/* 人のカード */
+.p{display:inline-flex;flex-direction:column;align-items:center;gap:4px;min-width:128px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-align:center}
+.p .d{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.06em}
+.p .n{font-size:16px;font-weight:700}
+.p .r{font-size:12px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.tag{display:inline-flex;align-items:center;gap:3px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.tag.lead{color:var(--on);background:var(--c)}
+.top .p{border-width:2px;border-color:var(--link);min-width:160px}
+/* ツリー（PC：横に枝分かれ） */
+.tree{display:flex;flex-direction:column;align-items:center}
+.tree .top{position:relative;padding-bottom:20px}
+.tree .top::after{content:"";position:absolute;left:50%;bottom:0;height:20px;border-left:2px solid var(--line)}
+.kids{display:flex;justify-content:center;gap:12px;list-style:none;margin:0;padding:0}
+.kids>li{position:relative;padding-top:20px}
+.kids>li::before{content:"";position:absolute;top:0;left:50%;height:20px;border-left:2px solid var(--line)}
+.kids>li::after{content:"";position:absolute;top:0;left:-6px;right:-6px;border-top:2px solid var(--line)}
+.kids>li:first-child::after{left:50%}
+.kids>li:last-child::after{right:50%}
+.kids>li:only-child::after{display:none}
+.kids .p{height:100%}
+/* プロジェクト */
+.projs{display:grid;gap:14px}
+@media (min-width:720px){.projs{grid-template-columns:repeat(2,1fr)}}
+.pj{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;background:var(--panel);padding:14px 16px}
+.pj h3{margin:0 0 10px;font-size:17px;letter-spacing:.06em;color:var(--c)}
+.pj ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pj li{display:flex;align-items:center;gap:10px}
+.pj .rl{min-width:6.5em;font-size:12px;font-weight:700;color:var(--muted)}
+.pj .nm{font-weight:700}
+/* スマホ：縦のツリー */
+@media (max-width:860px){
+  .tree{align-items:stretch}
+  .tree .top{padding:0 0 0;align-self:flex-start}
+  .tree .top::after{left:24px;height:14px;bottom:-14px}
+  .top .p{min-width:0}
+  .kids{flex-direction:column;gap:8px;margin:14px 0 0 24px;padding-left:0}
+  .kids>li{padding:0 0 0 18px}
+  .kids>li::before{top:50%;left:0;width:18px;height:0;border-left:0;border-top:2px solid var(--line)}
+  .kids>li::after,.kids>li:first-child::after{display:block;top:-14px;bottom:-8px;left:0;right:auto;border-top:0;border-left:2px solid var(--line)}
+  .kids>li:first-child::after{top:-14px}
+  .kids>li:last-child::after{bottom:calc(50% - 1px);right:auto}
+  .p{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;text-align:left;gap:2px 10px;width:100%}
+  .p .tags{justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="/remitech/">REMITECH</a>
+  <div class="who" id="who"></div>
+</div></header>
+
+<main class="wrap">
+  <h1 data-ko="조직도">組織図</h1>
+  <div class="tree" id="tree"></div>
+  <h2 data-ko="프로젝트">プロジェクト</h2>
+  <div class="projs" id="projs"></div>
+</main>
+
+<footer><div class="wrap"><span>© 2026 REMITECH</span></div></footer>
+
+<script type="module">
+import { renderWho, tr } from '/remitech/owner/owner-nav.js?v=12';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// 人：[部門, 名前, 役目]（日本語・한국어）。proj は [プロジェクト, 総括なら true]
+const TOP = { d: ['代表', '대표'], n: ['パク代表', '박 대표'], r: ['総括', '총괄'] };
+const ORG = [
+  { d: ['開発', '개발'], n: ['部長', '부장'], proj: [] },
+  { d: ['デザイン', '디자인'], n: ['ウニョン', '은영'], r: ['デザイナー', '디자이너'], proj: [['nacha', true]] },
+  { d: ['経営支援', '경영지원'], n: ['ソヒョン', '소현'], proj: [['nacha', false]] },
+  { d: ['マーケ1', '마케팅1'], n: ['スハ', '수하'], r: ['総括', '총괄'], proj: [['hiyoko', true]] },
+  { d: ['マーケ2', '마케팅2'], n: ['ヘジョン', '혜정'], r: ['総括', '총괄'], proj: [['hiyoko', false]] },
+  { d: ['秘書2', '비서2'], n: ['ひびき', '히비키'], r: ['SNSマーケ アップロード', 'SNS 마케팅 업로드'], proj: [] },
+];
+const PROJ = { nacha: ['NACHA', '#c0503f'], hiyoko: ['HIYOKO', '#d3a72a'] };
+const L = (a) => (a ? tr(a[0], a[1]) : '');
+const tag = ([id, lead]) => `<span class="tag${lead ? ' lead' : ''}" style="--c:${PROJ[id][1]}">${lead ? '★ ' : ''}${PROJ[id][0]}</span>`;
+const card = (x) => `<div class="p"><span class="d">${esc(L(x.d))}</span><span class="n">${esc(L(x.n))}</span>${x.r ? `<span class="r">${esc(L(x.r))}</span>` : ''}${x.proj && x.proj.length ? `<span class="tags">${x.proj.map(tag).join('')}</span>` : ''}</div>`;
+function draw() {
+  document.getElementById('tree').innerHTML = `<div class="top">${card(TOP)}</div><ul class="kids">${ORG.map((x) => `<li>${card(x)}</li>`).join('')}</ul>`;
+  document.getElementById('projs').innerHTML = Object.entries(PROJ).map(([id, [name, c]]) => {
+    const ms = ORG.filter((x) => x.proj.some((p) => p[0] === id)).sort((a, b) => b.proj.find((p) => p[0] === id)[1] - a.proj.find((p) => p[0] === id)[1]);
+    return `<section class="pj" style="--c:${c}"><h3>${name}</h3><ul>${ms.map((x) => `<li><span class="rl">${x.proj.find((p) => p[0] === id)[1] ? '★ ' + tr('総括', '총괄') : tr('メンバー', '멤버')}</span><span class="nm">${esc(L(x.n))}</span><span class="r">${esc(L(x.d))}</span></li>`).join('')}</ul></section>`;
+  }).join('');
+}
+draw();
+new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+document.addEventListener('tri-user', (e) => renderWho(e.detail));
+import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
+</script>
+</body>
+</html>

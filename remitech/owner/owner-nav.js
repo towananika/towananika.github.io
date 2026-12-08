@@ -6,8 +6,8 @@
 // 使い方：import { renderWho } from '/remitech/owner/owner-nav.js'; ログイン状態が変わるたびに renderWho(user)
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = {
-  ja: { board: '予約管理', posts: '投稿づくり', followers: 'フォロワー', tasks: 'タスク', mypage: 'マイページ', settings: '設定', old: '旧バージョン（リミテクハブ）', logout: 'ログアウト', login: 'ログイン', nav: 'メニュー' },
-  ko: { board: '예약 관리', posts: '게시물 작성', followers: '팔로워', tasks: '태스크', mypage: '마이페이지', settings: '설정', old: '이전 버전 (리미테크 허브)', logout: '로그아웃', login: '로그인', nav: '메뉴' },
+  ja: { board: '予約管理', posts: '投稿づくり', followers: 'フォロワー', tasks: 'タスク', org: '組織図', mypage: 'マイページ', settings: '設定', old: '旧バージョン（リミテクハブ）', logout: 'ログアウト', login: 'ログイン', nav: 'メニュー' },
+  ko: { board: '예약 관리', posts: '게시물 작성', followers: '팔로워', tasks: '태스크', org: '조직도', mypage: '마이페이지', settings: '설정', old: '이전 버전 (리미테크 허브)', logout: '로그아웃', login: '로그인', nav: '메뉴' },
 };
 const t = (k) => (L[document.documentElement.lang === 'ko' ? 'ko' : 'ja'])[k];
 // 言語（2026-12-08 remitech「わかりやすく」：全ページで同じ言語に）。設定で選ぶ 'board-lang'（ja／ko）。まだ選んでいなければ端末の言語。
@@ -34,14 +34,19 @@ const NAV = [
   ['/remitech/owner/posts/', 'posts', true],
   ['/remitech/owner/followers/', 'followers'],
   ['/remitech/owner/tasks/', 'tasks', true],  // 2026-12-08 remitech：旧バージョンのタスク機能をそのまま
+  ['/remitech/owner/org/', 'org', 'staff'],  // 2026-12-08 remitech「リミテクの組織図を作る。これは関係者のみ」
 ];
 // オーナーだけのメニュー（3つめが true）。2026-12-08 remitech「タスクは私のためのものであるため、オーナーのみ見えるメニューとする」「投稿管理（投稿づくり）も同じく」
 // オーナー以外（ログインなし・関係者）にはメニューも入口のカードも出さず、そのページを開いたら入口 /remitech/ へ送る
-const OWNER_PAGES = NAV.filter((x) => x[2]).map((x) => x[0]);
+const OWNER_PAGES = NAV.filter((x) => x[2] === true).map((x) => x[0]);
 const onOwnerPage = () => OWNER_PAGES.some((h) => location.pathname.startsWith(h));
-// 確かめ終わるまで、オーナーだけのページは中身を隠す
-if (onOwnerPage()) document.documentElement.classList.add('owner-wait');
-{ const st = document.createElement('style'); st.textContent = 'html.owner-wait body{visibility:hidden}html:not(.is-owner) [data-owner-only]{display:none!important}'; document.head.appendChild(st); }
+// 関係者以上だけのメニュー（3つめが 'staff'）。一般にはメニューもカードも出さず、開いたら入口 /remitech/ へ送る
+const STAFF_PAGES = NAV.filter((x) => x[2] === 'staff').map((x) => x[0]);
+const onStaffPage = () => STAFF_PAGES.some((h) => location.pathname.startsWith(h));
+let staffOk = false;
+// 確かめ終わるまで、オーナーだけ・関係者以上だけのページは中身を隠す
+if (onOwnerPage() || onStaffPage()) document.documentElement.classList.add('owner-wait');
+{ const st = document.createElement('style'); st.textContent = 'html.owner-wait body{visibility:hidden}html:not(.is-owner) [data-owner-only]{display:none!important}html:not(.is-owner):not(.is-staff) [data-staff-only]{display:none!important}'; document.head.appendChild(st); }
 // アカウントのメニュー
 const MENU = [
   ['/reel/mypage/', 'mypage'],
@@ -78,7 +83,7 @@ function renderNav() {
   if (!nav) { nav = document.createElement('nav'); nav.className = 'gnav'; (logo ? logo.after(nav) : wrap.prepend(nav)); }
   nav.setAttribute('aria-label', t('nav'));
   const own = isOwnerNow(); document.documentElement.classList.toggle('is-owner', own);
-  nav.innerHTML = NAV.filter((x) => !x[2] || own).map(([h, k]) => `<a href="${h}"${here().startsWith(h) ? ' aria-current="page"' : ''}>${t(k)}</a>`).join('');
+  nav.innerHTML = NAV.filter((x) => !x[2] || own || (x[2] === 'staff' && staffOk)).map(([h, k]) => `<a href="${h}"${here().startsWith(h) ? ' aria-current="page"' : ''}>${t(k)}</a>`).join('');
   document.body.classList.add('has-gnav');
   requestAnimationFrame(fitNav);
 }
@@ -94,6 +99,9 @@ export function renderWho(u) {
   last = u === undefined ? null : u; known = true;
   renderNav();
   if (onOwnerPage()) { if (u && isOwnerNow()) document.documentElement.classList.remove('owner-wait'); else { location.replace('/remitech/'); return; } }
+  if (!u) { staffOk = false; document.documentElement.classList.remove('is-staff'); }
+  else isStaff().then((ok) => { if (ok !== staffOk) { staffOk = ok; document.documentElement.classList.toggle('is-staff', ok); renderNav(); } });
+  if (onStaffPage()) { if (!u) { location.replace('/remitech/'); return; } isStaff().then((ok) => { if (ok) document.documentElement.classList.remove('owner-wait'); else location.replace('/remitech/'); }); }
   const el = document.getElementById('who'); if (!el) return;
   // ログインのボタン。幅の狭いスマホでは人の形の印だけにする（メニュー4つが1行に入るように。2026-12-08 公開にしたので未ログインの画面がふつうになった）
   if (!u) { el.innerHTML = `<a class="login-btn" href="${esc(loginHref())}" aria-label="${t('login')}"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>${t('login')}</span></a>`; return; }
