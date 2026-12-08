@@ -14,7 +14,7 @@
 // 言語は設定の board-lang（全ページ共通。owner-nav.js）
 try{const v=localStorage.getItem('board-lang');document.documentElement.lang=v==='ja'||v==='ko'?v:(/^ko/i.test(navigator.language||'')?'ko':'ja')}catch(e){}</script>
 <style>
-/* 投稿管理：プロジェクトごとの投稿管理の入口。予約管理（投稿予約ボード）とは別ページ（2026-12-04 remitech指定で分けた）。リミテクハブとも別。
+/* 投稿づくり（旧名：投稿管理）：プロジェクトごとの投稿管理の入口。予約管理（投稿予約ボード）とは別ページ（2026-12-04 remitech指定で分けた）。リミテクハブとも別。
    目の健康に優しく：真っ黒・真っ白を使わない、文字と地の差は読みやすい程度（約10:1）に抑える、彩度を下げる、
    文字は16px・行間ゆったり、光る色や細い線を減らす。OS の明るさ設定（ライト・ダーク）に合わせる。各プロジェクトは自分の色（彩度を落として）で見分ける */
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -64,6 +64,21 @@ h2{margin:32px 0 12px;font-size:14px;letter-spacing:.1em;color:var(--muted)}
 .gate p{margin:0}
 .links{display:flex;flex-wrap:wrap;gap:8px}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
+.more{display:none}
+/* スマホ（2026-12-08「わかりやすく」）：1画面目で投稿の一覧が見えるように。プロジェクトは1行で横にすべらせ、SNS とボタンは「くわしく」でたたむ */
+@media (max-width:640px){
+  main{padding-block:14px 32px}
+  h1{font-size:1.4rem}
+  .lead{margin-bottom:12px;font-size:14px;line-height:1.7}
+  .pick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:0 16px 2px}
+  .pick::-webkit-scrollbar{display:none}
+  .pick button{flex:none;padding:6px 12px;font-size:14px}
+  .proj{gap:8px;padding:12px 14px}
+  .proj h3{font-size:16px}
+  .more{display:inline-flex;margin-left:auto;font:700 13px var(--f);color:var(--link);background:none;border:0;padding:4px 2px;cursor:pointer}
+  #cur:not(.open) .sns,#cur:not(.open) .acts{display:none}
+  .pane{margin-top:10px;height:calc(100svh - 80px);min-height:480px;border-radius:8px}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -112,6 +127,7 @@ async function load() {
   if (!chans.some((c) => c.id === first)) { try { first = localStorage.getItem('owner-posts-proj') || ''; } catch {} }
   if (!chans.some((c) => c.id === first)) first = (chans.find((c) => POSTS[c.id]) || chans[0]).id;
   choose(first);
+  $('pick').querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 let CHANS = [];
 // 選んだプロジェクト：上に SNS・今月の数、下にそのプロジェクトの投稿管理（同じサイトのページを枠の中に出し、ヘッダーと足もとだけ隠す）
@@ -123,7 +139,8 @@ function choose(id) {
   const page = POSTS[id];
   const sns = (c.links || []).map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.kind)}</a></li>`).join('');
   $('cur').style.setProperty('--c', c.color || '#5b7bb0');
-  $('cur').innerHTML = `<h3>${esc(c.name)}<span class="badge${page ? ' on' : ''}">${page ? tr('使える', '사용 가능') : tr('準備中', '준비 중')}</span></h3>
+  $('cur').classList.remove('open');
+  $('cur').innerHTML = `<h3>${esc(c.name)}<button type="button" class="more" aria-expanded="false">${tr('くわしく', '자세히')}</button><span class="badge${page ? ' on' : ''}">${page ? tr('使える', '사용 가능') : tr('準備中', '준비 중')}</span></h3>
     <ul class="sns">${sns}</ul>
     <div class="stat" id="stat-${esc(id)}"></div>
     <div class="acts">${page ? `<a class="btn" href="${page}" target="_blank" rel="noopener">${tr('別のタブで開く', '새 탭에서 열기')}</a>` : '<span class="btn" aria-disabled="true">' + tr('まだ作れません', '아직 준비 중입니다') + '</span>'}<a class="btn" href="/remitech/old/#/prep/${esc(id)}">${tr('旧バージョンで見る', '이전 버전으로 보기')}</a></div>`;
@@ -131,7 +148,9 @@ function choose(id) {
   if (page) { if (f.dataset.src !== page) { f.dataset.src = page; f.src = page; } f.hidden = false; } else { f.hidden = true; f.removeAttribute('src'); f.dataset.src = ''; }
   if (id === 'reel') reelStat(); if (id === 'yuyu') yuyuStat();
 }
-$('pick').addEventListener('click', (e) => { const b = e.target.closest('button[data-id]'); if (b) choose(b.dataset.id); });
+$('pick').addEventListener('click', (e) => { const b = e.target.closest('button[data-id]'); if (b) { choose(b.dataset.id); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } });
+// スマホの「くわしく」：SNS とボタンを出す／たたむ
+$('cur').addEventListener('click', (e) => { const b = e.target.closest('.more'); if (!b) return; const o = $('cur').classList.toggle('open'); b.setAttribute('aria-expanded', String(o)); b.textContent = o ? tr('たたむ', '접기') : tr('くわしく', '자세히'); });
 $('pane').addEventListener('load', () => {
   try {
     const d = $('pane').contentDocument; if (!d || !d.head) return;

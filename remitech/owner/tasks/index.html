@@ -60,9 +60,10 @@ import { renderWho, getLang } from '/remitech/owner/owner-nav.js?v=8';
 document.addEventListener('tri-user', (e) => renderWho(e.detail));
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 
-// 枠の中の旧バージョン：タスクタブだけを見せる。言葉はこのページと同じ（旧バージョンの ?lang=、保存はしない）
+// 枠の中の旧バージョン：タスクタブだけを見せる。言葉と明るさはこのページと同じ（旧バージョンの ?lang= ?theme=、保存はしない）
 const f = document.getElementById('pane');
-const src = '/remitech/old/?lang=' + getLang() + '#tab=task';
+let th = 'auto'; try { th = localStorage.getItem('owner-theme') || 'auto'; } catch {}
+const src = '/remitech/old/?lang=' + getLang() + '&theme=' + th + '#tab=task';
 document.getElementById('newtab').href = src;
 f.src = src;
 let ro = null;
@@ -72,7 +73,9 @@ f.addEventListener('load', () => {
     const st = d.createElement('style');
     st.textContent = '.page{padding-top:16px!important;padding-bottom:24px!important}' +
       '.page>.top{border:0!important;padding:0!important;margin:0 0 8px!important;justify-content:flex-end!important}.page>.top>div:first-child{display:none!important}' +
-      '#nav,#subnav,.page>footer,#toTop{display:none!important}';
+      '#nav,#subnav,.page>footer,#toTop{display:none!important}' +
+      // 枠の上のボタン（ログイン・言語・明るさ）と英語の説明は隠す（2026-12-08）。済みにするのに要るのは編集用パスワードだけで、要るときは枠の中に入力欄が出る。言語と明るさは REMITECH の設定に合わせてある
+      '.page>.top,#navtip{display:none!important}';
     d.head.append(st);
     // 中身の高さに合わせて枠をのばす（ページ全体で1本のスクロールにする）
     const fit = () => { const h = d.documentElement.scrollHeight; if (h > 200) f.style.height = h + 'px'; };

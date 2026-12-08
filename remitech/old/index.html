@@ -1900,6 +1900,8 @@
   var THEMES = [["auto","◐"], ["light","☀"], ["dark","☾"]];
   var theme = "auto";
   try { var tv = localStorage.getItem("remitech-theme"); if (tv) theme = tv; } catch (e) {}
+  // ?theme=auto|light|dark でその明るさで開く（保存はしない）。REMITECH のタスクの枠が、設定の明るさに合わせるのに使う（2026-12-08）
+  try { var qtheme = new URLSearchParams(location.search).get("theme"); if (/^(auto|light|dark)$/.test(qtheme || "")) theme = qtheme; } catch (e) {}
   function applyTheme() {
     if (theme === "auto") document.documentElement.removeAttribute("data-theme");
     else document.documentElement.setAttribute("data-theme", theme);

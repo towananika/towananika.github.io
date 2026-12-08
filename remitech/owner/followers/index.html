@@ -87,6 +87,8 @@ h1{margin:0;font-size:18px;line-height:1.4;font-weight:700;letter-spacing:.04em;
 .flat .spark .ln{stroke:var(--flat)}.flat .spark .end{fill:var(--flat)}
 .num{font:700 17px/1 var(--num);font-variant-numeric:tabular-nums;text-align:right;letter-spacing:0}
 .stale .num{color:var(--muted);font-weight:500}
+/* 1週間より古い数字：増減のかわりに「11/5 から／更新なし」を2行で（2026-12-08「わかりやすく」） */
+.chg .stl{display:inline-block;font:500 11px/1.25 var(--f);text-align:right;color:var(--muted)}
 
 /* 行を押すと開く大きいチャート */
 .detail{grid-column:1/-1;padding:2px 0 8px;cursor:default}
@@ -186,7 +188,7 @@ const TX = {
   ja: {
     title: 'フォロワー', langs: '言語', colNum: 'フォロワー', colChg: '1か月', range: (a, b) => `${a} 〜 <b>${b}</b>`,
     tapRow: '行を押すとチャート', tapName: 'SNS名でアカウントへ',
-    stale: (d) => `最後の記録は ${d}`, recount: '数えなおす（旧バージョン）',
+    stale: (d) => `最後の記録は ${d}`, recount: '数えなおす（旧バージョン）', noUpd: (d) => `${d} から<br>更新なし`,
     people: (n) => `${n}人`, month: (s, pc, a, b) => `${a} → ${b} 人（<b>${s}</b>${pc}）`, noMonth: 'この1か月の記録なし', noChart: 'この1か月の記録はありません',
     countedOn: (d) => `${d} に数えた数`, at: (d) => `${d} 時点`, lastDay: (d) => `最後に数えた日 ${d}`, since: (d) => `（${d}から）`,
     dir: { up: '増加', down: '減少', flat: '変わらず', none: '記録なし' },
@@ -198,7 +200,7 @@ const TX = {
   ko: {
     title: '팔로워', langs: '언어', colNum: '팔로워', colChg: '1개월', range: (a, b) => `${a} ~ <b>${b}</b>`,
     tapRow: '줄을 누르면 차트', tapName: 'SNS 이름을 누르면 계정으로',
-    stale: (d) => `마지막 기록 ${d}`, recount: '다시 세기(이전 버전)',
+    stale: (d) => `마지막 기록 ${d}`, recount: '다시 세기(이전 버전)', noUpd: (d) => `${d} 이후<br>기록 없음`,
     people: (n) => `${n}명`, month: (s, pc, a, b) => `${a} → ${b}명 (<b>${s}</b>${pc})`, noMonth: '최근 1개월 기록 없음', noChart: '최근 1개월 기록이 없습니다',
     countedOn: (d) => `${d}에 센 수`, at: (d) => `${d} 기준`, lastDay: (d) => `마지막으로 센 날 ${d}`, since: (d) => ` (${d}부터)`,
     dir: { up: '증가', down: '감소', flat: '변동 없음', none: '기록 없음' },
@@ -287,7 +289,7 @@ function render() {
       items += `<div class="item ${v.dir}${stale ? ' stale' : ''}" data-k="${esc(k)}" tabindex="0" role="button" aria-expanded="${open.has(k)}" aria-label="${esc(t.aria(c.name, pname, fmt(v.cur.v), chgWord))}">
         ${name}
         <span class="num" title="${esc(title)}">${fmt(v.cur.v)}</span>
-        <span class="chg"${v.pc === null ? '' : ` title="${esc((v.pc > 0 ? '+' : '') + v.pc.toFixed(1) + '%' + t.since(md(v.base.t)))}"`}>${v.d === null ? md(v.cur.t) : (v.dir === 'up' ? '▲' : v.dir === 'down' ? '▼' : '±') + ' ' + fmt(Math.abs(v.d)) + (v.pc === null ? '' : `<small>${pct(v.pc)}</small>`)}</span>
+        <span class="chg"${v.pc === null ? '' : ` title="${esc((v.pc > 0 ? '+' : '') + v.pc.toFixed(1) + '%' + t.since(md(v.base.t)))}"`}>${stale ? `<span class="stl">${t.noUpd(md(v.cur.t))}</span>` : v.d === null ? md(v.cur.t) : (v.dir === 'up' ? '▲' : v.dir === 'down' ? '▼' : '±') + ' ' + fmt(Math.abs(v.d)) + (v.pc === null ? '' : `<small>${pct(v.pc)}</small>`)}</span>
         ${sparkSVG(v, end)}
         ${open.has(k) ? `<div class="detail" data-k="${esc(k)}"><div class="meta"><span>${v.d === null ? t.noMonth : t.month(sign(v.d), v.pc === null ? '' : ' · ' + (v.pc > 0 ? '+' : v.pc < 0 ? '−' : '±') + Math.abs(v.pc).toFixed(1) + '%', fmt(v.base.v), fmt(v.cur.v))}</span><span>${stale ? t.lastDay(md(v.cur.t)) : t.at(md(v.cur.t))}</span></div><div class="chart" data-k="${esc(k)}">${chartSVG(v, end, t.chart(c.name, pname))}<div class="tip" hidden></div></div></div>` : ''}
       </div>`;
