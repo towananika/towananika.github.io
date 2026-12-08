@@ -1,0 +1,130 @@
+/* NACHA 共通ヘッダー・フッター（2026-12-08）
+   全ページで同じ上メニューと下のフッターを出す。<body> の先頭で読み込む：
+     <script src="assets/chrome.js"></script>                ← ヘッダーと言語メニュー（site.js があるページ）
+     <script src="assets/chrome.js" data-lang="off"></script> ← site.js がないページ（言語メニューを出さない）
+   フッターはページの読み込み後に、下タブ（nav.tabs）の前へ入れる。
+   言葉は data-c の鍵で、この中の辞書から出す（site.js が出す 'nacha-lang' に合わせて切り替える）。 */
+(function(){
+  var me=document.currentScript;
+  var base=(me&&me.src||'').replace(/assets\/chrome\.js(\?.*)?$/,'');
+  var withLang=!(me&&me.dataset.lang==='off');
+  var T={
+    ja:{about:'ナチャについて',chars:'キャラクター',quiz:'診断',amulet:'お守り',road:'ロードマップ',home:'ホーム',login:'ログイン',my:'マイページ',menu:'メニュー',
+        f_tag:'カンボジア・プノンペンの実在のお寺「悠遊観音堂」で暮らす、小さな神様ナチャのファンサイトです。',f_site:'サイト',f_sns:'公式SNS',f_proj:'プロジェクト情報',hp:'公式サイト',shop:'販売サイト',trade:'取引所 Pionex',
+        unoff:'このサイトは非公式のファンサイトです。プロジェクトの正式な情報は公式サイトをご確認ください。'},
+    en:{about:'About Nacha',chars:'Characters',quiz:'Quiz',amulet:'Amulet',road:'Roadmap',home:'Home',login:'Log in',my:'My page',menu:'Menu',
+        f_tag:'A fan site for Nacha, the little god who lives at Yuyu Kannondo, a real temple in Phnom Penh, Cambodia.',f_site:'Site',f_sns:'Official SNS',f_proj:'Project info',hp:'Official site',shop:'Sale site',trade:'Exchange (Pionex)',
+        unoff:'This is an unofficial fan site. For official project information, please check the official site.'},
+    ko:{about:'나차 소개',chars:'캐릭터',quiz:'진단',amulet:'부적',road:'로드맵',home:'홈',login:'로그인',my:'마이페이지',menu:'메뉴',
+        f_tag:'캄보디아 프놈펜의 실제 사원 ‘유유관음당’에 사는 작은 신, 나차의 팬 사이트입니다.',f_site:'사이트',f_sns:'공식 SNS',f_proj:'프로젝트 정보',hp:'공식 사이트',shop:'판매 사이트',trade:'거래소 Pionex',
+        unoff:'이 사이트는 비공식 팬 사이트입니다. 프로젝트의 공식 정보는 공식 사이트에서 확인해 주세요.'},
+    zh:{about:'關於那茶',chars:'角色',quiz:'診斷',amulet:'御守',road:'路線圖',home:'首頁',login:'登入',my:'我的頁面',menu:'選單',
+        f_tag:'住在柬埔寨金邊真實寺廟「悠遊觀音堂」的小神明那茶的粉絲網站。',f_site:'網站',f_sns:'官方社群',f_proj:'專案資訊',hp:'官方網站',shop:'銷售網站',trade:'交易所 Pionex',
+        unoff:'本網站為非官方粉絲網站。專案的正式資訊請見官方網站。'},
+    zhs:{about:'关于那茶',chars:'角色',quiz:'诊断',amulet:'御守',road:'路线图',home:'首页',login:'登录',my:'我的页面',menu:'菜单',
+        f_tag:'住在柬埔寨金边真实寺庙“悠游观音堂”的小神明那茶的粉丝网站。',f_site:'网站',f_sns:'官方社交账号',f_proj:'项目信息',hp:'官方网站',shop:'销售网站',trade:'交易所 Pionex',
+        unoff:'本网站为非官方粉丝网站。项目的正式信息请见官方网站。'},
+    th:{about:'เกี่ยวกับนาจา',chars:'ตัวละคร',quiz:'แบบทดสอบ',amulet:'เครื่องราง',road:'โรดแมป',home:'หน้าแรก',login:'เข้าสู่ระบบ',my:'หน้าของฉัน',menu:'เมนู',
+        f_tag:'แฟนไซต์ของนาจา เทพตัวน้อยที่อาศัยอยู่ที่หยูหยูกวนอิมถัง วัดที่มีอยู่จริงในพนมเปญ กัมพูชา',f_site:'เว็บไซต์',f_sns:'โซเชียลทางการ',f_proj:'ข้อมูลโปรเจกต์',hp:'เว็บไซต์ทางการ',shop:'เว็บไซต์จำหน่าย',trade:'กระดานเทรด Pionex',
+        unoff:'นี่คือแฟนไซต์ที่ไม่เป็นทางการ โปรดตรวจสอบข้อมูลทางการของโปรเจกต์ที่เว็บไซต์ทางการ'},
+    km:{about:'អំពីណាចា',chars:'តួអង្គ',quiz:'តេស្ត',amulet:'ខ្មែរយ័ន្ត',road:'ផែនទីផ្លូវ',home:'ទំព័រដើម',login:'ចូល',my:'ទំព័ររបស់ខ្ញុំ',menu:'ម៉ឺនុយ',
+        f_tag:'គេហទំព័រអ្នកគាំទ្ររបស់ណាចា ទេវតាតូចដែលរស់នៅវត្តយូយូក្វាន់អ៊ីមដូ ភ្នំពេញ កម្ពុជា។',f_site:'គេហទំព័រ',f_sns:'បណ្តាញសង្គមផ្លូវការ',f_proj:'ព័ត៌មានគម្រោង',hp:'គេហទំព័រផ្លូវការ',shop:'គេហទំព័រលក់',trade:'ផ្សារ Pionex',
+        unoff:'នេះជាគេហទំព័រអ្នកគាំទ្រមិនផ្លូវការ។ សូមពិនិត្យព័ត៌មានផ្លូវការនៅគេហទំព័រផ្លូវការ។'},
+    id:{about:'Tentang Nacha',chars:'Karakter',quiz:'Kuis',amulet:'Jimat',road:'Peta jalan',home:'Beranda',login:'Masuk',my:'Halaman saya',menu:'Menu',
+        f_tag:'Situs penggemar Nacha, dewa kecil yang tinggal di Yuyu Kannondo, kuil nyata di Phnom Penh, Kamboja.',f_site:'Situs',f_sns:'Media sosial resmi',f_proj:'Info proyek',hp:'Situs resmi',shop:'Situs penjualan',trade:'Bursa Pionex',
+        unoff:'Ini adalah situs penggemar tidak resmi. Untuk info resmi proyek, silakan cek situs resmi.'}
+  };
+  function curLang(){
+    var l=document.documentElement.lang||'';
+    if(l==='zh-Hant')return 'zh';if(l==='zh-Hans')return 'zhs';
+    if(T[l])return l;
+    try{var s=localStorage.getItem('nacha-lang');if(s&&T[s])return s}catch(e){}
+    var n=(navigator.language||'ja').toLowerCase();
+    if(n.indexOf('zh')===0)return /hant|tw|hk|mo/.test(n)?'zh':'zhs';
+    var p=n.split('-')[0];if(p==='ms')p='id';
+    return T[p]?p:'en';
+  }
+  function loggedIn(){
+    try{var a=JSON.parse(localStorage.getItem('nacha-auth')||'null');return !!(a&&a.token&&a.exp>Date.now())}catch(e){return false}
+  }
+  var path=location.pathname.replace(/index\.html$/,'');
+  function here(sub){return path.slice(-('/nacha/'+sub).length)==='/nacha/'+sub}
+  function cur(sub){return here(sub)?' aria-current="page"':''}
+  var ICON={
+    x:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4l6.6 8.8L4.3 20h1.9l5.3-6 4.5 6H20l-6.9-9.2L19 4h-1.9l-4.9 5.5L8.1 4z" fill="currentColor"/></svg>',
+    ig:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></svg>',
+    tt:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h3c.2 2 1.6 3.6 3.5 3.8v3c-1.3 0-2.5-.4-3.5-1v6.4A5.6 5.6 0 1 1 11.4 9.6v3.1a2.6 2.6 0 1 0 2.6 2.6z" fill="currentColor"/></svg>',
+    yt:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="currentColor"/><path d="M10 9v6l5.2-3z" fill="#fff"/></svg>',
+    globe:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></svg>'
+  };
+  var LANGS=[['ja','日本語'],['en','English'],['ko','한국어'],['zh','繁體中文'],['zhs','简体中文'],['th','ภาษาไทย'],['km','ភាសាខ្មែរ'],['id','Bahasa Indonesia']];
+
+  /* ── ヘッダー ── */
+  var head='<header class="nh"><div class="nh-in">'+
+    '<a class="nh-logo" href="'+base+'"><span class="nh-seal" aria-hidden="true">那茶</span><b>NACHA</b></a>'+
+    '<nav class="nh-nav" id="nhNav" aria-label="メニュー">'+
+      '<a href="'+base+'#about" data-c="about"></a>'+
+      '<a href="'+base+'characters/" data-c="chars"'+cur('characters/')+'></a>'+
+      '<a href="'+base+'quiz/" data-c="quiz"'+cur('quiz/')+'></a>'+
+      '<a href="'+base+'amulet/" data-c="amulet"'+cur('amulet/')+'></a>'+
+      '<a class="nh-mobile-only" href="'+base+'roadmap/" data-c="road"'+cur('roadmap/')+'></a>'+
+    '</nav>'+
+    '<div class="nh-util">'+
+      '<a class="nh-acct" href="'+base+'team/" data-c="'+(loggedIn()?'my':'login')+'"'+cur('team/')+'></a>'+
+      (withLang?'<div class="nh-lang"><button class="nh-langbtn" id="langBtn" type="button" aria-label="Language" aria-haspopup="true" aria-expanded="false">'+ICON.globe+'<span id="currentLangLabel">日本語</span></button>'+
+        '<ul class="lmenu nh-lmenu" id="langMenu" hidden>'+LANGS.map(function(x){return '<li><button type="button" data-l="'+x[0]+'">'+x[1]+'</button></li>'}).join('')+'</ul></div>':'')+
+      '<button class="nh-menu" id="nhMenu" type="button" aria-expanded="false" aria-controls="nhNav"><span class="nh-bars" aria-hidden="true"></span><span class="vh" data-c="menu"></span></button>'+
+    '</div>'+
+  '</div></header>';
+  if(me&&me.parentNode)me.insertAdjacentHTML('afterend',head);else document.body.insertAdjacentHTML('afterbegin',head);
+
+  /* ── フッター ── */
+  function sns(cls,href,hit,icon,label){return '<a class="'+cls+'" href="'+href+'" target="_blank" rel="noopener" data-hit="'+hit+'">'+icon+'<span>'+label+'</span></a>'}
+  var foot='<footer class="nf"><div class="nf-in">'+
+    '<div class="nf-brand"><a class="nh-logo" href="'+base+'"><span class="nh-seal" aria-hidden="true">那茶</span><b>NACHA</b></a><p data-c="f_tag"></p></div>'+
+    '<nav class="nf-col" aria-label="Site"><h2 data-c="f_site"></h2><ul>'+
+      '<li><a href="'+base+'" data-c="home"></a></li>'+
+      '<li><a href="'+base+'#about" data-c="about"></a></li>'+
+      '<li><a href="'+base+'characters/" data-c="chars"></a></li>'+
+      '<li><a href="'+base+'quiz/" data-c="quiz"></a></li>'+
+      '<li><a href="'+base+'amulet/" data-c="amulet"></a></li>'+
+      '<li><a href="'+base+'roadmap/" data-c="road"></a></li>'+
+      '<li><a href="'+base+'team/" data-c="my"></a></li>'+
+    '</ul></nav>'+
+    '<div class="nf-col"><h2 data-c="f_sns"></h2><p class="nf-sns official">'+
+      sns('o-x','https://x.com/nacha_project','x-foot',ICON.x,'X')+
+      sns('o-ig','https://www.instagram.com/nacha_project/','ig-foot',ICON.ig,'Instagram')+
+      sns('o-tt','https://www.tiktok.com/@nacha_project','tt-foot',ICON.tt,'TikTok')+
+      sns('o-yt','https://www.youtube.com/channel/UCSL-AKI-8_qfWnOJYKSf26Q','yt-foot',ICON.yt,'YouTube')+
+    '</p></div>'+
+    '<div class="nf-col nf-proj"><h2 data-c="f_proj"></h2><ul>'+
+      '<li><a href="https://nacha.club/" target="_blank" rel="noopener" data-hit="hp-foot" data-c="hp"></a></li>'+
+      '<li><a href="https://sale.nacha.vip/" target="_blank" rel="noopener" data-hit="shop-foot" data-c="shop"></a></li>'+
+      '<li><a href="https://www.pionex.com/en/trade/NACHA_USDT/Manual" target="_blank" rel="noopener" data-hit="trade-foot" data-c="trade"></a></li>'+
+    '</ul></div>'+
+  '</div><p class="nf-note" data-c="unoff"></p><p class="nf-copy">© NACHA fan site</p></footer>';
+  function putFooter(){
+    if(document.querySelector('footer.nf'))return;
+    var tabs=document.querySelector('nav.tabs');
+    if(tabs)tabs.insertAdjacentHTML('beforebegin',foot);else document.body.insertAdjacentHTML('beforeend',foot);
+    paint();
+  }
+
+  /* ── 言葉 ── */
+  function paint(){
+    var d=T[curLang()]||T.en;
+    [].forEach.call(document.querySelectorAll('[data-c]'),function(e){var k=e.dataset.c;e.textContent=d[k]||T.ja[k]||''});
+  }
+  paint();
+  document.addEventListener('nacha-lang',paint);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',putFooter);else putFooter();
+
+  /* ── スマホのメニュー開閉 ── */
+  var mb=document.getElementById('nhMenu'),nav=document.getElementById('nhNav');
+  if(mb&&nav){
+    mb.addEventListener('click',function(ev){ev.stopPropagation();var open=mb.getAttribute('aria-expanded')!=='true';mb.setAttribute('aria-expanded',String(open));nav.classList.toggle('open',open)});
+    nav.addEventListener('click',function(ev){if(ev.target.closest('a')){mb.setAttribute('aria-expanded','false');nav.classList.remove('open')}});
+    document.addEventListener('click',function(ev){if(!ev.target.closest('.nh')){mb.setAttribute('aria-expanded','false');nav.classList.remove('open')}});
+    document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){mb.setAttribute('aria-expanded','false');nav.classList.remove('open')}});
+  }
+})();
