@@ -7,13 +7,13 @@
 // NACHA の動画は 12/1 から2日ごと（それ以外の日は予定なし）。NACHA の IG 動画はウニョンが担当。
 export const HIDE = { nacha: ['X 長文', 'X ことば（talk）', 'IG ストーリー'], hiyoko: ['投稿 13:00'] };
 // 行の始まる日（この日より前は予定なし）。キーは「チャンネル|SNS|時刻」（2026-12-07 remitech指定：HIYOKO X 午前は 12/12 から）
-export const START = { 'hiyoko|X|09:30': '2026-12-12', 'hiyoko|IG|17:01': '2026-12-08', 'hiyoko|FB|17:01': '2026-12-08' };
+export const START = { 'hiyoko|X|09:30': '2026-12-12', 'hiyoko|IG|17:01': '2026-12-08', 'hiyoko|FB|17:01': '2026-12-08', 'nacha|FB|20:01': '2026-12-09' };  // NACHA FB 動画は 2026-12-09 から（remitech指定で追加）
 // HIYOKO FB も同じ形（2026-12-08 remitech指定）：それまでの「フィード」（鍵 17:00）は「動画」へ、新しいフィードは鍵 17:01・12/8 から
 // HIYOKO IG：2026-12-07 に IG 動画の行を足した（remitech指定）。それまでの「フィード」の記録（鍵 17:00）は全部「動画」の行へ（行の名前を変えただけ）。
 // 新しいフィードの行は、同じ 17:00 投稿でも記録が重ならないよう鍵の時刻を 17:01 にし、画面には showTime（17:00）を出す。12/8 から
 // 午前・午後を名前に出す行（2026-12-07 remitech指定）。キーは「チャンネル|SNS」
 export const AMPM = ['hiyoko|X'];
-export const EVERY = { nacha: { labels: ['IG 動画', 'TikTok 動画', 'YouTube 動画'], from: '2026-12-01', days: 2 } };
+export const EVERY = { nacha: { labels: ['IG 動画', 'TikTok 動画', 'YouTube 動画', 'FB 動画'], from: '2026-12-01', days: 2 } };
 export const OWNER = { 'nacha|IG 動画': 'ウニョン' };
 // 枠の鍵「チャンネル|日付|SNS|時刻」
 export const slotKeyOf = (ch, r, date) => `${ch}|${date}|${(r.platforms || ['X'])[0]}|${timeOn(ch, r, date)}`;
@@ -71,4 +71,4 @@ export function nameOf(ch, r) {
   return { pf, kind: k };
 }
 // 行の名前の言葉の韓国語（表示だけ。前から順に置きかえる）
-export const KO_WORDS = [['IG ストーリー', 'IG 스토리'], ['ストーリー', '스토리'], ['フィード', '피드'], ['動画', '동영상'], ['スレッド', '스레드'], ['投稿予約', '게시 예약'], ['投稿', '게시'], ['午前', '오전'], ['午後', '오후'], ['長文', '장문'], ['ことば', '한마디'], ['返信', '답글']];
+export const KO_WORDS = [['IG ストーリー', 'IG 스토리'], ['ストーリー', '스토리'], ['フィード', '피드'], ['動画', '동영상'], ['スレッド', '스레드'], ['投稿予約', '게시 예약'], ['投稿', '게시'], ['午前', '오전'], ['午後', '오후'], ['長文', '장문'], ['ことば', '한마디'], ['返信', '답글'], ['未定', '미정']];

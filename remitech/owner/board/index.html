@@ -273,7 +273,7 @@ a.jump{text-decoration:none;display:inline-block}
 <script type="module">
 import { renderWho } from '/remitech/owner/owner-nav.js?v=12';
 import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
-import * as R from './rules.js?v=3';
+import * as R from './rules.js?v=4';
 // 投稿予約ボード（/remitech/owner/board/。オーナーだけが見る。2026-12-01 remitech指定で /board/ から移した）：すべてのプロジェクトの投稿予約（リミテクハブの予約タブと同じ記録）。ログインなしで見られる（状況だけ。本文は出さない）
 // - 行の決まり：/remitech/book_rows.json（チャンネルごとの予約の行。返信・確認の行は出さない）
 // - 予約の記録：ハブの公開 /book の slots（キー「チャンネル|日付|SNS|時刻」、scheduled・posted・skip）
@@ -477,7 +477,7 @@ function render(scroll) {
         return `<td class="${d === today ? 'today' : ''}${d < today ? ' past' : ''}" title="${x.title}">${x.dot}</td>`; }).join('');
       const who = own ? `<span class="tag">${T().owner} ${esc(tOwner(own))}</span>` : '';
       const nm = nameOf(c.id, r);
-      const label = `<span class="rn"><b>${esc(nm.pf)}</b>${nm.kind ? `<small>${esc(tw(nm.kind))}</small>` : ''}${who}</span><span class="rt">${esc(r.showTime || r.time || '')}</span>`;
+      const label = `<span class="rn"><b>${esc(nm.pf)}</b>${nm.kind ? `<small>${esc(tw(nm.kind))}</small>` : ''}${who}</span><span class="rt">${esc(tw(r.showTime || r.time || ''))}</span>`;
       const tip = T().tip[c.id + '|' + tw(r.label)];
       return `<th class="rowh" scope="row"${tip ? ` title="${esc(tip)}"` : ''}>${label}${tip ? ' <small>ⓘ</small>' : ''}</th>${cells}</tr>`;
     });
@@ -522,7 +522,7 @@ function renderDay() {
     const tr = rows.map(({ r, xs }) => {
       const nm = nameOf(c.id, r);
       xs.forEach((x) => { if (x.s !== 'off' && x.s !== 'skip') { pp++; if (x.s !== 'todo') po++; } });
-      return `<tr style="--c:${esc(c.color || '#5b7bb0')}"><th scope="row"><b>${esc(nm.pf)}</b>${nm.kind ? ` <small>${esc(tw(nm.kind))}</small>` : ''}<span class="wt">${esc(r.showTime || r.time || '')}</span></th>` +
+      return `<tr style="--c:${esc(c.color || '#5b7bb0')}"><th scope="row"><b>${esc(nm.pf)}</b>${nm.kind ? ` <small>${esc(tw(nm.kind))}</small>` : ''}<span class="wt">${esc(tw(r.showTime || r.time || ''))}</span></th>` +
         xs.map((x, i) => `<td class="${days[i] === today ? 'today' : ''}${days[i] < today ? ' past' : ''}" title="${x.title}">${x.dot}</td>`).join('') + '</tr>';
     }).join('');
     plan += pp; ok += po;

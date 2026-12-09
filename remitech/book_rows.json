@@ -247,7 +247,17 @@
           ],
           "time": "20:00",
           "label": "FB フィード",
-          "note": "NACHA が管理する Facebook アカウント https://www.facebook.com/profile.php?id=61590194543160 （2026-12-06 remitech指定で追加。時刻は IG フィードに合わせた）"
+          "note": "NACHA が管理する Facebook アカウント https://www.facebook.com/profile.php?id=61590194543160 （2026-12-06 remitech指定で追加。時刻は IG フィードに合わせた） 2026-12-09 remitech「投稿時刻は不明」「FB フィードも」→ 画面は「未定」（記録の鍵は 20:00 のまま）",
+          "showTime": "未定"
+        },
+        {
+          "platforms": [
+            "FB"
+          ],
+          "time": "20:01",
+          "showTime": "未定",
+          "label": "FB 動画",
+          "note": "2026-12-09 remitech「NachaのFB 動画ついか。投稿時刻は不明」で追加。ほかの NACHA の動画と同じく 12/1 から2日ごと（rules.js EVERY）、12/9 から（START）。鍵の時刻 20:01 は FB フィード（20:00）と重ならないため"
         },
         {
           "platforms": [
