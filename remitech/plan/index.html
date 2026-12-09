@@ -47,6 +47,7 @@ h1{margin:0 0 4px;font-size:1.5rem;line-height:1.4}
 .pm-h h2{margin:0;font-size:18px}
 .pm-theme{font-weight:700;margin:6px 0 2px}
 .pm-meta{font-size:13px;color:var(--muted)}
+.pm-meta.pm-late{color:var(--bad)}
 .pm-badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px}
 .pm-badge.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 .pm-badge.no{background:color-mix(in srgb,var(--link) 14%,transparent);color:var(--link)}
@@ -187,6 +188,6 @@ document.addEventListener('tri-user', (e) => renderWho(e.detail));
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 </script>
 <script src="/remitech/posts-core.js?v=3"></script>
-<script src="plan.js?v=17"></script>
+<script src="plan.js?v=18"></script>
 </body>
 </html>
