@@ -21,7 +21,8 @@
       .then(function(r){return r.json().catch(function(){return {}})})
       .then(function(j){if(j.ok&&j.token)done(j);else $('gMsg').textContent=msg(j.error||(j.service?'ready':'google'))},function(){$('gMsg').textContent=msg('net')});
   },'signup_with').then(function(ok){$('gBtn').hidden=!ok});
-  function done(j){try{localStorage.setItem(KEY,JSON.stringify({token:j.token,exp:j.exp,user:j.user}));localStorage.setItem(HUBKEY,JSON.stringify({token:j.token,exp:j.exp,user:{id:j.user.id,member:false,admin:false}}))}catch(e){}location.href='../team/'}
+  if(/[?&]next=daily(&|$)/.test(location.search))[].forEach.call(document.querySelectorAll('.afoot a[href="../team/"]'),function(a){a.href='../team/?next=daily'});
+  function done(j){try{localStorage.setItem(KEY,JSON.stringify({token:j.token,exp:j.exp,user:j.user}));localStorage.setItem(HUBKEY,JSON.stringify({token:j.token,exp:j.exp,user:{id:j.user.id,member:false,admin:false}}))}catch(e){}location.href=/[?&]next=daily(&|$)/.test(location.search)?'../daily/':'../team/'}
   $('joinForm').addEventListener('submit',function(ev){
     ev.preventDefault();
     var em=$('jEmail').value.trim().toLowerCase(),pw=$('jPw').value,pw2=$('jPw2').value;
