@@ -694,9 +694,16 @@
   .lkname i.lkmeta{ display:flex; align-items:center; flex-wrap:nowrap; gap:3px 7px; overflow:hidden; white-space:nowrap; }
   .lkname i.lkmeta > span:first-child{ flex:0 0 auto; }
   .lkrow .lklink{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; word-break:normal; }
-  .lkkeywords{ display:inline-flex; flex-wrap:nowrap; gap:3px 6px; min-width:0; max-width:100%; overflow:hidden; }
-  .lkkeyword{ display:inline-block; max-width:7em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-    color:var(--wood); font-size:11px; text-decoration:none; }
+  .lkkeywords{ display:inline-flex; flex-wrap:nowrap; gap:4px; min-width:0; max-width:100%; overflow:hidden;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent); mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent); }
+  /* タグは小さな札（2026-12-09 remitech「タグがもっと見やすく」）。1つずつ省かず、入りきらない分は右端でうすく消す */
+  .lkkeyword{ flex:0 0 auto; display:inline-block; white-space:nowrap; padding:1px 7px; border-radius:999px;
+    background:color-mix(in srgb, var(--wood) 12%, transparent); color:var(--wood); font-size:11.5px; line-height:1.6; text-decoration:none; }
+  /* 名前の前の SNS のロゴ（X・IG は字を出さない） */
+  .lkttl2{ display:flex!important; align-items:center; gap:6px; }
+  .lkttl2 .pfi{ width:16px; height:16px; flex:0 0 auto; margin:0; vertical-align:0; }
+  .lkn{ flex:0 0 auto; font-variant-numeric:tabular-nums; }
+  .vh{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   .lkkeyword:hover, .lkkeyword:focus-visible{ text-decoration:underline; }
   .lkbtns{ flex:0 0 auto; display:flex; gap:6px; margin-left:auto; }
   .lkc.lkbig{ width:66px; min-height:44px; margin:0; font-size:13px; border-radius:10px; }
@@ -6985,7 +6992,10 @@
       try { host = li.url ? new URL(li.url).hostname : ""; } catch (e) { host = ""; }
       return '<b>' + esc(tl(li.title)) + '</b><i>' + (host ? '<a class="lklink" href="' + esc(li.url) + '" target="_blank" rel="noopener">' + esc(host) + ' \u2197</a>' : "") + '</i>';
     }
-    return '<b>' + esc(csv ? t("lkCsv") : c.name) + '</b><i class="lkmeta"><span>' + (csv ? "" : pfIco(li.platform)) + esc(csv ? c.name : pfn(li.platform) + (n ? " \u00b7 " + n : "")) + '</span>' + (keywords && !csv ? lkKeywordsHTML(li) : "") + '</i>';
+    // 2026-12-09 remitech指定：X・IG は名前の字ではなくロゴで分かるように（名前の前に大きめのロゴ。字は読み上げ用にだけ残す）。タグは見やすく
+    if (csv) return '<b>' + esc(t("lkCsv")) + '</b><i class="lkmeta"><span>' + esc(c.name) + '</span></i>';
+    return '<b class="lkttl2" title="' + esc(pfn(li.platform)) + '">' + pfIco(li.platform) + '<span class="vh">' + esc(pfn(li.platform)) + ' </span>' + esc(c.name) + '</b>' +
+      '<i class="lkmeta">' + (n ? '<span class="lkn">' + esc(n) + '</span>' : "") + (keywords ? lkKeywordsHTML(li) : "") + '</i>';
   }
   function lkMonday(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; }
 
