@@ -140,10 +140,10 @@ window.NachaSeason=(function(){
       '<a href="'+base+'quiz/" data-c="quiz"'+cur('quiz/')+'></a>'+
       '<a href="'+base+'amulet/" data-c="amulet"'+cur('amulet/')+'></a>'+
       '<a class="nh-mobile-only" href="'+base+'roadmap/" data-c="road"'+cur('roadmap/')+'></a>'+
-      (staff()?'<a class="nh-mobile-only" href="'+base+'manage/" data-c="manage"'+cur('manage/')+'></a>':'')+
+      '<a class="nh-mobile-only nh-manage-m" href="'+base+'manage/" data-c="manage"'+cur('manage/')+(staff()?'':' hidden')+'></a>'+
     '</nav>'+
     '<div class="nh-util">'+
-      (staff()?'<a class="nh-acct nh-manage" href="'+base+'manage/" data-c="manage"'+cur('manage/')+'></a>':'')+
+      '<a class="nh-acct nh-manage" href="'+base+'manage/" data-c="manage"'+cur('manage/')+(staff()?'':' hidden')+'></a>'+
       '<a class="nh-acct" href="'+base+'team/" data-c="'+(loggedIn()?'my':'login')+'"'+cur('team/')+'></a>'+
       (withLang?'<div class="nh-lang"><button class="nh-langbtn" id="langBtn" type="button" aria-label="Language" aria-haspopup="true" aria-expanded="false">'+ICON.globe+'<span id="currentLangLabel">日本語</span></button>'+
         '<ul class="lmenu nh-lmenu" id="langMenu" hidden>'+LANGS.map(function(x){return '<li><button type="button" data-l="'+x[0]+'">'+x[1]+'</button></li>'}).join('')+'</ul></div>':'')+
@@ -151,6 +151,21 @@ window.NachaSeason=(function(){
     '</div>'+
   '</div></header>';
   if(me&&me.parentNode)me.insertAdjacentHTML('afterend',head);else document.body.insertAdjacentHTML('afterbegin',head);
+  /* 管理ボタンの区分を取り直す（2026-12-09 remitech「管理画面のボタンがみえない」）。
+     ハブ（remitech-auth）だけでログインした人や、古い区分が残っている人のため、10分に1回だけ /nacha/auth/renew で区分を聞く（マイページと同じ）。 */
+  (function(){
+    function rd(k){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v&&v.token&&v.exp>Date.now()?v:null}catch(e){return null}}
+    var a=rd('nacha-auth')||rd('remitech-auth');if(!a||!window.fetch)return;
+    var last=0;try{last=+localStorage.getItem('nacha-role-at')||0}catch(e){}
+    if(Date.now()-last<600000&&rd('nacha-auth'))return;
+    fetch('https://remitech-chores.jaykim-can.workers.dev/nacha/auth/renew',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','Authorization':'Bearer '+a.token},body:'{}'})
+      .then(function(r){return r.json()}).then(function(j){
+        if(!j||!j.ok||!j.user)return;
+        try{localStorage.setItem('nacha-auth',JSON.stringify({token:a.token,exp:j.exp||a.exp,user:j.user}));localStorage.setItem('nacha-role-at',String(Date.now()))}catch(e){}
+        var on=staff();document.querySelectorAll('.nh-manage,.nh-manage-m').forEach(function(x){x.hidden=!on});
+        var acct=document.querySelector('.nh-util .nh-acct:not(.nh-manage)');if(acct&&acct.dataset.c==='login'){acct.dataset.c='my';acct.textContent=(T[curLang()]||T.ja).my||acct.textContent}
+      },function(){});
+  })();
 
   /* ── フッター ── */
   function sns(cls,href,hit,icon,label){return '<a class="'+cls+'" href="'+href+'" target="_blank" rel="noopener" data-hit="'+hit+'">'+icon+'<span>'+label+'</span></a>'}
