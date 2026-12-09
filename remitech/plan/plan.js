@@ -13,7 +13,9 @@
   // 共通ログイン（オーナー）でも読めるように。NACHA・ハブのログインの鍵があればそれを先に使う（posts-core）
   C.setToken(function () { return window.triToken ? window.triToken() : ''; });
   var $ = function (id) { return document.getElementById(id); };
-  var me = null, proj = 'nacha', write = false, view = 'work', names = [], sns = '', month = '', doc = null, filter = 'all', editing = null, pending = null, first = true, showPast = false, keepOpen = '';
+  var me = null, proj = 'nacha', write = false, view = 'work', names = [], sns = '', month = '', doc = null, filter = 'all', editing = null, pending = null, first = true, showPast = false, keepOpen = '', wk = '', sel = '', cache = {}, ACC = null;
+  var MON = new WeakMap();  // 日 → その日の入っている月（週が月をまたぐとき用）
+  function mOf(day) { return MON.get(day) || (doc && doc.month) || ''; }
   // 予約済みは予約管理ボードと同じ記録（ハブの /book）を読む・書く（2026-12-09 remitech「９日投稿済みなの？」「治して」）
   var BOOK = 'https://remitech-chores.jaykim-can.workers.dev/book', R = null, BK = { slots: {}, memos: {} }, ROWS = null, BM = null;
   var PF = { x: ['X'], ig: ['IG', 'IGS'], fb: ['FB'], tt: ['TT'], yt: ['YT'], tg: ['TG'] };
@@ -53,13 +55,20 @@
   }
   function loadList(pick) {
     $('pmList').textContent = T('読み込み中…', '불러오는 중…');
-    C.list(proj).then(function (j) {
+    cache = {};
+    Promise.all([C.list(proj), ACC || fetch('/remitech/posts.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return {}; })]).then(function (a) {
+      var j = a[0]; ACC = a[1] || {};
       write = !!j.write; if (!write && view === 'admin') view = 'work'; drawView();
       names = (j.list || []).map(function (x) { return x.name; }).sort();
-      var snsList = Object.keys(C.SNS).filter(function (k) { return names.some(function (n) { return n.indexOf(k + '-') === 0; }); });
+      // SNS は企画のあるものに加えて、そのプロジェクトのアカウント（posts.json）も全部出す（2026-12-09 remitech「プロジェクトとSNSを選択できるように」）
+      var KIND = { X: 'x', Instagram: 'ig', Facebook: 'fb', TikTok: 'tt', YouTube: 'yt', Threads: 'th', Telegram: 'tg' };
+      var acc = (((ACC.channels || []).filter(function (c) { return c.id === proj; })[0] || {}).links || []).map(function (l) { return KIND[l.kind]; });
+      var has = function (k) { return names.some(function (n) { return n.indexOf(k + '-') === 0; }); };
+      var snsList = Object.keys(C.SNS).filter(function (k) { return has(k) || acc.indexOf(k) >= 0; });
+      if (sns && !has(sns) && snsList.indexOf(sns) >= 0) { /* 企画のない SNS を選んだまま */ } else if (!has(sns)) sns = snsList.filter(has)[0] || snsList[0] || '';
       if (pick) { sns = pick.split('-')[0]; month = pick.slice(sns.length + 1); }
       if (snsList.indexOf(sns) < 0) sns = snsList[0] || '';
-      drawSns(snsList);
+      drawSns(snsList, has);
       drawMonths();
     });
   }
@@ -70,16 +79,16 @@
     $('pmAll').hidden = view !== 'all'; $('pmList').hidden = view === 'admin'; $('pmAdmin').hidden = view !== 'admin'; $('pmTools').hidden = !write && !(me && me.all);
     $('pmNewBtn').hidden = $('pmFileBtn').hidden = !write;
   }
-  function drawSns(list) {
-    var t = $('pmSns'); t.textContent = ''; t.hidden = list.length < 2;  // 1つしかないときは出さない（2026-12-09 remitech「削除」）
-    list.forEach(function (k) { var b = el('button', null, C.SNS[k] || k); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === sns)); b.addEventListener('click', function () { sns = k; drawSns(list); drawMonths(); }); t.appendChild(b); });
+  function drawSns(list, has) {
+    var t = $('pmSns'); t.textContent = ''; t.hidden = !list.length;  // いつも出す（企画のない SNS はうすく。押すと「まだありません」）
+    list.forEach(function (k) { var b = el('button', has && !has(k) ? 'na' : null, C.SNS[k] || k); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === sns)); b.addEventListener('click', function () { sns = k; cache = {}; drawSns(list, has); drawMonths(); }); t.appendChild(b); });
   }
   function drawMonths() {
     var s = $('pmMonth'); s.textContent = '';
     var ms = names.filter(function (n) { return n.indexOf(sns + '-') === 0; }).map(function (n) { return n.slice(sns.length + 1); }).sort().reverse();
     if (!ms.length) {
       var o = el('option', null, T('まだ登録がありません', '아직 등록이 없습니다')); o.value = ''; s.appendChild(o);
-      doc = null; $('pmStats').textContent = ''; $('pmChips').textContent = ''; $('pmSum').textContent = '';
+      doc = null; $('pmAlert').hidden = true; $('pmMonth').hidden = false; $('pmList').className = ''; $('pmList').style.height = ''; document.body.classList.remove('pm-screen'); $('pmStats').textContent = ''; $('pmChips').textContent = ''; $('pmSum').textContent = '';
       $('pmList').textContent = ''; $('pmList').appendChild(el('p', 'card note2', write ? T('まだ投稿の企画がありません。「管理」の「＋ 新しい月をつくる」から始められます。', '아직 게시물 기획이 없습니다. 「관리」의 「＋ 새 달 만들기」에서 시작할 수 있습니다.') : T('まだ投稿の企画がありません。', '아직 게시물 기획이 없습니다.')));
       if (pending && pending.view) draw();
       return;
@@ -94,7 +103,7 @@
     $('pmList').textContent = T('読み込み中…', '불러오는 중…');
     Promise.all([C.get(proj, sns + '-' + month), loadBook()]).then(function (a) { var j = a[0];
       if (j.status !== 200 || !j.days) { $('pmList').textContent = T('読み込めませんでした', '불러오지 못했습니다') + err(j); return; }
-      delete j.status; doc = j; editing = null; draw();
+      delete j.status; doc = j; cache[sns + '-' + month] = j; editing = null; draw();
       // 作業では上の「やり残し」「今日」が先に見えるよう、今日の行へは動かない（2026-12-09 remitech「画面を見て改善して」）
       if (first) { first = false; var t = view !== 'work' && $('d' + C.todayKst()); if (t) t.scrollIntoView({ block: 'start' }); }
     });
@@ -110,7 +119,7 @@
   }
   function bookRows(day) {
     if (!R || !ROWS || !doc) return [];
-    var pfs = PF[doc.sns] || [], di = C.iso(day, doc.month);
+    var pfs = PF[doc.sns] || [], di = C.iso(day, mOf(day));
     return R.rowsIn(ROWS.groups || [], proj).filter(function (r) { return pfs.indexOf((r.platforms || ['X'])[0]) >= 0; })
       .map(function (r) { return { r: r, st: R.stateIn({ slots: BK.slots, memos: BK.memos, local: {}, yuyu: { months: new Set(), days: {} } }, proj, r, di) }; })
       .filter(function (x) { return x.st !== 'off'; });
@@ -123,7 +132,7 @@
   }
   // 予約管理ボードの丸と同じ動き：オーナー・green の役割は まだ→確定、仮→確定、確定→まだ。ほかの役割は まだ⇄仮
   function bookToggle(day, x, btn) {
-    var r = x.r, di = C.iso(day, doc.month), cur = x.st, own = green();
+    var r = x.r, di = C.iso(day, mOf(day)), cur = x.st, own = green();
     if (cur === 'ok' && !own) { toast(T('確定した予約は、オーナーかジソンだけが戻せます', '확정된 예약은 오너나 지손만 되돌릴 수 있습니다')); return; }
     var ok = 'ok|' + R.slotKeyOf(proj, r, di), fix = (BM.owner ? 'owner' : 'role:' + ((BM.role && BM.role.name) || '')) + ':' + C.todayKst();
     var keys = (r.platforms || ['X']).map(function (pf) { return proj + '|' + di + '|' + pf + '|' + R.timeOn(proj, r, di); });
@@ -142,6 +151,74 @@
   function textOf(day) { var s = (day.slots || [])[0] || {}; return (s.en || s.ja || s.ko || '').trim(); }
   function hasText(day) { return (day.slots || []).some(function (s) { return (s.en || s.ja || s.ko || '').trim(); }); }
   function stat(label, n, all) { var d = el('div', 'pm-stat'); d.appendChild(el('b', null, all == null ? String(n) : n + ' / ' + all)); d.appendChild(document.createTextNode(label)); if (all) { var i = el('i'), x = el('s'); x.style.width = Math.round(n / all * 100) + '%'; i.appendChild(x); d.appendChild(i); } return d; }
+  // ---- 作業：週（月曜はじまり）。左に7日、右に選んだ日（2026-12-09 remitech「週別に」→ 1画面の案 C）----
+  function addD(iso, n) { return new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
+  function monOf(iso) { var dt = new Date(iso + 'T00:00:00Z'); return addD(iso, -((dt.getUTCDay() + 6) % 7)); }
+  function dl(iso) { var dt = new Date(iso + 'T00:00:00Z'); return (dt.getUTCMonth() + 1) + '/' + dt.getUTCDate() + T('（', '(') + DOWS[dt.getUTCDay()] + T('）', ')'); }
+  // 読みこんだ月の日を全部（MON に月を覚えさせる）
+  function allDays() {
+    var out = [];
+    Object.keys(cache).forEach(function (k) { var d = cache[k]; if (!d || !d.days || k.indexOf(sns + '-') !== 0) return; d.days.forEach(function (day) { MON.set(day, d.month); out.push(day); }); });
+    return out;
+  }
+  function dayAt(iso) { var m = iso.slice(0, 7), d = cache[sns + '-' + m]; if (!d || !d.days) return null; var key = +iso.slice(5, 7) + '/' + +iso.slice(8); for (var i = 0; i < d.days.length; i++) if (d.days[i].date === key) { MON.set(d.days[i], d.month); return { day: d.days[i], i: i, doc: d }; } return null; }
+  // 週にかかる月（前の月・次の月）がまだなら読んでから描く
+  function needMonths() {
+    var ms = [wk.slice(0, 7), addD(wk, 6).slice(0, 7)], t = C.todayKst(); [addD(t, -3).slice(0, 7)].forEach(function (m) { if (ms.indexOf(m) < 0) ms.push(m); });
+    return ms.filter(function (m) { return !(sns + '-' + m in cache) && names.indexOf(sns + '-' + m) >= 0; });
+  }
+  var loadingWk = false;
+  function drawWork(L, t) {
+    if (!wk) wk = monOf(t);
+    var need = needMonths();
+    if (need.length) {
+      if (!loadingWk) { loadingWk = true; Promise.all(need.map(function (m) { return C.get(proj, sns + '-' + m).then(function (j) { if (j.status === 200 && j.days) { delete j.status; cache[sns + '-' + m] = j; } else cache[sns + '-' + m] = null; }, function () { cache[sns + '-' + m] = null; }); })).then(function () { loadingWk = false; draw(); }); }
+      L.appendChild(el('p', 'card note2', T('読み込み中…', '불러오는 중…'))); return;
+    }
+    need.forEach(function (m) { cache[sns + '-' + m] = null; });
+    var w6 = addD(wk, 6);
+    if (!sel || sel < wk || sel > w6) { sel = t >= wk && t <= w6 ? t : wk; for (var q = 0; q < 7 && !dayAt(sel); q++) sel = addD(wk, q); if (!dayAt(sel)) sel = t >= wk && t <= w6 ? t : wk; }  // 今週なら今日、ほかの週は企画のある最初の日
+    // 選んだ日の月を「いまの月」にする（編集・保存はその月の企画に）
+    var cur = dayAt(sel);
+    if (cur && cur.doc !== doc) { doc = cur.doc; month = doc.month; $('pmMonth').value = month; }
+    // やり残し（上の行の右に1つの札。押すとその日へ）
+    var tl = todo(t), al = $('pmAlert');
+    al.hidden = !tl.length; al.textContent = T('やり残し ', '남은 작업 ') + tl.length; al.title = tl.map(function (x) { return x[1]; }).join('\n');
+    al.onclick = function () { if (tl[0]) openDay(tl[0][0]); };
+    // 左：週の一覧
+    var left = el('section', 'card pm-wl'), nav = el('div', 'pm-wkn');
+    var go = function (n) { wk = n; sel = ''; editing = null; draw(); };
+    var pv = el('button', 'pm-cp', '◀'); pv.type = 'button'; pv.title = T('前の週', '지난주'); pv.addEventListener('click', function () { go(addD(wk, -7)); });
+    var nx = el('button', 'pm-cp', '▶'); nx.type = 'button'; nx.title = T('次の週', '다음 주'); nx.addEventListener('click', function () { go(addD(wk, 7)); });
+    var lb = el('b', null, dl(wk) + ' 〜 ' + dl(w6));
+    nav.appendChild(pv); nav.appendChild(lb); nav.appendChild(nx);
+    if (wk === monOf(t)) lb.appendChild(el('span', 'pm-tw', T('今週', '이번 주')));
+    else { var tw = el('button', 'pm-cp', T('今週へ', '이번 주로')); tw.type = 'button'; tw.addEventListener('click', function () { go(monOf(t)); }); nav.appendChild(tw); }
+    left.appendChild(nav);
+    for (var k = 0; k < 7; k++) (function (iso) {
+      var x = dayAt(iso), row = el('button', 'pm-wr' + (iso === sel ? ' on' : '') + (iso < t ? ' past' : '')); row.type = 'button';
+      var dt = new Date(iso + 'T00:00:00Z'), dd = el('b', null, +iso.slice(5, 7) + '/' + +iso.slice(8)); dd.appendChild(el('small', null, DOWS[dt.getUTCDay()] + (iso === t ? T('・今日', '·오늘') : ''))); row.appendChild(dd);
+      if (x) {
+        var day = x.day;
+        row.appendChild(el('span', 'pm-wt', day.theme || textOf(day).split('\n')[0] || T('（まだ書いていません）', '(아직 쓰지 않았습니다)')));
+        var sd = el('span', 'pm-st'), txt = hasText(day), img = C.hasImage(day);
+        sd.appendChild(el('span', 'pm-dot' + (txt ? ' ok' : ''), txt ? T('文 ✓', '문구 ✓') : T('文 —', '문구 —'))); sd.appendChild(el('span', 'pm-dot' + (img ? ' ok' : ''), img ? T('画像 ✓', '이미지 ✓') : T('画像 —', '이미지 —')));
+        var br = bookRows(day); if (br.length) { var nok = br.filter(function (y) { return y.st === 'ok'; }).length, ntm = br.filter(function (y) { return y.st === 'tmp'; }).length; sd.appendChild(el('span', 'pm-dot' + (nok === br.length ? ' ok' : ''), nok === br.length ? T('予約 ✓', '예약 ✓') : ntm && nok + ntm === br.length ? T('予約 仮', '예약 임시') : T('予約 ', '예약 ') + (br.length > 1 ? nok + '/' + br.length : '—'))); }
+        if (day.reply) sd.appendChild(el('span', 'pm-dot' + (day.replyDone ? ' ok' : ''), day.replyDone ? 'Reply ✓' : 'Reply —'));
+        row.appendChild(sd);
+      } else { row.classList.add('none'); row.appendChild(el('span', 'pm-wt', T('企画なし', '기획 없음'))); }
+      row.addEventListener('click', function () { sel = iso; editing = null; keepOpen = ''; draw(); });
+      left.appendChild(row);
+    })(addD(wk, k));
+    L.appendChild(left);
+    // 右：選んだ日
+    if (cur) L.appendChild(todayBox(cur.day, sel, cur.i));
+    else { var no = el('section', 'card pm-det'); no.appendChild(el('h2', null, dl(sel))); no.appendChild(el('p', 'pm-meta', T('この日の企画はありません。', '이 날의 기획이 없습니다.') + (write ? T('「管理」の「＋ 新しい月をつくる」から作れます。', '「관리」의 「＋ 새 달 만들기」에서 만들 수 있습니다.') : ''))); L.appendChild(no); }
+    fitScreen();
+  }
+  // 1画面に収める（PC）：一覧の高さを窓の下までにし、左右それぞれの中でスクロール
+  function fitScreen() { var L = $('pmList'); if (!L.classList.contains('pm-two')) return; L.style.height = Math.max(320, innerHeight - L.getBoundingClientRect().top - window.scrollY - 8) + 'px'; }
+  window.addEventListener('resize', fitScreen);
   function draw() {
     var d = pending && pending.view ? pending.doc : doc; if (!d) return;
     var n = C.counts(d), t = C.todayKst();
@@ -150,26 +227,16 @@
     $('pmSum').textContent = (d.title || '') + (d.savedAt ? T('　最後の保存 ', '　마지막 저장 ') + d.savedAt.slice(0, 10) + ' ' + (d.savedBy || '') : '');
     var preview = pending && pending.view;
     if (preview) { $('pmList').hidden = false; $('pmAll').hidden = false; }
-    // 作業：今日からの日だけ（月がまるごと過去なら全部）
-    var work = view === 'work' && !preview && d.month >= t.slice(0, 7);
+    // 作業：1週ずつ、左に週の一覧・右に選んだ日（2026-12-09 remitech が 1画面の案 C を選んだ）
+    var work = view === 'work' && !preview;
+    document.body.classList.toggle('pm-screen', work); $('pmMonth').hidden = work; $('pmAlert').hidden = true;
     var c = $('pmChips'); c.textContent = '';
     [['all', T('すべて', '전체'), n.all], ['from', T('今日から', '오늘부터'), n.from], ['noimg', T('画像なし', '이미지 없음'), n.no], ['notext', T('投稿文なし', '문구 없음'), n.all - n.text]].forEach(function (x) {
       var bt = el('button', filter === x[0] ? 'on' : '', x[1] + ' ' + x[2]); bt.type = 'button'; bt.setAttribute('role', 'tab'); bt.setAttribute('aria-selected', String(filter === x[0]));
       bt.addEventListener('click', function () { filter = x[0]; draw(); }); c.appendChild(bt);
     });
-    var L = $('pmList'); L.textContent = ''; var lastWeek = '';
-    // 作業でも、この月の今日より前の投稿を見られるように（2026-12-09 remitech「以前の投稿管理も見たい」）。前の月は上の月から選ぶ
-    var nPast = work ? d.days.filter(function (day) { return C.iso(day, d.month) < t; }).length : 0;
-    if (work) {
-      var tl = todo(d, t);
-      if (tl.length) { var a = el('div', 'card pm-alert'); a.appendChild(el('b', null, T('やり残し ', '남은 작업 ') + tl.length + T('件', '건')));
-        tl.forEach(function (x) { var rw = el('div', 'pm-ar'); rw.appendChild(el('span', null, x[1])); var ob = el('button', 'btn sm', T('ひらく', '열기')); ob.type = 'button'; ob.addEventListener('click', function () { openDay(x[0]); }); rw.appendChild(ob); a.appendChild(rw); });
-        L.appendChild(a); }
-      var td = d.days.filter(function (day) { return C.iso(day, d.month) === t; })[0];
-      if (td) L.appendChild(todayBox(td, t, d.days.indexOf(td)));
-    }
-    if (nPast) { var pb = el('button', 'btn alt sm pm-past', showPast ? T('これまでの投稿をたたむ', '지난 게시물 접기') : T('これまでの投稿を見る（', '지난 게시물 보기 (') + nPast + T('日）', '일)')); pb.type = 'button'; pb.setAttribute('aria-expanded', String(showPast)); pb.addEventListener('click', function () { showPast = !showPast; draw(); }); L.appendChild(pb); }
-    if (work && L.querySelector('.pm-today')) L.appendChild(el('p', 'pm-week pm-next', T('これからの投稿（ひらくと画像プロンプト・編集）', '앞으로의 게시물 (열면 이미지 프롬프트·편집)')));
+    var L = $('pmList'); L.textContent = ''; var lastWeek = ''; L.className = work ? 'pm-two' : ''; L.style.height = '';
+    if (work) { drawWork(L, t); return; }
     d.days.forEach(function (day, i) {
       var di = C.iso(day, d.month), img = C.hasImage(day), txt = hasText(day);
       if (work && di < t && !showPast) return;
@@ -225,7 +292,7 @@
     if (day.reply) { var rp = el('div', 'pm-slot'); rp.appendChild(el('h3', null, T('💬 Reply（投稿の下に返す）', '💬 Reply (게시물 아래에 답글)'))); rp.appendChild(el('div', 'pm-txt', day.reply)); replyCtl(day).forEach(function (n) { rp.appendChild(n); }); w.appendChild(rp); }
     if (write && !(pending && pending.view)) {
       if (editing === i) w.appendChild(editForm(day, i));
-      else { var eb = el('button', 'pm-cp', T('編集する', '편집하기')); eb.type = 'button'; eb.style.marginTop = '10px'; eb.addEventListener('click', function () { editing = i; draw(); var c = $('d' + C.iso(day, doc.month)); if (c) c.scrollIntoView(); }); w.appendChild(eb); }
+      else { var eb = el('button', 'pm-cp', T('編集する', '편집하기')); eb.type = 'button'; eb.style.marginTop = '10px'; eb.addEventListener('click', function () { editing = i; draw(); var c = $('d' + C.iso(day, mOf(day))); if (c) c.scrollIntoView(); }); w.appendChild(eb); }
     }
   }
   function bookRowEl(day, x) {
@@ -239,7 +306,7 @@
   }
   // 投稿のいちばん遅い時刻（韓国時間）と、それを過ぎたか
   function postTime(day) { return (day.slots || []).map(function (s) { return s.time || ''; }).filter(Boolean).sort().pop() || '00:00'; }
-  function posted(day) { return new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 16).replace('T', ' ') >= C.iso(day, doc.month) + ' ' + postTime(day); }
+  function posted(day) { return new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 16).replace('T', ' ') >= C.iso(day, mOf(day)) + ' ' + postTime(day); }
   // Reply のコピー・リプライ投稿（2026-12-09 remitech「リプライ完了ボタンを作って」→「リプライ投稿ってボタンが必要。押したらリプライ投稿済み」。記録は day.replyDone {at, by}。もう一度押すと取り消し）
   // 投稿の前は押せない（2026-12-09 remitech「９日はまだ投稿ないためリプライできないよ」）
   function replyCtl(day) {
@@ -254,12 +321,12 @@
   }
   // ---- 作業の上：やり残しと「今日やること」（2026-12-09 remitech が UI 案 A を選んだ）----
   function md(day, di) { var dt = new Date(di + 'T00:00:00Z'); return day.date + T('（', '(') + (day.dow || DOWS[dt.getUTCDay()]) + T('）', ')'); }
-  function openDay(di) { showPast = true; keepOpen = di; draw(); var c = $('d' + di); if (c) c.scrollIntoView({ block: 'start' }); }
-  function todo(d, t) {
+  function openDay(di) { wk = monOf(di); sel = di; draw(); }
+  function todo(t) {
     var out = [];
-    d.days.forEach(function (day) {
+    allDays().forEach(function (day) {
       // 直近3日だけ（古い日まで出すと並びすぎるため）
-      var di = C.iso(day, d.month); if (di > t || new Date(t) - new Date(di) > 3 * 864e5) return;
+      var di = C.iso(day, mOf(day)); if (di > t || new Date(t) - new Date(di) > 3 * 864e5) return;
       if (di < t && bookRows(day).some(function (x) { return x.st === 'todo'; })) out.push([di, md(day, di) + T('の予約がまだです', ' 예약이 아직입니다')]);
       if (day.reply && !day.replyDone && posted(day) && di >= '2026-12-09') out.push(  // リプライ完了の記録は 12/9 から
         [di, md(day, di) + T('のリプライがまだです', ' 답글이 아직입니다')]);
@@ -267,8 +334,8 @@
     return out;
   }
   function todayBox(day, di, i) {
-    var b = el('div', 'card pm-today'); b.appendChild(el('h2', null, T('今日 ', '오늘 ') + md(day, di)));
-    if (day.theme) b.appendChild(el('div', 'pm-tth', T('テーマ：', '테마: ') + day.theme));
+    var b = el('section', 'card pm-today pm-det'), h = el('h2', null, md(day, di)); if (di === C.todayKst()) h.appendChild(el('span', 'pm-tw', T('今日', '오늘')));
+    if (day.theme) h.appendChild(el('small', null, day.theme)); b.appendChild(h);
     var g = el('div', 'pm-steps');
     var step = function (n, title, done, sub, nodes) { var s = el('div', 'pm-step' + (done ? ' done' : '')), h = el('div'); h.appendChild(el('b', null, n + ' ' + title + (done ? ' ✓' : ''))); if (sub) h.appendChild(el('small', null, sub)); s.appendChild(h); var a = el('div', 'pm-sa'); nodes.forEach(function (x) { a.appendChild(x); }); s.appendChild(a); g.appendChild(s); };
     var txt = hasText(day), sl = (day.slots || []).filter(function (s) { return s.en && !NOSHOW.test(s.label || ''); });
@@ -288,14 +355,14 @@
   // 最新を読み直してから、その日の replyDone だけ変えて保存（ほかの人の編集を消さないため）
   // その日の replyDone（リプライ完了）。予約済みは予約管理ボードの記録（bookToggle）
   function mark(day, k, btn) {
-    var key = doc.sns + '-' + doc.month, at = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 16), di = C.iso(day, doc.month);
+    var key = doc.sns + '-' + mOf(day), at = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 16), di = C.iso(day, mOf(day));
     btn.disabled = true;
     C.get(proj, key).then(function (j) {
       if (j.status !== 200 || !j.days) throw j;
       delete j.status; var x = j.days.filter(function (d) { return d.date === day.date; })[0]; if (!x) throw { error: 'day' };
       var o = k === 'reply' ? x : (x.slots || [])[k], f = k === 'reply' ? 'replyDone' : 'booked'; if (!o) throw { error: 'slot' };
       if (o[f]) delete o[f]; else o[f] = { at: at, by: me.id };
-      return C.put(proj, j).then(function (r) { if (!r.ok) throw r; j.savedAt = r.at; j.savedBy = me.id; doc = j; keepOpen = di; draw(); toast(!o[f] ? T('取り消しました', '취소했습니다') : k === 'reply' ? T('リプライ投稿済みにしました', '답글 게시 완료로 했습니다') : T('予約済みにしました', '예약 완료로 했습니다')); });
+      return C.put(proj, j).then(function (r) { if (!r.ok) throw r; j.savedAt = r.at; j.savedBy = me.id; cache[key] = j; if (doc.month === j.month) doc = j; keepOpen = di; draw(); toast(!o[f] ? T('取り消しました', '취소했습니다') : k === 'reply' ? T('リプライ投稿済みにしました', '답글 게시 완료로 했습니다') : T('予約済みにしました', '예약 완료로 했습니다')); });
     }).catch(function (j) { btn.disabled = false; toast(T('保存できませんでした', '저장하지 못했습니다') + (j && (j.error || j.status) ? err(j) : '')); });
   }
   function field(f, label, value, rows) { f.appendChild(el('label', null, label)); var x = el(rows ? 'textarea' : 'input'); if (rows) x.rows = rows; else x.type = 'text'; x.value = value || ''; f.appendChild(x); return x; }
@@ -320,7 +387,7 @@
       x.theme = th.value.trim(); x.image = { has: cb.checked, file: fn.value.trim() }; x.memo = mm.value.trim();
       tas.forEach(function (t, k) { x.slots[k].en = t.en.value; }); x.reply = rta.value.trim(); if (!x.reply) delete x.reply;
       sv.disabled = true;
-      C.put(proj, nd).then(function (j) { sv.disabled = false; if (j.ok) { doc = nd; doc.savedAt = j.at; doc.savedBy = me.id; editing = null; draw(); toast(T('保存しました', '저장했습니다')); } else toast(T('保存できませんでした', '저장하지 못했습니다') + err(j)); }, function () { sv.disabled = false; toast(T('通信できませんでした', '통신하지 못했습니다')); });
+      C.put(proj, nd).then(function (j) { sv.disabled = false; if (j.ok) { doc = nd; doc.savedAt = j.at; doc.savedBy = me.id; cache[C.nameOf(nd)] = nd; editing = null; draw(); toast(T('保存しました', '저장했습니다')); } else toast(T('保存できませんでした', '저장하지 못했습니다') + err(j)); }, function () { sv.disabled = false; toast(T('通信できませんでした', '통신하지 못했습니다')); });
     });
     r.appendChild(sv); r.appendChild(cn); f.appendChild(r); return f;
   }

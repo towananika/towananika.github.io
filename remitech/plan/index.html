@@ -100,6 +100,31 @@ details.pm-day.past>summary{opacity:.6}
 .pm-more{margin-top:10px}.pm-more>summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--link)}
 .pm-clip{max-height:9em;overflow:auto;font-size:13px;line-height:1.6;margin:0 0 6px;width:100%}.pm-sa .pm-txt{width:100%}
 @media (max-width:760px){.pm-steps{grid-template-columns:1fr}}
+.pm-tabs button.na{color:var(--muted);font-weight:400;border-style:dashed}
+/* 作業 = 1画面（2026-12-09 remitech「一画面に収めるため」→ 案 C：左に週の一覧、右に選んだ日。PC だけ前提） */
+body.pm-screen .wrap{max-width:none}
+body.pm-screen main{padding-bottom:0}
+body.pm-screen .pm-head{position:static}
+.pm-alertb{margin-left:auto!important;font:700 13px var(--f,inherit);color:#B0562F;background:#fff6f1;border:1px solid #B0562F;border-radius:999px;padding:4px 14px;cursor:pointer;white-space:nowrap}
+.pm-alertb+.pm-chips{margin-left:0!important}
+.pm-two{display:grid;grid-template-columns:minmax(300px,360px) 1fr;gap:12px;align-items:stretch}
+.pm-two>.card{margin:0;min-height:0;overflow:auto}
+.pm-wl{padding:8px;display:flex;flex-direction:column;gap:2px}
+.pm-wkn{display:flex;align-items:center;gap:6px;padding:2px 2px 6px;flex-wrap:wrap}.pm-wkn b{font-size:14px;white-space:nowrap}
+.pm-tw{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--link);color:var(--panel);vertical-align:2px;white-space:nowrap}
+.pm-wr{display:grid;grid-template-columns:46px 1fr;gap:2px 8px;align-items:center;text-align:left;font:inherit;color:var(--text);background:none;border:1px solid transparent;border-radius:9px;padding:5px 10px;cursor:pointer}
+.pm-wr:hover{background:var(--panel2,rgba(0,0,0,.04))}
+.pm-wr.on{border-color:var(--link);background:color-mix(in srgb,var(--link) 9%,var(--panel))}
+.pm-wr.past:not(.on){opacity:.62}.pm-wr.none .pm-wt{color:var(--muted);font-weight:400}
+.pm-wr>b{grid-row:span 2;font-size:14px;line-height:1.2}.pm-wr>b small{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.pm-wt{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pm-wr .pm-st{grid-column:2;flex-wrap:wrap}
+.pm-det{padding:14px 16px}
+.pm-det h2{margin:0 0 10px;font-size:19px;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}.pm-det h2 small{font-size:14px;color:var(--muted);font-weight:700}.pm-det h2 .pm-tw{margin-left:0}
+.pm-two .pm-today{border:1px solid var(--line)}
+.pm-two .pm-steps{grid-template-columns:1.3fr 1fr;grid-template-rows:auto 1fr}
+.pm-two .pm-step:first-child{grid-row:span 2}
+.pm-two .pm-clip{max-height:none}
 .pm-done{margin:6px 0 0;font-size:13px;font-weight:700;color:var(--ok)}
 @media (max-width:480px){details.pm-day>summary{grid-template-columns:52px 1fr}.pm-st{grid-column:2}}
 
@@ -124,6 +149,7 @@ details.pm-day.past>summary{opacity:.6}
       <select id="pmMonth" aria-label="月"></select>
     </div>
     <div class="pm-tabs" id="pmSns" role="tablist" aria-label="SNS"></div>
+    <button type="button" class="pm-alertb" id="pmAlert" hidden></button>
     <div class="pm-chips" id="pmView" role="tablist" aria-label="表示"></div>
   </div>
   <div id="pmAll" hidden>
@@ -151,6 +177,6 @@ document.addEventListener('tri-user', (e) => renderWho(e.detail));
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 </script>
 <script src="/remitech/posts-core.js?v=1"></script>
-<script src="plan.js?v=9"></script>
+<script src="plan.js?v=10"></script>
 </body>
 </html>
