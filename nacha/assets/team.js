@@ -74,8 +74,12 @@
     return list;
   }
 
+  // ほかのページから「ログインして戻る」（?next=daily → /nacha/daily/。2026-12-09 毎日のおくりもの）
+  var NEXT=(location.search.match(/[?&]next=(daily)(?:&|$)/)||[])[1]||'';
+  if(NEXT)[].forEach.call(document.querySelectorAll('a[href="../join/"]'),function(a){a.href='../join/?next='+NEXT});
   function render(){
     var u=state&&state.user;
+    if(u&&NEXT){location.replace('../'+NEXT+'/');return}
     $('authBox').hidden=!!u; $('meBox').hidden=!u; $('ptT').hidden=!u; if($('ptS'))$('ptS').hidden=!u;
     document.body.classList.toggle('authmode',!u);
     $('docBox').hidden=!(u&&u.member);

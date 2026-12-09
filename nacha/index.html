@@ -90,7 +90,7 @@ body{margin:0;background:var(--sheet);color:var(--ink);line-height:1.8}
 .about-quote::after{content:"";position:absolute;left:40px;bottom:-12px;width:20px;height:20px;background:var(--n-card);border-right:2px solid var(--n-ink);border-bottom:2px solid var(--n-ink);transform:rotate(45deg)}
 
 /* あそぶ：カードの上に色の帯と丸い印 */
-.hm-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.hm-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
 .hm-card{position:relative;display:block;padding:28px 24px 22px;background:var(--n-card);border:1px solid var(--n-line);border-radius:20px;color:var(--n-ink);text-decoration:none;transition:border-color .2s,transform .2s,box-shadow .2s;overflow:hidden}
 .hm-card::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:var(--c)}
 .hm-card:hover{border-color:var(--n-gold);transform:translateY(-3px);box-shadow:0 12px 24px rgba(43,36,30,.08)}
@@ -98,7 +98,7 @@ body{margin:0;background:var(--sheet);color:var(--ink);line-height:1.8}
 .hm-card h3{margin:0 0 8px;font-size:20px}
 .hm-card p{margin:0;font-size:14px;color:var(--n-sub);line-height:1.75}
 .hm-card .hm-go{display:inline-block;margin-top:14px;color:var(--n-red);font-weight:700;font-size:14px}
-.hm-card.c1{--c:var(--n-red)}.hm-card.c2{--c:var(--n-sun)}.hm-card.c3{--c:var(--n-gold)}
+.hm-card.c0{--c:var(--n-red)}.hm-card.c1{--c:var(--n-red)}.hm-card.c2{--c:var(--n-sun)}.hm-card.c3{--c:var(--n-gold)}
 
 /* 今日のひとこと：手を合わせると灯明がともる */
 .hm-today{position:relative;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;background:var(--n-card);border:1px solid var(--n-line);border-radius:20px;padding:28px 32px;overflow:hidden}
@@ -247,6 +247,12 @@ body{margin:0;background:var(--sheet);color:var(--ink);line-height:1.8}
   <section class="hm-sec" id="play">
     <h2 class="hm-title" data-i="play_h2">ナチャとあそぶ</h2>
     <div class="hm-cards">
+      <a class="hm-card c0" href="daily/">
+        <span class="hm-ico" aria-hidden="true">🎁</span>
+        <h3 data-i="c_daily_t">今日のナチャ</h3>
+        <p data-i="c_daily_d">毎日ひとつ、お守りとお言葉がもらえます。ログインするとアイテムがたまり、友だちにおくり合えます。</p>
+        <span class="hm-go"><span data-i="c_daily_go">ひらく</span> →</span>
+      </a>
       <a class="hm-card c1" href="characters/">
         <span class="hm-ico" aria-hidden="true">🪷</span>
         <h3 data-i="c_chars_t">キャラクター</h3>
@@ -278,6 +284,7 @@ body{margin:0;background:var(--sheet);color:var(--ink);line-height:1.8}
       <div class="hm-today-actions">
         <button class="daily-btn" id="prayBtn" type="button" data-i="pray_btn">手を合わせる</button>
         <button class="daily-btn alt" id="saveMemory" type="button" data-i="mem_save">この言葉を思い出に残す</button>
+        <a class="daily-btn alt" href="daily/" style="display:inline-flex;align-items:center;text-decoration:none">🎁 <span data-i="c_daily_btn">今日のお守りをもらう</span></a>
       </div>
       <p class="daily-status" id="prayStatus" role="status" aria-live="polite"></p>
       <div class="daily-mem" id="memoryList"></div>

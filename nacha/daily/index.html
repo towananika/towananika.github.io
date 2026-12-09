@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>今日のナチャ — NACHA</title>
+<meta name="description" content="小さな神様ナチャから、毎日ひとつお守りとお言葉がもらえます。ログインすると会えた日ごとにアイテムがたまり、友だちにお守りをおくり合えます。">
+<meta name="theme-color" content="#b83823">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ナチャのお守りが届いたよ — NACHA">
+<meta property="og:description" content="小さな神様ナチャから、今日のお守りとお言葉。あなたのお守りもひらいてみてね。">
+<meta property="og:image" content="https://towananika.github.io/nacha/assets/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=M+PLUS+Rounded+1c:wght@800&family=Shippori+Mincho:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/mobile.css">
+<link rel="stylesheet" href="../assets/chrome.css">
+<style>
+/* 今日のナチャ（2026-12-09）。色は --n-*（朱・金・紙・墨）だけ */
+.dl-hero{display:flex;align-items:flex-end;gap:12px;margin:6px 0 4px}
+.dl-hero img{width:96px;flex:none}
+.dl-bub{position:relative;flex:1;background:var(--n-card);border:2px solid var(--n-line);border-radius:18px;padding:12px 14px;font-weight:700;color:var(--n-ink);line-height:1.6;margin-bottom:18px}
+.dl-bub::after{content:"";position:absolute;left:-9px;bottom:16px;width:14px;height:14px;background:var(--n-card);border-left:2px solid var(--n-line);border-bottom:2px solid var(--n-line);transform:rotate(45deg)}
+.dl-days{display:inline-flex;align-items:baseline;gap:6px;margin:0 0 8px;padding:6px 14px;border-radius:999px;background:var(--n-washi);border:1px solid var(--n-line);color:var(--n-ink);font-size:13px;font-weight:700}
+.dl-days b{font:28px/1 "Lilita One",sans-serif;color:var(--n-red)}
+.dl-gift{background:var(--n-red);color:var(--n-paper);border-radius:16px;padding:14px 16px;margin-top:12px;font-weight:700;display:flex;flex-direction:column;gap:10px}
+.dl-gift .btn{background:var(--n-sun);color:var(--n-ink);border:0;cursor:pointer;font-family:inherit}
+.dl-open{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 16px;margin-top:12px;background:var(--n-card);border:1px solid var(--n-line);border-radius:20px}
+.dl-bag{width:150px;height:220px;border:0;cursor:pointer;padding:0;background:none;position:relative;transform-origin:top center;animation:dlSway 4s ease-in-out infinite}
+.dl-bag::before{content:"";position:absolute;left:50%;top:-18px;width:38px;height:30px;margin-left:-19px;border:6px solid var(--n-sun);border-radius:50%}
+.dl-bag span{position:absolute;inset:0;border-radius:40px 40px 14px 14px;background:var(--n-red);box-shadow:0 10px 24px rgba(43,36,30,.25);display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font:700 40px/1.1 var(--n-font-head);color:var(--n-sun);letter-spacing:.1em}
+.dl-bag span::after{content:"";position:absolute;inset:16px 14px;border:2px solid var(--n-sun);border-radius:28px 28px 8px 8px}
+.dl-bag.shake{animation:dlShake .9s ease-in-out}
+.dl-bag:disabled{cursor:default}
+.dl-open-l{font-weight:700;color:var(--n-red);font-size:16px}
+@keyframes dlSway{0%,100%{transform:rotate(0)}25%{transform:rotate(2deg)}75%{transform:rotate(-2deg)}}
+@keyframes dlShake{0%{transform:rotate(0) scale(1)}20%{transform:rotate(-8deg) scale(1.05)}40%{transform:rotate(7deg) scale(1.08)}60%{transform:rotate(-5deg) scale(1.1)}100%{transform:rotate(0) scale(0);opacity:0}}
+.dl-card{margin-top:12px;text-align:center}
+.dl-card img{width:100%;max-width:420px;border-radius:16px;box-shadow:0 10px 28px rgba(43,36,30,.14);animation:dlIn .5s ease-out}
+@keyframes dlIn{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+.dl-today{margin-top:12px;padding:14px 16px;border:2px solid var(--n-sun);border-radius:16px;background:var(--n-card)}
+.dl-tl{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--n-red)}
+.dl-got{display:flex;gap:12px;align-items:center;margin:6px 0}
+.dl-got span{display:flex;flex-direction:column}
+.dl-got small{color:var(--n-sub);font-size:12px}
+.dl-got.pop .dl-ico{animation:dlPop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes dlPop{0%{transform:scale(0)}100%{transform:scale(1)}}
+.dl-more{margin:8px 0 0;font-size:13px;color:var(--n-sub)}
+.dl-share{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dl-share .btn{border:1px solid var(--n-line);cursor:pointer;font-family:inherit;font-size:14px;min-height:44px}
+.dl-share .btn.main{grid-column:1/-1;background:var(--n-red);color:var(--n-paper);border-color:var(--n-red);font-size:16px}
+.dl-share .btn.alt{background:var(--n-card);color:var(--n-ink)}
+.dl-name{grid-column:1/-1;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--n-sub);font-weight:700}
+.dl-name input{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--n-line);border-radius:12px;background:var(--n-card);color:var(--n-ink)}
+.dl-sec{margin-top:26px}
+.dl-sec h2{font:700 20px/1.3 var(--n-font-head);color:var(--n-ink);margin:0 0 4px}
+.dl-note{margin:0 0 10px;font-size:13px;color:var(--n-sub)}
+.dl-items{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dl-item{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;background:var(--n-card);border:1px solid var(--n-line);border-radius:14px;text-align:center}
+.dl-item.off{background:var(--n-washi);color:var(--n-sub)}
+.dl-ico{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--n-washi);font-size:26px;font-weight:700;flex:none}
+.dl-ico img{width:40px;height:40px;object-fit:contain}
+.dl-item.off .dl-ico{color:var(--n-line);background:var(--n-card)}
+.dl-iname{font-size:11px;line-height:1.3;font-weight:700}
+.dl-cnt{position:absolute;top:4px;right:6px;font-style:normal;font-size:11px;font-weight:700;color:var(--n-red)}
+.dl-ask{margin-top:10px;padding:14px 16px;border-radius:16px;background:var(--n-washi);border:1px dashed var(--n-gold);display:flex;flex-direction:column;gap:8px}
+.dl-ask p{margin:0;font-weight:700}
+.dl-ask .btn{background:var(--n-red);color:var(--n-paper)}
+.dl-ask a.sub{font-size:13px;color:var(--n-red)}
+.dl-glist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.dl-gbtn{width:100%;display:flex;gap:10px;align-items:center;text-align:left;padding:8px 12px;border:1px solid var(--n-line);border-radius:14px;background:var(--n-card);color:var(--n-ink);font:inherit;cursor:pointer;min-height:44px}
+.dl-gbtn span{display:flex;flex-direction:column}
+.dl-gbtn small{color:var(--n-sub);font-size:12px}
+.dl-mini{display:grid;place-items:center;width:30px;height:40px;border-radius:12px 12px 6px 6px;background:var(--bag);color:var(--ink);font:700 16px var(--n-font-head);border:1px solid var(--n-line);flex:none}
+.dl-mine{margin-top:8px;background:none;border:0;color:var(--n-red);font:inherit;font-weight:700;cursor:pointer;padding:8px 0}
+@media (min-width:700px){.dl-items{grid-template-columns:repeat(6,1fr)}}
+@media (prefers-reduced-motion:reduce){.dl-bag,.dl-bag.shake,.dl-card img,.dl-got.pop .dl-ico{animation:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-i="skip">メインへ</a>
+<script src="../assets/chrome.js"></script>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<main id="main">
+  <h1 class="pt" data-dl="title">今日のナチャ</h1>
+  <p class="ps" data-dl="sub">毎日ひとつ、お守りとお言葉がもらえるよ。友だちにもおくってね</p>
+
+  <div class="dl-hero">
+    <img src="../assets/nacha-wink.webp" alt="" width="480" height="723">
+    <p class="dl-bub" id="greet" aria-live="polite"></p>
+  </div>
+  <p class="dl-days" id="days" hidden><span data-dl="days">ナチャに会えた日</span> <b id="dayN">0</b><span data-dl="dayUnit">日</span></p>
+
+  <!-- 友だちから届いたお守り（?o=&w=&d=&f=） -->
+  <section class="dl-gift" id="giftBox" hidden>
+    <button class="btn" type="button" id="giftBack" data-dl="giftBack">お返しに、自分のお守りもひらく</button>
+  </section>
+
+  <!-- 今日のお守りをひらく -->
+  <section class="dl-open" id="openBox">
+    <button class="dl-bag" type="button" id="openBtn" aria-describedby="openBtnL"><span>今日守</span></button>
+    <p class="dl-open-l" id="openBtnL">タップしてお守りをひらく</p>
+  </section>
+
+  <!-- お守りの画像（縦 1080×1440） -->
+  <section class="dl-card" id="cardBox" hidden>
+    <img id="cardImg" alt="" width="1080" height="1440">
+  </section>
+
+  <div class="dl-today" id="todayItem" hidden></div>
+
+  <!-- 友だちにおくる -->
+  <section class="dl-share" id="shareBox" hidden>
+    <label class="dl-name"><span data-dl="name">おくる人の名前（なくてもOK）</span><input id="fromName" maxlength="16" autocomplete="nickname" data-dl-ph="namePh" placeholder="ニックネーム"></label>
+    <button class="btn main" type="button" id="btnSend">🎁 <span data-dl="send">友だちにおくる</span></button>
+    <button class="btn alt" type="button" id="btnLine" data-dl="line">LINEでおくる</button>
+    <button class="btn alt" type="button" id="btnX" data-dl="x">Xにのせる</button>
+    <button class="btn alt" type="button" id="btnSaveT" data-dl="saveT">画像を保存（縦）</button>
+    <button class="btn alt" type="button" id="btnSaveW" data-dl="saveW">画像を保存（X用・横）</button>
+    <button class="btn alt" type="button" id="btnCopy" data-dl="copy" style="grid-column:1/-1">リンクをコピー</button>
+  </section>
+
+  <!-- アイテム帳 -->
+  <section class="dl-sec">
+    <h2 data-dl="itemsH">ナチャのアイテム帳</h2>
+    <p class="dl-note" data-dl="itemsNote">来られない日があっても、集めたものはなくなりません。</p>
+    <ul class="dl-items" id="items"></ul>
+    <h2 id="seaH" style="margin-top:14px;font-size:16px" data-dl="seasonH" hidden>季節のアイテム</h2>
+    <ul class="dl-items" id="seaItems"></ul>
+    <div class="dl-ask" id="loginAsk" hidden>
+      <p data-dl="loginAsk">ログインすると、ナチャに会えた日ごとにアイテムがもらえるよ</p>
+      <a class="btn" href="../team/?next=daily" data-dl="login">ログインしてアイテムをもらう</a>
+      <a class="sub" href="../join/?next=daily" data-dl="join">はじめての人は会員登録</a>
+    </div>
+  </section>
+
+  <!-- 友だちからもらったお守り（この端末） -->
+  <section class="dl-sec">
+    <h2 data-dl="gotH">友だちからもらったお守り</h2>
+    <p class="dl-note" id="gotNone" data-dl="gotNone">まだありません。友だちにおくると、お返しが届くかも</p>
+    <ul class="dl-glist" id="gotList"></ul>
+    <button class="dl-mine" type="button" id="btnMine" hidden>← <span data-dl="cardTitle">今日のナチャのお守り</span></button>
+  </section>
+</main>
+<nav class="tabs" aria-label="Main">
+  <a href="../"><span aria-hidden="true">🏮</span><b data-i="nav_home">ホーム</b></a>
+  <a href="../characters/"><span aria-hidden="true">🪷</span><b data-i="nav_chars">キャラクター</b></a>
+  <a href="../amulet/"><span aria-hidden="true">🧧</span><b data-i="nav_amulet">お守り</b></a>
+  <a href="../quiz/"><span aria-hidden="true">🔮</span><b data-i="nav_quiz">診断</b></a>
+</nav>
+<script src="../assets/i18n.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/daily.js"></script>
+</body>
+</html>
