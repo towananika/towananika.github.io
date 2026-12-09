@@ -85,6 +85,7 @@
     if($('dashOwner')) $('dashOwner').hidden=!(u&&u.ownerGoogle);   // Googleで確かめたオーナー（jaykim）だけ
     if($('dashDev')) $('dashDev').hidden=!(u&&(u.admin||u.owner));
     if($('dashDocs')) $('dashDocs').hidden=!(u&&u.member);
+    if($('dashDesign')) $('dashDesign').hidden=!(u&&(u.admin||u.owner));   // デザイン設定（/nacha/admin/design/）は管理者から
     // いいね回りのしかた（管理するの中 #likeHow）とガイド（/nacha/like/）。入口は関係者にだけ出す
     var sns=!!(u&&u.member);
     if($('dashSns')) $('dashSns').hidden=!sns;
