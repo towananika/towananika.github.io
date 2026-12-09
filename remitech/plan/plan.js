@@ -225,6 +225,7 @@
       row.addEventListener('click', function () { sel = iso; editing = null; keepOpen = ''; draw(); });
       left.appendChild(row);
     })(addD(wk, k));
+    left.appendChild(vidBox());
     L.appendChild(left);
     // 右：選んだ日
     if (cur) L.appendChild(todayBox(cur.day, sel, cur.i));
@@ -429,6 +430,73 @@
             del.disabled = true;
             C.imgDel(proj, sns, di).then(function (j) { if (!j.ok) throw j; return imgItems(name).then(function (it) { delete it[di]; return setDayImage(day, false, ''); }); })
               .then(function () { show(); toast(T('消しました', '삭제했습니다')); }, function (j) { del.disabled = false; toast(T('消せませんでした', '삭제하지 못했습니다') + (j && (j.error || j.status) ? err(j) : '')); });
+          });
+          r.appendChild(del);
+        }
+        box.appendChild(r);
+      });
+    }
+    show(); return box;
+  }
+  // ---- 動画の一時置き場（2026-12-09 remitech「動画一つを一時に保管するもの」）----
+  // プロジェクトごとに1本だけ。デザイナーが入れる → 予約する人（Claude もブラウザだけで）が TikTok などに入れる。3日で自動で消える
+  var VID = {};
+  function vidSize(f) {
+    return new Promise(function (ok) {
+      var v = document.createElement('video'), u = URL.createObjectURL(f), done = function (r) { URL.revokeObjectURL(u); ok(r); };
+      v.preload = 'metadata'; v.muted = true;
+      v.onloadedmetadata = function () { done({ w: v.videoWidth || 0, h: v.videoHeight || 0, dur: isFinite(v.duration) ? v.duration : 0 }); };
+      v.onerror = function () { done({}); }; setTimeout(function () { done({}); }, 8000); v.src = u;
+    });
+  }
+  function vidBox() {
+    var box = el('div', 'pm-img pm-vid');
+    var upload = function (f) {
+      if (!f || !/^video\//.test(f.type)) { toast(T('動画のファイルをえらんでください', '동영상 파일을 고르세요')); return; }
+      box.classList.add('busy'); box.dataset.busy = T('送っています…', '보내는 중…');
+      vidSize(f).then(function (m) { return C.vidPut(proj, f, { w: m.w, h: m.h, dur: m.dur ? m.dur.toFixed(1) : 0 }); }).then(function (j) {
+        box.classList.remove('busy'); if (!j.ok) throw j;
+        delete VID[proj]; show(); toast(T('動画を入れました', '동영상을 넣었습니다'));
+      }).catch(function (j) { box.classList.remove('busy'); toast(T('入れられませんでした', '넣지 못했습니다') + (j && (j.error || j.status) ? err(j) : '')); });
+    };
+    var picker = function (label) {
+      var b = el('button', 'pm-cp', label); b.type = 'button';
+      var fi = el('input'); fi.type = 'file'; fi.accept = 'video/mp4,video/quicktime,video/webm'; fi.hidden = true;
+      fi.addEventListener('change', function () { upload(fi.files && fi.files[0]); fi.value = ''; });
+      b.addEventListener('click', function () { fi.click(); }); return [b, fi];
+    };
+    if (write) {
+      box.addEventListener('dragover', function (e) { e.preventDefault(); box.classList.add('drop'); });
+      box.addEventListener('dragleave', function () { box.classList.remove('drop'); });
+      box.addEventListener('drop', function (e) { e.preventDefault(); box.classList.remove('drop'); upload(e.dataTransfer.files && e.dataTransfer.files[0]); });
+    }
+    function show() {
+      box.textContent = ''; box.appendChild(el('b', null, T('動画の一時置き場', '동영상 임시 보관함')));
+      if (!VID[proj]) VID[proj] = C.vidInfo(proj).then(function (j) { if (j.status !== 200) { delete VID[proj]; return null; } return j; }, function () { delete VID[proj]; return null; });
+      VID[proj].then(function (j) {
+        var r = el('div', 'pm-row');
+        if (!j || !j.item) {
+          box.appendChild(el('p', 'pm-meta', T('1本だけ置けます。3日で自動で消えます。', '1개만 둘 수 있습니다. 3일 후 자동으로 지워집니다.') + (write ? T('（ここにファイルを落としても入れられます）', ' (여기에 파일을 끌어다 놓아도 됩니다)') : '')));
+          if (write) picker(T('動画を入れる', '동영상 넣기')).forEach(function (n) { r.appendChild(n); });
+          box.appendChild(r); return;
+        }
+        var m = j.item, off = m.w && m.h && (m.w !== 1080 || m.h !== 1920);
+        var info = [m.file, (m.size / 1e6).toFixed(1) + 'MB', m.dur ? m.dur + T('秒', '초') : '', m.w ? m.w + '×' + m.h : ''].filter(Boolean).join('・');
+        box.appendChild(el('p', 'pm-meta' + (off ? ' pm-warn' : ''), info + (off ? T('（規格 1080×1920 と違います）', ' (규격 1080×1920 과 다릅니다)') : '')));
+        box.appendChild(el('p', 'pm-meta', when(m) + (j.until ? T('・', '·') + +j.until.slice(5, 7) + '/' + +j.until.slice(8, 10) + T(' に消えます', ' 에 지워집니다') : '')));
+        var see = el('button', 'pm-cp', T('見る', '보기')); see.type = 'button';
+        see.addEventListener('click', function () {
+          see.disabled = true;
+          C.vidLink(proj).then(function (k) { if (!k.url) throw k; var v = el('video'); v.controls = true; v.playsInline = true; v.src = k.url; see.replaceWith(v); }).catch(function (k) { see.disabled = false; toast(T('開けませんでした', '열지 못했습니다') + (k && (k.error || k.status) ? err(k) : '')); });
+        });
+        r.appendChild(see);
+        if (write) {
+          picker(T('入れかえる', '바꾸기')).forEach(function (n) { r.appendChild(n); });
+          var del = el('button', 'pm-cp', T('消す', '삭제')); del.type = 'button';
+          del.addEventListener('click', function () {
+            if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = T('本当に消す', '정말 삭제'); return; }
+            del.disabled = true;
+            C.vidDel(proj).then(function (k) { if (!k.ok) throw k; delete VID[proj]; show(); toast(T('消しました', '삭제했습니다')); }, function (k) { del.disabled = false; toast(T('消せませんでした', '삭제하지 못했습니다') + (k && (k.error || k.status) ? err(k) : '')); });
           });
           r.appendChild(del);
         }

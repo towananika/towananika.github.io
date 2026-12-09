@@ -64,3 +64,38 @@ test('staff can delete; bad keys, types and origins are refused',async()=>{
  const r=await hub.postsImg(new Request('https://w/posts-img',{method:'POST',headers:{Origin:'https://evil.example'},body:'{}'}),'https://evil.example');
  assert.equal(r.status,403);
 });
+// 動画の一時置き場（2026-12-09）。プロジェクトごとに1本・3日で消える・20MB ずつ分けて置く
+test('video slot: admin uploads (split into 20MB parts), member reads info and link, link streams it back',async()=>{
+ const a=setup('na');
+ const big=new Uint8Array(41_000_000);for(let i=0;i<big.length;i+=997)big[i]=i%251;
+ const u=await a.put('project=nacha&slot=video&file=a.mp4&w=1080&h=1920&dur=21.57',big,'video/mp4');
+ assert.equal(u.ok,true);assert.equal(u.item.size,41_000_000);assert.equal(u.item.dur,21.6);assert.equal(u.item.id,undefined);
+ const parts=[...a.kvd.keys()].filter(k=>/^pvid:nacha:[0-9a-f]{16}:\d$/.test(k));
+ assert.equal(parts.length,3);assert.equal(a.kvd.get('pvid:nacha').ttl,259200);assert.equal(a.kvd.get(parts[0]).ttl,259200);
+ const m=setup('nm',a.kvd);
+ const info=await m.call({op:'vinfo',project:'nacha'});
+ assert.equal(info.item.file,'a.mp4');assert.equal(info.write,false);assert.ok(info.until);
+ const k=await m.call({op:'vlink',project:'nacha'});
+ assert.match(k.url,/^https:\/\/w\/posts-img\?v=[0-9a-f]{48}$/);
+ const o=await setup(null,a.kvd).get('v='+k.url.split('v=')[1],'https://www.tiktok.com');
+ assert.equal(o.status,200);assert.equal(o.headers.get('Access-Control-Allow-Origin'),'*');assert.equal(o.headers.get('Content-Type'),'video/mp4');
+ const back=new Uint8Array(await o.arrayBuffer());assert.equal(back.length,big.length);assert.deepEqual(back.subarray(20_000_000-5,20_000_005),big.subarray(20_000_000-5,20_000_005));assert.equal(back[40_999_999-(40_999_999%997)],big[40_999_999-(40_999_999%997)]);
+ assert.equal((await setup(null,a.kvd).get('v='+'0'.repeat(48))).status,404);
+});
+test('video slot: new upload replaces the old one; members cannot upload or delete; admin deletes',async()=>{
+ const a=setup('na');
+ await a.put('project=nacha&slot=video&file=a.mp4',new Uint8Array(10),'video/mp4');
+ const firstParts=[...a.kvd.keys()].filter(k=>k.startsWith('pvid:nacha:'));
+ await a.put('project=nacha&slot=video&file=b.mp4',new Uint8Array(20),'video/mp4');
+ firstParts.forEach(k=>assert.equal(a.kvd.has(k),false));
+ assert.equal((await a.call({op:'vinfo',project:'nacha'})).item.file,'b.mp4');
+ const m=setup('nm',a.kvd);
+ assert.equal((await m.put('project=nacha&slot=video&file=c.mp4',new Uint8Array(5),'video/mp4')).status,403);
+ assert.equal((await m.call({op:'vdel',project:'nacha'})).status,403);
+ assert.equal((await setup('fan',a.kvd).call({op:'vinfo',project:'nacha'})).status,403);
+ assert.equal((await a.put('project=nacha&file=c.mp4',new Uint8Array(5),'video/mp4')).status,400);
+ assert.equal((await a.call({op:'vdel',project:'nacha'})).ok,true);
+ assert.equal([...a.kvd.keys()].filter(k=>k.startsWith('pvid')).length,0);
+ assert.equal((await a.call({op:'vinfo',project:'nacha'})).item,null);
+ assert.equal((await a.call({op:'vlink',project:'nacha'})).status,404);
+});

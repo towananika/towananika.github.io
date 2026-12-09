@@ -16,6 +16,53 @@ const okSns = (s) => typeof s === 'string' && /^[a-z]{1,8}$/.test(s);
 const okDate = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
 const keyOf = (p, sns, date) => `pimg:${p}:${sns}-${date.slice(0, 7)}:${date}`;
 
+// ---- 動画の一時置き場（2026-12-09 remitech「動画一つを一時に保管するもの」）----
+// プロジェクトごとに動画1本だけ。新しく入れると前のは消える。3日で自動で消える（KV の期限）。
+// デザイナーが入れる → Claude がブラウザだけで TikTok などのアップロード画面に入れる（PC の操作をしないため）。
+//   POST /posts-img?project=nacha&slot=video&file=a.mp4&w=1080&h=1920&dur=21.5（本文は動画そのもの）→ 入れる・入れかえる
+//   POST /posts-img { op:'vinfo', project } → { item: { at, by, size, type, file, w, h, dur } | null, write }
+//   POST /posts-img { op:'vlink', project } → { url }（1時間だけ使えるリンク。ログインなし・どのサイトからも取れる）
+//   POST /posts-img { op:'vdel', project } → 消す
+//   GET  /posts-img?v=<リンクの合言葉> → 動画そのもの（Access-Control-Allow-Origin: *）
+// KV は1件 25MB までなので、20MB ずつに分けて置く。鍵は pvid:<project>（中身の説明）と pvid:<project>:<id>:<番号>
+const VTYPES = ['video/mp4', 'video/quicktime', 'video/webm'];
+const VMAX = 95_000_000;
+const VCHUNK = 20_000_000;
+const VTTL = 3 * 86400;
+const vMetaKey = (p) => `pvid:${p}`;
+const vPartKey = (p, id, i) => `pvid:${p}:${id}:${i}`;
+const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((x) => x.toString(16).padStart(2, '0')).join('');
+async function vMeta(kv, p) { const t = await kv.get(vMetaKey(p)); if (!t) return null; try { return JSON.parse(typeof t === 'string' ? t : new TextDecoder().decode(t)); } catch { return null; } }
+// 本文を少しずつ読み、20MB たまるごとに KV へ（全部をメモリに持たない）
+async function vStore(kv, p, id, body) {
+  const reader = body.getReader();
+  let parts = [], n = 0, idx = 0, total = 0;
+  const flush = async (final) => {
+    while (n >= VCHUNK || (final && n > 0)) {
+      const take = Math.min(VCHUNK, n), out = new Uint8Array(take);
+      let o = 0;
+      while (o < take) {
+        const x = parts[0], need = take - o;
+        if (x.byteLength <= need) { out.set(x, o); o += x.byteLength; parts.shift(); }
+        else { out.set(x.subarray(0, need), o); parts[0] = x.subarray(need); o += need; }
+      }
+      n -= take;
+      await kv.put(vPartKey(p, id, idx++), out, { expirationTtl: VTTL });
+    }
+  };
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > VMAX) { try { await reader.cancel(); } catch {} for (let i = 0; i < idx; i++) await kv.delete(vPartKey(p, id, i)); return null; }
+    parts.push(value); n += value.byteLength;
+    if (n >= VCHUNK) await flush(false);
+  }
+  await flush(true);
+  return { chunks: idx, size: total };
+}
+async function vDrop(kv, p, m) { if (m && m.id) for (let i = 0; i < (m.chunks || 0); i++) await kv.delete(vPartKey(p, m.id, i)); }
+
 // who = { id, canRead(p), canWrite(p) } | null。status は who が無いときの 401/403
 export async function postsImages(kv, who, status, request, origin, respond, cors, projects) {
   const send = (body, st = 200) => respond(body, st, origin, { 'Cache-Control': 'no-store' });
@@ -34,6 +81,26 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
     return new Response(v.value, { status: 200, headers: Object.assign({ 'Content-Type': m.type || 'image/png', 'Content-Disposition': `inline; filename="${String(m.file || 'image.png').replace(/[^\w.-]/g, '_')}"` }, open) });
   }
 
+  // 動画の1時間リンク（ログインなし）
+  if (request.method === 'GET' && url.searchParams.has('v')) {
+    const t = url.searchParams.get('v') || '';
+    const open = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' };
+    if (!/^[0-9a-f]{48}$/.test(t)) return new Response('bad', { status: 400, headers: open });
+    const p = await kv.get('pvidl:' + t);
+    const m = p ? await vMeta(kv, p) : null;
+    if (!m || !m.id || !m.chunks) return new Response('not-found', { status: 404, headers: open });
+    let i = 0;
+    const stream = new ReadableStream({
+      async pull(ctrl) {
+        if (i >= m.chunks) { ctrl.close(); return; }
+        const b = await kv.get(vPartKey(p, m.id, i++), 'arrayBuffer');
+        if (!b) { ctrl.error(new Error('gone')); return; }
+        ctrl.enqueue(new Uint8Array(b));
+      },
+    });
+    return new Response(stream, { status: 200, headers: Object.assign({ 'Content-Type': m.type || 'video/mp4', 'Content-Length': String(m.size || 0), 'Content-Disposition': `inline; filename="${String(m.file || 'video.mp4').replace(/[^\w.-]/g, '_')}"` }, open) });
+  }
+
   if (!who) return send({ error: status === 401 ? 'login' : 'member' }, status);
   const isProj = (p) => typeof p === 'string' && projects.includes(p);
 
@@ -48,6 +115,24 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
   if (request.method !== 'POST') return send({ error: 'method' }, 405);
 
   const ct = (request.headers.get('Content-Type') || '').split(';')[0].trim();
+  if (VTYPES.includes(ct)) {   // 動画そのものを送ってきたとき（一時置き場）
+    const q = url.searchParams, p = q.get('project');
+    if (!isProj(p) || q.get('slot') !== 'video') return send({ error: 'bad-key' }, 400);
+    if (!who.canWrite(p)) return send({ error: 'admin' }, 403);
+    if (+(request.headers.get('Content-Length') || 0) > VMAX) return send({ error: 'too-large' }, 413);
+    if (!request.body) return send({ error: 'empty' }, 400);
+    const id = hex(8), got = await vStore(kv, p, id, request.body);
+    if (!got) return send({ error: 'too-large' }, 413);
+    if (!got.size) return send({ error: 'empty' }, 400);
+    const num = (x) => { const n = parseInt(x, 10); return n > 0 && n < 100000 ? n : 0; };
+    const dur = Math.round((parseFloat(q.get('dur')) || 0) * 10) / 10;
+    const old = await vMeta(kv, p);
+    const meta = { id, chunks: got.chunks, at: new Date().toISOString(), by: String(who.id).slice(0, 40), size: got.size, type: ct, w: num(q.get('w')), h: num(q.get('h')), dur: dur > 0 && dur < 36000 ? dur : 0, file: String(q.get('file') || '').slice(0, 80) };
+    await kv.put(vMetaKey(p), JSON.stringify(meta), { expirationTtl: VTTL });
+    if (old && old.id !== id) await vDrop(kv, p, old);
+    const { id: _i, chunks: _c, ...item } = meta;
+    return send({ ok: true, item });
+  }
   if (TYPES.includes(ct)) {   // 画像そのものを送ってきたとき
     const q = url.searchParams, p = q.get('project'), sns = q.get('sns'), date = q.get('date');
     if (!isProj(p) || !okSns(sns) || !okDate(date)) return send({ error: 'bad-key' }, 400);
@@ -67,6 +152,23 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
   if (!b || !isProj(b.project)) return send({ error: 'project' }, 400);
   const p = b.project;
   if (!who.canRead(p)) return send({ error: 'member' }, 403);
+  if (b.op === 'vinfo' || b.op === 'vlink' || b.op === 'vdel') {
+    const m = await vMeta(kv, p);
+    if (b.op === 'vinfo') {
+      if (!m) return send({ item: null, write: who.canWrite(p) });
+      const { id: _i, chunks: _c, ...item } = m;
+      return send({ item, write: who.canWrite(p), until: new Date(Date.parse(m.at) + VTTL * 1000).toISOString() });
+    }
+    if (b.op === 'vdel') {
+      if (!who.canWrite(p)) return send({ error: 'admin' }, 403);
+      if (m) { await kv.delete(vMetaKey(p)); await vDrop(kv, p, m); }
+      return send({ ok: true });
+    }
+    if (!m) return send({ error: 'not-found' }, 404);
+    const t = hex(24);
+    await kv.put('pvidl:' + t, p, { expirationTtl: LINK_SEC });
+    return send({ url: url.origin + '/posts-img?v=' + t, sec: LINK_SEC, file: m.file || '', size: m.size, type: m.type });
+  }
   if (b.op === 'list') {
     const name = typeof b.name === 'string' ? b.name : '';
     if (!/^[a-z]{1,8}-\d{4}-\d{2}$/.test(name)) return send({ error: 'bad-name' }, 400);
