@@ -56,6 +56,18 @@
   function imgLink(project, sns, date) { return imgCall({ op: 'link', project: project, sns: sns, date: date }); }
   // 規格（2026-11-23 remitech：画像 1080x1440。X だけ 1920x1080（2026-12-02））
   function imgSpec(sns) { return sns === 'x' ? [1920, 1080] : [1080, 1440]; }
+  // 動画の一時置き場（2026-12-09。プロジェクトごとに1本・3日で消える）。meta = { w, h, dur }
+  function vidPut(project, file, meta) {
+    meta = meta || {};
+    return token().then(function (t) {
+      var q = 'project=' + project + '&slot=video&file=' + encodeURIComponent(file.name || '') + '&w=' + (meta.w || 0) + '&h=' + (meta.h || 0) + '&dur=' + (meta.dur || 0);
+      return fetch(API + '/posts-img?' + q, { method: 'POST', headers: Object.assign({ 'Content-Type': file.type || 'video/mp4' }, t ? { Authorization: 'Bearer ' + t } : {}), body: file })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; }); });
+    });
+  }
+  function vidInfo(project) { return imgCall({ op: 'vinfo', project: project }); }
+  function vidLink(project) { return imgCall({ op: 'vlink', project: project }); }
+  function vidDel(project) { return imgCall({ op: 'vdel', project: project }); }
 
   function pad(n) { return String(n).padStart(2, '0'); }
   function nameOf(d) { return d.sns + '-' + d.month; }
@@ -116,6 +128,7 @@
     put: function (project, doc) { return call('put', { project: project, name: nameOf(doc), doc: doc }); },
     nameOf: nameOf, todayKst: todayKst, iso: iso, hasImage: hasImage, counts: counts, valid: valid, merge: merge,
     blankMonth: blankMonth, BOARD: BOARD, onImport: onImport,
-    imgList: imgList, imgGet: imgGet, imgPut: imgPut, imgDel: imgDel, imgLink: imgLink, imgSpec: imgSpec
+    imgList: imgList, imgGet: imgGet, imgPut: imgPut, imgDel: imgDel, imgLink: imgLink, imgSpec: imgSpec,
+    vidPut: vidPut, vidInfo: vidInfo, vidLink: vidLink, vidDel: vidDel
   };
 })();
