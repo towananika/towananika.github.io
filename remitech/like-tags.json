@@ -1,5 +1,5 @@
 {
-  "note": "いいね作業のタグ（英語だけ）。2026-12-09 に旧バージョンのタスクタブ（LK_KEYWORDS）から移した。REMITECH のタスク → いいね作業 に出す。NACHA はいいね回りガイド /nacha/like/ のタグから。2026-12-09 remitech「各SNSのタグはユーザーから見て、そのSNSのコンテンツまたはコンセプトに似た、好きそうなテーマのタグで合っているか確認」→「おすすめで」：NACHA は芯（お寺の小さな守り神）に合わせ OCart→omamori・chibiart→cutecharacter（IG）、HIYOKO は P2E→RetroGaming・CharacterDesign→cutecharacter、YUYU の X は Temple→Guanyin、RET の IG は Merch→ConcertPhotography。NACHA にコイン系のタグは入れない",
+  "note": "いいね作業のタグ（英語だけ）。2026-12-09 に旧バージョンのタスクタブ（LK_KEYWORDS）から移した。REMITECH のタスク → いいね作業 に出す。NACHA はいいね回りガイド /nacha/like/ のタグから。2026-12-09 remitech「各SNSのタグはユーザーから見て、そのSNSのコンテンツまたはコンセプトに似た、好きそうなテーマのタグで合っているか確認」→「おすすめで」：NACHA は芯（お寺の小さな守り神）に合わせ OCart→omamori・chibiart→cutecharacter（IG）、HIYOKO は P2E→RetroGaming・CharacterDesign→cutecharacter、YUYU の X は Temple→Guanyin、RET の IG は Merch→ConcertPhotography。NACHA にコイン系のタグは入れない。more はメイン3つのあとに普通の文字で続けるタグ（2026-12-09 remitech「メインタグ３つ以外も普通の文字でつづくように」）",
   "tags": {
     "hiyoko": {
       "X": [
@@ -59,6 +59,78 @@
         "TemplePhotography",
         "Buddhism",
         "Cambodia"
+      ]
+    }
+  },
+  "more": {
+    "hiyoko": {
+      "X": [
+        "Web3",
+        "BlockchainGaming",
+        "GamingCommunity",
+        "HealthTech"
+      ],
+      "IG": [
+        "chick",
+        "mascot",
+        "cuteart",
+        "kawaiistyle"
+      ]
+    },
+    "nacha": {
+      "X": [
+        "kawaiiart",
+        "cutecharacter",
+        "dailycomic",
+        "goodvibes"
+      ],
+      "IG": [
+        "chibiart",
+        "4koma",
+        "webcomic",
+        "goodluck"
+      ]
+    },
+    "reel": {
+      "X": [
+        "GamersUnite",
+        "GamerLife",
+        "IndieGames",
+        "GameReview"
+      ],
+      "IG": [
+        "GamerLife",
+        "VideoGames",
+        "IndieGames",
+        "GamersUnite"
+      ]
+    },
+    "ret": {
+      "X": [
+        "Fandom",
+        "MusicLovers",
+        "LiveConcert",
+        "Festival"
+      ],
+      "IG": [
+        "ConcertLife",
+        "MusicLovers",
+        "Fandom",
+        "Festival"
+      ]
+    },
+    "yuyu": {
+      "X": [
+        "Temple",
+        "Kannon",
+        "Meditation",
+        "TravelCambodia"
+      ],
+      "IG": [
+        "Guanyin",
+        "Kannon",
+        "BuddhistTemple",
+        "TravelCambodia"
       ]
     }
   }
