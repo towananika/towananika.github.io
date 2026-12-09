@@ -114,7 +114,7 @@
       <li>空気：Open-Meteo（欧州 CAMS）の2025年の PM2.5 平均。モデルの値で実測より高めに出るので、くらべるだけに使う。実測（2024年）は全国15.6、全南・済州12.3、江原12.9、慶南13.0。</li>
       <li>若い人：行政安全部 住民登録の洞ごとの平均年齢（2026年11月）。人口の伸び：2021年11月→2026年11月。</li>
       <li>歩ける川と緑（首都圏は湖・運河もふくむ）：洞の真ん中から1.5km以内の川・湖・公園（OpenStreetMap）の近さと広さから。</li>
-      <li>お金：84㎡アパートの2026年の売買平均（国土交通部の実取引の集計）が安いほど高い点（6割）＋人口の伸び（4割、値段が保たれるか）。</li>
+      <li>お金：84㎡アパートの2026年の売買平均（国土交通部の実取引の集計）が安いほど高い点。2026-12-09「安いほど重く」で重みを6→14に。</li>
       <li>食べ物：Consumer Insight 2025（旅行者と地元の人の評価、48,790人）で光州が広域市の食1位。ほかは名物と、大きな町（釜山・大田）へ車で行けるかで目安をつけた。いちばん根拠がうすい軸。</li>
       <li>坂のゆるさ：家のまわり800m（200mおき81点）の標高（Open-Meteo）から、5%より急な所の割合。</li>
       <li>30〜40代に選ばれている：行政安全部 住民登録の5歳きざみの人口で、2021年11月に25〜39歳だった人が、2026年11月（30〜44歳）に何%ふえたか。この年は亡くなる人がとても少ないので、ふえた分≒引っ越してきた分。市・区の値で点をつけ、洞の値は参考（洞は新しいアパートの入居や洞の分割で大きくぶれる）。新しいアパートがたくさん建つ町ほど大きく出る。</li>
@@ -128,7 +128,7 @@
   <footer>重みはこの端末に保存。<a href="value-map.html">首都圏の暮らしマップ</a>は通勤する年の家さがし用。</footer>
 </main>
 <!-- AIL ail@0.4
-claim: "重みの初期値は健康75%（緑20・空気14・朝の光14・つながり9・寒さ9・暑さ5・坂4）、成長8・食7・お金6・ソウル4"
+claim: "重みの初期値は健康75%（緑20・空気14・朝の光14・つながり9・寒さ9・暑さ5・坂4）、成長8・食7・お金14（「安いほど重く」）・ソウル4・30〜40代5"
 src: "ひびき 2026-12-09「健康のための優先をつけよう」「また成長もあればいいな」「厳しい坂でなければ良い」、研究の強さの順"
 conf: high
 claim: "南の町（梁山・金海・晋州）は冬あたたかく明るいが、ソウル南部まで片道3.5〜4時間"
@@ -166,10 +166,10 @@ var AX = [
   { k:"money",  n:"お金" },
   { k:"seoul",  n:"ソウルまで" }
 ];
-var W0 = { green:20, air:14, bright:14, young:9, warm:9, summer:5, slope:4, chosen:5, growth:8, food:7, money:6, seoul:4 };
+var W0 = { green:20, air:14, bright:14, young:9, warm:9, summer:5, slope:4, chosen:5, growth:8, food:7, money:14, seoul:4 };
 var PRESET = {
-  health: { green:25, air:18, bright:18, young:10, warm:10, summer:6, slope:5, chosen:2, growth:3, food:2, money:2, seoul:1 },
-  seoul:  { green:16, air:11, bright:11, young:7, warm:7, summer:4, slope:3, chosen:5, growth:7, food:5, money:5, seoul:24 },
+  health: { green:25, air:18, bright:18, young:10, warm:10, summer:6, slope:5, chosen:2, growth:3, food:2, money:8, seoul:1 },
+  seoul:  { green:16, air:11, bright:11, young:7, warm:7, summer:4, slope:3, chosen:5, growth:7, food:5, money:12, seoul:24 },
   reset:  W0
 };
 // 候補（2026-12-09）。jan/aug ℃・ds 12月日照h・pm モデルPM2.5・age 洞の平均年齢・gr 歩ける川と緑0-100・food 0-100・p84 万ウォン・pop 5年%・seo 分
@@ -221,7 +221,7 @@ C.forEach(function (c) {
     green: c.gr,
     young: lin(-c.age, -50, -33),
     food: c.food,
-    money: 0.6 * lin(-c.p84, -110000, -25000) + 0.4 * lin(c.pop, -6, 6),
+    money: lin(-c.p84, -110000, -25000),
     seoul: lin(-c.seo, -270, -30),
     summer: lin(-c.aug, -27.5, -24.5),
     slope: lin(-c.st, -50, -6),
@@ -229,7 +229,7 @@ C.forEach(function (c) {
     growth: c.learn
   };
 });
-var KEY = "hibiki-ideal-w-v2";
+var KEY = "hibiki-ideal-w-v3";
 var W;
 try { W = Object.assign({}, W0, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { W = Object.assign({}, W0); }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(W)); } catch (e) {} }
