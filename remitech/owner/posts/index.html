@@ -38,6 +38,15 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .pick button[aria-selected="true"]{background:color-mix(in srgb,var(--cc) 16%,var(--panel));border-color:var(--cc)}
 .pick button small{font-weight:400;color:var(--muted);margin-left:6px;font-size:12px}
 .pane{display:block;width:100%;height:calc(100svh - 120px);min-height:560px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-top:14px}
+/* PC：枠の中でスクロールさせず、ページ全体で1回だけスクロール（枠の高さは中身に合わせる）。プロジェクトのカードは1行に（2026-12-09 remitech「投稿管理のUI改善が必要」） */
+@media (min-width:641px){
+  .pane.fit{height:auto;min-height:300px}
+  #cur{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px}
+  #cur h3{font-size:16px;gap:10px}
+  #cur .acts .btn{min-height:32px;font-size:13px;padding:0 12px}
+  #cur .stat{flex-basis:100%}
+  main{padding-block:20px 40px}.lead{margin-bottom:14px}
+}
 h2{margin:32px 0 12px;font-size:14px;letter-spacing:.1em;color:var(--muted)}
 .grid{display:grid;gap:16px}
 @media (min-width:720px){.grid{grid-template-columns:repeat(2,1fr)}}
@@ -159,6 +168,13 @@ $('pane').addEventListener('load', () => {
     const st = d.createElement('style');
     st.textContent = 'body>header,body>footer,header.top,footer.foot,.crumb,nav[aria-label="breadcrumb"],main>h1,main>.label{display:none!important}main{padding-top:12px!important}';
     d.head.append(st);
+    // PC：枠の高さを中身に合わせる（中でスクロールさせない）
+    const f = $('pane');
+    if (matchMedia('(min-width:641px)').matches && window.ResizeObserver) {
+      f.classList.add('fit');
+      const fit = () => { f.style.height = Math.max(300, d.documentElement.scrollHeight) + 'px'; };
+      new ResizeObserver(fit).observe(d.body); fit();
+    } else { f.classList.remove('fit'); f.style.height = ''; }
     // 枠の中のリンクで別のページへ移るときは、枠ではなくタブ全体で開く
     d.addEventListener('click', (e) => { const a = e.target.closest('a[href]'); if (a && !a.target && !a.hasAttribute('download') && new URL(a.href, d.baseURI).pathname !== d.location.pathname) { e.preventDefault(); location.href = a.href; } });
   } catch {}

@@ -201,6 +201,7 @@
     w.appendChild(el('span', 'pm-badge ' + (img ? 'ok' : 'no'), img ? T('画像あり', '이미지 있음') + (day.image.file ? '（' + day.image.file + '）' : '') : T('画像なし', '이미지 없음')));
     if (day.memo) w.appendChild(el('p', 'pm-memo', '📝 ' + day.memo));
     (day.slots || []).forEach(function (s, k) {
+      if (NOSHOW.test(s.label || '')) return;  // 次善策の投稿は出さない（2026-12-08 remitech「B次善策とかいらない」）
       var b = el('div', 'pm-slot');
       b.appendChild(el('h3', null, (s.time ? s.time + ' ' : '') + (s.label || '投稿')));
       var r = el('div', 'pm-row');
@@ -259,7 +260,8 @@
       // 直近3日だけ（古い日まで出すと並びすぎるため）
       var di = C.iso(day, d.month); if (di > t || new Date(t) - new Date(di) > 3 * 864e5) return;
       if (di < t && bookRows(day).some(function (x) { return x.st === 'todo'; })) out.push([di, md(day, di) + T('の予約がまだです', ' 예약이 아직입니다')]);
-      if (day.reply && !day.replyDone && posted(day)) out.push([di, md(day, di) + T('のリプライがまだです', ' 답글이 아직입니다')]);
+      if (day.reply && !day.replyDone && posted(day) && di >= '2026-12-09') out.push(  // リプライ完了の記録は 12/9 から
+        [di, md(day, di) + T('のリプライがまだです', ' 답글이 아직입니다')]);
     });
     return out;
   }
@@ -268,12 +270,13 @@
     if (day.theme) b.appendChild(el('div', 'pm-tth', T('テーマ：', '테마: ') + day.theme));
     var g = el('div', 'pm-steps');
     var step = function (n, title, done, sub, nodes) { var s = el('div', 'pm-step' + (done ? ' done' : '')), h = el('div'); h.appendChild(el('b', null, n + ' ' + title + (done ? ' ✓' : ''))); if (sub) h.appendChild(el('small', null, sub)); s.appendChild(h); var a = el('div', 'pm-sa'); nodes.forEach(function (x) { a.appendChild(x); }); s.appendChild(a); g.appendChild(s); };
-    var txt = hasText(day), sl = (day.slots || []).filter(function (s) { return s.en; });
-    step('①', T('投稿文', '게시 문구'), txt, txt ? (day.slots || []).map(function (s) { return (s.time || '') + ' ' + (s.label || ''); }).join('・') + (C.hasImage(day) ? T('・画像あり', '·이미지 있음') : T('・画像なし', '·이미지 없음')) : T('まだありません', '아직 없습니다'),
-      sl.map(function (s) { return cpBtn(sl.length > 1 ? T('コピー ', '복사 ') + (s.time || '') : T('コピー', '복사'), s.en); }));
+    var txt = hasText(day), sl = (day.slots || []).filter(function (s) { return s.en && !NOSHOW.test(s.label || ''); });
+    // 本文を見せてからコピー（2026-12-09 実データの画面で「何をコピーするか見えない」）
+    step('①', T('投稿文', '게시 문구'), txt, txt ? sl.map(function (s) { return (s.time || '') + ' ' + (s.label || ''); }).join('・') + (C.hasImage(day) ? T('・画像あり', '·이미지 있음') : T('・画像なし', '·이미지 없음')) : T('まだありません', '아직 없습니다'),
+      [].concat.apply([], sl.map(function (s) { return [el('div', 'pm-txt pm-clip', s.en), cpBtn(T('投稿文をコピー', '문구 복사') + (sl.length > 1 ? ' ' + (s.time || '') : ''), s.en)]; })));
     var br = bookRows(day);
     step('②', T('予約', '예약'), br.length && br.every(function (x) { return x.st === 'ok'; }), br.length ? '' : T('この日の予約の行はありません', '이 날 예약 행이 없습니다'), br.map(function (x) { return bookRowEl(day, x); }));
-    step('③', T('リプライ', '답글'), !!day.replyDone, day.reply ? '' : T('この日の Reply はありません', '이 날 Reply 가 없습니다'), day.reply ? replyCtl(day) : []);
+    step('③', T('リプライ', '답글'), !!day.replyDone, day.reply ? '' : T('この日の Reply はありません', '이 날 Reply 가 없습니다'), day.reply ? [el('div', 'pm-txt pm-clip', day.reply)].concat(replyCtl(day)) : []);
     b.appendChild(g); return b;
   }
   // 最新を読み直してから、その日の replyDone だけ変えて保存（ほかの人の編集を消さないため）
