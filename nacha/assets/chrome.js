@@ -11,13 +11,12 @@
 (function(){
   var API='https://remitech-chores.jaykim-can.workers.dev/nacha/theme', KEY='nacha-theme', AT='nacha-theme-at';
   // 色：鍵 → [CSS の名前, 画面での名前, 何に使うか]
+  // 色：鍵 → [CSS の名前, 画面での名前, 何に使うか]。ブランドの色は4つだけ（2026-12-09 remitech「ナチャのブランドと色を絞る」）。ほかの色は chrome.css でこの4つから作る
   var COLORS={
-    red:['--n-red','朱（メイン）','ボタン・見出しの印・リンク'], redDark:['--n-red-dark','朱（こい）','ボタンを押したとき'],
-    sun:['--n-sun','おひさま金','後光・きらきら・明るい差し色'], gold:['--n-gold','仏閣金','小見出し・飾り線'],
-    lotus:['--n-lotus','蓮ピンク','やさしい差し色'], sky:['--n-sky','空色','ヒーローの空'],
-    paper:['--n-paper','紙（背景）','ページの背景'], washi:['--n-washi','和紙（帯）','フッター・枠の中'],
-    card:['--n-card','カード','カード・ボタンの白'], line:['--n-line','線','カードの線'],
-    ink:['--n-ink','墨（文字）','本文の字'], sub:['--n-sub','うすい文字','説明の字']};
+    red:['--n-red','朱（メイン）','ボタン・印・見出しのマーク・リンク'],
+    sun:['--n-sun','金（明るい差し色）','後光・きらきら・タグ。ここから小見出しの金や線の色も作る'],
+    paper:['--n-paper','紙（背景）','ページの背景。ここから帯や枠の色も作る'],
+    ink:['--n-ink','墨（文字）','文字。ここからうすい文字の色も作る']};
   var SANS='-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Malgun Gothic","Noto Sans TC",sans-serif';
   // フォント：鍵 → [画面での名前, CSS, Google Fonts の family（なければ読み込まない）]
   var FONTS={

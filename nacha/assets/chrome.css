@@ -3,8 +3,17 @@
    管理画面（admin/design/）で変えた値はサーバーに置かれ、chrome.js が <html> に上書きする。
    色やフォントを書くときは、数字ではなくこの --n-* を使う。 */
 :root{
-  --n-red:#b83823;--n-red-dark:#9d2f1d;--n-sun:#f2c14e;--n-gold:#bfa15f;--n-lotus:#f3cdd6;--n-sky:#e4f2fb;
-  --n-paper:#fbf9f4;--n-washi:#f6efe2;--n-card:#ffffff;--n-line:#e2d7c5;--n-ink:#2b241e;--n-sub:#6e6259;
+  /* ブランドの色は4つだけ（2026-12-09 remitech「ナチャのブランドと色を絞る」）：朱・金・紙・墨。管理画面で変えられるのもこの4つ */
+  --n-red:#b83823;--n-sun:#f2c14e;--n-paper:#fbf9f4;--n-ink:#2b241e;
+  /* ほかは4色から自動で作る（直接は決めない） */
+  --n-red-dark:color-mix(in srgb,var(--n-red) 82%,#000);
+  --n-gold:color-mix(in srgb,var(--n-sun) 62%,var(--n-ink));
+  --n-lotus:color-mix(in srgb,var(--n-red) 22%,#fff);
+  --n-sky:color-mix(in srgb,var(--n-sun) 14%,#fff);
+  --n-washi:color-mix(in srgb,var(--n-sun) 10%,var(--n-paper));
+  --n-line:color-mix(in srgb,var(--n-gold) 28%,var(--n-paper));
+  --n-sub:color-mix(in srgb,var(--n-ink) 68%,var(--n-paper));
+  --n-card:#ffffff;
   --n-font-head:"Shippori Mincho","Zen Old Mincho","Hiragino Mincho ProN",serif;
   --n-font-body:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Malgun Gothic","Noto Sans TC",sans-serif}
 
@@ -115,3 +124,12 @@ body.chars{--wrap:1000px}
 @media (min-width:900px){.deck4{grid-template-columns:repeat(4,1fr)}}
 /* 本文中のリンクは朱色 */
 main p a:not([class]){color:var(--n-red)}
+
+/* 公式SNSはアイコンだけ（2026-12-09 remitech「公式SNSには、アイコンだけでシンプルに」）。名前は読み上げ用に残す */
+.official-sns a,.nf .nf-sns a{width:44px;height:44px;padding:0!important;justify-content:center;border-radius:50%!important;gap:0!important}
+.official-sns a span,.nf .nf-sns a span{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.official-sns a svg,.nf .nf-sns a svg{width:20px!important;height:20px!important}
+.official-big .official-sns{display:flex!important;flex-wrap:wrap;justify-content:center;gap:14px!important;max-width:none!important}
+.official-big .official-sns a{width:56px;height:56px}
+.official-big .official-sns a svg{width:26px!important;height:26px!important}
+.nf .nf-sns{gap:10px}
