@@ -1,0 +1,65 @@
+{
+  "note": "いいね作業のタグ（英語だけ）。2026-12-09 に旧バージョンのタスクタブ（LK_KEYWORDS）から移した。REMITECH のタスク → いいね作業 に出す。NACHA はいいね回りガイド /nacha/like/ のタグから",
+  "tags": {
+    "hiyoko": {
+      "X": [
+        "Web3Gaming",
+        "GameFi",
+        "P2E"
+      ],
+      "IG": [
+        "Kawaii",
+        "KawaiiArt",
+        "CharacterDesign"
+      ]
+    },
+    "nacha": {
+      "X": [
+        "chibiart",
+        "OCart",
+        "4koma"
+      ],
+      "IG": [
+        "chibiart",
+        "4koma",
+        "kawaiiart"
+      ]
+    },
+    "reel": {
+      "X": [
+        "Web3Gaming",
+        "GameFi",
+        "GamingCommunity"
+      ],
+      "IG": [
+        "GamingCommunity",
+        "GameReview",
+        "Gamer"
+      ]
+    },
+    "ret": {
+      "X": [
+        "Oshikatsu",
+        "LiveMusic",
+        "Concert"
+      ],
+      "IG": [
+        "Oshikatsu",
+        "LiveMusic",
+        "Merch"
+      ]
+    },
+    "yuyu": {
+      "X": [
+        "Temple",
+        "Buddhism",
+        "Cambodia"
+      ],
+      "IG": [
+        "TemplePhotography",
+        "Buddhism",
+        "Cambodia"
+      ]
+    }
+  }
+}
