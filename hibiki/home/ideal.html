@@ -123,7 +123,7 @@
       <li>30〜40代に選ばれている：行政安全部 住民登録の5歳きざみの人口で、2021年11月に25〜39歳だった人が、2026年11月（30〜44歳）に何%ふえたか。この年は亡くなる人がとても少ないので、ふえた分≒引っ越してきた分。市・区の値で点をつけ、洞の値は参考（洞は新しいアパートの入居や洞の分割で大きくぶれる）。新しいアパートがたくさん建つ町ほど大きく出る。</li>
       <li>成長：大学・大学院・大きな図書館に通えるか（目安）。世宗は共同キャンパス（ソウル大学 行政大学院、KDI国際政策大学院、高麗大学 行政大学院など、2026年3月に第1段階の入居完了）で高め。人口の伸びは「ただ人が増えても意味がない」ので外した。住民の所得が広く高いかは、市ごとの公式の表がまだ取れていない。</li>
       <li>首都圏の気温・日照：ソウル・水原・仁川の平年値。家の値段は区・市の平均（河南・江西・水原 霊通区・華城 東灘区・仁川 西区は1月の取引からの推定）。</li>
-      <li>重みの順（健康75%）：緑（Twohig-Bennett 2018、143研究のまとめ）→ 空気（WHO 2021：PM2.5が10上がると死亡約8%増）→ 朝の光 → つながり（Holt-Lunstad 2015：孤独で死亡約26%増）→ 寒さ → 暑さ・坂。</li>
+      <li>重みの順（健康75%）：緑（Twohig-Bennett 2018、143研究のまとめ）→ 空気（WHO 2021：PM2.5が10上がると死亡約8%増。2026-12-09 本人「野外活動が少ない、空気清浄機を使えばいい」で重み14→7。家の中のPM2.5は外のおよそ半分〜7割で、HEPAの清浄機でさらに約半分になるが、散歩の時間と窓を開ける換気の時間は外の空気）→ 朝の光 → つながり（Holt-Lunstad 2015：孤独で死亡約26%増）→ 寒さ → 暑さ・坂。</li>
       <li>ソウルまで：家からソウル南部までの、土曜の車かKTX・ITXの速いほう（目安）。</li>
     </ul>
   </section>
@@ -179,10 +179,10 @@ var AX = [
   { k:"money",  n:"お金（期待所得−費用）" },
   { k:"seoul",  n:"ソウルまで" }
 ];
-var W0 = { green:20, air:14, bright:14, young:9, warm:9, summer:5, slope:4, quiet:6, run:6, smell:6, chosen:5, growth:8, food:7, money:14, seoul:4 };
+var W0 = { green:20, air:7, bright:14, young:9, warm:9, summer:5, slope:4, quiet:6, run:6, smell:6, chosen:5, growth:8, food:7, money:14, seoul:4 };
 var PRESET = {
-  health: { green:25, air:18, bright:18, young:10, warm:10, summer:6, slope:5, quiet:8, run:8, smell:7, chosen:2, growth:3, food:2, money:8, seoul:1 },
-  seoul:  { green:16, air:11, bright:11, young:7, warm:7, summer:4, slope:3, quiet:5, run:5, smell:5, chosen:5, growth:7, food:5, money:12, seoul:24 },
+  health: { green:25, air:10, bright:18, young:10, warm:10, summer:6, slope:5, quiet:8, run:8, smell:7, chosen:2, growth:3, food:2, money:8, seoul:1 },
+  seoul:  { green:16, air:6, bright:11, young:7, warm:7, summer:4, slope:3, quiet:5, run:5, smell:5, chosen:5, growth:7, food:5, money:12, seoul:24 },
   reset:  W0
 };
 // 候補（2026-12-09）。jan/aug ℃・ds 12月日照h・pm モデルPM2.5・age 洞の平均年齢・gr 歩ける川と緑0-100・food 0-100・p84 万ウォン・pop 5年%・seo 分
@@ -248,7 +248,7 @@ C.forEach(function (c) {
     growth: c.learn
   };
 });
-var KEY = "hibiki-ideal-w-v3";
+var KEY = "hibiki-ideal-w-v4";
 var W;
 try { W = Object.assign({}, W0, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { W = Object.assign({}, W0); }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(W)); } catch (e) {} }
