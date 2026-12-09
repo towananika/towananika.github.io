@@ -27,13 +27,35 @@
     if (t || !tokenFn) return Promise.resolve(t);
     return Promise.resolve().then(tokenFn).then(function (x) { return x || ''; }, function () { return ''; });
   }
-  function call(op, body) {
+  function call(op, body) { return call2('/posts', Object.assign({ op: op }, body || {})); }
+
+  // 画像（2026-12-09。サーバーの /posts-img。その日の投稿画像を1枚、原寸のまま）
+  function imgCall(body) { return call2('/posts-img', body); }
+  function call2(path, body) {
     return token().then(function (t) {
-      var b = Object.assign({ op: op }, body || {});
-      return fetch(API + '/posts', { method: 'POST', cache: 'no-store', headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: 'Bearer ' + t } : {}), body: JSON.stringify(b) })
+      return fetch(API + path, { method: 'POST', cache: 'no-store', headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: 'Bearer ' + t } : {}), body: JSON.stringify(body) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; }); });
     });
   }
+  function imgList(project, name) { return imgCall({ op: 'list', project: project, name: name }); }
+  function imgGet(project, sns, date) {
+    return token().then(function (t) {
+      return fetch(API + '/posts-img?project=' + project + '&sns=' + sns + '&date=' + date, { cache: 'no-store', headers: t ? { Authorization: 'Bearer ' + t } : {} })
+        .then(function (r) { if (!r.ok) throw { status: r.status }; return r.blob(); });
+    });
+  }
+  // file: File（w・h は画面で測った大きさ）
+  function imgPut(project, sns, date, file, w, h) {
+    return token().then(function (t) {
+      var q = 'project=' + project + '&sns=' + sns + '&date=' + date + '&file=' + encodeURIComponent(file.name || '') + '&w=' + (w || 0) + '&h=' + (h || 0);
+      return fetch(API + '/posts-img?' + q, { method: 'POST', headers: Object.assign({ 'Content-Type': file.type || 'image/png' }, t ? { Authorization: 'Bearer ' + t } : {}), body: file })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; }); });
+    });
+  }
+  function imgDel(project, sns, date) { return imgCall({ op: 'delete', project: project, sns: sns, date: date }); }
+  function imgLink(project, sns, date) { return imgCall({ op: 'link', project: project, sns: sns, date: date }); }
+  // 規格（2026-11-23 remitech：画像 1080x1440。X だけ 1920x1080（2026-12-02））
+  function imgSpec(sns) { return sns === 'x' ? [1920, 1080] : [1080, 1440]; }
 
   function pad(n) { return String(n).padStart(2, '0'); }
   function nameOf(d) { return d.sns + '-' + d.month; }
@@ -93,6 +115,7 @@
     get: function (project, name) { return call('get', { project: project, name: name }); },
     put: function (project, doc) { return call('put', { project: project, name: nameOf(doc), doc: doc }); },
     nameOf: nameOf, todayKst: todayKst, iso: iso, hasImage: hasImage, counts: counts, valid: valid, merge: merge,
-    blankMonth: blankMonth, BOARD: BOARD, onImport: onImport
+    blankMonth: blankMonth, BOARD: BOARD, onImport: onImport,
+    imgList: imgList, imgGet: imgGet, imgPut: imgPut, imgDel: imgDel, imgLink: imgLink, imgSpec: imgSpec
   };
 })();

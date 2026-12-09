@@ -36,6 +36,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { editor } from "./reel-editor.js";
 import { reelImages } from "./reel-images.js";
+import { postsImages } from "./posts-images.js";
 import { provisionAccount } from "./provision-account.mjs";
 import { tokenClaims, cleanConfig, whoIs, allowWrite, meOf, cleanInvites, makeInvite, inviteView, joinInvite, cleanOrg } from "./board-roles.mjs";
 
@@ -52,7 +53,7 @@ export default {
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
     const url = new URL(request.url);
-    if (!["/chores", "/book", "/code", "/ws", "/editor", "/reel-img", "/posts", "/board/me", "/board/roles", "/board/invites", "/board/join", "/board/org"].includes(url.pathname) &&
+    if (!["/chores", "/book", "/code", "/ws", "/editor", "/reel-img", "/posts", "/posts-img", "/board/me", "/board/roles", "/board/invites", "/board/join", "/board/org"].includes(url.pathname) &&
         !/^\/(auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|google|googlelink|google-config)|internal\/[a-z0-9_-]{1,30}|nacha\/auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|dev|hits|devdocs|devput|devdel|google|googlelink|google-config)|nacha\/internal\/[a-z0-9_-]{1,30}|nacha\/theme|nacha\/daily|nacha\/hit\/[a-z0-9_-]{1,20}|fetchreq(\/state)?)$/.test(url.pathname)) {
       return json({ ok: true, service: "remitech-chores" }, 200, origin);
     }
@@ -77,6 +78,7 @@ export class HubDO extends DurableObject {
     if (url.pathname === "/editor") return editor(this, request, origin, json);
     if (url.pathname === "/reel-img") return reelImages(this, request, origin, json, cors);
     if (url.pathname === "/posts") return this.postsAll(request, origin);
+    if (url.pathname === "/posts-img") return this.postsImg(request, origin);
 
     if (url.pathname === "/ws") {
       if (request.headers.get("Upgrade") !== "websocket") return json({ error: "websocket" }, 426, origin);
@@ -865,11 +867,8 @@ export class HubDO extends DurableObject {
   // 置き場所は KV だけ（公開リポジトリには置かない）。NACHA は今までと同じ nin:posts-<sns>-<YYYY-MM>
   // （2026-12-08 まで NACHA の画面が使っていた鍵。前の /nacha/auth/posts・postput は消した）。ほかは posts:<project>:<sns>-<YYYY-MM>
   // 権限: ハブの関係者・共通ログインのオーナー = 全プロジェクトを読み書き。NACHA の関係者 = NACHA を読む、NACHA の管理者 = NACHA も書く
-  async postsAll(request, origin) {
-    if (origin && !ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
-    if (request.method !== "POST") return json({ error: "method" }, 405, origin);
-    const kv = this.env.CHORES;
-    if (!kv) return json({ error: "none" }, 503, origin);
+  // 投稿管理を読める・書ける人（/posts と /posts-img で同じ）
+  async postsWho(request) {
     const st = await this.staff(request);
     let who = st ? { id: st.user.id, all: true, read: [], write: [] } : null;
     if (!who) {
@@ -877,6 +876,27 @@ export class HubDO extends DurableObject {
       const pu = s ? this.nacha().publicUser(s.user) : null;
       if (pu && pu.member) who = { id: s.user.id, all: false, read: ["nacha"], write: pu.admin ? ["nacha"] : [] };
     }
+    return { who, st };
+  }
+  // 投稿管理の画像（2026-12-09。中身は posts-images.js）。1時間リンク（GET ?t=）だけはログインなし
+  async postsImg(request, origin) {
+    const url = new URL(request.url);
+    const open = request.method === "GET" && url.searchParams.has("t");
+    if (!open && request.method === "POST" && origin && !ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
+    let w = null, status = 401;
+    if (!open) {
+      const { who, st } = await this.postsWho(request);
+      if (who) w = { id: who.id, canRead: (p) => who.all || who.read.includes(p), canWrite: (p) => who.all || who.write.includes(p) };
+      else status = st === null ? 401 : 403;
+    }
+    return postsImages(this.env.CHORES, w, status, request, origin, json, cors, POST_PROJECTS);
+  }
+  async postsAll(request, origin) {
+    if (origin && !ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
+    if (request.method !== "POST") return json({ error: "method" }, 405, origin);
+    const kv = this.env.CHORES;
+    if (!kv) return json({ error: "none" }, 503, origin);
+    const { who, st } = await this.postsWho(request);
     if (!who) return json({ error: st === null ? "login" : "member" }, st === null ? 401 : 403, origin);
     const b = await readJson(request, 2000000);
     if (!b || typeof b !== "object") return json({ error: "bad-json" }, 400, origin);
