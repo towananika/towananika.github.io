@@ -95,7 +95,8 @@
     Promise.all([C.get(proj, sns + '-' + month), loadBook()]).then(function (a) { var j = a[0];
       if (j.status !== 200 || !j.days) { $('pmList').textContent = T('読み込めませんでした', '불러오지 못했습니다') + err(j); return; }
       delete j.status; doc = j; editing = null; draw();
-      if (first) { first = false; var t = $('d' + C.todayKst()); if (t) t.scrollIntoView({ block: 'start' }); }
+      // 作業では上の「やり残し」「今日」が先に見えるよう、今日の行へは動かない（2026-12-09 remitech「画面を見て改善して」）
+      if (first) { first = false; var t = view !== 'work' && $('d' + C.todayKst()); if (t) t.scrollIntoView({ block: 'start' }); }
     });
   }
 
