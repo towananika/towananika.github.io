@@ -56,8 +56,6 @@ h1{font-family:var(--n-font-head);font-size:30px;margin:24px 0 4px;letter-spacin
 .btns{display:flex;gap:6px;flex-wrap:wrap}
 .b{font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:6px 14px;border:1px solid var(--n-line);background:var(--n-card);color:var(--n-ink);white-space:nowrap;cursor:pointer;text-decoration:none}
 .b.red{background:var(--n-red);border-color:var(--n-red);color:#fff}
-.like{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.like p{margin:0;font-size:14px;color:var(--n-sub)}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--n-ink);color:#fff;font-size:13px;padding:8px 16px;border-radius:999px;z-index:300}
 @media (max-width:700px){.row{grid-template-columns:48px 1fr}.row .btns{grid-column:2}}
 @media (max-width:700px){.sw{grid-template-columns:repeat(3,minmax(0,1fr))}.fonts{grid-template-columns:1fr}.ss .what{display:none}}
@@ -77,16 +75,12 @@ h1{font-family:var(--n-font-head);font-size:30px;margin:24px 0 4px;letter-spacin
     <button type="button" role="tab" data-t="fn" aria-selected="false">機能</button>
     <button type="button" role="tab" data-t="design" aria-selected="false">デザイン</button>
   </div>
-  <!-- 今日（2026-12-09 remitech「本質だけ残す」）：今日の投稿といいね回りだけ。投稿は /posts の NACHA の月データから今日の日を出す -->
+  <!-- 今日（2026-12-09 remitech「本質だけ残す」）：今日の投稿だけ。いいね回りは REMITECH の作業なのでここには置かない（remitech 2026-12-09）。投稿は /posts の NACHA の月データから今日の日を出す -->
   <section id="today" hidden>
     <p class="day" id="tdDay"></p>
     <div class="box">
       <h2>🗓️ 今日の投稿</h2>
       <div id="tdPosts"><p class="note">読み込み中…</p></div>
-    </div>
-    <div class="box like">
-      <div><h2 style="margin:0 0 2px">❤️ いいね回り</h2><p>IG・X の nacha_project で、ファンになってくれそうな人にいいね。</p></div>
-      <a class="b red" href="../like/">はじめる →</a>
     </div>
   </section>
   <div class="tiles" id="tiles"></div>
@@ -112,7 +106,6 @@ h1{font-family:var(--n-font-head);font-size:30px;margin:24px 0 4px;letter-spacin
   // [見せる区分, アイコン, 名前, 説明, リンク, バッジ]
   var TILES=[
     ['member','🗓️','投稿管理','SNSごとの月の企画（投稿文・画像プロンプト）','../admin/posts/',''],
-    ['member','❤️','いいね回りガイド','IG・X の nacha_project でいいねしに行くタグとコツ','../like/',''],
     ['member','📊','SNS KPI一覧','X・Instagram の投稿ごとの表示と反応','../kpi/',''],
     ['member','📚','開発資料','社内スライド・企画書（マイページの下）','../team/#docBox',''],
     ['admin','🎨','デザイン設定','サイト全体の色とフォント','../admin/design/','管理者'],
