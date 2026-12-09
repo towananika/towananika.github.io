@@ -54,9 +54,11 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .likes .src{font-size:13px;color:var(--muted)}
 .likes ul.acc li{flex-wrap:wrap}
 .likes ul.acc .n.none{font-weight:400;font-size:13px;color:var(--muted)}
-.likes ul.acc .tags{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;padding-left:28px}
+.likes ul.acc .tags{flex-basis:100%;display:flex;flex-wrap:nowrap;gap:6px;padding-left:28px;white-space:nowrap;overflow:hidden;-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}  /* 改行させない。入りきらない分は右端でうすく切る（2026-12-09 remitech「ただ改行はさせない」） */
+.likes ul.acc .tags>a{flex:none}
 .likes ul.acc .tag{padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--link) 10%,transparent);color:var(--link);font-size:13px;line-height:1.7;text-decoration:none}
 .likes ul.acc .tag:hover,.likes ul.acc .tag:focus-visible{text-decoration:underline}
+.likes ul.acc .tag2{color:var(--text);font-size:13px;line-height:1.7;text-decoration:none;padding:2px 2px}.likes ul.acc .tag2:hover,.likes ul.acc .tag2:focus-visible{text-decoration:underline}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
 @media (max-width:640px){main{padding-block:14px 32px}h1{font-size:1.4rem}.pane{border-radius:8px}}
 </style>
@@ -138,7 +140,11 @@ async function drawLikes() {
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const TAGS = tg.tags || {};
     // タグ（2026-12-09 remitech「そこにタグ持ってきて。チェックにはタグ非表示」）：押すとその SNS のタグ検索（X は最新、IG はタグのページ）
-    const tagsOf = (chId, pf) => (TAGS[chId]?.[pf] || []).map((t) => `<a class="tag" href="${pf === 'IG' ? 'https://www.instagram.com/explore/tags/' + encodeURIComponent(t) + '/' : 'https://x.com/search?f=live&q=' + encodeURIComponent('#' + t)}" target="_blank" rel="noopener">#${esc(t)}</a>`).join('');
+    const MORE = tg.more || {};
+    const tagUrl = (pf, t) => (pf === 'IG' ? 'https://www.instagram.com/explore/tags/' + encodeURIComponent(t) + '/' : 'https://x.com/search?f=live&q=' + encodeURIComponent('#' + t));
+    // メイン3つは札、そのあとのタグは普通の文字で続ける（2026-12-09 remitech「メインタグ３つ以外も普通の文字でつづくように」）
+    const tagsOf = (chId, pf) => (TAGS[chId]?.[pf] || []).map((t) => `<a class="tag" href="${tagUrl(pf, t)}" target="_blank" rel="noopener">#${esc(t)}</a>`).join('') +
+      (MORE[chId]?.[pf] || []).map((t) => `<a class="tag2" href="${tagUrl(pf, t)}" target="_blank" rel="noopener">#${esc(t)}</a>`).join('');
     const row = (chId, pf, n) => `<li><svg aria-label="${pf === 'IG' ? 'Instagram' : 'X'}" role="img"><use href="#ic-${pf}"/></svg><span class="nm">${esc(nm(chId))}</span>${n ? `<span class="n">${esc(n)}<small>${tr('回', '회')}</small></span>` : `<span class="n none">${tr('いいね作業なし', '좋아요 작업 없음')}</span>`}<span class="tags">${tagsOf(chId, pf)}</span></li>`;
     const seen = new Set();
     let rows = (ch.lists || []).filter((li) => !li.kind && !li.title).map((li) => {
