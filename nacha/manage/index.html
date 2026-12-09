@@ -94,7 +94,7 @@ h1{font-family:var(--n-font-head);font-size:30px;margin:24px 0 4px;letter-spacin
     </div>
     <div class="box">
       <h2>季節のデザイン（ホーム）</h2>
-      <p class="note">日付で自動で出て、期間が終わると消えます。「見本を見る」で、その日でなくても見られます。</p>
+      <p class="note">日付で自動で出て、期間が終わると消えます。「見本を見る」で、その日でなくても見られます。年が書いてある行事は旧暦で毎年日付が変わるので、その年だけ出ます（政府の発表で日付が変わることがあります）。</p>
       <table class="ss"><thead><tr><th>名前</th><th>期間</th><th>いま</th><th class="what">内容</th><th></th></tr></thead><tbody id="ss"></tbody></table>
       <p class="note" style="margin:12px 0 0">季節ボタン（右下）：3〜4月 🌸／9〜11月 🍁／12〜2月 ❄️／それ以外 🍃。クリスマスの期間は 🎄。</p>
     </div>
@@ -203,12 +203,14 @@ h1{font-family:var(--n-font-head);font-size:30px;margin:24px 0 4px;letter-spacin
     fetch(NT.API,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(t){if(t){NT.apply(t);paint(t)}},function(){});
     var tb=document.getElementById('ss'),now=new Date(),k=S.md(now);
     function jp(x){return Number(x.slice(0,2))+'/'+Number(x.slice(3))}
-    S.LIST.forEach(function(s){
+    // 近い順（いま出ているもの→あと何日の少ない順→終わったもの）
+    var rank=function(x){var u=S.until(x,now);return u<0?1e6:u};
+    S.LIST.slice().sort(function(a,b){return rank(a)-rank(b)}).forEach(function(s){
       var tr=document.createElement('tr'),st,cls;
       var u=S.until(s,now);
-      if(u===0){st='いま出ています';cls='on'}else if(u<=60){st='あと'+u+'日';cls='soon'}else{st='あと'+u+'日';cls='off'}
+      if(u===0){st='いま出ています';cls='on'}else if(u<0){st='終わり';cls='off'}else if(u<=60){st='あと'+u+'日';cls='soon'}else{st='あと'+u+'日';cls='off'}
       tr.innerHTML='<td><b></b></td><td></td><td><span class="st"></span></td><td class="what"></td><td><a class="go" target="_blank" rel="noopener">見本を見る</a></td>';
-      tr.querySelector('b').textContent=s.name;tr.children[1].textContent=jp(s.from)+'〜'+jp(s.to);
+      tr.querySelector('b').textContent=s.name;tr.children[1].textContent=(s.year?s.year+'年 ':'')+jp(s.from)+(s.to!==s.from?'〜'+jp(s.to):'');
       var b=tr.querySelector('.st');b.textContent=st;b.className='st '+cls;
       tr.querySelector('.what').textContent=s.what;tr.querySelector('a').href='../?season='+s.id;
       tb.appendChild(tr);
