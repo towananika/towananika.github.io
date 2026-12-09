@@ -97,5 +97,6 @@
 b.addEventListener('click',function(){var t=document.getElementById('dsText').textContent;
 (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='コピーしました';setTimeout(function(){b.textContent='プロンプトをコピー'},1500)},function(){var r=document.createRange();r.selectNodeContents(document.getElementById('dsText'));var s=getSelection();s.removeAllRanges();s.addRange(r)})});})();
 </script>
+<script src="../assets/admin-side.js" defer></script>
 </body>
 </html>

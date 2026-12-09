@@ -134,17 +134,3 @@ main p a:not([class]){color:var(--n-red)}
 .official-big .official-sns a svg{width:26px!important;height:26px!important}
 .nf .nf-sns{gap:10px}
 
-/* 管理画面の左メニュー（PC だけ。admin-side.js。2026-12-09 remitech「おすすめのデザで」） */
-.nside{display:none}
-@media (min-width:1100px){
-  .nside{display:block;position:fixed;left:0;top:64px;bottom:0;width:220px;overflow:auto;padding:18px 12px;background:var(--n-paper);border-right:1px solid var(--n-line);z-index:4}
-  .nside-h{margin:14px 10px 6px;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--n-sub)}
-  .nside-h:first-child{margin-top:0}
-  .nside a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--n-ink);text-decoration:none;font-size:14px;font-weight:700}
-  .nside a:hover{background:var(--n-washi)}
-  .nside a[aria-current="page"]{background:color-mix(in srgb,var(--n-red) 12%,var(--n-card));color:var(--n-red)}
-  .nside a span{width:22px;text-align:center}
-  body.has-nside main{margin-left:max(244px,calc((100% - 1000px)/2))}
-  body.has-nside .nf{position:relative;z-index:5}
-  body.has-nside .tabs2{display:none}
-}
