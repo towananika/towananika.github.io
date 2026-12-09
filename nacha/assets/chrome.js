@@ -60,28 +60,28 @@
   var base=(me&&me.src||'').replace(/assets\/chrome\.js(\?.*)?$/,'');
   var withLang=!(me&&me.dataset.lang==='off');
   var T={
-    ja:{about:'ナチャについて',chars:'キャラクター',quiz:'診断',amulet:'お守り',road:'ロードマップ',home:'ホーム',login:'ログイン',my:'マイページ',menu:'メニュー',
+    ja:{manage:'管理',about:'ナチャについて',chars:'キャラクター',quiz:'診断',amulet:'お守り',road:'ロードマップ',home:'ホーム',login:'ログイン',my:'マイページ',menu:'メニュー',
         f_tag:'カンボジア・プノンペンの実在のお寺「悠遊観音堂」で暮らす、小さな神様ナチャのファンサイトです。',f_site:'サイト',f_sns:'公式SNS',f_proj:'プロジェクト情報',hp:'公式サイト',shop:'販売サイト',trade:'取引所 Pionex',
         unoff:'このサイトは非公式のファンサイトです。プロジェクトの正式な情報は公式サイトをご確認ください。'},
-    en:{about:'About Nacha',chars:'Characters',quiz:'Quiz',amulet:'Amulet',road:'Roadmap',home:'Home',login:'Log in',my:'My page',menu:'Menu',
+    en:{manage:'Admin',about:'About Nacha',chars:'Characters',quiz:'Quiz',amulet:'Amulet',road:'Roadmap',home:'Home',login:'Log in',my:'My page',menu:'Menu',
         f_tag:'A fan site for Nacha, the little god who lives at Yuyu Kannondo, a real temple in Phnom Penh, Cambodia.',f_site:'Site',f_sns:'Official SNS',f_proj:'Project info',hp:'Official site',shop:'Sale site',trade:'Exchange (Pionex)',
         unoff:'This is an unofficial fan site. For official project information, please check the official site.'},
-    ko:{about:'나차 소개',chars:'캐릭터',quiz:'진단',amulet:'부적',road:'로드맵',home:'홈',login:'로그인',my:'마이페이지',menu:'메뉴',
+    ko:{manage:'관리',about:'나차 소개',chars:'캐릭터',quiz:'진단',amulet:'부적',road:'로드맵',home:'홈',login:'로그인',my:'마이페이지',menu:'메뉴',
         f_tag:'캄보디아 프놈펜의 실제 사원 ‘유유관음당’에 사는 작은 신, 나차의 팬 사이트입니다.',f_site:'사이트',f_sns:'공식 SNS',f_proj:'프로젝트 정보',hp:'공식 사이트',shop:'판매 사이트',trade:'거래소 Pionex',
         unoff:'이 사이트는 비공식 팬 사이트입니다. 프로젝트의 공식 정보는 공식 사이트에서 확인해 주세요.'},
-    zh:{about:'關於那茶',chars:'角色',quiz:'診斷',amulet:'御守',road:'路線圖',home:'首頁',login:'登入',my:'我的頁面',menu:'選單',
+    zh:{manage:'管理',about:'關於那茶',chars:'角色',quiz:'診斷',amulet:'御守',road:'路線圖',home:'首頁',login:'登入',my:'我的頁面',menu:'選單',
         f_tag:'住在柬埔寨金邊真實寺廟「悠遊觀音堂」的小神明那茶的粉絲網站。',f_site:'網站',f_sns:'官方社群',f_proj:'專案資訊',hp:'官方網站',shop:'銷售網站',trade:'交易所 Pionex',
         unoff:'本網站為非官方粉絲網站。專案的正式資訊請見官方網站。'},
-    zhs:{about:'关于那茶',chars:'角色',quiz:'诊断',amulet:'御守',road:'路线图',home:'首页',login:'登录',my:'我的页面',menu:'菜单',
+    zhs:{manage:'管理',about:'关于那茶',chars:'角色',quiz:'诊断',amulet:'御守',road:'路线图',home:'首页',login:'登录',my:'我的页面',menu:'菜单',
         f_tag:'住在柬埔寨金边真实寺庙“悠游观音堂”的小神明那茶的粉丝网站。',f_site:'网站',f_sns:'官方社交账号',f_proj:'项目信息',hp:'官方网站',shop:'销售网站',trade:'交易所 Pionex',
         unoff:'本网站为非官方粉丝网站。项目的正式信息请见官方网站。'},
-    th:{about:'เกี่ยวกับนาจา',chars:'ตัวละคร',quiz:'แบบทดสอบ',amulet:'เครื่องราง',road:'โรดแมป',home:'หน้าแรก',login:'เข้าสู่ระบบ',my:'หน้าของฉัน',menu:'เมนู',
+    th:{manage:'จัดการ',about:'เกี่ยวกับนาจา',chars:'ตัวละคร',quiz:'แบบทดสอบ',amulet:'เครื่องราง',road:'โรดแมป',home:'หน้าแรก',login:'เข้าสู่ระบบ',my:'หน้าของฉัน',menu:'เมนู',
         f_tag:'แฟนไซต์ของนาจา เทพตัวน้อยที่อาศัยอยู่ที่หยูหยูกวนอิมถัง วัดที่มีอยู่จริงในพนมเปญ กัมพูชา',f_site:'เว็บไซต์',f_sns:'โซเชียลทางการ',f_proj:'ข้อมูลโปรเจกต์',hp:'เว็บไซต์ทางการ',shop:'เว็บไซต์จำหน่าย',trade:'กระดานเทรด Pionex',
         unoff:'นี่คือแฟนไซต์ที่ไม่เป็นทางการ โปรดตรวจสอบข้อมูลทางการของโปรเจกต์ที่เว็บไซต์ทางการ'},
-    km:{about:'អំពីណាចា',chars:'តួអង្គ',quiz:'តេស្ត',amulet:'ខ្មែរយ័ន្ត',road:'ផែនទីផ្លូវ',home:'ទំព័រដើម',login:'ចូល',my:'ទំព័ររបស់ខ្ញុំ',menu:'ម៉ឺនុយ',
+    km:{manage:'គ្រប់គ្រង',about:'អំពីណាចា',chars:'តួអង្គ',quiz:'តេស្ត',amulet:'ខ្មែរយ័ន្ត',road:'ផែនទីផ្លូវ',home:'ទំព័រដើម',login:'ចូល',my:'ទំព័ររបស់ខ្ញុំ',menu:'ម៉ឺនុយ',
         f_tag:'គេហទំព័រអ្នកគាំទ្ររបស់ណាចា ទេវតាតូចដែលរស់នៅវត្តយូយូក្វាន់អ៊ីមដូ ភ្នំពេញ កម្ពុជា។',f_site:'គេហទំព័រ',f_sns:'បណ្តាញសង្គមផ្លូវការ',f_proj:'ព័ត៌មានគម្រោង',hp:'គេហទំព័រផ្លូវការ',shop:'គេហទំព័រលក់',trade:'ផ្សារ Pionex',
         unoff:'នេះជាគេហទំព័រអ្នកគាំទ្រមិនផ្លូវការ។ សូមពិនិត្យព័ត៌មានផ្លូវការនៅគេហទំព័រផ្លូវការ។'},
-    id:{about:'Tentang Nacha',chars:'Karakter',quiz:'Kuis',amulet:'Jimat',road:'Peta jalan',home:'Beranda',login:'Masuk',my:'Halaman saya',menu:'Menu',
+    id:{manage:'Kelola',about:'Tentang Nacha',chars:'Karakter',quiz:'Kuis',amulet:'Jimat',road:'Peta jalan',home:'Beranda',login:'Masuk',my:'Halaman saya',menu:'Menu',
         f_tag:'Situs penggemar Nacha, dewa kecil yang tinggal di Yuyu Kannondo, kuil nyata di Phnom Penh, Kamboja.',f_site:'Situs',f_sns:'Media sosial resmi',f_proj:'Info proyek',hp:'Situs resmi',shop:'Situs penjualan',trade:'Bursa Pionex',
         unoff:'Ini adalah situs penggemar tidak resmi. Untuk info resmi proyek, silakan cek situs resmi.'}
   };
@@ -94,6 +94,10 @@
     if(n.indexOf('zh')===0)return /hant|tw|hk|mo/.test(n)?'zh':'zhs';
     var p=n.split('-')[0];if(p==='ms')p='id';
     return T[p]?p:'en';
+  }
+  // 管理画面ボタン（2026-12-09 remitech「マイページのボタンの左に管理画面ボタンを追加」）。マイページが保存したログイン情報の区分で出す
+  function staff(){
+    try{var a=JSON.parse(localStorage.getItem('nacha-auth')||'null'),u=a&&a.token&&a.exp>Date.now()&&a.user;return !!(u&&(u.member||u.admin||u.owner||u.ownerGoogle))}catch(e){return false}
   }
   function loggedIn(){
     try{var a=JSON.parse(localStorage.getItem('nacha-auth')||'null');return !!(a&&a.token&&a.exp>Date.now())}catch(e){return false}
@@ -119,8 +123,10 @@
       '<a href="'+base+'quiz/" data-c="quiz"'+cur('quiz/')+'></a>'+
       '<a href="'+base+'amulet/" data-c="amulet"'+cur('amulet/')+'></a>'+
       '<a class="nh-mobile-only" href="'+base+'roadmap/" data-c="road"'+cur('roadmap/')+'></a>'+
+      (staff()?'<a class="nh-mobile-only" href="'+base+'manage/" data-c="manage"'+cur('manage/')+'></a>':'')+
     '</nav>'+
     '<div class="nh-util">'+
+      (staff()?'<a class="nh-acct nh-manage" href="'+base+'manage/" data-c="manage"'+cur('manage/')+'></a>':'')+
       '<a class="nh-acct" href="'+base+'team/" data-c="'+(loggedIn()?'my':'login')+'"'+cur('team/')+'></a>'+
       (withLang?'<div class="nh-lang"><button class="nh-langbtn" id="langBtn" type="button" aria-label="Language" aria-haspopup="true" aria-expanded="false">'+ICON.globe+'<span id="currentLangLabel">日本語</span></button>'+
         '<ul class="lmenu nh-lmenu" id="langMenu" hidden>'+LANGS.map(function(x){return '<li><button type="button" data-l="'+x[0]+'">'+x[1]+'</button></li>'}).join('')+'</ul></div>':'')+
