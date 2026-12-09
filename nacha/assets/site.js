@@ -32,13 +32,7 @@
     document.addEventListener('keydown',function(ev){if(ev.key==='Escape')close()});
   }
   set(pick());
-  // ログイン中は言語の切り替えをマイページに移す（ゲストだけ、ヘッダーの地球儀を残す）
-  var isIn=false;
-  try{[ 'nacha-auth','remitech-auth' ].forEach(function(k){var a=JSON.parse(localStorage.getItem(k)||'null');if(a&&a.token&&a.exp>Date.now())isIn=true})}catch(e){}
-  if(isIn){
-    document.documentElement.classList.add('nacha-in');
-    var st=document.createElement('style');st.textContent='html.nacha-in #langBtn,html.nacha-in #langMenu{display:none!important}';document.head.appendChild(st);
-  }
+  // 言語の地球儀はログイン中も出す（2026-12-09 remitech「ナチャホームで言語設定がなくなった」。前はログイン中だけマイページに移していた）
   var chips=document.getElementById('myLang');
   if(chips){
     chips.addEventListener('click',function(ev){var b=ev.target.closest('button[data-l]');if(!b)return;try{localStorage.setItem('nacha-lang',b.dataset.l)}catch(e){}set(b.dataset.l)});
