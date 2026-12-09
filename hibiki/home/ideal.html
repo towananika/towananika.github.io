@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>理想の住処 — とわなにか</title>
+<meta name="description" content="仕事に縛られなくなったあと、韓国のどこに住むか。冬のあたたかさ・冬の明るさ・空気・歩ける川と緑・若い人・食べ物・お金・ソウルまでを、重みを動かしてくらべる。">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<script>window.HB_PUBLIC = true</script>
+<script src="../sync.js"></script>
+<meta name="theme-color" content="#5f7358">
+<style>
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
+          --wood:#85633f; --sage:#5f7358; --sage-soft:#e2e8dd; --blue:#52708e; --red:#a8553f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
+            --wood:#c99f74; --sage:#9db394; --sage-soft:#26301f; --blue:#8fb0cf; --red:#e08b70; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:28px 16px 40px; }
+  .top { display:flex; justify-content:space-between; align-items:baseline; }
+  .brand { color:var(--sage); font-size:14px; letter-spacing:.1em; font-weight:600; text-decoration:none; }
+  .date { color:var(--muted); font-size:13px; }
+  h1 { font-size:28px; margin:16px 0 4px; }
+  h2 { font-size:16px; margin:0 0 10px; }
+  .lead { font-size:15px; line-height:1.7; margin:0; }
+  .muted { color:var(--muted); font-size:13px; line-height:1.6; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:18px; margin-top:14px; }
+  .win { font-size:22px; font-weight:700; margin:4px 0 2px; }
+  .w { display:grid; grid-template-columns:7.5em 1fr 2.2em; gap:8px; align-items:center; font-size:14px; margin:6px 0; }
+  .w input { width:100%; accent-color:var(--sage); }
+  .w b { text-align:right; font-variant-numeric:tabular-nums; }
+  .w .h { color:var(--sage); }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .btns button { border:1px solid var(--border); background:var(--bg); color:var(--text); font:inherit; font-size:13px; padding:7px 12px; border-radius:999px; cursor:pointer; }
+  .cand { border-top:1px solid var(--border); padding:14px 0 6px; }
+  .cand:first-of-type { border-top:0; padding-top:4px; }
+  .ch { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .ch b { font-size:16px; } .ch .s { font-size:22px; font-weight:700; color:var(--sage); font-variant-numeric:tabular-nums; }
+  .rk { display:inline-block; min-width:1.6em; color:var(--muted); font-size:13px; }
+  .bars { display:grid; grid-template-columns:repeat(9,1fr); gap:3px; margin:8px 0 4px; }
+  .bars div { height:30px; background:var(--border); border-radius:5px; position:relative; overflow:hidden; }
+  .bars i { position:absolute; left:0; right:0; bottom:0; background:var(--sage); }
+  .bars i.lo { background:var(--red); }
+  .bl { display:grid; grid-template-columns:repeat(9,1fr); gap:3px; font-size:11px; color:var(--muted); text-align:center; line-height:1.2; }
+  .desc { font-size:14px; line-height:1.6; margin:8px 0 4px; }
+  details { margin-top:4px; } summary { cursor:pointer; color:var(--blue); font-size:13px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:6px; }
+  td { padding:4px 0; border-bottom:1px solid var(--border); } td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+  ul { margin:6px 0 0; padding-left:1.2em; font-size:14px; line-height:1.7; }
+  a { color:var(--sage); }
+  footer { color:var(--muted); font-size:13px; margin-top:18px; text-align:center; line-height:1.6; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a class="brand" href="./">← 住まい</a><span class="date">2026年12月9日 調べ</span></div>
+  <h1>理想の住処</h1>
+  <p class="lead">仕事に縛られなくなったら、どこに住む？ 研究で体にいいとわかっている環境と、わたしの暮らし方とお金で、韓国の川辺の町をくらべる。</p>
+
+  <section class="card">
+    <p class="muted" style="margin:0">いまの重みでの1位</p>
+    <p class="win" id="win"></p>
+    <p class="muted" id="winWhy" style="margin:0"></p>
+  </section>
+
+  <section class="card">
+    <h2>重み（動かすと順位が変わる）</h2>
+    <div id="wts"></div>
+    <div class="btns">
+      <button type="button" data-p="health">健康をいちばんに</button>
+      <button type="button" data-p="seoul">ソウルへ通う年</button>
+      <button type="button" data-p="reset">はじめの重み</button>
+    </div>
+    <p class="muted" style="margin:10px 0 0"><span class="h" style="color:var(--sage)">●</span> は健康の軸（研究で体と心に効くとわかっているもの）。</p>
+  </section>
+
+  <section class="card">
+    <h2>順位</h2>
+    <div id="list"></div>
+  </section>
+
+  <section class="card">
+    <h2>まだ気づいていないかもしれない条件</h2>
+    <ul>
+      <li><b>夏の暑さ</b>：南の町（梁山・金海）は8月平均27℃台。世宗・春川は25℃。重みの「夏の涼しさ」で入れられる。</li>
+      <li><b>夜の音</b>：夜の音が苦手なら、商店街の真ん中ではなく、となりの住宅地の奥の棟を選ぶ。</li>
+      <li><b>川辺の水害</b>：川に近いほど、市の浸水の地図で、家の場所が色つきでないか確かめる。</li>
+      <li><b>散歩道の人の気配</b>：緑があっても人がいないとさみしい。新しい町の公園は夕方に人が多い。</li>
+      <li><b>部屋の向きと高さ</b>：冬の朝の光は、南〜南東向きで、前に高い建物がない部屋で決まる。町の選び方と同じくらい効く。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>次にやること</h2>
+    <ul>
+      <li>上位3つに、冬（1〜2月）に1泊ずつ。朝7時半に外へ出て、明るさ・寒さ・川までの道の人の気配をメモする。</li>
+      <li>夏（8月）にも上位1つに1泊して、暑さと湿気をたしかめる。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>数字の根拠</h2>
+    <p class="muted" style="margin:0">点はどれも0〜100。候補どうしの見くらべ用。</p>
+    <ul class="muted" style="font-size:13px">
+      <li>冬のあたたかさ・冬の明るさ・夏の涼しさ：気象庁の平年値（1991〜2020。順天のみ1981〜2010）の1月・8月の平均気温と12月の日照時間。世宗の日照は近くの大田・清州の値。冬至の日の出は NOAA の式。</li>
+      <li>空気：Open-Meteo（欧州 CAMS）の2025年の PM2.5 平均。モデルの値で実測より高めに出るので、くらべるだけに使う。実測（2024年）は全国15.6、全南・済州12.3、江原12.9、慶南13.0。</li>
+      <li>若い人：行政安全部 住民登録の洞ごとの平均年齢（2026年11月）。人口の伸び：2021年11月→2026年11月。</li>
+      <li>歩ける川と緑：洞の真ん中から1.5km以内の川・湖・公園（OpenStreetMap）の近さと広さから。</li>
+      <li>お金：84㎡アパートの2026年の売買平均（国土交通部の実取引の集計）が安いほど高い点（6割）＋人口の伸び（4割、値段が保たれるか）。</li>
+      <li>食べ物：Consumer Insight 2025（旅行者と地元の人の評価、48,790人）で光州が広域市の食1位。ほかは名物と、大きな町（釜山・大田）へ車で行けるかで目安をつけた。いちばん根拠がうすい軸。</li>
+      <li>ソウルまで：家からソウル南部までの、土曜の車かKTX・ITXの速いほう（目安）。</li>
+    </ul>
+  </section>
+
+  <footer>重みはこの端末に保存。<a href="value-map.html">首都圏の暮らしマップ</a>は通勤する年の家さがし用。</footer>
+</main>
+<!-- AIL ail@0.4
+claim: "冬の暑さ寒さ・日照・空気・歩ける緑と水辺は、研究で健康に効く環境。重みの初期値は健康65%"
+src: "ひびき 2026-12-09「健康になりたいと思う」"
+conf: high
+claim: "南の町（梁山・金海・晋州）は冬あたたかく明るいが、ソウル南部まで片道3.5〜4時間"
+num: "1月平均 梁山+2.3 金海+2.1 晋州+0.3 世宗-2.7 春川-4.1℃・12月日照 金海207 晋州195 世宗約162 春川148h"
+src: "気象庁平年値（英語版Wikipediaの気象表）、OSRM、KTX時刻の目安"
+conf: medium
+claim: "世宗の新しい町は若さと公園で最高、冬が寒く暗い"
+num: "チッピョン洞32.9歳・ナソン洞35.4歳、ナソン洞から1.5km以内の公園約215ha"
+src: "jumin.mois.go.kr 2026-11、OpenStreetMap"
+conf: high
+unknown: "地域の人の信頼（市ごとの同じ表なし）、財政自立度（地方財政365に届かず）、食べ物の客観的な数"
+-->
+<script>
+var AX = [
+  { k:"warm",   n:"冬のあたたかさ", h:1 },
+  { k:"bright", n:"冬の明るさ",     h:1 },
+  { k:"air",    n:"空気",           h:1 },
+  { k:"green",  n:"歩ける川と緑",   h:1 },
+  { k:"young",  n:"若い人" },
+  { k:"food",   n:"食べ物" },
+  { k:"money",  n:"お金" },
+  { k:"seoul",  n:"ソウルまで" },
+  { k:"summer", n:"夏の涼しさ" }
+];
+var W0 = { warm:15, bright:15, air:15, green:20, young:10, food:8, money:7, seoul:10, summer:0 };
+var PRESET = {
+  health: { warm:20, bright:20, air:20, green:25, young:5, food:4, money:3, seoul:3, summer:0 },
+  seoul:  { warm:12, bright:12, air:12, green:16, young:8, food:6, money:6, seoul:28, summer:0 },
+  reset:  W0
+};
+// 候補（2026-12-09）。jan/aug ℃・ds 12月日照h・pm モデルPM2.5・age 洞の平均年齢・gr 歩ける川と緑0-100・food 0-100・p84 万ウォン・pop 5年%・seo 分
+var C = [
+  { n:"梁山 ムルグム（物禁）", la:35.312, lo:129.002, jan:2.3, aug:27.4, ds:194, pm:18.2, age:41.2, gr:80, food:75, p84:31601, pop:1.9, seo:220,
+    d:"洛東江の黄山公園（約154ha）まで歩ける新しい町。冬は候補でいちばんあたたかい。釜山の店へ車30分。夏は暑い。", riv:"洛東江・黄山公園 約1.4km、梁山デザイン公園 約0.9km" },
+  { n:"金海 チャンユ（長有）", la:35.169, lo:128.824, jan:2.1, aug:27.3, ds:207, pm:19.4, age:38.6, gr:65, food:75, p84:27441, pop:-0.9, seo:250,
+    d:"栗下川（ユラチョン）沿いの遊歩道とカフェ通り。冬の日照が候補でいちばん多い。若い家族が多い。", riv:"栗下川 約0.8km" },
+  { n:"晋州 チュンムゴン洞（革新都市）", la:35.177, lo:128.146, jan:0.3, aug:25.9, ds:195, pm:17.5, age:35.8, gr:80, food:75, p84:38588, pop:-4.1, seo:250,
+    d:"永川江（ヨンチョンガン）まで約350m、南江へ1.2km。空気が候補でいちばんきれいで、住む人が若い。", riv:"永川江 約0.35km、南江 約1.2km、公園 約81ha" },
+  { n:"晋州 パンムン洞（板門洞）", la:35.180, lo:128.029, jan:0.3, aug:25.9, ds:195, pm:17.5, age:42.8, gr:85, food:75, p84:38588, pop:-4.1, seo:255,
+    d:"南江まで約400m、晋陽湖公園がとなり。景色は候補でいちばん。住む人は少し年上。", riv:"南江 約0.4km、晋陽湖公園 約0.25km" },
+  { n:"光州 スワン洞（秀完洞）", la:35.194, lo:126.822, jan:1.0, aug:26.5, ds:157, pm:21.0, age:38.1, gr:75, food:95, p84:37148, pop:-5.9, seo:160,
+    d:"風詠亭川（プンヨンジョンチョン）まで100m、秀完湖水公園。食べ物の評価が広域市で1位。冬は曇りがち。", riv:"風詠亭川 約0.1km、秀完湖水公園 約0.5km" },
+  { n:"世宗 ナソン洞（羅城洞）", la:36.492, lo:127.270, jan:-2.7, aug:24.9, ds:162, pm:23.4, age:35.4, gr:95, food:55, p84:59197, pop:5.8, seo:120,
+    d:"世宗中央公園がとなり、国立世宗樹木園・湖水公園・錦江へ歩ける。若い。冬は寒い。商店街は夜にぎやか。", riv:"中央公園 隣、樹木園 約0.7km、錦江 約1km" },
+  { n:"世宗 チッピョン洞（集賢洞）", la:36.509, lo:127.326, jan:-2.7, aug:24.9, ds:162, pm:23.4, age:32.9, gr:80, food:50, p84:59197, pop:5.8, seo:120,
+    d:"錦江と美湖江が合わさる所まで約200m。全国でもいちばん若い町のひとつ（32.9歳）。", riv:"錦江 約0.2km、美湖江 約0.5km" },
+  { n:"春川 ヤクサミョン洞（薬司明洞）", la:37.876, lo:127.725, jan:-4.1, aug:25.0, ds:148, pm:19.9, age:44.3, gr:80, food:65, p84:33700, pop:0.2, seo:110,
+    d:"薬司川・孔之川・義岩湖の湖畔へ歩ける。ソウルにいちばん近い。冬はいちばん寒くて暗く、霧も多い。", riv:"薬司川 約0.26km、孔之川 約0.7km" }
+];
+function cl(x){ return Math.max(0, Math.min(100, x)); }
+function lin(v, a, b){ return cl((v - a) / (b - a) * 100); }
+function sunrise(la, lo){ // 冬至（12/21）の日の出、韓国時間の分
+  var g = 2 * Math.PI / 365 * 354, r = Math.PI / 180;
+  var eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  var dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  var ha = Math.acos(Math.cos(90.833 * r) / (Math.cos(la * r) * Math.cos(dec)) - Math.tan(la * r) * Math.tan(dec)) / r;
+  return 720 - 4 * (lo + ha) - eq + 540;
+}
+function hm(m){ m = Math.round(m); return Math.floor(m / 60) + ":" + ("0" + m % 60).slice(-2); }
+C.forEach(function (c) {
+  c.sr = sunrise(c.la, c.lo);
+  c.p = {
+    warm: lin(c.jan, -4, 3),
+    bright: 0.7 * lin(c.ds, 140, 210) + 0.3 * lin(-c.sr, -470, -445),
+    air: lin(-c.pm, -30, -16),
+    green: c.gr,
+    young: lin(-c.age, -50, -33),
+    food: c.food,
+    money: 0.6 * lin(-c.p84, -60000, -25000) + 0.4 * lin(c.pop, -6, 6),
+    seoul: lin(-c.seo, -270, -90),
+    summer: lin(-c.aug, -27.5, -24.5)
+  };
+});
+var KEY = "hibiki-ideal-w-v1";
+var W;
+try { W = Object.assign({}, W0, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { W = Object.assign({}, W0); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(W)); } catch (e) {} }
+function score(c){
+  var t = 0, s = 0;
+  AX.forEach(function (a) { t += W[a.k]; s += c.p[a.k] * W[a.k]; });
+  return t ? s / t : 0;
+}
+function drawW(){
+  var tot = AX.reduce(function (a, x) { return a + W[x.k]; }, 0) || 1;
+  document.getElementById("wts").innerHTML = AX.map(function (a) {
+    return '<label class="w"><span>' + (a.h ? '<span class="h">● </span>' : '') + a.n + '</span><input type="range" min="0" max="30" step="1" value="' + W[a.k] + '" data-k="' + a.k + '"><b>' + Math.round(W[a.k] / tot * 100) + '%</b></label>';
+  }).join("");
+}
+function drawList(){
+  var R = C.map(function (c) { return { c:c, s:score(c) }; }).sort(function (a, b) { return b.s - a.s; });
+  var top = R[0].c, best = AX.filter(function (a) { return W[a.k] > 0; }).sort(function (a, b) { return top.p[b.k] - top.p[a.k]; }).slice(0, 2);
+  document.getElementById("win").textContent = top.n;
+  document.getElementById("winWhy").textContent = Math.round(R[0].s) + "点。強いのは" + best.map(function (a) { return a.n; }).join("と") + "。2位は" + R[1].c.n + "（" + Math.round(R[1].s) + "点）。";
+  document.getElementById("list").innerHTML = R.map(function (r, i) {
+    var c = r.c;
+    return '<div class="cand"><div class="ch"><b><span class="rk">' + (i + 1) + '</span>' + c.n + '</b><span class="s">' + Math.round(r.s) + '</span></div>' +
+      '<div class="bars">' + AX.map(function (a) { var v = Math.round(c.p[a.k]); return '<div title="' + a.n + ' ' + v + '"><i class="' + (v < 35 ? 'lo' : '') + '" style="height:' + Math.max(4, v) + '%;opacity:' + (W[a.k] ? 1 : .35) + '"></i></div>'; }).join("") + '</div>' +
+      '<div class="bl">' + ["冬暖", "冬光", "空気", "川緑", "若さ", "食", "お金", "通う", "夏涼"].map(function (t) { return '<span>' + t + '</span>'; }).join("") + '</div>' +
+      '<p class="desc">' + c.d + '</p>' +
+      '<details><summary>数字を見る</summary><table>' +
+      '<tr><td>1月の平均気温</td><td>' + c.jan.toFixed(1) + '℃</td></tr>' +
+      '<tr><td>12月の日照</td><td>' + c.ds + '時間</td></tr>' +
+      '<tr><td>冬至の日の出</td><td>' + hm(c.sr) + '</td></tr>' +
+      '<tr><td>8月の平均気温</td><td>' + c.aug.toFixed(1) + '℃</td></tr>' +
+      '<tr><td>PM2.5（モデル、ソウル29.7）</td><td>' + c.pm + '</td></tr>' +
+      '<tr><td>洞の平均年齢（全国45.3）</td><td>' + c.age + '歳</td></tr>' +
+      '<tr><td>歩いて行ける川・公園</td><td>' + c.riv + '</td></tr>' +
+      '<tr><td>84㎡アパートの売買平均</td><td>' + (c.p84 / 10000).toFixed(1) + '億ウォン</td></tr>' +
+      '<tr><td>人口（5年）</td><td>' + (c.pop > 0 ? '+' : '') + c.pop + '%</td></tr>' +
+      '<tr><td>ソウル南部まで（目安）</td><td>' + (c.seo >= 60 ? Math.floor(c.seo / 60) + '時間' : '') + (c.seo % 60 ? c.seo % 60 + '分' : '') + '</td></tr>' +
+      '</table></details></div>';
+  }).join("");
+}
+document.getElementById("wts").addEventListener("input", function (e) {
+  var k = e.target.dataset.k; if (!k) return;
+  W[k] = +e.target.value; save();
+  var tot = AX.reduce(function (a, x) { return a + W[x.k]; }, 0) || 1;
+  document.querySelectorAll(".w b").forEach(function (b, i) { b.textContent = Math.round(W[AX[i].k] / tot * 100) + "%"; });
+  drawList();
+});
+document.querySelector(".btns").addEventListener("click", function (e) {
+  var p = e.target.dataset.p; if (!p) return;
+  W = Object.assign({}, PRESET[p]); save(); drawW(); drawList();
+});
+drawW(); drawList();
+</script>
+</body>
+</html>
