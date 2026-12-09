@@ -89,6 +89,14 @@ details.pm-day>summary::-webkit-details-marker{display:none}
 details.pm-day.past>summary{opacity:.6}
 .pm-past{margin:6px 0 4px}
 .pm-bk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}.pm-bkn{font-weight:700;font-size:14px;min-width:8em}
+.pm-alert{border-left:4px solid #B0562F;margin:0 0 8px;font-size:14px}.pm-ar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0;border-top:1px dashed var(--line)}.pm-alert>b{display:block;margin-bottom:2px}
+.pm-today{border:2px solid var(--link);margin:0 0 10px}.pm-today h2{margin:0;font-size:20px}.pm-tth{color:var(--muted);font-weight:700;margin:2px 0 10px}
+.pm-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pm-step{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);min-width:0}.pm-step b{display:block;font-size:15px}.pm-step small{display:block;color:var(--muted);font-size:12px;margin:2px 0 6px}
+.pm-step.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--bg))}.pm-step.done b{color:var(--ok)}
+.pm-sa{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.pm-sa .pm-row{margin:0}.pm-sa .pm-bk{margin:0}
+.pm-next{margin-top:4px}
+@media (max-width:760px){.pm-steps{grid-template-columns:1fr}}
 .pm-done{margin:6px 0 0;font-size:13px;font-weight:700;color:var(--ok)}
 @media (max-width:480px){details.pm-day>summary{grid-template-columns:52px 1fr}.pm-st{grid-column:2}}
 
@@ -140,6 +148,6 @@ document.addEventListener('tri-user', (e) => renderWho(e.detail));
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 </script>
 <script src="/remitech/posts-core.js?v=1"></script>
-<script src="plan.js?v=4"></script>
+<script src="plan.js?v=5"></script>
 </body>
 </html>
