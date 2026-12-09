@@ -711,6 +711,8 @@
   .lkc.lkbig.lkwide{ width:auto; padding:0 10px; }
   .lkbtns.lkgrid{ display:grid; grid-template-columns:var(--lkcols); justify-content:end; }
   .lkgrid .lkc.lkbig{ width:100%; padding:0 6px; }
+  .lkc.lktg[data-late="true"]{ border-color:#c0392b; color:#c0392b; }
+  .lkc.lktg small{ font-size:11px; font-weight:400; }
   .lkc.lkbig[data-now="true"]{ border-color:var(--ink); border-width:2px; font-weight:700; }
   .lkpast{ display:block; width:100%; max-width:720px; margin:16px 0 12px; padding:12px; font:inherit; font-size:14px;
     color:var(--muted); background:none; border:1px dashed var(--line); border-radius:12px; cursor:pointer; }
@@ -3095,6 +3097,16 @@
   }
 
   // 旧Telegram通知タブの中身。いいねタブの下に差し込む（2026-09-21 タブ統合）
+  // タスクの X の行の Telegram 共有ボタン。押すと共有文をコピーして共有済み、もう一度押すと未共有に戻す。共有時刻を過ぎてもまだなら赤
+  function tgBtnHTML(c) {
+    if (!c) return '<span class="lkgap" aria-hidden="true"></span>';
+    var tk = tgDate + "|" + c.id, shared = !!(schedule.telegram && schedule.telegram[tk]);
+    var late = !shared && Date.now() > tgDueAt(c, tgDate), ta = c.telegramAt;
+    var stxt = tgShareText(c, tgDate); copyBank["tgs_" + c.id] = { en: stxt, cur: stxt };
+    var tip = (shared ? t("tgShared") : t("tgCopyShare")) + " · " + t("tgDue") + " " + (ta.days ? t("tgNextDay") + " " : "") + ta.time + "\n\n" + stxt;
+    return '<button class="lkc lkbig lkwide lktg" data-tgc="' + esc(c.id) + '" data-on="' + shared + '" data-late="' + late + '" title="' + esc(tip) + '">' +
+      (shared ? "\u2713 " : "") + 'Telegram<br><small>' + esc(ta.time) + '</small></button>';
+  }
   function telegramSectionHTML() {
     if (!schedule) return "";
     pcLoad(false);
@@ -3169,6 +3181,16 @@
   view.addEventListener("click", function (e) {
     if (tab !== "likes" && tab !== "follow") return;
     if (e.target.closest("#tgFetchBtn")) { tgFetchStart(); return; }
+    var tb = e.target.closest(".lktg");
+    if (tb) {
+      var tc = tgDate + "|" + tb.getAttribute("data-tgc"), cb = copyBank["tgs_" + tb.getAttribute("data-tgc")];
+      schedule.telegram = schedule.telegram || {};
+      if (!schedule.telegram[tc] && cb && navigator.clipboard) navigator.clipboard.writeText(cb.en).catch(function () {});
+      schedule.telegram[tc] = !schedule.telegram[tc];
+      var ty = window.scrollY; renderLikes(); window.scrollTo(0, ty);
+      bookPush("t", tc, schedule.telegram[tc]);
+      return;
+    }
     var b = e.target.closest(".tgshare");
     if (!b) return;
     var k = b.getAttribute("data-tk");
@@ -7032,8 +7054,13 @@
     // 列をそろえる：フォロー解除・フォロー・時間・リプライの列を全行で共通にし、ない作業は空きにする
     var cols = [];
     lkLists().forEach(function (li) { li.tasks.forEach(function (tk) { var k = lkSlot(tk); if (lkShow(tk, today) && cols.indexOf(k) < 0) cols.push(k); }); });
+    // Telegram 共有は各プロジェクトの X の行のいちばん右（2026-12-09 remitech「テレグラム通知は削除し、その共有ボタンは上の各SNSにXの右の列に追加」）
+    var tgCh = lkMode === "follow" || !schedule ? [] : channels.filter(function (c) { return c.telegramAt && c.telegramAt.time; });
+    if (tgCh.length) { pcLoad(false); if (!tgDate) tgDate = tgPostDay(new Date().toISOString()); }
+    var tgOf = function (li) { return li.platform === "X" ? tgCh.filter(function (c) { return c.id === li.channel; })[0] : null; };
     cols.sort(function (a, b) { return lkSlotRank(a) - lkSlotRank(b); });
-    var colTpl = cols.map(function (k) { return /^t/.test(k) ? "60px" : /^r/.test(k) ? "92px" : "86px"; }).join(" ");
+    if (lkLists().some(function (li) { return tgOf(li); })) cols.push("tg");
+    var colTpl = cols.map(function (k) { return /^t[0-9]/.test(k) ? "60px" : /^r/.test(k) || k === "tg" ? "92px" : "86px"; }).join(" ");
     var todayRows = lkLists().map(function (li) {
       var due = li.tasks.filter(function (tk) { return lkShow(tk, today); });
       if (!due.length) return "";
@@ -7044,6 +7071,7 @@
       return '<div class="lkrow" style="--chc:' + esc(c.color || "var(--wood)") + '">' +
         '<div class="lkname">' + lkHeadHTML(li, c, csv, n, true) + '</div>' +
         '<div class="lkbtns lkgrid" style="--lkcols:' + colTpl + '">' + cols.map(function (k) {
+          if (k === "tg") return tgBtnHTML(tgOf(li));
           var tk = li.tasks.filter(function (x) { return lkSlot(x) === k; })[0];
           if (!tk) return '<span class="lkgap" aria-hidden="true"></span>';
           var on = !!td[tk.id], off = lkIsOff(tk); if (!off) { tAll++; if (on) tDone++; }
@@ -7064,7 +7092,7 @@
       '<div class="lkprog"><i style="width:' + (tAll ? Math.round(tDone / tAll * 100) : 0) + '%"></i></div>' +
       (tAll > 0 && tDone === tAll ? '<p class="lkall">\u2713 ' + esc(t(lkMode === "follow" ? "fwAllDone" : "lkAllDone")) + '</p>' : "") +
       '<div class="lktoday">' + todayRows + '</div>' +
-      (lkMode === "follow" ? "" : telegramSectionHTML()) +
+
       '<button class="lkpast" id="lkPast" aria-expanded="' + lkPastOpen + '">' + esc(t("lkPast")) + (lkPastOpen ? " \u25B4" : " \u25BE") + '</button>';
     if (lkPastOpen) {
       h += '<div class="lkhead"><div class="lknav"><button id="lkPrev" aria-label="prev">\u2039</button><span>' + esc(label) + '</span>' +
@@ -7118,7 +7146,7 @@
     if (e.target.closest("#lkPrev")) { lkWeek--; renderLikes(); return; }
     if (e.target.closest("#lkNext")) { lkWeek++; renderLikes(); return; }
     var b = e.target.closest(".lkc");
-    if (!b || b.disabled) return;
+    if (!b || b.disabled || b.classList.contains("lktg")) return;  // Telegram はべつ（上の tg の処理）
     if (b.getAttribute("data-off") === "true") return; // 非アクティブはダブルクリックで戻す
     var on = b.getAttribute("data-on") !== "true";
     b.setAttribute("data-on", on);                       // 先に見た目を変える。待たせない
