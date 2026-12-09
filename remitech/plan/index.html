@@ -84,8 +84,14 @@ details.pm-day>summary::-webkit-details-marker{display:none}
 .pm-one b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pm-one span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pm-st{display:flex;gap:4px}
-.pm-dot{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:color-mix(in srgb,var(--link) 14%,transparent);color:var(--link);white-space:nowrap}
-.pm-dot.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.pm-dot{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;border:1.5px solid var(--line);background:transparent;color:var(--muted);white-space:nowrap}
+/* 予約管理と同じ色：緑＝済み・黄の点線＝仮・赤＝過ぎたのにまだ・灰色＝まだ（2026-12-09 remitech「リプライの色は予約管理の色ルールにする」） */
+:root{--wip:#B08A12;--bad:#D03A3A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--wip:#E0BE4E;--bad:#F07070}}
+:root[data-theme="dark"]{--wip:#E0BE4E;--bad:#F07070}
+.pm-dot.tmp{border:1.5px dashed var(--wip);color:var(--wip);background:color-mix(in srgb,var(--wip) 12%,transparent)}
+.pm-dot.late{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,transparent)}
+.pm-dot.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 .pm-body{padding:0 14px 14px}
 details.pm-day.past>summary{opacity:.6}
 .pm-past{margin:6px 0 4px}
@@ -177,6 +183,6 @@ document.addEventListener('tri-user', (e) => renderWho(e.detail));
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 </script>
 <script src="/remitech/posts-core.js?v=1"></script>
-<script src="plan.js?v=11"></script>
+<script src="plan.js?v=12"></script>
 </body>
 </html>

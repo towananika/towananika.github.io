@@ -79,8 +79,12 @@
     $('pmAll').hidden = view !== 'all'; $('pmList').hidden = view === 'admin'; $('pmAdmin').hidden = view !== 'admin'; $('pmTools').hidden = !write && !(me && me.all);
     $('pmNewBtn').hidden = $('pmFileBtn').hidden = !write;
   }
+  // 外の投稿管理（/remitech/owner/posts/）の中で開いたときは、SNS の選択は外の上の行に出す（2026-12-09 remitech「プロジェクト選択、SNS選択を作って シンプルにさせる」）
+  var framed = window.top !== window, snsNow = null;
   function drawSns(list, has) {
-    var t = $('pmSns'); t.textContent = ''; t.hidden = !list.length;  // いつも出す（企画のない SNS はうすく。押すと「まだありません」）
+    snsNow = { list: list, has: has };
+    if (framed) try { parent.postMessage({ type: 'pm-sns', proj: proj, sns: sns, list: list.map(function (k) { return [k, C.SNS[k] || k, !has || has(k)]; }) }, location.origin); } catch (e) {}
+    var t = $('pmSns'); t.textContent = ''; t.hidden = !list.length || framed;  // いつも出す（企画のない SNS はうすく。押すと「まだありません」）
     list.forEach(function (k) { var b = el('button', has && !has(k) ? 'na' : null, C.SNS[k] || k); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === sns)); b.addEventListener('click', function () { sns = k; cache = {}; drawSns(list, has); drawMonths(); }); t.appendChild(b); });
   }
   function drawMonths() {
@@ -151,6 +155,19 @@
   function textOf(day) { var s = (day.slots || [])[0] || {}; return (s.en || s.ja || s.ko || '').trim(); }
   function hasText(day) { return (day.slots || []).some(function (s) { return (s.en || s.ja || s.ko || '').trim(); }); }
   function stat(label, n, all) { var d = el('div', 'pm-stat'); d.appendChild(el('b', null, all == null ? String(n) : n + ' / ' + all)); d.appendChild(document.createTextNode(label)); if (all) { var i = el('i'), x = el('s'); x.style.width = Math.round(n / all * 100) + '%'; i.appendChild(x); d.appendChild(i); } return d; }
+  // 印の色は予約管理と同じ決まり（2026-12-09 remitech「リプライの色は予約管理の色ルールにする」）：
+  // 緑＝済み、黄の点線＝仮チェック、赤＝過ぎたのにまだ、灰色＝まだ（これから）。青は予約管理で「投稿確認完了」なので使わない
+  function bookDot(day, di, t) {
+    var br = bookRows(day); if (!br.length) return null;
+    var nok = br.filter(function (y) { return y.st === 'ok'; }).length, ntm = br.filter(function (y) { return y.st === 'tmp'; }).length;
+    var c = nok === br.length ? ' ok' : ntm && nok + ntm === br.length ? ' tmp' : di < t ? ' late' : '';
+    return el('span', 'pm-dot' + c, nok === br.length ? T('予約 ✓', '예약 ✓') : ntm && nok + ntm === br.length ? T('予約 仮', '예약 임시') : T('予約 ', '예약 ') + (br.length > 1 ? nok + '/' + br.length : '—'));
+  }
+  function replyDot(day, di) {
+    if (!day.reply) return null;
+    var c = day.replyDone ? ' ok' : posted(day) && di >= '2026-12-09' ? ' late' : '';  // リプライの記録は 12/9 から
+    return el('span', 'pm-dot' + c, day.replyDone ? 'Reply ✓' : 'Reply —');
+  }
   // ---- 作業：週（月曜はじまり）。左に7日、右に選んだ日（2026-12-09 remitech「週別に」→ 1画面の案 C）----
   function addD(iso, n) { return new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
   function monOf(iso) { var dt = new Date(iso + 'T00:00:00Z'); return addD(iso, -((dt.getUTCDay() + 6) % 7)); }
@@ -202,8 +219,7 @@
         var day = x.day;
         // テーマ名・文・画像は出さない（2026-12-09 remitech「左にテーマ名は不要」「文、画像も不要」）。予約と Reply だけ
         var sd = el('span', 'pm-st');
-        var br = bookRows(day); if (br.length) { var nok = br.filter(function (y) { return y.st === 'ok'; }).length, ntm = br.filter(function (y) { return y.st === 'tmp'; }).length; sd.appendChild(el('span', 'pm-dot' + (nok === br.length ? ' ok' : ''), nok === br.length ? T('予約 ✓', '예약 ✓') : ntm && nok + ntm === br.length ? T('予約 仮', '예약 임시') : T('予約 ', '예약 ') + (br.length > 1 ? nok + '/' + br.length : '—'))); }
-        if (day.reply) sd.appendChild(el('span', 'pm-dot' + (day.replyDone ? ' ok' : ''), day.replyDone ? 'Reply ✓' : 'Reply —'));
+        [bookDot(day, iso, t), replyDot(day, iso)].forEach(function (n) { if (n) sd.appendChild(n); });
         row.appendChild(sd);
       } else { row.classList.add('none'); row.appendChild(el('span', 'pm-wt', T('企画なし', '기획 없음'))); }
       row.addEventListener('click', function () { sel = iso; editing = null; keepOpen = ''; draw(); });
@@ -251,8 +267,7 @@
       var dd = el('span', 'pm-d', day.date); dd.appendChild(el('small', null, (day.dow || DOWS[dt.getUTCDay()]) + (di === t ? T('・今日', '·오늘') : ''))); sm.appendChild(dd);
       var one = el('span', 'pm-one'); one.appendChild(el('b', null, day.theme || textOf(day).split('\n')[0] || T('（まだ書いていません）', '(아직 쓰지 않았습니다)'))); one.appendChild(el('span', null, day.theme ? textOf(day).split('\n')[0] : (day.slots || []).map(function (s) { return (s.time || '') + ' ' + (s.label || ''); }).join('・'))); sm.appendChild(one);
       var sd = el('span', 'pm-st'); sd.appendChild(el('span', 'pm-dot' + (txt ? ' ok' : ''), txt ? T('文 ✓', '문구 ✓') : T('文 —', '문구 —'))); sd.appendChild(el('span', 'pm-dot' + (img ? ' ok' : ''), img ? T('画像 ✓', '이미지 ✓') : T('画像 —', '이미지 —')));
-      var br = bookRows(day); if (br.length) { var nok = br.filter(function (x) { return x.st === 'ok'; }).length, ntm = br.filter(function (x) { return x.st === 'tmp'; }).length, all = nok === br.length; sd.appendChild(el('span', 'pm-dot' + (all ? ' ok' : ''), all ? T('予約 ✓', '예약 ✓') : ntm && nok + ntm === br.length ? T('予約 仮', '예약 임시') : T('予約 ', '예약 ') + (br.length > 1 ? nok + '/' + br.length : '—'))); }
-      if (day.reply) sd.appendChild(el('span', 'pm-dot' + (day.replyDone ? ' ok' : ''), day.replyDone ? 'Reply ✓' : 'Reply —')); sm.appendChild(sd);
+      [bookDot(day, di, t), replyDot(day, di)].forEach(function (n) { if (n) sd.appendChild(n); }); sm.appendChild(sd);
       card.appendChild(sm);
       var body = el('div', 'pm-body'); card.appendChild(body);
       card.addEventListener('toggle', function () { if (card.open && !body.childNodes.length) fill(body, day, i); }, { once: false });
@@ -296,7 +311,7 @@
   }
   function bookRowEl(day, x) {
     var row = el('div', 'pm-bk'); row.appendChild(el('span', 'pm-bkn', (x.r.label || '') + ' ' + (x.r.showTime || x.r.time || '')));
-    row.appendChild(el('span', 'pm-dot' + (x.st === 'ok' ? ' ok' : ''), stText(x.st)));
+    row.appendChild(el('span', 'pm-dot' + (x.st === 'ok' ? ' ok' : x.st === 'tmp' ? ' tmp' : x.st === 'todo' && C.iso(day, mOf(day)) < C.todayKst() ? ' late' : ''), stText(x.st)));
     if (x.st !== 'skip' && canBook(x.r) && !(pending && pending.view) && !(x.st === 'ok' && !green())) {
       var bt = el('button', x.st === 'todo' || (x.st === 'tmp' && green()) ? 'btn sm' : 'pm-cp', x.st === 'todo' ? T('✓ 予約済みにする', '✓ 예약 완료로') : x.st === 'tmp' && green() ? T('確定する', '확정') : T('取り消す', '취소'));
       bt.type = 'button'; bt.addEventListener('click', function () { bookToggle(day, x, bt); }); row.appendChild(bt);
@@ -446,6 +461,10 @@
     var want = (location.hash.match(/p=([a-z]+)/) || [])[1];
     if (!me || !want || want === proj || !me.projects.some(function (p) { return p.id === want; })) return;
     proj = want; $('pmProj').value = proj; sns = ''; month = ''; showPast = false; first = true; loadList();
+  });
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.type !== 'pm-set-sns' || !snsNow || snsNow.list.indexOf(e.data.sns) < 0) return;
+    sns = e.data.sns; cache = {}; drawSns(snsNow.list, snsNow.has); drawMonths();
   });
   $('pmProj').addEventListener('change', function () { proj = this.value; sns = ''; month = ''; history.replaceState(null, '', '#p=' + proj); loadList(); });
   $('pmMonth').addEventListener('change', function () { if (this.value) { month = this.value; loadDoc(); } });
