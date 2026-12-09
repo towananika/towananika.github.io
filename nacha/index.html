@@ -137,7 +137,7 @@ body{margin:0;background:var(--sheet);color:var(--ink);line-height:1.8}
 /* クリスマス（2026-12-09 remitech「クリスマスが近いのでお寺にクリスマス雰囲気を少しずつ入れる」）
    12/14〜12/27 だけ body.xmas が付く（下の script）。お寺の塔に電飾・てっぺんに星・ヒーローに雪。季節が過ぎると自動で消える */
 .hm-xmas{display:none}
-.xmas .hm-xmas{display:block;position:absolute;inset:0;pointer-events:none;z-index:0}
+.xmas .hm-xmas{display:block;position:absolute;inset:0;pointer-events:none;z-index:2}
 .hm-lights{position:absolute;left:0;top:0;width:100%;height:70px;overflow:visible}
 .hm-lights circle{animation:hm-bulb 2.4s ease-in-out infinite}
 .hm-lights circle:nth-of-type(3n+1){animation-delay:.8s}.hm-lights circle:nth-of-type(3n+2){animation-delay:1.6s}
@@ -148,7 +148,13 @@ body{margin:0;background:var(--sheet);color:var(--ink);line-height:1.8}
 .hm-xstar{display:none;fill:var(--n-sun);filter:drop-shadow(0 0 6px var(--n-sun));animation:hm-bulb 3s ease-in-out infinite}
 .xmas .hm-xstar{display:inline}
 @media (max-width:760px){.hm-lights{height:50px}}
-@media (prefers-reduced-motion: reduce){.hm-lights circle,.hm-snow,.hm-xstar{animation:none}.hm-snow{display:none}}
+/* 12/24〜12/26 はもっと盛り上げる（remitech 2026-12-09「２４～２６日はクリスマスの雰囲気をより盛り上げる」）：電飾と雪を増やし、札をさげる */
+.hm-xsign{position:absolute;top:34px;left:50%;transform:translateX(-50%) rotate(-2deg);padding:6px 18px;border-radius:10px;background:var(--n-red);color:#fff;font-family:var(--n-font-head);font-weight:700;font-size:15px;letter-spacing:.08em;white-space:nowrap;box-shadow:0 4px 0 var(--n-red-dark);animation:hm-sway 4s ease-in-out infinite;transform-origin:50% -20px}
+.hm-xsign::before{content:"";position:absolute;left:50%;top:-14px;height:14px;border-left:1.5px solid color-mix(in srgb,var(--n-ink) 40%,transparent)}
+@keyframes hm-sway{0%,100%{transform:translateX(-50%) rotate(-2deg)}50%{transform:translateX(-50%) rotate(2deg)}}
+.xmas-peak .hm-xstar{filter:drop-shadow(0 0 10px var(--n-sun)) drop-shadow(0 0 18px var(--n-sun))}
+@media (max-width:760px){.hm-xsign{top:auto;bottom:18px;font-size:13px;padding:4px 14px}.hm-xsign::before{display:none}}
+@media (prefers-reduced-motion: reduce){.hm-lights circle,.hm-snow,.hm-xstar,.hm-xsign{animation:none}.hm-snow{display:none}}
 
 /* タブレット */
 @media (max-width:999px) and (min-width:761px){
@@ -361,7 +367,9 @@ body{margin:0;background:var(--sheet);color:var(--ink);line-height:1.8}
   var d=new Date();if(!(d.getMonth()===11&&d.getDate()>=14&&d.getDate()<=27))return;
   var box=document.querySelector('.hm-xmas');if(!box)return;
   document.body.classList.add('xmas');
-  var NS='http://www.w3.org/2000/svg',n=24,svg=document.createElementNS(NS,'svg');
+  var peak=d.getDate()>=24&&d.getDate()<=26;   // 12/24〜26 はもっと盛り上げる
+  if(peak)document.body.classList.add('xmas-peak');
+  var NS='http://www.w3.org/2000/svg',n=peak?40:24,svg=document.createElementNS(NS,'svg');
   svg.setAttribute('class','hm-lights');svg.setAttribute('viewBox','0 0 1000 70');svg.setAttribute('preserveAspectRatio','none');
   var wire=document.createElementNS(NS,'path');wire.setAttribute('d','M0 6 Q250 56 500 22 T1000 6');wire.setAttribute('fill','none');wire.setAttribute('stroke','var(--n-ink)');wire.setAttribute('stroke-opacity','.35');wire.setAttribute('stroke-width','1.5');wire.setAttribute('vector-effect','non-scaling-stroke');svg.appendChild(wire);
   var cols=['var(--n-red)','var(--n-sun)','#2f8f5b','var(--n-lotus)'];
@@ -369,16 +377,18 @@ body{margin:0;background:var(--sheet);color:var(--ink);line-height:1.8}
   var L=wire.getTotalLength();
   for(var i=1;i<n;i++){var p=wire.getPointAtLength(L*i/n),c=document.createElementNS(NS,'circle');c.setAttribute('cx',p.x);c.setAttribute('cy',p.y+5);c.setAttribute('r','5');c.setAttribute('fill',cols[i%4]);svg.appendChild(c)}
   var small=matchMedia('(max-width:760px)').matches;
-  for(var k=0;k<(small?10:18);k++){var f=document.createElement('span');f.className='hm-snow';var z=3+Math.random()*4;
+  for(var k=0;k<(peak?(small?20:36):(small?10:18));k++){var f=document.createElement('span');f.className='hm-snow';var z=3+Math.random()*4;
     f.style.left=(Math.random()*100)+'%';f.style.width=f.style.height=z+'px';f.style.setProperty('--dx',(Math.random()*60-30)+'px');
     f.style.animationDuration=(9+Math.random()*8)+'s';f.style.animationDelay=(-Math.random()*15)+'s';box.appendChild(f)}
+  if(peak){var sg=document.createElement('span');sg.className='hm-xsign';sg.textContent='Merry Christmas ✦';box.appendChild(sg)}
 })();
 </script>
 <script>
 /* 季節の演出: いまの月で 桜/紅葉/雪 を選び、押すたびにひとしきり舞う */
 (function(){
   var m=new Date().getMonth()+1;
-  var set=m>=9&&m<=11?['🍁','🍂']:(m===12||m<=2?['❄️','❄️','✦']:(m>=3&&m<=4?['🌸','🌸','🪷']:['🍃','✨']));
+  var dd=new Date().getDate(),xm=m===12&&dd>=14&&dd<=27;
+  var set=xm?['🎄','❄️','✦','⭐']:m>=9&&m<=11?['🍁','🍂']:(m===12||m<=2?['❄️','❄️','✦']:(m>=3&&m<=4?['🌸','🌸','🪷']:['🍃','✨']));
   var btn=document.createElement('button');
   btn.type='button';btn.className='season-btn';btn.textContent=set[0];
   btn.setAttribute('aria-label','季節の演出');
