@@ -168,7 +168,7 @@
   }
   function replyDot(day, di) {
     if (!day.reply) return null;
-    var c = day.replyDone ? ' ok' : posted(day) && di >= '2026-12-09' ? ' late' : '';  // リプライの記録は 12/9 から
+    var c = day.replyDone ? ' ok' : replyLate(day) && di >= '2026-12-09' ? ' late' : '';  // リプライの記録は 12/9 から。赤は目安の時刻を過ぎてから
     return el('span', 'pm-dot' + c, day.replyDone ? 'Reply ✓' : 'Reply —');
   }
   // ---- 作業：週（月曜はじまり）。左に7日、右に選んだ日（2026-12-09 remitech「週別に」→ 1画面の案 C）----
@@ -324,17 +324,30 @@
   }
   // 投稿のいちばん遅い時刻（韓国時間）と、それを過ぎたか
   function postTime(day) { return (day.slots || []).map(function (s) { return s.time || ''; }).filter(Boolean).sort().pop() || '00:00'; }
-  function posted(day) { return new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 16).replace('T', ' ') >= C.iso(day, mOf(day)) + ' ' + postTime(day); }
+  function nowK() { return new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 16).replace('T', ' '); }
+  // リプライの時間（2026-12-09 remitech「リプライ作業はSNS別効率的な時間差と投稿誤差を適用する」）
+  // 予約投稿は数分おくれて出る（例 NACHA X 20:00 → 20:04）ので、投稿時刻＋誤差 10 分から押せる。
+  // from＝始めてよい時刻（分）、to＝ここまでに（分）。過ぎたら赤・やり残し。どの SNS も最初の1時間の反応が大事（Buffer など）
+  // X：自分の投稿への返信なので出てすぐ（＋10分〜1時間）。IG・FB：コメントが付くのを待ってから（＋30分〜1時間半）
+  var DRIFT = 10, RT = { x: [DRIFT, 60], ig: [30, 90], fb: [30, 90] }, RT0 = [30, 120];
+  function rt() { return RT[sns] || RT0; }
+  function plusK(di, hm, min) { var t = new Date(Date.parse(di + 'T' + hm + ':00Z') + min * 6e4).toISOString(); return t.slice(0, 10) + ' ' + t.slice(11, 16); }
+  function replyAt(day, k) { var di = C.iso(day, mOf(day)), v = plusK(di, postTime(day), rt()[k]); return v; }
+  function replyOpen(day) { return nowK() >= replyAt(day, 0); }
+  function replyLate(day) { return nowK() >= replyAt(day, 1); }
+  function hmOf(day, v) { return v.slice(0, 10) === C.iso(day, mOf(day)) ? v.slice(11) : +v.slice(5, 7) + '/' + +v.slice(8, 10) + ' ' + v.slice(11); }
+  function replyWin(day) { return hmOf(day, replyAt(day, 0)) + '〜' + hmOf(day, replyAt(day, 1)); }
   // Reply のコピー・リプライ投稿（2026-12-09 remitech「リプライ完了ボタンを作って」→「リプライ投稿ってボタンが必要。押したらリプライ投稿済み」。記録は day.replyDone {at, by}。もう一度押すと取り消し）
   // 投稿の前は押せない（2026-12-09 remitech「９日はまだ投稿ないためリプライできないよ」）
   function replyCtl(day) {
     var out = [], rr = el('div', 'pm-row'), dn = day.replyDone, pt = postTime(day);
     rr.appendChild(cpBtn(T('Reply をコピー', 'Reply 복사'), day.reply));
-    if (!dn && !posted(day)) rr.appendChild(el('span', 'pm-meta', T('投稿（', '게시 (') + pt + T('）のあとに「リプライ投稿」を押せます', ') 후에 「답글 게시」를 누를 수 있습니다')));
+    if (!dn && !replyOpen(day)) rr.appendChild(el('span', 'pm-meta', T('投稿（', '게시 (') + pt + T('）のあと、', ') 후 ') + hmOf(day, replyAt(day, 0)) + T(' から「リプライ投稿」を押せます', ' 부터 「답글 게시」를 누를 수 있습니다')));
     else if (write && !(pending && pending.view)) { var db = el('button', dn ? 'pm-cp' : 'btn sm', dn ? T('投稿済みを取り消す', '게시 완료 취소') : T('リプライ投稿', '답글 게시')); db.type = 'button'; db.addEventListener('click', function () { mark(day, 'reply', db); }); rr.appendChild(db); }
     out.push(rr);
     if (dn) out.push(el('p', 'pm-done', T('✓ リプライ投稿済み ', '✓ 답글 게시 완료 ') + when(dn)));
-    else if (!write && posted(day)) out.push(el('p', 'pm-meta', T('「リプライ投稿」は、書ける人が押せます', '「답글 게시」는 편집 권한이 있는 사람이 누를 수 있습니다')));
+    else out.push(el('p', 'pm-meta' + (replyLate(day) ? ' pm-late' : ''), T('リプライの目安 ', '답글 기준 ') + replyWin(day) + T('（予約投稿のずれも見込んだ時間）', ' (예약 게시 오차 포함)')));
+    if (!dn && !write && replyOpen(day)) out.push(el('p', 'pm-meta', T('「リプライ投稿」は、書ける人が押せます', '「답글 게시」는 편집 권한이 있는 사람이 누를 수 있습니다')));
     return out;
   }
   // ---- 作業の上：やり残しと「今日やること」（2026-12-09 remitech が UI 案 A を選んだ）----
@@ -346,7 +359,7 @@
       // 直近3日だけ（古い日まで出すと並びすぎるため）
       var di = C.iso(day, mOf(day)); if (di > t || new Date(t) - new Date(di) > 3 * 864e5) return;
       if (di < t && bookRows(day).some(function (x) { return x.st === 'todo'; })) out.push([di, md(day, di) + T('の予約がまだです', ' 예약이 아직입니다')]);
-      if (day.reply && !day.replyDone && posted(day) && di >= '2026-12-09') out.push(  // リプライ完了の記録は 12/9 から
+      if (day.reply && !day.replyDone && replyLate(day) && di >= '2026-12-09') out.push(  // リプライ完了の記録は 12/9 から
         [di, md(day, di) + T('のリプライがまだです', ' 답글이 아직입니다')]);
     });
     return out;
