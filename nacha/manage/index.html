@@ -54,6 +54,7 @@ h1{font-family:var(--n-font-head);font-size:30px;margin:24px 0 4px;letter-spacin
 </head>
 <body>
 <script src="../assets/chrome.js" data-lang="off"></script>
+<script src="../assets/admin-side.js" defer></script>
 <main id="main">
   <h1>管理画面</h1>
     <p class="gate" id="gate" hidden></p>
@@ -153,6 +154,8 @@ h1{font-family:var(--n-font-head);font-size:30px;margin:24px 0 4px;letter-spacin
     });
   }
   show(location.hash==='#design'?'design':'fn');
+  // 左メニュー（PC）の「いまのデザイン」「機能」は同じページの # なので、# が変わったら切りかえる
+  window.addEventListener('hashchange',function(){show(location.hash==='#design'?'design':'fn')});
 })();
 </script>
 </body>
