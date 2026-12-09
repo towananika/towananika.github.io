@@ -225,7 +225,7 @@
       row.addEventListener('click', function () { sel = iso; editing = null; keepOpen = ''; draw(); });
       left.appendChild(row);
     })(addD(wk, k));
-    left.appendChild(vidBox());
+    if (SHOW_VID) left.appendChild(vidBox());
     L.appendChild(left);
     // 右：選んだ日
     if (cur) L.appendChild(todayBox(cur.day, sel, cur.i));
@@ -440,6 +440,8 @@
   }
   // ---- 動画の一時置き場（2026-12-09 remitech「動画一つを一時に保管するもの」）----
   // プロジェクトごとに1本だけ。デザイナーが入れる → 予約する人（Claude もブラウザだけで）が TikTok などに入れる。3日で自動で消える
+  // 画面には出さない（2026-12-09 remitech「機能は他で使うかもなので残して。非表示に」。TikTok のページは外から動画を取りこめないため）。サーバーの仕組みと PostsCore.vid* は残す
+  var SHOW_VID = false;
   var VID = {};
   function vidSize(f) {
     return new Promise(function (ok) {
