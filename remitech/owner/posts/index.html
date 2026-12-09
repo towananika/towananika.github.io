@@ -40,12 +40,16 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .pane{display:block;width:100%;height:calc(100svh - 120px);min-height:560px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-top:14px}
 /* PC：枠の中でスクロールさせず、ページ全体で1回だけスクロール（枠の高さは中身に合わせる）。プロジェクトのカードは1行に（2026-12-09 remitech「投稿管理のUI改善が必要」） */
 @media (min-width:641px){
-  .pane.fit{height:auto;min-height:300px}
+  .pane.fit{height:auto;min-height:300px;border:0;background:none;border-radius:0}
   #cur{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px}
   #cur h3{font-size:16px;gap:10px}
   #cur .acts .btn{min-height:32px;font-size:13px;padding:0 12px}
   #cur .stat{flex-basis:100%}
-  main{padding-block:20px 40px}h1{margin-bottom:12px}
+  main{padding-block:14px 8px}h1{margin:0;font-size:1.4rem}
+  main.wrap{max-width:1400px;padding-top:14px;padding-bottom:8px}
+  /* 見出しとプロジェクトを1行に（1画面に収める。2026-12-09 案 C） */
+  .phead{display:flex;align-items:center;gap:16px;margin-bottom:0}.phead .pick{margin:0}
+  .pane{margin-top:8px}
 }
 h2{margin:32px 0 12px;font-size:14px;letter-spacing:.1em;color:var(--muted)}
 .grid{display:grid;gap:16px}
@@ -98,12 +102,11 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 </div></header>
 
 <main class="wrap">
-  <h1 data-ko="게시물 관리">投稿管理</h1>
+  <div class="phead"><h1 data-ko="게시물 관리">投稿管理</h1><nav class="pick" id="pick" role="tablist" aria-label="プロジェクト" data-ko-label="프로젝트"></nav></div>
 
   <div id="gate" class="gate" hidden></div>
 
   <div id="body">
-    <nav class="pick" id="pick" role="tablist" aria-label="プロジェクト" data-ko-label="프로젝트"></nav>
     <section class="proj" id="cur"></section>
     <iframe class="pane" id="pane" title="投稿管理" data-ko-title="게시물 관리" hidden></iframe>
   </div>
@@ -147,20 +150,15 @@ function choose(id) {
   history.replaceState(null, '', '#' + id);
   $('pick').querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.id === id)));
   const page = POSTS[id];
-  const sns = (c.links || []).map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.kind)}</a></li>`).join('');
+  // プロジェクト名と SNS アカウントへのリンクのカードは出さない（2026-12-09 remitech「今の形では要らない」「ナチャと各SNSのリンクのこと」）。
+  // SNS は下の投稿管理の上で選ぶ。ページがまだないプロジェクト（RET）だけ一言出す
   $('cur').style.setProperty('--c', c.color || '#5b7bb0');
-  $('cur').classList.remove('open');
-  $('cur').innerHTML = `<h3>${esc(c.name)}<button type="button" class="more" aria-expanded="false">${tr('くわしく', '자세히')}</button></h3>
-    <ul class="sns">${sns}</ul>
-    <div class="stat" id="stat-${esc(id)}"></div>
-    ${page ? '' : '<div class="acts"><span class="btn" aria-disabled="true">' + tr('まだ作れません', '아직 준비 중입니다') + '</span></div>'}`;  // 「使える」の札・別のタブで開く・旧バージョンは外した（2026-12-09 remitech「削除」。旧バージョンは下の帯にある）
+  $('cur').hidden = !!page;
+  $('cur').innerHTML = page ? '' : `<h3>${esc(c.name)}</h3><div class="acts"><span class="btn" aria-disabled="true">${tr('まだ作れません', '아직 준비 중입니다')}</span></div>`;
   const f = $('pane');
   if (page) { if (f.dataset.src !== page) { f.dataset.src = page; f.src = page; } f.hidden = false; } else { f.hidden = true; f.removeAttribute('src'); f.dataset.src = ''; }
-  if (id === 'reel') reelStat(); if (id === 'yuyu') yuyuStat();
 }
 $('pick').addEventListener('click', (e) => { const b = e.target.closest('button[data-id]'); if (b) { choose(b.dataset.id); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } });
-// スマホの「くわしく」：SNS とボタンを出す／たたむ
-$('cur').addEventListener('click', (e) => { const b = e.target.closest('.more'); if (!b) return; const o = $('cur').classList.toggle('open'); b.setAttribute('aria-expanded', String(o)); b.textContent = o ? tr('たたむ', '접기') : tr('くわしく', '자세히'); });
 $('pane').addEventListener('load', () => {
   try {
     const d = $('pane').contentDocument; if (!d || !d.head) return;
@@ -171,8 +169,12 @@ $('pane').addEventListener('load', () => {
     const f = $('pane');
     if (matchMedia('(min-width:641px)').matches && window.ResizeObserver) {
       f.classList.add('fit');
-      const fit = () => { f.style.height = Math.max(300, d.documentElement.scrollHeight) + 'px'; };
-      new ResizeObserver(fit).observe(d.body); fit();
+      // 作業（1画面の形、body.pm-screen）は窓の下までの高さ、ほかは中身の高さ（2026-12-09 案 C「一画面に収める」）
+      const fit = () => {
+        if (d.body.classList.contains('pm-screen')) { const top = f.getBoundingClientRect().top + scrollY, below = (document.querySelector('body>footer')?.offsetHeight || 0) + parseFloat(getComputedStyle(document.querySelector('main')).paddingBottom || 0) + 2; f.style.height = Math.max(360, innerHeight - top - below) + 'px'; }
+        else f.style.height = Math.max(300, d.documentElement.scrollHeight) + 'px';
+      };
+      new ResizeObserver(fit).observe(d.body); new MutationObserver(fit).observe(d.body, { attributes: true, attributeFilter: ['class'] }); addEventListener('resize', fit); fit();
     } else { f.classList.remove('fit'); f.style.height = ''; }
     // 枠の中のリンクで別のページへ移るときは、枠ではなくタブ全体で開く
     d.addEventListener('click', (e) => { const a = e.target.closest('a[href]'); if (a && !a.target && !a.hasAttribute('download') && new URL(a.href, d.baseURI).pathname !== d.location.pathname) { e.preventDefault(); location.href = a.href; } });
