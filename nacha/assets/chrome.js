@@ -55,6 +55,23 @@
   }
   window.NachaTheme={COLORS:COLORS,FONTS:FONTS,DEF:DEF,apply:apply,font:font,API:API,KEY:KEY,AT:AT};
 })();
+/* 季節のデザインの予定（2026-12-09 remitech「適用されるデザを管理画面で見れるように」）
+   ホーム（index.html）と管理画面（manage/ の「デザイン」タブ）がここを読む。期間を変えるときはここだけ直す。
+   URL に ?season=<id> を付けると、その日でなくても見本として出す（管理画面の「見本を見る」）。 */
+window.NachaSeason=(function(){
+  var LIST=[
+    {id:'xmas',name:'クリスマス',from:'12-14',to:'12-27',what:'お寺の塔に電飾、いちばん高い塔のてっぺんに星、空に雪。季節ボタンが🎄'},
+    {id:'xmas-peak',name:'クリスマス（もっと盛り上げる）',from:'12-24',to:'12-26',what:'電飾と雪を増やし、「Merry Christmas」の札をさげる'}
+  ];
+  function md(d){return ('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+  function get(id){for(var i=0;i<LIST.length;i++)if(LIST[i].id===id)return LIST[i];return null}
+  var q=(location.search.match(/[?&]season=([a-z-]+)/)||[])[1]||'';
+  function on(id,d){
+    if(q&&get(q))return q===id||(q==='xmas-peak'&&id==='xmas');
+    var s=get(id),k=md(d||new Date());return !!s&&k>=s.from&&k<=s.to;
+  }
+  return {LIST:LIST,on:on,get:get,md:md,preview:q};
+})();
 (function(){
   var me=document.currentScript;
   var base=(me&&me.src||'').replace(/assets\/chrome\.js(\?.*)?$/,'');
