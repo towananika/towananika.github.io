@@ -109,7 +109,8 @@ import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
 // プロジェクトとSNSは、リミテクハブの posts.json（公開）から読む。
 // 投稿管理ページがあるプロジェクトは POSTS に足していく（REEL・YUYU）。
 // NACHA は REMITECH の「投稿の企画」（plan/。全プロジェクト共通の /posts と posts-core.js。2026-12-09 remitech「管理画面に投稿管理内容は削除。レミテクに移動して」）
-const POSTS = { nacha: '/remitech/plan/#p=nacha', reel: '/reel/admin/posts/', yuyu: '/yuyu/admin/posts/' };
+// HIYOKO も共通の投稿管理（/remitech/plan/）に（2026-12-09 remitech：HIYOKO の投稿管理にリプライ欄。日ごとの Reply は共通の投稿管理にある）
+const POSTS = { hiyoko: '/remitech/plan/#p=hiyoko', nacha: '/remitech/plan/#p=nacha', reel: '/reel/admin/posts/', yuyu: '/yuyu/admin/posts/' };
 const ORDER = ['hiyoko', 'nacha', 'reel', 'yuyu', 'ret'];  // 並びは HIYOKO・NACHA・REEL・YUYU・RET（2026-12-04 remitech指定）
 const API = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/editor'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/editor'; } })();
 const $ = (id) => document.getElementById(id);

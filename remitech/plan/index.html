@@ -87,6 +87,8 @@ details.pm-day>summary::-webkit-details-marker{display:none}
 .pm-dot.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 .pm-body{padding:0 14px 14px}
 details.pm-day.past>summary{opacity:.6}
+.pm-past{margin:6px 0 4px}
+.pm-done{margin:6px 0 0;font-size:13px;font-weight:700;color:var(--ok)}
 @media (max-width:480px){details.pm-day>summary{grid-template-columns:52px 1fr}.pm-st{grid-column:2}}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -137,6 +139,6 @@ document.addEventListener('tri-user', (e) => renderWho(e.detail));
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 </script>
 <script src="/remitech/posts-core.js?v=1"></script>
-<script src="plan.js?v=1"></script>
+<script src="plan.js?v=3"></script>
 </body>
 </html>
