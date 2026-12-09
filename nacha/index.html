@@ -364,10 +364,10 @@ body{margin:0;background:var(--sheet);color:var(--ink);line-height:1.8}
 <script>
 /* クリスマス：12/14〜12/27 だけ（remitech 2026-12-09「クリスマス期間は１４～２７日まで」）。電飾（朱・おひさま・松の緑・蓮）と、ヒーローに少しの雪 */
 (function(){
-  var d=new Date();if(!(d.getMonth()===11&&d.getDate()>=14&&d.getDate()<=27))return;
+  var S=window.NachaSeason;if(!S||!S.on('xmas'))return;   // 期間は chrome.js の NachaSeason
   var box=document.querySelector('.hm-xmas');if(!box)return;
   document.body.classList.add('xmas');
-  var peak=d.getDate()>=24&&d.getDate()<=26;   // 12/24〜26 はもっと盛り上げる
+  var peak=S.on('xmas-peak');   // 12/24〜26 はもっと盛り上げる
   if(peak)document.body.classList.add('xmas-peak');
   var NS='http://www.w3.org/2000/svg',n=peak?40:24,svg=document.createElementNS(NS,'svg');
   svg.setAttribute('class','hm-lights');svg.setAttribute('viewBox','0 0 1000 70');svg.setAttribute('preserveAspectRatio','none');
@@ -387,7 +387,7 @@ body{margin:0;background:var(--sheet);color:var(--ink);line-height:1.8}
 /* 季節の演出: いまの月で 桜/紅葉/雪 を選び、押すたびにひとしきり舞う */
 (function(){
   var m=new Date().getMonth()+1;
-  var dd=new Date().getDate(),xm=m===12&&dd>=14&&dd<=27;
+  var xm=!!(window.NachaSeason&&NachaSeason.on('xmas'));
   var set=xm?['🎄','❄️','✦','⭐']:m>=9&&m<=11?['🍁','🍂']:(m===12||m<=2?['❄️','❄️','✦']:(m>=3&&m<=4?['🌸','🌸','🪷']:['🍃','✨']));
   var btn=document.createElement('button');
   btn.type='button';btn.className='season-btn';btn.textContent=set[0];

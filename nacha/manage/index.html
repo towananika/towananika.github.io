@@ -24,6 +24,28 @@ h1{font-family:var(--n-font-head);font-size:30px;margin:24px 0 4px;letter-spacin
 .tile b{display:block;font-family:var(--n-font-head);font-size:17px}
 .tile small{display:block;font-size:12.5px;color:var(--n-sub);line-height:1.5}
 .tile em{font-style:normal;font-size:11px;font-weight:700;color:var(--n-red)}
+[hidden]{display:none!important}
+.tabs2{display:flex;gap:6px;margin:0 0 18px;border-bottom:1px solid var(--n-line)}
+.tabs2 button{font:inherit;font-size:15px;font-weight:700;padding:10px 18px;border:0;background:none;color:var(--n-sub);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs2 button[aria-selected="true"]{color:var(--n-red);border-bottom-color:var(--n-red)}
+.box{background:var(--n-card);border:1px solid var(--n-line);border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.box h2{font-family:var(--n-font-head);font-size:19px;margin:0 0 4px}
+.box .note{margin:0 0 14px;font-size:13px;color:var(--n-sub)}
+.box .note a,.box a.go{color:var(--n-red);font-weight:700}
+.sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.sw div{font-size:12px;line-height:1.4}
+.sw i{display:block;height:40px;border-radius:10px;border:1px solid var(--n-line);margin-bottom:4px}
+.sw code{font-size:11px;color:var(--n-sub)}
+.fonts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.fonts div{background:var(--n-washi);border-radius:12px;padding:10px 14px}
+.fonts small{display:block;font-size:12px;color:var(--n-sub)}
+.fonts b{font-size:20px;font-weight:700}
+.ss{width:100%;border-collapse:collapse;font-size:14px}
+.ss th,.ss td{text-align:left;padding:10px 8px;border-top:1px solid var(--n-line);vertical-align:top}
+.ss th{font-size:12px;color:var(--n-sub);font-weight:700;border-top:0}
+.st{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.st.on{background:var(--n-red);color:#fff}.st.soon{background:color-mix(in srgb,var(--n-sun) 35%,var(--n-card))}.st.off{background:var(--n-washi);color:var(--n-sub)}
+@media (max-width:700px){.sw{grid-template-columns:repeat(3,minmax(0,1fr))}.fonts{grid-template-columns:1fr}.ss .what{display:none}}
 @media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.tiles{grid-template-columns:1fr}}
 </style>
@@ -36,7 +58,26 @@ h1{font-family:var(--n-font-head);font-size:30px;margin:24px 0 4px;letter-spacin
   <h1>管理画面</h1>
   <p class="lead">NACHA の管理の機能はここにまとまっています。</p>
   <p class="gate" id="gate" hidden></p>
+  <div class="tabs2" role="tablist" id="tabs" hidden>
+    <button type="button" role="tab" data-t="fn" aria-selected="true">機能</button>
+    <button type="button" role="tab" data-t="design" aria-selected="false">デザイン</button>
+  </div>
   <div class="tiles" id="tiles"></div>
+  <!-- デザイン（2026-12-09 remitech「適用されるデザを管理画面で見れるように」）：今の色・フォントと、季節の飾りの予定 -->
+  <section id="design" hidden>
+    <div class="box">
+      <h2>いまサイトに出ている色とフォント</h2>
+      <p class="note" id="thMeta">読み込み中…</p>
+      <div class="sw" id="sw"></div>
+      <div class="fonts" id="fonts"></div>
+    </div>
+    <div class="box">
+      <h2>季節のデザイン（ホーム）</h2>
+      <p class="note">日付で自動で出て、期間が終わると消えます。「見本を見る」で、その日でなくても見られます。</p>
+      <table class="ss"><thead><tr><th>名前</th><th>期間</th><th>いま</th><th class="what">内容</th><th></th></tr></thead><tbody id="ss"></tbody></table>
+      <p class="note" style="margin:12px 0 0">季節ボタン（右下）：3〜4月 🌸／9〜11月 🍁／12〜2月 ❄️／それ以外 🍃。クリスマスの期間は 🎄。</p>
+    </div>
+  </section>
 </main>
 <script>
 (function(){
@@ -62,7 +103,56 @@ h1{font-family:var(--n-font-head);font-size:30px;margin:24px 0 4px;letter-spacin
     el.querySelector('.i').textContent=t[1];el.querySelector('b').textContent=t[2];el.querySelector('small').textContent=t[3];el.querySelector('em').textContent=t[5];
     box.appendChild(el);
   });
-  if(!n){gate.hidden=false;gate.textContent='このページは関係者だけが使えます。区分の変更は管理者にたのんでください。'}
+  if(!n){gate.hidden=false;gate.textContent='このページは関係者だけが使えます。区分の変更は管理者にたのんでください。';return}
+
+  // ---- タブ：機能／デザイン ----
+  var tabs=document.getElementById('tabs');tabs.hidden=false;
+  function show(t){
+    tabs.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.t===t))});
+    box.hidden=t!=='fn';document.getElementById('design').hidden=t!=='design';
+    if(t==='design')drawDesign();
+    history.replaceState(null,'',t==='design'?'#design':location.pathname);
+  }
+  tabs.addEventListener('click',function(e){var b=e.target.closest('button');if(b)show(b.dataset.t)});
+
+  var drawn=false;
+  function drawDesign(){
+    if(drawn)return;drawn=true;
+    var NT=window.NachaTheme,S=window.NachaSeason;
+    function paint(t){
+      var cs=getComputedStyle(document.documentElement),sw=document.getElementById('sw');sw.textContent='';
+      Object.keys(NT.COLORS).forEach(function(k){
+        var c=NT.COLORS[k],v=cs.getPropertyValue(c[0]).trim(),d=document.createElement('div');
+        d.innerHTML='<i></i><b></b><br><code></code>';d.firstChild.style.background=v;d.querySelector('b').textContent=c[1];
+        d.querySelector('code').textContent=v+(t&&t.colors&&t.colors[k]?'（変更）':'');sw.appendChild(d);
+      });
+      var f=document.getElementById('fonts');f.textContent='';
+      [['head','見出し','那茶 ナチャってだれ？'],['body','本文','カンボジアのお寺で暮らす、小さな神様。']].forEach(function(x){
+        var id=(t&&t.fonts&&t.fonts[x[0]])||NT.DEF.fonts[x[0]],d=document.createElement('div');
+        d.innerHTML='<small></small><b></b>';d.firstChild.textContent=x[1]+'：'+(NT.FONTS[id]||[''])[0];
+        d.lastChild.textContent=x[2];d.lastChild.style.fontFamily='var(--n-font-'+x[0]+')';f.appendChild(d);
+      });
+      var m=document.getElementById('thMeta');
+      m.innerHTML='';m.appendChild(document.createTextNode(t&&t.at?'最後の変更：'+new Date(t.at).toLocaleString('ja-JP')+(t.by?'（'+t.by+'）':'')+'。':'初期値のままです。'));
+      var a=document.createElement('a');a.href='../admin/design/';a.textContent=' 色・フォントを変える（デザイン設定）→';m.appendChild(a);
+    }
+    paint(null);
+    fetch(NT.API,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(t){if(t){NT.apply(t);paint(t)}},function(){});
+    var tb=document.getElementById('ss'),now=new Date(),k=S.md(now);
+    function jp(x){return Number(x.slice(0,2))+'/'+Number(x.slice(3))}
+    S.LIST.forEach(function(s){
+      var tr=document.createElement('tr'),st,cls;
+      if(k>=s.from&&k<=s.to){st='いま出ています';cls='on'}
+      else if(k<s.from){var y=now.getFullYear(),dd=Math.ceil((new Date(y,Number(s.from.slice(0,2))-1,Number(s.from.slice(3)))-new Date(y,now.getMonth(),now.getDate()))/864e5);st='あと'+dd+'日';cls='soon'}
+      else{st='今年は終わり';cls='off'}
+      tr.innerHTML='<td><b></b></td><td></td><td><span class="st"></span></td><td class="what"></td><td><a class="go" target="_blank" rel="noopener">見本を見る</a></td>';
+      tr.querySelector('b').textContent=s.name;tr.children[1].textContent=jp(s.from)+'〜'+jp(s.to);
+      var b=tr.querySelector('.st');b.textContent=st;b.className='st '+cls;
+      tr.querySelector('.what').textContent=s.what;tr.querySelector('a').href='../?season='+s.id;
+      tb.appendChild(tr);
+    });
+  }
+  show(location.hash==='#design'?'design':'fn');
 })();
 </script>
 </body>
