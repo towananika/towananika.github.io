@@ -64,7 +64,8 @@ h1{margin:0 0 4px;font-size:1.5rem;line-height:1.4}
 .pm-memo{font-size:13px;margin-top:6px}
 .pm-bar{position:sticky;top:8px;z-index:10}
 .pm-head{padding:6px 0 4px}
-@media (min-width:720px){.pm-head{position:sticky;top:0;z-index:9;background:var(--bg)}details.pm-day{scroll-margin-top:200px}}
+@media (min-width:720px){.pm-head{position:sticky;top:0;z-index:9;background:var(--bg);display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}.pm-head>*{margin:0!important}details.pm-day{scroll-margin-top:90px}}
+/* PC：月・SNS・表示を1行に（2026-12-09 remitech「画面を見て改善して」、投稿管理はPCだけ前提） */
 .pm-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
 .pm-tabs button{font:inherit;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;min-height:36px}
 .pm-tabs button[aria-selected=true]{background:var(--text);border-color:var(--text);color:var(--panel)}
@@ -111,7 +112,7 @@ details.pm-day.past>summary{opacity:.6}
 <div class="toast" id="toast" role="status" aria-live="polite" hidden><span></span></div>
 <main class="wrap" id="main">
 <h1 data-ko="게시물 기획">投稿の企画</h1>
-<p class="ps" data-ko="「작업」에는 오늘부터의 게시물만 나옵니다. 줄을 열어 게시 문구·Reply·이미지 프롬프트를 복사합니다.">「作業」には今日からの投稿だけが出ます。行をひらいて、投稿文・Reply・画像プロンプトをコピーします。</p>
+<p class="ps" data-ko="「작업」 위에는 남은 작업과 오늘 할 일(① 문구 ② 예약 ③ 답글), 아래에는 앞으로의 게시물이 나옵니다.">「作業」の上に、やり残しと今日やること（① 投稿文 ② 予約 ③ リプライ）、下にこれからの投稿が出ます。</p>
 <p class="card note2" id="pmGate" hidden></p>
 <div class="card note2 pm-bar" id="pmImport" hidden></div>
 <section id="pmBox" hidden>
@@ -148,6 +149,6 @@ document.addEventListener('tri-user', (e) => renderWho(e.detail));
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 </script>
 <script src="/remitech/posts-core.js?v=1"></script>
-<script src="plan.js?v=5"></script>
+<script src="plan.js?v=6"></script>
 </body>
 </html>
