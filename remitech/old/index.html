@@ -715,6 +715,9 @@
   .lkgrid .lkc small{ display:block; font-size:11px; font-weight:400; line-height:1.2; }
   .lkgrid .lkc .sh{ display:none; }
   .lkgrid .lkc.lkbig{ white-space:nowrap; overflow:hidden; text-overflow:clip; }
+  .lkfw{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-4px; }
+  .lkfwn{ margin-left:3px; font-variant-numeric:tabular-nums; }
+  .lkc:not(.lkbig) .lkfw{ width:14px; height:14px; vertical-align:-3px; }
   .lkc.lkbig[data-now="true"]{ border-color:var(--ink); border-width:2px; font-weight:700; }
   .lkpast{ display:block; width:100%; max-width:none; margin:16px 0 12px; padding:12px; font:inherit; font-size:14px;
     color:var(--muted); background:none; border:1px dashed var(--line); border-radius:12px; cursor:pointer; }
@@ -6994,9 +6997,17 @@
   function lkBtnLabel(tk) {
     var two = function (lg, sh) { return '<span class="lg">' + esc(lg) + '</span><span class="sh">' + esc(sh) + '</span>'; };
     var m = /follow\s*([+-])\s*(\d+)/i.exec(tk.task);
-    if (m) return two(lkLabel(tk), (m[1] === "-" ? "\u2212" : "+") + m[2]);
+    if (m) return lkFwHTML(tk, m);
     if (/^REPLY/i.test(tk.task)) return two(t("lkReply"), t("lkReplyShort")) + '<small>' + esc(tk.time) + '</small>';
     return esc(lkLabel(tk) || tk.time);
+  }
+  // フォロー −5／+5 は字ではなく人のアイコン（解除＝人に−、フォロー＝人に＋）と数（2026-12-09 remitech「それをチェックに適用しよ」）。絵は Lucide の user-minus / user-plus（ISC）
+  function lkFwIco(minus) {
+    return '<svg class="lkfw" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>' + (minus ? "" : '<line x1="19" x2="19" y1="8" y2="14"/>') + '<line x1="22" x2="16" y1="11" y2="11"/></svg>';
+  }
+  function lkFwHTML(tk, m) {
+    m = m || /follow\s*([+-])\s*(\d+)/i.exec(tk.task);
+    return lkFwIco(m[1] === "-") + '<span class="lkfwn">' + esc(m[2]) + '</span><span class="vh">' + esc(lkLabel(tk)) + '</span>';
   }
   function lkLabel(tk, short) {
     var m = /follow\s*([+-])\s*(\d+)/i.exec(tk.task);
@@ -7050,7 +7061,7 @@
             var on = !!dd[tk.id], off = lkIsOff(tk);
             if (!future && !off) { total++; if (on) doneN++; }
             return '<button class="lkc' + (off ? " lkoff" : "") + '" data-d="' + k + '" data-id="' + esc(tk.id) + '" data-on="' + on + '"' +
-              (future ? " disabled" : "") + (off ? ' data-off="true"' : "") + ' title="' + esc(tk.task + (on && lkAtText(k, tk.id) ? "\n\u2713 " + lkAtText(k, tk.id) : "")) + '">' + esc(lkLabel(tk, true) || tk.time.replace(/^0/, "").replace(":30", "\u00bd").replace(":00", "")) + (on ? lkAtSmall(k, tk.id) : "") + '</button>';
+              (future ? " disabled" : "") + (off ? ' data-off="true"' : "") + ' title="' + esc(tk.task + (on && lkAtText(k, tk.id) ? "\n\u2713 " + lkAtText(k, tk.id) : "")) + '">' + (/follow\s*[+-]\s*\d+/i.test(tk.task) ? lkFwHTML(tk) : esc(lkLabel(tk, true) || tk.time.replace(/^0/, "").replace(":30", "\u00bd").replace(":00", ""))) + (on ? lkAtSmall(k, tk.id) : "") + '</button>';
           }).join("") + '</td>';
       });
       return h + '</tr>';
