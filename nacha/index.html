@@ -135,7 +135,7 @@ body{margin:0;background:var(--sheet);color:var(--ink);line-height:1.8}
 @media (prefers-reduced-motion: reduce){.season-p{display:none}}
 
 /* クリスマス（2026-12-09 remitech「クリスマスが近いのでお寺にクリスマス雰囲気を少しずつ入れる」）
-   12/1〜12/26 だけ body.xmas が付く（下の script）。お寺の塔に電飾・てっぺんに星・ヒーローに雪。季節が過ぎると自動で消える */
+   12/14〜12/27 だけ body.xmas が付く（下の script）。お寺の塔に電飾・てっぺんに星・ヒーローに雪。季節が過ぎると自動で消える */
 .hm-xmas{display:none}
 .xmas .hm-xmas{display:block;position:absolute;inset:0;pointer-events:none;z-index:0}
 .hm-lights{position:absolute;left:0;top:0;width:100%;height:70px;overflow:visible}
@@ -356,9 +356,9 @@ body{margin:0;background:var(--sheet);color:var(--ink);line-height:1.8}
 </script>
 
 <script>
-/* クリスマス：12/1〜12/26 だけ。電飾（朱・おひさま・松の緑・蓮）と、ヒーローに少しの雪 */
+/* クリスマス：12/14〜12/27 だけ（remitech 2026-12-09「クリスマス期間は１４～２７日まで」）。電飾（朱・おひさま・松の緑・蓮）と、ヒーローに少しの雪 */
 (function(){
-  var d=new Date();if(!(d.getMonth()===11&&d.getDate()<=26))return;
+  var d=new Date();if(!(d.getMonth()===11&&d.getDate()>=14&&d.getDate()<=27))return;
   var box=document.querySelector('.hm-xmas');if(!box)return;
   document.body.classList.add('xmas');
   var NS='http://www.w3.org/2000/svg',n=24,svg=document.createElementNS(NS,'svg');
