@@ -52,6 +52,11 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .likes ul.acc .n{font-variant-numeric:tabular-nums;font-weight:700}
 .likes ul.acc .n small{font-weight:400;color:var(--muted);margin-left:2px}
 .likes .src{font-size:13px;color:var(--muted)}
+.likes ul.acc li{flex-wrap:wrap}
+.likes ul.acc .n.none{font-weight:400;font-size:13px;color:var(--muted)}
+.likes ul.acc .tags{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;padding-left:28px}
+.likes ul.acc .tag{padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--link) 10%,transparent);color:var(--link);font-size:13px;line-height:1.7;text-decoration:none}
+.likes ul.acc .tag:hover,.likes ul.acc .tag:focus-visible{text-decoration:underline}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
 @media (max-width:640px){main{padding-block:14px 32px}h1{font-size:1.4rem}.pane{border-radius:8px}}
 </style>
@@ -126,15 +131,23 @@ async function drawLikes() {
   if (likesDone) return; likesDone = true;
   const el = document.getElementById('likeAcc');
   try {
-    const [ch, posts] = await Promise.all([fetch('/remitech/chores.json', { cache: 'no-cache' }).then((r) => r.json()), fetch('/remitech/posts.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => null)]);
+    const get = (u) => fetch(u, { cache: 'no-cache' }).then((r) => r.json());
+    const [ch, posts, tg] = await Promise.all([get('/remitech/chores.json'), get('/remitech/posts.json').catch(() => null), get('/remitech/like-tags.json').catch(() => ({}))]);
     const nm = (id) => (posts?.channels || []).find((c) => c.id === id)?.name || NAMES[id] || id;
-    const rows = (ch.lists || []).filter((li) => !li.kind && !li.title).map((li) => {
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const TAGS = tg.tags || {};
+    // タグ（2026-12-09 remitech「そこにタグ持ってきて。チェックにはタグ非表示」）：押すとその SNS のタグ検索（X は最新、IG はタグのページ）
+    const tagsOf = (chId, pf) => (TAGS[chId]?.[pf] || []).map((t) => `<a class="tag" href="${pf === 'IG' ? 'https://www.instagram.com/explore/tags/' + encodeURIComponent(t) + '/' : 'https://x.com/search?f=live&q=' + encodeURIComponent('#' + t)}" target="_blank" rel="noopener">#${esc(t)}</a>`).join('');
+    const row = (chId, pf, n) => `<li><svg aria-label="${pf === 'IG' ? 'Instagram' : 'X'}" role="img"><use href="#ic-${pf}"/></svg><span class="nm">${esc(nm(chId))}</span>${n ? `<span class="n">${esc(n)}<small>${tr('回', '회')}</small></span>` : `<span class="n none">${tr('いいね作業なし', '좋아요 작업 없음')}</span>`}<span class="tags">${tagsOf(chId, pf)}</span></li>`;
+    const seen = new Set();
+    let rows = (ch.lists || []).filter((li) => !li.kind && !li.title).map((li) => {
       const like = (li.tasks || []).filter((t) => /like/i.test(t.task));
       if (!like.length) return '';
-      const n = (/(\d+)/.exec(like[0].task) || [])[1] || '';
-      const pf = li.platform === 'IG' ? 'IG' : 'X';
-      return `<li><svg aria-label="${pf === 'IG' ? 'Instagram' : 'X'}" role="img"><use href="#ic-${pf}"/></svg><span class="nm">${nm(li.channel)}</span><span class="n">${n}<small>${tr('回', '회')}</small></span></li>`;
+      const pf = li.platform === 'IG' ? 'IG' : 'X'; seen.add(li.channel + '|' + pf);
+      return row(li.channel, pf, (/(\d+)/.exec(like[0].task) || [])[1] || '');
     }).join('');
+    // いいねの回数はないがタグがあるアカウント（REEL・RET など）は下に
+    for (const [chId, m] of Object.entries(TAGS)) for (const pf of ['X', 'IG']) if (m[pf]?.length && !seen.has(chId + '|' + pf)) rows += row(chId, pf, '');
     el.innerHTML = rows || `<li>${tr('いいね作業はありません', '좋아요 작업이 없습니다')}</li>`;
   } catch { el.innerHTML = `<li>${tr('読みこめませんでした。少し待ってから開きなおしてください。', '불러오지 못했습니다. 잠시 후 다시 열어 주세요.')}</li>`; likesDone = false; }
 }

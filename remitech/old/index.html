@@ -6969,23 +6969,7 @@
     if (/^REPLY/i.test(tk.task)) return short ? t("lkReplyShort") : t("lkReply");
     return null;
   }
-  // タスクタブのチャンネル別タグ（いいね回り用）。英語だけ（2026-12-08 remitech「英語のみで、今のように切れても良い」）。
-  // NACHA は いいね回りガイド /nacha/like/ のタグから。ほかは前の日本語タグを英語に置きかえたもの
-  var LK_KEYWORDS = {
-    hiyoko: { X: ["Web3Gaming", "GameFi", "P2E"], IG: ["Kawaii", "KawaiiArt", "CharacterDesign"] },
-    nacha: { X: ["chibiart", "OCart", "4koma"], IG: ["chibiart", "4koma", "kawaiiart"] },
-    reel: { X: ["Web3Gaming", "GameFi", "GamingCommunity"], IG: ["GamingCommunity", "GameReview", "Gamer"] },
-    ret: { X: ["Oshikatsu", "LiveMusic", "Concert"], IG: ["Oshikatsu", "LiveMusic", "Merch"] },
-    yuyu: { X: ["Temple", "Buddhism", "Cambodia"], IG: ["TemplePhotography", "Buddhism", "Cambodia"] }
-  };
-  function lkKeywordsHTML(li) {
-    var tags = (LK_KEYWORDS[li.channel] || {})[li.platform] || [];
-    return tags.length ? '<span class="lkkeywords">' + tags.map(function (tag) {
-      var url = li.platform === "IG" ? "https://www.instagram.com/explore/tags/" + encodeURIComponent(tag) + "/"
-        : "https://x.com/search?f=live&q=" + encodeURIComponent("#" + tag);
-      return '<a class="lkkeyword" href="' + esc(url) + '" target="_blank" rel="noopener" title="' + esc("#" + tag) + '" aria-label="' + esc("#" + tag) + '">#' + esc(tag) + '</a>';
-    }).join("") + '</span>' : "";
-  }
+  // タスクタブのタグは 2026-12-09 に /remitech/like-tags.json へ移し、REMITECH のタスク → いいね作業 に出す（remitech「そこにタグ持ってきて。チェックにはタグ非表示」）
   function lkHeadHTML(li, c, csv, n, keywords) {
     if (li.title) {
       var host = "";
@@ -6995,7 +6979,7 @@
     // 2026-12-09 remitech指定：X・IG は名前の字ではなくロゴで分かるように（名前の前に大きめのロゴ。字は読み上げ用にだけ残す）。タグは見やすく
     if (csv) return '<b>' + esc(t("lkCsv")) + '</b><i class="lkmeta"><span>' + esc(c.name) + '</span></i>';
     return '<b class="lkttl2" title="' + esc(pfn(li.platform)) + '">' + pfIco(li.platform) + '<span class="vh">' + esc(pfn(li.platform)) + ' </span>' + esc(c.name) + '</b>' +
-      '<i class="lkmeta">' + (n ? '<span class="lkn">' + esc(n) + '</span>' : "") + (keywords ? lkKeywordsHTML(li) : "") + '</i>';
+      '<i class="lkmeta">' + (n ? '<span class="lkn">' + esc(n) + '</span>' : "") + '</i>';
   }
   function lkMonday(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; }
 
