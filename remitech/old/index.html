@@ -721,17 +721,30 @@
   .lkc.lkbig[data-now="true"]{ border-color:var(--ink); border-width:2px; font-weight:700; }
   .lkpast{ display:block; width:100%; max-width:none; margin:16px 0 12px; padding:12px; font:inherit; font-size:14px;
     color:var(--muted); background:none; border:1px dashed var(--line); border-radius:12px; cursor:pointer; }
-  /* せまい画面：名前は上の1行、ボタンは下の1行（折り返さない）。ボタンは短い字（−5・+5・リプ・TG） */
+  /* せまい画面も名前とボタンを1行に（2026-12-09 remitech「ボタンを左右を補足して、１行にできるかな」「細く」）。
+     名前はせまい幅で入りきらない分は省き、数は隠す。ボタンは短い字（人のアイコン・9・13・リプ・TG） */
   @media (max-width:760px){
-    .lkrow{ flex-wrap:wrap; gap:6px 10px; padding:8px 10px; }
-    .lkname{ flex:1 1 100%; min-width:0; }
-    .lkname b{ display:inline-flex!important; }
-    .lkname i.lkmeta{ display:inline-flex; margin-left:6px; }
-    .lkbtns, .lkbtns.lkgrid{ width:100%; margin-left:0; grid-template-columns:repeat(var(--lkn), minmax(0, 1fr)); gap:4px; }
-    .lkgrid .lkc.lkbig{ min-height:44px; padding:0 1px; font-size:11.5px; letter-spacing:0; border-radius:8px; }
+    .lkrow{ flex-wrap:nowrap; gap:6px; padding:6px 6px 6px 9px; }
+    .lkname{ flex:0 0 68px; min-width:0; }
+    .lkname b{ display:block!important; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .lkname b .pfi{ width:13px; height:13px; margin-right:3px; vertical-align:-2px; }
+    .lkname i.lkmeta{ display:none; }
+    .lkbtns, .lkbtns.lkgrid{ flex:1 1 auto; min-width:0; margin-left:0; grid-template-columns:repeat(var(--lkn), minmax(0, 1fr)); gap:3px; }
+    .lkgrid .lkc.lkbig{ min-height:42px; padding:0; font-size:11.5px; letter-spacing:0; border-radius:7px; }
     .lkgrid .lkc .lg{ display:none; }
     .lkgrid .lkc .sh{ display:inline; }
-    .lkgrid .lkc small{ font-size:10px; }
+    .lkgrid .lkc small{ font-size:9.5px; }
+    .lkgrid .lkc .lkfw{ width:16px; height:16px; vertical-align:-3px; }
+    .lkgrid .lkc .lkfwn{ margin-left:1px; }
+  }
+  @media (max-width:400px){
+    .lkrow{ gap:4px; padding-left:7px; padding-right:4px; }
+    .lkname{ flex-basis:58px; }
+    .lkname b{ font-size:11px; }
+    .lkbtns, .lkbtns.lkgrid{ gap:2px; }
+    .lkgrid .lkc.lkbig{ font-size:11px; }
+    .lkgrid .lkc small{ font-size:9px; letter-spacing:-.02em; }
+    .lkgrid .lkc .lkfw{ width:14px; height:14px; }
   }
   /* ---- いいね（週のカレンダー） ---- */
   .lk{ max-width:1100px; }
@@ -6998,7 +7011,8 @@
     var two = function (lg, sh) { return '<span class="lg">' + esc(lg) + '</span><span class="sh">' + esc(sh) + '</span>'; };
     var m = /follow\s*([+-])\s*(\d+)/i.exec(tk.task);
     if (m) return lkFwHTML(tk, m);
-    if (/^REPLY/i.test(tk.task)) return two(t("lkReply"), t("lkReplyShort")) + '<small>' + esc(tk.time) + '</small>';
+    if (/^REPLY/i.test(tk.task)) return two(t("lkReply"), t("lkReplyShort")) + '<small>' + esc(tk.time.replace(/^0/, "")) + '</small>';
+    if (!lkLabel(tk) && /^\d\d:\d\d$/.test(tk.time)) return two(tk.time, tk.time.replace(/^0/, "").replace(":00", ""));
     return esc(lkLabel(tk) || tk.time);
   }
   // フォロー −5／+5 は字ではなく人のアイコン（解除＝人に−、フォロー＝人に＋）と数（2026-12-09 remitech「それをチェックに適用しよ」）。絵は Lucide の user-minus / user-plus（ISC）
@@ -7085,7 +7099,7 @@
     var tgOf = function (li) { return li.platform === "X" ? tgCh.filter(function (c) { return c.id === li.channel; })[0] : null; };
     cols.sort(function (a, b) { return lkSlotRank(a) - lkSlotRank(b); });
     if (lkLists().some(function (li) { return tgOf(li); })) cols.push("tg");
-    var colTpl = cols.map(function (k) { return /^t[0-9]/.test(k) ? "60px" : /^r/.test(k) || k === "tg" ? "92px" : "86px"; }).join(" ");
+    var colTpl = cols.map(function (k) { return /^t[0-9]/.test(k) ? "52px" : /^r/.test(k) || k === "tg" ? "70px" : "52px"; }).join(" ");
     var todayRows = lkLists().map(function (li) {
       var due = li.tasks.filter(function (tk) { return lkShow(tk, today); });
       if (!due.length) return "";
