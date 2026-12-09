@@ -58,28 +58,56 @@
    ホーム（index.html）と管理画面（manage/ の「デザイン」タブ）がここを読む。期間を変えるときはここだけ直す。
    URL に ?season=<id> を付けると、その日でなくても見本として出す（管理画面の「見本を見る」）。 */
 window.NachaSeason=(function(){
-  // 冬のシーズン 12/14〜1/3（remitech 2026-12-09「クリスマスと年末年始のデザを14日から1月3日までやろう」）。from が to より後ろ = 年をまたぐ
+  // 季節・行事のデザイン（ホームのヒーローに出す）。管理画面のデザインタブにも同じ順で並ぶ
+  //   冬のシーズン 12/14〜1/3（remitech 2026-12-09）。カンボジアの行事も入れる（remitech 2026-12-09「ナチャのカンボジア行事とかもいれるといいね」）
+  //   from > to = 年をまたぐ。year がある行事は、その年だけ（旧暦で毎年日付が変わるもの。日付は officeholidays.com の 2027 年。政府の発表で変わることがある）
+  //   sub = ほかの行事の中の「もっと盛り上げる日」
+  //   deco: lights = 'bulb'（点滅する電飾）/'lantern'（ちょうちん）、fx = 'snow'（雪）/'rise'（金のきらきらがのぼる）/'drop'（水しぶき）、
+  //         star = 塔の星、sign = 札（{Y} は新しい年）、btn = 季節ボタン、fall = 季節ボタンで舞うもの、dark = 墨の札
   var LIST=[
-    {id:'xmas',name:'第1弾 クリスマス',from:'12-14',to:'12-27',what:'お寺の塔に電飾、いちばん高い塔のてっぺんに星、空に雪。季節ボタンが🎄'},
-    {id:'xmas-peak',name:'第1弾 クリスマス（もっと盛り上げる）',from:'12-24',to:'12-27',what:'電飾と雪を増やし、「Merry Christmas」の札をさげる'},
-    {id:'newyear',name:'第2弾 年末年始',from:'12-28',to:'01-03',what:'朱と金のちょうちん、金のきらきらが空へ、「Happy New Year」の札。季節ボタンが🎍'}
+    {id:'lunar',name:'旧正月（春節）',from:'02-05',to:'02-08',year:2027,what:'朱と金のちょうちん、金のきらきら。カンボジアでも中華系の家やお店で大きく祝う',
+      deco:{lights:'lantern',fx:'rise',sign:'Happy Lunar New Year ✦',btn:'🧧',fall:['🧧','✨','🏮']}},
+    {id:'khmerny',name:'クメール正月（チョール・チュナム・トゥマイ）',from:'04-14',to:'04-16',what:'カンボジアのお正月。水かけと砂の山（仏塔）で祝う。水しぶき・ちょうちん・クメール語の「あけましておめでとう」',
+      deco:{lights:'lantern',fx:'drop',star:true,sign:'សួស្តីឆ្នាំថ្មី ✦ Happy Khmer New Year',btn:'💦',fall:['💦','🪷','✨']}},
+    {id:'visak',name:'ヴィサック・ボーチア（お釈迦さまの日）',from:'05-20',to:'05-20',year:2027,what:'お釈迦さまの誕生・悟り・入滅の日。お寺にろうそくの灯り。金の光がのぼり、塔の星',
+      deco:{fx:'rise',star:true,sign:'Visak Bochea ✦',btn:'🪷',fall:['🪷','🕯️','✨'],dark:true}},
+    {id:'pchumben',name:'プチュム・バン（ご先祖さまの日）',from:'09-29',to:'10-01',year:2027,what:'カンボジアのお盆。ご先祖さまにお供えをして、お寺にお参りする。静かなちょうちんと灯り',
+      deco:{lights:'lantern',fx:'rise',sign:'Pchum Ben ✦',btn:'🕯️',fall:['🕯️','🪷'],dark:true,calm:true}},
+    {id:'water',name:'水祭り（ボン・オム・トゥーク）',from:'11-12',to:'11-14',year:2027,what:'トンレサップ川のボートレースと光る船。ちょうちんの電飾と金のきらきら',
+      deco:{lights:'lantern',fx:'rise',star:true,sign:'Water Festival ✦',btn:'🚣',fall:['🚣','🌕','✨']}},
+    {id:'xmas',name:'第1弾 クリスマス',from:'12-14',to:'12-27',what:'お寺の塔に電飾、いちばん高い塔のてっぺんに星、空に雪。季節ボタンが🎄',
+      deco:{lights:'bulb',fx:'snow',star:true,sign:'',btn:'🎄',fall:['🎄','❄️','✦','⭐']}},
+    {id:'xmas-peak',sub:'xmas',name:'第1弾 クリスマス（もっと盛り上げる）',from:'12-24',to:'12-27',what:'電飾と雪を増やし、「Merry Christmas」の札をさげる',
+      deco:{sign:'Merry Christmas ✦'}},
+    {id:'newyear',name:'第2弾 年末年始',from:'12-28',to:'01-03',what:'朱と金のちょうちん、金のきらきらが空へ、「Happy New Year」の札。季節ボタンが🎍',
+      deco:{lights:'lantern',fx:'rise',star:true,sign:'Happy New Year {Y} ✦',btn:'🎍',fall:['🎍','✨','🧧','⭐'],dark:true}}
   ];
   function md(d){return ('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
   function get(id){for(var i=0;i<LIST.length;i++)if(LIST[i].id===id)return LIST[i];return null}
-  function inRange(s,k){return s.from<=s.to?(k>=s.from&&k<=s.to):(k>=s.from||k<=s.to)}
+  function inRange(s,k,d){
+    if(s.year&&d&&d.getFullYear()!==s.year)return false;
+    return s.from<=s.to?(k>=s.from&&k<=s.to):(k>=s.from||k<=s.to);
+  }
   var q=(location.search.match(/[?&]season=([a-z-]+)/)||[])[1]||'';
   function on(id,d){
-    if(q&&get(q))return q===id||(q==='xmas-peak'&&id==='xmas');
-    var s=get(id);return !!s&&inRange(s,md(d||new Date()));
+    var g=get(q);if(g)return q===id||g.sub===id;
+    var s=get(id);d=d||new Date();return !!s&&inRange(s,md(d),d);
   }
-  // あと何日で始まるか（いま期間中なら 0）
+  // いま出す行事（sub でないもの）と、その「もっと盛り上げる日」
+  function current(d){
+    var cur=null,peak=null;
+    LIST.forEach(function(s){if(!s.sub&&!cur&&on(s.id,d))cur=s});
+    if(cur)LIST.forEach(function(s){if(s.sub===cur.id&&on(s.id,d))peak=s});
+    return cur?{s:cur,peak:peak}:null;
+  }
+  // あと何日で始まるか（いま期間中なら 0、もう来ない（year が過ぎた）なら -1）
   function until(s,d){
-    d=d||new Date();if(inRange(s,md(d)))return 0;
-    var y=d.getFullYear(),t=new Date(y,+s.from.slice(0,2)-1,+s.from.slice(3)),n=new Date(y,d.getMonth(),d.getDate());
-    if(t<n)t=new Date(y+1,+s.from.slice(0,2)-1,+s.from.slice(3));
+    d=d||new Date();if(inRange(s,md(d),d))return 0;
+    var y=d.getFullYear(),n=new Date(y,d.getMonth(),d.getDate()),mk=function(yy){return new Date(yy,+s.from.slice(0,2)-1,+s.from.slice(3))};
+    var t=mk(s.year||y);if(t<n){if(s.year)return -1;t=mk(y+1)}
     return Math.round((t-n)/864e5);
   }
-  return {LIST:LIST,on:on,get:get,md:md,inRange:inRange,until:until,preview:q};
+  return {LIST:LIST,on:on,get:get,md:md,inRange:inRange,until:until,current:current,preview:q};
 })();
 (function(){
   var me=document.currentScript;
