@@ -367,7 +367,7 @@ body{margin:0;background:var(--sheet);color:var(--ink);line-height:1.8}
   var S=window.NachaSeason;if(!S||!S.on('xmas'))return;   // 期間は chrome.js の NachaSeason
   var box=document.querySelector('.hm-xmas');if(!box)return;
   document.body.classList.add('xmas');
-  var peak=S.on('xmas-peak');   // 12/24〜26 はもっと盛り上げる
+  var peak=S.on('xmas-peak');   // 12/24〜27 はもっと盛り上げる（remitech「クリスマス盛り上げは27日まで」）
   if(peak)document.body.classList.add('xmas-peak');
   var NS='http://www.w3.org/2000/svg',n=peak?40:24,svg=document.createElementNS(NS,'svg');
   svg.setAttribute('class','hm-lights');svg.setAttribute('viewBox','0 0 1000 70');svg.setAttribute('preserveAspectRatio','none');

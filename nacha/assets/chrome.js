@@ -61,7 +61,7 @@
 window.NachaSeason=(function(){
   var LIST=[
     {id:'xmas',name:'クリスマス',from:'12-14',to:'12-27',what:'お寺の塔に電飾、いちばん高い塔のてっぺんに星、空に雪。季節ボタンが🎄'},
-    {id:'xmas-peak',name:'クリスマス（もっと盛り上げる）',from:'12-24',to:'12-26',what:'電飾と雪を増やし、「Merry Christmas」の札をさげる'}
+    {id:'xmas-peak',name:'クリスマス（もっと盛り上げる）',from:'12-24',to:'12-27',what:'電飾と雪を増やし、「Merry Christmas」の札をさげる'}
   ];
   function md(d){return ('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
   function get(id){for(var i=0;i<LIST.length;i++)if(LIST[i].id===id)return LIST[i];return null}
