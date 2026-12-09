@@ -29,6 +29,8 @@
 .nh-util{display:flex;align-items:center;gap:8px;flex:none}
 .nh-acct{font-size:13px;color:var(--c-sub);text-decoration:none;padding:7px 12px;border:1px solid var(--c-line);border-radius:999px;background:var(--n-card);white-space:nowrap}
 .nh-acct:hover{border-color:var(--c-gold);color:var(--c-ink)}
+.nh-manage{color:var(--c-red);border-color:color-mix(in srgb,var(--c-red) 35%,var(--c-line));font-weight:700}
+.nh-manage[aria-current="page"]{background:color-mix(in srgb,var(--c-red) 8%,var(--n-card))}
 .nh-lang{position:relative}
 .nh-langbtn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;color:var(--c-ink);background:var(--n-card);border:1px solid var(--c-line);border-radius:999px;padding:7px 12px;cursor:pointer}
 .nh-langbtn:hover{border-color:var(--c-gold)}
@@ -55,6 +57,7 @@
   .nh-nav a{font-size:16px;padding:14px 6px;border-bottom:1px solid #f0e8dc;border-radius:0}
   .nh-nav a[aria-current="page"]{box-shadow:none}
   .nh-mobile-only{display:block}
+  .nh-util .nh-manage{display:none}   /* スマホの「管理」は ≡ の中 */
 }
 
 /* ── フッター ── */

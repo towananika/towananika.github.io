@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NACHA — 管理画面</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%AE%3C/text%3E%3C/svg%3E">
+<!-- 管理画面（2026-12-09 remitech「マイページのボタンの左に管理画面ボタンを追加。管理機能はここにいれる」）
+     管理の入口はここにまとめる（マイページの「管理する」から移した）。ヘッダーの「管理」ボタンから来る。
+     出すタイルは区分で分ける（マイページが保存したログイン情報 nacha-auth の user）。本当の権限は各ページとサーバーで確かめる。
+     新しい管理機能を足すときは、下の TILES に1行足す。 -->
+<style>
+body{margin:0;background:var(--n-paper);color:var(--n-ink);font:16px/1.7 var(--n-font-body)}
+main{max-width:1000px;margin:0 auto;padding:8px 20px 60px}
+h1{font-family:var(--n-font-head);font-size:30px;margin:24px 0 4px;letter-spacing:.06em}
+.lead{margin:0 0 20px;color:var(--n-sub);font-size:14px}
+.gate{background:var(--n-card);border:1px solid var(--n-line);border-radius:16px;padding:18px 20px}
+.gate a{color:var(--n-red);font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tile{display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:center;padding:18px;background:var(--n-card);border:1px solid var(--n-line);border-radius:16px;color:var(--n-ink);text-decoration:none;transition:border-color .2s,transform .2s}
+.tile:hover{border-color:var(--n-gold);transform:translateY(-2px)}
+.tile .i{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;font-size:24px;background:color-mix(in srgb,var(--n-sun) 20%,var(--n-card))}
+.tile b{display:block;font-family:var(--n-font-head);font-size:17px}
+.tile small{display:block;font-size:12.5px;color:var(--n-sub);line-height:1.5}
+.tile em{font-style:normal;font-size:11px;font-weight:700;color:var(--n-red)}
+@media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.tiles{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="../assets/mobile.css">
+<link rel="stylesheet" href="../assets/chrome.css">
+</head>
+<body>
+<script src="../assets/chrome.js" data-lang="off"></script>
+<main id="main">
+  <h1>管理画面</h1>
+  <p class="lead">NACHA の管理の機能はここにまとまっています。</p>
+  <p class="gate" id="gate" hidden></p>
+  <div class="tiles" id="tiles"></div>
+</main>
+<script>
+(function(){
+  // [見せる区分, アイコン, 名前, 説明, リンク, バッジ]
+  var TILES=[
+    ['member','🗓️','投稿管理','SNSごとの月の企画（投稿文・画像プロンプト）','../admin/posts/',''],
+    ['member','❤️','いいね回りガイド','IG・X の nacha_project でいいねしに行くタグとコツ','../like/',''],
+    ['member','📊','SNS KPI一覧','X・Instagram の投稿ごとの表示と反応','../kpi/',''],
+    ['member','📚','開発資料','社内スライド・企画書（マイページの下）','../team/#docBox',''],
+    ['admin','🎨','デザイン設定','サイト全体の色とフォント','../admin/design/','管理者'],
+    ['admin','👥','会員の管理','メンバー一覧と、区分（権限）の変更','../admin/','管理者'],
+    ['ownerGoogle','👑','オーナーページ','各プロジェクトの投稿管理・予約の状況','/remitech/owner/','オーナー']
+  ];
+  var u=null;try{var a=JSON.parse(localStorage.getItem('nacha-auth')||'null');if(a&&a.token&&a.exp>Date.now())u=a.user||{}}catch(e){}
+  var gate=document.getElementById('gate');
+  if(!u){gate.hidden=false;gate.innerHTML='管理画面を使うには <a href="../team/">マイページでログイン</a> してください。';return}
+  var can={member:!!(u.member||u.admin||u.owner),admin:!!(u.admin||u.owner),ownerGoogle:!!u.ownerGoogle};
+  var box=document.getElementById('tiles'),n=0;
+  TILES.forEach(function(t){
+    if(!can[t[0]])return;n++;
+    var el=document.createElement('a');el.className='tile';el.href=t[4];
+    el.innerHTML='<span class="i" aria-hidden="true"></span><span><b></b><small></small><em></em></span>';
+    el.querySelector('.i').textContent=t[1];el.querySelector('b').textContent=t[2];el.querySelector('small').textContent=t[3];el.querySelector('em').textContent=t[5];
+    box.appendChild(el);
+  });
+  if(!n){gate.hidden=false;gate.textContent='このページは関係者だけが使えます。区分の変更は管理者にたのんでください。'}
+})();
+</script>
+</body>
+</html>
