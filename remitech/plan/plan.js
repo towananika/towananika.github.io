@@ -238,16 +238,16 @@
   // 投稿のいちばん遅い時刻（韓国時間）と、それを過ぎたか
   function postTime(day) { return (day.slots || []).map(function (s) { return s.time || ''; }).filter(Boolean).sort().pop() || '00:00'; }
   function posted(day) { return new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 16).replace('T', ' ') >= C.iso(day, doc.month) + ' ' + postTime(day); }
-  // Reply のコピー・リプライ完了（2026-12-09 remitech「リプライ完了ボタンを作って」。記録は day.replyDone {at, by}。もう一度押すと取り消し）
+  // Reply のコピー・リプライ投稿（2026-12-09 remitech「リプライ完了ボタンを作って」→「リプライ投稿ってボタンが必要。押したらリプライ投稿済み」。記録は day.replyDone {at, by}。もう一度押すと取り消し）
   // 投稿の前は押せない（2026-12-09 remitech「９日はまだ投稿ないためリプライできないよ」）
   function replyCtl(day) {
     var out = [], rr = el('div', 'pm-row'), dn = day.replyDone, pt = postTime(day);
     rr.appendChild(cpBtn(T('Reply をコピー', 'Reply 복사'), day.reply));
-    if (!dn && !posted(day)) rr.appendChild(el('span', 'pm-meta', T('投稿（', '게시 (') + pt + T('）のあとに「リプライ完了」を押せます', ') 후에 「답글 완료」를 누를 수 있습니다')));
-    else if (write && !(pending && pending.view)) { var db = el('button', dn ? 'pm-cp' : 'btn sm', dn ? T('完了を取り消す', '완료 취소') : T('✓ リプライ完了', '✓ 답글 완료')); db.type = 'button'; db.addEventListener('click', function () { mark(day, 'reply', db); }); rr.appendChild(db); }
+    if (!dn && !posted(day)) rr.appendChild(el('span', 'pm-meta', T('投稿（', '게시 (') + pt + T('）のあとに「リプライ投稿」を押せます', ') 후에 「답글 게시」를 누를 수 있습니다')));
+    else if (write && !(pending && pending.view)) { var db = el('button', dn ? 'pm-cp' : 'btn sm', dn ? T('投稿済みを取り消す', '게시 완료 취소') : T('リプライ投稿', '답글 게시')); db.type = 'button'; db.addEventListener('click', function () { mark(day, 'reply', db); }); rr.appendChild(db); }
     out.push(rr);
-    if (dn) out.push(el('p', 'pm-done', T('✓ リプライ完了 ', '✓ 답글 완료 ') + when(dn)));
-    else if (!write && posted(day)) out.push(el('p', 'pm-meta', T('リプライ完了は、書ける人が押せます', '답글 완료는 편집 권한이 있는 사람이 누를 수 있습니다')));
+    if (dn) out.push(el('p', 'pm-done', T('✓ リプライ投稿済み ', '✓ 답글 게시 완료 ') + when(dn)));
+    else if (!write && posted(day)) out.push(el('p', 'pm-meta', T('「リプライ投稿」は、書ける人が押せます', '「답글 게시」는 편집 권한이 있는 사람이 누를 수 있습니다')));
     return out;
   }
   // ---- 作業の上：やり残しと「今日やること」（2026-12-09 remitech が UI 案 A を選んだ）----
@@ -286,7 +286,7 @@
       delete j.status; var x = j.days.filter(function (d) { return d.date === day.date; })[0]; if (!x) throw { error: 'day' };
       var o = k === 'reply' ? x : (x.slots || [])[k], f = k === 'reply' ? 'replyDone' : 'booked'; if (!o) throw { error: 'slot' };
       if (o[f]) delete o[f]; else o[f] = { at: at, by: me.id };
-      return C.put(proj, j).then(function (r) { if (!r.ok) throw r; j.savedAt = r.at; j.savedBy = me.id; doc = j; keepOpen = di; draw(); toast(!o[f] ? T('取り消しました', '취소했습니다') : k === 'reply' ? T('リプライ完了にしました', '답글 완료로 했습니다') : T('予約済みにしました', '예약 완료로 했습니다')); });
+      return C.put(proj, j).then(function (r) { if (!r.ok) throw r; j.savedAt = r.at; j.savedBy = me.id; doc = j; keepOpen = di; draw(); toast(!o[f] ? T('取り消しました', '취소했습니다') : k === 'reply' ? T('リプライ投稿済みにしました', '답글 게시 완료로 했습니다') : T('予約済みにしました', '예약 완료로 했습니다')); });
     }).catch(function (j) { btn.disabled = false; toast(T('保存できませんでした', '저장하지 못했습니다') + (j && (j.error || j.status) ? err(j) : '')); });
   }
   function field(f, label, value, rows) { f.appendChild(el('label', null, label)); var x = el(rows ? 'textarea' : 'input'); if (rows) x.rows = rows; else x.type = 'text'; x.value = value || ''; f.appendChild(x); return x; }
