@@ -35,6 +35,23 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;margin-bottom:12px}
 .head a{font-size:14px}
 .pane{display:block;width:100%;height:calc(100svh - 160px);min-height:560px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+/* タスクの下の項目（2026-12-09 remitech「タスクの下位にいいね作業を追加」）：チェック（旧バージョンの枠）といいね作業（やり方）を切りかえる。#likes で開く */
+.sub{display:flex;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.sub a{padding:8px 14px;font-size:15px;font-weight:700;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px}
+.sub a[aria-current="page"]{color:var(--text);border-bottom-color:var(--link)}
+.likes{max-width:720px}
+.likes h2{margin:0 0 6px;font-size:1.25rem}
+.likes .when{margin:0 0 14px;color:var(--muted)}
+.likes .card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 16px;margin:0 0 14px}
+.likes .card p{margin:0 0 6px}
+.likes ul.acc{list-style:none;margin:0;padding:0}
+.likes ul.acc li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.likes ul.acc li:first-child{border-top:0}
+.likes ul.acc svg{width:18px;height:18px;flex:none;fill:currentColor}
+.likes ul.acc .nm{flex:1;min-width:0;font-weight:700}
+.likes ul.acc .n{font-variant-numeric:tabular-nums;font-weight:700}
+.likes ul.acc .n small{font-weight:400;color:var(--muted);margin-left:2px}
+.likes .src{font-size:13px;color:var(--muted)}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
 @media (max-width:640px){main{padding-block:14px 32px}h1{font-size:1.4rem}.pane{border-radius:8px}}
 </style>
@@ -50,13 +67,26 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
     <div><h1 data-ko="태스크">タスク</h1></div>
     <a id="newtab" href="/remitech/old/#tab=task" target="_blank" rel="noopener" data-ko="새 탭에서 열기">別のタブで開く</a>
   </div>
+  <nav class="sub" aria-label="タスクの項目" data-ko-label="태스크 항목"><a href="#" id="subCheck" data-ko="체크">チェック</a><a href="#likes" id="subLikes" data-ko="좋아요 작업">いいね作業</a></nav>
   <iframe class="pane" id="pane" title="タスク" data-ko-title="태스크"></iframe>
+  <!-- いいね作業のやり方（旧バージョンの説明タブ GUIDE_TXT の「いいね作業」と chores.json から。2026-12-09） -->
+  <section class="likes" id="likes" hidden>
+    <h2 data-ko="좋아요 작업">いいね作業</h2>
+    <p class="when" data-ko="시간: 09:00・13:00・17:00 하루 3번">時間：09:00・13:00・17:00 の3回</p>
+    <div class="card"><p data-ko="각 시간에 아래 횟수만큼 좋아요를 누른다. 끝나면 「체크」에서 그 시간을 눌러 완료로 한다.">それぞれの時間に、下の回数ぶん いいね を押す。終わったら「チェック」でその時間を押して済みにする。</p></div>
+    <div class="card"><ul class="acc" id="likeAcc"><li data-ko="불러오는 중…">読みこみ中…</li></ul></div>
+    <p class="src" data-ko="HIYOKO의 X만 60회, 유유관음당의 X만 20회, 나머지는 모두 40회.">HIYOKO の X だけ 60回、悠悠観音堂（Yuyu Kannondo）の X だけ 20回、ほかはすべて 40回。</p>
+  </section>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-X" viewBox="0 0 24 24"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></symbol>
+  <symbol id="ic-IG" viewBox="0 0 24 24"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></symbol>
+  </svg>
 </main>
 
 <footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/" data-ko="이전 버전 (리미테크 허브)">旧バージョン（リミテクハブ）</a></div></footer>
 
 <script type="module">
-import { renderWho, getLang } from '/remitech/owner/owner-nav.js?v=12';
+import { renderWho, getLang, tr } from '/remitech/owner/owner-nav.js?v=12';
 document.addEventListener('tri-user', (e) => renderWho(e.detail));
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 
@@ -88,6 +118,35 @@ f.addEventListener('load', () => {
     });
   } catch {}
 });
+
+// タスクの下の項目：チェック（枠）／いいね作業（やり方）。#likes でいいね作業（2026-12-09 remitech）
+const NAMES = { hiyoko: 'HIYOKO', nacha: 'NACHA', yuyu: 'Yuyu Kannondo', reel: 'REEL', ret: 'RET' };
+let likesDone = false;
+async function drawLikes() {
+  if (likesDone) return; likesDone = true;
+  const el = document.getElementById('likeAcc');
+  try {
+    const [ch, posts] = await Promise.all([fetch('/remitech/chores.json', { cache: 'no-cache' }).then((r) => r.json()), fetch('/remitech/posts.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => null)]);
+    const nm = (id) => (posts?.channels || []).find((c) => c.id === id)?.name || NAMES[id] || id;
+    const rows = (ch.lists || []).filter((li) => !li.kind && !li.title).map((li) => {
+      const like = (li.tasks || []).filter((t) => /like/i.test(t.task));
+      if (!like.length) return '';
+      const n = (/(\d+)/.exec(like[0].task) || [])[1] || '';
+      const pf = li.platform === 'IG' ? 'IG' : 'X';
+      return `<li><svg aria-label="${pf === 'IG' ? 'Instagram' : 'X'}" role="img"><use href="#ic-${pf}"/></svg><span class="nm">${nm(li.channel)}</span><span class="n">${n}<small>${tr('回', '회')}</small></span></li>`;
+    }).join('');
+    el.innerHTML = rows || `<li>${tr('いいね作業はありません', '좋아요 작업이 없습니다')}</li>`;
+  } catch { el.innerHTML = `<li>${tr('読みこめませんでした。少し待ってから開きなおしてください。', '불러오지 못했습니다. 잠시 후 다시 열어 주세요.')}</li>`; likesDone = false; }
+}
+function showSub() {
+  const lk = location.hash === '#likes';
+  document.getElementById('pane').hidden = lk; document.getElementById('likes').hidden = !lk; document.getElementById('newtab').hidden = lk;
+  document.getElementById('subLikes').toggleAttribute('aria-current', lk); document.getElementById('subCheck').toggleAttribute('aria-current', !lk);
+  if (lk) { document.getElementById('subLikes').setAttribute('aria-current', 'page'); drawLikes(); } else document.getElementById('subCheck').setAttribute('aria-current', 'page');
+}
+document.getElementById('subCheck').addEventListener('click', (e) => { e.preventDefault(); history.replaceState(null, '', location.pathname + location.search); showSub(); });
+window.addEventListener('hashchange', showSub);
+showSub();
 </script>
 </body>
 </html>
