@@ -331,9 +331,14 @@
   }
   function bookRowEl(day, x, inSlot) {
     var row = el('div', 'pm-bk'); row.appendChild(el('span', 'pm-bkn', inSlot ? T('予約', '예약') : (x.r.label || '') + ' ' + (x.r.showTime || x.r.time || '')));
-    row.appendChild(el('span', 'pm-dot' + (x.st === 'ok' ? ' ok' : x.st === 'tmp' ? ' tmp' : x.st === 'todo' && C.iso(day, mOf(day)) < C.todayKst() ? ' late' : ''), stText(x.st)));
-    if (x.st !== 'skip' && canBook(x.r) && !(pending && pending.view) && !(x.st === 'ok' && !green())) {
-      var bt = el('button', x.st === 'todo' || (x.st === 'tmp' && green()) ? 'btn sm' : 'pm-cp', x.st === 'todo' ? T('投稿予約', '게시 예약') : x.st === 'tmp' && green() ? T('確定する', '확정') : T('取り消す', '취소'));
+    // 押せる人は「✓ 予約済み」「仮チェック」をもう一度押すと取り消し。別の取り消しボタンは出さない（2026-12-09 remitech「予約済みを再度押して取り消しに。取り消しボタンは不要」）
+    var can = x.st !== 'skip' && canBook(x.r) && !(pending && pending.view) && !(x.st === 'ok' && !green());
+    var undo = can && (x.st === 'ok' || (x.st === 'tmp' && !green()));
+    var dot = el(undo ? 'button' : 'span', 'pm-dot' + (x.st === 'ok' ? ' ok' : x.st === 'tmp' ? ' tmp' : x.st === 'todo' && C.iso(day, mOf(day)) < C.todayKst() ? ' late' : '') + (undo ? ' pm-undo' : ''), stText(x.st));
+    if (undo) { dot.type = 'button'; dot.title = T('もう一度押すと取り消し', '다시 누르면 취소'); dot.addEventListener('click', function () { bookToggle(day, x, dot); }); }
+    row.appendChild(dot);
+    if (can && !undo) {
+      var bt = el('button', 'btn sm', x.st === 'todo' ? T('投稿予約', '게시 예약') : T('確定する', '확정'));
       bt.type = 'button'; bt.addEventListener('click', function () { bookToggle(day, x, bt); }); row.appendChild(bt);
     }
     return row;
