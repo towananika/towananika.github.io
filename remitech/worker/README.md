@@ -157,3 +157,6 @@ RET本文はX・IG共通の1ページ。本文のSNS切り替えは表示しま�
 
 投稿管理（/reel/admin/posts/）で、その日に SNS で予約した画像を入れて・見るための置き場。ハブの社員・管理者だけ読める（公開リポジトリには画像を置かない）。HubDO のストレージに `reel:img:<X|IG>:<日付>`、一覧は `reel:imgidx`。画質を落とさないよう原寸のまま、1枚 7.5MB まで。
 Worker は `.github/workflows/remitech-deploy-worker.yml` で、`remitech/worker/` が main に入ると自動で公開される（Secrets の CLOUDFLARE_API_TOKEN を使う）。
+
+## 投稿管理の画像 `/posts-img`（2026-12-09）
+投稿管理（/remitech/plan/）で、その日の投稿画像を1枚ずつ入れて・見て・コピーする置き場（全プロジェクト共通）。権限は `/posts` と同じ（ハブの関係者・オーナー＝全部、NACHA の関係者＝見る、NACHA の管理者＝入れる・消す）。KV `pimg:<project>:<sns>-<YYYY-MM>:<YYYY-MM-DD>`（メタデータに file・w・h・at・by）。`op:'link'` で1時間だけ使えるリンク `GET /posts-img?t=…`（ログインなし・CORS *。KV `pimgl:<token>`、TTL 3600）。中身は `posts-images.js`。

@@ -1,0 +1,98 @@
+// 投稿管理の画像（全プロジェクト共通。2026-12-09 remitech「やりやすいのでやっていいよ」）
+// デザイナーがその日の投稿画像を投稿管理（/remitech/plan/）に入れる → 予約する人（Claude もブラウザだけで）がそこから取って
+// Typefully・Slack に貼る。PC の操作や GitHub の一時ブランチを使わないため。公開リポジトリには画像を置かない（KV だけ）。
+// 権限は投稿管理（/posts）と同じ：読める人は見る・取る、書ける人は入れる・消す。
+//   POST /posts-img { op:'list', project, name:'x-2026-12' } → { items: { '2026-12-15': { at, by, size, type, w, h, file } } }
+//   POST /posts-img?project=nacha&sns=x&date=2026-12-15&file=15-4.png&w=1920&h=1080（本文は画像そのもの）→ 入れる・入れかえる
+//   POST /posts-img { op:'delete', project, sns, date } → 消す
+//   POST /posts-img { op:'link', project, sns, date } → { url }（1時間だけ使えるリンク。ログインなし・どのサイトからも取れる）
+//   GET  /posts-img?project=nacha&sns=x&date=2026-12-15（Authorization つき）→ 画像そのもの
+//   GET  /posts-img?t=<リンクの合言葉>                                     → 画像そのもの（Access-Control-Allow-Origin: *）
+// 置き場は KV（1件 25MB まで）。原寸のまま、1枚 15MB まで。鍵は pimg:<project>:<sns>-<YYYY-MM>:<YYYY-MM-DD>
+const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+const MAX = 15_000_000;
+const LINK_SEC = 3600;
+const okSns = (s) => typeof s === 'string' && /^[a-z]{1,8}$/.test(s);
+const okDate = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
+const keyOf = (p, sns, date) => `pimg:${p}:${sns}-${date.slice(0, 7)}:${date}`;
+
+// who = { id, canRead(p), canWrite(p) } | null。status は who が無いときの 401/403
+export async function postsImages(kv, who, status, request, origin, respond, cors, projects) {
+  const send = (body, st = 200) => respond(body, st, origin, { 'Cache-Control': 'no-store' });
+  const url = new URL(request.url);
+  if (!kv) return send({ error: 'none' }, 503);
+
+  // 1時間リンク（ログインなし）。Typefully・Slack のページの中から取れるように、どこからでも読める
+  if (request.method === 'GET' && url.searchParams.has('t')) {
+    const t = url.searchParams.get('t') || '';
+    const open = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' };
+    if (!/^[0-9a-f]{48}$/.test(t)) return new Response('bad', { status: 400, headers: open });
+    const k = await kv.get('pimgl:' + t);
+    const v = k ? await kv.getWithMetadata(k, 'arrayBuffer') : null;
+    if (!v || !v.value) return new Response('not-found', { status: 404, headers: open });
+    const m = v.metadata || {};
+    return new Response(v.value, { status: 200, headers: Object.assign({ 'Content-Type': m.type || 'image/png', 'Content-Disposition': `inline; filename="${String(m.file || 'image.png').replace(/[^\w.-]/g, '_')}"` }, open) });
+  }
+
+  if (!who) return send({ error: status === 401 ? 'login' : 'member' }, status);
+  const isProj = (p) => typeof p === 'string' && projects.includes(p);
+
+  if (request.method === 'GET') {
+    const p = url.searchParams.get('project'), sns = url.searchParams.get('sns'), date = url.searchParams.get('date');
+    if (!isProj(p) || !okSns(sns) || !okDate(date)) return send({ error: 'bad-key' }, 400);
+    if (!who.canRead(p)) return send({ error: 'member' }, 403);
+    const v = await kv.getWithMetadata(keyOf(p, sns, date), 'arrayBuffer');
+    if (!v || !v.value) return send({ error: 'not-found' }, 404);
+    return new Response(v.value, { status: 200, headers: Object.assign({ 'Content-Type': (v.metadata && v.metadata.type) || 'image/png', 'Cache-Control': 'private, no-store' }, cors(origin)) });
+  }
+  if (request.method !== 'POST') return send({ error: 'method' }, 405);
+
+  const ct = (request.headers.get('Content-Type') || '').split(';')[0].trim();
+  if (TYPES.includes(ct)) {   // 画像そのものを送ってきたとき
+    const q = url.searchParams, p = q.get('project'), sns = q.get('sns'), date = q.get('date');
+    if (!isProj(p) || !okSns(sns) || !okDate(date)) return send({ error: 'bad-key' }, 400);
+    if (!who.canWrite(p)) return send({ error: 'admin' }, 403);
+    if (+(request.headers.get('Content-Length') || 0) > MAX) return send({ error: 'too-large' }, 413);
+    const buf = await request.arrayBuffer();
+    if (!buf.byteLength || buf.byteLength > MAX) return send({ error: 'too-large' }, 413);
+    const num = (x) => { const n = parseInt(x, 10); return n > 0 && n < 100000 ? n : 0; };
+    const meta = { at: new Date().toISOString(), by: String(who.id).slice(0, 40), size: buf.byteLength, type: ct, w: num(q.get('w')), h: num(q.get('h')), file: String(q.get('file') || '').slice(0, 80) };
+    await kv.put(keyOf(p, sns, date), buf, { metadata: meta });
+    return send({ ok: true, date, item: meta });
+  }
+
+  const raw = await request.text();
+  if (raw.length > 2000) return send({ error: 'too-large' }, 413);
+  let b; try { b = JSON.parse(raw); } catch { return send({ error: 'bad-json' }, 400); }
+  if (!b || !isProj(b.project)) return send({ error: 'project' }, 400);
+  const p = b.project;
+  if (!who.canRead(p)) return send({ error: 'member' }, 403);
+  if (b.op === 'list') {
+    const name = typeof b.name === 'string' ? b.name : '';
+    if (!/^[a-z]{1,8}-\d{4}-\d{2}$/.test(name)) return send({ error: 'bad-name' }, 400);
+    const pre = `pimg:${p}:${name}:`, items = {};
+    let cursor;
+    do {
+      const page = await kv.list({ prefix: pre, cursor });
+      for (const k of page.keys) items[k.name.slice(pre.length)] = k.metadata || {};
+      cursor = page.list_complete ? null : page.cursor;
+    } while (cursor);
+    return send({ items, write: who.canWrite(p) });
+  }
+  if (!okSns(b.sns) || !okDate(b.date)) return send({ error: 'bad-key' }, 400);
+  const key = keyOf(p, b.sns, b.date);
+  if (b.op === 'link') {
+    const meta = (await kv.getWithMetadata(key, 'stream'));
+    if (!meta || !meta.value) return send({ error: 'not-found' }, 404);
+    try { await meta.value.cancel(); } catch {}
+    const t = [...crypto.getRandomValues(new Uint8Array(24))].map((x) => x.toString(16).padStart(2, '0')).join('');
+    await kv.put('pimgl:' + t, key, { expirationTtl: LINK_SEC });
+    return send({ url: url.origin + '/posts-img?t=' + t, sec: LINK_SEC, file: (meta.metadata && meta.metadata.file) || '' });
+  }
+  if (b.op === 'delete') {
+    if (!who.canWrite(p)) return send({ error: 'admin' }, 403);
+    await kv.delete(key);
+    return send({ ok: true });
+  }
+  return send({ error: 'op' }, 400);
+}
