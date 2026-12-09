@@ -66,7 +66,7 @@ body{margin:0;background:var(--sheet);color:var(--ink);line-height:1.8}
 .hm-halo::after{content:"";position:absolute;inset:20%;border-radius:50%;border:2px solid color-mix(in srgb,var(--n-gold) 55%,transparent);box-shadow:0 0 0 10px color-mix(in srgb,var(--n-sun) 16%,transparent)}
 .hm-hero-visual img{position:relative;width:auto;max-width:100%;height:min(420px,100%);object-fit:contain;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent);animation:hm-float 5s ease-in-out infinite}
 .hm-spark{position:absolute;color:var(--n-sun);font-size:24px;line-height:1;animation:hm-twinkle 2.6s ease-in-out infinite;text-shadow:0 0 8px #fff}
-.hm-spark.s1{top:10%;left:12%}.hm-spark.s2{top:18%;right:8%;font-size:16px;animation-delay:.8s}.hm-spark.s3{bottom:14%;left:6%;font-size:15px;animation-delay:1.5s}.hm-spark.s4{bottom:20%;right:10%;animation-delay:2s;color:var(--n-lotus)}
+.hm-spark.s1{top:10%;left:12%}.hm-spark.s2{top:18%;right:8%;font-size:16px;animation-delay:.8s}.hm-spark.s3{bottom:14%;left:6%;font-size:15px;animation-delay:1.5s}.hm-spark.s4{bottom:20%;right:10%;animation-delay:2s}
 @keyframes hm-spin{to{transform:rotate(360deg)}}
 @keyframes hm-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes hm-twinkle{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
@@ -98,7 +98,7 @@ body{margin:0;background:var(--sheet);color:var(--ink);line-height:1.8}
 .hm-card h3{margin:0 0 8px;font-size:20px}
 .hm-card p{margin:0;font-size:14px;color:var(--n-sub);line-height:1.75}
 .hm-card .hm-go{display:inline-block;margin-top:14px;color:var(--n-red);font-weight:700;font-size:14px}
-.hm-card.c1{--c:var(--n-red)}.hm-card.c2{--c:var(--n-sun)}.hm-card.c3{--c:var(--n-lotus)}
+.hm-card.c1{--c:var(--n-red)}.hm-card.c2{--c:var(--n-sun)}.hm-card.c3{--c:var(--n-gold)}
 
 /* 今日のひとこと：手を合わせると灯明がともる */
 .hm-today{position:relative;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;background:var(--n-card);border:1px solid var(--n-line);border-radius:20px;padding:28px 32px;overflow:hidden}
@@ -123,7 +123,7 @@ body{margin:0;background:var(--sheet);color:var(--ink);line-height:1.8}
 /* SNS：おひさまと蓮の色の帯 */
 .hm-follow{text-align:center}
 .hm-follow .hm-title{justify-content:center}
-.hm-follow-band{padding:30px 20px 34px;border-radius:24px;background:linear-gradient(135deg,color-mix(in srgb,var(--n-sun) 30%,var(--n-card)),color-mix(in srgb,var(--n-lotus) 40%,var(--n-card)))}
+.hm-follow-band{padding:30px 20px 34px;border-radius:24px;background:color-mix(in srgb,var(--n-sun) 18%,var(--n-card))}
 .hm-follow .official-lead{margin:0 0 18px}
 
 /* 季節の演出 */
@@ -362,7 +362,7 @@ body{margin:0;background:var(--sheet);color:var(--ink);line-height:1.8}
 </script>
 
 <script>
-/* クリスマス：12/14〜12/27 だけ（remitech 2026-12-09「クリスマス期間は１４～２７日まで」）。電飾（朱・おひさま・松の緑・蓮）と、ヒーローに少しの雪 */
+/* クリスマス：12/14〜12/27 だけ（remitech 2026-12-09「クリスマス期間は１４～２７日まで」）。電飾（朱・金）と、ヒーローに少しの雪 */
 (function(){
   var S=window.NachaSeason;if(!S||!S.on('xmas'))return;   // 期間は chrome.js の NachaSeason
   var box=document.querySelector('.hm-xmas');if(!box)return;
@@ -372,10 +372,10 @@ body{margin:0;background:var(--sheet);color:var(--ink);line-height:1.8}
   var NS='http://www.w3.org/2000/svg',n=peak?40:24,svg=document.createElementNS(NS,'svg');
   svg.setAttribute('class','hm-lights');svg.setAttribute('viewBox','0 0 1000 70');svg.setAttribute('preserveAspectRatio','none');
   var wire=document.createElementNS(NS,'path');wire.setAttribute('d','M0 6 Q250 56 500 22 T1000 6');wire.setAttribute('fill','none');wire.setAttribute('stroke','var(--n-ink)');wire.setAttribute('stroke-opacity','.35');wire.setAttribute('stroke-width','1.5');wire.setAttribute('vector-effect','non-scaling-stroke');svg.appendChild(wire);
-  var cols=['var(--n-red)','var(--n-sun)','#2f8f5b','var(--n-lotus)'];
+  var cols=['var(--n-red)','var(--n-sun)','var(--n-gold)'];
   box.insertBefore(svg,box.firstChild);
   var L=wire.getTotalLength();
-  for(var i=1;i<n;i++){var p=wire.getPointAtLength(L*i/n),c=document.createElementNS(NS,'circle');c.setAttribute('cx',p.x);c.setAttribute('cy',p.y+5);c.setAttribute('r','5');c.setAttribute('fill',cols[i%4]);svg.appendChild(c)}
+  for(var i=1;i<n;i++){var p=wire.getPointAtLength(L*i/n),c=document.createElementNS(NS,'circle');c.setAttribute('cx',p.x);c.setAttribute('cy',p.y+5);c.setAttribute('r','5');c.setAttribute('fill',cols[i%cols.length]);svg.appendChild(c)}
   var small=matchMedia('(max-width:760px)').matches;
   for(var k=0;k<(peak?(small?20:36):(small?10:18));k++){var f=document.createElement('span');f.className='hm-snow';var z=3+Math.random()*4;
     f.style.left=(Math.random()*100)+'%';f.style.width=f.style.height=z+'px';f.style.setProperty('--dx',(Math.random()*60-30)+'px');
