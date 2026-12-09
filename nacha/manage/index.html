@@ -45,6 +45,21 @@ h1{font-family:var(--n-font-head);font-size:30px;margin:24px 0 4px;letter-spacin
 .ss th{font-size:12px;color:var(--n-sub);font-weight:700;border-top:0}
 .st{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
 .st.on{background:var(--n-red);color:#fff}.st.soon{background:color-mix(in srgb,var(--n-sun) 35%,var(--n-card))}.st.off{background:var(--n-washi);color:var(--n-sub)}
+.day{font-family:var(--n-font-head);font-size:20px;margin:0 0 10px}
+.row{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--n-line)}
+.row:first-of-type{border-top:0}
+.row time{font-weight:700;font-size:14px}
+.row b{display:block;font-size:15px}
+.row small{display:block;font-size:12px;color:var(--n-sub)}
+.sns{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--n-washi);margin-right:6px}
+.warn{color:var(--n-red);font-weight:700}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.b{font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:6px 14px;border:1px solid var(--n-line);background:var(--n-card);color:var(--n-ink);white-space:nowrap;cursor:pointer;text-decoration:none}
+.b.red{background:var(--n-red);border-color:var(--n-red);color:#fff}
+.like{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.like p{margin:0;font-size:14px;color:var(--n-sub)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--n-ink);color:#fff;font-size:13px;padding:8px 16px;border-radius:999px;z-index:300}
+@media (max-width:700px){.row{grid-template-columns:48px 1fr}.row .btns{grid-column:2}}
 @media (max-width:700px){.sw{grid-template-columns:repeat(3,minmax(0,1fr))}.fonts{grid-template-columns:1fr}.ss .what{display:none}}
 @media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.tiles{grid-template-columns:1fr}}
@@ -56,12 +71,24 @@ h1{font-family:var(--n-font-head);font-size:30px;margin:24px 0 4px;letter-spacin
 <script src="../assets/chrome.js" data-lang="off"></script>
 <main id="main">
   <h1>管理画面</h1>
-  <p class="lead">NACHA の管理の機能はここにまとまっています。</p>
-  <p class="gate" id="gate" hidden></p>
+    <p class="gate" id="gate" hidden></p>
   <div class="tabs2" role="tablist" id="tabs" hidden>
-    <button type="button" role="tab" data-t="fn" aria-selected="true">機能</button>
+    <button type="button" role="tab" data-t="today" aria-selected="true">今日</button>
+    <button type="button" role="tab" data-t="fn" aria-selected="false">機能</button>
     <button type="button" role="tab" data-t="design" aria-selected="false">デザイン</button>
   </div>
+  <!-- 今日（2026-12-09 remitech「本質だけ残す」）：今日の投稿といいね回りだけ。投稿は /posts の NACHA の月データから今日の日を出す -->
+  <section id="today" hidden>
+    <p class="day" id="tdDay"></p>
+    <div class="box">
+      <h2>🗓️ 今日の投稿</h2>
+      <div id="tdPosts"><p class="note">読み込み中…</p></div>
+    </div>
+    <div class="box like">
+      <div><h2 style="margin:0 0 2px">❤️ いいね回り</h2><p>IG・X の nacha_project で、ファンになってくれそうな人にいいね。</p></div>
+      <a class="b red" href="../like/">はじめる →</a>
+    </div>
+  </section>
   <div class="tiles" id="tiles"></div>
   <!-- デザイン（2026-12-09 remitech「適用されるデザを管理画面で見れるように」）：今の色・フォントと、季節の飾りの予定 -->
   <section id="design" hidden>
@@ -79,6 +106,7 @@ h1{font-family:var(--n-font-head);font-size:30px;margin:24px 0 4px;letter-spacin
     </div>
   </section>
 </main>
+<script src="/remitech/posts-core.js?v=1"></script>
 <script>
 (function(){
   // [見せる区分, アイコン, 名前, 説明, リンク, バッジ]
@@ -105,13 +133,55 @@ h1{font-family:var(--n-font-head);font-size:30px;margin:24px 0 4px;letter-spacin
   });
   if(!n){gate.hidden=false;gate.textContent='このページは関係者だけが使えます。区分の変更は管理者にたのんでください。';return}
 
-  // ---- タブ：機能／デザイン ----
+  // ---- タブ：今日／機能／デザイン ----
   var tabs=document.getElementById('tabs');tabs.hidden=false;
   function show(t){
     tabs.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.t===t))});
-    box.hidden=t!=='fn';document.getElementById('design').hidden=t!=='design';
-    if(t==='design')drawDesign();
-    history.replaceState(null,'',t==='design'?'#design':location.pathname);
+    box.hidden=t!=='fn';document.getElementById('design').hidden=t!=='design';document.getElementById('today').hidden=t!=='today';
+    if(t==='design')drawDesign();if(t==='today')drawToday();
+    history.replaceState(null,'',t==='today'?location.pathname:'#'+t);
+  }
+
+  // ---- 今日：今日の投稿（NACHA の投稿管理のデータ）。コピーは英語の本文と Reply ----
+  var tdDone=false;
+  function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},1400)}
+  function copy(x){(navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(function(){toast('コピーしました')},function(){toast('コピーできませんでした')})}
+  function drawToday(){
+    if(tdDone)return;tdDone=true;
+    var C=window.PostsCore,out=document.getElementById('tdPosts');
+    var today=C?C.todayKst():new Date().toISOString().slice(0,10),month=today.slice(0,7);
+    var dt=new Date(today+'T00:00:00');document.getElementById('tdDay').textContent=(dt.getMonth()+1)+'月'+dt.getDate()+'日（'+'日月火水木金土'[dt.getDay()]+'）の作業';
+    if(!C){out.innerHTML='<p class="note">投稿のデータを読めませんでした。</p>';return}
+    C.list('nacha').then(function(j){
+      var names=(j.list||[]).map(function(x){return x.name}).filter(function(n){return n.slice(-7)===month});
+      return Promise.all(names.map(function(n){return C.get('nacha',n).then(function(r){return r.doc||r},function(){return null})}));
+    }).then(function(docs){
+      var rows=[];
+      (docs||[]).forEach(function(d){
+        if(!d||!d.days)return;
+        d.days.forEach(function(day){
+          if(C.iso(day,d.month)!==today)return;
+          (day.slots||[]).forEach(function(sl,k){rows.push({sns:d.sns,day:day,slot:sl,first:k===0})});
+        });
+      });
+      rows.sort(function(a,b){return String(a.slot.time||'').localeCompare(String(b.slot.time||''))});
+      out.textContent='';
+      if(!rows.length){out.innerHTML='<p class="note">今日の投稿はありません。</p>';return}
+      rows.forEach(function(r){
+        var el=document.createElement('div');el.className='row';
+        el.innerHTML='<time></time><span><b><span class="sns"></span><span class="t"></span></b><small></small></span><span class="btns"></span>';
+        el.querySelector('time').textContent=r.slot.time||'';
+        el.querySelector('.sns').textContent=(C.SNS[r.sns]||r.sns).replace('Instagram','IG');
+        el.querySelector('.t').textContent=r.day.theme||r.slot.label||'';
+        var sm=el.querySelector('small');sm.textContent=r.slot.label||'';
+        if(!C.hasImage(r.day)){var w=document.createElement('span');w.className='warn';w.textContent=(sm.textContent?'・':'')+'画像まだ';sm.appendChild(w)}
+        var bt=el.querySelector('.btns');
+        if((r.slot.en||'').trim()){var b=document.createElement('button');b.type='button';b.className='b red';b.textContent='本文コピー';b.addEventListener('click',function(){copy(r.slot.en)});bt.appendChild(b)}
+        if(r.first&&r.day.reply){var b2=document.createElement('button');b2.type='button';b2.className='b';b2.textContent='Reply';b2.addEventListener('click',function(){copy(r.day.reply)});bt.appendChild(b2)}
+        var a=document.createElement('a');a.className='b';a.href='../admin/posts/';a.textContent='ひらく';bt.appendChild(a);
+        out.appendChild(el);
+      });
+    },function(){out.innerHTML='<p class="note">通信できませんでした。</p>'});
   }
   tabs.addEventListener('click',function(e){var b=e.target.closest('button');if(b)show(b.dataset.t)});
 
@@ -152,7 +222,7 @@ h1{font-family:var(--n-font-head);font-size:30px;margin:24px 0 4px;letter-spacin
       tb.appendChild(tr);
     });
   }
-  show(location.hash==='#design'?'design':'fn');
+  show(location.hash==='#design'?'design':location.hash==='#fn'?'fn':'today');
 })();
 </script>
 </body>
