@@ -70,6 +70,7 @@ main.wrap,header .wrap,footer .wrap{max-width:none}
 .tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 12px}
 .tools select{font:15px var(--f);color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
 .note{font-size:13px;color:var(--muted);margin:0 0 12px}
+.ast{color:#C0392B;font-weight:700;margin-left:1px;cursor:help}.tbd{font-size:13px;color:var(--muted);margin:8px 0 0}.tbd .ast{margin:0 4px 0 0}
 .board{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);scroll-behavior:smooth}
 table{border-collapse:separate;border-spacing:0;font-size:13px}
 th,td{padding:0;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap;height:34px;min-width:34px}
@@ -265,6 +266,7 @@ a.jump{text-decoration:none;display:inline-block}
     <div class="dayview" id="dayView"><div class="daynav"><button type="button" id="dayPrev" aria-label="前の7日">‹</button><b id="dayLabel"></b><button type="button" id="dayNext" aria-label="次の7日">›</button></div><div id="dayList"></div></div>
     <p class="hint" data-t="hint">丸を押す＝予約済み ・ ダブルクリック／長押し＝仮チェック・投稿しない（選ぶ）</p>
     <div class="legend" id="legend"><span><i class="d ok">✓</i><b data-t="lgOk">予約済み</b></span><span id="lgTmpItem" hidden><i class="d tmp">✓</i><b data-t="lgTmp">仮チェック（オーナーが確定する）</b></span><span><i class="d"></i><b data-t="lgTodo">まだ（押すと予約済み）</b></span><span id="lgSkips"></span><span><i class="d late"></i><b data-t="lgLate">過ぎたのに予約なし</b></span><span><i class="d off"></i><b data-t="lgOff">予定なし</b></span><span><i class="d oth"></i><b data-t="lgOth">ほかの人の担当（紫の点線）</b></span></div>
+    <p class="tbd" id="tbdNote" hidden></p>
   </div>
 </main>
 
@@ -306,6 +308,7 @@ const I18N = {
     reasons: { plan: '企画として投稿しない', img: 'Slackにイメージがない', dup: 'ほかの投稿と重なるので見送り', etc: 'その他' }, rmark: { plan: '休', img: '画', dup: '見', etc: '他' },
     tip: {},
     opsT: 'SNS 運用方針（関係者のみ）', opsHint: '運用方針は関係者だけが見られます。<a href="/remitech/old/">リミテクハブ（旧バージョン）</a>に関係者でログインすると、ここに出ます。', opsUpd: '更新',
+    tbd: '現在FBは予約機能が使えないため、投稿時間の設定が必要（提案：17時または翌日09時）',
     words: [], owners: {} },
   ko: { title: '예약 관리', proj: '프로젝트', month: '월', all: '전체', help: '📖 설명서', hint: '동그라미 누르기＝예약 완료 ・ 더블클릭／길게 누르기＝임시 체크・게시 안 함(선택)', save: '저장', ch: 'SNS・콘텐츠・시간', today: '오늘', late: '예약되지 않았습니다(지난 날)', jump: '오늘로', lgLate: '지났는데 예약 없음', skipMark: '휴',
     g1: '<b>세로</b>는 프로젝트와 SNS, <b>가로</b>는 날짜입니다. 파란 열이 오늘입니다. 주황색 동그라미는 지났는데 아직 예약 표시가 없는 날입니다.',
@@ -328,6 +331,7 @@ const I18N = {
     reasons: { plan: '기획상 게시 안 함', img: 'Slack에 이미지가 없음', dup: '다른 게시물과 겹쳐서 보류', etc: '기타' }, rmark: { plan: '휴', img: '이', dup: '보', etc: '기' },
     tip: {},
     // 行の名前（book_rows.json は日本語）を韓国語に置きかえる
+    tbd: '현재 FB는 예약 기능을 쓸 수 없어서 게시 시간을 정해야 합니다(제안: 17시 또는 다음 날 09시)',
     words: R.KO_WORDS,
     owners: { 'ウニョン': '은영', 'ソヒョン': '서현', 'スハ': '수하', 'ヘジョン': '혜정' },
     opsT: 'SNS 운영 방침(관계자 전용)', opsHint: '운영 방침은 관계자만 볼 수 있습니다. <a href="/remitech/old/">리미테크 허브(구버전)</a>에 관계자로 로그인하면 여기에 나옵니다.', opsUpd: '업데이트' },
@@ -336,6 +340,9 @@ let lang = (() => { try { const v = localStorage.getItem('board-lang'); if (v ==
 const T = () => I18N[lang];
 const tw = (s) => T().words.reduce((a, [f, t]) => a.split(f).join(t), String(s || ''));  // 行の名前の言葉
 const tOwner = (n) => T().owners[n] || n;
+// 時刻が「未定」の行は * を付け、表の下に注記を出す（2026-12-09 remitech指定）
+const isTbd = (r) => (r.showTime || r.time || '') === '未定';
+const timeHtml = (r) => esc(tw(r.showTime || r.time || '')) + (isTbd(r) ? `<span class="ast" title="${esc(T().tbd)}">*</span>` : '');
 function applyLang() {
   document.documentElement.lang = lang;
   $('whoSel').innerHTML = `<option value="">${T().whoOff}</option>` + PEOPLE.map((n) => `<option value="${esc(n)}">${esc(tOwner(n))}</option>`).join(''); $('whoSel').value = assign ? ASSIGNEE : '';
@@ -477,7 +484,7 @@ function render(scroll) {
         return `<td class="${d === today ? 'today' : ''}${d < today ? ' past' : ''}" title="${x.title}">${x.dot}</td>`; }).join('');
       const who = own ? `<span class="tag">${T().owner} ${esc(tOwner(own))}</span>` : '';
       const nm = nameOf(c.id, r);
-      const label = `<span class="rn"><b>${esc(nm.pf)}</b>${nm.kind ? `<small>${esc(tw(nm.kind))}</small>` : ''}${who}</span><span class="rt">${esc(tw(r.showTime || r.time || ''))}</span>`;
+      const label = `<span class="rn"><b>${esc(nm.pf)}</b>${nm.kind ? `<small>${esc(tw(nm.kind))}</small>` : ''}${who}</span><span class="rt">${timeHtml(r)}</span>`;
       const tip = T().tip[c.id + '|' + tw(r.label)];
       return `<th class="rowh" scope="row"${tip ? ` title="${esc(tip)}"` : ''}>${label}${tip ? ' <small>ⓘ</small>' : ''}</th>${cells}</tr>`;
     });
@@ -485,6 +492,7 @@ function render(scroll) {
     html += body.map((b, i) => `<tr style="--c:${esc(c.color || '#5b7bb0')}"${i === body.length - 1 ? ' class="last"' : ''}>` + (i ? '' : head) + b).join('');
   }
   $('tbl').innerHTML = html + '</tbody>';
+  { const tbd = chans.some((c) => (!only || c.id === only) && rowsOf(c.id).some(isTbd)); $('tbdNote').hidden = !tbd; $('tbdNote').innerHTML = tbd ? `<span class="ast">*</span>${esc(T().tbd)}` : ''; }
   tmpList = []; for (const c of chans) { if (only && c.id !== only) continue; rowsOf(c.id).forEach((r, ri) => dates.forEach((d) => { if (state(c.id, r, d) === 'tmp') tmpList.push({ ch: c.id, r, d }); })); }
   // 担当者モードと仮チェックの凡例は管理者（オーナーでログイン）だけ（2026-12-07 remitech指定）
   if (!isOwner() && assign) { assign = false; document.body.classList.remove('assign'); $('whoSel').value = ''; $('whoWrap').classList.remove('on'); say(''); }
@@ -522,7 +530,7 @@ function renderDay() {
     const tr = rows.map(({ r, xs }) => {
       const nm = nameOf(c.id, r);
       xs.forEach((x) => { if (x.s !== 'off' && x.s !== 'skip') { pp++; if (x.s !== 'todo') po++; } });
-      return `<tr style="--c:${esc(c.color || '#5b7bb0')}"><th scope="row"><b>${esc(nm.pf)}</b>${nm.kind ? ` <small>${esc(tw(nm.kind))}</small>` : ''}<span class="wt">${esc(tw(r.showTime || r.time || ''))}</span></th>` +
+      return `<tr style="--c:${esc(c.color || '#5b7bb0')}"><th scope="row"><b>${esc(nm.pf)}</b>${nm.kind ? ` <small>${esc(tw(nm.kind))}</small>` : ''}<span class="wt">${timeHtml(r)}</span></th>` +
         xs.map((x, i) => `<td class="${days[i] === today ? 'today' : ''}${days[i] < today ? ' past' : ''}" title="${x.title}">${x.dot}</td>`).join('') + '</tr>';
     }).join('');
     plan += pp; ok += po;
