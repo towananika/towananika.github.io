@@ -71,7 +71,7 @@
     $('pmNewBtn').hidden = $('pmFileBtn').hidden = !write;
   }
   function drawSns(list) {
-    var t = $('pmSns'); t.textContent = '';
+    var t = $('pmSns'); t.textContent = ''; t.hidden = list.length < 2;  // 1つしかないときは出さない（2026-12-09 remitech「削除」）
     list.forEach(function (k) { var b = el('button', null, C.SNS[k] || k); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === sns)); b.addEventListener('click', function () { sns = k; drawSns(list); drawMonths(); }); t.appendChild(b); });
   }
   function drawMonths() {
@@ -166,13 +166,14 @@
         tl.forEach(function (x) { var rw = el('div', 'pm-ar'); rw.appendChild(el('span', null, x[1])); var ob = el('button', 'btn sm', T('ひらく', '열기')); ob.type = 'button'; ob.addEventListener('click', function () { openDay(x[0]); }); rw.appendChild(ob); a.appendChild(rw); });
         L.appendChild(a); }
       var td = d.days.filter(function (day) { return C.iso(day, d.month) === t; })[0];
-      if (td) L.appendChild(todayBox(td, t));
+      if (td) L.appendChild(todayBox(td, t, d.days.indexOf(td)));
     }
     if (nPast) { var pb = el('button', 'btn alt sm pm-past', showPast ? T('これまでの投稿をたたむ', '지난 게시물 접기') : T('これまでの投稿を見る（', '지난 게시물 보기 (') + nPast + T('日）', '일)')); pb.type = 'button'; pb.setAttribute('aria-expanded', String(showPast)); pb.addEventListener('click', function () { showPast = !showPast; draw(); }); L.appendChild(pb); }
     if (work && L.querySelector('.pm-today')) L.appendChild(el('p', 'pm-week pm-next', T('これからの投稿（ひらくと画像プロンプト・編集）', '앞으로의 게시물 (열면 이미지 프롬프트·편집)')));
     d.days.forEach(function (day, i) {
       var di = C.iso(day, d.month), img = C.hasImage(day), txt = hasText(day);
       if (work && di < t && !showPast) return;
+      if (work && di === t && L.querySelector('.pm-today')) return;  // 今日は上のカードにある（重複をなくした。2026-12-09）
       if (!work) { if (filter === 'from' && di < t) return; if (filter === 'noimg' && img) return; if (filter === 'notext' && txt) return; }
       // 週の見出し（月曜はじまり）
       var dt = new Date(di + 'T00:00:00Z'), mon = new Date(dt - ((dt.getUTCDay() + 6) % 7) * 864e5), sun = new Date(+mon + 6 * 864e5);
@@ -201,6 +202,7 @@
     w.appendChild(el('span', 'pm-badge ' + (img ? 'ok' : 'no'), img ? T('画像あり', '이미지 있음') + (day.image.file ? '（' + day.image.file + '）' : '') : T('画像なし', '이미지 없음')));
     if (day.memo) w.appendChild(el('p', 'pm-memo', '📝 ' + day.memo));
     (day.slots || []).forEach(function (s, k) {
+      if (NOSHOW.test(s.label || '')) return;  // 次善策の投稿は出さない（2026-12-08 remitech「B次善策とかいらない」）
       var b = el('div', 'pm-slot');
       b.appendChild(el('h3', null, (s.time ? s.time + ' ' : '') + (s.label || '投稿')));
       var r = el('div', 'pm-row');
@@ -259,22 +261,29 @@
       // 直近3日だけ（古い日まで出すと並びすぎるため）
       var di = C.iso(day, d.month); if (di > t || new Date(t) - new Date(di) > 3 * 864e5) return;
       if (di < t && bookRows(day).some(function (x) { return x.st === 'todo'; })) out.push([di, md(day, di) + T('の予約がまだです', ' 예약이 아직입니다')]);
-      if (day.reply && !day.replyDone && posted(day)) out.push([di, md(day, di) + T('のリプライがまだです', ' 답글이 아직입니다')]);
+      if (day.reply && !day.replyDone && posted(day) && di >= '2026-12-09') out.push(  // リプライ完了の記録は 12/9 から
+        [di, md(day, di) + T('のリプライがまだです', ' 답글이 아직입니다')]);
     });
     return out;
   }
-  function todayBox(day, di) {
+  function todayBox(day, di, i) {
     var b = el('div', 'card pm-today'); b.appendChild(el('h2', null, T('今日 ', '오늘 ') + md(day, di)));
     if (day.theme) b.appendChild(el('div', 'pm-tth', T('テーマ：', '테마: ') + day.theme));
     var g = el('div', 'pm-steps');
     var step = function (n, title, done, sub, nodes) { var s = el('div', 'pm-step' + (done ? ' done' : '')), h = el('div'); h.appendChild(el('b', null, n + ' ' + title + (done ? ' ✓' : ''))); if (sub) h.appendChild(el('small', null, sub)); s.appendChild(h); var a = el('div', 'pm-sa'); nodes.forEach(function (x) { a.appendChild(x); }); s.appendChild(a); g.appendChild(s); };
-    var txt = hasText(day), sl = (day.slots || []).filter(function (s) { return s.en; });
-    step('①', T('投稿文', '게시 문구'), txt, txt ? (day.slots || []).map(function (s) { return (s.time || '') + ' ' + (s.label || ''); }).join('・') + (C.hasImage(day) ? T('・画像あり', '·이미지 있음') : T('・画像なし', '·이미지 없음')) : T('まだありません', '아직 없습니다'),
-      sl.map(function (s) { return cpBtn(sl.length > 1 ? T('コピー ', '복사 ') + (s.time || '') : T('コピー', '복사'), s.en); }));
+    var txt = hasText(day), sl = (day.slots || []).filter(function (s) { return s.en && !NOSHOW.test(s.label || ''); });
+    // 本文を見せてからコピー（2026-12-09 実データの画面で「何をコピーするか見えない」）
+    step('①', T('投稿文', '게시 문구'), txt, txt ? sl.map(function (s) { return (s.time || '') + ' ' + (s.label || ''); }).join('・') + (C.hasImage(day) ? T('・画像あり', '·이미지 있음') : T('・画像なし', '·이미지 없음')) : T('まだありません', '아직 없습니다'),
+      [].concat.apply([], sl.map(function (s) { return [el('div', 'pm-txt pm-clip', s.en), cpBtn(T('投稿文をコピー', '문구 복사') + (sl.length > 1 ? ' ' + (s.time || '') : ''), s.en)]; })));
     var br = bookRows(day);
     step('②', T('予約', '예약'), br.length && br.every(function (x) { return x.st === 'ok'; }), br.length ? '' : T('この日の予約の行はありません', '이 날 예약 행이 없습니다'), br.map(function (x) { return bookRowEl(day, x); }));
-    step('③', T('リプライ', '답글'), !!day.replyDone, day.reply ? '' : T('この日の Reply はありません', '이 날 Reply 가 없습니다'), day.reply ? replyCtl(day) : []);
-    b.appendChild(g); return b;
+    step('③', T('リプライ', '답글'), !!day.replyDone, day.reply ? '' : T('この日の Reply はありません', '이 날 Reply 가 없습니다'), day.reply ? [el('div', 'pm-txt pm-clip', day.reply)].concat(replyCtl(day)) : []);
+    b.appendChild(g);
+    // くわしく・編集（画像プロンプト・編集。前は下の一覧の今日の行で開いていた）
+    var mo = el('details', 'pm-more'), body = el('div', 'pm-body'); mo.appendChild(el('summary', null, T('くわしく・編集（画像プロンプトなど）', '자세히·편집 (이미지 프롬프트 등)'))); mo.appendChild(body);
+    if (editing === i || keepOpen === di) { mo.open = true; fill(body, day, i); }
+    mo.addEventListener('toggle', function () { if (mo.open) fill(body, day, i); });
+    b.appendChild(mo); return b;
   }
   // 最新を読み直してから、その日の replyDone だけ変えて保存（ほかの人の編集を消さないため）
   // その日の replyDone（リプライ完了）。予約済みは予約管理ボードの記録（bookToggle）

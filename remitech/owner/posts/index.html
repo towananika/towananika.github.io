@@ -38,6 +38,15 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .pick button[aria-selected="true"]{background:color-mix(in srgb,var(--cc) 16%,var(--panel));border-color:var(--cc)}
 .pick button small{font-weight:400;color:var(--muted);margin-left:6px;font-size:12px}
 .pane{display:block;width:100%;height:calc(100svh - 120px);min-height:560px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-top:14px}
+/* PC：枠の中でスクロールさせず、ページ全体で1回だけスクロール（枠の高さは中身に合わせる）。プロジェクトのカードは1行に（2026-12-09 remitech「投稿管理のUI改善が必要」） */
+@media (min-width:641px){
+  .pane.fit{height:auto;min-height:300px}
+  #cur{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px}
+  #cur h3{font-size:16px;gap:10px}
+  #cur .acts .btn{min-height:32px;font-size:13px;padding:0 12px}
+  #cur .stat{flex-basis:100%}
+  main{padding-block:20px 40px}h1{margin-bottom:12px}
+}
 h2{margin:32px 0 12px;font-size:14px;letter-spacing:.1em;color:var(--muted)}
 .grid{display:grid;gap:16px}
 @media (min-width:720px){.grid{grid-template-columns:repeat(2,1fr)}}
@@ -90,7 +99,6 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 
 <main class="wrap">
   <h1 data-ko="게시물 관리">投稿管理</h1>
-  <p class="lead" data-ko="프로젝트를 골라 게시물 문구와 일정을 만듭니다. 예약 표시는 &lt;a href=&quot;/remitech/owner/board/&quot;&gt;예약 관리&lt;/a&gt;와 같습니다.">プロジェクトを選んで、投稿の文と予定を作ります。予約の印は<a href="/remitech/owner/board/">予約管理</a>と共通です。</p>
 
   <div id="gate" class="gate" hidden></div>
 
@@ -142,10 +150,10 @@ function choose(id) {
   const sns = (c.links || []).map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.kind)}</a></li>`).join('');
   $('cur').style.setProperty('--c', c.color || '#5b7bb0');
   $('cur').classList.remove('open');
-  $('cur').innerHTML = `<h3>${esc(c.name)}<button type="button" class="more" aria-expanded="false">${tr('くわしく', '자세히')}</button><span class="badge${page ? ' on' : ''}">${page ? tr('使える', '사용 가능') : tr('準備中', '준비 중')}</span></h3>
+  $('cur').innerHTML = `<h3>${esc(c.name)}<button type="button" class="more" aria-expanded="false">${tr('くわしく', '자세히')}</button></h3>
     <ul class="sns">${sns}</ul>
     <div class="stat" id="stat-${esc(id)}"></div>
-    <div class="acts">${page ? `<a class="btn" href="${page}" target="_blank" rel="noopener">${tr('別のタブで開く', '새 탭에서 열기')}</a>` : '<span class="btn" aria-disabled="true">' + tr('まだ作れません', '아직 준비 중입니다') + '</span>'}<a class="btn" href="/remitech/old/#/prep/${esc(id)}">${tr('旧バージョンで見る', '이전 버전으로 보기')}</a></div>`;
+    ${page ? '' : '<div class="acts"><span class="btn" aria-disabled="true">' + tr('まだ作れません', '아직 준비 중입니다') + '</span></div>'}`;  // 「使える」の札・別のタブで開く・旧バージョンは外した（2026-12-09 remitech「削除」。旧バージョンは下の帯にある）
   const f = $('pane');
   if (page) { if (f.dataset.src !== page) { f.dataset.src = page; f.src = page; } f.hidden = false; } else { f.hidden = true; f.removeAttribute('src'); f.dataset.src = ''; }
   if (id === 'reel') reelStat(); if (id === 'yuyu') yuyuStat();
@@ -157,8 +165,15 @@ $('pane').addEventListener('load', () => {
   try {
     const d = $('pane').contentDocument; if (!d || !d.head) return;
     const st = d.createElement('style');
-    st.textContent = 'body>header,body>footer,header.top,footer.foot,.crumb,nav[aria-label="breadcrumb"],main>h1,main>.label{display:none!important}main{padding-top:12px!important}';
+    st.textContent = 'body>header,body>footer,header.top,footer.foot,.crumb,nav[aria-label="breadcrumb"],main>h1,main>.label,main>.ps{display:none!important}main{padding-top:12px!important}';
     d.head.append(st);
+    // PC：枠の高さを中身に合わせる（中でスクロールさせない）
+    const f = $('pane');
+    if (matchMedia('(min-width:641px)').matches && window.ResizeObserver) {
+      f.classList.add('fit');
+      const fit = () => { f.style.height = Math.max(300, d.documentElement.scrollHeight) + 'px'; };
+      new ResizeObserver(fit).observe(d.body); fit();
+    } else { f.classList.remove('fit'); f.style.height = ''; }
     // 枠の中のリンクで別のページへ移るときは、枠ではなくタブ全体で開く
     d.addEventListener('click', (e) => { const a = e.target.closest('a[href]'); if (a && !a.target && !a.hasAttribute('download') && new URL(a.href, d.baseURI).pathname !== d.location.pathname) { e.preventDefault(); location.href = a.href; } });
   } catch {}
