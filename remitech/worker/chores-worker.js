@@ -24,6 +24,7 @@
 //   ss:<鍵のSHA-256>   ログイン中の鍵 { id, exp }。鍵そのものは持たない
 //   rl:R:/L:/I:        登録・ログインの回数制限（IP はハッシュにして持つ）
 //   board:roles        投稿管理ボードの役割 { roles:[{name,emails,accounts,green}], codeOff, baseAll }（2026-12-07。board-roles.mjs）
+//   nd:<id>            NACHA 毎日のおくりもの（/nacha/daily）。会いに来た日 { dates: ["YYYY-MM-DD"] }（2026-12-09）
 //   board:org          組織図 { sections:[{name,boxes:[{name,members:[{name,pos}]}]}], updated }（2026-12-08。関係者以上だけ読める・オーナーだけ書く）
 //   社内の文書は KV の in:<名前>（wrangler で直接入れる。リポジトリには置かない）
 //
@@ -52,7 +53,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
     const url = new URL(request.url);
     if (!["/chores", "/book", "/code", "/ws", "/editor", "/reel-img", "/posts", "/board/me", "/board/roles", "/board/invites", "/board/join", "/board/org"].includes(url.pathname) &&
-        !/^\/(auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|google|googlelink|google-config)|internal\/[a-z0-9_-]{1,30}|nacha\/auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|dev|hits|devdocs|devput|devdel|google|googlelink|google-config)|nacha\/internal\/[a-z0-9_-]{1,30}|nacha\/theme|nacha\/hit\/[a-z0-9_-]{1,20}|fetchreq(\/state)?)$/.test(url.pathname)) {
+        !/^\/(auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|google|googlelink|google-config)|internal\/[a-z0-9_-]{1,30}|nacha\/auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|dev|hits|devdocs|devput|devdel|google|googlelink|google-config)|nacha\/internal\/[a-z0-9_-]{1,30}|nacha\/theme|nacha\/daily|nacha\/hit\/[a-z0-9_-]{1,20}|fetchreq(\/state)?)$/.test(url.pathname)) {
       return json({ ok: true, service: "remitech-chores" }, 200, origin);
     }
     const stub = env.HUB.get(env.HUB.idFromName("main"));
@@ -91,6 +92,7 @@ export class HubDO extends DurableObject {
     if (url.pathname.startsWith("/nacha/internal/")) return this.nacha().internal(url.pathname.slice(16), request, origin);
     if (url.pathname.startsWith("/nacha/hit/")) return this.hit("nacha", url.pathname.slice(11), request, origin);
     if (url.pathname === "/nacha/theme") return this.nacha().theme(request, origin);
+    if (url.pathname === "/nacha/daily") return this.nacha().daily(request, origin);
     if (url.pathname.startsWith("/auth/")) return this.auth(url.pathname.slice(6), request, origin);
     if (url.pathname.startsWith("/internal/")) return this.internal(url.pathname.slice(10), request, origin);
     if (/^\/board\/(me|roles|invites|join|org)$/.test(url.pathname)) return this.board(url.pathname.slice(7), request, origin);
@@ -553,6 +555,7 @@ export class HubDO extends DurableObject {
       if (this.isOwner(du || id) || (du && protectedUser(du))) return json({ error: "admin-user" }, 400, origin);   // オーナーは消せない。管理者を消せるのはオーナーだけ
       await this.ctx.storage.delete(this.P.u + id);
       await this.ctx.storage.delete(this.P.rc + id);
+      await this.ctx.storage.delete("nd:" + id);   // 毎日のおくりもの（/nacha/daily）
       await this.endSessions(id, null);
       return json({ ok: true }, 200, origin);
     }
@@ -786,6 +789,31 @@ export class HubDO extends DurableObject {
     t.by = s.user.id; t.at = new Date().toISOString();
     await kv.put(this.P.kv + "theme", JSON.stringify(t));
     return json({ ok: true, theme: t }, 200, origin);
+  }
+
+  // ---- 毎日ログインのおくりもの（/nacha/daily/）2026-12-09 remitech「毎日ログインしてナチャのアイテムを貰えるように」----
+  // ログインした人が、その日（日本・韓国時間）に会いに来た日だけを nd:<id> に持つ { dates: ["YYYY-MM-DD", ...] }。
+  // アイテム・お守りの中身は画面（nacha/daily/）が日付から決める。来なかった日があっても何も減らない（NACHA_CORE「毎日来ないと損をする仕組み」は入れない）
+  // body: { op: "get" | "claim" } → { ok, today, dates, added }
+  async daily(request, origin) {
+    if (request.method !== "POST") return json({ error: "method" }, 405, origin);
+    if (!origin || !ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
+    const s = await this.session(request);
+    if (!s) return json({ error: "login" }, 401, origin);
+    const b = await readJson(request, 200);
+    const op = b && b.op;
+    if (op !== "get" && op !== "claim") return json({ error: "bad-op" }, 400, origin);
+    const key = "nd:" + s.user.id;
+    const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    const rec = (await this.ctx.storage.get(key)) || { dates: [] };
+    let added = false;
+    if (op === "claim" && rec.dates[rec.dates.length - 1] !== today) {
+      rec.dates.push(today);
+      if (rec.dates.length > 3000) rec.dates = rec.dates.slice(-3000);
+      await this.ctx.storage.put(key, rec);
+      added = true;
+    }
+    return json({ ok: true, today, dates: rec.dates, added }, 200, origin, { "Cache-Control": "no-store" });
   }
 
   // ---- 社内の文書 ----
