@@ -117,7 +117,7 @@
   function tok() { return Promise.resolve(window.triToken ? window.triToken() : null).catch(function () { return null; }); }
   function loadBook() {
     var g = function (u, o) { return fetch(u, o).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
-    return Promise.all([R || import('/remitech/owner/board/rules.js?v=4').catch(function () { return null; }), g(BOOK, { cache: 'no-store' }), ROWS || g('/remitech/book_rows.json', { cache: 'no-cache' }),
+    return Promise.all([R || import('/remitech/owner/board/rules.js?v=5').catch(function () { return null; }), g(BOOK, { cache: 'no-store' }), ROWS || g('/remitech/book_rows.json', { cache: 'no-cache' }),
       BM || tok().then(function (t) { return t ? g(BOOK.replace(/\/book$/, '/board/me'), { cache: 'no-store', headers: { Authorization: 'Bearer ' + t } }) : null; })])
       .then(function (a) { R = a[0]; if (a[1]) BK = { slots: a[1].slots || {}, memos: a[1].memos || {} }; ROWS = a[2]; BM = a[3] || { owner: false, role: null }; });
   }
@@ -128,6 +128,9 @@
       .map(function (r) { return { r: r, st: R.stateIn({ slots: BK.slots, memos: BK.memos, local: {}, yuyu: { months: new Set(), days: {} } }, proj, r, di) }; })
       .filter(function (x) { return x.st !== 'off'; });
   }
+  // 投稿（slot）ごとの予約の行：時刻が同じ予約管理の行（2026-12-09 remitech「各フィードごとに投稿予約と予約済みを追加」）
+  function slotRow(day, s, br) { var di = C.iso(day, mOf(day)); return (br || bookRows(day)).filter(function (x) { return s.time && (R.timeOn(proj, x.r, di) === s.time || x.r.showTime === s.time); })[0] || null; }
+  function looseRows(day, br) { var sl = (day.slots || []).filter(function (s) { return !NOSHOW.test(s.label || ''); }); return br.filter(function (x) { return !sl.some(function (s) { return slotRow(day, s, [x]); }); }); }
   var green = function () { return !!(BM && (BM.owner || (BM.role && BM.role.green))); };
   function canBook(r) { if (!BM) return false; if (BM.owner) return true; var ro = BM.role; return !!ro && (r.platforms || ['X']).every(function (pf) { return ro.accounts.indexOf('*') >= 0 || ro.accounts.indexOf(proj + '|' + pf) >= 0; }); }
   function stText(st) { return st === 'ok' ? T('✓ 予約済み', '✓ 예약 완료') : st === 'tmp' ? T('仮チェック', '임시 체크') : st === 'skip' ? T('投稿しない', '게시 안 함') : T('まだ', '아직'); }
@@ -290,13 +293,14 @@
       if (s.en) { b.appendChild(el('div', 'pm-txt', s.en)); r.appendChild(cpBtn(T('投稿文をコピー', '문구 복사'), s.en)); }
       else b.appendChild(el('p', 'pm-meta', T('投稿文はまだありません', '게시 문구가 아직 없습니다')));
       if (r.childNodes.length) b.appendChild(r);
+      var sx = slotRow(day, s); if (sx) b.appendChild(bookRowEl(day, sx, true));
       if (s.prompt) { var dp = el('details'); dp.appendChild(el('summary', null, T('画像プロンプト：', '이미지 프롬프트: ') + (s.promptLabel || 'A'))); dp.appendChild(cpBtn(T('プロンプトをコピー', '프롬프트 복사'), s.prompt)); dp.appendChild(el('div', 'pm-pr', s.prompt)); b.appendChild(dp); }
       // B次善策・フォトショップは出さない（2026-12-08 remitech「投稿管理でB次善策とかいらない。フォトショップとかも」）
       (s.extras || []).filter(function (x) { return !NOSHOW.test((x.label || '') + ' ' + (x.text || '').slice(0, 40)); }).forEach(function (x) { var dx = el('details'); dx.appendChild(el('summary', null, x.label || T('そのほか', '기타'))); dx.appendChild(cpBtn(T('コピー', '복사'), x.text || '')); dx.appendChild(el('div', 'pm-pr', x.text || '')); b.appendChild(dx); });
       w.appendChild(b);
     });
     // 予約（予約管理ボードと同じ記録）
-    var br = bookRows(day);
+    var br = looseRows(day, bookRows(day));
     if (br.length) {
       var bb = el('div', 'pm-slot pm-book'); bb.appendChild(el('h3', null, T('📅 予約（予約管理と同じ）', '📅 예약 (예약 관리와 같음)')));
       br.forEach(function (x) { bb.appendChild(bookRowEl(day, x)); });
@@ -309,11 +313,11 @@
       else { var eb = el('button', 'pm-cp', T('編集する', '편집하기')); eb.type = 'button'; eb.style.marginTop = '10px'; eb.addEventListener('click', function () { editing = i; draw(); var c = $('d' + C.iso(day, mOf(day))); if (c) c.scrollIntoView(); }); w.appendChild(eb); }
     }
   }
-  function bookRowEl(day, x) {
-    var row = el('div', 'pm-bk'); row.appendChild(el('span', 'pm-bkn', (x.r.label || '') + ' ' + (x.r.showTime || x.r.time || '')));
+  function bookRowEl(day, x, inSlot) {
+    var row = el('div', 'pm-bk'); row.appendChild(el('span', 'pm-bkn', inSlot ? T('予約', '예약') : (x.r.label || '') + ' ' + (x.r.showTime || x.r.time || '')));
     row.appendChild(el('span', 'pm-dot' + (x.st === 'ok' ? ' ok' : x.st === 'tmp' ? ' tmp' : x.st === 'todo' && C.iso(day, mOf(day)) < C.todayKst() ? ' late' : ''), stText(x.st)));
     if (x.st !== 'skip' && canBook(x.r) && !(pending && pending.view) && !(x.st === 'ok' && !green())) {
-      var bt = el('button', x.st === 'todo' || (x.st === 'tmp' && green()) ? 'btn sm' : 'pm-cp', x.st === 'todo' ? T('✓ 予約済みにする', '✓ 예약 완료로') : x.st === 'tmp' && green() ? T('確定する', '확정') : T('取り消す', '취소'));
+      var bt = el('button', x.st === 'todo' || (x.st === 'tmp' && green()) ? 'btn sm' : 'pm-cp', x.st === 'todo' ? T('投稿予約', '게시 예약') : x.st === 'tmp' && green() ? T('確定する', '확정') : T('取り消す', '취소'));
       bt.type = 'button'; bt.addEventListener('click', function () { bookToggle(day, x, bt); }); row.appendChild(bt);
     }
     return row;
@@ -512,12 +516,12 @@
     if (day.theme) h.appendChild(el('small', null, day.theme)); b.appendChild(h);
     var g = el('div', 'pm-steps');
     var step = function (n, title, done, sub, nodes) { var s = el('div', 'pm-step' + (done ? ' done' : '')), h = el('div'); h.appendChild(el('b', null, n + ' ' + title + (done ? ' ✓' : ''))); if (sub) h.appendChild(el('small', null, sub)); s.appendChild(h); var a = el('div', 'pm-sa'); nodes.forEach(function (x) { a.appendChild(x); }); s.appendChild(a); g.appendChild(s); };
-    var txt = hasText(day), sl = (day.slots || []).filter(function (s) { return s.en && !NOSHOW.test(s.label || ''); });
+    var txt = hasText(day), sl = (day.slots || []).filter(function (s) { return s.en && !NOSHOW.test(s.label || ''); }), br = bookRows(day);
     // 本文を見せてからコピー（2026-12-09 実データの画面で「何をコピーするか見えない」）
     step('①', T('投稿文', '게시 문구'), txt, txt ? sl.map(function (s) { return (s.time || '') + ' ' + (s.label || ''); }).join('・') + (C.hasImage(day) ? T('・画像あり', '·이미지 있음') : T('・画像なし', '·이미지 없음')) : T('まだありません', '아직 없습니다'),
-      [].concat.apply([], sl.map(function (s) { return [el('div', 'pm-txt pm-clip', s.en), cpBtn(T('投稿文をコピー', '문구 복사') + (sl.length > 1 ? ' ' + (s.time || '') : ''), s.en)]; })).concat([imgBox(day)]));
-    var br = bookRows(day);
-    step('②', T('予約', '예약'), br.length && br.every(function (x) { return x.st === 'ok'; }), br.length ? '' : T('この日の予約の行はありません', '이 날 예약 행이 없습니다'), br.map(function (x) { return bookRowEl(day, x); }));
+      [].concat.apply([], sl.map(function (s) { var sx = slotRow(day, s, br); return [el('div', 'pm-txt pm-clip', s.en), cpBtn(T('投稿文をコピー', '문구 복사') + (sl.length > 1 ? ' ' + (s.time || '') : ''), s.en)].concat(sx ? [bookRowEl(day, sx, true)] : []); })).concat([imgBox(day)]));
+    var lr = looseRows(day, br);
+    step('②', T('予約', '예약'), br.length && br.every(function (x) { return x.st === 'ok'; }), br.length ? br.map(function (x) { return (x.r.showTime || x.r.time || '') + ' ' + (x.st === 'ok' ? '✓' : x.st === 'tmp' ? T('仮', '임시') : x.st === 'skip' ? T('なし', '없음') : T('まだ', '아직')); }).join('・') : T('この日の予約の行はありません', '이 날 예약 행이 없습니다'), lr.map(function (x) { return bookRowEl(day, x); }));
     step('③', T('リプライ', '답글'), !!day.replyDone, day.reply ? '' : T('この日の Reply はありません', '이 날 Reply 가 없습니다'), day.reply ? [el('div', 'pm-txt pm-clip', day.reply)].concat(replyCtl(day)) : []);
     b.appendChild(g);
     // くわしく・編集（画像プロンプト・編集。前は下の一覧の今日の行で開いていた）
