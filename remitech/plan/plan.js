@@ -190,7 +190,7 @@
     var go = function (n) { wk = n; sel = ''; editing = null; draw(); };
     var pv = el('button', 'pm-cp', '◀'); pv.type = 'button'; pv.title = T('前の週', '지난주'); pv.addEventListener('click', function () { go(addD(wk, -7)); });
     var nx = el('button', 'pm-cp', '▶'); nx.type = 'button'; nx.title = T('次の週', '다음 주'); nx.addEventListener('click', function () { go(addD(wk, 7)); });
-    var lb = el('b', null, dl(wk) + ' 〜 ' + dl(w6));
+    var sh = function (x) { return +x.slice(5, 7) + '/' + +x.slice(8); }, lb = el('b', null, sh(wk) + ' 〜 ' + sh(w6));  // 左は細いので曜日なし
     nav.appendChild(pv); nav.appendChild(lb); nav.appendChild(nx);
     if (wk === monOf(t)) lb.appendChild(el('span', 'pm-tw', T('今週', '이번 주')));
     else { var tw = el('button', 'pm-cp', T('今週へ', '이번 주로')); tw.type = 'button'; tw.addEventListener('click', function () { go(monOf(t)); }); nav.appendChild(tw); }
@@ -200,9 +200,8 @@
       var dt = new Date(iso + 'T00:00:00Z'), dd = el('b', null, +iso.slice(5, 7) + '/' + +iso.slice(8)); dd.appendChild(el('small', null, DOWS[dt.getUTCDay()] + (iso === t ? T('・今日', '·오늘') : ''))); row.appendChild(dd);
       if (x) {
         var day = x.day;
-        row.appendChild(el('span', 'pm-wt', day.theme || textOf(day).split('\n')[0] || T('（まだ書いていません）', '(아직 쓰지 않았습니다)')));
-        var sd = el('span', 'pm-st'), txt = hasText(day), img = C.hasImage(day);
-        sd.appendChild(el('span', 'pm-dot' + (txt ? ' ok' : ''), txt ? T('文 ✓', '문구 ✓') : T('文 —', '문구 —'))); sd.appendChild(el('span', 'pm-dot' + (img ? ' ok' : ''), img ? T('画像 ✓', '이미지 ✓') : T('画像 —', '이미지 —')));
+        // テーマ名・文・画像は出さない（2026-12-09 remitech「左にテーマ名は不要」「文、画像も不要」）。予約と Reply だけ
+        var sd = el('span', 'pm-st');
         var br = bookRows(day); if (br.length) { var nok = br.filter(function (y) { return y.st === 'ok'; }).length, ntm = br.filter(function (y) { return y.st === 'tmp'; }).length; sd.appendChild(el('span', 'pm-dot' + (nok === br.length ? ' ok' : ''), nok === br.length ? T('予約 ✓', '예약 ✓') : ntm && nok + ntm === br.length ? T('予約 仮', '예약 임시') : T('予約 ', '예약 ') + (br.length > 1 ? nok + '/' + br.length : '—'))); }
         if (day.reply) sd.appendChild(el('span', 'pm-dot' + (day.replyDone ? ' ok' : ''), day.replyDone ? 'Reply ✓' : 'Reply —'));
         row.appendChild(sd);

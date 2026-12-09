@@ -107,18 +107,18 @@ body.pm-screen main{padding-bottom:0}
 body.pm-screen .pm-head{position:static}
 .pm-alertb{margin-left:auto!important;font:700 13px var(--f,inherit);color:#B0562F;background:#fff6f1;border:1px solid #B0562F;border-radius:999px;padding:4px 14px;cursor:pointer;white-space:nowrap}
 .pm-alertb+.pm-chips{margin-left:0!important}
-.pm-two{display:grid;grid-template-columns:minmax(300px,360px) 1fr;gap:12px;align-items:stretch}
+.pm-two{display:grid;grid-template-columns:250px 1fr;gap:12px;align-items:stretch}
 .pm-two>.card{margin:0;min-height:0;overflow:auto}
 .pm-wl{padding:8px;display:flex;flex-direction:column;gap:2px}
-.pm-wkn{display:flex;align-items:center;gap:6px;padding:2px 2px 6px;flex-wrap:wrap}.pm-wkn b{font-size:14px;white-space:nowrap}
+.pm-wkn{display:flex;align-items:center;gap:6px;padding:2px 2px 6px;flex-wrap:wrap}.pm-wkn .pm-cp{padding:6px 9px}.pm-wkn .pm-tw{margin-left:6px}.pm-wkn b{font-size:14px;white-space:nowrap}
 .pm-tw{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--link);color:var(--panel);vertical-align:2px;white-space:nowrap}
-.pm-wr{display:grid;grid-template-columns:46px 1fr;gap:2px 8px;align-items:center;text-align:left;font:inherit;color:var(--text);background:none;border:1px solid transparent;border-radius:9px;padding:5px 10px;cursor:pointer}
+.pm-wr{display:grid;grid-template-columns:46px 1fr;gap:2px 8px;align-items:center;text-align:left;font:inherit;color:var(--text);background:none;border:1px solid transparent;border-radius:9px;padding:8px 10px;cursor:pointer}
 .pm-wr:hover{background:var(--panel2,rgba(0,0,0,.04))}
 .pm-wr.on{border-color:var(--link);background:color-mix(in srgb,var(--link) 9%,var(--panel))}
 .pm-wr.past:not(.on){opacity:.62}.pm-wr.none .pm-wt{color:var(--muted);font-weight:400}
-.pm-wr>b{grid-row:span 2;font-size:14px;line-height:1.2}.pm-wr>b small{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.pm-wr>b{font-size:14px;line-height:1.2}.pm-wr>b small{display:block;font-size:11px;color:var(--muted);font-weight:700}
 .pm-wt{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.pm-wr .pm-st{grid-column:2;flex-wrap:wrap}
+.pm-wr .pm-st{flex-wrap:wrap}
 .pm-det{padding:14px 16px}
 .pm-det h2{margin:0 0 10px;font-size:19px;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}.pm-det h2 small{font-size:14px;color:var(--muted);font-weight:700}.pm-det h2 .pm-tw{margin-left:0}
 .pm-two .pm-today{border:1px solid var(--line)}
@@ -177,6 +177,6 @@ document.addEventListener('tri-user', (e) => renderWho(e.detail));
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 </script>
 <script src="/remitech/posts-core.js?v=1"></script>
-<script src="plan.js?v=10"></script>
+<script src="plan.js?v=11"></script>
 </body>
 </html>
