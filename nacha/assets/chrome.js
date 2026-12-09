@@ -59,22 +59,24 @@
    URL に ?season=<id> を付けると、その日でなくても見本として出す（管理画面の「見本を見る」）。 */
 window.NachaSeason=(function(){
   // 季節・行事のデザイン（ホームのヒーローに出す）。管理画面のデザインタブにも同じ順で並ぶ
-  //   冬のシーズン 12/14〜1/3（remitech 2026-12-09）。カンボジアの行事も入れる（remitech 2026-12-09「ナチャのカンボジア行事とかもいれるといいね」）
+  //   冬のシーズン 12/14〜1/3（remitech 2026-12-09）。ほかの行事も入れる（remitech 2026-12-09「ほかに足したら良い行事とか追加してよい」）
   //   from > to = 年をまたぐ。year がある行事は、その年だけ（旧暦で毎年日付が変わるもの。日付は officeholidays.com の 2027 年。政府の発表で変わることがある）
   //   sub = ほかの行事の中の「もっと盛り上げる日」
   //   deco: lights = 'bulb'（点滅する電飾）/'lantern'（ちょうちん）、fx = 'snow'（雪）/'rise'（金のきらきらがのぼる）/'drop'（水しぶき）、
   //         star = 塔の星、sign = 札（{Y} は新しい年）、btn = 季節ボタン、fall = 季節ボタンで舞うもの、dark = 墨の札
   var LIST=[
-    {id:'lunar',name:'旧正月（春節）',from:'02-05',to:'02-08',year:2027,what:'朱と金のちょうちん、金のきらきら。カンボジアでも中華系の家やお店で大きく祝う',
-      deco:{lights:'lantern',fx:'rise',sign:'Happy Lunar New Year ✦',btn:'🧧',fall:['🧧','✨','🏮']}},
-    {id:'khmerny',name:'クメール正月（チョール・チュナム・トゥマイ）',from:'04-14',to:'04-16',what:'カンボジアのお正月。水かけと砂の山（仏塔）で祝う。水しぶき・ちょうちん・クメール語の「あけましておめでとう」',
-      deco:{lights:'lantern',fx:'drop',star:true,sign:'សួស្តីឆ្នាំថ្មី ✦ Happy Khmer New Year',btn:'💦',fall:['💦','🪷','✨']}},
-    {id:'visak',name:'ヴィサック・ボーチア（お釈迦さまの日）',from:'05-20',to:'05-20',year:2027,what:'お釈迦さまの誕生・悟り・入滅の日。お寺にろうそくの灯り。金の光がのぼり、塔の星',
-      deco:{fx:'rise',star:true,sign:'Visak Bochea ✦',btn:'🪷',fall:['🪷','🕯️','✨'],dark:true}},
-    {id:'pchumben',name:'プチュム・バン（ご先祖さまの日）',from:'09-29',to:'10-01',year:2027,what:'カンボジアのお盆。ご先祖さまにお供えをして、お寺にお参りする。静かなちょうちんと灯り',
-      deco:{lights:'lantern',fx:'rise',sign:'Pchum Ben ✦',btn:'🕯️',fall:['🕯️','🪷'],dark:true,calm:true}},
-    {id:'water',name:'水祭り（ボン・オム・トゥーク）',from:'11-12',to:'11-14',year:2027,what:'トンレサップ川のボートレースと光る船。ちょうちんの電飾と金のきらきら',
-      deco:{lights:'lantern',fx:'rise',star:true,sign:'Water Festival ✦',btn:'🚣',fall:['🚣','🌕','✨']}},
+    // 地域に限らず、教えとナチャらしさを伝える（remitech 2026-12-09「地域に限定しない。カンボジアをモチーフにしたけれど、地域より、教えとか、ナチャらしさをより大事に」）
+    //   名前＝その日の意味（教え）、（ ）にもとの行事。札はだれにでも通じる英語のひとこと
+    {id:'lunar',name:'新しい年の始まり（旧正月）',from:'02-05',to:'02-08',year:2027,what:'もう一度、新しく始める日。ちょうちんと金のきらきら。札「New start, kind heart」',
+      deco:{lights:'lantern',fx:'rise',sign:'New start, kind heart ✦',btn:'🧧',fall:['🧧','✨','🏮']}},
+    {id:'khmerny',name:'水で心を洗う日（4月のお正月）',from:'04-14',to:'04-16',what:'水をかけ合い、心をきれいにして新しい年を迎える。水しぶき・ちょうちん・塔の星。札「Wash away, start fresh」',
+      deco:{lights:'lantern',fx:'drop',star:true,sign:'Wash away, start fresh ✦',btn:'💦',fall:['💦','🪷','✨']}},
+    {id:'visak',name:'やさしさを思い出す日（お釈迦さまの日）',from:'05-20',to:'05-20',year:2027,what:'お釈迦さまの生まれ・悟り・旅立ちの日。灯りがのぼり、塔の星。札「Be kind today」',
+      deco:{fx:'rise',star:true,sign:'Be kind today ✦',btn:'🪷',fall:['🪷','🕯️','✨'],dark:true}},
+    {id:'pchumben',name:'ありがとうを伝える日（ご先祖さまの日）',from:'09-29',to:'10-01',year:2027,what:'ご先祖さまや、つながる人に感謝する。静かなちょうちんと灯り。札「Thank you, everyone before us」',
+      deco:{lights:'lantern',fx:'rise',sign:'Thank you, everyone before us ✦',btn:'🕯️',fall:['🕯️','🪷'],dark:true,calm:true}},
+    {id:'water',name:'心配ごとを流す日（水と月のお祭り）',from:'11-12',to:'11-14',year:2027,what:'川の流れと満月に、心配ごとを流して軽くなる。ちょうちんと金のきらきら・塔の星。札「Let your worries flow」',
+      deco:{lights:'lantern',fx:'rise',star:true,sign:'Let your worries flow ✦',btn:'🌕',fall:['🌕','✨','🪷']}},
     {id:'xmas',name:'第1弾 クリスマス',from:'12-14',to:'12-27',what:'お寺の塔に電飾、いちばん高い塔のてっぺんに星、空に雪。季節ボタンが🎄',
       deco:{lights:'bulb',fx:'snow',star:true,sign:'',btn:'🎄',fall:['🎄','❄️','✦','⭐']}},
     {id:'xmas-peak',sub:'xmas',name:'第1弾 クリスマス（もっと盛り上げる）',from:'12-24',to:'12-27',what:'電飾と雪を増やし、「Merry Christmas」の札をさげる',
