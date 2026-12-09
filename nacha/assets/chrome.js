@@ -58,18 +58,28 @@
    ホーム（index.html）と管理画面（manage/ の「デザイン」タブ）がここを読む。期間を変えるときはここだけ直す。
    URL に ?season=<id> を付けると、その日でなくても見本として出す（管理画面の「見本を見る」）。 */
 window.NachaSeason=(function(){
+  // 冬のシーズン 12/14〜1/3（remitech 2026-12-09「クリスマスと年末年始のデザを14日から1月3日までやろう」）。from が to より後ろ = 年をまたぐ
   var LIST=[
-    {id:'xmas',name:'クリスマス',from:'12-14',to:'12-27',what:'お寺の塔に電飾、いちばん高い塔のてっぺんに星、空に雪。季節ボタンが🎄'},
-    {id:'xmas-peak',name:'クリスマス（もっと盛り上げる）',from:'12-24',to:'12-27',what:'電飾と雪を増やし、「Merry Christmas」の札をさげる'}
+    {id:'xmas',name:'第1弾 クリスマス',from:'12-14',to:'12-27',what:'お寺の塔に電飾、いちばん高い塔のてっぺんに星、空に雪。季節ボタンが🎄'},
+    {id:'xmas-peak',name:'第1弾 クリスマス（もっと盛り上げる）',from:'12-24',to:'12-27',what:'電飾と雪を増やし、「Merry Christmas」の札をさげる'},
+    {id:'newyear',name:'第2弾 年末年始',from:'12-28',to:'01-03',what:'朱と金のちょうちん、金のきらきらが空へ、「Happy New Year」の札。季節ボタンが🎍'}
   ];
   function md(d){return ('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
   function get(id){for(var i=0;i<LIST.length;i++)if(LIST[i].id===id)return LIST[i];return null}
+  function inRange(s,k){return s.from<=s.to?(k>=s.from&&k<=s.to):(k>=s.from||k<=s.to)}
   var q=(location.search.match(/[?&]season=([a-z-]+)/)||[])[1]||'';
   function on(id,d){
     if(q&&get(q))return q===id||(q==='xmas-peak'&&id==='xmas');
-    var s=get(id),k=md(d||new Date());return !!s&&k>=s.from&&k<=s.to;
+    var s=get(id);return !!s&&inRange(s,md(d||new Date()));
   }
-  return {LIST:LIST,on:on,get:get,md:md,preview:q};
+  // あと何日で始まるか（いま期間中なら 0）
+  function until(s,d){
+    d=d||new Date();if(inRange(s,md(d)))return 0;
+    var y=d.getFullYear(),t=new Date(y,+s.from.slice(0,2)-1,+s.from.slice(3)),n=new Date(y,d.getMonth(),d.getDate());
+    if(t<n)t=new Date(y+1,+s.from.slice(0,2)-1,+s.from.slice(3));
+    return Math.round((t-n)/864e5);
+  }
+  return {LIST:LIST,on:on,get:get,md:md,inRange:inRange,until:until,preview:q};
 })();
 (function(){
   var me=document.currentScript;
