@@ -83,7 +83,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
     <a id="newtab" href="/remitech/old/#tab=task" target="_blank" rel="noopener" data-ko="새 탭에서 열기">別のタブで開く</a>
   </div>
   <nav class="sub" aria-label="タスクの項目" data-ko-label="태스크 항목"><a href="#" id="subCheck" data-ko="체크">チェック</a><a href="#likes" id="subLikes" data-ko="좋아요 작업">いいね作業</a></nav>
-  <iframe class="pane" id="pane" title="タスク" data-ko-title="태스크"></iframe>
+  <iframe class="pane" id="pane" scrolling="no" title="タスク" data-ko-title="태스크"></iframe>
   <!-- いいね作業のやり方（旧バージョンの説明タブ GUIDE_TXT の「いいね作業」と chores.json から。2026-12-09） -->
   <section class="likes" id="likes" hidden>
     <h2 data-ko="좋아요 작업">いいね作業</h2>
@@ -122,11 +122,15 @@ f.addEventListener('load', () => {
       '.page>.top{border:0!important;padding:0!important;margin:0 0 8px!important;justify-content:flex-end!important}.page>.top>div:first-child{display:none!important}' +
       '#nav,#subnav,.page>footer,#toTop{display:none!important}' +
       // 枠の上のボタン（ログイン・言語・明るさ）と英語の説明は隠す（2026-12-08）。済みにするのに要るのは編集用パスワードだけで、要るときは枠の中に入力欄が出る。言語と明るさは REMITECH の設定に合わせてある
-      '.page>.top,#navtip{display:none!important}';
+      '.page>.top,#navtip{display:none!important}' +
+      // 枠の中にスクロールは出さない（高さは中身に合わせる。2026-12-09 remitech「チェックのそこにスクロールダウン要らない」）
+      'html,body{overflow-y:hidden!important}' +
+      '@media (max-width:640px){.page{padding-left:8px!important;padding-right:8px!important}}';
     d.head.append(st);
     // 中身の高さに合わせて枠をのばす（ページ全体で1本のスクロールにする）
-    const fit = () => { const h = d.documentElement.scrollHeight; if (h > 200) f.style.height = h + 'px'; };
-    ro?.disconnect(); ro = new ResizeObserver(fit); ro.observe(d.body); fit();
+    const fit = () => { const h = Math.ceil(Math.max(d.documentElement.scrollHeight, d.body.scrollHeight, d.body.getBoundingClientRect().bottom + (f.contentWindow.scrollY || 0))); if (h > 200 && f.style.height !== h + 'px') f.style.height = h + 'px'; };
+    ro?.disconnect(); ro = new ResizeObserver(fit); ro.observe(d.body); ro.observe(d.documentElement); fit();
+    new MutationObserver(fit).observe(d.body, { childList: true, subtree: true });
     // ほかのタブ（#tab=… の別のもの）や別のページへのリンクは、枠ではなくタブ全体で開く
     d.addEventListener('click', (e) => {
       const a = e.target.closest('a[href]'); if (!a || a.target || a.hasAttribute('download')) return;
