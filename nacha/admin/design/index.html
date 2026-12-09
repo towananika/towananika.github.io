@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NACHA — デザイン設定</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%AE%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- デザイン設定（2026-12-09 remitech「管理画面にフォントや色など定義をする」）
+     サイト全体の色とフォントをここで決める。値はサーバー（KV nin:theme）に保存され、chrome.js を読む全ページに出る。
+     見るのは関係者、保存できるのは NACHA の管理者だけ（サーバーで確かめる）。初期値は assets/chrome.css の :root。 -->
+<style>
+body{margin:0;background:var(--n-paper);color:var(--n-ink);font:16px/1.7 var(--n-font-body)}
+main{max-width:1000px;margin:0 auto;padding:8px 20px 60px}
+h1{font-family:var(--n-font-head);font-size:30px;margin:24px 0 4px;letter-spacing:.06em}
+h2{font-family:var(--n-font-head);font-size:20px;margin:0 0 12px}
+.lead{margin:0 0 18px;color:var(--n-sub);font-size:14px}
+.box{background:var(--n-card);border:1px solid var(--n-line);border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.gate{background:var(--n-card);border:1px solid var(--n-line);border-radius:16px;padding:18px 20px}
+.gate a{color:var(--n-red);font-weight:700}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:start}
+.colors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.crow{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;padding:6px 0}
+.crow input[type=color]{width:44px;height:44px;padding:0;border:1px solid var(--n-line);border-radius:10px;background:none;cursor:pointer}
+.crow b{display:block;font-size:14px}
+.crow small{display:block;font-size:12px;color:var(--n-sub);line-height:1.4}
+.crow code{font-size:11px;color:var(--n-sub)}
+.frow{display:grid;gap:6px;margin-bottom:14px}
+.frow label{font-weight:700;font-size:14px}
+.frow select{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px solid var(--n-line);background:var(--n-card);color:var(--n-ink)}
+.frow .sample{font-size:20px;padding:6px 2px;line-height:1.5}
+.pv{position:sticky;top:80px}
+.pv-hero{border-radius:16px;padding:20px;background:linear-gradient(180deg,var(--n-sky),var(--n-paper));border:1px solid var(--n-line)}
+.pv-hero small{color:var(--n-gold);font-weight:700;letter-spacing:.2em;font-size:12px}
+.pv-hero h3{font-family:var(--n-font-head);font-size:34px;margin:2px 0 6px;letter-spacing:.1em}
+.pv-hero p{margin:0 0 12px;font-size:14px}
+.pv-btns{display:flex;gap:8px;flex-wrap:wrap}
+.pv-b1,.pv-b2{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:999px;font-weight:700;font-size:13px}
+.pv-b1{background:var(--n-red);color:#fff;box-shadow:0 4px 0 var(--n-red-dark)}
+.pv-b2{background:var(--n-card);border:1px solid var(--n-line)}
+.pv-card{margin-top:12px;background:var(--n-card);border:1px solid var(--n-line);border-top:6px solid var(--n-sun);border-radius:14px;padding:14px}
+.pv-card b{font-family:var(--n-font-head);font-size:17px}
+.pv-card p{margin:4px 0 0;font-size:13px;color:var(--n-sub)}
+.pv-tags{display:flex;gap:6px;margin-top:10px}
+.pv-tags span{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--n-sun) 22%,var(--n-card));border:1px solid color-mix(in srgb,var(--n-sun) 55%,var(--n-line))}
+.pv-tags span.l{background:color-mix(in srgb,var(--n-lotus) 40%,var(--n-card));border-color:var(--n-lotus)}
+.pv-foot{margin-top:12px;background:var(--n-washi);border-radius:12px;padding:10px 14px;font-size:12px;color:var(--n-sub)}
+.bar{position:sticky;bottom:0;z-index:50;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0;background:linear-gradient(transparent,var(--n-paper) 30%)}
+.bar button{font:inherit;font-size:14px;font-weight:700;min-height:46px;padding:0 20px;border-radius:999px;cursor:pointer;border:1px solid var(--n-line);background:var(--n-card);color:var(--n-ink)}
+.bar button.main{background:var(--n-red);border-color:var(--n-red);color:#fff}
+.bar button:disabled{opacity:.5;cursor:default}
+.msg{font-size:13px;color:var(--n-red)}
+.meta{font-size:12px;color:var(--n-sub);margin-top:4px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}.pv{position:static}.colors{grid-template-columns:1fr}.bar{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
+</style>
+<link rel="stylesheet" href="../../assets/chrome.css">
+</head>
+<body>
+<script src="../../assets/chrome.js" data-lang="off"></script>
+<main id="main">
+  <h1>デザイン設定</h1>
+  <p class="lead">サイト全体の色とフォントを決めます。変えるとこのページにすぐ出ます。「保存」でサイト全体に出ます（各ページは開いたときに読みます。最大10分ほど）。</p>
+  <p class="gate" id="gate" hidden></p>
+
+  <div class="grid" id="box">
+    <div>
+      <section class="box">
+        <h2>色</h2>
+        <div class="colors" id="colors"></div>
+      </section>
+      <section class="box">
+        <h2>フォント</h2>
+        <div class="frow"><label for="fHead">見出し</label><select id="fHead"></select><div class="sample" style="font-family:var(--n-font-head)">那茶 ナチャってだれ？</div></div>
+        <div class="frow"><label for="fBody">本文</label><select id="fBody"></select><div class="sample" style="font-family:var(--n-font-body);font-size:16px">カンボジアのお寺で暮らす、小さな神様。</div></div>
+      </section>
+    </div>
+    <aside class="pv" aria-label="見本">
+      <div class="pv-hero">
+        <small>NACHA · 那茶</small>
+        <h3>ナチャ</h3>
+        <p>いたずら好きで、こっそり人助けをする小さな守護神。</p>
+        <div class="pv-btns"><span class="pv-b1">キャラクターを見る →</span><span class="pv-b2">X でフォロー</span></div>
+      </div>
+      <div class="pv-card"><b>今日の守護神診断</b><p>3つの質問・約1分。今日のあなたに合う守護神と、ひとことが届きます。</p>
+        <div class="pv-tags"><span>いたずら好き</span><span class="l">こっそり善行</span></div></div>
+      <div class="pv-foot">フッター・帯の色（和紙）</div>
+    </aside>
+  </div>
+
+  <div class="bar">
+    <button class="main" type="button" id="save">保存（サイト全体に出す）</button>
+    <button type="button" id="undo">保存した状態にもどす</button>
+    <button type="button" id="reset">初期値にする</button>
+    <span class="msg" id="msg" role="status" aria-live="polite"></span>
+  </div>
+  <p class="meta" id="meta"></p>
+</main>
+<script>
+(function(){
+  var NT=window.NachaTheme; if(!NT)return;
+  var $=function(id){return document.getElementById(id)};
+  function read(k){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v&&v.token&&v.exp>Date.now()?v:null}catch(e){return null}}
+  var auth=read('nacha-auth')||read('remitech-auth');
+  // 初期値（chrome.css の :root）を読む：<html> の上書きを一時的に外して見る
+  var root=document.documentElement, keep=root.getAttribute('style')||'';
+  root.removeAttribute('style');
+  var cs=getComputedStyle(root), DEFC={};
+  Object.keys(NT.COLORS).forEach(function(k){DEFC[k]=toHex(cs.getPropertyValue(NT.COLORS[k][0]).trim())});
+  root.setAttribute('style',keep);
+  function toHex(v){if(/^#[0-9a-f]{6}$/i.test(v))return v.toLowerCase();if(/^#[0-9a-f]{3}$/i.test(v))return '#'+v.slice(1).split('').map(function(c){return c+c}).join('').toLowerCase();return '#000000'}
+  var saved=null, cur=null;
+  function blank(){var t={colors:{},fonts:{head:NT.DEF.fonts.head,body:NT.DEF.fonts.body}};Object.keys(DEFC).forEach(function(k){t.colors[k]=DEFC[k]});return t}
+  function fill(src){var t=blank();if(src&&src.colors)Object.keys(t.colors).forEach(function(k){if(/^#[0-9a-f]{6}$/i.test(src.colors[k]||''))t.colors[k]=src.colors[k]});
+    if(src&&src.fonts){if(NT.FONTS[src.fonts.head])t.fonts.head=src.fonts.head;if(NT.FONTS[src.fonts.body])t.fonts.body=src.fonts.body}return t}
+  // 初期値と同じものは送らない（あとで初期値を変えたとき、そちらが効くように）
+  function diff(t){var o={colors:{},fonts:{}};Object.keys(t.colors).forEach(function(k){if(t.colors[k]!==DEFC[k])o.colors[k]=t.colors[k]});
+    ['head','body'].forEach(function(k){if(t.fonts[k]!==NT.DEF.fonts[k])o.fonts[k]=t.fonts[k]});return o}
+  function show(){NT.apply(diff(cur));draw()}
+  function draw(){
+    var box=$('colors');box.textContent='';
+    Object.keys(NT.COLORS).forEach(function(k){
+      var c=NT.COLORS[k],row=document.createElement('label');row.className='crow';
+      var inp=document.createElement('input');inp.type='color';inp.value=cur.colors[k];inp.setAttribute('aria-label',c[1]);
+      inp.addEventListener('input',function(){cur.colors[k]=inp.value;NT.apply(diff(cur));row.querySelector('code').textContent=inp.value+(inp.value===DEFC[k]?'':'（初期値 '+DEFC[k]+'）')});
+      var tx=document.createElement('span');
+      var b=document.createElement('b');b.textContent=c[1];var sm=document.createElement('small');sm.textContent=c[2];
+      var cd=document.createElement('code');cd.textContent=cur.colors[k]+(cur.colors[k]===DEFC[k]?'':'（初期値 '+DEFC[k]+'）');
+      tx.appendChild(b);tx.appendChild(sm);tx.appendChild(cd);row.appendChild(inp);row.appendChild(tx);box.appendChild(row);
+    });
+    [['fHead','head'],['fBody','body']].forEach(function(x){
+      var s=$(x[0]);s.textContent='';
+      Object.keys(NT.FONTS).forEach(function(id){var o=document.createElement('option');o.value=id;o.textContent=NT.FONTS[id][0]+(id===NT.DEF.fonts[x[1]]?'（初期値）':'');s.appendChild(o)});
+      s.value=cur.fonts[x[1]];
+    });
+  }
+  $('fHead').addEventListener('change',function(e){cur.fonts.head=e.target.value;NT.apply(diff(cur))});
+  $('fBody').addEventListener('change',function(e){cur.fonts.body=e.target.value;NT.apply(diff(cur))});
+  function msg(t){$('msg').textContent=t}
+  function meta(t){$('meta').textContent=t&&t.at?'最後の保存：'+new Date(t.at).toLocaleString('ja-JP')+(t.by?'（'+t.by+'）':''):'まだ保存されていません（初期値で表示中）'}
+  $('undo').addEventListener('click',function(){cur=fill(saved);show();msg('保存した状態にもどしました（まだ保存はしていません）')});
+  $('reset').addEventListener('click',function(){cur=blank();show();msg('初期値にしました。サイトに出すには「保存」を押してください')});
+  $('save').addEventListener('click',function(){
+    if(!auth){msg('保存するにはログインしてください');return}
+    var btn=$('save');btn.disabled=true;msg('保存中…');
+    fetch(NT.API,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','Authorization':'Bearer '+auth.token},body:JSON.stringify({theme:diff(cur)})})
+      .then(function(r){return r.json().then(function(j){j.status=r.status;return j},function(){return {status:r.status}})})
+      .then(function(j){btn.disabled=false;
+        if(j.status===401){msg('ログインの期限が切れました。マイページでログインし直してください');return}
+        if(j.status===403){msg('保存できるのは NACHA の管理者だけです');return}
+        if(!j.ok){msg('保存できませんでした（'+(j.error||j.status)+'）');return}
+        saved=j.theme;try{localStorage.setItem(NT.KEY,JSON.stringify(saved));localStorage.setItem(NT.AT,String(Date.now()))}catch(e){}
+        meta(saved);msg('保存しました。サイト全体に出ます');
+      },function(){btn.disabled=false;msg('通信できませんでした')});
+  });
+  if(!auth){var g=$('gate');g.hidden=false;g.innerHTML='見るだけならこのままで使えます。保存するには <a href="../../team/">マイページでログイン</a> してください（NACHA の管理者だけ保存できます）。'}
+  cur=blank();draw();
+  fetch(NT.API,{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(t){saved=t||{};cur=fill(saved);show();meta(saved)},function(){saved={};meta(null);msg('サーバーから読めませんでした。初期値を表示しています')});
+})();
+</script>
+</body>
+</html>

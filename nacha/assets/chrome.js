@@ -4,6 +4,57 @@
      <script src="assets/chrome.js" data-lang="off"></script> ← site.js がないページ（言語メニューを出さない）
    フッターはページの読み込み後に、下タブ（nav.tabs）の前へ入れる。
    言葉は data-c の鍵で、この中の辞書から出す（site.js が出す 'nacha-lang' に合わせて切り替える）。 */
+/* デザイン定義（色・フォント）2026-12-09 remitech「管理画面にフォントや色など定義をする」
+   初期値は chrome.css の :root（--n-*）。管理画面（admin/design/）で保存した値はサーバー（KV nin:theme）にあり、
+   ここで読んで <html> に上書きする。前の値は localStorage に置き、開いた瞬間に当てる（ちらつき防止）。
+   サーバーへ見に行くのは10分に1回まで。window.NachaTheme は管理画面でも使う。 */
+(function(){
+  var API='https://remitech-chores.jaykim-can.workers.dev/nacha/theme', KEY='nacha-theme', AT='nacha-theme-at';
+  // 色：鍵 → [CSS の名前, 画面での名前, 何に使うか]
+  var COLORS={
+    red:['--n-red','朱（メイン）','ボタン・見出しの印・リンク'], redDark:['--n-red-dark','朱（こい）','ボタンを押したとき'],
+    sun:['--n-sun','おひさま金','後光・きらきら・明るい差し色'], gold:['--n-gold','仏閣金','小見出し・飾り線'],
+    lotus:['--n-lotus','蓮ピンク','やさしい差し色'], sky:['--n-sky','空色','ヒーローの空'],
+    paper:['--n-paper','紙（背景）','ページの背景'], washi:['--n-washi','和紙（帯）','フッター・枠の中'],
+    card:['--n-card','カード','カード・ボタンの白'], line:['--n-line','線','カードの線'],
+    ink:['--n-ink','墨（文字）','本文の字'], sub:['--n-sub','うすい文字','説明の字']};
+  var SANS='-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Malgun Gothic","Noto Sans TC",sans-serif';
+  // フォント：鍵 → [画面での名前, CSS, Google Fonts の family（なければ読み込まない）]
+  var FONTS={
+    shippori:['しっぽり明朝（お寺らしい）','"Shippori Mincho","Hiragino Mincho ProN",serif','Shippori+Mincho:wght@400;700;800'],
+    zenold:['Zen オールド明朝','"Zen Old Mincho","Hiragino Mincho ProN",serif','Zen+Old+Mincho:wght@400;700'],
+    kaisei:['解星デコール（やわらか明朝）','"Kaisei Decol","Hiragino Mincho ProN",serif','Kaisei+Decol:wght@400;700'],
+    zenmaru:['Zen 丸ゴシック','"Zen Maru Gothic",'+SANS,'Zen+Maru+Gothic:wght@400;700'],
+    mplusr:['M PLUS Rounded（まるい）','"M PLUS Rounded 1c",'+SANS,'M+PLUS+Rounded+1c:wght@400;700;800'],
+    yusei:['油性マジック（手書き）','"Yusei Magic",'+SANS,'Yusei+Magic'],
+    notosans:['Noto Sans JP（ゴシック）','"Noto Sans JP",'+SANS,'Noto+Sans+JP:wght@400;700'],
+    system:['端末の標準（ゴシック）',SANS,'']};
+  var DEF={fonts:{head:'shippori',body:'system'}};
+  var loaded={};
+  function okColor(v){return typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)}
+  function font(id){
+    var f=FONTS[id];if(!f)return null;
+    if(f[2]&&!loaded[id]&&!document.querySelector('link[href*="family='+f[2].split(':')[0]+'"]')){loaded[id]=1;var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+f[2]+'&display=swap';document.head.appendChild(l)}
+    return f[1];
+  }
+  function apply(t){
+    var st=document.documentElement.style;t=t||{};
+    Object.keys(COLORS).forEach(function(k){var v=t.colors&&t.colors[k];if(okColor(v))st.setProperty(COLORS[k][0],v);else st.removeProperty(COLORS[k][0])});
+    var fs=t.fonts||{};
+    ['head','body'].forEach(function(k){var c=font(fs[k]||DEF.fonts[k]);if(c&&FONTS[fs[k]])st.setProperty('--n-font-'+k,c);else st.removeProperty('--n-font-'+k)});
+  }
+  function cached(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+  apply(cached());
+  var last=0;try{last=+localStorage.getItem(AT)||0}catch(e){}
+  if(Date.now()-last>600000&&window.fetch){
+    fetch(API,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(t){
+      if(!t||typeof t!=='object')return;
+      try{localStorage.setItem(KEY,JSON.stringify(t));localStorage.setItem(AT,String(Date.now()))}catch(e){}
+      apply(t);
+    },function(){});
+  }
+  window.NachaTheme={COLORS:COLORS,FONTS:FONTS,DEF:DEF,apply:apply,font:font,API:API,KEY:KEY,AT:AT};
+})();
 (function(){
   var me=document.currentScript;
   var base=(me&&me.src||'').replace(/assets\/chrome\.js(\?.*)?$/,'');
