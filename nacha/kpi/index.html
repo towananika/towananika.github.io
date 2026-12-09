@@ -32,4 +32,5 @@ $('#empty').hidden=total>0;$('#empty').textContent=all.length?'この期間の�
 document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(b.disabled)return;sns=b.dataset.s;page=1;history.replaceState(null,'','#'+sns.toLowerCase());render()});document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{period=+b.dataset.period;page=1;render()});document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;render()});document.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sortKey=b.dataset.sort;page=1;render()});function move(n){page=n;render();list.focus()}$('#prev').onclick=()=>move(page-1);$('#next').onclick=()=>move(page+1);$('#jump').onchange=e=>move(+e.target.value);
 render();fetch('./data.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{accounts=d.accounts||{};render()}).catch(()=>{$('#empty').textContent='データを読み込めませんでした。'});
 })();
-</script></body></html>
+</script><script src="../assets/admin-side.js" defer></script>
+</body></html>
