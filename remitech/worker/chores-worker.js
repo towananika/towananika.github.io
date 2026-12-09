@@ -52,7 +52,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
     const url = new URL(request.url);
     if (!["/chores", "/book", "/code", "/ws", "/editor", "/reel-img", "/posts", "/board/me", "/board/roles", "/board/invites", "/board/join", "/board/org"].includes(url.pathname) &&
-        !/^\/(auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|google|googlelink|google-config)|internal\/[a-z0-9_-]{1,30}|nacha\/auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|dev|hits|devdocs|devput|devdel|google|googlelink|google-config)|nacha\/internal\/[a-z0-9_-]{1,30}|nacha\/hit\/[a-z0-9_-]{1,20}|fetchreq(\/state)?)$/.test(url.pathname)) {
+        !/^\/(auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|google|googlelink|google-config)|internal\/[a-z0-9_-]{1,30}|nacha\/auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|dev|hits|devdocs|devput|devdel|google|googlelink|google-config)|nacha\/internal\/[a-z0-9_-]{1,30}|nacha\/theme|nacha\/hit\/[a-z0-9_-]{1,20}|fetchreq(\/state)?)$/.test(url.pathname)) {
       return json({ ok: true, service: "remitech-chores" }, 200, origin);
     }
     const stub = env.HUB.get(env.HUB.idFromName("main"));
@@ -90,6 +90,7 @@ export class HubDO extends DurableObject {
     if (url.pathname.startsWith("/nacha/auth/")) return this.nacha().auth(url.pathname.slice(12), request, origin);
     if (url.pathname.startsWith("/nacha/internal/")) return this.nacha().internal(url.pathname.slice(16), request, origin);
     if (url.pathname.startsWith("/nacha/hit/")) return this.hit("nacha", url.pathname.slice(11), request, origin);
+    if (url.pathname === "/nacha/theme") return this.nacha().theme(request, origin);
     if (url.pathname.startsWith("/auth/")) return this.auth(url.pathname.slice(6), request, origin);
     if (url.pathname.startsWith("/internal/")) return this.internal(url.pathname.slice(10), request, origin);
     if (/^\/board\/(me|roles|invites|join|org)$/.test(url.pathname)) return this.board(url.pathname.slice(7), request, origin);
@@ -761,6 +762,32 @@ export class HubDO extends DurableObject {
     return json({ ok: true }, 200, origin);
   }
 
+  // ---- NACHA のデザイン定義（色・フォント）2026-12-09 remitech「管理画面にフォントや色など定義をする」----
+  // GET はだれでも（サイトの全ページが chrome.js で読む）。POST は NACHA の管理者だけ（/nacha/admin/design/）。置き場所は KV nin:theme
+  // body: { theme: { colors: { red: "#b83823", ... }, fonts: { head: "shippori", body: "system" } } }。空の theme = 初期値に戻す
+  async theme(request, origin) {
+    const kv = this.env.CHORES;
+    if (request.method === "GET") {
+      const t = kv ? await kv.get(this.P.kv + "theme", "json") : null;
+      return json(t || {}, 200, origin, { "Cache-Control": "public, max-age=60" });
+    }
+    if (request.method !== "POST") return json({ error: "method" }, 405, origin);
+    if (!origin || !ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
+    const s = await this.session(request);
+    if (!s) return json({ error: "login" }, 401, origin);
+    if (!this.publicUser(s.user).admin) return json({ error: "admin" }, 403, origin);
+    if (!kv) return json({ error: "none" }, 503, origin);
+    const b = await readJson(request, 4000);
+    const src = b && typeof b.theme === "object" && b.theme ? b.theme : null;
+    if (!src) return json({ error: "bad-json" }, 400, origin);
+    const t = { colors: {}, fonts: {} };
+    for (const k of THEME_COLORS) { const v = src.colors && src.colors[k]; if (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v)) t.colors[k] = v.toLowerCase(); }
+    for (const k of ["head", "body"]) { const v = src.fonts && src.fonts[k]; if (THEME_FONTS.includes(v)) t.fonts[k] = v; }
+    t.by = s.user.id; t.at = new Date().toISOString();
+    await kv.put(this.P.kv + "theme", JSON.stringify(t));
+    return json({ ok: true, theme: t }, 200, origin);
+  }
+
   // ---- 社内の文書 ----
   // 中身は KV（CHORES）の in:<名前> に、wrangler で直接入れる（リポジトリには置かない）。社内の人だけ読める
   async internal(name, request, origin) {
@@ -992,6 +1019,9 @@ const REALM_HUB = { u: "u:", ss: "ss:", rc: "rc:", rl: "rl:", kv: "in:", owners:
 // NACHA（2026-11-09 Hibiki指定「とわないか統合ログイン」）: 会員・ログインはハブと共通（同じ ID・同じ鍵）。
 // 権限（関係者・管理者）だけサイトごとに u.sites.nacha に持つ。オーナーは NACHA_OWNER_IDS。社内の文書は KV の nin:<名前>
 const REALM_NACHA = { u: "u:", ss: "ss:", rc: "rc:", rl: "rl:", kv: "nin:", owners: "NACHA_OWNER_IDS", provision: true, site: "nacha" };
+// NACHA のデザイン定義で使える色の鍵とフォント（nacha/assets/chrome.js の COLORS・FONTS と同じ）
+const THEME_COLORS = ["red", "redDark", "sun", "gold", "lotus", "sky", "paper", "washi", "card", "line", "ink", "sub"];
+const THEME_FONTS = ["shippori", "zenold", "kaisei", "zenmaru", "mplusr", "yusei", "notosans", "system"];
 // 投稿管理（/posts）で扱うプロジェクト。並びは remitech 指定（HIYOKO・NACHA・REEL・YUYU・RET）
 const POST_PROJECTS = ["hiyoko", "nacha", "reel", "yuyu", "ret"];
 const PW_ITER = 100000;                       // Workers の PBKDF2 の上限
