@@ -6948,11 +6948,11 @@
     var m = /follow\s*([+-])/i.exec(tk.task);
     if (m) return m[1] === "-" ? "fm" : "fp";
     if (/フォロワー確認/.test(tk.task)) return "fc";
-    if (/^REPLY/i.test(tk.task)) return "reply";
+    if (/^REPLY/i.test(tk.task)) return "r" + (tk.col == null ? 1 : tk.col);  // リプライの列。午前のリプライ（HIYOKO X）は col:0 で前の列（2026-12-09）
     return "t" + tk.time;
   }
   function lkSlotRank(k) {
-    return k === "fm" ? -3 : k === "fp" ? -2 : k === "fc" ? -1 : k === "reply" ? 10000 : toMin(k.slice(1));
+    return k === "fm" ? -3 : k === "fp" ? -2 : k === "fc" ? -1 : k[0] === "r" ? 10000 + toMin(k.slice(1)) : toMin(k.slice(1));
   }
   // 並び：フォロー+5 を先頭、あとは時間順
   function lkSorted(tasks) {
@@ -6966,7 +6966,7 @@
     var m = /follow\s*([+-])\s*(\d+)/i.exec(tk.task);
     if (m) return (short ? m[1] : (m[1] === "-" ? t("fwMinus") : t("fwPlus"))) + m[2];
     if (/フォロワー確認/.test(tk.task)) return short ? t("fwCheckShort") : t("fwCheck");
-    if (/^REPLY/i.test(tk.task)) return short ? t("lkReplyShort") : t("lkReply");
+    if (/^REPLY/i.test(tk.task)) return short ? t("lkReplyShort") : t("lkReply") + " " + tk.time;
     return null;
   }
   // タスクタブのタグは 2026-12-09 に /remitech/like-tags.json へ移し、REMITECH のタスク → いいね作業 に出す（remitech「そこにタグ持ってきて。チェックにはタグ非表示」）
@@ -7033,7 +7033,7 @@
     var cols = [];
     lkLists().forEach(function (li) { li.tasks.forEach(function (tk) { var k = lkSlot(tk); if (lkShow(tk, today) && cols.indexOf(k) < 0) cols.push(k); }); });
     cols.sort(function (a, b) { return lkSlotRank(a) - lkSlotRank(b); });
-    var colTpl = cols.map(function (k) { return /^t/.test(k) ? "60px" : k === "reply" ? "72px" : "86px"; }).join(" ");
+    var colTpl = cols.map(function (k) { return /^t/.test(k) ? "60px" : /^r/.test(k) ? "92px" : "86px"; }).join(" ");
     var todayRows = lkLists().map(function (li) {
       var due = li.tasks.filter(function (tk) { return lkShow(tk, today); });
       if (!due.length) return "";

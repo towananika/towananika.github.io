@@ -118,8 +118,24 @@
   function loadBook() {
     var g = function (u, o) { return fetch(u, o).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
     return Promise.all([R || import('/remitech/owner/board/rules.js?v=5').catch(function () { return null; }), g(BOOK, { cache: 'no-store' }), ROWS || g('/remitech/book_rows.json', { cache: 'no-cache' }),
-      BM || tok().then(function (t) { return t ? g(BOOK.replace(/\/book$/, '/board/me'), { cache: 'no-store', headers: { Authorization: 'Bearer ' + t } }) : null; })])
-      .then(function (a) { R = a[0]; if (a[1]) BK = { slots: a[1].slots || {}, memos: a[1].memos || {} }; ROWS = a[2]; BM = a[3] || { owner: false, role: null }; });
+      BM || tok().then(function (t) { return t ? g(BOOK.replace(/\/book$/, '/board/me'), { cache: 'no-store', headers: { Authorization: 'Bearer ' + t } }) : null; }), g(CHORE, { cache: 'no-store' })])
+      .then(function (a) { R = a[0]; if (a[1]) BK = { slots: a[1].slots || {}, memos: a[1].memos || {} }; ROWS = a[2]; BM = a[3] || { owner: false, role: null }; if (a[4]) CHD = { done: a[4].done || {}, at: a[4].at || {} }; });
+  }
+  // リプライはタスクページの「チェック」と同じ記録にする（2026-12-09 remitech「リプライは予約できないので、タスクとして扱うのがいい」）。
+  // タスクのリプライ（/chores の id）で済みなら、ここでも済み。ここで押したら、この端末に編集用パスワードがあれば /chores にも書く
+  var CHORE = 'https://remitech-chores.jaykim-can.workers.dev/chores', CHD = { done: {}, at: {} };
+  var RID = { nacha: { x: 'nacha|X|reply' }, hiyoko: { x: 'hiyoko|X|reply', ig: 'hiyoko|IG|reply' }, reel: { x: 'reel|X|reply', ig: 'reel|IG|reply' } };
+  function rid() { return (RID[proj] || {})[sns] || ''; }
+  function rDone(day) {
+    if (day.replyDone) return day.replyDone;
+    var id = rid(), di = C.iso(day, mOf(day)), a = (CHD.at[di] || {})[id];
+    return id && (CHD.done[di] || {})[id] ? { at: a ? new Date(Date.parse(a) + 9 * 36e5).toISOString().slice(0, 16) : '', by: T('タスク', '태스크') } : null;
+  }
+  function chSync(di, on) {
+    var id = rid(), code = ''; if (!id) return;
+    if (on) { (CHD.done[di] = CHD.done[di] || {})[id] = true; } else if (CHD.done[di]) delete CHD.done[di][id];
+    try { code = localStorage.getItem('remitech-team-code') || ''; } catch (e) {}
+    if (code) fetch(CHORE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date: di, id: id, on: on, code: code }) }).catch(function () {});
   }
   function bookRows(day) {
     if (!R || !ROWS || !doc) return [];
@@ -168,8 +184,8 @@
   }
   function replyDot(day, di) {
     if (!day.reply) return null;
-    var c = day.replyDone ? ' ok' : replyLate(day) && di >= '2026-12-09' ? ' late' : '';  // リプライの記録は 12/9 から。赤は目安の時刻を過ぎてから
-    return el('span', 'pm-dot' + c, day.replyDone ? 'Reply ✓' : 'Reply —');
+    var c = rDone(day) ? ' ok' : replyLate(day) && di >= '2026-12-09' ? ' late' : '';  // リプライの記録は 12/9 から。赤は目安の時刻を過ぎてから
+    return el('span', 'pm-dot' + c, rDone(day) ? 'Reply ✓' : 'Reply —');
   }
   // ---- 作業：週（月曜はじまり）。左に7日、右に選んだ日（2026-12-09 remitech「週別に」→ 1画面の案 C）----
   function addD(iso, n) { return new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
@@ -340,7 +356,7 @@
   // Reply のコピー・リプライ投稿（2026-12-09 remitech「リプライ完了ボタンを作って」→「リプライ投稿ってボタンが必要。押したらリプライ投稿済み」。記録は day.replyDone {at, by}。もう一度押すと取り消し）
   // 投稿の前は押せない（2026-12-09 remitech「９日はまだ投稿ないためリプライできないよ」）
   function replyCtl(day) {
-    var out = [], rr = el('div', 'pm-row'), dn = day.replyDone, pt = postTime(day);
+    var out = [], rr = el('div', 'pm-row'), dn = rDone(day), pt = postTime(day);
     rr.appendChild(cpBtn(T('Reply をコピー', 'Reply 복사'), day.reply));
     if (!dn && !replyOpen(day)) rr.appendChild(el('span', 'pm-meta', T('投稿（', '게시 (') + pt + T('）のあと、', ') 후 ') + hmOf(day, replyAt(day, 0)) + T(' から「リプライ投稿」を押せます', ' 부터 「답글 게시」를 누를 수 있습니다')));
     else if (write && !(pending && pending.view)) { var db = el('button', dn ? 'pm-cp' : 'btn sm', dn ? T('投稿済みを取り消す', '게시 완료 취소') : T('リプライ投稿', '답글 게시')); db.type = 'button'; db.addEventListener('click', function () { mark(day, 'reply', db); }); rr.appendChild(db); }
@@ -359,7 +375,7 @@
       // 直近3日だけ（古い日まで出すと並びすぎるため）
       var di = C.iso(day, mOf(day)); if (di > t || new Date(t) - new Date(di) > 3 * 864e5) return;
       if (di < t && bookRows(day).some(function (x) { return x.st === 'todo'; })) out.push([di, md(day, di) + T('の予約がまだです', ' 예약이 아직입니다')]);
-      if (day.reply && !day.replyDone && replyLate(day) && di >= '2026-12-09') out.push(  // リプライ完了の記録は 12/9 から
+      if (day.reply && !rDone(day) && replyLate(day) && di >= '2026-12-09') out.push(  // リプライ完了の記録は 12/9 から
         [di, md(day, di) + T('のリプライがまだです', ' 답글이 아직입니다')]);
     });
     return out;
@@ -535,7 +551,7 @@
       [].concat.apply([], sl.map(function (s) { var sx = slotRow(day, s, br); return [el('div', 'pm-txt pm-clip', s.en), cpBtn(T('投稿文をコピー', '문구 복사') + (sl.length > 1 ? ' ' + (s.time || '') : ''), s.en)].concat(sx ? [bookRowEl(day, sx, true)] : []); })).concat([imgBox(day)]));
     var lr = looseRows(day, br);
     step('②', T('予約', '예약'), br.length && br.every(function (x) { return x.st === 'ok'; }), br.length ? br.map(function (x) { return (x.r.showTime || x.r.time || '') + ' ' + (x.st === 'ok' ? '✓' : x.st === 'tmp' ? T('仮', '임시') : x.st === 'skip' ? T('なし', '없음') : T('まだ', '아직')); }).join('・') : T('この日の予約の行はありません', '이 날 예약 행이 없습니다'), lr.map(function (x) { return bookRowEl(day, x); }));
-    step('③', T('リプライ', '답글'), !!day.replyDone, day.reply ? '' : T('この日の Reply はありません', '이 날 Reply 가 없습니다'), day.reply ? [el('div', 'pm-txt pm-clip', day.reply)].concat(replyCtl(day)) : []);
+    step('③', T('リプライ', '답글'), !!rDone(day), day.reply ? '' : T('この日の Reply はありません', '이 날 Reply 가 없습니다'), day.reply ? [el('div', 'pm-txt pm-clip', day.reply)].concat(replyCtl(day)) : []);
     b.appendChild(g);
     // くわしく・編集（画像プロンプト・編集。前は下の一覧の今日の行で開いていた）
     var mo = el('details', 'pm-more'), body = el('div', 'pm-body'); mo.appendChild(el('summary', null, T('くわしく・編集（画像プロンプトなど）', '자세히·편집 (이미지 프롬프트 등)'))); mo.appendChild(body);
@@ -547,13 +563,13 @@
   // その日の replyDone（リプライ完了）。予約済みは予約管理ボードの記録（bookToggle）
   function mark(day, k, btn) {
     var key = doc.sns + '-' + mOf(day), at = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 16), di = C.iso(day, mOf(day));
-    btn.disabled = true;
+    btn.disabled = true; var want = k === 'reply' ? !rDone(day) : null;
     C.get(proj, key).then(function (j) {
       if (j.status !== 200 || !j.days) throw j;
       delete j.status; var x = j.days.filter(function (d) { return d.date === day.date; })[0]; if (!x) throw { error: 'day' };
       var o = k === 'reply' ? x : (x.slots || [])[k], f = k === 'reply' ? 'replyDone' : 'booked'; if (!o) throw { error: 'slot' };
-      if (o[f]) delete o[f]; else o[f] = { at: at, by: me.id };
-      return C.put(proj, j).then(function (r) { if (!r.ok) throw r; j.savedAt = r.at; j.savedBy = me.id; cache[key] = j; if (doc.month === j.month) doc = j; keepOpen = di; draw(); toast(!o[f] ? T('取り消しました', '취소했습니다') : k === 'reply' ? T('リプライ投稿済みにしました', '답글 게시 완료로 했습니다') : T('予約済みにしました', '예약 완료로 했습니다')); });
+      if (want === null ? o[f] : !want) delete o[f]; else o[f] = { at: at, by: me.id };
+      return C.put(proj, j).then(function (r) { if (!r.ok) throw r; if (want !== null) chSync(di, want); j.savedAt = r.at; j.savedBy = me.id; cache[key] = j; if (doc.month === j.month) doc = j; keepOpen = di; draw(); toast(!o[f] ? T('取り消しました', '취소했습니다') : k === 'reply' ? T('リプライ投稿済みにしました', '답글 게시 완료로 했습니다') : T('予約済みにしました', '예약 완료로 했습니다')); });
     }).catch(function (j) { btn.disabled = false; toast(T('保存できませんでした', '저장하지 못했습니다') + (j && (j.error || j.status) ? err(j) : '')); });
   }
   function field(f, label, value, rows) { f.appendChild(el('label', null, label)); var x = el(rows ? 'textarea' : 'input'); if (rows) x.rows = rows; else x.type = 'text'; x.value = value || ''; f.appendChild(x); return x; }
