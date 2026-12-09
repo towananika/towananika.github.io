@@ -134,6 +134,22 @@ body{margin:0;background:var(--sheet);color:var(--ink);line-height:1.8}
 @keyframes season-fall{0%{transform:translate(0,0) rotate(0deg);opacity:0}8%{opacity:1}100%{transform:translate(var(--sx),108vh) rotate(var(--sr));opacity:.9}}
 @media (prefers-reduced-motion: reduce){.season-p{display:none}}
 
+/* クリスマス（2026-12-09 remitech「クリスマスが近いのでお寺にクリスマス雰囲気を少しずつ入れる」）
+   12/1〜12/26 だけ body.xmas が付く（下の script）。お寺の塔に電飾・てっぺんに星・ヒーローに雪。季節が過ぎると自動で消える */
+.hm-xmas{display:none}
+.xmas .hm-xmas{display:block;position:absolute;inset:0;pointer-events:none;z-index:0}
+.hm-lights{position:absolute;left:0;top:0;width:100%;height:70px;overflow:visible}
+.hm-lights circle{animation:hm-bulb 2.4s ease-in-out infinite}
+.hm-lights circle:nth-of-type(3n+1){animation-delay:.8s}.hm-lights circle:nth-of-type(3n+2){animation-delay:1.6s}
+@keyframes hm-bulb{0%,100%{opacity:1}50%{opacity:.35}}
+.hm-snow{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 4px color-mix(in srgb,var(--n-sky) 60%,#fff);opacity:.9;animation:hm-snow linear infinite}
+@keyframes hm-snow{to{transform:translate(var(--dx,20px),600px)}}
+.hm-temple{overflow:visible}
+.hm-xstar{display:none;fill:var(--n-sun);filter:drop-shadow(0 0 6px var(--n-sun));animation:hm-bulb 3s ease-in-out infinite}
+.xmas .hm-xstar{display:inline}
+@media (max-width:760px){.hm-lights{height:50px}}
+@media (prefers-reduced-motion: reduce){.hm-lights circle,.hm-snow,.hm-xstar{animation:none}.hm-snow{display:none}}
+
 /* タブレット */
 @media (max-width:999px) and (min-width:761px){
   .hm-hero{padding:44px 36px 100px;min-height:440px}
@@ -174,7 +190,8 @@ body{margin:0;background:var(--sheet);color:var(--ink);line-height:1.8}
 
   <!-- 1. ヒーロー：ナチャがだれかを最初の画面で -->
   <section class="hm-hero">
-    <svg class="hm-temple" viewBox="0 0 1200 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 160V132h70v-10h30v-18h14V92l9-10 9 10v12h14v18h30v10h66V108h22V84h16V62h12V46l13-20 13 20v16h12v22h16v24h22v24h70v-16h26V96h18V72h14V52h12V30l16-26 16 26v22h12v20h14v24h18v20h26v16h40v-22h22v-22h16V70h12V52l13-20 13 20v18h12v20h16v22h22v22h70v-10h30v-18h14V92l9-10 9 10v12h14v18h30v10h60v-6h40v-24h20l12-14 12 14h20v24h40v6h48V160z"/></svg>
+    <svg class="hm-temple" viewBox="0 0 1200 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 160V132h70v-10h30v-18h14V92l9-10 9 10v12h14v18h30v10h66V108h22V84h16V62h12V46l13-20 13 20v16h12v22h16v24h22v24h70v-16h26V96h18V72h14V52h12V30l16-26 16 26v22h12v20h14v24h18v20h26v16h40v-22h22v-22h16V70h12V52l13-20 13 20v18h12v20h16v22h22v22h70v-10h30v-18h14V92l9-10 9 10v12h14v18h30v10h60v-6h40v-24h20l12-14 12 14h20v24h40v6h48V160z"/><polygon class="hm-xstar" points="524.0,-32.0 528.1,-21.7 539.2,-20.9 530.7,-13.8 533.4,-3.1 524.0,-9.0 514.6,-3.1 517.3,-13.8 508.8,-20.9 519.9,-21.7"/></svg>
+    <div class="hm-xmas" aria-hidden="true"></div>
     <div class="hm-hero-text">
       <p class="hm-hero-eyebrow" data-i="h_eyebrow">カンボジアのお寺で暮らす、小さな神様</p>
       <h1 class="hm-hero-title"><span data-i="h_title">ナチャ</span><span class="hm-seal" aria-hidden="true"><span>那</span><span>茶</span></span></h1>
@@ -338,6 +355,25 @@ body{margin:0;background:var(--sheet);color:var(--ink);line-height:1.8}
 })();
 </script>
 
+<script>
+/* クリスマス：12/1〜12/26 だけ。電飾（朱・おひさま・松の緑・蓮）と、ヒーローに少しの雪 */
+(function(){
+  var d=new Date();if(!(d.getMonth()===11&&d.getDate()<=26))return;
+  var box=document.querySelector('.hm-xmas');if(!box)return;
+  document.body.classList.add('xmas');
+  var NS='http://www.w3.org/2000/svg',n=24,svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('class','hm-lights');svg.setAttribute('viewBox','0 0 1000 70');svg.setAttribute('preserveAspectRatio','none');
+  var wire=document.createElementNS(NS,'path');wire.setAttribute('d','M0 6 Q250 56 500 22 T1000 6');wire.setAttribute('fill','none');wire.setAttribute('stroke','var(--n-ink)');wire.setAttribute('stroke-opacity','.35');wire.setAttribute('stroke-width','1.5');wire.setAttribute('vector-effect','non-scaling-stroke');svg.appendChild(wire);
+  var cols=['var(--n-red)','var(--n-sun)','#2f8f5b','var(--n-lotus)'];
+  box.insertBefore(svg,box.firstChild);
+  var L=wire.getTotalLength();
+  for(var i=1;i<n;i++){var p=wire.getPointAtLength(L*i/n),c=document.createElementNS(NS,'circle');c.setAttribute('cx',p.x);c.setAttribute('cy',p.y+5);c.setAttribute('r','5');c.setAttribute('fill',cols[i%4]);svg.appendChild(c)}
+  var small=matchMedia('(max-width:760px)').matches;
+  for(var k=0;k<(small?10:18);k++){var f=document.createElement('span');f.className='hm-snow';var z=3+Math.random()*4;
+    f.style.left=(Math.random()*100)+'%';f.style.width=f.style.height=z+'px';f.style.setProperty('--dx',(Math.random()*60-30)+'px');
+    f.style.animationDuration=(9+Math.random()*8)+'s';f.style.animationDelay=(-Math.random()*15)+'s';box.appendChild(f)}
+})();
+</script>
 <script>
 /* 季節の演出: いまの月で 桜/紅葉/雪 を選び、押すたびにひとしきり舞う */
 (function(){
