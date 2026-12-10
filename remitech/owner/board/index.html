@@ -212,9 +212,11 @@ a.jump{text-decoration:none;display:inline-block}
 .lang button{font:12px var(--f);color:var(--muted);background:none;border:0;padding:3px 11px;cursor:pointer}
 .lang button[aria-pressed="true"]{background:var(--link);color:var(--on);font-weight:700}
 .dayview{display:none}
+.mnav{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 6px}.mnav b{min-width:7.5em;text-align:center;font-size:15px}
+.mnav button:not(.jump){width:34px;height:30px;font:700 18px/1 var(--f);color:var(--link);background:var(--panel);border:1px solid var(--line);border-radius:8px;cursor:pointer}.mnav button:disabled{opacity:.35;cursor:default}
 /* スマホは1日ずつのカード（2026-12-05） */
 @media (max-width:719px){
-.board{display:none}.dayview{display:block}
+.board{display:none}.mnav{display:none}.dayview{display:block}
 .daynav{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;background:var(--bg)}
 .daynav button{width:48px;height:44px;font:700 24px/1 var(--f);color:var(--link);background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer}
 .daynav button:disabled{opacity:.35;cursor:default}
@@ -264,6 +266,8 @@ a.jump{text-decoration:none;display:inline-block}
     <p class="out" id="out" aria-live="polite"></p>
     <p class="toast" id="toast" role="status" aria-live="polite"></p>
     <div class="skipmenu" id="skipmenu" role="menu" hidden></div>
+    <!-- 表の右上の前月・次月（2026-12-10 remitech「予約管理のテーブルの右上に矢印を作り、前月来月に移動できるのはどうか」）。スマホは下の7日ずつの ‹› -->
+    <div class="mnav" id="mnav"><button type="button" class="jump" id="mNow" data-t="mNow" hidden>今月へ</button><button type="button" id="mPrev" aria-label="前の月">‹</button><b id="mLabel"></b><button type="button" id="mNext" aria-label="次の月">›</button></div>
     <div class="board" id="board"><table id="tbl"></table></div>
     <div class="dayview" id="dayView"><div class="daynav"><button type="button" id="dayPrev" aria-label="前の7日">‹</button><b id="dayLabel"></b><button type="button" id="dayNext" aria-label="次の7日">›</button></div><div id="dayList"></div></div>
     <p class="hint" data-t="hint">丸を押す＝予約済み ・ ダブルクリック／長押し＝仮チェック・投稿しない（選ぶ）</p>
@@ -299,7 +303,7 @@ const I18N = {
     noRight: 'この行を変える権限がありません。ログインした担当者だけが押せます。', roles: '役割と権限',
     whoMode: '担当者モード', whoOff: 'オフ', vGen: '一般', vAdm: '管理',
     assignOn: (n) => `担当モード：押した枠を${n}の担当にします（もう一度押すと外れます）。「オフ」を選ぶと予約チェックに戻ります。`, assignDone: (d, l, n, on) => `${d} ${l}：${on ? n + 'の担当' : '担当から外しました'}`, toAssign: (n) => `${n}の担当にする`, toUnassign: '担当から外す',
-    ym: (y, m) => `${y}年${m}月`, wd: ['日', '月', '火', '水', '木', '金', '土'],
+    mNow: '今月へ', ym: (y, m) => `${y}年${m}月`, wd: ['日', '月', '火', '水', '木', '金', '土'],
     hubFail: 'リミテクハブの予約の記録を読みこめませんでした。少し待ってから開きなおしてください。',
     many: '試行回数が多すぎます。1時間ほど待ってからもう一度。', net: 'サーバーにつながりませんでした。少し待ってからもう一度押してください。',
     doneMsg: (d, l, on) => `${d} ${l}：${on ? '予約完了 ✓' : 'まだに戻しました'}`,
@@ -322,7 +326,7 @@ const I18N = {
     noRight: '이 행을 바꿀 권한이 없습니다. 로그인한 담당자만 누를 수 있습니다.', roles: '역할과 권한',
     whoMode: '담당자 모드', whoOff: '끄기', vGen: '일반', vAdm: '관리',
     assignOn: (n) => `담당 모드: 누른 칸을 ${n} 담당으로 합니다(한 번 더 누르면 해제). 「끄기」를 고르면 예약 체크로 돌아갑니다.`, assignDone: (d, l, n, on) => `${d} ${l}: ${on ? n + ' 담당' : '담당에서 뺌'}`, toAssign: (n) => `${n} 담당으로 하기`, toUnassign: '담당에서 빼기',
-    ym: (y, m) => `${y}년 ${m}월`, wd: ['일', '월', '화', '수', '목', '금', '토'],
+    mNow: '이번 달로', ym: (y, m) => `${y}년 ${m}월`, wd: ['일', '월', '화', '수', '목', '금', '토'],
     hubFail: '리미테크 허브의 예약 기록을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.',
     many: '시도 횟수가 너무 많습니다. 1시간쯤 뒤에 다시 해 주세요.', net: '서버에 연결하지 못했습니다. 잠시 후 다시 눌러 주세요.',
     doneMsg: (d, l, on) => `${d} ${l}: ${on ? '예약 완료 ✓' : '아직으로 되돌림'}`,
@@ -374,7 +378,8 @@ async function load() {
   $('proj').innerHTML = `<option value="">${T().all}</option>` + chans.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
   const q = new URLSearchParams(location.search).get('p'); if (q && chans.some((c) => c.id === q)) $('proj').value = q;
   const now = new Date(), months = [];
-  for (let i = -1; i <= 1; i++) { const d = new Date(now.getFullYear(), now.getMonth() + i, 1); months.push(localDate(d).slice(0, 7)); }
+  // 表の右上の ‹› で動ける範囲（3か月前〜2か月先）
+  for (let i = -3; i <= 2; i++) { const d = new Date(now.getFullYear(), now.getMonth() + i, 1); months.push(localDate(d).slice(0, 7)); }
   $('month').innerHTML = months.map((m) => `<option value="${m}"${m === localDate(now).slice(0, 7) ? ' selected' : ''}>${T().ym(+m.slice(0, 4), +m.slice(5))}</option>`).join('');
   render(true);
   if (meP) meP.then(() => syncLocal());
@@ -485,6 +490,7 @@ function cellOf(c, r, ri, d, today) {
 }
 
 function render(scroll) {
+  mnav();
   const m = $('month').value, only = $('proj').value, today = localDate(new Date());
   const [y, mo] = m.split('-').map(Number), n = new Date(y, mo, 0).getDate();
   const dates = Array.from({ length: n }, (_, i) => m + '-' + pad(i + 1));
@@ -842,6 +848,16 @@ function setAssign(v) {
 }
 $('whoSel').addEventListener('change', (e) => { const v = e.target.value; if (v) ASSIGNEE = v; setAssign(!!v); });
 $('month').addEventListener('change', () => render(true));
+// 表の右上の ‹ 月 ›
+function mnav() {
+  const sel = $('month'), i = sel.selectedIndex, n = sel.options.length, cur = localDate(new Date()).slice(0, 7);
+  const v = sel.value || cur; $('mLabel').textContent = T().ym(+v.slice(0, 4), +v.slice(5));
+  $('mPrev').disabled = i <= 0; $('mNext').disabled = i < 0 || i >= n - 1; $('mNow').hidden = v === cur;
+}
+const mgo = (d) => { const sel = $('month'), i = sel.selectedIndex + d; if (i < 0 || i >= sel.options.length) return; sel.selectedIndex = i; render(true); };
+$('mPrev').addEventListener('click', () => mgo(-1));
+$('mNext').addEventListener('click', () => mgo(1));
+$('mNow').addEventListener('click', () => { $('month').value = localDate(new Date()).slice(0, 7); render(true); });
 
 // 見るのはログインなし。右上は、ログインしていれば名前のメニュー
 // ログインが分かったら、自分の役割（担当のアカウント）を読み、端末にだけある印をハブへ写す
