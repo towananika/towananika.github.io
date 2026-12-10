@@ -1,0 +1,53 @@
+name: フォロワー数の毎日記録（remitech/）
+
+# X・YouTube・TikTok のフォロワー数をクラウドで取って remitech/kpi.json に足す（2026-12-10〜）。
+# PC がついていなくても動く。IG・FB はログインが要るので取らない（毎日の Chrome 作業のついでに手で記録）。
+on:
+  schedule:
+    # 韓国時間の毎日 07:17 と 19:17（UTC は -9時間）。夜の回は朝に取れなかった分の埋め合わせも兼ねる
+    - cron: "17 22 * * *"
+    - cron: "17 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: remitech-kpi
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: playwright（TikTok 用）を入れる
+        run: |
+          pip install -q playwright
+          python -m playwright install --with-deps chromium
+
+      - name: フォロワー数を取る
+        working-directory: remitech
+        run: python3 tools/kpi_daily.py
+
+      - name: 変更があればコミット（kpi.json だけ）
+        run: |
+          if git diff --quiet -- remitech/kpi.json; then
+            echo "変更なし"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add remitech/kpi.json
+          git commit -m "KPI: フォロワー数の毎日記録 ($(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M') KST)"
+          for i in 1 2 3; do
+            git pull --rebase -q origin main && git push && exit 0
+            sleep 10
+          done
+          exit 1
