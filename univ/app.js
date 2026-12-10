@@ -1222,12 +1222,15 @@
     return r.placed && r.placed >= today() ? 'wait' : 'ok';
   }
   // 科目の状態：T 認定 / C 単位 / IP 申請中 / A 単位外（受かったが申請していない）/ F / ''（まだ）
+  /* 単位の条件：14講以上（2026-12-10 ひびき「１科目は１４章以上の講義をもって単位取得の認定条件となる」「１４章未満の講義は単位取得にならない」）。
+     とわなの科目の単位（C）と試験での認定（CBE）にだけ使う。編入の認定・ほかの大学の成績の読み込みは、ほかの大学の科目なので別 */
+  function crFull(sj) { return (sj.units || []).length >= 14; }   // READY_N と同じ数
   function sjState(p, sj) {
     const r = regOf(p), x = infoOf(p, sj.id);
     if (x && r.granted.includes(x.l.id)) return 'T';
-    if (cbeOk(p, sj.id) || (r.xcr || {})[sj.id]) return 'T';   // 試験で単位・ほかの大学の成績の読み込み
+    if ((cbeOk(p, sj.id) && crFull(sj)) || (r.xcr || {})[sj.id]) return 'T';   // 試験で単位・ほかの大学の成績の読み込み
     const reg = Object.keys(r.terms).filter(k => r.terms[k].includes(sj.id)), done = subjectDone(p, sj);
-    if (reg.length && done) return 'C';
+    if (reg.length && done) return crFull(sj) ? 'C' : 'A';   // 14講に足りない科目は、終えても単位外
     if (reg.some(k => +k === r.term && !r.closed[k])) return 'IP';
     if ((r.inc || {})[sj.id]) return 'I';
     if (done) return 'A';
@@ -3991,10 +3994,13 @@
   }
   // 次の授業の「つかみ」：好奇心があると覚えやすい（Gruber et al. 2014）。授業の hook、なければ本文の最初の問いかけ
   const WHENS = ['Morning', 'Lunch', 'Evening', 'Night'];
-  // 授業の時間の目安：読む量（日本語 400字/分・英語 180語/分）＋ 問い1つ約0.7分。5分きざみ
+  /* 授業の時間の目安：読む量（学ぶ読み方で 日本語 300字/分・英語 150語/分）＋ 問い1つ約1分。5分きざみ
+     読む量は本文と、この講の答え・まとめ・予想・ためす（LA_FMT）。1講の量の基準（2026-12-10、約10分）と同じ数え方 */
+  const fmtLen = (u, ja) => { const f = (window.LA_FMT || {})[u.id]; if (!f) return 0; const v = ja ? [f.bj, f.sj, f.prej, f.trj] : [f.b, f.s, f.pre, f.tr];
+    const txt = v.flat(3).filter(x => typeof x === 'string').join(' '); return ja ? txt.replace(/\s/g, '').length : txt.split(/\s+/).filter(Boolean).length; };
   const uMin = u => { if (!u || u.kind !== 'read' || u.lines) return 5; const J = jaU(u.id), mo = (J ? J.m : u.more) || [];
-    const len = J ? String(J.x || '').length + mo.reduce((a, x) => a + x[1].length, 0) : String(u.text || '').split(/\s+/).length + mo.reduce((a, x) => a + x[1].split(/\s+/).length, 0);
-    return Math.max(5, Math.round((len / (J ? 400 : 180) + (u.qs || []).length * 0.7) / 5) * 5); };
+    const len = (J ? String(J.x || '').length + mo.reduce((a, x) => a + x[1].length, 0) : String(u.text || '').split(/\s+/).length + mo.reduce((a, x) => a + x[1].split(/\s+/).length, 0)) + fmtLen(u, !!J);
+    return Math.max(5, Math.round((len / (J ? 300 : 150) + (u.qs || []).length) / 5) * 5); };
   const hookOf = u => { const jx = u && jaU(u.id); if (jx) { if (jx.h) return jx.h; const m = String(jx.x || '').match(/^[^。！？]{4,80}？/); return m ? m[0] : ''; } if (!u || uiLang() === 'ja') return ''; if (u.hook) return u.hook; const m = typeof u.text === 'string' && u.text.match(/^[^.!?]{8,140}\?/); return m ? m[0] : ''; };
   /* ホームの改善（2026-12-05 ひびき「学生のホーム画面を改善したい。提案を3つ」→「いいね」で3つとも採用）
      1. 次の1つだけを大きなボタンで（約5分・その日の話のつかみ）。今日の復習がある日は、大きなボタンはいつも次の授業。
@@ -5364,7 +5370,7 @@
         portal: `${mine ? '' : `<p class="small">入学すると使えます。<a href="${urlOf('admissions')}">入学について ›</a></p>`}
         <div class="ucards four">${L4.map(([kk, ic, nmx, d]) => `<a class="ucard ${mine || kk === 'mypage' ? '' : 'off'}" href="${urlOf(kk)}"><span class="ui" aria-hidden="true">${ic}</span><b>${nmx}</b><small>${d}</small></a>`).join('')}</div>
         ${mine ? '' : acctHtml()}`,
-        registration: `<h2 class="group">科目の登録</h2><ul class="strl"><li>マイ学習の「＋ 科目を追加・変更」から、学期ごとに登録します。</li><li>1学期は <b>${MAX_CR} 単位まで</b>です。目安は ${CR_GUIDE[0]}〜${CR_GUIDE[1]} 単位です。こえる分は「単位外」（単位にならない受講）でとれます。</li><li><b>成績優秀</b>：前の学期に ${HONOR_MIN} 単位以上の成績がつき、GPA が ${HONOR_GPA} 以上（4.0 満点）で F がなければ、次の学期は <b>${HONOR_CR} 単位まで</b>とれます。入学して最初の学期は対象外です。</li><li>科目の単位は 2・3・4・6 のどれかで、ふつうは 3 単位です。<b>1単位は毎週1時間</b>の学習が目安です（時間は目安で、単位は学習目標を身につけたかで決まります）。</li><li>登録できるのは、14講とテストがそろった科目です。</li></ul>
+        registration: `<h2 class="group">科目の登録</h2><ul class="strl"><li>マイ学習の「＋ 科目を追加・変更」から、学期ごとに登録します。</li><li>1学期は <b>${MAX_CR} 単位まで</b>です。目安は ${CR_GUIDE[0]}〜${CR_GUIDE[1]} 単位です。こえる分は「単位外」（単位にならない受講）でとれます。</li><li><b>成績優秀</b>：前の学期に ${HONOR_MIN} 単位以上の成績がつき、GPA が ${HONOR_GPA} 以上（4.0 満点）で F がなければ、次の学期は <b>${HONOR_CR} 単位まで</b>とれます。入学して最初の学期は対象外です。</li><li>科目の単位は 2・3・4・6 のどれかで、ふつうは 3 単位です。<b>1単位は毎週1時間</b>の学習が目安です（時間は目安で、単位は学習目標を身につけたかで決まります）。</li><li>登録できるのは、14講とテストがそろった科目です。<b>単位になるのは14講以上の科目だけ</b>で、14講に足りない科目は終えても単位外です。</li></ul>
         <h2 class="group">変更と取り消し</h2><ul class="strl"><li>学期の途中でも、科目を足したり外したりできます。外しても、それまでの点は消えません。</li></ul>
         <h2 class="group">関係するページ</h2><p><a href="${urlOf('students/courses/calendar')}">学年暦</a> · <a href="${urlOf('students/status/requirements')}">卒業要件</a> · <a href="catalog/">科目カタログ</a></p>`,
         grades: `<h2 class="group">成績のつけ方</h2><p>期末試験は学習目標ごとに出題し、点で成績をつけます。80 点から合格です。</p>
