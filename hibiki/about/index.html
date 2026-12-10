@@ -9,7 +9,10 @@
   :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355; --wood:#85633f; --wood-soft:#ece1d0; --sage:#5f7358; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#5b7c99; --blue-soft:#dde6ee; --shadow:0 1px 2px rgba(43,41,36,.05),0 16px 40px rgba(43,41,36,.08); }
   @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a; --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#d98a72; --red-soft:#3a2620; --blue:#8fb0cc; --blue-soft:#222d37; --shadow:none; } }
   * { box-sizing:border-box; }
-  * { box-sizing:border-box; }
+  /* 読み込み中の骨組み（このページは sync.js を読まないので、sync.js の .hb-sk と同じ形をここにも置く。2026-12-11） */
+  .hb-sk { display:grid; gap:10px; } .hb-sk i { display:block; height:14px; border-radius:7px; background:linear-gradient(90deg,rgba(128,120,104,.13) 30%,rgba(128,120,104,.24) 50%,rgba(128,120,104,.13) 70%); background-size:300% 100%; animation:hbsk 1.4s ease-in-out infinite; }
+  .hb-sk .w8 { width:80%; } .hb-sk .w6 { width:60%; } .hb-sk .w4 { width:40%; }
+  @keyframes hbsk { from { background-position:100% 0; } to { background-position:0 0; } } @media (prefers-reduced-motion:reduce) { .hb-sk i { animation:none; } }
   body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.6; font-size:16px; }
   main { max-width:480px; margin:0 auto; padding:24px 16px 64px; }
   a.back { color:var(--wood); font-size:14px; text-decoration:none; }
@@ -66,7 +69,7 @@
   <div class="card"><p style="font-weight:600;margin:0 0 6px">気質 <span style="font-weight:400;font-size:13px;color:var(--muted)">本人の答え・INFJ・会話から</span></p><ul class="temper" id="temper"></ul></div>
   <div class="card"><p style="font-weight:600;margin:0 0 2px">適性 <span style="font-weight:400;font-size:13px;color:var(--muted)">行動データから・6つの型</span></p><div id="apt"></div>
     <p style="font-weight:600;margin:12px 0 6px;font-size:14px">向いていそうなこと（時間を使っている順）</p><ol class="fit" id="fit"></ol></div>
-  <div class="card" id="box"><p class="lock">読み込み中…（ログインした端末だけで開けます）</p></div>
+  <div class="card" id="box"><div class="hb-sk" role="status" aria-label="読み込み中（ログインした端末だけで開けます）"><i class="w4"></i><i></i><i class="w8"></i><i class="w6"></i></div></div>
   <div class="card" id="ai" style="display:none"></div>
   <div class="card" id="secs" style="display:none"></div>
 </main>

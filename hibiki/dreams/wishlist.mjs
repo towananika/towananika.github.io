@@ -59,6 +59,6 @@ root.addEventListener('input', event => { const form = event.target.closest('for
 root.addEventListener('submit', event => { if (event.target.querySelector('[role=status]').textContent.includes('保存しました')) event.target.dataset.dirty = 'false'; });
 try {
   data = await window.HibikiSync?.open('wishlist-20261027');
-  if (!data || !Array.isArray(data.items)) { status.textContent = 'リストを開けませんでした。ログインを確認してください。'; }
+  if (!data || !Array.isArray(data.items)) { root.replaceChildren(); status.textContent = 'リストを開けませんでした。ログインを確認してください。'; }
   else { document.getElementById('wishlist-notice').textContent = data.notice; status.textContent = readable ? '' : '編集データを読み込めませんでした。上書きは行いません。'; render(); }
-} catch { status.textContent = 'リストを読み込めませんでした。ログインを確認して再読み込みしてください。'; }
+} catch { root.replaceChildren(); status.textContent = 'リストを読み込めませんでした。ログインを確認して再読み込みしてください。'; }
