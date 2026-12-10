@@ -10,6 +10,12 @@
   var zs = document.createElement("style");
   // 2026-12-02 ひびき：スマホでも全体をひと回り大きく（文字・すき間・アイコンをまとめて1.12倍）
   zs.textContent = "@media (max-width:699px){body{zoom:1.12}}@media (min-width:700px){body{zoom:1.3}}@media (min-width:1200px){body{zoom:1.5}}";
+  // スケルトン（読み込み中の灰色の骨組み、2026-12-11 ひびき「スケルトンスクリーン、適用してみ」）：どのページでも
+  // <div class="hb-sk" role="status" aria-label="読み込み中"><i></i><i class="w8"></i><i class="k"></i></div> と書けば、読み込み中の形が出る。
+  // i＝1行、.k＝カード、.w8 .w6 .w4＝幅80/60/40%。中身ができたら、その箱ごと置きかえる。動きを減らす設定なら光らせない
+  zs.textContent += ".hb-sk{display:grid;gap:10px}.hb-sk i,#hb-load i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,rgba(128,120,104,.13) 30%,rgba(128,120,104,.24) 50%,rgba(128,120,104,.13) 70%);background-size:300% 100%;animation:hbsk 1.4s ease-in-out infinite}" +
+    ".hb-sk .k{height:88px;border-radius:12px}.hb-sk .w8{width:80%}.hb-sk .w6{width:60%}.hb-sk .w4{width:40%}" +
+    "@keyframes hbsk{from{background-position:100% 0}to{background-position:0 0}}@media (prefers-reduced-motion:reduce){.hb-sk i,#hb-load i{animation:none}}";
   document.head.appendChild(zs);
   // ── マージ直後に、古い版と新しい版がまざって壊れて見えないように（2026-12-02 ひびき）
   // GitHub Pages はどのファイルもブラウザに10分キャッシュさせる（max-age=600）。そのため公開から10分ほどは、
@@ -115,15 +121,17 @@
   // ── ログインしていない人には中身を見せない（2026-10-09 ひびき：まずは全部非表示、出していいものは後で少しずつ）
   // ページで window.HB_PUBLIC = true にすると、そのページは誰でも見られる
   var googleAccess = null;
-  // 読み込みが1秒より長いときだけ、言葉なしの小さな丸を出す（2026-11-21 ひびき）
-  var HB_LOAD_CSS = "#hb-load{position:fixed;inset:0;display:none;place-items:center;pointer-events:none}html.hb-auth-slow:not(.hb-auth-done):not(.hb-google-owner):not(.hb-owner) #hb-load{display:grid!important}" +
-    "#hb-load i{width:28px;height:28px;border-radius:50%;border:3px solid rgba(116,136,109,.25);border-top-color:#5f7358;animation:hbspin .9s linear infinite}@keyframes hbspin{to{transform:rotate(360deg)}}";
+  // 読み込み中は、ページの形の灰色の骨組み（スケルトン）を出す（2026-12-11 ひびき「スケルトンスクリーン、適用してみ」）。
+  // 0.3秒より長いときだけ出す（すぐ開くときはチラつかせない）。言葉は出さない。動きを減らす設定なら光らせない
+  var HB_LOAD_CSS = "#hb-load{position:fixed;inset:0;display:none;pointer-events:none;overflow:hidden}html.hb-auth-slow:not(.hb-auth-done):not(.hb-google-owner):not(.hb-owner) #hb-load{display:block!important}" +
+    "#hb-load .sk{max-width:480px;margin:0 auto;padding:24px 16px;display:grid;gap:12px}#hb-load .r{display:flex;gap:14px;align-items:center;margin-bottom:10px}#hb-load .c{flex:1;display:grid;gap:8px}" +
+    "#hb-load .a{width:56px;height:56px;border-radius:14px;flex:none}#hb-load .h{height:26px;width:55%}#hb-load .s{width:80%}#hb-load .k{height:96px;border-radius:14px}#hb-load .t{width:35%;height:18px;margin-top:14px}";
   window.hbLoading = function () {
     if (document.getElementById("hb-load")) return;
     var css = document.createElement("style"); css.textContent = HB_LOAD_CSS; document.head.appendChild(css);
-    var add = function () { var d = document.createElement("div"); d.id = "hb-load"; d.setAttribute("aria-hidden", "true"); d.innerHTML = "<i></i>"; document.body.appendChild(d); };
+    var add = function () { var d = document.createElement("div"); d.id = "hb-load"; d.setAttribute("aria-hidden", "true"); d.innerHTML = '<div class="sk"><div class="r"><i class="a"></i><div class="c"><i class="h"></i><i class="s"></i></div></div><i class="k"></i><i class="k"></i><i class="t"></i><i class="k"></i><i class="k"></i></div>'; document.body.appendChild(d); };
     if (document.body) add(); else document.addEventListener("DOMContentLoaded", add);
-    setTimeout(function () { document.documentElement.classList.add("hb-auth-slow"); }, 1000);
+    setTimeout(function () { document.documentElement.classList.add("hb-auth-slow"); }, 300);
     // 確認中は「ログインを確認しています」などの言葉を出さない。5秒たっても答えがなければログインの入口を出す
     setTimeout(function () { document.documentElement.classList.add("hb-auth-done"); }, 5000);
   };
