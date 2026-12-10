@@ -182,7 +182,7 @@
   function bookDot(day, di, t) {
     var br = bookRows(day).filter(function (y) { return !y.chk; }); if (!br.length) return null;
     var nok = br.filter(function (y) { return y.st === 'ok'; }).length, ntm = br.filter(function (y) { return y.st === 'tmp'; }).length;
-    var c = nok === br.length ? ' ok' : ntm && nok + ntm === br.length ? ' tmp' : di < t ? ' late' : '';
+    var c = nok === br.length ? ' ok' : ntm && nok + ntm === br.length ? ' tmp' : di < t && hasText(day) ? ' late' : '';  // 企画なし（文がない日）は過ぎても赤にしない（2026-12-10 remitech「企画なしは別に危険なことではないので赤はおかしい」）
     return el('span', 'pm-dot' + c, nok === br.length ? T('予約 ✓', '예약 ✓') : ntm && nok + ntm === br.length ? T('予約 仮', '예약 임시') : T('予約 ', '예약 ') + (br.length > 1 ? nok + '/' + br.length : '—'));
   }
   function replyDot(day, di) {
@@ -380,7 +380,7 @@
     if (x.chk) return checkBigEl(day, x);
     var di = C.iso(day, mOf(day)), st = x.st, own = green();
     var can = st !== 'skip' && canBook(x.r) && !(pending && pending.view) && !(st === 'ok' && !own);
-    var late = st === 'todo' && di < C.todayKst();
+    var late = st === 'todo' && di < C.todayKst() && hasText(day);
     var nm = R.nameOf ? R.nameOf(proj, x.r) : { kind: x.r.label || '' };
     var mark = st === 'ok' ? '●' : st === 'tmp' ? '◐' : st === 'skip' ? '－' : '○';
     var b = el(can ? 'button' : 'div', 'pm-bb ' + (st === 'ok' ? 'ok' : st === 'tmp' ? 'tmp' : st === 'skip' ? 'skip' : late ? 'late' : 'todo'));
@@ -418,7 +418,7 @@
     // 押せる人は「✓ 予約済み」「仮チェック」をもう一度押すと取り消し。別の取り消しボタンは出さない（2026-12-09 remitech「予約済みを再度押して取り消しに。取り消しボタンは不要」）
     var can = x.st !== 'skip' && canBook(x.r) && !(pending && pending.view) && !(x.st === 'ok' && !green());
     var undo = can && (x.st === 'ok' || (x.st === 'tmp' && !green()));
-    var dot = el(undo ? 'button' : 'span', 'pm-dot' + (x.st === 'ok' ? ' ok' : x.st === 'tmp' ? ' tmp' : x.st === 'todo' && C.iso(day, mOf(day)) < C.todayKst() ? ' late' : '') + (undo ? ' pm-undo' : ''), stText(x.st));
+    var dot = el(undo ? 'button' : 'span', 'pm-dot' + (x.st === 'ok' ? ' ok' : x.st === 'tmp' ? ' tmp' : x.st === 'todo' && C.iso(day, mOf(day)) < C.todayKst() && hasText(day) ? ' late' : '') + (undo ? ' pm-undo' : ''), stText(x.st));
     if (undo) { dot.type = 'button'; dot.title = T('もう一度押すと取り消し', '다시 누르면 취소'); dot.addEventListener('click', function () { bookToggle(day, x, dot); }); }
     row.appendChild(dot);
     if (can && !undo) {
@@ -463,7 +463,7 @@
     allDays().forEach(function (day) {
       // 直近3日だけ（古い日まで出すと並びすぎるため）
       var di = C.iso(day, mOf(day)); if (di > t || new Date(t) - new Date(di) > 3 * 864e5) return;
-      if (di < t && bookRows(day).some(function (x) { return !x.chk && x.st === 'todo'; })) out.push([di, md(day, di) + T('の予約がまだです', ' 예약이 아직입니다')]);
+      if (di < t && hasText(day) && bookRows(day).some(function (x) { return !x.chk && x.st === 'todo'; })) out.push([di, md(day, di) + T('の予約がまだです', ' 예약이 아직입니다')]);
       if (day.reply && !rDone(day) && replyLate(day) && di >= '2026-12-09') out.push(  // リプライ完了の記録は 12/9 から
         [di, md(day, di) + T('のリプライがまだです', ' 답글이 아직입니다')]);
     });
