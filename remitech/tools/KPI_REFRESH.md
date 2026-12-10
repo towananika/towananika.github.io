@@ -1,4 +1,14 @@
-# KPIの手動更新
+# フォロワー数の記録
+
+## 毎日の自動記録（2026-12-10〜、PC 不要）
+- `.github/workflows/remitech-kpi-daily.yml` が韓国時間の毎日 07:17 と 19:17 に `tools/kpi_daily.py` を動かし、`kpi.json` だけを main にコミットする（GitHub Actions のボット）。Actions の画面から手動でも動かせる（workflow_dispatch）。
+- 取るもの：X（api.fxtwitter.com、だめなら api.vxtwitter.com。following も）・YouTube（公開ページ）・TikTok（playwright）。
+- IG・FB はログインが要るので取らない。毎日 Chrome を使う作業（リプライ・投稿確認）のついでにプロフィールの数を読み、`source: manual` で記録する。
+- 結果は `kpi.json` の `daily`（ran・ok・failed）。フォロワーページは SNS ごとの最終更新日と、取れなかったものを出す。
+- 同じ日の `manual` 行は上書きしない。前回の半分以下・3倍超は書かない。
+
+## 旧：更新ボタン（PC の posts_poll.py 頼み。2026-12-07 に PC 側で失敗して止まった）
+
 
 KPI画面の「更新」でYouTube・Instagram・TikTokの取得を依頼する。
 X・Facebookは従来どおり数字を押して手入力する。
