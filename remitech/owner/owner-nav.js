@@ -6,8 +6,8 @@
 // 使い方：import { renderWho } from '/remitech/owner/owner-nav.js'; ログイン状態が変わるたびに renderWho(user)
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = {
-  ja: { board: '予約管理', posts: '投稿管理', followers: 'フォロワー', tasks: 'タスク', org: '組織図', mypage: 'マイページ', settings: '設定', old: '旧バージョン（リミテクハブ）', logout: 'ログアウト', login: 'ログイン', nav: 'メニュー' },
-  ko: { board: '예약 관리', posts: '게시물 관리', followers: '팔로워', tasks: '태스크', org: '조직도', mypage: '마이페이지', settings: '설정', old: '이전 버전 (리미테크 허브)', logout: '로그아웃', login: '로그인', nav: '메뉴' },
+  ja: { board: '予約管理', posts: '投稿管理', followers: 'KPI', tasks: 'タスク', org: '組織図', mypage: 'マイページ', settings: '設定', old: '旧バージョン（リミテクハブ）', logout: 'ログアウト', login: 'ログイン', nav: 'メニュー' },
+  ko: { board: '예약 관리', posts: '게시물 관리', followers: 'KPI', tasks: '태스크', org: '조직도', mypage: '마이페이지', settings: '설정', old: '이전 버전 (리미테크 허브)', logout: '로그아웃', login: '로그인', nav: '메뉴' },
 };
 const t = (k) => (L[document.documentElement.lang === 'ko' ? 'ko' : 'ja'])[k];
 // 言語（2026-12-08 remitech「わかりやすく」：全ページで同じ言語に）。設定で選ぶ 'board-lang'（ja／ko）。まだ選んでいなければ端末の言語。
