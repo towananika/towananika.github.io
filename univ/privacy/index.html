@@ -44,7 +44,8 @@
   <p>Towana is a free website and uses these services. Their servers may be outside your country (mainly in the United States).</p>
   <table>
     <tr><th>GitHub Pages (GitHub, Inc., USA)</th><td>Hosts the website. Like any web server, it may keep technical logs such as IP addresses. Towana does not read or use these logs.</td></tr>
-    <tr><th>Firebase (Google LLC, USA)</th><td>Sign-in (Firebase Authentication) and the cloud copy of your study record and the records listed above (Cloud Firestore). Used only if you sign in.</td></tr>
+    <tr><th>Firebase (Google LLC, USA)</th><td>Sign-in (Firebase Authentication). A second cloud copy of your study record and the records listed above may also be kept in Cloud Firestore. Used only if you sign in.</td></tr>
+    <tr><th>Cloudflare (Cloudflare, Inc., USA)</th><td>Keeps the cloud copy of your study record and the records listed above (towananika's own sync server on Cloudflare Workers). Only you can read it: the server checks your sign-in before every read or write. Used only if you sign in.</td></tr>
     <tr><th>Google Gemini (Google LLC, USA)</th><td>Only for "Use it" AI role-play, and only if you enter your own Gemini API key. The key stays in this browser. Your messages in the role-play are sent to Google to make the reply.</td></tr>
     <tr><th>Your browser's speech features</th><td>Read-aloud uses your device's voice. Speaking practice uses your browser's speech recognition. In some browsers (for example, Chrome) your voice is sent to the browser company to turn it into text. Towana does not keep your voice.</td></tr>
   </table>
