@@ -129,6 +129,7 @@ button.d.skip:hover::after{content:none}
 #lgSkips{display:contents}
 /* 仮チェック（2026-12-04 remitech指定）：AI やほかの人が入れた予約の印は「仮」。確定はオーナーだけ。
    仮チェックは黄色の点線の ✓（2026-12-08 remitech「仮チェックは黄色」）。確認中は黄色の塗りつぶしの丸＋字で見分ける。確定は緑の実線 */
+.d.made{border:1.5px solid var(--wip);background:radial-gradient(circle,var(--wip) 0 3.5px,transparent 4.5px)}  /* 制作完了（あとは予約するだけ。2026-12-10 remitech 案 B「黄の輪＋中に点」） */
 .d.tmp{background:color-mix(in srgb,var(--wip) 14%,transparent);border:1.5px dashed var(--wip);color:var(--wip)}
 .tools .fix-btn{font:700 14px var(--f);color:var(--on);background:var(--wip);border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
 .tools .fix-btn[hidden]{display:none}
@@ -265,7 +266,7 @@ a.jump{text-decoration:none;display:inline-block}
     <div class="board" id="board"><table id="tbl"></table></div>
     <div class="dayview" id="dayView"><div class="daynav"><button type="button" id="dayPrev" aria-label="前の7日">‹</button><b id="dayLabel"></b><button type="button" id="dayNext" aria-label="次の7日">›</button></div><div id="dayList"></div></div>
     <p class="hint" data-t="hint">丸を押す＝予約済み ・ ダブルクリック／長押し＝仮チェック・投稿しない（選ぶ）</p>
-    <div class="legend" id="legend"><span><i class="d ok">✓</i><b data-t="lgOk">予約済み</b></span><span id="lgTmpItem" hidden><i class="d tmp">✓</i><b data-t="lgTmp">仮チェック（オーナーが確定する）</b></span><span><i class="d"></i><b data-t="lgTodo">まだ（押すと予約済み）</b></span><span id="lgSkips"></span><span><i class="d late"></i><b data-t="lgLate">過ぎたのに予約なし</b></span><span><i class="d off"></i><b data-t="lgOff">予定なし</b></span><span><i class="d oth"></i><b data-t="lgOth">ほかの人の担当（紫の点線）</b></span></div>
+    <div class="legend" id="legend"><span><i class="d ok">✓</i><b data-t="lgOk">予約済み</b></span><span id="lgTmpItem" hidden><i class="d tmp">✓</i><b data-t="lgTmp">仮チェック（オーナーが確定する）</b></span><span id="lgMadeItem" hidden><i class="d made"></i><b data-t="lgMade">制作完了（あとは予約するだけ）</b></span><span><i class="d"></i><b data-t="lgTodo">まだ（押すと予約済み）</b></span><span id="lgSkips"></span><span><i class="d late"></i><b data-t="lgLate">過ぎたのに予約なし</b></span><span><i class="d off"></i><b data-t="lgOff">予定なし</b></span><span><i class="d oth"></i><b data-t="lgOth">ほかの人の担当（紫の点線）</b></span></div>
     <p class="tbd" id="tbdNote" hidden></p>
   </div>
 </main>
@@ -292,7 +293,7 @@ const I18N = {
     g2: 'SNS で予約を入れたら、その日の <i class="d"></i> を押します。<i class="d ok">✓</i> になれば完了です（もう一度押すと戻ります）。押せるのは、ログインしていて、その行のアカウントを任された人だけです（オーナーが「役割と権限」で決めます）。',
     g3: '紫の点線はほかの人の担当です。「担当者モード」で人（ウニョン・ソヒョン・スハ・ヘジョン）を選んで丸を押すと、その日の担当（投稿する人）を付け外しできます（「オフ」を選ぶと予約チェックに戻ります）。行見出しの ⓘ にマウスを乗せると手順メモが出ます。',
     g4: 'ここで押した印はリミテクハブの予約タブにも入り、だれが見ても同じ状況が出ます。',
-    lgOk: '予約済み', lgTodo: 'まだ（押すと予約済み）', lgSkip: '投稿しない', lgOff: '予定なし', lgOth: 'ほかの人の担当（紫の点線）',
+    lgOk: '予約済み', lgMade: '制作完了（あとは予約するだけ）', made: '制作完了（あとは予約するだけ）', noPlan: 'まだ（投稿管理に企画なし）', lgTodo: 'まだ（押すと予約済み）', lgSkip: '投稿しない', lgOff: '予定なし', lgOth: 'ほかの人の担当（紫の点線）',
     st: { tmp: '仮チェック（オーナーの確定待ち）', ok: '予約済み', todo: 'まだ', skip: '投稿しない', off: '予定なし' }, toDone: '予約完了にする', toTodo: 'まだに戻す', booked: '予約済み', owner: '担当',
     noRight: 'この行を変える権限がありません。ログインした担当者だけが押せます。', roles: '役割と権限',
     whoMode: '担当者モード', whoOff: 'オフ', vGen: '一般', vAdm: '管理',
@@ -315,7 +316,7 @@ const I18N = {
     g2: 'SNS에서 예약을 걸었으면 그날의 <i class="d"></i> 를 누릅니다. <i class="d ok">✓</i> 가 되면 완료입니다(한 번 더 누르면 되돌아갑니다). 누를 수 있는 것은 로그인한 상태에서 그 행의 계정을 맡은 사람뿐입니다(오너가 「역할과 권한」에서 정합니다).',
     g3: '보라색 점선은 다른 사람 담당입니다. 「담당자 모드」에서 사람(은영・서현・수하・혜정)을 고르고 동그라미를 누르면 그날의 담당(게시하는 사람)을 붙이거나 뗄 수 있습니다(「끄기」를 고르면 예약 체크로 돌아갑니다). 행 제목의 ⓘ 에 마우스를 올리면 작업 메모가 나옵니다.',
     g4: '여기서 누른 표시는 리미테크 허브의 예약 탭에도 들어가, 누가 봐도 같은 상황이 나옵니다.',
-    lgOk: '예약 완료', lgTodo: '아직(누르면 예약 완료)', lgSkip: '게시 안 함', lgOff: '예정 없음', lgOth: '다른 사람 담당(보라색 점선)',
+    lgOk: '예약 완료', lgMade: '제작 완료(이제 예약만 하면 됨)', made: '제작 완료(이제 예약만 하면 됨)', noPlan: '아직(게시 관리에 기획 없음)', lgTodo: '아직(누르면 예약 완료)', lgSkip: '게시 안 함', lgOff: '예정 없음', lgOth: '다른 사람 담당(보라색 점선)',
     st: { tmp: '임시 체크(오너 확정 대기)', ok: '예약 완료', todo: '아직', skip: '게시 안 함', off: '예정 없음' }, toDone: '예약 완료로 하기', toTodo: '아직으로 되돌리기', booked: '예약 완료', owner: '담당',
     noRight: '이 행을 바꿀 권한이 없습니다. 로그인한 담당자만 누를 수 있습니다.', roles: '역할과 권한',
     whoMode: '담당자 모드', whoOff: '끄기', vGen: '일반', vAdm: '관리',
@@ -471,11 +472,12 @@ const state = (ch, r, date, opt) => R.stateIn({ slots, memos, local, yuyu }, ch,
 function cellOf(c, r, ri, d, today) {
   const s = state(c.id, r, d), ow = ownerOf(c.id, r, d), mk = ownSet(c.id, r, d) ? esc([...tOwner(ow)][0] || '') : '';
   const ps = s !== 'off' ? postOf(c.id, r, d) : '';
-  const late = !ps && s === 'todo' && d < today, rs = !ps && s === 'skip' ? reasonOf(c.id, r, d) : null, wp = !ps && s === 'todo' ? wipOf(c.id, r, d) : null;
+  const np = !ps && s === 'todo' && noPlan(c.id, r, d), late = !ps && s === 'todo' && d < today && !np, rs = !ps && s === 'skip' ? reasonOf(c.id, r, d) : null, wp = !ps && s === 'todo' ? wipOf(c.id, r, d) : null;
+  const mdn = !ps && !late && !wp && s === 'todo' && madeOf(c.id, r, d);  // 制作完了（AI の仮チェックとは別。まだ予約していない枠だけ）
   // 仮チェックの区別は管理者（オーナーでログイン）だけに見せる。ほかの人には予約済みと同じ ✓ で出す（2026-12-07 remitech指定）
   const shown = s === 'tmp' && !isOwner() ? 'ok' : s;
-  const title = `${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${ps ? T().posts[ps] : wp ? esc(wipText(wp)) : late ? T().late : T().st[shown]}${rs ? '（' + esc(reasonText(rs)) + '）' : ''}${ow ? ' / ' + T().owner + ' ' + tOwner(ow) : ''}`;
-  const dot = ps ? `<button type="button" class="d post p-${ps}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().posts[ps]}">${PMARK[ps]}</button>` : rs ? `<button type="button" class="d skip r-${rs.id}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().st.skip}（${esc(reasonText(rs))}）">${T().rmark[rs.id]}</button>` : s === 'todo' || s === 'tmp' || (s === 'ok' && hubOk && state(c.id, r, d, { hubOnly: true }) === 'ok') ? `<button type="button" class="d ${shown === 'ok' ? 'ok' : shown === 'tmp' ? 'tmp' : ''}${wp ? ' wip w-' + wp.id : ''}${ow ? ' oth' : ''}${late ? ' late' : ''}${d === today ? ' now' : ''}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${assign ? (ow === ASSIGNEE ? T().toUnassign : T().toAssign(tOwner(ASSIGNEE))) : shown === 'ok' ? T().toTodo : shown === 'tmp' ? T().st.tmp : wp ? esc(wipText(wp)) : T().toDone}">${s === 'ok' || s === 'tmp' ? '✓' : wp ? wipMark(wp) : mk}</button>` : `<i class="d ${s === 'todo' ? '' : s}">${s === 'ok' ? '✓' : s === 'skip' ? T().skipMark : ''}</i>`;
+  const title = `${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${ps ? T().posts[ps] : wp ? esc(wipText(wp)) : late ? T().late : mdn ? T().made : np ? T().noPlan : T().st[shown]}${rs ? '（' + esc(reasonText(rs)) + '）' : ''}${ow ? ' / ' + T().owner + ' ' + tOwner(ow) : ''}`;
+  const dot = ps ? `<button type="button" class="d post p-${ps}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().posts[ps]}">${PMARK[ps]}</button>` : rs ? `<button type="button" class="d skip r-${rs.id}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().st.skip}（${esc(reasonText(rs))}）">${T().rmark[rs.id]}</button>` : s === 'todo' || s === 'tmp' || (s === 'ok' && hubOk && state(c.id, r, d, { hubOnly: true }) === 'ok') ? `<button type="button" class="d ${shown === 'ok' ? 'ok' : shown === 'tmp' ? 'tmp' : ''}${wp ? ' wip w-' + wp.id : ''}${mdn ? ' made' : ''}${ow ? ' oth' : ''}${late ? ' late' : ''}${d === today ? ' now' : ''}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${assign ? (ow === ASSIGNEE ? T().toUnassign : T().toAssign(tOwner(ASSIGNEE))) : shown === 'ok' ? T().toTodo : shown === 'tmp' ? T().st.tmp : wp ? esc(wipText(wp)) : T().toDone}">${s === 'ok' || s === 'tmp' ? '✓' : wp ? wipMark(wp) : mk}</button>` : `<i class="d ${s === 'todo' ? '' : s}">${s === 'ok' ? '✓' : s === 'skip' ? T().skipMark : ''}</i>`;
   // 押せない人（未ログイン・担当でない行・一般表示）には、同じ見た目の押せない印で出す（2026-12-07 remitech指定）
   const edit = assign ? isOwner() : canEdit(c.id, r);
   return { s, ow, late, rs, title, dot: edit ? dot : dot.replace(/^<button type="button" /, '<i ').replace(/<\/button>$/, '</i>') };
@@ -574,6 +576,32 @@ async function bookPost(body) {
     return res.status === 401 || res.status === 403 ? 'scope' : res.status === 429 ? 'many' : res.ok ? '' : 'net';
   } catch { return 'net'; }
 }
+// 制作完了（2026-12-10 remitech「予約管理で、テキストとイメージなどがあり、投稿予約のみすればいい状態なら黄色でふさわしい表示をしたい」「AI仮チェックとは別のもの」「黄色の制作完了ってこと」）
+// 投稿管理（ハブの /posts）にその日の文があり、画像も「あり」の枠。読めるのは投稿管理を見られる人だけ（ログインなしでは出ない）
+let made = {}, planned = {}, docs = {};
+const SNS_PF = { x: 'X', ig: 'IG', fb: 'FB', tt: 'TT', yt: 'YT', tg: 'TG' };
+async function loadMade() {
+  const tk = await token(); if (!tk) { made = {}; planned = {}; docs = {}; return; }
+  const call = (b) => fetch(BOOK.replace(/\/book$/, '/posts'), { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify(b) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const months = [...$('month').options].map((o) => o.value), m = {}, pl = {}, dc = {};
+  await Promise.all(chans.map(async (c) => {
+    const l = await call({ op: 'list', project: c.id });
+    const names = (l?.list || []).map((x) => x.name).filter((n) => SNS_PF[n.split('-')[0]] && months.includes(n.slice(n.indexOf('-') + 1)));
+    await Promise.all(names.map(async (n) => {
+      const doc = await call({ op: 'get', project: c.id, name: n }); if (!doc || !doc.days) return;
+      const pf = SNS_PF[doc.sns || n.split('-')[0]], ym = doc.month || n.slice(n.indexOf('-') + 1), y = ym.slice(0, 4);
+      dc[`${c.id}|${pf}|${ym}`] = 1;
+      doc.days.forEach((day) => {
+        const [mm, dd] = String(day.date || '').split('/'); if (!dd) return;
+        (day.slots || []).forEach((sl) => { if (!sl.time || !String(sl.en || sl.ja || sl.ko || '').trim()) return; const k = `${c.id}|${y}-${pad(+mm)}-${pad(+dd)}|${pf}|${sl.time}`; pl[k] = 1; if (day.image && day.image.has) m[k] = 1; });
+      });
+    }));
+  }));
+  made = m; planned = pl; docs = dc;
+}
+// 企画なし：その SNS・月の投稿管理はあるが、その日の文がない枠。過ぎても赤にしない（2026-12-10 remitech「企画なしは別に危険なことではないので赤はおかしい」）
+const noPlan = (ch, r, date) => { const pf = (r.platforms || ['X'])[0]; return !!docs[`${ch}|${pf}|${date.slice(0, 7)}`] && !planned[`${ch}|${date}|${pf}|${R.timeOn(ch, r, date)}`] && !(r.showTime && planned[`${ch}|${date}|${pf}|${r.showTime}`]); };
+const madeOf = (ch, r, date) => { const pf = (r.platforms || ['X'])[0]; return !!(made[`${ch}|${date}|${pf}|${R.timeOn(ch, r, date)}`] || (r.showTime && made[`${ch}|${date}|${pf}|${r.showTime}`])); };
 async function loadMe() {
   const tk = await token(); me = { owner: false, role: null }; if (!tk) return;
   try { const r = await fetch(BOOK.replace(/\/book$/, '/board/me'), { cache: 'no-store', headers: { Authorization: 'Bearer ' + tk } }); if (r.ok) me = await r.json(); } catch {}
@@ -815,7 +843,7 @@ $('month').addEventListener('change', () => render(true));
 
 // 見るのはログインなし。右上は、ログインしていれば名前のメニュー
 // ログインが分かったら、自分の役割（担当のアカウント）を読み、端末にだけある印をハブへ写す
-document.addEventListener('tri-user', (e) => { renderWho(e.detail); synced = false; meP = loadMe(); meP.then(() => { if (chans.length) { render(false); syncLocal(); } }); });
+document.addEventListener('tri-user', (e) => { renderWho(e.detail); synced = false; meP = loadMe(); meP.then(() => { if (chans.length) { render(false); syncLocal(); } }); Promise.all([meP, new Promise((ok) => { const w = () => (chans.length ? ok() : setTimeout(w, 200)); w(); })]).then(loadMade).then(() => { $('lgMadeItem').hidden = !Object.keys(made).length; render(false); }); });
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 document.querySelectorAll('#viewMode button').forEach((b) => b.addEventListener('click', () => {
   general = b.dataset.view === 'gen'; try { localStorage.setItem('board-view', general ? 'gen' : 'adm'); } catch {}
