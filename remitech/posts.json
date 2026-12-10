@@ -32,6 +32,7 @@
           "url": "https://www.youtube.com/channel/UCMTymzTL7XkoBMIiEypc_1g/"
         }
       ],
+      "bookTools": { "x": { "name": "Typefully", "url": "https://typefully.com/" }, "ig": { "name": "Instagram（FB も同時にシェア）", "url": "https://www.instagram.com/" } },
       "postTimes": [
         {
           "time": "09:30",
@@ -117,6 +118,7 @@
         { "name": { "en": "Official site", "ko": "공식 홈페이지", "ja": "公式HP" }, "url": "https://nacha.club/" },
         { "name": { "en": "Aftersale", "ko": "애프터세일", "ja": "アフターセール" }, "status": "now", "url": "https://sale.nacha.vip/" }
       ],
+      "bookTools": { "x": { "name": "Typefully", "url": "https://typefully.com/" }, "tt": { "name": "TikTok Studio", "url": "https://www.tiktok.com/tiktokstudio/upload" }, "yt": { "name": "YouTube Studio", "url": "https://studio.youtube.com/" } },
       "postTimes": [
         {
           "time": "10:30",
