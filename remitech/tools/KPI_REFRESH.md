@@ -6,6 +6,7 @@
 - IG・FB はログインが要るので取らない。毎日 Chrome を使う作業（リプライ・投稿確認）のついでにプロフィールの数を読み、`source: manual` で記録する。
   - 記録は PR なしで1回の呼び出し：`gh api -X POST repos/towananika/towananika.github.io/actions/workflows/remitech-kpi-daily.yml/dispatches -f ref=main -f "inputs[manual]=hiyoko:IG=3150, hiyoko:FB=49"`（先頭に `2026-12-09 ` で日付指定、未来日は不可）。Actions のボットが `kpi.json` にコミットする。
   - 書式は `チャンネルid:SNS=数`（SNS は IG・FB・X・TT・YT）。1,200 のようなカンマ入りも可。
+- KPI（2026-12-10〜、KPI ページの「見られた数・反応・投稿数」）：X の行に `views7`・`eng7`・`posts7`（fxtwitter の最近の投稿から、この7日）、YouTube の行に `views`（総再生）、TikTok の行に `hearts`・`videos`（累計）。累計の7日の差はページで出す。IG の投稿数は manual の `hiyoko:IG.posts=488`。
 - 結果は `kpi.json` の `daily`（ran・ok・failed）。フォロワーページは SNS ごとの最終更新日と、取れなかったものを出す。
 - 同じ日の `manual` 行は上書きしない。前回の半分以下・3倍超は書かない。
 

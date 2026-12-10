@@ -6,6 +6,8 @@ PC がついていなくても、クラウドで毎日 X・YouTube・TikTok の�
   YouTube : 公開ページ（urllib、kpi_fetch.youtube）
   TikTok  : ヘッドレスブラウザ（playwright、kpi_fetch.tiktok_followers）
   Instagram・Facebook はログインが要るので、ここでは取らない（毎日の Chrome 作業のついでに手で記録）。
+  KPI（2026-12-10〜）：X は最近の投稿から views7・eng7・posts7（この7日の表示・反応・返信をのぞく投稿数）、
+  YouTube は views（チャンネルの総再生）、TikTok は hearts（もらったいいねの累計）・videos。累計の7日の差はページで出す。
 
 日付は韓国時間の今日。同じ日・同じアカウントの auto 行は上書き、manual 行は残す。
 前回の半分以下・3倍超は書かずに知らせる（kpi_fetch.try_write と同じ決まり）。
@@ -13,6 +15,7 @@ PC がついていなくても、クラウドで毎日 X・YouTube・TikTok の�
 
 使い方: python3 tools/kpi_daily.py [--root remitech] [--only X,YT,TT]
        python3 tools/kpi_daily.py --manual "hiyoko:IG=3150, hiyoko:FB=49"   ← IG・FB を手で記録（取得はしない）
+       "hiyoko:IG.posts=488" で IG の投稿数（プロフィールの「投稿N件」）も同じ行に入れられる
   --manual はワークフローの手動実行の入力 manual からも渡せる（Chrome 作業のついでに読んだ数を1回の呼び出しで記録する用）。
   日付を変えるときは "2026-12-09 hiyoko:IG=3140" のように先頭に日付。
 """
@@ -52,6 +55,70 @@ def x_counts(handle):
             errors.append("%s %s" % (url.split("/")[2], str(d)[:80]))
         time.sleep(5 * (attempt + 1))
     raise ValueError("; ".join(errors[-3:]))
+
+
+def x_week(handle):
+    """この7日の (views7, eng7, posts7)。自分の投稿と自分への返信（スレッド）を数え、posts7 は返信をのぞく。取れなければ None。"""
+    h = handle.lstrip("@")
+    now = time.time()
+    got = []
+    url = "https://api.fxtwitter.com/2/profile/%s/statuses" % h
+    for page in range(3):
+        d = None
+        for attempt in range(8):  # fxtwitter はよく 404 を返すので、間をあけて何度か
+            try:
+                d = get_json(url)
+            except Exception:
+                d = None
+            if d and d.get("code") == 200 and d.get("results"):
+                break
+            time.sleep(4)
+        if not (d and d.get("code") == 200 and d.get("results")):
+            break
+        got += d["results"]
+        bottom = (d.get("cursor") or {}).get("bottom")
+        oldest = min(s.get("created_timestamp", now) for s in d["results"])
+        if now - oldest > 7 * 86400 or not bottom:
+            break
+        url = "https://api.fxtwitter.com/2/profile/%s/statuses?cursor=%s" % (h, urllib.request.quote(bottom))
+    if not got:
+        return None
+    seen, week = set(), []
+    for s in got:
+        if s.get("id") in seen or s.get("reposted_by") or (s.get("author") or {}).get("screen_name", "").lower() != h.lower():
+            continue
+        seen.add(s.get("id"))
+        if now - s.get("created_timestamp", 0) < 7 * 86400:
+            week.append(s)
+    views = sum(s.get("views") or 0 for s in week)
+    eng = sum((s.get("likes") or 0) + (s.get("reposts") or 0) + (s.get("replies") or 0) + (s.get("quotes") or 0) for s in week)
+    posts = sum(1 for s in week if not s.get("replying_to"))
+    return views, eng, posts
+
+
+def yt_views(url):
+    import re
+    req = urllib.request.Request(url.rstrip("/") + "/about", headers={"User-Agent": kpi_fetch.UA, "Accept-Language": "en-US,en;q=0.9"})
+    html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+    m = re.search(r'"viewCountText":"([\d,]+) views"', html)
+    return int(m.group(1).replace(",", "")) if m else None
+
+
+def tiktok_stats(page, url):
+    """(followers, hearts, videos)。ページの公開データ（__UNIVERSAL_DATA_FOR_REHYDRATION__）から。なければ画面の文字。"""
+    page.goto(url, wait_until="domcontentloaded", timeout=30000)
+    page.wait_for_timeout(5000)
+    try:
+        raw = page.eval_on_selector("#__UNIVERSAL_DATA_FOR_REHYDRATION__", "e => e.textContent")
+        st = json.loads(raw)["__DEFAULT_SCOPE__"]["webapp.user-detail"]["userInfo"]["stats"]
+        if isinstance(st.get("followerCount"), int):
+            return st["followerCount"], st.get("heartCount"), st.get("videoCount")
+    except Exception:
+        pass
+    v = kpi_fetch.num_from_text(page.inner_text("body"))
+    if v is None:
+        raise ValueError("フォロワー数が見つからない")
+    return v, None, None
 
 
 def write(rows, today, ch, platform, value, extra, ok, failed, label):
@@ -95,14 +162,23 @@ def manual(root, text):
         part = part.strip()
         if not part:
             continue
-        mm = re.fullmatch(r"([a-z0-9_-]+)\s*:\s*([A-Za-z]+)\s*=\s*([\d,]+)", part)
+        mm = re.fullmatch(r"([a-z0-9_-]+)\s*:\s*([A-Za-z]+)(?:\.(posts))?\s*=\s*([\d,]+)", part)
         pf = PF.get(mm.group(2).upper()) if mm else None
         if not mm or mm.group(1) not in chans or not pf:
             bad.append(part)
             continue
-        v = int(mm.group(3).replace(",", ""))
-        rows[:] = [r for r in rows if not (r["date"] == date and r["channel"] == mm.group(1) and r["platform"] == pf)]
-        rows.append({"date": date, "channel": mm.group(1), "platform": pf, "followers": v, "source": "manual"})
+        v = int(mm.group(4).replace(",", ""))
+        same = [r for r in rows if r["date"] == date and r["channel"] == mm.group(1) and r["platform"] == pf]
+        if mm.group(3):  # ch:IG.posts=488 → 同じ日の行に投稿数だけ足す（行がなければ作らない）
+            if not same:
+                bad.append(part + "（先にフォロワー数を）")
+                continue
+            same[-1][mm.group(3)] = v
+            ok.append("%s %s %s=%s" % (mm.group(1), pf, mm.group(3), v))
+            continue
+        keep = {k: x for r in same for k, x in r.items() if k == "posts"}
+        rows[:] = [r for r in rows if r not in same]
+        rows.append(dict({"date": date, "channel": mm.group(1), "platform": pf, "followers": v}, **keep, source="manual"))
         ok.append("%s %s %s" % (mm.group(1), pf, v))
     print("[%s] 手で記録: %s" % (date, "、".join(ok) or "なし"))
     if bad:
@@ -137,11 +213,22 @@ def main(argv=None):
         label = "%s %s" % (ch, l.get("kind"))
         try:
             if l.get("kind") == "X" and "X" in only:
-                f, g = x_counts(l.get("handle") or l["url"].rstrip("/").rsplit("/", 1)[-1])
-                write(rows, today, ch, "X", f, {"following": g}, ok, failed, label)
+                handle = l.get("handle") or l["url"].rstrip("/").rsplit("/", 1)[-1]
+                f, g = x_counts(handle)
+                extra = {"following": g}
+                wk = x_week(handle)
+                if wk:
+                    extra.update(views7=wk[0], eng7=wk[1], posts7=wk[2])
+                else:
+                    failed.append("%s: この7日の投稿の数が取れなかった（フォロワーは記録）" % label)
+                write(rows, today, ch, "X", f, extra, ok, failed, label)
             elif l.get("kind") == "YouTube" and "YT" in only:
                 subs, vids = kpi_fetch.youtube(l["url"])
-                write(rows, today, ch, "YT", subs, {"videos": vids}, ok, failed, label)
+                try:
+                    views = yt_views(l["url"])
+                except Exception:
+                    views = None
+                write(rows, today, ch, "YT", subs, {"videos": vids, "views": views}, ok, failed, label)
         except Exception as e:
             failed.append("%s: 取れなかった（%s）" % (label, str(e)[:160]))
 
@@ -157,10 +244,10 @@ def main(argv=None):
                 page = ctx.new_page()
                 for ch, l in tt:
                     label = "%s TikTok" % ch
-                    v, err = None, None
+                    v, err, more = None, None, (None, None)
                     for _ in range(2):  # 「Please wait...」の壁で空振りすることがあるので1回だけやり直す
                         try:
-                            v = kpi_fetch.tiktok_followers(page, l["url"])
+                            v, *more = tiktok_stats(page, l["url"])
                             break
                         except Exception as e:
                             err = e
@@ -168,7 +255,7 @@ def main(argv=None):
                     if v is None:
                         failed.append("%s: 取れなかった（%s）" % (label, str(err)[:160]))
                     else:
-                        write(rows, today, ch, "TT", v, {}, ok, failed, label)
+                        write(rows, today, ch, "TT", v, {"hearts": more[0], "videos": more[1]}, ok, failed, label)
                 browser.close()
 
     print("[%s KST] フォロワー数の自動記録" % now.strftime("%Y-%m-%d %H:%M"))
