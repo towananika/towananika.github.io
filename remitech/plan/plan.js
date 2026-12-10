@@ -141,7 +141,10 @@
     if (!R || !ROWS || !doc) return [];
     var pfs = PF[doc.sns] || [], di = C.iso(day, mOf(day));
     return R.rowsIn(ROWS.groups || [], proj).filter(function (r) { return pfs.indexOf((r.platforms || ['X'])[0]) >= 0; })
-      .map(function (r) { return { r: r, st: R.stateIn({ slots: BK.slots, memos: BK.memos, local: {}, yuyu: { months: new Set(), days: {} } }, proj, r, di) }; })
+      .map(function (r) { var o = { r: r, st: R.stateIn({ slots: BK.slots, memos: BK.memos, local: {}, yuyu: { months: new Set(), days: {} } }, proj, r, di) };
+        // 担当がいる行（rules.js の OWNER。例 NACHA IG 動画）は、こちらは予約せず「アップロードされたか確認」だけ（2026-12-10 remitech「動画投稿はウニョンが担当…私たちはアップロードされているかを確認すればよい」）
+        var who = (R.OWNER || {})[proj + '|' + r.label]; if (who) { o.chk = who; o.post = BK.memos['post|' + R.slotKeyOf(proj, r, di)] || ''; }
+        return o; })
       .filter(function (x) { return x.st !== 'off'; });
   }
   // 投稿（slot）ごとの予約の行：時刻が同じ予約管理の行（2026-12-09 remitech「各フィードごとに投稿予約と予約済みを追加」）
@@ -177,7 +180,7 @@
   // 印の色は予約管理と同じ決まり（2026-12-09 remitech「リプライの色は予約管理の色ルールにする」）：
   // 緑＝済み、黄の点線＝仮チェック、赤＝過ぎたのにまだ、灰色＝まだ（これから）。青は予約管理で「投稿確認完了」なので使わない
   function bookDot(day, di, t) {
-    var br = bookRows(day); if (!br.length) return null;
+    var br = bookRows(day).filter(function (y) { return !y.chk; }); if (!br.length) return null;
     var nok = br.filter(function (y) { return y.st === 'ok'; }).length, ntm = br.filter(function (y) { return y.st === 'tmp'; }).length;
     var c = nok === br.length ? ' ok' : ntm && nok + ntm === br.length ? ' tmp' : di < t ? ' late' : '';
     return el('span', 'pm-dot' + c, nok === br.length ? T('予約 ✓', '예약 ✓') : ntm && nok + ntm === br.length ? T('予約 仮', '예약 임시') : T('予約 ', '예약 ') + (br.length > 1 ? nok + '/' + br.length : '—'));
@@ -374,6 +377,7 @@
   }
   // 案 B：1行が1つのボタン。色は予約管理と同じ（緑＝確定・黄点線＝仮・赤＝過ぎたのにまだ・灰＝まだ）。押すと bookToggle（予約管理の丸と同じ動き）
   function bookBigEl(day, x) {
+    if (x.chk) return checkBigEl(day, x);
     var di = C.iso(day, mOf(day)), st = x.st, own = green();
     var can = st !== 'skip' && canBook(x.r) && !(pending && pending.view) && !(st === 'ok' && !own);
     var late = st === 'todo' && di < C.todayKst();
@@ -391,7 +395,25 @@
     if (can) { b.type = 'button'; b.addEventListener('click', function () { bookToggle(day, x, b); }); }
     return b;
   }
+  // 確認だけの行：押すと予約管理の「投稿確認完了」（青。memos post|枠の鍵 = done）。もう一度で取り消し。投稿時刻を過ぎてから押せる
+  function checkBigEl(day, x) {
+    var di = C.iso(day, mOf(day)), tm = R.timeOn(proj, x.r, di), done = x.post === 'done', miss = x.post === 'miss';
+    var open = nowK() >= di + ' ' + tm, can = canBook(x.r) && !(pending && pending.view) && open;
+    var nm = R.nameOf ? R.nameOf(proj, x.r) : { kind: x.r.label || '' };
+    var b = el(can ? 'button' : 'div', 'pm-bb chk' + (done ? ' done' : miss ? ' late' : ''));
+    b.appendChild(el('b', null, (done ? '✓ ' : '◇ ') + (x.r.showTime || tm) + ' ' + (nm.kind || '') + '　' + (done ? T('投稿確認済み', '게시 확인 완료') : miss ? T('投稿ミス', '게시 미스') : T('担当 ', '담당 ') + x.chk)));
+    b.appendChild(el('span', null, (done ? T('担当 ', '담당 ') + x.chk + T(' ・ 押すと取り消し', ' · 누르면 취소') : !open ? T('予約はしない・', '예약은 안 함·') + tm + T(' を過ぎたらアップロードを確認', ' 이후 업로드 확인') : T('予約はしない・アップロードされていたら押す', '예약은 안 함·업로드됐으면 누르기'))));
+    if (can) { b.type = 'button'; b.addEventListener('click', function () {
+      var k = 'post|' + R.slotKeyOf(proj, x.r, di), v = done ? '' : 'done'; b.disabled = true;
+      bookPost({ kind: 'm', key: k, value: v }).then(function (e) {
+        if (e) { b.disabled = false; toast(e === 'scope' || e === 'login' ? T('この行を変える権限がありません', '이 행을 바꿀 권한이 없습니다') : T('通信できませんでした', '통신하지 못했습니다')); return; }
+        BK.memos[k] = v; keepOpen = di; draw(); toast(v ? T('投稿確認完了にしました', '게시 확인 완료로 했습니다') : T('取り消しました', '취소했습니다'));
+      });
+    }); }
+    return b;
+  }
   function bookRowEl(day, x, inSlot) {
+    if (x.chk) { var rw = el('div', 'pm-bk'); rw.appendChild(el('span', 'pm-bkn', (x.r.label || '') + ' ' + (x.r.showTime || x.r.time || ''))); rw.appendChild(el('span', 'pm-dot' + (x.post === 'done' ? ' chk' : ''), x.post === 'done' ? T('✓ 投稿確認済み', '✓ 게시 확인 완료') : T('担当 ', '담당 ') + x.chk + T('（確認だけ）', '(확인만)'))); return rw; }
     var row = el('div', 'pm-bk'); row.appendChild(el('span', 'pm-bkn', inSlot ? T('予約', '예약') : (x.r.label || '') + ' ' + (x.r.showTime || x.r.time || '')));
     // 押せる人は「✓ 予約済み」「仮チェック」をもう一度押すと取り消し。別の取り消しボタンは出さない（2026-12-09 remitech「予約済みを再度押して取り消しに。取り消しボタンは不要」）
     var can = x.st !== 'skip' && canBook(x.r) && !(pending && pending.view) && !(x.st === 'ok' && !green());
@@ -441,7 +463,7 @@
     allDays().forEach(function (day) {
       // 直近3日だけ（古い日まで出すと並びすぎるため）
       var di = C.iso(day, mOf(day)); if (di > t || new Date(t) - new Date(di) > 3 * 864e5) return;
-      if (di < t && bookRows(day).some(function (x) { return x.st === 'todo'; })) out.push([di, md(day, di) + T('の予約がまだです', ' 예약이 아직입니다')]);
+      if (di < t && bookRows(day).some(function (x) { return !x.chk && x.st === 'todo'; })) out.push([di, md(day, di) + T('の予約がまだです', ' 예약이 아직입니다')]);
       if (day.reply && !rDone(day) && replyLate(day) && di >= '2026-12-09') out.push(  // リプライ完了の記録は 12/9 から
         [di, md(day, di) + T('のリプライがまだです', ' 답글이 아직입니다')]);
     });
@@ -618,7 +640,7 @@
       [].concat.apply([], sl.map(function (s) { return [el('div', 'pm-txt pm-clip', s.en), cpBtn(T('投稿文をコピー', '문구 복사') + (sl.length > 1 ? ' ' + (s.time || '') : ''), s.en)]; })).concat([imgBox(day)]));
     // 予約は②にまとめ、1行＝1つの大きいボタン（2026-12-10 remitech 案 B「1行が大きいボタン」）。上に予約する場所（posts.json の bookTools、remitech「Typefully…設定が必要かも」）
     var tl = toolEl();
-    step('②', T('予約', '예약'), br.length && br.every(function (x) { return x.st === 'ok'; }), br.length ? '' : T('この日の予約の行はありません', '이 날 예약 행이 없습니다'), (tl ? [tl] : []).concat(br.slice().sort(function (a, b) { return (a.r.showTime || a.r.time || '') < (b.r.showTime || b.r.time || '') ? -1 : 1; }).map(function (x) { return bookBigEl(day, x); })));
+    step('②', T('予約', '예약'), br.length && br.every(function (x) { return x.chk ? x.post === 'done' : x.st === 'ok'; }), br.length ? '' : T('この日の予約の行はありません', '이 날 예약 행이 없습니다'), (tl ? [tl] : []).concat(br.slice().sort(function (a, b) { return (a.r.showTime || a.r.time || '') < (b.r.showTime || b.r.time || '') ? -1 : 1; }).map(function (x) { return bookBigEl(day, x); })));
     step('③', T('リプライ', '답글'), !!rDone(day), day.reply ? '' : T('この日の Reply はありません', '이 날 Reply 가 없습니다'), day.reply ? [el('div', 'pm-txt pm-clip', day.reply)].concat(replyCtl(day)) : []);
     b.appendChild(g);
     var tbx = thumbBox(day); if (tbx) b.appendChild(tbx);  // サムネの記録はその日の投稿のすぐ下に
