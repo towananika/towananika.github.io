@@ -13,6 +13,7 @@
 // 守り: 同じ IP から、中身のない id を1時間に10回読んだら（合言葉の当てずっぽう）、1時間すべて止める。
 //       IP は SHA-256 にしてから持つ（2026-10-09 ひびき：ボットの連続試しをブロック）
 // 光さがし: /hikari/sync /hikari/wipe（トライアスロンのログインの人ごと。くわしくは hikari.js、2026-11-16）
+// とわな大学の学習記録: /towana/get /towana/put /towana/wipe（ログインの人ごと。くわしくは towana.js、2026-12-11）
 // AI用の確認番号: /ai/issue /ai/read /ai/status /ai/revoke /ai/unlink /ai/forget（くわしくは ai-code.js、2026-11-13）
 //   GET /ai/read?code=1234&ai=名前 は URL を開くだけの AI 用（2026-11-17）
 // YUYU 管理資料: /yuyu/doc /yuyu/put /yuyu/mark（ログイン＋オーナーだけ。くわしくは yuyu.js、2026-11-30）
@@ -27,6 +28,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { aiHandle, isOwnerToken, tokenClaims, OWNER } from "./ai-code.js";
 import { hikariHandle } from "./hikari.js";
+import { towanaHandle, TOWANA_MAX } from "./towana.js";
 import { hiyokoHandle, hiyokoRank, HIYOKO_OWNER_EMAILS } from "./hiyoko.js";
 import { yuyuHandle } from "./yuyu.js";
 import { igHandle, igRun } from "./hiyoko-ig.js";
@@ -83,6 +85,7 @@ export default {
     if (url.pathname.startsWith("/hiyoko/") && request.method === "POST") return hiyoko(url.pathname.slice(8), request, env, origin);
     if (url.pathname.startsWith("/yuyu/") && request.method === "POST") return yuyu(url.pathname.slice(6), request, env, origin);
     if (url.pathname.startsWith("/hikari/") && request.method === "POST") return hikari(url.pathname.slice(8), request, env, origin);
+    if (url.pathname.startsWith("/towana/") && request.method === "POST") return towana(url.pathname.slice(8), request, env, origin);
     if (url.pathname === "/ai/read" && request.method === "GET") return aiReadGet(url, request, env);
     if (url.pathname.startsWith("/ai/") && request.method === "POST") return ai(url.pathname.slice(4), request, env, origin);
     if (url.pathname === "/price" && request.method === "GET") return json(await prices(url.searchParams.get("s") || ""), 200, origin);
@@ -180,6 +183,24 @@ async function hikari(action, request, env, origin) {
   return json(out, out.error ? 400 : 200, origin);
 }
 
+// とわな大学の学習記録。ログインした人の uid ごとの箱にだけ読み書きする（ほかの人の箱は開けない）
+async function towana(action, request, env, origin) {
+  if (!["get", "put", "wipe"].includes(action)) return json({ error: "bad" }, 400, origin);
+  if (!ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
+  const guard = env.BOX.get(env.BOX.idFromName("guard"));
+  const who = await sha(request.headers.get("CF-Connecting-IP") || "none");
+  if (await guard.blocked(who)) return json({ error: "blocked" }, 429, origin);
+  const claims = await tokenClaims((request.headers.get("Authorization") || "").replace(/^Bearer /, ""));
+  if (!claims) { await guard.miss(who); return json({ error: "login" }, 401, origin); }
+  const text = await request.text();
+  if (text.length > TOWANA_MAX + 4096) return json({ error: "too_big" }, 413, origin);
+  let b = {}; try { b = text ? JSON.parse(text) : {}; } catch (e) { return json({ error: "bad_json" }, 400, origin); }
+  const out = await env.BOX.get(env.BOX.idFromName("towana:" + claims.sub)).towana(action, b || {});
+  const res = json(out, out.error === "too_big" ? 413 : out.error ? 400 : 200, origin);
+  res.headers.set("Cache-Control", "no-store");
+  return res;
+}
+
 // YUYU 管理資料。札で本人を確かめ、オーナーにだけ渡す。判定は yuyu.js
 async function yuyu(action, request, env, origin) {
   if (!["doc", "put", "mark"].includes(action)) return json({ error: "bad" }, 400, origin);
@@ -255,6 +276,9 @@ export class SyncBox extends DurableObject {
   }
   async hiyokoIgRun() { return igRun(this.ctx.storage); }
   async hiyokoCmRun() { return cmRun(this.ctx.storage); }
+
+  // "towana:<uid>" の箱だけが使う
+  async towana(action, input) { return towanaHandle(this.ctx.storage, action, input); }
 
   // "hikari:<uid>" の箱だけが使う
   async hikari(action, input) { return hikariHandle(this.ctx.storage, action, input); }
