@@ -1,0 +1,637 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>貨幣金融論ノート</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: 紙幣のインク色を基調にした学習ノート。上部に固定の章ナビ、本文は1カラム、図と式はカードで区切る */
+:root{
+  --paper:#f5f7f4; --surface:#ffffff; --ink:#18302c; --muted:#56706a;
+  --line:#d5e0dc; --accent:#1f6b5c; --accent-soft:#e1efea; --gold:#a8791f; --gold-soft:#f6ecd6;
+  --ok:#2a7a3f; --ok-soft:#e2f2e6; --ng:#b23a2e; --ng-soft:#f8e3e0;
+  --display:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+  --body:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#101a18; --surface:#16231f; --ink:#e4eeea; --muted:#9bb3ac; --line:#2a3d38;
+  --accent:#6cc4ae; --accent-soft:#1d3530; --gold:#e0b45a; --gold-soft:#33291a;
+  --ok:#72c98a; --ok-soft:#1a3322; --ng:#ef8a7e; --ng-soft:#3a1f1c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#101a18; --surface:#16231f; --ink:#e4eeea; --muted:#9bb3ac; --line:#2a3d38;
+  --accent:#6cc4ae; --accent-soft:#1d3530; --gold:#e0b45a; --gold-soft:#33291a;
+  --ok:#72c98a; --ok-soft:#1a3322; --ng:#ef8a7e; --ng-soft:#3a1f1c; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.8}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{padding-block:40px 24px;border-bottom:1px solid var(--line);background:var(--surface)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(28px,5vw,40px);line-height:1.25;margin:6px 0 10px;text-wrap:balance}
+.lead{color:var(--muted);max-width:62ch;margin:0}
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+nav.toc a{flex:none;font-size:13.5px;color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:999px;white-space:nowrap}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--accent-soft);color:var(--accent);outline:none}
+main{padding-block:12px 64px}
+section.chap{padding-top:36px;scroll-margin-top:64px}
+h2{font-family:var(--display);font-weight:900;font-size:24px;margin:0 0 4px;display:flex;gap:12px;align-items:baseline;text-wrap:balance}
+h2 .no{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--gold)}
+h3{font-family:var(--display);font-weight:700;font-size:17.5px;margin:22px 0 6px}
+p{margin:6px 0}
+ul{margin:6px 0;padding-left:1.3em}
+li{margin:3px 0}
+.key{font-weight:700;color:var(--accent)}
+.sub{color:var(--muted);font-size:14px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+.formula{font-family:var(--mono);font-size:16px;background:var(--gold-soft);border-radius:8px;padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.formula small{font-family:var(--body);font-size:13px;color:var(--muted);white-space:normal;display:block;margin-top:4px}
+.tip{border-left:3px solid var(--gold);padding:4px 0 4px 14px;margin:12px 0;color:var(--ink)}
+.tip b{color:var(--gold)}
+.tbl{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:520px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-weight:700;color:var(--muted);font-size:13px;background:var(--accent-soft)}
+td.num{font-variant-numeric:tabular-nums;font-family:var(--mono)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.two>*{min-width:0}
+figure{margin:14px 0}
+figure svg{width:100%;height:auto;display:block;max-width:100%}
+figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+svg .ax{stroke:var(--muted);stroke-width:1.5;fill:none}
+svg .c1{stroke:var(--accent);stroke-width:2.5;fill:none}
+svg .c2{stroke:var(--gold);stroke-width:2.5;fill:none}
+svg .c3{stroke:var(--accent);stroke-width:2.5;fill:none;stroke-dasharray:6 5}
+svg .gd{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4;fill:none}
+svg text{fill:var(--ink);font-family:var(--body);font-size:13px}
+svg text.m{fill:var(--muted);font-size:12px}
+svg .dot{fill:var(--ink)}
+svg .arr{fill:var(--gold)}
+
+/* flashcards */
+.fc-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+button{font-family:var(--body);font-size:14px;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:700}
+button.sel{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;min-height:190px;padding:24px;display:flex;flex-direction:column;justify-content:center;gap:10px;cursor:pointer;user-select:none}
+.card .cat{font-family:var(--mono);font-size:12px;color:var(--gold);letter-spacing:.08em}
+.card .q{font-family:var(--display);font-size:20px;font-weight:700;line-height:1.5}
+.card .a{font-size:15.5px;border-top:1px dashed var(--line);padding-top:12px}
+.card .hint{font-size:12.5px;color:var(--muted)}
+.progress{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;flex:1 1 120px}
+.pbar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+
+/* practice */
+.prob{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+.prob .ph{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.prob .tag{font-family:var(--mono);font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.prob .tag.calc{background:var(--gold-soft);color:var(--gold)}
+.prob .qt{font-weight:500;margin:8px 0}
+.opts{display:grid;gap:6px;margin:8px 0}
+.opts label{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.opts label:hover{border-color:var(--accent)}
+.opts input{margin-top:6px;accent-color:var(--accent)}
+.opts label.right{background:var(--ok-soft);border-color:var(--ok)}
+.opts label.wrong{background:var(--ng-soft);border-color:var(--ng)}
+.res{font-weight:700;margin-left:8px}
+.res.ok{color:var(--ok)} .res.ng{color:var(--ng)}
+.ans{background:var(--accent-soft);border-radius:8px;padding:12px 14px;margin-top:10px}
+.ans .formula{background:var(--surface)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+input.numin{font-family:var(--mono);font-size:15px;width:9em;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.score{font-family:var(--display);font-weight:700}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-block:20px 40px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">Money &amp; Banking · 期末対策</div>
+    <h1>貨幣金融論ノート</h1>
+    <p class="lead">貨幣の機能から信用創造、金利、中央銀行と金融政策まで。要点を読んだら、一問一答と練習問題で確認しましょう。</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="章">
+  <div class="wrap">
+    <a href="#ch1">1 貨幣</a><a href="#ch2">2 信用創造</a><a href="#ch3">3 貨幣需要</a><a href="#ch4">4 金利</a><a href="#ch5">5 金融システム</a><a href="#ch6">6 中央銀行・政策</a><a href="#ch7">7 IS-LM</a><a href="#ch8">8 AD-AS（第15講）</a><a href="#formulas">公式一覧</a><a href="#cards">一問一答</a><a href="#practice">練習問題</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section class="chap" id="ch1">
+  <h2><span class="no">01</span>貨幣とは何か</h2>
+  <h3>貨幣の3つの機能</h3>
+  <ul>
+    <li><span class="key">交換手段（決済手段）</span>：物々交換の「欲望の二重の一致」を不要にする。</li>
+    <li><span class="key">価値尺度（計算単位）</span>：あらゆる財の価格を共通の単位で表す。</li>
+    <li><span class="key">価値保存手段</span>：購買力を将来に持ち越す。ただしインフレで目減りする。</li>
+  </ul>
+  <h3>マネーストック（日本の統計）</h3>
+  <div class="tbl"><table>
+    <tr><th>指標</th><th>中身</th><th>覚え方</th></tr>
+    <tr><td><b>M1</b></td><td>現金通貨 ＋ 預金通貨（要求払預金）</td><td>すぐ使えるお金</td></tr>
+    <tr><td><b>M2</b></td><td>現金通貨 ＋ 国内銀行等の預金（定期性・CD含む）</td><td>ゆうちょ等を含まない</td></tr>
+    <tr><td><b>M3</b></td><td>M1 ＋ 準通貨 ＋ CD（全預金取扱機関）</td><td>ゆうちょ等も含む</td></tr>
+    <tr><td><b>広義流動性</b></td><td>M3 ＋ 投資信託・国債・金融債など</td><td>最も広い</td></tr>
+  </table></div>
+  <div class="box">
+    <b>マネタリーベース（ハイパワード・マネー）H</b> ＝ 現金通貨（日銀券＋貨幣） ＋ 日銀当座預金<br>
+    <span class="sub">中央銀行が直接供給するお金。マネーストック M は「民間（金融機関以外）が持つお金」で、両者は信用乗数でつながる。</span>
+  </div>
+  <div class="tip"><b>試験の注意</b>　マネーストックの保有主体に金融機関と中央政府は含まれない。預金のうち<b>預金通貨</b>は普通・当座など要求払預金だけ。</div>
+</section>
+
+<section class="chap" id="ch2">
+  <h2><span class="no">02</span>信用創造と信用乗数</h2>
+  <p>銀行は受け入れた預金の一部を準備として残し、残りを貸し出す。貸出は別の銀行の預金になり、さらに貸し出される。これを繰り返すと、最初の預金の何倍もの預金が生まれる。</p>
+  <div class="two">
+    <div class="box">
+      <h3 style="margin-top:0">単純な信用創造</h3>
+      <div class="formula">ΔD = ΔD₀ / r<small>r：預金準備率。現金漏出なしの場合。</small></div>
+      <p class="sub">例：本源的預金100、r = 0.1 → 預金総額1000、<b>新たに創造された預金は900</b>（1000 − 100）。</p>
+    </div>
+    <div class="box">
+      <h3 style="margin-top:0">信用乗数（貨幣乗数）</h3>
+      <div class="formula">M = m·H,　m = (c + 1)/(c + r)<small>c：現金預金比率 C/D、r：準備預金比率 R/D</small></div>
+      <p class="sub">導出：M = C + D、H = C + R。両辺を D で割ると M/H = (c+1)/(c+r)。</p>
+    </div>
+  </div>
+  <figure>
+    <svg viewBox="0 0 640 170" role="img" aria-label="信用創造の連鎖：預金100から貸出90、預金90から貸出81と続く">
+      <g font-size="13">
+        <rect x="10" y="40" width="110" height="56" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/>
+        <text x="65" y="63" text-anchor="middle">A銀行 預金</text><text x="65" y="84" text-anchor="middle" font-family="var(--mono)">100</text>
+        <rect x="220" y="40" width="110" height="56" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/>
+        <text x="275" y="63" text-anchor="middle">B銀行 預金</text><text x="275" y="84" text-anchor="middle" font-family="var(--mono)">90</text>
+        <rect x="430" y="40" width="110" height="56" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/>
+        <text x="485" y="63" text-anchor="middle">C銀行 預金</text><text x="485" y="84" text-anchor="middle" font-family="var(--mono)">81</text>
+        <text x="600" y="74" text-anchor="middle" fill="var(--muted)">…</text>
+        <path d="M122 68 H212" class="c2"/><polygon points="212,62 220,68 212,74" class="arr"/>
+        <path d="M332 68 H422" class="c2"/><polygon points="422,62 430,68 422,74" class="arr"/>
+        <text x="170" y="58" text-anchor="middle" class="m">貸出 90</text>
+        <text x="380" y="58" text-anchor="middle" class="m">貸出 81</text>
+        <text x="65" y="122" text-anchor="middle" class="m">準備 10</text>
+        <text x="275" y="122" text-anchor="middle" class="m">準備 9</text>
+        <text x="485" y="122" text-anchor="middle" class="m">準備 8.1</text>
+        <text x="320" y="156" text-anchor="middle">合計 100 + 90 + 81 + … = 100 / 0.1 = 1000</text>
+      </g>
+    </svg>
+    <figcaption>準備率 r = 0.1、現金漏出なしの場合の信用創造。</figcaption>
+  </figure>
+  <div class="tip"><b>ポイント</b>　c や r が上がると信用乗数は小さくなる。実際には「準備が先にあって貸出が決まる」のではなく「貸出が預金を生む」という内生的貨幣供給論の見方もあり、論述で問われることがある。</div>
+</section>
+
+<section class="chap" id="ch3">
+  <h2><span class="no">03</span>貨幣需要</h2>
+  <h3>古典派：貨幣数量説</h3>
+  <div class="two">
+    <div class="formula">MV = PY<small>フィッシャーの交換方程式。V：流通速度</small></div>
+    <div class="formula">M = kPY<small>ケンブリッジ方程式。k：マーシャルの k（= 1/V）</small></div>
+  </div>
+  <p>V（または k）と Y が一定なら、M の増加は P の比例的上昇をもたらす（<span class="key">貨幣の中立性</span>）。変化率で書くと <b>ΔM/M + ΔV/V = ΔP/P + ΔY/Y</b>。</p>
+  <h3>ケインズ：流動性選好説</h3>
+  <ul>
+    <li><span class="key">取引動機</span>・<span class="key">予備的動機</span>：所得 Y の増加関数 → L₁(Y)</li>
+    <li><span class="key">投機的動機</span>：利子率 i の減少関数 → L₂(i)。利子率が低い（債券価格が高い）と、債券価格の下落を予想して貨幣で持つ。</li>
+  </ul>
+  <div class="formula">M/P = L(Y, i) = L₁(Y) + L₂(i)</div>
+  <p><span class="key">流動性の罠</span>：利子率が十分低いと、貨幣需要が無限に弾力的になり、貨幣を増やしても利子率が下がらない（LM 曲線が水平）。</p>
+  <h3>その他の理論</h3>
+  <ul>
+    <li><b>ボーモル＝トービン</b>（在庫理論）：取引需要も利子率に依存。M/P = √(bY / 2i)。</li>
+    <li><b>トービン</b>（資産選択理論）：リスク回避から、安全資産としての貨幣と債券を組み合わせて保有。</li>
+    <li><b>フリードマン</b>（新貨幣数量説）：貨幣需要は恒常所得に依存し安定的 → k% ルールを提唱。</li>
+  </ul>
+</section>
+
+<section class="chap" id="ch4">
+  <h2><span class="no">04</span>金利と債券価格</h2>
+  <h3>割引現在価値</h3>
+  <div class="formula">PV = C₁/(1+i) + C₂/(1+i)² + … + (Cₙ + F)/(1+i)ⁿ</div>
+  <div class="two">
+    <div class="formula">P = C / i<small>コンソル債（永久債）。毎期 C を永久に受け取る。</small></div>
+    <div class="formula">P = F / (1+i)<small>1年後に F を受け取る割引債。</small></div>
+  </div>
+  <figure>
+    <svg viewBox="0 0 640 260" role="img" aria-label="債券価格と利子率は右下がりの関係">
+      <line x1="60" y1="20" x2="60" y2="220" class="ax"/><line x1="60" y1="220" x2="600" y2="220" class="ax"/>
+      <polyline points="112.0,20.0 125.0,60.0 138.0,86.7 151.0,105.7 164.0,120.0 177.0,131.1 190.0,140.0 203.0,147.3 216.0,153.3 229.0,158.5 242.0,162.9 255.0,166.7 268.0,170.0 281.0,172.9 294.0,175.6 307.0,177.9 320.0,180.0 333.0,181.9 346.0,183.6 359.0,185.2 372.0,186.7 385.0,188.0 398.0,189.2 411.0,190.4 424.0,191.4 437.0,192.4 450.0,193.3 463.0,194.2 476.0,195.0 489.0,195.8 502.0,196.5 515.0,197.1 528.0,197.8 541.0,198.4 554.0,198.9 567.0,199.5 580.0,200.0" class="c1"/>
+      <line x1="190" y1="220" x2="190" y2="140" class="gd"/><line x1="60" y1="140" x2="190" y2="140" class="gd"/>
+      <line x1="320" y1="220" x2="320" y2="180" class="gd"/><line x1="60" y1="180" x2="320" y2="180" class="gd"/>
+      <circle cx="190" cy="140" r="4" class="dot"/><circle cx="320" cy="180" r="4" class="dot"/>
+      <text x="40" y="30" text-anchor="end" style="font-size:13px">P</text>
+      <text x="600" y="244" text-anchor="end">利子率 i</text>
+      <text x="190" y="240" text-anchor="middle" class="m">5%</text>
+      <text x="320" y="240" text-anchor="middle" class="m">10%</text>
+      <text x="52" y="144" text-anchor="end" class="m">100</text>
+      <text x="52" y="184" text-anchor="end" class="m">50</text>
+      <text x="380" y="160" class="m">P = 5 / i（コンソル債、C = 5）</text>
+    </svg>
+    <figcaption>利子率が上がると債券価格は下がる（逆相関）。i が 5% → 10% で価格は 100 → 50。</figcaption>
+  </figure>
+  <h3>名目金利と実質金利</h3>
+  <div class="formula">i ≒ r + πᵉ<small>フィッシャー方程式。i：名目金利、r：実質金利、πᵉ：期待インフレ率</small></div>
+  <h3>金利の期間構造（イールドカーブ）</h3>
+  <ul>
+    <li><span class="key">期待仮説</span>：長期金利 ≒ 将来の短期金利の予想の平均。2年物 ≒ (i₁ + i₁ᵉ₊₁)/2。</li>
+    <li><span class="key">流動性プレミアム仮説</span>：期待仮説 ＋ 期間に応じたプレミアム → 通常は右上がり。</li>
+    <li><span class="key">市場分断仮説</span>：期間ごとに市場が分かれ、それぞれの需給で決まる。</li>
+  </ul>
+  <div class="tip"><b>ポイント</b>　逆イールド（短期 &gt; 長期）は将来の利下げ予想、つまり景気後退のサインとされる。</div>
+</section>
+
+<section class="chap" id="ch5">
+  <h2><span class="no">05</span>金融システムと銀行</h2>
+  <div class="two">
+    <div class="box"><h3 style="margin-top:0">直接金融</h3><p>資金の借り手が発行する株式・社債を、貸し手が直接購入。リスクは<b>投資家</b>が負う。例：証券市場。</p></div>
+    <div class="box"><h3 style="margin-top:0">間接金融</h3><p>銀行が預金を集めて貸し出す。リスクは<b>銀行</b>が負う。日本は伝統的に間接金融の比重が高い。</p></div>
+  </div>
+  <h3>情報の非対称性</h3>
+  <div class="tbl"><table>
+    <tr><th></th><th>いつ起きる</th><th>内容</th><th>対策</th></tr>
+    <tr><td><b>逆選択</b></td><td>契約<b>前</b></td><td>高金利でも借りたいのはリスクの高い借り手ばかりになる（レモン市場）</td><td>審査（スクリーニング）、担保、信用割当</td></tr>
+    <tr><td><b>モラルハザード</b></td><td>契約<b>後</b></td><td>借り手が資金をリスクの高い用途に使う</td><td>モニタリング、契約条項（コベナンツ）</td></tr>
+  </table></div>
+  <h3>銀行の機能</h3>
+  <ul>
+    <li><span class="key">金融仲介機能</span>：資産変換（小口・短期・安全な預金 → 大口・長期・リスクのある貸出）</li>
+    <li><span class="key">信用創造機能</span>：貸出を通じて預金通貨を生む</li>
+    <li><span class="key">決済機能</span>：振込・手形・口座振替</li>
+  </ul>
+  <h3>銀行の不安定性とセーフティネット</h3>
+  <ul>
+    <li><b>取り付け（バンクラン）</b>：短期の預金で長期の貸出を賄う満期変換が原因。ダイアモンド＝ディビッグモデル。</li>
+    <li><b>システミック・リスク</b>：1行の破綻が連鎖的に広がる。</li>
+    <li><b>預金保険制度</b>（日本はペイオフ：1金融機関ごと元本1,000万円＋利息まで保護。決済用預金は全額）</li>
+    <li><b>最後の貸し手（LLR）</b>：中央銀行が一時的な流動性不足の銀行に資金を貸す。バジョットの原則（担保をとって高い金利で無制限に）。</li>
+    <li><b>自己資本比率規制（バーゼル規制）</b>：自己資本 ÷ リスク資産 ≥ 8%（国際統一基準）。国内基準は 4%。</li>
+  </ul>
+</section>
+
+<section class="chap" id="ch6">
+  <h2><span class="no">06</span>中央銀行と金融政策</h2>
+  <h3>日本銀行の3つの役割</h3>
+  <ul>
+    <li><span class="key">発券銀行</span>：日本銀行券を発行する唯一の機関</li>
+    <li><span class="key">銀行の銀行</span>：金融機関の当座預金を受け入れ、貸出を行う</li>
+    <li><span class="key">政府の銀行</span>：国庫金の出納（国債の直接引受は財政法5条で原則禁止）</li>
+  </ul>
+  <p>目的（日本銀行法）：<b>物価の安定</b>を図ることを通じて国民経済の健全な発展に資すること、および<b>金融システムの安定</b>。2013年から「2%の物価安定の目標」。</p>
+  <h3>伝統的な政策手段</h3>
+  <div class="tbl"><table>
+    <tr><th>手段</th><th>緩和</th><th>引き締め</th><th>現状</th></tr>
+    <tr><td>公開市場操作</td><td>買いオペ（資金供給）</td><td>売りオペ（資金吸収）</td><td>現在の中心的手段</td></tr>
+    <tr><td>預金準備率操作</td><td>準備率引き下げ</td><td>準備率引き上げ</td><td>1991年以降変更なし</td></tr>
+    <tr><td>基準貸付利率（旧公定歩合）</td><td>引き下げ</td><td>引き上げ</td><td>補完貸付の上限金利の役割</td></tr>
+  </table></div>
+  <p>操作目標（政策金利）は<b>無担保コールレート（オーバーナイト物）</b>。</p>
+  <h3>非伝統的金融政策（日本の流れ）</h3>
+  <div class="tbl"><table>
+    <tr><th>年</th><th>政策</th></tr>
+    <tr><td class="num">1999</td><td>ゼロ金利政策（時間軸政策・フォワードガイダンスの先駆け）</td></tr>
+    <tr><td class="num">2001–06</td><td>量的緩和政策（操作目標を日銀当座預金残高へ）</td></tr>
+    <tr><td class="num">2013</td><td>量的・質的金融緩和（QQE）、2%物価目標、操作目標をマネタリーベースへ</td></tr>
+    <tr><td class="num">2016</td><td>マイナス金利政策（1月）、長短金利操作＝イールドカーブ・コントロール（9月）</td></tr>
+    <tr><td class="num">2024</td><td>3月にマイナス金利・YCC を終了し政策金利を引き上げ。以降、段階的に利上げ</td></tr>
+  </table></div>
+  <p class="sub">最新の政策金利の水準は講義資料や日銀の発表で確認してください。</p>
+  <h3>波及経路（トランスミッション・メカニズム）</h3>
+  <ul>
+    <li><b>金利チャネル</b>：短期金利 → 長期金利 → 投資・消費</li>
+    <li><b>資産価格チャネル</b>：株価・地価 → 資産効果、トービンの q</li>
+    <li><b>為替チャネル</b>：金利低下 → 円安 → 純輸出増</li>
+    <li><b>信用（貸出）チャネル</b>：銀行貸出やバランスシートを通じた効果</li>
+    <li><b>期待チャネル</b>：インフレ期待 → 実質金利低下</li>
+  </ul>
+  <h3>政策運営の考え方</h3>
+  <div class="formula">i = r* + π + 0.5(π − π*) + 0.5(Y − Y*)/Y*<small>テイラー・ルール。r*：均衡実質金利、π*：目標インフレ率</small></div>
+  <ul>
+    <li><b>ルール vs 裁量</b>：裁量は<span class="key">時間的不整合（動学的不整合）</span>を生み、インフレバイアスが起きる（キドランド＝プレスコット、バロー＝ゴードン）。対策は中央銀行の独立性、保守的な総裁、インフレ・ターゲット。</li>
+    <li><b>ゼロ金利制約（ZLB）</b>：名目金利は大きくマイナスにできないため、非伝統的政策が必要になる。</li>
+  </ul>
+</section>
+
+<section class="chap" id="ch7">
+  <h2><span class="no">07</span>IS-LM と金融政策の効果</h2>
+  <div class="two">
+    <div>
+      <p><span class="key">IS 曲線</span>：財市場の均衡（Y = C + I(i) + G）。右下がり。</p>
+      <p><span class="key">LM 曲線</span>：貨幣市場の均衡（M/P = L(Y, i)）。右上がり。</p>
+      <p><b>金融緩和</b>（M↑）→ LM が右シフト → 利子率↓、所得↑。</p>
+      <p class="sub">投資の利子弾力性が小さい（IS が急）ほど、流動性の罠に近い（LM が水平）ほど、金融政策は効きにくい。</p>
+    </div>
+    <figure style="margin:0">
+      <svg viewBox="0 0 320 260" role="img" aria-label="LM曲線が右にシフトし、利子率が下がり所得が増える">
+        <line x1="40" y1="16" x2="40" y2="220" class="ax"/><line x1="40" y1="220" x2="306" y2="220" class="ax"/>
+        <text x="30" y="24" text-anchor="end">i</text><text x="306" y="244" text-anchor="end">Y</text>
+        <path d="M70 40 L280 200" class="c2"/><text x="284" y="198" class="m">IS</text>
+        <path d="M60 200 L230 50" class="c1"/><text x="234" y="50" class="m">LM</text>
+        <path d="M110 200 L280 50" class="c3"/><text x="270" y="40" class="m">LM′</text>
+        <circle cx="160" cy="111" r="4" class="dot"/><circle cx="189" cy="131" r="4" class="dot"/>
+        <line x1="160" y1="111" x2="160" y2="220" class="gd"/><line x1="189" y1="131" x2="189" y2="220" class="gd"/>
+        <line x1="40" y1="111" x2="160" y2="111" class="gd"/><line x1="40" y1="131" x2="189" y2="131" class="gd"/>
+        <text x="160" y="236" text-anchor="middle" class="m">Y₀</text><text x="196" y="236" text-anchor="middle" class="m">Y₁</text>
+        <text x="34" y="115" text-anchor="end" class="m">i₀</text><text x="34" y="139" text-anchor="end" class="m">i₁</text><!-- i0 at 111, i1 at 131 -->
+      </svg>
+      <figcaption>金融緩和で LM → LM′。</figcaption>
+    </figure>
+  </div>
+  <div class="tbl"><table>
+    <tr><th>ケース</th><th>金融政策</th><th>財政政策</th></tr>
+    <tr><td>流動性の罠（LM 水平）</td><td>無効</td><td>有効（クラウディング・アウトなし）</td></tr>
+    <tr><td>古典派ケース（LM 垂直）</td><td>有効</td><td>無効（完全なクラウディング・アウト）</td></tr>
+    <tr><td>投資が利子非弾力的（IS 垂直）</td><td>無効</td><td>有効</td></tr>
+  </table></div>
+</section>
+
+<section class="chap" id="ch8">
+  <h2><span class="no">08</span>物価決定モデル（AD-AS）</h2>
+  <p class="sub">放送通信大学 화폐금융론 第15講「물가결정모형」（김상수 교수）の講義スライドをもとにまとめています。</p>
+  <h3>総需要曲線（AD曲線）</h3>
+  <ul>
+    <li><b>定義</b>：物価と、均衡状態で決まる国民所得（総生産＝総需要）の関係を表す曲線。右下がり。</li>
+    <li><b>導出</b>：国内総需要は C + I + G で、IS曲線とLM曲線の交点の国民所得に等しい。
+      <br>物価↑ → 貨幣需要↑ → <b>LM曲線が左（上）へ移動</b> → 均衡国民所得↓
+      <br>物価↓ → 貨幣需要↓ → <b>LM曲線が右（下）へ移動</b> → 均衡国民所得↑</li>
+    <li><b>ADの移動</b>：物価水準が同じでも、国民所得（総需要）が変わると曲線が動く。
+      <br>IS または LM が右へ → AD も右へ ／ IS または LM が左へ → AD も左へ</li>
+  </ul>
+  <div class="two">
+    <div class="box"><b>拡張的な財政・金融政策</b><br>独立的消費↑、投資↑、政府支出↑、租税収入↓、通貨供給量↑ → <span class="key">AD が右へ移動</span></div>
+    <div class="box"><b>緊縮的な財政・金融政策</b><br>独立的消費↓、投資↓、政府支出↓、租税収入↑、通貨供給量↓ → <span class="key">AD が左へ移動</span></div>
+  </div>
+  <h3>総供給曲線（AS曲線）</h3>
+  <p>物価と総供給量の関係を表す曲線。総供給量は供給主体（企業）が決め、生産要素の価格（労働の価格＝賃金）の調整がカギになる。</p>
+  <div class="tbl"><table>
+    <tr><th></th><th>期間の考え方</th><th>形</th><th>理由</th></tr>
+    <tr><td><b>短期AS（SAS）</b></td><td>賃金が調整される前の期間</td><td>右上がり</td><td>物価↑ → 収入↑、費用は不変 → 利潤↑ → 生産量↑</td></tr>
+    <tr><td><b>長期AS（LAS）</b></td><td>賃金が十分調整される期間</td><td>完全雇用国民所得 y<sub>f</sub> で<b>垂直</b></td><td>長期には国民所得は自然失業率のもとの水準（完全雇用国民所得）に収れんする</td></tr>
+  </table></div>
+  <p>短期均衡は、ADとSASが一致する点。</p>
+  <h3>長期への調整（自律調整メカニズム）</h3>
+  <figure>
+    <svg viewBox="0 0 340 260" role="img" aria-label="不況時にSASが右へ移動し、長期均衡で完全雇用国民所得に戻る">
+      <line x1="40" y1="16" x2="40" y2="220" class="ax"/><line x1="40" y1="220" x2="326" y2="220" class="ax"/>
+      <text x="30" y="24" text-anchor="end">P</text><text x="326" y="244" text-anchor="end">y</text>
+      <line x1="195" y1="20" x2="195" y2="220" class="c1"/><text x="199" y="32" class="m">LAS</text>
+      <path d="M70 40 L280 200" class="c2"/><text x="284" y="204" class="m">AD</text>
+      <path d="M70 190 L260 50" class="c1"/><text x="264" y="50" class="m">SAS₁</text>
+      <path d="M120 190 L310 50" class="c3"/><text x="300" y="40" class="m">SAS₂</text>
+      <circle cx="170" cy="116" r="4" class="dot"/><text x="150" y="108" class="m">A</text>
+      <circle cx="195" cy="135" r="4" class="dot"/><text x="201" y="150" class="m">C</text>
+      <text x="170" y="236" text-anchor="middle" class="m">y₁</text><text x="195" y="236" text-anchor="start" class="m" dx="6">y<tspan font-size="10">f</tspan></text>
+    </svg>
+    <figcaption>不況（y₁ &lt; y<sub>f</sub>）：賃金下落 → SAS が右へ移動 → 物価が下がりながら y<sub>f</sub> に戻る。</figcaption>
+  </figure>
+  <div class="tbl"><table>
+    <tr><th></th><th>不況（景気低迷）</th><th>過熱（景気過熱）</th></tr>
+    <tr><td>短期均衡所得</td><td>y &lt; 完全雇用国民所得</td><td>y &gt; 完全雇用国民所得</td></tr>
+    <tr><td>労働市場</td><td>労働需要が少なく<b>超過供給</b>（失業率 &gt; 自然失業率）</td><td>労働供給が少なく<b>超過需要</b>（失業率 &lt; 自然失業率）</td></tr>
+    <tr><td>賃金</td><td>下落</td><td>上昇</td></tr>
+    <tr><td>SAS</td><td><b>右へ移動</b>（超過供給がある限り続く）</td><td><b>左へ移動</b>（超過需要がある限り続く）</td></tr>
+    <tr><td>終点</td><td colspan="2">完全雇用国民所得に達するとそれ以上動かない</td></tr>
+  </table></div>
+  <p><b>自然失業率</b>（natural rate of unemployment）：完全雇用状態の失業率。労働需要↑ → 失業率 &lt; 自然失業率 → 賃金上昇、労働需要↓ → 失業率 &gt; 自然失業率 → 賃金下落。</p>
+  <h3>自律調整メカニズムをめぐる2つの立場</h3>
+  <div class="two">
+    <div class="box"><b>通貨主義学派</b><br>政府が財政・通貨政策で積極的に介入するより、<b>市場の自律調整を待つ</b>方がよい。根拠：賃金が比較的<b>伸縮的</b>で、超過需要・超過供給が出れば素早く賃金が動き、SAS を動かす。</div>
+    <div class="box"><b>ケインズ学派</b><br>長期には解決しても、それまでの経済問題を放置できないので<b>積極的に介入</b>すべき。根拠：賃金は<b>下方硬直性</b>を持ち、失業（超過供給）が出てもすぐには下がらない。</div>
+  </div>
+  <div class="tip"><b>政府介入のグラフ</b>　不況時は拡張的政策で AD を右へ動かし、y<sub>f</sub> に早く戻す（SAS の調整を待つより速い）。過熱時は緊縮的政策で AD を左へ動かす。ただし、介入しない場合と比べて<b>物価は高め</b>（不況時）になる点に注意。</div>
+  <p class="sub">試験では「AD・SAS・LAS のグラフを描き、不況または過熱時に何が動くかを説明させる」形が出やすい分野です。</p>
+</section>
+
+<section class="chap" id="formulas">
+  <h2><span class="no">★</span>公式一覧</h2>
+  <div class="tbl"><table>
+    <tr><th>公式</th><th>名前・意味</th></tr>
+    <tr><td class="num">H = C + R</td><td>マネタリーベース</td></tr>
+    <tr><td class="num">M = C + D</td><td>マネーストック</td></tr>
+    <tr><td class="num">m = (c+1)/(c+r)</td><td>信用乗数</td></tr>
+    <tr><td class="num">ΔD = ΔD₀/r</td><td>単純な信用創造</td></tr>
+    <tr><td class="num">MV = PY</td><td>交換方程式</td></tr>
+    <tr><td class="num">M = kPY,  k = 1/V</td><td>ケンブリッジ方程式</td></tr>
+    <tr><td class="num">gM + gV = π + gY</td><td>数量方程式の変化率版</td></tr>
+    <tr><td class="num">i ≒ r + πᵉ</td><td>フィッシャー方程式</td></tr>
+    <tr><td class="num">P = C/i</td><td>コンソル債価格</td></tr>
+    <tr><td class="num">P = F/(1+i)ⁿ</td><td>割引債価格</td></tr>
+    <tr><td class="num">i₂ ≒ (i₁ + i₁ᵉ)/2</td><td>期待仮説（2年物）</td></tr>
+    <tr><td class="num">i = r* + π + 0.5(π−π*) + 0.5·gap</td><td>テイラー・ルール</td></tr>
+    <tr><td class="num">自己資本 / リスク資産 ≥ 8%</td><td>バーゼル規制（国際基準）</td></tr>
+  </table></div>
+</section>
+
+<section class="chap" id="cards">
+  <h2><span class="no">Q&amp;A</span>一問一答</h2>
+  <p class="sub">カードをタップ（または Space キー）で答えを表示。「覚えた」を押したカードは次から出ません。進み具合はこのブラウザに保存されます。</p>
+  <div class="fc-bar" id="fcFilter"></div>
+  <div class="card" id="fcCard" tabindex="0" role="button" aria-live="polite">
+    <div class="cat" id="fcCat"></div>
+    <div class="q" id="fcQ"></div>
+    <div class="a" id="fcA" hidden></div>
+    <div class="hint" id="fcHint">タップで答えを表示</div>
+  </div>
+  <div class="fc-bar">
+    <button id="fcPrev" type="button">← 前へ</button>
+    <button id="fcAgain" type="button">もう一度</button>
+    <button id="fcKnow" type="button" class="pri">覚えた ✓</button>
+    <button id="fcNext" type="button">次へ →</button>
+  </div>
+  <div class="fc-bar">
+    <span class="progress" id="fcProg"></span><span class="pbar"><i id="fcBar"></i></span>
+    <button id="fcShuffle" type="button">シャッフル</button>
+    <button id="fcReset" type="button">記録をリセット</button>
+  </div>
+</section>
+
+<section class="chap" id="practice">
+  <h2><span class="no">EX</span>練習問題</h2>
+  <p class="sub">選択問題は「答え合わせ」で自動採点。計算問題は数値を入れて確認し、解説で手順を見てください。</p>
+  <div id="probs"></div>
+  <div class="box"><span class="score" id="score">正解 0 / 0</span> <button id="resetProbs" type="button" style="margin-left:10px">全部解き直す</button></div>
+</section>
+
+</main>
+<footer><div class="wrap">一般的な学部レベルの範囲でまとめています。授業の範囲・用語・記号は担当教員の資料を優先してください。</div></footer>
+
+<script>
+(function(){
+  const S = {
+    get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+    set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  };
+
+  /* ---------- 一問一答 ---------- */
+  const CARDS = [
+    ["貨幣","貨幣の3つの機能は？","交換手段（決済手段）、価値尺度（計算単位）、価値保存手段"],
+    ["貨幣","物々交換で必要になる「欲望の二重の一致」とは？","自分が欲しい物を持ち、かつ自分の物を欲しがる相手を見つけなければ交換できないこと"],
+    ["貨幣","M1 の構成は？","現金通貨 ＋ 預金通貨（要求払預金）"],
+    ["貨幣","マネタリーベースの構成は？","現金通貨（日銀券発行高＋貨幣流通高） ＋ 日銀当座預金"],
+    ["貨幣","マネーストックの保有主体に含まれないのは？","金融機関と中央政府"],
+    ["貨幣","準通貨とは？","定期預金など、解約すれば決済に使える預金（定期性預金）"],
+    ["信用創造","信用乗数 m を c と r で表すと？","m = (c + 1)/(c + r)"],
+    ["信用創造","現金預金比率 c が上がると信用乗数は？","小さくなる"],
+    ["信用創造","本源的預金とは？","銀行の外から最初に持ち込まれた現金による預金。これを元に派生的預金が生まれる"],
+    ["信用創造","準備率10%、本源的預金100のとき新たに創造される預金は？","900（総額1000 − 100）"],
+    ["貨幣需要","ケインズの貨幣保有の3動機は？","取引動機、予備的動機、投機的動機"],
+    ["貨幣需要","投機的動機による貨幣需要は利子率とどんな関係？","利子率の減少関数（利子率が低いほど多く保有）"],
+    ["貨幣需要","流動性の罠とは？","利子率が下限に近く、貨幣需要が無限に弾力的になり、貨幣供給を増やしても利子率が下がらない状態"],
+    ["貨幣需要","マーシャルの k と流通速度 V の関係は？","k = 1/V"],
+    ["貨幣需要","貨幣の中立性とは？","貨幣量の変化が物価など名目変数だけを変え、実質GDPなど実質変数に影響しないこと"],
+    ["貨幣需要","フリードマンが提唱した k% ルールとは？","貨幣供給量を毎年一定率で増やす政策ルール"],
+    ["金利","利子率が上がると債券価格は？","下がる（逆相関）"],
+    ["金利","コンソル債の価格式は？","P = C / i"],
+    ["金利","フィッシャー方程式は？","名目金利 ≒ 実質金利 ＋ 期待インフレ率"],
+    ["金利","長期金利を将来の短期金利予想の平均とみる説は？","期待仮説"],
+    ["金利","イールドカーブが通常右上がりになる理由を説明する説は？","流動性プレミアム仮説（タームプレミアム）"],
+    ["金融システム","直接金融と間接金融の違いは？","直接金融は投資家が借り手の証券を直接買いリスクを負う。間接金融は銀行が仲介しリスクを負う"],
+    ["金融システム","逆選択は契約の前と後どちら？","前（隠された情報）"],
+    ["金融システム","モラルハザードは契約の前と後どちら？","後（隠された行動）"],
+    ["金融システム","銀行の資産変換機能とは？","小口・短期・安全な預金を、大口・長期・リスクのある貸出に変換すること"],
+    ["金融システム","日本のペイオフで保護される範囲は？","1金融機関ごとに預金者1人あたり元本1,000万円とその利息。決済用預金は全額"],
+    ["金融システム","バーゼル規制の国際統一基準での自己資本比率は？","8%以上"],
+    ["金融システム","バジョットの原則とは？","最後の貸し手は、良い担保をとって、高い金利で、制限なく貸すべきという原則"],
+    ["中央銀行","日本銀行の3つの役割は？","発券銀行、銀行の銀行、政府の銀行"],
+    ["中央銀行","日本銀行の政策金利（操作目標）は？","無担保コールレート（オーバーナイト物）"],
+    ["中央銀行","買いオペの効果は？","市場に資金を供給 → 短期金利が低下（金融緩和）"],
+    ["中央銀行","中央銀行による国債の直接引受を原則禁止している法律は？","財政法第5条"],
+    ["中央銀行","2013年に導入された日銀の政策は？","量的・質的金融緩和（QQE）と2%の物価安定目標"],
+    ["中央銀行","イールドカーブ・コントロールとは？","短期金利だけでなく長期金利（10年国債利回り）にも目標を設けて操作する政策（2016年導入、2024年終了）"],
+    ["中央銀行","時間的不整合（動学的不整合）とは？","事前に最適な政策が、事後には最適でなくなり、裁量では約束が守られずインフレバイアスが生じること"],
+    ["中央銀行","テイラー・ルールで、インフレ率が目標を1%上回ると政策金利は何%上げる？","1.5%（π自体の1 ＋ 乖離への反応0.5）"],
+    ["IS-LM","金融緩和で LM 曲線はどう動く？","右（下）にシフトし、利子率は下がり所得は増える"],
+    ["IS-LM","流動性の罠で金融政策が無効になる理由は？","LM が水平で、貨幣を増やしても利子率が下がらないから"],
+    ["AD-AS","総需要曲線（AD）とは？","物価と、均衡状態で決まる国民所得（総需要）の関係を表す曲線。右下がり"],
+    ["AD-AS","物価が上がるとADの導出ではLM曲線はどう動く？","貨幣需要が増えるので左（上）へ移動し、均衡国民所得が減る"],
+    ["AD-AS","ISまたはLMが右へ移動するとADは？","右へ移動する（均衡国民所得が増えるため）"],
+    ["AD-AS","拡張的な財政・金融政策でADはどう動く？","右へ移動する"],
+    ["AD-AS","短期総供給曲線（SAS）が右上がりの理由は？","短期は賃金が変わらないので、物価↑で収入↑・費用不変 → 利潤↑ → 生産量↑"],
+    ["AD-AS","長期総供給曲線（LAS）の形は？","完全雇用国民所得の水準で垂直"],
+    ["AD-AS","不況（y < 完全雇用所得）のとき、長期にはSASはどう動く？","労働市場が超過供給 → 賃金下落 → SASが右へ移動し、完全雇用所得に達するまで続く"],
+    ["AD-AS","過熱（y > 完全雇用所得）のとき、SASはどう動く？","労働市場が超過需要 → 賃金上昇 → SASが左へ移動"],
+    ["AD-AS","自然失業率とは？","完全雇用状態の失業率。実際の失業率がこれより低いと賃金上昇、高いと賃金下落"],
+    ["AD-AS","自律調整メカニズムとは？","短期的に不況や過熱になっても、市場の自律的な調整で長期的に完全雇用国民所得が達成されること"],
+    ["AD-AS","通貨主義学派は自律調整について何と主張する？","賃金が伸縮的なので、政府は介入せず市場の調整を待つ方がよい"],
+    ["AD-AS","ケインズ学派が政府の積極的介入を主張する根拠は？","賃金の下方硬直性。失業が出ても賃金がすぐ下がらず、長期の解決までの問題を放置できない"],
+  ];
+  let order = CARDS.map((_,i)=>i), pos = 0, cat = "すべて";
+  let known = new Set(S.get("kahei_known",[]));
+  const cats = ["すべて", ...new Set(CARDS.map(c=>c[0]))];
+  const $ = id=>document.getElementById(id);
+  const filt = $("fcFilter");
+  cats.forEach(c=>{const b=document.createElement("button");b.type="button";b.textContent=c;b.onclick=()=>{cat=c;pos=0;render()};filt.appendChild(b)});
+  function pool(){return order.filter(i=>(cat==="すべて"||CARDS[i][0]===cat)&&!known.has(i))}
+  function render(){
+    [...filt.children].forEach(b=>b.classList.toggle("sel",b.textContent===cat));
+    const p = pool(), total = CARDS.filter(c=>cat==="すべて"||c[0]===cat).length;
+    const done = total - p.length;
+    $("fcProg").textContent = `覚えた ${done} / ${total}`;
+    $("fcBar").style.width = (total?done/total*100:0)+"%";
+    $("fcA").hidden = true; $("fcHint").hidden = false;
+    if(!p.length){$("fcCat").textContent=cat;$("fcQ").textContent="このカテゴリはすべて覚えました 🎉";$("fcA").textContent="";$("fcHint").textContent="「記録をリセット」でもう一度";return}
+    if(pos>=p.length) pos=0; if(pos<0) pos=p.length-1;
+    const c = CARDS[p[pos]];
+    $("fcCat").textContent = `${c[0]} · ${pos+1}/${p.length}`;
+    $("fcQ").textContent = c[1]; $("fcA").textContent = c[2];
+    $("fcHint").textContent = "タップで答えを表示";
+  }
+  function flip(){const a=$("fcA");if(!a.textContent)return;a.hidden=!a.hidden;$("fcHint").hidden=!a.hidden}
+  $("fcCard").onclick = flip;
+  $("fcCard").onkeydown = e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();flip()} if(e.key==="ArrowRight"){pos++;render()} if(e.key==="ArrowLeft"){pos--;render()}};
+  $("fcNext").onclick=()=>{pos++;render()};
+  $("fcPrev").onclick=()=>{pos--;render()};
+  $("fcAgain").onclick=()=>{pos++;render()};
+  $("fcKnow").onclick=()=>{const p=pool();if(!p.length)return;known.add(p[pos]);S.set("kahei_known",[...known]);render()};
+  $("fcShuffle").onclick=()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}pos=0;render()};
+  $("fcReset").onclick=()=>{known.clear();S.set("kahei_known",[]);pos=0;render()};
+  render();
+
+  /* ---------- 練習問題 ---------- */
+  const PROBS = [
+    {t:"mc",q:"日本銀行が買いオペレーションを行ったときの効果として正しいものはどれか。",
+     o:["日銀当座預金が減少し、短期金利が上昇する","日銀当座預金が増加し、短期金利が低下する","マネタリーベースが減少する","預金準備率が引き下げられる"],a:1,
+     e:"買いオペで日銀は金融機関から国債などを買い、代金として、その金融機関名義の日銀当座預金（金融機関が日銀に持つ口座）の残高を増やす。日銀自身の口座が増えるのではない。資金供給によりマネタリーベースが増え、コールレートが低下する。"},
+    {t:"num",q:"現金預金比率 c = 0.2、準備預金比率 r = 0.1、マネタリーベース H = 100兆円のとき、マネーストック M は何兆円か。",a:400,tol:0.5,unit:"兆円",
+     e:"m = (c+1)/(c+r) = 1.2/0.3 = 4。M = m·H = 4 × 100 = 400兆円。"},
+    {t:"num",q:"準備率が5%で現金漏出がないとき、本源的預金200万円から新たに創造される預金（派生的預金）は何万円か。",a:3800,tol:0.5,unit:"万円",
+     e:"預金総額 = 200 / 0.05 = 4000万円。新たに創造される預金 = 4000 − 200 = 3800万円。総額を答えさせる問題と区別すること。"},
+    {t:"num",q:"毎年6万円の利子を永久に支払うコンソル債がある。市場利子率が3%のときの債券価格は何万円か。",a:200,tol:0.5,unit:"万円",
+     e:"P = C / i = 6 / 0.03 = 200万円。利子率が上がると価格は下がる。"},
+    {t:"num",q:"名目金利が1.5%、期待インフレ率が2%のとき、実質金利は何%か。",a:-0.5,tol:0.01,unit:"%",
+     e:"r ≒ i − πᵉ = 1.5 − 2 = −0.5%。実質金利はマイナスになりうる。"},
+    {t:"num",q:"貨幣供給の増加率が6%、流通速度は一定、実質GDP成長率が2%のとき、数量方程式から予想されるインフレ率は何%か。",a:4,tol:0.01,unit:"%",
+     e:"gM + gV = π + gY より 6 + 0 = π + 2 → π = 4%。"},
+    {t:"num",q:"名目GDPが500兆円、マネーストックが1000兆円のとき、マーシャルの k はいくつか。",a:2,tol:0.01,unit:"",
+     e:"M = kPY → k = M/PY = 1000/500 = 2。流通速度 V = 1/k = 0.5。"},
+    {t:"num",q:"均衡実質金利 r* = 1%、インフレ率 π = 3%、目標インフレ率 π* = 2%、GDPギャップ +2% のとき、テイラー・ルールが示す政策金利は何%か。",a:5.5,tol:0.01,unit:"%",
+     e:"i = 1 + 3 + 0.5×(3−2) + 0.5×2 = 1 + 3 + 0.5 + 1 = 5.5%。"},
+    {t:"num",q:"現在の1年物金利が1%、1年後の1年物金利の予想が3%のとき、期待仮説による2年物金利は何%か。",a:2,tol:0.01,unit:"%",
+     e:"i₂ ≒ (1 + 3)/2 = 2%。将来の利上げ予想があるのでイールドカーブは右上がり。"},
+    {t:"mc",q:"情報の非対称性のうち「モラルハザード」の例として最も適切なものはどれか。",
+     o:["高い金利を提示すると、返済能力の低い借り手ばかりが集まる","中古車市場で質の悪い車ばかりが売りに出される","融資を受けた企業が、約束と異なる高リスクの事業に資金を使う","保険に加入するのは病気のリスクが高い人に偏る"],a:2,
+     e:"モラルハザードは契約後の隠された行動。ア・イ・エは契約前の隠された情報による逆選択の例。"},
+    {t:"mc",q:"流動性の罠の状態にあるとき、IS-LM分析で正しいものはどれか。",
+     o:["金融緩和は所得を大きく増やす","財政政策は完全なクラウディング・アウトにより無効になる","LM曲線は水平になり、金融政策は所得を増やせない","LM曲線は垂直になる"],a:2,
+     e:"流動性の罠では貨幣需要が利子率に対して無限に弾力的で LM は水平。金融緩和しても利子率が下がらず無効。財政政策は利子率を上げないのでクラウディング・アウトが起きず有効。"},
+    {t:"mc",q:"時間的不整合の問題に対する対策として、通常挙げられないものはどれか。",
+     o:["中央銀行の独立性を高める","インフレ・ターゲットを公表する","インフレを嫌う保守的な人物を総裁にする","政府が中央銀行に国債の直接引受を求める"],a:3,
+     e:"国債の直接引受は財政ファイナンスにつながり、むしろインフレバイアスを強める。他の3つは政策のコミットメントを強める対策。"},
+    {t:"mc",q:"物価水準が上昇したときの総需要曲線（AD）の導出として正しいものはどれか。",
+     o:["貨幣需要が減少し、LM曲線が右へ移動して均衡国民所得が増える","貨幣需要が増加し、LM曲線が左へ移動して均衡国民所得が減る","IS曲線が右へ移動して均衡国民所得が増える","物価はADに影響しない"],a:1,
+     e:"物価↑ → 貨幣需要↑ → LM が左（上）へ移動 → 均衡国民所得↓。これを物価と所得の組で描くと右下がりのAD曲線になる。"},
+    {t:"mc",q:"景気低迷（短期均衡所得が完全雇用国民所得より小さい）状態で、政府が介入しない場合の調整として正しいものはどれか。",
+     o:["労働市場が超過需要となり、賃金上昇でSASが左へ移動する","労働市場が超過供給となり、賃金下落でSASが右へ移動する","ADが自動的に右へ移動する","LASが左へ移動する"],a:1,
+     e:"不況では労働需要が少なく超過供給（失業率が自然失業率より高い）。賃金が下がり、SASが右へ移動して完全雇用国民所得に達するまで続く。"},
+    {t:"mc",q:"ケインズ学派が、不況のときに政府が積極的に介入すべきだと主張する根拠として最も適切なものはどれか。",
+     o:["賃金が上方に硬直的だから","賃金が下方に硬直的で、超過供給（失業）があっても賃金がすぐ下がらないから","長期総供給曲線が右上がりだから","物価が完全に伸縮的だから"],a:1,
+     e:"ケインズ学派の根拠は賃金の下方硬直性。通貨主義学派は反対に、賃金が伸縮的で自律調整が早いと考える。"},
+    {t:"mc",q:"次のうち、総需要曲線（AD）を右へ移動させるものはどれか。",
+     o:["政府支出の減少","租税収入の増加","通貨供給量の増加","独立的消費の減少"],a:2,
+     e:"拡張的な政策（政府支出↑、租税収入↓、通貨供給量↑、独立的消費・投資↑）はADを右へ移動させる。他の選択肢は左へ移動させる。"},
+    {t:"num",q:"ある銀行の自己資本が30億円、リスク・アセットが500億円のとき、自己資本比率は何%か。",a:6,tol:0.01,unit:"%",
+     e:"30 / 500 = 0.06 → 6%。国際統一基準の8%を下回るので、海外営業拠点を持つ銀行としては基準未達。"},
+  ];
+  const box = $("probs");
+  let st = S.get("kahei_probs",{});
+  function save(){S.set("kahei_probs",st)}
+  function score(){const done=Object.keys(st).length, ok=Object.values(st).filter(Boolean).length;$("score").textContent=`正解 ${ok} / ${done}（全${PROBS.length}問）`}
+  PROBS.forEach((p,i)=>{
+    const d=document.createElement("div");d.className="prob";
+    const tag = p.t==="mc"?'<span class="tag">選択</span>':'<span class="tag calc">計算</span>';
+    let body = `<div class="ph"><b>問${i+1}</b>${tag}</div><div class="qt">${p.q}</div>`;
+    if(p.t==="mc"){
+      body += '<div class="opts">'+p.o.map((o,j)=>`<label><input type="radio" name="p${i}" id="p${i}o${j}" value="${j}"><span>${"アイウエ"[j]}．${o}</span></label>`).join("")+'</div>';
+    } else {
+      body += `<div class="row"><input class="numin" id="p${i}in" inputmode="decimal" aria-label="問${i+1}の答え"> <span>${p.unit}</span></div>`;
+    }
+    body += `<div class="row"><button type="button" class="pri" data-c>答え合わせ</button><button type="button" data-s>解説を見る</button><span class="res" data-r></span></div><div class="ans" hidden data-e><b>答え：</b>${p.t==="mc"?"アイウエ"[p.a]:p.a+" "+p.unit}<br>${p.e}</div>`;
+    d.innerHTML=body; box.appendChild(d);
+    const r=d.querySelector("[data-r]"), ex=d.querySelector("[data-e]");
+    function mark(ok){r.textContent=ok?"正解！":"不正解";r.className="res "+(ok?"ok":"ng")}
+    d.querySelector("[data-c]").onclick=()=>{
+      let ok;
+      if(p.t==="mc"){
+        const sel=d.querySelector(`input[name=p${i}]:checked`); if(!sel){r.textContent="選択肢を選んでください";r.className="res";return}
+        ok=+sel.value===p.a;
+        d.querySelectorAll("label").forEach((l,j)=>{l.classList.toggle("right",j===p.a);l.classList.toggle("wrong",j===+sel.value&&!ok)});
+      } else {
+        const v=parseFloat(d.querySelector(".numin").value.replace(/[,，％%]/g,"").replace("−","-"));
+        if(isNaN(v)){r.textContent="数値を入力してください";r.className="res";return}
+        ok=Math.abs(v-p.a)<=p.tol;
+      }
+      mark(ok); ex.hidden=false; st[i]=ok; save(); score();
+    };
+    d.querySelector("[data-s]").onclick=()=>{ex.hidden=!ex.hidden};
+  });
+  $("resetProbs").onclick=()=>{st={};save();box.querySelectorAll(".prob").forEach(d=>{d.querySelectorAll("input[type=radio]").forEach(x=>x.checked=false);d.querySelectorAll("label").forEach(l=>l.classList.remove("right","wrong"));const n=d.querySelector(".numin");if(n)n.value="";d.querySelector("[data-r]").textContent="";d.querySelector("[data-e]").hidden=true});score()};
+  score();
+})();
+</script>
+
+</body></html>

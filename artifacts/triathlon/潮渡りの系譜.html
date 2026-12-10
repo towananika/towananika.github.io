@@ -1,0 +1,405 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>潮渡りの系譜</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap">
+<style>
+/* 画像中心：上に舞台（背景・立ち絵の置き枠と文章窓）、下に声の選択肢、最下部にタブ。港の霧の色。 */
+:root{
+  --bg:#eef1f2; --paper:#f8fafa; --ink:#1f2a30; --muted:#5d6b72; --line:#cfd8dc;
+  --accent:#2f6f7a; --accent-ink:#ffffff; --voice:#7a5a2f;
+  --frame:#dde5e8; --frame2:#e6ecee; --vframe:#d7e6dc; --sil:#7f9299;
+  --display:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121a1e; --paper:#1a2429; --ink:#e3eaec; --muted:#93a3a9; --line:#2c3a40;
+  --accent:#6fb3bd; --accent-ink:#0d1518; --voice:#d9b27a; --frame:#1c272c; --frame2:#212d33; --vframe:#1b2b24; --sil:#4d5f66; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121a1e; --paper:#1a2429; --ink:#e3eaec; --muted:#93a3a9; --line:#2c3a40;
+  --accent:#6fb3bd; --accent-ink:#0d1518; --voice:#d9b27a; --frame:#1c272c; --frame2:#212d33; --vframe:#1b2b24; --sil:#4d5f66; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.8;padding-inline:16px;padding-block:12px 32px}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+h1{font-family:var(--display);font-size:1.15rem;margin:0;letter-spacing:.06em}
+.when{font-family:var(--display);font-size:1.6rem;font-weight:700;margin:0;text-wrap:balance}
+.where{color:var(--muted);font-size:.85rem}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+nav button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:8px 0;color:var(--muted);font:inherit;cursor:pointer}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.scene{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.scene p{margin:0}
+.key{font-size:.75rem;letter-spacing:.12em;color:var(--accent)}
+.result{border-top:1px dashed var(--line);padding-top:12px}
+.reason{color:var(--muted);font-size:.85rem}
+.voice{color:var(--voice);font-family:var(--display)}
+.choices{display:flex;flex-direction:column;gap:8px}
+.choices button,.btn{font:inherit;text-align:left;padding:10px 14px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.choices button.say{border-color:var(--voice)}
+.choices button.say::before{content:"声　";color:var(--voice);font-family:var(--display)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);text-align:center}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row .btn{flex:1;text-align:center;min-width:120px}
+.free{display:flex;gap:8px}
+.free input{flex:1;min-width:0;font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.settings{display:grid;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px}
+.settings label{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:.9rem}
+select{font:inherit;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+dt{color:var(--muted);font-size:.85rem}
+dd{margin:0;min-width:0}
+.log{display:flex;flex-direction:column;gap:10px}
+.log article{border-left:2px solid var(--line);padding-left:12px}
+.log h3{font-size:.8rem;color:var(--muted);margin:0;font-weight:500}
+.log p{margin:0}
+.mem{border-left-color:var(--voice)}
+.note{color:var(--muted);font-size:.8rem}
+/*STAGE*/
+/* ---- 画像中心の舞台（絵はまだ置き枠） ---- */
+.stage{position:relative;aspect-ratio:3/4;max-height:68vh;width:100%;max-width:100%;border-radius:10px;overflow:hidden;
+  background:repeating-linear-gradient(135deg,var(--frame) 0 14px,var(--frame2) 14px 28px);border:1px solid var(--line)}
+.stage.virtual{background:repeating-linear-gradient(45deg,var(--vframe) 0 14px,var(--frame2) 14px 28px)}
+.ph{position:absolute;font-size:.7rem;color:var(--muted);background:var(--paper);border:1px dashed var(--muted);border-radius:4px;padding:2px 6px;line-height:1.4}
+.bglabel{top:10px;left:10px;max-width:70%}
+.chips{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.chip{background:var(--paper);color:var(--ink);border-radius:99px;padding:2px 10px;font-size:.75rem;border:1px solid var(--line)}
+.fig{position:absolute;bottom:30%;display:flex;flex-direction:column;align-items:center;gap:4px}
+.fig .head{border-radius:50%;background:var(--sil);opacity:.85}
+.fig .body{border-radius:40% 40% 8px 8px;background:var(--sil);opacity:.85}
+.fig.main{left:50%;transform:translateX(-50%)}
+.fig.main .head{width:22%;aspect-ratio:1;min-width:58px}
+.fig.main .body{width:44%;min-width:110px;aspect-ratio:1/1.1}
+.fig.side .head{width:40px;height:40px}
+.fig.side .body{width:72px;height:80px}
+.fig.side{opacity:.75}
+.fig.l{left:6%}.fig.r{right:6%}
+.fig .ph{position:static}
+.textbox{position:absolute;left:10px;right:10px;bottom:10px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;max-height:46%;overflow:auto}
+.textbox p{margin:0}
+.textbox .name{font-family:var(--display);font-weight:700;font-size:.85rem;color:var(--accent)}
+.portrait{display:flex;gap:14px;align-items:center}
+.portrait .face{width:84px;height:84px;flex:none;border-radius:50%;background:var(--sil);opacity:.85;display:grid;place-items:center}
+.portrait .face span{font-size:.65rem;color:var(--paper)}
+nav.bottom{position:sticky;bottom:env(safe-area-inset-bottom,0px);background:var(--bg);border-top:1px solid var(--line);border-bottom:0}
+nav.bottom button{border-bottom:0;border-top:2px solid transparent}
+nav.bottom button[aria-selected="true"]{border-top-color:var(--accent)}
+@media (prefers-reduced-motion:no-preference){.scene{animation:fade .35s ease}@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1}}}
+</style>
+
+<div class="wrap">
+  <header><h1>潮渡りの系譜</h1><span class="where" id="where"></span></header>
+  <p class="when" id="when" hidden></p>
+  <section id="p-scene"></section>
+  <section id="p-life" hidden></section>
+  <section id="p-log" hidden></section>
+  <p class="note">試作版：手動世界・1人用。斜線の枠と人影は、あとで絵が入る場所です。</p>
+  <nav role="tablist" class="bottom">
+    <button id="t-scene" aria-selected="true" data-tab="scene">場面</button>
+    <button id="t-life" aria-selected="false" data-tab="life">暮らし</button>
+    <button id="t-log" aria-selected="false" data-tab="log">日記</button>
+  </nav>
+</div>
+
+<script>
+// ---------- 乱数（シード付き。同じシードなら同じ一生） ----------
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const SEASONS=['春','夏','秋','冬'];
+const clamp=v=>Math.max(0,Math.min(1,v));
+
+// ---------- 状態 ----------
+function newState(seed){
+  const r=rng(seed);
+  return {seed,step:0,age:3,season:0,
+    s:{cur:.75,cau:.5,soc:.3,sta:.5,stu:.35,fam:.6,fr:.2,vr:0,mood:.6},
+    trust:.3,silence:0,whispers:0,follow:0,
+    friend:null,online:null,avatar:null,grandma:true,
+    log:[{t:'0歳・春',x:'港の霧笛が鳴る朝に、ルカ・ソウザが生まれた。父ジョアンはフェリーの整備士、母マリアは夜勤のある看護師。祖母イネスが同じアパートの上の階に住んでいる。',mem:true}],
+    seen:{},current:null,ended:false,
+    skills:{},mode:'all',policy:'watch',idle:'off',lastTick:Date.now(),away:0};
+}
+let S; let R;
+function load(){try{const j=localStorage.getItem('shiowatari-v1');if(j){S=JSON.parse(j);}}catch(e){} if(!S)S=newState(Date.now()%100000); R=rng(S.seed*7919+S.step);}
+function save(){try{localStorage.setItem('shiowatari-v1',JSON.stringify(S))}catch(e){}}
+
+// ---------- 場面データ ----------
+// acts: キャラが取りうる行動。u=その行動への気持ち（性格と状態から）。tags=AIの声の方針が使う分類。
+// say: 声の候補（どの行動を後押しするか）。
+const N=()=>'ルカ';
+const F=()=>(S&&S.friend)||'ティアゴ';
+const O=()=>(S&&S.online)||'ハナ';
+let SCENES,KEY;
+function build(){SCENES=[
+ {id:'market',ages:[3,5],text:()=>`雨の日曜。${N()}は祖母の部屋の窓から、港の船をずっと見ている。祖母が市場へ行く支度をしながら「一緒に来る？」と聞いた。`,
+  acts:[{id:'go',u:s=>.3+s.soc*.5+s.fam*.3,tags:['fam','adv'],why:'祖母の手が温かそうだった。',res:'市場で魚屋のおじさんにイワシの名前を三つ教わった。帰り道、祖母の傘の中で全部言えた。',fx:{soc:.04,fam:.04},mem:'雨の市場で、祖母の傘の中で魚の名前を唱えた。'},
+        {id:'stay',u:s=>.2+s.cur*.6+(1-s.soc)*.3,tags:['watch'],why:'船から目を離したくなかった。',res:'灰色の船が三隻、霧の向こうへ出ていった。一隻だけ、帰ってこなかったように見えた。',fx:{cur:.05},mem:'霧に消えた船の数を、ひとりで数えた日。'}],
+  say:[['行っておいで','go'],['船を見ていなさい','stay']]},
+ {id:'park',ages:[3,7],text:()=>`公園で、年上の子たちがボールを蹴っている。${N()}はベンチの端に座って、それを見ている。`,
+  acts:[{id:'join',u:s=>.2+s.soc*.6+s.sta*.3,tags:['adv'],why:'ボールが足元に転がってきた。',res:'ボールを蹴り返したら、思ったより遠くへ飛んだ。「もう一回」と言われた。',fx:{soc:.05,sta:.04}},
+        {id:'watch',u:s=>.3+(1-s.soc)*.5+s.cau*.2,tags:['watch'],why:'まだ、見ているほうが楽しかった。',res:'誰がいちばん上手いか、だんだん分かってきた。',fx:{cur:.02,cau:.02}}],
+  say:[['混ざってごらん','join'],['見ているだけでいい','watch']]},
+ {id:'ferry',ages:[4,9],text:()=>`父ジョアンが休みの日に、整備場の様子を見に行くという。「来るか？　油まみれになるぞ」`,
+  acts:[{id:'follow',u:s=>.3+s.cur*.5+s.fam*.3,tags:['fam','adv'],why:'エンジンの音が聞いてみたかった。',res:'父の大きな手が、ねじを一本だけ${N()}に回させてくれた。指が真っ黒になった。',fx:{fam:.05,cur:.03},mem:'父の整備場で、初めてねじを回した。'},
+        {id:'home',u:s=>.3+(1-s.sta)*.3+s.cau*.3,tags:['study'],why:'油のにおいが少しこわかった。',res:'家で船の絵を描いた。煙突が三本ある、どこにもない船だった。',fx:{stu:.03,cur:.02}}],
+  say:[['ついて行きなさい','follow'],['家にいていい','home']]},
+ {id:'nightshift',ages:[4,10],text:()=>`母マリアが夜勤明けで眠っている。${N()}は、今朝見つけたカタツムリを見せたくてたまらない。`,
+  acts:[{id:'quiet',u:s=>.3+s.cau*.4+s.fam*.3,tags:['fam'],why:'母の寝顔がとても疲れて見えた。',res:'カタツムリを箱に入れて、母が起きるまで待った。起きた母は、箱を見て笑った。',fx:{fam:.05,cau:.02}},
+        {id:'wake',u:s=>.2+s.cur*.4+(1-s.cau)*.4,tags:['adv'],why:'今すぐ見せないと、逃げてしまう気がした。',res:'母は目をこすりながら「ほんとだ、角が出てる」と言って、また眠った。',fx:{fam:.01,cur:.02}}],
+  say:[['寝かせてあげて','quiet'],['見せておいで','wake']]},
+ {id:'tale',ages:[3,11],cond:()=>S.grandma,text:()=>`寝る前、祖母が昔話をしている。「霧の向こうには、もう一つの島があるって、ひいおじいさんが言ってたよ」`,
+  acts:[{id:'ask',u:s=>.3+s.cur*.6,tags:['fam','study'],why:'その島のことが知りたかった。',res:'祖母は「誰も行ったことはないんだけどね」と言って、灯台の話を少しだけした。',fx:{cur:.04,fam:.03},mem:'霧の向こうの島の話を、祖母から聞いた。'},
+        {id:'sleep',u:s=>.3+(1-s.sta)*.2+s.cau*.3,tags:['watch'],why:'眠くて、まぶたが重かった。',res:'島の話は夢の中で続いた。朝には忘れていた。',fx:{mood:.03}}],
+  say:[['もっと聞いてごらん','ask'],['もう眠りなさい','sleep']]},
+ {id:'homework',ages:[7,17],text:()=>`宿題が残っている。窓の外は晴れていて、港のほうから汽笛が聞こえる。`,
+  acts:[{id:'study',u:s=>.2+s.stu*.6+s.cau*.3,tags:['study'],why:'終わらせてから出かけたかった。',res:'宿題は思ったより早く終わった。外はもう夕方だった。',fx:{stu:.05}},
+        {id:'harbor',u:s=>.2+s.cur*.5+(1-s.cau)*.3,tags:['adv'],why:'汽笛の音に呼ばれた気がした。',res:'港で見たことのない旗の船を見つけた。宿題は夜、半分眠りながら片づけた。',fx:{cur:.04,stu:-.01,sta:.02}}],
+  say:[['先に済ませなさい','study'],['外へ行っておいで','harbor']]},
+ {id:'friend',ages:[7,13],text:()=>`同じクラスの${F()}が「サッカーやろうぜ」と誘いにきた。${N()}は読みかけの本を持っている。`,
+  acts:[{id:'play',u:s=>.2+s.soc*.5+s.fr*.4+s.sta*.2,tags:['adv'],why:`${F()}の声がいつもより大きかった。`,res:`ふたりで日が暮れるまでボールを追った。${F()}は帰り際に「明日も」と言った。`,fx:{fr:.06,sta:.04,soc:.03}},
+        {id:'read',u:s=>.3+s.stu*.4+(1-s.soc)*.4,tags:['study'],why:'本の続きが気になって仕方なかった。',res:'本の中の船乗りは、地図の端まで行ってしまった。',fx:{stu:.04,cur:.02}}],
+  say:[['行っておいで','play'],['本を読んでいていい','read']]},
+ {id:'lighthouse',ages:[8,15],text:()=>`港の外れの古い灯台は、立ち入り禁止になっている。扉の鍵が壊れているのを、${N()}は知っている。`,
+  acts:[{id:'enter',u:s=>.1+s.cur*.7+(1-s.cau)*.4,tags:['adv'],why:'祖母の話の灯台かもしれないと思った。',res:'らせん階段の上に、古い航海日誌が一冊落ちていた。最後のページだけ、知らない文字で書かれていた。',fx:{cur:.06,cau:-.03},mem:'禁止の灯台で、知らない文字の日誌を見つけた。'},
+        {id:'leave',u:s=>.3+s.cau*.6,tags:['watch'],why:'叱られるのがいやだった。',res:'扉の前で引き返した。夜、灯台の窓が一瞬光った気がした。',fx:{cau:.03}}],
+  say:[['入ってみなさい','enter'],['やめておきなさい','leave']]},
+ {id:'fever',ages:[3,12],text:()=>`熱がある。今日は学校で、楽しみにしていた遠足の日だ。`,
+  acts:[{id:'rest',u:s=>.3+s.cau*.5+(1-s.sta)*.3,tags:['fam','watch'],why:'体が言うことをきかなかった。',res:'一日寝ていた。祖母がスープを持ってきて、遠足の話を代わりに想像してくれた。',fx:{sta:.02,fam:.03,mood:-.03}},
+        {id:'push',u:s=>.2+(1-s.cau)*.5+s.soc*.2,tags:['adv'],why:'どうしても行きたかった。',res:'途中で歩けなくなって、先生におぶわれて帰った。それでも海の色は覚えている。',fx:{sta:-.03,mood:.02}}],
+  say:[['休みなさい','rest'],['行きたいなら行きなさい','push']]},
+ {id:'grandma_ill',ages:[10,17],cond:()=>S.grandma,text:()=>`祖母が最近、階段を上るのがつらそうだ。今日は${F()}たちと出かける約束がある。`,
+  acts:[{id:'visit',u:s=>.3+s.fam*.6,tags:['fam'],why:'祖母の部屋の灯りが、いつもより早く消えていた。',res:'祖母と一緒に古い写真を見た。若い祖母が、知らない男の人と船の前で笑っていた。',fx:{fam:.06},mem:'祖母の古い写真に、知らない船が写っていた。'},
+        {id:'out',u:s=>.3+s.fr*.5+s.soc*.3,tags:['adv'],why:'約束を破りたくなかった。',res:`${F()}たちと川沿いを歩いた。帰り道、祖母の部屋を見上げた。`,fx:{fr:.04,fam:-.01}}],
+  say:[['おばあちゃんのところへ','visit'],['約束を守りなさい','out']]},
+ {id:'library',ages:[9,16],text:()=>`図書館で、大きな古い地図帳を見つけた。閉館まであと三十分。`,
+  acts:[{id:'map',u:s=>.3+s.cur*.5+s.stu*.3,tags:['study'],why:'ポルトから、どこまで行けるのか知りたかった。',res:'地図の端に、名前のない島が小さく描かれていた。誰かが鉛筆で丸をつけていた。',fx:{stu:.04,cur:.03}},
+        {id:'skip',u:s=>.3+(1-s.cur)*.4+s.soc*.2,tags:['watch'],why:'重たい本は、また今度でいい気がした。',res:'帰りにパン屋で甘いパンを買った。',fx:{mood:.03}}],
+  say:[['開いてごらん','map'],['今日は帰りなさい','skip']]},
+ {id:'present',ages:[9,17],text:()=>`授業で、発表する人を募集している。教室が静かになった。`,
+  acts:[{id:'raise',u:s=>.1+s.soc*.5+(1-s.cau)*.3+S.trust*.1,tags:['adv','study'],why:'手が、思ったより先に上がっていた。',res:'声が少し震えたが、最後まで話せた。後ろの席の子が拍手をした。',fx:{soc:.06,stu:.03}},
+        {id:'down',u:s=>.3+(1-s.soc)*.5+s.cau*.3,tags:['watch'],why:'目立つのは、まだこわかった。',res:'別の子が発表した。自分ならこう話す、と頭の中で考えていた。',fx:{stu:.02}}],
+  say:[['手を挙げてごらん','raise'],['無理しなくていい','down']]},
+ {id:'boat',ages:[10,17],text:()=>`夏休み。父のフェリーに一日乗せてもらえることになった。仕事を手伝うか、甲板で海を見ているか。`,
+  acts:[{id:'help',u:s=>.2+s.fam*.5+s.sta*.3,tags:['fam'],why:'父が働く姿を近くで見たかった。',res:'ロープの結び方を三つ覚えた。父は何も言わずに肩を叩いた。',fx:{fam:.05,sta:.04}},
+        {id:'sea',u:s=>.3+s.cur*.5,tags:['adv','watch'],why:'海の色が、場所によって違うのが気になった。',res:'沖で、霧の帯の向こうに島影のようなものが見えた。父は「ただの雲だ」と言った。',fx:{cur:.05},mem:'父のフェリーから、霧の向こうに島影を見た。'}],
+  say:[['手伝っておいで','help'],['海を見ていなさい','sea']]},
+ {id:'quarrel',ages:[11,17],text:()=>`${F()}と口げんかをした。もう三日、口をきいていない。`,
+  acts:[{id:'sorry',u:s=>.2+s.fr*.5+s.soc*.3+s.fam*.1,tags:['fam'],why:`${F()}の机の落書きが、前と同じだった。`,res:`「ごめん」と言うと、${F()}も「おれも」と言った。昼休みにパンを半分くれた。`,fx:{fr:.07,soc:.03},mem:`${F()}と仲直りした日のパンの味。`},
+        {id:'wait',u:s=>.3+(1-s.soc)*.4+s.cau*.3,tags:['watch'],why:'何を言えばいいか、分からなかった。',res:`一週間後、${F()}のほうから何事もなかったように話しかけてきた。少しだけ、ぎこちなかった。`,fx:{fr:.01}}],
+  say:[['謝ってごらん','sorry'],['時間に任せていい','wait']]},
+ {id:'guild',ages:[14,18],cond:()=>S.avatar,text:()=>`仮名世界の中の、道も建物もないポルトの海岸で、ギルドが仲間を募集している。明日は小テストがある。`,
+  acts:[{id:'raid',u:s=>.2+s.vr*.4+s.fr*.2+s.cur*.3,tags:['adv'],why:'画面の向こうで、誰かが自分の名前を呼んだ。',res:`${S.avatar}として洞窟に潜った。遠い国の仲間たちと、夜明け前まで戦った。`,fx:{vr:.07,stu:-.02,sta:-.01}},
+        {id:'test',u:s=>.3+s.stu*.5+s.cau*.3,tags:['study'],why:'先生の顔が浮かんだ。',res:'小テストはよくできた。ギルドの記録には、自分のいない冒険が残っていた。',fx:{stu:.05}}],
+  say:[['行っておいで','raid'],['今日は勉強しなさい','test']]},
+ {id:'online',ages:[14,18],cond:()=>S.online,text:()=>`夜中。仮名世界の中で、${O()}が「起きてる？」と話しかけてきた。${O()}の住む町は、今は朝だ。`,
+  acts:[{id:'talk',u:s=>.3+s.fr*.3+s.soc*.3+s.cur*.2,tags:['adv'],why:`${O()}の町の朝の話が、聞きたかった。`,res:`${O()}の町では、駅のホームに海が見えるらしい。ふたりで、いつか互いの海を見に行こうと話した。`,fx:{fr:.05,soc:.03,sta:-.02},mem:`${O()}と、互いの町の海の話をした夜。`},
+        {id:'sleep2',u:s=>.3+s.cau*.4+(1-s.sta)*.3,tags:['watch'],why:'明日の朝が早かった。',res:`「おやすみ」とだけ送った。${O()}からは、朝日の写真が届いていた。`,fx:{sta:.02}}],
+  say:[['話してあげて','talk'],['もう寝なさい','sleep2']]},
+ {id:'job',ages:[16,18],text:()=>`港のカフェが、週末のアルバイトを探している。`,
+  acts:[{id:'work',u:s=>.2+s.soc*.4+s.sta*.3+(1-s.cau)*.2,tags:['adv','fam'],why:'自分のお金で、何かを買ってみたかった。',res:'最初の給料で、祖母に新しいスカーフを買った。',fx:{soc:.05,fam:.03,stu:-.01}},
+        {id:'no',u:s=>.3+s.stu*.4+s.vr*.2,tags:['study'],why:'週末は、自分の時間にしたかった。',res:'週末は図書館と仮名世界を行ったり来たりした。',fx:{stu:.03,vr:.02}}],
+  say:[['やってみなさい','work'],['断っていい','no']]},
+ {id:'nightsea',ages:[15,18],text:()=>`眠れない夜。${N()}は、自分が何になりたいのか分からなくなっている。`,
+  acts:[{id:'alone',u:s=>.3+(1-s.soc)*.4+s.cur*.2,tags:['watch'],why:'ひとりで考えたかった。',res:'夜の防波堤で、灯台の光を数えた。答えは出なかったが、少し楽になった。',fx:{mood:.04,cau:.01},mem:'答えの出ない夜に、灯台の光を数えた。'},
+        {id:'call',u:s=>.2+s.fr*.5+s.fam*.2+s.soc*.2,tags:['fam','adv'],why:'誰かの声が聞きたかった。',res:`${F()}に電話した。何の話をしたかは覚えていないが、最後に二人で笑った。`,fx:{fr:.05,mood:.04}}],
+  say:[['ひとりで考えていい','alone'],['誰かに話してごらん','call']]},
+ {id:'future',ages:[15,17],text:()=>`夕食のとき、母が「卒業したらどうするの？」と聞いた。`,
+  acts:[{id:'honest',u:s=>.2+s.fam*.5+s.soc*.3,tags:['fam'],why:'母の目が、まっすぐだった。',res:'「まだ分からない。でも、海の向こうに行ってみたい」と言った。母は少し黙って、うなずいた。',fx:{fam:.05,mood:.03},mem:'母に「海の向こうに行ってみたい」と言った。'},
+        {id:'avoid',u:s=>.3+(1-s.soc)*.4+s.cau*.3,tags:['watch'],why:'言葉にすると、決まってしまう気がした。',res:'「まだ考え中」とだけ答えた。父がそっと、話題を変えた。',fx:{cau:.02}}],
+  say:[['正直に話してごらん','honest'],['まだ言わなくていい','avoid']]},
+];
+
+// 大事な場面（決まった時期に必ず起きる）
+KEY={
+ '6-0':{id:'school',text:()=>`小学校の入学式の朝。校門の前で、知らない子どもたちが大勢いる。母の手を離すかどうか、${N()}は迷っている。`,
+  acts:[{id:'letgo',u:s=>.2+s.soc*.5+s.cur*.3,tags:['adv'],why:'隣の子が、同じ船のバッジをつけていた。',res:()=>{S.friend='ティアゴ';return '隣の子はティアゴという名前だった。船のバッジを見せ合って、教室まで一緒に歩いた。'},fx:{soc:.05,fr:.1},mem:'入学式の朝、ティアゴと船のバッジを見せ合った。'},
+        {id:'hold',u:s=>.3+(1-s.soc)*.5+s.fam*.2,tags:['fam'],why:'母の手が、まだ必要だった。',res:()=>{S.friend='ティアゴ';return '教室の入口まで母と一緒に行った。席に着くと、隣のティアゴという子が消しゴムを貸してくれた。'},fx:{fam:.04,fr:.06},mem:'入学式の朝、母の手を最後まで握っていた。'}],
+  say:[['手を離してごらん','letgo'],['握っていていい','hold']]},
+ '12-0':{id:'middle',text:()=>`中学校に上がる。${F()}は別の学校へ行くことになった。最後の放課後、${F()}が「また会えるよな」と言った。`,
+  acts:[{id:'promise',u:s=>.3+s.fr*.6+s.soc*.2,tags:['fam','adv'],why:`${F()}の目が少し赤かった。`,res:`「毎週土曜、港で」と約束した。${F()}は笑って、拳を合わせた。`,fx:{fr:.06},mem:`${F()}と「毎週土曜、港で」と約束した。`},
+        {id:'casual',u:s=>.3+(1-s.soc)*.4+s.cau*.3,tags:['watch'],why:'泣きそうなのを、見せたくなかった。',res:`「たぶんな」とだけ言った。帰り道、何度も振り返った。`,fx:{fr:-.02,cau:.02},mem:`${F()}との最後の放課後、振り返ってばかりいた。`}],
+  say:[['約束してあげて','promise'],['無理に言わなくていい','casual']]},
+ '14-1':{id:'login',text:()=>`誕生日に、中古のVRゴーグルをもらった。仮名世界に初めてログインする。そこは現実と同じ形の地球で、道も建物も、人が作ったものは何もない。ポルトのあるはずの場所には、川と岩と砂浜だけがあった。職業を選ぶ画面が出ている。戦士、弓使い、魔法使い。`,
+  acts:[{id:'warrior',u:s=>.2+s.sta*.6+s.soc*.2,tags:['adv'],why:'誰かの前に立てる人になりたかった。',res:()=>{S.avatar='戦士';S.online='ハナ';return '戦士になった。最初の浜辺で、大阪から来たというハナが盾の構え方を教えてくれた。'},fx:{vr:.1,sta:.02},mem:'仮名世界で戦士になり、大阪のハナに出会った。'},
+        {id:'archer',u:s=>.2+s.cau*.6+s.stu*.2,tags:['watch','study'],why:'遠くから全体を見ていたかった。',res:()=>{S.avatar='弓使い';S.online='ハナ';return '弓使いになった。高台で狙いを外してばかりいたら、大阪から来たというハナが風の読み方を教えてくれた。'},fx:{vr:.1,cau:.02},mem:'仮名世界で弓使いになり、大阪のハナに出会った。'},
+        {id:'mage',u:s=>.2+s.cur*.6+s.stu*.2,tags:['study','adv'],why:'霧を晴らす呪文があると聞いた。',res:()=>{S.avatar='魔法使い';S.online='ハナ';return '魔法使いになった。最初の呪文で自分の髪を焦がした。大阪から来たというハナが笑いながら回復してくれた。'},fx:{vr:.1,cur:.02},mem:'仮名世界で魔法使いになり、大阪のハナに出会った。'}],
+  say:[['戦士はどう？','warrior'],['弓使いはどう？','archer'],['魔法使いはどう？','mage']]},
+ '15-2':{id:'goodbye',cond:()=>S.grandma,text:()=>`祖母イネスが入院した。病室で祖母は、${N()}の手を握って「霧の向こうの島、見つけたら教えてね」と言った。`,
+  acts:[{id:'promiseG',u:s=>.3+s.fam*.5+s.cur*.3,tags:['fam'],why:'祖母の手が、驚くほど軽かった。',res:()=>{S.grandma=false;return '「必ず」と答えた。冬が来る前に、祖母は静かに亡くなった。古い写真が一枚、ルカに遺された。'},fx:{fam:.06,cur:.04,mood:-.08},mem:'祖母と「霧の向こうの島を見つけたら教える」と約束した。祖母の写真が遺された。'},
+        {id:'silentG',u:s=>.3+(1-s.soc)*.5,tags:['watch'],why:'何か言ったら、泣いてしまいそうだった。',res:()=>{S.grandma=false;return '何も言えずに、ただ手を握り返した。冬が来る前に、祖母は静かに亡くなった。古い写真が一枚、ルカに遺された。'},fx:{fam:.04,mood:-.1},mem:'最後の病室で、祖母の手を握り返すことしかできなかった。祖母の写真が遺された。'}],
+  say:[['約束してあげて','promiseG'],['手を握っていてあげて','silentG']]},
+ '17-1':{id:'boss',cond:()=>S.avatar,text:()=>`仮名世界で、大西洋の沖に棲む「霧の主」の討伐が始まる。${O()}のパーティに誘われた。同じ時間、${F()}から「土曜の港、久しぶりに来いよ」と連絡が来ている。`,
+  acts:[{id:'fight',u:s=>.2+s.vr*.6+s.cur*.2,tags:['adv'],why:'霧の向こうに何があるのか、確かめたかった。',res:()=>{const win=(S.s.vr+S.s.fr+R()*.5)>.9;return win?`${S.avatar}として最後の一撃を入れた。霧が晴れた先に、小さな島が見えた。島の名前は、どの地図にも載っていなかった。`:`あと少しのところで全滅した。${O()}は「次は勝てる」と言った。霧の向こうに、島影だけが見えた。`},fx:{vr:.08,fr:.03},mem:'霧の主との戦いで、霧の向こうの島影を見た。'},
+        {id:'port',u:s=>.2+s.fr*.5+s.fam*.2,tags:['fam'],why:`${F()}の声を、しばらく聞いていなかった。`,res:`港で${F()}と並んで座った。${F()}は、来年この町を出ると言った。`,fx:{fr:.06},mem:`久しぶりの土曜の港で、${F()}が町を出ると言った。`}],
+  say:[['霧の主に挑みなさい','fight'],['港へ行きなさい','port']]},
+ '18-3':{id:'exam',text:()=>`大学の入学試験の日。朝、窓の外は濃い霧だ。`,
+  acts:[{id:'go',u:s=>1,tags:['study'],why:'',res:()=>{const ok=(S.s.stu*.7+S.s.mood*.3+R()*.3)>.55;S.passed=ok;return ok?'霧の中を歩いて試験会場へ行った。最後の問題で、灯台の日誌の文字に似た記号を見た気がした。春、合格の知らせが届いた。':'霧の中を歩いて試験会場へ行った。思ったように書けなかった。春、不合格の知らせが届いた。父は「船の整備を手伝ってみるか」と言った。'},fx:{},mem:'霧の朝の入学試験。'}],
+  say:[['落ち着いて','go'],['大丈夫','go']]},
+};}
+
+
+// ---------- 絵の置き枠（背景と登場人物）。絵ができたらここに画像を割り当てる ----------
+const ART={market:['祖母の部屋・雨の窓と港',['祖母イネス']],park:['港の公園',['年上の子たち']],ferry:['父の整備場・フェリーのエンジン',['父ジョアン']],
+ nightshift:['朝の台所・眠る母',['母マリア']],tale:['寝室・ランプの灯り',['祖母イネス']],homework:['自分の部屋・窓の外の港',[]],
+ friend:['家の玄関',['ティアゴ']],lighthouse:['港の外れの古い灯台',[]],fever:['寝室・熱の日',['祖母イネス']],grandma_ill:['祖母の部屋・古い写真',['祖母イネス']],
+ library:['図書館・古い地図帳',[]],present:['教室',['先生']],boat:['フェリーの甲板・大西洋',['父ジョアン']],quarrel:['学校の廊下',['ティアゴ']],
+ guild:['仮名世界・人工物のないポルトの海岸',['ギルドの仲間'],1],online:['仮名世界・夜の浜辺',['ハナ'],1],job:['港のカフェ',['店主']],
+ nightsea:['夜の防波堤・灯台の光',[]],future:['夕食の食卓',['母マリア','父ジョアン']],
+ school:['小学校の校門・入学式',['母マリア','ティアゴ']],middle:['放課後の校庭',['ティアゴ']],login:['仮名世界・職業選択の浜辺',['ハナ'],1],
+ goodbye:['病室',['祖母イネス']],boss:['仮名世界・大西洋の霧',['ハナ'],1],exam:['霧の朝・試験会場',[]]};
+function stageAge(){return S.age<6?'幼児':S.age<12?'小学生':S.age<15?'中学生':'高校生'}
+function stage(sc,inner){
+  const a=ART[sc.id]||['背景',[]]; const v=a[2];
+  const me=v&&S.avatar?`ルカ（${S.avatar}のアバター）`:`ルカ（${stageAge()}・${S.age}歳）`;
+  const others=a[1].slice(0,2).map((n,i)=>`<div class="fig side ${i?'r':'l'}"><div class="head"></div><div class="body"></div><span class="ph">${esc(n)}</span></div>`).join('');
+  return `<div class="stage${v?' virtual':''}"><span class="ph bglabel">背景：${esc(a[0])}</span>
+   <div class="chips"><span class="chip">ルカ　${S.age}歳・${SEASONS[S.season]}</span><span class="chip">${v?'仮名世界':'トライア・ポルト'}</span>${sc.key?'<span class="chip">大事な場面</span>':''}</div>
+   ${others}<div class="fig main"><div class="head"></div><div class="body"></div><span class="ph">立ち絵：${esc(me)}</span></div>
+   <div class="textbox">${inner}</div></div>`;
+}
+
+// ---------- スキル：行動で伸び、世代を越えて継がれる唯一のもの ----------
+function skillOf(k){return {cur:'観察',soc:'対話',sta:'体術',stu:'学問',fam:'世話',fr:'仲間づくり',vr:S.avatar==='戦士'?'剣術':S.avatar==='弓使い'?'弓術':S.avatar==='魔法使い'?'魔法':null}[k]}
+function growSkills(fx){S.skills=S.skills||{};const out=[];for(const[k,v]of Object.entries(fx)){const n=skillOf(k);if(n&&v>0){S.skills[n]=(S.skills[n]||0)+Math.round(v*100);out.push(n)}}return out}
+function lv(xp){return Math.floor(Math.sqrt(xp/2))}
+function skillList(){return Object.entries(S.skills||{}).sort((a,b)=>b[1]-a[1])}
+function skillHTML(inherit){const l=skillList();if(!l.length)return '<p class="reason">まだ伸びたスキルはない。</p>';
+ return `<dl>${l.map(([n,x])=>`<dt>${esc(n)}</dt><dd>段階 ${lv(x)}${inherit?`<span class="reason">　→ 子は段階 ${lv(Math.floor(x/2))} から</span>`:''}<div style="height:4px;background:var(--line);border-radius:2px;margin-top:2px"><div style="height:4px;width:${Math.min(100,lv(x)*7)}%;background:var(--accent);border-radius:2px"></div></div></dd>`).join('')}</dl>`}
+
+// ---------- 判断 ----------
+function pickScene(){
+  const k=KEY[S.age+'-'+S.season];
+  if(k&&(!k.cond||k.cond()))return{...k,key:true};
+  const pool=SCENES.filter(sc=>S.age>=sc.ages[0]&&S.age<=sc.ages[1]&&(!sc.cond||sc.cond())&&!(S.seen[sc.id]>S.step-6));
+  const list=pool.length?pool:SCENES.filter(sc=>S.age>=sc.ages[0]&&S.age<=sc.ages[1]&&(!sc.cond||sc.cond()));
+  return list[Math.floor(R()*list.length)];
+}
+function decide(sc,target){
+  // 気持ち＋声の重み（信頼度しだい）＋ゆらぎ → 確率的に選ぶ
+  const w=sc.acts.map(a=>{let u=a.u(S.s)+R()*.25; if(target&&a.id===target)u+=.15+S.trust*.6; return Math.exp(u/.18)});
+  let r=R()*w.reduce((x,y)=>x+y,0); for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return sc.acts[i]} return sc.acts[sc.acts.length-1];
+}
+function aiVoice(sc){
+  // プレイヤーがいないとき、方針に従ってAIが声をかける（または黙る）
+  const p=S.policy;
+  if(p==='watch')return R()<.75?null:sc.say[Math.floor(R()*sc.say.length)];
+  const tag={adv:'adv',fam:'fam',study:'study'}[p];
+  const m=sc.say.find(([,id])=>(sc.acts.find(a=>a.id===id)||{tags:[]}).tags.includes(tag));
+  return m||(R()<.5?null:sc.say[0]);
+}
+function resolve(sc,say,free,byAI){
+  const target=say?say[1]:null;
+  const act=decide(sc,target);
+  const txt=typeof act.res==='function'?act.res():act.res.replace(/\$\{N\(\)\}/g,N());
+  for(const[k,v]of Object.entries(act.fx||{}))S.s[k]=clamp(S.s[k]+v);
+  const grown=growSkills(act.fx||{});
+  let reason;
+  if(say){S.whispers++; if(act.id===target){S.follow++;S.trust=clamp(S.trust+.04);reason='声のほうを向いた。'+act.why}else{S.trust=clamp(S.trust-.01);reason='声は聞こえていた。けれど、'+act.why}}
+  else{S.silence++;S.trust=clamp(S.trust+.01);S.s.cau=clamp(S.s.cau+.005);reason=act.why}
+  const voiceLine=say?`${byAI?'（AIの声）':''}「${free||say[0]}」`:(byAI?'（AIの声は黙っていた）':'（声は黙っていた）');
+  const entry={t:`${S.age}歳・${SEASONS[S.season]}`,scene:sc.text(),voice:voiceLine,x:txt,why:reason,key:!!sc.key,grown};
+  S.memIds=S.memIds||{};
+  if((act.mem||sc.key)&&!S.memIds[sc.id+act.id]){S.memIds[sc.id+act.id]=1;entry.mem=true;entry.memo=typeof act.mem==='string'?act.mem:txt}
+  S.log.push(entry); S.seen[sc.id]=S.step;
+  return entry;
+}
+function advance(){
+  S.step++; S.season++; if(S.season>3){S.season=0;S.age++}
+  S.s.mood=clamp(S.s.mood+(.6-S.s.mood)*.2);
+  if(S.age>18||(S.age===18&&S.season>3)){S.ended=true}
+  if(S.age===19){S.ended=true}
+  S.current=null; R=rng(S.seed*7919+S.step);
+}
+function needsPlayer(sc){return S.mode==='all'||(S.mode==='key'&&sc.key)}
+// ---------- 放置（IDLE）：現実の時間で季節が進む。閉じていた間の分も、開いたときにまとめて進める ----------
+const IDLE_MS={'1m':60e3,'10m':600e3,'60x':36e5*36};
+function catchUp(){
+  const per=IDLE_MS[S.idle]; if(!per){S.lastTick=Date.now();return 0}
+  let n=Math.floor((Date.now()-S.lastTick)/per),done=0;
+  while(n>0&&!S.ended){
+    if(!S.current){const sc=pickScene();S.current={id:sc.id,key:!!sc.key,done:null}}
+    const sc=findScene(S.current.id);
+    if(!S.current.done){ if(needsPlayer(sc))break; S.current.done=resolve(sc,aiVoice(sc),null,true) }
+    advance(); n--; done++; S.lastTick+=per;
+  }
+  if(n>0||S.ended)S.lastTick=Date.now();
+  if(done){S.away=(S.away||0)+done;save()}
+  return done;
+}
+
+// ---------- 様子（数値は見せず、文章で） ----------
+function looks(){
+  const s=S.s,o=[];
+  o.push(s.cur>.75?'目に入るものすべてに「なんで？」と聞く。':s.cur>.5?'気になったものは、しばらく見つめている。':'知らないものには、あまり近づかない。');
+  o.push(s.soc>.6?'初めて会う人とも、すぐに話せる。':s.soc>.4?'慣れた相手となら、よく笑う。':'人の輪の少し外にいることが多い。');
+  o.push(s.sta>.65?'走っても、あまり息が上がらない。':s.sta>.45?'外で遊んでも、夕方まではもつ。':'疲れると、すぐに無口になる。');
+  o.push(s.stu>.65?'机に向かう時間が苦にならないらしい。':s.stu>.45?'宿題は、やるときはやる。':'本より、外の世界のほうが気になるようだ。');
+  o.push(s.fam>.7?'家族の話をするとき、声がやわらかい。':s.fam>.5?'家ではよくしゃべる。':'家では、少し静かだ。');
+  return o;
+}
+function trustText(){const t=S.trust;return t>.7?'声をよく聞く。ときどき、声を待っているようにも見える。':t>.45?'声が聞こえると、少し考える。':t>.25?'声には気づいているが、自分で決めることが多い。':'声のことを、あまり気にしていない。'}
+
+// ---------- 画面 ----------
+const $=id=>document.getElementById(id);
+function head(){ $('when').textContent=S.ended?'一生の記録（18歳まで）':`ルカ　${S.age}歳・${SEASONS[S.season]}`; $('where').textContent='ポルトガル・ポルト'+(S.avatar?`／仮名世界：${S.avatar}`:''); }
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function renderScene(){
+  build(); head(); const p=$('p-scene');
+  if(S.ended){p.innerHTML=chronicle();$('restart').onclick=()=>{S=newState(Date.now()%100000);R=rng(S.seed);save();render()};return}
+  if(!S.current){const sc=pickScene();S.current={id:sc.id,key:!!sc.key,done:null}}
+  const sc=findScene(S.current.id);
+  const me=needsPlayer(sc);
+  let h=S.away?`<p class="ph" style="position:static" id="away">留守のあいだに${S.away}季節が過ぎました。くわしくは日記にあります。</p>`:'';
+  if(S.current.done){const e=S.current.done;h+=stage(sc,`<p class="voice">${esc(e.voice)}</p><p>${esc(e.x)}</p><p class="reason">${esc(e.why)}</p>${e.grown&&e.grown.length?`<p class="name">スキル：${esc(e.grown.join('・'))}が伸びた</p>`:''}`)+`<div class="row"><button class="btn primary" id="next">次の季節へ</button></div>`}
+  else if(me){
+    h+=stage(sc,`<p>${esc(sc.text())}</p>`)+`<div class="choices">${sc.say.map((x,i)=>`<button class="say" data-i="${i}">「${esc(x[0])}」</button>`).join('')}<button data-i="-1">黙って見守る</button></div>`;
+    h+=`<div class="free"><input id="freeword" placeholder="自由に一言（試作では、近い声として扱います）" maxlength="40"><button class="btn" id="freego">届ける</button></div>`;
+  } else {
+    h+=stage(sc,`<p>${esc(sc.text())}</p>`)+`<div class="row"><button class="btn primary" id="auto">AIの声に任せる</button>${S.mode==='watch'?'<button class="btn" id="year">1年分進める</button>':''}</div>`;
+  }
+  p.innerHTML=`<div class="wrap">${h}</div>`;
+  p.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;S.current.done=resolve(sc,i<0?null:sc.say[i]);save();renderScene()});
+  if($('freego'))$('freego').onclick=()=>{const v=$('freeword').value.trim(); if(!v)return; // 自由な一言：言葉に近い声を探す（試作は簡易判定）
+    const hit=sc.say.find(x=>v.split('').filter(c=>x[0].includes(c)).length>=2)||sc.say[Math.floor(R()*sc.say.length)]; S.current.done=resolve(sc,hit,v);save();renderScene()};
+  if($('next'))$('next').onclick=()=>{S.away=0;advance();save();renderScene()};
+  if($('auto'))$('auto').onclick=()=>{S.current.done=resolve(sc,aiVoice(sc),null,true);save();renderScene()};
+  if($('year'))$('year').onclick=()=>{for(let i=0;i<4&&!S.ended;i++){if(!S.current){const s2=pickScene();S.current={id:s2.id}} const s3=findScene(S.current.id); if(needsPlayer(s3)&&i>0)break; resolve(s3,aiVoice(s3),null,true); advance()} save();render()};
+}
+function findScene(id){return SCENES.find(x=>x.id===id)||Object.values(KEY).map(k=>({...k,key:true})).find(x=>x.id===id)}
+function chronicle(){
+  const mems=S.log.filter(e=>e.mem);
+  return `<div class="scene"><span class="key">年代記</span><p>ルカ・ソウザは、高校を卒業する春を迎えた。${S.passed?'大学へ進む。':'港で働きながら、次の道を探すことにした。'}${S.avatar?`仮名世界では${S.avatar}として、`+O()+'たちと霧の向こうを追いかけている。':''}</p>
+  <p>声は${S.whispers}回届き、ルカがそのとおりにしたのは${S.follow}回。${S.silence}回は、声は黙って見守った。</p>
+  <span class="key">次の世代に継がれるスキル</span>${skillHTML(true)}
+  <span class="key">思い出（記録として残る）</span>
+  <div class="log">${mems.map(e=>`<article class="mem"><h3>${esc(e.t)}</h3><p>${esc(e.memo||e.x)}</p></article>`).join('')}</div>
+  <p class="reason">霧の向こうの島が何なのかは、まだ誰も知らない。次の世代の話は、この試作の先にある。</p></div>
+  <div class="row"><button class="btn primary" id="restart">別の一生を始める</button></div>`;
+}
+function renderLife(){
+  const p=$('p-life');
+  p.innerHTML=`<div class="wrap"><div class="scene portrait"><div class="face"><span>顔絵</span></div><div><p class="name" style="font-family:var(--display);font-weight:700;margin:0">ルカ・ソウザ</p><p class="reason">${S.age}歳・${stageAge()}${S.avatar?'／仮名世界：'+S.avatar:''}</p></div></div><div class="scene"><span class="key">ルカの様子</span>${looks().map(t=>`<p>${esc(t)}</p>`).join('')}<p class="voice">${esc(trustText())}</p></div>
+  <div class="scene"><span class="key">スキル（世代を越えて継がれる唯一のもの）</span>${skillHTML(false)}<p class="note">体力や性格はルカだけのもの。持ち物は使えば減る。子に継がれるのはスキルだけ。</p></div>
+  <dl class="scene"><dt>家族</dt><dd>父ジョアン（整備士）、母マリア（看護師）${S.grandma?'、祖母イネス':'。祖母イネスは15歳の秋に亡くなった'}</dd>
+  <dt>友だち</dt><dd>${S.friend?esc(S.friend)+'（ポルト）':'まだいない'}${S.online?'、'+esc(S.online)+'（大阪・仮名世界で出会った）':''}</dd>
+  <dt>仮想世界</dt><dd>${S.avatar?'仮名世界：'+S.avatar:'まだ触れていない'}</dd></dl>
+  <div class="settings"><span class="key">声の設定</span>
+   <label for="mode">関わり方<select id="mode"><option value="all">毎場面</option><option value="key">大事な場面だけ</option><option value="watch">眺める</option></select></label>
+   <label for="idle">放置の速さ<select id="idle"><option value="off">止める（自分で進める）</option><option value="1m">1季節＝1分（試し用）</option><option value="10m">1季節＝10分</option><option value="60x">1季節＝約1.5日（60倍）</option></select></label>
+   <label for="policy">AIの声の方針<select id="policy"><option value="watch">見守り多め</option><option value="adv">冒険を後押し</option><option value="fam">家族を大事に</option><option value="study">学びを大事に</option></select></label>
+   <p class="note">放置中は、自分が声をかけない場面をAIがこの方針で進めます。「大事な場面だけ」にすると、山場では時間が止まって待ちます。決めるのはいつもルカ自身です。</p>
+   <button class="btn" id="reset">最初からやり直す</button></div></div>`;
+  $('mode').value=S.mode;$('policy').value=S.policy;$('idle').value=S.idle||'off';
+  $('idle').onchange=e=>{S.idle=e.target.value;S.lastTick=Date.now();if(S.idle!=='off'&&S.mode==='all')S.mode='key';$('mode').value=S.mode;save()};
+  $('mode').onchange=e=>{S.mode=e.target.value;save()};$('policy').onchange=e=>{S.policy=e.target.value;save()};
+  $('reset').onclick=()=>{S=newState(Date.now()%100000);R=rng(S.seed);save();render();tab('scene')};
+}
+function renderLog(){
+  $('p-log').innerHTML=`<div class="log">${S.log.slice().reverse().map(e=>`<article class="${e.mem?'mem':''}"><h3>${esc(e.t)}${e.key?'・大事な場面':''}</h3>${e.scene?`<p class="reason">${esc(e.scene)}</p>`:''}${e.voice?`<p class="voice">${esc(e.voice)}</p>`:''}<p>${esc(e.x)}</p></article>`).join('')}</div>`;
+}
+function tab(t){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['scene','life','log'].forEach(x=>$('p-'+x).hidden=x!==t); if(t==='life')renderLife(); if(t==='log')renderLog(); if(t==='scene')renderScene()}
+function render(){renderScene()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+load(); build(); S.idle=S.idle||'off'; if(!S.lastTick)S.lastTick=Date.now(); catchUp(); render();
+setInterval(()=>{if(catchUp()&&!$('p-scene').hidden)renderScene()},5000);
+</script>
+
+</body></html>

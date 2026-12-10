@@ -1,0 +1,856 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>誰が払っているのか</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Noto+Sans+KR:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+
+<style>
+  :root {
+    --ground: #F1F3F6;
+    --surface: #FBFCFD;
+    --sunk: #E7EBEF;
+    --ink: #14212E;
+    --ink-soft: #55677A;
+    --rule: #D2D9E0;
+    --accent: #1E4D7B;
+    --accent-soft: #E4EDF5;
+    --cost: #9E2B42;
+    --cost-soft: #F7E8EB;
+    --gain: #2A6558;
+    --gain-soft: #E1EFEA;
+
+    --font-display: "Zen Old Mincho", "Noto Serif JP", Georgia, serif;
+    --font-body: "Zen Kaku Gothic New", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+    --font-mono: "IBM Plex Mono", "Zen Kaku Gothic New", ui-monospace, monospace;
+
+    --step-0: 1rem;
+    --step-1: 1.1875rem;
+    --step-2: 1.5rem;
+    --step-3: 2rem;
+    --step-4: 2.75rem;
+  }
+
+  :root:not([data-theme="light"]) {
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0D1620;
+      --surface: #16222F;
+      --sunk: #101A24;
+      --ink: #DFE7EE;
+      --ink-soft: #94A6B6;
+      --rule: #27374A;
+      --accent: #6FA8DC;
+      --accent-soft: #16293C;
+      --cost: #E4748C;
+      --cost-soft: #2D1720;
+      --gain: #6FBFA8;
+      --gain-soft: #12241F;
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #0D1620;
+    --surface: #16222F;
+    --sunk: #101A24;
+    --ink: #DFE7EE;
+    --ink-soft: #94A6B6;
+    --rule: #27374A;
+    --accent: #6FA8DC;
+    --accent-soft: #16293C;
+    --cost: #E4748C;
+    --cost-soft: #2D1720;
+    --gain: #6FBFA8;
+    --gain-soft: #12241F;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: var(--step-0);
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 940px;
+    margin: 0 auto;
+    padding: clamp(2.5rem, 6vw, 5rem) clamp(1.25rem, 4vw, 3rem) 6rem;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .prose { max-width: 66ch; display: flex; flex-direction: column; gap: 1.1rem; }
+
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.35; font-weight: 700; }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* ---------- opening ---------- */
+
+  .open { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  .open h1 {
+    font-size: clamp(2.1rem, 6.5vw, var(--step-4));
+    letter-spacing: 0.01em;
+    margin: 0;
+  }
+
+  .open .lede {
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 2.6vw, var(--step-2));
+    line-height: 1.7;
+    color: var(--ink-soft);
+    max-width: 40ch;
+  }
+
+  .answer {
+    border-left: 3px solid var(--accent);
+    padding: 0.2rem 0 0.2rem 1.25rem;
+    max-width: 56ch;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .answer strong { font-weight: 700; }
+
+  .origin {
+    font-size: 0.8125rem;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    line-height: 1.7;
+  }
+
+  /* ---------- section shell ---------- */
+
+  section { display: flex; flex-direction: column; gap: 1.5rem; }
+  section > h2 { font-size: clamp(1.45rem, 3.4vw, var(--step-3)); margin: 0; }
+  section p { margin: 0; }
+
+  .divider { height: 1px; background: var(--rule); border: 0; margin: 0; }
+
+  /* ---------- step chain ---------- */
+
+  .chain {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    overflow: hidden;
+  }
+  .chain > div {
+    background: var(--surface);
+    padding: 1.1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .chain .n {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--ink-soft);
+  }
+  .chain .what { font-weight: 500; line-height: 1.6; font-size: 0.95rem; }
+  .chain .down { color: var(--cost); font-weight: 700; }
+  .chain .up { color: var(--gain); font-weight: 700; }
+
+  /* ---------- formula ---------- */
+
+  .formula {
+    background: var(--sunk);
+    border: 1px solid var(--rule);
+    padding: 1.4rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-width: 66ch;
+  }
+  .formula .eq {
+    font-family: var(--font-mono);
+    font-size: clamp(1.05rem, 2.6vw, 1.3rem);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    overflow-x: auto;
+  }
+  .formula .gloss { font-size: 0.875rem; color: var(--ink-soft); line-height: 1.7; }
+
+  /* ---------- ledger ---------- */
+
+  .ledger { display: flex; flex-direction: column; gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+
+  .ledger-head {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1rem;
+    background: var(--surface);
+    padding: 0.85rem 1.25rem;
+    align-items: center;
+  }
+  .ledger-head span {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .ledger-head .h-cost { color: var(--cost); }
+  .ledger-head .h-gain { color: var(--gain); text-align: right; }
+  .ledger-head .h-mid { color: var(--ink-soft); }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1rem;
+    background: var(--surface);
+    padding: 1.05rem 1.25rem;
+    align-items: center;
+  }
+  .row .side { display: flex; flex-direction: column; gap: 0.2rem; }
+  .row .side.gain { text-align: right; }
+  .row .who { font-weight: 500; line-height: 1.5; }
+  .row .note { font-size: 0.8125rem; color: var(--ink-soft); line-height: 1.55; }
+  .row .arrow { font-family: var(--font-mono); color: var(--ink-soft); font-size: 1.1rem; }
+  .row .side.cost .who { color: var(--cost); }
+  .row .side.gain .who { color: var(--gain); }
+
+  .ledger-foot {
+    background: var(--surface);
+    padding: 0.9rem 1.25rem;
+    font-size: 0.8125rem;
+    color: var(--ink-soft);
+    line-height: 1.7;
+  }
+
+  @media (max-width: 620px) {
+    .ledger-head { grid-template-columns: 1fr; gap: 0.25rem; }
+    .ledger-head .h-gain { text-align: left; }
+    .ledger-head .h-mid { display: none; }
+    .row { grid-template-columns: 1fr; gap: 0.5rem; }
+    .row .side.gain { text-align: left; }
+    .row .arrow { transform: rotate(90deg); width: 1.1rem; }
+  }
+
+  /* ---------- quote ---------- */
+
+  .quote {
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    padding: 1.5rem 1.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 70ch;
+  }
+  .quote .ko {
+    font-size: 0.9375rem;
+    line-height: 1.85;
+    color: var(--ink);
+  }
+  .quote .ja { font-weight: 500; line-height: 1.8; }
+  .quote cite {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-style: normal;
+    color: var(--ink-soft);
+    letter-spacing: 0.04em;
+  }
+
+  /* ---------- term list ---------- */
+
+  .terms { display: flex; flex-direction: column; gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+  .term {
+    background: var(--surface);
+    padding: 1.15rem 1.3rem;
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) 1fr;
+    gap: 0.35rem 1.75rem;
+    align-items: start;
+  }
+  .term dt { display: flex; flex-direction: column; gap: 0.2rem; }
+  .term .name { font-weight: 700; line-height: 1.5; }
+  .term .src {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+  }
+  .term .src.outside { color: var(--cost); }
+  .term dd { margin: 0; line-height: 1.8; font-size: 0.9375rem; }
+
+  @media (max-width: 620px) {
+    .term { grid-template-columns: 1fr; gap: 0.5rem; }
+  }
+
+  /* ---------- chart ---------- */
+
+  figure { margin: 0; display: flex; flex-direction: column; gap: 0.9rem; }
+  .chart-wrap {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 1.25rem 0.75rem 0.75rem;
+    overflow-x: auto;
+  }
+  .chart-wrap svg { display: block; min-width: 460px; width: 100%; height: auto; }
+  figcaption { font-size: 0.8125rem; color: var(--ink-soft); line-height: 1.75; max-width: 66ch; }
+
+  .c-axis { stroke: var(--rule); stroke-width: 1.5; }
+  .c-lpc { stroke: var(--accent); stroke-width: 2.5; }
+  .c-pc { stroke: var(--cost); stroke-width: 2; fill: none; }
+  .c-pc-faint { stroke: var(--cost); stroke-width: 2; fill: none; opacity: 0.45; }
+  .c-guide { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.5; }
+  .c-dot { fill: var(--ink); }
+  .c-label { fill: var(--ink); font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
+  .c-tick { fill: var(--ink-soft); font-family: var(--font-mono); font-size: 10px; }
+  .c-curve-label { fill: var(--cost); font-family: var(--font-mono); font-size: 10px; }
+  .c-lpc-label { fill: var(--accent); font-family: var(--font-mono); font-size: 10px; font-weight: 600; }
+
+  /* ---------- sequence table ---------- */
+
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--rule); }
+  table { border-collapse: collapse; width: 100%; min-width: 480px; background: var(--surface); }
+  th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--rule); }
+  thead th {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+  tbody td { font-size: 0.9rem; line-height: 1.6; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; }
+  .td-cost { color: var(--cost); }
+  .td-gain { color: var(--gain); }
+
+  /* ---------- callout ---------- */
+
+  .callout {
+    background: var(--cost-soft);
+    border: 1px solid var(--cost);
+    padding: 1.4rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    max-width: 70ch;
+  }
+  .callout .title { font-family: var(--font-display); font-weight: 700; font-size: var(--step-1); color: var(--cost); line-height: 1.5; }
+  .callout p { line-height: 1.8; }
+
+  .caveat {
+    border: 1px dashed var(--rule);
+    padding: 1.1rem 1.25rem;
+    font-size: 0.8125rem;
+    color: var(--ink-soft);
+    line-height: 1.75;
+    max-width: 70ch;
+  }
+
+  /* ---------- closing ---------- */
+
+  .closing {
+    border-top: 2px solid var(--ink);
+    padding-top: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 58ch;
+  }
+  .closing p { font-family: var(--font-display); font-size: var(--step-1); line-height: 1.8; margin: 0; }
+
+  strong.hl { color: var(--accent); }
+
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+
+<div class="page">
+
+  <header class="open">
+    <p class="eyebrow">고급거시경제론 · 5강 &amp; 7강</p>
+    <h1>誰が払っているのか</h1>
+    <p class="lede">物価が上がって生産が増えた。その増えた分は、誰の財布から出たのか。</p>
+    <div class="answer">
+      <p><strong>短期AS曲線が右上がりになる理由そのものが、答えになっている。</strong></p>
+      <p>生産が増えるのは、物価が上がったのに賃金が追いつかず、<strong class="hl">実質賃金が下がった</strong>から。増えた生産の原資は、給料を上げられなかった人の購買力である。</p>
+    </div>
+    <p class="origin">出どころ：박강우 교수「고급거시경제론」제5강 거시경제의 총공급（全43枚）／제7강 필립스 곡선과 거시경제정책（全55枚）。2026-09-19 に全ページを読んで作成。</p>
+  </header>
+
+  <hr class="divider">
+
+  <section>
+    <h2>仕組み — 給料が動かないと何が起きるか</h2>
+    <div class="prose">
+      <p>月給20万円で1年契約を結んでいるとする。契約期間中に物価が2倍になった。</p>
+    </div>
+
+    <div class="chain">
+      <div>
+        <span class="n">01</span>
+        <span class="what">物価が2倍になる</span>
+      </div>
+      <div>
+        <span class="n">02</span>
+        <span class="what">名目賃金は20万円のまま<br>（契約で固定）</span>
+      </div>
+      <div>
+        <span class="n">03</span>
+        <span class="what">実質賃金が<span class="down">半分に下がる</span></span>
+      </div>
+      <div>
+        <span class="n">04</span>
+        <span class="what">企業「人件費が実質半額だ」<br>→ 雇用を<span class="up">増やす</span></span>
+      </div>
+      <div>
+        <span class="n">05</span>
+        <span class="what">生産量が<span class="up">増える</span></span>
+      </div>
+    </div>
+
+    <div class="formula">
+      <div class="eq">Y = Y<sub>F</sub> + b ( P − P<sup>e</sup> )</div>
+      <div class="gloss">
+        生産量は、実力値 Y<sub>F</sub>（潜在生産量）に、「実際の物価 P と 予想していた物価 P<sup>e</sup> のズレ」を足したもの。<br>
+        予想が当たっていれば（P = P<sup>e</sup>）生産は実力値のまま。<strong>ズレた分だけ、生産が実力値から離れる。</strong>
+      </div>
+    </div>
+
+    <div class="prose">
+      <p>5강ではこのズレの原因を4通りに説明する。学派ごとに言い分が違うだけで、行き着く式は同じである。</p>
+    </div>
+
+    <div class="terms">
+      <div class="term">
+        <dt>
+          <span class="name">임금계약 모형</span>
+          <span class="src">ケインズ学派 · 5강</span>
+        </dt>
+        <dd>賃金が期間契約で固定されている。労働者が物価上昇に気づいても、契約中は賃上げを要求できない。</dd>
+      </div>
+      <div class="term">
+        <dt>
+          <span class="name">경직적가격 모형</span>
+          <span class="src">新ケインズ学派 · 5강</span>
+        </dt>
+        <dd>値札を変えるのにコストがかかる（메뉴비용）。値上げできる企業とできない企業が混在するので、平均価格と生産量が同時に上がる。</dd>
+      </div>
+      <div class="term">
+        <dt>
+          <span class="name">노동자오인 모형</span>
+          <span class="src">通貨主義者 · 5강</span>
+        </dt>
+        <dd>労働者が物価上昇に気づかず、名目賃金の上昇を実質賃金の上昇と錯覚する（화폐환상）。過去の物価から予想する＝適応的期待。</dd>
+      </div>
+      <div class="term">
+        <dt>
+          <span class="name">불완전정보 모형</span>
+          <span class="src">新古典学派 · ルーカス · 5강</span>
+        </dt>
+        <dd>企業は自社製品の値段しか正確に分からない。全体の物価上昇を「うちの商品だけ売れている」と勘違いして増産する（상대가격 착오）。合理的期待を前提にする。</dd>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section>
+    <h2>請求書 — 誰から誰へ移ったか</h2>
+    <div class="prose">
+      <p>予想外のインフレは、経済全体の富を増やすのではなく、<strong>ある人から別の人へ移す</strong>。移転の向きは決まっている。</p>
+    </div>
+
+    <div class="ledger">
+      <div class="ledger-head">
+        <span class="h-cost">負担する側</span>
+        <span class="h-mid">→</span>
+        <span class="h-gain">受け取る側</span>
+      </div>
+
+      <div class="row">
+        <div class="side cost">
+          <span class="who">固定給の労働者</span>
+          <span class="note">年俸契約で名目額が決まっている</span>
+        </div>
+        <span class="arrow">→</span>
+        <div class="side gain">
+          <span class="who">賃金を支払う企業</span>
+          <span class="note">実質人件費が下がる</span>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="side cost">
+          <span class="who">債権者（貸した側）</span>
+          <span class="note">預金・年金など名目額が固定の資産</span>
+        </div>
+        <span class="arrow">→</span>
+        <div class="side gain">
+          <span class="who">債務者（借りた側）</span>
+          <span class="note">実質的な返済負担が軽くなる</span>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="side cost">
+          <span class="who">現金の保有者</span>
+          <span class="note">実質貨幣残高が目減りする</span>
+        </div>
+        <span class="arrow">→</span>
+        <div class="side gain">
+          <span class="who">通貨の発行主体</span>
+          <span class="note">実質的な課税と同じ＝인플레이션세</span>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="side cost">
+          <span class="who">後からお金が届く人</span>
+          <span class="note">物価上昇だけを先に浴びる</span>
+        </div>
+        <span class="arrow">→</span>
+        <div class="side gain">
+          <span class="who">最初にお金を受け取る人</span>
+          <span class="note">値上がり前の価格で買える</span>
+        </div>
+      </div>
+
+      <div class="ledger-foot">
+        上の3行は7강が明示的に挙げている移転。4行目だけは教科書の外の概念（後述のカンティロン効果）。
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section>
+    <h2>教科書が認めている箇所</h2>
+    <div class="prose">
+      <p>「誰が負担しているのか」は外部からの批判ではない。7강の本文が、そのまま書いている。</p>
+    </div>
+
+    <blockquote class="quote">
+      <p class="ko">예상치 못한 인플레이션이 <strong>자의적인 소득재분배를 초래</strong>한다는 점이 중요함 — 연봉계약에 따라 정해진 명목금액만큼 임금을 받는 노동자는 실질임금 감소로 손해를 보는 반면, 임금을 지급하는 기업은 이익을 봄（노동자 → 기업으로 재분배）</p>
+      <p class="ja">予想外のインフレが<strong>恣意的な所得再分配を招く</strong>点が重要である。年俸契約で決められた名目額の賃金を受け取る労働者は実質賃金の減少で損をする一方、賃金を支払う企業は利益を得る（労働者 → 企業への再分配）。</p>
+      <cite>제7강 「인플레이션의 경제적 비용 — 예상치 못한 인플레이션의 비용」スライド20枚目</cite>
+    </blockquote>
+
+    <div class="prose">
+      <p>5강では「生産が Y<sub>F</sub> を超えて増える」とだけ書かれ、原資の出どころは伏せられている。7강まで進んで初めて、それが移転であることが名指しされる。<strong>2つの講の間に落ちている一文を、先に自分で埋めたことになる。</strong></p>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section>
+    <h2>この現象には名前がついている</h2>
+
+    <div class="terms">
+      <div class="term">
+        <dt>
+          <span class="name">인플레이션세<br>inflation tax</span>
+          <span class="src">7강 · 教科書内</span>
+        </dt>
+        <dd>インフレで紙幣・硬貨の実質価値が下がるため、現金保有者は実質貨幣残高の目減り分だけ損をする。この損失を税金になぞらえた呼び方。</dd>
+      </div>
+      <div class="term">
+        <dt>
+          <span class="name">자의적 소득재분배</span>
+          <span class="src">7강 · 教科書内</span>
+        </dt>
+        <dd>予想外のインフレが、誰の意思とも関係なく債権者から債務者へ、労働者から企業へ富を移すこと。「恣意的」とは、政策の意図ではなく副作用として起きるという意味。</dd>
+      </div>
+      <div class="term">
+        <dt>
+          <span class="name">カンティロン効果<br>Cantillon effect</span>
+          <span class="src outside">教科書外 · 18世紀</span>
+        </dt>
+        <dd>新しく発行された貨幣は全員に同時には届かない。先に受け取る側は値上がり前の価格で買えるが、後から届く側は物価上昇だけを浴びる。リシャール・カンティロンが18世紀に指摘した。この講義録には出てこないので、試験には不要。</dd>
+      </div>
+      <div class="term">
+        <dt>
+          <span class="name">임금-물가 악순환<br>wage-price spiral</span>
+          <span class="src">7강 · 教科書内</span>
+        </dt>
+        <dd>期待インフレが上がる → 労働者が名目賃金の引き上げを要求 → 生産原価が上がる → 実際のインフレがさらに上がる → また期待が上がる、という循環。</dd>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section>
+    <h2>加速 — 同じ効果を買い続けるとどうなるか</h2>
+    <div class="prose">
+      <p>7강の自然失業率仮説は、政策を繰り返した場合に何が起きるかを数字で示している。以下は講義録の設定をそのまま図にしたもの：<strong>自然失業率3%、初期インフレ率1%、傾き β = 1</strong>。</p>
+    </div>
+
+    <figure>
+      <div class="chart-wrap">
+        <svg viewBox="0 0 540 390" role="img" aria-label="自然失業率仮説の図。フィリップス曲線が上方に移動していき、失業率は3%に戻るがインフレ率だけが1%から3%へ上がっていく">
+          <!-- axes -->
+          <line class="c-axis" x1="70" y1="320" x2="500" y2="320"></line>
+          <line class="c-axis" x1="70" y1="30" x2="70" y2="320"></line>
+
+          <!-- y ticks: pi 0..4 -->
+          <text class="c-tick" x="58" y="324" text-anchor="end">0%</text>
+          <text class="c-tick" x="58" y="254" text-anchor="end">1%</text>
+          <text class="c-tick" x="58" y="184" text-anchor="end">2%</text>
+          <text class="c-tick" x="58" y="114" text-anchor="end">3%</text>
+          <text class="c-tick" x="58" y="44" text-anchor="end">4%</text>
+
+          <!-- x ticks: u 1..5 -->
+          <text class="c-tick" x="70" y="340" text-anchor="middle">1%</text>
+          <text class="c-tick" x="170" y="340" text-anchor="middle">2%</text>
+          <text class="c-tick" x="270" y="340" text-anchor="middle">3%</text>
+          <text class="c-tick" x="370" y="340" text-anchor="middle">4%</text>
+          <text class="c-tick" x="470" y="340" text-anchor="middle">5%</text>
+
+          <!-- axis titles -->
+          <text class="c-label" x="70" y="22" text-anchor="middle">π</text>
+          <text class="c-label" x="500" y="340" text-anchor="middle">u</text>
+          <text class="c-tick" x="270" y="362" text-anchor="middle">失業率</text>
+          <text class="c-tick" x="20" y="180" text-anchor="middle" transform="rotate(-90 20 180)">インフレ率</text>
+
+          <!-- LPC vertical at u = 3% -->
+          <line class="c-lpc" x1="270" y1="30" x2="270" y2="320"></line>
+          <text class="c-lpc-label" x="278" y="42">LPC（長期）</text>
+
+          <!-- PC_t : pi = 4 - u  → (70,110) to (370,320) -->
+          <line class="c-pc" x1="70" y1="110" x2="370" y2="320"></line>
+          <text class="c-curve-label" x="374" y="322">PC t</text>
+
+          <!-- PC_t+1 : pi = 5 - u → (70,40) to (470,320) -->
+          <line class="c-pc-faint" x1="70" y1="40" x2="470" y2="320"></line>
+          <text class="c-curve-label" x="474" y="322">PC t+1</text>
+
+          <!-- PC_t+2 : pi = 6 - u → (170,40) to (470,250) -->
+          <line class="c-pc-faint" x1="170" y1="40" x2="470" y2="250"></line>
+          <text class="c-curve-label" x="474" y="252">PC t+2</text>
+
+          <!-- guides -->
+          <line class="c-guide" x1="70" y1="250" x2="270" y2="250"></line>
+          <line class="c-guide" x1="70" y1="180" x2="270" y2="180"></line>
+          <line class="c-guide" x1="70" y1="110" x2="270" y2="110"></line>
+          <line class="c-guide" x1="170" y1="110" x2="170" y2="320"></line>
+
+          <!-- points -->
+          <circle class="c-dot" cx="270" cy="250" r="4.5"></circle>
+          <text class="c-label" x="280" y="266">E₀</text>
+
+          <circle class="c-dot" cx="170" cy="180" r="4.5"></circle>
+          <text class="c-label" x="146" y="176" text-anchor="end">E₁</text>
+
+          <circle class="c-dot" cx="270" cy="180" r="4.5"></circle>
+          <text class="c-label" x="280" y="196">E₂</text>
+
+          <circle class="c-dot" cx="170" cy="110" r="4.5"></circle>
+          <text class="c-label" x="146" y="106" text-anchor="end">E₃</text>
+
+          <circle class="c-dot" cx="270" cy="110" r="4.5"></circle>
+          <text class="c-label" x="280" y="126">E₄</text>
+        </svg>
+      </div>
+      <figcaption>제7강 [그림 7-7] 자연실업률가설과 장기 필립스 곡선 を、講義録の数値どおりに作図したもの。縦軸インフレ率、横軸失業率。</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>局面</th>
+            <th>失業率</th>
+            <th>インフレ率</th>
+            <th>何が起きたか</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="num">E₀</td>
+            <td class="num">3%</td>
+            <td class="num">1%</td>
+            <td>長期均衡。失業率は自然失業率と一致</td>
+          </tr>
+          <tr>
+            <td class="num">E₁</td>
+            <td class="num td-gain">2%</td>
+            <td class="num td-cost">2%</td>
+            <td>拡張的金融政策。失業が1%下がった代わりにインフレが1%上がった</td>
+          </tr>
+          <tr>
+            <td class="num">E₂</td>
+            <td class="num td-cost">3%</td>
+            <td class="num td-cost">2%</td>
+            <td>労働者が期待を修正し賃上げを要求。<strong>失業率は元通り、インフレだけ残った</strong></td>
+          </tr>
+          <tr>
+            <td class="num">E₃</td>
+            <td class="num td-gain">2%</td>
+            <td class="num td-cost">3%</td>
+            <td>もう一度同じ政策。また一時的に失業が下がる</td>
+          </tr>
+          <tr>
+            <td class="num">E₄</td>
+            <td class="num td-cost">3%</td>
+            <td class="num td-cost">3%</td>
+            <td>また元通り。<strong>インフレだけが2%分積み上がった</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="prose">
+      <p>自然失業率は <strong>NAIRU</strong>（Non-Accelerating Inflation Rate of Unemployment）とも呼ばれる。インフレを加速させずに達成できる失業率の下限、という意味である。それより下げたければ、インフレを加速させ続けるしかない。</p>
+      <p>そして加速したインフレの負担は、請求書の表のとおりに配分される。<strong>雇用が一時的に増えた分は、固定給の人・債権者・現金保有者が払っている。</strong></p>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section>
+    <h2>「短期だけの話」という弁解が崩れるところ</h2>
+    <div class="prose">
+      <p>自然失業率仮説の含意は「長期では元に戻るから心配ない」と読める。7강はそれを自分で否定する概念を、同じ節に並べている。</p>
+    </div>
+
+    <div class="callout">
+      <p class="title">이력현상（hysteresis）</p>
+      <p>景気後退で一度上がった失業率が、景気が回復しても元の自然失業率に戻らず、<strong>自然失業率そのものが上がってしまう</strong>現象。2008年のグローバル金融危機後の米国、2010年の財政危機後の南欧で実際に観測された。</p>
+      <p>7강が挙げる3つの経路：</p>
+      <p>
+        ① 失業が長引くと実務経験・職業訓練の機会を失い、労働生産性が下がって再就職確率が落ちる<br>
+        ② 経歴の空白が<strong>낙인효과（stigma effect）</strong>として働き、再就職を難しくする<br>
+        ③ 求職意欲を失って求職自体をやめる<strong>실망실업자（discouraged worker）</strong>が生まれる
+      </p>
+    </div>
+
+    <div class="prose">
+      <p>ここが重要である。集計値としての失業率は元に戻る、という話と、失業した個人が元に戻る、という話は別物だ。<strong>ヒステリシスが言っているのは、負担した人は戻ってこないということである。</strong></p>
+      <p>つまり「長期には中立だから問題ない」という擁護は、統計の上でしか成立しない。負担を実際に引き受けた人にとって、その費用は一時的ではない。</p>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section>
+    <h2>約束と裏切り — なぜ「守る」ほうが得なのか</h2>
+    <div class="prose">
+      <p>7강の最後は、政策当局側の誘惑を扱う。中央銀行が「インフレ率を0%にする」と公表し、民間がそれを信じたとする（合理的期待）。この時点で期待インフレが下がり、<strong>実際に政策を実行する前から効果が出る</strong>。</p>
+      <p>すると当局には誘惑が生まれる。目標はもう達成できたのだから、公約を破って拡張政策をすれば、失業率をもう一段下げられるのではないか。これが<strong>최적정책의 동태적 비일관성（dynamic inconsistency）</strong>である。</p>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>点</th>
+            <th>政策</th>
+            <th>インフレ率</th>
+            <th>失業率</th>
+            <th>結果</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="num">A</td>
+            <td>公表前の状態</td>
+            <td class="num">1%</td>
+            <td class="num">3%</td>
+            <td>出発点</td>
+          </tr>
+          <tr>
+            <td class="num">B</td>
+            <td>준칙（約束を守る）</td>
+            <td class="num td-gain">0%</td>
+            <td class="num">3%</td>
+            <td><strong>社会的損失が最小</strong></td>
+          </tr>
+          <tr>
+            <td class="num">C</td>
+            <td>재량（裏切る）が成功した場合</td>
+            <td class="num">1%</td>
+            <td class="num td-gain">2%</td>
+            <td>当局が狙う理想。ただし実現しない</td>
+          </tr>
+          <tr>
+            <td class="num">A</td>
+            <td>재량（裏切る）の実際の帰結</td>
+            <td class="num td-cost">1%</td>
+            <td class="num td-cost">3%</td>
+            <td><strong>Bより劣る。出発点に戻るだけ</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="prose">
+      <p>なぜ C に届かないか。民間も合理的期待をしているので、<strong>当局が裏切る誘惑を持っていること自体を織り込む</strong>。だから期待インフレは公約の0%ではなく1%のままになり、フィリップス曲線は動かない。裏切った当局が得るのは C ではなく、出発点 A である。</p>
+      <p>結論：民間が合理的期待をする状況では、<strong>裁量より準則のほうが社会的に良い結果になる</strong>。信用が資産として働いている。</p>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section>
+    <h2>821조원 — 同じ問いを当ててみる</h2>
+
+    <div class="caveat">
+      あなたが送った動画について、こちらで確認できたのはタイトル「821조원, 역대 최대 국가 예산 발표」だけである。チャンネル名・公開日・本文の主張は取得できなかったので、以下は<strong>動画の内容への評価ではなく、問いの当て方の練習</strong>として読んでほしい。
+    </div>
+
+    <div class="prose">
+      <p>記録的規模の予算が発表されたとき、報道は普通「いくら」「何に使うか」を扱う。7강までを読んだ後なら、報道が扱わない列を自分で足せる。</p>
+    </div>
+
+    <div class="terms">
+      <div class="term">
+        <dt><span class="name">財源はどこから</span></dt>
+        <dd>税収か、国債か、通貨発行か。国債なら将来の税、通貨発行ならインフレ税。どちらにせよ誰かの実質購買力である。</dd>
+      </div>
+      <div class="term">
+        <dt><span class="name">誰が最初に受け取るか</span></dt>
+        <dd>支出の入口に近い主体ほど、値上がり前の価格で使える。カンティロン効果が効くのはここ。</dd>
+      </div>
+      <div class="term">
+        <dt><span class="name">価格をすぐ上げられない人は誰か</span></dt>
+        <dd>固定給、年金、長期契約の下請け。5강の言葉でいえば経직성の側にいる人。この層が負担の大半を引き受ける。</dd>
+      </div>
+      <div class="term">
+        <dt><span class="name">効果は一時的か</span></dt>
+        <dd>自然失業率仮説なら一時的。ただしヒステリシスがあるなら、負担した個人にとっては一時的ではない。</dd>
+      </div>
+    </div>
+
+    <div class="prose">
+      <p>この4つは、賛成・反対のどちらの立場からでも立てられる問いである。立場を決めるための問いではなく、<strong>立場を決める前に埋めるべき空欄</strong>だからだ。</p>
+    </div>
+  </section>
+
+  <div class="closing">
+    <p>値段を見るのは難しくない。誰が負担しているかに気づくほうが、ずっと難しい。</p>
+    <p>今日やったのは後者である。</p>
+  </div>
+
+</div>
+
+</body></html>

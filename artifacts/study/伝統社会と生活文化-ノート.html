@@ -1,0 +1,340 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>伝統社会と生活文化 ノート</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* 学習ノート（とわなにかの view.html と同じ色）＋ 下に質問バー */
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#8a8271;
+          --wood:#93704b; --sage:#74886d; --blue:#5b7a99; --blue-soft:#e0e7ee; --red:#b5583f; --onacc:#fff;
+          --font:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a;
+    --wood:#c99f74; --sage:#9db394; --blue:#8fb0cf; --blue-soft:#1f2a35; --red:#e08b70; --onacc:#1c1a16; color-scheme:dark; } }
+  :root[data-theme="dark"] { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a;
+    --wood:#c99f74; --sage:#9db394; --blue:#8fb0cf; --blue-soft:#1f2a35; --red:#e08b70; --onacc:#1c1a16; color-scheme:dark; }
+  * { box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); line-height:1.7; font-family:var(--font);
+         padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+  main { max-width:520px; margin:0 auto; padding-block:20px 150px; }
+  .top { display:flex; justify-content:space-between; font-size:14px; color:var(--muted); }
+  .top b { color:var(--sage); letter-spacing:.1em; }
+  h1 { font-size:26px; line-height:1.4; margin:12px 0 8px; text-wrap:balance; }
+  .toc { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 4px; }
+  .toc a { font-size:14px; color:var(--blue); background:var(--blue-soft); border-radius:999px; padding:4px 10px; text-decoration:none; }
+  section { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:4px 16px 14px; margin-top:14px; min-width:0; }
+  h2 { font-size:21px; margin:14px 0 6px; scroll-margin-top:12px; text-wrap:balance; }
+  h3 { font-size:17px; color:var(--blue); margin:16px 0 4px; }
+  p, li { font-size:17px; } ul, ol { padding-left:1.3em; margin:6px 0; } li { margin:3px 0; }
+  strong { background:linear-gradient(transparent 62%, var(--blue-soft) 0); }
+  blockquote { margin:8px 0; border-left:3px solid var(--sage); padding:2px 0 2px 12px; color:var(--muted); }
+  .tw { overflow-x:auto; margin:8px 0; }
+  table { border-collapse:collapse; width:100%; font-size:15px; }
+  th { background:var(--blue-soft); text-align:left; } th, td { padding:7px 8px; border-bottom:1px solid var(--border); vertical-align:top; }
+  .bars { display:grid; gap:8px; margin:10px 0; }
+  .bar { display:grid; grid-template-columns:110px 1fr 64px; align-items:center; gap:8px; font-size:14px; }
+  .bar .tr { height:14px; border-radius:7px; background:var(--bg); overflow:hidden; }
+  .bar .tr i { display:block; height:100%; border-radius:7px; }
+  .bar b { text-align:right; font-variant-numeric:tabular-nums; }
+  .eq { display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:wrap; font-weight:700; margin:12px 0; }
+  .eq span { padding:6px 12px; border-radius:999px; background:var(--bg); }
+  .eq span:nth-of-type(1) { background:var(--blue); color:var(--onacc); } .eq span:nth-of-type(2) { background:var(--sage); color:var(--onacc); }
+  .eq i { font-style:normal; color:var(--muted); }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:10px 0; font-size:15px; }
+  .flow span { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:5px 10px; } .flow i { font-style:normal; color:var(--muted); }
+  .q { border-top:1px solid var(--border); padding:10px 0; } .q:first-child { border-top:0; }
+  .q b { display:block; font-size:17px; }
+  .q button, .chip { margin-top:6px; border:1px solid var(--blue); background:none; color:var(--blue); font:inherit; font-size:14px; padding:4px 12px; border-radius:999px; cursor:pointer; }
+  .q p { display:none; margin:6px 0 0; background:var(--bg); border-radius:12px; padding:8px 12px; }
+  .q.open p { display:block; } .q.open button { display:none; }
+  button:focus-visible, textarea:focus-visible, a:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  /* 質問のやりとり */
+  #chat { margin-top:18px; display:grid; gap:10px; }
+  #chat h2 { margin:0; }
+  .msg { padding:10px 14px; border-radius:16px; font-size:16px; white-space:pre-wrap; min-width:0; overflow-wrap:anywhere; }
+  .msg.me { background:var(--blue); color:var(--onacc); justify-self:end; max-width:85%; border-bottom-right-radius:4px; }
+  .msg.ai { background:var(--surface); border:1px solid var(--border); border-bottom-left-radius:4px; }
+  .msg .row { display:flex; gap:8px; flex-wrap:wrap; }
+  .note { font-size:13px; color:var(--muted); }
+  /* 下に固定の質問バー */
+  .bar-ask { position:fixed; left:0; right:0; bottom:0; background:var(--surface); border-top:1px solid var(--border);
+    padding:10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+  .bar-ask form { max-width:520px; margin:0 auto; display:flex; gap:8px; align-items:flex-end; }
+  .bar-ask textarea { flex:1; min-width:0; resize:none; font:inherit; font-size:16px; line-height:1.4; padding:9px 12px; border-radius:18px;
+    border:1px solid var(--border); background:var(--bg); color:var(--text); max-height:120px; }
+  .bar-ask .send { border:0; border-radius:999px; background:var(--blue); color:var(--onacc); font:inherit; font-weight:700; padding:9px 16px; cursor:pointer; }
+  .bar-ask .send:disabled { opacity:.5; cursor:default; }
+  .bar-ask .hint { max-width:520px; margin:0 auto 6px; display:flex; gap:6px; overflow-x:auto; }
+  .bar-ask .hint button { flex:none; border:1px solid var(--border); background:var(--bg); color:var(--text); font:inherit; font-size:13px; padding:3px 10px; border-radius:999px; cursor:pointer; }
+  /* ゲーム */
+  #game { border-color:var(--wood); }
+  .lv { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .lv b { color:var(--wood); font-size:18px; }
+  .xpbar { flex:1; height:10px; border-radius:5px; background:var(--bg); overflow:hidden; }
+  .xpbar i { display:block; height:100%; width:0; background:var(--wood); transition:width .4s; }
+  .tabs { display:flex; gap:6px; margin:12px 0 4px; }
+  .tabs button { flex:1; border:1px solid var(--border); background:var(--bg); color:var(--text); font:inherit; font-size:15px; padding:6px; border-radius:12px; cursor:pointer; }
+  .tabs button[aria-selected="true"] { background:var(--wood); border-color:var(--wood); color:var(--onacc); font-weight:700; }
+  .mission { background:var(--bg); border-radius:14px; padding:10px 12px; font-size:16px; margin:10px 0; }
+  .mission b { color:var(--wood); }
+  .rs { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0; }
+  .rs button, .act { border:1px solid var(--blue); background:none; color:var(--blue); font:inherit; font-size:15px; padding:5px 12px; border-radius:999px; cursor:pointer; }
+  .rs button[aria-pressed="true"] { background:var(--blue); color:var(--onacc); }
+  .act.main { background:var(--blue); color:var(--onacc); font-weight:700; }
+  .acts { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+  .chain { display:grid; gap:6px; margin:8px 0; }
+  .bk { display:grid; grid-template-columns:52px 1fr 70px; align-items:center; gap:8px; font-size:14px; font-variant-numeric:tabular-nums; }
+  .bk .tr { height:16px; border-radius:8px; background:var(--bg); overflow:hidden; display:flex; }
+  .bk .tr i { display:block; height:100%; } .bk .keep { background:var(--sage); } .bk .lend { background:var(--blue); }
+  .bk b { text-align:right; }
+  .total { font-size:18px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .total small { font-size:13px; color:var(--muted); font-weight:400; }
+  .res { border-radius:14px; padding:10px 12px; margin:8px 0; font-size:16px; }
+  .res.ok { background:var(--sage); color:var(--onacc); } .res.ng { background:var(--bg); border:1px solid var(--red); }
+  .choices { display:grid; gap:6px; margin:8px 0; }
+  .choices button { text-align:left; border:1px solid var(--border); background:var(--bg); color:var(--text); font:inherit; font-size:16px; padding:8px 12px; border-radius:12px; cursor:pointer; }
+  .choices button.right { border-color:var(--sage); background:var(--sage); color:var(--onacc); }
+  .choices button.wrong { border-color:var(--red); }
+  .qq { font-size:17px; font-weight:700; margin:8px 0; }
+  .ans { background:var(--bg); border-radius:12px; padding:8px 12px; font-size:16px; }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; } }
+</style>
+<style>
+  .lec { display:flex; gap:6px; overflow-x:auto; margin:12px 0 2px; padding-bottom:2px; }
+  .lec button { flex:none; border:1px solid var(--border); background:var(--surface); color:var(--text); font:inherit; font-size:14px; padding:5px 10px; border-radius:12px; cursor:pointer; line-height:1.3; }
+  .lec button small { display:block; font-size:11px; color:var(--muted); }
+  .lec button[aria-pressed="true"] { background:var(--wood); border-color:var(--wood); color:var(--onacc); font-weight:700; }
+  .lec button[aria-pressed="true"] small { color:var(--onacc); }
+  .shock { background:var(--bg); border-radius:14px; padding:12px; margin:10px 0; }
+  .shock .from { font-size:13px; color:var(--muted); }
+  .shock .what { font-size:18px; font-weight:700; margin:4px 0; }
+  .dirs { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:8px 0; }
+  .dirs button { border:1px solid var(--border); background:var(--surface); color:var(--text); font:inherit; font-size:16px; padding:10px 6px; border-radius:12px; cursor:pointer; }
+  .dirs button.right { border-color:var(--sage); background:var(--sage); color:var(--onacc); }
+  .dirs button.wrong { border-color:var(--red); }
+  .dirs button:disabled { cursor:default; }
+  .score { display:flex; gap:10px; font-size:14px; color:var(--muted); }
+  .score b { color:var(--wood); }
+</style>
+
+<main>
+  <div class="top"><b>とわなにか</b><span id="subj"></span></div>
+  <div class="lec" id="lec" role="group" aria-label="講をえらぶ"></div>
+  <section id="game">
+    <h2>あそんで覚える</h2>
+    <div class="lv">Lv <b id="lv">1</b><span class="xpbar"><i id="xpf"></i></span><span id="xpt">0 / 50</span></div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-tab="arrow" id="gname"></button>
+      <button type="button" role="tab" aria-selected="false" data-tab="quiz">クイズ</button>
+    </div>
+    <div id="arrow">
+      <div class="shock"><div class="from" id="afrom"></div><div class="what" id="awhat"></div></div>
+      <div class="dirs" id="adirs"></div>
+      <div id="ares"></div>
+      <div class="score"><span>この講 <b id="adone">0</b> / <span id="aall">0</span></span><span>連続 <b id="astreak">0</b></span></div>
+    </div>
+    <div id="quiz" hidden>
+      <div class="qq" id="qq"></div>
+      <div id="qbody"></div>
+      <div class="acts" id="qacts"></div>
+      <div class="note">連続正解 <b id="streak">0</b></div>
+    </div>
+  </section>
+  <div id="doc"></div>
+  <div id="chat" hidden><h2>質問とこたえ</h2></div>
+</main>
+
+<div class="bar-ask" id="askbar" hidden>
+  <div class="hint" id="hint">
+    <button type="button">もっとやさしく説明して</button>
+    <button type="button">例をもう1つ出して</button>
+    <button type="button">試験に出そうな問題を1つ</button>
+    <button type="button" id="hint4"></button>
+  </div>
+  <form id="f">
+    <textarea id="t" rows="1" placeholder="わからないことを聞く" aria-label="質問"></textarea>
+    <button class="send" id="go" type="submit">聞く</button>
+  </form>
+</div>
+
+<script>var CL = window.claude || { use: function () { return Promise.resolve(null); } };</script>
+<script type="application/json" id="src">{"7": "# 伝統社会と生活文化 7講 ― 食べものと食の暮らし\n\n韓国の放送大学（韓国放送通信大学校）の科目「伝統社会と生活文化」7講の講義ノート（2部 日常生活の中の文化・5章 食と食生活文化）を、日本語でまとめたもの。\n\n> 補足：原本は韓国語。ハングルは使わず、韓国ならではの言葉は、出てきた所に「補足」を入れて説明します。\n\n**この回の答え：朝鮮時代の食は、米・キムチ・小さな個人膳・匙に集まる。いつも食べものが足りない社会だったことが、食の決まりをつくった。**\n\n## 1. 食べることへの考え方\n- 韓国の人は食べることへの関心がとても高く、言葉にも出てくる。\n  - 例：「金剛山も食後景」（景色より先に食事）ということわざ。\n  - 補足：金剛山は北にある名山。日本語の「花より団子」に近い言い方。\n- 人生のあらゆることが「食べること」とつながっている、という意識が強かった。\n- 昔の人はよく食べた。幕末の西洋人の旅行記にも「大食い」の記述が多い。\n\n```bars\n今の大人の1食 | 140 | 140cc | b\n昔の男の大人の1食 | 420 | 420cc | w\n```\n- 昔の男の大人は、今の大人の約3倍を1食で食べていた。\n\n## 2. 食事の回数\n- 昔は1日2食が普通だった。三国時代からの伝統と考えられる。\n- 夏は、2食のほかに軽い昼のおやつ（点心）が入った。\n- 身分や貧富で回数に差はあったが、だいたい2食。\n- **1日3食という考えは、20世紀の後半にやっとできた。**\n\n```timeline\n三国時代 | 1日2食の伝統 | 3食はまだない\n13〜14世紀 | 中国・日本で匙が廃れる | 箸だけに\nモンゴル侵攻のあと | 肉を食べる習慣が入る | でも日常食ではない\n朝鮮後期 | 白菜・唐辛子・さつまいも・じゃがいも | キムチと救荒食が変わる\n18世紀末 | 人口は約1000万人 | 食べ物がぎりぎり\n20世紀後半 | 1日3食が広がる | 昔は2食\n```\n\n## 3. 主食・副食・救荒食\n### 3.1 主食は米\n- 朝鮮時代の主食は米。外国人の旅行記にも、米飯を食べていると書かれている。\n- 米は最も大事な穀物で、お金の代わりにもなった。\n- 凶作の年にお上が飢えた民におかゆを配るときも、麦ではなく米を出した。\n- 地域差はあったが、穀物の生産量では米が最も多かった。\n\n```eq\n米 = 高カロリー + 栄養が豊富 + 必須アミノ酸 + 収穫が多い\n```\n- 米は小麦より「完全な食べもの」。\n- 弱点：稲は育てる条件が難しい（気温・日照・雨）。干ばつと洪水に弱く、手間（労働）がかかる。\n\n### 3.2 キムチ\n- キムチは膳立てで一番大事な副食。**キムチの器は、おかずの数に数えない。**\n  - 補足：韓国の正式な膳は、ごはん・汁・キムチなどのほかに並べるおかずの品数（「三品」「五品」「九品」など）で格を表した。キムチの器は、その品数に入れなかった。\n- ごはんを進ませ、ビタミンを補う。入っている塩辛（魚介の発酵食品）はたんぱく質のもと。\n- 沈菜・塩菜とも呼ばれ、三国時代より前からある。\n- 朝鮮後期に白菜と唐辛子が入り、大きく変わった。\n\n### 3.3 肉と魚\n- 肉を食べる習慣は、モンゴル侵攻のあとに入ってきた。\n- それでも朝鮮時代、肉は日常食ではなかった。農耕に要る牛を守るため、牛の屠殺を禁じる「牛禁」も出た。\n  - 補足：牛禁は「牛を殺すことを禁じる」お触れ。牛は農作業の大事な働き手だった。\n- 魚は肉より下の食品と見られた。交通が未発達で、内陸では特に手に入りにくかった。\n\n### 3.4 飢饉と救荒食\n- 18世紀末の人口は約1000万人と推定される。\n- 必要な穀物は年6000万石。生産は約5700万石。**毎年300万石足りず、民はいつも飢えに苦しんだ。**\n\n```bars\n必要な穀物 | 6000 | 6000万石 | w\n生産量 | 5700 | 5700万石 | r\n```\n- 朝鮮後期に、新しい救荒食としてさつまいもとじゃがいもが入った。\n- でも全国で作られるようになったのは、日本の植民地期になってから。\n\n## 4. 食事の道具\n### 4.1 小盤（小さな個人用のお膳）\n- 中国やヨーロッパは、長い食卓でみんな一緒に食べた。韓国と日本は、小さな盤（お盆）を置いて、**めいめいが自分の分を食べた。**\n- 台所・内房・舎廊房が分かれていて、かまどが低いところにあった。\n  - 補足：内房は女性が暮らす家の奥の部屋、舎廊房は男性が過ごし客を迎える部屋。伝統的な家は、部屋が男女で分かれていた。動く道すじに沿って運ぶには、小さなお盆が便利だった。\n- そのお盆が、そのまま食卓になった。\n- 小さな膳には多くの料理を並べられないので、**相席の膳ではなく、一人ひとりの膳（一人前ずつ別に出す膳立て）**が発達した。\n\n```flow\n低いかまど・分かれた部屋 → 小さなお盆で運ぶ → お盆がそのまま食卓 → 一人ひとりの膳\n```\n\n### 4.2 箸と匙\n- 箸は便利だが、使うには慣れが要る。韓国・中国・日本のどこでも使われた。\n- 13〜14世紀ごろから、中国と日本では匙は使われなくなり、箸だけになった。匙は特別な用途だけ。\n- **韓国は汁もの（国）が多い食文化なので、今も匙をよく使う。**\n\n## 5. まとめ（7点）\n1. 食べることへの関心が高く、ことわざにも出る。\n2. 昔は1日2食。3食は20世紀後半から。\n3. 主食は米。お金にもなり、凶作のときは米を配った。\n4. キムチは最も大事な副食で、おかずの数に入らない。\n5. 肉は日常食ではなく、牛を守る牛禁もあった。魚は下の食べもの。\n6. 穀物が毎年足りず、いつも飢えがあった。救荒食は後期のさつまいも・じゃがいも。\n7. 小盤の一人膳と、汁ものに合う匙が、韓国の食卓の特徴。\n\n## 6. 確かめる問い：答えを言ってから開く\n```quiz\nQ: 朝鮮時代、普通は1日何食だった？ 3食はいつから？\nA: 2食。3食という考えは20世紀後半にできた。\nQ: 昔の男の大人は、1食でどれくらい食べた？\nA: 今の大人（140cc）の約3倍の420cc。\nQ: 米が優れている点と、弱点は？\nA: 高カロリー・栄養豊富・必須アミノ酸・収穫が多い。弱点は、育てる条件が難しく、干ばつと洪水に弱く、手間がかかること。\nQ: キムチの器が、おかずの数に入らないのはなぜ？\nA: キムチが膳立てで最も大事な副食で、いつもあるものだから。\nQ: 朝鮮時代、なぜ牛の屠殺を禁じた（牛禁）？\nA: 農耕に必要な牛を守るため。肉は日常食ではなかった。\nQ: 18世紀末、穀物はどれだけ足りなかった？\nA: 必要6000万石に対して生産5700万石。毎年約300万石足りなかった。\nQ: 韓国で、小盤と一人膳が発達した理由は？\nA: かまどが低く部屋が分かれていて、お盆で運ぶのが便利だったから。お盆がそのまま食卓になり、小さな膳には多くの料理を並べられず、一人ひとりの膳になった。\nQ: 中国・日本で匙が廃れたのに、韓国で今も使われるのはなぜ？\nA: 汁ものが多い食文化だから。\n```\n\n## 7. 自分の暮らしにつなげる\n- 今の食卓にも「一人ひとりの器」「汁と匙」「キムチ」が残っている。いま身の回りで残っているものを3つ探してみる。\n- 「毎年300万石足りない」社会では、食べ残しを嫌う感覚や「もったいない」の考えが生まれやすい。自分の「もったいない」は、どこから来たか考えてみる。\n", "8": "# 伝統社会と生活文化 8講 ― 困ったら役所に訴える\n\n韓国の放送大学「伝統社会と生活文化」8講（対談の講義）を、むずかしい言葉をへらして、やさしくまとめたもの。（　）の中は試験に出る正式な言い方。音声から文字を起こしてまとめたので、人名などの漢字は分かる範囲で書いた。\n\n**この回の答え：朝鮮時代の人は、村で解決できない困りごとを、紙に書いて役所に訴えた（民状）。だれでも訴えられ、上の役所や王にまで訴える道があった。それでも解決しないと、農民の反乱になった。**\n\n```flow\n困りごと → 村で話し合う → だめなら役所に訴え状（民状） → 上の役所 → 王へ → それでもだめなら反乱\n```\n\n## 1. 民の訴え状とは\n- 民が役所に出す訴えの書類 ＝ **訴え状**（民状）。書類の形は（所志）とよばれた。\n- 何人もが名前を並べて出す訴え状 ＝（等状）。\n- 国が訴えを大事にした理由は儒教の考え：\n  - 民の心は天の心（民心は天心）。民の心を失うと、王は王でいられない。\n  - 民は国のもと（民本思想）。\n\n### 1.1 例：背負い商人の訴え（1872年）\n- 鉄原（チョロン）に住む、荷を背負って売り歩く商人が、役所から「穀物を借りなさい」と割り当てられた。\n- その制度 ＝ 春に穀物を貸し、秋に利子をつけて返させる（還穀）。\n- 仕事もなく利子を払えない彼は、「わたしを外してください」と訴え状を出した。\n- 「あちこち渡り歩く身」と書いたのがポイント。よそへ行かれたら役所は取り返せない → 外してもらえた。\n\n```flow\nもとは 貧しい人を助ける制度 → 朝鮮後期 国のお金が足りない → 役所のかせぎの道具に → むりやり割り当て → 訴えがふえる\n```\n\n## 2. 朝鮮後期、訴えがどっとふえた\n- 物を売り買いし、お金を使う暮らしが広がった（商品・貨幣経済の発展）→ もめごともふえた。\n- 19世紀の全羅道のある郡では、1日に数十通の訴え状が郡の長に届いた。「訴え状の洪水」の時代。\n\n### 2.1 書き方の手本の本（儒胥必知）\n- 名前の意味：学ぶ人（儒生）と役所の下役（胥吏）が必ず知るべき本。19世紀の本。\n- 中身：王への訴え（上言）から売り買いの契約書（文券）まで、7種類の書類の手本。中心は訴え状。\n\n| 訴え状の順番 | 書くこと |\n|---|---|\n| はじめ | 住んでいる所・身分・名前 |\n| 書き出し | 「つつしんで申し上げます」 |\n| 本文 | 困りごとを自由に書く |\n| むすび | 「どうかお取り計らいください」 |\n| 最後 | あて先（郡の長）と日付 |\n\n- 役所は訴え状の**左下に答え（処分）を書いて**、本人に返した。この答え ＝（題辞）。\n- いちばん大事なのは、本文と答え（題辞）。\n\n### 2.2 役所の控え帳（民状置簿冊）\n- 訴え状は本人に返すので残りにくい。役所は、訴えと答えを**短くまとめた帳面**を残した。\n- 19世紀の慶尚道・全羅道・忠清道のものが多く、ソウル大学の奎章閣にある。\n- よい点：ある時・ある土地の訴えがまとめて分かる。弱い点：まとめなので細かい中身は分からない。\n\n## 3. だれが訴えられた？\n- **だれでも**。身分に関係なかった。\n  - 女の人、奴婢（召し使いの身分）、牢屋にいる人まで訴えた。\n  - 元の役人・今の役人も。村みんなの代わりに訴えることが多かった。\n  - 役所の下役は、休みや辞めることを願い出るのに使った。\n- 「昔の人は裁判をいやがった」というのは思いこみ。ほかの国とくらべても、とても開かれていた。\n\n## 4. だれが裁いた？\n- 今のような裁判所はない。**役所の仕事と裁判が分かれていなかった**。\n- ソウル：裁判の役所が集まっていた。\n  - 3つの大きな役所（三法司：刑曹・司憲府・漢城府）。\n  - お金や土地のもめごと（今の民事）を扱う役所（詞訟衙門）、人をつかまえて閉じこめられる役所（直囚衙門）。\n- 地方：**郡の長（守令）**と**道の長（観察使）**が、両方の役をかねた。\n- 郡の長の力はとても強く、裁きは郡の長の思いのままになりやすかった（「お役人さまの裁き」という言い方が今も残る）。\n  - 補足：郡の長の大事な仕事は、裁判と税集め。税を出さない人を裁いて罰する力が、その力のもとだった。\n- いくつかの郡にまたがるもめごと：訴えられた側の郡の長に出す。郡の長がいないとき：となりの郡の長が代わりに処理（兼官）。\n\n### 4.1 裁判の進み方\n```flow\n本人が訴え状を出す（代わりはだめ） → 訴えた人が 相手を自分で連れてくる → 簡単に話を聞く → 答え（題辞）を書いて返す → 控え帳に残す\n```\n- 門番や下役は、訴え状を勝手に追い返してはいけない決まり。\n- 訴えた人が相手を連れてくる決まり（当事者主義）。でも力がないと連れて来られず、「連れて来てください」ともう一度訴えることもあった。\n\n## 5. 上へ、上へと訴える道\n- 法律の本（経国大典）に、上に訴える道が書いてあった。\n\n```flow\n郡の長（守令） → 道の長（観察使）※この訴えは（議送） → 役人を見張る役所（司憲府） → 王（申聞鼓）\n```\n\n### 5.1 王に直接訴える\n- **申聞鼓**：宮殿の門の大きな太鼓をたたいて、王に聞いてもらう。でも使うのはソウルの両班（上の身分）ばかりで、あまり広まらなかった。\n- 15世紀後半から、代わりに次の2つ。いちばん多かったのは18世紀の**正祖王**のころ。\n\n| | 書いて訴える（上言） | 鳴らして訴える（撃錚） |\n|---|---|---|\n| やり方 | 王の行列の道で、書いた訴えを係の役人に出す | 行列の前に出たり宮殿に入ったりして、どらや鐘を鳴らす |\n| 好んだ人 | 学のある上の人たち（士大夫） | 字が読めない下の身分の人たち |\n| ひとこと | 書類なのでおだやか | まず「さわいだ罪」で罰を受けてから、口で訴える |\n\n- 正祖のころの訴えの中身：税や郡の悪いやり方（民隠）がいちばん多い。ほかに、お墓の土地あらそい（山訟）、先祖をほめてほしい、養子をとる許しがほしい。\n\n## 6. 何を訴えた？（6つ）\n### 6.1 税（いちばん大事）\n- 朝鮮後期の3つの大きな税 ＝（三政）：\n  - 土地の税（田政）：土地を持つ人の訴え。災害で作れなかったから減らして、まちがって高くされた、など。\n  - 兵役のかわりに出す布（軍政・軍布）：両班が抜けて、ふつうの民だけの負担になった。\n  - 春に借りて秋に返す穀物（還穀）。\n- 貧しい農民の訴えは、軍布と還穀が中心（土地を持たないので）。\n- 軍布のひどい取り立ての例：赤ちゃんを兵役の名簿にのせる（黄口簽丁）、死んだ人からも取る（白骨徴布）、となりや親族から取る（隣徴・族徴）。\n- 解決はむずかしかった：郡ごとに**税の合計が決まっていた**ので、1人を外すと、ほかの人の負担がふえる。→「今年はもう終わり、来年を待て」という答えが多い。\n\n### 6.2 土地と奴婢\n- 土地を持つ権利のあらそいが多い（農業の社会だから）。\n- 「期限内なら買いもどせる」という条件つきの売り買い（還退）で、返してくれないともめた。\n- 力のある家や役所が、新しく開いた土地をうばうこともあった。\n- 奴婢は財産として売り買い・相続された。ふつうの民と奴婢が結婚して生まれた子（良賤交婚）は、だれのものか・どの身分か、でもめた。\n\n### 6.3 お墓の土地あらそい（山訟）\n- 原因：お墓の場所のよしあし（風水）と、山の持ち主の問題。\n- 19世紀、丁若鏞（茶山）は「なぐり合いや殺人の半分近くは山訟が原因」と書いたほど。\n\n```flow\n1807年 お墓をめぐりあらそい開始 → 郡の長・道の長・暗行御史 → 1808〜1811年 王へ（上言5回・撃錚2回） → 訴えすぎの罪で牢屋へ\n```\n- 例：慶尚道の善山。盧（ノ）家の山に、朴（パク）家の人が母のお墓をつくった。郡の長は「移せ」と命じたが、朴家は何か月も牢屋に入れられても従わない。盧家は王にまで訴えたが、最後は「筋の通らない訴えをくり返した罪」（非理健訟）で牢屋に入れられ、負けてしまった。\n- 例：坡平尹氏と青松沈氏の山訟（英祖のころ）。王も決められず、**約250年**つづき、最近になって子孫どうしの話し合いで解決した（京畿道 坡州）。\n\n### 6.4 借金\n- 高い利子の借金（高利貸）を返せない。\n- 薬や木材を買って代金を払わない → 物の売り買いがさかんだったしるし。\n- 牢屋に入ると、家族が食事などの世話をする（獄バラジ）。裁判が長びくと借金になった。\n- 殺人事件の調べの費用を、加害者の家族が負担することも多く、借金になった。\n\n### 6.5 田畑を借りて作る権利と水\n- 小作の人が作る権利は守られる決まり（種をまいたあとは取り上げない）。でも守られず、もめた。\n- 田んぼの水（ため池や堰）を、村と村で取り合った。村の中では解決できないので役所へ。\n\n### 6.6 村の秩序\n- 親孝行な人や貞節な女の人をほめてほしい、という村みんなの訴え。\n- 酒におぼれる人・どろぼう・乱暴者をつかまえてほしい、という訴え。\n- 日照りや水害のとき、税を軽くしてほしい、という訴え。\n\n## 7. 訴えから反乱へ\n- 村みんなで出す訴え（等訴）は、**法にかなったお願い**。反乱とは別のもの。\n- でも19世紀、国の仕組みがゆらぎ、ひどい取り立て（苛斂誅求）がふえると、訴えでは解決できなくなった。\n- 最後の手段が、農民の反乱（農民抗争）。\n\n```flow\n村みんなで訴える（等訴） → 聞いてもらえない → 1862年 壬戌農民抗争 → 1894年 甲午農民戦争\n```\n\n## 8. まとめ（6点）\n1. 民の訴え状（民状・所志）で、村で解決できない困りごとを役所に訴えた。もとにあるのは儒教の「民は国のもと」。\n2. 朝鮮後期、物とお金の暮らしが広がり、訴えがどっとふえた。書き方の手本（儒胥必知）、役所の控え帳（民状置簿冊）がある。\n3. 訴えられるのは、女の人・奴婢・牢屋の人までだれでも。\n4. 地方では郡の長（守令）が裁判もした。役所の仕事と裁判は分かれていない。\n5. 上へ訴える道：郡の長 → 道の長 → 司憲府 → 王。王へは書いて（上言）か、鳴らして（撃錚）。正祖のころがいちばん多い。\n6. 中身は税（三政）・土地と奴婢・お墓（山訟）・借金・小作と水・村の秩序。訴えで解決できないと、農民の反乱になった。\n\n## 9. 確かめる問い：答えを言ってから開く\n```quiz\nQ: 民が役所に出す訴え状を何という？ 何人もで名前を並べて出すものは？\nA: 民状（書類の形は所志）。何人もで出すものは等状。\nQ: 国が民の訴えを大事にした、儒教の考えは？\nA: 民の心は天の心、民は国のもと（民本思想）。\nQ: 1872年、背負い商人が外してほしいと訴えたのは何から？ なぜ聞いてもらえた？\nA: 春に穀物を借りて秋に利子をつけて返す制度（還穀）の割り当て。渡り歩く身で、よそへ行かれたら役所が取り返せないから。\nQ: 還穀は、なぜ民を苦しめるようになった？\nA: 朝鮮後期に国のお金が足りなくなり、役所のかせぎの道具になって、むりやり割り当てられたから。\nQ: 朝鮮後期に訴えがふえた理由は？\nA: 物を売り買いしお金を使う暮らし（商品・貨幣経済）が広がり、もめごとがふえたから。\nQ: 儒胥必知とは？\nA: 学ぶ人と役所の下役が必ず知るべき、書類の書き方の手本の本（19世紀）。7種類の書類の手本がのっていて、中心は訴え状。\nQ: 役所が訴え状の左下に書いて返した答えを何という？\nA: 題辞。\nQ: 民状置簿冊のよい点と弱い点は？\nA: よい点はある時・ある土地の訴えがまとめて分かること。弱い点は短いまとめなので細かい中身が分からないこと。\nQ: 朝鮮時代、訴えられたのはどんな人？\nA: 身分に関係なくだれでも。女の人、奴婢、牢屋にいる人、役人まで。\nQ: 地方で裁判をしたのはだれ？\nA: 郡の長（守令）と道の長（観察使）。役所の仕事と裁判が分かれていなかった。\nQ: 訴えた相手は、だれが裁判に連れてくる決まりだった？\nA: 訴えた本人（当事者主義）。\nQ: 郡の長の裁きに不満なとき、上へ訴える順番は？\nA: 道の長（観察使、この訴えは議送）→ 司憲府 → 王（申聞鼓）。\nQ: 申聞鼓がうまく広まらなかった理由と、そのかわりに出てきた2つは？\nA: 主にソウルの両班しか使わなかったから。かわりに、書いて訴える上言と、どらなどを鳴らして訴える撃錚。\nQ: 上言と撃錚のちがいは？\nA: 上言は書類で、学のある上の人が好んだ。撃錚は鳴らして口で訴え、字が読めない下の身分の人が好んだ（まず罰を受ける）。\nQ: 上言と撃錚がいちばんさかんだったのは、どの王のころ？\nA: 18世紀の正祖。\nQ: 朝鮮後期の3つの大きな税（三政）は？\nA: 土地の税（田政）、兵役のかわりの布（軍政）、春に借りて秋に返す穀物（還穀）。\nQ: 税の訴えが解決しにくかったのはなぜ？\nA: 郡ごとに税の合計が決まっていて、1人を外すとほかの人の負担がふえるから。\nQ: 山訟とは？ 原因は？\nA: お墓の土地のあらそい。原因は風水の考えと、山の持ち主の問題。\nQ: 坡平尹氏と青松沈氏の山訟は、どれくらいつづいた？\nA: 約250年。最近、子孫どうしの話し合いで解決した。\nQ: 村みんなで出す訴え（等訴）と、農民の反乱のちがいは？\nA: 等訴は法にかなったお願い。それが聞いてもらえないとき、最後の手段として反乱（1862年 壬戌農民抗争、1894年 甲午農民戦争）になった。\n```\n\n## 10. 自分の暮らしにつなげる\n- 今の役所への苦情や要望も同じ。「だれが・何に困っていて・どうしてほしいか」を書くと伝わりやすいのは、昔の訴え状の書き方と同じ。\n"}</script>
+<script type="application/json" id="cfg">{"title": "伝統社会と生活文化 ノート", "subject": "伝統社会と生活文化", "prefix": "tradition", "key": "hibiki-trad", "gameName": "4つからえらぶ", "hint": "この講でいちばん大事なことは？", "lecs": [[7, "食の暮らし"], [8, "訴え状"]], "game": {"7": [["朝鮮時代の食事", "ふつう1日に何食？", 1, "2食がふつう。3食という考えは20世紀後半から。", ["1食", "2食", "3食", "5食"]], ["昔の男の大人", "1食で、今の大人の何倍食べた？", 2, "今の大人140ccに対して、昔は420cc。", ["同じくらい", "2倍", "3倍", "5倍"]], ["朝鮮時代の決まり", "牛を殺すのを禁じた（牛禁）のはなぜ？", 0, "牛は田畑を耕す大事な働き手だったから。", ["農作業に牛が必要だから", "牛は神さまだから", "牛肉が高すぎたから", "外国に売るため"]], ["膳立て", "おかずの数に入らないものは？", 3, "キムチはいつもある、いちばん大事な副食だから数えない。", ["焼き魚", "ナムル", "肉", "キムチ"]], ["食事の道具", "小さな一人用のお膳（小盤）が発達した理由は？", 1, "台所と部屋が分かれていて、お盆で運び、そのまま食卓にしたから。", ["人が少なかったから", "お盆で運んでそのまま食卓にしたから", "木が少なかったから", "王の決まりで"]], ["箸と匙", "韓国で今も匙を使うのはなぜ？", 2, "汁ものが多い食文化だから。", ["箸がなかったから", "米がかたいから", "汁ものが多いから", "中国のまねをしたから"]]], "8": [["民の訴え", "民が役所に出した訴え状を何という？", 0, "民状。書類の形は所志とよばれた。", ["民状", "上言", "文券", "題辞"]], ["何人もで出す訴え", "名前を並べて出す訴え状は？", 2, "等状。村みんなで出すことが多い。", ["所志", "議送", "等状", "撃錚"]], ["役所の答え", "役所が訴え状の左下に書いて返した答えは？", 3, "題辞。本文と題辞がいちばん大事。", ["民状置簿冊", "儒胥必知", "上言", "題辞"]], ["だれが訴えた？", "訴えられなかった人は？", 3, "身分に関係なく、だれでも訴えられた。", ["女の人", "奴婢", "牢屋にいる人", "いない（だれでも訴えられた）"]], ["地方の裁判", "地方で裁判をしたのはだれ？", 1, "郡の長（守令）。役所の仕事と裁判は分かれていなかった。", ["裁判官", "郡の長（守令）", "村の長老", "王"]], ["上へ訴える", "郡の長の次に訴える先は？", 0, "道の長（観察使）。この訴えは議送とよばれた。", ["道の長（観察使）", "王（申聞鼓）", "司憲府", "となりの郡の長"]], ["王に訴える", "字が読めない下の身分の人が好んだ訴え方は？", 2, "撃錚。どらなどを鳴らして口で訴える（まず罰を受ける）。", ["上言", "申聞鼓", "撃錚", "所志"]], ["王に訴える", "上言と撃錚がいちばんさかんだった王は？", 1, "18世紀の正祖。", ["世宗", "正祖", "英祖", "高宗"]], ["税の訴え", "朝鮮後期の3つの大きな税（三政）に入らないものは？", 3, "三政は田政・軍政・還穀。", ["田政（土地の税）", "軍政（兵役のかわりの布）", "還穀（借りて返す穀物）", "商税"]], ["税の訴え", "税の訴えが解決しにくかったのはなぜ？", 0, "郡ごとに合計が決まっていて、1人外すとほかの人の負担がふえるから。", ["郡ごとに合計が決まっていたから", "王が許さなかったから", "訴え状が読めなかったから", "税がなかったから"]], ["お墓のあらそい", "坡平尹氏と青松沈氏の山訟は、どれくらいつづいた？", 2, "約250年。最近、子孫どうしの話し合いで解決した。", ["約10年", "約50年", "約250年", "約1000年"]], ["訴えから反乱へ", "訴えで解決できず、1862年に起きたのは？", 1, "壬戌農民抗争。1894年には甲午農民戦争。", ["甲午農民戦争", "壬戌農民抗争", "三一運動", "壬辰倭乱"]]]}}</script>
+<script>
+var NOTES = JSON.parse(document.getElementById("src").textContent);
+var CFG = JSON.parse(document.getElementById("cfg").textContent), LECS = CFG.lecs;
+document.getElementById("subj").textContent = CFG.subject; document.getElementById("gname").textContent = CFG.gameName; document.getElementById("hint4").textContent = CFG.hint;
+var COL = { b:"var(--blue)", s:"var(--sage)", w:"var(--wood)", r:"var(--red)", m:"var(--muted)" };
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
+function rows(t) { return t.trim().split("\n").filter(Boolean).map(function (l) { return l.split("|").map(function (x) { return x.trim(); }); }); }
+var BLOCK = {
+  bars: function (t) { var r = rows(t), max = Math.max.apply(null, r.map(function (x) { return +x[1]; }));
+    return '<div class="bars">' + r.map(function (x) { return '<div class="bar"><span>' + esc(x[0]) + '</span><span class="tr"><i style="width:' + (+x[1] / max * 100) + '%;background:' + (COL[x[3]] || COL.b) + '"></i></span><b>' + esc(x[2] || x[1]) + '</b></div>'; }).join("") + '</div>'; },
+  eq: function (t) { return '<div class="eq">' + t.trim().split(/\s+/).map(function (w) { return /^[+=×→−]$/.test(w) ? '<i>' + w + '</i>' : '<span>' + esc(w) + '</span>'; }).join("") + '</div>'; },
+  flow: function (t) { return '<div class="flow">' + t.trim().split(/\s*→\s*/).map(function (w) { return '<span>' + esc(w) + '</span>'; }).join("<i>→</i>") + '</div>'; },
+  quiz: function (t) { return '<div class="quiz">' + parseQuiz(t).map(function (x) { return '<div class="q"><b>' + esc(x.q) + '</b><button type="button">答えを見る</button><p>' + esc(x.a) + '</p></div>'; }).join("") + '</div>'; }
+};
+function parseQuiz(t) { var out = [], cur = null;
+  t.split("\n").forEach(function (l) { if (/^Q[:：]/.test(l)) { cur = { q:l.replace(/^Q[:：]\s*/, ""), a:"" }; out.push(cur); } else if (/^A[:：]/.test(l) && cur) cur.a = l.replace(/^A[:：]\s*/, ""); });
+  return out; }
+function inl(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"); }
+function cells(l) { return l.trim().replace(/^\||\|$/g, "").split("|").map(function (x) { return x.trim(); }); }
+function md(src) {
+  var L = src.replace(/\r/g, "").split("\n"), out = [], i = 0;
+  while (i < L.length) { var l = L[i];
+    if (/^```/.test(l)) { var lang = l.slice(3).trim(), buf = []; i++; while (i < L.length && !/^```/.test(L[i])) buf.push(L[i++]); i++; out.push(BLOCK[lang] ? BLOCK[lang](buf.join("\n")) : "<pre>" + esc(buf.join("\n")) + "</pre>"); continue; }
+    var h = l.match(/^(#{1,3})\s+(.*)/); if (h) { out.push("<h" + h[1].length + ">" + inl(h[2]) + "</h" + h[1].length + ">"); i++; continue; }
+    if (!l.trim()) { i++; continue; }
+    if (/^\|/.test(l)) { var t = []; while (i < L.length && /^\|/.test(L[i])) t.push(L[i++]); var head = cells(t[0]), body = t.slice(2);
+      out.push('<div class="tw"><table><thead><tr>' + head.map(function (c) { return "<th>" + inl(c) + "</th>"; }).join("") + "</tr></thead><tbody>" + body.map(function (r) { return "<tr>" + cells(r).map(function (c) { return "<td>" + inl(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>"); continue; }
+    if (/^\s*([-*]|\d+\.)\s/.test(l)) { var ol = /^\s*\d+\./.test(l), items = [];
+      while (i < L.length && /^\s*([-*]|\d+\.)\s/.test(L[i])) { var d = /^\s{2,}/.test(L[i]); items.push((d ? '<li style="margin-left:1.2em;list-style:circle">' : "<li>") + inl(L[i].replace(/^\s*([-*]|\d+\.)\s+/, "")) + "</li>"); i++; }
+      out.push((ol ? "<ol>" : "<ul>") + items.join("") + (ol ? "</ol>" : "</ul>")); continue; }
+    if (/^>\s?/.test(l)) { out.push("<blockquote>" + inl(l.replace(/^>\s?/, "")) + "</blockquote>"); i++; continue; }
+    var p = []; while (i < L.length && L[i].trim() && !/^(#|```|\||>|\s*([-*]|\d+\.)\s)/.test(L[i])) p.push(L[i++]); out.push("<p>" + inl(p.join(" ")) + "</p>");
+  }
+  return out.join("\n");
+}
+function sget(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+function sset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+// ---- 講をえらぶ ----
+var cur = sget(CFG.key + "-lec", LECS[0][0]); if (!NOTES[cur]) cur = LECS[0][0];
+function drawLec() { document.getElementById("lec").innerHTML = LECS.map(function (x) {
+  return '<button type="button" data-n="' + x[0] + '" aria-pressed="' + (x[0] === cur) + '">' + x[0] + '講<small>' + x[1] + '</small></button>'; }).join(""); }
+function drawNote() {
+  var box = document.createElement("div"); box.innerHTML = md(NOTES[cur]);
+  var doc = document.getElementById("doc"), sec = null, toc = [], n = 0, tocEl = null; doc.innerHTML = "";
+  Array.prototype.slice.call(box.childNodes).forEach(function (el) {
+    if (el.tagName === "H1") { doc.appendChild(el); tocEl = document.createElement("div"); tocEl.className = "toc"; doc.appendChild(tocEl); return; }
+    if (el.tagName === "H2") { sec = document.createElement("section"); el.id = "s" + (++n); toc.push('<a href="#s' + n + '">' + esc(el.textContent.replace(/^\d+\.\s*/, "").split(/[：:]/)[0]) + '</a>'); doc.appendChild(sec); }
+    (sec || doc).appendChild(el);
+  });
+  if (tocEl) tocEl.innerHTML = toc.join("");
+}
+document.getElementById("lec").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return;
+  cur = +b.dataset.n; sset(CFG.key + "-lec", cur); drawLec(); drawNote(); startArrow(); startQuiz(); resetChat();
+  document.getElementById("game").scrollIntoView({ behavior:"smooth", block:"start" }); });
+document.addEventListener("click", function (e) { var b = e.target.closest(".q button"); if (b) b.parentNode.classList.add("open"); });
+
+// ---- XP とレベル（この端末だけに保存） ----
+var xp = sget(CFG.key + "-xp", 0);
+function lvOf(x) { return Math.floor(x / 50) + 1; }
+function drawXp() { var l = lvOf(xp), r = xp % 50; document.getElementById("lv").textContent = l;
+  document.getElementById("xpf").style.width = (r / 50 * 100) + "%"; document.getElementById("xpt").textContent = r + " / 50"; }
+function gain(n) { var before = lvOf(xp); xp += n; sset(CFG.key + "-xp", xp); drawXp(); return lvOf(xp) > before; }
+drawXp();
+document.querySelector(".tabs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll(".tabs button").forEach(function (x) { x.setAttribute("aria-selected", x === b); });
+  document.getElementById("arrow").hidden = b.dataset.tab !== "arrow"; document.getElementById("quiz").hidden = b.dataset.tab !== "quiz"; });
+
+// ---- 上がる？下がる？：できごと → 変数の向きを当てる ----
+var DIRS = ["ふえる・上がる ↑", "へる・下がる ↓", "変わらない →", "どちらもある ？"];
+var AR = CFG.game;
+var aq = [], ai = 0, astreak = 0, adone = 0;
+function shuffle(a) { for (var k = a.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)), t = a[k]; a[k] = a[j]; a[j] = t; } return a; }
+function startArrow() { aq = shuffle((AR[cur] || []).slice()); ai = 0; adone = 0; document.getElementById("aall").textContent = aq.length; document.getElementById("adone").textContent = 0; nextArrow(); }
+function nextArrow() {
+  var res = document.getElementById("ares"); res.innerHTML = "";
+  if (ai >= aq.length) { var up = gain(15);
+    document.getElementById("afrom").textContent = cur + "講"; document.getElementById("awhat").textContent = "この講はぜんぶ終わり！ +15 XP" + (up ? "　レベルアップ！" : "");
+    document.getElementById("adirs").innerHTML = "";
+    var nx = LECS.filter(function (x) { return x[0] > cur; })[0];
+    res.innerHTML = '<div class="acts"><button type="button" class="act main" id="aagain">もう一周</button>' + (nx ? '<button type="button" class="act" id="anext">' + nx[0] + '講へ</button>' : "") + '</div>';
+    document.getElementById("aagain").onclick = startArrow;
+    if (nx) document.getElementById("anext").onclick = function () { document.querySelector('#lec [data-n="' + nx[0] + '"]').click(); };
+    return; }
+  var q = aq[ai];
+  document.getElementById("afrom").textContent = q[0]; document.getElementById("awhat").textContent = q[1];
+  var box = document.getElementById("adirs"); box.innerHTML = "";
+  (q[4] || DIRS).forEach(function (t, i) { var b = document.createElement("button"); b.type = "button"; b.textContent = t; box.appendChild(b);
+    b.onclick = function () { var ok = i === q[2];
+      box.querySelectorAll("button").forEach(function (x, j) { x.disabled = true; if (j === q[2]) x.classList.add("right"); });
+      if (!ok) b.classList.add("wrong");
+      astreak = ok ? astreak + 1 : 0; document.getElementById("astreak").textContent = astreak;
+      var pts = ok ? 10 + Math.min(astreak, 5) * 2 : 0, up = ok && gain(pts);
+      if (ok) { adone++; document.getElementById("adone").textContent = adone; } else aq.push(q);
+      res.innerHTML = '<div class="res ' + (ok ? "ok" : "ng") + '">' + (ok ? "正解！ +" + pts + " XP" + (up ? "　レベルアップ！" : "") : "ざんねん。あとでもう一度出ます。") + "<br>" + esc(q[3]) + '</div><div class="acts"><button type="button" class="act main" id="anx">次へ</button></div>';
+      ai++; document.getElementById("anx").onclick = nextArrow; };
+  });
+}
+
+// ---- クイズ：ノートの問題（自分で採点）＋ Claude が作る4択 ----
+var QS = [], qi = 0, streak = 0, sampleFn = null;
+function noteQuiz() { var m = NOTES[cur].match(/```quiz\n([\s\S]*?)```/); return m ? parseQuiz(m[1]) : []; }
+function topics() { return (NOTES[cur].match(/^## .+$/gm) || []).map(function (h) { return h.replace(/^##\s*\d*\.?\s*/, ""); }).filter(function (h) { return !/まとめ|確かめる|暮らし/.test(h); }); }
+function setStreak(ok) { streak = ok ? streak + 1 : 0; document.getElementById("streak").textContent = streak; }
+function acts(list) { var a = document.getElementById("qacts"); a.innerHTML = ""; list.forEach(function (x) { var b = document.createElement("button"); b.type = "button"; b.className = "act" + (x[2] ? " main" : ""); b.textContent = x[0]; b.onclick = x[1]; a.appendChild(b); }); }
+function startQuiz() { QS = shuffle(noteQuiz()); qi = 0; nextQ(); }
+function nextQ() {
+  var q = QS[qi++ % QS.length]; document.getElementById("qq").textContent = q.q; document.getElementById("qbody").innerHTML = "";
+  var list = [["答えを見る", function () { document.getElementById("qbody").innerHTML = '<div class="ans">' + esc(q.a) + '</div>';
+    acts([["できた", function () { setStreak(true); var p = 10 + Math.min(streak, 5) * 2, up = gain(p); showMsg("+" + p + " XP" + (up ? "　レベルアップ！" : "")); }, true],
+          ["まだ", function () { setStreak(false); showMsg("あとでまた出ます"); QS.push(q); }]]); }, true]];
+  if (sampleFn) list.push(["Claude に4択を作ってもらう", makeMcq]);
+  acts(list);
+}
+function showMsg(t) { acts([["次の問題", nextQ, true]].concat(sampleFn ? [["Claude に4択を作ってもらう", makeMcq]] : [])); var n = document.createElement("div"); n.className = "note"; n.textContent = t; document.getElementById("qbody").appendChild(n); }
+async function makeMcq() {
+  var body = document.getElementById("qbody"), tp = topics(); document.getElementById("qq").textContent = "Claude が問題を作っています…"; body.innerHTML = ""; acts([]);
+  try {
+    var q = await sampleFn.json("次の講義ノート（" + CFG.subject + " " + cur + "講）から、試験に出そうな4択問題を1つ作ってください。日本語だけ。やさしい日常の言葉で書く。ハングルは使わない。前と違う問題にするため、テーマを1つ選ぶ：" +
+      tp[Math.floor(Math.random() * tp.length)] +
+      "。JSON だけで答える：{\"q\":\"問い\",\"choices\":[\"…\",\"…\",\"…\",\"…\"],\"answer\":正解の番号0-3,\"why\":\"短い説明\"}\n\n--- ノート ---\n" + NOTES[cur], { cache:false, modelTier:"quick" });
+    document.getElementById("qq").textContent = q.q;
+    var c = document.createElement("div"); c.className = "choices"; body.appendChild(c);
+    q.choices.forEach(function (txt, i) { var b = document.createElement("button"); b.type = "button"; b.textContent = txt; c.appendChild(b);
+      b.onclick = function () { var ok = i === q.answer; c.querySelectorAll("button").forEach(function (x, j) { x.disabled = true; if (j === q.answer) x.classList.add("right"); });
+        if (!ok) b.classList.add("wrong"); setStreak(ok); var up = ok && gain(20);
+        showMsg((ok ? "正解！ +20 XP" + (up ? "　レベルアップ！" : "") : "ざんねん。") + "　" + q.why); }; });
+  } catch (e) { document.getElementById("qq").textContent = "問題を作れませんでした。"; showMsg("ノートの問題で続けましょう。"); }
+}
+
+drawLec(); drawNote(); startArrow(); startQuiz();
+CL.use("sample").then(function (s) { if (!s) return; sampleFn = s;
+  var a = document.getElementById("qacts"); if (document.getElementById("qbody").innerHTML === "" && a.children.length === 1) { var b = document.createElement("button"); b.type = "button"; b.className = "act"; b.textContent = "Claude に4択を作ってもらう"; b.onclick = makeMcq; a.appendChild(b); } });
+
+// ---- 質問バー：いま開いている講のノートを読んだ Claude に聞く。asks に残し、「ノートに足して」でスレッドが反映する ----
+var turns = [];
+function resetChat() { turns = []; var c = document.getElementById("chat"); c.innerHTML = "<h2>質問とこたえ</h2>"; c.hidden = true; }
+(async function () {
+  var sample = await CL.use("sample"); if (!sample) return;
+  var db = await CL.use("db");
+  var bar = document.getElementById("askbar"), chat = document.getElementById("chat"), f = document.getElementById("f"),
+      t = document.getElementById("t"), go = document.getElementById("go"), busy = false;
+  bar.hidden = false;
+  function rule() { return "あなたは、韓国の放送大学で「" + CFG.subject + "」を学ぶひびきさんの家庭教師です。いまは " + cur + "講 を勉強しています。\n" +
+    "きまり：日本語だけで答える。ハングルは一文字も使わない（韓国の言葉は日本語に言いかえ、必要なら「補足：」で説明）。" +
+    "中学生にも分かる日常の言葉で、短く（3〜6文）。専門用語はなるべく使わない。使うときは、先に日常の言葉で言ってから（　）に入れる。数字の例を1つ入れると分かりやすい。答えは下の講義ノートに合わせる。ノートにないことは「ノートの外の話」と言ってから答える。" +
+    "ノートがまちがっている・足りないと思ったら、最後に「ノートの直し：…」と1行で書く。マークダウンの記号（# や **）は使わない。\n\n" +
+    "--- 講義ノート（" + cur + "講）---\n" + NOTES[cur]; }
+  function add(cls, text) { var d = document.createElement("div"); d.className = "msg " + cls; d.textContent = text; chat.appendChild(d); chat.hidden = false; return d; }
+  function fail(code) { return code === "not_granted" ? "Claude に聞くのが許可されていません。ページ上の許可を確かめてください。" :
+    code === "rate_limited" ? "質問が続いたので、少し待ってからもう一度どうぞ。" : "答えをもらえませんでした。少しあとでもう一度聞いてください。"; }
+  async function ask(q) {
+    if (busy || !q.trim()) return; busy = true; go.disabled = true; t.value = "";
+    var lec = cur; add("me", q); var out = add("ai", "考え中…");
+    out.scrollIntoView({ behavior:"smooth", block:"end" });
+    var hist = turns.slice(-6), input;
+    if (hist.length) { input = [{ role:"user", content: rule() + "\n\n--- 質問 ---\n" + hist[0].content }].concat(hist.slice(1)); input.push({ role:"user", content:q }); }
+    else input = [{ role:"user", content: rule() + "\n\n--- 質問 ---\n" + q }];
+    try {
+      var r = await sample(input, { cache:false, onText: function (s) { out.textContent = s.text; } });
+      out.textContent = r.text; turns.push({ role:"user", content:q }, { role:"assistant", content:r.text });
+      var row = document.createElement("div"); row.className = "row"; out.appendChild(row);
+      if (db) {
+        var ref = null;
+        try { ref = await db.collection("asks").add({ q:q, a:r.text, lecture:CFG.prefix + lec, at:new Date().toISOString(), improve:false }); } catch (e) {}
+        if (ref) { var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = "このこたえをノートに足して";
+          b.onclick = async function () { b.disabled = true; try { await ref.update({ improve:true }); b.textContent = "たのみました（次にノートを直すときに入れます）"; } catch (e) { b.disabled = false; b.textContent = "うまく送れませんでした。もう一度"; } };
+          row.appendChild(b); }
+      }
+    } catch (e) { out.textContent = (e && e.text) ? e.text + "\n\n（とちゅうで止まりました）" : fail(e && e.code); }
+    busy = false; go.disabled = false;
+  }
+  f.addEventListener("submit", function (e) { e.preventDefault(); ask(t.value); });
+  t.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(t.value); } });
+  t.addEventListener("input", function () { t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 120) + "px"; });
+  document.getElementById("hint").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) ask(b.textContent); });
+})();
+</script>
+
+</body></html>

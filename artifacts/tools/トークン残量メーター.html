@@ -1,0 +1,258 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>トークン残量メーター</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;500;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* 配置：上に「いま動かしてよいか」の判定、続いて2つの枠のメーター、週の推移、時間帯別、自動作業の記録、手入力 */
+:root{
+  --bg:#f3f5f4; --panel:#ffffff; --ink:#18201d; --muted:#5d6b66; --line:#d9e0dd;
+  --accent:#0f7a68; --accent-soft:#d5ece7;
+  --ok:#1f8a4c; --warn:#b26b00; --stop:#c0392b; --auto:#5b5bd6; --dawn:#e9ecf6;
+  --f-display:"M PLUS 1p","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  --f-body:"M PLUS 1p","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  --f-num:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111715; --panel:#18211e; --ink:#e7eeeb; --muted:#9aa9a4; --line:#2a3632;
+  --accent:#4cc3ad; --accent-soft:#1d3a34; --ok:#4cc98a; --warn:#f0a73a; --stop:#f0776a; --auto:#9a9cf5; --dawn:#1d2333; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111715; --panel:#18211e; --ink:#e7eeeb; --muted:#9aa9a4; --line:#2a3632;
+  --accent:#4cc3ad; --accent-soft:#1d3a34; --ok:#4cc98a; --warn:#f0a73a; --stop:#f0776a; --auto:#9a9cf5; --dawn:#1d2333; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);line-height:1.6}
+.wrap{max-width:860px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+h1{font-family:var(--f-display);font-weight:800;font-size:1.5rem;margin:0;text-wrap:balance}
+h2{font-size:1.02rem;margin:0 0 8px;font-weight:700}
+.sub{color:var(--muted);font-size:.86rem;margin:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.verdict{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.chip{font-weight:800;font-size:1.05rem;padding:6px 14px;border-radius:999px;color:#fff;background:var(--muted)}
+.chip.ok{background:var(--ok)} .chip.warn{background:var(--warn)} .chip.stop{background:var(--stop)}
+.verdict p{margin:0;flex:1 1 260px;min-width:0}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.meter .big{font-family:var(--f-num);font-size:2.2rem;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.1}
+.meter .big small{font-size:1rem;color:var(--muted)}
+.bar{position:relative;height:14px;background:var(--accent-soft);border-radius:7px;margin:10px 0 6px;overflow:visible}
+.bar .fill{position:absolute;inset:0 auto 0 0;border-radius:7px;background:var(--accent)}
+.bar .tick{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink);opacity:.55}
+.bar .tick.cap{background:var(--warn);opacity:1}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.chart{overflow-x:auto}
+svg text{fill:var(--muted);font-size:11px;font-family:var(--f-body)}
+.bands{display:grid;gap:8px}
+.band{display:grid;grid-template-columns:7.5em 1fr 4.5em;gap:10px;align-items:center;font-size:.9rem}
+.band .track{height:12px;background:var(--accent-soft);border-radius:6px;position:relative;overflow:hidden}
+.band .track span{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+.band .track span.a{background:var(--auto)}
+.band .v{font-family:var(--f-num);text-align:right;font-variant-numeric:tabular-nums}
+.answer{border-left:4px solid var(--accent);padding:4px 0 4px 12px;margin:0}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.n{font-family:var(--f-num);font-variant-numeric:tabular-nums;text-align:right}
+.tbl{overflow-x:auto}
+form{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+label{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:7em}
+button{font:inherit;font-weight:700;padding:9px 16px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.empty{color:var(--muted);font-size:.9rem}
+.rules{font-size:.88rem;color:var(--muted);margin:0;padding-left:1.2em}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>トークン残量メーター</h1>
+    <p class="sub" id="updated">記録を読み込んでいます…</p>
+  </header>
+
+  <section class="panel verdict" aria-live="polite">
+    <span class="chip" id="chip">確認中</span>
+    <p id="verdictText">記録が届くと、自動作業をいま動かしてよいかをここに出します。</p>
+  </section>
+
+  <section class="meters">
+    <div class="panel meter">
+      <h2>週の枠</h2>
+      <div class="big" id="weekBig">–<small> %</small></div>
+      <div class="bar" id="weekBar"><div class="fill" style="width:0"></div></div>
+      <div class="legend"><span><i style="background:var(--warn)"></i>自動作業の上限</span><span><i style="background:var(--ink)"></i>80%</span></div>
+      <p class="sub" id="weekReset"></p>
+    </div>
+    <div class="panel meter">
+      <h2>5時間の枠</h2>
+      <div class="big" id="fiveBig">–<small> %</small></div>
+      <div class="bar" id="fiveBar"><div class="fill" style="width:0"></div></div>
+      <div class="legend"><span><i style="background:var(--warn)"></i>自動作業の上限</span></div>
+      <p class="sub" id="fiveReset"></p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>今週の使い方</h2>
+    <p class="sub">週の枠の使用率の推移です。紫の点は自動作業の前後、薄い帯は夜明け（0〜6時）です。</p>
+    <div class="chart" id="chart"><p class="empty">記録が2つ以上たまると線が出ます。</p></div>
+  </section>
+
+  <section class="panel">
+    <h2>時間帯ごとの使用量</h2>
+    <p class="sub">記録と記録のあいだに増えた週の枠を、時間帯ごとに足したものです（直近7日、日本時間）。紫は自動作業の分です。</p>
+    <div class="bands" id="bands"><p class="empty">まだ記録がありません。</p></div>
+  </section>
+
+  <section class="panel">
+    <h2>夜明けにフルで使ってよいか</h2>
+    <p class="answer" id="dawnAnswer">夜明けの自動作業の記録がたまると、ここに答えを出します。</p>
+  </section>
+
+  <section class="panel">
+    <h2>自動作業の記録</h2>
+    <div class="tbl" id="runs"><p class="empty">自動作業が動くと、前後の使用率がここに並びます。</p></div>
+  </section>
+
+  <section class="panel">
+    <h2>設定画面の数字を入れる</h2>
+    <p class="sub">設定画面の「使用量」で見た数字を入れると、記録に足されます。自動の記録だけでも動きます。</p>
+    <form id="manual">
+      <label for="mWeek">週の枠 %<input id="mWeek" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="43"></label>
+      <label for="mFive">5時間 %<input id="mFive" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="25"></label>
+      <button type="submit">記録する</button>
+    </form>
+    <p class="sub" id="mMsg"></p>
+  </section>
+
+  <section class="panel">
+    <h2>自動作業の決まり</h2>
+    <ul class="rules" id="rulesList">
+      <li>自動作業は始める前に残量を見て、上限を超えていたら何もせずに終わります。</li>
+      <li>80%は会社の人が使う分を残すための天井です。自動作業はそれより低い上限で止まります。</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+const TZ='Asia/Tokyo';
+const pct=v=>v==null?'–':Math.round(v*100);
+const fmt=(iso,o)=>new Date(iso).toLocaleString('ja-JP',Object.assign({timeZone:TZ},o||{month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'}));
+const hourJST=t=>Number(new Date(t).toLocaleString('en-US',{timeZone:TZ,hour:'numeric',hour12:false}))%24;
+const BANDS=[['夜明け 0–6時',0,6],['朝 6–12時',6,12],['昼 12–18時',12,18],['夜 18–24時',18,24]];
+const toISO=v=>v==null||v===''?null:typeof v==='number'?new Date(v<1e12?v*1000:v).toISOString():v;
+const sameReset=(a,b)=>!a||!b||Math.abs(Date.parse(a)-Date.parse(b))<36e5;
+let samples=[],guard={weekCap:.6,fiveCap:.5,ceiling:.8};
+
+function setBar(id,v,cap,ceiling){
+  const el=document.getElementById(id);
+  el.innerHTML='<div class="fill" style="width:'+Math.min(100,(v||0)*100)+'%"></div>'+
+    '<div class="tick cap" style="left:'+cap*100+'%"></div>'+(ceiling?'<div class="tick" style="left:'+ceiling*100+'%"></div>':'');
+}
+const isAuto=s=>/^(dev|auto|weekly)/.test(s.src||'');
+
+function render(){
+  const list=samples.filter(s=>typeof s.week==='number').sort((a,b)=>a.t<b.t?-1:1);
+  const last=list[list.length-1];
+  document.getElementById('rulesList').innerHTML=
+    '<li>自動作業は始める前に残量を見て、週の枠が<b>'+pct(guard.weekCap)+'%</b>以上、または5時間の枠が<b>'+pct(guard.fiveCap)+'%</b>以上なら、何もせずに終わります。</li>'+
+    '<li>'+pct(guard.ceiling)+'%は会社の人が使う分を残すための天井です。自動作業はそれより低い上限で止まります。</li>'+
+    '<li>上限は週ごとの記録を見て調整します。今の値は '+(guard.updated?fmt(guard.updated,{month:'numeric',day:'numeric'}):'初期値')+' に決めたものです。</li>';
+  if(!last){return}
+  document.getElementById('updated').textContent='最新の記録：'+fmt(last.t)+'（'+(last.src||'')+'）';
+  document.getElementById('weekBig').innerHTML=pct(last.week)+'<small> %</small>';
+  document.getElementById('fiveBig').innerHTML=pct(last.five)+'<small> %</small>';
+  setBar('weekBar',last.week,guard.weekCap,guard.ceiling);
+  setBar('fiveBar',last.five,guard.fiveCap,0);
+  if(last.weekReset)document.getElementById('weekReset').textContent='リセット：'+fmt(last.weekReset);
+  if(last.fiveReset)document.getElementById('fiveReset').textContent='リセット：'+fmt(last.fiveReset);
+  const chip=document.getElementById('chip'),vt=document.getElementById('verdictText');
+  const now=Date.now();
+  const five=last.fiveReset&&Date.parse(last.fiveReset)<now?0:last.five;
+  const week=last.weekReset&&Date.parse(last.weekReset)<now?0:last.week;
+  if(week>=guard.ceiling||week>=guard.weekCap){chip.className='chip stop';chip.textContent='自動は止める';vt.textContent='週の枠が自動作業の上限（'+pct(guard.weekCap)+'%）に達しています。リセットまで自動作業は動きません。'}
+  else if(five>=guard.fiveCap){chip.className='chip warn';chip.textContent='しばらく待つ';vt.textContent='5時間の枠が混んでいます。'+(last.fiveReset?fmt(last.fiveReset,{hour:'2-digit',minute:'2-digit'})+'のリセットまで':'リセットまで')+'自動作業は待ちます。'}
+  else{chip.className='chip ok';chip.textContent='自動OK';vt.textContent='週の枠は上限まで残り'+Math.max(0,Math.round((guard.weekCap-week)*100))+'ポイントあります。自動作業を動かしてよい状態です。'}
+  drawChart(list,last);drawBands(list);drawRuns(list);drawDawn(list);
+}
+
+function drawChart(list,last){
+  const box=document.getElementById('chart');
+  const end=last.weekReset?Date.parse(last.weekReset):Date.parse(last.t);
+  const start=end-7*864e5;
+  const pts=list.filter(s=>{const t=Date.parse(s.t);return t>=start&&t<=end&&sameReset(s.weekReset,last.weekReset)});
+  if(pts.length<2){box.innerHTML='<p class="empty">今週の記録が2つ以上たまると線が出ます。</p>';return}
+  const W=780,H=230,L=36,R=10,T=10,B=28,x=t=>L+(t-start)/(end-start)*(W-L-R),y=v=>T+(1-v)*(H-T-B);
+  let g='';
+  for(let d=start;d<end;d+=36e5){const h=hourJST(d);if(h===0){g+='<rect x="'+x(d)+'" y="'+T+'" width="'+(x(d+6*36e5)-x(d))+'" height="'+(H-T-B)+'" fill="var(--dawn)"/>';
+    g+='<text x="'+(x(d)+3)+'" y="'+(H-10)+'">'+fmt(d,{month:'numeric',day:'numeric',weekday:'short'})+'</text>'}}
+  [0,.2,.4,.6,.8,1].forEach(v=>{g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="4" y="'+(y(v)+4)+'">'+v*100+'%</text>'});
+  g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(guard.weekCap)+'" y2="'+y(guard.weekCap)+'" stroke="var(--warn)" stroke-dasharray="5 4" stroke-width="1.5"/>';
+  g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(guard.ceiling)+'" y2="'+y(guard.ceiling)+'" stroke="var(--ink)" stroke-dasharray="2 3"/>';
+  const path=pts.map((s,i)=>(i?'L':'M')+x(Date.parse(s.t)).toFixed(1)+' '+y(s.week).toFixed(1)).join(' ');
+  g+='<path d="'+path+' L'+x(Date.parse(pts[pts.length-1].t)).toFixed(1)+' '+y(0)+' L'+x(Date.parse(pts[0].t)).toFixed(1)+' '+y(0)+'Z" fill="var(--accent-soft)" opacity=".7"/>';
+  g+='<path d="'+path+'" fill="none" stroke="var(--accent)" stroke-width="2"/>';
+  pts.forEach((s,i)=>{const a=isAuto(s);g+='<circle cx="'+x(Date.parse(s.t))+'" cy="'+y(s.week)+'" r="'+(i===pts.length-1?4.5:a?3.5:2.5)+'" fill="'+(a?'var(--auto)':'var(--accent)')+'"><title>'+fmt(s.t)+' '+pct(s.week)+'% '+(s.src||'')+'</title></circle>'});
+  box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="min-width:560px" role="img" aria-label="週の枠の推移">'+g+'</svg>';
+}
+
+// 隣り合う記録の差を、その間の時間帯に按分する。差が負（リセット）なら新しい値をそのまま増分とみなす。
+function deltas(list){
+  const out=[];
+  for(let i=1;i<list.length;i++){
+    const a=list[i-1],b=list[i];let d=b.week-a.week;
+    if(!sameReset(a.weekReset,b.weekReset))d=b.week;
+    if(d<=0)continue;
+    out.push({t0:Date.parse(a.t),t1:Date.parse(b.t),d,auto:a.src==='dev-start'&&b.src==='dev-end'});
+  }
+  return out;
+}
+function drawBands(list){
+  const since=Date.now()-7*864e5,tot=BANDS.map(()=>({all:0,auto:0}));
+  deltas(list).filter(x=>x.t1>=since).forEach(x=>{
+    const n=Math.max(1,Math.round((x.t1-x.t0)/36e5));
+    for(let k=0;k<n;k++){const h=hourJST(x.t0+(k+.5)*(x.t1-x.t0)/n);const bi=BANDS.findIndex(b=>h>=b[1]&&h<b[2]);tot[bi].all+=x.d/n;if(x.auto)tot[bi].auto+=x.d/n}
+  });
+  const max=Math.max(.05,...tot.map(t=>t.all));
+  if(!tot.some(t=>t.all>0))return;
+  document.getElementById('bands').innerHTML=BANDS.map((b,i)=>'<div class="band"><span>'+b[0]+'</span><div class="track"><span style="width:'+tot[i].all/max*100+'%"></span><span class="a" style="width:'+tot[i].auto/max*100+'%"></span></div><span class="v">'+(tot[i].all*100).toFixed(1)+'%</span></div>').join('');
+}
+function runsOf(list){
+  const runs=[];let open=null;
+  list.forEach(s=>{if(s.src==='dev-start'||s.src==='dev-skip'){if(s.src==='dev-skip')runs.push({s,e:null,skip:true});else open=s}
+    else if(s.src==='dev-end'&&open){runs.push({s:open,e:s});open=null}});
+  return runs.reverse();
+}
+function drawRuns(list){
+  const runs=runsOf(list);if(!runs.length)return;
+  document.getElementById('runs').innerHTML='<table><thead><tr><th>開始（日本時間）</th><th>作業</th><th>かかった時間</th><th>週の枠</th><th>使った分</th><th>5時間の枠</th></tr></thead><tbody>'+
+    runs.slice(0,30).map(r=>r.skip?'<tr><td>'+fmt(r.s.t)+'</td><td>見送り（残量不足）</td><td></td><td class="n">'+pct(r.s.week)+'%</td><td class="n">0</td><td class="n">'+pct(r.s.five)+'%</td></tr>':
+      '<tr><td>'+fmt(r.s.t)+'</td><td>'+(r.e.note||r.s.note||'')+'</td><td class="n">'+Math.round((Date.parse(r.e.t)-Date.parse(r.s.t))/6e4)+'分</td><td class="n">'+pct(r.s.week)+'→'+pct(r.e.week)+'%</td><td class="n">+'+((r.e.week-r.s.week)*100).toFixed(1)+'</td><td class="n">'+pct(r.s.five)+'→'+pct(r.e.five)+'%</td></tr>').join('')+'</tbody></table>';
+}
+function drawDawn(list){
+  const dawn=runsOf(list).filter(r=>!r.skip&&hourJST(r.s.t)<6);
+  if(!dawn.length)return;
+  const avg=dawn.reduce((a,r)=>a+(r.e.week-r.s.week),0)/dawn.length;
+  const fiveMax=Math.max(...dawn.map(r=>r.e.five));
+  const endsBy=dawn.map(r=>r.e.fiveReset?hourJST(r.e.fiveReset)+':00':'').filter(Boolean);
+  const perWeekend=avg*3;
+  let t='夜明けの自動作業は1回で週の枠を平均 '+(avg*100).toFixed(1)+'% 使っています（'+dawn.length+'回の記録）。'+
+    '5時間の枠は最大 '+pct(fiveMax)+'% まで上がり、'+(endsBy.length?'朝 '+endsBy[endsBy.length-1]+' ごろにリセットされます。':'朝にはリセットされます。')+
+    '金〜日の3回で週の枠を約 '+(perWeekend*100).toFixed(0)+'% 使う計算です。';
+  t+=perWeekend<guard.weekCap*.5?'この量なら、夜明けにもっと使っても会社の人の分は残ります。':'これ以上増やすと平日の分が足りなくなるおそれがあります。';
+  document.getElementById('dawnAnswer').textContent=t;
+}
+
+(async()=>{
+  const db=await claude.use('db');
+  if(!db){document.getElementById('updated').textContent='記録を読めませんでした。claude.ai にログインして開いてください。';return}
+  db.collection('samples').orderBy('t','desc').limit(1000).onSnapshot(s=>{samples=s.docs.map(d=>{const x=d.data();x.weekReset=toISO(x.weekReset);x.fiveReset=toISO(x.fiveReset);return x});render()},()=>{document.getElementById('updated').textContent='記録を読めませんでした。'});
+  db.doc('config/guard').onSnapshot(s=>{const d=s.data();if(d)guard=Object.assign(guard,d);render()});
+  document.getElementById('manual').addEventListener('submit',async e=>{
+    e.preventDefault();const w=Number(document.getElementById('mWeek').value),f=document.getElementById('mFive').value;
+    const msg=document.getElementById('mMsg');
+    if(!(w>=0&&w<=100)){msg.textContent='週の枠の % を 0〜100 で入れてください。';return}
+    const last=samples.slice().sort((a,b)=>a.t<b.t?1:-1)[0]||{};
+    try{await db.collection('samples').add({t:new Date().toISOString(),week:w/100,five:f===''?null:Number(f)/100,weekReset:last.weekReset||null,fiveReset:last.fiveReset||null,src:'manual'});msg.textContent='記録しました。';e.target.reset()}
+    catch(err){msg.textContent='記録できませんでした（'+(err&&err.code||'エラー')+'）。'}
+  });
+})();
+</script>
+
+</body></html>

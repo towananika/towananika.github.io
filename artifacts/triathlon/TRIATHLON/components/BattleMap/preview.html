@@ -1,0 +1,70 @@
+<!-- @dsCard group="部品" height=640 subtitle="地図の上で戦いを見る" -->
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font-family:var(--font-sans);font-size:13px;line-height:1.6}
+.wrap{max-width:460px}svg.map{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface)}
+.river{fill:var(--mist)}.hill{fill:none;stroke:var(--line);stroke-width:2}.hillf{fill:var(--mist);opacity:.6}
+.rock{fill:var(--line)}.lab{fill:var(--muted);font-size:12px;font-family:var(--font-sans)}
+.fr{fill:var(--accent);stroke:var(--accent-ink);stroke-width:1.5}.frl{fill:none;stroke:var(--ink);stroke-width:1.5}
+.fo{fill:var(--surface);stroke:var(--side-foe);stroke-width:3}.un{fill:var(--surface);stroke:var(--side-foe);stroke-width:2;stroke-dasharray:4 3}
+.ne{fill:var(--line);stroke:var(--muted);stroke-width:1.5}
+.ini{fill:var(--accent-ink);font-size:13px;font-weight:700;text-anchor:middle;font-family:var(--font-sans)}
+.q{fill:var(--side-foe);font-size:16px;font-weight:700;text-anchor:middle;font-family:var(--font-sans)}
+.nin{fill:var(--ink);font-size:12px;font-weight:700;text-anchor:middle;font-family:var(--font-sans)}
+.dot{fill:var(--ink)}
+.voice{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 5}
+.sight{stroke:var(--ink);stroke-width:1.5}.sdot{fill:var(--ink)}
+.mv{fill:none;stroke:var(--ink);stroke-width:3.5}.mvd{fill:none;stroke:var(--muted);stroke-width:2.5;stroke-dasharray:5 4}
+.ah{fill:var(--ink)}
+.n{fill:var(--ink)}.nt{fill:var(--bg);font-size:12px;font-weight:700;text-anchor:middle;font-family:var(--font-sans)}
+.tl{fill:var(--ink);font-size:12px;font-weight:700;font-family:var(--font-sans);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+h3{margin:0 0 var(--space-1);font-size:16px;line-height:1.4}.sum{margin:0 0 var(--space-3);color:var(--muted);font-size:13px}
+.how{margin:var(--space-3) 0 0;font-size:13px;color:var(--muted)}
+ol{list-style:none;margin:var(--space-2) 0 0;padding:0;display:flex;flex-direction:column;gap:var(--space-2)}
+li{display:flex;gap:var(--space-2);align-items:flex-start;font-size:14px;color:var(--ink)}
+.nd{flex:none;width:22px;height:22px;border-radius:var(--radius-pill);background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.key{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);margin-top:var(--space-3);font-size:13px}.key span{display:inline-flex;align-items:center;gap:6px}.key svg{width:30px;height:22px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;color:var(--muted);font-size:13px}
+</style>
+<div class="wrap">
+<h3>渡し場の北・川ぞい草地</h3><p class="sum">結果：相手を引かせた。味方は全員戻った。</p>
+<svg class="map" viewBox="0 0 460 300" role="img" aria-label="渡し場の北・川ぞい草地の見回り">
+<defs>
+<rect id="s-land" x="-17" y="-12" width="34" height="24" rx="4"/><circle id="s-sea" r="14"/>
+<marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<path class="river" d="M0 250 C120 232 210 272 460 242 L460 300 L0 300 Z"/><text class="lab" x="16" y="284">川</text>
+<ellipse class="hillf" cx="330" cy="100" rx="96" ry="58"/>
+<ellipse class="hill" cx="330" cy="100" rx="96" ry="58"/><ellipse class="hill" cx="330" cy="100" rx="64" ry="38"/><ellipse class="hill" cx="330" cy="100" rx="32" ry="18"/>
+<text class="lab" x="396" y="168">高台</text>
+<rect class="rock" x="118" y="124" width="44" height="30" rx="12"/><rect class="rock" x="246" y="170" width="36" height="26" rx="12"/>
+<circle class="voice" cx="330" cy="100" r="70"/>
+<use href="#s-sea" class="ne" transform="translate(120 262)"/><text class="nin" x="120" y="267">舟</text>
+<use href="#s-land" class="fo" transform="translate(96 108)"/><use href="#s-land" class="fo" transform="translate(150 98)"/><use href="#s-land" class="fo" transform="translate(180 144)"/>
+<path class="mvd" d="M180 144 L228 158"/><use href="#s-land" class="un" transform="translate(238 164)"/><text class="q" x="238" y="170">?</text>
+<line class="sight" x1="206" y1="212" x2="180" y2="150"/><circle class="sdot" cx="180" cy="150" r="3.5"/>
+<path class="mv" d="M206 190 L206 172" marker-end="url(#m)"/>
+<circle class="dot" cx="330" cy="72" r="3"/><use href="#s-land" class="fr" transform="translate(330 100)"/><rect class="frl" x="309" y="84" width="42" height="32" rx="6"/><text class="ini" x="330" y="105">ツ</text>
+<circle class="dot" cx="206" cy="184" r="3" opacity="0"/><use href="#s-land" class="fr" transform="translate(206 212)"/><text class="ini" x="206" y="217">ア</text>
+<use href="#s-land" class="fr" transform="translate(262 228)"/><text class="ini" x="262" y="233">シ</text>
+<text class="tl" x="206" y="240" text-anchor="middle">アカリ</text>
+<text class="tl" x="282" y="233">シオン</text>
+<text class="tl" x="330" y="132" text-anchor="middle">ツバサ（班長）</text>
+<text class="tl" x="150" y="76" text-anchor="middle">相手</text>
+<text class="tl" x="262" y="162">見えない相手</text>
+<text class="tl" x="140" y="266">渡し舟</text>
+<circle class="n" cx="352" cy="62" r="10"/><text class="nt" x="352" y="66">1</text>
+<circle class="n" cx="226" cy="190" r="10"/><text class="nt" x="226" y="194">2</text>
+<circle class="n" cx="212" cy="140" r="10"/><text class="nt" x="212" y="144">3</text>
+</svg>
+<div class="key" aria-label="覚える記号は3つ">
+<span><svg viewBox="0 0 30 22"><use href="#s-land" class="fr" transform="translate(15 11) scale(.7)"/></svg>味方</span>
+<span><svg viewBox="0 0 30 22"><use href="#s-land" class="fo" transform="translate(15 11) scale(.7)"/></svg>相手</span>
+<span><svg viewBox="0 0 30 22"><use href="#s-land" class="un" transform="translate(15 11) scale(.7)"/></svg>見えない相手</span>
+</div>
+<p class="how">丸い番号の順に、記録を読みながら地図を見ます。</p>
+<ol>
+<li><span class="nd">1</span>ツバサが、高台を先に取った。</li>
+<li><span class="nd">2</span>アカリが降りかけて、呼ばれて止まった。</li>
+<li><span class="nd">3</span>相手が回りこむのを、アカリだけが見ていた。</li>
+</ol>
+</div>

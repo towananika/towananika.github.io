@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>二水シミュレーション10年</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* 縦一列の報告：結論 → 住民の満足 → 地域の変化 → 計画の記録 → 足りないもの */
+:root{--bg:#f3f6f5;--card:#fff;--fg:#17302f;--sub:#56706e;--line:#d3e0de;--accent:#0f7c74;--warn:#b35c00;--R:#cf4b3f;--G:#2c8f57;--B:#3463c9;--off:#a3b3b1;
+--f-head:"Zen Kaku Gothic New",system-ui,sans-serif;--f-body:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;--f-num:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a19;--card:#172524;--fg:#e2eeec;--sub:#9db4b1;--line:#2b3e3c;--accent:#4fc3b8;--warn:#f0a35a;--R:#ef7a6f;--G:#5cc98a;--B:#7f9df0;--off:#5d6f6d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a19;--card:#172524;--fg:#e2eeec;--sub:#9db4b1;--line:#2b3e3c;--accent:#4fc3b8;--warn:#f0a35a;--R:#ef7a6f;--G:#5cc98a;--B:#7f9df0;--off:#5d6f6d;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.75 var(--f-body)}
+main{max-width:860px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+h1{font:900 28px/1.35 var(--f-head);margin:0;text-wrap:balance}h2{font:700 19px/1.4 var(--f-head);margin:0 0 10px;text-wrap:balance}
+.eyebrow{font:500 12px var(--f-num);letter-spacing:.12em;color:var(--accent);margin:0}
+.lead{color:var(--sub);margin:6px 0 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.fact b{display:block;font:500 26px var(--f-num);color:var(--accent);font-variant-numeric:tabular-nums}.fact.w b{color:var(--warn)}.fact span{font-size:13px;color:var(--sub)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.two{grid-template-columns:1fr}}
+.panel h3{margin:0 0 4px;font:700 15px var(--f-head)}.panel p.s{margin:0 0 6px;font-size:13px;color:var(--sub)}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--sub);font:11px var(--f-num)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--sub);margin-top:6px}.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-size:12px;color:var(--sub);font-weight:600}
+.up{color:var(--G);font-weight:700}.dn{color:var(--R);font-weight:700}.same{color:var(--off)}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:0 8px;border-radius:99px;color:#fff}.tag.ok{background:var(--G)}.tag.no{background:var(--off)}
+ul.miss{margin:0;padding-left:1.2em}ul.miss li{margin:4px 0}
+.note{font-size:12px;color:var(--sub)}
+</style>
+<main>
+<header><p class="eyebrow">SIMULATION · 3650 DAYS</p><h1>二水シミュレーション、10年回した結果</h1>
+<p class="lead">今ある「地域と住民」のシミュレーション（3つの地域・仮住民6人）を、10年分（3650日）回しました。住民どうしで町を良くする「共同の改善」がある場合と、ない場合を比べています。</p></header>
+
+<section><h2>わかったこと</h2>
+<div class="facts">
+<div class="fact"><b>1年目</b><span>移住と施設づくりが、ほぼ1年目で終わる</span></div>
+<div class="fact"><b>+20</b><span>改善ありの満足度（6人の平均、0年→10年）</span></div>
+<div class="fact w"><b>2〜10年</b><span>そのあと町はほとんど変わらない</span></div>
+<div class="fact w"><b>0</b><span>国・人口・お金のデータ（今のシミュレーションにない）</span></div>
+</div></section>
+
+<section class="panel"><h2>暮らしの変化：住民6人の満足度</h2>
+<p class="s">0〜100。左が共同の改善あり、右がなし。どちらも1〜2年で横ばいになります。</p>
+<div class="two"><div><h3>改善あり</h3><div id="c1"></div></div><div><h3>改善なし</h3><div id="c2"></div></div></div>
+<div class="legend" id="lg"></div>
+<p class="note" id="wish"></p></section>
+
+<section class="panel"><h2>地域の変化（改善あり、0年 → 10年）</h2>
+<p class="s">変わったのはGだけで、R・Bは10年間そのままでした。</p>
+<div class="tw"><table id="cond"></table></div>
+<p class="s" style="margin-top:10px">住む人の数（0年 → 1年目以降ずっと）：<span id="pop"></span></p></section>
+
+<section class="panel"><h2>町づくりの記録（改善あり）</h2>
+<div class="tw"><table id="proj"></table></div>
+<p class="note">敷地の枠（1地域3つまで）が埋まり、4年目までに全員の工夫も最大（10）になったため、そのあとは新しい出来事がありません。</p></section>
+
+<section class="panel"><h2>足りないもの：10年で「国や町が変わる」には</h2>
+<ul class="miss">
+<li><b>国のデータがない</b>：水和国・文光国・改神国の人口、お金（文）、政治、国どうしの関係は、まだ計算していない</li>
+<li><b>人が増えない・減らない</b>：住民は6人のまま。生まれる・亡くなる・引っ越してくる人がいない</li>
+<li><b>出来事がない</b>：洪水、豊作、灯石の発見、選挙など、町を動かす事件が起きない</li>
+<li><b>地域が仮のまま</b>：R・G・B は二水・明山・白港や、二水の3つの区にまだ対応していない</li>
+</ul></section>
+<p class="note">出どころ：towananika/triathlon の community-engine.js と residence-engine.js（v0.17〜v0.23 で使っていたもの）を、0日目から3650日目まで実行。2026-10-25。</p>
+</main>
+<script>
+var D={"I":{"sat":[[64,64,66,64,63,67],[81,82,78,80,80,76],[88,86,78,87,92,80],[88,87,83,88,92,81],[93,89,84,91,92,77],[94,89,88,87,91,79],[91,89,92,90,90,81],[93,90,87,88,91,77],[92,89,91,88,92,79],[92,88,93,89,89,81],[92,88,90,87,90,74]],"en":[[70,76,70,100,90,70],[96,76,76,90,80,50],[76,100,89,90,100,34],[89,72,90,96,100,35],[53,76,100,100,96,35],[66,96,66,86,76,48],[68,90,90,100,80,35],[67,96,78,96,100,48],[72,100,70,90,100,48],[53,100,90,100,90,35],[58,86,82,80,90,48]],"pop":[{"R":2,"G":2,"B":2},{"R":1,"G":2,"B":3},{"R":1,"G":2,"B":3},{"R":1,"G":2,"B":3},{"R":1,"G":2,"B":3},{"R":1,"G":2,"B":3},{"R":1,"G":2,"B":3},{"R":1,"G":2,"B":3},{"R":1,"G":2,"B":3},{"R":1,"G":2,"B":3},{"R":1,"G":2,"B":3}],"cond":[{"R":{"challenge":90,"connection":60,"quiet":45,"research":65,"comfort":75},"G":{"challenge":70,"connection":85,"quiet":80,"research":70,"comfort":90},"B":{"challenge":72,"connection":65,"quiet":90,"research":95,"comfort":80}},{"R":{"challenge":90,"connection":60,"quiet":45,"research":65,"comfort":75},"G":{"challenge":75,"connection":85,"quiet":83,"research":70,"comfort":96},"B":{"challenge":72,"connection":65,"quiet":90,"research":95,"comfort":80}}]},"B":{"sat":[[64,64,66,64,63,67],[80,82,82,81,59,78],[76,79,75,80,53,80],[79,80,80,82,54,75],[78,77,78,76,54,79],[81,81,77,82,56,78],[78,79,81,80,55,75],[77,80,77,76,53,81],[80,78,81,79,54,75],[77,81,77,79,52,79],[80,79,79,77,55,80]],"en":[[70,76,70,100,90,70],[62,96,90,100,90,38],[100,86,96,96,90,34],[100,96,100,100,90,43],[100,86,100,76,100,27],[90,76,86,100,100,49],[76,100,76,96,86,45],[86,100,86,76,90,42],[99,90,86,96,80,44],[96,86,76,90,76,28],[75,76,76,76,100,36]],"pop":[{"R":2,"G":2,"B":2},{"R":1,"G":2,"B":3},{"R":1,"G":2,"B":3},{"R":1,"G":2,"B":3},{"R":1,"G":2,"B":3},{"R":1,"G":2,"B":3},{"R":1,"G":2,"B":3},{"R":1,"G":2,"B":3},{"R":1,"G":2,"B":3},{"R":1,"G":2,"B":3},{"R":1,"G":2,"B":3}],"cond":[{"R":{"challenge":90,"connection":60,"quiet":45,"research":65,"comfort":75},"G":{"challenge":70,"connection":85,"quiet":80,"research":70,"comfort":90},"B":{"challenge":72,"connection":65,"quiet":90,"research":95,"comfort":80}},{"R":{"challenge":90,"connection":60,"quiet":45,"research":65,"comfort":75},"G":{"challenge":70,"connection":85,"quiet":80,"research":70,"comfort":90},"B":{"challenge":72,"connection":65,"quiet":90,"research":95,"comfort":80}}]},"wish":[["A","挑戦しながら、暮らしも整えたい"],["B","人と出会い、居場所を作りたい"],["C","好きな研究に集中したい"],["D","静かな環境で、自分の時間を持ちたい"],["E","無理のない日常と、人とのつながりが欲しい"],["F","次々と新しい挑戦を試したい"]],"proj":[{"city":"G","type":"comfort","by":"E","st":"completed","day":90,"fin":119,"why":"本人が選んだ参加者で、負担を分けて作業する。"},{"city":"G","type":"challenge","by":"E","st":"completed","day":120,"fin":154,"why":"本人が選んだ参加者で、負担を分けて作業する。"},{"city":"G","type":"research","by":"E","st":"blocked","day":150,"fin":null,"why":"仮住民Bの望む暮らしへの不利益があり、合意できない。"},{"city":"G","type":"quiet","by":"E","st":"completed","day":180,"fin":210,"why":"本人が選んだ参加者で、負担を分けて作業する。"},{"city":"G","type":"connection","by":"E","st":"blocked","day":210,"fin":null,"why":"仮の敷地枠が不足している。別の方法や本人の学びを検討する。"}]};
+var C={R:'var(--R)',G:'var(--G)',B:'var(--B)'},cols=['#e07a3f','#d14b8f','#3b8fd1','#5aa05a','#8a6bd1','#c9a227'];
+var names={challenge:'挑戦',connection:'交流',quiet:'静けさ',research:'研究',comfort:'暮らし'};
+function chart(sat){var W=360,H=200,L=30,Rr=10,T=10,Bm=26,x=function(i){return L+i*(W-L-Rr)/10},y=function(v){return T+(100-v)/50*(H-T-Bm)};
+ var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="満足度の推移">';
+ [50,60,70,80,90,100].forEach(function(v){s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>'});
+ [0,2,4,6,8,10].forEach(function(i){s+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle">'+i+'年</text>'});
+ for(var p=0;p<6;p++){var d=sat.map(function(r,i){return (i?'L':'M')+x(i).toFixed(1)+' '+y(r[p]).toFixed(1)}).join('');s+='<path d="'+d+'" fill="none" stroke="'+cols[p]+'" stroke-width="2"/><circle cx="'+x(10)+'" cy="'+y(sat[10][p])+'" r="3" fill="'+cols[p]+'"/>'}
+ return s+'</svg>'}
+document.getElementById('c1').innerHTML=chart(D.I.sat);document.getElementById('c2').innerHTML=chart(D.B.sat);
+document.getElementById('lg').innerHTML=D.wish.map(function(w,i){return '<span><i style="background:'+cols[i]+'"></i>'+w[0]+'</span>'}).join('');
+document.getElementById('wish').textContent='住民の望み：'+D.wish.map(function(w){return w[0]+'＝'+w[1]}).join('、');
+var t='<tr><th>条件</th>'+['R','G','B'].map(function(c){return '<th style="color:'+C[c]+'">'+c+'</th>'}).join('')+'</tr>';
+Object.keys(names).forEach(function(k){t+='<tr><td>'+names[k]+'</td>'+['R','G','B'].map(function(c){var a=D.I.cond[0][c][k],b=D.I.cond[1][c][k],d=b-a;return '<td>'+a+' → '+b+' <span class="'+(d>0?'up':d<0?'dn':'same')+'">'+(d>0?'+'+d:d<0?d:'±0')+'</span></td>'}).join('')+'</tr>'});
+document.getElementById('cond').innerHTML=t;
+var p0=D.I.pop[0],p1=D.I.pop[10];document.getElementById('pop').textContent=['R','G','B'].map(function(c){return c+' '+p0[c]+'人 → '+p1[c]+'人'}).join('、');
+var TY={comfort:'共同生活の支援拠点',challenge:'挑戦・練習スペース',research:'共同の学習室',quiet:'静かな庭',connection:'交流の共有スペース'};
+document.getElementById('proj').innerHTML='<tr><th>いつ</th><th>地域</th><th>計画</th><th>結果</th></tr>'+D.proj.map(function(p){return '<tr><td>'+(p.day/30|0)+'か月目</td><td>'+p.city+'</td><td>'+TY[p.type]+'（'+p.by+'の提案）</td><td>'+(p.st==='completed'?'<span class="tag ok">完成</span>':'<span class="tag no">見送り</span> '+p.why.replace(/。.*/,''))+'</td></tr>'}).join('');
+</script>
+
+</body></html>

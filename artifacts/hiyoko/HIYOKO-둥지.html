@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HIYOKO 둥지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 귀엽고 수다스러운 팬 놀이터, 짧고 다정한 반말
+   IDEA: 히요코의 둥지 — 매일 들르는 동네 오락실 + 문방구
+   PICTURE: 언덕 위 둥지에 선 큰 히요코, 쓰다듬으면 표정이 바뀌며 삐약
+   COLOUR/TYPE: 병아리 노랑 + 초콜릿 브라운 + 파우치 레드 / Jua + Noto Sans KR
+   LAYOUT: 무대+출석 → 게임 → 스티커 → 밈 → NFT → 굿즈 → 삐약이 등급 */
+:root{color-scheme:light dark;
+--bg:light-dark(#FFFDF6,#17110C);--ink:light-dark(#3B2414,#FCEFD9);--mute:light-dark(#7A6250,#C8B49A);
+--sun:light-dark(#FFD43B,#33250F);--sun2:light-dark(#FFE98A,#251B0F);--card:light-dark(#FFFFFF,#231A12);
+--line:light-dark(#F0E0BE,#3D2E1F);--sky:light-dark(#BFE8FF,#1A2342);--hill:light-dark(#A5DB78,#2C4428);
+--org:#FF8A1F;--red:#E8412C;--brown:#7A4A26}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+h1,h2,h3,.j{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5vw,52px)}h2{font-size:clamp(32px,4vw,44px)}h3{font-size:22px}
+p{margin:.4em 0;max-width:62ch}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.lead{color:var(--mute);font-size:17px;margin:10px 0 24px}
+.small{font-size:13px;color:var(--mute)}
+button,input,select{font:inherit;color:inherit}
+.btn{font:20px/1 Jua,sans-serif;min-height:46px;padding:12px 22px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.22);transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
+.btn.o{background:var(--org);color:#fff}.btn.r{background:var(--red);color:#fff}
+.btn.g{background:transparent;color:var(--ink);border:2.5px solid var(--ink);box-shadow:none}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.sm{font-size:16px;min-height:44px;padding:8px 16px}
+:focus-visible{outline:3px solid var(--org);outline-offset:3px}
+input[type=text]{width:100%;font-size:16px;min-height:46px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:var(--sun);border-bottom:3px solid var(--ink);display:flex;align-items:center;gap:12px;padding:8px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:8px;font:26px Jua,sans-serif;text-decoration:none;color:var(--ink);flex:none}
+.logo img{width:34px;height:45px;object-fit:contain}
+.links{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.links a{flex:none;font:18px Jua,sans-serif;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:999px}
+.links a:hover{background:var(--sun2)}
+.chip{flex:none;display:flex;align-items:center;gap:6px;font:18px Jua,sans-serif;background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:6px 12px;min-height:44px;cursor:pointer}
+.chip svg{width:18px;height:18px}
+#cartN{background:var(--red);color:#fff;border-radius:999px;padding:0 7px;font-size:15px}
+/* hero */
+.hero{background:var(--sun);border-bottom:3px solid var(--ink)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center}
+.stage{position:relative;border:3px solid var(--ink);border-radius:32px;overflow:hidden;background:var(--sky);cursor:pointer;aspect-ratio:600/460;padding:0;display:block;width:100%}
+.stage svg{display:block;width:100%;height:100%}
+.sk{fill:var(--sky)}.hl{fill:var(--hill)}.sunc{fill:light-dark(#FFF1A8,#F6E7B5)}.cl{fill:light-dark(#fff,#2B3558)}
+.hop{transform-box:view-box;transform-origin:300px 340px}
+.hop.go{animation:hop .45s ease}
+@keyframes hop{30%{transform:translateY(-34px) scale(1.04,.96)}60%{transform:translateY(0) scale(1.06,.94)}100%{transform:none}}
+.fl{animation:fl 3.2s ease-in-out infinite}.fl:nth-of-type(2n){animation-delay:-1.4s}
+@keyframes fl{50%{transform:translateY(-12px)}}
+.bub{position:absolute;left:58%;top:8%;background:#fff;color:#3B2414;font:26px Jua,sans-serif;padding:10px 18px;border:3px solid #3B2414;border-radius:22px;opacity:0;transform:scale(.6);transition:.2s;pointer-events:none}
+.bub.on{opacity:1;transform:none}
+.tapn{position:absolute;left:14px;bottom:12px;background:rgba(255,255,255,.85);color:#3B2414;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+.daily{display:grid;gap:14px;margin-top:22px}
+.stamps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0}
+.stamp{aspect-ratio:1;border-radius:50%;border:2.5px dashed var(--line);display:grid;place-items:center;font:14px Jua,sans-serif;color:var(--mute)}
+.stamp.on{border:0;background:var(--org);color:#fff}
+.stamp.today{border-color:var(--org)}
+.dcard{padding:18px 20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.egg{width:84px;height:100px;flex:none;border:0;background:none;cursor:pointer;padding:0}
+.egg.shake{animation:shk .5s}
+@keyframes shk{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.fort{flex:1;min-width:180px}
+/* game */
+.gwrap{position:relative;border:3px solid var(--ink);border-radius:28px;overflow:hidden;background:var(--sky)}
+#cv{display:block;width:100%;height:clamp(360px,56vw,480px);touch-action:none;cursor:none}
+.gov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(40,25,12,.45);text-align:center;color:#fff;padding:16px}
+.gov[hidden]{display:none}
+.gov .box{background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:24px;padding:24px 28px;max-width:380px}
+.hud{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;font:22px Jua,sans-serif;color:#3B2414;pointer-events:none}
+.hud span{background:rgba(255,255,255,.85);border-radius:999px;padding:4px 14px}
+.gside{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start}
+.legend{display:grid;gap:12px;padding:20px}
+.legend div{display:flex;gap:12px;align-items:center}
+.legend svg{width:36px;height:36px;flex:none}
+/* stickers */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+.st{padding:14px;text-align:center;display:grid;gap:8px;position:relative}
+.st svg{width:100%;aspect-ratio:1;height:auto}
+.st .cap{font:20px Jua,sans-serif}
+.st.lock svg{filter:grayscale(1) brightness(.5) blur(2px)}
+.lockt{position:absolute;inset:14px 14px auto;aspect-ratio:1;display:grid;place-items:center;font:18px Jua,sans-serif;color:#fff;text-shadow:0 2px 4px #000;text-align:center}
+.alt{background:var(--sun2)}
+/* meme */
+.meme{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+#mc{width:100%;max-width:540px;aspect-ratio:1;border-radius:20px;border:3px solid var(--ink);display:block}
+.picks{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.pk{flex:none;width:64px;height:64px;border-radius:16px;border:2.5px solid var(--line);background:var(--card);padding:4px;cursor:pointer}
+.pk[aria-pressed=true]{border-color:var(--org);box-shadow:0 0 0 2px var(--org)}
+.pk svg{width:100%;height:100%}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);cursor:pointer}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--org)}
+.f{display:grid;gap:6px;margin-bottom:16px}.f label{font:17px Jua,sans-serif}
+/* nft */
+.nftTop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 24px;max-width:640px}
+.stat{padding:14px 16px}.stat b{display:block;font:26px Jua,sans-serif;white-space:nowrap}
+.nft{padding:10px;cursor:pointer;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:22px;transition:transform .15s}
+.nft:hover{transform:translateY(-4px) rotate(-1deg)}
+.nft svg{width:100%;height:auto;border-radius:14px;display:block}
+.nft .nm{font:19px Jua,sans-serif;margin:8px 4px 0}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--sun2);margin:4px}
+.tag.L{background:var(--red);color:#fff}.tag.E{background:#8A5CF6;color:#fff}.tag.R{background:var(--org);color:#fff}
+/* goods */
+.good{padding:14px;display:grid;gap:8px}
+.good svg{width:100%;height:auto;border-radius:16px}
+.price{font:20px Jua,sans-serif;white-space:nowrap}
+#cart{position:fixed;top:0;right:0;bottom:0;width:min(400px,92vw);background:var(--card);border-left:3px solid var(--ink);z-index:40;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column;padding:20px}
+#cart.on{transform:none}
+.ci{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:2px dashed var(--line)}
+.ci svg{width:56px;height:56px;flex:none;border-radius:12px}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700}
+/* piyos */
+.piy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.bar{height:20px;border-radius:999px;background:var(--line);overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--org),#FFC93C);border-radius:999px}
+.lv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:2px dashed var(--line)}
+.lv.on{font-weight:700;color:var(--org)}
+#fc{width:100%;aspect-ratio:5/3;border-radius:20px;border:3px solid var(--ink);display:block;margin-bottom:12px}
+footer{background:var(--ink);color:var(--bg);padding:40px max(5vw,16px)}
+footer a{color:inherit}
+.fgrid{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
+/* modal & toast */
+#mod{position:fixed;inset:0;background:rgba(30,18,8,.55);z-index:50;display:grid;place-items:center;padding:16px}
+#mod[hidden]{display:none}
+#mod .box{background:var(--card);border:3px solid var(--ink);border-radius:28px;padding:24px;max-width:460px;width:100%;max-height:90vh;overflow:auto}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:999px;font:18px Jua,sans-serif;z-index:60;transition:transform .25s;max-width:90vw;text-align:center}
+#toast.on{transform:translate(-50%,0)}
+@media(max-width:900px){.hero .in,.gside,.meme,.piy{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.links{display:none}.nftTop{grid-template-columns:repeat(3,minmax(0,1fr))}.stat b{font-size:20px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="#top" id="logo"></a>
+  <div class="links">
+    <a href="#play">미니게임</a><a href="#stickers">이모티콘</a><a href="#meme">밈 공방</a><a href="#nft">NFT</a><a href="#goods">굿즈</a><a href="#piyos">삐약이 등급</a>
+  </div>
+  <button class="chip" id="ptChip" title="내 온기 조각"><span id="ptIco"></span><span id="ptN">0</span></button>
+  <button class="chip" id="cartBtn" aria-label="장바구니">장바구니 <span id="cartN">0</span></button>
+</nav>
+
+<header class="hero band" id="top">
+  <div class="in">
+    <button class="stage" id="stage" aria-label="히요코 쓰다듬기">
+      <svg viewBox="0 0 600 460" id="stageSvg"></svg>
+      <div class="bub" id="bub">삐약!</div>
+      <div class="tapn" id="tapn">히요코를 눌러 쓰다듬어 줘</div>
+    </button>
+    <div>
+      <p class="j" style="font-size:20px;color:var(--brown);margin:0 0 8px">삐약이들의 둥지</p>
+      <h1>매일 들러서 놀고, 모으고, 자랑하는 히요코의 집</h1>
+      <p class="lead" style="color:var(--ink)">출석하고 운세 깨고, 게임으로 온기 조각을 모아 등급을 올려 봐. 등급이 오르면 숨겨진 이모티콘이 열려.</p>
+      <div class="row"><a class="btn o" href="#play" style="text-decoration:none">게임 하러 가기</a><a class="btn g" href="#stickers" style="text-decoration:none">이모티콘 받기</a></div>
+      <div class="daily">
+        <div class="card dcard">
+          <div class="row" style="justify-content:space-between"><h3>오늘의 출석</h3><span class="small" id="streak"></span></div>
+          <div class="stamps" id="stamps"></div>
+          <button class="btn" id="checkBtn" style="width:100%">출석 도장 찍기 +10</button>
+        </div>
+        <div class="card dcard row">
+          <button class="egg" id="egg" aria-label="운세 알 깨기"></button>
+          <div class="fort"><h3>오늘의 알 운세</h3><p id="fortT" class="small" style="font-size:15px">알을 톡 눌러 깨 봐. 하루에 한 번!</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="play">
+  <div class="in">
+    <h2>해치크 캐치 — 온기 조각 받기</h2>
+    <p class="lead">하늘에서 떨어지는 온기 조각을 받고, 차가운 고드름은 피해. 받은 점수만큼 온기 조각이 쌓여.</p>
+    <div class="gside">
+      <div class="gwrap">
+        <canvas id="cv"></canvas>
+        <div class="hud"><span id="hS">0점</span><span id="hL">♥♥♥</span></div>
+        <div class="gov" id="gov"><div class="box"><h3 id="gT">준비됐어?</h3><p id="gD" style="margin:10px 0 18px">마우스나 손가락으로 좌우로 움직이거나, 키보드 ← → 를 써.</p><button class="btn o" id="gBtn">시작!</button></div></div>
+      </div>
+      <div class="card legend">
+        <h3>규칙</h3>
+        <div><svg viewBox="-20 -20 40 40"><path d="M0,-15L12,0L0,15L-12,0Z" fill="#FF8A1F"/><path d="M0,-9L5,-2" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><span>온기 조각 <b>+1</b></span></div>
+        <div><svg viewBox="-20 -20 40 40"><ellipse rx="11" ry="14" fill="#FFC93C" stroke="#E39B00" stroke-width="2"/><ellipse cx="-4" cy="-5" rx="3" ry="4" fill="#fff"/></svg><span>황금 알 <b>+5</b></span></div>
+        <div><svg viewBox="-20 -20 40 40"><path d="M-10,-14L10,-14L0,15Z" fill="#D8F2FF" stroke="#6BB8E6" stroke-width="2.5" stroke-linejoin="round"/></svg><span>고드름 — 하트 <b>-1</b></span></div>
+        <hr style="border:0;border-top:2px dashed var(--line);width:100%">
+        <div style="display:block"><span class="small">내 최고 기록</span><div class="j" style="font-size:40px" id="best">0점</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="stickers">
+  <div class="in">
+    <h2>히요코 이모티콘</h2>
+    <p class="lead">눌러서 투명 배경 PNG로 저장해. 디스코드·텔레그램·X 어디든 붙여 쓰기 좋아. 잠긴 건 등급을 올리면 열려.</p>
+    <div class="grid" id="stGrid"></div>
+  </div>
+</section>
+
+<section class="band" id="meme">
+  <div class="in meme">
+    <div>
+      <h2>밈 공방</h2>
+      <p class="lead">표정 고르고, 문구 넣고, 바로 저장. 오늘의 차트 기분을 밈으로 남겨 봐.</p>
+      <div class="f"><label>표정</label><div class="picks" id="mPick"></div></div>
+      <div class="f"><label>배경색</label><div class="row" id="mBg"></div></div>
+      <div class="f"><label for="mTop">위 문구</label><input type="text" id="mTop" maxlength="24" value="차트 열어본 나"></div>
+      <div class="f"><label for="mBot">아래 문구</label><input type="text" id="mBot" maxlength="24" value="그래도 존버 삐약"></div>
+      <div class="row"><button class="btn g" id="mRand">랜덤 문구</button><button class="btn o" id="mSave">PNG 저장</button></div>
+    </div>
+    <canvas id="mc" width="1080" height="1080" aria-label="밈 미리보기"></canvas>
+  </div>
+</section>
+
+<section class="band alt" id="nft">
+  <div class="in">
+    <h2>HIYOKO 홀더 컬렉션</h2>
+    <p class="lead">용기의 투구를 쓴 삐약이들. 카드를 눌러 특성을 보고 민트해 봐.</p>
+    <div class="nftTop">
+      <div class="card stat"><span class="small">총 발행</span><b>3,333</b></div>
+      <div class="card stat"><span class="small">민트 가격</span><b>공개 예정</b></div>
+      <div class="card stat"><span class="small">체인</span><b>BNB Chain</b></div>
+    </div>
+    <div class="grid" id="nftGrid"></div>
+    <p class="small" style="margin-top:14px">발행 수량·체인·특성은 예시 값이에요. 실제 컬렉션 정보로 바꿔 쓰세요.</p>
+  </div>
+</section>
+
+<section class="band" id="goods">
+  <div class="in">
+    <h2>히요코 굿즈샵</h2>
+    <p class="lead">책상에, 가방에, 침대 옆에. 삐약이들이 제일 많이 찾는 것들만 골랐어.</p>
+    <div class="grid" id="gGrid"></div>
+    <p class="small" style="margin-top:14px">상품과 가격은 예시예요. 결제는 공식 스토어 연동 후 열려요.</p>
+  </div>
+</section>
+
+<section class="band alt" id="piyos">
+  <div class="in piy">
+    <div>
+      <h2>내 삐약이 등급</h2>
+      <p class="lead">출석 +10 · 운세 +5 · 쓰다듬기 +1(하루 30번) · 게임 점수만큼. 조각은 이 브라우저에 저장돼.</p>
+      <div class="card dcard">
+        <div class="row" style="justify-content:space-between"><span class="j" style="font-size:30px" id="lvName">알</span><span class="j" style="font-size:22px" id="lvPts">0 조각</span></div>
+        <div class="bar"><i id="lvBar" style="width:0%"></i></div>
+        <p class="small" id="lvNext"></p>
+        <div id="lvList" style="margin-top:8px"></div>
+      </div>
+    </div>
+    <div>
+      <h2>삐약이 회원증</h2>
+      <p class="lead">닉네임을 넣으면 등급이 찍힌 회원증이 나와. 프로필이나 X에 자랑해 줘.</p>
+      <canvas id="fc" width="1000" height="600" aria-label="회원증 미리보기"></canvas>
+      <div class="row"><div style="flex:1;min-width:160px"><input type="text" id="nick" maxlength="12" placeholder="닉네임 (최대 12자)" aria-label="닉네임"></div><button class="btn o" id="fcSave">회원증 저장</button></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="fgrid">
+    <div><div class="j" style="font-size:30px">HIYOKO</div><p style="opacity:.75">작은 용기, 따뜻한 온기. 삐약이들과 함께 자라는 캐릭터 IP.</p></div>
+    <div><p><a href="https://x.com/HiyokoGlobal">X @HiyokoGlobal</a></p><p><a href="https://www.instagram.com/hiyoko_global/">Instagram @hiyoko_global</a></p></div>
+  </div>
+</footer>
+
+<aside id="cart" aria-label="장바구니">
+  <div class="row" style="justify-content:space-between"><h3>장바구니</h3><button class="btn g sm" id="cartX">닫기</button></div>
+  <div id="cartL" style="flex:1;overflow:auto;margin:12px 0"></div>
+  <div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="j" style="font-size:20px">합계</span><span class="price" id="cartT">0원</span></div>
+  <button class="btn r" id="checkout">주문하기</button>
+</aside>
+<div id="mod" hidden><div class="box" role="dialog" aria-modal="true"><div id="mBody"></div><button class="btn g sm" id="modX" style="margin-top:16px">닫기</button></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const INK='#3B2414';
+/* ---------- storage ---------- */
+const KEY='hyk-nest-v1';
+let P={pts:0,checks:[],fDay:'',fIdx:-1,tapDay:'',tapN:0,best:0,cart:{},nick:''};
+try{Object.assign(P,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=dkey(new Date());
+
+/* ---------- character ---------- */
+function star(cx,cy,R,r){let p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,k=i%2?r:R;p.push((cx+Math.cos(a)*k).toFixed(1)+','+(cy+Math.sin(a)*k).toFixed(1))}return p.join(' ')}
+function heart(cx,cy,s){return `M${cx},${cy+7*s}C${cx-12*s},${cy-2*s} ${cx-7*s},${cy-11*s} ${cx},${cy-4*s}C${cx+7*s},${cy-11*s} ${cx+12*s},${cy-2*s} ${cx},${cy+7*s}Z`}
+function eye(t,cx,cy,side){
+  const st=`stroke="${INK}" stroke-width="4.5" fill="none" stroke-linecap="round"`;
+  const blue=(r=1)=>`<ellipse cx="${cx}" cy="${cy}" rx="${12.5*r}" ry="${14.5*r}" fill="#fff"/><circle cx="${cx+side*1.5}" cy="${cy+1.5}" r="${9*r}" fill="#2F7CC8"/><circle cx="${cx+side*1.5}" cy="${cy+1.5}" r="${5.6*r}" fill="#111"/><circle cx="${cx+side*1.5-3}" cy="${cy-2.5}" r="${2.8*r}" fill="#fff"/><circle cx="${cx+side*1.5+3}" cy="${cy+5}" r="1.3" fill="#fff"/>`;
+  switch(t){
+    case'happy':return `<path d="M${cx-10},${cy+3}Q${cx},${cy-10} ${cx+10},${cy+3}" ${st}/>`;
+    case'sleep':return `<path d="M${cx-10},${cy}Q${cx},${cy+8} ${cx+10},${cy}" ${st}/>`;
+    case'x':return `<path d="M${cx-7},${cy-7}L${cx+7},${cy+7}M${cx+7},${cy-7}L${cx-7},${cy+7}" ${st}/>`;
+    case'heart':return `<path d="${heart(cx,cy,1.25)}" fill="#E8412C"/>`;
+    case'star':return `<ellipse cx="${cx}" cy="${cy}" rx="12.5" ry="14.5" fill="#fff"/><polygon points="${star(cx,cy+1,10,4.5)}" fill="#2F7CC8"/><circle cx="${cx-2}" cy="${cy-2}" r="1.8" fill="#fff"/>`;
+    case'wide':return blue(1.32);
+    case'angry':return blue(.9)+`<path d="M${cx-12*side},${cy-20}L${cx+8*side},${cy-12}" ${st}/>`;
+    default:return blue(1.15);
+  }
+}
+function hyG(o={}){
+  const body=o.gold?'#FFC21A':'#FFD12E',wing=o.gold?'#EFA800':'#F6BE14',shell=o.gold?'#FFF0B8':'#F4EADB',shellS=o.gold?'#E6C66A':'#D8C6AA';
+  const x=o.x||[];let s='';
+  s+=`<ellipse cx="100" cy="198" rx="54" ry="5" fill="#000" opacity=".12"/>`;
+  s+=[76,124].map(c=>`<path d="M${c-18},${197}Q${c-19},${182} ${c},${181}Q${c+19},${182} ${c+18},${197}Z" fill="#FF8A1F"/><path d="M${c-6},${189}v7M${c+6},${189}v7" stroke="#E06D00" stroke-width="2" stroke-linecap="round"/>`).join('');
+  s+=`<ellipse cx="40" cy="140" rx="13" ry="26" fill="${wing}" transform="rotate(14 40 140)"/>`;
+  s+=o.wave?`<ellipse cx="164" cy="104" rx="13" ry="25" fill="${wing}" transform="rotate(-140 164 104)"/>`:`<ellipse cx="160" cy="140" rx="13" ry="26" fill="${wing}" transform="rotate(-14 160 140)"/>`;
+  s+=`<path d="M100,60C142,60 162,96 162,128C162,164 136,186 100,186C64,186 38,164 38,128C38,96 58,60 100,60Z" fill="${body}"/>`;
+  s+=`<path d="M44,150Q100,206 156,150Q100,182 44,150Z" fill="${wing}" opacity=".45"/>`;
+  s+=`<path d="M40,134L160,146L158,158L42,146Z" fill="#7A4A26"/>`;
+  s+=`<circle cx="68" cy="141" r="10.5" fill="#FF8A1F" stroke="#E06D00" stroke-width="1.5"/><path d="M63.5,135.5v11M72.5,135.5v11M63.5,141h9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>`;
+  s+=`<path d="M108,154Q103,176 120,177Q137,176 132,154Z" fill="#D9261C"/><path d="M108,151Q112,141 120,148Q128,141 132,151Q127,158 120,155Q113,158 108,151Z" fill="#EC3B2E"/><circle cx="116.5" cy="164" r="2.4" fill="#F5B800"/><circle cx="123.5" cy="164" r="2.4" fill="#F5B800"/>`;
+  s+=`<path d="M96,30C88,16 96,-2 112,0C122,2 118,10 110,12C104,14 106,20 113,20C120,20 118,28 108,30Z" fill="${body}" stroke="${wing}" stroke-width="2"/>`;
+  s+=`<path d="M37,82C37,44 64,26 100,26C136,26 163,44 163,82L152,74L142,83L130,73L119,83L107,73L95,83L83,73L71,83L59,73L48,83Z" fill="${shell}" stroke="${shellS}" stroke-width="2" stroke-linejoin="round"/>`;
+  s+=`<path d="M124,29l-5,13l8,5l-6,13" stroke="${shellS}" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M56,58Q62,42 78,36" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>`;
+  if(o.acc==='crown')s+=`<g transform="rotate(-18 64 40)"><path d="M48,48L44,26L56,36L64,20L72,36L84,26L80,48Z" fill="#FFC93C" stroke="#D99400" stroke-width="2.5" stroke-linejoin="round"/><circle cx="64" cy="38" r="3.5" fill="#E8412C"/></g>`;
+  if(o.acc==='flower')s+=[0,72,144,216,288].map(a=>`<circle cx="${144+Math.cos(a*Math.PI/180)*8}" cy="${56+Math.sin(a*Math.PI/180)*8}" r="7" fill="#FF8FB1"/>`).join('')+`<circle cx="144" cy="56" r="5" fill="#FFD43B"/>`;
+  if(o.acc==='phones')s+=`<path d="M34,116Q32,26 100,24Q168,26 166,116" stroke="#3E5BA9" stroke-width="7" fill="none"/><rect x="24" y="102" width="18" height="30" rx="8" fill="#3E5BA9"/><rect x="158" y="102" width="18" height="30" rx="8" fill="#3E5BA9"/>`;
+  if(!o.noBlush)s+=`<ellipse cx="58" cy="116" rx="9" ry="5" fill="#FF9A8A" opacity=".45"/><ellipse cx="142" cy="116" rx="9" ry="5" fill="#FF9A8A" opacity=".45"/>`;
+  s+=eye(o.e,77,99,1)+eye(o.e,123,99,-1);
+  if(o.acc==='glasses')s+=`<rect x="60" y="89" width="32" height="19" rx="8" fill="#1d1d1d"/><rect x="108" y="89" width="32" height="19" rx="8" fill="#1d1d1d"/><path d="M92,96h16" stroke="#1d1d1d" stroke-width="3.5"/><path d="M66,94h9" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>`;
+  s+=o.m==='open'?`<ellipse cx="100" cy="119" rx="11" ry="7.5" fill="#B92D1C"/><path d="M82,109Q100,98 118,109Q109,116 100,116Q91,116 82,109Z" fill="#FF8A1F"/><path d="M88,122Q100,118 112,122Q107,132 100,132Q93,132 88,122Z" fill="#F07A10"/>`
+    :`<path d="M82,111Q100,99 118,111Q110,126 100,126Q90,126 82,111Z" fill="#FF8A1F"/><path d="M85,113Q100,119 115,113" stroke="#E06D00" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  if(x.includes('tears'))s+=`<path d="M66,111q-6,12 0,16q6,-4 0,-16Z" fill="#6EC6FF"/><path d="M134,111q-6,12 0,16q6,-4 0,-16Z" fill="#6EC6FF"/>`;
+  if(x.includes('sweat'))s+=`<path d="M164,70q-9,14 0,19q9,-5 0,-19Z" fill="#8FD3FF" stroke="#fff" stroke-width="2"/>`;
+  if(x.includes('zzz'))s+=`<g font-family="Arial,sans-serif" font-weight="900" fill="#6B7FD7"><text x="150" y="44" font-size="26">Z</text><text x="170" y="26" font-size="18">z</text><text x="184" y="14" font-size="13">z</text></g>`;
+  if(x.includes('anger'))s+=`<g stroke="#E8412C" stroke-width="5" stroke-linecap="round" fill="none"><path d="M156,44q6,6 0,12M168,44q-6,6 0,12M156,44q6,6 12,0M156,56q6,-6 12,0"/></g>`;
+  if(x.includes('hearts'))s+=`<path d="${heart(170,56,1.1)}" fill="#E8412C"/><path d="${heart(28,72,.8)}" fill="#FF8FB1"/>`;
+  if(x.includes('spark'))s+=`<polygon points="${star(174,44,11,4)}" fill="#FF8A1F"/><polygon points="${star(24,58,8,3)}" fill="#FFC93C"/><polygon points="${star(182,160,6,2.5)}" fill="#FF8A1F"/>`;
+  return s;
+}
+const hy=(o,bg)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -6 206 206">${bg?`<rect x="-3" y="-6" width="206" height="206" fill="${bg}"/>`:''}${hyG(o)}</svg>`;
+const fragSvg=`<svg viewBox="-20 -20 40 40"><path d="M0,-15L12,0L0,15L-12,0Z" fill="#FF8A1F"/><path d="M0,-9L5,-2" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
+$('#logo').innerHTML='<img src="front.png" alt="">HIYOKO';$('#ptIco').innerHTML=fragSvg;
+
+/* ---------- helpers ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+function modal(build){const b=$('#mBody');b.innerHTML='';build(b);$('#mod').hidden=false;$('#modX').focus()}
+$('#modX').onclick=()=>$('#mod').hidden=true;$('#mod').onclick=e=>{if(e.target.id==='mod')$('#mod').hidden=true};
+const IC={};
+function toImg(svg){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
+const img=(k,svg)=>IC[k]||(IC[k]=toImg(svg));
+const blob=c=>new Promise(r=>c.toBlob(r,'image/png'));
+const dlP=(window.claude&&window.claude.use)?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+async function saveFile(name,b){
+  const d=await dlP;if(!d){toast('이 화면에서는 저장이 안 돼요. 브라우저로 열어 주세요');return}
+  try{await d.save({filename:name,data:b});toast('저장 완료! 삐약')}
+  catch(e){toast(e&&e.code==='declined'?'저장을 취소했어요':'지금은 저장할 수 없어요')}
+}
+function fitText(ctx,txt,max,size){let s=size;do{ctx.font=`${s}px Jua, sans-serif`;s-=4}while(ctx.measureText(txt).width>max&&s>20)}
+function outlined(ctx,txt,x,y,lw){ctx.lineJoin='round';ctx.lineWidth=lw;ctx.strokeStyle='#fff';ctx.strokeText(txt,x,y);ctx.fillStyle=INK;ctx.fillText(txt,x,y)}
+const fontsReady=document.fonts?document.fonts.load('40px Jua'):Promise.resolve();
+
+/* ---------- levels / points ---------- */
+const LV=[['알',0],['금 간 알',50],['아기 삐약이',150],['삐약이',400],['용기의 삐약이',1000],['전설의 삐약이',2500]];
+function lvl(p){let i=0;LV.forEach((l,k)=>{if(p>=l[1])i=k});return{i,name:LV[i][0],min:LV[i][1],next:LV[i+1]}}
+function addPts(n){const before=lvl(P.pts).i;P.pts+=n;save();renderPts();if(lvl(P.pts).i>before)setTimeout(()=>toast(`등급 업! 이제 ${lvl(P.pts).name}`),900)}
+function renderPts(){
+  $('#ptN').textContent=P.pts.toLocaleString();
+  const L=lvl(P.pts);$('#lvName').textContent=L.name;$('#lvPts').textContent=P.pts.toLocaleString()+' 조각';
+  $('#lvBar').style.width=(L.next?Math.min(100,(P.pts-L.min)/(L.next[1]-L.min)*100):100)+'%';
+  $('#lvNext').textContent=L.next?`다음 등급 ${L.next[0]}까지 ${(L.next[1]-P.pts).toLocaleString()} 조각`:'최고 등급이야. 진짜 전설!';
+  $('#lvList').innerHTML=LV.map((l,k)=>`<div class="lv${k===L.i?' on':''}"><span>${l[0]}</span><span>${l[1].toLocaleString()}+${k===2?' · 황금 이모티콘':k===3?' · 밤샘 이모티콘':''}</span></div>`).join('');
+  renderStickers();drawCard();
+}
+$('#ptChip').onclick=()=>location.hash='piyos';
+
+/* ---------- hero stage ---------- */
+const FACES=[{e:'happy',m:'open',wave:1},{e:'wide',m:'open'},{e:'heart',m:'closed',x:['hearts']},{e:'star',m:'open',x:['spark']},{e:'happy',m:'open',x:['tears']},{e:'dot',m:'open',wave:1}];
+const SAYS=['삐약!','삐약삐약!','GM!','좋아좋아','헤헤','더 해줘!','WAGMI!'];
+$('#stageSvg').innerHTML=`<rect class="sk" width="600" height="460"/><circle class="sunc" cx="500" cy="88" r="46"/>
+<g class="cl"><ellipse cx="110" cy="80" rx="54" ry="20"/><ellipse cx="140" cy="66" rx="34" ry="22"/><ellipse cx="380" cy="130" rx="40" ry="14"/></g>
+<ellipse class="hl" cx="300" cy="470" rx="420" ry="120"/><ellipse class="hl" cx="40" cy="430" rx="140" ry="60" opacity=".8"/>
+<g class="fl"><path d="M80,250L92,265L80,280L68,265Z" fill="#FF8A1F"/></g><g class="fl"><path d="M520,220L530,233L520,246L510,233Z" fill="#FF8A1F"/></g><g class="fl"><path d="M470,320L478,330L470,340L462,330Z" fill="#FFC93C"/></g>
+<ellipse cx="300" cy="372" rx="128" ry="34" fill="#8B5A2B"/><path d="M180,364Q300,410 420,364" stroke="#5E3A1A" stroke-width="6" fill="none"/><path d="M196,352Q300,392 404,352" stroke="#A9733D" stroke-width="5" fill="none"/>
+<g class="hop" id="hop"><image id="hyStage" href="front.png" x="178" y="62" width="244" height="324" preserveAspectRatio="xMidYMax meet"/></g>
+<ellipse cx="300" cy="388" rx="118" ry="22" fill="#7A4A26"/><path d="M190,384q20,10 40,0q20,10 40,0q20,10 40,0q20,10 40,0q20,10 40,0q20,10 30,0" stroke="#5E3A1A" stroke-width="4" fill="none"/>`;
+let bt;
+$('#stage').onclick=()=>{
+  const h=$('#hop');h.classList.remove('go');void h.getBoundingClientRect();h.classList.add('go');
+  $('#hyStage').setAttribute('href',Math.random()<.5?'side.png':'front.png');
+  const b=$('#bub');b.textContent=SAYS[Math.floor(Math.random()*SAYS.length)];b.classList.add('on');clearTimeout(bt);bt=setTimeout(()=>{b.classList.remove('on');$('#hyStage').setAttribute('href','front.png')},1100);
+  if(P.tapDay!==today){P.tapDay=today;P.tapN=0}
+  if(P.tapN<30){P.tapN++;addPts(1)}
+  $('#tapn').textContent=P.tapN<30?`오늘 쓰다듬기 ${P.tapN}/30 · +1 조각`:'오늘 쓰다듬기 완료! 내일 또 와줘';
+};
+
+/* ---------- check-in ---------- */
+function streak(){let n=0,d=new Date();if(!P.checks.includes(dkey(d)))d.setDate(d.getDate()-1);while(P.checks.includes(dkey(d))){n++;d.setDate(d.getDate()-1)}return n}
+function renderChecks(){
+  const days=['일','월','화','수','목','금','토'];let h='';
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dkey(d);h+=`<div class="stamp${P.checks.includes(k)?' on':''}${i===0?' today':''}">${P.checks.includes(k)?'삐약':days[d.getDay()]}</div>`}
+  $('#stamps').innerHTML=h;const s=streak();$('#streak').textContent=s?`${s}일 연속!`:'';
+  const done=P.checks.includes(today);$('#checkBtn').disabled=done;$('#checkBtn').textContent=done?'오늘 출석 완료 · 내일 또 만나':'출석 도장 찍기 +10';
+}
+$('#checkBtn').onclick=()=>{if(P.checks.includes(today))return;P.checks.push(today);P.checks=P.checks.slice(-60);const s=streak();addPts(10+(s%7===0?50:0));toast(s%7===0?`7일 연속 보너스 +50!`:'출석 완료 +10');renderChecks()};
+
+/* ---------- fortune ---------- */
+const FORT=[['오늘은 GM 한마디가 행운을 불러','노란 머그컵',7],['작은 용기가 큰 온기로 돌아오는 날','빨간 파우치',3],['존버의 날. 차트는 내일 봐','이어폰',12],['새 친구 삐약이를 만날 운세','스티커',5],['오랫동안 미뤘던 일, 오늘 해치워','투구 모양 모자',1],['밥 잘 먹으면 운이 두 배','달걀말이',8],['칭찬을 받게 될 거야. 기대해','주황 볼펜',4],['쉬어가도 괜찮은 날이야','담요',9],['오늘 쓴 글이 바이럴 탈지도?','폰 케이스',11],['따뜻한 말 한마디가 돌아오는 날','핫초코',2]];
+const eggSvg=c=>`<svg viewBox="0 0 84 100" width="84" height="100"><ellipse cx="42" cy="56" rx="34" ry="42" fill="#FFFBF2" stroke="#E2CDA8" stroke-width="3"/>${c?`<path d="M10,52L22,42L32,54L42,40L52,54L62,42L74,52" stroke="#C9A877" stroke-width="3" fill="none"/><g transform="translate(17,34) scale(.25)">${hyG({e:'happy',m:'open',noBlush:1})}</g>`:`<path d="M30,26Q34,18 42,16" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>`}</svg>`;
+function renderFort(){
+  const done=P.fDay===today&&P.fIdx>=0;$('#egg').innerHTML=eggSvg(done);
+  if(done){const f=FORT[P.fIdx];$('#fortT').innerHTML='';const b=document.createElement('b');b.textContent=f[0];$('#fortT').append(b,document.createElement('br'),`행운템 ${f[1]} · 행운 숫자 ${f[2]}`)}
+}
+$('#egg').onclick=()=>{
+  if(P.fDay===today){toast('운세는 하루 한 번! 내일 또 깨 줘');return}
+  const e=$('#egg');e.classList.add('shake');setTimeout(()=>{e.classList.remove('shake');P.fDay=today;P.fIdx=Math.floor(Math.random()*FORT.length);addPts(5);renderFort();toast('운세 확인 +5')},500);
+};
+
+/* ---------- game ---------- */
+const cv=$('#cv'),cx=cv.getContext('2d');
+const G={run:false,x:.5,tx:.5,items:[],pops:[],score:0,lives:3,t:0,sp:0,last:0,W:0,H:0,kl:0,kr:0};
+let PI=null;{const i=new Image();i.onload=()=>{PI=i;if(!G.run)drawG()};i.src='front.png'}
+function sizeCv(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cx.setTransform(d,0,0,d,0,0);G.W=r.width;G.H=r.height;if(!G.run)drawG()}
+const cvRO=new ResizeObserver(sizeCv);cvRO.observe(cv);
+function drawItem(it){
+  const x=it.x*G.W,y=it.y;cx.save();cx.translate(x,y);cx.rotate(it.r);
+  if(it.k==='f'){cx.shadowColor='#FFB54D';cx.shadowBlur=14;cx.fillStyle='#FF8A1F';cx.beginPath();cx.moveTo(0,-16);cx.lineTo(13,0);cx.lineTo(0,16);cx.lineTo(-13,0);cx.closePath();cx.fill();cx.shadowBlur=0;cx.strokeStyle='#fff';cx.lineWidth=3;cx.lineCap='round';cx.beginPath();cx.moveTo(0,-10);cx.lineTo(5,-3);cx.stroke()}
+  else if(it.k==='e'){cx.shadowColor='#FFD86B';cx.shadowBlur=18;cx.fillStyle='#FFC93C';cx.beginPath();cx.ellipse(0,0,14,18,0,0,7);cx.fill();cx.shadowBlur=0;cx.fillStyle='#fff';cx.beginPath();cx.ellipse(-5,-6,4,5,0,0,7);cx.fill()}
+  else{cx.fillStyle='#D8F2FF';cx.strokeStyle='#6BB8E6';cx.lineWidth=3;cx.lineJoin='round';cx.beginPath();cx.moveTo(-12,-18);cx.lineTo(12,-18);cx.lineTo(0,20);cx.closePath();cx.fill();cx.stroke()}
+  cx.restore();
+}
+function drawG(){
+  const W=G.W,H=G.H;if(!W)return;
+  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#9ED8FF');g.addColorStop(1,'#E4F5FF');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  cx.fillStyle='rgba(255,255,255,.9)';[[.18,.2],[.7,.32],[.45,.12]].forEach(([a,b])=>{cx.beginPath();cx.ellipse(a*W,b*H,50,16,0,0,7);cx.ellipse(a*W+26,b*H-10,30,18,0,0,7);cx.fill()});
+  cx.fillStyle='#A5DB78';cx.beginPath();cx.ellipse(W/2,H+60,W*.8,110,0,0,7);cx.fill();
+  G.items.forEach(drawItem);
+  const px=G.x*W,py=H-112;
+  if(PI)cx.drawImage(PI,px-38,py-10,76,101);else{cx.fillStyle='#FFD43B';cx.beginPath();cx.arc(px,py+46,40,0,7);cx.fill()}
+  cx.textAlign='center';G.pops.forEach(p=>{cx.globalAlpha=Math.max(0,p.a);cx.font='24px Jua, sans-serif';cx.fillStyle=p.c;cx.fillText(p.t,p.x*W,p.y)});cx.globalAlpha=1;
+}
+function hud(){$('#hS').textContent=G.score+'점';$('#hL').textContent='♥'.repeat(G.lives)+'♡'.repeat(3-G.lives)}
+function startG(){Object.assign(G,{run:true,items:[],pops:[],score:0,lives:3,t:0,sp:0,last:performance.now()});$('#gov').hidden=true;hud();requestAnimationFrame(loop)}
+function endG(){
+  G.run=false;const nb=G.score>P.best;if(nb)P.best=G.score;addPts(G.score);$('#best').textContent=P.best+'점';
+  $('#gT').textContent=nb&&G.score>0?'신기록 달성!':'게임 끝!';$('#gD').textContent=`${G.score}점 · 온기 조각 +${G.score} 획득`;$('#gBtn').textContent='한 판 더!';$('#gov').hidden=false;
+}
+function loop(now){
+  if(!G.run)return;const dt=Math.min(.05,(now-G.last)/1000);G.last=now;G.t+=dt;
+  if(G.kl)G.tx-=dt*1.3;if(G.kr)G.tx+=dt*1.3;G.tx=Math.max(.06,Math.min(.94,G.tx));G.x+=(G.tx-G.x)*Math.min(1,dt*14);
+  G.sp-=dt;if(G.sp<=0){G.sp=Math.max(.32,.85-G.t*.012);const r=Math.random(),ice=Math.min(.42,.22+G.t*.004);G.items.push({k:r<.07?'e':r<.07+ice?'i':'f',x:.06+Math.random()*.88,y:-20,v:130+G.t*4+Math.random()*70,r:(Math.random()-.5)*.6})}
+  const py=G.H-112;
+  G.items=G.items.filter(it=>{it.y+=it.v*dt;
+    if(it.y>py+10&&it.y<py+70&&Math.abs((it.x-G.x)*G.W)<44){
+      if(it.k==='i'){G.lives--;G.pops.push({t:'앗 차가워!',x:it.x,y:it.y,a:1,c:'#3E7FBF'})}
+      else{const n=it.k==='e'?5:1;G.score+=n;G.pops.push({t:'+'+n,x:it.x,y:it.y,a:1,c:'#E06D00'})}
+      hud();return false}
+    return it.y<G.H+30});
+  G.pops.forEach(p=>{p.y-=40*dt;p.a-=dt*1.2});G.pops=G.pops.filter(p=>p.a>0);
+  drawG();if(G.lives<=0){endG();return}requestAnimationFrame(loop);
+}
+function aim(e){const r=cv.getBoundingClientRect();G.tx=Math.max(.06,Math.min(.94,(e.clientX-r.left)/r.width))}
+cv.addEventListener('pointermove',aim);cv.addEventListener('pointerdown',aim);
+document.addEventListener('keydown',e=>{if(!G.run)return;if(e.key==='ArrowLeft'){G.kl=1;e.preventDefault()}if(e.key==='ArrowRight'){G.kr=1;e.preventDefault()}});
+document.addEventListener('keyup',e=>{if(e.key==='ArrowLeft')G.kl=0;if(e.key==='ArrowRight')G.kr=0});
+$('#gBtn').onclick=startG;$('#best').textContent=P.best+'점';
+
+/* ---------- stickers ---------- */
+const ST=[
+ {id:'gm',cap:'GM!',o:{e:'happy',m:'open',x:['spark'],wave:1}},{id:'piyak',cap:'삐약!',o:{e:'wide',m:'open'}},
+ {id:'love',cap:'사랑해',o:{e:'heart',m:'closed',x:['hearts']}},{id:'cry',cap:'감동이야…',o:{e:'happy',m:'open',x:['tears']}},
+ {id:'angry',cap:'흥!',o:{e:'angry',m:'closed',x:['anger']}},{id:'sleep',cap:'GN…',o:{e:'sleep',m:'closed',x:['zzz']}},
+ {id:'shock',cap:'헉?!',o:{e:'wide',m:'open',x:['sweat']}},{id:'wagmi',cap:'WAGMI',o:{e:'star',m:'open',x:['spark']}},
+ {id:'gold',cap:'황금 삐약',o:{e:'star',m:'open',x:['spark'],gold:1},lock:150},{id:'night',cap:'밤샘 존버',o:{e:'x',m:'closed',x:['sweat'],acc:'glasses'},lock:400}];
+function renderStickers(){
+  $('#stGrid').innerHTML=ST.map((s,i)=>{const lk=s.lock&&P.pts<s.lock;return `<div class="card st${lk?' lock':''}">${hy(s.o)}${lk?`<div class="lockt">${s.lock}조각에<br>열려요</div>`:''}<span class="cap">${s.cap}</span><button class="btn sm${lk?' g':' o'}" data-st="${i}" ${lk?'disabled':''}>${lk?'잠김':'PNG 저장'}</button></div>`}).join('');
+}
+$('#stGrid').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-st]');if(!b)return;const s=ST[+b.dataset.st];
+  await fontsReady;const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
+  x.drawImage(await img(s.id,hy(s.o)),56,6,400,400);x.textAlign='center';fitText(x,s.cap,470,76);outlined(x,s.cap,256,486,16);
+  saveFile(`hiyoko_${s.id}.png`,await blob(c));
+});
+
+/* ---------- meme ---------- */
+const MBG=['#FFD43B','#FFFFFF','#9ED8FF','#FF8FB1','#3B2414'];const M={s:0,bg:0};
+const PHR=[['월요일 아침의 나','삐약… 출근 싫어'],['GM 삐약이들','오늘도 출석 완료'],['차트 열어본 나','그래도 존버 삐약'],['친구가 NFT 뭐냐고 물어봄','설명하다 밤샘'],['에어드랍 왔다는 소식','WAGMI!!'],['주말 끝','현실 부정 삐약']];
+$('#mPick').innerHTML=ST.slice(0,8).map((s,i)=>`<button class="pk" data-i="${i}" aria-pressed="${i===0}" aria-label="${s.cap}">${hy(s.o)}</button>`).join('');
+$('#mBg').innerHTML=MBG.map((c,i)=>`<button class="sw" data-i="${i}" aria-pressed="${i===0}" style="background:${c}" aria-label="배경 ${i+1}"></button>`).join('');
+const press=(box,i)=>box.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+$('#mPick').onclick=e=>{const b=e.target.closest('.pk');if(!b)return;M.s=+b.dataset.i;press($('#mPick'),M.s);drawMeme()};
+$('#mBg').onclick=e=>{const b=e.target.closest('.sw');if(!b)return;M.bg=+b.dataset.i;press($('#mBg'),M.bg);drawMeme()};
+$('#mTop').oninput=$('#mBot').oninput=()=>drawMeme();
+$('#mRand').onclick=()=>{const p=PHR[Math.floor(Math.random()*PHR.length)];$('#mTop').value=p[0];$('#mBot').value=p[1];drawMeme()};
+async function drawMeme(){
+  await fontsReady;const c=$('#mc'),x=c.getContext('2d'),s=ST[M.s];const im=await img(s.id,hy(s.o));
+  x.fillStyle=MBG[M.bg];x.fillRect(0,0,1080,1080);x.drawImage(im,170,200,740,740);x.textAlign='center';
+  const t=$('#mTop').value.trim(),b=$('#mBot').value.trim();
+  if(t){fitText(x,t,980,120);outlined(x,t,540,160,22)}if(b){fitText(x,b,980,120);outlined(x,b,540,1030,22)}
+  x.font='28px Jua, sans-serif';x.fillStyle=M.bg===4?'#FFD43B':'rgba(59,36,20,.55)';x.textAlign='right';x.fillText('HIYOKO',1050,50);
+}
+$('#mSave').onclick=async()=>{await drawMeme();saveFile('hiyoko_meme.png',await blob($('#mc')))};
+
+/* ---------- nft ---------- */
+const NFT=[
+ {n:'0007',bg:'#FFD6A5',o:{e:'dot'},t:['노을 배경','기본 투구','동그란 눈'],r:'일반'},
+ {n:'0042',bg:'#A0E7E5',o:{e:'dot',m:'open',acc:'glasses'},t:['민트 배경','선글라스','삐약 부리'],r:'레어'},
+ {n:'0108',bg:'#CDB4DB',o:{e:'star',m:'open',acc:'crown',x:['spark']},t:['라벤더 배경','왕관','별 눈'],r:'레전더리'},
+ {n:'0256',bg:'#B4F8C8',o:{e:'happy',acc:'flower'},t:['새싹 배경','꽃 장식','웃는 눈'],r:'일반'},
+ {n:'0333',bg:'#9AD0F5',o:{e:'wide',m:'open',acc:'phones'},t:['하늘 배경','헤드폰','놀란 눈'],r:'레어'},
+ {n:'0512',bg:'#FFC8DD',o:{e:'heart',x:['hearts']},t:['핑크 배경','하트 눈','러브 오라'],r:'일반'},
+ {n:'0777',bg:'#3B2414',o:{e:'star',m:'open',gold:1,x:['spark']},t:['초콜릿 배경','황금 깃털','별 눈'],r:'에픽'},
+ {n:'1004',bg:'#FBE7C6',o:{e:'sleep',x:['zzz']},t:['우유 배경','기본 투구','꿀잠 눈'],r:'일반'}];
+const RC={'레전더리':'L','에픽':'E','레어':'R','일반':''};
+$('#nftGrid').innerHTML=NFT.map((d,i)=>`<button class="nft" data-i="${i}">${hy(d.o,d.bg)}<div class="nm">HIYOKO #${d.n}</div><span class="tag ${RC[d.r]}">${d.r}</span></button>`).join('');
+$('#nftGrid').onclick=e=>{const b=e.target.closest('.nft');if(!b)return;const d=NFT[+b.dataset.i];
+  modal(m=>{m.innerHTML=`<div style="border-radius:18px;overflow:hidden;border:3px solid ${INK}">${hy(d.o,d.bg)}</div><h3 style="margin:14px 0 6px;font-size:28px">HIYOKO #${d.n}</h3><span class="tag ${RC[d.r]}">${d.r}</span>${d.t.map(x=>`<span class="tag">${x}</span>`).join('')}<p class="small" style="margin-top:12px">민트가 열리면 지갑을 연결해 바로 받을 수 있어요. 오픈 소식은 X @HiyokoGlobal에서 먼저 알려 줄게요.</p><div class="row" style="margin-top:12px"><button class="btn o" id="mint">민트하기</button></div>`;
+    m.querySelector('#mint').onclick=()=>toast('민트는 아직 오픈 전이에요. 조금만 기다려 줘!')})};
+
+/* ---------- goods ---------- */
+const GD=[
+ {id:'plush',nm:'히요코 말랑 인형 25cm',p:32000,bg:'#FFE98A',f:()=>`<ellipse cx="100" cy="188" rx="60" ry="8" fill="#000" opacity=".1"/><image href="front.png" x="30" y="8" width="140" height="184"/>`},
+ {id:'acryl',nm:'용기의 투구 아크릴 스탠드',p:18000,bg:'#CDEBFF',f:()=>`<rect x="40" y="168" width="120" height="16" rx="6" fill="#fff" opacity=".9"/><rect x="38" y="20" width="124" height="152" rx="18" fill="#fff" opacity=".45"/><image href="side.png" x="48" y="26" width="104" height="140"/>`},
+ {id:'key',nm:'빨간 파우치 키링',p:12000,bg:'#FFD1C7',f:()=>`<circle cx="100" cy="30" r="16" fill="none" stroke="#9A9A9A" stroke-width="6"/><path d="M100,46v14" stroke="#9A9A9A" stroke-width="5"/><image href="front.png" x="55" y="58" width="90" height="120"/>`},
+ {id:'pack',nm:'이모티콘 스티커팩 (10종)',p:6000,bg:'#E5F6D8',f:()=>`<rect x="24" y="24" width="152" height="152" rx="20" fill="#fff"/><g transform="translate(28,30) scale(.42)">${hyG({e:'heart'})}</g><g transform="translate(96,30) scale(.42)">${hyG({e:'wide',m:'open'})}</g><g transform="translate(28,100) scale(.42)">${hyG({e:'sleep',x:['zzz']})}</g><g transform="translate(96,100) scale(.42)">${hyG({e:'angry'})}</g>`},
+ {id:'hood',nm:'삐약이 오버핏 후디',p:59000,bg:'#F3E6D3',f:()=>`<path d="M60,40Q100,22 140,40L178,70L162,100L148,92V180H52V92L38,100L22,70Z" fill="#FFD43B" stroke="#E2B100" stroke-width="3" stroke-linejoin="round"/><path d="M78,40Q100,62 122,40" fill="none" stroke="#E2B100" stroke-width="3"/><image href="front.png" x="78" y="80" width="44" height="58"/>`},
+ {id:'mug',nm:'온기 조각 머그컵',p:16000,bg:'#FFE1B8',f:()=>`<path d="M140,80q34,0 34,30t-34,30" fill="none" stroke="#fff" stroke-width="12"/><rect x="40" y="56" width="104" height="120" rx="16" fill="#fff"/><image href="front.png" x="62" y="70" width="60" height="80"/><path d="M100,40q8,-10 0,-20" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`}];
+const gsvg=g=>`<svg viewBox="0 0 200 200"><rect width="200" height="200" fill="${g.bg}"/>${g.f()}</svg>`;
+const won=n=>n.toLocaleString('ko-KR')+'원';
+$('#gGrid').innerHTML=GD.map((g,i)=>`<div class="card good">${gsvg(g)}<span class="j" style="font-size:18px">${g.nm}</span><div class="row" style="justify-content:space-between"><span class="price">${won(g.p)}</span><button class="btn sm o" data-g="${i}">담기</button></div></div>`).join('');
+$('#gGrid').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=GD[+b.dataset.g];P.cart[g.id]=(P.cart[g.id]||0)+1;save();renderCart();toast(`${g.nm} 담았어!`)};
+function renderCart(){
+  let n=0,t=0;const rows=GD.filter(g=>P.cart[g.id]>0).map(g=>{const q=P.cart[g.id];n+=q;t+=q*g.p;return `<div class="ci">${gsvg(g)}<div style="flex:1"><div style="font-weight:700;font-size:15px">${g.nm}</div><div class="small">${won(g.p)}</div></div><div class="qty"><button data-d="${g.id}" aria-label="빼기">−</button><span>${q}</span><button data-u="${g.id}" aria-label="더하기">+</button></div></div>`});
+  $('#cartL').innerHTML=rows.length?rows.join(''):'<p class="small" style="padding:20px 0">아직 비어 있어. 굿즈샵에서 골라 봐!</p>';
+  $('#cartN').textContent=n;$('#cartT').textContent=won(t);$('#checkout').disabled=!n;
+}
+$('#cartL').onclick=e=>{const u=e.target.dataset.u,d=e.target.dataset.d;if(u)P.cart[u]++;if(d){P.cart[d]--;if(P.cart[d]<=0)delete P.cart[d]}save();renderCart()};
+$('#cartBtn').onclick=()=>$('#cart').classList.add('on');$('#cartX').onclick=()=>$('#cart').classList.remove('on');
+$('#checkout').onclick=()=>modal(m=>{m.innerHTML=`<h3 style="font-size:28px">주문 준비 중이에요</h3><p style="margin-top:10px">결제는 공식 스토어가 연결되면 바로 열려요. 장바구니는 그대로 저장해 둘게.</p>`});
+
+/* ---------- fan card ---------- */
+let cardImg=null;{const i=new Image();i.onload=()=>{cardImg=i;drawCard()};i.src='front.png'}
+function memNo(s){let h=7;for(const ch of s)h=(h*31+ch.codePointAt(0))%99991;return String(h).padStart(5,'0')}
+async function drawCard(){
+  await fontsReady;const c=$('#fc'),x=c.getContext('2d'),nick=($('#nick').value||P.nick||'삐약이').trim()||'삐약이',L=lvl(P.pts);
+  x.fillStyle='#FFD43B';x.fillRect(0,0,1000,600);
+  x.fillStyle='#FFE98A';for(let i=0;i<12;i++){x.beginPath();x.arc(80+i*85,560,40,0,7);x.fill()}
+  x.fillStyle='#3B2414';x.fillRect(0,0,1000,90);x.fillStyle='#FFD43B';x.font='46px Jua, sans-serif';x.textAlign='left';x.fillText('HIYOKO 삐약이 회원증',40,62);
+  x.fillStyle='#fff';x.beginPath();x.roundRect?x.roundRect(40,130,380,400,30):x.rect(40,130,380,400);x.fill();
+  if(cardImg)x.drawImage(cardImg,102,150,256,340);
+  x.fillStyle='#3B2414';x.font='28px Jua, sans-serif';x.fillText('닉네임',470,170);fitText(x,nick,480,84);x.fillText(nick,470,250);
+  x.font='28px Jua, sans-serif';x.fillText('등급',470,320);x.fillStyle='#E8412C';x.font='56px Jua, sans-serif';x.fillText(L.name,470,385);
+  x.fillStyle='#3B2414';x.font='26px Jua, sans-serif';x.fillText(`온기 조각 ${P.pts.toLocaleString()}개 · No.${memNo(nick)}`,470,450);x.fillText(`발급 ${today.replace(/-/g,'.')}`,470,495);
+}
+$('#nick').value=P.nick||'';$('#nick').oninput=()=>{P.nick=$('#nick').value;save();drawCard()};
+$('#fcSave').onclick=async()=>{await drawCard();saveFile('hiyoko_piyos_card.png',await blob($('#fc')))};
+
+/* ---------- boot ---------- */
+renderChecks();renderFort();renderCart();renderPts();drawMeme();
+}
+</script>
+</body>
+</html>

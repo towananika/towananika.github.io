@@ -1,0 +1,766 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>三界渡り 設計ボード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: 縦に読む設計書。上から 世界→ループ→資源→動くシミュレーター。シミュレーターは操作列＋出力列の2カラム、狭幅で1列 */
+:root {
+  --bg: #f3f5f4; --panel: #ffffff; --ink: #18242b; --muted: #5d6b72; --line: #d6dddd;
+  --swim: #1d6f8f; --bike: #4f7d2f; --run: #b0602a; --accent: #1d6f8f; --you: #c2263a;
+  --swim-bg: #e2eef2; --bike-bg: #e8efe1; --run-bg: #f5e9df;
+  --display: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --body: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11181c; --panel: #172126; --ink: #e3eaec; --muted: #93a2a8; --line: #2b3a41;
+  --swim: #5bb3d3; --bike: #8fbf63; --run: #e09a62; --accent: #5bb3d3; --you: #ff6b7d;
+  --swim-bg: #15303b; --bike-bg: #1e2e17; --run-bg: #33241a; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #11181c; --panel: #172126; --ink: #e3eaec; --muted: #93a2a8; --line: #2b3a41;
+  --swim: #5bb3d3; --bike: #8fbf63; --run: #e09a62; --accent: #5bb3d3; --you: #ff6b7d;
+  --swim-bg: #15303b; --bike-bg: #1e2e17; --run-bg: #33241a; color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.7; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; display: grid; gap: 48px; }
+h1, h2 { font-family: var(--display); font-weight: 800; text-wrap: balance; margin: 0; line-height: 1.3; }
+h1 { font-size: clamp(30px, 5vw, 46px); }
+h2 { font-size: 24px; }
+h3 { font-size: 15px; margin: 0 0 6px; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font-size: 12px; letter-spacing: .14em; color: var(--muted); font-weight: 500; }
+.lede { color: var(--muted); }
+section { display: grid; gap: 16px; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.legs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.leg { padding: 14px 16px; border-radius: 6px; display: grid; gap: 4px; }
+.leg.swim { background: var(--swim-bg); } .leg.bike { background: var(--bike-bg); } .leg.run { background: var(--run-bg); }
+.leg b { font-family: var(--display); font-size: 18px; }
+.swim .k { color: var(--swim); } .bike .k { color: var(--bike); } .run .k { color: var(--run); }
+.k { font-size: 12px; letter-spacing: .1em; font-weight: 700; }
+.small { font-size: 13px; color: var(--muted); }
+.map { overflow-x: auto; }
+.map svg { width: 100%; min-width: 560px; height: auto; display: block; }
+.loops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.loop { border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; background: var(--panel); display: grid; gap: 6px; align-content: start; }
+.loop ol { margin: 0; padding-left: 20px; }
+.loop .span { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+#rank th, #rank td { white-space: nowrap; }
+th { font-size: 12px; color: var(--muted); font-weight: 500; letter-spacing: .06em; }
+.tbl { overflow-x: auto; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+
+/* シミュレーター */
+.sim { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 20px; align-items: start; }
+.ctrl { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: grid; gap: 14px; }
+.ctrl fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+.ctrl legend { font-weight: 700; font-size: 13px; margin-bottom: 4px; padding: 0; }
+.row { display: grid; grid-template-columns: 1fr 120px 40px; gap: 8px; align-items: center; font-size: 13px; }
+.row label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row output { font-family: var(--mono); font-size: 12px; text-align: right; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.row .tag { width: 4px; height: 14px; border-radius: 2px; display: inline-block; margin-right: 6px; vertical-align: -2px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 4px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--panel); font-weight: 700; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.out { display: grid; gap: 16px; min-width: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+canvas { width: 100%; display: block; }
+.you-row td { color: var(--you); font-weight: 700; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.log { max-height: 220px; overflow-y: auto; font-size: 13px; display: grid; gap: 2px; }
+.log div { display: grid; grid-template-columns: 72px 1fr; gap: 8px; }
+.ev-bonk, .ev-blown, .ev-mishap { color: var(--you); }
+.ev-ex, .ev-reaction { color: var(--accent); font-weight: 700; }
+select { font: inherit; font-size: 13px; width: 100%; padding: 3px 4px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--ink); min-width: 0; }
+.row.sel { grid-template-columns: 1fr 170px; }
+.rx { padding-left: 12px; color: var(--accent); }
+#fs-mode label { display: flex; gap: 6px; align-items: center; font-size: 13px; }
+.gauges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.g { display: grid; gap: 3px; font-size: 12px; }
+.g .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.g .bar i { display: block; height: 100%; background: var(--accent); }
+.player { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.player input { flex: 1; min-width: 160px; }
+@media (max-width: 820px) { .sim { grid-template-columns: minmax(0, 1fr); } .loops, .legs { grid-template-columns: minmax(0, 1fr); } .gauges { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:10px">
+    <div class="eyebrow">TRIATHLON ・ 設計ボード v0.2</div>
+    <h1>三界渡り</h1>
+    <p class="lede">潮・風・土の三つの島を一日で渡り切るレース。プレイヤーは学園の監督として選手（キャラクター）を集めて編成し、区間ごとの強度・補給・EXスキル・引き継ぎ順を決めて勝負する。ベンチマークはメイプルストーリー2、ブルーアーカイブ、原神。</p>
+  </header>
+
+  <section>
+    <div class="eyebrow">01 ・ 世界</div>
+    <h2>潮境諸島と三つの種目</h2>
+    <p>三つの島がそれぞれ一つの種目になる。島の自然（潮流・風・暑さ）がそのままゲームの変数で、地図がコース図を兼ねる。</p>
+    <div class="map" aria-label="潮境諸島の地図">
+      <svg viewBox="0 0 900 300" role="img">
+        <rect x="0" y="0" width="900" height="300" fill="var(--swim-bg)" rx="6"/>
+        <g fill="none" stroke="var(--swim)" stroke-opacity=".25">
+          <path d="M20 250 q40 -10 80 0 t80 0 t80 0"/><path d="M600 40 q40 -10 80 0 t80 0 t80 0"/><path d="M380 270 q40 -10 80 0 t80 0"/>
+        </g>
+        <!-- 潮の環 -->
+        <ellipse cx="150" cy="150" rx="105" ry="80" fill="none" stroke="var(--swim)" stroke-width="10" stroke-opacity=".45"/>
+        <ellipse cx="150" cy="150" rx="40" ry="28" fill="var(--panel)" stroke="var(--swim)"/>
+        <path d="M95 150 a55 40 0 1 1 110 0 a55 40 0 1 1 -110 0" fill="none" stroke="var(--swim)" stroke-width="2.5" stroke-dasharray="6 5"/>
+        <text x="150" y="155" text-anchor="middle" font-size="13" fill="var(--ink)" font-weight="700">潮の環</text>
+        <text x="150" y="252" text-anchor="middle" font-size="12" fill="var(--swim)">スイム 1.5km ・ 潮流と混戦</text>
+        <!-- 渡し場1 -->
+        <circle cx="262" cy="150" r="7" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+        <text x="262" y="132" text-anchor="middle" font-size="11" fill="var(--muted)">渡し場 T1</text>
+        <!-- 風見台 -->
+        <path d="M300 205 C330 120 380 70 460 60 C540 52 600 100 610 170 C620 230 520 250 440 245 C360 242 290 240 300 205 Z" fill="var(--bike-bg)" stroke="var(--bike)" stroke-width="1.5"/>
+        <path d="M262 150 L350 190 L430 105 L470 80 L520 130 L590 175" fill="none" stroke="var(--bike)" stroke-width="3"/>
+        <path d="M455 85 l15 -25 l15 25 z" fill="var(--bike)" opacity=".5"/>
+        <text x="470" y="215" text-anchor="middle" font-size="13" fill="var(--ink)" font-weight="700">風見台</text>
+        <text x="470" y="232" text-anchor="middle" font-size="12" fill="var(--bike)">バイク 40km ・ 向かい風と風見坂</text>
+        <g stroke="var(--bike)" stroke-width="1.5" fill="none" opacity=".7"><path d="M330 120 h30 m-8 -5 l8 5 l-8 5"/><path d="M540 80 h-30 m8 -5 l-8 5 l8 5"/></g>
+        <!-- 渡し場2 -->
+        <circle cx="630" cy="175" r="7" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+        <text x="630" y="200" text-anchor="middle" font-size="11" fill="var(--muted)">渡し場 T2</text>
+        <!-- 土の里 -->
+        <path d="M650 120 C700 90 800 95 850 130 C885 160 870 230 800 245 C730 258 660 235 648 190 Z" fill="var(--run-bg)" stroke="var(--run)" stroke-width="1.5"/>
+        <path d="M630 175 L700 150 L780 140 L830 175 L780 215 L700 205 Z" fill="none" stroke="var(--run)" stroke-width="3"/>
+        <circle cx="740" cy="145" r="4" fill="var(--run)"/><circle cx="830" cy="175" r="4" fill="var(--run)"/><circle cx="740" cy="210" r="4" fill="var(--run)"/>
+        <text x="760" y="180" text-anchor="middle" font-size="13" fill="var(--ink)" font-weight="700">土の里</text>
+        <text x="760" y="275" text-anchor="middle" font-size="12" fill="var(--run)">ラン 10km ・ 暑さとエイド（点）</text>
+      </svg>
+    </div>
+    <div class="legs">
+      <div class="leg swim"><span class="k">SWIM ・ 潮の組</span><b>潮の環</b><span class="small">潮流で速度±、スタート300mは混戦でランダム減速。前の泳者の後ろで水のドラフト。</span></div>
+      <div class="leg bike"><span class="k">BIKE ・ 風の組</span><b>風見台</b><span class="small">向かい風15km→登り5%→下り→追い風。集団の後ろに付くと風が半分になる。</span></div>
+      <div class="leg run"><span class="k">RUN ・ 土の組</span><b>土の里</b><span class="small">気温で体温が上がる。2.5kmごとのエイドで冷却と補給。最後の1kmで勝負。</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">01.5 ・ ベンチマーク</div>
+    <h2>三作から借りるもの</h2>
+    <p>レースを、キャラクター収集型RPGの「戦闘」にあたる部分として置く。各作品から借りる仕組みと、いま動くかどうか。</p>
+    <div class="loops">
+      <div class="loop"><span class="span">ブルーアーカイブ</span><h3>学園・編成・EXスキル</h3><ol><li>3学園の選手と、監督視点の物語</li><li>時間で溜まる共有コストでEXを撃つ（実装済み）</li><li>絆と個別ストーリー</li></ol></div>
+      <div class="loop"><span class="span">原神</span><h3>属性反応・探索・ガチャ</h3><ol><li>潮・風・土の3属性。引き継ぎ時に反応（実装済み）</li><li>島と同じ属性なら地の利（実装済み）</li><li>3島のオープンワールド探索、祈願と凸</li></ol></div>
+      <div class="loop"><span class="span">メイプルストーリー2</span><h3>交流・生活・ミニゲーム</h3><ol><li>渡し場の街を共有ハブに</li><li>部室のハウジングで練習効率</li><li>ミニレースと見た目装備</li></ol></div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>引き継ぎの組み合わせ</th><th>反応</th><th>効果</th></tr></thead>
+      <tbody id="rx-table"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">02 ・ コアループ</div>
+    <h2>三つの時間の輪</h2>
+    <p>内側の輪ほど短い。いま動くのはレース内の輪だけで、外側の二つは設計段階。</p>
+    <div class="loops">
+      <div class="loop"><span class="span">数分 ・ 実装済み</span><h3>レース内</h3><ol><li>作戦（区間強度・補給）を立てる</li><li>5秒刻みで全員が同時に進む</li><li>判断ポイントで介入（次段階）</li><li>どこで何が起きたかを振り返る</li></ol></div>
+      <div class="loop"><span class="span">1レースごと</span><h3>レース間</h3><ol><li>練習枠を能力に配分（故障リスクあり）</li><li>装備を選ぶ（ウェット・バイク・靴）</li><li>コース特性を見て出場レースを選ぶ</li></ol></div>
+      <div class="loop"><span class="span">1年</span><h3>シーズン</h3><ol><li>組に所属し日程を組む</li><li>名声で大きな渡りの出場権を得る</li><li>年末の大渡りで物語が進む</li></ol></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">03 ・ 資源</div>
+    <h2>速く行くほど後で困る、四つの負債</h2>
+    <p>プレイヤーが触るのは「強度」と「補給」だけ。その結果が四つの資源に効き、三種目をまたいで持ち越される。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>資源</th><th>時間軸</th><th>減る</th><th>戻る</th><th>尽きると</th></tr></thead>
+      <tbody>
+        <tr><td><b>スパート余力</b></td><td>数分</td><td>強度1.0超の分</td><td>1.0未満で回復</td><td>失速（強度0.88まで）</td></tr>
+        <tr><td><b>グリコーゲン</b></td><td>1時間</td><td>強度²に比例</td><td>ジェル +22</td><td>ハンガーノック（0.70まで）</td></tr>
+        <tr><td><b>疲労</b></td><td>レース全体</td><td>強度³に比例</td><td>戻らない</td><td>閾値速度が最大35%低下</td></tr>
+        <tr><td><b>体温</b></td><td>環境</td><td>気温と強度²</td><td>スイム中・エイド</td><td>60超で減速</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="sim">
+    <div class="eyebrow">04 ・ 動くロジック</div>
+    <h2>レースシミュレーター</h2>
+    <p>設計書のルールをそのまま実装したもの。左で編成や作戦を変えると、その場でレースを計算し直す。三界リレーは3人で1種目ずつ走り、引き継ぎで属性反応が起き、共有コストでEXスキルを撃つ。ライバルは同じ物理で動き、編成と作戦タイプだけが違う。</p>
+    <div class="sim">
+      <form class="ctrl" id="ctrl" autocomplete="off">
+        <fieldset id="fs-mode"><legend>モード</legend>
+          <div class="btns" role="radiogroup"><label><input type="radio" name="mode" id="m-relay" value="relay" checked> 三界リレー</label><label><input type="radio" name="mode" id="m-solo" value="solo"> 個人渡り</label></div>
+        </fieldset>
+        <fieldset id="fs-team"><legend>編成（スイム → バイク → ラン）</legend></fieldset>
+        <fieldset id="fs-plan"><legend>作戦：区間ごとの強度（1.00＝閾値）</legend></fieldset>
+        <fieldset id="fs-feed"><legend>補給と終盤</legend></fieldset>
+        <fieldset id="fs-stats"><legend>あなたの能力（1〜100）</legend></fieldset>
+        <fieldset id="fs-env"><legend>環境</legend></fieldset>
+        <div class="btns"><button type="button" class="primary" id="b-reset">作戦を初期値に戻す</button><button type="button" id="b-seed">別の展開（乱数）</button></div>
+      </form>
+      <div class="out">
+        <div class="card">
+          <header><h3>結果</h3><span class="small" id="summary"></span></header>
+          <div class="tbl"><table id="rank"></table></div>
+        </div>
+        <div class="card">
+          <header><h3>トップとの差</h3><div class="legend" id="lg-gap"></div></header>
+          <canvas id="c-gap" height="240"></canvas>
+          <p class="small">横軸は総距離。線が下がるほど先頭に近い。バイクの登りやラン後半で順位が入れ替わる場所が作戦の分かれ目。</p>
+        </div>
+        <div class="card">
+          <header><h3>あなたの資源（リレーは走者ごと）</h3><div class="legend" id="lg-res"></div></header>
+          <canvas id="c-res" height="220"></canvas>
+        </div>
+        <div class="card">
+          <header><h3>再生</h3><span class="small mono" id="clock"></span></header>
+          <canvas id="c-play" height="130"></canvas>
+          <div class="player"><button type="button" id="b-play">再生</button><input type="range" id="scrub" min="0" max="100" value="100" aria-label="レース時刻"></div>
+          <div class="gauges" id="gauges"></div>
+        </div>
+        <div class="card">
+          <header><h3>あなたの出来事</h3></header>
+          <div class="log" id="log"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">05 ・ 次に決めること</div>
+    <h2>未決事項</h2>
+    <div class="tbl"><table>
+      <tbody>
+        <tr><td><b>題材の寄せ方</b></td><td>諸島の世界観を採用するか、実在の大会に寄せた現実路線にするか。</td></tr>
+        <tr><td><b>判断ポイント</b></td><td>レース中に何回止めて介入させるか。多いとテンポが落ち、少ないと作戦を組んで眺めるだけになる。</td></tr>
+        <tr><td><b>ドラフト規定</b></td><td>バイクのドラフトを認めるか。禁止にするなら違反判定（刻守）とペナルティが必要。</td></tr>
+        <tr><td><b>主人公の動機</b></td><td>組の再興、家の航路を守る、など。シーズン層の物語の軸になる。</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</div>
+
+<script>
+// トライアスロン レースシミュレーター（コアロジック）
+// ブラウザ (window.TriSim) と Node (module.exports) の両方で動く純粋関数群。
+// 仕様は ../03_rules.md、型は ../04_data_model.ts を参照。
+(function (root) {
+  'use strict';
+
+  // ---- 乱数（シード固定で再現可能にする） ----
+  function rng(seed) {
+    let s = seed >>> 0 || 1;
+    return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+  }
+
+  // ---- コース：潮境ルート（オリンピック・ディスタンス） ----
+  const COURSE = {
+    id: 'shiozakai_od',
+    name: '潮境ルート',
+    tempC: 27,
+    legs: [
+      { leg: 'swim', length: 1500, sections: [
+        { id: 'swim_start', name: 'スタート混戦', from: 0, to: 300, grade: 0, wind: 0, congestion: 0.06 },
+        { id: 'swim_main', name: '外洋ブイ周回', from: 300, to: 1500, grade: 0, wind: 0, current: -0.03 },
+      ]},
+      { leg: 'bike', length: 40000, sections: [
+        { id: 'bike_coast', name: '海岸線（向かい風）', from: 0, to: 15000, grade: 0, wind: 4 },
+        { id: 'bike_climb', name: '風見坂（登り 5%）', from: 15000, to: 22000, grade: 0.05, wind: 1 },
+        { id: 'bike_descent', name: '風見坂（下り）', from: 22000, to: 28000, grade: -0.045, wind: 0 },
+        { id: 'bike_return', name: '帰路（追い風）', from: 28000, to: 40000, grade: 0, wind: -3 },
+      ]},
+      { leg: 'run', length: 10000, aid: [2500, 5000, 7500], sections: [
+        { id: 'run_first', name: '前半（市街地）', from: 0, to: 5000, grade: 0, wind: 0 },
+        { id: 'run_second', name: '後半（土の道）', from: 5000, to: 9000, grade: 0.01, wind: 0 },
+        { id: 'run_final', name: 'ラスト1km', from: 9000, to: 10000, grade: 0, wind: 0 },
+      ]},
+    ],
+  };
+
+  // ---- 能力値（1〜100）から物理量へ ----
+  function derive(stats) {
+    return {
+      vThr: {                                 // 閾値強度(I=1.0)での平地速度 m/s
+        swim: 0.95 + stats.swim / 100 * 0.6,  // 1:45〜1:05 /100m
+        bike: 8.3 + stats.bike / 100 * 3.4,   // 30〜42 km/h
+        run: 3.3 + stats.run / 100 * 1.6,     // 5:03〜3:24 /km
+      },
+      wCap: 60 + stats.endurance * 0.6,       // スパート余力 W'（強度超過×秒）
+      gCap: 80 + stats.endurance * 0.4,       // グリコーゲン
+      fRate: 1.5 - stats.durability / 100,    // 疲労蓄積係数
+      heatRes: stats.heat / 100,
+      transSkill: stats.transition / 100,
+    };
+  }
+
+  const EXP = { swim: 1 / 3, bike: 1 / 3, run: 1 };   // 強度→速度の指数（抵抗が速度の3乗に比例する種目は1/3）
+  const BURN = { swim: 1.0, bike: 0.85, run: 1.15 };  // 種目ごとのエネルギー消費係数
+  const DT = 5;                                       // シミュレーション刻み（秒）
+
+  function locate(course, legIdx, d) {
+    const leg = course.legs[legIdx];
+    return leg.sections.find(s => d >= s.from && d < s.to) || leg.sections[leg.sections.length - 1];
+  }
+
+  // 三界リレー：a.team = [スイム担当, バイク担当, ラン担当]。個人渡りは a.stats だけ。
+  const member = (a, legIdx) => a.team ? a.team[Math.min(legIdx, 2)] : null;
+  const statsOf = (a, legIdx) => member(a, legIdx)?.stats ?? a.stats;
+
+  function newState(a) {
+    const p = derive(statsOf(a, 0));
+    return {
+      C: 0,                     // チーム共有のコスト（EXスキル用、0〜10）
+      exUsed: [false, false, false], buffs: [],
+      id: a.id, p, legIdx: 0, legD: 0, totalD: 0, t: 0,
+      phase: 'race',           // race | transition | finished
+      transLeft: 0,
+      W: p.wCap, G: p.gCap, F: 0, H: 20,
+      gels: a.plan.gels ?? 3, gelsTaken: 0,
+      blown: false,             // W'枯渇による失速中
+      bonk: false,              // ハンガーノック
+      draft: false,
+      bikeISum: 0, bikeT: 0,
+      splits: {}, events: [], trace: [],
+      nextGelD: null,
+    };
+  }
+
+  // 1ステップ分の物理更新
+  function step(a, s, course, field, rand, t) {
+    if (s.phase === 'finished') return;
+    if (s.phase === 'transition') {
+      s.transLeft -= DT;
+      if (s.transLeft <= 0) { s.phase = 'race'; s.legD = 0; if (a.team) handoff(a, s, field, t); }
+      return;
+    }
+    const legDef = course.legs[s.legIdx];
+    const leg = legDef.leg;
+    const sec = locate(course, s.legIdx, s.legD);
+    const plan = a.plan;
+
+    // --- 1. 目標強度：計画値 → 制約でクリップ ---
+    if (a.team) s.C = Math.min(10, s.C + DT / 20);
+    const m = member(a, s.legIdx);
+    if (m && m.ex && !s.exUsed[s.legIdx] && (plan.exAt?.[s.legIdx] ?? (legDef.sections.some(x => x.id === m.ex.defaultAt) ? m.ex.defaultAt : legDef.sections[1].id)) === sec.id && s.C >= m.ex.cost) {
+      s.C -= m.ex.cost; s.exUsed[s.legIdx] = true;
+      if (m.ex.effect.cool) s.H = Math.max(10, s.H - 25);
+      else s.buffs.push({ ...m.ex.effect, until: t + m.ex.duration, src: m.ex.name });
+      s.events.push({ t, type: 'ex', text: `${m.name}のEX「${m.ex.name}」（コスト${m.ex.cost}）` });
+    }
+    s.buffs = s.buffs.filter(b => b.until > t);
+    const buff = k => s.buffs.reduce((acc, b) => acc + (b[k] || 0), 0);
+    const freeW = s.buffs.some(b => b.freeW);
+    let I = plan.intensity[sec.id] ?? 0.85;
+    if (freeW) I = Math.max(I, 1.2);
+    if (sec.id === 'run_final' && plan.finalKick) I = Math.max(I, 1.15);
+    if (s.blown) I = Math.min(I, 0.88);
+    if (s.G < 15) I = Math.min(I, 0.7 + s.G * 0.02);
+    if (s.G <= 0 && !s.bonk) { s.bonk = true; s.events.push({ t, type: 'bonk', text: 'ハンガーノック（強度上限0.70）' }); }
+    if (leg === 'bike' && sec.grade < -0.02) I = Math.min(I, 0.6); // 下りは脚を休める
+
+    // --- 2. 速度 ---
+    const vThr = s.p.vThr[leg] * (1 - 0.35 * s.F);
+    let v = vThr * Math.pow(I, EXP[leg]);
+    if (m && m.element === ISLAND_ELEMENT[leg]) v *= 1.03;          // 地の利：島と同じ属性
+    v *= 1 + buff('speed') - buff('slow');
+    // ドラフティング：前方0.5〜12m(水泳は0.5〜3m)に他選手がいれば空気/水の抵抗が減る
+    const me = s.totalD;
+    const zone = leg === 'bike' ? 12 : leg === 'swim' ? 3 : 0;
+    s.draft = zone > 0 && field.some(o => o !== s && o.phase === 'race' && o.legIdx === s.legIdx && o.totalD - me > 0.5 && o.totalD - me < zone);
+    if (s.draft) v *= leg === 'bike' ? 1.07 : 1.04;
+    if (leg === 'bike') {
+      const wind = s.buffs.some(b => b.calm) ? Math.min(0, sec.wind || 0) : (sec.wind || 0) * (s.draft ? 0.5 : 1);
+      v *= 1 - 0.015 * wind;
+      if (sec.grade > 0) v /= 1 + 10 * sec.grade;
+      if (sec.grade < 0) v = Math.min(v * (1 + 7 * -sec.grade), 17);
+    }
+    if (leg === 'run' && sec.grade > 0) v /= 1 + 6 * sec.grade;
+    if (leg === 'swim') {
+      if (sec.congestion) v *= 1 - sec.congestion * rand();
+      if (sec.current) v *= 1 + sec.current;
+    }
+    // ブリック：バイク直後1kmは脚が重い
+    if (leg === 'run' && s.legD < 1000 && s.bikeT > 0) {
+      const bikeAvg = s.bikeISum / s.bikeT;
+      v *= 1 - 0.1 * bikeAvg * (1 - s.legD / 1000) * (1 - statsOf(a, s.legIdx).durability / 200);
+    }
+    // 体温
+    if (s.H > 60) v *= 1 - (s.H - 60) / 100;
+
+    // --- 3. 資源の更新 ---
+    const costI = (s.draft ? I * 0.9 : I) * (freeW ? 1 / I : 1);  // EXの「余力を使わない」効果中は消耗を閾値扱い               // ドラフト中は同じ速度でも楽
+    if (costI > 1) {
+      s.W -= (costI - 1) * DT * 1.0;
+      if (s.W <= 0 && !s.blown) { s.W = 0; s.blown = true; s.events.push({ t, type: 'blown', text: 'スパート余力が尽きて失速' }); }
+    } else {
+      s.W = Math.min(s.p.wCap, s.W + (1 - costI) * DT * 0.6);
+      if (s.blown && s.W > s.p.wCap * 0.3) { s.blown = false; s.events.push({ t, type: 'recover', text: '余力が回復' }); }
+    }
+    s.G = Math.max(0, s.G - 0.019 * costI * costI * BURN[leg] * DT);
+    s.F = Math.min(1, s.F + 0.00004 * Math.pow(costI, 3) * s.p.fRate * DT);
+    const hTarget = leg === 'swim' ? 15 : 10 + (course.tempC - 5) * 3.0 * costI * costI * (1 - 0.5 * s.p.heatRes);
+    s.H += (hTarget - s.H) / 300 * DT;
+
+    // 補給：バイクは計画の距離で、ランはエイドで
+    if (leg === 'bike' && s.gels > 0) {
+      const every = legDef.length / ((plan.gels ?? 3) + 1);
+      if (s.legD >= every * (s.gelsTaken + 1)) eat(s, t, 'バイク');
+    }
+    if (leg === 'run' && legDef.aid) {
+      for (const ad of legDef.aid) {
+        if (s.legD < ad && s.legD + v * DT >= ad) {
+          s.H = Math.max(15, s.H - 12);
+          if (s.gels > 0 && s.G < s.p.gCap * 0.5) eat(s, t, 'エイド');
+          else s.events.push({ t, type: 'aid', text: `エイド${ad / 1000}km：給水（体温-12）` });
+        }
+      }
+    }
+
+    if (leg === 'bike' && !a.team) { s.bikeISum += I * DT; s.bikeT += DT; }
+
+    // --- 4. 前進 ---
+    const dd = v * DT;
+    s.legD += dd; s.totalD += dd;
+    s.cur = { I, v, sec: sec.id };
+    if (s.legD >= legDef.length) {
+      const over = s.legD - legDef.length;
+      s.totalD -= over;
+      s.splits[leg] = t + DT - over / v - (s.legStart || 0);
+      s.legStart = t + DT - over / v;
+      s.legIdx++;
+      if (s.legIdx >= course.legs.length) {
+        s.phase = 'finished'; s.finishT = s.legStart; s.events.push({ t: s.finishT, type: 'finish', text: 'フィニッシュ' });
+      } else {
+        // トランジション
+        const base = a.team ? 20 : s.legIdx === 1 ? 75 : 45;   // リレーはタッチのみ
+        let tt = base * (1.3 - 0.6 * s.p.transSkill);
+        if (rand() < 0.08 * (1 - s.p.transSkill)) { tt += 20; s.events.push({ t, type: 'mishap', text: `T${s.legIdx}でもたつき（+20秒）` }); }
+        s.splits['t' + s.legIdx] = tt;
+        s.legStart += tt;
+        s.phase = 'transition'; s.transLeft = tt;
+      }
+    }
+  }
+
+  function eat(s, t, where) {
+    s.gels--; s.gelsTaken++;
+    s.G = Math.min(s.p.gCap, s.G + 22);
+    s.events.push({ t, type: 'feed', text: `${where}で補給（グリコーゲン+22）` });
+  }
+
+  // ---- 属性（原神の元素反応に相当） ----
+  const ISLAND_ELEMENT = { swim: 'tide', bike: 'gale', run: 'earth' };
+  const ELEMENT_NAME = { tide: '潮', gale: '風', earth: '土' };
+  // 引き継ぎ（バトンタッチ）時、前走者と次走者の属性の組み合わせで反応が起きる
+  const REACTIONS = {
+    'tide+tide':   { name: '満ち潮（共鳴）', text: 'スパート余力の上限+25%', apply: s => { s.p.wCap *= 1.25; s.W = s.p.wCap; } },
+    'gale+gale':   { name: '旋風（共鳴）',   text: 'コスト+3',               apply: s => { s.C = Math.min(10, s.C + 3); } },
+    'earth+earth': { name: '地鳴り（共鳴）', text: '疲労の蓄積-30%',          apply: s => { s.p.fRate *= 0.7; } },
+    'gale+tide':   { name: '霧走り',         text: '体温-20、2分間 速度+3%',   apply: (s, t) => { s.H = Math.max(10, s.H - 20); s.buffs.push({ speed: 0.03, until: t + 120, src: '霧走り' }); } },
+    'earth+gale':  { name: '砂塵',           text: '後方100m以内の相手を60秒 -4%', apply: (s, t, field) => {
+      for (const o of field) if (o !== s && o.legIdx === s.legIdx && s.totalD - o.totalD > 0 && s.totalD - o.totalD < 100) o.buffs.push({ slow: 0.04, until: t + 60, src: '砂塵' }); } },
+    'earth+tide':  { name: '干潟',           text: 'グリコーゲン上限+20',     apply: s => { s.p.gCap += 20; s.G = s.p.gCap; } },
+  };
+  const reactionOf = (e1, e2) => REACTIONS[e1 + '+' + e2] || REACTIONS[e2 + '+' + e1];
+
+  function handoff(a, s, field, t) {
+    const prev = a.team[s.legIdx - 1], next = a.team[s.legIdx];
+    s.p = derive(next.stats);
+    s.W = s.p.wCap; s.G = s.p.gCap; s.F = 0; s.H = 20; s.blown = false; s.bonk = false;
+    s.gels = a.plan.gels ?? 3; s.gelsTaken = 0;
+    s.events.push({ t, type: 'handoff', text: `${prev.name} → ${next.name} に引き継ぎ` });
+    const r = reactionOf(prev.element, next.element);
+    if (r) { r.apply(s, t, field); s.events.push({ t, type: 'reaction', text: `反応「${r.name}」：${r.text}` }); }
+  }
+
+  // ---- キャラクター名簿（ブルーアーカイブ／原神型：属性・得意種目・EXスキルを持つ） ----
+  const ROSTER = [
+    { id: 'nagi', name: '汐見ナギ', school: '潮見学園', element: 'tide', role: 'swim',
+      stats: { swim: 85, bike: 55, run: 50, endurance: 60, durability: 50, heat: 40, transition: 70 },
+      ex: { name: '渦乗り', cost: 4, duration: 60, defaultAt: 'swim_main', effect: { speed: 0.08 } } },
+    { id: 'mio', name: '渚ミオ', school: '潮見学園', element: 'tide', role: 'run',
+      stats: { swim: 70, bike: 50, run: 72, endurance: 65, durability: 60, heat: 75, transition: 60 },
+      ex: { name: '打ち水', cost: 3, duration: 1, defaultAt: 'run_second', effect: { cool: true } } },
+    { id: 'hayate', name: '風間ハヤテ', school: '風見高原学院', element: 'gale', role: 'bike',
+      stats: { swim: 55, bike: 85, run: 60, endurance: 65, durability: 60, heat: 50, transition: 55 },
+      ex: { name: '凪の翼', cost: 5, duration: 600, defaultAt: 'bike_coast', effect: { calm: true } } },
+    { id: 'tsubasa', name: '鷹野ツバサ', school: '風見高原学院', element: 'gale', role: 'swim',
+      stats: { swim: 75, bike: 70, run: 55, endurance: 55, durability: 55, heat: 45, transition: 80 },
+      ex: { name: '追い風の号令', cost: 6, duration: 120, defaultAt: 'swim_main', effect: { speed: 0.1 } } },
+    { id: 'akane', name: '土岐アカネ', school: '赤土の里学舎', element: 'earth', role: 'run',
+      stats: { swim: 50, bike: 60, run: 86, endurance: 65, durability: 70, heat: 60, transition: 50 },
+      ex: { name: '赤土の鼓動', cost: 6, duration: 60, defaultAt: 'run_final', effect: { freeW: true } } },
+    { id: 'gou', name: '岩倉ゴウ', school: '赤土の里学舎', element: 'earth', role: 'bike',
+      stats: { swim: 45, bike: 78, run: 65, endurance: 70, durability: 80, heat: 55, transition: 50 },
+      ex: { name: '岩登り', cost: 5, duration: 240, defaultAt: 'bike_climb', effect: { speed: 0.06 } } },
+  ];
+
+  function simulate(athletes, opts = {}) {
+    const course = opts.course || COURSE;
+    const rand = rng(opts.seed ?? 42);
+    const field = athletes.map(newState);
+    const traceEvery = opts.traceEvery ?? 30;
+    let t = 0;
+    while (field.some(s => s.phase !== 'finished') && t < 6 * 3600) {
+      // 位置の後ろから順に処理すると、同ステップ内のドラフト判定が安定する
+      const order = field.map((s, i) => i).sort((i, j) => field[i].totalD - field[j].totalD);
+      for (const i of order) {
+        step(athletes[i], field[i], course, field, rand, t);
+      }
+      t += DT;
+      if (t % traceEvery === 0) for (const s of field) {
+        s.trace.push({ t, d: s.totalD, leg: course.legs[Math.min(s.legIdx, 2)].leg, phase: s.phase,
+          I: s.phase === 'race' ? +(s.cur?.I ?? 0).toFixed(2) : 0, v: s.phase === 'race' ? +(s.cur?.v ?? 0).toFixed(2) : 0,
+          W: +(s.W / s.p.wCap * 100).toFixed(1), G: +(s.G / s.p.gCap * 100).toFixed(1), F: +(s.F * 100).toFixed(1), H: +s.H.toFixed(1),
+          draft: s.draft, C: +s.C.toFixed(1), m: Math.min(s.legIdx, 2) });
+      }
+    }
+    const ranking = field.slice().sort((a, b) => (a.finishT ?? 1e9) - (b.finishT ?? 1e9)).map((s, i) => ({
+      rank: i + 1, id: s.id, time: s.finishT, splits: s.splits, gelsTaken: s.gelsTaken,
+    }));
+    return { course, field, ranking, totalDistance: course.legs.reduce((a, l) => a + l.length, 0) };
+  }
+
+  // ---- ライバルの作戦タイプ（AIの性格） ----
+  const ARCHETYPES = {
+    even:    { name: 'イーブン型', intensity: { swim_start: 0.95, swim_main: 0.9, bike_coast: 0.85, bike_climb: 0.92, bike_descent: 0.6, bike_return: 0.85, run_first: 0.92, run_second: 0.95, run_final: 1.05 }, gels: 3, finalKick: true },
+    breaker: { name: '逃げ型', intensity: { swim_start: 1.15, swim_main: 1.0, bike_coast: 0.97, bike_climb: 1.08, bike_descent: 0.6, bike_return: 0.95, run_first: 0.95, run_second: 0.9, run_final: 1.0 }, gels: 2, finalKick: false },
+    closer:  { name: '後半型', intensity: { swim_start: 0.9, swim_main: 0.85, bike_coast: 0.8, bike_climb: 0.85, bike_descent: 0.6, bike_return: 0.82, run_first: 0.95, run_second: 1.02, run_final: 1.2 }, gels: 3, finalKick: true },
+    climber: { name: '登坂型', intensity: { swim_start: 0.95, swim_main: 0.88, bike_coast: 0.82, bike_climb: 1.12, bike_descent: 0.6, bike_return: 0.88, run_first: 0.92, run_second: 0.95, run_final: 1.05 }, gels: 3, finalKick: true },
+  };
+
+  const api = { COURSE, ARCHETYPES, ROSTER, REACTIONS, ELEMENT_NAME, ISLAND_ELEMENT, reactionOf, derive, simulate, DT };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.TriSim = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  const S = window.TriSim;
+  const $ = id => document.getElementById(id);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const LEGC = { swim: '--swim', bike: '--bike', run: '--run' };
+
+  const CH = Object.fromEntries(S.ROSTER.map(c => [c.id, c]));
+  const RIVALS = [
+    { id: 'nagi', name: '汐見ナギ', arch: 'breaker', stats: CH.nagi.stats },
+    { id: 'akane', name: '土岐アカネ', arch: 'closer', stats: CH.akane.stats },
+    { id: 'hayate', name: '風間ハヤテ', arch: 'climber', stats: CH.hayate.stats },
+    { id: 'tsubasa', name: '鷹野ツバサ', arch: 'breaker', stats: CH.tsubasa.stats },
+  ];
+  const RIVAL_TEAMS = [
+    { id: 'kazami', name: '風見選抜', arch: 'breaker', team: ['tsubasa', 'gou', 'mio'] },
+    { id: 'akatsuchi', name: '赤土選抜', arch: 'closer', team: ['mio', 'gou', 'akane'] },
+    { id: 'shiomi', name: '潮見選抜', arch: 'even', team: ['nagi', 'tsubasa', 'mio'] },
+  ];
+  const EL = S.ELEMENT_NAME, LEGS = ['swim', 'bike', 'run'], LEGN = { swim: 'スイム', bike: 'バイク', run: 'ラン' };
+  const DEFAULT_STATS = { swim: 60, bike: 65, run: 70, endurance: 60, durability: 60, heat: 50, transition: 60 };
+  const STAT_LABEL = { swim: 'スイム', bike: 'バイク', run: 'ラン', endurance: '持久', durability: '耐久', heat: '耐暑', transition: '渡し' };
+  const sections = S.COURSE.legs.flatMap(l => l.sections.map(s => ({ ...s, leg: l.leg })));
+
+  const state = { mode: 'relay', team: ['nagi', 'hayate', 'akane'], plan: JSON.parse(JSON.stringify(S.ARCHETYPES.even)), stats: { ...DEFAULT_STATS }, temp: S.COURSE.tempC, seed: 7, res: null, tIdx: null };
+  state.plan.exAt = [null, null, null];
+
+  function select(parent, id, label, opts, val, tagVar, onChange) {
+    const row = document.createElement('div'); row.className = 'row sel';
+    row.innerHTML = `<label for="${id}">${tagVar ? `<span class="tag" style="background:var(${tagVar})"></span>` : ''}${label}</label><select id="${id}">${opts.map(o => `<option value="${o.v}" ${o.v === val ? 'selected' : ''}>${o.t}</option>`).join('')}</select>`;
+    row.querySelector('select').addEventListener('change', e => onChange(e.target.value));
+    parent.appendChild(row);
+  }
+  function buildTeam() {
+    const el = $('fs-team'); while (el.children.length > 1) el.lastChild.remove();
+    el.hidden = state.mode !== 'relay'; $('fs-stats').hidden = state.mode === 'relay';
+    if (state.mode !== 'relay') return;
+    LEGS.forEach((leg, i) => {
+      select(el, 't-' + leg, LEGN[leg], S.ROSTER.map(c => ({ v: c.id, t: `${c.name}（${EL[c.element]}）${c.element === S.ISLAND_ELEMENT[leg] ? '★' : ''}` })), state.team[i], LEGC[leg], v => { state.team[i] = v; state.plan.exAt[i] = null; buildTeam(); run(); });
+      const c = CH[state.team[i]], secs = S.COURSE.legs[i].sections;
+      const def = secs.some(x => x.id === c.ex.defaultAt) ? c.ex.defaultAt : secs[1].id;
+      select(el, 'x-' + leg, `└ EX「${c.ex.name}」${c.ex.cost}`, secs.map(x => ({ v: x.id, t: x.name })), state.plan.exAt[i] || def, null, v => { state.plan.exAt[i] = v; run(); });
+      if (i < 2) {
+        const r = S.reactionOf(c.element, CH[state.team[i + 1]].element);
+        const n = document.createElement('div'); n.className = 'rx small';
+        n.textContent = r ? `T${i + 1} 反応「${r.name}」：${r.text}` : `T${i + 1} 反応なし`; el.appendChild(n);
+      }
+    });
+    const n = document.createElement('div'); n.className = 'small'; n.textContent = '★＝島と同じ属性（地の利 +3%）'; el.appendChild(n);
+  }
+
+  function slider(parent, id, label, min, max, stepv, val, fmt, tagVar, onInput) {
+    const row = document.createElement('div'); row.className = 'row';
+    row.innerHTML = `<label for="${id}">${tagVar ? `<span class="tag" style="background:var(${tagVar})"></span>` : ''}${label}</label><input type="range" id="${id}" min="${min}" max="${max}" step="${stepv}" value="${val}"><output for="${id}"></output>`;
+    const inp = row.querySelector('input'), out = row.querySelector('output');
+    const sync = () => { out.textContent = fmt(+inp.value); };
+    inp.addEventListener('input', () => { sync(); onInput(+inp.value); });
+    sync(); parent.appendChild(row); return inp;
+  }
+  function check(parent, id, label, val, onChange) {
+    const row = document.createElement('div'); row.className = 'row';
+    row.innerHTML = `<label for="${id}">${label}</label><input type="checkbox" id="${id}" ${val ? 'checked' : ''} style="justify-self:start"><span></span>`;
+    row.querySelector('input').addEventListener('change', e => onChange(e.target.checked));
+    parent.appendChild(row);
+  }
+
+  function buildControls() {
+    for (const f of ['fs-plan', 'fs-feed', 'fs-stats', 'fs-env']) { const el = $(f); while (el.children.length > 1) el.lastChild.remove(); }
+    for (const s of sections) slider($('fs-plan'), 'p-' + s.id, s.name, 0.6, 1.3, 0.01, state.plan.intensity[s.id], v => v.toFixed(2), LEGC[s.leg], v => { state.plan.intensity[s.id] = v; run(); });
+    slider($('fs-feed'), 'p-gels', 'ジェル携行数', 0, 3, 1, state.plan.gels, v => v + '個', null, v => { state.plan.gels = v; run(); });
+    check($('fs-feed'), 'p-kick', 'ラスト1kmでスパート', state.plan.finalKick, v => { state.plan.finalKick = v; run(); });
+    for (const k of Object.keys(DEFAULT_STATS)) slider($('fs-stats'), 's-' + k, STAT_LABEL[k], 1, 100, 1, state.stats[k], v => String(v), null, v => { state.stats[k] = v; run(); });
+    buildTeam();
+    slider($('fs-env'), 'e-temp', '気温', 15, 36, 1, state.temp, v => v + '℃', null, v => { state.temp = v; run(); });
+  }
+
+  const fmtT = t => { if (t == null) return '—'; t = Math.round(t); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' : '') + String(m).padStart(h ? 2 : 1, '0') + ':' + String(s).padStart(2, '0'); };
+
+  let names = {};
+  function run() {
+    const athletes = state.mode === 'relay'
+      ? [{ id: 'you', name: 'あなたのチーム', team: state.team.map(id => CH[id]), plan: state.plan, arch: '自作' }]
+          .concat(RIVAL_TEAMS.map(r => ({ id: r.id, name: r.name, team: r.team.map(id => CH[id]), plan: S.ARCHETYPES[r.arch], arch: S.ARCHETYPES[r.arch].name })))
+      : [{ id: 'you', name: 'あなた', stats: state.stats, plan: state.plan, arch: '自作' }]
+          .concat(RIVALS.map(r => ({ id: r.id, name: r.name, stats: r.stats, plan: S.ARCHETYPES[r.arch], arch: S.ARCHETYPES[r.arch].name })));
+    names = Object.fromEntries(athletes.map(a => [a.id, a.name]));
+    state.ath = Object.fromEntries(athletes.map(a => [a.id, a]));
+    const course = { ...S.COURSE, tempC: state.temp };
+    state.res = S.simulate(athletes, { course, seed: state.seed, traceEvery: 30 });
+    state.tIdx = null;
+    renderAll();
+  }
+
+  function colorFor(id, i) {
+    if (id === 'you') return css('--you');
+    return [css('--swim'), css('--bike'), css('--run'), css('--muted')][i % 4];
+  }
+
+  function renderRank() {
+    const r = state.res, you = r.ranking.find(x => x.id === 'you');
+    const archOf = id => state.ath[id].arch;
+    const who = id => state.ath[id].team ? `${names[id]}<br><span class="small">${state.ath[id].team.map(c => c.name.slice(-2) + '(' + EL[c.element] + ')').join('→')}</span>` : names[id];
+    $('summary').textContent = `${state.mode === 'relay' ? 'あなたのチーム' : 'あなた'}は ${you.rank}位 ・ ${fmtT(you.time)}`;
+    $('rank').innerHTML = '<thead><tr><th>順位</th><th>選手</th><th>作戦</th><th>スイム</th><th>T1</th><th>バイク</th><th>T2</th><th>ラン</th><th>合計</th></tr></thead><tbody>' +
+      r.ranking.map(x => `<tr class="${x.id === 'you' ? 'you-row' : ''}"><td class="mono">${x.rank}</td><td>${who(x.id)}</td><td>${archOf(x.id)}</td>` +
+        ['swim', 't1', 'bike', 't2', 'run'].map(k => `<td class="mono">${fmtT(x.splits[k])}</td>`).join('') + `<td class="mono"><b>${fmtT(x.time)}</b></td></tr>`).join('') + '</tbody>';
+  }
+
+  function setupCanvas(c) {
+    const dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = +c.getAttribute('height');
+    c.width = w * dpr; c.height = h * dpr; c.style.height = h + 'px';
+    const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return { g, w, h };
+  }
+  function legBands(g, x0, x1, y0, y1, X) {
+    let acc = 0;
+    for (const l of S.COURSE.legs) {
+      g.fillStyle = css(LEGC[l.leg] + '-bg'); g.fillRect(X(acc), y0, X(acc + l.length) - X(acc), y1 - y0); acc += l.length;
+    }
+  }
+  function axes(g, X, Y, w, h, pad, yTicks, ylab) {
+    g.font = '11px ' + css('--mono'); g.fillStyle = css('--muted'); g.strokeStyle = css('--line'); g.lineWidth = 1;
+    for (const v of yTicks) { const y = Y(v); g.beginPath(); g.moveTo(pad.l, y); g.lineTo(w - pad.r, y); g.stroke(); g.textAlign = 'right'; g.fillText(ylab(v), pad.l - 6, y + 4); }
+    g.textAlign = 'center';
+    for (const km of [0, 10, 20, 30, 41.5, 51.5]) g.fillText(km + 'km', X(km * 1000), h - 6);
+  }
+
+  // 距離 d に到達した時刻（trace を線形補間）
+  function timeAt(trace, d) {
+    for (let i = 1; i < trace.length; i++) if (trace[i].d >= d) {
+      const a = trace[i - 1], b = trace[i]; if (b.d === a.d) return b.t;
+      return a.t + (b.t - a.t) * (d - a.d) / (b.d - a.d);
+    }
+    return null;
+  }
+
+  function renderGap() {
+    const { g, w, h } = setupCanvas($('c-gap')); const r = state.res, D = r.totalDistance;
+    const pad = { l: 48, r: 12, t: 10, b: 24 };
+    const xs = []; for (let d = 0; d <= D; d += 250) xs.push(Math.min(d, D - 1));
+    const times = r.field.map(s => xs.map(d => timeAt(s.trace, d)));
+    const gaps = r.field.map((s, i) => xs.map((d, j) => { const m = Math.min(...times.map(tt => tt[j] ?? Infinity)); return times[i][j] == null ? null : times[i][j] - m; }));
+    const maxG = Math.max(60, ...gaps.flat().filter(v => v != null));
+    const top = Math.ceil(maxG / 60) * 60;
+    const X = d => pad.l + (w - pad.l - pad.r) * d / D, Y = v => pad.t + (h - pad.t - pad.b) * v / top;
+    legBands(g, 0, D, pad.t, h - pad.b, X);
+    const step = top > 600 ? 300 : top > 240 ? 120 : 60;
+    const ticks = []; for (let v = 0; v <= top; v += step) ticks.push(v);
+    axes(g, X, Y, w, h, pad, ticks, v => '+' + (v / 60) + '分');
+    const order = r.field.map((s, i) => i).sort((a, b) => (r.field[a].id === 'you') - (r.field[b].id === 'you'));
+    for (const i of order) {
+      const s = r.field[i]; g.strokeStyle = colorFor(s.id, i - 1); g.lineWidth = s.id === 'you' ? 2.5 : 1.5; g.beginPath();
+      let started = false; gaps[i].forEach((v, j) => { if (v == null) return; const x = X(xs[j]), y = Y(v); started ? g.lineTo(x, y) : g.moveTo(x, y); started = true; });
+      g.stroke();
+    }
+    $('lg-gap').innerHTML = r.field.map((s, i) => `<span><i class="sw" style="background:${colorFor(s.id, i - 1)}"></i>${names[s.id]}</span>`).join('');
+  }
+
+  const RES = [{ k: 'W', n: 'スパート余力', c: '--swim' }, { k: 'G', n: 'グリコーゲン', c: '--bike' }, { k: 'F', n: '疲労', c: '--you' }, { k: 'H', n: '体温', c: '--run' }];
+  function renderRes() {
+    const { g, w, h } = setupCanvas($('c-res')); const r = state.res, D = r.totalDistance, tr = r.field[0].trace;
+    const pad = { l: 48, r: 12, t: 10, b: 24 };
+    const X = d => pad.l + (w - pad.l - pad.r) * d / D, Y = v => pad.t + (h - pad.t - pad.b) * (1 - v / 100);
+    legBands(g, 0, D, pad.t, h - pad.b, X);
+    axes(g, X, Y, w, h, pad, [0, 25, 50, 75, 100], v => v + '%');
+    g.setLineDash([4, 4]); g.strokeStyle = css('--run'); g.globalAlpha = .6; g.beginPath(); g.moveTo(pad.l, Y(60)); g.lineTo(w - pad.r, Y(60)); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+    for (const rr of RES) {
+      g.strokeStyle = css(rr.c); g.lineWidth = 2; g.beginPath();
+      tr.forEach((p, i) => { const x = X(p.d), y = Y(Math.min(100, p[rr.k])); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
+    }
+    if (state.mode === 'relay') {
+      g.strokeStyle = css('--ink'); g.lineWidth = 1.5; g.setLineDash([2, 3]); g.beginPath();
+      tr.forEach((p, i) => { const x = X(p.d), y = Y(p.C * 10); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.setLineDash([]);
+    }
+    $('lg-res').innerHTML = (state.mode === 'relay' ? '<span><i class="sw" style="background:var(--ink)"></i>共有コスト（×10）</span>' : '') + RES.map(rr => `<span><i class="sw" style="background:var(${rr.c})"></i>${rr.n}</span>`).join('') + '<span>点線＝体温の減速ライン</span>';
+  }
+
+  function renderLog() {
+    const ev = state.res.field[0].events;
+    $('log').innerHTML = ev.map(e => `<div class="ev-${e.type}"><span class="mono">${fmtT(e.t)}</span><span>${e.text}</span></div>`).join('');
+  }
+
+  // 再生
+  function maxIdx() { return Math.max(...state.res.field.map(s => s.trace.length)) - 1; }
+  function renderPlay() {
+    const r = state.res, mi = maxIdx(); const idx = state.tIdx ?? mi;
+    $('scrub').max = mi; $('scrub').value = idx;
+    const { g, w, h } = setupCanvas($('c-play')); const D = r.totalDistance;
+    const pad = 16, X = d => pad + (w - 2 * pad) * d / D;
+    let acc = 0; g.font = '11px ' + css('--body');
+    for (const l of S.COURSE.legs) {
+      g.fillStyle = css(LEGC[l.leg] + '-bg'); g.fillRect(X(acc), 18, X(acc + l.length) - X(acc), 26);
+      g.fillStyle = css(LEGC[l.leg]); g.textAlign = l.leg === 'swim' ? 'left' : 'center'; g.fillText({ swim: 'スイム', bike: 'バイク', run: 'ラン' }[l.leg], l.leg === 'swim' ? X(acc) : (X(acc) + X(acc + l.length)) / 2, 12); acc += l.length;
+    }
+    const t = (idx + 1) * 30;
+    r.field.forEach((s, i) => {
+      const p = s.trace[Math.min(idx, s.trace.length - 1)]; const x = X(p.d), y = 56 + i * 14;
+      g.fillStyle = colorFor(s.id, i - 1); g.beginPath(); g.arc(x, 31, s.id === 'you' ? 6 : 4.5, 0, 7); g.fill();
+      g.textAlign = x > w * 0.75 ? 'right' : 'left'; g.fillText(names[s.id] + (p.draft ? '（ドラフト）' : ''), x + (x > w * 0.75 ? -6 : 6), y);
+      g.strokeStyle = colorFor(s.id, i - 1); g.globalAlpha = .4; g.beginPath(); g.moveTo(x, 37); g.lineTo(x, y - 8); g.stroke(); g.globalAlpha = 1;
+    });
+    $('clock').textContent = 'レース時刻 ' + fmtT(Math.min(t, Math.max(...r.ranking.map(x => x.time))));
+    const p = r.field[0].trace[Math.min(idx, r.field[0].trace.length - 1)];
+    $('gauges').innerHTML = RES.map(rr => `<div class="g"><span>${rr.n} <span class="mono">${Math.round(p[rr.k])}</span></span><div class="bar"><i style="width:${Math.min(100, p[rr.k])}%;background:var(${rr.c})"></i></div></div>`).join('');
+  }
+
+  let timer = null;
+  $('b-play').addEventListener('click', () => {
+    if (timer) { clearInterval(timer); timer = null; $('b-play').textContent = '再生'; return; }
+    if ((state.tIdx ?? maxIdx()) >= maxIdx()) state.tIdx = 0;
+    $('b-play').textContent = '停止';
+    timer = setInterval(() => { state.tIdx = (state.tIdx ?? 0) + 2; if (state.tIdx >= maxIdx()) { state.tIdx = maxIdx(); clearInterval(timer); timer = null; $('b-play').textContent = '再生'; } renderPlay(); }, 40);
+  });
+  $('scrub').addEventListener('input', e => { state.tIdx = +e.target.value; renderPlay(); });
+  for (const r of document.querySelectorAll('input[name=mode]')) r.addEventListener('change', e => { state.mode = e.target.value; buildTeam(); run(); });
+  $('rx-table').innerHTML = Object.entries(S.REACTIONS).map(([k, r]) => `<tr><td>${k.split('+').map(e => EL[e]).join(' ＋ ')}</td><td><b>${r.name}</b></td><td>${r.text}</td></tr>`).join('');
+  $('b-reset').addEventListener('click', () => { state.plan = JSON.parse(JSON.stringify(S.ARCHETYPES.even)); buildControls(); run(); });
+  $('b-seed').addEventListener('click', () => { state.seed = (state.seed * 7919 + 13) % 100000; run(); });
+
+  function renderAll() { renderRank(); renderGap(); renderRes(); renderLog(); renderPlay(); }
+  let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(renderAll, 120); });
+  try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderAll); } catch (e) {}
+  new MutationObserver(renderAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  buildControls(); run();
+})();
+</script>
+
+</body></html>

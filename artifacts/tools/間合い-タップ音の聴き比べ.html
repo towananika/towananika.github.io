@@ -1,0 +1,333 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>間合い タップ音の聴き比べ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+  /* 韓紙の地に墨と木。1列の聴き比べ表。各行＝1つの音、右に「1回」「10回」 */
+  :root{
+    --paper:#f3efe6; --card:#fbf9f4; --ink:#26221c; --muted:#6f675a; --line:#e0d8c7; --wood:#8a5a2b; --soft:#efe7d6;
+    --good:#4f7a4a;
+    --f-display:"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    --f-body:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+    --paper:#1d1a16; --card:#26221c; --ink:#efe8da; --muted:#b0a591; --line:#3a342b; --wood:#d39a5e; --soft:#2e2921; --good:#8dbb86; color-scheme:dark; } }
+  :root[data-theme="dark"]{ --paper:#1d1a16; --card:#26221c; --ink:#efe8da; --muted:#b0a591; --line:#3a342b; --wood:#d39a5e; --soft:#2e2921; --good:#8dbb86; color-scheme:dark; }
+
+  body{ background:var(--paper); color:var(--ink); font-family:var(--f-body); font-size:15px; line-height:1.65; }
+  .wrap{ max-width:640px; margin:0 auto; padding-inline:18px; padding-block:28px 48px; display:flex; flex-direction:column; gap:22px; }
+  h1{ margin:0; font-family:var(--f-display); font-weight:600; font-size:clamp(24px, 6vw, 30px); letter-spacing:.02em; text-wrap:balance; }
+  .lead{ margin:0; color:var(--muted); font-size:14px; max-width:60ch; }
+  .lead b{ color:var(--ink); font-weight:700; }
+
+  .list{ display:flex; flex-direction:column; gap:10px; }
+  .snd{ display:grid; grid-template-columns:auto 1fr auto; gap:14px; align-items:center;
+        padding:14px 16px; background:var(--card); border:1px solid var(--line); border-radius:14px; }
+  .snd[data-now="1"]{ background:var(--soft); }
+  .mark{ width:38px; height:38px; display:grid; place-items:center; border-radius:50%;
+         font-family:var(--f-display); font-size:18px; border:1px solid var(--line); color:var(--wood); }
+  .snd[data-now="1"] .mark{ font-family:var(--f-body); font-size:12px; font-weight:700; color:var(--muted); }
+  .txt{ min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .name{ font-weight:700; font-size:15.5px; }
+  .desc{ color:var(--muted); font-size:13px; }
+  .meas{ display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:4px; font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .meas span b{ color:var(--ink); font-weight:500; }
+  .meas .low b{ color:var(--good); }
+  .btns{ display:flex; gap:6px; }
+  button{ font:inherit; cursor:pointer; }
+  .play{ min-height:44px; min-width:52px; padding:0 12px; border-radius:10px; border:1px solid var(--line);
+         background:var(--paper); color:var(--ink); font-size:13.5px; font-weight:700; }
+  .play:hover{ border-color:var(--wood); color:var(--wood); }
+  .play:focus-visible{ outline:2px solid var(--wood); outline-offset:2px; }
+  .play[data-on="1"]{ background:var(--wood); border-color:var(--wood); color:var(--card); }
+
+  h2{ margin:0; font-family:var(--f-display); font-weight:600; font-size:20px; }
+  h2.sub{ font-size:16px; color:var(--muted); margin-top:8px; }
+  .set{ display:flex; flex-direction:column; gap:10px; padding:16px; background:var(--card); border:1px solid var(--line); border-radius:16px; }
+  .setgrid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; }
+  .play.big{ display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-height:64px; padding:10px 12px; text-align:left; }
+  .play.big b{ font-size:15px; }
+  .play.big i{ font-style:normal; font-weight:400; font-size:12px; color:var(--muted); }
+  .play.big[data-on="1"] i{ color:var(--card); }
+  .play.big.wide{ grid-column:1 / -1; }
+  .note{ font-size:13px; color:var(--muted); border-top:1px solid var(--line); padding-top:16px; display:flex; flex-direction:column; gap:6px; }
+  .note p{ margin:0; max-width:62ch; }
+  @media (max-width:480px){
+    .snd{ grid-template-columns:auto 1fr; }
+    .btns{ grid-column:1 / -1; }
+    .btns .play{ flex:1 1 0; }
+  }
+</style>
+
+<div class="wrap">
+  <h1>間合い タップ音の聴き比べ</h1>
+
+  <section class="set" aria-labelledby="setH">
+    <h2 id="setH">数珠（じゅず）のセット</h2>
+    <p class="lead">カウンターに入れる予定の音です。本体と同じ作りで、同じ大きさで鳴ります。</p>
+    <div class="setgrid" id="setgrid">
+      <button class="play big" id="s-tap" data-set="tap"><b>タップ</b><i>珠を1つ繰る</i></button>
+      <button class="play big" id="s-back" data-set="back"><b>戻す</b><i>珠を手前に戻す（少し低い）</i></button>
+      <button class="play big" id="s-ten" data-set="ten"><b>10ごと</b><i>区切りの大きい珠（親玉）に届く</i></button>
+      <button class="play big" id="s-reset" data-set="reset"><b>リセット</b><i>数珠を手の中でまとめる</i></button>
+      <button class="play big" id="s-goal" data-set="goal"><b>目標に届いた</b><i>親玉を2つ（新しく追加）</i></button>
+      <button class="play big wide" id="s-count" data-set="count"><b>数えてみる</b><i>1から12まで、1秒に3回。10のところで親玉</i></button>
+    </div>
+  </section>
+
+  <h2 class="sub">ほかの候補（2回目）</h2>
+  <div class="list" id="list"></div>
+
+  <div class="note">
+    <p><b>数字の見方</b>：「高い音」は1.5kHzより上の成分の割合です（耳が痛いと感じやすい帯）。少ないほど、耳に刺さりにくく疲れにくい音です。「立ち上がり」は鳴り始めから一番大きくなるまでの時間で、長いほど角が丸くなります。</p>
+    <p>ほかの候補の音の大きさは、前の木の音にそろえてあります。「高い音」の数字は、前の木の音（今）と比べてください。</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  // ---------- 共通 ----------
+  function tanhCurve(k) {
+    var n = 2048, c = new Float32Array(n), t = Math.tanh(k);
+    for (var i = 0; i < n; i++) { var x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(k * x) / t; }
+    return c;
+  }
+  function noiseBurst(ctx, at, dur, type, freq, peak, decay, dest) {
+    var n = Math.max(1, Math.floor(ctx.sampleRate * dur)), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+    for (var j = 0; j < n; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / n, 2);
+    var s = ctx.createBufferSource(); s.buffer = b;
+    var f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+    var g = ctx.createGain(); g.gain.setValueAtTime(peak, at); g.gain.exponentialRampToValueAtTime(0.0005, at + decay);
+    s.connect(f).connect(g).connect(dest); s.start(at);
+  }
+  // 励起（なだらかな山）を共振フィルタで鳴らす。間合いの本体と同じ作り
+  function ring(ctx, at, freq, q, dur, peak, attack, dest) {
+    var n = Math.max(1, Math.floor(ctx.sampleRate * dur)), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+    var exc = Math.max(1, Math.floor(ctx.sampleRate * attack));
+    for (var i = 0; i < n; i++) d[i] = i < exc ? 0.5 * (1 - Math.cos(2 * Math.PI * i / exc)) : 0;
+    var s = ctx.createBufferSource(); s.buffer = b;
+    var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = q;
+    var g = ctx.createGain(); g.gain.setValueAtTime(peak, at); g.gain.exponentialRampToValueAtTime(0.0004, at + dur);
+    s.connect(bp).connect(g).connect(dest); s.start(at); s.stop(at + dur + 0.005);
+  }
+  function tone(ctx, at, f0, f1, glide, attack, decay, peak, dest) {
+    var o = ctx.createOscillator(); o.type = "sine";
+    o.frequency.setValueAtTime(f0, at);
+    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, at + glide);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.linearRampToValueAtTime(peak, at + attack);
+    g.gain.exponentialRampToValueAtTime(0.0003, at + attack + decay);
+    o.connect(g).connect(dest); o.start(at); o.stop(at + attack + decay + 0.02);
+  }
+
+  // 今の音の出口（本体と同じ）：強く持ち上げて、飽和と圧縮で密度を出す
+  function busNow(ctx, dest) {
+    var g = ctx.createGain(); g.gain.value = 60;
+    var sat = ctx.createWaveShaper(); sat.curve = tanhCurve(8); sat.oversample = "4x";
+    var c = ctx.createDynamicsCompressor(); c.threshold.value = -14; c.knee.value = 2; c.ratio.value = 12; c.attack.value = 0.003; c.release.value = 0.10;
+    var o = ctx.createGain(); o.gain.value = 1.35;
+    g.connect(sat).connect(c).connect(o).connect(dest);
+    return g;
+  }
+  // 候補の出口：飽和を弱く、圧縮はゆるく。音を潰さないので、角や倍音が増えない
+  function busSoft(ctx, dest, drive) {
+    var g = ctx.createGain(); g.gain.value = drive;
+    var sat = ctx.createWaveShaper(); sat.curve = tanhCurve(1.6); sat.oversample = "4x";
+    var c = ctx.createDynamicsCompressor(); c.threshold.value = -20; c.knee.value = 10; c.ratio.value = 3; c.attack.value = 0.006; c.release.value = 0.15;
+    g.connect(sat).connect(c).connect(dest);
+    return g;
+  }
+
+  var WOOD = [[392, 16, 0.50, 0.52], [560, 15, 0.38, 0.30], [790, 13, 0.25, 0.22], [1050, 10, 0.13, 0.10], [1480, 8, 0.08, 0.05]];
+
+  // ---------- 音 ----------
+  var SOUNDS = [
+    { id: "now", mark: "今", name: "今の音（木・2打）", desc: "木魚を2回、すぐ続けて叩く。はっきりしているが、硬さと密度が強い",
+      play: function (ctx, at, dest) {
+        var out = busNow(ctx, dest);
+        function knock(t, amp) {
+          noiseBurst(ctx, t, 0.0025, "bandpass", 700, 0.05 * amp, 0.004, out);
+          WOOD.forEach(function (m) { ring(ctx, t, m[0], m[1], m[2], m[3] * amp, 0.004, out); });
+        }
+        knock(at, 1.0); knock(at + 0.019, 0.12);
+      } },
+    // ---- 石・珠：数えるための道具の音 ----
+    { id: "E", mark: "E", name: "数珠（じゅず）", desc: "珠を1つ繰ったときの、木の珠どうしが当たる小さな音",
+      play: function (ctx, at, dest) {
+        var out = busSoft(ctx, dest, 20);
+        function bead(t, a) { ring(ctx, t, 1400, 22, 0.05, 0.35 * a, 0.0015, out); ring(ctx, t, 2100, 22, 0.03, 0.12 * a, 0.0015, out); ring(ctx, t, 620, 10, 0.05, 0.22 * a, 0.003, out); }
+        bead(at, 1); bead(at + 0.013, 0.35);   // 当たって、すぐ隣の珠に小さく触れる
+      } },
+    { id: "F", mark: "F", name: "算盤（そろばん）", desc: "珠を弾いて枠に当たる、パチッという音",
+      play: function (ctx, at, dest) {
+        var out = busSoft(ctx, dest, 20);
+        noiseBurst(ctx, at, 0.010, "lowpass", 900, 0.008, 0.012, out);
+        ring(ctx, at, 900, 14, 0.06, 0.45, 0.002, out);
+        ring(ctx, at, 1350, 12, 0.04, 0.20, 0.002, out);
+        ring(ctx, at, 450, 9, 0.05, 0.20, 0.003, out);
+      } },
+    { id: "G", mark: "G", name: "碁石（ごいし）", desc: "碁石を盤に置いた音。石の小さな音と、木の盤の鳴り",
+      play: function (ctx, at, dest) {
+        var out = busSoft(ctx, dest, 20);
+        noiseBurst(ctx, at, 0.004, "bandpass", 1800, 0.20, 0.010, out);
+        ring(ctx, at, 240, 6, 0.14, 0.55, 0.002, out);
+        ring(ctx, at, 620, 8, 0.08, 0.25, 0.002, out);
+      } },
+    // ---- 木・竹 ----
+    { id: "H", mark: "H", name: "竹（コン）", desc: "中が空洞の竹を叩いた、軽くて抜ける音",
+      play: function (ctx, at, dest) {
+        var out = busSoft(ctx, dest, 2.2), f = 440;
+        tone(ctx, at, f, f, 0, 0.002, 0.12, 0.5, out);
+        tone(ctx, at, f * 3, f * 3, 0, 0.002, 0.05, 0.12, out);
+        tone(ctx, at, f * 5, f * 5, 0, 0.002, 0.02, 0.04, out);
+      } },
+    { id: "I", mark: "I", name: "低い木（ポク）", desc: "今の木より低く、胴の太いウッドブロック",
+      play: function (ctx, at, dest) {
+        var out = busSoft(ctx, dest, 24);
+        ring(ctx, at, 300, 12, 0.22, 0.60, 0.006, out);
+        ring(ctx, at, 450, 11, 0.16, 0.30, 0.006, out);
+        ring(ctx, at, 690, 9, 0.10, 0.15, 0.006, out);
+      } },
+    // ---- 音程のある音 ----
+    { id: "J", mark: "J", name: "カリンバ", desc: "指で金属の歯をはじく、やさしい楽器。余韻が少しだけ残る",
+      play: function (ctx, at, dest) {
+        var out = busSoft(ctx, dest, 2.2), f = 660;
+        tone(ctx, at, f, f, 0, 0.003, 0.40, 0.5, out);
+        tone(ctx, at, f * 2.01, f * 2.01, 0, 0.003, 0.12, 0.08, out);
+        tone(ctx, at, f * 5.4, f * 5.4, 0, 0.002, 0.03, 0.03, out);
+      } },
+    // ---- やわらかい質感 ----
+    { id: "K", mark: "K", name: "泡（ぽこ）", desc: "水の中で小さな泡がはじける、丸い音",
+      play: function (ctx, at, dest) {
+        var out = busSoft(ctx, dest, 2.6);
+        tone(ctx, at, 260, 520, 0.025, 0.003, 0.06, 0.7, out);
+        tone(ctx, at, 520, 1040, 0.025, 0.003, 0.04, 0.10, out);
+      } },
+    { id: "L", mark: "L", name: "紙（さっ）", desc: "紙を1枚めくる、息のような音。音程も角もない",
+      play: function (ctx, at, dest) {
+        var out = busSoft(ctx, dest, 1);
+        noiseBurst(ctx, at, 0.035, "lowpass", 700, 0.35, 0.045, out);
+      } }
+  ];
+
+  // ---------- 測る（オフライン） ----------
+  var SR = 44100;
+  function render(s, hp) {
+    var oc = new OfflineAudioContext(1, Math.floor(SR * 0.7), SR);
+    var dest = oc.destination;
+    if (hp) { var f = oc.createBiquadFilter(); f.type = "highpass"; f.frequency.value = hp; f.connect(oc.destination); dest = f; }
+    s.play(oc, 0.01, dest);
+    return oc.startRendering().then(function (b) { return b.getChannelData(0); });
+  }
+  function rms(d, from, to) { var s = 0, n = 0; for (var i = from; i < to && i < d.length; i++) { s += d[i] * d[i]; n++; } return Math.sqrt(s / Math.max(1, n)); }
+  function measure(s) {
+    return Promise.all([render(s, 0), render(s, 500), render(s, 1500)]).then(function (r) {
+      var d = r[0], w = Math.floor(SR * 0.005), env = [];
+      for (var i = 0; i < d.length; i += w) { var m = 0; for (var k = i; k < i + w && k < d.length; k++) m = Math.max(m, Math.abs(d[k])); env.push(m); }
+      var peak = Math.max.apply(null, env), pi = env.indexOf(peak), last = 0;
+      env.forEach(function (v, i) { if (v > peak * 0.05) last = i; });
+      var all = rms(d, 0, d.length), hi = rms(r[2], 0, r[2].length);
+      return {
+        lenMs: Math.round((last + 1) * 5 - 10),
+        riseMs: Math.max(1, Math.round(pi * 5 - 10 + 2.5)),
+        hiPct: Math.round(100 * (hi * hi) / Math.max(1e-12, all * all)),
+        phone: rms(r[1], 0, Math.floor(SR * 0.21))
+      };
+    });
+  }
+
+  // ---------- 画面 ----------
+  var list = document.getElementById("list"), norm = {}, ctx = null;
+  SOUNDS.forEach(function (s) {
+    var row = document.createElement("div");
+    row.className = "snd"; if (s.id === "now") row.setAttribute("data-now", "1");
+    row.innerHTML = '<div class="mark" aria-hidden="true">' + s.mark + '</div>' +
+      '<div class="txt"><span class="name">' + s.name + '</span><span class="desc">' + s.desc + '</span>' +
+      '<div class="meas" id="m-' + s.id + '"><span>測っています…</span></div></div>' +
+      '<div class="btns"><button class="play" id="p1-' + s.id + '" data-id="' + s.id + '" data-n="1">1回</button>' +
+      '<button class="play" id="p10-' + s.id + '" data-id="' + s.id + '" data-n="10">10回</button></div>';
+    list.appendChild(row);
+  });
+
+  Promise.all(SOUNDS.map(measure)).then(function (res) {
+    var ref = res[0].phone;
+    SOUNDS.forEach(function (s, i) {
+      var m = res[i];
+      norm[s.id] = s.id === "now" ? 1 : Math.min(8, ref / Math.max(1e-6, m.phone));
+      var hiLow = s.id !== "now" && m.hiPct < res[0].hiPct;
+      document.getElementById("m-" + s.id).innerHTML =
+        '<span>長さ <b>' + m.lenMs + ' ms</b></span>' +
+        '<span' + (hiLow ? ' class="low"' : '') + '>高い音 <b>' + m.hiPct + '%</b></span>' +
+        '<span>立ち上がり <b>' + m.riseMs + ' ms</b></span>';
+    });
+  });
+
+  function play(id, n) {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume();
+    var s = SOUNDS.filter(function (x) { return x.id === id; })[0];
+    var g = ctx.createGain(); g.gain.value = norm[id] || 1; g.connect(ctx.destination);
+    var t0 = ctx.currentTime + 0.03;
+    for (var i = 0; i < n; i++) s.play(ctx, t0 + i * 0.33, g);   // 数えるときの速さ（1秒に3回）
+    return (n - 1) * 0.33 + 0.4;
+  }
+  // ---------- 数珠のセット（間合いの本体と同じ作り・同じ大きさ） ----------
+  var beadBus = null;
+  function beadOut(c) {
+    if (beadBus && beadBus.ctx === c) return beadBus.node;
+    var g = c.createGain(); g.gain.value = 20;
+    var sat = c.createWaveShaper(); sat.curve = tanhCurve(1.6); sat.oversample = "4x";
+    var comp = c.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 10; comp.ratio.value = 3; comp.attack.value = 0.006; comp.release.value = 0.15;
+    var out = c.createGain(); out.gain.value = 1.0;
+    var lim = c.createDynamicsCompressor(); lim.threshold.value = -1; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.05;
+    g.connect(sat).connect(comp).connect(out).connect(lim).connect(c.destination);
+    beadBus = { ctx: c, node: g };
+    return g;
+  }
+  function bead(c, at, amp, p, len) {
+    var out = beadOut(c), j = 0.985 + Math.random() * 0.03, L = len || 1;
+    ring(c, at, 1400 * p * j, 22, 0.05 * L, 0.35 * amp, 0.0015, out);
+    ring(c, at, 2100 * p * j, 22, 0.03 * L, 0.12 * amp, 0.0015, out);
+    ring(c, at, 620 * p * j, 10, 0.08 * L, 0.30 * amp, 0.003, out);
+  }
+  function oyadama(c, at, amp, p) { var q = p || 1; bead(c, at, 0.9 * amp, 0.62 * q, 2.0); ring(c, at, 300 * q, 8, 0.20, 0.40 * amp, 0.004, beadOut(c)); }
+  function sTap(c, at) { bead(c, at, 1, 1); bead(c, at + 0.013, 0.5, 1); }
+  function sBack(c, at) { bead(c, at, 0.35, 0.84); bead(c, at + 0.016, 0.9, 0.84); }
+  function sTen(c, at) { sTap(c, at); oyadama(c, at + 0.09, 1.25); }
+  function sReset(c, at) {
+    var tt = 0;
+    for (var i = 0; i < 9; i++) { bead(c, at + tt, 0.45 + Math.random() * 0.2, 0.95 + Math.random() * 0.12); tt += 0.022 + Math.random() * 0.018 + i * 0.004; }
+    oyadama(c, at + tt + 0.06, 1.1, 0.95);
+  }
+  function sGoal(c, at) { oyadama(c, at, 1.2, 0.9); oyadama(c, at + 0.24, 1.0, 1.15); }
+  var SET = {
+    tap: function (c, t) { sTap(c, t); return 0.3; },
+    back: function (c, t) { sBack(c, t); return 0.3; },
+    ten: function (c, t) { sTen(c, t); return 0.5; },
+    reset: function (c, t) { sReset(c, t); return 0.8; },
+    goal: function (c, t) { sGoal(c, t); return 0.7; },
+    count: function (c, t) { for (var i = 1; i <= 12; i++) { if (i === 10) sTen(c, t + (i - 1) * 0.33); else sTap(c, t + (i - 1) * 0.33); } return 12 * 0.33 + 0.4; }
+  };
+  document.getElementById("setgrid").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-set]");
+    if (!b) return;
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume();
+    var secs = SET[b.getAttribute("data-set")](ctx, ctx.currentTime + 0.03);
+    b.setAttribute("data-on", "1");
+    setTimeout(function () { b.removeAttribute("data-on"); }, secs * 1000);
+  });
+
+  list.addEventListener("click", function (e) {
+    var b = e.target.closest(".play");
+    if (!b) return;
+    var secs = play(b.getAttribute("data-id"), +b.getAttribute("data-n"));
+    b.setAttribute("data-on", "1");
+    setTimeout(function () { b.removeAttribute("data-on"); }, secs * 1000);
+  });
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,169 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>YUYU KANNONDO</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600&family=Zen+Old+Mincho:wght@400;600&family=Noto+Serif+Khmer:wght@400;500&display=swap">
+<style>
+/* Layout: a single quiet column like a temple path, opening on a still pond (ripples) and closing on the blessing. */
+:root{
+  --ground:#eef1ec;      /* lotus-leaf grey-green paper */
+  --surface:#f7f8f4;
+  --ink:#1f2a2c;         /* deep water ink */
+  --muted:#5a6866;
+  --line:#cdd5cf;
+  --saffron:#b9781b;     /* robe saffron, used sparingly */
+  --pond:#3f6e6a;
+  --ripple:rgba(63,110,106,.22);
+  --f-display:"Marcellus","Cormorant Garamond",Georgia,serif;
+  --f-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-han:"Zen Old Mincho","Noto Serif JP","Songti SC",serif;
+  --f-khmer:"Noto Serif Khmer","Khmer OS","Leelawadee UI",serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ground:#111a1b;--surface:#172223;--ink:#e3e8e3;--muted:#9aa9a5;--line:#2b3a3a;
+  --saffron:#e0a24a;--pond:#7fb0aa;--ripple:rgba(127,176,170,.18);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ground:#111a1b;--surface:#172223;--ink:#e3e8e3;--muted:#9aa9a5;--line:#2b3a3a;
+  --saffron:#e0a24a;--pond:#7fb0aa;--ripple:rgba(127,176,170,.18);color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:46rem;margin:0 auto}
+a{color:var(--pond);text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--saffron);outline-offset:3px;border-radius:2px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0}
+.label{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+/* Hero */
+.hero{position:relative;text-align:center;padding-block:4.5rem 3.5rem;overflow:hidden}
+.pond{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.pond span{position:absolute;width:12rem;aspect-ratio:1;max-width:100%;border:1px solid var(--ripple);border-radius:50%;
+  animation:ripple 9s ease-out infinite}
+.pond span:nth-child(2){animation-delay:3s}.pond span:nth-child(3){animation-delay:6s}
+@keyframes ripple{from{transform:scale(.4);opacity:1}to{transform:scale(3.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pond span{animation:none;opacity:.6}.pond span:nth-child(2){transform:scale(1.8)}.pond span:nth-child(3){transform:scale(2.8)}}
+.hero > *:not(.pond){position:relative}
+.lotus{width:56px;height:auto;color:var(--saffron);margin-bottom:1.25rem}
+.hero h1{font-size:clamp(2.4rem,8vw,4rem);letter-spacing:.14em;line-height:1.1}
+.names{margin-top:1rem;display:flex;flex-direction:column;gap:.15rem;align-items:center}
+.han{font-family:var(--f-han);font-size:1.5rem;letter-spacing:.3em;padding-left:.3em}
+.khmer{font-family:var(--f-khmer);font-size:1.05rem;color:var(--muted);line-height:2}
+.tagline{margin:1.75rem auto 0;max-width:30rem;color:var(--muted)}
+.tagline strong{display:block;color:var(--ink);font-weight:500;font-size:1.15rem;margin-bottom:.25rem}
+
+/* Sections */
+section{padding-block:3rem;border-top:1px solid var(--line)}
+section h2{font-size:clamp(1.6rem,4.5vw,2.1rem);margin:.35rem 0 1.25rem}
+section p{margin:0 0 1rem;max-width:38rem}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:1.75rem}
+.facts div{background:var(--surface);padding:1rem 1.1rem}
+.facts dt{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.facts dd{margin:.2rem 0 0;font-family:var(--f-display);font-size:1.2rem}
+
+/* Words */
+.words{list-style:none;padding:0;margin:0;display:grid;gap:0}
+.words li{padding:1.1rem 0;border-bottom:1px dashed var(--line);font-family:var(--f-display);font-size:1.3rem;line-height:1.45}
+.words li:last-child{border-bottom:0}
+.words li::before{content:"";display:inline-block;width:.45rem;height:.45rem;border-radius:50%;background:var(--saffron);margin-right:.8rem;vertical-align:.25rem}
+
+/* Calendar */
+.cal{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.cal li{display:grid;grid-template-columns:6.5rem 1fr;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--line)}
+.cal li:last-child{border-bottom:0}
+.cal time{font-variant-numeric:tabular-nums;color:var(--pond);font-weight:600;font-size:.95rem;padding-top:.15rem}
+.cal h3{font-size:1.25rem}
+.cal .km{font-family:var(--f-khmer);color:var(--muted);font-size:.95rem;margin-left:.4rem}
+.cal p{margin:.2rem 0 0;color:var(--muted);font-size:.97rem}
+@media (max-width:420px){.cal li{grid-template-columns:1fr;gap:.15rem}}
+
+/* Follow */
+.channels{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem}
+.channel{background:var(--surface);border:1px solid var(--line);padding:1.1rem 1.2rem;display:flex;flex-direction:column;gap:.3rem;min-width:0}
+.channel .label{color:var(--saffron)}
+.channel b{font-family:var(--f-display);font-weight:400;font-size:1.15rem;overflow-wrap:anywhere}
+.channel a{font-size:.95rem}
+
+footer{text-align:center;padding-block:3.5rem 4rem;border-top:1px solid var(--line)}
+.blessing{font-family:var(--f-display);font-size:clamp(1.4rem,4vw,1.8rem)}
+.tag{margin-top:.6rem;color:var(--pond);font-weight:600;letter-spacing:.05em}
+.small{margin-top:2rem;font-size:.82rem;color:var(--muted)}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="pond" aria-hidden="true"><span></span><span></span><span></span></div>
+    <svg class="lotus" viewBox="0 0 64 44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+      <path d="M32 4c6 7 7 18 0 30-7-12-6-23 0-30Z"/>
+      <path d="M32 34c-4-9-11-15-20-17 1 10 9 17 20 17Z"/>
+      <path d="M32 34c4-9 11-15 20-17-1 10-9 17-20 17Z"/>
+      <path d="M32 34C25 30 14 29 4 32c8 5 19 6 28 2Z"/>
+      <path d="M32 34c7-4 18-5 28-2-8 5-19 6-28 2Z"/>
+      <path d="M14 40h36"/>
+    </svg>
+    <h1>YUYU KANNONDO</h1>
+    <div class="names">
+      <span class="han" lang="zh-Hant">游遊觀音堂</span>
+      <span class="khmer" lang="km">ព្រះវិហាគង់ស៊ីអ៊ឺម យួយួកាន់ណុង</span>
+    </div>
+    <p class="tagline"><strong>A Kannon temple in Cambodia</strong>Quiet records of temple life: rituals, the grounds, and the passing seasons.</p>
+  </header>
+
+  <section id="about">
+    <span class="label">About the temple</span>
+    <h2>A temple devoted to Kannon</h2>
+    <p>YUYU KANNONDO is a temple devoted to Kannon, the bodhisattva of compassion. Here we keep small records of temple life: the morning grounds, the altar, the pond, and the seasons as they pass.</p>
+    <p>Visitors are always welcome.</p>
+    <dl class="facts">
+      <div><dt>Dedicated to</dt><dd>Kannon, bodhisattva of compassion</dd></div>
+      <div><dt>Country</dt><dd>Cambodia</dd></div>
+      <div><dt>Records since</dt><dd>July 2026</dd></div>
+    </dl>
+  </section>
+
+  <section id="words">
+    <span class="label">Words from the temple</span>
+    <h2>Short reflections, shared each morning</h2>
+    <ul class="words">
+      <li>The lotus grows through muddy water, and blooms above it.</li>
+      <li>A candle loses nothing by lighting another.</li>
+      <li>Water does not argue with the rock. It simply continues.</li>
+      <li>The pond is still because it accepts what falls into it.</li>
+      <li>The grounds are never finished. They are only cared for, day after day.</li>
+      <li>Gratitude makes an ordinary day enough.</li>
+    </ul>
+  </section>
+
+  <section id="seasons">
+    <span class="label">The year at the temple · 2026</span>
+    <h2>Observances and seasons</h2>
+    <ol class="cal">
+      <li><time datetime="2026-07-29">29 July</time><div><h3>Asalha Puja <span class="km" lang="km">អាសាឡ្ហបូជា</span></h3><p>The full-moon day that recalls the Buddha's first sermon.</p></div></li>
+      <li><time datetime="2026-07-30">30 July</time><div><h3>Chol Vossa <span class="km" lang="km">ចូលព្រះវស្សា</span></h3><p>The beginning of Vassa, the three-month rains retreat observed across Cambodia.</p></div></li>
+      <li><time datetime="2026-09-27">Late Sept.</time><div><h3>Kan Ben <span class="km" lang="km">កាន់បិណ្ឌ</span></h3><p>The fifteen days of offerings leading up to Pchum Ben.</p></div></li>
+      <li><time datetime="2026-10-10">10 October</time><div><h3>Pchum Ben <span class="km" lang="km">ភ្ជុំបិណ្ឌ</span></h3><p>The days when Cambodia remembers its ancestors. Families visit temples to honor those who came before.</p></div></li>
+      <li><time datetime="2026-10-26">26 October</time><div><h3>Chenh Vossa <span class="km" lang="km">ចេញព្រះវស្សា</span></h3><p>The end of the three months of Vassa. The rains, too, begin to pass.</p></div></li>
+      <li><time datetime="2026-11-23">23 November</time><div><h3>Bon Om Touk <span class="km" lang="km">បុណ្យអុំទូក</span></h3><p>The Water Festival, celebrated across Cambodia.</p></div></li>
+      <li><time datetime="2026-12-22">22 December</time><div><h3>Winter solstice</h3><p>The shortest day of the year. From the next morning, the light returns a little each day.</p></div></li>
+    </ol>
+  </section>
+
+  <section id="follow">
+    <span class="label">Follow along</span>
+    <h2>New posts on Tuesday and Friday mornings</h2>
+    <div class="channels">
+      <div class="channel"><span class="label">X</span><b>YUYU KANNONDO</b><a href="https://x.com/yuyukannondo" target="_blank" rel="noopener">@yuyukannondo</a></div>
+      <div class="channel"><span class="label">Instagram</span><b>YUYU KANNONDO | Kannon Temple Cambodia</b><a href="https://www.instagram.com/yuyu_kannondo/" target="_blank" rel="noopener">@yuyu_kannondo</a></div>
+      <div class="channel"><span class="label">Facebook</span><b>Yuyu Kannondo</b><span class="small" style="margin:0">Buddhist Temple page</span></div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="blessing">May your day be a peaceful one.</p>
+    <p class="tag">#yuyukannondo</p>
+    <p class="small">© 2026 YUYU KANNONDO · 游遊觀音堂</p>
+  </footer>
+</div>
+
+</body></html>

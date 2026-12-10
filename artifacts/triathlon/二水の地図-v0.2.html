@@ -1,0 +1,106 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>二水の地図 v0.2</title>
+<style>
+:root{--bg:#f5f9f8;--card:#fff;--ink:#163744;--sub:#58717a;--line:#cbdedf;--water:#8fcbd6;--accent:#007f87;--gold:#9a7630;--k1:#dcebe0;--k2:#e3e4f3;--k3:#f4e8d6;--c1:#2f7d4a;--c2:#4c56a8;--c3:#a86412}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1c20;--card:#16262b;--ink:#e3eef0;--sub:#9db3b9;--line:#2b4148;--water:#1f5966;--accent:#4cc3c9;--gold:#d8b46a;--k1:#1f3326;--k2:#242744;--k3:#3a2e1d;--c1:#7fd09a;--c2:#a7aef0;--c3:#f0b468}}
+:root[data-theme="dark"]{--bg:#0f1c20;--card:#16262b;--ink:#e3eef0;--sub:#9db3b9;--line:#2b4148;--water:#1f5966;--accent:#4cc3c9;--gold:#d8b46a;--k1:#1f3326;--k2:#242744;--k3:#3a2e1d;--c1:#7fd09a;--c2:#a7aef0;--c3:#f0b468}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 system-ui,-apple-system,"Noto Sans JP",sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:24px;margin:8px 0 2px}h2{font-size:18px;margin:28px 0 10px}
+.lead{color:var(--sub);margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--ink);font-family:system-ui,"Noto Sans JP",sans-serif}
+.addr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;margin:0 0 14px}
+.addr span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 12px}
+.addr i{color:var(--sub);font-style:normal}
+.ku{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.k{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:12px;padding:12px 14px}
+.k h3{margin:0;font-size:18px;color:var(--c)}.k h3 small{font-size:12px;color:var(--sub);font-weight:500;margin-left:6px}
+.k p{margin:2px 0 8px;color:var(--sub);font-size:13px}
+.k ul{list-style:none;margin:0;padding:0}.k li{display:flex;gap:8px;padding:6px 0;border-top:1px dashed var(--line)}
+.k li b{flex:0 0 5.2em}.k li small{color:var(--sub)}
+.towa{border:1px solid var(--gold);background:linear-gradient(135deg,rgba(176,138,62,.14),transparent);border-radius:14px;padding:14px 16px}
+.towa .t{font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;letter-spacing:.18em;color:var(--gold)}
+.q{display:grid;gap:8px}.q div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--accent);color:#fff;margin-right:6px}
+.note{font-size:13px;color:var(--sub)}
+</style>
+<main>
+<h1>二水の地図 v0.2　国・区・洞</h1>
+<p class="lead">二水は「水和国」の首都です。二つの川が町を3つに分けるので、川をそのまま区の境にしました。区の下の「洞（どう）」は、町内や「〜丁目」くらいの小さな単位です。名前はどれも、簡体字と繁体字で形が同じ漢字にしています。</p>
+<div class="addr"><span>国</span><i>›</i><span>二水市</span><i>›</i><span>区（3つ）</span><i>›</i><span>洞（11）</span><i>›</i><span>番地</span></div>
+
+<div class="card">
+<svg viewBox="0 0 360 290" role="img" aria-label="二水市の区と洞の地図">
+<path d="M0 0H222L182 110L128 160L0 150Z" fill="var(--k1)"/>
+<path d="M222 0H360V124L160 156L190 100Z" fill="var(--k2)"/>
+<path d="M0 160L360 136V290H0Z" fill="var(--k3)"/>
+<path d="M360 120Q300 130 250 140Q190 150 120 160Q60 168 0 150V185Q60 195 120 182Q190 172 250 170Q310 165 360 160Z" fill="var(--water)"/>
+<path d="M210 0Q190 60 170 110Q150 150 120 165L140 176Q175 150 195 115Q220 60 240 0Z" fill="var(--water)"/>
+<g font-size="9" opacity=".75"><text x="318" y="152">東の川</text><text x="200" y="12" transform="rotate(-70 214 14)">北の川</text><text x="6" y="174">二水川</text></g>
+<g font-size="14" font-weight="800" opacity=".9">
+<text x="58" y="110" style="fill:var(--c1)">西岸区</text>
+<text x="292" y="96" style="fill:var(--c2)">中洲区</text>
+<text x="20" y="276" style="fill:var(--c3)">南岸区</text>
+</g>
+<g id="dong"></g>
+</svg>
+<p class="note" style="margin:6px 4px 0">点は洞の中心。◆はTowaの場所。</p>
+</div>
+
+<h2>3つの国と政治</h2>
+<div class="ku">
+<div class="k" style="--c:var(--c1)"><h3>水和国<small>すいわこく · Suiwa / Suhwa / Shuihe / Thuy Hoa</small></h3><p>首都：二水。川の流域の町が集まった小さな共和国。</p>
+<ul><li><b>しくみ</b><small>共和制。18歳以上の市民が選ぶ「市民評議会」が法を決め、評議長が国の代表</small></li>
+<li><b>守り</b><small>軍はなく、川守隊が水害と町の安全を守る</small></li>
+<li><b>法</b><small>6〜14歳は義務教育、15歳から働ける、18歳で成人（今のゲームの決まり）</small></li>
+<li><b>お金</b><small>通貨は「文」。働いた分だけ稼ぐ自由な町</small></li></ul></div>
+<div class="k" style="--c:var(--c2)"><h3>文光国<small>ぶんこうこく · Bunko / Mungwang / Wenguang / Van Quang</small></h3><p>首都：明山。北の山の学園都市が、そのまま一つの国。</p>
+<ul><li><b>しくみ</b><small>学者が治める国。研究の成果で選ばれた「賢人院」の7人が合議で決める</small></li>
+<li><b>守り</b><small>山の地形と、灯石の技術そのものが守り</small></li>
+<li><b>法</b><small>試験に通れば、どこの国の子でも学べる。学ぶ人は税が軽い</small></li>
+<li><b>ねらい</b><small>光と灯石の研究、「眠りの層」の謎を追う</small></li></ul></div>
+<div class="k" style="--c:var(--c3)"><h3>改神国<small>かいしんこく · Kaishin / Gaesin / Gaishen / Cai Than</small></h3><p>首都：白港。海のむこうの、白い石の港の国。</p>
+<ul><li><b>しくみ</b><small>祈りの鐘を守る「鐘院」の長が国の長。名前のない声を神の声と信じ、その言葉の読み方で国が動く</small></li>
+<li><b>守り</b><small>港を守る海の兵がいる、3国でいちばん大きな国</small></li>
+<li><b>法</b><small>朝夕の鐘で暮らしの時間が決まる。留学生は多く受け入れる</small></li>
+<li><b>ねらい</b><small>声の意味を知ること。二水や明山とは、学びと交易でつながる</small></li></ul></div>
+</div>
+
+<h2>二水の3つの区と11の洞</h2>
+<div class="ku">
+<div class="k" style="--c:var(--c1)"><h3>西岸区<small>せいがんく</small></h3><p>北の川の西・二水川の北。合流点の岬から丘の学園、北の森まで。町のはじまりの場所。</p>
+<ul><li><b>岬口洞</b><small>灯台館がある合流点の岬。物語の中心</small></li><li><b>文山洞</b><small>二水学園（中等部・高等部）の丘</small></li><li><b>森下洞</b><small>北の森のふもと。静かな住宅地</small></li></ul></div>
+<div class="k" style="--c:var(--c2)"><h3>中洲区<small>ちゅうしゅうく</small></h3><p>二つの川にはさまれた丘。屋敷町と路面電車の通り、町を守る川守隊。</p>
+<ul><li><b>松原洞</b><small>九条家の屋敷など古い家が並ぶ高台</small></li><li><b>中路洞</b><small>路面電車が走る通学の通り。商店も少し</small></li><li><b>川守洞</b><small>川守隊の詰所と見張り台。合流点のそば</small></li></ul></div>
+<div class="k" style="--c:var(--c3)"><h3>南岸区<small>なんがんく</small></h3><p>川の南側ぜんぶ。市場と渡し場でにぎわい、東は職人の工房街。</p>
+<ul><li><b>渡口洞</b><small>渡し場。船頭マツの渡し舟が出る</small></li><li><b>白石洞</b><small>大橋の南のたもと。工事現場（のちに眠りの層）</small></li><li><b>米市洞</b><small>市場通り。焼きそばパンの店</small></li><li><b>工房洞</b><small>灯石の道具を作る工房街。Towaのアトリエ</small></li><li><b>川尾洞</b><small>工房街のさらに東。倉庫と船着き場</small></li></ul></div>
+</div>
+
+<h2>Towa の住所（案）</h2>
+<div class="towa">
+<div class="t">TOWA</div>
+<p style="margin:4px 0 0"><b>水和国 二水市 南岸区 工房洞 1番地</b><br>
+<small style="color:var(--sub)">東の川に面した、古い灯石工房を直したアトリエ。職人の町にある「ものを作る会社」です。</small></p>
+</div>
+
+<h2>次に決めること</h2>
+<div class="q">
+<div><span class="tag">1</span>国・区・洞の名前はこれでよいか（どれも、簡体字と繁体字で形が同じ漢字を選んだ仮の名前）</div>
+<div><span class="tag">2</span>ゲームでは洞を何に使うか：住む場所の単位（家賃や近所づきあい）にするのがおすすめ</div>
+<div><span class="tag">3</span>明山・白港にも区と洞を作るか、二水だけ細かくするか</div><div><span class="tag">4</span>3つの国の仲：留学はできるが国境ではお金（通貨）が変わる、などをゲームにどこまで入れるか</div>
+</div>
+</main>
+<script>
+var D=[['岬口洞',96,150,'c1'],['文山洞',150,62,'c1'],['森下洞',50,46,'c1'],
+['松原洞',266,50,'c2'],['中路洞',236,104,'c2'],['川守洞',196,142,'c2'],
+['渡口洞',150,206,'c3'],['白石洞',100,200,'c3'],['米市洞',214,238,'c3'],['工房洞',300,196,'c3'],['川尾洞',330,262,'c3']];
+var h='';
+D.forEach(function(p){h+='<circle cx="'+p[1]+'" cy="'+p[2]+'" r="4" style="fill:var(--'+p[3]+')"/><text x="'+(p[1]+6)+'" y="'+(p[2]+4)+'" font-size="10" font-weight="700">'+p[0]+'</text>';});
+h+='<g transform="translate(286,218)"><path d="M0 -8L6 0L0 8L-6 0Z" fill="var(--gold)"/><text x="9" y="4" font-size="10" font-weight="700" style="fill:var(--gold);font-family:Georgia,serif;letter-spacing:.12em">TOWA</text></g>';
+document.getElementById('dong').innerHTML=h;
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&display=swap">
+
+</body></html>

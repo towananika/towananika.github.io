@@ -1,0 +1,133 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>灯をつぐ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+/* layout: one quiet column like a family register; three color threads run through the page */
+:root{
+  --bg:#F3F6F5;--card:#FBFCFC;--fg:#26323A;--mut:#5E6B72;--line:#DCE5E4;--deep:#173A63;--gold:#B08F33;
+  --r:#D9707A;--g:#4FAE84;--b:#5B8FD6;
+  --disp:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --body:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131B20;--card:#1B262C;--fg:#E3EBEA;--mut:#9FB0B4;--line:#2A3A42;--deep:#9CC3EC;--gold:#D9BC64;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131B20;--card:#1B262C;--fg:#E3EBEA;--mut:#9FB0B4;--line:#2A3A42;--deep:#9CC3EC;--gold:#D9BC64;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.9 var(--body)}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 72px;display:grid;gap:44px}
+.kick{font-size:12px;letter-spacing:.16em;color:var(--gold);font-weight:700;margin:0}
+h1{font:800 clamp(34px,8vw,52px)/1.2 var(--disp);color:var(--deep);margin:6px 0 10px}
+h2{font:800 21px/1.4 var(--disp);color:var(--deep);margin:0 0 4px;text-wrap:balance}
+p{margin:0}.mut{color:var(--mut);font-size:13px}
+section{display:grid;gap:14px;min-width:0}
+.threads{display:flex;gap:6px;margin:4px 0 0}.threads i{height:4px;flex:1;border-radius:2px}
+.one{font:600 19px/1.8 var(--disp);border-left:3px solid var(--gold);padding:4px 0 4px 16px}
+.hooks{display:grid;gap:12px}
+.hook{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start}
+.hook .n{font:800 26px/1 var(--disp);color:var(--gold);font-variant-numeric:tabular-nums}
+.hook b{display:block;font-size:16px;color:var(--deep)}
+.hook p{font-size:14px}
+.hook .src{display:block;font-size:12px;color:var(--mut);margin-top:6px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tri div{border-radius:10px;padding:12px;background:var(--card);border:1px solid var(--line);border-top:4px solid}
+.tri b{display:block}.tri small{color:var(--mut);font-size:12px;line-height:1.6;display:block}
+@media (max-width:480px){.tri{grid-template-columns:1fr}}
+.loop{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.loop div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 8px}
+.loop b{display:block;font:800 18px/1.4 var(--disp);color:var(--deep)}.loop small{color:var(--mut);font-size:12px;line-height:1.6;display:block}
+@media (max-width:480px){.loop{grid-template-columns:1fr}}
+.story{background:var(--deep);color:#F3F6F5;border-radius:16px;padding:20px;display:grid;gap:10px}
+:root[data-theme="dark"] .story{background:#1F3A5C}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .story{background:#1F3A5C}}
+.story p{font:600 15px/2 var(--disp)}.story .t{font:400 12px/1.6 var(--body);color:#C9D6DC;letter-spacing:.08em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;font-family:var(--disp)}
+.card .h{font-size:12px;color:var(--mut);font-family:var(--body);letter-spacing:.1em}
+.card .nm{font-size:20px;font-weight:800;color:var(--deep);margin:4px 0 10px}
+.card ol{margin:0;padding-left:1.4em;font-size:15px;line-height:2}
+.card .lost{color:var(--mut)}
+.no{display:flex;flex-wrap:wrap;gap:8px}.no span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--mut);text-decoration:line-through}
+.next{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.next li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px}
+.next b{color:var(--deep)}
+</style>
+
+<div class="wrap">
+<header>
+<p class="kick">TRIATHLON · ゲーム企画 · 2026-10-31</p>
+<h1>灯をつぐ</h1>
+<div class="threads"><i style="background:var(--r)"></i><i style="background:var(--g)"></i><i style="background:var(--b)"></i></div>
+<p class="mut" style="margin-top:12px">ひびきが決めた「スキルとステータス」をそのまま使う企画です。もとの設計は ideas/skill.md（v0.2）。</p>
+</header>
+
+<section>
+<p class="one">あなたは一族を見守るだけ。<br>あなたが見守った場面だけが「思い出」になり、技といっしょに子へ渡る。<br>家の技が合わない子は、それを手放せる。手放された技は、知らないだれかの子に「才能」として届く。</p>
+</section>
+
+<section>
+<h2>使う決まり（ひびきの決定）</h2>
+<div class="tri">
+<div style="border-top-color:var(--r)"><b>ステータス＝三つの色</b><small>レッド・グリーン・ブルー、各0〜255。生まれたときにランダム。本人だけのもので、子には継がれない。</small></div>
+<div style="border-top-color:var(--g)"><b>スキル＝継がれる唯一のもの</b><small>人は死に、物は壊れる。残るのは技だけ。技は持ち主の列（系譜）と思い出を持つ。</small></div>
+<div style="border-top-color:var(--b)"><b>三つの世界</b><small>トライア（生きる）、仮名世界（冒険）、アスロン（継がれなかった技が眠る）。</small></div>
+</div>
+</section>
+
+<section>
+<h2>ほかのゲームにない、4つのしかけ</h2>
+<div class="hooks">
+<div class="hook"><span class="n">1</span><div><b>見守った場面だけが、思い出になる</b><p>1日に見守れるのは一人。キャラは自分で決めて動くので、結果は変えられない。けれど、あなたが見ていた場面だけが技の「思い出」として残り、次の代に届く。何を見るかが、一族が何を覚えているかを決める。</p><span class="src">もと：見守る（v0.63）＋ 思い出はスキルに乗って伝わる</span></div></div>
+<div class="hook"><span class="n">2</span><div><b>色が合わない家の技</b><p>ブルーが低い子が、ブルーの技（数と理）を家から継ぐことがある。持っているのに自分では伸ばしにくい。子は「苦手なのに手放せない家の技」として抱えるか、手放すかを自分で選ぶ。ランダムな色のせいで、このずれが毎代起きる。</p><span class="src">もと：色はランダム・技は継承 → 3章「合わない技を継いだ子」</span></div></div>
+<div class="hook"><span class="n">3</span><div><b>アスロンの落とし物（会わずにつながる）</b><p>手放された技はアスロンに沈み、ときどき他のプレイヤーの一族の子に「説明できない才能」として現れる。思い出の断片つきで。チャットも対戦もないのに、知らないだれかの家の技を受け取り、育て、また渡す。</p><span class="src">もと：6章 アスロンと継がれなかったスキル</span></div></div>
+<div class="hook"><span class="n">4</span><div><b>心の光と同じ色で伸びる</b><p>物語の「心の光」（赤・緑・青）と、ステータスの色は同じ三色。場面で動いた気持ちの色が本人の得意な色と重なると、技がよく伸びる。ずれると伸びは小さいが、思い出が深く残る。</p><span class="src">もと：心の光（v0.38）× 伸びやすさ ＝ 40 ＋ 60 ×（色 ÷ 255）</span></div></div>
+</div>
+</section>
+
+<section>
+<h2>遊びの輪</h2>
+<div class="loop">
+<div><b>毎日</b><small>一人を見守る<br>（操作はこれだけ）</small></div>
+<div><b>毎週</b><small>月曜の話で、その週の山場が起きる</small></div>
+<div><b>一代</b><small>13週で一人の一生の章が終わり、技を子へ渡す</small></div>
+</div>
+<p class="mut">数字は画面に出さない。「卵を割るのにまだ真剣な顔をする」のような様子の一行だけ。ガチャ・課金・ランキングはなし。</p>
+</section>
+
+<section>
+<h2>たとえば、こんな一代</h2>
+<div class="story">
+<p class="t">ある家の三代目・ユイ（ブルー 31）</p>
+<p>家には四代続く「数と理」の技がある。祖母は町の帳場を、父は学園の試験を、それで乗り切った。ユイも12年、机に向かい続けた。技は持っている。でも伸びない。そして、何が好きなのか分からなくなった。</p>
+<p>あなたが見守った日、ユイは雨の市場で、迷子の子の手を引いていた。緑の光。その場面だけが思い出になった。</p>
+<p>十八の春、ユイは家の技を手放す。技はアスロンに沈み、何年かあと、遠い白港の漁師の子が「なぜか計算だけは得意」になる。ユイは自分の手で、世話の技を一つ目から育てはじめる。</p>
+</div>
+<p class="mut">ひびきが話してくれた「12年勉強し続けた女子」の悲しさを、責めずに、手放すことも選べる形で描けます。</p>
+</section>
+
+<section>
+<h2>一代の終わりに出るカード</h2>
+<div class="card">
+<p class="h">ユイの技</p>
+<p class="nm">雨の日に手を引く（世話）— 一代目</p>
+<ol>
+<li>ユイ：迷子の子の手を引いた日から</li>
+<li class="lost">数と理（四代）：十八の春、アスロンへ</li>
+</ol>
+</div>
+</section>
+
+<section>
+<h2>入れないもの</h2>
+<div class="no"><span>数値の表示</span><span>キャラを直接動かす</span><span>ガチャ</span><span>ランキング</span><span>チャット</span><span>勝ち負け</span></div>
+</section>
+
+<section>
+<h2>小さく始める順番</h2>
+<ol class="next">
+<li><b>1.</b> 九人に色（RGB）と、家から継いだ技を2つずつ決める（文字だけ・見せない）</li>
+<li><b>2.</b> 「見守る」で見た場面を、その人の技の思い出として残す</li>
+<li><b>3.</b> 第1部の終わり（13話）に、九人それぞれの「技のカード」を出す</li>
+<li><b>4.</b> 手放す・アスロン・他の家への才能は、みんなの記録を数えられるようになってから（Firestore）</li>
+</ol>
+</section>
+</div>
+
+</body></html>

@@ -1,0 +1,144 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>九つの光 ゲーム分析</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Shippori+Mincho:wght@600;800&display=swap">
+<style>
+/* layout: one reading column; a heat-grid matrix as the centerpiece, then the recommended loop drawn as a ring */
+:root{
+  --bg:#F3F6F5;--card:#FBFCFC;--fg:#26323A;--mut:#5E6B72;--line:#DCE5E4;
+  --teal:#22AAA6;--blue:#2F6FB8;--deep:#173A63;--gold:#C9A646;--mist:#DCF1EF;--warn:#C0565F;
+  --h0:#EEF2F1;--h1:#CFEAE8;--h2:#8FD1CE;--h3:#22AAA6;
+  --disp:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --body:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131B20;--card:#1B262C;--fg:#E3EBEA;--mut:#9FB0B4;--line:#2A3A42;--mist:#1F3638;--deep:#9CC3EC;--blue:#7FB0E6;--h0:#1E2A30;--h1:#1F4446;--h2:#1E7C79;--h3:#2CC2BD;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131B20;--card:#1B262C;--fg:#E3EBEA;--mut:#9FB0B4;--line:#2A3A42;--mist:#1F3638;--deep:#9CC3EC;--blue:#7FB0E6;--h0:#1E2A30;--h1:#1F4446;--h2:#1E7C79;--h3:#2CC2BD;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.8 var(--body)}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px;display:grid;gap:40px}
+.kick{font-size:12px;letter-spacing:.14em;color:var(--gold);font-weight:700;margin:0}
+h1{font:800 clamp(26px,5vw,38px)/1.35 var(--disp);color:var(--deep);margin:4px 0 8px;text-wrap:balance}
+h2{font:800 22px/1.4 var(--disp);color:var(--deep);margin:0 0 6px;text-wrap:balance}
+p{margin:0}.mut{color:var(--mut);font-size:13px}
+section{display:grid;gap:14px;min-width:0}
+.thesis{background:var(--deep);color:#F3F6F5;border-radius:16px;padding:18px 18px;font-size:16px}
+:root[data-theme="dark"] .thesis{background:#1F3A5C}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .thesis{background:#1F3A5C}}
+.thesis b{color:#F3DC8A}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
+th,td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line)}
+th{font-weight:700;color:var(--mut);font-size:12px;line-height:1.4}
+td.g{text-align:left;font-weight:700;white-space:nowrap;padding-left:12px}
+td.g small{display:block;font-weight:400;color:var(--mut);font-size:11px}
+.c{border-radius:6px;font-weight:700;font-variant-numeric:tabular-nums;display:block;padding:4px 0}
+.l0{background:var(--h0);color:var(--mut)}.l1{background:var(--h1)}.l2{background:var(--h2)}.l3{background:var(--h3);color:#fff}
+tr.us td{background:var(--mist)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:4px}.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:6px;align-content:start}
+.k h3{margin:0;font-size:15px;color:var(--blue)}
+.k .tag{font-size:11px;font-weight:700;letter-spacing:.06em}
+.take{color:var(--teal)}.leave{color:var(--warn)}
+.ring{display:flex;justify-content:center}
+.ring svg{width:100%;max-width:520px;height:auto}
+.ring text{fill:var(--fg);font-family:var(--body)}
+.ring .s{fill:var(--mut)}
+.ring .n{fill:var(--card);stroke:var(--teal);stroke-width:2}
+.ring .arc{fill:none;stroke:var(--line);stroke-width:3}
+.ring .ctr{fill:var(--deep)}
+.ring .ctrt{fill:#F3F6F5}
+.road{display:grid;gap:8px;padding:0;margin:0;list-style:none}
+.road li{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.road .v{font-weight:900;color:var(--teal);font-variant-numeric:tabular-nums}
+.road b{display:block}
+.risk{display:grid;gap:8px}
+.risk div{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;border-left:3px solid var(--warn);padding:4px 0 4px 12px}
+.risk b{color:var(--warn);white-space:nowrap}
+</style>
+
+<div class="wrap">
+<header>
+<p class="kick">TRIATHLON · 九つの光の、一生 · 企画の分析</p>
+<h1>人気ゲームの「やめられない仕組み」を分けて、九人の物語に合うものだけ使う</h1>
+<p class="mut">2026-10-31。数字は公開データではなく、私（Claude）が仕組みを比べてつけた評価です。</p>
+</header>
+
+<section>
+<p class="thesis">結論：<b>「選んで動かす」ではなく「だれを見守るか選ぶ」</b>にすると、ゲームの面白さを入れても「キャラは自分で決めて生きる」という方針を壊しません。ブルアカの絆とモモトーク、ウマ娘の見守る熱さ、どうぶつの森の本物の時間を組み合わせます。</p>
+</section>
+
+<section>
+<h2>1. 人気の仕組みを6つに分ける</h2>
+<p class="mut">0＝ほぼない、3＝その作品の芯。いちばん下の行が今のトライアスロン。</p>
+<div class="scroll"><table>
+<thead><tr><th></th><th>キャラへの愛着</th><th>毎日来る理由</th><th>選ぶ手ごたえ</th><th>本物の時間</th><th>集める・開く</th><th>みんなとつながる</th></tr></thead>
+<tbody id="mx"></tbody>
+</table></div>
+<div class="legend"><span><i class="l0"></i>0</span><span><i class="l1"></i>1</span><span><i class="l2"></i>2</span><span><i class="l3"></i>3</span></div>
+<p>今のサイトは<b>愛着</b>と<b>本物の時間</b>は強いけれど、<b>毎日来る理由</b>、<b>選ぶ手ごたえ</b>、<b>集める・開く</b>が弱い。ここを埋めるのが次の企画です。</p>
+</section>
+
+<section>
+<h2>2. 取り入れるもの、取り入れないもの</h2>
+<div class="grid2" id="pick"></div>
+</section>
+
+<section>
+<h2>3. 組み合わせた形「見守りカレンダー」</h2>
+<p>毎日1回、九人のうち<b>だれの一日を見守るか</b>を選びます。読者はキャラの行動を決めません。見守った回数がその人との絆になり、物語の外側にある小さな話が開いていきます。</p>
+<div class="ring"><svg viewBox="0 0 520 420" role="img" aria-label="一週間の遊びの輪">
+<circle class="arc" cx="260" cy="205" r="150"/>
+<circle class="ctr" cx="260" cy="205" r="62"/>
+<text class="ctrt" x="260" y="200" text-anchor="middle" font-size="16" font-weight="700">一週間の輪</text>
+<text class="ctrt" x="260" y="222" text-anchor="middle" font-size="12">月曜の本編へ戻る</text>
+<g id="nodes"></g>
+</svg></div>
+</section>
+
+<section>
+<h2>4. 気をつけること</h2>
+<div class="risk">
+<div><b>未成年</b><p>九人は高校生なので、恋愛シミュレーション（ときメモ、ペルソナの恋人ルート）の形は使いません。絆は友情と、本人の内側の成長だけにします。</p></div>
+<div><b>書く量</b><p>毎日の一言は1週間で63本になります。1か月分をまとめて書き、日付で自動的に出す形（今の連載と同じ）にして、トークンを抑えます。</p></div>
+<div><b>みんなの数</b><p>全員の票や絆を数えるには Firestore を有効にする必要があります。それまでは自分の記録だけ残ります。</p></div>
+</div>
+</section>
+
+<section>
+<h2>5. 作る順番</h2>
+<ol class="road" id="road"></ol>
+</section>
+</div>
+
+<script>
+var M=[
+ ['ブルーアーカイブ','絆ストーリー・モモトーク',[3,2,1,1,3,1]],
+ ['ウマ娘','育成と見守り',[3,3,2,0,3,1]],
+ ['原神','世界と探索',[2,2,1,1,3,1]],
+ ['ペルソナ5','カレンダーとコープ',[3,1,3,2,2,0]],
+ ['どうぶつの森','本物の時間と季節',[2,3,1,3,2,2]],
+ ['たまごっち','見守るだけ',[2,3,0,3,1,0]],
+ ['Episode・Choices','選ぶ物語',[2,2,3,0,1,1]],
+ ['Reigns','左右に振って選ぶ',[0,1,3,0,1,0]],
+ ['メイプルストーリー2','町とみんな',[1,2,1,1,2,3]],
+ ['今のトライアスロン','v0.61',[3,1,0,2,1,0]]
+];
+document.getElementById('mx').innerHTML=M.map(function(r,i){return '<tr'+(i===M.length-1?' class="us"':'')+'><td class="g">'+r[0]+'<small>'+r[1]+'</small></td>'+r[2].map(function(v){return '<td><span class="c l'+v+'">'+v+'</span></td>'}).join('')+'</tr>'}).join('');
+var P=[
+ ['take','ブルーアーカイブ','絆ストーリーとモモトーク','仲良くなるほど短い話が開く。キャラからチャット風の一言が届く。'],
+ ['take','ウマ娘','手を出せないから熱い','レースは本人が走る。読者は応援しかできない。その距離感が見守る物語と同じ。'],
+ ['take','どうぶつの森','本物の時間','今日の天気や季節が町に出る。「今日の世界」をそのまま使える。'],
+ ['take','ペルソナ5','限られた日数','1日に1人しか見守れない。だれを選ぶか迷うことが遊びになる。'],
+ ['leave','ペルソナ・ときメモ','恋人を選ぶ形','九人は未成年なので使わない。'],
+ ['leave','原神・ウマ娘','ガチャと課金','読む物語には合わない。開く条件は「見守った回数」だけにする。']
+];
+document.getElementById('pick').innerHTML=P.map(function(p){return '<div class="k"><span class="tag '+p[0]+'">'+(p[0]==='take'?'取り入れる':'取り入れない')+' · '+p[1]+'</span><h3>'+p[2]+'</h3><p class="mut">'+p[3]+'</p></div>'}).join('');
+var N=[['月','本編が公開','語り手の灯りがともる'],['火','見守る人を選ぶ','1日1人だけ'],['水','一言が届く','モモトーク風'],['木','絆が深まる','見守った回数'],['金','おまけ話が開く','絆が3で1話'],['土','町の今日','天気・季節・値段'],['日','推しに一票','次の話の予想']];
+var g='';N.forEach(function(n,i){var a=-Math.PI/2+i*2*Math.PI/7,x=260+150*Math.cos(a),y=205+150*Math.sin(a);g+='<circle class="n" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="22"/><text x="'+x.toFixed(1)+'" y="'+(y+5).toFixed(1)+'" text-anchor="middle" font-size="15" font-weight="700">'+n[0]+'</text>';var ty=y+(Math.sin(a)>0.2?40:Math.sin(a)<-0.6?-32:40),tx=x+(Math.cos(a)>0.3?0:Math.cos(a)<-0.3?0:0);g+='<text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700">'+n[1]+'</text><text class="s" x="'+tx.toFixed(1)+'" y="'+(ty+15).toFixed(1)+'" text-anchor="middle" font-size="11">'+n[2]+'</text>'});
+document.getElementById('nodes').innerHTML=g;
+var R=[['v0.62','灯りと推し灯り','読み終えた話で灯りがともる。九人のうち推しを一人選べる。'],['v0.63','見守りカレンダー','毎日1人を選び、その人のチャット風の一言を読む。1か月分を先に書く。'],['v0.64','おまけ話','見守った回数が3になると、その人の短い話が1つ開く。'],['v0.65','第13話の投票','灯籠祭りの分かれ道。全員の数は Firestore を有効にしてから。']];
+document.getElementById('road').innerHTML=R.map(function(r){return '<li><span class="v">'+r[0]+'</span><div><b>'+r[1]+'</b><span class="mut">'+r[2]+'</span></div></li>'}).join('');
+</script>
+
+</body></html>

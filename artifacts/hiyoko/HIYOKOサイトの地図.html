@@ -1,0 +1,216 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>HIYOKOサイトの地図</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+/* Layout: two big maps stacked (今 → 変更後), each = menu row + page cards under it; phone mock at the end */
+:root{
+  --bg:#fbfaf6; --card:#ffffff; --fg:#23211c; --mute:#6c675c; --line:#e4dfd2;
+  --chick:#f5c400; --chick-soft:#fff4c2; --chick-ink:#6b5200;
+  --bad:#d4523a; --bad-soft:#fde6e1; --good:#2f8a5b; --good-soft:#dff3e8;
+  --lock:#5b6bb0; --lock-soft:#e6e9f7;
+  --head:"M PLUS Rounded 1c","Noto Sans JP",system-ui,sans-serif;
+  --body:"Noto Sans JP",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1b1a17; --card:#26241f; --fg:#f2efe6; --mute:#aaa497; --line:#3b382f;
+  --chick:#f5c400; --chick-soft:#3b3214; --chick-ink:#ffd94a;
+  --bad:#ff8a73; --bad-soft:#41231d; --good:#6fd39c; --good-soft:#1c3628;
+  --lock:#a9b5ee; --lock-soft:#262b45; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1b1a17; --card:#26241f; --fg:#f2efe6; --mute:#aaa497; --line:#3b382f;
+  --chick:#f5c400; --chick-soft:#3b3214; --chick-ink:#ffd94a;
+  --bad:#ff8a73; --bad-soft:#41231d; --good:#6fd39c; --good-soft:#1c3628;
+  --lock:#a9b5ee; --lock-soft:#262b45; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:500 17px/1.6 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 60px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--head);text-wrap:balance;margin:0;line-height:1.3}
+h1{font-size:clamp(28px,6vw,42px)}
+h2{font-size:clamp(24px,5vw,32px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lead{color:var(--mute);margin:8px 0 0;font-size:16px}
+.tag{font:800 15px var(--head);padding:4px 14px;border-radius:99px}
+.tag.now{background:var(--bad-soft);color:var(--bad)}
+.tag.new{background:var(--good-soft);color:var(--good)}
+
+/* big numbers */
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.num{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 14px;text-align:center}
+.num b{display:block;font:800 clamp(26px,6vw,40px)/1.1 var(--head);font-variant-numeric:tabular-nums}
+.num b em{font-style:normal;color:var(--good)}
+.num span{color:var(--mute);font-size:15px}
+@media (max-width:560px){.nums{grid-template-columns:1fr}}
+
+/* map */
+.map{display:grid;gap:12px;margin-top:16px}
+.map.now{grid-template-columns:repeat(6,minmax(0,1fr))}
+.map.new{grid-template-columns:repeat(5,minmax(0,1fr))}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.menu{font:800 18px/1.3 var(--head);background:var(--chick);color:#2a2100;border-radius:14px;padding:14px 10px;text-align:center}
+.menu.lock{background:var(--lock-soft);color:var(--lock);border:2px dashed var(--lock)}
+.menu.gone{background:var(--card);color:var(--mute);border:2px dashed var(--line);text-decoration:line-through}
+.menu small{display:block;font:500 13px var(--body)}
+.pg{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;line-height:1.4}
+.pg small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.pg.dup{border-color:var(--bad);background:var(--bad-soft)}
+.pg.orphan{border-style:dashed;border-color:var(--bad)}
+.pg.tab{border-color:var(--good);border-width:3px;font:800 18px/1.3 var(--head)}
+.pg.tab small{font:500 14px/1.5 var(--body)}
+.grp{font-size:13px;font-weight:700;color:var(--mute);margin-top:6px}
+.wide{grid-column:span 2}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:14px;font-size:15px;color:var(--mute)}
+.legend i{display:inline-block;width:18px;height:18px;border-radius:5px;border:2px solid var(--line);vertical-align:-3px;margin-right:6px}
+.legend i.d{border-color:var(--bad);background:var(--bad-soft)}
+.legend i.o{border-color:var(--bad);border-style:dashed}
+.legend i.l{border-color:var(--lock);border-style:dashed;background:var(--lock-soft)}
+.foot{margin-top:12px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px;color:var(--mute)}
+.foot b{color:var(--fg)}
+@media (max-width:820px){
+  .map.now,.map.new{grid-template-columns:1fr 1fr}
+  .wide{grid-column:span 2}
+}
+@media (max-width:460px){.map.now,.map.new{grid-template-columns:1fr}.wide{grid-column:auto}}
+
+/* problems */
+.probs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.prob{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px}
+.prob b{font:800 19px var(--head);display:block;margin-bottom:4px}
+@media (max-width:720px){.probs{grid-template-columns:1fr}}
+
+/* phone */
+.phones{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.phone{width:300px;max-width:100%;border:10px solid var(--fg);border-radius:38px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+.ph-top{padding:14px 14px 8px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.ph-top b{font:800 18px var(--head)}
+.badge{font-size:11px;font-weight:700;background:var(--chick-soft);color:var(--chick-ink);padding:2px 8px;border-radius:99px}
+.ph-body{padding:14px;display:flex;flex-direction:column;gap:10px;min-height:330px}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px}
+.seg span{flex:1;text-align:center;font-weight:700;padding:6px 0;border-radius:9px;font-size:15px}
+.seg span.on{background:var(--card)}
+.tabs{display:flex;gap:6px;overflow-x:auto}
+.tabs span{white-space:nowrap;font-size:14px;font-weight:700;padding:6px 10px;border-radius:99px;border:2px solid var(--line)}
+.tabs span.on{border-color:var(--good);color:var(--good)}
+.blk{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;font-size:14px;color:var(--mute)}
+.blk b{display:block;color:var(--fg);font-size:16px}
+.bar{display:flex;align-items:flex-end;gap:5px;height:60px;margin-top:8px}
+.bar i{flex:1;background:var(--chick);border-radius:4px 4px 0 0}
+.ph-nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--card)}
+.ph-nav span{text-align:center;padding:8px 0 10px;font-size:12px;font-weight:700;color:var(--mute)}
+.ph-nav span::before{content:"";display:block;width:22px;height:22px;margin:0 auto 3px;border-radius:7px;background:var(--line)}
+.ph-nav span.on{color:var(--fg)}
+.ph-nav span.on::before{background:var(--chick)}
+.cap{text-align:center;color:var(--mute);font-size:15px;margin-top:8px}
+.note{background:var(--chick-soft);color:var(--chick-ink);border-radius:16px;padding:16px 18px;font-weight:700}
+</style>
+
+<div class="wrap">
+
+<header>
+  <h1>HIYOKOサイトの地図</h1>
+  <p class="lead">今のサイトと、変更後のサイトを並べました。サイトはまだ変えていません。</p>
+</header>
+
+<section class="nums" aria-label="変わること">
+  <div class="num"><b>6 → <em>4</em></b><span>上のメニュー</span></div>
+  <div class="num"><b>13 → <em>4</em></b><span>SNS分析のページ</span></div>
+  <div class="num"><b>5 → <em>1</em></b><span>グループ分けがある場所</span></div>
+</section>
+
+<!-- NOW -->
+<section>
+  <h2><span class="tag now">今</span>メニュー6つ、ページ21こ</h2>
+  <div class="map now">
+    <div class="col"><div class="menu">ホーム</div></div>
+    <div class="col"><div class="menu">HIYOKOを知る</div>
+      <div class="pg">HIYOKOとは</div><div class="pg">目的</div><div class="pg">キャラクター</div></div>
+    <div class="col"><div class="menu">公式リンク</div></div>
+    <div class="col wide"><div class="menu">SNS分析</div>
+      <div class="grp">SNS分析</div>
+      <div class="pg dup">SNS分析トップ<small>中に「コンテンツ」タブ</small></div>
+      <div class="pg">KPI一覧</div>
+      <div class="grp">X</div>
+      <div class="pg dup">Xの概要<small>中に「コンテンツ4グループ」</small></div>
+      <div class="pg">X 月間分析</div>
+      <div class="pg dup">X 投稿とKPI<small>名前は「月間KPI分析」</small></div>
+      <div class="pg">X レポート（17本）</div>
+      <div class="pg dup orphan">X コンテンツボード<small>リンク1つだけ</small></div>
+      <div class="pg orphan">X 悩み→解決の企画<small>どこからも行けない</small></div>
+      <div class="grp">Instagram</div>
+      <div class="pg dup">IGの概要<small>中に「コンテンツ3グループ」</small></div>
+      <div class="pg dup">IG 投稿とKPI</div>
+      <div class="pg dup">IG コンテンツ3グループ</div>
+      <div class="grp">過去の分析</div>
+      <div class="pg dup">11月 ABCD分析</div>
+      <div class="pg dup">Aの投稿ランキング</div>
+    </div>
+    <div class="col"><div class="menu">ニュース</div></div>
+    <div class="col"><div class="menu lock">🔒 社内資料<small>会員だけ</small></div>
+      <div class="pg">企画・目標</div><div class="pg">振り返り</div></div>
+  </div>
+  <div class="legend">
+    <span><i class="d"></i>同じような中身がほかにもある</span>
+    <span><i class="o"></i>たどり着きにくい</span>
+    <span><i class="l"></i>会員だけに見える</span>
+  </div>
+</section>
+
+<section>
+  <h2>迷う理由は3つ</h2>
+  <div class="probs">
+    <div class="prob"><b>同じ中身が5か所</b>「投稿のグループ分け」が、SNS分析トップ・Xの概要・Xコンテンツボード・IGの概要・IGコンテンツ3グループにあります。</div>
+    <div class="prob"><b>数字のページが3つ</b>KPI一覧、X 投稿とKPI、IG 投稿とKPI。どれを見ればいいか迷います。</div>
+    <div class="prob"><b>スマホで3回開く</b>下のタブ → 「このコーナーのページ」 → 「このページの目次」と、開くものが多いです。</div>
+  </div>
+</section>
+
+<!-- NEW -->
+<section>
+  <h2><span class="tag new">変更後</span>メニュー4つ、SNS分析は4タブ</h2>
+  <div class="map new">
+    <div class="col"><div class="menu">ホーム</div>
+      <div class="pg">最新の分析・レポートへのボタン<small>いちばんよく使う所へすぐ行ける</small></div>
+      <div class="pg">お知らせ（最新3件）</div></div>
+    <div class="col wide"><div class="menu">SNS分析</div>
+      <div class="pg tab">① 分析トップ<small>X／IG切り替え。流れと「どんな投稿が強い？」<br>← SNS分析トップ、X・IGの概要、Xコンテンツボード、IGコンテンツ3グループ、11月ABCD、Aランキング</small></div>
+      <div class="pg tab">② 月ごと<small>1年の流れと、月ごとの理由<br>← X 月間分析</small></div>
+      <div class="pg tab">③ 投稿一覧<small>X／IGの全投稿を並べ替え<br>← KPI一覧、X・IG 投稿とKPI</small></div>
+      <div class="pg tab">④ レポート<small>レポート掲示板（そのまま）<br>← X 悩み→解決の企画も、ここに1本として入れる</small></div>
+    </div>
+    <div class="col"><div class="menu">HIYOKOを知る</div>
+      <div class="pg">1ページにまとめる<small>しくみ・目的・キャラクターを見出しで</small></div></div>
+    <div class="col"><div class="menu">公式リンク</div>
+      <div class="pg">そのまま</div></div>
+  </div>
+  <div class="map new" style="margin-top:12px">
+    <div class="col"><div class="menu lock">🔒 社内資料<small>会員だけ・一般の人には出ない</small></div></div>
+    <div class="col"><div class="menu gone">ニュース<small>メニューから外す</small></div></div>
+  </div>
+  <div class="foot"><b>ニュース</b>は、ページ下のリンクとホームの「お知らせ」から読めます。<b>古いURL</b>は新しいページへ自動で移るので、リンク切れはありません。</div>
+</section>
+
+<!-- PHONE -->
+<section>
+  <h2>スマホではこう見えます</h2>
+  <div class="phones">
+    <div>
+      <div class="phone" role="img" aria-label="変更後のSNS分析画面のイメージ">
+        <div class="ph-top"><b>SNS分析</b><span class="badge">非公式ファンサイト</span></div>
+        <div class="ph-body">
+          <div class="seg"><span class="on">X</span><span>Instagram</span></div>
+          <div class="tabs"><span class="on">分析トップ</span><span>月ごと</span><span>投稿一覧</span><span>レポート</span></div>
+          <div class="blk"><b>これまでの流れ</b>週ごとのインプレッション
+            <div class="bar"><i style="height:40%"></i><i style="height:55%"></i><i style="height:35%"></i><i style="height:60%"></i><i style="height:75%"></i><i style="height:90%"></i></div></div>
+          <div class="blk"><b>どんな投稿が強い？</b>グループ分けはここ1か所だけ</div>
+        </div>
+        <div class="ph-nav"><span>ホーム</span><span class="on">SNS分析</span><span>知る</span><span>リンク</span></div>
+      </div>
+      <p class="cap">下のタブ → 上のタブ。2回で目的の場所へ</p>
+    </div>
+  </div>
+</section>
+
+<p class="note">守ること：どのページにも「非公式ファンサイト」を表示。社内資料は会員にだけ見せ、一般の人にはメニューにもリンクにも出しません。</p>
+
+</div>
+
+</body></html>

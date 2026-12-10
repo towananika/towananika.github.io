@@ -1,0 +1,474 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found]){display:none!important}</style></head><body>
+<title>間合い 構成の見直し</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+
+<style>
+  /* 間合い本体のトークンをそのまま使う。
+     見直しの資料が本体と違う顔をしていたら、判断がぶれるため */
+  :root {
+    --bg: #f5f1e9;
+    --surface: #fbf9f4;
+    --line: #e2dac8;
+    --ink: #2b2924;
+    --muted: #8a8271;
+    --wood: #93704b;
+    --wood-soft: #ece1d0;
+    --sky: #6f93ab;  --sky-soft: #e4ecf1;
+    --sea: #4a7d85;  --sea-soft: #e0eaea;
+    --leaf: #6f8a63; --leaf-soft: #e6ece1;
+    --strike: #b5624f;
+
+    --mincho: "Shippori Mincho", "Hiragino Mincho ProN", serif;
+    --gothic: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1c1a16;
+      --surface: #242119;
+      --line: #38332a;
+      --ink: #ede8dd;
+      --muted: #a89e8a;
+      --wood: #c99f74;
+      --wood-soft: #382d20;
+      --sky: #8fb0c6;  --sky-soft: #26313a;
+      --sea: #78a8ae;  --sea-soft: #1f2c2e;
+      --leaf: #93ac88; --leaf-soft: #242c21;
+      --strike: #d08a76;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #1c1a16;
+    --surface: #242119;
+    --line: #38332a;
+    --ink: #ede8dd;
+    --muted: #a89e8a;
+    --wood: #c99f74;
+    --wood-soft: #382d20;
+    --sky: #8fb0c6;  --sky-soft: #26313a;
+    --sea: #78a8ae;  --sea-soft: #1f2c2e;
+    --leaf: #93ac88; --leaf-soft: #242c21;
+    --strike: #d08a76;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--gothic);
+    font-size: 15px;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 72px 24px 120px;
+    display: flex;
+    flex-direction: column;
+    gap: 72px;
+  }
+
+  /* ── 見出し ── */
+  .lede { display: flex; flex-direction: column; gap: 14px; }
+  .wordmark {
+    font-family: var(--mincho);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-indent: 0.3em;
+    margin: 0;
+  }
+  .lede h1 {
+    font-family: var(--mincho);
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    margin: 0;
+    color: var(--wood);
+    text-wrap: balance;
+  }
+  .lede p {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  section { display: flex; flex-direction: column; gap: 24px; }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 10px;
+  }
+  .sec-no {
+    font-family: var(--mincho);
+    font-size: 13px;
+    color: var(--wood);
+    letter-spacing: 0.1em;
+  }
+  .sec-head h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── 構成図 ── */
+  .maps { display: grid; gap: 28px; }
+  @media (min-width: 760px) { .maps { grid-template-columns: 1fr 1fr; } }
+
+  .map {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .map-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    margin: 0;
+  }
+  .node {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .node-head {
+    font-size: 13.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .swatch {
+    width: 8px; height: 8px; border-radius: 50%;
+    flex: 0 0 auto;
+  }
+  .t-sky .swatch { background: var(--sky); }
+  .t-sea .swatch { background: var(--sea); }
+  .t-leaf .swatch { background: var(--leaf); }
+  .t-wood .swatch { background: var(--wood); }
+  .t-sky .node-head { color: var(--sky); }
+  .t-sea .node-head { color: var(--sea); }
+  .t-leaf .node-head { color: var(--leaf); }
+  .t-wood .node-head { color: var(--wood); }
+
+  .leaves {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-left: 16px;
+  }
+  .leaf-item {
+    font-size: 12.5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .t-sky .leaf-item { background: var(--sky-soft); border-color: transparent; }
+  .t-sea .leaf-item { background: var(--sea-soft); border-color: transparent; }
+  .t-leaf .leaf-item { background: var(--leaf-soft); border-color: transparent; }
+  .t-wood .leaf-item { background: var(--wood-soft); border-color: transparent; }
+
+  .map-rule { height: 1px; background: var(--line); margin: 2px 0; }
+
+  .aside-line {
+    font-size: 12px;
+    color: var(--muted);
+    padding-left: 16px;
+    margin: 0;
+  }
+  .aside-line b { color: var(--strike); font-weight: 500; }
+
+  /* ── 所見 ── */
+  .findings { display: flex; flex-direction: column; gap: 0; }
+  .finding {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 4px 14px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .finding:last-child { border-bottom: none; }
+  .f-no {
+    font-family: var(--mincho);
+    font-size: 15px;
+    color: var(--wood);
+    line-height: 1.6;
+  }
+  .f-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .f-title { font-weight: 700; font-size: 14.5px; margin: 0; }
+  .f-text { margin: 0; font-size: 13.5px; max-width: 62ch; }
+  .f-ev {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    margin: 0;
+  }
+
+  /* ── 原則 ── */
+  .principles { display: grid; gap: 14px; }
+  @media (min-width: 640px) { .principles { grid-template-columns: 1fr 1fr; } }
+  .principle {
+    border-left: 2px solid var(--wood);
+    padding: 2px 0 2px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .principle b { font-size: 13.5px; }
+  .principle span { font-size: 13px; color: var(--muted); }
+
+  /* ── 判断が要る点 ── */
+  .calls { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .call {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .call b { font-size: 13.5px; }
+  .call span { font-size: 13px; color: var(--muted); }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+</style>
+
+<div class="page">
+
+  <header class="lede">
+    <p class="wordmark">間合い</p>
+    <h1>構成の見直し</h1>
+    <p>道具が11に増えて、群の分け方が動詞と対象で混ざっている。分類を一本の軸に揃え、道具でないものをタイルから外す提案。</p>
+  </header>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">現在</span>
+      <h2>いまの構成と、提案する構成</h2>
+    </div>
+
+    <div class="maps">
+
+      <div class="map">
+        <p class="map-title">いま</p>
+
+        <div class="node t-sky">
+          <span class="node-head"><span class="swatch"></span>はかる</span>
+          <div class="leaves">
+            <span class="leaf-item">タイマー</span>
+            <span class="leaf-item">ストップ</span>
+            <span class="leaf-item">カウンター</span>
+          </div>
+        </div>
+
+        <div class="node t-sea">
+          <span class="node-head"><span class="swatch"></span>くらべる</span>
+          <div class="leaves">
+            <span class="leaf-item">給油くらべ</span>
+            <span class="leaf-item">為替</span>
+            <span class="leaf-item">現在価値</span>
+          </div>
+        </div>
+
+        <div class="node t-leaf">
+          <span class="node-head"><span class="swatch"></span>お金と住まい</span>
+          <div class="leaves">
+            <span class="leaf-item">住居の重み</span>
+            <span class="leaf-item">資産</span>
+            <span class="leaf-item">家賃vs保有</span>
+            <span class="leaf-item">チョンセ融資</span>
+            <span class="leaf-item">株vs不動産</span>
+          </div>
+        </div>
+
+        <div class="node t-wood">
+          <span class="node-head"><span class="swatch"></span>その他</span>
+          <div class="leaves">
+            <span class="leaf-item">設定</span>
+          </div>
+        </div>
+
+        <div class="map-rule"></div>
+        <p class="aside-line">計算式と前提 — 入口が4つ（設定・検索・下部リンク・旧URL転送）</p>
+        <p class="aside-line"><b>隠れたタブバー</b> — 表示されないまま残り、道具の名前を供給している</p>
+      </div>
+
+      <div class="map">
+        <p class="map-title">提案</p>
+
+        <div class="node t-sky">
+          <span class="node-head"><span class="swatch"></span>時間</span>
+          <div class="leaves">
+            <span class="leaf-item">タイマー</span>
+            <span class="leaf-item">ストップ</span>
+            <span class="leaf-item">カウンター</span>
+          </div>
+        </div>
+
+        <div class="node t-sea">
+          <span class="node-head"><span class="swatch"></span>お金</span>
+          <div class="leaves">
+            <span class="leaf-item">給油くらべ</span>
+            <span class="leaf-item">為替</span>
+            <span class="leaf-item">現在価値</span>
+            <span class="leaf-item">資産</span>
+          </div>
+        </div>
+
+        <div class="node t-leaf">
+          <span class="node-head"><span class="swatch"></span>住まい</span>
+          <div class="leaves">
+            <span class="leaf-item">住居の重み</span>
+            <span class="leaf-item">家賃vs保有</span>
+            <span class="leaf-item">チョンセ融資</span>
+            <span class="leaf-item">株vs不動産</span>
+          </div>
+        </div>
+
+        <div class="map-rule"></div>
+        <p class="aside-line">設定 — タイルから外し、ヘッダーの小さな入口に常駐</p>
+        <p class="aside-line">計算式と前提 — 入口を2つに（設定・下部リンク）。検索は残す</p>
+        <p class="aside-line">タブバーの markup を削除し、名前は定数に移す</p>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">所見</span>
+      <h2>見直しの根拠</h2>
+    </div>
+
+    <div class="findings">
+
+      <div class="finding">
+        <span class="f-no">一</span>
+        <div class="f-body">
+          <p class="f-title">分類の軸が二本ある</p>
+          <p class="f-text">「はかる」「くらべる」は動詞、「お金と住まい」は対象。軸が混ざっているため、家賃vs保有と株vs不動産は文字どおり「くらべる」道具なのに別の群にいる。使う人は、探すたびにどちらの軸で考えるかを切り替えることになる。</p>
+          <p class="f-ev">index.html:4392 — MENU_GROUPS</p>
+        </div>
+      </div>
+
+      <div class="finding">
+        <span class="f-no">二</span>
+        <div class="f-body">
+          <p class="f-title">1項目のために見出しがある</p>
+          <p class="f-text">「その他」の中身は設定だけ。しかも設定は道具ではなく、アプリ自体の機能。道具と同じタイルに並ぶと、種類の違うものが同列に見える。</p>
+          <p class="f-ev">index.html:4396 — { head: "その他", keys: ["settings"] }</p>
+        </div>
+      </div>
+
+      <div class="finding">
+        <span class="f-no">三</span>
+        <div class="f-body">
+          <p class="f-title">死んだUIに、生きた依存がある</p>
+          <p class="f-text">v1.3でタブ方式をやめた際、タブバーは <code>display: none</code> で隠しただけで残った。ところが道具の名前を返す <code>tabLabel()</code> が、その隠れたボタンから文字列を読んでいる。見えないUIが、見えるUIの土台になっている状態。</p>
+          <p class="f-ev">index.html:1005 — .tab-bar { display: none; } ／ index.html:4406 — tabLabel()</p>
+        </div>
+      </div>
+
+      <div class="finding">
+        <span class="f-no">四</span>
+        <div class="f-body">
+          <p class="f-title">同じ場所への入口が4つある</p>
+          <p class="f-text">「計算式と前提」へは、設定のボタン・検索・ページ下部のリンク・旧 <code>#/about</code> の転送で行ける。引用されやすさのための設計だが、迷いを減らす道具としては入口が多い。転送は残し、押せる入口は2つで足りる。</p>
+          <p class="f-ev">CHANGELOG.md — v1.8「たどり着き方は4つ」</p>
+        </div>
+      </div>
+
+      <div class="finding">
+        <span class="f-no">五</span>
+        <div class="f-body">
+          <p class="f-title">名前が中身より狭い</p>
+          <p class="f-text">「住居の重み」は住居だけでなく、食費・通信を含む固定費全体を扱う。名前から中身が想像できないと、検索とタイルの両方で見つけにくくなる。</p>
+          <p class="f-ev">index.html:4429 — TOOL_DESC.cost「どの固定費を削ると効くか」</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">原則</span>
+      <h2>無印の考え方に照らすと</h2>
+    </div>
+
+    <div class="principles">
+      <div class="principle">
+        <b>分類を増やさない</b>
+        <span>4群を3群に。群の名前は対象を表す名詞ひとつに揃える。</span>
+      </div>
+      <div class="principle">
+        <b>用途に素直</b>
+        <span>設定は道具ではないので、道具の棚に置かない。</span>
+      </div>
+      <div class="principle">
+        <b>使わないものを持たない</b>
+        <span>表示されないタブバーは、markupごと外す。</span>
+      </div>
+      <div class="principle">
+        <b>これでいい</b>
+        <span>入口は足りていればよい。多いほど親切とは限らない。</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">保留</span>
+      <h2>判断が要る点</h2>
+    </div>
+
+    <ul class="calls">
+      <li class="call">
+        <b>資産は「お金」か「住まい」か</b>
+        <span>提案では「お金」に置いた。純資産と現金比率の棚卸しで、住居に限らないため。ただし住まいの判断材料として使う場面も多い。</span>
+      </li>
+      <li class="call">
+        <b>株vs不動産は「お金」か「住まい」か</b>
+        <span>提案では「住まい」に置いた。不動産を持つかどうかの判断だから。投資の道具として見るなら「お金」が正しい。</span>
+      </li>
+      <li class="call">
+        <b>「住居の重み」を改名するか</b>
+        <span>中身は固定費全体。名前を変えると、共有済みのURLや検索の記憶と食い違う。</span>
+      </li>
+    </ul>
+  </section>
+
+  <footer>
+    現状は towananika/tool の v1.9 時点。所見の行番号は未pushの変更を含む作業ツリーのもの。
+  </footer>
+
+</div>
+
+</body></html>

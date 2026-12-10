@@ -1,0 +1,152 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>トライアスロン 小さな戦い</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: one column; side-view field, touch pad, then stat sheet */
+:root{--bg:#f1ece0;--card:#e7e0cf;--sky:#e3e6dc;--fg:#3b362e;--mute:#7a7264;--line:#cfc4ac;--r:#b5543c;--g:#5d7f4e;--b:#3f6b8a;--hi:#c9a65a;--foe:#6b5a48;
+--f:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f231e;--card:#2a2f28;--sky:#262b25;--fg:#e4e1d3;--mute:#a49f8e;--line:#454c40;--r:#d98a6f;--g:#8fb07e;--b:#86aecb;--hi:#d1bf91;--foe:#b8a68f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1f231e;--card:#2a2f28;--sky:#262b25;--fg:#e4e1d3;--mute:#a49f8e;--line:#454c40;--r:#d98a6f;--g:#8fb07e;--b:#86aecb;--hi:#d1bf91;--foe:#b8a68f;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f);line-height:1.6}
+.w{max-width:620px;margin:0 auto;padding-block:14px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:10px}
+h1{font-size:1.25rem;margin:0}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.top span{color:var(--mute);font-size:.85rem;font-variant-numeric:tabular-nums}
+canvas{width:100%;height:auto;background:var(--sky);border-radius:10px;display:block;touch-action:none}
+.pad{display:grid;grid-template-columns:1fr 1fr 1.2fr 1.4fr;gap:8px;user-select:none;-webkit-user-select:none}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:40px;touch-action:manipulation}
+.pad button{min-height:56px;font-size:.95rem;padding:8px 4px;white-space:nowrap}
+.pad .atk{background:var(--r);border-color:var(--r);color:var(--bg)}
+button[aria-pressed="true"]{background:var(--g);border-color:var(--g);color:var(--bg)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.go{background:var(--fg);color:var(--bg);border-color:var(--fg);width:100%}
+.log{font-size:.85rem;color:var(--mute);min-height:3.4em;margin:0;padding:0;list-style:none}
+.sheet{background:var(--card);border-radius:10px;padding:12px;display:grid;gap:10px}
+.sheet h2{font-size:1rem;margin:0;display:flex;justify-content:space-between}
+.grp{display:grid;gap:4px}
+.grp b{font-size:.8rem;letter-spacing:.05em}
+.st{display:grid;grid-template-columns:4.6em 1fr 2.2em 2.6em;gap:8px;align-items:center;font-size:.88rem}
+.st small{color:var(--mute);font-size:.75rem}
+.st .v{text-align:right;font-variant-numeric:tabular-nums}
+.st button{min-height:32px;padding:2px 0}
+.wp{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.wp button{font-size:.85rem;padding:6px 2px;line-height:1.3}
+.wp small{display:block;font-size:.7rem;opacity:.8}
+.note{font-size:.75rem;color:var(--mute);margin:0}
+</style>
+
+<div class="w">
+<div class="top"><h1>小さな戦い</h1><span id="hud"></span></div>
+<canvas id="cv" width="620" height="260" aria-label="戦いの場"></canvas>
+<div class="pad" id="pad">
+<button id="k-l" data-k="l" aria-label="左へ">◀</button>
+<button id="k-r" data-k="r" aria-label="右へ">▶</button>
+<button id="k-j" data-k="j">ジャンプ</button>
+<button id="k-a" data-k="a" class="atk">攻撃</button>
+</div>
+<button id="go" class="go">戦いへ</button>
+<ul class="log" id="log"></ul>
+<p class="note">キーボード：← → 移動、↑ かスペースでジャンプ、Z か J で攻撃。</p>
+
+<div class="sheet">
+<h2><span id="lvl"></span><span id="pts"></span></h2>
+<div class="wp" id="wps"></div>
+<div id="stats"></div>
+<button id="reset">はじめから</button>
+<p class="note">拳・剣は近くの相手をたたく・ふる（近接）。投てきは弧をえがいて飛び、銃はまっすぐ撃つ（遠隔）。杖は魔法でMPを使う。大ナマズの水弾はジャンプでよけられる。レベルが上がると3ポイント振れる。スキルはあとで足す。</p>
+</div>
+</div>
+
+<script>
+const STATS=[["R","体","ATK","攻撃","強くたたく"],["R","体","DEF","防御","たたかれても平気"],["R","体","HP","体力","倒れにくい"],
+["G","技","RAN","射程","遠くまで届く"],["G","技","ATS","攻撃速度","手数が多い"],["G","技","SPD","速さ","速く動ける"],
+["B","知","MAG","魔法","杖の強さ"],["B","知","RES","抵抗","魔法に強い"],["B","知","MP","MP","魔法を多く使える"]];
+const WP={fist:{n:"拳",r:1.1,mul:1.0,ats:1.3,shot:0,mag:0,d:"近接・速い"},sword:{n:"剣",r:1.8,mul:1.35,ats:1,shot:0,mag:0,d:"近接・ふる"},
+throw:{n:"投てき",r:6,mul:1.1,ats:.8,shot:2,mag:0,d:"遠隔・投げる"},gun:{n:"銃",r:8,mul:.8,ats:.85,shot:1,mag:0,d:"遠隔・撃つ"},staff:{n:"杖",r:6,mul:1.3,ats:.9,shot:1,mag:1,d:"遠隔・魔法"}};
+const FOE={rabbit:{n:"角ウサギ",hp:12,atk:3,def:1,res:0,ran:.9,ats:1.3,spd:2.4,shot:0,mag:0,xp:3,w:.8,h:.7},
+dog:{n:"夜犬",hp:22,atk:6,def:3,res:1,ran:1.1,ats:1.3,spd:1.7,shot:0,mag:0,xp:5,w:1.1,h:.9},
+fish:{n:"大ナマズ",hp:30,atk:6,def:2,res:4,ran:7,ats:2.2,spd:.5,shot:1,mag:1,xp:7,w:1.5,h:1}};
+const L=36,$=id=>document.getElementById(id),G=26,KEY={};
+let P,B=null,logs=[];
+function fresh(){const s={};STATS.forEach(x=>s[x[2]]=3);return{lv:1,xp:0,pts:0,stage:1,w:"fist",s}}
+function load(){try{const j=JSON.parse(localStorage.getItem("tri-mini-v2"));if(j&&j.s)return j}catch(e){}return fresh()}
+function save(){try{localStorage.setItem("tri-mini-v2",JSON.stringify(P))}catch(e){}}
+P=load();
+const need=()=>P.lv*10;
+function pStats(){const s=P.s,w=WP[P.w];return{hp:20+s.HP*5,mp:5+s.MP*3,atk:s.ATK,def:s.DEF,res:s.RES,magp:s.MAG,
+ ran:w.r+s.RAN*(w.shot?.3:.08),gap:1.1/((1+s.ATS*.08)*w.ats),spd:3+s.SPD*.35,mul:w.mul,mag:w.mag,shot:w.shot}}
+function dmg(a,m,isMag,d){const v=isMag?a.magp:a.atk,dv=isMag?d.res:d.def;return Math.max(1,Math.round(v*m*1.5-dv*.8))}
+function say(t){logs.unshift(t);logs=logs.slice(0,3);$("log").innerHTML=logs.map(x=>`<li>${x}</li>`).join("")}
+function mkFoes(st){const k=st===1?["rabbit","rabbit"]:st===2?["rabbit","dog","rabbit"]:st===3?["fish","rabbit","dog"]:
+ Array.from({length:2+Math.ceil(st/2)},(_,i)=>["rabbit","dog","fish"][(st*7+i*5)%3]);
+ const sc=1+.15*(st-1);return k.map((t,i)=>{const f=FOE[t],hp=Math.round(f.hp*sc);return{...f,t,hp,max:hp,atk:f.atk*sc,magp:f.atk*sc,def:f.def*sc,res:f.res*sc,
+  x:14+i*6+(i%2)*2,y:0,vy:0,kb:0,cd:1.2+i*.3,face:-1}})}
+function start(){const ps=pStats();B={p:{...ps,x:3,y:0,vy:0,cur:ps.hp,curMp:ps.mp,cd:0,face:1,swing:0,hurt:0},f:mkFoes(P.stage),sh:[],fl:[],end:null,cam:0};
+ logs=[];say(`第${P.stage}戦：${B.f.map(f=>f.n).join("・")}`);ui();$("cv").focus?.()}
+function attack(){const p=B.p;if(p.cd>0)return;if(p.mag&&p.curMp<3){say("MPが足りない。");p.cd=.3;return}
+ if(p.mag)p.curMp-=3;p.cd=p.gap;p.swing=.15;
+ if(p.shot){const arc=p.shot===2;B.sh.push({x:p.x+p.face*.5,y:p.y+(arc?.8:.6),vx:p.face*(arc?10:14),vy:arc?2.6:0,grav:arc,left:p.ran*(arc?1.5:1),own:"p",mag:p.mag,c:p.mag?"--b":"--hi"});return}
+ let hit=0;for(const f of B.f){if(f.hp<=0)continue;const dx=(f.x-p.x)*p.face;if(dx>-.2&&dx<=p.ran+f.w/2&&Math.abs(f.y-p.y)<1.2){hitFoe(f,dmg(p,p.mul,0,f));hit=1}}}
+function hitFoe(f,d){f.hp-=d;f.kb=.15;f.x+=.35*Math.sign(f.x-B.p.x);B.fl.push({x:f.x,y:f.y+f.h+.4,t:0,txt:"-"+d,c:"--fg"});if(f.hp<=0)say(`${f.n}を倒した。`)}
+function hitP(d){const p=B.p;if(p.hurt>0)return;p.cur-=d;p.hurt=.5;B.fl.push({x:p.x,y:p.y+1.6,t:0,txt:"-"+d,c:"--r"})}
+function step(dt){if(!B||B.end)return;const p=B.p,alive=B.f.filter(f=>f.hp>0);
+ if(!alive.length){B.end="win";const xp=B.f.reduce((a,f)=>a+f.xp,0);P.xp+=xp;let up=0;while(P.xp>=need()){P.xp-=need();P.lv++;P.pts+=3;up++}
+  P.stage++;save();say(`勝った！ 経験 +${xp}`+(up?`。レベル ${P.lv}（+${up*3}ポイント）`:""));ui();return}
+ if(p.cur<=0){B.end="lose";save();say("倒れた……。スタットや武器を見直して、もう一度。");ui();return}
+ const mv=(KEY.r?1:0)-(KEY.l?1:0);if(mv)p.face=mv;p.x=Math.max(.5,Math.min(L-.5,p.x+mv*p.spd*dt));
+ if(KEY.j&&p.y<=0){p.vy=9.5}p.vy-=G*dt;p.y=Math.max(0,p.y+p.vy*dt);if(p.y===0&&p.vy<0)p.vy=0;
+ if(KEY.a)attack();p.cd-=dt;p.swing-=dt;p.hurt-=dt;p.curMp=Math.min(p.mp,p.curMp+(.5+P.s.MP*.06)*dt);
+ for(const f of alive){const dx=p.x-f.x,dist=Math.abs(dx);f.face=Math.sign(dx)||-1;f.kb-=dt;f.cd-=dt;
+  if(f.kb<=0&&dist>f.ran*.8)f.x+=f.spd*dt*f.face;
+  if(f.cd<=0&&dist<=f.ran){f.cd=f.ats;if(f.shot)B.sh.push({x:f.x+f.face*.7,y:.5,vx:f.face*7,left:f.ran+2,own:"f",mag:1,src:f,c:"--b"});
+   else if(Math.abs(p.y-f.y)<1)hitP(dmg(f,1,0,p))}}
+ for(const s of B.sh){const d=s.vx*dt;s.x+=d;s.left-=Math.abs(d);if(s.grav){s.vy-=G*.6*dt;s.y+=s.vy*dt;if(s.y<=0)s.left=0}
+  if(s.own==="p"){for(const f of alive)if(f.hp>0&&Math.abs(f.x-s.x)<f.w/2+.25&&s.y<f.y+f.h+.4){hitFoe(f,dmg(p,p.mul,s.mag,f));s.left=0;break}}
+  else if(Math.abs(p.x-s.x)<.4&&p.y<.9){hitP(dmg(s.src,1,1,p));s.left=0}}
+ B.sh=B.sh.filter(s=>s.left>0);B.fl=B.fl.filter(e=>(e.t+=dt)<.8);
+ const vw=$("cv").width/($("cv").height/9);B.cam+=((p.x-vw*.4)-B.cam)*Math.min(1,dt*5);B.cam=Math.max(0,Math.min(L-vw,B.cam))}
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function draw(){const c=$("cv"),g=c.getContext("2d"),W=c.width,H=c.height,u=H/9,gy=H-u*1.6;g.clearRect(0,0,W,H);
+ const cam=B?B.cam:0,X=x=>(x-cam)*u,Y=y=>gy-y*u;
+ g.fillStyle=css("--line");g.fillRect(0,gy,W,H-gy);g.fillStyle=css("--card");for(let i=0;i<L;i+=3)g.fillRect(X(i),gy+u*.3,u*1.2,u*.15);
+ g.textAlign="center";g.font=`${Math.round(u*.42)}px sans-serif`;
+ if(!B){g.fillStyle=css("--mute");g.fillText(`第${P.stage}戦の前。「戦いへ」を押してください`,W/2,H/2);return}
+ const p=B.p;
+ for(const f of B.f){if(f.hp<=0)continue;g.fillStyle=css("--foe");g.globalAlpha=f.kb>0?.6:1;
+  g.beginPath();g.ellipse(X(f.x),Y(f.y+f.h/2),f.w/2*u,f.h/2*u,0,0,7);g.fill();g.globalAlpha=1;
+  g.fillStyle=css("--bg");g.fillText(f.n[0],X(f.x),Y(f.y+f.h/2)+u*.15);
+  g.fillStyle=css("--card");g.fillRect(X(f.x)-u*.6,Y(f.h+.35),u*1.2,u*.12);g.fillStyle=css("--foe");g.fillRect(X(f.x)-u*.6,Y(f.h+.35),u*1.2*f.hp/f.max,u*.12)}
+ if(p.swing>0&&!p.shot){const k=1-p.swing/.15,a0=p.face>0?-1.4+k*1.8:Math.PI+1.4-k*1.8;g.strokeStyle=css("--hi");g.lineWidth=u*.14;g.lineCap="round";g.beginPath();g.moveTo(X(p.x),Y(p.y+.8));g.lineTo(X(p.x)+Math.cos(a0)*p.ran*u,Y(p.y+.8)+Math.sin(a0)*p.ran*u);g.stroke();g.globalAlpha=.25;g.fillStyle=css("--hi");g.beginPath();g.moveTo(X(p.x),Y(p.y+.8));g.arc(X(p.x),Y(p.y+.8),p.ran*u,p.face>0?-1.4:Math.PI-.4,p.face>0?.4:Math.PI+1.4);g.fill();g.globalAlpha=1}
+ g.globalAlpha=p.hurt>0&&Math.floor(p.hurt*20)%2?.4:1;g.fillStyle=css("--r");
+ g.beginPath();g.roundRect(X(p.x)-u*.35,Y(p.y+1.4),u*.7,u*1.4,u*.2);g.fill();
+ g.fillStyle=css("--bg");g.beginPath();g.arc(X(p.x)+p.face*u*.15,Y(p.y+1.1),u*.08,0,7);g.fill();g.globalAlpha=1;
+ for(const s of B.sh){g.fillStyle=css(s.c);g.beginPath();g.arc(X(s.x),Y(s.y),u*(s.mag?.18:.1),0,7);g.fill()}
+ for(const e of B.fl){g.fillStyle=css(e.c);g.globalAlpha=1-e.t/.8;g.fillText(e.txt,X(e.x),Y(e.y+e.t))}g.globalAlpha=1;
+ const bw=W*.32;g.fillStyle=css("--card");g.fillRect(12,12,bw,10);g.fillRect(12,26,bw,6);
+ g.fillStyle=css("--r");g.fillRect(12,12,bw*Math.max(0,p.cur/p.hp),10);g.fillStyle=css("--b");g.fillRect(12,26,bw*p.curMp/p.mp,6);
+ g.textAlign="left";g.fillStyle=css("--fg");g.font=`${Math.round(u*.35)}px sans-serif`;g.fillText(`${Math.max(0,Math.ceil(p.cur))}/${p.hp}`,bw+20,22);
+ if(B.end){g.textAlign="center";g.font=`bold ${Math.round(u*.7)}px sans-serif`;g.fillText(B.end==="win"?"勝利":"敗北",W/2,H*.35)}}
+function ui(){$("hud").textContent=`第${P.stage}戦　Lv${P.lv}　経験 ${P.xp}/${need()}`;
+ $("lvl").textContent=`レベル ${P.lv}`;$("pts").textContent=P.pts?`振れるポイント ${P.pts}`:"";
+ const fighting=B&&!B.end;$("go").disabled=fighting;$("go").textContent=fighting?"戦っています":B&&B.end==="lose"?"もう一度":"戦いへ";
+ $("wps").innerHTML=Object.entries(WP).map(([k,w])=>`<button id="w-${k}" data-w="${k}" aria-pressed="${P.w===k}" ${fighting?"disabled":""}>${w.n}<small>${w.d}</small></button>`).join("");
+ let h="",grp="";for(const [c,cn,k,n,d] of STATS){if(c!==grp){if(grp)h+="</div>";grp=c;h+=`<div class="grp"><b style="color:var(--${c.toLowerCase()})">${c}・${cn}</b>`}
+  h+=`<div class="st"><span>${n}</span><small>${d}</small><span class="v">${P.s[k]}</span><button id="s-${k}" data-s="${k}" ${P.pts&&!fighting?"":"disabled"} aria-label="${n}を上げる">＋</button></div>`}
+ $("stats").innerHTML=h+"</div>"}
+$("wps").onclick=e=>{const b=e.target.closest("[data-w]");if(!b)return;P.w=b.dataset.w;save();ui()};
+$("stats").onclick=e=>{const b=e.target.closest("[data-s]");if(!b||!P.pts)return;P.s[b.dataset.s]++;P.pts--;save();ui()};
+for(const b of document.querySelectorAll("[data-k]")){const k=b.dataset.k,on=e=>{e.preventDefault();KEY[k]=1},off=()=>{KEY[k]=0};
+ b.addEventListener("pointerdown",on);["pointerup","pointerleave","pointercancel"].forEach(t=>b.addEventListener(t,off))}
+const KM={ArrowLeft:"l",ArrowRight:"r",ArrowUp:"j"," ":"j",z:"a",Z:"a",j:"a",J:"a",a:"l",d:"r",w:"j"};
+addEventListener("keydown",e=>{const k=KM[e.key];if(k&&B&&!B.end){KEY[k]=1;e.preventDefault()}});addEventListener("keyup",e=>{const k=KM[e.key];if(k)KEY[k]=0});
+$("go").onclick=()=>start();
+$("reset").onclick=()=>{const r=$("reset");if(r.dataset.ok){P=fresh();B=null;logs=[];$("log").innerHTML="";save();ui();delete r.dataset.ok;r.textContent="はじめから";return}
+ r.dataset.ok=1;r.textContent="もう一度押すと、はじめから"};
+function fit(){const c=$("cv"),w=Math.round(c.clientWidth*(devicePixelRatio||1));c.width=w;c.height=Math.round(w*.56)}
+addEventListener("resize",fit);fit();
+let last=performance.now();function loop(t){const dt=Math.min(.04,(t-last)/1000);last=t;step(dt);draw();requestAnimationFrame(loop)}
+ui();requestAnimationFrame(loop);
+</script>
+
+</body></html>

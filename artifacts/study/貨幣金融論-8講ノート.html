@@ -1,0 +1,445 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>貨幣金融論 8講ノート</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* 学習ノート（とわなにかの view.html と同じ色）＋ 下に質問バー */
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#8a8271;
+          --wood:#93704b; --sage:#74886d; --blue:#5b7a99; --blue-soft:#e0e7ee; --red:#b5583f; --onacc:#fff;
+          --font:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a;
+    --wood:#c99f74; --sage:#9db394; --blue:#8fb0cf; --blue-soft:#1f2a35; --red:#e08b70; --onacc:#1c1a16; color-scheme:dark; } }
+  :root[data-theme="dark"] { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#a89e8a;
+    --wood:#c99f74; --sage:#9db394; --blue:#8fb0cf; --blue-soft:#1f2a35; --red:#e08b70; --onacc:#1c1a16; color-scheme:dark; }
+  * { box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); line-height:1.7; font-family:var(--font);
+         padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+  main { max-width:520px; margin:0 auto; padding-block:20px 150px; }
+  .top { display:flex; justify-content:space-between; font-size:14px; color:var(--muted); }
+  .top b { color:var(--sage); letter-spacing:.1em; }
+  h1 { font-size:26px; line-height:1.4; margin:12px 0 8px; text-wrap:balance; }
+  .toc { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 4px; }
+  .toc a { font-size:14px; color:var(--blue); background:var(--blue-soft); border-radius:999px; padding:4px 10px; text-decoration:none; }
+  section { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:4px 16px 14px; margin-top:14px; min-width:0; }
+  h2 { font-size:21px; margin:14px 0 6px; scroll-margin-top:12px; text-wrap:balance; }
+  h3 { font-size:17px; color:var(--blue); margin:16px 0 4px; }
+  p, li { font-size:17px; } ul, ol { padding-left:1.3em; margin:6px 0; } li { margin:3px 0; }
+  strong { background:linear-gradient(transparent 62%, var(--blue-soft) 0); }
+  blockquote { margin:8px 0; border-left:3px solid var(--sage); padding:2px 0 2px 12px; color:var(--muted); }
+  .tw { overflow-x:auto; margin:8px 0; }
+  table { border-collapse:collapse; width:100%; font-size:15px; }
+  th { background:var(--blue-soft); text-align:left; } th, td { padding:7px 8px; border-bottom:1px solid var(--border); vertical-align:top; }
+  .bars { display:grid; gap:8px; margin:10px 0; }
+  .bar { display:grid; grid-template-columns:110px 1fr 64px; align-items:center; gap:8px; font-size:14px; }
+  .bar .tr { height:14px; border-radius:7px; background:var(--bg); overflow:hidden; }
+  .bar .tr i { display:block; height:100%; border-radius:7px; }
+  .bar b { text-align:right; font-variant-numeric:tabular-nums; }
+  .eq { display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:wrap; font-weight:700; margin:12px 0; }
+  .eq span { padding:6px 12px; border-radius:999px; background:var(--bg); }
+  .eq span:nth-of-type(1) { background:var(--blue); color:var(--onacc); } .eq span:nth-of-type(2) { background:var(--sage); color:var(--onacc); }
+  .eq i { font-style:normal; color:var(--muted); }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:10px 0; font-size:15px; }
+  .flow span { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:5px 10px; } .flow i { font-style:normal; color:var(--muted); }
+  .q { border-top:1px solid var(--border); padding:10px 0; } .q:first-child { border-top:0; }
+  .q b { display:block; font-size:17px; }
+  .q button, .chip { margin-top:6px; border:1px solid var(--blue); background:none; color:var(--blue); font:inherit; font-size:14px; padding:4px 12px; border-radius:999px; cursor:pointer; }
+  .q p { display:none; margin:6px 0 0; background:var(--bg); border-radius:12px; padding:8px 12px; }
+  .q.open p { display:block; } .q.open button { display:none; }
+  button:focus-visible, textarea:focus-visible, a:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  /* 質問のやりとり */
+  #chat { margin-top:18px; display:grid; gap:10px; }
+  #chat h2 { margin:0; }
+  .msg { padding:10px 14px; border-radius:16px; font-size:16px; white-space:pre-wrap; min-width:0; overflow-wrap:anywhere; }
+  .msg.me { background:var(--blue); color:var(--onacc); justify-self:end; max-width:85%; border-bottom-right-radius:4px; }
+  .msg.ai { background:var(--surface); border:1px solid var(--border); border-bottom-left-radius:4px; }
+  .msg .row { display:flex; gap:8px; flex-wrap:wrap; }
+  .note { font-size:13px; color:var(--muted); }
+  /* 下に固定の質問バー */
+  .bar-ask { position:fixed; left:0; right:0; bottom:0; background:var(--surface); border-top:1px solid var(--border);
+    padding:10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+  .bar-ask form { max-width:520px; margin:0 auto; display:flex; gap:8px; align-items:flex-end; }
+  .bar-ask textarea { flex:1; min-width:0; resize:none; font:inherit; font-size:16px; line-height:1.4; padding:9px 12px; border-radius:18px;
+    border:1px solid var(--border); background:var(--bg); color:var(--text); max-height:120px; }
+  .bar-ask .send { border:0; border-radius:999px; background:var(--blue); color:var(--onacc); font:inherit; font-weight:700; padding:9px 16px; cursor:pointer; }
+  .bar-ask .send:disabled { opacity:.5; cursor:default; }
+  .bar-ask .hint { max-width:520px; margin:0 auto 6px; display:flex; gap:6px; overflow-x:auto; }
+  .bar-ask .hint button { flex:none; border:1px solid var(--border); background:var(--bg); color:var(--text); font:inherit; font-size:13px; padding:3px 10px; border-radius:999px; cursor:pointer; }
+  /* ゲーム */
+  #game { border-color:var(--wood); }
+  .lv { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .lv b { color:var(--wood); font-size:18px; }
+  .xpbar { flex:1; height:10px; border-radius:5px; background:var(--bg); overflow:hidden; }
+  .xpbar i { display:block; height:100%; width:0; background:var(--wood); transition:width .4s; }
+  .tabs { display:flex; gap:6px; margin:12px 0 4px; }
+  .tabs button { flex:1; border:1px solid var(--border); background:var(--bg); color:var(--text); font:inherit; font-size:15px; padding:6px; border-radius:12px; cursor:pointer; }
+  .tabs button[aria-selected="true"] { background:var(--wood); border-color:var(--wood); color:var(--onacc); font-weight:700; }
+  .mission { background:var(--bg); border-radius:14px; padding:10px 12px; font-size:16px; margin:10px 0; }
+  .mission b { color:var(--wood); }
+  .rs { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0; }
+  .rs button, .act { border:1px solid var(--blue); background:none; color:var(--blue); font:inherit; font-size:15px; padding:5px 12px; border-radius:999px; cursor:pointer; }
+  .rs button[aria-pressed="true"] { background:var(--blue); color:var(--onacc); }
+  .act.main { background:var(--blue); color:var(--onacc); font-weight:700; }
+  .acts { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+  .chain { display:grid; gap:6px; margin:8px 0; }
+  .bk { display:grid; grid-template-columns:52px 1fr 70px; align-items:center; gap:8px; font-size:14px; font-variant-numeric:tabular-nums; }
+  .bk .tr { height:16px; border-radius:8px; background:var(--bg); overflow:hidden; display:flex; }
+  .bk .tr i { display:block; height:100%; } .bk .keep { background:var(--sage); } .bk .lend { background:var(--blue); }
+  .bk b { text-align:right; }
+  .total { font-size:18px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .total small { font-size:13px; color:var(--muted); font-weight:400; }
+  .res { border-radius:14px; padding:10px 12px; margin:8px 0; font-size:16px; }
+  .res.ok { background:var(--sage); color:var(--onacc); } .res.ng { background:var(--bg); border:1px solid var(--red); }
+  .choices { display:grid; gap:6px; margin:8px 0; }
+  .choices button { text-align:left; border:1px solid var(--border); background:var(--bg); color:var(--text); font:inherit; font-size:16px; padding:8px 12px; border-radius:12px; cursor:pointer; }
+  .choices button.right { border-color:var(--sage); background:var(--sage); color:var(--onacc); }
+  .choices button.wrong { border-color:var(--red); }
+  .qq { font-size:17px; font-weight:700; margin:8px 0; }
+  .ans { background:var(--bg); border-radius:12px; padding:8px 12px; font-size:16px; }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; } }
+</style>
+
+<main>
+  <div class="top"><b>とわなにか</b><span>勉強ノート</span></div>
+  <section id="game">
+    <h2>あそんで覚える</h2>
+    <div class="lv">Lv <b id="lv">1</b><span class="xpbar"><i id="xpf"></i></span><span id="xpt">0 / 50</span></div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-tab="bank">銀行ゲーム</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="quiz">クイズ</button>
+    </div>
+    <div id="bank">
+      <div class="mission" id="mis"></div>
+      <div>法定準備率 r をえらぶ</div>
+      <div class="rs" id="rs"></div>
+      <div class="chain" id="chain"></div>
+      <div class="total" id="tot"></div>
+      <div class="acts"><button type="button" class="act main" id="lend">次の銀行へ貸す</button><button type="button" class="act" id="fin">最後まで続ける</button></div>
+      <div id="bres"></div>
+      <div class="note">緑＝最低限残すお金（法定準備）　青＝貸すお金。この銀行たちは最低ラインちょうどだけ残し、残りを全部貸す。貸したお金は次の銀行の預金になる。</div>
+    </div>
+    <div id="quiz" hidden>
+      <div class="qq" id="qq"></div>
+      <div id="qbody"></div>
+      <div class="acts" id="qacts"></div>
+      <div class="note" id="qnote">連続正解 <b id="streak">0</b></div>
+    </div>
+  </section>
+  <div id="doc"></div>
+  <div id="chat" hidden><h2>質問とこたえ</h2></div>
+</main>
+
+<div class="bar-ask" id="askbar" hidden>
+  <div class="hint" id="hint">
+    <button type="button">もっとやさしく説明して</button>
+    <button type="button">例をもう1つ出して</button>
+    <button type="button">試験に出そうな問題を1つ</button>
+    <button type="button">預金がふくらむしくみは？</button>
+  </div>
+  <form id="f">
+    <textarea id="t" rows="1" placeholder="わからないことを聞く" aria-label="質問"></textarea>
+    <button class="send" id="go" type="submit">聞く</button>
+  </form>
+</div>
+
+<script>var CL = window.claude || { use: function () { return Promise.resolve(null); } };</script>
+<script type="text/plain" id="src"># 貨幣金融論 8講 ― お金はどう増える？
+
+韓国の放送大学「貨幣金融論」8講を、むずかしい言葉をへらして、やさしくまとめたもの。（　）の中は試験に出る正式な言い方。
+
+> 補足：韓国の中央銀行は「韓国銀行」（日本の日本銀行にあたる）。お金の単位はウォン。
+
+**この回の答え：国の銀行がお金を少し出すと、銀行どうしで「貸す → 預ける」がくり返されて、預金はその何倍にもふくらむ。**
+
+```flow
+国の銀行がお金を出す → 銀行が貸す → 借りた人が預ける → また貸す → 預金がふくらむ
+```
+
+## 1. 国の銀行（中央銀行）は何をする？
+- いちばんの目的：**物の値段を安定させる**（物価の安定）。
+- 2011年からもう1つ：**お金の世界があぶなくならないようにする**（金融の安定）。
+
+### 1.1 主なしごと（3つを覚える）
+| やさしく言うと | 試験での言い方 |
+|---|---|
+| お札を作って出す | 発券 |
+| 銀行のための銀行（銀行のお金を預かる・貸す） | 銀行の銀行 |
+| 国（政府）のお金を預かる | 政府の銀行 |
+
+- ほかに：金利などを決める（金融政策）、お金の受け渡しのしくみを動かす、外国のお金を管理する、銀行を見守る、調査と統計。
+
+## 2. 「お金のもと」とは
+- 国の銀行から世の中に出たお金 ＝ **お金のもと**（本源通貨）。
+- お金のもとは2つに分かれる：**人が持っている現金** と **銀行が残しているお金**（支払準備金）。
+
+```eq
+お金のもと = 人の現金 + 銀行が残すお金
+```
+
+- 世の中で使えるお金（M1）＝ 現金 ＋ いつでも引き出せる預金（要求払い預金）。
+
+### 2.1 銀行が残すお金は2種類
+| やさしく言うと | 試験での言い方 |
+|---|---|
+| 決まりで、**最低これだけは**残す分 | 法定準備金 |
+| 自分で**多めに**残している分 | 超過準備金 |
+
+- 「最低これだけは」の割合 ＝ **残す割合 r**（法定準備率）。
+- r＝10% なら、預金100のうち**少なくとも10**は残す。もっと多く残すのは自由。
+- 補足：銀行の金庫にある現金は「時在金」とよばれる。
+
+### 2.2 なぜ多めに残す？
+```bars
+預金 | 100 | 100億 | b
+最低残す分（10%） | 10 | 10億 | s
+1億引き出されたあと | 9 | 9億（足りない！） | r
+```
+- ちょうど10億だけ残していると、1億引き出されただけで最低ラインを下回る。
+- だから銀行はふつう、少し多めに残している。
+
+## 3. お金のもとが出る3つの道
+| 道 | ふえる | ふえない・へる |
+|---|---|---|
+| 国（政府） | 国の銀行が政府に貸す | 政府の借金の証書（国債）をふつうの銀行が買う → 変わらない |
+| 銀行 | 国の銀行がふつうの銀行に貸す | ― |
+| 外国 | 輸出でもらった外国のお金をウォンにかえる | 輸入 → へる |
+
+- 銀行への貸し出しをふやしたりへらしたりして、国の銀行はお金の量を調整できる。
+
+## 4. 預金がふくらむしくみ（信用創造）
+- 話をかんたんにする約束：人は現金を持たず全部預ける。銀行は最低の分だけ残して、あとは全部貸す。
+
+### 4.1 例：残す割合 10%、はじめ 100億
+```bars
+A銀行の預金 | 100 | 100億 | b
+B銀行の預金 | 90 | 90億 | s
+C銀行の預金 | 81 | 81億 | w
+その次 | 72.9 | 72.9億 | m
+```
+- A銀行：100億のうち10億を残し、90億を貸す → 借りた会社がB銀行に預ける。
+- B銀行：90億のうち9億を残し、81億を貸す → C銀行へ……これが続く。
+
+### 4.2 全部でいくら？
+```bars
+はじめのお金 | 100 | 100億 | w
+ふくらんだ預金 | 1000 | 1,000億（10倍） | b
+```
+- 100億 ÷ 0.1 ＝ **1,000億**。
+
+## 5. 覚える式は1つだけ
+```eq
+預金のふえ方 = お金のもとのふえ方 ÷ r
+```
+- 正式には **ΔD ＝ (1/r) × ΔB**（D＝預金、B＝お金のもと、r＝残す割合）。
+- 残す割合が**小さいほど**、たくさん貸せるので、預金は**大きく**ふくらむ。
+
+```bars
+r＝5% | 20 | 20倍 | b
+r＝10% | 10 | 10倍 | s
+r＝20% | 5 | 5倍 | w
+```
+
+## 6. まとめ（5点）
+1. 国の銀行の目的は、物の値段の安定。2011年からお金の世界の安定も。
+2. お金のもと ＝ 人の現金 ＋ 銀行が残すお金。
+3. 銀行が残すお金 ＝ 決まりの最低分 ＋ 自分で多めに残す分。
+4. お金のもとは、政府・銀行・外国の3つの道で出る。輸入ではへる。
+5. 預金は「お金のもと ÷ 残す割合」までふくらむ。
+
+## 7. 確かめる問い：答えを言ってから開く
+```quiz
+Q: 国の銀行（中央銀行）のいちばんの目的は？
+A: 物の値段を安定させること（物価の安定）。2011年から、お金の世界の安定（金融の安定）も。
+Q: 国の銀行の3つの主なしごとは？
+A: お札を出す（発券）、銀行の銀行、政府の銀行。
+Q: お金のもと（本源通貨）は何と何でできている？
+A: 人が持っている現金 と 銀行が残しているお金（支払準備金）。
+Q: 世の中で使えるお金（M1）は？
+A: 現金 ＋ いつでも引き出せる預金。
+Q: 銀行が残すお金の2種類は？
+A: 決まりで最低残す分（法定準備金）と、自分で多めに残す分（超過準備金）。
+Q: 残す割合（法定準備率）10% とは？
+A: 預金のうち、少なくとも10%は残さなければならない、という最低ライン。
+Q: 政府の借金の証書（国債）をふつうの銀行が買ったら、お金のもとは？
+A: 変わらない。国の銀行が政府に貸すとふえる。
+Q: 輸入をすると、お金のもとは？
+A: へる。輸出でもらった外国のお金をウォンにかえるとふえる。
+Q: 残す割合10%で、お金のもとが100億ふえたら、預金はいくらふえる？
+A: 100億 ÷ 0.1 ＝ 1,000億。
+Q: 残す割合20%なら？
+A: 100億 ÷ 0.2 ＝ 500億。
+Q: 残す割合を下げると、なぜ預金がふえる？
+A: 銀行がたくさん貸せて、貸したお金がまた預金になるから。
+```
+
+## 8. 自分の暮らしにつなげる
+- 自分の預金も、銀行は少しだけ残して、あとは誰かに貸している。だから、みんなが一度に引き出すと銀行は困る。
+</script>
+<script>
+var NOTE = document.getElementById("src").textContent;
+var COL = { b:"var(--blue)", s:"var(--sage)", w:"var(--wood)", r:"var(--red)", m:"var(--muted)" };
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
+function rows(t) { return t.trim().split("\n").filter(Boolean).map(function (l) { return l.split("|").map(function (x) { return x.trim(); }); }); }
+var BLOCK = {
+  bars: function (t) { var r = rows(t), max = Math.max.apply(null, r.map(function (x) { return +x[1]; }));
+    return '<div class="bars">' + r.map(function (x) { return '<div class="bar"><span>' + esc(x[0]) + '</span><span class="tr"><i style="width:' + (+x[1] / max * 100) + '%;background:' + (COL[x[3]] || COL.b) + '"></i></span><b>' + esc(x[2] || x[1]) + '</b></div>'; }).join("") + '</div>'; },
+  eq: function (t) { return '<div class="eq">' + t.trim().split(/\s+/).map(function (w) { return /^[+=×→−]$/.test(w) ? '<i>' + w + '</i>' : '<span>' + esc(w) + '</span>'; }).join("") + '</div>'; },
+  flow: function (t) { return '<div class="flow">' + t.trim().split(/\s*→\s*/).map(function (w) { return '<span>' + esc(w) + '</span>'; }).join("<i>→</i>") + '</div>'; },
+  quiz: function (t) { var out = [], cur = null;
+    t.split("\n").forEach(function (l) { if (/^Q[:：]/.test(l)) { cur = { q:l.replace(/^Q[:：]\s*/, ""), a:"" }; out.push(cur); } else if (/^A[:：]/.test(l) && cur) cur.a = l.replace(/^A[:：]\s*/, ""); });
+    return '<div class="quiz">' + out.map(function (x) { return '<div class="q"><b>' + esc(x.q) + '</b><button type="button">答えを見る</button><p>' + esc(x.a) + '</p></div>'; }).join("") + '</div>'; }
+};
+function inl(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"); }
+function cells(l) { return l.trim().replace(/^\||\|$/g, "").split("|").map(function (x) { return x.trim(); }); }
+function md(src) {
+  var L = src.replace(/\r/g, "").split("\n"), out = [], i = 0;
+  while (i < L.length) { var l = L[i];
+    if (/^```/.test(l)) { var lang = l.slice(3).trim(), buf = []; i++; while (i < L.length && !/^```/.test(L[i])) buf.push(L[i++]); i++; out.push(BLOCK[lang] ? BLOCK[lang](buf.join("\n")) : "<pre>" + esc(buf.join("\n")) + "</pre>"); continue; }
+    var h = l.match(/^(#{1,3})\s+(.*)/); if (h) { out.push("<h" + h[1].length + ">" + inl(h[2]) + "</h" + h[1].length + ">"); i++; continue; }
+    if (!l.trim()) { i++; continue; }
+    if (/^\|/.test(l)) { var t = []; while (i < L.length && /^\|/.test(L[i])) t.push(L[i++]); var head = cells(t[0]), body = t.slice(2);
+      out.push('<div class="tw"><table><thead><tr>' + head.map(function (c) { return "<th>" + inl(c) + "</th>"; }).join("") + "</tr></thead><tbody>" + body.map(function (r) { return "<tr>" + cells(r).map(function (c) { return "<td>" + inl(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>"); continue; }
+    if (/^\s*([-*]|\d+\.)\s/.test(l)) { var ol = /^\s*\d+\./.test(l), items = [];
+      while (i < L.length && /^\s*([-*]|\d+\.)\s/.test(L[i])) { var d = /^\s{2,}/.test(L[i]); items.push((d ? '<li style="margin-left:1.2em;list-style:circle">' : "<li>") + inl(L[i].replace(/^\s*([-*]|\d+\.)\s+/, "")) + "</li>"); i++; }
+      out.push((ol ? "<ol>" : "<ul>") + items.join("") + (ol ? "</ol>" : "</ul>")); continue; }
+    if (/^>\s?/.test(l)) { out.push("<blockquote>" + inl(l.replace(/^>\s?/, "")) + "</blockquote>"); i++; continue; }
+    var p = []; while (i < L.length && L[i].trim() && !/^(#|```|\||>|\s*([-*]|\d+\.)\s)/.test(L[i])) p.push(L[i++]); out.push("<p>" + inl(p.join(" ")) + "</p>");
+  }
+  return out.join("\n");
+}
+(function () {
+  var box = document.createElement("div"); box.innerHTML = md(NOTE);
+  var doc = document.getElementById("doc"), sec = null, toc = [], n = 0, tocEl = null;
+  Array.prototype.slice.call(box.childNodes).forEach(function (el) {
+    if (el.tagName === "H1") { doc.appendChild(el); tocEl = document.createElement("div"); tocEl.className = "toc"; doc.appendChild(tocEl); return; }
+    if (el.tagName === "H2") { sec = document.createElement("section"); el.id = "s" + (++n); toc.push('<a href="#s' + n + '">' + esc(el.textContent.replace(/^\d+\.\s*/, "").split(/[：:]/)[0]) + '</a>'); doc.appendChild(sec); }
+    (sec || doc).appendChild(el);
+  });
+  if (tocEl) tocEl.innerHTML = toc.join("");
+})();
+document.addEventListener("click", function (e) { var b = e.target.closest(".q button"); if (b) b.parentNode.classList.add("open"); });
+
+// ---- ゲーム：XP とレベル（この端末だけに保存） ----
+var XPK = "hibiki-money8-xp", xp = 0;
+try { xp = +localStorage.getItem(XPK) || 0; } catch (e) {}
+function lvOf(x) { return Math.floor(x / 50) + 1; }
+function drawXp() { var l = lvOf(xp), r = xp % 50; document.getElementById("lv").textContent = l;
+  document.getElementById("xpf").style.width = (r / 50 * 100) + "%"; document.getElementById("xpt").textContent = r + " / 50"; }
+function gain(n) { var before = lvOf(xp); xp += n; try { localStorage.setItem(XPK, xp); } catch (e) {} drawXp(); return lvOf(xp) > before; }
+drawXp();
+document.querySelector(".tabs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll(".tabs button").forEach(function (x) { x.setAttribute("aria-selected", x === b); });
+  document.getElementById("bank").hidden = b.dataset.tab !== "bank"; document.getElementById("quiz").hidden = b.dataset.tab !== "quiz"; });
+
+// 銀行ゲーム：100億から、r を選んで目標の預金をつくる
+var MIS = [ { t:1000, msg:"中央銀行が <b>100億</b> を出した。銀行たちで預金を <b>1,000億</b> にしよう。" },
+            { t:500,  msg:"こんどは預金を <b>500億</b> にしたい。r は何%？" },
+            { t:2000, msg:"景気をもっと良くしたい。預金を <b>2,000億</b> にしよう。" },
+            { t:400,  msg:"お金がふえすぎた。預金を <b>400億</b> におさえよう。" },
+            { t:200,  msg:"もっとおさえる。預金を <b>200億</b> に。" } ];
+var RS = [5, 10, 20, 25, 50], mi = 0, r = 10, chain = [], done = false;
+function fmt(v) { return (Math.round(v * 10) / 10).toLocaleString("ja-JP") + "億"; }
+function resetBank() { chain = [100]; done = false; document.getElementById("bres").innerHTML = "";
+  document.getElementById("lend").disabled = false; document.getElementById("fin").disabled = false; drawBank(); }
+function drawBank() {
+  var m = MIS[mi % MIS.length];
+  document.getElementById("mis").innerHTML = "ミッション " + (mi + 1) + "：" + m.msg;
+  document.getElementById("rs").innerHTML = RS.map(function (v) { return '<button type="button" aria-pressed="' + (v === r) + '" data-r="' + v + '">' + v + '%</button>'; }).join("");
+  var names = "ABCDEFGHIJKLMNOP";
+  document.getElementById("chain").innerHTML = chain.slice(0, 8).map(function (d, i) { var k = d * r / 100;
+    return '<div class="bk"><span>' + names[i] + '銀行</span><span class="tr"><i class="keep" style="width:' + (k) + '%"></i><i class="lend" style="width:' + (d - k) + '%"></i></span><b>' + fmt(d) + '</b></div>'; }).join("") +
+    (chain.length > 8 ? '<div class="note">…ほか ' + (chain.length - 8) + ' 行</div>' : "");
+  var sum = chain.reduce(function (a, b) { return a + b; }, 0);
+  document.getElementById("tot").innerHTML = "預金の合計 " + fmt(sum) + " <small>／ 目標 " + fmt(m.t) + "</small>";
+}
+document.getElementById("rs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b || done) return; r = +b.dataset.r; resetBank(); });
+document.getElementById("lend").onclick = function () { if (done) return; var last = chain[chain.length - 1]; chain.push(last * (1 - r / 100)); drawBank(); };
+document.getElementById("fin").onclick = function () {
+  if (done) return; done = true; var total = 100 / (r / 100), m = MIS[mi % MIS.length], ok = Math.abs(total - m.t) < 0.5;
+  var sum = chain.reduce(function (a, b) { return a + b; }, 0);
+  document.getElementById("tot").innerHTML = "ずっと続けると 100億 ÷ " + (r / 100) + " ＝ " + fmt(total) + " <small>（ここまで " + fmt(sum) + "）</small>";
+  document.getElementById("lend").disabled = true; document.getElementById("fin").disabled = true;
+  var box = document.getElementById("bres");
+  if (ok) { var up = gain(20); box.innerHTML = '<div class="res ok">クリア！ r＝' + r + '% なら 1/r ＝ ' + (100 / r) + '倍。 +20 XP' + (up ? '　レベルアップ！' : '') + '</div><div class="acts"><button type="button" class="act main" id="nx">次のミッション</button></div>';
+    document.getElementById("nx").onclick = function () { mi++; r = 10; resetBank(); }; }
+  else { box.innerHTML = '<div class="res ng">' + fmt(total) + ' になった。目標は ' + fmt(m.t) + '。ヒント：預金 ＝ 100億 ÷ r。r を' + (total > m.t ? "大きく" : "小さく") + 'してみよう。</div><div class="acts"><button type="button" class="act" id="re">もう一度</button></div>';
+    document.getElementById("re").onclick = resetBank; }
+};
+resetBank();
+
+// クイズ：ノートの問題（自分で採点）＋ Claude が作る4択
+var QS = [], qi = 0, streak = 0, sampleFn = null;
+(function () { var m = NOTE.match(/```quiz\n([\s\S]*?)```/); if (!m) return; var cur = null;
+  m[1].split("\n").forEach(function (l) { if (/^Q[:：]/.test(l)) { cur = { q:l.replace(/^Q[:：]\s*/, ""), a:"" }; QS.push(cur); } else if (/^A[:：]/.test(l) && cur) cur.a = l.replace(/^A[:：]\s*/, ""); }); })();
+for (var k = QS.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)), tmp = QS[k]; QS[k] = QS[j]; QS[j] = tmp; }
+function setStreak(ok) { streak = ok ? streak + 1 : 0; document.getElementById("streak").textContent = streak; }
+function acts(list) { var a = document.getElementById("qacts"); a.innerHTML = ""; list.forEach(function (x) { var b = document.createElement("button"); b.type = "button"; b.className = "act" + (x[2] ? " main" : ""); b.textContent = x[0]; b.onclick = x[1]; a.appendChild(b); }); }
+function nextQ() {
+  var q = QS[qi++ % QS.length]; document.getElementById("qq").textContent = q.q; document.getElementById("qbody").innerHTML = "";
+  var list = [["答えを見る", function () { document.getElementById("qbody").innerHTML = '<div class="ans">' + esc(q.a) + '</div>';
+    acts([["できた", function () { setStreak(true); var up = gain(10 + Math.min(streak, 5) * 2); showMsg("+" + (10 + Math.min(streak, 5) * 2) + " XP" + (up ? "　レベルアップ！" : "")); }, true],
+          ["まだ", function () { setStreak(false); showMsg("あとでまた出ます"); QS.push(q); }]]); }, true]];
+  if (sampleFn) list.push(["Claude に4択を作ってもらう", makeMcq]);
+  acts(list);
+}
+function showMsg(t) { acts([["次の問題", nextQ, true]].concat(sampleFn ? [["Claude に4択を作ってもらう", makeMcq]] : [])); var n = document.createElement("div"); n.className = "note"; n.textContent = t; document.getElementById("qbody").appendChild(n); }
+async function makeMcq() {
+  var body = document.getElementById("qbody"); document.getElementById("qq").textContent = "Claude が問題を作っています…"; body.innerHTML = ""; acts([]);
+  try {
+    var q = await sampleFn.json("次の講義ノートから、試験に出そうな4択問題を1つ作ってください。日本語だけ。やさしい日常の言葉で書く。ハングルは使わない。前と違う問題にするため、テーマを1つ選ぶ：" +
+      ["中央銀行の目的", "本源通貨の式", "支払準備金", "本源通貨の3つの道", "信用創造の計算", "法定準備率と乗数"][Math.floor(Math.random() * 6)] +
+      "。JSON だけで答える：{\"q\":\"問い\",\"choices\":[\"…\",\"…\",\"…\",\"…\"],\"answer\":正解の番号0-3,\"why\":\"短い説明\"}\n\n--- ノート ---\n" + NOTE, { cache:false, modelTier:"quick" });
+    document.getElementById("qq").textContent = q.q;
+    var c = document.createElement("div"); c.className = "choices"; body.appendChild(c);
+    q.choices.forEach(function (txt, i) { var b = document.createElement("button"); b.type = "button"; b.textContent = txt; c.appendChild(b);
+      b.onclick = function () { var ok = i === q.answer; c.querySelectorAll("button").forEach(function (x, j) { x.disabled = true; if (j === q.answer) x.classList.add("right"); });
+        if (!ok) b.classList.add("wrong"); setStreak(ok); var up = ok && gain(20);
+        showMsg((ok ? "正解！ +20 XP" + (up ? "　レベルアップ！" : "") : "ざんねん。") + "　" + q.why); }; });
+  } catch (e) { document.getElementById("qq").textContent = "問題を作れませんでした。"; showMsg("ノートの問題で続けましょう。"); }
+}
+nextQ();
+CL.use("sample").then(function (s) { if (!s) return; sampleFn = s;
+  var a = document.getElementById("qacts"); if (document.getElementById("qbody").innerHTML === "" && a.children.length === 1) { var b = document.createElement("button"); b.type = "button"; b.className = "act"; b.textContent = "Claude に4択を作ってもらう"; b.onclick = makeMcq; a.appendChild(b); } });
+
+// ---- 質問バー：ノートを読んだ Claude に聞く。やりとりは asks に残し、「ノートに足して」でスレッドが反映する ----
+(async function () {
+  var sample = await CL.use("sample"); if (!sample) return;
+  var db = await CL.use("db");
+  var bar = document.getElementById("askbar"), chat = document.getElementById("chat"), f = document.getElementById("f"),
+      t = document.getElementById("t"), go = document.getElementById("go"), turns = [], busy = false;
+  bar.hidden = false;
+  var RULE = "あなたは、韓国の放送大学で「貨幣金融論」を学ぶひびきさんの家庭教師です。\n" +
+    "きまり：日本語だけで答える。ハングルは一文字も使わない（韓国の言葉は日本語に言いかえ、必要なら「補足：」で説明）。" +
+    "中学生にも分かる日常の言葉で、短く（3〜6文）。専門用語はなるべく使わない。使うときは、先に日常の言葉で言ってから（　）に入れる。数字の例を1つ入れると分かりやすい。答えは下の講義ノートに合わせる。ノートにないことは「ノートの外の話」と言ってから答える。" +
+    "ノートがまちがっている・足りないと思ったら、最後に「ノートの直し：…」と1行で書く。マークダウンの記号（# や **）は使わない。\n\n" +
+    "--- 講義ノート（8講 お金はどう増える？）---\n" + NOTE;
+  function add(cls, text) { var d = document.createElement("div"); d.className = "msg " + cls; d.textContent = text; chat.appendChild(d); chat.hidden = false; return d; }
+  function fail(code) { return code === "not_granted" ? "Claude に聞くのが許可されていません。ページ上の許可を確かめてください。" :
+    code === "rate_limited" ? "質問が続いたので、少し待ってからもう一度どうぞ。" : "答えをもらえませんでした。少しあとでもう一度聞いてください。"; }
+  async function ask(q) {
+    if (busy || !q.trim()) return; busy = true; go.disabled = true; t.value = "";
+    add("me", q); var out = add("ai", "考え中…");
+    out.scrollIntoView({ behavior:"smooth", block:"end" });
+    var hist = turns.slice(-6), input = [{ role:"user", content: RULE + "\n\n--- 質問 ---\n" + (hist.length ? hist[0].content : q) }];
+    if (hist.length) { input = [{ role:"user", content: RULE + "\n\n--- 質問 ---\n" + hist[0].content }].concat(hist.slice(1)); input.push({ role:"user", content:q }); }
+    try {
+      var r = await sample(input, { cache:false, onText: function (s) { out.textContent = s.text; } });
+      out.textContent = r.text; turns.push({ role:"user", content:q }, { role:"assistant", content:r.text });
+      var row = document.createElement("div"); row.className = "row"; out.appendChild(row);
+      if (db) {
+        var ref = null;
+        try { ref = await db.collection("asks").add({ q:q, a:r.text, lecture:"money8", at:new Date().toISOString(), improve:false }); } catch (e) {}
+        if (ref) { var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = "このこたえをノートに足して";
+          b.onclick = async function () { b.disabled = true; try { await ref.update({ improve:true }); b.textContent = "たのみました（次にノートを直すときに入れます）"; } catch (e) { b.disabled = false; b.textContent = "うまく送れませんでした。もう一度"; } };
+          row.appendChild(b); }
+      }
+    } catch (e) { out.textContent = (e && e.text) ? e.text + "\n\n（とちゅうで止まりました）" : fail(e && e.code); }
+    busy = false; go.disabled = false;
+  }
+  f.addEventListener("submit", function (e) { e.preventDefault(); ask(t.value); });
+  t.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(t.value); } });
+  t.addEventListener("input", function () { t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 120) + "px"; });
+  document.getElementById("hint").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) ask(b.textContent); });
+})();
+</script>
+
+</body></html>

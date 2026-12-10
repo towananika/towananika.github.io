@@ -1,0 +1,172 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>いいもの作り企画書 v1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* 縦一列の企画書。3つの世界の色（うつつ=若葉・ゆめ=紫・とこよ=霧）を章ごとの印に使う */
+:root{
+  --bg:#f6f5f9; --card:#ffffff; --fg:#1d1b26; --mut:#6a6679; --line:#e3e0ea;
+  --utsu:#2f9e6a; --yume:#7a4fe0; --toko:#8a96a3; --warn:#c2741c; --ok:#2f9e6a; --ng:#c8453b;
+  --display:"Dela Gothic One","Hiragino Sans","Yu Gothic",sans-serif;
+  --body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13121a; --card:#1d1b27; --fg:#eeecf4; --mut:#a29db3; --line:#2f2c3c;
+  --utsu:#5fd39a; --yume:#a988ff; --toko:#aeb8c3; --warn:#f0a24a; --ok:#5fd39a; --ng:#ff7a6e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13121a; --card:#1d1b27; --fg:#eeecf4; --mut:#a29db3; --line:#2f2c3c;
+  --utsu:#5fd39a; --yume:#a988ff; --toko:#aeb8c3; --warn:#f0a24a; --ok:#5fd39a; --ng:#ff7a6e; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.7}
+.wrap{max-width:680px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:36px}
+h1,h2{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0;line-height:1.3}
+h1{font-size:30px}
+h2{font-size:20px;display:flex;align-items:center;gap:10px}
+h2 i{width:10px;height:10px;border-radius:50%;background:var(--c,var(--yume));flex:none}
+p{margin:0}
+.mut{color:var(--mut)}
+.ver{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--yume)}
+.head{display:grid;gap:10px}
+.why{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px}
+.why b{color:var(--ng)}
+.band{display:flex;height:8px;border-radius:4px;overflow:hidden}
+.band span{flex:1}
+section{display:grid;gap:14px}
+/* 手順 */
+.flow{list-style:none;margin:0;padding:0;display:grid;gap:0;counter-reset:s}
+.flow li{display:grid;grid-template-columns:40px 1fr;gap:12px;position:relative;padding-bottom:16px}
+.flow li::before{counter-increment:s;content:counter(s);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);background:var(--c);color:#fff;font-size:17px}
+.flow li::after{content:"";position:absolute;left:19px;top:40px;bottom:0;width:2px;background:var(--line)}
+.flow li:last-child::after{display:none}
+.flow div{min-width:0;padding-top:6px}
+.flow b{display:block;font-size:16px}
+.flow small{display:block;color:var(--mut);font-size:13px}
+.gate{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;padding:1px 8px;border-radius:99px;border:1px solid var(--ng);color:var(--ng);margin-left:6px;vertical-align:2px}
+/* 楽しさ */
+.fun{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fun div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:4px;min-width:0}
+.fun .ic{font-size:26px;line-height:1}
+.fun b{font-size:15px}
+.fun small{color:var(--mut);font-size:12.5px;line-height:1.55}
+/* 基準 */
+.meters{display:grid;gap:10px}
+.m{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+.m .lab{font-weight:500}
+.m .val{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+.m .bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
+.m .bar span{position:absolute;inset:0 auto 0 0;background:var(--ok);border-radius:4px}
+.m .bar em{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--fg);opacity:.5}
+.note{font-size:12.5px;color:var(--mut)}
+/* 仮想プレイヤー */
+.ppl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.p{border-radius:12px;padding:12px;border:1px solid var(--line);background:var(--card);display:grid;gap:4px}
+.p .face{font-size:30px}
+.p b{font-size:14.5px}
+.p small{color:var(--mut);font-size:12.5px}
+/* 戻す */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.split div{border-radius:12px;padding:14px;display:grid;gap:4px}
+.split .y{background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.split .n{background:color-mix(in srgb,var(--ng) 12%,var(--card))}
+.split b{font-size:15px}
+.split small{font-size:13px}
+/* ログ例 */
+.log{font-family:var(--mono);font-size:12.5px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;white-space:pre;line-height:1.7}
+/* 今後 */
+.road{display:grid;gap:8px}
+.road div{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:start}
+.road .t{font-family:var(--mono);font-size:12px;padding:2px 0;text-align:center;border-radius:6px;border:1px solid var(--c);color:var(--c)}
+@media (max-width:420px){.split{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.m .bar span{animation:g .9s ease-out both}@keyframes g{from{width:0}}}
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <div class="ver">名前のない声 ・ 自動開発 ・ v1 ・ 2026年10月16日</div>
+    <h1>いいもの作り企画書</h1>
+    <div class="band"><span style="background:var(--utsu)"></span><span style="background:var(--yume)"></span><span style="background:var(--toko)"></span></div>
+    <p>夜の自動開発が、毎回「ちゃんと楽しい物」だけを公開するための決まりです。金〜日の3:07に、この順番で作ります。</p>
+  </header>
+
+  <div class="why">
+    <p><b>困っていること</b>：見守るだけのゲームは「自分で遊んでいる感」が薄くなりがちです。自動で作ると、動くけれど楽しくない物ができてしまうこともあります。</p>
+    <p><b style="color:var(--ok)">この企画の答え</b>：作る前に狙いを決め、作ったあとに機械と仮想プレイヤーで確かめます。だめな物は公開しません。</p>
+  </div>
+
+  <section>
+    <h2 style="--c:var(--yume)"><i></i>毎回の7段</h2>
+    <ol class="flow">
+      <li style="--c:var(--toko)"><div><b>使いすぎチェック</b><small>会社のアカウントなので、週の枠の80%を超えそうなら今夜は作らない。</small></div></li>
+      <li style="--c:var(--yume)"><div><b>小さな企画（3行）</b><small>狙う楽しさ／成功の場面（遊んだ人に何が起きれば成功か）／やらないこと。作る前に記録へ書く。</small></div></li>
+      <li style="--c:var(--utsu)"><div><b>作る</b><small>1回に1〜2項目。スマホの操作感が最優先。文字より絵と演出。</small></div></li>
+      <li style="--c:var(--ng)"><div><b>機械チェック<span class="gate">関門</span></b><small>スマホ画面で一生を2回、自動で遊ばせて数字を測る。画面写真も見て、崩れや重なりを直す。</small></div></li>
+      <li style="--c:var(--ng)"><div><b>仮想プレイヤー評価<span class="gate">関門</span></b><small>同じ好みの3人になりきって5点満点で採点。平均3.5未満なら直す。</small></div></li>
+      <li style="--c:var(--warn)"><div><b>だめなら戻す</b><small>2回直しても関門を通らなければ、その変更は捨てて次の項目へ。</small></div></li>
+      <li style="--c:var(--utsu)"><div><b>記録して、次の18時に公開</b><small>作った物・狙い・数字・点数を5行で残す。日曜の週報はこの記録から作る。</small></div></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2 style="--c:var(--utsu)"><i></i>狙う5つの楽しさ</h2>
+    <p class="mut">作る物には必ず、どれを上げるかの印をつけます。</p>
+    <div class="fun">
+      <div><span class="ic">🎯</span><b>手応え</b><small>選んだことが効く。10〜20年後に結果として返ってくる。</small></div>
+      <div><span class="ic">💗</span><b>愛着</b><small>子が声のことばを覚えていて、手紙や最後のひとことで返す。</small></div>
+      <div><span class="ic">🔗</span><b>引き</b><small>「つづく」カード。子に引き継いで、次の一生が見たくなる。</small></div>
+      <div><span class="ic">✨</span><b>驚き</b><small>めずらしいカード、ピンチ、光る演出、ゆめの3都市。</small></div>
+      <div><span class="ic">🚃</span><b>好み</b><small>交通・ミリタリー・ファンタジー・現実の恋愛。</small></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 style="--c:var(--ng)"><i></i>機械チェックの基準と、今の版の数字</h2>
+    <div class="meters">
+      <div class="m"><span class="lab">一生の中で自分が選ぶ回数</span><span class="val">7〜15回 ／ 6回以上</span><div class="bar"><span style="width:100%"></span><em style="left:40%"></em></div></div>
+      <div class="m"><span class="lab">驚き（山場カードなど）</span><span class="val">4〜6回 ／ 1回以上</span><div class="bar"><span style="width:100%"></span><em style="left:17%"></em></div></div>
+      <div class="m"><span class="lab">最初のささやきまで</span><span class="val">1.1秒 ／ 10秒以内</span><div class="bar"><span style="width:89%"></span><em style="left:0"></em></div></div>
+      <div class="m"><span class="lab">選んでから反応が見えるまで</span><span class="val">すぐ ／ 2秒以内</span><div class="bar"><span style="width:99%"></span></div></div>
+      <div class="m"><span class="lab">終わりに「次の命」がある</span><span class="val">2回とも ／ 必須</span><div class="bar"><span style="width:100%"></span></div></div>
+      <div class="m"><span class="lab">エラー・横スクロール</span><span class="val">0件 ／ 0件</span><div class="bar"><span style="width:100%"></span></div></div>
+    </div>
+    <p class="note">2026年10月16日、今の公開版で測定。すべて合格。棒が長いほど余裕があり、細い線が基準です。</p>
+  </section>
+
+  <section>
+    <h2 style="--c:var(--yume)"><i></i>仮想プレイヤー3人</h2>
+    <p class="mut">あなたと同じ好みの人を想定します。本物の感想が届いたら、そちらを優先します。</p>
+    <div class="ppl">
+      <div class="p"><span class="face">🚄</span><b>乗り物好きのレン</b><small>運転士やパイロットの道があるか。制服や車両にわくわくするか。</small></div>
+      <div class="p"><span class="face">🎖️</span><b>作戦好きのカイ</b><small>選択に重みがあるか。ピンチを越えたときに燃えるか。</small></div>
+      <div class="p"><span class="face">💌</span><b>恋愛ドラマ好きのミオ</b><small>相手に顔と名前があるか。続きが気になるか。</small></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 style="--c:var(--warn)"><i></i>公開する物、しない物</h2>
+    <div class="split">
+      <div class="y"><b>✅ 公開する</b><small>機械チェックに合格し、仮想評価の平均が3.5以上の物。</small></div>
+      <div class="n"><b>↩️ 戻す</b><small>2回直しても関門を通らない物。理由を記録して、次の項目へ進む。</small></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 style="--c:var(--toko)"><i></i>記録の例（毎回5行）</h2>
+    <div class="log">10/17 恋愛の一本道
+狙い：愛着・引き ／ 成功＝「つづく」を押したくなる
+数字：選択11回・驚き5回・反応すぐ・エラー0 → 合格
+仮想：レン3・カイ3・ミオ5 → 平均3.7 合格
+公開：10/17 18時</div>
+    <p class="note">これは書き方の見本です。実際の記録は今夜から始まります。</p>
+  </section>
+
+  <section>
+    <h2 style="--c:var(--utsu)"><i></i>このあと</h2>
+    <div class="road">
+      <div style="--c:var(--utsu)"><span class="t">v1</span><p>今夜から：上の7段で、恋愛の一本道 → 選択が返ってくる → 声のことばを返す、の順に作る。</p></div>
+      <div style="--c:var(--yume)"><span class="t">v2</span><p>本物の感想が集まったら（GoatCounter・Googleフォーム）、満足率と完走率で次に作る物を決める。</p></div>
+      <div style="--c:var(--toko)"><span class="t">v3</span><p>点数が低かった場面を自動で見つけて、翌週に直す。</p></div>
+    </div>
+  </section>
+</div>
+
+</body></html>

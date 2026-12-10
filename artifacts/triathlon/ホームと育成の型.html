@@ -1,0 +1,144 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ホームと育成の型</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: 1 column, summary meters first, game table, then proposal for トライアスロン */
+:root{--bg:#f1ece0;--card:#e9e2d2;--fg:#3b362e;--mute:#7a7264;--moss:#5d7f4e;--ai:#3f6b8a;--line:#d6cdb9;--hi:#c9a65a;
+--f:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;--fd:"Zen Old Mincho","Hiragino Mincho ProN",serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f231e;--card:#2a2f28;--fg:#e4e1d3;--mute:#a49f8e;--moss:#8fb07e;--ai:#86aecb;--line:#3c4238;--hi:#d1bf91;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1f231e;--card:#2a2f28;--fg:#e4e1d3;--mute:#a49f8e;--moss:#8fb07e;--ai:#86aecb;--line:#3c4238;--hi:#d1bf91;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f);line-height:1.7}
+.w{max-width:720px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+h1{font-family:var(--fd);font-size:1.6rem;margin:0;text-wrap:balance}
+h2{font-family:var(--fd);font-size:1.2rem;margin:0 0 10px;text-wrap:balance}
+.sub{color:var(--mute);font-size:.85rem;margin:4px 0 0}
+.key{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.key li{background:var(--card);border-radius:8px;padding:10px 12px}
+.key b{color:var(--moss)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{font:inherit;font-size:.85rem;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:99px;padding:4px 12px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--moss);border-color:var(--moss);color:var(--bg)}
+.tabs button:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+.m{display:grid;grid-template-columns:9.5em 1fr 3.2em;gap:6px 10px;align-items:center;font-size:.88rem}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--moss)}
+.n{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;font-size:.8rem;min-width:620px;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--card);font-weight:600;position:sticky;top:0}
+td.g{white-space:nowrap;font-weight:600}
+.dot{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--moss)}
+.prop{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.pc{background:var(--card);border-radius:10px;padding:12px;min-width:0}
+.pc h3{margin:0 0 6px;font-size:1rem;color:var(--ai)}
+.pc ul{margin:0;padding-left:1.1em;font-size:.88rem}
+.cut{font-size:.88rem;color:var(--mute)}
+.cut b{color:var(--fg)}
+.note{font-size:.75rem;color:var(--mute)}
+</style>
+
+<div class="w">
+<header>
+<h1>ホームと育成の型</h1>
+<p class="sub">モバイルゲーム32本の「ホーム画面」「キャラ管理」「成長」をくらべて、トライアスロンに入れる形を考えました（2026-11-08）</p>
+</header>
+
+<section>
+<h2>わかったこと</h2>
+<ul class="key">
+<li><b>ホームはキャラが立つ場所。</b>多くが、好きなキャラを1人大きく出し、話しかけると一言しゃべる。メニューは下か右に5〜6個だけ。</li>
+<li><b>キャラ管理は「一覧→1人の画面」の2段。</b>一覧は並べ替えと絞り込み、1人の画面に強さ・装備・技・プロフィールがまとまる。</li>
+<li><b>成長は3本立て。</b>レベル（時間と経験）、技（選んで伸ばす）、絆（いっしょにいるほど深まる）。</li>
+<li><b>「一括」「おまかせ」はほぼ当たり前。</b>手で選ぶ楽しさと、面倒なときの自動、の両方を用意している。</li>
+<li><b>人気作ほど、育てた結果が場面で見える。</b>数字が上がるだけでなく、戦いや物語で「効いた」とわかる。</li>
+</ul>
+</section>
+
+<section>
+<h2>よくある機能（32本中）</h2>
+<div class="tabs" role="group" aria-label="分野">
+<button id="t-home" aria-pressed="true" data-k="home">ホーム</button>
+<button id="t-mgmt" aria-pressed="false" data-k="mgmt">キャラ管理</button>
+<button id="t-grow" aria-pressed="false" data-k="grow">成長</button>
+</div>
+<div class="m" id="meters"></div>
+</section>
+
+<section>
+<h2>32本の一覧</h2>
+<div class="tw"><table><thead><tr><th>ゲーム</th><th>形</th><th>ホームの中心</th><th>成長のかなめ</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="note">公開されている遊び方をもとにした、私の知識による整理です。細かい点は版によって違うことがあります。</p>
+</section>
+
+<section>
+<h2>トライアスロンに入れるなら</h2>
+<div class="prop">
+<div class="pc"><h3>ホーム：川守隊の詰所</h3><ul>
+<li>3人のうち1人が立っている。タップで一言（季節・天気・最近の見回りで変わる）</li>
+<li>ボタンは3つだけ：見回りへ／3人を見る／記録</li>
+<li>いまの月と年齢、町のできごと1行</li>
+</ul></div>
+<div class="pc"><h3>キャラ管理：3人を見る</h3><ul>
+<li>一覧は3枚のカード（顔・年齢・向く列）</li>
+<li>1人の画面：体・技・知のバー、ここぞの技、覚えたこと、仲間との関係</li>
+<li>並び（前・中・後）もここで決めて残せる</li>
+</ul></div>
+<div class="pc"><h3>成長：毎月の5AP</h3><ul>
+<li>自分で振る＋おまかせ（決まっていること）</li>
+<li>振る前に見通しを薄く表示、振り直しなし</li>
+<li>効いた場面を結果に一文で。絆は「ねぎらいの一言」でたまる</li>
+</ul></div>
+</div>
+<p class="cut"><b>入れないもの：</b>ガチャ、スタミナ、毎日のログイン報酬の山、重なるお知らせ。どれも「一生を見守る」の本筋ではないので、MUJIの考え方どおり外します。</p>
+</section>
+</div>
+
+<script>
+const F={home:{char:"キャラが立つホーム",menu:"メニュー5〜6個",event:"お知らせ・催し",daily:"毎日の用事",base:"拠点・町がホーム"},
+mgmt:{list:"一覧と並べ替え",team:"編成を保存",gear:"装備",bond:"絆・好感度",profile:"プロフィール・声"},
+grow:{lv:"レベル",star:"限界突破",skill:"技のレベル",gearup:"装備の強化",tree:"育成ボード・ツリー",train:"育成シナリオ",bondg:"絆で強くなる",auto:"一括・おまかせ"}};
+// name, genre, home tags, mgmt tags, grow tags, home center, growth key
+const G=[
+["ブルーアーカイブ","RPG","char menu event daily","list team gear bond profile","lv star skill gearup bondg auto","生徒が1人立つ・話しかけ","レベル・技・絆"],
+["原神","オープンワールド","event daily base","list team gear profile","lv star skill gearup","操作キャラがそのまま世界に立つ","突破・聖遺物"],
+["崩壊スターレイル","RPG","event daily base","list team gear profile","lv star skill gearup tree auto","列車の中を歩ける","軌跡（ツリー）"],
+["ウマ娘","育成","char menu event daily","list team profile bond","train star skill","担当が1人立つ","育成シナリオ"],
+["Fate/Grand Order","RPG","char menu event daily","list team gear bond profile","lv star skill bondg auto","サーヴァント1人","再臨・スキル・絆"],
+["アークナイツ","タワー防衛","char menu event daily base","list team bond profile","lv star skill","秘書1人＋基地","昇進・スキル特化"],
+["プリンセスコネクト","RPG","char menu event daily base","list team gear bond profile","lv star skill gearup bondg auto","ギルドハウス","装備ランク・絆"],
+["勝利の女神NIKKE","シューター","char menu event daily base","list team gear bond profile","lv star skill gearup bondg auto","1人が立つ・前哨基地","同期・装備"],
+["アズールレーン","シューター","char menu event daily base","list team gear bond profile","lv star skill gearup bondg auto","秘書艦が立つ・寮","好感度・改造"],
+["ドールズフロントライン","戦術","char menu event daily base","list team gear bond profile","lv star skill gearup bondg","副官が立つ","編制拡大・好感度"],
+["エピックセブン","RPG","char menu event daily","list team gear bond profile","lv star skill gearup auto","代表が動く絵","覚醒・装備"],
+["AFKアリーナ","放置RPG","menu event daily base","list team gear","lv star gearup auto","町の地図","レベル共有・昇格"],
+["サマナーズウォー","RPG","event daily base","list team gear","lv star skill gearup","自分の島","ルーン（装備）"],
+["ファイアーエムブレム ヒーローズ","戦術","char menu event daily","list team bond profile","lv star skill","お気に入り1人","スキル継承"],
+["モンスターストライク","引っぱり","menu event daily","list team","lv star skill","クエスト一覧","進化・わくわく"],
+["パズル＆ドラゴンズ","パズル","menu event daily","list team","lv star skill","ダンジョン一覧","進化・覚醒"],
+["グランブルーファンタジー","RPG","char menu event daily","list team gear profile","lv star skill gearup tree","主人公と仲間","武器編成・解放"],
+["メメントモリ","放置RPG","char menu event daily","list team gear bond profile","lv star gearup auto","1人が立つ","レベル共有"],
+["リバース：1999","RPG","char menu event daily","list team gear bond profile","lv star skill gearup","1人が立つ","洞察・共鳴"],
+["鳴潮","アクション","event daily base","list team gear profile","lv star skill gearup tree","世界に立つ","共鳴・音骸"],
+["ゼンレスゾーンゼロ","アクション","event daily base","list team gear bond profile","lv star skill gearup","店と町","ディスク・信頼"],
+["クッキーラン：キングダム","町づくりRPG","menu event daily base","list team gear","lv star skill gearup","自分の王国","トッピング"],
+["ポケモンGO","位置ゲーム","event daily base","list team bond","lv star bondg","地図そのもの","強化・相棒"],
+["ポケモンマスターズ","RPG","char menu event daily","list team bond","lv star skill tree bondg","相棒が立つ","バディ技・ボード"],
+["ドラゴンクエストウォーク","位置ゲーム","event daily base","list team gear","lv skill gearup tree","地図そのもの","職業・こころ"],
+["クラッシュ・ロワイヤル","対戦","menu event daily","list team","lv star","対戦ボタンが中心","カードのレベル"],
+["クラッシュ・オブ・クラン","町づくり","event daily base","list team","lv gearup","自分の村","施設のレベル"],
+["ブロスタ","対戦","char menu event daily","list team gear","lv skill gearup","使うキャラが立つ","パワー・ガジェット"],
+["メイプルストーリーM","MMO","event daily base","team gear profile","lv skill gearup tree auto","町に立つ","スキルツリー・装備"],
+["プロジェクトセカイ","音楽","char menu event daily base","list team bond profile","lv star skill bondg","セカイの中を歩く","絆・エリア"],
+["アイドルマスター シャイニーカラーズ","育成","char menu event daily","list team profile bond","train star skill bondg","担当が1人立つ","プロデュース"],
+["ラブアンドディープスペース","恋愛","char menu event daily","list team bond profile","lv star skill bondg","相手が1人立つ","想い・絆"]];
+const idx={home:2,mgmt:3,grow:4};
+function meters(k){const box=document.getElementById("meters");box.innerHTML="";
+ const keys=Object.keys(F[k]).map(t=>[t,G.filter(g=>g[idx[k]].split(" ").includes(t)).length]).sort((a,b)=>b[1]-a[1]);
+ for(const [t,c] of keys){box.insertAdjacentHTML("beforeend",`<span>${F[k][t]}</span><span class="bar"><i style="width:${c/G.length*100}%"></i></span><span class="n">${c}本</span>`)}}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));meters(b.dataset.k)});
+meters("home");
+document.getElementById("rows").innerHTML=G.map(g=>`<tr><td class="g">${g[0]}</td><td>${g[1]}</td><td>${g[5]}</td><td>${g[6]}</td></tr>`).join("");
+</script>
+
+</body></html>

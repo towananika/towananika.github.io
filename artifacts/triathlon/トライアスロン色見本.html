@@ -1,0 +1,174 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>トライアスロン色見本</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=M+PLUS+1p:wght@400;700&display=swap">
+<style>
+/* layout: 上にロゴの帯、下に色見本と使い方。白・青・ターコイズが主役 */
+:root{
+  --white:#f7fbfc; --deep:#173a63; --blue:#2f6fb8; --turq:#22aaa6; --mist:#dcf1ef; --gold:#c9a646;
+  --heart-r:#d9707a; --heart-g:#4fae84;
+  --paper:#f3f6f5; --paper2:#fbfcfc; --ink:#26323a; --night:#131b20; --night2:#1b262c; --moon:#e3ebea;
+  --bg:var(--paper); --card:var(--paper2); --fg:var(--ink); --mute:#5e6e76; --line:#d9e3e3;
+  --disp:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+  --body:"M PLUS 1p","Hiragino Sans","Noto Sans JP",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:var(--night); --card:var(--night2); --fg:var(--moon); --mute:#9aabb0; --line:#2a3940; --mist:#163d45; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:var(--night); --card:var(--night2); --fg:var(--moon); --mute:#9aabb0; --line:#2a3940; --mist:#163d45; color-scheme:dark}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pv{border-radius:14px;padding:16px 12px;border:1px solid var(--line);min-width:0}
+.pv b{font-family:var(--disp);font-size:1.05rem;display:block}
+.pv small{display:block;font-size:.78rem;opacity:.8}
+.pv code{font-size:.72rem;opacity:.75}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.6}
+.wrap{max-width:520px;margin:0 auto;padding-block:24px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:26px}
+h1,h2{font-family:var(--disp);margin:0;text-wrap:balance}
+h2{font-size:1.1rem;margin-bottom:10px}
+.tag{font-size:.72rem;letter-spacing:.12em;color:var(--mute)}
+.hero{border-radius:20px;padding:34px 20px;text-align:center;color:var(--white);
+  background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.35),transparent 45%),linear-gradient(160deg,var(--deep),var(--blue) 55%,var(--turq))}
+.hero .logo{font-family:var(--disp);font-weight:900;font-size:2rem;letter-spacing:.14em}
+.hero .sub{font-family:var(--disp);font-size:1rem;opacity:.9;margin-top:4px}
+.hero .glow{width:46px;height:46px;border-radius:50%;margin:0 auto 12px;background:radial-gradient(circle,#fff,rgba(255,255,255,.2) 60%,transparent 72%)}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.s{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);min-width:0}
+.s i{display:block;height:64px}
+.s div{padding:8px 10px}
+.s b{font-family:var(--disp);display:block}
+.s small{color:var(--mute);font-size:.78rem;display:block}
+.s code{font-size:.75rem;color:var(--mute)}
+.bar{display:flex;height:22px;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.bar span{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.demo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.demo .ep{font-size:.75rem;color:var(--turq);font-weight:700;letter-spacing:.08em}
+.demo h3{font-family:var(--disp);margin:0;font-size:1.1rem}
+.demo p{margin:0;font-size:.9rem;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:0;border-radius:999px;padding:8px 16px;font-family:var(--disp);font-weight:700;font-size:.9rem}
+.btn.main{background:var(--turq);color:#fff}
+.btn.sub{background:var(--mist);color:var(--fg)}
+.btn.you{background:transparent;border:1.5px solid var(--gold);color:var(--gold)}
+.note{font-size:.85rem;color:var(--mute);border-left:3px solid var(--turq);padding-left:10px;margin:10px 0 0}
+.pal{display:flex;flex-direction:column;gap:6px}
+.row{display:grid;grid-template-columns:2.6em repeat(3,1fr);gap:6px;align-items:center}
+.row>b{font-family:var(--disp);font-size:.85rem}
+.c{min-width:0}
+.c i{display:block;height:30px;border-radius:8px;border:1px solid var(--line)}
+.c code{display:block;font-size:.68rem;color:var(--mute);font-variant-numeric:tabular-nums;margin-top:2px}
+.c em{font-style:normal;font-size:.62rem;color:var(--turq)}
+.head{font-size:.75rem;color:var(--mute)}
+</style>
+
+<div class="wrap">
+  <div>
+    <div class="tag">ブランドカラー案　2026-10-25</div>
+    <h1 style="font-size:1.5rem">白・青・ターコイズ</h1>
+  </div>
+
+  <div class="hero">
+    <div class="glow"></div>
+    <div class="logo">TRIATHLON</div>
+    <div class="sub">九つの光</div>
+  </div>
+
+  <section>
+    <h2>主役の色</h2>
+    <div class="sw">
+      <div class="s"><i style="background:var(--white);border-bottom:1px solid var(--line)"></i><div><b>白い光</b><small>ロゴ・3つの光が重なった色</small><code>#F7FBFC</code></div></div>
+      <div class="s"><i style="background:var(--turq)"></i><div><b>ターコイズ</b><small>ボタン・話数・いちばん目立たせる所</small><code>#22AAA6</code></div></div>
+      <div class="s"><i style="background:var(--blue)"></i><div><b>青</b><small>見出し・リンク</small><code>#2F6FB8</code></div></div>
+      <div class="s"><i style="background:var(--deep)"></i><div><b>深い青</b><small>文字・夜の背景</small><code>#173A63</code></div></div>
+      <div class="s"><i style="background:var(--mist)"></i><div><b>水色の霧</b><small>カードの下地・控えめなボタン</small><code>#DCF1EF</code></div></div>
+      <div class="s"><i style="background:var(--gold)"></i><div><b>金</b><small>読者（名前のない声）だけ</small><code>#C9A646</code></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>目にやさしい白と黒</h2>
+    <div class="pair">
+      <div class="pv" style="background:var(--paper);color:var(--ink)"><b>紙の白</b><small>明るい画面の背景</small><code>#F3F6F5</code><br><small style="margin-top:8px">墨の黒の文字</small><code>#26323A　見やすさ 12:1</code></div>
+      <div class="pv" style="background:var(--night);color:var(--moon)"><b>夜の黒</b><small>暗い画面の背景</small><code>#131B20</code><br><small style="margin-top:8px">月の白の文字</small><code>#E3EBEA　見やすさ 14:1</code></div>
+    </div>
+    <div class="sw" style="margin-top:10px">
+      <div class="s"><i style="background:var(--paper2);border-bottom:1px solid var(--line)"></i><div><b>カードの白</b><small>紙の白より少し明るい</small><code>#FBFCFC</code></div></div>
+      <div class="s"><i style="background:var(--night2)"></i><div><b>カードの黒</b><small>夜の黒より少し明るい</small><code>#1B262C</code></div></div>
+    </div>
+    <p class="note">真っ白（#FFF）と真っ黒（#000）は使わない。どれもターコイズをほんの少し混ぜて、ブランドの色となじませた。文字の黒（墨）は背景の黒（夜）より明るく青みがあり、役目を分けている。見やすさはどちらも基準（4.5:1）を大きく超える。</p>
+  </section>
+
+  <section>
+    <h2>使う量</h2>
+    <div class="bar">
+      <span style="width:55%;background:var(--white)"></span>
+      <span style="width:20%;background:var(--deep)"></span>
+      <span style="width:12%;background:var(--blue)"></span>
+      <span style="width:9%;background:var(--turq)"></span>
+      <span style="width:2%;background:var(--heart-r)"></span>
+      <span style="width:2%;background:var(--gold)"></span>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--white);border:1px solid var(--line)"></i>白 55%</span>
+      <span><i style="background:var(--deep)"></i>深い青 20%</span>
+      <span><i style="background:var(--blue)"></i>青 12%</span>
+      <span><i style="background:var(--turq)"></i>ターコイズ 9%</span>
+      <span><i style="background:var(--heart-r)"></i>心の光 2%</span>
+      <span><i style="background:var(--gold)"></i>金 2%</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>心の光（物語の中だけ）</h2>
+    <div class="sw">
+      <div class="s"><i style="background:radial-gradient(circle,var(--heart-r),var(--card) 75%)"></i><div><b>赤＝好き</b><code>#D9707A</code></div></div>
+      <div class="s"><i style="background:radial-gradient(circle,var(--heart-g),var(--card) 75%)"></i><div><b>緑＝安心</b><code>#4FAE84</code></div></div>
+      <div class="s"><i style="background:radial-gradient(circle,var(--blue),var(--card) 75%)"></i><div><b>青＝不安</b><small>ブランドの青と同じ</small></div></div>
+    </div>
+    <p class="note">赤と緑は少しおだやかにした。ロゴやボタンには使わず、心の光の場面と一生の地図の点だけで使う。</p>
+  </section>
+
+  <section>
+    <h2>そのほかの色（目にやさしいRGB）</h2>
+    <div class="pal">
+      <div class="row head"><span></span><span>淡い：下地</span><span>中：図・印</span><span>濃い：文字</span></div>
+<div class="row"><b>紅</b><div class="c"><i style="background:rgb(241,218,218)"></i><code>241,218,218</code></div><div class="c"><i style="background:rgb(202,125,125)"></i><code>202,125,125</code></div><div class="c"><i style="background:rgb(133,50,50)"></i><code>133,50,50</code><em>文字OK</em></div></div>
+<div class="row"><b>朱</b><div class="c"><i style="background:rgb(241,225,218)"></i><code>241,225,218</code></div><div class="c"><i style="background:rgb(202,148,125)"></i><code>202,148,125</code></div><div class="c"><i style="background:rgb(133,75,50)"></i><code>133,75,50</code><em>文字OK</em></div></div>
+<div class="row"><b>橙</b><div class="c"><i style="background:rgb(241,230,218)"></i><code>241,230,218</code></div><div class="c"><i style="background:rgb(202,166,125)"></i><code>202,166,125</code></div><div class="c"><i style="background:rgb(133,95,50)"></i><code>133,95,50</code><em>文字OK</em></div></div>
+<div class="row"><b>山吹</b><div class="c"><i style="background:rgb(241,236,218)"></i><code>241,236,218</code></div><div class="c"><i style="background:rgb(202,184,125)"></i><code>202,184,125</code></div><div class="c"><i style="background:rgb(133,114,50)"></i><code>133,114,50</code></div></div>
+<div class="row"><b>芥子</b><div class="c"><i style="background:rgb(237,241,218)"></i><code>237,241,218</code></div><div class="c"><i style="background:rgb(189,202,125)"></i><code>189,202,125</code></div><div class="c"><i style="background:rgb(119,133,50)"></i><code>119,133,50</code></div></div>
+<div class="row"><b>若草</b><div class="c"><i style="background:rgb(228,241,218)"></i><code>228,241,218</code></div><div class="c"><i style="background:rgb(157,202,125)"></i><code>157,202,125</code></div><div class="c"><i style="background:rgb(85,133,50)"></i><code>85,133,50</code></div></div>
+<div class="row"><b>緑</b><div class="c"><i style="background:rgb(218,241,224)"></i><code>218,241,224</code></div><div class="c"><i style="background:rgb(125,202,144)"></i><code>125,202,144</code></div><div class="c"><i style="background:rgb(50,133,71)"></i><code>50,133,71</code></div></div>
+<div class="row"><b>青緑</b><div class="c"><i style="background:rgb(218,241,235)"></i><code>218,241,235</code></div><div class="c"><i style="background:rgb(125,202,182)"></i><code>125,202,182</code></div><div class="c"><i style="background:rgb(50,133,112)"></i><code>50,133,112</code></div></div>
+<div class="row"><b>空</b><div class="c"><i style="background:rgb(218,233,241)"></i><code>218,233,241</code></div><div class="c"><i style="background:rgb(125,176,202)"></i><code>125,176,202</code></div><div class="c"><i style="background:rgb(50,106,133)"></i><code>50,106,133</code><em>文字OK</em></div></div>
+<div class="row"><b>青</b><div class="c"><i style="background:rgb(218,226,241)"></i><code>218,226,241</code></div><div class="c"><i style="background:rgb(125,153,202)"></i><code>125,153,202</code></div><div class="c"><i style="background:rgb(50,81,133)"></i><code>50,81,133</code><em>文字OK</em></div></div>
+<div class="row"><b>藍</b><div class="c"><i style="background:rgb(218,218,241)"></i><code>218,218,241</code></div><div class="c"><i style="background:rgb(125,125,202)"></i><code>125,125,202</code></div><div class="c"><i style="background:rgb(50,50,133)"></i><code>50,50,133</code><em>文字OK</em></div></div>
+<div class="row"><b>藤</b><div class="c"><i style="background:rgb(228,218,241)"></i><code>228,218,241</code></div><div class="c"><i style="background:rgb(157,125,202)"></i><code>157,125,202</code></div><div class="c"><i style="background:rgb(85,50,133)"></i><code>85,50,133</code><em>文字OK</em></div></div>
+<div class="row"><b>菫</b><div class="c"><i style="background:rgb(237,218,241)"></i><code>237,218,241</code></div><div class="c"><i style="background:rgb(189,125,202)"></i><code>189,125,202</code></div><div class="c"><i style="background:rgb(119,50,133)"></i><code>119,50,133</code><em>文字OK</em></div></div>
+<div class="row"><b>牡丹</b><div class="c"><i style="background:rgb(241,218,233)"></i><code>241,218,233</code></div><div class="c"><i style="background:rgb(202,125,176)"></i><code>202,125,176</code></div><div class="c"><i style="background:rgb(133,50,106)"></i><code>133,50,106</code><em>文字OK</em></div></div>
+<div class="row"><b>桃</b><div class="c"><i style="background:rgb(241,218,224)"></i><code>241,218,224</code></div><div class="c"><i style="background:rgb(202,125,144)"></i><code>202,125,144</code></div><div class="c"><i style="background:rgb(133,50,71)"></i><code>133,50,71</code><em>文字OK</em></div></div>
+<div class="row"><b>灰</b><div class="c"><i style="background:rgb(228,231,231)"></i><code>228,231,231</code></div><div class="c"><i style="background:rgb(158,169,169)"></i><code>158,169,169</code></div><div class="c"><i style="background:rgb(86,97,97)"></i><code>86,97,97</code><em>文字OK</em></div></div>
+
+    </div>
+    <p class="note">どれも鮮やかすぎない色（彩度をおさえた）。数値は R,G,B。「文字OK」は紙の白の上で文字に使っても読みやすい色（4.5:1以上）。それ以外の濃い色は、太字や大きな文字にだけ使う。</p>
+  </section>
+
+  <section>
+    <h2>使ったときの見え方</h2>
+    <div class="demo">
+      <div class="ep">第2話</div>
+      <h3>言えない気持ち</h3>
+      <p>灯台館の帰り道。ツバサの胸の中で、赤と青の光がまざる。</p>
+      <div class="btns">
+        <button class="btn main" type="button">読む</button>
+        <button class="btn sub" type="button">からだと心のノート</button>
+        <button class="btn you" type="button">わたしもそうだった</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+</body></html>

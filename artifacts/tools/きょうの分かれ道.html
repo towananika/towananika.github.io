@@ -1,0 +1,418 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>きょうの分かれ道</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500&family=Zen+Old+Mincho:wght@400;600&display=swap">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F1F0EC;
+  --paper:#FCFCF9;
+  --ink:#22262A;
+  --soft:#5C6469;
+  --faint:#949B9E;
+  --rule:#DBDCD6;
+  --mark:#8A5B3C;
+  --markbg:#F3E9E1;
+  --mincho:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --sans:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#16181A; --paper:#1E2124; --ink:#E5E8E6; --soft:#9EA6A9;
+    --faint:#6A7173; --rule:#2D3134; --mark:#C08A62; --markbg:#2A231E;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#16181A; --paper:#1E2124; --ink:#E5E8E6; --soft:#9EA6A9;
+  --faint:#6A7173; --rule:#2D3134; --mark:#C08A62; --markbg:#2A231E;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--sans); font-size:16px; line-height:1.85;
+  -webkit-font-smoothing:antialiased;
+}
+#app{min-height:100%; display:flex; flex-direction:column;
+  max-width:520px; margin:0 auto; padding:0 16px}
+
+.top{display:flex; justify-content:space-between; align-items:baseline;
+  padding-block:20px 6px; gap:10px}
+.title{font-family:var(--mincho); font-size:16px; letter-spacing:.08em; margin:0}
+.no{font-family:var(--mincho); font-size:13px; color:var(--faint); letter-spacing:.06em}
+
+.scene{
+  background:var(--paper); border:1px solid var(--rule); border-radius:3px;
+  padding:30px 24px; margin-top:14px;
+}
+.scene p{font-family:var(--mincho); font-size:20px; line-height:2.05; margin:0; text-wrap:pretty}
+
+.picks{display:flex; flex-direction:column; gap:9px; margin-top:16px}
+.pick{
+  font-family:var(--sans); font-size:16px; line-height:1.7; cursor:pointer;
+  text-align:left; color:var(--ink); background:var(--paper);
+  border:1px solid var(--rule); border-radius:3px; padding:15px 18px;
+  transition:border-color .15s, background .15s;
+}
+.pick:hover{border-color:var(--mark)}
+.pick:focus-visible{outline:2px solid var(--mark); outline-offset:2px}
+.pick.chosen{border-color:var(--mark); background:var(--markbg)}
+.pick.faded{opacity:.4}
+
+.after{margin-top:22px; border-top:1px solid var(--rule); padding-top:20px}
+.after p{font-family:var(--mincho); font-size:17px; line-height:2.05; margin:0; color:var(--soft)}
+.mine{font-size:12.5px; color:var(--faint); margin:14px 0 0; letter-spacing:.04em}
+
+.row{display:flex; gap:8px; flex-wrap:wrap; margin-top:18px; align-items:center}
+button{font-family:inherit; cursor:pointer}
+.btn{
+  font-size:14px; background:var(--ink); color:var(--bg);
+  border:1px solid var(--ink); border-radius:3px; padding:11px 20px;
+}
+.btn.ghost{background:transparent; color:var(--soft); border-color:var(--rule)}
+.btn.ghost:hover{border-color:var(--faint); color:var(--ink)}
+.btn:focus-visible{outline:2px solid var(--mark); outline-offset:2px}
+.copied{font-size:12.5px; color:var(--mark)}
+
+.share{
+  margin-top:14px; background:var(--paper); border:1px solid var(--rule);
+  border-radius:3px; padding:14px 16px; font-size:13.5px; line-height:1.9;
+  white-space:pre-wrap; word-break:break-word; color:var(--soft);
+  font-family:var(--sans);
+}
+
+.back{margin-top:26px; border-top:1px solid var(--rule); padding-top:16px}
+.back h2{font-size:12px; letter-spacing:.12em; color:var(--faint); margin:0 0 8px; font-weight:500}
+.back ul{list-style:none; margin:0; padding:0; font-size:13.5px}
+.back li{display:flex; gap:10px; padding:5px 0; border-bottom:1px dashed var(--rule); color:var(--soft)}
+.back li:last-child{border-bottom:0}
+.back li b{font-weight:500; color:var(--ink); flex:none}
+
+/* 作る */
+.make{margin-top:26px; border-top:1px solid var(--rule); padding-top:18px}
+.make h2{font-size:12px; letter-spacing:.12em; color:var(--faint); margin:0 0 4px; font-weight:500}
+.make .lead{font-size:13px; color:var(--faint); margin:0 0 12px; line-height:1.75}
+.make label{display:block; font-size:12px; color:var(--faint); margin:10px 0 4px; letter-spacing:.06em}
+.make input,.make textarea{
+  width:100%; font-family:var(--sans); font-size:15px; color:var(--ink);
+  background:var(--paper); border:1px solid var(--rule); border-radius:3px; padding:10px 12px;
+}
+.make textarea{resize:vertical; min-height:62px; line-height:1.75}
+.make input:focus,.make textarea:focus{outline:2px solid var(--mark); outline-offset:1px}
+.madeurl{
+  margin-top:12px; font-family:var(--sans); font-size:12.5px; color:var(--soft);
+  background:var(--paper); border:1px solid var(--rule); border-radius:3px;
+  padding:11px 13px; word-break:break-all; line-height:1.7;
+}
+.guest{
+  margin-top:14px; font-size:12.5px; color:var(--mark); background:var(--markbg);
+  border-radius:3px; padding:9px 13px; line-height:1.7;
+}
+.foot{margin-top:auto; padding-block:26px 20px; font-size:11.5px;
+  color:var(--faint); line-height:1.85}
+.foot a{color:var(--soft)}
+@media (max-width:420px){ .scene{padding:24px 18px} .scene p{font-size:18.5px} }
+</style>
+<div id="app">
+
+  <div class="top">
+    <p class="title">きょうの分かれ道</p>
+    <span class="no" id="no"></span>
+  </div>
+
+  <div class="scene"><p id="scene"></p></div>
+
+  <div class="picks" id="picks"></div>
+
+  <section class="after" id="after" hidden>
+    <p id="afterText"></p>
+    <p class="mine" id="mine"></p>
+    <div class="row">
+      <button class="btn" id="copy" type="button">結果をコピー</button>
+      <span class="copied" id="copied" hidden>コピーした</span>
+    </div>
+    <div class="share" id="shareBox"></div>
+    <p class="mine" id="tomorrow"></p>
+  </section>
+
+  <section class="back" id="back" hidden>
+    <h2>これまで</h2>
+    <ul id="backList"></ul>
+  </section>
+
+  <section class="make">
+    <h2>自分の分かれ道を作る</h2>
+    <p class="lead">作るとURLになる。配った先では、その問いが出る。保存場所はURLの中だけで、どこにも送られない。</p>
+    <label for="mq">場面</label>
+    <textarea id="mq" placeholder="例: 閉まりかけの扉。遠くから走ってくる人が見える。"></textarea>
+    <label for="ma">ひとつめの道</label>
+    <input id="ma" type="text" placeholder="例: 開くボタンを押す">
+    <label for="mb">ふたつめの道</label>
+    <input id="mb" type="text" placeholder="例: 押さない">
+    <div class="row">
+      <button class="btn ghost" id="make" type="button">URLを作る</button>
+      <span class="copied" id="madeMsg" hidden>コピーした</span>
+    </div>
+    <div class="madeurl" id="madeUrl" hidden></div>
+  </section>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+/* きょうの分かれ道
+   ・全員に同じ問いが出る（日付から決まる。サーバーなし）
+   ・1日1つ。答えは端末の中だけに残る
+   ・「何%」は出さない。集計サーバーを持っていないので、出せば嘘になる
+   ・自分で作った問いは URL(#base64url) に入る。これがサーバーなしの投稿にあたる */
+
+const START="2026-09-27";
+const KEY="wakaremichi_v1";
+
+const ROAD=[
+ {q:"閉まりかけの扉。遠くから、走ってくる人が見える。",
+  a:"開くボタンを押す", b:"押さない",
+  A:"扉が開いて、その人が息を切らして入ってきた。礼を言われたが、目は合わなかった。",
+  B:"扉が閉まった。次が来るまで、あの人は四十五秒待つ。それだけのことだ。"},
+ {q:"読み返すことはもう無いと分かっている手紙が、引き出しの奥にある。",
+  a:"取っておく", b:"捨てる",
+  A:"また引き出しの奥に戻した。次に見つけるのは、たぶん何年か後になる。",
+  B:"捨てた。中身は覚えていない。覚えていないことにも、しばらく気づかなかった。"},
+ {q:"レジで、財布の中が十円足りない。後ろには人が並んでいる。",
+  a:"一つ戻す", b:"カードで払い直す",
+  A:"戻した品を棚に返すのは、店員がやってくれた。列は動いた。",
+  B:"端末が反応するまで六秒かかった。その間、後ろを見なかった。"},
+ {q:"貸した傘が、半年たっても返ってこない。相手とは今も会う。",
+  a:"聞いてみる", b:"聞かない",
+  A:"「あ」と言われた。忘れていただけだった。傘は次の週に戻ってきた。",
+  B:"聞かないままでいる。傘一本の値段と、聞く気まずさを、天秤にかけ続けている。"},
+ {q:"友人が作ったものを見せられ、どう思うか聞かれた。良いとは思えなかった。",
+  a:"思ったことを言う", b:"良かったところだけ言う",
+  A:"少し黙ってから、ありがとう、と言われた。その後の話題は変わった。",
+  B:"喜んでいた。次に見せてもらうとき、自分の言葉は使えなくなっている。"},
+ {q:"前を歩いていた人が転んだ。すぐには立ち上がらない。",
+  a:"声をかける", b:"少し待って様子を見る",
+  A:"大丈夫です、と言われた。本当に大丈夫かどうかは、分からない。",
+  B:"その人は自分で立ち上がり、服をはたいて歩き出した。誰も見ていないふりをしていた。"},
+ {q:"今日は自分の誕生日。誰も知らない。",
+  a:"誰かに言う", b:"言わない",
+  A:"おめでとう、と返ってきた。言わなければ無かった言葉だ。",
+  B:"言わなかった。祝われなかったことと、祝われる機会を作らなかったことは、別のことだ。"},
+ {q:"嫌いな人に、良いことがあったと聞いた。",
+  a:"おめでとうと伝える", b:"何も言わない",
+  A:"伝えた。嘘ではなかったが、本当でもなかった。",
+  B:"言わなかった。そのことを、しばらく覚えていた。"},
+ {q:"電車で座っている。目の前に立った人は、譲るべきかどうか微妙な年齢だった。",
+  a:"席を立つ", b:"座ったままでいる",
+  A:"断られた。立ったまま、次の駅まで行った。",
+  B:"その人は三駅先で降りた。最後まで、こちらを見なかった。"},
+ {q:"昔の写真が入ったフォルダを、うっかり開いてしまった。",
+  a:"全部見る", b:"閉じる",
+  A:"一時間たっていた。何かが分かったわけではない。",
+  B:"閉じた。中に何があるかは、もう知っている。"},
+ {q:"知らない番号から着信。二回目だ。",
+  a:"出る", b:"出ない",
+  A:"間違い電話だった。相手のほうが慌てていた。",
+  B:"三回目は来なかった。誰だったのかは、分からないままになる。"},
+ {q:"会計が、明らかに安い。店員が打ち間違えている。",
+  a:"言う", b:"言わない",
+  A:"謝られて、打ち直された。自分の中で何かが釣り合った。",
+  B:"店を出た。得した額を、今はもう覚えていない。"},
+ {q:"親から着信。用事は、たぶん特にない。",
+  a:"出る", b:"あとでかけ直す",
+  A:"本当に用事はなかった。十五分、天気の話をした。",
+  B:"かけ直すのを忘れた。向こうも、そのことは言わなかった。"},
+ {q:"会議で、全員が気づいているのに誰も言わないことがある。",
+  a:"言う", b:"黙っている",
+  A:"空気が止まった。その後、話は前に進んだ。",
+  B:"会議は予定通り終わった。帰り道で、同じことを考えていた人と目が合った。"},
+ {q:"道を聞かれた。たぶん合っているが、確信はない。",
+  a:"知っている範囲で答える", b:"分からないと言う",
+  A:"礼を言って、その人は歩いていった。合っていたかどうかは分からない。",
+  B:"別の人に聞きに行った。自分の記憶は、結局使われなかった。"},
+ {q:"別れた相手の名前を、検索窓に入れかけている。",
+  a:"押す", b:"消す",
+  A:"元気そうだった。それを確かめたかったのかどうか、自分でも分からない。",
+  B:"消した。指が覚えていることと、決めたことは違う。"},
+ {q:"並んでいた列に、明らかに割り込まれた。",
+  a:"言う", b:"言わない",
+  A:"すみません、と言われて下がった。心臓が少し速かった。",
+  B:"何も言わなかった。列は二分長くなっただけだった。"},
+ {q:"もらった贈り物が、まったく趣味に合わない。",
+  a:"正直に言う", b:"喜んで受け取る",
+  A:"笑われた。次にもらったものは、趣味に合っていた。",
+  B:"棚の奥に置いた。もらったこと自体は、うれしかった。"},
+ {q:"夜中、隣の部屋から物音がする。三日続いている。",
+  a:"言いに行く", b:"耳栓を買う",
+  A:"すみません、と言われた。翌日から音は止んだ。挨拶はしなくなった。",
+  B:"音は続いている。聞こえないことにする技術が、少し上がった。"},
+ {q:"店の前で、子どもが大きな声で泣いている。親は困っている。",
+  a:"声をかける", b:"通り過ぎる",
+  A:"親のほうが、恐縮していた。子どもは泣き止まなかった。",
+  B:"通り過ぎた。少し先で、泣き声が止んだのが聞こえた。"},
+ {q:"自分のミスに気づいた。まだ誰も気づいていない。",
+  a:"先に言う", b:"直してから黙っている",
+  A:"驚かれたが、責められはしなかった。言う前のほうが重かった。",
+  B:"直した。誰にも知られていない仕事が、ひとつ増えた。"},
+ {q:"よく行っていた店が、今月で閉まると貼り紙が出ている。",
+  a:"最後にもう一度行く", b:"行かない",
+  A:"いつもと同じものを頼んだ。店主は何も言わなかった。",
+  B:"行かなかった。最後に行った日のことを、覚えていない。"},
+ {q:"相手が嘘をついている。悪意はなさそうだ。",
+  a:"指摘する", b:"合わせておく",
+  A:"気まずくなった。そのあと、正確な話ができた。",
+  B:"合わせた。話は早く終わった。同じ嘘を、次も聞くことになる。"},
+ {q:"雨。段ボールの下に、濡れた猫がいる。",
+  a:"何かする", b:"見なかったことにする",
+  A:"できることは少なかった。それでも、何かはした。",
+  B:"通り過ぎた。次の日、同じ場所を通るときに、少し急いだ。"},
+ {q:"昇進の話が来た。責任は増えるが、時間は減る。",
+  a:"受ける", b:"断る",
+  A:"受けた。最初の一ヶ月で、失ったものの名前が分かってきた。",
+  B:"断った。理由を説明したが、本当の理由かどうかは自分でも怪しい。"},
+ {q:"しばらく連絡していない人の名前が、ふと浮かんだ。",
+  a:"連絡する", b:"しない",
+  A:"久しぶり、と返ってきた。間が空いていたことは、話題にならなかった。",
+  B:"しなかった。浮かんだことは、こちらにしか残らない。"},
+ {q:"道に財布が落ちている。中身は見えない。",
+  a:"交番に持っていく", b:"目立つところに置く",
+  A:"書類を書くのに二十分かかった。落とし主の名前は知らないままだ。",
+  B:"置いた。誰かが拾ったか、そのままかは分からない。"},
+ {q:"自分だけ誘われていなかったと、あとから知った。",
+  a:"聞いてみる", b:"知らないままでいる",
+  A:"悪気はなかったと言われた。たぶん本当だ。それでも何かは残った。",
+  B:"聞かなかった。次に誘われたとき、少しだけ構えた。"},
+ {q:"眠れない。時計は三時を回っている。",
+  a:"起きて何かする", b:"目を閉じたままでいる",
+  A:"四時半に眠った。翌日は使いものにならなかった。",
+  B:"眠れないまま朝が来た。何もしなかった時間が、いちばん長かった。"},
+ {q:"謝られた。こちらはもう気にしていない。",
+  a:"気にしていないと言う", b:"謝罪を受け取る",
+  A:"安心されたが、相手の中では終わっていない気がした。",
+  B:"うん、と受け取った。相手の肩が、目に見えて下がった。"}
+];
+
+const $=id=>document.getElementById(id);
+const todayStr=()=>new Date().toISOString().slice(0,10);
+function dayNo(){
+  const a=new Date(START+"T00:00:00"), b=new Date(todayStr()+"T00:00:00");
+  return Math.max(0, Math.round((b-a)/86400000));
+}
+function load(){ try{const r=localStorage.getItem(KEY); return r?JSON.parse(r):{};}catch(e){return {};} }
+function save(o){ try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){} }
+
+/* URLに埋めた問い（base64url。Artifactのhash制限に合わせて + / = を使わない） */
+function enc(o){
+  const b=btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  return b.replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function dec(s){
+  try{
+    const b=s.replace(/-/g,"+").replace(/_/g,"/");
+    return JSON.parse(decodeURIComponent(escape(atob(b))));
+  }catch(e){ return null; }
+}
+
+let guest=null, n=0, item=null, store=load();
+
+function boot(){
+  const h=location.hash.replace(/^#/,"");
+  if(h && h.length>8){ guest=dec(h); }
+  if(guest && guest.q && guest.a && guest.b){
+    item={q:guest.q, a:guest.a, b:guest.b, A:"", B:""};
+    $("no").textContent="誰かが作った道";
+    $("foot").innerHTML='この問いは、誰かが作ってURLに入れたもの。<br>作った人にも、ここにも、あなたの答えは届かない。';
+  }else{
+    n=dayNo(); item=ROAD[n % ROAD.length];
+    $("no").textContent="第"+(n+1)+"問";
+    $("foot").innerHTML='毎日ひとつ、全員に同じ問いが出る。日付から決まっているので、どの端末でも同じ。<br>答えはこの端末の中だけに残る。何%が選んだかは出さない — 集計する場所を持っていないので、出せば嘘になる。';
+  }
+  $("scene").textContent=item.q;
+
+  const box=$("picks"); box.innerHTML="";
+  [[item.a,"A"],[item.b,"B"]].forEach(([label,k])=>{
+    const b=document.createElement("button");
+    b.className="pick"; b.type="button"; b.textContent=label;
+    b.addEventListener("click",()=>answer(k,b));
+    box.appendChild(b);
+  });
+
+  const key = guest ? null : "d"+n;
+  if(key && store[key]) showAnswered(store[key], true);
+  renderBack();
+}
+
+function answer(k,btn){
+  const key = guest ? null : "d"+n;
+  if(key){ store[key]={pick:k, at:todayStr()}; save(store); }
+  showAnswered({pick:k}, false);
+}
+
+function showAnswered(rec, already){
+  const k=rec.pick;
+  [...$("picks").children].forEach((b,i)=>{
+    const mine=(i===0&&k==="A")||(i===1&&k==="B");
+    b.classList.add(mine?"chosen":"faded");
+    b.disabled=true;
+  });
+  const after = k==="A" ? item.A : item.B;
+  $("afterText").textContent = after || "";
+  $("afterText").hidden = !after;
+  $("mine").textContent = already ? "今日はもう選んでいる。" : "";
+  const label = k==="A" ? item.a : item.b;
+  const web = /^https?:$/.test(location.protocol);
+  const url = web ? location.origin + location.pathname : "";
+  const link = guest ? (web ? location.href : "") : url;
+  const txt = (guest ? "分かれ道" : "きょうの分かれ道 第"+(n+1)+"問")
+    + "\n「"+item.q+"」\n→ "+label + (link ? "\n"+link : "");
+  $("shareBox").textContent=txt;
+  $("tomorrow").textContent = guest ? "" : "次の問いは明日。";
+  $("after").hidden=false;
+  $("copy").onclick=()=>{
+    navigator.clipboard?.writeText(txt).then(()=>{
+      $("copied").hidden=false; setTimeout(()=>$("copied").hidden=true,1800);
+    }).catch(()=>{
+      const r=document.createRange(); r.selectNodeContents($("shareBox"));
+      const s=getSelection(); s.removeAllRanges(); s.addRange(r);
+    });
+  };
+  renderBack();
+}
+
+function renderBack(){
+  const ks=Object.keys(store).filter(k=>/^d\d+$/.test(k))
+    .sort((a,b)=>+b.slice(1)-+a.slice(1)).slice(0,12);
+  if(!ks.length){ $("back").hidden=true; return; }
+  $("backList").innerHTML=ks.map(k=>{
+    const i=+k.slice(1), it=ROAD[i%ROAD.length], r=store[k];
+    const label = r.pick==="A"?it.a:it.b;
+    return "<li><b>第"+(i+1)+"問</b><span>"+it.q.slice(0,16)+"… → "+label+"</span></li>";
+  }).join("");
+  $("back").hidden=false;
+}
+
+/* 自分の問いを作る */
+$("make").addEventListener("click",()=>{
+  const q=$("mq").value.trim(), a=$("ma").value.trim(), b=$("mb").value.trim();
+  if(!q||!a||!b){ $("madeUrl").hidden=false; $("madeUrl").textContent="三つとも書いてください。"; return; }
+  if(!/^https?:$/.test(location.protocol)){
+    $("madeUrl").hidden=false;
+    $("madeUrl").textContent="このページをウェブ上に置いてから使ってください。いまはファイルを直接開いているので、配れるURLが作れません。";
+    return;
+  }
+  const url=location.origin+location.pathname+"#"+enc({q,a,b});
+  $("madeUrl").hidden=false; $("madeUrl").textContent=url;
+  navigator.clipboard?.writeText(url).then(()=>{
+    $("madeMsg").hidden=false; setTimeout(()=>$("madeMsg").hidden=true,1800);
+  }).catch(()=>{});
+});
+
+boot();
+window.addEventListener("hashchange",()=>location.reload());
+</script>
+
+</body></html>

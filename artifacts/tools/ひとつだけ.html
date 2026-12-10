@@ -1,0 +1,321 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ひとつだけ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500&display=swap">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F4F4F1;
+  --paper:#FDFDFB;
+  --ink:#1F2422;
+  --soft:#5D6664;
+  --faint:#9AA19E;
+  --rule:#DCDFDA;
+  --mark:#7A6A3E;
+  --off:#C9CEC8;
+  --font:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#15181A; --paper:#1D2123; --ink:#E6E9E6; --soft:#A0A8A6;
+    --faint:#6B7372; --rule:#2C3234; --mark:#C4AC6A; --off:#39403F;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#15181A; --paper:#1D2123; --ink:#E6E9E6; --soft:#A0A8A6;
+  --faint:#6B7372; --rule:#2C3234; --mark:#C4AC6A; --off:#39403F;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--font); font-size:16px; line-height:1.85;
+  -webkit-font-smoothing:antialiased;
+}
+#app{
+  min-height:100%; display:flex; flex-direction:column;
+  max-width:520px; margin:0 auto; padding:0 16px;
+}
+h1{font-size:15px; font-weight:500; letter-spacing:.14em; color:var(--soft);
+  margin:0; padding-block:22px 4px}
+.hint{font-size:13px; color:var(--faint); margin:0 0 20px; line-height:1.7}
+
+/* 入力 */
+.slots{display:flex; flex-direction:column; gap:7px}
+.slot{display:flex; align-items:center; gap:10px}
+.slot .n{font-size:12px; color:var(--faint); width:14px; flex:none; text-align:right}
+.slot input{
+  flex:1; font-family:inherit; font-size:15.5px; color:var(--ink);
+  background:var(--paper); border:1px solid var(--rule); border-radius:3px;
+  padding:11px 13px; min-width:0;
+}
+.slot input::placeholder{color:var(--faint)}
+.slot input:focus{outline:2px solid var(--mark); outline-offset:1px}
+
+.row{display:flex; gap:8px; align-items:center; margin-top:16px; flex-wrap:wrap}
+button{font-family:inherit; cursor:pointer}
+.go{
+  font-size:15px; background:var(--ink); color:var(--bg);
+  border:1px solid var(--ink); border-radius:3px; padding:12px 26px;
+}
+.go[disabled]{background:transparent; color:var(--faint); border-color:var(--rule); cursor:not-allowed}
+.plain{
+  font-size:13px; background:transparent; color:var(--soft);
+  border:1px solid var(--rule); border-radius:3px; padding:9px 16px;
+}
+.plain:hover{border-color:var(--faint); color:var(--ink)}
+.link{
+  font-size:12.5px; background:none; border:0; color:var(--faint);
+  padding:6px 2px; text-decoration:underline; text-underline-offset:3px;
+}
+.link:hover{color:var(--soft)}
+button:focus-visible{outline:2px solid var(--mark); outline-offset:2px}
+
+/* 質問 */
+.q{margin-top:4px}
+.q .ask{font-size:18px; line-height:1.75; margin:0 0 4px; text-wrap:pretty}
+.q .why{font-size:12.5px; color:var(--faint); margin:0 0 16px}
+.q .step{font-size:11.5px; letter-spacing:.1em; color:var(--faint); margin:0 0 14px}
+.picks{display:flex; flex-direction:column; gap:7px}
+.pick{
+  text-align:left; font-size:15.5px; line-height:1.6; color:var(--ink);
+  background:var(--paper); border:1px solid var(--rule); border-radius:3px;
+  padding:13px 15px; display:flex; align-items:flex-start; gap:11px;
+  transition:border-color .15s, background .15s;
+}
+.pick:hover{border-color:var(--faint)}
+.pick .box{
+  width:15px; height:15px; border:1.5px solid var(--off); border-radius:2px;
+  flex:none; margin-top:5px; position:relative;
+}
+.pick[aria-pressed="true"]{border-color:var(--mark)}
+.pick[aria-pressed="true"] .box{border-color:var(--mark); background:var(--mark)}
+.pick[aria-pressed="true"] .box::after{
+  content:""; position:absolute; left:4px; top:1px; width:4px; height:8px;
+  border:solid var(--paper); border-width:0 2px 2px 0; transform:rotate(42deg);
+}
+
+/* 結果 */
+.only{
+  background:var(--paper); border:1px solid var(--rule); border-radius:3px;
+  padding:28px 22px; text-align:center; margin-top:8px;
+}
+.only .lead{font-size:12px; letter-spacing:.14em; color:var(--faint); margin:0 0 14px}
+.only .it{font-size:22px; line-height:1.7; margin:0; text-wrap:balance}
+.rest{margin-top:22px}
+.rest summary{
+  font-size:12.5px; color:var(--faint); cursor:pointer; list-style:none;
+  padding:6px 0;
+}
+.rest summary::-webkit-details-marker{display:none}
+.rest summary::before{content:"▸ "; color:var(--off)}
+.rest[open] summary::before{content:"▾ "}
+.rest ul{margin:6px 0 0; padding-left:1.3em; font-size:13.5px; color:var(--faint); line-height:1.9}
+.note{font-size:12.5px; color:var(--faint); line-height:1.8; margin:20px 0 0}
+
+.foot{margin-top:auto; padding-block:26px 20px; font-size:11.5px; color:var(--faint); line-height:1.8}
+@media (max-width:420px){ .q .ask{font-size:17px} .only .it{font-size:20px} }
+</style>
+<div id="app">
+
+  <h1>ひとつだけ</h1>
+  <p class="hint" id="hint">いま頭に乗っているものを、思いつく順に書く。きれいに書かなくていい。3つ以上で始められる。</p>
+
+  <!-- 1. 書き出す -->
+  <section id="write">
+    <div class="slots" id="slots"></div>
+    <div class="row">
+      <button class="go" id="start" type="button" disabled>絞る</button>
+      <button class="plain" id="addSlot" type="button">行を足す</button>
+    </div>
+  </section>
+
+  <!-- 2. 質問 -->
+  <section id="quiz" hidden>
+    <p class="step" id="step"></p>
+    <div class="q">
+      <p class="ask" id="ask"></p>
+      <p class="why" id="why"></p>
+    </div>
+    <div class="picks" id="picks"></div>
+    <div class="row">
+      <button class="go" id="next" type="button">次へ</button>
+      <button class="plain" id="skip" type="button">この質問は飛ばす</button>
+    </div>
+    <p class="note" id="remain"></p>
+  </section>
+
+  <!-- 3. 結果 -->
+  <section id="done" hidden>
+    <div class="only">
+      <p class="lead">今日はこれだけ</p>
+      <p class="it" id="only"></p>
+    </div>
+    <details class="rest">
+      <summary id="restLabel">ほかに書いたもの</summary>
+      <ul id="restList"></ul>
+    </details>
+    <p class="note" id="doneNote"></p>
+    <div class="row">
+      <button class="plain" id="finish" type="button">これは片付いた</button>
+      <button class="link" id="redo" type="button">もう一度、最初から</button>
+    </div>
+  </section>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+/* ひとつだけ — 重いものを全部出して、今日ひとつに絞る道具
+   ・保存はこの端末の中だけ
+   ・絞る質問は「動かせるか」「腐るか」「待ちか」「他に効くか」の4つ */
+
+const KEY="hitotsu_v1";
+const MIN=3;
+let items=[], qi=0, picked=new Set(), state=null;
+
+const QUESTIONS=[
+  {ask:"今日、一歩でも動かせるのはどれ？",
+   why:"一歩でいい。電話1本、1行調べる、返事を送る。動かせないものは今日の相手ではない。",
+   keep:true},
+  {ask:"放っておくと、悪くなるのはどれ？",
+   why:"期限がある。金利が動く。相手が待っている。体が削れる。何も変わらないものは、後でいい。",
+   keep:true},
+  {ask:"人の返事を待っているのはどれ？",
+   why:"待ちは、あなたの番ではない。頭からは下ろしていい。",
+   keep:false},
+  {ask:"これが片付くと、ほかも軽くなるのはどれ？",
+   why:"詰まりの元。1つ抜くと、後ろが流れるもの。",
+   keep:true}
+];
+
+const $=id=>document.getElementById(id);
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} }
+function load(){ try{const r=localStorage.getItem(KEY); return r?JSON.parse(r):null;}catch(e){return null;} }
+
+/* ---- 書き出す ---- */
+function buildSlots(n){
+  const box=$("slots");
+  for(let i=box.children.length;i<n;i++){
+    const d=document.createElement("div"); d.className="slot";
+    d.innerHTML='<span class="n">'+(i+1)+'</span>';
+    const inp=document.createElement("input");
+    inp.type="text"; inp.id="slot"+i;
+    inp.placeholder = i===0?"例: 次の部屋を決める" : i===1?"例: 返事を返す" : i===2?"例: 続きを書く" : "";
+    inp.addEventListener("input",checkReady);
+    inp.addEventListener("keydown",e=>{
+      if(e.key==="Enter"){
+        const nx=document.getElementById("slot"+(i+1));
+        if(nx) nx.focus(); else { addSlot(); document.getElementById("slot"+(i+1))?.focus(); }
+      }
+    });
+    d.appendChild(inp); box.appendChild(d);
+  }
+}
+function addSlot(){ buildSlots($("slots").children.length+1); }
+function values(){
+  return [...$("slots").querySelectorAll("input")].map(i=>i.value.trim()).filter(Boolean);
+}
+function checkReady(){ $("start").disabled = values().length < MIN; }
+
+/* ---- 質問 ---- */
+function showQ(){
+  if(qi>=QUESTIONS.length || items.length<=1) return finish();
+  const q=QUESTIONS[qi];
+  $("step").textContent = "質問 "+(qi+1)+" / "+QUESTIONS.length;
+  $("ask").textContent=q.ask;
+  $("why").textContent=q.why;
+  picked=new Set();
+  const box=$("picks"); box.innerHTML="";
+  items.forEach((t,i)=>{
+    const b=document.createElement("button");
+    b.className="pick"; b.type="button"; b.setAttribute("aria-pressed","false");
+    b.innerHTML='<span class="box"></span>';
+    b.appendChild(document.createTextNode(t));
+    b.addEventListener("click",()=>{
+      if(picked.has(i)){ picked.delete(i); b.setAttribute("aria-pressed","false"); }
+      else { picked.add(i); b.setAttribute("aria-pressed","true"); }
+    });
+    box.appendChild(b);
+  });
+  $("remain").textContent = "残り "+items.length+"つ。選ばなくても、飛ばして進める。";
+  $("write").hidden=true; $("quiz").hidden=false; $("done").hidden=true;
+  $("hint").textContent="当てはまるものを選ぶ。いくつでもいい。";
+  window.scrollTo({top:0});
+}
+function applyQ(){
+  const q=QUESTIONS[qi];
+  if(picked.size>0){
+    const sel=[...picked].map(i=>items[i]);
+    const next = q.keep ? sel : items.filter(t=>!sel.includes(t));
+    if(next.length>0) items=next;          // 全部消えるときは残す
+  }
+  qi++;
+  if(items.length<=1) return finish();
+  showQ();
+}
+
+/* ---- 結果 ---- */
+function finish(){
+  const one = items[0];
+  const rest = (state?.all || []).filter(t=>t!==one);
+  $("only").textContent=one;
+  $("restLabel").textContent="ほかに書いたもの（"+rest.length+"）";
+  $("restList").innerHTML=rest.map(t=>"<li>"+t.replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]))+"</li>").join("");
+  $("doneNote").textContent = rest.length
+    ? "ほかは消えていない。畳んであるだけ。今日はこれだけ見ればいい。"
+    : "これだけだった。";
+  state={all:state?.all||items, one, at:new Date().toISOString().slice(0,10)};
+  save();
+  $("write").hidden=true; $("quiz").hidden=true; $("done").hidden=false;
+  $("hint").textContent="";
+  $("foot").textContent="端末の中にだけ残る。ほかには送られない。";
+  window.scrollTo({top:0});
+}
+
+/* ---- 起動 ---- */
+$("start").addEventListener("click",()=>{
+  items=values(); state={all:[...items]};
+  qi=0; showQ();
+});
+$("addSlot").addEventListener("click",addSlot);
+$("next").addEventListener("click",applyQ);
+$("skip").addEventListener("click",()=>{ picked=new Set(); applyQ(); });
+$("redo").addEventListener("click",reset);
+$("finish").addEventListener("click",()=>{
+  const rest=(state?.all||[]).filter(t=>t!==state.one);
+  if(rest.length>=MIN){ reset(rest); }
+  else { reset(); }
+});
+function reset(pre){
+  try{localStorage.removeItem(KEY);}catch(e){}
+  state=null; items=[]; qi=0;
+  $("slots").innerHTML="";
+  buildSlots(Math.max(5,(pre||[]).length));
+  (pre||[]).forEach((t,i)=>{ const el=document.getElementById("slot"+i); if(el) el.value=t; });
+  $("write").hidden=false; $("quiz").hidden=true; $("done").hidden=true;
+  $("hint").textContent = pre
+    ? "片付いた分を消した。残っているものから、また一つに絞る。"
+    : "いま頭に乗っているものを、思いつく順に書く。きれいに書かなくていい。3つ以上で始められる。";
+  $("foot").textContent="";
+  checkReady();
+  document.getElementById("slot0")?.focus();
+}
+
+const saved=load();
+buildSlots(5);
+if(saved && saved.one){
+  state=saved; items=[saved.one];
+  finish();
+  $("doneNote").textContent += saved.at===new Date().toISOString().slice(0,10)
+    ? "" : "　（"+saved.at+"に決めたもの。まだこれ？）";
+}else{
+  checkReady();
+}
+</script>
+
+</body></html>

@@ -1,0 +1,196 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>トライアスロン人気化作戦</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=M+PLUS+1p:wght@400;700&display=swap">
+<style>
+/* layout: 一本の縦スクロール。光の三原色（赤・緑・青）を道しるべの色に使う */
+:root{
+  --bg:#f6f7fb; --card:#ffffff; --fg:#1d2233; --mute:#667089; --line:#dfe3ee;
+  --r:#e2525c; --g:#2f9e6e; --b:#3b6fe0; --gold:#c99a2e;
+  --disp:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+  --body:"M PLUS 1p","Hiragino Sans","Noto Sans JP",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12151f; --card:#1b2030; --fg:#e8ebf5; --mute:#9aa3bd; --line:#2c3347;
+  --r:#ff7a82; --g:#5fd19c; --b:#7aa0ff; --gold:#e6bd5c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151f; --card:#1b2030; --fg:#e8ebf5; --mute:#9aa3bd; --line:#2c3347;
+  --r:#ff7a82; --g:#5fd19c; --b:#7aa0ff; --gold:#e6bd5c; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.65}
+.wrap{max-width:560px;margin:0 auto;padding-block:28px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:28px}
+h1,h2{font-family:var(--disp);text-wrap:balance;margin:0}
+h1{font-size:1.9rem;font-weight:900;line-height:1.25}
+h2{font-size:1.2rem;font-weight:700;display:flex;align-items:center;gap:10px}
+.tag{font-size:.72rem;letter-spacing:.12em;color:var(--mute)}
+.lead{color:var(--mute);margin:6px 0 0}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.rgb{display:flex;gap:6px;margin-bottom:10px}.rgb span{width:28px;height:6px;border-radius:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.mini b{display:block;font-family:var(--disp);font-size:1rem}
+.mini small{color:var(--mute);font-size:.8rem}
+.flags{display:flex;flex-direction:column;gap:8px}
+.flag{display:grid;grid-template-columns:4.5em 1fr;gap:10px;align-items:center}
+.bar{height:22px;border-radius:6px;background:var(--line);overflow:hidden;position:relative}
+.bar i{display:block;height:100%;border-radius:6px}
+.bar em{position:absolute;left:8px;top:0;font-style:normal;font-size:.75rem;line-height:22px;color:var(--fg)}
+.flag span{font-weight:700;font-size:.9rem}
+.loop{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:6px;text-align:center}
+.loop div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;font-size:.85rem;min-width:0}
+.loop div b{display:block;font-family:var(--disp);font-size:1.4rem}
+.arrow{color:var(--mute)}
+.steps{display:flex;flex-direction:column;gap:8px;counter-reset:s}
+.step{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start}
+.step .n{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--disp);font-weight:900;color:#fff}
+.step p{margin:0}.step small{color:var(--mute);display:block}
+.goal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.goal div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 4px}
+.goal b{display:block;font-family:var(--disp);font-size:1.5rem;font-variant-numeric:tabular-nums}
+.goal small{color:var(--mute);font-size:.75rem}
+.note{font-size:.85rem;color:var(--mute);border-left:3px solid var(--gold);padding-left:10px}
+@media (max-width:400px){.loop{grid-template-columns:1fr;}.arrow{transform:rotate(90deg)}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="rgb"><span style="background:var(--r)"></span><span style="background:var(--g)"></span><span style="background:var(--b)"></span></div>
+    <div class="tag">作戦メモ　2026-10-25</div>
+    <h1>九つの光を、<br>まず千人に届ける</h1>
+    <p class="lead">ゲームではなく「キャラと町の物語」。大人が、自分と子どもの一生を重ねて読む場所に。</p>
+  </header>
+
+  <section class="card" style="border-color:var(--gold)">
+    <div class="tag">芯</div>
+    <h2 style="font-size:1.45rem;margin-top:4px">ひとりの一生を、まるごと見守る</h2>
+    <p class="lead">生まれてから老いるまで。からだも心も恋も、隠さず飾らず。読者は「名前のない声」としてそばにいる。</p>
+    <div class="grid" style="margin-top:10px">
+      <div class="mini"><b style="color:var(--r)">正直</b><small>性も老いも失敗も隠さない</small></div>
+      <div class="mini"><b style="color:var(--g)">つながる</b><small>親から子へ、光が受けつがれる</small></div>
+      <div class="mini"><b style="color:var(--b)">ひとりじゃない</b><small>読者どうしが同じ気持ちを知る</small></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="dot" style="background:var(--gold)"></span>必要なコンテンツ</h2>
+    <div class="flags" style="margin-top:10px">
+      <div class="flag" style="grid-template-columns:7.5em 1fr"><span>物語（週1話）</span><div class="bar"><i style="width:15%;background:var(--g)"></i><em>1話あり、42話予定</em></div></div>
+      <div class="flag" style="grid-template-columns:7.5em 1fr"><span>キャラ図鑑</span><div class="bar"><i style="width:80%;background:var(--g)"></i><em>9人あり</em></div></div>
+      <div class="flag" style="grid-template-columns:7.5em 1fr"><span>世界・地図</span><div class="bar"><i style="width:70%;background:var(--g)"></i><em>二水の地図あり</em></div></div>
+      <div class="flag" style="grid-template-columns:7.5em 1fr"><span>好きな場所</span><div class="bar"><i style="width:60%;background:var(--g)"></i><em>文あり、絵待ち</em></div></div>
+      <div class="flag" style="grid-template-columns:7.5em 1fr"><span>町の人の話</span><div class="bar"><i style="width:10%;background:var(--r)"></i><em>これから</em></div></div>
+      <div class="flag" style="grid-template-columns:7.5em 1fr"><span>からだと心のノート</span><div class="bar"><i style="width:0%;background:var(--r)"></i><em>なし（芯に必要）</em></div></div>
+      <div class="flag" style="grid-template-columns:7.5em 1fr"><span>一生の地図</span><div class="bar"><i style="width:0%;background:var(--r)"></i><em>なし（芯に必要）</em></div></div>
+      <div class="flag" style="grid-template-columns:7.5em 1fr"><span>わたしもそうだった</span><div class="bar"><i style="width:0%;background:var(--r)"></i><em>なし（ログインを使う）</em></div></div>
+      <div class="flag" style="grid-template-columns:7.5em 1fr"><span>名前の読み</span><div class="bar"><i style="width:30%;background:var(--gold)"></i><em>町の名だけ。キャラも</em></div></div>
+      <div class="flag" style="grid-template-columns:7.5em 1fr"><span>SNS用カード</span><div class="bar"><i style="width:0%;background:var(--gold)"></i><em>なし（4枚の型）</em></div></div>
+    </div>
+    <p class="note" style="margin-top:12px">バー＝できている量。赤は芯に必要なのに空いているところ。先に作るのは「一生の地図」と「ノート」。</p>
+  </section>
+
+  <section>
+    <h2><span class="dot" style="background:var(--r)"></span>誰に</h2>
+    <div class="grid" style="margin-top:10px">
+      <div class="mini"><b>漢字圏</b><small>1群が基準、2群にも届ける</small></div>
+      <div class="mini"><b>30〜50代（中心は40代）</b><small>人数がいちばん多く、使えるお金も多い</small></div>
+      <div class="mini"><b>子を育てる親</b><small>子の思春期をどう見守るか知りたい</small></div>
+      <div class="mini"><b>自分の人生を振り返る人</b><small>恋・結婚・老いを大人の目で読む</small></div>
+    </div>
+    <div class="grid" style="margin-top:10px">
+      <div class="mini"><b>1群（基準）</b><small>日本・韓国・台湾・香港・マカオ・中国・ベトナム</small></div>
+      <div class="mini"><b>2群</b><small>シンガポール・マレーシア華人・北朝鮮</small></div>
+    </div>
+    <div class="card" style="margin-top:10px;font-size:.88rem">
+      <b>群の基準</b><br>
+      <b style="color:var(--b)">1群</b>：漢字の文化が言葉の土台で、<u>住む人の大半</u>に届く。その地域向けに、読み方・投稿・訳を作る。<br>
+      <b style="color:var(--mute)">2群</b>：漢字を使うのが<u>住む人の一部</u>、またはネットで届きにくい。専用の作業はせず、1群の投稿（簡体字・繁体字）がそのまま届くのを待つ。
+    </div>
+    <p class="note" style="margin-top:12px">最初は日本語でそのまま読める人に絞る。訳すのは人が集まってから。</p>
+  </section>
+
+  <section>
+    <h2><span class="dot" style="background:var(--g)"></span>どこで（始める順）</h2>
+    <div class="flags" style="margin-top:10px">
+      <div class="flag"><span>日本</span><div class="bar"><i style="width:100%;background:var(--g)"></i><em>LINEマンガ・Instagram・YouTube</em></div></div>
+      <div class="flag"><span>台湾・香港</span><div class="bar"><i style="width:80%;background:var(--g)"></i><em>Facebook・LINE・Instagram（マカオも）</em></div></div>
+      <div class="flag"><span>韓国</span><div class="bar"><i style="width:55%;background:var(--g);opacity:.7"></i><em>Naverブログ・Instagram・YouTube</em></div></div>
+      <div class="flag"><span>中国</span><div class="bar"><i style="width:30%;background:var(--g);opacity:.5"></i><em>WeChat・小紅書（あとで）</em></div></div>
+      <div class="flag"><span>ベトナム</span><div class="bar"><i style="width:30%;background:var(--g);opacity:.5"></i><em>Facebook・Zalo</em></div></div>
+    </div>
+    <p class="note" style="margin-top:12px">バーの長さ＝いま力を入れる量。30〜50代が多いアプリを選んだ。台湾は日本の漫画文化が強く、二番手に向く。中国は別のアプリと登録が要る。中国とベトナムは、日本・台湾・韓国で人が集まってから同時に始める。すべて無料で使える。</p>
+  </section>
+
+  <section>
+    <h2><span class="dot" style="background:var(--b)"></span>何を（毎週のまわし方）</h2>
+    <div class="loop" style="margin-top:10px">
+      <div><b>月</b>キャラ1人の絵＋ひとこと</div><span class="arrow">→</span>
+      <div><b>水</b>好きな場所／町の人の話</div><span class="arrow">→</span>
+      <div><b>土</b>物語1話を4枚カードで</div>
+    </div>
+    <div class="grid" style="margin-top:10px">
+      <div class="mini"><b>キャラが話す</b><small>投稿はキャラ本人の口調で</small></div>
+      <div class="mini"><b>推し投票</b><small>13話目の分かれ道を読者が決める</small></div>
+      <div class="mini"><b>今日の二水</b><small>世界の動きを1枚で</small></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="dot" style="background:var(--r)"></span>テーマ：性と一生</h2>
+    <p class="lead">ポルノではなく、からだと心の一生を描く文学として。</p>
+    <div class="flags" style="margin-top:10px">
+      <div class="flag"><span>幼児期</span><div class="bar"><i style="width:10%;background:var(--r);opacity:.4"></i><em>男女の区別がまだない</em></div></div>
+      <div class="flag"><span>思春期</span><div class="bar"><i style="width:35%;background:var(--r);opacity:.6"></i><em>からだの変化・戸惑い・初恋</em></div></div>
+      <div class="flag"><span>青年期</span><div class="bar"><i style="width:100%;background:var(--r)"></i><em>恋・欲・関係（いちばん厚く）</em></div></div>
+      <div class="flag"><span>壮年期</span><div class="bar"><i style="width:75%;background:var(--r);opacity:.85"></i><em>夫婦・すれちがい・親になる</em></div></div>
+      <div class="flag"><span>老年期</span><div class="bar"><i style="width:30%;background:var(--r);opacity:.5"></i><em>男女の境がうすれる・寄りそう</em></div></div>
+    </div>
+    <p class="note" style="margin-top:12px">バー＝恋と性の比重。18歳未満のキャラは性的に描かない（思春期は気持ちと成長として）。比重を上げるのは大人の話で。SNSの投稿は直接の表現を避け、続きはサイトで。</p>
+  </section>
+
+  <section>
+    <h2><span class="dot" style="background:var(--b)"></span>10代の「知る・感じる」</h2>
+    <p class="lead">見せずに、心の中を描く。体験ではなく、気づき・戸惑い・決断として。</p>
+    <div class="grid" style="margin-top:10px">
+      <div class="mini"><b>知る</b><small>友だちのうわさ、まちがった情報、大人に聞けない</small></div>
+      <div class="mini"><b>感じる</b><small>好き、どきどき、自分のからだへの戸惑い</small></div>
+      <div class="mini"><b>守る</b><small>いやと言う、相手の気持ちを聞く、境界線</small></div>
+    </div>
+    <p class="note" style="margin-top:12px">書かないこと：未成年の性的な行為・からだの描写。描くのは心の動きと、それをどう扱うか。</p>
+  </section>
+
+  <section>
+    <h2><span class="dot" style="background:var(--g)"></span>ただの漫画・小説でない「＋α」</h2>
+    <div class="grid" style="margin-top:10px">
+      <div class="mini"><b>からだと心のノート</b><small>各話のあとに1枚。その年齢で知っておきたい本当の知識（国際的な性教育の指針がもと）</small></div>
+      <div class="mini"><b>わたしもそうだった</b><small>読者が匿名でボタン1つ。同じ気持ちの人の数が見える</small></div>
+      <div class="mini"><b>あなたならどうする</b><small>キャラの迷う場面で読者が選ぶ。結果は次の話に</small></div>
+      <div class="mini"><b>一生の地図</b><small>キャラの年齢ごとの変化を1本の線で。自分の今と重ねられる</small></div>
+    </div>
+    <p class="note" style="margin-top:12px">物語で心が動き、ノートで正しく知り、ボタンで「ひとりじゃない」と分かる。読む＋学ぶ＋つながるの3つで、他にない場所に。</p>
+  </section>
+
+  <section>
+    <h2><span class="dot" style="background:var(--gold)"></span>最初の一歩（7日）</h2>
+    <div class="steps" style="margin-top:10px">
+      <div class="step"><div class="n" style="background:var(--r)">1</div><p>見つかる名前を決める<small>「TRIATHLON」は競技と混ざる。副題とハッシュタグを1つに</small></p></div>
+      <div class="step"><div class="n" style="background:var(--r)">2</div><p>Instagram と Facebook を作る<small>アイコンはアカリ。プロフィールにサイトのリンク</small></p></div>
+      <div class="step"><div class="n" style="background:var(--g)">3</div><p>9人を1日1人ずつ紹介<small>絵はGPT、ひとことはClaudeが書く</small></p></div>
+      <div class="step"><div class="n" style="background:var(--g)">4</div><p>第1話「一発いこ」を4枚カードに<small>最後の1枚に「続きはサイトで」</small></p></div>
+      <div class="step"><div class="n" style="background:var(--b)">5</div><p>サイトに「シェア」と共有用の絵<small>リンクを貼ると絵つきで出る形に（サイト担当と調整）</small></p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="dot" style="background:var(--fg)"></span>3か月の目標</h2>
+    <div class="goal" style="margin-top:10px">
+      <div><b>1,000</b><small>フォロワー</small></div>
+      <div><b>100</b><small>毎週読む人</small></div>
+      <div><b>1</b><small>ファンの絵・感想</small></div>
+    </div>
+    <p class="note" style="margin-top:12px">ファンが自分から何か作ってくれたら、人気になり始めたしるし。</p>
+  </section>
+</div>
+
+</body></html>

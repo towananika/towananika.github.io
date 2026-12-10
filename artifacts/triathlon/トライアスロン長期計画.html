@@ -1,0 +1,148 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>トライアスロン長期計画</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=M+PLUS+1p:wght@400;700&display=swap">
+<style>
+/* layout: 長期（3年）→中期（1年を四半期）→短期（4週）と、だんだん細かくなる3段 */
+:root{
+  --paper:#f3f6f5; --paper2:#fbfcfc; --ink:#26323a; --night:#131b20; --night2:#1b262c; --moon:#e3ebea;
+  --turq:#22aaa6; --blue:#2f6fb8; --deep:#173a63; --gold:#c9a646; --mist:#dcf1ef;
+  --bg:var(--paper); --card:var(--paper2); --fg:var(--ink); --mute:#5e6e76; --line:#d9e3e3;
+  --disp:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+  --body:"M PLUS 1p","Hiragino Sans","Noto Sans JP",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:var(--night); --card:var(--night2); --fg:var(--moon); --mute:#9aabb0; --line:#2a3940; --mist:#163d45; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:var(--night); --card:var(--night2); --fg:var(--moon); --mute:#9aabb0; --line:#2a3940; --mist:#163d45; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.55}
+.wrap{max-width:560px;margin:0 auto;padding-block:22px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:26px}
+h1,h2,h3{font-family:var(--disp);margin:0;text-wrap:balance}
+h1{font-size:1.55rem}
+h2{font-size:1.15rem;display:flex;gap:8px;align-items:baseline}
+h2 small{font-family:var(--body);font-size:.75rem;color:var(--mute);font-weight:400}
+.tag{font-size:.72rem;letter-spacing:.12em;color:var(--mute)}
+.lead{color:var(--mute);margin:6px 0 0}
+.badge{display:inline-block;font-size:.72rem;border:1.5px solid var(--gold);color:var(--gold);border-radius:999px;padding:0 8px;font-weight:700;vertical-align:middle}
+.goal{background:linear-gradient(160deg,var(--deep),var(--blue) 60%,var(--turq));color:#f7fbfc;border-radius:16px;padding:16px}
+.goal b{font-family:var(--disp);font-size:1.15rem;display:block}
+.goal small{opacity:.9}
+.years{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.y{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.y .k{font-size:.72rem;color:var(--mute)}
+.y b{font-family:var(--disp);font-size:1.05rem}
+.y ul{margin:0;padding-left:1.1em;font-size:.8rem}
+.y .m{margin-top:auto;font-size:.78rem;color:var(--turq);font-weight:700}
+.y.now{border:2px solid var(--turq)}
+.q{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.qq{display:grid;grid-template-columns:4.6em 1fr;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.qq .k{font-family:var(--disp);font-weight:700}
+.qq .k small{display:block;font-family:var(--body);font-weight:400;font-size:.72rem;color:var(--mute)}
+.qq ul{margin:0;padding-left:1.1em;font-size:.84rem}
+.qq.now{border:2px solid var(--turq)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--turq)}
+.w{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.ww{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
+.ww b{font-family:var(--disp)}
+.ww small{color:var(--mute);display:block;font-size:.74rem}
+.ww ul{margin:4px 0 0;padding-left:1.1em;font-size:.8rem}
+.who{font-size:.66rem;border-radius:4px;padding:0 4px;color:#fff;margin-left:2px;white-space:nowrap}
+.c{background:var(--blue)} .s{background:#4fae84} .u{background:#d9707a} .g{background:var(--gold)}
+.rule{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.rule div{background:var(--mist);border-radius:12px;padding:10px 6px;font-size:.8rem}
+.rule b{display:block;font-family:var(--disp);font-size:.95rem}
+@media (max-width:420px){.years{grid-template-columns:1fr}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="tag">2026-10-25　計画のたて方を変える</div>
+    <h1>長期計画 <span class="badge">提案</span></h1>
+    <p class="lead">3年の目標を先に決めて、そこから1年、4週を逆算する。</p>
+  </header>
+
+  <section>
+    <h2>ビジョンと目標<small>いちばん上のきまり</small></h2>
+    <div class="years" style="grid-template-columns:1fr">
+      <div class="y"><span class="k">ビジョン（めざす世界）</span><b>だれもが、自分の一生をやさしく見守れるように</b><small>からだも心も恋も老いも、隠さず、ひとりで抱えない。</small></div>
+      <div class="y"><span class="k">ミッション（トライアスロンがすること）</span><b>9人の一生を物語にし、読む人が自分の人生に持ち帰れる形で届ける</b><small>物語で心が動き、ノートで知り、ごはん・運動・眠りで実際にやってみる。</small></div>
+      <div class="y"><span class="k">つくる側の目標（チーム：ひびき・Claude・GPT）</span><b>ひびき自身も、キャラと一緒に健康・豊か・よい関係になっていく</b><small>作品とひびきの人生は、互いに影響し合って良くなり続ける。ひびきの計画は別のスレッド。</small></div>
+    </div>
+  </section>
+
+  <div class="goal">
+    <small>3年後（2029年10月）のすがた</small>
+    <b>漢字圏で「大人が読む、一生の物語」として知られている</b>
+    <small>週1万人が読み、9人の一生と、その子・孫の世代までが描かれている。</small>
+  </div>
+
+  <section>
+    <h2>長期<small>3年・1年ごとのテーマ</small></h2>
+    <div class="years">
+      <div class="y now"><span class="k">1年目　2026-11〜2027-10</span><b>土台</b>
+        <ul><li>1期を毎週連載し、42話で完結</li><li>日本→台湾・香港→韓国の順にSNS</li><li>ノートを全年齢そろえる</li></ul>
+        <span class="m">週1,000人</span></div>
+      <div class="y"><span class="k">2年目　2027-11〜2028-10</span><b>広げる</b>
+        <ul><li>2期：親になった9人。大人の恋と性を厚く</li><li>中国・ベトナムを始める</li><li>縦読み漫画サイトにも出す</li></ul>
+        <span class="m">週5,000人</span></div>
+      <div class="y"><span class="k">3年目　2028-11〜2029-10</span><b>つながる</b>
+        <ul><li>3期：子の世代と、老いていく9人</li><li>読者の選択が本筋を決める</li><li>読者が自分の一生の地図を持つ</li></ul>
+        <span class="m">週1万人</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>中期<small>1年目を四半期に分ける</small></h2>
+    <div class="q">
+      <div class="qq now"><div class="k">冬<small>11〜1月</small></div><div><ul>
+        <li>第3〜13話。13話で最初の分かれ道</li><li>一生の地図・ノート・SNSカードを公開（v0.39〜0.41）</li><li>副題を決め、日本でSNSを始める</li></ul>
+        <div class="bar"><i style="width:8%"></i></div></div></div>
+      <div class="qq"><div class="k">春<small>2〜4月</small></div><div><ul>
+        <li>第14〜26話。26話で2つめの分かれ道</li><li>台湾・香港を開始、繁体字版</li><li>料理図鑑と夜モード</li></ul></div></div>
+      <div class="qq"><div class="k">夏<small>5〜7月</small></div><div><ul>
+        <li>第27〜37話。37話で3つめの分かれ道</li><li>韓国を開始</li><li>ノートを壮年・老年までそろえる</li></ul></div></div>
+      <div class="qq"><div class="k">秋<small>8〜10月</small></div><div><ul>
+        <li>第38〜42話で1期完結</li><li>2期の準備（9人が親になる）</li><li>1年のふりかえりと、2年目の計画</li></ul></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>短期<small>これからの4週</small></h2>
+    <div class="w">
+      <div class="ww"><b>1週目</b><small>10/26〜11/1</small><ul>
+        <li>一生の地図 v0.39<span class="who s">サイト</span></li>
+        <li>9人の一生年表<span class="who c">Claude</span></li>
+        <li>副題を決める<span class="who u">あなた</span></li>
+        <li>アカウント作成<span class="who u">あなた</span></li></ul></div>
+      <div class="ww"><b>2週目</b><small>11/2〜11/8</small><ul>
+        <li>ノートとボタン v0.40<span class="who s">サイト</span></li>
+        <li>第3話の公開</li>
+        <li>共有用の絵<span class="who s">サイト</span></li>
+        <li>9人の紹介の絵<span class="who g">GPT</span></li></ul></div>
+      <div class="ww"><b>3週目</b><small>11/9〜11/15</small><ul>
+        <li>SNSカード v0.41<span class="who s">サイト</span></li>
+        <li>第4話の公開</li>
+        <li>9人の紹介をSNSに投稿<span class="who u">あなた</span></li>
+        <li>名前の読み<span class="who c">Claude</span></li></ul></div>
+      <div class="ww"><b>4週目</b><small>11/16〜11/22</small><ul>
+        <li>第5話の公開</li>
+        <li>読者数を測り始める<span class="who s">サイト</span></li>
+        <li>繁体字の準備<span class="who c">Claude</span></li>
+        <li>ふりかえり → 次の4週を作る</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>見直しのきまり</h2>
+    <div class="rule">
+      <div><b>4週ごと</b>短期を作り直す</div>
+      <div><b>四半期ごと</b>中期を見直す</div>
+      <div><b>1年ごと</b>長期を見直す</div>
+    </div>
+  </section>
+</div>
+
+</body></html>
