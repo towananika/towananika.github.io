@@ -16,6 +16,10 @@ export const START = { 'hiyoko|X|09:30': '2026-12-04', 'hiyoko|IG|17:01': '2026-
 export const AMPM = ['hiyoko|X'];
 export const EVERY = { nacha: { labels: ['IG 動画', 'TikTok 動画', 'YouTube 動画', 'FB 動画'], from: '2026-12-01', days: 2 } };
 export const OWNER = { 'nacha|IG 動画': 'ウニョン' };
+// 運用一時中止（2026-12-10 remitech「NACHA FBを灰色つけにしたら」「運営の一時中止となるため。運用するアカウントを変更するから」）。
+// キーは「チャンネル|SNS」。from 以降のまだの枠は予定なし（灰色）にして、赤・やり残しに数えない。予約済みなど、すでにある記録はそのまま出す
+export const PAUSE = { 'nacha|FB': { from: '2026-12-10', ja: '運用一時中止', ko: '운영 일시 중지' } };
+export const pauseOf = (ch, r, date) => { const p = PAUSE[ch + '|' + (r.platforms || ['X'])[0]]; return p && (!date || date >= p.from) ? p : null; };
 // 枠の鍵「チャンネル|日付|SNS|時刻」
 export const slotKeyOf = (ch, r, date) => `${ch}|${date}|${(r.platforms || ['X'])[0]}|${timeOn(ch, r, date)}`;
 // 投稿時間を変えた行：変える前の日は、前の時刻の印を読む（過去の印が「まだ」に見えないように）（2026-12-01）
@@ -56,7 +60,7 @@ export function stateIn({ slots, memos, local, yuyu }, ch, r, date, opt) {
     const pf = pfs[0], p = pf === 'IGS' ? local['IG|' + date] : null;
     if (p && (p.st === 'booked' || p.st === 'done' || (pf === 'IGS' && p.story))) return 'ok';
   }
-  return 'todo';
+  return pauseOf(ch, r, date) ? 'off' : 'todo';  // 運用一時中止のまだの枠は予定なし
 }
 // 行の名前をそろえる（2026-12-05 remitech指定）：SNS名（太字）＋種類（細字）。種類は 投稿・スレッド・フィード・ストーリー・動画 など。ハブのデータ（label）は変えず、表示だけ
 export const PF_NAME = { X: 'X', IG: 'IG', IGS: 'IG', FB: 'FB', TT: 'TikTok', YT: 'YouTube', TG: 'Telegram' };
