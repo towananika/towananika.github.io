@@ -126,13 +126,18 @@
   var CHORE = 'https://remitech-chores.jaykim-can.workers.dev/chores', CHD = { done: {}, at: {} };
   var RID = { nacha: { x: 'nacha|X|reply' }, hiyoko: { x: 'hiyoko|X|reply', ig: 'hiyoko|IG|reply' }, reel: { x: 'reel|X|reply', ig: 'reel|IG|reply' } };
   function rid() { return (RID[proj] || {})[sns] || ''; }
+  // 翌朝まとめて返すリプライ（2026-12-10 remitech「ナチャXのリプは９：００に変更」→「前日の投稿につなぐ」）：
+  // NACHA X は 20:00 の投稿へのリプライを翌日 9:00（タスクの「リプライ 9:00」）。タスクの済み（/chores）は翌日の日付で読む・書く。12/10 の投稿から
+  var RNEXT = { nacha: { x: { at: '09:00', from: '2026-12-10' } } };
+  function rNext(di) { var r = (RNEXT[proj] || {})[sns]; return r && di >= r.from ? r : null; }
+  function rDay(di) { return rNext(di) ? addD(di, 1) : di; }
   function rDone(day) {
     if (day.replyDone) return day.replyDone;
-    var id = rid(), di = C.iso(day, mOf(day)), a = (CHD.at[di] || {})[id];
+    var id = rid(), di = rDay(C.iso(day, mOf(day))), a = (CHD.at[di] || {})[id];
     return id && (CHD.done[di] || {})[id] ? { at: a ? new Date(Date.parse(a) + 9 * 36e5).toISOString().slice(0, 16) : '', by: T('タスク', '태스크') } : null;
   }
   function chSync(di, on) {
-    var id = rid(), code = ''; if (!id) return;
+    var id = rid(), code = ''; if (!id) return; di = rDay(di);
     if (on) { (CHD.done[di] = CHD.done[di] || {})[id] = true; } else if (CHD.done[di]) delete CHD.done[di][id];
     try { code = localStorage.getItem('remitech-team-code') || ''; } catch (e) {}
     if (code) fetch(CHORE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date: di, id: id, on: on, code: code }) }).catch(function () {});
@@ -437,21 +442,23 @@
   var DRIFT = 10, RT = { x: [DRIFT, 60], ig: [30, 90], fb: [30, 90] }, RT0 = [30, 120];
   function rt() { return RT[sns] || RT0; }
   function plusK(di, hm, min) { var t = new Date(Date.parse(di + 'T' + hm + ':00Z') + min * 6e4).toISOString(); return t.slice(0, 10) + ' ' + t.slice(11, 16); }
-  function replyAt(day, k) { var di = C.iso(day, mOf(day)), v = plusK(di, postTime(day), rt()[k]); return v; }
-  function replyOpen(day) { return nowK() >= replyAt(day, 0); }
+  function replyAt(day, k) { var di = C.iso(day, mOf(day)), r = rNext(di); return r ? plusK(addD(di, 1), r.at, k ? RT.x[1] : 0) : plusK(di, postTime(day), rt()[k]); }
+  // 押せるのは投稿が出てから（翌朝まとめての SNS も、投稿＋誤差のあとなら早めに返してよい）
+  function replyFrom(day) { var di = C.iso(day, mOf(day)); return rNext(di) ? plusK(di, postTime(day), DRIFT) : replyAt(day, 0); }
+  function replyOpen(day) { return nowK() >= replyFrom(day); }
   function replyLate(day) { return nowK() >= replyAt(day, 1); }
   function hmOf(day, v) { return v.slice(0, 10) === C.iso(day, mOf(day)) ? v.slice(11) : +v.slice(5, 7) + '/' + +v.slice(8, 10) + ' ' + v.slice(11); }
-  function replyWin(day) { return hmOf(day, replyAt(day, 0)) + '〜' + hmOf(day, replyAt(day, 1)); }
+  function replyWin(day) { var a = replyAt(day, 0), b = replyAt(day, 1); return hmOf(day, a) + '〜' + (a.slice(0, 10) === b.slice(0, 10) ? b.slice(11) : hmOf(day, b)); }
   // Reply のコピー・リプライ投稿（2026-12-09 remitech「リプライ完了ボタンを作って」→「リプライ投稿ってボタンが必要。押したらリプライ投稿済み」。記録は day.replyDone {at, by}。もう一度押すと取り消し）
   // 投稿の前は押せない（2026-12-09 remitech「９日はまだ投稿ないためリプライできないよ」）
   function replyCtl(day) {
     var out = [], rr = el('div', 'pm-row'), dn = rDone(day), pt = postTime(day);
     rr.appendChild(cpBtn(T('Reply をコピー', 'Reply 복사'), day.reply));
-    if (!dn && !replyOpen(day)) rr.appendChild(el('span', 'pm-meta', T('投稿（', '게시 (') + pt + T('）のあと、', ') 후 ') + hmOf(day, replyAt(day, 0)) + T(' から「リプライ投稿」を押せます', ' 부터 「답글 게시」를 누를 수 있습니다')));
+    if (!dn && !replyOpen(day)) rr.appendChild(el('span', 'pm-meta', T('投稿（', '게시 (') + pt + T('）のあと、', ') 후 ') + hmOf(day, replyFrom(day)) + T(' から「リプライ投稿」を押せます', ' 부터 「답글 게시」를 누를 수 있습니다')));
     else if (write && !(pending && pending.view)) { var db = el('button', dn ? 'pm-cp' : 'btn sm', dn ? T('投稿済みを取り消す', '게시 완료 취소') : T('リプライ投稿', '답글 게시')); db.type = 'button'; db.addEventListener('click', function () { mark(day, 'reply', db); }); rr.appendChild(db); }
     out.push(rr);
     if (dn) out.push(el('p', 'pm-done', T('✓ リプライ投稿済み ', '✓ 답글 게시 완료 ') + when(dn)));
-    else out.push(el('p', 'pm-meta' + (replyLate(day) ? ' pm-late' : ''), T('リプライの目安 ', '답글 기준 ') + replyWin(day) + T('（予約投稿のずれも見込んだ時間）', ' (예약 게시 오차 포함)')));
+    else out.push(el('p', 'pm-meta' + (replyLate(day) ? ' pm-late' : ''), T('リプライの目安 ', '답글 기준 ') + replyWin(day) + (rNext(C.iso(day, mOf(day))) ? T('（翌朝まとめて。タスクの「リプライ ', ' (다음 날 아침에. 태스크 「답글 ') + rNext(C.iso(day, mOf(day))).at.replace(/^0/, '') + T('」）', '」)') : T('（予約投稿のずれも見込んだ時間）', ' (예약 게시 오차 포함)'))));
     if (!dn && !write && replyOpen(day)) out.push(el('p', 'pm-meta', T('「リプライ投稿」は、書ける人が押せます', '「답글 게시」는 편집 권한이 있는 사람이 누를 수 있습니다')));
     return out;
   }
