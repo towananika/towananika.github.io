@@ -5742,6 +5742,8 @@
       "channel": "hiyoko",
       "platform": "TT",
       "followers": 193,
+      "hearts": 2289,
+      "videos": 220,
       "source": "auto"
     },
     {
@@ -5750,6 +5752,9 @@
       "platform": "X",
       "followers": 385,
       "following": 262,
+      "views7": 1371,
+      "eng7": 74,
+      "posts7": 14,
       "source": "auto"
     },
     {
@@ -5758,6 +5763,7 @@
       "platform": "YT",
       "followers": 99,
       "videos": 228,
+      "views": 58803,
       "source": "auto"
     },
     {
@@ -5779,6 +5785,8 @@
       "channel": "nacha",
       "platform": "TT",
       "followers": 54,
+      "hearts": 3702,
+      "videos": 164,
       "source": "auto"
     },
     {
@@ -5787,6 +5795,9 @@
       "platform": "X",
       "followers": 123,
       "following": 70,
+      "views7": 547,
+      "eng7": 30,
+      "posts7": 7,
       "source": "auto"
     },
     {
@@ -5795,6 +5806,7 @@
       "platform": "YT",
       "followers": 32,
       "videos": 164,
+      "views": 19954,
       "source": "auto"
     },
     {
@@ -5809,7 +5821,10 @@
       "channel": "reel",
       "platform": "X",
       "followers": 777,
-      "following": 840,
+      "following": 839,
+      "views7": 155,
+      "eng7": 24,
+      "posts7": 7,
       "source": "auto"
     },
     {
@@ -5825,6 +5840,9 @@
       "platform": "X",
       "followers": 373,
       "following": 2166,
+      "views7": 24,
+      "eng7": 0,
+      "posts7": 1,
       "source": "auto"
     },
     {
@@ -5840,10 +5858,13 @@
       "platform": "X",
       "followers": 30,
       "following": 13,
+      "views7": 113,
+      "eng7": 2,
+      "posts7": 2,
       "source": "auto"
     }
   ],
-  "updated": "2026-12-10T05:48:15.193984+00:00",
+  "updated": "2026-12-10T06:44:35.147245+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
@@ -5853,7 +5874,7 @@
     ]
   },
   "daily": {
-    "ran": "2026-12-10T14:43:49+09:00",
+    "ran": "2026-12-10T15:43:59+09:00",
     "ok": 9,
     "failed": []
   }
