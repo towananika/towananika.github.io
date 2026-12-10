@@ -1543,6 +1543,8 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .who .av, .umh .av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--sea-soft); color: var(--sea); font-family: var(--serif); font-size: 16px; font-weight: 700; }
 .who.in .av, .umh .av.in { background: var(--school); color: var(--on-accent, #fff); }
 .who:hover .av, .who[aria-expanded="true"] .av { box-shadow: 0 0 0 3px var(--line); }
+.who { position: relative; }
+.who.unsaved::after { content: ''; position: absolute; top: 6px; right: 6px; width: 10px; height: 10px; border-radius: 50%; background: #c0392b; border: 2px solid var(--bg, #fff); }
 .umenu { position: absolute; top: calc(100% - 4px); right: 12px; z-index: 30; width: min(300px, calc(100vw - 24px)); max-height: calc(100vh - 72px); overflow-y: auto;
   background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(29, 39, 64, .18); padding: 6px 0; animation: umIn .12s ease-out; }
 .umenu[hidden] { display: none; }

@@ -21,9 +21,9 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 auth.languageCode = 'ja';
 
-const state = { user: null, status: 'out' };   // status: out / loading / ok / error
+const state = { user: null, status: 'out', saved: 0 };   // status: out / loading / ok / error。saved＝最後にサーバーに保存できた時刻
 const tell = () => document.dispatchEvent(new CustomEvent('lang-user', { detail: state }));
-let timer = null, pending = null, ready = false, pulledAt = 0;
+let timer = null, pending = null, ready = false, pulledAt = 0, fails = 0;
 
 const W = 'https://hibiki-sync.jaykim-can.workers.dev/towana/';
 // hibiki-sync の /towana/ に送る。札（ID トークン）で本人を確かめる。画面を閉じる時は小さければ keepalive で
@@ -59,8 +59,13 @@ async function push(s, keep) {
     await wcall('put', body, keep);
     // Firestore にも写す（ルールがあれば。なくても失敗は気にしない）
     setDoc(doc(db, 'langProgress', state.user.uid), { s: body.s, x: body.x, at: serverTimestamp() }).catch(() => {});
-    if (state.status !== 'ok') { state.status = 'ok'; tell(); }
-  } catch (e) { state.status = 'error'; tell(); }
+    fails = 0; state.saved = Date.now(); state.status = 'ok'; tell();
+  } catch (e) {
+    // 保存できなかった時は、あとで自動でもう一度（30秒・1分・2分…最大5分。2026-12-11 ひびき「学習データは常にサーバーとかに乗せるほうが良い」）
+    state.status = 'error'; tell();
+    if (!pending) pending = s;
+    clearTimeout(timer); timer = setTimeout(() => push(pending), Math.min(300000, 30000 * 2 ** fails++));
+  }
 }
 const flush = () => { if (pending) { clearTimeout(timer); push(pending, true); } };
 // 画面を離れる時は待たずに送る。もどった時は、ほかの端末で進んだ分を読む
@@ -69,6 +74,8 @@ document.addEventListener('visibilitychange', () => {
   if (state.user && ready && !pending && Date.now() - pulledAt > 15000) pull().catch(() => {});
 });
 window.addEventListener('pagehide', flush);
+// ネットがもどったら、待っている分をすぐ送る
+window.addEventListener('online', () => { if (pending && state.user && ready) { clearTimeout(timer); push(pending); } });
 
 window.langSync = {
   state,
@@ -95,16 +102,25 @@ window.langSync = {
   async deleteAccount() { clearTimeout(timer); pending = null; if (auth.currentUser) { await wcall('wipe'); await deleteDoc(doc(db, 'langProgress', auth.currentUser.uid)).catch(() => {}); await deleteUser(auth.currentUser); } }
 };
 
-onAuthStateChanged(auth, async u => {
-  state.user = u ? { uid: u.uid, name: u.displayName || (u.email || '').split('@')[0] || '' } : null;
-  ready = false; clearTimeout(timer);
-  if (!u) { state.status = 'out'; pending = null; tell(); return; }
-  state.status = 'loading'; tell();
+// ログインした時：クラウドを読んで合わせてから、送り始める。読めなかった時は、あとで自動でもう一度
+let startTry = 0;
+async function start(uid) {
+  if (!state.user || state.user.uid !== uid) return;
   try {
     // 合わせ終わるまでは送らない（合わせる前の古い記録で、クラウドを上書きしないように）
     const merged = await pull();
     ready = true; state.status = 'ok';
     if (merged) await push(merged);
-  } catch (e) { state.status = 'error'; }
+  } catch (e) {
+    state.status = 'error';
+    setTimeout(() => start(uid), Math.min(300000, 30000 * 2 ** startTry++));
+  }
   tell();
+}
+onAuthStateChanged(auth, async u => {
+  state.user = u ? { uid: u.uid, name: u.displayName || (u.email || '').split('@')[0] || '' } : null;
+  ready = false; clearTimeout(timer); startTry = 0;
+  if (!u) { state.status = 'out'; state.saved = 0; pending = null; tell(); return; }
+  state.status = 'loading'; tell();
+  start(u.uid);
 });
