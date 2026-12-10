@@ -12,6 +12,9 @@ PC がついていなくても、クラウドで毎日 X・YouTube・TikTok の�
 結果は kpi.json の "daily" に残す（ran・ok・failed）。push はワークフローがする。
 
 使い方: python3 tools/kpi_daily.py [--root remitech] [--only X,YT,TT]
+       python3 tools/kpi_daily.py --manual "hiyoko:IG=3150, hiyoko:FB=49"   ← IG・FB を手で記録（取得はしない）
+  --manual はワークフローの手動実行の入力 manual からも渡せる（Chrome 作業のついでに読んだ数を1回の呼び出しで記録する用）。
+  日付を変えるときは "2026-12-09 hiyoko:IG=3140" のように先頭に日付。
 """
 import argparse, io, json, sys, time, datetime, urllib.request
 from pathlib import Path
@@ -69,11 +72,57 @@ def write(rows, today, ch, platform, value, extra, ok, failed, label):
     ok.append("%s: %s%s" % (label, value, "" if not prev else " (%+d)" % (value - prev["followers"])))
 
 
+PF = {"X": "X", "IG": "IG", "FB": "FB", "TT": "TT", "YT": "YT", "INSTAGRAM": "IG", "FACEBOOK": "FB", "TIKTOK": "TT", "YOUTUBE": "YT"}
+
+
+def manual(root, text):
+    """手で読んだ数を source: manual で記録。書式 "[YYYY-MM-DD] ch:PF=数, ch:PF=数"。"""
+    import re
+    now = datetime.datetime.now(KST)
+    m = re.match(r"\s*(\d{4}-\d{2}-\d{2})\s+(.*)", text, re.S)
+    date, body = (m.group(1), m.group(2)) if m else (now.date().isoformat(), text)
+    datetime.date.fromisoformat(date)
+    if date > now.date().isoformat():
+        print("未来の日付は記録しない: " + date)
+        return 1
+    posts = json.load(io.open(root / "posts.json", encoding="utf-8"))
+    chans = {c["id"] for c in posts.get("channels", [])}
+    kpi_path = root / "kpi.json"
+    kpi = json.load(io.open(kpi_path, encoding="utf-8"))
+    rows = kpi.setdefault("rows", [])
+    ok, bad = [], []
+    for part in re.split(r"[、\n]+|,\s*(?=[a-z])", body):
+        part = part.strip()
+        if not part:
+            continue
+        mm = re.fullmatch(r"([a-z0-9_-]+)\s*:\s*([A-Za-z]+)\s*=\s*([\d,]+)", part)
+        pf = PF.get(mm.group(2).upper()) if mm else None
+        if not mm or mm.group(1) not in chans or not pf:
+            bad.append(part)
+            continue
+        v = int(mm.group(3).replace(",", ""))
+        rows[:] = [r for r in rows if not (r["date"] == date and r["channel"] == mm.group(1) and r["platform"] == pf)]
+        rows.append({"date": date, "channel": mm.group(1), "platform": pf, "followers": v, "source": "manual"})
+        ok.append("%s %s %s" % (mm.group(1), pf, v))
+    print("[%s] 手で記録: %s" % (date, "、".join(ok) or "なし"))
+    if bad:
+        print("::warning::読めなかった: " + " / ".join(bad))
+    if not ok:
+        return 1
+    rows.sort(key=lambda r: (r["date"], r["channel"], r["platform"]))
+    kpi["updated"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    io.open(kpi_path, "w", encoding="utf-8", newline="").write(json.dumps(kpi, ensure_ascii=False, indent=2) + "\n")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", type=Path, default=ROOT)
     ap.add_argument("--only", default="X,YT,TT")
+    ap.add_argument("--manual", default="")
     args = ap.parse_args(argv)
+    if args.manual.strip():
+        return manual(args.root, args.manual)
     only = set(args.only.split(","))
     now = datetime.datetime.now(KST)
     today = now.date().isoformat()
