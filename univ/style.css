@@ -44,6 +44,19 @@ body {
 button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { cursor: default; }
 :focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
+/* スケルトン：読み込み中に、ページの形の灰色の骨組みを出す（2026-12-11 ひびき「スケルトンスクリーン、適用してみ」）。
+   index.html の <main id="app"> の中に置き、app.js が画面を描くと置きかわる。0.3秒より早く開くときは見えない。動きを減らす設定なら光らせない */
+.sk { display: grid; gap: 12px; padding-top: 12px; opacity: 0; animation: sk-in .2s .3s forwards; }
+.sk i { display: block; height: 14px; border-radius: 7px; background: linear-gradient(90deg, rgba(120, 130, 150, .14) 30%, rgba(120, 130, 150, .26) 50%, rgba(120, 130, 150, .14) 70%); background-size: 300% 100%; animation: sk-shine 1.4s ease-in-out infinite; }
+.sk .sk-pill { width: 45%; height: 26px; border-radius: 13px; }
+.sk .sk-h { width: 75%; height: 32px; border-radius: 8px; }
+.sk .w8 { width: 80%; } .sk .w6 { width: 55%; }
+.sk .sk-btn { width: 42%; height: 48px; border-radius: 8px; margin: 8px 0; }
+.sk .sk-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.sk .sk-card { height: 84px; border-radius: 8px; }
+@keyframes sk-in { to { opacity: 1; } }
+@keyframes sk-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; opacity: 1; } .sk i { animation: none; } }
 
 .top {
   max-width: 640px; margin: auto; height: 56px; padding: 0 16px;
