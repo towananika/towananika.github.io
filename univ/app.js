@@ -4770,10 +4770,15 @@
     return { got, max: list.length * 3, learned, total: itemsOf(p).length };
   }
   /* ---------- ログイン（sync.js）：だれでも。ログインしなくても遊べる ---------- */
+  // サーバーに保存できたか（2026-12-11 ひびき「学習データは常にサーバーとかに乗せるほうが良い」）：最後に保存できた時刻を見せる。できない時は自動でもう一度送る
+  const hm = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  const cloudLine = st => st.status === 'loading' ? t('記録を読み込み中…')
+    : st.status === 'error' ? t('サーバーに保存できていません。自動でもう一度送ります（この端末には残っています）')
+    : st.saved ? t('サーバーに保存ずみ（{0}）。別の端末でも続きから', hm(st.saved)) : t('記録はクラウドにも保存中。別の端末でも続きから');
   function acctHtml() {
     const ls = window.langSync, st = ls ? ls.state : { status: 'off' };
     if (!ls) return `<div class="acct"><p class="small">${t('ログインは読み込み中か、使えません。記録はこの端末に残ります。')}</p></div>`;
-    if (st.user) return `<div class="acct in"><p><b>${esc(st.user.name || t('ログイン中'))}</b> ${st.status === 'loading' ? '· ' + t('記録を読み込み中…') : st.status === 'error' ? '· ' + t('クラウドに保存できませんでした（この端末には残っています）') : '· ' + t('記録はクラウドにも保存中。別の端末でも続きから')}</p>
+    if (st.user) return `<div class="acct in"><p><b>${esc(st.user.name || t('ログイン中'))}</b> · ${cloudLine(st)}</p>
       <button class="back" id="logout">${t('ログアウト')}</button></div>`;
     return `<div class="acct"><p>${t('<b>ログイン</b>すると、記録をクラウドにも保存して、別の端末でも続きから遊べます。しなくても遊べます。')}</p>
       <button class="go" id="gLogin">${t('Google でログイン')}</button>
@@ -5811,6 +5816,7 @@
     const ls = window.langSync, u = ls && ls.state.user;
     w.hidden = false;
     w.classList.toggle('in', !!u);
+    w.classList.toggle('unsaved', !!u && ls.state.status === 'error');   // サーバーに保存できていない時は小さな印
     w.innerHTML = `<span class="av">${whoAv()}</span>`;
     w.title = t('アカウントと設定');
     w.setAttribute('aria-label', w.title + (u ? ' · ' + t('ログイン中') : ''));
@@ -5823,7 +5829,7 @@
     const mi = (go, ic, label, end) => `<button class="mi" role="menuitem" data-um="${go}"><span class="mic" aria-hidden="true">${ic}</span><span class="ml">${label}</span>${end || ''}</button>`;
     const showLang = !!(window.LA_JA && PACKS.la && !(p && langDept(p)));
     return `<div class="umh"><span class="av big ${u ? 'in' : ''}">${whoAv()}</span><div><b>${esc(whoName() || t('ゲスト'))}</b>
-        <span class="small">${u ? t('ログイン中 · 記録はクラウドにも保存') : t('ログインしていません')}</span></div></div>
+        <span class="small">${u ? t('ログイン中') + ' · ' + cloudLine(ls.state) : t('ログインしていません') + ' · ' + t('記録はこの端末だけ')}</span></div></div>
       ${!u ? `<div class="umlogin">${mi('login', '🔑', t('ログイン・登録'))}</div>` : ''}
       <div class="umg">${uni && r.term ? mi('home', '🏠', t('マイ学習')) : ''}${mi('mypage', '👤', t('マイページ'))}${uni && r.term ? mi('transcript', '📄', grName()) : ''}</div>
       ${rv || trvN || (inLearn && hasRand(p)) ? `<div class="umg">${rv || trvN ? mi('review', '🔁', t('今日の復習'), `<span class="mb">${trvN || rv}</span>`) : ''}${inLearn && hasRand(p) ? mi('random', '🎲', t('ランダム勉強')) : ''}</div>` : ''}
