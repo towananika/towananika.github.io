@@ -117,7 +117,7 @@
   function tok() { return Promise.resolve(window.triToken ? window.triToken() : null).catch(function () { return null; }); }
   function loadBook() {
     var g = function (u, o) { return fetch(u, o).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
-    return Promise.all([R || import('/remitech/owner/board/rules.js?v=5').catch(function () { return null; }), g(BOOK, { cache: 'no-store' }), ROWS || g('/remitech/book_rows.json', { cache: 'no-cache' }),
+    return Promise.all([R || import('/remitech/owner/board/rules.js?v=6').catch(function () { return null; }), g(BOOK, { cache: 'no-store' }), ROWS || g('/remitech/book_rows.json', { cache: 'no-cache' }),
       (BM && !BM.guest) ? BM : tok().then(function (t) { return t ? g(BOOK.replace(/\/book$/, '/board/me'), { cache: 'no-store', headers: { Authorization: 'Bearer ' + t } }) : null; }), g(CHORE, { cache: 'no-store' })])
       .then(function (a) { R = a[0]; if (a[1]) BK = { slots: a[1].slots || {}, memos: a[1].memos || {} }; ROWS = a[2]; BM = a[3] || { owner: false, role: null, guest: true }; if (a[4]) CHD = { done: a[4].done || {}, at: a[4].at || {} }; });
   }
