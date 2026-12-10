@@ -7012,7 +7012,8 @@
     var m = /follow\s*([+-])\s*(\d+)/i.exec(tk.task);
     if (m) return lkFwHTML(tk, m);
     if (/^REPLY/i.test(tk.task)) return two(t("lkReply"), t("lkReplyShort")) + '<small>' + esc(tk.time.replace(/^0/, "")) + '</small>';
-    if (!lkLabel(tk) && /^\d\d:\d\d$/.test(tk.time)) return two(tk.time, tk.time.replace(/^0/, "").replace(":00", ""));
+    // 時刻は「9:00」の形でどの幅でも出す（2026-12-10 remitech「時刻を９：００など確かに」）
+    if (!lkLabel(tk) && /^\d\d:\d\d$/.test(tk.time)) return esc(tk.time.replace(/^0/, ""));
     return esc(lkLabel(tk) || tk.time);
   }
   // フォロー −5／+5 は字ではなく人のアイコン（解除＝人に−、フォロー＝人に＋）と数（2026-12-09 remitech「それをチェックに適用しよ」）。絵は Lucide の user-minus / user-plus（ISC）

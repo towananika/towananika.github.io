@@ -125,6 +125,8 @@ f.addEventListener('load', () => {
       '.page>.top,#navtip{display:none!important}' +
       // 枠の中にスクロールは出さない（高さは中身に合わせる。2026-12-09 remitech「チェックのそこにスクロールダウン要らない」）
       'html,body{overflow-y:hidden!important}' +
+      // 「編集用パスワードの変更」は出さない（2026-12-09 remitech「これは不要」。旧バージョンのハブでは今までどおり出る）
+      '#pwOpen,.pwform{display:none!important}' +
       '@media (max-width:640px){.page{padding-left:8px!important;padding-right:8px!important}}';
     d.head.append(st);
     // 中身の高さに合わせて枠をのばす（ページ全体で1本のスクロールにする）
