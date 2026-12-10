@@ -366,6 +366,31 @@
     },
     get: function (p, s, m) { return C.get(p, s + '-' + m).then(function (j) { return (j.days || []).filter(function (d) { return d.thumb; }).map(function (d) { var o = { date: m + '-' + ('0' + d.date.split('/')[1]).slice(-2) }; Object.keys(d.thumb).forEach(function (k) { o[k] = d.thumb[k]; }); return o; }); }); }
   };
+  // 予約する場所（posts.json の channels[].bookTools[sns] = {name,url}）
+  function toolEl() {
+    var t = ((((ACC || {}).channels || []).filter(function (c) { return c.id === proj; })[0] || {}).bookTools || {})[sns]; if (!t || !t.url) return null;
+    var d = el('div', 'pm-tool'); d.appendChild(el('span', null, T('予約する場所', '예약하는 곳')));
+    var a = el('a', null, T(t.name + ' を開く ↗', t.name + ' 열기 ↗')); a.href = t.url; a.target = '_blank'; a.rel = 'noopener'; d.appendChild(a); return d;
+  }
+  // 案 B：1行が1つのボタン。色は予約管理と同じ（緑＝確定・黄点線＝仮・赤＝過ぎたのにまだ・灰＝まだ）。押すと bookToggle（予約管理の丸と同じ動き）
+  function bookBigEl(day, x) {
+    var di = C.iso(day, mOf(day)), st = x.st, own = green();
+    var can = st !== 'skip' && canBook(x.r) && !(pending && pending.view) && !(st === 'ok' && !own);
+    var late = st === 'todo' && di < C.todayKst();
+    var nm = R.nameOf ? R.nameOf(proj, x.r) : { kind: x.r.label || '' };
+    var mark = st === 'ok' ? '●' : st === 'tmp' ? '◐' : st === 'skip' ? '－' : '○';
+    var b = el(can ? 'button' : 'div', 'pm-bb ' + (st === 'ok' ? 'ok' : st === 'tmp' ? 'tmp' : st === 'skip' ? 'skip' : late ? 'late' : 'todo'));
+    b.appendChild(el('b', null, mark + ' ' + (x.r.showTime || x.r.time || '') + ' ' + (nm.kind || '') + '　' + stText(st).replace(/^✓ /, '')));
+    var fx = BK.memos['ok|' + R.slotKeyOf(proj, x.r, di)] || '', who = '';
+    if (st === 'ok' && fx) { var m = fx.match(/^(owner|role:([^:]*)):(\d{4})-(\d\d)-(\d\d)$/); who = m ? T('確定 ', '확정 ') + (+m[4]) + '/' + (+m[5]) + ' ' + (m[1] === 'owner' ? T('オーナー', '오너') : m[2]) : ''; }
+    var hint = !can ? (st === 'ok' ? T('戻せるのはオーナーとジソンだけ', '되돌리기는 오너와 지손만') : '') :
+      st === 'ok' ? T('押すと取り消し', '누르면 취소') : st === 'tmp' ? (own ? T('確定まだ・押すと確定（緑）', '확정 전·누르면 확정(초록)') : T('確定まだ・押すと取り消し', '확정 전·누르면 취소')) :
+      own ? T('予約したら押す（緑になる）', '예약했으면 누르기(초록)') : T('予約したら押す（仮チェック・黄）', '예약했으면 누르기(임시·노랑)');
+    var sub = [who, late ? T('時刻を過ぎています', '시간이 지났습니다') : '', hint].filter(Boolean).join(T(' ・ ', ' · '));
+    if (sub) b.appendChild(el('span', null, sub));
+    if (can) { b.type = 'button'; b.addEventListener('click', function () { bookToggle(day, x, b); }); }
+    return b;
+  }
   function bookRowEl(day, x, inSlot) {
     var row = el('div', 'pm-bk'); row.appendChild(el('span', 'pm-bkn', inSlot ? T('予約', '예약') : (x.r.label || '') + ' ' + (x.r.showTime || x.r.time || '')));
     // 押せる人は「✓ 予約済み」「仮チェック」をもう一度押すと取り消し。別の取り消しボタンは出さない（2026-12-09 remitech「予約済みを再度押して取り消しに。取り消しボタンは不要」）
@@ -590,9 +615,10 @@
     var txt = hasText(day), sl = (day.slots || []).filter(function (s) { return s.en && !NOSHOW.test(s.label || ''); }), br = bookRows(day);
     // 本文を見せてからコピー（2026-12-09 実データの画面で「何をコピーするか見えない」）
     step('①', T('投稿文', '게시 문구'), txt, txt ? sl.map(function (s) { return (s.time || '') + ' ' + (s.label || ''); }).join('・') + (C.hasImage(day) ? T('・画像あり', '·이미지 있음') : T('・画像なし', '·이미지 없음')) : T('まだありません', '아직 없습니다'),
-      [].concat.apply([], sl.map(function (s) { var sx = slotRow(day, s, br); return [el('div', 'pm-txt pm-clip', s.en), cpBtn(T('投稿文をコピー', '문구 복사') + (sl.length > 1 ? ' ' + (s.time || '') : ''), s.en)].concat(sx ? [bookRowEl(day, sx, true)] : []); })).concat([imgBox(day)]));
-    var lr = looseRows(day, br);
-    step('②', T('予約', '예약'), br.length && br.every(function (x) { return x.st === 'ok'; }), br.length ? br.map(function (x) { return (x.r.showTime || x.r.time || '') + ' ' + (x.st === 'ok' ? '✓' : x.st === 'tmp' ? T('仮', '임시') : x.st === 'skip' ? T('なし', '없음') : T('まだ', '아직')); }).join('・') : T('この日の予約の行はありません', '이 날 예약 행이 없습니다'), lr.map(function (x) { return bookRowEl(day, x); }));
+      [].concat.apply([], sl.map(function (s) { return [el('div', 'pm-txt pm-clip', s.en), cpBtn(T('投稿文をコピー', '문구 복사') + (sl.length > 1 ? ' ' + (s.time || '') : ''), s.en)]; })).concat([imgBox(day)]));
+    // 予約は②にまとめ、1行＝1つの大きいボタン（2026-12-10 remitech 案 B「1行が大きいボタン」）。上に予約する場所（posts.json の bookTools、remitech「Typefully…設定が必要かも」）
+    var tl = toolEl();
+    step('②', T('予約', '예약'), br.length && br.every(function (x) { return x.st === 'ok'; }), br.length ? '' : T('この日の予約の行はありません', '이 날 예약 행이 없습니다'), (tl ? [tl] : []).concat(br.slice().sort(function (a, b) { return (a.r.showTime || a.r.time || '') < (b.r.showTime || b.r.time || '') ? -1 : 1; }).map(function (x) { return bookBigEl(day, x); })));
     step('③', T('リプライ', '답글'), !!rDone(day), day.reply ? '' : T('この日の Reply はありません', '이 날 Reply 가 없습니다'), day.reply ? [el('div', 'pm-txt pm-clip', day.reply)].concat(replyCtl(day)) : []);
     b.appendChild(g);
     var tbx = thumbBox(day); if (tbx) b.appendChild(tbx);  // サムネの記録はその日の投稿のすぐ下に
