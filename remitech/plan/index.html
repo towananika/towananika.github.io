@@ -63,6 +63,9 @@ h1{margin:0 0 4px;font-size:1.5rem;line-height:1.4}
 .pm-edit label{display:block;font-size:13px;font-weight:700;margin:6px 0 2px}
 .pm-edit input[type=text],.pm-edit textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}
 .pm-memo{font-size:13px;margin-top:6px}
+.pm-thumb dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:4px 0 0;font-size:13px}
+.pm-thumb dt{color:var(--muted);white-space:nowrap}
+.pm-thumb dd{margin:0;overflow-wrap:anywhere}
 .pm-img{margin:8px 0;border:1px dashed transparent;border-radius:10px}.pm-img.drop{border-color:var(--link);background:color-mix(in srgb,var(--link) 8%,transparent)}.pm-img.busy{opacity:.5;pointer-events:none}
 .pm-img img{display:block;max-width:100%;max-height:260px;border-radius:8px;border:1px solid var(--line);margin:4px 0}
 .pm-warn{color:var(--link);font-weight:700}
@@ -190,6 +193,6 @@ document.addEventListener('tri-user', (e) => renderWho(e.detail));
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 </script>
 <script src="/remitech/posts-core.js?v=3"></script>
-<script src="plan.js?v=20"></script>
+<script src="plan.js?v=21"></script>
 </body>
 </html>

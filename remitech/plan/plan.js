@@ -315,6 +315,7 @@
       (s.extras || []).filter(function (x) { return !NOSHOW.test((x.label || '') + ' ' + (x.text || '').slice(0, 40)); }).forEach(function (x) { var dx = el('details'); dx.appendChild(el('summary', null, x.label || T('そのほか', '기타'))); dx.appendChild(cpBtn(T('コピー', '복사'), x.text || '')); dx.appendChild(el('div', 'pm-pr', x.text || '')); b.appendChild(dx); });
       w.appendChild(b);
     });
+    var tb = !inToday && thumbBox(day); if (tb) w.appendChild(tb);  // 今日の箱では①②③の下に出している
     // 予約（予約管理ボードと同じ記録）
     var br = looseRows(day, bookRows(day));
     if (br.length) {
@@ -329,6 +330,42 @@
       else { var eb = el('button', 'pm-cp', T('編集する', '편집하기')); eb.type = 'button'; eb.style.marginTop = '10px'; eb.addEventListener('click', function () { editing = i; draw(); var c = $('d' + C.iso(day, mOf(day))); if (c) c.scrollIntoView(); }); w.appendChild(eb); }
     }
   }
+  // サムネ（動画のカバー）を選んだ記録。あとで再生数と合わせて見る（2026-12-10 remitech「投稿管理でこれの場合、ナチャの各SNSでしょ？それを追加すればいいはず」）
+  // day.thumb = { cands 候補, pick 選んだ候補, by 選んだ人, why 根拠, url 投稿URL, views 再生数メモ }。SNS ごとの企画（tt・yt など）の日に入れる
+  var THUMB = [['cands', T('候補', '후보')], ['pick', T('選んだ候補', '고른 후보')], ['by', T('選んだ人', '고른 사람')], ['why', T('根拠', '근거')], ['url', T('投稿URL', '게시물 URL')], ['views', T('再生数メモ', '조회수 메모')]];
+  function thumbBox(day) {
+    var t = day.thumb; if (!t || !THUMB.some(function (k) { return t[k[0]]; })) return null;
+    var b = el('div', 'pm-slot pm-thumb'); b.appendChild(el('h3', null, T('🖼 サムネ（カバー）の記録', '🖼 썸네일(커버) 기록')));
+    var dl = el('dl');
+    THUMB.forEach(function (k) {
+      var v = t[k[0]]; if (!v) return; dl.appendChild(el('dt', null, k[1])); var dd = el('dd');
+      if (k[0] === 'url' && /^https:\/\//.test(v)) { var a = el('a', null, v); a.href = v; a.target = '_blank'; a.rel = 'noopener'; dd.appendChild(a); } else dd.textContent = v;
+      dl.appendChild(dd);
+    });
+    b.appendChild(dl);
+    // 投稿づくり・分析に渡すとき用（「項目: 値」の行でコピー）
+    var r = el('div', 'pm-row'); r.appendChild(cpBtn(T('記録をコピー', '기록 복사'), thumbText(day))); b.appendChild(r);
+    return b;
+  }
+  function thumbText(day) { var t = day.thumb || {}; return [(doc && doc.project || proj) + ' ' + (C.SNS[sns] || sns) + ' ' + C.iso(day, mOf(day))].concat(THUMB.filter(function (k) { return t[k[0]]; }).map(function (k) { return k[1] + ': ' + t[k[0]]; })).join('\n'); }
+  // AI が書き込むための口（記録はふだん AI が入れる。2026-12-10 remitech「いつもAIで記録するけど、入力しやすく、また投稿生成もしやすい形にする」）
+  // 投稿管理を開いたブラウザ（書ける人のログイン）で：await pmThumb.set('nacha', 'tt', '2026-12-13', { cands, pick, by, why, url, views })
+  // 決まった項目だけ入る（ほかは捨てる）。空文字の項目は消す。その月の企画がなければ、空の月を作ってから入れる。pmThumb.get(proj, sns, month) でその月の記録の一覧
+  window.pmThumb = {
+    keys: THUMB.map(function (k) { return k[0]; }),
+    set: function (p, s, iso, rec) {
+      var m = iso.slice(0, 7), key = s + '-' + m, date = +iso.slice(5, 7) + '/' + +iso.slice(8, 10);
+      return C.get(p, key).then(function (j) {
+        if (j.status === 404 || (j.status === 200 && !j.days)) j = C.blankMonth(p, s, m, '');
+        else if (j.status !== 200) throw j; else delete j.status;
+        var x = j.days.filter(function (d) { return d.date === date; })[0]; if (!x) throw { error: 'day' };
+        var t = x.thumb || {}; THUMB.forEach(function (k) { if (rec && k[0] in rec) { var v = String(rec[k[0]] == null ? '' : rec[k[0]]).trim(); if (v) t[k[0]] = v; else delete t[k[0]]; } });
+        if (Object.keys(t).length) { t.at = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 16); x.thumb = t; } else delete x.thumb;
+        return C.put(p, j).then(function (r) { if (!r.ok) throw r; if (p === proj) { cache[key] = j; if (doc && doc.sns === s && doc.month === m) doc = j; if (names.indexOf(key) < 0) loadList(); else draw(); } return x.thumb || null; });
+      });
+    },
+    get: function (p, s, m) { return C.get(p, s + '-' + m).then(function (j) { return (j.days || []).filter(function (d) { return d.thumb; }).map(function (d) { var o = { date: m + '-' + ('0' + d.date.split('/')[1]).slice(-2) }; Object.keys(d.thumb).forEach(function (k) { o[k] = d.thumb[k]; }); return o; }); }); }
+  };
   function bookRowEl(day, x, inSlot) {
     var row = el('div', 'pm-bk'); row.appendChild(el('span', 'pm-bkn', inSlot ? T('予約', '예약') : (x.r.label || '') + ' ' + (x.r.showTime || x.r.time || '')));
     // 押せる人は「✓ 予約済み」「仮チェック」をもう一度押すと取り消し。別の取り消しボタンは出さない（2026-12-09 remitech「予約済みを再度押して取り消しに。取り消しボタンは不要」）
@@ -558,6 +595,7 @@
     step('②', T('予約', '예약'), br.length && br.every(function (x) { return x.st === 'ok'; }), br.length ? br.map(function (x) { return (x.r.showTime || x.r.time || '') + ' ' + (x.st === 'ok' ? '✓' : x.st === 'tmp' ? T('仮', '임시') : x.st === 'skip' ? T('なし', '없음') : T('まだ', '아직')); }).join('・') : T('この日の予約の行はありません', '이 날 예약 행이 없습니다'), lr.map(function (x) { return bookRowEl(day, x); }));
     step('③', T('リプライ', '답글'), !!rDone(day), day.reply ? '' : T('この日の Reply はありません', '이 날 Reply 가 없습니다'), day.reply ? [el('div', 'pm-txt pm-clip', day.reply)].concat(replyCtl(day)) : []);
     b.appendChild(g);
+    var tbx = thumbBox(day); if (tbx) b.appendChild(tbx);  // サムネの記録はその日の投稿のすぐ下に
     // くわしく・編集（画像プロンプト・編集。前は下の一覧の今日の行で開いていた）
     var mo = el('details', 'pm-more'), body = el('div', 'pm-body'); mo.appendChild(el('summary', null, T('くわしく・編集（画像プロンプトなど）', '자세히·편집 (이미지 프롬프트 등)'))); mo.appendChild(body);
     if (editing === i || keepOpen === di) { mo.open = true; fill(body, day, i, true); }
@@ -590,6 +628,9 @@
       return t;
     });
     var rta = field(f, T('Reply（英語。なければ空のまま）', 'Reply (영어. 없으면 비워 두기)'), day.reply, 4);
+    var tbd = el('details'); tbd.appendChild(el('summary', null, T('🖼 サムネ（カバー）の記録', '🖼 썸네일(커버) 기록'))); f.appendChild(tbd);
+    var tbf = THUMB.map(function (k) { return [k[0], field(tbd, k[1], (day.thumb || {})[k[0]], k[0] === 'why' ? 2 : 0)]; });
+    if (day.thumb) tbd.open = true;
     var r = el('div', 'pm-row'); r.style.marginTop = '8px';
     var sv = el('button', 'btn sm', T('保存する', '저장하기')); sv.type = 'button';
     var cn = el('button', 'btn alt sm', T('やめる', '취소')); cn.type = 'button';
@@ -598,6 +639,7 @@
       var nd = JSON.parse(JSON.stringify(doc)), x = nd.days[i];
       x.theme = th.value.trim(); x.image = { has: cb.checked, file: fn.value.trim() }; x.memo = mm.value.trim();
       tas.forEach(function (t, k) { x.slots[k].en = t.en.value; }); x.reply = rta.value.trim(); if (!x.reply) delete x.reply;
+      var th2 = {}; tbf.forEach(function (q) { var v = q[1].value.trim(); if (v) th2[q[0]] = v; }); if (Object.keys(th2).length) x.thumb = th2; else delete x.thumb;
       sv.disabled = true;
       C.put(proj, nd).then(function (j) { sv.disabled = false; if (j.ok) { doc = nd; doc.savedAt = j.at; doc.savedBy = me.id; cache[C.nameOf(nd)] = nd; editing = null; draw(); toast(T('保存しました', '저장했습니다')); } else toast(T('保存できませんでした', '저장하지 못했습니다') + err(j)); }, function () { sv.disabled = false; toast(T('通信できませんでした', '통신하지 못했습니다')); });
     });
