@@ -268,6 +268,7 @@ a.jump{text-decoration:none;display:inline-block}
     <div class="skipmenu" id="skipmenu" role="menu" hidden></div>
     <!-- 表の右上の前月・次月（2026-12-10 remitech「予約管理のテーブルの右上に矢印を作り、前月来月に移動できるのはどうか」）。スマホは下の7日ずつの ‹› -->
     <div class="mnav" id="mnav"><button type="button" class="jump" id="mNow" data-t="mNow" hidden>今月へ</button><button type="button" id="mPrev" aria-label="前の月">‹</button><b id="mLabel"></b><button type="button" id="mNext" aria-label="次の月">›</button></div>
+    <div class="sk" id="bsk" role="status" aria-label="読みこんでいます…" data-ko-label="불러오는 중…" style="margin:8px 0 16px"><i class="w4"></i><i class="k"></i><i class="k"></i><i class="k"></i></div>
     <div class="board" id="board"><table id="tbl"></table></div>
     <div class="dayview" id="dayView"><div class="daynav"><button type="button" id="dayPrev" aria-label="前の7日">‹</button><b id="dayLabel"></b><button type="button" id="dayNext" aria-label="次の7日">›</button></div><div id="dayList"></div></div>
     <p class="hint" data-t="hint">丸を押す＝予約済み ・ ダブルクリック／長押し＝仮チェック・投稿しない（選ぶ）</p>
@@ -279,7 +280,7 @@ a.jump{text-decoration:none;display:inline-block}
 <footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/">旧バージョン（リミテクハブ）</a></div></footer>
 
 <script type="module">
-import { renderWho } from '/remitech/owner/owner-nav.js?v=12';
+import { renderWho } from '/remitech/owner/owner-nav.js?v=13';
 import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
 import * as R from './rules.js?v=6';
 // 投稿予約ボード（/remitech/owner/board/。オーナーだけが見る。2026-12-01 remitech指定で /board/ から移した）：すべてのプロジェクトの投稿予約（リミテクハブの予約タブと同じ記録）。ログインなしで見られる（状況だけ。本文は出さない）
@@ -371,6 +372,7 @@ const localDate = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + p
 async function load() {
   const get = (u, o) => fetch(u, o).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const [p, rows, bk, yy] = await Promise.all([get('/remitech/posts.json', { cache: 'no-cache' }), get('/remitech/book_rows.json', { cache: 'no-cache' }), get(BOOK, { cache: 'no-store' }), yuyuPlan().catch(() => null)]);
+  $('bsk')?.remove();  // 読み込み中の骨組みを外す（2026-12-11）
   if (yy) yuyu = yy;
   chans = (p?.channels || []).filter((c) => !SKIP.includes(c.id)).slice().sort((a, b) => (ORDER.indexOf(a.id) + 1 || 99) - (ORDER.indexOf(b.id) + 1 || 99));
   groups = rows?.groups || []; slots = bk?.slots || {}; memos = bk?.memos || {}; hubOk = !!bk;

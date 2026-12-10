@@ -103,7 +103,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   <div id="gate" class="gate" hidden></div>
 
   <div id="body">
-    <section class="proj" id="cur"></section>
+    <section class="proj" id="cur"><div class="sk" role="status" aria-label="読みこんでいます…" data-ko-label="불러오는 중…"><i class="h"></i><i class="w8"></i><i class="k"></i></div></section>
     <iframe class="pane" id="pane" title="投稿管理" data-ko-title="게시물 관리" hidden></iframe>
   </div>
 </main>
@@ -111,7 +111,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 <footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/" data-ko="이전 버전 (리미테크 허브)">旧バージョン（リミテクハブ）</a></div></footer>
 
 <script type="module">
-import { renderWho, loginHref, tr } from '/remitech/owner/owner-nav.js?v=12';
+import { renderWho, loginHref, tr } from '/remitech/owner/owner-nav.js?v=13';
 import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
 // プロジェクトとSNSは、リミテクハブの posts.json（公開）から読む。
 // 投稿管理ページがあるプロジェクトは POSTS に足していく（REEL・YUYU）。

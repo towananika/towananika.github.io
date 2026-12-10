@@ -116,8 +116,8 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 
   <div id="body">
     <div class="today">
-      <a class="tile" id="tBook" href="/remitech/owner/board/" style="--c:#3E8A68"><div class="hd"><span data-ko="예약 관리">予約管理</span><em></em></div><p class="wait" data-ko="불러오는 중…">読みこんでいます…</p></a>
-      <a class="tile" id="tTask" data-owner-only href="/remitech/owner/tasks/" style="--c:#8a6fae"><div class="hd"><span data-ko="태스크">タスク</span><em></em></div><p class="wait" data-ko="불러오는 중…">読みこんでいます…</p></a>
+      <a class="tile" id="tBook" href="/remitech/owner/board/" style="--c:#3E8A68"><div class="hd"><span data-ko="예약 관리">予約管理</span><em></em></div><div class="sk" role="status" aria-label="読みこんでいます…" data-ko-label="불러오는 중…"><i class="h"></i><i class="w8"></i><i class="w6"></i></div></a>
+      <a class="tile" id="tTask" data-owner-only href="/remitech/owner/tasks/" style="--c:#8a6fae"><div class="hd"><span data-ko="태스크">タスク</span><em></em></div><div class="sk" role="status" aria-label="読みこんでいます…" data-ko-label="불러오는 중…"><i class="h"></i><i class="w8"></i><i class="w6"></i></div></a>
     </div>
     <h2 id="pages" data-ko="페이지">ページ</h2>
     <div class="grid">
@@ -143,7 +143,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 <footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/" data-ko="이전 버전 (리미테크 허브)">旧バージョン（リミテクハブ）</a></div></footer>
 
 <script type="module">
-import { renderWho, loginHref, tr } from '/remitech/owner/owner-nav.js?v=12';
+import { renderWho, loginHref, tr } from '/remitech/owner/owner-nav.js?v=13';
 import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
 import { rowsIn, stateIn, nameOf, KO_WORDS } from '/remitech/owner/board/rules.js?v=6';
 const $ = (id) => document.getElementById(id);
