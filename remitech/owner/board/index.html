@@ -588,6 +588,11 @@ async function bookPost(body) {
 // 投稿管理（ハブの /posts）にその日の文があり、画像も「あり」の枠。読めるのは投稿管理を見られる人だけ（ログインなしでは出ない）
 let made = {}, planned = {}, docs = {};
 const SNS_PF = { x: 'X', ig: 'IG', fb: 'FB', tt: 'TT', yt: 'YT', tg: 'TG' };
+// 同じ時刻にフィードと動画の行がある（HIYOKO IG 17:00）ので、鍵に種類（f＝フィード・投稿／v＝動画）を足して分ける
+const VID = /動画|リール|ショート|reel|video|short|投稿確認/i;
+const kindOf = (label, pf) => (pf === 'TT' || pf === 'YT' || VID.test(label || '') ? 'v' : 'f');
+// IG から同時にシェアする SNS（2026-12-09 HIYOKO は IG の「シェア先」で FB にも出す）。IG の企画で FB の行も見る
+const SHARE = { hiyoko: { IG: ['FB'] } };
 async function loadMade() {
   const tk = await token(); if (!tk) { made = {}; planned = {}; docs = {}; return; }
   const call = (b) => fetch(BOOK.replace(/\/book$/, '/posts'), { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify(b) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -598,18 +603,22 @@ async function loadMade() {
     await Promise.all(names.map(async (n) => {
       const doc = await call({ op: 'get', project: c.id, name: n }); if (!doc || !doc.days) return;
       const pf = SNS_PF[doc.sns || n.split('-')[0]], ym = doc.month || n.slice(n.indexOf('-') + 1), y = ym.slice(0, 4);
-      dc[`${c.id}|${pf}|${ym}`] = 1;
+      for (const q of [pf, ...((SHARE[c.id] || {})[pf] || [])]) dc[`${c.id}|${q}|${ym}`] = 1;
       doc.days.forEach((day) => {
         const [mm, dd] = String(day.date || '').split('/'); if (!dd) return;
-        (day.slots || []).forEach((sl) => { if (!sl.time || !String(sl.en || sl.ja || sl.ko || '').trim()) return; const k = `${c.id}|${y}-${pad(+mm)}-${pad(+dd)}|${pf}|${sl.time}`; pl[k] = 1; if (day.image && day.image.has) m[k] = 1; });
+        (day.slots || []).forEach((sl) => {
+          if (!sl.time || !String(sl.en || sl.ja || sl.ko || '').trim()) return;
+          for (const q of [pf, ...((SHARE[c.id] || {})[pf] || [])]) { const k = `${c.id}|${y}-${pad(+mm)}-${pad(+dd)}|${q}|${sl.time}|${kindOf(sl.label, q)}`; pl[k] = 1; if (day.image && day.image.has) m[k] = 1; }
+        });
       });
     }));
   }));
   made = m; planned = pl; docs = dc;
 }
 // 企画なし：その SNS・月の投稿管理はあるが、その日の文がない枠。過ぎても赤にしない（2026-12-10 remitech「企画なしは別に危険なことではないので赤はおかしい」）
-const noPlan = (ch, r, date) => { const pf = (r.platforms || ['X'])[0]; return !!docs[`${ch}|${pf}|${date.slice(0, 7)}`] && !planned[`${ch}|${date}|${pf}|${R.timeOn(ch, r, date)}`] && !(r.showTime && planned[`${ch}|${date}|${pf}|${r.showTime}`]); };
-const madeOf = (ch, r, date) => { const pf = (r.platforms || ['X'])[0]; return !!(made[`${ch}|${date}|${pf}|${R.timeOn(ch, r, date)}`] || (r.showTime && made[`${ch}|${date}|${pf}|${r.showTime}`])); };
+const keysOf = (ch, r, date) => { const pf = (r.platforms || ['X'])[0], k = kindOf(r.label, pf); return [`${ch}|${date}|${pf}|${R.timeOn(ch, r, date)}|${k}`].concat(r.showTime ? [`${ch}|${date}|${pf}|${r.showTime}|${k}`] : []); };
+const noPlan = (ch, r, date) => { const pf = (r.platforms || ['X'])[0]; return !!docs[`${ch}|${pf}|${date.slice(0, 7)}`] && !keysOf(ch, r, date).some((k) => planned[k]); };
+const madeOf = (ch, r, date) => keysOf(ch, r, date).some((k) => made[k]);
 async function loadMe() {
   const tk = await token(); me = { owner: false, role: null }; if (!tk) return;
   try { const r = await fetch(BOOK.replace(/\/book$/, '/board/me'), { cache: 'no-store', headers: { Authorization: 'Bearer ' + tk } }); if (r.ok) me = await r.json(); } catch {}
