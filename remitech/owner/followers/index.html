@@ -14,7 +14,9 @@
 /* 言語（日本語／한국어）は予約管理と同じ鍵 board-lang。初めては端末の言語 */
 (function(){let l=null;try{l=localStorage.getItem('board-lang')}catch(e){}if(l!=="ja"&&l!=="ko")l=/^ko/i.test(navigator.language||"")?"ko":"ja";document.documentElement.lang=l})();</script>
 <style>
-/* フォロワー（旧名：フォロワーボード）：株価アプリのウォッチリストのように、チャンネル（プロジェクト × SNS）ごとに
+/* KPI（2026-12-10 にフォロワーから改名。remitech「フォロワーページをKPIに。1番にフォロワー、ほかに大事な順に。個数は決めて」）
+   タブ：1 フォロワー・2 見られた数・3 反応・4 投稿数（数は「この7日」、先週比）。見本から B「タブで切りかえ」を選択。URL は #m=views などで残る。
+   フォロワー（旧名：フォロワーボード）：株価アプリのウォッチリストのように、チャンネル（プロジェクト × SNS）ごとに
    数・1か月の線・増減を1行で並べる。スマホ縦でも PC でも全部が1画面に入る（2026-12-07 remitech指定）。
    決まり（remitech指定）：合計は出さない／チャートは1か月前から今日までの1か月だけ（切り替えなし）／SNS名を押すとそのアカウントへ（矢印なし）／シンプルに。
    数字は /remitech/kpi.json（公開ファイル）、プロジェクトの名前・色・アカウントの URL は /remitech/posts.json。書き込みはしない。
@@ -87,20 +89,7 @@ h1{margin:0;font-size:18px;line-height:1.4;font-weight:700;letter-spacing:.04em;
 .mtabs button{flex:1 1 0;min-width:max-content;font:600 13px var(--f);color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap}
 .mtabs button[aria-selected="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
 .mtabs b{font:600 10px var(--num);opacity:.7;margin-right:5px}
-.kx{margin-top:14px}
-.kx h3{font-size:14px;margin:0 2px 2px;letter-spacing:.04em}
-.kx p{margin:0 2px 6px;font-size:11.5px;color:var(--muted)}
-.mx{width:100%;border-collapse:separate;border-spacing:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-variant-numeric:tabular-nums}
-.mx th,.mx td{padding:5px 8px;text-align:right;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);white-space:nowrap}
-.mx thead th{border-top:0;font-weight:500;color:var(--muted)}
-.mx thead svg{width:14px;height:14px;fill:currentColor;vertical-align:-2px}
-.mx th[scope="row"]{text-align:left;font-size:13px;font-weight:600}
-.mx th[scope="row"] i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:6px}
-.mx td b{font:700 15px var(--num)}
-.mx td small{display:block;font:600 10.5px var(--num);color:var(--muted)}
-.mx td.up small{color:var(--up)}.mx td.down small{color:var(--down)}
-.mx td.na{color:var(--muted);opacity:.5}
-@media (min-width:760px){.kxs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:10px}.kx{margin-top:0}}
+@media (max-width:400px){.mtabs{gap:3px}.mtabs button{padding:6px 6px;font-size:12px;min-width:0}.mtabs b{display:none}}
 .chg{font:600 13px/1 var(--num);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;color:var(--muted)}
 .up .chg{color:var(--up)}.down .chg{color:var(--down)}
 .none .chg{font-weight:400;font-size:12px}
@@ -193,7 +182,6 @@ h1{margin:0;font-size:18px;line-height:1.4;font-weight:700;letter-spacing:.04em;
   <div id="gate" class="gate" hidden></div>
   <div id="body">
     <div id="out"><p class="empty">…</p></div>
-    <div id="kx"></div>
     <p class="note" id="note"></p>
   </div>
 </main>
@@ -223,7 +211,7 @@ const TX = {
     loading: '読み込んでいます…', empty: 'まだ記録がありません。', loadFail: '数字を読み込めませんでした。少し待ってから開きなおしてください。',
     checking: '確認しています…', ownerOnly: 'このページはオーナー用です。ログインしてください。', login: 'ログインする', authFail: 'ログインの準備ができませんでした。少し待ってから開きなおしてください。',
     old: '旧バージョン（リミテクハブ）', auto: 'X・YouTube・TikTok は毎日自動で記録',
-    m: { f: 'フォロワー', views: '見られた数', eng: '反応', posts: '投稿数' }, colWeek: '先週比', week: '先週',
+    m: { f: 'フォロワー', views: '見られた数', eng: '反応', posts: '投稿数' }, colWeek: '先週比', week: '先週', noWeek: '先週の記録がまだない（毎日の記録が1週間たまると出る）',
     mnote: { views: 'この7日に見られた数（X＝投稿の表示、YouTube＝再生）。IG・FB・TikTok は外から取れない', eng: 'この7日の反応（X＝いいね・リポスト・返信、TikTok＝もらったいいね）', posts: 'この7日に出した数（X は返信をのぞく）' },
     mdet: (a, b) => `先週 ${a} → この7日 ${b}`, others: 'そのほかのKPI（この7日）', ng: (s) => `自動で取れなかった：${s}`,
   },
@@ -238,7 +226,7 @@ const TX = {
     loading: '불러오는 중…', empty: '아직 기록이 없습니다.', loadFail: '숫자를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.',
     checking: '확인 중…', ownerOnly: '이 페이지는 오너 전용입니다. 로그인해 주세요.', login: '로그인', authFail: '로그인을 준비하지 못했습니다. 잠시 후 다시 열어 주세요.',
     old: '이전 버전 (리미테크 허브)', auto: 'X·YouTube·TikTok은 매일 자동 기록',
-    m: { f: '팔로워', views: '조회수', eng: '반응', posts: '게시물' }, colWeek: '지난주 대비', week: '지난주',
+    m: { f: '팔로워', views: '조회수', eng: '반응', posts: '게시물' }, colWeek: '지난주 대비', week: '지난주', noWeek: '지난주 기록이 아직 없음(매일 기록이 1주일 쌓이면 표시)',
     mnote: { views: '최근 7일 조회수(X=게시물 노출, YouTube=재생). IG·FB·TikTok은 외부에서 못 가져옴', eng: '최근 7일 반응(X=좋아요·리포스트·답글, TikTok=받은 좋아요)', posts: '최근 7일 게시 수(X는 답글 제외)' },
     mdet: (a, b) => `지난주 ${a} → 최근 7일 ${b}`, others: '그 밖의 KPI(최근 7일)', ng: (s) => `자동으로 못 가져옴: ${s}`,
   },
@@ -259,7 +247,6 @@ const MET = {
   posts: { X: ['posts7'], YT: ['videos', 'cum'], TT: ['videos', 'cum'], IG: ['posts', 'cum'] },
 };
 let M = METRICS.includes((location.hash.match(/m=(\w+)/) || [])[1]) ? location.hash.match(/m=(\w+)/)[1] : 'f';
-const VARIANT = new URLSearchParams(location.search).get('v') === 'a' ? 'a' : 'b';  // 見本の切りかえ（a＝下に表、b＝タブ）。決まったら消す
 
 function series(rows, ch, pf, m = 'f') {
   const spec = m === 'f' ? ['followers'] : MET[m][pf];
@@ -326,9 +313,9 @@ function chartSVG(v, end, label) {
 
 function render() {
   const { rows, chans, end, latest, daily } = data, t = T();
-  const m = VARIANT === 'a' ? 'f' : M;
+  const m = M;
   let html = '';
-  $('mtabs').hidden = VARIANT === 'a';
+  $('mtabs').hidden = false;
   $('mtabs').innerHTML = METRICS.map((x, i) => `<button type="button" role="tab" data-m="${x}" aria-selected="${x === m}"><b>${i + 1}</b>${esc(t.m[x])}</button>`).join('');
   chans.forEach((c) => {
     let items = '';
@@ -336,6 +323,7 @@ function render() {
       const all = series(rows, c.id, pf, m);
       if (!all.length) return;
       const v = view(all, end, m), k = c.id + '|' + pf, stale = end - v.cur.t > 7 * DAY;
+      if (m !== 'f' && stale) return;  // 7日の数は、古いもの（1週間より前）を出さない
       const url = c.urls && c.urls[pf];
       const label = `<svg aria-hidden="true"><use href="#ic-${pf}"/></svg><span>${pname}</span>`;
       const name = url ? `<a class="sns" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(t.openAcc(c.name, pname))}">${label}</a>` : `<span class="sns">${label}</span>`;
@@ -347,7 +335,7 @@ function render() {
       items += `<div class="item ${v.dir}${stale ? ' stale' : ''}" data-k="${esc(k)}" tabindex="0" role="button" aria-expanded="${open.has(k)}" aria-label="${esc(t.aria(c.name, pname, fmt(v.cur.v), chgWord))}">
         <span class="nm">${name}${lu}</span>
         <span class="num" title="${esc(title)}">${fmt(v.cur.v)}</span>
-        <span class="chg"${v.pc === null ? '' : ` title="${esc((v.pc > 0 ? '+' : '') + v.pc.toFixed(1) + '%' + t.since(md(v.base.t)))}"`}>${stale ? `<span class="stl">${t.noUpd(md(v.cur.t))}</span>` : v.d === null ? md(v.cur.t) : (v.dir === 'up' ? '▲' : v.dir === 'down' ? '▼' : '±') + ' ' + fmt(Math.abs(v.d)) + (v.pc === null ? '' : `<small>${pct(v.pc)}</small>`)}</span>
+        <span class="chg"${v.pc === null ? '' : ` title="${esc((v.pc > 0 ? '+' : '') + v.pc.toFixed(1) + '%' + t.since(md(v.base.t)))}"`}>${stale ? `<span class="stl">${t.noUpd(md(v.cur.t))}</span>` : v.d === null ? (m === 'f' ? md(v.cur.t) : `<span title="${esc(t.noWeek)}">—</span>`) : (v.dir === 'up' ? '▲' : v.dir === 'down' ? '▼' : '±') + ' ' + fmt(Math.abs(v.d)) + (v.pc === null ? '' : `<small>${pct(v.pc)}</small>`)}</span>
         ${sparkSVG(v, end)}
         ${open.has(k) ? `<div class="detail" data-k="${esc(k)}"><div class="meta"><span>${m !== 'f' ? (v.d === null ? esc(t.mnote[m]) : t.mdet(fmt(v.base.v), fmt(v.cur.v))) : v.d === null ? t.noMonth : t.month(sign(v.d), v.pc === null ? '' : ' · ' + (v.pc > 0 ? '+' : v.pc < 0 ? '−' : '±') + Math.abs(v.pc).toFixed(1) + '%', fmt(v.base.v), fmt(v.cur.v))}</span><span>${stale ? t.lastDay(md(v.cur.t)) : t.at(md(v.cur.t))}</span></div><div class="chart" data-k="${esc(k)}">${chartSVG(v, end, t.chart(c.name, pname))}<div class="tip" hidden></div></div></div>` : ''}
       </div>`;
@@ -357,7 +345,6 @@ function render() {
     html += `<section class="proj" id="p-${esc(c.id)}" style="--c:${esc(c.color || '#888')}"><h2><span class="pn"><i aria-hidden="true"></i>${esc(c.name)}</span><span class="col cn" aria-hidden="true">${t.colNum}</span><span class="col" aria-hidden="true">${m === 'f' ? t.colChg : t.colWeek}</span><span></span></h2>${items}</section>`;
   });
   $('out').innerHTML = html || `<p class="empty">${t.empty}</p>`;
-  $('kx').innerHTML = VARIANT === 'a' ? `<div class="kxs">${METRICS.slice(1).map((x, i) => matrix(x, i + 2)).join('')}</div>` : '';
   const ago = Math.round((todayT() - latest) / DAY);
   $('asof').innerHTML = t.range(md(end - RANGE * DAY), md(end));
   // 一覧の下：読み方（句ごとに折りかえす）。記録が古い（4日以上前）ときは、最後の記録と数えなおす場所も
@@ -367,21 +354,7 @@ function render() {
     + [t.auto, t.tapRow, t.tapName].map((x) => `<span>${esc(x)}</span>`).join('');
 }
 
-// 見本 A：フォロワーの下に、KPI ごとの小さい表（縦＝プロジェクト、横＝SNS。数と先週比）
-function matrix(m, no) {
-  const { rows, chans, end } = data, t = T();
-  const cols = SNS.filter(([pf]) => chans.some((c) => series(rows, c.id, pf, m).length));
-  const body = chans.map((c) => {
-    const cells = cols.map(([pf]) => {
-      const all = series(rows, c.id, pf, m);
-      if (!all.length) return '<td class="na">—</td>';
-      const v = view(all, end, m);
-      return `<td class="${v.dir}"><b>${fmt(v.cur.v)}</b><small>${v.d === null ? '&nbsp;' : (v.dir === 'up' ? '▲' : v.dir === 'down' ? '▼' : '±') + fmt(Math.abs(v.d))}</small></td>`;
-    });
-    return cells.some((x) => !x.includes('na')) ? `<tr style="--c:${esc(c.color || '#888')}"><th scope="row"><i></i>${esc(c.name)}</th>${cells.join('')}</tr>` : '';
-  }).join('');
-  return `<section class="kx"><h3>${no}. ${esc(t.m[m])}</h3><p>${esc(t.mnote[m])}</p><table class="mx"><thead><tr><th></th>${cols.map(([pf, n]) => `<th title="${n}"><svg aria-label="${n}"><use href="#ic-${pf}"/></svg></th>`).join('')}</tr></thead><tbody>${body}</tbody></table></section>`;
-}
+// KPI のタブ（2026-12-10 remitech が見本から B「タブで切りかえ」を選択）
 $('mtabs').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-m]'); if (!b || b.dataset.m === M) return;
   M = b.dataset.m; open.clear(); history.replaceState(null, '', M === 'f' ? location.pathname + location.search : '#m=' + M); render();
@@ -404,7 +377,7 @@ $('out').addEventListener('keydown', (e) => {
 function hover(e) {
   const box = e.target.closest('.chart'); if (!box || !data) return;
   const [ch, pf] = box.dataset.k.split('|');
-  const mm = VARIANT === 'a' ? 'f' : M, { pts } = view(series(data.rows, ch, pf, mm), data.end, mm);
+  const mm = M, { pts } = view(series(data.rows, ch, pf, mm), data.end, mm);
   const svg = box.querySelector('svg'); if (!svg || !pts.length) return;
   const r = svg.getBoundingClientRect(), vx = (e.clientX - r.left) / r.width * 320;
   const xs = svg.querySelector('.ln').getAttribute('d').match(/[ML][\d.]+ [\d.]+/g).map((s) => s.slice(1).split(' ').map(Number));
