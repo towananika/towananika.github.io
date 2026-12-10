@@ -114,6 +114,7 @@ details.pm-day.past>summary{opacity:.6}
 .pm-bb.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}.pm-bb.ok b{color:var(--ok)}
 .pm-bb.tmp{border-style:dashed;border-color:var(--wip);background:color-mix(in srgb,var(--wip) 10%,var(--bg))}.pm-bb.tmp b{color:var(--wip)}
 .pm-bb.late{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 6%,var(--bg))}.pm-bb.late b{color:var(--bad)}
+.pm-bb.chk{border-style:dashed}.pm-bb.chk.done{border-style:solid;border-color:var(--blue,#2F6FD0);background:color-mix(in srgb,var(--blue,#2F6FD0) 12%,var(--bg))}.pm-bb.chk.done b{color:var(--blue,#2F6FD0)}.pm-dot.chk{border-color:var(--blue,#2F6FD0);color:var(--blue,#2F6FD0)}
 .pm-bb.skip{border-style:dotted}.pm-bb.skip b{color:var(--muted)}
 .pm-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .pm-step{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);min-width:0}.pm-step b{display:block;font-size:15px}.pm-step small{display:block;color:var(--muted);font-size:12px;margin:2px 0 6px}
@@ -200,6 +201,6 @@ document.addEventListener('tri-user', (e) => renderWho(e.detail));
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 </script>
 <script src="/remitech/posts-core.js?v=3"></script>
-<script src="plan.js?v=22"></script>
+<script src="plan.js?v=23"></script>
 </body>
 </html>
