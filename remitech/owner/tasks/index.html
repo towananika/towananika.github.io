@@ -44,6 +44,7 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .likes .when{margin:0 0 14px;color:var(--muted)}
 .likes .card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 16px;margin:0 0 14px}
 .likes .card p{margin:0 0 6px}
+.likes .card.own ul{margin:0;padding-left:1.3em}.likes .card.own li{margin:3px 0}
 .likes ul.acc{list-style:none;margin:0;padding:0}
 .likes ul.acc li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .likes ul.acc li:first-child{border-top:0}
@@ -98,6 +99,13 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
     <div class="card"><p data-ko="각 시간에 아래 횟수만큼 좋아요를 누른다. 끝나면 그 시간의 버튼을 눌러 완료로 한다(「체크」와 같은 기록).">それぞれの時間に、下の回数ぶん いいね を押す。終わったら、その時間のボタンを押して済みにする（「チェック」と同じ記録）。</p></div>
     <div class="card lkcode" id="lkCode" hidden><label for="lkCodeIn" data-ko="편집용 비밀번호(체크와 같은 것)">編集用パスワード（チェックと同じもの）</label> <input id="lkCodeIn" type="password" autocomplete="current-password"> <button type="button" id="lkCodeGo" data-ko="저장">保存</button> <span id="lkCodeMsg"></span></div>
     <div class="card"><ul class="acc" id="likeAcc"><li data-ko="불러오는 중…">読みこみ中…</li></ul></div>
+    <!-- 自分たちの投稿へのいいね（2026-12-11 remitech「自分のアカウントで投稿したコンテンツの場合、投稿者はいいねはしてもよい。いいね10個以上なら、もっと伸びてほしいので、いいねする。他のアカウントでもね。48時間が過ぎたらいいねしなくてよい。ただ、48時間すぎてバイラルになってたらいいねして」） -->
+    <div class="card own"><p><b data-ko="우리 게시물에 좋아요">自分たちの投稿へのいいね</b></p><ul>
+      <li data-ko="자기 계정에 올린 게시물은 올린 사람이 좋아요를 눌러도 된다.">自分のアカウントで投稿したものは、投稿した人がいいねしてよい。</li>
+      <li data-ko="좋아요가 10개 이상 달린 게시물은 더 퍼지도록 좋아요를 누른다. 다른 계정(우리 다른 프로젝트 계정)에서도.">いいねが<b>10個以上</b>ついた投稿は、もっと伸びるように いいねする。ほかのアカウント（ほかのプロジェクトのアカウント）からも。</li>
+      <li data-ko="올린 지 48시간이 지나면 좋아요를 누르지 않아도 된다.">投稿から<b>48時間</b>が過ぎたら、いいねしなくてよい。</li>
+      <li data-ko="단, 48시간이 지나도 바이럴이 되고 있으면 좋아요를 누른다.">ただし、48時間を過ぎても<b>バイラルになっている</b>投稿にはいいねする。</li>
+    </ul></div>
     <p class="src" data-ko="HIYOKO의 X만 60회, 유유관음당의 X만 20회, 나머지는 모두 40회.">HIYOKO の X だけ 60回、悠悠観音堂（Yuyu Kannondo）の X だけ 20回、ほかはすべて 40回。</p>
     <p class="src" data-ko="NACHA의 태그와 요령: /nacha/like/"><a href="/nacha/like/">NACHA のいいね回り：検索するタグとコツ →</a></p>
   </section>
