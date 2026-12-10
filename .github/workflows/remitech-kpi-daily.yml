@@ -8,6 +8,11 @@ on:
     - cron: "17 22 * * *"
     - cron: "17 10 * * *"
   workflow_dispatch:
+    inputs:
+      manual:
+        description: 'IG・FB など手で読んだ数（例 "hiyoko:IG=3150, hiyoko:FB=49"。先頭に日付も可）。空なら自動取得'
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -28,13 +33,22 @@ jobs:
           python-version: "3.12"
 
       - name: playwright（TikTok 用）を入れる
+        if: ${{ !inputs.manual }}
         run: |
           pip install -q playwright
           python -m playwright install --with-deps chromium
 
       - name: フォロワー数を取る
+        if: ${{ !inputs.manual }}
         working-directory: remitech
         run: python3 tools/kpi_daily.py
+
+      - name: 手で読んだ数を記録（IG・FB）
+        if: ${{ inputs.manual }}
+        working-directory: remitech
+        env:
+          MANUAL: ${{ inputs.manual }}
+        run: python3 tools/kpi_daily.py --manual "$MANUAL"
 
       - name: 変更があればコミット（kpi.json だけ）
         run: |
