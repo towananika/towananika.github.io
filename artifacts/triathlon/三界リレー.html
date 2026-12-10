@@ -1,0 +1,935 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>三界リレー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: 1画面のゲーム。上に固定タブ、下に各画面。狭幅では1列、広幅では2列カード */
+:root {
+  --bg: #eef2f1; --panel: #ffffff; --panel2: #f6f8f8; --ink: #18242b; --muted: #5d6b72; --line: #d3dbdb;
+  --tide: #1d6f8f; --gale: #4f7d2f; --earth: #b0602a; --accent: #1d6f8f; --hot: #c2263a; --gold: #a87b12;
+  --tide-bg: #e2eef2; --gale-bg: #e8efe1; --earth-bg: #f5e9df;
+  --display: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --body: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #10171a; --panel: #172126; --panel2: #1c282e; --ink: #e3eaec; --muted: #93a2a8; --line: #2b3a41;
+  --tide: #5bb3d3; --gale: #8fbf63; --earth: #e09a62; --accent: #5bb3d3; --hot: #ff6b7d; --gold: #e2b84a;
+  --tide-bg: #15303b; --gale-bg: #1e2e17; --earth-bg: #33241a; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #10171a; --panel: #172126; --panel2: #1c282e; --ink: #e3eaec; --muted: #93a2a8; --line: #2b3a41;
+  --tide: #5bb3d3; --gale: #8fbf63; --earth: #e09a62; --accent: #5bb3d3; --hot: #ff6b7d; --gold: #e2b84a;
+  --tide-bg: #15303b; --gale-bg: #1e2e17; --earth-bg: #33241a; color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.65; }
+h1, h2, h3 { margin: 0; line-height: 1.3; text-wrap: balance; }
+h2 { font-family: var(--display); font-size: 22px; font-weight: 800; }
+h3 { font-size: 15px; }
+p { margin: 0; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.small { font-size: 13px; color: var(--muted); }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line); }
+.top-in { max-width: 980px; margin: 0 auto; padding: 8px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.brand { font-family: var(--display); font-weight: 800; font-size: 20px; }
+.wallet { margin-left: auto; display: flex; gap: 12px; font-size: 13px; }
+.wallet b { font-family: var(--mono); }
+nav { max-width: 980px; margin: 0 auto; padding: 0 16px; display: flex; gap: 2px; overflow-x: auto; }
+nav button { border: 0; background: none; padding: 8px 12px; border-bottom: 3px solid transparent; border-radius: 0; color: var(--muted); white-space: nowrap; position: relative; }
+nav button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 700; }
+nav .dot { position: absolute; top: 6px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--hot); }
+main { max-width: 980px; margin: 0 auto; padding: 20px 16px 64px; display: grid; gap: 16px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 720px) { .grid2, .grid3 { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 10px; min-width: 0; align-content: start; }
+.banner { border-radius: 8px; padding: 20px; display: grid; gap: 8px; background: linear-gradient(120deg, var(--tide-bg), var(--gale-bg) 55%, var(--earth-bg)); border: 1px solid var(--line); }
+.banner .eyebrow { font-size: 12px; letter-spacing: .12em; color: var(--muted); }
+.banner h2 { font-size: 26px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); }
+.chip.tide { color: var(--tide); border-color: var(--tide); } .chip.gale { color: var(--gale); border-color: var(--gale); } .chip.earth { color: var(--earth); border-color: var(--earth); }
+button { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink); cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--panel); font-weight: 700; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+select { font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); width: 100%; min-width: 0; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.spread { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.list { display: grid; gap: 6px; }
+.mission { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.char { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; align-items: start; }
+.face { width: 48px; height: 48px; border-radius: 10px; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 20px; color: var(--panel); }
+.face.tide { background: var(--tide); } .face.gale { background: var(--gale); } .face.earth { background: var(--earth); }
+.stars { color: var(--gold); letter-spacing: 1px; font-size: 12px; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 10px; font-size: 12px; color: var(--muted); }
+.stats b { color: var(--ink); font-family: var(--mono); font-weight: 500; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 12px; color: var(--muted); font-weight: 500; }
+.tbl { overflow-x: auto; }
+.me td { color: var(--hot); font-weight: 700; }
+.leg-tag { display: inline-block; width: 4px; height: 14px; border-radius: 2px; vertical-align: -2px; margin-right: 6px; }
+.rx { color: var(--accent); font-size: 13px; }
+.stage { text-align: left; display: grid; gap: 2px; padding: 10px 12px; }
+.stage[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+canvas { width: 100%; display: block; }
+.gauges { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; font-size: 12px; }
+@media (max-width: 720px) { .gauges { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.decision { border: 2px solid var(--accent); }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+.opts button { text-align: left; display: grid; gap: 2px; }
+.opts button span { font-size: 12px; color: var(--muted); font-weight: 400; }
+.ticker { max-height: 160px; overflow-y: auto; font-size: 13px; display: grid; gap: 2px; }
+.ticker div { display: grid; grid-template-columns: 64px 1fr; gap: 8px; }
+.t-ex, .t-reaction { color: var(--accent); font-weight: 700; } .t-bonk, .t-blown { color: var(--hot); }
+.pulls { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 520px) { .pulls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pull { border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; gap: 4px; background: var(--panel2); }
+.pull.r3 { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+.line { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; padding: 6px 0; }
+.line .who { font-weight: 700; font-size: 13px; }
+.line .nar { grid-column: 1 / -1; color: var(--muted); font-style: normal; }
+.toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--panel); padding: 10px 16px; border-radius: 8px; font-size: 14px; z-index: 9; max-width: calc(100% - 32px); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <span class="brand">三界リレー</span>
+    <span class="small" id="syncState"></span>
+    <div class="wallet"><span>星石 <b id="w-stones">0</b></span><span>練習券 <b id="w-tickets">0</b></span></div>
+  </div>
+  <nav role="tablist" id="tabs"></nav>
+</header>
+<main id="view"></main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+// トライアスロン レースシミュレーター（コアロジック）
+// ブラウザ (window.TriSim) と Node (module.exports) の両方で動く純粋関数群。
+// 仕様は ../03_rules.md、型は ../04_data_model.ts を参照。
+(function (root) {
+  'use strict';
+
+  // ---- 乱数（シード固定で再現可能にする） ----
+  function rng(seed) {
+    let s = seed >>> 0 || 1;
+    return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+  }
+
+  // ---- コース：潮境ルート（オリンピック・ディスタンス） ----
+  const COURSE = {
+    id: 'shiozakai_od',
+    name: '潮境ルート',
+    tempC: 27,
+    legs: [
+      { leg: 'swim', length: 1500, sections: [
+        { id: 'swim_start', name: 'スタート混戦', from: 0, to: 300, grade: 0, wind: 0, congestion: 0.06 },
+        { id: 'swim_main', name: '外洋ブイ周回', from: 300, to: 1500, grade: 0, wind: 0, current: -0.03 },
+      ]},
+      { leg: 'bike', length: 40000, sections: [
+        { id: 'bike_coast', name: '海岸線（向かい風）', from: 0, to: 15000, grade: 0, wind: 4 },
+        { id: 'bike_climb', name: '風見坂（登り 5%）', from: 15000, to: 22000, grade: 0.05, wind: 1 },
+        { id: 'bike_descent', name: '風見坂（下り）', from: 22000, to: 28000, grade: -0.045, wind: 0 },
+        { id: 'bike_return', name: '帰路（追い風）', from: 28000, to: 40000, grade: 0, wind: -3 },
+      ]},
+      { leg: 'run', length: 10000, aid: [2500, 5000, 7500], sections: [
+        { id: 'run_first', name: '前半（市街地）', from: 0, to: 5000, grade: 0, wind: 0 },
+        { id: 'run_second', name: '後半（土の道）', from: 5000, to: 9000, grade: 0.01, wind: 0 },
+        { id: 'run_final', name: 'ラスト1km', from: 9000, to: 10000, grade: 0, wind: 0 },
+      ]},
+    ],
+  };
+
+  // ---- 能力値（1〜100）から物理量へ ----
+  function derive(stats) {
+    return {
+      vThr: {                                 // 閾値強度(I=1.0)での平地速度 m/s
+        swim: 0.95 + stats.swim / 100 * 0.6,  // 1:45〜1:05 /100m
+        bike: 8.3 + stats.bike / 100 * 3.4,   // 30〜42 km/h
+        run: 3.3 + stats.run / 100 * 1.6,     // 5:03〜3:24 /km
+      },
+      wCap: 60 + stats.endurance * 0.6,       // スパート余力 W'（強度超過×秒）
+      gCap: 80 + stats.endurance * 0.4,       // グリコーゲン
+      fRate: 1.5 - stats.durability / 100,    // 疲労蓄積係数
+      heatRes: stats.heat / 100,
+      transSkill: stats.transition / 100,
+    };
+  }
+
+  const EXP = { swim: 1 / 3, bike: 1 / 3, run: 1 };   // 強度→速度の指数（抵抗が速度の3乗に比例する種目は1/3）
+  const BURN = { swim: 1.0, bike: 0.85, run: 1.15 };  // 種目ごとのエネルギー消費係数
+  const DT = 5;                                       // シミュレーション刻み（秒）
+
+  function locate(course, legIdx, d) {
+    const leg = course.legs[legIdx];
+    return leg.sections.find(s => d >= s.from && d < s.to) || leg.sections[leg.sections.length - 1];
+  }
+
+  // 三界リレー：a.team = [スイム担当, バイク担当, ラン担当]。個人渡りは a.stats だけ。
+  const member = (a, legIdx) => a.team ? a.team[Math.min(legIdx, 2)] : null;
+  const statsOf = (a, legIdx) => member(a, legIdx)?.stats ?? a.stats;
+
+  function newState(a) {
+    const p = derive(statsOf(a, 0));
+    return {
+      C: 0,                     // チーム共有のコスト（EXスキル用、0〜10）
+      exUsed: [false, false, false], buffs: [],
+      id: a.id, p, legIdx: 0, legD: 0, totalD: 0, t: 0,
+      phase: 'race',           // race | transition | finished
+      transLeft: 0,
+      W: p.wCap, G: p.gCap, F: 0, H: 20,
+      gels: a.plan.gels ?? 3, gelsTaken: 0,
+      blown: false,             // W'枯渇による失速中
+      bonk: false,              // ハンガーノック
+      draft: false,
+      bikeISum: 0, bikeT: 0,
+      splits: {}, events: [], trace: [],
+      nextGelD: null,
+    };
+  }
+
+  // 1ステップ分の物理更新
+  function step(a, s, course, field, rand, t) {
+    if (s.phase === 'finished') return;
+    if (s.phase === 'transition') {
+      s.transLeft -= DT;
+      if (s.transLeft <= 0) { s.phase = 'race'; s.legD = 0; if (a.team) handoff(a, s, field, t); }
+      return;
+    }
+    const legDef = course.legs[s.legIdx];
+    const leg = legDef.leg;
+    const sec = locate(course, s.legIdx, s.legD);
+    const plan = a.plan;
+
+    // --- 1. 目標強度：計画値 → 制約でクリップ ---
+    if (a.team) s.C = Math.min(10, s.C + DT / 20);
+    const m = member(a, s.legIdx);
+    if (m && m.ex && !s.exUsed[s.legIdx] && (plan.exAt?.[s.legIdx] ?? (legDef.sections.some(x => x.id === m.ex.defaultAt) ? m.ex.defaultAt : legDef.sections[1].id)) === sec.id && s.C >= m.ex.cost) {
+      s.C -= m.ex.cost; s.exUsed[s.legIdx] = true;
+      if (m.ex.effect.cool) s.H = Math.max(10, s.H - 25);
+      else s.buffs.push({ ...m.ex.effect, until: t + m.ex.duration, src: m.ex.name });
+      s.events.push({ t, type: 'ex', text: `${m.name}のEX「${m.ex.name}」（コスト${m.ex.cost}）` });
+    }
+    s.buffs = s.buffs.filter(b => b.until > t);
+    const buff = k => s.buffs.reduce((acc, b) => acc + (b[k] || 0), 0);
+    const freeW = s.buffs.some(b => b.freeW);
+    let I = plan.intensity[sec.id] ?? 0.85;
+    if (freeW) I = Math.max(I, 1.2);
+    if (sec.id === 'run_final' && plan.finalKick) I = Math.max(I, 1.15);
+    if (s.blown) I = Math.min(I, 0.88);
+    if (s.G < 15) I = Math.min(I, 0.7 + s.G * 0.02);
+    if (s.G <= 0 && !s.bonk) { s.bonk = true; s.events.push({ t, type: 'bonk', text: 'ハンガーノック（強度上限0.70）' }); }
+    if (leg === 'bike' && sec.grade < -0.02) I = Math.min(I, 0.6); // 下りは脚を休める
+
+    // --- 2. 速度 ---
+    const vThr = s.p.vThr[leg] * (1 - 0.35 * s.F);
+    let v = vThr * Math.pow(I, EXP[leg]);
+    if (m && m.element === ISLAND_ELEMENT[leg]) v *= 1.03;          // 地の利：島と同じ属性
+    v *= 1 + buff('speed') - buff('slow');
+    // ドラフティング：前方0.5〜12m(水泳は0.5〜3m)に他選手がいれば空気/水の抵抗が減る
+    const me = s.totalD;
+    const zone = leg === 'bike' ? 12 : leg === 'swim' ? 3 : 0;
+    s.draft = zone > 0 && field.some(o => o !== s && o.phase === 'race' && o.legIdx === s.legIdx && o.totalD - me > 0.5 && o.totalD - me < zone);
+    if (s.draft) v *= leg === 'bike' ? 1.07 : 1.04;
+    if (leg === 'bike') {
+      const wind = s.buffs.some(b => b.calm) ? Math.min(0, sec.wind || 0) : (sec.wind || 0) * (s.draft ? 0.5 : 1);
+      v *= 1 - 0.015 * wind;
+      if (sec.grade > 0) v /= 1 + 10 * sec.grade;
+      if (sec.grade < 0) v = Math.min(v * (1 + 7 * -sec.grade), 17);
+    }
+    if (leg === 'run' && sec.grade > 0) v /= 1 + 6 * sec.grade;
+    if (leg === 'swim') {
+      if (sec.congestion) v *= 1 - sec.congestion * rand();
+      if (sec.current) v *= 1 + sec.current;
+    }
+    // ブリック：バイク直後1kmは脚が重い
+    if (leg === 'run' && s.legD < 1000 && s.bikeT > 0) {
+      const bikeAvg = s.bikeISum / s.bikeT;
+      v *= 1 - 0.1 * bikeAvg * (1 - s.legD / 1000) * (1 - statsOf(a, s.legIdx).durability / 200);
+    }
+    // 体温
+    if (s.H > 60) v *= 1 - (s.H - 60) / 100;
+
+    // --- 3. 資源の更新 ---
+    const costI = (s.draft ? I * 0.9 : I) * (freeW ? 1 / I : 1);  // EXの「余力を使わない」効果中は消耗を閾値扱い               // ドラフト中は同じ速度でも楽
+    if (costI > 1) {
+      s.W -= (costI - 1) * DT * 1.0;
+      if (s.W <= 0 && !s.blown) { s.W = 0; s.blown = true; s.events.push({ t, type: 'blown', text: 'スパート余力が尽きて失速' }); }
+    } else {
+      s.W = Math.min(s.p.wCap, s.W + (1 - costI) * DT * 0.6);
+      if (s.blown && s.W > s.p.wCap * 0.3) { s.blown = false; s.events.push({ t, type: 'recover', text: '余力が回復' }); }
+    }
+    s.G = Math.max(0, s.G - 0.019 * costI * costI * BURN[leg] * DT);
+    s.F = Math.min(1, s.F + 0.00004 * Math.pow(costI, 3) * s.p.fRate * DT);
+    const hTarget = leg === 'swim' ? 15 : 10 + (course.tempC - 5) * 3.0 * costI * costI * (1 - 0.5 * s.p.heatRes);
+    s.H += (hTarget - s.H) / 300 * DT;
+
+    // 補給：バイクは計画の距離で、ランはエイドで
+    if (leg === 'bike' && s.gels > 0) {
+      const every = legDef.length / ((plan.gels ?? 3) + 1);
+      if (s.legD >= every * (s.gelsTaken + 1)) eat(s, t, 'バイク');
+    }
+    if (leg === 'run' && legDef.aid) {
+      for (const ad of legDef.aid) {
+        if (s.legD < ad && s.legD + v * DT >= ad) {
+          s.H = Math.max(15, s.H - 12);
+          if (s.gels > 0 && s.G < s.p.gCap * 0.5) eat(s, t, 'エイド');
+          else s.events.push({ t, type: 'aid', text: `エイド${ad / 1000}km：給水（体温-12）` });
+        }
+      }
+    }
+
+    if (leg === 'bike' && !a.team) { s.bikeISum += I * DT; s.bikeT += DT; }
+
+    // --- 4. 前進 ---
+    const dd = v * DT;
+    s.legD += dd; s.totalD += dd;
+    s.cur = { I, v, sec: sec.id };
+    if (s.legD >= legDef.length) {
+      const over = s.legD - legDef.length;
+      s.totalD -= over;
+      s.splits[leg] = t + DT - over / v - (s.legStart || 0);
+      s.legStart = t + DT - over / v;
+      s.legIdx++;
+      if (s.legIdx >= course.legs.length) {
+        s.phase = 'finished'; s.finishT = s.legStart; s.events.push({ t: s.finishT, type: 'finish', text: 'フィニッシュ' });
+      } else {
+        // トランジション
+        const base = a.team ? 20 : s.legIdx === 1 ? 75 : 45;   // リレーはタッチのみ
+        let tt = base * (1.3 - 0.6 * s.p.transSkill);
+        if (rand() < 0.08 * (1 - s.p.transSkill)) { tt += 20; s.events.push({ t, type: 'mishap', text: `T${s.legIdx}でもたつき（+20秒）` }); }
+        s.splits['t' + s.legIdx] = tt;
+        s.legStart += tt;
+        s.phase = 'transition'; s.transLeft = tt;
+      }
+    }
+  }
+
+  function eat(s, t, where) {
+    s.gels--; s.gelsTaken++;
+    s.G = Math.min(s.p.gCap, s.G + 22);
+    s.events.push({ t, type: 'feed', text: `${where}で補給（グリコーゲン+22）` });
+  }
+
+  // ---- 属性（原神の元素反応に相当） ----
+  const ISLAND_ELEMENT = { swim: 'tide', bike: 'gale', run: 'earth' };
+  const ELEMENT_NAME = { tide: '潮', gale: '風', earth: '土' };
+  // 引き継ぎ（バトンタッチ）時、前走者と次走者の属性の組み合わせで反応が起きる
+  const REACTIONS = {
+    'tide+tide':   { name: '満ち潮（共鳴）', text: 'スパート余力の上限+25%', apply: s => { s.p.wCap *= 1.25; s.W = s.p.wCap; } },
+    'gale+gale':   { name: '旋風（共鳴）',   text: 'コスト+3',               apply: s => { s.C = Math.min(10, s.C + 3); } },
+    'earth+earth': { name: '地鳴り（共鳴）', text: '疲労の蓄積-30%',          apply: s => { s.p.fRate *= 0.7; } },
+    'gale+tide':   { name: '霧走り',         text: '体温-20、2分間 速度+3%',   apply: (s, t) => { s.H = Math.max(10, s.H - 20); s.buffs.push({ speed: 0.03, until: t + 120, src: '霧走り' }); } },
+    'earth+gale':  { name: '砂塵',           text: '後方100m以内の相手を60秒 -4%', apply: (s, t, field) => {
+      for (const o of field) if (o !== s && o.legIdx === s.legIdx && s.totalD - o.totalD > 0 && s.totalD - o.totalD < 100) o.buffs.push({ slow: 0.04, until: t + 60, src: '砂塵' }); } },
+    'earth+tide':  { name: '干潟',           text: 'グリコーゲン上限+20',     apply: s => { s.p.gCap += 20; s.G = s.p.gCap; } },
+  };
+  const reactionOf = (e1, e2) => REACTIONS[e1 + '+' + e2] || REACTIONS[e2 + '+' + e1];
+
+  function handoff(a, s, field, t) {
+    const prev = a.team[s.legIdx - 1], next = a.team[s.legIdx];
+    s.p = derive(next.stats);
+    s.W = s.p.wCap; s.G = s.p.gCap; s.F = 0; s.H = 20; s.blown = false; s.bonk = false;
+    s.gels = a.plan.gels ?? 3; s.gelsTaken = 0;
+    s.events.push({ t, type: 'handoff', text: `${prev.name} → ${next.name} に引き継ぎ` });
+    const r = reactionOf(prev.element, next.element);
+    if (r) { r.apply(s, t, field); s.events.push({ t, type: 'reaction', text: `反応「${r.name}」：${r.text}` }); }
+  }
+
+  // ---- キャラクター名簿（ブルーアーカイブ／原神型：属性・得意種目・EXスキルを持つ） ----
+  const ROSTER = [
+    { id: 'nagi', name: '汐見ナギ', school: '潮見学園', element: 'tide', role: 'swim', rarity: 3,
+      stats: { swim: 85, bike: 55, run: 50, endurance: 60, durability: 50, heat: 40, transition: 70 },
+      ex: { name: '渦乗り', cost: 4, duration: 60, defaultAt: 'swim_main', effect: { speed: 0.08 } } },
+    { id: 'mio', name: '渚ミオ', school: '潮見学園', element: 'tide', role: 'run', rarity: 2,
+      stats: { swim: 70, bike: 50, run: 72, endurance: 65, durability: 60, heat: 75, transition: 60 },
+      ex: { name: '打ち水', cost: 3, duration: 1, defaultAt: 'run_second', effect: { cool: true } } },
+    { id: 'hayate', name: '風間ハヤテ', school: '風見高原学院', element: 'gale', role: 'bike', rarity: 3,
+      stats: { swim: 55, bike: 85, run: 60, endurance: 65, durability: 60, heat: 50, transition: 55 },
+      ex: { name: '凪の翼', cost: 5, duration: 600, defaultAt: 'bike_coast', effect: { calm: true } } },
+    { id: 'tsubasa', name: '鷹野ツバサ', school: '風見高原学院', element: 'gale', role: 'swim', rarity: 2,
+      stats: { swim: 75, bike: 70, run: 55, endurance: 55, durability: 55, heat: 45, transition: 80 },
+      ex: { name: '追い風の号令', cost: 6, duration: 120, defaultAt: 'swim_main', effect: { speed: 0.1 } } },
+    { id: 'akane', name: '土岐アカネ', school: '赤土の里学舎', element: 'earth', role: 'run', rarity: 3,
+      stats: { swim: 50, bike: 60, run: 86, endurance: 65, durability: 70, heat: 60, transition: 50 },
+      ex: { name: '赤土の鼓動', cost: 6, duration: 60, defaultAt: 'run_final', effect: { freeW: true } } },
+    { id: 'gou', name: '岩倉ゴウ', school: '赤土の里学舎', element: 'earth', role: 'bike', rarity: 2,
+      stats: { swim: 45, bike: 78, run: 65, endurance: 70, durability: 80, heat: 55, transition: 50 },
+      ex: { name: '岩登り', cost: 5, duration: 240, defaultAt: 'bike_climb', effect: { speed: 0.06 } } },
+    { id: 'koharu', name: '浜辺コハル', school: '潮見学園', element: 'tide', role: 'swim', rarity: 1,
+      stats: { swim: 64, bike: 55, run: 50, endurance: 55, durability: 55, heat: 50, transition: 60 },
+      ex: { name: '小波乗り', cost: 3, duration: 90, defaultAt: 'swim_main', effect: { speed: 0.04 } } },
+    { id: 'riku', name: '早瀬リク', school: '風見高原学院', element: 'gale', role: 'bike', rarity: 1,
+      stats: { swim: 48, bike: 64, run: 52, endurance: 55, durability: 55, heat: 50, transition: 55 },
+      ex: { name: '向かい風破り', cost: 4, duration: 300, defaultAt: 'bike_coast', effect: { calm: true } } },
+    { id: 'yuzu', name: '朱野ユズ', school: '赤土の里学舎', element: 'earth', role: 'run', rarity: 1,
+      stats: { swim: 45, bike: 50, run: 65, endurance: 58, durability: 60, heat: 55, transition: 50 },
+      ex: { name: '駆け足', cost: 4, duration: 60, defaultAt: 'run_final', effect: { speed: 0.05 } } },
+  ];
+
+  function simulate(athletes, opts = {}) {
+    const course = opts.course || COURSE;
+    const rand = rng(opts.seed ?? 42);
+    const field = athletes.map(newState);
+    const traceEvery = opts.traceEvery ?? 30;
+    let t = 0;
+    while (field.some(s => s.phase !== 'finished') && t < 6 * 3600) {
+      // 位置の後ろから順に処理すると、同ステップ内のドラフト判定が安定する
+      const order = field.map((s, i) => i).sort((i, j) => field[i].totalD - field[j].totalD);
+      for (const i of order) {
+        step(athletes[i], field[i], course, field, rand, t);
+      }
+      t += DT;
+      if (t % traceEvery === 0) for (const s of field) {
+        s.trace.push({ t, d: s.totalD, leg: course.legs[Math.min(s.legIdx, 2)].leg, phase: s.phase,
+          I: s.phase === 'race' ? +(s.cur?.I ?? 0).toFixed(2) : 0, v: s.phase === 'race' ? +(s.cur?.v ?? 0).toFixed(2) : 0,
+          W: +(s.W / s.p.wCap * 100).toFixed(1), G: +(s.G / s.p.gCap * 100).toFixed(1), F: +(s.F * 100).toFixed(1), H: +s.H.toFixed(1),
+          draft: s.draft, C: +s.C.toFixed(1), m: Math.min(s.legIdx, 2), sec: s.cur?.sec ?? null });
+      }
+    }
+    const ranking = field.slice().sort((a, b) => (a.finishT ?? 1e9) - (b.finishT ?? 1e9)).map((s, i) => ({
+      rank: i + 1, id: s.id, time: s.finishT, splits: s.splits, gelsTaken: s.gelsTaken,
+    }));
+    return { course, field, ranking, totalDistance: course.legs.reduce((a, l) => a + l.length, 0) };
+  }
+
+  // ---- ライバルの作戦タイプ（AIの性格） ----
+  const ARCHETYPES = {
+    even:    { name: 'イーブン型', intensity: { swim_start: 0.95, swim_main: 0.9, bike_coast: 0.85, bike_climb: 0.92, bike_descent: 0.6, bike_return: 0.85, run_first: 0.92, run_second: 0.95, run_final: 1.05 }, gels: 3, finalKick: true },
+    breaker: { name: '逃げ型', intensity: { swim_start: 1.15, swim_main: 1.0, bike_coast: 0.97, bike_climb: 1.08, bike_descent: 0.6, bike_return: 0.95, run_first: 0.95, run_second: 0.9, run_final: 1.0 }, gels: 2, finalKick: false },
+    closer:  { name: '後半型', intensity: { swim_start: 0.9, swim_main: 0.85, bike_coast: 0.8, bike_climb: 0.85, bike_descent: 0.6, bike_return: 0.82, run_first: 0.95, run_second: 1.02, run_final: 1.2 }, gels: 3, finalKick: true },
+    climber: { name: '登坂型', intensity: { swim_start: 0.95, swim_main: 0.88, bike_coast: 0.82, bike_climb: 1.12, bike_descent: 0.6, bike_return: 0.88, run_first: 0.92, run_second: 0.95, run_final: 1.05 }, gels: 3, finalKick: true },
+  };
+
+  const api = { COURSE, ARCHETYPES, ROSTER, REACTIONS, ELEMENT_NAME, ISLAND_ELEMENT, reactionOf, derive, simulate, DT };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.TriSim = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function () {
+'use strict';
+const S = window.TriSim;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmtT = t => { if (t == null) return '—'; t = Math.round(t); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' : '') + String(m).padStart(h ? 2 : 1, '0') + ':' + String(s).padStart(2, '0'); };
+const today = () => new Date().toISOString().slice(0, 10);
+
+// ---------------- ゲームデータ ----------------
+const CH = Object.fromEntries(S.ROSTER.map(c => [c.id, c]));
+const EL = S.ELEMENT_NAME;
+const LEGS = ['swim', 'bike', 'run'], LEGN = { swim: 'スイム', bike: 'バイク', run: 'ラン' }, LEGEL = { swim: 'tide', bike: 'gale', run: 'earth' };
+const CAP = { 1: 20, 2: 30, 3: 40 };
+const STARTERS = ['koharu', 'riku', 'yuzu'];
+const STRATS = { even: 'イーブン', breaker: '逃げ', closer: '後半勝負', climber: '登坂重視' };
+const STAGES = [
+  { id: 'easy', name: '初級', mult: 0.9, stones: 1, teams: [['koharu', 'riku', 'yuzu', 'even'], ['mio', 'riku', 'yuzu', 'breaker'], ['koharu', 'gou', 'yuzu', 'closer']] },
+  { id: 'normal', name: '中級', mult: 0.97, stones: 1.5, teams: [['tsubasa', 'riku', 'mio', 'breaker'], ['koharu', 'gou', 'yuzu', 'closer'], ['mio', 'gou', 'akane', 'even']] },
+  { id: 'hard', name: '上級（ランキング対象）', mult: 1.07, stones: 2, ranked: true, teams: [['tsubasa', 'gou', 'mio', 'breaker'], ['mio', 'gou', 'akane', 'closer'], ['nagi', 'tsubasa', 'mio', 'even']] },
+  { id: 'ex', name: '極', mult: 1.16, stones: 3, teams: [['nagi', 'hayate', 'akane', 'even'], ['tsubasa', 'hayate', 'akane', 'closer'], ['nagi', 'gou', 'akane', 'climber']] },
+];
+const RIVAL_NAMES = ['潮見選抜', '風見選抜', '赤土選抜'];
+const RANK_STONES = [40, 25, 15, 5], RANK_TICKETS = [6, 4, 3, 2];
+const RATES = { 3: 0.03, 2: 0.185, 1: 0.785 }, PITY = 50, COST1 = 120;
+
+// 常設コンテンツ（運営イベントが配信されていない時に使う）
+const BASE_EVENT = { eventId: 'standing', title: '潮境オープン', subtitle: '常設レース', tempC: 27, windScale: 1, bonusElement: null, rateUp: null, missions: [], notices: [] };
+
+const DECISIONS = [
+  { sec: 'swim_main', title: '外洋ブイへ', text: 'スタートの混戦を抜けた。ここからの泳ぎ方は？', opts: [
+    { l: '先頭集団を追う', d: '速いが余力を削る', set: { swim_main: 1.02 } },
+    { l: '集団の後ろにつく', d: 'ドラフトで楽に進む', set: { swim_main: 0.92 } },
+    { l: '温存する', d: 'バイクに力を残す', set: { swim_main: 0.84 } }] },
+  { sec: 'bike_climb', title: '風見坂の登り', text: '5%の登りが7km続く。', opts: [
+    { l: '攻める', d: '登りで差をつける', set: { bike_climb: 1.1 } },
+    { l: '一定で登る', d: '集団から離れない', set: { bike_climb: 0.95 } },
+    { l: '抑えて帰路で取り返す', d: '追い風区間で上げる', set: { bike_climb: 0.85, bike_return: 0.93 } }] },
+  { sec: 'run_second', title: '土の道', text: 'ラン後半。日差しが強い。', opts: [
+    { l: '上げる', d: '体温と相談', set: { run_second: 1.04 } },
+    { l: '維持する', d: '無難にいく', set: { run_second: 0.96 } },
+    { l: '耐えてラストに賭ける', d: '最後の1kmで全力', set: { run_second: 0.88, run_final: 1.2 } }] },
+  { sec: 'run_final', title: 'ラスト1km', text: '最後の直線が見えてきた。', opts: [
+    { l: '全力スパート', d: '余力を出し切る', set: { run_final: 1.25 } },
+    { l: '順位を守る', d: '失速を避ける', set: { run_final: 1.06 } }] },
+];
+
+const STORY = [
+  { id: 's1', title: '第1話 新任監督', when: () => true, lines: [
+    ['', '潮境諸島。海と風と土の島を一日で渡る「三界渡り」の季節がやってきた。'],
+    ['浜辺コハル', '監督さん、ですよね？ 三学園合同チームへようこそ！'],
+    ['早瀬リク', '合同って言っても、集まったのはオレたち三人だけっすけど。'],
+    ['朱野ユズ', 'まずは一回走ってみましょう。話はそれからです。']] },
+  { id: 's2', title: '第2話 はじめての渡り', when: s => s.flags.races >= 1, lines: [
+    ['朱野ユズ', 'ふう……。引き継ぎのとき、なにか起きましたよね？'],
+    ['浜辺コハル', '潮と風が混ざると霧が出るんだって。島の言い伝えだよ。'],
+    ['', '属性の組み合わせが、走りを変える。編成の順番も作戦のうちだ。']] },
+  { id: 's3', title: '第3話 祈願の灯', when: s => s.flags.pulls >= 1, lines: [
+    ['早瀬リク', '祈願所で新しい仲間を呼んだんすか？'],
+    ['浜辺コハル', '各学園のエースが来てくれたら心強いね。'],
+    ['', '祈願で出会った渡り手は、育成で練習券を使って伸ばせる。']] },
+  { id: 's4', title: '第4話 一番乗り', when: s => s.flags.wins >= 1, lines: [
+    ['朱野ユズ', '……一位、ですか。私たちが。'],
+    ['早瀬リク', 'まぐれじゃないっすよ。監督の判断が効いてました。'],
+    ['', 'ランキング対象の上級で記録を出せば、諸島中に名前が届く。']] },
+  { id: 's5', title: '第5話 極への挑戦', when: s => (s.flags.clears?.ex || 0) >= 1, lines: [
+    ['汐見ナギ', '極を完走したチームがいるって？ 面白いじゃない。'],
+    ['風間ハヤテ', '次の大渡りで会おう。風は待ってくれないけどね。'],
+    ['', '（第1章 完。続きはイベントで配信予定）']] },
+];
+
+const TALK = {
+  koharu: '練習のあと、海を見るのが好きなんです。', riku: '向かい風？ 燃えるっすね。', yuzu: '数字は嘘をつきません。ペースもです。',
+  mio: '暑いのは平気。日陰で水を撒くのが私の仕事。', tsubasa: 'トランジションは0.1秒を削る芸術だよ。', gou: '坂は友達。下りは……苦手だ。',
+  nagi: '潮の流れが見えないの？ 仕方ないなあ。', hayate: '風を読むんじゃない、風と話すんだ。', akane: '最後の1kmで全部ひっくり返す。それだけ。',
+};
+
+// ---------------- 保存（db があれば本人専用の領域、なければ端末内） ----------------
+let db = null, userCap = null, uid = null;
+const LS_KEY = 'sankai-relay-save-v1';
+function freshSave() {
+  const owned = {}; STARTERS.forEach(id => owned[id] = { lv: 1, dupes: 0, bond: 0 });
+  return { v: 1, stones: 1200, tickets: 10, owned, team: STARTERS.slice(), exAt: [null, null, null], strategy: 'even',
+    pulls: 0, pity: 0, lastLogin: null, storySeen: [], flags: { races: 0, wins: 0, pulls: 0, clears: {} },
+    missions: {}, best: {}, firstClear: {} };
+}
+let save = freshSave();
+let saveTimer = null, saving = false, dirty = false;
+function persist() {
+  dirty = true; clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, 700);
+}
+async function flush() {
+  if (saving || !dirty) return; saving = true; dirty = false;
+  const body = JSON.parse(JSON.stringify(save));
+  try {
+    if (db && uid) await db.doc('data/users/' + uid + '/save').set(body);
+    else localStorage.setItem(LS_KEY, JSON.stringify(body));
+  } catch (e) { try { localStorage.setItem(LS_KEY, JSON.stringify(body)); } catch (_) {} }
+  saving = false; if (dirty) flush();
+}
+let metricsTimer = null;
+function pushMetrics() {
+  if (!db || !uid) return;
+  clearTimeout(metricsTimer);
+  metricsTimer = setTimeout(() => {
+    db.doc('metrics/' + uid).set({ races: save.flags.races, wins: save.flags.wins, pulls: save.flags.pulls, owned: Object.keys(save.owned).length,
+      maxLv: Math.max(...Object.values(save.owned).map(o => o.lv)), storySeen: save.storySeen.length, eventId: ev().eventId, updatedAt: new Date().toISOString() }).catch(() => {});
+  }, 1500);
+}
+
+// ---------------- 運営イベント ----------------
+let live = null;
+const ev = () => live || BASE_EVENT;
+function missionState() {
+  const id = ev().eventId; save.missions[id] = save.missions[id] || { progress: {}, claimed: {} }; return save.missions[id];
+}
+
+// ---------------- キャラ計算 ----------------
+function effStats(id) {
+  const c = CH[id], o = save.owned[id] || { lv: 1, dupes: 0 };
+  const st = { ...c.stats };
+  for (const k of ['swim', 'bike', 'run']) st[k] += 0.6 * (o.lv - 1);
+  for (const k of ['endurance', 'durability']) st[k] += 0.4 * (o.lv - 1);
+  for (const k in st) st[k] += 2 * o.dupes;
+  if (ev().bonusElement && c.element === ev().bonusElement) for (const k in st) st[k] += 6;
+  for (const k in st) st[k] = Math.min(100, Math.round(st[k] * 10) / 10);
+  return st;
+}
+const asRacer = id => ({ ...CH[id], stats: effStats(id) });
+const scaled = (id, m) => ({ ...CH[id], stats: Object.fromEntries(Object.entries(CH[id].stats).map(([k, v]) => [k, Math.min(100, v * m)])) });
+
+// ---------------- 画面共通 ----------------
+const TABS = [['home', 'ホーム'], ['team', '編成'], ['race', 'レース'], ['gacha', '祈願'], ['grow', '育成'], ['story', '物語'], ['rank', 'ランキング']];
+let tab = 'home';
+try { tab = localStorage.getItem('sankai-tab') || 'home'; } catch (e) {}
+function renderTabs() {
+  const unread = STORY.some(s => s.when(save) && !save.storySeen.includes(s.id));
+  $('tabs').innerHTML = TABS.map(([id, n]) => `<button role="tab" aria-selected="${id === tab}" data-tab="${id}">${n}${id === 'story' && unread ? '<i class="dot"></i>' : ''}</button>`).join('');
+  $('w-stones').textContent = save.stones.toLocaleString(); $('w-tickets').textContent = save.tickets;
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (!b) return; if (race.running) return toast('レース中はタブを切り替えられません'); go(b.dataset.tab); });
+function go(t) { tab = t; try { localStorage.setItem('sankai-tab', t); } catch (e) {} render(); window.scrollTo(0, 0); }
+let toastT;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600); }
+const face = id => `<div class="face ${CH[id].element}">${esc(CH[id].name.slice(-2, -1))}</div>`;
+const stars = r => '★'.repeat(r);
+function render() {
+  renderTabs();
+  const v = $('view');
+  ({ home: viewHome, team: viewTeam, race: viewRace, gacha: viewGacha, grow: viewGrow, story: viewStory, rank: viewRank })[tab](v);
+}
+
+// ---------------- ホーム ----------------
+function viewHome(v) {
+  const e = ev(), ms = missionState();
+  const ends = e.endsAt ? `〜${new Date(e.endsAt).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' })}` : '';
+  v.innerHTML = `
+  <div class="banner">
+    <span class="eyebrow">${e.eventId === 'standing' ? '常設' : '開催中のイベント ' + esc(ends)}</span>
+    <h2>${esc(e.title)}</h2>
+    ${e.subtitle ? `<p>${esc(e.subtitle)}</p>` : ''}
+    <div class="chips">
+      <span class="chip">気温 ${e.tempC}℃</span><span class="chip">風 ×${e.windScale}</span>
+      ${e.bonusElement ? `<span class="chip ${e.bonusElement}">${EL[e.bonusElement]}属性 能力+6</span>` : ''}
+      ${e.rateUp ? `<span class="chip ${CH[e.rateUp].element}">祈願ピックアップ：${esc(CH[e.rateUp].name)}</span>` : ''}
+    </div>
+    <div class="row"><button class="primary" data-go="race">レースへ</button>${e.rateUp ? '<button data-go="gacha">祈願へ</button>' : ''}</div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>イベントミッション</h3>
+      ${e.missions && e.missions.length ? e.missions.map(m => {
+        const p = Math.min(m.goal, ms.progress[m.id] || 0), done = p >= m.goal, got = ms.claimed[m.id];
+        return `<div class="mission"><div><div>${esc(m.text)}</div><div class="bar"><i style="width:${p / m.goal * 100}%"></i></div><span class="small mono">${p}/${m.goal} ・ 星石${m.reward}</span></div>
+        <button data-claim="${esc(m.id)}" ${done && !got ? 'class="primary"' : 'disabled'}>${got ? '受取済' : '受け取る'}</button></div>`; }).join('')
+        : '<p class="small">配信中のミッションはありません。次のイベントをお待ちください。</p>'}
+    </div>
+    <div class="card"><h3>運営からのお知らせ</h3>
+      ${(e.notices || []).length ? e.notices.map(n => `<div><b>${esc(n.title)}</b><p class="small">${esc(n.body)}</p></div>`).join('') : '<p class="small">お知らせはありません。</p>'}
+      <h3>あなたの記録</h3>
+      <p class="small mono">出走 ${save.flags.races} ・ 1位 ${save.flags.wins} ・ 祈願 ${save.flags.pulls}回 ・ 所属 ${Object.keys(save.owned).length}/${S.ROSTER.length}人</p>
+      <p class="small">このイベントの上級ベスト：<b class="mono">${fmtT(save.best[e.eventId])}</b></p>
+    </div>
+  </div>`;
+  v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  v.querySelectorAll('[data-claim]').forEach(b => b.onclick = () => {
+    const m = e.missions.find(x => x.id === b.dataset.claim); if (!m) return;
+    ms.claimed[m.id] = true; save.stones += m.reward; persist(); toast(`星石 ${m.reward} を受け取りました`); render();
+  });
+}
+
+// ---------------- 編成 ----------------
+function viewTeam(v) {
+  const owned = Object.keys(save.owned);
+  const rows = LEGS.map((leg, i) => {
+    const id = save.team[i], c = CH[id], secs = S.COURSE.legs[i].sections;
+    const def = secs.some(x => x.id === c.ex.defaultAt) ? c.ex.defaultAt : secs[1].id;
+    const r = i < 2 ? S.reactionOf(c.element, CH[save.team[i + 1]].element) : null;
+    return `<div class="card">
+      <div class="spread"><h3><span class="leg-tag" style="background:var(--${LEGEL[leg]})"></span>${LEGN[leg]}</h3>${c.element === LEGEL[leg] ? '<span class="chip ' + c.element + '">地の利 +3%</span>' : ''}</div>
+      <label class="small" for="sel-${leg}">走者</label>
+      <select id="sel-${leg}" data-i="${i}">${owned.map(o => `<option value="${o}" ${o === id ? 'selected' : ''} ${save.team.includes(o) && o !== id ? 'disabled' : ''}>${esc(CH[o].name)}（${EL[CH[o].element]}・${stars(CH[o].rarity)}・Lv${save.owned[o].lv}）</option>`).join('')}</select>
+      <label class="small" for="ex-${leg}">EX「${esc(c.ex.name)}」コスト${c.ex.cost} の発動区間</label>
+      <select id="ex-${leg}" data-x="${i}">${secs.map(x => `<option value="${x.id}" ${(save.exAt[i] || def) === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+      ${i < 2 ? `<p class="rx">次への引き継ぎ：${r ? `反応「${esc(r.name)}」${esc(r.text)}` : '反応なし'}</p>` : ''}
+    </div>`;
+  }).join('');
+  v.innerHTML = `<div class="spread"><h2>編成</h2><span class="small">3人で1種目ずつ。順番で引き継ぎ反応が変わる</span></div>
+    <div class="grid3">${rows}</div>
+    <div class="card"><label for="strat"><h3>基本作戦</h3></label>
+      <select id="strat">${Object.entries(STRATS).map(([k, n]) => `<option value="${k}" ${save.strategy === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      <p class="small">区間ごとの細かい判断はレース中に4回たずねます。</p></div>`;
+  v.querySelectorAll('select[data-i]').forEach(s => s.onchange = () => { const i = +s.dataset.i; save.team[i] = s.value; save.exAt[i] = null; persist(); render(); });
+  v.querySelectorAll('select[data-x]').forEach(s => s.onchange = () => { save.exAt[+s.dataset.x] = s.value; persist(); });
+  $('strat').onchange = e => { save.strategy = e.target.value; persist(); };
+}
+
+// ---------------- レース ----------------
+const race = { stage: 'easy', running: false, res: null, plan: null, idx: 0, asked: new Set(), choices: [], raf: 0, pending: null, done: false, field: null };
+function buildField(stage) {
+  const st = STAGES.find(s => s.id === stage);
+  const you = { id: 'you', name: 'あなたのチーム', team: save.team.map(asRacer), plan: race.plan };
+  return [you].concat(st.teams.map((t, i) => ({ id: 'r' + i, name: RIVAL_NAMES[i], team: t.slice(0, 3).map(id => scaled(id, st.mult)), plan: S.ARCHETYPES[t[3]] })));
+}
+function course() {
+  const e = ev();
+  return { ...S.COURSE, tempC: e.tempC, legs: S.COURSE.legs.map(l => ({ ...l, sections: l.sections.map(s => ({ ...s, wind: (s.wind || 0) * (e.windScale ?? 1) })) })) };
+}
+function simulate() { race.field = buildField(race.stage); race.res = S.simulate(race.field, { course: course(), seed: race.seed, traceEvery: 15 }); }
+
+function viewRace(v) {
+  if (race.running || race.done) return viewRaceRun(v);
+  const st = STAGES.find(s => s.id === race.stage);
+  v.innerHTML = `<div class="spread"><h2>${esc(ev().title)}</h2><span class="small">オリンピック・ディスタンス 51.5km ・ 気温${ev().tempC}℃</span></div>
+  <div class="grid2">
+    <div class="card"><h3>ステージ</h3><div class="list">${STAGES.map(s => `<button class="stage" data-stage="${s.id}" aria-pressed="${s.id === race.stage}"><b>${esc(s.name)}</b><span class="small">相手の強さ ×${s.mult} ・ 報酬 ×${s.stones}${save.flags.clears[s.id] ? ' ・ クリア済' : ''}</span></button>`).join('')}</div></div>
+    <div class="card"><h3>出走チーム</h3>
+      ${save.team.map((id, i) => `<div class="char">${face(id)}<div><b>${esc(CH[id].name)}</b> <span class="stars">${stars(CH[id].rarity)}</span><div class="small">${LEGN[LEGS[i]]} ・ Lv${save.owned[id].lv} ・ EX「${esc(CH[id].ex.name)}」</div></div></div>`).join('')}
+      <p class="small">基本作戦：${STRATS[save.strategy]}（編成タブで変更）</p>
+      <button class="primary" id="go">出走する</button>
+    </div>
+  </div>`;
+  v.querySelectorAll('[data-stage]').forEach(b => b.onclick = () => { race.stage = b.dataset.stage; render(); });
+  $('go').onclick = startRace;
+}
+function startRace() {
+  const base = S.ARCHETYPES[save.strategy];
+  race.plan = { intensity: { ...base.intensity }, gels: base.gels, finalKick: base.finalKick, exAt: save.exAt.slice() };
+  race.seed = Math.floor(Math.random() * 1e6); race.asked = new Set(); race.choices = []; race.idx = 0; race.done = false; race.pending = null; race.running = true;
+  simulate(); render(); loop();
+}
+function youTrace() { return race.res.field[0].trace; }
+function maxIdx() { return Math.max(...race.res.field.map(s => s.trace.length)) - 1; }
+function standing(idx) {
+  return race.res.field.map(s => ({ id: s.id, p: s.trace[Math.min(idx, s.trace.length - 1)] }))
+    .sort((a, b) => (b.p.phase === 'finished') - (a.p.phase === 'finished') || b.p.d - a.p.d);
+}
+function loop() {
+  cancelAnimationFrame(race.raf);
+  const tick = () => {
+    if (!race.running) return;
+    if (!race.pending) {
+      const tr = youTrace(); const next = Math.min(race.idx + 3, maxIdx());
+      for (let i = race.idx + 1; i <= next; i++) {
+        const p = tr[Math.min(i, tr.length - 1)];
+        const dp = DECISIONS.find(d => d.sec === p.sec && !race.asked.has(d.sec));
+        if (dp) { race.idx = i; race.pending = dp; break; }
+        race.idx = i;
+      }
+      if (!race.pending && race.idx >= maxIdx()) return finishRace();
+      drawRun();
+    }
+    race.raf = requestAnimationFrame(tick);
+  };
+  race.raf = requestAnimationFrame(tick);
+}
+function choose(dp, opt) {
+  race.asked.add(dp.sec); race.choices.push(opt.l);
+  Object.assign(race.plan.intensity, opt.set);
+  if (dp.sec === 'run_final' && opt.set.run_final >= 1.2) race.plan.finalKick = true;
+  simulate(); race.pending = null; drawRun();
+}
+function skipRace() {
+  while (true) {
+    const tr = youTrace(); const left = DECISIONS.filter(d => !race.asked.has(d.sec));
+    if (!left.length) break;
+    const dp = left[0]; if (!tr.some(p => p.sec === dp.sec)) { race.asked.add(dp.sec); continue; }
+    choose(dp, dp.opts[1]);
+  }
+  race.idx = maxIdx(); finishRace();
+}
+
+function viewRaceRun(v) {
+  v.innerHTML = `<div class="spread"><h2>${esc(STAGES.find(s => s.id === race.stage).name)}</h2><span class="small mono" id="clock"></span></div>
+  <div class="card"><canvas id="cv" height="150"></canvas><div class="gauges" id="gauges"></div></div>
+  <div class="card decision" id="dec" hidden></div>
+  <div class="card" id="result" hidden></div>
+  <div class="grid2">
+    <div class="card"><h3>順位</h3><div class="tbl"><table id="live"></table></div></div>
+    <div class="card"><h3>実況</h3><div class="ticker" id="ticker"></div></div>
+  </div>
+  <div class="row" id="ctl"><button id="skip">判断をおまかせで最後まで</button></div>`;
+  $('skip').onclick = () => { if (race.running) skipRace(); };
+  drawRun(); if (race.done) showResult();
+}
+function drawRun() {
+  const c = $('cv'); if (!c) return;
+  const r = race.res, D = r.totalDistance, idx = race.idx;
+  const dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = 150; c.width = w * dpr; c.height = h * dpr; c.style.height = h + 'px';
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const pad = 16, X = d => pad + (w - 2 * pad) * d / D; let acc = 0;
+  g.font = '12px ' + css('--body');
+  for (const l of S.COURSE.legs) {
+    g.fillStyle = css('--' + LEGEL[l.leg] + '-bg'); g.fillRect(X(acc), 22, X(acc + l.length) - X(acc), 30);
+    g.fillStyle = css('--' + LEGEL[l.leg]); g.textAlign = l.leg === 'swim' ? 'left' : 'center';
+    g.fillText(LEGN[l.leg], l.leg === 'swim' ? X(acc) : (X(acc) + X(acc + l.length)) / 2, 14); acc += l.length;
+  }
+  const order = standing(idx);
+  order.forEach((o, rank) => {
+    const s = r.field.find(f => f.id === o.id), x = X(o.p.d), y = 72 + rank * 18, me = o.id === 'you';
+    const col = me ? css('--hot') : css('--muted');
+    g.fillStyle = col; g.beginPath(); g.arc(x, 37, me ? 7 : 5, 0, 7); g.fill();
+    g.globalAlpha = .35; g.strokeStyle = col; g.beginPath(); g.moveTo(x, 44); g.lineTo(x, y - 10); g.stroke(); g.globalAlpha = 1;
+    const tm = race.field.find(f => f.id === o.id); const runner = tm.team[Math.min(o.p.m ?? 0, 2)].name;
+    g.textAlign = x > w * .7 ? 'right' : 'left'; g.fillStyle = col;
+    g.fillText(`${rank + 1}. ${tm.name}（${runner}）${o.p.draft ? ' ドラフト' : ''}`, x + (x > w * .7 ? -8 : 8), y);
+  });
+  const tr = youTrace(), p = tr[Math.min(idx, tr.length - 1)];
+  $('clock').textContent = 'レース時刻 ' + fmtT(p.t);
+  const G = [['スパート余力', p.W, '--tide'], ['グリコーゲン', p.G, '--gale'], ['疲労', p.F, '--hot'], ['体温', p.H, '--earth'], ['EXコスト', p.C * 10, '--gold']];
+  $('gauges').innerHTML = G.map(([n, val, col]) => `<div><div class="spread"><span>${n}</span><b class="mono">${n === 'EXコスト' ? p.C.toFixed(1) : Math.round(val)}</b></div><div class="bar"><i style="width:${Math.min(100, val)}%;background:var(${col})"></i></div></div>`).join('');
+  $('live').innerHTML = order.map((o, i) => { const tm = race.field.find(f => f.id === o.id); const gap = i ? Math.round(order[0].p.d - o.p.d) : 0;
+    return `<tr class="${o.id === 'you' ? 'me' : ''}"><td class="mono">${i + 1}</td><td>${esc(tm.name)}</td><td class="mono">${i ? '-' + gap + 'm' : (o.p.d / 1000).toFixed(1) + 'km'}</td></tr>`; }).join('');
+  const evs = r.field[0].events.filter(e => e.t <= p.t && !['aid'].includes(e.type)).slice(-12).reverse();
+  $('ticker').innerHTML = evs.map(e => `<div class="t-${e.type}"><span class="mono">${fmtT(e.t)}</span><span>${esc(e.text)}</span></div>`).join('') || '<span class="small">スタート！</span>';
+  const dec = $('dec');
+  if (race.pending) {
+    const dp = race.pending, rank = order.findIndex(o => o.id === 'you');
+    const ahead = rank > 0 ? Math.round(order[rank - 1].p.d - p.d) : null, behind = rank < order.length - 1 ? Math.round(p.d - order[rank + 1].p.d) : null;
+    dec.hidden = false;
+    dec.innerHTML = `<div class="spread"><h3>判断：${esc(dp.title)}</h3><span class="small">現在 ${rank + 1}位${ahead != null ? ` ・ 前まで${ahead}m` : ''}${behind != null ? ` ・ 後ろと${behind}m` : ''}</span></div>
+      <p>${esc(dp.text)}</p><div class="opts">${dp.opts.map((o, i) => `<button data-o="${i}" ${i === 1 ? 'class="primary"' : ''}><b>${esc(o.l)}</b><span>${esc(o.d)}</span></button>`).join('')}</div>`;
+    dec.querySelectorAll('[data-o]').forEach(b => b.onclick = () => choose(dp, dp.opts[+b.dataset.o]));
+  } else dec.hidden = true;
+}
+
+function finishRace() {
+  race.running = false; race.done = true; cancelAnimationFrame(race.raf);
+  const r = race.res, st = STAGES.find(s => s.id === race.stage), me = r.ranking.find(x => x.id === 'you'), rank = me.rank;
+  const stones = Math.round(RANK_STONES[rank - 1] * st.stones), tickets = Math.round(RANK_TICKETS[rank - 1] * st.stones);
+  let bonus = 0; const fcKey = ev().eventId + ':' + st.id;
+  if (rank === 1 && !save.firstClear[fcKey]) { save.firstClear[fcKey] = true; bonus = 100; }
+  save.stones += stones + bonus; save.tickets += tickets;
+  save.flags.races++; if (rank === 1) { save.flags.wins++; save.flags.clears[st.id] = (save.flags.clears[st.id] || 0) + 1; }
+  save.team.forEach(id => save.owned[id].bond = (save.owned[id].bond || 0) + 1);
+  // ミッション進捗
+  const e = ev(), ms = missionState(), evs = r.field[0].events, team = save.team.map(id => CH[id]);
+  for (const m of e.missions || []) {
+    let add = 0;
+    if (m.type === 'races') add = 1;
+    if (m.type === 'top3' && rank <= 3 && (!m.stage || STAGES.findIndex(s => s.id === m.stage) <= STAGES.indexOf(st))) add = 1;
+    if (m.type === 'win' && rank === 1 && (!m.stage || STAGES.findIndex(s => s.id === m.stage) <= STAGES.indexOf(st))) add = 1;
+    if (m.type === 'element' && team.filter(c => c.element === m.element).length >= (m.count || 2)) add = 1;
+    if (m.type === 'ex') add = evs.filter(x => x.type === 'ex').length;
+    if (m.type === 'reaction') add = evs.filter(x => x.type === 'reaction' && (!m.name || x.text.includes(m.name))).length;
+    ms.progress[m.id] = Math.min(m.goal, (ms.progress[m.id] || 0) + add);
+  }
+  // ランキング
+  let pb = false;
+  if (st.ranked && (save.best[e.eventId] == null || me.time < save.best[e.eventId])) {
+    save.best[e.eventId] = me.time; pb = true;
+    if (db && uid && e.eventId !== 'standing') db.doc('scores/' + uid).set({ eventId: e.eventId, time: Math.round(me.time), team: save.team.slice(), at: new Date().toISOString() }).catch(() => {});
+  }
+  race.summary = { rank, time: me.time, stones, tickets, bonus, pb };
+  persist(); pushMetrics(); renderTabs(); drawRun(); showResult();
+}
+function showResult() {
+  const r = race.res, s = race.summary, box = $('result'); if (!box) return;
+  box.hidden = false; $('ctl').innerHTML = '<button class="primary" id="again">もう一度</button><button id="back">ステージ選択へ</button>';
+  box.innerHTML = `<div class="spread"><h2>${s.rank}位 ・ <span class="mono">${fmtT(s.time)}</span></h2>${s.pb ? '<span class="chip">ランキング自己ベスト更新</span>' : ''}</div>
+    <p>報酬：星石 ${s.stones}${s.bonus ? ` ＋ 初クリア ${s.bonus}` : ''} ・ 練習券 ${s.tickets} ・ 出走した3人の絆 +1</p>
+    <p class="small">あなたの判断：${race.choices.map(esc).join(' → ') || '—'}</p>
+    <div class="tbl"><table><thead><tr><th>順位</th><th>チーム</th><th>スイム</th><th>バイク</th><th>ラン</th><th>合計</th></tr></thead><tbody>
+    ${r.ranking.map(x => { const tm = race.field.find(f => f.id === x.id); return `<tr class="${x.id === 'you' ? 'me' : ''}"><td>${x.rank}</td><td>${esc(tm.name)}</td><td class="mono">${fmtT(x.splits.swim)}</td><td class="mono">${fmtT(x.splits.bike)}</td><td class="mono">${fmtT(x.splits.run)}</td><td class="mono"><b>${fmtT(x.time)}</b></td></tr>`; }).join('')}
+    </tbody></table></div>`;
+  $('again').onclick = () => { race.done = false; startRace(); };
+  $('back').onclick = () => { race.done = false; render(); };
+}
+
+// ---------------- 祈願 ----------------
+let lastPulls = [];
+function rollOne() {
+  save.pity++;
+  let r = Math.random(), rar = r < RATES[3] ? 3 : r < RATES[3] + RATES[2] ? 2 : 1;
+  if (save.pity >= PITY) rar = 3;
+  if (rar === 3) save.pity = 0;
+  const pool = S.ROSTER.filter(c => c.rarity === rar);
+  let c = pool[Math.floor(Math.random() * pool.length)];
+  const up = ev().rateUp && CH[ev().rateUp]?.rarity === rar ? ev().rateUp : null;
+  if (up && Math.random() < 0.5) c = CH[up];
+  return c.id;
+}
+function pull(n) {
+  const cost = COST1 * n; if (save.stones < cost) return toast('星石が足りません');
+  save.stones -= cost; const got = [];
+  for (let i = 0; i < n; i++) got.push(rollOne());
+  if (n === 10 && got.every(id => CH[id].rarity === 1)) { const pool = S.ROSTER.filter(c => c.rarity === 2); got[9] = pool[Math.floor(Math.random() * pool.length)].id; }
+  lastPulls = got.map(id => {
+    const o = save.owned[id];
+    if (!o) { save.owned[id] = { lv: 1, dupes: 0, bond: 0 }; return { id, note: 'NEW' }; }
+    if (o.dupes < 5) { o.dupes++; return { id, note: `凸${o.dupes}（能力+2）` }; }
+    save.stones += 50; return { id, note: '星石+50に変換' };
+  });
+  save.pulls += n; save.flags.pulls += n; persist(); pushMetrics(); render();
+}
+function viewGacha(v) {
+  const up = ev().rateUp ? CH[ev().rateUp] : null;
+  v.innerHTML = `<div class="banner"><span class="eyebrow">祈願</span><h2>${up ? esc(up.name) + ' ピックアップ' : '常設祈願'}</h2>
+    <p class="small">${up ? `★${up.rarity}が出たとき50%で${esc(up.name)}（${EL[up.element]}・${esc(up.school)}）。` : '全キャラが同じ確率で登場。'} ${PITY}回以内に★3が必ず1人。10回祈願は★2以上を1人保証。</p>
+    <div class="row"><button class="primary" id="p1">1回（星石${COST1}）</button><button class="primary" id="p10">10回（星石${COST1 * 10}）</button><span class="small">★3まであと ${PITY - save.pity} 回</span></div></div>
+  ${lastPulls.length ? `<div class="card"><h3>結果</h3><div class="pulls">${lastPulls.map(p => `<div class="pull r${CH[p.id].rarity}">${face(p.id)}<b>${esc(CH[p.id].name)}</b><span class="stars">${stars(CH[p.id].rarity)}</span><span class="small">${esc(p.note)}</span></div>`).join('')}</div></div>` : ''}
+  <div class="card"><h3>提供割合</h3><div class="tbl"><table><thead><tr><th>レア度</th><th>確率</th><th>対象</th></tr></thead><tbody>
+    ${[3, 2, 1].map(r => `<tr><td class="stars">${stars(r)}</td><td class="mono">${(RATES[r] * 100).toFixed(1)}%</td><td>${S.ROSTER.filter(c => c.rarity === r).map(c => esc(c.name)).join('、')}</td></tr>`).join('')}
+  </tbody></table></div><p class="small">星石はゲーム内でのみ手に入る無償通貨です（課金はありません）。</p></div>`;
+  $('p1').onclick = () => pull(1); $('p10').onclick = () => pull(10);
+}
+
+// ---------------- 育成 ----------------
+function viewGrow(v) {
+  const ids = Object.keys(save.owned).sort((a, b) => CH[b].rarity - CH[a].rarity || save.owned[b].lv - save.owned[a].lv);
+  v.innerHTML = `<div class="spread"><h2>育成</h2><span class="small">レベルアップに練習券（現在Lv分）を使う。上限 ★1:20 / ★2:30 / ★3:40</span></div>
+  <div class="grid2">${ids.map(id => { const c = CH[id], o = save.owned[id], st = effStats(id), cap = CAP[c.rarity], bondLv = Math.floor((o.bond || 0) / 5);
+    return `<div class="card"><div class="char">${face(id)}<div><div class="spread"><b>${esc(c.name)}</b><span class="stars">${stars(c.rarity)}</span></div>
+      <div class="small">${esc(c.school)} ・ ${EL[c.element]}属性 ・ 得意 ${LEGN[c.role]} ・ Lv${o.lv}/${cap} ・ 凸${o.dupes} ・ 絆${bondLv}</div></div></div>
+      <div class="stats">${[['swim', 'スイム'], ['bike', 'バイク'], ['run', 'ラン'], ['endurance', '持久'], ['durability', '耐久'], ['heat', '耐暑'], ['transition', '渡し']].map(([k, n]) => `<span>${n} <b>${Math.round(st[k])}</b></span>`).join('')}</div>
+      <p class="small">EX「${esc(c.ex.name)}」コスト${c.ex.cost}</p>
+      ${bondLv >= 1 ? `<p class="small">「${esc(TALK[id])}」</p>` : `<p class="small">絆1（一緒に5回走る）で会話が解放</p>`}
+      <div class="row"><button data-lv="${id}" data-n="1" ${o.lv >= cap || save.tickets < o.lv ? 'disabled' : ''}>Lv+1（${o.lv}枚）</button>
+      <button data-lv="${id}" data-n="5" ${o.lv >= cap || save.tickets < o.lv ? 'disabled' : ''}>まとめて上げる</button></div></div>`; }).join('')}</div>`;
+  v.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => {
+    const o = save.owned[b.dataset.lv], cap = CAP[CH[b.dataset.lv].rarity]; let n = +b.dataset.n, up = 0;
+    while (n-- > 0 && o.lv < cap && save.tickets >= o.lv) { save.tickets -= o.lv; o.lv++; up++; }
+    if (up) { persist(); pushMetrics(); toast(`${CH[b.dataset.lv].name} が Lv${o.lv} になりました`); render(); }
+  });
+}
+
+// ---------------- 物語 ----------------
+let openStory = null;
+function viewStory(v) {
+  const avail = STORY.filter(s => s.when(save));
+  if (!openStory && avail.length) openStory = avail[avail.length - 1].id;
+  const cur = STORY.find(s => s.id === openStory);
+  if (cur && cur.when(save) && !save.storySeen.includes(cur.id)) { save.storySeen.push(cur.id); persist(); setTimeout(renderTabs, 0); }
+  v.innerHTML = `<h2>第1章 潮境の新任監督</h2><div class="grid2">
+    <div class="card"><h3>話を選ぶ</h3><div class="list">${STORY.map(s => s.when(save)
+      ? `<button class="stage" data-s="${s.id}" aria-pressed="${s.id === openStory}"><b>${esc(s.title)}</b>${save.storySeen.includes(s.id) ? '' : '<span class="small">未読</span>'}</button>`
+      : `<button class="stage" disabled><b>${esc(s.title)}</b><span class="small">条件を満たすと解放</span></button>`).join('')}</div></div>
+    <div class="card">${cur ? `<h3>${esc(cur.title)}</h3>${cur.lines.map(([w, t]) => w ? `<div class="line"><span class="who">${esc(w)}</span><span>${esc(t)}</span></div>` : `<div class="line"><span class="nar">${esc(t)}</span></div>`).join('')}` : ''}</div></div>`;
+  v.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { openStory = b.dataset.s; render(); });
+}
+
+// ---------------- ランキング ----------------
+let lb = { eventId: null, rows: [], unsub: null, names: {} };
+function subscribeBoard() {
+  const id = ev().eventId;
+  if (!db || lb.eventId === id) return;
+  if (lb.unsub) lb.unsub();
+  lb.eventId = id; lb.rows = [];
+  if (id === 'standing') return;
+  lb.unsub = db.collection('scores').where('eventId', '==', id).orderBy('time', 'asc').limit(50).onSnapshot(async snap => {
+    lb.rows = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+    if (userCap) { try { const ps = await userCap.profiles(lb.rows.map(r => r.uid)); lb.names = ps || {}; } catch (e) {} }
+    if (tab === 'rank') render();
+  }, () => {});
+}
+function viewRank(v) {
+  const e = ev();
+  if (!db) { v.innerHTML = '<div class="card"><h2>ランキング</h2><p class="small">ランキングは claude.ai 上でサインインして開いたときに表示されます。</p></div>'; return; }
+  if (e.eventId === 'standing') { v.innerHTML = '<div class="card"><h2>ランキング</h2><p class="small">ランキングはイベント開催中だけ集計します。次のイベントをお待ちください。</p></div>'; return; }
+  v.innerHTML = `<div class="card"><div class="spread"><h2>${esc(e.title)} ランキング</h2><span class="small">上級ステージのベストタイム</span></div>
+    ${lb.rows.length ? `<div class="tbl"><table><thead><tr><th>順位</th><th>監督</th><th>タイム</th><th>編成</th></tr></thead><tbody>
+    ${lb.rows.map((r, i) => `<tr class="${r.uid === uid ? 'me' : ''}"><td class="mono">${i + 1}</td><td>${esc((lb.names[r.uid] && lb.names[r.uid].name) || (r.uid === uid ? 'あなた' : '監督'))}</td><td class="mono">${fmtT(r.time)}</td><td class="small">${(r.team || []).map(t => esc(CH[t]?.name || t)).join(' → ')}</td></tr>`).join('')}
+    </tbody></table></div>` : '<p class="small">まだ記録がありません。上級ステージで1位〜4位に入ると、タイムがここに載ります。</p>'}</div>`;
+}
+
+// ---------------- 起動 ----------------
+function dailyLogin() {
+  if (save.lastLogin !== today()) { const first = save.lastLogin == null; save.lastLogin = today(); save.stones += 100; persist(); toast(first ? 'ようこそ監督！ ログインボーナス 星石100' : 'ログインボーナス 星石100'); }
+}
+async function boot() {
+  try { const raw = localStorage.getItem(LS_KEY); if (raw) save = Object.assign(freshSave(), JSON.parse(raw)); } catch (e) {}
+  render(); dailyLogin(); render();
+  if (!window.claude || !window.claude.use) { $('syncState').textContent = 'この端末に保存'; return; }
+  try {
+    [db, userCap] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    uid = userCap ? await userCap.id() : null;
+  } catch (e) { db = null; }
+  if (!db) { $('syncState').textContent = 'この端末に保存'; return; }
+  if (uid) {
+    try {
+      const snap = await db.doc('data/users/' + uid + '/save').get();
+      if (snap.exists) { save = Object.assign(freshSave(), JSON.parse(JSON.stringify(snap.data()))); }
+      else persist();
+      $('syncState').textContent = 'アカウントに保存';
+    } catch (e) { $('syncState').textContent = 'この端末に保存'; }
+  }
+  db.doc('ops/live').onSnapshot(snap => {
+    const d = snap.exists ? snap.data() : null;
+    const active = d && (!d.endsAt || new Date(d.endsAt) > new Date()) && (!d.startsAt || new Date(d.startsAt) <= new Date());
+    live = active ? JSON.parse(JSON.stringify(d)) : null;
+    subscribeBoard();
+    if (!race.running) render();
+  }, () => {});
+  dailyLogin(); render(); pushMetrics();
+}
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (tab === 'race' && (race.running || race.done)) drawRun(); }, 120); });
+boot();
+})();
+</script>
+
+</body></html>

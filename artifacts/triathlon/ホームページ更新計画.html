@@ -1,0 +1,109 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ホームページ更新計画</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=M+PLUS+1p:wght@400;700&display=swap">
+<style>
+/* layout: 左＝いま、右＝これから の2列（スマホでは縦）。下に段階と、あなたにお願いすること */
+:root{
+  --paper:#f3f6f5; --paper2:#fbfcfc; --ink:#26323a; --night:#131b20; --night2:#1b262c; --moon:#e3ebea;
+  --turq:#22aaa6; --blue:#2f6fb8; --deep:#173a63; --gold:#c9a646; --mist:#dcf1ef; --rose:#d9707a; --leaf:#4fae84;
+  --bg:var(--paper); --card:var(--paper2); --fg:var(--ink); --mute:#5e6e76; --line:#d9e3e3;
+  --disp:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+  --body:"M PLUS 1p","Hiragino Sans","Noto Sans JP",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:var(--night); --card:var(--night2); --fg:var(--moon); --mute:#9aabb0; --line:#2a3940; --mist:#163d45; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:var(--night); --card:var(--night2); --fg:var(--moon); --mute:#9aabb0; --line:#2a3940; --mist:#163d45; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.55}
+.wrap{max-width:620px;margin:0 auto;padding-block:22px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:24px}
+h1,h2{font-family:var(--disp);margin:0;text-wrap:balance}
+h1{font-size:1.5rem}
+h2{font-size:1.1rem;margin-bottom:10px}
+.tag{font-size:.72rem;letter-spacing:.12em;color:var(--mute)}
+.badge{display:inline-block;font-size:.72rem;border:1.5px solid var(--gold);color:var(--gold);border-radius:999px;padding:0 8px;font-weight:700;vertical-align:middle}
+.lead{color:var(--mute);margin:6px 0 0}
+.cols{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;align-items:start}
+.col h3{font-family:var(--disp);font-size:.9rem;margin:0 0 6px;color:var(--mute)}
+.col.new h3{color:var(--turq)}
+.blk{border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:.82rem;border:1px solid var(--line);background:var(--card)}
+.old .blk{color:var(--mute)}
+.blk b{display:block;font-family:var(--disp);font-size:.88rem;color:var(--fg)}
+.blk small{color:var(--mute)}
+.new .hero{background:linear-gradient(160deg,var(--deep),var(--blue) 60%,var(--turq));color:#f7fbfc;border:0}
+.new .hero b{color:#f7fbfc}.new .hero small{color:#e3ebea}
+.new .add{border-left:4px solid var(--turq)}
+.chip{font-size:.66rem;border-radius:4px;padding:0 5px;color:#fff;background:var(--turq);margin-left:4px;vertical-align:1px}
+.chip.mv{background:var(--blue)}
+.gone{text-decoration:line-through}
+.steps{display:flex;flex-direction:column;gap:8px}
+.st{display:grid;grid-template-columns:56px 1fr;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.st .n{height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;font-family:var(--disp);font-weight:900;font-size:.8rem}
+.st p{margin:0;font-size:.88rem}.st small{color:var(--mute);display:block}
+.ask{background:var(--mist);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:.9rem}
+.ask b{font-family:var(--disp)}
+@media (max-width:440px){.cols{grid-template-columns:1fr}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="tag">2026-10-25　チーム：あなた・Claude・GPT</div>
+    <h1>ホームページ更新計画 <span class="badge">提案</span></h1>
+    <p class="lead">詳細企画（心の光・一生の地図・ノート・SNSカード）が全部入ったので、入口を「一生の物語」に合わせて組み直す。</p>
+  </header>
+
+  <section>
+    <h2>並び（スマホで上から）</h2>
+    <div class="cols">
+      <div class="col old"><h3>いま</h3>
+        <div class="blk">ロゴ TRIATHLON</div>
+        <div class="blk">最新の物語</div>
+        <div class="blk">二水学園の9人</div>
+        <div class="blk gone">わたしの好きな場所</div>
+        <div class="blk">3つの国と町</div>
+        <div class="blk">お知らせ</div>
+        <div class="blk gone">もっと詳しく</div>
+      </div>
+      <div class="col new"><h3>これから</h3>
+        <div class="blk hero"><b>白い光のロゴ＋副題</b><small>「ひとりの一生を、まるごと見守る」の1行と「最新話を読む」</small></div>
+        <div class="blk"><b>今週の物語</b><small>最新話に心の光の色の帯。「わたしもそうだった」の数</small></div>
+        <div class="blk add"><b>一生の地図<span class="chip">新</span></b><small>9人の線の小さな見本。「あなたは何歳？」で開く</small></div>
+        <div class="blk add"><b>いまの時間のひとこと<span class="chip">新</span></b><small>朝〜夕方は「今日のごはん」、夜は「おやすみの話」に変わる</small></div>
+        <div class="blk add"><b>からだと心のノート<span class="chip">新</span></b><small>最新の1枚と「親として」の1行</small></div>
+        <div class="blk"><b>9人</b><small>横にスクロール。一生年表へつながる</small></div>
+        <div class="blk"><b>世界<span class="chip mv">まとめる</span></b><small>3つの国・地図・好きな場所を1つの欄に</small></div>
+        <div class="blk"><b>お知らせ</b><small>3件だけ</small></div>
+        <div class="blk add"><b>つくっている人たち<span class="chip">新</span></b><small>あなた（方向・決定）、Claude（企画・文章）、GPT（絵）の3人</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>見た目のきまり</h2>
+    <div class="cols" style="grid-template-columns:1fr 1fr">
+      <div class="blk"><b>文字を大きく</b><small>本文17px、行間1.8。30〜50代が読みやすく</small></div>
+      <div class="blk"><b>夜は自動で夜の黒</b><small>20時〜朝5時。おやすみの話と合わせる</small></div>
+      <div class="blk"><b>色はブランドどおり</b><small>白・青・ターコイズ。真っ白・真っ黒なし</small></div>
+      <div class="blk"><b>文字は少なく</b><small>1欄につき見出し＋1行＋ボタン1つ</small></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>段階</h2>
+    <div class="steps">
+      <div class="st"><div class="n" style="background:var(--turq)">v0.42</div><p>並びの入れ替えと見た目のきまり<small>好きな場所を世界にまとめ、一生の地図・ノート・チームの欄を足す</small></p></div>
+      <div class="st"><div class="n" style="background:var(--blue)">v0.43</div><p>いまの時間のひとこと＋夜モード<small>ごはん3本・おやすみ3本の文はもうある。絵はGPTを待たずに、光の色だけで先に出す</small></p></div>
+      <div class="st"><div class="n" style="background:var(--gold)">v0.44</div><p>「わたしもそうだった」をみんなの数に<small>Firestore（無料枠）が有効になってから</small></p></div>
+    </div>
+  </section>
+
+  <div class="ask">
+    <b>あなたにお願いすること</b>
+    <span>1. 副題　→ 「九つの光の、一生」に決定（済）</span>
+    <span>2. Firestore を有効にする（v0.44 のため。手順はサイト担当が出す）</span>
+  </div>
+</div>
+
+</body></html>

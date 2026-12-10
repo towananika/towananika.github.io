@@ -1,0 +1,126 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>世界の台帳</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=M+PLUS+1p:wght@400;700&display=swap">
+<style>
+/* layout: 長期（3年）→中期（1年を四半期）→短期（4週）と、だんだん細かくなる3段 */
+:root{
+  --paper:#f3f6f5; --paper2:#fbfcfc; --ink:#26323a; --night:#131b20; --night2:#1b262c; --moon:#e3ebea;
+  --turq:#22aaa6; --blue:#2f6fb8; --deep:#173a63; --gold:#c9a646; --mist:#dcf1ef;
+  --bg:var(--paper); --card:var(--paper2); --fg:var(--ink); --mute:#5e6e76; --line:#d9e3e3;
+  --disp:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+  --body:"M PLUS 1p","Hiragino Sans","Noto Sans JP",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:var(--night); --card:var(--night2); --fg:var(--moon); --mute:#9aabb0; --line:#2a3940; --mist:#163d45; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:var(--night); --card:var(--night2); --fg:var(--moon); --mute:#9aabb0; --line:#2a3940; --mist:#163d45; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.55}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.55;margin:0}
+.wrap{max-width:560px;margin:0 auto;padding-block:22px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+h1,h2{font-family:var(--disp);margin:0;text-wrap:balance}
+h1{font-size:1.55rem} h2{font-size:1.1rem;display:flex;gap:8px;align-items:center;margin-bottom:8px}
+h2 .n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--turq);color:#fff;font-size:.8rem}
+.tag{font-size:.72rem;letter-spacing:.12em;color:var(--mute)} .lead{color:var(--mute);margin:6px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+nav a{font-size:.78rem;text-decoration:none;color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--card)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:.88rem}
+.row{display:flex;gap:8px;align-items:baseline} .row .k{flex:0 0 5.5em;color:var(--mute);font-size:.78rem}
+.ok,.pr{font-size:.64rem;border-radius:4px;padding:0 5px;margin-left:4px;white-space:nowrap;vertical-align:1px}
+.ok{background:var(--turq);color:#fff} .pr{border:1.5px solid var(--gold);color:var(--gold);font-weight:700}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.sw div{border-radius:10px;padding:26px 6px 6px;font-size:.7rem;border:1px solid var(--line);background:var(--card)}
+.sw i{display:block;height:20px;border-radius:6px;margin:-20px 0 6px}
+.grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.p{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;font-size:.74rem;min-width:0}
+.p b{font-family:var(--disp);font-size:.95rem;display:block} .p em{font-style:normal;color:var(--turq);font-weight:700}
+.p small{display:block;color:var(--mute)}
+.nat{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.nat div{border-radius:12px;padding:10px;color:#fff;font-size:.76rem;min-width:0}
+.nat b{display:block;font-family:var(--disp);font-size:1rem}
+.tel{font-family:ui-monospace,monospace;font-size:1.05rem;letter-spacing:.04em;text-align:center;padding:10px;border-radius:12px;background:var(--mist)}
+.tel span{display:inline-block;padding:0 4px;border-bottom:3px solid}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:.7rem;text-align:center;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:.8rem} td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{font-family:ui-monospace,monospace;font-size:.72rem;white-space:nowrap;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px} .chips span{font-size:.78rem;border-radius:999px;padding:2px 10px;background:var(--mist)}
+.no span{text-decoration:line-through;opacity:.75}
+.todo{border:1.5px dashed var(--gold);border-radius:14px;padding:12px;font-size:.86rem}
+@media (max-width:380px){.grid9{grid-template-columns:repeat(2,1fr)}}
+</style>
+<div class="wrap">
+<header><div class="tag">2026-10-25　チーム：ひびき・Claude・GPT</div>
+<h1>世界の台帳</h1><p class="lead">決まった設定を1か所に。物語・ページ・絵は、まずここを見る。</p>
+<p class="lead" style="font-size:.78rem"><span class="ok">決定</span> ひびきが決めた　<span class="pr">提案</span> まだ決まっていない</p></header>
+<nav><a href="#s1">作品</a><a href="#s2">色</a><a href="#s3">9人</a><a href="#s4">国</a><a href="#s5">住所</a><a href="#s6">まなびや</a><a href="#s7">アルバム</a><a href="#s8">守る</a><a href="#s9">暦</a></nav>
+
+<section id="s1"><h2><span class="n">1</span>作品とチーム</h2><div class="card">
+<div class="row"><span class="k">副題</span><b>九つの光の、一生</b><span class="ok">決定</span></div>
+<div class="row"><span class="k">ビジョン</span>だれもが、自分の一生をやさしく見守れるように<span class="pr">提案</span></div>
+<div class="row"><span class="k">芯</span>一人の一生をまるごと見守る。性は一生のテーマ（ポルノにしない）<span class="ok">決定</span></div>
+<div class="row"><span class="k">3つの欲</span>食・眠り・性を、キャラを通して届ける<span class="ok">決定</span></div>
+<div class="row"><span class="k">読者</span>30〜50代（中心40代）<span class="ok">決定</span></div>
+<div class="row"><span class="k">1群</span>日本・韓国・台湾・香港・マカオ・中国・ベトナム</div>
+<div class="row"><span class="k">2群</span>シンガポール・マレーシア華人・北朝鮮</div>
+<div class="row"><span class="k">チーム</span>ひびき＝方向／Claude＝企画と文／GPT＝絵<span class="ok">決定</span></div>
+<div class="row"><span class="k">版</span>v0.x は大きくなってよい。小さな直しは 0.x.y<span class="ok">決定</span></div>
+</div></section>
+
+<section id="s2"><h2><span class="n">2</span>色</h2>
+<div class="sw">
+<div><i style="background:#F7FBFC"></i>白光 F7FBFC</div><div><i style="background:#22AAA6"></i>ターコイズ 22AAA6</div><div><i style="background:#2F6FB8"></i>青 2F6FB8</div>
+<div><i style="background:#173A63"></i>深い青 173A63</div><div><i style="background:#DCF1EF"></i>霧 DCF1EF</div><div><i style="background:#C9A646"></i>金（読者）C9A646</div>
+<div><i style="background:#F3F6F5"></i>紙の白 F3F6F5</div><div><i style="background:#26323A"></i>墨の黒（文字）26323A</div><div><i style="background:#131B20"></i>夜の黒（背景）131B20</div>
+<div><i style="background:#E3EBEA"></i>月の白 E3EBEA</div><div><i style="background:#D9707A"></i>心の光 赤＝体</div><div><i style="background:#4FAE84"></i>心の光 緑＝探索</div>
+<div><i style="background:#2F6FB8"></i>心の光 青＝魔法</div></div>
+<div class="card" style="margin-top:8px"><div class="row"><span class="k">象徴色</span>1期 RGB／2期 CMY／3期 白と黒／4期 空き</div><div class="row"><span class="k">心の光</span>3色がそろうと白<span class="ok">決定</span></div></div></section>
+
+<section id="s3"><h2><span class="n">3</span>時と9人</h2>
+<div class="card" style="margin-bottom:8px"><div class="row"><span class="k">暦</span>新暦。9人は297年生まれ</div><div class="row"><span class="k">1期</span>312年、15歳で高等部へ</div><div class="row"><span class="k">2期</span>334年、子の世代が15歳</div></div>
+<div class="grid9" id="nine"></div>
+<p class="lead" style="font-size:.76rem">漢字はすべて<span class="pr">提案</span>。サイトの表示はカタカナのまま。</p></section>
+
+<section id="s4"><h2><span class="n">4</span>国と町</h2>
+<div class="nat"><div style="background:var(--turq)"><b>水和国</b>首都 二水<br>二つの川の町。舞台</div><div style="background:var(--blue)"><b>文光国</b>首都 明山<br>学者が治める学園都市</div><div style="background:var(--deep)"><b>改神国</b>首都 白港<br>白い石の港、祈りの国</div></div>
+<div class="chips" style="margin-top:8px"><span>西岸区：学園・灯台館</span><span>中洲区：役所・電車通り</span><span>南岸区：渡し場・市場・工房・港</span></div></section>
+
+<section id="s5"><h2><span class="n">5</span>住所と連絡先</h2>
+<div class="card"><div class="row"><span class="k">住所</span>二水市 ○○区 ○○路 番号<span class="ok">決定</span></div><div class="row"><span class="k">番号</span>左が奇数・右が偶数、約20mごと</div>
+<div class="row"><span class="k">西岸区</span>岬口路・学園大路・森下路</div><div class="row"><span class="k">中洲区</span>中路・松原路・川守路</div><div class="row"><span class="k">南岸区</span>渡口路・米市路・工房路・川尾路</div></div>
+<div class="tel" style="margin-top:8px"><span style="border-color:var(--turq)">1000</span>-<span style="border-color:var(--blue)">1101</span>-<span style="border-color:var(--gold)">0001</span></div>
+<div class="legend"><div>国家番号 1〜4桁<span class="ok">決定</span></div><div>町・区・住所番号</div><div>窓口 0001＝代表<span class="pr">提案</span></div></div>
+<div class="card" style="margin-top:8px"><div class="row"><span class="k">短い番号</span>3つの国で共通<span class="pr">提案</span></div><div class="row"><span class="k"><b>119</b></span>火事・救急</div><div class="row"><span class="k"><b>110</b></span>町の守り（警備隊）</div><div class="row"><span class="k"><b>118</b></span>川と海の事故（二水では川守隊）</div><div class="row"><span class="k">きまり</span>国家番号は「11」で始めない</div></div>
+<table style="margin-top:8px"><tbody id="bld"></tbody></table></section>
+
+<section id="s9"><h2><span class="n">9</span>二水の暦 <span class="pr">提案</span></h2><table><tbody id="cal"></tbody></table></section>
+
+<section id="s6"><h2><span class="n">6</span>まなびやと学園</h2><div class="card">
+<div class="row"><span class="k">心</span>本当に学びたいから学ぶ。読者に「勉強」と感じさせない<span class="ok">決定</span></div>
+<div class="row"><span class="k">まなびや</span>だれでも</div><div class="row"><span class="k">学園</span>選んで深く。首席の称号がドラマのたね</div>
+<div class="row"><span class="k">入口</span>「まなびやの扉」はメモの最後とフッターだけ<span class="ok">決定</span></div>
+<div class="chips no"><span>勉強</span><span>授業</span><span>テスト</span><span>正解</span><span>問題</span><span>学習</span></div>
+<div class="chips"><span>気づき</span><span>ひみつ</span><span>かけら</span><span>やってみる</span></div></div></section>
+
+<section id="s7"><h2><span class="n">7</span>思い出のアルバム</h2><div class="card">
+<div class="row"><span class="k">種類</span>動く・食べる・休む・学ぶ・遊ぶ・人と（6つ）</div>
+<div class="row"><span class="k">1人</span>いつもの活動は2つ</div><div class="row"><span class="k">トップ</span>3枚だけ（毎日入れかわる）</div>
+<div class="row"><span class="k">1枚</span>写真＋日付＋1行＋光の色<span class="ok">決定</span></div></div></section>
+
+<section id="s8"><h2><span class="n">8</span>守るきまり</h2><div class="card">
+<div class="row"><span class="k">未成年</span>文・絵・SNSで性的に描かない。毎回チェック表で確認。迷ったら出さない<span class="ok">決定</span></div>
+<div class="row"><span class="k">言葉</span>日本語だけ。ハングルは使わない。地名・人名は簡体字と繁体字で同じ形の字</div>
+<div class="row"><span class="k">お金</span>無料のものだけ</div><div class="row"><span class="k">個人</span>ひびきの個人の情報は公開しない</div></div></section>
+
+<div class="todo"><b>まだ決まっていないこと</b><div class="chips" style="margin-top:6px"><span>9人の漢字</span><span>川のトライアスロン</span><span>読者の声の集め方</span></div></div>
+<p class="lead" style="font-size:.74rem">文の元：/mnt/project-files/triathlon/studio/text/world/ledger_v1.md</p>
+</div>
+<script>
+var N=[["アカリ","明里","タクミ","川べりを走る","焼きそばパン"],["ツバサ","翼","サヤ","素振り","雨の日の日記"],["セイラ","星良","ノゾミ","ストレッチ","お茶会と刺繍"],["シオン","紫苑","アラン","剣の型","騎士物語"],["ルイ","流衣","ミオ","夜の散歩","図書館"],["リク","理久","ジン","階段ダッシュ","ほめられる"],["シズク","滴","レイ","山歩き","鳥の声"],["カイ","海","ルミナ","屋上で懸垂","猫"],["ミナト","港","コハル","路地歩き","買い食い"]];
+document.getElementById("nine").innerHTML=N.map(function(c){return '<div class="p"><b>'+c[0]+' <em>'+c[1]+'</em></b><small>子：'+c[2]+'</small>'+c[3]+'<br>'+c[4]+'</div>'}).join("");
+var B=[["灯台館","物語","西岸区 岬口路 1","1000-1101-0001"],["学園図書館","ひみつのメモ","西岸区 学園大路 12","1000-1112-0001"],["学生寮","キャラ・おやすみ","西岸区 学園大路 24","1000-1124-0001"],["演習場","運動","西岸区 学園大路 30","1000-1130-0001"],["役所 一生の記録室","一生の地図","中洲区 川守路 2","1000-1202-0001"],["郵便局","共有","中洲区 中路 5","1000-1205-0001"],["写真館","アルバム","中洲区 中路 18","1000-1218-0001"],["灯りの台帳","わたしもそうだった","中洲区 中路 21","1000-1221-0001"],["茶屋・市場","今日のごはん","南岸区 渡口路 3","1000-1303-0001"],["灯石工房","光のかけら","南岸区 工房路 7","1000-1307-0001"]];
+var C=[["1/7","新年の灯流し","青"],["3/10","卒業式","青"],["4/1","入学式","緑"],["4月はじめ","花の渡し（花見弁当）【新】","緑"],["5/15","新緑の遠足","緑"],["6月はじめ","灯石祭り（屋台）","赤"],["6/20","夏の力だめし","赤"],["8/15","灯籠祭り","赤"],["9/20","体育祭・三種リレー","赤"],["10/18","学園対抗戦","赤"],["10月おわり","川のトライアスロン","白"],["11/15","文化祭","緑"],["12/10","冬の川守訓練","赤"],["12月おわり","冬至の灯石鍋【新】","白"],["2/20","冬のふりかえりの日","青"]];var K={"赤":"#D9707A","緑":"#4FAE84","青":"#2F6FB8","白":"#C9A646"};
+document.getElementById("cal").innerHTML=C.map(function(c){return '<tr><td style="width:5.5em;color:var(--mute)">'+c[0]+'</td><td><span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:'+K[c[2]]+'"></span>'+c[1]+'</td><td></td></tr>'}).join("");
+document.getElementById("bld").innerHTML=B.map(function(b){return '<tr><td><b>'+b[0]+'</b><br><small style="color:var(--mute)">'+b[1]+'</small></td><td>'+b[2]+'</td><td>'+b[3]+'</td></tr>'}).join("");
+</script>
+
+</body></html>

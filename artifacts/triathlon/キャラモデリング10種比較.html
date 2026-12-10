@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>キャラモデリング10種比較</title>
+<meta name="claude:search" content="3Dゲームのキャラクターモデリング手法10種を、見た目・1体あたりの工数・費用・Claudeだけで完結できるかで比べるページ。上部で同じキャラを5つの画風に切り替えて回せる3Dプレビューがあり、工数と見た目の散布図、手法ごとのカードと実例リンク、最後におすすめが並ぶ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 制作現場の判断資料。率直で短く、結論が先。
+IDEA: ゲームスタジオの「キャラ設定画（モデルシート）」とモデリングソフトのビューポート。
+PICTURE: 同じキャラを5つの画風で回せる実物の3Dビューポート（Claudeがコードだけで作ったもの）。
+COLOUR and TYPE: コンクリート灰の地、黒インク、信号の赤橙を1点だけ。Zen Kaku Gothic New。
+LAYOUT: 上にビューポートと結論、次に工数×見た目の散布図、10枚のカード、おすすめ。
+*/
+:root{color-scheme:light dark;--bg:light-dark(#efeeea,#141517);--ink:light-dark(#17181b,#ecebe7);--mut:light-dark(#5d5f63,#a3a4a6);--pl:light-dark(#dedcd6,#23252a);--card:light-dark(#fff,#1c1e22);--acc:#e8452c;--ok:light-dark(#1f7a4d,#4fc28a);--line:light-dark(#c9c7c0,#34373d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.12;margin:0 0 12px;text-wrap:balance;font-weight:900}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.2;margin:0 0 10px;text-wrap:balance}
+h3{font-size:19px;margin:0;line-height:1.3}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+.lead{font-size:17px;color:var(--mut)}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:stretch}
+.vp{position:relative;background:var(--pl);border-radius:14px;overflow:hidden;min-height:440px;display:flex;flex-direction:column}
+.vp canvas{flex:1;width:100%;display:block;touch-action:none;cursor:grab}
+.vp .tag{position:absolute;left:14px;top:12px;font-size:13px;color:var(--mut)}
+.sw{display:flex;flex-wrap:wrap;gap:6px;padding:10px;background:var(--card);border-top:1px solid var(--line)}
+.sw button{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.sw button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sw button:focus-visible,.tabs button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.cap{font-size:13px;color:var(--mut);padding:0 12px 10px;background:var(--card)}
+.verdict{background:var(--ink);color:var(--bg);border-radius:14px;padding:22px}
+.verdict b{color:var(--acc)}
+.verdict ol{margin:8px 0 0;padding-left:1.3em}.verdict li{margin:6px 0}
+.fig{position:relative;min-height:420px;background:var(--card);border-radius:14px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mut);margin:10px 0 0}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.c{background:var(--card);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--line)}
+.c.rec{border:2px solid var(--acc)}
+.top{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.num{font-weight:900;color:var(--mut);margin-right:6px}
+.solo{font-size:13px;padding:3px 10px;border-radius:999px;white-space:nowrap;font-weight:700}
+.s3{background:var(--ok);color:#fff}.s2{background:#c7922b;color:#fff}.s1{background:var(--pl);color:var(--ink)}
+.look{font-size:15px;margin:0}
+dl{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:4px 10px;margin:0;font-size:14.5px}
+dt{color:var(--mut)}dd{margin:0}
+.meter{display:flex;gap:3px;margin-top:4px}.meter i{flex:1;height:6px;border-radius:3px;background:var(--pl)}.meter i.on{background:var(--ink)}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:auto;padding-top:6px;border-top:1px solid var(--line)}
+.fit{font-size:14.5px;background:var(--pl);border-radius:8px;padding:8px 10px}
+.recband{background:var(--pl)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:16px}
+.steps div{background:var(--card);border-radius:12px;padding:16px}
+.steps b{display:block;font-size:17px;margin-bottom:4px}
+.note{font-size:13px;color:var(--mut)}
+.scroll{overflow-x:auto;display:flex;gap:18px;font-size:14px;padding-bottom:4px}.scroll a{flex:none}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.vp{min-height:380px}}
+@media(prefers-reduced-motion:reduce){.vp canvas{cursor:default}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<h1>Claudeだけで作るなら、コード生成のトゥーン調キャラが一番きれい</h1>
+<p class="lead">TRIATHLONのキャラ作り10通りを、見た目・1体を動かせるまでの工数・費用・Claudeだけで完結できるかで比べました。下の3Dは画像ではなく、Claudeがコードだけで組んだ同じキャラを5つの画風で描いた実物です。ドラッグで回せます。</p>
+<div class="hero">
+ <div class="vp">
+  <span class="tag" id="vtag">Claudeがコードで作った実物</span>
+  <canvas id="cv" aria-label="5つの画風で切り替えられる3Dキャラクター"></canvas>
+  <div class="sw" id="sw" role="group" aria-label="画風"></div>
+  <div class="cap" id="vcap"></div>
+ </div>
+ <div class="verdict">
+  <h2 style="color:inherit">結論</h2>
+  <p>「Claudeで完結、デザインの粗さは受け入れる」なら、<b>④ コード生成トゥーン</b>を本命にします。</p>
+  <ol>
+   <li>人間もAIの体（動物・機械・異形）も、同じ<b>パラメータ式の生成コード</b>から作れる。「AIはどんな姿にもなれる」設定とそのまま噛み合う。</li>
+   <li>トゥーン調の輪郭線と影は、形が単純でも「わざとこういう絵柄」に見せてくれる。粗さが目立ちにくい。</li>
+   <li>軽いのでオンラインで大勢が同じ画面にいても重くならない。</li>
+  </ol>
+  <p style="margin-top:12px">あとで質を上げたくなったら、⑦ AI生成（Meshy等）のAPIキーを1回もらえば、Claudeがまとめて生成して同じトゥーン調にそろえられます。</p>
+ </div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>工数と見た目の関係</h2>
+<p>右上ほど「きれい」、左ほど「早い」。色はClaudeだけで完結できるかです。見た目の点数はClaudeの主観です。</p>
+<div class="fig" id="fig"><svg id="sc" role="img" aria-label="工数と見た目の散布図"></svg></div>
+<div class="legend"><span><span class="dot" style="background:var(--ok)"></span>Claudeだけで完結</span><span><span class="dot" style="background:#c7922b"></span>最初の1回だけ人の手（登録・購入・キー発行）</span><span><span class="dot" style="background:#8a8c90"></span>毎回人の手が要る</span></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>10通りの中身</h2>
+<p>工数は「1体を作り、骨（リグ）を入れて歩く・走るまで動かせる状態」にする目安です。価格は2026年11〜12月時点で確認したものです。</p>
+<nav class="scroll" id="nav" aria-label="手法へ移動"></nav>
+<div class="grid" id="cards" style="margin-top:14px"></div>
+</div></section>
+
+<section class="band recband"><div class="wrap">
+<h2>おすすめの進め方</h2>
+<p>粗さは残す前提で、Claudeが最後まで作れる順に並べました。</p>
+<div class="steps">
+ <div><b>1. 生成コードを作る</b>体型・頭身・服・色・部位の数をパラメータにした「キャラ生成器」をClaudeが書きます。人間、犬型、多脚の機械などを同じ仕組みで出します。</div>
+ <div><b>2. トゥーン調でそろえる</b>輪郭線と2〜3段の影の色だけで画風を統一します。背景もこの画風に寄せると、リアル背景との差で浮く問題を避けられます。</div>
+ <div><b>3. 動きもコードで</b>歩く・走る・攻撃は手続き型アニメ（関節の角度を式で動かす）で作ります。CC0の無料モーション集を足すと自然さが上がります。</div>
+ <div><b>4. 必要になったら格上げ</b>主役級だけ⑦ AI生成で作り直す、など部分的に上げられます。そのときだけAPIキー（月20ドル前後）が要ります。</div>
+</div>
+<p class="note" style="margin-top:16px">リアル寄りの見た目（⑩）は、毎回ソフトを手で操作する必要があり、Claudeだけでは完結しません。アニメ寄りの美形（⑧ VRoid）も同じで、作る作業は人の手です。</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<p class="note">出典：<a href="https://docs.meshy.ai/webapp/pricing">Meshy 料金</a>、<a href="https://www.3daistudio.com/3d-generator-ai-comparison-alternatives-guide/ai-3d-generator-pricing-compared">AI 3D生成の料金比較（2026年11月時点）</a>、<a href="https://syntystore.com/products/all-access-pass">Synty All Access Pass</a>、<a href="https://www.cgchannel.com/2025/06/you-can-now-sell-metahumans-or-use-them-in-unity-or-godot/">MetaHumanのライセンス</a>、<a href="https://www.creativebloq.com/3d/character-creator-5-review-unreal-engine-support-and-auto-rigging-make-it-a-joy-to-use">Character Creator 5 の価格</a>、<a href="https://app.cinevva.com/guides/free-character-animations-rigging">Mixamoと自動リグの代替</a>。外注相場は一般的な目安で、個別に確認していません。</p>
+</div></section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+{
+const S=[
+ {n:'① プリミティブ（箱）',solo:3,look:'箱を積んだおもちゃ風。顔の表情はほぼ出せない。',x:.2,y:2,h:'数分',cost:'0円',skill:'不要',claude:'すべて。形も色も動きもコードで出せます。',fit:'試作には最適。本番の「魅力的なキャラ」には届かない。',ex:[['three.js 公式サンプル','https://threejs.org/examples/'],['Sketchfab「blocky character」','https://sketchfab.com/search?q=blocky+character&type=models']],demo:'box'},
+ {n:'② ボクセル',solo:3,look:'小さな立方体の集まり。ドット絵の3D版で、懐かしく可愛い。',x:1,y:4,h:'30分〜2時間',cost:'0円',skill:'不要（手直しはMagicaVoxel）',claude:'すべて。形をボクセルに変換して色を塗れます。',fit:'壊れた世界の雰囲気は出しやすいが、リアル背景とは合わせにくい。',ex:[['MagicaVoxel','https://ephtracy.github.io/'],['Sketchfab「voxel character」','https://sketchfab.com/search?q=voxel+character&type=models']],demo:'vox'},
+ {n:'③ ローポリ・フラット（コード生成）',solo:3,look:'角ばった面で光を受ける、Synty風のすっきりした絵柄。',x:1.5,y:5,h:'1〜3時間',cost:'0円',skill:'不要',claude:'すべて。Blenderのスクリプトでも、ゲーム内のコードでも作れます。',fit:'大量のキャラを軽く出せる。顔の魅力は控えめ。',ex:[['Quaternius（無料ローポリ見本）','https://quaternius.com/'],['Sketchfab「low poly character」','https://sketchfab.com/search?q=low+poly+character&type=models']],demo:'low'},
+ {n:'④ コード生成トゥーン',solo:3,rec:1,look:'輪郭線と段の付いた影で、アニメ調の「わざとの単純さ」になる。',x:3,y:6,h:'2〜5時間（生成器ができた後は数分）',cost:'0円',skill:'不要',claude:'すべて。生成器・シェーダー・手続き型アニメまで書けます。',fit:'本命。人もAIの異形も同じ仕組みで作れ、軽くて統一感が出る。',ex:[['Sketchfab「toon shader character」','https://sketchfab.com/search?q=toon+shader+character&type=models'],['three.js トゥーン素材の例','https://threejs.org/examples/#webgl_materials_toon']],demo:'toon'},
+ {n:'⑤ なめらかPBR（コード生成）',solo:3,look:'粘土やフィギュアのような、つるっとした質感。',x:3,y:5.5,h:'2〜5時間',cost:'0円',skill:'不要',claude:'すべて。ただし形の単純さが光で目立ちやすい。',fit:'リアル背景にはなじむが、粗さが「未完成」に見えやすい。',ex:[['Sketchfab「clay character」','https://sketchfab.com/search?q=clay+character&type=models']],demo:'pbr'},
+ {n:'⑥ CC0の無料素材＋Claude組み込み',solo:2,look:'プロが作ったローポリ人形。完成度は高いが他のゲームと被る。',x:.5,y:5.5,h:'30分〜1時間（ダウンロード後）',cost:'0円（CC0）',skill:'不要',claude:'組み込み・色替え・動き付けまで。ダウンロードは最初の1回だけ人の手が要る場合あり。',fit:'試作や町の住人に便利。主役の個性は出しにくい。',ex:[['Quaternius','https://quaternius.com/'],['Kenney','https://kenney.nl/assets']],demo:null},
+ {n:'⑦ AI生成（Meshy / Tripo / Hunyuan3D）',solo:2,look:'テキストや絵から数分で立体に。見た目は良いが顔や手が崩れがち、形が毎回ぶれる。',x:.4,y:6.5,h:'数分〜1時間（直しを含む）',cost:'月20ドル前後〜（Meshy Pro 20ドル・Tripo Pro 20ドル）。Meshyは自動リグ無料',skill:'不要',claude:'APIキーがあれば、生成・リグ・形式変換・画風合わせをまとめて実行できます。キー発行と支払いだけ人の手。',fit:'AIの多様な姿や動物・機械に強い。画風を④にそろえる使い方が良い。',ex:[['Meshy','https://www.meshy.ai/'],['Tripo','https://www.tripo3d.ai/'],['Sketchfab「meshy」','https://sketchfab.com/search?q=meshy&type=models']],demo:null},
+ {n:'⑧ VRoid Studio（アニメ美形）',solo:1,look:'日本のアニメ調の美形。顔・髪・服の質が高い。',x:2,y:7.5,h:'1〜3時間（人がGUIで操作）',cost:'0円（商用可）',skill:'スライダー操作程度',claude:'ゲームへの読み込み・シェーダー・動きの流用まで。作る作業は人の手。',fit:'見た目は一番の近道。ただし人間型のみで、異形のAIは作れない。',ex:[['VRoid Studio','https://vroid.com/en/studio'],['VRoid Hub（作品例）','https://hub.vroid.com/']],demo:null},
+ {n:'⑨ 有料パック（Synty POLYGON Apocalypse 等）',solo:2,look:'ゲーム向けに磨かれたローポリ。戦後・廃墟系のパックもある。',x:.3,y:5.5,h:'数分（購入後）',cost:'All Access 月30ドル（年払い）／パック単品も',skill:'不要',claude:'組み込み・組み合わせ・色替え。購入だけ人の手。',fit:'世界観に合う素材がそろうが、多くのゲームで使われていて個性は薄い。',ex:[['POLYGON Apocalypse','https://assetstore.unity.com/packages/3d/environments/urban/polygon-apocalypse-pack-154193'],['Synty All Access','https://syntystore.com/products/all-access-pass']],demo:null},
+ {n:'⑩ リアル系（Character Creator 5 / MetaHuman）',solo:1,look:'映画のような写実的な人間。リアル背景と一番なじむ。',x:3,y:9.3,h:'2〜6時間（人がGUIで操作）',cost:'CC5 買い切り498ドル（月8.25ドルからの契約も）／MetaHumanは年収100万ドル未満なら無料',skill:'ソフト操作の慣れが必要',claude:'組み込みとコードのみ。作る作業は毎回人の手。',fit:'見た目は最高。重く、オンラインで大勢を出すには工夫が要る。異形のAIは苦手。',ex:[['MetaHuman','https://www.metahuman.com/'],['Character Creator','https://www.reallusion.com/character-creator/']],demo:null}
+];
+const B=['','s1','s2','s3'],BL=['','毎回人の手','最初だけ人の手','Claudeで完結'];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const meter=v=>'<div class="meter">'+Array.from({length:10},(_,i)=>'<i class="'+(i<Math.round(v)?'on':'')+'"></i>').join('')+'</div>';
+document.getElementById('cards').innerHTML=S.map((s,i)=>`<article class="c${s.rec?' rec':''}" id="m${i+1}">
+<div class="top"><h3>${esc(s.n)}</h3><span class="solo ${B[s.solo]}">${BL[s.solo]}</span></div>
+<p class="look">${esc(s.look)}</p>
+<dl><dt>見た目</dt><dd>${s.y}/10${meter(s.y)}</dd><dt>1体の工数</dt><dd>${esc(s.h)}</dd><dt>費用</dt><dd>${esc(s.cost)}</dd><dt>必要な技術</dt><dd>${esc(s.skill)}</dd><dt>Claudeの担当</dt><dd>${esc(s.claude)}</dd></dl>
+<div class="fit">TRIATHLONとの相性：${esc(s.fit)}</div>
+<div class="links">${s.demo?`<a href="#top" data-d="${s.demo}">上の3Dで見る</a>`:''}${s.ex.map(e=>`<a href="${esc(e[1])}" target="_blank" rel="noopener">${esc(e[0])}</a>`).join('')}</div></article>`).join('');
+document.getElementById('nav').innerHTML=S.map((s,i)=>`<a href="#m${i+1}">${esc(s.n.split('（')[0])}</a>`).join('');
+
+/* scatter */
+const sc=document.getElementById('sc');
+const col=s=>s.solo==3?'var(--ok)':s.solo==2?'#c7922b':'#8a8c90';
+const draw=()=>{const W=sc.clientWidth,H=sc.clientHeight,sm=W<520,L=sm?34:56,R=16,T=18,Bm=sm?40:48;
+ const lx=v=>L+(Math.log10(v)-Math.log10(.1))/(Math.log10(10)-Math.log10(.1))*(W-L-R),ly=v=>T+(1-v/10)*(H-T-Bm);
+ let g='';[.1,.3,1,3,10].forEach(v=>{const x=lx(v);g+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-Bm}" stroke="var(--line)"/><text x="${x}" y="${H-Bm+18}" text-anchor="middle" font-size="12" fill="var(--mut)">${v<1?Math.round(v*60)+'分':v+'時間'}</text>`});
+ [0,5,10].forEach(v=>{const y=ly(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-8}" y="${y+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v}</text>`});
+ g+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle" font-size="13" fill="var(--mut)">1体を動かせるまでの時間（目盛りは倍々）→ 遅い</text>`;
+ if(!sm)g+=`<text transform="translate(14 ${(T+H-Bm)/2}) rotate(-90)" text-anchor="middle" font-size="13" fill="var(--mut)">見た目 → きれい</text>`;
+ S.forEach((s,i)=>{const x=lx(s.x),y=ly(s.y),r=s.rec?11:8,lab=sm?String(i+1):s.n.split('（')[0];const right=x<W*.7;
+  g+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${col(s)}" ${s.rec?'stroke="var(--acc)" stroke-width="3"':''}/><text x="${right?x+r+5:x-r-5}" y="${y+4}" font-size="${sm?12:13}" text-anchor="${right?'start':'end'}" fill="var(--ink)" ${s.rec?'font-weight="700"':''}>${esc(lab)}</text>`});
+ sc.innerHTML=g};
+const ro=new ResizeObserver(draw);ro.observe(sc);
+
+/* 3D */
+const DM=[['box','① 箱','three.jsの箱だけ。数分で作れる'],['vox','② ボクセル','形を立方体に変換。色は自動'],['low','③ ローポリ','面を減らして平らな陰影'],['toon','④ トゥーン','輪郭線＋3段の影。本命'],['pbr','⑤ なめらかPBR','物理ベースの光。粘土風']];
+const sw=document.getElementById('sw'),cap=document.getElementById('vcap');
+sw.innerHTML=DM.map(d=>`<button type="button" data-d="${d[0]}" aria-pressed="false">${d[1]}</button>`).join('');
+let setMode=()=>{};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;if(b.tagName=='A'){e.preventDefault();document.getElementById('cv').scrollIntoView({behavior:'smooth',block:'center'})}setMode(b.dataset.d)});
+if(!window.THREE){cap.textContent='3Dの読み込みに失敗しました。カードの実例リンクから見た目を確認できます。'}else{
+const T3=THREE,cv=document.getElementById('cv');
+const rd=new T3.WebGLRenderer({canvas:cv,antialias:true,alpha:true});rd.setPixelRatio(Math.min(2,devicePixelRatio));rd.outputEncoding=T3.sRGBEncoding;rd.toneMapping=T3.ACESFilmicToneMapping;
+const scn=new T3.Scene(),cam=new T3.PerspectiveCamera(32,1,.1,100);cam.position.set(0,1.7,7.2);cam.lookAt(0,1.45,0);
+scn.add(new T3.HemisphereLight(0xffffff,0x8a8070,.9));const key=new T3.DirectionalLight(0xffffff,1.6);key.position.set(3,5,4);scn.add(key);const rim=new T3.DirectionalLight(0xffd9c0,.8);rim.position.set(-4,3,-3);scn.add(rim);
+const floor=new T3.Mesh(new T3.CircleGeometry(1.6,48),new T3.MeshLambertMaterial({color:0x000000,transparent:true,opacity:.12}));floor.rotation.x=-Math.PI/2;scn.add(floor);
+const C={skin:0xf0c4a2,hair:0x2a211e,jak:0x3f6b58,pant:0x383c46,boot:0x5a3b29,scarf:0xe8452c,pack:0x8a7a5c,eye:0x1a1a1a};
+// parts: shape, params, pos, rot(z,x), color
+const P=[
+ ['sph',[.33],[0,2.55,0],[0,0],'skin'],['hair',[.35],[0,2.63,-.04],[0,0],'hair'],
+ ['sph',[.045],[-.11,2.58,.29],[0,0],'eye'],['sph',[.045],[.11,2.58,.29],[0,0],'eye'],
+ ['cap',[.1,.12],[0,2.2,0],[0,0],'skin'],['tor',[.22,.08],[0,2.12,0],[0,1.57],'scarf'],
+ ['cap',[.36,.5],[0,1.72,0],[0,0],'jak'],['box',[.5,.6,.24],[0,1.78,-.42],[0,0],'pack'],
+ ['cap',[.32,.12],[0,1.25,0],[0,0],'pant'],
+ ['cap',[.12,.62],[-.53,1.62,0],[-.18,0],'jak'],['cap',[.12,.62],[.53,1.62,0],[.18,0],'jak'],
+ ['sph',[.11],[-.64,1.17,0],[0,0],'skin'],['sph',[.11],[.64,1.17,0],[0,0],'skin'],
+ ['cap',[.15,.72],[-.18,.68,0],[0,0],'pant'],['cap',[.15,.72],[.18,.68,0],[0,0],'pant'],
+ ['box',[.26,.22,.4],[-.18,.11,.05],[0,0],'boot'],['box',[.26,.22,.4],[.18,.11,.05],[0,0],'boot']];
+const grp=new T3.Group();scn.add(grp);
+const mats={};const grad=(()=>{const d=new Uint8Array([70,70,70,255,160,160,160,255,255,255,255,255]);const t=new T3.DataTexture(d,3,1,T3.RGBAFormat);t.minFilter=t.magFilter=T3.NearestFilter;t.needsUpdate=true;return t})();
+const mat=(m,c)=>{const k=m+c;if(mats[k])return mats[k];const o={color:C[c]};let r;
+ if(m=='box')r=new T3.MeshLambertMaterial(o);else if(m=='low')r=new T3.MeshStandardMaterial({...o,flatShading:true,roughness:.85});else if(m=='toon')r=new T3.MeshToonMaterial({...o,gradientMap:grad});else r=new T3.MeshStandardMaterial({...o,roughness:c=='skin'?.45:c=='boot'?.35:.7,metalness:0});return mats[k]=r};
+const geo=(m,p)=>{const[s,a]=p;const lo=m=='low';
+ if(m=='box'){if(s=='sph'||s=='hair')return new T3.BoxGeometry(a[0]*1.8,a[0]*(s=='hair'?.9:1.8),a[0]*1.8);if(s=='cap')return new T3.BoxGeometry(a[0]*2,a[1]+a[0]*2,a[0]*1.6);if(s=='tor')return new T3.BoxGeometry(a[0]*2.2,a[1]*2,a[0]*2.2);return new T3.BoxGeometry(...a)}
+ if(s=='sph')return new T3.SphereGeometry(a[0],lo?7:32,lo?5:20);if(s=='hair')return new T3.SphereGeometry(a[0],lo?7:32,lo?4:16,0,Math.PI*2,0,Math.PI*.55);
+ if(s=='cap')return new T3.CapsuleGeometry(a[0],a[1],lo?1:8,lo?6:24);if(s=='tor')return new T3.TorusGeometry(a[0],a[1],lo?4:12,lo?8:32);return new T3.BoxGeometry(...a)};
+const place=(o,p)=>{o.position.set(...p[2]);o.rotation.set(p[3][1],0,p[3][0])};
+const sdf=(p,v)=>{const l=v.clone().sub(new T3.Vector3(...p[2])).applyEuler(new T3.Euler(-p[3][1],0,-p[3][0],'ZYX'));const a=p[1];
+ if(p[0]=='sph')return l.length()-a[0];if(p[0]=='hair')return l.y<-.08?1:l.length()-a[0];if(p[0]=='cap'){const y=Math.max(-a[1]/2,Math.min(a[1]/2,l.y));return Math.hypot(l.x,l.y-y,l.z)-a[0]}
+ if(p[0]=='tor'){const q=Math.hypot(l.x,l.y)-a[0];return Math.hypot(q,l.z)-a[1]}return Math.max(Math.abs(l.x)-a[0]/2,Math.abs(l.y)-a[1]/2,Math.abs(l.z)-a[2]/2)};
+const build=m=>{grp.clear();
+ if(m=='vox'){const s=.1,cells=[];const v=new T3.Vector3();for(let x=-.8;x<=.8;x+=s)for(let y=0;y<=2.95;y+=s)for(let z=-.6;z<=.45;z+=s){v.set(x+s/2,y+s/2,z+s/2);let hit=null;for(let i=P.length-1;i>=0;i--){if(sdf(P[i],v)<s*.35){hit=P[i];break}}if(hit)cells.push([v.clone(),hit[4]])}
+  const im=new T3.InstancedMesh(new T3.BoxGeometry(s*.97,s*.97,s*.97),new T3.MeshLambertMaterial(),cells.length);const d=new T3.Object3D(),c=new T3.Color();
+  cells.forEach((e,i)=>{d.position.copy(e[0]);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,c.setHex(C[e[1]]))});grp.add(im);return}
+ P.forEach(p=>{const g=geo(m,p),o=new T3.Mesh(g,mat(m,p[4]));place(o,p);grp.add(o);
+  if(m=='toon'&&p[4]!='eye'){const ol=new T3.Mesh(g,new T3.MeshBasicMaterial({color:0x15120f,side:T3.BackSide}));place(ol,p);ol.scale.setScalar(1+.03/Math.max(.08,p[1][0]));grp.add(ol)}})};
+let cur='';setMode=m=>{if(m==cur)return;cur=m;build(m);sw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==m));const d=DM.find(x=>x[0]==m);cap.textContent=d[1]+'：'+d[2]};
+setMode('toon');
+let rotY=.5,drag=null,auto=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+cv.addEventListener('pointerdown',e=>{drag=e.clientX;cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(drag!=null){rotY+=(e.clientX-drag)*.01;drag=e.clientX}});cv.addEventListener('pointerup',()=>{drag=null});
+const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};const ro2=new ResizeObserver(size);ro2.observe(cv);
+const loop=t=>{if(auto&&drag==null)rotY+=.006;grp.rotation.y=rotY;grp.position.y=Math.sin(t/600)*.02;rd.render(scn,cam);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+}
+</script>
+</body>
+</html>

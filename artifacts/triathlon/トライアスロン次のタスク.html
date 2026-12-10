@@ -1,0 +1,100 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>トライアスロン次のタスク</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=M+PLUS+1p:wght@400;700&display=swap">
+<style>
+/* layout: 分野ごとのタスク一覧。左に順位、右に担当のしるし */
+:root{
+  --paper:#f3f6f5; --paper2:#fbfcfc; --ink:#26323a; --night:#131b20; --night2:#1b262c; --moon:#e3ebea;
+  --turq:#22aaa6; --blue:#2f6fb8; --deep:#173a63; --gold:#c9a646; --rose:#d9707a; --leaf:#4fae84;
+  --bg:var(--paper); --card:var(--paper2); --fg:var(--ink); --mute:#5e6e76; --line:#d9e3e3;
+  --disp:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+  --body:"M PLUS 1p","Hiragino Sans","Noto Sans JP",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:var(--night); --card:var(--night2); --fg:var(--moon); --mute:#9aabb0; --line:#2a3940; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:var(--night); --card:var(--night2); --fg:var(--moon); --mute:#9aabb0; --line:#2a3940; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.55}
+.wrap{max-width:540px;margin:0 auto;padding-block:22px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:20px}
+h1,h2{font-family:var(--disp);margin:0;text-wrap:balance}
+h1{font-size:1.5rem}
+h2{font-size:1.05rem;color:var(--turq);margin-bottom:8px}
+.tag{font-size:.72rem;letter-spacing:.12em;color:var(--mute)}
+.badge{display:inline-block;font-size:.72rem;border:1.5px solid var(--gold);color:var(--gold);border-radius:999px;padding:0 8px;font-weight:700}
+.who{display:flex;flex-wrap:wrap;gap:10px;font-size:.78rem;color:var(--mute)}
+.who i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.list{display:flex;flex-direction:column;gap:6px}
+.t{display:grid;grid-template-columns:2em 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.t .n{font-family:var(--disp);font-weight:900;color:var(--mute);text-align:center;font-variant-numeric:tabular-nums}
+.t .n.top{color:#fff;background:var(--turq);border-radius:8px}
+.t b{font-weight:700;font-size:.92rem;display:block}
+.t small{color:var(--mute);font-size:.78rem}
+.t div{min-width:0}
+.p{font-size:.7rem;border-radius:6px;padding:2px 6px;color:#fff;white-space:nowrap;font-weight:700}
+.c{background:var(--blue)} .u{background:var(--rose)} .k{background:var(--leaf)} .g{background:var(--gold)}
+.note{font-size:.84rem;color:var(--mute);border-left:3px solid var(--turq);padding-left:10px;margin:0}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="tag">2026-10-25</div>
+    <h1>次のタスク 21 <span class="badge">提案</span></h1>
+  </header>
+  <div class="who">
+    <span><i style="background:var(--blue)"></i>Claude</span>
+    <span><i style="background:var(--leaf)"></i>サイト担当</span>
+    <span><i style="background:var(--gold)"></i>GPT（絵）</span>
+    <span><i style="background:var(--rose)"></i>あなた</span>
+  </div>
+  <p class="note">番号＝おすすめの順。ターコイズの番号は、いま決まっている作業（v0.39〜0.41）の次にすぐやると効果が大きいもの。</p>
+
+  <section>
+    <h2>物語の中身</h2>
+    <div class="list">
+      <div class="t"><span class="n top">1</span><div><b>9人の一生年表</b><small>0〜80歳の主なできごと。一生の地図の中身。先の話は伏せる</small></div><span class="p c">Claude</span></div>
+      <div class="t"><span class="n top">2</span><div><b>第3〜6話の原稿</b><small>1か月分を先に書きためて、毎週止まらないように</small></div><span class="p c">Claude</span></div>
+      <div class="t"><span class="n">7</span><div><b>町の人の話 5本</b><small>船頭マツなど脇役の目線。読者が自分を重ねやすい大人の話</small></div><span class="p c">Claude</span></div>
+      <div class="t"><span class="n">8</span><div><b>「あなたならどうする」3つ</b><small>4話ごとの分かれ道と、選ばれた後の話の筋</small></div><span class="p c">Claude</span></div>
+      <div class="t"><span class="n">10</span><div><b>ノート 04〜12</b><small>壮年・老年まで年齢をすべてうめる。どれも「親として」の欄つき</small></div><span class="p c">Claude</span></div>
+      <div class="t"><span class="n">12</span><div><b>今日のごはん 04〜10</b><small>5か国それぞれの家庭の味をそろえる</small></div><span class="p c">Claude</span></div>
+      <div class="t"><span class="n">13</span><div><b>おやすみの話 04〜09</b><small>9人全員分</small></div><span class="p c">Claude</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>届ける</h2>
+    <div class="list">
+      <div class="t"><span class="n top">3</span><div><b>副題とハッシュタグを決める</b><small>案：「九つの光」 #トライアスロン九つの光</small></div><span class="p u">あなた</span></div>
+      <div class="t"><span class="n top">4</span><div><b>Instagram と Facebook を作る</b><small>無料。アイコンはアカリ</small></div><span class="p u">あなた</span></div>
+      <div class="t"><span class="n">5</span><div><b>9人の紹介の絵</b><small>1日1人投稿するための絵。依頼ページの作業1・2</small></div><span class="p g">GPT</span></div>
+      <div class="t"><span class="n">9</span><div><b>名前の読み</b><small>9人と地名を、5か国の読みのローマ字で</small></div><span class="p c">Claude</span></div>
+      <div class="t"><span class="n">15</span><div><b>繁体字版の準備</b><small>台湾・香港向けに、第1話とキャラ紹介から訳す</small></div><span class="p c">Claude</span></div>
+      <div class="t"><span class="n">16</span><div><b>縦読み漫画サイトの調査</b><small>LINEマンガなど、無料で投稿できる所と決まり</small></div><span class="p c">Claude</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>サイト</h2>
+    <div class="list">
+      <div class="t"><span class="n">6</span><div><b>共有用の絵</b><small>リンクを貼ると絵つきで出る形（SNSの前に必要）</small></div><span class="p k">サイト担当</span></div>
+      <div class="t"><span class="n">11</span><div><b>読みやすさの点検</b><small>30〜50代向けに、文字の大きさと行間を見直す</small></div><span class="p k">サイト担当</span></div>
+      <div class="t"><span class="n">14</span><div><b>夜モードとおやすみの話</b><small>夜は自動で夜の黒に。寝る前の話が出る</small></div><span class="p k">サイト担当</span></div>
+      <div class="t"><span class="n">17</span><div><b>料理図鑑のページ</b><small>今日のごはんを集めて、作り方つきで並べる</small></div><span class="p k">サイト担当</span></div>
+      <div class="t"><span class="n">18</span><div><b>ボタンのいたずら対策</b><small>「わたしもそうだった」は1人1回。無料の範囲で</small></div><span class="p k">サイト担当</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>守る・測る</h2>
+    <div class="list">
+      <div class="t"><span class="n">19</span><div><b>未成年の描き方チェック表</b><small>文・絵・SNSを公開前に毎回確認する表</small></div><span class="p c">Claude</span></div>
+      <div class="t"><span class="n">20</span><div><b>SNSごとの決まりの確認</b><small>性教育の内容が、各SNSの規約に引っかからないか</small></div><span class="p c">Claude</span></div>
+      <div class="t"><span class="n">21</span><div><b>読者数を測る</b><small>無料の解析で、週ごとの読者数を見る</small></div><span class="p k">サイト担当</span></div>
+    </div>
+  </section>
+</div>
+
+</body></html>

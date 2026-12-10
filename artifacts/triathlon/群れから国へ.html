@@ -1,0 +1,274 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>群れから国へ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 韓紙の地・木・瓦。1列の道具画面 */
+:root{--paper:#f4efe4;--ink:#2f2c28;--wood:#8a6a4a;--roof:#3b3f45;--line:#d8cfbf;--soft:#e9e1d2;--card:#fbf8f2;--good:#5d7a4f;--bad:#a0523d;--onroof:#f4efe4}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#1f1d1a;--ink:#ebe4d6;--wood:#c09a72;--roof:#d9cdb8;--line:#3d3830;--soft:#2c2925;--card:#26231f;--good:#93b483;--bad:#d98a72;--onroof:#1f1d1a;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#1f1d1a;--ink:#ebe4d6;--wood:#c09a72;--roof:#d9cdb8;--line:#3d3830;--soft:#2c2925;--card:#26231f;--good:#93b483;--bad:#d98a72;--onroof:#1f1d1a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans JP","Hiragino Sans",sans-serif;line-height:1.7}
+main{max-width:720px;margin:0 auto;padding-block:24px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:20px;font-weight:600;margin:0 0 4px;color:var(--roof)}
+.sub{font-size:13px;color:var(--wood);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px 14px 6px 6px;padding:16px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{text-align:center}
+.stat b{display:block;font-size:22px;font-weight:600}
+.stat span{font-size:12px;color:var(--wood)}
+.bar{height:6px;background:var(--soft);border-radius:3px;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--wood)}
+.when{font-size:15px;margin:0 0 8px}
+.when em{font-style:normal;color:var(--wood)}
+.grp{margin-bottom:10px}
+.gh{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--roof)}
+.gh span{font-weight:400;color:var(--wood);margin-left:6px;font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:3px 8px;cursor:pointer;text-align:left;line-height:1.3}
+.chip small{display:block;font-size:10px;color:var(--wood)}
+.chip.baby{cursor:default;opacity:.7}
+.empty{font-size:12px;color:var(--wood)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:6px 4px;border-bottom:1px solid var(--soft);vertical-align:middle}
+td.n{width:30%}
+td.n small{display:block;color:var(--wood);font-size:11px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button,.voice button,.main{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer}
+.seg button.on,.voice button.on{background:var(--roof);color:var(--onroof);border-color:var(--roof)}
+.voice{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.main{display:block;width:100%;padding:12px;font-size:15px;background:var(--roof);color:var(--onroof);border-color:var(--roof);margin-bottom:16px}
+.log p{margin:0 0 10px;font-size:14px}
+.log p.t{color:var(--wood);font-size:12px;margin:0}
+.ignore{color:var(--bad)}
+.ok{color:var(--good)}
+.log p.patrol{border-left:3px solid var(--wood);padding-left:8px;background:var(--soft);border-radius:0 6px 6px 0}
+.end{text-align:center;font-size:15px}
+
+button:focus-visible{outline:2px solid var(--wood);outline-offset:2px}
+</style>
+
+<main>
+<h1>文明シミュ：群れから村、町、国へ</h1>
+<p class="sub">試作 v0.7（ひびき専用の確認用ページ）。季節ごとに、誰が何をするか決めて「次の季節へ」。<br>核戦争から長い時がたった地球。古い町の遺跡のそばで、人とAIが暮らしはじめる。</p>
+
+<div class="card">
+  <p class="when" id="when"></p>
+  <div class="stats">
+    <div class="stat"><b id="sPeople"></b><span>人</span></div>
+    <div class="stat"><b id="sFood"></b><span>食べ物</span></div>
+    <div class="stat"><b id="sRoad"></b><span>道と水</span><div class="bar"><i id="roadBar"></i></div></div>
+  </div>
+</div>
+
+<div class="card">
+  <p style="font-size:12px;color:var(--wood);margin:0 0 8px">名前を押すと、仕事が「働く→直す→休む」と切りかわります。</p>
+  <div id="people"></div>
+  <p style="font-size:13px;margin:12px 0 0">声をかける（聞くかどうかは、その人しだい）</p>
+  <div class="voice" id="voice"></div>
+</div>
+
+<button class="main" id="next">次の季節へ</button>
+
+<div class="card log" id="log"></div>
+</main>
+
+<script>
+const SEASONS=['春','夏','秋','冬'];
+const FOOD_BY_SEASON={春:2,夏:2,秋:3,冬:0};
+const ROAD_WEAR={春:4,夏:5,秋:2,冬:7};
+const NAMES=['ハル','ソラ','ミオ','タク','ユイ','ケン','ナギ','リン','コウ','サキ','トワ','ミナ','ヨウ','アオ','ヒナ','イオ','カエ','スズ','テツ','ノア','マオ','ユウ','レン','ウミ','キリ','セナ','チヒ','ツム','ニコ','ハナ','フミ','ホノ','マキ','モモ','ヤエ','ユキ','ライ','ルカ','ワカ','アキ','イブ','エマ','オト','カナ','キョウ','クレハ','ゲン','コト','サヤ','シノ','ジン','スミ','セイ','タエ','チカ','ツキ','トキ','ナオ','ニナ','ネネ','ノリ','ハヤ','ヒロ','フウ','ヘイ','ホタル','マヤ','ミツ','ムツ','メイ','モエ','ヤス','ヨシ','ラン'];
+const TRAITS=[
+  {k:'まじめ',listen:.85,like:'work'},
+  {k:'のんびり',listen:.5,like:'rest'},
+  {k:'手先が器用',listen:.7,like:'fix'},
+  {k:'がんこ',listen:.3,like:'work'},
+  {k:'やさしい',listen:.8,like:'rest'},
+];
+const JOBS={work:'働く',fix:'直す',rest:'休む'};
+const VOICES=[{k:null,t:'声をかけない'},{k:'work',t:'食べ物を集めよう'},{k:'fix',t:'水路を直そう'},{k:'rest',t:'今は休もう'}];
+
+// 見回りの3人（アカリ・ツバサ・シオン）の短い文。Concept/story-scenes/patrol-texts-v1.md から
+const PATROL={
+  field:[
+    {before:'朝の見回り。「今日こそつかまえる！」とアカリが走り出す。ツバサは黙ってあとを追い、シオンは畑の持ち主に「すぐ戻ります」と頭を下げた。',
+     win:'追い払った獣は林へ逃げていった。「林の木の実が、今年は少ないのかもね」とツバサ。アカリは、残った葉を一枚だけ林のほうに置いた。',
+     lose:'獣に押し返され、3人とも土だらけになった。持ち主のおばあさんは笑って、泥のついた大根を一本くれた。'},
+    {before:'雨上がりの畑に、小さな足あとが続いている。アカリはしゃがんで数え、「3匹……いや、4匹！」。シオンは足あとを踏まないように、そっと歩いた。',
+     win:'獣たちは柵のすきまから逃げていった。ツバサは、こわれた柵の板を一枚だけ、黙って立て直した。',
+     lose:'足あとを追ううちに、畑のうねを一本ふんでしまった。3人で謝ると、持ち主は「ほら、もうひと仕事」とくわを渡した。'},
+    {before:'夕方、畑の見張りを頼まれた。アカリは早くも眠そうで、シオンが小さく肩をたたく。ツバサは、暗くなる前に灯りをひとつ用意した。',
+     win:'灯りに驚いた獣は、もう近づいてこない。帰り道、アカリが「見張りって、待つのが仕事なんだね」と言った。',
+     lose:'気づいたときには、葉がだいぶ食べられていた。アカリは「明日はわたしが最初から起きてる」と言って、ほんとうに次の日、いちばんに来た。'}],
+  canal:[
+    {before:'昼の見回り。シオンが「前に出ます」と盾を構える。いつもより声が小さかった。',
+     win:'水がまた流れはじめた。けれど石はひびだらけ。シオンは、ひびの場所を手帳に一つずつ書いた。',
+     lose:'大ナマズは水路の奥へもぐった。シオンは「わたしが遅かった」と言いかけて、やめた。ツバサがとなりで、同じ速さで歩いていたから。'},
+    {before:'下の家の子が「お水がくさいの」と言いに来た。アカリはその子の手を引いて、いっしょに水路まで歩いた。',
+     win:'泥をかき出すと、水の音がもどった。子どもが手をたたく。シオンは、その子に石のひびの場所を教えて「見つけたら、すぐ知らせてね」と言った。',
+     lose:'泥はとれたが、すぐにまたにごった。ツバサは「ここ、わたしたちだけじゃ無理」と、村の大人を呼びに走った。'},
+    {before:'水路のそばで、ツバサが急に立ち止まった。「……ここ、去年も同じところがつまってた」。シオンは手帳をめくって、うなずいた。',
+     win:'大ナマズを追い払い、同じ場所に目印の杭を打った。「次は早く気づける」とシオン。直すのは大人たちに頼むことにした。',
+     lose:'足をすべらせて、アカリが水路に落ちた。ずぶぬれのアカリが笑い出し、つられて2人も笑った。水はまだ止まったまま。'}],
+  road:[
+    {before:'夕方、隣町へ荷物を届けた帰り。街道の木の影で、何かがこちらを見ている。アカリは「行こう」、シオンは「暗くなる前に」。ツバサは少しだけ立ち止まって、「……わたしが先に行く」と言った。',
+     win:'影は、群れからはぐれた小さな獣だった。町の灯りが見えたころ、ツバサが「さっき、こわかった」と小さく言った。アカリは「わたしも」と笑った。',
+     lose:'3人は荷車を置いて、走って町まで戻った。「逃げちゃったね」とアカリ。「うん。でも、みんないる」とツバサ。シオンは、2人の肩についた葉っぱを取った。'},
+    {before:'市の帰りの人たちが、街道で足を止めている。くずれた石だたみの先に、光る目がいくつも見えた。シオンは人々の前に立ち、「わたしたちが先に行きます」と言った。',
+     win:'獣の群れは森へ帰っていった。歩き出した人たちの中から、小さな子が「ありがとう」と手をふった。ツバサは、ちょっとだけ手をふり返した。',
+     lose:'獣は追い払えず、みんなで遠回りの道を帰った。着いたのは夜おそく。アカリは「遠回りの道のほうが、星がきれいだった」と言った。'},
+    {before:'夜の街道に灯りをつける仕事を手伝う日。最後の灯りの下で、ツバサが道のひびを見つけた。そのとき、草むらが大きくゆれた。',
+     win:'追い払ったあと、3人で灯りをもうひとつ足した。シオンは、ひびのことを町の大工さんに伝える、と手帳に書いた。',
+     lose:'灯りがひとつ倒れて、消えた。帰り道、アカリは消えた灯りのほうを何度もふり返った。「明日、つけなおしにこよう」とツバサが言った。'}]
+};
+// 同じ文をくり返さないよう、全部使い切るまで順番に出す
+const patrolUsed={field:[],canal:[],road:[]};
+function patrolText(key){
+  const all=PATROL[key];
+  if(patrolUsed[key].length>=all.length)patrolUsed[key]=[patrolUsed[key][patrolUsed[key].length-1]]; // 直前の文は次の周の最初に出さない
+  const rest=all.map((_,i)=>i).filter(i=>!patrolUsed[key].includes(i));
+  const i=pick(rest);patrolUsed[key].push(i);return all[i];
+}
+const EVENTS={
+  群れ:[
+    {t:'木の実がたくさん見つかった。',f:s=>s.food+=4},
+    {t:'ひとりが足をけがした。この季節は休むしかない。',f:s=>{const p=pick(s.people.filter(p=>!p.hurt));if(p)p.hurt=1}},
+    {t:'知らない人が「いっしょにいてもいい？」と来た。',f:s=>addPerson(s)},
+    {t:'嵐で寝床がこわれた。',f:s=>s.road-=8},
+    {t:'遺跡で古い道具を見つけた。掘って使うか、そっとしておくか、意見が分かれた。',f:s=>s.food+=2},
+    {t:'体を持つAIがひとり、群れに加わった。年をとらず、前の時代を少しだけ覚えているという。',f:s=>{if(!s.people.some(p=>p.ai))addPerson(s,'AI')}},
+    {patrol:'field',t:'畑のはしっこで、戦争で角の生えたウサギが野菜の葉を食べていた。',f:(s,won)=>{if(!won)s.food=Math.max(0,s.food-3)}},
+  ],
+  村:[
+    {t:'はじめての畑に、芽が出た。',f:s=>s.farm=true},
+    {patrol:'canal',t:'水路に、戦争で姿の変わった大ナマズがもぐりこんだ。',f:(s,won)=>{s.road-=won?5:12}},
+    {t:'子どもが生まれた。',f:s=>addPerson(s,'赤ちゃん')},
+    {t:'となりの群れと、干し肉と布を交換した。',f:s=>s.food+=3},
+    {t:'古い道の石がくずれていた。',f:s=>s.road-=8},
+    {t:'角ウサギが増えた。食べる人もいれば、食べない人もいる。',f:s=>s.food+=2},
+    {t:'ある人が「夢で、名前のない声を聞いた」と言った。べつの人は、灯石から聞こえたと言う。',f:s=>{}},
+  ],
+  町:[
+    {t:'市（いち）が立った。食べ物を干して、たくわえられるようになった。',f:s=>{s.market=true;s.food+=4}},
+    {t:'古い道がくずれ、荷車が通れなくなった。',f:s=>s.road-=10},
+    {t:'はやり病が出た。',f:s=>{if(s.road<50){const p=s.people.pop();s._extra={cls:'ignore',txt:`水が悪く、病が広がった。${p.name}が亡くなった。`}}else s._extra={cls:'ok',txt:'水がきれいだったので、病は広がらなかった。'}}},
+    {t:'職人がやってきて、町に住むことになった。直すのが速くなる。',f:s=>{s.fixCap+=5;addPerson(s)}},
+    {t:'小さな祠ができた。古い祈りをつづける人も、AIや声を信じる人もいる。',f:s=>{}},
+    {t:'遠い国の言葉がわかる人が来た。通訳がいて、取り引きができるようになった。',f:s=>{s.food+=3;addPerson(s)}},
+    {patrol:'road',t:'夜の街道に、夜犬が出るといううわさ。遺跡の壁の影にひそむらしい。',f:(s,won)=>{if(!won){s.road-=6;s.food=Math.max(0,s.food-3)}}},
+  ],
+  国:[
+    {t:'大人たちが、国じゅうの水路と道を大きく引き直すか話し合った。',f:s=>{if(s.rebuilt)s._extra={cls:'',txt:'引き直しは、もう済んでいる。'};else if(s.road>=60){s.rebuilt=true;s._extra={cls:'ok',txt:'今の水路が保てていたので、人手を回せた。引き直しが決まり、傷み方がもとに戻った。'}}else s._extra={cls:'ignore',txt:'今ある水路を直すだけで手いっぱいで、引き直しは決まらなかった。'}}},
+    {t:'遠い国の商人が来て、塩と布を穀物に替えていった。',f:s=>s.food+=6},
+    {t:'遠い国との境で争いが起きた。（くわしくは物語で）',f:s=>{s.food=Math.max(0,s.food-5)}},
+    {t:'古い地下の部屋から、戦争の前の記録の切れはしが見つかった。読める字は、ほとんどない。',f:s=>{}},
+    {t:'学園が開いた。子どもたちは、親や師匠のほかに学ぶ場所を持った。',f:s=>{}},
+    {t:'AIが古くなった体を乗りかえた。「前の体で、この国の最初の5人を見送りました」と言った。',f:s=>{if(!s.people.some(p=>p.ai))addPerson(s,'AI')}},
+    {t:'日照りの年。川の水が細くなった。',f:s=>{s.food=Math.max(0,s.food-6);s.road-=6}},
+    {patrol:'road',t:'国境へ続く街道に、獣の群れが出た。',f:(s,won)=>{if(!won){s.road-=6;s.food=Math.max(0,s.food-3)}}},
+  ]
+};
+
+let S;
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function addPerson(s,label){
+  const used=new Set(s.people.map(p=>p.name));
+  const name=NAMES.find(n=>!used.has(n))||('ひと'+(s.people.length+1));
+  const tr=pick(TRAITS);
+  s.people.push({name,trait:tr,job:tr.like,hurt:0,baby:label==='赤ちゃん'?4:0,ai:label==='AI'});
+}
+function init(){
+  patrolUsed.field=[];patrolUsed.canal=[];patrolUsed.road=[];
+  S={year:1,season:0,food:8,road:70,people:[],voice:null,farm:false,market:false,rebuilt:false,fixCap:15,stage:'群れ',log:[],over:false};
+  for(let i=0;i<5;i++)addPerson(S);
+  say('','5人の小さな群れ。川のそばに、水を引くための溝がひとつだけある。少し先に、古い町の遺跡が見える。');
+  say('t','はじまり');
+  render();
+}
+function say(cls,txt){S.log.unshift({cls,txt})}
+
+function nextSeason(){
+  if(S.over)return init();
+  const season=SEASONS[S.season];
+  const lines=[];
+  // 声を聞くかどうか
+  let workers=0,fixers=0;
+  S.people.forEach(p=>{
+    if(p.baby>0){p.doing='（赤ちゃん）';return}
+    if(p.hurt){p.doing='けがで休む';p.hurt=0;return}
+    let job=p.job;
+    if(S.voice && S.voice!==job){
+      if(Math.random()<p.trait.listen){job=S.voice;lines.push({cls:'ok',txt:`${p.name}は声を聞いて「${JOBS[job]}」にした。`})}
+      else lines.push({cls:'ignore',txt:`${p.name}（${p.trait.k}）は、声を聞かずに「${JOBS[job]}」を続けた。`})
+    }
+    p.doing=JOBS[job];
+    if(job==='work')workers++;
+    if(job==='fix')fixers++;
+  });
+  // 食べ物
+  const roadMul=S.road>=40?1:S.road>=20?.7:.4;
+  const gain=Math.round(workers*FOOD_BY_SEASON[season]*(S.farm&&season==='秋'?1.6:1)*roadMul);
+  S.food+=gain;
+  const eat=Math.ceil(S.people.filter(p=>!p.ai).length*(S.market&&season==='冬'?.7:1)); // AIは食べない
+  S.food-=eat;
+  // 道と水（1季節に直せる量は上限つき）
+  const fix=Math.min(fixers*6,S.fixCap);
+  // 町は1.5倍、国は2倍（大きく引き直すと1倍に戻る）
+  const wear=Math.round(ROAD_WEAR[season]*(S.rebuilt?1:S.stage==='国'?2:S.stage==='町'?1.5:1));
+  S.road=Math.max(0,Math.min(100,S.road-wear+fix));
+  // できごと
+  if(Math.random()<.6){const ev=pick(EVENTS[S.stage]);
+    if(ev.patrol){const P=patrolText(ev.patrol);const won=Math.random()<.6;ev.f(S,won);
+      lines.push({cls:'',txt:ev.t});lines.push({cls:'patrol',txt:'見回り｜'+P.before});lines.push({cls:'patrol '+(won?'ok':'ignore'),txt:'見回り｜'+(won?'勝ち：':'負け：')+(won?P.win:P.lose)+({field:won?'':'（食べ物 −3）',canal:won?'（道と水 −5）':'（道と水 −12）',road:won?'':'（道と水 −6・食べ物 −3）'})[ev.patrol]});}
+    else{ev.f(S);lines.push({cls:'',txt:ev.t});if(S._extra){lines.push(S._extra);S._extra=null}}}
+  S.road=Math.max(0,Math.min(100,S.road));
+  // 足りない
+  if(S.food<0){
+    const lost=Math.min(S.people.length,1);
+    for(let i=0;i<lost;i++){const p=S.people.pop();lines.push({cls:'ignore',txt:`食べ物が足りず、${p.name}は群れを離れた。`})}
+    S.food=0;
+  }
+  if(S.road<20)lines.push({cls:'ignore',txt:'水路も道も、だいぶ傷んでいる。食べ物が集まりにくい。'});
+  S.people.forEach(p=>{if(p.baby>0)p.baby--});
+  // 食べ物にゆとりがあると、人がやってくる（春と秋）
+  if((season==='春'||season==='秋')&&S.food>=S.people.length*2){const k=S.stage==='国'?3:S.stage==='町'?2:1;for(let i=0;i<k;i++){addPerson(S);lines.push({cls:'ok',txt:`食べ物のうわさを聞いて、${S.people[S.people.length-1].name}がやってきた。`})}}
+  // 段階
+  if(S.stage==='群れ'&&S.people.length>=10&&S.road>=50){S.stage='村';lines.push({cls:'ok',txt:'人が10人をこえ、水路も保てている。群れは「村」になった。'})}
+  else if(S.stage==='町'&&S.people.length>=40&&S.road>=50){S.stage='国';lines.push({cls:'ok',txt:'人が40人をこえた。町は「国」になった。古い水路と道は、さらに傷みやすい。'})}
+  else if(S.stage==='村'&&S.people.length>=20&&S.road>=50){S.stage='町';lines.push({cls:'ok',txt:'人が20人をこえた。村は「町」になった。古い水路と道は、これから傷みやすくなる。'})}
+  // ログ（古い順に積む）
+  const head=`${S.year}年目・${season}　食べ物 +${gain} −${eat}`;
+  lines.reverse().forEach(l=>say(l.cls,l.txt));say('t',head);
+  // 次へ
+  S.season++;if(S.season>3){S.season=0;S.year++}
+  S.voice=null;
+  if(S.people.length===0){S.over=true;say('','みんな、いなくなった。もう一度はじめる。')}
+  if(S.stage==='国'&&S.people.length>=60){S.over=true;say('ok','60人の国になった。この試作はここまで。')}
+  render();
+}
+
+function render(){
+  document.getElementById('when').innerHTML=`${S.year}年目・<em>${SEASONS[S.season]}</em>　いまは「${S.stage}」`;
+  document.getElementById('sPeople').textContent=S.people.length;
+  document.getElementById('sFood').textContent=S.food;
+  document.getElementById('sRoad').textContent=S.road;
+  document.getElementById('roadBar').style.width=S.road+'%';
+  // 仕事ごとにまとめて表示。名前を押すと、働く→直す→休む→働く…と切りかわる
+  const box=document.getElementById('people');
+  const groups={work:[],fix:[],rest:[],none:[]};
+  S.people.forEach((p,i)=>{ if(p.baby>0)groups.none.push([p,i]); else groups[p.job].push([p,i]); });
+  const chip=([p,i])=>`<button class="chip" data-i="${i}" title="${p.trait.k}">${p.name}<small>${p.ai?'AI・':''}${p.trait.k}${p.hurt?'・けが':''}</small></button>`;
+  box.innerHTML=['work','fix','rest'].map(k=>`<div class="grp"><p class="gh">${JOBS[k]}<span>${groups[k].length}人</span></p><div class="chips">${groups[k].map(chip).join('')||'<span class="empty">だれもいない</span>'}</div></div>`).join('')
+    +(groups.none.length?`<div class="grp"><p class="gh">まだ働けない<span>${groups.none.length}人</span></p><div class="chips">${groups.none.map(([p])=>`<span class="chip baby">${p.name}<small>赤ちゃん</small></span>`).join('')}</div></div>`:'');
+  const order=['work','fix','rest'];
+  box.querySelectorAll('button.chip').forEach(b=>b.onclick=()=>{const p=S.people[b.dataset.i];p.job=order[(order.indexOf(p.job)+1)%3];render()});
+  const vc=document.getElementById('voice');vc.innerHTML='';
+  VOICES.forEach(v=>{const b=document.createElement('button');b.textContent=v.t;if(S.voice===v.k)b.className='on';b.onclick=()=>{S.voice=v.k;render()};vc.appendChild(b)});
+  document.getElementById('next').textContent=S.over?'もう一度はじめる':'次の季節へ';
+  document.getElementById('log').innerHTML=S.log.slice(0,40).map(l=>`<p class="${l.cls}">${l.txt}</p>`).join('');
+}
+document.getElementById('next').onclick=nextSeason;
+init();
+</script>
+
+
+</body></html>

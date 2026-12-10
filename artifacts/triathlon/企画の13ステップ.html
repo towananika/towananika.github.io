@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>企画の13ステップ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: one phone column; legend, then 13 numbered steps on a vertical line, each with status dot and current answer */
+:root{--bg:#f1ece0;--card:#e8e1d0;--fg:#3b362e;--mute:#756d5f;--line:#d3c9b3;--r:#b5543c;--g:#5d7f4e;--b:#3f6b8a;--hi:#a8853a;--f:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;--fd:"Zen Old Mincho","Hiragino Mincho ProN",serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f231e;--card:#2a2f28;--fg:#e4e1d3;--mute:#a49f8e;--line:#3c4238;--r:#d98a6f;--g:#8fb07e;--b:#86aecb;--hi:#d1bf91;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1f231e;--card:#2a2f28;--fg:#e4e1d3;--mute:#a49f8e;--line:#3c4238;--r:#d98a6f;--g:#8fb07e;--b:#86aecb;--hi:#d1bf91;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f);line-height:1.6;margin:0}
+.w{max-width:480px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:12px}
+h1{font-family:var(--fd);font-size:1.4rem;margin:0}
+h2{font-family:var(--fd);font-size:1rem;margin:6px 0 0}
+.sub{color:var(--mute);font-size:.8rem;margin:0}
+.leg{display:flex;gap:12px;font-size:.76rem;color:var(--mute);flex-wrap:wrap}
+.leg i,.s i.d{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.ok{background:var(--g)}.cand{background:var(--hi)}.no{background:var(--r)}
+.steps{list-style:none;margin:0;padding:0;position:relative;display:grid;gap:8px}
+.steps::before{content:"";position:absolute;left:15px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.s{position:relative;display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:start}
+.n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85rem;color:var(--bg);position:relative;z-index:1}
+.c{background:var(--card);border-radius:12px;padding:8px 12px}
+.c b{font-size:.95rem}.c small{display:block;color:var(--mute);font-size:.72rem}
+.c span{display:block;font-size:.84rem;margin-top:2px}
+.ph{font-size:.72rem;color:var(--mute);margin:4px 0 0 42px}
+.src{background:var(--card);border-radius:12px;padding:10px 12px;font-size:.78rem}
+.src li{margin-bottom:2px}
+.note{font-size:.72rem;color:var(--mute)}
+</style>
+<div class="w">
+<header><h1>ゲーム企画を、最初から</h1><p class="sub">はじめてゲームを作る人向けの本の考え方を、13のステップに並べました（2026-11-15）。上から順に決めていきます。</p></header>
+<div class="leg"><span><i class="ok"></i>決まった</span><span><i class="cand"></i>候補あり（確かめたい）</span><span><i class="no"></i>まだ</span></div>
+
+<h2>A 何を感じてほしいか</h2>
+<ol class="steps">
+<li class="s"><div class="n no">1</div><div class="c"><small>体験：遊び終わったとき、何を感じていてほしいか</small><b>いちばん大事な気持ち</b><span>候補：全開で走る気持ちよさ／人との絆／一生が流れていく切なさ</span></div></li>
+<li class="s"><div class="n ok">2</div><div class="c"><small>だれが遊ぶか</small><b>30〜50代、日本・韓国・台湾・香港・中国・ベトナム</b><span>スマホで、すきま時間に</span></div></li>
+<li class="s"><div class="n ok">3</div><div class="c"><small>お手本</small><b>ブルーアーカイブ・NIKKE（遊び方だけ）</b><span>町の見え方はメイプルストーリー2のような、ななめ上から見下ろす形</span></div></li>
+</ol>
+
+<h2>B 何をして遊ぶか</h2>
+<ol class="steps">
+<li class="s"><div class="n cand">4</div><div class="c"><small>核の遊び：30秒くり返して楽しいこと</small><b>走る → 乗る → 着く</b><span>足で走り、乗り物に乗りかえ、全開で目的地へ</span></div></li>
+<li class="s"><div class="n cand">5</div><div class="c"><small>挑戦と報酬：うまくやると何がもらえるか</small><b>早く・ぶつけずに着く → お金と絆</b></div></li>
+<li class="s"><div class="n cand">6</div><div class="c"><small>続ける理由：1日・1か月・一生の目標</small><b>1日＝用事3つ／1か月＝絆の話／一生＝21〜84歳</b></div></li>
+<li class="s"><div class="n ok">7</div><div class="c"><small>はじまり</small><b>最初はキャラだけ。足で走り、あとで乗り物</b><span>車 → 今後は電車・船・飛行機</span></div></li>
+</ol>
+
+<h2>C どんな世界で、だれと</h2>
+<ol class="steps">
+<li class="s"><div class="n ok">8</div><div class="c"><small>世界と物語</small><b>人もロボット（AI）も仲よく暮らす世界</b><span>正式な設定（canon）はすでにある</span></div></li>
+<li class="s"><div class="n ok">9</div><div class="c"><small>キャラ</small><b>アカリ・ツバサ・ナナ（AI）</b><span>体型はまず男女1つずつ。魅力的な体の表現は大人の時期だけ</span></div></li>
+<li class="s"><div class="n ok">10</div><div class="c"><small>舞台</small><b>日常的で現実的な町と道</b><span>レース場ではない。町はななめ上、高速は運転席の目線</span></div></li>
+</ol>
+
+<h2>D どう作って、どう確かめるか</h2>
+<ol class="steps">
+<li class="s"><div class="n cand">11</div><div class="c"><small>お金の形</small><b>無料で最後まで。見た目だけ売る</b><span>ガチャなし・強さは売らない</span></div></li>
+<li class="s"><div class="n no">12</div><div class="c"><small>いちばん小さい試作：これだけで楽しいか</small><b>何を1つだけ作って確かめるか</b><span>候補：町の中を走って乗りかえる5分（試作E）</span></div></li>
+<li class="s"><div class="n no">13</div><div class="c"><small>作る順番と、遊んでもらう人</small><b>だれに遊んでもらい、何を聞くか</b></div></li>
+</ol>
+
+<div class="src"><b>参考にした考え方（要点だけ）</b><ul style="margin:4px 0 0;padding-left:1.1em">
+<li>『The Art of Game Design』：まず「どんな体験か」を決める。いろいろな見方（レンズ）で確かめる</li>
+<li>『Game Design Workshop』：紙や小さな試作で遊んでもらい、直してまた遊ぶ</li>
+<li>『A Theory of Fun』：楽しさは「うまくなっていく」ことから生まれる</li>
+<li>桜井政博さんの考え：「リスクとリターン」、さわってすぐ気持ちいい手ごたえ</li></ul></div>
+<p class="note">赤（まだ）の項目は、チャットで1つずつ質問します。答えが出たら、このページの色を変えていきます。</p>
+</div>
+
+</body></html>

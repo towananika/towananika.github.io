@@ -1,0 +1,153 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>一生の地図デザイン</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=M+PLUS+1p:wght@400;700&display=swap">
+<style>
+/* layout: スマホ1画面の見本。年齢は上から下へ流れる縦の線。下に設計メモ */
+:root{
+  --bg:#f6f7fb; --card:#ffffff; --fg:#1d2233; --mute:#667089; --line:#dfe3ee; --ghost:#c9cfdc;
+  --r:#e2525c; --g:#2f9e6e; --b:#3b6fe0; --gold:#c99a2e;
+  --disp:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+  --body:"M PLUS 1p","Hiragino Sans","Noto Sans JP",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12151f; --card:#1b2030; --fg:#e8ebf5; --mute:#9aa3bd; --line:#2c3347; --ghost:#3a4258;
+  --r:#ff7a82; --g:#5fd19c; --b:#7aa0ff; --gold:#e6bd5c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151f; --card:#1b2030; --fg:#e8ebf5; --mute:#9aa3bd; --line:#2c3347; --ghost:#3a4258;
+  --r:#ff7a82; --g:#5fd19c; --b:#7aa0ff; --gold:#e6bd5c; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.6}
+.wrap{max-width:480px;margin:0 auto;padding-block:24px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:22px}
+h1,h2{font-family:var(--disp);margin:0;text-wrap:balance}
+h1{font-size:1.5rem;font-weight:900}
+h2{font-size:1.1rem}
+.tag{font-size:.72rem;letter-spacing:.12em;color:var(--mute)}
+.ex{display:inline-block;font-size:.7rem;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:0 8px;margin-left:6px;vertical-align:middle}
+.phone{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.top b{font-family:var(--disp);font-size:1.05rem}
+.age{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--mute)}
+.age input{width:110px;accent-color:var(--gold)}
+.age output{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums;min-width:3em}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.75rem;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--body)}
+.dotbtn{cursor:pointer}
+.dotbtn:focus-visible circle{stroke:var(--gold);stroke-width:3}
+.pop{border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:.88rem;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}
+.pop .c{width:14px;height:14px;border-radius:50%}
+.pop small{grid-column:2;color:var(--mute)}
+.memo{display:grid;gap:10px}
+.memo div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:.88rem}
+.memo b{font-family:var(--disp);display:block}
+.memo small{color:var(--mute)}
+@media (prefers-reduced-motion:no-preference){.you{transition:transform .2s}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="tag">画面デザイン案　v0.32</div>
+    <h1>一生の地図<span class="ex">中身は例</span></h1>
+  </header>
+
+  <div class="phone">
+    <div class="top">
+      <b>一生の地図</b>
+      <label class="age" for="age">あなた <input id="age" type="range" min="0" max="80" value="20"><output id="ageOut">20歳</output></label>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--r)"></i>体・熱</span>
+      <span><i style="background:var(--g)"></i>知りたい</span>
+      <span><i style="background:var(--b)"></i>内側・不安</span>
+      <span><i style="background:var(--ghost)"></i>まだ書かれていない</span>
+    </div>
+    <svg id="map" viewBox="0 0 340 540" aria-label="キャラごとの一生の線"></svg>
+    <div class="pop" id="pop" aria-live="polite"></div>
+  </div>
+
+  <section>
+    <h2>設計のきまり</h2>
+    <div class="memo" style="margin-top:10px">
+      <div><b>年齢は上から下へ</b><small>スマホで縦にスクロールして一生をたどる。0歳が上、80歳が下。</small></div>
+      <div><b>線の色＝時期</b><small>幼児〜思春期は細く、青年期がいちばん太い。恋と性の比重がそのまま線の太さになる。</small></div>
+      <div><b>点の色＝心の光</b><small>できごとの点は、その時の気持ちの色。押すとその話へ飛ぶ。</small></div>
+      <div><b>灰色の点＝これからの話</b><small>まだ書かれていない人生が見えて、続きを待つ理由になる。</small></div>
+      <div><b>親から子へ点線</b><small>1期のキャラが親になる年から、2期の子の線が始まる。</small></div>
+      <div><b>金の横線＝あなた</b><small>年齢をずらすと、同じ年のキャラが何をしていたかが分かる。保存は端末だけ。</small></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const Y0 = 30, K = 6, AGE = a => Y0 + a * K;
+const COLOR = { r: "var(--r)", g: "var(--g)", b: "var(--b)", rb: "url(#rb)", x: "var(--ghost)" };
+const STAGES = [[0,6,2],[6,12,3],[12,15,4],[15,30,7],[30,60,5],[60,80,4]];
+// 例のデータ（本物の年表は企画と開発で決める）
+const CAST = [
+  { name: "アカリ", x: 60, events: [
+    [7,"g","渡し船に初めて乗る（回想）"],[13,"b","からだの変化に戸惑う（回想）"],
+    [15,"r","川守隊へ。第1話「一発いこ」"],[17,"rb","好きなのに、こわい"],[22,"g","タクミが生まれる"],[35,"x","まだ書かれていない"],[60,"x","まだ書かれていない"]]},
+  { name: "ツバサ", x: 140, events: [[15,"g","灯台館でアカリと出会う"],[16,"rb","言えない気持ち"],[25,"x","まだ書かれていない"]]},
+  { name: "シオン", x: 220, events: [[15,"g","灯台館でアカリと出会う"],[18,"x","まだ書かれていない"]]},
+  { name: "タクミ", sub: "2期", x: 300, from: 22, parent: 0, events: [[15,"x","2期の始まり"]]}
+];
+const svg = document.getElementById("map"), pop = document.getElementById("pop");
+const NS = "http://www.w3.org/2000/svg";
+const el = (t, a, p = svg) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+
+const defs = el("defs", {});
+const gr = el("linearGradient", { id: "rb", x1: 0, x2: 1 }, defs);
+el("stop", { offset: "0", "stop-color": "var(--r)" }, gr);
+el("stop", { offset: "1", "stop-color": "var(--b)" }, gr);
+
+[0,10,20,30,40,50,60,70,80].forEach(a => {
+  el("line", { x1: 26, x2: 336, y1: AGE(a), y2: AGE(a), stroke: "var(--line)", "stroke-width": 1 });
+  el("text", { x: 0, y: AGE(a) + 4, "font-size": 10, fill: "var(--mute)" }).textContent = a;
+});
+
+CAST.forEach(c => {
+  const start = c.from || 0, offset = c.from || 0;
+  el("text", { x: c.x, y: 14, "font-size": 12, "text-anchor": "middle", fill: "var(--fg)", "font-weight": 700 }).textContent = c.name + (c.sub ? "（" + c.sub + "）" : "");
+  STAGES.forEach(([a, b, w]) => {
+    const y1 = AGE(a + offset), y2 = AGE(Math.min(b + offset, 80));
+    if (y1 >= AGE(80)) return;
+    el("line", { x1: c.x, x2: c.x, y1, y2, stroke: a >= 15 && a < 30 ? "var(--r)" : "var(--line)", "stroke-opacity": a >= 15 && a < 30 ? .35 : 1, "stroke-width": w, "stroke-linecap": "round" });
+  });
+  if (c.parent != null) {
+    const p = CAST[c.parent];
+    el("path", { d: `M${p.x} ${AGE(c.from)} C ${p.x + 80} ${AGE(c.from)}, ${c.x - 60} ${AGE(c.from)}, ${c.x} ${AGE(c.from)}`, fill: "none", stroke: "var(--gold)", "stroke-dasharray": "3 3", "stroke-width": 1.5 });
+  }
+  c.events.forEach(([age, col, text]) => {
+    const g = el("g", { class: "dotbtn", tabindex: 0, role: "button", "aria-label": `${c.name} ${age}歳 ${text}` });
+    el("circle", { cx: c.x, cy: AGE(age + offset), r: col === "x" ? 5 : 7, fill: COLOR[col], stroke: "var(--card)", "stroke-width": 2 }, g);
+    const show = () => { pop.innerHTML = `<span class="c" style="background:${col === "rb" ? "linear-gradient(90deg,var(--r),var(--b))" : COLOR[col]}"></span><b>${c.name}　${age}歳</b><small>${text}</small>`; };
+    g.addEventListener("click", show);
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(); } });
+  });
+});
+
+const you = el("g", { class: "you" });
+el("line", { x1: 26, x2: 336, y1: 0, y2: 0, stroke: "var(--gold)", "stroke-width": 2 }, you);
+el("text", { x: 336, y: -4, "font-size": 10, "text-anchor": "end", fill: "var(--gold)" }, you).textContent = "あなた";
+
+const input = document.getElementById("age"), out = document.getElementById("ageOut");
+function setAge(a) {
+  you.setAttribute("transform", `translate(0 ${AGE(a)})`);
+  out.textContent = a + "歳";
+  const near = CAST.map(c => c.events.find(([e]) => Math.abs(e + (c.from || 0) - a) <= 1 && true) && c).filter(Boolean);
+  const hits = [];
+  CAST.forEach(c => c.events.forEach(([e, col, t]) => { if (e + (c.from || 0) === +a && col !== "x") hits.push(c.name + "：" + t); }));
+  pop.innerHTML = hits.length
+    ? `<span class="c" style="background:var(--gold)"></span><b>${a}歳のころ</b><small>${hits.join("　")}</small>`
+    : `<span class="c" style="background:var(--gold)"></span><b>${a}歳</b><small>点を押すと、その話が出ます</small>`;
+  try { localStorage.setItem("tri-life-age", a); } catch (e) {}
+}
+let saved = 20; try { saved = +(localStorage.getItem("tri-life-age") || 20); } catch (e) {}
+input.value = saved; setAge(saved);
+input.addEventListener("input", () => setAge(+input.value));
+</script>
+
+</body></html>

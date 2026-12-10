@@ -1,0 +1,216 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>とわなにか UI改善案</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@600&display=swap">
+<style>
+/* Layout: 1本の読み物。上に結論、次に改善案のカード、最後に根拠と共通ルール */
+:root{
+  --bg:#f6f9f8; --card:#ffffff; --fg:#20363b; --muted:#56696d; --line:#d6e2e1;
+  --accent:#226b87; --high:#a3461f; --mid:#8a6a12; --low:#4f6b62; --chip:#e8f0ef;
+  --f-body:"Zen Kaku Gothic New",system-ui,-apple-system,"Hiragino Sans","Yu Gothic",sans-serif;
+  --f-head:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#131a1b; --card:#1b2426; --fg:#e2ecec; --muted:#9fb2b4; --line:#2d3b3d;
+  --accent:#7cc4dd; --high:#f0936b; --mid:#e0bd5a; --low:#9cc7b6; --chip:#223032; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#131a1b; --card:#1b2426; --fg:#e2ecec; --muted:#9fb2b4; --line:#2d3b3d;
+  --accent:#7cc4dd; --high:#f0936b; --mid:#e0bd5a; --low:#9cc7b6; --chip:#223032; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.8 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:780px;margin:0 auto;padding-block:40px 64px}
+h1,h2{font-family:var(--f-head);font-weight:600;text-wrap:balance;line-height:1.35}
+h1{font-size:clamp(28px,6vw,38px);margin:0 0 8px}
+h2{font-size:24px;margin:56px 0 16px;padding-top:20px;border-top:1px solid var(--line)}
+h3{font-size:17px;margin:0 0 6px;line-height:1.5}
+p{margin:0 0 14px}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:2px}
+.meta{color:var(--muted);font-size:14px;margin-bottom:28px}
+.lead{font-size:17px}
+.tldr{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:24px 0}
+.tldr ol{margin:8px 0 0;padding-left:1.4em}
+.tldr li{margin:6px 0}
+.label{font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:700}
+.props{display:flex;flex-direction:column;gap:12px;list-style:none;margin:0;padding:0}
+.prop{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+.prop-h{display:flex;gap:10px;align-items:baseline}
+.no{font-variant-numeric:tabular-nums;font-weight:700;color:var(--muted);min-width:1.6em}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.tag{font-size:13px;line-height:1.4;padding:3px 9px;border-radius:999px;background:var(--chip);color:var(--fg)}
+.tag.h{color:var(--high);font-weight:700}
+.tag.m{color:var(--mid);font-weight:700}
+.tag.l{color:var(--low);font-weight:700}
+.prop dl{margin:0;display:grid;grid-template-columns:4.2em 1fr;gap:4px 10px;font-size:15px}
+.prop dt{color:var(--muted);font-size:13px;padding-top:2px}
+.prop dd{margin:0;min-width:0}
+.keep{columns:2 300px;column-gap:28px;padding-left:1.2em;margin:0}
+.keep li{break-inside:avoid;margin:0 0 6px}
+.ev{display:grid;gap:12px}
+.ev section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.ev ul{margin:0;padding-left:1.2em}
+.ev li{margin:6px 0;font-size:15px}
+.src{color:var(--muted);font-size:13px}
+.rules{counter-reset:r;list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.rules li{counter-increment:r;padding:10px 14px 10px 46px;position:relative;background:var(--card);border:1px solid var(--line);border-radius:8px;font-size:15px}
+.rules li::before{content:counter(r);position:absolute;left:14px;top:10px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--muted)}
+@media (max-width:480px){.prop dl{grid-template-columns:1fr}.prop dt{padding-top:6px}}
+</style>
+
+<div class="wrap">
+<span class="label">TOWANANIKA · UI RESEARCH</span>
+<h1>とわなにか UI改善案</h1>
+<p class="meta">2026年11月30日 · 対象: とわなにかトップ、YUYU 公開ページ・管理・投稿管理・SNSアカウント、HIYOKO トップ · コードはまだ変更していません</p>
+
+<p class="lead">研究・公的ガイドラインで確かめられている原則と、各ページを実際にスマホ幅（390px）とPC幅で開いて測った結果をもとに、改善案を「効果が大きく、手間が小さい」順に並べました。</p>
+
+<div class="tldr">
+<span class="label">まずやるとよい5つ</span>
+<ol>
+<li><b>YUYU の公開ページに写真を出す。</b>今は写真が1枚もなく、文字だけです。訪れた人の第一印象は0.05秒で決まります。</li>
+<li><b>YUYU トップに X・Instagram・Facebook のフォローボタンを直接置く。</b>今はフォローまで2回のタップが必要です。</li>
+<li><b>投稿管理に「まだ書き出していない変更があります」を常に表示する。</b>編集はこのブラウザにしか残らないので、消える危険が見えていません。</li>
+<li><b>管理画面のボタンを指で押しやすい高さ（44px）にする。</b>今の「コピー」「予約完了」は約28pxです。</li>
+<li><b>「済み」の表し方を、薄くする代わりに ✓ と文字で示す。</b>薄くすると文字が読みにくくなり、色だけでは状態が伝わりません。</li>
+</ol>
+</div>
+
+<h2>改善案（優先度順）</h2>
+<p class="note">効果: 目的（YUYU ならいいねとフォロー、管理なら運用者が迷わず間違えないこと）への影響。手間: 作業量の見込み。</p>
+<ol class="props">
+
+<li class="prop"><div class="prop-h"><span class="no">1</span><h3>YUYU 公開ページに写真を出す</h3></div>
+<div class="tags"><span class="tag">YUYU 公開トップ</span><span class="tag">12月の投稿</span><span class="tag h">効果 大</span><span class="tag">手間 中</span></div>
+<dl><dt>今</dt><dd>トップも投稿ページも文字だけ。投稿ページは10本分の文章が縦に約5,000px続きます。</dd>
+<dt>提案</dt><dd>トップの最初の画面に境内の写真を1枚。投稿ページは各投稿に実際の画像（4:5）を小さく添え、文章は2行で畳む。</dd>
+<dt>根拠</dt><dd>ページの印象は50ミリ秒で決まり、その後も変わりにくい（Lindgaard ほか 2006）。人は中身を伝える写真をよく見て、飾りの写真は無視する（NN/g の視線計測）。見た人が「いいな」と思う場所に、実物の写真が必要です。</dd></dl></li>
+
+<li class="prop"><div class="prop-h"><span class="no">2</span><h3>フォローボタンをトップに直接置く</h3></div>
+<div class="tags"><span class="tag">YUYU 公開トップ</span><span class="tag h">効果 大</span><span class="tag">手間 小</span></div>
+<dl><dt>今</dt><dd>フォローするには「Social accounts」を開き、さらにリンクを押す必要があります。</dd>
+<dt>提案</dt><dd>紹介文のすぐ下に「Follow on X / Instagram / Facebook」の3つのボタンを横並びで。アイコンだけにせず、名前を添える。</dd>
+<dt>根拠</dt><dd>目標に届くまでの手順が1つ増えるごとに途中で離れる人が増えます。押してほしいものは大きく近くに置く（フィッツの法則）。アイコンだけのボタンは意味が伝わりにくく、文字を添えると正しく選ばれやすい（NN/g アイコンの使いやすさ）。</dd></dl></li>
+
+<li class="prop"><div class="prop-h"><span class="no">3</span><h3>「書き出していない変更」を常に見せる</h3></div>
+<div class="tags"><span class="tag">投稿管理</span><span class="tag h">効果 大</span><span class="tag">手間 小</span></div>
+<dl><dt>今</dt><dd>追加・編集・削除はこのブラウザだけに残り、別のPCやスマホ、ブラウザのデータ削除で消えます。書き出しはページ下の畳まれた中にあります。</dd>
+<dt>提案</dt><dd>編集があるときだけ、ページ上部に「このブラウザだけに保存中。md を書き出してください」と「md を書き出す」ボタンを出す。</dd>
+<dt>根拠</dt><dd>ニールセンの10原則の1番「いまの状態を見せる」と5番「間違いを起こさせない」。運用者が技術に詳しくないほど、目に見えない保存先は事故になります。</dd></dl></li>
+
+<li class="prop"><div class="prop-h"><span class="no">4</span><h3>管理画面のボタンを44pxにする</h3></div>
+<div class="tags"><span class="tag">投稿管理</span><span class="tag">SNSアカウント</span><span class="tag m">効果 中</span><span class="tag">手間 小</span></div>
+<dl><dt>今</dt><dd>「コピー」「予約完了」は高さ約28px、文字12px。「プロフィール文」の開閉は23px。</dd>
+<dt>提案</dt><dd>押すものはすべて高さ44px以上、文字14px以上。「コピー」と「予約完了」の間は8px以上あける。</dd>
+<dt>根拠</dt><dd>WCAG 2.2 は最低24px（2.5.8）、推奨44px（2.5.5）。Apple は44pt、Google は48dp を推奨。親指で押す実験では約9.2mm（およそ44px）から誤タップが減る（Parhi ほか 2006）。スマホの約半数は片手・親指で操作されています（Hoober 2013）。</dd></dl></li>
+
+<li class="prop"><div class="prop-h"><span class="no">5</span><h3>「済み」を ✓ と文字で示す</h3></div>
+<div class="tags"><span class="tag">投稿管理</span><span class="tag m">効果 中</span><span class="tag">手間 小</span></div>
+<dl><dt>今</dt><dd>済んだ日は全体を半透明（55%）にして、X・M の丸は塗りの色だけで状態を区別。丸は直径18px、文字10px。</dd>
+<dt>提案</dt><dd>薄くせず「✓ 済」と書く。X・M は「X ✓」「Meta 未」のように文字で。</dd>
+<dt>根拠</dt><dd>色だけで情報を伝えない（WCAG 1.4.1）。半透明にすると文字のコントラストが基準の4.5:1を下回る（WCAG 1.4.3）。覚えておかせるより、見れば分かる形に（ニールセン6番）。</dd></dl></li>
+
+<li class="prop"><div class="prop-h"><span class="no">6</span><h3>小さい文字と薄い文字をなくす</h3></div>
+<div class="tags"><span class="tag">YUYU 全ページ</span><span class="tag">HIYOKO</span><span class="tag m">効果 中</span><span class="tag">手間 小</span></div>
+<dl><dt>今</dt><dd>YUYU の表の見出しや状態（Planned、URL not confirmed）は12pxでコントラスト3.2:1。HIYOKO の下のタブは10.5px、言語の文字は10.9px。</dd>
+<dt>提案</dt><dd>読ませる文字は最小13px、本文は16〜18px。状態の小さな札は4.5:1以上の色に。</dd>
+<dt>根拠</dt><dd>文字を大きくすると読みやすさと理解が上がり、18pt以上で効果がはっきり出た（Rello・Pielot・Marcos 2016、CHI）。コントラストは WCAG 1.4.3 の4.5:1。</dd></dl></li>
+
+<li class="prop"><div class="prop-h"><span class="no">7</span><h3>写真の上の文字に下地を敷く</h3></div>
+<div class="tags"><span class="tag">HIYOKO トップ</span><span class="tag l">効果 小〜中</span><span class="tag">手間 小</span></div>
+<dl><dt>今</dt><dd>空の写真の上に白い見出し。影だけで読ませています。</dd>
+<dt>提案</dt><dd>文字の後ろに半透明の暗いグラデーションを敷く。</dd>
+<dt>根拠</dt><dd>背景が明るい部分では白文字のコントラストが足りなくなる（WCAG 1.4.3）。</dd></dl></li>
+
+<li class="prop"><div class="prop-h"><span class="no">8</span><h3>ページに要るフォントだけ読み込む</h3></div>
+<div class="tags"><span class="tag">YUYU 全ページ</span><span class="tag l">効果 小〜中</span><span class="tag">手間 小</span></div>
+<dl><dt>今</dt><dd>どのページも4種類のWebフォント（クメール文字2種を含む）を読み込みます。管理画面や英語ページでも同じです。</dd>
+<dt>提案</dt><dd>クメール文字のフォントはクメール語ページだけで読む。</dd>
+<dt>根拠</dt><dd>スマホでは表示に3秒以上かかると訪問の53%が離脱する（Google の調査 2016）。カンボジアのモバイル回線では特に効きます。</dd></dl></li>
+
+<li class="prop"><div class="prop-h"><span class="no">9</span><h3>管理の入口から「次の投稿」へ直行</h3></div>
+<div class="tags"><span class="tag">YUYU 管理</span><span class="tag l">効果 小</span><span class="tag">手間 小</span></div>
+<dl><dt>今</dt><dd>管理を開くと3つのカードがあり、毎回「投稿管理」を押してから作業します。</dd>
+<dt>提案</dt><dd>入口のいちばん上に「次: 12/4（金）9:00 予約 → 開く」を1つだけ大きく出す。</dd>
+<dt>根拠</dt><dd>選択肢が増えるほど決めるのに時間がかかる（ヒックの法則）。よく使う1つを先に出し、残りは後ろへ（段階的開示、NN/g）。</dd></dl></li>
+
+<li class="prop"><div class="prop-h"><span class="no">10</span><h3>単独の「戻る」リンクを押しやすく</h3></div>
+<div class="tags"><span class="tag">YUYU 全ページ</span><span class="tag l">効果 小</span><span class="tag">手間 小</span></div>
+<dl><dt>今</dt><dd>「← Back to YUYU」「← 管理にもどる」は高さ20px。</dd>
+<dt>提案</dt><dd>上下に余白をつけて44pxに。</dd>
+<dt>根拠</dt><dd>改善案4と同じ（WCAG 2.5.8・2.5.5）。</dd></dl></li>
+</ol>
+
+<h2>SNS画像についての研究（YUYU の投稿向け）</h2>
+<div class="ev">
+<section>
+<ul>
+<li><b>顔が写った写真は、いいねが約38%、コメントが約32%多い。</b>110万枚の Instagram 写真の分析（Bakhshi・Shamma・Gilbert 2014、CHI）。YUYU は「人の顔は使わない」決まりなので、顔の代わりに<b>手や後ろ姿など人の気配</b>を入れると近い効果があるかもしれません（これは研究の結果ではなく、私の仮説です）。</li>
+<li><b>フィルターをかけた写真は、見られる確率が21%、コメントされる確率が45%高い。</b>暖かい色、コントラストと明るさを上げる加工がよく効いた（Bakhshi ほか 2015、ICWSM）。金曜の「写真をもとにした絵」の方向は、この結果と合っています。</li>
+<li><b>見た目が整理されていて色が適度なものほど、最初の印象がよい。</b>ごちゃごちゃしすぎても単調すぎても下がる（Reinecke ほか 2013、CHI）。投稿画像も「主役1つ、余白多め」が向いています。</li>
+</ul>
+</section>
+</div>
+
+<h2>今のままでよいところ</h2>
+<p>測った範囲で、次の点はすでに研究やガイドラインに沿っています。変えるときも残してください。</p>
+<ul class="keep">
+<li>スマホで横にはみ出すページがない</li>
+<li>ダークモードと「動きを減らす」設定に対応している</li>
+<li>言語の選択肢をその言語自身の名前（ខ្មែរ、中文）で出している。国旗を使っていない（NN/g）</li>
+<li>クメール語ページの行間を1.9に広げている（クメール文字は上下に重なる記号が多い）</li>
+<li>各言語ページを検索エンジンに知らせる設定（hreflang）がある</li>
+<li>投稿管理は日付を押すとその日の作業だけが開く（段階的開示）</li>
+<li>次にやる日がオレンジの枠で分かる</li>
+<li>コピー後に「コピーしました ✓」と出る（状態を見せる）</li>
+<li>削除はポップアップではなく、その場で「削除する / やめる」を聞く</li>
+<li>とわなにかトップは1列のカードで迷う所が少ない</li>
+</ul>
+
+<h2>とわなにか共通のUIルール（案）</h2>
+<p>どのサイトにもそのまま使える形にしました。新しいページを作るときと、見直すときのチェックに使えます。</p>
+<ol class="rules">
+<li>押せるものは高さ・幅とも44px以上。隣との間は8px以上。</li>
+<li>本文は16px以上（読み物は18px）。小さい注記でも13px以上。</li>
+<li>文字と背景のコントラストは4.5:1以上（大きい見出しは3:1以上）。写真の上の文字には下地を敷く。</li>
+<li>状態は色だけで示さない。✓ や「済」などの文字を添える。</li>
+<li>1画面でいちばんしてほしいことは1つ。それを最も大きく、最初の画面に。</li>
+<li>めったに使わないものは畳んで後ろへ（段階的開示）。ただし消えると困る操作は畳まない。</li>
+<li>保存がどこにあるか、まだ保存されていない変更があるかを常に見せる。</li>
+<li>取り消せる操作は確認を挟まず「元に戻す」を出す。取り消せない操作だけ、その場で確認する。</li>
+<li>アイコンだけのボタンを作らない。名前を添える。</li>
+<li>言語はその言語の名前で選ばせ、国旗は使わない。ページの言語は lang で正しく示す。</li>
+<li>本文の1行は日本語で35〜40字、英語で60〜75字程度に（組版の目安）。</li>
+<li>読み込むフォントや画像はそのページで使うものだけ。</li>
+<li>スマホ幅（約390px）で横スクロールが出ないことを毎回確かめる。</li>
+</ol>
+
+<h2>出典</h2>
+<div class="ev"><section><ul class="src">
+<li>W3C, <a href="https://www.w3.org/TR/WCAG22/">Web Content Accessibility Guidelines (WCAG) 2.2</a>（1.4.1 色の使用、1.4.3 コントラスト、2.5.5 / 2.5.8 ターゲットの大きさ）</li>
+<li>W3C, <a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html">Understanding SC 2.5.8 Target Size (Minimum)</a></li>
+<li>Nielsen Norman Group, <a href="https://www.nngroup.com/articles/ten-usability-heuristics/">10 Usability Heuristics for User Interface Design</a></li>
+<li>Nielsen Norman Group, <a href="https://www.nngroup.com/articles/progressive-disclosure/">Progressive Disclosure</a></li>
+<li>Nielsen Norman Group, <a href="https://www.nngroup.com/articles/photos-as-web-content/">Photos as Web Content</a>（視線計測）</li>
+<li>Nielsen Norman Group, <a href="https://www.nngroup.com/articles/icon-usability/">Icon Usability</a></li>
+<li>Nielsen Norman Group, <a href="https://www.nngroup.com/alertbox/flagproblem.html">Flags Are Not Languages</a></li>
+<li>Fitts, P. M. (1954). The information capacity of the human motor system in controlling the amplitude of movement. <i>Journal of Experimental Psychology</i>, 47(6).</li>
+<li>Hick, W. E. (1952). On the rate of gain of information. <i>Quarterly Journal of Experimental Psychology</i>, 4(1).</li>
+<li>Parhi, Karlson &amp; Bederson (2006). Target size study for one-handed thumb use on small touchscreen devices. <i>MobileHCI ’06</i>.</li>
+<li>Hoober, S. (2013). <a href="https://www.uxmatters.com/mt/archives/2013/02/how-do-users-really-hold-mobile-devices.php">How Do Users Really Hold Mobile Devices?</a> UXmatters.</li>
+<li>Lindgaard, Fernandes, Dudek &amp; Brown (2006). Attention web designers: You have 50 milliseconds to make a good first impression! <i>Behaviour &amp; Information Technology</i>, 25(2).</li>
+<li>Reinecke, Yeh, Miratrix, Mardiko, Zhao, Liu &amp; Gajos (2013). <a href="https://kgajos.seas.harvard.edu/papers/reinecke13aesthetics.pdf">Predicting users’ first impressions of website aesthetics with a quantification of perceived visual complexity and colorfulness</a>. <i>CHI ’13</i>.</li>
+<li>Rello, Pielot &amp; Marcos (2016). <a href="https://researchr.org/publication/RelloPM16">Make It Big! The Effect of Font Size and Line Spacing on Online Readability</a>. <i>CHI ’16</i>.</li>
+<li>Bakhshi, Shamma &amp; Gilbert (2014). Faces engage us: Photos with faces attract more likes and comments on Instagram. <i>CHI ’14</i>（<a href="https://www.news.gatech.edu/news/2014/03/20/face-it-instagram-pictures-faces-are-more-popular">Georgia Tech の発表</a>）</li>
+<li>Bakhshi, Shamma, Kennedy &amp; Gilbert (2015). Why we filter our photos and how it impacts engagement. <i>ICWSM ’15</i>.</li>
+<li>Apple, <a href="https://developer.apple.com/design/human-interface-guidelines/accessibility">Human Interface Guidelines: Accessibility</a>（44pt）</li>
+<li>Google / SOASTA (2016). The need for mobile speed（3秒で53%離脱）</li>
+</ul></section></div>
+
+<p class="note" style="margin-top:28px">測り方: 2026年11月30日のリポジトリをスマホ幅390px・PC幅1280pxで開き、押せる要素の大きさ、文字の大きさ、文字と背景のコントラストを自動で測り、画面を目で確認しました。管理画面はログイン後の表示を再現して確認しました。HIYOKO はトップだけを見ています。</p>
+</div>
+
+</body></html>

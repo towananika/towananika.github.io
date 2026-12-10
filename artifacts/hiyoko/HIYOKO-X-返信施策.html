@@ -1,0 +1,369 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>HIYOKO X 返信施策</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+  /* 1段組みの提案書。左に細い「ひよこ色」の目印、表は数字をそろえる。返信の文はコピーできるカード */
+  :root{
+    --bg:#f7f6f1; --paper:#ffffff; --ink:#1f2328; --muted:#5d636b; --line:#e3e1d8;
+    --chick:#b8860b; --chick-soft:#fbf1d3; --good:#2f7d4f; --warn:#b4553f;
+    --f-display:"Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+    --f-body:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+    --bg:#16181b; --paper:#1e2125; --ink:#eceae4; --muted:#a4a9b0; --line:#30343a;
+    --chick:#e2b23c; --chick-soft:#2c2616; --good:#7cc496; --warn:#e08a74; color-scheme:dark; } }
+  :root[data-theme="dark"]{ --bg:#16181b; --paper:#1e2125; --ink:#eceae4; --muted:#a4a9b0; --line:#30343a;
+    --chick:#e2b23c; --chick-soft:#2c2616; --good:#7cc496; --warn:#e08a74; color-scheme:dark; }
+
+  body{ background:var(--bg); color:var(--ink); font-family:var(--f-body); font-size:15px; line-height:1.75; }
+  .doc{ max-width:760px; margin:0 auto; padding-inline:18px; padding-block:32px 64px; display:flex; flex-direction:column; gap:34px; }
+  header{ display:flex; flex-direction:column; gap:10px; border-left:4px solid var(--chick); padding-left:16px; }
+  .eyebrow{ font-size:12px; letter-spacing:.08em; color:var(--muted); font-weight:700; }
+  h1{ margin:0; font-family:var(--f-display); font-size:clamp(26px, 6vw, 34px); line-height:1.3; text-wrap:balance; }
+  .meta{ display:flex; flex-wrap:wrap; gap:4px 18px; font-size:13px; color:var(--muted); }
+  .meta b{ color:var(--ink); font-weight:500; }
+
+  section{ display:flex; flex-direction:column; gap:12px; }
+  h2{ margin:0; font-family:var(--f-display); font-size:21px; text-wrap:balance; display:flex; gap:10px; align-items:baseline; }
+  h2 .no{ font-family:var(--f-body); font-size:13px; font-weight:700; color:var(--chick); font-variant-numeric:tabular-nums; }
+  h3{ margin:8px 0 0; font-size:16px; }
+  p{ margin:0; max-width:66ch; }
+  ul, ol{ margin:0; padding-left:1.3em; display:flex; flex-direction:column; gap:4px; max-width:66ch; }
+  .muted{ color:var(--muted); }
+  .small{ font-size:13px; }
+
+  .summary{ background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:18px 20px; display:flex; flex-direction:column; gap:10px; }
+  .summary ul{ gap:8px; }
+
+  .tbl{ overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--paper); }
+  table{ border-collapse:collapse; width:100%; min-width:520px; font-size:14px; }
+  th, td{ text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  thead th{ font-size:12px; color:var(--muted); font-weight:700; background:var(--bg); }
+  tr:last-child td{ border-bottom:0; }
+  td.num, th.num{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .up{ color:var(--good); font-weight:700; }
+  .down{ color:var(--warn); font-weight:700; }
+
+  .tag{ display:inline-block; font-size:11.5px; font-weight:700; padding:1px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
+  .tag.fact{ color:var(--good); border-color:var(--good); }
+  .tag.hypo{ color:var(--chick); border-color:var(--chick); }
+
+  .note{ background:var(--chick-soft); border-radius:10px; padding:12px 14px; font-size:14px; }
+
+  .flow{ display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; }
+  .step{ background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:4px; min-width:0; }
+  .step b{ font-size:14px; }
+  .step span{ font-size:13px; color:var(--muted); }
+
+  .replies{ display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:8px; }
+  .rp{ display:flex; align-items:center; gap:10px; justify-content:space-between; background:var(--paper); border:1px solid var(--line);
+       border-radius:10px; padding:8px 8px 8px 12px; min-width:0; }
+  .rp span{ font-size:14px; min-width:0; overflow-wrap:anywhere; }
+  .rp i{ font-style:normal; font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums; flex:0 0 auto; }
+  .cp{ flex:0 0 auto; min-height:36px; padding:0 12px; font:inherit; font-size:12.5px; font-weight:700; color:var(--ink);
+       background:var(--bg); border:1px solid var(--line); border-radius:8px; cursor:pointer; }
+  .cp:hover{ border-color:var(--chick); color:var(--chick); }
+  .cp:focus-visible{ outline:2px solid var(--chick); outline-offset:2px; }
+  .cp[data-done="1"]{ background:var(--chick); color:var(--paper); border-color:var(--chick); }
+  code.q{ font-family:ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size:13px; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:1px 6px; }
+  .qrow{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
+  .ask{ border:2px solid var(--chick); border-radius:14px; padding:16px 18px; display:flex; flex-direction:column; gap:8px; background:var(--paper); }
+  footer{ font-size:12.5px; color:var(--muted); border-top:1px solid var(--line); padding-top:14px; }
+  @media (prefers-reduced-motion:reduce){ *{ transition:none !important; } }
+</style>
+
+<div class="doc">
+  <header>
+    <span class="eyebrow">提案書 · REMITECH</span>
+    <h1>HIYOKO X 返信施策</h1>
+    <div class="meta">
+      <span>対象 <b>@HiyokoGlobal</b></span>
+      <span>期間 <b>2026-10-01〜10-31</b></span>
+      <span>作成 <b>2026-09-29</b></span>
+    </div>
+  </header>
+
+  <div class="summary">
+    <b>要約</b>
+    <ul>
+      <li>HIYOKOのXは、毎日いいね180回とフォロー±5を続けても、19日間で <b>+4人</b> でした。今の作業はフォロワー増に効いていません。</li>
+      <li>10月は作業を<b>増やさず入れ替えます</b>。いいね60回の枠を「狙った相手への返信5件」に変え、フォロー±5をやめます。</li>
+      <li>返信は、その投稿を読む人全員に見えます。<b>相手を絞り、ヒヨコの口調で返す</b>ことで、プロフィールを見に来る人を増やします。</li>
+      <li>あわせて、<b>自分の投稿への返信にすぐ返す</b>・フォロー±5をやめる・嫌がられる返信をしない、で<b>Xのおすすめの仕組みに良く扱われる立場</b>を作ります。</li>
+      <li>効果は確かめられていません。<b>10/12に「週 +10人以上」かどうか</b>で続けるか決めます。</li>
+    </ul>
+  </div>
+
+  <section>
+    <h2><span class="no">1</span>背景と現状</h2>
+    <p>目標は、<b>コイン上場の条件である「Xの1アカウントで5万フォロワー」</b>です。この提案は、その最初の一段として、お金を使わずに「何が効くか」を確かめるものです。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>アカウント</th><th class="num">9/10</th><th class="num">9/29</th><th class="num">1日あたり</th><th>根拠</th></tr></thead>
+      <tbody>
+        <tr><td>HIYOKO X</td><td class="num">249</td><td class="num">253</td><td class="num">+0.2</td><td><span class="tag fact">記録</span> HUBのKPI</td></tr>
+        <tr><td>NACHA X</td><td class="num">64</td><td class="num">69</td><td class="num">+0.3</td><td><span class="tag fact">記録</span> HUBのKPI</td></tr>
+        <tr><td>REEL X</td><td class="num">878</td><td class="num">871</td><td class="num down">−0.4</td><td><span class="tag fact">記録</span> HUBのKPI</td></tr>
+        <tr><td>HIYOKO Instagram（参考）</td><td class="num">2,174</td><td class="num">2,726</td><td class="num up">+29</td><td><span class="tag fact">記録</span> HUBのKPI</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="small">
+      <li>HIYOKOのXは、投稿1,947本・1投稿あたりの表示は約100回です（外部の分析）。</li>
+      <li>9月のX分析画面では、新しいフォローと解除がほぼ同じ量でした。<span class="tag fact">記録</span></li>
+      <li>記録はまだ2〜5回分なので、1日あたりの数字は荒い目安です。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">2</span>課題</h2>
+    <ul>
+      <li><b>届いていない。</b>いいねは、投稿した本人にしか見えません（2024年にXが「誰がいいねしたか」を非公開にしたため）。</li>
+      <li><b>増えた分が抜けている。</b>フォロー返しで来た人は、こちらが解除すると離れます。</li>
+      <li><b>相手がずれている。</b>今は「Bitcoin」という単語で探していますが、HIYOKOはゲームとキャラクターの計画です。興味を持つ人は別の場所にいます。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">3</span>作業の入れ替え</h2>
+    <p>チームの作業量は増やしません。変えるのは2つだけです。一度に多く変えると、どれが効いたか分からなくなるためです。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>今</th><th>10月</th><th>負荷</th></tr></thead>
+      <tbody>
+        <tr><td>HIYOKO X いいね60（9:30・13:30・17:00）</td><td><b>返信5</b>（同じ時刻）</td><td>ほぼ同じ<span class="muted small">（いいね1回＝数秒、返信1件＝1分弱の見込み）</span></td></tr>
+        <tr><td>HIYOKO X・NACHA X フォロー±5</td><td><b>やめる</b></td><td class="up">1日20回減る</td></tr>
+        <tr><td>ほかのいいね（NACHA・悠悠・Instagram）</td><td>そのまま</td><td>変わらない</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2><span class="no">4</span>返信する相手を絞る</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>条件</th><th>中身</th><th>理由</th></tr></thead>
+      <tbody>
+        <tr><td>界隈</td><td>Web3ゲーム・GameFi／インドネシアの暗号資産／かわいいキャラクター・ミーム</td><td>HIYOKO（ゲーム・キャラクター・インドネシアのコミュニティ）に興味を持つ人がいる場所</td></tr>
+        <tr><td>規模</td><td>フォロワー 1万〜10万人</td><td>読む人が多く、返信が埋もれすぎない</td></tr>
+        <tr><td>新しさ</td><td>投稿から15分以内</td><td>早い返信ほど上に並びやすい</td></tr>
+        <tr><td>飛ばす投稿</td><td>詐欺・ハッキング・損失・訃報・政治・言い争い中のスレッド</td><td>どんな文でも場違いになる</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>探し方（どちらか）</h3>
+    <ol>
+      <li><b>準備なし</b>：X検索の「最新」タブで、下の語を1つ選んで探す。
+        <div class="qrow" style="margin-top:6px">
+          <code class="q">GameFi</code><button class="cp" data-copy="GameFi">コピー</button>
+          <code class="q">web3 game</code><button class="cp" data-copy="web3 game">コピー</button>
+          <code class="q">crypto Indonesia</code><button class="cp" data-copy="crypto Indonesia">コピー</button>
+          <code class="q">cute NFT</code><button class="cp" data-copy="cute NFT">コピー</button>
+        </div>
+      </li>
+      <li><b>おすすめ（最初の1回だけ30分）</b>：上の条件に合うアカウントを30〜50件集めた<b>Xのリスト</b>を作る。以後は、各時間帯にリストを開いて新しい投稿に返すだけになり、毎回探す時間がなくなります。</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="no">5</span>返信の文</h2>
+    <p>内容を読んで書くのが理想ですが、10月は<b>どんな投稿の下にも置ける20パターン</b>を使い回します。値上がり・値下がりの話やほめすぎを避け、<b>ヒヨコの口調</b>で覚えてもらいます。</p>
+    <div class="note">
+      <b>決まり</b>
+      <ul class="small" style="margin-top:4px">
+        <li>同じ文を1日に2回使わない（HUBのランダムは、20個を使い切るまで同じ文を出さない形にします）</li>
+        <li>$HYK・リンク・価格・取引所の名前は入れない（宣伝の返信はミュートされやすく、国によっては勧誘の規制にかかります）</li>
+        <li>冗談の投稿には 2・9・14・20 が合います</li>
+      </ul>
+    </div>
+    <div class="replies" id="replies"></div>
+  </section>
+
+  <section>
+    <h2><span class="no">6</span>期待効果</h2>
+    <p>返信がフォロワーになるまでの流れです。いいねは1のところで止まります。</p>
+    <div class="flow">
+      <div class="step"><b>1. 見られる</b><span>返信欄を読む人の目に入る</span></div>
+      <div class="step"><b>2. 気になる</b><span>ヒヨコの口調とアイコンで「これは誰？」</span></div>
+      <div class="step"><b>3. 見に来る</b><span>プロフィールと固定ポストを見る</span></div>
+      <div class="step"><b>4. フォロー</b><span>「フォローすると何が見られるか」で決まる</span></div>
+    </div>
+
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>いいね60回（今）</th><th>返信5件（10月）</th></tr></thead>
+      <tbody>
+        <tr><td>見る人</td><td>投稿した本人だけ</td><td>本人＋その返信欄を読む人全員</td></tr>
+        <tr><td>HIYOKOだと分かるか</td><td>通知の中の1つ</td><td>名前・アイコン・口調が並ぶ</td></tr>
+        <tr><td>相手が大きいアカウントのとき</td><td>通知に埋もれる</td><td>多くの人が読む返信欄に出る</td></tr>
+        <tr><td>今の結果</td><td>19日で +4人 <span class="tag fact">記録</span></td><td>未知 <span class="tag hypo">仮説</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>10月末の見込み（3つの場合）</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>場合</th><th class="num">週の増え方</th><th class="num">10/31の予想</th><th>そうなる条件</th></tr></thead>
+      <tbody>
+        <tr><td>控えめ</td><td class="num">+3人</td><td class="num">約265人</td><td>返信が読まれても、プロフィールで止まる</td></tr>
+        <tr><td>基準</td><td class="num">+10人</td><td class="num">約295人</td><td>相手選びが合い、1日1〜2人がフォローに進む</td></tr>
+        <tr><td>うまくいった</td><td class="num">+25人</td><td class="num">約355人</td><td>大きいアカウントに反応され、返信が広がる</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small muted">3つとも <span class="tag hypo">仮説</span> です。HIYOKOで測った数字はまだありません。「基準」の週+10人は、今の速さ（週+1.5人）の約7倍で、10/12の判断に使う線です。</p>
+
+    <h3>フォロワー以外に得られるもの</h3>
+    <ul>
+      <li><b>どの界隈が反応するか</b>が分かる。11月以降の投稿の中身や、提携先を選ぶ手がかりになります。</li>
+      <li>フォロー±5をやめても減らなければ、<b>その作業が不要だったと分かります</b>。</li>
+      <li>大きいアカウントに名前を覚えてもらう、<b>提携の入口</b>になります。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">7</span>アルゴリズム上の立場</h2>
+    <p>人に届くことに加えて、<b>Xのおすすめの仕組みに良く扱われるアカウント</b>になると、投稿も返信も表示されやすくなります。Xは2023年3月に、おすすめの仕組みのコードを公開しました。その中で、反応ごとの重みは次のようになっていました。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>反応</th><th class="num">重み</th><th>HIYOKOにとっての意味</th></tr></thead>
+      <tbody>
+        <tr><td>いいね</td><td class="num">0.5</td><td>一番軽い</td></tr>
+        <tr><td>リポスト</td><td class="num">1</td><td></td></tr>
+        <tr><td>返信</td><td class="num">13.5</td><td>いいねの27倍</td></tr>
+        <tr><td><b>返信に、投稿した本人が返す</b></td><td class="num up">75</td><td><b>いいねの150倍。</b>HIYOKOの投稿に付いた返信に、HIYOKOが返すと最も強い</td></tr>
+        <tr><td>「表示を減らす」・ミュート・ブロック</td><td class="num down">−74</td><td>返信1件で稼いだ分を、ほぼ消す</td></tr>
+        <tr><td>通報</td><td class="num down">−369</td><td>もっとも重い</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small muted"><span class="tag">2023公開コード</span> 2023年3月の公開時点の値です。その後、Xはおすすめの仕組みを作り替えると発表しており、<b>今も同じ重みかは確かめられていません</b>。向き（返信が重く、嫌がられるのが大きな減点）は、判断の目安として使います。</p>
+
+    <h3>この計画で、立場を良くするところ</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>やること</th><th>立場への効き方</th><th>作業</th></tr></thead>
+      <tbody>
+        <tr><td><b>自分の投稿に付いた返信に、必ず返す</b>（できれば1時間以内）</td><td>重み75の反応を自分で作れる。会話が続き、投稿がおすすめに乗りやすくなる</td><td>予約タブの「返信」の行ですでにやっている作業。<b>返す早さだけ意識する</b></td></tr>
+        <tr><td>いいね → 返信</td><td>重い反応（返信）を外で積む</td><td>入れ替え</td></tr>
+        <tr><td><b>フォロー±5をやめる</b></td><td>大量のフォロー・解除のくり返しは、機械的な行動として扱われやすい <span class="tag">一般論</span></td><td>減る</td></tr>
+        <tr><td>中立の文だけ・相手を絞る・宣伝しない</td><td>ミュートや「表示を減らす」（−74）を受けない</td><td>決まりを守るだけ</td></tr>
+        <tr><td>認証バッジ（有料会員）を保つ</td><td>Xは、有料会員の返信とおすすめを上に並べると発表していた <span class="tag">2023年の発表</span></td><td>なし</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small muted">「投稿にリンクを入れると表示が減る」という話もありますが、Xの説明は時期によって変わっており、この計画では扱いません。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">8</span>測り方</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>見る数字</th><th>どこから</th><th>誰が</th></tr></thead>
+      <tbody>
+        <tr><td><b>週のフォロワー増</b>（結果）</td><td>毎週月曜の「KPI記録して」</td><td>Claude</td></tr>
+        <tr><td>返信の表示回数・プロフィールを見た数（先に動く数字）</td><td>毎日の「3M overview CSV」（すでにある作業）</td><td>Claude（CSVを渡してもらう）</td></tr>
+        <tr><td>1日の返信数</td><td>HUBのいいねタブの印</td><td>自動</td></tr>
+        <tr><td>返信5件にかかった時間</td><td>最初の3日だけ、口頭で</td><td>チーム</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2><span class="no">9</span>スケジュール</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>日付</th><th>やること</th><th>誰が</th></tr></thead>
+      <tbody>
+        <tr><td class="num">9/30（水）</td><td>HUBの変更：いいねタブ（いいね60→返信5、フォロー±5を外す）、準備タブに返信20パターン</td><td>Claude</td></tr>
+        <tr><td class="num">9/30〜10/1</td><td>プロフィール文と固定ポストを差し替える（文はClaudeが用意）。リストを作るならここで</td><td>ひびき</td></tr>
+        <tr><td class="num">10/1〜10/4</td><td>入れ替え開始。返信5件にかかった時間を記録</td><td>チーム</td></tr>
+        <tr><td class="num">10/5（月）</td><td>見直し①</td><td>Claude</td></tr>
+        <tr><td class="num"><b>10/12（月）</b></td><td><b>判断</b>（下の表）。目標の数字もここで実際に合わせる</td><td>Claude＋ひびき</td></tr>
+        <tr><td class="num">10/19（月）</td><td>見直し③。うまくいっていれば、返信を「型＋相手の言葉1つ」に進める</td><td>Claude</td></tr>
+        <tr><td class="num">10/26（月）</td><td>見直し④。11月の計画の下書き</td><td>Claude</td></tr>
+        <tr><td class="num"><b>10/31（土）</b></td><td><b>最終測定と振り返り</b></td><td>Claude＋ひびき</td></tr>
+      </tbody>
+    </table></div>
+    <h3>10/12の判断</h3>
+    <div class="tbl"><table>
+      <thead><tr><th class="num">週の増え方</th><th>判断</th></tr></thead>
+      <tbody>
+        <tr><td class="num up">+10人以上</td><td>効いている。続けて、返信を内容に合わせた形に進める</td></tr>
+        <tr><td class="num">+5〜9人</td><td>少し効いている。相手の選び方とプロフィールを見直す</td></tr>
+        <tr><td class="num down">+5人未満</td><td>汎用の返信では足りない。「型＋相手の言葉1つ」に切り替える</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2><span class="no">10</span>リスクと対策</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>リスク</th><th>対策</th></tr></thead>
+      <tbody>
+        <tr><td>スパムと見なされる（Xは似た文のくり返しを禁じている）</td><td>1日15件まで・手で貼る・同じ文を1日2回使わない・リンクなし</td></tr>
+        <tr><td>場違いな返信で印象が下がる</td><td>中立の文だけにする。飛ばす投稿を決めておく</td></tr>
+        <tr><td>暗号資産の勧誘規制（日本・韓国など）</td><td>返信に価格・取引所・$HYKを入れない。投稿全体は別途、法務の確認をおすすめします</td></tr>
+        <tr><td>返信に時間がかかりすぎる</td><td>最初の3日で測り、件数を時間に合わせる</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2><span class="no">11</span>この施策の範囲と、次に決めること</h2>
+    <p>この施策で見込めるのは、うまくいっても10月で数十〜百人ほどです。<b>5万人（上場の条件）には、これだけでは届きません。</b>10月の役目は、無料でどの手段が効くかを確かめ、11月以降に提携や予算を使うときの土台を作ることです。</p>
+    <div class="ask">
+      <b>決めてほしいこと</b>
+      <ol>
+        <li>上場の条件の正確な中身：取引所・コイン（HYK／$NACHA）・「Xの1アカウントで5万」か・期限</li>
+        <li>自社アプリ（Happy Chick）からXへの誘導を、この計画に含めるか</li>
+        <li>9/25の「HYK is live on Coinstore」の投稿に、下書きのメモが残っていないかの確認</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>数字の出どころ：REMITECH HUBのKPI（2026-09-10〜09-29）、Xの公開プロフィール（2026-09-29）、9月のX分析画面。<span class="tag hypo">仮説</span>と書いたものは、まだ測っていない見込みです。</footer>
+</div>
+
+<script>
+(function () {
+  var REPLIES = [
+    "Piyo! Tiny chick here, taking notes 📝🐥",
+    "This made my little wings flap 🐥",
+    "Saving this to my nest for later 🪺🐥",
+    "Curious chick question: what's next for this? 🐥",
+    "Big ideas for a small chick like me. Following along 🐥",
+    "Piyo piyo… reading this twice 🐥",
+    "Which part are you most excited about? 🐥",
+    "Adding this to the Egglings' reading list 🥚🐥",
+    "Small chick, big respect for this 🐥",
+    "Tiny chick, big adventure. This fits right in 🐥",
+    "Would love to see how this grows 🌱🐥",
+    "What got you into this? Always curious 🐥",
+    "This is the kind of thread I peck through slowly 🐥",
+    "Flapping over to say: good one 🐥",
+    "Noted in my tiny notebook 📝🐥",
+    "How long have you been building this? 🐥",
+    "The Piyos would love this 🐥",
+    "Hatching some thoughts after reading this 🥚🐥",
+    "Short-term hype or long-term build? Curious what you think 🐥",
+    "Thanks for sharing. Brightened this chick's day ☀️🐥"
+  ];
+  var box = document.getElementById("replies");
+  REPLIES.forEach(function (r, i) {
+    var d = document.createElement("div");
+    d.className = "rp";
+    d.innerHTML = '<i>' + (i + 1) + '</i><span></span><button class="cp" type="button">コピー</button>';
+    d.querySelector("span").textContent = r;
+    d.querySelector("button").setAttribute("data-copy", r);
+    box.appendChild(d);
+  });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest(".cp");
+    if (!b) return;
+    var text = b.getAttribute("data-copy");
+    function done() { b.setAttribute("data-done", "1"); b.textContent = "コピーした"; setTimeout(function () { b.removeAttribute("data-done"); b.textContent = "コピー"; }, 1400); }
+    try {
+      navigator.clipboard.writeText(text).then(done, function () { sel(b); });
+    } catch (err) { sel(b); }
+  });
+  function sel(b) {
+    var t = b.parentNode.querySelector("span, code");
+    if (!t) return;
+    var r = document.createRange(); r.selectNodeContents(t);
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+})();
+</script>
+
+</body></html>

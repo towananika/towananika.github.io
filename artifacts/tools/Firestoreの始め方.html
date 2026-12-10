@@ -1,0 +1,76 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Firestoreの始め方</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: 手順を上から順に。スマホでも見ながら操作できる幅 */
+:root{
+  --paper:#f3f6f5; --paper2:#fbfcfc; --ink:#26323a; --night:#131b20; --night2:#1b262c; --moon:#e3ebea;
+  --turq:#22aaa6; --gold:#c9a646; --mist:#dcf1ef;
+  --bg:var(--paper); --card:var(--paper2); --fg:var(--ink); --mute:#5e6e76; --line:#d9e3e3; --code:#eef3f2;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:var(--night); --card:var(--night2); --fg:var(--moon); --mute:#9aabb0; --line:#2a3940; --code:#16252b; --mist:#163d45; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:var(--night); --card:var(--night2); --fg:var(--moon); --mute:#9aabb0; --line:#2a3940; --code:#16252b; --mist:#163d45; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;line-height:1.65}
+.wrap{max-width:520px;margin:0 auto;padding-block:22px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1{font-size:1.45rem;margin:0}
+.tag{font-size:.72rem;letter-spacing:.12em;color:var(--mute)}
+.info{background:var(--mist);border-radius:12px;padding:10px 12px;font-size:.88rem}
+.st{display:grid;grid-template-columns:36px 1fr;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.n{width:36px;height:36px;border-radius:50%;background:var(--turq);color:#fff;display:grid;place-items:center;font-weight:900}
+.st b{display:block}
+.st p{margin:2px 0 0;font-size:.9rem;min-width:0}
+.btnlike{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:var(--code);font-weight:700;font-size:.85rem}
+.pick{color:var(--turq);font-weight:700}
+pre{margin:8px 0 0;background:var(--code);border-radius:10px;padding:10px;font-size:.72rem;white-space:pre-wrap;word-break:break-all;max-height:12em;overflow:auto}
+button{margin-top:8px;border:0;border-radius:999px;padding:8px 16px;font-weight:700;background:var(--turq);color:#fff;cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+a{color:var(--turq)}
+.done{background:var(--mist);border-radius:12px;padding:12px;font-size:.9rem}
+</style>
+<div class="wrap">
+  <div class="tag">トライアスロン　あなたにお願いする作業　約5分</div>
+  <h1>Firestoreの始め方</h1>
+  <div class="info">「わたしもそうだった」ボタンの、みんなの数を保存する場所を作ります。無料枠の中で使えます。PCでもスマホでもできます。</div>
+
+  <div class="st"><div class="n">1</div><div><b>Firebaseを開く</b><p><a href="https://console.firebase.google.com/project/triathlon-dcb18/firestore">console.firebase.google.com</a> を開きます。Googleログインを入れたときと同じアカウントで入ってください。プロジェクトは <span class="pick">triathlon-dcb18</span> です。</p></div></div>
+
+  <div class="st"><div class="n">2</div><div><b>データベースを作る</b><p>左のメニューで <span class="btnlike">構築</span> → <span class="btnlike">Firestore Database</span> を開き、<span class="btnlike">データベースを作成</span> を押します。</p></div></div>
+
+  <div class="st"><div class="n">3</div><div><b>場所を選ぶ</b><p>ロケーションは <span class="pick">asia-northeast3（ソウル）</span> を選びます。あとから変えられないので、ここだけ気をつけてください。</p></div></div>
+
+  <div class="st"><div class="n">4</div><div><b>モードを選ぶ</b><p><span class="pick">本番環境モード</span> を選んで <span class="btnlike">作成</span> を押します。1分ほどで終わります。</p></div></div>
+
+  <div class="st"><div class="n">5</div><div><b>ルールを貼る</b><p>上のタブで <span class="btnlike">ルール</span> を開きます。中身をすべて消して、下の文を貼り付け、<span class="btnlike">公開</span> を押します。</p>
+  <button type="button" id="cp">ルールをコピー</button>
+  <pre id="rules">rules_version = &#x27;2&#x27;;
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 「わたしもそうだった」の数。だれでも読める。1ずつ増やす・減らすだけ書ける。
+    match /me/{noteId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly([&#x27;n&#x27;]) &amp;&amp; request.resource.data.n == 1;
+      allow update: if request.resource.data.keys().hasOnly([&#x27;n&#x27;])
+        &amp;&amp; (request.resource.data.n == resource.data.n + 1 || request.resource.data.n == resource.data.n - 1)
+        &amp;&amp; request.resource.data.n &gt;= 0;
+    }
+    // ほかはすべて閉じる（管理者ページは、管理者のメールを決めたときに足す）
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+</pre></div></div>
+
+  <div class="done">終わったら、スレッドに「Firestore できた」とだけ送ってください。あとはClaudeとサイト担当が続けます。</div>
+</div>
+<script>
+document.getElementById("cp").addEventListener("click", function(){
+  var b=this, t=document.getElementById("rules").textContent;
+  function sel(){var r=document.createRange();r.selectNodeContents(document.getElementById("rules"));var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="選んだので、長押しでコピー";}
+  try{navigator.clipboard.writeText(t).then(function(){b.textContent="コピーした";},sel);}catch(e){sel();}
+});
+</script>
+
+</body></html>

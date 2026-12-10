@@ -1,0 +1,66 @@
+<!-- @dsCard group="部品" height=1010 subtitle="戦闘の地図の記号一覧（陸・海・空）" -->
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font-family:var(--font-sans);font-size:13px;line-height:1.5}
+h3{margin:0 0 var(--space-2);font-size:14px}.sec{max-width:520px;margin-bottom:var(--space-6)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-3)}.three .c svg{height:64px;max-width:110px}.three .c b{font-size:15px}
+table{border-collapse:collapse;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md)}
+th,td{padding:var(--space-1) var(--space-2);text-align:center;border-bottom:1px solid var(--line);font-weight:500}
+th{color:var(--muted);font-size:12px}td.l{text-align:left;color:var(--muted);font-size:12px;line-height:1.4}tr:last-child td{border-bottom:0}
+td svg{width:100%;max-width:84px;height:48px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:var(--space-3)}
+.c{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);padding:var(--space-2);display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;text-align:center}
+.c svg{width:100%;max-width:96px;height:56px}.c b{font-weight:500}.c small{color:var(--muted);font-size:12px}
+.fr{fill:var(--accent);stroke:var(--accent-ink);stroke-width:1.5}.frl{fill:none;stroke:var(--ink);stroke-width:1.5}
+.fo{fill:var(--surface);stroke:var(--side-foe);stroke-width:3}.un{fill:var(--surface);stroke:var(--side-foe);stroke-width:2;stroke-dasharray:4 3}
+.ne{fill:var(--line);stroke:var(--muted);stroke-width:1.5}
+.ini{fill:var(--accent-ink);font-size:13px;font-weight:700;text-anchor:middle;font-family:var(--font-sans)}
+.q{fill:var(--side-foe);font-size:16px;font-weight:700;text-anchor:middle;font-family:var(--font-sans)}
+.dot{fill:var(--ink)}.x{stroke:var(--ink);stroke-width:2.5}
+.ar{fill:none;stroke:var(--ink);stroke-width:3.5}.ar2{fill:none;stroke:var(--ink);stroke-width:2.5}
+.ah{fill:var(--ink)}.thin{stroke:var(--ink);stroke-width:1.5;fill:none}.dash{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4}
+.sd{fill:var(--ink)}.fade{opacity:.45}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<rect id="s-land" x="-17" y="-12" width="34" height="24" rx="4"/>
+<circle id="s-sea" r="15"/>
+<path id="s-air" d="M-17 12 L-17 0 A17 15 0 0 1 17 0 L17 12 Z"/>
+<marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+</defs></svg>
+<div class="sec"><h3>まずは、この3つだけ</h3><div class="three">
+<div class="c"><svg viewBox="0 0 96 56"><use href="#s-land" class="fr" transform="translate(48 28) scale(1.3)"/></svg><b>味方</b><small>塗りつぶし</small></div>
+<div class="c"><svg viewBox="0 0 96 56"><use href="#s-land" class="fo" transform="translate(48 28) scale(1.3)"/></svg><b>相手</b><small>赤い枠・白抜き</small></div>
+<div class="c"><svg viewBox="0 0 96 56"><use href="#s-land" class="un" transform="translate(48 28) scale(1.3)"/><text class="q" x="48" y="34">?</text></svg><b>見えない相手</b><small>点線と「?」</small></div>
+</div></div>
+<div class="sec"><h3>くわしく：領域（形）と立場（塗り）</h3>
+<table>
+<tr><th></th><th>陸</th><th>海（水上）</th><th>空</th></tr>
+<tr><td class="l">味方<br>塗り</td>
+<td><svg viewBox="0 0 96 56"><use href="#s-land" class="fr" transform="translate(48 28)"/></svg></td>
+<td><svg viewBox="0 0 96 56"><use href="#s-sea" class="fr" transform="translate(48 28)"/></svg></td>
+<td><svg viewBox="0 0 96 56"><use href="#s-air" class="fr" transform="translate(48 28)"/></svg></td></tr>
+<tr><td class="l">相手<br>赤い枠</td>
+<td><svg viewBox="0 0 96 56"><use href="#s-land" class="fo" transform="translate(48 28)"/></svg></td>
+<td><svg viewBox="0 0 96 56"><use href="#s-sea" class="fo" transform="translate(48 28)"/></svg></td>
+<td><svg viewBox="0 0 96 56"><use href="#s-air" class="fo" transform="translate(48 28)"/></svg></td></tr>
+<tr><td class="l">推定<br>点線＋?</td>
+<td><svg viewBox="0 0 96 56"><use href="#s-land" class="un" transform="translate(48 28)"/><text class="q" x="48" y="34">?</text></svg></td>
+<td><svg viewBox="0 0 96 56"><use href="#s-sea" class="un" transform="translate(48 28)"/><text class="q" x="48" y="34">?</text></svg></td>
+<td><svg viewBox="0 0 96 56"><use href="#s-air" class="un" transform="translate(48 28)"/><text class="q" x="48" y="36">?</text></svg></td></tr>
+<tr><td class="l">中立<br>灰</td>
+<td><svg viewBox="0 0 96 56"><use href="#s-land" class="ne" transform="translate(48 28)"/></svg></td>
+<td><svg viewBox="0 0 96 56"><use href="#s-sea" class="ne" transform="translate(48 28)"/></svg></td>
+<td><svg viewBox="0 0 96 56"><use href="#s-air" class="ne" transform="translate(48 28)"/></svg></td></tr>
+</table></div>
+<div class="sec"><h3>くわしく：印・動き・範囲</h3><div class="grid">
+<div class="c"><svg viewBox="0 0 96 56"><circle class="dot" cx="48" cy="10" r="3"/><use href="#s-land" class="fr" transform="translate(48 30)"/><text class="ini" x="48" y="35">班</text></svg><b>味方の班</b><small>上の点＝班（5人）</small></div>
+<div class="c"><svg viewBox="0 0 96 56"><circle class="dot" cx="48" cy="10" r="3"/><use href="#s-land" class="fr" transform="translate(48 30)"/><rect class="frl" x="27" y="14" width="42" height="32" rx="6"/><text class="ini" x="48" y="35">長</text></svg><b>班長</b><small>二重の枠</small></div>
+<div class="c"><svg viewBox="0 0 96 56"><g class="fade"><use href="#s-land" class="fr" transform="translate(48 28)"/></g><line class="x" x1="31" y1="16" x2="65" y2="40"/><line class="x" x1="65" y1="16" x2="31" y2="40"/></svg><b>戦闘不能</b><small>倒れた（死ではない）</small></div>
+<div class="c"><svg viewBox="0 0 96 56"><path class="ar" d="M14 28 L74 28" marker-end="url(#m)"/></svg><b>前進</b><small>制圧前進</small></div>
+<div class="c"><svg viewBox="0 0 96 56"><path class="ar2" d="M14 28 L66 28"/><line class="ar" x1="70" y1="14" x2="70" y2="42"/></svg><b>待ち伏せ</b><small>止まって待つ</small></div>
+<div class="c"><svg viewBox="0 0 96 56"><path class="ar" d="M14 46 C 20 10, 60 8, 78 26" marker-end="url(#m)"/></svg><b>側面から</b><small>回りこむ</small></div>
+<div class="c"><svg viewBox="0 0 96 56"><path class="ar2" d="M12 28 L26 20 L36 36 L48 20 L58 36 L72 28" marker-end="url(#m)"/></svg><b>制圧射撃</b><small>動きを止める</small></div>
+<div class="c"><svg viewBox="0 0 96 56"><circle class="thin" cx="48" cy="28" r="14"/><line class="thin" x1="48" y1="8" x2="48" y2="48"/><line class="thin" x1="28" y1="28" x2="68" y2="28"/></svg><b>目標</b><small>行く先・守る所</small></div>
+<div class="c"><svg viewBox="0 0 96 56"><circle class="dash" cx="48" cy="28" r="22"/><circle class="sd" cx="48" cy="28" r="3"/></svg><b>声の範囲</b><small>点線の円</small></div>
+<div class="c"><svg viewBox="0 0 96 56"><line class="thin" x1="14" y1="40" x2="74" y2="16"/><circle class="sd" cx="76" cy="15" r="3.5"/></svg><b>見えている線</b><small>先の点＝見えた相手</small></div>
+<div class="c"><svg viewBox="0 0 96 56"><path class="dash" d="M8 44 L88 12"/></svg><b>区画の境</b><small>見回りの範囲</small></div>
+</div></div>

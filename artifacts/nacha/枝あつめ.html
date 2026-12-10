@@ -1,0 +1,545 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>枝あつめ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: 1 column, hex map first, then the party and the bag of the selected character */
+:root{
+  --bg:#fff; --panel:#fff; --ink:#111; --sub:#777; --line:#ddd;
+  --tile:#f1f1ef; --tile2:#f1f1ef; --temple:#ead9a0; --red:#111; --jade:#111; --wood:#6b4a2f;
+  --font:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111; --panel:#111; --ink:#eee; --sub:#999; --line:#333;
+  --tile:#1d1d1c; --tile2:#1d1d1c; --temple:#5c4d22; --red:#eee; --jade:#eee; --wood:#c89a6b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111; --panel:#111; --ink:#eee; --sub:#999; --line:#333;
+  --tile:#1d1d1c; --tile2:#1d1d1c; --temple:#5c4d22; --red:#eee; --jade:#eee; --wood:#c89a6b; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+main{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+h1{font-size:17px;font-weight:700;margin:0}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.top small{color:var(--sub)}
+.goal{display:flex;flex-direction:column;gap:4px}
+.goal b{font-weight:800}
+.meter{height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--ink);transition:width .3s}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;min-height:36px}
+.gauge{position:relative;height:20px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.gauge .zone{position:absolute;top:0;bottom:0;background:#3f8f5a66}
+.gauge .mark{position:absolute;top:0;bottom:0;width:5px;margin-left:-2px;background:var(--ink)}
+select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px;min-height:36px}
+button:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+svg{width:100%;height:auto;display:block;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.hex{stroke:var(--line);stroke-width:1;cursor:pointer}
+.hex.a{fill:var(--tile)}.hex.b{fill:var(--tile2)}.hex.t{fill:var(--temple);stroke:var(--wood)}
+.u text{font-family:var(--font);font-weight:800;fill:#fff;text-anchor:middle;pointer-events:none}
+.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.chip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:11px}
+.chip .dot{width:26px;height:26px;border-radius:50%;color:#fff;font-weight:800;display:grid;place-items:center;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--bg);color:var(--ink);border:2px solid var(--ink)}
+.card{padding:0;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:16px;margin:0;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card h2 span{font-size:12px;color:var(--sub);font-weight:500}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.slot{aspect-ratio:1;border:1.5px dashed var(--line);border-radius:10px;display:grid;place-items:center;font-size:11px;color:var(--sub);position:relative}
+.slot.full{border-style:solid;border-color:var(--wood)}
+.slot.bag{border-style:solid;border-color:var(--sub)}
+.slot svg{width:70%}
+.pips{display:flex;gap:2px;position:absolute;bottom:3px;left:0;right:0;justify-content:center}
+.pips i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.pips i.on{background:var(--wood)}
+.note{color:var(--sub);font-size:12px;line-height:1.6;margin:0}
+.win{display:none;font-weight:700}
+.win.on{display:block}
+</style>
+<main>
+  <div class="top">
+    <h1>枝あつめ</h1>
+  </div>
+
+  <div class="goal">
+    <div class="row" style="justify-content:space-between"><span>お堂の枝 <b id="stock">0</b>　奉納ずみ <b id="score">0</b> / 50</span>
+      <span class="row" id="speed" role="group" aria-label="速さ">
+        <button data-s="0" aria-pressed="false">止める</button>
+        <button data-s="1" aria-pressed="true">×1</button>
+        <button data-s="3" aria-pressed="false">×3</button>
+        <button data-s="10" aria-pressed="false">×10</button>
+      </span></div>
+    <div class="meter"><i id="bar"></i></div>
+  </div>
+  <div id="rest" class="note" style="font-weight:700;color:var(--ink)" hidden></div>
+  <div class="win" id="win">50本そろいました。続けても大丈夫です。</div>
+
+  <div id="quest" class="note" style="font-weight:700;color:var(--ink)"></div>
+  <div id="weather" class="note" style="font-weight:700;color:var(--ink)"></div>
+  <div id="wantInfo" class="note" style="font-weight:700;color:var(--ink)"></div>
+  <section class="card" id="wishCard">
+    <h2><b>ほしいもの</b><span id="owned"></span></h2>
+    <div class="row" id="wishList"></div>
+    <div id="goalBox" hidden>
+      <div id="goalName" style="font-weight:700;margin-bottom:4px"></div>
+      <div id="need" class="note"></div>
+      <div class="row" style="margin-top:8px"><button id="getBtn" disabled>お寺で手に入れる</button><button id="redo">えらびなおす</button></div>
+    </div>
+  </section>
+  <svg id="map" viewBox="-2 -2 368 316" role="img" aria-label="10×10の六角形マップ。中央にお寺があります"></svg>
+
+  <div class="chips" id="chips"></div>
+
+  <section class="card" id="detail">
+    <h2><b id="dname"></b><span id="dstate"></span></h2>
+    <div class="slots" id="slots"></div>
+    <div class="row">
+      <button id="auto" aria-pressed="true">おまかせ</button>
+      <button id="bagBtn">袋をもらう</button>
+      <button id="giveBtn" disabled>短い枝5つ→キューブ（3分）</button>
+      <button id="giveLongBtn" disabled>長い枝5つ→木札（5分）</button>
+      <button id="takeBtn" disabled>ナチャから受け取る</button>
+      <button id="waterBtn" disabled>水を汲む</button>
+      <button id="waterBuyBtn" disabled>お水550ml（木札1）</button>
+      <button id="sellBtn" disabled>お水→不動明王</button>
+      <button id="omiBtn" disabled>おみくじ（コイン1）</button>
+      <button id="drawBtn" disabled>お水をくむ</button>
+      <div id="tbtns"></div>
+      <div id="gInfo" class="note"></div>
+      <button id="wantBtn" disabled>不動明王にわたす</button>
+      <button id="gourdBtn" disabled>ひょうたん（コイン2）</button>
+      <button id="giftBtn" disabled>記念品（木札2）</button>
+      <button id="drinkBtn" disabled>飲み物（木札1）</button>
+    </div>
+    <div id="mg" hidden>
+      <div class="gauge"><i class="zone" id="mgZone"></i><i class="mark" id="mgMark"></i></div>
+      <div class="row" style="margin-top:6px"><button id="mgBtn">ひく</button><span id="mgText" class="note"></span></div>
+    </div>
+    <p class="note" id="mgMsg" style="font-weight:700;color:var(--ink)"></p>
+    <div class="row"><select id="resvT" aria-label="予約する相手"><option value="1">ナチャ</option><option value="2">白衣観音</option><option value="3">不動明王</option><option value="4">南極老人</option></select><button id="resvBtn">予約する</button></div>
+    <p class="note" id="resvInfo"></p>
+    <p class="note" id="wallet"></p>
+    <p class="note" id="omiRes" style="font-weight:700;color:var(--ink)"></p>
+    <p class="note" id="craft" style="font-weight:700;color:var(--ink)"></p>
+    <p class="note" id="hint"></p>
+    <p class="note">1コマ歩くと10秒。枝は木のコマに、ばらばらの間隔で生えます（1コマ3本まで）。ナチャと同じコマで、短い枝5つを渡すと3分で木のキューブ1つ、長い枝（金色、出る確率5%）5つを渡すと5分で木札1枚ができます。ナチャは、作っている間その場で待っています。できたら同じコマで受け取ります（持ち物を1こ使います）。長い枝は、だれでも拾えます（友だちも拾います。友だちが拾った分は、お堂の枝になります）。青い丸が水くみ場です。ペットボトルは330mlで、交換できません。水くみ場で「水を汲む」を押すと、1本に15秒かかります（動くと止まります）。「ほしいもの」は、3種類のアイテム（お堂の枝・キューブ・木札・コイン・お水のうち3つ）を集めて、お寺で新しいアイテムと交換します。お堂の枝には、友だちが届けた枝も入ります。木札は、お寺にいる白衣観音から、お水（550ml）・記念品・飲み物を買うのに使えます。お水を不動明王に渡すと、コインがもらえます（水が足りないほど高く売れます）。水は無限ではありません。水くみ場の水は、お水をくむたびに減り、雨でふえます（雨は日によってちがいます）。お水をくむのは、ゲージの緑のところで5回おす作業です（5回中4回あたれば、1本くめます）。毎時55分から0分は休憩時間で、時計が止まって、みんな休みます（サーバーの時計が基準です。いまは仮に、あなたの端末の時計を使っています）。キャラごとに、交換できるものがちがいます。一般品を作ると「一般品」に残り、つぎのキャラの【上級】の材料になります（ナチャの飾り→観音の金蓮のお茶→観音のお茶→不動明王の護摩の炎札→護摩木→南極老人の鶴の羽根→お守り→ナチャの上級の風火輪、と一周します）。ナチャ：風火輪の飾り（飲むと2分間、1コマ5秒で歩けます）。白衣観音：蓮のお茶（お水1本ぶんとして、1日の終わりに飲めます）。不動明王：護摩木（短い枝を渡すとコインがもらえます）。南極老人：長寿のお守り（持ち物が1こ増えます）。相手が取引中のときは、相手を選んで「予約する」と順番待ちになります（先に予約した人が先です。友だちも予約します）。自分の番になったら、5分以内に取引しないと、予約はなくなります。不動明王は、お水が足りているとき、気分でほしいものを言います。渡すと、お礼のコインがもらえます（枚数はランダムで、教えてくれることもあります）。取引には10秒かかります。相手のいる場所（白衣観音はお寺、不動明王は仕事場、ナチャはいまいる所）まで行って、同じコマで押します。取引中はお互い動けません。全員が毎日お水を飲みます（1日の終わりに、持っているお水から自動で飲みます）。足りないと、のどがかわいて歩くのが遅くなります。お水は、青い丸の水くみ場で自分でくむか、白衣観音から買います。ひょうたん（コイン2）は南極老人が売っていて、お水を5本まで1こ分で持てます。友だちは、あなたが同じコマで待っていると、20秒まで立ち止まります。南極老人は歩き回っているので、向かう先のコマで待つと会えます。白衣観音は、おみくじも作っています（1枚3分）。クエスト「水くみ」を終えると、1回ひけます。ふだんはコイン1枚です。紙がなくなると、コイン1枚を持って紙を買いに出かけます。友だち同士も取引します（南極老人は、不動明王の水が足りないとき、水を汲んで売りに行きます）。灰色の山が採掘場で、不動明王がコインを掘っています。掘れるコインは、時間がたつほど少なくなります。キューブは「ほしいもの」の材料です。飲み物を飲むと60秒間、1コマ5秒で歩けます。</p>
+  </section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var COLS=10,ROWS=10,S=20,R3=Math.sqrt(3),T=10,GOAL=50,TC=5,TR=5;
+var $=function(i){return document.getElementById(i)};
+var NS="http://www.w3.org/2000/svg";
+function ctr(c,r){return [S*R3*(c+0.5*(r&1))+S*R3/2, S*1.5*r+S]}
+var DE=[[1,0],[0,-1],[-1,-1],[-1,0],[-1,1],[0,1]], DO=[[1,0],[1,-1],[0,-1],[-1,0],[0,1],[1,1]];
+function nbrs(c,r){var d=(r&1)?DO:DE,o=[];for(var i=0;i<6;i++){var a=c+d[i][0],b=r+d[i][1];if(a>=0&&a<COLS&&b>=0&&b<ROWS)o.push([a,b])}return o}
+function dist(a,b,c,d){var x1=a-(b-(b&1))/2,z1=b,y1=-x1-z1,x2=c-(d-(d&1))/2,z2=d,y2=-x2-z2;return Math.max(Math.abs(x1-x2),Math.abs(y1-y2),Math.abs(z1-z2))}
+function bfs(fc,fr,tc,tr){
+  var seen={},q=[[fc,fr]],prev={};seen[fc+","+fr]=1;
+  while(q.length){var p=q.shift();if(p[0]===tc&&p[1]===tr)break;
+    nbrs(p[0],p[1]).forEach(function(n){var k=n[0]+","+n[1];if(!seen[k]){seen[k]=1;prev[k]=p;q.push(n)}})}
+  var out=[],cur=[tc,tr];
+  while(!(cur[0]===fc&&cur[1]===fr)){out.unshift(cur);cur=prev[cur[0]+","+cur[1]];if(!cur)return[]}
+  return out;
+}
+
+/* tiles */
+var grid=[],svg=$("map"),polyLayer=document.createElementNS(NS,"g"),stickLayer=document.createElementNS(NS,"g"),
+    treeLayer=document.createElementNS(NS,"g"),markLayer=document.createElementNS(NS,"g"),unitLayer=document.createElementNS(NS,"g");
+[polyLayer,treeLayer,stickLayer,markLayer,unitLayer].forEach(function(g){svg.appendChild(g)});
+var hexPts=[];for(var i=0;i<6;i++){var a=Math.PI/180*(60*i-30);hexPts.push((S*Math.cos(a)).toFixed(1)+","+(S*Math.sin(a)).toFixed(1))}
+hexPts=hexPts.join(" ");
+var STICK=[[-7,5,4,-2],[-5,-5,7,2],[-7,-1,5,7]];
+for(var r=0;r<ROWS;r++){grid[r]=[];for(var c=0;c<COLS;c++){
+  var p=ctr(c,r),g=document.createElementNS(NS,"g");g.setAttribute("transform","translate("+p[0].toFixed(1)+" "+p[1].toFixed(1)+")");
+  var pg=document.createElementNS(NS,"polygon");pg.setAttribute("points",hexPts);
+  pg.setAttribute("class","hex "+((c===TC&&r===TR)?"t":((c+r)%2?"a":"b")));pg.setAttribute("data-c",c);pg.setAttribute("data-r",r);
+  g.appendChild(pg);polyLayer.appendChild(g);
+  var sg=document.createElementNS(NS,"g");sg.setAttribute("transform",g.getAttribute("transform"));sg.setAttribute("pointer-events","none");
+  stickLayer.appendChild(sg);grid[r][c]={n:0,l:0,g:sg,shown:""};
+}}
+(function(){var p=ctr(TC,TR),t=document.createElementNS(NS,"text");
+  t.setAttribute("x",p[0]);t.setAttribute("y",p[1]+6);t.setAttribute("text-anchor","middle");t.setAttribute("font-size","17");
+  t.setAttribute("font-weight","800");t.setAttribute("fill","#7a2a1f");t.setAttribute("pointer-events","none");t.textContent="寺";stickLayer.appendChild(t)})();
+var LONG=[[-9,6,8,-4],[-8,-6,9,3],[-9,-1,8,8]];
+function drawSticks(){for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){var t=grid[r][c],key=t.n+","+t.l;if(key===t.shown)continue;t.shown=key;
+  var h="",k=0;
+  for(var a=0;a<t.n&&k<3;a++,k++){var q=STICK[k];h+='<line x1="'+q[0]+'" y1="'+q[1]+'" x2="'+q[2]+'" y2="'+q[3]+'" stroke="var(--wood)" stroke-width="2.4" stroke-linecap="round"/>'}
+  for(var b=0;b<t.l&&k<3;b++,k++){var q2=LONG[k];h+='<line x1="'+q2[0]+'" y1="'+q2[1]+'" x2="'+q2[2]+'" y2="'+q2[3]+'" stroke="#c99a2e" stroke-width="2.6" stroke-linecap="round"/>'}
+  t.g.innerHTML=h}}
+
+/* units */
+var units=[
+ {name:"あなた",ch:"君",color:"#2f6fb0",auto:false},
+ {name:"ナチャ",ch:"那",color:"#c0392b",auto:true},
+ {name:"白衣観音",ch:"白",color:"#d9779b",auto:true,shop:true},
+ {name:"不動明王",ch:"不",color:"#d9822b",auto:true,miner:true},
+ {name:"南極老人",ch:"南",color:"#3f8f5a",auto:true,trader:true}
+];
+units.forEach(function(u,i){u.id=i;u.c=TC;u.r=TR;u.step=null;u.path=[];u.target=null;u.carry=0;u.bag=false;u.total=0;u.cubes=0;u.gifts=0;u.fast=0;u.bottles=0;u.water=0;u.filling=false;u.longs=0;u.tags=0;u.waters=0;u.coins=0;u.g={wheel:0,tea:0,goma:0,charm:0};u.crane=false;u.stock=0;u.work=0;u.omi=0;u.paper=0;u.away=0;u.gourd=false;u.meet=0;u.tea=0;u.charm=false});
+[[4,"成人"],[3,"10歳男"],[3,"10歳女"],[3,"13歳男"],[5,"70代男"]].forEach(function(a,i){units[i].need=a[0];units[i].age=a[1];units[i].thirsty=false;units[i].dw=0});units[4].gourd=true;
+units[2].coins=1;units[2].paper=10000;var freeUsed=false,FORT=[["大吉","願いがかないます。",10],["中吉","こつこつ続けると実ります。",20],["小吉","ゆっくりでだいじょうぶ。",25],["吉","いい出会いがあります。",25],["末吉","あとからよくなります。",15],["凶","今日は休んで、また明日。",5]];
+units[0].bottles=3;var qDone=0,qTotal=3,jobs=[],CRAFT={cube:180,tag:300},tAll=0,dayT=0,DAY=600,day=1,spring=null,minePos=null,TRADE=10,want=null,wantWait=20,resv={1:[],2:[],3:[],4:[]},springLevel=20,SPRING_MAX=30,rainAmt=0,mg=null;
+var sel=0,score=0,speed=1,spawnT=0,won=false;
+function plainSlots(u,cubes,tags){return 5+(u.charm?1:0)-(cubes===undefined?u.cubes:cubes)-(tags===undefined?u.tags:tags)-u.gifts-u.bottles-waterSlots(u)-(u.bag?1:0)}
+function waterSlots(u){return u.gourd?1+Math.max(0,u.waters-5):u.waters}
+function capOK(u){var o=u.gourd;u.gourd=true;var pc=plainSlots(u),ok=pc>=0&&u.carry+u.longs<=pc+(u.bag?5:0);u.gourd=o;return ok}
+function dur(u){return u.fast>0?5:(u.thirsty?15:(u.crane?8:T))}
+function canAddWater(u){var o=u.waters;u.waters++;var pc=plainSlots(u),ok=pc>=0&&u.carry+u.longs<=pc+(u.bag?5:0);u.waters=o;return ok}
+function waterTick(u,dt){
+  if(u.waters>=u.need||springLevel<1||!canAddWater(u)||(u.id===1&&jobs.length))return false;
+  if(grid[u.r][u.c].water){u.work+=dt;if(u.work>=15){u.work=0;u.waters++;springLevel-=1}}
+  else{u.work=0;setTarget(u,spring[0],spring[1])}
+  return true}
+function atTemple(u){return !u.step&&u.c===TC&&u.r===TR}
+function canBuy(u,cost){return !u.shop&&atTemple(u)&&units[2].c===TC&&u.tags>=cost}
+function cap(u){return plainSlots(u)+(u.bag?5:0)}
+var PARTNER={want:3,water:2,gift:2,drink:2,omikuji:2,gourd:4,sell:3,cube:1,tag:1};
+function tradeOK(u,pid){var p=units[pid];return u.id!==pid&&!(p.away>0)&&!u.step&&!u.trade&&!p.step&&!p.trade&&u.c===p.c&&u.r===p.r&&!units.some(function(o){return o!==u&&o.trade&&o.trade.pid===pid})&&(!resv[pid].length||resv[pid][0].id===u.id)}
+function hasItem(u,k,n){return k==="short"?u.carry>=n:k==="long"?u.longs>=n:k==="cube"?u.cubes>=n:k==="tag"?u.tags>=n:u.gifts>=n}
+function takeItem(u,k,n){if(k==="short")u.carry-=n;else if(k==="long")u.longs-=n;else if(k==="cube")u.cubes-=n;else if(k==="tag")u.tags-=n;else u.gifts-=n}
+var WNAME={short:"短い枝",long:"長い枝",cube:"木のキューブ",tag:"木札",keep:"記念品"};
+function makeWant(){var r=Math.random(),k=r<.4?"short":r<.6?"cube":r<.7?"tag":r<.85?"keep":"long";
+  want={k:k,n:k==="short"?1+Math.floor(Math.random()*3):1,reward:5+Math.floor(Math.random()*21),show:Math.random()<.5,left:240+Math.random()*240,taken:false}}
+function myResv(u){for(var p=1;p<=4;p++){for(var i=0;i<resv[p].length;i++)if(resv[p][i].id===u.id)return {pid:p,i:i}}return null}
+function reserve(u,pid){if(u.id===pid||myResv(u))return false;resv[pid].push({id:u.id,left:null});return true}
+function cancelResv(u){var m=myResv(u);if(m)resv[m.pid].splice(m.i,1)}
+var GT={
+wheel:{p:1,t:"風火輪の飾り（短い枝2・キューブ1）",i:{carry:2,cubes:1},e:function(u){u.fast=Math.max(u.fast,120);u.g.wheel++}},
+tea:{p:2,t:"蓮のお茶（木札1・お水1）",i:{tags:1,waters:1},e:function(u){u.tea++;u.g.tea++}},
+goma:{p:3,t:"護摩木（短い枝3→コイン2）",i:{carry:3},ok:function(u,m){return m.coins>0},e:function(u,m){coin(u,m,2);u.g.goma++}},
+charm:{p:4,t:"長寿のお守り（コイン5）",i:{coins:5},ok:function(u){return !u.charm},e:function(u){u.charm=true;units[4].coins+=5;u.g.charm++}},
+wheel2:{p:1,t:"【上級】風火輪（老人のお守り品1・木札1・キューブ2）",i:{tags:1,cubes:2,g:{charm:1}},e:function(u){u.fast=Math.max(u.fast,600)}},
+tea2:{p:2,t:"【上級】金蓮のお茶（ナチャの飾り品1・木札2）",i:{tags:2,g:{wheel:1}},e:function(u){u.tea+=3}},
+goma2:{p:3,t:"【上級】護摩の炎札（観音のお茶品1・短い枝5→コイン12）",i:{carry:5,g:{tea:1}},ok:function(u,m){return m.coins>0},e:function(u,m){coin(u,m,12)}},
+charm2:{p:4,t:"【上級】鶴の羽根（明王の護摩木品1・コイン8）",i:{coins:8,g:{goma:1}},ok:function(u){return !u.crane},e:function(u){u.crane=true;units[4].coins+=8}}};
+function coin(u,m,n){n=Math.min(m.coins,n);u.coins+=n;m.coins-=n}
+function have(u,i){for(var k in i)if(k==="g"){for(var x in i.g)if(u.g[x]<i.g[x])return false}else if(u[k]<i[k])return false;return true}
+function pay(u,i){for(var k in i)if(k==="g"){for(var x in i.g)u.g[x]-=i.g[x]}else u[k]-=i[k]}
+for(var gk in GT)PARTNER[gk]=GT[gk].p;
+function canT(u,k){
+  if(!tradeOK(u,PARTNER[k]))return false;
+  var m=units[3];
+  if(GT[k])return have(u,GT[k].i)&&(!GT[k].ok||GT[k].ok(u,m));
+  switch(k){case"water":return u.tags>=1&&springLevel>=1;case"drink":return u.tags>=1;case"gift":return u.tags>=2;
+    case"sell":return u.waters>=1&&m.stock<6&&m.coins>0;case"cube":return u.carry>=5;case"gourd":return !u.gourd&&u.coins>=2&&capOK(u);case"want":return !!want&&!want.taken&&hasItem(u,want.k,want.n);case"omikuji":return units[2].omi>0&&((u===units[0]&&qDone>=qTotal&&!freeUsed)||u.coins>=1);case"tag":return u.longs>=5}
+  return false}
+function startTrade(u,k){
+  if(!canT(u,k))return false;
+  var q0=resv[PARTNER[k]];if(q0.length&&q0[0].id===u.id)q0.shift();
+  if(k==="water"||k==="drink")u.tags-=1;else if(k==="gift")u.tags-=2;else if(k==="sell")u.waters--;else if(k==="cube")u.carry-=5;else if(k==="tag")u.longs-=5;else if(k==="gourd")u.coins-=2;else if(k==="want"){takeItem(u,want.k,want.n);want.taken=true}
+  if(GT[k])pay(u,GT[k].i);
+  var fr=false;
+  if(k==="omikuji"){units[2].omi--;if(u===units[0]&&qDone>=qTotal&&!freeUsed){freeUsed=true;fr=true}else u.coins-=1}
+  u.trade={kind:k,pid:PARTNER[k],left:TRADE,free:fr,want:(k==="want"?want:null)};return true}
+function finishTrade(u){
+  var k=u.trade.kind,fr=u.trade.free,wt=u.trade.want,m=units[3];u.trade=null;
+  if(GT[k])GT[k].e(u,m);else if(k==="water"){u.waters++;springLevel=Math.max(0,springLevel-1)}else if(k==="gift")u.gifts++;else if(k==="drink")u.fast=60;
+  else if(k==="sell"){var pay=Math.min(m.coins,price());if(m.stock>=6||pay<=0)u.waters++;else{m.stock++;m.coins-=pay;u.coins+=pay}}
+  else if(k==="want"){var rw=Math.min(m.coins,wt.reward);u.coins+=rw;m.coins-=rw;if(want===wt){want=null;wantWait=30+Math.random()*60}}
+  else if(k==="gourd"){u.gourd=true;units[4].coins+=2}
+  else if(k==="omikuji"){var x=Math.random()*100,f=FORT[0];for(var i=0,a=0;i<FORT.length;i++){a+=FORT[i][2];if(x<a){f=FORT[i];break}}
+    if(!fr)units[2].coins+=1;
+    $("omiRes").textContent="おみくじ："+f[0]+"　"+f[1]}
+  else startJob(u,k)}
+function shopTick(u,dt,held){
+  if(u.away>0){u.away-=dt;if(u.away<=0){u.away=0;u.paper=10000}return}
+  if(u.paper<=0){if(u.coins>=1){u.coins-=1;u.away=300}return}
+  if(held)return;
+  u.work+=dt;if(u.work>=180){u.work=0;u.omi++;u.paper--}
+}
+function canGive(u,type){return canT(u,type)}
+function firstReady(u){for(var i=0;i<jobs.length;i++)if(jobs[i].ready&&jobs[i].owner===u.id)return i;return -1}
+function canTake(u){var i=firstReady(u),n=units[1];if(i<0||u.step||n.step||u.c!==n.c||u.r!==n.r)return false;
+  var tg=jobs[i].type==="tag",pc=plainSlots(u,u.cubes+(tg?0:1),u.tags+(tg?1:0));return pc>=0&&u.carry+u.longs<=pc+(u.bag?5:0)}
+function fmt(t){t=Math.ceil(t);return Math.floor(t/60)+":"+("0"+t%60).slice(-2)}
+function total(){return grid.reduce(function(a,row){return a+row.reduce(function(b,t){return b+t.n},0)},0)}
+/* trees: each one grows a branch on its own tile after a random wait */
+var trees=[];
+(function(){var all=[];for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++)if(!(c===TC&&r===TR))all.push([c,r]);
+  for(var i=all.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=all[i];all[i]=all[j];all[j]=x}
+  all.slice(0,16).forEach(function(p){var t=grid[p[1]][p[0]],q=ctr(p[0],p[1]);
+    t.tree=true;t.n=Math.floor(Math.random()*3);
+    trees.push({c:p[0],r:p[1],wait:2+Math.random()*18});
+    t.g.setAttribute("transform","translate("+(q[0]+6).toFixed(1)+" "+(q[1]+6).toFixed(1)+") scale(.8)");
+    var g=document.createElementNS(NS,"g");g.setAttribute("transform","translate("+(q[0]-6).toFixed(1)+" "+(q[1]-3).toFixed(1)+")");g.setAttribute("pointer-events","none");
+    g.innerHTML='<rect x="-1.8" y="2" width="3.6" height="8" rx="1" fill="var(--wood)"/><circle cx="0" cy="-3" r="8.5" fill="#3f8f5a"/><circle cx="-3" cy="-5" r="4" fill="#58a96f"/>';
+    treeLayer.appendChild(g)})})();
+/* water: one spring tile, far enough from the temple */
+(function(){var c2=[];for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++)if(!grid[r][c].tree&&dist(c,r,TC,TR)>=3)c2.push([c,r]);
+  var p=c2[Math.floor(Math.random()*c2.length)],q=ctr(p[0],p[1]);grid[p[1]][p[0]].water=true;spring=p;
+  var g=document.createElementNS(NS,"g");g.setAttribute("transform","translate("+q[0].toFixed(1)+" "+q[1].toFixed(1)+")");g.setAttribute("pointer-events","none");
+  g.innerHTML='<circle r="10" fill="#4a8fc4"/><path d="M-6 -1q3 -3 6 0t6 0M-6 4q3 -3 6 0t6 0" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>';
+  treeLayer.appendChild(g)})();
+/* ore: where Fudo-myoo mines coins */
+(function(){var c2=[];for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){var t=grid[r][c];if(!t.tree&&!t.water&&dist(c,r,TC,TR)>=3)c2.push([c,r])}
+  var p=c2[Math.floor(Math.random()*c2.length)],q=ctr(p[0],p[1]);grid[p[1]][p[0]].mine=true;minePos=p;
+  var g=document.createElementNS(NS,"g");g.setAttribute("transform","translate("+q[0].toFixed(1)+" "+q[1].toFixed(1)+")");g.setAttribute("pointer-events","none");
+  g.innerHTML='<path d="M-11 8L-3 -8L2 0L6 -5L12 8z" fill="#8a8a86"/><circle cx="1" cy="4" r="2.600" fill="#e3b93c"/>';
+  treeLayer.appendChild(g)})();
+
+function setTarget(u,c,r){
+  var fc=u.step?u.step.tc:u.c,fr=u.step?u.step.tr:u.r;
+  u.path=bfs(fc,fr,c,r);u.target=[c,r];
+}
+function arrive(u){
+  u.c=u.step.tc;u.r=u.step.tr;u.step=null;
+  if(u.c===TC&&u.r===TR){
+    if(u.carry>0){score+=u.carry;u.total+=u.carry;u.carry=0}
+    if(u.auto&&u.longs>0){score+=u.longs;u.total+=u.longs;u.longs=0}
+    var fb=Math.floor(u.water/330+1e-9);if(fb>0){u.bottles-=fb;qDone+=fb;u.water-=fb*330}
+    if(u.auto&&!u.bag)u.bag=true;
+  }else{
+    if(u.miner){u.target=null;return}
+    var t=grid[u.r][u.c];
+    var tl=Math.min(t.l,cap(u)-u.carry-u.longs);if(tl>0){t.l-=tl;u.longs+=tl}
+    var take=Math.min(t.n,cap(u)-u.carry-u.longs);
+    if(take>0){t.n-=take;u.carry+=take}
+  }
+  if(u.target&&u.target[0]===u.c&&u.target[1]===u.r)u.target=null;
+}
+function decide(u){
+  var free=cap(u)-u.carry-u.longs;
+  if(free<=0||(u.carry>0&&u.carry>=3&&!anyNear(u))){if(!(u.c===TC&&u.r===TR))setTarget(u,TC,TR);return}
+  var best=null,bd=99,claimed={};
+  units.forEach(function(o){if(o!==u&&o.target)claimed[o.target[0]+","+o.target[1]]=1});
+  for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){
+    if(grid[r][c].n+grid[r][c].l<=0||claimed[c+","+r]||(c===u.c&&r===u.r))continue;
+    var d=dist(u.c,u.r,c,r)+Math.random()*0.5;if(d<bd){bd=d;best=[c,r]}}
+  if(best)setTarget(u,best[0],best[1]);
+  else if(u.carry>0&&!(u.c===TC&&u.r===TR))setTarget(u,TC,TR);
+}
+function anyNear(u){for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++)if(grid[r][c].n>0&&dist(u.c,u.r,c,r)<=3)return true;return false}
+function newWeather(){var r=Math.random();rainAmt=r<.4?0:r<.7?5:r<.9?12:24}
+function WL(a){return a===0?"なし":a===5?"小雨":a===12?"雨":"大雨"}
+function newRound(){mg.zw=0.18+Math.random()*0.08;mg.zs=0.1+Math.random()*(0.8-mg.zw);mg.speed=0.5+Math.random()*0.6;mg.pos=Math.random();mg.dir=Math.random()<.5?1:-1}
+function mgDraw(){$("mgMark").style.left=(mg.pos*100)+"%";$("mgZone").style.left=(mg.zs*100)+"%";$("mgZone").style.width=(mg.zw*100)+"%";$("mgText").textContent=(mg.round+1)+" / 5 回目　あたり "+mg.hits}
+function startMg(u){if(mg)return;mg={uid:u.id,round:0,hits:0};newRound();$("mg").hidden=false;$("mgMsg").textContent="";mgDraw()}
+function mgEnd(ok,msg){mg=null;$("mg").hidden=true;$("mgMsg").textContent=msg}
+function mgUpdate(dt){var u=units[mg.uid];
+  if(u.step||!grid[u.r][u.c].water||springLevel<1){mgEnd(false,"水くみをやめました");return}
+  mg.pos+=mg.dir*mg.speed*dt;if(mg.pos>1){mg.pos=1;mg.dir=-1}if(mg.pos<0){mg.pos=0;mg.dir=1}mgDraw()}
+function mgHit(){if(!mg)return;var u=units[mg.uid];if(mg.pos>=mg.zs&&mg.pos<=mg.zs+mg.zw)mg.hits++;mg.round++;
+  if(mg.round>=5){var ok=mg.hits>=4&&springLevel>=1&&canAddWater(u);if(ok){u.waters++;springLevel-=1}mgEnd(ok,ok?"お水をくめました":"こぼれました（"+mg.hits+" / 5）。もう一度どうぞ")}else{newRound();mgDraw()}}
+function r1(x){return Math.round(x*10)/10}
+function reward(){return 4/Math.pow(2,Math.floor(tAll/1800))}
+function price(){return Math.round(80/(units[3].stock+1))/10}
+function minerTick(u,dt){
+  if(u.step||u.path.length)return;
+  var here=grid[u.r][u.c];
+  if(u.stock<3&&springLevel>=1){
+    if(here.water){u.work+=dt;if(u.work>=15){u.work=0;u.stock++;springLevel-=1}}
+    else{u.work=0;setTarget(u,spring[0],spring[1])}
+  }else{
+    if(here.mine){u.work+=dt;if(u.work>=20){u.work=0;u.coins+=reward()}}
+    else{u.work=0;setTarget(u,minePos[0],minePos[1])}
+  }
+}
+function canSell(u){return canT(u,"sell")}
+function sellW(seller,m){var pay=Math.min(m.coins,price());seller.waters--;m.stock++;m.coins-=pay;seller.coins+=pay}
+/* a trader friend: when the miner is short of water, fetch some and sell it to him */
+function traderTick(u,dt){
+  var m=units[3];if(u.step||u.path.length)return false;
+  if(u.waters>0&&m.stock<6&&m.coins>0){
+    if(!myResv(u))reserve(u,3);
+    var q3=resv[3];if(q3.length&&q3[0].id!==u.id)return false;
+    if(u.c===m.c&&u.r===m.r&&!m.step){startTrade(u,"sell");return true}
+    setTarget(u,m.step?m.step.tc:m.c,m.step?m.step.tr:m.r);return true;
+  }
+  if(u.waters<2&&m.stock<=1&&m.coins>0&&springLevel>=1&&cap(u)-u.carry-u.longs>0){
+    if(grid[u.r][u.c].water){u.work+=dt;if(u.work>=15){u.work=0;u.waters++;springLevel-=1}}
+    else{u.work=0;setTarget(u,spring[0],spring[1])}
+    return true;
+  }
+  return false;
+}
+function tick(dt){
+  tAll+=dt;dayT+=dt;if(dayT>=DAY){dayT-=DAY;day++;newWeather();units.forEach(function(x){if(x.shop){x.thirsty=false;return}var cr=Math.min(x.tea,x.need);x.tea-=cr;var nd=x.need-cr,h=x.miner?x.stock:x.waters,use=Math.min(h,nd);if(x.miner)x.stock-=use;else x.waters-=use;x.thirsty=use<nd})}
+  springLevel=Math.min(SPRING_MAX,springLevel+rainAmt/DAY*dt);
+  [1,2,3,4].forEach(function(pid){var q=resv[pid];if(!q.length)return;var p=units[pid],busy=p.trade||p.away>0||units.some(function(o){return o.trade&&o.trade.pid===pid});
+    if(!busy){var h=q[0];if(h.left===null)h.left=300;h.left-=dt;if(h.left<=0)q.shift()}});
+  if(want&&!want.taken){want.left-=dt;if(want.left<=0){want=null;wantWait=30+Math.random()*60}}
+  else if(!want){if(wantWait>0)wantWait-=dt;else if(units[3].stock>=units[3].need)makeWant()}
+  for(var ji=0;ji<jobs.length;ji++){if(!jobs[ji].ready){jobs[ji].left-=dt;if(jobs[ji].left<=0)jobs[ji].ready=true;break}}
+  trees.forEach(function(tr){tr.wait-=dt;if(tr.wait<=0){var t=grid[tr.r][tr.c];if(t.n+t.l<3){if(Math.random()<0.05)t.l++;else t.n++}tr.wait=8+Math.random()*22}});
+  units.forEach(function(u){
+    if(u.fast>0)u.fast-=dt;
+    if(u.drawW){if(u.step||!grid[u.r][u.c].water||!canAddWater(u))u.drawW=false;else{u.dw+=dt;if(u.dw>=15){u.dw=0;u.waters++;u.drawW=false}}}
+    if(u.filling){if(u.step||!grid[u.r][u.c].water||u.water>=u.bottles*330)u.filling=false;else if(springLevel<22*dt/550)u.filling=false;else{u.water=Math.min(u.bottles*330,u.water+22*dt);springLevel-=22*dt/550}}
+    if(u.step){u.step.t+=dt;if(u.step.t>=dur(u))arrive(u)}
+    if(u.trade){var pt=units[u.trade.pid];if(!u.step&&!pt.step&&u.c===pt.c&&u.r===pt.r){u.trade.left-=dt;if(u.trade.left<=0)finishTrade(u)}}
+    var held=!!u.trade||units.some(function(o){return o.trade&&o.trade.pid===u.id});
+    if(u.shop)shopTick(u,dt,held);
+    var pl=units[0],meet=false;
+    if(u!==pl&&!u.shop&&!u.miner){if(!pl.step&&!u.step&&pl.c===u.c&&pl.r===u.r&&u.meet<20){u.meet+=dt;meet=true}else if(pl.step||pl.c!==u.c||pl.r!==u.r)u.meet=0}
+    if(!u.step&&!held&&!meet){
+      if(u.miner)minerTick(u,dt);else if(!u.shop&&u.auto&&!u.path.length&&waterTick(u,dt)){}else if(u.trader&&!u.path.length&&traderTick(u,dt)){}else if(!u.path.length&&u.auto&&!u.shop&&!(u.id===1&&jobs.length))decide(u);
+      if(u.path.length){var n=u.path.shift();u.step={tc:n[0],tr:n[1],t:0}}
+    }
+  });
+  if(!won&&score>=GOAL){won=true;$("win").classList.add("on")}
+}
+
+/* draw */
+function posOf(u){
+  if(u.step){var a=ctr(u.c,u.r),b=ctr(u.step.tc,u.step.tr),f=u.step.t/dur(u);return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}
+  var p=ctr(u.c,u.r),mates=units.filter(function(o){return !o.step&&o.c===u.c&&o.r===u.r}),i=mates.indexOf(u);
+  return [p[0]+(i-(mates.length-1)/2)*8.5,p[1]+(mates.length>1?(i%2?5:-3):0)];
+}
+function drawUnits(){
+  var h="",su=units[sel],m="";
+  if(su.path.length||su.step){var pts=[];if(su.step)pts.push([su.step.tc,su.step.tr]);su.path.forEach(function(p){pts.push(p)});
+    pts.forEach(function(p,i){var q=ctr(p[0],p[1]);m+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="'+(i===pts.length-1?5:2.2)+'" fill="'+(i===pts.length-1?'none':su.color)+'" stroke="'+su.color+'" stroke-width="1.6" opacity=".8"/>'})}
+  markLayer.innerHTML=m;
+  units.forEach(function(u,i){if(u.away>0)return;var p=posOf(u),x=p[0].toFixed(1),y=p[1].toFixed(1);
+    h+='<g class="u" data-u="'+i+'" style="cursor:pointer">';
+    if(i===sel)h+='<circle cx="'+x+'" cy="'+y+'" r="10.5" fill="none" stroke="'+u.color+'" stroke-width="2" stroke-dasharray="3 2"/>';
+    h+='<circle cx="'+x+'" cy="'+y+'" r="8" fill="'+u.color+'" stroke="#fff" stroke-width="1.4"/><text x="'+x+'" y="'+(p[1]+4.2).toFixed(1)+'" font-size="10.5">'+u.ch+'</text>';
+    if(u.step)h+='<rect x="'+(p[0]-7).toFixed(1)+'" y="'+(p[1]+10).toFixed(1)+'" width="14" height="2.6" rx="1.3" fill="#0003"/><rect x="'+(p[0]-7).toFixed(1)+'" y="'+(p[1]+10).toFixed(1)+'" width="'+(14*u.step.t/dur(u)).toFixed(1)+'" height="2.6" rx="1.3" fill="'+u.color+'"/>';
+    if(u.carry+u.longs>0)h+='<circle cx="'+(p[0]+8).toFixed(1)+'" cy="'+(p[1]-8).toFixed(1)+'" r="5" fill="var(--wood)" stroke="#fff" stroke-width="1"/><text x="'+(p[0]+8).toFixed(1)+'" y="'+(p[1]-5).toFixed(1)+'" font-size="7.5">'+(u.carry+u.longs)+'</text>';
+    h+='</g>'});
+  unitLayer.innerHTML=h;
+}
+
+/* panel (built once, text updated) */
+var chipEls=units.map(function(u,i){var b=document.createElement("button");b.className="chip";b.setAttribute("aria-pressed",i===sel);
+  b.innerHTML='<span class="dot" style="background:'+u.color+'">'+u.ch+'</span><span>'+u.name+'</span><span class="cc">0</span>';
+  b.onclick=function(){select(i)};$("chips").appendChild(b);return b});
+var slotEls=[];for(var i=0;i<6;i++){var d=document.createElement("div");d.className="slot";$("slots").appendChild(d);slotEls.push(d)}
+var STICKSVG='<svg viewBox="0 0 24 24"><line x1="3" y1="19" x2="18" y2="6" stroke="var(--wood)" stroke-width="3.2" stroke-linecap="round"/><line x1="12" y1="21" x2="21" y2="12" stroke="var(--wood)" stroke-width="2.4" stroke-linecap="round"/></svg>';
+var BAGSVG='<svg viewBox="0 0 24 24"><path d="M8 5h8l-1.5 3c3 1.5 4.5 4 4.5 7.5 0 3-2.5 4.5-7 4.5s-7-1.5-7-4.5C5 12 6.500 9.500 9.500 8z" fill="var(--jade)" opacity=".85"/></svg>';
+var GIFTSVG='<svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1.5" fill="#d9779b"/><rect x="3" y="6" width="18" height="4" rx="1.5" fill="#e6a0ba"/><rect x="11" y="6" width="2" height="14" fill="#fff"/></svg>';
+function bottleSvg(f){f=Math.max(0,Math.min(1,f));return '<svg viewBox="0 0 24 24"><rect x="10" y="2" width="4" height="3" rx="1" fill="var(--sub)"/><path d="M9 5h6v3l2 3v10a1.500 1.500 0 0 1-1.500 1.500h-7A1.500 1.500 0 0 1 7 21V11l2-3z" fill="none" stroke="#4a8fc4" stroke-width="1.5"/>'+(f>0?'<rect x="8" y="'+(21-12*f).toFixed(1)+'" width="8" height="'+(12*f).toFixed(1)+'" fill="#4a8fc4"/>':'')+'</svg>'}
+var TAGSVG='<svg viewBox="0 0 24 24"><path d="M6 3h12l2 3v15H4V6z" fill="#c8964f" stroke="#7a4b2a" stroke-width="1"/><circle cx="12" cy="7.500" r="1.600" fill="var(--bg)"/><path d="M8 13h8M8 16.500h8" stroke="#7a4b2a" stroke-width="1.200"/></svg>';
+var WATERSVG='<svg viewBox="0 0 24 24"><path d="M12 3C9 8 6 11 6 15a6 6 0 0 0 12 0c0-4-3-7-6-12z" fill="#4a8fc4"/></svg>';
+var GOURDSVG='<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.600" fill="#b08a3c"/><circle cx="12" cy="15" r="6" fill="#b08a3c"/><path d="M10.500 3.500q1.500 -2 3 0" stroke="#7a4b2a" stroke-width="1.400" fill="none"/></svg>';
+var LONGSVG='<svg viewBox="0 0 24 24"><line x1="2" y1="20" x2="21" y2="4" stroke="#c99a2e" stroke-width="3.400" stroke-linecap="round"/></svg>';
+var CUBESVG='<svg viewBox="0 0 24 24"><path d="M12 3l8 4v9l-8 5-8-5V7z" fill="#c8964f"/><path d="M12 3l8 4-8 4-8-4z" fill="#e3b873"/><path d="M12 11v10l-8-5V7z" fill="#a8763a"/></svg>';
+function select(i){sel=i;chipEls.forEach(function(b,k){b.setAttribute("aria-pressed",k===i)});paint()}
+function paint(){
+  var u=units[sel];
+  $("score").textContent=score;$("stock").textContent=score-spent;paintWish();$("bar").style.width=Math.min(100,score/GOAL*100)+"%";
+  chipEls.forEach(function(b,i){b.querySelector(".cc").textContent=(units[i].carry+units[i].longs)+"/"+cap(units[i])});
+  $("dname").textContent=u.name+"（"+u.age+"）";
+  var st=u.step?"歩いている":(u.c===TC&&u.r===TR?"お寺にいる":"待っている");
+  $("dstate").textContent=(u.shop?"売り子":st)+"・奉納 "+u.total+"本"+(u.fast>0?"・早足":"")+(u.waters?"・水"+u.waters:"")+(u.filling?"・汲み中 "+Math.round(u.water)+"ml":"");
+  var plain=plainSlots(u),tot=u.carry+u.longs,inPlain=Math.min(tot,plain),inBag=u.bag?Math.max(0,tot-plain):0,b1=u.cubes+u.tags,bw=b1+waterSlots(u),b2=bw+u.gifts,b3=b2+u.bottles;
+  var SN=u.charm?6:5;slotEls[5].style.display=u.charm?"":"none";
+  for(var i=0;i<SN;i++){var el=slotEls[i],isBag=u.bag&&i===SN-1;
+    if(i<u.cubes){el.className="slot full";el.innerHTML=CUBESVG}
+    else if(i<b1){el.className="slot full";el.innerHTML=TAGSVG}
+    else if(i<bw){el.className="slot full";
+      if(u.gourd&&i===b1){var gp="";for(var g=0;g<5;g++)gp+='<i class="'+(g<Math.min(5,u.waters)?"on":"")+'"></i>';el.innerHTML=GOURDSVG+'<span class="pips">'+gp+'</span>'}
+      else el.innerHTML=WATERSVG}
+    else if(i<b2){el.className="slot full";el.innerHTML=GIFTSVG}
+    else if(i<b3){el.className="slot full";el.innerHTML=bottleSvg(u.water/330-(i-b2))}
+    else if(isBag){el.className="slot bag";var p="";for(var k=0;k<5;k++)p+='<i class="'+(k<inBag?"on":"")+'"></i>';el.innerHTML=BAGSVG+'<span class="pips">'+p+'</span>'}
+    else if(i-b3<inPlain){el.className="slot full";el.innerHTML=(i-b3<u.longs)?LONGSVG:STICKSVG}
+    else{el.className="slot";el.innerHTML=""}}
+  $("auto").setAttribute("aria-pressed",u.auto);$("auto").textContent=u.auto?"おまかせ中":"じぶんで動かす";
+  var atTemple=!u.step&&u.c===TC&&u.r===TR;
+  $("bagBtn").disabled=u.bag||!atTemple;$("bagBtn").textContent=u.bag?"袋を持っている":"袋をもらう";
+  $("giveBtn").disabled=!canGive(u,"cube");
+  $("waterBtn").disabled=!(u.bottles>0&&u.water<u.bottles*330&&!u.filling&&!u.step&&grid[u.r][u.c].water);$("waterBtn").textContent=u.filling?"汲んでいる…":"水を汲む";
+  $("quest").textContent=qDone>=qTotal?"クエスト完了：水をありがとう（"+qDone+"/"+qTotal+"）":"クエスト：水を汲んで、お寺にとどけて（"+qDone+"/"+qTotal+"）";
+  $("giveLongBtn").disabled=!canGive(u,"tag");$("takeBtn").disabled=!canTake(u);
+  var firstW=true;$("craft").textContent=jobs.length?"ナチャの工房："+jobs.map(function(j){var nm=j.type==="tag"?"木札":"木のキューブ";if(j.ready)return nm+"（できあがり）";if(firstW){firstW=false;return nm+"（あと"+fmt(j.left)+"）"}return nm+"（順番待ち）"}).join("、"):"";var mk=units[3];
+  $("weather").textContent="今日の雨："+WL(rainAmt)+"　水くみ場の水 "+Math.floor(springLevel)+" / "+SPRING_MAX;
+  $("waterBuyBtn").disabled=!canT(u,"water");
+  $("sellBtn").disabled=!canSell(u);$("sellBtn").textContent="お水→不動明王（いま"+price()+"コイン）";
+  $("wallet").textContent="コイン "+r1(u.coins)+(u.shop?"　お寺の井戸で飲む":"　お水 "+(u.miner?u.stock:u.waters)+"/"+u.need+(u.thirsty?"　のどがかわいて、歩くのが遅い":""))+"　"+day+"日目（あと"+fmt(DAY-dayT)+"）　採掘の報酬 "+r1(reward())+"枚/回"+(u.trade?"　取引中（あと"+Math.ceil(u.trade.left)+"秒）":(units.some(function(o){return o.trade&&o.trade.pid===u.id})?"　取引の相手をしています":""));
+  $("drawBtn").disabled=!(!u.auto&&!mg&&!u.step&&!u.trade&&grid[u.r][u.c].water&&canAddWater(u)&&springLevel>=1);$("drawBtn").textContent=mg?"汲んでいる…":"お水をくむ";
+  $("giftBtn").disabled=!canT(u,"gift");
+  for(var k in GT)$(k+"Btn").disabled=!canT(u,k);
+  $("gInfo").textContent="一般品：飾り"+u.g.wheel+"・お茶"+u.g.tea+"・護摩木"+u.g.goma+"・お守り"+u.g.charm+(u.crane?"　鶴の羽根あり":"");
+  $("wantBtn").disabled=!canT(u,"want");
+  $("wantInfo").textContent=want?"不動明王は「"+WNAME[want.k]+(want.n>1?"×"+want.n:"")+"」をほしがっています。お礼はコイン"+(want.show?want.reward+"枚":"（いくらかはないしょ）")+"。（あと"+fmt(want.left)+"）":"";
+  var mr=myResv(u),qs=[1,2,3,4].filter(function(p){return resv[p].length}).map(function(p){return units[p].name+" 予約待ち"+resv[p].length+"人"}).join("　");
+  $("resvBtn").textContent=mr?"予約をやめる":"予約する";
+  $("resvInfo").textContent=(mr?units[mr.pid].name+"："+(mr.i===0?"いまの番です。"+fmt(resv[mr.pid][0].left===null?300:resv[mr.pid][0].left)+"以内に行って取引してください":(mr.i+1)+"番目（前に"+mr.i+"人）"):"")+(qs?(mr?"　／　":"")+qs:"");$("gourdBtn").disabled=!canT(u,"gourd");
+  var freeD=u===units[0]&&qDone>=qTotal&&!freeUsed;
+  $("omiBtn").disabled=!canT(u,"omikuji");$("omiBtn").textContent=freeD?"おみくじを引く（ごほうび）":"おみくじ（コイン1）";$("drinkBtn").disabled=!canT(u,"drink");
+  $("auto").disabled=!!(u.shop||u.miner);
+  $("hint").textContent=u.miner?"毎日お水3本が必要です。水がないときは水くみに行き、あるときはコインを掘ります。":u.shop?"お寺で記念品・飲み物・おみくじを売っています。おみくじのざいこ "+u.omi+"、紙 "+u.paper+"枚分"+(u.away>0?"。紙を買いに出かけています（あと"+fmt(u.away)+"）":"")+"。":u.auto?"このキャラは自分で枝を探して、お寺に届けます。":"地図のコマをタップすると、そこへ歩いていきます。";
+}
+$("auto").onclick=function(){var u=units[sel];u.auto=!u.auto;if(!u.auto){u.path=[];u.target=null}paint()};
+function startJob(u,type){jobs.push({type:type,left:CRAFT[type],owner:u.id,ready:false});var n=units[1];n.path=[];n.target=null}
+$("giveBtn").onclick=function(){var u=units[sel];startTrade(u,"cube");paint()};
+$("giveLongBtn").onclick=function(){var u=units[sel];startTrade(u,"tag");paint()};
+$("takeBtn").onclick=function(){var u=units[sel];if(!canTake(u))return;var i=firstReady(u),j=jobs.splice(i,1)[0];if(j.type==="tag")u.tags++;else u.cubes++;paint()};
+$("waterBuyBtn").onclick=function(){var u=units[sel];startTrade(u,"water");paint()};
+$("sellBtn").onclick=function(){var u=units[sel],m=units[3];startTrade(u,"sell");paint()};
+$("giftBtn").onclick=function(){var u=units[sel];startTrade(u,"gift");paint()};
+$("drawBtn").onclick=function(){var u=units[sel];if(!u.auto&&!u.step&&grid[u.r][u.c].water&&canAddWater(u)&&springLevel>=1){startMg(u);paint()}};
+for(var k in GT)(function(k){var b=document.createElement("button");b.id=k+"Btn";b.textContent=GT[k].t;b.disabled=true;b.onclick=function(){startTrade(units[sel],k);paint()};$("tbtns").appendChild(b)})(k);
+$("mgBtn").onclick=function(){mgHit();paint()};
+$("wantBtn").onclick=function(){var u=units[sel];startTrade(u,"want");paint()};
+$("resvBtn").onclick=function(){var u=units[sel];if(myResv(u))cancelResv(u);else reserve(u,+$("resvT").value);paint()};
+$("gourdBtn").onclick=function(){var u=units[sel];startTrade(u,"gourd");paint()};
+$("omiBtn").onclick=function(){var u=units[sel];startTrade(u,"omikuji");paint()};
+$("drinkBtn").onclick=function(){var u=units[sel];startTrade(u,"drink");paint()};
+$("waterBtn").onclick=function(){var u=units[sel];if(u.bottles>0&&u.water<u.bottles*330&&!u.step&&grid[u.r][u.c].water){u.filling=true;paint()}};
+$("bagBtn").onclick=function(){var u=units[sel];if(!u.bag&&!u.step&&u.c===TC&&u.r===TR){u.bag=true;paint()}};
+$("speed").onclick=function(e){var b=e.target.closest("button");if(!b)return;speed=+b.getAttribute("data-s");
+  [].forEach.call($("speed").children,function(x){x.setAttribute("aria-pressed",x===b)})};
+svg.addEventListener("click",function(e){
+  var ug=e.target.closest("[data-u]");if(ug){select(+ug.getAttribute("data-u"));return}
+  var h=e.target.closest("[data-c]");if(!h)return;
+  var u=units[sel];if(u.auto)return;
+  setTarget(u,+h.getAttribute("data-c"),+h.getAttribute("data-r"));paint();
+});
+
+/* wishes: find one, gather materials, get it, new wishes appear */
+var NAMES=["竹ぼうき","小さな提灯","蓮の鉢","木の腰かけ","お堂の鈴","赤い風車","水がめ","香炉","お賽銭箱","風鈴","絵馬掛け","石の灯籠"],
+    spent=0,level=0,wishes=[],goal=null,owned=[];
+var KINDS=[["wood","お堂の枝"],["cube","キューブ"],["tag","木札"],["coin","コイン"],["water","お水"]];
+function have(u,k){return k==="wood"?score-spent:k==="cube"?u.cubes:k==="tag"?u.tags:k==="coin"?Math.floor(u.coins):u.waters}
+function genWishes(){
+  var pool=NAMES.filter(function(n){return owned.indexOf(n)<0}).sort(function(){return Math.random()-.5}).slice(0,3);
+  wishes=pool.map(function(n){var ks=KINDS.slice().sort(function(){return Math.random()-.5}).slice(0,3),c={};
+    ks.forEach(function(kv){var k=kv[0];c[k]=k==="wood"?4+level*3+Math.floor(Math.random()*3):k==="cube"?1+Math.floor(level/2):k==="tag"?1+Math.floor(level/3):k==="coin"?10+level*10:1+Math.floor(level/2)});
+    return {name:n,cost:c}});
+}
+function costText(w){return KINDS.filter(function(kv){return w.cost[kv[0]]}).map(function(kv){return kv[1]+w.cost[kv[0]]}).join("・")}
+function renderWishes(){
+  var box=$("wishList");box.innerHTML="";
+  $("wishList").hidden=!!goal;$("goalBox").hidden=!goal;
+  $("owned").textContent=owned.length?"手に入れた："+owned.join("、"):"";
+  if(goal){$("goalName").textContent="めざすもの："+goal.name;return}
+  wishes.forEach(function(w,i){var b=document.createElement("button");b.textContent=w.name+"（"+costText(w)+"）";
+    b.onclick=function(){goal=wishes[i];renderWishes();paintWish()};box.appendChild(b)});
+  if(!wishes.length){box.textContent="ぜんぶ手に入れました。"}
+}
+function canGet(u){return !!goal&&atTemple(u)&&KINDS.every(function(kv){var k=kv[0];return !goal.cost[k]||have(u,k)>=goal.cost[k]})}
+function paintWish(){
+  if(!goal)return;var u=units[0];
+  $("need").textContent=KINDS.filter(function(kv){return goal.cost[kv[0]]}).map(function(kv){return kv[1]+" "+have(u,kv[0])+" / "+goal.cost[kv[0]]}).join("　");
+  $("getBtn").disabled=!canGet(u);
+}
+$("getBtn").onclick=function(){var u=units[0];if(!canGet(u))return;var c=goal.cost;
+  if(c.wood)spent+=c.wood;if(c.cube)u.cubes-=c.cube;if(c.tag)u.tags-=c.tag;if(c.coin)u.coins-=c.coin;if(c.water)u.waters-=c.water;
+  owned.push(goal.name);level++;goal=null;genWishes();renderWishes();paint()};
+$("redo").onclick=function(){goal=null;renderWishes()};
+newWeather();genWishes();renderWishes();
+
+/* World time follows the server clock. This page has no server yet, so the offset is 0 (the device clock);
+   when the game goes online, set SERVER_OFFSET from the server and nothing else has to change. */
+var SERVER_OFFSET=0;
+function serverNow(){return Date.now()+SERVER_OFFSET}
+var last=performance.now(),pa=0;
+function frame(now){
+  requestAnimationFrame(frame);
+  var dt=Math.min(0.25,(now-last)/1000);last=now;
+  var mn=new Date(serverNow()).getMinutes(),rest=mn>=55;$("rest").hidden=!rest;if(rest)$("rest").textContent="休憩時間です。みんな休んでいます（あと"+(60-mn)+"分で再開）。";
+  if(mg&&!rest)mgUpdate(dt);
+  if(speed>0&&!rest)tick(dt*speed);
+  drawSticks();drawUnits();
+  pa+=dt;if(pa>0.2){pa=0;paint()}
+}
+paint();requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

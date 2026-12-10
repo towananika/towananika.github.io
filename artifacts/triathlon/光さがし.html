@@ -1,0 +1,194 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>光さがし</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* 層：夜空の帯（ヒーロー）→ 生成りの紙に、光のカード。R・G・B・W の4色が全体の言葉 */
+:root{
+  --bg:#f6f4ef; --paper:#fffdf8; --ink:#25262b; --mute:#6c6a66; --line:#e3ded3;
+  --r:#d9534a; --g:#3f9a6e; --b:#3f6fc4; --w:#b39a5b; --sky:#1d2333; --skyink:#f3efe4;
+  --display:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+  --body:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#16181e; --paper:#1f222a; --ink:#ece8df; --mute:#a19d95; --line:#33363f;
+  --r:#ef7a70; --g:#62c193; --b:#7aa2ec; --w:#d6bd7c; --sky:#0d1018; --skyink:#f3efe4; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#16181e; --paper:#1f222a; --ink:#ece8df; --mute:#a19d95; --line:#33363f;
+  --r:#ef7a70; --g:#62c193; --b:#7aa2ec; --w:#d6bd7c; --sky:#0d1018; --skyink:#f3efe4; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.7}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.35}
+p{margin:0}
+.hero{background:var(--sky);color:var(--skyink);padding-block:36px 28px}
+.hero h1{font-size:2.2rem;letter-spacing:.04em}
+.hero .lead{margin-top:8px;font-size:1.05rem;opacity:.9}
+.hero .tag{display:inline-block;font-size:.75rem;letter-spacing:.12em;border:1px solid rgba(243,239,228,.4);border-radius:99px;padding:2px 10px;margin-bottom:12px}
+.hero svg{display:block;width:100%;max-width:300px;margin:18px auto 0}
+.hero .cap{text-align:center;font-size:.75rem;opacity:.7}
+main{display:grid;gap:34px;padding-block:30px 48px}
+section{display:grid;gap:14px}
+.eye{font-size:.75rem;letter-spacing:.14em;color:var(--mute)}
+h2{font-size:1.4rem}
+.note{font-size:.88rem;color:var(--mute)}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px}
+.m b{font-family:var(--display);font-size:1.05rem}
+.m span{font-size:.82rem;color:var(--mute)}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px}
+.lights{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:center}
+.dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:.85rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:.88rem}
+.phone{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:14px;display:grid;gap:10px}
+.step{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+.n{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:.8rem;font-weight:700}
+.faces{display:flex;gap:8px;margin-top:4px}
+.faces span{border:1px solid var(--line);border-radius:10px;padding:2px 10px;font-size:.85rem}
+.bubble{background:var(--bg);border-radius:12px;padding:8px 12px;font-size:.9rem}
+.flow{display:grid;gap:0}
+.node{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.node b{font-family:var(--display)}
+.node small{display:block;color:var(--mute);font-size:.8rem}
+.pill{font-size:.72rem;border-radius:99px;padding:2px 9px;white-space:nowrap;font-weight:700}
+.have{background:color-mix(in srgb,var(--g) 18%,transparent);color:var(--g)}
+.add{background:color-mix(in srgb,var(--w) 22%,transparent);color:var(--w)}
+.arrow{height:22px;margin-left:24px;border-left:2px dashed var(--line)}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.who div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:.9rem}
+.who b{font-family:var(--display);display:block;margin-bottom:2px}
+.vers{display:grid;gap:10px}
+.v{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:start}
+.v .k{font-family:var(--display);font-weight:700;font-size:1.05rem}
+.v.now{background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;padding:12px}
+.v ul{margin:4px 0 0;padding-left:1.1em;font-size:.92rem}
+.ask{background:var(--sky);color:var(--skyink);border-radius:14px;padding:16px;display:grid;gap:6px}
+.ask h3{font-size:1.1rem}
+</style>
+
+<div class="hero"><div class="wrap">
+  <span class="tag">適性さがし・提案</span>
+  <h1>光さがし</h1>
+  <p class="lead">質問に答えない。今日やったことを押すだけ。<br>たまると、自分の光が見えてくる。</p>
+  <svg viewBox="0 0 300 250" role="img" aria-label="9つの光の地図（見本）">
+    <g fill="none" stroke="rgba(243,239,228,.18)">
+      <polygon points="150,25 225,52 265,118 250,192 190,232 110,232 50,192 35,118 75,52"/>
+      <polygon points="150,75 200,93 227,137 217,186 177,213 123,213 83,186 73,137 100,93"/>
+    </g>
+    <polygon points="150,60 213,62 249,120 222,177 168,198 128,212 95,170 72,128 103,86" fill="rgba(243,239,228,.12)" stroke="#f3efe4" stroke-width="1.5"/>
+    <g font-size="11" fill="#f3efe4" text-anchor="middle" font-family="sans-serif">
+      <circle cx="150" cy="60" r="5" fill="#ef7a70"/><text x="150" y="16">動く</text>
+      <circle cx="213" cy="62" r="5" fill="#ef7a70"/><text x="240" y="46">手で作る</text>
+      <circle cx="249" cy="120" r="5" fill="#ef7a70"/><text x="282" y="122">守る</text>
+      <circle cx="222" cy="177" r="5" fill="#62c193"/><text x="272" y="200">話す</text>
+      <circle cx="168" cy="198" r="5" fill="#62c193"/><text x="196" y="246">教える</text>
+      <circle cx="128" cy="212" r="5" fill="#62c193"/><text x="104" y="246">外へ出る</text>
+      <circle cx="95" cy="170" r="5" fill="#7aa2ec"/><text x="26" y="200">調べる</text>
+      <circle cx="72" cy="128" r="5" fill="#7aa2ec"/><text x="18" y="122">整理</text>
+      <circle cx="103" cy="86" r="5" fill="#7aa2ec"/><text x="58" y="46">考えて作る</text>
+    </g>
+  </svg>
+  <p class="cap">光の地図（見本の形。数字は入っていません）</p>
+</div></div>
+
+<main class="wrap">
+
+<section>
+  <p class="eye">1 ・ 何を測るか</p>
+  <h2>4つのメーター</h2>
+  <div class="meters">
+    <div class="m"><b>たのしい</b><span>やって、気分が上がった</span><div class="bar"><i style="width:80%;background:var(--r)"></i></div></div>
+    <div class="m"><b>軽い</b><span>終わっても疲れていない</span><div class="bar"><i style="width:65%;background:var(--g)"></i></div></div>
+    <div class="m"><b>うまくいった</b><span>できた・ありがとうと言われた</span><div class="bar"><i style="width:55%;background:var(--b)"></i></div></div>
+    <div class="m"><b>続く</b><span>何度も自分で選んでいる</span><div class="bar"><i style="width:72%;background:var(--w)"></i></div></div>
+  </div>
+  <p class="note">4つが重なるところ＝適性。「続く」は押した回数から自動で出るので、押すのは3つだけ。</p>
+</section>
+
+<section>
+  <h3>何をやったか：9つの光</h3>
+  <div class="lights">
+    <div class="row"><span class="dot" style="background:var(--r)">R</span><div class="chips"><span class="chip">動く</span><span class="chip">手で作る</span><span class="chip">守る・支える</span></div></div>
+    <div class="row"><span class="dot" style="background:var(--g)">G</span><div class="chips"><span class="chip">話す</span><span class="chip">教える</span><span class="chip">外へ出る</span></div></div>
+    <div class="row"><span class="dot" style="background:var(--b)">B</span><div class="chips"><span class="chip">調べる</span><span class="chip">整理する</span><span class="chip">考えて作る</span></div></div>
+    <div class="row"><span class="dot" style="background:var(--w)">W</span><div class="chips"><span class="chip">まだ気づいていない光（記録から見つかる）</span></div></div>
+  </div>
+  <p class="note">トライアスロンの R・G・B・W と同じ色。ゲームの能力の分け方とつながる。</p>
+</section>
+
+<section>
+  <p class="eye">記録の1回（30秒）</p>
+  <div class="phone">
+    <div class="step"><span class="n">1</span><p>今日やったことを押す（いくつでも）</p></div>
+    <div class="step"><span class="n">2</span><div><p>ひとつずつ顔を押す</p><div class="faces"><span>たのしい</span><span>ふつう</span><span>つかれた</span></div><p class="note" style="margin-top:4px">うまくいったら ★ も</p></div></div>
+    <div class="step"><span class="n">3</span><div class="bubble">アカリ「整理してるとき、いい顔してたね」</div></div>
+  </div>
+  <p class="note">「アカリと育つ」と同じ、減らない記録。点数や正解はない。</p>
+</section>
+
+<section>
+  <p class="eye">2 ・ ログインと、たまる仕組み</p>
+  <h2>新しく作るのは、箱1つだけ</h2>
+  <div class="flow">
+    <div class="node"><div><b>Googleでログイン</b><small>トライアスロンのログイン（Firebase・無料）</small></div><span class="pill have">もうある</span></div>
+    <div class="arrow"></div>
+    <div class="node"><div><b>本人の確認</b><small>ログインの証明を、とわなにかの同期サーバーが確かめる</small></div><span class="pill have">もうある</span></div>
+    <div class="arrow"></div>
+    <div class="node"><div><b>光さがしの箱</b><small>1人に1つ。記録が日付つきでたまる（Cloudflare・無料の範囲）</small></div><span class="pill add">足す</span></div>
+  </div>
+  <p class="note">Firestore は作らなくてよい。ログインしていないときはスマホの中にためて、ログインしたら箱へ送る。</p>
+  <div class="who">
+    <div><b>ほかの人</b>同じログインで、自分の光の地図だけ見られる。</div>
+    <div><b>ひびき</b>自分の記録＋強みインタビューの答えを出発点に。中身は公開しない。</div>
+  </div>
+</section>
+
+<section>
+  <p class="eye">3 ・ 最初の版</p>
+  <h2>小さく始めて、4週でふり返る</h2>
+  <div class="vers">
+    <div class="v now"><span class="k">v0.1</span><div><b>押す・たまる・見える</b><ul><li>9つの光を押して、顔を選ぶ</li><li>ログインして箱に保存（端末をまたいでそろう）</li><li>光の地図（直近4週）</li></ul></div></div>
+    <div class="v"><span class="k">v0.2</span><div><b>4週のふり返り</b><ul><li>「たのしい×軽い」の上位3つ</li><li>W：自分で気づいていなかった光</li></ul></div></div>
+    <div class="v"><span class="k">v0.3</span><div><b>ほかの人に開く</b><ul><li>トライアスロンのメニューに置く</li><li>使う人が自分の地図を見る</li></ul></div></div>
+  </div>
+  <p class="note">場所は towananika.github.io/triathlon/hikari/（仮）。作るのは試験（11/23〜29）のあとでもよい。サーバーの更新はPCで1回だけ必要。</p>
+</section>
+
+<section>
+  <p class="eye">4 ・ 育つ活動</p>
+  <h2>毎週、アカリが3つの「ためし」を出す</h2>
+  <div class="phone">
+    <div class="step"><span class="n" style="border-color:var(--r);color:var(--r)">伸</span><div><b>伸ばす1つ</b><p class="note">いちばん光っている所を、新しいやり方で</p></div></div>
+    <div class="step"><span class="n" style="border-color:var(--w);color:var(--w)">W</span><div><b>見つける1つ</b><p class="note">まだ押していない光を、10分だけ</p></div></div>
+    <div class="step"><span class="n" style="border-color:var(--g);color:var(--g)">休</span><div><b>整える1つ</b><p class="note">散歩・早寝など、体と気分のため</p></div></div>
+  </div>
+  <p class="note">やらなくても減らない。しなかった週は「休んだ」を押すだけ。</p>
+  <h3>ためしの見本（5〜10分）</h3>
+  <div class="lights">
+    <div class="row"><span class="dot" style="background:var(--r)">R</span><div class="chips"><span class="chip">知らない道を10分歩く</span><span class="chip">料理を1品</span><span class="chip">部屋の1か所を整える</span></div></div>
+    <div class="row"><span class="dot" style="background:var(--g)">G</span><div class="chips"><span class="chip">今日のことを1人に話す</span><span class="chip">学んだことを3行で教える</span><span class="chip">行ったことのない店へ</span></div></div>
+    <div class="row"><span class="dot" style="background:var(--b)">B</span><div class="chips"><span class="chip">気になることを10分調べる</span><span class="chip">ファイルを1つ片づける</span><span class="chip">アイデアを1枚に描く</span></div></div>
+  </div>
+  <h3>ほかから借りた、効くと分かっている形</h3>
+  <div class="who">
+    <div><b>よい時間の記録</b>スタンフォード大の人生設計の授業。「夢中」と「元気」を毎日つける。→ 4つのメーターの元</div>
+    <div><b>強みを新しく使う</b>前向き心理学の実験。1週間、強みを新しいやり方で使うと幸福感が上がった。→ 伸ばす1つ</div>
+    <div><b>小さな試作</b>同じ授業から。決める前に10分ためす、やっている人に話を聞く。→ 見つける1つ</div>
+    <div><b>よかったこと3つ</b>寝る前に3つ書く。気分の改善が続いた研究がある。→ 夜のふり返り</div>
+  </div>
+  <p class="note">借りるのは形だけ。名前や中身はトライアスロンの言葉に置きかえる。連続日数で責める仕組みは入れない。</p>
+</section>
+
+<section>
+  <div class="ask">
+    <p class="eye" style="color:inherit;opacity:.7">決まったこと（11/16）</p>
+    <h3>記録は、本人だけが見る</h3>
+    <p style="font-size:.92rem;opacity:.9">ひびきにも、ほかの人の中身は見えない。</p>
+  </div>
+</section>
+
+</main>
+
+</body></html>

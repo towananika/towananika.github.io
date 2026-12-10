@@ -1,0 +1,440 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
+<title>REEL Links</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #f6f3ee;
+    --surface: #ffffff;
+    --surface-border: #e4ddd0;
+    --text: #241f19;
+    --text-muted: #766b5c;
+    --accent: #b5622a;
+    --accent-hover: #9c521f;
+    --accent-soft: #f1e2d3;
+    --sprocket: #ded4c2;
+    --success: #3f7a52;
+    --shadow: 0 1px 2px rgba(36, 31, 25, 0.04), 0 8px 24px rgba(36, 31, 25, 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #17140f;
+      --surface: #211c15;
+      --surface-border: #362e22;
+      --text: #f2ece1;
+      --text-muted: #a89a85;
+      --accent: #e08a42;
+      --accent-hover: #eda05f;
+      --accent-soft: #382a1a;
+      --sprocket: #362e22;
+      --success: #6fbf8a;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #17140f;
+    --surface: #211c15;
+    --surface-border: #362e22;
+    --text: #f2ece1;
+    --text-muted: #a89a85;
+    --accent: #e08a42;
+    --accent-hover: #eda05f;
+    --accent-soft: #382a1a;
+    --sprocket: #362e22;
+    --success: #6fbf8a;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 460px;
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .sprockets {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 18px;
+    background: linear-gradient(180deg, var(--accent-soft), transparent);
+  }
+
+  .sprockets span {
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    background: var(--sprocket);
+  }
+
+  .header {
+    padding: 4px 28px 22px;
+  }
+
+  .eyebrow {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 8px;
+  }
+
+  h1 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: 26px;
+    line-height: 1.15;
+    text-wrap: balance;
+    margin: 0 0 6px;
+  }
+
+  .sub {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    margin: 0;
+    max-width: 34ch;
+  }
+
+  .items {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0 20px 24px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 18px 0 10px;
+    padding: 0 20px;
+  }
+
+  .section-label:first-of-type {
+    margin-top: 0;
+  }
+
+  .hint {
+    text-transform: none;
+    letter-spacing: normal;
+    color: var(--text-muted);
+    opacity: 0.75;
+  }
+
+  .options {
+    margin: 4px 20px 22px;
+    border: 1px solid var(--surface-border);
+    border-radius: 12px;
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  .options summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .options summary::-webkit-details-marker { display: none; }
+
+  .options summary::before {
+    content: "▸";
+    font-size: 11px;
+    transition: transform 0.15s ease;
+  }
+
+  .options[open] summary::before {
+    transform: rotate(90deg);
+  }
+
+  .options ul {
+    list-style: none;
+    margin: 0;
+    padding: 0 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .options li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12.5px;
+    color: var(--text);
+    padding-top: 8px;
+    border-top: 1px dashed var(--surface-border);
+  }
+
+  .options li:first-child {
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .options .char-count {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .options .char-count.over {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 12px;
+    background: var(--bg);
+    border: 1px solid var(--surface-border);
+    border-radius: 12px;
+    padding: 14px 14px 14px 18px;
+    transition: border-color 0.15s ease;
+  }
+
+  .item:focus-within {
+    border-color: var(--accent);
+  }
+
+  .item-text {
+    min-width: 0;
+  }
+
+  .item-label {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 0 0 3px;
+  }
+
+  .item-value {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13.5px;
+    color: var(--text);
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  button.copy {
+    appearance: none;
+    border: 1px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    font-family: "IBM Plex Sans", sans-serif;
+    font-weight: 500;
+    font-size: 13px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    white-space: nowrap;
+  }
+
+  button.copy:hover {
+    background: var(--accent);
+    color: var(--surface);
+  }
+
+  button.copy:active {
+    transform: scale(0.97);
+  }
+
+  button.copy:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  button.copy[data-copied="true"] {
+    background: var(--success);
+    border-color: var(--success);
+    color: var(--surface);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button.copy { transition: none; }
+  }
+
+  @media (max-width: 380px) {
+    .item { grid-template-columns: 1fr; }
+    button.copy { width: 100%; }
+  }
+</style>
+
+<div class="card">
+  <div class="sprockets">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="header">
+    <p class="eyebrow">REEL · Share Kit</p>
+    <h1>Copy your links</h1>
+    <p class="sub">One tap, straight to your clipboard.</p>
+  </div>
+  <p class="section-label">Profile URL</p>
+  <div class="items">
+    <div class="item">
+      <div class="item-text">
+        <p class="item-value">https://x.com/REEL_Experience</p>
+      </div>
+      <button class="copy" data-value="https://x.com/REEL_Experience">Copy</button>
+    </div>
+  </div>
+
+  <p class="section-label">Link label <span class="hint">(random each time, max 25 chars)</span></p>
+  <div class="items">
+    <div class="item">
+      <div class="item-text">
+        <p class="item-value" id="labelPreview">More on X</p>
+      </div>
+      <button class="copy" id="labelCopyBtn">Copy random</button>
+    </div>
+  </div>
+
+  <details class="options">
+    <summary>See all possible labels</summary>
+    <ul id="optionsList"></ul>
+  </details>
+  <div class="sprockets">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+</div>
+
+<script>
+  function legacyCopy(value) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = value;
+      ta.style.position = "fixed";
+      ta.style.top = "0";
+      ta.style.left = "0";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, value.length);
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  var LINK_LABELS = [
+    "More on X",
+    "Follow @REEL_Experience",
+    "See what we're building",
+    "Latest updates on X",
+    "Join the conversation",
+    "Come say hi on X"
+  ];
+
+  var LABEL_LIMIT = 25;
+
+  var labelCopyBtn = document.getElementById("labelCopyBtn");
+  var labelPreview = document.getElementById("labelPreview");
+  var optionsList = document.getElementById("optionsList");
+
+  if (optionsList) {
+    LINK_LABELS.forEach(function (label) {
+      var li = document.createElement("li");
+      var text = document.createElement("span");
+      text.textContent = label;
+      var count = document.createElement("span");
+      count.className = "char-count" + (label.length > LABEL_LIMIT ? " over" : "");
+      count.textContent = label.length + "/" + LABEL_LIMIT;
+      li.appendChild(text);
+      li.appendChild(count);
+      optionsList.appendChild(li);
+    });
+  }
+
+  var lastLabel = null;
+
+  if (labelCopyBtn && labelPreview) {
+    labelCopyBtn.addEventListener("click", function () {
+      var choices = LINK_LABELS.length > 1
+        ? LINK_LABELS.filter(function (l) { return l !== lastLabel; })
+        : LINK_LABELS;
+      var pick = choices[Math.floor(Math.random() * choices.length)];
+      lastLabel = pick;
+      labelPreview.textContent = pick;
+      labelCopyBtn.setAttribute("data-value", pick);
+    });
+  }
+
+  document.querySelectorAll("button.copy").forEach(function (btn) {
+    var item = btn.closest(".item");
+    var valueEl = item ? item.querySelector(".item-value") : null;
+
+    btn.addEventListener("click", function () {
+      var value = btn.getAttribute("data-value") || (valueEl ? valueEl.textContent : "");
+      var restore = btn.textContent;
+
+      function show(ok) {
+        btn.textContent = ok ? "Copied" : "Select to copy";
+        btn.setAttribute("data-copied", ok ? "true" : "false");
+        if (!ok && valueEl) {
+          var range = document.createRange();
+          range.selectNodeContents(valueEl);
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+        setTimeout(function () {
+          btn.textContent = restore;
+          btn.removeAttribute("data-copied");
+        }, 1800);
+      }
+
+      function tryLegacyThenReport() {
+        show(legacyCopy(value));
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+        navigator.clipboard.writeText(value).then(
+          function () { show(true); },
+          tryLegacyThenReport
+        );
+      } else {
+        tryLegacyThenReport();
+      }
+    });
+  });
+</script>
+
+</body></html>

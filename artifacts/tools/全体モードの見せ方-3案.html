@@ -1,0 +1,201 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found]){display:none!important}</style></head><body>
+<title>全体モードの見せ方 3案</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@200;400;500;700&family=Shippori+Mincho:wght@500&display=swap">
+<style>
+  :root{
+    --bg:#f5f1e9; --surface:#fbf9f4; --line:#e2dac8;
+    --ink:#2b2924; --muted:#8a8271; --wood:#93704b; --wood-soft:#ece1d0;
+    --mincho:"Shippori Mincho","Hiragino Mincho ProN",serif;
+    --gothic:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#1c1a16; --surface:#242119; --line:#38332a;
+    --ink:#ede8dd; --muted:#a89e8a; --wood:#c99f74; --wood-soft:#382d20;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#1c1a16; --surface:#242119; --line:#38332a;
+    --ink:#ede8dd; --muted:#a89e8a; --wood:#c99f74; --wood-soft:#382d20;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--gothic);line-height:1.8;-webkit-font-smoothing:antialiased}
+  .page{max-width:620px;margin:0 auto;padding:44px 20px 80px;display:flex;flex-direction:column;gap:30px}
+  h1{font-family:var(--mincho);font-size:22px;font-weight:500;letter-spacing:.1em;margin:0}
+  .lede{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
+
+  .ctrl{display:flex;align-items:center;gap:12px;background:var(--surface);
+    border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:12.5px}
+  .ctrl label{color:var(--muted)}
+  .ctrl input[type=range]{flex:1;accent-color:var(--wood)}
+  .ctrl output{font-variant-numeric:tabular-nums;color:var(--muted);min-width:52px;text-align:right}
+
+  .demo{display:flex;flex-direction:column;gap:8px}
+  .cap{display:flex;align-items:baseline;gap:10px}
+  .no{font-family:var(--mincho);font-size:13px;color:var(--wood)}
+  .cap h2{margin:0;font-size:15px;font-weight:700}
+  .why{margin:0;font-size:12.5px;color:var(--muted)}
+
+  /* 全体モードの再現。実物と同じ細字・影なし */
+  .screen{
+    position:relative;overflow:hidden;
+    aspect-ratio:16/9;border-radius:14px;border:1px solid var(--line);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+  }
+  .screen .clock{
+    position:relative;z-index:2;
+    font-size:11vmin;font-weight:200;line-height:1;
+    letter-spacing:.06em;text-indent:.06em;
+    font-variant-numeric:tabular-nums;color:var(--ink);
+  }
+  @media(min-width:560px){ .screen .clock{font-size:62px} }
+  .screen .sub{
+    position:relative;z-index:2;margin:14px 0 0;
+    font-size:10px;font-weight:500;letter-spacing:.42em;text-indent:.42em;
+    color:var(--muted);opacity:.55;
+  }
+  .screen .bar{position:absolute;left:0;bottom:0;height:1px;background:var(--ink);opacity:.22;z-index:2}
+
+  /* 案1 弧 */
+  .arc{position:absolute;inset:0;z-index:1;display:grid;place-items:center}
+  .arc svg{width:min(62%,230px);height:auto;overflow:visible}
+  .arc circle{fill:none;stroke-linecap:round}
+  .arc .track{stroke:var(--ink);opacity:.08;stroke-width:1}
+  .arc .run{stroke:var(--wood);opacity:.55;stroke-width:1.5;transform:rotate(-90deg);transform-origin:50% 50%}
+
+  /* 案3 呼吸 */
+  .breath{position:absolute;inset:0;z-index:0;display:grid;place-items:center;pointer-events:none}
+  .breath div{
+    width:70%;aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle, var(--wood) 0%, rgba(0,0,0,0) 68%);
+    opacity:.10;
+  }
+
+  .note{background:var(--wood-soft);border-radius:12px;padding:14px 16px;font-size:12.5px}
+  .note b{display:block;margin-bottom:4px}
+  @media (prefers-reduced-motion: reduce){ .breath div{transition:none} }
+</style>
+
+<div class="page">
+  <div>
+    <h1>全体モードの見せ方</h1>
+    <p class="lede">3案とも、絵は足さずに残り時間を見えるようにしています。25分を12秒に縮めて繰り返します。</p>
+  </div>
+
+  <div class="ctrl">
+    <label for="sp">速さ</label>
+    <input type="range" id="sp" min="4" max="30" step="1" value="12">
+    <output id="spOut">12秒で1周</output>
+  </div>
+
+  <div class="demo">
+    <div class="cap"><span class="no">一</span><h2>残り時間の弧</h2></div>
+    <p class="why">数字の後ろに細い円弧を置く。物理タイマーの残量表示と同じ読み方で、絵ではなく目盛りとして働く。</p>
+    <div class="screen" id="s1">
+      <div class="arc">
+        <svg viewBox="0 0 100 100">
+          <circle class="track" cx="50" cy="50" r="46"></circle>
+          <circle class="run" id="arc1" cx="50" cy="50" r="46"></circle>
+        </svg>
+      </div>
+      <div class="clock" id="c1">25:00</div>
+      <p class="sub">集中</p>
+      <div class="bar" id="b1"></div>
+    </div>
+  </div>
+
+  <div class="demo">
+    <div class="cap"><span class="no">二</span><h2>明るさで示す</h2></div>
+    <p class="why">終わりに近づくほど、背景がゆっくり沈む。読む必要がなく、視界の端でも進みが分かる。ただし日照連動の明るさと役割が重なる。</p>
+    <div class="screen" id="s2">
+      <div class="clock" id="c2">25:00</div>
+      <p class="sub">集中</p>
+      <div class="bar" id="b2"></div>
+    </div>
+  </div>
+
+  <div class="demo">
+    <div class="cap"><span class="no">三</span><h2>呼吸のリズム</h2></div>
+    <p class="why">毎分5.5回でごく淡く明滅する。呼吸を合わせる手がかりになる速さで、残り時間そのものは示さない。</p>
+    <div class="screen" id="s3">
+      <div class="breath"><div id="br3"></div></div>
+      <div class="clock" id="c3">25:00</div>
+      <p class="sub">集中</p>
+      <div class="bar" id="b3"></div>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>組み合わせもできます</b>
+    一と三は役割が違うので同時に置けます（弧＝残り時間、呼吸＝ペース）。二は日照連動の明るさと衝突するので、単独で使うか見送るかになります。
+  </div>
+</div>
+
+<script>
+(function () {
+  var sp = document.getElementById("sp"), spOut = document.getElementById("spOut");
+  var arc1 = document.getElementById("arc1");
+  var C = 2 * Math.PI * 46;
+  arc1.style.strokeDasharray = C.toFixed(2);
+
+  var el = {
+    c: [document.getElementById("c1"), document.getElementById("c2"), document.getElementById("c3")],
+    b: [document.getElementById("b1"), document.getElementById("b2"), document.getElementById("b3")],
+    s2: document.getElementById("s2"), br3: document.getElementById("br3"),
+    s1: document.getElementById("s1"), s3: document.getElementById("s3")
+  };
+
+  // 基準の背景（日照連動の昼を想定した一色）
+  var BASE = [246, 243, 236], DARK = [222, 214, 199];
+  function mix(a, b, t) {
+    return "rgb(" + Math.round(a[0]+(b[0]-a[0])*t) + "," +
+                    Math.round(a[1]+(b[1]-a[1])*t) + "," +
+                    Math.round(a[2]+(b[2]-a[2])*t) + ")";
+  }
+  var dark = matchMedia("(prefers-color-scheme: dark)").matches
+          && document.documentElement.dataset.theme !== "light";
+  if (dark || document.documentElement.dataset.theme === "dark") {
+    BASE = [30, 28, 23]; DARK = [17, 16, 13];
+  }
+  el.s1.style.background = mix(BASE, BASE, 0);
+  el.s3.style.background = mix(BASE, BASE, 0);
+
+  sp.addEventListener("input", function () { spOut.textContent = sp.value + "秒で1周"; });
+
+  var TOTAL = 25 * 60;
+  var start = performance.now();
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function fmt(sec) {
+    var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+    return (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+  }
+
+  function frame(now) {
+    var loop = parseFloat(sp.value) * 1000;
+    var p = ((now - start) % loop) / loop;      // 0→1 で1周
+    var remain = TOTAL * (1 - p);
+
+    for (var i = 0; i < 3; i++) {
+      el.c[i].textContent = fmt(remain);
+      el.b[i].style.width = (p * 100).toFixed(2) + "%";
+    }
+
+    // 一: 弧が減っていく
+    arc1.style.strokeDashoffset = (C * p).toFixed(2);
+
+    // 二: 進むほど背景が沈む
+    el.s2.style.background = mix(BASE, DARK, p);
+
+    // 三: 毎分5.5回の呼吸（吸う4秒・吐く6.9秒に近い正弦）
+    if (!reduce) {
+      var br = (Math.sin(now / 1000 * (2 * Math.PI * 5.5 / 60)) + 1) / 2;
+      el.br3.style.opacity = (0.05 + br * 0.10).toFixed(3);
+      el.br3.style.transform = "scale(" + (0.92 + br * 0.10).toFixed(3) + ")";
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

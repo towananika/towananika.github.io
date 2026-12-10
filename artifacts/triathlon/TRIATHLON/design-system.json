@@ -1,0 +1,34 @@
+{
+  "v": 3,
+  "assetGroups": {
+    "ArtSlots": {
+      "files": {},
+      "name": "ArtSlots",
+      "order": [],
+      "tile": "m"
+    }
+  },
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-11-07T03:30:00Z",
+    "v": 1
+  },
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "groups": [
+    "ArtSlots"
+  ],
+  "lastChange": {
+    "at": "2026-11-07T04:40:00Z",
+    "by": "remitech",
+    "note": "初めてでも分かる形に：記号3つ、名前の直書き、番号つきの読み方",
+    "via": "Claude Code"
+  },
+  "layout": "files",
+  "libraries": [],
+  "namespace": "Triathlon",
+  "sections": {},
+  "title": "TRIATHLON"
+}

@@ -1,0 +1,184 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>マップのデザイン設計</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=M+PLUS+1p:wght@400;700&display=swap">
+<style>
+/* layout: 詳細企画と同じ光の三原色。上から「ひとこと→新しい画面→3つの見方→心の光→拡大→色→順番」 */
+:root{
+  --bg:#f6f7fb; --card:#ffffff; --fg:#1d2233; --mute:#667089; --line:#dfe3ee;
+  --r:#e2525c; --g:#2f9e6e; --b:#3b6fe0; --gold:#c99a2e;
+  --sea:#bcd9e3; --land:#ece4d2; --hill:#d6c7a4; --night:#1a2238;
+  --disp:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+  --body:"M PLUS 1p","Hiragino Sans","Noto Sans JP",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12151f; --card:#1b2030; --fg:#e8ebf5; --mute:#9aa3bd; --line:#2c3347;
+  --r:#ff7a82; --g:#5fd19c; --b:#7aa0ff; --gold:#e6bd5c;
+  --sea:#23415a; --land:#3a3a33; --hill:#555040; --night:#0b0f1c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151f; --card:#1b2030; --fg:#e8ebf5; --mute:#9aa3bd; --line:#2c3347;
+  --r:#ff7a82; --g:#5fd19c; --b:#7aa0ff; --gold:#e6bd5c;
+  --sea:#23415a; --land:#3a3a33; --hill:#555040; --night:#0b0f1c; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.65}
+.wrap{max-width:600px;margin:0 auto;padding-block:28px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:30px}
+h1,h2{font-family:var(--disp);text-wrap:balance;margin:0}
+h1{font-size:1.75rem;font-weight:900;line-height:1.3}
+h2{font-size:1.15rem;font-weight:700;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.tag{font-size:.72rem;letter-spacing:.12em;color:var(--mute)}
+.lead{color:var(--mute);margin:6px 0 0}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.rgb{display:flex;gap:6px;margin-bottom:10px}.rgb span{width:28px;height:6px;border-radius:3px}
+.note{font-size:.85rem;color:var(--mute);border-left:3px solid var(--gold);padding-left:10px;margin:12px 0 0}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ba div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0;font-size:.85rem}
+.ba b{font-family:var(--disp);display:block;margin-bottom:2px}
+.phone{display:flex;justify-content:center}
+.phone svg{width:100%;max-width:300px;height:auto;display:block}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mode{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 10px;min-width:0}
+.mode b{font-family:var(--disp);display:block}
+.mode small{color:var(--mute);font-size:.78rem;display:block;line-height:1.5}
+.mode .k{font-size:.7rem;letter-spacing:.08em;color:var(--mute)}
+.mode.on{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 30%,transparent)}
+.zoom{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.zoom div{display:grid;grid-template-columns:4.6em 4.4em 1fr;gap:8px;padding:9px 12px;background:var(--card);border-bottom:1px solid var(--line);font-size:.85rem;align-items:baseline}
+.zoom div:last-child{border-bottom:0}
+.zoom b{font-family:var(--disp)}
+.zoom span{color:var(--mute);font-variant-numeric:tabular-nums}
+.zoom .later{background:color-mix(in srgb,var(--mute) 8%,var(--card));color:var(--mute)}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.sw div{display:flex;align-items:center;gap:8px;font-size:.82rem;min-width:0}
+.sw i{width:26px;height:26px;border-radius:8px;flex:none;border:1px solid var(--line)}
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:start}
+.step .n{height:30px;border-radius:8px;display:grid;place-items:center;font-family:var(--disp);font-weight:900;color:#fff;font-size:.85rem}
+.step p{margin:0}.step small{color:var(--mute);display:block}
+@media (max-width:420px){.modes{grid-template-columns:1fr}.zoom div{grid-template-columns:4.2em 1fr}.zoom div span{display:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="rgb"><span style="background:var(--r)"></span><span style="background:var(--g)"></span><span style="background:var(--b)"></span></div>
+    <div class="tag">マップのデザイン設計　2026-10-25</div>
+    <h1>世界を「見る」地図から、<br>人を「見守る」地図へ</h1>
+    <p class="lead">芯は「ひとりの一生を、まるごと見守る」。地図の主役を、国から人に移す。</p>
+  </header>
+
+  <section>
+    <div class="ba">
+      <div><b style="color:var(--mute)">いま</b>国・州・地形が主役。レイヤーは9つのチェックで、どれを見ればいいか迷う。</div>
+      <div><b style="color:var(--gold)">これから</b>9人が光の点で地図にいる。見方は3つのボタンだけ。押すとその人の今日と一生。</div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="dot" style="background:var(--gold)"></span>新しい画面（スマホ）</h2>
+    <div class="phone">
+      <svg viewBox="0 0 300 560" role="img" aria-label="スマホのマップ画面の案。上に検索と3つの見方、地図に光の点、下に人のカード">
+        <defs>
+          <radialGradient id="gr"><stop offset="0" stop-color="var(--r)"/><stop offset="1" stop-color="var(--r)" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gg"><stop offset="0" stop-color="var(--g)"/><stop offset="1" stop-color="var(--g)" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gb"><stop offset="0" stop-color="var(--b)"/><stop offset="1" stop-color="var(--b)" stop-opacity="0"/></radialGradient>
+          <clipPath id="scr"><rect x="10" y="10" width="280" height="540" rx="28"/></clipPath>
+        </defs>
+        <rect x="4" y="4" width="292" height="552" rx="34" fill="var(--fg)"/>
+        <g clip-path="url(#scr)">
+          <rect x="10" y="10" width="280" height="540" fill="var(--sea)"/>
+          <path d="M60 120 C120 90 200 110 250 150 C270 210 240 260 260 320 C230 360 170 340 140 380 C100 360 70 300 80 250 C50 210 40 160 60 120Z" fill="var(--land)"/>
+          <path d="M120 170 C150 160 180 180 190 210 C170 230 140 225 125 205Z" fill="var(--hill)"/>
+          <path d="M200 260 C215 250 235 265 230 285 C215 292 203 280 200 260Z" fill="var(--hill)"/>
+          <path d="M95 240 C130 250 170 255 205 300" fill="none" stroke="var(--b)" stroke-width="2.5" opacity=".6"/>
+          <!-- 9人の光 -->
+          <circle cx="150" cy="248" r="20" fill="url(#gr)"/><circle cx="150" cy="248" r="4" fill="var(--card)"/>
+          <circle cx="118" cy="232" r="14" fill="url(#gg)"/><circle cx="118" cy="232" r="3.5" fill="var(--card)"/>
+          <circle cx="182" cy="276" r="16" fill="url(#gb)"/><circle cx="182" cy="276" r="3.5" fill="var(--card)"/>
+          <circle cx="210" cy="200" r="12" fill="url(#gg)"/><circle cx="210" cy="200" r="3" fill="var(--card)"/>
+          <circle cx="100" cy="300" r="13" fill="url(#gr)"/><circle cx="100" cy="300" r="3" fill="var(--card)"/>
+          <circle cx="240" cy="330" r="11" fill="url(#gb)"/><circle cx="240" cy="330" r="3" fill="var(--card)"/>
+          <text x="150" y="276" font-size="11" font-weight="700" fill="var(--fg)" text-anchor="middle">アカリ</text>
+          <!-- 上：検索と見方 -->
+          <rect x="22" y="40" width="256" height="34" rx="17" fill="var(--card)"/>
+          <text x="40" y="62" font-size="12" fill="var(--mute)">人・場所をさがす</text>
+          <rect x="22" y="82" width="62" height="26" rx="13" fill="var(--card)"/>
+          <text x="53" y="99" font-size="11" fill="var(--fg)" text-anchor="middle">⛰ 土地</text>
+          <rect x="90" y="82" width="62" height="26" rx="13" fill="var(--gold)"/>
+          <text x="121" y="99" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">✦ 人</text>
+          <rect x="158" y="82" width="62" height="26" rx="13" fill="var(--card)"/>
+          <text x="189" y="99" font-size="11" fill="var(--fg)" text-anchor="middle">⚑ 国</text>
+          <!-- 下：人のカード -->
+          <rect x="10" y="392" width="280" height="170" rx="22" fill="var(--card)"/>
+          <rect x="130" y="402" width="40" height="4" rx="2" fill="var(--line)"/>
+          <circle cx="44" cy="438" r="16" fill="url(#gr)"/><circle cx="44" cy="438" r="5" fill="var(--card)" stroke="var(--r)" stroke-width="2"/>
+          <text x="70" y="434" font-size="14" font-weight="700" fill="var(--fg)">アカリ（25）</text>
+          <text x="70" y="452" font-size="11" fill="var(--mute)">川守隊の隊員・二水の堤防</text>
+          <text x="28" y="480" font-size="11" fill="var(--fg)">いまの光：赤が強い（好き・熱）</text>
+          <!-- 一生の線 -->
+          <line x1="28" y1="502" x2="272" y2="502" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/>
+          <line x1="28" y1="502" x2="104" y2="502" stroke="var(--r)" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="104" cy="502" r="5" fill="var(--gold)"/>
+          <text x="28" y="524" font-size="10" fill="var(--mute)">0歳</text>
+          <text x="104" y="524" font-size="10" fill="var(--gold)" text-anchor="middle">いま</text>
+          <text x="272" y="524" font-size="10" fill="var(--mute)" text-anchor="end">80歳</text>
+          <text x="272" y="440" font-size="11" fill="var(--b)" text-anchor="end">一生 ›</text>
+        </g>
+      </svg>
+    </div>
+    <p class="note">パソコンでは、カードは左に出る。検索・拡大・カードの位置は今と同じで、覚え直しはいらない。</p>
+  </section>
+
+  <section>
+    <h2><span class="dot" style="background:var(--b)"></span>見方は3つだけ</h2>
+    <div class="modes">
+      <div class="mode"><span class="k">LAND</span><b>⛰ 土地</b><small>本物の地形、天気、昼と夜。いまの「地形」レイヤー</small></div>
+      <div class="mode on"><span class="k">PEOPLE・最初に開く</span><b>✦ 人</b><small>9人の光と、住む町。押すと今日と一生</small></div>
+      <div class="mode"><span class="k">NATION</span><b>⚑ 国</b><small>州、支配の範囲、交通網、仕事、開拓地、文明</small></div>
+    </div>
+    <p class="note">9つのチェックは「国」の中の細かい設定にしまう。ふつうの人は3つのボタンだけで足りる。</p>
+  </section>
+
+  <section>
+    <h2><span class="dot" style="background:var(--r)"></span>心の光を、地図に置く</h2>
+    <div class="ba">
+      <div><b>色</b>その人のいまの気持ち。赤＝好き、緑＝安心、青＝不安。混ざると2色の光</div>
+      <div><b>大きさ</b>気持ちの強さ。大きな出来事の日は大きく光る</div>
+      <div><b>夜</b>世界の時間が夜なら地図が暗くなり、光だけが目立つ</div>
+      <div><b>一生の道</b>押すと、生まれた町から今の町まで、住んだ場所を線で結ぶ</div>
+    </div>
+    <p class="note">からだは描かず、光だけで見せる（詳細企画と同じ決まり）。気持ちの値は「今日の世界」の計算から出す。</p>
+  </section>
+
+  <section>
+    <h2><span class="dot" style="background:var(--g)"></span>拡大の段階</h2>
+    <div class="zoom">
+      <div><b>世界</b><span>1万km</span>3つの国と、出会った文明の輪</div>
+      <div><b>東アジア</b><span>1000km</span>国の色と、9人の光がまとまった点</div>
+      <div><b>州</b><span>50km</span>9人がばらけて見える。町の名前、道と航路</div>
+      <div class="later"><b>町</b><span>1km</span>二水の町の地図（記録ずみ）。あとで戻す</div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="dot" style="background:var(--fg)"></span>色と文字</h2>
+    <div class="sw">
+      <div><i style="background:var(--sea)"></i>海：うすい青緑</div>
+      <div><i style="background:var(--land)"></i>陸：紙の色</div>
+      <div><i style="background:var(--hill)"></i>山：濃いめの土</div>
+      <div><i style="background:var(--night)"></i>夜：紺</div>
+    </div>
+    <p class="note">地図はおとなしい色にして、光と国の色だけが目立つようにする。文字は詳細企画と同じ丸ゴシック。地名は漢字のまま（漢字圏向け）。</p>
+  </section>
+
+  <section>
+    <h2><span class="dot" style="background:var(--gold)"></span>作る順番</h2>
+    <div class="steps">
+      <div class="step"><div class="n" style="background:var(--b)">1</div><p>3つの見方<small>レイヤーのチェックを3つのボタンにまとめる</small></p></div>
+      <div class="step"><div class="n" style="background:var(--r)">2</div><p>9人の光と人のカード<small>今日の場所と気持ちで光らせる</small></p></div>
+      <div class="step"><div class="n" style="background:var(--g)">3</div><p>夜の地図と一生の道<small>一生の地図ができたら、つなげる</small></p></div>
+    </div>
+    <p class="note">都市計画などゲームのような機能は入れない（記録だけ）。</p>
+  </section>
+</div>
+
+</body></html>

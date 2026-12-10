@@ -1,0 +1,446 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
+<title>ネットワーク効果クイズ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans+JP:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{
+  --bg:#f6f3ec;
+  --surface:#ffffff;
+  --ink:#242019;
+  --ink-soft:#5c574c;
+  --line:#e2ddcf;
+  --accent:#2f6f68;
+  --accent-soft:#dbe9e5;
+  --amber:#c1863a;
+  --amber-soft:#f3e4cc;
+  --good:#3a7d44;
+  --good-soft:#e1efe0;
+  --bad:#b3462c;
+  --bad-soft:#f6e2da;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#161512;
+    --surface:#201e19;
+    --ink:#ece7db;
+    --ink-soft:#a9a293;
+    --line:#39352c;
+    --accent:#6fbcae;
+    --accent-soft:#233330;
+    --amber:#e0a25c;
+    --amber-soft:#332616;
+    --good:#7cc283;
+    --good-soft:#1e2f1f;
+    --bad:#e0806a;
+    --bad-soft:#332019;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#161512;
+  --surface:#201e19;
+  --ink:#ece7db;
+  --ink-soft:#a9a293;
+  --line:#39352c;
+  --accent:#6fbcae;
+  --accent-soft:#233330;
+  --amber:#e0a25c;
+  --amber-soft:#332616;
+  --good:#7cc283;
+  --good-soft:#1e2f1f;
+  --bad:#e0806a;
+  --bad-soft:#332019;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"IBM Plex Sans JP","Hiragino Sans",sans-serif;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{
+  max-width:760px;
+  margin:0 auto;
+  padding:2.5rem 1.25rem 5rem;
+}
+header{
+  margin-bottom:2.25rem;
+}
+.eyebrow{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:.72rem;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--accent);
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  margin-bottom:.6rem;
+}
+.eyebrow::before{
+  content:"";
+  width:7px;height:7px;border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-soft);
+}
+h1{
+  font-family:"Fraunces",serif;
+  font-weight:600;
+  font-size:clamp(1.7rem,4vw,2.3rem);
+  margin:0 0 .5rem;
+  text-wrap:balance;
+}
+.sub{
+  color:var(--ink-soft);
+  font-size:.95rem;
+  max-width:60ch;
+}
+
+#progress-rail{
+  position:sticky;
+  top:0;
+  z-index:5;
+  background:var(--bg);
+  padding:.85rem 0;
+  margin-bottom:.5rem;
+  display:flex;
+  align-items:center;
+  gap:.9rem;
+}
+#progress-track{
+  flex:1;
+  height:6px;
+  border-radius:4px;
+  background:var(--line);
+  overflow:hidden;
+}
+#progress-fill{
+  height:100%;
+  width:0%;
+  background:var(--accent);
+  transition:width .35s ease;
+}
+#progress-label{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:.78rem;
+  color:var(--ink-soft);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:1.5rem 1.5rem 1.35rem;
+  margin-bottom:1.1rem;
+}
+.qnum{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:.75rem;
+  color:var(--accent);
+  letter-spacing:.06em;
+  margin-bottom:.4rem;
+}
+.qtext{
+  font-size:1.04rem;
+  font-weight:500;
+  margin:0 0 1.1rem;
+  text-wrap:balance;
+}
+.opts{
+  display:flex;
+  flex-direction:column;
+  gap:.55rem;
+}
+.opt{
+  display:flex;
+  align-items:flex-start;
+  gap:.7rem;
+  width:100%;
+  text-align:left;
+  background:var(--bg);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:.65rem .85rem;
+  font-family:inherit;
+  font-size:.94rem;
+  color:var(--ink);
+  cursor:pointer;
+  transition:border-color .15s ease, background .15s ease, transform .1s ease;
+}
+.opt:hover{border-color:var(--accent); transform:translateY(-1px);}
+.opt:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+.opt .node{
+  flex:none;
+  width:20px;height:20px;
+  border-radius:50%;
+  border:2px solid var(--line);
+  margin-top:.1rem;
+  display:flex;align-items:center;justify-content:center;
+  font-family:"IBM Plex Mono",monospace;
+  font-size:.68rem;
+  color:var(--ink-soft);
+  transition:all .15s ease;
+}
+.opt.selected{background:var(--amber-soft); border-color:var(--amber);}
+.opt.selected .node{background:var(--amber); border-color:var(--amber); color:#fff;}
+
+.card.graded .opt{cursor:default; pointer-events:none;}
+.card.graded .opt:hover{transform:none;}
+.card.graded .opt.correct{background:var(--good-soft); border-color:var(--good);}
+.card.graded .opt.correct .node{background:var(--good); border-color:var(--good); color:#fff;}
+.card.graded .opt.wrong{background:var(--bad-soft); border-color:var(--bad);}
+.card.graded .opt.wrong .node{background:var(--bad); border-color:var(--bad); color:#fff;}
+
+.explain{
+  margin-top:.9rem;
+  padding-top:.85rem;
+  border-top:1px dashed var(--line);
+  font-size:.88rem;
+  color:var(--ink-soft);
+  display:none;
+}
+.explain b{color:var(--ink); font-weight:600;}
+.card.graded .explain{display:block}
+
+.verdict{
+  display:none;
+  align-items:center;
+  gap:.4rem;
+  font-family:"IBM Plex Mono",monospace;
+  font-size:.75rem;
+  letter-spacing:.05em;
+  padding:.2rem .6rem;
+  border-radius:20px;
+  width:fit-content;
+  margin-top:.7rem;
+}
+.card.graded .verdict{display:flex}
+.verdict.ok{background:var(--good-soft); color:var(--good);}
+.verdict.no{background:var(--bad-soft); color:var(--bad);}
+
+footer{
+  position:sticky;
+  bottom:1.2rem;
+  display:flex;
+  justify-content:center;
+  margin-top:1.5rem;
+}
+#submit-btn{
+  font-family:"IBM Plex Sans JP",sans-serif;
+  font-weight:700;
+  font-size:.95rem;
+  background:var(--accent);
+  color:#fff;
+  border:none;
+  border-radius:30px;
+  padding:.85rem 2.2rem;
+  cursor:pointer;
+  box-shadow:0 6px 20px -6px rgba(0,0,0,.35);
+  transition:opacity .15s ease, transform .1s ease;
+}
+#submit-btn:disabled{opacity:.4; cursor:not-allowed;}
+#submit-btn:not(:disabled):hover{transform:translateY(-1px);}
+
+#result{
+  display:none;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:1.6rem;
+  text-align:center;
+  margin-top:.5rem;
+}
+#result.show{display:block}
+#result .score{
+  font-family:"Fraunces",serif;
+  font-weight:600;
+  font-size:2.6rem;
+  color:var(--accent);
+}
+#result .score span{font-size:1.2rem; color:var(--ink-soft); font-family:"IBM Plex Sans JP",sans-serif;}
+#result .msg{color:var(--ink-soft); font-size:.9rem; margin-top:.3rem}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important}
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">デジタル経済の理解・第3章</div>
+    <h1>ネットワーク効果クイズ</h1>
+    <p class="sub">全10問。選択肢をクリックして選び、最後に「採点する」を押してください。</p>
+  </header>
+
+  <div id="progress-rail">
+    <div id="progress-track"><div id="progress-fill"></div></div>
+    <div id="progress-label">0 / 10</div>
+  </div>
+
+  <div id="quiz"></div>
+
+  <footer><button id="submit-btn" disabled>採点する</button></footer>
+
+  <div id="result">
+    <div class="score" id="score-text">–<span> / 10</span></div>
+    <div class="msg" id="score-msg"></div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    q: "VHSがベータマックスとの規格競争に勝った最大の要因は何か。",
+    opts: ["画質がベータより優れていたから","JVCが他社にライセンス供与し、対応機器・ソフトが早く増えたから","VHSの方が先に発売されたから","政府がVHSを公式標準に指定したから"],
+    correct: 1,
+    e: "ベータの方が画質は上でしたが、ソニーはライセンスを独占。JVCは他社に開放して仲間を増やし、事実上の標準（de facto standard）を勝ち取りました。"
+  },
+  {
+    q: "「事実上の標準（de facto standard）」とはどういう意味か。",
+    opts: ["国際機関が公式に定めた標準","市場での勝敗の結果として自然に定着した標準","特許によって法的に保護された標準","最初に発表された技術のこと"],
+    correct: 1,
+    e: "公式機関が決めるのではなく、競争や利用の過程で「気づけば標準になっていた」もの。VHSやブルーレイがその例です。"
+  },
+  {
+    q: "携帯電話会社のように、利用者同士が相互につながるネットワークの価値を近似する法則はどれか。",
+    opts: ["サーノフの法則（∝n）","メトカーフの法則（∝n²）","リードの法則（∝2ⁿ）","パレートの法則"],
+    correct: 1,
+    e: "相互接続型のネットワークはメトカーフの法則で近似され、利用者数の2乗に比例して価値が増えるとされます。"
+  },
+  {
+    q: "「正の外部性（正の外部効果）」の説明として正しいものはどれか。",
+    opts: ["ある行動が第三者に利益を与えるが、その対価は支払われない","ある行動が第三者に損害を与え、賠償が発生する","市場価格が需要と供給で決まること","独占企業が価格を吊り上げること"],
+    correct: 0,
+    e: "自分がサービスに加入することで既存ユーザー全員が得をしますが、その分の対価は受け取れません。これが正の外部性です。"
+  },
+  {
+    q: "「正のフィードバック」がネットワーク効果のある市場にもたらす特徴として正しいのはどれか。",
+    opts: ["どの企業も同じシェアに収束しやすい","強いものはさらに強く、弱いものはさらに弱くなりやすい","価格は常に一定に保たれる","技術力の差だけで勝敗が決まる"],
+    correct: 1,
+    e: "正のフィードバックは方向を増幅する仕組みなので、成功も失敗も加速させます。これが「勝者総取り」を生みやすい理由です。"
+  },
+  {
+    q: "ゲーム機の販売台数が増えることで、そのゲームの実況配信サービスが充実していく——これはどちらの効果の例か。",
+    opts: ["直接効果","間接効果","規模の経済（供給側）","逆選択"],
+    correct: 1,
+    e: "同じ財の利用者増加が直接もたらす効果ではなく、補完財（ここでは実況配信）の充実を通じて間接的に価値が上がるため、間接効果です。"
+  },
+  {
+    q: "Microsoft Wordが登場時、旧WordPerfectのファイルも読めるようにしたのはどの戦略の例か。",
+    opts: ["急進的戦略（性能優先・互換性放棄）","漸進的戦略（互換性重視で乗り換えコストを下げる）","価格差別戦略","プラットフォーム閉鎖戦略"],
+    correct: 1,
+    e: "既存ユーザーの乗り換えコストを下げるため、旧形式との互換性を保って導入障壁を減らす——漸進的戦略の典型例です。"
+  },
+  {
+    q: "技術を「開放」する戦略が特に有利になるのはどんな状況か。",
+    opts: ["自社が業界の標準を主導できる強い立場にあるとき","どの企業も標準を決める力を持っていないとき","参入から時間が経ち、市場が成熟しきったとき","法律で開放が義務付けられているとき"],
+    correct: 1,
+    e: "誰も標準を主導できない状況では、開放して業界全体のパイを育てる方が、独占して小さいパイを取り合うより得になりやすいです。"
+  },
+  {
+    q: "「互換性は保つが性能では新技術に劣る」戦略の組み合わせに近いのはどれか。",
+    opts: ["統制＋性能（性能優先）","開放＋性能（不連続）","統制＋互換性（統制された転換）","いずれにも当てはまらない"],
+    correct: 2,
+    e: "自社がコントロールしつつ互換性を維持する組み合わせは「統制された転換」。ソフトウェアの通常のバージョンアップがこれに当たります。"
+  },
+  {
+    q: "「期待管理（expectation management）」の目的として最も近いものはどれか。",
+    opts: ["消費者に値下げを期待させること","消費者に「これから主流になりそうだ」という予感を持たせること","競合の技術情報を隠すこと","規制当局の審査を早めること"],
+    correct: 1,
+    e: "ネットワーク効果のある市場では実際の性能以上に「みんなが乗り換えそうか」という予想が重要。他社との連合発表などで期待を形成します。"
+  }
+];
+
+const quizEl = document.getElementById('quiz');
+const answers = new Array(QUESTIONS.length).fill(null);
+
+QUESTIONS.forEach((item, qi) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.dataset.qi = qi;
+
+  const num = document.createElement('div');
+  num.className = 'qnum';
+  num.textContent = 'Q' + (qi+1) + ' / ' + QUESTIONS.length;
+  card.appendChild(num);
+
+  const qtext = document.createElement('p');
+  qtext.className = 'qtext';
+  qtext.textContent = item.q;
+  card.appendChild(qtext);
+
+  const opts = document.createElement('div');
+  opts.className = 'opts';
+  item.opts.forEach((label, oi) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'opt';
+    btn.innerHTML = '<span class="node">' + String.fromCharCode(65+oi) + '</span><span>' + label + '</span>';
+    btn.addEventListener('click', () => {
+      if (card.classList.contains('graded')) return;
+      answers[qi] = oi;
+      opts.querySelectorAll('.opt').forEach(o => o.classList.remove('selected'));
+      btn.classList.add('selected');
+      updateProgress();
+    });
+    opts.appendChild(btn);
+  });
+  card.appendChild(opts);
+
+  const verdict = document.createElement('div');
+  verdict.className = 'verdict';
+  card.appendChild(verdict);
+
+  const explain = document.createElement('div');
+  explain.className = 'explain';
+  explain.innerHTML = '<b>解説</b> ' + item.e;
+  card.appendChild(explain);
+
+  quizEl.appendChild(card);
+});
+
+const fill = document.getElementById('progress-fill');
+const label = document.getElementById('progress-label');
+const submitBtn = document.getElementById('submit-btn');
+
+function updateProgress(){
+  const answered = answers.filter(a => a !== null).length;
+  fill.style.width = (answered / QUESTIONS.length * 100) + '%';
+  label.textContent = answered + ' / ' + QUESTIONS.length;
+  submitBtn.disabled = answered < QUESTIONS.length;
+}
+
+submitBtn.addEventListener('click', () => {
+  let score = 0;
+  QUESTIONS.forEach((item, qi) => {
+    const card = quizEl.querySelector('[data-qi="'+qi+'"]');
+    card.classList.add('graded');
+    const opts = card.querySelectorAll('.opt');
+    const verdict = card.querySelector('.verdict');
+    const correct = answers[qi] === item.correct;
+    if (correct) score++;
+    opts.forEach((o, oi) => {
+      if (oi === item.correct) o.classList.add('correct');
+      else if (oi === answers[qi]) o.classList.add('wrong');
+    });
+    verdict.classList.add(correct ? 'ok' : 'no');
+    verdict.textContent = correct ? '正解' : '不正解';
+  });
+
+  submitBtn.style.display = 'none';
+  const result = document.getElementById('result');
+  result.classList.add('show');
+  document.getElementById('score-text').innerHTML = score + '<span> / ' + QUESTIONS.length + '</span>';
+  const msg = document.getElementById('score-msg');
+  if (score === QUESTIONS.length) msg.textContent = '満点です。ネットワーク効果の理解は仕上がっています。';
+  else if (score >= 7) msg.textContent = '良い出来です。間違えた設問の解説を見直しておきましょう。';
+  else msg.textContent = '基礎を中心にもう一度復習すると定着しそうです。';
+
+  result.scrollIntoView({behavior:'smooth', block:'center'});
+});
+</script>
+
+</body></html>

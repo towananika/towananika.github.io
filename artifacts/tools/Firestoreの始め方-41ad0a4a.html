@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Firestoreの始め方</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: 1列の手順。番号は本当の順番。最後にルールのコピー */
+:root{--bg:#F3F6F5;--card:#FBFCFC;--fg:#26323A;--mute:#5f6f78;--line:#d9e3e2;--tq:#22AAA6;--blue:#2F6FB8;--mist:#DCF1EF;--code:#1B262C;--codefg:#E3EBEA}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131B20;--card:#1B262C;--fg:#E3EBEA;--mute:#9fb0b4;--line:#2b3a42;--blue:#7fb0e8;--mist:#1f3a3c;--code:#0e1519;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131B20;--card:#1B262C;--fg:#E3EBEA;--mute:#9fb0b4;--line:#2b3a42;--blue:#7fb0e8;--mist:#1f3a3c;--code:#0e1519;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:17px/1.8 system-ui,-apple-system,"Noto Sans JP",sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:1.5rem;color:var(--blue);text-wrap:balance}
+.lead{margin:0;color:var(--mute)}
+.st{display:grid;grid-template-columns:38px 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.st .n{width:34px;height:34px;border-radius:50%;background:var(--tq);color:#FBFCFC;display:grid;place-items:center;font-weight:800}
+.st p{margin:0}.st b{color:var(--blue)}.st small{display:block;color:var(--mute);font-size:14px}
+.btn{border:0;background:var(--tq);color:#FBFCFC;font:inherit;font-weight:700;border-radius:999px;padding:10px 20px;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+pre{margin:8px 0 0;background:var(--code);color:var(--codefg);border-radius:12px;padding:12px;font-size:12px;line-height:1.6;overflow-x:auto}
+.done{background:var(--mist);border-radius:16px;padding:14px;margin:0}
+a{color:var(--blue)}
+</style>
+<div class="wrap">
+  <h1>Firestore の始め方</h1>
+  <p class="lead">「わたしもそうだった」の数を、みんなで見られるようにするための準備です。5分ほどで終わります。お金はかかりません（無料の枠）。</p>
+
+  <div class="st"><span class="n">1</span><p><a href="https://console.firebase.google.com/project/triathlon-dcb18/firestore" target="_blank" rel="noopener">Firebase コンソールの Firestore</a> を開きます。<small>サイトにGoogleでログインするときと同じアカウントで入ります。</small></p></div>
+  <div class="st"><span class="n">2</span><p><b>「データベースの作成」</b>を押します。</p></div>
+  <div class="st"><span class="n">3</span><p>場所は <b>asia-northeast3（ソウル）</b> を選びます。<small>あとから変えられないので、ここだけ気をつけてください。</small></p></div>
+  <div class="st"><span class="n">4</span><p><b>「本番環境モードで開始」</b>を選んで、<b>「作成」</b>を押します。</p></div>
+  <div class="st"><span class="n">5</span><p>上の<b>「ルール」</b>のタブを開き、中の文を全部消して、下の文を貼ります。<b>「公開」</b>を押します。
+    <button class="btn" type="button" id="copy" style="margin-top:8px">ルールをコピー</button>
+    <pre id="rules">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 「わたしもそうだった」の数。だれでも読める。1ずつ増やす・減らすだけ書ける。
+    match /me/{noteId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+      allow update: if request.resource.data.keys().hasOnly(['n'])
+        && (request.resource.data.n == resource.data.n + 1 || request.resource.data.n == resource.data.n - 1)
+        && request.resource.data.n >= 0;
+    }
+    // ほかはすべて閉じる（管理者ページは、管理者のメールを決めたときに足す）
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}</pre></p></div>
+  <p class="done">終わったら、スレッドで「できた」とだけ送ってください。そのあとの作業は、こちらでやります。</p>
+</div>
+<script>
+document.getElementById('copy').addEventListener('click',function(){var b=this,t=document.getElementById('rules').textContent;
+  navigator.clipboard.writeText(t).then(function(){b.textContent='コピーしました'},function(){var r=document.createRange();r.selectNodeContents(document.getElementById('rules'));var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='選びました。コピーしてください'});});
+</script>
+
+</body></html>
