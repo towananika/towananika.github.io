@@ -47,6 +47,24 @@ let staffOk = false;
 // 確かめ終わるまで、オーナーだけ・関係者以上だけのページは中身を隠す
 if (onOwnerPage() || onStaffPage()) document.documentElement.classList.add('owner-wait');
 { const st = document.createElement('style'); st.textContent = 'html.owner-wait body{visibility:hidden}html:not(.is-owner) [data-owner-only]{display:none!important}html:not(.is-owner):not(.is-staff) [data-staff-only]{display:none!important}'; document.head.appendChild(st); }
+// 読み込み中の骨組み（スケルトン。2026-12-11 ひびき「スケルトンスクリーン、適用してみ」）：灰色の形を先に出して、待ち時間を短く感じさせる
+//  - ページの中：<div class="sk" role="status" aria-label="…"><i class="w4"></i><i></i><i class="k"></i></div>（i＝1行、.k＝カード、.w8 .w6 .w4＝幅）。JS では skel()
+//  - オーナー／関係者だけのページは、ログインを確かめるあいだ中身を隠すので、そのあいだ画面に骨組みを重ねる（0.3秒より長いときだけ）
+//  - 動きを減らす設定なら光らせない
+{
+  const st = document.createElement('style');
+  st.textContent = '.sk{display:grid;gap:10px}.sk i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,rgba(128,128,140,.14) 30%,rgba(128,128,140,.26) 50%,rgba(128,128,140,.14) 70%);background-size:300% 100%;animation:sk-shine 1.4s ease-in-out infinite}' +
+    '.sk .k{height:84px;border-radius:12px}.sk .h{height:28px;width:40%;border-radius:8px}.sk .w8{width:80%}.sk .w6{width:60%}.sk .w4{width:40%}' +
+    '#sk-wait{display:none;position:fixed;inset:0;pointer-events:none;overflow:hidden}html.owner-wait.sk-slow #sk-wait{display:block;visibility:visible}#sk-wait .bar{height:56px;border-radius:0;margin-bottom:20px}#sk-wait .sk{max-width:1080px;margin:0 auto;padding:0 16px 24px}#sk-wait .sk:first-child{max-width:none;padding:0}' +
+    '@keyframes sk-shine{from{background-position:100% 0}to{background-position:0 0}}@media (prefers-reduced-motion:reduce){.sk i{animation:none}}';
+  document.head.appendChild(st);
+  if (document.documentElement.classList.contains('owner-wait')) {
+    setTimeout(() => document.documentElement.classList.add('sk-slow'), 300);
+    const add = () => document.body.insertAdjacentHTML('beforeend', '<div id="sk-wait" aria-hidden="true"><div class="sk"><i class="bar"></i></div><div class="sk"><i class="h"></i><i class="w6"></i><i class="k"></i><i class="k"></i><i class="k"></i></div></div>');
+    if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+  }
+}
+export const skel = (n = 3) => `<div class="sk" role="status" aria-label="${esc(tr('読みこんでいます…', '불러오는 중…'))}"><i class="w4"></i>${'<i class="k"></i>'.repeat(n)}</div>`;
 // アカウントのメニュー
 const MENU = [
   ['/reel/mypage/', 'mypage'],
