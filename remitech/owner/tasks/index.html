@@ -52,6 +52,8 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .likes ul.acc .n{font-variant-numeric:tabular-nums;font-weight:700}
 /* 時間帯のボタン（2026-12-09 remitech「良いね作業のところにもボタン作って。３つ時間帯を表示。60回の左に」）。色は予約管理と同じ：緑＝済み・赤＝過ぎたのにまだ・灰＝まだ、太い枠＝いまの時間帯 */
 .likes ul.acc .tms{display:flex;gap:4px}
+.likes .tm.fw{min-width:46px;display:inline-flex;align-items:center;justify-content:center;gap:2px}
+.likes .tm.fw .fwi{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .likes .tm{font:700 12px var(--f);font-variant-numeric:tabular-nums;padding:3px 8px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;min-width:52px}
 .likes .tm.now{border-color:var(--text);color:var(--text)}
 .likes .tm.ok{border-color:#3E8A68;background:color-mix(in srgb,#3E8A68 16%,transparent);color:#3E8A68}
@@ -69,6 +71,10 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .likes ul.acc .tag2{color:var(--text);font-size:13px;line-height:1.7;text-decoration:none;padding:2px 2px}.likes ul.acc .tag2:hover,.likes ul.acc .tag2:focus-visible{text-decoration:underline}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
 @media (max-width:640px){main{padding-block:14px 32px}h1{font-size:1.4rem}.pane{border-radius:8px}}
+/* せまい画面のいいね作業：名前は入りきらない分を「…」、ボタンは小さくして1行に（2026-12-10、フォローのボタンを足したとき） */
+.likes ul.acc .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.likes ul.acc .tms{flex:none}
+@media (max-width:640px){.likes ul.acc li{gap:6px}.likes ul.acc .tms{gap:3px}.likes .tm,.likes .tm.fw{min-width:0;padding:3px 5px;font-size:11px}.likes .tm.fw .fwi{width:13px;height:13px}.likes ul.acc .n small{display:none}.likes ul.acc .tags{padding-left:0}}
 </style>
 </head>
 <body>
@@ -166,13 +172,21 @@ async function drawLikes() {
       const done = !!DONE[t.id], nx = a[i + 1]?.time || '24:00', cls = done ? 'ok' : now.hm >= nx ? 'late' : now.hm >= t.time ? 'now' : '';
       return `<button type="button" class="tm ${cls}" data-id="${esc(t.id)}" aria-pressed="${done}" title="${esc(t.time)} ${done ? tr('済み（押すと戻す）', '완료(누르면 되돌림)') : tr('押すと済み', '누르면 완료')}">${done ? '✓ ' : ''}${esc(t.time)}</button>`;
     }).join('');
-    const row = (chId, pf, n, tasks) => `<li><svg aria-label="${pf === 'IG' ? 'Instagram' : 'X'}" role="img"><use href="#ic-${pf}"/></svg><span class="nm">${esc(nm(chId))}</span>${tasks ? `<span class="tms">${slots(tasks)}</span>` : ''}${n ? `<span class="n">${esc(n)}<small>${tr('回', '회')}</small></span>` : `<span class="n none">${tr('いいね作業なし', '좋아요 작업 없음')}</span>`}<span class="tags">${tagsOf(chId, pf)}</span></li>`;
+    // フォロー解除／フォローのボタン（時刻の左、時刻なし）。「チェック」の人のアイコンのボタンと同じ記録（2026-12-10 remitech「フォロー、フォロワー解除のボタンを追加。チェックのものと連動。位置は時刻の左に」）
+    const FWRE = /follow\s*([+-])\s*(\d+)/i;
+    const fwIco = (minus) => `<svg class="fwi" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>${minus ? '' : '<line x1="19" x2="19" y1="8" y2="14"/>'}<line x1="22" x2="16" y1="11" y2="11"/></svg>`;
+    const fws = (tasks) => (tasks || []).filter((t) => FWRE.test(t.task)).sort((a, b) => (FWRE.exec(b.task)[1] === '-') - (FWRE.exec(a.task)[1] === '-')).map((t) => {
+      const m = FWRE.exec(t.task), done = !!DONE[t.id], lb = (m[1] === '-' ? tr('解除', '언팔로우') : tr('フォロー', '팔로우')) + m[1] + m[2];
+      return `<button type="button" class="tm fw ${done ? 'ok' : ''}" data-id="${esc(t.id)}" aria-pressed="${done}" aria-label="${esc(lb)}" title="${esc(lb)} ${done ? tr('済み（押すと戻す）', '완료(누르면 되돌림)') : tr('押すと済み', '누르면 완료')}">${fwIco(m[1] === '-')}${esc(m[2])}</button>`;
+    }).join('');
+    const row = (chId, pf, n, tasks, fw) => `<li><svg aria-label="${pf === 'IG' ? 'Instagram' : 'X'}" role="img"><use href="#ic-${pf}"/></svg><span class="nm">${esc(nm(chId))}</span>${tasks || fw ? `<span class="tms">${fws(fw)}${slots(tasks)}</span>` : ''}${n ? `<span class="n">${esc(n)}<small>${tr('回', '회')}</small></span>` : `<span class="n none">${tr('いいね作業なし', '좋아요 작업 없음')}</span>`}<span class="tags">${tagsOf(chId, pf)}</span></li>`;
     const seen = new Set();
     let rows = (ch.lists || []).filter((li) => !li.kind && !li.title).map((li) => {
       const like = (li.tasks || []).filter((t) => /like/i.test(t.task));
       if (!like.length) return '';
       const pf = li.platform === 'IG' ? 'IG' : 'X'; seen.add(li.channel + '|' + pf);
-      return row(li.channel, pf, (/(\d+)/.exec(like[0].task) || [])[1] || '', like);
+      const fw = (ch.lists || []).filter((x) => x.kind === 'follow' && x.channel === li.channel && (x.platform === 'IG' ? 'IG' : 'X') === pf).flatMap((x) => x.tasks || []);
+      return row(li.channel, pf, (/(\d+)/.exec(like[0].task) || [])[1] || '', like, fw);
     }).join('');
     // いいねの回数はないがタグがあるアカウント（REEL・RET など）は下に
     for (const [chId, m] of Object.entries(TAGS)) for (const pf of ['X', 'IG']) if (m[pf]?.length && !seen.has(chId + '|' + pf)) rows += row(chId, pf, '');
