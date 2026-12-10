@@ -5726,6 +5726,20 @@
     {
       "date": "2026-12-10",
       "channel": "hiyoko",
+      "platform": "FB",
+      "followers": 51,
+      "source": "manual"
+    },
+    {
+      "date": "2026-12-10",
+      "channel": "hiyoko",
+      "platform": "IG",
+      "followers": 3119,
+      "source": "manual"
+    },
+    {
+      "date": "2026-12-10",
+      "channel": "hiyoko",
       "platform": "TT",
       "followers": 193,
       "source": "auto"
@@ -5745,6 +5759,20 @@
       "followers": 99,
       "videos": 228,
       "source": "auto"
+    },
+    {
+      "date": "2026-12-10",
+      "channel": "nacha",
+      "platform": "FB",
+      "followers": 1,
+      "source": "manual"
+    },
+    {
+      "date": "2026-12-10",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 389,
+      "source": "manual"
     },
     {
       "date": "2026-12-10",
@@ -5772,10 +5800,24 @@
     {
       "date": "2026-12-10",
       "channel": "reel",
+      "platform": "IG",
+      "followers": 174,
+      "source": "manual"
+    },
+    {
+      "date": "2026-12-10",
+      "channel": "reel",
       "platform": "X",
       "followers": 777,
       "following": 840,
       "source": "auto"
+    },
+    {
+      "date": "2026-12-10",
+      "channel": "ret",
+      "platform": "IG",
+      "followers": 1090,
+      "source": "manual"
     },
     {
       "date": "2026-12-10",
@@ -5788,13 +5830,20 @@
     {
       "date": "2026-12-10",
       "channel": "yuyu",
+      "platform": "IG",
+      "followers": 4,
+      "source": "manual"
+    },
+    {
+      "date": "2026-12-10",
+      "channel": "yuyu",
       "platform": "X",
       "followers": 30,
       "following": 13,
       "source": "auto"
     }
   ],
-  "updated": "2026-12-10T05:44:08.997717+00:00",
+  "updated": "2026-12-10T05:48:15.193984+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
