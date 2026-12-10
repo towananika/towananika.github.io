@@ -771,6 +771,8 @@
     border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); cursor:pointer; }
   .lkc.lkoff{ opacity:.4; filter:grayscale(1); border-style:dashed; cursor:default; }
   .lkc[data-on="true"]{ background:var(--sage); border-color:var(--sage); color:#fff; font-weight:700; }
+  /* AI が済ませた分は仮チェック（黄・点線）。人が押すと緑（確定）。予約管理と同じ色のきまり（2026-12-10 remitech「AIがやったのは仮チェックをすべき。仮チェックは黄色。私がチェックしたら緑」） */
+  .lkc[data-on="true"][data-tmp="true"]{ background:color-mix(in srgb,#C9A227 16%,var(--surface)); border:1.5px dashed #B8901A; color:#8a6a0c; }
   .lkc:disabled{ opacity:.35; cursor:default; }
   @media (max-width:700px){
     .lktab{ min-width:640px; }
@@ -6933,6 +6935,14 @@
   // ふだんの読み直しは直近60日だけ。それより前の週を開いたら、その週だけサーバーに取りに行く
   var lkOld = { done: {}, at: {}, got: {}, first: "" };
   function lkDayDone(k) { return (chores && chores.done && chores.done[k]) || lkOld.done[k] || {}; }
+  // 仮チェック：同じ日の記録に "ai:<id>" を一緒に立てる（サーバーの形は変えない）。人が押すと ai: だけ外して確定（緑）
+  var AI_PRE = "ai:";
+  function lkTmp(k, id) { return !!lkDayDone(k)[AI_PRE + id]; }
+  // AI が済ませたときはこれで書く（タスクの枠の中で）：await lkAiDone('hiyoko|X|reply-am'[, '2026-12-10'])
+  window.lkAiDone = function (id, date) {
+    var d = date || ymd(new Date());
+    return saveChore(d, id, true).then(function () { return saveChore(d, AI_PRE + id, true); }).then(function () { renderLikes(); return { date: d, id: id, tmp: true }; });
+  };
   function lkDayAt(k) { return (chores && chores.at && chores.at[k]) || lkOld.at[k] || {}; }
   // 押した時刻。2026-09-21 より前の分は時刻がない
   function lkAtText(k, id) {
@@ -7075,7 +7085,7 @@
           lkSorted(li.tasks).filter(function (tk) { return lkShow(tk, k); }).map(function (tk) {
             var on = !!dd[tk.id], off = lkIsOff(tk);
             if (!future && !off) { total++; if (on) doneN++; }
-            return '<button class="lkc' + (off ? " lkoff" : "") + '" data-d="' + k + '" data-id="' + esc(tk.id) + '" data-on="' + on + '"' +
+            return '<button class="lkc' + (off ? " lkoff" : "") + '" data-d="' + k + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!dd[AI_PRE + tk.id]) + '"' +
               (future ? " disabled" : "") + (off ? ' data-off="true"' : "") + ' title="' + esc(tk.task + (on && lkAtText(k, tk.id) ? "\n\u2713 " + lkAtText(k, tk.id) : "")) + '">' + (/follow\s*[+-]\s*\d+/i.test(tk.task) ? lkFwHTML(tk) : esc(lkLabel(tk, true) || tk.time.replace(/^0/, "").replace(":30", "\u00bd").replace(":00", ""))) + (on ? lkAtSmall(k, tk.id) : "") + '</button>';
           }).join("") + '</td>';
       });
@@ -7115,7 +7125,7 @@
           var tk = li.tasks.filter(function (x) { return lkSlot(x) === k; })[0];
           if (!tk) return '<span class="lkgap" aria-hidden="true"></span>';
           var on = !!td[tk.id], off = lkIsOff(tk); if (!off) { tAll++; if (on) tDone++; }
-          return '<button class="lkc lkbig' + (lkLabel(tk) ? " lkwide" : "") + (off ? " lkoff" : "") + '"' + (off ? ' data-off="true"' : "") + ' data-d="' + today + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-now="' + (tk.time === cur && !on && !off) + '" title="' + esc(tk.task + (on && lkAtText(today, tk.id) ? "\n\u2713 " + lkAtText(today, tk.id) : "")) + '">' +
+          return '<button class="lkc lkbig' + (lkLabel(tk) ? " lkwide" : "") + (off ? " lkoff" : "") + '"' + (off ? ' data-off="true"' : "") + ' data-d="' + today + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!td[AI_PRE + tk.id]) + '" data-now="' + (tk.time === cur && !on && !off) + '" title="' + esc(tk.task + (on && lkAtText(today, tk.id) ? "\n\u2713 " + lkAtText(today, tk.id) : "")) + '">' +
             lkBtnLabel(tk) + (on ? lkAtSmall(today, tk.id) : "") + '</button>';
         }).join("") + '</div></div>';
     }).join("");
@@ -7188,12 +7198,15 @@
     var b = e.target.closest(".lkc");
     if (!b || b.disabled || b.classList.contains("lktg")) return;  // Telegram はべつ（上の tg の処理）
     if (b.getAttribute("data-off") === "true") return; // 非アクティブはダブルクリックで戻す
-    var on = b.getAttribute("data-on") !== "true";
-    b.setAttribute("data-on", on);                       // 先に見た目を変える。待たせない
+    var on = b.getAttribute("data-on") !== "true", tmp = b.getAttribute("data-tmp") === "true", bid = b.getAttribute("data-id"), bd = b.getAttribute("data-d");
+    // 仮チェック（黄）を押すと確定（緑）。緑を押すと今までどおり戻す（仮の印も一緒に消す）
+    var job = tmp ? function () { return saveChore(bd, AI_PRE + bid, false); }
+      : function () { return saveChore(bd, bid, on).then(function (r) { return !on && lkDayDone(bd)[AI_PRE + bid] ? saveChore(bd, AI_PRE + bid, false) : r; }); };
+    if (tmp) b.setAttribute("data-tmp", "false"); else b.setAttribute("data-on", on);  // 先に見た目を変える。待たせない
     // 2026-11-03 Hibiki指定: 完了しても✓は出さない（色だけ変える）
     var wrap = document.getElementById("lkWrap"), sx = wrap ? wrap.scrollLeft : 0, sy = window.scrollY;
     choreBusy = true;
-    saveChore(b.getAttribute("data-d"), b.getAttribute("data-id"), on).then(function () {
+    job().then(function () {
       choreBusy = false;
       renderLikes();
       var w2 = document.getElementById("lkWrap"); if (w2) w2.scrollLeft = sx; window.scrollTo(0, sy);
