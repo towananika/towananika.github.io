@@ -31,6 +31,7 @@
     las330: ['確率とわからなさの中で、よりよく決める力', 'Deciding better under risk and uncertainty'],
     las340: ['記憶のあやうさを知り、記録と語りをくらべて読む力', 'Knowing the limits of memory and comparing records with stories'],
     las350: ['単純なルールから全体の動きとパターンを読む力', 'Reading whole patterns that grow from simple rules'],
+    las255: ['年金のしくみ（賦課・積立、給付建て・拠出建て）を国をこえてくらべ、自分の老後を設計する力', 'Comparing how pension systems work across countries and planning your own retirement'],
     las360: ['争いの原因としくみをデータで読み、防ぐ手立てを考える力', 'Reading the causes of conflict with data and thinking about how to prevent it']
   };
   const la = (window.LANG_PACKS || {}).la; if (!la || !la.levels) return;
