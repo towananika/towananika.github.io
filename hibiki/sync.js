@@ -125,18 +125,19 @@
   // 0.3秒より長いときだけ出す（すぐ開くときはチラつかせない）。言葉は出さない。動きを減らす設定なら光らせない
   var HB_LOAD_CSS = "#hb-load{position:fixed;inset:0;display:none;pointer-events:none;overflow:hidden}html.hb-auth-slow:not(.hb-auth-done):not(.hb-google-owner):not(.hb-owner) #hb-load{display:block!important}" +
     "#hb-load .sk{max-width:480px;margin:0 auto;padding:24px 16px;display:grid;gap:12px}#hb-load .r{display:flex;gap:14px;align-items:center;margin-bottom:10px}#hb-load .c{flex:1;display:grid;gap:8px}" +
-    "#hb-load .a{width:56px;height:56px;border-radius:14px;flex:none}#hb-load .h{height:26px;width:55%}#hb-load .s{width:80%}#hb-load .k{height:96px;border-radius:14px}#hb-load .t{width:35%;height:18px;margin-top:14px}html.tw-snap #hb-load{display:none!important}";
+    "#hb-load .a{width:56px;height:56px;border-radius:14px;flex:none}#hb-load .h{height:26px;width:55%}#hb-load .s{width:80%}#hb-load .k{height:96px;border-radius:14px}#hb-load .t{width:35%;height:18px;margin-top:14px}html.hb-auth-slow #hb-load{visibility:visible!important}html.tw-snap #hb-load{display:none!important}";
   window.hbLoading = function () {
     if (document.getElementById("hb-load")) return;
     var css = document.createElement("style"); css.textContent = HB_LOAD_CSS; document.head.appendChild(css);
     var add = function () { var d = document.createElement("div"); d.id = "hb-load"; d.setAttribute("aria-hidden", "true"); d.innerHTML = '<div class="sk"><div class="r"><i class="a"></i><div class="c"><i class="h"></i><i class="s"></i></div></div><i class="k"></i><i class="k"></i><i class="t"></i><i class="k"></i><i class="k"></i></div>'; document.body.appendChild(d); };
     if (document.body) add(); else document.addEventListener("DOMContentLoaded", add);
     setTimeout(function () { document.documentElement.classList.add("hb-auth-slow"); }, 300);
-    // 前に開いたときの、このページの本当の形の骨組みがあれば、それを出す（/skeleton.js。2026-12-11 remitech「ロードするUIにあわせて」）。
-    // 覚えるのは本人のページが見えているときだけ（ログインの入口の画面は覚えない）
-    var de2 = document.documentElement, has = function (c) { return de2.classList.contains(c); };
-    var sk = document.createElement("script"); sk.src = "/skeleton.js?v=1";
-    sk.onload = function () { window.TwSkel && TwSkel.auto({ key: location.pathname + location.search, ready: function () { return has("hb-google-owner") || has("hb-owner") || has("hb-auth-done"); }, canRecord: function () { return has("hb-google-owner") || has("hb-owner"); } }); };
+    // 読み込み中は、このページの本物の形・色の骨組みを出す（/skeleton.js。2026-12-11 remitech「ロードするUIにあわせて」「UIをできる限りにせて」）。
+    // 前に開いたときに覚えた形（データで作る部分まで）があればそれを、なければ、いま隠しているページの中身からその場で作る。
+    // 写真は灰色の箱にする（ログイン前の人に見せない）。覚えるのは本人のページが見えているときだけ（ログインの入口の画面は覚えない）
+    var de2 = document.documentElement, has = function (c) { return de2.classList.contains(c); }, mine = function () { return has("hb-google-owner") || has("hb-owner"); };
+    var sk = document.createElement("script"); sk.src = "/skeleton.js?v=2";
+    sk.onload = function () { window.TwSkel && TwSkel.auto({ key: location.pathname + location.search, imgs: false, ready: function () { return mine() || has("hb-auth-done"); }, canRecord: mine, live: function () { return !mine(); } }); };
     document.head.appendChild(sk);
     // 確認中は「ログインを確認しています」などの言葉を出さない。5秒たっても答えがなければログインの入口を出す
     setTimeout(function () { document.documentElement.classList.add("hb-auth-done"); }, 5000);
@@ -144,10 +145,12 @@
   if (!window.HB_PUBLIC) {
     window.hbLoading();
     var st = document.createElement("style");
-    st.textContent = "html:not(.hb-google-owner) body>*{display:none!important}html:not(.hb-google-owner) body>#hb-gate{display:grid!important}html.hb-google-owner body>#hb-gate{display:none!important}" +
-      "html:not(.hb-auth-done) #hb-gate>div{visibility:hidden}#hb-gate{min-height:100vh;place-items:center;padding:24px 16px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif;color:#6b6355}" +
+    // 中身は「見えない」だけにして形は残す（読み込み中の骨組みを本物の形で作るため。2026-12-11）。ログインの入口は、確かめ終わってから上にかぶせる
+    st.textContent = "html:not(.hb-google-owner) body>*{visibility:hidden!important}html:not(.hb-google-owner) body{overflow:hidden!important}html:not(.hb-google-owner) body>#hb-gate{display:none!important}" +
+      "html.hb-auth-done:not(.hb-google-owner) body>#hb-gate{display:grid!important;visibility:visible!important;position:fixed;inset:0;z-index:2147483001;background:#f5f1e9;overflow:auto}html.hb-google-owner body>#hb-gate{display:none!important}" +
+      "#hb-gate{min-height:100vh;place-items:center;padding:24px 16px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif;color:#6b6355}" +
       "#hb-gate b{display:block;font-size:22px;color:#2b2924;margin-bottom:6px}#hb-gate a{display:inline-block;margin-top:18px;padding:12px 28px;border-radius:14px;background:#5f7358;color:#fff;text-decoration:none;font-weight:600}" +
-      "@media (prefers-color-scheme: dark){#hb-gate b{color:#ede8dd}}";
+      "@media (prefers-color-scheme: dark){#hb-gate b{color:#ede8dd}html.hb-auth-done:not(.hb-google-owner) body>#hb-gate{background:#1c1a16}}";
     document.head.appendChild(st);
     document.addEventListener("DOMContentLoaded", function () {
       var g = document.createElement("div"); g.id = "hb-gate";
