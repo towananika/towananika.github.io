@@ -95,7 +95,7 @@ thead .pjh{background:var(--panel2);color:var(--muted);border-left:0;z-index:3;v
 tr.last td,tr.last th.rowh{border-bottom:2px solid var(--line)}
 .rowh small{color:var(--muted);font-weight:400;margin-left:6px}
 th.rowh[scope="row"]{white-space:nowrap;min-width:15em;max-width:none}.rowh .rn{display:inline-block;vertical-align:middle}
-.pfi{width:18px;height:18px;vertical-align:-4px;margin-right:4px;flex:none}.pto{margin-left:6px;padding:0 6px;font-size:11px;line-height:18px;display:inline-block;vertical-align:1px;color:var(--muted);border:1px solid var(--line);border-radius:999px;white-space:nowrap;text-decoration:none}a.pto:hover{color:var(--text);border-color:var(--text)}.pto.unk{cursor:help;border-style:dashed}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.rowh .rn small{font-size:13px}th.rowh[scope="row"]{padding-right:58px}.rowh .rt{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pfi{width:18px;height:18px;vertical-align:-4px;margin-right:4px;flex:none}.pto{margin-left:6px;display:inline-grid;place-items:center;width:16px;height:16px;vertical-align:-3px;text-decoration:none;border-radius:4px}a.pto:hover{outline:2px solid var(--line);outline-offset:1px}.pto .tico{width:14px;height:14px;display:block}.pto .tl{border-radius:4px;color:#fff;font:700 10px/14px var(--f);text-align:center}.pto.unk{width:14px;height:14px;border:1px dashed var(--muted);border-radius:50%;font-size:10px;line-height:1;color:var(--muted);cursor:help}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.rowh .rn small{font-size:13px}th.rowh[scope="row"]{padding-right:58px}.rowh .rt{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 /* 初めて見る人にもわかるように（2026-12-01 remitech指定）：今日の列を色で目立たせ「今日」と書く、過去の日はうすく、
    今日より前で予約していない丸は注意の色、押せる丸はマウスを乗せると ✓ がうすく出る */
 td.today,th.today{box-shadow:inset 2px 0 0 var(--link),inset -2px 0 0 var(--link)}
@@ -496,12 +496,18 @@ let pfSeq = 0;  // IG のグラデーションの id は1つずつ別にする�
 // 「Typefullyで投稿するなど投稿するプラットフォームを表示すべき。そこで確認しなきゃ」）：行の tool（book_rows.json の tools の鍵）を、コンテンツの右に出す。
 // 押すとそのツールが開く。乗せると詳細。tool のない行は「?」（まだわからない）。tool:"self"（SNS そのもので投稿）は出さない
 const pfIcons = (r) => pfIconList(r.platforms || ['X']);
+// 小さいアイコンにする（2026-12-11 remitech「投稿プラットフォームは小さいアイコンにして」）：tools の icon が {pf:'TT'} なら SNS のロゴ、{letter,bg} なら頭文字の四角
+const toolIco = (t) => {
+  const i = t.icon || {};
+  if (i.pf && PF_SVG[i.pf]) return `<svg class="tico" viewBox="0 0 24 24" aria-hidden="true">${PF_SVG[i.pf].replace(/igg/g, 'tgg' + (++pfSeq))}</svg>`;
+  return `<b class="tico tl" style="background:${esc(i.bg || '#555')}">${esc(i.letter || (t.name || '?')[0])}</b>`;
+};
 const toHtml = (c, r) => {
   if (r.tool === 'self') return '';
   const t = tools[r.tool];
-  if (!t) return `<span class="pto unk" title="${esc(T().toolUnk)}">?</span>`;
+  if (!t) return `<span class="pto unk" title="${esc(T().toolUnk)}" aria-label="${esc(T().toolUnk)}">?</span>`;
   const tip = T().toolTip.replace('{t}', t.name);
-  return `<a class="pto" href="${esc(t.url)}" target="_blank" rel="noopener" title="${esc(tip)}">${esc(t.short || t.name)}<span class="vh"> ${esc(tip)}</span></a>`;
+  return `<a class="pto" href="${esc(t.url)}" target="_blank" rel="noopener" title="${esc(tip)}" aria-label="${esc(tip)}">${toolIco(t)}</a>`;
 };
 const pfIconList = (list) => list.map((pf) => { const n = esc(R.PF_NAME[pf] || PF[pf] || pf), g = 'igg' + (++pfSeq); return PF_SVG[pf] ? `<svg class="pfi" viewBox="0 0 24 24" role="img" aria-label="${n}"><title>${n}</title>${PF_SVG[pf].replace(/igg/g, g)}</svg>` : `<b>${n}</b>`; }).join('');
 const nameText = (ch, r) => { const n = nameOf(ch, r); return n.pf + (n.kind ? ' ' + tw(n.kind) : ''); };
