@@ -56,10 +56,9 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .likes .tm.fw{min-width:46px;display:inline-flex;align-items:center;justify-content:center;gap:2px}
 .likes .tm.fw .fwi{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .likes .tm{font:700 12px var(--f);font-variant-numeric:tabular-nums;padding:3px 8px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;min-width:52px}
-.likes .tm.due{border:2px solid #C9A227;background:color-mix(in srgb,#C9A227 30%,var(--panel));color:var(--text)}  /* 時間になったらまだ＝黄の点灯（2026-12-11） */
+.likes .tm.due{border:2px solid var(--text);color:var(--text)}  /* 時間になったらまだ＝太い黒枠（2026-12-11 色の統一：黄＝AI、黄の点滅＝今やって） */
 .likes .tm.ok{border-color:#3E8A68;background:color-mix(in srgb,#3E8A68 16%,transparent);color:#3E8A68}
-.likes .tm.ok.tmp{border:1.5px dashed #B8901A;background:color-mix(in srgb,#C9A227 14%,transparent);color:#8a6a0c;animation:tmTmp 2s steps(1,end) infinite}  /* AI が済ませた仮チェック（黄）。押すと確定（緑）。点滅＝本人の確認待ち（2026-12-11 remitech「タスクの点滅は私の確認が必要なとき」） */
-@keyframes tmTmp{0%{background:color-mix(in srgb,#C9A227 42%,var(--panel))}60%{background:var(--panel)}}
+.likes .tm.ok.tmp{border:1.5px dashed #B8901A;background:color-mix(in srgb,#C9A227 14%,transparent);color:#8a6a0c}  /* AI が済ませた仮チェック（黄）。押すと確定（緑）。点滅＝本人の確認待ち（2026-12-11 remitech「タスクの点滅は私の確認が必要なとき」） */
 /* 時間が過ぎたのにまだ＝黄の実線が点滅（2026-12-11 remitech「ダッシュボードで赤点滅はだめ。黄色点滅にして」）。仮チェックは黄の点線の点滅。「ダッシュボード」と同じ締め切り */
 .likes .tm.late{border:2px solid #C9A227;color:var(--text);animation:tmLate 2s steps(1,end) infinite}
 @keyframes tmLate{0%{background:color-mix(in srgb,#C9A227 48%,var(--panel));border-color:#C9A227}60%{background:var(--panel);border-color:color-mix(in srgb,#C9A227 40%,var(--line))}}
@@ -74,6 +73,14 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .likes ul.acc .tag{padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--link) 10%,transparent);color:var(--link);font-size:13px;line-height:1.7;text-decoration:none}
 .likes ul.acc .tag:hover,.likes ul.acc .tag:focus-visible{text-decoration:underline}
 .likes ul.acc .tag2{color:var(--text);font-size:13px;line-height:1.7;text-decoration:none;padding:2px 2px}.likes ul.acc .tag2:hover,.likes ul.acc .tag2:focus-visible{text-decoration:underline}
+/* 色の決まりの1行（予約管理と同じ意味） */
+.tlegend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:-6px 0 12px;font-size:13px;color:var(--muted)}
+.tlegend>span{display:inline-flex;align-items:center;gap:5px}
+.tlegend .lg{display:inline-grid;place-items:center;width:20px;height:16px;border-radius:5px;border:1.5px solid var(--line);font:700 10px var(--f);font-style:normal}
+.tlegend .lg.ok{background:#3E8A68;border-color:#3E8A68;color:#fff}
+.tlegend .lg.tmp{background:color-mix(in srgb,#C9A227 14%,transparent);border:1.5px dashed #B8901A;color:#8a6a0c}
+.tlegend .lg.due{border:2px solid var(--text)}
+.tlegend .lg.late{border:2px solid #C9A227;animation:tmLate 2s steps(1,end) infinite}
 /* 確認タブ（2026-12-11） */
 .sub .cnt{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:#C9A227;color:#231f1a;font-size:12px;line-height:20px;text-align:center}
 .confirm h3{margin:18px 0 6px;font-size:1rem}
@@ -112,6 +119,8 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
     <a id="newtab" href="/remitech/old/#tab=task" target="_blank" rel="noopener" data-ko="새 탭에서 열기">別のタブで開く</a>
   </div>
   <nav class="sub" aria-label="タスクの項目" data-ko-label="태스크 항목"><a href="#" id="subCheck" data-ko="대시보드">ダッシュボード</a><a href="#confirm" id="subConf"><span data-ko="확인">確認</span><b class="cnt" id="confCnt" hidden></b></a><a href="#likes" id="subLikes" data-ko="좋아요 작업">いいね作業</a></nav>
+  <!-- 色の決まり（予約管理と同じ。2026-12-11 remitech「黄色って予約管理と紛らわしいので、統一させたい」） -->
+  <p class="tlegend"><span><i class="lg ok">✓</i><span data-ko="완료(사람)">済み（人）</span></span><span><i class="lg tmp">✓</i><span data-ko="AI가 함(확인 대기)">AI がやった（確認待ち）</span></span><span><i class="lg due"></i><span data-ko="지금 시간">いまの時間</span></span><span><i class="lg late"></i><span data-ko="빨리 해 줘(30분 지남)">早くやって（30分過ぎ）</span></span></p>
   <!-- 編集用パスワード（確認・いいね作業で、押して保存できなかったときだけ出る） -->
   <div class="likes"><div class="card lkcode" id="lkCode" hidden><label for="lkCodeIn" data-ko="편집용 비밀번호(대시보드와 같은 것)">編集用パスワード（ダッシュボードと同じもの）</label> <input id="lkCodeIn" type="password" autocomplete="current-password"> <button type="button" id="lkCodeGo" data-ko="저장">保存</button> <span id="lkCodeMsg"></span></div></div>
   <iframe class="pane" id="pane" scrolling="no" title="タスク" data-ko-title="태스크"></iframe>
@@ -119,7 +128,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
        ＝ AI の仮チェック（黄の点線、直近14日）と、時間が過ぎたのにまだの作業（今日）。押すと確定・済み（ダッシュボードと同じ /chores の記録） -->
   <section class="likes confirm" id="confirm" hidden>
     <h2 data-ko="확인">確認</h2>
-    <p class="when" data-ko="대시보드에서 깜빡이는 것: AI 임시 체크(누르면 확정)와 시간이 지났는데 아직인 작업(누르면 완료).">ダッシュボードで点滅しているもの：AI の仮チェック（押すと確定）と、時間が過ぎたのにまだの作業（押すと済み）。</p>
+    <p class="when" data-ko="확인할 것: AI 임시 체크(누르면 확정)와 시간에서 30분 지나도 아직인 작업(누르면 완료).">確認が必要なもの：AI の仮チェック（押すと確定）と、時間から30分過ぎてもまだの作業（押すと済み）。</p>
     <div id="confBody"><div class="card" data-ko="불러오는 중…">読みこみ中…</div></div>
   </section>
   <!-- いいね作業のやり方（旧バージョンの説明タブ GUIDE_TXT の「いいね作業」と chores.json から。2026-12-09） -->
