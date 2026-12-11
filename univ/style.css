@@ -2577,7 +2577,12 @@ body.uweb .uwnum + .uwsec.alt { padding-top: 64px; }
 
 /* 答え合わせ（2026-12-06 ひびき「UIとしてちゃんと区域わけできてる？」→「改善」）：
    正しい答えに ✓、えらんだまちがいに ✕。PC では帯を画面の下に離さず、問題カードのすぐ下に同じ幅で出す（下に流れても画面の下にくっつく） */
-.opt.right::after, .opt.wrong::after { margin-left: auto; padding-left: 8px; font-weight: 800; font-size: 20px; }
+/* 2026-12-11 ひびき「ミニテストの選択したときに、チェックが入り、改行されることを改善したい」：
+   ✓✕ を文字の横に並べると文字の幅がせまくなり、改行されて高さが変わっていた。
+   → 印は右はしに重ねて出し（position: absolute）、印の場所はえらぶ前から右の余白（38px）として空けておく。 */
+.opt { position: relative; }
+.opts:not(.tf):not(.emo) .opt { padding-right: 38px; }
+.opt.right::after, .opt.wrong::after { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); line-height: 1; font-weight: 800; font-size: 20px; }
 .opt.right::after { content: '✓'; color: var(--ok); }
 .opt.wrong::after { content: '✕'; color: var(--ng); }
 @media (min-width: 960px) {
