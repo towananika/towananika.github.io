@@ -1693,6 +1693,7 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .drow3.on { background: var(--ok-soft); }
 .drow3 .dtk { flex: none; width: 36px; height: 36px; margin-top: 2px; border-radius: 8px; border: 1px solid var(--sea); background: var(--card); color: var(--sea); font: inherit; font-weight: 700; cursor: pointer; }
 .drow3.on .dtk { background: var(--ok); border-color: var(--ok); color: #fff; }
+.drow3.full .dtk { opacity: .4; }
 .drow3 details { flex: 1; min-width: 0; }
 .drow3 summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 40px; }
 .drow3 summary::-webkit-details-marker { display: none; }
