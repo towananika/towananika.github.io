@@ -238,7 +238,7 @@ async function taskToday(today) {
     total++;
     if (done[tk.id]) continue;
     const m = /follow\s*([+-])\s*(\d+)/i.exec(tk.task || '');
-    const what = li.kind === 'mail' ? (li.title || tk.task || '') : m ? (m[1] === '-' ? tr('フォロー解除 ', '언팔로우 ') + '-' : tr('フォロー ', '팔로우 ') + '+') + m[2] : /^REPLY/i.test(tk.task || '') ? tr('リプライ', '답글') : tr('いいね', '좋아요');
+    const what = li.kind === 'mail' ? (li.title || tk.task || '') : m ? (m[1] === '-' ? tr('フォロー解除 ', '언팔로우 ') + '-' : tr('フォロー ', '팔로우 ') + '+') + m[2] : /^REPLY/i.test(tk.task || '') ? (tk.label ? tr((tk.label.ja || '') + (tk.sub?.ja || ''), (tk.label.ko || tk.label.ja || '') + ' ' + (tk.sub?.ko || '')).trim() : tr('リプライ', '답글')) : tr('いいね', '좋아요');
     left.push([/^\d{1,2}:\d{2}$/.test(tk.time || '') ? tk.time : '', li.kind === 'mail' ? what : `${name[li.channel] || li.channel || ''} ${li.platform || ''} · ${what}`]);
   }
   // 時刻の順（時刻のないものはあと）

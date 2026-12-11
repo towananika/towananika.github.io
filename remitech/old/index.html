@@ -7021,7 +7021,8 @@
     var two = function (lg, sh) { return '<span class="lg">' + esc(lg) + '</span><span class="sh">' + esc(sh) + '</span>'; };
     var m = /follow\s*([+-])\s*(\d+)/i.exec(tk.task);
     if (m) return lkFwHTML(tk, m);
-    if (/^REPLY/i.test(tk.task)) return two(t("lkReply"), t("lkReplyShort")) + '<small>' + esc(tk.time.replace(/^0/, "")) + '</small>';
+    // chores.json の label / sub があればその名前（2026-12-11 remitech：NACHA X の 9:00 は「20時投稿へのリプ」を翌朝に確認する作業。「9時リプ」と読めないように）
+    if (/^REPLY/i.test(tk.task)) { var hm = tk.time.replace(/^0/, ""); return (tk.label ? two(lkTx(tk.label), lkTx(tk.short || tk.label)) : two(t("lkReply"), t("lkReplyShort"))) + '<small>' + (tk.sub ? two(lkTx(tk.sub) + " " + hm, lkTx(tk.sub)) : esc(hm)) + '</small>'; }
     // 時刻は「9:00」の形でどの幅でも出す（2026-12-10 remitech「時刻を９：００など確かに」）
     if (!lkLabel(tk) && /^\d\d:\d\d$/.test(tk.time)) return esc(tk.time.replace(/^0/, ""));
     return esc(lkLabel(tk) || tk.time);
@@ -7038,9 +7039,10 @@
     var m = /follow\s*([+-])\s*(\d+)/i.exec(tk.task);
     if (m) return (short ? m[1] : (m[1] === "-" ? t("fwMinus") : t("fwPlus"))) + m[2];
     if (/フォロワー確認/.test(tk.task)) return short ? t("fwCheckShort") : t("fwCheck");
-    if (/^REPLY/i.test(tk.task)) return short ? t("lkReplyShort") : t("lkReply") + " " + tk.time;
+    if (/^REPLY/i.test(tk.task)) return tk.label ? lkTx(short && tk.short || tk.label) : short ? t("lkReplyShort") : t("lkReply") + " " + tk.time;
     return null;
   }
+  function lkTx(o) { return typeof o === "string" ? o : (o && (o[lang] || o.ja)) || ""; }
   // タスクタブのタグは 2026-12-09 に /remitech/like-tags.json へ移し、REMITECH のタスク → いいね作業 に出す（remitech「そこにタグ持ってきて。チェックにはタグ非表示」）
   function lkHeadHTML(li, c, csv, n, keywords) {
     if (li.title) {

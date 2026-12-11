@@ -216,7 +216,10 @@
         {
           "id": "nacha|X|reply",
           "time": "09:00",
-          "task": "REPLY（Xにリプライ）",
+          "task": "REPLY（前日20時のX投稿につけたリプライを確認。18時からは営業時間外なので翌朝9時に）",
+          "label": { "ja": "20時リプ", "ko": "20시 답글", "en": "8PM Re" },
+          "short": { "ja": "20時", "ko": "20시", "en": "8PM" },
+          "sub": { "ja": "確認", "ko": "확인", "en": "check" },
           "weekdays": true,
           "col": 0
         }
