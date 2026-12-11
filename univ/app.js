@@ -1138,6 +1138,8 @@
   const edList = sj => [edOf(sj)].concat(Object.keys(((window.TW_ED || {})[sj.id]) || {})).filter((e, i, a) => a.indexOf(e) === i).sort();
   const edFor = (sj, month) => { const es = edList(sj), ok = es.filter(e => e <= month); return ok.length ? ok[ok.length - 1] : es[0]; };   // その月に出ていた版
   // 学生が申請した版が今の版とちがい、古い版のデータがあるときは、その科目の講と訳を古い版に入れかえる（目標は固定なので入れかえない。この端末のこの学生だけ）
+  // 前の版の講の形にもどす：null は「前の版にはなかった」なので消す（2026-12-12、次の版で講の形を足した科目のため）
+  const edFmt = fm => { const F = window.LA_FMT = window.LA_FMT || {}; Object.entries(fm).forEach(([k, v]) => { if (v) F[k] = v; else delete F[k]; }); };
   function edApply(p) {
     const r = p && S.reg && S.reg[p.id]; if (!r || !r.eds) return;
     Object.entries(r.eds).forEach(([id, e]) => {
@@ -1147,7 +1149,7 @@
         if (old.units) sj.units = old.units; sj._ed = e;
       })));
       if (old.ja) Object.assign(window.LA_JA = window.LA_JA || {}, old.ja);
-      if (old.fmt) Object.assign(window.LA_FMT = window.LA_FMT || {}, old.fmt);
+      if (old.fmt) edFmt(old.fmt);
       Object.values(PACKS).forEach(pk => { delete pk._sj; });
     });
   }
@@ -1160,7 +1162,7 @@
       const e = edFor(sj, month), old = ((window.TW_ED || {})[sj.id] || {})[e]; if (!old || !old.units) return;
       sj.units = old.units; sj._ed = e;
       if (old.ja) Object.assign(window.LA_JA = window.LA_JA || {}, old.ja);
-      if (old.fmt) Object.assign(window.LA_FMT = window.LA_FMT || {}, old.fmt);
+      if (old.fmt) edFmt(old.fmt);
       delete pk._sj;
     })));
   }
@@ -2487,7 +2489,9 @@
     document.getElementById('back').onclick = fromReg ? () => regScreen() : home; window.scrollTo(0, 0);
   }
   const rdHtml = u => u.rd ? `<p class="src rd">📖 ${t('もっと読む：')}<a href="${esc(u.rd[1])}" target="_blank" rel="noopener">${esc(u.rd[0])}</a></p>` : '';
-  const srcHtml = u => rdHtml(u) + srcHtml0(u);
+  // 原典（2026-12-12 授業の物差し「出典」）：u.refs = [本・論文の名前…]。本文のもとになった原典を、読める形で
+  const refsHtml = u => (u.refs || []).length ? `<p class="src refs">📚 ${t('原典：')}${u.refs.map(esc).join(' · ')}</p>` : '';
+  const srcHtml = u => rdHtml(u) + refsHtml(u) + srcHtml0(u);
   const srcHtml0 = u => jaU(u.id) && jaU(u.id).src ? `<p class="src">出典：${esc(jaU(u.id).src)}</p>` : jaU(u.id) ? `<p class="src">出典：とわな大学のオリジナル（AI を使って作成）。広く教えられている内容をもとに書いています。</p>` : `<p class="src">${t('出典：')}${u.src ? esc(u.src) : t(u.lines ? 'とわな大学のオリジナル（AI を使って作成）。人物と出来事は架空です。' : 'とわな大学のオリジナル（AI を使って作成）。')}</p>`;
   function readScreen() {
     focus(true);
