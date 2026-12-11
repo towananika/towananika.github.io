@@ -7101,7 +7101,9 @@
     var now = new Date(), today = ymd(now);
     var d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), nm0 = now.getHours() * 60 + now.getMinutes();
     lkNoteMs(d0 + 24 * 3600000);
-    var lkLate = function (tk, on, off) { var e = lkEndMin(tk); lkNoteMs(d0 + toMin(tk.time) * 60000); lkNoteMs(d0 + e * 60000); return !on && !off && nm0 >= e; };
+    // フォロー解除・フォローは時間を決めない（黒枠・点滅なし。2026-12-11 remitech「フォローの解除とフォロー追加は時間を指定しないままにする」）
+    var lkAnyTime = function (tk) { return /follow\s*[+-]/i.test(tk.task); };
+    var lkLate = function (tk, on, off) { if (lkAnyTime(tk)) return false; var e = lkEndMin(tk); lkNoteMs(d0 + toMin(tk.time) * 60000); lkNoteMs(d0 + e * 60000); return !on && !off && nm0 >= e; };
     var mon = lkMonday(now); mon.setDate(mon.getDate() + lkWeek * 7);
     var days = [];
     for (var i = 0; i < 7; i++) { var d = new Date(mon.getTime()); d.setDate(d.getDate() + i); days.push(d); }
@@ -7128,7 +7130,7 @@
           lkSorted(li.tasks).filter(function (tk) { return lkShow(tk, k); }).map(function (tk) {
             var on = !!dd[tk.id], off = lkIsOff(tk);
             if (!future && !off) { total++; if (on) doneN++; }
-            return '<button class="lkc' + (off ? " lkoff" : "") + '" data-d="' + k + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!dd[AI_PRE + tk.id]) + '" data-late="' + (k === today && lkLate(tk, on, off)) + '" data-now="' + (k === today && !on && !off && nm0 >= toMin(tk.time)) + '"' +
+            return '<button class="lkc' + (off ? " lkoff" : "") + '" data-d="' + k + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!dd[AI_PRE + tk.id]) + '" data-late="' + (k === today && lkLate(tk, on, off)) + '" data-now="' + (k === today && !on && !off && !lkAnyTime(tk) && nm0 >= toMin(tk.time)) + '"' +
               (future ? " disabled" : "") + (off ? ' data-off="true"' : "") + ' title="' + esc(tk.task + (on && lkAtText(k, tk.id) ? "\n\u2713 " + lkAtText(k, tk.id) : "")) + '">' + (/follow\s*[+-]\s*\d+/i.test(tk.task) ? lkFwHTML(tk) : esc(lkLabel(tk, true) || tk.time.replace(/^0/, "").replace(":30", "\u00bd").replace(":00", ""))) + (on ? lkAtSmall(k, tk.id) : "") + '</button>';
           }).join("") + '</td>';
       });
@@ -7168,7 +7170,7 @@
           var tk = li.tasks.filter(function (x) { return lkSlot(x) === k; })[0];
           if (!tk) return '<span class="lkgap" aria-hidden="true"></span>';
           var on = !!td[tk.id], off = lkIsOff(tk), late = lkLate(tk, on, off); if (!off) { tAll++; if (on) tDone++; }
-          return '<button class="lkc lkbig' + (lkLabel(tk) ? " lkwide" : "") + (off ? " lkoff" : "") + '"' + (off ? ' data-off="true"' : "") + ' data-d="' + today + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!td[AI_PRE + tk.id]) + '" data-early="' + (nm0 < toMin(tk.time)) + '" data-now="' + (!on && !off && !late && nm0 >= toMin(tk.time)) + '" data-late="' + late + '" title="' + esc(tk.task + (on && lkAtText(today, tk.id) ? "\n\u2713 " + lkAtText(today, tk.id) : "")) + '">' +
+          return '<button class="lkc lkbig' + (lkLabel(tk) ? " lkwide" : "") + (off ? " lkoff" : "") + '"' + (off ? ' data-off="true"' : "") + ' data-d="' + today + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!td[AI_PRE + tk.id]) + '" data-early="' + (nm0 < toMin(tk.time)) + '" data-now="' + (!on && !off && !late && !lkAnyTime(tk) && nm0 >= toMin(tk.time)) + '" data-late="' + late + '" title="' + esc(tk.task + (on && lkAtText(today, tk.id) ? "\n\u2713 " + lkAtText(today, tk.id) : "")) + '">' +
             lkBtnLabel(tk) + (on ? lkAtSmall(today, tk.id) : "") + '</button>';
         }).join("") + '</div></div>';
     }).join("");

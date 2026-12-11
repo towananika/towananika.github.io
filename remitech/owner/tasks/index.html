@@ -228,7 +228,7 @@ async function drawLikes() {
     const fwIco = (minus) => `<svg class="fwi" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>${minus ? '' : '<line x1="19" x2="19" y1="8" y2="14"/>'}<line x1="22" x2="16" y1="11" y2="11"/></svg>`;
     const fws = (tasks, like) => (tasks || []).filter((t) => FWRE.test(t.task)).sort((a, b) => (FWRE.exec(b.task)[1] === '-') - (FWRE.exec(a.task)[1] === '-')).map((t) => {
       // フォローの締め切りは次のいいねの時間帯（11:55・12:00 → 13:00）。過ぎてまだなら黄の点滅
-      const nx = t.until || m2hm(hm2m(t.time) + 30), late = !DONE[t.id] && now.hm >= nx, due = !DONE[t.id] && now.hm >= t.time; BOUNDS.add(t.time); BOUNDS.add(nx);
+      const late = false, due = false;  // フォロー解除・フォローは時間を決めない（2026-12-11 remitech「フォローの解除とフォロー追加は時間を指定しないままにする」）
       const m = FWRE.exec(t.task), done = !!DONE[t.id], tmp = done && !!DONE['ai:' + t.id], lb = (m[1] === '-' ? tr('解除', '언팔로우') : tr('フォロー', '팔로우')) + m[1] + m[2];
       return `<button type="button" class="tm fw ${done ? 'ok' + (tmp ? ' tmp' : '') : late ? 'late' : due ? 'due' : ''}" data-id="${esc(t.id)}" data-tmp="${tmp}" aria-pressed="${done}" aria-label="${esc(lb)}" title="${esc(lb)} ${tmp ? tr('AI の仮チェック（押すと確定）', 'AI 임시 체크(누르면 확정)') : done ? tr('済み（押すと戻す）', '완료(누르면 되돌림)') : tr('押すと済み', '누르면 완료')}">${fwIco(m[1] === '-')}${esc(m[2])}</button>`;
     }).join('');
@@ -296,7 +296,7 @@ async function drawConfirm(force) {
     // 期限切れ（今日）
     const td = ALL[now.d] || {}, late = [];
     (ch.lists || []).forEach((li) => (li.tasks || []).forEach((tk) => {
-      if (td[tk.id] || isOff(tk) || (tk.weekdays && weekend) || !/^\d\d:\d\d$/.test(tk.time || '')) return;
+      if (td[tk.id] || isOff(tk) || (tk.weekdays && weekend) || !/^\d\d:\d\d$/.test(tk.time || '') || /follow\s*[+-]/i.test(tk.task)) return;  // フォローは時間なし
       if (nm >= endMin(tk)) late.push(tk.id);
     }));
     late.sort((a, b) => hm2m(TASK[a].tk.time) - hm2m(TASK[b].tk.time));
