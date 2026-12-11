@@ -749,6 +749,18 @@
     .lkgrid .lkc small{ font-size:9px; letter-spacing:-.02em; }
     .lkgrid .lkc .lkfw{ width:14px; height:14px; }
   }
+  /* 右クリック（スマホは長押し）のメニュー（2026-12-11 remitech「右クリックで削除やボタンの変更などできるように」） */
+  .lkmenu{ position:fixed; z-index:50; min-width:200px; padding:6px; border:1px solid var(--line); border-radius:12px; background:var(--surface); box-shadow:0 8px 24px rgba(0,0,0,.18); }
+  .lkmenu p{ margin:2px 8px 6px; font-size:12px; color:var(--muted); }
+  .lkmenu button{ display:flex; align-items:center; gap:8px; width:100%; padding:8px 10px; font:inherit; font-size:14px; text-align:left; border:0; border-radius:8px; background:none; color:var(--ink); cursor:pointer; }
+  .lkmenu button:hover, .lkmenu button:focus-visible{ background:var(--wood-soft); outline:none; }
+  .lkmenu button[aria-current="true"]{ font-weight:700; }
+  .lkmenu button[aria-current="true"]::after{ content:"\2713"; margin-left:auto; }
+  .lkmenu i{ flex:none; width:14px; height:14px; border-radius:4px; border:1.5px solid var(--line); }
+  .lkmenu i.ok{ background:var(--sage); border-color:var(--sage); }
+  .lkmenu i.tmp{ background:color-mix(in srgb,#C9A227 30%,var(--surface)); border:1.5px dashed #B8901A; }
+  .lkmenu hr{ border:0; border-top:1px solid var(--line); margin:4px 2px; }
+  .lkc{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
   /* ---- いいね（週のカレンダー） ---- */
   .lk{ max-width:1100px; }
   .lkhead{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:4px 0 12px; }
@@ -7197,6 +7209,74 @@
     try { localStorage.setItem("remitech-bk-rowoff", JSON.stringify(m)); } catch (err) {}
     renderBook();
   });
+  // ---- 右クリック（スマホは長押し）のメニュー（2026-12-11 remitech「右クリックで削除やボタンの変更などできるように」）----
+  // 済み（確定・緑）／仮チェック（黄）／まだに戻す（記録を消す）を選ぶ。非アクティブ（この端末だけ薄く）もここで切りかえる
+  var LKM = {
+    ja: { ok: "済み（確定）", tmp: "仮チェック（AI）", none: "まだに戻す（記録を消す）", off: "非アクティブにする（この端末）", on: "アクティブに戻す" },
+    ko: { ok: "완료(확정)", tmp: "임시 체크(AI)", none: "아직으로 되돌리기(기록 삭제)", off: "비활성화(이 기기)", on: "다시 활성화" },
+    en: { ok: "Done (confirmed)", tmp: "Tentative (AI)", none: "Undo (clear record)", off: "Deactivate (this device)", on: "Reactivate" }
+  };
+  function lkMenuClose() { var m = document.getElementById("lkMenu"); if (m) m.remove(); }
+  function lkSetState(d, id, st) {
+    var dd = lkDayDone(d), on = !!dd[id], ai = !!dd[AI_PRE + id], jobs = [];
+    if (st === "none") { if (on) jobs.push([id, false]); if (ai) jobs.push([AI_PRE + id, false]); }
+    else { if (!on) jobs.push([id, true]); if (st === "tmp" && !ai) jobs.push([AI_PRE + id, true]); if (st === "ok" && ai) jobs.push([AI_PRE + id, false]); }
+    var sy = window.scrollY, wrap = document.getElementById("lkWrap"), sx = wrap ? wrap.scrollLeft : 0;
+    choreBusy = true;
+    return jobs.reduce(function (p, j) { return p.then(function () { return saveChore(d, j[0], j[1]); }); }, Promise.resolve()).then(function () {
+      choreBusy = false; renderLikes(); var w2 = document.getElementById("lkWrap"); if (w2) w2.scrollLeft = sx; window.scrollTo(0, sy);
+      var o = document.getElementById("lkOut"); if (o) o.textContent = t("lkServer");
+    }, function (err) {
+      choreBusy = false; renderLikes(); window.scrollTo(0, sy);
+      var o2 = document.getElementById("lkOut"), why = err && err.reason;
+      if (o2) o2.textContent = why === "many" ? t("lkTooMany") : why === "code" ? t("lkCodeBad") : why === "need-code" ? t("lkCodeHint") : t("lkOffline");
+      var ci = document.getElementById("lkCodeIn"); if (ci && (why === "code" || why === "need-code")) ci.focus();
+    });
+  }
+  function lkMenuOpen(b, x, y) {
+    lkMenuClose();
+    var d = b.getAttribute("data-d"), id = b.getAttribute("data-id"), L = LKM[lang] || LKM.ja;
+    var st = b.getAttribute("data-on") === "true" ? (b.getAttribute("data-tmp") === "true" ? "tmp" : "ok") : "none", off = b.getAttribute("data-off") === "true";
+    var m = document.createElement("div"); m.id = "lkMenu"; m.className = "lkmenu"; m.setAttribute("role", "menu");
+    var rowEl = b.closest(".lkrow") || b.closest("tr"), nmEl = rowEl && rowEl.querySelector(".lkname b, th.lkacc b");
+    var head = ((nmEl ? nmEl.textContent + " " : "") + (b.innerText || b.textContent)).replace(/\s+/g, " ").trim();
+    m.innerHTML = '<p>' + esc(head) + ' · ' + esc(+d.slice(5, 7) + "/" + +d.slice(8)) + '</p>' +
+      (off ? "" : [["ok", "ok"], ["tmp", "tmp"], ["none", ""]].map(function (o) {
+        return '<button role="menuitem" data-st="' + o[0] + '" aria-current="' + (st === o[0]) + '"><i class="' + o[1] + '"></i>' + esc(L[o[0]]) + '</button>';
+      }).join("") + '<hr>') +
+      '<button role="menuitem" data-offt="1">' + esc(off ? L.on : L.off) + '</button>';
+    document.body.appendChild(m);
+    var r = m.getBoundingClientRect();
+    m.style.left = Math.max(6, Math.min(x, innerWidth - r.width - 6)) + "px";
+    m.style.top = Math.max(6, Math.min(y, innerHeight - r.height - 6)) + "px";
+    m.addEventListener("click", function (e) {
+      var it = e.target.closest("button"); if (!it) return;
+      lkMenuClose();
+      if (it.hasAttribute("data-offt")) { var mp = lkOffMap(); mp[id] = !off; try { localStorage.setItem("remitech-lk-off", JSON.stringify(mp)); } catch (err) {} renderLikes(); return; }
+      var ns = it.getAttribute("data-st"); if (ns !== st) lkSetState(d, id, ns);
+    });
+    var f = m.querySelector('button[aria-current="true"]') || m.querySelector("button"); if (f) f.focus({ preventScroll: true });
+  }
+  view.addEventListener("contextmenu", function (e) {
+    if (tab !== "likes" && tab !== "follow") return;
+    var b = e.target.closest(".lkc");
+    if (!b || b.disabled || b.classList.contains("lktg")) return;
+    e.preventDefault(); lkMenuOpen(b, e.clientX, e.clientY);
+  });
+  // スマホ：長押し（0.5秒）でメニュー。そのあとのタップ（click）は押したことにしない
+  var lkLp = null, lkLpFired = false;
+  view.addEventListener("touchstart", function (e) {
+    if (tab !== "likes" && tab !== "follow") return;
+    var b = e.target.closest(".lkc"); if (!b || b.disabled || b.classList.contains("lktg")) return;
+    var tch = e.touches[0], x = tch.clientX, y = tch.clientY; lkLpFired = false;
+    clearTimeout(lkLp); lkLp = setTimeout(function () { lkLpFired = true; lkMenuOpen(b, x, y); }, 500);
+  }, { passive: true });
+  ["touchend", "touchmove", "touchcancel"].forEach(function (ev) { view.addEventListener(ev, function () { clearTimeout(lkLp); }, { passive: true }); });
+  view.addEventListener("click", function (e) { if (lkLpFired && e.target.closest(".lkc")) { lkLpFired = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  document.addEventListener("mousedown", function (e) { if (!e.target.closest("#lkMenu")) lkMenuClose(); });
+  document.addEventListener("touchstart", function (e) { if (!e.target.closest("#lkMenu") && !e.target.closest(".lkc")) lkMenuClose(); }, { passive: true });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") lkMenuClose(); });
+  window.addEventListener("scroll", lkMenuClose, { passive: true });
   // ダブルクリックで 非アクティブ⇄アクティブ（この端末に保存）
   view.addEventListener("dblclick", function (e) {
     if (tab !== "likes" && tab !== "follow") return;
