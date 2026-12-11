@@ -416,22 +416,43 @@ let tmpList = [], chans = [], groups = [], tools = {}, slots = {}, memos = {}, l
 const pad = (n) => String(n).padStart(2, '0');
 const localDate = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 
-async function load() {
-  const get = (u, o) => fetch(u, o).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const [p, rows, bk, yy] = await Promise.all([get('/remitech/posts.json', { cache: 'no-cache' }), get('/remitech/book_rows.json', { cache: 'no-cache' }), get(BOOK, { cache: 'no-store' }), yuyuPlan().catch(() => null)]);
-  $('bsk')?.remove();  // 読み込み中の骨組みを外す（2026-12-11）
-  if (yy) yuyu = yy;
-  chans = (p?.channels || []).filter((c) => !SKIP.includes(c.id)).slice().sort((a, b) => (ORDER.indexOf(a.id) + 1 || 99) - (ORDER.indexOf(b.id) + 1 || 99));
-  groups = rows?.groups || []; tools = rows?.tools || {}; slots = bk?.slots || {}; memos = bk?.memos || {}; hubOk = !!bk;
-  try { local = JSON.parse(localStorage.getItem('reel-admin-plan') || '{}'); } catch { local = {}; }
+// すぐ出す（2026-12-11 remitech「読み込むたびにラグがある」）：ハブの /book は 0.4〜1秒以上かかり、それまで骨組みしか出なかった。
+// 前に読んだ中身をこの端末に覚えておき（localStorage 'board-cache'、7日まで）、まずそれで表を描く。新しい中身が読めたら、変わった丸だけ替える
+// （行やプロジェクトの形が変わったときだけ全体を描き直す）。新しい中身が来るまで（fresh まで）丸は押せない（古い中身で書かないため）
+const CACHE_KEY = 'board-cache';
+let fresh = false;
+function setData(d) {
+  chans = (d.chans || []).filter((c) => !SKIP.includes(c.id)).slice().sort((a, b) => (ORDER.indexOf(a.id) + 1 || 99) - (ORDER.indexOf(b.id) + 1 || 99));
+  groups = d.groups || []; tools = d.tools || {}; slots = d.slots || {}; memos = d.memos || {};
+  if (d.yuyu) yuyu = { months: new Set(d.yuyu.months || []), days: d.yuyu.days || {} };
+}
+// プロジェクトと月の選択肢（選んでいるものはそのまま）
+function fillSelects() {
+  const pv = $('proj').value, mv = $('month').value;
   $('proj').innerHTML = `<option value="">${T().all}</option>` + chans.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
-  const q = new URLSearchParams(location.search).get('p'); if (q && chans.some((c) => c.id === q)) $('proj').value = q;
+  const q = pv || new URLSearchParams(location.search).get('p'); if (q && chans.some((c) => c.id === q)) $('proj').value = q;
   const now = new Date(), months = [];
   // 表の右上の ‹› で動ける範囲（3か月前〜2か月先）
   for (let i = -3; i <= 2; i++) { const d = new Date(now.getFullYear(), now.getMonth() + i, 1); months.push(localDate(d).slice(0, 7)); }
-  $('month').innerHTML = months.map((m) => `<option value="${m}"${m === localDate(now).slice(0, 7) ? ' selected' : ''}>${T().ym(+m.slice(0, 4), +m.slice(5))}</option>`).join('');
-  render(true);
-  wsOpen();
+  $('month').innerHTML = months.map((m) => `<option value="${m}"${m === (months.includes(mv) ? mv : localDate(now).slice(0, 7)) ? ' selected' : ''}>${T().ym(+m.slice(0, 4), +m.slice(5))}</option>`).join('');
+}
+async function load() {
+  const get = (u, o) => fetch(u, o).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  try { local = JSON.parse(localStorage.getItem('reel-admin-plan') || '{}'); } catch { local = {}; }
+  let shown = null;
+  try { const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); if (c && c.v === 1 && c.at > Date.now() - 7 * 864e5 && c.chans?.length) shown = c; } catch {}
+  if (shown) { setData(shown); hubOk = true; $('bsk')?.remove(); fillSelects(); render(true); }
+  wsOpen();  // 読んでいる間に変わった分も知らせが来るよう、先につなぐ
+  const [p, rows, bk, yy] = await Promise.all([get('/remitech/posts.json', { cache: 'no-cache' }), get('/remitech/book_rows.json', { cache: 'no-cache' }), get(BOOK, { cache: 'no-store' }), yuyuPlan().catch(() => null)]);
+  $('bsk')?.remove();  // 読み込み中の骨組みを外す（2026-12-11）
+  const d = { v: 1, chans: p ? p.channels || [] : shown?.chans || [], groups: rows ? rows.groups || [] : shown?.groups || [], tools: rows ? rows.tools || {} : shown?.tools || {},
+    slots: bk ? bk.slots || {} : shown?.slots || {}, memos: bk ? bk.memos || {} : shown?.memos || {}, yuyu: yy ? { months: [...yy.months], days: yy.days } : shown?.yuyu || null };
+  const shape = (x) => JSON.stringify([x.chans, x.groups, x.tools, x.yuyu]);
+  setData(d); hubOk = !!bk; fresh = true;
+  if (!shown) { fillSelects(); render(true); }
+  else if (!bk || shape(shown) !== shape(d)) { fillSelects(); render(false); }
+  else patch();
+  if (p && rows && bk) try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ...d, at: Date.now() })); } catch {}
   if (meP) meP.then(() => syncLocal());
 }
 // この端末にだけある印をハブへ写す（2026-12-07 remitech指定：スマホなど別の端末でも同じ印が見えるように）。
@@ -439,7 +460,7 @@ async function load() {
 // 編集用パスワードがある端末で開いたとき、ハブにまだ枠が無い分だけを「予約済み」で書く（ハブで外した枠＝枠があるものは触らない）
 let meP = null, synced = false;  // 自分の役割を読み終わるのを待つ／写すのは1回だけ
 async function syncLocal() {
-  if (!hubOk || general || synced) return;
+  if (!fresh || !hubOk || general || synced) return;
   synced = true;
   const want = [];
   const add = (ch, r, date) => { if (!canEdit(ch, r)) return; for (const pf of r.platforms || ['X']) { const k = `${ch}|${date}|${pf}|${timeOn(ch, r, date)}`; if (!slots[k]) want.push(k); } };
@@ -642,7 +663,7 @@ function patch() {
 let wseq = 0, inflight = 0, pullT = 0;
 const pullSoon = (ms = 300) => { clearTimeout(pullT); pullT = setTimeout(pull, ms); };
 async function pull() {
-  if (!chans.length) return;
+  if (!fresh) return;  // 最初の読み込み（load）の途中は、そちらに任せる
   const s = wseq; let bk = null;
   try { const r = await fetch(BOOK, { cache: 'no-store' }); if (r.ok) bk = await r.json(); } catch {}
   if (!bk) return;
@@ -656,7 +677,7 @@ function wsOpen() {
   if (ws && ws.readyState < 2) return;
   clearTimeout(wsT);
   try { ws = new WebSocket(WS_URL); } catch { wsRetry(); return; }
-  ws.onopen = () => { wsUp = true; wsTry = 0; clearInterval(wsPing); wsPing = setInterval(() => { try { if (ws.readyState === 1) ws.send('ping'); } catch {} }, 45000); pullSoon(); };  // 切れていた間の分も読む
+  ws.onopen = () => { wsUp = true; wsTry = 0; clearInterval(wsPing); wsPing = setInterval(() => { try { if (ws.readyState === 1) ws.send('ping'); } catch {} }, 45000); if (fresh) pullSoon(); };  // 切れていた間の分も読む（最初の読み込みの途中なら、そちらで読む）
   ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; } if (m && m.t === 'book') pullSoon(); };
   ws.onclose = () => { wsUp = false; clearInterval(wsPing); wsRetry(); };
   ws.onerror = () => { try { ws.close(); } catch {} };
@@ -785,6 +806,7 @@ $('out').addEventListener('click', () => { if (!assign) say(''); });  // 押す�
 const toast = () => { if ($('out').textContent && !assign) say(''); };
 // 押したらすぐ印を変え、保存は裏で黙って行う。「保存しています…」の文は出さない（出すと表がずれて画面が動くため。2026-12-07 remitech指定）。失敗したときだけ知らせる
 async function toggle(btn) {
+  if (!fresh) return;  // 前に覚えた中身で描いている間は押さない
   const ch = btn.dataset.ch, date = btn.dataset.date, r = rowsOf(ch)[+btn.dataset.row];
   if (!r) return;
   if (!canEdit(ch, r)) { say(T().noRight); return; }
@@ -865,6 +887,7 @@ BOARDS.forEach((el) => el.addEventListener('contextmenu', (e) => { const b = e.t
 // 理由のメニュー
 let menuFor = null;
 function openSkip(btn) {
+  if (!fresh) return;  // 前に覚えた中身で描いている間は押さない
   const ch = btn.dataset.ch, date = btn.dataset.date, r = rowsOf(ch)[+btn.dataset.row];
   if (!r) return;
   menuFor = { ch, date, row: btn.dataset.row };
@@ -1013,6 +1036,7 @@ async function setTmp(f, on) {
 }
 // 担当の付け外し：その枠の memos「own|枠の鍵」に名前を書く（外すときは、行の決まりで担当なら '-'、そうでなければ空）
 async function setOwner(btn) {
+  if (!fresh) return;  // 前に覚えた中身で描いている間は押さない
   const ch = btn.dataset.ch, date = btn.dataset.date, r = rowsOf(ch)[+btn.dataset.row];
   if (!r) return;
   if (!canEdit(ch, r)) { say(T().noRight); return; }
