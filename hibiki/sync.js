@@ -125,13 +125,19 @@
   // 0.3秒より長いときだけ出す（すぐ開くときはチラつかせない）。言葉は出さない。動きを減らす設定なら光らせない
   var HB_LOAD_CSS = "#hb-load{position:fixed;inset:0;display:none;pointer-events:none;overflow:hidden}html.hb-auth-slow:not(.hb-auth-done):not(.hb-google-owner):not(.hb-owner) #hb-load{display:block!important}" +
     "#hb-load .sk{max-width:480px;margin:0 auto;padding:24px 16px;display:grid;gap:12px}#hb-load .r{display:flex;gap:14px;align-items:center;margin-bottom:10px}#hb-load .c{flex:1;display:grid;gap:8px}" +
-    "#hb-load .a{width:56px;height:56px;border-radius:14px;flex:none}#hb-load .h{height:26px;width:55%}#hb-load .s{width:80%}#hb-load .k{height:96px;border-radius:14px}#hb-load .t{width:35%;height:18px;margin-top:14px}";
+    "#hb-load .a{width:56px;height:56px;border-radius:14px;flex:none}#hb-load .h{height:26px;width:55%}#hb-load .s{width:80%}#hb-load .k{height:96px;border-radius:14px}#hb-load .t{width:35%;height:18px;margin-top:14px}html.tw-snap #hb-load{display:none!important}";
   window.hbLoading = function () {
     if (document.getElementById("hb-load")) return;
     var css = document.createElement("style"); css.textContent = HB_LOAD_CSS; document.head.appendChild(css);
     var add = function () { var d = document.createElement("div"); d.id = "hb-load"; d.setAttribute("aria-hidden", "true"); d.innerHTML = '<div class="sk"><div class="r"><i class="a"></i><div class="c"><i class="h"></i><i class="s"></i></div></div><i class="k"></i><i class="k"></i><i class="t"></i><i class="k"></i><i class="k"></i></div>'; document.body.appendChild(d); };
     if (document.body) add(); else document.addEventListener("DOMContentLoaded", add);
     setTimeout(function () { document.documentElement.classList.add("hb-auth-slow"); }, 300);
+    // 前に開いたときの、このページの本当の形の骨組みがあれば、それを出す（/skeleton.js。2026-12-11 remitech「ロードするUIにあわせて」）。
+    // 覚えるのは本人のページが見えているときだけ（ログインの入口の画面は覚えない）
+    var de2 = document.documentElement, has = function (c) { return de2.classList.contains(c); };
+    var sk = document.createElement("script"); sk.src = "/skeleton.js?v=1";
+    sk.onload = function () { window.TwSkel && TwSkel.auto({ key: location.pathname + location.search, ready: function () { return has("hb-google-owner") || has("hb-owner") || has("hb-auth-done"); }, canRecord: function () { return has("hb-google-owner") || has("hb-owner"); } }); };
+    document.head.appendChild(sk);
     // 確認中は「ログインを確認しています」などの言葉を出さない。5秒たっても答えがなければログインの入口を出す
     setTimeout(function () { document.documentElement.classList.add("hb-auth-done"); }, 5000);
   };
