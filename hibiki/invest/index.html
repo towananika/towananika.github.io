@@ -6,6 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>投資 — とわなにか</title>
 <script src="../sync.js"></script>
+<script src="trust.js"></script>
+<script src="stocks-data.js"></script>
 <script>
 // 考え方のカードは mind.html へ移した（2026-12-06）。古いリンクの #… はそちらへ
 (function () { var h = location.hash.slice(1), M = { rules:1, buffett10:1, mind:1 }, O = { btc:"bitcoin.html", leverage:"leverage.html" };
@@ -105,6 +107,17 @@
   .ar span { flex:1; min-width:0; } .ar b { display:block; font-size:15px; } .ar small { display:block; font-size:13px; color:var(--muted); }
   .ar em { flex:none; font-style:normal; font-weight:800; font-size:14px; text-align:right; max-width:7.5em; font-variant-numeric:tabular-nums; }
   a.ar em::after { content:" ›"; color:var(--muted); font-weight:400; }
+  .ar em .tr { display:inline-block; margin-top:3px; font-size:11px; }
+  .tr { font-size:11px; font-weight:700; border-radius:999px; padding:1px 7px; white-space:nowrap; }
+  .tr-hi { color:var(--sage); background:var(--sage-soft); } .tr-mid { color:var(--wood); background:var(--wood-soft); } .tr-lo { color:var(--red); background:var(--red-soft); }
+  .tl { border-top:1px solid var(--border); padding:7px 0; } .tl:first-child { border-top:0; }
+  .tl summary { display:flex; align-items:center; gap:8px; cursor:pointer; list-style:none; font-size:14px; } .tl summary::-webkit-details-marker { display:none; }
+  .tl summary b { flex:0 0 11em; font-size:14px; } .tl .tb { flex:1; height:8px; border-radius:4px; background:var(--wood-soft); overflow:hidden; } .tl .tb i { display:block; height:100%; }
+  .tl .tb i.tr-hi { background:var(--sage); } .tl .tb i.tr-mid { background:var(--wood); } .tl .tb i.tr-lo { background:var(--red); }
+  .tl summary em { font-style:normal; font-weight:800; width:2.4em; text-align:right; font-variant-numeric:tabular-nums; }
+  .tr-t-hi { color:var(--sage); } .tr-t-mid { color:var(--wood); } .tr-t-lo { color:var(--red); }
+  .tl small { display:block; font-size:12px; color:var(--muted); margin-top:4px; } .tl p { margin:2px 0 0; font-size:13px; } .tl .tp { font-size:12px; color:var(--muted); }
+  @media (max-width:420px) { .tl summary b { flex-basis:8.5em; font-size:13px; } }
   .ar i.mine { display:block; font-style:normal; color:var(--wood); font-weight:700; }
   .shelf { font-size:13px; letter-spacing:.08em; color:var(--muted); margin:26px 0 8px; padding-left:2px; }
   .prod { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
@@ -123,13 +136,23 @@
     <div class="grp"><b class="gh" style="background:var(--sage)">買ってよい</b><div id="ansbuy"></div></div>
     <div class="grp"><b class="gh" style="background:var(--red)">売る・減らす</b><div id="anssell"></div></div>
     <div class="grp"><b class="gh" style="background:var(--muted)">待つ・新しく買わない</b><div id="answait"></div></div>
-    <p class="note" id="ansn">押すとその商品の分析へ。収益は年率の目安で、約束ではない。投資の助言の資格は持っていない（自分用のまとめ）。</p>
+    <p class="note" id="ansn">押すとその商品の分析へ。収益は年率の目安で、約束ではない。<b style="color:var(--text)">信頼</b>は根拠の確かさ（10点満点）。投資の助言の資格は持っていない（自分用のまとめ）。</p>
+  </div>
+
+  <div class="card" id="trust">
+    <details>
+      <summary style="cursor:pointer;font-weight:700">信頼度のものさし：どの情報を、どれだけ信じる？ ›</summary>
+      <p class="note" style="margin:8px 0 8px">おすすめと分析は、この信頼度で重みをつける。「予想」より「確かめられる事実」を重く。0.0〜10.0（0.1刻み）。中身は「確かめられる・当たった記録・話して得をしない」の3つ（各0〜10の整数）の平均。有名さは入れない。押すと理由。</p>
+      <div id="tladder"></div>
+      <p class="note">使い方：1つの答えは、使った情報源の信頼度を「役割の大きさ」で平均する。米国株の点数は、数字だけの点数 × 信頼度 ÷ 10（予想頼みの点数ほど中立に寄せる）。人の話（投資家・AI）は<a href="investors.html" style="color:inherit">投資家の声</a>の重み。</p>
+      <p class="src" id="tsrc"></p>
+    </details>
   </div>
 
   <h2 class="shelf">商品ごと（押すと分析と最新情報）</h2>
   <div class="prod">
     <a href="investors.html"><b>S&amp;P500</b><em style="color:var(--sage)">買う・年 約5%</em><small>予報円・投資家とAIの向き・恐怖指数など（12/4）</small></a>
-    <a href="stocks.html"><b>米国株 上位30社</b><em style="color:var(--sage)">3社が強い買い</em><small>1社ずつの買い時の点数と理由（12/1）</small></a>
+    <a href="stocks.html"><b>米国株 上位30社</b><em style="color:var(--sage)" id="stk1">強い買い</em><small>1社ずつの買い時の点数と理由（12/1）</small></a>
     <a href="bitcoin.html"><b>ビットコイン</b><em style="color:var(--wood)">③の指値を待つ</em><small>いまの値段・こわさ・分け買い・ニュースの記録（12/5）</small></a>
     <a href="leverage.html"><b>レバレッジETF</b><em style="color:var(--red)">持たない</em><small>TQQQ・SOXL を1倍とくらべる・−90%買い（12/6）</small></a>
     <a href="realestate.html"><b>韓国不動産</b><em style="color:var(--wood)">満期まで待つ</em><small>よい家の条件・首都圏の供給と値段・暮らしマップ（12/3）</small></a>
@@ -169,7 +192,7 @@
     <div class="seg" id="pfr"><button data-r="0">守り<br><small>最悪の年 −18%</small></button><button data-r="1">ふつう<br><small>最悪の年 −27%</small></button><button data-r="2">攻め<br><small>最悪の年 −35%</small></button><button data-r="3">上位10社<br><small>最悪の年 −50%</small></button></div>
     <div class="stack" id="pfbar"></div>
     <div id="pflist"></div>
-    <p class="note" style="margin:12px 0 0"><b style="color:var(--text)" id="pf3title">強い買い3社は、全体のうち</b>（<a href="stocks.html" style="color:inherit">買い時の点数</a>の割合で分けた）</p>
+    <p class="note" style="margin:12px 0 0"><b style="color:var(--text)" id="pf3title">上位3社は、全体のうち</b>（<a href="stocks.html" style="color:inherit">買い時の点数</a>（根拠の信頼度をかけたもの）の割合で分けた）</p>
     <div class="pick3" id="pf3"></div>
     <p class="note" id="pfnote"></p>
     <h2 style="margin:16px 0 6px">毎日の積立（自動の買い注文）</h2>
@@ -241,19 +264,20 @@
   // ── いまの答え（ここだけ直す。数字は各ページの結論から写す。日付も直す）──────────────
   // 売る・減らすは、この端末の響資産（hibiki-assets-v1）か 🔒private/balance.json の持ち物から、下の決まりで自動に出す（持ち物の名前・金額はリポジトリに書かない）
   var ANS = {
-    date: "2026-12-06",
+    date: "2026-12-11",
     buy: [
-      ["S&P500 のインデックス（VOO）", "年 約5%", "積立の中心。10年で上がる確率 74%", "investors.html"],
-      ["強い買いの3社（NVDA・AVGO・AMD）", "点数 50↑", "点数 85・69・52。株の1割まで、下がった時に3回に分けて", "stocks.html"],
-      ["債券ETF（BND）", "年 約4%", "3〜10年で使うお金の半分", "#portfolio"],
-      ["預金・定期・未来積立", "年 約3%", "3年以内のお金と生活費6か月", "../money/choices.html#order"],
-      ["ビットコイン（③の指値だけ）", "10年で上 65%", "5,400万ウォンの注文だけ。期日 2027-02-04", "bitcoin.html"]
+      // 6つめ＝根拠の情報源と役割の大きさ [[trust.js の SRC の id, 大きさ], …]。信頼度はここから自動
+      ["S&P500 のインデックス（VOO）", "年 約5%", "積立の中心。10年で上がる確率 74%", "investors.html", null, [["research", 3], ["price", 1], ["calc", 1]]],
+      ["STOCKS", "", "", "stocks.html"], // 個別株の上位3社：stocks-data.js の信頼度をかけた点数から自動
+      ["債券ETF（BND）", "年 約4%", "3〜10年で使うお金の半分", "#portfolio", null, [["price", 2], ["research", 1]]],
+      ["預金・定期・未来積立", "年 約3%", "3年以内のお金と生活費6か月", "../money/choices.html#order", null, [["price", 1]]],
+      ["ビットコイン（③の指値だけ）", "10年で上 65%", "5,400万ウォンの注文だけ。期日 2027-02-04", "bitcoin.html", null, [["guess", 3], ["price", 1]]]
     ],
     wait: [
-      ["韓国不動産（首都圏）住む家", "年 約+2〜4%", "2年で上がる確率 70%。買うかはチョンセ満期（約2年後）に", "realestate.html"],
-      ["韓国不動産 投資用（買って貸す）", "買わない", "保証金が3年以内に動く。すぐ売れない", "capital.html"],
-      ["高すぎの株（AAPL・WMT・TSLA・COST）", "新しく買わない", "値段が高すぎ。持っている分は売らない", "stocks.html", ["AAPL", "WMT", "TSLA", "COST"]],
-      ["レバレッジETF（TQQQ・SOXL）", "持たない", "10年持った真ん中の人は1倍より少ない", "leverage.html"]
+      ["韓国不動産（首都圏）住む家", "年 約+2〜4%", "2年で上がる確率 70%。買うかはチョンセ満期（約2年後）に", "realestate.html", null, [["stat", 1], ["forecast", 1], ["guess", 1]]],
+      ["韓国不動産 投資用（買って貸す）", "買わない", "保証金が3年以内に動く。すぐ売れない", "capital.html", null, [["own", 1]]],
+      ["HIGH", "新しく買わない", "値段が高い。持っている分は売らない", "stocks.html"], // stocks-data.js でやや様子見以下の会社から自動
+      ["レバレッジETF（TQQQ・SOXL）", "持たない", "10年持った真ん中の人は1倍より少ない", "leverage.html", null, [["research", 2], ["price", 1]]]
     ],
     // 売る・減らすの決まり
     one: 0.10,     // 1社が全体（預金・株・コイン。保証金・年金・借金は除く）の10%を超えたら減らす
@@ -263,12 +287,29 @@
     tax: 250       // 海外株の利益は年250万ウォンまで税金0（超えた分は22%）。2026年の制度
   };
   // ────────────────────────────────────────────────────────────
+  // 個別株の行は stocks-data.js（信頼度をかけた点数）から作る
   (function () {
+    var R = stocksRanked(), top = R.slice(0, 3), strong = R.filter(function (d) { return stockScore(d) >= 50; });
+    var avg = function (a) { return Math.round(a.reduce(function (t, d) { return t + stockTrust(d); }, 0) / a.length * 10) / 10; };
+    var hi = R.filter(function (d) { var s = stockScore(d); return s !== null && s <= -20; }).sort(function (a, b) { return stockScore(a) - stockScore(b); }).slice(0, 4);
+    function fix(L) { L.forEach(function (r, i) {
+      if (r[0] === "STOCKS") L[i] = ["個別株の上位3社（" + top.map(function (d) { return d[1]; }).join("・") + "）", "点数 " + top.map(stockScore).join("・"),
+        "根拠の信頼度をかけた点数。強い買い（50↑）は" + (strong.length ? strong.map(function (d) { return d[1]; }).join("・") + "だけ" : "なし") + "。株の1割まで、下がった時に3回に分けて", r[3], null, null, avg(top)];
+      if (r[0] === "HIGH") L[i] = ["高すぎの株（" + hi.map(function (d) { return d[1]; }).join("・") + "）", r[1], r[2], r[3], hi.map(function (d) { return d[1]; }), null, avg(hi)];
+    }); }
+    fix(ANS.buy); fix(ANS.wait);
+    var s1 = document.getElementById("stk1"); if (s1) s1.textContent = strong.length ? strong.length + "社が強い買い" : "強い買いなし";
+    drawSrcLadder(document.getElementById("tladder"));
+    document.getElementById("tsrc").innerHTML = "根拠：" + SRC_STUDIES.map(function (x) { return '<a href="' + x[1] + '">' + x[0] + '</a>'; }).join("・");
+  })();
+  (function () {
+    // 7つめ（r[6]）に信頼度があればそれを、なければ6つめの情報源から計算
     function row(r, extra) {
-      var tag = r[3] ? 'a href="' + r[3] + '"' : 'div';
-      return '<' + tag + ' class="ar"><span><b>' + r[0] + '</b><small>' + r[2] + (extra || "") + '</small></span><em>' + r[1] + '</em></' + (r[3] ? 'a' : 'div') + '>';
+      var tag = r[3] ? 'a href="' + r[3] + '"' : 'div', t = r[6] !== undefined && r[6] !== null ? r[6] : trustOf(r[5]);
+      return '<' + tag + ' class="ar"><span><b>' + r[0] + '</b><small>' + r[2] + (extra || "") + '</small></span><em>' + r[1] + trustTag(t) + '</em></' + (r[3] ? 'a' : 'div') + '>';
     }
     function man(w) { return Math.round(w / 1e4).toLocaleString() + "万"; }
+    var SELL = [["own", 1], ["research", 1]]; // 売る・減らす＝自分の持ち物の記録 ＋ 分散の研究
     function val(x) { return x.shares > 0 ? x.shares * (+x.price || 0) : (+x.amt || 0); }
     function draw(items) {
       $("ansd").textContent = ANS.date + " の見立て";
@@ -294,18 +335,18 @@
             var taxfree = gain > 0 ? ANS.tax * 1e4 / gain : 0;
             var tx = !(x.shares > 0 && x.cost > 0) ? "" : gain <= 0 || taxfree >= cut ? "（税金ほぼ0）" :
               "（利益が年" + ANS.tax + "万ウォンまでは税金0。12月と1月に分ける）";
-            S.push([x.name, Math.round(w * 100) + "% → " + Math.round(ANS.one * 100) + "%", "1社に集中。₩" + man(cut) + " を売って同じ日にVOOへ" + tx, "stocks.html"]);
+            S.push([x.name, Math.round(w * 100) + "% → " + Math.round(ANS.one * 100) + "%", "1社に集中。₩" + man(cut) + " を売って同じ日にVOOへ" + tx, "stocks.html", null, SELL]);
           });
           // レバレッジ
           inv.filter(function (x) { return x.sym && (ANS.lev.indexOf(x.sym) >= 0 || ANS.proxy[x.sym]) && val(x) > 0; }).forEach(function (x) {
-            S.push([x.name, "売る", ANS.proxy[x.sym] || "レバレッジは持たない決まり。1倍（VOO）へ", "leverage.html"]);
+            S.push([x.name, "売る", ANS.proxy[x.sym] || "レバレッジは持たない決まり。1倍（VOO）へ", "leverage.html", null, SELL]);
           });
           // コインの割合
           var coins = inv.filter(function (x) { return x.cat === "coin"; }), ct = coins.reduce(function (t, x) { return t + val(x); }, 0);
           if (ct / total > ANS.coin) {
             var over = ct - total * ANS.coin;
             coins.filter(function (x) { return !/ビットコイン|BTC/i.test(x.name); }).forEach(function (x) {
-              S.push([x.name, "減らす", "コインは全体の" + Math.round(ANS.coin * 100) + "%まで（いま" + Math.round(ct / total * 100) + "%、多い分 ₩" + man(over) + "）。計画のないコインから減らす", "bitcoin.html"]);
+              S.push([x.name, "減らす", "コインは全体の" + Math.round(ANS.coin * 100) + "%まで（いま" + Math.round(ct / total * 100) + "%、多い分 ₩" + man(over) + "）。計画のないコインから減らす", "bitcoin.html", null, SELL]);
             });
           }
           // 3年以内のお金が足りない
@@ -314,7 +355,7 @@
           var month = (bud.expense || []).reduce(function (t, x) { return t + (+x.amt || 0); }, 0), need = month * 6, now = new Date();
           F.forEach(function (f) { var p = String(f.w).split("-"), m = (+p[0] - now.getFullYear()) * 12 + (+p[1] - 1 - now.getMonth()); if (f.d < 0 && f.a && m < 36) need += f.a * 1e4; });
           var cash = inv.filter(function (x) { return x.cat === "cash" || x.cat === "safe"; }).reduce(function (t, x) { return t + val(x); }, 0);
-          if (need > cash) S.push(["株の一部 → 預金へ", "₩" + man(need - cash), "生活費6か月と3年以内に出るお金に、預金が足りない。この分は株に置かない", "#flow"]);
+          if (need > cash) S.push(["株の一部 → 預金へ", "₩" + man(need - cash), "生活費6か月と3年以内に出るお金に、預金が足りない。この分は株に置かない", "#flow", null, [["own", 1]]]);
         }
       }
       $("anssell").innerHTML = S.length ? S.map(function (r) { return row(r); }).join("") :
@@ -365,9 +406,11 @@
     // [株の割合, 個別株(株のうち), ビットコイン(全体のうち)]
     var T = [[0.4, 0, 0], [0.6, 0.10, 0.03], [0.8, 0.15, 0.05], [1, 1, 0]];
     // 上位10社（バークシャーを除く9社）：時価総額 ×（1＋買い時の点数/100）で分ける（stocks.html の点数、2026-12-01）
-    var P10 = [["エヌビディア", "NVDA", 0.233], ["アルファベット", "GOOGL", 0.172], ["マイクロソフト", "MSFT", 0.154], ["アマゾン", "AMZN", 0.116], ["ブロードコム", "AVGO", 0.092],
-               ["アップル", "AAPL", 0.082], ["メタ", "META", 0.075], ["イーライリリー", "LLY", 0.052], ["テスラ", "TSLA", 0.024]]; // バークシャーは外し、その分を9社に分けた
-    var P3 = [["エヌビディア", "NVDA", 0.40], ["ブロードコム", "AVGO", 0.35], ["AMD", "AMD", 0.25]];
+    // 点数は信頼度をかけたもの（stocks-data.js、2026-12-11 から）。バークシャーは外し、その分を9社に分けた
+    var SD = {}; STOCKS.forEach(function (d) { SD[d[1]] = d; });
+    function norm(a) { var t = sum(a, function (x) { return x[2]; }); return a.map(function (x) { return [x[0], x[1], x[2] / t]; }); }
+    var P10 = norm(Object.keys(STOCKS_CAP).map(function (k) { return [SD[k][2], k, STOCKS_CAP[k] * (1 + stockScore(SD[k]) / 100)]; }).sort(function (a, b) { return b[2] - a[2]; }));
+    var P3 = norm(stocksRanked().slice(0, 3).map(function (d) { return [d[2], d[1], stockScore(d)]; }));
     function sum(a, f) { return a.reduce(function (t, x) { return t + f(x); }, 0); }
     function man(w) { return w >= 1e4 ? Math.round(w / 1e4).toLocaleString() + "万" : Math.round(w).toLocaleString(); }
     function draw() {
@@ -384,14 +427,14 @@
       var btc = Math.min(t[2], lng), stock = mid / 2 + (lng - btc) * t[0], bond = mid / 2 + (lng - btc) * (1 - t[0]);
       var single = stock * t[1], index = stock - single;
       var R = [["預金・積立・定期", cash, "var(--blue)", "生活費6か月と3年以内に使うお金"], ["債券ETF（BND）", bond, "var(--sage)", "株が下がる時のクッション。米国の債券まるごと"],
-               ["株のインデックス（VOO）", index, "var(--wood)", "S&P500の500社まるごと。手数料 年0.03%。ここが中心"], [r === 3 ? "上位10社（個別株）" : "個別株（強い買い3社）", single, "var(--red)", r === 3 ? "大きさ×買い時の点数で分ける。年1回見直す" : "株のうち" + Math.round(t[1] * 100) + "%まで"],
+               ["株のインデックス（VOO）", index, "var(--wood)", "S&P500の500社まるごと。手数料 年0.03%。ここが中心"], [r === 3 ? "上位10社（個別株）" : "個別株（上位3社）", single, "var(--red)", r === 3 ? "大きさ×買い時の点数で分ける。年1回見直す" : "株のうち" + Math.round(t[1] * 100) + "%まで"],
                ["ビットコイン", btc, "#c9a227", "全体の5%まで。自動注文がまだなら、その分はVOOへ"]].filter(function (x) { return x[1] > 0.0005; });
       $("pfbar").innerHTML = R.map(function (x) { return '<i style="width:' + x[1] * 100 + '%;background:' + x[2] + '"></i>'; }).join("");
       $("pflist").innerHTML = R.map(function (x) {
         return '<div class="pf"><i style="background:' + x[2] + '"></i><span>' + x[0] + '</span><span class="p">' + Math.round(x[1] * 100) + '%</span><span class="w">' + (has ? "₩" + man(x[1] * total) : "") + '</span><small>' + x[3] + '</small></div>';
       }).join("");
       var PP = r === 3 ? P10 : P3;
-      $("pf3title").textContent = r === 3 ? "上位10社は、全体のうち" : "強い買い3社は、全体のうち";
+      $("pf3title").textContent = r === 3 ? "上位10社は、全体のうち" : "上位3社は、全体のうち";
       $("pf3").innerHTML = PP.map(function (p) {
         var w = single * p[2];
         return '<div><b>' + p[0] + '</b><em>' + (Math.round(w * 1000) / 10) + '%</em><small>' + (has ? "₩" + man(w * total) : p[1]) + '</small></div>';
