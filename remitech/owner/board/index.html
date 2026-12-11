@@ -129,10 +129,10 @@ button.d.skip:hover::after{content:none}
 #lgSkips{display:contents}
 /* 仮チェック（2026-12-04 remitech指定）：AI やほかの人が入れた予約の印は「仮」。確定はオーナーだけ。
    仮チェックは黄色の点線の ✓（2026-12-08 remitech「仮チェックは黄色」）。確認中は黄色の塗りつぶしの丸＋字で見分ける。確定は緑の実線 */
-.d.made{border:1.5px solid var(--wip);background:radial-gradient(circle,var(--wip) 0 3.5px,transparent 4.5px);animation:madeBlink 2s ease-in-out infinite}  /* アップロード準備完了（旧名：制作完了。あとは予約するだけ。2026-12-10 remitech 案 B「黄の輪＋中に点」）。2026-12-11 remitech「黄色点滅＝アップロード準備完了、黄色＝予約完了（AI）、緑＝予約完了（人間確認）」でゆっくり点滅 */
-@keyframes madeBlink{50%{opacity:.2}}
+.d.made{border:1.5px solid var(--wip);background:var(--wip);animation:madeBlink 1.2s steps(1) infinite}  /* 2026-12-11 remitech「アップロード準備完了は中点ではなく、普通の点滅に」：黄の丸がそのまま点いたり消えたり（信号の黄の点滅） */  /* アップロード準備完了（旧名：制作完了。あとは予約するだけ。2026-12-10 remitech 案 B「黄の輪＋中に点」）。2026-12-11 remitech「黄色点滅＝アップロード準備完了、黄色＝予約完了（AI）、緑＝予約完了（人間確認）」でゆっくり点滅 */
+@keyframes madeBlink{50%{opacity:.15}}
 .d.prep{border:1.5px solid var(--wip);background:linear-gradient(90deg,color-mix(in srgb,var(--wip) 45%,transparent) 50%,transparent 50%)}  /* アップロード準備中（文はある・画像がまだ）：黄の輪の左半分（2026-12-11 remitech） */
-.d.np{border:1.5px dotted var(--muted)}  /* 企画なし：灰の点々の輪（赤にしない。2026-12-11 remitech「企画なしも追加」） */
+.d.np{border:1.5px solid var(--wip);background:color-mix(in srgb,var(--wip) 22%,transparent)}  /* 企画なし：印のない黄の丸（2026-12-11 remitech「企画なしは、アイコンなしの黄色」。赤にしない） */
 /* 点滅は「動きを減らす」設定でも止めない（2026-12-11 remitech「点滅は？」：Windows のアニメーションを切っていると見えなかったため） */
 .d.tmp{background:color-mix(in srgb,var(--wip) 14%,transparent);border:1.5px dashed var(--wip);color:var(--wip)}
 .tools .fix-btn{font:700 14px var(--f);color:var(--on);background:var(--wip);border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
@@ -444,7 +444,7 @@ function ownerOf(ch, r, date) {
 const REASONS = ['plan', 'img', 'dup', 'etc'];
 // 確認中（2026-12-08 remitech「予約管理で イメージ確認中 テキスト確認中みたいなのあればいいかな」）：まだ予約していない枠の途中の状態。
 // memos「wip|枠の鍵」に img / txt。まだの枠だけに出る（予約済み・投稿しないでは出さない）
-const WIPS = ['img', 'txt'];
+const WIPS = [];  // イメージ確認中・テキスト確認中は使わない（2026-12-11 remitech「イメージ・テキスト確認中は削除」）。前の値 'img' / 'txt'。memos の wip は残っていても出さない
 // 投稿のあと（2026-12-08 remitech「青は投稿確認完了（今後）」「赤は、投稿ミスまたは重大なもの」）：memos「post|枠の鍵」に done / miss。予約の状態より前に出す
 const POSTS = ['done', 'miss'], PMARK = { done: '✓', miss: '!' };
 const postOf = (ch, r, date) => { const v = memos['post|' + slotKeyOf(ch, r, date)]; return POSTS.includes(v) ? v : ''; };
