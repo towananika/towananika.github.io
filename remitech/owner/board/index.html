@@ -122,6 +122,8 @@ tbody tr:hover td,tbody tr:hover th.rowh{filter:brightness(.97)}
 :root[data-theme="dark"]{--warn:#D9935A}
 .jump{font:14px var(--f);color:var(--link);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 14px;cursor:pointer}
 .d{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:700;border:1px solid var(--line);color:transparent}
+/* 表のマスの丸は行の上下まん中に（2026-12-11 remitech「ボタンの円がちょっと上に上がってる」）：文字の行に乗せると、中が空の丸は文字の下の余白の分だけ上にずれるので、マスの中ではブロックにして真ん中に置く */
+td>.d{display:grid;margin:0 auto}
 .d.ok{background:color-mix(in srgb,var(--ok) 22%,transparent);border-color:var(--ok);color:var(--ok)}
 .d.done{background:var(--ok);border-color:var(--ok);color:var(--on)}
 .d.skip{border-style:dashed;color:var(--muted);font-size:11px;font-weight:400}
