@@ -383,11 +383,11 @@
         } else if (u.kind === 'story') {
           // ストーリー：会話の語（説明つき）と内容の問い
           if (!u.noGloss) u.gloss.forEach(([w, m, star, def]) => out.push({ k: p.id + '|w|' + w, kind: 'w', unit: u.id, w, m, star, def, say: w, picStage: false }));
-          u.qs.forEach((c, qi) => out.push({ k: p.id + '|c|' + c.q, kind: 'c', unit: u.id, q: c.q, a: c.a, bad: c.bad, star: c.star, say: c.a, qi }));
+          u.qs.forEach((c, qi) => out.push({ k: p.id + '|c|' + c.q, kind: 'c', unit: u.id, q: c.q, a: c.a, bad: c.bad, star: c.star, say: c.a, qi, why: c.why }));
         } else if (u.kind === 'read') {
           // 読み物：本文の語（説明つき）は語として、内容の問いは 'c' として（'c' は本文といっしょの時だけ出す）
           if (!u.noGloss) u.gloss.forEach(([w, m, star, def]) => out.push({ k: p.id + '|w|' + w, kind: 'w', unit: u.id, w, m, star, def, say: w, picStage: false }));
-          u.qs.forEach((c, qi) => out.push({ k: p.id + '|c|' + c.q, kind: 'c', unit: u.id, q: c.q, a: c.a, bad: c.bad, star: c.star, say: c.a, qi }));
+          u.qs.forEach((c, qi) => out.push({ k: p.id + '|c|' + c.q, kind: 'c', unit: u.id, q: c.q, a: c.a, bad: c.bad, star: c.star, say: c.a, qi, why: c.why }));
           // 手順をならべる（2026-12-05 ひびき「分かるべきこと・知識・方法・順番を学習素材に」）：u.steps があれば1問
           if (u.steps) out.push({ k: p.id + '|c|' + u.id + '|ord', kind: 'c', ord: true, unit: u.id, q: u.stepsQ || 'Put the steps in the right order.', a: u.steps.join(' → '), steps: u.steps, star: 3, say: '', qi: -1 });
         } else if (u.kind === 'roots') {
@@ -2664,6 +2664,10 @@
   }
 
   // 2回目で正解：答えはもう緑で見えているので、くり返さず根拠（本文）だけ（2026-12-06 ミニテストの見なおし）
+  /* 答えの「なぜ」（2026-12-11 授業の物差し：名門の授業は答えの理由まで返す。くわしいフィードバックは正誤だけより学びが残る：Shute 2008）：
+     英語は qs[i].why、日本語は LA_JA[講].q[i][3]。表示の言語にない時は出さない（言語をまぜない）。正解の時も、まちがえた時も出す */
+  const whyOf = it => { if (!it || it.kind !== 'c') return ''; const j = jaC(it); return j ? (j[3] || '') : (it.why || ''); };
+  const whyHtml = it => { const w = whyOf(it); return w ? `<p class="detail qwhy"><b>${t('なぜ')}</b> ${esc(w)}</p>` : ''; };
   const evLine = it => { const j = jaC(it), ev = evidence(it, j ? j[1] : it.a); return ev ? `<p class="detail"><small>${t('本文：')}“${esc(ev)}”</small></p>` : ''; };
   // まちがえた時：選んだ答えが何だったかを1行で（人ではなく課題へのフィードバック：Kluger & DeNisi 1996）
   function whyLine(q, btn) {
@@ -2723,6 +2727,7 @@
         ${ok && SHOW_LV ? `<span class="gain">+${gain} XP${fast ? ' · ' + t('はやい！') : ''}</span>` : ''}</p>
       ${!ok ? whyLine(q, btn) : ''}
       ${ok && q.it.kind === 'c' ? '' : second && q.it.kind === 'c' ? evLine(q.it) : `<p class="detail">${detailOf(q)}${canSpeakNow() && q.say ? ` <button class="say small" id="sayAns" aria-label="${t('読み上げ')}">🔊</button>` : ''}</p>`}
+      ${whyHtml(q.it)}
       <button class="go" id="next">${R.i + 1 < R.qs.length ? t('つぎへ') : t('けっかを見る')}</button>`;
     sheet.hidden = false;
     const sa = document.getElementById('sayAns'); if (sa) sa.onclick = () => speak(q.say);

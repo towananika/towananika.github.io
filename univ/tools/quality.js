@@ -4,11 +4,12 @@
 // 使い方：univ フォルダで  node tools/quality.js           … 全科目の%（低い順）とまとまりごとの平均
 //                          node tools/quality.js las170    … その科目の項目ごと（科目の id か番号 'LAS 170'）
 //                          node tools/quality.js --json    … 数字だけ
+//                          --next をつけると、次の版（data/ed/ の 2027-01 版など）を入れて測る
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(__dirname, '..'), NEXT = process.argv.includes('--next'), ARGS = process.argv.slice(2).filter(a => a !== '--next');
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const ctx = vm.createContext({ window: {}, console }); ctx.self = ctx.window;
-[...html.matchAll(/<script src="(data\/[^"]+)"/g)].map(m => m[1]).filter(s => !s.includes('/ed/'))
+const ctx = vm.createContext({ console }); ctx.window = ctx; ctx.self = ctx;   // data/ed/ は TW_EDQ をそのまま呼ぶので、window ＝ いちばん外
+[...html.matchAll(/<script src="(data\/[^"]+)"/g)].map(m => m[1]).filter(s => NEXT || !s.includes('/ed/'))
   .forEach(s => { try { vm.runInContext(fs.readFileSync(path.join(ROOT, s), 'utf8'), ctx, { filename: s }); } catch (e) { console.error('読めない', s, e.message); } });
 const W = ctx.window, F = W.LA_FMT || {}, J = W.LA_JA || {};
 
@@ -56,7 +57,7 @@ function measure(sj) {
   return { code: sj.code || sj.id, id: sj.id, ...Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, Math.round(v)])), total: Math.round(total), hrs: +hrs.toFixed(1), n, nq, app, why, expl, fx };
 }
 
-const want = process.argv[2], seen = new Set(), rows = [];
+const want = ARGS[0], seen = new Set(), rows = [];
 Object.values(W.LANG_PACKS || {}).forEach(p => (p.levels || []).forEach(l => (l.subjects || []).forEach(sj => {
   if (seen.has(sj.id) || sj.xl) return; seen.add(sj.id);
   if (!sj.goals || /^(ENG|GEN)\b/.test(sj.code || '') || !sj.code) return;   // 英語学科の科目は別の物差し（今は教養・学科の科目だけ）
