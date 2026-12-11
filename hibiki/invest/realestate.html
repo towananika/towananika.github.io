@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="人にとってよい家の6つの条件（日当たり・緑・通勤・静けさ・人・払える）と、首都圏の新築の見通し。">
+<meta name="description" content="人にとってよい家の条件と、お金として見た実質の年収益率（何軒目かで変わる税）、首都圏の新築の見通し。">
 <title>不動産 — とわなにか</title>
 <script>window.HB_PUBLIC = true</script>
 <script src="../sync.js"></script>
+<script src="trust.js"></script>
+<script src="returns-data.js"></script>
 <style>
   :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
           --wood:#85633f; --wood-soft:#ece1d0; --sage:#5f7358; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#52708e; --blue-soft:#dde6ee;
@@ -72,6 +74,11 @@
  ol.cond small { display:block; font-size:13px; color:var(--muted); line-height:1.55; margin-top:2px; }
  .tag { font-size:11px; padding:1px 7px; border-radius:999px; vertical-align:1px; white-space:nowrap; }
  .t1 { background:var(--sage-soft); color:var(--sage); } .t2 { background:var(--wood-soft); color:var(--wood); } .t3 { background:var(--blue-soft); color:var(--blue); } ul.src li { margin:4px 0; }
+ .tr { font-size:11px; font-weight:700; border-radius:999px; padding:1px 7px; white-space:nowrap; }
+ .tr-hi { color:var(--sage); background:var(--sage-soft); } .tr-mid { color:var(--wood); background:var(--wood-soft); } .tr-lo { color:var(--red); background:var(--red-soft); }
+ .cl { list-style:none; margin:8px 0 0; padding:0; font-size:14px; } .cl li { padding:8px 0; border-top:1px solid var(--border); } .cl li:first-child { border-top:0; }
+ .cl small { display:block; font-size:13px; color:var(--muted); margin-top:2px; } .cl .tr { margin-left:4px; }
+ .tax td, .tax th { text-align:center; } .tax td:first-child, .tax th:first-child { text-align:left; } .tax tr.r td { font-weight:800; }
 </style>
 </head>
 <body>
@@ -112,6 +119,46 @@
 
   <div class="card rel">
     <a href="../home/value-map.html"><b>首都圏の暮らしマップ ›</b><small>66地域を「人にいい」（汝矣島までの近さ・家のまわりの緑・つながり・病院・治安）と、安さ・財政でくらべる</small></a>
+  </div>
+
+  <div class="card" id="money">
+    <h2>💰 お金として見ると：実質の年収益率</h2>
+    <p class="body">わたしは家を<b>0軒</b>（チョンセ）で、買えば<b>生涯初</b>。名目（値上がり 約3.5%＋家賃が浮く・入る分 約2.5%）から、税・費用・物価を引いた10年の1年あたり（目安）。押すと中身。</p>
+    <div id="rthome" style="margin-top:8px"></div>
+    <h3>何軒目かで、税がこんなに変わる</h3>
+    <table class="tax">
+      <tr><th></th><th>1軒目<br>（生涯初）</th><th>2軒目</th><th>3軒目〜</th></tr>
+      <tr><td>取得税</td><td>1〜3%<br><small>200万ウォンまで減る</small></td><td>8%</td><td>12%</td></tr>
+      <tr><td>保有税</td><td>財産税の特例<br><small>総合不動産税は12億まで0</small></td><td>控除9億<br><small>2軒の合計</small></td><td>もっと重い</td></tr>
+      <tr><td>譲渡税</td><td>0<br><small>12億まで・2年住む</small></td><td>基本＋20%p<br><small>長く持つ控除なし</small></td><td>基本＋30%p</td></tr>
+      <tr class="r"><td>実質の年率</td><td style="color:var(--sage)">約+2.5%</td><td style="color:var(--red)">約−0.7%</td><td style="color:var(--red)">約−2%</td></tr>
+    </table>
+    <p class="note">規制地域（ソウル全域と京畿の一部、2025-10-15から）の場合。2軒目の重課の猶予は2026-05-09に終わった。引っ越しのための一時的な2軒（3年以内に前の家を売る）は例外。2027〜28年に重課をゆるめる案の報道があるが未確定。細かい条件は買う前に国税庁・区役所で。</p>
+    <h3>生涯初で使えるもの</h3>
+    <ul class="watch">
+      <li><b>取得税の減免</b>：12億ウォン以下の家で200万ウォンまで（2028年末まで。40歳未満は300万に上げる案）。年にならすと0.03%ほどで小さい。</li>
+      <li><b>ローンの枠</b>：規制地域でも LTV 70%（上限6億ウォン）。ただ家の収益（名目 約5%）とローン金利（約4.5%）がほぼ同じなので、借りて増える分は小さく、ブレは2倍。</li>
+      <li><b>生涯初の特別供給（チョンヤク）</b>：新築の抽選の別枠。1人の世帯は小さい部屋（60㎡以下）などの条件がある。応募の前に募集公告で確かめる。</li>
+    </ul>
+    <p class="note"><b style="color:var(--text)">わたしへの答え</b>：1軒目に住む（約2.5%）と、チョンセのままそのお金をS&amp;P500（約2.3%）は、数字ではほぼ同じ。急いで買う理由は小さいので、決めるのはチョンセ満期（約2年後）。買うなら1軒だけ・自分で住む。投資用・2軒目は税で負けやすい。<a href="./#real" style="color:inherit">ほかの投資とくらべる ›</a></p>
+    <details class="sm"><summary>根拠</summary><ul class="src" id="rtsrc2"></ul></details>
+  </div>
+
+  <div class="card" id="news">
+    <h2>📺 ニュースの確かめ（12/11）</h2>
+    <p class="body">シュカワールド「“生き残りの買い”ブームで急に上がった地域」（12/10）。チョンセが高く物件もないので、借りられない人が安めの地域を買った → 江南3区は止まり、京畿の半導体ベルトとソウルの外側が上がった、という話。</p>
+    <ul class="cl">
+      <li>ソウルのアパートは何十週も続けて上がり、記録の最長<span class="tr tr-hi">信頼 9.3</span><small>本当。11/16時点で93週（韓国不動産院）。でも週の上がりは0.16%→0.03%に鈍った</small></li>
+      <li>韓国銀行は金利を上げている<span class="tr tr-hi">信頼 9.3</span><small>本当。11/26に3.25%（今年3回目）。ローンで買う人には向かい風</small></li>
+      <li>いちばん上がったのは京畿の半導体ベルト、一山は下がった<span class="tr tr-hi">信頼 8.0</span><small>向きは本当。10/5時点で東灘 +19%・光明 +16%・水原霊通 +15%・安養 +15%、一山東区 −2.5%</small></li>
+      <li>チョンセの上がりが、売る値段の上がりをこえた<span class="tr tr-hi">信頼 7.3</span><small>ほぼ合う。ソウル 売買 +8.3%・チョンセ +8.4%（秋の報道）。動画の8.8%・9.1%そのものは見つけられなかった</small></li>
+      <li>江南3区がいちばん弱く、西大門・江西・九老が13〜14%<span class="tr tr-mid">信頼 6.7</span><small>向きは本当（9月末 江南 −0.3%で唯一のマイナス、西大門 +12.4%）。江南 −2% は大きすぎるかも</small></li>
+      <li>原因は“生き残りの買い”<span class="tr tr-mid">信頼 5.3</span><small>データと筋は合うが、原因の切り分けは解釈</small></li>
+      <li>東京も「1年以内に売ると利益の半分まで税」を検討<span class="tr tr-mid">信頼 5.0</span><small>半分だけ。自民党が9/25に短期の転売の税を上げる案。率と期間は未定</small></li>
+      <li>上下10%の資産の差が52倍で最大<span class="tr tr-mid">信頼 4.0</span><small>見つけられなかった。近いのは「上位10%が全体の46.1%を持つ、過去最大」（2025年）</small></li>
+      <li>100週までは行かず、上がり方は鈍る（シュカの予想）<span class="tr tr-lo">信頼 2.0</span><small>動画の予想は当たる記録が弱い。週の上がりが鈍っているデータとは向きが合う</small></li>
+    </ul>
+    <p class="note">わたしへの意味：チョンセ代は上がり続けている（ソウル +8%台）ので、満期の更新で上がる保証金は「3年以内の箱（預金）」で用意する。安め・外側の候補地（安養・光明など）は今年もう大きく上がった。信頼は<a href="./#trust" style="color:inherit">信頼度のものさし</a>と同じ3つの平均。動画の後半は引っ越しサービスの広告。</p>
   </div>
 
   <div class="card">
@@ -173,5 +220,10 @@
     <a href="capital.html"><b>詳しい分析：首都圏の供給と値段 ›</b><small>新築の入居はいつ増える？ 入居・着工のグラフと、値段の見通し（確率）</small></a>
   </div>
 </main>
+<script>
+  drawRet(document.getElementById("rthome"), "home");
+  document.getElementById("rtsrc2").innerHTML = RET_SRC.map(function (x) { return '<li><a href="' + x[1] + '" target="_blank" rel="noopener">' + x[0] + '</a></li>'; }).join("") +
+    '<li>前提：物価 年' + RET_ASSUME.infl + '%（' + RET_ASSUME.inflWhy + '）、ローン金利 約' + RET_ASSUME.loan + '%（' + RET_ASSUME.loanWhy + '）。「値上がり3.5%」「家賃が浮く分2.5%」「税・費用」はわたしの計算の目安で、統計の値ではありません。</li>';
+</script>
 </body>
 </html>

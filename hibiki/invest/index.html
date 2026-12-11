@@ -8,6 +8,7 @@
 <script src="../sync.js"></script>
 <script src="trust.js"></script>
 <script src="stocks-data.js"></script>
+<script src="returns-data.js"></script>
 <script>
 // 考え方のカードは mind.html へ移した（2026-12-06）。古いリンクの #… はそちらへ
 (function () { var h = location.hash.slice(1), M = { rules:1, buffett10:1, mind:1 }, O = { btc:"bitcoin.html", leverage:"leverage.html" };
@@ -136,7 +137,15 @@
     <div class="grp"><b class="gh" style="background:var(--sage)">買ってよい</b><div id="ansbuy"></div></div>
     <div class="grp"><b class="gh" style="background:var(--red)">売る・減らす</b><div id="anssell"></div></div>
     <div class="grp"><b class="gh" style="background:var(--muted)">待つ・新しく買わない</b><div id="answait"></div></div>
-    <p class="note" id="ansn">押すとその商品の分析へ。収益は年率の目安で、約束ではない。<b style="color:var(--text)">信頼</b>は根拠の確かさ（10点満点）。投資の助言の資格は持っていない（自分用のまとめ）。</p>
+    <p class="note" id="ansn">押すとその商品の分析へ。収益は<b style="color:var(--text)">実質の年率</b>（税・手数料・物価を引いた目安。<a href="#real" style="color:inherit">くらべる表</a>）で、約束ではない。<b style="color:var(--text)">信頼</b>は根拠の確かさ（10点満点）。投資の助言の資格は持っていない（自分用のまとめ）。</p>
+  </div>
+
+  <div class="card" id="real">
+    <h2>実質の年収益率でくらべる</h2>
+    <p class="note" style="margin:0 0 8px">名目から<b style="color:var(--text)">税・手数料・物価</b>を引いた、10年持つときの1年あたり（目安）。わたしの前提：韓国に住む・家は0軒（チョンセ）・生涯初・海外株の利益は年250万ウォンまで税0。棒＝真ん中、うすい線＝ありうる幅。押すと計算の中身。</p>
+    <div id="rtall"></div>
+    <p class="note" id="rtn"></p>
+    <p class="src" id="rtsrc"></p>
   </div>
 
   <div class="card" id="trust">
@@ -151,11 +160,11 @@
 
   <h2 class="shelf">商品ごと（押すと分析と最新情報）</h2>
   <div class="prod">
-    <a href="investors.html"><b>S&amp;P500</b><em style="color:var(--sage)">買う・年 約5%</em><small>予報円・投資家とAIの向き・恐怖指数など（12/4）</small></a>
+    <a href="investors.html"><b>S&amp;P500</b><em style="color:var(--sage)">買う・実質 約2.3%</em><small>予報円・投資家とAIの向き・恐怖指数など（12/4）</small></a>
     <a href="stocks.html"><b>米国株 上位30社</b><em style="color:var(--sage)" id="stk1">強い買い</em><small>1社ずつの買い時の点数と理由（12/1）</small></a>
     <a href="bitcoin.html"><b>ビットコイン</b><em style="color:var(--wood)">③の指値を待つ</em><small>いまの値段・こわさ・分け買い・ニュースの記録（12/5）</small></a>
     <a href="leverage.html"><b>レバレッジETF</b><em style="color:var(--red)">持たない</em><small>TQQQ・SOXL を1倍とくらべる・−90%買い（12/6）</small></a>
-    <a href="realestate.html"><b>韓国不動産</b><em style="color:var(--wood)">満期まで待つ</em><small>よい家の条件・首都圏の供給と値段・暮らしマップ（12/3）</small></a>
+    <a href="realestate.html"><b>韓国不動産</b><em style="color:var(--wood)">満期まで待つ・実質 約2.5%</em><small>お金として見る・何軒目かで変わる税・よい家の条件・首都圏の値段（12/11）</small></a>
     <a href="../money/choices.html#order"><b>預金・債券</b><em style="color:var(--sage)">3年以内のお金</em><small>世界の金利・為替から、お金を置く順番</small></a>
   </div>
 
@@ -267,15 +276,15 @@
     date: "2026-12-11",
     buy: [
       // 6つめ＝根拠の情報源と役割の大きさ [[trust.js の SRC の id, 大きさ], …]。信頼度はここから自動
-      ["S&P500 のインデックス（VOO）", "年 約5%", "積立の中心。10年で上がる確率 74%", "investors.html", null, [["research", 3], ["price", 1], ["calc", 1]]],
+      ["S&P500 のインデックス（VOO）", "実質 約2.3%", "積立の中心。10年で上がる確率 74%", "investors.html", null, [["research", 3], ["price", 1], ["calc", 1]]],
       ["STOCKS", "", "", "stocks.html"], // 個別株の上位3社：stocks-data.js の信頼度をかけた点数から自動
-      ["債券ETF（BND）", "年 約4%", "3〜10年で使うお金の半分", "#portfolio", null, [["price", 2], ["research", 1]]],
-      ["預金・定期・未来積立", "年 約3%", "3年以内のお金と生活費6か月", "../money/choices.html#order", null, [["price", 1]]],
+      ["債券ETF（BND）", "実質 約1.2%", "3〜10年で使うお金の半分", "#portfolio", null, [["price", 2], ["research", 1]]],
+      ["預金・定期・未来積立", "実質 約0%", "3年以内のお金と生活費6か月。増やすためでなく守るため", "../money/choices.html#order", null, [["price", 1]]],
       ["ビットコイン（③の指値だけ）", "10年で上 65%", "5,400万ウォンの注文だけ。期日 2027-02-04", "bitcoin.html", null, [["guess", 3], ["price", 1]]]
     ],
     wait: [
-      ["韓国不動産（首都圏）住む家", "年 約+2〜4%", "2年で上がる確率 70%。買うかはチョンセ満期（約2年後）に", "realestate.html", null, [["stat", 1], ["forecast", 1], ["guess", 1]]],
-      ["韓国不動産 投資用（買って貸す）", "買わない", "保証金が3年以内に動く。すぐ売れない", "capital.html", null, [["own", 1]]],
+      ["韓国不動産（首都圏）1軒目に住む", "実質 約2.5%", "生涯初・家賃が浮く分こみ。チョンセのままS&P500とほぼ同じ。買うかはチョンセ満期（約2年後）に", "realestate.html#money", null, [["stat", 2], ["calc", 2], ["forecast", 1], ["guess", 1]]],
+      ["韓国不動産 投資用（買って貸す）", "買わない", "貸すと実質 約1%、2軒目は税で約−0.7%。保証金が3年以内に動く。すぐ売れない", "realestate.html#money", null, [["own", 1], ["calc", 1]]],
       ["HIGH", "新しく買わない", "値段が高い。持っている分は売らない", "stocks.html"], // stocks-data.js でやや様子見以下の会社から自動
       ["レバレッジETF（TQQQ・SOXL）", "持たない", "10年持った真ん中の人は1倍より少ない", "leverage.html", null, [["research", 2], ["price", 1]]]
     ],
@@ -300,6 +309,9 @@
     fix(ANS.buy); fix(ANS.wait);
     var s1 = document.getElementById("stk1"); if (s1) s1.textContent = strong.length ? strong.length + "社が強い買い" : "強い買いなし";
     drawSrcLadder(document.getElementById("tladder"));
+    drawRet(document.getElementById("rtall"));
+    document.getElementById("rtn").innerHTML = "物価は年" + RET_ASSUME.infl + "%と置いた（" + RET_ASSUME.inflWhy + "）。為替は0と置いた（ドルの物はウォンで見るとさらに上下）。<b style=\"color:var(--text)\">家を買って住む（約2.5%）と、チョンセのまま同じお金をS&amp;P500（約2.3%）は、ほぼ同じ</b>。ちがいはブレ・すぐ売れるか・暮らし。2軒目は税だけで実質マイナス側。" + RET_UPDATED + " の目安で、約束ではない。";
+    document.getElementById("rtsrc").innerHTML = "根拠：" + RET_SRC.map(function (x) { return '<a href="' + x[1] + '">' + x[0] + '</a>'; }).join("・");
     document.getElementById("tsrc").innerHTML = "根拠：" + SRC_STUDIES.map(function (x) { return '<a href="' + x[1] + '">' + x[0] + '</a>'; }).join("・");
   })();
   (function () {
