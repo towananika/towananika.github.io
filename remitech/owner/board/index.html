@@ -129,9 +129,9 @@ button.d.skip:hover::after{content:none}
 #lgSkips{display:contents}
 /* 仮チェック（2026-12-04 remitech指定）：AI やほかの人が入れた予約の印は「仮」。確定はオーナーだけ。
    仮チェックは黄色の点線の ✓（2026-12-08 remitech「仮チェックは黄色」）。確認中は黄色の塗りつぶしの丸＋字で見分ける。確定は緑の実線 */
-.d.made{border:1.5px solid var(--wip);background:var(--wip);animation:madeBlink 1.1s steps(1,end) infinite}  /* 2026-12-11 remitech「アップロード準備完了は中点ではなく、普通の点滅に」：黄の丸がそのまま点いたり消えたり（信号の黄の点滅） */  /* アップロード準備完了（旧名：制作完了。あとは予約するだけ。2026-12-10 remitech 案 B「黄の輪＋中に点」）。2026-12-11 remitech「黄色点滅＝アップロード準備完了、黄色＝予約完了（AI）、緑＝予約完了（人間確認）」でゆっくり点滅 */
-/* 点滅の速さ（2026-12-11 remitech「国際ルールにもとづくまたは人間健康によいものに」）：信号の点滅の決まり（米 MUTCD 4G：1分に50〜60回、点いている時間は1回の 1/2〜2/3）に合わせ、1.1秒（1分に約55回）・点いている 60%。1秒に3回より遅いので光の発作の基準（WCAG 2.3）にもかからない */
-@keyframes madeBlink{0%{opacity:1}60%{opacity:.15}}
+.d.made{border:1.5px solid var(--wip);background:var(--wip);animation:madeBlink 2s steps(1,end) infinite}  /* 2026-12-11 remitech「アップロード準備完了は中点ではなく、普通の点滅に」：黄の丸がそのまま点いたり消えたり（信号の黄の点滅） */  /* アップロード準備完了（旧名：制作完了。あとは予約するだけ。2026-12-10 remitech 案 B「黄の輪＋中に点」）。2026-12-11 remitech「黄色点滅＝アップロード準備完了、黄色＝予約完了（AI）、緑＝予約完了（人間確認）」でゆっくり点滅 */
+/* 点滅の速さ（2026-12-11 remitech「国際ルールにもとづくまたは人間健康によいものに」）：信号の点滅の決まり（米 MUTCD 4G：1分に50〜60回、点いている時間は1回の 1/2〜2/3）を元に、画面を近くで長く見るので半分の速さ（2026-12-11 remitech「点滅もっとゆっくりしたほうが良いのでは？」）：2秒（1分に30回）・点いている 60%。1秒に3回よりずっと遅いので光の発作の基準（WCAG 2.3）にもかからない */
+@keyframes madeBlink{0%{opacity:1}60%{opacity:.25}}
 .d.prep{border:1.5px solid var(--wip);background:color-mix(in srgb,var(--wip) 22%,transparent)}  /* アップロード準備中（文はある・画像がまだ）：黄の丸（2026-12-11 remitech「準備中を黄色に」） */
 .d.np{border:1.5px dashed var(--wip)}  /* 企画なし：黄の点線の丸・中は空（2026-12-11 remitech「企画なしを点線にする」。赤にしない） */
 /* 点滅は「動きを減らす」設定でも止めない（2026-12-11 remitech「点滅は？」：Windows のアニメーションを切っていると見えなかったため） */
@@ -540,6 +540,7 @@ function render(scroll) {
   if (!isOwner() && assign) { assign = false; document.body.classList.remove('assign'); $('whoSel').value = ''; $('whoWrap').classList.remove('on'); say(''); }
   $('whoWrap').hidden = !isOwner(); $('lgTmpItem').hidden = !isOwner();
   // 色の意味（2026-12-11 remitech）：緑＝予約完了（人間確認）、黄＝予約完了（AI）、黄色点滅＝アップロード準備完了。黄の区別が見える管理者には「人が確認」と書く
+  $('lgMadeItem').hidden = $('lgPrepItem').hidden = $('lgNpItem').hidden = !Object.keys(docs).length;
   { const b = document.querySelector('#legend [data-t="lgOk"]'); if (b) b.textContent = isOwner() ? T().lgOkH : T().lgOk; }
   $('viewMode').hidden = !realOwner(); $('rolesLink').hidden = !isOwner(); $('langSw').hidden = adminView(); document.querySelectorAll('#viewMode button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === 'gen') === general)));
   $('fixBtn').hidden = !isOwner() || !tmpList.length || assign; $('fixBtn').textContent = T().fixAll(tmpList.length);
@@ -609,6 +610,10 @@ async function bookPost(body) {
 // 制作完了（2026-12-10 remitech「予約管理で、テキストとイメージなどがあり、投稿予約のみすればいい状態なら黄色でふさわしい表示をしたい」「AI仮チェックとは別のもの」「黄色の制作完了ってこと」）
 // 投稿管理（ハブの /posts）にその日の文があり、画像も「あり」の枠。読めるのは投稿管理を見られる人だけ（ログインなしでは出ない）
 let made = {}, planned = {}, docs = {};
+// すぐ同じ印で出す（2026-12-11 remitech「ロードしたら、すぐ見えるものとロードに時間がかかるで違いがある」）：企画なし・準備中・準備完了は投稿管理を全部読むので遅い。
+// 前に読んだ結果をこの端末に覚えておき（localStorage 'board-made'、7日まで）、最初の表からそれで描く。読み終わったら黙って新しいものに替える。ログアウトしていたら消す
+const MADE_KEY = 'board-made';
+try { const c = JSON.parse(localStorage.getItem(MADE_KEY) || 'null'); if (c && c.at > Date.now() - 7 * 864e5) { made = c.made || {}; planned = c.planned || {}; docs = c.docs || {}; } } catch {}
 const SNS_PF = { x: 'X', ig: 'IG', fb: 'FB', tt: 'TT', yt: 'YT', tg: 'TG' };
 // 同じ時刻にフィードと動画の行がある（HIYOKO IG 17:00）ので、鍵に種類（f＝フィード・投稿／v＝動画）を足して分ける
 const VID = /動画|リール|ショート|reel|video|short|投稿確認/i;
@@ -616,11 +621,12 @@ const kindOf = (label, pf) => (pf === 'TT' || pf === 'YT' || VID.test(label || '
 // IG から同時にシェアする SNS（2026-12-09 HIYOKO は IG の「シェア先」で FB にも出す）。IG の企画で FB の行も見る
 const SHARE = { hiyoko: { IG: ['FB'] } };
 async function loadMade() {
-  const tk = await token(); if (!tk) { made = {}; planned = {}; docs = {}; return; }
+  const tk = await token(); if (!tk) { made = {}; planned = {}; docs = {}; try { localStorage.removeItem(MADE_KEY); } catch {} return; }
   const call = (b) => fetch(BOOK.replace(/\/book$/, '/posts'), { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify(b) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const months = [...$('month').options].map((o) => o.value), m = {}, pl = {}, dc = {};
+  let got = 0;  // 1つも読めなかった（通信の失敗など）ときは、覚えている印をそのまま使う
   await Promise.all(chans.map(async (c) => {
-    const l = await call({ op: 'list', project: c.id });
+    const l = await call({ op: 'list', project: c.id }); if (l) got++;
     const names = (l?.list || []).map((x) => x.name).filter((n) => SNS_PF[n.split('-')[0]] && months.includes(n.slice(n.indexOf('-') + 1)));
     await Promise.all(names.map(async (n) => {
       const doc = await call({ op: 'get', project: c.id, name: n }); if (!doc || !doc.days) return;
@@ -635,7 +641,9 @@ async function loadMade() {
       });
     }));
   }));
+  if (!got) return;
   made = m; planned = pl; docs = dc;
+  try { localStorage.setItem(MADE_KEY, JSON.stringify({ at: Date.now(), made, planned, docs })); } catch {}
 }
 // 企画なし：その SNS・月の投稿管理はあるが、その日の文がない枠。過ぎても赤にしない（2026-12-10 remitech「企画なしは別に危険なことではないので赤はおかしい」）
 const keysOf = (ch, r, date) => { const pf = (r.platforms || ['X'])[0], k = kindOf(r.label, pf); return [`${ch}|${date}|${pf}|${R.timeOn(ch, r, date)}|${k}`].concat(r.showTime ? [`${ch}|${date}|${pf}|${r.showTime}|${k}`] : []); };
