@@ -2629,3 +2629,19 @@ body.uweb .uwnum + .uwsec.alt { padding-top: 64px; }
 .ugoal { margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: var(--muted); }
 .ugoal b { color: var(--ink, inherit); font-weight: 700; margin-right: 4px; }
 .cgoals .st-mid0 .gl { background: var(--lamp-soft, var(--fill)); color: var(--lamp, var(--muted)); }
+/* マイ学習：スマホで6科目が1つの画面に入るように（2026-12-11 ひびき「モバイル基準６科目が一つの画面に表示されるようにしたい」）。行を低く・ブロックを細く */
+@media (max-width: 700px) {
+  .shelf-home .gline1 { margin: 0 0 2px; font-size: 13px; line-height: 1.4; }
+  .shelf-home h2.group { margin: 8px 0 6px; font-size: 17px; }
+  .shelf .srow { padding: 6px 10px 7px; gap: 3px; }
+  .shelf .srow .srow1 { gap: 8px; }
+  .shelf .srow .shead b { font-size: 14.5px; }
+  .shelf .srow .sgo { min-height: 36px; padding: 4px 11px; font-size: 13.5px; }
+  .shelf .srow .wblk { margin: 0; }
+  .shelf .srow .wblk i { height: 6px; border-radius: 2px; }
+  .shelf-home .foot { margin-top: 10px; }
+}
+/* 画面に入りきるページは、スクロールしない（2026-12-11 ひびき「画面にすべての内容があれば、スクロール機能は不要」）：
+   下の余白は、下のタブの高さだけ（下に固定のボタン .cta があるページだけ広く）。ゴムのような伸びもなくす */
+body.tabbed main:not(:has(.cta)) { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+@media (max-width: 700px) { html, body { overscroll-behavior-y: none; } }
