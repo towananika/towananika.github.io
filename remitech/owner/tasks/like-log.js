@@ -181,7 +181,7 @@ function effectHtml(list) {
       const cols = rows.map((r) => {
         const t = `${md(r.m)}〜${r.partial ? tr('（途中）', '(진행 중)') : ''}　${tr('いいね', '좋아요')} ${r.likes}　${tr('フォロワー', '팔로워')} ${r.gain === null ? '—' : sign(r.gain)}${r.likes && r.gain !== null ? '　' + tr('100いいねあたり', '100회당') + ' ' + f1((r.gain / r.likes) * 100) : ''}`;
         const gh = r.gain === null ? 0 : Math.max(Math.abs(r.gain) / maxG * 100, r.gain ? 4 : 0);
-        return `<div class="fxc${r.partial || r.est ? ' part' : ''}" title="${esc(t + (r.est ? '　' + tr('（記録がない週なので推定）', '(기록 없는 주라 추정)') : ''))}"><span class="lv">${r.likes ? (r.likes >= 1000 ? (r.likes / 1000).toFixed(1) + 'k' : r.likes) : ''}</span><span class="lb" style="height:${(r.likes / maxL) * 100}%"></span>` +
+        return `<div class="fxc${r.partial ? ' part' : ''}${r.est ? ' est' : ''}" title="${esc(t + (r.est ? '　' + tr('（記録がない週なので推定）', '(기록 없는 주라 추정)') : ''))}"><span class="lv">${r.likes ? (r.likes >= 1000 ? (r.likes / 1000).toFixed(1) + 'k' : r.likes) : ''}</span><span class="lb" style="height:${(r.likes / maxL) * 100}%"></span>` +
           `<span class="gz"><span class="gup">${r.gain > 0 ? `<span class="gv">${r.est ? '≈' : ''}${sign(r.gain)}</span><span class="gb" style="height:${gh}%"></span>` : ''}</span><span class="gdn">${r.gain < 0 ? `<span class="gb neg" style="height:${gh}%"></span><span class="gv">${r.est ? '≈' : ''}${sign(r.gain)}</span>` : ''}</span></span>` +
           `<span class="d">${r.gain === null ? '<i>—</i>' : r.gain === 0 ? '±0' : ''}${md(r.m)}</span></div>`;
       }).join('');
