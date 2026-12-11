@@ -2666,3 +2666,13 @@ body.uweb .uwnum + .uwsec.alt { padding-top: 64px; }
 body.tabbed main:not(:has(.cta)) { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
 @media (max-width: 700px) { html, body { overscroll-behavior-y: none; } }
 @media (max-width: 600px) { .trmenu { flex-wrap: nowrap; gap: 6px; } .trmenu .back { flex: 1 1 auto; min-width: 0; font-size: 12px; padding: 6px 6px; line-height: 1.3; white-space: normal; } }
+/* 書く課題（2026-12-11 授業の物差し） */
+.wrbox { margin-top: 10px; } .wrbox summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.wrbox textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; line-height: 1.6; padding: 10px; border: 1px solid var(--line, #ccd); border-radius: 10px; background: var(--card, #fff); color: inherit; }
+.wrrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }
+.wrbox h4 { margin: 12px 0 6px; font-size: 15px; }
+.wrrb { margin: 0; padding-left: 20px; } .wrrb li { margin: 6px 0; } .wrrb li > span:first-child { display: block; }
+.wrsc { display: inline-flex; gap: 6px; margin-top: 4px; } .wrsc button { font: inherit; font-size: 14px; padding: 4px 12px; border-radius: 99px; border: 1px solid var(--line, #ccd); background: transparent; color: inherit; cursor: pointer; }
+.wrsc button.on { background: var(--sea, #215187); border-color: var(--sea, #215187); color: #fff; }
+.wrtm { padding: 10px; border-radius: 10px; background: var(--fill, #f2f4f8); }
+.wrrow .go { width: auto; flex: 0 0 auto; padding: 8px 20px; margin: 0; }

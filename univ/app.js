@@ -152,6 +152,7 @@
         // 期末試験・練習テスト・合格した日・講の回数（科目ごと）：よいほう・先のほう
         if (r.fin) { S.fin = S.fin || {}; Object.entries(r.fin).forEach(([k, v]) => { const a = S.fin[k]; if (!a || (v.best || 0) > (a.best || 0)) S.fin[k] = Object.assign({}, v, { tries: Math.max(v.tries || 0, (a && a.tries) || 0) }); }); }
         if (r.prac) { S.prac = S.prac || {}; Object.entries(r.prac).forEach(([k, v]) => { const a = S.prac[k]; if (!a || (v.d || '') > (a.d || '')) S.prac[k] = v; }); }
+        if (r.wr) { S.wr = S.wr || {}; Object.entries(r.wr).forEach(([k, v]) => { const a = S.wr[k]; if (!a || (v.d || '') > (a.d || '')) S.wr[k] = v; }); }   // 書く課題：新しいほう
         if (r.pre) { S.pre = S.pre || {}; Object.entries(r.pre).forEach(([k, v]) => { const a = S.pre[k]; if (!a || (v.d || '') < (a.d || '')) S.pre[k] = v; }); }   // はじめの力チェック：最初の1回を残す（伸びの起点）
         if (r.passOn) { S.passOn = S.passOn || {}; Object.entries(r.passOn).forEach(([k, v]) => { if (!S.passOn[k] || v < S.passOn[k]) S.passOn[k] = v; }); }
         S.ntry = max(S.ntry, r.ntry);
@@ -1377,7 +1378,7 @@
     const copy = (o, mode) => { if (!o) return; Object.keys(o).forEach(k => { const i = k.indexOf('|'); if (i < 0 || !others.includes(k.slice(0, i))) return;
       const k2 = UNI + k.slice(i), v = o[k];
       if (o[k2] == null) o[k2] = v; else if (mode === 'max') o[k2] = Math.max(o[k2], v); else if (mode === 'min' && v < o[k2]) o[k2] = v; }); };
-    copy(S.units, 'max'); copy(S.best, 'max'); copy(S.passOn, 'min'); copy(S.first); copy(S.ntry); copy(S.items); copy(S.fin); copy(S.prac); copy(S.pre);
+    copy(S.units, 'max'); copy(S.best, 'max'); copy(S.passOn, 'min'); copy(S.first); copy(S.ntry); copy(S.items); copy(S.fin); copy(S.prac); copy(S.pre); copy(S.wr);
     S.reg = S.reg || {};
     if (!S.uni1) others.forEach(id => {
       const r = S.reg[id]; if (!r || !r.term) return;
@@ -2198,6 +2199,36 @@
     String(s).split('\n').forEach(par => { sents(par, ja).forEach(x => { x = x.trim(); if (!x) return; if (cur && (cur + x).length > lim) { out.push(cur); cur = x; } else cur = cur ? cur + (ja ? '' : ' ') + x : x; }); if (cur) { out.push(cur); cur = ''; } });
     return out; };
   const boldK = (h, ks) => (ks || []).reduce((acc, k) => { const e = esc(k).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return acc.replace(new RegExp('(^|[^\\w>])(' + e + ')', 'i'), '$1<b>$2</b>'); }, h);
+  /* 書く課題（2026-12-11 授業の物差し「書く課題」：名門の授業は書いて出す課題がある）：「ためしてみよう」に自分の答えを書いて残す（任意・点にならない）。
+     残したら、3つの観点で自分で確かめ（まだ・少し・できた）、見本の答え（LA_FMT の tm / tmj。ない講は「まとめとくらべる」）を見る。
+     観点は講ごとに F.rb / F.rbj（3つ）で変えられる。記録は S.wr[学科|講] = { t: 文, d: 日, r: [0〜2, …] }（端末とクラウド） */
+  const WR_RB = () => [t('問いに答えている'), t('この講の考えや語を正しく使っている'), t('自分の例か理由がある')];
+  const wrKey = u => S.lang + '|' + u.id, wrOf = u => (S.wr || {})[wrKey(u)] || null;
+  function wrAfter(u, F, ja) {
+    const w = wrOf(u), rb = (ja ? F.rbj : F.rb) || WR_RB(), tm = ja ? F.tmj : F.tm, L = [t('まだ'), t('少し'), t('できた')];
+    return `<p class="small wrsaved">${t('残しました（{0}）。点にはなりません。', dLong(w.d))}</p>
+      <h4>${t('自分で確かめる')}</h4><ol class="wrrb">${rb.map((x, i) => `<li><span>${esc(x)}</span><span class="wrsc" role="group">${L.map((l, k) => `<button type="button" class="${(w.r || [])[i] === k ? 'on' : ''}" data-rb="${i}" data-v="${k}">${l}</button>`).join('')}</span></li>`).join('')}</ol>
+      ${tm ? `<h4>${t('見本の答え（一例）')}</h4><p class="wrtm">${esc(tm)}</p>` : `<p class="small">${t('この講のまとめとくらべてみよう。')}</p>`}`;
+  }
+  function wrHtml(u, F, ja) {
+    const w = wrOf(u);
+    return `<details class="wrbox" ${w ? 'open' : ''}><summary>✍️ ${t('書いてみる（任意・点にならない）')}</summary>
+      <textarea id="wrT" rows="4" maxlength="2000" placeholder="${esc(t('自分の言葉で、2〜5文'))}">${w ? esc(w.t) : ''}</textarea>
+      <div class="wrrow"><span class="small" id="wrN">${w ? w.t.length : 0}</span><button type="button" class="go ghost" id="wrSave">${w ? t('書き直して残す') : t('残す')}</button></div>
+      <div id="wrAfter">${w ? wrAfter(u, F, ja) : ''}</div></details>`;
+  }
+  function bindWr(u) {
+    const ta = document.getElementById('wrT'); if (!ta) return;
+    const F = (window.LA_FMT || {})[u.id] || {}, ja = !!jaU(u.id), n = document.getElementById('wrN'), box = document.getElementById('wrAfter');
+    const bindRb = () => box.querySelectorAll('[data-rb]').forEach(b => b.onclick = () => { const w = wrOf(u); if (!w) return; w.r = w.r || []; w.r[+b.dataset.rb] = +b.dataset.v; save(); box.querySelectorAll(`[data-rb="${b.dataset.rb}"]`).forEach(x => x.classList.toggle('on', x === b)); });
+    ta.oninput = () => { n.textContent = ta.value.trim().length; };
+    document.getElementById('wrSave').onclick = () => {
+      const v = ta.value.trim(); if (v.length < 10) { n.textContent = t('もう少し書いてみよう（10字から）'); return; }
+      S.wr = S.wr || {}; const old = wrOf(u); S.wr[wrKey(u)] = { t: v, d: today(), r: old && old.t === v ? old.r : [] }; save();
+      box.innerHTML = wrAfter(u, F, ja); bindRb(); document.getElementById('wrSave').textContent = t('書き直して残す');
+    };
+    bindRb();
+  }
   function passageHtml(u, full) {
     if (u.lines) return u.lines.map(([w, x]) => `<p><b>${esc(castOf(w).name)}:</b> ${glossHtml(x, u.gloss)}</p>`).join('');
     const J = jaU(u.id), F = (window.LA_FMT || {})[u.id] || {}, ja = !!J;
@@ -2215,7 +2246,7 @@
        F.tr / F.trj = 今週ためすこと・自分の勉強に使うこと など（まとめの前）。ない科目は今までどおり */
     const L = F.lab || {}, lab = (k, d) => L[k] ? L[k][ja ? 1 : 0] : d, pre = ja ? F.prej : F.pre, tr = ja ? F.trj : F.tr;
     const preH = pre ? `<section class="prebox"><h3>${esc(lab('pre', t('まず考えよう')))}</h3><p>${esc(pre[0])}</p><div class="preo">${pre[1].map((o, i) => `<button type="button" class="preb" data-i="${i}">${esc(o)}</button>`).join('')}</div><p class="prer" hidden>${esc(pre[2])}</p></section>` : '';
-    const trH = tr ? `<section class="sumbox trybox"><h3>${esc(lab('tr', t('ためしてみよう')))}</h3><p>${boldK(esc(tr), ks)}</p></section>` : '';
+    const trH = tr ? `<section class="sumbox trybox"><h3>${esc(lab('tr', t('ためしてみよう')))}</h3><p>${boldK(esc(tr), ks)}</p>${wrHtml(u, F, ja)}</section>` : '';
     return `${preH}${b ? `<section class="bluf"><h3>${t('この講の答え')}</h3><p>${boldK(esc(b), ks)}</p></section>` : ''}<h3 class="ph">${esc(lab('ph', t('物語と説明')))}</h3>${body}${more}${st ? `<section class="sumbox stepbox"><h3>${t('手順')}</h3><ol>${st.map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>` : ''}${trH}${sm.length ? `<section class="sumbox"><h3>${t('まとめ')}</h3><ul>${sm.map(x => `<li>${boldK(esc(x), ks)}</li>`).join('')}</ul></section>` : ''}`;
   }
   function bindGloss(u, box) {
@@ -2459,7 +2490,7 @@
         ${srcHtml(u)}
         <div class="cta"><button class="go big" id="toQ">${t('読んだ → 問題へ（{0}問）', R.qs.length)}</button></div>
       </section>`;
-    bindGloss(u, document.getElementById('gloss'));
+    bindGloss(u, document.getElementById('gloss')); bindWr(u);
     quitGuard(document.getElementById('quit'), home);
     app.querySelectorAll('.preb').forEach(b => b.onclick = () => { app.querySelectorAll('.preb').forEach(x => { x.disabled = true; x.classList.toggle('on', x === b); }); const r = app.querySelector('.prer'); if (r) r.hidden = false; });   // まず考える：選ぶと結果（点にならない）
     const sa = document.getElementById('sayAll'); if (sa) sa.onclick = () => speak(u.text);
