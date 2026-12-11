@@ -792,6 +792,10 @@
     border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); cursor:pointer; }
   .lkc.lkoff{ opacity:.4; filter:grayscale(1); border-style:dashed; cursor:default; }
   .lkc[data-on="true"]{ background:var(--sage); border-color:var(--sage); color:#fff; font-weight:700; }
+  /* 作業中＝緑の点滅（2026-12-11 remitech「タスクダッシュボードでいま作業中のものは緑の点滅にして」）。AI が作業を始めたら run:<id> を立て（lkAiRun）、終わったら外す（lkAiRunEnd・lkAiDone）。
+     30分新しくならなければ消える（止まったまま残らないように）。済み・黒枠・黄の点滅より前に出す */
+  .lkc[data-run="true"]:not([data-on="true"]):not([data-off="true"]){ border:2px solid #3E8A68; color:var(--ink); font-weight:700; animation:lkRunBlink 2s steps(1,end) infinite; }
+  @keyframes lkRunBlink{ 0%{ background:color-mix(in srgb,#3E8A68 45%,var(--surface)); border-color:#3E8A68; } 60%{ background:var(--bg); border-color:color-mix(in srgb,#3E8A68 45%,var(--line)); } }
   /* AI が済ませた分は仮チェック（黄・点線）。人が押すと緑（確定）。予約管理と同じ色のきまり（2026-12-10 remitech「AIがやったのは仮チェックをすべき。仮チェックは黄色。私がチェックしたら緑」） */
   .lkc[data-on="true"][data-tmp="true"]{ background:color-mix(in srgb,#C9A227 16%,var(--surface)); border:1.5px dashed #B8901A; color:#8a6a0c; }  /* 予約管理の「予約完了（AI）」と同じ：黄の点線✓、点滅しない（2026-12-11 色の統一） */
   /* 仮チェックは黄の点滅＝AI がやって本人の確認待ち（2026-12-11 remitech「タスクの点滅は私の確認が必要なとき」「タスクで黄色点滅はAIがやって確認必要」）。押して緑（確定）にすると止まる。2 秒・点いている時間 60%（予約管理の点滅と同じ）、動きを減らす設定でも止めない */
@@ -6970,7 +6974,25 @@
   // AI が済ませたときはこれで書く（タスクの枠の中で）：await lkAiDone('hiyoko|X|reply-am'[, '2026-12-10'])
   window.lkAiDone = function (id, date) {
     var d = date || ymd(new Date());
-    return saveChore(d, id, true).then(function () { return saveChore(d, AI_PRE + id, true); }).then(function () { renderLikes(); return { date: d, id: id, tmp: true }; });
+    return saveChore(d, id, true).then(function () { return saveChore(d, AI_PRE + id, true); }).then(function () { return lkDayDone(d)[RUN_PRE + id] ? saveChore(d, RUN_PRE + id, false) : null; }).then(function () { renderLikes(); return { date: d, id: id, tmp: true }; });
+  };
+  // 作業中（緑の点滅。2026-12-11 remitech「タスクダッシュボードでいま作業中のものは緑の点滅にして」）：同じ日の記録に "run:<id>" を立てる（サーバーの形は変えない）。
+  // 立てた時刻（at）から LK_RUN_MS 過ぎたら作業中とみなさない。作業が長いときは lkAiRun をもう一度呼ぶと時刻が新しくなる。lkAiDone（済み＝仮チェック）でも外れる
+  //   await lkAiRun('hiyoko|X|4')   …始める／続けている     await lkAiRunEnd('hiyoko|X|4')   …やめる（済みにしないで止めるとき）
+  var RUN_PRE = "run:", LK_RUN_MS = 30 * 60000;
+  function lkRunUntil(k, id) {
+    if (!lkDayDone(k)[RUN_PRE + id]) return 0;
+    var t = Date.parse(lkDayAt(k)[RUN_PRE + id] || "");
+    return isNaN(t) ? 0 : t + LK_RUN_MS;
+  }
+  function lkRun(k, id) { var u = lkRunUntil(k, id); if (u > Date.now()) { lkNoteMs(u); return true; } return false; }
+  window.lkAiRun = function (id, date) {
+    var d = date || ymd(new Date()), had = !!lkDayDone(d)[RUN_PRE + id];
+    return (had ? saveChore(d, RUN_PRE + id, false) : Promise.resolve()).then(function () { return saveChore(d, RUN_PRE + id, true); }).then(function () { renderLikes(); return { date: d, id: id, running: true, until: new Date(Date.now() + LK_RUN_MS).toISOString() }; });
+  };
+  window.lkAiRunEnd = function (id, date) {
+    var d = date || ymd(new Date());
+    return saveChore(d, RUN_PRE + id, false).then(function () { renderLikes(); return { date: d, id: id, running: false }; });
   };
   function lkDayAt(k) { return (chores && chores.at && chores.at[k]) || lkOld.at[k] || {}; }
   // 押した時刻。2026-09-21 より前の分は時刻がない
@@ -7138,7 +7160,7 @@
           lkSorted(li.tasks).filter(function (tk) { return lkShow(tk, k); }).map(function (tk) {
             var on = !!dd[tk.id], off = lkIsOff(tk);
             if (!future && !off) { total++; if (on) doneN++; }
-            return '<button class="lkc' + (off ? " lkoff" : "") + '" data-d="' + k + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!dd[AI_PRE + tk.id]) + '" data-late="' + (k === today && lkLate(tk, on, off)) + '" data-now="' + (k === today && !on && !off && !lkAnyTime(tk) && nm0 >= toMin(tk.time)) + '"' +
+            return '<button class="lkc' + (off ? " lkoff" : "") + '" data-d="' + k + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!dd[AI_PRE + tk.id]) + '" data-late="' + (k === today && lkLate(tk, on, off)) + '" data-run="' + (k === today && !on && lkRun(k, tk.id)) + '" data-now="' + (k === today && !on && !off && !lkAnyTime(tk) && nm0 >= toMin(tk.time)) + '"' +
               (future ? " disabled" : "") + (off ? ' data-off="true"' : "") + ' title="' + esc(tk.task + (on && lkAtText(k, tk.id) ? "\n\u2713 " + lkAtText(k, tk.id) : "")) + '">' + (/follow\s*[+-]\s*\d+/i.test(tk.task) ? lkFwHTML(tk) : (!lkLabel(tk) && /like/i.test(tk.task) ? LK_HEART : "") + esc(lkLabel(tk, true) || tk.time.replace(/^0/, "").replace(":30", "\u00bd").replace(":00", ""))) + (on ? lkAtSmall(k, tk.id) : "") + '</button>';
           }).join("") + '</td>';
       });
@@ -7178,7 +7200,7 @@
           var tk = li.tasks.filter(function (x) { return lkSlot(x) === k; })[0];
           if (!tk) return '<span class="lkgap" aria-hidden="true"></span>';
           var on = !!td[tk.id], off = lkIsOff(tk), late = lkLate(tk, on, off); if (!off) { tAll++; if (on) tDone++; }
-          return '<button class="lkc lkbig' + (lkLabel(tk) ? " lkwide" : "") + (off ? " lkoff" : "") + '"' + (off ? ' data-off="true"' : "") + ' data-d="' + today + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!td[AI_PRE + tk.id]) + '" data-early="' + (nm0 < toMin(tk.time)) + '" data-now="' + (!on && !off && !late && !lkAnyTime(tk) && nm0 >= toMin(tk.time)) + '" data-late="' + late + '" title="' + esc(tk.task + (on && lkAtText(today, tk.id) ? "\n\u2713 " + lkAtText(today, tk.id) : "")) + '">' +
+          return '<button class="lkc lkbig' + (lkLabel(tk) ? " lkwide" : "") + (off ? " lkoff" : "") + '"' + (off ? ' data-off="true"' : "") + ' data-d="' + today + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!td[AI_PRE + tk.id]) + '" data-early="' + (nm0 < toMin(tk.time)) + '" data-now="' + (!on && !off && !late && !lkAnyTime(tk) && nm0 >= toMin(tk.time)) + '" data-late="' + late + '" data-run="' + (!on && lkRun(today, tk.id)) + '" title="' + esc(tk.task + (on && lkAtText(today, tk.id) ? "\n\u2713 " + lkAtText(today, tk.id) : "")) + '">' +
             lkBtnLabel(tk) + (on ? lkAtSmall(today, tk.id) : "") + '</button>';
         }).join("") + '</div></div>';
     }).join("");
@@ -7230,6 +7252,7 @@
     var dd = lkDayDone(d), on = !!dd[id], ai = !!dd[AI_PRE + id], jobs = [];
     if (st === "none") { if (on) jobs.push([id, false]); if (ai) jobs.push([AI_PRE + id, false]); }
     else { if (!on) jobs.push([id, true]); if (st === "tmp" && !ai) jobs.push([AI_PRE + id, true]); if (st === "ok" && ai) jobs.push([AI_PRE + id, false]); }
+    if (dd[RUN_PRE + id]) jobs.push([RUN_PRE + id, false]);  // 人が状態を決めたら作業中の印も外す
     var sy = window.scrollY, wrap = document.getElementById("lkWrap"), sx = wrap ? wrap.scrollLeft : 0;
     choreBusy = true;
     return jobs.reduce(function (p, j) { return p.then(function () { return saveChore(d, j[0], j[1]); }); }, Promise.resolve()).then(function () {

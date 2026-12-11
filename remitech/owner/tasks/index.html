@@ -62,6 +62,9 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 /* 時間が過ぎたのにまだ＝黄の実線が点滅（2026-12-11 remitech「ダッシュボードで赤点滅はだめ。黄色点滅にして」）。仮チェックは黄の点線の点滅。「ダッシュボード」と同じ締め切り */
 .likes .tm.late{border:2px solid #C9A227;color:var(--text);animation:tmLate 2s steps(1,end) infinite}
 @keyframes tmLate{0%{background:color-mix(in srgb,#C9A227 48%,var(--panel));border-color:#C9A227}60%{background:var(--panel);border-color:color-mix(in srgb,#C9A227 40%,var(--line))}}
+/* 作業中＝緑の点滅（2026-12-11 remitech「タスクダッシュボードでいま作業中のものは緑の点滅にして」）。AI が lkAiRun で run:<id> を立てている間（30分新しくならなければ消える）。黄の点滅・黒枠より前に出す */
+.likes .tm.run{border:2px solid #3E8A68;color:var(--text);animation:tmRun 2s steps(1,end) infinite}
+@keyframes tmRun{0%{background:color-mix(in srgb,#3E8A68 45%,var(--panel));border-color:#3E8A68}60%{background:var(--panel);border-color:color-mix(in srgb,#3E8A68 45%,var(--line))}}
 .likes .tm:disabled{opacity:.6;cursor:wait}
 .likes .lkcode{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.likes .lkcode input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}.likes .lkcode button{font:700 13px var(--f);padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}
 .likes ul.acc .n small{font-weight:400;color:var(--muted);margin-left:2px}
@@ -89,6 +92,7 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .tlegend .lg.tmp{background:color-mix(in srgb,#C9A227 14%,transparent);border:1.5px dashed #B8901A;color:#8a6a0c}
 .tlegend .lg.due{border:2px solid var(--text)}
 .tlegend .lg.late{border:2px solid #C9A227;animation:tmLate 2s steps(1,end) infinite}
+.tlegend .lg.run{border:2px solid #3E8A68;animation:tmRun 2s steps(1,end) infinite}
 /* 確認タブ（2026-12-11） */
 .sub .cnt{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:#C9A227;color:#231f1a;font-size:12px;line-height:20px;text-align:center}
 .confirm h3{margin:18px 0 6px;font-size:1rem}
@@ -189,7 +193,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
     <div><h1 data-ko="태스크">タスク</h1></div>
     <a id="newtab" href="/remitech/old/#tab=task" target="_blank" rel="noopener" data-ko="새 탭에서 열기">別のタブで開く</a>
   </div>
-  <nav class="sub" aria-label="タスクの項目" data-ko-label="태스크 항목"><a href="#" id="subCheck" data-ko="대시보드">ダッシュボード</a><a href="#confirm" id="subConf"><span data-ko="확인">確認</span><b class="cnt" id="confCnt" hidden></b></a><a href="#likes" id="subLikes"><span class="tl" data-ko="좋아요 작업">いいね作業</span><span class="ts" data-ko="좋아요">いいね</span></a><a href="#analysis" id="subAna"><span class="tl" data-ko="좋아요 분석">いいね分析</span><span class="ts" data-ko="분석">分析</span></a><a href="#follow" id="subFol"><span class="tl" data-ko="팔로우 작업">フォロー作業</span><span class="ts" data-ko="팔로우">フォロー</span></a><span class="info"><button type="button" id="infoBtn" aria-expanded="false" aria-controls="infoPop" aria-label="色の意味" data-ko-label="색의 뜻" title="色の意味" data-ko-title="색의 뜻"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button><span class="tlegend" id="infoPop" role="tooltip" hidden><span><i class="lg ok">✓</i><span data-ko="완료(사람)">済み（人）</span></span><span><i class="lg tmp">✓</i><span data-ko="AI가 함(확인 대기)">AI がやった（確認待ち）</span></span><span><i class="lg due"></i><span data-ko="지금 시간">いまの時間</span></span><span><i class="lg late"></i><span data-ko="빨리 해 줘(30분 지남)">早くやって（30分過ぎ）</span></span></span></span></nav>
+  <nav class="sub" aria-label="タスクの項目" data-ko-label="태스크 항목"><a href="#" id="subCheck" data-ko="대시보드">ダッシュボード</a><a href="#confirm" id="subConf"><span data-ko="확인">確認</span><b class="cnt" id="confCnt" hidden></b></a><a href="#likes" id="subLikes"><span class="tl" data-ko="좋아요 작업">いいね作業</span><span class="ts" data-ko="좋아요">いいね</span></a><a href="#analysis" id="subAna"><span class="tl" data-ko="좋아요 분석">いいね分析</span><span class="ts" data-ko="분석">分析</span></a><a href="#follow" id="subFol"><span class="tl" data-ko="팔로우 작업">フォロー作業</span><span class="ts" data-ko="팔로우">フォロー</span></a><span class="info"><button type="button" id="infoBtn" aria-expanded="false" aria-controls="infoPop" aria-label="色の意味" data-ko-label="색의 뜻" title="色の意味" data-ko-title="색의 뜻"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button><span class="tlegend" id="infoPop" role="tooltip" hidden><span><i class="lg ok">✓</i><span data-ko="완료(사람)">済み（人）</span></span><span><i class="lg tmp">✓</i><span data-ko="AI가 함(확인 대기)">AI がやった（確認待ち）</span></span><span><i class="lg run"></i><span data-ko="작업 중(AI)">作業中（AI）</span></span><span><i class="lg due"></i><span data-ko="지금 시간">いまの時間</span></span><span><i class="lg late"></i><span data-ko="빨리 해 줘(30분 지남)">早くやって（30分過ぎ）</span></span></span></span></nav>
   <!-- 編集用パスワード（確認・いいね作業で、押して保存できなかったときだけ出る） -->
   <div class="likes"><div class="card lkcode" id="lkCode" hidden><label for="lkCodeIn" data-ko="편집용 비밀번호(대시보드와 같은 것)">編集用パスワード（ダッシュボードと同じもの）</label> <input id="lkCodeIn" type="password" autocomplete="current-password"> <button type="button" id="lkCodeGo" data-ko="저장">保存</button> <span id="lkCodeMsg"></span></div></div>
   <iframe class="pane" id="pane" scrolling="no" title="タスク" data-ko-title="태스크"></iframe>
@@ -287,7 +291,7 @@ async function drawLikes() {
   try {
     const get = (u) => fetch(u, { cache: 'no-cache' }).then((r) => r.json());
     const [ch, posts, tg, dn] = await Promise.all([get('/remitech/chores.json'), get('/remitech/posts.json').catch(() => null), get('/remitech/like-tags.json').catch(() => ({})), fetch(CHORE_API, { cache: 'no-store' }).then((r) => r.json()).catch(() => null)]);
-    if (dn && dn.done) ALL = dn.done;
+    if (dn && dn.done) { ALL = dn.done; AT = dn.at || {}; }
     DONE = ALL[kstNow().d] || (ALL[kstNow().d] = {});
     const nm = (id) => (posts?.channels || []).find((c) => c.id === id)?.name || NAMES[id] || id;
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -301,9 +305,9 @@ async function drawLikes() {
     // 時間帯のボタン：「チェック」と同じ記録（ハブの /chores、その日の id）。書くのは編集用パスワード（チェックと同じ、この端末に保存）
     const now = kstNow(), slots = (tasks) => (tasks || []).map((t, i, a) => {
       // 締め切り＝時刻から30分（until があればそれ）。「ダッシュボード」の lkEndMin と同じ（2026-12-11 カード「時間から30分過ぎてもまだ」）。時間になったらまだ＝黄の点灯（due）
-      const done = !!DONE[t.id], tmp = done && !!DONE['ai:' + t.id], nx = t.until || m2hm(hm2m(t.time) + 30), cls = done ? 'ok' + (tmp ? ' tmp' + (now.hm < t.time ? ' early' : '') : '') : now.hm >= nx ? 'late' : now.hm >= t.time ? 'due' : '';
+      const done = !!DONE[t.id], tmp = done && !!DONE['ai:' + t.id], nx = t.until || m2hm(hm2m(t.time) + 30), cls = done ? 'ok' + (tmp ? ' tmp' + (now.hm < t.time ? ' early' : '') : '') : isRun(now.d, t.id) ? 'run' : now.hm >= nx ? 'late' : now.hm >= t.time ? 'due' : '';
       BOUNDS.add(t.time); BOUNDS.add(nx);
-      return `<button type="button" class="tm ${cls}" data-id="${esc(t.id)}" data-tmp="${tmp}" aria-pressed="${done}" title="${esc(t.time)} ${tmp ? tr('AI の仮チェック（押すと確定）', 'AI 임시 체크(누르면 확정)') : done ? tr('済み（押すと戻す）', '완료(누르면 되돌림)') : tr('押すと済み', '누르면 완료')}">${done ? '✓ ' : ''}${esc(t.time)}</button>`;
+      return `<button type="button" class="tm ${cls}" data-id="${esc(t.id)}" data-tmp="${tmp}" aria-pressed="${done}" title="${esc(t.time)} ${!done && isRun(now.d, t.id) ? tr('作業中（AI）', '작업 중(AI)') : tmp ? tr('AI の仮チェック（押すと確定）', 'AI 임시 체크(누르면 확정)') : done ? tr('済み（押すと戻す）', '완료(누르면 되돌림)') : tr('押すと済み', '누르면 완료')}">${done ? '✓ ' : ''}${esc(t.time)}</button>`;
     }).join('');
     // フォロー解除／フォローのボタン（時刻の左、時刻なし）。「チェック」の人のアイコンのボタンと同じ記録（2026-12-10 remitech「フォロー、フォロワー解除のボタンを追加。チェックのものと連動。位置は時刻の左に」）
     const FWRE = /follow\s*([+-])\s*(\d+)/i;
@@ -312,7 +316,7 @@ async function drawLikes() {
       // フォローの締め切りは次のいいねの時間帯（11:55・12:00 → 13:00）。過ぎてまだなら黄の点滅
       const late = false, due = false;  // フォロー解除・フォローは時間を決めない（2026-12-11 remitech「フォローの解除とフォロー追加は時間を指定しないままにする」）
       const m = FWRE.exec(t.task), done = !!DONE[t.id], tmp = done && !!DONE['ai:' + t.id], lb = (m[1] === '-' ? tr('解除', '언팔로우') : tr('フォロー', '팔로우')) + m[1] + m[2];
-      return `<button type="button" class="tm fw ${done ? 'ok' + (tmp ? ' tmp' : '') : late ? 'late' : due ? 'due' : ''}" data-id="${esc(t.id)}" data-tmp="${tmp}" aria-pressed="${done}" aria-label="${esc(lb)}" title="${esc(lb)} ${tmp ? tr('AI の仮チェック（押すと確定）', 'AI 임시 체크(누르면 확정)') : done ? tr('済み（押すと戻す）', '완료(누르면 되돌림)') : tr('押すと済み', '누르면 완료')}">${fwIco(m[1] === '-')}${esc(m[2])}</button>`;
+      return `<button type="button" class="tm fw ${done ? 'ok' + (tmp ? ' tmp' : '') : isRun(now.d, t.id) ? 'run' : late ? 'late' : due ? 'due' : ''}" data-id="${esc(t.id)}" data-tmp="${tmp}" aria-pressed="${done}" aria-label="${esc(lb)}" title="${esc(lb)} ${!done && isRun(now.d, t.id) ? tr('作業中（AI）', '작업 중(AI)') : tmp ? tr('AI の仮チェック（押すと確定）', 'AI 임시 체크(누르면 확정)') : done ? tr('済み（押すと戻す）', '완료(누르면 되돌림)') : tr('押すと済み', '누르면 완료')}">${fwIco(m[1] === '-')}${esc(m[2])}</button>`;
     }).join('');
     const row = (chId, pf, n, tasks, fw) => `<li><svg aria-label="${pf === 'IG' ? 'Instagram' : 'X'}" role="img"><use href="#ic-${pf}"/></svg><span class="nm">${esc(nm(chId))}</span>${tasks || fw ? `<span class="tms">${fws(fw, tasks)}${slots(tasks)}</span>` : ''}${n ? `<span class="n">${esc(n)}<small>${tr('回', '회')}</small></span>` : `<span class="n none">${tr('いいね作業なし', '좋아요 작업 없음')}</span>`}<span class="tags">${tagsOf(chId, pf)}</span></li>`;
     const seen = new Set();
@@ -332,7 +336,7 @@ async function drawLikes() {
 setInterval(() => {
   if (!drawnAt || document.hidden || document.getElementById('likes').hidden || document.activeElement?.tagName === 'INPUT') return;
   const n = kstNow();
-  if (n.d !== drawnAt.d || [...BOUNDS].some((b) => drawnAt.hm < b && b <= n.hm)) { likesDone = false; drawLikes(); }
+  if (n.d !== drawnAt.d || [...BOUNDS].some((b) => drawnAt.hm < b && b <= n.hm) || runSig() !== RUN_SIG) { RUN_SIG = runSig(); likesDone = false; drawLikes(); }
 }, 30000);
 // ---- 確認タブ（2026-12-11 remitech「点滅の作業は確認が必要なので、確認のタブを追加してそれらを見れるように」）----
 // ダッシュボード（旧バージョンの renderLikes）で点滅するものと同じ：仮チェック（ai:<id>）と、締め切りを過ぎてまだの作業。
@@ -349,7 +353,9 @@ async function drawConfirm(force) {
   try {
     const get = (u) => fetch(u, { cache: 'no-cache' }).then((r) => r.json());
     const [ch, posts, dn] = await Promise.all([CH ? CH.ch : get('/remitech/chores.json'), CH ? CH.posts : get('/remitech/posts.json').catch(() => null), fetch(CHORE_API, { cache: 'no-store' }).then((r) => r.json())]);
-    CH = { ch, posts }; if (dn && dn.done) ALL = dn.done;
+    CH = { ch, posts }; if (dn && dn.done) { ALL = dn.done; AT = dn.at || {}; }
+    // いいね作業のタブを開いているときは、作業中の印が変わったら描き直す（AI が始めた・終えたのが1分以内に出る）
+    const rs = runSig(); if (rs !== RUN_SIG) { RUN_SIG = rs; if (!document.getElementById('likes').hidden) { likesDone = false; drawLikes(); } }
     const now = kstNow(), nm = hm2m(now.hm), wd = new Date(now.d + 'T00:00:00').getDay(), weekend = wd === 0 || wd === 6;
     let off = {}; try { off = JSON.parse(localStorage.getItem('remitech-lk-off') || '{}') || {}; } catch {}
     const isOff = (tk) => (tk.id in off ? !!off[tk.id] : !!tk.off);
@@ -378,7 +384,7 @@ async function drawConfirm(force) {
     // 期限切れ（今日）
     const td = ALL[now.d] || {}, late = [];
     (ch.lists || []).forEach((li) => (li.tasks || []).forEach((tk) => {
-      if (td[tk.id] || isOff(tk) || (tk.weekdays && weekend) || !/^\d\d:\d\d$/.test(tk.time || '') || /follow\s*[+-]/i.test(tk.task)) return;  // フォローは時間なし
+      if (td[tk.id] || isRun(now.d, tk.id) || isOff(tk) || (tk.weekdays && weekend) || !/^\d\d:\d\d$/.test(tk.time || '') || /follow\s*[+-]/i.test(tk.task)) return;  // フォローは時間なし
       if (nm >= endMin(tk)) late.push(tk.id);
     }));
     late.sort((a, b) => hm2m(TASK[a].tk.time) - hm2m(TASK[b].tk.time));
@@ -394,7 +400,39 @@ async function drawConfirm(force) {
 }
 setInterval(() => { if (!document.hidden && document.activeElement?.tagName !== 'INPUT') drawConfirm(); }, 60000);
 const CHORE_API = (() => { try { return localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores'; } catch { return 'https://remitech-chores.jaykim-can.workers.dev/chores'; } })();
-let DONE = {}, ALL = {}, waitCode = null;
+let DONE = {}, ALL = {}, AT = {}, waitCode = null;
+// ---- 作業中（緑の点滅。2026-12-11 remitech「タスクダッシュボードでいま作業中のものは緑の点滅にして」）----
+// 記録はダッシュボードと同じ /chores の同じ日に "run:<id>"（サーバーの形は変えない）。立てた時刻（at）から RUN_MS 過ぎたら作業中とみなさない（止まったまま残らないように）
+const RUN_MS = 30 * 60000;
+const runUntil = (d, id) => { if (!ALL[d]?.['run:' + id]) return 0; const t = Date.parse(AT[d]?.['run:' + id] || ''); return isNaN(t) ? 0 : t + RUN_MS; };
+const isRun = (d, id) => runUntil(d, id) > Date.now();
+let RUN_SIG = '';
+const runSig = () => { const d = kstNow().d; return Object.keys(ALL[d] || {}).filter((k) => k.startsWith('run:') && isRun(d, k.slice(4))).sort().join(','); };
+// AI が呼ぶ（このタスクページを開いた Chrome のコンソールで。どのタブでもよい）：
+//   await lkAiRun('hiyoko|X|4')     作業を始めた／続けている（30分ごとにもう一度呼ぶと延びる）
+//   await lkAiRunEnd('hiyoko|X|4')  済みにしないでやめた
+//   await lkAiDone('hiyoko|X|4')    済み（仮チェック＝黄の点線）。作業中の印も外す
+async function chorePost(date, id, on) {
+  const r = await fetch(CHORE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date, id, on, code: teamCode() }) });
+  if (r.status === 403) throw new Error('編集用パスワードがありません（remitech-team-code）');
+  if (!r.ok) throw new Error('保存できませんでした ' + r.status);
+  const dd = ALL[date] || (ALL[date] = {}), at = AT[date] || (AT[date] = {});
+  if (on) { dd[id] = true; if (!at[id]) at[id] = new Date().toISOString(); } else { delete dd[id]; delete at[id]; }
+}
+const aiRedraw = () => { RUN_SIG = runSig(); likesDone = false; if (!document.getElementById('likes').hidden) drawLikes(); drawConfirm(true); };
+window.lkAiRun = async (id, date) => {
+  const d = date || kstNow().d;
+  if (ALL[d]?.['run:' + id]) await chorePost(d, 'run:' + id, false);  // 立てた時刻を新しくする（サーバーは最初の時刻を残すので、いったん外す）
+  await chorePost(d, 'run:' + id, true); aiRedraw();
+  return { date: d, id, running: true, until: new Date(Date.now() + RUN_MS).toISOString() };
+};
+window.lkAiRunEnd = async (id, date) => { const d = date || kstNow().d; await chorePost(d, 'run:' + id, false); aiRedraw(); return { date: d, id, running: false }; };
+window.lkAiDone = async (id, date) => {
+  const d = date || kstNow().d;
+  await chorePost(d, id, true); await chorePost(d, 'ai:' + id, true);
+  if (ALL[d]?.['run:' + id]) await chorePost(d, 'run:' + id, false);
+  aiRedraw(); return { date: d, id, tmp: true };
+};
 const kstNow = () => { const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()), g = (t) => p.find((x) => x.type === t)?.value || ''; return { d: `${g('year')}-${g('month')}-${g('day')}`, hm: `${g('hour')}:${g('minute')}` }; };
 const teamCode = () => { try { return localStorage.getItem('remitech-team-code') || ''; } catch { return ''; } };
 async function toggleSlot(b) {
@@ -422,6 +460,7 @@ async function setState(d, id, st) {
   const dd = ALL[d] || (ALL[d] = {}), on = !!dd[id], ai = !!dd['ai:' + id], jobs = [];
   if (st === 'none') { if (on) jobs.push([id, false]); if (ai) jobs.push(['ai:' + id, false]); }
   else { if (!on) jobs.push([id, true]); if (st === 'tmp' && !ai) jobs.push(['ai:' + id, true]); if (st === 'ok' && ai) jobs.push(['ai:' + id, false]); }
+  if (dd['run:' + id]) jobs.push(['run:' + id, false]);  // 人が状態を決めたら作業中の印も外す
   try {
     for (const [k, v] of jobs) {
       const r = await fetch(CHORE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date: d, id: k, on: v, code: teamCode() }) });
