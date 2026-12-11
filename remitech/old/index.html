@@ -711,7 +711,6 @@
   .lkc.lkbig.lkwide{ width:auto; padding:0 10px; }
   .lkbtns.lkgrid{ display:grid; grid-template-columns:var(--lkcols); justify-content:end; }
   .lkgrid .lkc.lkbig{ width:100%; padding:0 6px; }
-  .lkc.lktg[data-late="true"]{ border-color:#c0392b; color:#c0392b; }
   .lkgrid .lkc small{ display:block; font-size:11px; font-weight:400; line-height:1.2; }
   .lkgrid .lkc .sh{ display:none; }
   .lkgrid .lkc.lkbig{ white-space:nowrap; overflow:hidden; text-overflow:clip; }
@@ -719,6 +718,11 @@
   .lkfwn{ margin-left:3px; font-variant-numeric:tabular-nums; }
   .lkc:not(.lkbig) .lkfw{ width:14px; height:14px; vertical-align:-3px; }
   .lkc.lkbig[data-now="true"]{ border-color:var(--ink); border-width:2px; font-weight:700; }
+  /* 時間が過ぎたのにまだ（2026-12-11 remitech「タスクで時間が過ぎて完了されていない場合、黄色の点滅」）。
+     黄の塗りが点いたり消えたり（予約管理の「アップロード準備完了」と同じ 2 秒・点いている時間 60%、動きを減らす設定でも止めない）。
+     仮チェック（黄の点線＋✓、点滅しない）とは別物。済み・仮チェックにすると消える。Telegram の共有遅れも同じ（前は赤） */
+  .lkc[data-late="true"]:not([data-on="true"]){ border:2px solid #C9A227; color:var(--ink); font-weight:700; animation:lkLateBlink 2s steps(1,end) infinite; }
+  @keyframes lkLateBlink{ 0%{ background:color-mix(in srgb,#C9A227 48%,var(--surface)); border-color:#C9A227; } 60%{ background:var(--bg); border-color:color-mix(in srgb,#C9A227 40%,var(--line)); } }
   .lkpast{ display:block; width:100%; max-width:none; margin:16px 0 12px; padding:12px; font:inherit; font-size:14px;
     color:var(--muted); background:none; border:1px dashed var(--line); border-radius:12px; cursor:pointer; }
   /* せまい画面も名前とボタンを1行に（2026-12-09 remitech「ボタンを左右を補足して、１行にできるかな」「細く」）。
@@ -3126,6 +3130,7 @@
     if (!c) return '<span class="lkgap" aria-hidden="true"></span>';
     var tk = tgDate + "|" + c.id, shared = !!(schedule.telegram && schedule.telegram[tk]);
     var late = !shared && Date.now() > tgDueAt(c, tgDate), ta = c.telegramAt;
+    if (!shared) lkNoteMs(tgDueAt(c, tgDate));
     var stxt = tgShareText(c, tgDate); copyBank["tgs_" + c.id] = { en: stxt, cur: stxt };
     var tip = (shared ? t("tgShared") : t("tgCopyShare")) + " · " + t("tgDue") + " " + (ta.days ? t("tgNextDay") + " " : "") + ta.time + "\n\n" + stxt;
     return '<button class="lkc lkbig lkwide lktg" data-tgc="' + esc(c.id) + '" data-on="' + shared + '" data-late="' + late + '" title="' + esc(tip) + '">' +
@@ -6918,6 +6923,10 @@
     }
   });
 
+  // タスク：時間帯の始まり・締め切りが来たら描き直す（黄の点滅を出す・入力中は触らない）
+  setInterval(function () {
+    if ((tab === "likes" || tab === "follow") && !document.hidden && !typing() && Date.now() >= lkNextMs) { var y = window.scrollY; renderLikes(); window.scrollTo(0, y); }
+  }, 30000);
   // 時間帯が変わったら並べ直す（入力中は触らない）
   setInterval(function () {
     if (tab === "today" && !/^#\//.test(location.hash) && !typing() && !tdUndo && !document.hidden) tdRerender();
@@ -7057,10 +7066,29 @@
   }
   function lkMonday(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; }
 
+  // タスクの締め切り（分）。過ぎてもまだなら黄の点滅（2026-12-11 remitech「タスクで時間が過ぎて完了されていない場合、黄色の点滅」）
+  //  chores.json の until "HH:MM" があればそれ。リプライは時刻＋1時間（NACHA X 9:00 → 10:00 など、投稿管理のリプライの目安と同じくらい）。
+  //  ほかは次のいいねの時間帯（9:00→13:00、フォロー 11:55・12:00→13:00）、最後の 17:00 は 18:00（営業時間の終わり。chores.json の NACHA リプライのメモ「18時からは営業時間外」）
+  var LK_DAY_END = 18 * 60;
+  function lkEndMin(tk) {
+    if (tk.until) return toMin(tk.until);
+    var t0 = toMin(tk.time);
+    if (/^REPLY/i.test(tk.task)) return t0 + 60;
+    var nx = 9999;
+    ((chores && chores.lists) || []).forEach(function (li) { (li.tasks || []).forEach(function (x) { if (/like/i.test(x.task)) { var m = toMin(x.time); if (m > t0 && m < nx) nx = m; } }); });
+    return nx < 9999 ? nx : Math.max(LK_DAY_END, t0 + 60);
+  }
+  // 次に色が変わる時刻（時間帯の始まり・締め切り・日付の変わり目）。1分ごとに見て、来たら描き直す
+  var lkNextMs = Infinity;
+  function lkNoteMs(ms) { if (ms > Date.now() && ms < lkNextMs) lkNextMs = ms; }
   function renderLikes() {
     chansEl.hidden = true;
+    lkNextMs = Infinity;
     if (!chores || !chores.lists) { view.innerHTML = '<p class="empty">' + esc(t("loading")) + '</p>'; return; }
     var now = new Date(), today = ymd(now);
+    var d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), nm0 = now.getHours() * 60 + now.getMinutes();
+    lkNoteMs(d0 + 24 * 3600000);
+    var lkLate = function (tk, on, off) { var e = lkEndMin(tk); lkNoteMs(d0 + toMin(tk.time) * 60000); lkNoteMs(d0 + e * 60000); return !on && !off && nm0 >= e; };
     var mon = lkMonday(now); mon.setDate(mon.getDate() + lkWeek * 7);
     var days = [];
     for (var i = 0; i < 7; i++) { var d = new Date(mon.getTime()); d.setDate(d.getDate() + i); days.push(d); }
@@ -7087,7 +7115,7 @@
           lkSorted(li.tasks).filter(function (tk) { return lkShow(tk, k); }).map(function (tk) {
             var on = !!dd[tk.id], off = lkIsOff(tk);
             if (!future && !off) { total++; if (on) doneN++; }
-            return '<button class="lkc' + (off ? " lkoff" : "") + '" data-d="' + k + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!dd[AI_PRE + tk.id]) + '"' +
+            return '<button class="lkc' + (off ? " lkoff" : "") + '" data-d="' + k + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!dd[AI_PRE + tk.id]) + '" data-late="' + (k === today && lkLate(tk, on, off)) + '"' +
               (future ? " disabled" : "") + (off ? ' data-off="true"' : "") + ' title="' + esc(tk.task + (on && lkAtText(k, tk.id) ? "\n\u2713 " + lkAtText(k, tk.id) : "")) + '">' + (/follow\s*[+-]\s*\d+/i.test(tk.task) ? lkFwHTML(tk) : esc(lkLabel(tk, true) || tk.time.replace(/^0/, "").replace(":30", "\u00bd").replace(":00", ""))) + (on ? lkAtSmall(k, tk.id) : "") + '</button>';
           }).join("") + '</td>';
       });
@@ -7126,8 +7154,8 @@
           if (k === "tg") return tgBtnHTML(tgOf(li));
           var tk = li.tasks.filter(function (x) { return lkSlot(x) === k; })[0];
           if (!tk) return '<span class="lkgap" aria-hidden="true"></span>';
-          var on = !!td[tk.id], off = lkIsOff(tk); if (!off) { tAll++; if (on) tDone++; }
-          return '<button class="lkc lkbig' + (lkLabel(tk) ? " lkwide" : "") + (off ? " lkoff" : "") + '"' + (off ? ' data-off="true"' : "") + ' data-d="' + today + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!td[AI_PRE + tk.id]) + '" data-now="' + (tk.time === cur && !on && !off) + '" title="' + esc(tk.task + (on && lkAtText(today, tk.id) ? "\n\u2713 " + lkAtText(today, tk.id) : "")) + '">' +
+          var on = !!td[tk.id], off = lkIsOff(tk), late = lkLate(tk, on, off); if (!off) { tAll++; if (on) tDone++; }
+          return '<button class="lkc lkbig' + (lkLabel(tk) ? " lkwide" : "") + (off ? " lkoff" : "") + '"' + (off ? ' data-off="true"' : "") + ' data-d="' + today + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!td[AI_PRE + tk.id]) + '" data-now="' + (tk.time === cur && !on && !off && !late) + '" data-late="' + late + '" title="' + esc(tk.task + (on && lkAtText(today, tk.id) ? "\n\u2713 " + lkAtText(today, tk.id) : "")) + '">' +
             lkBtnLabel(tk) + (on ? lkAtSmall(today, tk.id) : "") + '</button>';
         }).join("") + '</div></div>';
     }).join("");

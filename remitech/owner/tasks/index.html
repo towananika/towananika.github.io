@@ -59,7 +59,9 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .likes .tm.now{border-color:var(--text);color:var(--text)}
 .likes .tm.ok{border-color:#3E8A68;background:color-mix(in srgb,#3E8A68 16%,transparent);color:#3E8A68}
 .likes .tm.ok.tmp{border:1.5px dashed #B8901A;background:color-mix(in srgb,#C9A227 14%,transparent);color:#8a6a0c}  /* AI が済ませた仮チェック（黄）。押すと確定（緑） */
-.likes .tm.late{border-color:#D03A3A;background:color-mix(in srgb,#D03A3A 8%,transparent);color:#D03A3A}
+/* 時間が過ぎたのにまだ＝黄の点滅（2026-12-11 remitech「タスクで時間が過ぎて完了されていない場合、黄色の点滅」。前は赤）。「チェック」と同じ締め切り・同じ点滅。仮チェック（黄の点線、点滅なし）とは別 */
+.likes .tm.late{border:2px solid #C9A227;color:var(--text);animation:tmLate 2s steps(1,end) infinite}
+@keyframes tmLate{0%{background:color-mix(in srgb,#C9A227 48%,var(--panel));border-color:#C9A227}60%{background:var(--panel);border-color:color-mix(in srgb,#C9A227 40%,var(--line))}}
 .likes .tm:disabled{opacity:.6;cursor:wait}
 .likes .lkcode{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.likes .lkcode input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}.likes .lkcode button{font:700 13px var(--f);padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}
 .likes ul.acc .n small{font-weight:400;color:var(--muted);margin-left:2px}
@@ -159,9 +161,9 @@ f.addEventListener('load', () => {
 
 // タスクの下の項目：チェック（枠）／いいね作業（やり方）。#likes でいいね作業（2026-12-09 remitech）
 const NAMES = { hiyoko: 'HIYOKO', nacha: 'NACHA', yuyu: 'Yuyu Kannondo', reel: 'REEL', ret: 'RET' };
-let likesDone = false;
+let likesDone = false, drawnAt = null, BOUNDS = new Set();
 async function drawLikes() {
-  if (likesDone) return; likesDone = true;
+  if (likesDone) return; likesDone = true; BOUNDS = new Set(); drawnAt = kstNow();
   const el = document.getElementById('likeAcc');
   try {
     const get = (u) => fetch(u, { cache: 'no-cache' }).then((r) => r.json());
@@ -178,17 +180,21 @@ async function drawLikes() {
       (MORE[chId]?.[pf] || []).map((t) => `<a class="tag2" href="${tagUrl(pf, t)}" target="_blank" rel="noopener">#${esc(t)}</a>`).join('');
     // 時間帯のボタン：「チェック」と同じ記録（ハブの /chores、その日の id）。書くのは編集用パスワード（チェックと同じ、この端末に保存）
     const now = kstNow(), slots = (tasks) => (tasks || []).map((t, i, a) => {
-      const done = !!DONE[t.id], tmp = done && !!DONE['ai:' + t.id], nx = a[i + 1]?.time || '24:00', cls = done ? 'ok' + (tmp ? ' tmp' : '') : now.hm >= nx ? 'late' : now.hm >= t.time ? 'now' : '';
+      // 締め切り＝次の時間帯、最後（17:00）は 18:00（営業時間の終わり）。「チェック」の lkEndMin と同じ
+      const done = !!DONE[t.id], tmp = done && !!DONE['ai:' + t.id], nx = a[i + 1]?.time || (t.time < '17:00' ? '18:00' : String(+t.time.slice(0, 2) + 1).padStart(2, '0') + t.time.slice(2)), cls = done ? 'ok' + (tmp ? ' tmp' : '') : now.hm >= nx ? 'late' : now.hm >= t.time ? 'now' : '';
+      BOUNDS.add(t.time); BOUNDS.add(nx);
       return `<button type="button" class="tm ${cls}" data-id="${esc(t.id)}" data-tmp="${tmp}" aria-pressed="${done}" title="${esc(t.time)} ${tmp ? tr('AI の仮チェック（押すと確定）', 'AI 임시 체크(누르면 확정)') : done ? tr('済み（押すと戻す）', '완료(누르면 되돌림)') : tr('押すと済み', '누르면 완료')}">${done ? '✓ ' : ''}${esc(t.time)}</button>`;
     }).join('');
     // フォロー解除／フォローのボタン（時刻の左、時刻なし）。「チェック」の人のアイコンのボタンと同じ記録（2026-12-10 remitech「フォロー、フォロワー解除のボタンを追加。チェックのものと連動。位置は時刻の左に」）
     const FWRE = /follow\s*([+-])\s*(\d+)/i;
     const fwIco = (minus) => `<svg class="fwi" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>${minus ? '' : '<line x1="19" x2="19" y1="8" y2="14"/>'}<line x1="22" x2="16" y1="11" y2="11"/></svg>`;
-    const fws = (tasks) => (tasks || []).filter((t) => FWRE.test(t.task)).sort((a, b) => (FWRE.exec(b.task)[1] === '-') - (FWRE.exec(a.task)[1] === '-')).map((t) => {
+    const fws = (tasks, like) => (tasks || []).filter((t) => FWRE.test(t.task)).sort((a, b) => (FWRE.exec(b.task)[1] === '-') - (FWRE.exec(a.task)[1] === '-')).map((t) => {
+      // フォローの締め切りは次のいいねの時間帯（11:55・12:00 → 13:00）。過ぎてまだなら黄の点滅
+      const nx = (like || []).filter((x) => /like/i.test(x.task)).map((x) => x.time).filter((x) => x > t.time).sort()[0] || '18:00', late = !DONE[t.id] && now.hm >= nx; BOUNDS.add(nx);
       const m = FWRE.exec(t.task), done = !!DONE[t.id], tmp = done && !!DONE['ai:' + t.id], lb = (m[1] === '-' ? tr('解除', '언팔로우') : tr('フォロー', '팔로우')) + m[1] + m[2];
-      return `<button type="button" class="tm fw ${done ? 'ok' + (tmp ? ' tmp' : '') : ''}" data-id="${esc(t.id)}" data-tmp="${tmp}" aria-pressed="${done}" aria-label="${esc(lb)}" title="${esc(lb)} ${tmp ? tr('AI の仮チェック（押すと確定）', 'AI 임시 체크(누르면 확정)') : done ? tr('済み（押すと戻す）', '완료(누르면 되돌림)') : tr('押すと済み', '누르면 완료')}">${fwIco(m[1] === '-')}${esc(m[2])}</button>`;
+      return `<button type="button" class="tm fw ${done ? 'ok' + (tmp ? ' tmp' : '') : late ? 'late' : ''}" data-id="${esc(t.id)}" data-tmp="${tmp}" aria-pressed="${done}" aria-label="${esc(lb)}" title="${esc(lb)} ${tmp ? tr('AI の仮チェック（押すと確定）', 'AI 임시 체크(누르면 확정)') : done ? tr('済み（押すと戻す）', '완료(누르면 되돌림)') : tr('押すと済み', '누르면 완료')}">${fwIco(m[1] === '-')}${esc(m[2])}</button>`;
     }).join('');
-    const row = (chId, pf, n, tasks, fw) => `<li><svg aria-label="${pf === 'IG' ? 'Instagram' : 'X'}" role="img"><use href="#ic-${pf}"/></svg><span class="nm">${esc(nm(chId))}</span>${tasks || fw ? `<span class="tms">${fws(fw)}${slots(tasks)}</span>` : ''}${n ? `<span class="n">${esc(n)}<small>${tr('回', '회')}</small></span>` : `<span class="n none">${tr('いいね作業なし', '좋아요 작업 없음')}</span>`}<span class="tags">${tagsOf(chId, pf)}</span></li>`;
+    const row = (chId, pf, n, tasks, fw) => `<li><svg aria-label="${pf === 'IG' ? 'Instagram' : 'X'}" role="img"><use href="#ic-${pf}"/></svg><span class="nm">${esc(nm(chId))}</span>${tasks || fw ? `<span class="tms">${fws(fw, tasks)}${slots(tasks)}</span>` : ''}${n ? `<span class="n">${esc(n)}<small>${tr('回', '회')}</small></span>` : `<span class="n none">${tr('いいね作業なし', '좋아요 작업 없음')}</span>`}<span class="tags">${tagsOf(chId, pf)}</span></li>`;
     const seen = new Set();
     let rows = (ch.lists || []).filter((li) => !li.kind && !li.title).map((li) => {
       const like = (li.tasks || []).filter((t) => /like/i.test(t.task));
@@ -202,6 +208,12 @@ async function drawLikes() {
     el.innerHTML = rows || `<li>${tr('いいね作業はありません', '좋아요 작업이 없습니다')}</li>`;
   } catch { el.innerHTML = `<li>${tr('読みこめませんでした。少し待ってから開きなおしてください。', '불러오지 못했습니다. 잠시 후 다시 열어 주세요.')}</li>`; likesDone = false; }
 }
+// 時間帯の始まり・締め切り（BOUNDS）か日付をまたいだら描き直す（黄の点滅を出す）
+setInterval(() => {
+  if (!drawnAt || document.hidden || document.getElementById('likes').hidden || document.activeElement?.tagName === 'INPUT') return;
+  const n = kstNow();
+  if (n.d !== drawnAt.d || [...BOUNDS].some((b) => drawnAt.hm < b && b <= n.hm)) { likesDone = false; drawLikes(); }
+}, 30000);
 const CHORE_API = (() => { try { return localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores'; } catch { return 'https://remitech-chores.jaykim-can.workers.dev/chores'; } })();
 let DONE = {}, waitCode = null;
 const kstNow = () => { const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()), g = (t) => p.find((x) => x.type === t)?.value || ''; return { d: `${g('year')}-${g('month')}-${g('day')}`, hm: `${g('hour')}:${g('minute')}` }; };
