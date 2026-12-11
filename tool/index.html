@@ -441,6 +441,22 @@
   #counterFullLock[data-on="true"] { background: var(--wood); color: var(--surface); }
   @media (prefers-reduced-motion: reduce) { .counter-full-fill { transition: none; } }
 
+  /* 複数のカウンター（2026-12-11）。名前と数をボタンに出して、押すと切り替わる */
+  .counter-tabs {
+    display: flex; gap: 8px; width: 100%; max-width: 520px; margin: 0 0 12px; padding: 2px;
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .counter-tabs::-webkit-scrollbar { display: none; }
+  .counter-tabs button.chip {
+    flex: 0 0 auto; min-height: 40px; font-size: 14px; white-space: nowrap;
+    display: inline-flex; align-items: baseline; gap: 6px;
+  }
+  .counter-tabs button.chip b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+  .counter-tabs button.chip[data-active="true"] b { color: var(--wood); }
+  .counter-tabs .ct-add { color: var(--text-muted); }
+  #counterDeleteRow[hidden] { display: none; }
+  #counterSettings .field-label { white-space: nowrap; flex: 0 0 auto; }   /* 「音量」「소리」が縦に1字ずつ折れていた */
+
   .counter-name {
     margin: 0 0 4px; text-align: center;
     font-size: 12px; letter-spacing: .12em; color: var(--muted);
@@ -1448,9 +1464,10 @@
   </div>
 
   <div id="counterView" hidden>
+    <div class="counter-tabs" id="counterTabs" aria-label="カウンターの切り替え"></div>
     <p class="counter-name" id="counterNameLabel" hidden></p>
     <div class="counter-stage">
-      <button class="counter-circle" id="counterCircle" aria-label="カウントを増やす" title="タップで+1">
+      <button class="counter-circle" id="counterCircle" aria-label="カウントを増やす" title="タップで+1" data-i18n-title="c.tapone">
         <span class="counter-value" id="counterValue">0</span>
       </button>
       <div class="sparkle-layer" id="sparkleLayer" aria-hidden="true"></div>
@@ -1458,14 +1475,14 @@
 
     <p class="counter-remain" id="counterRemain" hidden></p>
     <div class="counter-controls">
-      <button class="icon-btn counter-minus" id="counterMinus" aria-label="1減らす" title="1減らす">−</button>
-      <button class="chip counter-ctl" id="counterFullBtn">全画面</button>
-      <button class="chip counter-ctl" id="counterResetInline">0に戻す</button>
+      <button class="icon-btn counter-minus" id="counterMinus" aria-label="1減らす" title="1減らす" data-i18n-title="c.minus">−</button>
+      <button class="chip counter-ctl" id="counterFullBtn" data-i18n="c.full">全画面</button>
+      <button class="chip counter-ctl" id="counterResetInline" data-i18n="c.reset">0に戻す</button>
     </div>
 
     <div class="settings" id="counterSettings" data-open="false">
       <div class="field-row">
-        <span class="field-label">目標</span>
+        <span class="field-label" data-i18n="c.goal">目標</span>
         <div class="stepper">
           <button data-goal="-10" aria-label="目標を減らす">−</button>
           <input type="number" id="counterGoal" value="0" min="0" max="100000" inputmode="numeric" placeholder="0">
@@ -1473,11 +1490,15 @@
         </div>
       </div>
       <div class="field-row">
-        <span class="field-label">名前</span>
-        <input type="text" id="counterName" maxlength="12" placeholder="なにを数えるか">
+        <span class="field-label" data-i18n="c.name">名前</span>
+        <input type="text" id="counterName" maxlength="12" placeholder="なにを数えるか" data-i18n-ph="c.nameph">
+      </div>
+      <div class="field-row" id="counterDeleteRow" hidden>
+        <span class="field-label" data-i18n="c.this">このカウンター</span>
+        <button class="chip" id="counterDelete" data-i18n="c.del">消す</button>
       </div>
       <div class="field-row">
-        <span class="field-label">増減幅</span>
+        <span class="field-label" data-i18n="c.step">増減幅</span>
         <div class="stepper">
           <button data-step="-1" data-target="counterStep" aria-label="増減幅を減らす">−</button>
           <input type="number" id="counterStep" value="1" min="1" max="1000" inputmode="numeric">
@@ -1485,28 +1506,28 @@
         </div>
       </div>
       <div class="field-row">
-        <span class="field-label">音</span>
+        <span class="field-label" data-i18n="c.sound">音</span>
         <div class="presets" id="counterSoundPick">
-          <button class="chip" data-sound="beads">数珠</button>
-          <button class="chip" data-sound="wood">木</button>
-          <button class="chip" data-sound="click">カチカチ</button>
-          <button class="chip" data-sound="off">切</button>
+          <button class="chip" data-sound="beads" data-i18n="c.beads">数珠</button>
+          <button class="chip" data-sound="wood" data-i18n="c.wood">木</button>
+          <button class="chip" data-sound="click" data-i18n="c.click">カチカチ</button>
+          <button class="chip" data-sound="off" data-i18n="c.off">切</button>
         </div>
       </div>
       <div class="field-row" id="counterVolRow">
-        <span class="field-label">音量</span>
+        <span class="field-label" data-i18n="c.vol">音量</span>
         <div class="presets" id="counterVolPick">
-          <button class="chip" data-vol="low">小</button>
-          <button class="chip" data-vol="mid">中</button>
-          <button class="chip" data-vol="high">大</button>
+          <button class="chip" data-vol="low" data-i18n="c.low">小</button>
+          <button class="chip" data-vol="mid" data-i18n="c.mid">中</button>
+          <button class="chip" data-vol="high" data-i18n="c.high">大</button>
         </div>
       </div>
       <div class="count-log" id="countLog" hidden>
-        <p class="count-log-head">数え終わった記録</p>
+        <p class="count-log-head" data-i18n="c.log">数え終わった記録</p>
         <ul class="count-log-list" id="countLogList"></ul>
         <div class="count-log-bar">
           <button class="chip" id="countLogCopy">写す</button>
-          <button class="chip" id="countLogClear">消す</button>
+          <button class="chip" id="countLogClear" data-i18n="c.clear">消す</button>
         </div>
       </div>
     </div>
@@ -1921,7 +1942,7 @@
 
 <div class="undo-bar" id="undoBar" hidden>
   <span id="undoText"></span>
-  <button type="button" id="undoBtn">元に戻す</button>
+  <button type="button" id="undoBtn" data-i18n="c.undo">元に戻す</button>
 </div>
 
 <div class="counter-full" id="counterFull" hidden>
@@ -1932,10 +1953,10 @@
     <p class="counter-full-hint" id="counterFullHint">画面のどこでもタップして数える</p>
   </div>
   <div class="counter-full-bar">
-    <button class="icon-btn" id="counterFullMinus" aria-label="1減らす" title="減らす">−</button>
+    <button class="icon-btn" id="counterFullMinus" aria-label="1減らす" title="減らす" data-i18n-title="c.minus">−</button>
     <button class="chip" id="counterFullLock">ロック</button>
-    <button class="chip" id="counterFullReset">0に戻す</button>
-    <button class="chip" id="counterFullClose">閉じる</button>
+    <button class="chip" id="counterFullReset" data-i18n="c.reset">0に戻す</button>
+    <button class="chip" id="counterFullClose" data-i18n="c.close">閉じる</button>
   </div>
 </div>
 
@@ -2033,6 +2054,16 @@
 
   var counterState = { count: 0, step: 1, name: "", sound: "beads", vol: "high" };
 
+  // カウンターの文言を、いまの言語で返す（2026-12-11）。訳の表 I18N はページの後ろで作られるので、
+  // まだ無いときや訳が無いときは日本語のまま。{n} などは vars で埋める
+  function ct(key, ja, vars) {
+    var v = "";
+    try { v = (I18N && I18N[lang] && I18N[lang]["c." + key]) || ""; } catch (e) {}
+    v = v || ja;
+    if (vars) Object.keys(vars).forEach(function (k) { v = v.split("{" + k + "}").join(vars[k]); });
+    return v;
+  }
+
   function loadCounter() {
     try {
       var saved = JSON.parse(localStorage.getItem("maai-counter") || "null");
@@ -2040,17 +2071,41 @@
       if (saved && typeof saved.step === "number") counterState.step = saved.step;
       if (saved && typeof saved.name === "string") counterState.name = saved.name.slice(0, 12);
       if (saved && typeof saved.goal === "number") counterState.goal = clampInt(saved.goal, 0, 100000);
-      if (saved && (VOICES[saved.sound] || saved.sound === "off" || saved.sound === "beads")) counterState.sound = saved.sound;
+      // VOICES と COUNTER_VOL はこの関数を呼ぶ時点でまだ作られていない（後ろで var 宣言）。
+      // 前はここで VOICES[...] を読んで止まり、選んだ音と音量が開き直すたびに既定へ戻っていた（2026-12-11 に直した）
+      if (saved && ["beads", "wood", "click", "off"].indexOf(saved.sound) >= 0) counterState.sound = saved.sound;
       // 2026-09-29: 既定の音を「木」から「数珠」に変えた。前の既定のまま（木）の人は、1回だけ数珠に移す。
       // 自分で「カチカチ」「切」を選んだ人は、そのまま
       if (saved && saved.sound === "wood" && !saved.snd2) counterState.sound = "beads";
       counterState.snd2 = 1;
-      if (saved && COUNTER_VOL[saved.vol]) counterState.vol = saved.vol;
+      if (saved && ["low", "mid", "high"].indexOf(saved.vol) >= 0) counterState.vol = saved.vol;
+      if (saved && Array.isArray(saved.items)) {
+        counterState.items = saved.items.filter(function (it) { return it && typeof it === "object"; }).slice(0, COUNTER_MAX);
+        counterState.cur = typeof saved.cur === "number" ? saved.cur : 0;
+      }
     } catch (e) {}
+    // 複数のカウンター（2026-12-11）。前からの1つは、そのまま1つめになる
+    if (!Array.isArray(counterState.items) || !counterState.items.length) {
+      counterState.items = [{}];
+      counterState.cur = 0;
+    }
+    counterState.cur = Math.min(Math.max(0, counterState.cur | 0), counterState.items.length - 1);
+    syncCurItem();
+  }
+
+  // いま見ているカウンターの値を items に写す。ほかのコードは counterState.count などを直接使うため
+  var COUNTER_MAX = 8;
+  function syncCurItem() {
+    if (!Array.isArray(counterState.items)) return;
+    counterState.items[counterState.cur] = {
+      name: counterState.name || "", count: counterState.count,
+      goal: counterState.goal || 0, step: counterState.step
+    };
   }
 
   function saveCounter() {
     try {
+      syncCurItem();
       localStorage.setItem("maai-counter", JSON.stringify(counterState));
     } catch (e) {}
   }
@@ -2327,6 +2382,8 @@
   function renderCounter() {
     var text = String(counterState.count);
     counterValue.textContent = text;
+    var tabN = counterTabs && counterTabs.querySelector('button[data-active="true"] b');
+    if (tabN) tabN.textContent = counterState.count.toLocaleString();
     if (!counterFullValue) return;
     counterFullValue.textContent = text;
     counterFullValue.setAttribute("data-bump", "true");
@@ -2360,8 +2417,8 @@
     var left = goal - counterState.count;
     counterRemain.hidden = false;
     counterRemain.textContent = left > 0
-      ? "あと " + left.toLocaleString() + " ／ " + goal.toLocaleString()
-      : "目標 " + goal.toLocaleString() + " に到達";
+      ? ct("left", "あと {left} ／ {goal}", { left: left.toLocaleString(), goal: goal.toLocaleString() })
+      : ct("reached", "目標 {goal} に到達", { goal: goal.toLocaleString() });
   }
 
   function setGoal(v) {
@@ -2522,7 +2579,8 @@
   function renderCounterName() {
     var n = counterState.name;
     counterNameLabel.textContent = n;
-    counterNameLabel.hidden = !n;
+    counterNameLabel.hidden = true;   // 名前は上の切り替えボタンに出る
+    if (typeof renderCounterTabs === "function") renderCounterTabs();
     counterFullName.textContent = n;
     counterFullName.hidden = !n;
   }
@@ -2611,12 +2669,12 @@
   function renderLock() {
     counterFull.setAttribute("data-locked", counterLocked ? "true" : "false");
     counterFullLock.setAttribute("data-on", counterLocked ? "true" : "false");
-    counterFullLock.textContent = counterLocked ? "長押しで解除" : "ロック";
+    counterFullLock.textContent = counterLocked ? ct("unlock", "長押しで解除") : ct("lock", "ロック");
     counterFullHint.textContent = counterLocked
-      ? "ロック中。数えません"
+      ? ct("locked", "ロック中。数えません")
       : ((counterState.step === 1
-          ? "画面のどこでもタップして数える"
-          : "画面のどこでもタップして ＋" + counterState.step) + " ／ 長押しで取り消し");
+          ? ct("tap", "画面のどこでもタップして数える")
+          : ct("tapstep", "画面のどこでもタップして ＋{n}", { n: counterState.step })) + " ／ " + ct("hold", "長押しで取り消し"));
   }
 
   counterFullLock.addEventListener("pointerdown", function (e) {
@@ -2711,7 +2769,7 @@
       var head = document.createElement("li");
       head.className = "cl-day";
       var w = document.createElement("span"); w.className = "when";
-      w.textContent = d.day + "　" + d.items.length + "回";
+      w.textContent = d.day + "　" + ct("times", "{n}回", { n: d.items.length });
       var n = document.createElement("span"); n.className = "num";
       n.textContent = d.sum.toLocaleString();
       head.appendChild(w); head.appendChild(n);
@@ -2732,7 +2790,7 @@
   document.getElementById("countLogCopy").addEventListener("click", function (e) {
     e.stopPropagation();
     var btn = e.currentTarget, text = countLogText();
-    function done(ok) { btn.textContent = ok ? "写した" : "写せない"; setTimeout(function () { btn.textContent = "写す"; }, 1600); }
+    function done(ok) { btn.textContent = ok ? ct("copied", "写した") : ct("copyfail", "写せない"); setTimeout(function () { btn.textContent = ct("copy", "写す"); }, 1600); }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
     } else { done(false); }
@@ -2744,26 +2802,30 @@
     renderCountLog();
   });
 
-  function resetCounter() {
-    if (counterState.count === 0) return;
-    undoValue = counterState.count;
+  function pushCountLog(count, name) {
     var d = new Date();
     function p2(n) { return n < 10 ? "0" + n : "" + n; }
     countLog.unshift({
       at: (d.getMonth() + 1) + "/" + d.getDate() + " " + p2(d.getHours()) + ":" + p2(d.getMinutes()),
-      count: counterState.count,
-      name: counterState.name || ""
+      count: count,
+      name: name || ""
     });
     countLog = countLog.slice(0, COUNT_LOG_MAX);
     saveCountLog();
     renderCountLog();
+  }
+
+  function resetCounter() {
+    if (counterState.count === 0) return;
+    undoValue = counterState.count;
+    pushCountLog(counterState.count, counterState.name);
     counterState.count = 0;
     saveCounter();
     renderCounter();
     playReset();              // 実機と同じく、リセットでも機構の音が鳴る。10単位とは別の音（2026-09-22）
     vibrate([6, 10, 6, 10, 6, 14, 6, 20, 40]);   // 音と同じく、細かく震えて最後に一度しっかり
 
-    undoText.textContent = undoValue.toLocaleString() + " を 0 に戻しました";
+    undoText.textContent = ct("undone", "{n} を 0 に戻しました", { n: undoValue.toLocaleString() });
     undoBar.setAttribute("data-in-full", counterFull.hidden ? "false" : "true");
     undoBar.hidden = false;
     clearTimeout(undoTimer);
@@ -2821,7 +2883,117 @@
     }
   });
 
+  // ==================== 複数のカウンター（2026-12-11） ====================
+  // 「腕立て」「スクワット」のように、名前ごとに数・目標・増減幅を別に持つ。音と音量は共通
+  var counterTabs = document.getElementById("counterTabs");
+  var counterDeleteRow = document.getElementById("counterDeleteRow");
+
+  function counterLabel(it, i) {
+    if (it && it.name) return it.name;
+    var base = ct("unnamed", "カウンター");
+    return counterState.items.length > 1 ? base + (i + 1) : base;
+  }
+
+  function renderCounterTabs() {
+    if (!counterTabs || !Array.isArray(counterState.items)) return;
+    syncCurItem();
+    counterTabs.innerHTML = "";
+    counterState.items.forEach(function (it, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.setAttribute("data-i", i);
+      b.setAttribute("data-active", i === counterState.cur ? "true" : "false");
+      b.setAttribute("aria-pressed", i === counterState.cur ? "true" : "false");
+      b.appendChild(document.createTextNode(counterLabel(it, i)));
+      var n = document.createElement("b");
+      n.textContent = (typeof it.count === "number" ? it.count : 0).toLocaleString();
+      b.appendChild(n);
+      counterTabs.appendChild(b);
+    });
+    if (counterState.items.length < COUNTER_MAX) {
+      var add = document.createElement("button");
+      add.type = "button";
+      add.className = "chip ct-add";
+      add.setAttribute("data-add", "1");
+      add.setAttribute("aria-label", ct("addlabel", "カウンターを足す"));
+      add.textContent = ct("add", "＋ 追加");
+      counterTabs.appendChild(add);
+    }
+    if (counterDeleteRow) counterDeleteRow.hidden = counterState.items.length <= 1;
+  }
+
+  function showCurrentCounter() {
+    var it = counterState.items[counterState.cur] || {};
+    counterState.name = typeof it.name === "string" ? it.name.slice(0, 12) : "";
+    counterState.count = typeof it.count === "number" ? it.count : 0;
+    counterState.goal = typeof it.goal === "number" ? clampInt(it.goal, 0, 100000) : 0;
+    counterState.step = typeof it.step === "number" ? clampInt(it.step, 1, 1000) : 1;
+    hideUndo();          // 前のカウンターの「元に戻す」を別のカウンターに当てない
+    endHold();
+    saveCounter();
+    counterNameInput.value = counterState.name;
+    counterGoalInput.value = counterState.goal || "";
+    counterStepInput.value = counterState.step;
+    renderCounterName();
+    renderCounter();
+  }
+
+  function switchCounter(i) {
+    if (i === counterState.cur || !counterState.items[i]) return;
+    syncCurItem();
+    counterState.cur = i;
+    showCurrentCounter();
+  }
+
+  function addCounter() {
+    if (counterState.items.length >= COUNTER_MAX) return;
+    syncCurItem();
+    counterState.items.push({ name: "", count: 0, goal: 0, step: 1 });
+    counterState.cur = counterState.items.length - 1;
+    showCurrentCounter();
+    // 名前を付けてもらうため、設定を開いて名前の欄へ
+    counterSettings.setAttribute("data-open", "true");
+    try { counterNameInput.focus({ preventScroll: true }); } catch (e) {}
+    var last = counterTabs.querySelector('button[data-i="' + counterState.cur + '"]');
+    if (last && last.scrollIntoView) last.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  // 消す前に、数えていたぶんは記録に残す（0に戻すときと同じ）
+  function deleteCounter() {
+    if (counterState.items.length <= 1) return;
+    if (counterState.count > 0) pushCountLog(counterState.count, counterState.name);
+    counterState.items.splice(counterState.cur, 1);
+    counterState.cur = Math.max(0, counterState.cur - 1);
+    showCurrentCounter();
+  }
+
+  // 言語を変えたとき、JS で書いた文言を描き直す
+  function counterApplyLang() {
+    renderCounterTabs();
+    renderCounter();
+    renderCountLog();
+    renderLock();
+    var cp = document.getElementById("countLogCopy");
+    if (cp) cp.textContent = ct("copy", "写す");
+    if (counterTabs) counterTabs.setAttribute("aria-label", ct("switch", "カウンターの切り替え"));
+  }
+
+  counterTabs.addEventListener("click", function (e) {
+    var btn = e.target.closest("button");
+    if (!btn) return;
+    e.stopPropagation();
+    if (btn.getAttribute("data-add")) { addCounter(); return; }
+    switchCounter(parseInt(btn.getAttribute("data-i"), 10));
+  });
+  document.getElementById("counterDelete").addEventListener("click", function (e) {
+    e.stopPropagation();
+    deleteCounter();
+  });
+
   loadCounter();
+  renderSoundPick();
+  renderVolPick();
 
   // --- Drag-to-set (focus dial), physical-timer style ---
   var dragging = false;
@@ -6026,7 +6198,48 @@
       "name.house": "월세 vs 보유", "desc.house": "월세·전세·매매를 비교",
       "name.invest": "주식 vs 부동산", "desc.invest": "주식과 부동산, 어느 쪽이 유리한가",
       "name.settings": "설정", "desc.settings": "백업과 저장된 데이터",
-      "name.about": "계산식과 전제", "desc.about": "각 도구의 계산식과 전제"
+      "name.about": "계산식과 전제", "desc.about": "각 도구의 계산식과 전제",
+      // カウンター（2026-12-11）
+      "c.full": "전체 화면",
+      "c.reset": "0으로",
+      "c.goal": "목표",
+      "c.name": "이름",
+      "c.nameph": "무엇을 셀까",
+      "c.this": "이 카운터",
+      "c.del": "삭제",
+      "c.step": "증감 폭",
+      "c.sound": "소리",
+      "c.beads": "염주",
+      "c.wood": "나무",
+      "c.click": "딸깍",
+      "c.off": "끔",
+      "c.vol": "음량",
+      "c.low": "작게",
+      "c.mid": "보통",
+      "c.high": "크게",
+      "c.log": "다 센 기록",
+      "c.copy": "복사",
+      "c.copied": "복사함",
+      "c.copyfail": "복사 불가",
+      "c.clear": "지우기",
+      "c.lock": "잠금",
+      "c.unlock": "길게 눌러 해제",
+      "c.locked": "잠금 중. 세지 않습니다",
+      "c.tap": "화면 아무 곳이나 탭해서 세기",
+      "c.tapstep": "화면 아무 곳이나 탭해서 +{n}",
+      "c.hold": "길게 누르면 취소",
+      "c.close": "닫기",
+      "c.undo": "되돌리기",
+      "c.undone": "{n}을(를) 0으로 되돌렸습니다",
+      "c.left": "남은 수 {left} / {goal}",
+      "c.reached": "목표 {goal} 달성",
+      "c.unnamed": "카운터",
+      "c.add": "+ 추가",
+      "c.addlabel": "카운터 추가",
+      "c.times": "{n}회",
+      "c.tapone": "탭해서 +1",
+      "c.minus": "1 줄이기",
+      "c.switch": "카운터 전환"
     },
     en: {
       "brand.tag": "Not too close, not too far. Measuring the distance for a decision.",
@@ -6049,7 +6262,48 @@
       "name.house": "Rent vs own", "desc.house": "Compare renting and buying",
       "name.invest": "Stocks vs property", "desc.invest": "Stocks or property, which wins",
       "name.settings": "Settings", "desc.settings": "Backup and saved data",
-      "name.about": "Formulas", "desc.about": "The formula behind each tool"
+      "name.about": "Formulas", "desc.about": "The formula behind each tool",
+      // カウンター（2026-12-11）
+      "c.full": "Full screen",
+      "c.reset": "Reset",
+      "c.goal": "Goal",
+      "c.name": "Name",
+      "c.nameph": "What to count",
+      "c.this": "This counter",
+      "c.del": "Delete",
+      "c.step": "Step",
+      "c.sound": "Sound",
+      "c.beads": "Beads",
+      "c.wood": "Wood",
+      "c.click": "Click",
+      "c.off": "Off",
+      "c.vol": "Volume",
+      "c.low": "Low",
+      "c.mid": "Mid",
+      "c.high": "High",
+      "c.log": "Finished counts",
+      "c.copy": "Copy",
+      "c.copied": "Copied",
+      "c.copyfail": "Can't copy",
+      "c.clear": "Clear",
+      "c.lock": "Lock",
+      "c.unlock": "Hold to unlock",
+      "c.locked": "Locked. Not counting",
+      "c.tap": "Tap anywhere to count",
+      "c.tapstep": "Tap anywhere to add {n}",
+      "c.hold": "Hold to undo",
+      "c.close": "Close",
+      "c.undo": "Undo",
+      "c.undone": "Reset {n} to 0",
+      "c.left": "{left} to go / {goal}",
+      "c.reached": "Goal {goal} reached",
+      "c.unnamed": "Counter",
+      "c.add": "+ Add",
+      "c.addlabel": "Add a counter",
+      "c.times": "{n}×",
+      "c.tapone": "Tap to add 1",
+      "c.minus": "Minus 1",
+      "c.switch": "Switch counter"
     },
     zh: {
       "brand.tag": "不太近，也不太远。测量判断所需的距离。",
@@ -6072,9 +6326,69 @@
       "name.house": "租房与买房", "desc.house": "比较月租、全租与购房",
       "name.invest": "股票与房产", "desc.invest": "股票还是房产更有利",
       "name.settings": "设置", "desc.settings": "备份与已保存的数据",
-      "name.about": "计算式与前提", "desc.about": "各工具的计算式与前提"
+      "name.about": "计算式与前提", "desc.about": "各工具的计算式与前提",
+      // カウンター（2026-12-11）
+      "c.full": "全屏",
+      "c.reset": "归零",
+      "c.goal": "目标",
+      "c.name": "名称",
+      "c.nameph": "要数什么",
+      "c.this": "这个计数器",
+      "c.del": "删除",
+      "c.step": "增减幅度",
+      "c.sound": "声音",
+      "c.beads": "念珠",
+      "c.wood": "木",
+      "c.click": "咔哒",
+      "c.off": "关",
+      "c.vol": "音量",
+      "c.low": "小",
+      "c.mid": "中",
+      "c.high": "大",
+      "c.log": "已完成的记录",
+      "c.copy": "复制",
+      "c.copied": "已复制",
+      "c.copyfail": "无法复制",
+      "c.clear": "清除",
+      "c.lock": "锁定",
+      "c.unlock": "长按解锁",
+      "c.locked": "已锁定，不计数",
+      "c.tap": "点击屏幕任意处计数",
+      "c.tapstep": "点击屏幕任意处 +{n}",
+      "c.hold": "长按撤销",
+      "c.close": "关闭",
+      "c.undo": "撤销",
+      "c.undone": "已将 {n} 归零",
+      "c.left": "还差 {left} / {goal}",
+      "c.reached": "已达到目标 {goal}",
+      "c.unnamed": "计数器",
+      "c.add": "+ 添加",
+      "c.addlabel": "添加计数器",
+      "c.times": "{n}次",
+      "c.tapone": "点击 +1",
+      "c.minus": "减 1",
+      "c.switch": "切换计数器"
     }
   };
+
+  // 最初に見せる言語（2026-12-11）。自分で選んだ言語があればそれ。なければ
+  // ①端末の言語の設定（好きな順に並んだ全部）から、出せる4つのうち最初に合うもの
+  // ②どれも合わなければ、いる地域（端末の時間帯）の言語：ソウル→韓国語、東京→日本語、中国・台湾・香港→中国語
+  // ③それ以外は英語
+  function pickLang() {
+    var ok = { ja: 1, ko: 1, en: 1, zh: 1 };
+    var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
+    for (var i = 0; i < list.length; i++) {
+      var base = String(list[i] || "").toLowerCase().split("-")[0];
+      if (ok[base]) return base;
+    }
+    var tz = "";
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+    if (tz === "Asia/Seoul") return "ko";
+    if (tz === "Asia/Tokyo") return "ja";
+    if (/^Asia\/(Shanghai|Chongqing|Harbin|Urumqi|Hong_Kong|Macau|Taipei)$/.test(tz)) return "zh";
+    return "en";
+  }
 
   var lang = "ja";
   try {
@@ -6082,11 +6396,7 @@
     if (saved) {
       lang = saved;
     } else {
-      var nav = (navigator.language || "").toLowerCase();
-      if (nav.indexOf("ko") === 0) lang = "ko";
-      else if (nav.indexOf("zh") === 0) lang = "zh";
-      else if (nav.indexOf("ja") === 0) lang = "ja";
-      else if (nav) lang = "en";
+      lang = pickLang();
     }
   } catch (e) {}
 
@@ -6129,6 +6439,7 @@
       els[i].setAttribute("aria-label", use);
     }
     if (typeof buildMenu === "function") buildMenu();
+    if (typeof counterApplyLang === "function") counterApplyLang();
     if (typeof currentToolEl !== "undefined" && currentToolEl) {
       currentToolEl.textContent = activeTab === "menu" ? "" : tabLabel(activeTab);
     }

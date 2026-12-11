@@ -13,6 +13,8 @@
 - **index.html を全文読まない。** Grep で行を引き、`Read(offset, limit)` で必要な範囲だけ読む
   - カウンターの音: `function (playClick|playMilestone|knockV|woodRing|counterOut)`、音色 `var VOICES`、音量 `COUNTER_VOL`
   - カウンターの状態: `counterState`
+  - 複数のカウンター: `counterState.items` と `cur`（いま見ている1つは counterState の上の値にも写す `syncCurItem`）。切り替え `switchCounter`
+  - 言語: 最初の言語は `pickLang`（端末の言語→時間帯の地域→英語）。カウンターの文言は `ct(key, 日本語)`、訳は `I18N` の `c.*`
 - 互いに関係ない読み取り・編集は1回の応答にまとめる
 
 ## 必ず守る
