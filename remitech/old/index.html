@@ -791,6 +791,9 @@
   .lkc{ display:block; width:100%; min-height:34px; margin:3px 0; font:inherit; font-size:12.5px; font-variant-numeric:tabular-nums;
     border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); cursor:pointer; }
   .lkc.lkoff{ opacity:.4; filter:grayscale(1); border-style:dashed; cursor:default; }
+  .lkc.lkoff[data-np="true"]{ opacity:.55; cursor:pointer; }  /* 企画なし（投稿管理にリプライ文がない日）。押さなくてよいが押せる */
+  .lktab .lkc small.lknp .sh{ display:none; }
+  .lktab .lkc small.lknp{ display:block; font-size:9px; font-weight:400; line-height:1.1; letter-spacing:0; white-space:nowrap; }
   .lkc[data-on="true"]{ background:var(--sage); border-color:var(--sage); color:#fff; font-weight:700; }
   /* 作業中＝緑の点滅（2026-12-11 remitech「タスクダッシュボードでいま作業中のものは緑の点滅にして」）。AI が作業を始めたら run:<id> を立て（lkAiRun）、終わったら外す（lkAiRunEnd・lkAiDone）。
      30分新しくならなければ消える（止まったまま残らないように）。済み・黒枠・黄の点滅より前に出す */
@@ -7048,6 +7051,14 @@
   // 非アクティブ：chores.json の off:true が初期値。この端末ではダブルクリックで切り替え（localStorage）
   function lkOffMap() { try { return JSON.parse(localStorage.getItem("remitech-lk-off") || "{}") || {}; } catch (err) { return {}; } }
   function lkIsOff(tk) { var m = lkOffMap(); return tk.id in m ? !!m[tk.id] : !!tk.off; }
+  // 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）：投稿管理（/posts）にその日のそのSNSのリプライ文がない日は、
+  // まだのボタンを非アクティブと同じ見た目（灰色の点線・数えない・点滅なし）にして、小さく「企画なし」。押さなくてよいが、ほかの人のコメントに返したときは押して済みにできる。
+  // 中身は外のタスクページ（/remitech/owner/tasks/）がログインで読んで localStorage remitech-lk-noplan {at, map:{日付:{id:1}}} に置き、window.lkNoPlanSet() で描き直す
+  function lkNoPlanMap() { try { var v = JSON.parse(localStorage.getItem("remitech-lk-noplan") || "null"); return v && v.map && v.at > Date.now() - 7 * 864e5 ? v.map : {}; } catch (err) { return {}; } }
+  function lkNoPlan(k, id) { return !!(lkNoPlanMap()[k] || {})[id]; }
+  window.lkNoPlanSet = function () { if (chores && chores.lists && (tab === "likes" || tab === "follow")) renderLikes(); };
+  var LK_NP = { ja: ["企画なし", "なし"], ko: ["기획 없음", "없음"], en: ["No plan", "None"] };
+  function lkNpSmall() { var w = LK_NP[lang] || LK_NP.ja; return '<small class="lknp"><span class="lg">' + esc(w[0]) + '</span><span class="sh">' + esc(w[1]) + '</span></small>'; }  // スマホの細い列は短く
   // 今日の表の列：fm=フォロー解除、fp=フォロー、fc=フォロワー確認、t+時刻、reply
   function lkSlot(tk) {
     var m = /follow\s*([+-])/i.exec(tk.task);
@@ -7158,10 +7169,10 @@
         var k = ymd(d), dd = lkDayDone(k), future = k > today;
         h += '<td data-today="' + (k === today) + '" data-wknd="' + (d.getDay() === 0 || d.getDay() === 6) + '">' +
           lkSorted(li.tasks).filter(function (tk) { return lkShow(tk, k); }).map(function (tk) {
-            var on = !!dd[tk.id], off = lkIsOff(tk);
+            var on = !!dd[tk.id], np = !on && lkNoPlan(k, tk.id), off = lkIsOff(tk) || np;
             if (!future && !off) { total++; if (on) doneN++; }
-            return '<button class="lkc' + (off ? " lkoff" : "") + '" data-d="' + k + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!dd[AI_PRE + tk.id]) + '" data-late="' + (k === today && lkLate(tk, on, off)) + '" data-run="' + (k === today && !on && lkRun(k, tk.id)) + '" data-now="' + (k === today && !on && !off && !lkAnyTime(tk) && nm0 >= toMin(tk.time)) + '"' +
-              (future ? " disabled" : "") + (off ? ' data-off="true"' : "") + ' title="' + esc(tk.task + (on && lkAtText(k, tk.id) ? "\n\u2713 " + lkAtText(k, tk.id) : "")) + '">' + (/follow\s*[+-]\s*\d+/i.test(tk.task) ? lkFwHTML(tk) : (!lkLabel(tk) && /like/i.test(tk.task) ? LK_HEART : "") + esc(lkLabel(tk, true) || tk.time.replace(/^0/, "").replace(":30", "\u00bd").replace(":00", ""))) + (on ? lkAtSmall(k, tk.id) : "") + '</button>';
+            return '<button class="lkc' + (off ? " lkoff" : "") + '"' + (np ? ' data-np="true"' : "") + ' data-d="' + k + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!dd[AI_PRE + tk.id]) + '" data-late="' + (k === today && lkLate(tk, on, off)) + '" data-run="' + (k === today && !on && lkRun(k, tk.id)) + '" data-now="' + (k === today && !on && !off && !lkAnyTime(tk) && nm0 >= toMin(tk.time)) + '"' +
+              (future ? " disabled" : "") + (off ? ' data-off="true"' : "") + ' title="' + esc(tk.task + (on && lkAtText(k, tk.id) ? "\n\u2713 " + lkAtText(k, tk.id) : "")) + '">' + (/follow\s*[+-]\s*\d+/i.test(tk.task) ? lkFwHTML(tk) : (!lkLabel(tk) && /like/i.test(tk.task) ? LK_HEART : "") + esc(lkLabel(tk, true) || tk.time.replace(/^0/, "").replace(":30", "\u00bd").replace(":00", ""))) + (on ? lkAtSmall(k, tk.id) : np ? lkNpSmall() : "") + '</button>';
           }).join("") + '</td>';
       });
       return h + '</tr>';
@@ -7199,9 +7210,9 @@
           if (k === "tg") return tgBtnHTML(tgOf(li));
           var tk = li.tasks.filter(function (x) { return lkSlot(x) === k; })[0];
           if (!tk) return '<span class="lkgap" aria-hidden="true"></span>';
-          var on = !!td[tk.id], off = lkIsOff(tk), late = lkLate(tk, on, off); if (!off) { tAll++; if (on) tDone++; }
-          return '<button class="lkc lkbig' + (lkLabel(tk) ? " lkwide" : "") + (off ? " lkoff" : "") + '"' + (off ? ' data-off="true"' : "") + ' data-d="' + today + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!td[AI_PRE + tk.id]) + '" data-early="' + (nm0 < toMin(tk.time)) + '" data-now="' + (!on && !off && !late && !lkAnyTime(tk) && nm0 >= toMin(tk.time)) + '" data-late="' + late + '" data-run="' + (!on && lkRun(today, tk.id)) + '" title="' + esc(tk.task + (on && lkAtText(today, tk.id) ? "\n\u2713 " + lkAtText(today, tk.id) : "")) + '">' +
-            lkBtnLabel(tk) + (on ? lkAtSmall(today, tk.id) : "") + '</button>';
+          var on = !!td[tk.id], np = !on && lkNoPlan(today, tk.id), off = lkIsOff(tk) || np, late = lkLate(tk, on, off); if (!off) { tAll++; if (on) tDone++; }
+          return '<button class="lkc lkbig' + (lkLabel(tk) ? " lkwide" : "") + (off ? " lkoff" : "") + '"' + (off ? ' data-off="true"' : "") + (np ? ' data-np="true"' : "") + ' data-d="' + today + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!td[AI_PRE + tk.id]) + '" data-early="' + (nm0 < toMin(tk.time)) + '" data-now="' + (!on && !off && !late && !lkAnyTime(tk) && nm0 >= toMin(tk.time)) + '" data-late="' + late + '" data-run="' + (!on && lkRun(today, tk.id)) + '" title="' + esc(tk.task + (on && lkAtText(today, tk.id) ? "\n\u2713 " + lkAtText(today, tk.id) : "")) + '">' +
+            (np ? lkBtnLabel(tk).replace(/<small>[\s\S]*<\/small>$/, "") + lkNpSmall() : lkBtnLabel(tk)) + (on ? lkAtSmall(today, tk.id) : "") + '</button>';
         }).join("") + '</div></div>';
     }).join("");
 
@@ -7268,7 +7279,7 @@
   function lkMenuOpen(b, x, y) {
     lkMenuClose();
     var d = b.getAttribute("data-d"), id = b.getAttribute("data-id"), L = LKM[lang] || LKM.ja;
-    var st = b.getAttribute("data-on") === "true" ? (b.getAttribute("data-tmp") === "true" ? "tmp" : "ok") : "none", off = b.getAttribute("data-off") === "true";
+    var st = b.getAttribute("data-on") === "true" ? (b.getAttribute("data-tmp") === "true" ? "tmp" : "ok") : "none", np = b.getAttribute("data-np") === "true", off = b.getAttribute("data-off") === "true" && !np;
     var m = document.createElement("div"); m.id = "lkMenu"; m.className = "lkmenu"; m.setAttribute("role", "menu");
     var rowEl = b.closest(".lkrow") || b.closest("tr"), nmEl = rowEl && rowEl.querySelector(".lkname b, th.lkacc b");
     var head = ((nmEl ? nmEl.textContent + " " : "") + (b.innerText || b.textContent)).replace(/\s+/g, " ").trim();
@@ -7276,7 +7287,7 @@
       (off ? "" : [["ok", "ok"], ["tmp", "tmp"], ["none", ""]].map(function (o) {
         return '<button role="menuitem" data-st="' + o[0] + '" aria-current="' + (st === o[0]) + '"><i class="' + o[1] + '"></i>' + esc(L[o[0]]) + '</button>';
       }).join("") + '<hr>') +
-      '<button role="menuitem" data-offt="1">' + esc(off ? L.on : L.off) + '</button>';
+      (np ? "" : '<button role="menuitem" data-offt="1">' + esc(off ? L.on : L.off) + '</button>');
     document.body.appendChild(m);
     var r = m.getBoundingClientRect();
     m.style.left = Math.max(6, Math.min(x, innerWidth - r.width - 6)) + "px";
@@ -7313,7 +7324,7 @@
   view.addEventListener("dblclick", function (e) {
     if (tab !== "likes" && tab !== "follow") return;
     var b = e.target.closest(".lkc");
-    if (!b || b.getAttribute("data-off") !== "true") return;
+    if (!b || b.getAttribute("data-off") !== "true" || b.getAttribute("data-np") === "true") return;
     var m = lkOffMap(); m[b.getAttribute("data-id")] = false;
     try { localStorage.setItem("remitech-lk-off", JSON.stringify(m)); } catch (err) {}
     renderLikes();
@@ -7341,7 +7352,7 @@
     if (e.target.closest("#lkNext")) { lkWeek++; renderLikes(); return; }
     var b = e.target.closest(".lkc");
     if (!b || b.disabled || b.classList.contains("lktg")) return;  // Telegram はべつ（上の tg の処理）
-    if (b.getAttribute("data-off") === "true") return; // 非アクティブはダブルクリックで戻す
+    if (b.getAttribute("data-off") === "true" && b.getAttribute("data-np") !== "true") return; // 非アクティブはダブルクリックで戻す（企画なしは押して済みにできる）
     var on = b.getAttribute("data-on") !== "true", tmp = b.getAttribute("data-tmp") === "true", bid = b.getAttribute("data-id"), bd = b.getAttribute("data-d");
     // 仮チェック（黄）を押すと確定（緑）。緑を押すと今までどおり戻す（仮の印も一緒に消す）
     var job = tmp ? function () { return saveChore(bd, AI_PRE + bid, false); }
