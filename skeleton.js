@@ -6,6 +6,7 @@
    - 次に開いたとき、読み込みが終わるまで、その形を本物の色で出す。文字だけ、その文字の色のうすい線にして光らせる。
    - 覚えた形がないとき：ページの中身がもうあれば（響のように、ログインの確認中に隠しているだけ）、いまの画面からその場で作る（live）。
      それもなければ、サイトが用意した主な画面の形（defaults の JSON）を使う。画面の幅が少し違っても、形を広げて合わせる。
+   - 枠は外側の1段だけ出す（ブロックの中にブロックは出さない。2026-12-11）。
    - 0.3秒より早く開くときは見えない。動きを減らす設定なら光らせない。
    使い方：TwSkel.auto({ key, ready, canRecord, live, defaults, imgs })
      key: () => 画面の名前／ready: () => 読み込みが終わったか／canRecord: () => 覚えてよい画面か（省略で ready）
@@ -142,13 +143,24 @@
     d.w = W; return d;
   }
 
+  // ブロックの中にブロックは出さない（2026-12-11 remitech「ロードUIでブロックの中にブロックは要らないかな。シンプルに」）：
+  // 枠・地（種類 0）は外側の1段だけ。その中のカード・ボタン・入力欄・区切り線は省き、中は文字の行・アイコン・画像だけ。
+  // 出すときに省くので、覚えた形・live・各サイトの defaults の JSON のどれにも効く（作りなおし不要）
+  function flat(b) {
+    var outer = [];
+    return b.filter(function (a) {
+      if (a[0] !== 0) return true;
+      for (var k = 0; k < outer.length; k++) { var o = outer[k]; if (a[1] >= o[1] - 1 && a[2] >= o[2] - 1 && a[1] + a[3] <= o[1] + o[3] + 1 && a[2] + a[4] <= o[2] + o[4] + 1) return false; }
+      outer.push(a); return true;
+    });
+  }
   function draw(d) {
     if (!d || el) return false;
     if (!styled) { var st = document.createElement('style'); st.textContent = CSS; (document.head || document.documentElement).appendChild(st); styled = true; }
     el = document.createElement('div'); el.id = 'tw-skel'; el.setAttribute('aria-hidden', 'true');
     el.style.height = Math.max(d.h, innerHeight) + 'px'; el.style.background = d.bg || 'Canvas';
     var h = '', pal = d.c || [], col = function (v) { return typeof v === 'number' ? pal[v] || '' : v; };
-    d.b.forEach(function (a) {
+    flat(d.b).forEach(function (a) {
       a = a.slice(); [6, 7, 10].forEach(function (i) { a[i] = col(a[i]); });
       var pos = 'left:' + a[1] + 'px;top:' + a[2] + 'px;width:' + a[3] + 'px;height:' + a[4] + 'px;' + (a[5] ? 'border-radius:' + a[5] + 'px;' : '');
       if (a[0] === 0) {
