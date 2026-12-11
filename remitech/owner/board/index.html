@@ -542,6 +542,8 @@ const PF_SVG = {
   TG: '<circle cx="12" cy="12" r="12" fill="#27A7E7"/><path d="M5.5 11.7l11.6-4.5c.5-.2 1 .1.8.9l-2 9.3c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.4c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2 0-.3-.3-.1l-6.7 4.2-2.9-.9c-.6-.2-.6-.6.1-.9z" fill="#fff"/>',
 };
 PF_SVG.IGS = PF_SVG.IG;
+// Meta（Business Suite）の予約先は Meta の ∞ の形（2026-12-11 remitech「メタのアイコンにして」。前は青い四角に M）
+PF_SVG.META = '<defs><linearGradient id="igg-m" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0064E0"/><stop offset="1" stop-color="#0082FB"/></linearGradient></defs><path d="M12 12C10 8.6 8 6.8 5.9 6.8 3.6 6.8 2 9.2 2 12.2s1.5 5 3.6 5c2.2 0 4-2.1 6.4-5.2zm0 0c2.4 3.1 4.2 5.2 6.4 5.2 2.1 0 3.6-2 3.6-5s-1.6-5.4-3.9-5.4C16 6.8 14 8.6 12 12z" fill="none" stroke="url(#igg-m)" stroke-width="2.6" stroke-linejoin="round"/>';
 let pfSeq = 0;  // IG のグラデーションの id は1つずつ別にする（スマホでは PC の表が隠れていて、最初の id を参照すると色が出ない）
 // 投稿するツール（2026-12-11 remitech「投稿するプラットフォームを表示する…かーそるのせて詳細」「乗せる位置はコンテンツの右に」「同じプラットフォーム（IGをIGに乗せる場合）は表示しない」
 // 「Typefullyで投稿するなど投稿するプラットフォームを表示すべき。そこで確認しなきゃ」）：行の tool（book_rows.json の tools の鍵）を、コンテンツの右に出す。
