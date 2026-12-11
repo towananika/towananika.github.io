@@ -98,7 +98,8 @@ export function allowWrite(who, kind, key) {
   if (who.owner) return true;
   if (kind === "s") return covers(who.role, accountOfSlot(key));
   if (kind === "m") {
-    const m = /^(skip|ok|own|wip|post)\|(.+)$/.exec(String(key || ""));
+    // need＝要対応（赤の点滅、2026-12-11）。担当の枠なら付け外しできる
+    const m = /^(skip|ok|own|wip|post|need)\|(.+)$/.exec(String(key || ""));
     if (!m) return false;
     if (m[1] === "own") return false;                    // 担当の付け外しはオーナーだけ
     if (m[1] === "ok" && !who.role.green) return false;  // 確定（緑）は green の人だけ
