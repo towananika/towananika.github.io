@@ -127,7 +127,7 @@
   var RID = { nacha: { x: 'nacha|X|reply' }, hiyoko: { x: 'hiyoko|X|reply', ig: 'hiyoko|IG|reply' }, reel: { x: 'reel|X|reply', ig: 'reel|IG|reply' } };
   function rid() { return (RID[proj] || {})[sns] || ''; }
   // 翌朝まとめて返すリプライ（2026-12-10 remitech「ナチャXのリプは９：００に変更」→「前日の投稿につなぐ」）：
-  // NACHA X は 20:00 の投稿へのリプライを翌日 9:00（タスクの「リプライ 9:00」）。タスクの済み（/chores）は翌日の日付で読む・書く。12/10 の投稿から
+  // NACHA X は 20:00 の投稿へのリプライを翌日 9:00 に確認（タスクの「20時リプ・確認 9:00」。2026-12-11 に名前を変えた）。タスクの済み（/chores）は翌日の日付で読む・書く。12/10 の投稿から
   var RNEXT = { nacha: { x: { at: '09:00', from: '2026-12-10' } } };
   function rNext(di) { var r = (RNEXT[proj] || {})[sns]; return r && di >= r.from ? r : null; }
   function rDay(di) { return rNext(di) ? addD(di, 1) : di; }
@@ -458,7 +458,7 @@
     else if (write && !(pending && pending.view)) { var db = el('button', dn ? 'pm-cp' : 'btn sm', dn ? T('投稿済みを取り消す', '게시 완료 취소') : T('リプライ投稿', '답글 게시')); db.type = 'button'; db.addEventListener('click', function () { mark(day, 'reply', db); }); rr.appendChild(db); }
     out.push(rr);
     if (dn) out.push(el('p', 'pm-done', T('✓ リプライ投稿済み ', '✓ 답글 게시 완료 ') + when(dn)));
-    else out.push(el('p', 'pm-meta' + (replyLate(day) ? ' pm-late' : ''), T('リプライの目安 ', '답글 기준 ') + replyWin(day) + (rNext(C.iso(day, mOf(day))) ? T('（翌朝まとめて。タスクの「リプライ ', ' (다음 날 아침에. 태스크 「답글 ') + rNext(C.iso(day, mOf(day))).at.replace(/^0/, '') + T('」）', '」)') : T('（予約投稿のずれも見込んだ時間）', ' (예약 게시 오차 포함)'))));
+    else out.push(el('p', 'pm-meta' + (replyLate(day) ? ' pm-late' : ''), T('リプライの目安 ', '답글 기준 ') + replyWin(day) + (rNext(C.iso(day, mOf(day))) ? T('（翌朝 ', ' (다음 날 아침 ') + rNext(C.iso(day, mOf(day))).at.replace(/^0/, '') + T(' に確認。タスクの「20時リプ」）', ' 확인. 태스크 「20시 답글」)') : T('（予約投稿のずれも見込んだ時間）', ' (예약 게시 오차 포함)'))));
     if (!dn && !write && replyOpen(day)) out.push(el('p', 'pm-meta', T('「リプライ投稿」は、書ける人が押せます', '「답글 게시」는 편집 권한이 있는 사람이 누를 수 있습니다')));
     return out;
   }
