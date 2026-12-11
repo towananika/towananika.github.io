@@ -5862,9 +5862,100 @@
       "eng7": 2,
       "posts7": 2,
       "source": "auto"
+    },
+    {
+      "date": "2026-12-11",
+      "channel": "hiyoko",
+      "platform": "TT",
+      "followers": 193,
+      "hearts": 2291,
+      "videos": 220,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-11",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 384,
+      "following": 257,
+      "views7": 1168,
+      "eng7": 64,
+      "posts7": 13,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-11",
+      "channel": "hiyoko",
+      "platform": "YT",
+      "followers": 99,
+      "videos": 228,
+      "views": 58804,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-11",
+      "channel": "nacha",
+      "platform": "TT",
+      "followers": 54,
+      "hearts": 3703,
+      "videos": 164,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-11",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 125,
+      "following": 70,
+      "views7": 550,
+      "eng7": 34,
+      "posts7": 7,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-11",
+      "channel": "nacha",
+      "platform": "YT",
+      "followers": 32,
+      "videos": 164,
+      "views": 19978,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-11",
+      "channel": "reel",
+      "platform": "X",
+      "followers": 776,
+      "following": 838,
+      "views7": 163,
+      "eng7": 23,
+      "posts7": 7,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-11",
+      "channel": "ret",
+      "platform": "X",
+      "followers": 372,
+      "following": 2166,
+      "views7": 24,
+      "eng7": 0,
+      "posts7": 1,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-11",
+      "channel": "yuyu",
+      "platform": "X",
+      "followers": 30,
+      "following": 13,
+      "views7": 83,
+      "eng7": 1,
+      "posts7": 2,
+      "source": "auto"
     }
   ],
-  "updated": "2026-12-10T06:44:35.147245+00:00",
+  "updated": "2026-12-11T03:25:18.562267+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
@@ -5874,7 +5965,7 @@
     ]
   },
   "daily": {
-    "ran": "2026-12-10T15:43:59+09:00",
+    "ran": "2026-12-11T12:24:46+09:00",
     "ok": 9,
     "failed": []
   }
