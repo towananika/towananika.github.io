@@ -718,9 +718,9 @@
   .lkfwn{ margin-left:3px; font-variant-numeric:tabular-nums; }
   .lkc:not(.lkbig) .lkfw{ width:14px; height:14px; vertical-align:-3px; }
   /* 時間になったらまだの作業は黄の点灯（点滅しない）。30分（リプライは1時間）過ぎてもまだなら下の黄の点滅（2026-12-11 remitech「タスクダッシュボードで時間になったら黄色、優先する、はやくやってほしいのは黄色点滅に」） */
-  .lkc[data-now="true"]:not([data-on="true"]):not([data-late="true"]){ border:2px solid #C9A227; background:color-mix(in srgb,#C9A227 30%,var(--surface)); color:var(--ink); font-weight:700; }
+  .lkc[data-now="true"]:not([data-on="true"]):not([data-late="true"]){ border:2px solid var(--ink); color:var(--ink); font-weight:700; }  /* 時間になったらまだ＝太い黒枠（2026-12-11 remitech「黄色って予約管理と紛らわしいので、統一させたい」→ 黄＝AI、黄の点滅＝今やって、黒枠＝いまの時間） */
   /* 時間が過ぎたのにまだ＝黄の実線が点滅（2026-12-11 remitech「タスクで時間が過ぎて完了されていない場合、黄色の点滅」→ 一度赤にしたが「ダッシュボードで赤点滅はだめ。黄色点滅にして」）。
-     仮チェック（黄の点線が点滅）とは線で見分ける。済み・仮チェックにすると消える。Telegram の共有遅れも同じ */
+     仮チェック（黄の点線✓、点滅しない）とは別。済み・仮チェックにすると消える。Telegram の共有遅れも同じ */
   .lkc[data-late="true"]:not([data-on="true"]){ border:2px solid #C9A227; color:var(--ink); font-weight:700; animation:lkLateBlink 2s steps(1,end) infinite; }
   @keyframes lkLateBlink{ 0%{ background:color-mix(in srgb,#C9A227 48%,var(--surface)); border-color:#C9A227; } 60%{ background:var(--bg); border-color:color-mix(in srgb,#C9A227 40%,var(--line)); } }
   .lkpast{ display:block; width:100%; max-width:none; margin:16px 0 12px; padding:12px; font:inherit; font-size:14px;
@@ -788,7 +788,7 @@
   .lkc.lkoff{ opacity:.4; filter:grayscale(1); border-style:dashed; cursor:default; }
   .lkc[data-on="true"]{ background:var(--sage); border-color:var(--sage); color:#fff; font-weight:700; }
   /* AI が済ませた分は仮チェック（黄・点線）。人が押すと緑（確定）。予約管理と同じ色のきまり（2026-12-10 remitech「AIがやったのは仮チェックをすべき。仮チェックは黄色。私がチェックしたら緑」） */
-  .lkc[data-on="true"][data-tmp="true"]{ background:color-mix(in srgb,#C9A227 16%,var(--surface)); border:1.5px dashed #B8901A; color:#8a6a0c; animation:lkTmpBlink 2s steps(1,end) infinite; }
+  .lkc[data-on="true"][data-tmp="true"]{ background:color-mix(in srgb,#C9A227 16%,var(--surface)); border:1.5px dashed #B8901A; color:#8a6a0c; }  /* 予約管理の「予約完了（AI）」と同じ：黄の点線✓、点滅しない（2026-12-11 色の統一） */
   /* 仮チェックは黄の点滅＝AI がやって本人の確認待ち（2026-12-11 remitech「タスクの点滅は私の確認が必要なとき」「タスクで黄色点滅はAIがやって確認必要」）。押して緑（確定）にすると止まる。2 秒・点いている時間 60%（予約管理の点滅と同じ）、動きを減らす設定でも止めない */
   .lkc[data-tmp="true"][data-early="true"]{ animation:none; }  /* まだ時間になっていない仮チェックは点滅しない（2026-12-11 remitech「確認でまだ時間になっていないのは点滅不要」） */
   @keyframes lkTmpBlink{ 0%{ background:color-mix(in srgb,#C9A227 42%,var(--surface)); } 60%{ background:var(--surface); } }
