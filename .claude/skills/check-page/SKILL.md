@@ -17,6 +17,7 @@ node .claude/skills/check-page/shot.mjs univ/ --wide --full       # PC幅 1280px
 - 出るもの：タイトル、高さ、横はみ出し（⚠）、はじめの200字、JSエラー・コンソールのエラー・404。外のサイト（CDN・API）への通信は止めているので、その失敗は数えない。
 - 見た目は出たPNGを Read で見る。人に見せるスクショは `deviceScaleFactor: 2` で撮り直す。
 - 問題が0件になってから PR にする（`pr-merge` スキル）。
+- 読み込み中の骨組み（`/skeleton.js`）の「初めて開く画面用の形」は `node .claude/skills/check-page/skel-defaults.mjs [univ|remitech]` で作りなおす（`univ/skel/` `remitech/skel/`）。画面の見た目を大きく変えたら作りなおす。
 
 ## AIL
 ```
