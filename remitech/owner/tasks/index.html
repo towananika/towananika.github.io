@@ -80,6 +80,8 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .confirm ul.acc .when2{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
 .confirm ul.acc .what{color:var(--muted);font-weight:400;margin-left:6px}
 .confirm .tm{min-width:64px}
+.confirm .what .day{font-weight:700;color:var(--text)}
+.likes .tm.ok.tmp.early{animation:none}  /* まだ時間になっていない仮チェックは点滅しない（2026-12-11 remitech「確認でまだ時間になっていないのは点滅不要」） */
 .confirm .none{margin:0;color:var(--muted)}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
 @media (max-width:640px){main{padding-block:14px 32px}h1{font-size:1.4rem}.pane{border-radius:8px}}
@@ -199,7 +201,7 @@ async function drawLikes() {
     // 時間帯のボタン：「チェック」と同じ記録（ハブの /chores、その日の id）。書くのは編集用パスワード（チェックと同じ、この端末に保存）
     const now = kstNow(), slots = (tasks) => (tasks || []).map((t, i, a) => {
       // 締め切り＝次の時間帯、最後（17:00）は 18:00（営業時間の終わり）。「チェック」の lkEndMin と同じ
-      const done = !!DONE[t.id], tmp = done && !!DONE['ai:' + t.id], nx = a[i + 1]?.time || (t.time < '17:00' ? '18:00' : String(+t.time.slice(0, 2) + 1).padStart(2, '0') + t.time.slice(2)), cls = done ? 'ok' + (tmp ? ' tmp' : '') : now.hm >= nx ? 'late' : now.hm >= t.time ? 'now' : '';
+      const done = !!DONE[t.id], tmp = done && !!DONE['ai:' + t.id], nx = a[i + 1]?.time || (t.time < '17:00' ? '18:00' : String(+t.time.slice(0, 2) + 1).padStart(2, '0') + t.time.slice(2)), cls = done ? 'ok' + (tmp ? ' tmp' + (now.hm < t.time ? ' early' : '') : '') : now.hm >= nx ? 'late' : now.hm >= t.time ? 'now' : '';
       BOUNDS.add(t.time); BOUNDS.add(nx);
       return `<button type="button" class="tm ${cls}" data-id="${esc(t.id)}" data-tmp="${tmp}" aria-pressed="${done}" title="${esc(t.time)} ${tmp ? tr('AI の仮チェック（押すと確定）', 'AI 임시 체크(누르면 확정)') : done ? tr('済み（押すと戻す）', '완료(누르면 되돌림)') : tr('押すと済み', '누르면 완료')}">${done ? '✓ ' : ''}${esc(t.time)}</button>`;
     }).join('');
@@ -265,9 +267,14 @@ async function drawConfirm(force) {
     const ico = (pf) => (pf === 'X' || pf === 'IG' ? `<svg aria-label="${pf === 'IG' ? 'Instagram' : 'X'}" role="img"><use href="#ic-${pf}"/></svg>` : '<svg aria-hidden="true"></svg>');
     const row = (d, id, tmp) => {
       const x = TASK[id], li = x?.li || {}, tk = x?.tk || { time: '', task: id }, md = +d.slice(5, 7) + '/' + +d.slice(8);
+      // 日付は時刻の前に出す（昨日の「リプライ 17:10」を今日のまだ来ていない時刻と読まないように。2026-12-11 remitech「確認でまだ時間になっていないのは点滅不要」）
+      const yest = new Date(Date.parse(now.d + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
+      const day = d === now.d ? tr('今日', '오늘') : d === yest ? tr('昨日', '어제') : md;
+      // まだ時間になっていない（今日で作業の時刻より前）仮チェックは点滅しない
+      const early = tmp && d === now.d && nm < hm2m(tk.time);
       const name = li.title ? lkTx(li.title) : nm0(li.channel || id.split('|')[0]);
-      return `<li>${ico(li.platform)}<span class="nm">${esc(name)}<span class="what">${esc(x ? what(tk) : id)}</span></span>${d !== kstNow().d ? `<span class="when2">${esc(md)}</span>` : ''}` +
-        `<button type="button" class="tm ${tmp ? 'ok tmp' : 'late'}" data-id="${esc(id)}" data-d="${esc(d)}" data-tmp="${tmp}" aria-pressed="${tmp}" title="${esc(tmp ? tr('AI の仮チェック（押すと確定＝緑）', 'AI 임시 체크(누르면 확정)') : tr('時間が過ぎたのにまだ（押すと済み）', '시간이 지났는데 아직(누르면 완료)'))}">${tmp ? tr('✓ 確定', '✓ 확정') : tr('済み', '완료')}</button></li>`;
+      return `<li>${ico(li.platform)}<span class="nm">${esc(name)}<span class="what"><b class="day">${esc(day)}</b> ${esc(x ? what(tk) : id)}</span></span>` +
+        `<button type="button" class="tm ${tmp ? 'ok tmp' + (early ? ' early' : '') : 'late'}" data-id="${esc(id)}" data-d="${esc(d)}" data-tmp="${tmp}" aria-pressed="${tmp}" title="${esc(tmp ? tr('AI の仮チェック（押すと確定＝緑）', 'AI 임시 체크(누르면 확정)') : tr('時間が過ぎたのにまだ（押すと済み）', '시간이 지났는데 아직(누르면 완료)'))}">${tmp ? tr('✓ 確定', '✓ 확정') : tr('済み', '완료')}</button></li>`;
     };
     // 期限切れ（今日）
     const td = ALL[now.d] || {}, late = [];

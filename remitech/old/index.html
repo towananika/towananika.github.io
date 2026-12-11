@@ -777,6 +777,7 @@
   /* AI が済ませた分は仮チェック（黄・点線）。人が押すと緑（確定）。予約管理と同じ色のきまり（2026-12-10 remitech「AIがやったのは仮チェックをすべき。仮チェックは黄色。私がチェックしたら緑」） */
   .lkc[data-on="true"][data-tmp="true"]{ background:color-mix(in srgb,#C9A227 16%,var(--surface)); border:1.5px dashed #B8901A; color:#8a6a0c; animation:lkTmpBlink 2s steps(1,end) infinite; }
   /* 仮チェックは黄の点滅＝AI がやって本人の確認待ち（2026-12-11 remitech「タスクの点滅は私の確認が必要なとき」「タスクで黄色点滅はAIがやって確認必要」）。押して緑（確定）にすると止まる。2 秒・点いている時間 60%（予約管理の点滅と同じ）、動きを減らす設定でも止めない */
+  .lkc[data-tmp="true"][data-early="true"]{ animation:none; }  /* まだ時間になっていない仮チェックは点滅しない（2026-12-11 remitech「確認でまだ時間になっていないのは点滅不要」） */
   @keyframes lkTmpBlink{ 0%{ background:color-mix(in srgb,#C9A227 42%,var(--surface)); } 60%{ background:var(--surface); } }
   .lkc:disabled{ opacity:.35; cursor:default; }
   @media (max-width:700px){
@@ -7156,7 +7157,7 @@
           var tk = li.tasks.filter(function (x) { return lkSlot(x) === k; })[0];
           if (!tk) return '<span class="lkgap" aria-hidden="true"></span>';
           var on = !!td[tk.id], off = lkIsOff(tk), late = lkLate(tk, on, off); if (!off) { tAll++; if (on) tDone++; }
-          return '<button class="lkc lkbig' + (lkLabel(tk) ? " lkwide" : "") + (off ? " lkoff" : "") + '"' + (off ? ' data-off="true"' : "") + ' data-d="' + today + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!td[AI_PRE + tk.id]) + '" data-now="' + (tk.time === cur && !on && !off && !late) + '" data-late="' + late + '" title="' + esc(tk.task + (on && lkAtText(today, tk.id) ? "\n\u2713 " + lkAtText(today, tk.id) : "")) + '">' +
+          return '<button class="lkc lkbig' + (lkLabel(tk) ? " lkwide" : "") + (off ? " lkoff" : "") + '"' + (off ? ' data-off="true"' : "") + ' data-d="' + today + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!td[AI_PRE + tk.id]) + '" data-early="' + (nm0 < toMin(tk.time)) + '" data-now="' + (tk.time === cur && !on && !off && !late) + '" data-late="' + late + '" title="' + esc(tk.task + (on && lkAtText(today, tk.id) ? "\n\u2713 " + lkAtText(today, tk.id) : "")) + '">' +
             lkBtnLabel(tk) + (on ? lkAtSmall(today, tk.id) : "") + '</button>';
         }).join("") + '</div></div>';
     }).join("");
