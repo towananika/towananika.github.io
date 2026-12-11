@@ -729,6 +729,19 @@ table.grades .ct { font-size: 12px; }
 /* わたしの学び方 */
 table.prof td:nth-child(2) { font-weight: 700; width: 48px; }
 .tips { margin: 8px 0 0; padding-left: 20px; color: var(--ink); font-size: 14px; }
+/* 自己分析（成績 → 🧭）：両はしのものさしで、かたよりを見る */
+.self .selfnow { font-size: 18px; font-weight: 700; margin: 4px 0 2px; color: var(--sea); }
+.specs { list-style: none; padding: 0; margin: 12px 0 4px; display: grid; gap: 10px; }
+@media (min-width: 720px) { .specs { grid-template-columns: 1fr 1fr; } }
+.spec { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.spec p { margin: 0; }
+.spl { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 13px; color: var(--muted); }
+.spl b { font-size: 15px; color: var(--ink); }
+.spl span.on { color: var(--sea); font-weight: 700; }
+.spbar { position: relative; height: 8px; border-radius: 99px; background: var(--sea-soft); margin: 8px 0 6px; }
+.spbar s { position: absolute; top: -2px; bottom: -2px; width: 1px; background: var(--line-strong, #bbb); text-decoration: none; }
+.spbar i { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--sea); border: 2px solid var(--card); box-shadow: 0 0 0 1px var(--sea); }
+.spec.none { opacity: .6; }
 @media (min-width: 960px) {
   .acctp, .letter { max-width: 760px; margin-inline: auto; }
 }
@@ -2651,3 +2664,4 @@ body.uweb .uwnum + .uwsec.alt { padding-top: 64px; }
    下の余白は、下のタブの高さだけ（下に固定のボタン .cta があるページだけ広く）。ゴムのような伸びもなくす */
 body.tabbed main:not(:has(.cta)) { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
 @media (max-width: 700px) { html, body { overscroll-behavior-y: none; } }
+@media (max-width: 600px) { .trmenu { flex-wrap: nowrap; gap: 6px; } .trmenu .back { flex: 1 1 auto; min-width: 0; font-size: 12px; padding: 6px 6px; line-height: 1.3; white-space: normal; } }

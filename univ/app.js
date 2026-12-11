@@ -3152,6 +3152,84 @@
         ${avg ? `<li>${t('学んだ日の平均：{0} 分', avg)}</li>` : ''}
       </ul>`;
   }
+  /* 自己分析（2026-12-11 ひびき「学習結果またはデータに基づいて自分のことを知れるようになってほしい。これは高められることもあるけれど、基本自分の現状を把握するもの。良い悪いよりは偏向」
+     「成績の読み込み、印刷の右に自己分析と提案する」）：成績のメニューの右のボタン → #transcript/me。
+     記録だけから、かたより（傾向）を両はしのものさしで出す。良い・悪いとは言わない。データが少ない軸は「まだ」。提案は下に少しだけ（高めたい時に）。
+     使う記録：S.hr（時間帯ごとの答え）・S.qt（問いの形）・S.time（日ごとの学習時間）・S.log（復習／授業の回数、60日）・S.days（学んだ日）・S.units と S.first（講と最初の点）・S.ret（7日以上あとに覚えていたか） */
+  const inSlotH = (h, [a, b]) => a <= b ? h >= a && h <= b : h >= a || h <= b;
+  function selfData() {
+    const o = { ax: [], n: 0 };
+    // 時間帯：朝・昼 ↔ 夜・深夜（答えた数で）
+    const sl = SLOTS.map(([n, r]) => { const a = [0, 0]; Object.entries(S.hr || {}).forEach(([h, x]) => { if (inSlotH(+h, r)) { a[0] += x[0]; a[1] += x[1]; } }); return { n, ok: a[0], all: a[1] }; });
+    const ans = sl.reduce((a, x) => a + x.all, 0); o.n = ans; o.sl = sl;
+    o.ax.push({ id: 'time', L: '朝・昼', R: '夜・深夜', tL: '朝・昼型', tR: '夜型', need: 30, have: ans, pos: ans ? (sl[2].all + sl[3].all) / ans : 0,
+      why: ans ? t('答えた {0} 問のうち、夜・深夜 {1}%', ans, Math.round((sl[2].all + sl[3].all) / ans * 100)) : '' });
+    // 学ぶ日の形：こまめ ↔ まとめて（30分以上の日に学んだ時間の割合）
+    const tm = Object.values(S.time || {}).filter(x => x > 0), tot = tm.reduce((a, x) => a + x, 0), big = tm.filter(x => x >= 1800).reduce((a, x) => a + x, 0);
+    o.avg = tm.length ? Math.round(tot / tm.length / 60) : 0; o.days = (S.days || []).length;
+    o.ax.push({ id: 'chunk', L: 'こまめ', R: 'まとめて', need: 5, have: tm.length, pos: tot ? big / tot : 0,
+      why: tm.length ? t('学んだ日の平均 {0} 分 · 30分以上の日の時間が {1}%', o.avg, Math.round(big / (tot || 1) * 100)) : '' });
+    // 進む ↔ 復習（最近60日の回数）
+    let rv = 0, fw = 0; Object.values(S.log || {}).forEach(x => { rv += x.r || 0; fw += (x.u || 0) + (x.s || 0); });
+    o.ax.push({ id: 'rev', L: '先へ進む', R: '復習する', need: 10, have: rv + fw, pos: rv + fw ? rv / (rv + fw) : 0,
+      why: rv + fw ? t('最近の {0} 回のうち、復習 {1} 回', rv + fw, rv) : '' });
+    // 広く ↔ 深く（講をした分野）
+    const fk = {}; Object.values(PACKS).forEach(pk => { if (!pk || !pk.levels || !Object.keys(S.units || {}).some(k => k.startsWith(pk.id + '|'))) return;
+      try { sjInfo(pk).forEach(x => (x.sj.units || []).forEach(u => { fk[pk.id + '|' + u.id] = String(x.code).split(' ')[0]; })); } catch (e) { /* なし */ } });
+    const fl = {}; Object.entries(S.units || {}).forEach(([k, v]) => { const f = fk[k]; if (!f || !v) return; const a = fl[f] = fl[f] || { n: 0, fs: [] }; a.n++; const s = (S.first || {})[k]; if (s != null) a.fs.push(s); });
+    const lec = Object.values(fl).reduce((a, x) => a + x.n, 0); o.lec = lec;
+    o.fl = Object.entries(fl).map(([f, x]) => ({ f, n: x.n, sh: x.n / (lec || 1), fs: x.fs.length ? x.fs.reduce((a, v) => a + v, 0) / x.fs.length : null })).sort((a, b) => b.n - a.n);
+    const top = o.fl[0];
+    o.ax.push({ id: 'wide', L: '広く', R: '深く', need: 6, have: lec, pos: top ? top.sh : 0,
+      why: top ? t('講の {0}% が {1} · {2} 分野', Math.round(top.sh * 100), t(fldName(top.f)), o.fl.length) : '' });
+    // 一発 ↔ くり返し（講の最初の1回が 80% に届いたか）
+    const fs = Object.entries(S.first || {}).filter(([k]) => fk[k]).map(([, v]) => v), re = fs.filter(v => v < 80).length;
+    o.ax.push({ id: 'try', L: '1回で通る', R: 'くり返して通る', need: 5, have: fs.length, pos: fs.length ? re / fs.length : 0,
+      why: fs.length ? t('{0} 講のうち、最初の1回で 80% 以上 {1}%', fs.length, Math.round((fs.length - re) / fs.length * 100)) : '' });
+    // 平日 ↔ 週末（学んだ日の曜日。ふつうに散らばると土日は 29%）
+    const ds = (S.days || []).slice(-120), we = ds.filter(d => { const [y, m, x] = d.split('-').map(Number), w = new Date(y, m - 1, x).getDay(); return w === 0 || w === 6; }).length;
+    o.ax.push({ id: 'week', L: '平日', R: '週末', need: 7, have: ds.length, mid: 2 / 7, pos: ds.length ? we / ds.length : 0,
+      why: ds.length ? t('学んだ {0} 日のうち、土日 {1}%（散らばると 29%）', ds.length, Math.round(we / ds.length * 100)) : '' });
+    // 問いの形（正解の多い順）
+    const rows = {}; Object.entries(S.qt || {}).forEach(([k, a]) => { const n = TYPES[k] || k, x = rows[n] = rows[n] || [0, 0]; x[0] += a[0]; x[1] += a[1]; });
+    o.ty = Object.entries(rows).filter(([, a]) => a[1] >= 6).map(([k, a]) => ({ k, r: a[0] / a[1], n: a[1] })).sort((a, b) => b.r - a.r);
+    o.ret = S.ret && S.ret[1] >= 5 ? S.ret[0] / S.ret[1] : null;
+    return o;
+  }
+  function selfPage() {
+    view = 'home'; focus(false); setHash('transcript/me');
+    const d = selfData(), pc = x => Math.round(x * 100) + '%';
+    const lean = a => { const m = a.mid != null ? a.mid : 0.5, v = a.pos - m, w = a.mid != null ? 0.12 : 0.1; return v >= w ? 'R' : v <= -w ? 'L' : ''; };
+    const ok = d.ax.filter(a => a.have >= a.need);
+    const tags = ok.filter(a => lean(a)).sort((a, b) => Math.abs(b.pos - (b.mid != null ? b.mid : 0.5)) - Math.abs(a.pos - (a.mid != null ? a.mid : 0.5))).slice(0, 3).map(a => t(lean(a) === 'R' ? a.tR || a.R : a.tL || a.L));
+    const spec = a => { const has = a.have >= a.need, l = has ? lean(a) : '';
+      return `<li class="spec${has ? '' : ' none'}"><p class="spl"><span class="${l === 'L' ? 'on' : ''}">${t(a.L)}</span><b>${has ? (l ? t(l === 'R' ? a.R : a.L) + ' ' + pc(l === 'R' ? a.pos : 1 - a.pos) : t('まんなか')) : t('まだ')}</b><span class="${l === 'R' ? 'on' : ''}">${t(a.R)}</span></p>
+        <div class="spbar">${a.mid != null ? `<s style="left:${pc(a.mid)}"></s>` : '<s style="left:50%"></s>'}${has ? `<i style="left:${pc(Math.min(1, Math.max(0, a.pos)))}"></i>` : ''}</div>
+        <p class="small">${has ? esc(a.why) : t('あと {0}（{1}）', a.need - a.have, t({ time: '問', chunk: '日', rev: '回', wide: '講', try: '講', week: '日' }[a.id]))}</p></li>`; };
+    // 提案（高めたい時だけ。根拠のある方法から、いまのかたよりに合う3つまで）
+    const A = id => d.ax.find(a => a.id === id), on = id => A(id).have >= A(id).need;
+    const best = d.sl.filter(x => x.all >= 10).map(x => Object.assign({ r: x.ok / x.all }, x)).sort((a, b) => b.r - a.r), tips = [];
+    if (on('rev') && A('rev').pos < 0.2) tips.push(t('復習が少なめです。数日あけて思い出す練習を1回はさむと、長く覚えていやすくなります（Dunlosky ほか 2013）。'));
+    if (on('chunk') && A('chunk').pos > 0.6) tips.push(t('まとめて学ぶ日が多めです。同じ時間なら、何日かに分けたほうが残りやすいことが分かっています（分散学習）。'));
+    if (best.length > 1 && best[0].r - best[best.length - 1].r >= 0.1) tips.push(t('正解がいちばん多いのは「{0}」（{1}）。新しい講はこの時間にすると、最初の1回で通りやすいかもしれません。', t(best[0].n), pc(best[0].r)));
+    if (on('wide') && A('wide').pos > 0.7) tips.push(t('1つの分野が中心です。ときどきほかの分野の講をまぜると、考え方のちがいが見えやすくなります。'));
+    if (on('try') && A('try').pos > 0.5) tips.push(t('くり返して通る講が多めです。本文のあとに自分のことばで1行まとめてから問いに進むと、最初の点が上がりやすくなります（自己説明）。'));
+    const fRow = x => `<tr><th>${FLD[x.f] ? FLD[x.f][0] + ' ' : ''}${esc(t(fldName(x.f)))}</th><td>${pc(x.sh)}</td><td><span class="meter"><i style="width:${pc(x.sh)}"></i></span></td><td class="small">${x.fs != null ? t('最初の点 {0}%', Math.round(x.fs)) : ''}</td></tr>`;
+    app.innerHTML = `
+      <section class="home transcript gr2 self">
+        <div class="where"><button class="back" id="slBack">← <span class="ql">${t('成績')}</span></button><b class="tt">${t('自己分析')}</b></div>
+        <p class="selfnow">${ok.length ? (tags.length ? t('いまのわたし：{0}', tags.join('／')) : t('いまのわたし：どの軸もまんなか')) : t('もう少し学ぶと、ここにあなたのかたよりが出ます。')}</p>
+        <p class="small">${t('良い・悪いではなく、かたより（傾向）です。答え {0} 問 · 学んだ日 {1} 日 · 講 {2} の記録から。', d.n, d.days, d.lec)}</p>
+        <ul class="specs">${d.ax.map(spec).join('')}</ul>
+        ${d.fl.length ? `<h2 class="group">${t('分野のかたより')}</h2><table class="tr prof">${d.fl.slice(0, 8).map(fRow).join('')}</table>` : ''}
+        ${d.n >= 10 ? `<h2 class="group">${t('時間帯')}</h2><table class="tr prof">${d.sl.map(x => `<tr><th>${t(x.n)}</th><td>${pc(x.all / d.n)}</td><td><span class="meter"><i style="width:${pc(x.all / d.n)}"></i></span></td><td class="small">${x.all >= 10 ? t('正解 {0}', pc(x.ok / x.all)) : ''}</td></tr>`).join('')}</table><p class="small">${t('％は答えた数の割合。右は、その時間帯の正解の割合です。')}</p>` : ''}
+        ${d.ty.length ? `<h2 class="group">${t('問いの形')}</h2><table class="tr prof">${d.ty.slice(0, 8).map(x => `<tr><th>${esc(t(x.k))}</th><td>${pc(x.r)}</td><td><span class="meter"><i style="width:${pc(x.r)}"></i></span></td><td class="small">${x.n}</td></tr>`).join('')}</table><p class="small">${t('正解の割合の多い順。右は答えた数です。')}${d.ret != null ? ' ' + t('7日以上たっても覚えていた：{0}', pc(d.ret)) : ''}</p>` : ''}
+        ${tips.length ? `<h2 class="group">${t('提案')}</h2><ul class="tips">${tips.slice(0, 3).map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
+        <p class="small">${t('あなたの記録（この端末と、ログインしていればあなたのクラウド）だけから出しています。ほかの人には見えず、成績にも入りません。')}</p>
+      </section>`;
+    document.getElementById('slBack').onclick = () => transcript();
+    window.scrollTo(0, 0);
+  }
   /* わたしの伸ばしどころ（2026-12-05 ひびき「学生ごとに、すぐ学べること・学びづらいこと・苦手なことを探して伸ばす。学生に合った教育を」）
      目標ごと（目標がない科目は科目ごと）に、講の最初の1回の点と、合格までの回数から3つに分ける：
      よく身についている（最初の点 90%〜 で、ほぼ1回で合格）・ふつう・あと少し（最初の点 80% 未満か、合格まで平均2回以上）。講を2つ以上した目標だけ。
@@ -3260,7 +3338,7 @@
     const gr = z => z.st === 'T' ? 'T' + (tSc(z.x.sj) ? `<small class="tsc">${esc(tSc(z.x.sj))}</small>` : '') : z.st === 'IP' ? t('期末のあと') : z.st === 'F' ? (integ(p).xf[z.x.sj.id] ? 'XF' : 'F') : z.st === 'I' ? 'I' : z.L ? z.L[1] + (z.rep ? ' R' : '') : '—';
     app.innerHTML = `
       <section class="home transcript gr2">
-        <div class="trmenu" role="group" aria-label="${esc(t('成績のメニュー'))}"><button class="back" id="trImp">⬆ ${t('成績を読み込む')}</button><button class="back" id="trPrint">🖨 ${t('成績証明書を印刷')}</button></div>
+        <div class="trmenu" role="group" aria-label="${esc(t('成績のメニュー'))}"><button class="back" id="trImp">⬆ ${t('成績を読み込む')}</button><button class="back" id="trPrint">🖨 ${t('成績証明書を印刷')}</button><button class="back" id="trSelf">🧭 ${t('自己分析')}</button></div>
         <div class="trsel">
           <label><span>${t('年度')}</span><select id="trAy">${ays.map(a => `<option value="${a == null ? '' : a}"${a === cur.ay ? ' selected' : ''}>${ayName(a)}</option>`).join('')}</select></label>
           <label><span>${t('学期')}</span><select id="trTerm">${inAy.map(x => `<option value="${x.k}"${x.k === k ? ' selected' : ''}>${esc(x.name)}${+x.k === r.term && !r.closed[x.k] ? ' · ' + t('いま') : ''}</option>`).join('')}</select></label>
@@ -3275,6 +3353,7 @@
       </section>`;
     document.getElementById('trPrint').onclick = printTranscript;
     document.getElementById('trImp').onclick = () => importPage();
+    document.getElementById('trSelf').onclick = () => selfPage();
     document.getElementById('trTerm').onchange = e => transcript(e.target.value);
     document.getElementById('trAy').onchange = e => { const a = e.target.value === '' ? null : +e.target.value, x = T.filter(y => y.ay === a); transcript(x.length ? x[x.length - 1].k : undefined); };
     window.scrollTo(0, 0);
@@ -4666,7 +4745,7 @@
       if (k === 'review' && ok) return reviewPage();
       if (k === 'map' && ok) return mapPage(arg);
       if (k === 'register' && ok) return regScreen();
-      if (k === 'transcript' && ok) return arg === 'import' ? importPage() : transcript();
+      if (k === 'transcript' && ok) return arg === 'import' ? importPage() : arg === 'me' ? selfPage() : transcript();
       if (k === 'grad' && ok) return arg === 'sim' ? simPage() : arg === 'rules' ? gradRulesPage() : gradPage();
       if (k === 'status' && ok) { const s0 = enrollInfo(pack()).st; return arg === 'fee' ? feePage() : arg === 'major' && p && p.id === UNI ? planPage() : arg === 'leave' && ['in', 'rest'].includes(s0) ? leavePage() : arg === 'quit' && ['in', 'rest', 'leave'].includes(s0) ? quitPage() : statusPage(); }
       if (k === 'mypage') return myPage(arg);
