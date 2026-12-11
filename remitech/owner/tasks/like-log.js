@@ -1,5 +1,6 @@
 // いいね分析・予測（2026-12-11 remitech「良いね分析と予測タブをタスクについて」「いいね作業によってフォローしてくれる率を計算できるはず」）
-// いいね・フォローした相手ごとに「有効ないいね（こちらを見に来て、いいねかフォローを返す）」になる見込み（予測）と理由を記録し、
+// いいね・フォローした相手ごとに、フォローバックしてくれる予想確率（pred）と理由を記録し、
+// （2026-12-11 remitech「いいねするときに、このユーザーが良いねしたときフォローバック？してくれる予想確率を設定する。また、７日以内にフォローバックしてくれたのかを」）
 // あとで結果（フォロー返し・いいね返し）を入れて、フォロー返し率と予測の当たり具合を出す。
 //
 // 置き場所：ハブの /posts（KV）。プロジェクトごと・月ごとの文書 likes-YYYY-MM（投稿管理と同じ口。公開リポジトリには置かない）。
@@ -15,7 +16,7 @@ import { tr } from '/remitech/owner/owner-nav.js?v=15';
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
 const PROJ = { hiyoko: 'HIYOKO', nacha: 'NACHA', reel: 'REEL', yuyu: 'Yuyu Kannondo', ret: 'RET' };
-const CHECK_DAYS = 3;  // 結果を見る目安（いいねした日から3日後）
+const CHECK_DAYS = 7;  // 結果を見る期間：いいねした日から7日以内にフォローバックしたか（7日たったら確かめる）
 const ACTS = ['like', 'follow', 'both'];
 const kstDay = (ms = Date.now()) => new Date(ms + 9 * 36e5).toISOString().slice(0, 10);
 const prevMonth = (ym) => { const [y, m] = ym.split('-').map(Number); return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`; };
@@ -86,12 +87,14 @@ const rate = (a, b) => (b ? `<b>${pct(a, b)}%</b> <small>${a}/${b}</small>` : '<
 function stats(items) {
   const liked = items.filter((x) => x.act !== 'follow'), lc = liked.filter((x) => x.res);
   const chk = items.filter((x) => x.res), eff = chk.filter((x) => x.res.fb || x.res.lb);
-  const pr = chk.filter((x) => typeof x.pred === 'number'), hit = pr.filter((x) => (x.pred >= 50) === !!(x.res.fb || x.res.lb));
+  const pr = chk.filter((x) => typeof x.pred === 'number'), hit = pr.filter((x) => (x.pred >= 50) === !!x.res.fb);  // 予測はフォローバックの確率なので、当たり＝フォローバックと比べる
   const allPr = items.filter((x) => typeof x.pred === 'number');
   return {
     n: items.length, chk: chk.length, liked: liked.length, lchk: lc.length, lfb: lc.filter((x) => x.res.fb).length,
     eff: eff.length, pr: pr.length, hit: hit.length,
     predAvg: allPr.length ? Math.round(allPr.reduce((s, x) => s + x.pred, 0) / allPr.length) : null,
+    // 結果のある相手での予測の平均（実際のフォロー返し率と並べる）
+    predChk: pr.length ? Math.round(pr.reduce((s, x) => s + x.pred, 0) / pr.length) : null,
   };
 }
 function flat(docs) {
@@ -134,8 +137,8 @@ const ACT_LB = () => ({ like: tr('いいね', '좋아요'), follow: tr('フォ�
 
 function table(title, rows, keyName) {
   if (!rows.length) return '';
-  return `<h3>${esc(title)}</h3><div class="card tbl"><table><thead><tr><th>${esc(keyName)}</th><th>${tr('相手', '상대')}</th><th>${tr('フォロー返し率', '맞팔로우율')}</th><th>${tr('有効率', '유효율')}</th><th title="${tr('有効ないいねになる見込みの平均', '유효 좋아요 가능성 평균')}">${tr('予測', '예측')}</th></tr></thead><tbody>` +
-    rows.map(([k, s]) => `<tr><th scope="row">${esc(k)}</th><td>${s.n}<small>${s.chk < s.n ? ' ' + tr('確認', '확인') + ' ' + s.chk : ''}</small></td><td>${rate(s.lfb, s.lchk)}</td><td>${rate(s.eff, s.chk)}</td><td>${s.predAvg === null ? '<small>—</small>' : s.predAvg + '%'}</td></tr>`).join('') + '</tbody></table></div>';
+  return `<h3>${esc(title)}</h3><div class="card tbl"><table><thead><tr><th>${esc(keyName)}</th><th>${tr('相手', '상대')}</th><th title="${tr('フォローバックの予想確率の平均', '맞팔로우 예상 확률 평균')}">${tr('予測', '예측')}</th><th>${tr('フォロー返し率', '맞팔로우율')}</th><th title="${tr('フォローかいいねを返してくれた率', '팔로우나 좋아요를 돌려준 비율')}">${tr('いいね返しも', '좋아요 답례 포함')}</th></tr></thead><tbody>` +
+    rows.map(([k, s]) => `<tr><th scope="row">${esc(k)}</th><td>${s.n}<small>${s.chk < s.n ? ' ' + tr('確認', '확인') + ' ' + s.chk : ''}</small></td><td>${s.predAvg === null ? '<small>—</small>' : s.predAvg + '%'}</td><td>${rate(s.lfb, s.lchk)}</td><td>${rate(s.eff, s.chk)}</td></tr>`).join('') + '</tbody></table></div>';
 }
 const groupBy = (items, fn) => { const m = new Map(); for (const x of items) { const k = fn(x); if (!k) continue; if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return [...m].map(([k, v]) => [k, stats(v)]).sort((a, b) => b[1].n - a[1].n); };
 
@@ -152,13 +155,13 @@ function render(el, docs) {
   const s = stats(items), lonly = stats(items.filter((x) => x.act === 'like')), lboth = stats(items.filter((x) => x.act === 'both'));
   const waitN = items.filter((x) => !x.res && x.date <= due).length, notYet = items.filter((x) => !x.res && x.date > due).length;
   // 見出しの数：いいねした相手のうち、フォローしてくれた率
-  const hero = `<div class="card hero"><div class="big"><span class="lbl">${tr('フォロー返し率', '맞팔로우율')}</span><span class="num">${s.lchk ? pct(s.lfb, s.lchk) + '%' : '—'}</span><span class="sub2">${s.lchk ? tr(`いいねした相手 ${s.lchk}人のうち ${s.lfb}人がフォロー`, `좋아요한 상대 ${s.lchk}명 중 ${s.lfb}명이 팔로우`) : tr('まだ結果がありません（いいねから' + CHECK_DAYS + '日後に確認）', '아직 결과가 없습니다(좋아요 ' + CHECK_DAYS + '일 후 확인)')}</span></div>` +
-    `<dl class="kpis"><div><dt>${tr('有効ないいね率', '유효 좋아요율')}</dt><dd>${rate(s.eff, s.chk)}</dd></div>` +
-    `<div><dt>${tr('予測の当たり', '예측 적중')}</dt><dd>${rate(s.hit, s.pr)}</dd></div>` +
+  const hero = `<div class="card hero"><div class="big"><span class="lbl">${tr('フォロー返し率', '맞팔로우율')}</span><span class="num">${s.lchk ? pct(s.lfb, s.lchk) + '%' : '—'}</span><span class="sub2">${s.lchk ? tr(`いいねした相手 ${s.lchk}人のうち ${s.lfb}人が7日以内にフォロー`, `좋아요한 상대 ${s.lchk}명 중 ${s.lfb}명이 7일 안에 팔로우`) + (s.predChk === null ? '' : tr(`（予測は平均 ${s.predChk}%）`, `(예측 평균 ${s.predChk}%)`)) : tr('まだ結果がありません（いいねから' + CHECK_DAYS + '日たったら確認）', '아직 결과가 없습니다(좋아요 ' + CHECK_DAYS + '일 후 확인)')}</span></div>` +
+    `<dl class="kpis"><div><dt>${tr('予測の当たり', '예측 적중')}</dt><dd>${rate(s.hit, s.pr)}</dd></div>` +
+    `<div><dt>${tr('いいね返しも含めた率', '좋아요 답례 포함 비율')}</dt><dd>${rate(s.eff, s.chk)}</dd></div>` +
     `<div><dt>${tr('いいねだけ → フォロー', '좋아요만 → 팔로우')}</dt><dd>${rate(lonly.lfb, lonly.lchk)}</dd></div>` +
     `<div><dt>${tr('いいね＋フォロー → フォロー', '좋아요+팔로우 → 팔로우')}</dt><dd>${rate(lboth.lfb, lboth.lchk)}</dd></div>` +
     `<div><dt>${tr('記録した相手', '기록한 상대')}</dt><dd><b>${s.n}</b> <small>${tr('確認待ち', '확인 대기')} ${waitN}・${tr('まだ早い', '아직 이름')} ${notYet}</small></dd></div></dl>` +
-    `<p class="foot">${tr(`有効ないいね＝こちらを見に来て、いいねかフォローを返してくれたこと。結果はいいねから${CHECK_DAYS}日後に見る。予測の当たり＝見込み50%以上を「来る」として、実際と合った割合。`, `유효 좋아요 = 우리를 보러 와서 좋아요나 팔로우를 돌려준 것. 결과는 좋아요 ${CHECK_DAYS}일 후에 본다. 예측 적중 = 가능성 50% 이상을 "온다"로 보고 실제와 맞은 비율.`)}</p></div>`;
+    `<p class="foot">${tr(`予測＝いいねするときに付ける「フォローバックしてくれる確率」。結果＝いいねから${CHECK_DAYS}日以内にフォローバックしたか（${CHECK_DAYS}日たったら確かめる）。予測の当たり＝予測50%以上を「フォローバックする」として、実際と合った割合。`, `예측 = 좋아요할 때 붙이는 "맞팔로우해 줄 확률". 결과 = 좋아요 후 ${CHECK_DAYS}일 안에 맞팔로우했는지(${CHECK_DAYS}일 지나면 확인). 예측 적중 = 예측 50% 이상을 "맞팔로우한다"로 보고 실제와 맞은 비율.`)}</p></div>`;
   // 日ごと（いいねした日）のフォロー返し率：棒（1系列なので色は1つ）。結果のない日は灰色の点線
   const byDay = groupBy(items, (x) => x.date).sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(-14);
   const bars = `<h3>${tr('いいねした日ごとのフォロー返し率', '좋아요한 날별 맞팔로우율')}</h3><div class="card"><div class="bars" role="img" aria-label="${tr('日ごとのフォロー返し率', '날별 맞팔로우율')}">` +
@@ -171,7 +174,7 @@ function render(el, docs) {
   // 予測の見込み別：見込みが高いほど本当に来ているか
   const B = [[0, 29, '0–29%'], [30, 59, '30–59%'], [60, 100, '60–100%']];
   const cal = B.map(([a, b, l]) => [l, stats(items.filter((x) => typeof x.pred === 'number' && x.pred >= a && x.pred <= b))]).filter(([, x]) => x.n);
-  const tCal = table(tr('見込み別（予測が合っているか）', '예측 구간별(예측이 맞는지)'), cal, tr('見込み', '예측'));
+  const tCal = table(tr('予測の確率別（予測どおりフォローバックしているか）', '예측 확률별(예측대로 맞팔로우하는지)'), cal, tr('予測', '예측'));
   // 記録（新しい回から）。結果はここで選んでも入れられる
   const rounds = [];
   for (const [p, doc] of docs) if (FILTER === 'all' || FILTER === p) for (const d of doc.days || []) for (const r of d.rounds || []) rounds.push({ p, date: d.date, r });
@@ -181,7 +184,7 @@ function render(el, docs) {
     const st = stats(r.items || []), canCheck = date <= due;
     const from = md(kstDay(Date.parse(date + 'T00:00:00+09:00') + CHECK_DAYS * 864e5));
     return `<details class="card rnd"${i === 0 ? ' open' : ''}><summary><b>${md(date)}${date === today ? ' ' + tr('今日', '오늘') : ''}${r.slot ? ' ' + esc(r.slot) : ''}</b> ${esc(chName(p, r.ch))}${r.strategy ? ` <span class="strat">${esc(r.strategy)}</span>` : ''} <span class="meta">${st.n}${tr('人', '명')} · ${tr('確認', '확인')} ${st.chk}${st.lchk ? ' · ' + tr('フォロー返し', '맞팔로우') + ' ' + pct(st.lfb, st.lchk) + '%' : ''}${!canCheck && st.chk < st.n ? ' · ' + tr(`${from}から確認`, `${from}부터 확인`) : ''}</span></summary><ul class="its">` +
-      (r.items || []).map((it) => `<li><a class="ac" href="${esc(profUrl(r.ch, it.acct))}" target="_blank" rel="noopener">${esc(it.acct)}</a><span class="act">${esc(AL[it.act] || it.act)}</span>${it.tag ? `<span class="tg">#${esc(it.tag)}</span>` : ''}${typeof it.pred === 'number' ? `<span class="pd" title="${tr('有効ないいねになる見込み', '유효 좋아요가 될 가능성')}">${it.pred}%</span>` : ''}` +
+      (r.items || []).map((it) => `<li><a class="ac" href="${esc(profUrl(r.ch, it.acct))}" target="_blank" rel="noopener">${esc(it.acct)}</a><span class="act">${esc(AL[it.act] || it.act)}</span>${it.tag ? `<span class="tg">#${esc(it.tag)}</span>` : ''}${typeof it.pred === 'number' ? `<span class="pd" title="${tr('フォローバックの予想確率', '맞팔로우 예상 확률')}">${it.pred}%</span>` : ''}` +
         `<select class="rs" aria-label="${tr('結果', '결과')}" data-p="${esc(p)}" data-d="${esc(date)}" data-a="${esc(it.acct)}" data-v="${resKey(it.res)}">${RES_OPTS().map(([v, l]) => `<option value="${v}"${resKey(it.res) === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` +
         `${it.why ? `<span class="why">${esc(it.why)}</span>` : ''}</li>`).join('') + '</ul></details>';
   }).join('');

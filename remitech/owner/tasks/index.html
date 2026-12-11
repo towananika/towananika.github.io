@@ -193,7 +193,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   <!-- いいね分析・予測（2026-12-11 remitech「良いね分析と予測タブをタスクについて」「いいね作業によってフォローしてくれる率を計算できるはず」）。中身は like-log.js、記録はハブの /posts（likes-YYYY-MM） -->
   <section class="likes ana" id="analysis" hidden>
     <h2 data-ko="좋아요 분석·예측">いいね分析・予測</h2>
-    <p class="when" data-ko="좋아요·팔로우한 상대별로 예측(유효 좋아요가 될 가능성)과 결과를 기록해, 맞팔로우율과 예측 적중을 본다.">いいね・フォローした相手ごとに、予測（有効ないいねになる見込み）と結果を記録して、フォロー返し率と予測の当たりを見る。</p>
+    <p class="when" data-ko="좋아요한 상대별로 맞팔로우 예상 확률과, 7일 안에 맞팔로우했는지를 기록해 맞팔로우율과 예측 적중을 본다.">いいねした相手ごとに、フォローバックの予想確率と、7日以内にフォローバックしたかを記録して、フォロー返し率と予測の当たりを見る。</p>
     <div id="anaBody"><div class="card" data-ko="불러오는 중…">読みこみ中…</div></div>
   </section>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -437,10 +437,10 @@ function showSub() {
   for (const [el, on] of [['subCheck', dash], ['subConf', cf], ['subLikes', lk], ['subAna', an]]) { const a = document.getElementById(el); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   if (lk) drawLikes();
   if (cf) drawConfirm(true);
-  if (an) import('./like-log.js?v=1').then((m) => m.draw(true));
+  if (an) import('./like-log.js?v=2').then((m) => m.draw(true));
 }
 // いいね分析の記録用（likeLog.add など）は、どのタブでも使えるように読んでおく
-import('./like-log.js?v=1').catch(() => {});
+import('./like-log.js?v=2').catch(() => {});
 // ⓘ：押すと色の意味、もう一度か外を押すと閉じる
 { const ib = document.getElementById('infoBtn'), ip = document.getElementById('infoPop');
   const setI = (on) => { ip.hidden = !on; ib.setAttribute('aria-expanded', on); };
