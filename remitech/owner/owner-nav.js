@@ -55,7 +55,7 @@ if (onOwnerPage() || onStaffPage()) document.documentElement.classList.add('owne
   const st = document.createElement('style');
   st.textContent = '.sk{display:grid;gap:10px}.sk i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,rgba(128,128,140,.14) 30%,rgba(128,128,140,.26) 50%,rgba(128,128,140,.14) 70%);background-size:300% 100%;animation:sk-shine 1.4s ease-in-out infinite}' +
     '.sk .k{height:84px;border-radius:12px}.sk .h{height:28px;width:40%;border-radius:8px}.sk .w8{width:80%}.sk .w6{width:60%}.sk .w4{width:40%}' +
-    '#sk-wait{display:none;position:fixed;inset:0;pointer-events:none;overflow:hidden}html.owner-wait.sk-slow #sk-wait{display:block;visibility:visible}#sk-wait .bar{height:56px;border-radius:0;margin-bottom:20px}#sk-wait .sk{max-width:1080px;margin:0 auto;padding:0 16px 24px}#sk-wait .sk:first-child{max-width:none;padding:0}' +
+    '#sk-wait{display:none;position:fixed;inset:0;pointer-events:none;overflow:hidden}html.owner-wait.sk-slow #sk-wait{display:block;visibility:visible}#sk-wait .bar{height:56px;border-radius:0;margin-bottom:20px}#sk-wait .sk{max-width:1080px;margin:0 auto;padding:0 16px 24px}#sk-wait .sk:first-child{max-width:none;padding:0}html.tw-snap #sk-wait{display:none!important}' +
     '@keyframes sk-shine{from{background-position:100% 0}to{background-position:0 0}}@media (prefers-reduced-motion:reduce){.sk i{animation:none}}';
   document.head.appendChild(st);
   if (document.documentElement.classList.contains('owner-wait')) {
@@ -63,6 +63,13 @@ if (onOwnerPage() || onStaffPage()) document.documentElement.classList.add('owne
     const add = () => document.body.insertAdjacentHTML('beforeend', '<div id="sk-wait" aria-hidden="true"><div class="sk"><i class="bar"></i></div><div class="sk"><i class="h"></i><i class="w6"></i><i class="k"></i><i class="k"></i><i class="k"></i></div></div>');
     if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
   }
+}
+// 前に開いたときの、このページの本当の形の骨組みがあれば、それを出す（/skeleton.js。2026-12-11 remitech「ロードするUIにあわせて、ロードUIをやったほうがいいかも」）。
+// 読み込み終わり＝ログインの確認が済み、ページの中の .sk（いつもの骨組み）が見えなくなったとき
+{
+  const s = document.createElement('script'); s.src = '/skeleton.js?v=1';
+  s.onload = () => window.TwSkel?.auto({ key: location.pathname, ready: () => !document.documentElement.classList.contains('owner-wait') && ![...document.querySelectorAll('main .sk')].some((e) => e.offsetParent) });
+  document.head.appendChild(s);
 }
 export const skel = (n = 3) => `<div class="sk" role="status" aria-label="${esc(tr('読みこんでいます…', '불러오는 중…'))}"><i class="w4"></i>${'<i class="k"></i>'.repeat(n)}</div>`;
 // アカウントのメニュー
