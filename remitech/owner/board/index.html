@@ -183,7 +183,15 @@ body.assign .d:is(button):hover{background:color-mix(in srgb,var(--oth) 22%,tran
 button.d[aria-busy="true"]{opacity:.5;pointer-events:none}
 /* 知らせは画面の上に重ねて出す（出ても消えても表がずれない。動きのアニメーションもなし。2026-12-07 remitech指定） */
 .out{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:26;width:max-content;max-width:calc(100vw - 24px);margin:0;padding:10px 14px;border:1.5px solid var(--warn);border-radius:10px;background:var(--panel);color:var(--text);font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
-.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;color:var(--muted);margin:10px 0 0}
+.legend{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--muted);margin:10px 0 0}
+/* 凡例は3段：押すたびに次へ（まだ→予約済み→投稿確認）／途中／注意・しない（2026-12-11 remitech 案A） */
+.legend .lgrow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.legend .lgrow>em{font-style:normal;font-weight:700;color:var(--text);min-width:7.5em}
+.legend .arr{color:var(--muted)}
+#lgWips{display:contents}
+@media (max-width:640px){.legend .lgrow>em{flex-basis:100%}}
+/* 色は信号（ウィーン条約の信号・ISO 3864 の安全色）と同じ意味にそろえる（2026-12-11 remitech「交通ルールの国際的に共通するようなものを取り入れたい」）。新しい印もこの意味で色を選ぶ */
+.hint.traffic b{font-weight:700}.hint.traffic .tg{color:var(--ok)}.hint.traffic .ty{color:var(--wip)}.hint.traffic .tr{color:var(--bad)}.hint.traffic .tb{color:var(--blue)}
 .help{margin:0 0 12px}
 /* 説明は説明書ページ（guide/）へ分けた。ボードの下には凡例と押し方の1行だけ（2026-12-04 remitech指定） */
 .hint{margin:10px 0 0;font-size:13px;color:var(--muted)}
@@ -275,8 +283,9 @@ a.jump{text-decoration:none;display:inline-block}
     <div class="sk" id="bsk" role="status" aria-label="読みこんでいます…" data-ko-label="불러오는 중…" style="margin:8px 0 16px"><i class="w4"></i><i class="k"></i><i class="k"></i><i class="k"></i></div>
     <div class="board" id="board"><table id="tbl"></table></div>
     <div class="dayview" id="dayView"><div class="daynav"><button type="button" id="dayPrev" aria-label="前の7日">‹</button><b id="dayLabel"></b><button type="button" id="dayNext" aria-label="次の7日">›</button></div><div id="dayList"></div></div>
-    <p class="hint" data-t="hint">丸を押す＝予約済み ・ ダブルクリック／長押し＝仮チェック・投稿しない（選ぶ）</p>
-    <div class="legend" id="legend"><span id="lgNpItem" hidden><i class="d np"></i><b data-t="lgNp">企画なし</b></span><span id="lgPrepItem" hidden><i class="d prep"></i><b data-t="lgPrep">アップロード準備中（画像がまだ）</b></span><span id="lgMadeItem" hidden><i class="d made"></i><b data-t="lgMade">アップロード準備完了（あとは予約するだけ）</b></span><span id="lgTmpItem" hidden><i class="d tmp">✓</i><b data-t="lgTmp">仮チェック（オーナーが確定する）</b></span><span><i class="d ok">✓</i><b data-t="lgOk">予約済み</b></span><span><i class="d"></i><b data-t="lgTodo">まだ（押すと予約済み）</b></span><span id="lgSkips"></span><span><i class="d late"></i><b data-t="lgLate">過ぎたのに予約なし</b></span><span><i class="d off"></i><b data-t="lgOff">予定なし</b></span><span><i class="d oth"></i><b data-t="lgOth">ほかの人の担当（紫の点線）</b></span></div>
+    <p class="hint" data-t="hint">丸を押す＝次へ進む</p>
+    <div class="legend" id="legend"><div class="lgrow"><em data-t="lgRowFlow">押すたびに次へ</em><span><i class="d"></i><b data-t="lgTodo">まだ</b></span><span class="arr">→</span><span><i class="d ok">✓</i><b data-t="lgOk">予約済み</b></span><span class="arr">→</span><span id="lgDone"></span></div><div class="lgrow"><em data-t="lgRowPrep">途中</em><span id="lgNpItem" hidden><i class="d np"></i><b data-t="lgNp">企画なし</b></span><span id="lgPrepItem" hidden><i class="d prep"></i><b data-t="lgPrep">アップロード準備中</b></span><span id="lgMadeItem" hidden><i class="d made"></i><b data-t="lgMade">アップロード準備完了</b></span><span id="lgWips"></span><span id="lgTmpItem" hidden><i class="d tmp">✓</i><b data-t="lgTmp">予約完了（AI）</b></span></div><div class="lgrow"><em data-t="lgRowWarn">注意・しない</em><span><i class="d late"></i><b data-t="lgLate">過ぎたのに予約なし</b></span><span id="lgMiss"></span><span id="lgSkips"></span><span><i class="d off"></i><b data-t="lgOff">予定なし</b></span><span><i class="d oth"></i><b data-t="lgOth">ほかの人の担当（紫の点線）</b></span></div></div>
+    <p class="hint traffic" data-t="lgTraffic"></p>
     <p class="tbd" id="tbdNote" hidden></p>
   </div>
 </main>
@@ -298,12 +307,12 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // 画面の言葉（日本語・韓国語）
 const I18N = {
-  ja: { title: '予約管理', proj: 'プロジェクト', month: '月', all: 'すべて', help: '📖 説明書', hint: '丸を押す＝予約済み ・ ダブルクリック／長押し＝仮チェック・投稿しない（選ぶ）', save: '保存', ch: 'SNS・コンテンツ・時刻', today: '今日', late: '予約されていません（過ぎた日）', jump: '今日へ', lgLate: '過ぎたのに予約なし', skipMark: '休',
+  ja: { title: '予約管理', proj: 'プロジェクト', month: '月', all: 'すべて', help: '📖 説明書', hint: '丸を押す＝次へ進む（まだ→予約済み→投稿確認。先の日は予約済みまで）・ ダブルクリック／長押し／右クリック＝ほかの印', save: '保存', ch: 'SNS・コンテンツ・時刻', today: '今日', late: '予約されていません（過ぎた日）', jump: '今日へ', lgLate: '過ぎたのに予約なし', skipMark: '休',
     g1: '<b>縦</b>はプロジェクトと SNS、<b>横</b>は日付です。青い列が今日です。オレンジの丸は、過ぎたのにまだ予約の印がない日です。',
     g2: 'SNS で予約を入れたら、その日の <i class="d"></i> を押します。<i class="d ok">✓</i> になれば完了です（もう一度押すと戻ります）。押せるのは、ログインしていて、その行のアカウントを任された人だけです（オーナーが「役割と権限」で決めます）。',
     g3: '紫の点線はほかの人の担当です。「担当者モード」で人（ウニョン・ソヒョン・スハ・ヘジョン）を選んで丸を押すと、その日の担当（投稿する人）を付け外しできます（「オフ」を選ぶと予約チェックに戻ります）。行見出しの ⓘ にマウスを乗せると手順メモが出ます。',
     g4: 'ここで押した印はリミテクハブの予約タブにも入り、だれが見ても同じ状況が出ます。',
-    lgOk: '予約済み', lgOkH: '予約完了（人が確認）', lgNp: '企画なし', lgPrep: 'アップロード準備中（画像がまだ）', prep: 'アップロード準備中（文はある・画像がまだ）', lgMade: 'アップロード準備完了（あとは予約するだけ）', made: 'アップロード準備完了（あとは予約するだけ）', noPlan: '企画なし（投稿管理にその日の文がない）', lgTodo: 'まだ（押すと予約済み）', lgSkip: '投稿しない', lgOff: '予定なし', lgOth: 'ほかの人の担当（紫の点線）',
+    lgOk: '予約済み', lgOkH: '予約完了（人が確認）', lgNp: '企画なし', lgPrep: 'アップロード準備中', prep: 'アップロード準備中（文はある・画像がまだ）', lgMade: 'アップロード準備完了（点滅）', made: 'アップロード準備完了（あとは予約するだけ）', noPlan: '企画なし（投稿管理にその日の文がない）', lgTodo: 'まだ', lgRowFlow: '押すたびに次へ', lgRowPrep: '途中', lgRowWarn: '注意・しない', lgTraffic: '色は信号と同じ意味：<b class="tg">緑</b>＝進んでよい（人が確認した予約）・<b class="ty">黄</b>＝注意（途中・AI の予約）・<b class="ty">黄の点滅</b>＝注意して進め（準備完了。予約して）・<b class="tr">赤</b>＝止まれ（すぐ直す）・<b class="tb">青</b>＝案内（投稿を確かめた）・灰＝信号なし（予定なし・投稿しない）', lgSkip: '投稿しない', lgOff: '予定なし', lgOth: 'ほかの人の担当（紫の点線）',
     st: { tmp: '予約完了（AI・人の確認待ち）', ok: '予約済み', todo: 'まだ', skip: '投稿しない', off: '予定なし' }, toDone: '予約完了にする', toTodo: 'まだに戻す', booked: '予約済み', owner: '担当',
     noRight: 'この行を変える権限がありません。ログインした担当者だけが押せます。', roles: '役割と権限',
     whoMode: '担当者モード', whoOff: 'オフ', vGen: '一般', vAdm: '管理',
@@ -313,7 +322,7 @@ const I18N = {
     many: '試行回数が多すぎます。1時間ほど待ってからもう一度。', net: 'サーバーにつながりませんでした。少し待ってからもう一度押してください。',
     doneMsg: (d, l, on) => `${d} ${l}：${on ? '予約完了 ✓' : 'まだに戻しました'}`,
     g6: '黄色の点線の <i class="d tmp">✓</i> は<b>仮チェック</b>（AI やほかの人が入れた印）です。<b>確定はオーナーだけ</b>：オーナーでログインして仮チェックを押すと緑の <i class="d ok">✓</i> になります。「仮チェックを確定」ボタンでその月の分をまとめて確定できます。',
-    lgTmp: '予約完了（AI・人の確認待ち）', fixAll: (n) => `仮チェックを確定（${n}件）`, fixDone: (n) => `${n}件を確定しました ✓`, onlyOwner: '確定済みの印を戻せるのはオーナーだけです（オーナーでログインしてください）。', tmpMsg: (d, l) => `${d} ${l}：仮チェック（オーナーの確定待ち）`, fixMsg: (d, l) => `${d} ${l}：確定 ✓`,
+    lgTmp: '予約完了（AI）', fixAll: (n) => `仮チェックを確定（${n}件）`, fixDone: (n) => `${n}件を確定しました ✓`, onlyOwner: '確定済みの印を戻せるのはオーナーだけです（オーナーでログインしてください）。', tmpMsg: (d, l) => `${d} ${l}：仮チェック（オーナーの確定待ち）`, fixMsg: (d, l) => `${d} ${l}：確定 ✓`,
     g5: '丸を<b>ダブルクリック</b>（スマホは<b>長押し</b>か2回タップ）すると、<b>仮チェック</b>か「投稿しない」（理由つき）を選べます。オーナーでログインしたまま AI が作業するときも、ここから仮チェックを入れます。理由は字と色で分かれ、丸にマウスを乗せると理由が出ます。',
     skipHead: (d, l) => `${d} ${l}`, skipSub: '投稿しない理由', tmpPick: '予約完了（AI）', wips: { img: 'イメージ確認中', txt: 'テキスト確認中' }, posts: { done: '投稿確認完了', miss: '投稿ミス・重大' }, wmark: { img: 'イ', txt: 'テ' }, wipMsg: (d, l, w) => `${d} ${l}：${w}`, skipBack: 'まだに戻す（投稿する）', skipEtcAsk: '投稿しない理由を書いてください', skipMsg: (d, l, r) => `${d} ${l}：投稿しない（${r}）`,
     reasons: { plan: '企画として投稿しない', img: 'Slackにイメージがない', dup: 'ほかの投稿と重なるので見送り', etc: 'その他' }, rmark: { plan: '休', img: '画', dup: '見', etc: '他' },
@@ -321,12 +330,12 @@ const I18N = {
     opsT: 'SNS 運用方針（関係者のみ）', opsHint: '運用方針は関係者だけが見られます。<a href="/remitech/old/">リミテクハブ（旧バージョン）</a>に関係者でログインすると、ここに出ます。', opsUpd: '更新',
     tbd: '現在FBは予約機能が使えないため、投稿時間の設定が必要（提案：17時または翌日09時）',
     words: [], owners: {} },
-  ko: { title: '예약 관리', proj: '프로젝트', month: '월', all: '전체', help: '📖 설명서', hint: '동그라미 누르기＝예약 완료 ・ 더블클릭／길게 누르기＝임시 체크・게시 안 함(선택)', save: '저장', ch: 'SNS・콘텐츠・시간', today: '오늘', late: '예약되지 않았습니다(지난 날)', jump: '오늘로', lgLate: '지났는데 예약 없음', skipMark: '휴',
+  ko: { title: '예약 관리', proj: '프로젝트', month: '월', all: '전체', help: '📖 설명서', hint: '동그라미 누르기＝다음으로(아직→예약 완료→게시 확인. 앞날은 예약 완료까지) ・ 더블클릭／길게 누르기／오른쪽 클릭＝다른 표시', save: '저장', ch: 'SNS・콘텐츠・시간', today: '오늘', late: '예약되지 않았습니다(지난 날)', jump: '오늘로', lgLate: '지났는데 예약 없음', skipMark: '휴',
     g1: '<b>세로</b>는 프로젝트와 SNS, <b>가로</b>는 날짜입니다. 파란 열이 오늘입니다. 주황색 동그라미는 지났는데 아직 예약 표시가 없는 날입니다.',
     g2: 'SNS에서 예약을 걸었으면 그날의 <i class="d"></i> 를 누릅니다. <i class="d ok">✓</i> 가 되면 완료입니다(한 번 더 누르면 되돌아갑니다). 누를 수 있는 것은 로그인한 상태에서 그 행의 계정을 맡은 사람뿐입니다(오너가 「역할과 권한」에서 정합니다).',
     g3: '보라색 점선은 다른 사람 담당입니다. 「담당자 모드」에서 사람(은영・서현・수하・혜정)을 고르고 동그라미를 누르면 그날의 담당(게시하는 사람)을 붙이거나 뗄 수 있습니다(「끄기」를 고르면 예약 체크로 돌아갑니다). 행 제목의 ⓘ 에 마우스를 올리면 작업 메모가 나옵니다.',
     g4: '여기서 누른 표시는 리미테크 허브의 예약 탭에도 들어가, 누가 봐도 같은 상황이 나옵니다.',
-    lgOk: '예약 완료', lgOkH: '예약 완료(사람이 확인)', lgNp: '기획 없음', lgPrep: '업로드 준비 중(이미지 아직)', prep: '업로드 준비 중(글은 있음·이미지 아직)', lgMade: '업로드 준비 완료(이제 예약만 하면 됨)', made: '업로드 준비 완료(이제 예약만 하면 됨)', noPlan: '기획 없음(게시 관리에 그날 글이 없음)', lgTodo: '아직(누르면 예약 완료)', lgSkip: '게시 안 함', lgOff: '예정 없음', lgOth: '다른 사람 담당(보라색 점선)',
+    lgOk: '예약 완료', lgOkH: '예약 완료(사람이 확인)', lgNp: '기획 없음', lgPrep: '업로드 준비 중', prep: '업로드 준비 중(글은 있음·이미지 아직)', lgMade: '업로드 준비 완료(깜빡임)', made: '업로드 준비 완료(이제 예약만 하면 됨)', noPlan: '기획 없음(게시 관리에 그날 글이 없음)', lgTodo: '아직', lgRowFlow: '누를 때마다 다음으로', lgRowPrep: '진행 중', lgRowWarn: '주의・안 함', lgTraffic: '색은 신호등과 같은 뜻: <b class="tg">초록</b>＝가도 됨(사람이 확인한 예약)・<b class="ty">노랑</b>＝주의(진행 중・AI 예약)・<b class="ty">노랑 깜빡임</b>＝주의하며 진행(준비 완료. 예약하세요)・<b class="tr">빨강</b>＝멈춤(바로 고치기)・<b class="tb">파랑</b>＝안내(게시 확인함)・회색＝신호 없음(예정 없음・게시 안 함)', lgSkip: '게시 안 함', lgOff: '예정 없음', lgOth: '다른 사람 담당(보라색 점선)',
     st: { tmp: '예약 완료(AI·사람 확인 대기)', ok: '예약 완료', todo: '아직', skip: '게시 안 함', off: '예정 없음' }, toDone: '예약 완료로 하기', toTodo: '아직으로 되돌리기', booked: '예약 완료', owner: '담당',
     noRight: '이 행을 바꿀 권한이 없습니다. 로그인한 담당자만 누를 수 있습니다.', roles: '역할과 권한',
     whoMode: '담당자 모드', whoOff: '끄기', vGen: '일반', vAdm: '관리',
@@ -336,7 +345,7 @@ const I18N = {
     many: '시도 횟수가 너무 많습니다. 1시간쯤 뒤에 다시 해 주세요.', net: '서버에 연결하지 못했습니다. 잠시 후 다시 눌러 주세요.',
     doneMsg: (d, l, on) => `${d} ${l}: ${on ? '예약 완료 ✓' : '아직으로 되돌림'}`,
     g6: '노란 점선의 <i class="d tmp">✓</i> 는 <b>임시 체크</b>(AI나 다른 사람이 넣은 표시)입니다. <b>확정은 오너만</b>: 오너로 로그인해서 임시 체크를 누르면 초록 <i class="d ok">✓</i> 가 됩니다. 「임시 체크 확정」 버튼으로 그 달 분을 한꺼번에 확정할 수 있습니다.',
-    lgTmp: '예약 완료(AI·사람 확인 대기)', fixAll: (n) => `임시 체크 확정(${n}건)`, fixDone: (n) => `${n}건을 확정했습니다 ✓`, onlyOwner: '확정된 표시를 되돌릴 수 있는 것은 오너뿐입니다(오너로 로그인해 주세요).', tmpMsg: (d, l) => `${d} ${l}: 임시 체크(오너 확정 대기)`, fixMsg: (d, l) => `${d} ${l}: 확정 ✓`,
+    lgTmp: '예약 완료(AI)', fixAll: (n) => `임시 체크 확정(${n}건)`, fixDone: (n) => `${n}건을 확정했습니다 ✓`, onlyOwner: '확정된 표시를 되돌릴 수 있는 것은 오너뿐입니다(오너로 로그인해 주세요).', tmpMsg: (d, l) => `${d} ${l}: 임시 체크(오너 확정 대기)`, fixMsg: (d, l) => `${d} ${l}: 확정 ✓`,
     g5: '동그라미를 <b>더블클릭</b>(휴대폰은 <b>길게 누르기</b>나 두 번 탭)하면 <b>임시 체크</b>나 「게시 안 함」(이유 포함)을 고를 수 있습니다. 오너로 로그인한 채 AI가 작업할 때도 여기서 임시 체크를 넣습니다. 이유는 글자와 색으로 나뉘고, 동그라미에 마우스를 올리면 이유가 나옵니다.',
     skipHead: (d, l) => `${d} ${l}`, skipSub: '게시 안 하는 이유', tmpPick: '예약 완료(AI)', wips: { img: '이미지 확인 중', txt: '텍스트 확인 중' }, posts: { done: '게시 확인 완료', miss: '게시 실수・중대' }, wmark: { img: '그', txt: '글' }, wipMsg: (d, l, w) => `${d} ${l}: ${w}`, skipBack: '아직으로 되돌리기(게시함)', skipEtcAsk: '게시 안 하는 이유를 적어 주세요', skipMsg: (d, l, r) => `${d} ${l}: 게시 안 함(${r})`,
     reasons: { plan: '기획상 게시 안 함', img: 'Slack에 이미지가 없음', dup: '다른 게시물과 겹쳐서 보류', etc: '기타' }, rmark: { plan: '휴', img: '이', dup: '보', etc: '기' },
@@ -360,7 +369,9 @@ function applyLang() {
   document.title = T().title + ' · REMITECH';
   document.querySelectorAll('[data-t]').forEach((el) => { const v = T()[el.dataset.t]; if (typeof v === 'string') el.innerHTML = v; });
   document.querySelectorAll('[data-tt]').forEach((el) => { el.title = T()[el.dataset.tt]; el.setAttribute('aria-label', T()[el.dataset.tt]); });
-  $('lgSkips').innerHTML = POSTS.map((id) => `<span><i class="d post p-${id}">${PMARK[id]}</i><b>${esc(T().posts[id])}</b></span>`).join('') + WIPS.map((id) => `<span><i class="d wip w-${id}">${T().wmark[id]}</i><b>${esc(T().wips[id])}</b></span>`).join('') + REASONS.map((id) => `<span><i class="d skip r-${id}">${T().rmark[id]}</i><b>${T().st.skip}：${esc(T().reasons[id])}</b></span>`).join('');
+  { const pp = (id) => `<i class="d post p-${id}">${PMARK[id]}</i><b>${esc(T().posts[id])}</b>`; $('lgDone').innerHTML = pp('done'); $('lgMiss').innerHTML = pp('miss'); }
+  $('lgWips').innerHTML = WIPS.map((id) => `<span><i class="d wip w-${id}">${T().wmark[id]}</i><b>${esc(T().wips[id])}</b></span>`).join('');
+  $('lgSkips').innerHTML = REASONS.map((id) => `<span><i class="d skip r-${id}">${T().rmark[id]}</i><b>${T().st.skip}：${esc(T().reasons[id])}</b></span>`).join('');
   document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   drawOps();
 }
@@ -652,8 +663,12 @@ async function toggle(btn) {
   const ch = btn.dataset.ch, date = btn.dataset.date, r = rowsOf(ch)[+btn.dataset.row];
   if (!r) return;
   if (!canEdit(ch, r)) { say(T().noRight); return; }
+  // 押すたびに次へ（2026-12-11 remitech 案A「まず適用して」）：まだ→予約済み→投稿確認完了（青）。今日と過ぎた日だけ青まで進み、青をもう一度押すと予約済みに戻す。先の日は 予約済み→まだ（今まで通り）
+  const f = { ch, date, row: btn.dataset.row }, today = localDate(new Date());
+  if (postOf(ch, r, date) === 'done') { await setPost(f, ''); return; }
   // オーナーと green の役割（ジソンなど）：まだ→確定、仮→確定、確定→まだ。ほかの役割：まだ⇄仮。確定済みは green の人しか戻せない
   const cur = state(ch, r, date), own = green();
+  if (cur === 'ok' && date <= today) { await setPost(f, 'done'); return; }
   if (cur === 'ok' && !own) { say(T().onlyOwner); return; }
   if (cur === 'tmp' && own) { await confirmSlots([{ ch, r, d: date }]); return; }
   const on = cur === 'todo', pfs = r.platforms || ['X'];
@@ -709,7 +724,7 @@ BOARDS.forEach((el) => el.addEventListener('click', (e) => {
   const b = e.target.closest('button.d'); if (!b) return;
   if (longDone) { longDone = false; return; }
   if (assign) { setOwner(b); return; }
-  if (b.classList.contains('skip') || b.classList.contains('post')) { openSkip(b); return; }
+  if (b.classList.contains('skip') || b.classList.contains('p-miss')) { openSkip(b); return; }
   const now = Date.now();
   if (clickTimer && lastBtn === b && now - lastAt < 300) { clearTimeout(clickTimer); clickTimer = 0; openSkip(b); return; }
   clearTimeout(clickTimer); lastBtn = b; lastAt = now; clickTimer = setTimeout(() => { clickTimer = 0; toggle(b); }, 280);
