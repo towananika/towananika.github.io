@@ -531,6 +531,7 @@ Object.assign(window.LANG_UI.en, {   // 期末の準備（2026-12-05）
   '学ぶ前に、いまの力を {0} 問で記録します（約{1}分・成績に入りません）。期末のあと、どれだけ伸びたかが分かります。': 'Before you study, record where you start with {0} questions (about {1} min, not graded). After the final, you will see how much you grew.',
   '科目のページへ': 'To the course page',
   'なぜ': 'Why',
+  '原典：': 'Sources: ',
   '目標ごとに一部は、初めて見る場面で使う問いです（練習には出ません）。': 'For each goal, some questions use a new situation you have not seen (they never appear in practice).',
   '問いに答えている': 'Answers the task', 'この講の考えや語を正しく使っている': 'Uses this lecture’s ideas and terms correctly', '自分の例か理由がある': 'Gives your own example or reason',
 '少し': 'Partly', 'できた': 'Yes', '残しました（{0}）。点にはなりません。': 'Saved ({0}). Not graded.',
