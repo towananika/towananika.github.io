@@ -8,11 +8,11 @@
 |---|---|
 | [とわな大学](univ/) | 21 |
 | [勉強ノート（放送大学など）](study/) | 8 |
-| [NACHA](nacha/) | 10 |
+| [NACHA](nacha/) | 11 |
 | [HIYOKO](hiyoko/) | 14 |
 | [TRIATHLON とゲーム試作](triathlon/) | 44 |
 | [小さな道具・試作](tools/) | 12 |
-| [REEL](reel/) | 2 |
+| [REEL](reel/) | 3 |
 | [YUYU KANNONDO](yuyu/) | 1 |
 | [漢江ハイウェイ](drive/) | 1 |
 | [RET](ret/) | 1 |
