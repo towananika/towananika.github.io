@@ -123,6 +123,28 @@
   .shelf { font-size:13px; letter-spacing:.08em; color:var(--muted); margin:26px 0 8px; padding-left:2px; }
   .prod { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .prod a { display:flex; flex-direction:column; gap:2px; text-decoration:none; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px; }
+  .jump { position:sticky; top:0; z-index:5; display:flex; gap:6px; overflow-x:auto; margin:0 -16px 10px; padding:8px 16px; background:var(--bg); border-bottom:1px solid var(--border); scrollbar-width:none; }
+  .jump::-webkit-scrollbar { display:none; }
+  .jump a { flex:none; text-decoration:none; color:var(--muted); font-size:13px; font-weight:700; border:1px solid var(--border); border-radius:999px; padding:3px 12px; background:var(--surface); }
+  .jump a.on { color:#fff; background:var(--wood); border-color:var(--wood); }
+  main [id] { scroll-margin-top:52px; }
+  .todo { background:var(--wood-soft); border-radius:12px; padding:10px 12px; margin:10px 0 2px; }
+  .todo b.th { display:block; font-size:13px; color:var(--wood); margin-bottom:4px; }
+  #anstodo a { display:flex; gap:8px; align-items:baseline; text-decoration:none; color:var(--text); font-size:14px; padding:3px 0; }
+  #anstodo a::before { content:"▸"; color:var(--wood); flex:none; }
+  #anstodo a.hot { color:var(--red); font-weight:700; } #anstodo a.hot::before { color:var(--red); }
+  .nx { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .nx a, .nx span { display:flex; gap:6px; align-items:baseline; text-decoration:none; color:var(--text); background:var(--surface); border-radius:10px; padding:4px 9px; font-size:12px; line-height:1.4; }
+  .nx em { white-space:nowrap; font-style:normal; font-weight:800; color:var(--wood); margin-right:4px; }
+  .nx span { color:var(--muted); background:none; padding-left:0; }
+  .fr { display:inline-block; font-size:11px; font-weight:700; border-radius:999px; padding:0 7px; margin-top:4px; align-self:flex-start; color:var(--muted); background:var(--bg); }
+  .fr.old { color:var(--red); background:var(--red-soft); }
+  .ah2 small.old { color:var(--red); font-weight:700; }
+  details.more > summary { cursor:pointer; font-size:13px; font-weight:700; color:var(--wood); list-style:none; margin-top:10px; }
+  details.more > summary::-webkit-details-marker { display:none; }
+  details.fold > summary { cursor:pointer; list-style:none; } details.fold > summary::-webkit-details-marker { display:none; }
+  details.fold > summary h2 { margin:0; } details.fold > summary small { display:block; font-size:13px; color:var(--muted); margin-top:2px; }
+  details.fold[open] > summary { margin-bottom:10px; }
   .prod b { font-size:15px; } .prod em { font-style:normal; font-size:13px; font-weight:800; } .prod small { font-size:12px; color:var(--muted); }
 </style>
 </head>
@@ -131,9 +153,11 @@
   <a class="back" href="../#money">← ひびき</a>
   <h1>投資</h1>
   <p class="lead">いま何を買い、何を売るか。くわしくは下の棚へ。</p>
+  <nav class="jump" id="jump"><a href="#answer">いまの答え</a><a href="#real">くらべる</a><a href="#prod">商品ごと</a><a href="#plan">わたしの計画</a><a href="#think">考え方</a></nav>
 
   <div class="card ans" id="answer">
     <div class="ah2"><h2>いまの答え</h2><small id="ansd"></small></div>
+    <div class="todo"><b class="th">いまやること</b><div id="anstodo"></div><div class="nx" id="ansnext"></div></div>
     <div class="grp"><b class="gh" style="background:var(--sage)">買ってよい</b><div id="ansbuy"></div></div>
     <div class="grp"><b class="gh" style="background:var(--red)">売る・減らす</b><div id="anssell"></div></div>
     <div class="grp"><b class="gh" style="background:var(--muted)">待つ・新しく買わない</b><div id="answait"></div></div>
@@ -142,10 +166,14 @@
 
   <div class="card" id="real">
     <h2>実質の年収益率でくらべる</h2>
-    <p class="note" style="margin:0 0 8px">名目から<b style="color:var(--text)">税・手数料・物価</b>を引いた、10年持つときの1年あたり（目安）。わたしの前提：韓国に住む・家は0軒（チョンセ）・生涯初・海外株の利益は年250万ウォンまで税0。棒＝真ん中、うすい線＝ありうる幅。押すと計算の中身。</p>
+    <p class="note" style="margin:0 0 8px">名目から<b style="color:var(--text)">税・手数料・物価</b>を引いた、10年持つときの1年あたり（目安）。棒＝真ん中、うすい線＝ありうる幅。押すと計算の中身。</p>
     <div id="rtall"></div>
-    <p class="note" id="rtn"></p>
-    <p class="src" id="rtsrc"></p>
+    <p class="note" id="rtk"></p>
+    <details class="more"><summary>前提と根拠 ›</summary>
+      <p class="note">わたしの前提：韓国に住む・家は0軒（チョンセ）・生涯初・海外株の利益は年250万ウォンまで税0。</p>
+      <p class="note" id="rtn"></p>
+      <p class="src" id="rtsrc"></p>
+    </details>
   </div>
 
   <div class="card" id="trust">
@@ -158,17 +186,18 @@
     </details>
   </div>
 
-  <h2 class="shelf">商品ごと（押すと分析と最新情報）</h2>
-  <div class="prod">
-    <a href="investors.html"><b>S&amp;P500</b><em style="color:var(--sage)">買う・実質 約2.3%</em><small>予報円・投資家とAIの向き・恐怖指数など（12/4）</small></a>
-    <a href="stocks.html"><b>米国株 上位30社</b><em style="color:var(--sage)" id="stk1">強い買い</em><small>1社ずつの買い時の点数と理由（12/1）</small></a>
-    <a href="bitcoin.html"><b>ビットコイン</b><em style="color:var(--wood)">③の指値を待つ</em><small>いまの値段・こわさ・分け買い・ニュースの記録（12/5）</small></a>
-    <a href="leverage.html"><b>レバレッジETF</b><em style="color:var(--red)">持たない</em><small>TQQQ・SOXL を1倍とくらべる・−90%買い（12/6）</small></a>
-    <a href="realestate.html"><b>韓国不動産</b><em style="color:var(--wood)">満期まで待つ・実質 約2.5%</em><small>お金として見る・何軒目かで変わる税・よい家の条件・首都圏の値段（12/11）</small></a>
+  <h2 class="shelf" id="prod">商品ごと（押すと分析と最新情報）</h2>
+  <!-- data-d＝そのページの数字の日付。ページを直したらここも直す（何日前か・古いかは自動で出る） -->
+  <div class="prod" id="prodl">
+    <a href="investors.html" data-d="2026-12-07"><b>S&amp;P500</b><em style="color:var(--sage)">買う・実質 約2.3%</em><small>予報円・投資家とAIの向き・恐怖指数など</small></a>
+    <a href="stocks.html" data-d="2026-12-01"><b>米国株 上位30社</b><em style="color:var(--sage)" id="stk1">強い買い</em><small>1社ずつの買い時の点数と理由</small></a>
+    <a href="bitcoin.html" data-d="2026-12-07"><b>ビットコイン</b><em style="color:var(--wood)">③の指値を待つ</em><small>いまの値段・こわさ・分け買い・ニュースの記録</small></a>
+    <a href="leverage.html" data-d="2026-12-04"><b>レバレッジETF</b><em style="color:var(--red)">持たない</em><small>TQQQ・SOXL を1倍とくらべる・−90%買い</small></a>
+    <a href="realestate.html" data-d="2026-12-11"><b>韓国不動産</b><em style="color:var(--wood)">満期まで待つ・実質 約2.5%</em><small>お金として見る・何軒目かで変わる税・よい家の条件・首都圏の値段</small></a>
     <a href="../money/choices.html#order"><b>預金・債券</b><em style="color:var(--sage)">3年以内のお金</em><small>世界の金利・為替から、お金を置く順番</small></a>
   </div>
 
-  <h2 class="shelf">わたしの計画</h2>
+  <h2 class="shelf" id="plan">わたしの計画</h2>
   <div class="card">
     <h2>使う時期で、3つの箱に分ける</h2>
     <div class="boxes">
@@ -236,8 +265,8 @@
   </div>
 
 
-  <div class="card" id="income">
-    <h2>わたしの所得はどう伸びる？（2035年）</h2>
+  <div class="card" id="income"><details class="fold"><summary>
+    <h2>わたしの所得はどう伸びる？（2035年） ›</h2><small>今の延長で 136（今＝100）・確率 45%。上へ行く道と、レクサスの見通し</small></summary>
     <p class="note" style="margin:0 0 8px">手取りの今を100とした名目。いちばん右は、その道に進む確率の目安。</p>
     <div class="bars" id="inc"></div>
     <p class="note">韓国全体：今は半導体ブームで成長 年4%前後（2026〜27年）。でも高齢化で、長い目では年1%台に下がる。ふつうの賃金は名目で年3〜4%、物価を引くとほぼ横ばい。差がつくのは自分の側。</p>
@@ -252,10 +281,10 @@
       <div style="background:var(--wood-soft)"><b>70%</b><small>15年以内に<br>新車のレクサス</small></div>
     </div>
     <p class="note">昇給の半分と、積立の満期後に空く分の半分を「3〜10年の箱」に入れた計算。中古（4年落ち）は2033〜2039年、新車は上の道に行けた時に2036〜2041年。年1回（12月）見直す。</p>
-  </div>
+  </details></div>
 
 
-  <h2 class="shelf">考え方</h2>
+  <h2 class="shelf" id="think">考え方</h2>
   <div class="card rel">
     <a href="mind.html"><b>投資の考え方 ›</b><small>方針・4つの決まり・わたしのルール・下がった時に見る3つ・当てにいくと・バフェット</small></a>
     <a href="salary.html"><b>給料から投資へ ›</b><small>手取り→積立→生活費→毎月の投資→毎日のドル</small></a>
@@ -293,7 +322,45 @@
     coin: 0.05,    // コインは全体の5%まで。超えたら、ビットコイン以外から減らす
     lev: ["TQQQ", "SOXL", "SQQQ", "SOXS", "UPRO", "SPXL", "TECL", "FNGU", "LABU", "QLD", "SSO", "NVDL", "TSLL", "CONL", "MSTU", "MSTX", "BITX"],
     proxy: { MSTR: "借金でビットコインを買う会社＝実質レバレッジ" },
-    tax: 250       // 海外株の利益は年250万ウォンまで税金0（超えた分は22%）。2026年の制度
+    tax: 250,      // 海外株の利益は年250万ウォンまで税金0（超えた分は22%）。2026年の制度
+    // いまやること（いちばん上の箱）。「売る・減らす」と「下落買いの線」の件数は自動で前に足す
+    todo: [
+      ["毎日の積立を続ける（VOO が中心）", "#portfolio"],
+      ["ビットコインは③の指値を置いたまま。値段では売らない", "bitcoin.html"],
+      ["家・高い株・レバレッジは動かない。家はチョンセ満期に決める", "#answait"]
+    ],
+    // 次に見る日 [日付, 何を, リンク]。「お金の流れ」に書いた3年以内の予定も自動で入る
+    next: [
+      ["2027-02-04", "ビットコイン③の期日（届かなければ買う）", "bitcoin.html"],
+      ["2027-12-01", "下落買いの待機分の期限（残りは毎月少しずつ）", "#dip"]
+    ],
+    stale: 30      // この日数より古い数字は赤で「見直す」
+  };
+  function daysAgo(d) { var t = new Date(d + "T00:00:00"), n = new Date(); n.setHours(0, 0, 0, 0); return Math.round((n - t) / 864e5); }
+  function agoTxt(n) { return n <= 0 ? "今日" : n === 1 ? "きのう" : n + "日前"; }
+  // 商品ごとのタイルに、数字の日付と古さを出す
+  document.querySelectorAll("#prodl a[data-d]").forEach(function (a) {
+    var d = a.dataset.d; if (!d) return;
+    var n = daysAgo(d), old = n > ANS.stale, el = document.createElement("span");
+    el.className = "fr" + (old ? " old" : ""); el.textContent = (+d.slice(5, 7)) + "/" + (+d.slice(8)) + " の数字・" + agoTxt(n) + (old ? "（見直す）" : "");
+    a.appendChild(el);
+  });
+  // いまやること・次に見る日（売る件数 window.hbSellN と下落買いの件数 window.hbDipGo が来たら描き直す）
+  window.hbTodo = function () {
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    var T = [];
+    if (window.hbSellN) T.push(["売る・減らすが " + window.hbSellN + " 件。下の赤い行から", "#anssell", 1]);
+    if (window.hbDipGo) T.push(["下落買いの線に来た株が " + window.hbDipGo + " か所" + (window.hbDipOld ? "（" + window.hbDipOld + "の値段。買う前に今の値段で）" : "") + "。点数を確かめて3分の1ずつ", "#dip", 0]);
+    $("anstodo").innerHTML = T.concat(ANS.todo).map(function (t) { return '<a href="' + t[1] + '"' + (t[2] ? ' class="hot"' : '') + '>' + t[0] + '</a>'; }).join("");
+    var now = new Date(), N = ANS.next.map(function (x) { return x.slice(); }), F = [];
+    try { F = JSON.parse(localStorage.getItem("hibiki-invest-flow-v1")) || []; } catch (e) {}
+    F.forEach(function (f) { if (!f.w) return; var p = f.w.split("-"), m = (+p[0] - now.getFullYear()) * 12 + (+p[1] - 1 - now.getMonth()); if (m >= 0 && m < 36) N.push([f.w + "-01", esc(f.n), "#flow", 1]); });
+    N = N.filter(function (x) { return daysAgo(x[0]) <= 0 || x[3]; }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; }).slice(0, 4);
+    $("ansnext").innerHTML = '<span>次に見る日</span>' + N.map(function (x) {
+      var n = -daysAgo(x[0]), md = (+x[0].slice(5, 7)) + (x[3] ? "" : "/" + (+x[0].slice(8))),
+          when = x[3] ? (n < 45 ? "今月〜来月" : "あと" + Math.round(n / 30.4) + "か月") : n < 90 ? "あと" + Math.max(0, n) + "日" : "あと" + Math.round(n / 30.4) + "か月";
+      return '<a href="' + x[2] + '"><em>' + when + '</em><span style="padding:0;display:inline">' + (x[3] ? x[0].slice(2, 4) + "年" + md + "月 " : (+x[0].slice(0, 4) !== now.getFullYear() ? x[0].slice(2, 4) + "年" : "") + md + " ") + x[1] + '</span></a>';
+    }).join("") + (F.length ? "" : '<span>チョンセ満期などは下の「お金の流れ」に書くと、ここにも出る</span>');
   };
   // ────────────────────────────────────────────────────────────
   // 個別株の行は stocks-data.js（信頼度をかけた点数）から作る
@@ -310,7 +377,8 @@
     var s1 = document.getElementById("stk1"); if (s1) s1.textContent = strong.length ? strong.length + "社が強い買い" : "強い買いなし";
     drawSrcLadder(document.getElementById("tladder"));
     drawRet(document.getElementById("rtall"));
-    document.getElementById("rtn").innerHTML = "物価は年" + RET_ASSUME.infl + "%と置いた（" + RET_ASSUME.inflWhy + "）。為替は0と置いた（ドルの物はウォンで見るとさらに上下）。<b style=\"color:var(--text)\">家を買って住む（約2.5%）と、チョンセのまま同じお金をS&amp;P500（約2.3%）は、ほぼ同じ</b>。ちがいはブレ・すぐ売れるか・暮らし。2軒目は税だけで実質マイナス側。" + RET_UPDATED + " の目安で、約束ではない。";
+    document.getElementById("rtk").innerHTML = "<b style=\"color:var(--text)\">家を買って住む（約2.5%）と、チョンセのまま同じお金をS&amp;P500（約2.3%）は、ほぼ同じ</b>。ちがいはブレ・すぐ売れるか・暮らし。2軒目は税だけで実質マイナス側。";
+    document.getElementById("rtn").innerHTML = "物価は年" + RET_ASSUME.infl + "%と置いた（" + RET_ASSUME.inflWhy + "）。為替は0と置いた（ドルの物はウォンで見るとさらに上下）。" + RET_UPDATED + " の目安で、約束ではない。";
     document.getElementById("rtsrc").innerHTML = "根拠：" + RET_SRC.map(function (x) { return '<a href="' + x[1] + '">' + x[0] + '</a>'; }).join("・");
     document.getElementById("tsrc").innerHTML = "根拠：" + SRC_STUDIES.map(function (x) { return '<a href="' + x[1] + '">' + x[0] + '</a>'; }).join("・");
   })();
@@ -324,7 +392,8 @@
     var SELL = [["own", 1], ["research", 1]]; // 売る・減らす＝自分の持ち物の記録 ＋ 分散の研究
     function val(x) { return x.shares > 0 ? x.shares * (+x.price || 0) : (+x.amt || 0); }
     function draw(items) {
-      $("ansd").textContent = ANS.date + " の見立て";
+      var an = daysAgo(ANS.date); $("ansd").textContent = ANS.date + " の見立て・" + agoTxt(an) + (an > ANS.stale ? "（古い・見直す）" : "");
+      $("ansd").className = an > ANS.stale ? "old" : "";
       var held = {}; (items || []).forEach(function (x) { if (x.sym && val(x) > 0) held[x.sym] = x; });
       var tot = (items || []).filter(function (x) { return ["debt", "deposit", "pension"].indexOf(x.cat) < 0; }).reduce(function (t, x) { return t + val(x); }, 0);
       var btc = tot ? (items || []).filter(function (x) { return x.cat === "coin" && /ビットコイン|BTC/i.test(x.name); }).reduce(function (t, x) { return t + val(x); }, 0) / tot : 0;
@@ -370,6 +439,7 @@
           if (need > cash) S.push(["株の一部 → 預金へ", "₩" + man(need - cash), "生活費6か月と3年以内に出るお金に、預金が足りない。この分は株に置かない", "#flow", null, [["own", 1]]]);
         }
       }
+      window.hbSellN = S.length; window.hbTodo();
       $("anssell").innerHTML = S.length ? S.map(function (r) { return row(r); }).join("") :
         '<p class="note" style="margin:0">' + (items && items.length ? "いまはなし。決まり（1社10%まで・コイン5%まで・レバレッジなし・3年以内のお金は預金）を守れている。" :
         "この端末に持ち物がないので出せない。響資産に持ち物が入っている端末で開くと、自分の「売る・減らす」が出ます。") + '</p>';
@@ -399,6 +469,7 @@
         '<span class="bx" style="color:' + b[2] + ';background:' + b[3] + '">' + b[1] + '</span><button data-i="' + i + '" aria-label="消す">×</button></div>';
     }).join("") : '<p class="note" style="margin:0">まだありません。チョンセの更新・積立の満期・大きな買い物などを足す。</p>';
     if (window.hbPf) window.hbPf();
+    if (window.hbTodo) window.hbTodo();
     $("fsum").textContent = out3 ? "3年以内に出ていくお金：" + out3.toLocaleString() + "万ウォン。この分は株に入れず、預金・積立で持つ。" : "";
   }
   $("fadd").addEventListener("submit", function (e) {
@@ -510,6 +581,7 @@
             return '<label class="' + (on ? "done" : reach ? "go" : "") + '"><input type="checkbox" data-k="' + k + '"' + (on ? " checked" : "") + ' aria-label="' + d[0] + ' −' + l + '%で買った"></label>';
           }).join("") + '</div>';
       }).join("");
+      window.hbDipGo = go; window.hbDipOld = when !== "いまの値段" ? when.replace("2026年", "").replace("の終値", "") : ""; if (window.hbTodo) window.hbTodo();
       $("dipnote").textContent = when + "の最高値（1年）からの下がり方。緑の枠は、もう買いラインに来ていてまだ✓がないもの" + (go ? "（いま " + go + " か所）。" : "。");
     }
     $("diplist").addEventListener("change", function (e) { var k = e.target.dataset.k; if (!k) return; C[k] = e.target.checked; try { localStorage.setItem(DK, JSON.stringify(C)); } catch (x) {} draw(); });
@@ -520,6 +592,20 @@
         D.forEach(function (d) { var x = q[d[1]]; if (x && x.price && x.high) { d[2] = (x.price / x.high - 1) * 100; any = true; } });
         if (any) { when = "いまの値段"; draw(); }
       }).catch(function () {});
+  })();
+  // 上の目次：いま見ている棚を色で示す。閉じた中（所得など）へ飛ぶときは開く
+  (function () {
+    var J = [].slice.call(document.querySelectorAll("#jump a")), T = J.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+    function mark() {
+      var y = 70, i = 0; T.forEach(function (t, k) { if (t && t.getBoundingClientRect().top <= y) i = k; });
+      if (J[i].classList.contains("on")) return;
+      J.forEach(function (a, k) { a.classList.toggle("on", k === i); });
+      var nav = J[i].parentNode, l = J[i].offsetLeft - nav.offsetLeft;
+      if (l < nav.scrollLeft || l + J[i].offsetWidth > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = l - 16;
+    }
+    addEventListener("scroll", mark, { passive: true }); mark();
+    function openHash() { var t = location.hash && document.getElementById(location.hash.slice(1)); var d = t && (t.closest("details") || t.querySelector("details.fold")); if (d) d.open = true; }
+    addEventListener("hashchange", openHash); openHash();
   })();
 })();
 </script>
