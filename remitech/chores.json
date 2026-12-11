@@ -1,5 +1,5 @@
 {
-  "note": "いいね作業のチェック。09:00・13:00・17:00。2026-10-08 Hiworks メールチェック（17:00、title と url を持つ作業）を追加。HIYOKO X 60、悠悠観音堂 X 20、ほかは40。3M・CSVは1つの作業。kind=follow のリストはフォロータブ（HIYOKO・NACHA の X と IG、毎日フォロー+5）。2026-10-27 リプライ作業（kind=reply、平日だけ・17:30）: HIYOKO X午後・IGフィード、REEL X・IG。NACHAはTypefullyの自動リプライなので作業なし。2026-12-09 remitech「リプライは予約できないので、タスクとして扱うのがいい」: HIYOKO X 午前09:40・午後17:10、NACHA X 20:10 を追加（投稿時刻＋10分。投稿管理の目安 X は+10分〜1時間、IG は+30分〜）。2026-12-10 remitech「ナチャXのリプは９：００に変更。ただ、位置はXナチャ17時のすぐ右」: NACHA X は 09:00、col:0（今日の表で 17:00 のすぐ右の列）。リプライの済みは投稿管理の「リプライ投稿」と同じ id",
+  "note": "いいね作業のチェック。09:00・13:00・17:00。2026-10-08 Hiworks メールチェック（17:00、title と url を持つ作業）を追加。HIYOKO X 60、悠悠観音堂 X 20、ほかは40。3M・CSVは1つの作業。kind=follow のリストはフォロータブ（HIYOKO・NACHA の X と IG、毎日フォロー+5）。2026-10-27 リプライ作業（kind=reply、平日だけ・17:30）: HIYOKO X午後・IGフィード、REEL X・IG。NACHAはTypefullyの自動リプライなので作業なし。2026-12-09 remitech「リプライは予約できないので、タスクとして扱うのがいい」: HIYOKO X 午前09:40・午後17:10、NACHA X 20:10 を追加（投稿時刻＋10分。投稿管理の目安 X は+10分〜1時間、IG は+30分〜）。2026-12-10 remitech「ナチャXのリプは９：００に変更。ただ、位置はXナチャ17時のすぐ右」: NACHA X は 09:00、col:0（今日の表で 17:00 のすぐ右の列）。リプライの済みは投稿管理の「リプライ投稿」と同じ id 2026-12-11 remitech「１３：００とか全部が一気になると作業できないので、時間を順次にしたい」: いいねは時間帯（slot＝09:00・13:00・17:00、ダッシュボードの列）の中で10分ずつずらす。順番は NACHA X→NACHA IG→HIYOKO X→HIYOKO IG→悠悠観音堂 X（メイン NACHA・サブ HIYOKO）。time がその作業の時刻。",
   "lists": [
     {
       "channel": "hiyoko",
@@ -7,18 +7,21 @@
       "tasks": [
         {
           "id": "hiyoko|X|2",
-          "time": "09:00",
-          "task": "LIKE60"
+          "time": "09:20",
+          "task": "LIKE60",
+          "slot": "09:00"
         },
         {
           "id": "hiyoko|X|4",
-          "time": "13:00",
-          "task": "LIKE60"
+          "time": "13:20",
+          "task": "LIKE60",
+          "slot": "13:00"
         },
         {
           "id": "hiyoko|X|7",
-          "time": "17:00",
-          "task": "LIKE60"
+          "time": "17:20",
+          "task": "LIKE60",
+          "slot": "17:00"
         }
       ]
     },
@@ -29,17 +32,20 @@
         {
           "id": "nacha|X|2",
           "time": "09:00",
-          "task": "LIKE40"
+          "task": "LIKE40",
+          "slot": "09:00"
         },
         {
           "id": "nacha|X|4",
           "time": "13:00",
-          "task": "LIKE40"
+          "task": "LIKE40",
+          "slot": "13:00"
         },
         {
           "id": "nacha|X|7",
           "time": "17:00",
-          "task": "LIKE40"
+          "task": "LIKE40",
+          "slot": "17:00"
         }
       ]
     },
@@ -49,18 +55,21 @@
       "tasks": [
         {
           "id": "yuyu|X|2",
-          "time": "09:00",
-          "task": "LIKE20"
+          "time": "09:40",
+          "task": "LIKE20",
+          "slot": "09:00"
         },
         {
           "id": "yuyu|X|4",
-          "time": "13:00",
-          "task": "LIKE20"
+          "time": "13:40",
+          "task": "LIKE20",
+          "slot": "13:00"
         },
         {
           "id": "yuyu|X|6",
-          "time": "17:00",
-          "task": "LIKE20"
+          "time": "17:40",
+          "task": "LIKE20",
+          "slot": "17:00"
         }
       ]
     },
@@ -70,18 +79,21 @@
       "tasks": [
         {
           "id": "hiyoko|IG|4",
-          "time": "09:00",
-          "task": "LIKE40"
+          "time": "09:30",
+          "task": "LIKE40",
+          "slot": "09:00"
         },
         {
           "id": "hiyoko|IG|6",
-          "time": "13:00",
-          "task": "LIKE40"
+          "time": "13:30",
+          "task": "LIKE40",
+          "slot": "13:00"
         },
         {
           "id": "hiyoko|IG|8",
-          "time": "17:00",
-          "task": "LIKE40"
+          "time": "17:30",
+          "task": "LIKE40",
+          "slot": "17:00"
         }
       ]
     },
@@ -91,18 +103,21 @@
       "tasks": [
         {
           "id": "nacha|IG|4",
-          "time": "09:00",
-          "task": "LIKE40"
+          "time": "09:10",
+          "task": "LIKE40",
+          "slot": "09:00"
         },
         {
           "id": "nacha|IG|6",
-          "time": "13:00",
-          "task": "LIKE40"
+          "time": "13:10",
+          "task": "LIKE40",
+          "slot": "13:00"
         },
         {
           "id": "nacha|IG|8",
-          "time": "17:00",
-          "task": "LIKE40"
+          "time": "17:10",
+          "task": "LIKE40",
+          "slot": "17:00"
         }
       ]
     },
@@ -217,9 +232,21 @@
           "id": "nacha|X|reply",
           "time": "09:00",
           "task": "REPLY（前日20時のX投稿につけたリプライを確認。18時からは営業時間外なので翌朝9時に）",
-          "label": { "ja": "20時リプ", "ko": "20시 답글", "en": "8PM Re" },
-          "short": { "ja": "20時", "ko": "20시", "en": "8PM" },
-          "sub": { "ja": "確認", "ko": "확인", "en": "check" },
+          "label": {
+            "ja": "20時リプ",
+            "ko": "20시 답글",
+            "en": "8PM Re"
+          },
+          "short": {
+            "ja": "20時",
+            "ko": "20시",
+            "en": "8PM"
+          },
+          "sub": {
+            "ja": "確認",
+            "ko": "확인",
+            "en": "check"
+          },
           "weekdays": true,
           "col": 0
         }

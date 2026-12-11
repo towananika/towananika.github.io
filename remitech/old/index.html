@@ -717,7 +717,8 @@
   .lkfw{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-4px; }
   .lkfwn{ margin-left:3px; font-variant-numeric:tabular-nums; }
   .lkc:not(.lkbig) .lkfw{ width:14px; height:14px; vertical-align:-3px; }
-  .lkc.lkbig[data-now="true"]{ border-color:var(--ink); border-width:2px; font-weight:700; }
+  /* 時間になったらまだの作業は黄の点灯（点滅しない）。30分（リプライは1時間）過ぎてもまだなら下の黄の点滅（2026-12-11 remitech「タスクダッシュボードで時間になったら黄色、優先する、はやくやってほしいのは黄色点滅に」） */
+  .lkc[data-now="true"]:not([data-on="true"]):not([data-late="true"]){ border:2px solid #C9A227; background:color-mix(in srgb,#C9A227 30%,var(--surface)); color:var(--ink); font-weight:700; }
   /* 時間が過ぎたのにまだ＝黄の実線が点滅（2026-12-11 remitech「タスクで時間が過ぎて完了されていない場合、黄色の点滅」→ 一度赤にしたが「ダッシュボードで赤点滅はだめ。黄色点滅にして」）。
      仮チェック（黄の点線が点滅）とは線で見分ける。済み・仮チェックにすると消える。Telegram の共有遅れも同じ */
   .lkc[data-late="true"]:not([data-on="true"]){ border:2px solid #C9A227; color:var(--ink); font-weight:700; animation:lkLateBlink 2s steps(1,end) infinite; }
@@ -7026,7 +7027,7 @@
     if (m) return m[1] === "-" ? "fm" : "fp";
     if (/フォロワー確認/.test(tk.task)) return "fc";
     if (/^REPLY/i.test(tk.task)) return "r" + (tk.col == null ? 1 : tk.col);  // リプライの列。午前のリプライ（HIYOKO X）は col:0 で前の列（2026-12-09）
-    return "t" + tk.time;
+    return "t" + (tk.slot || tk.time);  // 列は時間帯（slot）。いいねは時間帯の中で10分ずつずらした time を持つ（2026-12-11）
   }
   function lkSlotRank(k) {
     return k === "fm" ? -3 : k === "fp" ? -2 : k === "fc" ? -1 : k[0] === "r" ? 10000 + toMin(k.slice(1)) : toMin(k.slice(1));
@@ -7088,9 +7089,7 @@
     if (tk.until) return toMin(tk.until);
     var t0 = toMin(tk.time);
     if (/^REPLY/i.test(tk.task)) return t0 + 60;
-    var nx = 9999;
-    ((chores && chores.lists) || []).forEach(function (li) { (li.tasks || []).forEach(function (x) { if (/like/i.test(x.task)) { var m = toMin(x.time); if (m > t0 && m < nx) nx = m; } }); });
-    return nx < 9999 ? nx : Math.max(LK_DAY_END, t0 + 60);
+    return t0 + 30;  // 2026-12-11 remitech カード「時間から30分過ぎてもまだ」＝早くやってほしい（黄の点滅）
   }
   // 次に色が変わる時刻（時間帯の始まり・締め切り・日付の変わり目）。1分ごとに見て、来たら描き直す
   var lkNextMs = Infinity;
@@ -7129,7 +7128,7 @@
           lkSorted(li.tasks).filter(function (tk) { return lkShow(tk, k); }).map(function (tk) {
             var on = !!dd[tk.id], off = lkIsOff(tk);
             if (!future && !off) { total++; if (on) doneN++; }
-            return '<button class="lkc' + (off ? " lkoff" : "") + '" data-d="' + k + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!dd[AI_PRE + tk.id]) + '" data-late="' + (k === today && lkLate(tk, on, off)) + '"' +
+            return '<button class="lkc' + (off ? " lkoff" : "") + '" data-d="' + k + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!dd[AI_PRE + tk.id]) + '" data-late="' + (k === today && lkLate(tk, on, off)) + '" data-now="' + (k === today && !on && !off && nm0 >= toMin(tk.time)) + '"' +
               (future ? " disabled" : "") + (off ? ' data-off="true"' : "") + ' title="' + esc(tk.task + (on && lkAtText(k, tk.id) ? "\n\u2713 " + lkAtText(k, tk.id) : "")) + '">' + (/follow\s*[+-]\s*\d+/i.test(tk.task) ? lkFwHTML(tk) : esc(lkLabel(tk, true) || tk.time.replace(/^0/, "").replace(":30", "\u00bd").replace(":00", ""))) + (on ? lkAtSmall(k, tk.id) : "") + '</button>';
           }).join("") + '</td>';
       });
@@ -7169,7 +7168,7 @@
           var tk = li.tasks.filter(function (x) { return lkSlot(x) === k; })[0];
           if (!tk) return '<span class="lkgap" aria-hidden="true"></span>';
           var on = !!td[tk.id], off = lkIsOff(tk), late = lkLate(tk, on, off); if (!off) { tAll++; if (on) tDone++; }
-          return '<button class="lkc lkbig' + (lkLabel(tk) ? " lkwide" : "") + (off ? " lkoff" : "") + '"' + (off ? ' data-off="true"' : "") + ' data-d="' + today + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!td[AI_PRE + tk.id]) + '" data-early="' + (nm0 < toMin(tk.time)) + '" data-now="' + (tk.time === cur && !on && !off && !late) + '" data-late="' + late + '" title="' + esc(tk.task + (on && lkAtText(today, tk.id) ? "\n\u2713 " + lkAtText(today, tk.id) : "")) + '">' +
+          return '<button class="lkc lkbig' + (lkLabel(tk) ? " lkwide" : "") + (off ? " lkoff" : "") + '"' + (off ? ' data-off="true"' : "") + ' data-d="' + today + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!td[AI_PRE + tk.id]) + '" data-early="' + (nm0 < toMin(tk.time)) + '" data-now="' + (!on && !off && !late && nm0 >= toMin(tk.time)) + '" data-late="' + late + '" title="' + esc(tk.task + (on && lkAtText(today, tk.id) ? "\n\u2713 " + lkAtText(today, tk.id) : "")) + '">' +
             lkBtnLabel(tk) + (on ? lkAtSmall(today, tk.id) : "") + '</button>';
         }).join("") + '</div></div>';
     }).join("");
