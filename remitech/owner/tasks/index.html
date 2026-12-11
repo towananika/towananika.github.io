@@ -74,7 +74,15 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .likes ul.acc .tag:hover,.likes ul.acc .tag:focus-visible{text-decoration:underline}
 .likes ul.acc .tag2{color:var(--text);font-size:13px;line-height:1.7;text-decoration:none;padding:2px 2px}.likes ul.acc .tag2:hover,.likes ul.acc .tag2:focus-visible{text-decoration:underline}
 /* 色の決まりの1行（予約管理と同じ意味） */
-.tlegend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:-6px 0 12px;font-size:13px;color:var(--muted)}
+/* 色の意味は ⓘ を押したときだけ（2026-12-11 remitech「タスクの説明はIアイコンでシンプルか」。タブの行の右端） */
+.sub .info{position:relative;margin-left:auto;align-self:center}
+.sub a{white-space:nowrap}
+@media (max-width:640px){.sub{gap:0}.sub a{padding:8px 9px;font-size:14px}}
+.sub .info>button{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer}
+.sub .info>button:hover,.sub .info>button[aria-expanded="true"]{color:var(--text);background:var(--panel2)}
+.sub .info svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tlegend{position:absolute;right:0;top:calc(100% + 6px);z-index:20;display:flex;flex-direction:column;gap:8px;width:max-content;max-width:min(300px,calc(100vw - 32px));padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 8px 24px rgba(0,0,0,.14);font-size:13px;line-height:1.4;color:var(--text)}
+.tlegend[hidden]{display:none}
 .tlegend>span{display:inline-flex;align-items:center;gap:5px}
 .tlegend .lg{display:inline-grid;place-items:center;width:20px;height:16px;border-radius:5px;border:1.5px solid var(--line);font:700 10px var(--f);font-style:normal}
 .tlegend .lg.ok{background:#3E8A68;border-color:#3E8A68;color:#fff}
@@ -118,9 +126,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
     <div><h1 data-ko="태스크">タスク</h1></div>
     <a id="newtab" href="/remitech/old/#tab=task" target="_blank" rel="noopener" data-ko="새 탭에서 열기">別のタブで開く</a>
   </div>
-  <nav class="sub" aria-label="タスクの項目" data-ko-label="태스크 항목"><a href="#" id="subCheck" data-ko="대시보드">ダッシュボード</a><a href="#confirm" id="subConf"><span data-ko="확인">確認</span><b class="cnt" id="confCnt" hidden></b></a><a href="#likes" id="subLikes" data-ko="좋아요 작업">いいね作業</a></nav>
-  <!-- 色の決まり（予約管理と同じ。2026-12-11 remitech「黄色って予約管理と紛らわしいので、統一させたい」） -->
-  <p class="tlegend"><span><i class="lg ok">✓</i><span data-ko="완료(사람)">済み（人）</span></span><span><i class="lg tmp">✓</i><span data-ko="AI가 함(확인 대기)">AI がやった（確認待ち）</span></span><span><i class="lg due"></i><span data-ko="지금 시간">いまの時間</span></span><span><i class="lg late"></i><span data-ko="빨리 해 줘(30분 지남)">早くやって（30分過ぎ）</span></span></p>
+  <nav class="sub" aria-label="タスクの項目" data-ko-label="태스크 항목"><a href="#" id="subCheck" data-ko="대시보드">ダッシュボード</a><a href="#confirm" id="subConf"><span data-ko="확인">確認</span><b class="cnt" id="confCnt" hidden></b></a><a href="#likes" id="subLikes" data-ko="좋아요 작업">いいね作業</a><span class="info"><button type="button" id="infoBtn" aria-expanded="false" aria-controls="infoPop" aria-label="色の意味" data-ko-label="색의 뜻" title="色の意味" data-ko-title="색의 뜻"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button><span class="tlegend" id="infoPop" role="tooltip" hidden><span><i class="lg ok">✓</i><span data-ko="완료(사람)">済み（人）</span></span><span><i class="lg tmp">✓</i><span data-ko="AI가 함(확인 대기)">AI がやった（確認待ち）</span></span><span><i class="lg due"></i><span data-ko="지금 시간">いまの時間</span></span><span><i class="lg late"></i><span data-ko="빨리 해 줘(30분 지남)">早くやって（30分過ぎ）</span></span></span></span></nav>
   <!-- 編集用パスワード（確認・いいね作業で、押して保存できなかったときだけ出る） -->
   <div class="likes"><div class="card lkcode" id="lkCode" hidden><label for="lkCodeIn" data-ko="편집용 비밀번호(대시보드와 같은 것)">編集用パスワード（ダッシュボードと同じもの）</label> <input id="lkCodeIn" type="password" autocomplete="current-password"> <button type="button" id="lkCodeGo" data-ko="저장">保存</button> <span id="lkCodeMsg"></span></div></div>
   <iframe class="pane" id="pane" scrolling="no" title="タスク" data-ko-title="태스크"></iframe>
@@ -388,6 +394,12 @@ function showSub() {
   if (lk) drawLikes();
   if (cf) drawConfirm(true);
 }
+// ⓘ：押すと色の意味、もう一度か外を押すと閉じる
+{ const ib = document.getElementById('infoBtn'), ip = document.getElementById('infoPop');
+  const setI = (on) => { ip.hidden = !on; ib.setAttribute('aria-expanded', on); };
+  ib.addEventListener('click', (e) => { e.stopPropagation(); setI(ip.hidden); });
+  document.addEventListener('click', (e) => { if (!ip.hidden && !e.target.closest('.info')) setI(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setI(false); }); }
 document.getElementById('subCheck').addEventListener('click', (e) => { e.preventDefault(); history.replaceState(null, '', location.pathname + location.search); showSub(); });
 window.addEventListener('hashchange', showSub);
 showSub();
