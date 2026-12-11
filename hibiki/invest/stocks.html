@@ -6,6 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>米国株 上位30社の買い時 — とわなにか</title>
 <script src="../sync.js"></script>
+<script src="trust.js"></script>
+<script src="stocks-data.js"></script>
 <style>
   :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
           --wood:#85633f; --wood-soft:#ece1d0; --sage:#5f7358; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#52708e; --blue-soft:#dde6ee; }
@@ -86,25 +88,26 @@
   .how i { flex:none; font-style:normal; font-weight:800; color:var(--wood); width:3.2em; }
   .sum { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .sum div { border-radius:12px; padding:10px; } .sum b { display:block; font-size:14px; } .sum small { font-size:13px; }
+  .tr { font-size:11px; font-weight:700; border-radius:999px; padding:1px 7px; white-space:nowrap; }
+  .tr-hi { color:var(--sage); background:var(--sage-soft); } .tr-mid { color:var(--wood); background:var(--wood-soft); } .tr-lo { color:var(--red); background:var(--red-soft); }
+  .sk .raw { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .how em { font-style:normal; margin-left:auto; flex:none; }
 </style>
 </head>
 <body>
 <main>
   <a class="back" href="./">← 投資</a>
   <h1>米国株 上位30社の買い時</h1>
-  <p class="lead">時価総額の大きい30社を、「いま買うのにいい値段か」で点数にしました。2026年12月1日の終値で計算。</p>
+  <p class="lead">時価総額の大きい30社を、「いま買うのにいい値段か」で点数にしました。2026年12月1日の終値で計算。点数は<b>根拠の信頼度</b>で重みをつけています（2026-12-11 から）。</p>
 
   <div class="card hero">
-    <b>いま割安なのは AI半導体と大手IT</b>
-    <p>エヌビディア・ブロードコム・AMD は高値から3割下がり、利益の伸びに比べて安い。アップル・コストコ・ウォルマート・テスラは良い会社でも値段が高すぎる。</p>
+    <b>確かな根拠で強い買いは、エヌビディアだけ</b>
+    <p>エヌビディアは「来年の利益の約9倍」と「高値から36%下」という、確かめやすい数字で安い。ブロードコム・AMD は「5年の成長予想」頼みの分を割り引くと、ふつうの買いに下がる。アップル・コストコ・ウォルマート・テスラは値段が高い。</p>
   </div>
 
   <div class="card">
     <h2>ひと目で</h2>
-    <div class="sum">
-      <div style="background:var(--sage-soft)"><b style="color:var(--sage)">買い寄り 11社</b><small>NVDA・AVGO・AMD・GOOGL・CSCO・META・JPM・MSFT・ABBV・AMZN・LLY</small></div>
-      <div style="background:var(--red-soft)"><b style="color:var(--red)">高すぎ 8社</b><small>COST・WMT・TSLA・AAPL・BRK・PG・KO・HD</small></div>
-    </div>
+    <div class="sum" id="sum"></div>
   </div>
 
   <div class="card">
@@ -116,22 +119,19 @@
       <div style="background:var(--red-soft)"><b>やや様子見</b>売り20〜49</div>
       <div style="background:var(--red);color:#fff"><b>見送り</b>売り50〜</div>
     </div>
-    <p class="note">点数は0が中立。「買い」か「売り」の向きに1〜100。売りは「持っている株を売れ」ではなく「いまは高いので新しく買わない」の意味。</p>
+    <p class="note">点数は0が中立。「買い」か「売り」の向きに1〜100。売りは「持っている株を売れ」ではなく「いまは高いので新しく買わない」の意味。段階は、信頼度をかけたあとの点数で決める。</p>
   </div>
 
   <div class="card">
-    <h2>30社の判定（点数の高い順）</h2>
+    <h2>30社の判定（信頼度をかけた点数の高い順）</h2>
+    <p class="note" style="margin:0 0 6px">右の点数＝数字だけの点数 × 信頼度 ÷ 10。信頼度は、その会社の点数を主に動かした根拠の確かさ（10点満点）。</p>
     <div id="list"></div>
   </div>
 
   <div class="card">
     <h2>点数の決め方</h2>
-    <div class="how">
-      <div><i>40点</i><span><b>値段の安さ</b>：来年の利益の何年分の値段か（予想PER）。25倍より安いほど＋</span></div>
-      <div><i>30点</i><span><b>成長に比べた安さ</b>：PERを利益の伸び率で割った数（PEG）。1.5より小さいほど＋</span></div>
-      <div><i>20点</i><span><b>成長</b>：これから5年の利益の伸び予想。年10%より速いほど＋</span></div>
-      <div><i>20点</i><span><b>いまの位置</b>：この1年の最高値からの下がり方。8%以上下がっているほど＋</span></div>
-    </div>
+    <div class="how" id="how"></div>
+    <p class="note">信頼度は「確かめられる・当たった記録・話して得をしない」の平均（各0〜10）。<a href="./#trust" style="color:inherit">情報源ごとの信頼度のものさし</a>。予想（とくに5年の成長予想）に頼る点数ほど、0（中立）に寄せる。</p>
     <p class="note">景気の波が大きい会社（メモリ半導体・石油）は、好調な年の利益だと安く見えすぎるので、中立までにおさえた。SpaceX と Anthropic は上場したばかりで利益の数字がなく、点数をつけていない。</p>
   </div>
 
@@ -141,56 +141,28 @@
 </main>
 <script>
 (function () {
-  // [順位, ティッカー, 名前, 点数(＋買い/−売り, null=判定なし), 理由]
-  var D = [
-    [2, "NVDA", "エヌビディア", 85, "来年の利益の約9倍と歴史的な安さ。高値から36%下。CEO交代の不安で売られている"],
-    [9, "AVGO", "ブロードコム", 69, "利益の伸び予想が年65%と大きく、予想PER18倍。高値から31%下"],
-    [17, "AMD", "AMD", 52, "高値から30%下で、利益の伸び予想が大きい。ただ今年+117%と上下が激しい"],
-    [3, "GOOGL", "アルファベット", 42, "予想PER20倍で成長は年19%。高値から27%下"],
-    [26, "CSCO", "シスコ", 39, "予想PER17倍と安く、高値から22%下。成長はゆるやか"],
-    [8, "META", "メタ", 35, "予想PER19倍で成長は年19%。高値から17%下。AIへの出費が重い"],
-    [15, "JPM", "JPモルガン", 34, "予想PER13倍と安い。銀行なので成長はゆるやか"],
-    [4, "MSFT", "マイクロソフト", 31, "予想PER20倍で成長は年20%。高値から15%下"],
-    [21, "ABBV", "アッヴィ", 31, "予想PER18倍で成長は年22%。高値に近い"],
-    [5, "AMZN", "アマゾン", 22, "成長は年27%と強い。値段は予想PER24倍でほどほど"],
-    [11, "LLY", "イーライリリー", 22, "やせ薬で成長は年34%。ただ予想PER27倍で高値に近い"],
-    [14, "MU", "マイクロン", 15, "予想PER3.5倍と数字は激安。でもメモリは好不況の波が大きく、今は好況の山。今年+156%"],
-    [18, "XOM", "エクソンモービル", 15, "予想PER13倍と安いが、もうけは石油の値段しだい"],
-    [24, "CVX", "シェブロン", 15, "予想PER13倍と安いが、石油の値段しだい。今年+40%"],
-    [16, "V", "ビザ", -4, "強い会社だが高値の近くで、値段はほぼ妥当"],
-    [23, "PLTR", "パランティア", -7, "成長は年72%予想ととても速いが、予想PER71倍と高い"],
-    [20, "MA", "マスターカード", -9, "強い会社だが予想PER28倍で高値の近く"],
-    [19, "JNJ", "ジョンソン＆ジョンソン", -10, "安定しているが成長は年9%。今年+28%上がったあと"],
-    [30, "MRK", "メルク", -15, "予想PER16倍と安いが、主力薬の特許切れで長い目の成長予想が小さい"],
-    [29, "GE", "GEエアロスペース", -16, "航空エンジンは好調だが予想PER36倍と高め"],
-    [28, "HD", "ホーム・デポ", -27, "成長は年5%なのに予想PER23倍。住宅市場の回復待ち"],
-    [25, "KO", "コカ・コーラ", -28, "成長は年8%なのに予想PER27倍。今年+34%上がったあと"],
-    [27, "PG", "P&G", -37, "成長は年4%なのに予想PER23倍。ほぼ最高値"],
-    [12, "BRK", "バークシャー", -39, "安定しているが利益の伸び予想が小さく、高値の近く"],
-    [1, "AAPL", "アップル", -52, "予想PER33倍とこの10年でかなり高い水準。成長は年9%。ほぼ最高値"],
-    [13, "WMT", "ウォルマート", -56, "予想PER40倍に対して成長は年11%"],
-    [7, "TSLA", "テスラ", -56, "予想PER210倍。ロボタクシーなどの期待がもう値段に入っている"],
-    [22, "COST", "コストコ", -72, "予想PER43倍に対して成長は年10%。ほぼ最高値"],
-    [6, "SPCX", "SpaceX", null, "上場したばかりで利益の数字がまだない。値動きが大きい"],
-    [10, "ANT", "Anthropic", null, "上場したばかりで利益の数字がまだない。値動きが大きい"]
-  ];
-  function lab(s) {
-    if (s === null) return ["判定できない", "var(--muted)", "var(--wood-soft)"];
-    if (s >= 50) return ["強い買い", "#fff", "var(--sage)"];
-    if (s >= 20) return ["買い", "var(--sage)", "var(--sage-soft)"];
-    if (s > -20) return ["中立", "var(--wood)", "var(--wood-soft)"];
-    if (s > -50) return ["やや様子見", "var(--red)", "var(--red-soft)"];
-    return ["見送り", "#fff", "var(--red)"];
-  }
-  document.getElementById("list").innerHTML = D.map(function (d) {
-    var s = d[3], l = lab(s), w = s === null ? 0 : Math.abs(s) / 2;
+  var C = { "強い買い": ["#fff", "var(--sage)"], "買い": ["var(--sage)", "var(--sage-soft)"], "中立": ["var(--wood)", "var(--wood-soft)"],
+            "やや様子見": ["var(--red)", "var(--red-soft)"], "見送り": ["#fff", "var(--red)"], "判定できない": ["var(--muted)", "var(--wood-soft)"] };
+  var PN = {}; STOCK_PARTS.forEach(function (p) { PN[p.id] = p.name.replace(/（.*/, ""); });
+  var R = stocksRanked();
+  document.getElementById("list").innerHTML = R.map(function (d) {
+    var s = stockScore(d), t = stockTrust(d), l = stockLab(s), c = C[l], w = s === null ? 0 : Math.abs(s) / 2;
     var bar = s === null ? "" : '<i style="' + (s >= 0 ? "left:50%;background:var(--sage)" : "right:50%;background:var(--red)") + ';width:' + w + '%"></i>';
     var sc = s === null ? "—" : s === 0 ? "中立 0" : (s > 0 ? "買い " : "売り ") + Math.abs(s);
+    var raw = d[3] === null ? "" : '<span class="raw">数字だけ ' + (d[3] > 0 ? "+" : "") + d[3] + ' × ' + t.toFixed(1) + '/10</span> ' + trustTag(t) +
+      ' <span class="raw">根拠：' + d[5].map(function (id) { return PN[id]; }).join("・") + '</span>';
     return '<div class="sk"><div class="t"><b>' + d[2] + '</b><small>' + d[1] + ' · ' + d[0] + '位</small>' +
       '<span class="sc" style="color:' + (s === null ? "var(--muted)" : s >= 0 ? "var(--sage)" : "var(--red)") + '">' + sc + '</span>' +
-      '<span class="chip" style="color:' + l[1] + ';background:' + l[2] + '">' + l[0] + '</span></div>' +
-      '<div class="dv">' + bar + '</div><p>' + d[4] + '</p></div>';
+      '<span class="chip" style="color:' + c[0] + ';background:' + c[1] + '">' + l + '</span></div>' +
+      '<div class="dv">' + bar + '</div><p>' + d[4] + '</p>' + (raw ? '<p>' + raw + '</p>' : "") + '</div>';
   }).join("");
+  var buy = R.filter(function (d) { return stockScore(d) >= 20; }), hi = R.filter(function (d) { var s = stockScore(d); return s !== null && s <= -20; });
+  document.getElementById("sum").innerHTML =
+    '<div style="background:var(--sage-soft)"><b style="color:var(--sage)">買い寄り ' + buy.length + '社</b><small>' + buy.map(function (d) { return d[1]; }).join("・") + '</small></div>' +
+    '<div style="background:var(--red-soft)"><b style="color:var(--red)">高すぎ ' + hi.length + '社</b><small>' + hi.map(function (d) { return d[1]; }).join("・") + '</small></div>';
+  document.getElementById("how").innerHTML = STOCK_PARTS.map(function (p) {
+    return '<div><i>' + p.pts + '点</i><span><b>' + p.name + '</b>：' + p.why + '</span><em>' + trustTag(partW(p.id)) + '</em></div>';
+  }).join("") + '<p class="note" style="margin:0">中身：予想PER＝来年の利益の何年分の値段（25倍より安いほど＋）。PEG＝PERを利益の伸び率で割った数（1.5より小さいほど＋）。成長＝5年の利益の伸び予想（年10%より速いほど＋）。位置＝この1年の最高値からの下がり方（8%以上で＋）。</p>';
 })();
 </script>
 </body>
