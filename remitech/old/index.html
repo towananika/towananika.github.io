@@ -716,6 +716,11 @@
   .lkgrid .lkc.lkbig{ white-space:nowrap; overflow:hidden; text-overflow:clip; }
   .lkfw{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-4px; }
   .lkfwn{ margin-left:3px; font-variant-numeric:tabular-nums; }
+  /* いいねのハート（2026-12-11）。今日の表はハートを上・時刻を下の2段、週の表は時刻の左に小さく */
+  .lkht{ width:11px; height:11px; fill:currentColor; vertical-align:-1px; margin-right:2px; opacity:.85; }
+  .lkc.lkbig .lkhtn{ display:flex; align-items:center; justify-content:center; gap:1px; font-size:10.5px; line-height:1.2; font-weight:400; }
+  .lkc.lkbig .lkht{ width:11px; height:11px; margin:0; }
+  .lkc.lkbig .lkhtt{ display:block; line-height:1.15; }
   .lkc:not(.lkbig) .lkfw{ width:14px; height:14px; vertical-align:-3px; }
   /* 時間になったらまだの作業は黄の点灯（点滅しない）。30分（リプライは1時間）過ぎてもまだなら下の黄の点滅（2026-12-11 remitech「タスクダッシュボードで時間になったら黄色、優先する、はやくやってほしいのは黄色点滅に」） */
   .lkc[data-now="true"]:not([data-on="true"]):not([data-late="true"]){ border:2px solid var(--ink); color:var(--ink); font-weight:700; }  /* 時間になったらまだ＝太い黒枠（2026-12-11 remitech「黄色って予約管理と紛らわしいので、統一させたい」→ 黄＝AI、黄の点滅＝今やって、黒枠＝いまの時間） */
@@ -7041,6 +7046,7 @@
   }
   // ボタンの文字。いいねは時間だけ、それ以外（フォロワー確認・フォロー+5）は中身を出す
   // 今日の表のボタンの字。PC は長い字、スマホは短い字（1行に収めるため。2026-12-09 remitech「UIを改善したい。改行にならないように」）
+  var LK_HEART = '<svg class="lkht" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span class="vh">\u3044\u3044\u306d </span>';  // Lucide heart（ISC）
   function lkBtnLabel(tk) {
     var two = function (lg, sh) { return '<span class="lg">' + esc(lg) + '</span><span class="sh">' + esc(sh) + '</span>'; };
     var m = /follow\s*([+-])\s*(\d+)/i.exec(tk.task);
@@ -7048,6 +7054,8 @@
     // chores.json の label / sub があればその名前（2026-12-11 remitech：NACHA X の 9:00 は「20時投稿へのリプ」を翌朝に確認する作業。「9時リプ」と読めないように）
     if (/^REPLY/i.test(tk.task)) { var hm = tk.time.replace(/^0/, ""); return (tk.label ? two(lkTx(tk.label), lkTx(tk.short || tk.label)) : two(t("lkReply"), t("lkReplyShort"))) + '<small>' + (tk.sub ? two(lkTx(tk.sub) + " " + hm, lkTx(tk.sub)) : esc(hm)) + '</small>'; }
     // 時刻は「9:00」の形でどの幅でも出す（2026-12-10 remitech「時刻を９：００など確かに」）
+    // いいね作業はハートと回数を上に出す（2026-12-11 remitech「９：００など良いね作業であるように表示すればいいかな。ハートがいいん？」「ハートとイイネ数はチャンネル別にことなるため、それも表示」。回数は chores.json の LIKE60 など）
+    if (!lkLabel(tk) && /like/i.test(tk.task) && /^\d\d:\d\d$/.test(tk.time)) return '<span class="lkhtn">' + LK_HEART + esc((/(\d+)/.exec(tk.task) || [])[1] || "") + '</span><span class="lkhtt">' + esc(tk.time.replace(/^0/, "")) + '</span>';
     if (!lkLabel(tk) && /^\d\d:\d\d$/.test(tk.time)) return esc(tk.time.replace(/^0/, ""));
     return esc(lkLabel(tk) || tk.time);
   }
@@ -7131,7 +7139,7 @@
             var on = !!dd[tk.id], off = lkIsOff(tk);
             if (!future && !off) { total++; if (on) doneN++; }
             return '<button class="lkc' + (off ? " lkoff" : "") + '" data-d="' + k + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!dd[AI_PRE + tk.id]) + '" data-late="' + (k === today && lkLate(tk, on, off)) + '" data-now="' + (k === today && !on && !off && !lkAnyTime(tk) && nm0 >= toMin(tk.time)) + '"' +
-              (future ? " disabled" : "") + (off ? ' data-off="true"' : "") + ' title="' + esc(tk.task + (on && lkAtText(k, tk.id) ? "\n\u2713 " + lkAtText(k, tk.id) : "")) + '">' + (/follow\s*[+-]\s*\d+/i.test(tk.task) ? lkFwHTML(tk) : esc(lkLabel(tk, true) || tk.time.replace(/^0/, "").replace(":30", "\u00bd").replace(":00", ""))) + (on ? lkAtSmall(k, tk.id) : "") + '</button>';
+              (future ? " disabled" : "") + (off ? ' data-off="true"' : "") + ' title="' + esc(tk.task + (on && lkAtText(k, tk.id) ? "\n\u2713 " + lkAtText(k, tk.id) : "")) + '">' + (/follow\s*[+-]\s*\d+/i.test(tk.task) ? lkFwHTML(tk) : (!lkLabel(tk) && /like/i.test(tk.task) ? LK_HEART : "") + esc(lkLabel(tk, true) || tk.time.replace(/^0/, "").replace(":30", "\u00bd").replace(":00", ""))) + (on ? lkAtSmall(k, tk.id) : "") + '</button>';
           }).join("") + '</td>';
       });
       return h + '</tr>';
