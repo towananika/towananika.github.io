@@ -1,5 +1,5 @@
 {
-  "note": "予約タブの行。2026-09-14 に Hibiki が指定。時間は hh:mm（HIYOKO X 午前は 09:30 で確定）。reply:true の行は、すぐ上の投稿に付く返信（予約ではなく、やったかどうか）。SNS は1行に1つ。check:\"id\" の行（2026-09-15 HIYOKO TikTok・YouTube）は予約ではなく、投稿されたかの確認と返信。動画は毎日ではないので月間企画で確かめる。押した印はサーバーの kind t に「日付|id」で置く。2026-10-08 悠悠観音堂（X・IG のみ）を追加：企画書では X は毎朝、IG・FB は火・木・金と祝日の朝。時刻の決まりはないので 09:00 にした。planDays（planFrom〜planTo の間で投稿する日）に無い日は灰色＝企画では投稿なし（10/6 から1日早めた分を反映）。2026-10-08 YUYU の IG と FB は同時に予約できるので1行にまとめた（platforms:[IG,FB]。押すと両方の枠ができ、両方そろって予約済み）。2026-10-19 HIYOKO の TikTok・YouTube 動画投稿確認の行に、月間企画（2026년 SNS Marketing Chart の10月）で色のついた日を planDays として入れた（10/1・8・11・14・16・19・22・24・28・30）。2026-10-19 RET の投稿予約を追加：毎週土曜に1回（weekdays [6]。ほかの曜日は灰色）。X と IG は別の行（2026-10-19 Hibiki指定）。2026-10-21に毎週土曜09:00（韓国時間）へ変更。既存の旧時刻予約は保持。2026-11-02 添付表の11月目標・日別担当をmonthlyPlansに追加。REEL IGはNotesのS/H優先。RETの11月だけは5・12・19・26日を曜日ルールより優先（他の月と既存予約は保持）。。2026-11-03 最新指示：日付直下の主担当者に11月表を反映。HIYOKOとNACHAは独立した日別担当を1回表示。REELは全部JiSeongに更新し予約ボタン下の名前は非表示。 2026-12-11 remitech「投稿するプラットフォームを表示する。プラットフォームが変更の場合は両方を表示して、かーそるのせて詳細」「位置はコンテンツの右に」「同じプラットフォーム（IGをIGに乗せる場合）は表示しない」「Typefullyで投稿するなど投稿するプラットフォームを表示すべき。そこで確認しなきゃ」：tool は予約・投稿に使うツール（tools の鍵）。予約管理はコンテンツの右にツール名を出し、押すとそのツールが開く。tool のない行は「?」（まだわからない）。SNS そのもの（IG を IG アプリで）なら tool:\"self\" で何も出さない。 2026-12-11 remitech「次からはIGで投稿しよ。そこでFB使わず、連動させてできるから」：HIYOKO の IG は IG で直接（tool:self）、FB は IG からの連動（ig-link）。 同日「投稿プラットフォームは小さいアイコンにして」：ツールは小さいアイコン（tools の icon）。TikTok を TikTok Studio で出す行は同じ SNS なので tool:self（出さない）。",
+  "note": "予約タブの行。2026-09-14 に Hibiki が指定。時間は hh:mm（HIYOKO X 午前は 09:30 で確定）。reply:true の行は、すぐ上の投稿に付く返信（予約ではなく、やったかどうか）。SNS は1行に1つ。check:\"id\" の行（2026-09-15 HIYOKO TikTok・YouTube）は予約ではなく、投稿されたかの確認と返信。動画は毎日ではないので月間企画で確かめる。押した印はサーバーの kind t に「日付|id」で置く。2026-10-08 悠悠観音堂（X・IG のみ）を追加：企画書では X は毎朝、IG・FB は火・木・金と祝日の朝。時刻の決まりはないので 09:00 にした。planDays（planFrom〜planTo の間で投稿する日）に無い日は灰色＝企画では投稿なし（10/6 から1日早めた分を反映）。2026-10-08 YUYU の IG と FB は同時に予約できるので1行にまとめた（platforms:[IG,FB]。押すと両方の枠ができ、両方そろって予約済み）。2026-10-19 HIYOKO の TikTok・YouTube 動画投稿確認の行に、月間企画（2026년 SNS Marketing Chart の10月）で色のついた日を planDays として入れた（10/1・8・11・14・16・19・22・24・28・30）。2026-10-19 RET の投稿予約を追加：毎週土曜に1回（weekdays [6]。ほかの曜日は灰色）。X と IG は別の行（2026-10-19 Hibiki指定）。2026-10-21に毎週土曜09:00（韓国時間）へ変更。既存の旧時刻予約は保持。2026-11-02 添付表の11月目標・日別担当をmonthlyPlansに追加。REEL IGはNotesのS/H優先。RETの11月だけは5・12・19・26日を曜日ルールより優先（他の月と既存予約は保持）。。2026-11-03 最新指示：日付直下の主担当者に11月表を反映。HIYOKOとNACHAは独立した日別担当を1回表示。REELは全部JiSeongに更新し予約ボタン下の名前は非表示。 2026-12-11 remitech「投稿するプラットフォームを表示する。プラットフォームが変更の場合は両方を表示して、かーそるのせて詳細」「位置はコンテンツの右に」「同じプラットフォーム（IGをIGに乗せる場合）は表示しない」「Typefullyで投稿するなど投稿するプラットフォームを表示すべき。そこで確認しなきゃ」：tool は予約・投稿に使うツール（tools の鍵）。予約管理はコンテンツの右にツール名を出し、押すとそのツールが開く。tool のない行は「?」（まだわからない）。SNS そのもの（IG を IG アプリで）なら tool:\"self\" で何も出さない。 2026-12-11 remitech「次からはIGで投稿しよ。そこでFB使わず、連動させてできるから」：HIYOKO の IG は IG で直接（tool:self）、FB は IG からの連動（ig-link）。 同日「投稿プラットフォームは小さいアイコンにして」：ツールは小さいアイコン（tools の icon）。TikTok を TikTok Studio で出す行は同じ SNS なので tool:self（出さない）。 2026-12-11 remitech「予約管理の右にアイコンとして表示して」「予約先って書いてわかりやすく」：予約先は行の右端に「予約先」の列で、すべての行に出す（SNS そのもので入れる行も instagram・x などのアイコン。self は使わない）。予約先（2026-12-11 remitech指定）：HIYOKO X・NACHA X＝Typefully、REEL X・RET X＝x.com、REEL IG フィード・ストーリー＝Meta Business Suite、RET IG・NACHA IG・HIYOKO IG＝instagram.com、HIYOKO FB＝IG 連動、NACHA FB＝facebook.com（運用一時中止）、TikTok＝TikTok Studio、YouTube＝YouTube Studio。YUYU はまだわからないので「?」。 同日「FBの場合、IGでシェアするってわかるようにするにはどうすれば？」：ig-link（HIYOKO FB）は IG のアイコンに「シェア」の字を添え、乗せると「FB は IG でシェア」の説明（tools の tag・tip）。",
   "groups": [
     {
       "channel": "hiyoko",
@@ -10,7 +10,8 @@
           ],
           "time": "09:30",
           "label": "投稿",
-          "owner": "スハ（企画・制作）・ジソン（投稿）"
+          "owner": "スハ（企画・制作）・ジソン（投稿）",
+          "tool": "typefully"
         },
         {
           "platforms": [
@@ -18,7 +19,8 @@
           ],
           "time": "13:00",
           "label": "投稿",
-          "owner": "スハ（企画・制作）・ジソン（投稿）"
+          "owner": "スハ（企画・制作）・ジソン（投稿）",
+          "tool": "typefully"
         },
         {
           "platforms": [
@@ -26,7 +28,8 @@
           ],
           "time": "17:00",
           "label": "投稿",
-          "owner": "スハ（企画・制作）・ジソン（投稿）"
+          "owner": "スハ（企画・制作）・ジソン（投稿）",
+          "tool": "typefully"
         },
         {
           "platforms": [
@@ -46,7 +49,7 @@
           "note": "2026-12-07 remitech指定で IG 動画の行を足した。それまでの IG フィードの記録（鍵 17:00）は全部「動画」の行のもの（行の名前を変えて移した）。新しいフィードも 17:00 投稿だが、記録が重ならないよう鍵の時刻は 17:01、画面には showTime を出す",
           "label": "フィード",
           "owner": "スハ（企画・制作）・ジソン（投稿）",
-          "tool": "self"
+          "tool": "instagram"
         },
         {
           "platforms": [
@@ -55,7 +58,7 @@
           "time": "17:00",
           "label": "動画",
           "owner": "スハ（企画・制作）・ジソン（投稿）",
-          "tool": "self"
+          "tool": "instagram"
         },
         {
           "platforms": [
@@ -231,7 +234,8 @@
           ],
           "time": "20:00",
           "label": "IG フィード",
-          "owner": "ウニョン（企画・制作）・ジソン（投稿予約）"
+          "owner": "ウニョン（企画・制作）・ジソン（投稿予約）",
+          "tool": "instagram"
         },
         {
           "platforms": [
@@ -246,7 +250,8 @@
             "IG"
           ],
           "time": "20:05",
-          "label": "IG ストーリー"
+          "label": "IG ストーリー",
+          "tool": "instagram"
         },
         {
           "platforms": [
@@ -254,7 +259,8 @@
           ],
           "time": "20:00",
           "label": "FB フィード",
-          "note": "NACHA が管理する Facebook アカウント https://www.facebook.com/profile.php?id=61590194543160 （2026-12-06 remitech指定で追加。時刻は IG フィードに合わせた） 2026-12-09 remitech「投稿時刻は不明」「FB フィードも」→ 画面は「未定」（記録の鍵は 20:00 のまま）→ 同日 remitech「FB フィードは20時アップロードである」で 20:00 表示に戻した"
+          "note": "NACHA が管理する Facebook アカウント https://www.facebook.com/profile.php?id=61590194543160 （2026-12-06 remitech指定で追加。時刻は IG フィードに合わせた） 2026-12-09 remitech「投稿時刻は不明」「FB フィードも」→ 画面は「未定」（記録の鍵は 20:00 のまま）→ 同日 remitech「FB フィードは20時アップロードである」で 20:00 表示に戻した",
+          "tool": "facebook"
         },
         {
           "platforms": [
@@ -263,7 +269,8 @@
           "time": "20:01",
           "showTime": "未定",
           "label": "FB 動画",
-          "note": "2026-12-09 remitech「NachaのFB 動画ついか。投稿時刻は不明」で追加。ほかの NACHA の動画と同じく 12/1 から2日ごと（rules.js EVERY）、12/9 から（START）。鍵の時刻 20:01 は FB フィード（20:00）と重ならないため"
+          "note": "2026-12-09 remitech「NachaのFB 動画ついか。投稿時刻は不明」で追加。ほかの NACHA の動画と同じく 12/1 から2日ごと（rules.js EVERY）、12/9 から（START）。鍵の時刻 20:01 は FB フィード（20:00）と重ならないため",
+          "tool": "facebook"
         },
         {
           "platforms": [
@@ -272,7 +279,8 @@
           "time": "12:00",
           "label": "IG 動画",
           "owner": "ウニョン（企画〜投稿）",
-          "off": true
+          "off": true,
+          "tool": "instagram"
         },
         {
           "platforms": [
@@ -281,7 +289,7 @@
           "time": "20:00",
           "label": "TikTok 動画",
           "owner": "ウニョン（企画・制作）・ジソン（投稿予約）",
-          "tool": "self"
+          "tool": "tts"
         },
         {
           "platforms": [
@@ -289,7 +297,8 @@
           ],
           "time": "20:00",
           "label": "YouTube 動画",
-          "owner": "ウニョン（企画・制作）・ジソン（投稿予約）"
+          "owner": "ウニョン（企画・制作）・ジソン（投稿予約）",
+          "tool": "yts"
         }
       ]
     },
@@ -302,7 +311,8 @@
           ],
           "time": "17:00",
           "label": "X スレッド",
-          "owner": "ジソン（全担当・コメント企画を含む）"
+          "owner": "ジソン（全担当・コメント企画を含む）",
+          "tool": "x"
         },
         {
           "platforms": [
@@ -318,7 +328,8 @@
           ],
           "time": "17:00",
           "label": "IG フィード",
-          "owner": "ジソン（全担当・コメント企画を含む）"
+          "owner": "ジソン（全担当・コメント企画を含む）",
+          "tool": "mbs"
         },
         {
           "platforms": [
@@ -334,7 +345,8 @@
           ],
           "time": "16:00",
           "label": "IG ストーリー",
-          "owner": "ジソン（全担当）"
+          "owner": "ジソン（全担当）",
+          "tool": "mbs"
         }
       ]
     },
@@ -471,7 +483,8 @@
             "2026-11-14",
             "2026-11-21",
             "2026-11-28"
-          ]
+          ],
+          "tool": "x"
         },
         {
           "platforms": [
@@ -490,7 +503,8 @@
             "2026-11-14",
             "2026-11-21",
             "2026-11-28"
-          ]
+          ],
+          "tool": "instagram"
         }
       ]
     }
@@ -1088,11 +1102,51 @@
       }
     },
     "ig-link": {
-      "name": "Instagram（IG で投稿・予約すると FB に連動）",
-      "short": "IG連動",
+      "name": "Instagram（IG の予約で「シェア先」の FB に同時に出す）",
+      "short": "IGでシェア",
       "url": "https://www.instagram.com/",
       "icon": {
         "pf": "IG"
+      },
+      "tag": {
+        "ja": "シェア",
+        "ko": "공유"
+      },
+      "tip": {
+        "ja": "FB は IG でシェア：instagram.com で IG を予約するとき「シェア先」の FB をオンにして同時に出す（FB は別に予約しない）。押すと Instagram が開く",
+        "ko": "FB는 IG에서 공유: instagram.com에서 IG를 예약할 때 「공유 대상」의 FB를 켜서 같이 게시 (FB는 따로 예약하지 않음). 누르면 Instagram이 열림"
+      }
+    },
+    "x": {
+      "name": "X（x.com で直接）",
+      "short": "X",
+      "url": "https://x.com/compose/post/unsent/scheduled",
+      "icon": {
+        "pf": "X"
+      }
+    },
+    "instagram": {
+      "name": "Instagram（instagram.com で直接）",
+      "short": "Instagram",
+      "url": "https://www.instagram.com/",
+      "icon": {
+        "pf": "IG"
+      }
+    },
+    "facebook": {
+      "name": "Facebook（facebook.com で直接）",
+      "short": "Facebook",
+      "url": "https://www.facebook.com/professional_dashboard/content/content_library/?filter=SCHEDULED",
+      "icon": {
+        "pf": "FB"
+      }
+    },
+    "yts": {
+      "name": "YouTube Studio",
+      "short": "YouTube Studio",
+      "url": "https://studio.youtube.com/",
+      "icon": {
+        "pf": "YT"
       }
     }
   }
