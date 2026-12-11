@@ -88,7 +88,7 @@
     ['Explain money, central banks and business cycles, comparing classical and Keynesian views', ['lmq9', 'lmq10', 'lmq11', 'lmq12'], ['c']],
     ['Explain long-run growth with the Solow model, convergence and the economics of ideas', ['lmq13', 'lmq14'], ['c']]
   ];
-  const sj = { id: 'eco310', code: 'ECO 310', title: '中級マクロ経済学', titleT: 'Intermediate Macroeconomics', credits: 3, cat: 'maj', units, goals,
+  const sj = { id: 'eco310', code: 'ECO 310', title: '中級マクロ経済学', titleT: 'Intermediate Macroeconomics', credits: 3, cat: 'maj', units, goals, cram: 'review/eco310/',   // 試験前のまとめ（2026-12-11 ひびき「今日夜にテストがあるの」）
     tp: ['機会費用と限界・名目と実質・消費の平準化・恒常所得・リカードの等価定理・投資・労働と失業・お金と中央銀行・貨幣の中立性・景気循環・価格の硬直性・ソロー・モデル・内生的成長', 'Opportunity cost and the margin, real and nominal, consumption smoothing, permanent income, Ricardian equivalence, investment, work and unemployment, money and central banks, neutrality of money, business cycles, sticky prices, the Solow model, endogenous growth'],
     desc: '人はいつお金を使い、会社はいつ機械を買うのか。働く時間と給料、お金と中央銀行、景気の波、値段が動きにくいときに起きること、そして豊かさが伸び続けるしくみ。経済全体を、一人ひとりの選択から組み立てる14講。',
     descT: 'When do people spend, and when do firms buy machines? Working hours and wages, money and central banks, booms and slumps, what happens when prices are slow to move, and how prosperity keeps growing. 14 lectures that build the whole economy from individual choices.' };

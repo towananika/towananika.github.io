@@ -1019,6 +1019,7 @@ details.attwhy p { margin-top: 6px; }
 .syllabus .syt { font-size: 24px; line-height: 1.25; margin: 4px 0 6px; }
 .syl-l { padding-left: 20px; display: grid; gap: 6px; }
 .linkb.syl { margin-top: 8px; }
+.course a.cram { display: block; text-align: center; text-decoration: none; margin-top: 10px; }   /* 試験前のまとめ（sj.cram、2026-12-11 ECO 310） */
 .syllabus table.tr { width: 100%; table-layout: fixed; }
 .syllabus table.tr th { width: 32%; }
 .syllabus table.tr td { white-space: normal; overflow-wrap: anywhere; }
