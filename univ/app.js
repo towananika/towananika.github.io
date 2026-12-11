@@ -143,7 +143,10 @@
         S.days = [...new Set([...(S.days || []), ...(r.days || [])])].sort().slice(-400);
         if (r.openLv) S.openLv = Object.assign({}, r.openLv, S.openLv);
         // 大学の記録（科目選択・学期・学位）：先に進んでいるほう
-        if (r.reg) { S.reg = S.reg || {}; const sc = x => x ? (x.term || 0) * 1000 + Object.keys(x.closed || {}).length * 10 + Object.keys(x.terms || {}).length : -1; Object.entries(r.reg).forEach(([k, v]) => { const a = sc(v), b = sc(S.reg[k]); if (a > b || (a === b && rNew)) S.reg[k] = v; }); }
+        /* 同じ学期で並んだ時は、登録した科目のうち実際に勉強した（講の記録がある）科目が多いほう。そのあとで新しいほう（2026-12-11 ひびき「経済学関連の３つ科目をやっていた…それにもどして」：
+           ほかの端末のおすすめ6科目の登録で、勉強していた科目の登録が上書きされていた）。選ばれなかったほうにしかない記録（入学の署名・学籍番号など）は残す */
+        const studied = (k, x) => { try { const cs = ((x && x.terms) || {})[x.term] || [], p = PACKS[k]; return cs.filter(sid => { const i = p && infoOf(p, sid); return i && i.sj.units.some(u => S.units[k + '|' + u.id]); }).length; } catch (e) { return 0; } };
+        if (r.reg) { S.reg = S.reg || {}; const sc = x => x ? (x.term || 0) * 1000 + Object.keys(x.closed || {}).length * 10 + Object.keys(x.terms || {}).length : -1; Object.entries(r.reg).forEach(([k, v]) => { const a = sc(v), b = sc(S.reg[k]), sa = a === b ? studied(k, v) : 0, sb = a === b ? studied(k, S.reg[k]) : 0; if (a > b || (a === b && (sa > sb || (sa === sb && rNew)))) S.reg[k] = Object.assign({}, S.reg[k] || {}, v); else if (S.reg[k]) S.reg[k] = Object.assign({}, v, S.reg[k]); }); }
         // 期末試験・練習テスト・合格した日・講の回数（科目ごと）：よいほう・先のほう
         if (r.fin) { S.fin = S.fin || {}; Object.entries(r.fin).forEach(([k, v]) => { const a = S.fin[k]; if (!a || (v.best || 0) > (a.best || 0)) S.fin[k] = Object.assign({}, v, { tries: Math.max(v.tries || 0, (a && a.tries) || 0) }); }); }
         if (r.prac) { S.prac = S.prac || {}; Object.entries(r.prac).forEach(([k, v]) => { const a = S.prac[k]; if (!a || (v.d || '') > (a.d || '')) S.prac[k] = v; }); }
@@ -1745,6 +1748,7 @@
     if (regScreen.draft && regScreen.draft.k === dk) regScreen.draft.sel.forEach(([id, v]) => sel.set(id, v));   // シラバスを見てもどった時は、選びかけをそのまま
     else { (r.terms[r.term] || rec).forEach(id => sel.set(id, 'cr')); ((r.audit || {})[r.term] || []).forEach(id => sel.set(id, 'au')); }
     regScreen.draft = null;
+    const first = !r.terms[r.term];   // この学期にはじめて申請する時（変更ではない）
     let filter = rec.some(id => !(r.terms[r.term] || []).includes(id)) && !r.terms[r.term] ? 'rec' : 'new', edit = !!r.terms[r.term], planOpen = focusOn === 'plan';   // ふだんは「おすすめのまま申請」の1ボタン。変えたい人だけ一覧を開く（2026-12-03 ひびき「コース選択をもっとシンプルに」）
     // 週の予定（実行意図：いつ・何のあとに・何分。Gollwitzer & Sheeran 2006）。学期は申請した日から15週
     const plan = Object.assign({ days: [1, 3, 5], cue: '夜ごはんのあと', time: '', min: 15 }, r.plan || {});
@@ -1864,7 +1868,7 @@
         r.tl[r.term] = tlCode(p);
         if (r.plan === undefined) r.plan = { days: [1, 3, 5], cue: '夜ごはんのあと', time: '', min: 15 };   // 週の予定はマイページで変える
         r.dates = r.dates || {}; if (!r.dates[r.term]) r.dates[r.term] = dates;
-        save(); if (!r.pledge) letterScreen(); else if (feeOf(p).due) feePage(); else home();   // 確定のあとは学費（0ドル）へ
+        save(); if (!signedOk(p) && first) letterScreen(); else if (feeOf(p).due) feePage(); else home();   // 確定のあとは学費（0ドル）へ。入学の署名は最初の申請のあとだけ（2026-12-11 ひびき「入学署名…入学時にやるだけで、変更には不要」）
       };
       const sk = document.getElementById('skipTerm');
       if (sk) sk.onclick = () => { const c = closeTerm(p); save(); termEndScreen(c); };
@@ -4474,14 +4478,15 @@
         <button class="go big" id="accept">${apl && !r.pledge ? t('合格を受けて、入学の署名へ') : t('入学して、科目選択へ')}</button>
       </section>`;
     tone([523, 659, 784], 0.12);
-    document.getElementById('accept').onclick = apl && !r.pledge ? () => signScreen(regScreen) : regScreen;
+    document.getElementById('accept').onclick = apl && !signedOk(p) ? () => signScreen(regScreen) : regScreen;
     apFrame(); window.scrollTo(0, 0);
   }
   /* 入学の署名（2026-12-05 ひびき「入学署名みたいなものをちゃんとさせよう」「言語は表示言語に」）
      名門大学の入学式で名簿に署名するように：①学校の理念と誠実さの約束を読む → ②約束の文を書き写す → ③名前を書き、指やマウスで署名。
      日付と学籍番号の入った「署名済み」の記録を残し、学生証からいつでも見られる。文はすべて表示言語（My Page の Language）。
      最初の授業は署名なしで受けられる（2タップのまま）。2回目からの授業と期末試験は、署名のあとで */
-  const signedOk = p => { const r = p && isUni(p) && regOf(p); return !r || !!r.pledge; };
+  // 署名したか：学科の記録の pledge。記録が端末どうしで入れかわって消えていても、署名の記録（towana-lang-vow）があれば署名ずみとして戻す（2026-12-11）
+  const signedOk = p => { const r = p && isUni(p) && regOf(p); if (r && !r.pledge) { const v = myVow(); if (v.date && v.sig !== undefined) { r.pledge = v.date; save(); } } return !r || !!r.pledge; };
   const needSign = p => !!p && isUni(p) && phase(p) !== 'new' && !signedOk(p) && Object.keys(S.units || {}).some(k => k.startsWith(p.id + '|'));
   function sigPad(cv, onInk) {
     const ctx = cv.getContext('2d'); let len = 0, last = null;
@@ -4558,7 +4563,7 @@
   function letterScreen(after, fresh) {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
     const p = pack(), r = regOf(p), yr = Math.min(4, Math.ceil((r.term || 1) / 2)), go = typeof after === 'function' ? after : null;
-    if (!r.pledge) return signScreen(go);
+    if (!signedOk(p)) return signScreen(go);
     if (!r.student) { r.student = { id: 'TU-' + today().slice(0, 4) + '-' + String(1000 + Math.floor(Math.random() * 9000)), date: today() }; save(); }
     const v = myVow(), inSync = window.langSync && window.langSync.state.user;
     app.innerHTML = `
@@ -5478,7 +5483,7 @@
   const L2 = x => uiLang() === 'ja' ? x[0] : x[1];
   const L3 = x => uiLang() === 'ja' ? x[1] : x[2];
   // 規約へのリンク（利用規約・プライバシーポリシー・学業上の誠実さ）
-  const polLinks = () => `<p class="small pol"><a href="terms/" target="_blank" rel="noopener">${t('利用規約')}</a><a href="privacy/" target="_blank" rel="noopener">${t('プライバシーポリシー')}</a><a href="integrity/" target="_blank" rel="noopener">${t('学業上の誠実さの規定')}</a><a href="catalog/" target="_blank" rel="noopener">${t('科目案内')}</a></p>`;
+  const polLinks = noCat => `<p class="small pol"><a href="terms/" target="_blank" rel="noopener">${t('利用規約')}</a><a href="privacy/" target="_blank" rel="noopener">${t('プライバシーポリシー')}</a><a href="integrity/" target="_blank" rel="noopener">${t('学業上の誠実さの規定')}</a>${noCat ? '' : `<a href="catalog/" target="_blank" rel="noopener">${t('科目案内')}</a>`}</p>`;
   /* 記録を消す（プライバシーポリシー 6、2026-12-03 ひびき「規約を実際に守る」）。2回押して確定。ブラウザの確認ダイアログは使わない
      この端末の towana-lang-* をすべて消し、ログイン中ならクラウドの langProgress/{uid} も消す。アカウント（他の towananika のページと共通）は別ボタン */
   /* 別の端末へ移す（2026-12-03 ひびき「Firebase なしでは？」）：サーバーを使わず、この端末の towana-lang-* をファイルにして渡す。
@@ -5708,12 +5713,11 @@
         <div class="campus idc myid">${LOGO}<div class="cinfo"><p class="uni">${esc(uName())}</p>
           <p class="term"><b>${esc(myName() || t('学生'))}</b></p>
           ${uni ? `<p class="small">${r.student ? `<span class="sid">${esc(r.student.id)}</span> · ` : ''}${esc(termName(p))}</p>` : ''}</div></div>
-        ${grp(t('学籍'), [
+        ${grp(t('学籍'), [   // マイページは自分の学びのことだけ。学科紹介・教育課程と科目案内は学科のページ・大学のページに（2026-12-11 ひびき「マイページに学科紹介などはいらないのでは」）
           row(my('name'), t('名前'), esc(myName() || t('まだ'))),
-          uni && row('data-go="id"', t('学生証と署名'), r.pledge ? '' : t('署名がまだ')),
+          uni && row('data-go="id"', t('学生証と署名'), signedOk(p) ? '' : t('署名がまだ')),
           uni && row('data-go="status"', t('学籍の状態と履歴'), t(ST_NAME[enrollInfo(p).st])),   // くわしくは学籍タブ（重ねて出さない）
-          uni && r.place && row('data-go="ptest"', t('編入試験の結果'), ''),
-          uni && (window.DEPT_INTRO || {})[p.id] && row('data-go="dept"', t('学科紹介・教育課程'), '')])}
+          uni && r.place && row('data-go="ptest"', t('編入試験の結果'), '')])}
         ${grp(t('学び'), [
           term && row(my('week'), t('わたしの週'), esc(wk)),
           row(my('langs'), t('学びたい言語'), l1 ? esc(uiLang() === 'ja' ? l1[2] : l1[3]) : ''),
@@ -5727,7 +5731,7 @@
           row(my('more'), t('もっとくわしく（任意）'), ''),
           row(my('data'), t('あなたのデータ'), '')])}
         ${giveHtml()}
-        ${polLinks()}
+        ${polLinks(true)}
       </section>`;
       app.querySelectorAll('[data-my]').forEach(b => b.onclick = () => myPage(b.dataset.my));
       if ($('toLab')) $('toLab').onclick = () => S.apt ? aptProfile(myPage) : aptLab('mypage');
