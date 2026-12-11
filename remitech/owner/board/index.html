@@ -95,7 +95,7 @@ thead .pjh{background:var(--panel2);color:var(--muted);border-left:0;z-index:3;v
 tr.last td,tr.last th.rowh{border-bottom:2px solid var(--line)}
 .rowh small{color:var(--muted);font-weight:400;margin-left:6px}
 th.rowh[scope="row"]{white-space:nowrap;min-width:15em;max-width:none}.rowh .rn{display:inline-block;vertical-align:middle}
-.pfi{width:18px;height:18px;vertical-align:-4px;margin-right:4px;flex:none}.pto{margin-left:6px;display:inline-grid;place-items:center;width:16px;height:16px;vertical-align:-3px;text-decoration:none;border-radius:4px}a.pto:hover{outline:2px solid var(--line);outline-offset:1px}.pto .tico{width:14px;height:14px;display:block}.pto .tl{border-radius:4px;color:#fff;font:700 10px/14px var(--f);text-align:center}.pto.unk{width:14px;height:14px;border:1px dashed var(--muted);border-radius:50%;font-size:10px;line-height:1;color:var(--muted);cursor:help}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.rowh .rn small{font-size:13px}th.rowh[scope="row"]{padding-right:58px}.rowh .rt{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pfi{width:18px;height:18px;vertical-align:-4px;margin-right:4px;flex:none}.pto{margin-left:6px;display:inline-grid;place-items:center;width:16px;height:16px;vertical-align:-3px;text-decoration:none;border-radius:4px}a.pto:hover{outline:2px solid var(--line);outline-offset:1px}.pto .tico{width:14px;height:14px;display:block}.pto .tl{border-radius:4px;color:#fff;font:700 10px/14px var(--f);text-align:center}.pto.unk{width:14px;height:14px;border:1px dashed var(--muted);border-radius:50%;font-size:10px;line-height:1;color:var(--muted);cursor:help}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.rowh .rn small{font-size:13px}th.rowh[scope="row"]{padding-right:132px}.rowh .rt{position:absolute;right:82px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 /* 初めて見る人にもわかるように（2026-12-01 remitech指定）：今日の列を色で目立たせ「今日」と書く、過去の日はうすく、
    今日より前で予約していない丸は注意の色、押せる丸はマウスを乗せると ✓ がうすく出る */
 td.today,th.today{box-shadow:inset 2px 0 0 var(--link),inset -2px 0 0 var(--link)}
@@ -264,6 +264,19 @@ a.jump{text-decoration:none;display:inline-block}
 .wk td.past .d{opacity:.45}.wk td.past .d.late,.wk td.past .d.tmp,.wk td.past .d.post.p-miss,.wk td.past .d.wip{opacity:1}
 .wk .d{width:28px;height:28px}
 }
+
+/* 予約先の列（2026-12-11 remitech「予約管理の右にアイコンとして表示して」「予約先って書いてわかりやすく」）：行の見出しの右端。見出しに「予約先」 */
+.rowh .rto{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:62px;display:flex;justify-content:center}
+.rowh .rto .pto{margin:0}
+thead .rowh{padding-right:84px}
+thead .rowh .toh{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:62px;text-align:center;font-size:12px;font-weight:700;color:var(--muted);border-left:1px dashed var(--line)}
+.pto .tico,.pto .tl{width:16px;height:16px;flex:none}.pto .tl{font:700 11px/16px var(--f)}
+.pto{width:auto;min-width:18px;height:18px}.pto.unk{min-width:0;width:16px;height:16px}
+.pto.tg{gap:3px;display:inline-flex;align-items:center;padding:0 2px}
+.pto .ptg{font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap;line-height:1}
+.wk .wt{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.wk .wt .pto{margin:0}
+.wk thead th.toh{font-size:10px;font-weight:700;color:var(--muted);text-align:right;vertical-align:bottom;padding:0 6px 4px 0}
 </style>
 </head>
 <body>
@@ -343,7 +356,7 @@ const I18N = {
     reasons: { plan: '企画として投稿しない', img: 'Slackにイメージがない', dup: 'ほかの投稿と重なるので見送り', etc: 'その他' }, rmark: { plan: '休', img: '画', dup: '見', etc: '他' },
     tip: {},
     opsT: 'SNS 運用方針（関係者のみ）', opsHint: '運用方針は関係者だけが見られます。<a href="/remitech/old/">リミテクハブ（旧バージョン）</a>に関係者でログインすると、ここに出ます。', opsUpd: '更新',
-    toolTip: '{t} で予約・投稿（ここで予約を確認）。押すと開く', toolUnk: '予約・投稿に使うツールはまだ登録されていません',
+    toolTip: '予約先：{t}（ここで予約・投稿し、予約を確認）。押すと開く', toolH: '予約先', toolUnk: '予約先はまだ登録されていません',
     tbd: '現在FBは予約機能が使えないため、投稿時間の設定が必要（提案：17時または翌日09時）',
     words: [], owners: {} },
   ko: { title: '예약 관리', proj: '프로젝트', month: '월', all: '전체', help: '📖 설명서', hint: '동그라미 누르기＝다음으로(아직→예약 완료→게시 확인. 앞날은 예약 완료까지) ・ 더블클릭／길게 누르기／오른쪽 클릭＝다른 표시', save: '저장', ch: 'SNS・콘텐츠・시간', today: '오늘', late: '예약되지 않았습니다(지난 날)', jump: '오늘로', lgLate: '지났는데 예약 없음', skipMark: '휴',
@@ -367,7 +380,7 @@ const I18N = {
     reasons: { plan: '기획상 게시 안 함', img: 'Slack에 이미지가 없음', dup: '다른 게시물과 겹쳐서 보류', etc: '기타' }, rmark: { plan: '휴', img: '이', dup: '보', etc: '기' },
     tip: {},
     // 行の名前（book_rows.json は日本語）を韓国語に置きかえる
-    toolTip: '{t}에서 예약·게시 (여기서 예약 확인). 누르면 열림', toolUnk: '예약·게시에 쓰는 도구가 아직 등록되지 않았습니다',
+    toolTip: '예약처: {t} (여기서 예약·게시하고 예약 확인). 누르면 열림', toolH: '예약처', toolUnk: '예약처가 아직 등록되지 않았습니다',
     tbd: '현재 FB는 예약 기능을 쓸 수 없어서 게시 시간을 정해야 합니다(제안: 17시 또는 다음 날 09시)',
     words: R.KO_WORDS,
     owners: { 'ウニョン': '은영', 'ソヒョン': '서현', 'スハ': '수하', 'ヘジョン': '혜정' },
@@ -517,12 +530,16 @@ const toolIco = (t) => {
   if (i.pf && PF_SVG[i.pf]) return `<svg class="tico" viewBox="0 0 24 24" aria-hidden="true">${PF_SVG[i.pf].replace(/igg/g, 'tgg' + (++pfSeq))}</svg>`;
   return `<b class="tico tl" style="background:${esc(i.bg || '#555')}">${esc(i.letter || (t.name || '?')[0])}</b>`;
 };
+// 予約先の列（2026-12-11 remitech「予約管理の右にアイコンとして表示して」「予約先って書いてわかりやすく」）：行の右端に「予約先」の列を置き、すべての行に出す。
+// SNS そのもので入れる行（instagram.com・x.com など）もその SNS のアイコンを出す（前の tool:"self"＝出さない は使わない）。
+// IG でシェアして FB に出す行（ig-link）は IG のアイコンに「シェア」を添える（同日「FBの場合、IGでシェアするってわかるようにするにはどうすれば？」。tools の tag・tip）
 const toHtml = (c, r) => {
   if (r.tool === 'self') return '';
   const t = tools[r.tool];
   if (!t) return `<span class="pto unk" title="${esc(T().toolUnk)}" aria-label="${esc(T().toolUnk)}">?</span>`;
-  const tip = T().toolTip.replace('{t}', t.name);
-  return `<a class="pto" href="${esc(t.url)}" target="_blank" rel="noopener" title="${esc(tip)}" aria-label="${esc(tip)}">${toolIco(t)}</a>`;
+  const tip = t.tip ? (t.tip[lang] || t.tip.ja) : T().toolTip.replace('{t}', t.name);
+  const tag = t.tag ? `<span class="ptg">${esc(t.tag[lang] || t.tag.ja)}</span>` : '';
+  return `<a class="pto${tag ? ' tg' : ''}" href="${esc(t.url)}" target="_blank" rel="noopener" title="${esc(tip)}" aria-label="${esc(tip)}">${toolIco(t)}${tag}</a>`;
 };
 const pfIconList = (list) => list.map((pf) => { const n = esc(R.PF_NAME[pf] || PF[pf] || pf), g = 'igg' + (++pfSeq); return PF_SVG[pf] ? `<svg class="pfi" viewBox="0 0 24 24" role="img" aria-label="${n}"><title>${n}</title>${PF_SVG[pf].replace(/igg/g, g)}</svg>` : `<b>${n}</b>`; }).join('');
 const nameText = (ch, r) => { const n = nameOf(ch, r); return n.pf + (n.kind ? ' ' + tw(n.kind) : ''); };
@@ -554,7 +571,7 @@ function render(scroll) {
   const [y, mo] = m.split('-').map(Number), n = new Date(y, mo, 0).getDate();
   const dates = Array.from({ length: n }, (_, i) => m + '-' + pad(i + 1));
   $('note').hidden = hubOk; $('note').textContent = hubOk ? '' : T().hubFail;
-  let html = `<thead><tr><th class="pjh">PJ</th><th class="rowh">${T().ch}</th>${dates.map((d) => { const w = new Date(d + 'T00:00:00').getDay(); return `<th class="${w === 0 || w === 6 ? 'we' : ''}${d === today ? ' today' : ''}${d < today ? ' past' : ''}" id="h-${d}">${d === today ? `<span class="tdy">${T().today}</span>` : ''}${+d.slice(8)}<small>${T().wd[w]}</small></th>`; }).join('')}</tr></thead><tbody>`;
+  let html = `<thead><tr><th class="pjh">PJ</th><th class="rowh">${T().ch}<span class="toh">${T().toolH}</span></th>${dates.map((d) => { const w = new Date(d + 'T00:00:00').getDay(); return `<th class="${w === 0 || w === 6 ? 'we' : ''}${d === today ? ' today' : ''}${d < today ? ' past' : ''}" id="h-${d}">${d === today ? `<span class="tdy">${T().today}</span>` : ''}${+d.slice(8)}<small>${T().wd[w]}</small></th>`; }).join('')}</tr></thead><tbody>`;
   for (const c of chans) {
     if (only && c.id !== only) continue;
     const rows = rowsOf(c.id); if (!rows.length) continue;
@@ -566,7 +583,7 @@ function render(scroll) {
       const who = own ? `<span class="tag">${T().owner} ${esc(tOwner(own))}</span>` : '';
       const pz = R.pauseOf ? R.pauseOf(c.id, r) : null, pzt = pz ? `<span class="tag pz">${esc(lang === 'ko' ? pz.ko : pz.ja)}</span>` : '';
       const nm = nameOf(c.id, r);
-      const label = `<span class="rn">${pfIcons(r)}${nm.kind ? `<small>${esc(tw(nm.kind))}</small>` : ''}${toHtml(c, r)}${who}${pzt}</span><span class="rt">${timeHtml(r)}</span>`;
+      const label = `<span class="rn">${pfIcons(r)}${nm.kind ? `<small>${esc(tw(nm.kind))}</small>` : ''}${who}${pzt}</span><span class="rt">${timeHtml(r)}</span><span class="rto">${toHtml(c, r)}</span>`;
       const tip = T().tip[c.id + '|' + tw(r.label)];
       return `<th class="rowh" scope="row"${tip ? ` title="${esc(tip)}"` : ''}>${label}${tip ? ' <small>ⓘ</small>' : ''}</th>${cells}</tr>`;
     });
@@ -667,13 +684,13 @@ function renderDay() {
     const tr = rows.map(({ r, ri, xs }) => {
       const nm = nameOf(c.id, r);
       xs.forEach((x) => { if (x.s !== 'off' && x.s !== 'skip') { pp++; if (x.s !== 'todo') po++; } });
-      return `<tr style="--c:${esc(c.color || '#5b7bb0')}"><th scope="row">${pfIcons(r)}${nm.kind ? ` <small>${esc(tw(nm.kind))}</small>` : ''}${toHtml(c, r)}<span class="wt">${timeHtml(r)}</span></th>` +
+      return `<tr style="--c:${esc(c.color || '#5b7bb0')}"><th scope="row">${pfIcons(r)}${nm.kind ? ` <small>${esc(tw(nm.kind))}</small>` : ''}<span class="wt"><span>${timeHtml(r)}</span>${toHtml(c, r)}</span></th>` +
         xs.map((x, i) => { drawn.set(`w|${c.id}|${ri}|${days[i]}`, x.dot + '\n' + x.title); return `<td class="${days[i] === today ? 'today' : ''}${days[i] < today ? ' past' : ''}" title="${x.title}" data-k="w|${c.id}|${ri}|${days[i]}">${x.dot}</td>`; }).join('') + '</tr>';
     }).join('');
     plan += pp; ok += po;
     body += `<tr class="wp" style="--c:${esc(c.color || '#5b7bb0')}"><th colspan="8">${esc(c.name)}</th></tr>` + tr;
   }
-  const head = `<thead><tr><th></th>${days.map((d) => { const w = new Date(d + 'T00:00:00').getDay(); return `<th class="${w === 0 || w === 6 ? 'we' : ''}${d === today ? ' today' : ''}">${+d.slice(8)}<small>${d === today ? T().today : T().wd[w]}</small></th>`; }).join('')}</tr></thead>`;
+  const head = `<thead><tr><th class="toh">${T().toolH}</th>${days.map((d) => { const w = new Date(d + 'T00:00:00').getDay(); return `<th class="${w === 0 || w === 6 ? 'we' : ''}${d === today ? ' today' : ''}">${+d.slice(8)}<small>${d === today ? T().today : T().wd[w]}</small></th>`; }).join('')}</tr></thead>`;
   $('dayList').innerHTML = body ? `<table class="wk">${head}<tbody>${body}</tbody></table>` : `<p class="dnone">${T().st.off}</p>`;
 }
 function moveDay(n) {
