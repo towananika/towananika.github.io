@@ -74,6 +74,13 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .likes ul.acc .tag{padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--link) 10%,transparent);color:var(--link);font-size:13px;line-height:1.7;text-decoration:none}
 .likes ul.acc .tag:hover,.likes ul.acc .tag:focus-visible{text-decoration:underline}
 .likes ul.acc .tag2{color:var(--text);font-size:13px;line-height:1.7;text-decoration:none;padding:2px 2px}.likes ul.acc .tag2:hover,.likes ul.acc .tag2:focus-visible{text-decoration:underline}
+/* 確認タブ（2026-12-11） */
+.sub .cnt{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:#C9A227;color:#231f1a;font-size:12px;line-height:20px;text-align:center}
+.confirm h3{margin:18px 0 6px;font-size:1rem}
+.confirm ul.acc .when2{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+.confirm ul.acc .what{color:var(--muted);font-weight:400;margin-left:6px}
+.confirm .tm{min-width:64px}
+.confirm .none{margin:0;color:var(--muted)}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
 @media (max-width:640px){main{padding-block:14px 32px}h1{font-size:1.4rem}.pane{border-radius:8px}}
 /* せまい画面のいいね作業：名前は入りきらない分を「…」、ボタンは小さくして1行に（2026-12-10、フォローのボタンを足したとき） */
@@ -93,14 +100,22 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
     <div><h1 data-ko="태스크">タスク</h1></div>
     <a id="newtab" href="/remitech/old/#tab=task" target="_blank" rel="noopener" data-ko="새 탭에서 열기">別のタブで開く</a>
   </div>
-  <nav class="sub" aria-label="タスクの項目" data-ko-label="태스크 항목"><a href="#" id="subCheck" data-ko="체크">チェック</a><a href="#likes" id="subLikes" data-ko="좋아요 작업">いいね作業</a></nav>
+  <nav class="sub" aria-label="タスクの項目" data-ko-label="태스크 항목"><a href="#" id="subCheck" data-ko="대시보드">ダッシュボード</a><a href="#confirm" id="subConf"><span data-ko="확인">確認</span><b class="cnt" id="confCnt" hidden></b></a><a href="#likes" id="subLikes" data-ko="좋아요 작업">いいね作業</a></nav>
+  <!-- 編集用パスワード（確認・いいね作業で、押して保存できなかったときだけ出る） -->
+  <div class="likes"><div class="card lkcode" id="lkCode" hidden><label for="lkCodeIn" data-ko="편집용 비밀번호(대시보드와 같은 것)">編集用パスワード（ダッシュボードと同じもの）</label> <input id="lkCodeIn" type="password" autocomplete="current-password"> <button type="button" id="lkCodeGo" data-ko="저장">保存</button> <span id="lkCodeMsg"></span></div></div>
   <iframe class="pane" id="pane" scrolling="no" title="タスク" data-ko-title="태스크"></iframe>
+  <!-- 確認（2026-12-11 remitech「点滅の作業は確認が必要なので、確認のタブを追加してそれらを見れるように」）：ダッシュボードで点滅しているもの
+       ＝ AI の仮チェック（黄の点線、直近14日）と、時間が過ぎたのにまだの作業（今日）。押すと確定・済み（ダッシュボードと同じ /chores の記録） -->
+  <section class="likes confirm" id="confirm" hidden>
+    <h2 data-ko="확인">確認</h2>
+    <p class="when" data-ko="대시보드에서 깜빡이는 것: AI 임시 체크(누르면 확정)와 시간이 지났는데 아직인 작업(누르면 완료).">ダッシュボードで点滅しているもの：AI の仮チェック（押すと確定）と、時間が過ぎたのにまだの作業（押すと済み）。</p>
+    <div id="confBody"><div class="card" data-ko="불러오는 중…">読みこみ中…</div></div>
+  </section>
   <!-- いいね作業のやり方（旧バージョンの説明タブ GUIDE_TXT の「いいね作業」と chores.json から。2026-12-09） -->
   <section class="likes" id="likes" hidden>
     <h2 data-ko="좋아요 작업">いいね作業</h2>
     <p class="when" data-ko="시간: 09:00・13:00・17:00 하루 3번">時間：09:00・13:00・17:00 の3回</p>
-    <div class="card"><p data-ko="각 시간에 아래 횟수만큼 좋아요를 누른다. 끝나면 그 시간의 버튼을 눌러 완료로 한다(「체크」와 같은 기록).">それぞれの時間に、下の回数ぶん いいね を押す。終わったら、その時間のボタンを押して済みにする（「チェック」と同じ記録）。</p></div>
-    <div class="card lkcode" id="lkCode" hidden><label for="lkCodeIn" data-ko="편집용 비밀번호(체크와 같은 것)">編集用パスワード（チェックと同じもの）</label> <input id="lkCodeIn" type="password" autocomplete="current-password"> <button type="button" id="lkCodeGo" data-ko="저장">保存</button> <span id="lkCodeMsg"></span></div>
+    <div class="card"><p data-ko="각 시간에 아래 횟수만큼 좋아요를 누른다. 끝나면 그 시간의 버튼을 눌러 완료로 한다(「대시보드」와 같은 기록).">それぞれの時間に、下の回数ぶん いいね を押す。終わったら、その時間のボタンを押して済みにする（「ダッシュボード」と同じ記録）。</p></div>
     <div class="card"><ul class="acc" id="likeAcc"><li data-ko="불러오는 중…">読みこみ中…</li></ul></div>
     <!-- 自分たちの投稿へのいいね（2026-12-11 remitech「自分のアカウントで投稿したコンテンツの場合、投稿者はいいねはしてもよい。いいね10個以上なら、もっと伸びてほしいので、いいねする。他のアカウントでもね。48時間が過ぎたらいいねしなくてよい。ただ、48時間すぎてバイラルになってたらいいねして」） -->
     <div class="card own"><p><b data-ko="우리 게시물에 좋아요">自分たちの投稿へのいいね</b></p><ul>
@@ -169,7 +184,8 @@ async function drawLikes() {
   try {
     const get = (u) => fetch(u, { cache: 'no-cache' }).then((r) => r.json());
     const [ch, posts, tg, dn] = await Promise.all([get('/remitech/chores.json'), get('/remitech/posts.json').catch(() => null), get('/remitech/like-tags.json').catch(() => ({})), fetch(CHORE_API, { cache: 'no-store' }).then((r) => r.json()).catch(() => null)]);
-    DONE = (dn && dn.done && dn.done[kstNow().d]) || {};
+    if (dn && dn.done) ALL = dn.done;
+    DONE = ALL[kstNow().d] || (ALL[kstNow().d] = {});
     const nm = (id) => (posts?.channels || []).find((c) => c.id === id)?.name || NAMES[id] || id;
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const TAGS = tg.tags || {};
@@ -215,13 +231,69 @@ setInterval(() => {
   const n = kstNow();
   if (n.d !== drawnAt.d || [...BOUNDS].some((b) => drawnAt.hm < b && b <= n.hm)) { likesDone = false; drawLikes(); }
 }, 30000);
+// ---- 確認タブ（2026-12-11 remitech「点滅の作業は確認が必要なので、確認のタブを追加してそれらを見れるように」）----
+// ダッシュボード（旧バージョンの renderLikes）で点滅するものと同じ：仮チェック（ai:<id>）と、締め切りを過ぎてまだの作業。
+// 締め切りは旧バージョンの lkEndMin と同じ：until → リプライは時刻＋1時間 → 次のいいねの時間帯 → 最後は 18:00。非アクティブ（remitech-lk-off・off）と土日の平日だけの作業は数えない
+// （Telegram の共有遅れはダッシュボードだけ）。上のタブの数はいつも出す（1分ごとに読み直す）
+let CH = null, CONF_AT = 0;
+const hm2m = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : 9999; };
+const m2hm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const lkTx = (o) => (typeof o === 'string' ? o : (o && (o[getLang()] || o.ja)) || '');
+async function drawConfirm(force) {
+  if (!force && Date.now() - CONF_AT < 50000) return; CONF_AT = Date.now();
+  const body = document.getElementById('confBody'), cnt = document.getElementById('confCnt');
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  try {
+    const get = (u) => fetch(u, { cache: 'no-cache' }).then((r) => r.json());
+    const [ch, posts, dn] = await Promise.all([CH ? CH.ch : get('/remitech/chores.json'), CH ? CH.posts : get('/remitech/posts.json').catch(() => null), fetch(CHORE_API, { cache: 'no-store' }).then((r) => r.json())]);
+    CH = { ch, posts }; if (dn && dn.done) ALL = dn.done;
+    const now = kstNow(), nm = hm2m(now.hm), wd = new Date(now.d + 'T00:00:00').getDay(), weekend = wd === 0 || wd === 6;
+    let off = {}; try { off = JSON.parse(localStorage.getItem('remitech-lk-off') || '{}') || {}; } catch {}
+    const isOff = (tk) => (tk.id in off ? !!off[tk.id] : !!tk.off);
+    const likeTimes = [...new Set((ch.lists || []).flatMap((li) => (li.tasks || []).filter((x) => /like/i.test(x.task)).map((x) => hm2m(x.time))))].sort((a, b) => a - b);
+    const endMin = (tk) => { if (tk.until) return hm2m(tk.until); const t0 = hm2m(tk.time); if (/^REPLY/i.test(tk.task)) return t0 + 60; const nx = likeTimes.find((m) => m > t0); return nx != null ? nx : Math.max(18 * 60, t0 + 60); };
+    const nm0 = (id) => (posts?.channels || []).find((c) => c.id === id)?.name || NAMES[id] || id;
+    const TASK = {}; (ch.lists || []).forEach((li) => (li.tasks || []).forEach((tk) => { TASK[tk.id] = { li, tk }; }));
+    const what = (tk) => {
+      const f = /follow\s*([+-])\s*(\d+)/i.exec(tk.task), t = tk.time.replace(/^0/, '');
+      if (f) return (f[1] === '-' ? tr('フォロー解除 −', '언팔로우 −') : tr('フォロー +', '팔로우 +')) + f[2];
+      if (/^REPLY/i.test(tk.task)) return tk.label ? lkTx(tk.label) + (tk.sub ? ' ' + lkTx(tk.sub) : '') + ' ' + t : tr('リプライ ', '답글 ') + t;
+      if (/like/i.test(tk.task)) return tr('いいね ', '좋아요 ') + t;
+      return t;
+    };
+    const ico = (pf) => (pf === 'X' || pf === 'IG' ? `<svg aria-label="${pf === 'IG' ? 'Instagram' : 'X'}" role="img"><use href="#ic-${pf}"/></svg>` : '<svg aria-hidden="true"></svg>');
+    const row = (d, id, tmp) => {
+      const x = TASK[id], li = x?.li || {}, tk = x?.tk || { time: '', task: id }, md = +d.slice(5, 7) + '/' + +d.slice(8);
+      const name = li.title ? lkTx(li.title) : nm0(li.channel || id.split('|')[0]);
+      return `<li>${ico(li.platform)}<span class="nm">${esc(name)}<span class="what">${esc(x ? what(tk) : id)}</span></span>${d !== kstNow().d ? `<span class="when2">${esc(md)}</span>` : ''}` +
+        `<button type="button" class="tm ${tmp ? 'ok tmp' : 'late'}" data-id="${esc(id)}" data-d="${esc(d)}" data-tmp="${tmp}" aria-pressed="${tmp}" title="${esc(tmp ? tr('AI の仮チェック（押すと確定＝緑）', 'AI 임시 체크(누르면 확정)') : tr('時間が過ぎたのにまだ（押すと済み）', '시간이 지났는데 아직(누르면 완료)'))}">${tmp ? tr('✓ 確定', '✓ 확정') : tr('済み', '완료')}</button></li>`;
+    };
+    // 期限切れ（今日）
+    const td = ALL[now.d] || {}, late = [];
+    (ch.lists || []).forEach((li) => (li.tasks || []).forEach((tk) => {
+      if (td[tk.id] || isOff(tk) || (tk.weekdays && weekend) || !/^\d\d:\d\d$/.test(tk.time || '')) return;
+      if (nm >= endMin(tk)) late.push(tk.id);
+    }));
+    late.sort((a, b) => hm2m(TASK[a].tk.time) - hm2m(TASK[b].tk.time));
+    // 仮チェック（直近14日、新しい日から）
+    const from = new Date(Date.now() + 9 * 3600000 - 13 * 86400000).toISOString().slice(0, 10), tmps = [];
+    Object.keys(ALL).filter((d) => d >= from && d <= now.d).sort().reverse().forEach((d) => Object.keys(ALL[d] || {}).forEach((k) => { if (k.startsWith('ai:') && ALL[d][k] && ALL[d][k.slice(3)]) tmps.push([d, k.slice(3)]); }));
+    const n = late.length + tmps.length;
+    cnt.hidden = !n; cnt.textContent = n;
+    body.innerHTML = !n ? `<div class="card"><p class="none">✓ ${tr('確認が必要なものはありません', '확인할 것이 없습니다')}</p></div>` :
+      (late.length ? `<h3>${tr('時間が過ぎたのにまだ', '시간이 지났는데 아직')}（${late.length}）</h3><div class="card"><ul class="acc">${late.map((id) => row(now.d, id, false)).join('')}</ul></div>` : '') +
+      (tmps.length ? `<h3>${tr('AI の仮チェック', 'AI 임시 체크')}（${tmps.length}）</h3><div class="card"><ul class="acc">${tmps.map(([d, id]) => row(d, id, true)).join('')}</ul></div>` : '');
+  } catch { if (!document.getElementById('confirm').hidden) body.innerHTML = `<div class="card"><p class="none">${tr('読みこめませんでした。少し待ってから開きなおしてください。', '불러오지 못했습니다. 잠시 후 다시 열어 주세요.')}</p></div>`; }
+}
+setInterval(() => { if (!document.hidden && document.activeElement?.tagName !== 'INPUT') drawConfirm(); }, 60000);
 const CHORE_API = (() => { try { return localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores'; } catch { return 'https://remitech-chores.jaykim-can.workers.dev/chores'; } })();
-let DONE = {}, waitCode = null;
+let DONE = {}, ALL = {}, waitCode = null;
 const kstNow = () => { const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()), g = (t) => p.find((x) => x.type === t)?.value || ''; return { d: `${g('year')}-${g('month')}-${g('day')}`, hm: `${g('hour')}:${g('minute')}` }; };
 const teamCode = () => { try { return localStorage.getItem('remitech-team-code') || ''; } catch { return ''; } };
 async function toggleSlot(b) {
   // 仮チェック（AI、黄）を押すと "ai:<id>" だけ外して確定（緑）。緑を押すと戻し、仮の印も消す（チェックと同じ）
-  const tmp = b.dataset.tmp === 'true', id0 = b.dataset.id, id = tmp ? 'ai:' + id0 : id0, on = tmp ? false : b.getAttribute('aria-pressed') !== 'true', date = kstNow().d;
+  const tmp = b.dataset.tmp === 'true', id0 = b.dataset.id, id = tmp ? 'ai:' + id0 : id0, on = tmp ? false : b.getAttribute('aria-pressed') !== 'true', date = b.dataset.d || kstNow().d;
+  const DONE = ALL[date] || (ALL[date] = {});  // その日の記録（確認タブは前の日の仮チェックも押せる）
   b.disabled = true;
   try {
     const r = await fetch(CHORE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date, id, on, code: teamCode() }) });
@@ -229,12 +301,13 @@ async function toggleSlot(b) {
     if (r.status === 403) { waitCode = b; const c = document.getElementById('lkCode'); c.hidden = false; document.getElementById('lkCodeMsg').textContent = teamCode() ? tr('パスワードがちがいます', '비밀번호가 다릅니다') : ''; document.getElementById('lkCodeIn').focus(); return; }
     if (!r.ok) throw 0;
     if (on) DONE[id] = true; else delete DONE[id];
-    likesDone = false; drawLikes();
+    likesDone = false; if (!document.getElementById('likes').hidden) drawLikes(); drawConfirm(true);
   } catch { alertLine(tr('保存できませんでした。少し待ってからもう一度押してください。', '저장하지 못했습니다. 잠시 후 다시 눌러 주세요.')); }
   finally { b.disabled = false; }
 }
 const alertLine = (t) => { const m = document.getElementById('lkCodeMsg'); document.getElementById('lkCode').hidden = false; m.textContent = t; };
 document.getElementById('likeAcc').addEventListener('click', (e) => { const b = e.target.closest('button.tm'); if (b) toggleSlot(b); });
+document.getElementById('confBody').addEventListener('click', (e) => { const b = e.target.closest('button.tm'); if (b) toggleSlot(b); });
 document.getElementById('lkCodeGo').addEventListener('click', () => {
   const v = document.getElementById('lkCodeIn').value.trim(); if (!v) return;
   try { localStorage.setItem('remitech-team-code', v); } catch {}
@@ -242,14 +315,16 @@ document.getElementById('lkCodeGo').addEventListener('click', () => {
   const b = waitCode; waitCode = null; if (b && document.body.contains(b)) toggleSlot(b);
 });
 function showSub() {
-  const lk = location.hash === '#likes';
-  document.getElementById('pane').hidden = lk; document.getElementById('likes').hidden = !lk; document.getElementById('newtab').hidden = lk;
-  document.getElementById('subLikes').toggleAttribute('aria-current', lk); document.getElementById('subCheck').toggleAttribute('aria-current', !lk);
-  if (lk) { document.getElementById('subLikes').setAttribute('aria-current', 'page'); drawLikes(); } else document.getElementById('subCheck').setAttribute('aria-current', 'page');
+  const lk = location.hash === '#likes', cf = location.hash === '#confirm', dash = !lk && !cf;
+  document.getElementById('pane').hidden = !dash; document.getElementById('likes').hidden = !lk; document.getElementById('confirm').hidden = !cf; document.getElementById('newtab').hidden = !dash;
+  for (const [el, on] of [['subCheck', dash], ['subConf', cf], ['subLikes', lk]]) { const a = document.getElementById(el); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  if (lk) drawLikes();
+  if (cf) drawConfirm(true);
 }
 document.getElementById('subCheck').addEventListener('click', (e) => { e.preventDefault(); history.replaceState(null, '', location.pathname + location.search); showSub(); });
 window.addEventListener('hashchange', showSub);
 showSub();
+if (location.hash !== '#confirm') drawConfirm(true);  // 上のタブの数
 </script>
 </body>
 </html>
