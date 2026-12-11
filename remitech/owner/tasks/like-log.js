@@ -114,7 +114,79 @@ async function loadAll() {
     const names = (l.list || []).map((x) => x.name).filter((n) => /^likes-\d{4}-\d{2}$/.test(n) && months.includes(n.slice(6)));
     for (const n of names) docs.push([p, await get(p, n.slice(6))]);
   }));
+  // いいね作業とフォロワー（原因と結果）：フォロワーの記録 kpi.json・いいね作業の回数 chores.json・済みの記録 /chores（どれも今までの公開の記録）
+  const j = (u) => fetch(u, { cache: 'no-cache' }).then((r) => r.json()).catch(() => null);
+  const [kpi, ch, dn] = await Promise.all([j('/remitech/kpi.json'), j('/remitech/chores.json'), fetch(CHORE_API, { cache: 'no-store' }).then((r) => r.json()).catch(() => null)]);
+  docs.fx = { kpi, ch, done: (dn && dn.done) || {} };
   return docs;
+}
+const CHORE_API = (() => { try { return localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores'; } catch { return 'https://remitech-chores.jaykim-can.workers.dev/chores'; } })();
+
+// ---- いいね作業 → フォロワー（2026-12-11 remitech「良いね作業でフォロワーが増えることがわかればいいかも。分析でその原因と結果のつながりがあれば、最適化できるはず」）----
+// アカウント（プロジェクト×SNS）ごとに、週（月曜はじまり）の いいね回数（済みにした時間帯 × chores.json の回数）と、フォロワーの増減（kpi.json。記録のない日は前後の数から線でつなぐ）を並べる。
+// いいねした週としなかった週の平均の増え方、100いいねあたりの増え方、記録した相手からのフォロー（いいね経由とわかっている数）も出す。
+const WEEKS = 8;
+const addDays = (d, n) => kstDay(Date.parse(d + 'T00:00:00+09:00') + n * 864e5);
+const mondayOf = (d) => { const wd = new Date(d + 'T00:00:00Z').getUTCDay(); return addDays(d, -((wd + 6) % 7)); };
+function effect(fx, items, only) {
+  if (!fx || !fx.ch) return [];
+  const today = kstDay(), weeks = []; let w = mondayOf(today);
+  for (let i = 0; i < WEEKS; i++) { weeks.unshift(w); w = addDays(w, -7); }
+  const out = [];
+  const lists = (fx.ch.lists || []).filter((li) => !li.kind && !li.title && (li.tasks || []).some((t) => /like\s*\d+/i.test(t.task)));
+  for (const li of lists) {
+    const p = li.channel, pf = li.platform === 'IG' ? 'IG' : 'X';
+    if (only !== 'all' && only !== p) continue;
+    const likeTasks = (li.tasks || []).map((t) => [t.id, +((/like\s*(\d+)/i.exec(t.task) || [])[1] || 0)]).filter((x) => x[1]);
+    const likesOn = (d) => likeTasks.reduce((s, [id, n]) => s + (fx.done[d] && fx.done[d][id] ? n : 0), 0);
+    // フォロワーの数（日付順）。記録のない日は前後から線でつなぐ
+    const pts = (fx.kpi?.rows || []).filter((r) => r.channel === p && r.platform === pf && typeof r.followers === 'number').map((r) => [r.date, r.followers]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    const valOn = (d) => {
+      if (!pts.length || d < pts[0][0]) return null;
+      let a = null; for (const x of pts) { if (x[0] === d) return x[1]; if (x[0] < d) a = x; else { const t0 = Date.parse(a[0]), t1 = Date.parse(x[0]); return a[1] + (x[1] - a[1]) * (Date.parse(d) - t0) / (t1 - t0); } }
+      return null;  // 最後の記録より後は分からない
+    };
+    const last = pts.length ? pts[pts.length - 1][0] : '';
+    const rows = weeks.map((m) => {
+      const sun = addDays(m, 6), end = [sun, today, last].sort()[0], partial = end < sun;
+      let likes = 0; for (let d = m; d <= [sun, today].sort()[0]; d = addDays(d, 1)) likes += likesOn(d);
+      const v0 = valOn(addDays(m, -1)), v1 = end >= m ? valOn(end) : null;
+      const gain = v0 === null || v1 === null ? null : Math.round(v1 - v0);
+      const fb = items.filter((x) => x.p === p && x.ch === pf && x.res && x.res.fb && x.date >= m && x.date <= sun).length;
+      // その週の中に本当の記録がない（前後から線でつないだだけ）＝推定。うすく「≈」で出す
+      const est = gain !== null && !pts.some((x) => x[0] >= addDays(m, -1) && x[0] <= end && x[0] > addDays(m, -1)) ;
+      return { m, likes, gain, fb, partial, est };
+    });
+    if (!rows.some((r) => r.likes) && !pts.length) continue;
+    out.push({ p, pf, rows, pts: pts.length });
+  }
+  return out;
+}
+function effectHtml(list) {
+  if (!list.length) return '';
+  const sign = (n) => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
+  const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : null);
+  const f1 = (n) => (n === null ? '—' : (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(Math.round(n * 10) / 10));
+  return `<h3>${tr('いいね作業とフォロワーの増え方', '좋아요 작업과 팔로워 증가')}</h3><p class="when2">${tr(`週ごと（月曜はじまり、この${WEEKS}週）。いいね＝済みにした時間帯 × いまの回数（chores.json）の目安。フォロワー＝記録（KPI）の差。記録のない日は前後の数から線でつないで出す（記録のない週はうすく「≈」）。`, `주별(월요일 시작, 최근 ${WEEKS}주). 좋아요 = 완료한 시간대 × 현재 횟수(chores.json) 기준. 팔로워 = 기록(KPI)의 차이. 기록 없는 날은 앞뒤 숫자로 이어서 계산.`)}</p>` +
+    list.map(({ p, pf, rows }) => {
+      const full = rows.filter((r) => r.gain !== null && !r.partial), withL = full.filter((r) => r.likes > 0), noL = full.filter((r) => r.likes === 0);
+      const likes = full.reduce((s, r) => s + r.likes, 0), gain = full.reduce((s, r) => s + r.gain, 0), fb = rows.reduce((s, r) => s + r.fb, 0);
+      const per100 = likes ? (gain / likes) * 100 : null;
+      const aW = avg(withL.map((r) => r.gain)), aN = avg(noL.map((r) => r.gain));
+      const maxL = Math.max(1, ...rows.map((r) => r.likes)), maxG = Math.max(1, ...rows.map((r) => Math.abs(r.gain || 0)));
+      const sum = `<p class="fxsum">${tr('いいね', '좋아요')} <b>${likes.toLocaleString()}</b>${tr('回', '회')} → ${tr('フォロワー', '팔로워')} <b>${full.length ? sign(gain) : '—'}</b>${tr('人', '명')}` +
+        (per100 === null ? '' : `<span class="sep">・</span>${tr('100いいねあたり', '좋아요 100회당')} <b>${f1(per100)}</b>${tr('人', '명')}`) +
+        (withL.length && noL.length ? `<span class="sep">・</span>${tr('いいねした週', '좋아요한 주')} <b>${f1(aW)}</b>／${tr('しなかった週', '안 한 주')} <b>${f1(aN)}</b>${tr('人（週の平均）', '명(주 평균)')}` : '') +
+        `<span class="sep">・</span>${tr('いいね相手からのフォロー（記録）', '좋아요 상대의 팔로우(기록)')} <b>${fb}</b>${tr('人', '명')}${gain > 0 && fb ? `（${tr('増えた分の', '증가분의')} ${pct(fb, gain)}%）` : ''}</p>`;
+      const cols = rows.map((r) => {
+        const t = `${md(r.m)}〜${r.partial ? tr('（途中）', '(진행 중)') : ''}　${tr('いいね', '좋아요')} ${r.likes}　${tr('フォロワー', '팔로워')} ${r.gain === null ? '—' : sign(r.gain)}${r.likes && r.gain !== null ? '　' + tr('100いいねあたり', '100회당') + ' ' + f1((r.gain / r.likes) * 100) : ''}`;
+        const gh = r.gain === null ? 0 : Math.max(Math.abs(r.gain) / maxG * 100, r.gain ? 4 : 0);
+        return `<div class="fxc${r.partial || r.est ? ' part' : ''}" title="${esc(t + (r.est ? '　' + tr('（記録がない週なので推定）', '(기록 없는 주라 추정)') : ''))}"><span class="lv">${r.likes ? (r.likes >= 1000 ? (r.likes / 1000).toFixed(1) + 'k' : r.likes) : ''}</span><span class="lb" style="height:${(r.likes / maxL) * 100}%"></span>` +
+          `<span class="gz"><span class="gup">${r.gain > 0 ? `<span class="gv">${r.est ? '≈' : ''}${sign(r.gain)}</span><span class="gb" style="height:${gh}%"></span>` : ''}</span><span class="gdn">${r.gain < 0 ? `<span class="gb neg" style="height:${gh}%"></span><span class="gv">${r.est ? '≈' : ''}${sign(r.gain)}</span>` : ''}</span></span>` +
+          `<span class="d">${r.gain === null ? '<i>—</i>' : r.gain === 0 ? '±0' : ''}${md(r.m)}</span></div>`;
+      }).join('');
+      return `<div class="card fx"><p class="fxh"><b>${esc(chName(p, pf))}</b></p>${sum}<div class="fxg" role="img" aria-label="${esc(chName(p, pf) + ' ' + tr('週ごとのいいね回数とフォロワーの増減', '주별 좋아요 횟수와 팔로워 증감'))}"><div class="fxl"><span>${tr('いいね', '좋아요')}</span><span>${tr('フォロワー増減', '팔로워 증감')}</span></div>${cols}</div></div>`;
+    }).join('');
 }
 const box = () => document.getElementById('anaBody');
 export async function draw(force) {
@@ -143,13 +215,14 @@ function table(title, rows, keyName) {
 const groupBy = (items, fn) => { const m = new Map(); for (const x of items) { const k = fn(x); if (!k) continue; if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return [...m].map(([k, v]) => [k, stats(v)]).sort((a, b) => b[1].n - a[1].n); };
 
 function render(el, docs) {
-  const all = flat(docs), ps = [...new Set(all.map((x) => x.p))];
+  const all = flat(docs), ps = [...new Set([...all.map((x) => x.p), ...((docs.fx?.ch?.lists || []).filter((li) => !li.kind && !li.title && (li.tasks || []).some((t) => /like\s*\d+/i.test(t.task))).map((li) => li.channel))])];
   if (FILTER !== 'all' && !ps.includes(FILTER)) FILTER = 'all';
   const items = FILTER === 'all' ? all : all.filter((x) => x.p === FILTER);
   const today = kstDay(), due = kstDay(Date.now() - CHECK_DAYS * 864e5);
   const filt = ps.length > 1 ? `<div class="anaf" role="group" aria-label="${tr('プロジェクト', '프로젝트')}">${[['all', tr('すべて', '전체')], ...ps.map((p) => [p, PROJ[p] || p])].map(([k, l]) => `<button type="button" data-f="${esc(k)}" aria-pressed="${FILTER === k}">${esc(l)}</button>`).join('')}</div>` : '';
+  const fxH = effectHtml(effect(docs.fx, items, FILTER));
   if (!items.length) {
-    el.innerHTML = filt + `<div class="card"><p class="none">${tr('まだ記録がありません。いいね作業のときに、いいね・フォローした相手と予測を AI が記録します。', '아직 기록이 없습니다. 좋아요 작업 때 좋아요·팔로우한 상대와 예측을 AI가 기록합니다.')}</p></div>`;
+    el.innerHTML = filt + fxH + `<h3>${tr('いいねした相手のフォロー返し', '좋아요한 상대의 맞팔로우')}</h3><div class="card"><p class="none">${tr('まだ記録がありません。いいね作業のときに、いいね・フォローした相手と予測を AI が記録します。', '아직 기록이 없습니다. 좋아요 작업 때 좋아요·팔로우한 상대와 예측을 AI가 기록합니다.')}</p></div>`;
     return;
   }
   const s = stats(items), lonly = stats(items.filter((x) => x.act === 'like')), lboth = stats(items.filter((x) => x.act === 'both'));
@@ -188,7 +261,7 @@ function render(el, docs) {
         `<select class="rs" aria-label="${tr('結果', '결과')}" data-p="${esc(p)}" data-d="${esc(date)}" data-a="${esc(it.acct)}" data-v="${resKey(it.res)}">${RES_OPTS().map(([v, l]) => `<option value="${v}"${resKey(it.res) === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` +
         `${it.why ? `<span class="why">${esc(it.why)}</span>` : ''}</li>`).join('') + '</ul></details>';
   }).join('');
-  el.innerHTML = filt + hero + bars + tChan + tTag + tStr + tCal + recs;
+  el.innerHTML = filt + hero + fxH + bars + tChan + tTag + tStr + tCal + recs;
 }
 // 絞り込み・結果の選択
 document.addEventListener('click', (e) => { const b = e.target.closest('#anaBody .anaf button'); if (!b) return; FILTER = b.dataset.f; if (CACHE) render(box(), CACHE); });

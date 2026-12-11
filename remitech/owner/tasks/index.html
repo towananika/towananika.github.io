@@ -144,6 +144,22 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 @media (max-width:640px){.ana .hero .num{font-size:2.4rem}.ana .kpis{grid-template-columns:1fr 1fr}.ana .tbl{padding:4px 8px}.ana th,.ana td{padding:5px 3px;font-size:13px;white-space:normal}.ana td small{display:block;line-height:1.3}.ana thead th{font-size:11px;line-height:1.3}}
 /* タブが4つになったので、せまいスマホでは字と間を少し小さく（2026-12-11） */
 @media (max-width:440px){.sub a{padding:8px 6px;font-size:13px}.sub .cnt{margin-left:3px;padding:0 5px}}
+/* いいね作業とフォロワー（2026-12-11）：上の段＝いいね回数（青）、下の段＝フォロワーの増減（増＝緑・減＝赤、0の線から上下）。同じ週で縦にそろえる（2つの目盛りを1つのグラフに重ねない） */
+.ana .when2{margin:-2px 0 8px;font-size:12px;line-height:1.6;color:var(--muted)}
+.ana .fx .fxh{margin:0}.ana .fxsum{margin:2px 0 10px;font-size:14px;line-height:1.7}.ana .fxsum .sep{color:var(--muted)}
+.ana .fxg{display:grid;grid-template-columns:auto repeat(8,minmax(0,1fr));gap:0 4px;align-items:stretch}
+.ana .fxl{display:grid;grid-template-rows:80px 120px 18px;font-size:11px;color:var(--muted);padding-right:4px}.ana .fxl span{align-self:center;writing-mode:horizontal-tb;line-height:1.3}
+.ana .fxc{display:grid;grid-template-rows:14px 66px 120px 18px;justify-items:center;min-width:0}
+.ana .fxc .lv{font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;align-self:end}
+.ana .fxc .lb{align-self:end;width:62%;min-height:0;border-radius:4px 4px 0 0;background:var(--link)}
+.ana .fxc .gz{display:grid;grid-template-rows:1fr 1fr;width:100%;border-top:1px solid var(--line)}
+.ana .fxc .gup,.ana .fxc .gdn{display:flex;flex-direction:column;align-items:center;min-height:0}
+.ana .fxc .gup{justify-content:flex-end;border-bottom:1px solid var(--muted)}.ana .fxc .gdn{justify-content:flex-start}
+.ana .fxc .gb{width:62%;background:var(--ok);border-radius:4px 4px 0 0}.ana .fxc .gb.neg{background:#C0392B;border-radius:0 0 4px 4px}
+.ana .fxc .gv{font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+.ana .fxc .d{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.ana .fxc .d i{font-style:normal;margin-right:2px}
+.ana .fxc.part .lb,.ana .fxc.part .gb{opacity:.45}
+@media (max-width:640px){.ana .fxg{gap:0 2px}.ana .fxl{font-size:10px;max-width:42px}.ana .fxc .lv,.ana .fxc .gv{font-size:9px}.ana .fxc .d{font-size:9px}}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
 @media (max-width:640px){main{padding-block:14px 32px}h1{font-size:1.4rem}.pane{border-radius:8px}}
 /* せまい画面のいいね作業：名前は入りきらない分を「…」、ボタンは小さくして1行に（2026-12-10、フォローのボタンを足したとき） */
@@ -437,10 +453,10 @@ function showSub() {
   for (const [el, on] of [['subCheck', dash], ['subConf', cf], ['subLikes', lk], ['subAna', an]]) { const a = document.getElementById(el); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   if (lk) drawLikes();
   if (cf) drawConfirm(true);
-  if (an) import('./like-log.js?v=2').then((m) => m.draw(true));
+  if (an) import('./like-log.js?v=3').then((m) => m.draw(true));
 }
 // いいね分析の記録用（likeLog.add など）は、どのタブでも使えるように読んでおく
-import('./like-log.js?v=2').catch(() => {});
+import('./like-log.js?v=3').catch(() => {});
 // ⓘ：押すと色の意味、もう一度か外を押すと閉じる
 { const ib = document.getElementById('infoBtn'), ip = document.getElementById('infoPop');
   const setI = (on) => { ip.hidden = !on; ib.setAttribute('aria-expanded', on); };
