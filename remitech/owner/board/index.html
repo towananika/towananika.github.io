@@ -95,7 +95,7 @@ thead .pjh{background:var(--panel2);color:var(--muted);border-left:0;z-index:3;v
 tr.last td,tr.last th.rowh{border-bottom:2px solid var(--line)}
 .rowh small{color:var(--muted);font-weight:400;margin-left:6px}
 th.rowh[scope="row"]{white-space:nowrap;min-width:15em;max-width:none}.rowh .rn{display:inline-block;vertical-align:middle}
-.pfi{width:18px;height:18px;vertical-align:-4px;margin-right:4px;flex:none}.rowh .rn small{font-size:13px}th.rowh[scope="row"]{padding-right:58px}.rowh .rt{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pfi{width:18px;height:18px;vertical-align:-4px;margin-right:4px;flex:none}.pto{margin-left:6px;font-size:12px;color:var(--muted);cursor:help;white-space:nowrap}.pto .pfi{width:15px;height:15px;margin:0 0 0 3px;vertical-align:-3px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.rowh .rn small{font-size:13px}th.rowh[scope="row"]{padding-right:58px}.rowh .rt{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 /* 初めて見る人にもわかるように（2026-12-01 remitech指定）：今日の列を色で目立たせ「今日」と書く、過去の日はうすく、
    今日より前で予約していない丸は注意の色、押せる丸はマウスを乗せると ✓ がうすく出る */
 td.today,th.today{box-shadow:inset 2px 0 0 var(--link),inset -2px 0 0 var(--link)}
@@ -488,7 +488,17 @@ const PF_SVG = {
 };
 PF_SVG.IGS = PF_SVG.IG;
 let pfSeq = 0;  // IG のグラデーションの id は1つずつ別にする（スマホでは PC の表が隠れていて、最初の id を参照すると色が出ない）
-const pfIcons = (r) => (r.platforms || ['X']).map((pf) => { const n = esc(R.PF_NAME[pf] || PF[pf] || pf), g = 'igg' + (++pfSeq); return PF_SVG[pf] ? `<svg class="pfi" viewBox="0 0 24 24" role="img" aria-label="${n}"><title>${n}</title>${PF_SVG[pf].replace(/igg/g, g)}</svg>` : `<b>${n}</b>`; }).join('');
+// 投稿するSNS（2026-12-11 remitech「投稿するプラットフォームを表示する。プラットフォームが変更の場合は両方を表示して、かーそるのせて詳細がみれるように」「乗せる位置はコンテンツの右に」「同じプラットフォーム（IGをIGに乗せる場合）は表示しない」）：
+// 行の from（book_rows.json。元のコンテンツの SNS）が投稿先（platforms）と違うときだけ、左は元の SNS、コンテンツの右に「→ 投稿先」を出す。乗せると詳細
+const fromOf = (r) => (r.from && !(r.platforms || ['X']).includes(r.from) ? r.from : '');
+const pfIcons = (r) => pfIconList(fromOf(r) ? [fromOf(r)] : (r.platforms || ['X']));
+const toHtml = (c, r, kind) => {
+  const f = fromOf(r); if (!f) return '';
+  const pn = (x) => R.PF_NAME[x] || PF[x] || x, to = (r.platforms || ['X']).map(pn).join('・'), k = kind ? tw(kind) : '';
+  const tip = lang === 'ko' ? `${pn(f)} ${k} 콘텐츠를 ${to}에 게시（콘텐츠: ${pn(f)} → 게시: ${to}）` : `${pn(f)}の${k}を${to}に投稿（コンテンツ：${pn(f)} → 投稿先：${to}）`;
+  return `<span class="pto" title="${esc(tip)}"><span aria-hidden="true">→</span>${pfIconList(r.platforms || ['X'])}<span class="vh">${esc(tip)}</span></span>`;
+};
+const pfIconList = (list) => list.map((pf) => { const n = esc(R.PF_NAME[pf] || PF[pf] || pf), g = 'igg' + (++pfSeq); return PF_SVG[pf] ? `<svg class="pfi" viewBox="0 0 24 24" role="img" aria-label="${n}"><title>${n}</title>${PF_SVG[pf].replace(/igg/g, g)}</svg>` : `<b>${n}</b>`; }).join('');
 const nameText = (ch, r) => { const n = nameOf(ch, r); return n.pf + (n.kind ? ' ' + tw(n.kind) : ''); };
 const state = (ch, r, date, opt) => R.stateIn({ slots, memos, local, yuyu }, ch, r, date, opt);
 
@@ -526,7 +536,7 @@ function render(scroll) {
       const who = own ? `<span class="tag">${T().owner} ${esc(tOwner(own))}</span>` : '';
       const pz = R.pauseOf ? R.pauseOf(c.id, r) : null, pzt = pz ? `<span class="tag pz">${esc(lang === 'ko' ? pz.ko : pz.ja)}</span>` : '';
       const nm = nameOf(c.id, r);
-      const label = `<span class="rn">${pfIcons(r)}${nm.kind ? `<small>${esc(tw(nm.kind))}</small>` : ''}${who}${pzt}</span><span class="rt">${timeHtml(r)}</span>`;
+      const label = `<span class="rn">${pfIcons(r)}${nm.kind ? `<small>${esc(tw(nm.kind))}</small>` : ''}${toHtml(c, r, nm.kind)}${who}${pzt}</span><span class="rt">${timeHtml(r)}</span>`;
       const tip = T().tip[c.id + '|' + tw(r.label)];
       return `<th class="rowh" scope="row"${tip ? ` title="${esc(tip)}"` : ''}>${label}${tip ? ' <small>ⓘ</small>' : ''}</th>${cells}</tr>`;
     });
@@ -575,7 +585,7 @@ function renderDay() {
     const tr = rows.map(({ r, xs }) => {
       const nm = nameOf(c.id, r);
       xs.forEach((x) => { if (x.s !== 'off' && x.s !== 'skip') { pp++; if (x.s !== 'todo') po++; } });
-      return `<tr style="--c:${esc(c.color || '#5b7bb0')}"><th scope="row">${pfIcons(r)}${nm.kind ? ` <small>${esc(tw(nm.kind))}</small>` : ''}<span class="wt">${timeHtml(r)}</span></th>` +
+      return `<tr style="--c:${esc(c.color || '#5b7bb0')}"><th scope="row">${pfIcons(r)}${nm.kind ? ` <small>${esc(tw(nm.kind))}</small>` : ''}${toHtml(c, r, nm.kind)}<span class="wt">${timeHtml(r)}</span></th>` +
         xs.map((x, i) => `<td class="${days[i] === today ? 'today' : ''}${days[i] < today ? ' past' : ''}" title="${x.title}">${x.dot}</td>`).join('') + '</tr>';
     }).join('');
     plan += pp; ok += po;
