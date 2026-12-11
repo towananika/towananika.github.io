@@ -416,6 +416,7 @@ async function load() {
   for (let i = -3; i <= 2; i++) { const d = new Date(now.getFullYear(), now.getMonth() + i, 1); months.push(localDate(d).slice(0, 7)); }
   $('month').innerHTML = months.map((m) => `<option value="${m}"${m === localDate(now).slice(0, 7) ? ' selected' : ''}>${T().ym(+m.slice(0, 4), +m.slice(5))}</option>`).join('');
   render(true);
+  wsOpen();
   if (meP) meP.then(() => syncLocal());
 }
 // この端末にだけある印をハブへ写す（2026-12-07 remitech指定：スマホなど別の端末でも同じ印が見えるように）。
@@ -439,7 +440,7 @@ async function syncLocal() {
     if (await bookPost({ kind: 's', key: k, value: { scheduled: true, reply: false, replyAt: '', status: '', skip: false } })) break;
     slots[k] = { scheduled: true, reply: false, replyAt: '', status: '', skip: false }; n++;
   }
-  if (n) render(false);
+  if (n) patch();
 }
 
 const { HIDE, START, AMPM, EVERY, OWNER } = R;  // 行の決まりは rules.js（予約管理と REMITECH の入口の「今日」で同じものを使う。2026-12-08）
@@ -548,7 +549,7 @@ function cellOf(c, r, ri, d, today) {
 }
 
 function render(scroll) {
-  mnav();
+  mnav(); drawn.clear(); drawnDay = localDate(new Date());
   const m = $('month').value, only = $('proj').value, today = localDate(new Date());
   const [y, mo] = m.split('-').map(Number), n = new Date(y, mo, 0).getDate();
   const dates = Array.from({ length: n }, (_, i) => m + '-' + pad(i + 1));
@@ -560,7 +561,8 @@ function render(scroll) {
     let plan = 0, ok = 0; const body = rows.map((r, ri) => {
       const own = OWNER[c.id + '|' + r.label] || '';
       const cells = dates.map((d) => { const x = cellOf(c, r, ri, d, today), s = x.s; if (s !== 'off' && s !== 'skip') { plan++; if (s !== 'todo') ok++; }
-        return `<td class="${d === today ? 'today' : ''}${d < today ? ' past' : ''}" title="${x.title}">${x.dot}</td>`; }).join('');
+        drawn.set(`t|${c.id}|${ri}|${d}`, x.dot + '\n' + x.title);
+        return `<td class="${d === today ? 'today' : ''}${d < today ? ' past' : ''}" title="${x.title}" data-k="t|${c.id}|${ri}|${d}">${x.dot}</td>`; }).join('');
       const who = own ? `<span class="tag">${T().owner} ${esc(tOwner(own))}</span>` : '';
       const pz = R.pauseOf ? R.pauseOf(c.id, r) : null, pzt = pz ? `<span class="tag pz">${esc(lang === 'ko' ? pz.ko : pz.ja)}</span>` : '';
       const nm = nameOf(c.id, r);
@@ -573,7 +575,6 @@ function render(scroll) {
   }
   $('tbl').innerHTML = html + '</tbody>';
   { const tbd = chans.some((c) => (!only || c.id === only) && rowsOf(c.id).some(isTbd)); $('tbdNote').hidden = !tbd; $('tbdNote').innerHTML = tbd ? `<span class="ast">*</span>${esc(T().tbd)}` : ''; }
-  tmpList = []; for (const c of chans) { if (only && c.id !== only) continue; rowsOf(c.id).forEach((r, ri) => dates.forEach((d) => { if (state(c.id, r, d) === 'tmp') tmpList.push({ ch: c.id, r, d }); })); }
   // 担当者モードと仮チェックの凡例は管理者（オーナーでログイン）だけ（2026-12-07 remitech指定）
   if (!isOwner() && assign) { assign = false; document.body.classList.remove('assign'); $('whoSel').value = ''; $('whoWrap').classList.remove('on'); say(''); }
   $('whoWrap').hidden = !isOwner(); $('lgTmpItem').hidden = !isOwner();
@@ -581,21 +582,74 @@ function render(scroll) {
   $('lgMadeItem').hidden = $('lgPrepItem').hidden = $('lgNpItem').hidden = !Object.keys(docs).length;
   { const b = document.querySelector('#legend [data-t="lgOk"]'); if (b) b.textContent = isOwner() ? T().lgOkH : T().lgOk; }
   $('viewMode').hidden = !realOwner(); $('rolesLink').hidden = !isOwner(); $('langSw').hidden = adminView(); document.querySelectorAll('#viewMode button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === 'gen') === general)));
+  sideInfo(dates, only, today);
+  renderDay();
+  if (scroll) { const h = document.getElementById('h-' + today), b = $('board'); if (h) b.scrollLeft = Math.max(0, h.getBoundingClientRect().left - b.getBoundingClientRect().left + b.scrollLeft - b.querySelector('.rowh').offsetWidth - b.querySelector('.pjh').offsetWidth - 2 * h.offsetWidth); }
+}
+// 表の外の知らせ（仮チェックの数・今日まだの予約）。丸だけ替えたとき（patch）もこれは合わせる
+function sideInfo(dates, only, today) {
+  tmpList = []; for (const c of chans) { if (only && c.id !== only) continue; rowsOf(c.id).forEach((r, ri) => dates.forEach((d) => { if (state(c.id, r, d) === 'tmp') tmpList.push({ ch: c.id, r, d }); })); }
   $('fixBtn').hidden = !isOwner() || !tmpList.length || assign; $('fixBtn').textContent = T().fixAll(tmpList.length);
   if (dates.includes(today)) {  // 今日まだの枠（初めて見た人も、まず何をすればいいか分かるように）
     const left = [];
     for (const c of chans) { if (only && c.id !== only) continue; for (const r of rowsOf(c.id)) if (state(c.id, r, today) === 'todo') { left.push(`${c.name.length > 8 ? c.id.toUpperCase() : c.name} ${nameText(c.id, r)}${ownerOf(c.id, r, today) ? '（' + tOwner(ownerOf(c.id, r, today)) + '）' : ''}`); } }
     $('today').textContent = left.length ? `今日まだの予約 ${left.length}件：${left.join('、')}` : '今日の予約はすべて完了です。';
   } else $('today').textContent = '';
-  renderDay();
-  if (scroll) { const h = document.getElementById('h-' + today), b = $('board'); if (h) b.scrollLeft = Math.max(0, h.getBoundingClientRect().left - b.getBoundingClientRect().left + b.scrollLeft - b.querySelector('.rowh').offsetWidth - b.querySelector('.pjh').offsetWidth - 2 * h.offsetWidth); }
 }
+// 変わった丸だけ替える（2026-12-11 remitech「予約管理でチェックの変更がある場合、そのチェックのみをアップデートできるかな」）。
+// 表（と スマホの7日の表）は作り直さず、前に描いた中身（drawn）と違うマスの丸と説明だけを入れ替える。スクロールもそのまま
+const drawn = new Map(); let drawnDay = '';
+const unesc = (h) => { const t = document.createElement('textarea'); t.innerHTML = h; return t.value; };
+function patch() {
+  const today = localDate(new Date());
+  if (today !== drawnDay) { render(false); return; }  // 日付が変わった（「今日」の列が動く）ときだけ全体
+  for (const td of document.querySelectorAll('#tbl td[data-k], #dayList td[data-k]')) {
+    const [, ch, ri, d] = td.dataset.k.split('|'), c = chans.find((x) => x.id === ch), r = c && rowsOf(ch)[+ri]; if (!r) continue;
+    const x = cellOf(c, r, +ri, d, today), v = x.dot + '\n' + x.title;
+    if (drawn.get(td.dataset.k) === v) continue;
+    drawn.set(td.dataset.k, v);
+    const had = td.contains(document.activeElement);
+    td.innerHTML = x.dot; td.title = unesc(x.title);
+    if (had) td.querySelector('button')?.focus();
+  }
+  const m = $('month').value, [y, mo] = m.split('-').map(Number);
+  sideInfo(Array.from({ length: new Date(y, mo, 0).getDate() }, (_, i) => m + '-' + pad(i + 1)), $('proj').value, today);
+}
+// ほかの端末・AI・別のタブで押した印も、読み直しなしで丸だけ替える。ハブの /ws（だれかが書くと {"t":"book"} が来る）を聞いて /book を読み、patch。
+// 自分の書き込みの途中（inflight）や、読んでいる間に自分が書いた（wseq が動いた）ときは、古い中身で戻さないよう少し待って読み直す
+let wseq = 0, inflight = 0, pullT = 0;
+const pullSoon = (ms = 300) => { clearTimeout(pullT); pullT = setTimeout(pull, ms); };
+async function pull() {
+  if (!chans.length) return;
+  const s = wseq; let bk = null;
+  try { const r = await fetch(BOOK, { cache: 'no-store' }); if (r.ok) bk = await r.json(); } catch {}
+  if (!bk) return;
+  if (s !== wseq || inflight) { pullSoon(1500); return; }
+  slots = bk.slots || {}; memos = bk.memos || {};
+  if (!hubOk) { hubOk = true; render(false); } else patch();
+}
+const WS_URL = BOOK.replace(/^http/, 'ws').replace(/\/book$/, '/ws');
+let ws = null, wsUp = false, wsTry = 0, wsT = 0, wsPing = 0;
+function wsOpen() {
+  if (ws && ws.readyState < 2) return;
+  clearTimeout(wsT);
+  try { ws = new WebSocket(WS_URL); } catch { wsRetry(); return; }
+  ws.onopen = () => { wsUp = true; wsTry = 0; clearInterval(wsPing); wsPing = setInterval(() => { try { if (ws.readyState === 1) ws.send('ping'); } catch {} }, 45000); pullSoon(); };  // 切れていた間の分も読む
+  ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; } if (m && m.t === 'book') pullSoon(); };
+  ws.onclose = () => { wsUp = false; clearInterval(wsPing); wsRetry(); };
+  ws.onerror = () => { try { ws.close(); } catch {} };
+}
+const wsRetry = () => { clearTimeout(wsT); wsT = setTimeout(wsOpen, Math.min(30000, 1000 * 2 ** wsTry++)); };  // 1秒, 2秒, 4秒 … 最大30秒
+// 画面に戻ってきたらすぐ読む。つながっていないときは30秒ごと
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (!wsUp) { wsTry = 0; wsOpen(); } pullSoon(); });
+setInterval(() => { if (!document.hidden && !wsUp) pull(); }, 30000);
 $('proj').addEventListener('change', () => render(false));
 // スマホ（幅 719px 以下）は表の代わりに、今日から7日間の表（2026-12-05 remitech指定：今日からあと7日間の投稿予約がどうなっているか見たい）
 // 縦はプロジェクトごとの行（SNS・種類・時刻）、横は7日。‹ › か左右のスワイプで7日ずつ動く。丸の押し方は表と同じ。パソコンの表は変えない
 let day = '';  // 7日の最初の日
 const addDays = (d, n) => { const x = new Date(d + 'T00:00:00'); x.setDate(x.getDate() + n); return localDate(x); };
 function renderDay() {
+  for (const k of [...drawn.keys()]) if (k[0] === 'w') drawn.delete(k);
   const m = $('month').value, only = $('proj').value, today = localDate(new Date());
   if (!day || day.slice(0, 7) !== m) day = today.slice(0, 7) === m ? today : m + '-01';
   const days = Array.from({ length: 7 }, (_, i) => addDays(day, i)), end = days[6];
@@ -610,11 +664,11 @@ function renderDay() {
     const rows = rowsOf(c.id).map((r, ri) => ({ r, ri, xs: days.map((d) => cellOf(c, r, ri, d, today)) })).filter((o) => o.xs.some((x) => x.s !== 'off'));
     if (!rows.length) continue;
     let po = 0, pp = 0;
-    const tr = rows.map(({ r, xs }) => {
+    const tr = rows.map(({ r, ri, xs }) => {
       const nm = nameOf(c.id, r);
       xs.forEach((x) => { if (x.s !== 'off' && x.s !== 'skip') { pp++; if (x.s !== 'todo') po++; } });
       return `<tr style="--c:${esc(c.color || '#5b7bb0')}"><th scope="row">${pfIcons(r)}${nm.kind ? ` <small>${esc(tw(nm.kind))}</small>` : ''}${toHtml(c, r)}<span class="wt">${timeHtml(r)}</span></th>` +
-        xs.map((x, i) => `<td class="${days[i] === today ? 'today' : ''}${days[i] < today ? ' past' : ''}" title="${x.title}">${x.dot}</td>`).join('') + '</tr>';
+        xs.map((x, i) => { drawn.set(`w|${c.id}|${ri}|${days[i]}`, x.dot + '\n' + x.title); return `<td class="${days[i] === today ? 'today' : ''}${days[i] < today ? ' past' : ''}" title="${x.title}" data-k="w|${c.id}|${ri}|${days[i]}">${x.dot}</td>`; }).join('') + '</tr>';
     }).join('');
     plan += pp; ok += po;
     body += `<tr class="wp" style="--c:${esc(c.color || '#5b7bb0')}"><th colspan="8">${esc(c.name)}</th></tr>` + tr;
@@ -639,11 +693,12 @@ $('dayList').addEventListener('touchend', (e) => { const dx = e.changedTouches[0
 let me = { owner: false, role: null };
 const token = async () => { try { return window.triToken ? await window.triToken() : null; } catch { return null; } };
 async function bookPost(body) {
-  const tk = await token(); if (!tk) return 'login';
+  wseq++; inflight++;  // 書いている間に読んだ /book で、押したばかりの丸を戻さない（pull）
   try {
+    const tk = await token(); if (!tk) return 'login';
     const res = await fetch(BOOK, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify(body) });
     return res.status === 401 || res.status === 403 ? 'scope' : res.status === 429 ? 'many' : res.ok ? '' : 'net';
-  } catch { return 'net'; }
+  } catch { return 'net'; } finally { inflight--; wseq++; }
 }
 // 制作完了（2026-12-10 remitech「予約管理で、テキストとイメージなどがあり、投稿予約のみすればいい状態なら黄色でふさわしい表示をしたい」「AI仮チェックとは別のもの」「黄色の制作完了ってこと」）
 // 投稿管理（ハブの /posts）にその日の文があり、画像も「あり」の枠。読めるのは投稿管理を見られる人だけ（ログインなしでは出ない）
@@ -723,7 +778,7 @@ async function toggle(btn) {
   const ok = 'ok|' + slotKeyOf(ch, r, date), okBefore = memos[ok];
   keys.forEach((k) => { slots[k] = { ...(slots[k] || {}), scheduled: on, skip: false }; });  // 先に画面を変える
   if (own || !on) memos[ok] = on ? fixMark() : '';
-  render(false);
+  patch();
   let err = '';
   for (const k of keys) {
     const x = slots[k];
@@ -734,7 +789,7 @@ async function toggle(btn) {
   if (err) {
     keys.forEach((k, i) => { if (before[i]) slots[k] = before[i]; else delete slots[k]; });  // もとに戻す
     if (okBefore === undefined) delete memos[ok]; else memos[ok] = okBefore;
-    render(false);
+    patch();
     say(errText(err));
     return;
   }
@@ -751,12 +806,12 @@ const postMemo = async (key, value) => {
 async function confirmSlots(list) {
   if (!green() || !list.length) return;
   const v = fixMark(), ks = list.map((x) => 'ok|' + slotKeyOf(x.ch, x.r, x.d)), before = ks.map((k) => memos[k]);
-  ks.forEach((k) => { memos[k] = v; }); render(false);
+  ks.forEach((k) => { memos[k] = v; }); patch();
   let err = '', n = 0;
   for (const k of ks) { err = await postMemo(k, v); if (err) break; n++; }
   if (err) {
     ks.slice(n).forEach((k, i) => { const b = before[n + i]; if (b === undefined) delete memos[k]; else memos[k] = b; });
-    render(false);
+    patch();
     say(errText(err));
     return;
   }
@@ -858,7 +913,7 @@ async function setSkip(f, v) {
   const mk = 'skip|' + slotKeyOf(ch, r, date), mBefore = memos[mk];
   keys.forEach((k) => { slots[k] = { ...(slots[k] || {}), skip: on, ...(on ? { scheduled: false } : {}) }; });
   memos[mk] = on ? v : '';
-  render(false);
+  patch();
   let err = '';
   const post = (body) => bookPost(body);
   for (const k of keys) { const x = slots[k]; err = await post({ kind: 's', key: k, value: { scheduled: !!x.scheduled, reply: !!x.reply, replyAt: x.replyAt || '', status: x.status || '', skip: on } }); if (err) break; }
@@ -867,7 +922,7 @@ async function setSkip(f, v) {
   if (err) {
     keys.forEach((k, i) => { if (before[i]) slots[k] = before[i]; else delete slots[k]; });
     if (mBefore === undefined) delete memos[mk]; else memos[mk] = mBefore;
-    render(false);
+    patch();
     say(errText(err));
     return;
   }
@@ -882,9 +937,9 @@ async function setPost(f, v) {
   if (!canEdit(ch, r)) { say(T().noRight); return; }
   const k = 'post|' + slotKeyOf(ch, r, date), before = memos[k];
   if (v && before === v) v = '';
-  memos[k] = v; render(false);
+  memos[k] = v; patch();
   const err = await postMemo(k, v);
-  if (err) { if (before === undefined) delete memos[k]; else memos[k] = before; render(false); say(errText(err)); return; }
+  if (err) { if (before === undefined) delete memos[k]; else memos[k] = before; patch(); say(errText(err)); return; }
   const dd = `${+date.slice(5, 7)}/${+date.slice(8)}`;
   toast(v ? T().wipMsg(dd, nameText(ch, r), T().posts[v]) : T().doneMsg(dd, nameText(ch, r), false));
 }
@@ -897,9 +952,9 @@ async function setWip(f, v) {
   if (v && state(ch, r, date) !== 'todo') return;
   const k = 'wip|' + slotKeyOf(ch, r, date), before = memos[k];
   if ((before || '') === v) return;
-  memos[k] = v; render(false);
+  memos[k] = v; patch();
   const err = await postMemo(k, v);
-  if (err) { if (before === undefined) delete memos[k]; else memos[k] = before; render(false); say(errText(err)); return; }
+  if (err) { if (before === undefined) delete memos[k]; else memos[k] = before; patch(); say(errText(err)); return; }
   const dd = `${+date.slice(5, 7)}/${+date.slice(8)}`;
   toast(v ? T().wipMsg(dd, nameText(ch, r), wipText(wipOf(ch, r, date))) : T().doneMsg(dd, nameText(ch, r), false));
 }
@@ -915,7 +970,7 @@ async function setTmp(f, on) {
   const ok = 'ok|' + slotKeyOf(ch, r, date), okBefore = memos[ok], sk = 'skip|' + slotKeyOf(ch, r, date), skBefore = memos[sk];
   keys.forEach((k) => { slots[k] = { ...(slots[k] || {}), scheduled: on, skip: false }; });
   memos[ok] = ''; if (skBefore) memos[sk] = '';
-  render(false);
+  patch();
   let err = '';
   for (const k of keys) { const x = slots[k]; err = await bookPost({ kind: 's', key: k, value: { scheduled: on, reply: !!x.reply, replyAt: x.replyAt || '', status: x.status || '', skip: false } }); if (err) break; }
   if (!err && okBefore) err = await postMemo(ok, '');
@@ -924,7 +979,7 @@ async function setTmp(f, on) {
     keys.forEach((k, i) => { if (before[i]) slots[k] = before[i]; else delete slots[k]; });
     if (okBefore === undefined) delete memos[ok]; else memos[ok] = okBefore;
     if (skBefore === undefined) delete memos[sk]; else memos[sk] = skBefore;
-    render(false);
+    patch();
     say(errText(err));
     return;
   }
@@ -940,12 +995,12 @@ async function setOwner(btn) {
   if (!canEdit(ch, r)) { say(T().noRight); return; }
   const k = ownKey(ch, r, date), before = memos[k], on = ownerOf(ch, r, date) !== ASSIGNEE;
   const v = on ? (OWNER[ch + '|' + r.label] === ASSIGNEE ? '' : ASSIGNEE) : (OWNER[ch + '|' + r.label] ? '-' : '');
-  memos[k] = v; render(false);
+  memos[k] = v; patch();
   let err = '';
   err = await bookPost({ kind: 'm', key: k, value: v });
   if (err) {
     if (before === undefined) delete memos[k]; else memos[k] = before;
-    render(false);
+    patch();
     say(errText(err));
     return;
   }
@@ -972,7 +1027,7 @@ $('mNow').addEventListener('click', () => { $('month').value = localDate(new Dat
 
 // 見るのはログインなし。右上は、ログインしていれば名前のメニュー
 // ログインが分かったら、自分の役割（担当のアカウント）を読み、端末にだけある印をハブへ写す
-document.addEventListener('tri-user', (e) => { renderWho(e.detail); synced = false; meP = loadMe(); meP.then(() => { if (chans.length) { render(false); syncLocal(); } }); Promise.all([meP, new Promise((ok) => { const w = () => (chans.length ? ok() : setTimeout(w, 200)); w(); })]).then(loadMade).then(() => { $('lgMadeItem').hidden = $('lgPrepItem').hidden = $('lgNpItem').hidden = !Object.keys(docs).length; render(false); }); });
+document.addEventListener('tri-user', (e) => { renderWho(e.detail); synced = false; meP = loadMe(); meP.then(() => { if (chans.length) { render(false); syncLocal(); } }); Promise.all([meP, new Promise((ok) => { const w = () => (chans.length ? ok() : setTimeout(w, 200)); w(); })]).then(loadMade).then(() => { $('lgMadeItem').hidden = $('lgPrepItem').hidden = $('lgNpItem').hidden = !Object.keys(docs).length; patch(); }); });
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 document.querySelectorAll('#viewMode button').forEach((b) => b.addEventListener('click', () => {
   general = b.dataset.view === 'gen'; try { localStorage.setItem('board-view', general ? 'gen' : 'adm'); } catch {}
