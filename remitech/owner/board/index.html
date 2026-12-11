@@ -113,7 +113,9 @@ td.past .d.late,td.past .d.tmp{opacity:1}
 .d.now:not(.ok){border:2px solid var(--text)}
 .d.post.p-done{background:var(--blue);border-color:var(--blue);color:var(--on)}
 .d.post.p-miss{background:var(--bad);border-color:var(--bad);color:var(--on)}
-td.past .d.post{opacity:1}
+/* 過ぎた日は共通で薄く（2026-12-11 remitech「青チェックで過去になった場合は薄くって」「過去になったものを薄くするのを共通にする」）。
+   濃いまま残すのは、まだ手が要るものだけ：過ぎたのに予約なし（赤）・投稿ミス（赤）・仮チェック（黄）・途中 */
+td.past .d.post.p-miss{opacity:1}
 tbody tr:hover td,tbody tr:hover th.rowh{filter:brightness(.97)}
 :root{--warn:#B5652B}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--warn:#D9935A}}
@@ -247,7 +249,7 @@ a.jump{text-decoration:none;display:inline-block}
 .wk tr.wp th{text-align:left;padding:4px 10px;height:auto;font-size:14px;color:#FBF9F4;background:color-mix(in srgb,var(--c) 72%,#1B1F26)}
 .wk tbody tr.wp th small{margin-left:8px;font-weight:400;font-size:12px;opacity:.9;color:inherit}
 .wk td.today{box-shadow:inset 2px 0 0 var(--link),inset -2px 0 0 var(--link)}
-.wk td.past .d{opacity:.45}.wk td.past .d.late,.wk td.past .d.tmp{opacity:1}
+.wk td.past .d{opacity:.45}.wk td.past .d.late,.wk td.past .d.tmp,.wk td.past .d.post.p-miss,.wk td.past .d.wip{opacity:1}
 .wk .d{width:28px;height:28px}
 }
 </style>
