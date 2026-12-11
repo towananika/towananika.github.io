@@ -64,11 +64,18 @@ if (onOwnerPage() || onStaffPage()) document.documentElement.classList.add('owne
     if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
   }
 }
-// 前に開いたときの、このページの本当の形の骨組みがあれば、それを出す（/skeleton.js。2026-12-11 remitech「ロードするUIにあわせて、ロードUIをやったほうがいいかも」）。
-// 読み込み終わり＝ログインの確認が済み、ページの中の .sk（いつもの骨組み）が見えなくなったとき
+// 読み込み中は、このページの本物の形・色の骨組みを出す（/skeleton.js。2026-12-11 remitech「ロードするUIにあわせて、ロードUIをやったほうがいいかも」「読込みするとき、UIをできる限りにせて」）。
+// 前に開いたときに覚えた形（予約管理の表など、データで作る部分まで）→ なければ、ログイン確認中に隠している中身からその場で → なければ remitech/skel/ の主な画面の形
+// （作りなおし：リポジトリのルートで node .claude/skills/check-page/skel-defaults.mjs remitech）。読み込み終わり＝ログインの確認が済み、ページの中の .sk が見えなくなったとき
 {
-  const s = document.createElement('script'); s.src = '/skeleton.js?v=1';
-  s.onload = () => window.TwSkel?.auto({ key: location.pathname, ready: () => !document.documentElement.classList.contains('owner-wait') && ![...document.querySelectorAll('main .sk')].some((e) => e.offsetParent) });
+  const s = document.createElement('script'); s.src = '/skeleton.js?v=2';
+  const wait = () => document.documentElement.classList.contains('owner-wait');
+  s.onload = () => window.TwSkel?.auto({
+    key: location.pathname,
+    ready: () => !wait() && ![...document.querySelectorAll('main .sk')].some((e) => e.offsetParent),
+    live: wait,
+    defaults: (k) => '/remitech/skel/' + k.replace(/^\/remitech\//, '').replace(/[^a-z0-9@]+/gi, '_').replace(/^@/, 'top@') + '.json'
+  });
   document.head.appendChild(s);
 }
 export const skel = (n = 3) => `<div class="sk" role="status" aria-label="${esc(tr('読みこんでいます…', '불러오는 중…'))}"><i class="w4"></i>${'<i class="k"></i>'.repeat(n)}</div>`;
