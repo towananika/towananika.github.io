@@ -78,6 +78,7 @@
  .tr-hi { color:var(--sage); background:var(--sage-soft); } .tr-mid { color:var(--wood); background:var(--wood-soft); } .tr-lo { color:var(--red); background:var(--red-soft); }
  .cl { list-style:none; margin:8px 0 0; padding:0; font-size:14px; } .cl li { padding:8px 0; border-top:1px solid var(--border); } .cl li:first-child { border-top:0; }
  .cl small { display:block; font-size:13px; color:var(--muted); margin-top:2px; } .cl .tr { margin-left:4px; }
+ #ycbars .bar { grid-template-columns:10em 1fr 3em; }
  #ysbars .bar { grid-template-columns:11em 1fr 3em; }
  .tax td, .tax th { text-align:center; } .tax td:first-child, .tax th:first-child { text-align:left; } .tax tr.r td { font-weight:800; }
 </style>
@@ -205,9 +206,25 @@
     <h2>🌆 龍山のこれから</h2>
     <p class="body">龍山国際業務地区（ヨンサン・ソウルコア）は<b>2025年11月に工事が始まり</b>、道路・公園などは2028年まで、会社と住む人の入居は<b>2030年から</b>（2030〜2035年に順に完成）。まわりもあわせて約1万3千戸の家ができる計画です。</p>
     <p class="body">暮らしマップでは、龍山は<b>汝矣島まで車6分・病院も安心</b>。弱いのは<b>家のまわりの緑（16%）と治安の等級</b>。米軍基地のあとにできる龍山公園は一部だけ開いていて、ぜんぶできると緑の点は大きく上がるはず。「これから素敵になる街」という読みは、計画の数字とも合っています。値段は新しい団地ほど先に上がるので、ここでも<b>準新築・駅から歩ける・大通りから一本入った所</b>が作戦に合います。</p>
+    <h3>いつできる？ 予想（12/11、確率の目安）</h3>
+    <p class="body">いまは道路・公園の工事の途中。<b>土地の分譲はまだ始まっていない</b>（家を6千・8千・1万戸のどれにするかで、国とソウル市がまだ合わない。それが決まらないと土地の売り方が決まらない）。土地が売れてから、会社が設計・許可に2〜3年、高い建物の工事に4〜5年かかる。</p>
+    <div class="bars" id="ycbars">
+      <div class="bar"><span>道路・公園 2028年</span><span class="t"><i style="width:50%;background:var(--sage)"></i></span><b>50%</b></div>
+      <div class="bar"><span>最初のビル 2030年</span><span class="t"><i style="width:15%;background:var(--red)"></i></span><b>15%</b></div>
+      <div class="bar"><span>最初のビル 2032年</span><span class="t"><i style="width:50%;background:var(--wood)"></i></span><b>50%</b></div>
+      <div class="bar"><span>家に入居 2033年</span><span class="t"><i style="width:55%;background:var(--wood)"></i></span><b>55%</b></div>
+      <div class="bar"><span>ほぼ完成 2035年</span><span class="t"><i style="width:10%;background:var(--red)"></i></span><b>10%</b></div>
+      <div class="bar"><span>ほぼ完成 2040年</span><span class="t"><i style="width:50%;background:var(--wood)"></i></span><b>50%</b></div>
+      <div class="bar"><span>ほぼ完成 2045年</span><span class="t"><i style="width:80%;background:var(--sage)"></i></span><b>80%</b></div>
+    </div>
+    <p class="note"><b style="color:var(--text)">真ん中の予想：最初のビル 2032年ごろ、ほぼ完成 2040年ごろ</b>（市の目標 2030年入居・2035年完成より5年ほど遅い）。前の計画（2007〜2013年）は民間の資金が足りずに取り消しになったが、いまは公共（鉄道公社7・ソウル住宅都市公社3）が進めるので、もう一度取り消しになる確率は約10%と見る。遅れる理由：家の数の対立・オフィスが余る心配・金利が上がっている。早まる理由：土地の売り方が2027年前半に決まり、大きな会社がまとめて買うこと。<br>わたしへの意味：家の募集（青年の枠）が39歳まで（2035年10月）に始まる確率は約55%。孝昌公園前の団地は工事の場所から約1.5km 離れていて、工事の音の影響は小さい。</p>
     <details class="sm"><summary>根拠</summary>
       <ul class="src">
         <li><a href="https://mediahub.seoul.go.kr/archives/2016210" target="_blank" rel="noopener">ソウル市（2025年11月）</a>：着工、2028年に敷地づくり、2030年入居目標。住宅は業務地区6千戸＋周辺7,103戸。</li>
+        <li><a href="https://www.ajunews.com/view/20251127151841352" target="_blank" rel="noopener">亜州経済（2025-11-27）</a>：51兆ウォン、鉄道公社7：ソウル住宅都市公社3で進める、土地の分譲は2026年後半から（予定）。</li>
+        <li><a href="https://news.bizwatch.co.kr/article/real_estate/2026/05/21/0034" target="_blank" rel="noopener">ビズウォッチ（2026年5月）</a>：家の割合が決まらず、土地の売り方の計画が作れない。2008年の金融危機で止まり、2013年に取り消しになった歴史。</li>
+        <li><a href="https://m.ekn.kr/view.php?key=20260730025367789" target="_blank" rel="noopener">エネルギー経済（2026-07-30）</a>：国の1万戸の計画の見直しが8月に始まる、ソウル市の説得がかぎ。<a href="https://www.fnnews.com/news/202611171845037858" target="_blank" rel="noopener">ファイナンシャルニュース（2026-11-17）</a>：スマートシティの設計（18か月）が始まった。</li>
+        <li>確率は、似た大きな開発（松島の国際業務地区は2009年からまだ途中、麻谷は約12年）とくらべた、わたしの見立てです。</li>
       </ul>
     </details>
   </div>
