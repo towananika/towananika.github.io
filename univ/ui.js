@@ -667,3 +667,4 @@ Object.assign(window.LANG_UI.en, { '学費': 'Fees', '入学時（1回のみ）'
 // 学習体験の改善（2026-12-07）：科目のページの学習目標・授業の目標・ミニテストの結果
 Object.assign(window.LANG_UI.en, { '学習目標': 'Learning goals', '目標{0}': 'Goal {0}', '学習中': 'In progress', '学習中 {0}/{1}': 'in progress {0}/{1}', '目標の講をすべて合格すると点が出ます（小テストと練習テストから。80 が目安）。': 'A score appears once you pass all lectures for a goal (from quizzes and practice tests; 80 is the target).', 'まだ': 'Not yet', 'もう一度読む': 'Read it again' });
 Object.assign(window.LANG_UI.zh, { '学習目標': '学习目标', '目標{0}': '目标 {0}', '学習中': '学习中', '学習中 {0}/{1}': '学习中 {0}/{1}', '目標の講をすべて合格すると点が出ます（小テストと練習テストから。80 が目安）。': '通过该目标的所有课后显示分数（来自小测验和练习测试，80 为目标）。', 'まだ': '还没', 'もう一度読む': '再读一遍' });
+Object.assign(window.LANG_UI.en, { '{0} / {1} 科目': '{0} / {1} courses', '1学期は {0} 科目まで（単位外もふくむ）。': 'Up to {0} courses a term (non-credit included). ', '1学期は {0} 科目までです。ほかの科目を外してから足してください。': 'Up to {0} courses a term. Remove one first, then add.' });
