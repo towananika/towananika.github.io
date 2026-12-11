@@ -3828,6 +3828,7 @@
       ${canAu ? `<div class="crtg" role="group" aria-label="${esc(t('単位'))}"><button class="${aud ? '' : 'on'}" data-crm="cr">${t('単位')}</button><button class="${aud ? 'on' : ''}" data-crm="au">${t('単位外')}</button></div><p class="small crmsg" id="crMsg" hidden></p>` : ''}
       <div class="cprog2"><span class="cbar"><i style="width:${us.length ? Math.round(got / us.length * 100) : 0}%"></i></span><span class="small">${t('合格した講 {0} / {1}', got, us.length)}</span></div>
       ${nx ? `<button class="go big" id="cNext">▶ ${t('次の講：{0}', esc(nm(nx)))}</button>` : ''}
+      ${sj.cram ? `<a class="go ghost cram" href="${esc(sj.cram)}">📝 ${uiLang() === 'ja' ? '試験前のまとめ・模擬テスト' : 'Exam review and practice test (Japanese)'}</a>` : ''}
       ${cGoals(p, sj)}
       <h2 class="group">${t('講')}</h2>
       <ul class="units">${us.map((u, i) => { const open = unitOpen(u), g = S.units[S.lang + '|' + u.id] || 0;
