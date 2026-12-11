@@ -530,6 +530,7 @@ Object.assign(window.LANG_UI.en, {   // 期末の準備（2026-12-05）
   'いまの力の記録です。期末のあと、ここからどれだけ伸びたかを見せます。知らなかった問いは、これから講で学びます。': 'This records where you start. After the final, you will see how much you grew. What you did not know yet, the lectures will teach.',
   '学ぶ前に、いまの力を {0} 問で記録します（約{1}分・成績に入りません）。期末のあと、どれだけ伸びたかが分かります。': 'Before you study, record where you start with {0} questions (about {1} min, not graded). After the final, you will see how much you grew.',
   '科目のページへ': 'To the course page',
+  'なぜ': 'Why',
   'はじめ {0} 点 → 期末 {1} 点': 'Start {0} → final {1}', '伸びしろの {0}% を伸ばしました': 'you grew {0}% of the room you had',
   'はじめの力 {0} 点（{1}）。期末のあと、伸びを見せます。': 'Starting point {0} ({1}). Your growth will show after the final.',
   '期末と同じ形で 80 を超えました。この調子です。': 'Over 80 in the final’s format. Keep it up.',
