@@ -92,6 +92,7 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .tlegend .lg.tmp{background:color-mix(in srgb,#C9A227 14%,transparent);border:1.5px dashed #B8901A;color:#8a6a0c}
 .tlegend .lg.due{border:2px solid var(--text)}
 .tlegend .lg.late{border:2px solid #C9A227;animation:tmLate 2s steps(1,end) infinite}
+.tlegend .lg.np{border:1.5px dashed var(--line);opacity:.55}
 .tlegend .lg.run{border:2px solid #3E8A68;animation:tmRun 2s steps(1,end) infinite}
 /* 確認タブ（2026-12-11） */
 .sub .cnt{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:#C9A227;color:#231f1a;font-size:12px;line-height:20px;text-align:center}
@@ -193,7 +194,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
     <div><h1 data-ko="태스크">タスク</h1></div>
     <a id="newtab" href="/remitech/old/#tab=task" target="_blank" rel="noopener" data-ko="새 탭에서 열기">別のタブで開く</a>
   </div>
-  <nav class="sub" aria-label="タスクの項目" data-ko-label="태스크 항목"><a href="#" id="subCheck" data-ko="대시보드">ダッシュボード</a><a href="#confirm" id="subConf"><span data-ko="확인">確認</span><b class="cnt" id="confCnt" hidden></b></a><a href="#likes" id="subLikes"><span class="tl" data-ko="좋아요 작업">いいね作業</span><span class="ts" data-ko="좋아요">いいね</span></a><a href="#analysis" id="subAna"><span class="tl" data-ko="좋아요 분석">いいね分析</span><span class="ts" data-ko="분석">分析</span></a><a href="#follow" id="subFol"><span class="tl" data-ko="팔로우 작업">フォロー作業</span><span class="ts" data-ko="팔로우">フォロー</span></a><span class="info"><button type="button" id="infoBtn" aria-expanded="false" aria-controls="infoPop" aria-label="色の意味" data-ko-label="색의 뜻" title="色の意味" data-ko-title="색의 뜻"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button><span class="tlegend" id="infoPop" role="tooltip" hidden><span><i class="lg ok">✓</i><span data-ko="완료(사람)">済み（人）</span></span><span><i class="lg tmp">✓</i><span data-ko="AI가 함(확인 대기)">AI がやった（確認待ち）</span></span><span><i class="lg run"></i><span data-ko="작업 중(AI)">作業中（AI）</span></span><span><i class="lg due"></i><span data-ko="지금 시간">いまの時間</span></span><span><i class="lg late"></i><span data-ko="빨리 해 줘(30분 지남)">早くやって（30分過ぎ）</span></span></span></span></nav>
+  <nav class="sub" aria-label="タスクの項目" data-ko-label="태스크 항목"><a href="#" id="subCheck" data-ko="대시보드">ダッシュボード</a><a href="#confirm" id="subConf"><span data-ko="확인">確認</span><b class="cnt" id="confCnt" hidden></b></a><a href="#likes" id="subLikes"><span class="tl" data-ko="좋아요 작업">いいね作業</span><span class="ts" data-ko="좋아요">いいね</span></a><a href="#analysis" id="subAna"><span class="tl" data-ko="좋아요 분석">いいね分析</span><span class="ts" data-ko="분석">分析</span></a><a href="#follow" id="subFol"><span class="tl" data-ko="팔로우 작업">フォロー作業</span><span class="ts" data-ko="팔로우">フォロー</span></a><span class="info"><button type="button" id="infoBtn" aria-expanded="false" aria-controls="infoPop" aria-label="色の意味" data-ko-label="색의 뜻" title="色の意味" data-ko-title="색의 뜻"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button><span class="tlegend" id="infoPop" role="tooltip" hidden><span><i class="lg ok">✓</i><span data-ko="완료(사람)">済み（人）</span></span><span><i class="lg tmp">✓</i><span data-ko="AI가 함(확인 대기)">AI がやった（確認待ち）</span></span><span><i class="lg run"></i><span data-ko="작업 중(AI)">作業中（AI）</span></span><span><i class="lg due"></i><span data-ko="지금 시간">いまの時間</span></span><span><i class="lg late"></i><span data-ko="빨리 해 줘(30분 지남)">早くやって（30分過ぎ）</span></span><span><i class="lg np"></i><span data-ko="기획 없음(게시 관리에 답글 문구가 없음. 안 눌러도 됨)">企画なし（投稿管理にリプライ文がない。押さなくてよい）</span></span></span></span></nav>
   <!-- 編集用パスワード（確認・いいね作業で、押して保存できなかったときだけ出る） -->
   <div class="likes"><div class="card lkcode" id="lkCode" hidden><label for="lkCodeIn" data-ko="편집용 비밀번호(대시보드와 같은 것)">編集用パスワード（ダッシュボードと同じもの）</label> <input id="lkCodeIn" type="password" autocomplete="current-password"> <button type="button" id="lkCodeGo" data-ko="저장">保存</button> <span id="lkCodeMsg"></span></div></div>
   <iframe class="pane" id="pane" scrolling="no" title="タスク" data-ko-title="태스크"></iframe>
@@ -384,7 +385,7 @@ async function drawConfirm(force) {
     // 期限切れ（今日）
     const td = ALL[now.d] || {}, late = [];
     (ch.lists || []).forEach((li) => (li.tasks || []).forEach((tk) => {
-      if (td[tk.id] || isRun(now.d, tk.id) || isOff(tk) || (tk.weekdays && weekend) || !/^\d\d:\d\d$/.test(tk.time || '') || /follow\s*[+-]/i.test(tk.task)) return;  // フォローは時間なし
+      if (td[tk.id] || isRun(now.d, tk.id) || isOff(tk) || noPlanOf(now.d, tk.id) || (tk.weekdays && weekend) || !/^\d\d:\d\d$/.test(tk.time || '') || /follow\s*[+-]/i.test(tk.task)) return;  // フォローは時間なし
       if (nm >= endMin(tk)) late.push(tk.id);
     }));
     late.sort((a, b) => hm2m(TASK[a].tk.time) - hm2m(TASK[b].tk.time));
@@ -511,6 +512,52 @@ function showSub() {
   if (an) import('./like-log.js?v=4').then((m) => m.draw(true));
   if (fo) import('./like-log.js?v=4').then(() => import('./follow-log.js?v=1')).then((m) => m.draw(true));
 }
+// ---- 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）----
+// 投稿管理（ハブの /posts。ログインした人だけ読める）にその日のそのSNSのリプライ文がない日は、ダッシュボードで非アクティブ（灰色の点線、小さく「企画なし」）にし、
+// 期限切れ（黄の点滅）と確認タブから外す。その SNS・月の投稿管理がないとき（REEL など）は分からないので今までどおり。
+// どのリプライの文を見るか：chores.json の kind=reply の作業。ふつうは その日の day.reply。planSlot "09:30" はその時刻の投稿の extras の Reply（HIYOKO X 午前）、
+// planDay -1 は前の日の投稿（NACHA X の 9:00 は前日20時の投稿へのリプライ）。結果は localStorage remitech-lk-noplan に置き、枠の中（旧バージョン）も同じものを読む
+const NP_KEY = 'remitech-lk-noplan';
+const noPlanMap = () => { try { const v = JSON.parse(localStorage.getItem(NP_KEY) || 'null'); return v && v.map && v.at > Date.now() - 7 * 864e5 ? v.map : {}; } catch { return {}; } };
+const noPlanOf = (d, id) => !!noPlanMap()[d]?.[id];
+let NP_AT = 0;
+async function loadNoPlan() {
+  const C = window.PostsCore; if (!C) return; NP_AT = Date.now();
+  C.setToken(() => (window.triToken ? window.triToken() : ''));
+  if (!(await C.hasLogin())) return;
+  try {
+    const ch = CH ? CH.ch : await fetch('/remitech/chores.json', { cache: 'no-cache' }).then((r) => r.json());
+    const reps = (ch.lists || []).filter((li) => li.kind === 'reply').flatMap((li) => (li.tasks || []).map((tk) => ({ li, tk })));
+    const addD = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+    const today = kstNow().d, days = []; for (let i = -14; i <= 1; i++) days.push(addD(today, i));
+    const lists = {}, docs = {};
+    const getDoc = async (p, name) => {
+      if (!(p in lists)) lists[p] = C.list(p).then((l) => (l && l.list ? l.list.map((x) => x.name) : null)).catch(() => null);
+      const names = await lists[p]; if (!names) return undefined;  // 読めなかった
+      if (!names.includes(name)) return null;                       // その月の投稿管理がない
+      const k = p + '/' + name; if (!(k in docs)) docs[k] = C.get(p, name).catch(() => undefined);
+      const d = await docs[k]; return d && d.days ? d : undefined;
+    };
+    const map = {};
+    for (const { li, tk } of reps) {
+      const sns = String(li.platform || '').toLowerCase();
+      for (const d of days) {
+        const pd = addD(d, tk.planDay || 0), doc = await getDoc(li.channel, sns + '-' + pd.slice(0, 7));
+        if (!doc) continue;  // 分からないときは今までどおり
+        const day = doc.days.find((x) => x.date === +pd.slice(5, 7) + '/' + +pd.slice(8));
+        const txt = !day ? '' : tk.planSlot ? (day.slots || []).filter((s) => s.time === tk.planSlot).flatMap((s) => s.extras || []).filter((x) => /reply|リプ|답글/i.test(x.label || '')).map((x) => x.text || '').join('') : day.reply || '';
+        if (!String(txt).trim()) (map[d] = map[d] || {})[tk.id] = 1;
+      }
+    }
+    const old = JSON.stringify(noPlanMap());
+    try { localStorage.setItem(NP_KEY, JSON.stringify({ at: Date.now(), map })); } catch {}
+    if (JSON.stringify(map) !== old) { try { f.contentWindow?.lkNoPlanSet?.(); } catch {} drawConfirm(true); }
+  } catch {}
+}
+document.addEventListener('tri-user', () => { if (Date.now() - NP_AT > 5000) loadNoPlan(); });
+setTimeout(loadNoPlan, 800);
+setInterval(() => { if (!document.hidden && Date.now() - NP_AT > 10 * 60000) loadNoPlan(); }, 60000);
+f.addEventListener('load', () => { try { f.contentWindow?.lkNoPlanSet?.(); } catch {} });
 // いいね分析の記録用（likeLog.add など）は、どのタブでも使えるように読んでおく
 import('./like-log.js?v=4').catch(() => {});
 // ⓘ：押すと色の意味、もう一度か外を押すと閉じる

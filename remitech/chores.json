@@ -198,7 +198,8 @@
           "time": "09:40",
           "task": "REPLY（午前のXにリプライ）",
           "weekdays": true,
-          "col": 0
+          "col": 0,
+          "planSlot": "09:30"
         },
         {
           "id": "hiyoko|X|reply",
@@ -217,6 +218,7 @@
           "id": "nacha|X|reply",
           "time": "09:00",
           "task": "REPLY（前日20時のX投稿につけたリプライを確認。18時からは営業時間外なので翌朝9時に）",
+          "planDay": -1,
           "label": {
             "ja": "20時リプ",
             "ko": "20시 답글",
