@@ -559,7 +559,7 @@
       return choice(it, 'mpic', t('絵に合う語は？'), it.img, '', it.w, [it.alt], { say: it.say, sayBtn: true, bigPrompt: true });
     }
     if (it.kind === 'c' && it.ord) { const J = jaU(it.unit), st = J && J.st ? J.st : it.steps; const f = unitById(it.unit), un = f ? f.u : null; return { it, type: 'steps', label: t('手順をならべる'), prompt: J && J.st ? (J.stq || (un ? un.title + '：' : '') + '正しい順にならべよう。') : (un && un.titleT ? un.titleT + ': ' : '') + it.q, answer: st.join(' '), chips: shuffle(st.slice()) }; }
-    if (it.kind === 'c') { const jq = (jaU(it.unit) || {}).q, j = jq && jq.at(it.qi); return j ? choice(it, 'read', t('本文の内容は？'), j[0], '', j[1], j[2], { passage: true }) : choice(it, 'read', t('本文の内容は？'), it.q, '', it.a, it.bad, { passage: true }); }
+    if (it.kind === 'c') { const jq = (jaU(it.unit) || {})[it.fx ? 'fx' : 'q'], j = jq && jq.at(it.qi); return j ? choice(it, 'read', t('本文の内容は？'), j[0], '', j[1], j[2], { passage: true }) : choice(it, 'read', t('本文の内容は？'), it.q, '', it.a, it.bad, { passage: true }); }
     if (it.kind === 'l') {
       if (hard || Math.random() < 0.5) return choice(it, 'lhear', t('この音のつづりは？'), it.m, '', it.w, distract(it, 'w', 3, ['l']), { say: it.say, sayBtn: true });
       return choice(it, 'letter', t('このつづりの音が入っている語は？'), it.w, '', it.exOld, distract(it, 'exOld', 3, ['l']), { say: it.say, bigPrompt: true });
@@ -732,13 +732,19 @@
      only：練習テストでは合格した講だけから */
   // 期末の問いの数：ふつうは約12問。厚くした科目は sj.finN（約30問）
   const finPer = sj => Math.max(2, Math.round((sj.finN || 12) / sj.goals.length));
-  function finalQs(p, sj, only) {
-    const all = itemsOf(p), n = finPer(sj), qs = [], fk = finKey(p, sj);
+  /* 期末だけの初見の問い（2026-12-11 授業の物差し「評価の確かさ」：練習で見た問いだけだと、覚えた答えを選べば通ってしまう。
+     初めて見る場面で使えるかを確かめる）：講の u.fx = [{ q, a, bad, why }]、日本語は LA_JA[講].fx = [[問い, 答え, [ちがう答え…], なぜ]]。
+     小テスト・練習テスト・はじめの力チェック・復習には出さない。期末では目標ごとに半分まで（残りはいつもの問い） */
+  const fxOf = (p, sj) => (sj.units || []).flatMap(u => (u.fx || []).map((c, qi) => ({ k: p.id + '|f|' + c.q, kind: 'c', fx: true, unit: u.id, q: c.q, a: c.a, bad: c.bad, star: c.star || 3, say: c.a, qi, why: c.why })));
+  function finalQs(p, sj, only, noFx) {
+    const all = itemsOf(p), n = finPer(sj), qs = [], fk = finKey(p, sj), fxAll = only || noFx ? [] : fxOf(p, sj);
     S.finSeen = S.finSeen || {}; const seen = new Set(S.finSeen[fk] || []), used = [];
     sj.goals.forEach(([, us, kinds], gi) => {
       const pool0 = all.filter(it => us.includes(it.unit) && (!only || only.has(it.unit)) && it.kind !== 'e' && (!kinds || kinds.includes(it.kind)));
-      const fresh = pool0.filter(it => !seen.has(it.k)), pool = fresh.length >= n ? fresh : pool0;
-      weightedPick(pool, n).forEach(it => {
+      const fx0 = fxAll.filter(it => us.includes(it.unit)), fxF = fx0.filter(it => !seen.has(it.k)), nf = Math.max(1, Math.floor(n / 2)), fxP = fxF.length >= nf ? fxF : fx0;
+      const fxPick = weightedPick(fxP, Math.min(fxP.length, nf)), m = n - fxPick.length;   // 3問なら1問、8問なら4問
+      const fresh = pool0.filter(it => !seen.has(it.k)), pool = fresh.length >= m ? fresh : pool0;
+      fxPick.concat(m > 0 ? weightedPick(pool, m) : []).forEach(it => {
         used.push(it.k);
         let q = it.kind === 'c' ? readQ(p, it) : makeQ(it, Math.random() < 0.5);
         if (q.type === 'speak') q = makeQ(it, true);
@@ -782,7 +788,7 @@
   const gainHtml = x => !x ? '' : `<p class="can gainl"><span aria-hidden="true">📈</span> ${t('はじめ {0} 点 → 期末 {1} 点', x.a, x.b)}${x.g != null && x.g > 0 ? ' · ' + t('伸びしろの {0}% を伸ばしました', x.g) : ''}</p>`;
   function startPre(id) {
     const p = pack(), sj = infoOf(p, id).sj; if (!preChkOpen(p, sj)) return courseScreen(id);
-    begin({ mode: 'pre', sj, qs: finalQs(p, sj) });
+    begin({ mode: 'pre', sj, qs: finalQs(p, sj, null, true) });
   }
   function startPrac(id) {
     const p = pack(), sj = infoOf(p, id).sj, only = new Set(passedUs(p, sj).map(u => u.id));
@@ -810,7 +816,7 @@
           ${!open ? `<p class="small">${t('講をすべて合格すると受けられます')}</p>` : ''}
         </div>
         <details class="prepinfo"><summary>${t('期末試験のしくみ')}</summary><ul>
-          <li>${t('学習目標ごとに {0} 問、ぜんぶで {1} 問。講の小テストと同じ形です。', n, n * sj.goals.length)}</li>
+          <li>${t('学習目標ごとに {0} 問、ぜんぶで {1} 問。講の小テストと同じ形です。', n, n * sj.goals.length)}</li>${fxOf(p, sj).length ? `<li>${t('目標ごとに一部は、初めて見る場面で使う問いです（練習には出ません）。')}</li>` : ''}
           <li>${gradingOf(sj).quiz ? t('小テスト {0}% ＋ 期末 {1}% で 80 なら単位。', gradingOf(sj).quiz, gradingOf(sj).final) : t('期末 80 以上で単位。小テストの点は成績に入りません。')}</li>
           <li>${t('はじめる前に誠実さの宣誓。ヒントなし、自分の力だけで。')}</li>
           <li>${t('80 にとどかなければ、弱い目標を復習して、学期中にもう1回（最高 B-）。')}</li>
@@ -2677,7 +2683,7 @@
   }
 
   /* 日本語で受けている教養などの科目：内容の問いの答え合わせも日本語で（2026-12-05 ひびき「回答のとき、英語で表示されるもの」） */
-  const jaC = it => { if (it && it.ord) { const J = jaU(it.unit); return J && J.st ? [J.stq || '正しい順にならべよう。', J.st.join(' → ')] : null; } const jq = it && it.kind === 'c' && (jaU(it.unit) || {}).q; return jq ? jq.at(it.qi) : null; };
+  const jaC = it => { if (it && it.ord) { const J = jaU(it.unit); return J && J.st ? [J.stq || '正しい順にならべよう。', J.st.join(' → ')] : null; } const jq = it && it.kind === 'c' && (jaU(it.unit) || {})[it.fx ? 'fx' : 'q']; return jq ? jq.at(it.qi) : null; };
   function detailOf(q) {
     const it = q.it, p = pack();
     const jp = enOnly() ? '' : `<small class="jp">${esc(it.m || '')}</small>`;
