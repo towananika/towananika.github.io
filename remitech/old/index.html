@@ -792,6 +792,7 @@
     border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); cursor:pointer; }
   .lkc.lkoff{ opacity:.4; filter:grayscale(1); border-style:dashed; cursor:default; }
   .lkc.lkoff[data-np="true"]{ opacity:.55; cursor:pointer; }  /* 企画なし（投稿管理にリプライ文がない日）。押さなくてよいが押せる */
+  .lktab .lkc small.lknp .sh{ display:none; }
   .lktab .lkc small.lknp{ display:block; font-size:9px; font-weight:400; line-height:1.1; letter-spacing:0; white-space:nowrap; }
   .lkc[data-on="true"]{ background:var(--sage); border-color:var(--sage); color:#fff; font-weight:700; }
   /* 作業中＝緑の点滅（2026-12-11 remitech「タスクダッシュボードでいま作業中のものは緑の点滅にして」）。AI が作業を始めたら run:<id> を立て（lkAiRun）、終わったら外す（lkAiRunEnd・lkAiDone）。
@@ -7056,8 +7057,8 @@
   function lkNoPlanMap() { try { var v = JSON.parse(localStorage.getItem("remitech-lk-noplan") || "null"); return v && v.map && v.at > Date.now() - 7 * 864e5 ? v.map : {}; } catch (err) { return {}; } }
   function lkNoPlan(k, id) { return !!(lkNoPlanMap()[k] || {})[id]; }
   window.lkNoPlanSet = function () { if (chores && chores.lists && (tab === "likes" || tab === "follow")) renderLikes(); };
-  var LK_NP = { ja: "企画なし", ko: "기획 없음", en: "No plan" };
-  function lkNpSmall() { return '<small class="lknp">' + esc(LK_NP[lang] || LK_NP.ja) + '</small>'; }
+  var LK_NP = { ja: ["企画なし", "なし"], ko: ["기획 없음", "없음"], en: ["No plan", "None"] };
+  function lkNpSmall() { var w = LK_NP[lang] || LK_NP.ja; return '<small class="lknp"><span class="lg">' + esc(w[0]) + '</span><span class="sh">' + esc(w[1]) + '</span></small>'; }  // スマホの細い列は短く
   // 今日の表の列：fm=フォロー解除、fp=フォロー、fc=フォロワー確認、t+時刻、reply
   function lkSlot(tk) {
     var m = /follow\s*([+-])/i.exec(tk.task);
