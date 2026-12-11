@@ -718,9 +718,8 @@
   .lkfwn{ margin-left:3px; font-variant-numeric:tabular-nums; }
   .lkc:not(.lkbig) .lkfw{ width:14px; height:14px; vertical-align:-3px; }
   .lkc.lkbig[data-now="true"]{ border-color:var(--ink); border-width:2px; font-weight:700; }
-  /* 時間が過ぎたのにまだ（2026-12-11 remitech「タスクで時間が過ぎて完了されていない場合、黄色の点滅」）。
-     黄の塗りが点いたり消えたり（予約管理の「アップロード準備完了」と同じ 2 秒・点いている時間 60%、動きを減らす設定でも止めない）。
-     仮チェック（黄の点線＋✓、点滅しない）とは別物。済み・仮チェックにすると消える。Telegram の共有遅れも同じ（前は赤） */
+  /* 時間が過ぎたのにまだ＝黄の実線が点滅（2026-12-11 remitech「タスクで時間が過ぎて完了されていない場合、黄色の点滅」。同日カードで「仮チェックも期限切れも点滅」）。
+     仮チェック（黄の点線＋✓が点滅）とは線で見分ける。済み・仮チェックにすると消える。Telegram の共有遅れも同じ（前は赤） */
   .lkc[data-late="true"]:not([data-on="true"]){ border:2px solid #C9A227; color:var(--ink); font-weight:700; animation:lkLateBlink 2s steps(1,end) infinite; }
   @keyframes lkLateBlink{ 0%{ background:color-mix(in srgb,#C9A227 48%,var(--surface)); border-color:#C9A227; } 60%{ background:var(--bg); border-color:color-mix(in srgb,#C9A227 40%,var(--line)); } }
   .lkpast{ display:block; width:100%; max-width:none; margin:16px 0 12px; padding:12px; font:inherit; font-size:14px;
@@ -776,7 +775,9 @@
   .lkc.lkoff{ opacity:.4; filter:grayscale(1); border-style:dashed; cursor:default; }
   .lkc[data-on="true"]{ background:var(--sage); border-color:var(--sage); color:#fff; font-weight:700; }
   /* AI が済ませた分は仮チェック（黄・点線）。人が押すと緑（確定）。予約管理と同じ色のきまり（2026-12-10 remitech「AIがやったのは仮チェックをすべき。仮チェックは黄色。私がチェックしたら緑」） */
-  .lkc[data-on="true"][data-tmp="true"]{ background:color-mix(in srgb,#C9A227 16%,var(--surface)); border:1.5px dashed #B8901A; color:#8a6a0c; }
+  .lkc[data-on="true"][data-tmp="true"]{ background:color-mix(in srgb,#C9A227 16%,var(--surface)); border:1.5px dashed #B8901A; color:#8a6a0c; animation:lkTmpBlink 2s steps(1,end) infinite; }
+  /* 仮チェックも点滅＝本人の確認待ち（2026-12-11 remitech「タスクの点滅は私の確認が必要なとき」→ カードで「仮チェックも期限切れも点滅」）。押して緑（確定）にすると止まる。2 秒・点いている時間 60%（予約管理の点滅と同じ）、動きを減らす設定でも止めない */
+  @keyframes lkTmpBlink{ 0%{ background:color-mix(in srgb,#C9A227 42%,var(--surface)); } 60%{ background:var(--surface); } }
   .lkc:disabled{ opacity:.35; cursor:default; }
   @media (max-width:700px){
     .lktab{ min-width:640px; }
