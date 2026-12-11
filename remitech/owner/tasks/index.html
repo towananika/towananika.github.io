@@ -83,6 +83,15 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .confirm .what .day{font-weight:700;color:var(--text)}
 .likes .tm.ok.tmp.early{animation:none}  /* まだ時間になっていない仮チェックは点滅しない（2026-12-11 remitech「確認でまだ時間になっていないのは点滅不要」） */
 .confirm .none{margin:0;color:var(--muted)}
+/* 右クリック（スマホは長押し）のメニュー（2026-12-11） */
+.tmmenu{position:fixed;z-index:50;min-width:200px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.tmmenu p{margin:2px 8px 6px;font-size:12px;line-height:1.5;color:var(--muted)}
+.tmmenu button{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;font:inherit;font-size:14px;line-height:1.4;text-align:left;border:0;border-radius:8px;background:none;color:var(--text);cursor:pointer}
+.tmmenu button:hover,.tmmenu button:focus-visible{background:var(--panel2);outline:none}
+.tmmenu button[aria-current="true"]{font-weight:700}.tmmenu button[aria-current="true"]::after{content:"✓";margin-left:auto}
+.tmmenu i{flex:none;width:14px;height:14px;border-radius:4px;border:1.5px solid var(--line)}
+.tmmenu i.ok{background:#3E8A68;border-color:#3E8A68}.tmmenu i.tmp{background:color-mix(in srgb,#C9A227 30%,var(--panel));border:1.5px dashed #B8901A}
+.likes .tm{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
 @media (max-width:640px){main{padding-block:14px 32px}h1{font-size:1.4rem}.pane{border-radius:8px}}
 /* せまい画面のいいね作業：名前は入りきらない分を「…」、ボタンは小さくして1行に（2026-12-10、フォローのボタンを足したとき） */
@@ -316,6 +325,48 @@ async function toggleSlot(b) {
 const alertLine = (t) => { const m = document.getElementById('lkCodeMsg'); document.getElementById('lkCode').hidden = false; m.textContent = t; };
 document.getElementById('likeAcc').addEventListener('click', (e) => { const b = e.target.closest('button.tm'); if (b) toggleSlot(b); });
 document.getElementById('confBody').addEventListener('click', (e) => { const b = e.target.closest('button.tm'); if (b) toggleSlot(b); });
+// ---- 右クリック（スマホは長押し）のメニュー（2026-12-11 remitech「右クリックで削除やボタンの変更などできるように」）。ダッシュボードと同じ：済み（確定）／仮チェック／まだに戻す ----
+const MENU_L = () => ({ ok: tr('済み（確定）', '완료(확정)'), tmp: tr('仮チェック（AI）', '임시 체크(AI)'), none: tr('まだに戻す（記録を消す）', '아직으로 되돌리기(기록 삭제)') });
+const menuClose = () => document.getElementById('tmMenu')?.remove();
+async function setState(d, id, st) {
+  const dd = ALL[d] || (ALL[d] = {}), on = !!dd[id], ai = !!dd['ai:' + id], jobs = [];
+  if (st === 'none') { if (on) jobs.push([id, false]); if (ai) jobs.push(['ai:' + id, false]); }
+  else { if (!on) jobs.push([id, true]); if (st === 'tmp' && !ai) jobs.push(['ai:' + id, true]); if (st === 'ok' && ai) jobs.push(['ai:' + id, false]); }
+  try {
+    for (const [k, v] of jobs) {
+      const r = await fetch(CHORE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date: d, id: k, on: v, code: teamCode() }) });
+      if (r.status === 403) { const c = document.getElementById('lkCode'); c.hidden = false; document.getElementById('lkCodeMsg').textContent = teamCode() ? tr('パスワードがちがいます', '비밀번호가 다릅니다') : ''; document.getElementById('lkCodeIn').focus(); return; }
+      if (!r.ok) throw 0;
+      if (v) dd[k] = true; else delete dd[k];
+    }
+  } catch { alertLine(tr('保存できませんでした。少し待ってからもう一度押してください。', '저장하지 못했습니다. 잠시 후 다시 눌러 주세요.')); }
+  likesDone = false; if (!document.getElementById('likes').hidden) drawLikes(); drawConfirm(true);
+}
+function menuOpen(b, x, y) {
+  menuClose();
+  const d = b.dataset.d || kstNow().d, id = b.dataset.id, L = MENU_L();
+  const st = b.getAttribute('aria-pressed') === 'true' ? (b.dataset.tmp === 'true' ? 'tmp' : 'ok') : 'none';
+  const li = b.closest('li'), head = (([...(li?.querySelector('.nm')?.childNodes || [])].map((n) => n.textContent).join(' ')) + ' ' + (b.closest('.confirm') ? '' : b.textContent)).replace(/\s+/g, ' ').trim();
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const m = document.createElement('div'); m.id = 'tmMenu'; m.className = 'tmmenu'; m.setAttribute('role', 'menu');
+  m.innerHTML = `<p>${esc(head)} · ${+d.slice(5, 7)}/${+d.slice(8)}</p>` + [['ok', 'ok'], ['tmp', 'tmp'], ['none', '']].map(([k, c]) => `<button type="button" role="menuitem" data-st="${k}" aria-current="${st === k}"><i class="${c}"></i>${esc(L[k])}</button>`).join('');
+  document.body.append(m);
+  const r = m.getBoundingClientRect();
+  m.style.left = Math.max(6, Math.min(x, innerWidth - r.width - 6)) + 'px'; m.style.top = Math.max(6, Math.min(y, innerHeight - r.height - 6)) + 'px';
+  m.addEventListener('click', (e) => { const it = e.target.closest('button'); if (!it) return; menuClose(); if (it.dataset.st !== st) setState(d, id, it.dataset.st); });
+  (m.querySelector('button[aria-current="true"]') || m.querySelector('button')).focus({ preventScroll: true });
+}
+let lpT = null, lpFired = false;
+for (const host of [document.getElementById('likeAcc'), document.getElementById('confBody')]) {
+  host.addEventListener('contextmenu', (e) => { const b = e.target.closest('button.tm'); if (!b) return; e.preventDefault(); menuOpen(b, e.clientX, e.clientY); });
+  host.addEventListener('touchstart', (e) => { const b = e.target.closest('button.tm'); if (!b) return; const t = e.touches[0], x = t.clientX, y = t.clientY; lpFired = false; clearTimeout(lpT); lpT = setTimeout(() => { lpFired = true; menuOpen(b, x, y); }, 500); }, { passive: true });
+  for (const ev of ['touchend', 'touchmove', 'touchcancel']) host.addEventListener(ev, () => clearTimeout(lpT), { passive: true });
+  host.addEventListener('click', (e) => { if (lpFired && e.target.closest('button.tm')) { lpFired = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+}
+document.addEventListener('mousedown', (e) => { if (!e.target.closest('#tmMenu')) menuClose(); });
+document.addEventListener('touchstart', (e) => { if (!e.target.closest('#tmMenu') && !e.target.closest('button.tm')) menuClose(); }, { passive: true });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menuClose(); });
+window.addEventListener('scroll', menuClose, { passive: true });
 document.getElementById('lkCodeGo').addEventListener('click', () => {
   const v = document.getElementById('lkCodeIn').value.trim(); if (!v) return;
   try { localStorage.setItem('remitech-team-code', v); } catch {}
