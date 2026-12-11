@@ -60,9 +60,9 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .likes .tm.ok{border-color:#3E8A68;background:color-mix(in srgb,#3E8A68 16%,transparent);color:#3E8A68}
 .likes .tm.ok.tmp{border:1.5px dashed #B8901A;background:color-mix(in srgb,#C9A227 14%,transparent);color:#8a6a0c;animation:tmTmp 2s steps(1,end) infinite}  /* AI が済ませた仮チェック（黄）。押すと確定（緑）。点滅＝本人の確認待ち（2026-12-11 remitech「タスクの点滅は私の確認が必要なとき」） */
 @keyframes tmTmp{0%{background:color-mix(in srgb,#C9A227 42%,var(--panel))}60%{background:var(--panel)}}
-/* 時間が過ぎたのにまだ＝黄の実線が点滅（2026-12-11 remitech「黄色の点滅」→ カードで「仮チェックも期限切れも点滅」。前は赤）。仮チェックは点線の点滅。「チェック」と同じ締め切り */
-.likes .tm.late{border:2px solid #C9A227;color:var(--text);animation:tmLate 2s steps(1,end) infinite}
-@keyframes tmLate{0%{background:color-mix(in srgb,#C9A227 48%,var(--panel));border-color:#C9A227}60%{background:var(--panel);border-color:color-mix(in srgb,#C9A227 40%,var(--line))}}
+/* 時間が過ぎたのにまだ＝赤の実線が点滅（2026-12-11 remitech「タスクで黄色点滅はAIがやって確認必要」：黄の点滅は仮チェックだけ）。「ダッシュボード」と同じ締め切り */
+.likes .tm.late{border:2px solid #D03A3A;color:var(--text);animation:tmLate 2s steps(1,end) infinite}
+@keyframes tmLate{0%{background:color-mix(in srgb,#D03A3A 30%,var(--panel));border-color:#D03A3A}60%{background:var(--panel);border-color:color-mix(in srgb,#D03A3A 40%,var(--line))}}
 .likes .tm:disabled{opacity:.6;cursor:wait}
 .likes .lkcode{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.likes .lkcode input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}.likes .lkcode button{font:700 13px var(--f);padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}
 .likes ul.acc .n small{font-weight:400;color:var(--muted);margin-left:2px}
