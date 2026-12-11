@@ -718,10 +718,10 @@
   .lkfwn{ margin-left:3px; font-variant-numeric:tabular-nums; }
   .lkc:not(.lkbig) .lkfw{ width:14px; height:14px; vertical-align:-3px; }
   .lkc.lkbig[data-now="true"]{ border-color:var(--ink); border-width:2px; font-weight:700; }
-  /* 時間が過ぎたのにまだ＝赤の実線が点滅（2026-12-11 remitech「タスクで時間が過ぎて完了されていない場合、黄色の点滅」→ カード「仮チェックも期限切れも点滅」→「タスクで黄色点滅はAIがやって確認必要」で黄の点滅は仮チェックだけ、期限切れは赤）。
-     済み・仮チェックにすると消える。Telegram の共有遅れも同じ */
-  .lkc[data-late="true"]:not([data-on="true"]){ border:2px solid #D03A3A; color:var(--ink); font-weight:700; animation:lkLateBlink 2s steps(1,end) infinite; }
-  @keyframes lkLateBlink{ 0%{ background:color-mix(in srgb,#D03A3A 30%,var(--surface)); border-color:#D03A3A; } 60%{ background:var(--bg); border-color:color-mix(in srgb,#D03A3A 40%,var(--line)); } }
+  /* 時間が過ぎたのにまだ＝黄の実線が点滅（2026-12-11 remitech「タスクで時間が過ぎて完了されていない場合、黄色の点滅」→ 一度赤にしたが「ダッシュボードで赤点滅はだめ。黄色点滅にして」）。
+     仮チェック（黄の点線が点滅）とは線で見分ける。済み・仮チェックにすると消える。Telegram の共有遅れも同じ */
+  .lkc[data-late="true"]:not([data-on="true"]){ border:2px solid #C9A227; color:var(--ink); font-weight:700; animation:lkLateBlink 2s steps(1,end) infinite; }
+  @keyframes lkLateBlink{ 0%{ background:color-mix(in srgb,#C9A227 48%,var(--surface)); border-color:#C9A227; } 60%{ background:var(--bg); border-color:color-mix(in srgb,#C9A227 40%,var(--line)); } }
   .lkpast{ display:block; width:100%; max-width:none; margin:16px 0 12px; padding:12px; font:inherit; font-size:14px;
     color:var(--muted); background:none; border:1px dashed var(--line); border-radius:12px; cursor:pointer; }
   /* せまい画面も名前とボタンを1行に（2026-12-09 remitech「ボタンを左右を補足して、１行にできるかな」「細く」）。
