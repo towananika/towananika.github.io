@@ -144,9 +144,11 @@
         if (r.openLv) S.openLv = Object.assign({}, r.openLv, S.openLv);
         // 大学の記録（科目選択・学期・学位）：先に進んでいるほう
         /* 同じ学期で並んだ時は、登録した科目のうち実際に勉強した（講の記録がある）科目が多いほう。そのあとで新しいほう（2026-12-11 ひびき「経済学関連の３つ科目をやっていた…それにもどして」：
-           ほかの端末のおすすめ6科目の登録で、勉強していた科目の登録が上書きされていた）。選ばれなかったほうにしかない記録（入学の署名・学籍番号など）は残す */
+           ほかの端末のおすすめ6科目の登録で、勉強していた科目の登録が上書きされていた）。選ばれなかったほうにしかない記録（入学の署名・学籍番号など）は残す
+           ただし本人が登録を変えた時刻（r.at、regTouch）がどちらかにあれば、そちらを先に見て新しいほう（2026-12-11 ひびき「とわな大学、科目変更したのに戻る」：
+           勉強した科目を外して別の科目に変えると、勉強した科目が多い古い登録がクラウドから勝って、変更が戻っていた） */
         const studied = (k, x) => { try { const cs = ((x && x.terms) || {})[x.term] || [], p = PACKS[k]; return cs.filter(sid => { const i = p && infoOf(p, sid); return i && i.sj.units.some(u => S.units[k + '|' + u.id]); }).length; } catch (e) { return 0; } };
-        if (r.reg) { S.reg = S.reg || {}; const sc = x => x ? (x.term || 0) * 1000 + Object.keys(x.closed || {}).length * 10 + Object.keys(x.terms || {}).length : -1; Object.entries(r.reg).forEach(([k, v]) => { const a = sc(v), b = sc(S.reg[k]), sa = a === b ? studied(k, v) : 0, sb = a === b ? studied(k, S.reg[k]) : 0; if (a > b || (a === b && (sa > sb || (sa === sb && rNew)))) S.reg[k] = Object.assign({}, S.reg[k] || {}, v); else if (S.reg[k]) S.reg[k] = Object.assign({}, v, S.reg[k]); }); }
+        if (r.reg) { S.reg = S.reg || {}; const sc = x => x ? (x.term || 0) * 1000 + Object.keys(x.closed || {}).length * 10 + Object.keys(x.terms || {}).length : -1; Object.entries(r.reg).forEach(([k, v]) => { const a = sc(v), b = sc(S.reg[k]), sa = a === b ? studied(k, v) : 0, sb = a === b ? studied(k, S.reg[k]) : 0, ta = (v && v.at) || 0, tb = (S.reg[k] && S.reg[k].at) || 0; if (a > b || (a === b && (ta || tb ? ta > tb : (sa > sb || (sa === sb && rNew))))) S.reg[k] = Object.assign({}, S.reg[k] || {}, v); else if (S.reg[k]) S.reg[k] = Object.assign({}, v, S.reg[k]); }); }
         // 期末試験・練習テスト・合格した日・講の回数（科目ごと）：よいほう・先のほう
         if (r.fin) { S.fin = S.fin || {}; Object.entries(r.fin).forEach(([k, v]) => { const a = S.fin[k]; if (!a || (v.best || 0) > (a.best || 0)) S.fin[k] = Object.assign({}, v, { tries: Math.max(v.tries || 0, (a && a.tries) || 0) }); }); }
         if (r.prac) { S.prac = S.prac || {}; Object.entries(r.prac).forEach(([k, v]) => { const a = S.prac[k]; if (!a || (v.d || '') > (a.d || '')) S.prac[k] = v; }); }
@@ -1162,6 +1164,11 @@
     if (r.plan && ('major' in r.plan || 'minor' in r.plan)) { const { major, minor, d, ...rest } = r.plan; r.mplan = r.mplan || { major, minor, d }; r.plan = Array.isArray(rest.days) ? rest : { days: [1, 3, 5], cue: '夜ごはんのあと', time: '', min: 15 }; }   // 2026-12-06 PR 590 で希望専攻を週の予定と同じ r.plan に入れてしまった：r.mplan へ移し、週の予定を戻す
     return r;
   }
+  /* 本人が登録を変えた時刻（2026-12-11 ひびき「とわな大学、科目変更したのに戻る」）：
+     科目選択の確定・単位外の切りかえ・専攻・週の予定・目標など、本人が変えた時だけ r.at に今の時刻を書く。
+     ほかの端末と合わせる時（LANG_STATE.merge）は、同じ学期なら r.at の新しいほうを残す。
+     ひらいた時の自動の手直し（引っ越し・おすすめ6科目の仮登録など）では書かない（古い端末の登録が「新しい」にならないように） */
+  const regTouch = r => { if (r) r.at = Date.now(); };
   function phase(p) {
     const r = regOf(p); if (!r.term) return 'new';
     const d = r.deg || {}; if (d.ba) return 'grad';
@@ -1868,7 +1875,7 @@
         r.tl[r.term] = tlCode(p);
         if (r.plan === undefined) r.plan = { days: [1, 3, 5], cue: '夜ごはんのあと', time: '', min: 15 };   // 週の予定はマイページで変える
         r.dates = r.dates || {}; if (!r.dates[r.term]) r.dates[r.term] = dates;
-        save(); if (!signedOk(p) && first) letterScreen(); else if (feeOf(p).due) feePage(); else home();   // 確定のあとは学費（0ドル）へ。入学の署名は最初の申請のあとだけ（2026-12-11 ひびき「入学署名…入学時にやるだけで、変更には不要」）
+        regTouch(r); save(); if (!signedOk(p) && first) letterScreen(); else if (feeOf(p).due) feePage(); else home();   // 確定のあとは学費（0ドル）へ。入学の署名は最初の申請のあとだけ（2026-12-11 ひびき「入学署名…入学時にやるだけで、変更には不要」）
       };
       const sk = document.getElementById('skipTerm');
       if (sk) sk.onclick = () => { const c = closeTerm(p); save(); termEndScreen(c); };
@@ -3519,7 +3526,7 @@
       const np = Object.assign({}, cur, { d: today() });
       if (mid) { r.mplanNext = np; (r.planLog = r.planLog || []).push(Object.assign({ next: true }, np)); }   // 学期の途中：次の学期から（closeTerm で入れかえる）
       else { r.mplan = np; delete r.mplanNext; (r.planLog = r.planLog || []).push(Object.assign({}, np)); }
-      save(); statusPage(); };
+      regTouch(r); save(); statusPage(); };
     $$('plBack').onclick = () => statusPage(); $$('plGrad').onclick = () => gradPage();
     if ($$('plUndo')) $$('plUndo').onclick = () => { delete r.mplanNext; save(); planPage(); };
     window.scrollTo(0, 0);
@@ -3839,7 +3846,7 @@
     app.querySelectorAll('[data-prep]').forEach(b => b.onclick = () => prepScreen(b.dataset.prep));
     app.querySelectorAll('[data-syl]').forEach(b => b.onclick = () => syllabus(b.dataset.syl));
     app.querySelectorAll('[data-cbe]').forEach(b => b.onclick = () => { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = t('はじめる？ 1回だけ。80 で単位、とどかなければ授業で'); return; } startCbe(b.dataset.cbe); });
-    app.querySelectorAll('[data-inc]').forEach(b => b.onclick = e => { e.stopPropagation(); r.inc = r.inc || {}; r.inc[b.dataset.inc] = r.term; save(); courseScreen(id); });
+    app.querySelectorAll('[data-inc]').forEach(b => b.onclick = e => { e.stopPropagation(); r.inc = r.inc || {}; r.inc[b.dataset.inc] = r.term; regTouch(r); save(); courseScreen(id); });
     app.querySelectorAll('[data-crm]').forEach(b => b.onclick = () => {
       const to = b.dataset.crm; if ((to === 'au') === aud) return;
       const cur = r.terms[r.term] = r.terms[r.term] || [], au = (r.audit = r.audit || {})[r.term] = r.audit[r.term] || [];
@@ -3848,7 +3855,7 @@
         if (have + sj.credits > maxCr(p)) { const m = $('crMsg'); m.hidden = false; m.textContent = t('単位は {0} まで。いまは {1} 単位なので、ほかの科目を単位外にしてから。', maxCr(p), have); return; }
         au.splice(au.indexOf(id), 1); cur.push(id);
       } else { cur.splice(cur.indexOf(id), 1); au.push(id); }
-      save(); courseScreen(id);
+      regTouch(r); save(); courseScreen(id);
     });
     window.scrollTo(0, 0);
   }
@@ -4290,7 +4297,7 @@
     app.querySelectorAll('[data-prep]').forEach(b => b.onclick = () => prepScreen(b.dataset.prep));
     app.querySelectorAll('[data-syl]').forEach(b => b.onclick = () => syllabus(b.dataset.syl));
     app.querySelectorAll('[data-cbe]').forEach(b => b.onclick = () => { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = t('はじめる？ 1回だけ。80 で単位、とどかなければ授業で'); return; } startCbe(b.dataset.cbe); });
-    app.querySelectorAll('[data-inc]').forEach(b => b.onclick = e => { e.stopPropagation(); const r = regOf(pack()); r.inc = r.inc || {}; r.inc[b.dataset.inc] = r.term; save(); home(); });
+    app.querySelectorAll('[data-inc]').forEach(b => b.onclick = e => { e.stopPropagation(); const r = regOf(pack()); r.inc = r.inc || {}; r.inc[b.dataset.inc] = r.term; regTouch(r); save(); home(); });
     app.querySelectorAll('details.level').forEach(d => d.addEventListener('toggle', () => { if (d.open && /^S/.test(d.dataset.lv)) { S.openLv = S.openLv || {}; S.openLv[p.id] = d.dataset.lv; save(); } }));
     save();
   }
@@ -4749,7 +4756,7 @@
     app.querySelectorAll('[data-prep]').forEach(b => b.onclick = () => prepScreen(b.dataset.prep));
     app.querySelectorAll('[data-syl]').forEach(b => b.onclick = () => syllabus(b.dataset.syl));
     app.querySelectorAll('[data-cbe]').forEach(b => b.onclick = () => { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = t('はじめる？ 1回だけ。80 で単位、とどかなければ授業で'); return; } startCbe(b.dataset.cbe); });
-    app.querySelectorAll('[data-inc]').forEach(b => b.onclick = e => { e.stopPropagation(); const r = regOf(pack()); r.inc = r.inc || {}; r.inc[b.dataset.inc] = r.term; save(); home(); });
+    app.querySelectorAll('[data-inc]').forEach(b => b.onclick = e => { e.stopPropagation(); const r = regOf(pack()); r.inc = r.inc || {}; r.inc[b.dataset.inc] = r.term; regTouch(r); save(); home(); });
     app.querySelectorAll('details.level').forEach(d => d.addEventListener('toggle', () => { if (d.open && /^S/.test(d.dataset.lv)) { S.openLv = S.openLv || {}; S.openLv[p.id] = d.dataset.lv; save(); } }));
     document.getElementById('review').onclick = startReview;
     document.getElementById('rush').onclick = startRush;
@@ -5618,7 +5625,7 @@
     $('gSave').onclick = () => {
       const due = $('gDue').value; if (!/^\d{4}-\d\d-\d\d$/.test(due) || due <= today()) { $('gDue').focus(); return; }
       const same = r.goal && r.goal.sc === sc;   // 同じ範囲で締切だけ変える時は、はじめの日を残す（線が続く）
-      r.goal = { sc, from: same ? r.goal.from : today(), due }; save(); redraw(false);
+      r.goal = { sc, from: same ? r.goal.from : today(), due }; regTouch(r); save(); redraw(false);
     };
     if ($('gCancel')) $('gCancel').onclick = () => redraw(false);
   }
@@ -5658,7 +5665,7 @@
   }
   function bindWeek(p) {
     const box = document.getElementById('weekBox'); if (!box) return;
-    const r = regOf(p), upd = f => { const plan = Object.assign({}, DEF_PLAN, r.plan || { days: [] }); f(plan); if (!plan.fixed) plan.time = ''; r.plan = plan; save(); box.outerHTML = weekBox(p, true); bindWeek(p); };
+    const r = regOf(p), upd = f => { const plan = Object.assign({}, DEF_PLAN, r.plan || { days: [] }); f(plan); if (!plan.fixed) plan.time = ''; r.plan = plan; regTouch(r); save(); box.outerHTML = weekBox(p, true); bindWeek(p); };
     box.querySelectorAll('[data-wd]').forEach(b => b.onclick = () => upd(pl => { const d = +b.dataset.wd; pl.days = pl.days.includes(d) ? pl.days.filter(x => x !== d) : pl.days.concat(d); }));
     box.querySelectorAll('[data-wfix]').forEach(b => b.onclick = () => upd(pl => { pl.fixed = b.dataset.wfix === '1'; if (pl.fixed && !pl.time) pl.time = '21:00'; }));
     box.querySelectorAll('[data-wcue]').forEach(b => b.onclick = () => upd(pl => { pl.cue = pl.cue === b.dataset.wcue ? '' : b.dataset.wcue; }));
