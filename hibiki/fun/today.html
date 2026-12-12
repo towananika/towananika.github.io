@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>今日の1本（試作） — とわなにか</title>
+<meta name="description" content="毎日みんなに同じ町。道路を1本ずつ足して、バスの路線を1本引き、通勤を短くする。結果は絵文字で共有。">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<script>window.HB_PUBLIC = true;</script>
+<script src="../sync.js"></script>
+<meta name="theme-color" content="#f4f6f1">
+<style>
+  :root { --bg:#f4f6f1; --panel:#fff; --line:#e3e6dd; --text:#26292b; --muted:#5f6660; --accent:#2b8a7e; --bus:#ef7d1a; --wood:#85633f; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; }
+  body { zoom:1 !important; margin:0; background:var(--bg); color:var(--text); overflow:hidden;
+         font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  .app { height:100vh; height:100dvh; max-width:560px; margin:0 auto; display:flex; flex-direction:column;
+         padding:max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); gap:6px; }
+  .top { display:flex; align-items:center; gap:6px; }
+  .back { width:34px; height:34px; border-radius:11px; display:grid; place-items:center; background:var(--panel); border:1px solid var(--line);
+          color:var(--wood); text-decoration:none; font-size:17px; flex:none; }
+  h1 { font-size:16px; margin:0; flex:1; white-space:nowrap; }
+  h1 small { font-size:13px; color:var(--muted); font-weight:600; margin-left:4px; }
+  .stats { display:flex; gap:5px; }
+  .stats span { flex:1; text-align:center; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:4px 2px; font-size:12px; color:var(--muted); }
+  .stats b { display:block; font-size:17px; color:var(--text); }
+  .stats b.good { color:var(--accent); }
+  .stage { position:relative; flex:1; min-height:0; border-radius:16px; overflow:hidden; background:#e9efe3; }
+  canvas { display:block; width:100%; height:100%; touch-action:none; cursor:pointer; }
+  #msg { position:absolute; left:8px; right:8px; top:8px; background:rgba(255,255,255,.95); border-radius:12px; padding:7px 10px;
+         font-size:14px; line-height:1.45; box-shadow:0 4px 14px rgba(0,0,0,.08); transition:opacity .3s; pointer-events:none; }
+  #msg.off { opacity:0; }
+  .bar { display:flex; gap:6px; }
+  .bar button { flex:1; height:46px; border-radius:13px; border:1px solid var(--line); background:var(--panel); font-size:15px; font-weight:700; color:var(--text); cursor:pointer; }
+  .bar button small { display:block; font-size:12px; font-weight:600; color:var(--muted); }
+  .bar button[aria-pressed="true"] { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .bar button[aria-pressed="true"] small { color:#e6f4f1; }
+  .bar #go { background:var(--bus); color:#fff; border-color:var(--bus); flex:1.2; }
+  .bar #undo { flex:.55; }
+  #res { position:absolute; inset:0; background:rgba(244,246,241,.9); display:none; align-items:center; justify-content:center; padding:14px; }
+  #res.on { display:flex; }
+  .card { background:#fff; border-radius:18px; padding:16px; width:100%; max-width:340px; text-align:center; box-shadow:0 8px 28px rgba(0,0,0,.12); }
+  .stars { font-size:30px; letter-spacing:2px; color:#f2b01e; }
+  .grid { font-size:22px; letter-spacing:1px; margin:6px 0; }
+  .big { font-size:15px; line-height:1.6; }
+  .big b { font-size:20px; }
+  .card .row { display:flex; gap:6px; margin-top:12px; }
+  .card button { flex:1; height:44px; border-radius:12px; border:1px solid var(--line); background:#fff; font-size:15px; font-weight:700; cursor:pointer; color:var(--text); }
+  .card button.main { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .muted { color:var(--muted); font-size:13px; }
+  .react { display:flex; gap:6px; justify-content:center; margin-top:8px; }
+  .react button { flex:none; width:52px; height:40px; font-size:20px; }
+  .react button[aria-pressed="true"] { background:#e6f4f1; border-color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <a class="back" href="./" aria-label="たのしみラボへ">←</a>
+    <h1>今日の1本<small id="date"></small></h1>
+  </div>
+  <div class="stats">
+    <span>平均の通勤<b id="sAvg">-</b></span>
+    <span>🚌 乗る人<b id="sBus">-</b></span>
+    <span>道路あと<b id="sRoad">-</b></span>
+  </div>
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div id="msg"></div>
+    <div id="res"><div class="card">
+      <div class="stars" id="rStars"></div>
+      <div class="grid" id="rGrid"></div>
+      <div class="big" id="rText"></div>
+      <div class="row"><button class="main" id="share">結果をコピー</button><button id="again">もう少し直す</button></div>
+      <div class="muted" id="rNext" style="margin-top:8px"></div>
+      <div class="react" id="react"><button data-r="3">😆</button><button data-r="2">🙂</button><button data-r="1">🙅</button></div>
+    </div></div>
+  </div>
+  <div class="bar">
+    <button id="mRoad" aria-pressed="false">🛣 道路<small>1本ずつ足す</small></button>
+    <button id="mBus" aria-pressed="true">🚌 路線<small>なぞって引く</small></button>
+    <button id="undo">↺</button>
+    <button id="go">▶ 1日<small style="color:#fff3e6">走らせる</small></button>
+  </div>
+</div>
+<script>
+/* 今日の1本 M1（2026-12-12）
+   ・日付（韓国時間）から町を作る → 同じ日はみんな同じ町（サーバーなし）
+   ・道路を1本ずつ足せる（あと6本。川の橋は2本ぶん）。足した道は押すと消せる
+   ・バスの路線を1本、道路の上をなぞって引く（止まる所は交差点ぜんぶ）
+   ・人は「歩く」と「バス」の速いほうを選ぶ。バスは朝の便に24人まで（早くなる分が大きい人から）。1区間＝歩き4分・バス1分、待ち3分、バス停まで歩けるのは2区間まで
+   ・結果はネタバレなしの絵文字10マス（🟩バス 🟨歩いて20分まで 🟥それより長い）
+   保存：hibiki-today-v1 {ver, days:{日付:{roads,route,best}}, react}。版が上がっても消さず migrate() で引き継ぐ */
+const SAVE_KEY = 'hibiki-today-v1', SAVE_VER = 1;
+const C = 7, R = 10;            // 交差点の数（横・縦）
+const ROAD_BUDGET = 6, BRIDGE_COST = 2, ROUTE_MAX = 15;
+const WALK = 4, BUS = 1, WAIT = 3, STOP_WALK = 2, LONG = 20, CAP = 24;
+
+const kst = new Date(Date.now() + 9 * 3600e3);
+const DAY = kst.toISOString().slice(0, 10);
+document.getElementById('date').textContent = (kst.getUTCMonth() + 1) + '/' + kst.getUTCDate();
+
+function rng(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  let a = h >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- 町を作る ---------- */
+const eKey = (a, b) => a < b ? a + '-' + b : b + '-' + a;
+const nid = (c, r) => r * C + c;
+function gen(day) {
+  const rnd = rng('today1:' + day), ri = n => Math.floor(rnd() * n);
+  const BW = C - 1, BH = R - 1;
+  const river = 2 + ri(BH - 4);            // 川が流れる区画の段
+  const blocks = [];
+  for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) blocks.push({ x, y, t: y === river ? 'water' : 'empty', n: 0 });
+  const B = (x, y) => blocks[y * BW + x];
+  // 町の中心（職場）は川の片側、住宅地は両側に1つずつ
+  const downSide = rnd() < .5 ? 0 : 1;
+  const span = s => s === 0 ? [0, river - 1] : [river + 1, BH - 1];
+  const pick = s => { const [a, b] = span(s); return { x: ri(BW), y: a + ri(b - a + 1) }; };
+  const dc = pick(downSide);
+  const homesC = [pick(1 - downSide), pick(rnd() < .6 ? 1 - downSide : downSide)];
+  for (const b of blocks) {
+    if (b.t === 'water') continue;
+    const d = Math.hypot(b.x - dc.x, b.y - dc.y);
+    if (d < 1.5) { b.t = 'work'; b.n = 3 + ri(3); continue; }
+    for (const h of homesC) if (Math.hypot(b.x - h.x, b.y - h.y) < 1.6 && b.t === 'empty') { b.t = 'home'; b.n = 2 + ri(3); }
+  }
+  // 工場・お店（小さな職場）と公園
+  for (let i = 0; i < 3; i++) { const b = blocks[ri(blocks.length)]; if (b.t === 'empty') { b.t = i ? 'shop' : 'factory'; b.n = i ? 1 + ri(2) : 4; } }
+  for (let i = 0; i < 4; i++) { const b = blocks[ri(blocks.length)]; if (b.t === 'empty') b.t = 'park'; }
+  // 道路：迷路（どこへでも行ける木）＋少し足す。川をこえる橋は1本だけ
+  const edges = [];
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    if (c < C - 1) edges.push([nid(c, r), nid(c + 1, r), false]);
+    if (r < R - 1) edges.push([nid(c, r), nid(c, r + 1), r === river]);
+  }
+  const par = [...Array(C * R).keys()], find = a => par[a] === a ? a : (par[a] = find(par[a]));
+  const sh = edges.map(e => [rnd(), e]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const base = new Set(); let bridges = 0;
+  for (const [a, b, br] of sh) {
+    if (br) continue;
+    const fa = find(a), fb = find(b);
+    if (fa !== fb) { par[fa] = fb; base.add(eKey(a, b)); } else if (rnd() < .22) base.add(eKey(a, b));
+  }
+  // 橋：町の端のほうに1本
+  const bc = rnd() < .5 ? ri(2) : C - 1 - ri(2);
+  base.add(eKey(nid(bc, river), nid(bc, river + 1))); bridges++;
+  // 川の両岸がそれぞれつながるように（迷路は川で分かれたので両側は木になっている）
+  // 人：住宅の人数ぶん、職場を人数の重みで選ぶ
+  const jobs = blocks.filter(b => b.n && b.t !== 'home');
+  const tot = jobs.reduce((s, b) => s + b.n, 0);
+  const people = [];
+  blocks.forEach((b, hi) => { if (b.t !== 'home') return;
+    for (let k = 0; k < b.n * 2; k++) { let p = rnd() * tot, w = jobs[0]; for (const j of jobs) { p -= j.n; if (p <= 0) { w = j; break; } } people.push({ h: hi, w: blocks.indexOf(w) }); } });
+  const isBridge = k => { const [a, b] = k.split('-').map(Number); return Math.min(a, b) >= river * C && Math.min(a, b) < (river + 1) * C && Math.abs(a - b) === C; };
+  return { BW, BH, river, blocks, base, people, isBridge, allEdges: edges.map(e => eKey(e[0], e[1])) };
+}
+
+/* ---------- 保存 ---------- */
+function migrate(s) { if (!s || typeof s !== 'object') s = {}; if (!s.days) s.days = {}; s.ver = SAVE_VER; return s; }
+let save; try { save = migrate(JSON.parse(localStorage.getItem(SAVE_KEY))); } catch (e) { save = migrate(null); }
+const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+const T = gen(DAY);
+const today = save.days[DAY] || (save.days[DAY] = { roads: [], route: [], best: null });
+let built = new Set(today.roads.filter(k => T.allEdges.includes(k) && !T.base.has(k)));
+let route = today.route.slice();
+
+/* ---------- 計算 ---------- */
+const roadOn = k => T.base.has(k) || built.has(k);
+const cost = k => T.isBridge(k) ? BRIDGE_COST : 1;
+const used = () => [...built].reduce((s, k) => s + cost(k), 0);
+function nbrs(n) { const c = n % C, r = (n / C) | 0, out = [];
+  if (c > 0) out.push(n - 1); if (c < C - 1) out.push(n + 1); if (r > 0) out.push(n - C); if (r < R - 1) out.push(n + C); return out; }
+const corners = bi => { const b = T.blocks[bi]; return [nid(b.x, b.y), nid(b.x + 1, b.y), nid(b.x, b.y + 1), nid(b.x + 1, b.y + 1)]; };
+function bfs(src) { const d = new Array(C * R).fill(Infinity), q = []; for (const s of src) { d[s] = 0; q.push(s); }
+  for (let i = 0; i < q.length; i++) { const n = q[i]; for (const m of nbrs(n)) if (d[m] === Infinity && roadOn(eKey(n, m))) { d[m] = d[n] + 1; q.push(m); } } return d; }
+function evaluate() {
+  const cache = {}; const D = bi => cache[bi] || (cache[bi] = bfs(corners(bi)));
+  const W0 = [], B0 = [];
+  for (const p of T.people) {
+    const dh = D(p.h), wc = corners(p.w);
+    let walk = Math.min(...wc.map(n => dh[n])) * WALK; if (!isFinite(walk)) walk = 60;
+    let best = Infinity;
+    if (route.length > 1) { const dw = D(p.w);
+      for (let i = 0; i < route.length; i++) { if (dh[route[i]] > STOP_WALK) continue;
+        for (let j = 0; j < route.length; j++) { if (i === j || dw[route[j]] > STOP_WALK) continue;
+          best = Math.min(best, dh[route[i]] * WALK + WAIT + Math.abs(i - j) * BUS + dw[route[j]] * WALK); } } }
+    W0.push(walk); B0.push(best);
+  }
+  // バスは朝の便に CAP 人まで。早くなる分が大きい人から乗る
+  const order = T.people.map((_, i) => i).filter(i => B0[i] < W0[i]).sort((a, b) => (W0[b] - B0[b]) - (W0[a] - B0[a])).slice(0, CAP);
+  const rides = new Set(order);
+  let sum = 0, bus = rides.size; const st = [];
+  T.people.forEach((_, i) => { const t = rides.has(i) ? B0[i] : W0[i]; sum += t; st.push(rides.has(i) ? 'b' : t <= LONG ? 'w' : 'l'); });
+  return { avg: sum / T.people.length, bus, st };
+}
+const baseRes = (() => { const b = built, r = route; built = new Set(); route = []; const x = evaluate(); built = b; route = r; return x; })();
+function starsOf(avg) { const imp = (baseRes.avg - avg) / baseRes.avg; return [0.1, 0.2, 0.3, 0.45, 0.55].filter(t => imp >= t).length; }
+function gridOf(st) { const n = st.length, out = [];
+  const cnt = { b: st.filter(s => s === 'b').length, w: st.filter(s => s === 'w').length };
+  let gb = Math.round(cnt.b / n * 10), gw = Math.round(cnt.w / n * 10); if (gb + gw > 10) gw = 10 - gb;
+  for (let i = 0; i < 10; i++) out.push(i < gb ? '🟩' : i < gb + gw ? '🟨' : '🟥'); return out.join(''); }
+
+/* ---------- 描く ---------- */
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let S = 40, SX = 40, SY = 40, OX = 0, OY = 0, W = 0, H = 0, res = evaluate(), anim = null;
+const ICON = { work: '🏢', factory: '🏭', shop: '🏪', park: '🌳', home: '🏠' };
+const COL = { water: '#bcdff0', work: '#dfe4f2', factory: '#e6e0ea', shop: '#f3e7d2', park: '#cfe8c3', home: '#f7e6cc', empty: '#eef2ea' };
+function layout() { const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  SX = W / (C - 1 + .9); SY = Math.min((H - 40) / (R - 1 + .9), SX * 1.3); SX = Math.min(SX, SY * 1.3); S = Math.min(SX, SY);
+  OX = (W - SX * (C - 1)) / 2; OY = 40 + (H - 40 - SY * (R - 1)) / 2; draw(); }
+const P = n => [OX + (n % C) * SX, OY + ((n / C) | 0) * SY];
+function rr(x, y, w, h, q) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, q) : ctx.rect(x, y, w, h); }
+function draw(t) {
+  ctx.clearRect(0, 0, W, H);
+  const g = S * .09;
+  T.blocks.forEach((b, i) => { const x = OX + b.x * SX, y = OY + b.y * SY;
+    ctx.fillStyle = COL[b.t];
+    if (b.t === 'water') { ctx.fillRect(x - 1, y + g, SX + 2, SY - 2 * g); return; }
+    rr(x + g, y + g, SX - 2 * g, SY - 2 * g, S * .14); ctx.fill();
+    if (ICON[b.t]) { ctx.font = (S * .34) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = b.t === 'park' ? .8 : 1;
+      ctx.fillText(ICON[b.t], x + SX / 2, y + SY * (b.t === 'home' ? .38 : .5)); ctx.globalAlpha = 1; }
+  });
+  // 人の点（住宅の上）：緑＝バス、黄＝歩いて20分まで、赤＝長い
+  const by = {}; T.people.forEach((p, i) => (by[p.h] = by[p.h] || []).push(res.st[i]));
+  for (const hi in by) { const b = T.blocks[hi], arr = by[hi], x = OX + b.x * SX, y = OY + b.y * SY, per = Math.ceil(arr.length / 2), r = S * .055;
+    arr.forEach((s, k) => { ctx.fillStyle = s === 'b' ? '#1f9d55' : s === 'w' ? '#e8b923' : '#d9534f';
+      ctx.beginPath(); ctx.arc(x + SX / 2 + (k % per - (per - 1) / 2) * r * 2.6, y + SY * .72 + ((k / per) | 0) * r * 2.6, r, 0, 7); ctx.fill(); }); }
+  // 道路
+  const lw = Math.max(4, S * .13);
+  ctx.lineCap = 'round';
+  for (const k of T.allEdges) { const [a, b] = k.split('-').map(Number), [x1, y1] = P(a), [x2, y2] = P(b);
+    if (roadOn(k)) { ctx.strokeStyle = built.has(k) ? '#2b8a7e' : (T.isBridge(k) ? '#8f8a80' : '#aeb4aa'); ctx.lineWidth = lw; ctx.setLineDash([]); }
+    else if (mode === 'road') { ctx.strokeStyle = 'rgba(43,138,126,.35)'; ctx.lineWidth = 2; ctx.setLineDash([4, 5]); }
+    else continue;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+  ctx.setLineDash([]);
+  // 路線
+  if (route.length) { ctx.strokeStyle = '#ef7d1a'; ctx.lineWidth = lw * .62; ctx.lineJoin = 'round';
+    ctx.beginPath(); route.forEach((n, i) => { const [x, y] = P(n); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
+    route.forEach((n, i) => { const [x, y] = P(n); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#ef7d1a'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(x, y, S * (i === 0 || i === route.length - 1 ? .13 : .085), 0, 7); ctx.fill(); ctx.stroke(); }); }
+  // 走るバス
+  if (t != null && route.length > 1) { const L = route.length - 1, u = t * 2 * L, f = u <= L ? u : 2 * L - u, i = Math.min(L - 1, Math.floor(f)), [x1, y1] = P(route[i]), [x2, y2] = P(route[i + 1]), k = f - i;
+    ctx.font = (S * .5) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🚌', x1 + (x2 - x1) * k, y1 + (y2 - y1) * k); }
+}
+
+/* ---------- 操作 ---------- */
+let mode = 'bus';
+const $ = id => document.getElementById(id);
+const msgEl = $('msg'); let msgT;
+function msg(t, ms = 3500) { msgEl.textContent = t; msgEl.classList.remove('off'); clearTimeout(msgT); if (ms) msgT = setTimeout(() => msgEl.classList.add('off'), ms); }
+function update() {
+  res = evaluate();
+  const a = Math.round(res.avg), b0 = Math.round(baseRes.avg);
+  $('sAvg').textContent = a + '分'; $('sAvg').className = a < b0 ? 'good' : '';
+  $('sBus').textContent = res.bus + '/' + CAP;
+  $('sRoad').textContent = (ROAD_BUDGET - used()) + '本';
+  today.roads = [...built]; today.route = route.slice(); persist(); draw();
+}
+function setMode(m) { mode = m; $('mRoad').setAttribute('aria-pressed', m === 'road'); $('mBus').setAttribute('aria-pressed', m === 'bus'); draw();
+  msg(m === 'road' ? '点線を押すと道路ができる（川の橋は2本ぶん）。足した緑の道は押すと消える' : '交差点から道路の上をなぞって、バスの路線を1本引く'); }
+$('mRoad').onclick = () => setMode('road'); $('mBus').onclick = () => setMode('bus');
+$('undo').onclick = () => { if (mode === 'bus') { route = []; msg('路線を消しました'); } else { const l = [...built].pop(); if (l) built.delete(l); } update(); };
+const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+function nearNode(x, y, lim = .42) { let best = -1, bd = lim * S; for (let n = 0; n < C * R; n++) { const [a, b] = P(n), d = Math.hypot(a - x, b - y); if (d < bd) { bd = d; best = n; } } return best; }
+function nearEdge(x, y) { let best = null, bd = .3 * S; for (const k of T.allEdges) { const [a, b] = k.split('-').map(Number), [x1, y1] = P(a), [x2, y2] = P(b), d = Math.hypot((x1 + x2) / 2 - x, (y1 + y2) / 2 - y); if (d < bd) { bd = d; best = k; } } return best; }
+let dragging = false;
+cv.addEventListener('pointerdown', e => { const [x, y] = pt(e);
+  if (mode === 'road') { const k = nearEdge(x, y); if (!k) return;
+    if (T.base.has(k)) return msg('もうある道路です');
+    if (built.has(k)) { built.delete(k); fixRoute(); }
+    else if (used() + cost(k) > ROAD_BUDGET) return msg('今日の道路はもう使い切りました。ほかの道路を消すと戻ります');
+    else built.add(k);
+    return update(); }
+  const n = nearNode(x, y); if (n < 0) return;
+  if (route.length && n === route[route.length - 1]) dragging = true;
+  else if (route.length && n === route[0]) { route.reverse(); dragging = true; }
+  else { route = [n]; dragging = true; }
+  cv.setPointerCapture(e.pointerId); update(); });
+cv.addEventListener('pointermove', e => { if (!dragging) return; const [x, y] = pt(e), n = nearNode(x, y, .3); if (n < 0) return;
+  const last = route[route.length - 1]; if (n === last) return;
+  if (route.length > 1 && n === route[route.length - 2]) { route.pop(); return update(); }
+  if (!nbrs(last).includes(n)) return;
+  if (!roadOn(eKey(last, n))) return msg('道路がないところは通れません。🛣 道路で足せます', 2500);
+  if (route.includes(n)) return;
+  if (route.length >= ROUTE_MAX) return msg('路線は' + ROUTE_MAX + '駅までです', 2500);
+  route.push(n); update(); });
+const up = () => { dragging = false; if (route.length === 1) { route = []; update(); } };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+function fixRoute() { for (let i = 1; i < route.length; i++) if (!roadOn(eKey(route[i - 1], route[i]))) { route = route.slice(0, i); break; } }
+
+/* ---------- 1日を走らせる・結果 ---------- */
+$('go').onclick = () => {
+  if (anim) return; const t0 = performance.now();
+  const step = now => { const t = Math.min(1, (now - t0) / 2600); draw(t); if (t < 1) anim = requestAnimationFrame(step); else { anim = null; draw(); showRes(); } };
+  if (route.length > 1) anim = requestAnimationFrame(step); else showRes();
+};
+function showRes() {
+  const s = starsOf(res.avg), grid = gridOf(res.st), a = Math.round(res.avg), b0 = Math.round(baseRes.avg);
+  const cur = { avg: res.avg, bus: res.bus, stars: s, grid };
+  if (!today.best || res.avg < today.best.avg) today.best = cur; persist();
+  $('rStars').textContent = '★'.repeat(s) + '☆'.repeat(5 - s);
+  $('rGrid').textContent = grid;
+  $('rText').innerHTML = '平均の通勤 <b>' + b0 + '分 → ' + a + '分</b><br>🚌 ' + res.bus + '人がバスに乗った（' + T.people.length + '人中）' +
+    (today.best.avg < res.avg ? '<br><span class="muted">今日のいちばん：' + Math.round(today.best.avg) + '分</span>' : '');
+  const nx = new Date(Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate() + 1)) - kst, hh = Math.floor(nx / 3600e3), mm = Math.floor(nx % 3600e3 / 60e3);
+  $('rNext').textContent = '明日の町まで ' + hh + '時間' + mm + '分';
+  document.querySelectorAll('#react button').forEach(b => b.setAttribute('aria-pressed', String(save.react && save.react[DAY] == b.dataset.r)));
+  $('res').classList.add('on');
+}
+$('again').onclick = () => $('res').classList.remove('on');
+$('share').onclick = async () => {
+  const s = starsOf(res.avg), txt = '今日の1本 ' + (kst.getUTCMonth() + 1) + '/' + kst.getUTCDate() + ' ' + '★'.repeat(s) + '☆'.repeat(5 - s) + '\n' + gridOf(res.st) +
+    '\n通勤 ' + Math.round(baseRes.avg) + '→' + Math.round(res.avg) + '分 🚌' + res.bus + '人\n' + location.origin + location.pathname;
+  try { if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); $('share').textContent = 'コピーしました'; setTimeout(() => $('share').textContent = '結果をコピー', 1800); } }
+  catch (e) {}
+};
+document.querySelectorAll('#react button').forEach(b => b.onclick = () => { save.react = save.react || {}; save.react[DAY] = +b.dataset.r; persist();
+  document.querySelectorAll('#react button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+
+addEventListener('resize', layout);
+layout(); update();
+msg(save.seen ? '今日の町です。いちばん短い通勤をめざそう' : '🏠の人が🏢へ通勤します。道路を足して、バスの路線を1本引こう。▶で1日を走らせる', 5000);
+save.seen = 1; persist();
+window.__today = { T, evaluate, baseRes, setBuilt: s => { built = new Set(s); update(); }, setRoute: r => { route = r; update(); } };
+</script>
+</body>
+</html>
