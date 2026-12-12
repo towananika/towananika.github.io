@@ -1,4 +1,4 @@
-/* LAS 180 数論入門（Introduction to Number Theory）。教養学科（LAS）の自由七科シリーズ（2026-12-06 ひびき「あの7つをちゃんとした科目として設けておこう」）。中世の「算術」の本質＝数そのものの性質を見る道具を、今の形で。1年 S2、7つの学び「数」（ga: 'num'）、主な分野は理学部（fac: 'nat'）。
+/* LAS 180 数論入門（Introduction to Number Theory）。1年 S1（2026-12-12 ひびき「それを教養学ツリー適用しよ」：自由七科のおすすめの順 1学期 文法・数論・論理学 → 2学期 修辞学・幾何学 → 3学期 音と数・天文学。前は S2）。教養学科（LAS）の自由七科シリーズ（2026-12-06 ひびき「あの7つをちゃんとした科目として設けておこう」）。中世の「算術」の本質＝数そのものの性質を見る道具を、今の形で。1年 S2、7つの学び「数」（ga: 'num'）、主な分野は理学部（fac: 'nat'）。
    算術とは → ゼロ → 60と約数 → 時計の算術 → チェックディジット → 素数の分布 → セミの素数 → 互除法 → 韓信点兵と干支 → 完全数と最大の素数 → フィボナッチ → フェルマー → 循環小数 → 未解決問題。
    この科目の形：数のパズル（点にならない）→ この講の答え → 数のなかみ → 手で計算してみる → まとめ。
    LAS 110（素数が無限にあるユークリッドの証明・RSA・ガウスの1〜100の足し算・オイラーの式・ベンフォード）、LAS 190（ピタゴラス数・プリンプトン322・算額）、LAS 220（絵の具の鍵交換・QRの誤り訂正）の話は使わない。本文はオリジナル（AI と一緒に）。 */
@@ -6,7 +6,7 @@
   const la = (window.LANG_PACKS || {}).la; if (!la || !la.levels) return;
   const ID = 'las180';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
-  if (!sj) { sj = { id: ID, code: 'LAS 180', title: '数論入門', titleT: 'Introduction to Number Theory', credits: 3, cat: 'gen', area: 'math', fac: 'nat', ga: 'num' }; (la.levels.find(l => l.id === 'S2') || la.levels[0]).subjects.push(sj); }
+  if (!sj) { sj = { id: ID, code: 'LAS 180', title: '数論入門', titleT: 'Introduction to Number Theory', credits: 3, cat: 'gen', area: 'math', fac: 'nat', ga: 'num' }; (la.levels.find(l => l.id === 'S1') || la.levels[0]).subjects.push(sj); }
   const SRC = 'Original text written for Towana University (AI-assisted), based on standard introductory number theory and widely reported history of mathematics. Numbers are rounded.';
   const units = [], J = {}, F = {};
   const L = (n, icon, title, titleT, hook, h, text, x, qs, q, f) => {
