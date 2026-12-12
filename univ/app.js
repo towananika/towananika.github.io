@@ -5312,12 +5312,12 @@
        矢印は「先に学ぶ → 次」（根は LA_PRE、ほかは → の順）。前の科目が形はOK以上なら線を濃く。次の一歩は光の輪、学習中の科目に「あなたはここ」 */
     const svgTree = () => {
       const GAP = 44, RG = 14, TR = 66, colX = [50, 147, 243, 340], brs = LA_TREE.slice(2), trows = LA_TREE[1][3];
-      const hs = brs.map(t => t[3].reduce((a, r) => a + r[1].length * GAP + RG, -RG));
+      const LG = 56, hs = brs.map(t => (t[3].length - 1) * LG);   // 枝は分野ごとの葉1つずつ（2026-12-12 ひびき「学問ツリーを全部表示しなくて良い」「集中すべき部分のみでよい」「ただ、全体的にわかりやすいのはいいかも」）
       const trunkTop = Math.max(...hs) + 92, G = trunkTop + trows.length * TR + 46, H = G + 262;
       const nm = id => { const x = xOf(id); const t = (id[0] === '?' ? id.slice(1) : x ? x.sj.title : id).replace(/入門$/, ''); const h = Math.ceil(t.length / 2); return t.length > 6 ? [t.slice(0, h), t.slice(h)] : [t]; };
       const stN = id => id[0] === '?' ? 'gap' : !open.has(id) ? 'soon' : syl ? stOf(id) : 'todo';
       const hot = new Set(nxt.slice(0, 3));
-      let here = null; if (syl) for (const t of LA_TREE) for (const r of t[3]) for (const id of r[1]) if (!here && open.has(id) && ['ip', 'frame'].includes(stOf(id))) here = id;
+      let here = null; if (syl) for (const t of LA_TREE.slice(0, 2)) for (const r of t[3]) for (const id of r[1]) if (!here && open.has(id) && ['ip', 'frame'].includes(stOf(id))) here = id;
       const nodes = [], edges = [];
       const node = (id, x, y) => {
         const s = stN(id), x0 = xOf(id), ls = nm(id), b = ['go', 'ok', 'frame', 'ip', 'done'].includes(s);
@@ -5334,12 +5334,23 @@
       };
       const arrow = (a, b, q) => { const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, k = 14 / d;
         edges.push(`<line x1="${(a[0] + dx * k).toFixed(1)}" y1="${(a[1] + dy * k).toFixed(1)}" x2="${(b[0] - dx * k).toFixed(1)}" y2="${(b[1] - dy * k).toFixed(1)}" class="lt-e${syl && q && q[0] !== '?' && lv(q) >= 2 ? ' on' : ''}" marker-end="url(#ltA)"/>`); };
+      /* 枝の葉＝分野（歴史・心理学…）。科目は「科目の一覧で見る」に。数は開いている科目、学び中の人は 土台OK / 開いている科目 */
+      const leafN = (rn, xs, x, y) => {
+        const ids = xs.filter(id => id[0] !== '?' && open.has(id)), ss = syl ? ids.map(stOf) : [];
+        const s = !ids.length ? 'soon' : !syl ? 'todo' : ss.every(z => z === 'done') ? 'done' : ss.some(z => ['ip', 'frame', 'done'].includes(z)) ? 'frame' : 'todo';
+        const t = rn.replace(' → ', '→'), h = Math.ceil(t.length / 2), ls = t.length > 6 ? [t.slice(0, h), t.slice(h)] : [t];
+        const n = ids.length ? (syl ? `${ss.filter(z => z === 'done').length}/${ids.length}` : `${ids.length}`) : '…';
+        let g = s === 'frame' ? `<circle cx="${x}" cy="${y}" r="13" class="lt-n n-frame"/><path d="M${x} ${y - 13}A13 13 0 0 0 ${x} ${y + 13}Z" class="lt-half"/>` : `<circle cx="${x}" cy="${y}" r="13" class="lt-n lt-lf n-${s}"/>`;
+        if (s !== 'frame') g += `<text x="${x}" y="${y + 4}" class="lt-cnt${s === 'done' ? ' w' : ''}">${n}</text>`;
+        g += ls.map((z, k) => `<text x="${x}" y="${y + 26 + k * 12}" class="lt-t">${esc(z)}</text>`).join('');
+        nodes.push(`<g><title>${esc(rn)}・${ids.length ? `開いている科目 ${ids.length}` : '準備中'}</title>${g}</g>`);
+        return [x, y];
+      };
       let wood = '', leaf = '', bl = '';
       // 枝（上）：分野ごとに1本。下の行から上へ、→ の順に下から上へ並べる
       brs.forEach(([ic, bn, , rows], i) => {
         let y = trunkTop - 26; const ps = [];
-        rows.forEach(([, xs, par], ri) => { if (ri) y -= RG; let prev = null;
-          xs.forEach((id, k) => { const p = node(id, colX[i] + ((ps.length % 2) ? 9 : -9), y); ps.push(p); if (prev && !par) arrow(prev, p, xs[k - 1]); prev = p; y -= GAP; }); });
+        rows.forEach(([rn, xs]) => { ps.push(leafN(rn, xs, colX[i] + ((ps.length % 2) ? 9 : -9), y)); y -= LG; });
         const top = ps[ps.length - 1], bot = ps[0];
         wood += `<path d="M195 ${trunkTop + 6}C195 ${trunkTop - 14} ${colX[i]} ${bot[1] + 30} ${colX[i]} ${bot[1]}L${colX[i]} ${top[1]}" class="lt-wood"/>`;
         leaf += `<ellipse cx="${colX[i]}" cy="${(top[1] + bot[1]) / 2}" rx="54" ry="${(bot[1] - top[1]) / 2 + 34}" class="lt-leaf"/>`;
@@ -5371,7 +5382,7 @@
     ${syl ? `<p class="klegend">${legend}<span class="kc k-soon sm"><i aria-hidden="true">…</i>準備中</span><span class="kc k-soon k-gap sm"><i aria-hidden="true">＋</i>科目はまだ</span></p>
     <p class="kwhere"><b>いまの位置</b> · 土台OK ${cnt('done')} · 形はOK ${cnt('frame')} · 学習中 ${cnt('ip')} · 進める・進んでもよい ${cnt('go') + cnt('ok')}${nxt.length ? `<br><b>次の一歩</b> · ${nxt.slice(0, 3).map(id => `<a href="${urlOf('syllabus/' + id)}">${esc(cd(id))} ${esc(xOf(id).sj.title)}</a>`).join('・')}` : ''}</p>` : `<p class="klegend">${legend}<span class="kc k-soon sm"><i aria-hidden="true">…</i>準備中</span><span class="kc k-soon k-gap sm"><i aria-hidden="true">＋</i>科目はまだ</span></p>`}
     <div class="lt-wrap">${svgTree()}</div>
-    <p class="small">${syl ? '矢印は「先に学ぶ → 次」。前の科目が形はOK以上になると、矢印が濃くなります。光の輪は次の一歩です。科目をおすとシラバスへ。' : '矢印は「先に学ぶ → 次」のおすすめの順です。'}</p>
+    <p class="small">${syl ? '矢印は「先に学ぶ → 次」。前の科目が形はOK以上になると、矢印が濃くなります。光の輪は次の一歩です。科目をおすとシラバスへ。枝の丸は分野で、数字は 土台OK / 開いている科目。' : '矢印は「先に学ぶ → 次」のおすすめの順です。枝の丸は分野で、数字は開いている科目の数です。'}枝の科目は、下の「科目の一覧で見る」にあります。</p>
     <details class="latree-list"><summary>科目の一覧で見る</summary>
     ${LA_TREE.map(([ic, nm, d, bs], i) => `<details class="ktree latree"${i < 2 ? ' open' : ''}><summary><span class="fi" aria-hidden="true">${ic}</span><b>${esc(nm)}</b><span class="cr">${syl ? `${bs.flatMap(b => b[1]).filter(id => open.has(id) && lv(id) === 3).length} / ` : ''}${new Set(bs.flatMap(b => b[1]).filter(id => open.has(id))).size} 科目</span></summary>
       <p class="small">${esc(d)}</p><ol class="kt">${bs.map(([bn, xs, par]) => `<li class="kst"><span class="kstn">${esc(bn)}</span><div class="kcs">${xs.map(id => chip(id, par)).filter(Boolean).join(par ? '' : '<span class="karr" aria-hidden="true">→</span>')}</div></li>`).join('')}</ol></details>`).join('')}
