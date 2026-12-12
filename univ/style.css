@@ -2738,3 +2738,5 @@ body.tabbed main:not(:has(.cta)) { padding-bottom: calc(72px + env(safe-area-ins
   .lt-trunk { fill: #7d6a4a; } .lt-wood { stroke: #7d6a4a; } .lt-root { stroke: #8a7350; }
   .lt-leaf { fill: #4f7a48; opacity: .3; } .lt-sec, .lt-bl { fill: #d9c59e; }
 }
+.lt-cnt { font-size: 10px; font-weight: 700; fill: var(--muted); text-anchor: middle; }
+.lt-cnt.w { fill: #fff; }
