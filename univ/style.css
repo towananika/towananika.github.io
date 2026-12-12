@@ -1455,6 +1455,14 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .kc.k-next { border: 2px solid var(--sea); }
 .kc.k-next i { color: var(--sea); }
 .kc.k-soon { border-style: dashed; color: var(--muted); }
+/* 教養学の学問ツリー（教養学部のページ、2026-12-12） */
+.latree .kcs { align-items: center; }
+.latree .karr { color: var(--muted); font-size: 13px; }
+.latree a.kc { text-decoration: none; }
+.latree a.kc:hover { border-color: var(--sea); }
+.kc small { font-size: 12px; color: var(--muted); }
+.kc.k-gap { background: transparent; }
+.kc.k-gap i { color: var(--sea); }
 /* 合いそうな学科 */
 .fitc { margin: 8px 0 4px; }
 .fitl { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
