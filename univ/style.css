@@ -2714,9 +2714,11 @@ body.tabbed main:not(:has(.cta)) { padding-bottom: calc(72px + env(safe-area-ins
 .lt-bl { font-size: 12px; font-weight: 700; fill: #6b5a3a; text-anchor: middle; }
 .lt-rn, .lt-ly { font-size: 10px; fill: var(--muted); }
 .lt-ly { text-anchor: end; }
-.lt-e { stroke: var(--muted); stroke-width: 1.6; opacity: .55; stroke-dasharray: 4 3; }
-.lt-e.on { stroke: var(--sea); opacity: .9; stroke-dasharray: none; stroke-width: 2; }
-.lt-ah { fill: var(--muted); }
+.lt-eh { stroke: #fff; stroke-width: 6; stroke-linecap: round; opacity: .75; }
+.lt-e { stroke: #5e5446; stroke-width: 2.6; stroke-linecap: round; }
+.lt-e.on { stroke: var(--sea); stroke-width: 3.2; }
+.lt-ah { fill: #5e5446; } .lt-ah.on { fill: var(--sea); }
+@media (prefers-color-scheme: dark) { .lt-eh { stroke: #1d1d1d; } .lt-e { stroke: #d8cfc0; } .lt-ah { fill: #d8cfc0; } }
 .lt-n { stroke-width: 2.2; }
 .n-done { fill: var(--ok); stroke: var(--ok); }
 .n-frame { fill: var(--card); stroke: var(--sea); stroke-width: 2.5; } .lt-half { fill: var(--sea); }
