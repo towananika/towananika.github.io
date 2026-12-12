@@ -372,30 +372,30 @@
     { id: 'S4', title: '2年 春学期', titleT: 'Sophomore · Spring', cefr: 'B2', subjects: [
       { id: 'dat210', code: 'DAT 210', title: 'データサイエンス入門', titleT: 'Introduction to Data Science', desc: 'データは社会をどう変えるのか。', descT: 'How data shapes society.', credits: 3, cat: 'req', soon: true, units: [] },
       { id: 'pol210', code: 'POL 210', title: '政治学入門', titleT: 'Introduction to Political Science', desc: '政治のしくみ。', descT: 'How politics works.', credits: 3, cat: 'req', soon: true, units: [] },
-      { id: 'cog210', code: 'PSY 210', title: '認知心理学', titleT: 'Cognitive Psychology', desc: '学びと脳のしくみ。', descT: 'How the brain learns.', credits: 3, cat: 'maj', soon: true, units: [] },
-      { id: 'phy210', code: 'SCI 210', title: '物理学入門', titleT: 'Introduction to Physics', desc: '身近なものの物理。', descT: 'The physics of everyday things.', credits: 3, cat: 'gen', area: 'science', soon: true, units: [] },
-      { id: 'rel210', code: 'HUM 210', title: '宗教学入門', titleT: 'Introduction to Religious Studies', desc: '世界の宗教。', descT: 'World religions.', credits: 3, cat: 'maj', soon: true, units: [] },
+      { id: 'cog210', code: 'PSY 215', title: '認知心理学', titleT: 'Cognitive Psychology', desc: '学びと脳のしくみ。', descT: 'How the brain learns.', credits: 3, cat: 'maj', soon: true, units: [] },
+      { id: 'phy210', code: 'PHY 210', title: '物理学入門', titleT: 'Introduction to Physics', desc: '身近なものの物理。', descT: 'The physics of everyday things.', credits: 3, cat: 'gen', area: 'science', soon: true, units: [] },
+      { id: 'rel210', code: 'REL 210', title: '宗教学入門', titleT: 'Introduction to Religious Studies', desc: '世界の宗教。', descT: 'World religions.', credits: 3, cat: 'maj', soon: true, units: [] },
       { id: 'mus210', code: 'ART 210', title: '音楽学入門', titleT: 'Introduction to Musicology', desc: '音楽を聴く力。', descT: 'Learning to listen to music.', credits: 3, cat: 'gen', area: 'arts', soon: true, units: [] },
-      { id: 'hum220', code: 'HUM 220', title: '発達心理学', titleT: 'Developmental Psychology', desc: '人の一生と発達。', descT: 'Human development across life.', credits: 3, cat: 'maj', soon: true, units: [] }
+      { id: 'hum220', code: 'PSY 225', title: '発達心理学', titleT: 'Developmental Psychology', desc: '人の一生と発達。', descT: 'Human development across life.', credits: 3, cat: 'maj', soon: true, units: [] }
     ] },
     { id: 'S5', title: '3年 秋学期', titleT: 'Junior · Fall', cefr: 'C1', subjects: [
-      { id: 'la301', code: 'LA 301', title: '研究ゼミ I', titleT: 'Research Seminar I', desc: '問いを立てる。', descT: 'Asking good questions.', credits: 3, cat: 'gen', soon: true, units: [] },
-      { id: 'rm301', code: 'LA 302', title: '研究方法論', titleT: 'Research Methods', credits: 3, cat: 'gen', soon: true, units: [] },
+      { id: 'la301', code: 'LAS 391', title: '研究ゼミ I', titleT: 'Research Seminar I', desc: '問いを立てる。', descT: 'Asking good questions.', credits: 3, cat: 'gen', soon: true, units: [] },
+      { id: 'rm301', code: 'LAS 302', title: '研究方法論', titleT: 'Research Methods', credits: 3, cat: 'gen', soon: true, units: [] },
       { id: 'beh301', code: 'ECO 301', title: '行動経済学', titleT: 'Behavioral Economics', credits: 3, cat: 'maj', soon: true, units: [] },
       { id: 'his301', code: 'HIS 301', title: '東アジア史', titleT: 'East Asian History', desc: '東アジアと世界。', descT: 'East Asia and the world.', credits: 3, cat: 'maj', soon: true, units: [] }
     ] },
     { id: 'S6', title: '3年 春学期', titleT: 'Junior · Spring', cefr: 'C1', subjects: [
-      { id: 'jp350', code: 'LA 350', title: 'ジュニア論文', titleT: 'Junior Paper', credits: 3, cat: 'gen', soon: true, units: [] },
+      { id: 'jp350', code: 'LAS 395', title: 'ジュニア論文', titleT: 'Junior Paper', credits: 3, cat: 'gen', soon: true, units: [] },
       { id: 'dec350', code: 'PSY 350', title: '意思決定論', titleT: 'Judgment and Decision Making', credits: 3, cat: 'maj', soon: true, units: [] },
       { id: 'phi350', code: 'PHI 350', title: '心の哲学', titleT: 'Philosophy of Mind', credits: 3, cat: 'maj', soon: true, units: [] },
       { id: 'hum350', code: 'HUM 350', title: '人間学ゼミ', titleT: 'Seminar in Human Studies', desc: '生きる意味と死。', descT: 'Meaning and mortality.', credits: 3, cat: 'maj', soon: true, units: [] }
     ] },
     { id: 'S7', title: '4年 秋学期', titleT: 'Senior · Fall', cefr: 'C1', subjects: [
       { id: 'cap401', code: 'LA 410', title: '学際研究', titleT: 'Interdisciplinary Studies', desc: '分野をつなぐ。', descT: 'Connecting the fields.', credits: 3, cat: 'gen', soon: true, units: [] },
-      { id: 'ai401', code: 'LA 420', title: '人工知能と社会', titleT: 'Artificial Intelligence and Society', credits: 3, cat: 'maj', soon: true, units: [] }
+      { id: 'ai401', code: 'AI 420', title: '人工知能と社会', titleT: 'Artificial Intelligence and Society', credits: 3, cat: 'maj', soon: true, units: [] }
     ] },
     { id: 'S8', title: '4年 春学期', titleT: 'Senior · Spring', cefr: 'C1', subjects: [
-      { id: 'la401', code: 'LA 490', title: '卒業プロジェクト', titleT: 'Senior Project', credits: 6, cat: 'gen', soon: true, units: [] }
+      { id: 'la401', code: 'LAS 490', title: '卒業プロジェクト', titleT: 'Senior Project', credits: 6, cat: 'gen', soon: true, units: [] }
     ] }
   ]
 };

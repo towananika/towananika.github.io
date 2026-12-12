@@ -39,8 +39,8 @@
    "afterTerms": 4,
    "totalCredits": 60,
    "majorRequired": 33,
-   "majorElective": 12,
-   "generalEducation": 9,
+   "majorElective": 6,
+   "generalEducation": 15,
    "minor": 0,
    "coreCourses": [
     "w101",
@@ -55,8 +55,8 @@
    "afterTerms": 8,
    "totalCredits": 120,
    "majorRequired": 60,
-   "majorElective": 24,
-   "generalEducation": 18,
+   "majorElective": 12,
+   "generalEducation": 30,
    "minor": 6,
    "coreCourses": [
     "w101",
@@ -1533,7 +1533,7 @@
     },
     {
      "id": "m5",
-     "code": "GEN 408",
+     "code": "ENG 408",
      "title": "Gen ed: World Englishes",
      "credits": 3,
      "category": "General education",
@@ -1547,7 +1547,7 @@
     },
     {
      "id": "m6",
-     "code": "GEN 409",
+     "code": "ENG 409",
      "title": "Gen ed: psychology in English",
      "credits": 3,
      "category": "General education",
@@ -1762,7 +1762,7 @@
     },
     {
      "id": "g3",
-     "code": "GEN 421",
+     "code": "ENG 421",
      "title": "Gen ed: science and technology in English",
      "credits": 3,
      "category": "General education",
@@ -1776,7 +1776,7 @@
     },
     {
      "id": "g4",
-     "code": "GEN 422",
+     "code": "ENG 422",
      "title": "Gen ed: American Government and Society",
      "credits": 3,
      "category": "General education",

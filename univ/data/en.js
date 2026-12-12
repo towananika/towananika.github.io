@@ -73,7 +73,7 @@
         { theme: '時間と予定', themeT: 'Time and plans', icon: '🕖', units: ['a1time', 'a1wx', 'g1can', 'ep3', 'word'] },
         { theme: '新しい家', themeT: 'A new home', icon: '🏠', units: ['a1town', 'g1there', 'cr3', 'sp0'] }
       ], subjects: [
-      { id: 'a1v', title: '基礎語彙 I', titleT: 'Core vocabulary I', credits: 3, cat: 'req', goals: [['Talk about people and family', ['a1fam']], ['Name foods and everyday things', ['a1food', 'a1life']], ['Name actions, clothes and colors', ['a1verb', 'a1cloth']], ['Talk about time and weather', ['a1time', 'a1wx']], ['Name places in town and in nature', ['a1town', 'a1nat']]], units: [
+      { id: 'a1v', code: 'ENG 101', title: '基礎語彙 I', titleT: 'Core vocabulary I', credits: 3, cat: 'req', goals: [['Talk about people and family', ['a1fam']], ['Name foods and everyday things', ['a1food', 'a1life']], ['Name actions, clothes and colors', ['a1verb', 'a1cloth']], ['Talk about time and weather', ['a1time', 'a1wx']], ['Name places in town and in nature', ['a1town', 'a1nat']]], units: [
         { id: 'a1fam', title: '人と家族', titleT: 'People and family', icon: '👪', kind: 'vocab',
           words: [
             ['mother', '母', 3, '👩', 'a woman who has a child'],
@@ -221,7 +221,7 @@
             { s: 'I take the bus to school.', m: 'バスで学校に行きます。', blank: 'bus', opts: ['bus', 'hat', 'dog', 'snow'], star: 2 }
           ] }
       ] },
-      { id: 'a1s', title: 'つづり I', titleT: 'Spelling I', credits: 3, cat: 'maj', goals: [['Spell common tricky words', ['sp0']]], units: [
+      { id: 'a1s', code: 'ENG 102', title: 'つづり I', titleT: 'Spelling I', credits: 3, cat: 'maj', goals: [['Spell common tricky words', ['sp0']]], units: [
         { id: 'sp0', title: 'よく使う語のつづり', titleT: 'Spelling common words', icon: '✏️', kind: 'spell',
           words: [
             ['friend', '友だち', 3, 'frend', 'freind', 'friand'], ['because', 'なぜなら', 3, 'becuase', 'becose', 'beacause'],
@@ -232,7 +232,7 @@
           ] }
       ] },
       // 文法：ルールは英語の例文で見せる（*語* が大事なところ）。items [正しい文, よくあるまちがい, 大事な語, 大事さ, 穴うめの選択肢（なければ set）]
-      { id: 'a1g', title: '基礎文法 I', titleT: 'Basic grammar I', credits: 3, cat: 'req', goals: [['Use am, is, are', ['g1be']], ['Use a, an and plurals', ['g1art']], ['Use the present simple (works, goes)', ['g1pres']], ['Make negatives and questions (don\'t, can)', ['g1neg', 'g1can']], ['Say what there is', ['g1there']]], units: [
+      { id: 'a1g', code: 'ENG 103', title: '基礎文法 I', titleT: 'Basic grammar I', credits: 3, cat: 'req', goals: [['Use am, is, are', ['g1be']], ['Use a, an and plurals', ['g1art']], ['Use the present simple (works, goes)', ['g1pres']], ['Make negatives and questions (don\'t, can)', ['g1neg', 'g1can']], ['Say what there is', ['g1there']]], units: [
         { id: 'g1be', title: 'am・is・are', titleT: 'I am, you are', icon: '👋', kind: 'grammar', scene: { titleT: 'Nice to meet you', title: 'Nice to meet you', icon: '👋', lines: [['J', 'Hi! I am Jake. Are you new?'], ['M', 'Yes, I am. I am Mina. Nice to meet you.'], ['J', 'Nice to meet you too. Is this your first week?'], ['M', 'Yes, it is. Everyone is very kind.']] }, set: ['am', 'is', 'are'],
           rule: ['I *am* Mina.', 'You *are* kind.', 'He / She / It *is* here.', 'We / They *are* friends.'],
           ruleT: 'I → am · he, she, it → is · you, we, they → are',
@@ -306,7 +306,7 @@
             ['There is some water in the glass.', 'There are some water in the glass.', 'is', 1, ['is', 'are', 'am']]
           ] }
       ] },
-      { id: 'a1st', title: '物語で学ぶ英語 I', titleT: 'English Through Narrative I', descT: 'Mina moves to Seattle: arriving, a lost bag, the first night. Each episode uses the week’s grammar in a real scene.', credits: 3, cat: 'req', goals: [['Understand what happens in each episode', ['ep1', 'ep2', 'ep3'], ['c']], ['Know the key words of the story', ['ep1', 'ep2', 'ep3'], ['w']]], units: [
+      { id: 'a1st', code: 'ENG 104', title: '物語で学ぶ英語 I', titleT: 'English Through Narrative I', descT: 'Mina moves to Seattle: arriving, a lost bag, the first night. Each episode uses the week’s grammar in a real scene.', credits: 3, cat: 'req', goals: [['Understand what happens in each episode', ['ep1', 'ep2', 'ep3'], ['c']], ['Know the key words of the story', ['ep1', 'ep2', 'ep3'], ['w']]], units: [
         { id: 'ep1', title: '1話 シアトルに着く', titleT: 'Episode 1: Arriving in Seattle', icon: '🛬', kind: 'story', next: '…Where is Mina’s bag? (next episode)', nextT: '…Where is Mina’s bag? (next episode)',
           lines: [
             ['O', 'Hello. Can I see your passport, please?'],
@@ -357,7 +357,7 @@
           ] }
       ] },
       // Writing 101：書くための基本（大文字・句読点・つなぐ語・語順）。文法の島と同じしくみ。exact：大文字・小文字をそのまま選択肢に
-      { id: 'w101', title: 'Writing 101：英語で書く', titleT: 'Writing 101: Writing in English', credits: 3, cat: 'req', goals: [['Use capital letters', ['wcap']], ['End sentences with . ? !', ['wpunc']], ['Join ideas with and, but, because', ['wjoin']], ['Put words in the right order', ['word']]], units: [
+      { id: 'w101', code: 'ENG 105', title: 'Writing 101：英語で書く', titleT: 'Writing 101: Writing in English', credits: 3, cat: 'req', goals: [['Use capital letters', ['wcap']], ['End sentences with . ? !', ['wpunc']], ['Join ideas with and, but, because', ['wjoin']], ['Put words in the right order', ['word']]], units: [
         { id: 'wcap', title: '大文字', titleT: 'Capital letters', icon: '🔠', kind: 'grammar', exact: true,
           rule: ['*I* live in *Seattle*.', '*My* friend *Tom* is from *Canada*.', 'We meet on *Monday* in *May*.'],
           ruleT: 'Capital letters for: the first word, I, names, places, languages, days, months',
@@ -397,7 +397,7 @@
           ] }
       ] },
       // 発音と聞き分け：ミニマルペア（1つの音だけちがう2語）。声がない端末は絵とつづりで。ルールのカードに口の形のコツ
-      { id: 'a1p', title: '英語音声学 I：音の対立', titleT: 'English Phonetics I: Sound Contrasts', descT: 'Hear and say the pairs that East Asian learners mix up most: r/l, b/v and more.', credits: 3, cat: 'maj', goals: [['Hear and say r and l', ['prl']], ['Hear and say b/v and th/s', ['pbv']], ['Hear short and long vowels', ['pvow']]], units: [
+      { id: 'a1p', code: 'ENG 106', title: '英語音声学 I：音の対立', titleT: 'English Phonetics I: Sound Contrasts', descT: 'Hear and say the pairs that East Asian learners mix up most: r/l, b/v and more.', credits: 3, cat: 'maj', goals: [['Hear and say r and l', ['prl']], ['Hear and say b/v and th/s', ['pbv']], ['Hear short and long vowels', ['pvow']]], units: [
         { id: 'prl', title: 'r と l', titleT: 'r and l', icon: '👅', kind: 'pairs',
           rule: ['*r*: round your lips. The tongue does not touch.', '*l*: the tongue touches behind your top teeth.', '*r*ight ➡️ · *l*ight 💡'],
           ruleT: 'r: the tongue touches nothing · l: the tongue touches behind the top teeth',
@@ -412,7 +412,7 @@
           pairs: [['ship', 'sheep', '🚢', '🐑', 3], ['cap', 'cup', '🧢', '☕', 2], ['hat', 'hot', '🎩', '🔥', 2], ['pan', 'pen', '🥘', '🖊️', 2], ['walk', 'work', '🚶', '💼', 3]] }
       ] },
       // Core Reading I：A1 のオリジナルの短い物語（思い出に残る、小さな出来事。2026-12-02 ひびき「思い出になるようなコンテンツも」）
-      { id: 'a1r', stage: 1, title: 'Core Reading I（物語）', titleT: 'Core Reading I: Stories', credits: 3, cat: 'gen', goals: [['Understand short stories', ['cr1', 'cr2', 'cr3'], ['c']], ['Know the key words of the stories', ['cr1', 'cr2', 'cr3'], ['w']]], area: 'arts', core: true, units: [
+      { id: 'a1r', code: 'GEN 107', stage: 1, title: 'Core Reading I（物語）', titleT: 'Core Reading I: Stories', credits: 3, cat: 'gen', goals: [['Understand short stories', ['cr1', 'cr2', 'cr3'], ['c']], ['Know the key words of the stories', ['cr1', 'cr2', 'cr3'], ['w']]], area: 'arts', core: true, units: [
         { id: 'cr1', title: '赤いかさ', titleT: 'The red umbrella', icon: '🌂', kind: 'read',
           text: 'Ana lives in Seattle. It rains a lot there. Every morning, Ana walks to the bus stop with her red umbrella. One cold morning, it is 45°F and very wet. An old man stands at the stop. He has no umbrella, and his hat is wet. Ana gives him her umbrella. “Thank you,” he says with a smile. The next week, the old man is at the stop again. He has two umbrellas, a red one and a blue one. “The blue one is for you,” he says. “I like the red one. Can I keep it?” Ana laughs. Now they talk every morning at the bus stop.',
           gloss: [
@@ -455,7 +455,7 @@
       ] }
     ] },
     { id: 'S2', title: '1年 春学期', titleT: 'Freshman · Spring', cefr: 'A2', life: 'アメリカに行っても、日常の会話で困らない', lifeT: 'get by in everyday conversation in America', can: '仕事やお金の身近な話で、よく使う表現がわかる', canT: 'understand common phrases about work and money', subjects: [
-      { id: 'a2v', title: '基礎語彙 II（仕事とお金）', titleT: 'Core vocabulary II (work and money)', credits: 3, cat: 'req', goals: [['Use basic words for work', ['work']], ['Talk about numbers, prices and money', ['money']]], units: [
+      { id: 'a2v', code: 'ENG 108', title: '基礎語彙 II（仕事とお金）', titleT: 'Core vocabulary II (work and money)', credits: 3, cat: 'req', goals: [['Use basic words for work', ['work']], ['Talk about numbers, prices and money', ['money']]], units: [
         { id: 'work', title: '仕事の基本', titleT: 'Work basics', icon: '💼', kind: 'vocab',
           words: [
             ['deadline', '締め切り', 3, '⏰', 'the last time you can finish something'], ['schedule', '予定', 2, '📅', 'a plan of when things will happen'],
@@ -483,7 +483,7 @@
             { s: 'We must stay within the budget.', m: '予算内に収めなければならない。', blank: 'within', opts: ['within', 'among', 'between', 'beside'], star: 2 }
           ] }
       ] },
-      { id: 'a2s', title: 'つづり II', titleT: 'Spelling II', credits: 3, cat: 'maj', goals: [['Spell tricky everyday words correctly', ['sp1']]], units: [
+      { id: 'a2s', code: 'ENG 109', title: 'つづり II', titleT: 'Spelling II', credits: 3, cat: 'maj', goals: [['Spell tricky everyday words correctly', ['sp1']]], units: [
         { id: 'sp1', title: 'よく間違えるつづり 1', titleT: 'Tricky spellings 1', icon: '📝', kind: 'spell',
           words: [
             ['receive', '受け取る', 3, 'recieve', 'receve', 'recive'], ['necessary', '必要な', 3, 'neccessary', 'necesary', 'neccesary'],
@@ -493,7 +493,7 @@
             ['calendar', 'カレンダー', 2, 'calender', 'calandar', 'callendar'], ['beginning', '始まり', 2, 'begining', 'beggining', 'beginnig']
           ] }
       ] },
-      { id: 'a2g', title: '基礎文法 II', titleT: 'Basic grammar II', credits: 3, cat: 'req', goals: [['Talk about the past (went, didn’t go)', ['g2past']], ['Talk about the future (will, going to)', ['g2fut']], ['Compare things (bigger, more expensive)', ['g2cmp']]], units: [
+      { id: 'a2g', code: 'ENG 110', title: '基礎文法 II', titleT: 'Basic grammar II', credits: 3, cat: 'req', goals: [['Talk about the past (went, didn’t go)', ['g2past']], ['Talk about the future (will, going to)', ['g2fut']], ['Compare things (bigger, more expensive)', ['g2cmp']]], units: [
         { id: 'g2past', title: '過去形', titleT: 'I went, I didn’t go', icon: '⏪', kind: 'grammar', scene: { titleT: 'Last weekend', title: 'Last weekend', icon: '🏕️', lines: [['J', 'What did you do last weekend?'], ['M', 'I went hiking with my friends.'], ['J', 'Did you see any animals?'], ['M', 'We saw a deer! But we didn’t see any bears.']] },
           rule: ['I *walked* to work. (regular: + -ed)', 'She *went* home. (go → went)', 'We *didn’t go* out. (didn’t + base verb)', '*Did* you *see* it? (did + base verb)'],
           ruleT: 'past: + -ed, or a special form (went, saw, ate) · not: didn’t + verb · question: did … + verb',
@@ -526,7 +526,7 @@
             ['Her English is worse than she thinks? No, it’s better!', 'Her English is badder than she thinks? No, it’s better!', 'worse', 2, ['worse', 'badder', 'worst']]
           ] }
       ] },
-      { id: 'a2st', title: '物語で学ぶ英語 II', titleT: 'English Through Narrative II', descT: 'Mina gets sick far from home: from the first cough to the clinic and the pharmacy.', credits: 3, cat: 'req', goals: [['Explain how you feel when you are sick', ['ep4'], ['c']], ['Talk with a doctor at a clinic', ['ep5'], ['c']], ['Get medicine at a pharmacy', ['ep6'], ['c']], ['Know the key words', ['ep4', 'ep5', 'ep6'], ['w']]], units: [
+      { id: 'a2st', code: 'ENG 111', title: '物語で学ぶ英語 II', titleT: 'English Through Narrative II', descT: 'Mina gets sick far from home: from the first cough to the clinic and the pharmacy.', credits: 3, cat: 'req', goals: [['Explain how you feel when you are sick', ['ep4'], ['c']], ['Talk with a doctor at a clinic', ['ep5'], ['c']], ['Get medicine at a pharmacy', ['ep6'], ['c']], ['Know the key words', ['ep4', 'ep5', 'ep6'], ['w']]], units: [
         { id: 'ep4', title: '4話 熱が出た', titleT: 'Episode 4: Feeling sick', icon: '🤒', kind: 'story',
           lines: [
             ['J', 'Good morning, Mina. How are you feeling?'],
@@ -578,7 +578,7 @@
             { q: 'Who calls Mina at the end?', a: 'Her new boss', bad: ['Jake', 'The doctor', 'Her mother'], star: 2 }
           ] }
       ] },
-      { id: 'a2life', stage: 1, title: '医療場面の英語', titleT: 'English for Health Care Settings', descT: 'Your body, the clinic and the pharmacy: what to say when you feel sick abroad.', credits: 3, cat: 'gen', goals: [['Name parts of the body and say what hurts', ['body']], ['Use English at a clinic and pharmacy', ['clinic']]], area: 'culture', units: [
+      { id: 'a2life', code: 'GEN 112', stage: 1, title: '医療場面の英語', titleT: 'English for Health Care Settings', descT: 'Your body, the clinic and the pharmacy: what to say when you feel sick abroad.', credits: 3, cat: 'gen', goals: [['Name parts of the body and say what hurts', ['body']], ['Use English at a clinic and pharmacy', ['clinic']]], area: 'culture', units: [
         { id: 'body', title: '体', titleT: 'The body', icon: '🖐️', kind: 'vocab',
           words: [
             ['eye', '目', 3, '👁️', 'the part of your body you see with'], ['ear', '耳', 3, '👂', 'the part of your body you hear with'],
@@ -607,7 +607,7 @@
           ] }
       ] },
       // 教養：アメリカの単位。アメリカでは実際にフィート・ポンド・°F を使う。体でわかる目安で「どれくらい？」をつかむ（2026-12-02 ひびき）
-      { id: 'usu', stage: 1, title: '教養：アメリカの度量衡', titleT: 'Gen ed: US Systems of Measurement', descT: 'How tall is 5 feet 6? Is 80°F hot? Pounds, miles, cups and Fahrenheit, made easy.', credits: 3, cat: 'gen', goals: [['Picture lengths in inches, feet and miles', ['uslen']], ['Picture weights and amounts in pounds, cups and gallons', ['uswt']], ['Read temperatures in °F', ['ustemp']]], area: 'science', units: [
+      { id: 'usu', code: 'GEN 113', stage: 1, title: '教養：アメリカの度量衡', titleT: 'Gen ed: US Systems of Measurement', descT: 'How tall is 5 feet 6? Is 80°F hot? Pounds, miles, cups and Fahrenheit, made easy.', credits: 3, cat: 'gen', goals: [['Picture lengths in inches, feet and miles', ['uslen']], ['Picture weights and amounts in pounds, cups and gallons', ['uswt']], ['Read temperatures in °F', ['ustemp']]], area: 'science', units: [
         { id: 'uslen', title: '長さと身長', titleT: 'Length and height', icon: '📏', kind: 'vocab',
           words: [
             ['inch', 'インチ（約2.5cm）', 3, '📏', 'about 2.5 cm, about the width of your thumb'], ['feet', 'フィート（1フィート約30cm）', 3, '👣', 'one foot is 12 inches, about 30 cm; a tall man is about 6 feet'],
@@ -648,7 +648,7 @@
             { q: 'What is a quick way to change °C to °F?', a: 'Double it and add 30.', bad: ['Add 100.', 'Cut it in half.', 'Take away 30.'], star: 2 }
           ] }
       ] },
-      { id: 'a2r', stage: 1, title: '教養：アメリカ研究入門', titleT: 'Gen ed: Introduction to American Studies', descT: 'Thanksgiving, national parks and a nation of immigrants: the stories behind American life.', credits: 3, cat: 'gen', area: 'culture', goals: [['Understand short texts about American holidays, food and history', ['us1', 'us2', 'us3'], ['c']], ['Know the key words', ['us1', 'us2', 'us3'], ['w']]], units: [
+      { id: 'a2r', code: 'GEN 114', stage: 1, title: '教養：アメリカ研究入門', titleT: 'Gen ed: Introduction to American Studies', descT: 'Thanksgiving, national parks and a nation of immigrants: the stories behind American life.', credits: 3, cat: 'gen', area: 'culture', goals: [['Understand short texts about American holidays, food and history', ['us1', 'us2', 'us3'], ['c']], ['Know the key words', ['us1', 'us2', 'us3'], ['w']]], units: [
         { id: 'us1', title: '感謝祭', titleT: 'Thanksgiving', icon: '🦃', kind: 'read',
           text: 'Thanksgiving is on the fourth Thursday of November. Many families travel long distances to eat dinner together. The usual meal is roast turkey with stuffing, mashed potatoes, cranberry sauce and pumpkin pie. Before eating, some families say what they are thankful for. On TV, people watch parades and American football. The next day is called Black Friday, and many stores have big sales. For many Americans, Thanksgiving is the busiest travel weekend of the year.',
           src: 'Original text written for Towana University (AI-assisted), describing common American customs.',
@@ -679,7 +679,7 @@
       ] }
     ] },
     { id: 'S3', title: '2年 秋学期', titleT: 'Sophomore · Fall', cefr: 'B1', life: '英語の国で暮らせる（仕事はまだ少し大変）', lifeT: 'live in an English-speaking country (work is still a bit hard)', can: '仕事のメールや会議、市場の話の要点がわかる', canT: 'get the main points of work emails, meetings and market talk', subjects: [
-      { id: 'b1v', title: 'ビジネス英語', titleT: 'Business English', credits: 3, cat: 'req', goals: [['Use the language of meetings and email', ['mail']], ['Talk about stocks and markets', ['market']]], units: [
+      { id: 'b1v', code: 'ENG 201', title: 'ビジネス英語', titleT: 'Business English', credits: 3, cat: 'req', goals: [['Use the language of meetings and email', ['mail']], ['Talk about stocks and markets', ['market']]], units: [
         { id: 'mail', title: '会議とメール', titleT: 'Meetings and email', icon: '✉️', kind: 'vocab',
           words: [
             ['agenda', '議題', 2, '📝', 'a list of things to talk about in a meeting'], ['proposal', '提案', 3, '💡', 'an idea or plan that you offer to others'],
@@ -707,7 +707,7 @@
             { s: 'Investors are worried about higher interest rates.', m: '投資家は金利の上昇を心配している。', blank: 'worried', opts: ['worried', 'worry', 'worrying', 'worries'], star: 2 }
           ] }
       ] },
-      { id: 'b1r', title: '形態論 I：語根', titleT: 'Morphology I: Word Roots', descT: 'Roots are the “kanji” of English: learn one root and unlock many words.', credits: 3, cat: 'maj', goals: [['Use common prefixes to guess meanings', ['rt1']], ['Recognize core Latin roots in new words', ['rt2']]], units: [
+      { id: 'b1r', code: 'ENG 202', title: '形態論 I：語根', titleT: 'Morphology I: Word Roots', descT: 'Roots are the “kanji” of English: learn one root and unlock many words.', credits: 3, cat: 'maj', goals: [['Use common prefixes to guess meanings', ['rt1']], ['Recognize core Latin roots in new words', ['rt2']]], units: [
         { id: 'rt1', title: '前につく部品', titleT: 'Prefixes', icon: 're', kind: 'roots',
           list: [
             ['re-', 'もう一度・戻る', 'return', 3, 'again; back'], ['pre-', '前に', 'preview', 3, 'before'], ['in- / im-', '中へ・〜でない', 'import', 3, 'in; not'],
@@ -721,7 +721,7 @@
             ['cred', '信じる', 'credit', 3, 'believe'], ['val', '価値・強い', 'value', 3, 'worth; strong'], ['vest', '着せる', 'invest', 2, 'clothe'], ['pos', '置く', 'deposit', 2, 'put']
           ] }
       ] },
-      { id: 'b1s', title: 'つづり III', titleT: 'Spelling III', credits: 3, cat: 'maj', goals: [['Spell tricky intermediate words correctly', ['sp2']]], units: [
+      { id: 'b1s', code: 'ENG 203', title: 'つづり III', titleT: 'Spelling III', credits: 3, cat: 'maj', goals: [['Spell tricky intermediate words correctly', ['sp2']]], units: [
         { id: 'sp2', title: 'よく間違えるつづり 2', titleT: 'Tricky spellings 2', icon: '🖊️', kind: 'spell',
           words: [
             ['accommodate', '対応する', 3, 'accomodate', 'acommodate', 'accommadate'], ['recommend', 'すすめる', 3, 'reccomend', 'recomend', 'reccommend'],
@@ -731,7 +731,7 @@
             ['government', '政府', 3, 'goverment', 'governmant', 'govenment'], ['successful', '成功した', 3, 'succesful', 'successfull', 'sucessful']
           ] }
       ] },
-      { id: 'b1g', title: '中級文法', titleT: 'Intermediate grammar', credits: 3, cat: 'req', goals: [['Use the present perfect (have been, have done)', ['g3pp']], ['Use if-sentences about real situations', ['g3if']], ['Use the passive (is made, was built)', ['g3pas']]], units: [
+      { id: 'b1g', code: 'ENG 204', title: '中級文法', titleT: 'Intermediate grammar', credits: 3, cat: 'req', goals: [['Use the present perfect (have been, have done)', ['g3pp']], ['Use if-sentences about real situations', ['g3if']], ['Use the passive (is made, was built)', ['g3pas']]], units: [
         { id: 'g3pp', title: '現在完了', titleT: 'I have been, I have done', icon: '🧳', kind: 'grammar',
           rule: ['I *have been* to Japan. (some time in my life)', 'She *has lived* here *for* ten years. (and still does)', 'I *went* to Japan *in 2019*. (a finished time → past)'],
           ruleT: 'have/has + past participle = life experience or from the past until now · with a finished time (yesterday, in 2019) use the past',
@@ -761,7 +761,7 @@
             ['The package was delivered this morning.', 'The package delivered this morning.', 'was', 2, ['was', 'is', 'has']]
           ] }
       ] },
-      { id: 'b1ge', stage: 2, title: 'Core Reading II（社会と考え）', titleT: 'Core Reading II: Society and ideas', credits: 3, cat: 'gen', goals: [['Explain American tipping customs', ['ge1'], ['c']], ['Explain how sleep affects memory', ['ge2'], ['c']], ['Discuss the pros and cons of working from home', ['ge3'], ['c']], ['Know the key words', ['ge1', 'ge2', 'ge3'], ['w']]], area: 'society', core: true, units: [
+      { id: 'b1ge', code: 'GEN 205', stage: 2, title: 'Core Reading II（社会と考え）', titleT: 'Core Reading II: Society and ideas', credits: 3, cat: 'gen', goals: [['Explain American tipping customs', ['ge1'], ['c']], ['Explain how sleep affects memory', ['ge2'], ['c']], ['Discuss the pros and cons of working from home', ['ge3'], ['c']], ['Know the key words', ['ge1', 'ge2', 'ge3'], ['w']]], area: 'society', core: true, units: [
         { id: 'ge1', title: '文化：アメリカのチップ', titleT: 'Culture: tipping in America', icon: '🍽️', kind: 'read',
           text: 'In the United States, people usually leave a tip when they eat at a restaurant. A tip is extra money for the server, often 15 to 20 percent of the bill. Many servers earn a low hourly wage, so tips are an important part of their income. Tipping is also common for taxi drivers and hair stylists. However, you do not usually tip at a fast-food restaurant, where you order at the counter. Visitors from countries without tipping often find this custom confusing at first.',
           gloss: [
@@ -802,7 +802,7 @@
             { q: 'What is the hybrid model in the text?', a: 'Three days in the office and two at home', bad: ['Five days at home', 'Five days in the office', 'One day in the office and four at home'], star: 2 }
           ] }
       ] },
-      { id: 'b1w', title: 'Writing 102：メールと短い意見文', titleT: 'Writing 102: Emails and short opinions', credits: 3, cat: 'req', goals: [['Write a polite email with a clear request', ['w2mail'], ['c']], ['Write a short opinion with a reason and an example', ['w2op'], ['c']], ['Join ideas with the right linking words', ['w2link']]], units: [
+      { id: 'b1w', code: 'ENG 206', title: 'Writing 102：メールと短い意見文', titleT: 'Writing 102: Emails and short opinions', credits: 3, cat: 'req', goals: [['Write a polite email with a clear request', ['w2mail'], ['c']], ['Write a short opinion with a reason and an example', ['w2op'], ['c']], ['Join ideas with the right linking words', ['w2link']]], units: [
         { id: 'w2mail', title: 'ていねいなメール', titleT: 'A polite email', icon: '✉️', kind: 'read',
           text: 'Subject: Question about my order. Dear Customer Service, I ordered a blue jacket (order #4521) on May 3, but I received a black one. Could you please send me the blue jacket, or tell me how to return this one? I have attached a photo of the label. Thank you for your help. Best regards, Mina Park. — A good email has a clear subject line, a polite greeting, the problem in one or two sentences, a clear request ("Could you please …?"), and a polite closing.',
           src: 'Original text written for Towana University (AI-assisted).',
@@ -831,7 +831,7 @@
             ['I like many sports, for example tennis and swimming.', 'I like many sports, however tennis and swimming.', 'for example', 2]
           ] }
       ] },
-      { id: 'sp201', title: 'Speaking & Presenting 201：調べて話す', titleT: 'Speaking & Presenting 201', credits: 3, cat: 'req', core: true, goals: [['Describe a place clearly', ['sp1t'], ['c']], ['Give a short opinion with reasons', ['sp2t'], ['c']], ['Answer questions in an interview', ['sp3t'], ['c']], ['Know useful phrases for talking', ['sp1t', 'sp2t', 'sp3t'], ['w']]], units: [
+      { id: 'sp201', code: 'ENG 207', title: 'Speaking & Presenting 201：調べて話す', titleT: 'Speaking & Presenting 201', credits: 3, cat: 'req', core: true, goals: [['Describe a place clearly', ['sp1t'], ['c']], ['Give a short opinion with reasons', ['sp2t'], ['c']], ['Answer questions in an interview', ['sp3t'], ['c']], ['Know useful phrases for talking', ['sp1t', 'sp2t', 'sp3t'], ['w']]], units: [
         { id: 'sp1t', title: '場所を紹介する', titleT: 'Describing a place', icon: '📍', kind: 'story',
           lines: [
             ['M', 'I’d like to tell you about my favorite place in Seattle: Pike Place Market.'],
@@ -880,7 +880,7 @@
     ] },
     { id: 'S4', title: '2年 春学期', titleT: 'Sophomore · Spring', cefr: 'B1+', life: '英語で働きはじめられる（まだゆっくり）', lifeT: 'start working in English (still at a slower pace)', can: '映画や会話、身近な話題の長めの文を、ふつうの速さでだいたいわかる', canT: 'follow films, conversations and longer texts on familiar topics at normal speed', subjects: [
       // B2 の科目を足す（2026-12-03 ひびき「B2科目追加して」）：生活の聞き取り・アメリカの暮らし・心理学。文はすべてオリジナル
-      { id: 'l201', title: 'リスニング 201：生活の英語', titleT: 'Listening 201: Real-life English', credits: 3, cat: 'maj', cefr: 'B1+', goals: [['Follow casual talk between friends and coworkers', ['li1', 'li12'], ['c']], ['Get things done on the phone', ['li2', 'li9', 'li10', 'li13'], ['c']], ['Catch the key facts in messages and announcements', ['li3', 'li5', 'li6', 'li11'], ['c']], ['Handle everyday conversations with landlords, servers and clerks', ['li7', 'li8', 'li14'], ['c']], ['Follow fast live commentary', ['li4'], ['c']], ['Know the key phrases', ['li1', 'li2', 'li3', 'li4', 'li5', 'li6', 'li7', 'li8', 'li9', 'li10', 'li11', 'li12', 'li13', 'li14'], ['w']]], units: [
+      { id: 'l201', code: 'ENG 208', title: 'リスニング 201：生活の英語', titleT: 'Listening 201: Real-life English', credits: 3, cat: 'maj', cefr: 'B1+', goals: [['Follow casual talk between friends and coworkers', ['li1', 'li12'], ['c']], ['Get things done on the phone', ['li2', 'li9', 'li10', 'li13'], ['c']], ['Catch the key facts in messages and announcements', ['li3', 'li5', 'li6', 'li11'], ['c']], ['Handle everyday conversations with landlords, servers and clerks', ['li7', 'li8', 'li14'], ['c']], ['Follow fast live commentary', ['li4'], ['c']], ['Know the key phrases', ['li1', 'li2', 'li3', 'li4', 'li5', 'li6', 'li7', 'li8', 'li9', 'li10', 'li11', 'li12', 'li13', 'li14'], ['w']]], units: [
         { id: 'li1', title: 'ポッドキャスト：お金の話', titleT: 'Podcast: friends talk about money', icon: '🎙️', kind: 'story',
           lines: [
             ['J', 'Okay, we’re recording. So, Mina, confession time: do you actually stick to a budget?'],
@@ -1104,7 +1104,7 @@
             { q: 'What does Mina decide to do?', a: 'Swap it for a bigger size', bad: ['Take store credit', 'Keep the jacket', 'Come back tomorrow'], star: 2 }
           ] }
       ] },
-      { id: 'lvus', title: '米国生活の英語', titleT: 'English for Life in the United States', descT: 'Renting, banking, the DMV and small talk: the English you need when you move to the US.', credits: 3, cat: 'maj', cefr: 'B1+', goals: [['Use the words for renting, banks and credit', ['lu1', 'lu2']], ['Handle a home problem and set up daily services', ['lu3', 'lu13', 'lu14'], ['c']], ['Explain how money systems work: credit, insurance and taxes', ['lu4', 'lu5', 'lu6'], ['c']], ['Stay safe and get care: driving, emergencies and shopping', ['lu7', 'lu8', 'lu9'], ['c']], ['Explain American customs at work and in daily life', ['lu10', 'lu11', 'lu12'], ['c']]], units: [
+      { id: 'lvus', code: 'ENG 209', title: '米国生活の英語', titleT: 'English for Life in the United States', descT: 'Renting, banking, the DMV and small talk: the English you need when you move to the US.', credits: 3, cat: 'maj', cefr: 'B1+', goals: [['Use the words for renting, banks and credit', ['lu1', 'lu2']], ['Handle a home problem and set up daily services', ['lu3', 'lu13', 'lu14'], ['c']], ['Explain how money systems work: credit, insurance and taxes', ['lu4', 'lu5', 'lu6'], ['c']], ['Stay safe and get care: driving, emergencies and shopping', ['lu7', 'lu8', 'lu9'], ['c']], ['Explain American customs at work and in daily life', ['lu10', 'lu11', 'lu12'], ['c']]], units: [
         { id: 'lu1', title: '部屋を借りる', titleT: 'Renting a home', icon: '🔑', kind: 'vocab',
           words: [
             ['lease', '賃貸契約', 3, '📝', 'a contract to rent a home for a set time'], ['security deposit', '敷金', 3, '💰', 'money you pay before moving in, returned if nothing is damaged'],
@@ -1248,7 +1248,7 @@
             { q: 'What should you ask an internet provider about?', a: 'Whether the low starting price goes up later', bad: ['Their favorite holiday', 'Their ZIP code', 'Free electricity'], star: 2 }
           ] }
       ] },
-      { id: 'b2d', title: '英語で議論 I', titleT: 'Discussing in English I', credits: 3, cat: 'req', goals: [['Give and support opinions politely', ['disc1']], ['Link ideas clearly in a discussion', ['disc2']]], hard: true, units: [
+      { id: 'b2d', code: 'ENG 210H', title: '英語で議論 I', titleT: 'Discussing in English I', credits: 3, cat: 'req', goals: [['Give and support opinions politely', ['disc1']], ['Link ideas clearly in a discussion', ['disc2']]], hard: true, units: [
         { id: 'disc1', title: '意見を言う', titleT: 'Giving opinions', icon: '🗣️', kind: 'vocab',
           words: [
             ['argue', '主張する', 3, '🗣️', 'to give reasons for what you believe'], ['claim', '主張（する）', 2, '📣', 'to say something is true without proving it'],
@@ -1276,7 +1276,7 @@
             { s: 'We should not sell now. Instead, we should wait.', m: '今は売らずに、代わりに待つべきだ。', blank: 'Instead', opts: ['Instead', 'Moreover', 'Overall', 'Although'], star: 2 }
           ] }
       ] },
-      { id: 'psy', stage: 1, title: '教養：心理学概論', titleT: 'Gen ed: Survey of Psychology', descT: 'Why we put things off, why losses hurt more, why rewards can backfire: 14 short stories from psychology.', credits: 3, cat: 'gen', area: 'society', cefr: 'B1+', goals: [['Explain how habits, putting things off and stress work', ['py1', 'py2', 'py4'], ['c']], ['Explain how memory and sleep work', ['py5', 'py6'], ['c']], ['Explain how other people and first impressions shape our judgment', ['py3', 'py7'], ['c']], ['Explain common biases in decisions', ['py8', 'py9', 'py10'], ['c']], ['Explain what motivates us and makes us happy', ['py11', 'py12', 'py13', 'py14'], ['c']], ['Know the key words', ['py1', 'py2', 'py3', 'py4', 'py5', 'py6', 'py7', 'py8', 'py9', 'py10', 'py11', 'py12', 'py13', 'py14'], ['w']]], units: [
+      { id: 'psy', code: 'GEN 211', stage: 1, title: '教養：心理学概論', titleT: 'Gen ed: Survey of Psychology', descT: 'Why we put things off, why losses hurt more, why rewards can backfire: 14 short stories from psychology.', credits: 3, cat: 'gen', area: 'society', cefr: 'B1+', goals: [['Explain how habits, putting things off and stress work', ['py1', 'py2', 'py4'], ['c']], ['Explain how memory and sleep work', ['py5', 'py6'], ['c']], ['Explain how other people and first impressions shape our judgment', ['py3', 'py7'], ['c']], ['Explain common biases in decisions', ['py8', 'py9', 'py10'], ['c']], ['Explain what motivates us and makes us happy', ['py11', 'py12', 'py13', 'py14'], ['c']], ['Know the key words', ['py1', 'py2', 'py3', 'py4', 'py5', 'py6', 'py7', 'py8', 'py9', 'py10', 'py11', 'py12', 'py13', 'py14'], ['w']]], units: [
         { id: 'py1', title: '習慣はどうできる', titleT: 'How habits form', icon: '🔁', kind: 'read',
           text: 'Why do you check your phone the moment you wake up? Psychologists describe many habits as a loop with three parts. First comes a cue, something that triggers the behavior, like the alarm going off. Then comes the routine itself: you reach for the phone. Finally there is a reward, such as a small burst of news or messages. Repeat the loop enough times, and the behavior becomes automatic; you no longer decide to do it. This explains why willpower alone often fails. Instead of fighting the routine, it is usually easier to change the cue or the reward. If you keep your phone in another room, the cue disappears. If you want a new habit, attach it to something you already do: after I pour my coffee, I will read one page. Research suggests that new habits take weeks or even months to feel natural, so missing one day is not a disaster. What matters is getting back on track.',
           src: 'Original text written for Towana University (AI-assisted), based on widely taught ideas in psychology.',
@@ -1662,7 +1662,7 @@
       ] },
     ] },
     { id: 'S5', title: '3年 秋学期', titleT: 'Junior · Fall', cefr: 'B2', goal: true, life: '英語で働ける', lifeT: 'work in English', can: '経済ニュースや投資の話を、細かいところまで理解できる', canT: 'understand economic news and investing talk in detail', subjects: [
-      { id: 'b2v', title: '金融英語：金融史入門', titleT: 'Financial English: Introduction to Financial History', descT: 'When tulips cost more than a house, the weekend Lehman fell, the GameStop squeeze: the famous money stories that explain how markets work.', credits: 3, cat: 'maj', goals: [['Explain famous bubbles and crashes and what caused them', ['mf1', 'mf2', 'mf6', 'mf10'], ['c']], ['Explain how shares, index funds and fees work', ['mf3', 'mf4', 'mf5'], ['c']], ['Explain how money and banks can fail, and how to spot fraud', ['mf7', 'mf8', 'mf9', 'mf11'], ['c']], ['Know the key words of investing, economic news and earnings', ['invest', 'news', 'earn'], ['w']]], units: [
+      { id: 'b2v', code: 'ENG 301', title: '金融英語：金融史入門', titleT: 'Financial English: Introduction to Financial History', descT: 'When tulips cost more than a house, the weekend Lehman fell, the GameStop squeeze: the famous money stories that explain how markets work.', credits: 3, cat: 'maj', goals: [['Explain famous bubbles and crashes and what caused them', ['mf1', 'mf2', 'mf6', 'mf10'], ['c']], ['Explain how shares, index funds and fees work', ['mf3', 'mf4', 'mf5'], ['c']], ['Explain how money and banks can fail, and how to spot fraud', ['mf7', 'mf8', 'mf9', 'mf11'], ['c']], ['Know the key words of investing, economic news and earnings', ['invest', 'news', 'earn'], ['w']]], units: [
         { id: 'mf1', title: 'チューリップ・バブル', titleT: 'When tulips cost more than a house', icon: '🌷', kind: 'read', hook: 'In 1637, one flower bulb was said to be worth more than a house in Amsterdam.',
           text: 'In the 1630s, the Dutch Republic was rich, and tulips were the latest luxury. Rare bulbs with striped, flame-like petals were especially prized. Soon people who had never grown a flower began to speculate, buying bulbs, or simply contracts to buy them later, only because they expected to sell them at a higher price. At the peak, in early 1637, a single rare bulb was reportedly priced higher than a fine house in Amsterdam. Then, in February 1637, buyers suddenly stopped showing up at an auction, and prices collapsed within days. For centuries, “tulip mania” has been told as the first great financial bubble. Modern historians say the legend is exaggerated: few people were ruined, and the trade involved a fairly small group of merchants. But the basic pattern is familiar. When people buy something only because the price is rising, the price can fall just as fast.',
           src: 'Original text written for Towana University (AI-assisted), based on the history of the 1630s Dutch tulip trade and modern research such as Anne Goldgar’s.',
@@ -1802,7 +1802,7 @@
             { q: 'What did Harry Markopolos do?', a: 'He warned regulators for years, but was ignored.', bad: ['He helped Madoff hide money.', 'He invested all his savings with Madoff.', 'He wrote the 1920 law.'], star: 2 }
           ] }
       ] },
-      { id: 'b2b', title: 'ビジネス英語：交渉学', titleT: 'Business English: Negotiation Studies', descT: 'Two sisters and one orange, thirteen days at Camp David, Van Halen’s brown M&M’s: the deals that teach how negotiation works.', credits: 3, cat: 'req', goals: [['Explain the key ideas of negotiation: interests, anchors and your plan B', ['ng1', 'ng2', 'ng3', 'ng10'], ['c']], ['Retell famous negotiations and why they worked', ['ng4', 'ng5', 'ng6', 'ng7', 'ng11'], ['c']], ['Handle contracts, culture and your own pay with care', ['ng8', 'ng9', 'ng12'], ['c']], ['Use the words and word partners of deals and contracts', ['deal', 'colloc'], ['w']]], hard: true, units: [
+      { id: 'b2b', code: 'ENG 302H', title: 'ビジネス英語：交渉学', titleT: 'Business English: Negotiation Studies', descT: 'Two sisters and one orange, thirteen days at Camp David, Van Halen’s brown M&M’s: the deals that teach how negotiation works.', credits: 3, cat: 'req', goals: [['Explain the key ideas of negotiation: interests, anchors and your plan B', ['ng1', 'ng2', 'ng3', 'ng10'], ['c']], ['Retell famous negotiations and why they worked', ['ng4', 'ng5', 'ng6', 'ng7', 'ng11'], ['c']], ['Handle contracts, culture and your own pay with care', ['ng8', 'ng9', 'ng12'], ['c']], ['Use the words and word partners of deals and contracts', ['deal', 'colloc'], ['w']]], hard: true, units: [
         { id: 'ng1', title: 'オレンジを分ける', titleT: 'Two sisters and one orange', icon: '🍊', kind: 'read', hook: 'Two sisters fight over one orange. Cutting it in half is the worst answer. Why?',
           text: 'A famous story in negotiation classes goes like this. Two sisters both want the last orange. After arguing, they cut it in half and each takes one piece. The first sister squeezes her half for juice and throws away the peel. The second sister peels her half, uses the peel to bake a cake, and throws away the fruit. Each could have had twice as much if they had asked one simple question: why do you want it? In the 1981 book Getting to Yes, Roger Fisher and William Ury used examples like this to explain the difference between positions and interests. A position is what you say you want: “I want the orange.” An interest is the reason behind it: juice, or peel for a cake. When people argue only about positions, they often split things in half. When they talk about interests, they can find solutions that give both sides more.',
           src: 'Original text written for Towana University (AI-assisted), retelling a classic teaching example associated with Fisher and Ury’s Getting to Yes (1981).',
@@ -1938,7 +1938,7 @@
             { q: 'Why does a small difference at the start matter?', a: 'Future raises are often a percentage of current pay.', bad: ['Taxes are lower for new workers.', 'You can never change jobs later.', 'Companies pay a bonus only once.'], star: 3 }
           ] }
       ] },
-      { id: 'b2n', title: '経済報道の講読', titleT: 'Reading Economic Journalism', descT: 'Read real-style economic news: rates, prices, jobs and markets.', credits: 3, cat: 'req', goals: [['Understand central bank and interest-rate news', ['rd1', 'rd11'], ['c']], ['Understand company news: earnings, buybacks, mergers and IPOs', ['rd2', 'rd8', 'rd9', 'rd10'], ['c']], ['Understand reports on jobs, shopping, housing and confidence', ['rd4', 'rd6', 'rd7', 'rd13'], ['c']], ['Explain how currencies, oil and trade affect companies and people', ['rd3', 'rd5', 'rd12'], ['c']], ['Follow a daily market report', ['rd14'], ['c']], ['Know the key words', ['rd1', 'rd2', 'rd3', 'rd4', 'rd5', 'rd6', 'rd7', 'rd8', 'rd9', 'rd10', 'rd11', 'rd12', 'rd13', 'rd14'], ['w']]], hard: true, units: [
+      { id: 'b2n', code: 'ENG 303H', title: '経済報道の講読', titleT: 'Reading Economic Journalism', descT: 'Read real-style economic news: rates, prices, jobs and markets.', credits: 3, cat: 'req', goals: [['Understand central bank and interest-rate news', ['rd1', 'rd11'], ['c']], ['Understand company news: earnings, buybacks, mergers and IPOs', ['rd2', 'rd8', 'rd9', 'rd10'], ['c']], ['Understand reports on jobs, shopping, housing and confidence', ['rd4', 'rd6', 'rd7', 'rd13'], ['c']], ['Explain how currencies, oil and trade affect companies and people', ['rd3', 'rd5', 'rd12'], ['c']], ['Follow a daily market report', ['rd14'], ['c']], ['Know the key words', ['rd1', 'rd2', 'rd3', 'rd4', 'rd5', 'rd6', 'rd7', 'rd8', 'rd9', 'rd10', 'rd11', 'rd12', 'rd13', 'rd14'], ['w']]], hard: true, units: [
         { id: 'rd1', title: '金利は据え置き', titleT: 'Rates on hold', icon: '🏦', kind: 'read',
           text: 'The central bank decided to keep interest rates unchanged on Wednesday, saying that inflation is slowing but is still above its 2% target. Officials noted that the job market remains strong, which gives them time to wait for more data. Many economists had expected this decision, so the stock market reacted calmly. However, some analysts warned that if prices keep rising faster than wages, households will cut back on spending. The bank said it would consider lowering rates next year only if inflation falls steadily.',
           gloss: [
@@ -2071,7 +2071,7 @@
             { q: 'What does lighter trading volume suggest here?', a: 'Many people were waiting before buying or selling.', bad: ['Everyone sold their shares.', 'Prices were very high.', 'Banks stopped trading.'], star: 2 }
           ] }
       ] },
-      { id: 'nd210', title: 'Numbers & Data in English：数字とグラフを英語で読む', titleT: 'Numbers & Data in English', credits: 3, cat: 'maj', goals: [['Say and read big numbers (thousand, million, billion)', ['nd1']], ['Describe rises and falls with the right words', ['nd2', 'nd3']], ['Read charts and percentages without being misled', ['nd4', 'nd5', 'nd8', 'nd11'], ['c']], ['Choose the right statistic: median, per person, real numbers', ['nd6', 'nd10', 'nd13'], ['c']], ['Judge claims from data: correlation, growth and polls', ['nd7', 'nd9', 'nd12'], ['c']], ['Present numbers clearly in English', ['nd14'], ['c']]], units: [
+      { id: 'nd210', code: 'ENG 304', title: 'Numbers & Data in English：数字とグラフを英語で読む', titleT: 'Numbers & Data in English', credits: 3, cat: 'maj', goals: [['Say and read big numbers (thousand, million, billion)', ['nd1']], ['Describe rises and falls with the right words', ['nd2', 'nd3']], ['Read charts and percentages without being misled', ['nd4', 'nd5', 'nd8', 'nd11'], ['c']], ['Choose the right statistic: median, per person, real numbers', ['nd6', 'nd10', 'nd13'], ['c']], ['Judge claims from data: correlation, growth and polls', ['nd7', 'nd9', 'nd12'], ['c']], ['Present numbers clearly in English', ['nd14'], ['c']]], units: [
         { id: 'nd1', title: '大きい数', titleT: 'Big numbers', icon: '🔢', kind: 'vocab',
           words: [
             ['thousand', '千', 3, '1️⃣', '1,000; English groups numbers in threes'], ['ten thousand', '1万', 3, '🔟', '10,000; there is no single English word for it'],
@@ -2220,7 +2220,7 @@
             { q: 'How should a data presentation end?', a: 'With the key figure and what it means for the decision', bad: ['With a new topic', 'With a long list of numbers', 'With the first slide again'], star: 3 }
           ] }
       ] },
-      { id: 'b2g', title: '上級文法（B2）', titleT: 'Advanced grammar: B2', credits: 3, cat: 'maj', goals: [['Talk about unreal situations now (If I had…, I would…)', ['g4if2']], ['Talk about the past that did not happen (If I had known…)', ['g4if3']], ['Use the present perfect continuous (I have been working)', ['g4ppc']], ['Use passives with modals and reporting verbs', ['g4pas2']]], units: [
+      { id: 'b2g', code: 'ENG 305', title: '上級文法（B2）', titleT: 'Advanced grammar: B2', credits: 3, cat: 'maj', goals: [['Talk about unreal situations now (If I had…, I would…)', ['g4if2']], ['Talk about the past that did not happen (If I had known…)', ['g4if3']], ['Use the present perfect continuous (I have been working)', ['g4ppc']], ['Use passives with modals and reporting verbs', ['g4pas2']]], units: [
         { id: 'g4if2', title: 'もし今〜なら（仮定）', titleT: 'If I had…, I would…', icon: '💭', kind: 'grammar',
           rule: ['*If* I *had* more time, I *would* travel more. (but I don’t have time)', '*If* I *were* you, I *would* ask her.', 'Not: If I would have …'],
           ruleT: 'if + past, would + verb = not true now, imagined · use "were" for all people in formal English (If I were…) · no "would" after if',
@@ -2259,7 +2259,7 @@
             ['All tickets must be shown at the gate.', 'All tickets must show at the gate.', 'be shown', 2, ['be shown', 'show', 'shown']]
           ] }
       ] },
-      { id: 'b2r', title: '語根 II（英語の漢字）', titleT: 'Roots II', credits: 3, cat: 'maj', goals: [['Use word endings to know the part of speech', ['rt3']], ['Take money words apart into their roots', ['rt4']]], units: [
+      { id: 'b2r', code: 'ENG 306', title: '語根 II（英語の漢字）', titleT: 'Roots II', credits: 3, cat: 'maj', goals: [['Use word endings to know the part of speech', ['rt3']], ['Take money words apart into their roots', ['rt4']]], units: [
         { id: 'rt3', title: 'うしろの部品', titleT: 'Endings', icon: '-tion', kind: 'roots',
           list: [
             ['-tion', '〜すること', 'inflation', 3, 'the act of'], ['-ment', '〜すること・もの', 'payment', 3, 'the result of'], ['-er / -or', '〜する人', 'investor', 3, 'a person who'],
@@ -2280,7 +2280,7 @@
             ['interest', ['inter', 'est'], 'あいだ＋ある', '利子', 3, 'between + be', 'money paid for using money']
           ] }
       ] },
-      { id: 'b2s', title: 'つづり IV', titleT: 'Spelling IV', credits: 3, cat: 'maj', goals: [['Spell money and business words correctly', ['sp3']]], units: [
+      { id: 'b2s', code: 'ENG 307', title: 'つづり IV', titleT: 'Spelling IV', credits: 3, cat: 'maj', goals: [['Spell money and business words correctly', ['sp3']]], units: [
         { id: 'sp3', title: 'お金のつづり', titleT: 'Money spelling', icon: '🪙', kind: 'spell',
           words: [
             ['financial', '金融の', 3, 'finantial', 'financal', 'finacial'], ['interest', '利子', 3, 'intrest', 'interst', 'intrerest'],
@@ -2291,7 +2291,7 @@
           ] }
       ] },
       // 補講（Bridge）：編入生が飛ばした下の学年の大事なところと、「受験英語 → 使える英語」（2026-12-03 ひびき）。東アジアの学習者が弱いところ（発音・聞き取り・会話の型・速読）。どの学年でも取れる専攻選択
-      { id: 'brr', title: '補講：ラテン語・ギリシャ語の語根', titleT: 'Bridge: Latin and Greek roots', credits: 3, cat: 'maj', bridge: true, cefr: 'B1', goals: [['Know common prefixes and what they add', ['br1']], ['Know common Latin roots', ['br2']], ['Know common Greek roots', ['br3']], ['Take long words apart to guess their meaning', ['br4']]], units: [
+      { id: 'brr', code: 'ENG 212', title: '補講：ラテン語・ギリシャ語の語根', titleT: 'Bridge: Latin and Greek roots', credits: 3, cat: 'maj', bridge: true, cefr: 'B1', goals: [['Know common prefixes and what they add', ['br1']], ['Know common Latin roots', ['br2']], ['Know common Greek roots', ['br3']], ['Take long words apart to guess their meaning', ['br4']]], units: [
         { id: 'br1', title: 'よく使う前の部品', titleT: 'Prefixes you see every day', icon: 'un', kind: 'roots',
           list: [
             ['un-', '〜でない', 'unhappy', 3, 'not'], ['dis-', '反対・〜でない', 'disagree', 3, 'not; the opposite'], ['mis-', 'まちがって', 'misunderstand', 3, 'wrongly'],
@@ -2322,7 +2322,7 @@
             ['synchronize', ['syn', 'chron', 'ize'], 'いっしょ＋時間＋する', '同時にする', 2, 'together + time + make', 'to make things happen at the same time']
           ] }
       ] },
-      { id: 'brs', title: '補講：まちがえやすい音（f/p・s/sh・語の終わり）', titleT: 'Bridge: Sounds that are easy to mix up', credits: 3, cat: 'maj', bridge: true, cefr: 'B1', goals: [['Hear and say f and p', ['bs1']], ['Hear and say s, sh and z', ['bs2']], ['Hear and say the last sound of a word', ['bs3']]], units: [
+      { id: 'brs', code: 'ENG 213', title: '補講：まちがえやすい音（f/p・s/sh・語の終わり）', titleT: 'Bridge: Sounds that are easy to mix up', credits: 3, cat: 'maj', bridge: true, cefr: 'B1', goals: [['Hear and say f and p', ['bs1']], ['Hear and say s, sh and z', ['bs2']], ['Hear and say the last sound of a word', ['bs3']]], units: [
         { id: 'bs1', title: 'f と p', titleT: 'f and p', icon: '🦷', kind: 'pairs',
           rule: ['*f*: top teeth on your bottom lip, then blow.', '*p*: close both lips, then pop them open.', '*f*ork 🍴 · *p*ork 🥓'],
           ruleT: 'f: teeth on the lip and blow · p: lips together, then pop',
@@ -2336,7 +2336,7 @@
           ruleT: 'Say the last sound, but add no extra vowel after it',
           pairs: [['bag', 'back', '👜', '🔙', 3], ['card', 'cart', '💳', '🛒', 3], ['pig', 'pick', '🐷', '⛏️', 2], ['bed', 'bet', '🛏️', '🎲', 2], ['eyes', 'ice', '👀', '🧊', 3]] }
       ] },
-      { id: 'brl', title: '補講：ふつうの速さで聞き取る', titleT: 'Bridge: Listening at real speed', credits: 3, cat: 'maj', bridge: true, cefr: 'B1', goals: [['Understand gonna, wanna and gotta', ['bl1']], ['Understand sounds that join together', ['bl2']], ['Follow a fast, casual talk', ['bl3'], ['c']], ['Follow YouTube-style talk: vlogs and street interviews', ['bl4', 'bl5'], ['c']], ['Know the casual phrases of online video', ['bl4', 'bl5'], ['w']]], units: [
+      { id: 'brl', code: 'ENG 214', title: '補講：ふつうの速さで聞き取る', titleT: 'Bridge: Listening at real speed', credits: 3, cat: 'maj', bridge: true, cefr: 'B1', goals: [['Understand gonna, wanna and gotta', ['bl1']], ['Understand sounds that join together', ['bl2']], ['Follow a fast, casual talk', ['bl3'], ['c']], ['Follow YouTube-style talk: vlogs and street interviews', ['bl4', 'bl5'], ['c']], ['Know the casual phrases of online video', ['bl4', 'bl5'], ['w']]], units: [
         { id: 'bl1', title: 'gonna・wanna・gotta', titleT: 'Gonna, wanna, gotta', icon: '🗣️', kind: 'story',
           lines: [
             ['C', 'Hey Mina. What are you gonna do this weekend?'],
@@ -2411,7 +2411,7 @@
             { q: 'Why does the interviewer say "cheese two"?', a: 'Two of the answers have cheese in them.', bad: ['Only two people answered.', 'Cheese is her favorite food.', 'She wants two pizzas.'], star: 2 }
           ] }
       ] },
-      { id: 'brc', title: '補講：会話の型（受け答え・聞き返し）', titleT: 'Bridge: Conversation patterns', credits: 3, cat: 'maj', bridge: true, cefr: 'B1', goals: [['Start small talk and answer naturally', ['bc1'], ['c']], ['Keep a talk going with short reactions', ['bc2'], ['c']], ['Ask again and buy time when you do not understand', ['bc3'], ['c']], ['Know the key phrases', ['bc1', 'bc2', 'bc3'], ['w']]], units: [
+      { id: 'brc', code: 'ENG 215', title: '補講：会話の型（受け答え・聞き返し）', titleT: 'Bridge: Conversation patterns', credits: 3, cat: 'maj', bridge: true, cefr: 'B1', goals: [['Start small talk and answer naturally', ['bc1'], ['c']], ['Keep a talk going with short reactions', ['bc2'], ['c']], ['Ask again and buy time when you do not understand', ['bc3'], ['c']], ['Know the key phrases', ['bc1', 'bc2', 'bc3'], ['w']]], units: [
         { id: 'bc1', title: 'あいさつは短く、返す', titleT: 'Small talk: answer and ask back', icon: '👋', kind: 'story',
           lines: [
             ['J', 'Hey Mina, how’s it going?'],
@@ -2458,7 +2458,7 @@
             { q: 'Who is Mina’s emergency contact?', a: 'Her friend Jake', bad: ['The nurse', 'Her mother', 'Dr. Lee'], star: 2 }
           ] }
       ] },
-      { id: 'brf', title: '補講：速く読む（訳さずに読む）', titleT: 'Bridge: Fast reading without translating', credits: 3, cat: 'maj', bridge: true, cefr: 'B1', goals: [['Find the main idea quickly', ['bf1'], ['c']], ['Read in chunks, in the order English is written', ['bf4', 'bf5'], ['c']], ['Scan for facts you need', ['bf2'], ['c']], ['Guess new words from the words around them', ['bf3'], ['c']], ['Know the key words of the texts', ['bf1', 'bf2', 'bf3'], ['w']]], units: [
+      { id: 'brf', code: 'ENG 216', title: '補講：速く読む（訳さずに読む）', titleT: 'Bridge: Fast reading without translating', credits: 3, cat: 'maj', bridge: true, cefr: 'B1', goals: [['Find the main idea quickly', ['bf1'], ['c']], ['Read in chunks, in the order English is written', ['bf4', 'bf5'], ['c']], ['Scan for facts you need', ['bf2'], ['c']], ['Guess new words from the words around them', ['bf3'], ['c']], ['Know the key words of the texts', ['bf1', 'bf2', 'bf3'], ['w']]], units: [
         { id: 'bf1', title: '大事な一文を見つける', titleT: 'Find the main idea', icon: '🎯', kind: 'read',
           text: 'Many students in East Asia study English for years, but they still feel nervous when they speak. Why? In school, most of their time goes to grammar rules and reading tests. They learn to find the right answer, not to say what they think. Real English is different. In a real talk, nobody checks your grammar. People care about your message. A short, simple answer is often better than a perfect, long one. So the best way to start is easy: speak a little every day, make mistakes, and keep going.',
           gloss: [['nervous', '緊張した', 3, 'worried and a little afraid'], ['message', '伝えたいこと', 3, 'the idea you want to share'], ['care about', '気にする', 2, 'to think something is important'], ['mistakes', 'まちがい', 3, 'things that are wrong'], ['main idea', '要旨', 3, 'the most important point of a text']],
@@ -2793,7 +2793,7 @@
       ] },
     ] },
     { id: 'S6', title: '3年 春学期', titleT: 'Junior · Spring', cefr: 'B2+', life: '英語で大学の授業についていける', lifeT: 'keep up with university classes in English', can: '講義や議論を英語のまま追い、自分の考えを筋道立てて伝えられる', canT: 'follow lectures and debates in English and argue your view clearly', subjects: [
-      { id: 'c1s', title: '要約と言い換え', titleT: 'Summarizing and paraphrasing', credits: 3, cat: 'maj', goals: [['Report what writers say with the right verb', ['sm1']], ['Find the main idea and the best summary', ['sm2']], ['Say the same idea in other words', ['sm3']], ['Summarize a short talk and use sources honestly', ['sm4', 'sm5']]], units: [
+      { id: 'c1s', code: 'ENG 308', title: '要約と言い換え', titleT: 'Summarizing and paraphrasing', credits: 3, cat: 'maj', goals: [['Report what writers say with the right verb', ['sm1']], ['Find the main idea and the best summary', ['sm2']], ['Say the same idea in other words', ['sm3']], ['Summarize a short talk and use sources honestly', ['sm4', 'sm5']]], units: [
         { id: 'sm1', title: '引用の動詞', titleT: 'Reporting verbs', icon: '🗞️', kind: 'vocab',
           words: [
             ['state', '述べる', 3, '📢', 'to say something clearly and formally'], ['assert', '断言する', 2, '💡', 'to state firmly that something is true'],
@@ -2865,7 +2865,7 @@
             { q: 'What does NOT need a source?', a: 'A fact that everybody knows.', bad: ['A paraphrase of an article.', 'A summary of a book.', 'A short quotation.'], star: 2 }
           ] }
       ] },
-      { id: 'c1d', title: 'ディスカッション', titleT: 'Discussion', credits: 3, cat: 'req', hard: true, goals: [['Follow each person’s position in a discussion', ['dc1', 'dc2', 'dc3', 'dc4', 'dc5'], ['c']], ['Use phrases for agreeing, disagreeing and building on ideas', ['dc1', 'dc2', 'dc3', 'dc4', 'dc5'], ['w']]], units: [
+      { id: 'c1d', code: 'ENG 309H', title: 'ディスカッション', titleT: 'Discussion', credits: 3, cat: 'req', hard: true, goals: [['Follow each person’s position in a discussion', ['dc1', 'dc2', 'dc3', 'dc4', 'dc5'], ['c']], ['Use phrases for agreeing, disagreeing and building on ideas', ['dc1', 'dc2', 'dc3', 'dc4', 'dc5'], ['w']]], units: [
         { id: 'dc1', title: '週4日勤務？', titleT: 'A four-day work week?', icon: '🗓️', kind: 'story',
           lines: [
             ['B', 'Let’s hear everyone’s view. Should we try a four-day work week?'],
@@ -2942,7 +2942,7 @@
             { q: 'What problem does Mina see with higher prices?', a: 'Customers may go to other restaurants.', bad: ['Servers would earn less.', 'Menus would be harder to read.', 'Tips would go up too.'], star: 2 }
           ] }
       ] },
-      { id: 'c1l', title: '上級リスニング（講義とラジオ）', titleT: 'Advanced listening: lectures and radio', credits: 3, cat: 'req', goals: [['Follow the main idea of a talk', ['al1', 'al2', 'al3', 'al4', 'al5'], ['c']], ['Know the key words of the talks', ['al1', 'al2', 'al3', 'al4', 'al5'], ['w']]], units: [
+      { id: 'c1l', code: 'ENG 310', title: '上級リスニング（講義とラジオ）', titleT: 'Advanced listening: lectures and radio', credits: 3, cat: 'req', goals: [['Follow the main idea of a talk', ['al1', 'al2', 'al3', 'al4', 'al5'], ['c']], ['Know the key words of the talks', ['al1', 'al2', 'al3', 'al4', 'al5'], ['w']]], units: [
         { id: 'al1', title: '講義：ことばはなぜ変わる', titleT: 'Lecture: why languages change', icon: '🎓', kind: 'story',
           lines: [
             ['D', 'Good morning. Today’s question is simple: why do languages change?'],
@@ -3025,7 +3025,7 @@
           ] }
       ] },
       // 教養（どの学年でも。B1）：学び方の科学と、論理・数のパズル（2026-12-03 ひびき「頭を良くする科目」「言語ばかりだと疲れる」）。効果は研究の範囲で、言いすぎない
-      { id: 'lhl', stage: 1, title: '教養：学習科学', titleT: 'Gen ed: Learning Science', descT: 'Why studying a little, often, beats cramming, and why testing yourself works.', credits: 3, cat: 'gen', area: 'science', cefr: 'B1', goals: [['Explain spacing and retrieval practice', ['lh1', 'lh2'], ['c']], ['Explain how sleep and exercise support learning', ['lh3'], ['c']], ['Know the key words', ['lh1', 'lh2', 'lh3'], ['w']]], units: [
+      { id: 'lhl', code: 'GEN 217', stage: 1, title: '教養：学習科学', titleT: 'Gen ed: Learning Science', descT: 'Why studying a little, often, beats cramming, and why testing yourself works.', credits: 3, cat: 'gen', area: 'science', cefr: 'B1', goals: [['Explain spacing and retrieval practice', ['lh1', 'lh2'], ['c']], ['Explain how sleep and exercise support learning', ['lh3'], ['c']], ['Know the key words', ['lh1', 'lh2', 'lh3'], ['w']]], units: [
         { id: 'lh1', title: '間をあけて復習する', titleT: 'Spacing: study a little, often', icon: '📅', kind: 'read',
           text: 'Imagine you have three hours to study new words. You can study for three hours on one night, or for one hour on three different days. Most people feel that the long session works better, because the words feel familiar at the end. But many studies show the opposite. When study is spread out over time, people usually remember more weeks later. This is called the spacing effect. A large review of studies in 2006 found it again and again, with many kinds of learners and materials. One reason may be that a short break lets you forget a little, so the next review takes more effort, and that effort helps memory. This is why Towana brings words back after one day, then a few days, then longer. A little, often, beats a lot, once.',
           src: 'Based on: Cepeda, N. J., et al. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. Psychological Bulletin, 132(3). Text written for Towana University (AI-assisted).',
@@ -3054,7 +3054,7 @@
             { q: 'What practical plan does the text give?', a: 'Study a little, move your body, and protect your sleep.', bad: ['Study all night before tests.', 'Exercise instead of studying.', 'Find a shortcut to learning.'], star: 2 }
           ] }
       ] },
-      { id: 'lgq', stage: 1, title: '教養：論理学と数学的思考', titleT: 'Gen ed: Logic and Mathematical Reasoning', descT: 'Who sits where? Is that a good reason? Puzzles that train clear thinking.', credits: 3, cat: 'gen', area: 'science', cefr: 'B1', goals: [['Solve logic puzzles in English', ['lp1'], ['c']], ['Reason with everyday numbers', ['lp2'], ['c']], ['Spot weak arguments', ['lp3'], ['c']]], units: [
+      { id: 'lgq', code: 'GEN 218', stage: 1, title: '教養：論理学と数学的思考', titleT: 'Gen ed: Logic and Mathematical Reasoning', descT: 'Who sits where? Is that a good reason? Puzzles that train clear thinking.', credits: 3, cat: 'gen', area: 'science', cefr: 'B1', goals: [['Solve logic puzzles in English', ['lp1'], ['c']], ['Reason with everyday numbers', ['lp2'], ['c']], ['Spot weak arguments', ['lp3'], ['c']]], units: [
         { id: 'lp1', title: 'だれがどこに？', titleT: 'Who sits where?', icon: '🧩', kind: 'read',
           text: 'Four friends, Ana, Ben, Cho and Dev, sit in a row of four seats, numbered 1 to 4 from left to right. Ana is not at either end. Ben sits directly to the right of Ana. Cho sits in seat 1. Dev does not sit next to Cho. Take your time: draw four boxes and try each clue. Remember that "directly to the right" means the very next seat with a higher number.',
           src: 'Original puzzle written for Towana University (AI-assisted).',
@@ -3403,7 +3403,7 @@
     ] },
     { id: 'S7', title: '4年 秋学期', titleT: 'Senior · Fall', cefr: 'C1', extra: true, track: '専門', life: '英語で大学の勉強ができる', lifeT: 'study at university in English', can: '自分の仕事の分野（金融・証券）で、英語の資料を読み書きできる', canT: 'read and write English documents in your field (finance and securities)', subjects: [
       // 3年（C1）：B2 からは授業より「経験」を増やす（2026-12-03 ひびき）。長く読む・聞く・話し合う量を多く、問いは要旨・意図・推論を中心に
-      { id: 'c1a', title: 'アカデミック語彙', titleT: 'Academic vocabulary', credits: 3, cat: 'req', goals: [['Use words for ideas and arguments', ['av1']], ['Use words for change and cause', ['av2']], ['Use words for research and evidence', ['av3']], ['Compare and contrast ideas', ['av4']], ['Make careful claims without saying too much', ['av5']]], units: [
+      { id: 'c1a', code: 'ENG 401', title: 'アカデミック語彙', titleT: 'Academic vocabulary', credits: 3, cat: 'req', goals: [['Use words for ideas and arguments', ['av1']], ['Use words for change and cause', ['av2']], ['Use words for research and evidence', ['av3']], ['Compare and contrast ideas', ['av4']], ['Make careful claims without saying too much', ['av5']]], units: [
         { id: 'av1', title: '考えと主張のことば', titleT: 'Words for ideas and arguments', icon: '💡', kind: 'vocab',
           words: [
             ['concept', '概念', 3, '💡', 'a general idea about what something is or how it works'], ['assumption', '前提', 3, '🧱', 'something you believe is true without proof'],
@@ -3445,7 +3445,7 @@
             ['to some extent', 'ある程度', 3, '🎚️', 'partly, but not fully'], ['likelihood', '見込み', 2, '🎲', 'how probable it is that something will happen']
           ] }
       ] },
-      { id: 'c1r', title: '長文読解（経済の記事）', titleT: 'Long reading: economics articles', credits: 3, cat: 'req', hard: true, goals: [['Find the main argument of a long article', ['lr1', 'lr2', 'lr3', 'lr4', 'lr5'], ['c']], ['Know the key words of the articles', ['lr1', 'lr2', 'lr3', 'lr4', 'lr5'], ['w']]], units: [
+      { id: 'c1r', code: 'ENG 402H', title: '長文読解（経済の記事）', titleT: 'Long reading: economics articles', credits: 3, cat: 'req', hard: true, goals: [['Find the main argument of a long article', ['lr1', 'lr2', 'lr3', 'lr4', 'lr5'], ['c']], ['Know the key words of the articles', ['lr1', 'lr2', 'lr3', 'lr4', 'lr5'], ['w']]], units: [
         { id: 'lr1', title: '物価が上がるとき', titleT: 'When prices rise', icon: '🛒', kind: 'read',
           text: 'When people talk about inflation, they usually mean that the general level of prices keeps going up. A cup of coffee that cost $3 last year now costs $3.30. That may sound small, but if your salary stays the same, you can buy less with every paycheck. Economists often point to two kinds of causes. In one, demand grows faster than supply: many people want to buy, and businesses cannot produce enough, so prices rise. In the other, costs rise: energy or materials become expensive, and companies pass those costs on to customers. Central banks try to keep inflation low and steady, often around 2% a year. Their main tool is the interest rate. When rates go up, borrowing becomes more expensive, people and companies spend less, and price growth tends to slow. The trade-off is that higher rates can also slow the economy and cost jobs. That is why every rate decision is a careful balance.',
           src: 'Original text written for Towana University (AI-assisted). It explains general economics ideas; the prices are examples.',
@@ -3492,7 +3492,7 @@
             { q: 'Why do more people save when they are enrolled automatically?', a: 'Most people keep the default option.', bad: ['They are not allowed to opt out.', 'The company pays all their savings.', 'Their salaries go up.'], star: 3 }
           ] }
       ] },
-      { id: 'c1g', title: '語根 III', titleT: 'Roots III', credits: 3, cat: 'maj', goals: [['Know the endings of academic words (-logy, -ism, -cracy)', ['rt5']], ['Know Greek roots used in science', ['rt6']], ['Know Latin roots used in law and money', ['rt7']], ['Take long academic words apart', ['rt8']]], units: [
+      { id: 'c1g', code: 'ENG 403', title: '語根 III', titleT: 'Roots III', credits: 3, cat: 'maj', goals: [['Know the endings of academic words (-logy, -ism, -cracy)', ['rt5']], ['Know Greek roots used in science', ['rt6']], ['Know Latin roots used in law and money', ['rt7']], ['Take long academic words apart', ['rt8']]], units: [
         { id: 'rt5', title: '学問の部品', titleT: 'Endings of academic words', icon: '🎓', kind: 'roots',
           list: [
             ['-sophy', '〜の知恵', 'philosophy', 2, 'wisdom'], ['-ism', '〜主義', 'capitalism', 3, 'a belief or system'], ['-ist', '〜する人・〜主義者', 'economist', 3, 'a person who does or believes'],
@@ -3525,17 +3525,17 @@
             ['confidential', ['con', 'fid', 'ential'], 'ともに＋信じる＋の', '機密の', 3, 'with + trust + related to', 'meant to be kept secret']
           ] }
       ] },
-      { id: 'm1', title: '証券レポート講読', titleT: 'Reading broker reports', credits: 3, cat: 'maj', soon: true },
-      { id: 'm2', title: 'IR・決算説明会の英語', titleT: 'English for IR and earnings calls', credits: 3, cat: 'maj', hard: true, soon: true },
-      { id: 'm3', title: '金融英語演習', titleT: 'Financial English practice', credits: 3, cat: 'maj', soon: true },
-      { id: 'm4', title: 'ゼミ I', titleT: 'Seminar I', credits: 3, cat: 'req', soon: true },
-      { id: 'm5', stage: 2, title: '教養：世界英語論（イギリス・オーストラリア・アメリカの地方）', titleT: 'Gen ed: World Englishes', descT: 'British, Australian and regional American English: how and why English sounds different around the world.', credits: 3, cat: 'gen', area: 'culture', soon: true },
-      { id: 'm6', stage: 2, title: '教養：心理学の英語', titleT: 'Gen ed: psychology in English', credits: 3, cat: 'gen', area: 'science', soon: true },
-      { id: 'tut', title: 'AI チュートリアル（毎週の作文と話し合い）', titleT: 'AI tutorial (weekly essay and talk)', credits: 3, cat: 'maj', hard: true, soon: true }
+      { id: 'm1', code: 'ENG 404', title: '証券レポート講読', titleT: 'Reading broker reports', credits: 3, cat: 'maj', soon: true },
+      { id: 'm2', code: 'ENG 405H', title: 'IR・決算説明会の英語', titleT: 'English for IR and earnings calls', credits: 3, cat: 'maj', hard: true, soon: true },
+      { id: 'm3', code: 'ENG 406', title: '金融英語演習', titleT: 'Financial English practice', credits: 3, cat: 'maj', soon: true },
+      { id: 'm4', code: 'ENG 407', title: 'ゼミ I', titleT: 'Seminar I', credits: 3, cat: 'req', soon: true },
+      { id: 'm5', code: 'ENG 408', stage: 2, title: '教養：世界英語論（イギリス・オーストラリア・アメリカの地方）', titleT: 'Gen ed: World Englishes', descT: 'British, Australian and regional American English: how and why English sounds different around the world.', credits: 3, cat: 'gen', area: 'culture', soon: true },
+      { id: 'm6', code: 'ENG 409', stage: 2, title: '教養：心理学の英語', titleT: 'Gen ed: psychology in English', credits: 3, cat: 'gen', area: 'science', soon: true },
+      { id: 'tut', code: 'ENG 410H', title: 'AI チュートリアル（毎週の作文と話し合い）', titleT: 'AI tutorial (weekly essay and talk)', credits: 3, cat: 'maj', hard: true, soon: true }
     ] },
     { id: 'S8', title: '4年 春学期', titleT: 'Senior · Spring', cefr: 'C1', extra: true, track: '専門', life: '専門家として英語を使える', lifeT: 'use English as a professional', can: '英語で調べ、まとめ、発表できる（卒業研究）', canT: 'research, summarize and present in English (graduation project)', subjects: [
       // Minor（副専攻）：「English for ___」。学士の卒業単位のうち少し（6単位）を必須に（2026-12-03 ひびき）
-      { id: 'mnb', title: '副専攻：ビジネスの英語', titleT: 'Minor: English for Business', credits: 3, cat: 'min', goals: [['Write clear work emails', ['eb1'], ['c']], ['Run and follow a short meeting', ['eb2'], ['c']], ['Know business words', ['eb1', 'eb2', 'eb3'], ['w']]], units: [
+      { id: 'mnb', code: 'ENG 411', title: '副専攻：ビジネスの英語', titleT: 'Minor: English for Business', credits: 3, cat: 'min', goals: [['Write clear work emails', ['eb1'], ['c']], ['Run and follow a short meeting', ['eb2'], ['c']], ['Know business words', ['eb1', 'eb2', 'eb3'], ['w']]], units: [
         { id: 'eb1', title: '仕事のメール', titleT: 'Work emails that get answers', icon: '📧', kind: 'read',
           text: 'Subject: Request: sales numbers for Q3 by Friday. Hi Carlos, I hope your week is going well. Could you send me the Q3 sales numbers for the West region by Friday, December 12? I need them for the client presentation on Monday. If Friday is difficult, please let me know by Wednesday, and we can find another way. Thanks in advance, Mina. — Notice how the email works. The subject line says what is needed and when. The first sentence is friendly but short. The request comes early, with a clear deadline and a reason. It also gives the reader an easy way to say no. Short, clear, and polite emails get faster answers.',
           src: 'Original text written for Towana University (AI-assisted). The people are fictional.',
@@ -3569,7 +3569,7 @@
             ['bandwidth', '余力', 2, '📶', 'the time or energy someone has for more work'], ['ownership', '主体性', 3, '🙋', 'taking responsibility for a task and its result']
           ] }
       ] },
-      { id: 'mnf', title: '副専攻：金融の英語', titleT: 'Minor: English for Finance', credits: 3, cat: 'min', goals: [['Read a short earnings summary', ['ef2'], ['c']], ['Explain risk to a client in plain English', ['ef3'], ['c']], ['Know market words', ['ef1', 'ef2', 'ef3'], ['w']]], units: [
+      { id: 'mnf', code: 'ENG 412', title: '副専攻：金融の英語', titleT: 'Minor: English for Finance', credits: 3, cat: 'min', goals: [['Read a short earnings summary', ['ef2'], ['c']], ['Explain risk to a client in plain English', ['ef3'], ['c']], ['Know market words', ['ef1', 'ef2', 'ef3'], ['w']]], units: [
         { id: 'ef1', title: '資産運用のことば', titleT: 'Investing words', icon: '📈', kind: 'vocab',
           words: [
             ['asset allocation', '資産配分', 3, '🥧', 'how you divide money between stocks, bonds, cash and more'], ['drawdown', '下落幅', 3, '📉', 'how far an investment falls from its highest point'],
@@ -3604,7 +3604,7 @@
             { q: 'What does Mina mean by "a return you can stay with"?', a: 'A plan you can keep even when markets are bad', bad: ['The highest possible return', 'A return that never changes', 'Money that stays in one company'], star: 2 }
           ] }
       ] },
-      { id: 'c2b', title: '原書講読（パブリックドメインの名作）', titleT: 'Reading original texts: classics', credits: 3, cat: 'maj', goals: [['Understand short passages from classic English texts', ['ot1', 'ot2', 'ot3'], ['c']], ['Know older and literary words', ['ot1', 'ot2', 'ot3'], ['w']]], units: [
+      { id: 'c2b', code: 'ENG 413', title: '原書講読（パブリックドメインの名作）', titleT: 'Reading original texts: classics', credits: 3, cat: 'maj', goals: [['Understand short passages from classic English texts', ['ot1', 'ot2', 'ot3'], ['c']], ['Know older and literary words', ['ot1', 'ot2', 'ot3'], ['w']]], units: [
         { id: 'ot1', title: 'トム・ソーヤーのペンキぬり', titleT: 'Tom Sawyer paints the fence', icon: '🖌️', kind: 'read',
           text: 'Tom appeared on the sidewalk with a bucket of whitewash and a long-handled brush. He surveyed the fence, and all gladness left him and a deep melancholy settled down upon his spirit. Thirty yards of board fence nine feet high. Life to him seemed hollow, and existence but a burden. … (Later, after tricking his friends into doing the work and paying him for the chance:) He had discovered a great law of human action, without knowing it—namely, that in order to make a man or a boy covet a thing, it is only necessary to make the thing difficult to attain.',
           src: 'Mark Twain, The Adventures of Tom Sawyer (1876), Chapter 2. Public domain. The note in parentheses was added by Towana.',
@@ -3633,7 +3633,7 @@
             { q: 'What is the civil war "testing", according to Lincoln?', a: 'Whether such a nation can survive', bad: ['Which army is stronger', 'Whether the continent is large', 'How old the nation is'], star: 3 }
           ] }
       ] },
-      { id: 'c2w', title: 'Junior Paper：短い調べ書き', titleT: 'Junior Paper: a short research paper', credits: 3, cat: 'req', hard: true, core: true, goals: [['Turn a topic into a clear research question and thesis', ['jw1'], ['c']], ['Use sources honestly: quote, paraphrase and cite', ['jw2'], ['c']], ['Organize a short paper', ['jw3'], ['c']], ['Know research-writing words', ['jw1', 'jw2', 'jw3'], ['w']]], units: [
+      { id: 'c2w', code: 'ENG 414H', title: 'Junior Paper：短い調べ書き', titleT: 'Junior Paper: a short research paper', credits: 3, cat: 'req', hard: true, core: true, goals: [['Turn a topic into a clear research question and thesis', ['jw1'], ['c']], ['Use sources honestly: quote, paraphrase and cite', ['jw2'], ['c']], ['Organize a short paper', ['jw3'], ['c']], ['Know research-writing words', ['jw1', 'jw2', 'jw3'], ['w']]], units: [
         { id: 'jw1', title: 'テーマから主張へ', titleT: 'From topic to thesis', icon: '🎯', kind: 'read',
           text: 'A topic is a general area, like "remote work". A research question narrows it: "Does remote work help or hurt new employees in their first year?" A thesis is your answer, stated in one or two sentences: "Remote work can slow the learning of new employees, but regular mentoring can reduce this problem." A good thesis is specific, can be argued, and can be supported with evidence. "Remote work is interesting" is not a thesis, because nobody would disagree and there is nothing to prove. Before you write, test your thesis: Could a reasonable person disagree? Can I find evidence for it? Is it narrow enough for about 1,500 words?',
           src: 'Original text written for Towana University (AI-assisted), following common guidance in university writing courses.',
@@ -3662,7 +3662,7 @@
             { q: 'What should a good conclusion do?', a: 'Show what the reader should now understand', bad: ['Repeat the introduction word for word', 'Add new sources without explanation', 'Start a new topic'], star: 2 }
           ] }
       ] },
-      { id: 'c2n', title: 'ニュアンスと言い回し', titleT: 'Nuance and phrasing', credits: 3, cat: 'maj', goals: [['Choose the right verb for looking and speaking', ['nu1', 'nu2']], ['Choose words with the right strength', ['nu3']]], units: [
+      { id: 'c2n', code: 'ENG 415', title: 'ニュアンスと言い回し', titleT: 'Nuance and phrasing', credits: 3, cat: 'maj', goals: [['Choose the right verb for looking and speaking', ['nu1', 'nu2']], ['Choose words with the right strength', ['nu3']]], units: [
         { id: 'nu1', title: '見かたの動詞', titleT: 'Ways of looking', icon: '👀', kind: 'grammar', set: ['glanced', 'stared', 'gazed', 'peeked'],
           rule: ['*glance*: a quick look', '*stare*: a long look, often rude or surprised', '*gaze*: a long, calm look, often with feeling', '*peek*: a quick, secret look'],
           ruleT: 'glance = quick · stare = long, surprised · gaze = long, calm · peek = quick, secret',
@@ -3692,7 +3692,7 @@
             ['He was pleased with the result, but not excited.', 'He was thrilled with the result, but not excited.', 'pleased', 2]
           ] }
       ] },
-      { id: 'c2p', title: 'プレゼンテーション', titleT: 'Presentations', credits: 3, cat: 'req', hard: true, goals: [['Follow a short talk and its structure', ['ps2'], ['c']], ['Handle questions after a talk', ['ps3'], ['c']], ['Use signposting phrases', ['ps1', 'ps2', 'ps3'], ['w']]], units: [
+      { id: 'c2p', code: 'ENG 416H', title: 'プレゼンテーション', titleT: 'Presentations', credits: 3, cat: 'req', hard: true, goals: [['Follow a short talk and its structure', ['ps2'], ['c']], ['Handle questions after a talk', ['ps3'], ['c']], ['Use signposting phrases', ['ps1', 'ps2', 'ps3'], ['w']]], units: [
         { id: 'ps1', title: '道しるべのことば', titleT: 'Signposting phrases', icon: '🪧', kind: 'vocab',
           words: [
             ['to begin with', 'まず', 3, '1️⃣', 'used to introduce the first point'], ['moving on', '次に', 3, '➡️', 'used to change to the next point'],
@@ -3732,7 +3732,7 @@
             { q: 'How many users answered the survey?', a: 'About 800', bad: ['About 80', 'About 8,000', 'Ten percent'], star: 2 }
           ] }
       ] },
-      { id: 'c2f', title: '専門語彙（金融）', titleT: 'Specialist vocabulary (finance)', credits: 3, cat: 'maj', goals: [['Read the main financial statements', ['fs1']], ['Use the words of stocks and bonds', ['fs2']], ['Explain funds and how they are run', ['fs3']], ['Talk about risk and the rules of finance', ['fs4']], ['Follow the words of the whole economy', ['fs5']]], units: [
+      { id: 'c2f', code: 'ENG 417', title: '専門語彙（金融）', titleT: 'Specialist vocabulary (finance)', credits: 3, cat: 'maj', goals: [['Read the main financial statements', ['fs1']], ['Use the words of stocks and bonds', ['fs2']], ['Explain funds and how they are run', ['fs3']], ['Talk about risk and the rules of finance', ['fs4']], ['Follow the words of the whole economy', ['fs5']]], units: [
         { id: 'fs1', title: '財務諸表', titleT: 'Financial statements', icon: '📒', kind: 'vocab',
           words: [
             ['balance sheet', '貸借対照表', 3, '⚖️', 'a list of what a company owns and owes on one day'], ['income statement', '損益計算書', 3, '🧾', 'a report of sales, costs and profit over a period'],
@@ -3800,7 +3800,7 @@
             { s: 'Fiscal policy is decided by the government.', m: '財政政策は政府が決める。', blank: 'Fiscal', opts: ['Fiscal', 'Monetary', 'Physical', 'Final'], star: 3 }
           ] }
       ] },
-      { id: 'c2i', title: '通訳・翻訳入門', titleT: 'Intro to interpreting and translation', credits: 3, cat: 'maj', hard: true, goals: [['Know the basic words of interpreting and translation', ['it1']], ['Avoid false friends between Asian languages and English', ['it2']], ['Change big numbers between Asian and English units', ['it3']], ['Choose natural English over word-for-word translation', ['it4']]], units: [
+      { id: 'c2i', code: 'ENG 418H', title: '通訳・翻訳入門', titleT: 'Intro to interpreting and translation', credits: 3, cat: 'maj', hard: true, goals: [['Know the basic words of interpreting and translation', ['it1']], ['Avoid false friends between Asian languages and English', ['it2']], ['Change big numbers between Asian and English units', ['it3']], ['Choose natural English over word-for-word translation', ['it4']]], units: [
         { id: 'it1', title: '通訳のことば', titleT: 'Words of interpreting', icon: '🎧', kind: 'vocab',
           words: [
             ['interpreter', '通訳者', 3, '🗣️', 'a person who changes spoken words into another language'], ['translator', '翻訳者', 3, '✍️', 'a person who changes written text into another language'],
@@ -3861,11 +3861,11 @@
             { q: 'What is the simple test in the text?', a: 'If an English speaker would never say it, rewrite it.', bad: ['If it is short, it is correct.', 'If it has an apology, it is polite.', 'If it is literal, it is natural.'], star: 2 }
           ] }
       ] },
-      { id: 'g1', title: '卒業研究（英文レポート）', titleT: 'Senior thesis (English report)', credits: 6, cat: 'req', hard: true, core: true, soon: true },
-      { id: 'g2', title: 'ゼミ II', titleT: 'Seminar II', credits: 3, cat: 'req', soon: true },
-      { id: 'g3', stage: 3, title: '教養：科学と技術の英語', titleT: 'Gen ed: science and technology in English', credits: 3, cat: 'gen', area: 'science', soon: true },
-      { id: 'g4', stage: 2, title: '教養：アメリカの政治と社会', titleT: 'Gen ed: American Government and Society', credits: 3, cat: 'gen', area: 'society', soon: true },
-      { id: 'g5', title: '専攻選択：英語の歴史', titleT: 'Major elective: history of English', credits: 3, cat: 'maj', soon: true }
+      { id: 'g1', code: 'ENG 419H', title: '卒業研究（英文レポート）', titleT: 'Senior thesis (English report)', credits: 6, cat: 'req', hard: true, core: true, soon: true },
+      { id: 'g2', code: 'ENG 420', title: 'ゼミ II', titleT: 'Seminar II', credits: 3, cat: 'req', soon: true },
+      { id: 'g3', code: 'ENG 421', stage: 3, title: '教養：科学と技術の英語', titleT: 'Gen ed: science and technology in English', credits: 3, cat: 'gen', area: 'science', soon: true },
+      { id: 'g4', code: 'ENG 422', stage: 2, title: '教養：アメリカの政治と社会', titleT: 'Gen ed: American Government and Society', credits: 3, cat: 'gen', area: 'society', soon: true },
+      { id: 'g5', code: 'ENG 423', title: '専攻選択：英語の歴史', titleT: 'Major elective: history of English', credits: 3, cat: 'maj', soon: true }
     ] }
   ]
 };
