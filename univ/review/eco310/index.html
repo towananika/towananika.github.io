@@ -65,6 +65,13 @@ table.byl td{border-bottom:1px solid var(--line);padding:6px 4px}
 table.byl td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .miss{border-left:4px solid var(--ng);padding:6px 0 6px 12px;margin:12px 0}
 .miss .a{color:var(--ok);font-weight:700}
+/* テスト中はミニテストと同じく、テストだけの画面（2026-12-13 ひびき「模擬テストをミニテストのように UI をシンプルに」） */
+body.qz nav.top,body.qz main>:not(#quiz){display:none}
+body.qz #quiz{border:0;background:none;padding:10px 0 24px;margin:0}
+.qx{border:0;background:none;color:var(--sub);font-size:22px;line-height:1;padding:4px 8px 4px 0;cursor:pointer}
+.res{text-align:center}.res .score{font-size:48px;margin:18px 0 4px}.res .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 16px}
+.res .chips a{text-decoration:none;color:var(--acc);background:var(--accbg);border-radius:999px;padding:3px 12px;font-size:15px}
+details.mis{text-align:left;margin-top:14px}details.mis summary{color:var(--sub);cursor:pointer}
 .tag{display:inline-block;font-size:12.5px;color:var(--acc);background:var(--accbg);border-radius:6px;padding:0 6px;margin-right:6px}
 </style>
 </head>
@@ -126,7 +133,7 @@ function pick(only) {
     const ix = shuf(p.o.map((_, i) => i)); return Object.assign({}, p, { oo: ix.map(i => p.o[i]), cc: ix.indexOf(p.c) }); });
 }
 function setup() {
-  clearInterval(timer);
+  clearInterval(timer); document.body.classList.remove('qz');
   const nw = (st.wrong || []).length;
   $('quiz').innerHTML = `<p style="margin-top:0"><b>範囲</b></p>
     <div class="seg" data-k="scope"><button data-v="late" class="${scope === 'late' ? 'on' : ''}">5〜14講</button><button data-v="all" class="${scope === 'all' ? 'on' : ''}">1〜14講ぜんぶ</button></div>
@@ -142,27 +149,27 @@ function setup() {
   $('go').onclick = () => start(false);
   if ($('re')) $('re').onclick = () => start(true);
 }
+const confirmQuit = () => window.confirm('やめますか？ ここまでの答えは記録されません。');
 function start(only) {
   Q = pick(only); cur = 0; ans = Q.map(() => -1);
   if (mode === 'exam') { end = Date.now() + 25 * 60 * 1000; timer = setInterval(tick, 1000); }
-  show(); $('test').scrollIntoView();
+  document.body.classList.add('qz'); show(); window.scrollTo(0, 0);
 }
 function tick() { const t = $('tm'); if (!t) return; const s = Math.max(0, Math.round((end - Date.now()) / 1000));
   t.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); t.classList.toggle('low', s < 180); if (!s) grade(); }
 function show() {
   const q = Q[cur], a = ans[cur], ex = mode === 'exam', done = !ex && a >= 0;
-  $('quiz').innerHTML = `<div class="qhead"><span>${cur + 1} / ${Q.length}　<span class="tag">第${q.n}講</span></span>${ex ? '<span class="timer" id="tm"></span>' : ''}</div>
+  $('quiz').innerHTML = `<div class="qhead"><button class="qx" id="quit" aria-label="やめる">×</button><span>${cur + 1} / ${Q.length}</span>${ex ? '<span class="timer" id="tm"></span>' : '<span></span>'}</div>
     <div class="bar"><i style="width:${Math.round(cur / Q.length * 100)}%"></i></div>
     <div class="qtext">${q.ox ? '○か×か：' : ''}${esc(q.q)}</div>
-    ${q.oo.map((o, i) => `<button class="opt ${ex && a === i ? 'pick' : ''} ${done ? (i === q.cc ? 'ok' : i === a ? 'ng' : '') : ''}" data-i="${i}" ${done ? 'disabled' : ''}>${q.ox ? '' : (i + 1) + '. '}${esc(o)}</button>`).join('')}
-    ${done ? `<div class="fb ${a === q.cc ? 'ok' : 'ng'}"><b>${a === q.cc ? '○ 正解' : '× ざんねん'}</b>　${esc(q.e)}<br><a href="#l${q.n}" class="small">第${q.n}講のカードを見る</a></div>` : ''}
-    <div class="row">${cur ? '<button class="btn sub" id="pv">← 前へ</button>' : ''}${(ex || done) ? `<button class="btn" id="nx">${cur < Q.length - 1 ? '次へ →' : '採点する'}</button>` : ''}</div>
-    <p class="small"><a href="#" id="quit">やめて最初にもどる</a></p>`;
+    ${q.oo.map((o, i) => `<button class="opt ${ex && a === i ? 'pick' : ''} ${done ? (i === q.cc ? 'ok' : i === a ? 'ng' : '') : ''}" data-i="${i}" ${done ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
+    ${done ? `<div class="fb ${a === q.cc ? 'ok' : 'ng'}"><b>${a === q.cc ? '○ 正解' : '× ざんねん'}</b>　${esc(q.e)}</div>` : ''}
+    <div class="row">${ex && cur ? '<button class="btn sub" id="pv">← 前へ</button>' : ''}${(ex || done) ? `<button class="btn" id="nx">${cur < Q.length - 1 ? '次へ →' : '採点する'}</button>` : ''}</div>`;
   if (ex) tick();
   document.querySelectorAll('.opt').forEach(b => b.onclick = () => { ans[cur] = +b.dataset.i; if (ex && cur < Q.length - 1) { cur++; } show(); });
   if ($('pv')) $('pv').onclick = () => { cur--; show(); };
   if ($('nx')) $('nx').onclick = () => { if (cur < Q.length - 1) { cur++; show(); } else grade(); };
-  $('quit').onclick = e => { e.preventDefault(); setup(); };
+  $('quit').onclick = () => { if (ans.some(x => x >= 0) && !confirmQuit()) return; setup(); $('test').scrollIntoView(); };
 }
 function grade() {
   clearInterval(timer);
@@ -174,13 +181,17 @@ function grade() {
   Q.forEach((q, i) => { const r = st.q[q.id] = st.q[q.id] || [0, 0, '']; r[0]++; if (ok[i]) r[1]++; r[2] = day; });
   st.log = (st.log || []).concat([{ d: Date.now(), m: mode, s: scope, n: Q.length, ok: n, by }]).slice(-100); save();
   const weak = Object.keys(by).filter(k => by[k][0] < by[k][1]).sort((a, b) => a - b);
-  $('quiz').innerHTML = `<p style="margin:0">結果</p><div class="score">${pts} / 50</div><p>${n} / ${Q.length} 問 正解。${pts >= 40 ? 'よくできています！' : pts >= 30 ? 'あと少し。まちがえた講のカードを読み直そう。' : 'まちがえた講のカードを先に読み直そう。'}</p>
-    ${weak.length ? `<p><b>読み直す講：</b>${weak.map(k => `<a href="#l${k}">第${k}講</a>`).join('、')}</p>` : ''}
-    <table class="byl">${Object.keys(by).sort((a, b) => a - b).map(k => `<tr><td>第${k}講</td><td>${by[k][0]} / ${by[k][1]}</td></tr>`).join('')}</table>
-    ${Q.map((q, i) => ok[i] ? '' : `<div class="miss"><span class="tag">第${q.n}講</span>${esc(q.q)}<br>あなた：${ans[i] < 0 ? '（答えなし）' : esc(q.oo[ans[i]])}<br><span class="a">正解：${esc(q.oo[q.cc])}</span><br><span class="small">${esc(q.e)}</span></div>`).join('')}
-    <button class="btn" id="again">もう一度（新しい25問）</button><button class="btn sub" id="back">最初の画面へ</button>`;
-  $('again').onclick = () => start(false); $('back').onclick = setup;
-  $('test').scrollIntoView();
+  const nw = (st.wrong || []).length;
+  $('quiz').innerHTML = `<div class="res"><div class="score">${pts} / 50</div><p>${n} / ${Q.length} 問 正解 · ${pts >= 40 ? 'よくできています' : pts >= 30 ? 'あと少し' : 'まちがえた講を読み直そう'}</p>
+    ${weak.length ? `<p class="small" style="margin-bottom:0">読み直す講</p><div class="chips">${weak.map(k => `<a href="#l${k}" class="rl">第${k}講 ${by[k][0]}/${by[k][1]}</a>`).join('')}</div>` : ''}
+    <button class="btn" id="again">もう一度（新しい25問）</button>
+    ${nw ? `<button class="btn sub" id="rew">まちがえた問いだけ（${nw}問）</button>` : ''}
+    <button class="btn sub" id="back">まとめにもどる</button>
+    ${n < Q.length ? `<details class="mis"><summary>まちがえた問いを見る（${Q.length - n}）</summary>${Q.map((q, i) => ok[i] ? '' : `<div class="miss"><span class="tag">第${q.n}講</span>${esc(q.q)}<br>あなた：${ans[i] < 0 ? '（答えなし）' : esc(q.oo[ans[i]])}<br><span class="a">正解：${esc(q.oo[q.cc])}</span><br><span class="small">${esc(q.e)}</span></div>`).join('')}</details>` : ''}</div>`;
+  if ($('rew')) $('rew').onclick = () => start(true);
+  document.querySelectorAll('.rl').forEach(x => x.onclick = () => document.body.classList.remove('qz'));
+  $('again').onclick = () => start(false); $('back').onclick = () => { setup(); $('test').scrollIntoView(); };
+  window.scrollTo(0, 0);
 }
 setup();
 })();
