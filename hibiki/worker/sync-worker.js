@@ -18,6 +18,7 @@
 //   GET /ai/read?code=1234&ai=名前 は URL を開くだけの AI 用（2026-11-17）
 // YUYU 管理資料: /yuyu/doc /yuyu/put /yuyu/mark（ログイン＋オーナーだけ。くわしくは yuyu.js、2026-11-30）
 // とわなにか全メンバーの名簿: /people/seen /people/list /people/role（people.js、2026-12-04）
+// AUTOAI の数と存在証明: /autoai/hit /autoai/stats /autoai/data/<file> /autoai/stamp /autoai/stamps（くわしくは autoai.js、2026-12-12）
 // HIYOKO 社内資料: /hiyoko/doc /hiyoko/list /hiyoko/member /hiyoko/put /hiyoko/pause（会員管理 2026-12-04）（ログイン＋許可リスト。くわしくは hiyoko.js、2026-11-20）
 //   X の数字（CSVを管理ページで取り込み）: /hiyoko/x_put /x_data（hiyoko-x.js、2026-12-04）
 //   みんなの作品（ファンの画像、承認制）: /hiyoko/ug_post /ug_list /ug_mine /ug_admin /ug_set（hiyoko-ug.js、2026-12-04）
@@ -36,6 +37,7 @@ import { cmHandle, cmRun } from "./hiyoko-cm.js";
 import { xHandle } from "./hiyoko-x.js";
 import { ugHandle } from "./hiyoko-ug.js";
 import { peopleHandle } from "./people.js";
+import { autoaiHandle, FILES as AUTOAI_FILES } from "./autoai.js";
 
 const ALLOWED = ["https://towananika.github.io", "http://localhost:8899", "http://127.0.0.1:8899"];
 const MAX_BODY = 512 * 1024;
@@ -88,6 +90,7 @@ export default {
     if (url.pathname.startsWith("/towana/") && request.method === "POST") return towana(url.pathname.slice(8), request, env, origin);
     if (url.pathname === "/ai/read" && request.method === "GET") return aiReadGet(url, request, env);
     if (url.pathname.startsWith("/ai/") && request.method === "POST") return ai(url.pathname.slice(4), request, env, origin);
+    if (url.pathname.startsWith("/autoai/")) return autoai(url.pathname.slice(8), request, env, origin);
     if (url.pathname === "/price" && request.method === "GET") return json(await prices(url.searchParams.get("s") || ""), 200, origin);
     if (url.pathname === "/search" && request.method === "GET") return json(await search(url.searchParams.get("q") || ""), 200, origin);
     if (url.pathname === "/pull" && request.method === "GET") {
@@ -253,7 +256,30 @@ async function hiyoko(action, request, env, origin) {
   return res;
 }
 
+// AUTOAI：数えるだけ（名前も IP も持たない）。データは Pages から取って返す（2026-12-12）
+async function autoai(path, request, env, origin) {
+  const box = env.BOX.get(env.BOX.idFromName("autoai"));
+  if ((path === "stats" || path === "stamps") && request.method === "GET") return json(await box.autoai(path, {}), 200, origin);
+  if ((path === "hit" || path === "stamp") && request.method === "POST") {
+    if (path === "hit" && !ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
+    let b = {};
+    try { b = JSON.parse((await request.text()).slice(0, 200)); } catch (e) {}
+    return json(await box.autoai(path, b), 200, origin);
+  }
+  const f = path.startsWith("data/") ? path.slice(5) : "";
+  if (AUTOAI_FILES.includes(f) && request.method === "GET") {
+    const r = await fetch("https://towananika.github.io/autoai/" + f, { cf: { cacheTtl: 300, cacheEverything: true } });
+    if (!r.ok) return json({ error: "upstream" }, 502, origin);
+    await box.autoai("data", { f, ua: request.headers.get("User-Agent") || "" });
+    return new Response(await r.text(), { headers: { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" } });
+  }
+  return json({ error: "not found" }, 404, origin);
+}
+
 export class SyncBox extends DurableObject {
+  // "autoai" の箱だけが使う
+  async autoai(action, input) { return autoaiHandle(this.ctx.storage, action, input); }
+
   // "yuyu" の箱だけが使う
   async yuyu(action, input, who) { return yuyuHandle(this.ctx.storage, action, input, who); }
 
