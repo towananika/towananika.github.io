@@ -5333,7 +5333,9 @@
         return [x, y];
       };
       const arrow = (a, b, q) => { const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, k = 14 / d;
-        edges.push(`<line x1="${(a[0] + dx * k).toFixed(1)}" y1="${(a[1] + dy * k).toFixed(1)}" x2="${(b[0] - dx * k).toFixed(1)}" y2="${(b[1] - dy * k).toFixed(1)}" class="lt-e${syl && q && q[0] !== '?' && lv(q) >= 2 ? ' on' : ''}" marker-end="url(#ltA)"/>`); };
+        const on = syl && q && q[0] !== '?' && lv(q) >= 2, xy = `x1="${(a[0] + dx * k).toFixed(1)}" y1="${(a[1] + dy * k).toFixed(1)}" x2="${(b[0] - dx * k * 1.25).toFixed(1)}" y2="${(b[1] - dy * k * 1.25).toFixed(1)}"`;
+        // 2026-12-12 ひびき「矢印は見えやすく」：白いふち＋太い実線＋大きい矢じり
+        edges.push(`<line ${xy} class="lt-eh"/><line ${xy} class="lt-e${on ? ' on' : ''}" marker-end="url(#${on ? 'ltB' : 'ltA'})"/>`); };
       /* 枝＝大きな分野（人文・社会科学・自然科学・つなぐ学び）の丸1つずつ。数は開いている科目、学び中の人は 土台OK / 開いている科目。科目は「科目の一覧で見る」に */
       const catN = (ic, bn, xs, x, y) => {
         const ids = [...new Set(xs)].filter(id => id[0] !== '?' && open.has(id)), ss = syl ? ids.map(stOf) : [];
@@ -5365,7 +5367,7 @@
         <text x="384" y="${G + 26}" class="lt-ly">3学期の層</text><text x="384" y="${G + 106}" class="lt-ly">2学期の層</text><text x="384" y="${G + 186}" class="lt-ly">1学期の層（核）</text>`;
       const trunk = `<path d="M176 ${G + 4}C182 ${G - 120} 182 ${trunkTop + 60} 178 ${trunkTop}L212 ${trunkTop}C208 ${trunkTop + 60} 208 ${G - 120} 214 ${G + 4}Z" class="lt-trunk"/>`;
       return `<svg class="lt-svg" viewBox="0 0 390 ${H}" role="img" aria-label="教養学の学問ツリー：地面の下に自由七科、幹に哲学、4本の枝に分野">
-        <defs><marker id="ltA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="lt-ah"/></marker></defs>
+        <defs><marker id="ltA" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="lt-ah"/></marker><marker id="ltB" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="lt-ah on"/></marker></defs>
         ${leaf}${earth}<rect x="0" y="${G - 6}" width="390" height="6" class="lt-ground"/>${roots}${trunk}${wood}
         <text x="6" y="${G + 18}" class="lt-sec">🌍 地面の下：自由七科</text><text x="6" y="${trunkTop + 30}" class="lt-sec">🌳 幹：哲学</text>
         ${bl}${edges.join('')}${nodes.join('')}</svg>`;
