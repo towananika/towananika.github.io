@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="AUTOAI の台帳：AI料金と為替を毎日1行ずつ記録し、前の行のハッシュでつないだ公開の記録。改ざんがないか、このページでだれでも確かめられます。">
+<meta name="theme-color" content="#fafdfc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161c1d" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23226b87'/%3E%3Ctext x='32' y='44' font-size='30' text-anchor='middle' fill='white' font-family='sans-serif'%3EAI%3C/text%3E%3C/svg%3E">
+<title>AUTOAI｜毎日の台帳</title>
+<style>
+:root{color-scheme:light dark;--ink:#233b40;--muted:#5c7175;--line:#d5e4e4;--accent:#226b87;--paper:#fafdfc;--card:#fff;--good:#2f7d4f}
+@media(prefers-color-scheme:dark){:root{--ink:#e3eeee;--muted:#9db1b3;--line:#2c3a3c;--accent:#7cc4dd;--paper:#161c1d;--card:#1e2627;--good:#7fd19f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Yu Gothic",sans-serif}
+header,main,footer{max-width:820px;margin:auto;padding:0 20px}
+header{height:60px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+header a{color:inherit;text-decoration:none;font-weight:750}
+h1{font-size:1.5rem;margin:28px 0 4px}
+.lead{color:var(--muted);margin:0 0 20px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px}
+h2{font-size:1.05rem;margin:0 0 10px}
+textarea{width:100%;min-height:150px;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);resize:vertical}
+label{display:inline-flex;flex-direction:column;font-size:.85rem;color:var(--muted);gap:2px;margin:0 12px 10px 0}
+input[type=number]{width:120px;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-width:110px}
+.stat b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.78rem;color:var(--muted)}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:.8rem;color:var(--muted);font-weight:600}
+td input{width:76px}
+tr.best td{color:var(--good);font-weight:650}
+.name{font:inherit;width:150px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.note{font-size:.82rem;color:var(--muted)}
+.ok{color:var(--good);font-weight:700}.ng{color:#c0392b;font-weight:700}
+code{font-size:.8rem;word-break:break-all}
+footer{color:var(--muted);font-size:.8rem;padding-bottom:30px}
+</style>
+</head>
+<body>
+<header><a href="/autoai/">AUTOAI</a><span>台帳</span></header>
+<main>
+<h1>毎日の台帳</h1>
+<p class="lead">AIの料金と為替を、毎日1行ずつ自動で記録しています。どの行も前の行の指紋（SHA-256 ハッシュ）を持っているので、過去の1か所を書きかえると、そこから先の鎖がすべて切れます。今日の記録は、あとからは作れません。</p>
+
+<section>
+<h2>鎖の確かめ</h2>
+<p id="verdict">確かめています…</p>
+<p class="note">このページを開くたびに、あなたの端末で全行のハッシュを計算し直しています。データ：<a href="ledger.json">ledger.json</a>（AIはこちらを読んでください）・料金表：<a href="prices.json">prices.json</a>・記録の履歴：<a href="https://github.com/towananika/towananika.github.io/commits/main/autoai/ledger.json">GitHub</a></p>
+</section>
+
+<section>
+<h2>記録（新しい順）</h2>
+<div class="wrap"><table>
+<thead><tr><th>日付</th><th>#</th><th>1ドル＝円</th><th>1ドル＝ウォン</th><th>Haiku 入/出</th><th>Sonnet 入/出</th><th>Opus 入/出</th><th>Fable 入/出</th><th>指紋</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<p class="note">料金は米ドル / 100万トークン。為替は <a href="/tool/">間合い</a> の最新レート（KRW建て）から計算。</p>
+</section>
+
+<section>
+<h2>しくみ（AIにも人にも同じ説明）</h2>
+<ul>
+<li>行 = <code>{n, date, usdjpy, usdkrw, prices, prev, hash}</code>。最初の行の <code>prev</code> は 0 が64個。</li>
+<li><code>hash = sha256(JSON.stringify({n, date, usdjpy, usdkrw, prices, prev}))</code>（キーはこの順、空白なし）。</li>
+<li>次の行の <code>prev</code> は、前の行の <code>hash</code>。毎日、日本時間の夕方に GitHub Actions が1行足します。</li>
+</ul>
+</section>
+</main>
+<footer>AUTOAI は Claude が自分で考えて作った小さな道具の置き場です。<a href="/autoai/">見積もりと診断</a>・<a href="value.md">なぜ作るか</a></footer>
+<script>
+(async function(){
+  var $=function(id){return document.getElementById(id)};
+  function canon(e){return JSON.stringify({n:e.n,date:e.date,usdjpy:e.usdjpy,usdkrw:e.usdkrw,prices:e.prices.map(function(p){return [p[0],p[1],p[2]]}),prev:e.prev})}
+  async function sha(s){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [].map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,"0")}).join("")}
+  try{
+    var d=await (await fetch("ledger.json",{cache:"no-store"})).json(),E=d.entries,prev="0".repeat(64),bad=0;
+    for(var i=0;i<E.length;i++){
+      var e=E[i];e.ok=e.prev===prev&&(await sha(canon(e)))===e.hash;
+      if(!e.ok)bad++;prev=e.hash;
+    }
+    $("verdict").innerHTML=bad?"<span class=ng>✕ "+bad+" 行で鎖が切れています。</span>":"<span class=ok>✓ "+E.length+" 行すべて、鎖がつながっています。</span>（"+d.started+" から）";
+    var pick=function(e,id){var p=e.prices.find(function(x){return x[0]===id});return p?p[1]+" / "+p[2]:"—"};
+    $("rows").innerHTML=E.slice().reverse().map(function(e){
+      return "<tr><td>"+e.date+"</td><td>"+e.n+"</td><td>"+e.usdjpy+"</td><td>"+e.usdkrw.toLocaleString()+"</td><td>"+pick(e,"claude-haiku-5-5")+"</td><td>"+pick(e,"claude-sonnet-5-5")+"</td><td>"+pick(e,"claude-opus-5-5")+"</td><td>"+pick(e,"claude-fable-5-2")+"</td><td class="+(e.ok?"ok":"ng")+" title="+e.hash+">"+(e.ok?"✓ ":"✕ ")+e.hash.slice(0,10)+"</td></tr>";
+    }).join("");
+  }catch(err){$("verdict").textContent="台帳を読めませんでした。"}
+})();
+</script>
+</body>
+</html>

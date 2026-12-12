@@ -1,0 +1,13 @@
+{
+  "about": "AUTOAI のAI料金表（人とAIの両方が読む用）。単位は米ドル / 100万トークン。",
+  "updated": "2026-12-12",
+  "source": "Anthropic API の公開価格（claude-api skill cache 2026-11-03）。大事な判断の前に https://www.anthropic.com/pricing で確かめること。",
+  "unit": "USD per 1M tokens",
+  "batchDiscount": 0.5,
+  "models": [
+    {"id": "claude-haiku-5-5", "name": "Claude Haiku 5.5", "input": 0.10, "output": 0.50, "cacheRead": 0.005, "note": "10万トークン超のプロンプトは 0.50 / 2.50。cacheRead は目安（入力の5%）"},
+    {"id": "claude-sonnet-5-5", "name": "Claude Sonnet 5.5", "input": 2, "output": 10, "cacheRead": 0.10},
+    {"id": "claude-opus-5-5", "name": "Claude Opus 5.5", "input": 4, "output": 20, "cacheRead": 0.20},
+    {"id": "claude-fable-5-2", "name": "Claude Fable 5.2", "input": 8, "output": 40, "cacheRead": 0.20}
+  ]
+}
