@@ -1351,10 +1351,16 @@
   /* 教養必修を7科目に固定（2026-12-08 ひびき「教養科目の中で統合を行う。科目数を減らし、本当に大事なものだけを残す。他のものは教養選択として選べるようにする」→ カード「7科目を固定（21単位）」）：
      7つの分野は残し、分野ごとに決めた1科目だけが教養必修（GEN7）。ほかの教養科目（分野の欄 ga がある科目も）は、すべて教養選択（9単位）。
      教養学科の学生も同じ7科目をとる（前の「教養学科は7つの学びを専攻必修で」はやめ、教養学科は自由七科 LIB7 を専攻必修でとる）。科目が14講そろうまでは、その分野は条件に入れない */
-  const GEN7 = { lang: 'la105', logic: 'la101', num: 'sta110', nat: 'sci101', soc: 'hum100', cul: 'his101', eth: 'phi101' };
-  const gen7Of = sj => sj ? Object.keys(GEN7).find(a => GEN7[a] === sj.id) || '' : '';
-  const sevenOf = p => p && p.id === UNI ? SEVEN.map(x => x[0]).filter(a => { const x = infoOf(p, GEN7[a]); return x && !notReady(x.sj); }) : [];
-  const sevenDone = (p, a) => { const x = infoOf(p, GEN7[a]); return !!x && hasCr(p, x.sj); };
+  /* 2026-12-12 ひびき「人間学入門の科目を分解したい」→ カード「4科目に分ける」：HUM 100 人間学入門は HUM 110・120・130・140 の4科目に分け、
+     「人間と社会」の教養必修は PSY 101 心理学入門へ。HUM 100 は 2027-01 から新しく登録できない（sj.endEd）。HUM 100 を一度でも登録した学生は、
+     そのまま HUM 100 で必修を満たす（GEN7_ALT。版の決まり：いまの学生は今のまま） */
+  const GEN7 = { lang: 'la105', logic: 'la101', num: 'sta110', nat: 'sci101', soc: 'psy101', cul: 'his101', eth: 'phi101' };
+  const GEN7_ALT = { soc: ['hum100'] };
+  const gen7Of = sj => sj ? Object.keys(GEN7).find(a => GEN7[a] === sj.id || (GEN7_ALT[a] || []).includes(sj.id)) || '' : '';
+  const everReg = (p, id) => { const r = (S.reg || {})[p.id], x = infoOf(p, id); return !!r && (Object.values(r.terms || {}).some(v => (v || []).includes(id)) || (!!x && hasCr(p, x.sj))); };   // 学籍を作らずに見る
+  const gen7Id = (p, a) => (GEN7_ALT[a] || []).find(id => infoOf(p, id) && everReg(p, id)) || GEN7[a];   // 前の必修科目を登録したことがあれば、そちら
+  const sevenOf = p => p && p.id === UNI ? SEVEN.map(x => x[0]).filter(a => { const x = infoOf(p, gen7Id(p, a)); return x && !notReady(x.sj); }) : [];
+  const sevenDone = (p, a) => [GEN7[a]].concat(GEN7_ALT[a] || []).some(id => { const x = infoOf(p, id); return !!x && hasCr(p, x.sj); });
   const sevenGot = p => sevenOf(p).filter(a => sevenDone(p, a)).length;
   /* 卒業要件の学期数（2026-12-03 ひびき「新入生基準8学期の登録」「編入生はそれなりに」）：入った学期から d.after までの学期数。
      学士は 1年入学 8・2年 6・3年 4、準学士は 1年 4・2年 2。科目を登録して終えた学期だけ数える */
@@ -1380,7 +1386,8 @@
      講（どの講にも小テストがつく）が READY_N に足りない科目は、科目選択に出さず、学科・大学のページでは「準備中」。いまの学期にもう取っている人は続けられる */
   const READY_N = 14;
   const notReady = sj => !!sj.soon || (sj.units || []).length < READY_N;
-  function regChoices(p) { const r = regOf(p), now = r.terms[r.term] || []; return sjInfo(p).filter(x => !x.sj.soon && x.sj.units && !(notReady(x.sj) && !now.includes(x.sj.id)) && !(wordOnlyThin(p, x.sj) && !now.includes(x.sj.id)) && !(c1Locked(p, x) && !now.includes(x.sj.id)) && !['T', 'C', 'A'].includes(sjState(p, x.sj)) && failsOf(p, x.sj.id) <= RETAKES); }
+  const endedNow = sj => !!sj.endEd && today().slice(0, 7) >= sj.endEd;   // 受付を閉じた科目（その月から新しく登録できない。登録したことがある学生はそのまま）
+  function regChoices(p) { const r = regOf(p), now = r.terms[r.term] || []; return sjInfo(p).filter(x => !x.sj.soon && x.sj.units && !(notReady(x.sj) && !now.includes(x.sj.id)) && !(endedNow(x.sj) && !everReg(p, x.sj.id)) && !(wordOnlyThin(p, x.sj) && !now.includes(x.sj.id)) && !(c1Locked(p, x) && !now.includes(x.sj.id)) && !['T', 'C', 'A'].includes(sjState(p, x.sj)) && failsOf(p, x.sj.id) <= RETAKES); }
   /* 学科をなくして1つに：英語以外の学科の記録を、教養（la）の記録へ写す（一度だけ。元の記録は消さない）。
      講の点・合格日・最初の点・回数・最高点・復習の語・期末と練習テスト。申請は、教養に入学していなければ学科の申請をそのまま写し、
      入学していれば今学期の科目を足す（18 単位をこえる分は単位外）。いまの学科が英語以外なら、教養へ切りかえる */
@@ -1725,7 +1732,7 @@
       <p class="small">教養・専攻・副専攻に入らない科目の単位も、総単位に数えます。</p>
       <h2 class="group">教養必修（7科目）</h2>
       <p>教養 ${ba.gen} 単位のうち、<b>7つの分野の決まった7科目（${SEVEN.length * 3} 単位）</b>が教養必修です。のこりの ${ba.gen - SEVEN.length * 3} 単位は、ほかの教養科目から好きなものをえらぶ教養選択です。中世の大学の「自由七科」を、いまの学びに合わせたものです。</p>
-      <table class="tr ureq"><tbody>${SEVEN.map(([k, l]) => { const x = P ? infoOf(P, GEN7[k]) : null; return `<tr><th>${l}</th><td>${x && !notReady(x.sj) ? esc(x.code) + ' ' + esc(nm(x.sj)) : '<span class="small">科目を準備中（できるまでは条件に入れません）</span>'}</td></tr>`; }).join('')}</tbody></table>
+      <table class="tr ureq"><tbody>${SEVEN.map(([k, l]) => { const x = P ? infoOf(P, gen7Id(P, k)) : null; return `<tr><th>${l}</th><td>${x && !notReady(x.sj) ? esc(x.code) + ' ' + esc(nm(x.sj)) : '<span class="small">科目を準備中（できるまでは条件に入れません）</span>'}</td></tr>`; }).join('')}</tbody></table>
       <ul class="strl small"><li>ほかの教養科目は、どれも教養選択としてとれます。</li>
         <li><b>教養学科</b>の学生も、この7科目をとります。教養学科では、これとは別に自由七科の7科目が専攻必修です。</li></ul>
       <h2 class="group">専攻ごとの必要単位</h2>
@@ -5207,7 +5214,7 @@
     const sName = sj => { const v = edNm(sj) || {}; return ja ? (v.title || sj.title) : (v.titleT || sj.titleT || v.title || sj.title); };
     const lvName = l => ja ? l.title : (l.titleT || l.title);
     const cmap = new Map(sjInfo(d).map(x => [x.sj.id, x.code])), code = (l, sj) => cmap.get(sj.id) || sj.code || '';
-    const crs = l => `<ul class="dcl">${l.subjects.filter(sj => !sj.xl).map(sj => `<li class="${notReady(sj) ? 'soon' : ''}"><span class="code">${esc(code(l, sj))}</span> ${esc(sName(sj))}${notReady(sj) ? ` <small>${L('準備中', 'coming soon')}</small>` : ''}${sj.tp ? `<small class="dtp">${esc(ja ? sj.tp[0] : sj.tp[1])}</small>` : ''}</li>`).join('')}</ul>`;
+    const crs = l => `<ul class="dcl">${l.subjects.filter(sj => !sj.xl && !endedNow(sj)).map(sj => `<li class="${notReady(sj) ? 'soon' : ''}"><span class="code">${esc(code(l, sj))}</span> ${esc(sName(sj))}${notReady(sj) ? ` <small>${L('準備中', 'coming soon')}</small>` : ''}${sj.tp ? `<small class="dtp">${esc(ja ? sj.tp[0] : sj.tp[1])}</small>` : ''}</li>`).join('')}</ul>`;
     const others = OPEN_D.filter(o => o !== id && PACKS[o] && isUni(PACKS[o]));
     const mineD = S.lang === id && phase(d) !== 'new';
     app.innerHTML = `
@@ -5288,7 +5295,7 @@
       <p class="uwlegal"><a href="terms/">利用規約</a><a href="privacy/">プライバシーポリシー</a><a href="#" data-top>ページの上へ ↑</a></p></div></div></footer>`; };
   // 広い帯の絵：夜明けの空・太陽・緑の丘・青い水（校章の3色）
   const uniCount = () => {
-    const open = d => d && d.levels ? sjInfo(d).filter(x => !notReady(x.sj) && !x.sj.xl) : [];
+    const open = d => d && d.levels ? sjInfo(d).filter(x => !notReady(x.sj) && !x.sj.xl && !endedNow(x.sj)) : [];
     const la = open(PACKS[UNI]), en = open(PACKS.en), f = new Set(la.map(x => String(x.code).split(' ')[0]));
     return { la, en, fields: f, n: new Set(la.concat(en).map(x => x.sj.id)).size };
   };
