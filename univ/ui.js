@@ -688,3 +688,11 @@ Object.assign(window.LANG_UI.en, {
   'もうすぐうすれる講が {0} あります。いま1回思い出しておくと、覚えている期間がのびて、科目が変わっても免除のまま使えます（間隔反復）。': '{0} lectures are fading soon. Recalling them once now makes the memory last longer, so they stay exempt when courses change (spaced repetition).'
 });
 Object.assign(window.LANG_UI.en, { '教養学ツリーで、自分の進み方を見る': 'See your path on the liberal arts tree' });
+/* 閉講（2026-12-12） */
+Object.assign(window.LANG_UI.en, {
+  '閉講': 'Inactive', '{0}に閉講': 'Inactive since {0}', 'この科目は {0} に閉講しました': 'This course became inactive in {0}',
+  '単位はそのまま。成績・成績証明書・受けた版のシラバスは、いつでもここで見られます。': 'Your credit stays. Your grade, transcript and the syllabus of the edition you took remain available here.',
+  'いま受けている学期のうちは、最後まで受けて単位をとれます。新しく登録・取り直しはできません。': 'You can finish it for credit in the term you are taking it now. New registrations and repeats are closed.',
+  '新しく登録・取り直しはできません。前の記録・成績・シラバスは、このまま見られます。': 'New registrations and repeats are closed. Past records, grades and the syllabus stay available.',
+  '必修やコア科目に入っていた時は、代わりの科目で満たせます：': 'Where it was a required or core course, this substitute fulfills it: '
+});

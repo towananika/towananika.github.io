@@ -31,7 +31,8 @@ const terms = P.levels.map((l, i) => {
         id: sj.id, code: sj.code || ((sj.cat === 'gen' ? 'GEN ' : 'ENG ') + (b + seen[b]) + (sj.hard ? 'H' : '')),
         title: sj.titleT || sj.title, credits: sj.credits, category: (CAT[sj.cat] || sj.cat) + (sj.variety ? ' (variety)' : ''), area: sj.area ? (AREA[sj.area] || sj.area) : null,
         description: sj.descT || null,
-        level: lv, status: ready ? 'open' : 'coming soon',
+        // 閉講（2026-12-12、app.js の endedNow と同じ）：今の科目案内では inactive と書き、閉じた月と代わりの科目を出す（アメリカの大学の inactive course）
+        level: lv, status: sj.endEd && new Date().toISOString().slice(0, 7) >= sj.endEd ? 'inactive' : ready ? 'open' : 'coming soon', ...(sj.endEd ? { closed: sj.endEd, substitutes: sj.sub || [] } : {}),
         outcomes: ready ? (sj.goals || units.map(u => [u.titleT || u.title])).map(x => x[0]) : [],
         lessons: units.map(u => u.titleT || u.title),
         grading: ready ? (sj.goals ? { weeklyQuizzes: g.quiz, finalExam: g.final } : { weeklyQuizzes: 100, finalExam: 0 }) : null
