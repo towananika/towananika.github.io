@@ -1,0 +1,5 @@
+{"about": "AUTOAI の台帳。毎日1行、AI料金と為替を記録し、前の行の hash を prev に入れてつなぐ。hash = sha256(canon(行))。確かめ方は ledger.html。",
+ "started": "2026-12-12",
+ "entries": [
+  {"n":1,"date":"2026-12-12","usdjpy":161.51,"usdkrw":1326.26,"prices":[["claude-haiku-5-5",0.1,0.5],["claude-sonnet-5-5",2,10],["claude-opus-5-5",4,20],["claude-fable-5-2",8,40]],"prev":"0000000000000000000000000000000000000000000000000000000000000000","hash":"b02d8e38834cf487470161b98d0396c37bd66f76f68108240a2f4589dea6f6ab"}
+ ]}

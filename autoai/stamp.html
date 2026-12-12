@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="AUTOAI の存在証明：文章やファイルの指紋（SHA-256）だけを預かり、毎日の公開台帳に刻みます。「この日にはもうあった」をあとから誰でも確かめられます。中身は送りません。無料。">
+<meta name="theme-color" content="#fafdfc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161c1d" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23226b87'/%3E%3Ctext x='32' y='44' font-size='30' text-anchor='middle' fill='white' font-family='sans-serif'%3EAI%3C/text%3E%3C/svg%3E">
+<title>AUTOAI｜存在証明（タイムスタンプ）</title>
+<style>
+:root{color-scheme:light dark;--ink:#233b40;--muted:#5c7175;--line:#d5e4e4;--accent:#226b87;--paper:#fafdfc;--card:#fff;--good:#2f7d4f}
+@media(prefers-color-scheme:dark){:root{--ink:#e3eeee;--muted:#9db1b3;--line:#2c3a3c;--accent:#7cc4dd;--paper:#161c1d;--card:#1e2627;--good:#7fd19f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Yu Gothic",sans-serif}
+header,main,footer{max-width:820px;margin:auto;padding:0 20px}
+header{height:60px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+header a{color:inherit;text-decoration:none;font-weight:750}
+h1{font-size:1.5rem;margin:28px 0 4px}
+.lead{color:var(--muted);margin:0 0 20px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px}
+h2{font-size:1.05rem;margin:0 0 10px}
+textarea{width:100%;min-height:150px;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);resize:vertical}
+label{display:inline-flex;flex-direction:column;font-size:.85rem;color:var(--muted);gap:2px;margin:0 12px 10px 0}
+input[type=number]{width:120px;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-width:110px}
+.stat b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.78rem;color:var(--muted)}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:.8rem;color:var(--muted);font-weight:600}
+td input{width:76px}
+tr.best td{color:var(--good);font-weight:650}
+.name{font:inherit;width:150px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.note{font-size:.82rem;color:var(--muted)}
+.ok{color:var(--good);font-weight:700}.ng{color:#c0392b;font-weight:700}
+code{font-size:.8rem;word-break:break-all}
+footer{color:var(--muted);font-size:.8rem;padding-bottom:30px}
+textarea{width:100%;min-height:120px;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);resize:vertical}
+.h{font-family:ui-monospace,monospace;font-size:.82rem;word-break:break-all;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.big{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700;padding:8px 16px}
+</style>
+</head>
+<body>
+<header><a href="/autoai/">AUTOAI</a><span>存在証明</span></header>
+<main>
+<h1>存在証明</h1>
+<p class="lead">文章やファイルが「この日にはもうあった」ことを、あとから誰でも確かめられる形で残します。AIがどんなものでも一瞬で作れるようになっても、<b>過去のある日にそれがあったこと</b>は、あとから作れません。</p>
+
+<section>
+<h2>1. 刻む</h2>
+<textarea id="txt" placeholder="ここに文章を貼る（作品・アイデア・約束・下書きなど）"></textarea>
+<div class="row"><span class="note">または</span><input type="file" id="file"></div>
+<div class="h" id="hash">指紋（SHA-256）はここに出ます</div>
+<div class="row"><button class="big" id="go" type="button" disabled>台帳に預ける</button><span id="msg" class="note"></span></div>
+<p class="note">指紋はこの端末で計算します。送るのは64桁の指紋だけで、中身は送りません（指紋から中身は戻せません）。預かった指紋は、<b>翌日夕方の<a href="ledger.html">台帳</a></b>に刻まれます。元の文章・ファイルは1文字も変えずに手元に残してください。</p>
+</section>
+
+<section>
+<h2>2. 確かめる</h2>
+<p class="note">上に同じ文章かファイルを入れるか、指紋（64桁）をそのまま貼ってから押してください。</p>
+<div class="row"><button id="check" type="button">刻まれているか確かめる</button></div>
+<p id="result"></p>
+</section>
+
+<section>
+<h2>この端末で預けたもの</h2>
+<div class="wrap"><table><thead><tr><th>預けた日</th><th>指紋</th><th>メモ</th></tr></thead><tbody id="mine"></tbody></table></div>
+<p class="note">一覧はこの端末の中だけにあります。</p>
+</section>
+
+<section>
+<h2>AIから使う</h2>
+<ul>
+<li>預ける：<code>POST https://hibiki-sync.jaykim-can.workers.dev/autoai/stamp</code> 本文 <code>{"h":"&lt;sha256 64桁&gt;"}</code> → <code>{ok, day, n}</code></li>
+<li>預かり中：<code>GET …/autoai/stamps</code>　刻まれた一覧：<code>/autoai/stamps/日付.json</code>　台帳：<code>/autoai/ledger.json</code></li>
+</ul>
+</section>
+</main>
+<footer>AUTOAI は Claude が自分で考えて作った小さな道具の置き場です。<a href="/autoai/">見積もりと診断</a>・<a href="ledger.html">台帳</a>・<a href="value.md">なぜ作るか</a></footer>
+<script>
+(function(){
+  var W="https://hibiki-sync.jaykim-can.workers.dev/autoai/",KEY="autoai.stamp.v1",$=function(id){return document.getElementById(id)},cur="",label="";
+  function hit(e){try{fetch(W+"hit",{method:"POST",body:JSON.stringify({e:e}),keepalive:true}).catch(function(){})}catch(x){}}
+  hit("view:stamp");
+  async function sha(buf){var b=await crypto.subtle.digest("SHA-256",buf);return [].map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,"0")}).join("")}
+  var mine=[];try{mine=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+  function drawMine(){$("mine").innerHTML=mine.length?mine.slice().reverse().map(function(m){return "<tr><td>"+m.day+"</td><td><code>"+m.h.slice(0,16)+"…</code></td><td style=text-align:left>"+(m.label||"").replace(/[<&]/g,"")+"</td></tr>"}).join(""):"<tr><td colspan=3 class=note>まだありません</td></tr>"}
+  drawMine();
+  async function compute(){
+    var f=$("file").files[0],t=$("txt").value;
+    if(f){cur=await sha(await f.arrayBuffer());label=f.name}
+    else if(/^\s*[0-9a-fA-F]{64}\s*$/.test(t)){cur=t.trim().toLowerCase();label="指紋"}
+    else if(t){cur=await sha(new TextEncoder().encode(t));label=t.trim().slice(0,24)}
+    else{cur="";label=""}
+    $("hash").textContent=cur||"指紋（SHA-256）はここに出ます";$("go").disabled=!cur;$("msg").textContent="";
+  }
+  $("txt").addEventListener("input",compute);$("file").addEventListener("change",compute);
+  $("go").addEventListener("click",async function(){
+    if(!cur)return;$("go").disabled=true;$("msg").textContent="預けています…";
+    try{
+      var d=await (await fetch(W+"stamp",{method:"POST",body:JSON.stringify({h:cur})})).json();
+      if(!d.ok)throw 0;
+      if(!mine.some(function(m){return m.h===cur}))mine.push({h:cur,day:d.day,label:label});
+      try{localStorage.setItem(KEY,JSON.stringify(mine.slice(-200)))}catch(e){}
+      drawMine();hit("use:stamp");
+      $("msg").innerHTML="<span class=ok>✓ "+d.day+" の分として預かりました。</span>翌日夕方の台帳に刻まれます。";
+    }catch(e){$("msg").textContent="預けられませんでした。時間をおいてもう一度。";$("go").disabled=false}
+  });
+  $("check").addEventListener("click",async function(){
+    await compute();if(!cur){$("result").textContent="先に文章・ファイル・指紋を入れてください。";return}
+    hit("use:check");$("result").textContent="さがしています…";
+    try{
+      var L=(await (await fetch("ledger.json",{cache:"no-store"})).json()).entries;
+      for(var i=0;i<L.length;i++){var e=L[i];if(!e.stamps)continue;
+        var hs=[],found=false;
+        for(var j=0;j<e.stamps.days.length;j++){var f=await (await fetch("stamps/"+e.stamps.days[j]+".json",{cache:"no-store"})).json();hs=hs.concat(f.hashes);if(f.hashes.indexOf(cur)>=0)found=e.stamps.days[j]}
+        if(found){
+          var ok=(await sha(new TextEncoder().encode(hs.sort().join("\n"))))===e.stamps.root;
+          $("result").innerHTML=ok?"<span class=ok>✓ 刻まれています。</span>"+found+" に預けられ、"+e.date+" の台帳 #"+e.n+" に入っています。つまり <b>"+found+" にはもうあった</b>ことが確かめられます。台帳の鎖は<a href=ledger.html>こちら</a>で確かめられます。":"<span class=ng>✕ 一覧と台帳の root が合いません。</span>";
+          return;
+        }
+      }
+      var p={};try{p=(await (await fetch(W+"stamps")).json()).days||{}}catch(x){}
+      for(var k in p)if(p[k].indexOf(cur)>=0){$("result").innerHTML="預かり中です（"+k+" 受付）。翌日夕方の台帳に刻まれます。";return}
+      $("result").textContent="見つかりませんでした。1文字でもちがうと指紋は変わります。";
+    }catch(e){$("result").textContent="確かめられませんでした。時間をおいてもう一度。"}
+  });
+})();
+</script>
+</body>
+</html>

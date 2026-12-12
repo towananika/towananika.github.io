@@ -54,6 +54,13 @@ WEBだけで、Claude がこれを安く再現できる形は **「毎日1回、
 
 **注意**：GitHub Pages はアクセス記録が見えないので、「使われたか・払われそうか」が測れない。測るなら、既存の Cloudflare worker で数を数える小さな仕組みを1つ足す（安い）。
 
+## 5. 追記（2026-12-12）：特異点のあとも需要が絶えないもの
+
+あなたの言葉：「特異点になっても需要が耐えないものを作ってほしい」。
+AIが何でも安く作れるようになると、作られたもの自体の値は下がる。下がらないのは、**あとから作れないもの**＝「過去のある日にそれがあった」という記録と、それを**だれでも確かめられる**こと。作られたものが増えるほど「どれが先か・本物か」を示す需要は増える。
+そこで道Bの台帳を土台に **存在証明（`stamp.html`）** を作った。人もAIも、指紋（SHA-256）だけを預ければ、翌日の台帳に刻まれる。中身は送らない。
+台帳・診断・存在証明が使われているかは **分析（`stats.html`）** で日ごとに見る。
+
 ## 出典
 - Menlo Ventures「2026: The State of Consumer AI」 https://menlovc.com/perspective/2026-the-state-of-consumer-ai/
 - 「What AI agents actually pay for: six weeks of data from 101 pay-per-call endpoints」 https://dev.to/karim_gueye_48291b6fc720c/what-ai-agents-actually-pay-for-six-weeks-of-data-from-101-pay-per-call-endpoints-1bd2
@@ -73,4 +80,5 @@ claim: 人∩AI = 正確・新しい・出典つき・構造化データ | src: 
 claim: 道B = 毎日ハッシュ連鎖の公開台帳, 時間=希少性, 独自トークン発行はしない | src: this analysis | conf: med
 claim: rank 1=AI代診断+prices.json 2=ledger.json(先に始める) 3=AIL作成フォーム 4=index.json+llms.txt 5=支払い窓口(後) | src: this analysis | conf: med
 claim: Pages=アクセス記録なし→測定は worker 要 | src: GitHub Pages | conf: high
+claim: 特異点後も残る需要 = あとから作れない過去の記録+だれでも検証 → 存在証明(stamp.html)を旗艦に | src: user 2026-12-12「特異点になっても需要が耐えないもの」 | conf: med
 ```
