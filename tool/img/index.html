@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>画像の変換・圧縮（HEIC→JPG）— 送らない・無料・回数無制限 | 間合い</title>
+<meta name="description" content="iPhone の HEIC を JPG に、画像を小さく。ファイルはどこにも送らず、ブラウザの中だけで処理します。登録なし・広告なし・回数無制限。">
+<link rel="canonical" href="https://towananika.github.io/tool/img/">
+<meta property="og:site_name" content="間合い / Maai">
+<meta property="og:title" content="画像の変換・圧縮 — 送らない・無料・回数無制限">
+<meta property="og:url" content="https://towananika.github.io/tool/img/">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<style>
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --line:#e2dac8; --text:#2b2924; --muted:#8a8271; --wood:#93704b; --sea:#5b7d8a; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --line:#38332a; --text:#e8e2d6; --muted:#9a917f; --wood:#c19a70; --sea:#8fb0bd; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); line-height:1.6;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP","Noto Sans KR",sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:20px 16px 60px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  header a { color:var(--muted); text-decoration:none; font-size:14px; }
+  .langs button { background:none; border:1px solid var(--line); color:var(--muted); border-radius:999px; padding:3px 10px; font-size:13px; cursor:pointer; }
+  .langs button[aria-pressed="true"] { color:var(--text); border-color:var(--wood); }
+  h1 { font-size:26px; margin:18px 0 4px; }
+  .lead { color:var(--muted); margin:0 0 16px; font-size:15px; }
+  .safe { background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--sea); border-radius:10px; padding:10px 14px; font-size:14px; margin-bottom:18px; }
+  section.card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .drop { display:block; border:2px dashed var(--line); border-radius:10px; padding:22px 12px; text-align:center; color:var(--muted); cursor:pointer; }
+  .drop.over { border-color:var(--wood); color:var(--text); }
+  .drop input { display:none; }
+  .opts { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .opts label { font-size:14px; display:block; }
+  select, input[type=range] { width:100%; }
+  select { padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text); font-size:15px; margin-top:4px; }
+  .q { grid-column:1 / -1; }
+  ul.files { list-style:none; padding:0; margin:12px 0; }
+  ul.files li { display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  ul.files img { width:44px; height:44px; object-fit:cover; border-radius:6px; background:var(--line); flex:none; }
+  ul.files .nm { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  ul.files .sz { color:var(--muted); font-size:12.5px; white-space:nowrap; }
+  ul.files .sz b { color:var(--sea); }
+  ul.files a { color:var(--sea); font-weight:700; white-space:nowrap; }
+  ul.files .err { color:#c0392b; font-size:12.5px; }
+  .go { width:100%; margin-top:14px; padding:13px; border:0; border-radius:10px; background:var(--wood); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
+  .go.sub { background:none; color:var(--text); border:1px solid var(--line); font-weight:400; }
+  .go:disabled { opacity:.45; cursor:default; }
+  .msg { margin-top:10px; font-size:14px; min-height:1.4em; }
+  footer { margin-top:28px; color:var(--muted); font-size:13px; }
+  footer a { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a href="../" data-t="home">← 間合い</a>
+    <div class="langs"><button data-l="ko">한국어</button> <button data-l="ja">日本語</button> <button data-l="en">EN</button></div>
+  </header>
+  <h1 data-t="title">画像の変換・圧縮</h1>
+  <p class="lead" data-t="lead">iPhone の HEIC を JPG に。写真を小さく。何枚でも。</p>
+  <div class="safe" data-t="safe">🔒 画像はどこにも送りません。すべてこの端末のブラウザの中で処理します。登録なし・広告なし・回数無制限。</div>
+
+  <section class="card">
+    <label class="drop" id="drop">
+      <input type="file" id="file" multiple accept="image/*,.heic,.heif">
+      <span data-t="drop">ここに画像（HEIC・JPG・PNG・WebP）を置くか、タップして選ぶ</span>
+    </label>
+    <div class="opts">
+      <label><span data-t="fmt">保存の形</span>
+        <select id="fmt"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></label>
+      <label><span data-t="max">長い辺の最大</span>
+        <select id="max"><option value="0" data-t="orig">元のまま</option><option value="3840">3840 px</option><option value="2560">2560 px</option><option value="1920" selected>1920 px</option><option value="1280">1280 px</option><option value="800">800 px</option></select></label>
+      <label class="q"><span data-t="quality">画質</span> <span id="qv">80</span>%
+        <input type="range" id="q" min="40" max="100" step="5" value="80"></label>
+    </div>
+    <ul class="files" id="list"></ul>
+    <button class="go" id="go" disabled data-t="go">変換する</button>
+    <button class="go sub" id="all" hidden data-t="all">全部保存</button>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </section>
+
+  <footer>
+    <span data-t="foot">しくみ：ブラウザの画像機能と heic2any（MIT）をこのサイトに置いて使っています。通信は最初にページを開くときだけです。</span>
+    · <a href="../pdf/" data-t="toPdf">PDF の結合・取り出しはこちら</a>
+  </footer>
+</main>
+<script>
+(function () {
+  var T = {
+    ja: { home:"← 間合い", title:"画像の変換・圧縮", lead:"iPhone の HEIC を JPG に。写真を小さく。何枚でも。",
+      safe:"🔒 画像はどこにも送りません。すべてこの端末のブラウザの中で処理します。登録なし・広告なし・回数無制限。",
+      drop:"ここに画像（HEIC・JPG・PNG・WebP）を置くか、タップして選ぶ", fmt:"保存の形", max:"長い辺の最大", orig:"元のまま", quality:"画質",
+      go:"変換する", all:"全部保存", working:"変換中… {i}/{n}", done:"{n} 枚できました。合計 {a} → {b}（{p}% 減）", save:"保存", bad:"読めませんでした",
+      foot:"しくみ：ブラウザの画像機能と heic2any（MIT）をこのサイトに置いて使っています。通信は最初にページを開くときだけです。", toPdf:"PDF の結合・取り出しはこちら" },
+    ko: { home:"← 마아이", title:"이미지 변환·압축", lead:"아이폰 HEIC를 JPG로. 사진을 작게. 몇 장이든.",
+      safe:"🔒 이미지를 어디에도 보내지 않습니다. 모든 처리는 이 기기의 브라우저 안에서만 합니다. 가입 없음 · 광고 없음 · 횟수 무제한.",
+      drop:"여기에 이미지(HEIC·JPG·PNG·WebP)를 놓거나 눌러서 선택", fmt:"저장 형식", max:"긴 변 최대", orig:"원본 그대로", quality:"화질",
+      go:"변환하기", all:"모두 저장", working:"변환 중… {i}/{n}", done:"{n}장 완료. 합계 {a} → {b} ({p}% 감소)", save:"저장", bad:"읽을 수 없습니다",
+      foot:"구조: 브라우저의 이미지 기능과 heic2any (MIT)를 이 사이트에 두고 씁니다. 통신은 처음 페이지를 열 때뿐입니다.", toPdf:"PDF 합치기·추출은 여기" },
+    en: { home:"← Maai", title:"Convert & compress images", lead:"iPhone HEIC to JPG. Make photos smaller. As many as you like.",
+      safe:"🔒 Your images are never uploaded. Everything runs inside this browser on your device. No sign-up, no ads, no limits.",
+      drop:"Drop images (HEIC, JPG, PNG, WebP) here or tap to choose", fmt:"Save as", max:"Longest side", orig:"Original", quality:"Quality",
+      go:"Convert", all:"Save all", working:"Converting… {i}/{n}", done:"{n} done. Total {a} → {b} ({p}% smaller)", save:"Save", bad:"Could not read",
+      foot:"How: the browser's own image features plus heic2any (MIT), hosted on this site. The only network use is loading this page.", toPdf:"Merge or extract PDFs" }
+  };
+  var KEY = "pace-lang", lang = localStorage.getItem(KEY);
+  if (!T[lang]) {
+    lang = "en";
+    var ls = navigator.languages || [navigator.language || ""];
+    for (var i = 0; i < ls.length; i++) { var c = (ls[i] || "").slice(0, 2).toLowerCase(); if (T[c]) { lang = c; break; } }
+  }
+  function t(k, v) { var s = T[lang][k] || T.ja[k] || k; for (var p in v) s = s.replace("{" + p + "}", v[p]); return s; }
+  var $ = function (id) { return document.getElementById(id); };
+  var files = [], results = [], input = $("file"), list = $("list"), go = $("go"), msg = $("msg");
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t(el.getAttribute("data-t")); });
+    document.querySelectorAll(".langs button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.l === lang); });
+    render();
+  }
+  document.querySelectorAll(".langs button").forEach(function (b) {
+    b.addEventListener("click", function () { lang = b.dataset.l; localStorage.setItem(KEY, lang); applyLang(); });
+  });
+  function fmt(b) { return b < 1024 * 1024 ? Math.max(1, Math.round(b / 1024)) + " KB" : (b / 1048576).toFixed(1) + " MB"; }
+  function render() {
+    list.innerHTML = "";
+    files.forEach(function (f, i) {
+      var r = results[i], li = document.createElement("li");
+      li.innerHTML = '<img alt=""><span class="nm"></span><span class="sz"></span>';
+      li.querySelector(".nm").textContent = f.name;
+      var sz = li.querySelector(".sz");
+      if (r && r.err) { sz.className = "err"; sz.textContent = t("bad"); }
+      else if (r) {
+        li.querySelector("img").src = r.url;
+        sz.innerHTML = fmt(f.size) + " → <b>" + fmt(r.blob.size) + "</b>";
+        var a = document.createElement("a"); a.href = r.url; a.download = r.name; a.textContent = t("save"); li.appendChild(a);
+      } else sz.textContent = fmt(f.size);
+      list.appendChild(li);
+    });
+    go.disabled = !files.length;
+    $("all").hidden = results.filter(function (r) { return r && !r.err; }).length < 2;
+  }
+  function add(fl) {
+    var arr = Array.prototype.slice.call(fl).filter(function (f) { return /^image\//.test(f.type) || /\.(heic|heif)$/i.test(f.name); });
+    results.forEach(function (r) { if (r && r.url) URL.revokeObjectURL(r.url); });
+    files = files.concat(arr); results = []; msg.textContent = ""; render();
+  }
+  input.addEventListener("change", function () { add(input.files); input.value = ""; });
+  var drop = $("drop");
+  ["dragenter", "dragover"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
+  drop.addEventListener("drop", function (e) { add(e.dataTransfer.files); });
+  $("q").addEventListener("input", function () { $("qv").textContent = this.value; });
+
+  var heicLib = null;
+  function loadHeic() {
+    if (!heicLib) heicLib = new Promise(function (ok, ng) {
+      var s = document.createElement("script"); s.src = "../lib/heic2any.min.js";
+      s.onload = function () { ok(window.heic2any); }; s.onerror = ng; document.head.appendChild(s);
+    });
+    return heicLib;
+  }
+  function isHeic(f) { return /heic|heif/i.test(f.type) || /\.(heic|heif)$/i.test(f.name); }
+  function decode(f) {
+    return createImageBitmap(f).catch(function (e) {
+      if (!isHeic(f)) throw e;
+      return loadHeic().then(function (h) { return h({ blob: f, toType: "image/png" }); })
+        .then(function (b) { return createImageBitmap(Array.isArray(b) ? b[0] : b); });
+    });
+  }
+  function convert(f, type, max, q) {
+    return decode(f).then(function (bmp) {
+      var w = bmp.width, h = bmp.height, s = max && Math.max(w, h) > max ? max / Math.max(w, h) : 1;
+      var c = document.createElement("canvas"); c.width = Math.round(w * s); c.height = Math.round(h * s);
+      var ctx = c.getContext("2d");
+      if (type === "image/jpeg") { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); }
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(bmp, 0, 0, c.width, c.height);
+      if (bmp.close) bmp.close();
+      return new Promise(function (ok, ng) { c.toBlob(function (b) { b ? ok(b) : ng(new Error("encode")); }, type, q); });
+    });
+  }
+  go.addEventListener("click", function () {
+    var type = $("fmt").value, max = +$("max").value, q = +$("q").value / 100;
+    var ext = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" }[type];
+    results.forEach(function (r) { if (r && r.url) URL.revokeObjectURL(r.url); });
+    results = []; go.disabled = true;
+    var n = files.length;
+    files.reduce(function (p, f, i) {
+      return p.then(function () {
+        msg.textContent = t("working", { i: i + 1, n: n });
+        return convert(f, type, max, q).then(function (b) {
+          results[i] = { blob: b, url: URL.createObjectURL(b), name: f.name.replace(/\.[^.]+$/, "") + ext };
+        }, function () { results[i] = { err: true }; });
+      }).then(render);
+    }, Promise.resolve()).then(function () {
+      var ok = results.filter(function (r) { return !r.err; }), a = 0, b = 0;
+      files.forEach(function (f, i) { if (!results[i].err) { a += f.size; b += results[i].blob.size; } });
+      msg.textContent = ok.length ? t("done", { n: ok.length, a: fmt(a), b: fmt(b), p: Math.max(0, Math.round((1 - b / a) * 100)) }) : "";
+      if (ok.length === 1) { var r = ok[0], el = document.createElement("a"); el.href = r.url; el.download = r.name; document.body.appendChild(el); el.click(); el.remove(); }
+      render();
+    });
+  });
+  $("all").addEventListener("click", function () {
+    results.filter(function (r) { return r && !r.err; }).forEach(function (r, k) {
+      setTimeout(function () { var el = document.createElement("a"); el.href = r.url; el.download = r.name; document.body.appendChild(el); el.click(); el.remove(); }, k * 350);
+    });
+  });
+  applyLang();
+})();
+</script>
+</body>
+</html>
