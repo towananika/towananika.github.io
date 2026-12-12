@@ -28,7 +28,8 @@
       const band = { A1: 100, A2: 100, B1: 200, 'B1+': 200, B2: 300, 'B2+': 300 }, seen = {};
       PACKS.en.levels.forEach(l => l.subjects.forEach(sj => {
         const b = band[sj.cefr || l.cefr || 'C1'] || 400; if (!sj.code) seen[b] = (seen[b] || 0) + 1;
-        const code = sj.code || 'ENG ' + (b + seen[b]) + (sj.hard ? 'H' : '');
+        // 番号はデータに書く（2026-12-12 科目コードの決まり）。英語学科の教養（GEN、バラエティ以外）は、この一覧では前から ENG で出している（1月版から英語学科でも ENG）
+        const code = sj.code ? (sj.cat === 'gen' && !sj.variety ? sj.code.replace(/^GEN /, 'ENG ') : sj.code) : 'ENG ' + (b + seen[b]) + (sj.hard ? 'H' : '');
         if (sj.soon || sj.xl || !(sj.units || []).length || have.has(sj.id) || !code.startsWith('ENG ')) return;
         have.add(sj.id);
         const host = PACKS[UNI].levels.find(x => x.id === l.id) || PACKS[UNI].levels[0];
@@ -1126,9 +1127,16 @@
     const band = { A1: 100, A2: 100, B1: 200, 'B1+': 200, B2: 300, 'B2+': 300 }, seen = {};   // 6段階（2026-12-04 ひびき）：B1+・B2+ は同じ帯
     curriculum(p).forEach(l => l.subjects.forEach(sj => {
       const lv = sj.cefr || l.cefr || 'C1', b = band[lv] || 400; if (!sj.code) seen[b] = (seen[b] || 0) + 1;   // 自分の番号がある科目（第二外国語・バラエティ）は、ほかの番号をずらさない
-      out.push({ sj, l, lv, code: sj.code || ((sj.cat === 'gen' ? 'GEN ' : 'ENG ') + (b + seen[b]) + (sj.hard ? 'H' : '')) });   // 第二外国語は SPA 101 など自分の番号
+      out.push({ sj, l, lv, code: edCode(p, sj) || sj.code || ((sj.cat === 'gen' ? 'GEN ' : 'ENG ') + (b + seen[b]) + (sj.hard ? 'H' : '')) });   // 第二外国語は SPA 101 など自分の番号。番号のない科目はもうない（2026-12-12 にデータへ書いた）。新しい科目には必ず code を書く
     }));
     return (p._sj = out);
+  }
+  /* 科目コードも版ごと（2026-12-12 ひびき「科目コードに関するルールを決めよう」→「決める・1月版で直す」）：data/ed/ の TW_ED[科目][版].code があれば、
+     その学生の版（受け始めた版、なければ今月の版）のコードを出す。中の id は変えないので記録はそのまま。決まりは METHOD.md「科目コードの決まり」 */
+  function edCode(p, sj) {
+    const E = sj && (window.TW_ED || {})[sj.id]; if (!E) return '';
+    let e = ''; try { e = edTook(p, sj.id) || edFor(sj, today().slice(0, 7)); } catch (_) { e = ''; }
+    return (E[e] || {}).code || '';
   }
   const infoOf = (p, id) => sjInfo(p).find(x => x.sj.id === id);
   /* 科目の版（2026-12-05 ひびき「同じ科目でも、年度と学期によって内容は改善される」「講座の内容は毎月修正または変更される、変更されないこともある」）
@@ -1655,7 +1663,7 @@
   /* 学部は学位の系列に合わせる（2026-12-07 ひびき「その系列に合わせて学部を追加しよう」）：人文・社会科学・理学・工学・医療保健・専門職（経営・法・教育）・芸術、と分野をまたぐ教養学部。
      健康科学科は理学部→医療保健学部、法学科は社会科学部→法学部（専門職学部は 2026-12-07 ひびき「経営学部、法学部、教育学部は別々に」で3つに分けた）、メディア制作学科は人文学部→芸術学部へ。学科がまだない学部は、学部と学科のページで「これから開く学部」にまとめる */
   /* 健康科学科は理学部に戻した（2026-12-07 ひびき「理学部に入れよう」）。医療保健学部・医療保健大学は、免許につながる課程を作るときに改めて作る */
-  const KEI = [['hum', '人文学部', ['HUM', 'PHI', 'HIS', 'LIT', 'LIN', 'KOR', 'JPN', 'CHN', 'ENG', 'ANG', 'REL']], ['soc', '社会科学部', ['ECO', 'PSY', 'SOC', 'ANT']], ['nat', '理学部', ['SCI', 'BIO', 'STA', 'HSC']], ['eng', '工学部', ['AI']], ['bus', '経営学部', ['BUS']], ['law', '法学部', ['LAW']], ['edu', '教育学部', ['EDU']], ['art', '芸術学部', ['ART']], ['gen', '教養学部', ['LAS', 'LA', 'GEN', 'xl', 'etc']]];
+  const KEI = [['hum', '人文学部', ['HUM', 'PHI', 'HIS', 'LIT', 'LIN', 'KOR', 'JPN', 'CHN', 'ENG', 'ANG', 'REL']], ['soc', '社会科学部', ['ECO', 'PSY', 'SOC', 'ANT']], ['nat', '理学部', ['SCI', 'PHY', 'BIO', 'STA', 'HSC']], ['eng', '工学部', ['AI']], ['bus', '経営学部', ['BUS']], ['law', '法学部', ['LAW']], ['edu', '教育学部', ['EDU']], ['art', '芸術学部', ['ART']], ['gen', '教養学部', ['LAS', 'LA', 'GEN', 'xl', 'etc']]];
   /* 学位名は学部ごと（2026-12-06 ひびき「ICU の方法に従う」「学部別にするんじゃない？」）：学位名は主専攻の学部で決まり、専攻名は証書に別の行で書く（ICU の 学士（教養）＋メジャー と同じ形）。
      専攻がそろっていない（自由専攻）卒業は 学士（教養）。二重専攻でも学位は1つで、主専攻の学部の名前。準学士は今までどおり */
   const FAC_DEG = { hum: ['学士（人文学）', 'Bachelor of Arts'], soc: ['学士（社会科学）', 'Bachelor of Arts'], nat: ['学士（理学）', 'Bachelor of Science'], eng: ['学士（工学）', 'Bachelor of Engineering'], bus: ['学士（経営学）', 'Bachelor of Business Administration'], law: ['学士（法学）', 'Bachelor of Arts'], edu: ['学士（教育学）', 'Bachelor of Arts'], art: ['学士（芸術学）', 'Bachelor of Arts'], gen: ['学士（教養）', 'Bachelor of Arts'] };
@@ -1679,7 +1687,7 @@
     ENG: [['biz', 'ビジネス・金融の英語', /ビジネス|金融|経済|交渉|Numbers/], ['ling', '英語学（音・語・文法）', /英語語彙|音声学|形態論|語根|つづり|文法|ゲルマン|ラテン|まちがえやすい音/], ['rw', '読む・書く', /Reading|Writing|講読|要約|Paper|長文|読む|原書|ニュアンス|翻訳/], ['sp', '話す・聞く', /語彙|物語|会話|Speaking|リスニング|議論|ディスカッション|プレゼン|生活|医療|聞き取る|通訳/]] };
   const majorOf = x => { const f = String(x.code).split(' ')[0], ms = MAJ[f]; if (!ms) return ''; const c = String(x.code).replace(/H$/, ''); const m = ms.find(([, , r]) => Array.isArray(r) ? r.includes(c) : r.test(x.sj.title || '')); return m ? m[0] : ''; };
   const keiOf = f => (KEI.find(k => k[2].includes(f)) || KEI[KEI.length - 1])[0];
-  const FLD = { ECO: ['💰', '経済学'], PSY: ['🧠', '心理学'], HUM: ['🧍', '人間学'], SCI: ['🔬', '自然科学'], HIS: ['🏺', '歴史'], LA: ['🧭', '教養の基礎'], LIN: ['🗣️', '言語学'], STA: ['📊', '統計'], LIT: ['📚', '文学'], PHI: ['🤔', '哲学'], AI: ['🤖', 'AI'], BIO: ['🧬', '生物学'], SOC: ['👥', '社会学'], ANT: ['🌏', '人類学'], KOR: ['🇰🇷', '韓国学'], JPN: ['🇯🇵', '日本学'], CHN: ['🏮', '中国語圏'], GEN: ['🎨', '幅広いテーマ'], ENG: ['🔤', '英語'], ANG: ['🗽', '英語圏地域'], LAS: ['🧩', '教養学'], LAW: ['⚖️', '法学'], REL: ['🕊️', '宗教学'], HSC: ['🩺', '健康科学'], BUS: ['📈', '経営学'], EDU: ['🍎', '教育学'], ART: ['🎨', '芸術学'] };
+  const FLD = { ECO: ['💰', '経済学'], PSY: ['🧠', '心理学'], HUM: ['🧍', '人間科学'], SCI: ['🔬', '自然科学'], PHY: ['⚛️', '物理学'], HIS: ['🏺', '歴史'], LA: ['🧭', '教養の基礎'], LIN: ['🗣️', '言語学'], STA: ['📊', '統計'], LIT: ['📚', '文学'], PHI: ['🤔', '哲学'], AI: ['🤖', 'AI'], BIO: ['🧬', '生物学'], SOC: ['👥', '社会学'], ANT: ['🌏', '人類学'], KOR: ['🇰🇷', '韓国学'], JPN: ['🇯🇵', '日本学'], CHN: ['🏮', '中国語圏'], GEN: ['🎨', '幅広いテーマ'], ENG: ['🔤', '英語'], ANG: ['🗽', '英語圏地域'], LAS: ['🧩', '教養学'], LAW: ['⚖️', '法学'], REL: ['🕊️', '宗教学'], HSC: ['🩺', '健康科学'], BUS: ['📈', '経営学'], EDU: ['🍎', '教育学'], ART: ['🎨', '芸術学'] };
   /* 芸術学部は学科を1つ（芸術学）にした（2026-12-07 ひびき「芸術学部のメディア制作は専攻に入れてシンプルにしよう。できれば学部だけにする」）：MDA の科目は ART のコードに。以下はもとのメディア制作学科のねらい（今は芸術学の中身）。
      メディア制作学科 MDA（2026-12-06 ひびき「YouTube 学科ではなくて放送コンテンツ学科、何かを作る学科」）：動画・放送・音声・文章などを「作る」学科。道具の名前ではなく作る力（企画・構成・撮影・編集・音・伝え方・著作権と倫理）。
      ねらい（ひびき「消費する側として楽しいから、ちょっと知っていればもっと消費者として楽しめる」）：まず作り手の目で見る力（なぜおもしろいか・どう作られたか）。作るのは短く試す程度。だから選択問題でも学べる科目から
@@ -1829,7 +1837,7 @@
       <p>とわな大学の4年は、大学院の準備ではなく、学んだことを<b>実際に使える力に仕上げる</b>1年です。<b>4年だけの必修科目はありません。</b>卒業に必要なのは、上の単位だけです。</p>
       <table class="tr ureq"><tbody>
         <tr><th>実践を深める<span class="small">おすすめ</span></th><td>専攻の300番台と、つながる他学科の300番台の科目。仕事や暮らしで使う力を仕上げます。</td></tr>
-        <tr><th>分野をつなぐ<span class="small">選択</span></th><td>LA 410 学際研究：実際の問題を、2つ以上の分野を合わせて考えます。</td></tr>
+        <tr><th>分野をつなぐ<span class="small">選択</span></th><td>学際研究：実際の問題を、2つ以上の分野を合わせて考えます。</td></tr>
         <tr><th>まとめの作品<span class="small">選択</span></th><td>LA 490 卒業プロジェクト：実践のプロジェクト（問題を解く・何かをつくる）か、研究論文のどちらかで、学びを1つの作品にします。研究員や大学院を考える人に向いています。</td></tr>
         <tr><th>のこりの単位</th><td>教養選択や、興味のある科目を自由に。</td></tr></tbody></table>
       <p class="small">科目の一覧で「4年」の学期に置かれている科目も、とるかどうかは自分で決めます。</p>
@@ -5250,14 +5258,14 @@
   /* 知識ツリー（2026-12-05 ひびき「学科ページ…学ぶことや教育課程、知識ツリーが見えて、自分の適性とつなぐように」）
      分野ごとに 入門 → 基礎 → 中級 の段。上の段を学ぶと下の段へ進める。済み ✓・学習中 ●・ここから ▶・まだ ○・準備中 …
      英語学科は p.fields、教養などは科目番号の頭（PSY・ECO…）で分野を分け、番号の百の位で段を決める（100 入門・200 基礎・300/400 中級） */
-  const PFX = { LA: ['🎓', '教養の基礎', 'Liberal Arts core'], HUM: ['🧍', '人間学', 'Human Studies'], PSY: ['🧠', '心理学', 'Psychology'], ECO: ['💰', '経済学', 'Economics'],
+  const PFX = { LA: ['🎓', '教養の基礎', 'Liberal Arts core'], HUM: ['🧍', '人間科学', 'Human Sciences'], PSY: ['🧠', '心理学', 'Psychology'], ECO: ['💰', '経済学', 'Economics'],
     SCI: ['🔬', '科学', 'Science'], HIS: ['🏛️', '歴史学', 'History'], LIN: ['🔤', '言語学', 'Linguistics'], STA: ['📊', '統計学', 'Statistics'], PHI: ['🤔', '哲学', 'Philosophy'],
     LIT: ['📖', '文学', 'Literature'], BIO: ['🧬', '生物学', 'Biology'], SOC: ['👥', '社会学', 'Sociology'], ANT: ['🌏', '人類学', 'Anthropology'], ART: ['🎨', '芸術', 'Arts'],
-    ENV: ['🌿', '環境学', 'Environment'], DAT: ['💻', 'データ', 'Data'], POL: ['⚖️', '政治学', 'Political Science'], AI: ['🤖', '人工知能', 'Artificial Intelligence'],
+    ENV: ['🌿', '環境学', 'Environment'], PHY: ['⚛️', '物理学', 'Physics'], REL: ['🕊️', '宗教学', 'Religious Studies'], DAT: ['💻', 'データ', 'Data'], POL: ['⚖️', '政治学', 'Political Science'], AI: ['🤖', '人工知能', 'Artificial Intelligence'],
     KOR: ['🇰🇷', '韓国学', 'Korean Studies'], JPN: ['🗾', '日本学', 'Japanese Studies'], CHN: ['🏮', '中国語圏研究', 'Chinese Studies'] };
   const KST = [['入門', 'Intro'], ['基礎', 'Basic'], ['中級', 'Intermediate'], ['その先', 'Beyond']];
   const KAREA = [[['PSY', 'HUM'], 'mind', '🧠', '心と人間', 'Mind and people'], [['ECO', 'SOC', 'POL', 'ANT'], 'soc', '💰', '社会とお金', 'Society and money'],
-    [['SCI', 'BIO', 'ENV'], 'nat', '🔬', '自然と科学', 'Nature and science'], [['HIS', 'ART', 'LIT', 'KOR', 'JPN', 'CHN'], 'cul', '🏛️', '歴史と文化', 'History and culture'],
+    [['SCI', 'PHY', 'BIO', 'ENV'], 'nat', '🔬', '自然と科学', 'Nature and science'], [['HIS', 'REL', 'ART', 'LIT', 'KOR', 'JPN', 'CHN'], 'cul', '🏛️', '歴史と文化', 'History and culture'],
     [['LA', 'LIN', 'PHI'], 'think', '🔤', 'ことばと考え方', 'Language and thinking'], [['STA', 'DAT', 'AI'], 'data', '📊', 'データとAI', 'Data and AI']];
   function ktreeHtml(d, L, ja) {
     const xs = sjInfo(d).filter(x => !x.sj.xl), enr = !!(S.reg && S.reg[d.id] && S.reg[d.id].term), mine = enr && S.lang === d.id;
@@ -5733,7 +5741,7 @@
         learning: `<h2 class="group">時間の使い方</h2><ul class="strl"><li>マイページの「わたしの週」で、学ぶ曜日を決めておくと続けやすくなります。授業は週ごとに分かれていて、遅れても受けられます。</li><li>長く1回より、短く何回も。1回20〜30分で区切ると、覚えたことが残りやすくなります。</li></ul>
         <h2 class="group">覚えて、思い出す</h2><ul class="strl"><li>読み返すより、思い出すほうが記憶に残ります（テスト効果）。講のおわりの小テストと「今日の復習」を使ってください。</li><li>まちがえた問題は、数日あけてもう一度。間をあけるほど長く残ります。</li></ul>
         <h2 class="group">期末試験の準備</h2><ul class="strl"><li>期末は学習目標ごとに出ます。シラバスの目標を1つずつ「自分の言葉で説明できるか」で確かめます。</li><li>練習テストで80点に届いてから受けると安心です。</li></ul>
-        <h2 class="group">書くこと</h2><ul class="strl"><li>言いたいことを先に1文で書き、そのあとに理由と例を書きます。教養の LA 105 学術的文章作法でくわしく学べます。</li></ul>`,
+        <h2 class="group">書くこと</h2><ul class="strl"><li>言いたいことを先に1文で書き、そのあとに理由と例を書きます。教養の「学術的文章作法」でくわしく学べます。</li></ul>`,
         access: `<ul class="strl"><li><b>目にやさしい色</b>：背景は紙のようなあたたかい白です。端末を暗い画面（ダークモード）にすると、とわな大学のページも自動で暗くなります。</li><li><b>文字の大きさ</b>：ブラウザの拡大（スマホは2本の指で広げる、PC は Ctrl と ＋）で大きくできます。ページはくずれません。</li><li><b>音と読み上げ</b>：英語の音は、マイページの「言語と音」で声と速さを選べます。音を出したくないときは消せます。</li><li><b>時間</b>：テストに制限時間はありません。自分のペースで受けられます。</li></ul>
         <p class="small">ほかに使いにくいところがあれば、直していきます。</p>`,
         account: `<h2 class="group">ログイン</h2><ul class="strl"><li>ログインは、Google かメールとパスワードで。とわなにかの全部のサイトで同じアカウントです。</li><li>パスワードを忘れたら、ログインのページの「パスワードを忘れた」から、メールで作り直せます。</li></ul>
