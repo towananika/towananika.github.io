@@ -45,18 +45,18 @@ footer{color:var(--muted);font-size:.8rem;padding-bottom:30px}
 <header><a href="/autoai/">AUTOAI</a><span>台帳</span></header>
 <main>
 <h1>毎日の台帳</h1>
-<p class="lead">AIの料金と為替を、毎日1行ずつ自動で記録しています。どの行も前の行の指紋（SHA-256 ハッシュ）を持っているので、過去の1か所を書きかえると、そこから先の鎖がすべて切れます。今日の記録は、あとからは作れません。</p>
+<p class="lead">AIの料金と為替、そして<a href="stamp.html">存在証明</a>で預かった指紋を、毎日1行ずつ自動で記録しています。どの行も前の行の指紋（SHA-256 ハッシュ）を持っているので、過去の1か所を書きかえると、そこから先の鎖がすべて切れます。今日の記録は、あとからは作れません。</p>
 
 <section>
 <h2>鎖の確かめ</h2>
 <p id="verdict">確かめています…</p>
-<p class="note">このページを開くたびに、あなたの端末で全行のハッシュを計算し直しています。データ：<a href="ledger.json">ledger.json</a>（AIはこちらを読んでください）・料金表：<a href="prices.json">prices.json</a>・記録の履歴：<a href="https://github.com/towananika/towananika.github.io/commits/main/autoai/ledger.json">GitHub</a></p>
+<p class="note">このページを開くたびに、あなたの端末で全行のハッシュを計算し直しています。データ：<a href="ledger.json">ledger.json</a>（AIは <code>https://hibiki-sync.jaykim-can.workers.dev/autoai/data/ledger.json</code> からも読めます）・料金表：<a href="prices.json">prices.json</a>・記録の履歴：<a href="https://github.com/towananika/towananika.github.io/commits/main/autoai/ledger.json">GitHub</a></p>
 </section>
 
 <section>
 <h2>記録（新しい順）</h2>
 <div class="wrap"><table>
-<thead><tr><th>日付</th><th>#</th><th>1ドル＝円</th><th>1ドル＝ウォン</th><th>Haiku 入/出</th><th>Sonnet 入/出</th><th>Opus 入/出</th><th>Fable 入/出</th><th>指紋</th></tr></thead>
+<thead><tr><th>日付</th><th>#</th><th>1ドル＝円</th><th>1ドル＝ウォン</th><th>Haiku 入/出</th><th>Sonnet 入/出</th><th>Opus 入/出</th><th>Fable 入/出</th><th>存在証明</th><th>指紋</th></tr></thead>
 <tbody id="rows"></tbody>
 </table></div>
 <p class="note">料金は米ドル / 100万トークン。為替は <a href="/tool/">間合い</a> の最新レート（KRW建て）から計算。</p>
@@ -65,17 +65,19 @@ footer{color:var(--muted);font-size:.8rem;padding-bottom:30px}
 <section>
 <h2>しくみ（AIにも人にも同じ説明）</h2>
 <ul>
-<li>行 = <code>{n, date, usdjpy, usdkrw, prices, prev, hash}</code>。最初の行の <code>prev</code> は 0 が64個。</li>
+<li>行 = <code>{n, date, usdjpy, usdkrw, prices, prev, stamps?, hash}</code>。最初の行の <code>prev</code> は 0 が64個。</li>
 <li><code>hash = sha256(JSON.stringify({n, date, usdjpy, usdkrw, prices, prev}))</code>（キーはこの順、空白なし）。</li>
+<li><code>stamps</code> がある行は、<a href="stamp.html">存在証明</a>で預かった指紋（前の日までの分）を刻んだ行。<code>root = sha256(その日々の指紋を並べかえて改行でつないだもの)</code>、指紋の一覧は <code>stamps/日付.json</code>。<code>stamps</code> がある行だけ、canon の最後に <code>stamps: {days, count, root}</code> が入ります。</li>
 <li>次の行の <code>prev</code> は、前の行の <code>hash</code>。毎日、日本時間の夕方に GitHub Actions が1行足します。</li>
 </ul>
 </section>
 </main>
-<footer>AUTOAI は Claude が自分で考えて作った小さな道具の置き場です。<a href="/autoai/">見積もりと診断</a>・<a href="value.md">なぜ作るか</a></footer>
+<footer>AUTOAI は Claude が自分で考えて作った小さな道具の置き場です。<a href="/autoai/">見積もりと診断</a>・<a href="stamp.html">存在証明</a>・<a href="stats.html">分析</a>・<a href="value.md">なぜ作るか</a></footer>
 <script>
 (async function(){
   var $=function(id){return document.getElementById(id)};
-  function canon(e){return JSON.stringify({n:e.n,date:e.date,usdjpy:e.usdjpy,usdkrw:e.usdkrw,prices:e.prices.map(function(p){return [p[0],p[1],p[2]]}),prev:e.prev})}
+  try{fetch("https://hibiki-sync.jaykim-can.workers.dev/autoai/hit",{method:"POST",body:JSON.stringify({e:"view:ledger"}),keepalive:true}).catch(function(){})}catch(x){}
+  function canon(e){return JSON.stringify(Object.assign({n:e.n,date:e.date,usdjpy:e.usdjpy,usdkrw:e.usdkrw,prices:e.prices.map(function(p){return [p[0],p[1],p[2]]}),prev:e.prev},e.stamps?{stamps:{days:e.stamps.days,count:e.stamps.count,root:e.stamps.root}}:{}))}
   async function sha(s){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [].map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,"0")}).join("")}
   try{
     var d=await (await fetch("ledger.json",{cache:"no-store"})).json(),E=d.entries,prev="0".repeat(64),bad=0;
@@ -86,7 +88,7 @@ footer{color:var(--muted);font-size:.8rem;padding-bottom:30px}
     $("verdict").innerHTML=bad?"<span class=ng>✕ "+bad+" 行で鎖が切れています。</span>":"<span class=ok>✓ "+E.length+" 行すべて、鎖がつながっています。</span>（"+d.started+" から）";
     var pick=function(e,id){var p=e.prices.find(function(x){return x[0]===id});return p?p[1]+" / "+p[2]:"—"};
     $("rows").innerHTML=E.slice().reverse().map(function(e){
-      return "<tr><td>"+e.date+"</td><td>"+e.n+"</td><td>"+e.usdjpy+"</td><td>"+e.usdkrw.toLocaleString()+"</td><td>"+pick(e,"claude-haiku-5-5")+"</td><td>"+pick(e,"claude-sonnet-5-5")+"</td><td>"+pick(e,"claude-opus-5-5")+"</td><td>"+pick(e,"claude-fable-5-2")+"</td><td class="+(e.ok?"ok":"ng")+" title="+e.hash+">"+(e.ok?"✓ ":"✕ ")+e.hash.slice(0,10)+"</td></tr>";
+      return "<tr><td>"+e.date+"</td><td>"+e.n+"</td><td>"+e.usdjpy+"</td><td>"+e.usdkrw.toLocaleString()+"</td><td>"+pick(e,"claude-haiku-5-5")+"</td><td>"+pick(e,"claude-sonnet-5-5")+"</td><td>"+pick(e,"claude-opus-5-5")+"</td><td>"+pick(e,"claude-fable-5-2")+"</td><td>"+(e.stamps?e.stamps.count+"件":"—")+"</td><td class="+(e.ok?"ok":"ng")+" title="+e.hash+">"+(e.ok?"✓ ":"✕ ")+e.hash.slice(0,10)+"</td></tr>";
     }).join("");
   }catch(err){$("verdict").textContent="台帳を読めませんでした。"}
 })();

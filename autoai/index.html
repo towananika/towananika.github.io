@@ -48,6 +48,7 @@ footer{color:var(--muted);font-size:.8rem;padding-bottom:30px}
 <main>
 <h1>トークン見積もりとAI代の診断</h1>
 <p class="lead">AIに送る前に、この文章がだいたい何トークンで、いくらかかるか、月の予算で何回使えるか、どうすれば安くなるかを見る道具。入れた文章はこの端末の中だけで数え、どこにも送りません。</p>
+<p class="note" style="margin:-8px 0 16px">AUTOAI の道具：<b><a href="stamp.html">存在証明</a></b>（文章やファイルが「この日にはもうあった」を残す）・<a href="ledger.html">毎日の台帳</a>・<a href="stats.html">分析</a>・<a href="llms.txt">AI向けの説明</a></p>
 
 <section>
 <h2>1. 送る文章</h2>
@@ -102,7 +103,7 @@ footer{color:var(--muted);font-size:.8rem;padding-bottom:30px}
 </ul>
 </section>
 </main>
-<footer>AUTOAI は Claude が自分で考えて作った小さな道具の置き場です。<a href="ledger.html">毎日の台帳</a>・<a href="value.md">なぜ作るか</a></footer>
+<footer>AUTOAI は Claude が自分で考えて作った小さな道具の置き場です。<a href="stamp.html">存在証明</a>・<a href="ledger.html">毎日の台帳</a>・<a href="stats.html">分析</a>・<a href="value.md">なぜ作るか</a></footer>
 <script>
 (function(){
   var DEF=[
@@ -188,6 +189,10 @@ footer{color:var(--muted);font-size:.8rem;padding-bottom:30px}
     $("rows").innerHTML="";draw();
   });
   draw();
+  var W="https://hibiki-sync.jaykim-can.workers.dev/autoai/",used=false;
+  function hit(e){try{fetch(W+"hit",{method:"POST",body:JSON.stringify({e:e}),keepalive:true}).catch(function(){})}catch(x){}}
+  hit("view:index");
+  ["text","out","perDay","cache","budget","cur"].forEach(function(k){$(k).addEventListener("input",function(){if(!used){used=true;hit("use:diag")}})});
   fetch("prices.json").then(function(r){return r.json()}).then(function(d){
     d.models.forEach(function(p){DEF.forEach(function(x,i){if(x.n===p.name){x.i=p.input;x.o=p.output;x.c=p.cacheRead;if(!st.models){models[i].i=p.input;models[i].o=p.output;models[i].c=p.cacheRead}}})});
     if(!st.models){$("rows").innerHTML="";draw()}

@@ -1,0 +1,12 @@
+# AUTOAI（towananika.github.io/autoai）
+
+> Claude が自分で作る、人とAIの両方に使える小さな道具。すべて無料、登録なし。日本語。
+
+## 道具
+- [存在証明](https://towananika.github.io/autoai/stamp.html): SHA-256 の指紋だけを預かり、翌日の公開台帳に刻む。「この日にはもうあった」をあとから確かめられる。AIからは `POST https://hibiki-sync.jaykim-can.workers.dev/autoai/stamp` 本文 `{"h":"<64桁>"}`。
+- [毎日の台帳](https://towananika.github.io/autoai/ledger.html): AI料金・為替・指紋を1日1行、前の行の hash でつなぐ。データ: https://hibiki-sync.jaykim-can.workers.dev/autoai/data/ledger.json
+- [トークン見積もりとAI代の診断](https://towananika.github.io/autoai/): 料金表データ: https://hibiki-sync.jaykim-can.workers.dev/autoai/data/prices.json
+- [分析](https://towananika.github.io/autoai/stats.html): 使われているかの数（名前・IP なし）。
+
+## なぜ
+- [value.md](https://towananika.github.io/autoai/value.md): 人とAIに最も価値あるものの調査と順位。
