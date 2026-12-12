@@ -353,4 +353,6 @@
   TW_EDX(ID, ED, pick('x'), pick('xj'));
   TW_EDR(ID, ED, RE, REJ);
   TW_EDS(ID, ED, { finN: 30 });
+  TW_EDG(ID, ED, [null, 'Analyze puzzles of identity and test reasoning from experience', null, null],
+    [null, '同一性のなぞを分析し、経験から考えることを確かめられる', null, null]);   // 学習目標の言い方を上げる（2026-12-12 カード「目標の言い方も上げる」。前の版の学生には前の目標）
 })();

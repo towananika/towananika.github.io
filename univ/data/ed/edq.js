@@ -37,7 +37,20 @@
     Object.entries(map || {}).forEach(([k, m]) => { const { refs, ...f } = m || {}; if (Object.keys(f).length) F[k] = Object.assign({}, F[k], f); });
   };
   // 科目の値を次の版で変える（2026-12-12、期末の数など）：TW_EDS(科目id, '2027-01', { finN: 30 })。前の版の値は写し（sjp）に残り、前の版の学生には前の値（app.js edSjp）
-  window.TW_EDS = (id, ed, props) => { each(id, ed, u => u); all(id).forEach(sj => Object.assign(sj, props || {})); };
+  // 前の版の値がまだ写しにないときは、変える前の値を写しに足す（2026-12-12、学習目標 goals も版で変えるため。前の版の学生には前の値）
+  window.TW_EDS = (id, ed, props) => {
+    // 写しにその値がない前の版は、どれもこれまでの値のまま（変えたのは今が初めて）なので、前の版すべての写しに足す
+    each(id, ed, u => u); const E = (window.TW_ED || {})[id] || {}, olds = Object.keys(E).filter(e => e < ed).map(e => E[e]);
+    all(id).forEach(sj => { olds.forEach(o => { o.sjp = o.sjp || {}; Object.keys(props || {}).forEach(k => { if (!(k in o.sjp)) o.sjp[k] = sj[k] == null ? null : sj[k]; }); }); Object.assign(sj, props || {}); });
+  };
+  // 学習目標の言い方を次の版で変える（2026-12-12 ひびき、カード「目標の言い方も上げる」：95%にするため、半分の目標を「使う・くらべる・計画する」などに）。
+  // TW_EDG(科目id, '2027-02', [目標1の新しい英文 or null, …], [日本語 or null, …])。目標の数・講・種類（g[1]・g[2]）は変えない。前の版の学生には前の目標（sjp.goals）
+  window.TW_EDG = (id, ed, en, ja) => {
+    const a = all(id); if (!a.length || !a[0].goals) return;
+    const ng = a[0].goals.map((g, i) => (en || [])[i] ? [en[i], g[1], g[2]] : g);
+    const G = window.LA_JA_G = window.LA_JA_G || {}; (en || []).forEach((t, i) => { if (t && (ja || [])[i]) G[t] = ja[i]; });
+    TW_EDS(id, ed, { goals: ng });
+  };
   // いまの問いを次の版で書きかえる（2026-12-12、全科目を95%に：覚えるだけの問いを、初めての場面で使う問いに。問いの数は5のまま）：
   // TW_EDR(科目id, '2027-02', { 講id: { 問いの番号(0から): [問い, 答え, [ちがう答え…], なぜ] } }, { 講id: { 番号: [日本語、同じ形] } })。重み（star）は前の問いのまま。前の版の学生には前の問い（snap）
   window.TW_EDR = (id, ed, en, ja) => {

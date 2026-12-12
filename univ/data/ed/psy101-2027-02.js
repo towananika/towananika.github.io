@@ -331,4 +331,6 @@
   TW_EDF(ID, ED, map);
   TW_EDX(ID, ED, pick('x'), pick('xj'));
   TW_EDS(ID, ED, { finN: 30 });
+  TW_EDG(ID, ED, ['Use how psychology tests ideas, and why perception is the brain’s best guess, to judge claims about the mind', null, null, 'Describe personality and plan healthy ways to handle stress'],
+    ['心理学の考えの確かめ方と、知覚が脳の推測であることを使って、心についての主張を判断できる', null, null, '性格を説明し、ストレスとの健康なつきあい方を計画できる']);   // 学習目標の言い方を上げる（2026-12-12 カード「目標の言い方も上げる」。前の版の学生には前の目標）
 })();
