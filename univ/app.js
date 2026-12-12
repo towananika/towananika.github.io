@@ -4468,8 +4468,8 @@
     return `<p class="win">🌟 <b>${goals.length ? t('今週できるようになったこと：') : t('今週合格した講：')}</b> ${list.slice(0, 2).map(esc).join(t('・'))}${list.length > 2 ? ' ' + t('ほか {0}', list.length - 2) : ''}</p>`;
   }
   // 伸ばす分野のおすすめ科目（ランダム勉強から）
-  const REC_F = { love: ['psy101', 'hum100', 'lvus', 'b2d'], family: ['hum100', 'psy101', 'lvus'], friends: ['psy101', 'hum100', 'b2d'], pets: ['sci', 'sci101', 'his101'],
-    sports: ['hlt', 'psy', 'lhl'], talk: ['b2d', 'c1d', 'brc', 'psy101', 'lin110'], modern: ['b2n', 'eco101', 'lvus'], travel: ['lvus', 'a2r', 'usu', 'his101'],
+  const REC_F = { love: ['psy101', 'hum130', 'lvus', 'b2d'], family: ['hum130', 'psy101', 'lvus'], friends: ['psy101', 'hum130', 'b2d'], pets: ['sci', 'sci101', 'his101'],
+    sports: ['hlt', 'psy', 'lhl'], talk: ['b2d', 'c1d', 'brc', 'psy101', 'lin110'], modern: ['b2n', 'hum120', 'eco101', 'lvus'], travel: ['lvus', 'a2r', 'usu', 'his101'],
     science: ['sci', 'sci101', 'his101'], mind: ['psy', 'psy101', 'eco120', 'lhl'], money: ['b2v', 'eco101', 'eco120', 'eco130', 'eco210', 'eco220', 'eco310', 'b2n'], arts: ['art', 'ftv', 'stb', 'lin110'], food: ['a2life', 'hlt', 'sci101'] };
   function growRec(p) {
     if (!RND) return null;
@@ -5299,9 +5299,9 @@
   }
   /* あなたに合いそうな学科・科目：ランダム勉強の4つの箱・適性ラボ・英語の技能・授業の最初の点から。手がかりの重みを足して％に（決めつけない目安） */
   const RMAP = { mind: [{ psy: 1, phi: .3 }, ['psy101', 'eco120']], science: [{ la: .7, ai: .5 }, ['sci101', 'bio110']], money: [{ la: 1 }, ['eco101', 'eco130']],
-    arts: [{ la: .8, phi: .3 }, ['lit110', 'hum100']], talk: [{ psy: .6, en: .4 }, ['psy101', 'soc110']], friends: [{ psy: .7 }, ['psy101', 'soc110']],
-    love: [{ psy: .8 }, ['psy101', 'hum100']], family: [{ psy: .5, la: .4 }, ['soc110', 'ant110']], travel: [{ en: .7, la: .4, kor: .5, jps: .5, chs: .5 }, ['ant110', 'his101', 'kor101', 'jpn101', 'chn101']],
-    food: [{ la: .6, kor: .4, jps: .4, chs: .4 }, ['ant110', 'bio110', 'kor101', 'jpn101', 'chn101']], modern: [{ ai: .8, la: .3 }, ['ai101', 'eco130']], sports: [{ la: .5 }, ['bio110']], pets: [{ la: .4, psy: .3 }, ['bio110']] };
+    arts: [{ la: .8, phi: .3 }, ['lit110', 'hum140']], talk: [{ psy: .6, en: .4 }, ['psy101', 'soc110']], friends: [{ psy: .7 }, ['psy101', 'soc110']],
+    love: [{ psy: .8 }, ['psy101', 'hum130']], family: [{ psy: .5, la: .4 }, ['soc110', 'ant110']], travel: [{ en: .7, la: .4, kor: .5, jps: .5, chs: .5 }, ['ant110', 'his101', 'kor101', 'jpn101', 'chn101']],
+    food: [{ la: .6, kor: .4, jps: .4, chs: .4 }, ['ant110', 'bio110', 'kor101', 'jpn101', 'chn101']], modern: [{ ai: .8, la: .3 }, ['ai101', 'hum120', 'eco130']], sports: [{ la: .5 }, ['bio110', 'hum110']], pets: [{ la: .4, psy: .3 }, ['bio110']] };
   const PFX_D = { PSY: 'psy', PHI: 'phi', AI: 'ai', KOR: 'kor', JPN: 'jps', CHN: 'chs' };
   function fitOf(ja) {
     const L = (a, b) => ja ? a : b, deps = ['en'].concat(CDEPTS).filter(id => PACKS[id] && isUni(PACKS[id]));
@@ -5569,7 +5569,7 @@
         ['🌱', '根：考える道具（自由七科）', 'どの学問にも使う、ことば（文法・修辞・論理）とかず（数論・幾何・音と数・天文）の道具。おすすめの順は、ことばとかずを並行で、論理学は早めに、天文学は幾何と音と数を使うので最後に。', [['1学期：文法・数論・論理学', ['las170', 'las180', 'las160'], 1], ['2学期：修辞学・幾何学', ['las140', 'las190'], 1], ['3学期：音と数・天文学', ['las290', 'las210'], 1]]],
         ['🌳', '幹：哲学（問いを立てる）', '道具を使って、よい問いを立てる。', [['哲学の入口', ['phi101', 'las115']], ['倫理学', ['eth201', 'las320', 'phi115']], ['認識論', ['?認識論', '?科学哲学', 'sci101']], ['美学', ['?美学', 'las270']]]],
         ['📜', '枝1：人文（人間の意味）', '人が残したことばと記憶から、人間を知る。', [['歴史', ['his101', 'las280', 'las340']], ['文学・言語学', ['lit110', 'lin110']], ['宗教学', ['rel210']]]],
-        ['👥', '枝2：社会科学（人どうし）', '人と人、人と社会のしくみを知る。', [['心理学', ['psy101', 'hum110', 'hum120', 'hum130', 'hum230', 'las125']], ['経済学', ['eco101', '?ゲーム理論']], ['法学・政治学', ['?法学', 'pol210', 'las360']], ['地理・都市学', ['las130', 'las230']]]],
+        ['👥', '枝2：社会科学（人どうし）', '人と人、人と社会のしくみを知る。', [['心理学', ['psy101', 'hum110', 'hum120', 'hum130', 'hum140', 'hum230', 'las125']], ['経済学', ['eco101', '?ゲーム理論']], ['法学・政治学', ['?法学', 'pol210', 'las360']], ['地理・都市学', ['las130', 'las230']]]],
         ['🔬', '枝3：自然科学（世界のしくみ）', '世界がどう動くかを、ためして確かめる。', [['物理', ['phy210', 'las210', 'las350']], ['化学 → 生物', ['las120', 'bio110']], ['地球・気候変動', ['env201', 'las310']]]],
         ['🔗', '枝4：つなぐ学び（分野をまたぐ）', 'いくつもの分野をつないで、今の問題を考える。', [['情報学・メディア論', ['las220', 'las150']], ['科学技術社会論', ['las260']], ['リスクと不確実性', ['las330']]]]];
       /* 進み方の地図（2026-12-12 ひびき「学習が速いとか、個人によっては学期かかわらず、進められることができる。その方向をわかりやすくするためにツリーにしてほしい」
