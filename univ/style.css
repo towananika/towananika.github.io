@@ -2749,3 +2749,11 @@ body.tabbed main:not(:has(.cta)) { padding-bottom: calc(72px + env(safe-area-ins
 .lt-dimbr .lt-brs, .lt-dimbr .lt-wood, .lt-dimbr .lt-leaf { opacity: .4; }
 .lt-ly.lt-core { font-weight: 700; fill: #6b5a3a; font-size: 11px; }
 @media (prefers-color-scheme: dark) { .lt-ly.lt-core { fill: #d9c59e; } }
+/* 閉講（2026-12-12 ひびき「科目を閉講するとき、まずは非表示および受講不可にするけど、以前の記録からは確認できるべき」） */
+.tag.ended { color: var(--muted); background: transparent; box-shadow: inset 0 0 0 1px var(--line); font-weight: 500; }
+.endbox { margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: var(--sea-soft); }
+.endbox b { display: block; }
+.endbox p { margin: 6px 0 0; }
+.endbox .linkb { display: inline; margin: 0; padding: 4px 2px; min-height: 0; font-size: inherit; }
+.tr .linkb.trc { display: inline; margin: 0; padding: 0; min-height: 0; font: inherit; color: inherit; text-align: left; text-decoration: underline dotted; text-underline-offset: 3px; }
+.tr .tag.ended { margin-left: 6px; font-size: 11px; }
