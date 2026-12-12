@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>問題を作る — とわなにか</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<script src="../sync.js"></script>
+<meta name="theme-color" content="#52708e">
+<style>
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
+          --wood:#85633f; --sage:#5f7358; --blue:#52708e; --blue-soft:#e0e7ee; --red:#a8553f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
+            --wood:#c99f74; --sage:#9db394; --blue:#8fb0cf; --blue-soft:#1f2a35; --red:#e08b70; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); line-height:1.7;
+         font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  main { max-width:520px; margin:0 auto; padding:10px 16px 48px; }
+  a.back { color:var(--muted); text-decoration:none; font-size:14px; }
+  h1 { font-size:22px; margin:10px 0 2px; }
+  .sub { color:var(--muted); font-size:13px; margin:0 0 12px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; margin:12px 0; }
+  .card h2 { font-size:15px; margin:0 0 8px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { all:unset; cursor:pointer; box-sizing:border-box; padding:6px 12px; border:1px solid var(--border); border-radius:999px; background:var(--bg); font-size:14px; }
+  .chip[aria-pressed="true"] { border-color:var(--blue); background:var(--blue-soft); color:var(--blue); font-weight:700; }
+  .go { all:unset; cursor:pointer; box-sizing:border-box; display:block; width:100%; text-align:center; padding:13px; border-radius:14px; background:var(--blue); color:#fff; font-weight:700; font-size:16px; margin-top:12px; }
+  .go.alt { background:var(--surface); color:var(--text); border:1px solid var(--border); }
+  .due { border-color:var(--wood); background:rgba(147,112,75,.1); font-size:14px; }
+  .due b { color:var(--wood); }
+  .row { display:grid; grid-template-columns:7.5em 1fr 3.2em; gap:8px; align-items:center; font-size:13px; margin:5px 0; }
+  .row .nm { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bar { height:10px; border-radius:6px; background:var(--border); overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--sage); }
+  .bar i.lo { background:var(--red); } .bar i.mid { background:var(--wood); }
+  .row .pc { text-align:right; color:var(--muted); }
+  .note { color:var(--muted); font-size:13px; margin:6px 0 0; }
+  .top { display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--muted); }
+  .tag { display:inline-block; padding:1px 10px; border-radius:999px; background:var(--blue-soft); color:var(--blue); font-weight:700; font-size:13px; }
+  .tag.re { background:rgba(147,112,75,.16); color:var(--wood); }
+  .prog { height:4px; border-radius:3px; background:var(--border); margin:8px 0 4px; overflow:hidden; } .prog i { display:block; height:100%; background:var(--blue); }
+  .q { font-size:17px; font-weight:700; margin:12px 0 6px; line-height:1.6; }
+  .show { font-size:16px; padding:10px 12px; border-left:3px solid var(--wood); background:var(--surface); border-radius:0 10px 10px 0; margin:6px 0 10px; }
+  .opts { display:grid; gap:8px; margin-top:8px; }
+  .opts.tf { grid-template-columns:1fr 1fr; }
+  .opt { all:unset; cursor:pointer; box-sizing:border-box; padding:11px 14px; border:1px solid var(--border); border-radius:12px; background:var(--surface); font-size:15px; line-height:1.5; }
+  .opts.tf .opt { text-align:center; font-size:24px; padding:8px; }
+  .opt.right { border-color:var(--sage); background:rgba(116,136,109,.22); font-weight:700; }
+  .opt.wrong { border-color:var(--red); background:rgba(181,88,63,.14); }
+  .opt:disabled { cursor:default; }
+  input.w { font:inherit; font-size:17px; width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:var(--surface); color:var(--text); }
+  .fb { margin-top:12px; padding:10px 12px; border-radius:12px; font-size:14px; }
+  .fb.ok { background:rgba(116,136,109,.18); } .fb.ng { background:rgba(181,88,63,.12); }
+  .fb b { font-size:16px; }
+  .small { all:unset; cursor:pointer; color:var(--blue); text-decoration:underline; font-size:13px; margin-top:6px; display:inline-block; }
+  .score { font-size:40px; font-weight:800; text-align:center; margin:6px 0 0; }
+  ul.miss { padding-left:18px; font-size:14px; } ul.miss li { margin:6px 0; }
+  ul.miss small { color:var(--muted); }
+</style>
+</head>
+<body>
+<main id="app">
+  <a class="back" href="./">‹ 勉強</a>
+  <h1>問題を作る</h1>
+  <p class="sub">いままでの問題から、毎回ちがう形で出します。</p>
+  <p class="note">よみこみ中…</p>
+</main>
+<script src="gen.js"></script>
+<script>
+(function () {
+  'use strict';
+  var G = window.StudyGen, app = document.getElementById('app'), bank, st, scope, count, set, at, done;
+  var PREF = 'hibiki-study-gen-pref-v1';
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function cname(c) { return G.NAME[c] || c; }
+  function lname(l) {
+    var m = String(l).match(/(\d+)$/), c = G.course(l);
+    if (/-final$/.test(l)) return cname(c) + ' 期末';
+    return m ? cname(c) + ' ' + m[1] + (c === 'ch' ? '章' : '講') : cname(c);
+  }
+  // 苦手な講：4択の記録（hibiki-study-recall-v1）で復習待ちがある講・確認テストが70点未満の講
+  function weak() {
+    var w = {}, now = Date.now(), rec = load('hibiki-study-recall-v1', {}).records || {}, tst = load('hibiki-study-test-v1', {});
+    Object.keys(rec).forEach(function (k) { var r = rec[k]; if (r && (r.needsReview || r.due <= now)) w[k.split(':')[0]] = 1; });
+    Object.keys(tst).forEach(function (k) { if (tst[k] && tst[k].last < 70) w[k] = 1; });
+    return w;
+  }
+  function pct(b) { return b.n ? Math.round(b.ok * 100 / b.n) : null; }
+
+  function home() {
+    st = load(G.KEY, { v: 1, it: {}, log: [] });
+    var now = Date.now(), courses = Object.keys(bank.course), due = G.dueCount(bank, st, scope, now), dueAll = G.dueCount(bank, st, 'all', now);
+    var s = G.stats(bank, st, scope).filter(function (b) { return b.seen; }), seen = 0, n = 0, ok = 0, rv = 0;
+    s.forEach(function (b) { seen += b.seen; n += b.n; ok += b.ok; rv += b.review; });
+    s.sort(function (a, b) { return (pct(a) - pct(b)) || (b.n - a.n); });
+    var h = '<a class="back" href="./">‹ 勉強</a><h1>問題を作る</h1><p class="sub">いままでの問題から、毎回ちがう形で出します（4択・○×・書く・逆向き…）。答えの丸暗記では解けないように。</p>';
+    if (dueAll) h += '<div class="card due">🔁 <b>今日のくり返し ' + dueAll + '問</b>：前にまちがえた問題を、形を変えてもう一度。' + (scope !== 'all' && due < dueAll ? '（この科目では ' + due + '問）' : '') + '</div>';
+    h += '<div class="card"><h2>科目</h2><div class="chips" id="sc">' + ['all'].concat(courses).map(function (c) {
+      return '<button class="chip" data-c="' + c + '" aria-pressed="' + (c === scope) + '">' + esc(c === 'all' ? 'ぜんぶまぜる' : cname(c)) + '</button>'; }).join('') + '</div>' +
+      '<h2 style="margin-top:12px">問題の数</h2><div class="chips" id="cn">' + [5, 10, 20].map(function (k) {
+      return '<button class="chip" data-n="' + k + '" aria-pressed="' + (k === count) + '">' + k + '問</button>'; }).join('') + '</div>' +
+      '<button class="go" id="go">問題を作る</button></div>';
+    h += '<div class="card"><h2>理解度（' + esc(scope === 'all' ? 'ぜんぶ' : cname(scope)) + '）</h2>';
+    if (!s.length) h += '<p class="note">まだ記録がありません。解くと、講ごとの正解率がここに出ます。</p>';
+    else {
+      h += '<p class="note" style="margin-top:0">' + seen + '問に答えた・正解率 ' + Math.round(ok * 100 / n) + '%・くり返し中 ' + rv + '問。低い順。</p>';
+      h += s.slice(0, 12).map(function (b) { var p = pct(b);
+        return '<div class="row"><span class="nm">' + esc(lname(b.l)) + '</span><span class="bar"><i class="' + (p < 60 ? 'lo' : p < 80 ? 'mid' : '') + '" style="width:' + p + '%"></i></span><span class="pc">' + p + '%</span></div>'; }).join('');
+      h += '<p class="note">' + (st.log || []).length + '回分の問題と答えを記録しています（端末どうしでそろいます）。</p>';
+    }
+    h += '</div>';
+    app.innerHTML = h;
+  }
+
+  function start() {
+    st = load(G.KEY, { v: 1, it: {}, log: [] });
+    var ctx = { items: bank.items, pool: bank.pool }, p = G.pickSet(bank, st, scope, count, Date.now(), Math.random, weak());
+    if (!p.items.length) return;
+    set = p.items.map(function (it) {
+      var Q = G.make(it, ctx, Math.random, st.it[it.i] && st.it[it.i].lf); Q.re = G.isDue(st.it[it.i], Date.now()); return Q; });
+    at = 0; done = false; ask();
+  }
+
+  function ask() {
+    var Q = set[at], h = '<div class="top"><a class="back" href="#" id="quit">‹ やめる</a><span>' + (at + 1) + ' / ' + set.length + '</span></div>' +
+      '<div class="prog"><i style="width:' + (at * 100 / set.length) + '%"></i></div>' +
+      '<p class="note" style="margin:6px 0 0"><span class="tag' + (Q.re ? ' re' : '') + '">' + (Q.re ? '🔁 くり返し・' : '') + esc(Q.tag) + '</span> ' + esc(lname(Q.l)) + '</p>' +
+      '<div class="q">' + esc(Q.q) + '</div>' + (Q.show ? '<div class="show">' + esc(Q.show) + '</div>' : '');
+    if (Q.write != null) h += '<input class="w" id="w" autocomplete="off" placeholder="' + (Q.unit ? '数字（単位 ' + esc(Q.unit) + '）' : 'ここに書く') + '" inputmode="' + (Q.num ? 'decimal' : 'text') + '"><button class="go" id="send">答える</button>';
+    else h += '<div class="opts' + (Q.ch.length === 2 && Q.ch[0] === '○' ? ' tf' : '') + '">' + Q.ch.map(function (c, i) { return '<button class="opt" data-i="' + i + '">' + esc(c) + '</button>'; }).join('') + '</div>';
+    h += '<div id="fb"></div>';
+    app.innerHTML = h; window.scrollTo(0, 0);
+    var w = document.getElementById('w'); if (w) w.focus();
+  }
+
+  function judge(ok, typed) {
+    var Q = set[at]; Q.right = ok; Q.typed = typed;
+    app.querySelectorAll('.opt').forEach(function (b, i) { b.disabled = true; if (i === Q.ok) b.classList.add('right'); });
+    var fb = '<div class="fb ' + (ok ? 'ok' : 'ng') + '"><b>' + (ok ? '○ 正解' : '× ざんねん') + '</b>';
+    if (!ok || Q.f === '○×' || Q.f === 'ない') fb += '<br>正しい答え：' + esc(Q.a);
+    if (Q.e) fb += '<br><span style="color:var(--muted)">' + esc(Q.e) + '</span>';
+    if (!ok && Q.write != null) fb += '<br><button class="small" id="same">同じ意味だった（正解にする）</button>';
+    if (!ok) fb += '<br><small>' + G.STEPS[0] + '日後に、形を変えてもう一度出ます。</small>';
+    fb += '</div><button class="go" id="next">' + (at + 1 < set.length ? '次へ' : '結果を見る') + '</button>';
+    document.getElementById('fb').innerHTML = fb;
+    var s = document.getElementById('send'); if (s) s.remove();
+    var w = document.getElementById('w'); if (w) w.disabled = true;
+  }
+
+  function finish() {
+    if (!done) { st = G.record(load(G.KEY, { v: 1, it: {}, log: [] }), set, scope, Date.now()); save(G.KEY, st); done = true; }
+    var ok = set.filter(function (q) { return q.right; }).length, miss = set.filter(function (q) { return !q.right; });
+    var h = '<a class="back" href="#" id="quit">‹ 問題を作る</a><div class="card"><div class="score">' + ok + ' / ' + set.length + '</div>' +
+      '<p class="note" style="text-align:center">正解率 ' + Math.round(ok * 100 / set.length) + '%</p></div>';
+    if (miss.length) h += '<div class="card"><h2>まちがえた問題（' + G.STEPS.join('日 → ') + '日後にくり返し）</h2><ul class="miss">' + miss.map(function (q) {
+      return '<li>' + esc(q.rev || q.a) + '<br><small>' + esc(lname(q.l)) + '・' + esc(q.tag) + '</small></li>'; }).join('') + '</ul></div>';
+    h += '<button class="go" id="again">もう一回つくる</button><button class="go alt" id="quit2">理解度を見る</button>';
+    app.innerHTML = h; window.scrollTo(0, 0);
+  }
+
+  app.addEventListener('click', function (e) {
+    var t = e.target.closest('button,a'); if (!t) return;
+    if (t.dataset.c) { scope = t.dataset.c; save(PREF, { s: scope, n: count }); return home(); }
+    if (t.dataset.n) { count = +t.dataset.n; save(PREF, { s: scope, n: count }); return home(); }
+    if (t.id === 'go' || t.id === 'again') return start();
+    if (t.id === 'quit' || t.id === 'quit2') { e.preventDefault(); if (set && !done && t.id === 'quit') { var got = set.filter(function (q) { return q.right != null; }); if (got.length) { set = got; return finish(); } } set = null; return home(); }
+    if (t.classList.contains('opt') && !t.disabled) { var i = +t.dataset.i; t.classList.add(i === set[at].ok ? 'right' : 'wrong'); return judge(i === set[at].ok); }
+    if (t.id === 'send') { var v = document.getElementById('w').value; if (!v.trim()) return; return judge(G.check(set[at], v), v); }
+    if (t.id === 'same') { set[at].right = true; t.parentNode.innerHTML = '<b>○ 正解にしました</b><br>正しい答え：' + esc(set[at].a); return; }
+    if (t.id === 'next') { if (++at < set.length) ask(); else finish(); }
+  });
+  app.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'w') { var s = document.getElementById('send'); if (s) s.click(); } });
+
+  var pref = load(PREF, {}); scope = pref.s || 'all'; count = pref.n || 10;
+  fetch('gen-bank.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (b) {
+    bank = b; if (scope !== 'all' && !bank.course[scope]) scope = 'all'; home();
+  }).catch(function () { app.querySelector('.note').textContent = '問題を読みこめませんでした。通信を確かめて、読みなおしてください。'; });
+})();
+</script>
+</body>
+</html>
