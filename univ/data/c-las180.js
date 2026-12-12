@@ -271,7 +271,7 @@
     ['Explain how arithmetic grew from counting into number theory, with zero, place value, divisors and decimals', [ID + 'u1', ID + 'u2', ID + 'u3', ID + 'u13'], ['c']],
     ['Use remainders to solve calendar, code-checking and counting problems', [ID + 'u4', ID + 'u5', ID + 'u9'], ['c']],
     ['Describe how primes are spread out and why they matter, from cicadas to the largest known prime', [ID + 'u6', ID + 'u7', ID + 'u10'], ['c']],
-    ['Tell evidence from proof through famous algorithms, sequences, theorems and open problems', [ID + 'u8', ID + 'u11', ID + 'u12', ID + 'u14'], ['c']]
+    ['Distinguish evidence from proof through famous algorithms, sequences, theorems and open problems', [ID + 'u8', ID + 'u11', ID + 'u12', ID + 'u14'], ['c']]
   ];
   delete sj.soon;
   Object.assign(sj, { units, goals, fac: 'nat', ga: 'num',
@@ -282,7 +282,7 @@
     'Explain how arithmetic grew from counting into number theory, with zero, place value, divisors and decimals': '算術が数えることから数論へどう育ったかを、ゼロ・位取り・約数・小数とともに説明できる',
     'Use remainders to solve calendar, code-checking and counting problems': '余りを使って、暦・番号のチェック・数え方の問題を解ける',
     'Describe how primes are spread out and why they matter, from cicadas to the largest known prime': 'セミから最大の素数まで、素数がどう散らばり、なぜ大事かを説明できる',
-    'Tell evidence from proof through famous algorithms, sequences, theorems and open problems': '有名なアルゴリズム・数列・定理・未解決問題を通して、証拠と証明を見分けられる'
+    'Distinguish evidence from proof through famous algorithms, sequences, theorems and open problems': '有名なアルゴリズム・数列・定理・未解決問題を通して、証拠と証明を見分けられる'
   });
   /* この科目の形：数のパズル → この講の答え → 数のなかみ → 手で計算してみる → まとめ */
   const LAB = { ph: ['Inside the numbers', '数のなかみ'], pre: ['Number puzzle', '数のパズル'], tr: ['Try it by hand', '手で計算してみる'] };
