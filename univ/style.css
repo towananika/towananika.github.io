@@ -2699,7 +2699,7 @@ body.tabbed main:not(:has(.cta)) { padding-bottom: calc(72px + env(safe-area-ins
 .chkres li { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid var(--line); }
 .chkres li span { width: 1.2em; color: var(--ng); }
 .chkres li.ok span { color: var(--ok); }
-.chkres li small { margin-left: auto; color: var(--muted); }
+.chkres li small { margin-left: auto; color: var(--muted); white-space: nowrap; }
 .self .selfkn { margin: 4px 0 6px; }
 .fadel { margin: 4px 0 8px; padding-left: 20px; font-size: 14px; }
 .fadel small { color: var(--muted); }

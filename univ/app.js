@@ -2026,8 +2026,8 @@
       if (go) go.onclick = () => {
         r.terms[r.term] = [...sel].filter(([, v]) => v === 'cr').map(([id]) => id);
         if (r.eds) { const on = new Set(Object.values(r.terms).flat()); Object.keys(r.eds).forEach(id => { if (!on.has(id) && !doneRec(p, infoOf(p, id) ? infoOf(p, id).sj : { id })) delete r.eds[id]; }); }   // 外した科目は、次に申請した月の版で
-        edSync(p);
         r.audit = r.audit || {}; r.audit[r.term] = [...sel].filter(([, v]) => v === 'au').map(([id]) => id);
+        edSync(p);   // 単位外の科目も入れてから（講ごとの免除の r.since が単位外の科目にもつくように）
         r.tl[r.term] = tlCode(p);
         if (r.plan === undefined) r.plan = { days: [1, 3, 5], cue: '夜ごはんのあと', time: '', min: 15 };   // 週の予定はマイページで変える
         r.dates = r.dates || {}; if (!r.dates[r.term]) r.dates[r.term] = dates;
@@ -3132,7 +3132,7 @@
     const saveNow = () => { save(); if (window.langSync && window.langSync.now) window.langSync.now(); };   // 課・テストが終わったら、待たずにクラウドへ（2026-12-05 ひびき「テスト完了するときにそのデータを保存」）
     const lv = level(lxpOf(S.lang)), up = lv > R.lv0;
     const mode = R.mode, unit = R.unit, fsj = R.sj, iact = R.integ;
-    const good = fin ? fin.ok : cbe ? cbe.ok : adm ? adm.ok : xfer ? xfer.ok : mode === 'unit' || mode === 'test' ? star >= 2 : acc >= PASS;
+    const good = fin ? fin.ok : cbe ? cbe.ok : adm ? adm.ok : xfer ? xfer.ok : mode === 'unit' || mode === 'test' ? star >= 2 : chk ? chk.every(x => x.ok) : acc >= PASS;   // 確認テストは、全部の講が免除になった時だけ「できた」
     try { if (perfect && (mode === 'unit' || mode === 'review') && !iact) sfx.perfect(); else if (up || (good && mode !== 'review' && mode !== 'place' && !iact)) sfx.pass(); } catch (e) { /* なし */ }   // 合格の音：結果を出す前、保存より先に（2026-12-06 ひびき「結果を見るとき…遅れないように」。前は 250ms 待っていた）
     saveNow();
     const nextU = mode === 'unit' && star >= 2 ? nextUnit(p0) : null;
