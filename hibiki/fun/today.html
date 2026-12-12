@@ -61,7 +61,33 @@
   .react { display:flex; gap:6px; justify-content:center; margin-top:8px; }
   .react button { flex:none; width:52px; height:40px; font-size:20px; }
   .react button[aria-pressed="true"] { background:#e6f4f1; border-color:var(--accent); }
-  @media (prefers-reduced-motion:reduce) { .stars i { animation:none; } #pop { transition:none; } }
+  .tix { height:34px; border-radius:11px; border:1px solid var(--line); background:var(--panel); font-size:15px; font-weight:800; color:var(--text); padding:0 10px; cursor:pointer; flex:none; }
+  .tix b { margin-left:3px; }
+  #shop { position:absolute; inset:0; background:rgba(244,246,241,.97); display:none; overflow-y:auto; padding:10px; }
+  #shop.on { display:block; }
+  .shead { display:flex; align-items:center; gap:6px; font-size:16px; } .shead b { font-size:22px; }
+  .shead button { margin-left:auto; width:36px; height:36px; border-radius:11px; border:1px solid var(--line); background:#fff; font-size:18px; cursor:pointer; }
+  .srule { font-size:12px; color:var(--muted); line-height:1.5; margin:4px 0 6px; }
+  .sslot { font-size:13px; font-weight:700; color:var(--wood); margin:10px 0 4px; }
+  .sgrid { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
+  .sitem { background:#fff; border:1px solid var(--line); border-radius:12px; padding:7px 4px; text-align:center; }
+  .sitem.on { border-color:var(--accent); box-shadow:0 0 0 2px #cfe9e4 inset; }
+  .sic { font-size:26px; line-height:1.2; } .snm { font-size:12px; font-weight:700; margin:2px 0; } .spr { font-size:13px; font-weight:800; color:var(--wood); }
+  .sitem button { width:100%; height:32px; margin-top:4px; border-radius:9px; border:1px solid var(--line); background:#fff; font-size:13px; font-weight:700; cursor:pointer; color:var(--text); }
+  .sitem button.main { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .sitem button[aria-pressed="true"] { background:#fff6d9; border-color:#f2b01e; }
+  .sbt { display:flex; gap:3px; } .sbt button { flex:1; min-width:0; padding:0; font-size:12px; white-space:nowrap; letter-spacing:-.5px; }
+  .sfb { font-size:11px; color:var(--muted); margin-top:4px; } .sfb span { display:flex; gap:2px; } .sfb button { height:28px; font-size:15px; margin-top:2px; }
+  .wish { background:#fff; border:1px solid #f2d27a; border-radius:12px; padding:7px 9px; font-size:14px; font-weight:700; text-align:left; margin-top:8px; }
+  .wbar { height:9px; background:#f1ede2; border-radius:9px; margin-top:5px; overflow:hidden; } .wbar i { display:block; height:100%; background:linear-gradient(90deg,#f2b01e,#ef7d1a); border-radius:9px; }
+  #rTix { margin-top:8px; font-size:14px; } #rTix .got { font-weight:800; color:var(--wood); }
+  #rTix button { height:36px; margin-top:6px; }
+  #splash { position:absolute; inset:0; display:none; align-items:center; justify-content:center; cursor:pointer; z-index:5;
+            background:radial-gradient(circle at 50% 45%, #fff 0 24%, transparent 46%), repeating-conic-gradient(from 0deg at 50% 45%, #fff 0 3deg, #f6e4c6 3deg 7deg); }
+  #splash.on { display:flex; }
+  .sp-in { text-align:center; } .sp-ic { font-size:84px; animation:pop .55s both; } .sp-t { font-size:28px; font-weight:900; letter-spacing:2px; color:var(--bus); animation:pop .5s .25s both; }
+  .sp-n { font-size:18px; font-weight:800; margin:4px 0; }
+  @media (prefers-reduced-motion:reduce) { .stars i { animation:none; } #pop { transition:none; } .sp-ic, .sp-t { animation:none; } }
 </style>
 </head>
 <body>
@@ -69,6 +95,7 @@
   <div class="top">
     <a class="back" href="./" aria-label="たのしみラボへ">←</a>
     <h1>今日の1本<small id="date"></small></h1>
+    <button class="tix" id="tix" aria-label="きっぷの売店">🎫<b id="tixN">0</b></button>
   </div>
   <div class="stats">
     <span id="cAvg">平均の通勤<b id="sAvg">-</b></span>
@@ -84,10 +111,13 @@
       <div class="stars" id="rStars"></div>
       <div class="grid" id="rGrid"></div>
       <div class="big" id="rText"></div>
+      <div id="rTix"></div>
       <div class="row"><button class="main" id="share">結果をコピー</button><button id="again">もう少し直す</button></div>
       <div class="muted" id="rNext" style="margin-top:8px"></div>
       <div class="react" id="react"><button data-r="3">😆</button><button data-r="2">🙂</button><button data-r="1">🙅</button></div>
     </div></div>
+    <div id="shop"><div id="shopIn"></div></div>
+    <div id="splash" role="dialog" aria-label="手に入れた"></div>
   </div>
   <div class="bar">
     <button id="mRoad" aria-pressed="false">🛣<small>道路</small></button>
@@ -110,8 +140,10 @@
    ・道路は向きごとに容量8台（BPR：時間×(1+0.15×(台数/容量)^4)、4倍まで）。一方通行は容量1.6倍。バスも混んだ道では遅れる（バス専用なら遅れない）
    ・選び方と混み具合は4回くり返して落ち着かせる
    ・結果はネタバレなしの絵文字10マス（🟩バス 🟨歩き 🟦車（20分まで） 🟥20分より長い）
-   保存：hibiki-today-v1 {ver:3, days:{日付:{roads,signs,route,lanes,lights,best}}, react, tut}。版が上がっても消さず migrate() で引き継ぐ */
-const SAVE_KEY = 'hibiki-today-v1', SAVE_VER = 3;
+   ・売店（M4、2026-12-12）：きっぷ🎫は毎日のいちばんの★1つで1枚（その日のいちばんが上がった分だけ増える）。お金では買えない・期限なし。見た目だけ（★・結果は変わらない）
+     ためす→ほしい（進みぐあいのバー）→交換（マンガの決めゴマ）→ずっとつけたまま。次の日から「交換してよかった？」😆🙂🙅
+   保存：hibiki-today-v1 {ver:4, days:{日付:{roads,signs,route,lanes,lights,best}}, react, tut, shop:{own,eq,spent,wish,fb,when}}。きっぷ＝各日のbest.starsの合計−spent。版が上がっても消さず migrate() で引き継ぐ */
+const SAVE_KEY = 'hibiki-today-v1', SAVE_VER = 4;
 const C = 7, R = 10;
 const ROAD_BUDGET = 6, BRIDGE_COST = 2, SIGN_BUDGET = 5, ROUTE_MAX = 22;
 const WALK = 4, BUS = 1.2, WAIT = 3, CAR = 0.8, PARK = 4, STOP_WALK = 2, LONG = 20, CAP = 24, CAPE = 8;
@@ -170,6 +202,8 @@ function gen(day) {
 function migrate(s) { if (!s || typeof s !== 'object') s = {}; if (!s.days) s.days = {};
   for (const d in s.days) { const v = s.days[d]; if (!v.signs) v.signs = {}; if (!v.roads) v.roads = []; if (!v.route) v.route = []; if (!v.lanes) v.lanes = []; if (!v.lights) v.lights = [];
     if (v.best && (s.ver || 1) < 3) v.best = null; }   // 前の版の点は計算が違うので、いちばんは取り直す（道路・標識・路線は残す）
+  if (!s.shop || typeof s.shop !== 'object') s.shop = {}; const sh = s.shop;
+  sh.own = sh.own || []; sh.eq = sh.eq || {}; sh.spent = sh.spent || 0; sh.wish = sh.wish || null; sh.fb = sh.fb || {}; sh.when = sh.when || {};
   s.ver = SAVE_VER; return s; }
 let save; try { save = migrate(JSON.parse(localStorage.getItem(SAVE_KEY))); } catch (e) { save = migrate(null); }
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
@@ -262,6 +296,8 @@ const REDUCE = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const ICON = { work: '🏢', factory: '🏭', shop: '🏪', park: '🌳', home: '🏠' };
 const COL = { water: '#b9dcef', work: '#dde3f3', factory: '#e6e0ea', shop: '#f3e7d2', park: '#cde7c0', home: '#f7e4c8', empty: '#eef2ea' };
 const CARC = ['#e05d5d', '#3d7dd8', '#f2b01e', '#8a5cd0', '#2aa198', '#6b7280'];
+const COL0 = { ...COL }, ICON0 = { ...ICON };
+let LINE = '#ef7d1a', BUSE = '🚌', GOLD = false, SNOW = false, tryId = null;
 function layout() { const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
   W = r.width; H = r.height; for (const [c, x] of [[cv, ctx], [bg, bx]]) { c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); }
   SX = W / (C - 1 + .9); SY = Math.min((H - 40) / (R - 1 + .9), SX * 1.3); SX = Math.min(SX, SY * 1.3); S = Math.min(SX, SY);
@@ -308,9 +344,9 @@ function paintBg() { const c = bx; c.clearRect(0, 0, W, H);
       c.save(); c.translate(mx, my); c.rotate(ang); c.fillStyle = '#2f6fd6'; rr(c, -S * .2, -S * .1, S * .4, S * .2, 4); c.fill();
       c.fillStyle = '#fff'; c.beginPath(); c.moveTo(S * .14, 0); c.lineTo(S * .03, -S * .07); c.lineTo(S * .03, S * .07); c.fill(); c.fillRect(-S * .13, -S * .025, S * .17, S * .05); c.restore(); } }
   // 路線
-  if (route.length) { c.strokeStyle = '#ef7d1a'; c.lineWidth = LW() * .5; c.lineJoin = 'round'; c.globalAlpha = .9;
+  if (route.length) { c.strokeStyle = LINE; c.lineWidth = LW() * .5; c.lineJoin = 'round'; c.globalAlpha = .9;
     c.beginPath(); route.forEach((n, i) => { const [x, y] = P(n); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); c.globalAlpha = 1;
-    route.forEach((n, i) => { const [x, y] = P(n); c.fillStyle = '#fff'; c.strokeStyle = '#ef7d1a'; c.lineWidth = 2.5;
+    route.forEach((n, i) => { const [x, y] = P(n); c.fillStyle = '#fff'; c.strokeStyle = LINE; c.lineWidth = 2.5;
       c.beginPath(); c.arc(x, y, S * (i === 0 || i === route.length - 1 ? .13 : .08), 0, 7); c.fill(); c.stroke(); }); }
 }
 /* 車は1台ずつ動く：前の車につめず、赤信号では手前で止まる。見た目は3倍ゆっくり。信号は縦と横で2分ずつ交代 */
@@ -342,10 +378,12 @@ function frame() {
     for (const off of [0, L]) { let t = (clock + off) % (2 * L); const fwd = t < L; if (!fwd) t -= L;
       const order = fwd ? seg.map((d, i) => [i, i + 1, d]) : seg.map((d, i) => [i + 1, i, d]).reverse();
       for (const [i, j, d] of order) { if (t < d) { const [x, y] = onEdge(route[i], route[j], Math.min(1, t / (d * .8)), lw * .25);
-        ctx.font = (S * .4) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🚌', x, y); break; } t -= d; } } }
+        ctx.font = (S * .4) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (GOLD) { ctx.shadowColor = '#f2b01e'; ctx.shadowBlur = 14; } ctx.fillText(BUSE, x, y); ctx.shadowBlur = 0; break; } t -= d; } } }
   const hh = 7 + Math.floor(clock / 60), mm = Math.floor(clock % 60);
   ctx.fillStyle = playing ? 'rgba(239,125,26,.95)' : 'rgba(38,41,43,.8)'; rr(ctx, W - 74, H - 34, 66, 26, 9); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(hh + ':' + String(mm).padStart(2, '0'), W - 41, H - 21);
+  if (SNOW) { const t = performance.now() / 1000; ctx.fillStyle = 'rgba(255,255,255,.9)';
+    for (let i = 0; i < 40; i++) { const x = ((i * 97.3 + Math.sin(t * .7 + i) * 12) % W + W) % W, y = (i * 53.7 + t * (14 + i % 5 * 4)) % H; ctx.beginPath(); ctx.arc(x, y, 1.4 + i % 3 * .6, 0, 7); ctx.fill(); } }
 }
 function draw() { paintBg(); frame(); }
 function loop(now) { const dt = Math.min(.1, (now - lastT) / 1000 || 0); lastT = now;
@@ -428,20 +466,24 @@ $('go').onclick = () => {
   playing = true; clock = 0; makeAgents();
 };
 function showRes() {
-  const s = starsOf(res.avg), grid = gridOf(res.st), a = Math.round(res.avg), b0 = Math.round(baseRes.avg);
+  const s = starsOf(res.avg), grid = gridOf(res.st), a = Math.round(res.avg), b0 = Math.round(baseRes.avg), before = today.best ? today.best.stars || 0 : 0;
   if (!today.best || res.avg < today.best.avg) today.best = { avg: res.avg, bus: res.bus, car: res.car, stars: s, grid }; persist();
   $('rStars').innerHTML = [...Array(5)].map((_, i) => '<i style="animation-delay:' + (i * .12) + 's">' + (i < s ? '★' : '☆') + '</i>').join('');
   $('rGrid').textContent = grid;
   $('rText').innerHTML = '平均の通勤 <b>' + b0 + '分 → ' + a + '分</b><br>🚌 ' + res.bus + '人 ・ 🚗 ' + res.car + '台 ・ 🚶 ' + (T.people.length - res.bus - res.car) + '人' +
     (today.best.avg < res.avg - .05 ? '<br><span class="muted">今日のいちばん：' + Math.round(today.best.avg) + '分</span>' : '');
   const nx = new Date(Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate() + 1)) - kst, hh = Math.floor(nx / 3600e3), mm = Math.floor(nx % 3600e3 / 60e3);
+  const gain = Math.max(0, today.best.stars - before), sh = save.shop, w = sh.wish && !sh.own.includes(sh.wish) ? item(sh.wish) : null;
+  $('rTix').innerHTML = (gain ? '<div class="got">🎫 +' + gain + '（今日のいちばんが上がった）</div>' : '') + (w ? wishBar(w, tix()) : '') +
+    '<button id="toShop">🎫 ' + tix() + '枚 ・ 売店を見る</button>';
+  $('toShop').onclick = openShop; applyLook();
   $('rNext').textContent = '明日の町まで ' + hh + '時間' + mm + '分';
   document.querySelectorAll('#react button').forEach(b => b.setAttribute('aria-pressed', String(save.react && save.react[DAY] == b.dataset.r)));
   $('res').classList.add('on');
 }
 $('again').onclick = () => $('res').classList.remove('on');
 $('share').onclick = async () => {
-  const s = starsOf(res.avg), txt = '今日の1本 ' + (kst.getUTCMonth() + 1) + '/' + kst.getUTCDate() + ' ' + '★'.repeat(s) + '☆'.repeat(5 - s) + '\n' + gridOf(res.st) +
+  const s = starsOf(res.avg), txt = '今日の1本 ' + (kst.getUTCMonth() + 1) + '/' + kst.getUTCDate() + ' ' + '★'.repeat(s) + '☆'.repeat(5 - s) + (save.shop.eq.badge && item(save.shop.eq.badge) ? ' ' + item(save.shop.eq.badge).v : '') + '\n' + gridOf(res.st) +
     '\n通勤 ' + Math.round(baseRes.avg) + '→' + Math.round(res.avg) + '分\n' + location.origin + location.pathname;
   try { if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); $('share').textContent = 'コピーしました'; setTimeout(() => $('share').textContent = '結果をコピー', 1800); } }
   catch (e) {}
@@ -449,10 +491,73 @@ $('share').onclick = async () => {
 document.querySelectorAll('#react button').forEach(b => b.onclick = () => { save.react = save.react || {}; save.react[DAY] = +b.dataset.r; persist();
   document.querySelectorAll('#react button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
 
+/* ---------- 売店（M4）：きっぷは★でだけ貯まる。見た目だけ ---------- */
+const SHOP = [
+  { id: 'l-blue', slot: 'line', name: 'あおい路線', icon: '🟦', p: 5, v: '#2f6fd6' },
+  { id: 'l-green', slot: 'line', name: 'みどりの路線', icon: '🟩', p: 8, v: '#1f9d55' },
+  { id: 'l-purple', slot: 'line', name: 'むらさきの路線', icon: '🟪', p: 12, v: '#8a5cd0' },
+  { id: 'b-mini', slot: 'bus', name: '小さなバス', icon: '🚐', p: 10, v: '🚐' },
+  { id: 'b-trolley', slot: 'bus', name: 'トロリーバス', icon: '🚎', p: 15, v: '🚎' },
+  { id: 'b-gold', slot: 'bus', name: '金にひかるバス', icon: '✨', p: 120, v: 'gold' },
+  { id: 's-spring', slot: 'season', name: '春の町', icon: '🌸', p: 25, v: 'spring' },
+  { id: 's-snow', slot: 'season', name: '雪の町', icon: '❄️', p: 30, v: 'snow' },
+  { id: 's-night', slot: 'season', name: '夜の町', icon: '🌙', p: 50, v: 'night' },
+  { id: 'g-fox', slot: 'badge', name: 'きつねのしるし', icon: '🦊', p: 12, v: '🦊' },
+  { id: 'g-whale', slot: 'badge', name: 'くじらのしるし', icon: '🐋', p: 35, v: '🐋' },
+  { id: 'g-crown', slot: 'badge', name: '王冠のしるし', icon: '👑', p: 80, v: '👑' }];
+const SLOT = { line: '路線の色', bus: '走るバス', season: '町の季節', badge: '共有のしるし（結果のコピーにつく）' };
+const SEASON = {
+  spring: { bg: '#eef3e6', col: { park: '#f6d3e0', home: '#fbe6dc' }, icon: { park: '🌸' } },
+  snow: { bg: '#eef2f6', col: { park: '#e3eef0', home: '#f4f6fa', shop: '#eef0f4', work: '#e7ebf5', factory: '#eceaf0', empty: '#f7f9fb', water: '#cfe6f2' } },
+  night: { bg: '#28324a', col: { park: '#3b5a4a', home: '#4a4560', shop: '#55506a', work: '#3e4a6a', factory: '#4a4458', empty: '#323c55', water: '#1f3a5a' } } };
+const item = id => SHOP.find(x => x.id === id);
+const tix = () => Object.values(save.days).reduce((s, d) => s + (d.best ? d.best.stars || 0 : 0), 0) - save.shop.spent;
+function applyLook() { const eq = { ...save.shop.eq }; if (tryId) eq[item(tryId).slot] = tryId;
+  const g = s => eq[s] && item(eq[s]) ? item(eq[s]).v : null, b = g('bus'), se = SEASON[g('season')];
+  LINE = g('line') || '#ef7d1a'; BUSE = b && b !== 'gold' ? b : '🚌'; GOLD = b === 'gold'; SNOW = g('season') === 'snow';
+  Object.assign(COL, COL0, se ? se.col : {}); Object.assign(ICON, ICON0, se && se.icon || {});
+  document.querySelector('.stage').style.background = se ? se.bg : '';
+  $('tixN').textContent = tix(); if (W) draw(); }
+function wishBar(w, t) { const left = Math.max(0, w.p - t);
+  return '<div class="wish">ほしい：' + w.icon + ' ' + w.name + ' <span class="muted">' + (left ? 'あと' + left + '枚（🎫 ' + Math.min(t, w.p) + '/' + w.p + '）' : '交換できます！') + '</span>' +
+    '<div class="wbar"><i style="width:' + Math.round(Math.min(1, Math.max(0, t) / w.p) * 100) + '%"></i></div></div>'; }
+function renderShop() { const sh = save.shop, t = tix();
+  let h = '<div class="shead"><b>🎫 ' + t + '</b>まい<button id="shClose" aria-label="とじる">×</button></div>' +
+    '<div class="srule">きっぷは、毎日のいちばんの★1つで1枚。お金では買えません。期限はなく、なくなりません。見た目だけが変わり、★や結果は変わりません。</div>';
+  if (sh.wish && !sh.own.includes(sh.wish)) h += wishBar(item(sh.wish), t);
+  for (const s in SLOT) { h += '<div class="sslot">' + SLOT[s] + '</div><div class="sgrid">';
+    for (const it of SHOP.filter(x => x.slot === s)) { const own = sh.own.includes(it.id), on = sh.eq[s] === it.id;
+      h += '<div class="sitem' + (on ? ' on' : '') + '"><div class="sic">' + it.icon + '</div><div class="snm">' + it.name + '</div>';
+      if (own) { h += '<button data-eq="' + it.id + '">' + (on ? 'はずす' : 'つける') + '</button>';
+        if (sh.when[it.id] && sh.when[it.id] < DAY && !sh.fb[it.id]) h += '<div class="sfb">交換してよかった？<span>' + [3, 2, 1].map(r => '<button data-fb="' + it.id + '" data-r="' + r + '">' + ['', '🙅', '🙂', '😆'][r] + '</button>').join('') + '</span></div>'; }
+      else h += '<div class="spr">🎫 ' + it.p + '</div><div class="sbt"><button data-try="' + it.id + '">ためす</button>' +
+        (t >= it.p ? '<button class="main" data-buy="' + it.id + '">交換</button>' : '<button data-wish="' + it.id + '" aria-pressed="' + (sh.wish === it.id) + '">' + (sh.wish === it.id ? '★' : '☆') + 'ほしい</button>') + '</div>';
+      h += '</div>'; }
+    h += '</div>'; }
+  $('shopIn').innerHTML = h; $('tixN').textContent = t; }
+function openShop() { msgEl.classList.add('off'); tryId = null; applyLook(); renderShop(); $('res').classList.remove('on'); $('shop').classList.add('on'); $('shop').scrollTop = 0; }
+function splash(it) { const el = $('splash');
+  el.innerHTML = '<div class="sp-in"><div class="sp-ic">' + it.icon + '</div><div class="sp-t">手に入れた！</div><div class="sp-n">' + it.name + '</div><div class="muted">つけました。あしたの町でも、ずっとこのまま</div></div>';
+  el.classList.add('on'); el.onclick = () => el.classList.remove('on'); }
+$('tix').onclick = openShop;
+$('shopIn').onclick = e => { const b = e.target.closest('button'); if (!b) return; const sh = save.shop;
+  if (b.id === 'shClose') { $('shop').classList.remove('on'); return; }
+  if (b.dataset.try) { tryId = b.dataset.try; $('shop').classList.remove('on'); applyLook();
+    msg('ためし中：' + item(tryId).icon + ' <b>' + item(tryId).name + '</b>。売店で交換すると、ずっとこのまま', 6000); return; }
+  if (b.dataset.buy) { const it = item(b.dataset.buy); if (tix() < it.p || sh.own.includes(it.id)) return;
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = '🎫' + it.p + 'で？'; return; }
+    sh.spent += it.p; sh.own.push(it.id); sh.eq[it.slot] = it.id; sh.when[it.id] = DAY; if (sh.wish === it.id) sh.wish = null;
+    persist(); tryId = null; $('shop').classList.remove('on'); applyLook(); splash(it); return; }
+  if (b.dataset.wish) sh.wish = sh.wish === b.dataset.wish ? null : b.dataset.wish;
+  else if (b.dataset.eq) { const it = item(b.dataset.eq); if (sh.eq[it.slot] === it.id) delete sh.eq[it.slot]; else sh.eq[it.slot] = it.id; applyLook(); }
+  else if (b.dataset.fb) sh.fb[b.dataset.fb] = +b.dataset.r;
+  persist(); renderShop(); };
+
 addEventListener('resize', layout);
+applyLook();
 res = evaluate(); layout(); update(); requestAnimationFrame(loop);
 if (save.tut >= 4) msg('今日の町です。いちばん短い通勤をめざそう');
-window.__today = { T, evaluate, baseRes, set: (b, s, r, l = [], g = []) => { built = new Set(b); signs = s; route = r; lanes = new Set(l); lights = new Set(g); update(); } };
+window.__today = { T, evaluate, baseRes, save, openShop, set: (b, s, r, l = [], g = []) => { built = new Set(b); signs = s; route = r; lanes = new Set(l); lights = new Set(g); update(); } };
 </script>
 </body>
 </html>
