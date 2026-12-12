@@ -725,9 +725,11 @@
   }
   const finalOk = (p, sj) => !sj.goals || (coursePct(p, sj) || 0) >= 80;
   const unitsDone = (p, sj) => !!doneRec(p, sj) || (!!sj.units && sj.units.every(u => passed(p.id, u)));
-  const subjectDone = (p, sj) => !!doneRec(p, sj) || (unitsDone(p, sj) && finalOk(p, sj) && markDone(p, sj));
+  // 期末は講の80%を合格したら開く（2026-12-13 ひびき「期末テストは 80% 学習すればオープンする」。前は全部の講）。単位も 講80%＋期末80点
+  const finOpen = (p, sj) => unitsDone(p, sj) || (!!sj.units && sj.units.length > 0 && passedUs(p, sj).length >= Math.ceil(sj.units.length * 0.8));
+  const subjectDone = (p, sj) => !!doneRec(p, sj) || (finOpen(p, sj) && finalOk(p, sj) && markDone(p, sj));
   const finLeft = (p, sj) => { const f = finOf(p, sj); return !f || f.term !== regOf(p).term ? FIN_TRIES : Math.max(0, FIN_TRIES - (f.tries || 0)); };
-  const needFinal = (p, sj) => !!sj.goals && unitsDone(p, sj) && !finalOk(p, sj) && finLeft(p, sj) > 0;
+  const needFinal = (p, sj) => !!sj.goals && finOpen(p, sj) && !finalOk(p, sj) && finLeft(p, sj) > 0;
   const failsOf = (p, id) => Object.values(regOf(p).fails || {}).filter(l => l.includes(id)).length;
   function startGoalReview(id, gis) {   // 期末で弱かった目標の島から、ゆっくり復習（再試験の前に）
     const p = pack(), sj = infoOf(p, id).sj, us = new Set(gis.flatMap(i => sj.goals[i][1]).filter(u => { const o = (sj.units || []).find(x => x.id === u); return !o || passed(p.id, o); })), kinds = new Set(gis.flatMap(i => sj.goals[i][2] || []));
@@ -806,7 +808,7 @@
   function prepScreen(id) {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
     const p = pack(), x = infoOf(p, id), sj = x.sj, rd = goalReady(p, sj), weak = rd.filter(r => r.st === 'mid' || r.st === 'low'), pr = pracOf(p, sj);
-    const open = unitsDone(p, sj), left = finLeft(p, sj), ok = finalOk(p, sj), po = pracOpen(p, sj), n = finPer(sj);
+    const open = finOpen(p, sj), left = finLeft(p, sj), ok = finalOk(p, sj), po = pracOpen(p, sj), n = finPer(sj);
     const ST = { ok: ['✓', t('できている')], mid: ['△', t('もう少し')], low: ['✗', t('復習しよう')], new: ['○', t('まだ学んでいない')] };
     app.innerHTML = `
       <section class="home prep">
@@ -821,7 +823,7 @@
           <button class="go ghost" id="pPrac" ${po ? '' : 'disabled'}>📝 ${t('練習テスト（成績に入らない）')}</button>
           ${po ? '' : `<p class="small">${t('講の半分を合格すると、練習テストができます。')}</p>`}
           <button class="go ${open && !weak.length ? 'big' : open ? '' : 'ghost'}" id="pFin" ${open && left && !ok ? '' : 'disabled'}>${ok ? '✓ ' + t('合格') : t('期末試験を受ける')}</button>
-          ${!open ? `<p class="small">${t('講をすべて合格すると受けられます')}</p>` : ''}
+          ${!open ? `<p class="small">${t('講の80%を合格すると受けられます')}</p>` : ''}
         </div>
         <details class="prepinfo"><summary>${t('期末試験のしくみ')}</summary><ul>
           <li>${t('学習目標ごとに {0} 問、ぜんぶで {1} 問。講の小テストと同じ形です。', n, n * sj.goals.length)}</li>${fxOf(p, sj).length ? `<li>${t('目標ごとに一部は、初めて見る場面で使う問いです（練習には出ません）。')}</li>` : ''}
@@ -3440,6 +3442,18 @@
     return o;
   }
   // 自己分析の「覚えている度合い」：全体・分野ごと・もうすぐうすれる講
+  // 模擬テスト（試験前のまとめ review/<科目>/）の記録（2026-12-13 ひびき「もうちょっと強化させたい」）：回数・最近の点・弱い講。成績には入らない
+  function mockHtml() {
+    let ks = []; try { ks = Object.keys(localStorage).filter(k => k.startsWith('towana-lang-mock-')); } catch (e) { /* なし */ }
+    const rows = ks.map(k => { let m = null; try { m = JSON.parse(localStorage.getItem(k)); } catch (e) { /* なし */ }
+      const log = (m && m.log) || []; if (!log.length) return '';
+      const id = k.slice(17), code = id.replace(/^([a-z]+)(\d+)$/, (_, a, n) => a.toUpperCase() + ' ' + n), by = {};
+      log.forEach(x => Object.entries(x.by || {}).forEach(([n, [o, c]]) => { const b = by[n] = by[n] || [0, 0]; b[0] += o; b[1] += c; }));
+      const weak = Object.entries(by).filter(([, [o, c]]) => c >= 2 && o / c < 0.7).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).slice(0, 5);
+      const pc = x => Math.round(x.ok / x.n * 100);
+      return `<tr><th><a href="review/${esc(id)}/#test">${esc(code)}</a></th><td>${t('{0} 回', log.length)}</td><td class="small">${log.slice(-5).map(pc).join(' → ')}%${weak.length ? ' · ' + t('弱い講：{0}', weak.map(([n, [o, c]]) => t('第{0}講', n) + ' ' + Math.round(o / c * 100) + '%').join('、')) : ''}</td></tr>`; }).join('');
+    return rows ? `<h2 class="group">${t('模擬テスト')}</h2><table class="tr prof">${rows}</table><p class="small">${t('試験前のまとめの模擬テストの記録です（最近5回の正解率と、70% に届かない講）。成績には入りません。')}</p>` : '';
+  }
   function knHtml(d, fade, kept) {
     const pc = x => Math.round(x * 100) + '%', n = d.kn.length, by = {};
     d.kn.forEach(x => { const a = by[x.f] = by[x.f] || { f: x.f, n: 0, k: 0, s: 0 }; a.n++; a.s += x.r; if (x.r >= KEEP) a.k++; });
@@ -3487,6 +3501,7 @@
         <ul class="specs">${d.ax.map(spec).join('')}</ul>
         ${d.fl.length ? `<h2 class="group">${t('分野のかたより')}</h2><table class="tr prof">${d.fl.slice(0, 8).map(fRow).join('')}</table>` : ''}
         ${d.kn.length ? knHtml(d, fade, kept) : ''}
+        ${mockHtml()}
         ${d.n >= 10 ? `<h2 class="group">${t('時間帯')}</h2><table class="tr prof">${d.sl.map(x => `<tr><th>${t(x.n)}</th><td>${pc(x.all / d.n)}</td><td><span class="meter"><i style="width:${pc(x.all / d.n)}"></i></span></td><td class="small">${x.all >= 10 ? t('正解 {0}', pc(x.ok / x.all)) : ''}</td></tr>`).join('')}</table><p class="small">${t('％は答えた数の割合。右は、その時間帯の正解の割合です。')}</p>` : ''}
         ${d.ty.length ? `<h2 class="group">${t('問いの形')}</h2><table class="tr prof">${d.ty.slice(0, 8).map(x => `<tr><th>${esc(t(x.k))}</th><td>${pc(x.r)}</td><td><span class="meter"><i style="width:${pc(x.r)}"></i></span></td><td class="small">${x.n}</td></tr>`).join('')}</table><p class="small">${t('正解の割合の多い順。右は答えた数です。')}${d.ret != null ? ' ' + t('7日以上たっても覚えていた：{0}', pc(d.ret)) : ''}</p>` : ''}
         ${tips.length ? `<h2 class="group">${t('提案')}</h2><ul class="tips">${tips.slice(0, 3).map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
@@ -4132,9 +4147,9 @@
   }
   function finalBtn(p, sj) {
     if (!sj.goals) return '';
-    const f = finOf(p, sj), ok = finalOk(p, sj), open = unitsDone(p, sj), left = finLeft(p, sj), pct = coursePct(p, sj), r = regOf(p), inc = (r.inc || {})[sj.id];
+    const f = finOf(p, sj), ok = finalOk(p, sj), open = finOpen(p, sj), left = finLeft(p, sj), pct = coursePct(p, sj), r = regOf(p), inc = (r.inc || {})[sj.id];
     return `<button class="mode testb final ${ok ? 'done' : ''}" data-final="${esc(sj.id)}" ${open && left && !ok ? '' : 'disabled'}><b>${ok ? '✓ ' : '📝 '}${t('期末試験')}${f && f.best != null ? ` · ${f.best}` : ''}${pct != null && f && f.best != null ? ` · ${t('成績 {0}', pct)}` : ''}</b>
-      <span>${ok ? t('合格') : !open ? t('講をすべて合格すると受けられます') : left === FIN_TRIES ? (gradingOf(sj).quiz ? t('この科目で学んだことから出題。小テスト {0}% ＋ 期末 {1}% で 80 なら単位', gradingOf(sj).quiz, gradingOf(sj).final) : t('この科目で学んだことから出題。80 以上で単位')) : left ? t('再試験はあと1回（最高 B-）') : t('今学期の期末は終わり。後の学期に取り直せます')}</span>
+      <span>${ok ? t('合格') : !open ? t('講の80%を合格すると受けられます') : left === FIN_TRIES ? (gradingOf(sj).quiz ? t('この科目で学んだことから出題。小テスト {0}% ＋ 期末 {1}% で 80 なら単位', gradingOf(sj).quiz, gradingOf(sj).final) : t('この科目で学んだことから出題。80 以上で単位')) : left ? t('再試験はあと1回（最高 B-）') : t('今学期の期末は終わり。後の学期に取り直せます')}</span>
       ${!ok && open && !inc && left < FIN_TRIES ? `<span class="incl" data-inc="${esc(sj.id)}">${t('特別な事情がある時は「I（未完了）」に')}</span>` : inc ? `<span class="incl">I · ${t('次の学期の終わりまでに')}</span>` : ''}
 </button>${!ok && !open && pracOpen(p, sj) ? `<button class="cbeb" data-prep="${esc(sj.id)}">📝 ${t('練習テストと準備チェック（成績に入らない）')}</button>` : ''}${!open ? cbeBtn(p, sj) : ''}`;
   }

@@ -547,7 +547,7 @@ Object.assign(window.LANG_UI.en, {   // 期末の準備（2026-12-05）
   '講の半分を終えました。成績に入らない練習テストで、期末と同じ形を試せます。': 'You are halfway. Try the final’s format in an ungraded practice test.'
 });
 Object.assign(window.LANG_UI.en, { 'まだ学んでいない': 'Not studied yet' });
-Object.assign(window.LANG_UI.en, { '講をすべて合格すると受けられます': 'Pass all classes first.', '講の半分を終えたら、成績に入らない練習テストと準備チェックで期末にそなえます。': 'From the halfway point, an ungraded practice test and a readiness check help you prepare for the final.' });
+Object.assign(window.LANG_UI.en, { '講の80%を合格すると受けられます': 'Pass 80% of the classes first.', '講の半分を終えたら、成績に入らない練習テストと準備チェックで期末にそなえます。': 'From the halfway point, an ungraded practice test and a readiness check help you prepare for the final.' });
 Object.assign(window.LANG_UI.en, { '単位は、かけた時間ではなく、学習目標を身につけたかで決まります。講の小テストと期末試験が、目標ごとに確かめます。時間は目安で、人によってちがいます。': 'Credit depends on mastering the learning goals, not on hours spent. Class quizzes and the final check each goal. Times are only a guide and differ from person to person.' });
 Object.assign(window.LANG_UI.en, {   // 学び方の工夫（2026-12-05）
   '学び方の工夫': 'Study helpers', '1日の目安（60分）': 'Daily guide (60 min)', '夜は寝ることをすすめる': 'Suggest sleep at night', '20分ごとに目を休める': 'Rest your eyes every 20 min',
