@@ -71,7 +71,7 @@ else if (want) {
 } else {
   const avg = a => Math.round(a.reduce((s, x) => s + x.total, 0) / a.length);
   rows.sort((a, b) => a.total - b.total).forEach(r => console.log(`${r.code.padEnd(8)} ${String(r.total).padStart(3)}%  ` + Object.keys(WT).map(k => `${NAME[k]} ${r[k]}`).join(' · ')));
-  const G = { '教養必修7': ['LA 105', 'LA 101', 'STA 110', 'SCI 101', 'HUM 100', 'HIS 101', 'PHI 101'] };
+  const G = { '教養必修7': ['LA 105', 'LA 101', 'STA 110', 'SCI 101', 'PSY 101', 'HIS 101', 'PHI 101'] };
   console.log(`\n全 ${rows.length} 科目 平均 ${avg(rows)}%（${Math.min(...rows.map(r => r.total))}〜${Math.max(...rows.map(r => r.total))}）`);
   const g7 = rows.filter(r => G['教養必修7'].includes(r.code)); if (g7.length) console.log(`教養必修7 ${avg(g7)}% · LAS ${avg(rows.filter(r => /^LAS/.test(r.code)))}% · 韓日中 ${avg(rows.filter(r => /^(KOR|JPN|CHN)/.test(r.code)))}%`);
   console.log(`認定の線の案：70%以上 ${rows.filter(r => r.total >= 70).length} · 50〜69% ${rows.filter(r => r.total >= 50 && r.total < 70).length} · 50%未満 ${rows.filter(r => r.total < 50).length}`);
