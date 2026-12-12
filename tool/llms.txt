@@ -5,6 +5,8 @@
 ## 道具（日本語）
 - [道具箱のホーム](https://towananika.github.io/tool/): タイマー、カウンター、アラーム、給油くらべ、為替、金利の先ゆき、現在価値、いつ届く、住居の重み、家賃vs保有、家を買う、株vs不動産
 - [計算式と前提](https://towananika.github.io/tool/about.html): 各道具の式・前提・限界
+- [PDF 道具](https://towananika.github.io/tool/pdf/): PDF の結合・ページの取り出し・画像→PDF。ファイルを送らずブラウザ内で処理（日本語・韓国語・英語）
+- [画像の変換・圧縮](https://towananika.github.io/tool/img/): HEIC→JPG/PNG/WebP、長い辺の縮小、画質。ファイルを送らずブラウザ内で処理（日本語・韓国語・英語）
 - [音の机](https://towananika.github.io/tool/oto/): 機械の音をブラウザで合成して鳴らすページ
 
 ## 韓国語のページ

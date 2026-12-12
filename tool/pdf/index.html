@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PDF 道具 — 送らない・無料・回数無制限 | 間合い</title>
+<meta name="description" content="PDF の結合・ページの取り出し・画像から PDF。ファイルはどこにも送らず、ブラウザの中だけで処理します。登録なし・広告なし・回数無制限。">
+<link rel="canonical" href="https://towananika.github.io/tool/pdf/">
+<meta property="og:site_name" content="間合い / Maai">
+<meta property="og:title" content="PDF 道具 — 送らない・無料・回数無制限">
+<meta property="og:url" content="https://towananika.github.io/tool/pdf/">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<style>
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --line:#e2dac8; --text:#2b2924; --muted:#8a8271; --wood:#93704b; --sea:#5b7d8a; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --line:#38332a; --text:#e8e2d6; --muted:#9a917f; --wood:#c19a70; --sea:#8fb0bd; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); line-height:1.6;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP","Noto Sans KR",sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:20px 16px 60px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  header a { color:var(--muted); text-decoration:none; font-size:14px; }
+  .langs button { background:none; border:1px solid var(--line); color:var(--muted); border-radius:999px; padding:3px 10px; font-size:13px; cursor:pointer; }
+  .langs button[aria-pressed="true"] { color:var(--text); border-color:var(--wood); }
+  h1 { font-size:26px; margin:18px 0 4px; }
+  .lead { color:var(--muted); margin:0 0 16px; font-size:15px; }
+  .safe { background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--sea); border-radius:10px; padding:10px 14px; font-size:14px; margin-bottom:18px; }
+  .tabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+  .tabs button { flex:1; min-width:120px; padding:10px; border:1px solid var(--line); background:var(--surface); color:var(--text); border-radius:10px; font-size:15px; cursor:pointer; }
+  .tabs button[aria-selected="true"] { border-color:var(--wood); box-shadow:inset 0 -3px 0 var(--wood); font-weight:700; }
+  section.card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .drop { display:block; border:2px dashed var(--line); border-radius:10px; padding:22px 12px; text-align:center; color:var(--muted); cursor:pointer; }
+  .drop.over { border-color:var(--wood); color:var(--text); }
+  .drop input { display:none; }
+  ul.files { list-style:none; padding:0; margin:12px 0; }
+  ul.files li { display:flex; align-items:center; gap:6px; padding:7px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  ul.files .nm { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  ul.files .sz { color:var(--muted); font-size:12.5px; }
+  ul.files button { border:1px solid var(--line); background:none; color:var(--text); border-radius:6px; width:30px; height:30px; cursor:pointer; }
+  label.row { display:block; margin:12px 0 4px; font-size:14px; }
+  input[type=text], select { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text); font-size:15px; }
+  .go { width:100%; margin-top:14px; padding:13px; border:0; border-radius:10px; background:var(--wood); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
+  .go:disabled { opacity:.45; cursor:default; }
+  .msg { margin-top:10px; font-size:14px; min-height:1.4em; }
+  .msg.err { color:#c0392b; }
+  .msg a { color:var(--sea); font-weight:700; }
+  .hint { color:var(--muted); font-size:13px; margin:4px 0 0; }
+  footer { margin-top:28px; color:var(--muted); font-size:13px; }
+  footer a { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a href="../" data-t="home">← 間合い</a>
+    <div class="langs"><button data-l="ko">한국어</button> <button data-l="ja">日本語</button> <button data-l="en">EN</button></div>
+  </header>
+  <h1 data-t="title">PDF 道具</h1>
+  <p class="lead" data-t="lead">結合・ページの取り出し・画像から PDF。</p>
+  <div class="safe" data-t="safe">🔒 ファイルはどこにも送りません。すべてこの端末のブラウザの中で処理します。登録なし・広告なし・回数無制限。</div>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="merge" aria-selected="true" data-t="tMerge">PDF を合わせる</button>
+    <button role="tab" data-tab="pick" aria-selected="false" data-t="tPick">ページを取り出す</button>
+    <button role="tab" data-tab="img" aria-selected="false" data-t="tImg">画像 → PDF</button>
+  </div>
+
+  <section class="card">
+    <label class="drop" id="drop">
+      <input type="file" id="file" multiple>
+      <span id="dropText"></span>
+    </label>
+    <ul class="files" id="list"></ul>
+    <div id="pickOpts" hidden>
+      <label class="row" for="range" data-t="range">取り出すページ（例: 1-3, 5, 8-）</label>
+      <input type="text" id="range" inputmode="numeric" placeholder="1-3, 5">
+      <p class="hint" id="pageCount"></p>
+    </div>
+    <div id="imgOpts" hidden>
+      <label class="row" for="pageSize" data-t="size">ページの大きさ</label>
+      <select id="pageSize">
+        <option value="a4" data-t="sizeA4">A4（余白あり）</option>
+        <option value="fit" data-t="sizeFit">画像と同じ大きさ</option>
+      </select>
+    </div>
+    <button class="go" id="go" disabled></button>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </section>
+
+  <footer>
+    <span data-t="foot">しくみ：pdf-lib（MIT）をこのサイトに置いて使っています。通信は最初にページを開くときだけです。</span>
+    · <a href="../img/" data-t="toImg">画像の変換・圧縮はこちら</a>
+  </footer>
+</main>
+<script src="../lib/pdf-lib.min.js"></script>
+<script>
+(function () {
+  var T = {
+    ja: { home:"← 間合い", title:"PDF 道具", lead:"結合・ページの取り出し・画像から PDF。",
+      safe:"🔒 ファイルはどこにも送りません。すべてこの端末のブラウザの中で処理します。登録なし・広告なし・回数無制限。",
+      tMerge:"PDF を合わせる", tPick:"ページを取り出す", tImg:"画像 → PDF",
+      dropPdf:"ここに PDF を置くか、タップして選ぶ", dropPdf1:"ここに PDF を1つ置くか、タップして選ぶ", dropImg:"ここに画像（JPG・PNG）を置くか、タップして選ぶ",
+      range:"取り出すページ（例: 1-3, 5, 8-）", pages:"全部で {n} ページ", size:"ページの大きさ", sizeA4:"A4（余白あり）", sizeFit:"画像と同じ大きさ",
+      goMerge:"合わせて保存", goPick:"取り出して保存", goImg:"PDF にして保存",
+      working:"処理中…", done:"できました（{s}）。", save:"もう一度保存", up:"上へ", down:"下へ", del:"消す",
+      errRange:"ページの指定が読めません。例: 1-3, 5", errPdf:"開けない PDF があります（パスワード付きなど）：", errImg:"読めない画像があります：",
+      foot:"しくみ：pdf-lib（MIT）をこのサイトに置いて使っています。通信は最初にページを開くときだけです。", toImg:"画像の変換・圧縮はこちら" },
+    ko: { home:"← 마아이", title:"PDF 도구", lead:"합치기 · 페이지 추출 · 이미지를 PDF로.",
+      safe:"🔒 파일을 어디에도 보내지 않습니다. 모든 처리는 이 기기의 브라우저 안에서만 합니다. 가입 없음 · 광고 없음 · 횟수 무제한.",
+      tMerge:"PDF 합치기", tPick:"페이지 추출", tImg:"이미지 → PDF",
+      dropPdf:"여기에 PDF를 놓거나 눌러서 선택", dropPdf1:"여기에 PDF 1개를 놓거나 눌러서 선택", dropImg:"여기에 이미지(JPG·PNG)를 놓거나 눌러서 선택",
+      range:"추출할 페이지 (예: 1-3, 5, 8-)", pages:"전체 {n}페이지", size:"페이지 크기", sizeA4:"A4 (여백 있음)", sizeFit:"이미지와 같은 크기",
+      goMerge:"합쳐서 저장", goPick:"추출해서 저장", goImg:"PDF로 저장",
+      working:"처리 중…", done:"완료했습니다 ({s}).", save:"다시 저장", up:"위로", down:"아래로", del:"삭제",
+      errRange:"페이지 지정을 읽을 수 없습니다. 예: 1-3, 5", errPdf:"열 수 없는 PDF가 있습니다 (비밀번호 등): ", errImg:"읽을 수 없는 이미지가 있습니다: ",
+      foot:"구조: pdf-lib (MIT)를 이 사이트에 두고 씁니다. 통신은 처음 페이지를 열 때뿐입니다.", toImg:"이미지 변환·압축은 여기" },
+    en: { home:"← Maai", title:"PDF tools", lead:"Merge, extract pages, images to PDF.",
+      safe:"🔒 Your files are never uploaded. Everything runs inside this browser on your device. No sign-up, no ads, no limits.",
+      tMerge:"Merge PDFs", tPick:"Extract pages", tImg:"Images → PDF",
+      dropPdf:"Drop PDFs here or tap to choose", dropPdf1:"Drop one PDF here or tap to choose", dropImg:"Drop images (JPG, PNG) here or tap to choose",
+      range:"Pages to extract (e.g. 1-3, 5, 8-)", pages:"{n} pages in total", size:"Page size", sizeA4:"A4 (with margin)", sizeFit:"Same as image",
+      goMerge:"Merge and save", goPick:"Extract and save", goImg:"Save as PDF",
+      working:"Working…", done:"Done ({s}).", save:"Save again", up:"Up", down:"Down", del:"Remove",
+      errRange:"Could not read the page list. Example: 1-3, 5", errPdf:"A PDF could not be opened (password etc.): ", errImg:"An image could not be read: ",
+      foot:"How: pdf-lib (MIT) is hosted on this site. The only network use is loading this page.", toImg:"Convert or compress images" }
+  };
+  var KEY = "pace-lang", lang = localStorage.getItem(KEY);
+  if (!T[lang]) {
+    lang = "en";
+    var ls = navigator.languages || [navigator.language || ""];
+    for (var i = 0; i < ls.length; i++) { var c = (ls[i] || "").slice(0, 2).toLowerCase(); if (T[c]) { lang = c; break; } }
+  }
+  function t(k, v) { var s = T[lang][k] || T.ja[k] || k; for (var p in v) s = s.replace("{" + p + "}", v[p]); return s; }
+
+  var tab = "merge", files = [], lastUrl = null, lastName = "";
+  var $ = function (id) { return document.getElementById(id); };
+  var input = $("file"), list = $("list"), go = $("go"), msg = $("msg");
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t(el.getAttribute("data-t")); });
+    document.querySelectorAll(".langs button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.l === lang); });
+    render();
+  }
+  function fmt(b) { return b < 1024 * 1024 ? Math.max(1, Math.round(b / 1024)) + " KB" : (b / 1048576).toFixed(1) + " MB"; }
+  function render() {
+    $("dropText").textContent = t(tab === "img" ? "dropImg" : tab === "pick" ? "dropPdf1" : "dropPdf");
+    input.accept = tab === "img" ? "image/jpeg,image/png" : "application/pdf,.pdf";
+    input.multiple = tab !== "pick";
+    $("pickOpts").hidden = tab !== "pick";
+    $("imgOpts").hidden = tab !== "img";
+    go.textContent = t(tab === "img" ? "goImg" : tab === "pick" ? "goPick" : "goMerge");
+    list.innerHTML = "";
+    files.forEach(function (f, i) {
+      var li = document.createElement("li");
+      li.innerHTML = '<span class="nm"></span><span class="sz"></span>' +
+        (files.length > 1 ? '<button data-a="up" aria-label="' + t("up") + '">↑</button><button data-a="down" aria-label="' + t("down") + '">↓</button>' : "") +
+        '<button data-a="del" aria-label="' + t("del") + '">×</button>';
+      li.querySelector(".nm").textContent = f.name;
+      li.querySelector(".sz").textContent = fmt(f.size);
+      li.dataset.i = i;
+      list.appendChild(li);
+    });
+    go.disabled = tab === "merge" ? files.length < 2 : files.length < 1;
+  }
+  list.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var i = +b.closest("li").dataset.i, a = b.dataset.a;
+    if (a === "del") files.splice(i, 1);
+    if (a === "up" && i > 0) files.splice(i - 1, 0, files.splice(i, 1)[0]);
+    if (a === "down" && i < files.length - 1) files.splice(i + 1, 0, files.splice(i, 1)[0]);
+    render(); if (tab === "pick") countPages();
+  });
+  function add(fl) {
+    var arr = Array.prototype.slice.call(fl).filter(function (f) {
+      return tab === "img" ? /^image\/(jpeg|png)$/.test(f.type) || /\.(jpe?g|png)$/i.test(f.name) : f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+    });
+    files = tab === "pick" ? arr.slice(0, 1) : files.concat(arr);
+    msg.textContent = ""; msg.className = "msg";
+    render(); if (tab === "pick") countPages();
+  }
+  input.addEventListener("change", function () { add(input.files); input.value = ""; });
+  var drop = $("drop");
+  ["dragenter", "dragover"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
+  drop.addEventListener("drop", function (e) { add(e.dataTransfer.files); });
+
+  document.querySelectorAll(".tabs button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      tab = b.dataset.tab; files = []; msg.textContent = "";
+      document.querySelectorAll(".tabs button").forEach(function (x) { x.setAttribute("aria-selected", x === b); });
+      $("pageCount").textContent = ""; render();
+    });
+  });
+  document.querySelectorAll(".langs button").forEach(function (b) {
+    b.addEventListener("click", function () { lang = b.dataset.l; localStorage.setItem(KEY, lang); applyLang(); });
+  });
+
+  var PL = window.PDFLib, pickTotal = 0;
+  function load(f) { return f.arrayBuffer().then(function (buf) { return PL.PDFDocument.load(buf); }).catch(function () { throw new Error(t("errPdf") + f.name); }); }
+  function countPages() {
+    $("pageCount").textContent = "";
+    if (!files[0]) return;
+    load(files[0]).then(function (d) { pickTotal = d.getPageCount(); $("pageCount").textContent = t("pages", { n: pickTotal }); })
+      .catch(function (e) { show(e.message, true); });
+  }
+  function parseRange(s, n) {
+    var out = [], parts = s.replace(/[\s　]/g, "").replace(/[〜~–—]/g, "-").split(/[,，、]/).filter(Boolean);
+    if (!parts.length) return null;
+    for (var i = 0; i < parts.length; i++) {
+      var m = parts[i].match(/^(\d*)-(\d*)$|^(\d+)$/); if (!m) return null;
+      var a, b;
+      if (m[3]) { a = b = +m[3]; } else { a = m[1] ? +m[1] : 1; b = m[2] ? +m[2] : n; }
+      if (a < 1 || b > n || a > b) return null;
+      for (var p = a; p <= b; p++) out.push(p - 1);
+    }
+    return out;
+  }
+  function show(text, err) { msg.className = "msg" + (err ? " err" : ""); msg.textContent = text; }
+  function save(bytes, name) {
+    if (lastUrl) URL.revokeObjectURL(lastUrl);
+    lastUrl = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" })); lastName = name;
+    var a = document.createElement("a"); a.href = lastUrl; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    msg.className = "msg"; msg.textContent = t("done", { s: fmt(bytes.length) }) + " ";
+    var again = document.createElement("a"); again.href = lastUrl; again.download = name; again.textContent = t("save"); msg.appendChild(again);
+  }
+  function base(n) { return n.replace(/\.[^.]+$/, ""); }
+
+  go.addEventListener("click", function () {
+    go.disabled = true; show(t("working"));
+    var job;
+    if (tab === "merge") {
+      job = PL.PDFDocument.create().then(function (out) {
+        return files.reduce(function (p, f) {
+          return p.then(function () { return load(f); }).then(function (src) {
+            return out.copyPages(src, src.getPageIndices()).then(function (pages) { pages.forEach(function (pg) { out.addPage(pg); }); });
+          });
+        }, Promise.resolve()).then(function () { return out.save(); });
+      }).then(function (b) { save(b, base(files[0].name) + "-merged.pdf"); });
+    } else if (tab === "pick") {
+      job = load(files[0]).then(function (src) {
+        var idx = parseRange($("range").value, src.getPageCount());
+        if (!idx) throw new Error(t("errRange"));
+        return PL.PDFDocument.create().then(function (out) {
+          return out.copyPages(src, idx).then(function (pages) { pages.forEach(function (pg) { out.addPage(pg); }); return out.save(); });
+        });
+      }).then(function (b) { save(b, base(files[0].name) + "-pages.pdf"); });
+    } else {
+      var a4 = $("pageSize").value === "a4";
+      job = PL.PDFDocument.create().then(function (out) {
+        return files.reduce(function (p, f) {
+          return p.then(function () { return f.arrayBuffer(); }).then(function (buf) {
+            var u = new Uint8Array(buf), isPng = u[0] === 0x89 && u[1] === 0x50;
+            return (isPng ? out.embedPng(buf) : out.embedJpg(buf)).catch(function () { throw new Error(t("errImg") + f.name); });
+          }).then(function (img) {
+            if (!a4) { out.addPage([img.width, img.height]).drawImage(img, { x: 0, y: 0, width: img.width, height: img.height }); return; }
+            var land = img.width > img.height, W = land ? 841.89 : 595.28, H = land ? 595.28 : 841.89, m = 28;
+            var s = Math.min((W - 2 * m) / img.width, (H - 2 * m) / img.height, 1), w = img.width * s, h = img.height * s;
+            out.addPage([W, H]).drawImage(img, { x: (W - w) / 2, y: (H - h) / 2, width: w, height: h });
+          });
+        }, Promise.resolve()).then(function () { return out.save(); });
+      }).then(function (b) { save(b, base(files[0].name) + ".pdf"); });
+    }
+    job.catch(function (e) { show(e.message || String(e), true); }).then(function () { render(); });
+  });
+
+  applyLang();
+})();
+</script>
+</body>
+</html>
