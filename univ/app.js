@@ -5442,18 +5442,60 @@
     ${syl ? `<p class="klegend">${legend}<span class="kc k-soon sm"><i aria-hidden="true">…</i>準備中</span><span class="kc k-soon k-gap sm"><i aria-hidden="true">＋</i>科目はまだ</span></p>
     <p class="kwhere"><b>いまの位置</b> · 土台OK ${cnt('done')} · 形はOK ${cnt('frame')} · 学習中 ${cnt('ip')} · 進める・進んでもよい ${cnt('go') + cnt('ok')}${nxt.length ? `<br><b>次の一歩</b> · ${nxt.slice(0, 3).map(id => `<a href="${urlOf('syllabus/' + id)}">${esc(cd(id))} ${esc(xOf(id).sj.title)}</a>`).join('・')}` : ''}</p>` : `<p class="klegend">${legend}<span class="kc k-soon sm"><i aria-hidden="true">…</i>準備中</span><span class="kc k-soon k-gap sm"><i aria-hidden="true">＋</i>科目はまだ</span></p>`}
     <div class="lt-wrap">${svgTree()}</div>
-    <p class="small">${syl ? '矢印は「先に学ぶ → 次」。前の科目が形はOK以上になると、矢印が濃くなります。光の輪は次の一歩です。科目をおすとシラバスへ。枝の丸は大きな分野で、数字は 土台OK / 開いている科目。' : '矢印は「先に学ぶ → 次」のおすすめの順です。枝の丸は大きな分野で、数字は開いている科目の数です。'}枝の科目は、下の「科目の一覧で見る」にあります。</p>
+    <p class="small">${syl ? '矢印は「先に学ぶ → 次」。前の科目が形はOK以上になると、矢印が濃くなります。光の輪は次の一歩です。科目をおすと、今学期にとる・外す・シラバスの札が下に出ます。枝の丸は大きな分野で、数字は 土台OK / 開いている科目。' : '矢印は「先に学ぶ → 次」のおすすめの順です。枝の丸は大きな分野で、数字は開いている科目の数です。'}枝の科目は、下の「科目の一覧で見る」にあります。</p>
     <details class="latree-list"><summary>科目の一覧で見る</summary>
     ${LA_TREE.map(([ic, nm, d, bs], i) => `<details class="ktree latree"${i < 2 ? ' open' : ''}><summary><span class="fi" aria-hidden="true">${ic}</span><b>${esc(nm)}</b><span class="cr">${syl ? `${bs.flatMap(b => b[1]).filter(id => open.has(id) && lv(id) === 3).length} / ` : ''}${new Set(bs.flatMap(b => b[1]).filter(id => open.has(id))).size} 科目</span></summary>
       <p class="small">${esc(d)}</p><ol class="kt">${bs.map(([bn, xs, par]) => `<li class="kst"><span class="kstn">${esc(bn)}</span><div class="kcs">${xs.map(id => chip(id, par)).filter(Boolean).join(par ? '' : '<span class="karr" aria-hidden="true">→</span>')}</div></li>`).join('')}</ol></details>`).join('')}
     <p class="small">→ は「こちらを先に学ぶと、次がよくわかる」順です。根の科目は「先に」に書いた科目が前に学ぶ科目です。</p></details>`;
   };
   /* マイ学習の教養学ツリー（#tree、2026-12-12 ひびき「ログインした学生の学習データはまいがくしゅうで」）：同じ木に自分の進み方をのせる。マイ学習の上から入る */
-  function treePage() {
+  function treePage(pick, done) {
     view = 'home'; focus(false); setHash('tree');
-    app.innerHTML = `<section class="home transcript grad latreep"><div class="where"><button class="back" id="trBack">← <span class="ql">${t('マイ学習')}</span></button><b class="tt">教養学ツリー</b></div>${laTreeHtml(true)}</section>`;
+    const y = pick ? window.scrollY : 0;
+    app.innerHTML = `<section class="home transcript grad latreep"><div class="where"><button class="back" id="trBack">← <span class="ql">${t('マイ学習')}</span></button><b class="tt">教養学ツリー</b></div>${laTreeHtml(true)}<div class="trtake" id="trTake" role="region" aria-label="科目をとる" hidden></div></section>`;
     document.getElementById('trBack').onclick = () => home();
-    window.scrollTo(0, 0);
+    // 木の科目をおすと、シラバスへ行くかわりに下に札を出す（札からシラバスへも行ける）
+    app.querySelectorAll('.lt-svg a, .latree-list a.kc, .kwhere a').forEach(a => a.addEventListener('click', e => {
+      const m = /syllabus\/([^/?#]+)/.exec(a.getAttribute('href') || ''); if (!m) return; e.preventDefault(); treeTake(decodeURIComponent(m[1]));
+    }));
+    if (pick) treeTake(pick, done);
+    window.scrollTo(0, y);
+  }
+  /* ツリーから受講選択（2026-12-12 ひびき「まいがくしゅうで、そのツリーで受講選択できるようにしよ」）：科目をおすと下に札が出て、今学期にとる・外す・シラバス。
+     きまりは科目選択と同じ：1学期 MAX_COURSES 科目まで（単位外もふくむ）・単位の上限 maxCr（18、成績優秀 21）をこえる分は単位外・選べない科目（準備中・閉講・単位ずみなど）は regChoices にないのでとれない。
+     今学期をまだ確定していない時は、その科目を入れた科目選択へ（確定・入学の署名・学費の流れはそちらで） */
+  function treeTake(id, done) {
+    const p = pack(), box = document.getElementById('trTake'), x = p && infoOf(p, id); if (!box || !x) return;
+    const r = regOf(p), cur = r.terms[r.term] || [], au = (r.audit || {})[r.term] || [], ok = regChoices(p).some(y => y.sj.id === id);
+    const crOf = q => { const y = infoOf(p, q); return y ? y.sj.credits || 0 : 0; }, n = cur.length + au.length, crNow = cur.reduce((a, q) => a + crOf(q), 0), c = x.sj.credits, mx = maxCr(p);
+    const reg = !!r.terms[r.term], inC = cur.includes(id), inA = au.includes(id), fits = crNow + c <= mx;
+    let msg = '', btn = '';
+    if (inC || inA) { msg = done ? 'とりました。' : ''; msg += inA ? '今学期に単位外でとっています。' : '今学期にとっています。'; btn = `<button class="go ghost" id="trDrop">外す</button>`; }
+    else if (!ok) msg = (done ? '外しました。' : '') + (hasCr(p, x.sj) ? '単位をとった科目です。' : '今学期は選べない科目です（準備中・閉講など）。');
+    else if (n >= MAX_COURSES) msg = `1学期は ${MAX_COURSES} 科目までです（単位外もふくむ）。<a href="${urlOf('register')}">科目選択</a>でほかの科目を外してから足してください。`;
+    else { msg = (done ? '外しました。' : '') + (fits ? '' : `単位の上限（${mx} 単位）をこえるので、単位外でとります。`) + (reg ? '' : '今学期の科目をまだ確定していないので、科目選択で確定します。');
+      btn = `<button class="go" id="trAdd">＋ 今学期にとる</button>`; }
+    box.innerHTML = `<p class="trt"><span class="code">${esc(x.code)}</span> <b>${esc(nm(x.sj))}</b> <span class="cr">${t('{0} 単位', c)}</span><button class="trx" id="trX" aria-label="${esc(t('閉じる'))}">×</button></p>
+      <p class="small">${msg} いま ${n} / ${MAX_COURSES} 科目・${crNow} / ${mx} 単位。</p>
+      <p class="trb">${btn}<a class="go ghost" href="${urlOf('syllabus/' + id)}">シラバス</a></p>`;
+    box.hidden = false;
+    document.getElementById('trX').onclick = () => { box.hidden = true; };
+    const add = document.getElementById('trAdd');
+    if (add) add.onclick = () => {
+      if (!reg) {   // 未確定の学期：おすすめにこの科目を入れて科目選択へ
+        const ids = [id].concat(recommend(p).filter(q => q !== id)).slice(0, MAX_COURSES); let sum = 0;
+        regScreen.draft = { k: p.id + '|' + r.term, sel: ids.map(q => { const v = sum + crOf(q) <= mx ? 'cr' : 'au'; if (v === 'cr') sum += crOf(q); return [q, v]; }) };
+        return regScreen();
+      }
+      if (fits) r.terms[r.term] = cur.concat(id); else { r.audit = r.audit || {}; r.audit[r.term] = au.concat(id); }
+      edSync(p); r.tl[r.term] = tlCode(p); regTouch(r); save(); treePage(id, true);
+    };
+    const drop = document.getElementById('trDrop');
+    if (drop) drop.onclick = () => {   // 外しても、それまでの点は消えない（科目選択と同じ）
+      r.terms[r.term] = cur.filter(q => q !== id); if (r.audit) r.audit[r.term] = au.filter(q => q !== id);
+      if (r.eds && r.eds[id] && !doneRec(p, x.sj)) delete r.eds[id];
+      edSync(p); regTouch(r); save(); treePage(id, true);
+    };
   }
   function ktreeHtml(d, L, ja) {
     const xs = sjInfo(d).filter(x => !x.sj.xl && !hideSj(d, x.sj)), enr = !!(S.reg && S.reg[d.id] && S.reg[d.id].term), mine = enr && S.lang === d.id;
