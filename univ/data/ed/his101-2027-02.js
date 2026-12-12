@@ -359,4 +359,6 @@
   TW_EDF(ID, ED, map);
   TW_EDX(ID, ED, pick('x'), pick('xj'));
   TW_EDS(ID, ED, { finN: 30 });
+  TW_EDG(ID, ED, [null, 'Explain what made humans different, and compare how farming and cities began in different places', null, 'Explain how fossil fuels changed life, and evaluate choices for a planet that humans now shape'],
+    [null, '人間らしさを説明し、農業と町が各地でどう始まったかをくらべられる', null, '化石燃料が暮らしをどう変えたか説明し、人間が形づくる地球のための選択を評価できる']);   // 学習目標の言い方を上げる（2026-12-12 カード「目標の言い方も上げる」。前の版の学生には前の目標）
 })();
