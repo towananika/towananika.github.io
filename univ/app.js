@@ -154,6 +154,9 @@
         if (r.prac) { S.prac = S.prac || {}; Object.entries(r.prac).forEach(([k, v]) => { const a = S.prac[k]; if (!a || (v.d || '') > (a.d || '')) S.prac[k] = v; }); }
         if (r.wr) { S.wr = S.wr || {}; Object.entries(r.wr).forEach(([k, v]) => { const a = S.wr[k]; if (!a || (v.d || '') > (a.d || '')) S.wr[k] = v; }); }   // 書く課題：新しいほう
         if (r.pre) { S.pre = S.pre || {}; Object.entries(r.pre).forEach(([k, v]) => { const a = S.pre[k]; if (!a || (v.d || '') < (a.d || '')) S.pre[k] = v; }); }   // はじめの力チェック：最初の1回を残す（伸びの起点）
+        // 講ごとの免除（S.exm：新しいほう）・最後に合格した日（S.lp：新しいほう）（2026-12-12）
+        if (r.exm) { S.exm = S.exm || {}; Object.entries(r.exm).forEach(([k, v]) => { const a = S.exm[k]; if (!a || (v.d || '') > (a.d || '')) S.exm[k] = v; }); }
+        if (r.lp) { S.lp = S.lp || {}; Object.entries(r.lp).forEach(([k, v]) => { if (!S.lp[k] || v > S.lp[k]) S.lp[k] = v; }); }
         if (r.passOn) { S.passOn = S.passOn || {}; Object.entries(r.passOn).forEach(([k, v]) => { if (!S.passOn[k] || v < S.passOn[k]) S.passOn[k] = v; }); }
         S.ntry = max(S.ntry, r.ntry);
         if (r.done) S.done = Object.assign({}, r.done, S.done);
@@ -665,7 +668,10 @@
   const NEW_MAX = 6, INTRO_K = ['w', 'p', 'g', 'd', 'r', 'l'];
   const isNewIt = it => !S.items[it.k] && INTRO_K.includes(it.kind);
   const leftNew = (pid, u) => u.kind === 'read' || u.kind === 'story' || !PACKS[pid] || !(S.nw || {})[pid + '|' + u.id] ? 0 : itemsOf(PACKS[pid]).filter(it => it.unit === u.id && isNewIt(it)).length;
-  const passed = (pid, u) => (S.units[pid + '|' + u.id] || 0) >= 2 && !leftNew(pid, u);
+  const passedBase = (pid, u) => (S.units[pid + '|' + u.id] || 0) >= 2 && !leftNew(pid, u);
+  // 講ごとの免除（exmSync）：EXST[講] が 1 なら免除で合格あつかい、0 なら前の記録がうすれたので、確認テストか受け直しで合格するまで未合格
+  const EXST = {};
+  const passed = (pid, u) => { const v = EXST[pid + '|' + u.id]; return v === 1 ? true : v === 0 ? false : passedBase(pid, u); };
   function subjectOf(p, u) { for (const l of curriculum(p)) for (const sj of l.subjects) if ((sj.units || []).includes(u)) return sj; return null; }
   /* 科目の講は、はじめから全部開いている（2026-12-05 ひびき「14講までオープンにして」）。前は1つ前の講をやると次が開いた。
      80点は「その講に合格」の印（期末を受けるには全部の講に合格）。おすすめの「次の講」は、いまも順番どおり */
@@ -1174,6 +1180,79 @@
     const month = today().slice(0, 7); let added = false;
     Object.values(r.terms).forEach(ids => (ids || []).forEach(id => { if (!r.eds[id]) { const x = infoOf(p, id); if (x) { r.eds[id] = edFor(x.sj, month); added = true; } } }));
     if (added) edApply(p);
+    sinceSync(p, r); exmSync(p);
+  }
+  /* ---------- 学習データと講ごとの免除（2026-12-12 ひびき「科目を免除されることはできるが、メインとしては講義の章単位で免除ができるようにしよ」→ カード「この設計で作る」） ----------
+     学習データ：講ごとに、学んだか・最後に答えた日・答えた回数・いま覚えている度合い（%）。新しい記録は足さず、いまある S.items（問いごとの復習の箱と日）・S.units・S.passOn から出す。
+     忘れ方：問いごとに、復習の間隔 GAP[箱]（1→2→4→…→120日）を「覚えている強さ」にして、R = 1 / (1 + 経過日数 / (9 × 強さ))（FSRS の形。次の復習の日でちょうど 90%）。
+       最後にまちがえた問い（箱 0）は 0。講の R＝その講の答えたことのある問いの平均。KEEP（80%、合格ラインと同じ）以上＝覚えている。
+     講の対応：同じ講は、版が変わっても同じ id（学習目標も同じ）なので、そのまま同じ内容。別の科目が同じ内容を持つ講は、データの u.same か window.TW_SAME['科目の学科|講'] に ['学科|講', …] を書く。
+     判定（その学期に登録した科目。r.since[科目] = { t: 学期, d: その学期の始めの日 }）：
+       その学期に合格した講 → ふつう（took）／前に学んで、いまも覚えている（80%以上）→ 免除（keep → S.exm に残し、その学期のあいだは変わらない）／
+       前に学んだが、うすれた → 確認テスト（その講の問い、80% で免除）か、講を受け直す（chk）／学んでいない → 受ける（take）。
+     期末試験はいつも受ける（成績と単位は期末で決まる）。全部の講が免除なら期末だけ。科目ごとの免除は、いまの「試験で単位」（cbe）。
+     この仕組みより前からの登録（r.since がまだなかった時の科目）は今までどおり（d: '0'）。前に取った点・単位・成績は変えない */
+  const KEEP = 0.8, CHK_MAX = 4, CHK_Q = 5;   // 確認テストは4講まで（1講5問・約10分）
+  const itemR = (st, d) => { if (!st || !st.last) return null; if (!st.box) return 0; const s = GAP[Math.min(st.box, GAP.length - 1)] || 1; return 1 / (1 + Math.max(0, dayDiff(st.last, d)) / (9 * s)); };
+  function unitItems(pid, uid) {
+    const p = PACKS[pid]; if (!p) return [];
+    const all = itemsOf(p); if (p._iuOf !== all) { p._iu = {}; p._iuOf = all; all.forEach(it => (p._iu[it.unit] = p._iu[it.unit] || []).push(it)); }
+    return p._iu[uid] || [];
+  }
+  // 講の学習データ。d の日に覚えている度合い（答えた問いがなければ r は null）
+  function knowU(pid, uid, d) {
+    d = d || today(); const k = pid + '|' + uid; let n = 0, sum = 0, cnt = 0, last = '';
+    unitItems(pid, uid).forEach(it => { const st = S.items[it.k]; if (!st || !st.last) return; n++; sum += itemR(st, d); cnt += (st.r || 0) + (st.w || 0); if (st.last > last) last = st.last; });
+    return { k, n, r: n ? sum / n : null, cnt, last: last || null, pass: (S.units[k] || 0) >= 2, on: (S.passOn || {})[k] || null };
+  }
+  const sameOf = (p, u) => [].concat(u.same || [], ((window.TW_SAME || {})[p.id + '|' + u.id]) || []).map(x => String(x).includes('|') ? String(x).split('|') : [p.id, String(x)]).filter(([pid, uid]) => PACKS[pid] && !(pid === p.id && uid === u.id));
+  // 科目を登録した学期と、その学期の始めの日。r.since がまだない時（この仕組みより前）に登録していた科目は d: '0'（今までどおり）
+  function sinceSync(p, r) {
+    const cur = ((r.terms || {})[r.term] || []).concat((r.audit || {})[r.term] || []);
+    if (!r.since) { r.since = {}; cur.forEach(id => { r.since[id] = { t: r.term, d: '0' }; }); return; }
+    const d0 = (r.dates || {})[r.term] ? r.dates[r.term].s : termSpan(today()).s;
+    cur.forEach(id => { const s = r.since[id]; if (!s || s.t !== r.term) r.since[id] = { t: r.term, d: d0 }; });
+  }
+  // 講の状態：null（今までどおり）・took（この学期に合格）・ex（免除ずみ）・keep（覚えている → 免除に）・chk（うすれた → 確認テストか受け直し）・take（受ける）
+  function lecSt(p, sj, u) {
+    const r = regOf(p), s = (r.since || {})[sj.id], k = p.id + '|' + u.id, ex = (S.exm || {})[k];
+    if (!s || s.d === '0' || s.t !== r.term) return ex && ex.sj === sj.id ? { st: 'ex', r: ex.r / 100, by: ex.by } : null;
+    if (ex && ex.sj === sj.id && ex.d >= s.d) return { st: 'ex', r: ex.r / 100, by: ex.by };
+    const lp = (S.lp || {})[k] || (S.passOn || {})[k];
+    if (lp && lp >= s.d && passedBase(p.id, u)) return { st: 'took' };
+    const src = [];
+    if ((S.units[k] || 0) >= 2) src.push(knowU(p.id, u.id));
+    sameOf(p, u).forEach(([pid, uid]) => { const x = knowU(pid, uid); if (x.pass || x.n) src.push(x); });
+    if (!src.length) return { st: 'take' };
+    const b = src.reduce((a, x) => ((x.r || 0) > (a.r || 0) ? x : a));
+    return { st: (b.r || 0) >= KEEP ? 'keep' : 'chk', r: b.r || 0, src: b.k, last: b.last };
+  }
+  // 今学期の科目の講を見て、覚えている講を免除に（S.exm）。EXST を作りなおす（passed が使う）
+  function exmSync(p) {
+    Object.keys(EXST).forEach(k => { delete EXST[k]; });
+    if (!p || !isUni(p)) return; const r = regOf(p); if (!r.since) { if (r.term) { sinceSync(p, r); save(); } return; }   // はじめて：いまの登録は今までどおりの印（d: '0'）
+    if ((r.closed || {})[r.term]) return;
+    let ch = false;
+    ((r.terms || {})[r.term] || []).concat((r.audit || {})[r.term] || []).forEach(id => {
+      const x = infoOf(p, id); if (!x || doneRec(p, x.sj)) return;
+      (x.sj.units || []).forEach(u => {
+        const st = lecSt(p, x.sj, u), k = p.id + '|' + u.id; if (!st) return;
+        if (st.st === 'keep') { S.exm = S.exm || {}; S.exm[k] = { d: today(), sj: x.sj.id, r: Math.round(st.r * 100), by: 'keep', src: st.src }; ch = true; EXST[k] = 1; }
+        else if (st.st === 'ex') EXST[k] = 1;
+        else if (st.st === 'chk') EXST[k] = 0;
+      });
+    });
+    if (ch) save();
+  }
+  const chkUnits = (p, sj) => (sj.units || []).filter(u => { const s = lecSt(p, sj, u); return s && s.st === 'chk'; });
+  // 確認テスト：うすれた講（4講まで）の問いを1講5問ずつ。講ごとに 80% で免除。答えは復習の記録にも入る（覚えている期間がのびる）
+  function startChk(id) {
+    const p = pack(), x = infoOf(p, id); if (!x) return home();
+    const us = chkUnits(p, x.sj).slice(0, CHK_MAX); if (!us.length) return courseScreen(id);
+    const qs = us.flatMap(u => { const its = unitItems(p.id, u.id).filter(it => it.kind !== 'e'), cs = its.filter(it => it.kind === 'c' && !it.ord && !it.fx);
+      return (cs.length ? shuffle(cs).slice(0, CHK_Q) : weightedPick(its, CHK_Q)).map(it => it.kind === 'c' ? readQ(p, it) : makeQ(it)); });
+    if (!qs.length) return courseScreen(id);
+    begin({ mode: 'chk', sj: x.sj, us, qs });
   }
   const LVS = ['A1', 'A2', 'B1', 'B1+', 'B2', 'B2+', 'C1', 'C2'];
   // 各レベルでできること（CEFR を短く。data の cando）
@@ -1351,10 +1430,16 @@
   /* 教養必修を7科目に固定（2026-12-08 ひびき「教養科目の中で統合を行う。科目数を減らし、本当に大事なものだけを残す。他のものは教養選択として選べるようにする」→ カード「7科目を固定（21単位）」）：
      7つの分野は残し、分野ごとに決めた1科目だけが教養必修（GEN7）。ほかの教養科目（分野の欄 ga がある科目も）は、すべて教養選択（9単位）。
      教養学科の学生も同じ7科目をとる（前の「教養学科は7つの学びを専攻必修で」はやめ、教養学科は自由七科 LIB7 を専攻必修でとる）。科目が14講そろうまでは、その分野は条件に入れない */
-  const GEN7 = { lang: 'la105', logic: 'la101', num: 'sta110', nat: 'sci101', soc: 'hum100', cul: 'his101', eth: 'phi101' };
-  const gen7Of = sj => sj ? Object.keys(GEN7).find(a => GEN7[a] === sj.id) || '' : '';
-  const sevenOf = p => p && p.id === UNI ? SEVEN.map(x => x[0]).filter(a => { const x = infoOf(p, GEN7[a]); return x && !notReady(x.sj); }) : [];
-  const sevenDone = (p, a) => { const x = infoOf(p, GEN7[a]); return !!x && hasCr(p, x.sj); };
+  /* 2026-12-12 ひびき「人間学入門の科目を分解したい」→ カード「4科目に分ける」：HUM 100 人間学入門は HUM 110・120・130・140 の4科目に分け、
+     「人間と社会」の教養必修は PSY 101 心理学入門へ。HUM 100 は 2027-01 から新しく登録できない（sj.endEd）。HUM 100 を一度でも登録した学生は、
+     そのまま HUM 100 で必修を満たす（GEN7_ALT。版の決まり：いまの学生は今のまま） */
+  const GEN7 = { lang: 'la105', logic: 'la101', num: 'sta110', nat: 'sci101', soc: 'psy101', cul: 'his101', eth: 'phi101' };
+  const GEN7_ALT = { soc: ['hum100'] };
+  const gen7Of = sj => sj ? Object.keys(GEN7).find(a => GEN7[a] === sj.id || (GEN7_ALT[a] || []).includes(sj.id)) || '' : '';
+  const everReg = (p, id) => { const r = (S.reg || {})[p.id], x = infoOf(p, id); return !!r && (Object.values(r.terms || {}).some(v => (v || []).includes(id)) || (!!x && hasCr(p, x.sj))); };   // 学籍を作らずに見る
+  const gen7Id = (p, a) => (GEN7_ALT[a] || []).find(id => infoOf(p, id) && everReg(p, id)) || GEN7[a];   // 前の必修科目を登録したことがあれば、そちら
+  const sevenOf = p => p && p.id === UNI ? SEVEN.map(x => x[0]).filter(a => { const x = infoOf(p, gen7Id(p, a)); return x && !notReady(x.sj); }) : [];
+  const sevenDone = (p, a) => [GEN7[a]].concat(GEN7_ALT[a] || []).some(id => { const x = infoOf(p, id); return !!x && hasCr(p, x.sj); });
   const sevenGot = p => sevenOf(p).filter(a => sevenDone(p, a)).length;
   /* 卒業要件の学期数（2026-12-03 ひびき「新入生基準8学期の登録」「編入生はそれなりに」）：入った学期から d.after までの学期数。
      学士は 1年入学 8・2年 6・3年 4、準学士は 1年 4・2年 2。科目を登録して終えた学期だけ数える */
@@ -1380,7 +1465,8 @@
      講（どの講にも小テストがつく）が READY_N に足りない科目は、科目選択に出さず、学科・大学のページでは「準備中」。いまの学期にもう取っている人は続けられる */
   const READY_N = 14;
   const notReady = sj => !!sj.soon || (sj.units || []).length < READY_N;
-  function regChoices(p) { const r = regOf(p), now = r.terms[r.term] || []; return sjInfo(p).filter(x => !x.sj.soon && x.sj.units && !(notReady(x.sj) && !now.includes(x.sj.id)) && !(wordOnlyThin(p, x.sj) && !now.includes(x.sj.id)) && !(c1Locked(p, x) && !now.includes(x.sj.id)) && !['T', 'C', 'A'].includes(sjState(p, x.sj)) && failsOf(p, x.sj.id) <= RETAKES); }
+  const endedNow = sj => !!sj.endEd && today().slice(0, 7) >= sj.endEd;   // 受付を閉じた科目（その月から新しく登録できない。登録したことがある学生はそのまま）
+  function regChoices(p) { const r = regOf(p), now = r.terms[r.term] || []; return sjInfo(p).filter(x => !x.sj.soon && x.sj.units && !(notReady(x.sj) && !now.includes(x.sj.id)) && !(endedNow(x.sj) && !everReg(p, x.sj.id)) && !(wordOnlyThin(p, x.sj) && !now.includes(x.sj.id)) && !(c1Locked(p, x) && !now.includes(x.sj.id)) && !['T', 'C', 'A'].includes(sjState(p, x.sj)) && failsOf(p, x.sj.id) <= RETAKES); }
   /* 学科をなくして1つに：英語以外の学科の記録を、教養（la）の記録へ写す（一度だけ。元の記録は消さない）。
      講の点・合格日・最初の点・回数・最高点・復習の語・期末と練習テスト。申請は、教養に入学していなければ学科の申請をそのまま写し、
      入学していれば今学期の科目を足す（18 単位をこえる分は単位外）。いまの学科が英語以外なら、教養へ切りかえる */
@@ -1725,7 +1811,7 @@
       <p class="small">教養・専攻・副専攻に入らない科目の単位も、総単位に数えます。</p>
       <h2 class="group">教養必修（7科目）</h2>
       <p>教養 ${ba.gen} 単位のうち、<b>7つの分野の決まった7科目（${SEVEN.length * 3} 単位）</b>が教養必修です。のこりの ${ba.gen - SEVEN.length * 3} 単位は、ほかの教養科目から好きなものをえらぶ教養選択です。中世の大学の「自由七科」を、いまの学びに合わせたものです。</p>
-      <table class="tr ureq"><tbody>${SEVEN.map(([k, l]) => { const x = P ? infoOf(P, GEN7[k]) : null; return `<tr><th>${l}</th><td>${x && !notReady(x.sj) ? esc(x.code) + ' ' + esc(nm(x.sj)) : '<span class="small">科目を準備中（できるまでは条件に入れません）</span>'}</td></tr>`; }).join('')}</tbody></table>
+      <table class="tr ureq"><tbody>${SEVEN.map(([k, l]) => { const x = P ? infoOf(P, gen7Id(P, k)) : null; return `<tr><th>${l}</th><td>${x && !notReady(x.sj) ? esc(x.code) + ' ' + esc(nm(x.sj)) : '<span class="small">科目を準備中（できるまでは条件に入れません）</span>'}</td></tr>`; }).join('')}</tbody></table>
       <ul class="strl small"><li>ほかの教養科目は、どれも教養選択としてとれます。</li>
         <li><b>教養学科</b>の学生も、この7科目をとります。教養学科では、これとは別に自由七科の7科目が専攻必修です。</li></ul>
       <h2 class="group">専攻ごとの必要単位</h2>
@@ -2894,7 +2980,7 @@
       const k = S.lang + '|' + R.unit.id;
       if ((S.units[k] || 0) < 2) { S.ntry = S.ntry || {}; S.ntry[k] = (S.ntry[k] || 0) + 1; }   // 合格するまでに何回この講をしたか（伸ばしどころ）
       S.units[k] = Math.max(S.units[k] || 0, star);
-      if (star >= 2) { S.passOn = S.passOn || {}; if (!S.passOn[k]) S.passOn[k] = today(); }   // いつ合格したか（ホームの「今週できるようになったこと」）
+      if (star >= 2) { S.passOn = S.passOn || {}; if (!S.passOn[k]) S.passOn[k] = today(); S.lp = S.lp || {}; S.lp[k] = today(); }   // lp：最後に合格した日（講ごとの免除の「この学期に合格」）   // いつ合格したか（ホームの「今週できるようになったこと」）
       S.best = S.best || {}; S.best[k] = Math.max(S.best[k] || 0, Math.round(acc * 100));
       S.first = S.first || {}; if (S.first[k] == null) S.first[k] = Math.round(acc * 100);   // 成績に入るのは最初の1回
     }
@@ -2904,6 +2990,13 @@
       // 大学：認定テストに受かった学期は「試験で認定」（申請の 18 単位とは別）
       if (star && isUni(p0) && regOf(p0).term) { const r = regOf(p0); if (!r.granted.includes(R.level.id)) r.granted.push(R.level.id); }
     }
+    let chk = null;   // 確認テスト：講ごとに 80% で免除
+    if (R.mode === 'chk') {
+      chk = R.us.map(u => { const ix = R.qs.map((q, i) => q.it && q.it.unit === u.id ? i : -1).filter(i => i >= 0), o = ix.filter(i => R.marks[i] === 'lit').length, sc = ix.length ? Math.round(o / ix.length * 100) : 0, ok = sc >= PASS * 100;
+        if (ok) { S.exm = S.exm || {}; S.exm[p0.id + '|' + u.id] = { d: today(), sj: R.sj.id, r: sc, by: 'chk' }; }
+        return { u, o, n: ix.length, sc, ok }; });
+    }
+    if (isUni(p0)) exmSync(p0);
     let fin = null;
     if (R.mode === 'final') {
       const sj = R.sj, f = finOf(p0, sj), sc = Math.round(acc * 100);
@@ -2973,7 +3066,7 @@
       xfer = { ok: okAll, bridge: R.bridge || 0 };
     }
     const graduated = sem && sem.life && !wasDone && semDone(sem) ? sem : null;
-    const closed = (R.mode === 'unit' || R.mode === 'test' || R.mode === 'final' || R.mode === 'cbe') && isUni(p0) && termReady(p0) ? closeTerm(p0) : null;
+    const closed = (R.mode === 'unit' || R.mode === 'test' || R.mode === 'final' || R.mode === 'cbe' || R.mode === 'chk') && isUni(p0) && termReady(p0) ? closeTerm(p0) : null;
     const bonus = questBonus();
     const saveNow = () => { save(); if (window.langSync && window.langSync.now) window.langSync.now(); };   // 課・テストが終わったら、待たずにクラウドへ（2026-12-05 ひびき「テスト完了するときにそのデータを保存」）
     const lv = level(lxpOf(S.lang)), up = lv > R.lv0;
@@ -2998,7 +3091,7 @@
         ${closed ? termEndHtml(p0, closed) : ''}
         ${graduated ? `<p class="levelup">${t('🎓 {0} 修了！ もう「{1}」レベルです', esc(graduated.cefr), esc(nm(graduated, 'life')))}</p>` : ''}
         ${up && SHOW_LV ? `<p class="levelup">${t('レベルアップ！ Lv {0}「{1}」', lv, title(lv))}</p>` : ''}
-        <h2>${mode === 'unit' ? esc(nm(unit)) : mode === 'test' ? t('{0} 認定テスト', esc(R.level.cefr || nm(R.level))) : mode === 'place' || mode === 'adm' ? t('編入試験') : mode === 'xfer' ? t('B2 チェック（任意）') : mode === 'final' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('期末試験') : mode === 'cbe' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('試験で単位') : mode === 'prac' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('練習テスト') : mode === 'pre' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('はじめの力チェック') : t('復習')}</h2>
+        <h2>${mode === 'unit' ? esc(nm(unit)) : mode === 'test' ? t('{0} 認定テスト', esc(R.level.cefr || nm(R.level))) : mode === 'place' || mode === 'adm' ? t('編入試験') : mode === 'xfer' ? t('B2 チェック（任意）') : mode === 'final' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('期末試験') : mode === 'cbe' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('試験で単位') : mode === 'chk' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('確認テスト') : mode === 'prac' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('練習テスト') : mode === 'pre' ? esc(infoOf(p0, fsj.id).code) + ' · ' + t('はじめの力チェック') : t('復習')}</h2>
         ${prac ? `<p class="pass ${prac.sc >= 80 ? 'ok' : ''}">${t('練習 {0} 点（成績には入りません）', prac.sc)}</p>
           <p class="can">${prac.sc >= 80 ? t('期末と同じ形で 80 を超えました。この調子です。') : t('弱い目標を復習すると、期末の準備が進みます。')}</p>
           <table class="prof goals"><tbody>${fsj.goals.map(([g], i) => { const [o, n] = prac.g[i]; return `<tr><td>${!n ? '–' : o === n ? '✓' : o / n >= 0.5 ? '△' : '✗'}</td><td>${esc(gTxt(g))}</td><td>${n ? o + ' / ' + n : t('まだ')}</td></tr>`; }).join('')}</tbody></table>` : ''}
@@ -3024,6 +3117,9 @@
           <p class="can">${t('次は合格通知です。')}</p>` : ''}
         ${cbe ? `<p class="pass ${cbe.ok ? 'ok' : ''}">${t('{0} 点', cbe.sc)}</p>
           <p class="can">${cbe.ok ? t('合格！ {0} の単位を認定しました（T。GPA には入りません）。', esc(cbe.code)) : t('80 にとどきませんでした。この科目は授業で学びます（試験で単位は1回だけ）。')}</p>` : ''}
+        ${chk ? `<p class="pass ${chk.every(x => x.ok) ? 'ok' : ''}">${t('免除 {0} / {1} 講', chk.filter(x => x.ok).length, chk.length)}</p>
+          <ul class="chkres">${chk.map(x => `<li class="${x.ok ? 'ok' : ''}"><span>${x.ok ? '✓' : '✗'}</span><b>${t('第{0}講', (fsj.units || []).indexOf(x.u) + 1)} ${esc(nm(x.u))}</b><small>${x.o} / ${x.n}</small></li>`).join('')}</ul>
+          <p class="can">${chk.every(x => x.ok) ? t('覚えていました。この講は受けなくてよくなりました。') : t('✗ の講は、もう一度受けると合格になります。答えは復習にも入れました。')}</p>` : ''}
         ${xfer ? `<p class="pass ${xfer.ok ? 'ok' : ''}">${xfer.ok ? t('B2 に届いています！ 英語で働ける力です') : t('B2 まで、もう少し。弱い分野を復習に入れました')}</p>
           ${skillTable(skills)}
           <p class="can">${xfer.ok ? t('次は3年の科目選択です。') : t('弱い分野の語を {0} 語、復習に入れました（補強）。{1} からまた受けられます。', xfer.bridge, shiftDay(today(), XFER_WAIT))}</p>` : ''}
@@ -3037,7 +3133,7 @@
           <div><dt>${t('最長連鎖')}</dt><dd>${R.maxCombo}</dd></div>${SHOW_LV ? '' : '-->'}
         </dl>
         ${perfect && SHOW_LV ? `<p class="note">${t('全部ともった！ ボーナス +20 XP')}</p>` : ''}
-        ${uiLang() === 'ja' && !lean && mode !== 'unit' ? tipHtml() : ''}
+        ${uiLang() === 'ja' && !lean && mode !== 'unit' && mode !== 'chk' ? tipHtml() : ''}
         ${R.miss.length && !lean && mode !== 'unit' ? (mode === 'unit' ? `<details class="missd"><summary>${t('復習に入れたもの')} · ${R.miss.length}</summary><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul></details>` : `<h3>${t('復習に入れたもの')}</h3><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul>`) : ''}
         ${brkHtml}
         ${mode === 'unit' ? `<div class="row one"><button class="go big" id="again">${star >= 2 ? (nextU ? '▶ ' + nextLbl(nextU) : t('マイ学習へ')) : R.passage ? t('もう一度読む') : t('もう一回')}</button></div>
@@ -3059,6 +3155,7 @@
     else if (closed && isUni(p0) && phase(p0) === 'xfer') { const a = document.getElementById('again'); a.textContent = t('編入学テストへ'); a.onclick = home; }
     else if (mode === 'xfer') { const a = document.getElementById('again'); a.textContent = t('補強の復習'); a.onclick = () => reviewList().length ? startReview() : home(); }
     else if (mode === 'prac') { const a = document.getElementById('again'); a.textContent = t('準備チェックへ'); a.onclick = () => prepScreen(fsj.id); }
+    else if (mode === 'chk') { const a = document.getElementById('again'); a.textContent = t('科目のページへ'); a.onclick = () => courseScreen(fsj.id); }
     else if (mode === 'pre') { const a = document.getElementById('again'), u1 = (fsj.units || []).find(u => unitOpen(u)); a.textContent = u1 ? '▶ ' + t('第{0}講', 1) + ' ' + nm(u1) : t('科目のページへ'); a.onclick = () => u1 ? startUnit(u1.id) : courseScreen(fsj.id); const hm2 = document.getElementById('home'); if (hm2) { hm2.textContent = t('科目のページへ'); hm2.onclick = () => courseScreen(fsj.id); } }
     else if (mode === 'final') {
       const a = document.getElementById('again');
@@ -3255,8 +3352,8 @@
     o.ax.push({ id: 'rev', L: '先へ進む', R: '復習する', need: 10, have: rv + fw, pos: rv + fw ? rv / (rv + fw) : 0,
       why: rv + fw ? t('最近の {0} 回のうち、復習 {1} 回', rv + fw, rv) : '' });
     // 広く ↔ 深く（講をした分野）
-    const fk = {}; Object.values(PACKS).forEach(pk => { if (!pk || !pk.levels || !Object.keys(S.units || {}).some(k => k.startsWith(pk.id + '|'))) return;
-      try { sjInfo(pk).forEach(x => (x.sj.units || []).forEach(u => { fk[pk.id + '|' + u.id] = String(x.code).split(' ')[0]; })); } catch (e) { /* なし */ } });
+    const fk = {}, fu = {}; Object.values(PACKS).forEach(pk => { if (!pk || !pk.levels || !Object.keys(S.units || {}).some(k => k.startsWith(pk.id + '|'))) return;
+      try { sjInfo(pk).forEach(x => (x.sj.units || []).forEach((u, i) => { fk[pk.id + '|' + u.id] = String(x.code).split(' ')[0]; fu[pk.id + '|' + u.id] = { code: x.code, u, no: i + 1, pid: pk.id }; })); } catch (e) { /* なし */ } });
     const fl = {}; Object.entries(S.units || {}).forEach(([k, v]) => { const f = fk[k]; if (!f || !v) return; const a = fl[f] = fl[f] || { n: 0, fs: [] }; a.n++; const s = (S.first || {})[k]; if (s != null) a.fs.push(s); });
     const lec = Object.values(fl).reduce((a, x) => a + x.n, 0); o.lec = lec;
     o.fl = Object.entries(fl).map(([f, x]) => ({ f, n: x.n, sh: x.n / (lec || 1), fs: x.fs.length ? x.fs.reduce((a, v) => a + v, 0) / x.fs.length : null })).sort((a, b) => b.n - a.n);
@@ -3275,7 +3372,30 @@
     const rows = {}; Object.entries(S.qt || {}).forEach(([k, a]) => { const n = TYPES[k] || k, x = rows[n] = rows[n] || [0, 0]; x[0] += a[0]; x[1] += a[1]; });
     o.ty = Object.entries(rows).filter(([, a]) => a[1] >= 6).map(([k, a]) => ({ k, r: a[0] / a[1], n: a[1] })).sort((a, b) => b.r - a.r);
     o.ret = S.ret && S.ret[1] >= 5 ? S.ret[0] / S.ret[1] : null;
+    // 学習データ（2026-12-12 講ごとの免除と同じ物差し）：合格した講の、いま覚えている度合いと7日後の度合い
+    const now = today(), in7 = shiftDay(now, 7); o.kn = [];
+    Object.entries(S.units || {}).forEach(([k, v]) => { if (v < 2 || !fu[k]) return; const [pid, uid] = k.split('|'), x = knowU(pid, uid, now); if (x.r == null) return;
+      o.kn.push(Object.assign(x, fu[k], { f: fk[k], r7: knowU(pid, uid, in7).r })); });
     return o;
+  }
+  // 自己分析の「覚えている度合い」：全体・分野ごと・もうすぐうすれる講
+  function knHtml(d, fade, kept) {
+    const pc = x => Math.round(x * 100) + '%', n = d.kn.length, by = {};
+    d.kn.forEach(x => { const a = by[x.f] = by[x.f] || { f: x.f, n: 0, k: 0, s: 0 }; a.n++; a.s += x.r; if (x.r >= KEEP) a.k++; });
+    const rows = Object.values(by).sort((a, b) => b.n - a.n).slice(0, 8), cur = pack(), canRev = fade.some(x => cur && x.pid === cur.id);
+    return `<h2 class="group">${t('覚えている度合い')}</h2>
+      <p class="selfkn">${t('合格した講 {0} のうち、いま覚えている（80%以上）講は {1}（{2}）', n, kept, pc(kept / n))}</p>
+      <table class="tr prof">${rows.map(a => `<tr><th>${FLD[a.f] ? FLD[a.f][0] + ' ' : ''}${esc(t(fldName(a.f)))}</th><td>${pc(a.s / a.n)}</td><td><span class="meter"><i style="width:${pc(a.s / a.n)}"></i></span></td><td class="small">${t('{0} / {1} 講', a.k, a.n)}</td></tr>`).join('')}</table>
+      ${fade.length ? `<h3 class="growh">${t('もうすぐうすれる講（7日以内に 80% を下まわる）')}</h3>
+        <ul class="fadel">${fade.slice(0, 5).map(x => `<li><b>${esc(x.code)} ${t('第{0}講', x.no)}</b> ${esc(nm(x.u))} <small>${pc(x.r)} → ${pc(x.r7)}</small></li>`).join('')}</ul>
+        ${canRev ? `<button class="go ghost" id="slFade">${t('うすれそうな講を復習')}</button>` : ''}` : ''}
+      <p class="small">${t('講の問いに最後に答えた日と、続けて正解した復習の回数から出しています（次の復習の日に 90%、日がたつほど下がる）。80% 以上の講は、科目や版が変わっても受講を免除できます。')}</p>`;
+  }
+  function fadeReview(fade) {
+    const p = pack(), us = new Set(fade.filter(x => x.pid === p.id).map(x => x.u.id));
+    const pool = itemsOf(p).filter(it => us.has(it.unit) && it.kind !== 'e' && !it.fx && S.items[it.k]);
+    const qs = weightedPick(pool, ROUND).map(it => it.kind === 'c' ? readQ(p, it) : makeQ(it));
+    if (qs.length) begin({ mode: 'review', qs }); else selfPage();
   }
   function selfPage() {
     view = 'home'; focus(false); setHash('transcript/me');
@@ -3294,6 +3414,8 @@
     if (on('chunk') && A('chunk').pos > 0.6) tips.push(t('まとめて学ぶ日が多めです。同じ時間なら、何日かに分けたほうが残りやすいことが分かっています（分散学習）。'));
     if (best.length > 1 && best[0].r - best[best.length - 1].r >= 0.1) tips.push(t('正解がいちばん多いのは「{0}」（{1}）。新しい講はこの時間にすると、最初の1回で通りやすいかもしれません。', t(best[0].n), pc(best[0].r)));
     if (on('wide') && A('wide').pos > 0.7) tips.push(t('1つの分野が中心です。ときどきほかの分野の講をまぜると、考え方のちがいが見えやすくなります。'));
+    const fade = d.kn.filter(x => x.r >= KEEP && x.r7 < KEEP).sort((a, b) => a.r7 - b.r7), kept = d.kn.filter(x => x.r >= KEEP).length;
+    if (fade.length >= 3) tips.push(t('もうすぐうすれる講が {0} あります。いま1回思い出しておくと、覚えている期間がのびて、科目が変わっても免除のまま使えます（間隔反復）。', fade.length));
     if (on('try') && A('try').pos > 0.5) tips.push(t('くり返して通る講が多めです。本文のあとに自分のことばで1行まとめてから問いに進むと、最初の点が上がりやすくなります（自己説明）。'));
     const fRow = x => `<tr><th>${FLD[x.f] ? FLD[x.f][0] + ' ' : ''}${esc(t(fldName(x.f)))}</th><td>${pc(x.sh)}</td><td><span class="meter"><i style="width:${pc(x.sh)}"></i></span></td><td class="small">${x.fs != null ? t('最初の点 {0}%', Math.round(x.fs)) : ''}</td></tr>`;
     app.innerHTML = `
@@ -3303,12 +3425,14 @@
         <p class="small">${t('良い・悪いではなく、かたより（傾向）です。答え {0} 問 · 学んだ日 {1} 日 · 講 {2} の記録から。', d.n, d.days, d.lec)}</p>
         <ul class="specs">${d.ax.map(spec).join('')}</ul>
         ${d.fl.length ? `<h2 class="group">${t('分野のかたより')}</h2><table class="tr prof">${d.fl.slice(0, 8).map(fRow).join('')}</table>` : ''}
+        ${d.kn.length ? knHtml(d, fade, kept) : ''}
         ${d.n >= 10 ? `<h2 class="group">${t('時間帯')}</h2><table class="tr prof">${d.sl.map(x => `<tr><th>${t(x.n)}</th><td>${pc(x.all / d.n)}</td><td><span class="meter"><i style="width:${pc(x.all / d.n)}"></i></span></td><td class="small">${x.all >= 10 ? t('正解 {0}', pc(x.ok / x.all)) : ''}</td></tr>`).join('')}</table><p class="small">${t('％は答えた数の割合。右は、その時間帯の正解の割合です。')}</p>` : ''}
         ${d.ty.length ? `<h2 class="group">${t('問いの形')}</h2><table class="tr prof">${d.ty.slice(0, 8).map(x => `<tr><th>${esc(t(x.k))}</th><td>${pc(x.r)}</td><td><span class="meter"><i style="width:${pc(x.r)}"></i></span></td><td class="small">${x.n}</td></tr>`).join('')}</table><p class="small">${t('正解の割合の多い順。右は答えた数です。')}${d.ret != null ? ' ' + t('7日以上たっても覚えていた：{0}', pc(d.ret)) : ''}</p>` : ''}
         ${tips.length ? `<h2 class="group">${t('提案')}</h2><ul class="tips">${tips.slice(0, 3).map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
         <p class="small">${t('あなたの記録（この端末と、ログインしていればあなたのクラウド）だけから出しています。ほかの人には見えず、成績にも入りません。')}</p>
       </section>`;
     document.getElementById('slBack').onclick = () => transcript();
+    const fb = document.getElementById('slFade'); if (fb) fb.onclick = () => fadeReview(fade);
     window.scrollTo(0, 0);
   }
   /* わたしの伸ばしどころ（2026-12-05 ひびき「学生ごとに、すぐ学べること・学びづらいこと・苦手なことを探して伸ばす。学生に合った教育を」）
@@ -3975,10 +4099,21 @@
         return `<li class="st-${st}"><span class="gl" role="img" aria-label="${esc(lb[1])}">${lb[0]}</span><span class="gt">${esc(gTxt(r.g))}${nos.length ? `<small>${t('第{0}講', nos.join('・'))}${st === 'mid0' ? ' · ' + t('学習中 {0}/{1}', got, gu.length) : ''}</small>` : ''}</span>${st === 'new' || st === 'mid0' ? '' : `<b>${r.v}</b>`}</li>`; }).join('')}</ol>
       <p class="small cgnote">${t('目標の講をすべて合格すると点が出ます（小テストと練習テストから。80 が目安）。')}</p>`;
   }
+  /* 科目のページの「前に学んだ講」（講ごとの免除）：免除になった講の数、うすれた講の確認テスト、全部免除なら期末だけ */
+  function exBox(p, sj, ls) {
+    const n = ls.length, ex = ls.filter(x => x && x.st === 'ex').length, ck = ls.filter(x => x && x.st === 'chk').length;
+    if (!ex && !ck) return '';
+    const m = Math.min(ck, CHK_MAX), all = ex === n;
+    return `<section class="prebox exbox"><h3>🧭 ${t('前に学んだ講')}</h3>
+      ${ex ? `<p>${all ? t('{0} 講すべて、いまも覚えているので免除です。期末試験だけで単位になります。', n) : t('いまも覚えている {0} 講は免除です（受けなくてよい講）。', ex)}</p>` : ''}
+      ${ck ? `<p>${t('前に学んだけれど、うすれてきた講が {0} あります。確認テストで 80% なら免除、とどかなければその講を受けます。', ck)}</p>
+        <button class="go ghost" id="cChk">${t('確認テスト（{0} 講・約{1}分）', m, Math.max(3, Math.round(m * CHK_Q * 0.5)))}</button>` : ''}
+      <p class="small">${t('覚えている度合いは、問いに最後に答えた日と復習の回数から出しています。期末試験はいつも受けます。')}</p></section>`;
+  }
   function courseScreen(id) {
     const p = pack(), x = p && isUni(p) && infoOf(p, id); if (!x) return home();
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('course/' + id);
-    const sj = x.sj, us = sj.units || [], got = us.filter(u => passed(p.id, u)).length, r = regOf(p);
+    const sj = x.sj, us = sj.units || [], got = us.filter(u => passed(p.id, u)).length, r = regOf(p), ls = us.map(u => lecSt(p, sj, u));
     const nx = us.find(u => !passed(p.id, u) && unitOpen(u)), aud = ((r.audit || {})[r.term] || []).includes(id);
     const inCur = ((r.terms || {})[r.term] || []).includes(id), canAu = (inCur || aud) && !(r.closed || {})[r.term] && !subjectDone(p, sj);   // 単位／単位外はこのページで（2026-12-06 ひびき「科目選択ページでは選択に集中」）
     app.innerHTML = `<section class="home course">
@@ -3992,12 +4127,13 @@
       ${preChkOpen(p, sj) ? `<section class="prebox prechk"><h3>🧭 ${t('はじめの力チェック')}</h3><p>${t('学ぶ前に、いまの力を {0} 問で記録します（約{1}分・成績に入りません）。期末のあと、どれだけ伸びたかが分かります。', finPer(sj) * sj.goals.length, Math.max(3, Math.round(finPer(sj) * sj.goals.length / 2)))}</p><button class="go ghost" id="cPre">${t('はじめる')}</button></section>`
         : gainOf(p, sj) ? gainHtml(gainOf(p, sj)) : preOf(p, sj) ? `<p class="small gainl">${t('はじめの力 {0} 点（{1}）。期末のあと、伸びを見せます。', preOf(p, sj).sc, dLong(preOf(p, sj).d))}</p>` : ''}
       ${cGoals(p, sj)}
+      ${exBox(p, sj, ls)}
       <h2 class="group">${t('講')}</h2>
-      <ul class="units">${us.map((u, i) => { const open = unitOpen(u), g = S.units[S.lang + '|' + u.id] || 0;
-        return `<li><button class="unit ${g ? 'done' : ''} ${u === nx ? 'next' : ''}" data-u="${u.id}" ${open ? '' : 'disabled'}>
+      <ul class="units">${us.map((u, i) => { const open = unitOpen(u), g = S.units[S.lang + '|' + u.id] || 0, L = ls[i], ex = L && L.st === 'ex', ck = L && L.st === 'chk';
+        return `<li><button class="unit ${(g && !ck) || ex ? 'done' : ''} ${u === nx ? 'next' : ''}" data-u="${u.id}" ${open ? '' : 'disabled'}>
           <span class="uicon ${/^[\w\-À-ɏ]+$/.test(u.icon) ? 'txt' + (u.icon.length > 3 ? ' long' : '') : ''}" aria-hidden="true">${open ? esc(u.icon) : '🔒'}</span>
           <span class="utext"><span class="uno">${t('第 {0} 講', i + 1)}</span><span class="uname">${esc(nm(u))}</span></span>
-          <span class="ustars" aria-label="${t('星 {0}', g)}">${stars(g)}</span></button></li>`; }).join('')}</ul>
+          ${ex ? `<span class="uex">${t('免除')}</span>` : ck ? `<span class="uex ufade">${t('確認で免除')}</span>` : `<span class="ustars" aria-label="${t('星 {0}', g)}">${stars(g)}</span>`}</button></li>`; }).join('')}</ul>
       ${finalBtn(p, sj)}
       <p><button class="linkb syl" data-syl="${esc(id)}">📄 ${t('シラバス')}</button></p>
     </section>`;
@@ -4005,6 +4141,7 @@
     $('back').onclick = home;
     if ($('cNext')) $('cNext').onclick = () => startUnit(nx.id);
     if ($('cPre')) $('cPre').onclick = () => startPre(id);
+    if ($('cChk')) $('cChk').onclick = () => startChk(id);
     app.querySelectorAll('.unit').forEach(b => b.onclick = () => startUnit(b.dataset.u));
     app.querySelectorAll('[data-final]').forEach(b => b.onclick = () => prepScreen(b.dataset.final));
     app.querySelectorAll('[data-prep]').forEach(b => b.onclick = () => prepScreen(b.dataset.prep));
@@ -4819,6 +4956,7 @@
     // 学習ページは入学した学生だけ。まだの人は入学のページへ（2026-12-06 ひびき「入学ページと学習ページを区分する」）
     if (PAGE === 'learn' && !ok && !['mypage', 'aptitude'].includes(k)) return location.replace(urlOf('admissions'));
     routing = true;
+    if (ok) { try { exmSync(p); } catch (e) { /* なし */ } }   // 講ごとの免除（覚えている講）を、ページを出す前に
     try {
       if (k === 'admissions' && arg === 'apply') { const d = decodeURIComponent(location.hash.slice(1)); return applyScreen(PACKS[d] ? d : undefined); }
       if (k === 'home' && p) return home();
@@ -5208,7 +5346,7 @@
     const sName = sj => { const v = edNm(sj) || {}; return ja ? (v.title || sj.title) : (v.titleT || sj.titleT || v.title || sj.title); };
     const lvName = l => ja ? l.title : (l.titleT || l.title);
     const cmap = new Map(sjInfo(d).map(x => [x.sj.id, x.code])), code = (l, sj) => cmap.get(sj.id) || sj.code || '';
-    const crs = l => `<ul class="dcl">${l.subjects.filter(sj => !sj.xl).map(sj => `<li class="${notReady(sj) ? 'soon' : ''}"><span class="code">${esc(code(l, sj))}</span> ${esc(sName(sj))}${notReady(sj) ? ` <small>${L('準備中', 'coming soon')}</small>` : ''}${sj.tp ? `<small class="dtp">${esc(ja ? sj.tp[0] : sj.tp[1])}</small>` : ''}</li>`).join('')}</ul>`;
+    const crs = l => `<ul class="dcl">${l.subjects.filter(sj => !sj.xl && !endedNow(sj)).map(sj => `<li class="${notReady(sj) ? 'soon' : ''}"><span class="code">${esc(code(l, sj))}</span> ${esc(sName(sj))}${notReady(sj) ? ` <small>${L('準備中', 'coming soon')}</small>` : ''}${sj.tp ? `<small class="dtp">${esc(ja ? sj.tp[0] : sj.tp[1])}</small>` : ''}</li>`).join('')}</ul>`;
     const others = OPEN_D.filter(o => o !== id && PACKS[o] && isUni(PACKS[o]));
     const mineD = S.lang === id && phase(d) !== 'new';
     app.innerHTML = `
@@ -5289,7 +5427,7 @@
       <p class="uwlegal"><a href="terms/">利用規約</a><a href="privacy/">プライバシーポリシー</a><a href="#" data-top>ページの上へ ↑</a></p></div></div></footer>`; };
   // 広い帯の絵：夜明けの空・太陽・緑の丘・青い水（校章の3色）
   const uniCount = () => {
-    const open = d => d && d.levels ? sjInfo(d).filter(x => !notReady(x.sj) && !x.sj.xl) : [];
+    const open = d => d && d.levels ? sjInfo(d).filter(x => !notReady(x.sj) && !x.sj.xl && !endedNow(x.sj)) : [];
     const la = open(PACKS[UNI]), en = open(PACKS.en), f = new Set(la.map(x => String(x.code).split(' ')[0]));
     return { la, en, fields: f, n: new Set(la.concat(en).map(x => x.sj.id)).size };
   };

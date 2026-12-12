@@ -669,3 +669,20 @@ Object.assign(window.LANG_UI.en, { '学習目標': 'Learning goals', '目標{0}'
 Object.assign(window.LANG_UI.zh, { '学習目標': '学习目标', '目標{0}': '目标 {0}', '学習中': '学习中', '学習中 {0}/{1}': '学习中 {0}/{1}', '目標の講をすべて合格すると点が出ます（小テストと練習テストから。80 が目安）。': '通过该目标的所有课后显示分数（来自小测验和练习测试，80 为目标）。', 'まだ': '还没', 'もう一度読む': '再读一遍' });
 Object.assign(window.LANG_UI.en, { '{0} / {1} 科目': '{0} / {1} courses', '1学期は {0} 科目まで（単位外もふくむ）。': 'Up to {0} courses a term (non-credit included). ', '1学期は {0} 科目までです。ほかの科目を外してから足してください。': 'Up to {0} courses a term. Remove one first, then add.' });
 Object.assign(window.LANG_UI.en, { '教養学の学問ツリーで見る': 'See the liberal arts knowledge tree' });   // 科目選択の教養学から、教養学部ページのツリーへ（2026-12-12）
+// 講ごとの免除と学習データ（2026-12-12）
+Object.assign(window.LANG_UI.en, {
+  '免除': 'Exempt', '確認で免除': 'Check to skip', '確認テスト': 'Check test', '前に学んだ講': 'Lectures you studied before',
+  '{0} 講すべて、いまも覚えているので免除です。期末試験だけで単位になります。': 'You still remember all {0} lectures, so they are exempt. Pass the final exam for credit.',
+  'いまも覚えている {0} 講は免除です（受けなくてよい講）。': 'You still remember {0} lectures, so you can skip them.',
+  '前に学んだけれど、うすれてきた講が {0} あります。確認テストで 80% なら免除、とどかなければその講を受けます。': '{0} lectures you studied before are fading. Score 80% on a check test to skip them; otherwise take the lecture again.',
+  '確認テスト（{0} 講・約{1}分）': 'Check test ({0} lectures, about {1} min)',
+  '覚えている度合いは、問いに最後に答えた日と復習の回数から出しています。期末試験はいつも受けます。': 'How well you remember comes from when you last answered and how many reviews you did. You always take the final exam.',
+  '免除 {0} / {1} 講': 'Exempt: {0} of {1} lectures', '科目のページへ': 'Back to the course',
+  '覚えていました。この講は受けなくてよくなりました。': 'You remembered. You can skip these lectures now.',
+  '✗ の講は、もう一度受けると合格になります。答えは復習にも入れました。': 'Take the ✗ lectures again to pass them. Your answers also went into review.',
+  '覚えている度合い': 'How much you remember', '{0} / {1} 講': '{0} of {1} lectures',
+  '合格した講 {0} のうち、いま覚えている（80%以上）講は {1}（{2}）': 'Of {0} passed lectures, you remember {1} now (80% or more, {2})',
+  'もうすぐうすれる講（7日以内に 80% を下まわる）': 'Fading soon (below 80% within 7 days)', 'うすれそうな講を復習': 'Review the fading lectures',
+  '講の問いに最後に答えた日と、続けて正解した復習の回数から出しています（次の復習の日に 90%、日がたつほど下がる）。80% 以上の講は、科目や版が変わっても受講を免除できます。': 'Based on when you last answered each lecture’s questions and how many reviews in a row you got right (90% on the next review day, lower as days pass). Lectures at 80% or more can be skipped even when a course or edition changes.',
+  'もうすぐうすれる講が {0} あります。いま1回思い出しておくと、覚えている期間がのびて、科目が変わっても免除のまま使えます（間隔反復）。': '{0} lectures are fading soon. Recalling them once now makes the memory last longer, so they stay exempt when courses change (spaced repetition).'
+});
