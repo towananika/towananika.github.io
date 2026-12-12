@@ -1,0 +1,25 @@
+name: autoai の需要チェック（「これを人がほしがるだろうか」）
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+    paths: ["autoai/**"]
+
+jobs:
+  demand:
+    runs-on: ubuntu-latest
+    steps:
+      - name: PR 本文に「## ほしがるか」の4行があるか
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          ok=1
+          echo "$BODY" | grep -q '^## ほしがるか' || { echo "::error::PR 本文に「## ほしがるか」の節がない"; ok=0; }
+          for k in だれが 代わり 根拠 答え; do
+            echo "$BODY" | grep -Eq "^- ${k}: *[^ ]" || { echo "::error::「- ${k}: …」が空かない"; ok=0; }
+          done
+          if [ $ok = 0 ]; then
+            echo "書き方は .claude/rules/autoai-demand.md（本人の決まり 2026-12-12：作る前に『これを人がほしがるだろうか』）"
+            exit 1
+          fi
+          echo "答え: $(echo "$BODY" | grep -E '^- 答え:' | head -1)"
