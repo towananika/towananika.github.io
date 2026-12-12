@@ -38,6 +38,13 @@
   };
   // 科目の値を次の版で変える（2026-12-12、期末の数など）：TW_EDS(科目id, '2027-01', { finN: 30 })。前の版の値は写し（sjp）に残り、前の版の学生には前の値（app.js edSjp）
   window.TW_EDS = (id, ed, props) => { each(id, ed, u => u); all(id).forEach(sj => Object.assign(sj, props || {})); };
+  // いまの問いを次の版で書きかえる（2026-12-12、全科目を95%に：覚えるだけの問いを、初めての場面で使う問いに。問いの数は5のまま）：
+  // TW_EDR(科目id, '2027-02', { 講id: { 問いの番号(0から): [問い, 答え, [ちがう答え…], なぜ] } }, { 講id: { 番号: [日本語、同じ形] } })。重み（star）は前の問いのまま。前の版の学生には前の問い（snap）
+  window.TW_EDR = (id, ed, en, ja) => {
+    const JA = window.LA_JA = window.LA_JA || {};
+    if (!each(id, ed, u => { const r = (en || {})[u.id]; return r ? Object.assign({}, u, { qs: (u.qs || []).map((q, i) => r[i] ? Object.assign(qOf(r[i]), { star: q.star || 3 }) : q) }) : u; })) return;
+    Object.entries(ja || {}).forEach(([k, rj]) => { if (JA[k] && JA[k].q && (en || {})[k]) JA[k] = Object.assign({}, JA[k], { q: JA[k].q.map((x, i) => rj[i] ? rj[i].slice(0, 4) : x) }); });
+  };
   window.TW_EDW = (id, ed, en, ja) => {
     const JA = window.LA_JA = window.LA_JA || {};
     if (!each(id, ed, u => { const w = (en || {})[u.id]; return w ? Object.assign({}, u, { qs: (u.qs || []).map((q, i) => w[i] ? Object.assign({}, q, { why: w[i] }) : q) }) : u; })) return;
