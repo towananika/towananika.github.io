@@ -1858,6 +1858,7 @@
         ${groups.map(([k, xs]) => { const ns = xs.filter(x => sel.has(x.sj.id)).length, ms = k !== 'xl' && MAJ[k];
           return `<details class="dgrp" id="g-${esc(k)}" data-fn="${esc((k === 'xl' ? t('ほかの学科') : fName(k)).toLowerCase())}"${(regScreen.open || new Set()).has(k) ? ' open' : ''}><summary class="dfold"><span class="dfn">${esc(k === 'xl' ? t('ほかの学科') : fName(k).replace(/^\S+\s/, ''))}<small>${t('{0} 科目', xs.length)}</small></span><span class="dsn">${ns ? t('{0} 選択', ns) : ''}</span></summary>
             ${ms ? `<div class="chipsrow dmj" role="group" aria-label="${esc(t('コース'))}">${[['all', t('すべて')]].concat(ms.map(([m, n]) => [m, t(n)])).map(([m, n]) => `<button class="fchip sm ${((regScreen.mjg || {})[k] || 'all') === m ? 'on' : ''}" data-mjg="${esc(k)}" data-mj="${m}">${esc(n)}</button>`).join('')}</div>` : ''}
+            ${k === 'LAS' && pack() && pack().id === UNI ? `<p class="small dtree"><a href="${urlOf('academics/gen')}#latree">🌳 ${t('教養学の学問ツリーで見る')} →</a></p>` : ''}
             <ul class="dlist">${xs.map(drow).join('')}</ul></details>`; }).join('')}
 `
         : `<p class="can">${t('いま申請できる科目がありません（受かったか、準備中です）。次の学期へ進めます。')}</p><div class="cta"><button class="go big" id="skipTerm">${t('次の学期へ')}</button></div>`}
@@ -5419,7 +5420,7 @@
          各枝に、とわな大学の科目を並べる。'?名前' は まだ科目がない枝（科目を作るかは本人に確かめる）。準備中の枠（0講）は うすく 準備中。
          学び中の人は、開いている科目からシラバスへ行ける */
       const LA_TREE = [
-        ['🌱', '根：考える道具（自由七科）', 'どの学問にも使う、ことばとかずの道具。', [['ことば', ['las170', 'las140', 'las160']], ['かず', ['las180', 'las190', 'las290', 'las210']]]],
+        ['🌱', '根：考える道具（自由七科）', 'どの学問にも使う、ことば（文法・修辞・論理）とかず（数論・幾何・音と数・天文）の道具。おすすめの順は、ことばとかずを並行で、論理学は早めに、天文学は幾何と音と数を使うので最後に。', [['1学期：文法・数論・論理学', ['las170', 'las180', 'las160'], 1], ['2学期：修辞学・幾何学', ['las140', 'las190'], 1], ['3学期：音と数・天文学', ['las290', 'las210'], 1]]],
         ['🌳', '幹：哲学（問いを立てる）', '道具を使って、よい問いを立てる。', [['哲学の入口', ['phi101', 'las115']], ['倫理学', ['eth201', 'las320', 'phi115']], ['認識論', ['?認識論', '?科学哲学', 'sci101']], ['美学', ['?美学', 'las270']]]],
         ['📜', '枝1：人文（人間の意味）', '人が残したことばと記憶から、人間を知る。', [['歴史', ['his101', 'las280', 'las340']], ['文学・言語学', ['lit110', 'lin110']], ['宗教学', ['rel210']]]],
         ['👥', '枝2：社会科学（人どうし）', '人と人、人と社会のしくみを知る。', [['心理学', ['psy101', 'hum230', 'las125']], ['経済学', ['eco101', '?ゲーム理論']], ['法学・政治学', ['?法学', 'pol210', 'las360']], ['地理・都市学', ['las130', 'las230']]]],
@@ -5436,8 +5437,8 @@
         <p>教養学（リベラル・アーツ）を1本の木にすると、<b>根</b>（考える道具）→ <b>幹</b>（哲学）→ <b>4つの枝</b>（人文・社会科学・自然科学・つなぐ学び）になります。下ほど基礎で、上の枝ほど応用です。それぞれの枝に、とわな大学の科目をあてはめました（開いている科目 ${nOpen}・準備中 ${nSoon}・科目がまだない枝 ${nGap}）。</p>
         <p class="klegend"><span class="kc k-todo sm"><i aria-hidden="true">○</i>開いている科目</span><span class="kc k-soon sm"><i aria-hidden="true">…</i>準備中</span><span class="kc k-soon k-gap sm"><i aria-hidden="true">＋</i>科目はまだ</span></p>
         ${LA_TREE.map(([ic, nm, d, bs], i) => `<details class="ktree latree"${i < 2 ? ' open' : ''}><summary><span class="fi" aria-hidden="true">${ic}</span><b>${esc(nm)}</b><span class="cr">${new Set(bs.flatMap(b => b[1]).filter(id => open.has(id))).size} 科目</span></summary>
-          <p class="small">${esc(d)}</p><ol class="kt">${bs.map(([bn, xs]) => `<li class="kst"><span class="kstn">${esc(bn)}</span><div class="kcs">${xs.map(chip).filter(Boolean).join('<span class="karr" aria-hidden="true">→</span>')}</div></li>`).join('')}</ol></details>`).join('')}
-        <p class="small">→ は「こちらを先に学ぶと、次がよくわかる」順です（取る順番の決まりではありません）。</p>`;
+          <p class="small">${esc(d)}</p><ol class="kt">${bs.map(([bn, xs, par]) => `<li class="kst"><span class="kstn">${esc(bn)}</span><div class="kcs">${xs.map(chip).filter(Boolean).join(par ? '' : '<span class="karr" aria-hidden="true">→</span>')}</div></li>`).join('')}</ol></details>`).join('')}
+        <p class="small">→ は「こちらを先に学ぶと、次がよくわかる」順です。根の1〜3学期も、おすすめの順です（取る順番の決まりではありません）。</p>`;
       };
       const fac = kk => { const K = KEI.find(x => x[0] === kk); if (!K) return '';
         const fi = FAC_INTRO[kk] || ['', ''];
