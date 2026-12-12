@@ -138,7 +138,7 @@ main { max-width: 640px; margin: auto; padding: 16px 16px 120px; }
 .uicon.txt { font-weight: 800; color: var(--sea); font-size: 20px; white-space: nowrap; letter-spacing: -0.03em; }
 .uicon.txt.long { font-size: 14px; }
 .unit.done .uicon { background: var(--lamp-soft); }
-.utext { display: grid; min-width: 0; }
+.utext { display: grid; min-width: 0; flex: 1 1 auto; }
 .uno { font-size: 12px; color: var(--muted); }
 .uname { font-weight: 700; }
 .ustars { margin-left: auto; color: var(--lamp); letter-spacing: 1px; white-space: nowrap; }
@@ -2677,3 +2677,17 @@ body.tabbed main:not(:has(.cta)) { padding-bottom: calc(72px + env(safe-area-ins
 .wrsc button.on { background: var(--sea, #215187); border-color: var(--sea, #215187); color: #fff; }
 .wrtm { padding: 10px; border-radius: 10px; background: var(--fill, #f2f4f8); }
 .wrrow .go { width: auto; flex: 0 0 auto; padding: 8px 20px; margin: 0; }
+/* 講ごとの免除と学習データ（2026-12-12 ひびき「メインとしては講義の章単位で免除ができるようにしよ」） */
+.uex { flex: none; margin-left: auto; font-size: 12px; font-weight: 700; color: var(--ok); background: var(--ok-soft); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.uex.ufade { color: var(--sea); background: transparent; border: 1px dashed var(--line); }
+.exbox { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin: 12px 0; }
+.exbox h3 { font-size: 15px; margin: 0 0 6px; }
+.exbox p { margin: 0 0 8px; }
+.chkres { list-style: none; padding: 0; margin: 8px 0; }
+.chkres li { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.chkres li span { width: 1.2em; color: var(--ng); }
+.chkres li.ok span { color: var(--ok); }
+.chkres li small { margin-left: auto; color: var(--muted); }
+.self .selfkn { margin: 4px 0 6px; }
+.fadel { margin: 4px 0 8px; padding-left: 20px; font-size: 14px; }
+.fadel small { color: var(--muted); }
