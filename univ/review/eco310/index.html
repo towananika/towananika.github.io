@@ -106,8 +106,10 @@ $('lec').innerHTML = D.lec.map(l => `<details class="card" id="l${l.n}" open><su
 $('early').innerHTML = D.early.map(([n, t, x]) => `<li><span class="no">第${n}講</span><b>${t}</b>：${x}</li>`).join('');
 
 // ---- 模擬テスト ----
-const KEY = 'towana-eco310-review-v1';
-const st = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
+// 学習データ（2026-12-13 ひびき「模擬テストは学習データとして残るの？」「もうちょっと強化させたい」）：towana-lang- で始まる鍵は、ログイン中は /univ/ を開いた時にクラウドへ（LANG_SIDE）。
+// st.log＝回ごと {d 日時, m 形式, s 範囲, n 問, ok 正解, by {講:[正解,問]}}（新しい100回）、st.q＝問いごと {id:[回, 正解, 最後の日]}。🧭自己分析で読む
+const KEY = 'towana-lang-mock-eco310', OLD = 'towana-eco310-review-v1';
+const st = (() => { try { return JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLD)) || {}; } catch (e) { return {}; } })();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 const P = D.pool.map((p, i) => Object.assign(p, { id: 'q' + i + '_' + p.q.length }));
 let scope = st.scope || 'late', mode = st.mode || 'prac', Q = [], cur = 0, ans = [], timer = null, end = 0;
@@ -133,6 +135,7 @@ function setup() {
     <button class="btn" id="go">▶ 25問はじめる</button>
     ${nw ? `<button class="btn sub" id="re">まちがえた問題だけ（${nw}問）</button>` : ''}
     ${st.best != null ? `<p class="small">本番形式のいちばん良い点：${st.best} / 50</p>` : ''}
+    ${(st.log || []).length ? `<p class="small">これまで ${st.log.length} 回 · 最近の点：${st.log.slice(-5).map(x => Math.round(x.ok / x.n * 50)).join(' → ')} / 50（記録はとわな大学の 🧭自己分析 にも出ます。ログイン中はクラウドに保存）</p>` : ''}
     <p class="small">本番と同じく1問2点・50点満点。問題は毎回ちがう組み合わせで出ます（全${P.length}問から）。</p>`;
   document.querySelectorAll('.seg').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => {
     if (g.dataset.k === 'scope') scope = b.dataset.v; else mode = b.dataset.v; st.scope = scope; st.mode = mode; save(); setup(); }));
@@ -165,8 +168,11 @@ function grade() {
   clearInterval(timer);
   const ok = Q.map((q, i) => ans[i] === q.cc), n = ok.filter(Boolean).length, pts = n * 2;
   const w = new Set(st.wrong || []); Q.forEach((q, i) => ok[i] ? w.delete(q.id) : w.add(q.id)); st.wrong = [...w];
-  if (mode === 'exam') st.best = Math.max(st.best || 0, pts); save();
+  if (mode === 'exam') st.best = Math.max(st.best || 0, pts);
   const by = {}; Q.forEach((q, i) => { const b = by[q.n] = by[q.n] || [0, 0]; b[1]++; if (ok[i]) b[0]++; });
+  const day = new Date().toISOString().slice(0, 10); st.q = st.q || {};
+  Q.forEach((q, i) => { const r = st.q[q.id] = st.q[q.id] || [0, 0, '']; r[0]++; if (ok[i]) r[1]++; r[2] = day; });
+  st.log = (st.log || []).concat([{ d: Date.now(), m: mode, s: scope, n: Q.length, ok: n, by }]).slice(-100); save();
   const weak = Object.keys(by).filter(k => by[k][0] < by[k][1]).sort((a, b) => a - b);
   $('quiz').innerHTML = `<p style="margin:0">結果</p><div class="score">${pts} / 50</div><p>${n} / ${Q.length} 問 正解。${pts >= 40 ? 'よくできています！' : pts >= 30 ? 'あと少し。まちがえた講のカードを読み直そう。' : 'まちがえた講のカードを先に読み直そう。'}</p>
     ${weak.length ? `<p><b>読み直す講：</b>${weak.map(k => `<a href="#l${k}">第${k}講</a>`).join('、')}</p>` : ''}
