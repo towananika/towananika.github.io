@@ -41,7 +41,7 @@ function measure(sj) {
   const hrs = (n * (10 + Math.max(0, qPer - 3)) + finN * 2 + 30 + (sj.cram ? 60 : 0) + (deepMat ? 60 : 0) + hwAll) / 60;
   const amt = Math.min(100, hrs / 45 * 100);
   // 3 内容の深さ：物語1つ＝25、答え先＋まとめ（LA_FMT）で本文180語以上＝50、さらに続きの節・まとめ・課題＝＋25、教科書並み＝100（すべての講に 原典＋教科書の章＋練習4問以上 の課題）
-  let lv = 1; if (fmt >= n && avgW >= 180) lv = 2; else if (us.some(u => (F[u.id] || {}).k)) lv = 1.5; if (deepMat) lv += 1; if (lv >= 3 && hwTb) lv = 4;
+  let lv = 1; if (fmt >= n && avgW >= 180) lv = 2; else if (us.some(u => (F[u.id] || {}).k)) lv = 1.5; if (deepMat) lv += 1; if (hwTb && fmt >= n) lv = 4;   // すべての講に 原典＋教科書＋練習があれば、講の本文の長さ（180語）にかかわらず教科書並み（2026-12-12。深さは読む教材がになう）
   const deep = lv * 25;
   // 4 出典：名前のある出典・確認日＝50、講ごとの出典リスト（u.refs）＝100
   const src = us.every(u => (u.refs || []).length) ? 100 : srcOk ? 50 : 0;
