@@ -153,6 +153,7 @@
         // 期末試験・練習テスト・合格した日・講の回数（科目ごと）：よいほう・先のほう
         if (r.fin) { S.fin = S.fin || {}; Object.entries(r.fin).forEach(([k, v]) => { const a = S.fin[k]; if (!a || (v.best || 0) > (a.best || 0)) S.fin[k] = Object.assign({}, v, { tries: Math.max(v.tries || 0, (a && a.tries) || 0) }); }); }
         if (r.prac) { S.prac = S.prac || {}; Object.entries(r.prac).forEach(([k, v]) => { const a = S.prac[k]; if (!a || (v.d || '') > (a.d || '')) S.prac[k] = v; }); }
+        if (r.hw) { S.hw = S.hw || {}; Object.entries(r.hw).forEach(([k, v]) => { if (!S.hw[k] || v > S.hw[k]) S.hw[k] = v; }); }   // 講の課題をやった日：新しいほう
         if (r.wr) { S.wr = S.wr || {}; Object.entries(r.wr).forEach(([k, v]) => { const a = S.wr[k]; if (!a || (v.d || '') > (a.d || '')) S.wr[k] = v; }); }   // 書く課題：新しいほう
         if (r.pre) { S.pre = S.pre || {}; Object.entries(r.pre).forEach(([k, v]) => { const a = S.pre[k]; if (!a || (v.d || '') < (a.d || '')) S.pre[k] = v; }); }   // はじめの力チェック：最初の1回を残す（伸びの起点）
         // 講ごとの免除（S.exm：新しいほう）・最後に合格した日（S.lp：新しいほう）（2026-12-12）
@@ -1154,13 +1155,14 @@
   // 学生が申請した版が今の版とちがい、古い版のデータがあるときは、その科目の講と訳を古い版に入れかえる（目標は固定なので入れかえない。この端末のこの学生だけ）
   // 前の版の講の形にもどす：null は「前の版にはなかった」なので消す（2026-12-12、次の版で講の形を足した科目のため）
   const edFmt = fm => { const F = window.LA_FMT = window.LA_FMT || {}; Object.entries(fm).forEach(([k, v]) => { if (v) F[k] = v; else delete F[k]; }); };
+  const edSjp = (sj, old) => Object.entries(old.sjp || {}).forEach(([k, v]) => { if (v == null) delete sj[k]; else sj[k] = v; });   // 版ごとの科目の値（期末の数 finN など。TW_EDS）
   function edApply(p) {
     const r = p && S.reg && S.reg[p.id]; if (!r || !r.eds) return;
     Object.entries(r.eds).forEach(([id, e]) => {
       const old = ((window.TW_ED || {})[id] || {})[e]; if (!old) return;
       Object.values(PACKS).forEach(pk => (pk.levels || []).forEach(l => (l.subjects || []).forEach(sj => {
         if (!sj || sj.id !== id || sj._ed === e || edOf(sj) === e) return;
-        if (old.units) sj.units = old.units; sj._ed = e;
+        if (old.units) sj.units = old.units; sj._ed = e; edSjp(sj, old);
       })));
       if (old.ja) Object.assign(window.LA_JA = window.LA_JA || {}, old.ja);
       if (old.fmt) edFmt(old.fmt);
@@ -1174,7 +1176,7 @@
     Object.values(PACKS).forEach(pk => (pk.levels || []).forEach(l => (l.subjects || []).forEach(sj => {
       if (!sj || !sj.units || sj._ed || edOf(sj) <= month) return;
       const e = edFor(sj, month), old = ((window.TW_ED || {})[sj.id] || {})[e]; if (!old || !old.units) return;
-      sj.units = old.units; sj._ed = e;
+      sj.units = old.units; sj._ed = e; edSjp(sj, old);
       if (old.ja) Object.assign(window.LA_JA = window.LA_JA || {}, old.ja);
       if (old.fmt) edFmt(old.fmt);
       delete pk._sj;
@@ -2339,6 +2341,26 @@
     };
     bindRb();
   }
+  /* 講の課題（2026-12-12 ひびき「自由七科の講座の質を１００％までに改善」→ カード「原典・練習だけで約95%」）：10分の講の外で、名門の授業の読む量と練習に近づける。
+     LA_FMT[講].hw / hwj = { rd: [[題, URL, 分, 読むときの問い, 'src'（原典）か 'tb'（教科書）], …], px: [[問い, 答え, なぜ], …], pm: 1問の分（ふつう6） }。
+     点にはならない（任意）。「課題をやった」で S.hw[学科|講] = 日（端末とクラウド）。期末の初見の問いは、ここで練習した力を使う */
+  const HW_PM = 6, hwKey = u => S.lang + '|' + u.id;
+  const hwMin = h => !h ? 0 : (h.rd || []).reduce((a, r) => a + (+r[2] || 0), 0) + (h.px || []).length * (h.pm || HW_PM);
+  function hwHtml(u, F, ja) {
+    const h = (ja ? F.hwj : F.hw) || F.hw; if (!h) return '';
+    const done = (S.hw || {})[hwKey(u)], ic = k => k === 'tb' ? '📘' : '📜', kn = k => k === 'tb' ? t('教科書') : t('原典');
+    return `<section class="sumbox hwbox"><h3>📚 ${t('この講の課題')} <span class="small">${t('約{0}分・点にならない', hwMin(h))}</span></h3>
+      <p class="small">${t('講（10分）のあとに。名門の授業と同じように、読んで、解いて、自分の力にします。')}</p>
+      ${(h.rd || []).length ? `<ul class="hwrd">${h.rd.map(([tt, url, m, g, k]) => `<li><span class="hwk">${ic(k)} ${kn(k)}</span> <a href="${esc(url)}" target="_blank" rel="noopener">${esc(tt)}</a> <span class="small">${t('約{0}分', m)}</span>${g ? `<br><span class="small">${t('読むときに：')}${esc(g)}</span>` : ''}</li>`).join('')}</ul>` : ''}
+      ${(h.px || []).length ? `<h4>✏️ ${t('練習問題')} <span class="small">${t('{0}問・約{1}分', h.px.length, h.px.length * (h.pm || HW_PM))}</span></h4>
+      <ol class="hwpx">${h.px.map(([q, a, w]) => `<li><p>${esc(q)}</p><details><summary>${t('答えを見る')}</summary><p><b>${esc(a)}</b></p>${w ? `<p class="small">${esc(w)}</p>` : ''}</details></li>`).join('')}</ol>` : ''}
+      <p class="hwdone"><button type="button" class="go ghost${done ? ' on' : ''}" id="hwDone" aria-pressed="${done ? 'true' : 'false'}">${done ? t('✓ やった（{0}）', dLong(done)) : t('課題をやった')}</button></p></section>`;
+  }
+  function bindHw(u) {
+    const b = document.getElementById('hwDone'); if (!b) return;
+    b.onclick = () => { S.hw = S.hw || {}; const k = hwKey(u); if (S.hw[k]) delete S.hw[k]; else S.hw[k] = today(); save();
+      const d = S.hw[k]; b.classList.toggle('on', !!d); b.setAttribute('aria-pressed', d ? 'true' : 'false'); b.textContent = d ? t('✓ やった（{0}）', dLong(d)) : t('課題をやった'); };
+  }
   function passageHtml(u, full) {
     if (u.lines) return u.lines.map(([w, x]) => `<p><b>${esc(castOf(w).name)}:</b> ${glossHtml(x, u.gloss)}</p>`).join('');
     const J = jaU(u.id), F = (window.LA_FMT || {})[u.id] || {}, ja = !!J;
@@ -2357,7 +2379,7 @@
     const L = F.lab || {}, lab = (k, d) => L[k] ? L[k][ja ? 1 : 0] : d, pre = ja ? F.prej : F.pre, tr = ja ? F.trj : F.tr;
     const preH = pre ? `<section class="prebox"><h3>${esc(lab('pre', t('まず考えよう')))}</h3><p>${esc(pre[0])}</p><div class="preo">${pre[1].map((o, i) => `<button type="button" class="preb" data-i="${i}">${esc(o)}</button>`).join('')}</div><p class="prer" hidden>${esc(pre[2])}</p></section>` : '';
     const trH = tr ? `<section class="sumbox trybox"><h3>${esc(lab('tr', t('ためしてみよう')))}</h3><p>${boldK(esc(tr), ks)}</p>${wrHtml(u, F, ja)}</section>` : '';
-    return `${preH}${b ? `<section class="bluf"><h3>${t('この講の答え')}</h3><p>${boldK(esc(b), ks)}</p></section>` : ''}<h3 class="ph">${esc(lab('ph', t('物語と説明')))}</h3>${body}${more}${st ? `<section class="sumbox stepbox"><h3>${t('手順')}</h3><ol>${st.map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>` : ''}${trH}${sm.length ? `<section class="sumbox"><h3>${t('まとめ')}</h3><ul>${sm.map(x => `<li>${boldK(esc(x), ks)}</li>`).join('')}</ul></section>` : ''}`;
+    return `${preH}${b ? `<section class="bluf"><h3>${t('この講の答え')}</h3><p>${boldK(esc(b), ks)}</p></section>` : ''}<h3 class="ph">${esc(lab('ph', t('物語と説明')))}</h3>${body}${more}${st ? `<section class="sumbox stepbox"><h3>${t('手順')}</h3><ol>${st.map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>` : ''}${trH}${sm.length ? `<section class="sumbox"><h3>${t('まとめ')}</h3><ul>${sm.map(x => `<li>${boldK(esc(x), ks)}</li>`).join('')}</ul></section>` : ''}${hwHtml(u, F, ja)}`;
   }
   function bindGloss(u, box) {
     const g = {}; u.gloss.forEach(([w, m, , def]) => { g[w.toLowerCase()] = [def, m]; });
@@ -2602,7 +2624,7 @@
         ${srcHtml(u)}
         <div class="cta"><button class="go big" id="toQ">${t('読んだ → 問題へ（{0}問）', R.qs.length)}</button></div>
       </section>`;
-    bindGloss(u, document.getElementById('gloss')); bindWr(u);
+    bindGloss(u, document.getElementById('gloss')); bindWr(u); bindHw(u);
     quitGuard(document.getElementById('quit'), home);
     app.querySelectorAll('.preb').forEach(b => b.onclick = () => { app.querySelectorAll('.preb').forEach(x => { x.disabled = true; x.classList.toggle('on', x === b); }); const r = app.querySelector('.prer'); if (r) r.hidden = false; });   // まず考える：選ぶと結果（点にならない）
     const sa = document.getElementById('sayAll'); if (sa) sa.onclick = () => speak(u.text);
