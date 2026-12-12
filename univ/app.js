@@ -5286,7 +5286,8 @@
   const LA_PRE = { las140: ['las170', 'las160'], las190: ['las180'], las290: ['las180', 'las190'], las210: ['las190', 'las290'] };
   /* 公開と自分の進み方を分ける（2026-12-12 ひびき「学部と学科には、一般に公開されるものを表示すべき。ログインした学生の学習データはまいがくしゅうで」）：
      prog なし＝学部と学科のページ（だれが見ても同じ：木・科目・順番の線だけ）、prog あり＝マイ学習の #tree（自分の 土台OK・形はOK・次の一歩） */
-  const laTreeHtml = prog => {
+  /* wh：'all'＝学部と学科のトップ「学問の木」（2026-12-12 ひびき カード「学問全体の木にする」：学問全体の地図として置く）、'gen'＝教養学部のページ（根と幹を強調、枝はうすく）、なし＝マイ学習 #tree */
+  const laTreeHtml = (prog, wh) => {
     const c = uniCount(), mine = enrolled();
     const P = PACKS[UNI], all = P ? sjInfo(P) : [], open = new Set(c.la.map(x => x.sj.id)), syl = !!(prog && mine && mine.id === UNI);
     const xOf = id => all.find(y => y.sj.id === id), cd = id => { const x = xOf(id); return x ? x.code : id; };
@@ -5342,9 +5343,9 @@
         const s = !ids.length ? 'soon' : !syl ? 'todo' : ss.every(z => z === 'done') ? 'done' : ss.some(z => ['ip', 'frame', 'done'].includes(z)) ? 'ip' : 'todo';
         const n = ids.length ? (syl ? `${ss.filter(z => z === 'done').length}/${ids.length}` : `${ids.length}`) : '…';
         const g = `<circle cx="${x}" cy="${y}" r="21" class="lt-n lt-lf lt-cat n-${s}"/><text x="${x}" y="${y + 5}" class="lt-cnt lt-cn${s === 'done' ? ' w' : ''}">${n}</text><text x="${x}" y="${y - 29}" class="lt-bl">${ic} ${esc(bn)}</text>`;
-        nodes.push(`<g><title>${esc(bn)}・${ids.length ? `開いている科目 ${ids.length}` : '準備中'}</title>${g}</g>`);
+        brN.push(`<g><title>${esc(bn)}・${ids.length ? `開いている科目 ${ids.length}` : '準備中'}</title>${g}</g>`);
       };
-      const CY = [trunkTop - 44, trunkTop - 86, trunkTop - 86, trunkTop - 44];
+      const brN = [], CY = [trunkTop - 44, trunkTop - 86, trunkTop - 86, trunkTop - 44];
       let wood = '', leaf = `<ellipse cx="195" cy="${trunkTop - 66}" rx="196" ry="82" class="lt-leaf"/>`, bl = '';
       brs.forEach(([ic, bn, , rows], i) => {
         const x = colX[i], y = CY[i];
@@ -5366,14 +5367,20 @@
       const earth = `<circle cx="${ecx}" cy="${ecy}" r="${R}" class="lt-soil"/><circle cx="${ecx}" cy="${ecy}" r="${R - 95}" class="lt-l2"/><circle cx="${ecx}" cy="${ecy}" r="${R - 175}" class="lt-l1"/>
         <text x="384" y="${G + 26}" class="lt-ly">3学期の層</text><text x="384" y="${G + 106}" class="lt-ly">2学期の層</text><text x="384" y="${G + 186}" class="lt-ly">1学期の層（核）</text>`;
       const trunk = `<path d="M176 ${G + 4}C182 ${G - 120} 182 ${trunkTop + 60} 178 ${trunkTop}L212 ${trunkTop}C208 ${trunkTop + 60} 208 ${G - 120} 214 ${G + 4}Z" class="lt-trunk"/>`;
-      return `<svg class="lt-svg" viewBox="0 0 390 ${H}" role="img" aria-label="教養学の学問ツリー：地面の下に自由七科、幹に哲学、4本の枝に分野">
+      return `<svg class="lt-svg${wh === 'gen' ? ' lt-dimbr' : ''}" viewBox="0 0 390 ${H}" role="img" aria-label="学問の木：地面の下に自由七科、幹に哲学、4本の枝に大きな分野">
         <defs><marker id="ltA" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="lt-ah"/></marker><marker id="ltB" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="lt-ah on"/></marker></defs>
         ${leaf}${earth}<rect x="0" y="${G - 6}" width="390" height="6" class="lt-ground"/>${roots}${trunk}${wood}
         <text x="6" y="${G + 18}" class="lt-sec">🌍 地面の下：自由七科</text><text x="6" y="${trunkTop + 30}" class="lt-sec">🌳 幹：哲学</text>
-        ${bl}${edges.join('')}${nodes.join('')}</svg>`;
+        ${bl}${edges.join('')}${nodes.join('')}<g class="lt-brs">${brN.join('')}</g>${wh === 'gen' ? `<text x="384" y="${trunkTop + 30}" class="lt-ly lt-core">▼ 教養学の中心：幹と根</text>` : ''}</svg>`;
     };
-    return `${prog ? '' : `<h2 class="group" id="latree">教養学の学問ツリー</h2>`}
-    <p>教養学（リベラル・アーツ）を1本の木にしました。<b>地面の下</b>（考える道具＝自由七科）→ <b>幹</b>（哲学）→ <b>4本の枝</b>（人文・社会科学・自然科学・つなぐ学び）。下ほど基礎で、上の枝ほど応用です（開いている科目 ${nOpen}・準備中 ${nSoon}・科目がまだない枝 ${nGap}）。</p>
+    const PUBLEG = `<p class="klegend">${legend}<span class="kc k-soon sm"><i aria-hidden="true">…</i>準備中</span><span class="kc k-soon k-gap sm"><i aria-hidden="true">＋</i>科目はまだ</span></p>`;
+    if (wh === 'all') return `<h2 class="group" id="tree">学問の木</h2>
+    <p>すべての学問を1本の木にしました。<b>地面の下</b>（考える道具＝自由七科）→ <b>幹</b>（哲学）→ <b>4本の枝</b>（人文・社会科学・自然科学・つなぐ学び）。自然科学も経済学も心理学も、もとは哲学から分かれました。下ほど基礎で、上の枝ほど専門です。</p>
+    ${PUBLEG}<div class="lt-wrap">${svgTree()}</div>
+    <p class="small">矢印は「先に学ぶ → 次」のおすすめの順です。枝の丸の数字は、開いている科目の数です。<b>教養学部</b>は根と幹を中心に学び、枝は各学部で深めます。</p>
+    <p><a class="go ghost" href="${urlOf('academics/gen')}#latree">教養学部で、根と幹の科目を見る →</a></p>`;
+    return `${prog ? '' : `<h2 class="group" id="latree">学問の木で見る教養学</h2>`}
+    <p>${wh === 'gen' ? `教養学（リベラル・アーツ）は、<a href="${urlOf('academics')}#tree">学問の木</a>の<b>根</b>（考える道具＝自由七科）と<b>幹</b>（哲学）が中心です。うすい<b>枝</b>（人文・社会科学・自然科学・つなぐ学び）は、そこから広がる専門です` : `学問を1本の木にしました。<b>地面の下</b>（考える道具＝自由七科）→ <b>幹</b>（哲学）→ <b>4本の枝</b>（人文・社会科学・自然科学・つなぐ学び）。下ほど基礎で、上の枝ほど専門です。教養学の中心は根と幹です`}（開いている科目 ${nOpen}・準備中 ${nSoon}・科目がまだない枝 ${nGap}）。</p>
     <div class="ufacintro latree-how"><p><b>学期の順は目安で、決まりではありません。</b>速く進める人は、学期を待たずに次へ進めます。前に学ぶ科目に合格していれば <b>土台OK</b>。講の半分以上に合格していれば <b>形はOK</b> で、次へ <b>進んでもよい（おすすめ）</b> です。止めることはしません。</p>
     ${prog ? '' : `<p class="small">自分の進み方（土台OK・形はOK・次の一歩）は、入学すると<b>マイ学習</b>の「教養学ツリー」で見られます。</p>`}</div>
     ${syl ? `<p class="klegend">${legend}<span class="kc k-soon sm"><i aria-hidden="true">…</i>準備中</span><span class="kc k-soon k-gap sm"><i aria-hidden="true">＋</i>科目はまだ</span></p>
@@ -5698,7 +5705,7 @@
         <h2 class="group">学科</h2>
         <div class="udgrid">${fs.map(card).join('')}${lang}</div>
         <p class="small">うすい学科は準備中です。${kk === 'hum' ? '言語の学科は「学びたい」を押すと、次に開く学科を決める参考にします。' : ''}${kk === 'gen' ? `教養学科は、300番台以上の科目と、3つめの学部（理学部・工学部）の科目がそろうと開きます（要件は<a href="${urlOf('students/status/requirements')}">卒業要件</a>）。` : ''}</p>
-        ${kk === 'gen' ? laTreeHtml(false) : ''}
+        ${kk === 'gen' ? laTreeHtml(false, 'gen') : ''}
         ${kk === 'gen' ? `<h2 class="group">教養科目（すべての学生）</h2>
         <p><b>教養</b>は学科ではなく、どの専攻の学生もとる卒業要件の1つです（30単位）。区分が「教養」の科目がこれに入り、いろいろな学部にあります。教養に数えた科目は、教養学科の専攻には数えません。</p>
         <div class="udgrid">${NOT_DEPT.filter(f => nOf(f)).map(x => `<div class="udcard"><b><span aria-hidden="true">${FLD[x][0]}</span> ${esc(dn(x))}</b><p>${esc(DEPT_INTRO[x] || '')}</p><small>${nOf(x)} 科目</small></div>`).join('')}</div>` : ''}
@@ -5715,6 +5722,7 @@
         return `${on.length ? `<ul class="uwidx">${on.map(liC).join('')}</ul>` : ''}${off.length ? `<ul class="uwidx off">${off.map(liC).join('')}</ul>` : ''}`; };
       const AS = CLG.filter(c => c[4] === 'as'), PRO = CLG.filter(c => c[4] === 'pro');
       h = sub ? fac(sub) : `<p>とわな大学の中には${CLG.length}つの<b>大学</b>があり、それぞれの大学に学部、学部の中に学科があります（とわな大学 › 〇〇大学 › 学部 › 学科）。学部は学位を決める土台、学科はそこから分かれる専攻です。入学したら、だれでも<b>自由専攻</b>で、どの大学・学部の科目もとれます。</p>
+        ${laTreeHtml(false, 'all')}
         <h2 class="group">学問の学び <span class="small">Arts &amp; Sciences</span></h2>
         <p>知ること・考えることそのものを学ぶ大学です。大学院まで進むと、その上は <b>PhD</b>（Doctor of Philosophy）です。PhD の Philosophy は「哲学」ではなく、昔の大学で神学・法学・医学以外の学問をまとめて呼んだ名前の名残です。</p>
         ${ulOf(AS.flatMap(c => c[3]))}

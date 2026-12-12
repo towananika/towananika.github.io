@@ -2745,3 +2745,7 @@ body.tabbed main:not(:has(.cta)) { padding-bottom: calc(72px + env(safe-area-ins
 .lt-cnt.lt-cn { font-size: 12px; }
 .lt-t .lt-no { fill: #8a5a1c; font-weight: 700; }
 .lt-ly.lt-st { text-anchor: middle; font-weight: 700; fill: #8a6a3a; }
+/* 学問の木：教養学部のページでは枝をうすく、根と幹を強調（2026-12-12） */
+.lt-dimbr .lt-brs, .lt-dimbr .lt-wood, .lt-dimbr .lt-leaf { opacity: .4; }
+.lt-ly.lt-core { font-weight: 700; fill: #6b5a3a; font-size: 11px; }
+@media (prefers-color-scheme: dark) { .lt-ly.lt-core { fill: #d9c59e; } }
