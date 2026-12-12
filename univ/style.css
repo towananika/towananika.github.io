@@ -2764,3 +2764,5 @@ body.tabbed main:not(:has(.cta)) { padding-bottom: calc(72px + env(safe-area-ins
 .endbox .linkb { display: inline; margin: 0; padding: 4px 2px; min-height: 0; font-size: inherit; }
 .tr .linkb.trc { display: inline; margin: 0; padding: 0; min-height: 0; font: inherit; color: inherit; text-align: left; text-decoration: underline dotted; text-underline-offset: 3px; }
 .tr .tag.ended { margin-left: 6px; font-size: 11px; }
+.hwbox > summary { cursor: pointer; list-style: revert; font-size: 17px; padding: 2px 0; }
+.hwbox[open] > summary { margin-bottom: 6px; }

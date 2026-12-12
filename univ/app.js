@@ -2376,12 +2376,13 @@
   function hwHtml(u, F, ja) {
     const h = (ja ? F.hwj : F.hw) || F.hw; if (!h) return '';
     const done = (S.hw || {})[hwKey(u)], ic = k => k === 'tb' ? '📘' : '📜', kn = k => k === 'tb' ? t('教科書') : t('原典');
-    return `<section class="sumbox hwbox"><h3>📚 ${t('この講の課題')} <span class="small">${t('約{0}分・点にならない', hwMin(h))}</span></h3>
+    const rd = (h.rd || []).slice().sort((x, y) => (x[4] === 'src' ? 0 : 1) - (y[4] === 'src' ? 0 : 1));   // 原典を先に
+    return `<details class="sumbox hwbox"><summary><b>📚 ${t('この講の課題')}</b> <span class="small">${t('約{0}分・点にならない', hwMin(h))}${done ? ' · ✓' : ''}</span></summary>
       <p class="small">${t('講（10分）のあとに。名門の授業と同じように、読んで、解いて、自分の力にします。')}</p>
-      ${(h.rd || []).length ? `<ul class="hwrd">${h.rd.map(([tt, url, m, g, k]) => `<li><span class="hwk">${ic(k)} ${kn(k)}</span> <a href="${esc(url)}" target="_blank" rel="noopener">${esc(tt)}</a> <span class="small">${t('約{0}分', m)}</span>${g ? `<br><span class="small">${t('読むときに：')}${esc(g)}</span>` : ''}</li>`).join('')}</ul>` : ''}
+      ${rd.length ? `<ul class="hwrd">${rd.map(([tt, url, m, g, k]) => `<li><span class="hwk">${ic(k)} ${kn(k)}</span> <a href="${esc(url)}" target="_blank" rel="noopener">${esc(tt)}</a> <span class="small">${t('約{0}分', m)}</span>${g ? `<br><span class="small">${t('読むときに：')}${esc(g)}</span>` : ''}</li>`).join('')}</ul>` : ''}
       ${(h.px || []).length ? `<h4>✏️ ${t('練習問題')} <span class="small">${t('{0}問・約{1}分', h.px.length, h.px.length * (h.pm || HW_PM))}</span></h4>
       <ol class="hwpx">${h.px.map(([q, a, w]) => `<li><p>${esc(q)}</p><details><summary>${t('答えを見る')}</summary><p><b>${esc(a)}</b></p>${w ? `<p class="small">${esc(w)}</p>` : ''}</details></li>`).join('')}</ol>` : ''}
-      <p class="hwdone"><button type="button" class="go ghost${done ? ' on' : ''}" id="hwDone" aria-pressed="${done ? 'true' : 'false'}">${done ? t('✓ やった（{0}）', dLong(done)) : t('課題をやった')}</button></p></section>`;
+      <p class="hwdone"><button type="button" class="go ghost${done ? ' on' : ''}" id="hwDone" aria-pressed="${done ? 'true' : 'false'}">${done ? t('✓ やった（{0}）', dLong(done)) : t('課題をやった')}</button></p></details>`;
   }
   function bindHw(u) {
     const b = document.getElementById('hwDone'); if (!b) return;
