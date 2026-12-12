@@ -6429,12 +6429,12 @@
   /* ページ名（2026-12-05 ひびき「各ページでページ名をつけてわかりやすくして」）：上の帯の校名のとなりと、ブラウザのタブ名に出す */
   const grName = () => uiLang() === 'ja' ? '成績' : 'Grades';   // 成績表 → 成績（2026-12-06 ひびき）。表の見出しの「成績」(Grade) とは英語を分ける
   function pageName(short) {
-    if (R) { const w = R.unit ? unitWhere(R.unit) : ''; return modeName() + (w ? ' · ' + w : ''); }
+    if (R) { const w = R.unit ? unitWhere(R.unit) : ''; return short && w ? w : modeName() + (w ? ' · ' + w : ''); }   // 上の帯は科目名＋第N講だけ、タブ名は「授業 · 科目名 第N講」
     const [k, a] = curHash().split('/'), p = pack(), x = p && a && isUni(p) ? infoOf(p, a) : null;
     const M = { home: 'マイ学習', review: '今日の復習', map: '知識マップ', register: '科目選択', transcript: '成績', grad: '卒業', status: '学籍', mypage: 'マイページ', 'entrance-report': '編入試験の結果', aptitude: '適性ラボ' };
     if (M[k] && PAGE === 'learn') return k === 'transcript' ? grName() : t(M[k]);
-    if (k === 'syllabus') return t('シラバス') + (x ? ' · ' + x.code : '');
-    if (k === 'course') return x ? (short ? x.code : x.code + ' ' + nm(x.sj)) : t('科目のページ');
+    if (k === 'syllabus') return t('シラバス') + (x ? ' · ' + nm(x.sj) : '');   // 上の帯に科目コードは出さない（2026-12-12 ひびき）
+    if (k === 'course') return x ? (short ? nm(x.sj) : x.code + ' ' + nm(x.sj)) : t('科目のページ');
     if (k === 'dept' || PAGE === 'dept') { const d = PACKS[a] || PACKS[(curHash().split('/')[1]) || '']; return d && d.dept ? nm(d, 'dept') : t('学科'); }
     if (UPG.includes(PAGE)) return SUB === 'apply' ? '出願' : SUB2 ? KIDS[PAGE][SUB].find(x => x[0] === SUB2)[1] : SUB ? PSUB[PAGE].find(x => x[0] === SUB)[1] : USITE[PAGE][1];
     if (PAGE === 'univ' || view === 'chart') return t('とわな大学');
@@ -6443,12 +6443,13 @@
   /* 授業・ミニテスト・結果の画面（上の帯がない画面）でも、いまどこかを1行で（2026-12-06 ひびき「学習ページとかミニテストとか、そのページの名前を見えやすいところに」） */
   const MODE_NAME = { unit: 'ミニテスト', review: '今日の復習', final: '期末試験', prac: '練習テスト', test: '認定テスト', place: '編入試験', adm: '編入試験', xfer: 'B2 チェック（任意）', cbe: '試験で単位', rush: '60秒ラッシュ' };
   function modeName(mode) { if (!mode && R && R.mode === 'unit' && !R.readDone && R.passage) return t('授業'); return t(MODE_NAME[mode || (R && R.mode)] || 'テスト'); }
+  /* 授業中の上の帯（2026-12-12 ひびき「授業を聞くとき、科目をヘッダーに表示してほしい」「科目コードは要らない」）：科目名＋第N講。コードは出さない */
   function unitWhere(u) {
     const p = pack(), x = p && isUni(p) ? sjInfo(p).find(y => (y.sj.units || []).some(z => z.id === u.id)) : null;
     if (!x) return nm(u);
-    return x.code + ' ' + t('第{0}講', x.sj.units.findIndex(z => z.id === u.id) + 1);
+    return nm(x.sj) + ' ' + t('第{0}講', x.sj.units.findIndex(z => z.id === u.id) + 1);
   }
-  const whereBar = (mode, u, suffix) => `<p class="pgname"><b>${esc(modeName(mode))}${suffix ? esc(suffix) : ''}</b>${u ? ' <span>· ' + esc(unitWhere(u)) + '</span>' : ''}</p>`;
+  const whereBar = (mode, u, suffix) => `<p class="pgname"><b>${esc(modeName(mode))}${suffix ? esc(suffix) : ''}</b></p>`;   // 科目名・第N講は上の帯に出す
   function paintName() {
     const here = document.querySelector('.top .here'), n = pageName(true);
     if (here) here.textContent = n;

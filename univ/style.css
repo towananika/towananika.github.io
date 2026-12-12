@@ -335,7 +335,9 @@ main { max-width: 640px; margin: auto; padding: 16px 16px 120px; }
 }
 
 /* ---------- 1画面に1つ（スマホ） ---------- */
-body.focus .top { display: none; }
+/* 授業・テスト中も上の帯は出す（2026-12-12 ひびき「科目をヘッダーに」）：校章＋科目名＋第N講だけ。校名とアカウントは隠す（途中で抜けない） */
+body.focus .top .brand span, body.focus .top .brand .b2, body.focus .top .who, body.focus .top .umenu { display: none !important; }
+@media (max-width: 959px) and (min-height: 541px) { body.focus .play { min-height: calc(100dvh - 84px); } }   /* スマホ：上の帯 56px のぶん、1画面に収める */
 body.focus main { padding-top: 12px; padding-bottom: 16px; }
 .play { min-height: calc(100dvh - 28px); display: flex; flex-direction: column; }
 .play .qcard { flex: 1; display: flex; flex-direction: column; }
