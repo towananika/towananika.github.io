@@ -65,7 +65,7 @@
 <main id="app">
   <a class="back" href="./">‹ 勉強</a>
   <h1>問題を作る</h1>
-  <p class="sub">いままでの問題から、毎回ちがう形で出します。</p>
+  <p class="sub">はじめは同じ形で覚えて、少しずつ形を変えます。</p>
   <p class="note">よみこみ中…</p>
 </main>
 <script src="gen.js"></script>
@@ -98,7 +98,7 @@
     var s = G.stats(bank, st, scope).filter(function (b) { return b.seen; }), seen = 0, n = 0, ok = 0, rv = 0;
     s.forEach(function (b) { seen += b.seen; n += b.n; ok += b.ok; rv += b.review; });
     s.sort(function (a, b) { return (pct(a) - pct(b)) || (b.n - a.n); });
-    var h = '<a class="back" href="./">‹ 勉強</a><h1>問題を作る</h1><p class="sub">いままでの問題から、毎回ちがう形で出します（4択・○×・書く・逆向き…）。答えの丸暗記では解けないように。</p>';
+    var h = '<a class="back" href="./">‹ 勉強</a><h1>問題を作る</h1><p class="sub">はじめは同じ形で覚えて（📘）、正解が2回で少し変え（✏️）、4回からいろいろな形（🔀：4択・○×・書く・逆向き…）で出します。</p>';
     if (dueAll) h += '<div class="card due">🔁 <b>今日のくり返し ' + dueAll + '問</b>：前にまちがえた問題を、形を変えてもう一度。' + (scope !== 'all' && due < dueAll ? '（この科目では ' + due + '問）' : '') + '</div>';
     h += '<div class="card"><h2>科目</h2><div class="chips" id="sc">' + ['all'].concat(courses).map(function (c) {
       return '<button class="chip" data-c="' + c + '" aria-pressed="' + (c === scope) + '">' + esc(c === 'all' ? 'ぜんぶまぜる' : cname(c)) + '</button>'; }).join('') + '</div>' +
@@ -122,14 +122,14 @@
     var ctx = { items: bank.items, pool: bank.pool }, p = G.pickSet(bank, st, scope, count, Date.now(), Math.random, weak());
     if (!p.items.length) return;
     set = p.items.map(function (it) {
-      var Q = G.make(it, ctx, Math.random, st.it[it.i] && st.it[it.i].lf); Q.re = G.isDue(st.it[it.i], Date.now()); return Q; });
+      var r = st.it[it.i], Q = G.make(it, ctx, Math.random, r && r.lf, G.stage(r)); Q.re = G.isDue(st.it[it.i], Date.now()); return Q; });
     at = 0; done = false; ask();
   }
 
   function ask() {
     var Q = set[at], h = '<div class="top"><a class="back" href="#" id="quit">‹ やめる</a><span>' + (at + 1) + ' / ' + set.length + '</span></div>' +
       '<div class="prog"><i style="width:' + (at * 100 / set.length) + '%"></i></div>' +
-      '<p class="note" style="margin:6px 0 0"><span class="tag' + (Q.re ? ' re' : '') + '">' + (Q.re ? '🔁 くり返し・' : '') + esc(Q.tag) + '</span> ' + esc(lname(Q.l)) + '</p>' +
+      '<p class="note" style="margin:6px 0 0"><span class="tag' + (Q.re || Q.rep ? ' re' : '') + '">' + (Q.rep ? '🔁 もう一度・' : Q.re ? '🔁 くり返し・' : '') + esc(Q.tag) + '</span> ' + esc(lname(Q.l)) + ' <small>' + ['📘 覚える', '✏️ 少し変える', '🔀 いろいろな形'][Q.stage] + '</small></p>' +
       '<div class="q">' + esc(Q.q) + '</div>' + (Q.show ? '<div class="show">' + esc(Q.show) + '</div>' : '');
     if (Q.write != null) h += '<input class="w" id="w" autocomplete="off" placeholder="' + (Q.unit ? '数字（単位 ' + esc(Q.unit) + '）' : 'ここに書く') + '" inputmode="' + (Q.num ? 'decimal' : 'text') + '"><button class="go" id="send">答える</button>';
     else h += '<div class="opts' + (Q.ch.length === 2 && Q.ch[0] === '○' ? ' tf' : '') + '">' + Q.ch.map(function (c, i) { return '<button class="opt" data-i="' + i + '">' + esc(c) + '</button>'; }).join('') + '</div>';
@@ -145,7 +145,7 @@
     if (!ok || Q.f === '○×' || Q.f === 'ない') fb += '<br>正しい答え：' + esc(Q.a);
     if (Q.e) fb += '<br><span style="color:var(--muted)">' + esc(Q.e) + '</span>';
     if (!ok && Q.write != null) fb += '<br><button class="small" id="same">同じ意味だった（正解にする）</button>';
-    if (!ok) fb += '<br><small>' + G.STEPS[0] + '日後に、形を変えてもう一度出ます。</small>';
+    if (!ok && !Q.rep) { fb += '<br><small>このあと最後にもう一度、' + G.STEPS[0] + '日後にもまた出ます。</small>'; var c = Object.assign({}, Q, { rep: true, right: null }); if (c.ch) { var a = c.ch[c.ok]; c.ch = c.ch[0] === '○' && c.ch.length === 2 ? c.ch.slice() : G.shuffle(c.ch, Math.random); c.ok = c.ch.indexOf(a); } set.push(c); }
     fb += '</div><button class="go" id="next">' + (at + 1 < set.length ? '次へ' : '結果を見る') + '</button>';
     document.getElementById('fb').innerHTML = fb;
     var s = document.getElementById('send'); if (s) s.remove();
@@ -154,9 +154,9 @@
 
   function finish() {
     if (!done) { st = G.record(load(G.KEY, { v: 1, it: {}, log: [] }), set, scope, Date.now()); save(G.KEY, st); done = true; }
-    var ok = set.filter(function (q) { return q.right; }).length, miss = set.filter(function (q) { return !q.right; });
-    var h = '<a class="back" href="#" id="quit">‹ 問題を作る</a><div class="card"><div class="score">' + ok + ' / ' + set.length + '</div>' +
-      '<p class="note" style="text-align:center">正解率 ' + Math.round(ok * 100 / set.length) + '%</p></div>';
+    var main = set.filter(function (q) { return !q.rep; }), ok = main.filter(function (q) { return q.right; }).length, miss = main.filter(function (q) { return !q.right; });
+    var h = '<a class="back" href="#" id="quit">‹ 問題を作る</a><div class="card"><div class="score">' + ok + ' / ' + main.length + '</div>' +
+      '<p class="note" style="text-align:center">正解率 ' + Math.round(ok * 100 / main.length) + '%（もう一度の問題は数えない）</p></div>';
     if (miss.length) h += '<div class="card"><h2>まちがえた問題（' + G.STEPS.join('日 → ') + '日後にくり返し）</h2><ul class="miss">' + miss.map(function (q) {
       return '<li>' + esc(q.rev || q.a) + '<br><small>' + esc(lname(q.l)) + '・' + esc(q.tag) + '</small></li>'; }).join('') + '</ul></div>';
     h += '<button class="go" id="again">もう一回つくる</button><button class="go alt" id="quit2">理解度を見る</button>';

@@ -68,3 +68,20 @@ test('typed answers ignore width, spaces and punctuation', () => {
   assert.ok(G.check({ write: '10', num: true }, '１０'));
   assert.ok(!G.check({ write: '恒常所得' }, '所得'));
 });
+
+test('stages: same form while learning, a little change after 2 correct, all forms after 4', () => {
+  const ctx = { items: bank.items, pool: bank.pool }, it = bank.items.find(x => x.k === 'mc');
+  assert.equal(G.stage(null), 0); assert.equal(G.stage({ ok: 2 }), 1); assert.equal(G.stage({ ok: 4 }), 2);
+  for (let s = 1; s < 30; s++) assert.equal(G.make(it, ctx, rng(s), '4択', 0).f, '4択');
+  const s1 = new Set(); for (let s = 1; s < 30; s++) s1.add(G.make(it, ctx, rng(s), null, 1).f);
+  assert.deepEqual([...s1].sort(), ['4択', '○×'].sort());
+  const s2 = new Set(); for (let s = 1; s < 60; s++) s2.add(G.make(it, ctx, rng(s), null, 2).f);
+  assert.ok(s2.has('ない'));
+  const c = G.CALC[0], a = G.make(c, {}, rng(1), null, 0), b = G.make(c, {}, rng(9), null, 0);
+  assert.equal(a.q, b.q, 'calc numbers stay the same while learning');
+});
+
+test('a repeated question in the same set is not recorded twice', () => {
+  const st = G.record(null, [{ id: 'x:1', f: '4択', right: false }, { id: 'x:1', f: '4択', right: true, rep: true }], 'all', Date.now());
+  assert.equal(st.it['x:1'].n, 1); assert.equal(st.it['x:1'].ok, 0); assert.equal(st.log[0].r.length, 1);
+});

@@ -1,5 +1,5 @@
 // 問題生成（2026-12-12）。gen-bank.json のもとの問題から、毎回ちがう形で出す。
-// ① 形を毎回変える：同じ問題でも 4択・○×（わざと違う答えを入れた文も）・「この中に正解はない」・書いて答える・逆向き（意味→言葉）などに変え、
+// ① 形を変える（正解が増えるほど。下の stage）：同じ問題でも 4択・○×（わざと違う答えを入れた文も）・「この中に正解はない」・書いて答える・逆向き（意味→言葉）などに変え、
 //    前回と同じ形は避ける。選択肢は毎回まぜ、数字の答えはまちがいの数字を毎回作り直す。計算の型（CALC）は数字そのものを毎回変える。
 // ③ まちがえた問題は 1日 → 3日 → 7日 で、形を変えてもう一度出す（7日後に正解で「覚えた」）。
 // 記録は hibiki-study-gen-v1（sync.js が端末どうしでそろえる）：it＝問題ごと（n 出た回数・ok 正解数・box 再出題の段・due・lf 前の形・lt）、log＝出したセットと答え。
@@ -59,14 +59,21 @@
     '意味': '意味をえらぶ', '言葉': '言葉をえらぶ', '次': '並び', '前': '並び' };
 
   // 1問を作る。返す形：{ id, l, f, tag, q, show（問いの下の文）, ch（選択肢）, ok（正解の番号）| write（書く答え）, a（正しい答えの文）, rev（ふり返り用の文）, e }
-  function make(it, ctx, rnd, last) {
-    var fs = forms(it, ctx), cand = fs.length > 1 ? fs.filter(function (f) { return f !== last; }) : fs;
-    var f = cand[Math.floor(rnd() * cand.length)], Q = { id: it.i, l: it.l, f: f, tag: LABEL[f] || f, e: it.e || '' };
+  // 段階（2026-12-12 本人「最初は同じ問題を何回も出して覚えさせる。少しずつ違うものに」）：正解の数で決める。
+  // 0＝覚える（正解0〜1回）：もとの形だけ・選択肢の順番だけ変える・計算の数字も同じ／1＝少し変える（2〜3回）：もとの形か○×／2＝いろいろ（4回〜）：全部の形、前回の形はさける
+  function stage(r) { var ok = r ? r.ok || 0 : 0; return ok < 2 ? 0 : ok < 4 ? 1 : 2; }
+  function seeded(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return function () { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; return (h % 1e6) / 1e6; }; }
+  function make(it, ctx, rnd, last, stg) {
+    var fs = forms(it, ctx), cand;
+    if (stg === 0) cand = fs.slice(0, 1);
+    else if (stg === 1) { cand = fs.slice(0, 1).concat(fs.indexOf('○×') > 0 ? ['○×'] : []); if (cand.length > 1) cand = cand.filter(function (f) { return f !== last; }); }
+    else cand = fs.length > 1 ? fs.filter(function (f) { return f !== last; }) : fs;
+    var f = cand[Math.floor(rnd() * cand.length)], Q = { id: it.i, l: it.l, f: f, tag: LABEL[f] || f, e: it.e || '', stage: stg == null ? 2 : stg };
     function choose(right, wrongs, n) { var all = shuffle([right].concat(pickN(wrongs, (n || 4) - 1, rnd)), rnd); Q.ch = all; Q.ok = all.indexOf(right); }
     function tf(statement, truth, a) { Q.show = statement; Q.ch = ['○', '×']; Q.ok = truth ? 0 : 1; Q.a = a; }
     function wrongsOf(x) { var w = x.x && x.x.length ? x.x.slice() : (ctx.pool && ctx.pool[x.l] || []).filter(function (p) { return p !== x.a; }); return w; }
     if (it.k === 'calc') {
-      var c = it.f(rnd), right = fmt(c.a) + c.u; Q.q = c.q; Q.e = c.e; Q.a = right;
+      var c = it.f(stg === 0 ? seeded(it.i) : rnd), right = fmt(c.a) + c.u; Q.q = c.q; Q.e = c.e; Q.a = right;
       if (f === '書く') { Q.write = fmt(c.a); Q.unit = c.u; Q.num = true; }
       else choose(right, near(c.a, rnd).map(function (x) { return fmt(x) + c.u; }));
       Q.rev = c.q + ' → ' + right; return Q;
@@ -140,7 +147,7 @@
     out.forEach(function (x) { per[x.l] = (per[x.l] || 0) + 1; });
     var wts = rest.map(function (x) {
       var r = it[x.i], w = x.w || 2;
-      if (!r) w *= 1.6; else if (r.box > 0) w *= 0.15; else w *= r.last ? 0.5 : 1.2;
+      if (!r) w *= 1.6; else if (r.box > 0) w *= 0.15; else if (stage(r) === 0) w *= 2.5; else w *= r.last ? 0.5 : 1.2;
       if (weak && weak[x.l]) w *= 2;
       if (x.k === 'calc') w *= 1.5;
       return w;
@@ -172,6 +179,7 @@
   }
   function record(st, set, scope, now) {
     st = st || { v: 1, it: {}, log: [] }; st.it = st.it || {}; st.log = st.log || [];
+    set = set.filter(function (q) { return !q.rep; });
     set.forEach(function (q) { st.it[q.id] = answer(st.it[q.id], !!q.right, now, q.f); });
     st.log.push({ t: now, s: scope, r: set.map(function (q) { return [q.id, q.f, q.right ? 1 : 0]; }) });
     if (st.log.length > LOGMAX) st.log = st.log.slice(-LOGMAX);
@@ -180,5 +188,5 @@
   function check(Q, typed) { return Q.num ? Math.abs(parseFloat(String(typed).normalize('NFKC').replace(/,/g, '')) - parseFloat(Q.write)) < 0.01 : norm(typed) === norm(Q.write); }
 
   return { KEY: KEY, DAY: DAY, STEPS: STEPS, NAME: NAME, CALC: CALC, course: course, forms: forms, make: make, answer: answer, isDue: isDue,
-    pickSet: pickSet, stats: stats, dueCount: dueCount, record: record, check: check, shuffle: shuffle, near: near, fmt: fmt };
+    pickSet: pickSet, stage: stage, stats: stats, dueCount: dueCount, record: record, check: check, shuffle: shuffle, near: near, fmt: fmt };
 }));
