@@ -98,19 +98,22 @@
   </div>
 </div>
 <script>
-/* 今日の1本 M2（2026-12-12。M1 から「ベンチマーク並み」に）
+/* 今日の1本 M3（2026-12-12。M2「ベンチマーク並み」→ M3 交通シムの遊び：信号・車線・いつも走る車）
    ・日付（韓国時間）から町を作る → 同じ日はみんな同じ町（サーバーなし）
    ・道路を1本ずつ足す（1日6本、川の橋は2本ぶん）。足した道は押すと消せる
-   ・標識（1日4枚）：道路を押すたび 🚌バス専用 → 一方通行 → 逆向き → なし。車だけに効く（バスは通れる）
+   ・車線（M3）：ある道路を押すと車線が増え、車が1.8倍通れる（道路の本数を使う）
+   ・標識（1日5枚、信号もふくむ）：交差点を押すと信号。道路を押すたび 🚌バス専用 → 一方通行 → 逆向き → なし。車だけに効く（バスは通れる）
+   ・交差点の待ち（M3）：3本以上つながる交差点で、入ってくる車の数Vから。信号なし 0.06×(V/6)^3（5分まで）、信号あり 0.5+0.03×(V/10)^3（2.5分まで）
+   ・車はいつも走っている（1台ずつ、前につめない、赤信号で止まる）。▶は朝7:00から結果まで
    ・バス路線1本（22駅まで、朝の便は24人まで、早くなる分が大きい人から）
    ・人は 歩く／バス／車（車を持つ人だけ）の速いほうを選ぶ。1区間 歩き4分・バス1.2分・車0.8分、バス待ち3分、車は駐車と歩き4分
    ・道路は向きごとに容量8台（BPR：時間×(1+0.15×(台数/容量)^4)、4倍まで）。一方通行は容量1.6倍。バスも混んだ道では遅れる（バス専用なら遅れない）
    ・選び方と混み具合は4回くり返して落ち着かせる
    ・結果はネタバレなしの絵文字10マス（🟩バス 🟨歩き 🟦車（20分まで） 🟥20分より長い）
-   保存：hibiki-today-v1 {ver:2, days:{日付:{roads,signs,route,best}}, react, tut}。版が上がっても消さず migrate() で引き継ぐ */
-const SAVE_KEY = 'hibiki-today-v1', SAVE_VER = 2;
+   保存：hibiki-today-v1 {ver:3, days:{日付:{roads,signs,route,lanes,lights,best}}, react, tut}。版が上がっても消さず migrate() で引き継ぐ */
+const SAVE_KEY = 'hibiki-today-v1', SAVE_VER = 3;
 const C = 7, R = 10;
-const ROAD_BUDGET = 6, BRIDGE_COST = 2, SIGN_BUDGET = 4, ROUTE_MAX = 22;
+const ROAD_BUDGET = 6, BRIDGE_COST = 2, SIGN_BUDGET = 5, ROUTE_MAX = 22;
 const WALK = 4, BUS = 1.2, WAIT = 3, CAR = 0.8, PARK = 4, STOP_WALK = 2, LONG = 20, CAP = 24, CAPE = 8;
 
 const kst = new Date(Date.now() + 9 * 3600e3);
@@ -165,8 +168,8 @@ function gen(day) {
 
 /* ---------- 保存 ---------- */
 function migrate(s) { if (!s || typeof s !== 'object') s = {}; if (!s.days) s.days = {};
-  for (const d in s.days) { const v = s.days[d]; if (!v.signs) v.signs = {}; if (!v.roads) v.roads = []; if (!v.route) v.route = [];
-    if (v.best && (s.ver || 1) < 2) v.best = null; }   // M1 の点は計算が違うので、いちばんは取り直す（道路と路線は残す）
+  for (const d in s.days) { const v = s.days[d]; if (!v.signs) v.signs = {}; if (!v.roads) v.roads = []; if (!v.route) v.route = []; if (!v.lanes) v.lanes = []; if (!v.lights) v.lights = [];
+    if (v.best && (s.ver || 1) < 3) v.best = null; }   // 前の版の点は計算が違うので、いちばんは取り直す（道路・標識・路線は残す）
   s.ver = SAVE_VER; return s; }
 let save; try { save = migrate(JSON.parse(localStorage.getItem(SAVE_KEY))); } catch (e) { save = migrate(null); }
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
@@ -175,28 +178,35 @@ const today = save.days[DAY] || (save.days[DAY] = { roads: [], signs: {}, route:
 let built = new Set(today.roads.filter(k => T.allEdges.includes(k) && !T.base.has(k)));
 let signs = {}; for (const k in today.signs) if (T.allEdges.includes(k)) signs[k] = today.signs[k];
 let route = today.route.slice();
+let lanes = new Set((today.lanes || []).filter(k => T.allEdges.includes(k))), lights = new Set((today.lights || []).filter(n => n >= 0 && n < C * R));
 const hist = [];   // ↺ 用
-const snap = () => JSON.stringify([[...built], signs, route]);
+const snap = () => JSON.stringify([[...built], signs, route, [...lanes], [...lights]]);
 const pushHist = () => { hist.push(snap()); if (hist.length > 60) hist.shift(); };
 
 /* ---------- 計算 ---------- */
 const roadOn = k => T.base.has(k) || built.has(k);
 const cost = k => T.isBridge(k) ? BRIDGE_COST : 1;
-const usedRoad = () => [...built].reduce((s, k) => s + cost(k), 0);
-const usedSign = () => Object.keys(signs).length;
+const usedRoad = () => [...built].reduce((s, k) => s + cost(k), 0) + [...lanes].reduce((s, k) => s + cost(k), 0);
+const usedSign = () => Object.keys(signs).length + lights.size;
 function nbrs(n) { const c = n % C, r = (n / C) | 0, out = [];
   if (c > 0) out.push(n - 1); if (c < C - 1) out.push(n + 1); if (r > 0) out.push(n - C); if (r < R - 1) out.push(n + C); return out; }
 const corners = bi => { const b = T.blocks[bi]; return [nid(b.x, b.y), nid(b.x + 1, b.y), nid(b.x, b.y + 1), nid(b.x + 1, b.y + 1)]; };
 const carOK = (a, b) => { const k = eKey(a, b), s = signs[k]; if (!roadOn(k) || s === 'bus') return false;
   if (s === 'ow+' && a > b) return false; if (s === 'ow-' && a < b) return false; return true; };
-const capOf = (a, b) => CAPE * ((signs[eKey(a, b)] || '').startsWith('ow') ? 1.6 : 1);
+const capOf = (a, b) => { const k = eKey(a, b); return CAPE * ((signs[k] || '').startsWith('ow') ? 1.6 : 1) * (lanes.has(k) ? 1.8 : 1); };
+const deg = n => nbrs(n).filter(m => roadOn(eKey(n, m))).length;
+// 交差点の待ち（分）：信号なしは混むと急に長くなる。信号ありは いつも少し待つが、混んでもさばける
+function nodeDelay(load) { const nd = new Array(C * R).fill(0);
+  for (let n = 0; n < C * R; n++) { if (deg(n) < 3) continue; let V = 0; for (const m of nbrs(n)) V += load[m + '>' + n] || 0;
+    nd[n] = lights.has(n) ? Math.min(2.5, .5 + .03 * Math.pow(V / 10, 3)) : Math.min(5, .06 * Math.pow(V / 6, 3)); }
+  return nd; }
 const jam = (load, a, b) => Math.min(3, .15 * Math.pow((load[a + '>' + b] || 0) / capOf(a, b), 4));   // BPR（α0.15, β4）。いちばん混んでも4倍まで
 function bfs(src) { const d = new Array(C * R).fill(Infinity), q = []; for (const s of src) { d[s] = 0; q.push(s); }
   for (let i = 0; i < q.length; i++) { const n = q[i]; for (const m of nbrs(n)) if (d[m] === Infinity && roadOn(eKey(n, m))) { d[m] = d[n] + 1; q.push(m); } } return d; }
-function dijkstra(src, load) { const N = C * R, d = new Array(N).fill(Infinity), pv = new Array(N).fill(-1), done = new Array(N).fill(false);
+function dijkstra(src, load, nd) { const N = C * R, d = new Array(N).fill(Infinity), pv = new Array(N).fill(-1), done = new Array(N).fill(false);
   for (const s of src) d[s] = 0;
   for (;;) { let u = -1, bd = Infinity; for (let i = 0; i < N; i++) if (!done[i] && d[i] < bd) { bd = d[i]; u = i; } if (u < 0) break; done[u] = true;
-    for (const v of nbrs(u)) if (carOK(u, v)) { const w = CAR * (1 + jam(load, u, v)); if (d[u] + w < d[v]) { d[v] = d[u] + w; pv[v] = u; } } }
+    for (const v of nbrs(u)) if (carOK(u, v)) { const w = CAR * (1 + jam(load, u, v)) + nd[v]; if (d[u] + w < d[v]) { d[v] = d[u] + w; pv[v] = u; } } }
   return { d, pv }; }
 function evaluate() {
   const P = T.people, bc = {}, BF = bi => bc[bi] || (bc[bi] = bfs(corners(bi)));
@@ -204,11 +214,12 @@ function evaluate() {
   let load = {}, mode = [], times = [], paths = [];
   for (let it = 0; it < 4; it++) {
     // バスの区間時間（混んだ道では遅れる。バス専用なら遅れない）
+    const nd = nodeDelay(load);
     const seg = []; for (let i = 1; i < route.length; i++) { const a = route[i - 1], b = route[i], bl = signs[eKey(a, b)] === 'bus';
-      seg.push([BUS * (bl ? 1 : 1 + .5 * jam(load, a, b)), BUS * (bl ? 1 : 1 + .5 * jam(load, b, a))]); }
+      seg.push([BUS * (bl ? 1 : 1 + .5 * jam(load, a, b)) + nd[b] * .7, BUS * (bl ? 1 : 1 + .5 * jam(load, b, a)) + nd[a] * .7]); }
     const cf = [0], cb = [0]; seg.forEach((s, i) => { cf.push(cf[i] + s[0]); cb.push(cb[i] + s[1]); });
     const ride = (i, j) => i < j ? cf[j] - cf[i] : cb[i] - cb[j];
-    const dc = {}, DJ = bi => dc[bi] || (dc[bi] = dijkstra(corners(bi), load));
+    const dc = {}, DJ = bi => dc[bi] || (dc[bi] = dijkstra(corners(bi), load, nd));
     const B0 = [], C0 = [], CP = [];
     P.forEach(p => {
       let best = Infinity;
@@ -233,91 +244,113 @@ function evaluate() {
   }
   const avg = times.reduce((s, t) => s + t, 0) / P.length;
   const st = mode.map((m, k) => times[k] > LONG ? 'l' : m);
-  return { avg, bus: mode.filter(m => m === 'b').length, car: mode.filter(m => m === 'c').length, st, mode, times, paths, load };
+  return { avg, bus: mode.filter(m => m === 'b').length, car: mode.filter(m => m === 'c').length, st, mode, times, paths, load, nd: nodeDelay(load) };
 }
-const baseRes = (() => { const b = built, s = signs, r = route; built = new Set(); signs = {}; route = []; const x = evaluate(); built = b; signs = s; route = r; return x; })();
+const baseRes = (() => { const b = built, s = signs, r = route, l = lanes, g = lights; built = new Set(); signs = {}; route = []; lanes = new Set(); lights = new Set(); const x = evaluate(); built = b; signs = s; route = r; lanes = l; lights = g; return x; })();
 function starsOf(avg) { const imp = (baseRes.avg - avg) / baseRes.avg; return [0.1, 0.2, 0.3, 0.4, 0.5].filter(t => imp >= t).length; }
 function gridOf(st) { const n = st.length, c = k => st.filter(s => s === k).length, order = [['🟩', c('b')], ['🟨', c('w')], ['🟦', c('c')], ['🟥', c('l')]];
   const fl = order.map(([e, v]) => [e, Math.floor(v / n * 10), v / n * 10 - Math.floor(v / n * 10)]);
   let left = 10 - fl.reduce((s, x) => s + x[1], 0); [...fl].sort((a, b) => b[2] - a[2]).forEach(x => { if (left > 0) { x[1]++; left--; } });
   return fl.map(([e, k]) => e.repeat(k)).join(''); }
 
-/* ---------- 描く ---------- */
+/* ---------- 描く（町は下の絵に、変えたときだけ描く。車・バス・信号は毎フレーム上に描く） ---------- */
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const bg = document.createElement('canvas'), bx = bg.getContext('2d');
 let S = 40, SX = 40, SY = 40, OX = 0, OY = 0, W = 0, H = 0, res = null, anim = null, mode = 'bus';
+let clock = 0, agents = [], playing = false, lastT = 0;
+const REDUCE = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const ICON = { work: '🏢', factory: '🏭', shop: '🏪', park: '🌳', home: '🏠' };
 const COL = { water: '#b9dcef', work: '#dde3f3', factory: '#e6e0ea', shop: '#f3e7d2', park: '#cde7c0', home: '#f7e4c8', empty: '#eef2ea' };
 const CARC = ['#e05d5d', '#3d7dd8', '#f2b01e', '#8a5cd0', '#2aa198', '#6b7280'];
 function layout() { const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
-  W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  W = r.width; H = r.height; for (const [c, x] of [[cv, ctx], [bg, bx]]) { c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); }
   SX = W / (C - 1 + .9); SY = Math.min((H - 40) / (R - 1 + .9), SX * 1.3); SX = Math.min(SX, SY * 1.3); S = Math.min(SX, SY);
   OX = (W - SX * (C - 1)) / 2; OY = 40 + (H - 40 - SY * (R - 1)) / 2; draw(); }
 const P = n => [OX + (n % C) * SX, OY + ((n / C) | 0) * SY];
-function rr(x, y, w, h, q) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, q) : ctx.rect(x, y, w, h); }
-// 線の上の位置（向きごとに左右へずらす）
+function rr(c, x, y, w, h, q) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, q) : c.rect(x, y, w, h); }
 function onEdge(a, b, f, side) { const [x1, y1] = P(a), [x2, y2] = P(b), dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
   return [x1 + dx * f - dy / L * side, y1 + dy * f + dx / L * side]; }
-function draw(sim) {
-  ctx.clearRect(0, 0, W, H);
-  const g = S * .1, lw = Math.max(5, S * .16);
+const LW = () => Math.max(5, S * .15);
+const lwOf = k => LW() * (lanes.has(k) ? 1.6 : 1);
+function line(c, a, b, f0, f1, side) { const p1 = onEdge(a, b, f0, side), p2 = onEdge(a, b, f1, side); c.beginPath(); c.moveTo(...p1); c.lineTo(...p2); c.stroke(); }
+function paintBg() { const c = bx; c.clearRect(0, 0, W, H);
+  const g = S * .1; c.lineCap = 'round';
   T.blocks.forEach(b => { const x = OX + b.x * SX, y = OY + b.y * SY;
-    if (b.t === 'water') { ctx.fillStyle = COL.water; ctx.fillRect(x - 2, y + g * .6, SX + 4, SY - g * 1.2); return; }
-    ctx.fillStyle = 'rgba(0,0,0,.05)'; rr(x + g, y + g + 2, SX - 2 * g, SY - 2 * g, S * .14); ctx.fill();
-    ctx.fillStyle = COL[b.t]; rr(x + g, y + g, SX - 2 * g, SY - 2 * g, S * .14); ctx.fill();
-    if (ICON[b.t]) { ctx.font = (S * .32) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(ICON[b.t], x + SX / 2, y + SY * (b.t === 'home' ? .37 : .5)); } });
+    if (b.t === 'water') { c.fillStyle = COL.water; c.fillRect(x - 2, y + g * .6, SX + 4, SY - g * 1.2); return; }
+    c.fillStyle = 'rgba(0,0,0,.05)'; rr(c, x + g, y + g + 2, SX - 2 * g, SY - 2 * g, S * .14); c.fill();
+    c.fillStyle = COL[b.t]; rr(c, x + g, y + g, SX - 2 * g, SY - 2 * g, S * .14); c.fill();
+    if (ICON[b.t]) { c.font = (S * .32) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ICON[b.t], x + SX / 2, y + SY * (b.t === 'home' ? .37 : .5)); } });
   // 人の点：緑＝バス、黄＝歩き、青＝車、赤＝20分より長い
-  if (res && sim == null) { const by = {}; T.people.forEach((p, i) => (by[p.h] = by[p.h] || []).push(res.st[i]));
+  if (res) { const by = {}; T.people.forEach((p, i) => (by[p.h] = by[p.h] || []).push(res.st[i]));
     for (const hi in by) { const b = T.blocks[hi], arr = by[hi], x = OX + b.x * SX, y = OY + b.y * SY, per = Math.ceil(arr.length / 2), r = S * .05;
-      arr.forEach((s, k) => { ctx.fillStyle = { b: '#1f9d55', w: '#e8b923', c: '#3d7dd8', l: '#d9534f' }[s];
-        ctx.beginPath(); ctx.arc(x + SX / 2 + (k % per - (per - 1) / 2) * r * 2.6, y + SY * .72 + ((k / per) | 0) * r * 2.6, r, 0, 7); ctx.fill(); }); } }
-  // 道路（アスファルト＋白い中央線）
-  ctx.lineCap = 'round';
-  for (const k of T.allEdges) { const [a, b] = k.split('-').map(Number), [x1, y1] = P(a), [x2, y2] = P(b);
-    if (!roadOn(k)) { if (mode === 'road') { ctx.strokeStyle = 'rgba(43,138,126,.4)'; ctx.lineWidth = 2; ctx.setLineDash([4, 5]);
-      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]); } continue; }
-    ctx.strokeStyle = built.has(k) ? '#5f8f86' : T.isBridge(k) ? '#857f73' : '#9ba39a'; ctx.lineWidth = lw;
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
-  ctx.fillStyle = '#9ba39a'; for (let n = 0; n < C * R; n++) if (nbrs(n).some(m => roadOn(eKey(n, m)))) { const [x, y] = P(n); ctx.beginPath(); ctx.arc(x, y, lw * .5, 0, 7); ctx.fill(); }
-  for (const k of T.allEdges) { if (!roadOn(k)) continue; const [a, b] = k.split('-').map(Number);
-    // 混み具合（向きごと、車線の位置に）
+      arr.forEach((s, k) => { c.fillStyle = { b: '#1f9d55', w: '#e8b923', c: '#3d7dd8', l: '#d9534f' }[s];
+        c.beginPath(); c.arc(x + SX / 2 + (k % per - (per - 1) / 2) * r * 2.6, y + SY * .72 + ((k / per) | 0) * r * 2.6, r, 0, 7); c.fill(); }); } }
+  // 道路：アスファルト。車線を足した道は太く、白い車線の線と黄色の中央線
+  for (const k of T.allEdges) { const [a, b] = k.split('-').map(Number);
+    if (!roadOn(k)) { if (mode === 'road') { c.strokeStyle = 'rgba(43,138,126,.4)'; c.lineWidth = 2; c.setLineDash([4, 5]); line(c, a, b, 0, 1, 0); c.setLineDash([]); } continue; }
+    c.strokeStyle = signs[k] === 'bus' ? '#b98a62' : built.has(k) ? '#6f8f88' : T.isBridge(k) ? '#857f73' : '#8f978e'; c.lineWidth = lwOf(k); line(c, a, b, 0, 1, 0); }
+  c.fillStyle = '#8f978e'; for (let n = 0; n < C * R; n++) { const rs = nbrs(n).filter(m => roadOn(eKey(n, m))); if (!rs.length) continue;
+    const w = Math.max(...rs.map(m => lwOf(eKey(n, m)))); const [x, y] = P(n); rr(c, x - w / 2, y - w / 2, w, w, w * .3); c.fill(); }
+  for (const k of T.allEdges) { if (!roadOn(k)) continue; const [a, b] = k.split('-').map(Number), w = lwOf(k);
+    if (lanes.has(k)) { c.strokeStyle = 'rgba(255,214,90,.9)'; c.lineWidth = 1.3; line(c, a, b, .18, .82, 0);
+      c.strokeStyle = 'rgba(255,255,255,.75)'; c.setLineDash([3, 4]); line(c, a, b, .18, .82, w * .25); line(c, a, b, .18, .82, -w * .25); c.setLineDash([]); }
+    else if (w >= 7 && !signs[k]) { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.2; c.setLineDash([3, 4]); line(c, a, b, .2, .8, 0); c.setLineDash([]); }
+    // 混み具合（向きごと、その向きの車線に）
     if (res) for (const [u, v] of [[a, b], [b, a]]) { const q = (res.load[u + '>' + v] || 0) / capOf(u, v); if (q < 1) continue;
-      ctx.strokeStyle = q >= 1.6 ? '#d9534f' : '#f0a623'; ctx.lineWidth = Math.max(2, lw * .26);
-      const p1 = onEdge(u, v, .12, lw * .25), p2 = onEdge(u, v, .88, lw * .25); ctx.beginPath(); ctx.moveTo(...p1); ctx.lineTo(...p2); ctx.stroke(); }
-    if (lw >= 7 && !signs[k]) { const [x1, y1] = P(a), [x2, y2] = P(b); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 4]);
-      ctx.beginPath(); ctx.moveTo(x1 + (x2 - x1) * .2, y1 + (y2 - y1) * .2); ctx.lineTo(x1 + (x2 - x1) * .8, y1 + (y2 - y1) * .8); ctx.stroke(); ctx.setLineDash([]); }
-  }
+      c.strokeStyle = q >= 1.6 ? '#d9534f' : '#f0a623'; c.lineWidth = Math.max(2, LW() * .24); line(c, u, v, .14, .86, w * .26); } }
+  // 交差点の待ち（信号なしで混んでいるところに赤い輪）
+  if (res) for (let n = 0; n < C * R; n++) if (res.nd[n] >= 1.5 && !lights.has(n)) { const [x, y] = P(n); c.strokeStyle = 'rgba(217,83,79,.8)'; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, LW() * .95, 0, 7); c.stroke(); }
   // 標識
   for (const k in signs) { const [a, b] = k.split('-').map(Number), [x1, y1] = P(a), [x2, y2] = P(b), mx = (x1 + x2) / 2, my = (y1 + y2) / 2, s = signs[k];
-    if (s === 'bus') { ctx.strokeStyle = 'rgba(239,125,26,.45)'; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-      ctx.fillStyle = '#fff'; rr(mx - S * .19, my - S * .11, S * .38, S * .22, 4); ctx.fill(); ctx.fillStyle = '#c75f08'; ctx.font = 'bold ' + (S * .15) + 'px sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('BUS', mx, my + 1); }
+    if (s === 'bus') { c.fillStyle = '#fff'; rr(c, mx - S * .19, my - S * .11, S * .38, S * .22, 4); c.fill(); c.fillStyle = '#c75f08'; c.font = 'bold ' + (S * .15) + 'px sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('BUS', mx, my + 1); }
     else { const [u, v] = s === 'ow+' ? [a, b] : [b, a], [ux, uy] = P(u), [vx, vy] = P(v), ang = Math.atan2(vy - uy, vx - ux);
-      ctx.save(); ctx.translate(mx, my); ctx.rotate(ang); ctx.fillStyle = '#2f6fd6'; rr(-S * .2, -S * .1, S * .4, S * .2, 4); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(S * .14, 0); ctx.lineTo(S * .03, -S * .07); ctx.lineTo(S * .03, S * .07); ctx.fill(); ctx.fillRect(-S * .13, -S * .025, S * .17, S * .05); ctx.restore(); } }
+      c.save(); c.translate(mx, my); c.rotate(ang); c.fillStyle = '#2f6fd6'; rr(c, -S * .2, -S * .1, S * .4, S * .2, 4); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.moveTo(S * .14, 0); c.lineTo(S * .03, -S * .07); c.lineTo(S * .03, S * .07); c.fill(); c.fillRect(-S * .13, -S * .025, S * .17, S * .05); c.restore(); } }
   // 路線
-  if (route.length) { ctx.strokeStyle = '#ef7d1a'; ctx.lineWidth = lw * .55; ctx.lineJoin = 'round'; ctx.globalAlpha = sim != null ? .55 : 1;
-    ctx.beginPath(); route.forEach((n, i) => { const [x, y] = P(n); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.globalAlpha = 1;
-    route.forEach((n, i) => { const [x, y] = P(n); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#ef7d1a'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(x, y, S * (i === 0 || i === route.length - 1 ? .13 : .085), 0, 7); ctx.fill(); ctx.stroke(); }); }
-  if (sim != null) drawSim(sim, lw);
+  if (route.length) { c.strokeStyle = '#ef7d1a'; c.lineWidth = LW() * .5; c.lineJoin = 'round'; c.globalAlpha = .9;
+    c.beginPath(); route.forEach((n, i) => { const [x, y] = P(n); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); c.globalAlpha = 1;
+    route.forEach((n, i) => { const [x, y] = P(n); c.fillStyle = '#fff'; c.strokeStyle = '#ef7d1a'; c.lineWidth = 2.5;
+      c.beginPath(); c.arc(x, y, S * (i === 0 || i === route.length - 1 ? .13 : .08), 0, 7); c.fill(); c.stroke(); }); }
 }
-/* 朝の様子：7:00〜8:30 を約6秒で。車は出発の時刻がばらばら、混んだ道ではゆっくり */
-function drawSim(m, lw) {
-  const load = res.load, sz = Math.max(3, S * .085);
-  T.people.forEach((p, k) => { const pa = res.paths[k]; if (!pa) return;
-    let t = m - p.dep * 30 - PARK / 2; if (t < 0) return;
-    for (let i = 1; i < pa.length; i++) { const a = pa[i - 1], b = pa[i], d = CAR * (1 + jam(load, a, b)) * 3;
-      if (t < d) { const [x, y] = onEdge(a, b, t / d, lw * .24); ctx.fillStyle = CARC[p.hue]; rr(x - sz, y - sz, sz * 2, sz * 2, 2); ctx.fill(); return; } t -= d; } });
-  if (route.length > 1) { let L = 0; const seg = []; for (let i = 1; i < route.length; i++) { const d = (BUS * (signs[eKey(route[i - 1], route[i])] === 'bus' ? 1 : 1 + .5 * jam(load, route[i - 1], route[i])) + .4) * 3; seg.push(d); L += d; }
-    for (const off of [0, L]) { let t = (m + off) % (2 * L); const fwd = t < L; if (!fwd) t -= L;
+/* 車は1台ずつ動く：前の車につめず、赤信号では手前で止まる。見た目は3倍ゆっくり。信号は縦と横で2分ずつ交代 */
+const greenV = n => Math.floor((clock + (n % 3) * .7) / 2) % 2 === 0;
+const isGreen = (n, from) => Math.abs(from - n) === C ? greenV(n) : !greenV(n);
+function makeAgents() { agents = []; if (!res) return; T.people.forEach((p, k) => { const pa = res.paths[k]; if (pa && pa.length > 1) agents.push({ pa, i: 1, f: 0, dep: p.dep * 30, hue: p.hue, done: false }); }); }
+function step(dt) {
+  clock += dt;
+  if (clock >= 90) { if (playing) { playing = false; showRes(); } clock = 0; makeAgents(); }
+  const occ = {}; for (const a of agents) if (!a.done && clock >= a.dep) { const key = a.pa[a.i - 1] + '>' + a.pa[a.i]; (occ[key] = occ[key] || []).push(a); }
+  for (const a of agents) { if (a.done || clock < a.dep) continue;
+    const u = a.pa[a.i - 1], v = a.pa[a.i], d = CAR * (1 + jam(res.load, u, v)) * 3 + res.nd[v];
+    let nf = a.f + dt / d;
+    for (const b of occ[u + '>' + v]) if (b !== a && b.f > a.f) nf = Math.min(nf, Math.max(a.f, b.f - .22));
+    const last = a.i >= a.pa.length - 1;
+    if (!last && lights.has(v) && !isGreen(v, u)) nf = Math.min(nf, Math.max(a.f, .86));
+    if (nf >= 1) { if (last) a.done = true; else { a.i++; a.f = 0; } } else a.f = nf; }
+}
+function frame() {
+  ctx.clearRect(0, 0, W, H); ctx.drawImage(bg, 0, 0, W, H);
+  const lw = LW(), sz = Math.max(3, S * .08);
+  for (const n of lights) { const [x, y] = P(n), r = Math.max(2.5, S * .055), v = greenV(n);
+    ctx.fillStyle = '#2b2f2e'; rr(ctx, x - r * 2.3, y - r * 2.3, r * 4.6, r * 4.6, 5); ctx.fill();
+    for (const [dx, dy, on] of [[0, -1, v], [0, 1, v], [-1, 0, !v], [1, 0, !v]]) { ctx.fillStyle = on ? '#3ccf6e' : '#e5484d'; ctx.beginPath(); ctx.arc(x + dx * r * 1.2, y + dy * r * 1.2, r * .75, 0, 7); ctx.fill(); } }
+  for (const a of agents) { if (a.done || clock < a.dep) continue; const u = a.pa[a.i - 1], v = a.pa[a.i], [x, y] = onEdge(u, v, a.f, lwOf(eKey(u, v)) * .25);
+    ctx.fillStyle = CARC[a.hue]; rr(ctx, x - sz, y - sz, sz * 2, sz * 2, 2); ctx.fill(); }
+  if (route.length > 1 && res) { let L = 0; const seg = []; for (let i = 1; i < route.length; i++) { const a = route[i - 1], b = route[i];
+      const d = (BUS * (signs[eKey(a, b)] === 'bus' ? 1 : 1 + .5 * jam(res.load, a, b)) + res.nd[b] * .7 + .4) * 3; seg.push(d); L += d; }
+    for (const off of [0, L]) { let t = (clock + off) % (2 * L); const fwd = t < L; if (!fwd) t -= L;
       const order = fwd ? seg.map((d, i) => [i, i + 1, d]) : seg.map((d, i) => [i + 1, i, d]).reverse();
-      for (const [i, j, d] of order) { if (t < d) { const [x, y] = onEdge(route[i], route[j], Math.min(1, t / (d * .8)), lw * .24);
-        ctx.font = (S * .42) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🚌', x, y); break; } t -= d; } } }
-  const hh = 7 + Math.floor(m / 60), mm = Math.floor(m % 60);
-  ctx.fillStyle = 'rgba(38,41,43,.85)'; rr(W - 74, H - 34, 66, 26, 9); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (const [i, j, d] of order) { if (t < d) { const [x, y] = onEdge(route[i], route[j], Math.min(1, t / (d * .8)), lw * .25);
+        ctx.font = (S * .4) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🚌', x, y); break; } t -= d; } } }
+  const hh = 7 + Math.floor(clock / 60), mm = Math.floor(clock % 60);
+  ctx.fillStyle = playing ? 'rgba(239,125,26,.95)' : 'rgba(38,41,43,.8)'; rr(ctx, W - 74, H - 34, 66, 26, 9); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(hh + ':' + String(mm).padStart(2, '0'), W - 41, H - 21);
 }
+function draw() { paintBg(); frame(); }
+function loop(now) { const dt = Math.min(.1, (now - lastT) / 1000 || 0); lastT = now;
+  if (!document.hidden && res && (!REDUCE || playing)) { step(dt * (playing ? 15 : 5)); frame(); }
+  requestAnimationFrame(loop); }
 
 /* ---------- 操作 ---------- */
 const $ = id => document.getElementById(id);
@@ -335,25 +368,29 @@ function update() {
     el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); c.className = d < 0 ? 'up' : 'down';
     clearTimeout(popT); popT = setTimeout(() => { el.classList.remove('on'); c.className = ''; }, 1100); }
   lastAvg = res.avg;
-  today.roads = [...built]; today.signs = signs; today.route = route.slice(); persist(); draw(); tutorial();
+  today.roads = [...built]; today.signs = signs; today.route = route.slice(); today.lanes = [...lanes]; today.lights = [...lights]; persist(); draw(); makeAgents(); tutorial();
 }
-const HELP = { road: '点線を押すと<b>道路</b>ができる（川の橋は2本ぶん）。足した道は押すと消える',
-  sign: '道路を押すたび <b>バス専用 → 一方通行 → 逆向き → なし</b>。車だけに効く。一方通行は車が1.6倍通れる',
+const HELP = { road: '点線を押すと<b>道路</b>。ある道路を押すと<b>車線</b>が増える（1.8倍通れる）。もう一度押すと戻る。橋は2本ぶん',
+  sign: '交差点を押すと<b>信号</b>（混む交差点ほど効く）。道路を押すたび <b>バス専用 → 一方通行 → 逆向き → なし</b>',
   bus: '交差点から道路の上をなぞって、<b>バスの路線</b>を1本。端からなぞると延ばせる' };
 function setMode(m) { mode = m; ['Road', 'Sign', 'Bus'].forEach(x => $('m' + x).setAttribute('aria-pressed', String(m === x.toLowerCase()))); draw(); msg(HELP[m]); }
 $('mRoad').onclick = () => setMode('road'); $('mSign').onclick = () => setMode('sign'); $('mBus').onclick = () => setMode('bus');
-$('undo').onclick = () => { const h = hist.pop(); if (!h) return msg('これ以上は戻せません', 1500); const [b, s, r] = JSON.parse(h); built = new Set(b); signs = s; route = r; update(); };
+$('undo').onclick = () => { const h = hist.pop(); if (!h) return msg('これ以上は戻せません', 1500); const [b, s, r, l, g] = JSON.parse(h); built = new Set(b); signs = s; route = r; lanes = new Set(l || []); lights = new Set(g || []); update(); };
 const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 function nearNode(x, y, lim = .42) { let best = -1, bd = lim * S; for (let n = 0; n < C * R; n++) { const [a, b] = P(n), d = Math.hypot(a - x, b - y); if (d < bd) { bd = d; best = n; } } return best; }
 function nearEdge(x, y) { let best = null, bd = .32 * S; for (const k of T.allEdges) { const [a, b] = k.split('-').map(Number), [x1, y1] = P(a), [x2, y2] = P(b), d = Math.hypot((x1 + x2) / 2 - x, (y1 + y2) / 2 - y); if (d < bd) { bd = d; best = k; } } return best; }
 function fixRoute() { for (let i = 1; i < route.length; i++) if (!roadOn(eKey(route[i - 1], route[i]))) { route = route.slice(0, i); break; } if (route.length < 2) route = []; }
 let dragging = false;
-cv.addEventListener('pointerdown', e => { if (anim) return; const [x, y] = pt(e);
+cv.addEventListener('pointerdown', e => { if (playing) return; const [x, y] = pt(e);
   if (mode === 'road') { const k = nearEdge(x, y); if (!k) return;
-    if (T.base.has(k)) return msg('もうある道路です。標識は 🚸 で', 1800);
-    if (!built.has(k) && usedRoad() + cost(k) > ROAD_BUDGET) return msg('今日の道路は使い切りました。足した道を押すと戻ります');
-    pushHist(); if (built.has(k)) { built.delete(k); delete signs[k]; fixRoute(); } else built.add(k); return update(); }
-  if (mode === 'sign') { const k = nearEdge(x, y); if (!k || !roadOn(k)) return;
+    // なし → 道路 → 車線を足す → （足した道路なら消す／もとの道路なら車線を戻す）
+    if (lanes.has(k)) { pushHist(); lanes.delete(k); if (built.has(k)) { built.delete(k); delete signs[k]; fixRoute(); } return update(); }
+    if (usedRoad() + cost(k) > ROAD_BUDGET) return msg('今日の道路は使い切りました。足した道や車線を押すと戻ります');
+    pushHist(); if (roadOn(k)) { lanes.add(k); msg('車線を足しました（車が1.8倍通れる）', 1800); } else built.add(k); return update(); }
+  if (mode === 'sign') { const n = nearNode(x, y, .26);
+    if (n >= 0 && deg(n) >= 3) { if (!lights.has(n) && usedSign() >= SIGN_BUDGET) return msg('今日の標識は使い切りました。ほかを外すと戻ります');
+      pushHist(); lights.has(n) ? lights.delete(n) : lights.add(n); return update(); }
+    const k = nearEdge(x, y); if (!k || !roadOn(k)) return;
     const cyc = [undefined, 'bus', 'ow+', 'ow-'], nx = cyc[(cyc.indexOf(signs[k]) + 1) % 4];
     if (!signs[k] && usedSign() >= SIGN_BUDGET) return msg('今日の標識は使い切りました。ほかの標識を「なし」にすると戻ります');
     pushHist(); if (nx) signs[k] = nx; else delete signs[k]; return update(); }
@@ -380,16 +417,15 @@ function tutorial() { if (save.tut >= 4 || anim) return;
   if (step === (save.tutShown ?? -1)) return; save.tutShown = step; persist();
   msg(['① 🏠の人が🏢へ通勤します。<b>交差点から道路をなぞって</b>、バスの路線を1本引こう',
        '② いいね！ 次は 🛣 で<b>近道の道路</b>を足してみよう（遠回りの人が減る）',
-       '③ 赤い線は渋滞。🚸 で<b>バス専用</b>や<b>一方通行</b>にすると流れが変わる',
+       '③ 赤い線は渋滞、赤い輪は交差点の待ち。🚸 で<b>信号</b>・<b>バス専用</b>・<b>一方通行</b>、🛣 で<b>車線</b>',
        '④ ▶ で朝を走らせて結果を見よう'][step], 0);
   if (step === 3) save.tut = 4; }
 
 /* ---------- 朝を走らせる・結果 ---------- */
 $('go').onclick = () => {
-  if (anim) return; msgEl.classList.add('off'); const t0 = performance.now(), DUR = 6000, END = 90;
-  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const step = now => { const f = Math.min(1, (now - t0) / DUR); draw(f * END); if (f < 1) anim = requestAnimationFrame(step); else { anim = null; draw(); showRes(); } };
-  if (reduce) showRes(); else anim = requestAnimationFrame(step);
+  if (playing) return; msgEl.classList.add('off');
+  if (REDUCE) return showRes();
+  playing = true; clock = 0; makeAgents();
 };
 function showRes() {
   const s = starsOf(res.avg), grid = gridOf(res.st), a = Math.round(res.avg), b0 = Math.round(baseRes.avg);
@@ -414,9 +450,9 @@ document.querySelectorAll('#react button').forEach(b => b.onclick = () => { save
   document.querySelectorAll('#react button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
 
 addEventListener('resize', layout);
-res = evaluate(); layout(); update();
+res = evaluate(); layout(); update(); requestAnimationFrame(loop);
 if (save.tut >= 4) msg('今日の町です。いちばん短い通勤をめざそう');
-window.__today = { T, evaluate, baseRes, set: (b, s, r) => { built = new Set(b); signs = s; route = r; update(); } };
+window.__today = { T, evaluate, baseRes, set: (b, s, r, l = [], g = []) => { built = new Set(b); signs = s; route = r; lanes = new Set(l); lights = new Set(g); update(); } };
 </script>
 </body>
 </html>
