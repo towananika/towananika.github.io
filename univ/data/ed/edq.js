@@ -16,7 +16,7 @@
     const prev = sj.ed || '2026-12', JA = window.LA_JA = window.LA_JA || {}, E = window.TW_ED = window.TW_ED || {}; E[sj.id] = E[sj.id] || {};
     if (!E[sj.id][prev] || !E[sj.id][prev].units) {
       const oj = {}, of = {}, F = window.LA_FMT || {}; sj.units.forEach(u => { if (JA[u.id]) oj[u.id] = Object.assign({}, JA[u.id]); of[u.id] = F[u.id] || null; });   // fmt の null＝前の版にはなかった（app.js が消す）
-      E[sj.id][prev] = Object.assign({}, E[sj.id][prev], { units: sj.units.map(u => Object.assign({}, u)), ja: oj, fmt: of });
+      E[sj.id][prev] = Object.assign({}, E[sj.id][prev], { units: sj.units.map(u => Object.assign({}, u)), ja: oj, fmt: of, sjp: { finN: sj.finN == null ? null : sj.finN } });
     }
   };
   const qOf = ([q, a, bad, why]) => Object.assign({ q, a, bad, star: 3 }, why ? { why } : {});
@@ -36,6 +36,8 @@
     if (!each(id, ed, u => { const m = (map || {})[u.id]; return m && m.refs ? Object.assign({}, u, { refs: m.refs }) : u; })) return;
     Object.entries(map || {}).forEach(([k, m]) => { const { refs, ...f } = m || {}; if (Object.keys(f).length) F[k] = Object.assign({}, F[k], f); });
   };
+  // 科目の値を次の版で変える（2026-12-12、期末の数など）：TW_EDS(科目id, '2027-01', { finN: 30 })。前の版の値は写し（sjp）に残り、前の版の学生には前の値（app.js edSjp）
+  window.TW_EDS = (id, ed, props) => { each(id, ed, u => u); all(id).forEach(sj => Object.assign(sj, props || {})); };
   window.TW_EDW = (id, ed, en, ja) => {
     const JA = window.LA_JA = window.LA_JA || {};
     if (!each(id, ed, u => { const w = (en || {})[u.id]; return w ? Object.assign({}, u, { qs: (u.qs || []).map((q, i) => w[i] ? Object.assign({}, q, { why: w[i] }) : q) }) : u; })) return;

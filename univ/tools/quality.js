@@ -31,14 +31,17 @@ function measure(sj) {
   const goals = sj.goals || [], gHi = goals.filter(g => HIGOAL.test(g[0])).length;
   const srcOk = us.some(u => /\(\d{4}\)|et al|doi|ISBN|https?:|Checked \d{4}/.test(u.src || '')) || us.some(u => (u.refs || []).length);
   const finN = sj.finN || 12, fx = (sj.fx || []).length + us.reduce((a, u) => a + (u.fx || []).length, 0);   // fx＝期末だけの初見の問い
-  const deepMat = !!(sj.deep || sj.cram) || us.some(u => u.more);
+  // 講の課題（LA_FMT[講].hw、2026-12-12）：読む（原典・教科書）の分＋練習問題 × 1問の分（ふつう6）。読む分は本の長さから見積もる
+  const hwOf = u => (F[u.id] || {}).hw, hwMin = h => !h ? 0 : (h.rd || []).reduce((a, r) => a + (+r[2] || 0), 0) + (h.px || []).length * (h.pm || 6);
+  const hwAll = us.reduce((a, u) => a + hwMin(hwOf(u)), 0), hwTb = us.every(u => { const h = hwOf(u); return h && (h.rd || []).some(r => r[4] === 'src') && (h.rd || []).some(r => r[4] === 'tb') && (h.px || []).length >= 4; });
+  const deepMat = !!(sj.deep || sj.cram) || us.some(u => u.more || hwOf(u));
   // 1 学習目標：3〜6 の目標が講と期末に結びつく（50）＋半分以上が「使う・分析する・作る」（50）
   const goal = goals.length >= 3 && goals.length <= 6 ? 50 + 50 * Math.min(1, gHi / goals.length / 0.5) : 25;
   // 2 学ぶ量：推定時間 ÷ 45 時間（3単位の講義だけの時間）。講＝10分＋問いが3より多い分、期末・練習＝1問1分、復習30分、まとめ・続きの節＝各60分
-  const hrs = (n * (10 + Math.max(0, qPer - 3)) + finN * 2 + 30 + (sj.cram ? 60 : 0) + (deepMat ? 60 : 0)) / 60;
+  const hrs = (n * (10 + Math.max(0, qPer - 3)) + finN * 2 + 30 + (sj.cram ? 60 : 0) + (deepMat ? 60 : 0) + hwAll) / 60;
   const amt = Math.min(100, hrs / 45 * 100);
-  // 3 内容の深さ：物語1つ＝25、答え先＋まとめ（LA_FMT）で本文180語以上＝50、さらに続きの節・まとめ＝＋25、教科書並み（今はなし）＝100
-  let lv = 1; if (fmt >= n && avgW >= 180) lv = 2; else if (us.some(u => (F[u.id] || {}).k)) lv = 1.5; if (deepMat) lv += 1;
+  // 3 内容の深さ：物語1つ＝25、答え先＋まとめ（LA_FMT）で本文180語以上＝50、さらに続きの節・まとめ・課題＝＋25、教科書並み＝100（すべての講に 原典＋教科書の章＋練習4問以上 の課題）
+  let lv = 1; if (fmt >= n && avgW >= 180) lv = 2; else if (us.some(u => (F[u.id] || {}).k)) lv = 1.5; if (deepMat) lv += 1; if (lv >= 3 && hwTb) lv = 4;
   const deep = lv * 25;
   // 4 出典：名前のある出典・確認日＝50、講ごとの出典リスト（u.refs）＝100
   const src = us.every(u => (u.refs || []).length) ? 100 : srcOk ? 50 : 0;
@@ -46,8 +49,9 @@ function measure(sj) {
   const think = Math.min(100, (app + 0.5 * why) / nq / 0.3 * 90 + (us.some(u => (F[u.id] || {}).pre) ? 10 : 0));
   // 6 書く課題：「ためしてみよう」がある＝20、見本と採点表で自分で確かめられる＝50、採点される（人か AI）＝100
   const make = tm >= n / 2 ? 50 : tr ? 20 : 0;
-  // 7 評価の確かさ：期末がある 25 ＋ 30問以上 25 ＋ 問いの集まりが期末の3倍 15 ＋ 期末だけの初見の問い（期末の数まで）35
-  const exam = 25 + (finN >= 30 ? 25 : 0) + (nq / finN >= 3 ? 15 : 0) + 35 * Math.min(1, fx / finN);
+  // 7 評価の確かさ：期末がある 25 ＋ 30問以上 25 ＋ 問いの集まり（講の問い＋初見の問い）が期末の3倍 15 ＋ 期末だけの初見の問い（期末の数まで）35
+  // 問いの集まり＝期末に出うる問い（講の問い＋期末だけの初見の問い fx）。練習問題（hw.px）は期末に出ないので数えない（2026-12-12）
+  const exam = 25 + (finN >= 30 ? 25 : 0) + ((nq + fx) / finN >= 3 ? 15 : 0) + 35 * Math.min(1, fx / finN);
   // 8 解説：正誤・ポイント・本文の1文＝40 ＋ 問いの「なぜ」の割合×30 ＋ 書く課題への返し（見本）＝30
   const fb = 40 + 30 * expl / nq + (tm >= n / 2 ? 30 : 0);
   // 9 一人ひとりの伸び：毎講の小テスト・間をあけた復習・目標ごとの準備度・やり直し・事前テストの伸び（app.js にある仕組み。全科目に同じ）＝130

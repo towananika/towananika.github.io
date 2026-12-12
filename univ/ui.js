@@ -535,6 +535,7 @@ Object.assign(window.LANG_UI.en, {   // 期末の準備（2026-12-05）
   '目標ごとに一部は、初めて見る場面で使う問いです（練習には出ません）。': 'For each goal, some questions use a new situation you have not seen (they never appear in practice).',
   '問いに答えている': 'Answers the task', 'この講の考えや語を正しく使っている': 'Uses this lecture’s ideas and terms correctly', '自分の例か理由がある': 'Gives your own example or reason',
 '少し': 'Partly', 'できた': 'Yes', '残しました（{0}）。点にはなりません。': 'Saved ({0}). Not graded.',
+'この講の課題': 'Assignments for this lecture', '約{0}分・点にならない': 'about {0} min · not graded', '講（10分）のあとに。名門の授業と同じように、読んで、解いて、自分の力にします。': 'After the 10-minute lecture. As in a top university course, read, solve, and make it your own.', '教科書': 'Textbook', '原典': 'Primary source', '約{0}分': 'about {0} min', '読むときに：': 'While reading: ', '練習問題': 'Practice problems', '{0}問・約{1}分': '{0} problems · about {1} min', '答えを見る': 'Show answer', '✓ やった（{0}）': '✓ Done ({0})', '課題をやった': 'I did the assignments',
   '自分で確かめる': 'Check it yourself', '見本の答え（一例）': 'Sample answer (one example)', 'この講のまとめとくらべてみよう。': 'Compare it with this lecture’s summary.',
   '書いてみる（任意・点にならない）': 'Write it (optional, not graded)', '自分の言葉で、2〜5文': 'In your own words, 2–5 sentences',
   '書き直して残す': 'Rewrite and save', '残す': 'Save', 'もう少し書いてみよう（10字から）': 'Write a little more (at least 10 characters)',

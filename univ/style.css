@@ -2749,6 +2749,13 @@ body.tabbed main:not(:has(.cta)) { padding-bottom: calc(72px + env(safe-area-ins
 .lt-dimbr .lt-brs, .lt-dimbr .lt-wood, .lt-dimbr .lt-leaf { opacity: .4; }
 .lt-ly.lt-core { font-weight: 700; fill: #6b5a3a; font-size: 11px; }
 @media (prefers-color-scheme: dark) { .lt-ly.lt-core { fill: #d9c59e; } }
+/* 講の課題（原典・教科書・練習問題。2026-12-12） */
+.hwbox h3 .small { font-weight: 400; margin-left: 4px; }
+.hwrd { list-style: none; padding: 0; margin: 8px 0; } .hwrd li { padding: 8px 0; border-top: 1px solid var(--line, #e3e3ea); }
+.hwk { display: inline-block; font-size: 12px; font-weight: 700; color: var(--muted); margin-right: 2px; }
+.hwpx { padding-left: 22px; } .hwpx li { margin: 10px 0; } .hwpx li p { margin: 4px 0; } .hwpx details summary { cursor: pointer; color: var(--sea); font-size: 14px; }
+.hwdone .go.on { border-color: var(--sea); color: var(--sea); font-weight: 700; }
+
 /* 閉講（2026-12-12 ひびき「科目を閉講するとき、まずは非表示および受講不可にするけど、以前の記録からは確認できるべき」） */
 .tag.ended { color: var(--muted); background: transparent; box-shadow: inset 0 0 0 1px var(--line); font-weight: 500; }
 .endbox { margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: var(--sea-soft); }
