@@ -686,3 +686,4 @@ Object.assign(window.LANG_UI.en, {
   '講の問いに最後に答えた日と、続けて正解した復習の回数から出しています（次の復習の日に 90%、日がたつほど下がる）。80% 以上の講は、科目や版が変わっても受講を免除できます。': 'Based on when you last answered each lecture’s questions and how many reviews in a row you got right (90% on the next review day, lower as days pass). Lectures at 80% or more can be skipped even when a course or edition changes.',
   'もうすぐうすれる講が {0} あります。いま1回思い出しておくと、覚えている期間がのびて、科目が変わっても免除のまま使えます（間隔反復）。': '{0} lectures are fading soon. Recalling them once now makes the memory last longer, so they stay exempt when courses change (spaced repetition).'
 });
+Object.assign(window.LANG_UI.en, { '教養学ツリーで、自分の進み方を見る': 'See your path on the liberal arts tree' });

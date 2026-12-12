@@ -2701,3 +2701,40 @@ body.tabbed main:not(:has(.cta)) { padding-bottom: calc(72px + env(safe-area-ins
 .self .selfkn { margin: 4px 0 6px; }
 .fadel { margin: 4px 0 8px; padding-left: 20px; font-size: 14px; }
 .fadel small { color: var(--muted); }
+/* 学問ツリー D 地球から育つ木（2026-12-12） */
+.lt-wrap { margin: 10px -4px 6px; }
+.lt-svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; font-family: inherit; }
+.lt-svg text { font-family: inherit; }
+.lt-soil { fill: #efe2c6; } .lt-l2 { fill: #e8cf9f; } .lt-l1 { fill: #e2b878; }
+.lt-ground { fill: #b79c6b; opacity: .5; }
+.lt-trunk { fill: #c9b48e; } .lt-wood { stroke: #c9b48e; stroke-width: 8; fill: none; stroke-linecap: round; }
+.lt-root { stroke: #b99a68; stroke-width: 4; fill: none; opacity: .55; stroke-linecap: round; }
+.lt-leaf { fill: #a8c7a0; opacity: .28; }
+.lt-sec { font-size: 12px; font-weight: 700; fill: #6b5a3a; }
+.lt-bl { font-size: 12px; font-weight: 700; fill: #6b5a3a; text-anchor: middle; }
+.lt-rn, .lt-ly { font-size: 10px; fill: var(--muted); }
+.lt-ly { text-anchor: end; }
+.lt-e { stroke: var(--muted); stroke-width: 1.6; opacity: .55; stroke-dasharray: 4 3; }
+.lt-e.on { stroke: var(--sea); opacity: .9; stroke-dasharray: none; stroke-width: 2; }
+.lt-ah { fill: var(--muted); }
+.lt-n { stroke-width: 2.2; }
+.n-done { fill: var(--ok); stroke: var(--ok); }
+.n-frame { fill: var(--card); stroke: var(--sea); stroke-width: 2.5; } .lt-half { fill: var(--sea); }
+.n-ip { fill: var(--sea); stroke: var(--sea); }
+.n-go { fill: var(--card); stroke: var(--sea); stroke-width: 3; } .lt-tri { fill: var(--sea); }
+.n-ok { fill: var(--lamp-soft); stroke: var(--lamp); stroke-dasharray: 3 2; }
+.n-todo { fill: var(--card); stroke: #9aa0ad; }
+.n-soon, .n-gap { fill: var(--paper); stroke: #b8b8b8; stroke-dasharray: 3 2; }
+.lt-chk { stroke: #fff; stroke-width: 2.4; fill: none; }
+.lt-plus { font-size: 13px; fill: #999; text-anchor: middle; }
+.lt-hot { fill: var(--lamp); opacity: .3; }
+.lt-t { font-size: 10.5px; fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
+.lt-t.b { font-weight: 700; }
+.lt-here rect { fill: var(--sea); } .lt-here text { fill: #fff; font-size: 10px; font-weight: 700; text-anchor: middle; }
+.lt-svg a:hover .lt-n, .lt-svg a:focus .lt-n { stroke-width: 3.5; }
+.latree-list > summary { cursor: pointer; color: var(--sea); margin: 6px 0; }
+@media (prefers-color-scheme: dark) {
+  .lt-soil { fill: #3a3223; } .lt-l2 { fill: #4a3c25; } .lt-l1 { fill: #5c4523; }
+  .lt-trunk { fill: #7d6a4a; } .lt-wood { stroke: #7d6a4a; } .lt-root { stroke: #8a7350; }
+  .lt-leaf { fill: #4f7a48; opacity: .3; } .lt-sec, .lt-bl { fill: #d9c59e; }
+}
