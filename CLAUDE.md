@@ -30,12 +30,13 @@ towananika の公開サイトはすべてこの1つのリポジトリ（2026-11-
 - 見出しの一覧は `grep -n '^## ' <ファイル>.md` で見て、要る節だけ読む。
 - 作業するフォルダの外は、必要になるまで開かない。
 - 決まった作業の手順はスキル（`.claude/skills/`）に置く。CLAUDE.md には毎回要る要点だけ書き、手順はスキルへ（スキルは使うときだけ読まれる）。
-  いまあるスキル：`check-page`（ページを撮ってエラーを見る）・`pr-merge`（PR→マージ）・`thread-wrap-up`（スレッドの終わりの記録）・`hibiki-add-page`。
+  いまあるスキル：`big-ask`（大きな仕事の始め方：目標・一流の道具・外の採点）・`check-page`（ページを撮ってエラーを見る）・`pr-merge`（PR→マージ）・`thread-wrap-up`（スレッドの終わりの記録）・`hibiki-add-page`。
 - プロジェクトのスレッド（クラウド）では `.claude/settings.json` のフック・権限・`env` は効かない（CLAUDE.md・`.claude/rules/`・スキルは効く）。環境変数はクラウド環境 `hibiki` に置く。
 
 ## 全体の決まり
 - 作業は該当フォルダの中で。そのフォルダの CLAUDE.md / AGENTS.md の決まりに従う。コマンド（`node tools/...` など）もそのフォルダで実行する。
 - **AIL（2026-12-08〜、本人の希望）**：これから新しく作る資料（ドキュメント・調査メモ・md）は、最後に `## AIL` の節を1つ置き、要点を `ail@0.4` の記録（`claim`・`num`・`src`（根拠）・`conf`）で書く。本文は自然言語のまま。すでにある資料は一斉には書きかえず、作業で使うときに効率のためになるなら（長くて、また読む資料）、そのときに `## AIL` の節を足す（2026-12-08、本文は消さない）。資料を読むときはまず `## AIL` 節を読む。目標は最短ではなく、ニュアンスを保った最適化（気持ち・本人の言葉は削らず残す）。人が読む本文はこの形、AIの中だけのもの（引き継ぎ・メモリ・`## AIL` 節）は自然言語でなく短い表記でよい。仕様は `hibiki/ail/index.html#v04`。
+- **大きな仕事（新しく作る・大きく直す・調べる・企画）は `big-ask` スキルから始める**（2026-12-12、本人「助言を適用して」）。作業を目標と測り方に直し、自分の作ったものを同じ会話で自分で採点して「よい」としない（測るのは check-page・quality.js などの外の仕組み）。
 - 1つのフォルダの変更が他のフォルダに混ざらないよう、コミットとPRはフォルダごとに分ける。
 - サイト全体に効くもの: `.nojekyll`（Jekyll なし。`.md` はそのまま配る）、`404.html`（全体で1枚。`nacha/404.html` はここから読む）、`.github/workflows/`（Actions はルートにしか置けない。`hibiki-youtube-reader.yml`、`hibiki-youtube-summary.yml`（Gemini で要約、Secrets の GEMINI_API_KEY）、`tool-rates.yml`、`hibiki-deploy-worker.yml`（hibiki/worker を Cloudflare に公開。Secrets の CLOUDFLARE_API_TOKEN と CLOUDFLARE_ACCOUNT_ID が要る。2026-12-01 に towananika/hibiki から移した））。
 - 以前の別リポジトリ（towananika/hibiki・nacha・tool・remitech・triathlon）は履歴ごとここに取り込んだ。`git log -- hibiki/` で見られる。古いリポジトリが消えるまでは、そちらの Pages が /remitech/ などを出すことがあるので、公開を確かめる時は注意。
