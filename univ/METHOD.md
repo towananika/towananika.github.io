@@ -930,3 +930,4 @@
 - しくみ：`data/ed/edq.js` の `TW_EDG(科目id, 版, [新しい英文 or null…], [日本語 or null…])`。中で `TW_EDS(…, { goals })` を呼び、TW_EDS は写しにない値を前の版すべての写し（`TW_ED[科目][前の版].sjp`）に足す。`app.js` の edSjp が前の版の学生に前の目標をもどす。
 - 物差しの学習目標は、半分以上が「使う・くらべる・分析する・計画する・評価する」など（quality.js HIGOAL）で100。科目が本当にそうしているときだけ言いかえる（場面で使う問い・書く課題・講の課題があること）。
 - 最初：PSY 101・PHI 101・HIS 101 の2月版（93% → 95%）。
+- SOC 110 の2027年3月版（3月版の2つめ。BIO 110 と同じ形）：なぜ・各講5問・期末だけの初見30・ためしてみようと見本・講の課題（原典：Sumner『フォークウェイズ』・Veblen・Emily Post・Engels・F. ルーズベルトの就任演説・ILO・連邦準備制度理事会の SVB の検証・Chetty ら 2016・Bertrand と Mullainathan・Quillian ら 2017・Du Bois・ノーベル経済学賞 2023・Kleven ら・Gilman・Lager ら 2024・de la Rubia ら 2020・Taylor・Ford・Riis・清渓川の事例・Granovetter 1973・キング研究所・米国国立公文書館・McCambridge ら 2014・Levitt と List・Tocqueville・WHO 2025。教科書：OpenStax Introduction to Sociology 3e と Principles of Macroeconomics 3e）。目標の2つめと4つめを TW_EDG で言いかえた。54% → 95%（45.1時間）。
