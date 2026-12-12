@@ -5972,8 +5972,8 @@
       "date": "2026-12-12",
       "channel": "nacha",
       "platform": "TT",
-      "followers": 54,
-      "hearts": 3705,
+      "followers": 55,
+      "hearts": 3709,
       "videos": 166,
       "source": "auto"
     },
@@ -5981,10 +5981,10 @@
       "date": "2026-12-12",
       "channel": "nacha",
       "platform": "X",
-      "followers": 123,
-      "following": 70,
-      "views7": 580,
-      "eng7": 32,
+      "followers": 129,
+      "following": 87,
+      "views7": 586,
+      "eng7": 31,
       "posts7": 7,
       "source": "auto"
     },
@@ -5994,7 +5994,7 @@
       "platform": "YT",
       "followers": 32,
       "videos": 165,
-      "views": 20018,
+      "views": 20037,
       "source": "auto"
     },
     {
@@ -6003,8 +6003,8 @@
       "platform": "X",
       "followers": 776,
       "following": 838,
-      "views7": 150,
-      "eng7": 21,
+      "views7": 140,
+      "eng7": 20,
       "posts7": 7,
       "source": "auto"
     },
@@ -6024,14 +6024,14 @@
       "channel": "yuyu",
       "platform": "X",
       "followers": 31,
-      "following": 23,
+      "following": 22,
       "views7": 92,
       "eng7": 2,
       "posts7": 2,
       "source": "auto"
     }
   ],
-  "updated": "2026-12-12T03:23:33.182719+00:00",
+  "updated": "2026-12-12T11:53:32.099541+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
@@ -6041,10 +6041,11 @@
     ]
   },
   "daily": {
-    "ran": "2026-12-12T12:22:05+09:00",
-    "ok": 9,
+    "ran": "2026-12-12T20:52:31+09:00",
+    "ok": 8,
     "failed": [
-      "hiyoko X: この7日の投稿の数が取れなかった（フォロワーは記録）"
+      "hiyoko X: この7日の投稿の数が取れなかった（フォロワーは記録）",
+      "hiyoko YouTube: 前回 99 → 今回 19。差が大きすぎるので書かなかった"
     ]
   }
 }
