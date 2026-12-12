@@ -1,0 +1,41 @@
+name: AUTOAI の台帳に1行足す（autoai/）
+
+on:
+  schedule:
+    # 毎日 日本時間 18:40（為替の最後の更新 18:00 KST のあと）
+    - cron: "40 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: autoai-ledger
+  cancel-in-progress: false
+
+jobs:
+  append:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 今日の行を足す
+        working-directory: autoai
+        run: node tools/ledger.mjs
+
+      - name: 変更があればコミット
+        run: |
+          if git diff --quiet -- autoai/ledger.json; then
+            echo "変更なし"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add autoai/ledger.json
+          git commit -m "chore: AUTOAI 台帳に1行 ($(date -u '+%Y-%m-%d'))"
+          git pull --rebase -q origin main
+          git push
