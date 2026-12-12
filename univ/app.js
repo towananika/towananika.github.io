@@ -5415,6 +5415,30 @@
       /* 学部と学科の紹介（2026-12-06 ひびき「学部ページから学部に関する紹介をして、各学科の紹介があるのがいいかも」）：
          学部は 何を学ぶか＋どんな人を育てるか、学科は1文。専攻の単位や理由はここには書かない（卒業要件のページだけ。ひびき「これは不要」） */
       const nOf = x => new Set(c.la.concat(c.en).filter(y => String(y.code).startsWith(x + ' ')).map(y => y.sj.id)).size;
+      /* 教養学の学問ツリー（2026-12-12 ひびき「それらを科目にして」）：根（考える道具＝自由七科）→ 幹（哲学）→ 4つの枝。下ほど基礎、上の枝ほど応用。
+         各枝に、とわな大学の科目を並べる。'?名前' は まだ科目がない枝（科目を作るかは本人に確かめる）。準備中の枠（0講）は うすく 準備中。
+         学び中の人は、開いている科目からシラバスへ行ける */
+      const LA_TREE = [
+        ['🌱', '根：考える道具（自由七科）', 'どの学問にも使う、ことばとかずの道具。', [['ことば', ['las170', 'las140', 'las160']], ['かず', ['las180', 'las190', 'las290', 'las210']]]],
+        ['🌳', '幹：哲学（問いを立てる）', '道具を使って、よい問いを立てる。', [['哲学の入口', ['phi101', 'las115']], ['倫理学', ['eth201', 'las320', 'phi115']], ['認識論', ['?認識論', '?科学哲学', 'sci101']], ['美学', ['?美学', 'las270']]]],
+        ['📜', '枝1：人文（人間の意味）', '人が残したことばと記憶から、人間を知る。', [['歴史', ['his101', 'las280', 'las340']], ['文学・言語学', ['lit110', 'lin110']], ['宗教学', ['rel210']]]],
+        ['👥', '枝2：社会科学（人どうし）', '人と人、人と社会のしくみを知る。', [['心理学', ['psy101', 'hum230', 'las125']], ['経済学', ['eco101', '?ゲーム理論']], ['法学・政治学', ['?法学', 'pol210', 'las360']], ['地理・都市学', ['las130', 'las230']]]],
+        ['🔬', '枝3：自然科学（世界のしくみ）', '世界がどう動くかを、ためして確かめる。', [['物理', ['phy210', 'las210', 'las350']], ['化学 → 生物', ['las120', 'bio110']], ['地球・気候変動', ['env201', 'las310']]]],
+        ['🔗', '枝4：つなぐ学び（分野をまたぐ）', 'いくつもの分野をつないで、今の問題を考える。', [['情報学・メディア論', ['las220', 'las150']], ['科学技術社会論', ['las260']], ['リスクと不確実性', ['las330']]]]];
+      const laTreeHtml = () => {
+        const all = PACKS[UNI] ? sjInfo(PACKS[UNI]) : [], open = new Set(c.la.map(x => x.sj.id)), syl = mine && mine.id === UNI;
+        const chip = id => { if (id[0] === '?') return `<span class="kc k-soon k-gap"><i aria-hidden="true">＋</i><span class="kn">${esc(id.slice(1))}</span><small>科目はまだ</small></span>`;
+          const x = all.find(y => y.sj.id === id); if (!x) return '';
+          const on = open.has(id), tag = on && syl ? `a href="${urlOf('syllabus/' + id)}"` : 'span';
+          return `<${tag} class="kc ${on ? 'k-todo' : 'k-soon'}"><i aria-hidden="true">${on ? '○' : '…'}</i><span class="code">${esc(x.code)}</span><span class="kn">${esc(x.sj.title)}</span>${on ? '' : '<small>準備中</small>'}</${tag.split(' ')[0]}>`; };
+        const ids = [...new Set(LA_TREE.flatMap(t => t[3].flatMap(b => b[1])))], nOpen = ids.filter(id => open.has(id)).length, nGap = ids.filter(id => id[0] === '?').length, nSoon = ids.length - nOpen - nGap;
+        return `<h2 class="group" id="latree">教養学の学問ツリー</h2>
+        <p>教養学（リベラル・アーツ）を1本の木にすると、<b>根</b>（考える道具）→ <b>幹</b>（哲学）→ <b>4つの枝</b>（人文・社会科学・自然科学・つなぐ学び）になります。下ほど基礎で、上の枝ほど応用です。それぞれの枝に、とわな大学の科目をあてはめました（開いている科目 ${nOpen}・準備中 ${nSoon}・科目がまだない枝 ${nGap}）。</p>
+        <p class="klegend"><span class="kc k-todo sm"><i aria-hidden="true">○</i>開いている科目</span><span class="kc k-soon sm"><i aria-hidden="true">…</i>準備中</span><span class="kc k-soon k-gap sm"><i aria-hidden="true">＋</i>科目はまだ</span></p>
+        ${LA_TREE.map(([ic, nm, d, bs], i) => `<details class="ktree latree"${i < 2 ? ' open' : ''}><summary><span class="fi" aria-hidden="true">${ic}</span><b>${esc(nm)}</b><span class="cr">${new Set(bs.flatMap(b => b[1]).filter(id => open.has(id))).size} 科目</span></summary>
+          <p class="small">${esc(d)}</p><ol class="kt">${bs.map(([bn, xs]) => `<li class="kst"><span class="kstn">${esc(bn)}</span><div class="kcs">${xs.map(chip).filter(Boolean).join('<span class="karr" aria-hidden="true">→</span>')}</div></li>`).join('')}</ol></details>`).join('')}
+        <p class="small">→ は「こちらを先に学ぶと、次がよくわかる」順です（取る順番の決まりではありません）。</p>`;
+      };
       const fac = kk => { const K = KEI.find(x => x[0] === kk); if (!K) return '';
         const fi = FAC_INTRO[kk] || ['', ''];
         const lasO = (() => { const P = PACKS[UNI]; return P ? majorsOf(P).find(o => o.f === 'LAS') : null; })();
@@ -5426,6 +5450,7 @@
         <h2 class="group">学科</h2>
         <div class="udgrid">${fs.map(card).join('')}${lang}</div>
         <p class="small">うすい学科は準備中です。${kk === 'hum' ? '言語の学科は「学びたい」を押すと、次に開く学科を決める参考にします。' : ''}${kk === 'gen' ? `教養学科は、300番台以上の科目と、3つめの学部（理学部・工学部）の科目がそろうと開きます（要件は<a href="${urlOf('students/status/requirements')}">卒業要件</a>）。` : ''}</p>
+        ${kk === 'gen' ? laTreeHtml() : ''}
         ${kk === 'gen' ? `<h2 class="group">教養科目（すべての学生）</h2>
         <p><b>教養</b>は学科ではなく、どの専攻の学生もとる卒業要件の1つです（30単位）。区分が「教養」の科目がこれに入り、いろいろな学部にあります。教養に数えた科目は、教養学科の専攻には数えません。</p>
         <div class="udgrid">${NOT_DEPT.filter(f => nOf(f)).map(x => `<div class="udcard"><b><span aria-hidden="true">${FLD[x][0]}</span> ${esc(dn(x))}</b><p>${esc(DEPT_INTRO[x] || '')}</p><small>${nOf(x)} 科目</small></div>`).join('')}</div>` : ''}
