@@ -50,6 +50,29 @@ const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElem
         if (st.u) uid = st.u; if (st.end || st.none || st.stuck) { if (st.stuck) ok(false, '問題に答える', '正解のボタンが見つからない：' + st.stuck); break; }
         await p.waitForTimeout(120);
       }
+      // ダッシュボード（計画 08〜15）：出て、合格した講・履修中の科目が見える。わざとまちがえると誤答ノートに入る
+      await p.goto(B + 'univ/learn/#dash'); await p.reload(); await ready(p);
+      const ds = await p.evaluate(() => ({ url: location.pathname + location.hash, h: !!document.querySelector('.dash'), rows: document.querySelectorAll('.dscrs tr').length, go: !!document.getElementById('dsGo') }));
+      ok(ds.h && ds.rows >= 2 && ds.go, 'ダッシュボードが出る（履修・次の学習）', JSON.stringify(ds));
+      // 誤答ノート・自己評価（計画 11・12）：つづきからの講で、1問目を2回まちがえる → S.miss に自分の答えと正解。結果の画面で Lv3 を押す → S.lv
+      await p.evaluate(() => { window.__T.regOf(window.__T.PACKS.la).pledge = { d: '2026-12-13' }; }); await p.click('#dsGo'); let wrong = 0, lvOk = false;   // 2回目の講は入学の署名のあと（テストでは署名ずみにする）
+      for (let s = 0; s < 60; s++) {
+        const st = await p.evaluate(w => {
+          const R = window.__T.R; if (!R) return { end: true }; const q = R.qs && R.qs[R.i], opts = [...document.querySelectorAll('#app button.opt:not([disabled])')];
+          if (q && opts.length && !R.done) { const good = b => b.textContent.replace(/^\d/, '').trim() === String(q.answer).trim(); const x = w < 2 ? opts.find(b => !good(b)) : opts.find(good); if (!x) return { stuck: 1 }; x.click(); return { w: w < 2 ? 1 : 0 }; }
+          const nb = [...document.querySelectorAll('#app button')].filter(b => !b.disabled && !['quit', 'aprepb', 'apsend'].includes(b.id) && !b.classList.contains('fchip') && !b.classList.contains('opt'));
+          if (!nb.length) return { none: true }; nb[nb.length - 1].click(); return {};
+        }, wrong);
+        if (st.w) wrong++; if (st.end || st.none || st.stuck) break;
+        if (await p.$('#lvAsk')) { await p.click('#lvAsk [data-lv="3"]'); lvOk = true; break; }
+        await p.waitForTimeout(120);
+      }
+      const ml = await p.evaluate(() => { const m = Object.values(window.__T.S.miss || {}); return { n: m.length, has: m.length && !!(m[0].q && m[0].a && m[0].m && m[0].m !== m[0].a), lv: Object.values(window.__T.S.lv || {}).map(x => x.v) }; });
+      ok(ml.n === 1 && ml.has, '誤答ノート：まちがえた問い・自分の答え・正解が残る', JSON.stringify(ml));
+      ok(lvOk && ml.lv.includes(3), '講のあとの理解度の自己評価が残る');
+      await p.goto(B + 'univ/learn/#dash'); await p.reload(); await ready(p);
+      ok(await p.$$eval('.dsmiss', a => a.length) === 1, 'ダッシュボードに誤答ノートが出る');
+      if (process.env.SHOT) { await p.setViewportSize({ width: 390, height: 844 }); await p.screenshot({ path: process.env.SHOT, fullPage: true }); }   // SHOT=ファイル名 で、スマホ幅のダッシュボードを撮る
       const k = 'la|' + uid, rec = await p.evaluate(k => ({ mem: window.__T.S.units[k], saved: ((JSON.parse(localStorage.getItem('towana-lang-v1') || '{}')).units || {})[k] }), k);
       ok(uid && rec.mem >= 2 && rec.saved === rec.mem, '入学 → 講 → 全問正解で合格が記録・保存される', k + ' ★' + rec.mem);
       await p.goto(B + 'univ/learn/#home'); await ready(p);
