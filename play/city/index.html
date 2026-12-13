@@ -259,6 +259,27 @@ function segs(v, fn) {            // 道のつながり（東と南だけ見て�
     if (!any && !city.roadN(i)) fn(i, i, -1);
   }
 }
+/* カーブ道路：マスの中心からとなりとの中間点まで。曲がり角（つながり2本）は中心を通る曲線で描く */
+function links(i) { var r = []; for (var d = 0; d < 8; d++) { var j = city.linked(i, d); if (j >= 0) r.push([d, j]); } return r; }
+function halfLinks(v, fn) {
+  for (var y = Math.max(0, v[2] - 1); y <= Math.min(H - 1, v[3] + 1); y++) for (var x = Math.max(0, v[0] - 1); x <= Math.min(W - 1, v[1] + 1); x++) {
+    var i = y * W + x; if (!city.road[i]) continue;
+    links(i).forEach(function (l) { var j = l[1]; fn(i, j, x + 0.5, y + 0.5, (x + j % W) / 2 + 0.5, (y + ((j / W) | 0)) / 2 + 0.5); });
+  }
+}
+function roadPath(v, ok) {
+  for (var y = Math.max(0, v[2] - 1); y <= Math.min(H - 1, v[3] + 1); y++) for (var x = Math.max(0, v[0] - 1); x <= Math.min(W - 1, v[1] + 1); x++) {
+    var i = y * W + x; if (!city.road[i]) continue;
+    var all = links(i), cx = sx(x + 0.5), cy = sy(y + 0.5);
+    if (!all.length) { if (ok(i, i)) { ctx.moveTo(cx, cy); ctx.lineTo(cx + 0.01, cy); } continue; }
+    var L = all.filter(function (l) { return ok(i, l[1]); });
+    var mid = function (j) { return [sx((x + j % W) / 2 + 0.5), sy((y + ((j / W) | 0)) / 2 + 0.5)]; };
+    if (all.length === 2 && L.length === 2 && L[0][0] !== City.opp(L[1][0])) {
+      var m1 = mid(L[0][1]), m2 = mid(L[1][1]);
+      ctx.moveTo(m1[0], m1[1]); ctx.quadraticCurveTo(cx, cy, m2[0], m2[1]);
+    } else L.forEach(function (l) { var m = mid(l[1]); ctx.moveTo(cx, cy); ctx.lineTo(m[0], m[1]); });
+  }
+}
 function line(i, j) {
   ctx.moveTo(sx(i % W + 0.5), sy(((i / W) | 0) + 0.5));
   if (i === j) ctx.lineTo(sx(i % W + 0.5) + 0.01, sy(((i / W) | 0) + 0.5));
@@ -278,12 +299,16 @@ function draw() {
   // 道：ふち → 舗装 → 線
   [[1, 0.8, '#f3efe6'], [2, 1.02, '#f3efe6'], [1, 0.62, '#5a6271'], [2, 0.84, '#5a6271']].forEach(function (L) {
     ctx.strokeStyle = L[2]; ctx.lineWidth = z * L[1]; ctx.beginPath();
-    segs(v, function (i, j) { if (Math.min(city.road[i], city.road[j]) === L[0]) line(i, j); });
+    roadPath(v, function (i, j) { return Math.min(city.road[i], city.road[j]) === L[0]; });
     ctx.stroke();
   });
   // 橋の欄干
   ctx.strokeStyle = 'rgba(80,90,105,.35)'; ctx.lineWidth = z * 0.06;
-  ctx.beginPath(); segs(v, function (i, j, d) { if (d >= 0 && (city.terr[i] === 1 || city.terr[j] === 1)) { var ox = d === 1 ? z * 0.47 : 0, oy = d === 0 ? z * 0.47 : 0; for (var s = -1; s <= 1; s += 2) { ctx.moveTo(sx(i % W + 0.5) + ox * s, sy(((i / W) | 0) + 0.5) + oy * s); ctx.lineTo(sx(j % W + 0.5) + ox * s, sy(((j / W) | 0) + 0.5) + oy * s); } } }); ctx.stroke();
+  ctx.beginPath(); halfLinks(v, function (i, j, cx, cy, mx, my) {
+    if (city.terr[i] !== 1 && city.terr[j] !== 1) return;
+    var L = Math.hypot(mx - cx, my - cy) || 1, ox = -(my - cy) / L * 0.47, oy = (mx - cx) / L * 0.47;
+    for (var s2 = -1; s2 <= 1; s2 += 2) { ctx.moveTo(sx(cx + ox * s2), sy(cy + oy * s2)); ctx.lineTo(sx(mx + ox * s2), sy(my + oy * s2)); }
+  }); ctx.stroke();
   // 混み：向きごとに右側を色づけ（本人 2026-12-13「渋滞の色表示は不要」→ 非表示。消さずに SHOW_JAM で戻せる）
   ctx.lineCap = 'butt';
   if (SHOW_JAM) segs(v, function (i, j, d) {
@@ -301,9 +326,9 @@ function draw() {
   // 中央線
   ctx.lineCap = 'round';
   ctx.setLineDash([z * 0.18, z * 0.22]); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = Math.max(1, z * 0.035);
-  ctx.beginPath(); segs(v, function (i, j, d) { if (d >= 0 && !city.isInter(i) && !city.isInter(j) && Math.min(city.road[i], city.road[j]) === 1) line(i, j); }); ctx.stroke();
+  ctx.beginPath(); roadPath(v, function (i, j) { return i !== j && !city.isInter(i) && !city.isInter(j) && Math.min(city.road[i], city.road[j]) === 1; }); ctx.stroke();
   ctx.setLineDash([]); ctx.strokeStyle = 'rgba(255,214,102,.9)'; ctx.lineWidth = Math.max(1.2, z * 0.05);
-  ctx.beginPath(); segs(v, function (i, j, d) { if (d >= 0 && Math.min(city.road[i], city.road[j]) === 2) line(i, j); }); ctx.stroke();
+  ctx.beginPath(); roadPath(v, function (i, j) { return i !== j && Math.min(city.road[i], city.road[j]) === 2; }); ctx.stroke();
 
   // 建物（影 → 体 → 屋根）
   var now = city.time;
@@ -359,7 +384,7 @@ function draw() {
     if (ax < v[0] - 1 || ax > v[1] + 1 || ay < v[2] - 1 || ay > v[3] + 1) continue;
     var dx = b2 % W - ax, dy = ((b2 / W) | 0) - ay, t = 0.1 + 0.8 * Math.min(1, car.p);
     var lanes2 = Math.min(city.road[a2] || 1, city.road[b2] || 1), off2 = lanes2 > 1 ? 0.13 + car.lane * 0.2 : 0.16;
-    var px2 = sx(ax + 0.5 + dx * t - dy * off2), py2 = sy(ay + 0.5 + dy * t + dx * off2);
+    var nl = Math.hypot(dx, dy) || 1, px2 = sx(ax + 0.5 + dx * t - dy / nl * off2), py2 = sy(ay + 0.5 + dy * t + dx / nl * off2);
     ctx.save(); ctx.translate(px2, py2); ctx.rotate(Math.atan2(dy, dx));
     var L = z * 0.3, Wd = z * 0.16;
     ctx.fillStyle = 'rgba(0,0,0,.18)'; rr(-L / 2 + 1.5, -Wd / 2 + 1.5, L, Wd, Wd * 0.35); ctx.fill();
@@ -409,6 +434,23 @@ function lPath(a, b) {
   if (hFirst) { stepTo(bx, ay); stepTo(bx, by); } else { stepTo(ax, by); stepTo(bx, by); }
   return out;
 }
+function smooth(tl) {   // 階段（横→縦）の角を落としてナナメにする：なめらかなカーブになる
+  var o = tl.slice();
+  for (var k = 1; k < o.length - 1; k++) {
+    var d = city.dirTo(o[k - 1], o[k + 1]);
+    if (d >= 4 && !city.road[o[k]] && city.dirTo(o[k - 1], o[k]) >= 0 && city.dirTo(o[k - 1], o[k]) < 4 && !city.crossing(o[k - 1], d)) { o.splice(k, 1); }
+  }
+  return o;
+}
+function checkPath(tl) {   // 引けるか：どのマスも道か空き地、ナナメは X に交わらない
+  tl = smooth(tl);
+  var ok = true;
+  tl.forEach(function (k, n) {
+    if (!city.road[k] && !city.canRoad(k)) ok = false;
+    if (n) { var d = city.dirTo(tl[n - 1], k); if (d >= 4 && city.crossing(tl[n - 1], d)) ok = false; }
+  });
+  return { tiles: tl, ok: ok };
+}
 function why(i) {
   if (city.bAt[i]) return '建物があって引けない（🧹撤去で消せる）';
   if (city.terr[i] === 1) return '川に橋をかけられるのは「町」になってから';
@@ -428,7 +470,7 @@ function down(e) {
   var t = (e.button === 1 || e.button === 2) ? 'look' : tool;
   var i = tileAt(e.clientX, e.clientY);
   drag = { t: t, x: e.clientX, y: e.clientY, start: i, last: i, moved: false, mode: 0 };
-  if (t === 'road' && i >= 0) preview = { tiles: [i], ok: city.road[i] > 0 || city.canRoad(i) };
+  if (t === 'road' && i >= 0) { drag.tiles = [i]; preview = checkPath(drag.tiles); }
   if (t === 'lane' && i >= 0) { drag.mode = city.road[i] === 2 ? 1 : 2; applyAt(i); }
   if (t === 'del' && i >= 0) applyAt(i);
   if (BUILD[t] && i >= 0) buildAt(i, t);
@@ -534,12 +576,14 @@ function move(e) {
   }
   var i = tileAt(e.clientX, e.clientY);
   if (i < 0 || i === drag.last) return;
-  drag.last = i;
-  if (drag.t === 'road' && drag.start >= 0) {
-    var tiles = lPath(drag.start, i), ok = true;
-    tiles.forEach(function (k) { if (!city.road[k] && !city.canRoad(k)) ok = false; });
-    preview = { tiles: tiles, ok: ok };
+  if (drag.t === 'road' && drag.tiles) {   // なぞった形のまま（カーブ道路）。マスの真ん中近くに来たら1マス進む（手ぶれでガタガタしない）
+    var fx = (e.clientX - vw / 2) / cam.z + cam.x, fy = (e.clientY - vh / 2) / cam.z + cam.y;
+    if (Math.abs(fx - Math.floor(fx) - 0.5) > 0.36 || Math.abs(fy - Math.floor(fy) - 0.5) > 0.36) return;
+    var lt = drag.tiles[drag.tiles.length - 1], x = lt % W, y = (lt / W) | 0, tx = i % W, ty = (i / W) | 0;
+    while (x !== tx || y !== ty) { x += Math.sign(tx - x); y += Math.sign(ty - y); drag.tiles.push(y * W + x); }
+    preview = checkPath(drag.tiles);
   }
+  drag.last = i;
   if (drag.t === 'lane' || drag.t === 'del') applyAt(i);
 }
 function up(e) {
@@ -549,11 +593,12 @@ function up(e) {
   else if (drag && drag.t === 'look' && drag.moved) $('sheet').hidden = true;
   if (drag && drag.t === 'road' && preview) {
     if (preview.ok) {
-      var n = 0; preview.tiles.forEach(function (k) { if (city.placeRoad(k)) n++; });
+      var n = 0, tl = preview.tiles; tl.forEach(function (k) { if (city.placeRoad(k)) n++; });
+      for (var q2 = 1; q2 < tl.length; q2++) { var dd = city.dirTo(tl[q2 - 1], tl[q2]); if (dd >= 4 && city.linkDiag(tl[q2 - 1], dd)) n++; }
       if (n) { ui.roads = (ui.roads || 0) + n; if (navigator.vibrate) navigator.vibrate(8); }
     } else {
       var bad = preview.tiles.filter(function (k) { return !city.road[k] && !city.canRoad(k); })[0];
-      toast(why(bad) || 'ここには引けない');
+      toast(bad === undefined ? 'ナナメの道どうしは X に交われない' : (why(bad) || 'ここには引けない'));
     }
   }
   preview = null; drag = null;
@@ -618,7 +663,7 @@ function hud() {
   [].forEach.call(document.querySelectorAll('.tool'), function (x) { x.classList.toggle('lock', !stageOK(x.dataset.t)); });
   // 案内（1つずつ）
   var hint = '';
-  if (ui.tut === 0) { hint = '🛣️ 道路 をえらび、指でなぞって道を引こう'; if ((ui.roads || 0) >= 6) { ui.tut = 1; ui.tutT = city.time; } }
+  if (ui.tut === 0) { hint = '🛣️ 道路 をえらび、指でなぞって道を引こう（曲がった道もなぞったまま引ける）'; if ((ui.roads || 0) >= 6) { ui.tut = 1; ui.tutT = city.time; } }
   else if (ui.tut === 1) { hint = '道ぞいに家（オレンジ）と仕事場（青・黄）が建ち、車が通勤する'; if (city.time - ui.tutT > 10) ui.tut = 2; }
   else if (ui.tut === 2) {
     var jam = false; for (var i = 0; i < N; i++) if (city.wait[i] > 2.5) { jam = true; break; }

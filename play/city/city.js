@@ -4,7 +4,9 @@
 (function (root) {
 'use strict';
 var W = 48, H = 48, N = W * H;
-var DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];           // 0東 1南 2西 3北
+var DX = [1, 0, -1, 0, 1, 1, -1, -1], DY = [0, 1, 0, -1, -1, 1, 1, -1];   // 0東 1南 2西 3北 4北東 5南東 6南西 7北西（4〜7はナナメ）
+var LEN = [1, 1, 1, 1, Math.SQRT2, Math.SQRT2, Math.SQRT2, Math.SQRT2];
+function opp(d) { return d < 4 ? (d + 2) % 4 : 4 + (d - 2) % 4; }
 var SPEED = 2.0;          // 車の速さ（マス/秒）
 var GAP = 0.34;           // 前の車との間（マス）
 var CROSS = 0.42;         // 信号なし交差点：1台通るのにかかる秒
@@ -15,7 +17,7 @@ var POP = [0, 4, 12, 30], JOBS = [0, 5, 14, 34];
 var STAGES = [
   { name: '村', pop: 0 }, { name: '町', pop: 100 }, { name: '市', pop: 600 }, { name: '大都市', pop: 2000 }
 ];
-var SAVE_VER = 2;
+var SAVE_VER = 3;
 // 建物はキャラが自分のお金と手間で建てる（本人 2026-12-13）。[種類][段階] = お金、TIME = 手間（秒）
 var COST = [[0, 30, 80, 200], [0, 40, 100, 240]], TIME = [0, 6, 12, 20];
 var COMP = [0, 15, 40, 100];     // 人の建物をこわす時の立ち退き料
@@ -59,11 +61,12 @@ function City(seed) {
   var t = genTerrain(this.seed);
   this.terr = t.terr; this.tree = t.tree;
   this.road = new Uint8Array(N);     // 0=なし 1=片側1車線 2=片側2車線
+  this.dg = new Uint8Array(N);       // ナナメのつながり（bit k = 方向 4+k）。カーブ道路はナナメと縦横のつながりでできる
   this.sig = new Uint8Array(N);
   this.bAt = new Array(N).fill(null);
   this.blds = [];
   this.cars = [];
-  this.q = {};                       // 道の向き(key=i*4+d) → [車線ごとの列]
+  this.q = {};                       // 道の向き(key=i*8+d) → [車線ごとの列]
   this.lock = new Float64Array(N);
   this.wait = new Float64Array(N);   // 交差点の待ち（色づけ用）
   this.time = 0; this.tick = 0;
@@ -87,8 +90,27 @@ P.nb = function (i, d) {
   var x = i % W + DX[d], y = ((i / W) | 0) + DY[d];
   return (x < 0 || y < 0 || x >= W || y >= H) ? -1 : y * W + x;
 };
+P.linked = function (i, d) {   // i から d の向きへ道がつながっているか（縦横はとなりが道ならつながる。ナナメは dg）
+  var j = this.nb(i, d);
+  if (j < 0 || !this.road[j]) return -1;
+  if (d >= 4 && !(this.dg[i] >> (d - 4) & 1)) return -1;
+  return j;
+};
 P.roadN = function (i) {
-  var c = 0; for (var d = 0; d < 4; d++) { var j = this.nb(i, d); if (j >= 0 && this.road[j]) c++; } return c;
+  var c = 0; for (var d = 0; d < 8; d++) if (this.linked(i, d) >= 0) c++; return c;
+};
+P.crossing = function (a, d) {   // ナナメ a→d と X に交わるナナメがあるか
+  var x = a % W, y = (a / W) | 0, b = (y) * W + x + DX[d], c = (y + DY[d]) * W + x;
+  if (x + DX[d] < 0 || x + DX[d] >= W || y + DY[d] < 0 || y + DY[d] >= H) return false;
+  var dd = DY[d] * DX[d] < 0 ? (DX[d] > 0 ? 7 : 5) : (DX[d] > 0 ? 6 : 4);   // b から c へのナナメの向き
+  return !!(this.dg[b] >> (dd - 4) & 1);
+};
+P.canDiag = function (a, d) { var j = this.nb(a, d); return j >= 0 && d >= 4 && !this.crossing(a, d); };
+P.linkDiag = function (a, d) {   // 両はしが道のときだけつなぐ
+  var j = this.nb(a, d);
+  if (j < 0 || d < 4 || !this.road[a] || !this.road[j] || this.crossing(a, d)) return false;
+  this.dg[a] |= 1 << (d - 4); this.dg[j] |= 1 << (opp(d) - 4); this.fixSignals(a); this.fixSignals(j); this.dirty = true;
+  return true;
 };
 P.isInter = function (i) { return this.road[i] > 0 && this.roadN(i) >= 3; };
 P.stage = function () {
@@ -113,7 +135,7 @@ P.placeRoad = function (i) {
   return true;
 };
 P.fixSignals = function (i) {
-  for (var d = -1; d < 4; d++) { var j = d < 0 ? i : this.nb(i, d); if (j >= 0 && this.sig[j] && !this.isInter(j)) this.sig[j] = 0; }
+  for (var d = -1; d < 8; d++) { var j = d < 0 ? i : this.nb(i, d); if (j >= 0 && this.sig[j] && !this.isInter(j)) this.sig[j] = 0; }
 };
 P.removeAt = function (i) {
   if (i < 0) return false;
@@ -134,7 +156,9 @@ P.removeAt = function (i) {
     this.bAt[i] = null; this.blds.splice(this.blds.indexOf(b), 1); this.dirty = true; return 'bld';
   }
   if (this.road[i]) {
-    this.road[i] = 0; this.sig[i] = 0; this.fixSignals(i);   // 走っている車は残る（次の角で別の道を探す）
+    this.road[i] = 0; this.sig[i] = 0;   // 走っている車は残る（次の角で別の道を探す）
+    for (var dd = 4; dd < 8; dd++) if (this.dg[i] >> (dd - 4) & 1) { var jj = this.nb(i, dd); if (jj >= 0) this.dg[jj] &= ~(1 << (opp(dd) - 4)); }
+    this.dg[i] = 0; this.fixSignals(i);
     this.dirty = true; return 'road';
   }
   return false;
@@ -155,16 +179,16 @@ P.green = function (i) {   // 0 = 東西が青, 1 = 南北が青
 /* ---------- 列（車線ごと） ---------- */
 P.lanes = function (a, b) { return Math.min(this.road[a] || 1, this.road[b] || 1); };
 P.qOf = function (a, d) {
-  var key = a * 4 + d, q = this.q[key];
+  var key = a * 8 + d, q = this.q[key];
   if (!q) { q = this.q[key] = [[], []]; }
   return q;
 };
 P.load = function (a, d) {   // 0〜1：その向きの道の混み
-  var q = this.q[a * 4 + d]; if (!q) return 0;
+  var q = this.q[a * 8 + d]; if (!q) return 0;
   var j = this.nb(a, d), L = j >= 0 ? this.lanes(a, j) : 1;
-  return Math.min(1, (q[0].length + (L > 1 ? q[1].length : 0)) / (L * (1 / GAP)));
+  return Math.min(1, (q[0].length + (L > 1 ? q[1].length : 0)) / (L * (LEN[d] / GAP)));
 };
-P.dirTo = function (a, b) { for (var d = 0; d < 4; d++) if (this.nb(a, d) === b) return d; return -1; };
+P.dirTo = function (a, b) { for (var d = 0; d < 8; d++) if (this.nb(a, d) === b) return d; return -1; };
 
 /* ---------- 道さがし（A*：混みと交差点を考える） ---------- */
 P.findPath = function (s, g) {
@@ -172,19 +196,21 @@ P.findPath = function (s, g) {
   var gs = new Float64Array(N).fill(Infinity), from = new Int32Array(N).fill(-1);
   var gx = g % W, gy = (g / W) | 0;
   var heap = [], self = this;
+  function hz(i) { var dx = Math.abs(i % W - gx), dy = Math.abs(((i / W) | 0) - gy); return Math.max(dx, dy) + 0.4142 * Math.min(dx, dy); }   // ナナメもある距離
   function push(i, f) { heap.push([f, i]); var k = heap.length - 1; while (k > 0) { var p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; var t = heap[p]; heap[p] = heap[k]; heap[k] = t; k = p; } }
   function pop() { var top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; var k = 0; for (;;) { var l = 2 * k + 1, r2 = l + 1, m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r2 < heap.length && heap[r2][0] < heap[m][0]) m = r2; if (m === k) break; var t = heap[m]; heap[m] = heap[k]; heap[k] = t; k = m; } } return top; }
   gs[s] = 0; push(s, 0);
   while (heap.length) {
     var top = pop(), i = top[1];
     if (i === g) break;
-    if (top[0] - (Math.abs(i % W - gx) + Math.abs(((i / W) | 0) - gy)) > gs[i] + 1e-9) continue;
-    for (var d = 0; d < 4; d++) {
+    if (top[0] - hz(i) > gs[i] + 1e-9) continue;
+    for (var d = 0; d < 8; d++) {
       var j = self.nb(i, d); if (j < 0 || !self.road[j]) continue;
-      var c = 1 + self.load(i, d) * 2.2;
+      if (d >= 4 && !(self.dg[i] >> (d - 4) & 1)) continue;
+      var c = LEN[d] * (1 + self.load(i, d) * 2.2);
       if (self.isInter(j)) c += self.sig[j] ? 0.45 : 0.2 + Math.min(2, self.wait[j] * 0.15);
       var ng = gs[i] + c;
-      if (ng < gs[j]) { gs[j] = ng; from[j] = i; push(j, ng + Math.abs(j % W - gx) + Math.abs(((j / W) | 0) - gy)); }
+      if (ng < gs[j]) { gs[j] = ng; from[j] = i; push(j, ng + hz(j)); }
     }
   }
   if (from[g] < 0) return null;
@@ -204,25 +230,25 @@ P.spawnCar = function (from, to, hb, wb) {
   var path = this.findPath(a, b);
   if (!path || path.length < 2) return false;
   var d = this.dirTo(path[0], path[1]), q = this.qOf(path[0], d);
-  var L = this.lanes(path[0], path[1]), lane = this.pickLane(q, L);
+  var L = this.lanes(path[0], path[1]), lane = this.pickLane(q, L, LEN[d]);
   if (lane < 0) return false;
-  var inter = 0; for (var k = 1; k < path.length - 1; k++) if (this.isInter(path[k])) inter++;
+  var inter = 0, dist = 0; for (var k = 1; k < path.length; k++) { if (k < path.length - 1 && this.isInter(path[k])) inter++; dist += LEN[this.dirTo(path[k - 1], path[k])]; }
   var car = { id: this.nextId++, path: path, k: 0, lane: lane, p: 0, t0: this.time, w: 0,
-    free: (path.length - 1) / SPEED + inter * 0.3, col: COLS[this.nextId % COLS.length], st: 0, hb: hb, wb: wb };
+    free: dist / SPEED + inter * 0.3, col: COLS[this.nextId % COLS.length], st: 0, hb: hb, wb: wb };
   q[lane].push(car); this.cars.push(car);
   return true;
 };
-P.pickLane = function (q, L) {
-  var best = -1, bp = -1;
+P.pickLane = function (q, L, len) {
+  var best = -1, bp = -1, gap = GAP / (len || 1);
   for (var l = 0; l < L; l++) {
     var arr = q[l], last = arr.length ? arr[arr.length - 1].p : 9;
-    if (last >= GAP && last > bp) { bp = last; best = l; }
+    if (last >= gap && last > bp) { bp = last; best = l; }
   }
   return best;
 };
 P.dropCar = function (c) {
   var a = c.path[c.k], b = c.path[c.k + 1];
-  var q = this.q[a * 4 + this.dirTo(a, b)];
+  var q = this.q[a * 8 + this.dirTo(a, b)];
   if (q) { var arr = q[c.lane], ix = arr.indexOf(c); if (ix >= 0) arr.splice(ix, 1); }
   var k = this.cars.indexOf(c); if (k >= 0) this.cars.splice(k, 1);
 };
@@ -248,15 +274,15 @@ P.moveCars = function (dt) {
   var keys = Object.keys(this.q);
   for (var w = 0; w < N; w++) this.wait[w] *= 0.98;
   for (var n = 0; n < keys.length; n++) {
-    var q = this.q[keys[n]];
+    var q = this.q[keys[n]], len = LEN[keys[n] % 8];
     for (var l = 0; l < 2; l++) {
       var arr = q[l];
       for (var k = 0; k < arr.length; k++) {
         var c = arr[k];
         if (c.st === this.tick) continue;
         c.st = this.tick;
-        var lim = k === 0 ? 1 : arr[k - 1].p - GAP;
-        var np = Math.min(c.p + SPEED * dt, lim);
+        var lim = k === 0 ? 1 : arr[k - 1].p - GAP / len;
+        var np = Math.min(c.p + SPEED * dt / len, lim);
         if (np > c.p) c.p = np;
         if (k === 0 && c.p >= 1) {
           if (this.advance(c)) { k--; }
@@ -273,7 +299,7 @@ P.moveCars = function (dt) {
 };
 P.advance = function (c) {      // 交差点をこえて次の道へ（できたら true：今の列から抜ける）
   var a = c.path[c.k], b = c.path[c.k + 1];
-  var q = this.q[a * 4 + this.dirTo(a, b)];
+  var q = this.q[a * 8 + this.dirTo(a, b)];
   if (c.k + 1 === c.path.length - 1) {          // 着いた
     q[c.lane].shift(); this.cars.splice(this.cars.indexOf(c), 1);
     this.total.trips++; this.record(Math.max(1, (this.time - c.t0) / c.free));
@@ -281,18 +307,18 @@ P.advance = function (c) {      // 交差点をこえて次の道へ（できた
     return true;
   }
   var nx = c.path[c.k + 2];
-  if (!this.road[nx]) {                         // この先の道が消えた：その場で別の道を探す（なければ待って5秒ごとに）
+  if (this.linked(b, this.dirTo(b, nx)) !== nx) {   // この先の道が消えた：その場で別の道を探す（なければ待って5秒ごとに）
     if ((c.rt || 0) > this.time) return false;
     if (!this.reroute(c)) { c.rt = this.time + 5; return false; }
     nx = c.path[c.k + 2];
   }
   if (this.isInter(b)) {
     var din = this.dirTo(a, b);
-    if (this.sig[b]) { if (this.green(b) !== (din % 2)) return false; }
+    if (this.sig[b]) { if (this.green(b) !== (din < 4 ? din % 2 : (din - 4) % 2)) return false; }
     else { if (this.lock[b] > this.time && c.w < SQUEEZE) return false; }   // 長く待った車は先に通す（ずっと待たされない）
   }
   var d2 = this.dirTo(b, nx), q2 = this.qOf(b, d2);
-  var lane = this.pickLane(q2, this.lanes(b, nx));
+  var lane = this.pickLane(q2, this.lanes(b, nx), LEN[d2]);
   if (lane < 0) { if (c.w < SQUEEZE) return false; lane = 0; }
   if (this.isInter(b) && !this.sig[b]) this.lock[b] = this.time + CROSS;
   q[c.lane].shift();
@@ -494,7 +520,8 @@ P.startTown = function () {
 P.toSave = function () {
   var road = '', sig = [];
   for (var i = 0; i < N; i++) { road += this.road[i]; if (this.sig[i]) sig.push(i); }
-  return { v: SAVE_VER, seed: this.seed, road: road, sig: sig,
+  var dg = []; for (var k = 0; k < N; k++) if (this.dg[k]) dg.push([k, this.dg[k]]);
+  return { v: SAVE_VER, seed: this.seed, road: road, sig: sig, dg: dg,
     b: this.blds.map(function (b) { return [b.i, b.t, b.lv, b.kind, Math.round(b.m || 0), b.own === 'me' ? 1 : 0]; }),
     sites: this.sites.map(function (s) { return [s.i, s.t, s.lv, s.kind, s.own === 'me' ? 1 : 0, Math.round(s.prog), s.b ? 1 : 0]; }),
     me: { money: Math.floor(this.me.money) },
@@ -510,12 +537,14 @@ function migrate(o) {
     if (o.b.length) o.b[0][5] = 1;   // いちばん古い家をあなたの家に
     o.me = { money: 60 }; o.sites = []; o.v = 2;
   }
+  if (o.v === 2) { o.dg = []; o.v = 3; }   // v2 → v3：ナナメ（カーブ）のつながりを足す
   return o;
 }
 City.fromSave = function (o) {
   o = migrate(o); if (!o || !o.road) return null;
   var c = new City(o.seed);
   for (var i = 0; i < N && i < o.road.length; i++) c.road[i] = +o.road[i] || 0;
+  (o.dg || []).forEach(function (a) { if (a[0] >= 0 && a[0] < N && c.road[a[0]]) c.dg[a[0]] = a[1] & 15; });
   (o.sig || []).forEach(function (i) { c.sig[i] = 1; });
   (o.b || []).forEach(function (a) {
     if (c.bAt[a[0]] || c.road[a[0]]) return;
@@ -537,6 +566,6 @@ City.fromSave = function (o) {
 };
 
 City.W = W; City.H = H; City.N = N; City.STAGES = STAGES; City.POP = POP; City.JOBS = JOBS;
-City.COST = COST; City.TIME = TIME; City.COMP = COMP; City.DX = DX; City.DY = DY; City.GAP = GAP; City.SAVE_VER = SAVE_VER; City.migrate = migrate;
+City.LEN = LEN; City.opp = opp; City.COST = COST; City.TIME = TIME; City.COMP = COMP; City.DX = DX; City.DY = DY; City.GAP = GAP; City.SAVE_VER = SAVE_VER; City.migrate = migrate;
 if (typeof module !== 'undefined' && module.exports) module.exports = City; else root.City = City;
 })(this);
