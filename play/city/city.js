@@ -3,7 +3,9 @@
    セーブは版番号つき（migrate）。更新してもプレイヤーの町は消さない。 */
 (function (root) {
 'use strict';
-var W = 48, H = 48, N = W * H;
+/* 地図の広さ（本人 2026-12-13「マップ拡張を最優先とする」）：48×48 → 96×96。前の町は真ん中（OFF だけずらす）にそのまま移す（セーブ v7） */
+var W0 = 48, OFF = 24;
+var W = 96, H = 96, N = W * H;
 var DX = [1, 0, -1, 0, 1, 1, -1, -1], DY = [0, 1, 0, -1, -1, 1, 1, -1];   // 0東 1南 2西 3北 4北東 5南東 6南西 7北西（4〜7はナナメ）
 var LEN = [1, 1, 1, 1, Math.SQRT2, Math.SQRT2, Math.SQRT2, Math.SQRT2];
 function opp(d) { return d < 4 ? (d + 2) % 4 : 4 + (d - 2) % 4; }
@@ -17,7 +19,7 @@ var POP = [0, 4, 12, 30], JOBS = [0, 5, 14, 34];
 var STAGES = [
   { name: '村', pop: 0 }, { name: '町', pop: 100 }, { name: '市', pop: 600 }, { name: '大都市', pop: 2000 }
 ];
-var SAVE_VER = 6;
+var SAVE_VER = 7;
 // 建物はキャラが自分のお金と手間で建てる（本人 2026-12-13）。[種類][段階] = お金、TIME = 手間（秒）
 var COST = [[0, 30, 80, 200], [0, 40, 100, 240]];
 /* 時間（本人 2026-12-13「時間システムを導入。道路をしくとか、建物をたてるときの本当にかかる時間の目安を適用する」、カード「現実1分＝ゲーム1週間」）
@@ -33,7 +35,8 @@ function rng(seed) {
   return function () { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
 }
 
-function genTerrain(seed) {
+function genOld(seed) {   // 48×48 のころの地形（前の町の地形を1マスも変えない）
+  var W = W0, H = W0, N = W0 * W0;
   var r = rng(seed * 7 + 3);
   var terr = new Uint8Array(N), tree = new Uint8Array(N);
   function noise(sc) {
@@ -58,6 +61,34 @@ function genTerrain(seed) {
     if (far && n3(x + 30, y + 30) > 0.8) water = true;            // 池
     terr[i] = water ? 1 : 0;
     if (!water && Math.hypot(x - sx, y - sy) > 4 && n2(x + 60, y) * 0.55 + n1(x + 20, y + 20) * 0.6 > 0.72) tree[i] = 1;
+  }
+  return { terr: terr, tree: tree, sx: sx, sy: sy, rx0: rx0, ph: ph, amp: amp };
+}
+
+function genTerrain(seed) {   // 96×96：真ん中は前の地形のまま、まわりは同じ川がつづく新しい土地
+  var o = genOld(seed), r = rng(seed * 13 + 5);
+  var terr = new Uint8Array(N), tree = new Uint8Array(N);
+  function noise(sc) {
+    var gw = Math.ceil(W / sc) + 3, gh = Math.ceil(H / sc) + 3, g = [];
+    for (var k = 0; k < gw * gh; k++) g.push(r());
+    return function (x, y) {
+      var fx = x / sc, fy = y / sc, ix = Math.floor(fx), iy = Math.floor(fy), dx = fx - ix, dy = fy - iy;
+      var sx = dx * dx * (3 - 2 * dx), sy = dy * dy * (3 - 2 * dy);
+      var a = g[iy * gw + ix], b = g[iy * gw + ix + 1], c = g[(iy + 1) * gw + ix], d = g[(iy + 1) * gw + ix + 1];
+      return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+    };
+  }
+  var n1 = noise(9), n2 = noise(4), n3 = noise(6), n4 = noise(14);
+  var sx = o.sx + OFF, sy = o.sy + OFF;
+  for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+    var i = y * W + x, ox = x - OFF, oy = y - OFF;
+    if (ox >= 0 && oy >= 0 && ox < W0 && oy < W0) { terr[i] = o.terr[oy * W0 + ox]; tree[i] = o.tree[oy * W0 + ox]; continue; }
+    var cx = OFF + o.rx0 + Math.sin(oy / 7 + o.ph) * o.amp + (n2(x, y) - 0.5) * 2.5;
+    var water = Math.abs(x - cx) < 1.3 + n1(x, y) * 1.1;
+    if (n3(x + 30, y + 30) > 0.8) water = true;                     // 池
+    if (n4(x, y) > 0.86) water = true;                              // 湖
+    terr[i] = water ? 1 : 0;
+    if (!water && n2(x + 60, y) * 0.55 + n1(x + 20, y + 20) * 0.6 > 0.72) tree[i] = 1;
   }
   return { terr: terr, tree: tree, sx: sx, sy: sy };
 }
@@ -748,8 +779,22 @@ function migrate(o) {
   }
   if (o.v === 2) { o.dg = []; o.v = 3; }   // v2 → v3：ナナメ（カーブ）のつながりを足す
   if (o.v === 3) { o.zones = []; o.zoneNextId = 1; o.v = 4; }   // v3 → v4：区域を足す（ほかはそのまま）
-  if (o.v === 5) { o.tx = { biz: 0, prop: 0, car: 0 }; o.v = 6; }   // v5 → v6：税の種類（事業税・固定資産税・車の税。はじめは0%）
   if (o.v === 4) { o.b = (o.b || []).map(function (a) { return a.slice(0, 6).concat([a[1] === 0 ? POP[a[2]] || 0 : 0, 1000]); }); o.rm = 1; o.v = 5; }   // v4 → v5：住んでいる人・建物の状態（みな満室・新品から）
+  if (o.v === 5) { o.tx = { biz: 0, prop: 0, car: 0 }; o.v = 6; }   // v5 → v6：税の種類（事業税・固定資産税・車の税。はじめは0%）
+  if (o.v === 6) {   // v6 → v7：地図を 96×96 に広げ、前の町を真ん中へ（どのマスも OFF だけずらす）
+    var mv = function (i) { return (((i / W0) | 0) + OFF) * W + (i % W0) + OFF; };
+    var rd = new Array(N + 1).join('0').split(''), str = o.road || '';
+    for (var q = 0; q < str.length && q < W0 * W0; q++) if (str[q] !== '0') rd[mv(q)] = str[q];
+    o.road = rd.join('');
+    o.sig = (o.sig || []).map(mv);
+    o.dg = (o.dg || []).map(function (a) { return [mv(a[0]), a[1]]; });
+    o.pdg = (o.pdg || []).map(function (a) { return [mv(a[0]), a[1]]; });
+    o.b = (o.b || []).map(function (a) { a = a.slice(); a[0] = mv(a[0]); return a; });
+    o.sites = (o.sites || []).map(function (a) { a = a.slice(); a[0] = mv(a[0]); return a; });
+    o.plan = (o.plan || []).map(mv); o.work = (o.work || []).map(mv); o.land = (o.land || []).map(mv);
+    o.zones = (o.zones || []).map(function (z) { var c = {}; for (var k in z) c[k] = z[k]; c.cells = (z.cells || []).map(mv); return c; });
+    o.moved = OFF; o.v = 7;
+  }
   return o;
 }
 City.fromSave = function (o) {
@@ -1024,6 +1069,7 @@ P.dateText = function () {   // ゲームの日付：1年目1月1日から。1�
   var d = Math.floor(this.days()), y = Math.floor(d / 360) + 1, m = Math.floor(d % 360 / 30) + 1, dd = d % 30 + 1;
   return y + '年目 ' + m + '月' + dd + '日';
 };
+City.OFF = OFF; City.W0 = W0;
 City.W = W; City.H = H; City.N = N; City.STAGES = STAGES; City.POP = POP; City.JOBS = JOBS;
 City.LEN = LEN; City.opp = opp; City.COST = COST; City.TIME = TIME; City.COMP = COMP; City.DX = DX; City.DY = DY; City.GAP = GAP; City.SAVE_VER = SAVE_VER; City.migrate = migrate;
 if (typeof module !== 'undefined' && module.exports) module.exports = City; else root.City = City;

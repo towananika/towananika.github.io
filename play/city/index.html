@@ -133,15 +133,16 @@ var W = City.W, H = City.H, N = City.N, DX = City.DX, DY = City.DY;
 var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 var $ = function (id) { return document.getElementById(id); };
 var zoneUI = null, city, ui = { tut: 0, tutT: 0 }, tool = 'look', speed = 1, dpr = 1, vw = 0, vh = 0;
-var cam = { x: 18.5, y: 24.5, z: 32 };
+var cam = { x: 18.5 + City.OFF, y: 24.5 + City.OFF, z: 32 };
 
 /* ---------- 読みこみ（セーブは消さない。版が古ければ City.migrate が直す） ---------- */
 function load() {
   var o = null; try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
   if (o && o.city) {
+    var oldV = o.city.v || 1;
     city = City.fromSave(o.city);
     ui.tut = o.tut || 0;
-    if (o.cam) cam = o.cam;
+    if (o.cam) { cam = o.cam; if (oldV < 7) { cam.x += City.OFF; cam.y += City.OFF; setTimeout(function () { toast('地図が広くなった（96×96）。あなたの町は真ん中にそのまま'); }, 1200); } }   // 地図が広がる前の町：カメラも町についていく
   }
   if (!city) { city = new City((Math.random() * 1e9) | 0).startTown(); return; }
   var away = (Date.now() - (o.city.savedAt || Date.now())) / 1000;
@@ -181,10 +182,11 @@ function push() {
 function pull(id, force) {   // サーバーの町が新しければ（または引き継ぎなら）そちらを使う
   return api('get', { id: id }).then(function (o) {
     if (!o || !o.s) return false;
-    var x = JSON.parse(o.s), c = x && x.city && City.fromSave(x.city);
+    var x = JSON.parse(o.s), xv = x && x.city && x.city.v || 1, c = x && x.city && City.fromSave(x.city);
     if (!c) return false;
     var mine = city ? (city.toSave().savedAt || 0) : 0;
     if (!force && (x.city.savedAt || 0) <= mine) { svAt = o.at; return false; }
+    if (xv < 7 && city && city.toSave && x.cam) { cam = x.cam; cam.x += City.OFF; cam.y += City.OFF; }
     city = c; ui.tut = Math.max(ui.tut, x.tut || 0); svAt = o.at; city.dirty = true; save(); if (zoneUI) zoneUI.onCityLoad(); lastPlan = null;
     return true;
   }).catch(function () { return false; });
@@ -211,7 +213,7 @@ function resize() {
   cv.width = vw * dpr; cv.height = vh * dpr;
 }
 function clampCam() {
-  cam.z = Math.max(14, Math.min(64, cam.z));
+  cam.z = Math.max(Math.max(6, Math.min(vw, vh) / W * 0.9), Math.min(64, cam.z));
   cam.x = Math.max(0, Math.min(W, cam.x)); cam.y = Math.max(0, Math.min(H, cam.y));
 }
 function sx(x) { return (x - cam.x) * cam.z + vw / 2; }
@@ -222,7 +224,7 @@ function tileAt(px, py) {
 }
 
 /* 地面・水・木は別の絵にためておく（変わった時だけ描きなおす） */
-var TS = 32, ground = document.createElement('canvas');
+var TS = 24, ground = document.createElement('canvas');
 ground.width = W * TS; ground.height = H * TS;
 function hash(i, k) { var h = (i * 374761393 + k * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 function drawGround() {
