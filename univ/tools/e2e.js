@@ -100,6 +100,25 @@ const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElem
         await p.click('#toQ'); await p.waitForTimeout(300); const off = await p.evaluate(() => !document.body.classList.contains('rdmode'));
         ok(on && off, '読書モード（入る・問題へ進むと戻る）'); } else ok(false, '読書モードのボタンがない');
       await p.goto(B + 'univ/learn/#home'); await p.reload(); await ready(p);   // 講の途中は画面を移れないので、読みなおして出る
+      // 研究・実践（計画 25〜32）：シミュレーター6つ・研究ノート・参考文献・実践課題・ポートフォリオ・CSV/AIL 出力・AI まとめ・響との共有・同期の合わせ方
+      await p.goto(B + 'univ/learn/#lab/sim'); await p.reload(); await ready(p);
+      let simOk = 0; for (const id of ['cmp', 'sd', 'inf', 'prob', 'dec', 'pop']) { await p.click(`[data-sim="${id}"]`); await p.waitForTimeout(150); const a = await p.$eval('#simOut', e => e.innerHTML.length); await p.$eval('[data-sv]', i => { i.value = +i.max; i.dispatchEvent(new Event('input')); }); const b2 = await p.$eval('#simOut', e => e.innerHTML); if (a > 100 && !/NaN|Infinity/.test(b2)) simOk++; }
+      ok(simOk === 6, 'シミュレーター6つ（動かしても NaN なし）', simOk + '/6');
+      await p.click('[data-ltab="refs"]'); await p.waitForTimeout(200); await p.fill('#rfTitle', 'Thinking, Fast and Slow'); await p.fill('#rfAuth', 'Kahneman'); await p.click('#rfAdd'); await p.waitForTimeout(200);
+      await p.click('[data-ltab="rs"]'); await p.waitForTimeout(200); await p.click('#rsNew'); await p.waitForTimeout(200); await p.fill('textarea[data-rk="theme"]', 'テスト研究'); await p.fill('textarea[data-rk="con"]', 'テスト結論'); await p.check('[data-rref]'); await p.waitForTimeout(900);
+      await p.click('[data-ltab="pr"]'); await p.waitForTimeout(200); await p.fill('#prT', '固定費を見直す'); await p.click('#prAdd'); await p.waitForTimeout(200); await p.fill('textarea[data-pk="res"]', '月1万円へった'); await p.check('input[data-pk="done"]'); await p.waitForTimeout(900);
+      const lb = await p.evaluate(() => { const S = window.__T.S; return { refs: (S.refs || []).length, rs: (S.rs || []).map(r => [r.theme, r.con, (r.refs || []).length]), pr: (S.pr || []).map(x => [x.res, x.done]) }; });
+      ok(lb.refs === 1 && lb.rs[0] && lb.rs[0][0] === 'テスト研究' && lb.rs[0][2] === 1 && lb.pr[0] && lb.pr[0][1] === true, '参考文献・研究ノート（文献と結ぶ）・実践課題が保存される', JSON.stringify(lb));
+      await p.click('[data-ltab="pf"]'); await p.waitForTimeout(200); ok(await p.evaluate(() => document.querySelector('.lab').innerText.includes('テスト結論')), 'ポートフォリオに研究成果が出る');
+      await p.click('[data-ltab="out"]'); await p.waitForTimeout(200);
+      const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-out="csv"]')]); const csvTxt = fs.readFileSync(await dl.path(), 'utf8');
+      const ai = await p.$eval('#aiTxt', e => e.value); await p.click('[data-ai="1"]'); const ail = await p.$eval('#aiTxt', e => e.value);
+      ok(csvTxt.includes('code,course') && csvTxt.split('\n').length >= 2 && ai.includes('修得単位') && ail.startsWith('ail@0.4'), 'CSV・AI まとめ（ふつう・AIL）');
+      await p.click('[data-hb="1"]'); await p.waitForTimeout(200); const hb = await p.evaluate(() => localStorage.getItem('hibiki-from-towana'));
+      await p.click('[data-hb="0"]'); await p.waitForTimeout(200); const hb0 = await p.evaluate(() => localStorage.getItem('hibiki-from-towana'));
+      ok(hb && JSON.parse(hb).practice.length === 1 && !/テスト研究|月1万円|first/.test(hb) && hb0 === null, '響との共有（必要な分だけ・やめると消える）');
+      const mg2 = await p.evaluate(() => { const S = window.__T.S, id0 = S.rs[0].id; window.LANG_STATE.merge({ rs: [{ id: 'cloud1', theme: 'クラウドの研究', at: Date.now() }], del: { [id0]: Date.now() }, at: Date.now() }, {}); return S.rs.map(r => r.theme); });
+      ok(mg2.length === 1 && mg2[0] === 'クラウドの研究', '研究ノートの同期（足す・消したものは消す）', JSON.stringify(mg2));
       const k = 'la|' + uid, rec = await p.evaluate(k => ({ mem: window.__T.S.units[k], saved: ((JSON.parse(localStorage.getItem('towana-lang-v1') || '{}')).units || {})[k] }), k);
       ok(uid && rec.mem >= 2 && rec.saved === rec.mem, '入学 → 講 → 全問正解で合格が記録・保存される', k + ' ★' + rec.mem);
       await p.goto(B + 'univ/learn/#home'); await ready(p);
