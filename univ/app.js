@@ -6524,7 +6524,8 @@
   // ホーム画面に追加（PWA）：sw.js がこのサイトのファイルだけを端末に置き、電波がない時も開ける。テストの自動操作中は入れない
   let installEvt = null;
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
-  if ('serviceWorker' in navigator && !navigator.webdriver) window.addEventListener('load', () => navigator.serviceWorker.register(BASE + 'sw.js').catch(() => {}));
+  // learn/・dept/ は boot.js があとから app.js を読むので、load がもう済んでいることがある。その時はすぐ登録（前は登録されず、学習ページだけ開く人はオフラインで開けなかった。2026-12-13 計画 06）
+  if ('serviceWorker' in navigator && !navigator.webdriver) { const reg = () => navigator.serviceWorker.register(BASE + 'sw.js').catch(() => {}); if (document.readyState === 'complete') reg(); else window.addEventListener('load', reg); }
   // 途中で閉じた課・テストを先に片づけてから、URL のページへ（入学していない時などは海図へ）
   edHideFuture();   // まだ出ていない版は見せない
   Object.keys(S.reg || {}).forEach(id => { if (PACKS[id]) edApply(PACKS[id]); });   // 申請した月の版で学ぶ

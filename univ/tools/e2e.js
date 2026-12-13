@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+/* とわな大学の通しテスト（2026-12-13、生涯学習基盤の計画 07「必要な時に動かせる軽いテスト」）。
+   使い方：リポジトリのどこからでも `node univ/tools/e2e.js`（約1分。Playwright と Chromium が要る。外のサーバーにはつながない）。
+   たしかめること：ページ遷移（JS エラーなし）・入学→講→問題に答える→記録の保存・再読み込みで残る・自動バックアップと復元・壊れた記録の保全・
+   クラウドと合わせる（LANG_STATE.merge）・科目の版（まだの月の版は読まない／その月には読む）・オフラインで開く。
+   失敗が1つでもあれば終了コード 1。学習記録はこのテスト用のブラウザの中だけ（本物の記録にはさわらない）。 */
+const http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright');
+const ROOT = path.resolve(__dirname, '../..');
+const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+const server = http.createServer((req, res) => {
+  let f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0])); if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+  if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+  if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
+});
+let fails = 0;
+const ok = (c, name, info) => { console.log((c ? '✓ ' : '✗ ') + name + (info ? '  ' + info : '')); if (!c) fails++; };
+// app.js の中（閉じた関数の中）を外から触れるように、最後の route(); の前に window.__T を差しこむ（テストの時だけ）
+const hook = ctx => ctx.route('**/univ/app.js', r => {
+  const s = fs.readFileSync(path.join(ROOT, 'univ/app.js'), 'utf8').replace(/\n {2}route\(\);\n(?![\s\S]*\n {2}route\(\);\n)/, '\n  window.__T = { S, get R() { return R; }, quickStart, PACKS, regOf };\n  route();\n');
+  return r.fulfill({ body: s, contentType: 'application/javascript' });
+});
+const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElementById('app') && !document.querySelector('#app > .sk'), null, { timeout: 60000 });
+
+(async () => {
+  await new Promise(r => server.listen(0, r)); const B = 'http://localhost:' + server.address().port + '/';
+  const b = await chromium.launch();
+  try {
+    // 1. ページ遷移：大学の主なページが JS エラーなしで出る（骨組みの写し skel/*.json の 404 は数えない）
+    for (const u of ['univ/', 'univ/learn/', 'univ/dept/', 'univ/about/', 'univ/admissions/', 'univ/academics/gen/', 'univ/students/', 'univ/catalog/', 'univ/review/eco310/', 'lang/']) {
+      const ctx = await b.newContext({ serviceWorkers: 'block' }), p = await ctx.newPage(), errs = [];
+      p.on('pageerror', e => errs.push(e.message)); p.on('response', r => { if (r.status() >= 400 && !/\/skel\/.*\.json/.test(r.url())) errs.push(r.status() + ' ' + r.url().replace(B, '')); });
+      await p.goto(B + u); await p.waitForTimeout(1800);
+      ok(!errs.length, 'ページ ' + u, errs.slice(0, 2).join(' | ')); await ctx.close();
+    }
+    // 2〜6. 入学 → 講 → 記録 → バックアップ → 復元 → 壊れた記録 → クラウドと合わせる
+    {
+      const ctx = await b.newContext({ serviceWorkers: 'block' }); await hook(ctx); const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+      await p.goto(B + 'univ/admissions/'); await p.waitForFunction(() => window.__T, null, { timeout: 60000 });
+      await p.evaluate(() => { localStorage.clear(); window.__T.S.lang = 'la'; window.__T.quickStart(window.__T.PACKS.la); });
+      let uid = null;
+      for (let s = 0; s < 60; s++) {
+        const st = await p.evaluate(() => {
+          const R = window.__T.R; if (!R) return { end: true }; const q = R.qs && R.qs[R.i], opts = [...document.querySelectorAll('#app button.opt')];
+          if (q && opts.length && !R.done) { const x = opts.find(b => b.textContent.replace(/^\d/, '').trim() === String(q.answer).trim()); if (!x) return { stuck: String(q.answer) }; x.click(); return { u: R.unit && R.unit.id }; }
+          const nb = [...document.querySelectorAll('#app button')].filter(b => !b.disabled && !['quit', 'aprepb', 'apsend'].includes(b.id) && !b.classList.contains('fchip') && !b.classList.contains('opt'));
+          if (!nb.length) return { none: true }; nb[nb.length - 1].click(); return { u: R.unit && R.unit.id };
+        });
+        if (st.u) uid = st.u; if (st.end || st.none || st.stuck) { if (st.stuck) ok(false, '問題に答える', '正解のボタンが見つからない：' + st.stuck); break; }
+        await p.waitForTimeout(120);
+      }
+      const k = 'la|' + uid, rec = await p.evaluate(k => ({ mem: window.__T.S.units[k], saved: ((JSON.parse(localStorage.getItem('towana-lang-v1') || '{}')).units || {})[k] }), k);
+      ok(uid && rec.mem >= 2 && rec.saved === rec.mem, '入学 → 講 → 全問正解で合格が記録・保存される', k + ' ★' + rec.mem);
+      await p.goto(B + 'univ/learn/#home'); await ready(p);
+      const after = await p.evaluate(k => ({ u: window.__T.S.units[k], bk: Object.keys(localStorage).filter(x => x.startsWith('towana-langbk-')) }), k);
+      ok(after.u === rec.mem, '読みなおしても記録が残る'); ok(after.bk.length >= 1, 'その日の自動バックアップができる', after.bk.join(','));
+      // 復元：古いバックアップ（xp 5）にもどす → 今の記録は pre- に残る
+      await p.evaluate(() => localStorage.setItem('towana-langbk-2000-01-01', JSON.stringify({ xp: 5, lang: 'la' })));
+      await p.goto(B + 'univ/learn/#mypage/data'); await ready(p);
+      await p.click('[data-bk="towana-langbk-2000-01-01"]'); await p.click('#impGo'); await p.click('#impGo'); await p.waitForTimeout(2500);
+      const rs = await p.evaluate(() => ({ xp: JSON.parse(localStorage.getItem('towana-lang-v1')).xp, pre: Object.keys(localStorage).some(k => k.startsWith('towana-langbk-pre-')) }));
+      ok(rs.xp === 5 && rs.pre, 'バックアップから復元でき、前の記録も残る');
+      // 壊れた記録：空として読んでも、壊れたままの文字は bad- に残る
+      await p.evaluate(() => localStorage.setItem('towana-lang-v1', '{"xp": 9, broken'));
+      await p.goto(B + 'univ/learn/#mypage/data'); await p.waitForTimeout(2500);
+      ok(await p.evaluate(() => Object.keys(localStorage).some(k => k.startsWith('towana-langbk-bad-') && localStorage.getItem(k).includes('broken'))), '壊れた記録を上書きで失わない');
+      // クラウドと合わせる：XP・合格は多いほう、この端末にない講はクラウドから
+      const mg = await p.evaluate(() => { const S = window.__T.S, x0 = S.xp || 0; window.LANG_STATE.merge({ xp: x0 + 100, units: { 'la|zz-test': 2 }, at: Date.now() }, {}); return { xp: S.xp - x0, u: S.units['la|zz-test'] }; });
+      ok(mg.xp === 100 && mg.u === 2, 'クラウドの記録と合わせる（多いほう・ないものを足す）', JSON.stringify(mg));
+      ok(!errs.length, '学習の流れで JS エラーなし', errs.slice(0, 2).join(' | ')); await ctx.close();
+    }
+    // 7. 科目の版：まだの月の版（data/ed/*-YYYY-MM.js）は読まない。その月が来たら読む
+    for (const [day, want] of [['2026-12-20T10:00:00', 'none'], ['2027-05-20T10:00:00', 'all']]) {
+      const ctx = await b.newContext({ serviceWorkers: 'block' }), p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+      const seen = new Set(); p.on('request', q => { const m = /\/univ\/(data\/ed\/.+-\d{4}-\d{2}\.js)/.exec(q.url()); if (m) seen.add(m[1]); });
+      await p.clock.setFixedTime(new Date(day)); await p.goto(B + 'univ/'); await ready(p);
+      const all = await p.evaluate(() => [...document.getElementById('tw-js').content.querySelectorAll('script')].map(s => s.getAttribute('src')).filter(s => /^data\/ed\/.+-\d{4}-\d{2}\.js$/.test(s)).length), r = { all, got: seen.size };
+      ok((want === 'none' ? r.got === 0 : r.got === r.all) && !errs.length, '科目の版 ' + day.slice(0, 7) + '：読んだ版 ' + r.got + '/' + r.all, errs.slice(0, 1).join('')); await ctx.close();
+    }
+    // 8. オフライン：サービスワーカーが入れば、ネットなしでも開く（app.js は自動操作のブラウザでは登録しないので、その印を消す）
+    {
+      const ctx = await b.newContext(); await ctx.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
+      const p = await ctx.newPage(); await p.goto(B + 'univ/'); await ready(p);
+      await p.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller, null, { timeout: 30000 }).catch(() => {});
+      if (!(await p.evaluate(() => !!navigator.serviceWorker.controller))) { await p.reload(); await ready(p); }
+      await ctx.setOffline(true); let good = true; await p.reload().catch(() => { good = false; }); if (good) await ready(p).catch(() => { good = false; });
+      ok(good, 'オフラインでも /univ/ が開く'); await ctx.close();
+    }
+  } catch (e) { ok(false, 'テストの途中で止まった', e.message.split('\n')[0]); }
+  await b.close(); server.close();
+  console.log(fails ? `\n${fails} 件の失敗` : '\nすべて通りました'); process.exit(fails ? 1 : 0);
+})();
