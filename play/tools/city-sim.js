@@ -78,6 +78,19 @@ console.table(res);
   const v2 = c.toSave(); v2.v = 2; delete v2.dg;
   check('カーブ道路：ナナメでつながり、車の道になる・X には交わらない・セーブに残る', ok && p && p.length === 6 && x && r.dg[at(6,6)] === c.dg[at(6,6)] && City.fromSave(v2).dg[at(6,6)] === 0, p && p.join(','));
 }
+{ // 道路の工事：すぐにはできない・材料と難しさで費用・作業員が給料に応じないと進まない
+  const c = new City(13).startTown(), W = City.W;
+  let a = -1; for (let i = 0; i < City.N && a < 0; i++) if (c.road[i] && c.road[i + 1] === 0 && c.canRoad(i + 1) && c.canRoad(i + 2) && c.canRoad(i + 3)) a = i;
+  const tl = [a, a + 1, a + 2, a + 3]; c.me.money = 500;
+  const cost = c.planMoney(tl); c.planPath(tl);
+  const now = c.road[a + 1];
+  c.me.pay = 0.5; for (let s = 0; s < 60; s++) c.step(0.1);
+  const refused = !c.road[a + 1] && c.waitWhy === 'pay' && !c.total.roadPay;
+  const r = City.fromSave(JSON.parse(JSON.stringify(c.toSave())));
+  c.me.pay = 1.6; for (let s = 0; s < 200; s++) c.step(0.1);
+  const built = tl.every(i => c.road[i]);
+  check('道路は工事：すぐにはできない・安い給料だと作業員が来ない・給料を上げると費用を払って建つ・予定はセーブに残る', !now && refused && built && c.total.roadPay === cost && r.plan.length === 3 && cost > 0, 'cost ' + cost);
+}
 check('詰まりっぱなしにならない（最長の待ち 120秒未満）', res.every(r => r.maxWait < 120), res.map(r => r.maxWait).join(','));
 check('エラー0', err === 0);
 check('人口がふえる（全部 100 以上）', res.every(r => r.pop >= 100));

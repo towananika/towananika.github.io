@@ -82,6 +82,10 @@ function City(seed) {
   this.sites = []; this.siteAt = new Array(N).fill(null);   // 工事中
   this.me = { money: 60, busy: false };                       // あなた（プレイヤーのキャラ）
   this.landMe = new Uint8Array(N);                            // 土地登記：あなたの土地
+  // 道路の工事（本人 2026-12-13「建てるまで時間がかかる」「作業の難易度、材料によって費用が発生」「費用に労働者が応じてくれないと、けんせつはできない」）
+  this.plan = []; this.planAt = new Uint8Array(N); this.pdg = new Uint8Array(N); this.work = [];
+  this.me.pay = 1.2;                                            // あなたが出す給料（0.9 安め・1.2 ふつう・1.5 高め）
+  this.waitWhy = '';
 }
 var P = City.prototype;
 
@@ -124,7 +128,7 @@ P.jobs = function () { var s = 0; for (var k = 0; k < this.blds.length; k++) if 
 /* ---------- 道路をいじる ---------- */
 P.canRoad = function (i) {
   if (i < 0 || this.road[i]) return false;
-  if (this.bAt[i] || this.siteAt[i]) return false;
+  if (this.bAt[i] || this.siteAt[i] || this.planAt[i]) return false;
   if (this.terr[i] === 1 && this.stage() < 1) return false;      // 橋は「町」から
   return true;
 };
@@ -139,6 +143,12 @@ P.fixSignals = function (i) {
 };
 P.removeAt = function (i) {
   if (i < 0) return false;
+  if (this.planAt[i]) {                       // 道路の工事の予定をやめる（始まっていた分のお金はもどらない）
+    this.planAt[i] = 0; var pk = this.plan.indexOf(i); if (pk >= 0) this.plan.splice(pk, 1);
+    for (var wk = this.work.length - 1; wk >= 0; wk--) if (this.work[wk].i === i) this.work.splice(wk, 1);
+    for (var pd = 4; pd < 8; pd++) if (this.pdg[i] >> (pd - 4) & 1) { var pj = this.nb(i, pd); if (pj >= 0) this.pdg[pj] &= ~(1 << (opp(pd) - 4)); }
+    this.pdg[i] = 0; return 'plan';
+  }
   var st = this.siteAt[i];
   if (st) {                                   // 工事をやめる（半分もどる）
     this.siteAt[i] = null; this.sites.splice(this.sites.indexOf(st), 1);
@@ -341,8 +351,53 @@ P.pay = function (b, v) {
   b.m = (b.m || 0) + v;
   if (b.own === 'me') this.me.money += v;    // あなたの建物の売り上げ・家賃はあなたに入る
 };
+/* ---------- 道路の工事：材料と難しさで費用、作業員が給料に応じたら1マスずつ ---------- */
+P.tileCost = function (i) {   // 材料・作業の難しさ（川の上の橋は材料も手間も多い、木を切るのも手間）
+  var water = this.terr[i] === 1, tree = this.tree[i] === 1;
+  var mat = water ? 6 : 1, lab = (water ? 4 : 1) + (tree ? 1 : 0);
+  return { mat: mat, lab: lab, money: Math.ceil(mat + lab * this.me.pay), need: 1.2 * (water ? 3 : 1) * (tree ? 1.3 : 1) };
+};
+P.crews = function () { return Math.min(4, 1 + Math.floor(this.pop() / 150)); };
+P.market = function () {      // 作業員の給料の相場（町の工事が多いと上がる。ゆっくり上下する）
+  var busy = this.sites.length / Math.max(1, this.labor());
+  return 0.75 + 0.3 * Math.min(1, busy) + 0.15 * Math.sin(this.time / 90 + (this.seed % 7));
+};
+P.accepts = function () { return this.me.pay >= this.market() - 1e-9; };
+P.planPath = function (tl) {  // 引いた道を工事の予定にする（すでに道のところはそのまま）。→ 予定に入れたマスの数
+  var n = 0, self = this;
+  tl.forEach(function (i) { if (i >= 0 && !self.road[i] && !self.planAt[i] && self.canRoad(i)) { self.planAt[i] = 1; self.plan.push(i); n++; } });
+  for (var k = 1; k < tl.length; k++) {
+    var a = tl[k - 1], d = this.dirTo(a, tl[k]);
+    if (d < 4 || this.crossing(a, d)) continue;
+    if (this.road[a] && this.road[tl[k]]) this.linkDiag(a, d);
+    else { this.pdg[a] |= 1 << (d - 4); this.pdg[tl[k]] |= 1 << (opp(d) - 4); }
+  }
+  return n;
+};
+P.planMoney = function (tl) { var s = 0, self = this; tl.forEach(function (i) { if (!self.road[i] && !self.planAt[i]) s += self.tileCost(i).money; }); return s; };
+P.workRoads = function (dt) {
+  while (this.work.length < this.crews() && this.plan.length) {
+    var i = this.plan[0];
+    if (this.road[i] || this.bAt[i] || this.siteAt[i]) { this.plan.shift(); this.planAt[i] = 0; continue; }
+    if (!this.accepts()) { this.waitWhy = 'pay'; break; }
+    var tc = this.tileCost(i);
+    if (this.me.money < tc.money) { this.waitWhy = 'money'; break; }
+    this.me.money -= tc.money; this.plan.shift(); this.total.roadPay = (this.total.roadPay || 0) + tc.money;
+    this.work.push({ i: i, prog: 0, need: tc.need });
+  }
+  for (var k = this.work.length - 1; k >= 0; k--) {
+    var w = this.work[k]; w.prog += dt;
+    if (w.prog < w.need) continue;
+    this.work.splice(k, 1); this.planAt[w.i] = 0;
+    if (!this.placeRoad(w.i)) continue;
+    for (var d = 4; d < 8; d++) if (this.pdg[w.i] >> (d - 4) & 1) {
+      var j = this.nb(w.i, d);
+      if (j >= 0 && this.road[j]) { this.linkDiag(w.i, d); this.pdg[w.i] &= ~(1 << (d - 4)); this.pdg[j] &= ~(1 << (opp(d) - 4)); }
+    }
+  }
+};
 P.lotOK = function (j, who) {   // 建てられる土地：道のとなりの空いた陸（あなたの土地にはあなただけ）
-  if (j < 0 || this.road[j] || this.bAt[j] || this.siteAt[j] || this.terr[j] !== 0) return false;
+  if (j < 0 || this.road[j] || this.bAt[j] || this.siteAt[j] || this.planAt[j] || this.terr[j] !== 0) return false;
   if (this.landMe[j] && who !== 'me') return false;
   for (var d = 0; d < 4; d++) { var k = this.nb(j, d); if (k >= 0 && this.road[k]) return true; }
   return false;
@@ -479,7 +534,14 @@ P.step = function (dt) {
   this.time += dt;
   this.moveCars(dt);
   this.trips(dt);
-  for (var k = this.sites.length - 1; k >= 0; k--) { var st = this.sites[k]; st.prog += dt; if (st.prog >= st.need) this.finishSite(st); }
+  this.waitWhy = '';
+  var ok = this.accepts();
+  for (var k = this.sites.length - 1; k >= 0; k--) {
+    var st = this.sites[k];
+    if (st.own === 'me' && !ok) { this.waitWhy = 'pay'; continue; }   // あなたの工事は、作業員が給料に応じたときだけ進む
+    st.prog += dt; if (st.prog >= st.need) this.finishSite(st);
+  }
+  this.workRoads(dt);
   this.meT = (this.meT || 0) + dt;
   if (this.meT >= 3) { this.meT -= 3; this.me.money += 1; }   // あなた自身のお仕事
   this.growT += dt;
@@ -493,7 +555,9 @@ P.catchUp = function (sec) {     // 閉じている間も時間はリアルタ�
     for (var q = 0; q < this.blds.length; q++) { var b = this.blds[q]; b.m = (b.m || 0) + inc; if (b.own === 'me') this.me.money += inc * 0.6; }
     this.me.money += 0.5 * k;
     if (this.r() < 0.4) this.grow(this.h);   // 渋滞の分だけおそく（車を動かさない代わり）
-    for (var s2 = this.sites.length - 1; s2 >= 0; s2--) { this.sites[s2].prog += 1.5 * k; if (this.sites[s2].prog >= this.sites[s2].need) this.finishSite(this.sites[s2]); }
+    var okc = this.accepts();
+    for (var s2 = this.sites.length - 1; s2 >= 0; s2--) { if (this.sites[s2].own === 'me' && !okc) continue; this.sites[s2].prog += 1.5 * k; if (this.sites[s2].prog >= this.sites[s2].need) this.finishSite(this.sites[s2]); }
+    this.workRoads(1.5 * k);
   }
   this.time += Math.min(3 * 86400, sec);
   this.me.money = Math.floor(this.me.money);
@@ -524,7 +588,9 @@ P.toSave = function () {
   return { v: SAVE_VER, seed: this.seed, road: road, sig: sig, dg: dg,
     b: this.blds.map(function (b) { return [b.i, b.t, b.lv, b.kind, Math.round(b.m || 0), b.own === 'me' ? 1 : 0]; }),
     sites: this.sites.map(function (s) { return [s.i, s.t, s.lv, s.kind, s.own === 'me' ? 1 : 0, Math.round(s.prog), s.b ? 1 : 0]; }),
-    me: { money: Math.floor(this.me.money) },
+    me: { money: Math.floor(this.me.money), pay: this.me.pay },
+    plan: this.plan.slice(), work: this.work.map(function (w) { return w.i; }),
+    pdg: (function (a) { var o = []; for (var i = 0; i < N; i++) if (a[i]) o.push([i, a[i]]); return o; })(this.pdg),
     land: (function (a) { var o = []; for (var i = 0; i < N; i++) if (a[i]) o.push(i); return o; })(this.landMe),
     h: this.h, maxStage: this.maxStage, total: this.total, time: Math.round(this.time),
     savedAt: Date.now(), started: this.started };
@@ -550,7 +616,10 @@ City.fromSave = function (o) {
     if (c.bAt[a[0]] || c.road[a[0]]) return;
     var b = { i: a[0], t: a[1], lv: a[2], kind: a[3] || 0, born: -9, m: a[4] || 0, own: a[5] ? 'me' : 0 }; c.blds.push(b); c.bAt[a[0]] = b; c.tree[a[0]] = 0;
   });
-  c.me = { money: (o.me && o.me.money) || 0, busy: false };
+  c.me = { money: (o.me && o.me.money) || 0, busy: false, pay: (o.me && o.me.pay) || 1.2 };
+  (o.work || []).forEach(function (i) { if (i >= 0 && i < N && !c.road[i] && !c.planAt[i] && !c.bAt[i]) { c.planAt[i] = 1; c.work.push({ i: i, prog: 0, need: c.tileCost(i).need }); } });   // 工事中（払いずみ）
+  (o.plan || []).forEach(function (i) { if (i >= 0 && i < N && !c.road[i] && !c.planAt[i] && !c.bAt[i]) { c.planAt[i] = 1; c.plan.push(i); } });
+  (o.pdg || []).forEach(function (a) { if (a[0] >= 0 && a[0] < N) c.pdg[a[0]] = a[1] & 15; });
   (o.land || []).forEach(function (i) { if (i >= 0 && i < N) c.landMe[i] = 1; });
   c.blds.forEach(function (b) { if (b.own === 'me') c.landMe[b.i] = 1; });
   (o.sites || []).forEach(function (a) {
