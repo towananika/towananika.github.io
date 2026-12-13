@@ -143,7 +143,7 @@ var W = City.W, H = City.H, N = City.N, DX = City.DX, DY = City.DY;
 var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 var $ = function (id) { return document.getElementById(id); };
 var zoneUI = null, city, ui = { tut: 0, tutT: 0 }, tool = 'look', speed = 1, dpr = 1, vw = 0, vh = 0;
-var cam = { x: 18.5 + City.OFF, y: 24.5 + City.OFF, z: 32 };
+var cam = { x: (18.5 + City.OFF) * City.SC, y: (24.5 + City.OFF) * City.SC, z: 20 };
 
 /* ---------- 読みこみ（セーブは消さない。版が古ければ City.migrate が直す） ---------- */
 function load() {
@@ -152,7 +152,7 @@ function load() {
     var oldV = o.city.v || 1;
     city = City.fromSave(o.city);
     ui.tut = o.tut || 0;
-    if (o.cam) { cam = o.cam; if (oldV < 7) { cam.x += City.OFF; cam.y += City.OFF; setTimeout(function () { toast('地図が広くなった（96×96）。あなたの町は真ん中にそのまま'); }, 1200); } }   // 地図が広がる前の町：カメラも町についていく
+    if (o.cam) { cam = o.cam; if (oldV < 7) { cam.x += City.OFF; cam.y += City.OFF; } if (oldV < 8) { cam.x *= City.SC; cam.y *= City.SC; cam.z /= City.SC; setTimeout(function () { toast('実寸になった（1マス10m）。あなたの町はそのまま'); }, 1200); } }   // 地図が広がる前の町：カメラも町についていく
   }
   if (!city) { city = new City((Math.random() * 1e9) | 0).startTown(); return; }
   var away = (Date.now() - (o.city.savedAt || Date.now())) / 1000;
@@ -196,7 +196,7 @@ function pull(id, force) {   // サーバーの町が新しければ（または
     if (!c) return false;
     var mine = city ? (city.toSave().savedAt || 0) : 0;
     if (!force && (x.city.savedAt || 0) <= mine) { svAt = o.at; return false; }
-    if (xv < 7 && city && city.toSave && x.cam) { cam = x.cam; cam.x += City.OFF; cam.y += City.OFF; }
+    if (xv < 8 && city && city.toSave && x.cam) { cam = x.cam; if (xv < 7) { cam.x += City.OFF; cam.y += City.OFF; } cam.x *= City.SC; cam.y *= City.SC; cam.z /= City.SC; }
     city = c; ui.tut = Math.max(ui.tut, x.tut || 0); svAt = o.at; city.dirty = 'now'; save(); if (zoneUI) zoneUI.onCityLoad(); lastPlan = null;
     return true;
   }).catch(function () { return false; });
@@ -285,7 +285,7 @@ function tileAt(px, py) {
 }
 
 /* 地面・水・木は別の絵にためておく（変わった時だけ描きなおす） */
-var TS = 24, ground = document.createElement('canvas');
+var TS = 12, ground = document.createElement('canvas');
 ground.width = W * TS; ground.height = H * TS;
 function hash(i, k) { var h = (i * 374761393 + k * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 function drawGround() {
@@ -421,11 +421,11 @@ function draw() {
   // 建物（影 → 体 → 屋根）
   var now = city.time;
   for (var k = 0; k < city.blds.length; k++) {
-    var b = city.blds[k], bx = b.i % W, by = (b.i / W) | 0;
-    if (bx < v[0] || bx > v[1] || by < v[2] || by > v[3]) continue;
+    var b = city.blds[k], bx = b.i % W, by = (b.i / W) | 0, bs = b.s || 1;
+    if (bx + bs < v[0] || bx > v[1] || by + bs < v[2] || by > v[3]) continue;
     var grow = Math.min(1, (now - b.born) / 0.45), e = grow < 1 ? 1 + Math.sin(grow * Math.PI) * 0.15 : 1;
     var size = [0, 0.6, 0.74, 0.86][b.lv] * e * Math.min(1, grow * 2), hgt = [0, 0.07, 0.13, 0.22][b.lv];
-    var cx = sx(bx + 0.5), cy = sy(by + 0.5), w = z * size;
+    var cx = sx(bx + bs / 2), cy = sy(by + bs / 2), w = z * bs * size; hgt *= bs;   // 建物は何マスもしめる（家・店 2×2＝20m、工場 3×3）
     ctx.fillStyle = 'rgba(40,60,40,.2)'; rr(cx - w / 2 + z * hgt, cy - w / 2 + z * hgt, w, w, z * 0.12); ctx.fill();
     ctx.fillStyle = bColor(b); rr(cx - w / 2, cy - w / 2, w, w, z * 0.12); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.35)';
@@ -445,27 +445,27 @@ function draw() {
   // あなたの建物の★
   for (var k2 = 0; k2 < city.blds.length; k2++) {
     var ob = city.blds[k2]; if (ob.own !== 'me') continue;
-    var ox = sx(ob.i % W + 0.5) + z * 0.3, oy = sy(((ob.i / W) | 0) + 0.5) - z * 0.3;
+    var obs = ob.s || 1, ox = sx(ob.i % W + obs / 2) + z * 0.3 * obs, oy = sy(((ob.i / W) | 0) + obs / 2) - z * 0.3 * obs;
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ox, oy, Math.max(5, z * 0.15), 0, 7); ctx.fill();
     ctx.fillStyle = '#ff8a5b'; ctx.font = '700 ' + Math.max(8, z * 0.22) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('★', ox, oy + 0.5);
   }
   // 工事中：土台・足場・進み・はたらくキャラ
   for (var q = 0; q < city.sites.length; q++) {
-    var st = city.sites[q], qx = sx(st.i % W + 0.5), qy = sy(((st.i / W) | 0) + 0.5), mine = st.own === 'me';
+    var st = city.sites[q], ss = st.s || 1, zs = z * ss, qx = sx(st.i % W + ss / 2), qy = sy(((st.i / W) | 0) + ss / 2), mine = st.own === 'me';
     if (!st.b) {
-      ctx.fillStyle = '#ead7b5'; rr(qx - z * 0.38, qy - z * 0.38, z * 0.76, z * 0.76, z * 0.1); ctx.fill();
-      ctx.setLineDash([z * 0.08, z * 0.06]); ctx.strokeStyle = '#b48a52'; ctx.lineWidth = Math.max(1, z * 0.03);
-      rr(qx - z * 0.3, qy - z * 0.3, z * 0.6 * Math.min(1, st.prog / st.need + 0.2), z * 0.6, z * 0.06); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#ead7b5'; rr(qx - zs * 0.38, qy - zs * 0.38, zs * 0.76, zs * 0.76, zs * 0.1); ctx.fill();
+      ctx.setLineDash([zs * 0.08, zs * 0.06]); ctx.strokeStyle = '#b48a52'; ctx.lineWidth = Math.max(1, zs * 0.03);
+      rr(qx - zs * 0.3, qy - zs * 0.3, zs * 0.6 * Math.min(1, st.prog / st.need + 0.2), zs * 0.6, zs * 0.06); ctx.stroke(); ctx.setLineDash([]);
     }
-    ctx.strokeStyle = 'rgba(36,48,63,.15)'; ctx.lineWidth = Math.max(2, z * 0.07);
-    ctx.beginPath(); ctx.arc(qx, qy, z * 0.44, 0, 7); ctx.stroke();
+    ctx.strokeStyle = 'rgba(36,48,63,.15)'; ctx.lineWidth = Math.max(2, zs * 0.07);
+    ctx.beginPath(); ctx.arc(qx, qy, zs * 0.44, 0, 7); ctx.stroke();
     ctx.strokeStyle = mine ? '#ff8a5b' : '#4cc38a';
-    ctx.beginPath(); ctx.arc(qx, qy, z * 0.44, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, st.prog / st.need)); ctx.stroke();
-    var bob = Math.abs(Math.sin(performance.now() / 160 + st.i)) * z * 0.06, hx = qx + z * 0.12, hy = qy + z * 0.05 - bob;
-    ctx.fillStyle = mine ? '#ff8a5b' : '#3d8bfd'; rr(hx - z * 0.08, hy, z * 0.16, z * 0.18, z * 0.05); ctx.fill();
-    ctx.fillStyle = '#ffe0bd'; ctx.beginPath(); ctx.arc(hx, hy - z * 0.07, z * 0.075, 0, 7); ctx.fill();
-    ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(hx, hy - z * 0.1, z * 0.075, Math.PI, 0); ctx.fill();
-    if (mine) { ctx.fillStyle = '#24303f'; ctx.font = '700 ' + Math.max(9, z * 0.2) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('あなた', qx, qy - z * 0.56); }
+    ctx.beginPath(); ctx.arc(qx, qy, zs * 0.44, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, st.prog / st.need)); ctx.stroke();
+    var bob = Math.abs(Math.sin(performance.now() / 160 + st.i)) * zs * 0.06, hx = qx + zs * 0.12, hy = qy + zs * 0.05 - bob;
+    ctx.fillStyle = mine ? '#ff8a5b' : '#3d8bfd'; rr(hx - zs * 0.08, hy, zs * 0.16, zs * 0.18, zs * 0.05); ctx.fill();
+    ctx.fillStyle = '#ffe0bd'; ctx.beginPath(); ctx.arc(hx, hy - zs * 0.07, zs * 0.075, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(hx, hy - zs * 0.1, zs * 0.075, Math.PI, 0); ctx.fill();
+    if (mine) { ctx.fillStyle = '#24303f'; ctx.font = '700 ' + Math.max(9, zs * 0.2) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('あなた', qx, qy - zs * 0.56); }
   }
 
   // 歩く人（近い通勤は歩く。本人「シティには歩行者も要る」）
@@ -484,7 +484,7 @@ function draw() {
     var lanes2 = Math.min(city.road[a2] || 1, city.road[b2] || 1), off2 = lanes2 > 1 ? 0.13 + car.lane * 0.2 : 0.16;
     var nl = Math.hypot(dx, dy) || 1, px2 = sx(ax + 0.5 + dx * t - dy / nl * off2), py2 = sy(ay + 0.5 + dy * t + dx / nl * off2);
     ctx.save(); ctx.translate(px2, py2); ctx.rotate(Math.atan2(dy, dx));
-    var L = z * 0.3, Wd = z * 0.16;
+    var L = z * 0.45, Wd = z * 0.22;   // 車は約4.5m（1マス10m）
     ctx.fillStyle = 'rgba(0,0,0,.18)'; rr(-L / 2 + 1.5, -Wd / 2 + 1.5, L, Wd, Wd * 0.35); ctx.fill();
     ctx.fillStyle = car.col; rr(-L / 2, -Wd / 2, L, Wd, Wd * 0.35); ctx.fill();
     ctx.fillStyle = 'rgba(36,48,63,.45)'; rr(L * 0.05, -Wd * 0.34, L * 0.22, Wd * 0.68, Wd * 0.15); ctx.fill();
@@ -511,7 +511,7 @@ function draw() {
   // 建てられる土地（建物モードで道具を持っている時）
   if (BUILD[tool]) {
     ctx.fillStyle = 'rgba(255,138,91,.35)';
-    for (var y3 = v[2]; y3 <= v[3]; y3++) for (var x3 = v[0]; x3 <= v[1]; x3++) if (city.lotOK(y3 * W + x3, 'me')) { ctx.beginPath(); ctx.arc(sx(x3 + 0.5), sy(y3 + 0.5), Math.max(2, z * 0.08), 0, 7); ctx.fill(); }
+    for (var y3 = v[2]; y3 <= v[3]; y3++) for (var x3 = v[0]; x3 <= v[1]; x3++) if (city.lotOK(y3 * W + x3, 'me', City.fp(BUILD[tool][0], BUILD[tool][1]))) { ctx.beginPath(); ctx.arc(sx(x3 + 0.5), sy(y3 + 0.5), Math.max(2, z * 0.08), 0, 7); ctx.fill(); }
   }
   // 道路の工事：予定（うすい点線）・工事中（進みの輪と作業員）
   ctx.setLineDash([z * 0.1, z * 0.08]); ctx.strokeStyle = 'rgba(90,98,113,.55)'; ctx.lineWidth = Math.max(1, z * 0.05);
@@ -728,9 +728,10 @@ function orderRoad(tl) {
 }
 function askClear(pv) {   // 道の上の建物：立ち退き料を見せて、こわすか聞く
   var tl = pv.tiles, cl = pv.clear, fee = 0, mine = 0, res = 0;
-  cl.forEach(function (i) { var b = city.bAt[i]; if (b && b.own !== 'me') { fee += City.COMP[b.lv]; res++; } else mine++; });
+  var seen = [];
+  cl.forEach(function (i) { var b = city.bAt[i] || city.siteAt[i]; if (seen.indexOf(b) >= 0) return; seen.push(b); if (city.bAt[i] && b.own !== 'me') { fee += City.COMP[b.lv]; res++; } else mine++; });
   var road = city.planMoney(tl.filter(function (i) { return cl.indexOf(i) < 0; }));
-  sheet('<h4>道の上に建物が ' + cl.length + ' つ</h4><p class="reg">住民の建物 ' + res + '・あなたの建物や工事中 ' + mine + '。住民の建物は立ち退き料を払ってこわす。</p><div class="say">立ち退き料 ' + fee + '金 ＋ 道路の工事 約' + road + '金</div>', [
+  sheet('<h4>道の上に建物が ' + seen.length + ' つ</h4><p class="reg">住民の建物 ' + res + '・あなたの建物や工事中 ' + mine + '。住民の建物は立ち退き料を払ってこわす。</p><div class="say">立ち退き料 ' + fee + '金 ＋ 道路の工事 約' + road + '金</div>', [
     ['こわして道を引く', function () {
       if (city.me.money < fee) { toast('立ち退き料（' + fee + '金）が足りない'); return; }
       for (var k = 0; k < cl.length; k++) city.removeAt(cl[k]);
