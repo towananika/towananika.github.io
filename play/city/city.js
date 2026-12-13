@@ -17,7 +17,7 @@ var POP = [0, 4, 12, 30], JOBS = [0, 5, 14, 34];
 var STAGES = [
   { name: '村', pop: 0 }, { name: '町', pop: 100 }, { name: '市', pop: 600 }, { name: '大都市', pop: 2000 }
 ];
-var SAVE_VER = 5;
+var SAVE_VER = 6;
 // 建物はキャラが自分のお金と手間で建てる（本人 2026-12-13）。[種類][段階] = お金、TIME = 手間（秒）
 var COST = [[0, 30, 80, 200], [0, 40, 100, 240]];
 /* 時間（本人 2026-12-13「時間システムを導入。道路をしくとか、建物をたてるときの本当にかかる時間の目安を適用する」、カード「現実1分＝ゲーム1週間」）
@@ -92,7 +92,7 @@ function City(seed) {
   this.plan = []; this.planAt = new Uint8Array(N); this.pdg = new Uint8Array(N); this.work = [];
   this.me.pay = 1.2;                                            // あなたが出す給料（0.9 安め・1.2 ふつう・1.5 高め）
   this.waitWhy = '';
-  this.town = { money: 100, inc: 0, exp: 0 }; this.taxRate = 0; this.taxMood = 1; this.walkers = [];   // 町の財布・税・歩く人
+  this.town = { money: 100, inc: 0, exp: 0 }; this.taxRate = 0; this.taxMood = 1; this.tax = { biz: 0, prop: 0, car: 0 }; this.taxIn = { inc: 0, biz: 0, prop: 0, car: 0 }; this.walkers = [];   // 町の財布・税・歩く人
 }
 var P = City.prototype;
 
@@ -515,14 +515,23 @@ P.econ = function (dt) {
   var vac = this.vacancy(), target = Math.max(0.5, Math.min(2.5, 1 + (0.06 - vac.rate) * 8 + (pop ? Math.max(-0.5, Math.min(1, jobs / pop - 1)) * 0.5 : 0)));
   this.rentMul = (this.rentMul || 1) + (target - (this.rentMul || 1)) * (1 - Math.pow(0.5, scale / 5));
   var days = Math.max(0, dt) / DAY, moves = [];
-  var townInc = 0, me = 0, give = function (bb, v) { if (bb.own === 'me') me += v; else bb.m = Math.max(0, (bb.m || 0) + v); };
+  /* 税の種類（本人 2026-12-13「税を詳細に加える。また、車販売とかに税を上げ、車を抑えることもできる」）：
+     所得税 taxRate（住民の給料）・事業税 tax.biz（店・工場のもうけ）・固定資産税 tax.prop（建物の値打ち、持ち主が払う）・車の税 tax.car（車を使う通勤ごと。高いと車を使う人がへる） */
+  var TX = this.tax || (this.tax = { biz: 0, prop: 0, car: 0 }), got = { inc: 0, biz: 0, prop: 0 };
+  var bizT = Math.max(0, Math.min(0.3, TX.biz || 0)), propT = Math.max(0, Math.min(0.3, TX.prop || 0));
+  this.bizMood = 1 - bizT * (0.5 / 0.3);                        // 事業税が高いと店・工場がふえにくい（30%で0.5倍）
+  var townInc = 0, me = 0, give = function (bb, v) {
+    if (v > 0 && bb.own !== 'me' && bb.t === 1) { var bt2 = v * bizT; v -= bt2; me += bt2; got.biz += bt2; }
+    if (bb.own === 'me') me += v; else bb.m = Math.max(0, (bb.m || 0) + v);
+  };
   for (i = 0; i < homes.length; i++) {
     b = homes[i][0]; n = homes[i][1];
     var bt = zn ? this.zoneTaxRateAt(b.i, tax * 100) / 100 : tax;   // 区域の税率（なければ町の税率）
     var wage = n * 3 * emp * scale, tx = wage * bt, rent = n * this.rentOf(b) * scale, shop = n * scale;
-    me += tx; if (zn && tx > 0) this.zoneRecordMoney(b.i, tx, 0);
+    var pt = b.own === 'me' ? 0 : COST[0][b.lv] * propT * 0.02 * scale * (b.cond === undefined ? 1 : 0.5 + 0.5 * b.cond);   // 固定資産税（古いほど安い）
+    me += tx + pt; got.inc += tx; got.prop += pt; if (zn && tx + pt > 0) this.zoneRecordMoney(b.i, tx + pt, 0);
     if (b.own === 'me') me += rent; else townInc += rent;
-    var avail = (b.m || 0) + wage - tx - rent - shop, need = n * UPKEEP * scale;   // 修繕費：住民が所得から払う
+    var avail = (b.m || 0) + wage - tx - pt - rent - shop, need = n * UPKEEP * scale;   // 修繕費：住民が所得から払う
     var fix = Math.min(Math.max(0, avail), need); this.aging(b, days, need > 0 ? fix / need : 0);   // 空き家はだれも手入れしない
     var left = avail - need;
     if (left < 0 && n > 0) moves.push(b);   // 払えない：安い家へ引っ越す（なければ町を出る）
@@ -533,7 +542,9 @@ P.econ = function (dt) {
   for (i = 0; i < works.length; i++) {
     var e = works[i][1] * fill;
     give(works[i][0], e * (3.6 * (0.6 + 0.4 * this.h) - 3) * scale);
-    var wb = works[i][0], need = JOBS[wb.lv] * UPKEEP * 0.5 * scale;   // 仕事場の修繕費は店・工場のお金から（あなたの建物はあなたの金から）
+    var wb = works[i][0];
+    if (wb.own !== 'me' && propT) { var wpt = Math.min(Math.max(0, wb.m || 0), COST[1][wb.lv] * propT * 0.02 * scale); wb.m -= wpt; me += wpt; got.prop += wpt; }
+    var need = JOBS[wb.lv] * UPKEEP * 0.5 * scale;   // 仕事場の修繕費は店・工場のお金から（あなたの建物はあなたの金から）
     var pay = wb.own === 'me' ? need : Math.min(Math.max(0, wb.m || 0), need);
     if (wb.own === 'me') me -= pay; else wb.m = (wb.m || 0) - pay;
     this.aging(wb, days, need > 0 ? pay / need : 1);
@@ -543,6 +554,9 @@ P.econ = function (dt) {
   if (zn && this.town.money + townInc >= townExp) for (i = 0; i < rts.length; i++) this.zoneRecordMoney(rts[i], 0, 0.03 * scale);
   this.town.money = Math.max(0, this.town.money + townInc - townExp);
   this.me.money = Math.max(0, this.me.money + me);
+  var ti = this.taxIn || (this.taxIn = { inc: 0, biz: 0, prop: 0, car: 0 }), ta = 1 - Math.pow(0.9, scale * 20);
+  ti.inc += (got.inc / scale - ti.inc) * ta; ti.biz += (got.biz / scale - ti.biz) * ta; ti.prop += (got.prop / scale - ti.prop) * ta;
+  ti.car += ((this.carGot || 0) / scale - ti.car) * ta; this.carGot = 0;
   var a = 1 - Math.pow(0.9, scale * 20);
   this.town.inc += (townInc / scale - this.town.inc) * a; this.town.exp += (townExp / scale - this.town.exp) * a;
 };
@@ -605,7 +619,7 @@ P.grow = function (rate) {
       b.m -= COST[b.t][b.lv + 1]; b.busy = true; this.startSite(b.i, b.t, b.lv + 1, b.kind, 0, b, b); free--; continue;
     }
     // 家族・のれん分け：となりに同じ種類をもう1軒
-    var t = b.t; if (t === 0 && jobs < pop * 0.7) continue; if (t === 1 && jobs > pop * 1.3) continue;
+    var t = b.t; if (t === 0 && jobs < pop * 0.7) continue; if (t === 1 && (jobs > pop * 1.3 || this.r() > (this.bizMood === undefined ? 1 : this.bizMood))) continue;
     if ((b.m || 0) >= COST[t][1] * 1.5) {
       var j = this.freeSpot(rt);
       if (j >= 0 && this.lotOK(j)) { b.m -= COST[t][1]; b.busy = true; this.startSite(j, t, 1, (this.r() * 4) | 0, 0, b); free--; }
@@ -646,7 +660,13 @@ P.trips = function (dt) {
     }
     var near = Math.abs(best.i % W - h.i % W) + Math.abs(((best.i / W) | 0) - ((h.i / W) | 0)) <= 6;   // 近い通勤は歩く
     var go = this.r() < 0.5, A = go ? h : best, B = go ? best : h;
-    if (!(near && this.spawnWalker(A, B))) this.spawnCar(A, B, h, best);
+    if (near && this.spawnWalker(A, B)) continue;
+    var carT = Math.max(0, Math.min(0.3, (this.tax && this.tax.car) || 0));
+    if (carT && this.r() < carT * 2.4) {   // 車の税が高いと車を持たない人がふえる（30%で約7割が車をやめる）：歩ける距離なら歩き、遠ければ出かけない
+      if (Math.abs(best.i % W - h.i % W) + Math.abs(((best.i / W) | 0) - ((h.i / W) | 0)) <= 12) this.spawnWalker(A, B);
+      this.total.noCar = (this.total.noCar || 0) + 1; continue;
+    }
+    if (this.spawnCar(A, B, h, best) && carT) { var ct = carT * 2; this.me.money += ct; this.carGot = (this.carGot || 0) + ct; }   // 車の税はあなたに入る
   }
 };
 P.step = function (dt) {
@@ -708,7 +728,7 @@ P.toSave = function () {
   var dg = []; for (var k = 0; k < N; k++) if (this.dg[k]) dg.push([k, this.dg[k]]);
   return { v: SAVE_VER, seed: this.seed, road: road, sig: sig, dg: dg,
     b: this.blds.map(function (b) { return [b.i, b.t, b.lv, b.kind, Math.round(b.m || 0), b.own === 'me' ? 1 : 0, occ(b), Math.round((b.cond === undefined ? 1 : b.cond) * 1000)]; }),
-    rm: Math.round((this.rentMul || 1) * 1000) / 1000,
+    rm: Math.round((this.rentMul || 1) * 1000) / 1000, tx: { biz: this.tax.biz, prop: this.tax.prop, car: this.tax.car },
     sites: this.sites.map(function (s) { return [s.i, s.t, s.lv, s.kind, s.own === 'me' ? 1 : 0, Math.round(s.prog), s.b ? 1 : 0]; }),
     me: { money: Math.floor(this.me.money), pay: this.me.pay }, town: Math.floor(this.town.money), tax: this.taxRate,
     plan: this.plan.slice(), work: this.work.map(function (w) { return w.i; }),
@@ -728,6 +748,7 @@ function migrate(o) {
   }
   if (o.v === 2) { o.dg = []; o.v = 3; }   // v2 → v3：ナナメ（カーブ）のつながりを足す
   if (o.v === 3) { o.zones = []; o.zoneNextId = 1; o.v = 4; }   // v3 → v4：区域を足す（ほかはそのまま）
+  if (o.v === 5) { o.tx = { biz: 0, prop: 0, car: 0 }; o.v = 6; }   // v5 → v6：税の種類（事業税・固定資産税・車の税。はじめは0%）
   if (o.v === 4) { o.b = (o.b || []).map(function (a) { return a.slice(0, 6).concat([a[1] === 0 ? POP[a[2]] || 0 : 0, 1000]); }); o.rm = 1; o.v = 5; }   // v4 → v5：住んでいる人・建物の状態（みな満室・新品から）
   return o;
 }
@@ -756,7 +777,7 @@ City.fromSave = function (o) {
   for (var j = 0; j < N; j++) if (c.road[j]) c.tree[j] = 0;
   if (o.town !== undefined) c.town.money = o.town; c.taxRate = o.tax || 0;
   c.h = o.h || 1; c.maxStage = o.maxStage || 0; c.total = o.total || c.total; c.time = o.time || 0;
-  c.started = o.started || Date.now(); c.rentMul = o.rm || 1;
+  c.started = o.started || Date.now(); c.rentMul = o.rm || 1; var tx = o.tx || {}; c.tax = { biz: +tx.biz || 0, prop: +tx.prop || 0, car: +tx.car || 0 };
   c.zoneLoad(o);
   return c;
 };
@@ -834,6 +855,9 @@ City.fromSave = function (o) {
     }
     z.name=n;z.cells=out.sort(function(a,b){return a-b;});z.taxRate=t;z.planner=kind;z.auto=auto;
     this._zoneCursor[z.id]=0; this.zoneReindex(); return {ok:true,zone:zoneCopy(z)};
+  };
+  P.zoneDelete = function(id) {   // 区域をなくす（町の道路・建物はそのまま）
+    var z=this.zoneGet(id);if(!z)return false;this.zones.splice(this.zones.indexOf(z),1);delete this._zoneCursor[id];this.zoneReindex();return true;
   };
   P.zoneConfigure = function(id,opts) {
     var z=this.zoneGet(id);return z ? this.zoneSet(id,z.cells,opts) : error('区域がありません');
