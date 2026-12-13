@@ -73,6 +73,19 @@ const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElem
       await p.goto(B + 'univ/learn/#dash'); await p.reload(); await ready(p);
       ok(await p.$$eval('.dsmiss', a => a.length) === 1, 'ダッシュボードに誤答ノートが出る');
       if (process.env.SHOT) { await p.setViewportSize({ width: 390, height: 844 }); await p.screenshot({ path: process.env.SHOT, fullPage: true }); }   // SHOT=ファイル名 で、スマホ幅のダッシュボードを撮る
+      // ライブラリ（計画 16〜20）：横断検索 → 本文を読む → ノートを書く → ノート一覧。知識図鑑に合格した講の語。前提知識の箱
+      await p.goto(B + 'univ/learn/#know/find'); await p.reload(); await ready(p);
+      await p.fill('#kwQ', 'loneliness'); await p.waitForTimeout(900);
+      const nres = await p.$$eval('.kwr', a => a.length); ok(nres >= 3, '横断検索（loneliness）', nres + ' 件');
+      const j0 = await p.$eval('[data-read]', b => b.dataset.read); await p.click('[data-read]'); await p.waitForTimeout(300);
+      const rd = await p.evaluate(j => { const el = document.getElementById('kwr' + j); return { txt: el && el.innerText.length, ta: !!(el && el.querySelector('textarea')) }; }, j0);
+      if (rd.ta) { await p.evaluate(j => { document.querySelector('#kwr' + j + ' details').open = true; }, j0); await p.fill('#kwr' + j0 + ' textarea[data-f="e"]', 'テスト：自分の言葉の説明'); await p.waitForTimeout(900); }
+      const nt = await p.evaluate(() => Object.values(window.__T.S.note || {}).map(n => n.e));
+      ok(rd.txt > 200 && nt.includes('テスト：自分の言葉の説明'), '本文を読む（講を始めずに）・ノートが保存される');
+      await p.click('[data-ktab="note"]'); await p.waitForTimeout(300); ok(await p.$$eval('.kn', a => a.length) === 1, 'ノートの一覧');
+      await p.click('[data-ktab="dict"]'); await p.waitForTimeout(300); const nd = await p.$$eval('.kd', a => a.length); ok(nd >= 1, '知識図鑑に合格した講の語がたまる', nd + ' 語');
+      await p.click('[data-ktab="map"]'); await p.waitForTimeout(300); await p.click('[data-map="all"]'); await p.waitForTimeout(500); const nm2 = await p.$$eval('.kmap', a => a.length); ok(nm2 >= 1, 'つながり（分野をまたぐ語）', nm2 + ' 語');
+      await p.goto(B + 'univ/learn/#course/eco310'); await p.reload(); await ready(p); ok(!!(await p.$('.kpre')), '前提知識の箱（ECO 310）');
       const k = 'la|' + uid, rec = await p.evaluate(k => ({ mem: window.__T.S.units[k], saved: ((JSON.parse(localStorage.getItem('towana-lang-v1') || '{}')).units || {})[k] }), k);
       ok(uid && rec.mem >= 2 && rec.saved === rec.mem, '入学 → 講 → 全問正解で合格が記録・保存される', k + ' ★' + rec.mem);
       await p.goto(B + 'univ/learn/#home'); await ready(p);
