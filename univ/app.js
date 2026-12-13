@@ -181,6 +181,11 @@
         // 講ごとの免除（S.exm：新しいほう）・最後に合格した日（S.lp：新しいほう）（2026-12-12）
         if (r.exm) { S.exm = S.exm || {}; Object.entries(r.exm).forEach(([k, v]) => { const a = S.exm[k]; if (!a || (v.d || '') > (a.d || '')) S.exm[k] = v; }); }
         if (r.lp) { S.lp = S.lp || {}; Object.entries(r.lp).forEach(([k, v]) => { if (!S.lp[k] || v > S.lp[k]) S.lp[k] = v; }); }
+        // 生涯学習基盤（2026-12-13）：誤答ノート S.miss・理解度の自己評価 S.lv（新しいほう）、日ごとの正答 S.dq（多いほう）、履修予定と目標 S.pl（あとで変えたほう）
+        if (r.miss) { S.miss = S.miss || {}; Object.entries(r.miss).forEach(([k, v]) => { const a = S.miss[k]; if (!a || (v.d || '') > (a.d || '') || ((v.d || '') === (a.d || '') && (v.n || 0) > (a.n || 0))) S.miss[k] = v; }); }
+        if (r.lv) { S.lv = S.lv || {}; Object.entries(r.lv).forEach(([k, v]) => { const a = S.lv[k]; if (!a || (v.d || '') > (a.d || '')) S.lv[k] = v; }); }
+        if (r.dq) { S.dq = S.dq || {}; Object.entries(r.dq).forEach(([d, v]) => { const a = S.dq[d]; if (!a || v[1] > a[1]) S.dq[d] = v; }); }
+        if (r.pl && (!S.pl || (r.pl.at || 0) > (S.pl.at || 0))) S.pl = r.pl;
         if (r.passOn) { S.passOn = S.passOn || {}; Object.entries(r.passOn).forEach(([k, v]) => { if (!S.passOn[k] || v < S.passOn[k]) S.passOn[k] = v; }); }
         S.ntry = max(S.ntry, r.ntry);
         if (r.done) S.done = Object.assign({}, r.done, S.done);
@@ -244,8 +249,20 @@
   function noteAnswer(q, ok) {
     S.qt = S.qt || {}; S.hr = S.hr || {};
     stat2(S.qt, q.type, ok); stat2(S.hr, String(new Date().getHours()), ok);
+    S.dq = S.dq || {}; stat2(S.dq, today(), ok);   // 日ごとの正答（学習統計の正答率の推移。2026-12-13 計画 15）
     S.recent = (S.recent || []).concat(ok ? 1 : 0).slice(-40);
     if (q.type === 'speak' && ok) logAdd('ko');
+  }
+  /* 誤答ノート（2026-12-13 計画 11）：まちがえた問いを、その時の問い・自分の答え・正解・なぜの写しといっしょに S.miss[問いのキー] に残す（版が変わっても、その時の形で読める）。
+     あとで正解したら ok に日付。新しい200問まで。次の復習日は S.items（間隔反復）から */
+  function missNote(q, ok, btn) {
+    const it = q && q.it; if (!it || !it.k) return; const M = S.miss = S.miss || {};
+    if (ok) { if (M[it.k]) M[it.k].ok = today(); return; }
+    const cl = (x, n) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n);
+    let mine = R.wrongTxt || (btn ? btn.textContent : '') || ((document.getElementById('tin') || {}).value || ''); const o = (q.opts || []).find(o => String(mine).endsWith(String(o))); if (o) mine = o;
+    const a = M[it.k] || { n: 0 };
+    M[it.k] = { n: (a.n || 0) + 1, d: today(), c: S.lang, u: it.unit || a.u, q: cl(q.prompt || q.label || it.q, 200), a: cl(q.answer, 120), m: cl(mine, 120), w: cl(q.why || it.why || it.def, 240) };
+    const ks = Object.keys(M); if (ks.length > 200) ks.sort((x, y) => (M[x].d < M[y].d ? -1 : 1)).slice(0, ks.length - 200).forEach(x => { delete M[x]; });
   }
   const accOf = k => { const a = (S.qt || {})[k]; return a && a[1] >= 6 ? a[0] / a[1] : null; };
   function pickT(list) {   // 正答率が低い形ほど出やすく（最大で約2倍）
@@ -376,7 +393,7 @@
   }
   if (hasSynth) {
     loadVoices();
-    try { speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (!R) { if (view === 'chart') { route(); } else if (PAGE === 'learn' && !/^(transcript|mypage|syllabus|course|entrance-report|register|aptitude|tree)/.test(curHash())) home(); } }); } catch (e) { /* 古いブラウザ */ }
+    try { speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (!R) { if (view === 'chart') { route(); } else if (PAGE === 'learn' && !/^(dash|status|grad|transcript|mypage|syllabus|course|entrance-report|register|aptitude|tree)/.test(curHash())) home(); } }); } catch (e) { /* 古いブラウザ */ }
   }
   const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* なし */ } };
 
@@ -2327,9 +2344,9 @@
     const nav = document.getElementById('tabs'); if (!nav) return;
     const p = pack(), [k, a2] = curHash().split('/');
     // 自分の学科のページ（学科紹介・教育課程）も学習ページの中から見るので、タブを出したまま「授業」に
-    const on = !R && !document.body.classList.contains('focus') && !!p && isUni(p) && phase(p) !== 'new' && (['home', 'review', 'map', 'register', 'transcript', 'status', 'grad', 'mypage', 'syllabus', 'course', 'entrance-report', 'aptitude', 'tree'].includes(k) || (k === 'dept' && a2 === p.id));
+    const on = !R && !document.body.classList.contains('focus') && !!p && isUni(p) && phase(p) !== 'new' && (['home', 'dash', 'review', 'map', 'register', 'transcript', 'status', 'grad', 'mypage', 'syllabus', 'course', 'entrance-report', 'aptitude', 'tree'].includes(k) || (k === 'dept' && a2 === p.id));
     document.body.classList.toggle('tabbed', on); nav.hidden = !on; if (!on) return;
-    const cur = k === 'syllabus' || k === 'dept' || k === 'register' || k === 'course' || k === 'review' || k === 'map' ? 'home' : k === 'entrance-report' ? 'transcript' : k;
+    const cur = k === 'dash' || k === 'syllabus' || k === 'dept' || k === 'register' || k === 'course' || k === 'review' || k === 'map' ? 'home' : k === 'entrance-report' ? 'transcript' : k;
     nav.innerHTML = TABS.map(([id, l, d]) => `<a href="${urlOf(id)}" data-tab="${id}" ${id === cur ? 'class="on" aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg><span>${uiLang() === 'ja' ? l[0] : l[1]}</span></a>`).join('');
     nav.querySelectorAll('a').forEach(a => a.onclick = e => {
       e.preventDefault(); if (R) return; window.scrollTo(0, 0);
@@ -2911,7 +2928,7 @@
     const q = R.qs[R.i], secs = (Date.now() - R.t0) / 1000;
     // まちがえたら、答えを見せる前に一度だけもう一度（自分で思い出すほうが残る）。2回目の正解は復習に戻す
     if (!ok && q.opts && q.opts.length > 2 && !R.retried && (R.mode === 'unit' || R.mode === 'review')) {
-      R.retried = true; if (!(R.pre && R.pre === btn)) sfx.bad(); buzz(30);
+      R.retried = true; R.wrongTxt = btn ? btn.textContent : ''; if (!(R.pre && R.pre === btn)) sfx.bad(); buzz(30);
       if (btn) { btn.classList.add('wrong'); btn.disabled = true; }
       const h = document.getElementById('hinttext'); if (h) { h.textContent = t('おしい！ もう一度。'); h.hidden = false; }
       return;
@@ -2919,7 +2936,7 @@
     R.done = true;
     const second = R.retried && ok; if (second) ok = false;
     if (R.mode !== 'place' && !(R.pre && R.pre === btn)) { if (second) sfx.good(1); else if (ok) sfx.good(R.combo + 1); else sfx.bad(); }   // 音は記録・保存より先に（押した瞬間に鳴るように）   // 記録（復習）では「まちがい」のまま。点は半分（下）
-    if (R.mode !== 'place' && R.mode !== 'pre') { record(q.it, ok); noteAnswer(q, ok); }   // はじめの力チェックも、まだ習っていないので復習に入れない   // 力テストは習っていない語も出るので、復習には入れない
+    if (R.mode !== 'place' && R.mode !== 'pre') { record(q.it, ok); noteAnswer(q, ok); missNote(q, ok, btn); }   // はじめの力チェックも、まだ習っていないので復習に入れない   // 力テストは習っていない語も出るので、復習には入れない
     let gain = 0, fast = false;
     if (ok) {
       R.ok++; R.combo++; R.maxCombo = Math.max(R.maxCombo, R.combo);
@@ -3250,6 +3267,7 @@
       else { const weakG = fin.goals.map((g, i) => g[1] < g[2] ? i : -1).filter(i => i >= 0); a.textContent = t('弱い目標を復習'); a.onclick = () => startGoalReview(fsj.id, weakG); }
     }
     else document.getElementById('again').onclick = () => mode === 'unit' ? (star >= 2 ? (nextU ? startUnit(nextU.id) : home()) : startUnit(unit.id)) : mode === 'test' ? startTest(lvl.id) : (reviewList().length ? startReview() : home());
+    if (mode === 'unit' && isUni(p0) && window.TW_DASH) { try { window.TW_DASH.lvAsk(twApi(), unit); } catch (e) { /* なし */ } }   // 理解度の自己評価（計画 12）
     R = null;
     window.scrollTo(0, 0);
   }
@@ -5038,7 +5056,7 @@
   const SUB = (PSUB[PAGE] && PSUB[PAGE].some(x => x[0] === TW1)) || (PAGE === 'admissions' && TW1 === 'apply') ? TW1 : '';   // 出願は入学の下 /univ/admissions/apply/（2026-12-06 ひびき「入学ページと学習ページを区分する」）
   const SUB2 = SUB && KIDS[PAGE] && KIDS[PAGE][SUB] && KIDS[PAGE][SUB].some(x => x[0] === TW2) ? TW2 : '';
   const BASE = new URL(PAGE === 'univ' ? './' : SUB2 ? '../../../' : SUB ? '../../' : '../', location.href).pathname.replace(/index\.html$/, '');
-  const LEARN_K = ['home', 'review', 'map', 'register', 'transcript', 'status', 'grad', 'mypage', 'syllabus', 'course', 'entrance-report', 'aptitude', 'tree'];
+  const LEARN_K = ['home', 'dash', 'review', 'map', 'register', 'transcript', 'status', 'grad', 'mypage', 'syllabus', 'course', 'entrance-report', 'aptitude', 'tree'];
   const pageOf = h => { const k = String(h || '').split('/')[0]; return LEARN_K.includes(k) ? 'learn' : k === 'dept' ? 'dept' : UPG.includes(k) ? k : 'univ'; };
   const hashIn = h => pageOf(h) === 'dept' ? String(h).split('/')[1] || '' : UPG.includes(pageOf(h)) ? '' : h || '';
   const urlOf = h => { const pg = pageOf(h), x = hashIn(h), sb = UPG.includes(pg) ? String(h).split('/').slice(1, 3).filter(Boolean).join('/') : ''; return BASE + (pg === 'univ' ? '' : pg + '/') + (sb ? sb + '/' : '') + (x ? '#' + x : ''); };
@@ -5069,6 +5087,7 @@
       if (!k && ok && PAGE === 'learn') return home();
       if (k === 'dept' && PACKS[arg] && isUni(PACKS[arg])) return deptPage(arg);
       if (k === 'review' && ok) return reviewPage();
+      if (k === 'dash' && ok) return dashPage();
       if (k === 'map' && ok) return mapPage(arg);
       if (k === 'register' && ok) return regScreen();
       if (k === 'transcript' && ok) return arg === 'import' ? importPage() : arg === 'me' ? selfPage() : transcript();
@@ -5092,6 +5111,16 @@
     if (!isUni(p)) return null; const r = regOf(p), d = (r.dates || {})[r.term];
     if (!r.terms[r.term] || !r.terms[r.term].length || r.closed[r.term] || !d || !(d.e < today())) return null;
     const c = closeTerm(p); save(); return c;
+  }
+  /* 学習ダッシュボード（2026-12-13 生涯学習基盤の計画 08・09・11〜15）：中身は js/dash.js（新しい機能は別のファイルに。計画 02）。
+     ここは画面の枠と、dash.js に渡す小さな窓口（twApi）だけ */
+  const twApi = () => ({ S, p: pack(), t, esc, nm, today, shiftDay, regOf, infoOf, sjInfo, subjectDone, earned, knowU, passed, reviewList, nextUnit, startUnit, startReview, save, GAP, KEEP, courseScreen, urlOf, home });
+  function dashPage() {
+    clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('dash');
+    const A = twApi();
+    app.innerHTML = `<section class="home transcript gr2 dash"><div class="where"><button class="back" id="dsBack">← <span class="ql">${t('マイ学習')}</span></button><b class="tt">${t('学習ダッシュボード')}</b></div>${window.TW_DASH ? window.TW_DASH.html(A) : ''}</section>`;
+    document.getElementById('dsBack').onclick = home; if (window.TW_DASH) window.TW_DASH.bind(A, dashPage);
+    paintTabs(); window.scrollTo(0, 0);
   }
   function home() {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead();
@@ -5131,6 +5160,7 @@
             ${SHOW_LV ? `<div class="xpbar"><span style="width:${Math.round((xp - a) / (b - a) * 100)}%"></span></div>` : ''}
           </div>
           ${p.levels ? `<button class="back tr-b" id="toTr">${grName()}</button>` : ''}
+          ${uni && window.TW_DASH ? `<a class="back tr-b" href="${urlOf('dash')}">📊 ${t('ダッシュボード')}</a>` : ''}
         </div>
         ${uni ? uniSide(p) : ''}
         <div class="modes">
