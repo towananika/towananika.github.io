@@ -78,6 +78,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <div title="ゲームの日付（現実1分＝ゲーム1週間）"><span>日付</span><b id="date"></b></div>
     <div><span>人口</span><b id="pop">0</b></div>
     <div hidden><span>仕事</span><b id="jobs">0</b></div>
+    <div title="家賃の高さ（空き部屋と仕事の数＝需要と供給で決まる）"><span>家賃</span><b id="rent">×1.0</b></div>
     <div title="町の財布（家賃が入り、道路の維持費が出る）"><span>町</span><b id="town">0</b></div>
     <div><span>渋滞</span><i class="jam"><i id="jamBar"></i></i> <b id="jam">0%</b></div>
   </div>
@@ -358,6 +359,9 @@ function draw() {
     if (b.lv === 1) { rr(cx - w * 0.3, cy - w * 0.3, w * 0.6, w * 0.22, z * 0.05); ctx.fill(); }
     else if (b.lv === 2) { rr(cx - w * 0.34, cy - w * 0.34, w * 0.68, w * 0.68, z * 0.08); ctx.fill(); ctx.fillStyle = bColor(b); rr(cx - w * 0.24, cy - w * 0.24, w * 0.48, w * 0.48, z * 0.06); ctx.fill(); }
     else { rr(cx - w * 0.38, cy - w * 0.38, w * 0.76, w * 0.76, z * 0.1); ctx.fill(); ctx.fillStyle = 'rgba(36,48,63,.18)'; rr(cx - w * 0.14, cy - w * 0.14, w * 0.28, w * 0.28, z * 0.04); ctx.fill(); }
+    var old = 1 - (b.cond === undefined ? 1 : b.cond);   // 古びた建物はくすむ
+    if (old > 0.15) { ctx.fillStyle = 'rgba(90,75,60,' + Math.min(0.55, old * 0.6).toFixed(2) + ')'; rr(cx - w / 2, cy - w / 2, w, w, z * 0.12); ctx.fill(); }
+    if (b.t === 0 && b.occ === 0) { ctx.strokeStyle = 'rgba(36,48,63,.5)'; ctx.lineWidth = Math.max(1, z * 0.04); ctx.setLineDash([z * 0.06, z * 0.06]); rr(cx - w / 2, cy - w / 2, w, w, z * 0.12); ctx.stroke(); ctx.setLineDash([]); }   // 空き家
   }
 
   // あなたの土地（登記）
@@ -668,9 +672,44 @@ $('undoRoad').addEventListener('click', function () {   // 本人 2026-12-13「�
   var m0 = city.me.money, n = city.cancelRoads(lastPlan); lastPlan = null; undoShow();
   toast(n ? '道路工事を ' + n + 'マス取り消した' + (city.me.money > m0 ? '（' + Math.floor(city.me.money - m0) + '金 もどった）' : '') : '取り消せる工事はもうない');
 });
+/* ショートカット（本人 2026-12-13「都市開発でよくあるキー設定で」）。2D の地図なので回転はなし、Q/E はズーム。時間はリアルタイムだけなので一時停止はなし */
+var KEYS = { r: 'road', v: 'look', x: 'del', Delete: 'del', Backspace: 'del', t: 'sig', l: 'lane', '1': 'house', '2': 'shop', '3': 'fact' };
+var held = {};
+function pickTool(t) {
+  var b = document.querySelector('.tool[data-t="' + t + '"]'); if (!b) return;
+  var g = b.dataset.m; if (g && group !== g) openGroup(g);
+  b.click();
+}
 document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape' && drag && drag.t === 'road') { preview = null; drag = null; toast('道路を引くのをやめた'); }
+  if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.ctrlKey || e.metaKey) {
+    if (e.key === 'z' && lastPlan) { e.preventDefault(); $('undoRoad').click(); }
+    return;
+  }
+  var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (k === 'Escape') {
+    if (drag && drag.t === 'road') { preview = null; drag = null; toast('道路を引くのをやめた'); return; }
+    if (!$('sheet').hidden) { $('sheet').hidden = true; return; }
+    if (!$('panel').hidden) { $('panel').hidden = true; return; }
+    if (zoneUI && zoneUI.isTracing()) return;
+    if (!$('zoneBox').hidden) { $('zoneBox').hidden = true; return; }
+    if (group) openGroup(group);
+    pickTool('look'); return;
+  }
+  if (/^(w|a|s|d|ArrowUp|ArrowDown|ArrowLeft|ArrowRight)$/.test(k)) { held[k] = 1; e.preventDefault(); return; }
+  if (k === 'q' || k === '-' || k === 'PageDown') { cam.z /= 1.15; clampCam(); return; }
+  if (k === 'e' || k === '+' || k === '=' || k === 'PageUp') { cam.z *= 1.15; clampCam(); return; }
+  if (k === 'b') { openGroup('build'); return; }
+  if (k === 'z') { $('zoneBox').hidden = !$('zoneBox').hidden; return; }
+  if (k === '?' || k === 'h') { toast('⌨️ WASD/矢印 移動・Q/E ズーム・R 道路・B 建物（1家 2店 3工場）・X/Del 撤去・T 信号・L 2車線・Z 区域・V 見る・Esc 取り消し・Ctrl+Z 道路工事の取り消し'); return; }
+  if (KEYS[k]) { e.preventDefault(); pickTool(KEYS[k]); }
 });
+document.addEventListener('keyup', function (e) { var k = e.key.length === 1 ? e.key.toLowerCase() : e.key; delete held[k]; });
+addEventListener('blur', function () { held = {}; });
+function panKeys(dt) {   // 押している間、地図が動く
+  var dx = (held.d || held.ArrowRight ? 1 : 0) - (held.a || held.ArrowLeft ? 1 : 0), dy = (held.s || held.ArrowDown ? 1 : 0) - (held.w || held.ArrowUp ? 1 : 0);
+  if (dx || dy) { cam.x += dx * dt * 600 / cam.z; cam.y += dy * dt * 600 / cam.z; clampCam(); }
+}
 cv.addEventListener('pointerdown', down);
 cv.addEventListener('pointermove', move);
 cv.addEventListener('pointerup', up);
@@ -737,7 +776,7 @@ var STAGE_MSG = ['', '2車線の道と、川にかける橋が使える', '20階
 function hud() {
   var st = city.stage(), pop = city.pop();
   $('stage').innerHTML = City.STAGES[st].name + '<small>bmw</small>';
-  $('date').textContent = city.dateText(); $('pop').textContent = pop; $('town').textContent = Math.floor(city.town.money) + '金'; $('jobs').textContent = city.jobs(); $('money').textContent = Math.floor(city.me.money);
+  $('date').textContent = city.dateText(); $('rent').textContent = '×' + (city.rentMul || 1).toFixed(1); $('pop').textContent = pop; $('town').textContent = Math.floor(city.town.money) + '金'; $('jobs').textContent = city.jobs(); $('money').textContent = Math.floor(city.me.money);
   var j = Math.round((city.delay || 0) * 100);
   $('jam').textContent = j + '%';
   var bar = $('jamBar'); bar.style.width = Math.min(100, j) + '%';
@@ -745,7 +784,7 @@ function hud() {
   [].forEach.call(document.querySelectorAll('.tool'), function (x) { x.classList.toggle('lock', !stageOK(x.dataset.t)); });
   // 案内（1つずつ）
   var hint = '';
-  if (ui.tut === 0) { hint = '🛣️ 道路 をえらび、なぞって道を引こう（曲がってもOK）。作業員が1マスずつ工事する'; if (city.roadTiles().length >= 22) { ui.tut = 1; ui.tutT = city.time; } }
+  if (ui.tut === 0) { hint = '🛣️ 道路 をえらび、なぞって道を引こう（曲がってもOK）。作業員が1マスずつ工事する（⌨️ H でキー一覧）'; if (city.roadTiles().length >= 22) { ui.tut = 1; ui.tutT = city.time; } }
   else if (ui.tut === 1) { hint = '道ぞいに家（オレンジ）と仕事場（青・黄）が建ち、車が通勤する'; if (city.time - ui.tutT > 10) ui.tut = 2; }
   else if (ui.tut === 2) {
     var jam = false; for (var i = 0; i < N; i++) if (city.wait[i] > 2.5) { jam = true; break; }
@@ -774,7 +813,7 @@ function frame(now) {
   acc += dt * speed;
   var n = 0; while (acc >= 0.05 && n < 12) { city.step(0.05); acc -= 0.05; n++; }
   if (n >= 12) acc = 0;
-  draw();
+  panKeys(dt); draw();
   hudT += dt; if (hudT > 0.25) { hudT = 0; hud(); }
   saveT += dt; if (saveT > 10) { saveT = 0; save(); if (++pushN % 3 === 0) push(); }
   requestAnimationFrame(frame);

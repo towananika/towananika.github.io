@@ -17,7 +17,7 @@ var POP = [0, 4, 12, 30], JOBS = [0, 5, 14, 34];
 var STAGES = [
   { name: '村', pop: 0 }, { name: '町', pop: 100 }, { name: '市', pop: 600 }, { name: '大都市', pop: 2000 }
 ];
-var SAVE_VER = 4;
+var SAVE_VER = 5;
 // 建物はキャラが自分のお金と手間で建てる（本人 2026-12-13）。[種類][段階] = お金、TIME = 手間（秒）
 var COST = [[0, 30, 80, 200], [0, 40, 100, 240]];
 /* 時間（本人 2026-12-13「時間システムを導入。道路をしくとか、建物をたてるときの本当にかかる時間の目安を適用する」、カード「現実1分＝ゲーム1週間」）
@@ -129,7 +129,9 @@ P.stage = function () {
   for (var k = 0; k < STAGES.length; k++) if (p >= STAGES[k].pop) s = k;
   return Math.max(s, this.maxStage);
 };
-P.pop = function () { var s = 0; for (var k = 0; k < this.blds.length; k++) if (this.blds[k].t === 0) s += POP[this.blds[k].lv]; return s; };
+function occ(b) { return b.occ === undefined ? POP[b.lv] : b.occ; }   // 住んでいる人（空き部屋があると POP より少ない）
+P.pop = function () { var s = 0; for (var k = 0; k < this.blds.length; k++) if (this.blds[k].t === 0) s += occ(this.blds[k]); return s; };
+P.vacancy = function () { var cap = 0, live = 0; for (var k = 0; k < this.blds.length; k++) { var b = this.blds[k]; if (b.t === 0) { cap += POP[b.lv]; live += occ(b); } } return { cap: cap, free: cap - live, rate: cap ? (cap - live) / cap : 0 }; };
 P.jobs = function () { var s = 0; for (var k = 0; k < this.blds.length; k++) if (this.blds[k].t === 1) s += JOBS[this.blds[k].lv]; return s; };
 
 /* ---------- 道路をいじる ---------- */
@@ -426,10 +428,10 @@ P.startSite = function (i, t, lv, kind, own, by, b) {
 };
 P.finishSite = function (st) {
   this.sites.splice(this.sites.indexOf(st), 1);
-  if (st.b) { if (this.bAt[st.b.i] === st.b) { st.b.lv = st.lv; st.b.born = this.time; } }
+  if (st.b) { if (this.bAt[st.b.i] === st.b) { if (st.b.t === 0) st.b.occ = occ(st.b) + POP[st.lv] - POP[st.b.lv]; st.b.lv = st.lv; st.b.born = this.time; st.b.cond = 1; } }
   else {
     this.siteAt[st.i] = null;
-    var nb = { i: st.i, t: st.t, lv: st.lv, born: this.time, kind: st.kind, m: 5, own: st.own === 'me' ? 'me' : 0 };
+    var nb = { i: st.i, t: st.t, lv: st.lv, born: this.time, kind: st.kind, m: 5, own: st.own === 'me' ? 'me' : 0, occ: st.t === 0 ? POP[st.lv] : 0, cond: 1 };
     if (st.own === 'me') this.landMe[st.i] = 1;
     this.blds.push(nb); this.bAt[st.i] = nb; this.dirty = true;
   }
@@ -467,7 +469,7 @@ P.owner = function (i) {      // 'me' | 'res'（住民）| 'town'（町）| 'roa
 P.persona = function (b) {    // 住民ひとりずつの気持ち：欲ばり度・思い入れ（建物ごとに決まっている）
   return { greed: hh(b.i * 31 + b.kind, 101), attach: hh(b.i * 17 + b.t, 211) };
 };
-P.landPrice = function () { return [10, 20, 40, 80][this.stage()]; };
+P.landPrice = function () { return Math.round([10, 20, 40, 80][this.stage()] * (this.rentMul || 1)); };   // 土地の値段も需要と供給（家賃の倍率）で動く
 P.askPrice = function (b) {   // 住民が心の中で決めている値段
   var p = this.persona(b);
   return Math.round((COST[b.t][b.lv] + this.landPrice()) * (1.1 + p.greed * 1.2));
@@ -502,34 +504,66 @@ P.econ = function (dt) {
   var homes = [], works = [], shops = [], pop = 0, jobs = 0, i, b, n;
   for (i = 0; i < this.blds.length; i++) {
     b = this.blds[i];
-    if (b.t === 0) { n = POP[b.lv]; homes.push([b, n]); pop += n; }
+    if (b.t === 0) { n = occ(b); homes.push([b, n]); pop += n; }
     else { n = JOBS[b.lv]; works.push([b, n]); if (b.kind < 2) shops.push([b, n]); jobs += n; }
   }
   var workers = Math.min(pop, jobs), emp = pop ? workers / pop : 0, fill = jobs ? workers / jobs : 0;
   var tax = Math.max(0, Math.min(0.3, this.taxRate || 0));
   this.taxMood = 1 - tax * (0.4 / 0.3);                          // 税が高いと町に来る人がへる（30%で0.6倍）
   var zn = !!(this.zones && this.zones.length);
+  /* 家賃は需要と供給で決まる（本人 2026-12-13「需供により値段が決定される」）：空き部屋が少ない・仕事が多いと上がり、空きが多いと下がる。ゆっくり動く */
+  var vac = this.vacancy(), target = Math.max(0.5, Math.min(2.5, 1 + (0.06 - vac.rate) * 8 + (pop ? Math.max(-0.5, Math.min(1, jobs / pop - 1)) * 0.5 : 0)));
+  this.rentMul = (this.rentMul || 1) + (target - (this.rentMul || 1)) * (1 - Math.pow(0.5, scale / 5));
+  var days = Math.max(0, dt) / DAY, moves = [];
   var townInc = 0, me = 0, give = function (bb, v) { if (bb.own === 'me') me += v; else bb.m = Math.max(0, (bb.m || 0) + v); };
   for (i = 0; i < homes.length; i++) {
     b = homes[i][0]; n = homes[i][1];
     var bt = zn ? this.zoneTaxRateAt(b.i, tax * 100) / 100 : tax;   // 区域の税率（なければ町の税率）
-    var wage = n * 3 * emp * scale, tx = wage * bt, rent = n * 0.75 * scale, shop = n * scale;
+    var wage = n * 3 * emp * scale, tx = wage * bt, rent = n * this.rentOf(b) * scale, shop = n * scale;
     me += tx; if (zn && tx > 0) this.zoneRecordMoney(b.i, tx, 0);
     if (b.own === 'me') me += rent; else townInc += rent;
-    b.m = Math.max(0, (b.m || 0) + wage - tx - rent - shop);
+    var avail = (b.m || 0) + wage - tx - rent - shop, need = n * UPKEEP * scale;   // 修繕費：住民が所得から払う
+    var fix = Math.min(Math.max(0, avail), need); this.aging(b, days, need > 0 ? fix / need : 0);   // 空き家はだれも手入れしない
+    var left = avail - need;
+    if (left < 0 && n > 0) moves.push(b);   // 払えない：安い家へ引っ越す（なければ町を出る）
+    b.m = Math.max(0, left);
   }
   var sw = 0; for (i = 0; i < shops.length; i++) sw += shops[i][1];
   for (i = 0; i < shops.length && sw; i++) give(shops[i][0], pop * scale * shops[i][1] / sw);
   for (i = 0; i < works.length; i++) {
     var e = works[i][1] * fill;
     give(works[i][0], e * (3.6 * (0.6 + 0.4 * this.h) - 3) * scale);
+    var wb = works[i][0], need = JOBS[wb.lv] * UPKEEP * 0.5 * scale;   // 仕事場の修繕費は店・工場のお金から（あなたの建物はあなたの金から）
+    var pay = wb.own === 'me' ? need : Math.min(Math.max(0, wb.m || 0), need);
+    if (wb.own === 'me') me -= pay; else wb.m = (wb.m || 0) - pay;
+    this.aging(wb, days, need > 0 ? pay / need : 1);
   }
+  for (i = 0; i < moves.length; i++) this.moveOut(moves[i]);
   var rts = this.roadTiles(), townExp = rts.length * 0.03 * scale;          // 道路の維持費
   if (zn && this.town.money + townInc >= townExp) for (i = 0; i < rts.length; i++) this.zoneRecordMoney(rts[i], 0, 0.03 * scale);
   this.town.money = Math.max(0, this.town.money + townInc - townExp);
   this.me.money = Math.max(0, this.me.money + me);
   var a = 1 - Math.pow(0.9, scale * 20);
   this.town.inc += (townInc / scale - this.town.inc) * a; this.town.exp += (townExp / scale - this.town.exp) * a;
+};
+/* 建物の老朽化と修繕（本人 2026-12-13「現実同じく、建物は修繕（管理）が必要。だんだん老化していく。住民は所得でそれを払えないとき、やすいところへ引っ越す」）
+   cond 1＝新しい → 0＝ぼろぼろ。手入れしないと 約20年で 0。修繕費を払えば保たれる。古いほど家賃は安い（安い家になる）。 */
+var UPKEEP = 0.25;                 // 修繕費：1人あたり 1分（＝1週間）
+var AGE_DAYS = 20 * 360;           // 手入れしないと約20年でぼろぼろ
+P.aging = function (b, days, frac) {   // frac（0〜1）＝修繕費を払えた割合。全部払えば古びず、少しずつ直る
+  if (b.cond === undefined) b.cond = 1;
+  b.cond = Math.max(0, Math.min(1, b.cond - days / AGE_DAYS * (1 - frac) + (frac >= 1 ? days / AGE_DAYS * 0.5 : 0)));
+};
+P.rentOf = function (b) { return 0.75 * (this.rentMul || 1) * (0.5 + 0.5 * (b.cond === undefined ? 1 : b.cond)) * (1 + 0.15 * (b.lv - 1)); };   // 1人あたりの家賃（1分）
+P.moveOut = function (b) {   // 払えない人：もっと安くて空きのある家へ。なければ町を出る
+  var k = Math.max(1, Math.ceil(occ(b) / 4)), cost = this.rentOf(b), best = null, bc = cost * 0.95;
+  for (var q = 0; q < this.blds.length; q++) {
+    var o = this.blds[q]; if (o === b || o.t !== 0 || occ(o) >= POP[o.lv]) continue;
+    var c2 = this.rentOf(o); if (c2 < bc) { bc = c2; best = o; }
+  }
+  b.occ = occ(b) - k;
+  if (best) { var fit = Math.min(k, POP[best.lv] - occ(best)); best.occ = occ(best) + fit; this.total.moved = (this.total.moved || 0) + fit; k -= fit; }
+  this.total.left = (this.total.left || 0) + k;
 };
 P.spawnWalker = function (from, to) {
   if (this.walkers.length >= 200) return false;
@@ -578,7 +612,13 @@ P.grow = function (rate) {
     }
   }
   // 引っ越してくる人：仕事が余っていて、渋滞がひどくない町に来る（お金は持ってくる）
-  if (free > 0 && this.r() < 0.55 * rate * this.taxMood) {
+  // 空き部屋があれば、まずそこに引っ越してくる（家賃が高いほど来にくい）
+  var vac = this.vacancy();
+  if (vac.free > 0 && this.r() < 0.6 * rate * this.taxMood / (this.rentMul || 1)) {
+    var hs = this.blds.filter(function (o) { return o.t === 0 && occ(o) < POP[o.lv]; });
+    var hb = hs[(this.r() * hs.length) | 0]; hb.occ = Math.min(POP[hb.lv], occ(hb) + 1 + ((this.r() * 3) | 0)); hb.m = (hb.m || 0) + 10;
+  }
+  else if (free > 0 && this.r() < 0.55 * rate * this.taxMood) {
     var t2 = jobs + 6 < pop * 0.8 ? 1 : (jobs > pop * 1.05 || this.r() < 0.5 ? 0 : 1);
     var j2 = this.freeSpot(rt);
     if (j2 >= 0 && this.lotOK(j2)) this.startSite(j2, t2, 1, (this.r() * 4) | 0, 0, null);
@@ -588,7 +628,7 @@ P.grow = function (rate) {
 };
 P.trips = function (dt) {
   var res = [], wk = [], pop = 0;
-  for (var k = 0; k < this.blds.length; k++) { var b = this.blds[k]; if (b.t === 0) { res.push(b); pop += POP[b.lv]; } else wk.push(b); }
+  for (var k = 0; k < this.blds.length; k++) { var b = this.blds[k]; if (b.t === 0 && occ(b) > 0) { res.push(b); pop += occ(b); } else if (b.t === 1) wk.push(b); }
   if (!res.length || !wk.length) return;
   var want = pop * 0.022 * dt, cap = 40 + pop * 0.5;
   while (want > 0) {
@@ -596,7 +636,7 @@ P.trips = function (dt) {
     want -= 1;
     if (this.cars.length > Math.min(cap, 480)) break;
     var x = this.r() * pop, h = res[0];
-    for (var k2 = 0; k2 < res.length; k2++) { x -= POP[res[k2].lv]; if (x <= 0) { h = res[k2]; break; } }
+    for (var k2 = 0; k2 < res.length; k2++) { x -= occ(res[k2]); if (x <= 0) { h = res[k2]; break; } }
     var best = null, bw = -1;
     for (var s = 0; s < 4; s++) {
       var o = wk[(this.r() * wk.length) | 0];
@@ -667,7 +707,8 @@ P.toSave = function () {
   for (var i = 0; i < N; i++) { road += this.road[i]; if (this.sig[i]) sig.push(i); }
   var dg = []; for (var k = 0; k < N; k++) if (this.dg[k]) dg.push([k, this.dg[k]]);
   return { v: SAVE_VER, seed: this.seed, road: road, sig: sig, dg: dg,
-    b: this.blds.map(function (b) { return [b.i, b.t, b.lv, b.kind, Math.round(b.m || 0), b.own === 'me' ? 1 : 0]; }),
+    b: this.blds.map(function (b) { return [b.i, b.t, b.lv, b.kind, Math.round(b.m || 0), b.own === 'me' ? 1 : 0, occ(b), Math.round((b.cond === undefined ? 1 : b.cond) * 1000)]; }),
+    rm: Math.round((this.rentMul || 1) * 1000) / 1000,
     sites: this.sites.map(function (s) { return [s.i, s.t, s.lv, s.kind, s.own === 'me' ? 1 : 0, Math.round(s.prog), s.b ? 1 : 0]; }),
     me: { money: Math.floor(this.me.money), pay: this.me.pay }, town: Math.floor(this.town.money), tax: this.taxRate,
     plan: this.plan.slice(), work: this.work.map(function (w) { return w.i; }),
@@ -687,6 +728,7 @@ function migrate(o) {
   }
   if (o.v === 2) { o.dg = []; o.v = 3; }   // v2 → v3：ナナメ（カーブ）のつながりを足す
   if (o.v === 3) { o.zones = []; o.zoneNextId = 1; o.v = 4; }   // v3 → v4：区域を足す（ほかはそのまま）
+  if (o.v === 4) { o.b = (o.b || []).map(function (a) { return a.slice(0, 6).concat([a[1] === 0 ? POP[a[2]] || 0 : 0, 1000]); }); o.rm = 1; o.v = 5; }   // v4 → v5：住んでいる人・建物の状態（みな満室・新品から）
   return o;
 }
 City.fromSave = function (o) {
@@ -697,7 +739,7 @@ City.fromSave = function (o) {
   (o.sig || []).forEach(function (i) { c.sig[i] = 1; });
   (o.b || []).forEach(function (a) {
     if (c.bAt[a[0]] || c.road[a[0]]) return;
-    var b = { i: a[0], t: a[1], lv: a[2], kind: a[3] || 0, born: -9, m: a[4] || 0, own: a[5] ? 'me' : 0 }; c.blds.push(b); c.bAt[a[0]] = b; c.tree[a[0]] = 0;
+    var b = { i: a[0], t: a[1], lv: a[2], kind: a[3] || 0, born: -9, m: a[4] || 0, own: a[5] ? 'me' : 0, occ: a[1] === 0 ? Math.max(0, Math.min(POP[a[2]], a[6] === undefined ? POP[a[2]] : a[6])) : 0, cond: a[7] === undefined ? 1 : Math.max(0, Math.min(1, a[7] / 1000)) }; c.blds.push(b); c.bAt[a[0]] = b; c.tree[a[0]] = 0;
   });
   c.me = { money: (o.me && o.me.money) || 0, busy: false, pay: (o.me && o.me.pay) || 1.2 };
   (o.work || []).forEach(function (i) { if (i >= 0 && i < N && !c.road[i] && !c.planAt[i] && !c.bAt[i]) { c.planAt[i] = 1; c.work.push({ i: i, prog: 0, need: c.tileCost(i).need }); } });   // 工事中（払いずみ）
@@ -714,7 +756,7 @@ City.fromSave = function (o) {
   for (var j = 0; j < N; j++) if (c.road[j]) c.tree[j] = 0;
   if (o.town !== undefined) c.town.money = o.town; c.taxRate = o.tax || 0;
   c.h = o.h || 1; c.maxStage = o.maxStage || 0; c.total = o.total || c.total; c.time = o.time || 0;
-  c.started = o.started || Date.now();
+  c.started = o.started || Date.now(); c.rentMul = o.rm || 1;
   c.zoneLoad(o);
   return c;
 };
