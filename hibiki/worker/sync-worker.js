@@ -13,6 +13,7 @@
 // 守り: 同じ IP から、中身のない id を1時間に10回読んだら（合言葉の当てずっぽう）、1時間すべて止める。
 //       IP は SHA-256 にしてから持つ（2026-10-09 ひびき：ボットの連続試しをブロック）
 // 光さがし: /hikari/sync /hikari/wipe（トライアスロンのログインの人ごと。くわしくは hikari.js、2026-11-16）
+// あそび場 CITY の町: /city/get /city/put（ログインなし、合言葉ごと。play-city.js、2026-12-13）
 // とわな大学の学習記録: /towana/get /towana/put /towana/wipe（ログインの人ごと。くわしくは towana.js、2026-12-11）
 // AI用の確認番号: /ai/issue /ai/read /ai/status /ai/revoke /ai/unlink /ai/forget（くわしくは ai-code.js、2026-11-13）
 //   GET /ai/read?code=1234&ai=名前 は URL を開くだけの AI 用（2026-11-17）
@@ -30,6 +31,7 @@ import { DurableObject } from "cloudflare:workers";
 import { aiHandle, isOwnerToken, tokenClaims, OWNER } from "./ai-code.js";
 import { hikariHandle } from "./hikari.js";
 import { towanaHandle, TOWANA_MAX } from "./towana.js";
+import { cityHandle, CITY_MAX, CITY_ID } from "./play-city.js";
 import { hiyokoHandle, hiyokoRank, HIYOKO_OWNER_EMAILS } from "./hiyoko.js";
 import { yuyuHandle } from "./yuyu.js";
 import { igHandle, igRun } from "./hiyoko-ig.js";
@@ -88,6 +90,7 @@ export default {
     if (url.pathname.startsWith("/yuyu/") && request.method === "POST") return yuyu(url.pathname.slice(6), request, env, origin);
     if (url.pathname.startsWith("/hikari/") && request.method === "POST") return hikari(url.pathname.slice(8), request, env, origin);
     if (url.pathname.startsWith("/towana/") && request.method === "POST") return towana(url.pathname.slice(8), request, env, origin);
+    if (url.pathname.startsWith("/city/") && request.method === "POST") return city(url.pathname.slice(6), request, env, origin);
     if (url.pathname === "/ai/read" && request.method === "GET") return aiReadGet(url, request, env);
     if (url.pathname.startsWith("/ai/") && request.method === "POST") return ai(url.pathname.slice(4), request, env, origin);
     if (url.pathname.startsWith("/autoai/")) return autoai(url.pathname.slice(8), request, env, origin);
@@ -204,6 +207,20 @@ async function towana(action, request, env, origin) {
   return res;
 }
 
+// あそび場 CITY の町。ログインなし、合言葉（64桁）ごとの箱（くわしくは play-city.js）
+async function city(action, request, env, origin) {
+  if (!["get", "put"].includes(action)) return json({ error: "bad" }, 400, origin);
+  if (!ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
+  const text = await request.text();
+  if (text.length > CITY_MAX + 4096) return json({ error: "too_big" }, 413, origin);
+  let b = {}; try { b = text ? JSON.parse(text) : {}; } catch (e) { return json({ error: "bad_json" }, 400, origin); }
+  if (!b || !CITY_ID.test(b.id || "")) return json({ error: "bad" }, 400, origin);
+  const out = await env.BOX.get(env.BOX.idFromName("city:" + b.id)).city(action, b);
+  const res = json(out, out.error === "too_big" ? 413 : out.error ? 400 : 200, origin);
+  res.headers.set("Cache-Control", "no-store");
+  return res;
+}
+
 // YUYU 管理資料。札で本人を確かめ、オーナーにだけ渡す。判定は yuyu.js
 async function yuyu(action, request, env, origin) {
   if (!["doc", "put", "mark"].includes(action)) return json({ error: "bad" }, 400, origin);
@@ -302,6 +319,9 @@ export class SyncBox extends DurableObject {
   }
   async hiyokoIgRun() { return igRun(this.ctx.storage); }
   async hiyokoCmRun() { return cmRun(this.ctx.storage); }
+
+  // "city:<id>" の箱だけが使う
+  async city(action, input) { return cityHandle(this.ctx.storage, action, input); }
 
   // "towana:<uid>" の箱だけが使う
   async towana(action, input) { return towanaHandle(this.ctx.storage, action, input); }
