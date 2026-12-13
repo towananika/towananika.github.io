@@ -2706,6 +2706,7 @@
     const sa = document.getElementById('sayAll'); if (sa) sa.onclick = () => speak(u.text);
     document.getElementById('toQ').onclick = () => { R.readDone = true; paintName(); showQ(); };
     if (window.TW_KNOW && isUni(pack())) { try { window.TW_KNOW.noteBox(twApi(), u, app.querySelector('.reading .cta')); } catch (e) { /* なし */ } }   // 学習ノート（計画 20）
+    if (window.TW_UX) { try { window.TW_UX.readBtn(t, app.querySelector('section.reading')); } catch (e) { /* なし */ } }   // 読書モード（計画 23）
     window.scrollTo(0, 0);
   }
   // 紹介カード：絵・語・音・英語の説明・例文。日本語はボタンを押した時だけ
@@ -5125,14 +5126,16 @@
   function knowPage(tab, q) {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('know/' + tab);
     const A = twApi();
-    app.innerHTML = `<section class="home transcript gr2 know"><div class="where"><button class="back" id="kwBack">← <span class="ql">${t('マイ学習')}</span></button><b class="tt">${t('ライブラリ')}</b></div>${window.TW_KNOW ? window.TW_KNOW.html(A, tab, q) : ''}</section>`;
+    app.innerHTML = `<section class="home transcript gr2 know"><div class="where"><button class="back" id="kwBack">← <span class="ql">${t('マイ学習')}</span></button><b class="tt">${t('ライブラリ')}</b></div>${twNav('know/' + tab)}${window.TW_KNOW ? window.TW_KNOW.html(A, tab, q) : ''}</section>`;
     document.getElementById('kwBack').onclick = home; if (window.TW_KNOW) window.TW_KNOW.bind(A, knowPage, tab, q);
     paintTabs(); if (!q) window.scrollTo(0, 0);
   }
+  // 計画 24：学習の主な場所へ1回で（つづき・復習・ダッシュボード・ライブラリ・検索）。ダッシュボードとライブラリの上に
+  const twNav = cur => `<nav class="twnav" aria-label="${t('学習のメニュー')}">${[['home', '🏠 ' + t('マイ学習')], ['review', '🔁 ' + t('復習')], ['dash', '📊 ' + t('ダッシュボード')], ['know/find', '🔎 ' + t('検索')], ['know/dict', '📗 ' + t('知識図鑑')], ['know/note', '📝 ' + t('ノート')]].map(([h, l]) => `<a class="fchip${h === cur ? ' on' : ''}" href="${urlOf(h)}"${h === cur ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
   function dashPage() {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('dash');
     const A = twApi();
-    app.innerHTML = `<section class="home transcript gr2 dash"><div class="where"><button class="back" id="dsBack">← <span class="ql">${t('マイ学習')}</span></button><b class="tt">${t('学習ダッシュボード')}</b></div>${window.TW_DASH ? window.TW_DASH.html(A) : ''}</section>`;
+    app.innerHTML = `<section class="home transcript gr2 dash"><div class="where"><button class="back" id="dsBack">← <span class="ql">${t('マイ学習')}</span></button><b class="tt">${t('学習ダッシュボード')}</b></div>${twNav('dash')}${window.TW_DASH ? window.TW_DASH.html(A) : ''}</section>`;
     document.getElementById('dsBack').onclick = home; if (window.TW_DASH) window.TW_DASH.bind(A, dashPage);
     paintTabs(); window.scrollTo(0, 0);
   }
@@ -6397,6 +6400,7 @@
         ${window.LA_JA && PACKS.la ? `<div class="clangb"><p><b>${t('教養の授業の言語')}</b></p>
           <div class="chipsrow"><button class="fchip ${S.clang === 'ja' ? '' : 'on'}" data-clang="en">English</button><button class="fchip ${S.clang === 'ja' ? 'on' : ''}" data-clang="ja" lang="ja">日本語</button></div>
           <p class="small">${t('言語の学科の授業は、学ぶ言語のままです。')}</p></div>` : ''}
+        ${window.TW_UX ? window.TW_UX.setHtml(t) : ''}
         <div class="chipsrow setrow">
           <button class="fchip ${quiet() ? 'on' : ''}" data-go="quiet" aria-pressed="${quiet() ? 'true' : 'false'}">🔇 ${t('今日は音なし')}</button>
           <button class="fchip ${S.slow ? 'on' : ''}" data-go="slow" aria-pressed="${S.slow ? 'true' : 'false'}">🐢 ${t('ゆっくり読む')}</button>
