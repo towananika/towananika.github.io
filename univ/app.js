@@ -64,9 +64,29 @@
   const graphemes = s => Array.from(String(s).normalize('NFC').matchAll(/\P{M}\p{M}*/gu), m => m[0]);
 
   /* ---------- 記録 ---------- */
-  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  /* 記録のバックアップ（2026-12-13、生涯学習基盤の計画 04「学習記録を失わないことを最優先」）：
+     開いた日ごとに、その日に最初に読んだままの記録（直す・移す前）を towana-langbk-<日付> に写す（新しい3日分）。読み込み・もどす前の記録は towana-langbk-pre-<時刻>（2つ）。
+     この端末の中だけ（クラウドへ送らない・書き出しに入れない。「記録を消す」では消える）。記録が壊れて読めない時は、壊れたままの文字を towana-langbk-bad-<時刻> に残す（空の記録で上書きしても失わない）。
+     マイページ →「あなたのデータ」から、どのバックアップにももどせる。S.fv＝記録の形の版（形を変える時は、上げる前にバックアップがある） */
+  const BK = 'towana-langbk-', FMT = 1;
+  const bkKeys = () => { try { return Object.keys(localStorage).filter(k => k.startsWith(BK)).sort(); } catch (e) { return []; } };
+  function bkPrune() {
+    const ks = bkKeys(), keep = { d: 3, pre: 2, bad: 2 }, g = k => k.slice(BK.length).startsWith('pre-') ? 'pre' : k.slice(BK.length).startsWith('bad-') ? 'bad' : 'd';
+    ['d', 'pre', 'bad'].forEach(x => { const a = ks.filter(k => g(k) === x); a.slice(0, Math.max(0, a.length - keep[x])).forEach(k => { try { localStorage.removeItem(k); } catch (e) { /* なし */ } }); });
+  }
+  function bkPut(k, raw) { if (!raw) return false; for (let i = 0; i < 4; i++) { try { localStorage.setItem(BK + k, raw); bkPrune(); return true; } catch (e) { const old = bkKeys()[0]; if (!old) return false; try { localStorage.removeItem(old); } catch (_) { return false; } } } return false; }
+  function load() {
+    let raw = null; try { raw = localStorage.getItem(KEY); } catch (e) { return {}; }
+    if (!raw) return {};
+    let o = null; try { o = JSON.parse(raw); } catch (e) { o = null; }
+    if (!o || typeof o !== 'object' || Array.isArray(o)) { bkPut('bad-' + Date.now(), raw); load.bad = true; return {}; }
+    const d = new Date(), day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    try { if (!localStorage.getItem(BK + day)) bkPut(day, raw); } catch (e) { /* なし */ }
+    return o;
+  }
   const S = Object.assign({ lang: Object.keys(PACKS)[0], xp: 0, days: [], units: {}, items: {}, rush: {}, quest: null, sound: true }, load());
   if (!PACKS[S.lang]) S.lang = Object.keys(PACKS)[0];
+  if (!S.fv) S.fv = FMT;
   if (!S.lxp) S.lxp = S.xp ? { [S.lang]: S.xp } : {};   // 言語ごとの XP（島のレベル）。全体の S.xp は船長のレベル
   const lxpOf = id => S.lxp[id] || 0;
   let view = 'chart';
@@ -98,7 +118,8 @@
   function save() {
     if (frozen) return;
     S.at = Date.now();   // 最後に記録が変わった時（ほかの端末と合わせる時に、新しいほうを選ぶ）
-    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 保存できなくても遊べる */ }
+    const js = JSON.stringify(S);
+    for (let i = 0; i < 6; i++) { try { localStorage.setItem(KEY, js); break; } catch (e) { const old = bkKeys()[0]; if (!old) break; try { localStorage.removeItem(old); } catch (_) { break; } } }   // いっぱいの時は古いバックアップから消して、記録を先に（保存できなくても遊べる）
     if (window.langSync) window.langSync.push(S);   // ログイン中はクラウドにも（sync.js）
   }
   // ログインした時：この端末の記録とクラウドの記録を合わせる。数は多いほう、復習の状態は新しいほう
@@ -6057,14 +6078,28 @@
      AI のキー（hb-gemini-key）は入れない。読み込む時は、この端末の記録をファイルの中身で置きかえる（2回押して確定） */
   const REC_APP = 'towana-lang-record';
   function exportRec() {
-    const keys = {}; try { Object.keys(localStorage).filter(k => k.startsWith('towana-lang')).forEach(k => { keys[k] = localStorage.getItem(k); }); } catch (e) { /* なし */ }
+    const keys = {}; try { Object.keys(localStorage).filter(k => k.startsWith('towana-lang') && !k.startsWith(BK)).forEach(k => { keys[k] = localStorage.getItem(k); }); } catch (e) { /* なし */ }
     const blob = new Blob([JSON.stringify({ app: REC_APP, v: 1, at: new Date().toISOString(), keys })], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'towana-record-' + today() + '.json';
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
+  const bkName = k => { const x = k.slice(BK.length); if (x.startsWith('pre-')) { const d = new Date(+x.slice(4)); return t('入れかえる前') + ' ' + fmt(d).slice(5) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); } return x.slice(5); };
   function bindMove() {
     const $ = id => document.getElementById(id), msg = s => { const e = $('impMsg'); if (e) e.textContent = s; };
     if (!$('expRec')) return;
+    // 自動バックアップにもどす（2026-12-13 計画 04）：読み込みと同じく2回押して確定。今の記録は pre- に残す。ログイン中は、このあとクラウドの記録と合わせる
+    document.querySelectorAll('[data-bk]').forEach(btn => { btn.onclick = () => {
+      let raw = null; try { raw = localStorage.getItem(btn.dataset.bk); JSON.parse(raw); } catch (e) { raw = null; }
+      if (!raw) { $('impGo').hidden = true; return msg(t('このバックアップは読めませんでした。')); }
+      msg(t('{0} のバックアップです。', bkName(btn.dataset.bk)) + (window.langSync && window.langSync.state && window.langSync.state.user ? ' ' + t('ログイン中なので、もどしたあとクラウドの記録と合わせます（多いほうが残ります）。') : ''));
+      const b = $('impGo'); b.hidden = false; b.classList.remove('sure'); b.textContent = t('この端末の記録を、このバックアップにもどす');
+      b.onclick = () => {
+        if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = t('本当にもどしますか？ もう一度押すと、今の記録はバックアップに移り、この時点の記録になります。'); return; }
+        frozen = true; clearTimeout(timer);
+        try { bkPut('pre-' + Date.now(), localStorage.getItem(KEY)); localStorage.setItem(KEY, raw); } catch (er) { frozen = false; return msg(t('もどせませんでした。')); }
+        location.replace(urlOf('home')); if (PAGE === 'learn') location.reload();
+      };
+    }; });
     $('expRec').onclick = exportRec;
     $('impFile').onchange = async e => {
       const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -6076,7 +6111,8 @@
       b.onclick = () => {
         if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = t('本当に置きかえますか？ もう一度押すと、この端末の今の記録は消えます。'); return; }
         frozen = true; clearTimeout(timer);
-        try { Object.keys(localStorage).filter(k => k.startsWith('towana-lang')).forEach(k => localStorage.removeItem(k)); keys.forEach(k => localStorage.setItem(k, d.keys[k])); } catch (er) { frozen = false; return msg(t('読み込めませんでした。')); }
+        try { bkPut('pre-' + Date.now(), localStorage.getItem(KEY)); } catch (er) { /* なし */ }
+        try { Object.keys(localStorage).filter(k => k.startsWith('towana-lang') && !k.startsWith(BK)).forEach(k => localStorage.removeItem(k)); keys.forEach(k => localStorage.setItem(k, d.keys[k])); } catch (er) { frozen = false; return msg(t('読み込めませんでした。')); }
         location.replace(urlOf('home')); if (PAGE === 'learn') location.reload();
       };
     };
@@ -6333,6 +6369,9 @@
           ${isUni(pack()) && regOf(pack()).quota ? `<p class="small"><b>${t('入学の記録')}</b> · ${t('定員の区分')}：${regOf(pack()).quota.in ? t('定員内') : t('定員外')}（${t('学科ごとの志願の数を数えるための区分です。学び・単位・学位・扱いは同じです。')}）</p>` : ''}
           <p class="small"><b>${t('別の端末へ移す')}</b> · ${t('ログインしなくても、記録をファイルに書き出して、別の端末で読み込めます。ファイルはあなたの手元にだけあります。')}</p>
           <p class="mvrow"><button class="back" id="expRec">⬇ ${t('記録を書き出す')}</button><label class="back" for="impFile">⬆ ${t('記録を読み込む')}</label><input type="file" id="impFile" accept=".json,application/json" hidden></p>
+          ${load.bad ? `<p class="small warn">${t('この端末の記録が壊れていて読めませんでした。壊れたままの記録はこの端末に残しています。ログインすると、クラウドの写しから戻ります。')}</p>` : ''}
+          ${bkKeys().filter(k => !k.startsWith(BK + 'bad-')).length ? `<p class="small"><b>${t('この端末の自動バックアップ')}</b> · ${t('開いた日ごとに、その日の最初の記録をこの端末にだけ残します（3日分）。もどすと、今の記録もバックアップに残ります。')}</p>
+          <p class="mvrow">${bkKeys().filter(k => !k.startsWith(BK + 'bad-')).reverse().map(k => `<button class="back" data-bk="${esc(k)}">↩ ${esc(bkName(k))}</button>`).join('')}</p>` : ''}
           <p class="small" id="impMsg" aria-live="polite"></p>
           <p><button class="back danger" id="impGo" hidden></button></p>
           <p><button class="back danger" id="delRec">${t('記録を消す')}</button></p>
