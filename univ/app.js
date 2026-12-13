@@ -10,7 +10,8 @@
      英語学科の 3年秋（S5）の中に置く（1〜2年を認定された編入生でも取れるように）。おすすめ6科目には入れない（自分で選ぶ科目） */
   /* 教養学科の科目には語の説明を出さない（2026-12-05 ひびき「選択した表示言語のコンテンツが有るべきで、単語説明は不要」）。英語学科で取る時も同じ */
   const CDEPTS = Object.keys(PACKS).filter(id => PACKS[id].content && PACKS[id].levels);   // 言語ではない学科（教養・心理・哲学・AI。2026-12-05 心理学科・哲学科・AI学科を追加）
-  CDEPTS.forEach(id => PACKS[id].levels.forEach(l => l.subjects.forEach(sj => (sj.units || []).forEach(u => { u.noGloss = true; }))));
+  const NOGL = new Set();   // 語の説明を出さない科目（前の版の講に入れかえた時も、同じ印をつけなおす：edGl。2026-12-13）
+  CDEPTS.forEach(id => PACKS[id].levels.forEach(l => l.subjects.forEach(sj => { if (sj && sj.id) NOGL.add(sj.id); (sj.units || []).forEach(u => { u.noGloss = true; }); })));
   /* 学科をなくして1つに（2026-12-06 ひびき「学科区分をなくし統一する。受講したすべてを見れるように。学科はべつに選択しなくてよい」）：
      英語以外の学科（心理・哲学・AI・韓国・日本・中国語圏）の開講中の科目を、ぜんぶ教養（la）の一覧に入れる。同じ学期（S1〜S8）の場所に、教養の選択科目（gen）として。
      科目の番号（KOR 101 など）と中身はそのまま。学生の記録は unifyDepts() で教養の記録へ写す（元は消さない） */
@@ -1158,13 +1159,15 @@
   // 前の版の講の形にもどす：null は「前の版にはなかった」なので消す（2026-12-12、次の版で講の形を足した科目のため）
   const edFmt = fm => { const F = window.LA_FMT = window.LA_FMT || {}; Object.entries(fm).forEach(([k, v]) => { if (v) F[k] = v; else delete F[k]; }); };
   const edSjp = (sj, old) => Object.entries(old.sjp || {}).forEach(([k, v]) => { if (v == null) delete sj[k]; else sj[k] = v; });   // 版ごとの科目の値（期末の数 finN など。TW_EDS）
+  // 前の版の講（写し）は、教養などの科目の「語の説明なし」の印がない（写したのが印をつける前）。入れかえた時につけなおす（2026-12-13）
+  const edGl = sj => { if (NOGL.has(sj.id)) (sj.units || []).forEach(u => { u.noGloss = true; }); };
   function edApply(p) {
     const r = p && S.reg && S.reg[p.id]; if (!r || !r.eds) return;
     Object.entries(r.eds).forEach(([id, e]) => {
       const old = ((window.TW_ED || {})[id] || {})[e]; if (!old) return;
       Object.values(PACKS).forEach(pk => (pk.levels || []).forEach(l => (l.subjects || []).forEach(sj => {
         if (!sj || sj.id !== id || sj._ed === e || edOf(sj) === e) return;
-        if (old.units) sj.units = old.units; sj._ed = e; edSjp(sj, old);
+        if (old.units) sj.units = old.units; sj._ed = e; edSjp(sj, old); edGl(sj);
       })));
       if (old.ja) Object.assign(window.LA_JA = window.LA_JA || {}, old.ja);
       if (old.fmt) edFmt(old.fmt);
@@ -1178,7 +1181,7 @@
     Object.values(PACKS).forEach(pk => (pk.levels || []).forEach(l => (l.subjects || []).forEach(sj => {
       if (!sj || !sj.units || sj._ed || edOf(sj) <= month) return;
       const e = edFor(sj, month), old = ((window.TW_ED || {})[sj.id] || {})[e]; if (!old || !old.units) return;
-      sj.units = old.units; sj._ed = e; edSjp(sj, old);
+      sj.units = old.units; sj._ed = e; edSjp(sj, old); edGl(sj);
       if (old.ja) Object.assign(window.LA_JA = window.LA_JA || {}, old.ja);
       if (old.fmt) edFmt(old.fmt);
       delete pk._sj;
