@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101e35">
+<title>ASTRA ｜ 川辺の市場</title>
+<meta name="description" content="小麦を送る、売る、残す。AIのパン屋と川辺の街を育てる、登録不要の経済ボードゲーム。">
+<meta property="og:title" content="ASTRA ｜ 川辺の市場">
+<meta property="og:description" content="焼きたてのパンと明日の種。どっちも守れる？">
+<link rel="icon" href="data:,">
+<link rel="preload" href="./harvest.png" as="image">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./town.css">
+<script defer src="./engine.js"></script>
+<script defer src="./market.js"></script>
+<script defer src="./sound.js"></script>
+<script defer src="./game.js"></script>
+<script defer src="./town.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5Q17 3 12 6v15"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M5 11H3v10h18V11h-2"/></symbol>
+<symbol id="i-account" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0Z"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 2.8Q12 12 12 14m0 3v.3"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 4 2 10l6 6M3 10h11q7 0 7 6v4"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8M19 5q7 7 0 14"/><path class="mute" d="M3 3l18 18"/></symbol>
+<symbol id="produce" viewBox="0 0 180 170">
+<defs>
+<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#ffbc60"/><stop offset=".18" stop-color="#bc7229"/><stop offset="1" stop-color="#773613"/></linearGradient>
+<linearGradient id="roof" x2="0" y2="1"><stop stop-color="#ffa66e"/><stop offset="1" stop-color="#bd3620"/></linearGradient>
+<g id="crate"><rect width="39" height="28" fill="#572b1c" rx="4"/>
+<circle cx="9" cy="6" r="7" fill="#ffc844"/><circle cx="23" cy="4" r="7" fill="#ffe28a"/><circle cx="31" cy="9" r="6" fill="#ec842a"/>
+<path fill="#be7936" d="M0 11h39v17H0z"/><path d="M2 19h35" stroke="#984321" stroke-width="2"/></g>
+</defs>
+<ellipse cx="91" cy="146" rx="77" ry="13" fill="#5b350b" opacity=".47"/>
+<g fill="url(#wood) #be7636" stroke="#783716" stroke-width="2"><rect x="25" y="35" width="12" height="110" rx="4"/><rect x="142" y="35" width="12" height="110" rx="4"/><rect x="22" y="103" width="135" height="40" rx="5"/>
+<path d="M23 118h133M23 131h133M30 107v36M149 107v36"/><path d="M24 120h131M24 133h131" stroke="#f1aa60"/></g>
+<g fill="#633216"><path d="M31 59h117v37H31z"/></g><use href="#crate" x="27" y="86"/><use href="#crate" x="70" y="86"/><use href="#crate" x="113" y="86"/>
+<path fill="#782619" d="M11 59h158v10q-13 15-26 0-13 15-26 0-13 15-26 0-13 15-26 0-13 15-26 0-13 15-28 0z"/>
+<path fill="url(#roof) #d15238" stroke="#94361b" stroke-width="2" d="M10 59l26-40h108l26 40v7H10z"/>
+<path d="M28 35h126M20 46h140" stroke="#ffcb83" opacity=".2" stroke-width="2"/><path fill="#fff0bb" d="M35 64l17-45h17L58 65v4q-10 11-23 0zm43 0l3-45h18l3 45v5q-12 12-24 0zm43 0l-10-45h17l17 45v5q-12 12-24 0z"/>
+<path fill="#ffd26b" stroke="#9e481e" d="M74 118h32v24H74z"/><path fill="#6d3212" d="M90 120l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M11 59h158" stroke="#ffdea3" stroke-width="3"/><circle cx="90" cy="53" r="18" fill="#6f301b" stroke="#ffc754" stroke-width="3"/><path d="M90 40l3 10 10 3-10 3-3 10-3-10-10-3 10-3z" fill="#ffde77"/>
+</symbol>
+</svg>
+<main>
+<header>
+<div class="brand"><i>✦</i> ASTRA</div>
+<div class="modes" aria-label="モード"><button data-act="town">街づくり</button><button data-act="orders">注文</button></div>
+<h1><small id="chapter"></small><span id="name"></span></h1>
+<nav>
+<button data-act="sound" title="サウンド" aria-label="サウンド" aria-pressed="false"><svg><use href="#i-sound"/></svg></button>
+<button data-act="book" aria-label="注文帳" title="注文帳"><svg><use href="#i-book"/></svg><span>注文帳</span></button>
+<button data-act="share" aria-label="同じ注文を共有" title="同じ注文を共有"><svg><use href="#i-share"/></svg></button>
+<button data-act="help" aria-label="遊び方" title="遊び方"><svg><use href="#i-help"/></svg></button>
+<button data-act="account" aria-label="アカウント" title="アカウント"><svg><use href="#i-account"/></svg></button>
+</nav>
+</header>
+<section class="goals" aria-label="注文の条件">
+<div id="day"></div><div id="targets"></div>
+</section>
+<button id="weekly" data-act="book"></button>
+<section id="scene" aria-label="川辺の市場の盤面">
+<div id="land">
+<div class="glints" aria-hidden="true"></div>
+<div class="sign farm">農場</div><div class="sign bridge">橋</div><div class="sign oven">パン屋</div>
+<button class="tile left" data-act="L" aria-label="農場側に共同倉庫を置く"><span class="sign"></span><i></i></button>
+<button class="tile right" data-act="R" aria-label="パン屋側に共同倉庫を置く"><span class="sign"></span><i></i><svg class="stall"><use href="#produce"/></svg></button>
+<div class="inventory" aria-live="polite"><span id="stock"></span><span id="limit">1日 3袋まで</span><span id="capacity"></span></div>
+<div class="lights" aria-hidden="true"></div>
+<div id="scenery" aria-hidden="true"></div><div id="harvestFx" aria-hidden="true"></div>
+<div id="parcel" aria-hidden="true"></div>
+</div>
+</section>
+<section class="console">
+<div class="talk"><div class="portrait" aria-hidden="true"></div><div><strong>ノヴァ <small>AI パン職人</small></strong><p id="message" aria-live="polite"></p></div>
+<button data-act="offer" class="thin" hidden>相談</button>
+<button data-act="hint" class="thin">ヒント</button></div>
+<div class="rates"><span id="prices"></span><span id="receipt"></span></div><div id="choices"></div>
+<div id="feedback" role="status"></div>
+<footer><span class="version">v0.4</span><span id="save"></span><button data-act="reset">配置からやり直す</button></footer>
+</section>
+</main>
+<dialog id="popup" aria-labelledby="heading"><button data-act="close" aria-label="閉じる" class="close">×</button><h2 id="heading"></h2><div id="content"></div></dialog>
+<noscript>ゲームを遊ぶにはJavaScriptを有効にしてください。</noscript>
+</body>
+</html>

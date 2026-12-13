@@ -1,0 +1,237 @@
+const Town=(()=>{
+  const challenge=params.get('mode')==='fair'&&params.get('v')==='1'&&!practice;
+  const M=Market,slot='astra:valley:1',modeKey='astra:mode';
+  let world=M.initial(),active=false,saveOK=true,amount=null,keep=false,canUndo=null;
+  const dom=sel=>document.querySelector(sel);
+  function store(){
+    if(!saveOK||challenge)return;
+    try{localStorage.setItem(slot,JSON.stringify(world));}catch{saveOK=false;}
+  }
+  function switchTo(next){
+    if(practice||challenge){location.href=home;return;}
+    active=next;
+    try{localStorage.setItem(modeKey,active?'town':'orders');}catch{}
+    closePopup();
+    document.body.classList.toggle('town',active);
+    for(const name of ['town','orders'])dom('[data-act="'+name+'"]').setAttribute('aria-pressed',String(active===(name==='town')));
+    dom('#scenery').replaceChildren();
+    dom('#parcel').replaceChildren();
+    dom('#harvestFx').replaceChildren();
+    dom('#land').classList.remove('festival');
+    dom('nav [data-act=book] span').textContent=active?'週報':'注文帳';
+    for(const [key,label] of [['book',active?'週報':'注文帳'],['share',active?'街の記録を共有':'同じ注文を共有']]){
+      const node=dom('nav [data-act='+key+']');
+      node.setAttribute('aria-label',label);node.title=label;
+    }
+    dom('[data-act=hint]').classList.remove('guide');
+    if(active){draw();return;}
+    dom('[data-act=offer]').hidden=true;
+    dom('[data-act=hint]').textContent='ヒント';
+    dom('[data-act=reset]').textContent='配置からやり直す';
+    dom('.farm').textContent='農場';dom('.oven').textContent='パン屋';dom('.bridge').textContent='橋';
+    dom('.tile.left').setAttribute('aria-label','農場側に共同倉庫を置く');
+    dom('.tile.right').setAttribute('aria-label','パン屋側に共同倉庫を置く');
+    dom('.goals').setAttribute('aria-label','注文の条件');
+    render();
+  }
+  function advice(s,q){
+    const next=M.quote(s,1);
+    if(s.deal)return q.max<q.request?'小口の注文でも設備が足りないね。整備するか、相談を取り消してね。':'小口なら'+q.request+'個で信頼が上がるよ。ボーナスは1枚だよ。';
+    if(s.day===1&&challenge)return 'コイン12枚で7日間の売上に挑戦！ まずはパンを2個、ぼくと作ろう。';
+    if(s.day===1){
+      if(amount===null)return '小麦1袋でパンを1個焼くよ。今日は2個の注文。下の「2」を選んでね。';
+      if(amount<2)return '2袋送ると注文達成で追加の4枚がもらえるよ。「2」の売上と比べてみよう。';
+      return '注文達成！ パンで10枚、ボーナスで4枚。残りは'+(keep?'明日まで取っておくね。':'直売するよ。')+'確定すると明日へ進むよ。';
+    }
+    if(s.day===2&&!M.rank(s)&&s.coins>=M.cost(s,0))return '昨日は'+(s.last?.income??0)+'枚の売上！「街の整備」で農場を広げると、今日から毎朝の収穫が1袋増えるよ。';
+    if(s.day===2)return '今日はパンより小麦が高いよ。「0」で全部直売するか、「2」で信頼を上げるか、比べてみて。';
+    if(q.request>q.max){
+      const place=q.road<=q.fire?'橋':'窯';
+      return '注文は'+q.request+'個、今は'+q.max+'個まで。'+(!s.used&&q.request===q.max+1?'今日は小口の注文に変えようか？':place+'を整備するか、直売を使おう。');
+    }
+    if(q.assist)return '注文は'+q.request+'個。今日はぼくが'+q.assist+'を手伝うよ！ '+q.max+'袋まで送れるよ。';
+    if(q.price>q.bread)return '今日は小麦が高いね。注文のボーナスと直売の金額を比べてみて。';
+    if(next.price>q.price+1)return '明日は小麦が1袋'+next.price+'枚になるよ。余った分を取っておく？';
+    return 'パンを'+q.request+'個届けると、ふたりの注文ボーナスが'+q.bonus+'枚もらえるよ。';
+  }
+  function status(){
+    const s=world,q=M.quote(s),rank=M.rank(s);
+    const no=s.report?.number||M.weekNo(s), day=s.report?7:((s.day-1)%7)+1;
+    dom('#weekly').innerHTML='<strong>'+(s.day===1?'あなたは小麦農家。AIのパン屋と稼いで街を育てよう！':'7日間の目標')+'</strong><span>'+
+      M.goals(no).map(([,target,unit,key],i)=>(s.week[key]>=target?'★':'☆')+['注文','パン','売上'][i]+' '+s.week[key]+'/'+target+unit).join('　')+'</span>';
+    dom('[data-act=hint]').classList.toggle('guide',s.day===2&&!rank&&s.coins>=M.cost(s,0)&&!s.deal);
+    dom('#chapter').textContent=challenge?'7日対決':'第'+no+'週';
+    dom('#name').textContent=s.report?'市場の週報':q.name;
+    dom('#day').innerHTML=day+'日目 <small>／ 7日</small>';
+    dom('.goals').setAttribute('aria-label','街の台帳');
+    dom('#targets').innerHTML=goal('coin','所持コイン',s.coins+'枚')+
+      goal('grain',s.report?'備蓄':'畑の小麦',(s.report?s.stock:q.supply)+'袋')+
+      goal('loaf',s.report?'週のパン':'共同注文',s.report?s.week.baked+'個':q.request+'個')+
+      goal('heart','信頼',s.trust+'回');
+    const lv=s.levels;
+    dom('.farm').textContent='農場 '+(1+lv[0]);
+    dom('.bridge').textContent='橋 '+(1+lv[2]);
+    dom('.oven').textContent='窯 '+(1+lv[3]);
+    dom('#stock').textContent='収穫 ＋'+q.harvest+'袋';
+    dom('#limit').textContent='輸送 '+(q.road+Number(q.assist==='荷車'))+'袋';
+    dom('#capacity').textContent='窯 '+(q.fire+Number(q.assist==='窯'))+'個';
+    for(const tile of document.querySelectorAll('.tile')){
+      const left=tile.dataset.act==='L';
+      tile.classList.toggle('empty',!left);tile.classList.toggle('built',left);
+      tile.disabled=!!s.report;tile.removeAttribute('aria-pressed');
+      tile.querySelector('.sign').textContent=left?'備蓄 '+s.stock+' / 6':'直売所 '+(1+lv[1]);
+      tile.setAttribute('aria-label',left?'備蓄と農場の整備':'直売所の整備');
+    }
+    dom('.lights').hidden=true;
+    dom('#land').classList.toggle('festival',day===7);
+    dom('#scenery').innerHTML=lv.map((v,i)=>v?'<div class="pennant pennant'+i+'">'+'✦'.repeat(v)+'</div>':'').join('')+
+      (rank>=3?'<div class="garland">◆　◆　◆　◆　◆　◆　◆</div>':'')+
+      (rank>=6?'<span class="lantern west"></span><span class="lantern east"></span>':'');
+    dom('[data-act=offer]').hidden=!!s.report||s.used;
+    dom('[data-act=offer]').textContent=s.deal?'相談中':'相談';
+    dom('[data-act=hint]').hidden=!!s.report;
+    dom('[data-act=hint]').textContent='街の整備';
+    dom('[data-act=reset]').hidden=false;
+    dom('[data-act=reset]').textContent='取引履歴';
+    dom('#save').textContent=challenge?'7日対決　·　本編とは別の記録':'街 Lv.'+(1+rank)+'　·　'+(saveOK?'この端末に自動保存':'保存できないため今回のみ');
+  }
+  function draw(){
+    const s=world,q=M.quote(s);
+    status();
+    const feedback=dom('#feedback');
+    feedback.className='';
+    if(s.report){
+      dom('#message').textContent='第'+s.report.number+'週はパンを'+s.week.baked+'個販売。'+(challenge?'友だちと売上を比べてみよう！':'次の週にもコインと街を引き継げるよ。');
+      dom('#choices').innerHTML='<div class="bar">'+btn('book','週報を見る')+nextButton()+'</div>';
+      feedback.textContent='週間売上 '+s.week.earned+'枚　 ·　共同注文 '+s.week.met+'件';
+      return;
+    }
+    if(amount!==null)amount=Math.min(amount,q.max);
+    dom('#message').textContent=advice(s,q);
+    const opts=Array.from({length:q.max+1},(_,n)=>'<button data-act="bags'+n+'" class="num" aria-label="'+n+'袋" aria-pressed="'+(amount===n)+'">'+n+'</button>').join('');
+    dom('#choices').innerHTML='<div class="bar townbar"><span class="prompt">パン屋に送る袋数</span>'+opts+
+      '<button data-act="keep" class="keep" aria-pressed="'+keep+'">余りを'+(keep?'備蓄':'直売')+' ⇄</button>'+
+      '<button data-act="trade" class="btn primary send" '+(amount===null?'disabled':'')+'>今日の取引を確定</button></div>';
+    const t=amount===null?null:M.trade(s,amount,keep);
+    if(s.day===1&&!s.deal&&amount===null)dom('[data-act=bags2]').classList.add('guide');
+    if(t)dom('[data-act=trade]').textContent='取引を確定 ＋'+t.income+'枚';
+    feedback.textContent=t?'パン'+t.n+'個 ＋ 直売'+t.traded+'袋 ＋ 備蓄'+t.stock+'袋　→　計'+t.income+'枚'+(t.met?'（注文 ＋'+t.bonus+'枚込み）':''):
+      (keep?'余りは6袋まで保管。超えた分は自動で売ります。':'余った小麦は直売所で売ります。備蓄にも切り替えられます。');
+    dom('#prices').textContent='パン1個 '+q.bread+'枚　/　小麦1袋 '+q.price+'枚　/　注文 ＋'+q.bonus+'枚';
+    dom('#receipt').textContent=s.last?'前回の売上 ＋'+s.last.income+'枚'+(s.last.met?'　信頼 ＋1':''):'目標　7日で星3つ';
+  }
+  function flash(text,side){
+    const fx=dom('#harvestFx');
+    fx.innerHTML='<b class="'+side+'">'+text+'</b>';
+  }
+  function purchase(k){
+    world=M.build(world,k);
+    canUndo=null;
+    store();closePopup();draw();Sound.fx('build');
+    flash(M.assets[k][0]+' Lv.'+(world.levels[k]+1),'build');
+  }
+  function propose(){
+    const q=M.quote(world),alt=M.quote(M.negotiate(world));
+    const terms=x=>x.request+'個・ボーナス'+x.bonus+'枚';
+    popup('ノヴァと相談','<p>「週に一度だけ、注文を1個減らせるよ。ボーナスは減るけれど、信頼は同じように増えるよ」</p>'+
+      '<p>現在　'+terms(q)+'<br>変更後　'+terms(alt)+'</p>'+
+      '<p><small>小口のまま取引を確定すると、今週の相談枠を使います。確定前なら元に戻せます。</small></p>'+
+      btn('negotiate',world.deal?'通常の注文に戻す':'小口の注文に変更','primary')+btn('close','そのままにする'));
+  }
+  function invest(){
+    const s=world;
+    let html='<div class="stats">街 Lv.'+(1+M.rank(s))+'　所持コイン '+s.coins+'枚</div><p>投資の効果は今日から。注文パズルの難しさは変わりません。</p>';
+    M.assets.forEach(([title,effect],i)=>{
+      const cost=M.cost(s,i);
+      html+='<button class="row buildrow" data-act="build'+i+'" '+(!cost||cost>s.coins?'disabled':'')+'><span>'+title+' Lv.'+(1+s.levels[i])+'<br><small>'+effect+'</small></span><b>'+(cost?cost+'枚':'最大')+'</b></button>';
+    });
+    html+='<small>購入は1回のタップで確定します。整備後は前日の取引を戻せません。</small>';
+    popup('街の整備',html);
+  }
+  function nextButton(){
+    return challenge?'<a class="btn primary" href="'+home+'">自分の街へ</a>':btn('continue','この街で次の週へ','primary');
+  }
+  function report(){
+    const s=world,w=s.week,no=s.report?.number||M.weekNo(s);
+    const stars=M.goals(no).map(([label,target,unit,k])=>'<div class="row"><b>'+(w[k]>=target?'★':'☆')+'</b>'+label+'<small>'+w[k]+' / '+target+unit+'</small></div>').join('');
+    const html='<div class="stats">売上 '+w.earned+'枚　整備費 '+w.spent+'枚</div><p>週の目標</p>'+stars+
+      '<p>小麦の直売は'+w.traded+'袋。信頼が3回増えるたびに、共同注文のボーナスが1枚増えます（最大8枚）。</p>'+
+      (s.report?nextButton():btn('close','市場に戻る','primary'))+btn('share','街の記録を共有');
+    popup('第'+no+'週の'+(s.report?'結果　'+'★'.repeat(s.report.stars)+'☆'.repeat(3-s.report.stars):'目標'),html);
+  }
+  function history(){
+    const s=world;
+    let html=s.log.length?'':'<p>最初の取引を確定すると、直近7日の売上を確認できます。</p>';
+    html+=s.log.map(t=>'<div class="row"><b>'+t.day+'日</b>パン'+t.n+'個・直売'+t.traded+'袋<small>＋'+t.income+'枚</small></div>').join('');
+    if(canUndo)html+=btn('untrade','直前の取引を戻す');
+    popup('取引履歴',html+'<small>戻せるのは同じ画面で整備や週の更新をする前の1日分です。</small>');
+  }
+  function shareTown(){
+    const s=world, no=s.report?.number||M.weekNo(s);
+    const line='ASTRA ｜ 川辺の市場　街 Lv.'+(M.rank(s)+1)+'・第'+no+'週の売上 '+s.week.earned+'枚。パンを'+s.week.baked+'個届けました。あなたなら小麦を売る？ パンにする？';
+    const url=new URL(location.href);url.search='?mode=fair&v=1';url.hash='';
+    const disk=url.protocol==='file:';
+    copyText=line+' 新しい街で、コイン12枚から7日間の挑戦！'+(disk?' ASTRAの共有メニューから「7日対決」を選んでね。':'\n'+url.href);
+    popup('街の記録を共有','<p>'+line+'</p><p><input aria-label="共有する記録" readonly></p>'+btn('copy','記録をコピー','primary')+
+      '<p><small>'+(disk?'遊んでもらうにはHTMLファイルも一緒に渡してください。':'招待リンクはコイン12枚で始める7日対決を開きます。')+' 街のデータは渡りません。</small></p><a class="btn" id="fair">7日対決を最初から遊ぶ</a><small>本編と独立した1週間です。対決中の進行は保存されません。</small><p role="status" id="notice"></p>','share');
+    dom('#fair').href=url.href;
+    dom('dialog input').value=copyText;
+  }
+  function guide(){
+    popup('街づくりの遊び方','<p>あなたは農家。AIのノヴァとパンを売り、7日間で星3つを目指しましょう。</p><p>① 毎朝、畑に小麦が届きます。橋と窯の上限まで、1袋をパン1個にできます。共同注文の個数以上ならボーナスと信頼が増えます。</p><p>② 余った小麦は直売か備蓄。備蓄は最大6袋で、超えた分は自動で売ります。明日の単価はパン'+M.quote(world,1).bread+'枚、小麦'+M.quote(world,1).price+'枚です。</p><p>③ 売上を街の整備に使います。週報で目標を確認しましょう。取引履歴から直前の1日を戻せます。</p><small>コインはゲーム専用です。現金取引やオンライン対戦はありません。</small>'+btn('close','市場へ','primary'));
+  }
+  function action(a){
+    if(a==='town'||a==='orders'){switchTo(a==='town');return true;}
+    if(!active)return false;
+    if(['close','copy','account','sound'].includes(a))return false;
+    if(/^bags[0-5]$/.test(a)){
+      amount=Number(a.slice(-1));draw();dom('[data-act="'+a+'"]').focus({preventScroll:true});Sound.fx('tap');
+    }else if(a==='keep'){
+      keep=!keep;draw();dom('[data-act=keep]').focus({preventScroll:true});
+    }else if(a==='trade'&&amount!==null&&!world.report){
+      canUndo=world;
+      world=M.settle(world,amount,keep);
+      const t=world.last;
+      amount=null;store();draw();
+      Sound.fx(world.report?'win':'send');
+      ship(t.n);flash('＋'+t.income+' 枚','earned');
+      if(world.report)report();
+    }else if(a==='offer')propose();
+    else if(a==='negotiate'){
+      world=M.negotiate(world);amount=null;store();closePopup();draw();Sound.fx('tap');
+    }else if(a==='untrade'&&canUndo){
+      world=canUndo;canUndo=null;amount=null;store();closePopup();draw();dom('#harvestFx').replaceChildren();
+    }else if(a==='continue'&&world.report){
+      world=M.resume(world);canUndo=null;amount=null;store();closePopup();draw();
+    }else if(['L','R','hint'].includes(a)&&!world.report)invest();
+    else if(/^build[0-3]$/.test(a))purchase(Number(a.at(-1)));
+    else if(a==='book')report();
+    else if(a==='help')guide();
+    else if(a==='share')shareTown();
+    else if(a==='reset')history();
+    return true;
+  }
+  function init(){
+    let mode='town';
+    try{
+      const raw=localStorage.getItem(slot);
+      if(raw!==null){const s=M.restore(JSON.parse(raw));if(s)world=s;else saveOK=false;}
+      mode=localStorage.getItem(modeKey)||(localStorage.getItem(key)?'orders':'town');
+    }catch{saveOK=false;}
+    if(practice){dom('.modes').hidden=true;return;}
+    if(challenge){
+      world=M.initial();active=true;
+      dom('.modes').innerHTML='<a class="back" href="'+home+'">本編へ</a>';
+      document.body.classList.add('town');
+      dom('nav [data-act=book] span').textContent='週報';
+      dom('nav [data-act=book]').setAttribute('aria-label','週報');
+      dom('nav [data-act=book]').title='週報';
+      dom('nav [data-act=share]').title='街の記録を共有';
+      dom('nav [data-act=share]').setAttribute('aria-label','街の記録を共有');
+      draw();return;
+    }
+    switchTo((params.get('mode')||mode)!=='orders');
+  }
+  return {action,init};
+})();
+Town.init();
