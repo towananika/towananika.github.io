@@ -112,7 +112,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <button class="tool grp" data-g="more"><span class="ic">⋯</span>その他</button>
 </div>
 <div class="zbox" id="taxBox" hidden><h4>🏛️ 税<button id="taxClose" title="とじる">✕</button></h4><div id="taxBody"></div>
-  <p class="small" style="color:var(--sub);font-size:12px;margin:6px 0 0">税はあなたの金に入る。所得税が高いと引っ越してくる人が、事業税が高いと店・工場が、車の税が高いと車を使う人がへる。固定資産税は住民の家計を重くする。</p></div>
+  <p class="small" style="color:var(--sub);font-size:12px;margin:6px 0 0">税はあなたの金に入る。所得税が高いと引っ越してくる人が、事業税が高いと店・工場が、車の税が高いと車を使う人がへる。固定資産税は住民の家計を重くする。相続税は住民が亡くなって子が財産をつぐときにかかる。</p></div>
 <div class="zbox" id="zoneBox" hidden><h4>🗺️ 区域<button id="zoneClose" title="とじる">✕</button></h4><div id="zoneBody"></div></div>
 <button class="undo" id="undoRoad" hidden>↩︎ いま頼んだ道路工事を取り消す</button>
 <div class="sheet" id="sheet" hidden><div id="shBody"></div><div class="shBtns" id="shBtns"></div></div>
@@ -139,7 +139,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 (function () {
 'use strict';
 var KEY = 'play-city-v1';
-var W = City.W, H = City.H, N = City.N, DX = City.DX, DY = City.DY;
+var K = City.kan, W = City.W, H = City.H, N = City.N, DX = City.DX, DY = City.DY;
 var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 var $ = function (id) { return document.getElementById(id); };
 var zoneUI = null, city, ui = { tut: 0, tutT: 0 }, tool = 'look', speed = 1, dpr = 1, vw = 0, vh = 0;
@@ -603,6 +603,20 @@ function sheet(html, btns) {
   (btns || []).forEach(function (b) { var el = document.createElement('button'); el.textContent = b[0]; if (b[2]) el.className = 'pri'; el.onclick = b[1]; box.appendChild(el); });
   $('sheet').hidden = false;
 }
+function bInfo(i) {   // 建物の情報
+  var b = city.bAt[i], st = city.siteAt[i], close = ['とじる', function () { $('sheet').hidden = true; }];
+  if (!b && st) return sheet('<h4>工事中の' + (st.t === 0 ? '家' : st.kind < 2 ? '店' : '工場') + '</h4><p class="reg">' + (st.own === 'me' ? 'あなた' : '町の人') + 'が建てている・' + Math.round(st.prog / st.need * 100) + '%・あと' + dur(Math.max(0, st.need - st.prog) / City.DAY / City.timeScale) + '</p>', [close]);
+  var s2 = b.s || 1, kind = b.t === 0 ? '家' : b.kind < 2 ? '店' : '工場', H = ['', '低い建物（1〜2階）', '中くらい（5階ほど）', '高い建物（20階ほど）'][b.lv];
+  var rows = [['種類', kind + '・' + b.lv + '段階（' + H + '）'], ['大きさ', s2 * 10 + 'm × ' + s2 * 10 + 'm（' + s2 + '×' + s2 + 'マス）'], ['持ち主', b.own === 'me' ? 'あなた ★' : '町の人'],
+    ['状態', Math.round((b.cond === undefined ? 1 : b.cond) * 100) + '%' + ((b.cond || 1) < 0.5 ? '（古びている）' : '')]];
+  if (b.t === 0) {
+    rows.push(['住んでいる人', (b.occ === undefined ? City.POP[b.lv] : b.occ) + ' / ' + City.POP[b.lv] + '人']);
+    if (b.age !== undefined && b.occ !== 0) rows.push(['世帯主', Math.floor(b.age) + '歳']);
+    rows.push(['家賃', '1人 月 約' + (city.rentOf(b) * 4.3).toFixed(1) + '金']);
+  } else rows.push(['はたらく人', City.JOBS[b.lv] + '人ぶんの仕事']);
+  rows.push(['貯金', K(b.m || 0) + '金'], ['値打ち', '約' + K(City.COST[b.t][b.lv] + city.landPrice()) + '金（建物＋土地）']);
+  sheet('<h4>' + kind + '</h4><table style="width:100%;font-size:13px">' + rows.map(function (r) { return '<tr><td style="color:var(--sub);padding:2px 8px 2px 0;white-space:nowrap">' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</table>', [close]);
+}
 function info(i, say) {
   shAt = i; var ow = city.owner(i), b = city.bAt[i], st = city.siteAt[i], lp = city.landPrice();
   var sayH = say ? '<div class="say">' + say + '</div>' : '';
@@ -650,14 +664,14 @@ function buildAt(i, t) {
     var r0 = city.orderUpgrade(b);
     if (r0 === 'ok') toast('あなたの建物を ' + b.lv + '→' + (b.lv + 1) + '段階に。工事 ' + dur(City.BDAYS[b.lv + 1]));
     else if (r0 === 'cap') toast(city.stage() < 1 ? '2段階は「町」になってから' : city.stage() < 2 ? '3段階は「市」になってから' : 'これ以上は高くできない');
-    else if (r0 === 'poor') toast('お金が足りない（' + City.COST[b.t][b.lv + 1] + '金 いる）');
+    else if (r0 === 'poor') toast('お金が足りない（' + K(City.COST[b.t][b.lv + 1]) + '金 いる）');
     else if (r0 === 'busy') toast('あなたは今ほかの工事中。終わったら次へ');
     return;
   }
   if (b) { toast('ここは町の人の建物（★はあなたの建物）'); return; }
   var r = city.orderBuild(i, BUILD[t][0], BUILD[t][1]);
-  if (r === 'ok') { toast(NAMES[t] + 'を建てはじめた（' + City.COST[BUILD[t][0]][1] + '金・工事 ' + dur(City.BDAYS[1]) + '）'); if (navigator.vibrate) navigator.vibrate(8); }
-  else if (r === 'poor') toast('お金が足りない（' + City.COST[BUILD[t][0]][1] + '金 いる）。あなたの建物の売り上げでたまる');
+  if (r === 'ok') { toast(NAMES[t] + 'を建てはじめた（' + K(City.COST[BUILD[t][0]][1]) + '金・工事 ' + dur(City.BDAYS[1]) + '）'); if (navigator.vibrate) navigator.vibrate(8); }
+  else if (r === 'poor') toast('お金が足りない（' + K(City.COST[BUILD[t][0]][1]) + '金 いる）。あなたの建物の売り上げでたまる');
   else if (r === 'busy') toast('あなたは今ほかの工事中。終わったら次へ');
   else toast('建てられるのは、道のとなりの空いた土地（オレンジの点）');
 }
@@ -706,7 +720,8 @@ function move(e) {
 function up(e) {
   delete ptrs[e.pointerId];
   if (pinch) { if (Object.keys(ptrs).length < 2) pinch = null; drag = null; return; }
-  if (SHOW_LAND && drag && drag.t === 'look' && !drag.moved && drag.start >= 0 && e.button !== 2) info(drag.start);   // 土地登記・交渉は非表示（本人「要らない機能を消してシンプルに」。SHOW_LAND で戻せる）
+  if (SHOW_LAND && drag && drag.t === 'look' && !drag.moved && drag.start >= 0 && e.button !== 2) info(drag.start);
+  else if (drag && drag.t === 'look' && !drag.moved && drag.start >= 0 && e.button === 0 && (city.bAt[drag.start] || city.siteAt[drag.start])) bInfo(drag.start);   // 建物をクリックで情報（本人 2026-12-13）   // 土地登記・交渉は非表示（本人「要らない機能を消してシンプルに」。SHOW_LAND で戻せる）
   else if (drag && drag.t === 'look' && drag.moved) $('sheet').hidden = true;
   if (drag && drag.t === 'road' && preview) {
     if (preview.ok && preview.clear.length) askClear(preview);
@@ -722,7 +737,7 @@ function orderRoad(tl) {
   var have = tl.filter(function (i) { return city.road[i] || city.planAt[i]; }).length;   // すでにある道路・予定はのぞく（費用・日数にも入れない）
   var money = city.planMoney(tl), n = city.planPath(tl);   // 道路は工事の予定になる（作業員が1マスずつ作る）
   var days = 0; tl.forEach(function (i) { if (city.planAt[i]) days += city.tileCost(i).days; });
-  if (n) toast('道路の工事を頼んだ：' + n + 'マス・約' + money + '金・' + dur(days / Math.max(1, Math.min(n, city.crews()))) + '（作業員 ' + city.crews() + '班）' + (have ? '・すでにある道路 ' + have + 'マスはそのまま' : ''));
+  if (n) toast('道路の工事を頼んだ：' + n + 'マス・約' + K(money) + '金・' + dur(days / Math.max(1, Math.min(n, city.crews()))) + '（作業員 ' + city.crews() + '班）' + (have ? '・すでにある道路 ' + have + 'マスはそのまま' : ''));
   else if (have) toast('ぜんぶすでにある道路（工事はいらない）');
   if (n) { ui.roads = (ui.roads || 0) + n; lastPlan = tl.slice(); if (navigator.vibrate) navigator.vibrate(8); }
 }
@@ -731,9 +746,9 @@ function askClear(pv) {   // 道の上の建物：立ち退き料を見せて、
   var seen = [];
   cl.forEach(function (i) { var b = city.bAt[i] || city.siteAt[i]; if (seen.indexOf(b) >= 0) return; seen.push(b); if (city.bAt[i] && b.own !== 'me') { fee += City.COMP[b.lv]; res++; } else mine++; });
   var road = city.planMoney(tl.filter(function (i) { return cl.indexOf(i) < 0; }));
-  sheet('<h4>道の上に建物が ' + seen.length + ' つ</h4><p class="reg">住民の建物 ' + res + '・あなたの建物や工事中 ' + mine + '。住民の建物は立ち退き料を払ってこわす。</p><div class="say">立ち退き料 ' + fee + '金 ＋ 道路の工事 約' + road + '金</div>', [
+  sheet('<h4>道の上に建物が ' + seen.length + ' つ</h4><p class="reg">住民の建物 ' + res + '・あなたの建物や工事中 ' + mine + '。住民の建物は立ち退き料を払ってこわす。</p><div class="say">立ち退き料 ' + K(fee) + '金 ＋ 道路の工事 約' + K(road) + '金</div>', [
     ['こわして道を引く', function () {
-      if (city.me.money < fee) { toast('立ち退き料（' + fee + '金）が足りない'); return; }
+      if (city.me.money < fee) { toast('立ち退き料（' + K(fee) + '金）が足りない'); return; }
       for (var k = 0; k < cl.length; k++) city.removeAt(cl[k]);
       $('sheet').hidden = true; orderRoad(tl);
     }, true],
@@ -747,7 +762,7 @@ function undoShow() {
 }
 $('undoRoad').addEventListener('click', function () {   // 本人 2026-12-13「道路敷くとき、キャンセルもできるように」
   var m0 = city.me.money, n = city.cancelRoads(lastPlan); lastPlan = null; undoShow();
-  toast(n ? '道路工事を ' + n + 'マス取り消した' + (city.me.money > m0 ? '（' + Math.floor(city.me.money - m0) + '金 もどった）' : '') : '取り消せる工事はもうない');
+  toast(n ? '道路工事を ' + n + 'マス取り消した' + (city.me.money > m0 ? '（' + K(city.me.money - m0) + '金 もどった）' : '') : '取り消せる工事はもうない');
 });
 /* ショートカット（本人 2026-12-13「都市開発でよくあるキー設定で」）。2D の地図なので回転はなし、Q/E はズーム。時間はリアルタイムだけなので一時停止はなし */
 var KEYS = { r: 'road', v: 'look', x: 'del', Delete: 'del', Backspace: 'del', t: 'sig', l: 'lane', '1': 'house', '2': 'shop', '3': 'fact' };
@@ -811,14 +826,14 @@ function setMode(m) {
 }
 $('mode').addEventListener('click', function () { setMode(mode === 'road' ? 'build' : 'road'); toast(mode === 'build' ? '🏠 建物モード：自分のお金で家・店・工場を建てる' : '🛣️ 道路モード：道路・車線・信号'); });
 var group = '';
-var TAXES = [['inc', '所得税', '住民の給料'], ['biz', '事業税', '店・工場のもうけ'], ['prop', '固定資産税', '建物の値打ち'], ['car', '車の税', '車を使う通勤']];
+var TAXES = [['inc', '所得税', '住民の給料'], ['biz', '事業税', '店・工場のもうけ'], ['prop', '固定資産税', '建物の値打ち'], ['car', '車の税', '車を使う通勤'], ['inh', '相続税', '亡くなった人の財産（子が相続）']];
 function taxGet(k) { return k === 'inc' ? city.taxRate : (city.tax[k] || 0); }
 function taxSet(k, v) { v = Math.max(0, Math.min(0.3, Math.round(v * 20) / 20)); if (k === 'inc') city.taxRate = v; else city.tax[k] = v; payLabel(); taxDraw(); }
 function taxDraw() {
   if ($('taxBox').hidden) return;
   var h = '';
   TAXES.forEach(function (t) {
-    h += '<div class="trow" title="' + t[2] + 'にかかる"><b>' + t[1] + '</b><button data-k="' + t[0] + '" data-d="-1">−</button><span>' + Math.round(taxGet(t[0]) * 100) + '%</span><button data-k="' + t[0] + '" data-d="1">＋</button><small>' + (city.taxIn[t[0]] || 0).toFixed(1) + '金/分</small></div>';
+    h += '<div class="trow" title="' + t[2] + 'にかかる"><b>' + t[1] + '</b><button data-k="' + t[0] + '" data-d="-1">−</button><span>' + Math.round(taxGet(t[0]) * 100) + '%</span><button data-k="' + t[0] + '" data-d="1">＋</button><small>' + K(city.taxIn[t[0]] || 0) + '金/分</small></div>';
   });
   $('taxBody').innerHTML = h;
 }
@@ -864,7 +879,7 @@ var STAGE_MSG = ['', '2車線の道と、川にかける橋が使える', '20階
 function hud() {
   var st = city.stage(), pop = city.pop();
   $('stage').innerHTML = City.STAGES[st].name + '<small>bmw</small>';
-  $('date').textContent = city.dateText(); $('rent').textContent = '×' + (city.rentMul || 1).toFixed(1); $('pop').textContent = pop; $('town').textContent = Math.floor(city.town.money) + '金'; $('jobs').textContent = city.jobs(); $('money').textContent = Math.floor(city.me.money);
+  $('date').textContent = city.dateText(); $('rent').textContent = '×' + (city.rentMul || 1).toFixed(1); $('pop').textContent = pop; $('town').textContent = K(city.town.money) + '金'; $('jobs').textContent = city.jobs(); $('money').textContent = K(city.me.money);
   var j = Math.round((city.delay || 0) * 100);
   $('jam').textContent = j + '%';
   var bar = $('jamBar'); bar.style.width = Math.min(100, j) + '%';
