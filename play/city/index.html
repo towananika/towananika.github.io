@@ -88,6 +88,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   </div>
   <div class="sp"></div>
   <div class="pill money" id="moneyP" title="あなたの金（ゴールド）">🪙 <b id="money">0</b><small> 金</small></div>
+  <button class="pill" id="saveWarn" hidden title="町を保存できていない（つながると自動でもう一度保存する）" style="background:#fff3cd;color:#8a5a00;font-weight:700">⚠️ 保存できていない</button>
   <button class="pill" id="gear" title="保存・引き継ぎ">☁️</button>
 </div>
 <div class="hint" id="hint"></div>
@@ -117,8 +118,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <button class="undo" id="undoRoad" hidden>↩︎ いま頼んだ道路工事を取り消す</button>
 <div class="sheet" id="sheet" hidden><div id="shBody"></div><div class="shBtns" id="shBtns"></div></div>
 <div class="panel" id="panel" hidden>
-  <b>町はサーバーに保存</b>
-  <p id="svState">まだ保存していない</p>
+  <b hidden>町はサーバーに保存</b><b>引き継ぎ</b>
+  <p id="svState" hidden>まだ保存していない</p>
   <p class="small">ほかの端末で続けるときは、この引き継ぎコードを入れる。コードを知っている人は町を開けるので、人に見せない。</p>
   <input id="myCode" readonly>
   <button class="pbtn" id="copyCode">コードをコピー</button>
@@ -161,8 +162,12 @@ function load() {
     if (add.pop > 0 || add.money > 0) setTimeout(function () { toast('閉じている間も時間が進んだ：人口 +' + add.pop + '・金 +' + add.money); }, 600);
   }
 }
+/* 保存はいつも自動（本人 2026-12-13「いつもリアルタイム保存なので不要。もし保存できないときの表示は必要かも」）：できなかった時だけ ⚠️ を出す */
+var saveBad = { local: false, server: 0 };
+function warnSave() { $('saveWarn').hidden = !(saveBad.local || saveBad.server >= 2); }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ v: 1, city: city.toSave(), tut: ui.tut, cam: cam })); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 1, city: city.toSave(), tut: ui.tut, cam: cam })); saveBad.local = false; } catch (e) { saveBad.local = true; }
+  warnSave();
 }
 /* ---------- サーバー（hibiki-sync /city/。ログインなし、端末の合言葉ごと） ---------- */
 var API = 'https://hibiki-sync.jaykim-can.workers.dev/city/', IDKEY = 'play-city-id', svAt = 0, svBusy = false;
@@ -183,11 +188,12 @@ function svText() {
   $('svState').textContent = svAt ? 'サーバーに保存ずみ（' + new Date(svAt).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) + '）' : 'まだサーバーに保存していない（つながると自動で保存）';
 }
 function push() {
-  if (svBusy || !navigator.onLine) return;
+  if (svBusy) return;
+  if (!navigator.onLine) { saveBad.server++; warnSave(); return; }
   svBusy = true;
   api('put', { id: myId(), s: JSON.stringify({ city: city.toSave(), tut: ui.tut }) })
-    .then(function (o) { if (o && o.ok) svAt = o.at; })
-    .catch(function () {}).then(function () { svBusy = false; svText(); });
+    .then(function (o) { if (o && o.ok) { svAt = o.at; saveBad.server = 0; } else saveBad.server++; })
+    .catch(function () { saveBad.server++; }).then(function () { svBusy = false; svText(); warnSave(); });
 }
 function pull(id, force) {   // サーバーの町が新しければ（または引き継ぎなら）そちらを使う
   return api('get', { id: id }).then(function (o) {
@@ -201,6 +207,7 @@ function pull(id, force) {   // サーバーの町が新しければ（または
     return true;
   }).catch(function () { return false; });
 }
+$('saveWarn').addEventListener('click', function () { push(); save(); toast(saveBad.local ? 'この端末に保存できない（容量がいっぱいかも）' : 'サーバーにつながらない。つながると自動で保存する'); });
 $('gear').addEventListener('click', function () { $('myCode').value = myId(); svText(); $('usePrev').hidden = !localStorage.getItem(KEY + '-prev'); $('panel').hidden = false; });
 $('closePanel').addEventListener('click', function () { $('panel').hidden = true; });
 $('copyCode').addEventListener('click', function () {
@@ -469,14 +476,15 @@ function draw() {
   }
 
   // 歩く人（近い通勤は歩く。本人「シティには歩行者も要る」）
-  for (var wk2 = 0; wk2 < city.walkers.length; wk2++) {
+  var FAR = z < 9;   // 遠くから見る時は車・歩く人を描かない（本人「ズームアウトすれば…負荷がすごいので、見えないように」）
+  for (var wk2 = 0; wk2 < (FAR || z < 12 ? 0 : city.walkers.length); wk2++) {
     var wp = city.walkerPos(city.walkers[wk2]);
     if (wp.x < v[0] - 1 || wp.x > v[1] + 2 || wp.y < v[2] - 1 || wp.y > v[3] + 2) continue;
     ctx.fillStyle = ['#ff6b6b', '#4dabf7', '#ffd43b', '#69db7c', '#da77f2'][city.walkers[wk2].col];
     ctx.beginPath(); ctx.arc(sx(wp.x), sy(wp.y), Math.max(1.6, z * 0.06), 0, 7); ctx.fill();
   }
   // 車
-  for (var c = 0; c < city.cars.length; c++) {
+  for (var c = 0; c < (FAR ? 0 : city.cars.length); c++) {
     var car = city.cars[c], a2 = car.path[car.k], b2 = car.path[car.k + 1];
     var ax = a2 % W, ay = (a2 / W) | 0;
     if (ax < v[0] - 1 || ax > v[1] + 1 || ay < v[2] - 1 || ay > v[3] + 1) continue;
