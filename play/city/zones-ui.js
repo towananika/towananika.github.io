@@ -55,13 +55,13 @@ function bmwMountZones(opts) {
     tracing=false;pointer=null;trace=[];last=null;preview=[];cancelBtn.hidden=true;traceBtn.disabled=false;rectBtn.disabled=false;eraseBtn.disabled=id===null;redraw();
   }
   function startTrace(m){mode=typeof m==='string'?m:'trace';if(!config())return;tracing=true;trace=[];preview=[];last=null;traceBtn.disabled=rectBtn.disabled=eraseBtn.disabled=true;cancelBtn.hidden=false;
-    if(mode!=='trace'){notify(mode==='erase'?'地図をドラッグした四角を区域から消します。Escでおわり。':'地図をドラッグして四角に塗ります。続けて何回でも塗れます。Escでおわり。');redraw();return;}
+    if(mode!=='trace'){notify(mode==='erase'?'地図をドラッグした四角を区域から消します。Escでおわり。':'地図をドラッグして四角に塗ります。続けて何回でも塗れます。右ドラッグ・Space＋ドラッグ・WASDで地図を動かせます。Escでおわり。');redraw();return;}
     notify('地図上で区域の外周をドラッグ。離すと閉じて確定します。Escで取消。');redraw();}
   function consume(e){e.preventDefault();e.stopImmediatePropagation();}
   function push(e){var t=opts.toTile(e);if(typeof t!=='number'||!isFinite(t)||Math.floor(t)!==t||t<0||t===last)return;
     if(trace.length>=2048){notify('境界が長すぎます。マウスを離して確定してください。');return;}
     if(mode!=='trace'&&trace.length>=2)trace[1]=t;else trace.push(t);last=t;preview=city().zoneTraceCells(trace);redraw();}
-  function down(e){if(!tracing||!visible()||e.button!==0)return;consume(e);pointer=e.pointerId;trace=[];preview=[];last=null;
+  function down(e){if(!tracing||!visible()||e.button!==0||(opts.panKey&&opts.panKey()))return;consume(e);pointer=e.pointerId;trace=[];preview=[];last=null;
     if(canvas.setPointerCapture)try{canvas.setPointerCapture(pointer);}catch(ignore){}push(e);}
   function move(e){if(!tracing||pointer!==e.pointerId)return;consume(e);push(e);}
   function paint(cells,c){   // 四角で塗る（ほかの区域のマスはとばす）・消す

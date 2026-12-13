@@ -572,7 +572,7 @@ function why(i) {
 }
 function stageOK(t) { return (t !== 'lane') || city.stage() >= 1; }
 function down(e) {
-  if (zoneUI && zoneUI.isTracing()) return;
+  if (zoneUI && zoneUI.isTracing() && e.button === 0 && !held[' ']) return;   // 区域を塗るのは左ドラッグだけ。右・中ボタン・Space＋ドラッグ・WASD で地図を動かせる（本人「区域指定で画面移動がしづらい」）
   if (drag && drag.t === 'road' && e.button === 2) { preview = null; drag = null; toast('道路を引くのをやめた'); return; }   // 引いている途中の右クリックで取り消し
   cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
   ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
@@ -583,7 +583,7 @@ function down(e) {
     pinch = { d: Math.hypot(p.x - q.x, p.y - q.y), mx: (p.x + q.x) / 2, my: (p.y + q.y) / 2, z: cam.z };
     return;
   }
-  var t = (e.button === 1 || e.button === 2) ? 'look' : tool;
+  var t = (e.button === 1 || e.button === 2 || held[' ']) ? 'look' : tool;
   var i = tileAt(e.clientX, e.clientY);
   drag = { t: t, x: e.clientX, y: e.clientY, start: i, last: i, moved: false, mode: 0 };
   if (t === 'road' && i >= 0) { drag.tiles = [i]; preview = checkPath(drag.tiles); }
@@ -773,12 +773,12 @@ document.addEventListener('keydown', function (e) {
     if (group) openGroup(group);
     pickTool('look'); return;
   }
-  if (/^(w|a|s|d|ArrowUp|ArrowDown|ArrowLeft|ArrowRight)$/.test(k)) { held[k] = 1; e.preventDefault(); return; }
+  if (/^(w|a|s|d|ArrowUp|ArrowDown|ArrowLeft|ArrowRight| )$/.test(k)) { held[k] = 1; e.preventDefault(); return; }   // Space を押しながらドラッグでも地図が動く
   if (k === 'q' || k === '-' || k === 'PageDown') { cam.z /= 1.15; clampCam(); return; }
   if (k === 'e' || k === '+' || k === '=' || k === 'PageUp') { cam.z *= 1.15; clampCam(); return; }
   if (k === 'b') { openGroup('build'); return; }
   if (k === 'z') { $('zoneBox').hidden = !$('zoneBox').hidden; $('taxBox').hidden = true; return; }
-  if (k === '?' || k === 'h') { toast('⌨️ WASD/矢印 移動・Q/E ズーム・R 道路・B 建物（1家 2店 3工場）・X/Del 撤去・T 信号・L 2車線・Z 区域・V 見る・Esc 取り消し・Ctrl+Z 道路工事の取り消し'); return; }
+  if (k === '?' || k === 'h') { toast('⌨️ WASD/矢印・右ドラッグ・Space＋ドラッグ 移動・Q/E ズーム・R 道路・B 建物（1家 2店 3工場）・X/Del 撤去・T 信号・L 2車線・Z 区域・V 見る・Esc 取り消し・Ctrl+Z 道路工事の取り消し'); return; }
   if (KEYS[k]) { e.preventDefault(); pickTool(KEYS[k]); }
 });
 document.addEventListener('keyup', function (e) { var k = e.key.length === 1 ? e.key.toLowerCase() : e.key; delete held[k]; });
@@ -913,7 +913,8 @@ zoneUI = bmwMountZones({
   toTile: function (e) { var i = tileAt(e.clientX, e.clientY); return i >= 0 ? i : null; },
   tileRect: function (i) { var x = sx(i % W), y = sy((i / W) | 0); return (x + cam.z < 0 || y + cam.z < 0 || x > vw || y > vh) ? null : { x: x, y: y, w: cam.z, h: cam.z }; },
   redraw: function () {},
-  isOpen: function () { return !$('zoneBox').hidden; }
+  isOpen: function () { return !$('zoneBox').hidden; },
+  panKey: function () { return !!held[' ']; }
 });
 $('zoneBody').lastChild.open = true;
 $('zoneClose').addEventListener('click', function () { $('zoneBox').hidden = true; });
