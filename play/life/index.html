@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="LIFE 人生を生きる。ランダムな場所と家に生まれ、選びながら一生を歩く。">
+<meta name="theme-color" content="#1c1a2e">
+<title>LIFE 人生を生きる | とわなにか</title>
+<style>
+:root{
+  --bg:#1c1a2e; --panel:#26233d; --tile:#302c4d; --line:#433e68; --ink:#f6f3ff; --sub:#b4acd6;
+  --acc:#ffb86b; --acc-ink:#2b1700; --good:#7fe3a8; --bad:#ff8a8a;
+  --f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:radial-gradient(120% 60% at 50% 0%,#3a2f5e 0%,var(--bg) 60%) fixed;background-color:var(--bg);color:var(--ink);font:400 15px/1.65 var(--f);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+a{color:var(--acc)}
+.wrap{max-width:560px;margin:0 auto;padding:12px 16px calc(40px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;align-items:center;gap:8px;font-size:14px}
+.top .sp{flex:1}
+.top a{text-decoration:none}
+.top button{background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:3px 10px;font-size:13px}
+h1{font-size:30px;margin:18px 0 0;text-align:center;letter-spacing:.12em}
+.lead{text-align:center;color:var(--sub);margin:4px 0 18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.big{display:block;width:100%;background:var(--acc);color:var(--acc-ink);font-weight:700;font-size:17px;border-radius:14px;padding:13px}
+.ghost{display:block;width:100%;background:var(--tile);border:1px solid var(--line);border-radius:14px;padding:11px;margin-top:8px}
+.age{display:flex;align-items:baseline;gap:10px}
+.age b{font-size:38px;line-height:1}
+.age span{color:var(--sub);font-size:13px}
+.bars{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 14px;margin-top:10px}
+.bar{font-size:12px;color:var(--sub)}
+.bar i{display:block;height:7px;border-radius:4px;background:var(--tile);overflow:hidden;margin-top:2px}
+.bar i u{display:block;height:100%;background:var(--acc);transition:width .4s}
+.bar.low i u{background:var(--bad)}
+.ev p{margin:0 0 12px;font-size:16px}
+.ev button{display:block;width:100%;text-align:left;background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-top:8px}
+.ev button:active{background:var(--line)}
+.res{background:#2f2a1f;border:1px solid #6a5531;border-radius:12px;padding:10px 12px;margin:10px 0 0;font-size:14px}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.go button{margin:0}
+.log{list-style:none;margin:0;padding:0;font-size:13.5px}
+.log li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
+.log li b{flex:0 0 38px;color:var(--sub);font-weight:400;text-align:right}
+.log li.q{color:var(--sub)}
+.log li.sh span::before{content:"⚡ ";}
+.facts{font-size:13.5px;color:var(--sub)}
+.facts b{color:var(--ink);font-weight:600}
+.score{text-align:center}
+.score b{font-size:44px;display:block;line-height:1.1}
+.title{text-align:center;font-size:20px;font-weight:700;margin:6px 0}
+.notes{font-size:13.5px;padding-left:1.2em;margin:8px 0 0}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--sub);font-weight:400}
+.small{font-size:12px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../">← あそび場</a><span class="sp"></span><button id="restart" hidden>やり直す</button></div>
+
+  <!-- はじめ -->
+  <section id="start">
+    <h1>LIFE</h1>
+    <p class="lead">もし、ちがう場所に生まれていたら。</p>
+    <div class="card facts">
+      生まれる国・家・豊かさ・得意なことはランダム。<br>
+      1年ずつ進み、ときどき来る分かれ道で選ぶ。<br>
+      お金だけが成功ではない。15歳で「いちばん大事にしたいもの」を決め、最後にその物差しで振り返る。
+    </div>
+    <button class="big" id="born">生まれる</button>
+    <div id="pastWrap" class="card" hidden><b>これまでの人生</b><div id="past"></div></div>
+  </section>
+
+  <!-- 人生 -->
+  <section id="life" hidden>
+    <div class="card">
+      <div class="age"><b id="age">0</b><span>歳・<span id="stage"></span></span></div>
+      <div class="facts" id="who"></div>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div class="card ev" id="ev" hidden></div>
+    <div id="res" class="res" hidden></div>
+    <div class="go" id="go" style="margin-top:12px">
+      <button class="big" id="y1">1年すすむ</button>
+      <button class="ghost" id="y5">まとめてすすむ</button>
+    </div>
+    <div class="card"><b>人生の記録</b><ul class="log" id="log"></ul></div>
+  </section>
+
+  <!-- 振り返り -->
+  <section id="end" hidden>
+    <h1 style="font-size:22px;letter-spacing:0">人生の振り返り</h1>
+    <div class="card">
+      <div class="title" id="eTitle"></div>
+      <div class="score"><b id="eScore"></b><span class="small">点（大事にしたもの60%・全体のバランス40%）</span></div>
+      <p class="facts" id="eWho"></p>
+      <div class="bars" id="eBars"></div>
+      <p class="small">棒は一生の平均。</p>
+      <ul class="notes" id="eNotes"></ul>
+    </div>
+    <button class="big" id="again">新しい人生へ</button>
+    <a class="ghost" href="../#rate-life" style="text-align:center;text-decoration:none;color:var(--ink)">このゲームを100点で評価する</a>
+    <div class="card"><b>この人生の記録</b><ul class="log" id="eLog"></ul></div>
+    <div class="card"><b>これまでの人生とくらべる</b><div id="past2"></div></div>
+  </section>
+</div>
+<script src="life.js"></script>
+<script>
+(function(){
+'use strict';
+const KEY='play-life-v1';
+const $=(id)=>document.getElementById(id);
+const esc=(t)=>String(t).replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let save; try{ save=JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ save={}; }
+if(!save.past) save.past=[];
+let s=save.cur&&save.cur.v===1?save.cur:null;
+const store=()=>{ save.cur=s; try{ localStorage.setItem(KEY,JSON.stringify(save)); }catch(e){} };
+
+function show(id){ for(const k of ['start','life','end']) $(k).hidden=k!==id; $('restart').hidden=id!=='life'; scrollTo(0,0); }
+function bars(el,st){
+  el.innerHTML=LIFE.STATS.map(([k,n])=>`<div class="bar${st[k]<25?' low':''}">${n} ${st[k]}<i><u style="width:${st[k]}%"></u></i></div>`).join('');
+}
+function who(){
+  const p=LIFE.P(s), f=LIFE.FAMILY.find(x=>x.id===s.fam), j=s.job&&LIFE.JOBS[s.job];
+  const bits=[`<b>${esc(p.name)}</b>・${esc(f.name)}`, `得意：${s.talents.map(t=>LIFE.TALENTS[t]).join('・')}`];
+  if(s.value) bits.push(`大事にしたいもの：<b>${LIFE.VALUES[s.value]}</b>`);
+  const now=[]; if(s.age>=18) now.push(j?j.name:(s.age>=60?'引退':'仕事なし')); if(s.edu!=='なし') now.push(s.edu);
+  if(s.married) now.push('結婚'); else if(s.partner) now.push('恋人あり'); if(s.kids) now.push(`子ども${s.kids}人`);
+  if(now.length) bits.push(now.join('・'));
+  return bits.join('<br>');
+}
+function logHTML(list){
+  return list.map(h=>`<li class="${h.q?'q':''}${h.shock?' sh':''}"><b>${h.age}歳</b><span>${esc(h.t)}</span></li>`).join('');
+}
+function draw(lastOut){
+  if(!s){ show('start'); drawPast($('past')); $('pastWrap').hidden=!save.past.length; return; }
+  if(s.dead) return drawEnd();
+  show('life');
+  $('age').textContent=s.age; $('stage').textContent=LIFE.stage(s.age);
+  $('who').innerHTML=who(); bars($('bars'),s.st);
+  const ev=$('ev');
+  if(s.pending){
+    const e=LIFE.EV.find(x=>x.id===s.pending.id);
+    ev.innerHTML=`<p>${esc(s.pending.text)}</p>`+e.ch.map((c,i)=>`<button data-i="${i}">${esc(c.t)}</button>`).join('');
+    ev.hidden=false; $('go').hidden=true;
+  } else { ev.hidden=true; $('go').hidden=false; }
+  $('res').hidden=!lastOut; if(lastOut) $('res').textContent=lastOut;
+  $('log').innerHTML=logHTML(s.hist.slice(-14).reverse());
+}
+function drawPast(el){
+  if(!save.past.length){ el.innerHTML='<p class="small">まだありません。</p>'; return; }
+  el.innerHTML='<table><tr><th>生まれ</th><th>年齢</th><th>大事にしたもの</th><th>点</th></tr>'+
+    save.past.slice(-12).reverse().map(p=>`<tr><td>${esc(p.place)}</td><td>${p.age}</td><td>${esc(p.value)}</td><td>${p.score}</td></tr>`).join('')+'</table>';
+}
+function drawEnd(){
+  show('end');
+  const r=LIFE.review(s), p=LIFE.P(s);
+  if(!s.recorded){
+    save.past.push({place:p.name,age:s.age,value:r.valueName,score:r.score,title:r.title,shocks:s.shocks,date:new Date().toISOString().slice(0,10)});
+    if(save.past.length>50) save.past=save.past.slice(-50);
+    s.recorded=1; store();
+  }
+  $('eTitle').textContent=r.title;
+  $('eScore').textContent=r.score;
+  $('eWho').innerHTML=`${esc(p.name)}に生まれ、${s.age}歳まで生きた、${r.words}人生。大事にしたもの：<b>${esc(r.valueName)}</b>${s.value?'':'（決める前に終わった）'}`;
+  bars($('eBars'),r.avg);
+  $('eNotes').innerHTML=r.notes.map(n=>`<li>${esc(n)}</li>`).join('');
+  $('eLog').innerHTML=logHTML(s.hist.filter(h=>!h.q));
+  drawPast($('past2'));
+}
+$('born').onclick=()=>{ s=LIFE.newLife(); store(); draw(); };
+$('again').onclick=()=>{ s=LIFE.newLife(); store(); draw(); };
+$('restart').onclick=()=>{ if(confirm('この人生をやめて、新しく生まれますか？')){ s=LIFE.newLife(); store(); draw(); } };
+$('y1').onclick=()=>{ LIFE.step(s); store(); draw(); };
+$('y5').onclick=()=>{ LIFE.run(s, s.age<6?6:5); store(); draw(); };
+$('ev').onclick=(e)=>{ const b=e.target.closest('button[data-i]'); if(!b) return; const out=LIFE.choose(s,+b.dataset.i); store(); draw(out); };
+draw();
+})();
+</script>
+</body>
+</html>
