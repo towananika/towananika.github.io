@@ -11,7 +11,7 @@ const Market=(()=>{
     ['学校の遠足',3,6,3],['港の定期市',7,3,2],['夜市の準備',2,4,4],['星灯りの祭り',3,6,4]
   ];
   const empty=()=>({earned:0,spent:0,baked:0,traded:0,met:0});
-  const initial=()=>({day:1,coins:12,stock:0,levels:[0,0,0,0],trust:0,used:false,deal:false,week:empty(),last:null,log:[],report:null});
+  const initial=()=>({day:1,festival:null,coins:12,stock:0,levels:[0,0,0,0],trust:0,used:false,deal:false,week:empty(),last:null,log:[],report:null});
   const weekNo=s=>Math.ceil(s.day/7);
   const rank=s=>s.levels.reduce((a,b)=>a+b,0);
   function quote(s,offset=0){
@@ -21,7 +21,8 @@ const Market=(()=>{
     const bread=b+((cycle+index)%4===1&&cycle>0?1:0);
     const reduced=s.deal&&offset===0;
     const request=Math.min(5,q+Math.min(2,cycle))-(reduced?1:0);
-    const harvest=3+farm+(index===2?1:0);
+    const festival=s.festival&&day<=s.festival.end?s.festival.kind:null;
+    const harvest=3+farm+(index===2?1:0)+Number(festival==='grain');
     const supply=s.stock+harvest;
     // Nova brings either transport or oven space to relieve today's bottleneck.
     const road=3+bridge, fire=2+oven;
@@ -30,7 +31,7 @@ const Market=(()=>{
     const capacity=Math.min(road+(assist==='荷車'?1:0),fire+(assist==='窯'?1:0));
     const max=Math.min(capacity,supply);
     const bonus=reduced?1:4+Math.min(4,Math.floor(s.trust/3));
-    return {name,price,bread,request,harvest,supply,road,fire,max,assist,bonus};
+    return {name,festival,price,bread:bread+Number(festival==='bread'),request,harvest,supply,road,fire,max,assist,bonus};
   }
   function negotiate(s){
     if(s.used||s.report)throw Error('No offer');
@@ -57,8 +58,10 @@ const Market=(()=>{
     return [['共同注文',5,'件','met'],['焼いたパン',19+6*tier,'個','baked'],['売上',145+50*tier,'枚','earned']];
   }
   function awards(w,no){return goals(no).filter(([,target,,key])=>w[key]>=target).length;}
-  function resume(s){
-    return s.report?{...s,week:empty(),report:null,used:false,deal:false}:s;
+  function resume(s,kind=null){
+    if(kind!==null&&(!s.report?.stars||!['grain','bread'].includes(kind)))throw Error('Invalid festival');
+    const festival=kind?{kind,end:s.day+s.report.stars-1}:null;
+    return s.report?{...s,festival,week:empty(),report:null,used:false,deal:false}:s;
   }
   function cost(s,k){
     return assets[k]&&s.levels[k]<3?assets[k][2]*[1,2,4][s.levels[k]]:null;
@@ -74,6 +77,9 @@ const Market=(()=>{
     const validWeek=w=>w&&Object.keys(empty()).every(k=>nat(w[k]));
     const validTrade=t=>t&&['stock','traded','met','income','n','price','bread','bonus','day'].every(k=>nat(t[k]));
     if(!s || ![s.deal,s.used].every(x=>x===undefined||typeof x==='boolean') || (s.deal&&(s.used||s.report)))return null;
+    const f=s.festival;
+    if(f!=null&&(!['grain','bread'].includes(f.kind)||!nat(f.end)||f.end<8||
+       (f.end-1)%7>2||Math.ceil(f.end/7)!==(s.report?s.report.number:weekNo(s))))return null;
     return s&&nat(s.day)&&s.day>0&&nat(s.coins)&&nat(s.stock)&&s.stock<=6&&nat(s.trust)&&
       Array.isArray(s.levels)&&s.levels.length===4&&s.levels.every(n=>nat(n)&&n<=3)&&
       validWeek(s.week)&&(!s.last||validTrade(s.last))&&Array.isArray(s.log)&&s.log.length<=7&&s.log.every(validTrade)&&

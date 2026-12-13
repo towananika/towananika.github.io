@@ -141,3 +141,22 @@
 @media(min-width:721px) and (max-width:970px){h1{font-size:16px}header{padding-inline:1%}.brand{font-size:17px}.modes button{padding:0 6px}.town .goal{padding:0 7px}}
 @media(min-width:721px) and (max-height:740px){.town #scene{container-type:inline-size}.town #land{margin-top:-4cqw}}
 @media(max-width:375px){h1{font-size:13px;letter-spacing:0;gap:3px}}
+
+/* Facility hit areas and the two weekly festivals */
+#sites{display:none}
+.town #sites:not([hidden]){display:block}
+#sites button{position:absolute;z-index:3;top:8cqw;width:15cqw;height:19.5cqw;border-radius:1.3cqw}
+[data-act=site0]{left:10.6%}
+[data-act=site2]{left:42.5%}
+[data-act=site3]{left:74%}
+#sites button:hover,#sites button:focus-visible{box-shadow:inset 0 0 1.6cqw #ffd86e,0 0 .6cqw #fff5be}
+#sites button:after{content:'＋';position:absolute;right:.1cqw;top:.3cqw;font:bold 1.3cqw/2cqw system-ui;width:2cqw;border-radius:50%;background:#143c41;color:#ffebac;border:1px solid #efc36d}
+.forecast,.festivalNote{padding:12px;border:1px solid #c8ae6966;background:#09182a80;color:#ffdf9e;border-radius:12px;line-height:1.9}
+.festo{position:absolute;top:-1cqw;left:4%;width:92%;height:4cqw;border-bottom:.18cqw solid #653d19;border-radius:50%;box-shadow:0 .12cqw #ffcd70;display:flex;justify-content:space-evenly;align-items:flex-end}
+.festo i{position:relative;top:1.35cqw;display:block;width:1.85cqw;height:2.35cqw;border-radius:44%;background:radial-gradient(ellipse,#fffcb0,#ff8040 55%,#be3231);box-shadow:0 0 1.4cqw #ffbf61;border-block:.34cqw solid #532d24}
+.festo.grain i{background:radial-gradient(ellipse,#fff6ba,#7ad8a5 50%,#196969)}
+.festo i:first-child,.festo i:last-child{top:.82cqw}
+.festo i:before,.festo i:after{content:'';position:absolute;top:.68cqw;left:4cqw;width:1.6cqw;height:1.8cqw;clip-path:polygon(0 0,100% 0,50% 100%);background:#ffd16b}
+.festo i:after{left:-3.8cqw;background:#d85549}
+.festo.grain i:after{background:#63d4bc}
+@media(max-width:720px){#sites button:after{font-size:2cqw;line-height:3cqw;width:3cqw;top:4cqw}}
