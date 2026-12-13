@@ -77,6 +77,7 @@ function City(seed) {
   this.started = Date.now();
   this.sites = []; this.siteAt = new Array(N).fill(null);   // 工事中
   this.me = { money: 60, busy: false };                       // あなた（プレイヤーのキャラ）
+  this.landMe = new Uint8Array(N);                            // 土地登記：あなたの土地
 }
 var P = City.prototype;
 
@@ -304,8 +305,9 @@ P.pay = function (b, v) {
   b.m = (b.m || 0) + v;
   if (b.own === 'me') this.me.money += v;    // あなたの建物の売り上げ・家賃はあなたに入る
 };
-P.lotOK = function (j) {   // 建てられる土地：道のとなりの空いた陸
+P.lotOK = function (j, who) {   // 建てられる土地：道のとなりの空いた陸（あなたの土地にはあなただけ）
   if (j < 0 || this.road[j] || this.bAt[j] || this.siteAt[j] || this.terr[j] !== 0) return false;
+  if (this.landMe[j] && who !== 'me') return false;
   for (var d = 0; d < 4; d++) { var k = this.nb(j, d); if (k >= 0 && this.road[k]) return true; }
   return false;
 };
@@ -323,6 +325,7 @@ P.finishSite = function (st) {
   else {
     this.siteAt[st.i] = null;
     var nb = { i: st.i, t: st.t, lv: st.lv, born: this.time, kind: st.kind, m: 5, own: st.own === 'me' ? 'me' : 0 };
+    if (st.own === 'me') this.landMe[st.i] = 1;
     this.blds.push(nb); this.bAt[st.i] = nb; this.dirty = true;
   }
   if (st.own === 'me') { this.me.busy = false; this.events.push({ type: 'built', st: st }); }
@@ -331,7 +334,7 @@ P.finishSite = function (st) {
 /* あなたが建てる（お金を払い、自分の手間で1つずつ） */
 P.orderBuild = function (i, t, kind) {
   if (this.me.busy) return 'busy';
-  if (!this.lotOK(i)) return 'lot';
+  if (!this.lotOK(i, 'me')) return 'lot';
   var cost = COST[t][1]; if (this.me.money < cost) return 'poor';
   this.me.money -= cost; this.me.busy = true;
   this.startSite(i, t, 1, kind, 'me');
@@ -347,6 +350,45 @@ P.orderUpgrade = function (b) {
   this.startSite(b.i, b.t, b.lv + 1, b.kind, 'me', null, b);
   return 'ok';
 };
+/* ---------- 土地登記と買い取り（本人 2026-12-13「プレイヤーは住民から建物および土地を購入できる」「交渉は住民による」） ---------- */
+function hh(i, k) { var h = (i * 374761393 + k * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+P.owner = function (i) {      // 'me' | 'res'（住民）| 'town'（町）| 'road'
+  if (i < 0) return null;
+  if (this.road[i]) return 'road';
+  var b = this.bAt[i]; if (b) return b.own === 'me' ? 'me' : 'res';
+  if (this.landMe[i]) return 'me';
+  return 'town';
+};
+P.persona = function (b) {    // 住民ひとりずつの気持ち：欲ばり度・思い入れ（建物ごとに決まっている）
+  return { greed: hh(b.i * 31 + b.kind, 101), attach: hh(b.i * 17 + b.t, 211) };
+};
+P.landPrice = function () { return [10, 20, 40, 80][this.stage()]; };
+P.askPrice = function (b) {   // 住民が心の中で決めている値段
+  var p = this.persona(b);
+  return Math.round((COST[b.t][b.lv] + this.landPrice()) * (1.1 + p.greed * 1.2));
+};
+P.offerBase = function (b) { return COST[b.t][b.lv] + this.landPrice(); };
+P.buyLand = function (i) {
+  if (this.owner(i) !== 'town' || this.terr[i] !== 0 || this.siteAt[i]) return 'no';
+  var p = this.landPrice(); if (this.me.money < p) return 'poor';
+  this.me.money -= p; this.landMe[i] = 1; return 'ok';
+};
+P.offer = function (b, amount) {   // → { r: yes|counter|no|never|angry|cool|poor|busy, price }
+  if (!b || b.own === 'me') return { r: 'no' };
+  if (b.busy || this.sites.some(function (s) { return s.b === b || s.by === b; })) return { r: 'busy' };
+  if (this.me.money < amount) return { r: 'poor' };
+  if ((b.cool || 0) > this.time) return { r: 'cool' };
+  var p = this.persona(b), ask = this.askPrice(b);
+  if (p.attach > 0.85) return { r: 'never' };
+  if (amount >= ask) {
+    this.me.money -= amount; b.own = 'me'; b.m = 0; this.landMe[b.i] = 1;
+    return { r: 'yes', price: amount };
+  }
+  if (amount >= ask * 0.8) return { r: 'counter', price: ask };
+  b.cool = this.time + 45;
+  return { r: amount < ask * 0.6 ? 'angry' : 'no' };
+};
+
 /* 町の人（NPC）が自分のお金で建てる。人手（labor）とお金がないと増えない */
 P.grow = function (rate) {
   var rt = this.roadTiles(); if (!rt.length) return;
@@ -445,6 +487,7 @@ P.toSave = function () {
     b: this.blds.map(function (b) { return [b.i, b.t, b.lv, b.kind, Math.round(b.m || 0), b.own === 'me' ? 1 : 0]; }),
     sites: this.sites.map(function (s) { return [s.i, s.t, s.lv, s.kind, s.own === 'me' ? 1 : 0, Math.round(s.prog), s.b ? 1 : 0]; }),
     me: { money: Math.floor(this.me.money) },
+    land: (function (a) { var o = []; for (var i = 0; i < N; i++) if (a[i]) o.push(i); return o; })(this.landMe),
     h: this.h, maxStage: this.maxStage, total: this.total, time: Math.round(this.time),
     savedAt: Date.now(), started: this.started };
 };
@@ -468,6 +511,8 @@ City.fromSave = function (o) {
     var b = { i: a[0], t: a[1], lv: a[2], kind: a[3] || 0, born: -9, m: a[4] || 0, own: a[5] ? 'me' : 0 }; c.blds.push(b); c.bAt[a[0]] = b; c.tree[a[0]] = 0;
   });
   c.me = { money: (o.me && o.me.money) || 0, busy: false };
+  (o.land || []).forEach(function (i) { if (i >= 0 && i < N) c.landMe[i] = 1; });
+  c.blds.forEach(function (b) { if (b.own === 'me') c.landMe[b.i] = 1; });
   (o.sites || []).forEach(function (a) {
     var own = a[4] ? 'me' : 0, b = a[6] ? c.bAt[a[0]] : null;
     if (a[6] && !b) return; if (!a[6] && (c.bAt[a[0]] || c.road[a[0]] || c.siteAt[a[0]])) return;
