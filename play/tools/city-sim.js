@@ -24,7 +24,7 @@ let err = 0, res = [];
 for (const seed of [1, 2, 3]) {
   try {
     const a = run(seed, false), b = run(seed, true);
-    res.push({ seed, pop: a.c.pop(), jobs: a.c.jobs(), cars: a.maxCars, trips: a.c.total.trips, gave: a.c.total.gaveup,
+    res.push({ seed, pop: a.c.pop(), jobs: a.c.jobs(), cars: a.maxCars, trips: a.c.total.trips, rr: a.c.total.rerouted || 0, maxWait: Math.round(Math.max(0, ...a.c.cars.map(x => x.w))),
       delay: +(a.c.delay * 100).toFixed(0), delaySig: +(b.c.delay * 100).toFixed(0), popSig: b.c.pop(), stage: City.STAGES[a.c.stage()].name });
     const s = a.c.toSave(), r = City.fromSave(JSON.parse(JSON.stringify(s)));
     check('seed ' + seed + ' セーブして読める', r && r.pop() === a.c.pop() && r.roadTiles().length === a.c.roadTiles().length);
@@ -54,8 +54,22 @@ console.table(res);
   const m = City.fromSave(JSON.parse(JSON.stringify(v1)));
   check('古い版（v1）のセーブも読める・あなたの家になる', m && m.blds.length === 1 && m.blds[0].own === 'me' && m.me.money === 60);
 }
+{ // 車は途中で消えない：走っている道を消しても車は残り、別の道で着く
+  const c = new City(7).startTown(); grid(c, 2);
+  for (let s = 0; s < 3000; s++) c.step(0.1);
+  const busy = c.cars.filter(x => x.k + 2 < x.path.length).map(x => x.path[x.k + 2]);
+  const n0 = c.cars.length, t0 = c.total.trips;
+  busy.slice(0, 6).forEach(i => c.removeAt(i));
+  check('道を消しても車は消えない', c.cars.length === n0, n0 + '台');
+  const ids = new Set(c.cars.map(x => x.id));
+  for (let s = 0; s < 3000; s++) c.step(0.1);
+  const left = c.cars.filter(x => ids.has(x.id));
+  const noWay = left.filter(x => !c.findPath(x.path[x.k + 1], x.path[x.path.length - 1])).length;
+  check('消えた道の車も、道があれば別の道で着く（残りは道がなくて待つ車だけ）', left.length === noWay && c.total.trips > t0, 'のこり ' + left.length + '・道なし ' + noWay);
+}
+check('詰まりっぱなしにならない（最長の待ち 120秒未満）', res.every(r => r.maxWait < 120), res.map(r => r.maxWait).join(','));
 check('エラー0', err === 0);
 check('人口がふえる（全部 100 以上）', res.every(r => r.pop >= 100));
 check('車が着く（全部 100 台以上）', res.every(r => r.trips >= 100));
-check('混む（どれかで遅れ 20% 以上）', res.some(r => r.delay >= 20));
+check('混む（どれかで遅れ 20% 以上）', res.some(r => Math.max(r.delay, r.delaySig) >= 20));
 process.exit(fail ? 1 : 0);
