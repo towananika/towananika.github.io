@@ -197,7 +197,7 @@ function pull(id, force) {   // サーバーの町が新しければ（または
     var mine = city ? (city.toSave().savedAt || 0) : 0;
     if (!force && (x.city.savedAt || 0) <= mine) { svAt = o.at; return false; }
     if (xv < 7 && city && city.toSave && x.cam) { cam = x.cam; cam.x += City.OFF; cam.y += City.OFF; }
-    city = c; ui.tut = Math.max(ui.tut, x.tut || 0); svAt = o.at; city.dirty = true; save(); if (zoneUI) zoneUI.onCityLoad(); lastPlan = null;
+    city = c; ui.tut = Math.max(ui.tut, x.tut || 0); svAt = o.at; city.dirty = 'now'; save(); if (zoneUI) zoneUI.onCityLoad(); lastPlan = null;
     return true;
   }).catch(function () { return false; });
 }
@@ -253,7 +253,7 @@ $('ecv').addEventListener('click', function (e) {
 $('eGo').addEventListener('click', function () {
   if (!ePick) return;
   if (eMode === 'new') { try { localStorage.setItem(KEY + '-prev', localStorage.getItem(KEY) || ''); } catch (e) {} }
-  city = new City((Math.random() * 1e9) | 0, ePick).startTown(); city.dirty = true;
+  city = new City((Math.random() * 1e9) | 0, ePick).startTown(); city.dirty = 'now';
   cam.x = city.sx0 + 0.5; cam.y = city.sy0 + 0.5; ui.tut = 0; lastPlan = null; if (zoneUI) zoneUI.onCityLoad();
   save(); push(); $('earth').hidden = true; $('panel').hidden = true; payLabel(); toast('🌏 ' + TERN[ePick.ter] + 'に町ができた');
 });
@@ -262,7 +262,7 @@ $('newEarth').addEventListener('click', function () { earthOpen('new'); });
 $('usePrev').addEventListener('click', function () {   // 前の町と今の町を入れかえる（どちらも消さない）
   var prev = localStorage.getItem(KEY + '-prev'); if (!prev) return;
   var o = null; try { o = JSON.parse(prev); } catch (e) {} var c = o && o.city && City.fromSave(o.city); if (!c) return;
-  localStorage.setItem(KEY + '-prev', localStorage.getItem(KEY) || ''); city = c; city.dirty = true; if (o.cam) cam = o.cam;
+  localStorage.setItem(KEY + '-prev', localStorage.getItem(KEY) || ''); city = c; city.dirty = 'now'; if (o.cam) cam = o.cam;
   if (zoneUI) zoneUI.onCityLoad(); lastPlan = null; save(); push(); $('panel').hidden = true; payLabel(); toast('前の町にもどした（いまの町は「前の町」に）');
 });
 addEventListener('resize', function () { if (!$('earth').hidden) earthDraw(); });
@@ -375,7 +375,9 @@ function line(i, j) {
 var preview = null;   // {tiles:[], ok}
 var SHOW_JAM = false, SHOW_LAND = false;
 function draw() {
-  if (city.dirty) { drawGround(); city.dirty = false; }
+  // 地面の絵の描きなおしは重い（約50ms）ので、2秒に1回まで（本人「すべてをリアルタイムで動くとラグになるので最適化」）
+  var gnow = performance.now();
+  if (city.dirty && (gnow - (draw.gT || 0) > 2000 || city.dirty === 'now')) { drawGround(); city.dirty = false; draw.gT = gnow; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = '#cfe7b0'; ctx.fillRect(0, 0, vw, vh);
   ctx.imageSmoothingEnabled = true;
@@ -527,6 +529,7 @@ function draw() {
   // なぞっている道の下書き（こわす建物はオレンジ）
   if (preview) {
     preview.tiles.forEach(function (i) {
+      if (preview.ok && city.road[i]) return;   // すでにある道路は工事しない（本人「道路を重ねた場合、その道路を除いて開発する」）
       ctx.fillStyle = !preview.ok ? 'rgba(240,80,80,.45)' : preview.clear.indexOf(i) >= 0 ? 'rgba(255,150,40,.6)' : 'rgba(76,195,138,.45)';
       rr(sx(i % W) + 2, sy((i / W) | 0) + 2, z - 4, z - 4, z * 0.2); ctx.fill();
     });
@@ -716,9 +719,11 @@ function up(e) {
   preview = null; drag = null;
 }
 function orderRoad(tl) {
+  var have = tl.filter(function (i) { return city.road[i] || city.planAt[i]; }).length;   // すでにある道路・予定はのぞく（費用・日数にも入れない）
   var money = city.planMoney(tl), n = city.planPath(tl);   // 道路は工事の予定になる（作業員が1マスずつ作る）
   var days = 0; tl.forEach(function (i) { if (city.planAt[i]) days += city.tileCost(i).days; });
-  if (n) toast('道路の工事を頼んだ：' + n + 'マス・約' + money + '金・' + dur(days / Math.max(1, Math.min(n, city.crews()))) + '（作業員 ' + city.crews() + '班）');
+  if (n) toast('道路の工事を頼んだ：' + n + 'マス・約' + money + '金・' + dur(days / Math.max(1, Math.min(n, city.crews()))) + '（作業員 ' + city.crews() + '班）' + (have ? '・すでにある道路 ' + have + 'マスはそのまま' : ''));
+  else if (have) toast('ぜんぶすでにある道路（工事はいらない）');
   if (n) { ui.roads = (ui.roads || 0) + n; lastPlan = tl.slice(); if (navigator.vibrate) navigator.vibrate(8); }
 }
 function askClear(pv) {   // 道の上の建物：立ち退き料を見せて、こわすか聞く
