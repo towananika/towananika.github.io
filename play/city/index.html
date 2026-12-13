@@ -50,6 +50,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .pbtn{display:block;width:100%;padding:9px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;margin:4px 0 8px}
 .pbtn.ghost{background:#eef1f5;color:var(--ink)}
 [hidden]{display:none!important}
+.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));width:min(94vw,400px);background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.2);z-index:4}
+.sheet h4{margin:0 0 2px;font-size:15px}
+.sheet .reg{font-size:12px;color:var(--sub)}
+.sheet .say{margin:8px 0 2px;padding:8px 10px;background:#f4f6f9;border-radius:12px;font-size:13px}
+.shBtns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.shBtns button{flex:1 1 30%;padding:9px 6px;border-radius:12px;background:#eef1f5;font-weight:700;font-size:13px}
+.shBtns button.pri{background:var(--ink);color:#fff}
 @media (min-width:700px){.tool{width:66px}}
 @media (max-width:420px){.stats{gap:6px;padding:6px 8px}.stats div:nth-child(2){display:none}.jam{width:22px}.stage small{display:none}.tool,.mode{width:50px}.hud{gap:4px}.pill{padding:6px 8px}}
 </style>
@@ -83,6 +90,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <button class="tool" data-t="fact" data-m="build" hidden><span class="ic">🏭</span>工場 40</button>
   <button class="tool" data-t="del"><span class="ic">🧹</span>撤去</button>
 </div>
+<div class="sheet" id="sheet" hidden><div id="shBody"></div><div class="shBtns" id="shBtns"></div></div>
 <div class="panel" id="panel" hidden>
   <b>町はサーバーに保存</b>
   <p id="svState">まだ保存していない</p>
@@ -307,6 +315,11 @@ function draw() {
     else { rr(cx - w * 0.38, cy - w * 0.38, w * 0.76, w * 0.76, z * 0.1); ctx.fill(); ctx.fillStyle = 'rgba(36,48,63,.18)'; rr(cx - w * 0.14, cy - w * 0.14, w * 0.28, w * 0.28, z * 0.04); ctx.fill(); }
   }
 
+  // あなたの土地（登記）
+  ctx.setLineDash([z * 0.1, z * 0.08]); ctx.strokeStyle = 'rgba(255,138,91,.8)'; ctx.lineWidth = Math.max(1, z * 0.04);
+  for (var y4 = v[2]; y4 <= v[3]; y4++) for (var x4 = v[0]; x4 <= v[1]; x4++) { var li = y4 * W + x4; if (city.landMe[li] && !city.road[li]) { rr(sx(x4) + z * 0.06, sy(y4) + z * 0.06, z * 0.88, z * 0.88, z * 0.14); ctx.stroke(); } }
+  ctx.setLineDash([]);
+  if (!$('sheet').hidden && shAt >= 0) { ctx.strokeStyle = '#24303f'; ctx.lineWidth = 2.5; rr(sx(shAt % W), sy((shAt / W) | 0), z, z, z * 0.18); ctx.stroke(); }
   // あなたの建物の★
   for (var k2 = 0; k2 < city.blds.length; k2++) {
     var ob = city.blds[k2]; if (ob.own !== 'me') continue;
@@ -369,7 +382,7 @@ function draw() {
   // 建てられる土地（建物モードで道具を持っている時）
   if (BUILD[tool]) {
     ctx.fillStyle = 'rgba(255,138,91,.35)';
-    for (var y3 = v[2]; y3 <= v[3]; y3++) for (var x3 = v[0]; x3 <= v[1]; x3++) if (city.lotOK(y3 * W + x3)) { ctx.beginPath(); ctx.arc(sx(x3 + 0.5), sy(y3 + 0.5), Math.max(2, z * 0.08), 0, 7); ctx.fill(); }
+    for (var y3 = v[2]; y3 <= v[3]; y3++) for (var x3 = v[0]; x3 <= v[1]; x3++) if (city.lotOK(y3 * W + x3, 'me')) { ctx.beginPath(); ctx.arc(sx(x3 + 0.5), sy(y3 + 0.5), Math.max(2, z * 0.08), 0, 7); ctx.fill(); }
   }
   // なぞっている道の下書き
   if (preview) {
@@ -417,6 +430,53 @@ function down(e) {
     if (city.toggleSig(i)) toast(city.sig[i] ? '信号をおいた（東西↔南北を交互に流す）' : '信号を外した');
     else if (city.road[i]) toast('信号は3本以上の道が出会う交差点におく');
   }
+}
+/* ---------- 土地登記・買い取り（見る でタップ） ---------- */
+var shAt = -1;
+function bName(b) { return (b.t === 0 ? '家' : b.kind < 2 ? '店' : '工場') + '・' + b.lv + '段階'; }
+function sheet(html, btns) {
+  $('shBody').innerHTML = html; var box = $('shBtns'); box.innerHTML = '';
+  (btns || []).forEach(function (b) { var el = document.createElement('button'); el.textContent = b[0]; if (b[2]) el.className = 'pri'; el.onclick = b[1]; box.appendChild(el); });
+  $('sheet').hidden = false;
+}
+function info(i, say) {
+  shAt = i; var ow = city.owner(i), b = city.bAt[i], st = city.siteAt[i], lp = city.landPrice();
+  var sayH = say ? '<div class="say">' + say + '</div>' : '';
+  var close = ['とじる', function () { $('sheet').hidden = true; }];
+  if (city.terr[i] === 1 && !city.road[i]) return sheet('<h4>川・池</h4><p class="reg">登記できない土地</p>', [close]);
+  if (ow === 'road') return sheet('<h4>道路' + (city.road[i] === 2 ? '（2車線）' : '') + (city.sig[i] ? '・信号' : '') + '</h4><p class="reg">登記：町のもの（だれでも使える）</p>', [close]);
+  if (st) return sheet('<h4>工事中</h4><p class="reg">' + (st.own === 'me' ? 'あなたが建てている' : '町の人が建てている') + '・' + Math.round(st.prog / st.need * 100) + '%</p>', [close]);
+  if (ow === 'town') return sheet('<h4>空いた土地</h4><p class="reg">登記：町の土地・' + lp + '💰で買える</p>' + sayH + '<p class="reg">買うと、町の人はここに建てられない。あなたが建てられる。</p>',
+    [['買う ' + lp + '💰', function () { var r = city.buyLand(i); info(i, r === 'ok' ? '登記した。ここはあなたの土地。' : 'お金が足りない。'); }, true], close]);
+  if (ow === 'me' && !b) return sheet('<h4>あなたの土地</h4><p class="reg">登記：あなた</p>' + sayH + '<p class="reg">🏠建物モードで建てられる。</p>', [close]);
+  if (b && b.own === 'me') return sheet('<h4>' + bName(b) + ' ★</h4><p class="reg">登記：あなた（売り上げ・家賃はあなたに入る）</p>' + sayH, [close]);
+  // 住民の建物：交渉
+  var base = city.offerBase(b), offers = [['安く', Math.round(base * 1.0)], ['ふつう', Math.round(base * 1.4)], ['高く', Math.round(base * 1.9)]];
+  var btns = offers.map(function (o) { return [o[0] + ' ' + o[1] + '💰', function () { nego(i, o[1]); }]; });
+  btns.push(close);
+  sheet('<h4>' + bName(b) + '</h4><p class="reg">登記：住民・土地つきで買い取りを申しこむ（値段は住民しだい）</p>' + sayH, btns);
+}
+function nego(i, amount) {
+  var b = city.bAt[i]; if (!b) return;
+  var o = city.offer(b, amount);
+  var T = {
+    yes: '「' + amount + '💰なら売るよ。大事に使ってね」→ 登記があなたに変わった ★',
+    counter: '「うーん…' + o.price + '💰なら売ってもいい」',
+    no: '「その値段では売れないな」（しばらく話してくれない）',
+    angry: '「失礼な！しばらく話したくない」',
+    never: '「ここは思い出の場所。いくら出されても売らない」',
+    cool: '「さっきの話なら、もう少し待って」',
+    poor: 'お金が足りない。',
+    busy: '「今は工事で忙しい。あとでね」'
+  };
+  if (o.r === 'counter') {
+    var sayC = T.counter;
+    info(i, sayC);
+    var box = $('shBtns'); box.innerHTML = '';
+    [[o.price + '💰で買う', function () { var r2 = city.offer(b, o.price); info(i, r2.r === 'yes' ? T.yes.replace(amount, o.price) : T[r2.r]); }, true], ['やめる', function () { $('sheet').hidden = true; }]].forEach(function (x) { var el = document.createElement('button'); el.textContent = x[0]; if (x[2]) el.className = 'pri'; el.onclick = x[1]; box.appendChild(el); });
+    return;
+  }
+  info(i, T[o.r]);
 }
 var BUILD = { house: [0, 0], shop: [1, 0], fact: [1, 2] };
 var NAMES = { house: '家', shop: '店', fact: '工場' };
@@ -479,6 +539,8 @@ function move(e) {
 function up(e) {
   delete ptrs[e.pointerId];
   if (pinch) { if (Object.keys(ptrs).length < 2) pinch = null; drag = null; return; }
+  if (drag && drag.t === 'look' && !drag.moved && drag.start >= 0 && e.button !== 2) info(drag.start);
+  else if (drag && drag.t === 'look' && drag.moved) $('sheet').hidden = true;
   if (drag && drag.t === 'road' && preview) {
     if (preview.ok) {
       var n = 0; preview.tiles.forEach(function (k) { if (city.placeRoad(k)) n++; });
@@ -516,7 +578,7 @@ $('bar').addEventListener('click', function (e) {
   var b = e.target.closest('.tool'); if (!b) return;
   var t = b.dataset.t;
   if (!stageOK(t)) { toast('2車線は「町」（人口100）になると使える'); return; }
-  tool = t;
+  tool = t; $('sheet').hidden = true;
   [].forEach.call(document.querySelectorAll('.tool'), function (x) { x.classList.toggle('on', x === b); });
 });
 var SPEEDS = [0, 1, 2, 4], SLABEL = ['⏸', '▶', '▶▶', '▶▶▶'], si = 1;
@@ -549,6 +611,8 @@ function hud() {
   }
   else if (ui.tut === 3) { hint = '赤い道と赤い輪は渋滞。🚦信号・べつの道・2車線で流そう'; if (city.time - ui.tutT > 12) ui.tut = 4; }
   else if (ui.tut === 4) { if (city.me.money >= 40) { ui.tut = 5; ui.tutT = city.time; } }
+  else if (ui.tut === 6) { if (city.me.money >= 80) { ui.tut = 7; ui.tutT = city.time; } }
+  else if (ui.tut === 7) { hint = '✋見る で土地や建物をタップ → 登記が見られる。住民と交渉して買い取れる'; if (city.time - ui.tutT > 14 || !$('sheet').hidden) ui.tut = 8; }
   else if (ui.tut === 5) { hint = '左の切りかえで 🏠建物モード。あなたのお金で家・店を建てよう（★があなたの建物）'; if (city.time - ui.tutT > 14 || mode === 'build') ui.tut = 6; }
   var h = $('hint'); if (hint) h.textContent = hint; h.classList.toggle('hide', !hint);
   while (city.events.length) {
