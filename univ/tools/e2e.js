@@ -86,6 +86,20 @@ const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElem
       await p.click('[data-ktab="dict"]'); await p.waitForTimeout(300); const nd = await p.$$eval('.kd', a => a.length); ok(nd >= 1, '知識図鑑に合格した講の語がたまる', nd + ' 語');
       await p.click('[data-ktab="map"]'); await p.waitForTimeout(300); await p.click('[data-map="all"]'); await p.waitForTimeout(500); const nm2 = await p.$$eval('.kmap', a => a.length); ok(nm2 >= 1, 'つながり（分野をまたぐ語）', nm2 + ' 語');
       await p.goto(B + 'univ/learn/#course/eco310'); await p.reload(); await ready(p); ok(!!(await p.$('.kpre')), '前提知識の箱（ECO 310）');
+      // 使いやすさ（計画 22・23）：表示の設定（文字の大きさ・暗い画面）と、講を読む画面の読書モード
+      for (const h of ['mypage', 'mypage/set']) { await p.goto(B + 'univ/learn/#' + h); await p.reload(); await ready(p); if (await p.$('[data-ux="th"][data-v="dark"]')) break; }
+      if (await p.$('[data-ux="th"][data-v="dark"]')) {
+        await p.click('[data-ux="th"][data-v="dark"]'); await p.click('[data-ux="fs"][data-v="115"]'); await p.waitForTimeout(200);
+        const ux = await p.evaluate(() => ({ th: document.documentElement.dataset.th, z: document.getElementById('app').style.zoom, bg: getComputedStyle(document.body).backgroundColor }));
+        const dk = (ux.bg.match(/\d+/g) || [255]).slice(0, 3).reduce((a, b) => a + +b, 0) < 200;
+        ok(ux.th === 'dark' && String(ux.z) === '1.15' && dk, '表示の設定：暗い画面・文字の大きさ', JSON.stringify(ux));
+        await p.click('[data-ux="th"][data-v="auto"]'); await p.click('[data-ux="fs"][data-v="100"]');
+      } else ok(false, '表示の設定がマイページにない');
+      await p.goto(B + 'univ/learn/#dash'); await p.reload(); await ready(p); await p.click('#dsGo'); await p.waitForTimeout(500);
+      if (await p.$('#rdTog')) { await p.click('#rdTog'); const on = await p.evaluate(() => document.body.classList.contains('rdmode') && getComputedStyle(document.querySelector('header.top')).display === 'none' && !!document.getElementById('rdbar'));
+        await p.click('#toQ'); await p.waitForTimeout(300); const off = await p.evaluate(() => !document.body.classList.contains('rdmode'));
+        ok(on && off, '読書モード（入る・問題へ進むと戻る）'); } else ok(false, '読書モードのボタンがない');
+      await p.goto(B + 'univ/learn/#home'); await p.reload(); await ready(p);   // 講の途中は画面を移れないので、読みなおして出る
       const k = 'la|' + uid, rec = await p.evaluate(k => ({ mem: window.__T.S.units[k], saved: ((JSON.parse(localStorage.getItem('towana-lang-v1') || '{}')).units || {})[k] }), k);
       ok(uid && rec.mem >= 2 && rec.saved === rec.mem, '入学 → 講 → 全問正解で合格が記録・保存される', k + ' ★' + rec.mem);
       await p.goto(B + 'univ/learn/#home'); await ready(p);
