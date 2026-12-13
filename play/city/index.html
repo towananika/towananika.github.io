@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="description" content="道路を引くと町が育つ。渋滞を自分の手で流す、ブラウザの都市づくり。">
+<meta name="theme-color" content="#cfe7b0">
+<title>CITY 都市をつくる | あそび場</title>
+<style>
+:root{--ink:#24303f;--sub:#5d6b7c;--glass:rgba(255,255,255,.86);--acc:#ff8a5b;--f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfe7b0;font:500 14px/1.4 var(--f);color:var(--ink);overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.hud{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));display:flex;gap:6px;align-items:center;pointer-events:none}
+.pill{background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:14px;padding:6px 10px;box-shadow:0 2px 10px rgba(30,50,40,.12);pointer-events:auto;white-space:nowrap}
+.stage{font-weight:800;font-size:15px}
+.stage small{font-weight:600;color:var(--sub);font-size:11px;margin-left:4px}
+.stats{display:flex;gap:10px;flex:0 1 auto;min-width:0;overflow:hidden}
+.sp{flex:1}
+.stats b{font-size:15px}
+.stats span{color:var(--sub);font-size:11px;margin-right:2px}
+.jam{display:inline-block;width:46px;height:6px;border-radius:3px;background:#e3e8ee;vertical-align:middle;overflow:hidden}
+.jam i{display:block;height:100%;width:0;background:#4cc38a;transition:width .4s,background .4s}
+.back{font-size:13px;color:var(--sub);text-decoration:none}
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:4px;padding:5px;border-radius:20px;background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 18px rgba(30,50,40,.16)}
+.tool{width:58px;height:54px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10.5px;color:var(--sub);position:relative}
+.tool .ic{font-size:21px;line-height:1}
+.tool.on{background:var(--ink);color:#fff}
+.tool.lock{opacity:.35}
+.tool.lock::after{content:"🔒";position:absolute;right:4px;top:3px;font-size:10px}
+.hint{position:fixed;left:50%;transform:translateX(-50%);top:calc(56px + env(safe-area-inset-top));max-width:min(92vw,460px);text-align:center;font-size:13px;padding:7px 14px;border-radius:14px;background:var(--ink);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:opacity .3s;pointer-events:none}
+.hint.hide{opacity:0}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(36,48,63,.92);color:#fff;font-size:13px;padding:6px 12px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+.splash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .3s}
+.splash.show{opacity:1}
+.splash div{background:#fff;border:4px solid var(--ink);border-radius:6px;padding:16px 26px;text-align:center;transform:rotate(-3deg) scale(.8);transition:transform .35s cubic-bezier(.2,1.6,.4,1);box-shadow:8px 8px 0 var(--ink)}
+.splash.show div{transform:rotate(-3deg) scale(1)}
+.splash b{display:block;font-size:34px;font-weight:900;letter-spacing:.06em}
+.splash small{font-size:13px;color:var(--sub)}
+@media (min-width:700px){.tool{width:66px}}
+@media (max-width:420px){.stats{gap:7px;padding:6px 8px}.jam{width:26px}.stage small{display:none}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <a class="pill back" href="../">←</a>
+  <div class="pill stage" id="stage">村<small>CITY</small></div>
+  <div class="pill stats">
+    <div><span>人口</span><b id="pop">0</b></div>
+    <div><span>仕事</span><b id="jobs">0</b></div>
+    <div><span>渋滞</span><i class="jam"><i id="jamBar"></i></i> <b id="jam">0%</b></div>
+  </div>
+  <div class="sp"></div>
+  <button class="pill" id="speed" title="速さ">▶</button>
+</div>
+<div class="hint" id="hint"></div>
+<div class="toast" id="toast"></div>
+<div class="splash" id="splash"><div><b id="spT"></b><small id="spS"></small></div></div>
+<div class="bar" id="bar">
+  <button class="tool on" data-t="look"><span class="ic">✋</span>見る</button>
+  <button class="tool" data-t="road"><span class="ic">🛣️</span>道路</button>
+  <button class="tool" data-t="lane"><span class="ic">↔️</span>2車線</button>
+  <button class="tool" data-t="sig"><span class="ic">🚦</span>信号</button>
+  <button class="tool" data-t="del"><span class="ic">🧹</span>撤去</button>
+</div>
+<script src="city.js"></script>
+<script>
+(function () {
+'use strict';
+var KEY = 'play-city-v1';
+var W = City.W, H = City.H, N = City.N, DX = City.DX, DY = City.DY;
+var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+var $ = function (id) { return document.getElementById(id); };
+var city, ui = { tut: 0, tutT: 0 }, tool = 'look', speed = 1, dpr = 1, vw = 0, vh = 0;
+var cam = { x: 18.5, y: 24.5, z: 32 };
+
+/* ---------- 読みこみ（セーブは消さない。版が古ければ City.migrate が直す） ---------- */
+function load() {
+  var o = null; try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (o && o.city) {
+    city = City.fromSave(o.city);
+    ui.tut = o.tut || 0;
+    if (o.cam) cam = o.cam;
+  }
+  if (!city) { city = new City((Math.random() * 1e9) | 0).startTown(); return; }
+  var away = (Date.now() - (o.city.savedAt || Date.now())) / 1000;
+  if (away > 60) {
+    var add = city.catchUp(away);
+    if (add > 0) setTimeout(function () { toast('留守の間に +' + add + '人 ふえた'); }, 600);
+  }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 1, city: city.toSave(), tut: ui.tut, cam: cam })); } catch (e) {}
+}
+
+/* ---------- 画面 ---------- */
+function resize() {
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  vw = innerWidth; vh = innerHeight;
+  cv.width = vw * dpr; cv.height = vh * dpr;
+}
+function clampCam() {
+  cam.z = Math.max(14, Math.min(64, cam.z));
+  cam.x = Math.max(0, Math.min(W, cam.x)); cam.y = Math.max(0, Math.min(H, cam.y));
+}
+function sx(x) { return (x - cam.x) * cam.z + vw / 2; }
+function sy(y) { return (y - cam.y) * cam.z + vh / 2; }
+function tileAt(px, py) {
+  var x = Math.floor((px - vw / 2) / cam.z + cam.x), y = Math.floor((py - vh / 2) / cam.z + cam.y);
+  return (x < 0 || y < 0 || x >= W || y >= H) ? -1 : y * W + x;
+}
+
+/* 地面・水・木は別の絵にためておく（変わった時だけ描きなおす） */
+var TS = 32, ground = document.createElement('canvas');
+ground.width = W * TS; ground.height = H * TS;
+function hash(i, k) { var h = (i * 374761393 + k * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+function drawGround() {
+  var g = ground.getContext('2d');
+  g.fillStyle = '#cfe7b0'; g.fillRect(0, 0, ground.width, ground.height);
+  for (var i = 0; i < N; i++) {           // 草のむら
+    var x = i % W, y = (i / W) | 0;
+    if (hash(i, 1) < 0.3) { g.fillStyle = hash(i, 2) < 0.5 ? '#c6e0a6' : '#d8edbd'; g.beginPath(); g.arc((x + hash(i, 3)) * TS, (y + hash(i, 4)) * TS, TS * (0.5 + hash(i, 5)), 0, 7); g.fill(); }
+  }
+  // 水：岸（明るい）→ 水
+  for (var pass = 0; pass < 2; pass++) {
+    g.fillStyle = pass ? '#86c9e6' : '#bfe5f2';
+    var pad = pass ? 0.02 : -0.16;
+    for (var j = 0; j < N; j++) if (city.terr[j] === 1) {
+      var jx = j % W, jy = (j / W) | 0;
+      g.beginPath();
+      if (g.roundRect) g.roundRect((jx + pad) * TS, (jy + pad) * TS, (1 - 2 * pad) * TS, (1 - 2 * pad) * TS, TS * 0.42);
+      else g.rect((jx + pad) * TS, (jy + pad) * TS, (1 - 2 * pad) * TS, (1 - 2 * pad) * TS);
+      g.fill();
+      // となりの水とつなぐ
+      for (var d = 0; d < 2; d++) { var n = city.nb(j, d); if (n >= 0 && city.terr[n] === 1) g.fillRect((jx + (d === 0 ? 0.5 : pad)) * TS, (jy + (d === 1 ? 0.5 : pad)) * TS, (d === 0 ? 1 : 1 - 2 * pad) * TS, (d === 1 ? 1 : 1 - 2 * pad) * TS); }
+    }
+  }
+  for (var k = 0; k < N; k++) {           // 波の光
+    if (city.terr[k] === 1 && hash(k, 9) < 0.18) { g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2; g.beginPath(); var ax = (k % W + 0.3) * TS, ay = (((k / W) | 0) + 0.5) * TS; g.moveTo(ax, ay); g.quadraticCurveTo(ax + 5, ay - 3, ax + 10, ay); g.stroke(); }
+  }
+  for (var t = 0; t < N; t++) if (city.tree[t] && !city.road[t] && !city.bAt[t]) {   // 木
+    var tx = t % W, ty = (t / W) | 0;
+    for (var m = 0; m < 3; m++) {
+      var cx = (tx + 0.2 + hash(t, 20 + m) * 0.6) * TS, cy = (ty + 0.2 + hash(t, 30 + m) * 0.6) * TS, r = TS * (0.16 + hash(t, 40 + m) * 0.1);
+      g.fillStyle = 'rgba(40,80,40,.18)'; g.beginPath(); g.arc(cx + 3, cy + 3, r, 0, 7); g.fill();
+      g.fillStyle = hash(t, 50 + m) < 0.5 ? '#6dbb63' : '#59a95a'; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(cx - r * 0.3, cy - r * 0.3, r * 0.45, 0, 7); g.fill();
+    }
+  }
+}
+
+var RC = ['#ff9f8a', '#ffb38a', '#ffc4a8', '#f6a6b2'], CC = ['#7cc6fe', '#8fd3e8', '#9bb7ff'], IC = ['#ffd166', '#f4c06a'];
+function bColor(b) { return b.t === 0 ? RC[b.kind % 4] : (b.kind < 2 ? CC[(b.i + b.kind) % 3] : IC[b.kind % 2]); }
+function rr(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
+
+function visible() {
+  var x0 = Math.max(0, Math.floor(cam.x - vw / 2 / cam.z) - 1), x1 = Math.min(W - 1, Math.ceil(cam.x + vw / 2 / cam.z) + 1);
+  var y0 = Math.max(0, Math.floor(cam.y - vh / 2 / cam.z) - 1), y1 = Math.min(H - 1, Math.ceil(cam.y + vh / 2 / cam.z) + 1);
+  return [x0, x1, y0, y1];
+}
+function segs(v, fn) {            // 道のつながり（東と南だけ見て二重にしない）
+  for (var y = v[2]; y <= v[3]; y++) for (var x = v[0]; x <= v[1]; x++) {
+    var i = y * W + x; if (!city.road[i]) continue;
+    var any = false;
+    for (var d = 0; d < 2; d++) { var j = city.nb(i, d); if (j >= 0 && city.road[j]) { fn(i, j, d); any = true; } }
+    if (!any && !city.roadN(i)) fn(i, i, -1);
+  }
+}
+function line(i, j) {
+  ctx.moveTo(sx(i % W + 0.5), sy(((i / W) | 0) + 0.5));
+  if (i === j) ctx.lineTo(sx(i % W + 0.5) + 0.01, sy(((i / W) | 0) + 0.5));
+  else ctx.lineTo(sx(j % W + 0.5), sy(((j / W) | 0) + 0.5));
+}
+
+var preview = null;   // {tiles:[], ok}
+function draw() {
+  if (city.dirty) { drawGround(); city.dirty = false; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#cfe7b0'; ctx.fillRect(0, 0, vw, vh);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(ground, sx(0), sy(0), W * cam.z, H * cam.z);
+  var v = visible(), z = cam.z;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  // 道：ふち → 舗装 → 線
+  [[1, 0.8, '#f3efe6'], [2, 1.02, '#f3efe6'], [1, 0.62, '#5a6271'], [2, 0.84, '#5a6271']].forEach(function (L) {
+    ctx.strokeStyle = L[2]; ctx.lineWidth = z * L[1]; ctx.beginPath();
+    segs(v, function (i, j) { if (Math.min(city.road[i], city.road[j]) === L[0]) line(i, j); });
+    ctx.stroke();
+  });
+  // 橋の欄干
+  ctx.strokeStyle = 'rgba(80,90,105,.35)'; ctx.lineWidth = z * 0.06;
+  ctx.beginPath(); segs(v, function (i, j, d) { if (d >= 0 && (city.terr[i] === 1 || city.terr[j] === 1)) { var ox = d === 1 ? z * 0.47 : 0, oy = d === 0 ? z * 0.47 : 0; for (var s = -1; s <= 1; s += 2) { ctx.moveTo(sx(i % W + 0.5) + ox * s, sy(((i / W) | 0) + 0.5) + oy * s); ctx.lineTo(sx(j % W + 0.5) + ox * s, sy(((j / W) | 0) + 0.5) + oy * s); } } }); ctx.stroke();
+  // 混み：向きごとに右側を色づけ
+  ctx.lineCap = 'butt';
+  segs(v, function (i, j, d) {
+    if (d < 0) return;
+    for (var s = 0; s < 2; s++) {
+      var a = s ? j : i, b = s ? i : j, dd = s ? d + 2 : d, ld = city.load(a, dd);
+      if (ld < 0.35) continue;
+      var lanes = Math.min(city.road[i], city.road[j]), off = z * (lanes > 1 ? 0.22 : 0.16);
+      var px = -DY[dd] * off, py = DX[dd] * off;
+      ctx.strokeStyle = ld > 0.75 ? 'rgba(255,72,72,.9)' : 'rgba(255,166,48,.85)';
+      ctx.lineWidth = z * (lanes > 1 ? 0.36 : 0.26);
+      ctx.beginPath(); ctx.moveTo(sx(a % W + 0.5) + px, sy(((a / W) | 0) + 0.5) + py); ctx.lineTo(sx(b % W + 0.5) + px, sy(((b / W) | 0) + 0.5) + py); ctx.stroke();
+    }
+  });
+  // 中央線
+  ctx.lineCap = 'round';
+  ctx.setLineDash([z * 0.18, z * 0.22]); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = Math.max(1, z * 0.035);
+  ctx.beginPath(); segs(v, function (i, j, d) { if (d >= 0 && !city.isInter(i) && !city.isInter(j) && Math.min(city.road[i], city.road[j]) === 1) line(i, j); }); ctx.stroke();
+  ctx.setLineDash([]); ctx.strokeStyle = 'rgba(255,214,102,.9)'; ctx.lineWidth = Math.max(1.2, z * 0.05);
+  ctx.beginPath(); segs(v, function (i, j, d) { if (d >= 0 && Math.min(city.road[i], city.road[j]) === 2) line(i, j); }); ctx.stroke();
+
+  // 建物（影 → 体 → 屋根）
+  var now = city.time;
+  for (var k = 0; k < city.blds.length; k++) {
+    var b = city.blds[k], bx = b.i % W, by = (b.i / W) | 0;
+    if (bx < v[0] || bx > v[1] || by < v[2] || by > v[3]) continue;
+    var grow = Math.min(1, (now - b.born) / 0.45), e = grow < 1 ? 1 + Math.sin(grow * Math.PI) * 0.15 : 1;
+    var size = [0, 0.6, 0.74, 0.86][b.lv] * e * Math.min(1, grow * 2), hgt = [0, 0.07, 0.13, 0.22][b.lv];
+    var cx = sx(bx + 0.5), cy = sy(by + 0.5), w = z * size;
+    ctx.fillStyle = 'rgba(40,60,40,.2)'; rr(cx - w / 2 + z * hgt, cy - w / 2 + z * hgt, w, w, z * 0.12); ctx.fill();
+    ctx.fillStyle = bColor(b); rr(cx - w / 2, cy - w / 2, w, w, z * 0.12); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.35)';
+    if (b.lv === 1) { rr(cx - w * 0.3, cy - w * 0.3, w * 0.6, w * 0.22, z * 0.05); ctx.fill(); }
+    else if (b.lv === 2) { rr(cx - w * 0.34, cy - w * 0.34, w * 0.68, w * 0.68, z * 0.08); ctx.fill(); ctx.fillStyle = bColor(b); rr(cx - w * 0.24, cy - w * 0.24, w * 0.48, w * 0.48, z * 0.06); ctx.fill(); }
+    else { rr(cx - w * 0.38, cy - w * 0.38, w * 0.76, w * 0.76, z * 0.1); ctx.fill(); ctx.fillStyle = 'rgba(36,48,63,.18)'; rr(cx - w * 0.14, cy - w * 0.14, w * 0.28, w * 0.28, z * 0.04); ctx.fill(); }
+  }
+
+  // 車
+  for (var c = 0; c < city.cars.length; c++) {
+    var car = city.cars[c], a2 = car.path[car.k], b2 = car.path[car.k + 1];
+    var ax = a2 % W, ay = (a2 / W) | 0;
+    if (ax < v[0] - 1 || ax > v[1] + 1 || ay < v[2] - 1 || ay > v[3] + 1) continue;
+    var dx = b2 % W - ax, dy = ((b2 / W) | 0) - ay, t = 0.1 + 0.8 * Math.min(1, car.p);
+    var lanes2 = Math.min(city.road[a2] || 1, city.road[b2] || 1), off2 = lanes2 > 1 ? 0.13 + car.lane * 0.2 : 0.16;
+    var px2 = sx(ax + 0.5 + dx * t - dy * off2), py2 = sy(ay + 0.5 + dy * t + dx * off2);
+    ctx.save(); ctx.translate(px2, py2); ctx.rotate(Math.atan2(dy, dx));
+    var L = z * 0.3, Wd = z * 0.16;
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; rr(-L / 2 + 1.5, -Wd / 2 + 1.5, L, Wd, Wd * 0.35); ctx.fill();
+    ctx.fillStyle = car.col; rr(-L / 2, -Wd / 2, L, Wd, Wd * 0.35); ctx.fill();
+    ctx.fillStyle = 'rgba(36,48,63,.45)'; rr(L * 0.05, -Wd * 0.34, L * 0.22, Wd * 0.68, Wd * 0.15); ctx.fill();
+    ctx.restore();
+  }
+
+  // 信号と、信号のない詰まった交差点
+  for (var y = v[2]; y <= v[3]; y++) for (var x = v[0]; x <= v[1]; x++) {
+    var i = y * W + x; if (!city.road[i]) continue;
+    var cx2 = sx(x + 0.5), cy2 = sy(y + 0.5);
+    if (city.sig[i]) {
+      var gr = city.green(i), r = Math.max(2.2, z * 0.07), o = z * 0.42;
+      [[o, 0, 0], [-o, 0, 0], [0, o, 1], [0, -o, 1]].forEach(function (p) {
+        ctx.fillStyle = '#24303f'; ctx.beginPath(); ctx.arc(cx2 + p[0], cy2 + p[1], r + 1.5, 0, 7); ctx.fill();
+        ctx.fillStyle = gr === p[2] ? '#4ee08a' : '#ff5a5a'; ctx.beginPath(); ctx.arc(cx2 + p[0], cy2 + p[1], r, 0, 7); ctx.fill();
+      });
+    } else if (city.wait[i] > 2.5 && city.isInter(i)) {
+      var pulse = 0.5 + 0.5 * Math.sin(performance.now() / 200);
+      ctx.strokeStyle = 'rgba(240,80,80,' + (0.35 + pulse * 0.4) + ')'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(cx2, cy2, z * (0.55 + pulse * 0.08), 0, 7); ctx.stroke();
+    }
+  }
+
+  // なぞっている道の下書き
+  if (preview) {
+    preview.tiles.forEach(function (i) {
+      ctx.fillStyle = preview.ok ? 'rgba(76,195,138,.45)' : 'rgba(240,80,80,.45)';
+      rr(sx(i % W) + 2, sy((i / W) | 0) + 2, z - 4, z - 4, z * 0.2); ctx.fill();
+    });
+  }
+}
+
+/* ---------- 操作 ---------- */
+var ptrs = {}, drag = null, pinch = null;
+function lPath(a, b) {
+  var ax = a % W, ay = (a / W) | 0, bx = b % W, by = (b / W) | 0, out = [];
+  var hFirst = Math.abs(bx - ax) >= Math.abs(by - ay), x = ax, y = ay;
+  out.push(a);
+  function stepTo(tx, ty) { while (x !== tx || y !== ty) { if (x !== tx) x += Math.sign(tx - x); else y += Math.sign(ty - y); out.push(y * W + x); } }
+  if (hFirst) { stepTo(bx, ay); stepTo(bx, by); } else { stepTo(ax, by); stepTo(bx, by); }
+  return out;
+}
+function why(i) {
+  if (city.bAt[i]) return '建物があって引けない（🧹撤去で消せる）';
+  if (city.terr[i] === 1) return '川に橋をかけられるのは「町」になってから';
+  return '';
+}
+function stageOK(t) { return (t !== 'lane') || city.stage() >= 1; }
+function down(e) {
+  cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+  ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+  var ids = Object.keys(ptrs);
+  if (ids.length === 2) {
+    drag = null; preview = null;
+    var p = ptrs[ids[0]], q = ptrs[ids[1]];
+    pinch = { d: Math.hypot(p.x - q.x, p.y - q.y), mx: (p.x + q.x) / 2, my: (p.y + q.y) / 2, z: cam.z };
+    return;
+  }
+  var t = (e.button === 1 || e.button === 2) ? 'look' : tool;
+  var i = tileAt(e.clientX, e.clientY);
+  drag = { t: t, x: e.clientX, y: e.clientY, start: i, last: i, moved: false, mode: 0 };
+  if (t === 'road' && i >= 0) preview = { tiles: [i], ok: city.road[i] > 0 || city.canRoad(i) };
+  if (t === 'lane' && i >= 0) { drag.mode = city.road[i] === 2 ? 1 : 2; applyAt(i); }
+  if (t === 'del' && i >= 0) applyAt(i);
+  if (t === 'sig' && i >= 0) {
+    if (city.toggleSig(i)) toast(city.sig[i] ? '信号をおいた（東西↔南北を交互に流す）' : '信号を外した');
+    else if (city.road[i]) toast('信号は3本以上の道が出会う交差点におく');
+  }
+}
+function applyAt(i) {
+  if (drag.t === 'lane') { if (city.road[i]) city.setLanes(i, drag.mode); }
+  if (drag.t === 'del') {
+    var r = city.removeAt(i);
+    if (r === 'bld') toast('建物をこわした');
+  }
+}
+function move(e) {
+  if (!ptrs[e.pointerId]) return;
+  ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+  var ids = Object.keys(ptrs);
+  if (pinch && ids.length >= 2) {
+    var p = ptrs[ids[0]], q = ptrs[ids[1]], d = Math.hypot(p.x - q.x, p.y - q.y), mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2;
+    var wx = (pinch.mx - vw / 2) / cam.z + cam.x, wy = (pinch.my - vh / 2) / cam.z + cam.y;
+    cam.z = pinch.z * d / pinch.d; clampCam();
+    cam.x = wx - (mx - vw / 2) / cam.z; cam.y = wy - (my - vh / 2) / cam.z;
+    pinch.mx = mx; pinch.my = my; pinch.z = cam.z; pinch.d = d; clampCam();
+    return;
+  }
+  if (!drag) return;
+  if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 4) drag.moved = true;
+  if (drag.t === 'look') {
+    var lx = drag.px === undefined ? drag.x : drag.px, ly = drag.py === undefined ? drag.y : drag.py;
+    cam.x -= (e.clientX - lx) / cam.z; cam.y -= (e.clientY - ly) / cam.z; clampCam();
+    drag.px = e.clientX; drag.py = e.clientY; return;
+  }
+  var i = tileAt(e.clientX, e.clientY);
+  if (i < 0 || i === drag.last) return;
+  drag.last = i;
+  if (drag.t === 'road' && drag.start >= 0) {
+    var tiles = lPath(drag.start, i), ok = true;
+    tiles.forEach(function (k) { if (!city.road[k] && !city.canRoad(k)) ok = false; });
+    preview = { tiles: tiles, ok: ok };
+  }
+  if (drag.t === 'lane' || drag.t === 'del') applyAt(i);
+}
+function up(e) {
+  delete ptrs[e.pointerId];
+  if (pinch) { if (Object.keys(ptrs).length < 2) pinch = null; drag = null; return; }
+  if (drag && drag.t === 'road' && preview) {
+    if (preview.ok) {
+      var n = 0; preview.tiles.forEach(function (k) { if (city.placeRoad(k)) n++; });
+      if (n) { ui.roads = (ui.roads || 0) + n; if (navigator.vibrate) navigator.vibrate(8); }
+    } else {
+      var bad = preview.tiles.filter(function (k) { return !city.road[k] && !city.canRoad(k); })[0];
+      toast(why(bad) || 'ここには引けない');
+    }
+  }
+  preview = null; drag = null;
+}
+cv.addEventListener('pointerdown', down);
+cv.addEventListener('pointermove', move);
+cv.addEventListener('pointerup', up);
+cv.addEventListener('pointercancel', up);
+cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+cv.addEventListener('wheel', function (e) {
+  e.preventDefault();
+  var wx = (e.clientX - vw / 2) / cam.z + cam.x, wy = (e.clientY - vh / 2) / cam.z + cam.y;
+  cam.z *= Math.exp(-e.deltaY * 0.0015); clampCam();
+  cam.x = wx - (e.clientX - vw / 2) / cam.z; cam.y = wy - (e.clientY - vh / 2) / cam.z; clampCam();
+}, { passive: false });
+
+$('bar').addEventListener('click', function (e) {
+  var b = e.target.closest('.tool'); if (!b) return;
+  var t = b.dataset.t;
+  if (!stageOK(t)) { toast('2車線は「町」（人口100）になると使える'); return; }
+  tool = t;
+  [].forEach.call(document.querySelectorAll('.tool'), function (x) { x.classList.toggle('on', x === b); });
+});
+var SPEEDS = [0, 1, 2, 4], SLABEL = ['⏸', '▶', '▶▶', '▶▶▶'], si = 1;
+$('speed').addEventListener('click', function () { si = (si + 1) % 4; speed = SPEEDS[si]; this.textContent = SLABEL[si]; });
+
+/* ---------- 文字 ---------- */
+var tT = 0;
+function toast(s) { var t = $('toast'); t.textContent = s; t.classList.add('show'); clearTimeout(tT); tT = setTimeout(function () { t.classList.remove('show'); }, 2600); }
+function splash(a, b) {
+  $('spT').textContent = a; $('spS').textContent = b; $('splash').classList.add('show');
+  setTimeout(function () { $('splash').classList.remove('show'); }, 2600);
+}
+var STAGE_MSG = ['', '2車線の道と、川にかける橋が使える', '20階ほどの建物が建ちはじめる', 'ここまで育てた！'];
+function hud() {
+  var st = city.stage(), pop = city.pop();
+  $('stage').innerHTML = City.STAGES[st].name + '<small>CITY</small>';
+  $('pop').textContent = pop; $('jobs').textContent = city.jobs();
+  var j = Math.round((city.delay || 0) * 100);
+  $('jam').textContent = j + '%';
+  var bar = $('jamBar'); bar.style.width = Math.min(100, j) + '%';
+  bar.style.background = j < 25 ? '#4cc38a' : j < 60 ? '#ffb347' : '#f05050';
+  [].forEach.call(document.querySelectorAll('.tool'), function (x) { x.classList.toggle('lock', !stageOK(x.dataset.t)); });
+  // 案内（1つずつ）
+  var hint = '';
+  if (ui.tut === 0) { hint = '🛣️ 道路 をえらび、指でなぞって道を引こう'; if ((ui.roads || 0) >= 6) { ui.tut = 1; ui.tutT = city.time; } }
+  else if (ui.tut === 1) { hint = '道ぞいに家（オレンジ）と仕事場（青・黄）が建ち、車が通勤する'; if (city.time - ui.tutT > 10) ui.tut = 2; }
+  else if (ui.tut === 2) {
+    var jam = false; for (var i = 0; i < N; i++) if (city.wait[i] > 2.5) { jam = true; break; }
+    if (jam || j >= 25) { ui.tut = 3; ui.tutT = city.time; }
+  }
+  else if (ui.tut === 3) { hint = '赤い道と赤い輪は渋滞。🚦信号・べつの道・2車線で流そう'; if (city.time - ui.tutT > 12) ui.tut = 4; }
+  var h = $('hint'); if (hint) h.textContent = hint; h.classList.toggle('hide', !hint);
+  while (city.events.length) {
+    var ev = city.events.shift();
+    if (ev.type === 'stage') splash(City.STAGES[ev.s].name + 'になった！', STAGE_MSG[ev.s]);
+  }
+}
+
+/* ---------- まわす ---------- */
+var last = performance.now(), acc = 0, hudT = 0, saveT = 0;
+function frame(now) {
+  var dt = Math.min(0.25, (now - last) / 1000); last = now;
+  acc += dt * speed;
+  var n = 0; while (acc >= 0.05 && n < 12) { city.step(0.05); acc -= 0.05; n++; }
+  if (n >= 12) acc = 0;
+  draw();
+  hudT += dt; if (hudT > 0.25) { hudT = 0; hud(); }
+  saveT += dt; if (saveT > 10) { saveT = 0; save(); }
+  requestAnimationFrame(frame);
+}
+load(); resize();
+addEventListener('resize', resize);
+document.addEventListener('visibilitychange', function () { if (document.hidden) save(); });
+addEventListener('pagehide', save);
+if (!localStorage.getItem(KEY)) cam.z = Math.max(22, Math.min(40, Math.min(vw, vh) / 14));
+clampCam(); hud();
+requestAnimationFrame(frame);
+window.__city = function () { return city; };
+})();
+</script>
+</body>
+</html>
