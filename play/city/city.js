@@ -14,7 +14,10 @@ var POP = [0, 4, 12, 30], JOBS = [0, 5, 14, 34];
 var STAGES = [
   { name: '村', pop: 0 }, { name: '町', pop: 100 }, { name: '市', pop: 600 }, { name: '大都市', pop: 2000 }
 ];
-var SAVE_VER = 1;
+var SAVE_VER = 2;
+// 建物はキャラが自分のお金と手間で建てる（本人 2026-12-13）。[種類][段階] = お金、TIME = 手間（秒）
+var COST = [[0, 30, 80, 200], [0, 40, 100, 240]], TIME = [0, 6, 12, 20];
+var COMP = [0, 15, 40, 100];     // 人の建物をこわす時の立ち退き料
 
 function rng(seed) {
   var s = (seed >>> 0) || 1;
@@ -72,6 +75,8 @@ function City(seed) {
   this.growT = 0; this.nextId = 1;
   this.dirty = true;                 // 地面の描きなおし
   this.started = Date.now();
+  this.sites = []; this.siteAt = new Array(N).fill(null);   // 工事中
+  this.me = { money: 60, busy: false };                       // あなた（プレイヤーのキャラ）
 }
 var P = City.prototype;
 
@@ -95,7 +100,7 @@ P.jobs = function () { var s = 0; for (var k = 0; k < this.blds.length; k++) if 
 /* ---------- 道路をいじる ---------- */
 P.canRoad = function (i) {
   if (i < 0 || this.road[i]) return false;
-  if (this.bAt[i]) return false;
+  if (this.bAt[i] || this.siteAt[i]) return false;
   if (this.terr[i] === 1 && this.stage() < 1) return false;      // 橋は「町」から
   return true;
 };
@@ -110,8 +115,22 @@ P.fixSignals = function (i) {
 };
 P.removeAt = function (i) {
   if (i < 0) return false;
+  var st = this.siteAt[i];
+  if (st) {                                   // 工事をやめる（半分もどる）
+    this.siteAt[i] = null; this.sites.splice(this.sites.indexOf(st), 1);
+    if (st.own === 'me') { this.me.busy = false; this.me.money += Math.floor(st.cost / 2); }
+    else if (st.by) st.by.busy = false;
+    return 'site';
+  }
   var b = this.bAt[i];
-  if (b) { this.bAt[i] = null; this.blds.splice(this.blds.indexOf(b), 1); this.dirty = true; return 'bld'; }
+  if (b) {
+    if (b.own !== 'me') {                     // 人の建物は立ち退き料を払ってこわす
+      var comp = COMP[b.lv];
+      if (this.me.money < comp) return 'poor';
+      this.me.money -= comp;
+    }
+    this.bAt[i] = null; this.blds.splice(this.blds.indexOf(b), 1); this.dirty = true; return 'bld';
+  }
   if (this.road[i]) {
     this.road[i] = 0; this.sig[i] = 0; this.fixSignals(i);
     for (var k = this.cars.length - 1; k >= 0; k--) {
@@ -181,7 +200,7 @@ P.access = function (b) {   // 建物のとなりの道
   for (var d = 0; d < 4; d++) { var j = this.nb(b.i, d); if (j >= 0 && this.road[j]) return j; }
   return -1;
 };
-P.spawnCar = function (from, to) {
+P.spawnCar = function (from, to, hb, wb) {
   var a = this.access(from), b = this.access(to);
   if (a < 0 || b < 0 || a === b) return false;
   var path = this.findPath(a, b);
@@ -191,7 +210,7 @@ P.spawnCar = function (from, to) {
   if (lane < 0) return false;
   var inter = 0; for (var k = 1; k < path.length - 1; k++) if (this.isInter(path[k])) inter++;
   var car = { id: this.nextId++, path: path, k: 0, lane: lane, p: 0, t0: this.time, w: 0,
-    free: (path.length - 1) / SPEED + inter * 0.3, col: COLS[this.nextId % COLS.length], st: 0 };
+    free: (path.length - 1) / SPEED + inter * 0.3, col: COLS[this.nextId % COLS.length], st: 0, hb: hb, wb: wb };
   q[lane].push(car); this.cars.push(car);
   return true;
 };
@@ -251,6 +270,7 @@ P.advance = function (c) {      // 交差点をこえて次の道へ（できた
   if (c.k + 1 === c.path.length - 1) {          // 着いた
     q[c.lane].shift(); this.cars.splice(this.cars.indexOf(c), 1);
     this.total.trips++; this.record(Math.max(1, (this.time - c.t0) / c.free));
+    this.pay(c.hb, 1); this.pay(c.wb, 1);    // 通勤が着くと、家にはお給料、仕事場には売り上げ
     return true;
   }
   var nx = c.path[c.k + 2];
@@ -279,22 +299,79 @@ P.freeSpot = function (rt) {
   }
   return -1;
 };
+P.pay = function (b, v) {
+  if (!b || !this.bAt[b.i]) return;
+  b.m = (b.m || 0) + v;
+  if (b.own === 'me') this.me.money += v;    // あなたの建物の売り上げ・家賃はあなたに入る
+};
+P.lotOK = function (j) {   // 建てられる土地：道のとなりの空いた陸
+  if (j < 0 || this.road[j] || this.bAt[j] || this.siteAt[j] || this.terr[j] !== 0) return false;
+  for (var d = 0; d < 4; d++) { var k = this.nb(j, d); if (k >= 0 && this.road[k]) return true; }
+  return false;
+};
+P.cap = function () { var st = this.stage(); return st >= 2 ? 3 : st >= 1 ? 2 : 1; };
+P.labor = function () { return 2 + Math.floor(this.pop() / 80); };   // 同時に工事できる町の人手
+P.startSite = function (i, t, lv, kind, own, by, b) {
+  var cost = COST[t][lv];
+  var st = { i: i, t: t, lv: lv, kind: kind, own: own, by: by || null, b: b || null, cost: cost, need: TIME[lv], prog: 0 };
+  this.sites.push(st); if (!b) { this.siteAt[i] = st; this.tree[i] = 0; this.dirty = true; }
+  return st;
+};
+P.finishSite = function (st) {
+  this.sites.splice(this.sites.indexOf(st), 1);
+  if (st.b) { if (this.bAt[st.b.i] === st.b) { st.b.lv = st.lv; st.b.born = this.time; } }
+  else {
+    this.siteAt[st.i] = null;
+    var nb = { i: st.i, t: st.t, lv: st.lv, born: this.time, kind: st.kind, m: 5, own: st.own === 'me' ? 'me' : 0 };
+    this.blds.push(nb); this.bAt[st.i] = nb; this.dirty = true;
+  }
+  if (st.own === 'me') { this.me.busy = false; this.events.push({ type: 'built', st: st }); }
+  else if (st.by) st.by.busy = false;
+};
+/* あなたが建てる（お金を払い、自分の手間で1つずつ） */
+P.orderBuild = function (i, t, kind) {
+  if (this.me.busy) return 'busy';
+  if (!this.lotOK(i)) return 'lot';
+  var cost = COST[t][1]; if (this.me.money < cost) return 'poor';
+  this.me.money -= cost; this.me.busy = true;
+  this.startSite(i, t, 1, kind, 'me');
+  return 'ok';
+};
+P.orderUpgrade = function (b) {
+  if (!b || b.own !== 'me') return 'notmine';
+  if (b.lv >= this.cap()) return 'cap';
+  if (this.me.busy) return 'busy';
+  if (this.sites.some(function (s) { return s.b === b; })) return 'busy';
+  var cost = COST[b.t][b.lv + 1]; if (this.me.money < cost) return 'poor';
+  this.me.money -= cost; this.me.busy = true;
+  this.startSite(b.i, b.t, b.lv + 1, b.kind, 'me', null, b);
+  return 'ok';
+};
+/* 町の人（NPC）が自分のお金で建てる。人手（labor）とお金がないと増えない */
 P.grow = function (rate) {
   var rt = this.roadTiles(); if (!rt.length) return;
-  var pop = this.pop(), jobs = this.jobs(), st = this.stage();
-  if (this.r() < 0.75 * rate) {
-    var j = this.freeSpot(rt);
-    if (j >= 0) {
-      var t = jobs < pop * 0.7 ? 1 : (jobs > pop * 1.1 ? 0 : (this.r() < 0.5 ? 1 : 0));
-      var b = { i: j, t: t, lv: 1, born: this.time, kind: (this.r() * 4) | 0 };
-      this.blds.push(b); this.bAt[j] = b; this.tree[j] = 0; this.dirty = true;
+  var pop = this.pop(), jobs = this.jobs(), cap = this.cap();
+  var npcSites = 0; for (var q = 0; q < this.sites.length; q++) if (this.sites[q].own !== 'me') npcSites++;
+  var free = this.labor() - npcSites;
+  for (var n = 0; n < 6 && free > 0 && this.blds.length; n++) {
+    var b = this.blds[(this.r() * this.blds.length) | 0];
+    if (b.own === 'me' || b.busy) continue;
+    var up = b.lv < cap && this.r() < 0.45 && this.access(b) >= 0;
+    if (up && (b.m || 0) >= COST[b.t][b.lv + 1] && this.h > 0.4) {
+      b.m -= COST[b.t][b.lv + 1]; b.busy = true; this.startSite(b.i, b.t, b.lv + 1, b.kind, 0, b, b); free--; continue;
+    }
+    // 家族・のれん分け：となりに同じ種類をもう1軒
+    var t = b.t; if (t === 0 && jobs < pop * 0.7) continue; if (t === 1 && jobs > pop * 1.3) continue;
+    if ((b.m || 0) >= COST[t][1] * 1.5) {
+      var j = this.freeSpot(rt);
+      if (j >= 0 && this.lotOK(j)) { b.m -= COST[t][1]; b.busy = true; this.startSite(j, t, 1, (this.r() * 4) | 0, 0, b); free--; }
     }
   }
-  if (this.blds.length && this.r() < 0.4 * rate) {
-    var b2 = this.blds[(this.r() * this.blds.length) | 0];
-    var cap = st >= 2 ? 3 : st >= 1 ? 2 : 1;
-    var near = 0; for (var d = 0; d < 4; d++) { var k = this.nb(b2.i, d); if (k >= 0 && (this.bAt[k] || this.road[k])) near++; }
-    if (b2.lv < cap && near >= 2 && this.access(b2) >= 0 && this.h > 0.55) { b2.lv++; b2.born = this.time; }
+  // 引っ越してくる人：仕事が余っていて、渋滞がひどくない町に来る（お金は持ってくる）
+  if (free > 0 && this.r() < 0.55 * rate) {
+    var t2 = jobs + 6 < pop * 0.8 ? 1 : (jobs > pop * 1.05 || this.r() < 0.5 ? 0 : 1);
+    var j2 = this.freeSpot(rt);
+    if (j2 >= 0 && this.lotOK(j2)) this.startSite(j2, t2, 1, (this.r() * 4) | 0, 0, null);
   }
   var ns = this.stage();
   if (ns > this.maxStage) { this.maxStage = ns; this.events.push({ type: 'stage', s: ns }); }
@@ -317,21 +394,31 @@ P.trips = function (dt) {
       var wgt = JOBS[o.lv] / (1 + dist / 12) * (0.5 + this.r());
       if (wgt > bw) { bw = wgt; best = o; }
     }
-    if (this.r() < 0.5) this.spawnCar(h, best); else this.spawnCar(best, h);
+    if (this.r() < 0.5) this.spawnCar(h, best, h, best); else this.spawnCar(best, h, h, best);
   }
 };
 P.step = function (dt) {
   this.time += dt;
   this.moveCars(dt);
   this.trips(dt);
+  for (var k = this.sites.length - 1; k >= 0; k--) { var st = this.sites[k]; st.prog += dt; if (st.prog >= st.need) this.finishSite(st); }
+  this.meT = (this.meT || 0) + dt;
+  if (this.meT >= 3) { this.meT -= 3; this.me.money += 1; }   // あなた自身のお仕事
   this.growT += dt;
   while (this.growT > 1.5) { this.growT -= 1.5; this.grow(this.h); }
 };
 P.catchUp = function (sec) {     // 閉じている間も少し育つ（最大2時間ぶん、半分の速さ）
   var n = Math.min(4800, Math.floor(sec / 1.5));
-  var before = this.pop();
-  for (var k = 0; k < n; k++) this.grow(this.h * 0.5);
-  return this.pop() - before;
+  var before = this.pop(), m0 = this.me.money;
+  for (var k = 0; k < n; k++) {
+    for (var q = 0; q < this.blds.length; q++) this.blds[q].m = (this.blds[q].m || 0) + 0.25 * this.h;
+    this.me.money += 0.25;
+    for (var q2 = 0; q2 < this.blds.length; q2++) if (this.blds[q2].own === 'me') this.me.money += 0.15 * this.h;
+    this.grow(this.h * 0.5);
+    for (var s2 = this.sites.length - 1; s2 >= 0; s2--) { this.sites[s2].prog += 1.5; if (this.sites[s2].prog >= this.sites[s2].need) this.finishSite(this.sites[s2]); }
+  }
+  this.me.money = Math.floor(this.me.money);
+  return { pop: this.pop() - before, money: this.me.money - m0 };
 };
 
 /* ---------- はじめの町 ---------- */
@@ -344,7 +431,7 @@ P.startTown = function () {
   for (var k = 0; k < put.length; k++) {
     var i = put[k][1] * W + put[k][0];
     if (this.terr[i] || this.road[i]) continue;
-    var b = { i: i, t: put[k][2], lv: 1, born: -9, kind: k % 4 };
+    var b = { i: i, t: put[k][2], lv: 1, born: -9, kind: k % 4, m: 20, own: k === 0 ? 'me' : 0 };
     this.blds.push(b); this.bAt[i] = b; this.tree[i] = 0;
   }
   return this;
@@ -355,13 +442,20 @@ P.toSave = function () {
   var road = '', sig = [];
   for (var i = 0; i < N; i++) { road += this.road[i]; if (this.sig[i]) sig.push(i); }
   return { v: SAVE_VER, seed: this.seed, road: road, sig: sig,
-    b: this.blds.map(function (b) { return [b.i, b.t, b.lv, b.kind]; }),
+    b: this.blds.map(function (b) { return [b.i, b.t, b.lv, b.kind, Math.round(b.m || 0), b.own === 'me' ? 1 : 0]; }),
+    sites: this.sites.map(function (s) { return [s.i, s.t, s.lv, s.kind, s.own === 'me' ? 1 : 0, Math.round(s.prog), s.b ? 1 : 0]; }),
+    me: { money: Math.floor(this.me.money) },
     h: this.h, maxStage: this.maxStage, total: this.total, time: Math.round(this.time),
     savedAt: Date.now(), started: this.started };
 };
 function migrate(o) {
   if (!o || typeof o !== 'object') return null;
-  // 版が上がったらここに if (o.v === 1) { …; o.v = 2; } を足していく。消さない。
+  // 版が上がったらここに変換を足していく。プレイヤーの町は消さない。
+  if (o.v === 1 || !o.v) {      // v1 → v2：建物にお金、あなたの財布、工事中を足す
+    o.b = (o.b || []).map(function (a) { return [a[0], a[1], a[2], a[3] || 0, 10, 0]; });
+    if (o.b.length) o.b[0][5] = 1;   // いちばん古い家をあなたの家に
+    o.me = { money: 60 }; o.sites = []; o.v = 2;
+  }
   return o;
 }
 City.fromSave = function (o) {
@@ -371,7 +465,14 @@ City.fromSave = function (o) {
   (o.sig || []).forEach(function (i) { c.sig[i] = 1; });
   (o.b || []).forEach(function (a) {
     if (c.bAt[a[0]] || c.road[a[0]]) return;
-    var b = { i: a[0], t: a[1], lv: a[2], kind: a[3] || 0, born: -9 }; c.blds.push(b); c.bAt[a[0]] = b; c.tree[a[0]] = 0;
+    var b = { i: a[0], t: a[1], lv: a[2], kind: a[3] || 0, born: -9, m: a[4] || 0, own: a[5] ? 'me' : 0 }; c.blds.push(b); c.bAt[a[0]] = b; c.tree[a[0]] = 0;
+  });
+  c.me = { money: (o.me && o.me.money) || 0, busy: false };
+  (o.sites || []).forEach(function (a) {
+    var own = a[4] ? 'me' : 0, b = a[6] ? c.bAt[a[0]] : null;
+    if (a[6] && !b) return; if (!a[6] && (c.bAt[a[0]] || c.road[a[0]] || c.siteAt[a[0]])) return;
+    var st = c.startSite(a[0], a[1], a[2], a[3], own, b, b); st.prog = a[5] || 0;
+    if (own) c.me.busy = true; else if (b) b.busy = true;
   });
   for (var j = 0; j < N; j++) if (c.road[j]) c.tree[j] = 0;
   c.h = o.h || 1; c.maxStage = o.maxStage || 0; c.total = o.total || c.total; c.time = o.time || 0;
@@ -380,6 +481,6 @@ City.fromSave = function (o) {
 };
 
 City.W = W; City.H = H; City.N = N; City.STAGES = STAGES; City.POP = POP; City.JOBS = JOBS;
-City.DX = DX; City.DY = DY; City.GAP = GAP; City.SAVE_VER = SAVE_VER; City.migrate = migrate;
+City.COST = COST; City.TIME = TIME; City.COMP = COMP; City.DX = DX; City.DY = DY; City.GAP = GAP; City.SAVE_VER = SAVE_VER; City.migrate = migrate;
 if (typeof module !== 'undefined' && module.exports) module.exports = City; else root.City = City;
 })(this);
