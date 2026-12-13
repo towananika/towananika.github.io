@@ -64,6 +64,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .zbox select,.zbox input[type=text],.zbox input[type=number]{font:inherit;padding:4px 6px;border:1px solid #d5dbe3;border-radius:8px}
 .zbox button{margin:4px 4px 0 0;padding:7px 10px;border-radius:10px;background:#eef1f5;font-weight:700;font-size:12px}
 .undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));padding:8px 14px;border-radius:14px;background:var(--ink);color:#fff;font-weight:700;font-size:13px;z-index:3;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.trow{display:flex;align-items:center;gap:6px;margin:6px 0}.trow b{flex:1}.trow span{min-width:3em;text-align:center;font-weight:700}.trow small{color:var(--sub);min-width:5.5em;text-align:right}
 .bar.sub{bottom:calc(78px + env(safe-area-inset-bottom))}
 .tool.grp.open{background:#eef1f5;color:var(--ink)}
 @media (max-width:420px){.stats{gap:6px;padding:6px 8px}.stats div:nth-child(2){display:none}.jam{width:22px}.stage small{display:none}.tool,.mode{width:50px}.hud{gap:4px}.pill{padding:6px 8px}}
@@ -107,6 +108,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <button class="tool grp" data-g="build"><span class="ic">🏠</span>建物</button>
   <button class="tool grp" data-g="more"><span class="ic">⋯</span>その他</button>
 </div>
+<div class="zbox" id="taxBox" hidden><h4>🏛️ 税<button id="taxClose" title="とじる">✕</button></h4><div id="taxBody"></div>
+  <p class="small" style="color:var(--sub);font-size:12px;margin:6px 0 0">税はあなたの金に入る。所得税が高いと引っ越してくる人が、事業税が高いと店・工場が、車の税が高いと車を使う人がへる。固定資産税は住民の家計を重くする。</p></div>
 <div class="zbox" id="zoneBox" hidden><h4>🗺️ 区域<button id="zoneClose" title="とじる">✕</button></h4><div id="zoneBody"></div></div>
 <button class="undo" id="undoRoad" hidden>↩︎ いま頼んだ道路工事を取り消す</button>
 <div class="sheet" id="sheet" hidden><div id="shBody"></div><div class="shBtns" id="shBtns"></div></div>
@@ -663,7 +666,7 @@ function askClear(pv) {   // 道の上の建物：立ち退き料を見せて、
     ['やめる', function () { $('sheet').hidden = true; }]
   ]);
 }
-var lastPlan = null;
+var lastPlan = null, hudT2 = 0;
 function undoShow() {
   var on = !!lastPlan && tool === 'road' && lastPlan.some(function (i) { return city.planAt[i]; });
   if ($('undoRoad').hidden === on) $('undoRoad').hidden = !on;
@@ -693,6 +696,7 @@ document.addEventListener('keydown', function (e) {
     if (!$('panel').hidden) { $('panel').hidden = true; return; }
     if (zoneUI && zoneUI.isTracing()) return;
     if (!$('zoneBox').hidden) { $('zoneBox').hidden = true; return; }
+    if (!$('taxBox').hidden) { $('taxBox').hidden = true; return; }
     if (group) openGroup(group);
     pickTool('look'); return;
   }
@@ -700,7 +704,7 @@ document.addEventListener('keydown', function (e) {
   if (k === 'q' || k === '-' || k === 'PageDown') { cam.z /= 1.15; clampCam(); return; }
   if (k === 'e' || k === '+' || k === '=' || k === 'PageUp') { cam.z *= 1.15; clampCam(); return; }
   if (k === 'b') { openGroup('build'); return; }
-  if (k === 'z') { $('zoneBox').hidden = !$('zoneBox').hidden; return; }
+  if (k === 'z') { $('zoneBox').hidden = !$('zoneBox').hidden; $('taxBox').hidden = true; return; }
   if (k === '?' || k === 'h') { toast('⌨️ WASD/矢印 移動・Q/E ズーム・R 道路・B 建物（1家 2店 3工場）・X/Del 撤去・T 信号・L 2車線・Z 区域・V 見る・Esc 取り消し・Ctrl+Z 道路工事の取り消し'); return; }
   if (KEYS[k]) { e.preventDefault(); pickTool(KEYS[k]); }
 });
@@ -733,7 +737,20 @@ function setMode(m) {
 }
 $('mode').addEventListener('click', function () { setMode(mode === 'road' ? 'build' : 'road'); toast(mode === 'build' ? '🏠 建物モード：自分のお金で家・店・工場を建てる' : '🛣️ 道路モード：道路・車線・信号'); });
 var group = '';
-function payLabel() { $('taxL').textContent = '税 ' + Math.round(city.taxRate * 100) + '%'; $('payL').textContent = '給料' + (city.me.pay <= 0.9 ? '安め' : city.me.pay >= 1.5 ? '高め' : 'ふつう'); }
+var TAXES = [['inc', '所得税', '住民の給料'], ['biz', '事業税', '店・工場のもうけ'], ['prop', '固定資産税', '建物の値打ち'], ['car', '車の税', '車を使う通勤']];
+function taxGet(k) { return k === 'inc' ? city.taxRate : (city.tax[k] || 0); }
+function taxSet(k, v) { v = Math.max(0, Math.min(0.3, Math.round(v * 20) / 20)); if (k === 'inc') city.taxRate = v; else city.tax[k] = v; payLabel(); taxDraw(); }
+function taxDraw() {
+  if ($('taxBox').hidden) return;
+  var h = '';
+  TAXES.forEach(function (t) {
+    h += '<div class="trow" title="' + t[2] + 'にかかる"><b>' + t[1] + '</b><button data-k="' + t[0] + '" data-d="-1">−</button><span>' + Math.round(taxGet(t[0]) * 100) + '%</span><button data-k="' + t[0] + '" data-d="1">＋</button><small>' + (city.taxIn[t[0]] || 0).toFixed(1) + '金/分</small></div>';
+  });
+  $('taxBody').innerHTML = h;
+}
+$('taxBody').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) taxSet(b.dataset.k, taxGet(b.dataset.k) + 0.05 * +b.dataset.d); });
+$('taxClose').addEventListener('click', function () { $('taxBox').hidden = true; });
+function payLabel() { $('taxL').textContent = '税'; $('payL').textContent = '給料' + (city.me.pay <= 0.9 ? '安め' : city.me.pay >= 1.5 ? '高め' : 'ふつう'); }
 function openGroup(g) {   // 下の列は 見る・道路・建物・その他。建物とその他は上に小さな列を出す
   group = group === g ? '' : g;
   $('sub').hidden = !group;
@@ -743,11 +760,8 @@ function openGroup(g) {   // 下の列は 見る・道路・建物・その他�
 function onBar(e) {
   var b = e.target.closest('.tool'); if (!b) return;
   if (b.dataset.g) { openGroup(b.dataset.g); return; }
-  if (b.dataset.act === 'tax') {   // 住民から取る税：0→10→20→30%。高いほど町に来る人がへる
-    city.taxRate = Math.round((city.taxRate + 0.1) * 10) / 10; if (city.taxRate > 0.3) city.taxRate = 0; payLabel();
-    toast('税を ' + Math.round(city.taxRate * 100) + '% に。住民の給料から取り、あなたの金に入る（高いと引っ越してくる人がへる）'); return;
-  }
-  if (b.dataset.act === 'zone') { $('zoneBox').hidden = !$('zoneBox').hidden; return; }
+  if (b.dataset.act === 'tax') { $('taxBox').hidden = !$('taxBox').hidden; $('zoneBox').hidden = true; taxDraw(); return; }   // 税の種類ごとに決める窓
+  if (b.dataset.act === 'zone') { $('zoneBox').hidden = !$('zoneBox').hidden; $('taxBox').hidden = true; return; }
   if (b.dataset.act === 'pay') {   // 作業員に出す給料：安め→ふつう→高め。相場より安いと作業員が来ない
     var P = [0.9, 1.2, 1.5], k = (P.indexOf(city.me.pay) + 1) % 3; city.me.pay = P[k]; payLabel();
     toast('作業員の給料を' + ['安め', 'ふつう', '高め'][k] + 'に。いまの相場は' + (city.market() < 0.9 ? '安い' : city.market() < 1.1 ? 'ふつう' : '高い') + '。相場より安いと作業員が来ない'); return;
@@ -797,6 +811,7 @@ function hud() {
   else if (ui.tut === 5) { hint = '🏠建物 から、あなたのお金で家・店を建てよう（★があなたの建物）'; if (city.time - ui.tutT > 14 || BUILD[tool]) ui.tut = 6; }
   if (city.waitWhy === 'pay') hint = '作業員が今の給料では来ない（相場が上がった）。⋯その他 の 💴給料 を上げると工事が進む';
   else if (city.waitWhy === 'money') hint = 'お金が足りなくて道路の工事が止まっている（たまると続きを作る）';
+  if (!$('taxBox').hidden && (hudT2 = (hudT2 || 0) + 1) % 4 === 0) taxDraw();
   undoShow(); if (zoneUI && !$('zoneBox').hidden) zoneUI.refresh();
   var h = $('hint'); if (hint) h.textContent = hint; h.classList.toggle('hide', !hint);
   while (city.events.length) {

@@ -164,6 +164,15 @@ console.table(res);
   const r = City.fromSave(JSON.parse(JSON.stringify(c.toSave())));
   check('住んでいる人・建物の状態・家賃の倍率はセーブに残る', r.pop() === c.pop() && Math.abs(r.rentMul - c.rentMul) < 0.01);
 }
+{ // 税の種類：車の税で車がへる・税はあなたに入る・事業税・固定資産税・セーブに残る・v5 も読める
+  const run = (car) => { const c = new City(41).startTown(); grid(c, 2); c.tax.car = car; c.tax.biz = 0.2; c.tax.prop = 0.2; let cars = 0; for (let s = 0; s < 3000; s++) { c.step(0.1); cars += c.cars.length; } return { c, cars }; };
+  const a = run(0), b = run(0.3);
+  check('車の税を上げると車がへる・車の税はあなたに入る', b.cars < a.cars * 0.6 && b.c.taxIn.car > 0 && (b.c.total.noCar || 0) > 0, 'cars ' + a.cars + '→' + b.cars);
+  check('事業税・固定資産税もあなたに入る', a.c.taxIn.biz > 0 && a.c.taxIn.prop > 0, 'biz ' + a.c.taxIn.biz.toFixed(2) + ' prop ' + a.c.taxIn.prop.toFixed(2));
+  const r = City.fromSave(JSON.parse(JSON.stringify(b.c.toSave())));
+  const v5 = b.c.toSave(); v5.v = 5; delete v5.tx;
+  check('税の種類はセーブに残る・v5 のセーブも読める（0%から）', r.tax.car === 0.3 && r.tax.biz === 0.2 && City.fromSave(JSON.parse(JSON.stringify(v5))).tax.car === 0);
+}
 check('詰まりっぱなしにならない（最長の待ち 120秒未満）', res.every(r => r.maxWait < 120), res.map(r => r.maxWait).join(','));
 check('エラー0', err === 0);
 check('人口がふえる（全部 100 以上）', res.every(r => r.pop >= 100));
