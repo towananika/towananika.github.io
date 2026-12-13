@@ -17,7 +17,7 @@ var POP = [0, 4, 12, 30], JOBS = [0, 5, 14, 34];
 var STAGES = [
   { name: '村', pop: 0 }, { name: '町', pop: 100 }, { name: '市', pop: 600 }, { name: '大都市', pop: 2000 }
 ];
-var SAVE_VER = 3;
+var SAVE_VER = 4;
 // 建物はキャラが自分のお金と手間で建てる（本人 2026-12-13）。[種類][段階] = お金、TIME = 手間（秒）
 var COST = [[0, 30, 80, 200], [0, 40, 100, 240]], TIME = [0, 6, 12, 20];
 var COMP = [0, 15, 40, 100];     // 人の建物をこわす時の立ち退き料
@@ -144,9 +144,12 @@ P.fixSignals = function (i) {
 };
 P.removeAt = function (i) {
   if (i < 0) return false;
-  if (this.planAt[i]) {                       // 道路の工事の予定をやめる（始まっていた分のお金はもどらない）
+  if (this.planAt[i]) {                       // 道路の工事の予定をやめる（まだ払っていなければ0。工事中なら、まだ作っていない分のお金がもどる）
     this.planAt[i] = 0; var pk = this.plan.indexOf(i); if (pk >= 0) this.plan.splice(pk, 1);
-    for (var wk = this.work.length - 1; wk >= 0; wk--) if (this.work[wk].i === i) this.work.splice(wk, 1);
+    for (var wk = this.work.length - 1; wk >= 0; wk--) if (this.work[wk].i === i) {
+      var ww = this.work[wk], paid = ww.pay !== undefined ? ww.pay : this.tileCost(i).money;
+      this.me.money += Math.floor(paid * Math.max(0, 1 - ww.prog / ww.need)); this.work.splice(wk, 1);
+    }
     for (var pd = 4; pd < 8; pd++) if (this.pdg[i] >> (pd - 4) & 1) { var pj = this.nb(i, pd); if (pj >= 0) this.pdg[pj] &= ~(1 << (opp(pd) - 4)); }
     this.pdg[i] = 0; return 'plan';
   }
@@ -375,6 +378,9 @@ P.planPath = function (tl) {  // 引いた道を工事の予定にする（す�
   }
   return n;
 };
+P.cancelRoads = function (tl) {   // 頼んだ道路工事を取り消す（本人 2026-12-13「道路敷くとき、キャンセルもできるように」）→ 取り消したマスの数
+  var n = 0, self = this; (tl || []).forEach(function (i) { if (i >= 0 && self.planAt[i] && self.removeAt(i) === 'plan') n++; }); return n;
+};
 P.planMoney = function (tl) { var s = 0, self = this; tl.forEach(function (i) { if (!self.road[i] && !self.planAt[i]) s += self.tileCost(i).money; }); return s; };
 P.workRoads = function (dt) {
   while (this.work.length < this.crews() && this.plan.length) {
@@ -384,7 +390,7 @@ P.workRoads = function (dt) {
     var tc = this.tileCost(i);
     if (this.me.money < tc.money) { this.waitWhy = 'money'; break; }
     this.me.money -= tc.money; this.plan.shift(); this.total.roadPay = (this.total.roadPay || 0) + tc.money;
-    this.work.push({ i: i, prog: 0, need: tc.need });
+    this.work.push({ i: i, prog: 0, need: tc.need, pay: tc.money });
   }
   for (var k = this.work.length - 1; k >= 0; k--) {
     var w = this.work[k]; w.prog += dt;
@@ -399,7 +405,8 @@ P.workRoads = function (dt) {
 };
 P.lotOK = function (j, who) {   // 建てられる土地：道のとなりの空いた陸（あなたの土地にはあなただけ）
   if (j < 0 || this.road[j] || this.bAt[j] || this.siteAt[j] || this.planAt[j] || this.terr[j] !== 0) return false;
-  if (this.landMe[j] && who !== 'me') return false;
+  if (this.landMe[j] && who !== 'me') return false;   // 町が買った土地（あなたの土地）には住民は建てない
+  if (who !== 'me' && this.zones && this.zones.length && this.zoneIsReserved(j)) return false;   // 緑の区域の保全マス
   for (var d = 0; d < 4; d++) { var k = this.nb(j, d); if (k >= 0 && this.road[k]) return true; }
   return false;
 };
@@ -495,11 +502,13 @@ P.econ = function (dt) {
   var workers = Math.min(pop, jobs), emp = pop ? workers / pop : 0, fill = jobs ? workers / jobs : 0;
   var tax = Math.max(0, Math.min(0.3, this.taxRate || 0));
   this.taxMood = 1 - tax * (0.4 / 0.3);                          // 税が高いと町に来る人がへる（30%で0.6倍）
+  var zn = !!(this.zones && this.zones.length);
   var townInc = 0, me = 0, give = function (bb, v) { if (bb.own === 'me') me += v; else bb.m = Math.max(0, (bb.m || 0) + v); };
   for (i = 0; i < homes.length; i++) {
     b = homes[i][0]; n = homes[i][1];
-    var wage = n * 3 * emp * scale, tx = wage * tax, rent = n * 0.75 * scale, shop = n * scale;
-    me += tx;
+    var bt = zn ? this.zoneTaxRateAt(b.i, tax * 100) / 100 : tax;   // 区域の税率（なければ町の税率）
+    var wage = n * 3 * emp * scale, tx = wage * bt, rent = n * 0.75 * scale, shop = n * scale;
+    me += tx; if (zn && tx > 0) this.zoneRecordMoney(b.i, tx, 0);
     if (b.own === 'me') me += rent; else townInc += rent;
     b.m = Math.max(0, (b.m || 0) + wage - tx - rent - shop);
   }
@@ -509,7 +518,8 @@ P.econ = function (dt) {
     var e = works[i][1] * fill;
     give(works[i][0], e * (3.6 * (0.6 + 0.4 * this.h) - 3) * scale);
   }
-  var townExp = this.roadTiles().length * 0.03 * scale;          // 道路の維持費
+  var rts = this.roadTiles(), townExp = rts.length * 0.03 * scale;          // 道路の維持費
+  if (zn && this.town.money + townInc >= townExp) for (i = 0; i < rts.length; i++) this.zoneRecordMoney(rts[i], 0, 0.03 * scale);
   this.town.money = Math.max(0, this.town.money + townInc - townExp);
   this.me.money = Math.max(0, this.me.money + me);
   var a = 1 - Math.pow(0.9, scale * 20);
@@ -606,6 +616,7 @@ P.step = function (dt) {
     st.prog += dt; if (st.prog >= st.need) this.finishSite(st);
   }
   this.workRoads(dt);
+  if (this.zones && this.zones.length) this.zoneStep(dt, this.zoneHooks());   // 区域の計画係（自動がONの区域だけ、3秒に1件まで）
   this.meT = (this.meT || 0) + dt;
   if (this.meT >= 3) { this.meT -= 3; this.me.money += 1; }   // あなた自身のお仕事
   this.growT += dt;
@@ -621,6 +632,7 @@ P.catchUp = function (sec) {     // 閉じている間も時間はリアルタ�
     var okc = this.accepts();
     for (var s2 = this.sites.length - 1; s2 >= 0; s2--) { if (this.sites[s2].own === 'me' && !okc) continue; this.sites[s2].prog += 1.5 * k; if (this.sites[s2].prog >= this.sites[s2].need) this.finishSite(this.sites[s2]); }
     this.workRoads(1.5 * k);
+    if (this.zones && this.zones.length) this.zoneStep(1.5 * k, this.zoneHooks());
   }
   this.time += Math.min(3 * 86400, sec);
   this.me.money = Math.floor(this.me.money);
@@ -645,7 +657,7 @@ P.startTown = function () {
 
 /* ---------- セーブ（版番号つき。古い版は migrate で直して読む） ---------- */
 P.toSave = function () {
-  var road = '', sig = [];
+  var zd = this.zoneSave(), road = '', sig = [];
   for (var i = 0; i < N; i++) { road += this.road[i]; if (this.sig[i]) sig.push(i); }
   var dg = []; for (var k = 0; k < N; k++) if (this.dg[k]) dg.push([k, this.dg[k]]);
   return { v: SAVE_VER, seed: this.seed, road: road, sig: sig, dg: dg,
@@ -656,7 +668,8 @@ P.toSave = function () {
     pdg: (function (a) { var o = []; for (var i = 0; i < N; i++) if (a[i]) o.push([i, a[i]]); return o; })(this.pdg),
     land: (function (a) { var o = []; for (var i = 0; i < N; i++) if (a[i]) o.push(i); return o; })(this.landMe),
     h: this.h, maxStage: this.maxStage, total: this.total, time: Math.round(this.time),
-    savedAt: Date.now(), started: this.started };
+    savedAt: Date.now(), started: this.started,
+    zones: zd.zones, zoneNextId: zd.zoneNextId };
 };
 function migrate(o) {
   if (!o || typeof o !== 'object') return null;
@@ -667,6 +680,7 @@ function migrate(o) {
     o.me = { money: 60 }; o.sites = []; o.v = 2;
   }
   if (o.v === 2) { o.dg = []; o.v = 3; }   // v2 → v3：ナナメ（カーブ）のつながりを足す
+  if (o.v === 3) { o.zones = []; o.zoneNextId = 1; o.v = 4; }   // v3 → v4：区域を足す（ほかはそのまま）
   return o;
 }
 City.fromSave = function (o) {
@@ -695,7 +709,241 @@ City.fromSave = function (o) {
   if (o.town !== undefined) c.town.money = o.town; c.taxRate = o.tax || 0;
   c.h = o.h || 1; c.maxStage = o.maxStage || 0; c.total = o.total || c.total; c.time = o.time || 0;
   c.started = o.started || Date.now();
+  c.zoneLoad(o);
   return c;
+};
+
+/* ---------- 区域（本人 2026-12-13「プレイヤーは区域設定ができる。区域は都市の行政の区分にもなれるし、AIに都市計画を任せるのもできる」）
+   下書きは ChatGPT（bmw-development-handoff.md）、Claude が直して入れた。外部 AI は使わない（ゲームの中の計算の計画係）。
+   区域ごとの税率（0〜30%、空欄は町の税率）、収支（町の会計の内訳。別の財布ではない）、計画係 4種（交通優先・商業優先・緑の多い町・高密度）。
+   計画係の工事は zoneHooks() を通して、いつもの工事（道路の予定・住民の工事・お金・人手・給料の相場）に従う。
+   ZONES START */
+(function () {
+  'use strict';
+  var OWN = Object.prototype.hasOwnProperty;
+  var TYPES = { traffic:1, commerce:1, green:1, dense:1 };
+  var NAMES = {traffic:'交通優先',commerce:'商業優先',green:'緑の多い町',dense:'高密度'};
+  function finite(n) { return typeof n === 'number' && isFinite(n); }
+  function int(n) { return finite(n) && Math.floor(n) === n; }
+  function valid(i) { return int(i) && i >= 0 && i < W * H; }
+  function tax(n) { return finite(n) && n >= 0 && n <= 30 ? n : null; }
+  function name(n) { return typeof n === 'string' ? n.replace(/^\s+|\s+$/g,'').slice(0,40) : ''; }
+  function type(n) { return OWN.call(TYPES,n) ? n : 'traffic'; }
+  function amount(n) { return finite(n) && n >= 0 ? n : 0; }
+  function error(s) { return {ok:false,reason:s}; }
+  function adj(i) {
+    var x=i%W,y=Math.floor(i/W),a=[];
+    if(x+1<W) a.push(i+1); if(y+1<H) a.push(i+W);
+    if(x>0) a.push(i-1); if(y>0) a.push(i-W);
+    return a;
+  }
+  function reserve(i) { return ((i%W)*13+Math.floor(i/W)*7)%5===0; }
+  function zoneCopy(z) {
+    return {id:z.id,name:z.name,cells:z.cells.slice(),taxRate:z.taxRate,
+      planner:z.planner,auto:z.auto,inc:z.inc,exp:z.exp};
+  }
+  P.zoneInit = function () {
+    if (!this.zones) this.zones=[];
+    if (!int(this.zoneNextId) || this.zoneNextId<1) this.zoneNextId=1;
+    if (!this._zoneIndex || this._zoneIndex.length!==W*H) this.zoneReindex();
+    if (!finite(this._zoneClock)) this._zoneClock=0;
+    if (!int(this._zoneRound)) this._zoneRound=0;
+    if (!this._zoneCursor) this._zoneCursor={};
+  };
+  P.zoneReindex = function () {
+    var i,j,z; this._zoneIndex=new Int32Array(W*H); this._zoneById={};
+    for(i=0;i<this.zones.length;i++) {
+      z=this.zones[i]; this._zoneById[z.id]=z;
+      for(j=0;j<z.cells.length;j++) if(valid(z.cells[j])) this._zoneIndex[z.cells[j]]=z.id;
+    }
+  };
+  P.zoneAt = function(i) {
+    this.zoneInit(); return valid(i) ? this._zoneById[this._zoneIndex[i]] || null : null;
+  };
+  P.zoneGet = function(id) { this.zoneInit(); return int(id) ? this._zoneById[id] || null : null; };
+  P.zoneList = function() { this.zoneInit(); return this.zones.map(zoneCopy); };
+  P.zonePlannerTypes = function() { return {traffic:NAMES.traffic,commerce:NAMES.commerce,green:NAMES.green,dense:NAMES.dense}; };
+  P.zoneSet = function(id,cells,options) {
+    this.zoneInit(); options=options||{};
+    var z=id===null ? null : this.zoneGet(id), seen={},out=[],i,v,n,t,kind,auto;
+    if(id!==null && !z) return error('区域がありません');
+    if(!Array.isArray(cells) || !cells.length) return error('区域が空です');
+    for(i=0;i<cells.length;i++) {
+      v=cells[i]; if(!valid(v)) return error('地図の外です');
+      if(this._zoneIndex[v] && (!z || this._zoneIndex[v]!==z.id)) return error('ほかの区域と重なっています');
+      if(!seen[v]) {seen[v]=1;out.push(v);}
+    }
+    n=OWN.call(options,'name') ? name(options.name) : (z ? z.name : '区域 '+this.zoneNextId);
+    if(!n) return error('区域名を入力してください');
+    t=OWN.call(options,'taxRate') ? options.taxRate : (z ? z.taxRate : null);
+    if(t!==null && tax(t)===null) return error('税率は0〜30%です');
+    kind=OWN.call(options,'planner') ? options.planner : (z ? z.planner : 'traffic');
+    if(!OWN.call(TYPES,kind)) return error('計画係の種類が不明です');
+    auto=OWN.call(options,'auto') ? options.auto===true : (z ? z.auto : false);
+    if(!z) {
+      if(this.zoneNextId>2147483647) return error('区域数の上限です');
+      z={id:this.zoneNextId++,inc:0,exp:0}; this.zones.push(z);
+    }
+    z.name=n;z.cells=out.sort(function(a,b){return a-b;});z.taxRate=t;z.planner=kind;z.auto=auto;
+    this._zoneCursor[z.id]=0; this.zoneReindex(); return {ok:true,zone:zoneCopy(z)};
+  };
+  P.zoneConfigure = function(id,opts) {
+    var z=this.zoneGet(id);return z ? this.zoneSet(id,z.cells,opts) : error('区域がありません');
+  };
+  P.zoneTaxRateAt = function(i,defaultPercent) {
+    var z=this.zoneAt(i);return z && z.taxRate!==null ? z.taxRate : defaultPercent;
+  };
+  /* Record only after an existing payment succeeds. Positive values, in gold.
+   * This is a reporting ledger, not a second treasury; never change town.money here. */
+  P.zoneRecordMoney = function(i,inc,exp) {
+    var z=this.zoneAt(i);if(!z || !finite(inc) || !finite(exp) || inc<0 || exp<0) return false;
+    if(!finite(z.inc+inc) || !finite(z.exp+exp)) return false;
+    z.inc+=inc;z.exp+=exp;return true;
+  };
+  P.zoneStats = function(id) {
+    var z=this.zoneGet(id),i,b,s;if(!z)return null;
+    s={id:z.id,tiles:z.cells.length,roads:0,homes:0,jobs:0,reserved:0,inc:z.inc,exp:z.exp,balance:z.inc-z.exp};
+    for(i=0;i<z.cells.length;i++) {
+      if(this.road[z.cells[i]])s.roads++;
+      if(this.zoneIsReserved(z.cells[i]))s.reserved++;
+    }
+    for(i=0;i<this.blds.length;i++) {
+      b=this.blds[i];if(this._zoneIndex[b.i]===id){if(b.t===0)s.homes++;if(b.t===1)s.jobs++;}
+    }
+    return s;
+  };
+  /* Reservation applies to new automated development, not existing buildings or roads.
+   * Integrate with grow() if autonomous construction is to respect green zones. */
+  P.zoneIsReserved = function(i) {var z=this.zoneAt(i);return !!(z && z.planner==='green' && reserve(i));};
+  /* Trace through tile centres. Close the polygon implicitly; rasterise its interior AND edges.
+   * A two-point diagonal drag is a rectangle. A single tile is also a valid area. */
+  P.zoneTraceCells = function(trace) {
+    var pts=[],out=[],mark={},i,j,p,x,y,minX=W,minY=H,maxX=-1,maxY=-1,inside,a,b,dx,dy,steps,k;
+    if(!Array.isArray(trace)||!trace.length)return [];
+    for(i=0;i<trace.length;i++) {
+      if(!valid(trace[i]))return [];
+      if(i && trace[i]===trace[i-1])continue;
+      p={x:trace[i]%W,y:Math.floor(trace[i]/W)};pts.push(p);
+      minX=Math.min(minX,p.x);minY=Math.min(minY,p.y);maxX=Math.max(maxX,p.x);maxY=Math.max(maxY,p.y);
+    }
+    if(pts.length<=2 || minX===maxX || minY===maxY) {
+      for(y=minY;y<=maxY;y++)for(x=minX;x<=maxX;x++)out.push(y*W+x);return out;
+    }
+    for(i=0;i<pts.length;i++) {
+      a=pts[i];b=pts[(i+1)%pts.length];dx=b.x-a.x;dy=b.y-a.y;steps=Math.max(Math.abs(dx),Math.abs(dy));
+      for(k=0;k<=steps;k++)mark[(Math.round(a.y+(steps?dy*k/steps:0)))*W+Math.round(a.x+(steps?dx*k/steps:0))]=1;
+    }
+    for(y=minY;y<=maxY;y++)for(x=minX;x<=maxX;x++) {
+      inside=false;
+      for(i=0,j=pts.length-1;i<pts.length;j=i++) {
+        a=pts[i];b=pts[j];if((a.y>y)!==(b.y>y) && x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)inside=!inside;
+      }
+      if(inside||mark[y*W+x])out.push(y*W+x);
+    }
+    return out;
+  };
+  /* hooks.canBuild(action, zone, city): true only if existing terrain, ownership,
+   * funds, sites, plan, connection, reservation, etc permit the normal construction path.
+   * hooks.submit(action, zone, city): true only after the existing paid queue accepts it.
+   * Optional hooks.trafficAt(tile,city): congestion 0..1; hooks.roadSeed(tile,city): true
+   * only if a legal starter road can be built. All methods are synchronous.
+   * `action` is {kind:'road'|'home'|'job'|'upgrade',i:tile,...}. */
+  P.zonePlan = function(id,hooks) {
+    var z=this.zoneGet(id),city=this,byTile={},i,j,b,counts={home:0,job:0},choices=[],cursor,n,idx,near,adjRoad,adjBld,traffic,kind,score,other;
+    if(!z||!hooks||typeof hooks.canBuild!=='function')return [];
+    for(i=0;i<this.blds.length;i++) {b=this.blds[i];byTile[b.i]=b;if(this._zoneIndex[b.i]===id)counts[b.t===0?'home':'job']++;}
+    function add(k,t,s,lv) {var a={kind:k,i:t,score:s};if(lv)a.level=lv;choices.push(a);}
+    cursor=this._zoneCursor[id]||0;n=Math.min(z.cells.length,256);
+    for(j=0;j<n;j++) {
+      i=z.cells[(cursor+j)%z.cells.length];b=byTile[i];near=adj(i);adjRoad=0;adjBld=0;traffic=0;
+      for(idx=0;idx<near.length;idx++) {
+        other=near[idx];if(this.road[other]) {
+          adjRoad++;
+          if(typeof hooks.trafficAt==='function') {var v=hooks.trafficAt(other,this);if(finite(v))traffic=Math.max(traffic,Math.max(0,Math.min(1,v)));}
+        }
+        if(byTile[other])adjBld++;
+      }
+      if(b) {if(z.planner==='dense' && b.lv<3)add('upgrade',i,80+b.lv,b.lv+1);continue;}
+      if(this.road[i] || (z.planner==='green' && reserve(i)))continue;
+      if(adjRoad || (typeof hooks.roadSeed==='function' && hooks.roadSeed(i,this)===true)) {
+        if(z.planner==='traffic') score=50+traffic*55+adjRoad*5+adjBld*4;
+        else score=adjRoad ? 15+adjBld*10 : 45;
+        add('road',i,score);
+      }
+      if(!adjRoad)continue;
+      kind=counts.home<=counts.job?'home':'job';
+      if(z.planner==='commerce') {kind=counts.job<Math.max(2,counts.home*2)?'job':'home';score=65+adjRoad*3;}
+      else if(z.planner==='green')score=55-adjBld*3;
+      else if(z.planner==='dense')score=65+adjBld*4+adjRoad*2;
+      else score=55+adjBld*2;
+      add(kind,i,score);add(kind==='home'?'job':'home',i,score-20);
+    }
+    this._zoneCursor[id]=(cursor+n)%z.cells.length;
+    choices.sort(function(a,b){return b.score-a.score||a.i-b.i||(a.kind<b.kind?-1:a.kind>b.kind?1:0);});
+    return choices.filter(function(a){return hooks.canBuild(a,z,city)===true;}).slice(0,8);
+  };
+  /* At most one accepted project every 3 simulated seconds across all active zones.
+   * No unbounded catch-up loop. The original construction system controls actual cost/time. */
+  P.zoneStep = function(dt,hooks) {
+    this.zoneInit();if(!finite(dt)||dt<=0||!hooks||typeof hooks.submit!=='function'||typeof hooks.canBuild!=='function')return null;
+    this._zoneClock=Math.min(3,this._zoneClock+dt);if(this._zoneClock<3)return null;this._zoneClock=0;
+    var active=this.zones.filter(function(z){return z.auto;}),z,a,i,k;
+    if(!active.length)return null;
+    z=active[this._zoneRound%active.length];this._zoneRound=(this._zoneRound+1)%active.length;
+    a=this.zonePlan(z.id,hooks);
+    for(i=0;i<a.length;i++) {k=a[i];if(hooks.canBuild(k,z,this)===true && hooks.submit(k,z,this)===true)return k;}
+    return null;
+  };
+  P.zoneSave = function() {this.zoneInit();return {zones:this.zoneList(),zoneNextId:this.zoneNextId};};
+  P.zoneLoad = function(data) {
+    var raw=data&&Array.isArray(data.zones)?data.zones:[],used={},ids={},i,j,z,v,cells,max=0;
+    this.zones=[];this.zoneNextId=1;this._zoneClock=0;this._zoneRound=0;this._zoneCursor={};
+    for(i=0;i<raw.length;i++) {
+      z=raw[i];if(!z||!int(z.id)||z.id<1||z.id>2147483647||ids[z.id]||!Array.isArray(z.cells))continue;
+      cells=[];
+      for(j=0;j<z.cells.length;j++){v=z.cells[j];if(valid(v)&&!used[v]){used[v]=1;cells.push(v);}}
+      if(!cells.length)continue;ids[z.id]=1;max=Math.max(max,z.id);
+      this.zones.push({id:z.id,name:name(z.name)||'区域 '+z.id,cells:cells.sort(function(a,b){return a-b;}),
+        taxRate:tax(z.taxRate),planner:type(z.planner),auto:z.auto===true,inc:amount(z.inc),exp:amount(z.exp)});
+    }
+    this.zoneNextId=Math.max(max+1,data&&int(data.zoneNextId)&&data.zoneNextId<=2147483648?data.zoneNextId:1);
+    this.zoneReindex();
+  };
+}());
+/* ZONES END */
+
+/* 計画係の工事の入口：道路はあなたが頼む道路工事と同じ（作業員・材料・給料）。家・仕事場・増築は町が費用を出し、住民が住む／働く。
+   町が買った土地（あなたの土地）には住民の建物を建てない（本人 2026-12-13）。一度に頼むのは少しだけ（予定がたまりすぎない）。 */
+P.zoneHooks = function () {
+  var self = this;
+  function npcFree() { var n = 0; for (var q = 0; q < self.sites.length; q++) if (self.sites[q].own !== 'me') n++; return self.labor() - n; }
+  return {
+    canBuild: function (a) {
+      if (!a || !self.accepts()) return false;
+      if (a.kind === 'road') return !self.road[a.i] && !self.planAt[a.i] && !self.bAt[a.i] && !self.siteAt[a.i] && self.canRoad(a.i) && self.plan.length < 4 && self.me.money >= self.tileCost(a.i).money + 5;
+      if (a.kind === 'home' || a.kind === 'job') return self.lotOK(a.i) && npcFree() > 0 && self.me.money >= COST[a.kind === 'home' ? 0 : 1][1] + 5;
+      if (a.kind === 'upgrade') {
+        var b = self.bAt[a.i];
+        return !!b && b.own !== 'me' && !b.busy && b.lv < self.cap() && a.level === b.lv + 1 && self.access(b) >= 0 && npcFree() > 0 && self.me.money >= COST[b.t][b.lv + 1] + 5 &&
+          !self.sites.some(function (s) { return s.b === b; });
+      }
+      return false;
+    },
+    submit: function (a, z) {
+      if (!this.canBuild(a)) return false;
+      if (a.kind === 'road') { var c = self.tileCost(a.i).money; if (!self.planPath([a.i])) return false; self.zoneRecordMoney(a.i, 0, c); return true; }
+      var t, cost;
+      if (a.kind === 'upgrade') {
+        var b = self.bAt[a.i]; cost = COST[b.t][b.lv + 1];
+        self.me.money -= cost; b.busy = true; self.startSite(b.i, b.t, b.lv + 1, b.kind, 0, b, b);
+      } else {
+        t = a.kind === 'home' ? 0 : 1; cost = COST[t][1];
+        self.me.money -= cost; self.startSite(a.i, t, 1, (self.r() * 4) | 0, 0, null);
+      }
+      self.zoneRecordMoney(a.i, 0, cost); return true;
+    },
+    trafficAt: function (i) { return Math.min(1, (self.wait[i] || 0) / 5); }
+  };
 };
 
 City.W = W; City.H = H; City.N = N; City.STAGES = STAGES; City.POP = POP; City.JOBS = JOBS;
