@@ -39,8 +39,19 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .splash.show div{transform:rotate(-3deg) scale(1)}
 .splash b{display:block;font-size:34px;font-weight:900;letter-spacing:.06em}
 .splash small{font-size:13px;color:var(--sub)}
+.mode{width:58px;height:54px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px;background:#fff3d6;color:#8a5a00;font-weight:700;margin-right:2px}
+.mode .ic{font-size:21px;line-height:1}
+.mode.build{background:#ffe1d6;color:#a8401a}
+.money b{font-size:15px}
+.panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,360px);background:#fff;border-radius:18px;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.25);z-index:5}
+.panel p{margin:6px 0;font-size:13px}
+.panel .small{color:var(--sub);font-size:12px}
+.panel input{width:100%;font:inherit;font-size:12px;padding:8px;border:1px solid #d5dbe3;border-radius:10px;margin:4px 0}
+.pbtn{display:block;width:100%;padding:9px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;margin:4px 0 8px}
+.pbtn.ghost{background:#eef1f5;color:var(--ink)}
+[hidden]{display:none!important}
 @media (min-width:700px){.tool{width:66px}}
-@media (max-width:420px){.stats{gap:7px;padding:6px 8px}.jam{width:26px}.stage small{display:none}}
+@media (max-width:420px){.stats{gap:6px;padding:6px 8px}.stats div:nth-child(2){display:none}.jam{width:22px}.stage small{display:none}.tool,.mode{width:50px}.hud{gap:4px}.pill{padding:6px 8px}}
 </style>
 </head>
 <body>
@@ -54,17 +65,33 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <div><span>渋滞</span><i class="jam"><i id="jamBar"></i></i> <b id="jam">0%</b></div>
   </div>
   <div class="sp"></div>
+  <div class="pill money" id="moneyP" title="あなたのお金">💰 <b id="money">0</b></div>
   <button class="pill" id="speed" title="速さ">▶</button>
+  <button class="pill" id="gear" title="保存・引き継ぎ">☁️</button>
 </div>
 <div class="hint" id="hint"></div>
 <div class="toast" id="toast"></div>
 <div class="splash" id="splash"><div><b id="spT"></b><small id="spS"></small></div></div>
 <div class="bar" id="bar">
+  <button class="mode" id="mode" title="モードを切りかえ"><span class="ic" id="modeIc">🛣️</span><span id="modeL">道路</span></button>
   <button class="tool on" data-t="look"><span class="ic">✋</span>見る</button>
-  <button class="tool" data-t="road"><span class="ic">🛣️</span>道路</button>
-  <button class="tool" data-t="lane"><span class="ic">↔️</span>2車線</button>
-  <button class="tool" data-t="sig"><span class="ic">🚦</span>信号</button>
+  <button class="tool" data-t="road" data-m="road"><span class="ic">🛣️</span>道路</button>
+  <button class="tool" data-t="lane" data-m="road"><span class="ic">↔️</span>2車線</button>
+  <button class="tool" data-t="sig" data-m="road"><span class="ic">🚦</span>信号</button>
+  <button class="tool" data-t="house" data-m="build" hidden><span class="ic">🏠</span>家 30</button>
+  <button class="tool" data-t="shop" data-m="build" hidden><span class="ic">🏪</span>店 40</button>
+  <button class="tool" data-t="fact" data-m="build" hidden><span class="ic">🏭</span>工場 40</button>
   <button class="tool" data-t="del"><span class="ic">🧹</span>撤去</button>
+</div>
+<div class="panel" id="panel" hidden>
+  <b>町はサーバーに保存</b>
+  <p id="svState">まだ保存していない</p>
+  <p class="small">ほかの端末で続けるときは、この引き継ぎコードを入れる。コードを知っている人は町を開けるので、人に見せない。</p>
+  <input id="myCode" readonly>
+  <button class="pbtn" id="copyCode">コードをコピー</button>
+  <input id="inCode" placeholder="ほかの端末のコードを貼る">
+  <button class="pbtn" id="useCode">この町を読みこむ</button>
+  <button class="pbtn ghost" id="closePanel">とじる</button>
 </div>
 <script src="city.js"></script>
 <script>
@@ -89,12 +116,62 @@ function load() {
   var away = (Date.now() - (o.city.savedAt || Date.now())) / 1000;
   if (away > 60) {
     var add = city.catchUp(away);
-    if (add > 0) setTimeout(function () { toast('留守の間に +' + add + '人 ふえた'); }, 600);
+    if (add.pop > 0 || add.money > 0) setTimeout(function () { toast('留守の間に 人口 +' + add.pop + '・💰 +' + add.money); }, 600);
   }
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify({ v: 1, city: city.toSave(), tut: ui.tut, cam: cam })); } catch (e) {}
 }
+/* ---------- サーバー（hibiki-sync /city/。ログインなし、端末の合言葉ごと） ---------- */
+var API = 'https://hibiki-sync.jaykim-can.workers.dev/city/', IDKEY = 'play-city-id', svAt = 0, svBusy = false;
+function myId() {
+  var id = localStorage.getItem(IDKEY);
+  if (!/^[0-9a-f]{64}$/.test(id || '')) {
+    var a = new Uint8Array(32); crypto.getRandomValues(a);
+    id = Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    localStorage.setItem(IDKEY, id);
+  }
+  return id;
+}
+function api(action, body) {
+  return fetch(API + action, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json(); });
+}
+function svText() {
+  $('svState').textContent = svAt ? 'サーバーに保存ずみ（' + new Date(svAt).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) + '）' : 'まだサーバーに保存していない（つながると自動で保存）';
+}
+function push() {
+  if (svBusy || !navigator.onLine) return;
+  svBusy = true;
+  api('put', { id: myId(), s: JSON.stringify({ city: city.toSave(), tut: ui.tut }) })
+    .then(function (o) { if (o && o.ok) svAt = o.at; })
+    .catch(function () {}).then(function () { svBusy = false; svText(); });
+}
+function pull(id, force) {   // サーバーの町が新しければ（または引き継ぎなら）そちらを使う
+  return api('get', { id: id }).then(function (o) {
+    if (!o || !o.s) return false;
+    var x = JSON.parse(o.s), c = x && x.city && City.fromSave(x.city);
+    if (!c) return false;
+    var mine = city ? (city.toSave().savedAt || 0) : 0;
+    if (!force && (x.city.savedAt || 0) <= mine) { svAt = o.at; return false; }
+    city = c; ui.tut = Math.max(ui.tut, x.tut || 0); svAt = o.at; city.dirty = true; save();
+    return true;
+  }).catch(function () { return false; });
+}
+$('gear').addEventListener('click', function () { $('myCode').value = myId(); svText(); $('panel').hidden = false; });
+$('closePanel').addEventListener('click', function () { $('panel').hidden = true; });
+$('copyCode').addEventListener('click', function () {
+  $('myCode').select(); try { navigator.clipboard.writeText(myId()); } catch (e) { document.execCommand && document.execCommand('copy'); }
+  toast('コピーした');
+});
+$('useCode').addEventListener('click', function () {
+  var code = ($('inCode').value || '').trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(code)) { toast('コードは64けたの英数字'); return; }
+  pull(code, true).then(function (ok) {
+    if (!ok) { toast('その町は見つからなかった'); return; }
+    localStorage.setItem(IDKEY, code); $('panel').hidden = true; toast('町を読みこんだ');
+  });
+});
 
 /* ---------- 画面 ---------- */
 function resize() {
@@ -230,6 +307,32 @@ function draw() {
     else { rr(cx - w * 0.38, cy - w * 0.38, w * 0.76, w * 0.76, z * 0.1); ctx.fill(); ctx.fillStyle = 'rgba(36,48,63,.18)'; rr(cx - w * 0.14, cy - w * 0.14, w * 0.28, w * 0.28, z * 0.04); ctx.fill(); }
   }
 
+  // あなたの建物の★
+  for (var k2 = 0; k2 < city.blds.length; k2++) {
+    var ob = city.blds[k2]; if (ob.own !== 'me') continue;
+    var ox = sx(ob.i % W + 0.5) + z * 0.3, oy = sy(((ob.i / W) | 0) + 0.5) - z * 0.3;
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ox, oy, Math.max(5, z * 0.15), 0, 7); ctx.fill();
+    ctx.fillStyle = '#ff8a5b'; ctx.font = '700 ' + Math.max(8, z * 0.22) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('★', ox, oy + 0.5);
+  }
+  // 工事中：土台・足場・進み・はたらくキャラ
+  for (var q = 0; q < city.sites.length; q++) {
+    var st = city.sites[q], qx = sx(st.i % W + 0.5), qy = sy(((st.i / W) | 0) + 0.5), mine = st.own === 'me';
+    if (!st.b) {
+      ctx.fillStyle = '#ead7b5'; rr(qx - z * 0.38, qy - z * 0.38, z * 0.76, z * 0.76, z * 0.1); ctx.fill();
+      ctx.setLineDash([z * 0.08, z * 0.06]); ctx.strokeStyle = '#b48a52'; ctx.lineWidth = Math.max(1, z * 0.03);
+      rr(qx - z * 0.3, qy - z * 0.3, z * 0.6 * Math.min(1, st.prog / st.need + 0.2), z * 0.6, z * 0.06); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.strokeStyle = 'rgba(36,48,63,.15)'; ctx.lineWidth = Math.max(2, z * 0.07);
+    ctx.beginPath(); ctx.arc(qx, qy, z * 0.44, 0, 7); ctx.stroke();
+    ctx.strokeStyle = mine ? '#ff8a5b' : '#4cc38a';
+    ctx.beginPath(); ctx.arc(qx, qy, z * 0.44, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, st.prog / st.need)); ctx.stroke();
+    var bob = Math.abs(Math.sin(performance.now() / 160 + st.i)) * z * 0.06, hx = qx + z * 0.12, hy = qy + z * 0.05 - bob;
+    ctx.fillStyle = mine ? '#ff8a5b' : '#3d8bfd'; rr(hx - z * 0.08, hy, z * 0.16, z * 0.18, z * 0.05); ctx.fill();
+    ctx.fillStyle = '#ffe0bd'; ctx.beginPath(); ctx.arc(hx, hy - z * 0.07, z * 0.075, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(hx, hy - z * 0.1, z * 0.075, Math.PI, 0); ctx.fill();
+    if (mine) { ctx.fillStyle = '#24303f'; ctx.font = '700 ' + Math.max(9, z * 0.2) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('あなた', qx, qy - z * 0.56); }
+  }
+
   // 車
   for (var c = 0; c < city.cars.length; c++) {
     var car = city.cars[c], a2 = car.path[car.k], b2 = car.path[car.k + 1];
@@ -263,6 +366,11 @@ function draw() {
     }
   }
 
+  // 建てられる土地（建物モードで道具を持っている時）
+  if (BUILD[tool]) {
+    ctx.fillStyle = 'rgba(255,138,91,.35)';
+    for (var y3 = v[2]; y3 <= v[3]; y3++) for (var x3 = v[0]; x3 <= v[1]; x3++) if (city.lotOK(y3 * W + x3)) { ctx.beginPath(); ctx.arc(sx(x3 + 0.5), sy(y3 + 0.5), Math.max(2, z * 0.08), 0, 7); ctx.fill(); }
+  }
   // なぞっている道の下書き
   if (preview) {
     preview.tiles.forEach(function (i) {
@@ -304,16 +412,39 @@ function down(e) {
   if (t === 'road' && i >= 0) preview = { tiles: [i], ok: city.road[i] > 0 || city.canRoad(i) };
   if (t === 'lane' && i >= 0) { drag.mode = city.road[i] === 2 ? 1 : 2; applyAt(i); }
   if (t === 'del' && i >= 0) applyAt(i);
+  if (BUILD[t] && i >= 0) buildAt(i, t);
   if (t === 'sig' && i >= 0) {
     if (city.toggleSig(i)) toast(city.sig[i] ? '信号をおいた（東西↔南北を交互に流す）' : '信号を外した');
     else if (city.road[i]) toast('信号は3本以上の道が出会う交差点におく');
   }
 }
+var BUILD = { house: [0, 0], shop: [1, 0], fact: [1, 2] };
+var NAMES = { house: '家', shop: '店', fact: '工場' };
+function buildAt(i, t) {
+  var b = city.bAt[i];
+  if (b && b.own === 'me') {
+    var r0 = city.orderUpgrade(b);
+    if (r0 === 'ok') toast('あなたの建物を ' + b.lv + '→' + (b.lv + 1) + '段階に。工事中…');
+    else if (r0 === 'cap') toast(city.stage() < 1 ? '2段階は「町」になってから' : city.stage() < 2 ? '3段階は「市」になってから' : 'これ以上は高くできない');
+    else if (r0 === 'poor') toast('お金が足りない（' + City.COST[b.t][b.lv + 1] + '💰 いる）');
+    else if (r0 === 'busy') toast('あなたは今ほかの工事中。終わったら次へ');
+    return;
+  }
+  if (b) { toast('ここは町の人の建物（★はあなたの建物）'); return; }
+  var r = city.orderBuild(i, BUILD[t][0], BUILD[t][1]);
+  if (r === 'ok') { toast(NAMES[t] + 'を建てはじめた（' + City.COST[BUILD[t][0]][1] + '💰）'); if (navigator.vibrate) navigator.vibrate(8); }
+  else if (r === 'poor') toast('お金が足りない（' + City.COST[BUILD[t][0]][1] + '💰 いる）。あなたの建物の売り上げでたまる');
+  else if (r === 'busy') toast('あなたは今ほかの工事中。終わったら次へ');
+  else toast('建てられるのは、道のとなりの空いた土地（オレンジの点）');
+}
 function applyAt(i) {
   if (drag.t === 'lane') { if (city.road[i]) city.setLanes(i, drag.mode); }
   if (drag.t === 'del') {
+    var own = city.bAt[i] && city.bAt[i].own === 'me', lv = city.bAt[i] ? city.bAt[i].lv : 0;
     var r = city.removeAt(i);
-    if (r === 'bld') toast('建物をこわした');
+    if (r === 'bld') toast(own ? 'あなたの建物をこわした' : '立ち退き料 ' + City.COMP[lv] + '💰 を払ってこわした');
+    else if (r === 'poor') toast('立ち退き料（' + City.COMP[lv] + '💰）が足りない');
+    else if (r === 'site') toast('工事をやめた');
   }
 }
 function move(e) {
@@ -371,6 +502,16 @@ cv.addEventListener('wheel', function (e) {
   cam.x = wx - (e.clientX - vw / 2) / cam.z; cam.y = wy - (e.clientY - vh / 2) / cam.z; clampCam();
 }, { passive: false });
 
+var mode = 'road';
+function setMode(m) {
+  mode = m;
+  $('mode').classList.toggle('build', m === 'build');
+  $('modeIc').textContent = m === 'build' ? '🏠' : '🛣️'; $('modeL').textContent = m === 'build' ? '建物' : '道路';
+  [].forEach.call(document.querySelectorAll('.tool'), function (x) { if (x.dataset.m) x.hidden = x.dataset.m !== m; });
+  var cur = document.querySelector('.tool[data-t="' + tool + '"]');
+  if (cur && cur.hidden) document.querySelector('.tool[data-t="look"]').click();
+}
+$('mode').addEventListener('click', function () { setMode(mode === 'road' ? 'build' : 'road'); toast(mode === 'build' ? '🏠 建物モード：自分のお金で家・店・工場を建てる' : '🛣️ 道路モード：道路・車線・信号'); });
 $('bar').addEventListener('click', function (e) {
   var b = e.target.closest('.tool'); if (!b) return;
   var t = b.dataset.t;
@@ -392,7 +533,7 @@ var STAGE_MSG = ['', '2車線の道と、川にかける橋が使える', '20階
 function hud() {
   var st = city.stage(), pop = city.pop();
   $('stage').innerHTML = City.STAGES[st].name + '<small>CITY</small>';
-  $('pop').textContent = pop; $('jobs').textContent = city.jobs();
+  $('pop').textContent = pop; $('jobs').textContent = city.jobs(); $('money').textContent = Math.floor(city.me.money);
   var j = Math.round((city.delay || 0) * 100);
   $('jam').textContent = j + '%';
   var bar = $('jamBar'); bar.style.width = Math.min(100, j) + '%';
@@ -407,15 +548,18 @@ function hud() {
     if (jam || j >= 25) { ui.tut = 3; ui.tutT = city.time; }
   }
   else if (ui.tut === 3) { hint = '赤い道と赤い輪は渋滞。🚦信号・べつの道・2車線で流そう'; if (city.time - ui.tutT > 12) ui.tut = 4; }
+  else if (ui.tut === 4) { if (city.me.money >= 40) { ui.tut = 5; ui.tutT = city.time; } }
+  else if (ui.tut === 5) { hint = '左の切りかえで 🏠建物モード。あなたのお金で家・店を建てよう（★があなたの建物）'; if (city.time - ui.tutT > 14 || mode === 'build') ui.tut = 6; }
   var h = $('hint'); if (hint) h.textContent = hint; h.classList.toggle('hide', !hint);
   while (city.events.length) {
     var ev = city.events.shift();
     if (ev.type === 'stage') splash(City.STAGES[ev.s].name + 'になった！', STAGE_MSG[ev.s]);
+    if (ev.type === 'built') toast('あなたの' + (ev.st.t === 0 ? '家' : ev.st.kind < 2 ? '店' : '工場') + 'ができた ★');
   }
 }
 
 /* ---------- まわす ---------- */
-var last = performance.now(), acc = 0, hudT = 0, saveT = 0;
+var last = performance.now(), acc = 0, hudT = 0, saveT = 0, pushN = 0;
 function frame(now) {
   var dt = Math.min(0.25, (now - last) / 1000); last = now;
   acc += dt * speed;
@@ -423,12 +567,13 @@ function frame(now) {
   if (n >= 12) acc = 0;
   draw();
   hudT += dt; if (hudT > 0.25) { hudT = 0; hud(); }
-  saveT += dt; if (saveT > 10) { saveT = 0; save(); }
+  saveT += dt; if (saveT > 10) { saveT = 0; save(); if (++pushN % 3 === 0) push(); }
   requestAnimationFrame(frame);
 }
 load(); resize();
 addEventListener('resize', resize);
-document.addEventListener('visibilitychange', function () { if (document.hidden) save(); });
+document.addEventListener('visibilitychange', function () { if (document.hidden) { save(); push(); } });
+pull(myId(), false).then(function (got) { if (got) toast('サーバーの町を読みこんだ'); else push(); });
 addEventListener('pagehide', save);
 if (!localStorage.getItem(KEY)) cam.z = Math.max(22, Math.min(40, Math.min(vw, vh) / 14));
 clampCam(); hud();

@@ -4,9 +4,9 @@
 - `index.html`：入口。LIFE・REBIRTH・WORLD のカードと、100点の評価（6項目×1〜5、配点 20/25/20/10/15/10）。記録は localStorage `play-rating-v1`。
 - `life/`：LIFE 人生を生きる。中身は `life/life.js`（場所 `PLACES`、できごと `EV`、1年の進み `step`、振り返り `review`）、画面は `life/index.html`。セーブは `play-life-v1`（`cur` と `past`）。
 - できごとを足したら `node play/tools/sim.js 500` で確かめる（エラー0・一度も出ないできごと0・結末4種以上で終了コード0）。そのあと check-page。
-- 決まり：会員登録・広告・課金・ログインなし。遊ぶ間に AI を呼ばない。記録は端末だけ。既存のゲームの名前・絵・キャラは写さない。
+- 決まり：会員登録・広告・課金・ログインなし。遊ぶ間に AI を呼ばない。記録は端末だけ（CITY だけは本人の希望でサーバーにも置く）。既存のゲームの名前・絵・キャラは写さない。
 - 物語の軸：社会のゆがみで個人が受けた不運（`shock`）と、制度や人の支え（`help`）。メモリ hibiki-fun-project の物語テーマと同じ方向。
-- `city/`：CITY 都市をつくる（2026-12-13、Trafficity を手本にした遊びのしくみだけ。名前・絵は写さない）。中身は `city/city.js`（画面なし・node でも動く：地形、道路・車線・信号、車1台ずつの列と A*、町の育ち、セーブ `toSave`/`fromSave`/`migrate`）、画面は `city/index.html`（平らな2D canvas）。セーブは `play-city-v1`。**セーブは更新しても消さない**：形を変えたら `SAVE_VER` を上げ `migrate` に変換を足す。企画 `/mnt/project-files/fun/city-plan.md`。本人は「サーバーにのせる」形を希望（次：町のデータを hibiki-sync worker に置く。ログインなしの端末ID）。
+- `city/`：CITY 都市をつくる（2026-12-13、Trafficity を手本にした遊びのしくみだけ。名前・絵は写さない）。中身は `city/city.js`（画面なし・node でも動く：地形、道路・車線・信号、車1台ずつの列と A*、町の育ち、セーブ `toSave`/`fromSave`/`migrate`）、画面は `city/index.html`（平らな2D canvas）。セーブは `play-city-v1`。**セーブは更新しても消さない**：形を変えたら `SAVE_VER` を上げ `migrate` に変換を足す。企画 `/mnt/project-files/fun/city-plan.md`。町は hibiki-sync worker の /city/get|put にも保存（ログインなし、localStorage `play-city-id` の64桁の合言葉＝引き継ぎコード。☁️ボタン）。第2版（2026-12-13）：建物はキャラ（町の人・あなた）が自分のお金（通勤が着くと入る）と手間（工事の秒）で建てる＝無限には増えない。画面は 道路モード／建物モード の切りかえ。人の建物をこわすには立ち退き料。これからの本人の希望：地図が地球のようにつながる、車は工場で作り販売店で売る、鉄道・バス。
 - CITY を変えたら `node play/tools/city-sim.js 600` で確かめる（エラー0・人口100以上・車が着く・混む・セーブして読める）。
 - REBIRTH・WORLD はまだ（準備中）。
 
