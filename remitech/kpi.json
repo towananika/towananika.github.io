@@ -6035,7 +6035,7 @@
       "channel": "hiyoko",
       "platform": "TT",
       "followers": 193,
-      "hearts": 2289,
+      "hearts": 2292,
       "videos": 220,
       "source": "auto"
     },
@@ -6062,9 +6062,6 @@
       "platform": "X",
       "followers": 123,
       "following": 70,
-      "views7": 597,
-      "eng7": 35,
-      "posts7": 7,
       "source": "auto"
     },
     {
@@ -6073,7 +6070,7 @@
       "platform": "YT",
       "followers": 32,
       "videos": 165,
-      "views": 20061,
+      "views": 20090,
       "source": "auto"
     },
     {
@@ -6110,7 +6107,7 @@
       "source": "auto"
     }
   ],
-  "updated": "2026-12-13T02:01:17.519250+00:00",
+  "updated": "2026-12-13T09:44:21.933590+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
@@ -6120,11 +6117,13 @@
     ]
   },
   "daily": {
-    "ran": "2026-12-13T11:00:10+09:00",
-    "ok": 8,
+    "ran": "2026-12-13T18:41:55+09:00",
+    "ok": 7,
     "failed": [
       "hiyoko X: この7日の投稿の数が取れなかった（フォロワーは記録）",
-      "hiyoko YouTube: 前回 99 → 今回 19。差が大きすぎるので書かなかった"
+      "hiyoko YouTube: 前回 99 → 今回 19。差が大きすぎるので書かなかった",
+      "nacha X: この7日の投稿の数が取れなかった（フォロワーは記録）",
+      "reel X: 取れなかった（api.fxtwitter.com HTTP Error 404: Not Found; api.fxtwitter.com HTTP Error 404: Not Found; api.vxtwitter.com HTTP Error 500: Internal Server Error）"
     ]
   }
 }
