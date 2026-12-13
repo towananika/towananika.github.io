@@ -9,7 +9,8 @@ var SPEED = 2.0;          // 車の速さ（マス/秒）
 var GAP = 0.34;           // 前の車との間（マス）
 var CROSS = 0.42;         // 信号なし交差点：1台通るのにかかる秒
 var CYCLE = 7;            // 信号：片方が青の秒
-var GIVEUP = 25;          // 先頭で25秒動けないと、あきらめて消える
+var STUCK = 25;           // 先頭で25秒動けないと、別の道を探す（車は消さない。本人 2026-12-13「車は途中で消えない」）
+var SQUEEZE = 40;         // 40秒待ったら、間をつめて次の道に入る（詰まりの輪をほどく）
 var POP = [0, 4, 12, 30], JOBS = [0, 5, 14, 34];
 var STAGES = [
   { name: '村', pop: 0 }, { name: '町', pop: 100 }, { name: '市', pop: 600 }, { name: '大都市', pop: 2000 }
@@ -133,11 +134,7 @@ P.removeAt = function (i) {
     this.bAt[i] = null; this.blds.splice(this.blds.indexOf(b), 1); this.dirty = true; return 'bld';
   }
   if (this.road[i]) {
-    this.road[i] = 0; this.sig[i] = 0; this.fixSignals(i);
-    for (var k = this.cars.length - 1; k >= 0; k--) {
-      var c = this.cars[k];
-      if (c.path.indexOf(i, c.k) >= 0) this.dropCar(c);
-    }
+    this.road[i] = 0; this.sig[i] = 0; this.fixSignals(i);   // 走っている車は残る（次の角で別の道を探す）
     this.dirty = true; return 'road';
   }
   return false;
@@ -229,6 +226,15 @@ P.dropCar = function (c) {
   if (q) { var arr = q[c.lane], ix = arr.indexOf(c); if (ix >= 0) arr.splice(ix, 1); }
   var k = this.cars.indexOf(c); if (k >= 0) this.cars.splice(k, 1);
 };
+P.reroute = function (c) {   // 今いる道の先（b）から、目的地までの道を探しなおす。見つかれば true
+  var b = c.path[c.k + 1], g = c.path[c.path.length - 1];
+  if (b === g) return false;
+  var np = this.findPath(b, g);
+  if (!np && c.w > 15 && b !== c.path[0]) np = this.findPath(b, c.path[0]);   // 行けないまま15秒：出発地へ引き返す（うしろの車をふさがない）
+  if (!np) return false;
+  c.path = c.path.slice(0, c.k + 1).concat(np); this.total.rerouted = (this.total.rerouted || 0) + 1;
+  return true;
+};
 P.record = function (ratio) {
   this.ratios.push(ratio); if (this.ratios.length > 80) this.ratios.shift();
   var s = 0; for (var k = 0; k < this.ratios.length; k++) s += this.ratios[k];
@@ -257,7 +263,7 @@ P.moveCars = function (dt) {
           else {
             c.w += dt;
             var at = c.path[c.k + 1]; this.wait[at] += dt;
-            if (c.w > GIVEUP) { this.dropCar(c); this.total.gaveup++; this.record(4); k--; }
+            if (c.w > STUCK && (c.rt || 0) <= this.time) { this.reroute(c); c.rt = this.time + 5; }
           }
         }
       }
@@ -275,15 +281,19 @@ P.advance = function (c) {      // 交差点をこえて次の道へ（できた
     return true;
   }
   var nx = c.path[c.k + 2];
-  if (!this.road[nx]) { this.dropCar(c); return true; }
+  if (!this.road[nx]) {                         // この先の道が消えた：その場で別の道を探す（なければ待って5秒ごとに）
+    if ((c.rt || 0) > this.time) return false;
+    if (!this.reroute(c)) { c.rt = this.time + 5; return false; }
+    nx = c.path[c.k + 2];
+  }
   if (this.isInter(b)) {
     var din = this.dirTo(a, b);
     if (this.sig[b]) { if (this.green(b) !== (din % 2)) return false; }
-    else { if (this.lock[b] > this.time) return false; }
+    else { if (this.lock[b] > this.time && c.w < SQUEEZE) return false; }   // 長く待った車は先に通す（ずっと待たされない）
   }
   var d2 = this.dirTo(b, nx), q2 = this.qOf(b, d2);
   var lane = this.pickLane(q2, this.lanes(b, nx));
-  if (lane < 0) return false;
+  if (lane < 0) { if (c.w < SQUEEZE) return false; lane = 0; }
   if (this.isInter(b) && !this.sig[b]) this.lock[b] = this.time + CROSS;
   q[c.lane].shift();
   c.k++; c.p = 0; c.lane = lane; c.w = 0; c.st = this.tick;

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="description" content="道路を引くと町が育つ。渋滞を自分の手で流す、ブラウザの都市づくり。">
 <meta name="theme-color" content="#cfe7b0">
-<title>CITY 都市をつくる | あそび場</title>
+<title>bmw Bus Metro Walk | あそび場</title>
 <style>
 :root{--ink:#24303f;--sub:#5d6b7c;--glass:rgba(255,255,255,.86);--acc:#ff8a5b;--f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -50,7 +50,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .pbtn{display:block;width:100%;padding:9px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;margin:4px 0 8px}
 .pbtn.ghost{background:#eef1f5;color:var(--ink)}
 [hidden]{display:none!important}
-.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));width:min(94vw,400px);background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.2);z-index:4}
+.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));width:min(94vw,400px);background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.2);z-index:4}
 .sheet h4{margin:0 0 2px;font-size:15px}
 .sheet .reg{font-size:12px;color:var(--sub)}
 .sheet .say{margin:8px 0 2px;padding:8px 10px;background:#f4f6f9;border-radius:12px;font-size:13px}
@@ -58,6 +58,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .shBtns button{flex:1 1 30%;padding:9px 6px;border-radius:12px;background:#eef1f5;font-weight:700;font-size:13px}
 .shBtns button.pri{background:var(--ink);color:#fff}
 @media (min-width:700px){.tool{width:66px}}
+.bar.sub{bottom:calc(78px + env(safe-area-inset-bottom))}
+.tool.grp.open{background:#eef1f5;color:var(--ink)}
 @media (max-width:420px){.stats{gap:6px;padding:6px 8px}.stats div:nth-child(2){display:none}.jam{width:22px}.stage small{display:none}.tool,.mode{width:50px}.hud{gap:4px}.pill{padding:6px 8px}}
 </style>
 </head>
@@ -65,10 +67,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <canvas id="cv"></canvas>
 <div class="hud">
   <a class="pill back" href="../">←</a>
-  <div class="pill stage" id="stage">村<small>CITY</small></div>
+  <div class="pill stage" id="stage">村<small>bmw</small></div>
   <div class="pill stats">
     <div><span>人口</span><b id="pop">0</b></div>
-    <div><span>仕事</span><b id="jobs">0</b></div>
+    <div hidden><span>仕事</span><b id="jobs">0</b></div>
     <div><span>渋滞</span><i class="jam"><i id="jamBar"></i></i> <b id="jam">0%</b></div>
   </div>
   <div class="sp"></div>
@@ -78,16 +80,20 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <div class="hint" id="hint"></div>
 <div class="toast" id="toast"></div>
 <div class="splash" id="splash"><div><b id="spT"></b><small id="spS"></small></div></div>
+<div class="bar sub" id="sub" hidden>
+  <button class="tool" data-t="house" data-m="build"><span class="ic">🏠</span>家 30</button>
+  <button class="tool" data-t="shop" data-m="build"><span class="ic">🏪</span>店 40</button>
+  <button class="tool" data-t="fact" data-m="build"><span class="ic">🏭</span>工場 40</button>
+  <button class="tool" data-t="lane" data-m="more"><span class="ic">↔️</span>2車線</button>
+  <button class="tool" data-t="sig" data-m="more"><span class="ic">🚦</span>信号</button>
+  <button class="tool" data-t="del" data-m="more"><span class="ic">🧹</span>撤去</button>
+</div>
 <div class="bar" id="bar">
-  <button class="mode" id="mode" title="モードを切りかえ"><span class="ic" id="modeIc">🛣️</span><span id="modeL">道路</span></button>
+  <button class="mode" id="mode" title="モードを切りかえ" hidden><span class="ic" id="modeIc">🛣️</span><span id="modeL">道路</span></button>
   <button class="tool on" data-t="look"><span class="ic">✋</span>見る</button>
-  <button class="tool" data-t="road" data-m="road"><span class="ic">🛣️</span>道路</button>
-  <button class="tool" data-t="lane" data-m="road"><span class="ic">↔️</span>2車線</button>
-  <button class="tool" data-t="sig" data-m="road"><span class="ic">🚦</span>信号</button>
-  <button class="tool" data-t="house" data-m="build" hidden><span class="ic">🏠</span>家 30</button>
-  <button class="tool" data-t="shop" data-m="build" hidden><span class="ic">🏪</span>店 40</button>
-  <button class="tool" data-t="fact" data-m="build" hidden><span class="ic">🏭</span>工場 40</button>
-  <button class="tool" data-t="del"><span class="ic">🧹</span>撤去</button>
+  <button class="tool" data-t="road"><span class="ic">🛣️</span>道路</button>
+  <button class="tool grp" data-g="build"><span class="ic">🏠</span>建物</button>
+  <button class="tool grp" data-g="more"><span class="ic">⋯</span>その他</button>
 </div>
 <div class="sheet" id="sheet" hidden><div id="shBody"></div><div class="shBtns" id="shBtns"></div></div>
 <div class="panel" id="panel" hidden>
@@ -260,6 +266,7 @@ function line(i, j) {
 }
 
 var preview = null;   // {tiles:[], ok}
+var SHOW_JAM = false, SHOW_LAND = false;
 function draw() {
   if (city.dirty) { drawGround(); city.dirty = false; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -277,9 +284,9 @@ function draw() {
   // 橋の欄干
   ctx.strokeStyle = 'rgba(80,90,105,.35)'; ctx.lineWidth = z * 0.06;
   ctx.beginPath(); segs(v, function (i, j, d) { if (d >= 0 && (city.terr[i] === 1 || city.terr[j] === 1)) { var ox = d === 1 ? z * 0.47 : 0, oy = d === 0 ? z * 0.47 : 0; for (var s = -1; s <= 1; s += 2) { ctx.moveTo(sx(i % W + 0.5) + ox * s, sy(((i / W) | 0) + 0.5) + oy * s); ctx.lineTo(sx(j % W + 0.5) + ox * s, sy(((j / W) | 0) + 0.5) + oy * s); } } }); ctx.stroke();
-  // 混み：向きごとに右側を色づけ
+  // 混み：向きごとに右側を色づけ（本人 2026-12-13「渋滞の色表示は不要」→ 非表示。消さずに SHOW_JAM で戻せる）
   ctx.lineCap = 'butt';
-  segs(v, function (i, j, d) {
+  if (SHOW_JAM) segs(v, function (i, j, d) {
     if (d < 0) return;
     for (var s = 0; s < 2; s++) {
       var a = s ? j : i, b = s ? i : j, dd = s ? d + 2 : d, ld = city.load(a, dd);
@@ -371,7 +378,7 @@ function draw() {
         ctx.fillStyle = '#24303f'; ctx.beginPath(); ctx.arc(cx2 + p[0], cy2 + p[1], r + 1.5, 0, 7); ctx.fill();
         ctx.fillStyle = gr === p[2] ? '#4ee08a' : '#ff5a5a'; ctx.beginPath(); ctx.arc(cx2 + p[0], cy2 + p[1], r, 0, 7); ctx.fill();
       });
-    } else if (city.wait[i] > 2.5 && city.isInter(i)) {
+    } else if (SHOW_JAM && city.wait[i] > 2.5 && city.isInter(i)) {
       var pulse = 0.5 + 0.5 * Math.sin(performance.now() / 200);
       ctx.strokeStyle = 'rgba(240,80,80,' + (0.35 + pulse * 0.4) + ')'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(cx2, cy2, z * (0.55 + pulse * 0.08), 0, 7); ctx.stroke();
@@ -538,7 +545,7 @@ function move(e) {
 function up(e) {
   delete ptrs[e.pointerId];
   if (pinch) { if (Object.keys(ptrs).length < 2) pinch = null; drag = null; return; }
-  if (drag && drag.t === 'look' && !drag.moved && drag.start >= 0 && e.button !== 2) info(drag.start);
+  if (SHOW_LAND && drag && drag.t === 'look' && !drag.moved && drag.start >= 0 && e.button !== 2) info(drag.start);   // 土地登記・交渉は非表示（本人「要らない機能を消してシンプルに」。SHOW_LAND で戻せる）
   else if (drag && drag.t === 'look' && drag.moved) $('sheet').hidden = true;
   if (drag && drag.t === 'road' && preview) {
     if (preview.ok) {
@@ -573,13 +580,23 @@ function setMode(m) {
   if (cur && cur.hidden) document.querySelector('.tool[data-t="look"]').click();
 }
 $('mode').addEventListener('click', function () { setMode(mode === 'road' ? 'build' : 'road'); toast(mode === 'build' ? '🏠 建物モード：自分のお金で家・店・工場を建てる' : '🛣️ 道路モード：道路・車線・信号'); });
-$('bar').addEventListener('click', function (e) {
+var group = '';
+function openGroup(g) {   // 下の列は 見る・道路・建物・その他。建物とその他は上に小さな列を出す
+  group = group === g ? '' : g;
+  $('sub').hidden = !group;
+  [].forEach.call(document.querySelectorAll('#sub .tool'), function (x) { x.hidden = x.dataset.m !== group; });
+  [].forEach.call(document.querySelectorAll('.tool.grp'), function (x) { x.classList.toggle('open', x.dataset.g === group); });
+}
+function onBar(e) {
   var b = e.target.closest('.tool'); if (!b) return;
+  if (b.dataset.g) { openGroup(b.dataset.g); return; }
   var t = b.dataset.t;
   if (!stageOK(t)) { toast('2車線は「町」（人口100）になると使える'); return; }
   tool = t; $('sheet').hidden = true;
   [].forEach.call(document.querySelectorAll('.tool'), function (x) { x.classList.toggle('on', x === b); });
-});
+}
+$('bar').addEventListener('click', onBar); $('sub').addEventListener('click', onBar);
+
 // 時間はリアルタイムだけ（本人 2026-12-13「早送り機能などは不要」）。閉じている間も進む（catchUp）
 
 /* ---------- 文字 ---------- */
@@ -592,12 +609,12 @@ function splash(a, b) {
 var STAGE_MSG = ['', '2車線の道と、川にかける橋が使える', '20階ほどの建物が建ちはじめる', 'ここまで育てた！'];
 function hud() {
   var st = city.stage(), pop = city.pop();
-  $('stage').innerHTML = City.STAGES[st].name + '<small>CITY</small>';
+  $('stage').innerHTML = City.STAGES[st].name + '<small>bmw</small>';
   $('pop').textContent = pop; $('jobs').textContent = city.jobs(); $('money').textContent = Math.floor(city.me.money);
   var j = Math.round((city.delay || 0) * 100);
   $('jam').textContent = j + '%';
   var bar = $('jamBar'); bar.style.width = Math.min(100, j) + '%';
-  bar.style.background = j < 25 ? '#4cc38a' : j < 60 ? '#ffb347' : '#f05050';
+  bar.style.background = '#7a8aa0';
   [].forEach.call(document.querySelectorAll('.tool'), function (x) { x.classList.toggle('lock', !stageOK(x.dataset.t)); });
   // 案内（1つずつ）
   var hint = '';
@@ -607,11 +624,11 @@ function hud() {
     var jam = false; for (var i = 0; i < N; i++) if (city.wait[i] > 2.5) { jam = true; break; }
     if (jam || j >= 25) { ui.tut = 3; ui.tutT = city.time; }
   }
-  else if (ui.tut === 3) { hint = '赤い道と赤い輪は渋滞。🚦信号・べつの道・2車線で流そう'; if (city.time - ui.tutT > 12) ui.tut = 4; }
+  else if (ui.tut === 3) { hint = '混んできた（上の渋滞%）。⋯その他 の 🚦信号・2車線、べつの道で流そう'; if (city.time - ui.tutT > 12) ui.tut = 4; }
   else if (ui.tut === 4) { if (city.me.money >= 40) { ui.tut = 5; ui.tutT = city.time; } }
-  else if (ui.tut === 6) { if (city.me.money >= 80) { ui.tut = 7; ui.tutT = city.time; } }
+  else if (ui.tut === 6) { if (city.me.money >= 80) { ui.tut = SHOW_LAND ? 7 : 8; ui.tutT = city.time; } }
   else if (ui.tut === 7) { hint = '✋見る で土地や建物をタップ → 登記が見られる。住民と交渉して買い取れる'; if (city.time - ui.tutT > 14 || !$('sheet').hidden) ui.tut = 8; }
-  else if (ui.tut === 5) { hint = '左の切りかえで 🏠建物モード。あなたのお金で家・店を建てよう（★があなたの建物）'; if (city.time - ui.tutT > 14 || mode === 'build') ui.tut = 6; }
+  else if (ui.tut === 5) { hint = '🏠建物 から、あなたのお金で家・店を建てよう（★があなたの建物）'; if (city.time - ui.tutT > 14 || BUILD[tool]) ui.tut = 6; }
   var h = $('hint'); if (hint) h.textContent = hint; h.classList.toggle('hide', !hint);
   while (city.events.length) {
     var ev = city.events.shift();
