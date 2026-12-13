@@ -93,10 +93,56 @@ function genTerrain(seed) {   // 96×96：真ん中は前の地形のまま、�
   return { terr: terr, tree: tree, sx: sx, sy: sy };
 }
 
-function City(seed) {
+/* 地球から場所をえらんだ町（本人 2026-12-13 カード「町の場所を地球からえらぶ」）：その土地らしい地形（海・川・森・砂漠・山）
+   place = { lat, lon, ter: 2平地|3森|4砂漠|5山, river, sea: [東,南,西,北] 海がある向き, name } */
+var BIOME = { 2: { tree: 0.72, pond: 0.8, rock: 2 }, 3: { tree: 0.56, pond: 0.82, rock: 2 }, 4: { tree: 9, pond: 9, rock: 0.78 }, 5: { tree: 0.66, pond: 0.86, rock: 0.6 } };
+function genPlace(seed, pl) {
+  var r = rng(seed * 17 + 11), terr = new Uint8Array(N), tree = new Uint8Array(N);
+  function noise(sc) {
+    var gw = Math.ceil(W / sc) + 3, gh = Math.ceil(H / sc) + 3, g = [];
+    for (var k = 0; k < gw * gh; k++) g.push(r());
+    return function (x, y) {
+      var fx = x / sc, fy = y / sc, ix = Math.floor(fx), iy = Math.floor(fy), dx = fx - ix, dy = fy - iy;
+      var sx = dx * dx * (3 - 2 * dx), sy = dy * dy * (3 - 2 * dy);
+      var a = g[iy * gw + ix], b = g[iy * gw + ix + 1], c = g[(iy + 1) * gw + ix], d = g[(iy + 1) * gw + ix + 1];
+      return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+    };
+  }
+  var n1 = noise(9), n2 = noise(4), n3 = noise(6), n4 = noise(7), n5 = noise(16);
+  var bi = BIOME[pl.ter] || BIOME[2], sea = pl.sea || [0, 0, 0, 0];
+  var rx0 = W * (0.62 + r() * 0.12), ph = r() * 6.28, amp = 3 + r() * 3, sx = W / 2, sy = H / 2;
+  for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+    var i = y * W + x, water = false, far = Math.hypot(x - sx, y - sy);
+    var edge = [W - 1 - x, H - 1 - y, x, y];   // 東・南・西・北の端までの距離
+    for (var s2 = 0; s2 < 4; s2++) if (sea[s2] && edge[s2] < 20 + (n5(x + s2 * 13, y) - 0.5) * 16) water = true;   // 海岸
+    if (pl.river) { var cx = rx0 + Math.sin(y / 9 + ph) * amp + (n2(x, y) - 0.5) * 3; if (Math.abs(x - cx) < 1.5 + n1(x, y) * 1.4) water = true; }
+    if (far > 11 && n3(x + 30, y + 30) > bi.pond) water = true;   // 池・オアシス
+    terr[i] = water ? 1 : 0;
+    if (!water && far > 7 && n4(x, y) > bi.rock) terr[i] = 2;     // 岩山（建てられない・道も引けない）
+    if (terr[i] === 0 && far > 4 && n2(x + 60, y) * 0.55 + n1(x + 20, y + 20) * 0.6 > bi.tree) tree[i] = 1;
+  }
+  // 町のはじまり：真ん中の近くの陸
+  var best = -1, bd = 1e9;
+  for (var j = 0; j < N; j++) if (terr[j] === 0) { var d = Math.hypot(j % W - sx, ((j / W) | 0) - sy); if (d < bd) { bd = d; best = j; } }
+  if (best >= 0) { sx = best % W; sy = (best / W) | 0; }
+  for (var k2 = 0; k2 < N; k2++) if (Math.hypot(k2 % W - sx, ((k2 / W) | 0) - sy) < 6 && terr[k2] === 2) terr[k2] = 0;
+  return { terr: terr, tree: tree, sx: sx, sy: sy };
+}
+/* 地球の地図（earth.js）の1マスから場所をつくる */
+var EA = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
+City.placeFrom = function (E, idx) {
+  var C = E.COLS, R = E.ROWS, rr = (idx / C) | 0, cc = idx % C, RH = Math.sqrt(3) / 2;
+  var ter = function (r2, c2) { if (r2 < 0 || r2 >= R) return 1; return EA.indexOf(E.ter[r2 * C + ((c2 % C) + C) % C]) & 15; };
+  var v = EA.indexOf(E.ter[idx]), t = v & 15;
+  if (t === 0 || t === 1) return null;   // 海・氷には町をつくれない
+  return { lat: Math.round((E.LAT0 - (rr + 0.5) * RH * E.D) * 10) / 10, lon: Math.round((-180 + (cc + 0.5 + 0.5 * (rr & 1)) * E.D) * 10) / 10,
+    ter: t, river: v >= 16, cell: idx, sea: [ter(rr, cc + 1) === 0 ? 1 : 0, ter(rr + 1, cc) === 0 ? 1 : 0, ter(rr, cc - 1) === 0 ? 1 : 0, ter(rr - 1, cc) === 0 ? 1 : 0] };
+};
+function City(seed, place) {
   this.seed = seed >>> 0;
-  var t = genTerrain(this.seed);
-  this.terr = t.terr; this.tree = t.tree;
+  this.place = place || null;
+  var t = place ? genPlace(this.seed, place) : genTerrain(this.seed);
+  this.terr = t.terr; this.tree = t.tree; this.sx0 = t.sx; this.sy0 = t.sy;
   this.road = new Uint8Array(N);     // 0=なし 1=片側1車線 2=片側2車線
   this.dg = new Uint8Array(N);       // ナナメのつながり（bit k = 方向 4+k）。カーブ道路はナナメと縦横のつながりでできる
   this.sig = new Uint8Array(N);
@@ -170,6 +216,7 @@ P.canRoad = function (i) {
   if (i < 0 || this.road[i]) return false;
   if (this.bAt[i] || this.siteAt[i] || this.planAt[i]) return false;
   if (this.terr[i] === 1 && this.stage() < 1) return false;      // 橋は「町」から
+  if (this.terr[i] === 2) return false;                          // 岩山には引けない
   return true;
 };
 P.placeRoad = function (i) {
@@ -738,7 +785,7 @@ P.catchUp = function (sec) {     // 閉じている間も時間はリアルタ�
 
 /* ---------- はじめの町 ---------- */
 P.startTown = function () {
-  var t = genTerrain(this.seed), sx = t.sx, sy = t.sy, self = this;
+  var sx = this.sx0, sy = this.sy0, self = this;
   function R(x, y) { var i = y * W + x; if (self.terr[i] === 0) { self.road[i] = 1; self.tree[i] = 0; } }
   for (var x = sx - 5; x <= sx + 5; x++) R(x, sy);
   for (var y = sy - 3; y <= sy + 3; y++) R(sx, y);
@@ -766,7 +813,7 @@ P.toSave = function () {
     pdg: (function (a) { var o = []; for (var i = 0; i < N; i++) if (a[i]) o.push([i, a[i]]); return o; })(this.pdg),
     land: (function (a) { var o = []; for (var i = 0; i < N; i++) if (a[i]) o.push(i); return o; })(this.landMe),
     h: this.h, maxStage: this.maxStage, total: this.total, time: Math.round(this.time),
-    savedAt: Date.now(), started: this.started,
+    savedAt: Date.now(), started: this.started, place: this.place,
     zones: zd.zones, zoneNextId: zd.zoneNextId };
 };
 function migrate(o) {
@@ -799,7 +846,7 @@ function migrate(o) {
 }
 City.fromSave = function (o) {
   o = migrate(o); if (!o || !o.road) return null;
-  var c = new City(o.seed);
+  var c = new City(o.seed, o.place || null);
   for (var i = 0; i < N && i < o.road.length; i++) c.road[i] = +o.road[i] || 0;
   (o.dg || []).forEach(function (a) { if (a[0] >= 0 && a[0] < N && c.road[a[0]]) c.dg[a[0]] = a[1] & 15; });
   (o.sig || []).forEach(function (i) { c.sig[i] = 1; });
