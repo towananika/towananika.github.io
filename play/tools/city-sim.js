@@ -213,6 +213,22 @@ console.table(res);
   const v8 = City.fromSave(oldSave(6));
   check('年齢・相続税はセーブに残る・古いセーブには年齢がつく', r.tax.inh === 0.3 && r.blds.filter(b => b.t === 0).every((b, k) => Math.abs(b.age - c.bAt[b.i].age) < 0.1) && v8.blds.filter(b => b.t === 0).every(b => b.age >= 25 && b.age <= 65));
 }
+{ // 車線のカスタム：片側1〜3車線・矢印で曲がる車線が決まる・セーブに残る（本人「車線をユーザーがカスタムできることと、進行方向とか誘導線とかも」）
+  const c = new City(11), W = City.W, at = (x, y) => y * W + x;
+  c.stage = () => 1; c.access = t => t;
+  for (let k = 10; k <= 30; k++) { [at(k, 20), at(20, k)].forEach(i => { c.terr[i] = 0; c.tree[i] = 0; c.road[i] = 1; }); }
+  for (let k = 10; k <= 30; k++) { c.setLanes(at(k, 20), 3); c.setLanes(at(20, k), 3); }
+  c.setArrow(at(19, 20), 4);   // 左｜直｜右
+  const pth = [at(18, 20), at(19, 20), at(20, 20), at(20, 19)];
+  const turn = [c.turnAt(pth, 1), c.turnAt([at(18,20), at(19,20), at(20,20), at(21,20)], 1), c.turnAt([at(18,20), at(19,20), at(20,20), at(20,21)], 1)];
+  const seen = { 1: new Set(), 2: new Set(), 4: new Set() };
+  const goals = { 1: at(20, 12), 2: at(28, 20), 4: at(20, 28) };
+  for (let r = 0; r < 60; r++) { const tt = [1, 2, 4][r % 3]; c.spawnCar(at(11, 20), goals[tt]); for (let s = 0; s < 6; s++) { c.step(0.1); c.cars.forEach(car => { if (car.path[car.k] === at(19, 20) && car.path[car.k + 1] === at(20, 20)) { const g = car.path[car.path.length - 1]; const k = g === goals[1] ? 1 : g === goals[2] ? 2 : 4; seen[k].add(car.lane); } }); } }
+  const r2 = City.fromSave(JSON.parse(JSON.stringify(c.toSave())));
+  check('車線：片側3車線（最大 MAXL）・矢印（左｜直｜右）で左折は左・直進は真ん中・右折は右の車線・セーブに残る',
+    turn.join() === '1,2,4' && [...seen[1]].join() === '0' && [...seen[2]].join() === '1' && [...seen[4]].join() === '2' && r2.road[at(15, 20)] === 3 && r2.arw[at(19, 20)] === 4 && c.setLanes(at(15, 20), 99) === true && c.road[at(15, 20)] === City.MAXL,
+    JSON.stringify({ turn, l: [...seen[1]], s: [...seen[2]], r: [...seen[4]] }));
+}
 check('詰まりっぱなしにならない（最長の待ち 120秒未満）', res.every(r => r.maxWait < 120), res.map(r => r.maxWait).join(','));
 check('エラー0', err === 0);
 check('人口がふえる（全部 100 以上）', res.every(r => r.pop >= 100));
