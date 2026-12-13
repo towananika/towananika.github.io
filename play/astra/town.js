@@ -1,7 +1,7 @@
 const Town=(()=>{
   const challenge=params.get('mode')==='fair'&&params.get('v')==='1'&&!practice;
   const M=Market,slot='astra:valley:1',modeKey='astra:mode';
-  let world=M.initial(),active=false,saveOK=true,amount=null,keep=false,canUndo=null;
+  let world=M.initial(),active=false,saveOK=true,amount=null,keep=false,custom=false,canUndo=null;
   const dom=sel=>document.querySelector(sel);
   function store(){
     if(!saveOK||challenge)return;
@@ -37,14 +37,10 @@ const Town=(()=>{
   function advice(s,q){
     const next=M.quote(s,1);
     if(s.deal)return q.max<q.request?'小口の注文でも設備が足りないね。整備するか、相談を取り消してね。':'小口なら'+q.request+'個で信頼が上がるよ。ボーナスは1枚だよ。';
-    if(s.day===1&&challenge)return 'コイン12枚で7日間の売上に挑戦！ まずはパンを2個、ぼくと作ろう。';
-    if(s.day===1){
-      if(amount===null)return '小麦1袋でパンを1個焼くよ。今日は2個の注文。下の「2」を選んでね。';
-      if(amount<2)return '2袋送ると注文達成で追加の4枚がもらえるよ。「2」の売上と比べてみよう。';
-      return '注文達成！ パンで10枚、ボーナスで4枚。残りは'+(keep?'明日まで取っておくね。':'直売するよ。')+'確定すると明日へ進むよ。';
-    }
-    if(s.day===2&&!M.rank(s)&&s.coins>=M.cost(s,0))return '昨日は'+(s.last?.income??0)+'枚の売上！「街の整備」で農場を広げると、今日から毎朝の収穫が1袋増えるよ。';
-    if(s.day===2)return '今日はパンより小麦が高いよ。「0」で全部直売するか、「2」で信頼を上げるか、比べてみて。';
+    if(challenge&&s.day===7)return '今日が最終日！ 備蓄は売上に入らないよ。';
+    if(s.day===1)return '小麦1袋でパン1個。今日は2個の注文だよ。「パンにする」を選んでみよう！';
+    if(s.day===2&&!M.rank(s)&&s.coins>=M.cost(s,0))return '「街の整備」で農場を広げてみよう。18枚で今日から毎朝の収穫が1袋増えるよ。';
+    if(s.day===2)return '今日は小麦のまま売ると高く売れるよ。パンなら注文を達成して信頼が増えるよ。';
     if(q.request>q.max){
       const place=q.road<=q.fire?'橋':'窯';
       return '注文は'+q.request+'個、今は'+q.max+'個まで。'+(!s.used&&q.request===q.max+1?'今日は小口の注文に変えようか？':place+'を整備するか、直売を使おう。');
@@ -57,7 +53,7 @@ const Town=(()=>{
   function status(){
     const s=world,q=M.quote(s),rank=M.rank(s);
     const no=s.report?.number||M.weekNo(s), day=s.report?7:((s.day-1)%7)+1;
-    dom('#weekly').innerHTML='<strong>'+(s.day===1?'あなたは小麦農家。AIのパン屋と稼いで街を育てよう！':'7日間の目標')+'</strong><span>'+
+    dom('#weekly').innerHTML='<strong>'+(s.day===1?'あなたは小麦農家。AIのパン屋と街を育てよう！':'7日間の目標')+'</strong><span>'+
       M.goals(no).map(([,target,unit,key],i)=>(s.week[key]>=target?'★':'☆')+['注文','パン','売上'][i]+' '+s.week[key]+'/'+target+unit).join('　')+'</span>';
     dom('[data-act=hint]').classList.toggle('guide',s.day===2&&!rank&&s.coins>=M.cost(s,0)&&!s.deal);
     dom('#chapter').textContent=challenge?'7日対決':'第'+no+'週';
@@ -65,7 +61,7 @@ const Town=(()=>{
     dom('#day').innerHTML=day+'日目 <small>／ 7日</small>';
     dom('.goals').setAttribute('aria-label','街の台帳');
     dom('#targets').innerHTML=goal('coin','所持コイン',s.coins+'枚')+
-      goal('grain',s.report?'備蓄':'畑の小麦',(s.report?s.stock:q.supply)+'袋')+
+      goal('grain',s.report?'備蓄':'使える小麦',(s.report?s.stock:q.supply)+'袋')+
       goal('loaf',s.report?'週のパン':'共同注文',s.report?s.week.baked+'個':q.request+'個')+
       goal('heart','信頼',s.trust+'回');
     const lv=s.levels;
@@ -107,18 +103,38 @@ const Town=(()=>{
       return;
     }
     if(amount!==null)amount=Math.min(amount,q.max);
-    dom('#message').textContent=advice(s,q);
-    const opts=Array.from({length:q.max+1},(_,n)=>'<button data-act="bags'+n+'" class="num" aria-label="'+n+'袋" aria-pressed="'+(amount===n)+'">'+n+'</button>').join('');
-    dom('#choices').innerHTML='<div class="bar townbar"><span class="prompt">パン屋に送る袋数</span>'+opts+
-      '<button data-act="keep" class="keep" aria-pressed="'+keep+'">余りを'+(keep?'備蓄':'直売')+' ⇄</button>'+
-      '<button data-act="trade" class="btn primary send" '+(amount===null?'disabled':'')+'>今日の取引を確定</button></div>';
     const t=amount===null?null:M.trade(s,amount,keep);
-    if(s.day===1&&!s.deal&&amount===null)dom('[data-act=bags2]').classList.add('guide');
-    if(t)dom('[data-act=trade]').textContent='取引を確定 ＋'+t.income+'枚';
-    feedback.textContent=t?'パン'+t.n+'個 ＋ 直売'+t.traded+'袋 ＋ 備蓄'+t.stock+'袋　→　計'+t.income+'枚'+(t.met?'（注文 ＋'+t.bonus+'枚込み）':''):
-      (keep?'余りは6袋まで保管。超えた分は自動で売ります。':'余った小麦は直売所で売ります。備蓄にも切り替えられます。');
+    const plans=[M.trade(s,q.max,false),M.trade(s,0,false),M.trade(s,0,true)];
+    const finalDay=challenge&&s.day===7;
+    const tomorrow=M.quote(s,1).price;
+    const best=Math.max(...plans.map(x=>x.income));
+    const titles=['パンにする','小麦を売る','明日に残す'];
+    const icons=['loaf','grain','barn'];
+    const cards=plans.map((x,i)=>{
+      const chosen=t&&x.n===amount&&keep===(i===2);
+      const detail=i===0?'パン'+x.n+'個'+(x.traded?'・直売'+x.traded+'袋':''):
+        i===1?'全'+x.traded+'袋を直売':x.stock+'袋を備蓄'+(x.traded?'・直売'+x.traded+'袋':'');
+      const benefit=x.met?'信頼＋1':i===2?(finalDay?'最終日':'明日'+tomorrow+'枚/袋'):i===0?'注文まであと'+(q.request-x.n)+'個':'すぐに換金';
+      return '<button class="plan" data-act="plan'+i+'" aria-pressed="'+!!chosen+'">'+
+        '<i aria-hidden="true" class="food '+icons[i]+'"></i><span><b>'+titles[i]+'</b><small>'+detail+'</small></span>'+
+        '<span class="return"><b>＋'+x.income+'枚</b><small>'+(chosen?'✓ 選択中':x.income===best?'売上トップ':benefit)+'</small></span></button>';
+    }).join('');
+    const opts=custom?Array.from({length:q.max+1},(_,n)=>'<button data-act="bags'+n+'" class="num" aria-label="'+n+'袋" aria-pressed="'+(amount===n)+'">'+n+'</button>').join(''):'';
+    const adjust=custom?'<div class="bar townbar"><span class="prompt">パン屋に送る袋数</span>'+opts+
+      '<button data-act="keep" class="keep" aria-pressed="'+keep+'">余りを'+(keep?'備蓄':'直売')+' ⇄</button></div>':'';
+    dom('#choices').innerHTML='<div class="plans">'+cards+'</div>'+adjust+
+      '<div class="checkout"><button class="fine" data-act="fine" aria-expanded="'+custom+'">'+(custom?'調整を閉じる':'袋数を調整')+'</button>'+
+      '<button data-act="trade" class="btn primary" '+(!t?'disabled':'')+'>'+(t?'確定して'+(s.day%7?'翌日へ':'週報へ')+'　＋'+t.income+'枚':'小麦の使い道を選ぼう')+'</button></div>';
+    dom('#message').textContent=!t?advice(s,q):[
+      t.n?'パン'+t.n+'個で'+t.n*q.bread+'枚':'',
+      t.traded?'直売'+t.traded+'袋で'+t.traded*q.price+'枚':'',
+      t.stock?(finalDay?'最終日の備蓄は得点なし':'備蓄'+t.stock+'袋を明日売ると'+t.stock*tomorrow+'枚'):'',
+      t.met?'注文達成で＋'+t.bonus+'枚と信頼＋1':'今日は注文未達'
+    ].filter(Boolean).join('、')+'。';
+    feedback.textContent=t?'所持コイン '+s.coins+' → '+(s.coins+t.income)+'枚　｜　備蓄 '+t.stock+'袋　｜　信頼 '+(s.trust+t.met)+'回':
+      custom?'小麦を何袋パンにする？ 余りは直売と備蓄を切り替えられます。':'確定するまで何度でも選び直せます。';
     dom('#prices').textContent='パン1個 '+q.bread+'枚　/　小麦1袋 '+q.price+'枚　/　注文 ＋'+q.bonus+'枚';
-    dom('#receipt').textContent=s.last?'前回の売上 ＋'+s.last.income+'枚'+(s.last.met?'　信頼 ＋1':''):'目標　7日で星3つ';
+    dom('#receipt').textContent=s.last?'昨日の売上 ＋'+s.last.income+'枚'+(s.last.met?'　信頼 ＋1':''):'目標　7日で星3つ';
   }
   function flash(text,side){
     const fx=dom('#harvestFx');
@@ -126,6 +142,7 @@ const Town=(()=>{
   }
   function purchase(k){
     world=M.build(world,k);
+    amount=null;keep=false;
     canUndo=null;
     store();closePopup();draw();Sound.fx('build');
     flash(M.assets[k][0]+' Lv.'+(world.levels[k]+1),'build');
@@ -140,10 +157,10 @@ const Town=(()=>{
   }
   function invest(){
     const s=world;
-    let html='<div class="stats">街 Lv.'+(1+M.rank(s))+'　所持コイン '+s.coins+'枚</div><p>投資の効果は今日から。注文パズルの難しさは変わりません。</p>';
+    let html='<div class="stats">街 Lv.'+(1+M.rank(s))+'　所持コイン '+s.coins+'枚</div><p>整備すると今日から効果が出ます。</p>';
     M.assets.forEach(([title,effect],i)=>{
       const cost=M.cost(s,i);
-      html+='<button class="row buildrow" data-act="build'+i+'" '+(!cost||cost>s.coins?'disabled':'')+'><span>'+title+' Lv.'+(1+s.levels[i])+'<br><small>'+effect+'</small></span><b>'+(cost?cost+'枚':'最大')+'</b></button>';
+      html+='<button class="row buildrow" data-act="build'+i+'" '+(!cost||cost>s.coins?'disabled':'')+'><span>'+title+' Lv.'+(1+s.levels[i])+'<br><small>'+effect+'</small></span><b>'+(cost?cost+'枚'+(cost>s.coins?'（あと'+(cost-s.coins)+'枚）':''):'最大')+'</b></button>';
     });
     html+='<small>購入は1回のタップで確定します。整備後は前日の取引を戻せません。</small>';
     popup('街の整備',html);
@@ -178,13 +195,18 @@ const Town=(()=>{
     dom('dialog input').value=copyText;
   }
   function guide(){
-    popup('街づくりの遊び方','<p>あなたは農家。AIのノヴァとパンを売り、7日間で星3つを目指しましょう。</p><p>① 毎朝、畑に小麦が届きます。橋と窯の上限まで、1袋をパン1個にできます。共同注文の個数以上ならボーナスと信頼が増えます。</p><p>② 余った小麦は直売か備蓄。備蓄は最大6袋で、超えた分は自動で売ります。明日の単価はパン'+M.quote(world,1).bread+'枚、小麦'+M.quote(world,1).price+'枚です。</p><p>③ 売上を街の整備に使います。週報で目標を確認しましょう。取引履歴から直前の1日を戻せます。</p><small>コインはゲーム専用です。現金取引やオンライン対戦はありません。</small>'+btn('close','市場へ','primary'));
+    popup('街づくりの遊び方','<p>あなたは農家。AIのノヴァとパンを売り、7日間で星3つを目指しましょう。</p><p>① 3つの使い道を押して、売上と信頼を比べましょう。確定すると1日が終わります。橋と窯の上限まで、1袋をパン1個にできます。共同注文の個数以上ならボーナスと信頼が増えます。</p><p>② 「パンにする」は焼けるだけ焼いて残りを直売。「袋数を調整」なら一部をパンにして残りを備蓄できます。備蓄は最大6袋で、超えた分は自動で売ります。明日の単価はパン'+M.quote(world,1).bread+'枚、小麦'+M.quote(world,1).price+'枚です。</p><p>③ 売上を街の整備に使います。週報で目標を確認しましょう。取引履歴から直前の1日を戻せます。</p><small>コインはゲーム専用です。現金取引やオンライン対戦はありません。</small>'+btn('close','市場へ','primary'));
   }
   function action(a){
     if(a==='town'||a==='orders'){switchTo(a==='town');return true;}
     if(!active)return false;
     if(['close','copy','account','sound'].includes(a))return false;
-    if(/^bags[0-5]$/.test(a)){
+    if(/^plan[0-2]$/.test(a)){
+      amount=a==='plan0'?M.quote(world).max:0;
+      keep=a==='plan2';draw();dom('[data-act="'+a+'"]').focus({preventScroll:true});Sound.fx('tap');
+    }else if(a==='fine'){
+      custom=!custom;draw();dom('[data-act=fine]').focus({preventScroll:true});
+    }else if(/^bags[0-5]$/.test(a)){
       amount=Number(a.slice(-1));draw();dom('[data-act="'+a+'"]').focus({preventScroll:true});Sound.fx('tap');
     }else if(a==='keep'){
       keep=!keep;draw();dom('[data-act=keep]').focus({preventScroll:true});
@@ -192,13 +214,13 @@ const Town=(()=>{
       canUndo=world;
       world=M.settle(world,amount,keep);
       const t=world.last;
-      amount=null;store();draw();
+      amount=null;keep=false;custom=false;store();draw();
       Sound.fx(world.report?'win':'send');
       ship(t.n);flash('＋'+t.income+' 枚','earned');
       if(world.report)report();
     }else if(a==='offer')propose();
     else if(a==='negotiate'){
-      world=M.negotiate(world);amount=null;store();closePopup();draw();Sound.fx('tap');
+      world=M.negotiate(world);amount=null;keep=false;store();closePopup();draw();Sound.fx('tap');
     }else if(a==='untrade'&&canUndo){
       world=canUndo;canUndo=null;amount=null;store();closePopup();draw();dom('#harvestFx').replaceChildren();
     }else if(a==='continue'&&world.report){

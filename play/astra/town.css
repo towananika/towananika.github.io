@@ -105,3 +105,39 @@
 #weekly:hover span{text-decoration:underline}
 .town button.guide{outline:2px solid #ffdb79;outline-offset:2px;box-shadow:0 0 14px #ffbd4666}
 @media(max-width:480px){.town #weekly{font-size:11px}.town .townbar .prompt{font-size:12px}}
+
+/* Daily trading cards */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.plan{position:relative;display:flex;align-items:center;gap:8px;justify-content:center;padding:10px 6px;background:linear-gradient(#fff7e1,#f2dfba);color:#452904;border:2px solid #ffc875;border-radius:15px;box-shadow:0 3px #af773a;text-align:left;line-height:1.45}
+.plan span{display:grid}
+.plan b{font-size:17px}
+.plan small{font-size:13px}
+.plan .return{text-align:right;color:#87400e;margin-left:5%}
+.plan[aria-pressed=true]{background:linear-gradient(#fff4bc,#ffcd65);border-color:#fff4c5;box-shadow:0 3px #bd7321,0 0 16px #ffc44f66}
+.plan[aria-pressed=true] .return small{font-weight:bold;color:#154e45}
+.plan .barn{background-size:300px auto;background-position:-78px -62px;clip-path:polygon(4% 37%,50% 0,98% 34%,94% 100%,5% 100%);border-radius:6px}
+.checkout{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:14px}
+.checkout .fine{font-size:14px;color:var(--gold);min-height:43px;text-decoration:underline;text-underline-offset:4px}
+.checkout .primary{min-width:265px;min-height:46px}
+.checkout .primary:disabled{background:#243a54;box-shadow:none;border-color:#485f77;color:#d9ebff;opacity:1;filter:none}
+.town .townbar{margin-top:16px}
+.town #feedback{margin:8px 0 3px}
+@media(min-width:721px){.town main{width:min(100%,max(960px,150svh),1800px)}.town .talk{min-height:60px}.town .console{padding-top:7px}}
+@media(max-width:950px){.plan .return{margin:0}.plan b{font-size:15px}.plan small{font-size:12px}.plans{gap:6px}.plan{gap:4px}}
+@media(max-width:720px){
+ .plan{flex-direction:column;text-align:center;padding:7px 0;gap:3px;border-radius:12px}
+ .plan .return{text-align:center}.plan b{font-size:clamp(12px,3.6vw,16px)}.plan small{font-size:clamp(10px,2.8vw,12px)}
+ .plan .food{zoom:.85}.checkout{gap:8px}.checkout .primary{font-size:14px;min-width:0;flex:1;padding:7px 0}.checkout .fine{font-size:13px}
+ .town .rates{margin:4px 0}.town .townbar .keep{margin-top:0;min-height:40px}
+ .town #feedback{min-height:25px}.town .talk p{font-size:13px}
+}
+@media(min-width:721px){
+ header{gap:8px}
+ .modes{position:static;margin:0}
+ h1{position:static;transform:none;margin:auto;letter-spacing:.03em;font-size:clamp(17px,1.8vw,25px);gap:8px}
+ h1:before,h1:after{display:none}
+ .brand{margin-right:1.5%}
+}
+@media(min-width:721px) and (max-width:970px){h1{font-size:16px}header{padding-inline:1%}.brand{font-size:17px}.modes button{padding:0 6px}.town .goal{padding:0 7px}}
+@media(min-width:721px) and (max-height:740px){.town #scene{container-type:inline-size}.town #land{margin-top:-4cqw}}
+@media(max-width:375px){h1{font-size:13px;letter-spacing:0;gap:3px}}
