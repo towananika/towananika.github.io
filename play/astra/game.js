@@ -221,7 +221,7 @@ document.addEventListener('click',async e=>{
   }else if(a==='hint')popup('ノヴァのヒント','<p>'+hintText()+'</p>'+btn('close','盤面へ','primary'));
   else if(a==='copy'){
     try{await navigator.clipboard.writeText(copyText);if(showing==='share')$('#notice').textContent='招待文をコピーしました。';}
-    catch{if(showing==='share'){$('dialog input').select();$('#notice').textContent='選択したリンクを手動でコピーしてください。';}}
+    catch{if(showing==='share'){$('dialog input,dialog textarea').select();$('#notice').textContent='選択したリンクを手動でコピーしてください。';}}
   }else ({close:closePopup,book,talk,help,share,result})[a]?.();
 });
 dialog.addEventListener('close',()=>{if(!dialog.open)$('#content').replaceChildren();});

@@ -7,7 +7,7 @@
 <title>ASTRA ｜ 川辺の市場</title>
 <meta name="description" content="小麦を送る、売る、残す。AIのパン屋と川辺の街を育てる、登録不要の経済ボードゲーム。">
 <meta property="og:title" content="ASTRA ｜ 川辺の市場">
-<meta property="og:description" content="焼きたてのパンと明日の種。どっちも守れる？">
+<meta property="og:description" content="小麦を売る？ パンにする？ 3手で売上を競う日替わり朝市と、AIと育てる川辺の街。登録不要。">
 <link rel="icon" href="data:,">
 <link rel="preload" href="./harvest.png" as="image">
 <link rel="stylesheet" href="./style.css">
@@ -17,6 +17,8 @@
 <script defer src="./sound.js"></script>
 <script defer src="./game.js"></script>
 <script defer src="./town.js"></script>
+<script defer src="./morning.js"></script>
+<script defer src="./morning-ui.js"></script>
 </head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
@@ -60,7 +62,7 @@
 <section class="goals" aria-label="注文の条件">
 <div id="day"></div><div id="targets"></div>
 </section>
-<button id="weekly" data-act="book"></button>
+<div class="weekbar"><button id="weekly" data-act="book"></button><button id="daily" hidden>☀ 日替わり朝市</button></div>
 <section id="scene" aria-label="川辺の市場の盤面">
 <div id="land">
 <div class="glints" aria-hidden="true"></div>
@@ -79,7 +81,7 @@
 <button data-act="hint" class="thin">ヒント</button></div>
 <div class="rates"><span id="prices"></span><span id="receipt"></span></div><div id="choices"></div>
 <div id="feedback" role="status"></div>
-<footer><span class="version">v0.6</span><span id="save"></span><button data-act="reset">配置からやり直す</button></footer>
+<footer><span class="version">v0.7</span><span id="save"></span><button data-act="reset">配置からやり直す</button></footer>
 </section>
 </main>
 <dialog id="popup" aria-labelledby="heading"><button data-act="close" aria-label="閉じる" class="close">×</button><h2 id="heading"></h2><div id="content"></div></dialog>

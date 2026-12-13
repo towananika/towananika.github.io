@@ -160,3 +160,31 @@
 .festo i:after{left:-3.8cqw;background:#d85549}
 .festo.grain i:after{background:#63d4bc}
 @media(max-width:720px){#sites button:after{font-size:2cqw;line-height:3cqw;width:3cqw;top:4cqw}}
+
+.weekbar{display:none}
+.town .weekbar{display:flex;background:#142d40;align-items:center}
+#daily{flex:none;border:1px solid #f0c779;border-radius:20px;color:#ffdf94;font-size:14px;font-weight:bold;padding:4px 14px;background:#49341f;margin-right:2%}
+#daily:hover{background:#714823}
+.amhero{background:linear-gradient(90deg,#101d37ef,transparent),url(harvest.png) 95% 51% / 225% auto;border-radius:14px;display:grid;gap:4px;padding:14px 18px}
+.amhero b{font:700 29px serif;color:#ffdf94}
+.amhero small{color:#fff}
+.morning p,.amnote{font-size:14px;text-align:center;display:block}
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.quotes div{background:#0e2039;border-radius:11px;display:grid;text-align:center;font-size:14px;padding:7px 0;border:1px solid #7ea0b844}
+.quotes b{color:#ffdf94}
+.quotes .now{background:#164440;border-color:#87e3c8}
+.morning h3{font-size:17px;margin:15px 0 10px;text-align:center}
+.amchoice{background:linear-gradient(#fff5df,#f0daad);border-radius:12px;color:#412209;display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;margin-bottom:9px;text-align:left;font-weight:bold}
+.amchoice small{display:block;font-size:12px;color:#704919;font-weight:500}
+.amchoice b{margin-left:auto;color:#913e09;white-space:nowrap}
+.amchoice .food{margin:auto 0}
+.amchoice .barn{background-size:300px auto;background-position:-78px -62px;clip-path:polygon(4% 37%,50% 0,98% 34%,94% 100%,5% 100%)}
+@media(max-width:720px){
+ .town .weekbar{flex-wrap:wrap;justify-content:center;padding-bottom:5px}
+ #daily{margin:0;font-size:12px;padding:4px 15px}
+ .amchoice{font-size:14px;padding:8px 6px;gap:4px}
+ .amchoice .food{zoom:.65}.amchoice small,.amnote{font-size:11px}
+ .quotes div{font-size:12px}.morning p{font-size:13px}
+ .amhero{padding:10px}.amhero small{font-size:12px}
+}
+dialog textarea{width:100%;font:14px/1.5 system-ui;background:#0e2138;border:1px solid #9f875f;border-radius:10px;color:#ffedc0;padding:10px}
