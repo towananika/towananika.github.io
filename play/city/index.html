@@ -98,7 +98,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <button class="tool" data-t="house" data-m="build"><span class="ic">🏠</span>家 30</button>
   <button class="tool" data-t="shop" data-m="build"><span class="ic">🏪</span>店 40</button>
   <button class="tool" data-t="fact" data-m="build"><span class="ic">🏭</span>工場 40</button>
-  <button class="tool" data-t="lane" data-m="more"><span class="ic">↔️</span>2車線</button>
+  <button class="tool" data-t="lane" data-m="more"><span class="ic">↔️</span>車線</button>
+  <button class="tool" data-t="arw" data-m="more"><span class="ic">⬆️</span>矢印</button>
   <button class="tool" data-t="sig" data-m="more"><span class="ic">🚦</span>信号</button>
   <button class="tool" data-t="del" data-m="more"><span class="ic">🧹</span>撤去</button>
   <button class="tool" data-act="zone" data-m="more"><span class="ic">🗺️</span>区域</button>
@@ -295,6 +296,67 @@ function tileAt(px, py) {
 var TS = 12, ground = document.createElement('canvas');
 ground.width = W * TS; ground.height = H * TS;
 function hash(i, k) { var h = (i * 374761393 + k * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+/* 車線（本人「車線をユーザーがカスタムできることと、進行方向とか誘導線とかも」）
+   車線0 がいちばん左（中央より）。右側通行で、中央線からの距離。 */
+function laneOff(L, l) { return L > 2 ? 0.09 + l * 0.15 : L > 1 ? 0.13 + l * 0.2 : 0.16; }
+function roadW(L) { return L <= 1 ? 0.62 : L === 2 ? 0.84 : 0.84 + (L - 2) * 0.3; }   // 道の幅（マス）。広い道はとなりのマスにはみ出す
+function laneMarks(v, z) {
+  // 車線の区切り（白の点線）
+  ctx.setLineDash([z * 0.14, z * 0.18]); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = Math.max(1, z * 0.03); ctx.beginPath();
+  segs(v, function (i, j, d) {
+    if (d < 0 || i === j || city.isInter(i) || city.isInter(j)) return;
+    var L = Math.min(city.road[i], city.road[j]); if (L < 2) return;
+    for (var s2 = 0; s2 < 2; s2++) {
+      var a = s2 ? j : i, b = s2 ? i : j, dd = s2 ? d + 2 : d;
+      for (var l = 0; l < L - 1; l++) {
+        var o = (laneOff(L, l) + laneOff(L, l + 1)) / 2, px = -DY[dd] * o, py = DX[dd] * o;
+        ctx.moveTo(sx(a % W + 0.5 + px), sy(((a / W) | 0) + 0.5 + py)); ctx.lineTo(sx(b % W + 0.5 + px), sy(((b / W) | 0) + 0.5 + py));
+      }
+    }
+  }); ctx.stroke(); ctx.setLineDash([]);
+  // 交差点の誘導線（入る道 → 出る道を、曲がる向きごとに点線の曲線で）
+  ctx.setLineDash([z * 0.06, z * 0.1]); ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = Math.max(1, z * 0.025); ctx.beginPath();
+  for (var y = v[2]; y <= v[3]; y++) for (var x = v[0]; x <= v[1]; x++) {
+    var b = y * W + x; if (!city.isInter(b)) continue;
+    var ls = links(b);
+    ls.forEach(function (li) {
+      var din = City.opp(li[0]), a = li[1];
+      ls.forEach(function (lo) {
+        if (lo[1] === a) return;
+        var dout = lo[0], L1 = Math.min(city.road[a], city.road[b]), o1 = laneOff(L1, 0), o2 = laneOff(Math.min(city.road[b], city.road[lo[1]]), 0);
+        var n1 = Math.hypot(DX[din], DY[din]), n2 = Math.hypot(DX[dout], DY[dout]);
+        var p1x = x + 0.5 - DX[din] / n1 * 0.5 - DY[din] / n1 * o1, p1y = y + 0.5 - DY[din] / n1 * 0.5 + DX[din] / n1 * o1;
+        var p2x = x + 0.5 + DX[dout] / n2 * 0.5 - DY[dout] / n2 * o2, p2y = y + 0.5 + DY[dout] / n2 * 0.5 + DX[dout] / n2 * o2;
+        ctx.moveTo(sx(p1x), sy(p1y)); ctx.quadraticCurveTo(sx(x + 0.5), sy(y + 0.5), sx(p2x), sy(p2y));
+      });
+    });
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+  // 進行方向の矢印（交差点の手前、車線ごと。白い線の矢印）
+  ctx.strokeStyle = 'rgba(255,255,255,.92)'; ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.lineWidth = Math.max(1, z * 0.025); ctx.lineCap = 'round';
+  for (var y2 = Math.max(0, v[2] - 2); y2 <= Math.min(H - 1, v[3] + 2); y2++) for (var x2 = Math.max(0, v[0] - 2); x2 <= Math.min(W - 1, v[1] + 2); x2++) {
+    var i = y2 * W + x2; if (!city.arw[i] || !city.road[i]) continue;
+    links(i).forEach(function (l) {
+      var j = l[1], d = l[0]; if (!city.isInter(j)) return;
+      var L = Math.min(city.road[i], city.road[j]); if (L < 2) return;
+      var n = Math.hypot(DX[d], DY[d]), back = roadW(city.road[j]) / 2 + 0.28;
+      var jx = j % W + 0.5, jy = ((j / W) | 0) + 0.5;
+      for (var k = 0; k < L; k++) {
+        var o = laneOff(L, k), px = jx - DX[d] / n * back - DY[d] / n * o, py = jy - DY[d] / n * back + DX[d] / n * o;
+        ctx.save(); ctx.translate(sx(px), sy(py)); ctx.rotate(Math.atan2(DY[d], DX[d]) + Math.PI / 2);
+        arrowMark(City.arwMask(city.arw[i], L, k), z * 0.11); ctx.restore();
+      }
+    });
+  }
+  ctx.lineCap = 'butt';
+}
+function arrowMark(m, s) {   // 上が進む向き。m：1左 2直進 4右
+  function head(x, y, a) { ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * s * 0.45, y + Math.sin(a) * s * 0.45); ctx.lineTo(x + Math.cos(a + 2.4) * s * 0.4, y + Math.sin(a + 2.4) * s * 0.4); ctx.lineTo(x + Math.cos(a - 2.4) * s * 0.4, y + Math.sin(a - 2.4) * s * 0.4); ctx.closePath(); ctx.fill(); }
+  ctx.beginPath(); ctx.moveTo(0, s * 1.2); ctx.lineTo(0, m & 2 ? -s * 0.7 : 0); ctx.stroke();
+  if (m & 2) head(0, -s * 0.9, -Math.PI / 2);
+  if (m & 1) { ctx.beginPath(); ctx.moveTo(0, s * 0.2); ctx.quadraticCurveTo(0, -s * 0.4, -s * 0.6, -s * 0.4); ctx.stroke(); head(-s * 0.75, -s * 0.4, Math.PI); }
+  if (m & 4) { ctx.beginPath(); ctx.moveTo(0, s * 0.2); ctx.quadraticCurveTo(0, -s * 0.4, s * 0.6, -s * 0.4); ctx.stroke(); head(s * 0.75, -s * 0.4, 0); }
+}
 function drawGround() {
   var g = ground.getContext('2d');
   var bt = city.place ? city.place.ter : 2;
@@ -392,7 +454,10 @@ function draw() {
   var v = visible(), z = cam.z;
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   // 道：ふち → 舗装 → 線
-  [[1, 0.8, '#f3efe6'], [2, 1.02, '#f3efe6'], [1, 0.62, '#5a6271'], [2, 0.84, '#5a6271']].forEach(function (L) {
+  var LS = {}; for (var ly = Math.max(0, v[2] - 1); ly <= Math.min(H - 1, v[3] + 1); ly++) for (var lx = Math.max(0, v[0] - 1); lx <= Math.min(W - 1, v[1] + 1); lx++) { var lr = city.road[ly * W + lx]; if (lr > 1) LS[lr] = 1; }
+  var LP = [1].concat(Object.keys(LS).map(Number)), RP = [];
+  LP.forEach(function (n) { RP.push([n, roadW(n) + 0.18, '#f3efe6']); }); LP.forEach(function (n) { RP.push([n, roadW(n), '#5a6271']); });
+  RP.forEach(function (L) {
     ctx.strokeStyle = L[2]; ctx.lineWidth = z * L[1]; ctx.beginPath();
     roadPath(v, function (i, j) { return Math.min(city.road[i], city.road[j]) === L[0]; });
     ctx.stroke();
@@ -423,7 +488,8 @@ function draw() {
   ctx.setLineDash([z * 0.18, z * 0.22]); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = Math.max(1, z * 0.035);
   ctx.beginPath(); roadPath(v, function (i, j) { return i !== j && !city.isInter(i) && !city.isInter(j) && Math.min(city.road[i], city.road[j]) === 1; }); ctx.stroke();
   ctx.setLineDash([]); ctx.strokeStyle = 'rgba(255,214,102,.9)'; ctx.lineWidth = Math.max(1.2, z * 0.05);
-  ctx.beginPath(); roadPath(v, function (i, j) { return i !== j && Math.min(city.road[i], city.road[j]) === 2; }); ctx.stroke();
+  ctx.beginPath(); roadPath(v, function (i, j) { return i !== j && Math.min(city.road[i], city.road[j]) >= 2; }); ctx.stroke();
+  if (z >= 14) laneMarks(v, z);
 
   // 建物（影 → 体 → 屋根）
   var now = city.time;
@@ -489,7 +555,7 @@ function draw() {
     var ax = a2 % W, ay = (a2 / W) | 0;
     if (ax < v[0] - 1 || ax > v[1] + 1 || ay < v[2] - 1 || ay > v[3] + 1) continue;
     var dx = b2 % W - ax, dy = ((b2 / W) | 0) - ay, t = 0.1 + 0.8 * Math.min(1, car.p);
-    var lanes2 = Math.min(city.road[a2] || 1, city.road[b2] || 1), off2 = lanes2 > 1 ? 0.13 + car.lane * 0.2 : 0.16;
+    var lanes2 = Math.min(city.road[a2] || 1, city.road[b2] || 1), off2 = laneOff(lanes2, car.lane);
     var nl = Math.hypot(dx, dy) || 1, px2 = sx(ax + 0.5 + dx * t - dy / nl * off2), py2 = sy(ay + 0.5 + dy * t + dx / nl * off2);
     ctx.save(); ctx.translate(px2, py2); ctx.rotate(Math.atan2(dy, dx));
     var L = z * 0.45, Wd = z * 0.22;   // 車は約4.5m（1マス10m）
@@ -578,7 +644,7 @@ function why(i) {
   if (city.terr[i] === 1) return '川に橋をかけられるのは「町」になってから';
   return '';
 }
-function stageOK(t) { return (t !== 'lane') || city.stage() >= 1; }
+function stageOK(t) { return (t !== 'lane' && t !== 'arw') || city.stage() >= 1; }
 function down(e) {
   if (zoneUI && zoneUI.isTracing() && e.button === 0 && !held[' ']) return;   // 区域を塗るのは左ドラッグだけ。右・中ボタン・Space＋ドラッグ・WASD で地図を動かせる（本人「区域指定で画面移動がしづらい」）
   if (drag && drag.t === 'road' && e.button === 2) { preview = null; drag = null; toast('道路を引くのをやめた'); return; }   // 引いている途中の右クリックで取り消し
@@ -595,7 +661,8 @@ function down(e) {
   var i = tileAt(e.clientX, e.clientY);
   drag = { t: t, x: e.clientX, y: e.clientY, start: i, last: i, moved: false, mode: 0 };
   if (t === 'road' && i >= 0) { drag.tiles = [i]; preview = checkPath(drag.tiles); }
-  if (t === 'lane' && i >= 0) { drag.mode = city.road[i] === 2 ? 1 : 2; applyAt(i); }
+  if (t === 'lane' && i >= 0 && city.road[i]) { drag.mode = city.road[i] % City.MAXL + 1; applyAt(i); toast('片側 ' + drag.mode + ' 車線（クリックでふえる・最大' + City.MAXL + '→1 にもどる。なぞると続けて変わる）'); }
+  if (t === 'arw' && i >= 0 && city.road[i]) { drag.mode = (city.arw[i] + 1) % City.ARW.length; applyAt(i); toast('矢印：' + City.ARW[drag.mode][0] + (city.road[i] < 2 ? '（2車線以上で効く）' : '') + '・交差点の手前のマスにつける'); }
   if (t === 'del' && i >= 0) applyAt(i);
   if (BUILD[t] && i >= 0) buildAt(i, t);
   if (t === 'sig' && i >= 0) {
@@ -630,7 +697,7 @@ function info(i, say) {
   var sayH = say ? '<div class="say">' + say + '</div>' : '';
   var close = ['とじる', function () { $('sheet').hidden = true; }];
   if (city.terr[i] === 1 && !city.road[i]) return sheet('<h4>川・池</h4><p class="reg">登記できない土地</p>', [close]);
-  if (ow === 'road') return sheet('<h4>道路' + (city.road[i] === 2 ? '（2車線）' : '') + (city.sig[i] ? '・信号' : '') + '</h4><p class="reg">登記：町のもの（だれでも使える）</p>', [close]);
+  if (ow === 'road') return sheet('<h4>道路' + (city.road[i] > 1 ? '（片側' + city.road[i] + '車線）' : '') + (city.arw[i] ? '・' + City.ARW[city.arw[i]][0] : '') + (city.sig[i] ? '・信号' : '') + '</h4><p class="reg">登記：町のもの（だれでも使える）</p>', [close]);
   if (st) return sheet('<h4>工事中</h4><p class="reg">' + (st.own === 'me' ? 'あなたが建てている' : '町の人が建てている') + '・' + Math.round(st.prog / st.need * 100) + '%・あと' + dur(Math.max(0, st.need - st.prog) / City.DAY / City.timeScale) + '</p>', [close]);
   if (ow === 'town') return sheet('<h4>空いた土地</h4><p class="reg">登記：町の土地・' + lp + '金で買える</p>' + sayH + '<p class="reg">買うと、町の人はここに建てられない。あなたが建てられる。</p>',
     [['買う ' + lp + '金', function () { var r = city.buyLand(i); info(i, r === 'ok' ? '登記した。ここはあなたの土地。' : 'お金が足りない。'); }, true], close]);
@@ -684,7 +751,9 @@ function buildAt(i, t) {
   else toast('建てられるのは、道のとなりの空いた土地（オレンジの点）');
 }
 function applyAt(i) {
-  if (drag.t === 'lane') { if (city.road[i]) city.setLanes(i, drag.mode); }
+  if (drag.t === 'lane') { if (city.road[i] && city.setLanes(i, drag.mode) === 'space') toast('片側' + drag.mode + '車線は、道の両わきの建物をどかしてから'); }
+  if (drag.t === 'arw') { if (city.road[i]) city.setArrow(i, drag.mode); }
+  if (drag.t === 'lane' || drag.t === 'arw') city.dirty = 'now';
   if (drag.t === 'del') {
     var own = city.bAt[i] && city.bAt[i].own === 'me', lv = city.bAt[i] ? city.bAt[i].lv : 0;
     var r = city.removeAt(i);
@@ -723,7 +792,7 @@ function move(e) {
     preview = checkPath(drag.tiles);
   }
   drag.last = i;
-  if (drag.t === 'lane' || drag.t === 'del') applyAt(i);
+  if (drag.t === 'lane' || drag.t === 'arw' || drag.t === 'del') applyAt(i);
 }
 function up(e) {
   delete ptrs[e.pointerId];
@@ -773,7 +842,7 @@ $('undoRoad').addEventListener('click', function () {   // 本人 2026-12-13「�
   toast(n ? '道路工事を ' + n + 'マス取り消した' + (city.me.money > m0 ? '（' + K(city.me.money - m0) + '金 もどった）' : '') : '取り消せる工事はもうない');
 });
 /* ショートカット（本人 2026-12-13「都市開発でよくあるキー設定で」）。2D の地図なので回転はなし、Q/E はズーム。時間はリアルタイムだけなので一時停止はなし */
-var KEYS = { r: 'road', v: 'look', x: 'del', Delete: 'del', Backspace: 'del', t: 'sig', l: 'lane', '1': 'house', '2': 'shop', '3': 'fact' };
+var KEYS = { r: 'road', v: 'look', x: 'del', Delete: 'del', Backspace: 'del', t: 'sig', l: 'lane', k: 'arw', '1': 'house', '2': 'shop', '3': 'fact' };
 var held = {};
 function pickTool(t) {
   var b = document.querySelector('.tool[data-t="' + t + '"]'); if (!b) return;
@@ -802,7 +871,7 @@ document.addEventListener('keydown', function (e) {
   if (k === 'e' || k === '+' || k === '=' || k === 'PageUp') { cam.z *= 1.15; clampCam(); return; }
   if (k === 'b') { openGroup('build'); return; }
   if (k === 'z') { $('zoneBox').hidden = !$('zoneBox').hidden; $('taxBox').hidden = true; return; }
-  if (k === '?' || k === 'h') { toast('⌨️ WASD/矢印・右ドラッグ・Space＋ドラッグ 移動・Q/E ズーム・R 道路・B 建物（1家 2店 3工場）・X/Del 撤去・T 信号・L 2車線・Z 区域・V 見る・Esc 取り消し・Ctrl+Z 道路工事の取り消し'); return; }
+  if (k === '?' || k === 'h') { toast('⌨️ WASD/矢印・右ドラッグ・Space＋ドラッグ 移動・Q/E ズーム・R 道路・B 建物（1家 2店 3工場）・X/Del 撤去・T 信号・L 車線（クリックでふえる）・K 矢印・Z 区域・V 見る・Esc 取り消し・Ctrl+Z 道路工事の取り消し'); return; }
   if (KEYS[k]) { e.preventDefault(); pickTool(KEYS[k]); }
 });
 document.addEventListener('keyup', function (e) { var k = e.key.length === 1 ? e.key.toLowerCase() : e.key; delete held[k]; });
@@ -864,7 +933,7 @@ function onBar(e) {
     toast('作業員の給料を' + ['安め', 'ふつう', '高め'][k] + 'に。いまの相場は' + (city.market() < 0.9 ? '安い' : city.market() < 1.1 ? 'ふつう' : '高い') + '。相場より安いと作業員が来ない'); return;
   }
   var t = b.dataset.t;
-  if (!stageOK(t)) { toast('2車線は「町」（人口100）になると使える'); return; }
+  if (!stageOK(t)) { toast('車線・矢印は「町」（人口100）になると使える'); return; }
   tool = t; $('sheet').hidden = true;
   [].forEach.call(document.querySelectorAll('.tool'), function (x) { x.classList.toggle('on', x === b); });
 }
@@ -951,6 +1020,7 @@ clampCam(); hud(); payLabel();
 requestAnimationFrame(frame);
 window.__city = function () { return city; };
 window.__scr = function (i) { return [sx(i % W + 0.5), sy(((i / W) | 0) + 0.5)]; };
+window.__cam = function () { return cam; };
 })();
 </script>
 </body>
