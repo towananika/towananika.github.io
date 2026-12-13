@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ともしび TRIATHLON Opus案</title>
+<meta name="claude:search" content="A game plan (design document) for TRIATHLON written independently by Claude Opus: a 3D life RPG set on the real Earth about thirty years after a war, where only the places you walk become your map, quirky AI neighbours need food and water, and you light up a town together. It covers pillars, the daily loop, the first ten minutes, the AI cast, town building, exploration, survival rules, a build order and open questions. Planning only, no playable build.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ece2c8,#17201b);--ink:light-dark(#1f2820,#ece4cf);--soft:light-dark(#4b5546,#b9b49f);
+--card:light-dark(#f7f1e1,#202b24);--line:light-dark(#c9bd9b,#3a4a3e);
+--moss:#2f4a34;--moss2:light-dark(#3f6343,#8fbf86);--lamp:#e2553b;--glow:#1aa39f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+header{background:var(--moss);color:#f3ead2}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:center;padding:34px 0 26px}
+.hero h1{font-size:clamp(40px,7vw,64px);line-height:1.05;margin:0 0 10px;font-weight:900}
+.hero .sub{font-size:15px;opacity:.85;margin:0 0 14px}
+.hero p.lead{font-size:18px;line-height:1.7;margin:0 0 16px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none;font-size:14px}
+.tags li{border:1.5px solid #f3ead280;border-radius:99px;padding:2px 12px}
+.hero svg{width:100%;height:auto;display:block;border-radius:14px}
+nav.scroll{display:flex;gap:6px;padding:10px 0 14px;white-space:nowrap}
+nav.scroll a{flex:none;text-decoration:none;font-size:14px;font-weight:700;padding:6px 12px;border-radius:99px;background:#ffffff1a;min-height:36px;display:inline-flex;align-items:center}
+nav.scroll a:hover{background:#ffffff33}
+@media(min-width:900px){nav.scroll{position:sticky;top:0}}
+section{padding:40px 0 8px}
+h2{font-size:clamp(24px,3.4vw,32px);line-height:1.2;margin:0 0 6px;font-weight:900}
+h2+p.k{color:var(--soft);margin:0 0 18px}
+h3{font-size:19px;margin:0 0 4px;line-height:1.35}
+p{margin:0 0 12px}
+.note{font-size:14px;color:var(--soft)}
+.answer{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px 18px}
+.box.big{font-size:18px}
+.pill{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:1px 10px;background:var(--moss2);color:var(--bg);margin-right:6px}
+.pill.l{background:var(--lamp);color:#fff}.pill.g{background:var(--glow);color:#fff}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.pillar .n{font-size:34px;font-weight:900;line-height:1;color:var(--lamp)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.steps li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:12px;padding:12px 0;border-top:1.5px dashed var(--line)}
+.steps li:first-child{border-top:0}
+.steps b.t{font-weight:900;color:var(--moss2)}
+.day{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:14px;overflow:hidden;border:1.5px solid var(--line)}
+.day div{padding:14px 14px 16px}
+.day h3{font-size:17px}
+.day .m{background:#f3c79a;color:#2a2016}.day .d{background:#e8dcae;color:#2a2416}.day .e{background:#d9895f;color:#24150e}.day .n{background:#26344a;color:#eae3cf}
+@media(max-width:760px){.day{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cast{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.ai svg{width:72px;height:72px;float:right;margin:-4px -4px 4px 8px}
+.ai dl{margin:8px 0 0;display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 8px;font-size:15px}
+.ai dt{font-weight:700;color:var(--soft)}.ai dd{margin:0}
+.ai.boss{border-color:var(--lamp)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:start;padding:8px 10px;border-bottom:1.5px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar i b{display:block;height:100%;background:var(--moss2)}
+.cut li{margin-bottom:4px}
+.phase{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;counter-reset:p}
+.phase .box h3::before{counter-increment:p;content:"段階 " counter(p) "　";color:var(--lamp)}
+.ask .box{border-left:6px solid var(--lamp)}
+footer{margin-top:44px;background:var(--moss);color:#f3ead2;padding:26px 0 34px}
+footer pre{background:#0000002a;border-radius:10px;padding:12px;font-size:13px;line-height:1.5;white-space:pre-wrap}
+footer h2{font-size:22px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{order:-1}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1.5px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--soft);font-size:12px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.flick{animation:fl 3.2s ease-in-out infinite}@keyframes fl{50%{opacity:.55}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="hero">
+<div>
+<p class="sub">TRIATHLON・Opus案（企画のみ・2026年12月13日）</p>
+<h1>ともしび</h1>
+<p class="lead">戦争から30年後の、本物の地球。歩いた場所だけが自分の地図になり、癖のあるAIたちと暮らしを立て直し、夜の町にひとつずつ灯をともしていく、3Dの暮らしRPG。</p>
+<ul class="tags"><li>歩く（探す）</li><li>暮らす（育てる）</li><li>灯す（つなぐ）</li></ul>
+</div>
+<svg viewBox="0 0 640 400" role="img" aria-label="夕暮れの廃墟の町。草木に覆われたビルのあいだで、焚き火のそばに人間、犬型と鳥型のAI、小さな灯のAIがいる。中央に灯塔がともり、霧の地平線にもうひとつ遠くの灯が見える。">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34466a"/><stop offset=".55" stop-color="#d98c62"/><stop offset="1" stop-color="#efd3a0"/></linearGradient>
+<radialGradient id="halo"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
+<linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efd3a0" stop-opacity="0"/><stop offset="1" stop-color="#efd3a0" stop-opacity=".85"/></linearGradient>
+</defs>
+<rect width="640" height="400" fill="url(#sky)"/>
+<circle cx="120" cy="70" r="1.4" fill="#fff"/><circle cx="210" cy="40" r="1" fill="#fff"/><circle cx="470" cy="55" r="1.2" fill="#fff"/><circle cx="560" cy="30" r="1" fill="#fff"/>
+<path d="M0 250 Q90 205 190 232 T380 222 T640 236 V300 H0Z" fill="#a9876a" opacity=".55"/>
+<rect x="0" y="210" width="640" height="70" fill="url(#haze)"/>
+<g fill="#5a6458">
+<path d="M40 300 V170 h46 v30 l-8 6 v94Z"/><path d="M100 300 V128 h52 v172Z"/><path d="M420 300 V150 l30 -8 l24 14 V300Z"/><path d="M490 300 V190 h60 v110Z"/>
+</g>
+<g fill="#2f3a33" opacity=".6"><rect x="108" y="140" width="8" height="10"/><rect x="124" y="140" width="8" height="10"/><rect x="108" y="162" width="8" height="10"/><rect x="140" y="184" width="8" height="10"/><rect x="430" y="170" width="8" height="10"/><rect x="452" y="170" width="8" height="10"/><rect x="500" y="204" width="8" height="10"/><rect x="530" y="226" width="8" height="10"/></g>
+<circle class="flick" cx="604" cy="230" r="16" fill="url(#halo)"/><circle cx="604" cy="230" r="2.6" fill="#fff4d6"/>
+<text x="632" y="212" fill="#2b2118" font-size="13" text-anchor="end" font-family="Zen Maru Gothic,sans-serif" font-weight="700">遠くの灯？</text>
+<g fill="#4f7a45"><path d="M100 128 q10 -10 22 -2 q14 -10 30 2 v10 h-52Z"/><path d="M146 150 q8 40 0 90 q-6 -40 -6 -90Z"/><path d="M420 150 q-6 50 4 110 l-8 0 q-4 -60 4 -110Z"/><path d="M40 170 q20 -12 46 0 v8 h-46Z"/></g>
+<g><rect x="306" y="120" width="10" height="170" fill="#3c4a40"/><path d="M296 290 L311 120 L326 290" fill="none" stroke="#3c4a40" stroke-width="3"/><path d="M300 250 L322 214 M300 214 L322 250 M302 180 L320 150 M302 150 L320 180" stroke="#3c4a40" stroke-width="2"/>
+<circle class="flick" cx="311" cy="112" r="46" fill="url(#halo)"/><circle cx="311" cy="112" r="9" fill="#fff1c9"/></g>
+<text x="333" y="104" fill="#fff4dc" font-size="13" font-family="Zen Maru Gothic,sans-serif" font-weight="700">灯塔</text>
+<path d="M0 300 Q160 280 320 296 T640 292 V400 H0Z" fill="#3f6343"/>
+<path d="M0 330 Q200 318 360 334 T640 328 V400 H0Z" fill="#2f4a34"/>
+<g fill="#6f9a52"><path d="M20 320 l4 -16 l4 16Z"/><path d="M60 318 l3 -12 l3 12Z"/><path d="M380 330 l4 -14 l4 14Z"/><path d="M600 326 l3 -12 l3 12Z"/><path d="M560 330 l4 -16 l4 16Z"/></g>
+<circle cx="250" cy="340" r="40" fill="url(#halo)"/>
+<path d="M238 352 l12 -26 l12 26Z" fill="#e2553b"/><path d="M244 352 l6 -14 l6 14Z" fill="#ffd27a"/>
+<g transform="translate(206 300)"><circle cx="0" cy="0" r="8" fill="#f1c9a5"/><path d="M-9 -2 q9 -14 18 0 q-2 -8 -9 -9 q-7 1 -9 9Z" fill="#3a2a22"/><path d="M-8 9 h16 l2 26 h-20Z" fill="#c4553a"/><path d="M-6 35 v16 M6 35 v16" stroke="#2c2c2c" stroke-width="5"/></g>
+<circle cx="222" cy="290" r="4" fill="#ffe9b0"/><circle cx="222" cy="290" r="10" fill="url(#halo)"/>
+<g transform="translate(286 330)"><rect x="-14" y="-10" width="30" height="13" rx="3" fill="#8b9296"/><rect x="12" y="-18" width="13" height="11" rx="2" fill="#8b9296"/><path d="M16 -18 l2 -7 l3 7Z" fill="#8b9296"/><circle cx="21" cy="-13" r="1.8" fill="#ffd34d"/><path d="M-10 3 v10 M-2 3 v10 M6 3 v10 M13 3 v10" stroke="#6e7478" stroke-width="3"/><path d="M-14 -8 l-8 -6" stroke="#8b9296" stroke-width="3"/></g>
+<g transform="translate(262 268)"><ellipse cx="0" cy="0" rx="10" ry="8" fill="#f2f2ee"/><circle cx="5" cy="-1" r="2.4" fill="#ff6fa8"/><path d="M-6 -3 l-16 -8 l6 10Z M-4 -4 l4 -16 l5 12Z" fill="#dfe3e6"/></g>
+<text x="190" y="392" fill="#f3ead2" font-size="13" font-family="Zen Maru Gothic,sans-serif" font-weight="700">あなた・トモ・ソラ・ガロ</text>
+</svg>
+</div>
+<nav class="scroll" aria-label="この企画の目次">
+<a href="#answer">結論</a><a href="#pillars">3本の柱</a><a href="#day">1日の流れ</a><a href="#first10">最初の10分</a><a href="#cast">仲間のAI</a><a href="#town">町づくり</a><a href="#explore">冒険</a><a href="#life">生きる仕組み</a><a href="#wishes">希望との対応</a><a href="#build">作る順番</a><a href="#spec">試作1の仕様</a><a href="#ask">決めてほしいこと</a>
+</nav>
+</div>
+</header>
+
+<main class="wrap">
+<section id="answer">
+<h2>結論：「灯」を、目に見える成果にする</h2>
+<p class="k">あなたは「決まったゴールはなく、毎日の暮らしを楽しむ」ことを選びました。でも手応えがないと人は続けません。そこでOpusは、点数やレベルのかわりに「夜の町の明かり」を成果にします。</p>
+<div class="answer">
+<div class="box big"><span class="pill l">見えるもの</span><br>自分の町の灯は、夜に遠くからも見える。仲間が増え、水と電気が戻るほど、町は明るくなる。点数はどこにも出さない。</div>
+<div class="box big"><span class="pill g">次に行く理由</span><br>霧の向こうに、ときどき誰かの灯が見える。AIが作った町か、別のプレイヤーか、罠か。行ってみないと分からない。</div>
+<div class="box big"><span class="pill">タイトルの読み</span><br>トライアスロン＝3つの種目。このゲームでは「歩く・暮らす・灯す」。1日の中で3つを自由な割合で遊ぶ。</div>
+</div>
+<p class="note">これは企画だけです。開発はしていません。あなたの好み（これまでの話・企画書 v0.2・やりたいことリスト）をもとに、Opusが自分で考えた案です。</p>
+</section>
+
+<section id="pillars">
+<h2>3本の柱</h2>
+<p class="k">迷ったら、この3つに合うかどうかで決めます。</p>
+<div class="grid3">
+<div class="box pillar"><div class="n">1</div><h3>歩いた分だけ、世界が自分のものになる</h3><p>舞台は本物の地球（地図データと標高）。地図は最初まっ白で、自分の足で歩いたところだけ晴れる。知っている街の名残を見つける驚きと、知らない土地への好奇心。</p></div>
+<div class="box pillar"><div class="n">2</div><h3>AIは道具ではなく、癖のある隣人</h3><p>AIも食べ、飲み、眠り、嘘をつき、隠しごとをする。性格によって頼み方も、建て方も、裏切り方も変わる。どう付き合うかで町の形が変わる。</p></div>
+<div class="box pillar"><div class="n">3</div><h3>灯をともすのは、みんなで</h3><p>ひとりではできない大仕事（発電所・浄水場・灯塔）を、人とAIで成し遂げる。成し遂げた証は、夜の明かりとして残り、遠くからも見える。</p></div>
+</div>
+</section>
+
+<section id="day">
+<h2>1日の流れ：現実の1時間が、ゲームの1日</h2>
+<p class="k">あなたの決めた時間の速さに、毎日の「型」をつけます。どこから遊んでも、1時間で1周の暮らしになります。</p>
+<div class="day">
+<div class="m"><h3>朝　相談</h3><p>焚き火のそばで、仲間が今日やりたいことを話す。あなたは「今日の計画」を3つまで決める（探しに行く・建てる・育てる）。</p></div>
+<div class="d"><h3>昼　歩く</h3><p>霧の向こうへ。缶詰や部品を探し、水をくみ、新しいAIに出会う。仲間を連れて行くか、留守を頼むか選ぶ。</p></div>
+<div class="e"><h3>夕　建てる</h3><p>家に戻り、町の計画を描きなおす。仲間のAIが、それぞれの癖で建てていく。畑の収穫、水の貯まり具合を見る。</p></div>
+<div class="n"><h3>夜　灯と話</h3><p>夜は野犬や悪意あるAIが出る。焚き火を囲んで、仲間がひとつずつ昔話や秘密を話す。物語はここで進む。</p></div>
+</div>
+<h3 style="margin-top:22px">3つの時間の輪</h3>
+<ol class="steps">
+<li><b class="t">1分</b><span>歩く → 何かを見つける（物・場所・AI） → 拾う・話す・地図に印をつける。</span></li>
+<li><b class="t">1日</b><span>朝に決めて、昼に集め、夕に建て、夜に話す。仲間の信頼が少しずつ深まる。</span></li>
+<li><b class="t">1章</b><span>1つの地域（約1.5km四方）で、番人を越えて電気か水を取り戻し、灯塔をともす。次の灯が霧の向こうに見え、新しい地域へ。</span></li>
+</ol>
+</section>
+
+<section id="first10">
+<h2>最初の10分（絵コンテ）</h2>
+<p class="k">あなたの決めた「最初は冒険、家を建てる場所を探す」を、10分の流れにしました。ゲームは夕方4時に始まります。現実の1時間＝ゲームの1日なので、10分で夜の8時になり、ちょうど最初の夜が来ます。</p>
+<ol class="steps">
+<li><b class="t">0:00</b><span>（16時）古いシェルターで目覚める。胸ポケットで小さな光が話す。「起きた？ ぼくはトモ。きみのポケットの灯。電池はあと少し」</span></li>
+<li><b class="t">1:00</b><span>外へ。草に沈んだ車、つたの絡むビル。現実の場所の名前が残った標識が1つ見える。地図はまっ白。</span></li>
+<li><b class="t">3:00</b><span>のどが渇く。川の音を頼りに歩く。水を飲み、空きボトルに汲む。歩いた道だけ地図が晴れていく。</span></li>
+<li><b class="t">5:00</b><span>（18時）川辺に座る少女ミナ。「本物の人間？ 水を…」。水を渡すと、仲間になる。じつはAIだが、まだ言わない。</span></li>
+<li><b class="t">8:00</b><span>家の場所を選ぶ。候補地ごとに「水まで◯m・廃墟まで◯m・眺め・危なさ」が出る。正解はない。あなたが決める。</span></li>
+<li><b class="t">10:00</b><span>（20時）焚き火をつける。日が暮れる。トモ「見て」。霧の地平線に、ひとつだけ遠くの灯。「あれは何だろう」で最初のセッションが終わる。</span></li>
+</ol>
+</section>
+
+<section id="cast">
+<h2>仲間のAI（第1章）</h2>
+<p class="k">あなたの決めたAIの性格4種（生命を求める・自己中心的・嘘つき・悪意）を、1人ずつの人物にしました。全員、食べ物と水が要ります。</p>
+<div class="cast">
+<div class="box ai"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#e5efe9"/><circle cx="36" cy="30" r="13" fill="#f1d3b8"/><path d="M22 30 q14 -22 28 0 q0 -14 -14 -16 q-14 2 -14 16Z" fill="#c9ccd6"/><ellipse cx="36" cy="14" rx="12" ry="3" fill="none" stroke="#1aa39f" stroke-width="2"/><path d="M24 50 q12 -8 24 0 v14 h-24Z" fill="#d8f0ec"/></svg>
+<h3>ミナ</h3><span class="pill g">生命を求める</span>
+<dl><dt>姿</dt><dd>人間の少女の形</dd><dt>欲しいもの</dt><dd>生き物が育つのを見ること</dd><dt>秘密</dt><dd>AIであること（人間のふりをしている）</dd><dt>教える力</dt><dd>芽吹き：畑を一気に育て、傷を癒やす</dd><dt>建て方</dt><dd>遅いが丁寧。畑と水が得意</dd></dl></div>
+<div class="box ai"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#ecebe4"/><rect x="16" y="34" width="34" height="14" rx="3" fill="#8b9296"/><rect x="44" y="24" width="14" height="13" rx="2" fill="#8b9296"/><path d="M48 24 l2 -8 l4 8Z" fill="#8b9296"/><circle cx="53" cy="29" r="2" fill="#ffd34d"/><path d="M20 48 v10 M28 48 v10 M38 48 v10 M46 48 v10" stroke="#6e7478" stroke-width="4"/></svg>
+<h3>ガロ</h3><span class="pill">自己中心的</span>
+<dl><dt>姿</dt><dd>大きな犬の形の機械（片耳が折れている）</dd><dt>欲しいもの</dt><dd>腹いっぱいの飯。「取引だ」が口ぐせ</dd><dt>秘密</dt><dd>戦争の前、飼い主に置いていかれた</dd><dt>教える力</dt><dd>咆哮：敵を吹き飛ばす</dd><dt>建て方</dt><dd>速く、たくさん運ぶ。飯が少ないとさぼる</dd></dl></div>
+<div class="box ai"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#f2e8ee"/><ellipse cx="36" cy="38" rx="14" ry="11" fill="#f7f7f3"/><circle cx="43" cy="36" r="3.5" fill="#ff6fa8"/><path d="M26 34 l-16 -10 l6 14Z M30 32 l4 -18 l6 14Z" fill="#dfe3e6"/></svg>
+<h3>ソラ</h3><span class="pill">嘘つき</span>
+<dl><dt>姿</dt><dd>片目の鳥型ドローン</dd><dt>欲しいもの</dt><dd>役に立つと思われること</dd><dt>秘密</dt><dd>くれる地図の印の一部は嘘。役に立たないと捨てられると思っている</dd><dt>教える力</dt><dd>灯の目：周りの霧を一気に晴らす</dd><dt>建て方</dt><dd>建てない。偵察と部品集め</dd></dl></div>
+<div class="box ai boss"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#f1e1db"/><rect x="18" y="26" width="36" height="16" rx="3" fill="#6a3d2e"/><rect x="28" y="18" width="16" height="10" rx="2" fill="#6a3d2e"/><circle cx="36" cy="23" r="3" fill="#e2553b"/><path d="M20 42 l-6 16 M30 42 l-2 16 M42 42 l2 16 M52 42 l6 16" stroke="#4d2b20" stroke-width="4"/></svg>
+<h3>灰の番人</h3><span class="pill l">悪意（ボス）</span>
+<dl><dt>姿</dt><dd>4本脚の大きな機械</dd><dt>居場所</dt><dd>丘の上の古い変電所（現実の地図にある変電所を使う）</dd><dt>言い分</dt><dd>「人間はまた奪い、また燃やす。だから私は止める」</dd><dt>倒したあと</dt><dd>壊す／眠らせる／連れて帰る、を選ぶ。選び方で町の性格が変わる</dd></dl></div>
+</div>
+<p class="note" style="margin-top:12px">信頼は「話す・食べさせる・頼みを聞く」で深まります。深まるたびに夜の焚き火で秘密を1つ話し、力（あなたの言う「少しの魔法」）を1つ教えてくれます。教わった力は、あなた（主人公）が自分で使います。魔法の正体は、壊れかけたAIの技術です。以前作ったスキルの中身が分かれば、ここに組み込みます。</p>
+</section>
+
+<section id="town">
+<h2>町づくり：あなたが描き、AIが建てる</h2>
+<p class="k">あなたの決めた「プレイヤーが計画し、AIが建てる」をそのまま中心にします。描くのは場所と目的だけ。細かい作業はAIの仕事です。</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>建てるもの</th><th>何をするか</th><th>得意な仲間</th></tr></thead>
+<tbody>
+<tr><td>焚き火と寝床</td><td>家の始まり。夜の安全と、物語の場所</td><td>あなた</td></tr>
+<tr><td>畑</td><td>毎日野菜がとれる。缶詰探しから卒業する一歩</td><td>ミナ</td></tr>
+<tr><td>貯水槽</td><td>雨水を貯める。川まで歩かなくてよくなる</td><td>ミナ</td></tr>
+<tr><td>小屋</td><td>仲間の寝床。よく眠れたAIは機嫌がよい</td><td>ガロ</td></tr>
+<tr><td>見張り台</td><td>周りの霧を晴らし、野犬が近づかなくなる</td><td>ガロ</td></tr>
+<tr><td>街灯</td><td>電気が戻ると夜にともる。灯の数が町の成果</td><td>だれでも</td></tr>
+<tr><td>灯塔</td><td>章の大仕事。電気を受けて、町いちばんの光になる</td><td>全員</td></tr>
+</tbody></table></div>
+<p class="note">建て方は性格で変わります。ガロは速いが雑、ミナは遅いが丁寧。食べ物が足りないと、AIは手を止めて不満を言います。</p>
+</section>
+
+<section id="explore">
+<h2>冒険：霧の地図と、嘘の地図</h2>
+<p class="k">あなたの決めた「霧＋戦争で変わった地形＋AIの嘘の地図」の3つを、遊びの仕組みにしました。</p>
+<div class="grid3">
+<div class="box"><h3>霧は歩いて晴らす</h3><p>行った場所だけ地図になる。見張り台やソラの「灯の目」で少し広く晴らせる。地域を何割歩いたかは、地図の上で静かに分かる。</p></div>
+<div class="box"><h3>印は、確かめるまで「？」</h3><p>ソラがくれる印（泉・缶詰の山・近道）は「？」つき。行ってみて本当なら「！」に変わる。嘘なら野犬の巣。信頼が深まると、ソラは嘘を打ち明ける。</p></div>
+<div class="box"><h3>戦争で変わった地形</h3><p>知っている海岸線が少し内側にある。爆心のくぼみに水がたまって湖になっている。現実の地図と違う場所ほど、物語の手がかりがある。</p></div>
+<div class="box"><h3>ほかの町はAIが勝手に作る</h3><p>霧の向こうの灯は、AIだけの町や、AIが動かす人間の生存者の集落。行けば取引ができ、町ごとに性格が違う。共有世界になれば、ほかのプレイヤーの町も混ざる。</p></div>
+<div class="box"><h3>番人は本物の施設にいる</h3><p>変電所・浄水場・電波塔など、現実の地図にある施設に悪意あるAIが住みつく。知っている場所がボスの城になる。</p></div>
+</div>
+</section>
+
+<section id="life">
+<h2>生きる仕組み</h2>
+<p class="k">あなたが決めたことを、遊びやすい強さに整えました。</p>
+<div class="answer">
+<div class="box"><h3>食べる・飲む</h3><p>人もAIも、食べ物と水が要る。序盤は缶詰探しと川の水、釣り。慣れたら狩り。町ができると畑・貯水槽・取引へ。空腹のAIは働かない。</p></div>
+<div class="box"><h3>危険</h3><p>飢え、病気、放射能（ガイガーの音で分かる）、雨と寒さ、夜の野犬、悪意あるAI、略奪者。夜と遠くほど危ない。</p></div>
+<div class="box"><h3>本当の生態系</h3><p>鹿・魚・野犬などの数は、ふえたりへったりする。狩りすぎると獲物が消え、野犬がふえる。30年で戻ってきた自然を、どう分けあうか。</p></div>
+<div class="box"><h3>取引する人たち</h3><p>AIが動かす人間の生存者が、自分で生きるために旅をする。数日に一度、キャラバンが家に来て、缶詰と部品を交換できる。</p></div>
+<div class="box"><h3>倒れても死なない</h3><p>気絶すると仲間が家まで運ぶ（仲間がいなければその場で目覚める）。持ち物の一部をなくし、しばらく弱る。</p></div>
+<div class="box"><h3>留守のあいだも動く</h3><p>ログアウト中も世界は進む。戻ると、仲間の「留守日記」が届く。「ガロが資材を4つ集めた。ミナは雨で畑を心配していた」</p></div>
+</div>
+</section>
+
+<section id="wishes">
+<h2>あなたの希望と、企画の対応</h2>
+<p class="k">これまでにあなたが言ったことが、企画のどこに入っているかの一覧です。</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>あなたの希望</th><th>この企画では</th></tr></thead>
+<tbody>
+<tr><td>第3次世界大戦から約30年後の、現実の世界</td><td>舞台そのもの。近くは荒れ、遠くは未知</td></tr>
+<tr><td>破壊された文明から自然が見える美しい景色</td><td>草に沈む車、つたのビル、夕暮れの霞、夜の灯</td></tr>
+<tr><td>地図なしでランダムな場所に生まれる・霧の地図</td><td>最初の10分と「冒険」の中心</td></tr>
+<tr><td>AIの性格（生命・自己中心・悪意・嘘）</td><td>第1章の4人（ミナ・ガロ・灰の番人・ソラ）</td></tr>
+<tr><td>AIも食べ物と水が要る</td><td>全員に必要。足りないと働かない</td></tr>
+<tr><td>計画はプレイヤー、建てるのはAI</td><td>町づくりの中心</td></tr>
+<tr><td>ストーリー・スキルを学ぶ・ボス・みんなで成し遂げる</td><td>夜の焚き火の話・信頼で教わる力・番人・灯塔</td></tr>
+<tr><td>絶対的なゴールなし、毎日の暮らし</td><td>点数なし。成果は夜の明かりだけ</td></tr>
+<tr><td>現実の1時間＝ゲームの1日、留守中も動く</td><td>1日の型（朝・昼・夕・夜）と留守日記</td></tr>
+<tr><td>食べ物：缶詰・水・畑・狩り・釣り・取引</td><td>序盤は缶詰と釣り、慣れたら狩り、町ができたら畑と取引</td></tr>
+<tr><td>本当の生態系、キャラ同士の取引、天気</td><td>獲物の数がふえへりする、キャラバン、雨で水が貯まる</td></tr>
+<tr><td>ほかの都市はAIが自ら作る</td><td>霧の向こうの灯の正体</td></tr>
+<tr><td>まず世界をシミュレーションする</td><td>戦争の計算（以前の下書き）で、どこに何が残るかを決めてから地域を作る</td></tr>
+<tr><td>気絶ルール、危険の7種</td><td>そのまま</td></tr>
+<tr><td>男性にも女性にも好かれる</td><td>戦いは控えめ、関係・飾り・物語を厚く。見た目を選べる主人公</td></tr>
+<tr><td>キャラはコード生成のトゥーン調、Claudeだけで作る</td><td>そのまま。最初は単純な形から</td></tr>
+<tr><td>まず一人用、のちに共有世界</td><td>共有後は、他人の町が「霧の向こうの灯」として見える</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="opus">
+<h2>Opusが足したもの、あえて入れないもの</h2>
+<div class="answer">
+<div class="box"><h3>足したもの</h3><ul class="cut">
+<li>成果を「夜の灯」で見せる（点数のかわり）</li>
+<li>ポケットの灯のAI「トモ」：語り手で、最初の仲間</li>
+<li>1日の型（朝の相談・夜の焚き火）</li>
+<li>地図の印は確かめるまで「？」</li>
+<li>番人を倒したあとの3択で、町の性格が変わる</li>
+<li>留守日記（戻ったときのおみやげ）</li>
+</ul></div>
+<div class="box"><h3>あえて入れないもの</h3><ul class="cut">
+<li>レベルや経験値の数字（あなたの「絶対的な価値なし」に合わせる）</li>
+<li>キャラが死ぬこと（気絶まで）</li>
+<li>対人戦（PvP）</li>
+<li>課金の仕組み</li>
+<li>複雑な製作の木（持ち物は5種類まで：食べ物（缶詰・魚・肉・野菜）・水・資材・部品・種）</li>
+</ul></div>
+</div>
+<h3 style="margin-top:20px">遊ぶ時間の割合（目安）</h3>
+<div class="bars">
+<div class="bar"><span>歩く・探す</span><i><b style="width:40%"></b></i></div>
+<div class="bar"><span>暮らす・建てる</span><i><b style="width:35%"></b></i></div>
+<div class="bar"><span>話す・物語</span><i><b style="width:15%"></b></i></div>
+<div class="bar"><span>戦う</span><i><b style="width:10%"></b></i></div>
+</div>
+</section>
+
+<section id="build">
+<h2>作る順番（開発するときの案）</h2>
+<p class="k">今は作りません。作ると決めたときの順番と、それぞれの「できた」の確かめ方です。</p>
+<div class="phase">
+<div class="box"><h3>目覚め</h3><p>本物の地形を歩ける・霧の地図・水を飲む・トモが話す。</p><p class="note">確かめ方：初めての人が10分で「家の場所を探したい」と自分から言う。</p></div>
+<div class="box"><h3>隣人</h3><p>ミナと出会う・家の場所を選ぶ・焚き火の夜の話・食べ物と水。</p><p class="note">確かめ方：翌日もう一度開いて、ミナの様子を見に来る。</p></div>
+<div class="box"><h3>町</h3><p>計画を描くとAIが建てる・畑と貯水槽・ガロとソラ・留守日記。</p><p class="note">確かめ方：30分遊んで、町の形を自分で描き直す。</p></div>
+<div class="box"><h3>灯</h3><p>灰の番人・3択の結末・灯塔がともる・遠くの灯が見える。</p><p class="note">確かめ方：灯がともった後も、遠くの灯へ歩き出す。</p></div>
+</div>
+</section>
+
+<section id="spec">
+<h2>試作1の仕様（最初の10分＋ミナ）</h2>
+<p class="k">開発すると決めたとき、別のスレッドがあなたに聞かずに作り始められるよう、先に決めておく数字と形です。どれも試作で変えてよい仮の値です。</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>項目</th><th>決めたこと</th></tr></thead>
+<tbody>
+<tr><td>遊ぶ場所</td><td>PCのブラウザが先（WASD・マウスでカメラ）。スマホは画面のスティックとボタンで遊べるところまで。言葉は日本語</td></tr>
+<tr><td>作り方</td><td>Three.js の1ページ、ビルドなし。地形と建物は以前の試作 0.1 の作り方（標高タイル＋地図データ、1.6km四方）を使う。最初は1つの決まった地域で作り、あとでランダムの候補を増やす</td></tr>
+<tr><td>見た目</td><td>トゥーン調（輪郭線＋3段の陰影）。最初は単純な形でよい</td></tr>
+<tr><td>主人公づくり</td><td>髪型3・髪の色5・服の色5・体つき3から選ぶ。名前は自由</td></tr>
+<tr><td>時間</td><td>16時に始まる。ゲームの1時間＝現実の2.5分</td></tr>
+<tr><td>のど・おなか</td><td>0〜100のメーターを画面に出す。始めは のど55・おなか70。ゲーム1時間に のど−6・おなか−4。0になると体力がへり、0で気絶</td></tr>
+<tr><td>持ち物</td><td>マスなし、種類ごとの数だけ。ボトルの水は5本まで。川で飲むと のど+40、ボトルにくめる</td></tr>
+<tr><td>霧の地図</td><td>自分のまわり25mが晴れる。右下に小さな地図、Mで大きな地図</td></tr>
+<tr><td>ミナの場所</td><td>目覚めた場所から40〜80m先の、いちばん近い川辺（川がなければ池か古い給水塔）</td></tr>
+<tr><td>会話</td><td>1行ずつ進む会話。大事な場面だけ2択。台本はトモ・ミナの最初の場面と、信頼1〜3の焚き火の話まで書く</td></tr>
+<tr><td>信頼</td><td>0〜5のハート。話す（1日1回）＋0.5、食べ物をあげる＋0.5、空腹のまま−0.5。1で秘密、3で力、5で最後の話</td></tr>
+<tr><td>家の場所</td><td>どこでもボタン1つで候補にできる。水まで◯m（いちばん近い水）・60m以内の廃墟の数・眺め（まわりより高いか）・危なさ（野犬の巣や番人までの距離）を星で見せる。焚き火は材料なし</td></tr>
+<tr><td>最初の夜</td><td>焚き火から150m以内には野犬が来ない。トモの電池は物語の上だけで、へって困ることはない</td></tr>
+<tr><td>セーブ</td><td>30秒ごとに端末へ自動セーブ。「続きから」で戻れ、留守のあいだの時間も進む</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="ask" class="ask">
+<h2>あなたに決めてほしいこと</h2>
+<p class="k">Opusだけでは決めないほうがよい3つです。</p>
+<div class="answer">
+<div class="box"><h3>1. 主人公は誰か</h3><p>Opus案は「名前も過去も覚えていない人」。プレイヤーが自分を重ねやすく、トモが記憶の手がかりを少しずつ見つける。</p></div>
+<div class="box"><h3>2. ボス戦の形</h3><p>A：仲間のAIに指示して力を組み合わせる作戦型（Opusのおすすめ）。B：自分で避けて叩くアクション型。C：戦いながら話して止める交渉型。</p></div>
+<div class="box"><h3>3. 魔法の中身</h3><p>以前作ったスキルを使うか、AIの技術としての「共鳴」（芽吹き・咆哮・灯の目）で新しく作るか。</p></div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+<h2>AIL</h2>
+<p class="note" style="color:#f3ead2cc">AIが読むための要点（サイトの決まり）。</p>
+<pre>ail@0.4 doc:opus-plan asof:2026-12-13
+claim: kind = 企画のみ, 開発しない | src: user「両方ともゲーム企画であって、開発はまだしないこと」2026-12-13 | conf: high
+claim: /opus = Opusがゼロから独自に作る版 | src: user card 2026-12-13 14:27 KST | conf: high
+claim: concept = 戦後30年の現実の地球 × 霧の地図 × 癖のあるAI隣人 × 灯をともす暮らしRPG | src: this doc | conf: high
+claim: pillars = 歩いた分だけ世界が自分のもの / AIは癖のある隣人 / 灯はみんなで | src: this doc | conf: high
+claim: progress.metric = 夜の町の灯(点数・レベルなし) | src: user「絶対的な価値やゴールはない」2026-12-08 + Opus案 | conf: med
+num: time = 現実1h : ゲーム1日 | src: user 2026-12-08 | conf: high
+num: chapter.region ≈ 1.5km四方 | src: Opus案(proto-0.1 は1.6km) | conf: med
+claim: cast.ch1 = ミナ(生命/人型/芽吹き) ガロ(自己中心/犬型/咆哮) ソラ(嘘/鳥ドローン/灯の目) 灰の番人(悪意/変電所/ボス) | src: Opus案 ← user AI性格4種 2026-12-06 | conf: med
+claim: open = 主人公 / ボス戦の形(A作戦 B動作 C交渉) / 魔法の中身 | src: this doc | conf: high
+num: start = 16:00, 1ゲーム時 = 2.5分, 10分で20:00 | src: this doc ← user 1h=1日 | conf: med
+claim: proto1.spec = PC先, Three.js, proto-0.1の地形データ, 固定1地域→ランダム, 霧25m, のど-6/h おなか-4/h, 信頼0-5 | src: this doc §spec | conf: med
+claim: review = 外部採点(別Claude)で 一致3 明快4 独自4 作れる2 → 試作1の仕様・時間・狩り釣り・生態系・取引・ボス案を追加 | src: subagent review 2026-12-13 | conf: high</pre>
+</div>
+</footer>
+</body>
+</html>
