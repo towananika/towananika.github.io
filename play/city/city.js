@@ -449,16 +449,17 @@ P.step = function (dt) {
   this.growT += dt;
   while (this.growT > 1.5) { this.growT -= 1.5; this.grow(this.h); }
 };
-P.catchUp = function (sec) {     // 閉じている間も少し育つ（最大2時間ぶん、半分の速さ）
-  var n = Math.min(4800, Math.floor(sec / 1.5));
+P.catchUp = function (sec) {     // 閉じている間も時間はリアルタイムで進む（車は動かさず、お金・工事・育ちだけ。最大3日）
+  var ticks = Math.min(3 * 86400, sec) / 1.5, it = Math.min(6000, Math.floor(ticks)), k = it ? ticks / it : 0;
   var before = this.pop(), m0 = this.me.money;
-  for (var k = 0; k < n; k++) {
-    for (var q = 0; q < this.blds.length; q++) this.blds[q].m = (this.blds[q].m || 0) + 0.25 * this.h;
-    this.me.money += 0.25;
-    for (var q2 = 0; q2 < this.blds.length; q2++) if (this.blds[q2].own === 'me') this.me.money += 0.15 * this.h;
-    this.grow(this.h * 0.5);
-    for (var s2 = this.sites.length - 1; s2 >= 0; s2--) { this.sites[s2].prog += 1.5; if (this.sites[s2].prog >= this.sites[s2].need) this.finishSite(this.sites[s2]); }
+  for (var n = 0; n < it; n++) {
+    var inc = 0.12 * this.h * k;
+    for (var q = 0; q < this.blds.length; q++) { var b = this.blds[q]; b.m = (b.m || 0) + inc; if (b.own === 'me') this.me.money += inc * 0.6; }
+    this.me.money += 0.5 * k;
+    if (this.r() < 0.4) this.grow(this.h);   // 渋滞の分だけおそく（車を動かさない代わり）
+    for (var s2 = this.sites.length - 1; s2 >= 0; s2--) { this.sites[s2].prog += 1.5 * k; if (this.sites[s2].prog >= this.sites[s2].need) this.finishSite(this.sites[s2]); }
   }
+  this.time += Math.min(3 * 86400, sec);
   this.me.money = Math.floor(this.me.money);
   return { pop: this.pop() - before, money: this.me.money - m0 };
 };

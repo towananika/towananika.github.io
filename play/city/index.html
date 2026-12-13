@@ -73,7 +73,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   </div>
   <div class="sp"></div>
   <div class="pill money" id="moneyP" title="あなたのお金">💰 <b id="money">0</b></div>
-  <button class="pill" id="speed" title="速さ">▶</button>
   <button class="pill" id="gear" title="保存・引き継ぎ">☁️</button>
 </div>
 <div class="hint" id="hint"></div>
@@ -124,7 +123,7 @@ function load() {
   var away = (Date.now() - (o.city.savedAt || Date.now())) / 1000;
   if (away > 60) {
     var add = city.catchUp(away);
-    if (add.pop > 0 || add.money > 0) setTimeout(function () { toast('留守の間に 人口 +' + add.pop + '・💰 +' + add.money); }, 600);
+    if (add.pop > 0 || add.money > 0) setTimeout(function () { toast('閉じている間も時間が進んだ：人口 +' + add.pop + '・💰 +' + add.money); }, 600);
   }
 }
 function save() {
@@ -581,8 +580,7 @@ $('bar').addEventListener('click', function (e) {
   tool = t; $('sheet').hidden = true;
   [].forEach.call(document.querySelectorAll('.tool'), function (x) { x.classList.toggle('on', x === b); });
 });
-var SPEEDS = [0, 1, 2, 4], SLABEL = ['⏸', '▶', '▶▶', '▶▶▶'], si = 1;
-$('speed').addEventListener('click', function () { si = (si + 1) % 4; speed = SPEEDS[si]; this.textContent = SLABEL[si]; });
+// 時間はリアルタイムだけ（本人 2026-12-13「早送り機能などは不要」）。閉じている間も進む（catchUp）
 
 /* ---------- 文字 ---------- */
 var tT = 0;
