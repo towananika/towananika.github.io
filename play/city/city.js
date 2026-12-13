@@ -4,12 +4,14 @@
 (function (root) {
 'use strict';
 /* 地図の広さ（本人 2026-12-13「マップ拡張を最優先とする」）：48×48 → 96×96。前の町は真ん中（OFF だけずらす）にそのまま移す（セーブ v7） */
-var W0 = 48, OFF = 24;
-var W = 96, H = 96, N = W * H;
+var W0 = 48, OFF = 24, GW = 96;
+/* 実寸（本人 2026-12-13「道路、建物など実際のサイズに合わせる」、カード「設計どおり、実寸から」）：1マス＝10m。
+   地形は 96×96（20m）で作って 2 倍にのばす。地図は 192×192＝約1.9km 四方。家・店は 2×2（20m）、工場は 3×3（30m）。道路1マス＝10m（片側1車線）。セーブ v8 */
+var SC = 2, W = GW * SC, H = W, N = W * H;
 var DX = [1, 0, -1, 0, 1, 1, -1, -1], DY = [0, 1, 0, -1, -1, 1, 1, -1];   // 0東 1南 2西 3北 4北東 5南東 6南西 7北西（4〜7はナナメ）
 var LEN = [1, 1, 1, 1, Math.SQRT2, Math.SQRT2, Math.SQRT2, Math.SQRT2];
 function opp(d) { return d < 4 ? (d + 2) % 4 : 4 + (d - 2) % 4; }
-var SPEED = 2.0;          // 車の速さ（マス/秒）
+var SPEED = 3.0;          // 車の速さ（マス/秒。1マス10m）
 var GAP = 0.34;           // 前の車との間（マス）
 var CROSS = 0.42;         // 信号なし交差点：1台通るのにかかる秒
 var CYCLE = 7;            // 信号：片方が青の秒
@@ -19,7 +21,7 @@ var POP = [0, 4, 12, 30], JOBS = [0, 5, 14, 34];
 var STAGES = [
   { name: '村', pop: 0 }, { name: '町', pop: 100 }, { name: '市', pop: 600 }, { name: '大都市', pop: 2000 }
 ];
-var SAVE_VER = 7;
+var SAVE_VER = 8;
 // 建物はキャラが自分のお金と手間で建てる（本人 2026-12-13）。[種類][段階] = お金、TIME = 手間（秒）
 var COST = [[0, 30, 80, 200], [0, 40, 100, 240]];
 /* 時間（本人 2026-12-13「時間システムを導入。道路をしくとか、建物をたてるときの本当にかかる時間の目安を適用する」、カード「現実1分＝ゲーム1週間」）
@@ -67,9 +69,9 @@ function genOld(seed) {   // 48×48 のころの地形（前の町の地形を1�
 
 function genTerrain(seed) {   // 96×96：真ん中は前の地形のまま、まわりは同じ川がつづく新しい土地
   var o = genOld(seed), r = rng(seed * 13 + 5);
-  var terr = new Uint8Array(N), tree = new Uint8Array(N);
+  var terr = new Uint8Array((GW * GW)), tree = new Uint8Array((GW * GW));
   function noise(sc) {
-    var gw = Math.ceil(W / sc) + 3, gh = Math.ceil(H / sc) + 3, g = [];
+    var gw = Math.ceil(GW / sc) + 3, gh = Math.ceil(GW / sc) + 3, g = [];
     for (var k = 0; k < gw * gh; k++) g.push(r());
     return function (x, y) {
       var fx = x / sc, fy = y / sc, ix = Math.floor(fx), iy = Math.floor(fy), dx = fx - ix, dy = fy - iy;
@@ -80,8 +82,8 @@ function genTerrain(seed) {   // 96×96：真ん中は前の地形のまま、�
   }
   var n1 = noise(9), n2 = noise(4), n3 = noise(6), n4 = noise(14);
   var sx = o.sx + OFF, sy = o.sy + OFF;
-  for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
-    var i = y * W + x, ox = x - OFF, oy = y - OFF;
+  for (var y = 0; y < GW; y++) for (var x = 0; x < GW; x++) {
+    var i = y * GW + x, ox = x - OFF, oy = y - OFF;
     if (ox >= 0 && oy >= 0 && ox < W0 && oy < W0) { terr[i] = o.terr[oy * W0 + ox]; tree[i] = o.tree[oy * W0 + ox]; continue; }
     var cx = OFF + o.rx0 + Math.sin(oy / 7 + o.ph) * o.amp + (n2(x, y) - 0.5) * 2.5;
     var water = Math.abs(x - cx) < 1.3 + n1(x, y) * 1.1;
@@ -97,9 +99,9 @@ function genTerrain(seed) {   // 96×96：真ん中は前の地形のまま、�
    place = { lat, lon, ter: 2平地|3森|4砂漠|5山, river, sea: [東,南,西,北] 海がある向き, name } */
 var BIOME = { 2: { tree: 0.72, pond: 0.8, rock: 2 }, 3: { tree: 0.56, pond: 0.82, rock: 2 }, 4: { tree: 9, pond: 9, rock: 0.78 }, 5: { tree: 0.66, pond: 0.86, rock: 0.6 } };
 function genPlace(seed, pl) {
-  var r = rng(seed * 17 + 11), terr = new Uint8Array(N), tree = new Uint8Array(N);
+  var r = rng(seed * 17 + 11), terr = new Uint8Array((GW * GW)), tree = new Uint8Array((GW * GW));
   function noise(sc) {
-    var gw = Math.ceil(W / sc) + 3, gh = Math.ceil(H / sc) + 3, g = [];
+    var gw = Math.ceil(GW / sc) + 3, gh = Math.ceil(GW / sc) + 3, g = [];
     for (var k = 0; k < gw * gh; k++) g.push(r());
     return function (x, y) {
       var fx = x / sc, fy = y / sc, ix = Math.floor(fx), iy = Math.floor(fy), dx = fx - ix, dy = fy - iy;
@@ -110,10 +112,10 @@ function genPlace(seed, pl) {
   }
   var n1 = noise(9), n2 = noise(4), n3 = noise(6), n4 = noise(7), n5 = noise(16);
   var bi = BIOME[pl.ter] || BIOME[2], sea = pl.sea || [0, 0, 0, 0];
-  var rx0 = W * (0.62 + r() * 0.12), ph = r() * 6.28, amp = 3 + r() * 3, sx = W / 2, sy = H / 2;
-  for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
-    var i = y * W + x, water = false, far = Math.hypot(x - sx, y - sy);
-    var edge = [W - 1 - x, H - 1 - y, x, y];   // 東・南・西・北の端までの距離
+  var rx0 = GW * (0.62 + r() * 0.12), ph = r() * 6.28, amp = 3 + r() * 3, sx = GW / 2, sy = GW / 2;
+  for (var y = 0; y < GW; y++) for (var x = 0; x < GW; x++) {
+    var i = y * GW + x, water = false, far = Math.hypot(x - sx, y - sy);
+    var edge = [GW - 1 - x, GW - 1 - y, x, y];   // 東・南・西・北の端までの距離
     for (var s2 = 0; s2 < 4; s2++) if (sea[s2] && edge[s2] < 20 + (n5(x + s2 * 13, y) - 0.5) * 16) water = true;   // 海岸
     if (pl.river) { var cx = rx0 + Math.sin(y / 9 + ph) * amp + (n2(x, y) - 0.5) * 3; if (Math.abs(x - cx) < 1.5 + n1(x, y) * 1.4) water = true; }
     if (far > 11 && n3(x + 30, y + 30) > bi.pond) water = true;   // 池・オアシス
@@ -123,9 +125,9 @@ function genPlace(seed, pl) {
   }
   // 町のはじまり：真ん中の近くの陸
   var best = -1, bd = 1e9;
-  for (var j = 0; j < N; j++) if (terr[j] === 0) { var d = Math.hypot(j % W - sx, ((j / W) | 0) - sy); if (d < bd) { bd = d; best = j; } }
-  if (best >= 0) { sx = best % W; sy = (best / W) | 0; }
-  for (var k2 = 0; k2 < N; k2++) if (Math.hypot(k2 % W - sx, ((k2 / W) | 0) - sy) < 6 && terr[k2] === 2) terr[k2] = 0;
+  for (var j = 0; j < (GW * GW); j++) if (terr[j] === 0) { var d = Math.hypot(j % GW - sx, ((j / GW) | 0) - sy); if (d < bd) { bd = d; best = j; } }
+  if (best >= 0) { sx = best % GW; sy = (best / GW) | 0; }
+  for (var k2 = 0; k2 < (GW * GW); k2++) if (Math.hypot(k2 % GW - sx, ((k2 / GW) | 0) - sy) < 6 && terr[k2] === 2) terr[k2] = 0;
   return { terr: terr, tree: tree, sx: sx, sy: sy };
 }
 /* 地球の地図（earth.js）の1マスから場所をつくる */
@@ -138,10 +140,16 @@ City.placeFrom = function (E, idx) {
   return { lat: Math.round((E.LAT0 - (rr + 0.5) * RH * E.D) * 10) / 10, lon: Math.round((-180 + (cc + 0.5 + 0.5 * (rr & 1)) * E.D) * 10) / 10,
     ter: t, river: v >= 16, cell: idx, sea: [ter(rr, cc + 1) === 0 ? 1 : 0, ter(rr + 1, cc) === 0 ? 1 : 0, ter(rr, cc - 1) === 0 ? 1 : 0, ter(rr - 1, cc) === 0 ? 1 : 0] };
 };
+function up2(t) {   // 20m の地形を 10m のマスにのばす
+  var terr = new Uint8Array(N), tree = new Uint8Array(N);
+  for (var i = 0; i < N; i++) { var g = (((i / W) | 0) >> 1) * GW + ((i % W) >> 1); terr[i] = t.terr[g]; tree[i] = t.tree[g]; }
+  return { terr: terr, tree: tree, sx: t.sx * SC, sy: t.sy * SC };
+}
+function fp(t, kind) { return t === 1 && kind >= 2 ? 3 : 2; }   // 建物がしめるマス（一辺）
 function City(seed, place) {
   this.seed = seed >>> 0;
   this.place = place || null;
-  var t = place ? genPlace(this.seed, place) : genTerrain(this.seed);
+  var t = up2(place ? genPlace(this.seed, place) : genTerrain(this.seed));
   this.terr = t.terr; this.tree = t.tree; this.sx0 = t.sx; this.sy0 = t.sy;
   this.road = new Uint8Array(N);     // 0=なし 1=片側1車線 2=片側2車線
   this.dg = new Uint8Array(N);       // ナナメのつながり（bit k = 方向 4+k）。カーブ道路はナナメと縦横のつながりでできる
@@ -174,6 +182,11 @@ function City(seed, place) {
 var P = City.prototype;
 
 P.xy = function (i) { return [i % W, (i / W) | 0]; };
+P.cells = function (i, s) {   // i を左上に s×s のマス（地図の外にはみ出すと null）
+  var x = i % W, y = (i / W) | 0, o = []; if (i < 0 || x + s > W || y + s > H) return null;
+  for (var dy = 0; dy < s; dy++) for (var dx = 0; dx < s; dx++) o.push(i + dy * W + dx); return o;
+};
+P.cover = function (arr, i, s, v) { var c = this.cells(i, s) || [i]; for (var k = 0; k < c.length; k++) arr[c[k]] = v; return c; };
 P.nb = function (i, d) {
   var x = i % W + DX[d], y = ((i / W) | 0) + DY[d];
   return (x < 0 || y < 0 || x >= W || y >= H) ? -1 : y * W + x;
@@ -241,7 +254,7 @@ P.removeAt = function (i) {
   }
   var st = this.siteAt[i];
   if (st) {                                   // 工事をやめる（半分もどる）
-    this.siteAt[i] = null; this.sites.splice(this.sites.indexOf(st), 1);
+    this.cover(this.siteAt, st.i, st.s || 1, null); this.sites.splice(this.sites.indexOf(st), 1);
     if (st.own === 'me') { this.me.busy = false; this.me.money += Math.floor(st.cost / 2); }
     else if (st.by) st.by.busy = false;
     return 'site';
@@ -253,7 +266,7 @@ P.removeAt = function (i) {
       if (this.me.money < comp) return 'poor';
       this.me.money -= comp;
     }
-    this.bAt[i] = null; this.blds.splice(this.blds.indexOf(b), 1); this.dirty = true; return 'bld';
+    this.cover(this.bAt, b.i, b.s || 1, null); this.blds.splice(this.blds.indexOf(b), 1); this.dirty = true; return 'bld';
   }
   if (this.road[i]) {
     this.road[i] = 0; this.sig[i] = 0;   // 走っている車は残る（次の角で別の道を探す）
@@ -320,10 +333,7 @@ P.findPath = function (s, g) {
 
 /* ---------- 車 ---------- */
 var COLS = ['#ff7b72', '#ffd166', '#7bdff2', '#b8f2a0', '#f7aef8', '#ffffff', '#a0c4ff', '#ffb38a'];
-P.access = function (b) {   // 建物のとなりの道
-  for (var d = 0; d < 4; d++) { var j = this.nb(b.i, d); if (j >= 0 && this.road[j]) return j; }
-  return -1;
-};
+P.access = function (b) { return this.edgeRoad(b.i, b.s || 1); };   // 建物のまわりの道
 P.spawnCar = function (from, to, hb, wb) {
   var a = this.access(from), b = this.access(to);
   if (a < 0 || b < 0 || a === b) return false;
@@ -429,10 +439,13 @@ P.advance = function (c) {      // 交差点をこえて次の道へ（できた
 
 /* ---------- 町が育つ ---------- */
 P.roadTiles = function () { var r = []; for (var i = 0; i < N; i++) if (this.road[i]) r.push(i); return r; };
-P.freeSpot = function (rt) {
+P.freeSpot = function (rt, s, who) {   // 道のとなりの s×s の空き地（左上）
+  s = s || 2;
   for (var tries = 0; tries < 14; tries++) {
-    var i = rt[(this.r() * rt.length) | 0], j = this.nb(i, (this.r() * 4) | 0);
-    if (j >= 0 && !this.road[j] && !this.bAt[j] && this.terr[j] === 0) return j;
+    var i = rt[(this.r() * rt.length) | 0], x = i % W, y = (i / W) | 0, d = (this.r() * 4) | 0, sh = (this.r() * s) | 0;
+    var p = d === 0 ? [x + 1, y - sh] : d === 2 ? [x - s, y - sh] : d === 1 ? [x - sh, y + 1] : [x - sh, y - s];
+    if (p[0] < 0 || p[1] < 0) continue;
+    var j = p[1] * W + p[0]; if (this.lotOK(j, who, s)) return j;
   }
   return -1;
 };
@@ -444,8 +457,8 @@ P.pay = function (b, v) {
 /* ---------- 道路の工事：材料と難しさで費用、作業員が給料に応じたら1マスずつ ---------- */
 P.tileCost = function (i) {   // 材料・作業の難しさ（川の上の橋は材料も手間も多い、木を切るのも手間）
   var water = this.terr[i] === 1, tree = this.tree[i] === 1;
-  var mat = water ? 6 : 1, lab = (water ? 4 : 1) + (tree ? 1 : 0);
-  return { mat: mat, lab: lab, money: Math.ceil(mat + lab * this.me.pay), need: ((water ? 45 : 5) + (tree ? 2 : 0)) * DAY * City.timeScale, days: (water ? 45 : 5) + (tree ? 2 : 0) };
+  var mat = water ? 3 : 0.5, lab = (water ? 2 : 0.5) + (tree ? 0.5 : 0), days = (water ? 25 : 3) + (tree ? 1 : 0);   // 10m あたり
+  return { mat: mat, lab: lab, money: Math.ceil(mat + lab * this.me.pay), need: days * DAY * City.timeScale, days: days };
 };
 P.crews = function () { return Math.min(8, 2 + Math.floor(this.pop() / 100)); };
 P.market = function () {      // 作業員の給料の相場（町の工事が多いと上がる。ゆっくり上下する）
@@ -489,29 +502,41 @@ P.workRoads = function (dt) {
     }
   }
 };
-P.lotOK = function (j, who) {   // 建てられる土地：道のとなりの空いた陸（あなたの土地にはあなただけ）
-  if (j < 0 || this.road[j] || this.bAt[j] || this.siteAt[j] || this.planAt[j] || this.terr[j] !== 0) return false;
-  if (this.landMe[j] && who !== 'me') return false;   // 町が買った土地（あなたの土地）には住民は建てない
-  if (who !== 'me' && this.zones && this.zones.length && this.zoneIsReserved(j)) return false;   // 緑の区域の保全マス
-  for (var d = 0; d < 4; d++) { var k = this.nb(j, d); if (k >= 0 && this.road[k]) return true; }
-  return false;
+P.lotOK = function (j, who, s) {   // 建てられる土地：s×s の空いた陸で、どこかが道のとなり（あなたの土地にはあなただけ）
+  var c = this.cells(j, s || 2); if (!c) return false;
+  var zn = who !== 'me' && this.zones && this.zones.length, k, q;
+  for (k = 0; k < c.length; k++) {
+    q = c[k];
+    if (this.road[q] || this.bAt[q] || this.siteAt[q] || this.planAt[q] || this.terr[q] !== 0) return false;
+    if (this.landMe[q] && who !== 'me') return false;   // 町が買った土地（あなたの土地）には住民は建てない
+    if (zn && this.zoneIsReserved(q)) return false;     // 緑の区域の保全マス
+  }
+  return this.edgeRoad(j, s || 2) >= 0;
+};
+P.edgeRoad = function (j, s) {   // s×s のまわりの道（なければ -1）
+  var x0 = j % W, y0 = (j / W) | 0;
+  for (var t = 0; t < s; t++) {
+    var e = [[x0 + t, y0 - 1], [x0 + t, y0 + s], [x0 - 1, y0 + t], [x0 + s, y0 + t]];
+    for (var u = 0; u < 4; u++) { var x = e[u][0], y = e[u][1]; if (x >= 0 && y >= 0 && x < W && y < H && this.road[y * W + x]) return y * W + x; }
+  }
+  return -1;
 };
 P.cap = function () { var st = this.stage(); return st >= 2 ? 3 : st >= 1 ? 2 : 1; };
 P.labor = function () { return 4 + Math.floor(this.pop() / 15); };   // 同時に工事できる町の人手（工事は本当の日数なので、同時にたくさん建てる）
 P.startSite = function (i, t, lv, kind, own, by, b) {
   var cost = COST[t][lv];
-  var st = { i: i, t: t, lv: lv, kind: kind, own: own, by: by || null, b: b || null, cost: cost, need: TIME[lv] * City.timeScale, prog: 0 };
-  this.sites.push(st); if (!b) { this.siteAt[i] = st; this.tree[i] = 0; this.dirty = true; }
+  var st = { i: i, t: t, lv: lv, kind: kind, own: own, by: by || null, b: b || null, cost: cost, need: TIME[lv] * City.timeScale, prog: 0, s: b ? (b.s || 2) : fp(t, kind) };
+  this.sites.push(st); if (!b) { var cc = this.cover(this.siteAt, i, st.s, st); for (var q = 0; q < cc.length; q++) this.tree[cc[q]] = 0; this.dirty = true; }
   return st;
 };
 P.finishSite = function (st) {
   this.sites.splice(this.sites.indexOf(st), 1);
   if (st.b) { if (this.bAt[st.b.i] === st.b) { if (st.b.t === 0) st.b.occ = occ(st.b) + POP[st.lv] - POP[st.b.lv]; st.b.lv = st.lv; st.b.born = this.time; st.b.cond = 1; } }
   else {
-    this.siteAt[st.i] = null;
-    var nb = { i: st.i, t: st.t, lv: st.lv, born: this.time, kind: st.kind, m: 5, own: st.own === 'me' ? 'me' : 0, occ: st.t === 0 ? POP[st.lv] : 0, cond: 1 };
-    if (st.own === 'me') this.landMe[st.i] = 1;
-    this.blds.push(nb); this.bAt[st.i] = nb; this.dirty = true;
+    this.cover(this.siteAt, st.i, st.s, null);
+    var nb = { i: st.i, t: st.t, lv: st.lv, born: this.time, kind: st.kind, m: 5, own: st.own === 'me' ? 'me' : 0, occ: st.t === 0 ? POP[st.lv] : 0, cond: 1, s: st.s };
+    if (st.own === 'me') this.cover(this.landMe, st.i, st.s, 1);
+    this.blds.push(nb); this.cover(this.bAt, st.i, st.s, nb); this.dirty = true;
   }
   if (st.own === 'me') { this.me.busy = false; this.events.push({ type: 'built', st: st }); }
   else if (st.by) st.by.busy = false;
@@ -519,7 +544,7 @@ P.finishSite = function (st) {
 /* あなたが建てる（お金を払い、自分の手間で1つずつ） */
 P.orderBuild = function (i, t, kind) {
   if (this.me.busy) return 'busy';
-  if (!this.lotOK(i, 'me')) return 'lot';
+  if (!this.lotOK(i, 'me', fp(t, kind))) return 'lot';
   var cost = COST[t][1]; if (this.me.money < cost) return 'poor';
   this.me.money -= cost; this.me.busy = true;
   this.startSite(i, t, 1, kind, 'me');
@@ -566,7 +591,7 @@ P.offer = function (b, amount) {   // → { r: yes|counter|no|never|angry|cool|p
   var p = this.persona(b), ask = this.askPrice(b);
   if (p.attach > 0.85) return { r: 'never' };
   if (amount >= ask) {
-    this.me.money -= amount; b.own = 'me'; b.m = 0; this.landMe[b.i] = 1;
+    this.me.money -= amount; b.own = 'me'; b.m = 0; this.cover(this.landMe, b.i, b.s || 1, 1);
     return { r: 'yes', price: amount };
   }
   if (amount >= ask * 0.8) return { r: 'counter', price: ask };
@@ -699,8 +724,8 @@ P.grow = function (rate) {
     // 家族・のれん分け：となりに同じ種類をもう1軒
     var t = b.t; if (t === 0 && jobs < pop * 0.7) continue; if (t === 1 && (jobs > pop * 1.3 || this.r() > (this.bizMood === undefined ? 1 : this.bizMood))) continue;
     if ((b.m || 0) >= COST[t][1] * 1.5) {
-      var j = this.freeSpot(rt);
-      if (j >= 0 && this.lotOK(j)) { b.m -= COST[t][1]; b.busy = true; this.startSite(j, t, 1, (this.r() * 4) | 0, 0, b); free--; }
+      var kd = (this.r() * 4) | 0, j = this.freeSpot(rt, fp(t, kd));
+      if (j >= 0) { b.m -= COST[t][1]; b.busy = true; this.startSite(j, t, 1, kd, 0, b); free--; }
     }
   }
   // 引っ越してくる人：仕事が余っていて、渋滞がひどくない町に来る（お金は持ってくる）
@@ -712,8 +737,8 @@ P.grow = function (rate) {
   }
   else if (free > 0 && this.r() < 0.55 * rate * this.taxMood) {
     var t2 = jobs + 6 < pop * 0.8 ? 1 : (jobs > pop * 1.05 || this.r() < 0.5 ? 0 : 1);
-    var j2 = this.freeSpot(rt);
-    if (j2 >= 0 && this.lotOK(j2)) this.startSite(j2, t2, 1, (this.r() * 4) | 0, 0, null);
+    var kd2 = (this.r() * 4) | 0, j2 = this.freeSpot(rt, fp(t2, kd2));
+    if (j2 >= 0) this.startSite(j2, t2, 1, kd2, 0, null);
   }
   var ns = this.stage();
   if (ns > this.maxStage) { this.maxStage = ns; this.events.push({ type: 'stage', s: ns }); }
@@ -733,15 +758,15 @@ P.trips = function (dt) {
     for (var s = 0; s < 4; s++) {
       var o = wk[(this.r() * wk.length) | 0];
       var dist = Math.abs(o.i % W - h.i % W) + Math.abs(((o.i / W) | 0) - ((h.i / W) | 0));
-      var wgt = JOBS[o.lv] / (1 + dist / 12) * (0.5 + this.r());
+      var wgt = JOBS[o.lv] / (1 + dist / 24) * (0.5 + this.r());
       if (wgt > bw) { bw = wgt; best = o; }
     }
-    var near = Math.abs(best.i % W - h.i % W) + Math.abs(((best.i / W) | 0) - ((h.i / W) | 0)) <= 6;   // 近い通勤は歩く
+    var near = Math.abs(best.i % W - h.i % W) + Math.abs(((best.i / W) | 0) - ((h.i / W) | 0)) <= 12;   // 近い通勤（約120m）は歩く
     var go = this.r() < 0.5, A = go ? h : best, B = go ? best : h;
     if (near && this.spawnWalker(A, B)) continue;
     var carT = Math.max(0, Math.min(0.3, (this.tax && this.tax.car) || 0));
     if (carT && this.r() < carT * 2.4) {   // 車の税が高いと車を持たない人がふえる（30%で約7割が車をやめる）：歩ける距離なら歩き、遠ければ出かけない
-      if (Math.abs(best.i % W - h.i % W) + Math.abs(((best.i / W) | 0) - ((h.i / W) | 0)) <= 12) this.spawnWalker(A, B);
+      if (Math.abs(best.i % W - h.i % W) + Math.abs(((best.i / W) | 0) - ((h.i / W) | 0)) <= 24) this.spawnWalker(A, B);
       this.total.noCar = (this.total.noCar || 0) + 1; continue;
     }
     if (this.spawnCar(A, B, h, best) && carT) { var ct = carT * 2; this.me.money += ct; this.carGot = (this.carGot || 0) + ct; }   // 車の税はあなたに入る
@@ -787,14 +812,15 @@ P.catchUp = function (sec) {     // 閉じている間も時間はリアルタ�
 P.startTown = function () {
   var sx = this.sx0, sy = this.sy0, self = this;
   function R(x, y) { var i = y * W + x; if (self.terr[i] === 0) { self.road[i] = 1; self.tree[i] = 0; } }
-  for (var x = sx - 5; x <= sx + 5; x++) R(x, sy);
-  for (var y = sy - 3; y <= sy + 3; y++) R(sx, y);
-  var put = [[sx - 3, sy - 1, 0], [sx - 2, sy + 1, 0], [sx + 2, sy - 1, 0], [sx + 1, sy + 2, 1], [sx + 3, sy + 1, 1]];
+  for (var x = sx - 10; x <= sx + 10; x++) R(x, sy);
+  for (var y = sy - 6; y <= sy + 6; y++) R(sx, y);
+  var put = [[sx - 7, sy - 2, 0, 0], [sx - 4, sy + 1, 0, 1], [sx + 3, sy - 2, 0, 2], [sx + 1, sy + 3, 1, 3], [sx + 5, sy + 1, 1, 0]];
   for (var k = 0; k < put.length; k++) {
-    var i = put[k][1] * W + put[k][0];
-    if (this.terr[i] || this.road[i]) continue;
-    var b = { i: i, t: put[k][2], lv: 1, born: -9, kind: k % 4, m: 20, own: k === 0 ? 'me' : 0 };
-    this.blds.push(b); this.bAt[i] = b; this.tree[i] = 0;
+    var i = put[k][1] * W + put[k][0], s2 = fp(put[k][2], put[k][3]);
+    if (!this.lotOK(i, 'me', s2)) continue;
+    var b = { i: i, t: put[k][2], lv: 1, born: -9, kind: put[k][3], m: 20, own: k === 0 ? 'me' : 0, s: s2 };
+    this.blds.push(b); var cc = this.cover(this.bAt, i, s2, b); for (var q = 0; q < cc.length; q++) this.tree[cc[q]] = 0;
+    if (k === 0) this.cover(this.landMe, i, s2, 1);
   }
   return this;
 };
@@ -805,9 +831,9 @@ P.toSave = function () {
   for (var i = 0; i < N; i++) { road += this.road[i]; if (this.sig[i]) sig.push(i); }
   var dg = []; for (var k = 0; k < N; k++) if (this.dg[k]) dg.push([k, this.dg[k]]);
   return { v: SAVE_VER, seed: this.seed, road: road, sig: sig, dg: dg,
-    b: this.blds.map(function (b) { return [b.i, b.t, b.lv, b.kind, Math.round(b.m || 0), b.own === 'me' ? 1 : 0, occ(b), Math.round((b.cond === undefined ? 1 : b.cond) * 1000)]; }),
+    b: this.blds.map(function (b) { return [b.i, b.t, b.lv, b.kind, Math.round(b.m || 0), b.own === 'me' ? 1 : 0, occ(b), Math.round((b.cond === undefined ? 1 : b.cond) * 1000), b.s || 1]; }),
     rm: Math.round((this.rentMul || 1) * 1000) / 1000, tx: { biz: this.tax.biz, prop: this.tax.prop, car: this.tax.car },
-    sites: this.sites.map(function (s) { return [s.i, s.t, s.lv, s.kind, s.own === 'me' ? 1 : 0, Math.round(s.prog), s.b ? 1 : 0]; }),
+    sites: this.sites.map(function (s) { return [s.i, s.t, s.lv, s.kind, s.own === 'me' ? 1 : 0, Math.round(s.prog), s.b ? 1 : 0, s.s || 1]; }),
     me: { money: Math.floor(this.me.money), pay: this.me.pay }, town: Math.floor(this.town.money), tax: this.taxRate,
     plan: this.plan.slice(), work: this.work.map(function (w) { return w.i; }),
     pdg: (function (a) { var o = []; for (var i = 0; i < N; i++) if (a[i]) o.push([i, a[i]]); return o; })(this.pdg),
@@ -829,8 +855,8 @@ function migrate(o) {
   if (o.v === 4) { o.b = (o.b || []).map(function (a) { return a.slice(0, 6).concat([a[1] === 0 ? POP[a[2]] || 0 : 0, 1000]); }); o.rm = 1; o.v = 5; }   // v4 → v5：住んでいる人・建物の状態（みな満室・新品から）
   if (o.v === 5) { o.tx = { biz: 0, prop: 0, car: 0 }; o.v = 6; }   // v5 → v6：税の種類（事業税・固定資産税・車の税。はじめは0%）
   if (o.v === 6) {   // v6 → v7：地図を 96×96 に広げ、前の町を真ん中へ（どのマスも OFF だけずらす）
-    var mv = function (i) { return (((i / W0) | 0) + OFF) * W + (i % W0) + OFF; };
-    var rd = new Array(N + 1).join('0').split(''), str = o.road || '';
+    var mv = function (i) { return (((i / W0) | 0) + OFF) * GW + (i % W0) + OFF; };   // v7 の地図は 96×96
+    var rd = new Array(GW * GW + 1).join('0').split(''), str = o.road || '';
     for (var q = 0; q < str.length && q < W0 * W0; q++) if (str[q] !== '0') rd[mv(q)] = str[q];
     o.road = rd.join('');
     o.sig = (o.sig || []).map(mv);
@@ -842,6 +868,36 @@ function migrate(o) {
     o.zones = (o.zones || []).map(function (z) { var c = {}; for (var k in z) c[k] = z[k]; c.cells = (z.cells || []).map(mv); return c; });
     o.moved = OFF; o.v = 7;
   }
+  if (o.v === 7) {   // v7 → v8：1マス20m → 10m。どのマスも2倍の位置へ。道路はあいだをつなぎ、建物は 2×2、土地・区域は 4マスに
+    var G = W / SC, m2 = function (i) { return (((i / G) | 0) * SC) * W + (i % G) * SC; }, rs = o.road || '', R2 = new Array(N + 1).join('0').split('');
+    var dg7 = {}; (o.dg || []).forEach(function (a) { dg7[a[0]] = a[1]; });
+    var DXs = [1, 0, -1, 0, 1, 1, -1, -1], DYs = [0, 1, 0, -1, -1, 1, 1, -1], ndg = {};
+    for (var q = 0; q < G * G && q < rs.length; q++) {
+      if (rs[q] === '0') continue; var L = rs[q], x = q % G, y = (q / G) | 0, n0 = m2(q); R2[n0] = L;
+      if (x + 1 < G && rs[q + 1] !== '0') R2[n0 + 1] = String(Math.min(+L, +rs[q + 1]));
+      if (y + 1 < G && rs[q + G] !== '0') R2[n0 + W] = String(Math.min(+L, +rs[q + G]));
+      for (var d = 4; d < 8; d++) if ((dg7[q] >> (d - 4)) & 1) {   // ナナメ：あいだのマスを道にして2回ナナメでつなぐ
+        var mid = n0 + DYs[d] * W + DXs[d], far = mid + DYs[d] * W + DXs[d], od = d < 4 ? d : 4 + (d - 2) % 4;
+        if (R2[mid] === '0') R2[mid] = '1';
+        ndg[n0] = (ndg[n0] || 0) | 1 << (d - 4); ndg[mid] = (ndg[mid] || 0) | 1 << (od - 4) | 1 << (d - 4); ndg[far] = (ndg[far] || 0) | 1 << (od - 4);
+      }
+    }
+    o.road = R2.join(''); o.dg = Object.keys(ndg).map(function (k) { return [+k, ndg[k]]; });
+    o.sig = (o.sig || []).map(m2); o.pdg = [];
+    var four = function (i) { var b2 = m2(i); return [b2, b2 + 1, b2 + W, b2 + W + 1]; };
+    var planned = {}; (o.plan || []).concat(o.work || []).forEach(function (i) { planned[i] = 1; });
+    var link = function (list) { var out = []; list.forEach(function (i) { out.push(m2(i)); var x = i % G; if (x + 1 < G && (planned[i + 1] || rs[i + 1] > '0')) out.push(m2(i) + 1); if (planned[i + G] || rs[i + G] > '0') out.push(m2(i) + W); if (x > 0 && rs[i - 1] > '0') out.push(m2(i) - 1); if (rs[i - G] > '0') out.push(m2(i) - W); }); return out; };
+    o.plan = link((o.plan || []).concat(o.work || [])); o.work = [];
+    var bm = function (i) {   // 建物は 2×2。道が西・北にしかなければ、そちらへ1マス寄せて道のとなりにする
+      var x = i % G, y = (i / G) | 0, R = function (xx, yy) { return xx >= 0 && yy >= 0 && xx < G && yy < G && rs[yy * G + xx] > '0'; };
+      var n2 = m2(i); if (R(x + 1, y) || R(x, y + 1)) return n2; if (R(x - 1, y)) return n2 - 1; if (R(x, y - 1)) return n2 - W; return n2;
+    };
+    o.b = (o.b || []).map(function (a) { a = a.slice(); a[0] = bm(a[0]); a[8] = 2; return a; });
+    o.sites = (o.sites || []).map(function (a) { a = a.slice(); a[0] = bm(a[0]); a[7] = 2; return a; });
+    o.land = [].concat.apply([], (o.land || []).map(four));
+    o.zones = (o.zones || []).map(function (z) { var c2 = {}; for (var k in z) c2[k] = z[k]; c2.cells = [].concat.apply([], (z.cells || []).map(four)); return c2; });
+    o.v = 8;
+  }
   return o;
 }
 City.fromSave = function (o) {
@@ -851,18 +907,19 @@ City.fromSave = function (o) {
   (o.dg || []).forEach(function (a) { if (a[0] >= 0 && a[0] < N && c.road[a[0]]) c.dg[a[0]] = a[1] & 15; });
   (o.sig || []).forEach(function (i) { c.sig[i] = 1; });
   (o.b || []).forEach(function (a) {
-    if (c.bAt[a[0]] || c.road[a[0]]) return;
-    var b = { i: a[0], t: a[1], lv: a[2], kind: a[3] || 0, born: -9, m: a[4] || 0, own: a[5] ? 'me' : 0, occ: a[1] === 0 ? Math.max(0, Math.min(POP[a[2]], a[6] === undefined ? POP[a[2]] : a[6])) : 0, cond: a[7] === undefined ? 1 : Math.max(0, Math.min(1, a[7] / 1000)) }; c.blds.push(b); c.bAt[a[0]] = b; c.tree[a[0]] = 0;
+    var s2 = a[8] || fp(a[1], a[3] || 0), cl = c.cells(a[0], s2);
+    if (!cl || cl.some(function (q) { return c.bAt[q] || c.road[q]; })) return;
+    var b = { i: a[0], t: a[1], lv: a[2], kind: a[3] || 0, born: -9, m: a[4] || 0, own: a[5] ? 'me' : 0, occ: a[1] === 0 ? Math.max(0, Math.min(POP[a[2]], a[6] === undefined ? POP[a[2]] : a[6])) : 0, cond: a[7] === undefined ? 1 : Math.max(0, Math.min(1, a[7] / 1000)), s: s2 }; c.blds.push(b); cl.forEach(function (q) { c.bAt[q] = b; c.tree[q] = 0; });
   });
   c.me = { money: (o.me && o.me.money) || 0, busy: false, pay: (o.me && o.me.pay) || 1.2 };
   (o.work || []).forEach(function (i) { if (i >= 0 && i < N && !c.road[i] && !c.planAt[i] && !c.bAt[i]) { c.planAt[i] = 1; c.work.push({ i: i, prog: 0, need: c.tileCost(i).need }); } });   // 工事中（払いずみ）
   (o.plan || []).forEach(function (i) { if (i >= 0 && i < N && !c.road[i] && !c.planAt[i] && !c.bAt[i]) { c.planAt[i] = 1; c.plan.push(i); } });
   (o.pdg || []).forEach(function (a) { if (a[0] >= 0 && a[0] < N) c.pdg[a[0]] = a[1] & 15; });
   (o.land || []).forEach(function (i) { if (i >= 0 && i < N) c.landMe[i] = 1; });
-  c.blds.forEach(function (b) { if (b.own === 'me') c.landMe[b.i] = 1; });
+  c.blds.forEach(function (b) { if (b.own === 'me') c.cover(c.landMe, b.i, b.s || 1, 1); });
   (o.sites || []).forEach(function (a) {
     var own = a[4] ? 'me' : 0, b = a[6] ? c.bAt[a[0]] : null;
-    if (a[6] && !b) return; if (!a[6] && (c.bAt[a[0]] || c.road[a[0]] || c.siteAt[a[0]])) return;
+    if (a[6] && !b) return; if (!a[6] && !c.lotOK(a[0], 'me', a[7] || fp(a[1], a[3] || 0)) && (c.bAt[a[0]] || c.road[a[0]] || c.siteAt[a[0]])) return;
     var st = c.startSite(a[0], a[1], a[2], a[3], own, b, b); st.prog = a[5] || 0;
     if (own) c.me.busy = true; else if (b) b.busy = true;
   });
@@ -1116,7 +1173,7 @@ P.dateText = function () {   // ゲームの日付：1年目1月1日から。1�
   var d = Math.floor(this.days()), y = Math.floor(d / 360) + 1, m = Math.floor(d % 360 / 30) + 1, dd = d % 30 + 1;
   return y + '年目 ' + m + '月' + dd + '日';
 };
-City.OFF = OFF; City.W0 = W0;
+City.OFF = OFF; City.W0 = W0; City.GW = GW; City.SC = SC; City.fp = fp;
 City.W = W; City.H = H; City.N = N; City.STAGES = STAGES; City.POP = POP; City.JOBS = JOBS;
 City.LEN = LEN; City.opp = opp; City.COST = COST; City.TIME = TIME; City.COMP = COMP; City.DX = DX; City.DY = DY; City.GAP = GAP; City.SAVE_VER = SAVE_VER; City.migrate = migrate;
 if (typeof module !== 'undefined' && module.exports) module.exports = City; else root.City = City;
