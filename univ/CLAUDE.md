@@ -9,6 +9,7 @@
 - 記録はブラウザの localStorage `towana-lang-v1`（キーの名前は移す前のまま）。ログインした人だけ Firestore `langProgress/{uid}` に写す（`CLOUD.md`）。
 - サービスワーカーの写しは `towana-univ-vNN`。
 - 決まりと経緯は `METHOD.md`、科目のテーマは `THEMES.md`。
+- 通しテスト：`node univ/tools/e2e.js`（約1分。ページ・入学→講→記録・バックアップと復元・同期の合わせ方・版の読み込み・オフライン）。記録・同期・読み込み・app.js の大きな変更のあとに動かす。
 
 ## 決まり
 - **科目の内容を変えるのは月の区切りだけ。変えた科目に `sj.ed='YYYY-MM'`**（誤字・バグはいつでも直してよく、版は変えない）。
