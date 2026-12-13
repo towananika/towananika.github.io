@@ -193,6 +193,19 @@ console.table(res);
   let water = 0, out = 0; for (let i = 0; i < City.N; i++) { const x = i % City.W, y = (i / City.W) | 0; if (x < City.OFF || y < City.OFF || x >= City.OFF + City.W0 || y >= City.OFF + City.W0) { out++; if (m.terr[i]) water++; } }
   check('地図の拡張：96×96・前の町は真ん中にそのまま・まわりに新しい土地（川・池）', City.W === 96 && same && water > 0 && water < out * 0.3, 'water ' + water + '/' + out);
 }
+{ // 地球から場所をえらぶ：海・氷はだめ、海ぞいは海、砂漠は木がない、山は岩山・道は引けない、セーブに残る
+  const E = require('../city/earth.js'), A = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
+  const find = f => { for (let i = 0; i < E.ter.length; i++) { const p = City.placeFrom(E, i); if (p && f(p)) return p; } };
+  const sea = find(p => p.sea[0] && p.ter === 2), des = find(p => p.ter === 4 && !p.river), mt = find(p => p.ter === 5);
+  const cs = new City(3, sea).startTown(), cd = new City(3, des).startTown(), cm = new City(3, mt).startTown();
+  const cnt = (c, f) => { let n = 0; for (let i = 0; i < City.N; i++) if (f(c, i)) n++; return n; };
+  const east = cnt(cs, (c, i) => i % City.W > City.W - 6 && c.terr[i] === 1), rock = cnt(cm, (c, i) => c.terr[i] === 2);
+  let rockTile = -1; for (let i = 0; i < City.N; i++) if (cm.terr[i] === 2) { rockTile = i; break; }
+  const r = City.fromSave(JSON.parse(JSON.stringify(cm.toSave())));
+  check('地球から場所：海はだめ・海ぞいは海・砂漠は木なし・山は岩山（道は引けない）・町ができる・セーブに残る',
+    City.placeFrom(E, 0) === null && east > City.H * 3 && cnt(cd, (c, i) => c.tree[i]) === 0 && rock > 50 && !cm.canRoad(rockTile) &&
+    cs.pop() > 0 && cd.pop() > 0 && cm.pop() > 0 && r.place.cell === mt.cell && r.terr.every((v, i) => v === cm.terr[i]), 'east ' + east + ' rock ' + rock);
+}
 check('詰まりっぱなしにならない（最長の待ち 120秒未満）', res.every(r => r.maxWait < 120), res.map(r => r.maxWait).join(','));
 check('エラー0', err === 0);
 check('人口がふえる（全部 100 以上）', res.every(r => r.pop >= 100));

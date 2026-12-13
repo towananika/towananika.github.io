@@ -65,6 +65,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .zbox button{margin:4px 4px 0 0;padding:7px 10px;border-radius:10px;background:#eef1f5;font-weight:700;font-size:12px}
 .undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));padding:8px 14px;border-radius:14px;background:var(--ink);color:#fff;font-weight:700;font-size:13px;z-index:3;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 .trow{display:flex;align-items:center;gap:6px;margin:6px 0}.trow b{flex:1}.trow span{min-width:3em;text-align:center;font-weight:700}.trow small{color:var(--sub);min-width:5.5em;text-align:right}
+.earth{position:fixed;inset:0;background:#0f2236;z-index:8}.earth canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.ebox{position:absolute;left:16px;top:16px;width:min(88vw,320px);background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.3);font-size:13px}
+.ebox p{margin:6px 0}.ebox .pbtn{margin-top:6px}
 .bar.sub{bottom:calc(78px + env(safe-area-inset-bottom))}
 .tool.grp.open{background:#eef1f5;color:var(--ink)}
 @media (max-width:420px){.stats{gap:6px;padding:6px 8px}.stats div:nth-child(2){display:none}.jam{width:22px}.stage small{display:none}.tool,.mode{width:50px}.hud{gap:4px}.pill{padding:6px 8px}}
@@ -121,7 +124,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <button class="pbtn" id="copyCode">コードをコピー</button>
   <input id="inCode" placeholder="ほかの端末のコードを貼る">
   <button class="pbtn" id="useCode">この町を読みこむ</button>
+  <button class="pbtn" id="newEarth">🌏 地球に新しい町をつくる</button>
+  <button class="pbtn" id="usePrev" hidden>前の町にもどす</button>
   <button class="pbtn ghost" id="closePanel">とじる</button>
+</div>
+<div class="earth" id="earth" hidden>
+  <canvas id="ecv"></canvas>
+  <div class="ebox"><b>🌏 町をつくる場所をえらぶ</b><p id="eInfo">地図をクリック（海と氷はえらべない）</p>
+    <button class="pbtn" id="eGo" disabled>ここに町をつくる</button><button class="pbtn ghost" id="eSkip">おまかせ（川のある平地）</button></div>
 </div>
 <script src="city.js"></script>
 <script src="zones-ui.js"></script>
@@ -191,7 +201,7 @@ function pull(id, force) {   // サーバーの町が新しければ（または
     return true;
   }).catch(function () { return false; });
 }
-$('gear').addEventListener('click', function () { $('myCode').value = myId(); svText(); $('panel').hidden = false; });
+$('gear').addEventListener('click', function () { $('myCode').value = myId(); svText(); $('usePrev').hidden = !localStorage.getItem(KEY + '-prev'); $('panel').hidden = false; });
 $('closePanel').addEventListener('click', function () { $('panel').hidden = true; });
 $('copyCode').addEventListener('click', function () {
   $('myCode').select(); try { navigator.clipboard.writeText(myId()); } catch (e) { document.execCommand && document.execCommand('copy'); }
@@ -205,6 +215,57 @@ $('useCode').addEventListener('click', function () {
     localStorage.setItem(IDKEY, code); $('panel').hidden = true; toast('町を読みこんだ');
   });
 });
+
+/* ---------- 地球から町の場所をえらぶ（本人 2026-12-13 カード「町の場所を地球からえらぶ」） ---------- */
+var TERC = ['#7ab8ea', '#f4f8fc', '#a8d878', '#5fae63', '#f1d79a', '#b39a7e'], TERN = ['海', '氷', '平地', '森', '砂漠', '山'], ePick = null, eMode = '';
+function earthLoad(cb) {
+  if (window.EARTH) return cb();
+  var sc = document.createElement('script'); sc.src = 'earth.js'; sc.onload = cb; sc.onerror = function () { toast('地球の地図を読みこめなかった'); }; document.head.appendChild(sc);
+}
+function earthGeo() { var E = window.EARTH, c = $('ecv'), k = Math.min(c.clientWidth / (E.COLS + 0.5), c.clientHeight / (E.ROWS * 0.866 + 1)); return { k: k, ox: (c.clientWidth - (E.COLS + 0.5) * k) / 2, oy: (c.clientHeight - E.ROWS * 0.866 * k) / 2 }; }
+function earthDraw() {
+  var E = window.EARTH, c = $('ecv'), d = Math.min(2, devicePixelRatio || 1); c.width = c.clientWidth * d; c.height = c.clientHeight * d;
+  var g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); var G = earthGeo(), k = G.k, A = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
+  for (var r = 0; r < E.ROWS; r++) for (var q = 0; q < E.COLS; q++) {
+    var v = A.indexOf(E.ter[r * E.COLS + q]); g.fillStyle = TERC[v & 15];
+    g.fillRect(G.ox + (q + 0.5 * (r & 1)) * k, G.oy + r * 0.866 * k, k + 0.6, 0.866 * k + 0.6);
+    if (v >= 16) { g.fillStyle = '#3d8fd6'; g.fillRect(G.ox + (q + 0.5 * (r & 1) + 0.35) * k, G.oy + (r + 0.35) * 0.866 * k, k * 0.3, k * 0.3); }
+  }
+  if (ePick) { var pr = (ePick.cell / E.COLS) | 0, pc = ePick.cell % E.COLS; g.strokeStyle = '#ff7a45'; g.lineWidth = 3; g.strokeRect(G.ox + (pc + 0.5 * (pr & 1)) * k - 3, G.oy + pr * 0.866 * k - 3, k + 6, k + 6); }
+}
+function earthOpen(mode) {   // mode: 'first'（はじめて）| 'new'（今の町は「前の町」に残す）
+  eMode = mode; ePick = null; $('eGo').disabled = true;
+  $('eInfo').textContent = mode === 'new' ? '地図をクリック。今の町は「前の町」として残り、☁️ からもどせる' : '地図をクリック（海と氷はえらべない）';
+  $('eSkip').textContent = mode === 'new' ? 'やめる' : 'おまかせ（川のある平地）';
+  earthLoad(function () { $('earth').hidden = false; earthDraw(); });
+}
+$('ecv').addEventListener('click', function (e) {
+  var E = window.EARTH, G = earthGeo(), rect = $('ecv').getBoundingClientRect();
+  var r = Math.floor((e.clientY - rect.top - G.oy) / (0.866 * G.k)); if (r < 0 || r >= E.ROWS) return;
+  var q = Math.floor((e.clientX - rect.left - G.ox) / G.k - 0.5 * (r & 1)); q = ((q % E.COLS) + E.COLS) % E.COLS;
+  var pl = City.placeFrom(E, r * E.COLS + q);
+  if (!pl) { $('eInfo').textContent = 'そこは海か氷。陸をえらぶ'; ePick = null; $('eGo').disabled = true; earthDraw(); return; }
+  ePick = pl; $('eGo').disabled = false;
+  var sea = pl.sea.some(function (x) { return x; });
+  $('eInfo').textContent = TERN[pl.ter] + '・緯度 ' + (pl.lat >= 0 ? 'N' : 'S') + Math.abs(pl.lat) + '°・経度 ' + (pl.lon >= 0 ? 'E' : 'W') + Math.abs(pl.lon) + '°' + (pl.river ? '・大きな川' : '') + (sea ? '・海ぞい' : '');
+  earthDraw();
+});
+$('eGo').addEventListener('click', function () {
+  if (!ePick) return;
+  if (eMode === 'new') { try { localStorage.setItem(KEY + '-prev', localStorage.getItem(KEY) || ''); } catch (e) {} }
+  city = new City((Math.random() * 1e9) | 0, ePick).startTown(); city.dirty = true;
+  cam.x = city.sx0 + 0.5; cam.y = city.sy0 + 0.5; ui.tut = 0; lastPlan = null; if (zoneUI) zoneUI.onCityLoad();
+  save(); push(); $('earth').hidden = true; $('panel').hidden = true; payLabel(); toast('🌏 ' + TERN[ePick.ter] + 'に町ができた');
+});
+$('eSkip').addEventListener('click', function () { $('earth').hidden = true; });
+$('newEarth').addEventListener('click', function () { earthOpen('new'); });
+$('usePrev').addEventListener('click', function () {   // 前の町と今の町を入れかえる（どちらも消さない）
+  var prev = localStorage.getItem(KEY + '-prev'); if (!prev) return;
+  var o = null; try { o = JSON.parse(prev); } catch (e) {} var c = o && o.city && City.fromSave(o.city); if (!c) return;
+  localStorage.setItem(KEY + '-prev', localStorage.getItem(KEY) || ''); city = c; city.dirty = true; if (o.cam) cam = o.cam;
+  if (zoneUI) zoneUI.onCityLoad(); lastPlan = null; save(); push(); $('panel').hidden = true; payLabel(); toast('前の町にもどした（いまの町は「前の町」に）');
+});
+addEventListener('resize', function () { if (!$('earth').hidden) earthDraw(); });
 
 /* ---------- 画面 ---------- */
 function resize() {
@@ -229,7 +290,8 @@ ground.width = W * TS; ground.height = H * TS;
 function hash(i, k) { var h = (i * 374761393 + k * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 function drawGround() {
   var g = ground.getContext('2d');
-  g.fillStyle = '#cfe7b0'; g.fillRect(0, 0, ground.width, ground.height);
+  var bt = city.place ? city.place.ter : 2;
+  g.fillStyle = bt === 4 ? '#eedfb2' : bt === 5 ? '#d6dcc0' : bt === 3 ? '#c5e0a6' : '#cfe7b0'; g.fillRect(0, 0, ground.width, ground.height);   // 土地の色（砂漠・山・森）
   for (var i = 0; i < N; i++) {           // 草のむら
     var x = i % W, y = (i / W) | 0;
     if (hash(i, 1) < 0.3) { g.fillStyle = hash(i, 2) < 0.5 ? '#c6e0a6' : '#d8edbd'; g.beginPath(); g.arc((x + hash(i, 3)) * TS, (y + hash(i, 4)) * TS, TS * (0.5 + hash(i, 5)), 0, 7); g.fill(); }
@@ -247,6 +309,10 @@ function drawGround() {
       // となりの水とつなぐ
       for (var d = 0; d < 2; d++) { var n = city.nb(j, d); if (n >= 0 && city.terr[n] === 1) g.fillRect((jx + (d === 0 ? 0.5 : pad)) * TS, (jy + (d === 1 ? 0.5 : pad)) * TS, (d === 0 ? 1 : 1 - 2 * pad) * TS, (d === 1 ? 1 : 1 - 2 * pad) * TS); }
     }
+  }
+  for (var rk = 0; rk < N; rk++) if (city.terr[rk] === 2) {   // 岩山
+    g.fillStyle = hash(rk, 7) < 0.5 ? '#b5a690' : '#a8987f'; g.beginPath();
+    if (g.roundRect) g.roundRect((rk % W + 0.04) * TS, (((rk / W) | 0) + 0.04) * TS, TS * 0.92, TS * 0.92, TS * 0.3); else g.rect((rk % W) * TS, ((rk / W) | 0) * TS, TS, TS); g.fill();
   }
   for (var k = 0; k < N; k++) {           // 波の光
     if (city.terr[k] === 1 && hash(k, 9) < 0.18) { g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2; g.beginPath(); var ax = (k % W + 0.3) * TS, ay = (((k / W) | 0) + 0.5) * TS; g.moveTo(ax, ay); g.quadraticCurveTo(ax + 5, ay - 3, ax + 10, ay); g.stroke(); }
@@ -850,7 +916,7 @@ addEventListener('resize', resize);
 document.addEventListener('visibilitychange', function () { if (document.hidden) { save(); push(); } });
 pull(myId(), false).then(function (got) { if (got) toast('サーバーの町を読みこんだ'); else push(); });
 addEventListener('pagehide', save);
-if (!localStorage.getItem(KEY)) cam.z = Math.max(22, Math.min(40, Math.min(vw, vh) / 14));
+if (!localStorage.getItem(KEY)) { cam.z = Math.max(22, Math.min(40, Math.min(vw, vh) / 14)); earthOpen('first'); }
 clampCam(); hud(); payLabel();
 requestAnimationFrame(frame);
 window.__city = function () { return city; };
