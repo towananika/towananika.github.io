@@ -6029,9 +6029,88 @@
       "eng7": 2,
       "posts7": 2,
       "source": "auto"
+    },
+    {
+      "date": "2026-12-13",
+      "channel": "hiyoko",
+      "platform": "TT",
+      "followers": 193,
+      "hearts": 2289,
+      "videos": 220,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-13",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 385,
+      "following": 262,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-13",
+      "channel": "nacha",
+      "platform": "TT",
+      "followers": 55,
+      "hearts": 3709,
+      "videos": 166,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-13",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 123,
+      "following": 70,
+      "views7": 597,
+      "eng7": 35,
+      "posts7": 7,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-13",
+      "channel": "nacha",
+      "platform": "YT",
+      "followers": 32,
+      "videos": 165,
+      "views": 20061,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-13",
+      "channel": "reel",
+      "platform": "X",
+      "followers": 776,
+      "following": 838,
+      "views7": 140,
+      "eng7": 20,
+      "posts7": 7,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-13",
+      "channel": "ret",
+      "platform": "X",
+      "followers": 372,
+      "following": 2165,
+      "views7": 0,
+      "eng7": 0,
+      "posts7": 0,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-13",
+      "channel": "yuyu",
+      "platform": "X",
+      "followers": 31,
+      "following": 22,
+      "views7": 100,
+      "eng7": 4,
+      "posts7": 2,
+      "source": "auto"
     }
   ],
-  "updated": "2026-12-12T11:53:32.099541+00:00",
+  "updated": "2026-12-13T02:01:17.519250+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
@@ -6041,7 +6120,7 @@
     ]
   },
   "daily": {
-    "ran": "2026-12-12T20:52:31+09:00",
+    "ran": "2026-12-13T11:00:10+09:00",
     "ok": 8,
     "failed": [
       "hiyoko X: この7日の投稿の数が取れなかった（フォロワーは記録）",
