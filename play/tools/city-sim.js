@@ -99,6 +99,37 @@ console.table(res);
   const c2 = City.fromSave(JSON.parse(JSON.stringify(c.toSave())));
   check('住民の経済：町に家賃が入る・税はあなたに入る・税が高いと来る人がへる・歩く人がいる・セーブに残る', c.town.money > 0 && taxed > 0 && c.taxMood < 1 && (c.total.walks || 0) > 0 && c2.taxRate === 0.3, 'tax ' + taxed.toFixed(1) + ' walks ' + c.total.walks + ' town ' + Math.round(c.town.money));
 }
+{ // 区域：v3 のセーブが v4 で読める・区域の税・計画係はいつもの工事を通す・町が買った土地に住民は建てない・セーブに残る
+  const c = new City(21).startTown(); grid(c, 1);
+  for (let s = 0; s < 1500; s++) c.step(0.1);
+  const v3 = c.toSave(); v3.v = 3; delete v3.zones; delete v3.zoneNextId;
+  const m3 = City.fromSave(JSON.parse(JSON.stringify(v3)));
+  check('区域：v3 のセーブも読める（町はそのまま・区域0）', m3 && m3.zoneList().length === 0 && m3.pop() === c.pop() && m3.roadTiles().length === c.roadTiles().length && Math.floor(m3.me.money) === Math.floor(c.me.money));
+  const W = City.W, cells = c.zoneTraceCells([10 * W + 8, 38 * W + 30]);
+  const r = c.zoneSet(null, cells, { name: '中央', taxRate: 0, planner: 'traffic', auto: true });
+  c.taxRate = 0.3; const m0 = c.me.money; c.econ(60);
+  const inside = c.blds.filter(b => b.t === 0 && c.zoneAt(b.i)).length, outside = c.blds.filter(b => b.t === 0 && !c.zoneAt(b.i)).length;
+  check('区域の税 0% は区域の家から取らない（ほかは町の税率）', r.ok && inside > 0 && c.zoneGet(r.zone.id).inc === 0 && (outside === 0 || c.me.money > m0));
+  c.me.money = 5000; const mine = cells.filter(i => c.lotOK(i)).slice(0, 6); mine.forEach(i => c.buyLand(i));
+  const s0 = c.sites.length, p0 = c.plan.length + c.work.length + c.roadTiles().length;
+  for (let s = 0; s < 1200; s++) c.step(0.1);
+  const z = c.zoneStats(r.zone.id);
+  check('計画係が工事を頼む（道路か建物）・支出に記録・町が買った土地に住民の建物なし', z.exp > 0 && (c.plan.length + c.work.length + c.roadTiles().length > p0 || c.sites.length > s0 || z.homes + z.jobs > 0) && mine.every(i => !c.bAt[i] || c.bAt[i].own === 'me') && c.me.money >= 0, 'exp ' + z.exp.toFixed(1));
+  c.zoneConfigure(r.zone.id, { planner: 'green' });
+  const g = City.fromSave(JSON.parse(JSON.stringify(c.toSave())));
+  const gz = g.zoneGet(r.zone.id);
+  check('区域はセーブに残る（名前・税率・計画係・収支）', g && gz && gz.name === '中央' && gz.taxRate === 0 && gz.planner === 'green' && gz.auto && Math.abs(gz.exp - c.zoneGet(r.zone.id).exp) < 1e-9 && g.zoneNextId === c.zoneNextId);
+  const res2 = cells.filter(i => g.zoneIsReserved(i));
+  check('緑の区域の保全マスには住民は建てない', res2.length > 0 && res2.every(i => !g.lotOK(i)));
+}
+{ // 道路工事の取り消し：予定は消え、工事中なら残りのお金がもどる。できた道路は消さない
+  const c = new City(23).startTown(), W = City.W; c.me.money = 1000;
+  let row = -1; for (let y = 2; y < City.H - 2 && row < 0; y++) { let ok = true; for (let x = 2; x < 14; x++) if (!c.canRoad(y * W + x) || c.road[y * W + x]) ok = false; if (ok) row = y; }
+  const tl = []; for (let x = 2; x < 14; x++) tl.push(row * W + x);
+  c.planPath(tl); for (let s = 0; s < 5; s++) c.step(0.1);
+  const m1 = c.me.money, working = c.work.length, n = c.cancelRoads(tl);
+  check('道路工事の取り消し：予定も工事中も消え、工事中の分はお金がもどる', working > 0 && n === tl.length && c.plan.length === 0 && c.work.length === 0 && c.me.money > m1 && tl.every(i => !c.road[i] && !c.planAt[i]), 'もどった ' + (c.me.money - m1));
+}
 check('詰まりっぱなしにならない（最長の待ち 120秒未満）', res.every(r => r.maxWait < 120), res.map(r => r.maxWait).join(','));
 check('エラー0', err === 0);
 check('人口がふえる（全部 100 以上）', res.every(r => r.pop >= 100));
