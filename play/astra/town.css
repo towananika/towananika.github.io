@@ -188,3 +188,18 @@
  .amhero{padding:10px}.amhero small{font-size:12px}
 }
 dialog textarea{width:100%;font:14px/1.5 system-ui;background:#0e2138;border:1px solid #9f875f;border-radius:10px;color:#ffedc0;padding:10px}
+#album{flex:none;background:#173d45;color:#a8f7d8;font-size:14px;border:1px solid #66cfa8;border-radius:20px;padding:4px 12px;margin-right:1.5%}
+#daily{margin-right:8px}
+.stamps{display:flex;justify-content:center;gap:clamp(3px,1vw,9px);margin:10px 0}
+.stamps i{display:grid;place-items:center;width:clamp(27px,9vw,44px);aspect-ratio:1;border-radius:50%;border:1px dashed #8094a6;color:#c7d6e3;font:italic 16px Georgia}
+.stamps .ink{background:radial-gradient(#ffeeb2,#ffc65e);color:#8c4018;box-shadow:inset 0 0 0 3px #ffefa9;border:2px solid #c98739;font-size:22px}
+.again,.roofs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.again .btn{font-size:14px;padding:6px}
+.roofs button{display:grid;justify-items:center;border:1px solid #667383;background:#0d2139;border-radius:14px;padding-bottom:8px}
+.roofs [aria-pressed=true]{border-color:#ffe195;color:#ffe195;background:#194243}
+.roofs button:disabled{opacity:.6}
+.roofs svg{width:min(100px,22vw);height:min(95px,21vw);stroke:none;fill:unset}
+.roof1,body[data-awning="1"] .stall{--canvas:#3fa674;--edge:#16553a}
+.roof2,body[data-awning="2"] .stall{--canvas:#3688db;--edge:#184378}
+.roof3,body[data-awning="3"] .stall{--canvas:#9955cc;--edge:#452675}
+@media(max-width:720px){#album{font-size:12px;margin:0;padding:4px 13px}.weekbar{column-gap:5px}.again .btn{font-size:12px}}

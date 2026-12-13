@@ -30,6 +30,18 @@ const Morning=(()=>{
   function best(date){
     return Math.max(...codes.map(code=>play(date,code).total));
   }
-  return {today,valid,play,best,codes};
+  const awnings=[['レンガ色',0],['若葉',1],['青い海',3],['星空',7]];
+  function ledger(raw,now,stamp=null){
+    const days=[...new Set((Array.isArray(raw?.days)?raw.days:[]).filter(d=>valid(d)&&d<=now))].sort().slice(0,7);
+    const opened=()=>awnings.filter(([,n])=>n<=days.length).length-1;
+    let color=Number.isInteger(raw?.color)&&raw.color>=0&&raw.color<=opened()?raw.color:opened();
+    if(stamp===now&&valid(stamp)&&days.length<7&&!days.includes(stamp)){
+      const old=opened();
+      days.push(now);
+      if(opened()>old)color=opened();
+    }
+    return {days,color};
+  }
+  return {today,valid,play,best,codes,ledger,awnings};
 })();
 if(typeof module!=='undefined')module.exports=Morning;

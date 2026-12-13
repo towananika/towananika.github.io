@@ -40,8 +40,8 @@
 <g fill="url(#wood) #be7636" stroke="#783716" stroke-width="2"><rect x="25" y="35" width="12" height="110" rx="4"/><rect x="142" y="35" width="12" height="110" rx="4"/><rect x="22" y="103" width="135" height="40" rx="5"/>
 <path d="M23 118h133M23 131h133M30 107v36M149 107v36"/><path d="M24 120h131M24 133h131" stroke="#f1aa60"/></g>
 <g fill="#633216"><path d="M31 59h117v37H31z"/></g><use href="#crate" x="27" y="86"/><use href="#crate" x="70" y="86"/><use href="#crate" x="113" y="86"/>
-<path fill="#782619" d="M11 59h158v10q-13 15-26 0-13 15-26 0-13 15-26 0-13 15-26 0-13 15-26 0-13 15-28 0z"/>
-<path fill="url(#roof) #d15238" stroke="#94361b" stroke-width="2" d="M10 59l26-40h108l26 40v7H10z"/>
+<path fill="var(--edge,#782619)" d="M11 59h158v10q-13 15-26 0-13 15-26 0-13 15-26 0-13 15-26 0-13 15-26 0-13 15-28 0z"/>
+<path fill="var(--canvas,url(#roof) #d15238)" stroke="var(--edge,#94361b)" stroke-width="2" d="M10 59l26-40h108l26 40v7H10z"/>
 <path d="M28 35h126M20 46h140" stroke="#ffcb83" opacity=".2" stroke-width="2"/><path fill="#fff0bb" d="M35 64l17-45h17L58 65v4q-10 11-23 0zm43 0l3-45h18l3 45v5q-12 12-24 0zm43 0l-10-45h17l17 45v5q-12 12-24 0z"/>
 <path fill="#ffd26b" stroke="#9e481e" d="M74 118h32v24H74z"/><path fill="#6d3212" d="M90 120l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M11 59h158" stroke="#ffdea3" stroke-width="3"/><circle cx="90" cy="53" r="18" fill="#6f301b" stroke="#ffc754" stroke-width="3"/><path d="M90 40l3 10 10 3-10 3-3 10-3-10-10-3 10-3z" fill="#ffde77"/>
 </symbol>
@@ -62,7 +62,7 @@
 <section class="goals" aria-label="注文の条件">
 <div id="day"></div><div id="targets"></div>
 </section>
-<div class="weekbar"><button id="weekly" data-act="book"></button><button id="daily" hidden>☀ 日替わり朝市</button></div>
+<div class="weekbar"><button id="weekly" data-act="book"></button><button id="daily" hidden>☀ 日替わり朝市</button><button id="album" hidden>朝市手帳</button></div>
 <section id="scene" aria-label="川辺の市場の盤面">
 <div id="land">
 <div class="glints" aria-hidden="true"></div>
@@ -81,7 +81,7 @@
 <button data-act="hint" class="thin">ヒント</button></div>
 <div class="rates"><span id="prices"></span><span id="receipt"></span></div><div id="choices"></div>
 <div id="feedback" role="status"></div>
-<footer><span class="version">v0.7</span><span id="save"></span><button data-act="reset">配置からやり直す</button></footer>
+<footer><span class="version">v0.8</span><span id="save"></span><button data-act="reset">配置からやり直す</button></footer>
 </section>
 </main>
 <dialog id="popup" aria-labelledby="heading"><button data-act="close" aria-label="閉じる" class="close">×</button><h2 id="heading"></h2><div id="content"></div></dialog>
