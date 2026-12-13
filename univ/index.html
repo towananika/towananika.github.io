@@ -29,6 +29,9 @@
 <nav class="tabs" id="tabs" hidden aria-label="Main"></nav>
 <main id="app" aria-live="polite"><div class="sk" role="status" aria-label="読み込み中 · Loading"><i class="sk-pill"></i><i class="sk-h"></i><i class="sk-h w6"></i><i></i><i class="w8"></i><i class="sk-btn"></i><div class="sk-row"><i class="sk-card"></i><i class="sk-card"></i><i class="sk-card"></i></div><i class="sk-card"></i><i class="sk-card"></i></div></main>
 <noscript><p class="nojs">このページは JavaScript で動きます。</p></noscript>
+<!-- 科目のファイル・ui.js・app.js・sync.js はこの template の中に、読む順に足す（load.js が順に読む）。
+     まだ来ていない月の版（data/ed/<名前>-YYYY-MM.js で、今月より先）は、その月になるまで読まない（2026-12-13、読み込みを速く） -->
+<template id="tw-js">
 <script src="data/zh.js"></script>
 <script src="data/en.js"></script>
 <script src="data/c-eng120.js"></script>
@@ -233,5 +236,7 @@
 <script src="ui.js"></script>
 <script src="app.js"></script>
 <script type="module" src="sync.js"></script>
+</template>
+<script src="load.js"></script>
 </body>
 </html>

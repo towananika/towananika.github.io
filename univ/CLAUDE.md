@@ -5,6 +5,7 @@
 ## どこに何があるか
 - 大学のサイト：トップ `/univ/` と `about/` 大学案内・`academics/` 学部と学科・`admissions/` 入学・`students/` 在学生の方へ（2026-12-06 に `life/` 学生生活から改名、`life/` は転送。5つのまとめ＋その下の項目は `students/<まとめ>/<項目>/`）・`news/` お知らせ。中身は `app.js` の `uniSite`、お知らせは `NEWS`。
 - 科目は `data/`（英語は `en.js`、教養は `la.js` と `c-<科目>.js`、学科は `depts.js`）。
+- 読むファイルは `index.html` の `<template id="tw-js">` の中に、読む順に足す（`load.js` が順に読む。2026-12-13）。まだ来ていない月の版 `data/ed/<名前>-YYYY-MM.js` は、その月になるまで読まない（読み込みが約半分に）。
 - 記録はブラウザの localStorage `towana-lang-v1`（キーの名前は移す前のまま）。ログインした人だけ Firestore `langProgress/{uid}` に写す（`CLOUD.md`）。
 - サービスワーカーの写しは `towana-univ-vNN`。
 - 決まりと経緯は `METHOD.md`、科目のテーマは `THEMES.md`。
