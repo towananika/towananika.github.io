@@ -6,12 +6,14 @@
 - できごとを足したら `node play/tools/sim.js 500` で確かめる（エラー0・一度も出ないできごと0・結末4種以上で終了コード0）。そのあと check-page。
 - 決まり：会員登録・広告・課金・ログインなし。遊ぶ間に AI を呼ばない。記録は端末だけ。既存のゲームの名前・絵・キャラは写さない。
 - 物語の軸：社会のゆがみで個人が受けた不運（`shock`）と、制度や人の支え（`help`）。メモリ hibiki-fun-project の物語テーマと同じ方向。
+- `city/`：CITY 都市をつくる（2026-12-13、Trafficity を手本にした遊びのしくみだけ。名前・絵は写さない）。中身は `city/city.js`（画面なし・node でも動く：地形、道路・車線・信号、車1台ずつの列と A*、町の育ち、セーブ `toSave`/`fromSave`/`migrate`）、画面は `city/index.html`（平らな2D canvas）。セーブは `play-city-v1`。**セーブは更新しても消さない**：形を変えたら `SAVE_VER` を上げ `migrate` に変換を足す。企画 `/mnt/project-files/fun/city-plan.md`。本人は「サーバーにのせる」形を希望（次：町のデータを hibiki-sync worker に置く。ログインなしの端末ID）。
+- CITY を変えたら `node play/tools/city-sim.js 600` で確かめる（エラー0・人口100以上・車が着く・混む・セーブして読める）。
 - REBIRTH・WORLD はまだ（準備中）。
 
 ## AIL
 ```
 ail@0.4 doc:play asof:2026-12-13
-claim: /play = LIFE(作った)+REBIRTH,WORLD(準備中) | src: user play_game_plan.md; 2026-12-13 card「LIFE から」 | conf: high
+claim: /play = LIFE+CITY(作った)+REBIRTH,WORLD(準備中) | src: user play_game_plan.md; 2026-12-13 card「LIFE から」 | conf: high
 claim: test = sim.js 500人生: err0, 40できごと全部出る, 結末5種, 寿命平均73, 選択平均30 | src: node play/tools/sim.js 500 (2026-12-13) | conf: high
 claim: rating = 6項目100点, 90+重点 80+継続 70+改善 60+再利用 | src: play_game_plan.md §9 | conf: high
 ```
