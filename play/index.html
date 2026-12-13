@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="とわなにかのあそび場。人生を生きる・自分を強くする・世界を創る。">
+<meta name="theme-color" content="#16182a">
+<title>あそび場 /play | とわなにか</title>
+<style>
+:root{--bg:#16182a;--panel:#212440;--tile:#2b2f52;--line:#3c4170;--ink:#f4f5ff;--sub:#aab0d6;--acc:#ffb86b;--acc-ink:#2b1700;
+  --f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.65 var(--f);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+a{color:var(--acc)}
+.wrap{max-width:620px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:26px;margin:14px 0 2px;text-align:center}
+.lead{text-align:center;color:var(--sub);margin:0 0 18px}
+.game{display:block;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;text-decoration:none;color:var(--ink)}
+.game h2{margin:0;font-size:22px;letter-spacing:.1em}
+.game h2 small{font-size:13px;letter-spacing:0;color:var(--sub);margin-left:8px}
+.game p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.game .tag{display:inline-block;font-size:12px;border-radius:10px;padding:1px 8px;margin-top:8px;background:var(--acc);color:var(--acc-ink);font-weight:700}
+.game.soon{opacity:.55}
+.game.soon .tag{background:var(--tile);color:var(--sub)}
+.rate{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:20px 0}
+.rate h3{margin:0 0 6px;font-size:17px}
+.row{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
+.row span{flex:1 1 170px;font-size:14px}
+.row span small{color:var(--sub)}
+.row .opts{display:flex;gap:4px}
+.row .opts button{width:36px;height:32px;border-radius:9px;background:var(--tile);border:1px solid var(--line);font-size:14px}
+.row .opts button.on{background:var(--acc);color:var(--acc-ink);font-weight:700}
+.total{font-size:20px;font-weight:700;text-align:center;margin:10px 0 4px}
+.small{font-size:12.5px;color:var(--sub)}
+textarea{width:100%;min-height:60px;background:var(--tile);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;font-size:14px;padding:8px}
+.btn{display:block;width:100%;background:var(--acc);color:var(--acc-ink);font-weight:700;border-radius:12px;padding:11px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>あそび場</h1>
+  <p class="lead">人生を生きる。自分を強くする。世界を創る。</p>
+
+  <a class="game" href="life/">
+    <h2>LIFE<small>人生を生きる</small></h2>
+    <p>ランダムな国と家に生まれ、選びながら一生を歩く。最後に自分の物差しで振り返る。</p>
+    <span class="tag" id="lifeTag">あそぶ</span>
+  </a>
+  <div class="game soon">
+    <h2>REBIRTH<small>進化する戦士</small></h2>
+    <p>戦って育ち、能力の組み合わせで自分だけの強さを見つける。</p>
+    <span class="tag">準備中</span>
+  </div>
+  <div class="game soon">
+    <h2>WORLD<small>世界を創造する</small></h2>
+    <p>何もない世界から、生命と文明が生まれるのを眺め、ときどき手を入れる。</p>
+    <span class="tag">準備中</span>
+  </div>
+
+  <section class="rate" id="rate-life">
+    <h3>LIFE を評価する（100点）</h3>
+    <p class="small">遊んだあとに、1〜5で押す。ジャンルが好きかどうかと、作りの良し悪しは分けて考える。記録はこの端末だけに残る。</p>
+    <div id="rows"></div>
+    <div class="total" id="total">— 点</div>
+    <textarea id="memo" placeholder="楽しかった場面・つかれた・たいくつ・操作で困ったこと など"></textarea>
+    <button class="btn" id="saveRate">記録する</button>
+    <p class="small" id="hist"></p>
+  </section>
+</div>
+<script>
+(function(){
+'use strict';
+const $=(id)=>document.getElementById(id);
+const ITEMS=[['fun','遊んでいる間の楽しさ',20],['after','遊び終わった後の満足感',25],['again','また遊びたい気持ち',20],['immerse','没入感',10],['fit','自分に合っている感覚',15],['time','時間に対する満足度',10]];
+const KEY='play-rating-v1';
+let db; try{ db=JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ db={}; }
+const cur={};
+function score(){ let t=0,n=0; for(const [k,,w] of ITEMS){ if(cur[k]){ t+=(cur[k]-1)/4*w; n++; } } return n===ITEMS.length?Math.round(t):null; }
+function band(p){ return p>=90?'重点開発候補':p>=80?'継続開発候補':p>=70?'改善・再検証':p>=60?'よい要素を再利用':'参考として保管'; }
+function draw(){
+  $('rows').innerHTML=ITEMS.map(([k,n,w])=>`<div class="row"><span>${n} <small>${w}点</small></span><div class="opts">${[1,2,3,4,5].map(v=>`<button data-k="${k}" data-v="${v}" class="${cur[k]===v?'on':''}">${v}</button>`).join('')}</div></div>`).join('');
+  const p=score(); $('total').textContent=p==null?'— 点':`${p} 点・${band(p)}`;
+  const h=(db.life||[]).slice(-5).reverse(); $('hist').textContent=h.length?'これまで：'+h.map(x=>`${x.date} ${x.score}点`).join(' / '):'';
+}
+$('rows').onclick=(e)=>{ const b=e.target.closest('button[data-k]'); if(!b) return; cur[b.dataset.k]=+b.dataset.v; draw(); };
+$('saveRate').onclick=()=>{
+  const p=score(); if(p==null){ $('total').textContent='6つとも押してください'; return; }
+  (db.life=db.life||[]).push({date:new Date().toISOString().slice(0,10),score:p,items:{...cur},memo:$('memo').value.trim()});
+  try{ localStorage.setItem(KEY,JSON.stringify(db)); }catch(e){}
+  $('memo').value=''; for(const k in cur) delete cur[k]; draw(); $('total').textContent=`記録しました（${p}点）`;
+};
+try{ const sv=JSON.parse(localStorage.getItem('play-life-v1')); if(sv&&sv.cur&&!sv.cur.dead) $('lifeTag').textContent=`つづきから（${sv.cur.age}歳）`; }catch(e){}
+draw();
+})();
+</script>
+</body>
+</html>
