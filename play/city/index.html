@@ -75,6 +75,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <a class="pill back" href="../">←</a>
   <div class="pill stage" id="stage">村<small>bmw</small></div>
   <div class="pill stats">
+    <div title="ゲームの日付（現実1分＝ゲーム1週間）"><span>日付</span><b id="date"></b></div>
     <div><span>人口</span><b id="pop">0</b></div>
     <div hidden><span>仕事</span><b id="jobs">0</b></div>
     <div title="町の財布（家賃が入り、道路の維持費が出る）"><span>町</span><b id="town">0</b></div>
@@ -530,7 +531,7 @@ function info(i, say) {
   var close = ['とじる', function () { $('sheet').hidden = true; }];
   if (city.terr[i] === 1 && !city.road[i]) return sheet('<h4>川・池</h4><p class="reg">登記できない土地</p>', [close]);
   if (ow === 'road') return sheet('<h4>道路' + (city.road[i] === 2 ? '（2車線）' : '') + (city.sig[i] ? '・信号' : '') + '</h4><p class="reg">登記：町のもの（だれでも使える）</p>', [close]);
-  if (st) return sheet('<h4>工事中</h4><p class="reg">' + (st.own === 'me' ? 'あなたが建てている' : '町の人が建てている') + '・' + Math.round(st.prog / st.need * 100) + '%</p>', [close]);
+  if (st) return sheet('<h4>工事中</h4><p class="reg">' + (st.own === 'me' ? 'あなたが建てている' : '町の人が建てている') + '・' + Math.round(st.prog / st.need * 100) + '%・あと' + dur(Math.max(0, st.need - st.prog) / City.DAY / City.timeScale) + '</p>', [close]);
   if (ow === 'town') return sheet('<h4>空いた土地</h4><p class="reg">登記：町の土地・' + lp + '金で買える</p>' + sayH + '<p class="reg">買うと、町の人はここに建てられない。あなたが建てられる。</p>',
     [['買う ' + lp + '金', function () { var r = city.buyLand(i); info(i, r === 'ok' ? '登記した。ここはあなたの土地。' : 'お金が足りない。'); }, true], close]);
   if (ow === 'me' && !b) return sheet('<h4>あなたの土地</h4><p class="reg">登記：あなた</p>' + sayH + '<p class="reg">🏠建物モードで建てられる。</p>', [close]);
@@ -569,7 +570,7 @@ function buildAt(i, t) {
   var b = city.bAt[i];
   if (b && b.own === 'me') {
     var r0 = city.orderUpgrade(b);
-    if (r0 === 'ok') toast('あなたの建物を ' + b.lv + '→' + (b.lv + 1) + '段階に。工事中…');
+    if (r0 === 'ok') toast('あなたの建物を ' + b.lv + '→' + (b.lv + 1) + '段階に。工事 ' + dur(City.BDAYS[b.lv + 1]));
     else if (r0 === 'cap') toast(city.stage() < 1 ? '2段階は「町」になってから' : city.stage() < 2 ? '3段階は「市」になってから' : 'これ以上は高くできない');
     else if (r0 === 'poor') toast('お金が足りない（' + City.COST[b.t][b.lv + 1] + '金 いる）');
     else if (r0 === 'busy') toast('あなたは今ほかの工事中。終わったら次へ');
@@ -577,7 +578,7 @@ function buildAt(i, t) {
   }
   if (b) { toast('ここは町の人の建物（★はあなたの建物）'); return; }
   var r = city.orderBuild(i, BUILD[t][0], BUILD[t][1]);
-  if (r === 'ok') { toast(NAMES[t] + 'を建てはじめた（' + City.COST[BUILD[t][0]][1] + '金）'); if (navigator.vibrate) navigator.vibrate(8); }
+  if (r === 'ok') { toast(NAMES[t] + 'を建てはじめた（' + City.COST[BUILD[t][0]][1] + '金・工事 ' + dur(City.BDAYS[1]) + '）'); if (navigator.vibrate) navigator.vibrate(8); }
   else if (r === 'poor') toast('お金が足りない（' + City.COST[BUILD[t][0]][1] + '金 いる）。あなたの建物の売り上げでたまる');
   else if (r === 'busy') toast('あなたは今ほかの工事中。終わったら次へ');
   else toast('建てられるのは、道のとなりの空いた土地（オレンジの点）');
@@ -641,7 +642,8 @@ function up(e) {
 }
 function orderRoad(tl) {
   var money = city.planMoney(tl), n = city.planPath(tl);   // 道路は工事の予定になる（作業員が1マスずつ作る）
-  if (n) toast('道路の工事を頼んだ：' + n + 'マス・約' + money + '金（材料＋作業代）');
+  var days = 0; tl.forEach(function (i) { if (city.planAt[i]) days += city.tileCost(i).days; });
+  if (n) toast('道路の工事を頼んだ：' + n + 'マス・約' + money + '金・' + dur(days / Math.max(1, Math.min(n, city.crews()))) + '（作業員 ' + city.crews() + '班）');
   if (n) { ui.roads = (ui.roads || 0) + n; lastPlan = tl.slice(); if (navigator.vibrate) navigator.vibrate(8); }
 }
 function askClear(pv) {   // 道の上の建物：立ち退き料を見せて、こわすか聞く
@@ -722,6 +724,10 @@ $('bar').addEventListener('click', onBar); $('sub').addEventListener('click', on
 
 /* ---------- 文字 ---------- */
 var tT = 0;
+function dur(days) {   // 工事の目安：ゲームの日数（現実の時間）
+  var g = days >= 60 ? '約' + Math.round(days / 30) + 'か月' : '約' + Math.round(days) + '日', r = days * City.DAY * City.timeScale;
+  return g + '（現実' + (r >= 3600 ? '約' + (r / 3600).toFixed(1) + '時間' : r >= 60 ? '約' + Math.round(r / 60) + '分' : Math.round(r) + '秒') + '）';
+}
 function toast(s) { var t = $('toast'); t.textContent = s; t.classList.add('show'); clearTimeout(tT); tT = setTimeout(function () { t.classList.remove('show'); }, 2600); }
 function splash(a, b) {
   $('spT').textContent = a; $('spS').textContent = b; $('splash').classList.add('show');
@@ -731,7 +737,7 @@ var STAGE_MSG = ['', '2車線の道と、川にかける橋が使える', '20階
 function hud() {
   var st = city.stage(), pop = city.pop();
   $('stage').innerHTML = City.STAGES[st].name + '<small>bmw</small>';
-  $('pop').textContent = pop; $('town').textContent = Math.floor(city.town.money) + '金'; $('jobs').textContent = city.jobs(); $('money').textContent = Math.floor(city.me.money);
+  $('date').textContent = city.dateText(); $('pop').textContent = pop; $('town').textContent = Math.floor(city.town.money) + '金'; $('jobs').textContent = city.jobs(); $('money').textContent = Math.floor(city.me.money);
   var j = Math.round((city.delay || 0) * 100);
   $('jam').textContent = j + '%';
   var bar = $('jamBar'); bar.style.width = Math.min(100, j) + '%';
