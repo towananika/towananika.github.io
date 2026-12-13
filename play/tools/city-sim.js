@@ -67,6 +67,17 @@ console.table(res);
   const noWay = left.filter(x => !c.findPath(x.path[x.k + 1], x.path[x.path.length - 1])).length;
   check('消えた道の車も、道があれば別の道で着く（残りは道がなくて待つ車だけ）', left.length === noWay && c.total.trips > t0, 'のこり ' + left.length + '・道なし ' + noWay);
 }
+{ // カーブ道路：ナナメでつながる・X に交わらない・セーブに残る・古い版（v2）も読める
+  const c = new City(11), W = City.W, at = (x, y) => y * W + x;
+  [[5,5],[6,6],[7,7],[8,7],[9,7],[10,8]].forEach(([x, y]) => c.placeRoad(at(x, y)));
+  const ok = c.linkDiag(at(5,5), 5) && c.linkDiag(at(6,6), 5) && c.linkDiag(at(9,7), 5);
+  const p = c.findPath(at(5,5), at(10,8));
+  c.placeRoad(at(6,5)); c.placeRoad(at(5,6));
+  const x = !c.linkDiag(at(6,5), 6);
+  const r = City.fromSave(JSON.parse(JSON.stringify(c.toSave())));
+  const v2 = c.toSave(); v2.v = 2; delete v2.dg;
+  check('カーブ道路：ナナメでつながり、車の道になる・X には交わらない・セーブに残る', ok && p && p.length === 6 && x && r.dg[at(6,6)] === c.dg[at(6,6)] && City.fromSave(v2).dg[at(6,6)] === 0, p && p.join(','));
+}
 check('詰まりっぱなしにならない（最長の待ち 120秒未満）', res.every(r => r.maxWait < 120), res.map(r => r.maxWait).join(','));
 check('エラー0', err === 0);
 check('人口がふえる（全部 100 以上）', res.every(r => r.pop >= 100));
