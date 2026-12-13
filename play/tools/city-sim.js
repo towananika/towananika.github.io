@@ -143,6 +143,27 @@ console.table(res);
   check('時間：1分で7日・家は約230日（現実約33分）・道路1マスは5日〜', Math.floor(c.days()) === 7 && c.dateText() === '1年目 1月8日' && Math.round(st.need / 60) === 33 && !c.bAt[lot] && road.days >= 5, c.dateText() + ' 家 ' + Math.round(st.need / 60) + '分');
   City.timeScale = sc;
 }
+{ // 老朽化・修繕・引っ越し・需要と供給の家賃
+  const c = new City(31).startTown(); grid(c, 1);
+  for (let s = 0; s < 2000; s++) c.step(0.1);
+  const v4 = c.toSave(); v4.v = 4; v4.b = v4.b.map(a => a.slice(0, 6)); delete v4.rm;
+  const m4 = City.fromSave(JSON.parse(JSON.stringify(v4)));
+  check('v4 のセーブも読める（みな満室・新品から）', m4 && m4.blds.length === c.blds.length && m4.blds.every(b => b.cond === 1) && m4.vacancy().free === 0);
+  const h = c.blds.find(b => b.t === 0 && b.own !== 'me'); h.m = 0; h.cond = 1;
+  const poor = { t: 0, lv: 1, own: 0, m: 0, cond: 1 }; c.aging(poor, 360 * 5, 0);
+  const kept = { t: 0, lv: 1, own: 0, m: 0, cond: 0.8 }; c.aging(kept, 360, 1);
+  check('修繕費を払わないと古びる（5年で約25%）・払えば直る', Math.abs(poor.cond - 0.75) < 0.01 && kept.cond > 0.8);
+  // 仕事がなくなると払えない → 安い家へ引っ越すか町を出る
+  const p0 = c.pop(); c.blds.filter(b => b.t === 1).forEach(b => { c.bAt[b.i] = null; }); c.blds = c.blds.filter(b => b.t === 0);
+  c.blds.forEach(b => { b.m = 0; }); for (let k = 0; k < 20; k++) c.econ(3);
+  check('所得で払えない住民は引っ越す・町を出る（空き部屋ができる）', c.pop() < p0 && ((c.total.left || 0) + (c.total.moved || 0)) > 0 && c.vacancy().free > 0, 'pop ' + p0 + '→' + c.pop() + ' moved ' + (c.total.moved || 0) + ' left ' + (c.total.left || 0));
+  for (let k = 0; k < 200; k++) c.econ(3); const highVac = c.rentMul;
+  const d = new City(32).startTown(); grid(d, 1); for (let s = 0; s < 2000; s++) d.step(0.1);
+  d.blds.forEach(b => { if (b.t === 1) b.lv = 3; }); for (let k = 0; k < 60; k++) d.econ(3);
+  check('家賃は需要と供給：空きが多いと下がり、仕事が多く満室だと上がる・土地の値段も動く', highVac < 1 && d.rentMul > 1 && d.landPrice() !== c.landPrice(), 'rent ' + highVac.toFixed(2) + ' / ' + d.rentMul.toFixed(2));
+  const r = City.fromSave(JSON.parse(JSON.stringify(c.toSave())));
+  check('住んでいる人・建物の状態・家賃の倍率はセーブに残る', r.pop() === c.pop() && Math.abs(r.rentMul - c.rentMul) < 0.01);
+}
 check('詰まりっぱなしにならない（最長の待ち 120秒未満）', res.every(r => r.maxWait < 120), res.map(r => r.maxWait).join(','));
 check('エラー0', err === 0);
 check('人口がふえる（全部 100 以上）', res.every(r => r.pop >= 100));
