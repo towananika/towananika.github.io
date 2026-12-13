@@ -21,7 +21,7 @@ var POP = [0, 4, 12, 30], JOBS = [0, 5, 14, 34];
 var STAGES = [
   { name: '村', pop: 0 }, { name: '町', pop: 100 }, { name: '市', pop: 600 }, { name: '大都市', pop: 2000 }
 ];
-var SAVE_VER = 8;
+var SAVE_VER = 9;
 // 建物はキャラが自分のお金と手間で建てる（本人 2026-12-13）。[種類][段階] = お金、TIME = 手間（秒）
 var COST = [[0, 30, 80, 200], [0, 40, 100, 240]];
 /* 時間（本人 2026-12-13「時間システムを導入。道路をしくとか、建物をたてるときの本当にかかる時間の目安を適用する」、カード「現実1分＝ゲーム1週間」）
@@ -177,7 +177,7 @@ function City(seed, place) {
   this.plan = []; this.planAt = new Uint8Array(N); this.pdg = new Uint8Array(N); this.work = [];
   this.me.pay = 1.2;                                            // あなたが出す給料（0.9 安め・1.2 ふつう・1.5 高め）
   this.waitWhy = '';
-  this.town = { money: 100, inc: 0, exp: 0 }; this.taxRate = 0; this.taxMood = 1; this.tax = { biz: 0, prop: 0, car: 0 }; this.taxIn = { inc: 0, biz: 0, prop: 0, car: 0 }; this.walkers = [];   // 町の財布・税・歩く人
+  this.town = { money: 100, inc: 0, exp: 0 }; this.taxRate = 0; this.taxMood = 1; this.tax = { biz: 0, prop: 0, car: 0, inh: 0 }; this.taxIn = { inc: 0, biz: 0, prop: 0, car: 0, inh: 0 }; this.walkers = [];   // 町の財布・税・歩く人
 }
 var P = City.prototype;
 
@@ -534,7 +534,7 @@ P.finishSite = function (st) {
   if (st.b) { if (this.bAt[st.b.i] === st.b) { if (st.b.t === 0) st.b.occ = occ(st.b) + POP[st.lv] - POP[st.b.lv]; st.b.lv = st.lv; st.b.born = this.time; st.b.cond = 1; } }
   else {
     this.cover(this.siteAt, st.i, st.s, null);
-    var nb = { i: st.i, t: st.t, lv: st.lv, born: this.time, kind: st.kind, m: 5, own: st.own === 'me' ? 'me' : 0, occ: st.t === 0 ? POP[st.lv] : 0, cond: 1, s: st.s };
+    var nb = { i: st.i, t: st.t, lv: st.lv, born: this.time, kind: st.kind, m: 5, own: st.own === 'me' ? 'me' : 0, occ: st.t === 0 ? POP[st.lv] : 0, cond: 1, s: st.s, age: st.t === 0 ? 25 + this.r() * 20 : undefined };
     if (st.own === 'me') this.cover(this.landMe, st.i, st.s, 1);
     this.blds.push(nb); this.cover(this.bAt, st.i, st.s, nb); this.dirty = true;
   }
@@ -620,7 +620,7 @@ P.econ = function (dt) {
   var days = Math.max(0, dt) / DAY, moves = [];
   /* 税の種類（本人 2026-12-13「税を詳細に加える。また、車販売とかに税を上げ、車を抑えることもできる」）：
      所得税 taxRate（住民の給料）・事業税 tax.biz（店・工場のもうけ）・固定資産税 tax.prop（建物の値打ち、持ち主が払う）・車の税 tax.car（車を使う通勤ごと。高いと車を使う人がへる） */
-  var TX = this.tax || (this.tax = { biz: 0, prop: 0, car: 0 }), got = { inc: 0, biz: 0, prop: 0 };
+  var TX = this.tax || (this.tax = { biz: 0, prop: 0, car: 0, inh: 0 }), got = { inc: 0, biz: 0, prop: 0, inh: 0 };
   var bizT = Math.max(0, Math.min(0.3, TX.biz || 0)), propT = Math.max(0, Math.min(0.3, TX.prop || 0));
   this.bizMood = 1 - bizT * (0.5 / 0.3);                        // 事業税が高いと店・工場がふえにくい（30%で0.5倍）
   var townInc = 0, me = 0, give = function (bb, v) {
@@ -653,13 +653,14 @@ P.econ = function (dt) {
     this.aging(wb, days, need > 0 ? pay / need : 1);
   }
   for (i = 0; i < moves.length; i++) this.moveOut(moves[i]);
+  if (days > 0) for (i = 0; i < homes.length; i++) me += this.life(homes[i][0], days / 360, got);
   var rts = this.roadTiles(), townExp = rts.length * 0.03 * scale;          // 道路の維持費
   if (zn && this.town.money + townInc >= townExp) for (i = 0; i < rts.length; i++) this.zoneRecordMoney(rts[i], 0, 0.03 * scale);
   this.town.money = Math.max(0, this.town.money + townInc - townExp);
   this.me.money = Math.max(0, this.me.money + me);
   var ti = this.taxIn || (this.taxIn = { inc: 0, biz: 0, prop: 0, car: 0 }), ta = 1 - Math.pow(0.9, scale * 20);
   ti.inc += (got.inc / scale - ti.inc) * ta; ti.biz += (got.biz / scale - ti.biz) * ta; ti.prop += (got.prop / scale - ti.prop) * ta;
-  ti.car += ((this.carGot || 0) / scale - ti.car) * ta; this.carGot = 0;
+  ti.car += ((this.carGot || 0) / scale - ti.car) * ta; this.carGot = 0; ti.inh = (ti.inh || 0) + (got.inh / scale - (ti.inh || 0)) * ta;
   var a = 1 - Math.pow(0.9, scale * 20);
   this.town.inc += (townInc / scale - this.town.inc) * a; this.town.exp += (townExp / scale - this.town.exp) * a;
 };
@@ -670,6 +671,24 @@ var AGE_DAYS = 20 * 360;           // 手入れしないと約20年でぼろぼ�
 P.aging = function (b, days, frac) {   // frac（0〜1）＝修繕費を払えた割合。全部払えば古びず、少しずつ直る
   if (b.cond === undefined) b.cond = 1;
   b.cond = Math.max(0, Math.min(1, b.cond - days / AGE_DAYS * (1 - frac) + (frac >= 1 ? days / AGE_DAYS * 0.5 : 0)));
+};
+/* 寿命と世代交代（本人 2026-12-13「キャラは無限に生きるのではない」「税に相続税をついか」）
+   家ごとに世帯主の年齢 b.age（年）。年をとり、80歳をこえるころから亡くなりやすい（平均 約80歳）。亡くなると1人へり、
+   財産（家のお金）は子が相続して、相続税 tax.inh があなたに入る。若い世帯（22〜42歳）には子が生まれる。 */
+P.life = function (b, years, got) {   // → あなたに入る相続税
+  if (b.age === undefined) b.age = 25 + hh(b.i, 7) * 40;
+  if (occ(b) <= 0) { b.age = 30; return 0; }
+  b.age += years;
+  var tax = 0, hz = 0.0005 * Math.exp(0.085 * (b.age - 30));   // 亡くなる率（1年あたり。ゴンペルツの形）
+  if (this.r() < hz * years) {
+    b.occ = occ(b) - 1; this.total.died = (this.total.died || 0) + 1;
+    var t = Math.max(0, Math.min(0.5, (this.tax && this.tax.inh) || 0)), m = Math.max(0, b.m || 0);
+    tax = m * t; b.m = m - tax; if (got) got.inh += tax;
+    b.age = occ(b) > 0 ? Math.max(20, b.age - 28) : 30;   // 子が世帯をつぐ
+  } else if (b.age >= 22 && b.age <= 42 && occ(b) < POP[b.lv] && this.r() < 0.08 * years) {
+    b.occ = occ(b) + 1; this.total.born = (this.total.born || 0) + 1;
+  }
+  return tax;
 };
 P.rentOf = function (b) { return 0.75 * (this.rentMul || 1) * (0.5 + 0.5 * (b.cond === undefined ? 1 : b.cond)) * (1 + 0.15 * (b.lv - 1)); };   // 1人あたりの家賃（1分）
 P.moveOut = function (b) {   // 払えない人：もっと安くて空きのある家へ。なければ町を出る
@@ -831,8 +850,8 @@ P.toSave = function () {
   for (var i = 0; i < N; i++) { road += this.road[i]; if (this.sig[i]) sig.push(i); }
   var dg = []; for (var k = 0; k < N; k++) if (this.dg[k]) dg.push([k, this.dg[k]]);
   return { v: SAVE_VER, seed: this.seed, road: road, sig: sig, dg: dg,
-    b: this.blds.map(function (b) { return [b.i, b.t, b.lv, b.kind, Math.round(b.m || 0), b.own === 'me' ? 1 : 0, occ(b), Math.round((b.cond === undefined ? 1 : b.cond) * 1000), b.s || 1]; }),
-    rm: Math.round((this.rentMul || 1) * 1000) / 1000, tx: { biz: this.tax.biz, prop: this.tax.prop, car: this.tax.car },
+    b: this.blds.map(function (b) { return [b.i, b.t, b.lv, b.kind, Math.round(b.m || 0), b.own === 'me' ? 1 : 0, occ(b), Math.round((b.cond === undefined ? 1 : b.cond) * 1000), b.s || 1, b.age === undefined ? -1 : Math.round(b.age * 10)]; }),
+    rm: Math.round((this.rentMul || 1) * 1000) / 1000, tx: { biz: this.tax.biz, prop: this.tax.prop, car: this.tax.car, inh: this.tax.inh || 0 },
     sites: this.sites.map(function (s) { return [s.i, s.t, s.lv, s.kind, s.own === 'me' ? 1 : 0, Math.round(s.prog), s.b ? 1 : 0, s.s || 1]; }),
     me: { money: Math.floor(this.me.money), pay: this.me.pay }, town: Math.floor(this.town.money), tax: this.taxRate,
     plan: this.plan.slice(), work: this.work.map(function (w) { return w.i; }),
@@ -898,6 +917,10 @@ function migrate(o) {
     o.zones = (o.zones || []).map(function (z) { var c2 = {}; for (var k in z) c2[k] = z[k]; c2.cells = [].concat.apply([], (z.cells || []).map(four)); return c2; });
     o.v = 8;
   }
+  if (o.v === 8) {   // v8 → v9：世帯主の年齢（25〜65歳に散らす）・相続税（0%）
+    o.b = (o.b || []).map(function (a) { a = a.slice(); a[9] = a[1] === 0 ? Math.round((25 + hh(a[0], 7) * 40) * 10) : -1; return a; });
+    if (o.tx) o.tx.inh = 0; o.v = 9;
+  }
   return o;
 }
 City.fromSave = function (o) {
@@ -909,7 +932,7 @@ City.fromSave = function (o) {
   (o.b || []).forEach(function (a) {
     var s2 = a[8] || fp(a[1], a[3] || 0), cl = c.cells(a[0], s2);
     if (!cl || cl.some(function (q) { return c.bAt[q] || c.road[q]; })) return;
-    var b = { i: a[0], t: a[1], lv: a[2], kind: a[3] || 0, born: -9, m: a[4] || 0, own: a[5] ? 'me' : 0, occ: a[1] === 0 ? Math.max(0, Math.min(POP[a[2]], a[6] === undefined ? POP[a[2]] : a[6])) : 0, cond: a[7] === undefined ? 1 : Math.max(0, Math.min(1, a[7] / 1000)), s: s2 }; c.blds.push(b); cl.forEach(function (q) { c.bAt[q] = b; c.tree[q] = 0; });
+    var b = { i: a[0], t: a[1], lv: a[2], kind: a[3] || 0, born: -9, m: a[4] || 0, own: a[5] ? 'me' : 0, occ: a[1] === 0 ? Math.max(0, Math.min(POP[a[2]], a[6] === undefined ? POP[a[2]] : a[6])) : 0, cond: a[7] === undefined ? 1 : Math.max(0, Math.min(1, a[7] / 1000)), s: s2, age: a[9] >= 0 ? a[9] / 10 : undefined }; c.blds.push(b); cl.forEach(function (q) { c.bAt[q] = b; c.tree[q] = 0; });
   });
   c.me = { money: (o.me && o.me.money) || 0, busy: false, pay: (o.me && o.me.pay) || 1.2 };
   (o.work || []).forEach(function (i) { if (i >= 0 && i < N && !c.road[i] && !c.planAt[i] && !c.bAt[i]) { c.planAt[i] = 1; c.work.push({ i: i, prog: 0, need: c.tileCost(i).need }); } });   // 工事中（払いずみ）
@@ -926,7 +949,7 @@ City.fromSave = function (o) {
   for (var j = 0; j < N; j++) if (c.road[j]) c.tree[j] = 0;
   if (o.town !== undefined) c.town.money = o.town; c.taxRate = o.tax || 0;
   c.h = o.h || 1; c.maxStage = o.maxStage || 0; c.total = o.total || c.total; c.time = o.time || 0;
-  c.started = o.started || Date.now(); c.rentMul = o.rm || 1; var tx = o.tx || {}; c.tax = { biz: +tx.biz || 0, prop: +tx.prop || 0, car: +tx.car || 0 };
+  c.started = o.started || Date.now(); c.rentMul = o.rm || 1; var tx = o.tx || {}; c.tax = { biz: +tx.biz || 0, prop: +tx.prop || 0, car: +tx.car || 0, inh: +tx.inh || 0 };
   c.zoneLoad(o);
   return c;
 };
@@ -1171,7 +1194,15 @@ City.DAY = DAY; City.BDAYS = BDAYS; City.timeScale = 1;   // timeScale はテス
 P.days = function () { return this.time / DAY; };
 P.dateText = function () {   // ゲームの日付：1年目1月1日から。1か月30日・1年360日の簡単な暦
   var d = Math.floor(this.days()), y = Math.floor(d / 360) + 1, m = Math.floor(d % 360 / 30) + 1, dd = d % 30 + 1;
-  return y + '年目 ' + m + '月' + dd + '日';
+  return y + '年目 ' + m + '月' + dd + '日 ' + Math.floor((this.days() % 1) * 24) + '時';   // ゲームの時刻（現実1分＝7日なので、1時間は約0.36秒）
+};
+/* お金の数字は漢字圏の書き方（本人 2026-12-13「貨幣単位を万　億など　漢字圏の数字方法にへんこう」）：123456789 → 1億2,345万6,789 */
+City.kan = function (n) {
+  n = Math.floor(+n || 0); var neg = n < 0; n = Math.abs(n);
+  var cm = function (v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }, out = '', U = [['京', 1e16], ['兆', 1e12], ['億', 1e8], ['万', 1e4]];
+  for (var k = 0; k < U.length; k++) { var q = Math.floor(n / U[k][1]); if (q) { out += cm(q) + U[k][0]; n -= q * U[k][1]; } }
+  if (n || !out) out += cm(n);
+  return (neg ? '−' : '') + out;
 };
 City.OFF = OFF; City.W0 = W0; City.GW = GW; City.SC = SC; City.fp = fp;
 City.W = W; City.H = H; City.N = N; City.STAGES = STAGES; City.POP = POP; City.JOBS = JOBS;

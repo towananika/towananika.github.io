@@ -147,7 +147,7 @@ console.table(res);
   c.orderBuild(lot, 0, 0); const st = c.sites.find(x => x.own === 'me');
   for (let s = 0; s < 600; s++) c.step(0.1);   // 現実1分
   const road = c.tileCost(lot + 1);
-  check('時間：1分で7日・家は約230日（現実約33分）・道路1マス（10m）は3日〜', Math.floor(c.days()) === 7 && c.dateText() === '1年目 1月8日' && Math.round(st.need / 60) === 33 && !c.bAt[lot] && road.days >= 3, c.dateText() + ' 家 ' + Math.round(st.need / 60) + '分');
+  check('時間：1分で7日・家は約230日（現実約33分）・道路1マス（10m）は3日〜', Math.floor(c.days()) === 7 && c.dateText().indexOf('1年目 1月8日') === 0 && Math.round(st.need / 60) === 33 && !c.bAt[lot] && road.days >= 3, c.dateText() + ' 家 ' + Math.round(st.need / 60) + '分');
   City.timeScale = sc;
 }
 { // 老朽化・修繕・引っ越し・需要と供給の家賃
@@ -202,6 +202,16 @@ console.table(res);
   check('地球から場所：海はだめ・海ぞいは海・砂漠は木なし・山は岩山（道は引けない）・町ができる・セーブに残る',
     City.placeFrom(E, 0) === null && east > City.H * 3 && cnt(cd, (c, i) => c.tree[i]) === 0 && rock > 50 && !cm.canRoad(rockTile) &&
     cs.pop() > 0 && cd.pop() > 0 && cm.pop() > 0 && r.place.cell === mt.cell && r.terr.every((v, i) => v === cm.terr[i]), 'east ' + east + ' rock ' + rock);
+}
+{ // 寿命・世代交代・相続税：年をとって亡くなる・子が生まれる・相続税はあなたに入る・セーブに残る
+  const c = new City(61).startTown(); grid(c, 1); for (let s = 0; s < 2000; s++) c.step(0.1);
+  c.tax.inh = 0.3; c.blds.forEach((b, k) => { if (b.t === 0) { b.age = k % 2 ? 85 : 30; b.m = 100; if (k % 2 === 0) b.occ = 1; } });
+  const m0 = c.me.money; for (let k = 0; k < 40; k++) c.econ(360 * City.DAY / 4);   // 10年
+  const ages = c.blds.filter(b => b.t === 0 && b.occ > 0).map(b => b.age);
+  check('寿命：年をとって亡くなり子がつぐ・子が生まれる・相続税はあなたに入る', (c.total.died || 0) > 0 && (c.total.born || 0) > 0 && c.taxIn.inh >= 0 && c.me.money > m0 && ages.every(a => a < 100), 'died ' + c.total.died + ' born ' + c.total.born);
+  const r = City.fromSave(JSON.parse(JSON.stringify(c.toSave())));
+  const v8 = City.fromSave(oldSave(6));
+  check('年齢・相続税はセーブに残る・古いセーブには年齢がつく', r.tax.inh === 0.3 && r.blds.filter(b => b.t === 0).every((b, k) => Math.abs(b.age - c.bAt[b.i].age) < 0.1) && v8.blds.filter(b => b.t === 0).every(b => b.age >= 25 && b.age <= 65));
 }
 check('詰まりっぱなしにならない（最長の待ち 120秒未満）', res.every(r => r.maxWait < 120), res.map(r => r.maxWait).join(','));
 check('エラー0', err === 0);
