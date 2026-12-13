@@ -1,6 +1,7 @@
 // CITY のシミュレーション確認：node play/tools/city-sim.js [秒]
 // エラー0・人口がふえる・車が着く・混む交差点で信号が効く、で終了コード0。
 const City = require('../city/city.js');
+City.timeScale = 1 / 300;   // 工事は本当の日数（家は現実約33分）なので、育ちの確認だけ300倍速にする。本当の速さは下の「時間」で確かめる
 const T = +process.argv[2] || 1500;
 let fail = 0;
 function check(name, ok, info) { console.log((ok ? 'OK  ' : 'NG  ') + name + (info ? '  ' + info : '')); if (!ok) fail++; }
@@ -123,12 +124,24 @@ console.table(res);
   check('緑の区域の保全マスには住民は建てない', res2.length > 0 && res2.every(i => !g.lotOK(i)));
 }
 { // 道路工事の取り消し：予定は消え、工事中なら残りのお金がもどる。できた道路は消さない
+  const sc0 = City.timeScale; City.timeScale = 1;
   const c = new City(23).startTown(), W = City.W; c.me.money = 1000;
   let row = -1; for (let y = 2; y < City.H - 2 && row < 0; y++) { let ok = true; for (let x = 2; x < 14; x++) if (!c.canRoad(y * W + x) || c.road[y * W + x]) ok = false; if (ok) row = y; }
   const tl = []; for (let x = 2; x < 14; x++) tl.push(row * W + x);
   c.planPath(tl); for (let s = 0; s < 5; s++) c.step(0.1);
   const m1 = c.me.money, working = c.work.length, n = c.cancelRoads(tl);
   check('道路工事の取り消し：予定も工事中も消え、工事中の分はお金がもどる', working > 0 && n === tl.length && c.plan.length === 0 && c.work.length === 0 && c.me.money > m1 && tl.every(i => !c.road[i] && !c.planAt[i]), 'もどった ' + (c.me.money - m1));
+  City.timeScale = sc0;
+}
+{ // 時間：現実1分＝ゲーム1週間、工事は本当の日数の目安
+  const sc = City.timeScale; City.timeScale = 1;
+  const c = new City(29).startTown(); c.me.money = 999;
+  let lot = -1; for (let i = 0; i < City.N && lot < 0; i++) if (c.lotOK(i, 'me')) lot = i;
+  c.orderBuild(lot, 0, 0); const st = c.sites.find(x => x.own === 'me');
+  for (let s = 0; s < 600; s++) c.step(0.1);   // 現実1分
+  const road = c.tileCost(lot + 1);
+  check('時間：1分で7日・家は約230日（現実約33分）・道路1マスは5日〜', Math.floor(c.days()) === 7 && c.dateText() === '1年目 1月8日' && Math.round(st.need / 60) === 33 && !c.bAt[lot] && road.days >= 5, c.dateText() + ' 家 ' + Math.round(st.need / 60) + '分');
+  City.timeScale = sc;
 }
 check('詰まりっぱなしにならない（最長の待ち 120秒未満）', res.every(r => r.maxWait < 120), res.map(r => r.maxWait).join(','));
 check('エラー0', err === 0);

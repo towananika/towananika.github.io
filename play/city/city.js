@@ -19,7 +19,13 @@ var STAGES = [
 ];
 var SAVE_VER = 4;
 // 建物はキャラが自分のお金と手間で建てる（本人 2026-12-13）。[種類][段階] = お金、TIME = 手間（秒）
-var COST = [[0, 30, 80, 200], [0, 40, 100, 240]], TIME = [0, 6, 12, 20];
+var COST = [[0, 30, 80, 200], [0, 40, 100, 240]];
+/* 時間（本人 2026-12-13「時間システムを導入。道路をしくとか、建物をたてるときの本当にかかる時間の目安を適用する」、カード「現実1分＝ゲーム1週間」）
+   ゲームの1日 = DAY 秒（現実）。工事の日数は本当の目安：一戸建て 着工→完成 約7.6か月（米国勢調査 2024）、
+   集合住宅 約15か月（2019）、20階ほどの建物 約2.5年。道路 1マス（約20m）ふつう5日・木を切ると+2日・橋 45日。 */
+var DAY = 60 / 7;                       // 現実1分 = 7日
+var BDAYS = [0, 230, 450, 900];         // 建物の段階ごとの工事日数
+var TIME = BDAYS.map(function (d) { return d * DAY; });   // 手間（秒）
 var COMP = [0, 15, 40, 100];     // 人の建物をこわす時の立ち退き料
 
 function rng(seed) {
@@ -359,9 +365,9 @@ P.pay = function (b, v) {
 P.tileCost = function (i) {   // 材料・作業の難しさ（川の上の橋は材料も手間も多い、木を切るのも手間）
   var water = this.terr[i] === 1, tree = this.tree[i] === 1;
   var mat = water ? 6 : 1, lab = (water ? 4 : 1) + (tree ? 1 : 0);
-  return { mat: mat, lab: lab, money: Math.ceil(mat + lab * this.me.pay), need: 1.2 * (water ? 3 : 1) * (tree ? 1.3 : 1) };
+  return { mat: mat, lab: lab, money: Math.ceil(mat + lab * this.me.pay), need: ((water ? 45 : 5) + (tree ? 2 : 0)) * DAY * City.timeScale, days: (water ? 45 : 5) + (tree ? 2 : 0) };
 };
-P.crews = function () { return Math.min(4, 1 + Math.floor(this.pop() / 150)); };
+P.crews = function () { return Math.min(8, 2 + Math.floor(this.pop() / 100)); };
 P.market = function () {      // 作業員の給料の相場（町の工事が多いと上がる。ゆっくり上下する）
   var busy = this.sites.length / Math.max(1, this.labor());
   return 0.75 + 0.3 * Math.min(1, busy) + 0.15 * Math.sin(this.time / 90 + (this.seed % 7));
@@ -411,10 +417,10 @@ P.lotOK = function (j, who) {   // 建てられる土地：道のとなりの空
   return false;
 };
 P.cap = function () { var st = this.stage(); return st >= 2 ? 3 : st >= 1 ? 2 : 1; };
-P.labor = function () { return 2 + Math.floor(this.pop() / 80); };   // 同時に工事できる町の人手
+P.labor = function () { return 4 + Math.floor(this.pop() / 15); };   // 同時に工事できる町の人手（工事は本当の日数なので、同時にたくさん建てる）
 P.startSite = function (i, t, lv, kind, own, by, b) {
   var cost = COST[t][lv];
-  var st = { i: i, t: t, lv: lv, kind: kind, own: own, by: by || null, b: b || null, cost: cost, need: TIME[lv], prog: 0 };
+  var st = { i: i, t: t, lv: lv, kind: kind, own: own, by: by || null, b: b || null, cost: cost, need: TIME[lv] * City.timeScale, prog: 0 };
   this.sites.push(st); if (!b) { this.siteAt[i] = st; this.tree[i] = 0; this.dirty = true; }
   return st;
 };
@@ -946,6 +952,12 @@ P.zoneHooks = function () {
   };
 };
 
+City.DAY = DAY; City.BDAYS = BDAYS; City.timeScale = 1;   // timeScale はテストだけで小さくする（ゲームでは 1）
+P.days = function () { return this.time / DAY; };
+P.dateText = function () {   // ゲームの日付：1年目1月1日から。1か月30日・1年360日の簡単な暦
+  var d = Math.floor(this.days()), y = Math.floor(d / 360) + 1, m = Math.floor(d % 360 / 30) + 1, dd = d % 30 + 1;
+  return y + '年目 ' + m + '月' + dd + '日';
+};
 City.W = W; City.H = H; City.N = N; City.STAGES = STAGES; City.POP = POP; City.JOBS = JOBS;
 City.LEN = LEN; City.opp = opp; City.COST = COST; City.TIME = TIME; City.COMP = COMP; City.DX = DX; City.DY = DY; City.GAP = GAP; City.SAVE_VER = SAVE_VER; City.migrate = migrate;
 if (typeof module !== 'undefined' && module.exports) module.exports = City; else root.City = City;
