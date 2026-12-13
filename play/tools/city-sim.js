@@ -91,6 +91,14 @@ console.table(res);
   const built = tl.every(i => c.road[i]);
   check('道路は工事：すぐにはできない・安い給料だと作業員が来ない・給料を上げると費用を払って建つ・予定はセーブに残る', !now && refused && built && c.total.roadPay === cost && r.plan.length === 3 && cost > 0, 'cost ' + cost);
 }
+{ // 住民の経済・税・歩行者
+  const c = new City(17).startTown(); grid(c, 1);
+  for (let s = 0; s < 3000; s++) c.step(0.1);
+  const m0 = c.me.money, t0 = c.town.money; c.taxRate = 0.3; c.econ(60);
+  const taxed = c.me.money - m0;
+  const c2 = City.fromSave(JSON.parse(JSON.stringify(c.toSave())));
+  check('住民の経済：町に家賃が入る・税はあなたに入る・税が高いと来る人がへる・歩く人がいる・セーブに残る', c.town.money > 0 && taxed > 0 && c.taxMood < 1 && (c.total.walks || 0) > 0 && c2.taxRate === 0.3, 'tax ' + taxed.toFixed(1) + ' walks ' + c.total.walks + ' town ' + Math.round(c.town.money));
+}
 check('詰まりっぱなしにならない（最長の待ち 120秒未満）', res.every(r => r.maxWait < 120), res.map(r => r.maxWait).join(','));
 check('エラー0', err === 0);
 check('人口がふえる（全部 100 以上）', res.every(r => r.pop >= 100));

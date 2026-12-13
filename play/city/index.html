@@ -71,6 +71,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <div class="pill stats">
     <div><span>人口</span><b id="pop">0</b></div>
     <div hidden><span>仕事</span><b id="jobs">0</b></div>
+    <div title="町の財布（家賃が入り、道路の維持費が出る）"><span>町</span><b id="town">0</b></div>
     <div><span>渋滞</span><i class="jam"><i id="jamBar"></i></i> <b id="jam">0%</b></div>
   </div>
   <div class="sp"></div>
@@ -87,6 +88,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <button class="tool" data-t="lane" data-m="more"><span class="ic">↔️</span>2車線</button>
   <button class="tool" data-t="sig" data-m="more"><span class="ic">🚦</span>信号</button>
   <button class="tool" data-t="del" data-m="more"><span class="ic">🧹</span>撤去</button>
+  <button class="tool" data-act="tax" data-m="more"><span class="ic">🏛️</span><span id="taxL">税 0%</span></button>
   <button class="tool" data-act="pay" data-m="more"><span class="ic">💴</span><span id="payL">給料ふつう</span></button>
 </div>
 <div class="bar" id="bar">
@@ -378,6 +380,13 @@ function draw() {
     if (mine) { ctx.fillStyle = '#24303f'; ctx.font = '700 ' + Math.max(9, z * 0.2) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('あなた', qx, qy - z * 0.56); }
   }
 
+  // 歩く人（近い通勤は歩く。本人「シティには歩行者も要る」）
+  for (var wk2 = 0; wk2 < city.walkers.length; wk2++) {
+    var wp = city.walkerPos(city.walkers[wk2]);
+    if (wp.x < v[0] - 1 || wp.x > v[1] + 2 || wp.y < v[2] - 1 || wp.y > v[3] + 2) continue;
+    ctx.fillStyle = ['#ff6b6b', '#4dabf7', '#ffd43b', '#69db7c', '#da77f2'][city.walkers[wk2].col];
+    ctx.beginPath(); ctx.arc(sx(wp.x), sy(wp.y), Math.max(1.6, z * 0.06), 0, 7); ctx.fill();
+  }
   // 車
   for (var c = 0; c < city.cars.length; c++) {
     var car = city.cars[c], a2 = car.path[car.k], b2 = car.path[car.k + 1];
@@ -639,7 +648,7 @@ function setMode(m) {
 }
 $('mode').addEventListener('click', function () { setMode(mode === 'road' ? 'build' : 'road'); toast(mode === 'build' ? '🏠 建物モード：自分のお金で家・店・工場を建てる' : '🛣️ 道路モード：道路・車線・信号'); });
 var group = '';
-function payLabel() { $('payL').textContent = '給料' + (city.me.pay <= 0.9 ? '安め' : city.me.pay >= 1.5 ? '高め' : 'ふつう'); }
+function payLabel() { $('taxL').textContent = '税 ' + Math.round(city.taxRate * 100) + '%'; $('payL').textContent = '給料' + (city.me.pay <= 0.9 ? '安め' : city.me.pay >= 1.5 ? '高め' : 'ふつう'); }
 function openGroup(g) {   // 下の列は 見る・道路・建物・その他。建物とその他は上に小さな列を出す
   group = group === g ? '' : g;
   $('sub').hidden = !group;
@@ -649,6 +658,10 @@ function openGroup(g) {   // 下の列は 見る・道路・建物・その他�
 function onBar(e) {
   var b = e.target.closest('.tool'); if (!b) return;
   if (b.dataset.g) { openGroup(b.dataset.g); return; }
+  if (b.dataset.act === 'tax') {   // 住民から取る税：0→10→20→30%。高いほど町に来る人がへる
+    city.taxRate = Math.round((city.taxRate + 0.1) * 10) / 10; if (city.taxRate > 0.3) city.taxRate = 0; payLabel();
+    toast('税を ' + Math.round(city.taxRate * 100) + '% に。住民の給料から取り、あなたの金に入る（高いと引っ越してくる人がへる）'); return;
+  }
   if (b.dataset.act === 'pay') {   // 作業員に出す給料：安め→ふつう→高め。相場より安いと作業員が来ない
     var P = [0.9, 1.2, 1.5], k = (P.indexOf(city.me.pay) + 1) % 3; city.me.pay = P[k]; payLabel();
     toast('作業員の給料を' + ['安め', 'ふつう', '高め'][k] + 'に。いまの相場は' + (city.market() < 0.9 ? '安い' : city.market() < 1.1 ? 'ふつう' : '高い') + '。相場より安いと作業員が来ない'); return;
@@ -673,7 +686,7 @@ var STAGE_MSG = ['', '2車線の道と、川にかける橋が使える', '20階
 function hud() {
   var st = city.stage(), pop = city.pop();
   $('stage').innerHTML = City.STAGES[st].name + '<small>bmw</small>';
-  $('pop').textContent = pop; $('jobs').textContent = city.jobs(); $('money').textContent = Math.floor(city.me.money);
+  $('pop').textContent = pop; $('town').textContent = Math.floor(city.town.money) + '金'; $('jobs').textContent = city.jobs(); $('money').textContent = Math.floor(city.me.money);
   var j = Math.round((city.delay || 0) * 100);
   $('jam').textContent = j + '%';
   var bar = $('jamBar'); bar.style.width = Math.min(100, j) + '%';
