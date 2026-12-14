@@ -92,6 +92,7 @@
         </div>
       </div>
       <p id="copy-feedback" class="mt-1.5 hidden text-xs text-sky-300"></p>
+      <div id="top-bot-details" class="mt-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs"></div>
       <div class="mt-3 overflow-x-auto">
         <table class="min-w-full divide-y divide-slate-800 text-xs tabular-nums">
           <thead class="bg-slate-950/60 text-slate-400">
@@ -143,21 +144,27 @@
       ];
 
       const NAME_PREFIXES = ['コッコ', 'フクロウ', 'ハヤブサ', 'カメ', 'ツバメ', 'ワシ', 'スズメ', 'トビ'];
+      const BOT_MODES = ['hybrid', 'maker', 'taker'];
+      const MODE_LABELS = { hybrid: 'ハイブリッド', maker: 'MM専任', taker: 'Taker追随' };
+      const modeOf = (b) => b.mode || (b.hybrid ? 'hybrid' : (String(b.id || '').startsWith('hayabusa') ? 'taker' : 'maker'));
       const DEFAULT_BOTS = [
-        { id: 'kokko_0', name: 'コッコ（ハイブリッドMM）', hybrid: true, vpinThr: 0.55, gkThr: 0.020, mmBps: 28, takerThr: 0.005, invSkew: 0.35, orderUsd: 1000 },
-        { id: 'fukurou_1', name: 'フクロウ（深夜慎重MM）', hybrid: true, vpinThr: 0.42, gkThr: 0.014, mmBps: 38, takerThr: 0.007, invSkew: 0.50, orderUsd: 900 },
-        { id: 'hayabusa_2', name: 'ハヤブサ（Taker追随）', hybrid: false, vpinThr: 0.30, gkThr: 0.012, mmBps: 45, takerThr: 0.004, invSkew: 0.25, orderUsd: 1100 },
-        { id: 'kame_3', name: 'カメ（レンジ専任MM）', hybrid: false, vpinThr: 0.85, gkThr: 0.035, mmBps: 22, takerThr: 0.012, invSkew: 0.40, orderUsd: 1000 }
+        { id: 'kokko_0', name: 'コッコ（ハイブリッドMM）', mode: 'hybrid', hybrid: true, vpinThr: 0.55, gkThr: 0.020, mmBps: 28, takerThr: 0.005, invSkew: 0.35, orderUsd: 1000 },
+        { id: 'fukurou_1', name: 'フクロウ（深夜慎重MM）', mode: 'hybrid', hybrid: true, vpinThr: 0.42, gkThr: 0.014, mmBps: 38, takerThr: 0.007, invSkew: 0.50, orderUsd: 900 },
+        { id: 'hayabusa_2', name: 'ハヤブサ（Taker追随）', mode: 'taker', hybrid: false, vpinThr: 0.30, gkThr: 0.012, mmBps: 45, takerThr: 0.004, invSkew: 0.25, orderUsd: 1100 },
+        { id: 'kame_3', name: 'カメ（レンジ専任MM）', mode: 'maker', hybrid: false, vpinThr: 0.85, gkThr: 0.035, mmBps: 22, takerThr: 0.012, invSkew: 0.40, orderUsd: 1000 }
       ];
 
       function makeRandomBot(idx, g, parent) {
         const prefix = NAME_PREFIXES[idx % NAME_PREFIXES.length];
         const j = (v, r, min, max) => Math.min(max, Math.max(min, Number((v * (1 + (Math.random() - 0.5) * r)).toFixed(4))));
         if (parent) {
+          const pMode = modeOf(parent);
+          const mode = Math.random() < 0.8 ? pMode : BOT_MODES[Math.floor(Math.random() * BOT_MODES.length)];
           return {
             id: 'g' + g + '_' + idx,
             name: prefix + '#' + idx + '（G' + g + '継承）',
-            hybrid: Math.random() < 0.8 ? parent.hybrid : !parent.hybrid,
+            mode,
+            hybrid: mode === 'hybrid',
             vpinThr: j(parent.vpinThr, 0.35, 0.20, 0.90),
             gkThr: j(parent.gkThr, 0.40, 0.005, 0.05),
             mmBps: Math.round(j(parent.mmBps, 0.35, 10, 80)),
@@ -166,11 +173,13 @@
             orderUsd: Math.round(j(parent.orderUsd || 1000, 0.30, 400, 2000))
           };
         }
-        const hybrid = Math.random() < 0.7;
+        const r = Math.random();
+        const mode = r < 0.6 ? 'hybrid' : (r < 0.8 ? 'maker' : 'taker');
         return {
           id: 'g' + g + '_' + idx,
-          name: prefix + '#' + idx + (hybrid ? '（ハイブリッド）' : '（単一）'),
-          hybrid,
+          name: prefix + '#' + idx + '（' + MODE_LABELS[mode] + '）',
+          mode,
+          hybrid: mode === 'hybrid',
           vpinThr: Number((0.25 + Math.random() * 0.60).toFixed(2)),
           gkThr: Number((0.006 + Math.random() * 0.032).toFixed(4)),
           mmBps: Math.round(12 + Math.random() * 58),
@@ -283,8 +292,9 @@
           } else if (i === 0) {
             reason = '初動計測（GK/マイクロプライス）';
           } else {
+            const botMode = modeOf(bot);
             const isNightSpike = cur.isNight && (sig.vpin >= bot.vpinThr || sig.gkVol >= bot.gkThr);
-            const useTaker = bot.hybrid ? isNightSpike : !bot.hybrid && bot.id.startsWith('hayabusa');
+            const useTaker = botMode === 'hybrid' ? isNightSpike : botMode === 'taker';
             const invRatio = Math.max(-1, Math.min(1, (inv * cur.c) / 3000));
 
             if (useTaker) {
@@ -383,7 +393,7 @@
           if (!candles || !candles.length) return;
           const { ctx, scales: { x, y } } = chartInstance;
           const stepW = candles.length > 1 ? Math.abs(x.getPixelForValue(1) - x.getPixelForValue(0)) : 20;
-          const bodyW = Math.max(4, Math.min(16, stepW * 0.55));
+          const bodyW = Math.max(2, Math.min(14, stepW * 0.6));
           ctx.save();
           candles.forEach((c, i) => {
             const px = x.getPixelForValue(i);
@@ -409,7 +419,10 @@
       };
 
       function renderCandidateGrid() {
-        const samplePool = BOTS.slice(0, 60);
+        // エリート20体 + 全体から均等サンプリング200体で全世代から代表評価
+        const samplePool = BOTS.slice(0, 20);
+        const step = Math.max(1, Math.floor((BOTS.length - 20) / 200));
+        for (let i = 20; i < BOTS.length && samplePool.length < 220; i += step) samplePool.push(BOTS[i]);
         const scored = MARKETS.map(m => {
           const best = samplePool.map(bt => evaluateBot(bt, m.candles)).sort((a, b) => b.rankScore - a.rankScore)[0];
           return { m, bestApr: best ? best.valid.apr : 0, damped: best ? best.valid.isDamped : false };
@@ -472,9 +485,15 @@
             responsive: true,
             maintainAspectRatio: false,
             animation: false,
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+              x: { ticks: { maxTicksLimit: 12, color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } },
+              y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } }
+            },
             plugins: {
               legend: { labels: { filter: item => !item.text.includes('上限') && item.text !== '下限' } },
               tooltip: {
+                filter: item => !item.dataset.label.includes('上限') && item.dataset.label !== '下限',
                 callbacks: {
                   title: (items) => {
                     const i = items[0] ? items[0].dataIndex : 0;
@@ -508,6 +527,28 @@
 
         const topId = topList[0] ? topList[0].bt.id : '';
         window.__topBotEntry = topList[0] || null;
+        const detEl = document.getElementById('top-bot-details');
+        if (topList[0]) {
+          const tb = topList[0].bt;
+          const mHist = genHistory.filter(h => h.marketId === market.id).slice(-6);
+          const histTxt = mHist.length
+            ? mHist.map(h => 'G' + h.gen + ': ' + formatApr(h.validation.aprPct)).join(' → ')
+            : 'まだ履歴なし（「2,000体で次世代へ遺伝」で記録）';
+          detEl.innerHTML =
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+                '<span class="font-semibold text-emerald-300">👑 1位設定: ' + (MODE_LABELS[modeOf(tb)] || 'ハイブリッド') + '</span>' +
+                '<span class="rounded bg-slate-900 px-2 py-0.5 text-slate-300">VPIN閾値 ' + tb.vpinThr + '</span>' +
+                '<span class="rounded bg-slate-900 px-2 py-0.5 text-slate-300">GK閾値 ' + (tb.gkThr * 100).toFixed(2) + '%</span>' +
+                '<span class="rounded bg-slate-900 px-2 py-0.5 text-slate-300">MM幅 ' + tb.mmBps + 'bps</span>' +
+                '<span class="rounded bg-slate-900 px-2 py-0.5 text-slate-300">Taker閾値 ' + (tb.takerThr * 100).toFixed(2) + '%</span>' +
+                '<span class="rounded bg-slate-900 px-2 py-0.5 text-slate-300">注文 $' + (tb.orderUsd || 1000) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<p class="mt-1.5 text-[11px] text-slate-400 tabular-nums">世代推移（' + market.name.split(' ')[0] + '）: ' + histTxt + '</p>';
+        } else {
+          detEl.innerHTML = '';
+        }
 
         document.getElementById('bot-table-body').innerHTML = topList.map(({ bt, ev: r }) => {
           const isSel = bt.id === activeBotId;
@@ -532,7 +573,7 @@
         if (market.source === 'binance') {
           statusEl.textContent = market.name + ' 取得中...';
           try {
-            const res = await fetch('https://api.binance.com/api/v3/klines?symbol=' + encodeURIComponent(market.symbol) + '&interval=15m&limit=24');
+            const res = await fetch('https://api.binance.com/api/v3/klines?symbol=' + encodeURIComponent(market.symbol) + '&interval=15m&limit=96');
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
             if (Array.isArray(data) && data.length >= 10) {
