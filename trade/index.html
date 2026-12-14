@@ -73,14 +73,8 @@
             <option value="small">小さい（注文で少し動く）</option>
           </select>
         </label>
-        <label class="block"><span class="text-[#5e6e62]">1回の注文額</span>
-          <select id="order-sel" class="mt-1 w-full rounded-lg border border-[#ccd7c8] bg-white px-2.5 py-1.5 text-[#26332a]">
-            <option value="50">$50（少額向け）</option>
-            <option value="100">$100（少額向け）</option>
-            <option value="300">$300</option>
-            <option value="500">$500</option>
-            <option value="1000" selected>$1,000（標準）</option>
-          </select>
+        <label class="block"><span class="text-[#5e6e62]">1回の注文額（$1〜）</span>
+          <input id="order-sel" type="number" min="1" max="10000" step="1" value="1000" class="mt-1 w-full rounded-lg border border-[#ccd7c8] bg-white px-2.5 py-1.5 text-[#26332a] tabular-nums" />
         </label>
         <label class="block"><span class="text-[#5e6e62]">ねらう値幅</span>
           <select id="spread-sel" class="mt-1 w-full rounded-lg border border-[#ccd7c8] bg-white px-2.5 py-1.5 text-[#26332a]">
@@ -297,7 +291,7 @@
       function syncSimDefaultsForMarket(m) {
         const isSmall = m && m.source === 'baseline';
         simOpts.size = isSmall ? 'small' : 'large';
-        simOpts.orderUsd = isSmall ? 100 : 1000;
+        simOpts.orderUsd = isSmall ? 10 : 1000;
         const sizeSel = document.getElementById('size-sel');
         const orderSel = document.getElementById('order-sel');
         if (sizeSel) sizeSel.value = simOpts.size;
@@ -349,9 +343,9 @@
         let spreadPnl = 0;
         let feeImpactPnl = 0;
         const steps = [];
-        const ordUsd = simOpts.orderUsd || bot.orderUsd || 1000;
+        const ordUsd = Math.max(1, Number(simOpts.orderUsd) || bot.orderUsd || 1000);
         const skewGain = bot.invSkew || 0.35;
-        const maxInvUsd = Math.max(ordUsd * 3, 300);
+        const maxInvUsd = ordUsd * 3;
         // 小さい市場では自分の注文額に応じて価格が不利にズレる（板が薄いため）
         const impactRate = simOpts.size === 'small' ? Math.min(0.015, ordUsd / 20000) : 0;
         const canFill = (idx) => simOpts.fillProb >= 1 || (idx % 5) < 3; // 決定論的に約60%約定
@@ -456,7 +450,7 @@
         const invPnl = pnl - spreadPnl - feeImpactPnl;
         const minutes = Math.max(15, (candles.length - 1) * 15);
         const rawApr = (pnl / BASE_CAP) * (525600 / minutes) * 100;
-        const confidence = Math.min(1, turnoverUsd / Math.max(400, ordUsd * 2)) * Math.min(1, tradeCount / 2);
+        const confidence = Math.min(1, turnoverUsd / Math.max(2, ordUsd * 2)) * Math.min(1, tradeCount / 2);
         const dampedApr = rawApr > 0 ? rawApr * confidence : rawApr;
         const apr = Math.max(-99.9, Math.min(300, dampedApr));
 
@@ -545,8 +539,8 @@
         const curDdPct = state.peakEq > 0 ? ((state.peakEq - eqBefore) / state.peakEq) * 100 : 0;
         if (curDdPct > state.maxDdPct) state.maxDdPct = curDdPct;
 
-        const ordUsd = simOpts.orderUsd || bot.orderUsd || 1000;
-        const maxInvUsd = Math.max(ordUsd * 3, 300);
+        const ordUsd = Math.max(1, Number(simOpts.orderUsd) || bot.orderUsd || 1000);
+        const maxInvUsd = ordUsd * 3;
         const impactRate = simOpts.size === 'small' ? Math.min(0.015, ordUsd / 20000) : 0;
         const skewGain = bot.invSkew || 0.35;
 
@@ -830,7 +824,11 @@
       });
 
       document.getElementById('size-sel').addEventListener('change', (e) => { simOpts.size = e.target.value; renderAll(); });
-      document.getElementById('order-sel').addEventListener('change', (e) => { simOpts.orderUsd = Number(e.target.value) || 1000; renderAll(); });
+      document.getElementById('order-sel').addEventListener('input', (e) => {
+        const v = Math.max(1, Math.min(10000, Math.floor(Number(e.target.value) || 1)));
+        simOpts.orderUsd = v;
+        renderAll();
+      });
       document.getElementById('spread-sel').addEventListener('change', (e) => { simOpts.spreadBps = Number(e.target.value) || 0; renderAll(); });
       document.getElementById('fill-sel').addEventListener('change', (e) => { simOpts.fillProb = Number(e.target.value) || 0.6; renderAll(); });
 
