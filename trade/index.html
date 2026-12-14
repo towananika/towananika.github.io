@@ -7,69 +7,78 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
-    :root { color-scheme: dark; }
-    body { font-family: Inter, 'Noto Sans JP', sans-serif; background: #0b1120; color: #f1f5f9; margin: 0; }
+    :root { color-scheme: light; }
+    body {
+      font-family: 'Noto Sans JP', Inter, system-ui, sans-serif;
+      background: linear-gradient(180deg, #f3f6f0 0%, #e8efe4 100%);
+      color: #26332a;
+      margin: 0;
+    }
     .tabular-nums { font-variant-numeric: tabular-nums; }
-    .card { background: #111827; border: 1px solid #1e293b; border-radius: 1rem; }
+    .card {
+      background: #fcfdfb;
+      border: 1px solid #d6e0d2;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px rgba(38, 51, 42, 0.04);
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased">
-  <header class="border-b border-slate-800 bg-slate-950/90 px-4 py-3">
-    <div class="mx-auto flex max-w-5xl items-center justify-between gap-3">
+  <header class="border-b border-[#d6e0d2] bg-[#f8faf6]/90 backdrop-blur px-4 py-3">
+    <div class="mx-auto flex max-w-4xl items-center justify-between gap-3">
       <div class="text-sm font-semibold sm:text-base">
-        <a href="https://towananika.github.io/" class="text-slate-400 hover:text-slate-200">towananika.github.io</a>
-        <span class="mx-1 text-slate-600">/</span>
-        <span class="text-slate-100">Trade</span>
+        <a href="https://towananika.github.io/" class="text-[#5e6e62] hover:text-[#26332a]">towananika.github.io</a>
+        <span class="mx-1.5 text-[#a7b5a9]">/</span>
+        <span class="text-[#26332a]">トレード</span>
       </div>
-      <span id="chart-status" class="rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-xs text-sky-300 tabular-nums">準備中...</span>
+      <span id="chart-status" class="rounded-full border border-[#c3d3c0] bg-[#eef4eb] px-3 py-1 text-xs text-[#3b5944] tabular-nums">準備中...</span>
     </div>
   </header>
 
-  <main class="mx-auto max-w-5xl space-y-4 px-4 py-5">
+  <main class="mx-auto max-w-4xl space-y-4 px-4 py-5">
     <section class="card p-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h1 class="text-sm font-semibold sm:text-base">主要トレード候補（検証年率順）</h1>
-        <span class="text-xs text-slate-400">少額高収益・過学習を除外 / 最大DD 5%制限</span>
+        <h1 class="text-sm font-semibold sm:text-base text-[#26332a]">おすすめ候補</h1>
+        <span class="text-xs text-[#647568]">リスクを抑えた順（最大損失 5% まで）</span>
       </div>
       <div id="candidate-grid" class="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6 text-xs"></div>
     </section>
 
     <section class="card p-4">
       <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-4 text-xs">
-        <label class="block"><span class="text-slate-400">銘柄</span>
-          <select id="market-sel" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-slate-100"></select>
+        <label class="block"><span class="text-[#5e6e62]">銘柄</span>
+          <select id="market-sel" class="mt-1 w-full rounded-lg border border-[#ccd7c8] bg-white px-2.5 py-2 text-[#26332a]"></select>
         </label>
-        <label class="block"><span class="text-slate-400">表示するBOT</span>
-          <select id="bot-sel" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-slate-100"></select>
+        <label class="block"><span class="text-[#5e6e62]">見る相手</span>
+          <select id="bot-sel" class="mt-1 w-full rounded-lg border border-[#ccd7c8] bg-white px-2.5 py-2 text-[#26332a]"></select>
         </label>
-        <label class="block"><span class="text-slate-400">読み込み間隔</span>
-          <select id="poll-sel" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-slate-100">
-            <option value="30000">30秒</option>
-            <option value="60000" selected>1分（推奨）</option>
-            <option value="180000">3分</option>
-            <option value="300000">5分</option>
+        <label class="block"><span class="text-[#5e6e62]">自動更新</span>
+          <select id="poll-sel" class="mt-1 w-full rounded-lg border border-[#ccd7c8] bg-white px-2.5 py-2 text-[#26332a]">
+            <option value="30000">30秒ごと</option>
+            <option value="60000" selected>1分ごと</option>
+            <option value="180000">3分ごと</option>
+            <option value="300000">5分ごと</option>
             <option value="0">手動のみ</option>
           </select>
         </label>
         <div class="flex items-end">
-          <button id="refresh-btn" type="button" class="w-full rounded-lg bg-emerald-500 px-3 py-2 font-semibold text-slate-950 hover:bg-emerald-400">今すぐ更新</button>
+          <button id="refresh-btn" type="button" class="w-full rounded-lg bg-[#2d7a59] px-3 py-2 font-semibold text-white hover:bg-[#25664a] transition">今すぐ更新</button>
         </div>
       </div>
 
-      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2.5 text-xs">
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#dce5d8] bg-[#f4f7f1] px-3.5 py-2.5 text-xs">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="text-slate-400">今の判断:</span>
-          <span id="current-signal-badge" class="rounded border px-2 py-0.5 font-semibold">-</span>
-          <span id="current-mode-badge" class="rounded border border-indigo-500/30 bg-indigo-500/15 px-2 py-0.5 text-indigo-200">-</span>
-          <span id="current-signal-reason" class="text-slate-200">-</span>
+          <span class="text-[#5e6e62]">今の判断:</span>
+          <span id="current-signal-badge" class="rounded-md border px-2 py-0.5 font-semibold">-</span>
+          <span id="current-signal-reason" class="text-[#26332a]">-</span>
         </div>
-        <span id="current-metrics-text" class="text-slate-300 tabular-nums"></span>
+        <span id="current-metrics-text" class="text-[#4a5c4f] font-medium tabular-nums"></span>
       </div>
 
-      <div class="mt-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+      <div class="mt-3 rounded-xl border border-[#dce5d8] bg-white p-3">
         <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span id="chart-title" class="font-semibold text-slate-200">ローソク足チャート</span>
-          <span class="text-slate-400">▲ 緑: 買い　▼ 赤: 売り　✕ 黄: DD/急変停止</span>
+          <span id="chart-title" class="font-semibold text-[#26332a]">値動きチャート</span>
+          <span class="text-[#647568]">▲ 緑: 買い　▼ 赤: 売り　✕ 黄: お休み</span>
         </div>
         <div class="relative h-72 w-full">
           <canvas id="trade-chart"></canvas>
@@ -80,33 +89,23 @@
     <section class="card p-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
-          <h2 class="text-sm font-semibold">模擬投資BOTランキング（上位6体を表示）</h2>
-          <span id="gen-badge" class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] text-emerald-300 tabular-nums">第 1 世代 / 2,000体</span>
-          <span id="pop-stats-badge" class="text-[11px] text-slate-400 tabular-nums"></span>
+          <h2 class="text-sm font-semibold text-[#26332a]">成績ランキング</h2>
+          <span id="gen-badge" class="rounded-full border border-[#c3d3c0] bg-[#eef4eb] px-2.5 py-0.5 text-[11px] text-[#3b5944] tabular-nums">第 1 世代</span>
         </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <button id="evolve-btn" type="button" class="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 font-semibold text-emerald-300 hover:bg-emerald-500/25">2,000体で次世代へ遺伝</button>
-          <button id="copy-spec-btn" type="button" class="rounded-lg border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 font-medium text-sky-300 hover:bg-sky-500/25">1位仕様をコピー</button>
-          <button id="export-gen-btn" type="button" class="rounded-lg border border-violet-500/40 bg-violet-500/15 px-2.5 py-1 font-medium text-violet-300 hover:bg-violet-500/25">世代データ保存(JSON)</button>
-          <button id="reset-gen-btn" type="button" class="rounded-lg border border-slate-700 px-2 py-1 text-slate-400 hover:text-slate-200">リセット</button>
-        </div>
+        <button id="evolve-btn" type="button" class="rounded-lg border border-[#2d7a59]/40 bg-[#eef5f0] px-3 py-1.5 text-xs font-semibold text-[#2d7a59] hover:bg-[#e1efe6] transition">さらに賢くする</button>
       </div>
-      <p id="copy-feedback" class="mt-1.5 hidden text-xs text-sky-300"></p>
-      <div id="top-bot-details" class="mt-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs"></div>
       <div class="mt-3 overflow-x-auto">
-        <table class="min-w-full divide-y divide-slate-800 text-xs tabular-nums">
-          <thead class="bg-slate-950/60 text-slate-400">
+        <table class="min-w-full divide-y divide-[#e3ebe0] text-xs tabular-nums">
+          <thead class="bg-[#f4f7f1] text-[#5e6e62]">
             <tr>
-              <th class="px-2.5 py-2 text-left">BOT</th>
+              <th class="px-2.5 py-2 text-left">名前</th>
               <th class="px-2.5 py-2 text-left">今の判断</th>
-              <th class="px-2.5 py-2 text-right">検証年率</th>
-              <th class="px-2.5 py-2 text-right">最大DD</th>
-              <th class="px-2.5 py-2 text-right">PF / 勝率</th>
-              <th class="px-2.5 py-2 text-right">売買額 / 回数</th>
+              <th class="px-2.5 py-2 text-right">予想年率</th>
+              <th class="px-2.5 py-2 text-right">最大リスク</th>
               <th class="px-2.5 py-2 text-left">理由</th>
             </tr>
           </thead>
-          <tbody id="bot-table-body" class="divide-y divide-slate-800/70"></tbody>
+          <tbody id="bot-table-body" class="divide-y divide-[#edf2eb]"></tbody>
         </table>
       </div>
     </section>
@@ -117,12 +116,9 @@
       'use strict';
 
       const BASE_CAP = 10000;
-      const MAX_DD_PCT = 5.0; // 口座全体の最大ドローダウン制限 5%
-      const POP_SIZE = 2000;  // 模擬投資BOT数
+      const MAX_DD_PCT = 5.0;
+      const POP_SIZE = 2000;
       const GEN_STORE_KEY = 'towananika_trade_2000_gen_v1';
-      const GEN_HISTORY_KEY = 'towananika_trade_gen_history_v1';
-      let genHistory = [];
-      try { genHistory = JSON.parse(localStorage.getItem(GEN_HISTORY_KEY) || '[]') || []; } catch (_e) { genHistory = []; }
 
       function makeOhlcFromCloses(closes, volScale = 0.008) {
         return closes.map((c, i) => {
@@ -135,23 +131,23 @@
       }
 
       const MARKETS = [
-        { id: 'sol', name: 'SOL / USDT', tag: 'アルト', source: 'binance', symbol: 'SOLUSDT', candles: makeOhlcFromCloses([182.4, 183.1, 181.8, 184.2, 185.0, 183.7, 184.9, 186.2, 185.4, 187.1, 186.5, 188.0, 187.2, 189.1, 188.4, 190.2]) },
-        { id: 'xrp', name: 'XRP / USDT', tag: 'アルト', source: 'binance', symbol: 'XRPUSDT', candles: makeOhlcFromCloses([2.42, 2.44, 2.41, 2.39, 2.43, 2.47, 2.45, 2.48, 2.51, 2.49, 2.53, 2.52, 2.50, 2.54, 2.52, 2.55]) },
-        { id: 'pepe', name: 'PEPE / USDT', tag: 'ミーム', source: 'binance', symbol: 'PEPEUSDT', candles: makeOhlcFromCloses([0.0000182, 0.0000188, 0.0000194, 0.0000179, 0.0000172, 0.0000181, 0.0000189, 0.0000198, 0.0000191, 0.0000202, 0.0000196, 0.0000205, 0.0000199, 0.0000209, 0.0000201, 0.0000210], 0.015) },
+        { id: 'sol', name: 'SOL / USDT', tag: '暗号資産', source: 'binance', symbol: 'SOLUSDT', candles: makeOhlcFromCloses([182.4, 183.1, 181.8, 184.2, 185.0, 183.7, 184.9, 186.2, 185.4, 187.1, 186.5, 188.0, 187.2, 189.1, 188.4, 190.2]) },
+        { id: 'xrp', name: 'XRP / USDT', tag: '暗号資産', source: 'binance', symbol: 'XRPUSDT', candles: makeOhlcFromCloses([2.42, 2.44, 2.41, 2.39, 2.43, 2.47, 2.45, 2.48, 2.51, 2.49, 2.53, 2.52, 2.50, 2.54, 2.52, 2.55]) },
+        { id: 'pepe', name: 'PEPE / USDT', tag: '暗号資産', source: 'binance', symbol: 'PEPEUSDT', candles: makeOhlcFromCloses([0.0000182, 0.0000188, 0.0000194, 0.0000179, 0.0000172, 0.0000181, 0.0000189, 0.0000198, 0.0000191, 0.0000202, 0.0000196, 0.0000205, 0.0000199, 0.0000209, 0.0000201, 0.0000210], 0.015) },
         { id: 'pionex_nacha', name: 'NACHA (PIONEX)', tag: 'PIONEX', source: 'baseline', candles: makeOhlcFromCloses([0.1200, 0.1218, 0.1195, 0.1235, 0.1260, 0.1220, 0.1180, 0.1205, 0.1240, 0.1255, 0.1230, 0.1248, 0.1225, 0.1262, 0.1250, 0.1271], 0.012) },
-        { id: 'coinstore_hyk', name: 'HIYOKO / HYK (Coinstore)', tag: 'Coinstore', source: 'baseline', candles: makeOhlcFromCloses([0.0520, 0.0532, 0.0510, 0.0492, 0.0505, 0.0528, 0.0545, 0.0518, 0.0498, 0.0512, 0.0526, 0.0530, 0.0519, 0.0538, 0.0529, 0.0541], 0.014) },
-        { id: 'stock', name: 'NVDA / TSLA（個別株）', tag: '個別株', source: 'baseline', candles: makeOhlcFromCloses([138.2, 139.0, 138.5, 137.4, 136.8, 138.1, 139.6, 140.4, 139.8, 141.2, 140.9, 141.8, 141.0, 142.3, 141.9, 142.6], 0.007) }
+        { id: 'coinstore_hyk', name: 'HIYOKO / HYK', tag: 'Coinstore', source: 'baseline', candles: makeOhlcFromCloses([0.0520, 0.0532, 0.0510, 0.0492, 0.0505, 0.0528, 0.0545, 0.0518, 0.0498, 0.0512, 0.0526, 0.0530, 0.0519, 0.0538, 0.0529, 0.0541], 0.014) },
+        { id: 'stock', name: 'NVDA / TSLA', tag: '米国株', source: 'baseline', candles: makeOhlcFromCloses([138.2, 139.0, 138.5, 137.4, 136.8, 138.1, 139.6, 140.4, 139.8, 141.2, 140.9, 141.8, 141.0, 142.3, 141.9, 142.6], 0.007) }
       ];
 
       const NAME_PREFIXES = ['コッコ', 'フクロウ', 'ハヤブサ', 'カメ', 'ツバメ', 'ワシ', 'スズメ', 'トビ'];
       const BOT_MODES = ['hybrid', 'maker', 'taker'];
-      const MODE_LABELS = { hybrid: 'ハイブリッド', maker: 'MM専任', taker: 'Taker追随' };
+      const MODE_LABELS = { hybrid: 'バランス型', maker: 'こつこつ型', taker: '勢い追随型' };
       const modeOf = (b) => b.mode || (b.hybrid ? 'hybrid' : (String(b.id || '').startsWith('hayabusa') ? 'taker' : 'maker'));
       const DEFAULT_BOTS = [
-        { id: 'kokko_0', name: 'コッコ（ハイブリッドMM）', mode: 'hybrid', hybrid: true, vpinThr: 0.55, gkThr: 0.020, mmBps: 28, takerThr: 0.005, invSkew: 0.35, orderUsd: 1000 },
-        { id: 'fukurou_1', name: 'フクロウ（深夜慎重MM）', mode: 'hybrid', hybrid: true, vpinThr: 0.42, gkThr: 0.014, mmBps: 38, takerThr: 0.007, invSkew: 0.50, orderUsd: 900 },
-        { id: 'hayabusa_2', name: 'ハヤブサ（Taker追随）', mode: 'taker', hybrid: false, vpinThr: 0.30, gkThr: 0.012, mmBps: 45, takerThr: 0.004, invSkew: 0.25, orderUsd: 1100 },
-        { id: 'kame_3', name: 'カメ（レンジ専任MM）', mode: 'maker', hybrid: false, vpinThr: 0.85, gkThr: 0.035, mmBps: 22, takerThr: 0.012, invSkew: 0.40, orderUsd: 1000 }
+        { id: 'kokko_0', name: 'コッコ（バランス型）', mode: 'hybrid', hybrid: true, vpinThr: 0.55, gkThr: 0.020, mmBps: 28, takerThr: 0.005, invSkew: 0.35, orderUsd: 1000 },
+        { id: 'fukurou_1', name: 'フクロウ（慎重バランス）', mode: 'hybrid', hybrid: true, vpinThr: 0.42, gkThr: 0.014, mmBps: 38, takerThr: 0.007, invSkew: 0.50, orderUsd: 900 },
+        { id: 'hayabusa_2', name: 'ハヤブサ（勢い追随）', mode: 'taker', hybrid: false, vpinThr: 0.30, gkThr: 0.012, mmBps: 45, takerThr: 0.004, invSkew: 0.25, orderUsd: 1100 },
+        { id: 'kame_3', name: 'カメ（こつこつ型）', mode: 'maker', hybrid: false, vpinThr: 0.85, gkThr: 0.035, mmBps: 22, takerThr: 0.012, invSkew: 0.40, orderUsd: 1000 }
       ];
 
       function makeRandomBot(idx, g, parent) {
@@ -162,7 +158,7 @@
           const mode = Math.random() < 0.8 ? pMode : BOT_MODES[Math.floor(Math.random() * BOT_MODES.length)];
           return {
             id: 'g' + g + '_' + idx,
-            name: prefix + '#' + idx + '（G' + g + '継承）',
+            name: prefix + '（' + MODE_LABELS[mode] + '）',
             mode,
             hybrid: mode === 'hybrid',
             vpinThr: j(parent.vpinThr, 0.35, 0.20, 0.90),
@@ -177,7 +173,7 @@
         const mode = r < 0.6 ? 'hybrid' : (r < 0.8 ? 'maker' : 'taker');
         return {
           id: 'g' + g + '_' + idx,
-          name: prefix + '#' + idx + '（' + MODE_LABELS[mode] + '）',
+          name: prefix + '（' + MODE_LABELS[mode] + '）',
           mode,
           hybrid: mode === 'hybrid',
           vpinThr: Number((0.25 + Math.random() * 0.60).toFixed(2)),
@@ -224,7 +220,6 @@
         return (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
       }
 
-      // Garman-Klass ボラティリティ & マイクロプライス偏り & VPIN
       function calcOhlcSignals(candles, idx) {
         const cur = candles[idx];
         const prev = idx > 0 ? candles[idx - 1] : cur;
@@ -234,7 +229,7 @@
         const gkVol = Math.sqrt(gkVar);
 
         const range = Math.max(1e-12, cur.h - cur.l);
-        const microSkew = ((cur.c - cur.l) - (cur.h - cur.c)) / range; // -1(売り圧力)〜+1(買い圧力)
+        const microSkew = ((cur.c - cur.l) - (cur.h - cur.c)) / range;
         const microPrice = cur.c * (1 + microSkew * 0.0008);
 
         const win = candles.slice(Math.max(0, idx - 3), idx + 1);
@@ -257,10 +252,6 @@
         let maxDdPct = 0;
         let turnoverUsd = 0;
         let tradeCount = 0;
-        let winTrades = 0;
-        let grossWin = 0;
-        let grossLoss = 0;
-        let ddStopped = false;
         const steps = [];
         const ordUsd = bot.orderUsd || 1000;
         const skewGain = bot.invSkew || 0.35;
@@ -274,11 +265,9 @@
           if (curDdPct > maxDdPct) maxDdPct = curDdPct;
 
           let action = '様子見';
-          let modeLabel = 'MM Maker';
-          let reason = 'レンジ内・気配待機';
+          let reason = '落ち着いた値動きのため待機';
 
           if (curDdPct >= MAX_DD_PCT) {
-            ddStopped = true;
             if (inv * cur.c > 50) {
               const closeUsd = inv * cur.c;
               cash += closeUsd * 0.9993;
@@ -286,11 +275,10 @@
               turnoverUsd += closeUsd;
               tradeCount += 1;
             }
-            action = 'DD停止';
-            modeLabel = 'リスク停止';
-            reason = '最大DD ' + MAX_DD_PCT + '%到達のため新規停止';
+            action = 'お休み';
+            reason = '損失上限(5%)に近づいたため安全停止';
           } else if (i === 0) {
-            reason = '初動計測（GK/マイクロプライス）';
+            reason = '値動きのようすを確認中';
           } else {
             const botMode = modeOf(bot);
             const isNightSpike = cur.isNight && (sig.vpin >= bot.vpinThr || sig.gkVol >= bot.gkThr);
@@ -298,7 +286,6 @@
             const invRatio = Math.max(-1, Math.min(1, (inv * cur.c) / 3000));
 
             if (useTaker) {
-              modeLabel = 'MM Taker追随';
               const momentum = sig.ret + sig.microSkew * 0.002;
               if (momentum >= bot.takerThr && inv * cur.c < 3000) {
                 const slip = 0.0004 + sig.gkVol * 0.08;
@@ -307,50 +294,45 @@
                 turnoverUsd += ordUsd;
                 tradeCount += 1;
                 action = '買い';
-                reason = '深夜急変(VPIN ' + sig.vpin.toFixed(2) + ')→Taker買い追随';
+                reason = '上昇の勢いに合わせて買い';
               } else if (momentum <= -bot.takerThr && inv * cur.c > 200) {
                 const sellUsd = Math.min(ordUsd, inv * cur.c);
                 const slip = 0.0004 + sig.gkVol * 0.08;
-                const tradePnl = (cur.c - candles[Math.max(0, i - 1)].c) / cur.c * sellUsd - sellUsd * slip;
-                if (tradePnl >= 0) { winTrades += 1; grossWin += tradePnl; } else { grossLoss += Math.abs(tradePnl); }
                 cash += sellUsd * (1 - slip);
                 inv -= sellUsd / cur.c;
                 turnoverUsd += sellUsd;
                 tradeCount += 1;
                 action = '売り';
-                reason = '急落検知(GK ' + (sig.gkVol * 100).toFixed(2) + '%)→Taker手仕舞い';
+                reason = '下げの気配をみて早めに手仕舞い';
               } else {
-                action = '停止/見送り';
-                reason = '高VPIN(' + sig.vpin.toFixed(2) + ')のためMM停止・Taker待機';
+                action = 'お休み';
+                reason = '値動きが荒いためいったん待機';
               }
             } else {
-              modeLabel = 'MM Maker';
               const halfSpread = (bot.mmBps / 10000);
               const invOffset = invRatio * halfSpread * skewGain;
               const bid = sig.microPrice * (1 - halfSpread - invOffset);
               const ask = sig.microPrice * (1 + halfSpread - invOffset);
               if (cur.l <= bid && inv * cur.c < 3000) {
-                cash -= ordUsd * 0.9999; // Maker リベート反映
+                cash -= ordUsd * 0.9999;
                 inv += ordUsd / bid;
                 turnoverUsd += ordUsd;
                 tradeCount += 1;
                 action = '買い';
-                reason = 'レンジMM Bid約定（在庫偏り補正 ' + (invOffset * 10000).toFixed(1) + 'bps）';
+                reason = '下がったところで拾い買い';
               } else if (cur.h >= ask && inv * cur.c > 200) {
                 const sellUsd = Math.min(ordUsd, inv * cur.c);
-                const tradePnl = sellUsd * (halfSpread + 0.0001);
-                winTrades += 1; grossWin += tradePnl;
-                cash += sellUsd * 1.0001; // Maker リベート反映
+                cash += sellUsd * 1.0001;
                 inv -= sellUsd / ask;
                 turnoverUsd += sellUsd;
                 tradeCount += 1;
                 action = '売り';
-                reason = 'レンジMM Ask約定（リベート+スプレッド獲得）';
+                reason = '上がったところで利益確定';
               }
             }
           }
 
-          steps.push({ price: cur.c, action, modeLabel, reason, sig });
+          steps.push({ price: cur.c, action, reason, sig });
         }
 
         const lastC = candles[candles.length - 1].c;
@@ -361,14 +343,10 @@
         const confidence = Math.min(1, turnoverUsd / 2000) * Math.min(1, tradeCount / 2);
         const dampedApr = rawApr > 0 ? rawApr * confidence : rawApr;
         const apr = Math.max(-99.9, Math.min(300, dampedApr));
-        const isDamped = rawApr > 0 && confidence < 1;
-        const winRate = tradeCount > 0 ? (winTrades / tradeCount) * 100 : 0;
-        const pf = grossLoss > 0 ? Math.min(9.9, grossWin / grossLoss) : (grossWin > 0 ? 3.0 : 1.0);
 
-        return { steps, pnl, apr, maxDdPct, turnoverUsd, tradeCount, winRate, pf, isDamped, ddStopped, last: steps[steps.length - 1] };
+        return { steps, apr, maxDdPct, last: steps[steps.length - 1] };
       }
 
-      // 前半(学習区間)と後半(検証区間)で分割評価し、過学習を弾く
       function evaluateBot(bot, candles) {
         const split = Math.max(4, Math.floor(candles.length * 0.6));
         const train = runSegment(bot, candles.slice(0, split));
@@ -376,14 +354,14 @@
         const full = runSegment(bot, candles);
         const isOverfit = train.apr > 15 && valid.apr < -5;
         const rankScore = valid.apr - (valid.maxDdPct * 4) - (isOverfit ? 80 : 0);
-        return { full, train, valid, isOverfit, rankScore };
+        return { full, valid, isOverfit, rankScore };
       }
 
       function badgeClass(action) {
-        if (action === '買い') return 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
-        if (action === '売り') return 'border-rose-500/40 bg-rose-500/15 text-rose-300';
-        if (action === 'DD停止' || action === '停止/見送り') return 'border-amber-500/40 bg-amber-500/15 text-amber-300';
-        return 'border-slate-700 bg-slate-900 text-slate-300';
+        if (action === '買い') return 'border-[#2d7a59]/30 bg-[#e6f3ec] text-[#1f5e42]';
+        if (action === '売り') return 'border-[#c45a47]/30 bg-[#fbeceb] text-[#9b3d2d]';
+        if (action === 'お休み') return 'border-[#b0841a]/30 bg-[#fbf5e6] text-[#8a650d]';
+        return 'border-[#ccd7c8] bg-[#f4f7f1] text-[#5e6e62]';
       }
 
       const candlestickPlugin = {
@@ -402,10 +380,10 @@
             const pyL = y.getPixelForValue(c.l);
             const pyC = y.getPixelForValue(c.c);
             const up = c.c >= c.o;
-            const color = up ? '#10b981' : '#f43f5e';
+            const color = up ? '#2d7a59' : '#c45a47';
             ctx.strokeStyle = color;
             ctx.fillStyle = color;
-            ctx.lineWidth = 1.5;
+            ctx.lineWidth = 1.4;
             ctx.beginPath();
             ctx.moveTo(px, pyH);
             ctx.lineTo(px, pyL);
@@ -419,27 +397,26 @@
       };
 
       function renderCandidateGrid() {
-        // エリート20体 + 全体から均等サンプリング200体で全世代から代表評価
         const samplePool = BOTS.slice(0, 20);
         const step = Math.max(1, Math.floor((BOTS.length - 20) / 200));
         for (let i = 20; i < BOTS.length && samplePool.length < 220; i += step) samplePool.push(BOTS[i]);
         const scored = MARKETS.map(m => {
           const best = samplePool.map(bt => evaluateBot(bt, m.candles)).sort((a, b) => b.rankScore - a.rankScore)[0];
-          return { m, bestApr: best ? best.valid.apr : 0, damped: best ? best.valid.isDamped : false };
+          return { m, bestApr: best ? best.valid.apr : 0 };
         }).sort((a, b) => b.bestApr - a.bestApr);
 
-        document.getElementById('candidate-grid').innerHTML = scored.map(({ m, bestApr, damped }, idx) => {
+        document.getElementById('candidate-grid').innerHTML = scored.map(({ m, bestApr }, idx) => {
           const on = m.id === activeMarketId;
-          return '<button type="button" data-market="' + m.id + '" class="cand-btn rounded-xl border p-3 text-left transition ' + (on ? 'border-emerald-400 bg-slate-900' : 'border-slate-700 bg-slate-950/70 hover:border-slate-500') + '">' +
+          return '<button type="button" data-market="' + m.id + '" class="cand-btn rounded-xl border p-3 text-left transition ' + (on ? 'border-[#2d7a59] bg-[#eef5f0]' : 'border-[#d6e0d2] bg-white hover:border-[#9eb5a1]') + '">' +
             '<div class="flex items-center justify-between gap-1">' +
-              '<span class="font-semibold text-slate-100">#' + (idx + 1) + ' ' + m.name.split(' ')[0] + '</span>' +
-              '<span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">' + m.tag + '</span>' +
+              '<span class="font-semibold text-[#26332a]">' + (idx + 1) + '. ' + m.name.split(' ')[0] + '</span>' +
+              '<span class="rounded bg-[#eef4eb] px-1.5 py-0.5 text-[10px] text-[#4a5c4f]">' + m.tag + '</span>' +
             '</div>' +
-            '<p class="mt-1.5 text-xs font-semibold tabular-nums ' + (bestApr >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">検証年率 ' + formatApr(bestApr) + (damped ? ' *' : '') + '</p>' +
+            '<p class="mt-1.5 text-xs font-semibold tabular-nums ' + (bestApr >= 0 ? 'text-[#2d7a59]' : 'text-[#c45a47]') + '">年率 ' + formatApr(bestApr) + '</p>' +
           '</button>';
         }).join('');
 
-        marketSel.innerHTML = scored.map(({ m, bestApr }) => '<option value="' + m.id + '">[' + m.tag + '] ' + m.name + ' (検証年率 ' + formatApr(bestApr) + ')</option>').join('');
+        marketSel.innerHTML = scored.map(({ m, bestApr }) => '<option value="' + m.id + '">' + m.name + ' (年率 ' + formatApr(bestApr) + ')</option>').join('');
         marketSel.value = activeMarketId;
       }
 
@@ -454,16 +431,14 @@
         document.getElementById('chart-title').textContent = market.name + '（' + bot.name + '）';
         const sigBadge = document.getElementById('current-signal-badge');
         sigBadge.textContent = lastSt.action;
-        sigBadge.className = 'rounded border px-2 py-0.5 font-semibold ' + badgeClass(lastSt.action);
-        document.getElementById('current-mode-badge').textContent = lastSt.modeLabel;
+        sigBadge.className = 'rounded-md border px-2 py-0.5 font-semibold ' + badgeClass(lastSt.action);
         document.getElementById('current-signal-reason').textContent = lastSt.reason;
-        document.getElementById('current-metrics-text').textContent =
-          '現在値: ' + formatPrice(lastC.c) + ' / VPIN ' + lastSt.sig.vpin.toFixed(2) + ' / 最大DD ' + ev.valid.maxDdPct.toFixed(1) + '%';
+        document.getElementById('current-metrics-text').textContent = '現在値: ' + formatPrice(lastC.c);
 
         const labels = market.candles.map(c => c.t);
         const buyPts = ev.full.steps.map((s, i) => s.action === '買い' ? market.candles[i].l * 0.9985 : null);
         const sellPts = ev.full.steps.map((s, i) => s.action === '売り' ? market.candles[i].h * 1.0015 : null);
-        const stopPts = ev.full.steps.map((s, i) => (s.action === 'DD停止' || s.action === '停止/見送り') ? market.candles[i].h * 1.002 : null);
+        const stopPts = ev.full.steps.map((s, i) => s.action === 'お休み' ? market.candles[i].h * 1.002 : null);
 
         const el = document.getElementById('trade-chart');
         if (chart) chart.destroy();
@@ -474,11 +449,11 @@
           data: {
             labels,
             datasets: [
-              { label: 'レンジ上限/下限', data: market.candles.map(c => c.h), borderColor: 'transparent', pointRadius: 0 },
+              { label: '上限', data: market.candles.map(c => c.h), borderColor: 'transparent', pointRadius: 0 },
               { label: '下限', data: market.candles.map(c => c.l), borderColor: 'transparent', pointRadius: 0 },
-              { label: '買い', data: buyPts, showLine: false, borderColor: '#22c55e', backgroundColor: '#22c55e', pointStyle: 'triangle', pointRadius: 8, pointHoverRadius: 10 },
-              { label: '売り', data: sellPts, showLine: false, borderColor: '#fb7185', backgroundColor: '#fb7185', pointStyle: 'triangle', rotation: 180, pointRadius: 8, pointHoverRadius: 10 },
-              { label: 'DD/急変停止', data: stopPts, showLine: false, borderColor: '#fbbf24', backgroundColor: '#fbbf24', pointStyle: 'crossRot', pointRadius: 7, pointHoverRadius: 9 }
+              { label: '買い', data: buyPts, showLine: false, borderColor: '#2d7a59', backgroundColor: '#2d7a59', pointStyle: 'triangle', pointRadius: 8, pointHoverRadius: 10 },
+              { label: '売り', data: sellPts, showLine: false, borderColor: '#c45a47', backgroundColor: '#c45a47', pointStyle: 'triangle', rotation: 180, pointRadius: 8, pointHoverRadius: 10 },
+              { label: 'お休み', data: stopPts, showLine: false, borderColor: '#b0841a', backgroundColor: '#b0841a', pointStyle: 'crossRot', pointRadius: 7, pointHoverRadius: 9 }
             ]
           },
           options: {
@@ -487,23 +462,24 @@
             animation: false,
             interaction: { mode: 'index', intersect: false },
             scales: {
-              x: { ticks: { maxTicksLimit: 12, color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } },
-              y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } }
+              x: { ticks: { maxTicksLimit: 10, color: '#647568' }, grid: { color: 'rgba(100,117,104,0.1)' } },
+              y: { ticks: { color: '#647568' }, grid: { color: 'rgba(100,117,104,0.1)' } }
             },
             plugins: {
-              legend: { labels: { filter: item => !item.text.includes('上限') && item.text !== '下限' } },
+              legend: { labels: { color: '#4a5c4f', filter: item => item.text !== '上限' && item.text !== '下限' } },
               tooltip: {
-                filter: item => !item.dataset.label.includes('上限') && item.dataset.label !== '下限',
+                backgroundColor: 'rgba(38, 51, 42, 0.92)',
+                filter: item => item.dataset.label !== '上限' && item.dataset.label !== '下限',
                 callbacks: {
                   title: (items) => {
                     const i = items[0] ? items[0].dataIndex : 0;
                     const c = market.candles[i];
-                    return c ? c.t + '  O:' + formatPrice(c.o) + ' H:' + formatPrice(c.h) + ' L:' + formatPrice(c.l) + ' C:' + formatPrice(c.c) : '';
+                    return c ? c.t + '　現在値: ' + formatPrice(c.c) : '';
                   },
                   afterBody: (items) => {
                     const i = items[0] ? items[0].dataIndex : -1;
                     const st = ev.full.steps[i];
-                    return st ? ['モード: ' + st.modeLabel, '判断: ' + st.action, '理由: ' + st.reason] : [];
+                    return st ? ['判断: ' + st.action, '理由: ' + st.reason] : [];
                   }
                 }
               }
@@ -511,14 +487,9 @@
           }
         });
 
-        document.getElementById('gen-badge').textContent = '第 ' + gen + ' 世代 / ' + BOTS.length.toLocaleString() + '体';
+        document.getElementById('gen-badge').textContent = '第 ' + gen + ' 世代';
         const evaluated = BOTS.map(bt => ({ bt, ev: evaluateBot(bt, market.candles) })).sort((a, b) => b.ev.rankScore - a.ev.rankScore);
-        const overfitCnt = evaluated.filter(x => x.ev.isOverfit).length;
-        const ddStopCnt = evaluated.filter(x => x.ev.valid.maxDdPct >= MAX_DD_PCT).length;
-        const passCnt = evaluated.length - overfitCnt - ddStopCnt;
-        document.getElementById('pop-stats-badge').textContent = '合格 ' + Math.max(0, passCnt) + '体 / 過学習除外 ' + overfitCnt + '体 / DD超過 ' + ddStopCnt + '体 / 履歴 ' + genHistory.length + '件';
-
-        const topList = evaluated.slice(0, 6);
+        const topList = evaluated.slice(0, 5);
         if (!topList.some(x => x.bt.id === activeBotId) && topList[0]) {
           activeBotId = topList[0].bt.id;
         }
@@ -526,41 +497,15 @@
         botSel.value = activeBotId;
 
         const topId = topList[0] ? topList[0].bt.id : '';
-        window.__topBotEntry = topList[0] || null;
-        const detEl = document.getElementById('top-bot-details');
-        if (topList[0]) {
-          const tb = topList[0].bt;
-          const mHist = genHistory.filter(h => h.marketId === market.id).slice(-6);
-          const histTxt = mHist.length
-            ? mHist.map(h => 'G' + h.gen + ': ' + formatApr(h.validation.aprPct)).join(' → ')
-            : 'まだ履歴なし（「2,000体で次世代へ遺伝」で記録）';
-          detEl.innerHTML =
-            '<div class="flex flex-wrap items-center justify-between gap-2">' +
-              '<div class="flex flex-wrap items-center gap-2">' +
-                '<span class="font-semibold text-emerald-300">👑 1位設定: ' + (MODE_LABELS[modeOf(tb)] || 'ハイブリッド') + '</span>' +
-                '<span class="rounded bg-slate-900 px-2 py-0.5 text-slate-300">VPIN閾値 ' + tb.vpinThr + '</span>' +
-                '<span class="rounded bg-slate-900 px-2 py-0.5 text-slate-300">GK閾値 ' + (tb.gkThr * 100).toFixed(2) + '%</span>' +
-                '<span class="rounded bg-slate-900 px-2 py-0.5 text-slate-300">MM幅 ' + tb.mmBps + 'bps</span>' +
-                '<span class="rounded bg-slate-900 px-2 py-0.5 text-slate-300">Taker閾値 ' + (tb.takerThr * 100).toFixed(2) + '%</span>' +
-                '<span class="rounded bg-slate-900 px-2 py-0.5 text-slate-300">注文 $' + (tb.orderUsd || 1000) + '</span>' +
-              '</div>' +
-            '</div>' +
-            '<p class="mt-1.5 text-[11px] text-slate-400 tabular-nums">世代推移（' + market.name.split(' ')[0] + '）: ' + histTxt + '</p>';
-        } else {
-          detEl.innerHTML = '';
-        }
-
         document.getElementById('bot-table-body').innerHTML = topList.map(({ bt, ev: r }) => {
           const isSel = bt.id === activeBotId;
           const isTop = bt.id === topId;
-          return '<tr data-bot="' + bt.id + '" class="cursor-pointer hover:bg-slate-900/70 ' + (isSel ? 'bg-sky-950/30' : '') + '">' +
-            '<td class="px-2.5 py-2 font-medium ' + (isSel ? 'text-sky-300' : 'text-slate-100') + '">' + (isTop ? '👑 ' : '') + bt.name + (r.isOverfit ? ' <span class="rounded bg-rose-500/20 px-1 text-[10px] text-rose-300">過学習除外</span>' : '') + '</td>' +
-            '<td class="px-2.5 py-2"><span class="rounded border px-1.5 py-0.5 text-[11px] ' + badgeClass(r.full.last.action) + '">' + r.full.last.action + '</span></td>' +
-            '<td class="px-2.5 py-2 text-right font-semibold ' + (r.valid.apr >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">' + formatApr(r.valid.apr) + (r.valid.isDamped ? ' <span class="rounded bg-amber-500/20 px-1 text-[10px] text-amber-300">少額抑制</span>' : '') + '</td>' +
-            '<td class="px-2.5 py-2 text-right ' + (r.valid.maxDdPct >= MAX_DD_PCT ? 'text-rose-300 font-semibold' : 'text-slate-300') + '">' + r.valid.maxDdPct.toFixed(1) + '%</td>' +
-            '<td class="px-2.5 py-2 text-right text-slate-300">PF ' + r.valid.pf.toFixed(2) + ' / ' + Math.round(r.valid.winRate) + '%</td>' +
-            '<td class="px-2.5 py-2 text-right text-slate-300">$' + Math.round(r.valid.turnoverUsd).toLocaleString() + ' / ' + r.valid.tradeCount + '回</td>' +
-            '<td class="px-2.5 py-2 text-slate-300">' + r.full.last.reason + '</td>' +
+          return '<tr data-bot="' + bt.id + '" class="cursor-pointer hover:bg-[#f4f7f1] ' + (isSel ? 'bg-[#eef5f0]' : '') + '">' +
+            '<td class="px-2.5 py-2 font-medium ' + (isSel ? 'text-[#2d7a59]' : 'text-[#26332a]') + '">' + (isTop ? '👑 ' : '') + bt.name + '</td>' +
+            '<td class="px-2.5 py-2"><span class="rounded-md border px-1.5 py-0.5 text-[11px] ' + badgeClass(r.full.last.action) + '">' + r.full.last.action + '</span></td>' +
+            '<td class="px-2.5 py-2 text-right font-semibold ' + (r.valid.apr >= 0 ? 'text-[#2d7a59]' : 'text-[#c45a47]') + '">' + formatApr(r.valid.apr) + '</td>' +
+            '<td class="px-2.5 py-2 text-right text-[#5e6e62]">' + r.valid.maxDdPct.toFixed(1) + '%</td>' +
+            '<td class="px-2.5 py-2 text-[#4a5c4f]">' + r.full.last.reason + '</td>' +
           '</tr>';
         }).join('');
       }
@@ -586,17 +531,17 @@
                   isNight: hr >= 22 || hr < 6
                 };
               });
-              statusEl.textContent = 'Binance 15分足 / ' + timeStr() + ' 更新';
+              statusEl.textContent = timeStr() + ' 更新';
               renderAll();
               return;
             }
           } catch (_e) {
-            statusEl.textContent = market.name + '（基準表示 / ' + timeStr() + '）';
+            statusEl.textContent = timeStr() + ' 更新（基準）';
             renderAll();
             return;
           }
         }
-        statusEl.textContent = market.name + '（基準表示 / ' + timeStr() + '）';
+        statusEl.textContent = timeStr() + ' 更新（基準）';
         renderAll();
       }
 
@@ -643,39 +588,11 @@
       document.getElementById('poll-sel').addEventListener('change', startPolling);
       document.getElementById('refresh-btn').addEventListener('click', fetchMarket);
 
-      function recordGenSnapshot(market, pool, overfitCnt, ddStopCnt) {
-        const top = pool[0];
-        if (!top) return;
-        genHistory.push({
-          gen,
-          ts: new Date().toISOString(),
-          marketId: market.id,
-          marketName: market.name,
-          populationSize: BOTS.length,
-          overfitExcluded: overfitCnt,
-          ddExceeded: ddStopCnt,
-          topBot: top.bt,
-          validation: {
-            aprPct: Number(top.ev.valid.apr.toFixed(2)),
-            maxDdPct: Number(top.ev.valid.maxDdPct.toFixed(2)),
-            pf: Number(top.ev.valid.pf.toFixed(2)),
-            winRatePct: Number(top.ev.valid.winRate.toFixed(1)),
-            turnoverUsd: Math.round(top.ev.valid.turnoverUsd),
-            trades: top.ev.valid.tradeCount
-          }
-        });
-        if (genHistory.length > 200) genHistory = genHistory.slice(-200);
-        try { localStorage.setItem(GEN_HISTORY_KEY, JSON.stringify(genHistory)); } catch (_e) {}
-      }
-
       document.getElementById('evolve-btn').addEventListener('click', () => {
         const market = MARKETS.find(m => m.id === activeMarketId) || MARKETS[0];
         const evaluated = BOTS.map(bt => ({ bt, ev: evaluateBot(bt, market.candles) }));
-        const overfitCnt = evaluated.filter(x => x.ev.isOverfit).length;
-        const ddStopCnt = evaluated.filter(x => x.ev.valid.maxDdPct >= MAX_DD_PCT).length;
         const validPool = evaluated.filter(x => !x.ev.isOverfit && x.ev.valid.maxDdPct < MAX_DD_PCT);
         const pool = (validPool.length >= 10 ? validPool : evaluated).sort((a, b) => b.ev.rankScore - a.ev.rankScore);
-        recordGenSnapshot(market, pool, overfitCnt, ddStopCnt);
         const elites = pool.slice(0, 20).map(x => x.bt);
         gen += 1;
         const nextPop = elites.map(e => ({ ...e }));
@@ -686,77 +603,6 @@
         BOTS = nextPop;
         activeBotId = BOTS[0].id;
         try { localStorage.setItem(GEN_STORE_KEY, JSON.stringify({ gen, elites })); } catch (_e) {}
-        renderAll();
-      });
-
-      document.getElementById('export-gen-btn').addEventListener('click', () => {
-        const payload = JSON.stringify({
-          exportedAt: new Date().toISOString(),
-          currentGeneration: gen,
-          populationSize: BOTS.length,
-          history: genHistory,
-          currentTop6: (BOTS.slice(0, 6)).map(bt => ({ bt, valid: evaluateBot(bt, (MARKETS.find(m => m.id === activeMarketId) || MARKETS[0]).candles).valid }))
-        }, null, 2);
-        const blob = new Blob([payload], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'trade-gen-history-G' + gen + '.json';
-        a.click();
-        URL.revokeObjectURL(url);
-        const fb = document.getElementById('copy-feedback');
-        fb.classList.remove('hidden');
-        fb.textContent = '世代改善データ（' + genHistory.length + '件）をJSONファイルとして保存しました。';
-        fb.className = 'mt-1.5 text-xs text-violet-300';
-      });
-
-      document.getElementById('copy-spec-btn').addEventListener('click', async () => {
-        const top = window.__topBotEntry;
-        const fb = document.getElementById('copy-feedback');
-        if (!top) return;
-        const payload = JSON.stringify({
-          generation: gen,
-          populationSize: BOTS.length,
-          bot: top.bt,
-          validation: {
-            aprPct: Number(top.ev.valid.apr.toFixed(2)),
-            maxDrawdownPct: Number(top.ev.valid.maxDdPct.toFixed(2)),
-            profitFactor: Number(top.ev.valid.pf.toFixed(2)),
-            winRatePct: Number(top.ev.valid.winRate.toFixed(1)),
-            turnoverUsd: Math.round(top.ev.valid.turnoverUsd),
-            trades: top.ev.valid.tradeCount
-          }
-        }, null, 2);
-        let ok = false;
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(payload);
-            ok = true;
-          }
-        } catch (_e) {}
-        if (!ok) {
-          try {
-            const ta = document.createElement('textarea');
-            ta.value = payload;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            ok = document.execCommand('copy');
-            document.body.removeChild(ta);
-          } catch (_e2) {}
-        }
-        fb.classList.remove('hidden');
-        fb.textContent = ok ? '👑 1位BOTの仕様JSONをクリップボードにコピーしました。' : 'コピーに失敗しました。ブラウザの権限を確認してください。';
-        fb.className = 'mt-1.5 text-xs ' + (ok ? 'text-emerald-300' : 'text-rose-300');
-      });
-
-      document.getElementById('reset-gen-btn').addEventListener('click', () => {
-        gen = 1;
-        genHistory = [];
-        BOTS = buildInitialPopulation();
-        activeBotId = BOTS[0].id;
-        try { localStorage.removeItem(GEN_STORE_KEY); localStorage.removeItem(GEN_HISTORY_KEY); } catch (_e) {}
         renderAll();
       });
 
