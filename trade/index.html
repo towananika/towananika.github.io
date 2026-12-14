@@ -112,7 +112,7 @@
       <div class="mt-3 rounded-xl border border-[#dce5d8] bg-white p-3">
         <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span id="chart-title" class="font-semibold text-[#26332a]">値動きチャート</span>
-          <span class="text-[#647568]">▲ 緑: 買い　▼ 赤: 売り　✕ 黄: お休み</span>
+          <span class="text-[#647568]">緑: 上昇　赤: 下落（15分足）</span>
         </div>
         <div class="relative h-72 w-full">
           <canvas id="trade-chart"></canvas>
@@ -682,18 +682,8 @@
           '</div>'
         ).join('');
 
-        // チャートには開始時点以降の「記録された取引・判断」のみ表示（過去の仮想取引は描かない）
+        // チャートは純粋な値動き（ローソク足）のみ表示し、売買記録は下の記録表で確認する
         const labels = market.candles.map(c => c.t);
-        const logByTime = new Map();
-        for (let idx = state.logs.length - 1; idx >= 0; idx--) {
-          const lg = state.logs[idx];
-          if (lg.action === '買い' || lg.action === '売り' || lg.action === 'お休み') {
-            logByTime.set(lg.candleTime, lg);
-          }
-        }
-        const buyPts = market.candles.map(c => { const lg = logByTime.get(c.t); return lg && lg.action === '買い' ? c.l * 0.9985 : null; });
-        const sellPts = market.candles.map(c => { const lg = logByTime.get(c.t); return lg && lg.action === '売り' ? c.h * 1.0015 : null; });
-        const stopPts = market.candles.map(c => { const lg = logByTime.get(c.t); return lg && lg.action === 'お休み' ? c.h * 1.002 : null; });
 
         const el = document.getElementById('trade-chart');
         if (chart) chart.destroy();
@@ -705,10 +695,7 @@
             labels,
             datasets: [
               { label: '上限', data: market.candles.map(c => c.h), borderColor: 'transparent', pointRadius: 0 },
-              { label: '下限', data: market.candles.map(c => c.l), borderColor: 'transparent', pointRadius: 0 },
-              { label: '買い', data: buyPts, showLine: false, borderColor: '#2d7a59', backgroundColor: '#2d7a59', pointStyle: 'triangle', pointRadius: 8, pointHoverRadius: 10 },
-              { label: '売り', data: sellPts, showLine: false, borderColor: '#c45a47', backgroundColor: '#c45a47', pointStyle: 'triangle', rotation: 180, pointRadius: 8, pointHoverRadius: 10 },
-              { label: 'お休み', data: stopPts, showLine: false, borderColor: '#b0841a', backgroundColor: '#b0841a', pointStyle: 'crossRot', pointRadius: 7, pointHoverRadius: 9 }
+              { label: '下限', data: market.candles.map(c => c.l), borderColor: 'transparent', pointRadius: 0 }
             ]
           },
           options: {
@@ -721,21 +708,19 @@
               y: { ticks: { color: '#647568' }, grid: { color: 'rgba(100,117,104,0.1)' } }
             },
             plugins: {
-              legend: { labels: { color: '#4a5c4f', filter: item => item.text !== '上限' && item.text !== '下限' } },
+              legend: { display: false },
               tooltip: {
                 backgroundColor: 'rgba(38, 51, 42, 0.92)',
-                filter: item => item.dataset.label !== '上限' && item.dataset.label !== '下限',
+                filter: item => item.datasetIndex === 0,
                 callbacks: {
                   title: (items) => {
                     const i = items[0] ? items[0].dataIndex : 0;
                     const c = market.candles[i];
-                    return c ? c.t + '　現在値: ' + formatPrice(c.c) : '';
+                    return c ? c.t + '　終値: ' + formatPrice(c.c) : '';
                   },
-                  afterBody: (items) => {
-                    const i = items[0] ? items[0].dataIndex : -1;
-                    const c = market.candles[i];
-                    const lg = c ? logByTime.get(c.t) : null;
-                    return lg ? ['記録: ' + lg.action, '理由: ' + lg.reason] : [];
+                  label: (item) => {
+                    const c = market.candles[item.dataIndex];
+                    return c ? '高値: ' + formatPrice(c.h) + ' / 安値: ' + formatPrice(c.l) : '';
                   }
                 }
               }
