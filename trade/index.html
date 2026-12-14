@@ -41,7 +41,7 @@
         <h1 class="text-sm font-semibold sm:text-base text-[#26332a]">おすすめ候補</h1>
         <span class="text-xs text-[#647568]">リスクを抑えた順（最大損失 5% まで）</span>
       </div>
-      <div id="candidate-grid" class="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6 text-xs"></div>
+      <div id="candidate-grid" class="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7 text-xs"></div>
     </section>
 
     <section class="card p-4">
@@ -165,6 +165,7 @@
       }
 
       const MARKETS = [
+        { id: 'btc', name: 'BTC / USDT', tag: '暗号資産', source: 'binance', symbol: 'BTCUSDT', candles: makeOhlcFromCloses([98200, 98450, 98100, 98600, 98900, 98750, 99100, 99400, 99200, 99650, 99500, 99850, 99700, 100100, 99950, 100300], 0.005) },
         { id: 'sol', name: 'SOL / USDT', tag: '暗号資産', source: 'binance', symbol: 'SOLUSDT', candles: makeOhlcFromCloses([182.4, 183.1, 181.8, 184.2, 185.0, 183.7, 184.9, 186.2, 185.4, 187.1, 186.5, 188.0, 187.2, 189.1, 188.4, 190.2]) },
         { id: 'xrp', name: 'XRP / USDT', tag: '暗号資産', source: 'binance', symbol: 'XRPUSDT', candles: makeOhlcFromCloses([2.42, 2.44, 2.41, 2.39, 2.43, 2.47, 2.45, 2.48, 2.51, 2.49, 2.53, 2.52, 2.50, 2.54, 2.52, 2.55]) },
         { id: 'pepe', name: 'PEPE / USDT', tag: '暗号資産', source: 'binance', symbol: 'PEPEUSDT', candles: makeOhlcFromCloses([0.0000182, 0.0000188, 0.0000194, 0.0000179, 0.0000172, 0.0000181, 0.0000189, 0.0000198, 0.0000191, 0.0000202, 0.0000196, 0.0000205, 0.0000199, 0.0000209, 0.0000201, 0.0000210], 0.015) },
