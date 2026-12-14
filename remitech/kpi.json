@@ -6121,6 +6121,9 @@
       "platform": "X",
       "followers": 385,
       "following": 262,
+      "views7": 1234,
+      "eng7": 62,
+      "posts7": 13,
       "source": "auto"
     },
     {
@@ -6155,7 +6158,7 @@
       "platform": "YT",
       "followers": 32,
       "videos": 166,
-      "views": 20106,
+      "views": 21271,
       "source": "auto"
     },
     {
@@ -6164,6 +6167,9 @@
       "platform": "X",
       "followers": 775,
       "following": 839,
+      "views7": 131,
+      "eng7": 16,
+      "posts7": 7,
       "source": "auto"
     },
     {
@@ -6172,21 +6178,24 @@
       "platform": "X",
       "followers": 372,
       "following": 2165,
+      "views7": 16,
+      "eng7": 1,
+      "posts7": 1,
       "source": "auto"
     },
     {
       "date": "2026-12-14",
       "channel": "yuyu",
       "platform": "X",
-      "followers": 31,
+      "followers": 32,
       "following": 22,
-      "views7": 101,
-      "eng7": 4,
+      "views7": 108,
+      "eng7": 6,
       "posts7": 2,
       "source": "auto"
     }
   ],
-  "updated": "2026-12-14T03:16:02.989043+00:00",
+  "updated": "2026-12-14T10:01:28.084277+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
@@ -6196,13 +6205,10 @@
     ]
   },
   "daily": {
-    "ran": "2026-12-14T12:13:01+09:00",
+    "ran": "2026-12-14T18:59:59+09:00",
     "ok": 9,
     "failed": [
-      "hiyoko X: この7日の投稿の数が取れなかった（フォロワーは記録）",
-      "nacha X: この7日の投稿の数が取れなかった（フォロワーは記録）",
-      "reel X: この7日の投稿の数が取れなかった（フォロワーは記録）",
-      "ret X: この7日の投稿の数が取れなかった（フォロワーは記録）"
+      "nacha X: この7日の投稿の数が取れなかった（フォロワーは記録）"
     ]
   }
 }
