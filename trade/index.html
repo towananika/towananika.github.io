@@ -24,6 +24,7 @@
       <div class="flex flex-wrap items-center gap-2 text-xs tabular-nums">
         <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-emerald-300">対象市場: 個別株 / アルト / ミーム（非BTC）</span>
         <span id="night-status-badge" class="rounded-full border border-indigo-400/40 bg-indigo-500/15 px-2.5 py-1 text-indigo-200">夜間無人ガード: ON</span>
+        <button id="toggle-sim-btn" type="button" class="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-slate-300 hover:border-slate-500">シミュレーションを表示</button>
       </div>
     </div>
   </header>
@@ -83,6 +84,63 @@
 
     <section class="card p-4 sm:p-5">
       <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 class="text-sm font-semibold sm:text-base">実チャート × 各BOTの売買判断</h1>
+          <p class="mt-0.5 text-xs text-slate-400">リアルタイム（WebSocket）は使わず、バランス重視の間隔でチャートを取得して各BOTの買い・売り・停止判断を表示します。</p>
+        </div>
+        <span id="chart-data-status" class="rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-xs text-sky-300 tabular-nums">読み込み待機中...</span>
+      </div>
+      <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-4 text-xs">
+        <label class="block"><span class="text-slate-400">チャート対象</span>
+          <select id="live-sc-sel" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-slate-100"></select>
+        </label>
+        <label class="block"><span class="text-slate-400">チャート表示BOT</span>
+          <select id="chart-bot-sel" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-slate-100"></select>
+        </label>
+        <label class="block"><span class="text-slate-400">読み込み間隔（バランス設定）</span>
+          <select id="poll-interval-sel" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-slate-100">
+            <option value="30000">30秒（高頻度）</option>
+            <option value="60000" selected>1分（推奨バランス）</option>
+            <option value="180000">3分（低負荷）</option>
+            <option value="300000">5分（省電力）</option>
+            <option value="0">手動更新のみ</option>
+          </select>
+        </label>
+        <div class="flex items-end">
+          <button id="refresh-chart-btn" type="button" class="w-full rounded-lg bg-emerald-500 px-3 py-2 font-semibold text-slate-950 hover:bg-emerald-400">今すぐチャート更新</button>
+        </div>
+      </div>
+      <div class="mt-4 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-semibold text-slate-200">価格推移 &amp; 選択BOTの買い・売り・停止判断</span>
+          <span class="text-slate-400">▲ 緑: 買い / ▼ 赤: 売り / ✕ 黄: 停止・見送り</span>
+        </div>
+        <div class="relative h-72 w-full">
+          <canvas id="mm-quote-chart"></canvas>
+        </div>
+      </div>
+      <div class="mt-4 overflow-x-auto">
+        <div class="mb-1.5 flex items-center justify-between text-xs">
+          <span class="font-semibold text-slate-200">各BOTの最新足での判断一覧（行クリックでチャート切替）</span>
+          <span id="bot-count-badge" class="text-slate-400 tabular-nums"></span>
+        </div>
+        <table class="min-w-full divide-y divide-slate-800 text-xs tabular-nums">
+          <thead class="bg-slate-950/60 text-slate-400">
+            <tr>
+              <th class="px-2 py-1.5 text-left">BOT</th>
+              <th class="px-2 py-1.5 text-left">種別</th>
+              <th class="px-2 py-1.5 text-left">最新判断</th>
+              <th class="px-2 py-1.5 text-right">損益試算</th>
+              <th class="px-2 py-1.5 text-left">判断理由</th>
+            </tr>
+          </thead>
+          <tbody id="bot-decisions-tbody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sim-section card p-4 sm:p-5 hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <h1 class="text-sm font-semibold sm:text-base">MMルーム（非BTC市場・夜間アタック耐性と参加判断）</h1>
         <span id="room-cap" class="rounded-full border border-amber-400/40 bg-amber-400/10 px-2.5 py-0.5 text-xs font-semibold text-amber-300 tabular-nums">付与資金: $10,000</span>
       </div>
@@ -114,7 +172,7 @@
       <div id="decision-log" class="mt-3 space-y-1 text-xs text-slate-300 tabular-nums"></div>
     </section>
 
-    <section class="card p-4 sm:p-5">
+    <section class="sim-section card p-4 sm:p-5 hidden">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-sm font-semibold sm:text-base">現実マイクロストラクチャー &amp; 夜間無人ガード（夜更かし回避）</h2>
         <span id="vpin-badge" class="rounded-full border border-violet-500/40 bg-violet-500/10 px-2.5 py-0.5 text-xs text-violet-300 tabular-nums">平均 VPIN: -</span>
@@ -161,7 +219,7 @@
       </div>
     </section>
 
-    <section class="card p-4 sm:p-5">
+    <section class="sim-section card p-4 sm:p-5 hidden">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
           <h2 class="text-sm font-semibold sm:text-base">専任 MM Maker（1体）vs MM Taker 群（最大19体・計20体上限）</h2>
@@ -184,12 +242,6 @@
       </div>
       <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-          <p class="mb-2 text-xs font-semibold text-slate-200">夜間アタック時のMMチャート（中値・Bid/Ask帯・ガード比較）</p>
-          <div class="relative h-56 w-full">
-            <canvas id="mm-quote-chart"></canvas>
-          </div>
-        </div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
           <p class="mb-2 text-xs font-semibold text-slate-200">世代進化推移（首位純損益 vs 艦隊平均）</p>
           <div class="relative h-56 w-full">
             <canvas id="top-chart"></canvas>
@@ -198,7 +250,7 @@
       </div>
     </section>
 
-    <section class="card p-4 sm:p-5">
+    <section class="sim-section card p-4 sm:p-5 hidden">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-sm font-semibold sm:text-base">MM Maker パラメーターランキング（歴代上位を自動保存・継承継続）</h2>
@@ -866,7 +918,9 @@
         quoteChart = new window.Chart(el.getContext('2d'), {
           type: 'line',
           data: {
-            labels: detail.trace.map(t => t.step + '(' + t.session + ')'),
+            labels: scenario.labels && scenario.labels.length === detail.trace.length
+              ? scenario.labels
+              : detail.trace.map(t => t.step + '(' + t.session + ')'),
             datasets: [
               { label: scenario.label + ' 中値', data: detail.trace.map(t => t.price), borderColor: '#f8fafc', borderWidth: 2, pointRadius: 2, tension: 0.2 },
               { label: 'MM Ask気配', data: detail.trace.map(t => t.ask), borderColor: '#f43f5e', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, tension: 0.2 },
@@ -911,11 +965,20 @@
           '選択中: ' + b.name + '（' + b.roleLabel + ' / 第 ' + gen + ' 世代 / 純損益平均 ' + fmt(picked.avg) + '）';
 
         const traceSel = document.getElementById('trace-scenario-sel');
+        const liveScSel = document.getElementById('live-sc-sel');
+        const chartBotSel = document.getElementById('chart-bot-sel');
         const prevSc = traceSel.value;
-        traceSel.innerHTML = SCENARIOS.map(s => '<option value="' + s.id + '">[' + s.assetClass + '] ' + s.label + '</option>').join('');
-        if (prevSc && SCENARIOS.some(s => s.id === prevSc)) traceSel.value = prevSc;
-        else traceSel.value = 'meme_rug';
-        const activeSc = SCENARIOS.find(s => s.id === traceSel.value) || SCENARIOS[0];
+        const scOptions = SCENARIOS.map(s => '<option value="' + s.id + '">[' + s.assetClass + '] ' + s.label + '</option>').join('');
+        traceSel.innerHTML = scOptions;
+        if (liveScSel) liveScSel.innerHTML = scOptions;
+        const nextScId = (prevSc && SCENARIOS.some(s => s.id === prevSc)) ? prevSc : 'alt_mid';
+        traceSel.value = nextScId;
+        if (liveScSel) liveScSel.value = nextScId;
+        if (chartBotSel) {
+          chartBotSel.innerHTML = bots.map(bt => '<option value="' + bt.id + '">' + bt.name + ' (' + bt.roleLabel + ')</option>').join('');
+          chartBotSel.value = selectedBotId;
+        }
+        const activeSc = SCENARIOS.find(s => s.id === nextScId) || SCENARIOS[0];
         const detail = simulateBotInScenario(b, activeSc, cfg);
         const dec = activeSc.tick < 0.001 ? 4 : 2;
 
@@ -958,6 +1021,7 @@
         ).join('');
 
         renderQuoteChart(detail, activeSc);
+        renderBotDecisionsTable(activeSc, cfg);
 
         document.getElementById('saved-specs-list').innerHTML = savedSpecs.slice(0, 5).map(s =>
           '<div class="flex flex-wrap justify-between gap-2 rounded border border-slate-800 px-2.5 py-1.5">' +
@@ -1007,6 +1071,121 @@
         renderInspector(evaluate());
       });
 
+      const LIVE_FEED_MAP = {
+        alt_mid: { type: 'binance', symbol: 'SOLUSDT', label: 'Binance SOL/USDT (15分足)' },
+        alt_squeeze: { type: 'binance', symbol: 'XRPUSDT', label: 'Binance XRP/USDT (15分足)' },
+        meme_pump: { type: 'binance', symbol: 'PEPEUSDT', label: 'Binance PEPE/USDT (15分足)' },
+        meme_rug: { type: 'binance', symbol: 'WIFUSDT', label: 'Binance WIF/USDT (15分足)' },
+        coinstore_hyk: { type: 'dexscreener', query: 'HYK', label: 'Coinstore HYK/USDT (基準+参照)' },
+        pionex_nacha: { type: 'baseline', label: 'PIONEX NACHA (基準データ)' },
+        stock_day: { type: 'baseline', label: '個別株ザラ場 (基準データ)' },
+        stock_night: { type: 'baseline', label: '個別株夜間 (基準データ)' }
+      };
+
+      function actionBadgeClass(act) {
+        if (act.includes('Bid約定') || act.includes('Taker買い')) return 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
+        if (act.includes('Ask約定') || act.includes('Taker売り')) return 'border-rose-500/40 bg-rose-500/15 text-rose-300';
+        if (act.includes('停止') || act.includes('見送り')) return 'border-amber-500/40 bg-amber-500/15 text-amber-300';
+        return 'border-slate-700 bg-slate-900 text-slate-300';
+      }
+
+      function renderBotDecisionsTable(activeSc, cfg) {
+        const tbody = document.getElementById('bot-decisions-tbody');
+        const badge = document.getElementById('bot-count-badge');
+        if (!tbody) return;
+        if (badge) badge.textContent = bots.length + ' 体のBOTを評価中';
+        tbody.innerHTML = bots.map(bt => {
+          const res = simulateBotInScenario(bt, activeSc, cfg);
+          const last = res.trace[res.trace.length - 1] || { action: '静観', reason: '-' };
+          const isSel = bt.id === selectedBotId;
+          return '<tr data-chart-bot="' + bt.id + '" class="cursor-pointer hover:bg-slate-900/70 ' + (isSel ? 'bg-sky-950/30' : '') + '">' +
+            '<td class="px-2 py-2 font-medium ' + (isSel ? 'text-sky-300' : 'text-slate-100') + '">' + bt.name + '</td>' +
+            '<td class="px-2 py-2 text-slate-400">' + bt.roleLabel + '</td>' +
+            '<td class="px-2 py-2"><span class="rounded border px-1.5 py-0.5 text-[11px] ' + actionBadgeClass(last.action) + '">' + last.action + '</span></td>' +
+            '<td class="px-2 py-2 text-right font-semibold ' + (res.score >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">' + fmt(res.score) + '</td>' +
+            '<td class="px-2 py-2 text-slate-300">' + last.reason + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      async function fetchLiveChart(sc) {
+        const statusEl = document.getElementById('chart-data-status');
+        const feed = LIVE_FEED_MAP[sc.id] || { type: 'baseline', label: sc.label + ' (基準データ)' };
+        const nowStr = () => new Date().toLocaleTimeString('ja-JP', { hour12: false });
+        if (feed.type === 'binance') {
+          if (statusEl) statusEl.textContent = feed.symbol + ' 取得中...';
+          try {
+            const url = 'https://api.binance.com/api/v3/klines?symbol=' + encodeURIComponent(feed.symbol) + '&interval=15m&limit=24';
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const klines = await res.json();
+            if (Array.isArray(klines) && klines.length >= 6) {
+              sc.prices = klines.map(k => Number(k[4]));
+              sc.labels = klines.slice(1).map(k => {
+                const d = new Date(Number(k[0]));
+                return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+              });
+              const p0 = sc.prices[0] || 1;
+              sc.tick = p0 < 0.001 ? 0.0000001 : p0 < 0.1 ? 0.0001 : p0 < 10 ? 0.001 : 0.01;
+              sc.nightFrom = Math.floor(sc.prices.length * 0.65);
+              if (statusEl) statusEl.textContent = feed.label + ' / ' + nowStr() + ' 更新';
+              renderInspector(evaluate());
+              return;
+            }
+          } catch (_e) {
+            if (statusEl) statusEl.textContent = feed.symbol + ' 取得失敗（基準データ表示 / ' + nowStr() + '）';
+            return;
+          }
+        }
+        if (statusEl) statusEl.textContent = feed.label + ' / ' + nowStr();
+        renderInspector(evaluate());
+      }
+
+      let pollTimer = null;
+      function startPollTimer() {
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        const ms = Number(document.getElementById('poll-interval-sel').value || 0);
+        if (ms > 0) {
+          pollTimer = setInterval(() => {
+            if (document.hidden) return;
+            const scId = document.getElementById('live-sc-sel').value;
+            const sc = SCENARIOS.find(s => s.id === scId) || SCENARIOS[0];
+            fetchLiveChart(sc);
+          }, ms);
+        }
+      }
+
+      document.getElementById('toggle-sim-btn').addEventListener('click', (e) => {
+        const secs = document.querySelectorAll('.sim-section');
+        const showing = secs[0] && !secs[0].classList.contains('hidden');
+        secs.forEach(s => s.classList.toggle('hidden', showing));
+        e.currentTarget.textContent = showing ? 'シミュレーションを表示' : 'シミュレーションを非表示';
+      });
+      document.getElementById('live-sc-sel').addEventListener('change', (e) => {
+        const val = e.target.value;
+        document.getElementById('trace-scenario-sel').value = val;
+        document.getElementById('room-sel').value = val;
+        renderRooms();
+        const sc = SCENARIOS.find(s => s.id === val) || SCENARIOS[0];
+        fetchLiveChart(sc);
+      });
+      document.getElementById('chart-bot-sel').addEventListener('change', (e) => {
+        selectedBotId = e.target.value;
+        renderInspector(evaluate());
+      });
+      document.getElementById('bot-decisions-tbody').addEventListener('click', (e) => {
+        const tr = e.target.closest('[data-chart-bot]');
+        if (!tr) return;
+        selectedBotId = tr.dataset.chartBot;
+        renderInspector(evaluate());
+      });
+      document.getElementById('poll-interval-sel').addEventListener('change', startPollTimer);
+      document.getElementById('refresh-chart-btn').addEventListener('click', () => {
+        const scId = document.getElementById('live-sc-sel').value;
+        const sc = SCENARIOS.find(s => s.id === scId) || SCENARIOS[0];
+        fetchLiveChart(sc);
+      });
+
       const initialMaker = bots.find(b => b.role === 'mm_maker') || makeSoleMaker();
       recordMakerRanking(initialMaker, getEnvCfg());
       renderMakerRankings();
@@ -1015,17 +1194,23 @@
           const targetSc = btn.getAttribute('data-sc');
           const sel = document.getElementById('room-sel');
           const traceSel = document.getElementById('trace-scenario-sel');
+          const liveScSel = document.getElementById('live-sc-sel');
           if (targetSc && SCENARIOS.some(s => s.id === targetSc)) {
             sel.value = targetSc;
             if (traceSel) traceSel.value = targetSc;
+            if (liveScSel) liveScSel.value = targetSc;
             renderRooms();
-            renderInspector(evaluate());
+            const sc = SCENARIOS.find(s => s.id === targetSc) || SCENARIOS[0];
+            fetchLiveChart(sc);
           }
         });
       });
 
       renderRooms();
       renderInspector(evaluate());
+      const initSc = SCENARIOS.find(s => s.id === document.getElementById('live-sc-sel').value) || SCENARIOS[0];
+      fetchLiveChart(initSc);
+      startPollTimer();
     })();
   </script>
 </body>
