@@ -482,8 +482,8 @@
 
       const candlestickPlugin = {
         id: 'candlestickLayer',
-        beforeDatasetsDraw(chartInstance) {
-          const candles = chartInstance.config._candles;
+        beforeDatasetsDraw(chartInstance, _args, pluginOptions) {
+          const candles = (pluginOptions && pluginOptions.candles) || (chartInstance.config && chartInstance.config._config && chartInstance.config._config._candles);
           if (!candles || !candles.length) return;
           const { ctx, scales: { x, y } } = chartInstance;
           const stepW = candles.length > 1 ? Math.abs(x.getPixelForValue(1) - x.getPixelForValue(0)) : 20;
@@ -689,11 +689,11 @@
         if (chart) chart.destroy();
         chart = new window.Chart(el.getContext('2d'), {
           type: 'line',
-          _candles: market.candles,
           plugins: [candlestickPlugin],
           data: {
             labels,
             datasets: [
+              { label: '終値', data: market.candles.map(c => c.c), borderColor: 'rgba(45, 122, 89, 0.75)', backgroundColor: 'rgba(45, 122, 89, 0.08)', borderWidth: 1.8, fill: true, tension: 0.15, pointRadius: 0 },
               { label: '上限', data: market.candles.map(c => c.h), borderColor: 'transparent', pointRadius: 0 },
               { label: '下限', data: market.candles.map(c => c.l), borderColor: 'transparent', pointRadius: 0 }
             ]
@@ -708,6 +708,7 @@
               y: { ticks: { color: '#647568' }, grid: { color: 'rgba(100,117,104,0.1)' } }
             },
             plugins: {
+              candlestickLayer: { candles: market.candles },
               legend: { display: false },
               tooltip: {
                 backgroundColor: 'rgba(38, 51, 42, 0.92)',
