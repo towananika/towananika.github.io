@@ -73,14 +73,14 @@
             <option value="small">小さい（注文で少し動く）</option>
           </select>
         </label>
-        <label class="block"><span class="text-[#5e6e62]">1回の証拠金（$1〜）</span>
+        <label class="block"><span class="text-[#5e6e62]">1回の金額（$1〜）</span>
           <input id="order-sel" type="number" min="1" max="10000" step="1" value="1000" class="mt-1 w-full rounded-lg border border-[#ccd7c8] bg-white px-2.5 py-1.5 text-[#26332a] tabular-nums" />
         </label>
-        <label class="block"><span class="text-[#5e6e62]">レバレッジ</span>
+        <label class="block"><span class="text-[#5e6e62]">倍率</span>
           <select id="lev-sel" class="mt-1 w-full rounded-lg border border-[#ccd7c8] bg-white px-2.5 py-1.5 text-[#26332a]">
-            <option value="1" selected>1x（なし）</option>
-            <option value="2">2x</option>
-            <option value="3">3x（最大）</option>
+            <option value="1" selected>x1</option>
+            <option value="2">x2</option>
+            <option value="3">x3</option>
           </select>
         </label>
         <label class="block"><span class="text-[#5e6e62]">ねらう値幅</span>
@@ -482,7 +482,7 @@
       function badgeClass(action) {
         if (action === 'ロング' || action === '買い') return 'border-[#2d7a59]/30 bg-[#e6f3ec] text-[#1f5e42]';
         if (action === 'ショート' || action === '売り') return 'border-[#c45a47]/30 bg-[#fbeceb] text-[#9b3d2d]';
-        if (action === 'ロング決済' || action === 'ショート決済') return 'border-[#3b6e8c]/30 bg-[#eaf2f6] text-[#29526b]';
+        if (action === 'ロング終了' || action === 'ショート終了') return 'border-[#3b6e8c]/30 bg-[#eaf2f6] text-[#29526b]';
         if (action === 'お休み') return 'border-[#b0841a]/30 bg-[#fbf5e6] text-[#8a650d]';
         return 'border-[#ccd7c8] bg-[#f4f7f1] text-[#5e6e62]';
       }
@@ -642,13 +642,13 @@
           state.pos = wasLong ? Math.max(0, state.pos - qty) : Math.min(0, state.pos + qty);
           if (Math.abs(state.pos) <= 1e-8) { state.pos = 0; state.entryPrice = 0; }
           tradeUsd = realUsd; tradeQty = qty; execPrice = px;
-          action = wasLong ? 'ロング決済' : 'ショート決済'; reason = note;
+          action = wasLong ? 'ロング終了' : 'ショート終了'; reason = note;
           return true;
         };
 
         if (curDdPct >= MAX_DD_PCT) {
           if (Math.abs(state.pos) * cur.c > 0.5) {
-            closePos(cur.c, TAKER_FEE, false, '損失上限(5%)のため安全決済');
+            closePos(cur.c, TAKER_FEE, false, '損失上限(5%)のため安全終了');
           } else {
             action = 'お休み';
             reason = '損失上限(5%)に近づいたため安全停止';
@@ -663,11 +663,11 @@
           if (useTaker) {
             const momentum = sig.ret + sig.microSkew * 0.002;
             if (momentum >= bot.takerThr) {
-              if (state.pos < 0) closePos(cur.c * (1 + impactRate), TAKER_FEE, false, '上昇に転じたためショート決済');
-              else if (curNotional < maxNotional) openLong(cur.c * (1 + impactRate), TAKER_FEE, false, '上昇の勢いでロング（' + lev + 'x）' + (isPartial ? '・一部約定' : ''));
+              if (state.pos < 0) closePos(cur.c * (1 + impactRate), TAKER_FEE, false, '上昇に転じたためショート終了');
+              else if (curNotional < maxNotional) openLong(cur.c * (1 + impactRate), TAKER_FEE, false, '上昇の勢いでロング（x' + lev + '）' + (isPartial ? '・一部のみ' : ''));
             } else if (momentum <= -bot.takerThr) {
-              if (state.pos > 0) closePos(cur.c * (1 - impactRate), TAKER_FEE, false, '下落に転じたためロング決済');
-              else if (curNotional < maxNotional) openShort(cur.c * (1 - impactRate), TAKER_FEE, false, '下落の勢いでショート（' + lev + 'x）' + (isPartial ? '・一部約定' : ''));
+              if (state.pos > 0) closePos(cur.c * (1 - impactRate), TAKER_FEE, false, '下落に転じたためロング終了');
+              else if (curNotional < maxNotional) openShort(cur.c * (1 - impactRate), TAKER_FEE, false, '下落の勢いでショート（x' + lev + '）' + (isPartial ? '・一部のみ' : ''));
             } else {
               action = 'お休み';
               reason = '値動きが荒いためいったん待機';
@@ -679,18 +679,18 @@
             const bid = sig.microPrice * (1 - halfSpread - invOffset);
             const ask = sig.microPrice * (1 + halfSpread - invOffset);
             if (cur.l <= bid) {
-              if (state.pos < 0) closePos(bid * (1 + impactRate), MAKER_FEE, true, '安値到達でショート決済（利確）');
-              else if (curNotional < maxNotional) openLong(bid * (1 + impactRate), MAKER_FEE, true, '指値でロング（' + lev + 'x）' + (isPartial ? '・一部約定' : ''));
+              if (state.pos < 0) closePos(bid * (1 + impactRate), MAKER_FEE, true, '下がったところでショート終了');
+              else if (curNotional < maxNotional) openLong(bid * (1 + impactRate), MAKER_FEE, true, '下がったところでロング（x' + lev + '）' + (isPartial ? '・一部のみ' : ''));
             } else if (cur.h >= ask) {
-              if (state.pos > 0) closePos(ask * (1 - impactRate), MAKER_FEE, true, '高値到達でロング決済（利確）');
-              else if (curNotional < maxNotional) openShort(ask * (1 - impactRate), MAKER_FEE, true, '指値でショート（' + lev + 'x）' + (isPartial ? '・一部約定' : ''));
+              if (state.pos > 0) closePos(ask * (1 - impactRate), MAKER_FEE, true, '上がったところでロング終了');
+              else if (curNotional < maxNotional) openShort(ask * (1 - impactRate), MAKER_FEE, true, '上がったところでショート（x' + lev + '）' + (isPartial ? '・一部のみ' : ''));
             }
           }
         }
 
         const nowStr = new Date().toLocaleTimeString('ja-JP', { hour12: false });
         const lastLog = state.logs[0];
-        const isTrade = action === 'ロング' || action === 'ショート' || action === 'ロング決済' || action === 'ショート決済';
+        const isTrade = action === 'ロング' || action === 'ショート' || action === 'ロング終了' || action === 'ショート終了';
         const isChanged = !lastLog || lastLog.action !== action || lastLog.reason !== reason;
         if (isTrade || isChanged) {
           state.logs.unshift({
@@ -723,18 +723,18 @@
         sigBadge.className = 'rounded-md border px-2 py-0.5 font-semibold ' + badgeClass(latestLog.action);
         document.getElementById('current-signal-reason').textContent = latestLog.reason;
         const barVolUsd = Math.round((lastC.v || 0) * lastC.c);
-        document.getElementById('current-metrics-text').textContent = '現在値: ' + formatPrice(lastC.c) + (barVolUsd > 0 ? ' / 15分出来高: $' + barVolUsd.toLocaleString() : '');
+        document.getElementById('current-metrics-text').textContent = '現在値: ' + formatPrice(lastC.c) + (barVolUsd > 0 ? ' / 15分の取引量: $' + barVolUsd.toLocaleString() : '');
 
         const eqNow = calcEquity(state, lastC.c);
         const totalPnl = eqNow - BASE_CAP;
         const fmtUsd = (v) => (v >= 0 ? '+$' : '-$') + Math.abs(v).toFixed(2);
         const usdCls = (v) => v > 0.01 ? 'text-[#2d7a59]' : v < -0.01 ? 'text-[#c45a47]' : 'text-[#5e6e62]';
-        const posLabel = state.pos > 0 ? 'ロング ' + formatQty(state.pos, market) : state.pos < 0 ? 'ショート ' + formatQty(-state.pos, market) : '保有なし';
+        const posLabel = state.pos > 0 ? 'ロング ' + formatQty(state.pos, market) : state.pos < 0 ? 'ショート ' + formatQty(-state.pos, market) : 'なし';
         const posCls = state.pos > 0 ? 'text-[#2d7a59]' : state.pos < 0 ? 'text-[#c45a47]' : 'text-[#5e6e62]';
         document.getElementById('mm-breakdown').innerHTML = [
-          ['口座残高', '$' + eqNow.toFixed(2), 'text-[#26332a]', '元手 $10,000（現在評価額）'],
-          ['今の建玉', posLabel, posCls, state.entryPrice > 0 ? '平均建値: ' + formatPrice(state.entryPrice) + '（' + simOpts.leverage + 'x）' : 'ポジションなし'],
-          ['手数料・ズレ', fmtUsd(state.feeImpactPnl), usdCls(state.feeImpactPnl), '取引手数料(0.05〜0.1%)と価格ズレ'],
+          ['いまの資金', '$' + eqNow.toFixed(2), 'text-[#26332a]', '元手 $10,000 からの今の評価額'],
+          ['持っている分', posLabel, posCls, state.entryPrice > 0 ? '平均価格: ' + formatPrice(state.entryPrice) + '（x' + simOpts.leverage + '）' : '今は持っていません'],
+          ['手数料・ズレ', fmtUsd(state.feeImpactPnl), usdCls(state.feeImpactPnl), '取引手数料と価格ズレ'],
           ['合計損益', fmtUsd(totalPnl), usdCls(totalPnl), '開始時点 $10,000 からの増減']
         ].map(([lbl, val, cls, tip]) =>
           '<div class="rounded-xl border border-[#dce5d8] bg-white px-3 py-2" title="' + tip + '">' +
@@ -812,7 +812,7 @@
           '</tr>';
         }).join('');
 
-        document.getElementById('live-start-badge').textContent = state.startedAt + ' 開始' + (state.entryPrice > 0 ? ' / 平均建値 ' + formatPrice(state.entryPrice) + '（' + simOpts.leverage + 'x）' : '');
+        document.getElementById('live-start-badge').textContent = state.startedAt + ' 開始' + (state.entryPrice > 0 ? ' / 平均価格 ' + formatPrice(state.entryPrice) + '（x' + simOpts.leverage + '）' : '');
         document.getElementById('live-log-body').innerHTML = state.logs.length
           ? state.logs.slice(0, 30).map(lg =>
               '<tr>' +
