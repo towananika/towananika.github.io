@@ -31,6 +31,58 @@
   <main class="mx-auto max-w-6xl space-y-5 px-4 py-5">
     <section class="card p-4 sm:p-5">
       <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-semibold sm:text-base">主要トレード候補（取引所・役割別）</h2>
+          <p class="mt-0.5 text-xs text-slate-400">候補をクリックすると、下のMMルームとシミュレーション対象シナリオが切り替わります。</p>
+        </div>
+        <span class="rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-0.5 text-xs text-sky-300">非BTC / 夜間ガード連動</span>
+      </div>
+      <div id="candidate-grid" class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5 text-xs">
+        <button type="button" data-sc="pionex_nacha" class="candidate-btn rounded-xl border border-indigo-500/40 bg-indigo-950/30 p-3 text-left transition hover:border-indigo-400">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-semibold text-indigo-200">NACHA</span>
+            <span class="rounded bg-indigo-500/20 px-1.5 py-0.5 text-[10px] text-indigo-300">PIONEX</span>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-300">Pionex ボット・監視候補</p>
+          <p class="mt-1 text-[10px] text-slate-400">役割: グリッド/MM検証・流動性確認</p>
+        </button>
+        <button type="button" data-sc="coinstore_hyk" class="candidate-btn rounded-xl border border-amber-500/40 bg-amber-950/20 p-3 text-left transition hover:border-amber-400">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-semibold text-amber-200">HIYOKO (HYK)</span>
+            <span class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] text-amber-300">Coinstore</span>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-300">HYK/USDT 監視・少額枠</p>
+          <p class="mt-1 text-[10px] text-slate-400">役割: 薄板スプレッド・急変耐性テスト</p>
+        </button>
+        <button type="button" data-sc="alt_mid" class="candidate-btn rounded-xl border border-emerald-500/30 bg-slate-950/70 p-3 text-left transition hover:border-emerald-400">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-semibold text-emerald-200">SOL / XRP / DOGE</span>
+            <span class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] text-emerald-300">主要アルト</span>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-300">メイン回転枠（中〜厚板）</p>
+          <p class="mt-1 text-[10px] text-slate-400">役割: 24時間MM・グリッド主力</p>
+        </button>
+        <button type="button" data-sc="meme_pump" class="candidate-btn rounded-xl border border-rose-500/30 bg-slate-950/70 p-3 text-left transition hover:border-rose-400">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-semibold text-rose-200">PEPE / WIF / BONK</span>
+            <span class="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] text-rose-300">ミーム</span>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-300">高ボラ・少額枠</p>
+          <p class="mt-1 text-[10px] text-slate-400">役割: 在庫上限・夜間ガード必須</p>
+        </button>
+        <button type="button" data-sc="stock_day" class="candidate-btn rounded-xl border border-sky-500/30 bg-slate-950/70 p-3 text-left transition hover:border-sky-400">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-semibold text-sky-200">NVDA / TSLA</span>
+            <span class="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] text-sky-300">個別株</span>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-300">時間帯限定・主力枠</p>
+          <p class="mt-1 text-[10px] text-slate-400">役割: ザラ場厚板・夜間ギャップ注意</p>
+        </button>
+      </div>
+    </section>
+
+    <section class="card p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <h1 class="text-sm font-semibold sm:text-base">MMルーム（非BTC市場・夜間アタック耐性と参加判断）</h1>
         <span id="room-cap" class="rounded-full border border-amber-400/40 bg-amber-400/10 px-2.5 py-0.5 text-xs font-semibold text-amber-300 tabular-nums">付与資金: $10,000</span>
       </div>
@@ -277,6 +329,18 @@
           bucketUsd: 16000, fundingBps: -5.0, nightFrom: 1,
           info: '人手の監視がない深夜帯に大口ウォレットが一斉売却し、板が蒸発する想定シナリオ。',
           prices: [0.0850, 0.0790, 0.0560, 0.0410, 0.0385, 0.0430, 0.0420]
+        },
+        {
+          id: 'pionex_nacha', label: 'PIONEX: NACHA', assetClass: 'PIONEX', tick: 0.0001, cap: 8000, lvl: '監視: PIONEX',
+          bucketUsd: 26000, fundingBps: 3.5, nightFrom: 2,
+          info: 'Pionex 候補銘柄 NACHA。ボット稼働前提で板厚・夜間スプレッド拡大耐性を検証するシナリオ。',
+          prices: [0.1200, 0.1225, 0.1180, 0.1290, 0.1140, 0.1175, 0.1210]
+        },
+        {
+          id: 'coinstore_hyk', label: 'Coinstore: HIYOKO (HYK)', assetClass: 'Coinstore', tick: 0.0001, cap: 6000, lvl: '監視: Coinstore',
+          bucketUsd: 18000, fundingBps: 4.5, nightFrom: 2,
+          info: 'Coinstore 上場銘柄 HYK/USDT。薄板環境での片側約定・深夜急変時の在庫ガード挙動を確認。',
+          prices: [0.0520, 0.0535, 0.0490, 0.0575, 0.0455, 0.0470, 0.0495]
         }
       ];
 
@@ -743,7 +807,7 @@
         renderInspector(evaluate());
       });
       document.getElementById('add-sc-btn').addEventListener('click', () => {
-        const k = SCENARIOS.length - 5;
+        const k = SCENARIOS.filter(s => s.id.startsWith('syn')).length + 1;
         const prices = [1.000];
         for (let i = 1; i <= 6; i++) prices.push(Number((prices[i - 1] * (1 + (i % 2 ? 0.045 : -0.055))).toFixed(4)));
         SCENARIOS.push({ id: 'syn' + k, label: '仮想アルト#' + k, assetClass: '仮想', tick: 0.001, cap: 10000, lvl: '開示: 仮想', bucketUsd: 30000, fundingBps: 3.0, nightFrom: 2, info: '追加された非BTC仮想シナリオ。', prices });
@@ -906,6 +970,18 @@
       const initialMaker = bots.find(b => b.role === 'mm_maker') || makeSoleMaker();
       recordMakerRanking(initialMaker, getEnvCfg());
       renderMakerRankings();
+      document.querySelectorAll('.candidate-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetSc = btn.getAttribute('data-sc');
+          const sel = document.getElementById('room-sel');
+          if (targetSc && SCENARIOS.some(s => s.id === targetSc)) {
+            sel.value = targetSc;
+            renderRooms();
+            renderInspector(evaluate());
+          }
+        });
+      });
+
       renderRooms();
       renderInspector(evaluate());
     })();
