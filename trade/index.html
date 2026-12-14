@@ -66,15 +66,22 @@
         </div>
       </div>
 
-      <div class="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4 text-xs">
+      <div class="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-5 text-xs">
         <label class="block"><span class="text-[#5e6e62]">市場の大きさ</span>
           <select id="size-sel" class="mt-1 w-full rounded-lg border border-[#ccd7c8] bg-white px-2.5 py-1.5 text-[#26332a]">
             <option value="large">大きい（価格は動かない）</option>
             <option value="small">小さい（注文で少し動く）</option>
           </select>
         </label>
-        <label class="block"><span class="text-[#5e6e62]">1回の注文額（$1〜）</span>
+        <label class="block"><span class="text-[#5e6e62]">1回の証拠金（$1〜）</span>
           <input id="order-sel" type="number" min="1" max="10000" step="1" value="1000" class="mt-1 w-full rounded-lg border border-[#ccd7c8] bg-white px-2.5 py-1.5 text-[#26332a] tabular-nums" />
+        </label>
+        <label class="block"><span class="text-[#5e6e62]">レバレッジ</span>
+          <select id="lev-sel" class="mt-1 w-full rounded-lg border border-[#ccd7c8] bg-white px-2.5 py-1.5 text-[#26332a]">
+            <option value="1" selected>1x（なし）</option>
+            <option value="2">2x</option>
+            <option value="3">3x（最大）</option>
+          </select>
         </label>
         <label class="block"><span class="text-[#5e6e62]">ねらう値幅</span>
           <select id="spread-sel" class="mt-1 w-full rounded-lg border border-[#ccd7c8] bg-white px-2.5 py-1.5 text-[#26332a]">
@@ -185,8 +192,8 @@
           liveStore[marketId] = {
             startedAt: nowStr,
             cash: BASE_CAP,
-            inv: 0,
-            avgCost: 0,
+            pos: 0,
+            entryPrice: 0,
             peakEq: BASE_CAP,
             maxDdPct: 0,
             spreadPnl: 0,
@@ -195,7 +202,10 @@
           };
           saveLiveStore();
         }
-        return liveStore[marketId];
+        const s = liveStore[marketId];
+        if (typeof s.pos !== 'number') s.pos = Number(s.inv || 0);
+        if (typeof s.entryPrice !== 'number') s.entryPrice = Number(s.avgCost || 0);
+        return s;
       }
 
       function makeOhlcFromCloses(closes, volScale = 0.008) {
@@ -288,7 +298,7 @@
       let activeBotId = BOTS[0].id;
       let chart = null;
       let pollTimer = null;
-      let simOpts = { size: 'large', orderUsd: 1000, spreadBps: 0, fillProb: 0.6 };
+      let simOpts = { size: 'large', orderUsd: 1000, leverage: 1, spreadBps: 0, fillProb: 0.6 };
 
       function syncSimDefaultsForMarket(m) {
         const isSmall = m && m.source === 'baseline';
@@ -393,8 +403,8 @@
                 inv += ordUsd / cur.c;
                 turnoverUsd += ordUsd;
                 tradeCount += 1;
-                action = '買い';
-                reason = '上昇の勢いに合わせて買い';
+                action = 'ロング';
+                reason = '上昇の勢いに合わせてロング';
               } else if (momentum <= -bot.takerThr && inv * cur.c > ordUsd * 0.3) {
                 const sellUsd = Math.min(ordUsd, inv * cur.c);
                 const slip = 0.0004 + sig.gkVol * 0.08 + impactRate;
@@ -404,8 +414,8 @@
                 inv -= sellUsd / cur.c;
                 turnoverUsd += sellUsd;
                 tradeCount += 1;
-                action = '売り';
-                reason = '下げの気配をみて早めに手仕舞い';
+                action = 'ショート';
+                reason = '下げの気配をみてショート・手仕舞い';
               } else {
                 action = 'お休み';
                 reason = '値動きが荒いためいったん待機';
@@ -425,8 +435,8 @@
                 inv += ordUsd / (bid * (1 + impactRate));
                 turnoverUsd += ordUsd;
                 tradeCount += 1;
-                action = '買い';
-                reason = impactRate > 0.002 ? '拾い買い（注文額が大きく価格が少しズレ）' : '下がったところで拾い買い';
+                action = 'ロング';
+                reason = impactRate > 0.002 ? 'ロング（注文額が大きく価格が少しズレ）' : '下がったところでロング';
               } else if (cur.h >= ask && inv * cur.c > ordUsd * 0.3 && canFill(i + 1)) {
                 const sellUsd = Math.min(ordUsd, inv * cur.c);
                 const impactCost = sellUsd * impactRate;
@@ -437,8 +447,8 @@
                 inv -= sellUsd / (ask * (1 - impactRate));
                 turnoverUsd += sellUsd;
                 tradeCount += 1;
-                action = '売り';
-                reason = impactRate > 0.002 ? '利益確定（注文額が大きく価格が少しズレ）' : '上がったところで利益確定';
+                action = 'ショート';
+                reason = impactRate > 0.002 ? 'ショート・利確（価格が少しズレ）' : '上がったところでショート・利確';
               }
             }
           }
@@ -470,8 +480,9 @@
       }
 
       function badgeClass(action) {
-        if (action === '買い') return 'border-[#2d7a59]/30 bg-[#e6f3ec] text-[#1f5e42]';
-        if (action === '売り') return 'border-[#c45a47]/30 bg-[#fbeceb] text-[#9b3d2d]';
+        if (action === 'ロング' || action === '買い') return 'border-[#2d7a59]/30 bg-[#e6f3ec] text-[#1f5e42]';
+        if (action === 'ショート' || action === '売り') return 'border-[#c45a47]/30 bg-[#fbeceb] text-[#9b3d2d]';
+        if (action === 'ロング決済' || action === 'ショート決済') return 'border-[#3b6e8c]/30 bg-[#eaf2f6] text-[#29526b]';
         if (action === 'お休み') return 'border-[#b0841a]/30 bg-[#fbf5e6] text-[#8a650d]';
         return 'border-[#ccd7c8] bg-[#f4f7f1] text-[#5e6e62]';
       }
@@ -545,26 +556,34 @@
         return qty.toFixed(dec) + ' ' + (market?.unit || '');
       }
 
+      function calcEquity(state, price) {
+        const pos = state.pos || 0;
+        const entry = state.entryPrice || 0;
+        const unrealized = pos > 0 ? pos * (price - entry) : pos < 0 ? (-pos) * (entry - price) : 0;
+        return state.cash + unrealized;
+      }
+
       function decideLiveStep(bot, market, state) {
         const candles = market.candles;
         const i = candles.length - 1;
         const cur = candles[i];
         const sig = calcOhlcSignals(candles, i);
-        const eqBefore = state.cash + state.inv * cur.c;
+        const eqBefore = calcEquity(state, cur.c);
         if (eqBefore > state.peakEq) state.peakEq = eqBefore;
         const curDdPct = state.peakEq > 0 ? ((state.peakEq - eqBefore) / state.peakEq) * 100 : 0;
         if (curDdPct > state.maxDdPct) state.maxDdPct = curDdPct;
 
-        const wantOrdUsd = Math.max(1, Number(simOpts.orderUsd) || bot.orderUsd || 1000);
-        // 実際の市場出来高（15分足）による1回の上限：出来高の8%まで（小さい市場は板が薄い前提）
+        const lev = Math.max(1, Math.min(3, Number(simOpts.leverage) || 1));
+        const marginUsd = Math.max(1, Number(simOpts.orderUsd) || bot.orderUsd || 1000);
+        const wantOrdUsd = marginUsd * lev;
         const barVolUsd = simOpts.size === 'small' ? Math.min(Math.max(100, (cur.v || 1000) * cur.c), 2500) : Math.max(500, (cur.v || 1000) * cur.c);
         const maxByVolUsd = Math.max(1, barVolUsd * 0.08);
-        const ordUsd = Math.min(wantOrdUsd, maxByVolUsd, state.cash * 0.98);
+        const maxNotional = Math.min(wantOrdUsd * 3, Math.max(10, state.cash * lev * 0.9));
+        const ordUsd = Math.min(wantOrdUsd, maxByVolUsd);
         const isPartial = wantOrdUsd > maxByVolUsd + 0.01;
-        const maxInvUsd = wantOrdUsd * 3;
         const impactRate = simOpts.size === 'small' ? Math.min(0.015, ordUsd / Math.max(500, barVolUsd)) : 0;
-        const MAKER_FEE = 0.0005; // 現実的な取引所 Maker 手数料 0.05%
-        const TAKER_FEE = 0.0010; // 現実的な取引所 Taker 手数料 0.10%
+        const MAKER_FEE = 0.0005;
+        const TAKER_FEE = 0.0010;
         const skewGain = bot.invSkew || 0.35;
 
         let action = '様子見';
@@ -573,64 +592,82 @@
         let tradeQty = 0;
         let execPrice = cur.c;
 
+        const openLong = (px, feeRate, isMaker, note) => {
+          const qty = floorQty(ordUsd / px, market.qtyStep);
+          if (qty <= 0) return false;
+          const realUsd = qty * px;
+          const cost = realUsd * (feeRate + impactRate);
+          const prevPos = Math.max(0, state.pos);
+          const prevVal = prevPos * (state.entryPrice || px);
+          state.cash -= realUsd * feeRate;
+          state.feeImpactPnl -= cost;
+          state.pos += qty;
+          state.entryPrice = (prevVal + realUsd) / state.pos;
+          if (isMaker) state.spreadPnl += realUsd * 0.0005;
+          tradeUsd = realUsd; tradeQty = qty; execPrice = px;
+          action = 'ロング'; reason = note;
+          return true;
+        };
+
+        const openShort = (px, feeRate, isMaker, note) => {
+          const qty = floorQty(ordUsd / px, market.qtyStep);
+          if (qty <= 0) return false;
+          const realUsd = qty * px;
+          const cost = realUsd * (feeRate + impactRate);
+          const prevAbs = Math.max(0, -state.pos);
+          const prevVal = prevAbs * (state.entryPrice || px);
+          state.cash -= realUsd * feeRate;
+          state.feeImpactPnl -= cost;
+          state.pos -= qty;
+          state.entryPrice = (prevVal + realUsd) / (-state.pos);
+          if (isMaker) state.spreadPnl += realUsd * 0.0005;
+          tradeUsd = realUsd; tradeQty = qty; execPrice = px;
+          action = 'ショート'; reason = note;
+          return true;
+        };
+
+        const closePos = (px, feeRate, isMaker, note) => {
+          const absPos = Math.abs(state.pos);
+          if (absPos <= 0) return false;
+          const targetUsd = Math.min(wantOrdUsd, maxByVolUsd, absPos * px);
+          const qty = floorQty(Math.min(absPos, targetUsd / px), market.qtyStep);
+          if (qty <= 0) return false;
+          const realUsd = qty * px;
+          const cost = realUsd * (feeRate + impactRate);
+          const wasLong = state.pos > 0;
+          const pnl = wasLong ? qty * (px - state.entryPrice) : qty * (state.entryPrice - px);
+          state.cash += pnl - (realUsd * feeRate);
+          state.feeImpactPnl -= cost;
+          if (isMaker) state.spreadPnl += realUsd * 0.0005;
+          state.pos = wasLong ? Math.max(0, state.pos - qty) : Math.min(0, state.pos + qty);
+          if (Math.abs(state.pos) <= 1e-8) { state.pos = 0; state.entryPrice = 0; }
+          tradeUsd = realUsd; tradeQty = qty; execPrice = px;
+          action = wasLong ? 'ロング決済' : 'ショート決済'; reason = note;
+          return true;
+        };
+
         if (curDdPct >= MAX_DD_PCT) {
-          if (state.inv * cur.c > 0.5) {
-            const closeQty = floorQty(state.inv, market.qtyStep);
-            if (closeQty > 0) {
-              const closeUsd = closeQty * cur.c;
-              const cost = closeUsd * (TAKER_FEE + impactRate);
-              state.cash += closeUsd - cost;
-              state.feeImpactPnl -= cost;
-              state.inv = Math.max(0, state.inv - closeQty);
-              if (state.inv <= 1e-8) state.avgCost = 0;
-              tradeUsd = closeUsd;
-              tradeQty = closeQty;
-            }
+          if (Math.abs(state.pos) * cur.c > 0.5) {
+            closePos(cur.c, TAKER_FEE, false, '損失上限(5%)のため安全決済');
+          } else {
+            action = 'お休み';
+            reason = '損失上限(5%)に近づいたため安全停止';
           }
-          action = 'お休み';
-          reason = '損失上限(5%)に近づいたため安全停止';
         } else {
           const botMode = modeOf(bot);
           const isNightSpike = cur.isNight && (sig.vpin >= bot.vpinThr || sig.gkVol >= bot.gkThr);
           const useTaker = botMode === 'hybrid' ? isNightSpike : botMode === 'taker';
-          const invRatio = Math.max(-1, Math.min(1, (state.inv * cur.c) / maxInvUsd));
+          const curNotional = Math.abs(state.pos) * cur.c;
+          const invRatio = Math.max(-1, Math.min(1, (state.pos * cur.c) / maxNotional));
 
           if (useTaker) {
             const momentum = sig.ret + sig.microSkew * 0.002;
-            if (momentum >= bot.takerThr && state.inv * cur.c < maxInvUsd && ordUsd >= 1) {
-              execPrice = cur.c * (1 + impactRate);
-              const qty = floorQty(ordUsd / execPrice, market.qtyStep);
-              if (qty > 0) {
-                const realUsd = qty * execPrice;
-                const slip = TAKER_FEE + sig.gkVol * 0.05 + impactRate;
-                const feeCost = realUsd * slip;
-                const prevCost = state.inv * (state.avgCost || execPrice);
-                state.cash -= realUsd + feeCost;
-                state.feeImpactPnl -= feeCost;
-                state.inv += qty;
-                state.avgCost = (prevCost + realUsd) / state.inv;
-                tradeUsd = realUsd;
-                tradeQty = qty;
-                action = '買い';
-                reason = '上昇の勢いに合わせて成行購入' + (isPartial ? '（出来高制約で一部のみ）' : '');
-              }
-            } else if (momentum <= -bot.takerThr && state.inv * cur.c > Math.max(0.5, wantOrdUsd * 0.3)) {
-              const targetUsd = Math.min(wantOrdUsd, maxByVolUsd, state.inv * cur.c);
-              execPrice = cur.c * (1 - impactRate);
-              const qty = floorQty(Math.min(state.inv, targetUsd / execPrice), market.qtyStep);
-              if (qty > 0) {
-                const realUsd = qty * execPrice;
-                const slip = TAKER_FEE + sig.gkVol * 0.05 + impactRate;
-                const feeCost = realUsd * slip;
-                state.cash += realUsd - feeCost;
-                state.feeImpactPnl -= feeCost;
-                state.inv = Math.max(0, state.inv - qty);
-                if (state.inv <= 1e-8) state.avgCost = 0;
-                tradeUsd = realUsd;
-                tradeQty = qty;
-                action = '売り';
-                reason = '下げの気配をみて早めに成行販売';
-              }
+            if (momentum >= bot.takerThr) {
+              if (state.pos < 0) closePos(cur.c * (1 + impactRate), TAKER_FEE, false, '上昇に転じたためショート決済');
+              else if (curNotional < maxNotional) openLong(cur.c * (1 + impactRate), TAKER_FEE, false, '上昇の勢いでロング（' + lev + 'x）' + (isPartial ? '・一部約定' : ''));
+            } else if (momentum <= -bot.takerThr) {
+              if (state.pos > 0) closePos(cur.c * (1 - impactRate), TAKER_FEE, false, '下落に転じたためロング決済');
+              else if (curNotional < maxNotional) openShort(cur.c * (1 - impactRate), TAKER_FEE, false, '下落の勢いでショート（' + lev + 'x）' + (isPartial ? '・一部約定' : ''));
             } else {
               action = 'お休み';
               reason = '値動きが荒いためいったん待機';
@@ -641,49 +678,19 @@
             const invOffset = invRatio * halfSpread * skewGain;
             const bid = sig.microPrice * (1 - halfSpread - invOffset);
             const ask = sig.microPrice * (1 + halfSpread - invOffset);
-            if (cur.l <= bid && state.inv * cur.c < maxInvUsd && ordUsd >= 1) {
-              execPrice = bid * (1 + impactRate);
-              const qty = floorQty(ordUsd / execPrice, market.qtyStep);
-              if (qty > 0) {
-                const realUsd = qty * execPrice;
-                const feeCost = realUsd * MAKER_FEE;
-                const impactCost = realUsd * impactRate;
-                const prevCost = state.inv * (state.avgCost || execPrice);
-                state.cash -= realUsd + feeCost;
-                state.feeImpactPnl -= (feeCost + impactCost);
-                state.spreadPnl += realUsd * halfSpread * 0.5;
-                state.inv += qty;
-                state.avgCost = (prevCost + realUsd) / state.inv;
-                tradeUsd = realUsd;
-                tradeQty = qty;
-                action = '買い';
-                reason = '指値で拾い買い' + (isPartial ? '（出来高制約で一部のみ）' : '');
-              }
-            } else if (cur.h >= ask && state.inv * cur.c > Math.max(0.5, wantOrdUsd * 0.3)) {
-              const targetUsd = Math.min(wantOrdUsd, maxByVolUsd, state.inv * cur.c);
-              execPrice = ask * (1 - impactRate);
-              const qty = floorQty(Math.min(state.inv, targetUsd / execPrice), market.qtyStep);
-              if (qty > 0) {
-                const realUsd = qty * execPrice;
-                const feeCost = realUsd * MAKER_FEE;
-                const impactCost = realUsd * impactRate;
-                state.cash += realUsd - feeCost;
-                state.feeImpactPnl -= (feeCost + impactCost);
-                state.spreadPnl += realUsd * halfSpread * 0.5;
-                state.inv = Math.max(0, state.inv - qty);
-                if (state.inv <= 1e-8) state.avgCost = 0;
-                tradeUsd = realUsd;
-                tradeQty = qty;
-                action = '売り';
-                reason = '指値で利益確定' + (isPartial ? '（出来高制約で一部のみ）' : '');
-              }
+            if (cur.l <= bid) {
+              if (state.pos < 0) closePos(bid * (1 + impactRate), MAKER_FEE, true, '安値到達でショート決済（利確）');
+              else if (curNotional < maxNotional) openLong(bid * (1 + impactRate), MAKER_FEE, true, '指値でロング（' + lev + 'x）' + (isPartial ? '・一部約定' : ''));
+            } else if (cur.h >= ask) {
+              if (state.pos > 0) closePos(ask * (1 - impactRate), MAKER_FEE, true, '高値到達でロング決済（利確）');
+              else if (curNotional < maxNotional) openShort(ask * (1 - impactRate), MAKER_FEE, true, '指値でショート（' + lev + 'x）' + (isPartial ? '・一部約定' : ''));
             }
           }
         }
 
         const nowStr = new Date().toLocaleTimeString('ja-JP', { hour12: false });
         const lastLog = state.logs[0];
-        const isTrade = action === '買い' || action === '売り';
+        const isTrade = action === 'ロング' || action === 'ショート' || action === 'ロング決済' || action === 'ショート決済';
         const isChanged = !lastLog || lastLog.action !== action || lastLog.reason !== reason;
         if (isTrade || isChanged) {
           state.logs.unshift({
@@ -718,13 +725,15 @@
         const barVolUsd = Math.round((lastC.v || 0) * lastC.c);
         document.getElementById('current-metrics-text').textContent = '現在値: ' + formatPrice(lastC.c) + (barVolUsd > 0 ? ' / 15分出来高: $' + barVolUsd.toLocaleString() : '');
 
-        const eqNow = state.cash + state.inv * lastC.c;
+        const eqNow = calcEquity(state, lastC.c);
         const totalPnl = eqNow - BASE_CAP;
         const fmtUsd = (v) => (v >= 0 ? '+$' : '-$') + Math.abs(v).toFixed(2);
         const usdCls = (v) => v > 0.01 ? 'text-[#2d7a59]' : v < -0.01 ? 'text-[#c45a47]' : 'text-[#5e6e62]';
+        const posLabel = state.pos > 0 ? 'ロング ' + formatQty(state.pos, market) : state.pos < 0 ? 'ショート ' + formatQty(-state.pos, market) : '保有なし';
+        const posCls = state.pos > 0 ? 'text-[#2d7a59]' : state.pos < 0 ? 'text-[#c45a47]' : 'text-[#5e6e62]';
         document.getElementById('mm-breakdown').innerHTML = [
-          ['現金残高', '$' + state.cash.toFixed(2), 'text-[#26332a]', '使えるUSDT残高'],
-          ['保有数量', formatQty(state.inv, market), 'text-[#26332a]', state.avgCost > 0 ? '平均買値: ' + formatPrice(state.avgCost) : '保有なし'],
+          ['口座残高', '$' + eqNow.toFixed(2), 'text-[#26332a]', '元手 $10,000（現在評価額）'],
+          ['今の建玉', posLabel, posCls, state.entryPrice > 0 ? '平均建値: ' + formatPrice(state.entryPrice) + '（' + simOpts.leverage + 'x）' : 'ポジションなし'],
           ['手数料・ズレ', fmtUsd(state.feeImpactPnl), usdCls(state.feeImpactPnl), '取引手数料(0.05〜0.1%)と価格ズレ'],
           ['合計損益', fmtUsd(totalPnl), usdCls(totalPnl), '開始時点 $10,000 からの増減']
         ].map(([lbl, val, cls, tip]) =>
@@ -803,7 +812,7 @@
           '</tr>';
         }).join('');
 
-        document.getElementById('live-start-badge').textContent = state.startedAt + ' 開始' + (state.avgCost > 0 ? ' / 平均買値 ' + formatPrice(state.avgCost) : '');
+        document.getElementById('live-start-badge').textContent = state.startedAt + ' 開始' + (state.entryPrice > 0 ? ' / 平均建値 ' + formatPrice(state.entryPrice) + '（' + simOpts.leverage + 'x）' : '');
         document.getElementById('live-log-body').innerHTML = state.logs.length
           ? state.logs.slice(0, 30).map(lg =>
               '<tr>' +
@@ -886,6 +895,10 @@
       document.getElementById('order-sel').addEventListener('input', (e) => {
         const v = Math.max(1, Math.min(10000, Math.floor(Number(e.target.value) || 1)));
         simOpts.orderUsd = v;
+        renderAll();
+      });
+      document.getElementById('lev-sel').addEventListener('change', (e) => {
+        simOpts.leverage = Math.max(1, Math.min(3, Number(e.target.value) || 1));
         renderAll();
       });
       document.getElementById('spread-sel').addEventListener('change', (e) => { simOpts.spreadBps = Number(e.target.value) || 0; renderAll(); });
