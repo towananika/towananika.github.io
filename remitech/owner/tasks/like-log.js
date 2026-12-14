@@ -1,30 +1,30 @@
-// いいね分析・予測（2026-12-11 remitech「良いね分析と予測タブをタスクについて」「いいね作業によってフォローしてくれる率を計算できるはず」）
+// いいね分析・予測・記録（2026-12-11 remitech「良いね分析と予測タブ」「いいね記録は投稿生成編集削除など機能をいれる」）
 // いいね・フォローした相手ごとに、フォローバックしてくれる予想確率（pred）と理由を記録し、
-// （2026-12-11 remitech「いいねするときに、このユーザーが良いねしたときフォローバック？してくれる予想確率を設定する。また、７日以内にフォローバックしてくれたのかを」）
 // あとで結果（フォロー返し・いいね返し）を入れて、フォロー返し率と予測の当たり具合を出す。
 //
 // 置き場所：ハブの /posts（KV）。プロジェクトごと・月ごとの文書 likes-YYYY-MM（投稿管理と同じ口。公開リポジトリには置かない）。
 //   { sns:'likes', month:'2026-12', title, days:[{ date:'2026-12-11', rounds:[{ id, ch:'X'|'IG', slot:'13:00', strategy, by, at,
-//       items:[{ acct:'@abc', act:'like'|'follow'|'both', tag, post, pred:0..100, why, res?:{ fb, lb, at, by } }] }] }] }
-// AI はタスクページを開いた Chrome（オーナーでログイン）で
-//   await likeLog.add('hiyoko', { date, ch:'X', slot:'13:00', strategy, items:[…] })
-//   await likeLog.result('hiyoko', '2026-12-11', '@abc', { fb:true, lb:false })     // 1人
-//   await likeLog.results('hiyoko', '2026-12-11', { '@abc': { fb:true }, '@def': { lb:true } })  // まとめて
-//   await likeLog.get('hiyoko', '2026-12')
+//       items:[{ acct:'@abc', act:'like'|'follow'|'both', tag, post, url, pred:0..100, why, res?:{ fb, lb, at, by } }] }] }] }
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
-const PROJ = { hiyoko: 'HIYOKO', nacha: 'NACHA', reel: 'REEL', yuyu: 'Yuyu Kannondo', ret: 'RET' };
-const CHECK_DAYS = 7;  // 結果を見る期間：いいねした日から7日以内にフォローバックしたか（7日たったら確かめる）
+export const PROJ = { hiyoko: 'HIYOKO', nacha: 'NACHA', reel: 'REEL', yuyu: 'Yuyu Kannondo', ret: 'RET' };
+export const CHECK_DAYS = 7;
 const ACTS = ['like', 'follow', 'both'];
-const kstDay = (ms = Date.now()) => new Date(ms + 9 * 36e5).toISOString().slice(0, 10);
-const prevMonth = (ym) => { const [y, m] = ym.split('-').map(Number); return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`; };
+export const kstDay = (ms = Date.now()) => new Date(ms + 9 * 36e5).toISOString().slice(0, 10);
+export const prevMonth = (ym) => { const [y, m] = ym.split('-').map(Number); return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`; };
 const keyOf = (a) => String(a || '').trim().replace(/^@/, '').toLowerCase();
-const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const md = (d) => +d.slice(5, 7) + '/' + +d.slice(8);
+export const pct = (a, b) => (b ? Math.round((a / b) * 100) : null);
+export const rate = (a, b) => (b ? `<b>${pct(a, b)}%</b> <small>${a}/${b}</small>` : '<small>—</small>');
+export const chName = (p, ch) => `${PROJ[p] || p} ${ch}`;
+export const profUrl = (ch, a) => { const k = String(a).trim().replace(/^@/, ''); return /^https?:/.test(k) ? k : ch === 'IG' ? 'https://www.instagram.com/' + encodeURIComponent(k) + '/' : 'https://x.com/' + encodeURIComponent(k); };
+const CHORE_API = (() => { try { return localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores'; } catch { return 'https://remitech-chores.jaykim-can.workers.dev/chores'; } })();
 
 // ---- 読み書き ----
-async function get(p, month) {
+export async function get(p, month) {
   if (!PROJ[p]) throw new Error('project: ' + p);
   if (!/^\d{4}-\d{2}$/.test(month || '')) throw new Error('month: YYYY-MM');
   const j = await C.get(p, 'likes-' + month);
@@ -35,23 +35,30 @@ async function get(p, month) {
 async function put(p, doc) {
   const r = await C.put(p, doc);
   if (r.status !== 200) throw new Error('save ' + r.status + ' ' + (r.error || ''));
-  CACHE = null; return r;
+  CACHE = null;
+  document.dispatchEvent(new CustomEvent('likelog-changed'));
+  return r;
 }
-const dayOf = (doc, date, make) => { let d = doc.days.find((x) => x.date === date); if (!d && make) { d = { date, rounds: [] }; doc.days.push(d); doc.days.sort((a, b) => (a.date < b.date ? -1 : 1)); } if (d) d.rounds = d.rounds || []; return d; };
+const dayOf = (doc, date, make) => {
+  let d = doc.days.find((x) => x.date === date);
+  if (!d && make) { d = { date, rounds: [] }; doc.days.push(d); doc.days.sort((a, b) => (a.date < b.date ? -1 : 1)); }
+  if (d) d.rounds = d.rounds || [];
+  return d;
+};
+const cleanRes = (r, by) => ({ fb: !!r.fb, lb: !!r.lb, at: r.at || new Date().toISOString(), by: by || r.by || 'ai', ...(r.note ? { note: String(r.note).slice(0, 200) } : {}) });
 const cleanItem = (it) => {
   const acct = String(it.acct || it.account || '').trim().slice(0, 80);
   if (!acct) return null;
   const pred = it.pred === undefined || it.pred === null || it.pred === '' ? null : Math.max(0, Math.min(100, Math.round(+it.pred)));
   const o = { acct, act: ACTS.includes(it.act) ? it.act : 'like' };
-  for (const k of ['tag', 'post', 'url', 'why', 'note']) if (it[k]) o[k] = String(it[k]).slice(0, k === 'why' || k === 'note' ? 300 : 300);
+  for (const k of ['tag', 'post', 'url', 'why', 'note']) if (it[k]) o[k] = String(it[k]).slice(0, 300);
   if (o.tag) o.tag = o.tag.replace(/^#/, '');
   if (pred !== null && !Number.isNaN(pred)) o.pred = pred;
   if (it.res) o.res = cleanRes(it.res, it.res.by);
   return o;
 };
-const cleanRes = (r, by) => ({ fb: !!r.fb, lb: !!r.lb, at: r.at || new Date().toISOString(), by: by || r.by || 'ai', ...(r.note ? { note: String(r.note).slice(0, 200) } : {}) });
 
-async function add(p, round) {
+export async function add(p, round) {
   const date = round.date || kstDay();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('date: YYYY-MM-DD');
   const ch = round.ch === 'IG' ? 'IG' : 'X', slot = /^\d{1,2}:\d{2}$/.test(round.slot || '') ? round.slot.padStart(5, '0') : '';
@@ -61,13 +68,13 @@ async function add(p, round) {
   const id = round.id || `${date}-${ch}-${slot || 'x'}${round.strategy ? '-' + keyOf(round.strategy).replace(/[^a-z0-9぀-ヿ一-鿿]+/g, '').slice(0, 20) : ''}`;
   let r = day.rounds.find((x) => x.id === id), added = 0;
   if (!r) { r = { id, ch, slot, strategy: String(round.strategy || '').slice(0, 120), by: round.by || 'ai', at: new Date().toISOString(), items: [] }; day.rounds.push(r); }
-  // 同じ回に同じ相手がいたら上書き（結果は残す）
   for (const it of items) { const i = r.items.findIndex((x) => keyOf(x.acct) === keyOf(it.acct)); if (i < 0) { r.items.push(it); added++; } else r.items[i] = { ...it, res: it.res || r.items[i].res }; }
   await put(p, doc);
-  draw(true);
+  redrawVisible();
   return { ok: true, id, added, total: r.items.length };
 }
-async function results(p, date, map, by) {
+
+export async function results(p, date, map, by) {
   const doc = await get(p, date.slice(0, 7)), day = dayOf(doc, date, false);
   if (!day) throw new Error('no records on ' + date);
   const want = {}; for (const [a, v] of Object.entries(map || {})) want[keyOf(a)] = v;
@@ -75,25 +82,90 @@ async function results(p, date, map, by) {
   for (const r of day.rounds) for (const it of r.items || []) { const v = want[keyOf(it.acct)]; if (v === undefined) continue; hit.add(keyOf(it.acct)); if (v === null) delete it.res; else it.res = cleanRes(v, by); }
   if (!hit.size) throw new Error('not found: ' + Object.keys(want).join(', '));
   await put(p, doc);
-  draw(true);
+  redrawVisible();
   return { ok: true, updated: hit.size, missing: Object.keys(want).filter((k) => !hit.has(k)) };
 }
 const result = (p, date, acct, res, by) => results(p, date, { [acct]: res }, by);
-window.likeLog = { add, result, results, get, CHECK_DAYS };
+
+export async function updateItem(p, date, roundId, index, patch) {
+  const doc = await get(p, date.slice(0, 7)), day = dayOf(doc, date, false);
+  const r = day?.rounds?.find((x) => x.id === roundId);
+  if (!r || !r.items || !r.items[index]) throw new Error('item not found');
+  const cur = r.items[index];
+  const merged = cleanItem({ ...cur, ...patch, res: patch.res !== undefined ? patch.res : cur.res });
+  if (!merged) throw new Error('acct required');
+  r.items[index] = merged;
+  await put(p, doc);
+  redrawVisible();
+  return { ok: true, item: merged };
+}
+
+export async function deleteItem(p, date, roundId, index) {
+  const doc = await get(p, date.slice(0, 7)), day = dayOf(doc, date, false);
+  const rIdx = day?.rounds?.findIndex((x) => x.id === roundId) ?? -1;
+  if (rIdx < 0 || !day.rounds[rIdx].items?.[index]) throw new Error('item not found');
+  day.rounds[rIdx].items.splice(index, 1);
+  if (!day.rounds[rIdx].items.length) day.rounds.splice(rIdx, 1);
+  if (!day.rounds.length) doc.days = doc.days.filter((x) => x.date !== date);
+  await put(p, doc);
+  redrawVisible();
+  return { ok: true };
+}
+
+export async function updateRound(p, date, roundId, patch) {
+  const doc = await get(p, date.slice(0, 7)), day = dayOf(doc, date, false);
+  const rIdx = day?.rounds?.findIndex((x) => x.id === roundId) ?? -1;
+  if (rIdx < 0) throw new Error('round not found');
+  const r = day.rounds[rIdx];
+  const newDate = patch.date && /^\d{4}-\d{2}-\d{2}$/.test(patch.date) ? patch.date : date;
+  const ch = patch.ch === 'IG' ? 'IG' : patch.ch === 'X' ? 'X' : r.ch;
+  const slot = patch.slot !== undefined ? (/^\d{1,2}:\d{2}$/.test(patch.slot) ? patch.slot.padStart(5, '0') : '') : r.slot;
+  const strategy = patch.strategy !== undefined ? String(patch.strategy).slice(0, 120) : r.strategy;
+  const updated = { ...r, ch, slot, strategy };
+  if (newDate === date) {
+    day.rounds[rIdx] = updated;
+    await put(p, doc);
+  } else {
+    day.rounds.splice(rIdx, 1);
+    if (!day.rounds.length) doc.days = doc.days.filter((x) => x.date !== date);
+    if (newDate.slice(0, 7) === date.slice(0, 7)) {
+      dayOf(doc, newDate, true).rounds.push(updated);
+      await put(p, doc);
+    } else {
+      await put(p, doc);
+      const doc2 = await get(p, newDate.slice(0, 7));
+      dayOf(doc2, newDate, true).rounds.push(updated);
+      await put(p, doc2);
+    }
+  }
+  redrawVisible();
+  return { ok: true };
+}
+
+export async function deleteRound(p, date, roundId) {
+  const doc = await get(p, date.slice(0, 7)), day = dayOf(doc, date, false);
+  const rIdx = day?.rounds?.findIndex((x) => x.id === roundId) ?? -1;
+  if (rIdx < 0) throw new Error('round not found');
+  day.rounds.splice(rIdx, 1);
+  if (!day.rounds.length) doc.days = doc.days.filter((x) => x.date !== date);
+  await put(p, doc);
+  redrawVisible();
+  return { ok: true };
+}
+
+window.likeLog = { add, result, results, get, updateItem, deleteItem, updateRound, deleteRound, CHECK_DAYS };
 
 // ---- 計算 ----
-const pct = (a, b) => (b ? Math.round((a / b) * 100) : null);
-const rate = (a, b) => (b ? `<b>${pct(a, b)}%</b> <small>${a}/${b}</small>` : '<small>—</small>');
-function stats(items) {
+export function calcStats(items) {
   const liked = items.filter((x) => x.act !== 'follow'), lc = liked.filter((x) => x.res);
   const chk = items.filter((x) => x.res), eff = chk.filter((x) => x.res.fb || x.res.lb);
-  const pr = chk.filter((x) => typeof x.pred === 'number'), hit = pr.filter((x) => (x.pred >= 50) === !!x.res.fb);  // 予測はフォローバックの確率なので、当たり＝フォローバックと比べる
+  const pr = chk.filter((x) => typeof x.pred === 'number'), hit = pr.filter((x) => (x.pred >= 50) === !!x.res.fb);
   const allPr = items.filter((x) => typeof x.pred === 'number');
   return {
     n: items.length, chk: chk.length, liked: liked.length, lchk: lc.length, lfb: lc.filter((x) => x.res.fb).length,
+    fb: chk.filter((x) => x.res.fb).length,
     eff: eff.length, pr: pr.length, hit: hit.length,
     predAvg: allPr.length ? Math.round(allPr.reduce((s, x) => s + x.pred, 0) / allPr.length) : null,
-    // 結果のある相手での予測の平均（実際のフォロー返し率と並べる）
     predChk: pr.length ? Math.round(pr.reduce((s, x) => s + x.pred, 0) / pr.length) : null,
   };
 }
@@ -103,9 +175,14 @@ function flat(docs) {
     out.push({ ...it, p, date: d.date, ch: r.ch, slot: r.slot, strategy: r.strategy || '', round: r.id });
   return out;
 }
+export const groupBy = (items, fn) => {
+  const m = new Map();
+  for (const x of items) { const k = fn(x); if (!k) continue; if (!m.has(k)) m.set(k, []); m.get(k).push(x); }
+  return [...m].map(([k, v]) => [k, calcStats(v)]).sort((a, b) => b[1].n - a[1].n);
+};
 
-// ---- 画面 ----
-let CACHE = null, FILTER = 'all', busy = false;
+// ---- データ読み込み ----
+let CACHE = null, FILTER = 'all', LOG_FILTER = 'all', LOG_STATE = 'all', PENDING_ADD = null, busy = false;
 async function loadAll() {
   const m = kstDay().slice(0, 7), months = [m, prevMonth(m)], docs = [];
   await Promise.all(Object.keys(PROJ).map(async (p) => {
@@ -114,17 +191,14 @@ async function loadAll() {
     const names = (l.list || []).map((x) => x.name).filter((n) => /^likes-\d{4}-\d{2}$/.test(n) && months.includes(n.slice(6)));
     for (const n of names) docs.push([p, await get(p, n.slice(6))]);
   }));
-  // いいね作業とフォロワー（原因と結果）：フォロワーの記録 kpi.json・いいね作業の回数 chores.json・済みの記録 /chores（どれも今までの公開の記録）
   const j = (u) => fetch(u, { cache: 'no-cache' }).then((r) => r.json()).catch(() => null);
-  const [kpi, ch, dn] = await Promise.all([j('/remitech/kpi.json'), j('/remitech/chores.json'), fetch(CHORE_API, { cache: 'no-store' }).then((r) => r.json()).catch(() => null)]);
+  const [kpi, ch, dn, tg] = await Promise.all([j('/remitech/kpi.json'), j('/remitech/chores.json'), fetch(CHORE_API, { cache: 'no-store' }).then((r) => r.json()).catch(() => null), j('/remitech/like-tags.json')]);
   docs.fx = { kpi, ch, done: (dn && dn.done) || {} };
+  docs.tags = tg || {};
   return docs;
 }
-const CHORE_API = (() => { try { return localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores'; } catch { return 'https://remitech-chores.jaykim-can.workers.dev/chores'; } })();
 
-// ---- いいね作業 → フォロワー（2026-12-11 remitech「良いね作業でフォロワーが増えることがわかればいいかも。分析でその原因と結果のつながりがあれば、最適化できるはず」）----
-// アカウント（プロジェクト×SNS）ごとに、週（月曜はじまり）の いいね回数（済みにした時間帯 × chores.json の回数）と、フォロワーの増減（kpi.json。記録のない日は前後の数から線でつなぐ）を並べる。
-// いいねした週としなかった週の平均の増え方、100いいねあたりの増え方、記録した相手からのフォロー（いいね経由とわかっている数）も出す。
+// ---- いいね作業 → フォロワー ----
 const WEEKS = 8;
 const addDays = (d, n) => kstDay(Date.parse(d + 'T00:00:00+09:00') + n * 864e5);
 const mondayOf = (d) => { const wd = new Date(d + 'T00:00:00Z').getUTCDay(); return addDays(d, -((wd + 6) % 7)); };
@@ -139,12 +213,11 @@ function effect(fx, items, only) {
     if (only !== 'all' && only !== p) continue;
     const likeTasks = (li.tasks || []).map((t) => [t.id, +((/like\s*(\d+)/i.exec(t.task) || [])[1] || 0)]).filter((x) => x[1]);
     const likesOn = (d) => likeTasks.reduce((s, [id, n]) => s + (fx.done[d] && fx.done[d][id] ? n : 0), 0);
-    // フォロワーの数（日付順）。記録のない日は前後から線でつなぐ
     const pts = (fx.kpi?.rows || []).filter((r) => r.channel === p && r.platform === pf && typeof r.followers === 'number').map((r) => [r.date, r.followers]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
     const valOn = (d) => {
       if (!pts.length || d < pts[0][0]) return null;
       let a = null; for (const x of pts) { if (x[0] === d) return x[1]; if (x[0] < d) a = x; else { const t0 = Date.parse(a[0]), t1 = Date.parse(x[0]); return a[1] + (x[1] - a[1]) * (Date.parse(d) - t0) / (t1 - t0); } }
-      return null;  // 最後の記録より後は分からない
+      return null;
     };
     const last = pts.length ? pts[pts.length - 1][0] : '';
     const rows = weeks.map((m) => {
@@ -153,8 +226,7 @@ function effect(fx, items, only) {
       const v0 = valOn(addDays(m, -1)), v1 = end >= m ? valOn(end) : null;
       const gain = v0 === null || v1 === null ? null : Math.round(v1 - v0);
       const fb = items.filter((x) => x.p === p && x.ch === pf && x.res && x.res.fb && x.date >= m && x.date <= sun).length;
-      // その週の中に本当の記録がない（前後から線でつないだだけ）＝推定。うすく「≈」で出す
-      const est = gain !== null && !pts.some((x) => x[0] >= addDays(m, -1) && x[0] <= end && x[0] > addDays(m, -1)) ;
+      const est = gain !== null && !pts.some((x) => x[0] >= addDays(m, -1) && x[0] <= end && x[0] > addDays(m, -1));
       return { m, likes, gain, fb, partial, est };
     });
     if (!rows.some((r) => r.likes) && !pts.length) continue;
@@ -188,21 +260,8 @@ function effectHtml(list) {
       return `<div class="card fx"><p class="fxh"><b>${esc(chName(p, pf))}</b></p>${sum}<div class="fxg" role="img" aria-label="${esc(chName(p, pf) + ' ' + tr('週ごとのいいね回数とフォロワーの増減', '주별 좋아요 횟수와 팔로워 증감'))}"><div class="fxl"><span>${tr('いいね', '좋아요')}</span><span>${tr('フォロワー増減', '팔로워 증감')}</span></div>${cols}</div></div>`;
     }).join('');
 }
-const box = () => document.getElementById('anaBody');
-export async function draw(force) {
-  const el = box(); if (!el || busy) return;
-  if (document.getElementById('analysis').hidden && !force) return;
-  busy = true;
-  try {
-    if (force || !CACHE) CACHE = await loadAll();
-    render(el, CACHE);
-  } catch (e) {
-    el.innerHTML = `<div class="card"><p class="none">${e.login ? tr('見るにはオーナーのログインが必要です（右上からログイン）。', '보려면 오너 로그인이 필요합니다(오른쪽 위에서 로그인).') : tr('読みこめませんでした。少し待ってから開きなおしてください。', '불러오지 못했습니다. 잠시 후 다시 열어 주세요.')}</p></div>`;
-  } finally { busy = false; }
-}
-const chName = (p, ch) => `${PROJ[p] || p} ${ch}`;
-const md = (d) => +d.slice(5, 7) + '/' + +d.slice(8);
-const profUrl = (ch, a) => { const k = String(a).trim().replace(/^@/, ''); return /^https?:/.test(k) ? k : ch === 'IG' ? 'https://www.instagram.com/' + encodeURIComponent(k) + '/' : 'https://x.com/' + encodeURIComponent(k); };
+
+// ---- 分析画面描画 ----
 const resKey = (r) => (!r ? '' : r.fb && r.lb ? 'both' : r.fb ? 'fb' : r.lb ? 'lb' : 'none');
 const RES_OPTS = () => [['', tr('未確認', '미확인')], ['fb', tr('フォロー返し', '맞팔로우')], ['lb', tr('いいね返し', '좋아요 답례')], ['both', tr('両方', '둘 다')], ['none', tr('反応なし', '반응 없음')]];
 const ACT_LB = () => ({ like: tr('いいね', '좋아요'), follow: tr('フォロー', '팔로우'), both: tr('いいね＋フォロー', '좋아요+팔로우') });
@@ -212,22 +271,20 @@ function table(title, rows, keyName) {
   return `<h3>${esc(title)}</h3><div class="card tbl"><table><thead><tr><th>${esc(keyName)}</th><th>${tr('相手', '상대')}</th><th title="${tr('フォローバックの予想確率の平均', '맞팔로우 예상 확률 평균')}">${tr('予測', '예측')}</th><th>${tr('フォロー返し率', '맞팔로우율')}</th><th title="${tr('フォローかいいねを返してくれた率', '팔로우나 좋아요를 돌려준 비율')}">${tr('いいね返しも', '좋아요 답례 포함')}</th></tr></thead><tbody>` +
     rows.map(([k, s]) => `<tr><th scope="row">${esc(k)}</th><td>${s.n}<small>${s.chk < s.n ? ' ' + tr('確認', '확인') + ' ' + s.chk : ''}</small></td><td>${s.predAvg === null ? '<small>—</small>' : s.predAvg + '%'}</td><td>${rate(s.lfb, s.lchk)}</td><td>${rate(s.eff, s.chk)}</td></tr>`).join('') + '</tbody></table></div>';
 }
-const groupBy = (items, fn) => { const m = new Map(); for (const x of items) { const k = fn(x); if (!k) continue; if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return [...m].map(([k, v]) => [k, stats(v)]).sort((a, b) => b[1].n - a[1].n); };
 
-function render(el, docs) {
+function renderAnalysis(el, docs) {
   const all = flat(docs), ps = [...new Set([...all.map((x) => x.p), ...((docs.fx?.ch?.lists || []).filter((li) => !li.kind && !li.title && (li.tasks || []).some((t) => /like\s*\d+/i.test(t.task))).map((li) => li.channel))])];
   if (FILTER !== 'all' && !ps.includes(FILTER)) FILTER = 'all';
   const items = FILTER === 'all' ? all : all.filter((x) => x.p === FILTER);
-  const today = kstDay(), due = kstDay(Date.now() - CHECK_DAYS * 864e5);
+  const due = kstDay(Date.now() - CHECK_DAYS * 864e5);
   const filt = ps.length > 1 ? `<div class="anaf" role="group" aria-label="${tr('プロジェクト', '프로젝트')}">${[['all', tr('すべて', '전체')], ...ps.map((p) => [p, PROJ[p] || p])].map(([k, l]) => `<button type="button" data-f="${esc(k)}" aria-pressed="${FILTER === k}">${esc(l)}</button>`).join('')}</div>` : '';
   const fxH = effectHtml(effect(docs.fx, items, FILTER));
   if (!items.length) {
-    el.innerHTML = filt + fxH + `<h3>${tr('いいねした相手のフォロー返し', '좋아요한 상대의 맞팔로우')}</h3><div class="card"><p class="none">${tr('まだ記録がありません。いいね作業のときに、いいね・フォローした相手と予測を AI が記録します。', '아직 기록이 없습니다. 좋아요 작업 때 좋아요·팔로우한 상대와 예측을 AI가 기록합니다.')}</p></div>`;
+    el.innerHTML = filt + fxH + `<h3>${tr('いいねした相手のフォロー返し', '좋아요한 상대의 맞팔로우')}</h3><div class="card"><p class="none">${tr('まだ記録がありません。「いいね記録」から追加できます。', '아직 기록이 없습니다. "좋아요 기록"에서 추가할 수 있습니다.')}</p><p style="margin:8px 0 0"><a href="#like-log">→ ${tr('いいね記録へ', '좋아요 기록으로')}</a></p></div>`;
     return;
   }
-  const s = stats(items), lonly = stats(items.filter((x) => x.act === 'like')), lboth = stats(items.filter((x) => x.act === 'both'));
+  const s = calcStats(items), lonly = calcStats(items.filter((x) => x.act === 'like')), lboth = calcStats(items.filter((x) => x.act === 'both'));
   const waitN = items.filter((x) => !x.res && x.date <= due).length, notYet = items.filter((x) => !x.res && x.date > due).length;
-  // 見出しの数：いいねした相手のうち、フォローしてくれた率
   const hero = `<div class="card hero"><div class="big"><span class="lbl">${tr('フォロー返し率', '맞팔로우율')}</span><span class="num">${s.lchk ? pct(s.lfb, s.lchk) + '%' : '—'}</span><span class="sub2">${s.lchk ? tr(`いいねした相手 ${s.lchk}人のうち ${s.lfb}人が7日以内にフォロー`, `좋아요한 상대 ${s.lchk}명 중 ${s.lfb}명이 7일 안에 팔로우`) + (s.predChk === null ? '' : tr(`（予測は平均 ${s.predChk}%）`, `(예측 평균 ${s.predChk}%)`)) : tr('まだ結果がありません（いいねから' + CHECK_DAYS + '日たったら確認）', '아직 결과가 없습니다(좋아요 ' + CHECK_DAYS + '일 후 확인)')}</span></div>` +
     `<dl class="kpis"><div><dt>${tr('予測の当たり', '예측 적중')}</dt><dd>${rate(s.hit, s.pr)}</dd></div>` +
     `<div><dt>${tr('いいね返しも含めた率', '좋아요 답례 포함 비율')}</dt><dd>${rate(s.eff, s.chk)}</dd></div>` +
@@ -235,7 +292,6 @@ function render(el, docs) {
     `<div><dt>${tr('いいね＋フォロー → フォロー', '좋아요+팔로우 → 팔로우')}</dt><dd>${rate(lboth.lfb, lboth.lchk)}</dd></div>` +
     `<div><dt>${tr('記録した相手', '기록한 상대')}</dt><dd><b>${s.n}</b> <small>${tr('確認待ち', '확인 대기')} ${waitN}・${tr('まだ早い', '아직 이름')} ${notYet}</small></dd></div></dl>` +
     `<p class="foot">${tr(`予測＝いいねするときに付ける「フォローバックしてくれる確率」。結果＝いいねから${CHECK_DAYS}日以内にフォローバックしたか（${CHECK_DAYS}日たったら確かめる）。予測の当たり＝予測50%以上を「フォローバックする」として、実際と合った割合。`, `예측 = 좋아요할 때 붙이는 "맞팔로우해 줄 확률". 결과 = 좋아요 후 ${CHECK_DAYS}일 안에 맞팔로우했는지(${CHECK_DAYS}일 지나면 확인). 예측 적중 = 예측 50% 이상을 "맞팔로우한다"로 보고 실제와 맞은 비율.`)}</p></div>`;
-  // 日ごと（いいねした日）のフォロー返し率：棒（1系列なので色は1つ）。結果のない日は灰色の点線
   const byDay = groupBy(items, (x) => x.date).sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(-14);
   const bars = `<h3>${tr('いいねした日ごとのフォロー返し率', '좋아요한 날별 맞팔로우율')}</h3><div class="card"><div class="bars" role="img" aria-label="${tr('日ごとのフォロー返し率', '날별 맞팔로우율')}">` +
     byDay.map(([d, x]) => { const v = pct(x.lfb, x.lchk); const t = `${md(d)}　${v === null ? tr('結果まだ', '결과 아직') : v + '%（' + x.lfb + '/' + x.lchk + '）'}　${tr('相手', '상대')} ${x.n}`;
@@ -244,29 +300,297 @@ function render(el, docs) {
   const tChan = table(tr('SNSごと', 'SNS별'), groupBy(items, (x) => chName(x.p, x.ch)), 'SNS');
   const tTag = table(tr('タグごと', '태그별'), groupBy(items, (x) => (x.tag ? '#' + x.tag : '')), tr('タグ', '태그'));
   const tStr = table(tr('やり方ごと', '방법별'), groupBy(items, (x) => x.strategy), tr('やり方', '방법'));
-  // 予測の見込み別：見込みが高いほど本当に来ているか
   const B = [[0, 29, '0–29%'], [30, 59, '30–59%'], [60, 100, '60–100%']];
-  const cal = B.map(([a, b, l]) => [l, stats(items.filter((x) => typeof x.pred === 'number' && x.pred >= a && x.pred <= b))]).filter(([, x]) => x.n);
+  const cal = B.map(([a, b, l]) => [l, calcStats(items.filter((x) => typeof x.pred === 'number' && x.pred >= a && x.pred <= b))]).filter(([, x]) => x.n);
   const tCal = table(tr('予測の確率別（予測どおりフォローバックしているか）', '예측 확률별(예측대로 맞팔로우하는지)'), cal, tr('予測', '예측'));
-  // 記録（新しい回から）。結果はここで選んでも入れられる
-  const rounds = [];
-  for (const [p, doc] of docs) if (FILTER === 'all' || FILTER === p) for (const d of doc.days || []) for (const r of d.rounds || []) rounds.push({ p, date: d.date, r });
-  rounds.sort((a, b) => (a.date + a.r.slot < b.date + b.r.slot ? 1 : -1));
-  const AL = ACT_LB();
-  const recs = `<h3>${tr('記録', '기록')}</h3>` + rounds.slice(0, 40).map(({ p, date, r }, i) => {
-    const st = stats(r.items || []), canCheck = date <= due;
-    const from = md(kstDay(Date.parse(date + 'T00:00:00+09:00') + CHECK_DAYS * 864e5));
-    return `<details class="card rnd"${i === 0 ? ' open' : ''}><summary><b>${md(date)}${date === today ? ' ' + tr('今日', '오늘') : ''}${r.slot ? ' ' + esc(r.slot) : ''}</b> ${esc(chName(p, r.ch))}${r.strategy ? ` <span class="strat">${esc(r.strategy)}</span>` : ''} <span class="meta">${st.n}${tr('人', '명')} · ${tr('確認', '확인')} ${st.chk}${st.lchk ? ' · ' + tr('フォロー返し', '맞팔로우') + ' ' + pct(st.lfb, st.lchk) + '%' : ''}${!canCheck && st.chk < st.n ? ' · ' + tr(`${from}から確認`, `${from}부터 확인`) : ''}</span></summary><ul class="its">` +
-      (r.items || []).map((it) => `<li><a class="ac" href="${esc(profUrl(r.ch, it.acct))}" target="_blank" rel="noopener">${esc(it.acct)}</a><span class="act">${esc(AL[it.act] || it.act)}</span>${it.tag ? `<span class="tg">#${esc(it.tag)}</span>` : ''}${typeof it.pred === 'number' ? `<span class="pd" title="${tr('フォローバックの予想確率', '맞팔로우 예상 확률')}">${it.pred}%</span>` : ''}` +
-        `<select class="rs" aria-label="${tr('結果', '결과')}" data-p="${esc(p)}" data-d="${esc(date)}" data-a="${esc(it.acct)}" data-v="${resKey(it.res)}">${RES_OPTS().map(([v, l]) => `<option value="${v}"${resKey(it.res) === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` +
-        `${it.why ? `<span class="why">${esc(it.why)}</span>` : ''}</li>`).join('') + '</ul></details>';
-  }).join('');
-  el.innerHTML = filt + hero + fxH + bars + tChan + tTag + tStr + tCal + recs;
+  const linkLog = `<p class="foot" style="margin-top:8px"><a href="#like-log">→ ${tr('いいね記録（追加・編集・削除）を見る', '좋아요 기록(추가·편집·삭제) 보기')}</a></p>`;
+  el.innerHTML = filt + hero + fxH + bars + tChan + tTag + tStr + tCal + linkLog;
 }
+
+// ---- 共通：記録（生成・編集・削除）UI ----
+export function renderLogSection(el, docs, opts) {
+  const mode = opts.mode || 'like'; // 'like' | 'follow'
+  const isFolMode = mode === 'follow';
+  const filterFn = isFolMode ? (it) => it.act === 'follow' || it.act === 'both' : () => true;
+  const projKeys = Object.keys(PROJ);
+  const filterVal = opts.filter || 'all';
+  const stateVal = opts.stateFilter || 'all';
+  const today = kstDay(), due = kstDay(Date.now() - CHECK_DAYS * 864e5);
+
+  // プロジェクト別の絞り込み後の全アイテムから「確認待ち」「未確認」数を集計
+  let dueCnt = 0, unresCnt = 0;
+  for (const [p, doc] of docs) {
+    if (filterVal !== 'all' && filterVal !== p) continue;
+    for (const d of doc.days || []) for (const r of d.rounds || []) for (const it of r.items || []) {
+      if (!filterFn(it) || it.res) continue;
+      unresCnt++;
+      if (d.date <= due) dueCnt++;
+    }
+  }
+
+  const filt = `<div class="anaf" role="group" aria-label="${tr('プロジェクト', '프로젝트')}">${[['all', tr('すべて', '전체')], ...projKeys.map((p) => [p, PROJ[p]])].map(([k, l]) => `<button type="button" data-lf="${esc(k)}" aria-pressed="${filterVal === k}">${esc(l)}</button>`).join('')}</div>` +
+    `<div class="anaf" role="group" aria-label="${tr('状態', '상태')}">${[['all', tr('全件', '전체')], ['due', `${tr('確認待ち（7日経過）', '확인 대기(7일 경과)')}${dueCnt ? ' ' + dueCnt : ''}`], ['unres', `${tr('未確認', '미확인')}${unresCnt ? ' ' + unresCnt : ''}`]].map(([k, l]) => `<button type="button" data-sf="${esc(k)}" aria-pressed="${stateVal === k}">${esc(l)}</button>`).join('')}</div>`;
+
+  // タグ・やり方の入力候補（datalist）
+  const tagSet = new Set(), stratSet = new Set();
+  for (const m of [docs.tags?.tags, docs.tags?.more]) if (m) for (const pfMap of Object.values(m)) for (const arr of Object.values(pfMap || {})) for (const t of arr || []) if (t) tagSet.add(t);
+  for (const [, doc] of docs) for (const d of doc.days || []) for (const r of d.rounds || []) {
+    if (r.strategy) stratSet.add(r.strategy);
+    for (const it of r.items || []) if (it.tag) tagSet.add(it.tag);
+  }
+  const datalists = `<datalist id="${mode}-tagList">${[...tagSet].map((t) => `<option value="${esc(t)}">`).join('')}</datalist>` +
+    `<datalist id="${mode}-stratList">${[...stratSet].map((s) => `<option value="${esc(s)}">`).join('')}</datalist>`;
+
+  const preset = !isFolMode && PENDING_ADD ? PENDING_ADD : null;
+  if (preset) PENDING_ADD = null;
+  const defProj = preset?.p || (filterVal !== 'all' ? filterVal : 'hiyoko');
+  const defCh = preset?.ch || 'X';
+  const defSlot = preset?.slot !== undefined ? preset.slot : (isFolMode ? '' : '13:00');
+  const defAct = isFolMode ? 'follow' : 'like';
+  const defStrat = isFolMode ? tr('フォロー追加', '팔로우 추가') : '';
+
+  const addPanel = `<div class="logbar"><button type="button" class="logbtn pri" data-act="toggle-add">+ ${tr('新しい記録を追加', '새 기록 추가')}</button></div>` +
+    `<div class="card" id="${mode}-addBox"${preset ? '' : ' hidden'}><form class="logf" data-form="add">` +
+    `<div class="row">` +
+    `<label>${tr('プロジェクト', '프로젝트')}<select name="p">${projKeys.map((p) => `<option value="${p}"${p === defProj ? ' selected' : ''}>${esc(PROJ[p])}</option>`).join('')}</select></label>` +
+    `<label>${tr('日付', '날짜')}<input type="date" name="date" value="${today}" required></label>` +
+    `<label>SNS<select name="ch"><option value="X"${defCh === 'X' ? ' selected' : ''}>X</option><option value="IG"${defCh === 'IG' ? ' selected' : ''}>Instagram</option></select></label>` +
+    `<label>${tr('時間帯', '시간대')}<input type="text" name="slot" placeholder="09:00 / 13:00 / 17:00" value="${esc(defSlot)}"></label>` +
+    `</div>` +
+    `<div class="row">` +
+    `<label style="grid-column:span 2">${tr('相手アカウント（改行・スペース区切りで複数人可）', '상대 계정(줄바꿈·공백으로 여러 명 가능)')} *<textarea name="acct" rows="2" placeholder="@user1&#10;@user2" required></textarea></label>` +
+    `<label>${tr('行動', '행동')}<select name="act">${(isFolMode ? ['follow', 'both'] : ['like', 'both', 'follow']).map((a) => `<option value="${a}"${a === defAct ? ' selected' : ''}>${esc(ACT_LB()[a])}</option>`).join('')}</select></label>` +
+    `<label>${tr('タグ', '태그')}<input type="text" name="tag" list="${mode}-tagList" placeholder="hiyoko"></label>` +
+    `<label>${tr('予想確率 (%)', '예상 확률 (%)')}<input type="number" name="pred" min="0" max="100" placeholder="50"></label>` +
+    `</div>` +
+    `<div class="row">` +
+    `<label>${tr('やり方・メモ', '방법·메모')}<input type="text" name="strategy" list="${mode}-stratList" value="${esc(defStrat)}" placeholder="${tr('例: タグ検索', '예: 태그 검색')}"></label>` +
+    `<label>${tr('投稿URL（任意）', '게시물 URL(선택)')}<input type="url" name="url" placeholder="https://..."></label>` +
+    `</div>` +
+    `<label>${tr('理由（なぜこの相手か）', '이유(왜 이 상대인가)')}<input type="text" name="why" placeholder="${tr('プロフィールが合いそう 等', '프로필이 잘 맞을 것 같음 등')}"></label>` +
+    `<div class="acts"><button type="submit" class="logbtn pri">${tr('保存する', '저장하기')}</button><button type="button" class="logbtn" data-act="cancel-add">${tr('閉じる', '닫기')}</button><span class="logmsg" data-msg></span></div>` +
+    `</form></div>`;
+
+  const stateMatch = (date, it) => {
+    if (stateVal === 'due') return !it.res && date <= due;
+    if (stateVal === 'unres') return !it.res;
+    return true;
+  };
+  const rounds = [];
+  for (const [p, doc] of docs) {
+    if (filterVal !== 'all' && filterVal !== p) continue;
+    for (const d of doc.days || []) for (const r of d.rounds || []) {
+      const its = (r.items || []).map((it, idx) => ({ ...it, _idx: idx })).filter((it) => filterFn(it) && stateMatch(d.date, it));
+      if (its.length) rounds.push({ p, date: d.date, r, its });
+    }
+  }
+  rounds.sort((a, b) => (a.date + (a.r.slot || '') < b.date + (b.r.slot || '') ? 1 : -1));
+  const AL = ACT_LB();
+  const resOpts = isFolMode
+    ? [['', tr('未確認', '미확인')], ['fb', tr('フォローバック', '맞팔로우')], ['none', tr('返さない', '안 함')]]
+    : RES_OPTS();
+
+  const recs = rounds.length ? rounds.slice(0, 50).map(({ p, date, r, its }, i) => {
+    const st = calcStats(its), canCheck = date <= due;
+    const from = md(kstDay(Date.parse(date + 'T00:00:00+09:00') + CHECK_DAYS * 864e5));
+    const statLabel = isFolMode
+      ? `${st.n}${tr('人', '명')} · ${tr('確認', '확인')} ${st.chk}${st.chk ? ' · ' + tr('フォローバック', '맞팔로우') + ' ' + pct(st.fb, st.chk) + '%' : ''}`
+      : `${st.n}${tr('人', '명')} · ${tr('確認', '확인')} ${st.chk}${st.lchk ? ' · ' + tr('フォロー返し', '맞팔로우') + ' ' + pct(st.lfb, st.lchk) + '%' : ''}`;
+    return `<details class="card rnd"${i === 0 ? ' open' : ''} data-p="${esc(p)}" data-d="${esc(date)}" data-rid="${esc(r.id)}">` +
+      `<summary><div class="rnd-hd"><span><b>${md(date)}${date === today ? ' ' + tr('今日', '오늘') : ''}${r.slot ? ' ' + esc(r.slot) : ''}</b> ${esc(chName(p, r.ch))}${r.strategy ? ` <span class="strat">${esc(r.strategy)}</span>` : ''} <span class="meta">${statLabel}${!canCheck && st.chk < st.n ? ' · ' + tr(`${from}から確認`, `${from}부터 확인`) : ''}</span></span>` +
+      `<span class="rnd-acts"><button type="button" class="logbtn sm" data-act="add-to-round" data-p="${esc(p)}" data-d="${esc(date)}" data-ch="${esc(r.ch)}" data-slot="${esc(r.slot || '')}" data-strat="${esc(r.strategy || '')}" title="${tr('この回に相手を追加', '이 회차에 상대 추가')}">+ ${tr('追加', '추가')}</button>` +
+      `<button type="button" class="logbtn sm" data-act="edit-round">${tr('回を編集', '회차 편집')}</button>` +
+      `<button type="button" class="logbtn sm dng" data-act="del-round">${tr('削除', '삭제')}</button></span></div></summary>` +
+      `<div class="rnd-edit-slot"></div>` +
+      `<ul class="its">` +
+      its.map((it) => {
+        const curRes = isFolMode ? (!it.res ? '' : it.res.fb ? 'fb' : 'none') : resKey(it.res);
+        return `<li data-idx="${it._idx}"><a class="ac" href="${esc(profUrl(r.ch, it.acct))}" target="_blank" rel="noopener">${esc(it.acct)}</a>` +
+          `<span class="act">${esc(AL[it.act] || it.act)}</span>${it.tag ? `<span class="tg">#${esc(it.tag)}</span>` : ''}` +
+          `${it.url ? `<a class="tg" href="${esc(it.url)}" target="_blank" rel="noopener">${tr('投稿', '게시물')}</a>` : ''}` +
+          `${typeof it.pred === 'number' ? `<span class="pd" title="${tr('フォローバックの予想確率', '맞팔로우 예상 확률')}">${it.pred}%</span>` : ''}` +
+          `<select class="rs" aria-label="${tr('結果', '결과')}" data-p="${esc(p)}" data-d="${esc(date)}" data-a="${esc(it.acct)}" data-v="${curRes}">${resOpts.map(([v, l]) => `<option value="${v}"${curRes === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` +
+          `<span class="its-acts"><button type="button" class="logbtn sm" data-act="edit-item" title="${tr('編集', '편집')}">✎</button><button type="button" class="logbtn sm dng" data-act="del-item" title="${tr('削除', '삭제')}">×</button></span>` +
+          `${it.why ? `<span class="why">${esc(it.why)}</span>` : ''}</li>`;
+      }).join('') + '</ul></details>';
+  }).join('') : `<div class="card"><p class="none">${tr('まだ記録がありません。上の「＋ 新しい記録を追加」から登録できます。', '아직 기록이 없습니다. 위의 "+ 새 기록 추가"에서 등록할 수 있습니다.')}</p></div>`;
+
+  el.innerHTML = datalists + filt + addPanel + recs;
+  if (preset) el.querySelector(`#${mode}-addBox [name="acct"]`)?.focus();
+
+  // イベント委譲（1回だけバインド）
+  if (!el.dataset.logBound) {
+    el.dataset.logBound = '1';
+    el.addEventListener('click', async (e) => {
+      const fb = e.target.closest('button[data-lf]');
+      if (fb) { opts.onFilter(fb.dataset.lf); return; }
+      const sb = e.target.closest('button[data-sf]');
+      if (sb) { opts.onStateFilter?.(sb.dataset.sf); return; }
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const act = btn.dataset.act;
+      const addBox = document.getElementById(`${mode}-addBox`);
+      if (act === 'toggle-add') { addBox.hidden = !addBox.hidden; if (!addBox.hidden) addBox.querySelector('[name="acct"]')?.focus(); return; }
+      if (act === 'cancel-add') { addBox.hidden = true; return; }
+      if (act === 'add-to-round') {
+        e.preventDefault(); e.stopPropagation();
+        addBox.hidden = false;
+        const form = addBox.querySelector('form');
+        form.p.value = btn.dataset.p; form.date.value = btn.dataset.d; form.ch.value = btn.dataset.ch;
+        form.slot.value = btn.dataset.slot; form.strategy.value = btn.dataset.strat;
+        form.acct.focus();
+        addBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
+      const rndEl = btn.closest('details.rnd');
+      if (!rndEl) return;
+      const p = rndEl.dataset.p, date = rndEl.dataset.d, rid = rndEl.dataset.rid;
+      if (act === 'del-round') {
+        e.preventDefault(); e.stopPropagation();
+        if (!confirm(tr(`${date} のこの回の記録をすべて削除しますか？`, `${date} 이 회차의 기록을 모두 삭제할까요?`))) return;
+        btn.disabled = true;
+        try { await deleteRound(p, date, rid); await opts.onChanged(); } catch (err) { alert(err.message); btn.disabled = false; }
+        return;
+      }
+      if (act === 'edit-round') {
+        e.preventDefault(); e.stopPropagation();
+        rndEl.open = true;
+        const slotEl = rndEl.querySelector('.rnd-edit-slot');
+        if (slotEl.innerHTML) { slotEl.innerHTML = ''; return; }
+        const curDoc = docs.find(([qp]) => qp === p)?.[1];
+        const curR = curDoc?.days?.find((d) => d.date === date)?.rounds?.find((r) => r.id === rid);
+        if (!curR) return;
+        slotEl.innerHTML = `<form class="logf item-edit" data-form="edit-round" data-p="${esc(p)}" data-d="${esc(date)}" data-rid="${esc(rid)}">` +
+          `<div class="row"><label>${tr('日付', '날짜')}<input type="date" name="date" value="${esc(date)}" required></label>` +
+          `<label>SNS<select name="ch"><option value="X"${curR.ch === 'X' ? ' selected' : ''}>X</option><option value="IG"${curR.ch === 'IG' ? ' selected' : ''}>Instagram</option></select></label>` +
+          `<label>${tr('時間帯', '시간대')}<input type="text" name="slot" value="${esc(curR.slot || '')}" placeholder="13:00"></label>` +
+          `<label>${tr('やり方', '방법')}<input type="text" name="strategy" value="${esc(curR.strategy || '')}"></label></div>` +
+          `<div class="acts"><button type="submit" class="logbtn pri sm">${tr('保存', '저장')}</button><button type="button" class="logbtn sm" data-act="close-rnd-edit">${tr('キャンセル', '취소')}</button><span class="logmsg" data-msg></span></div></form>`;
+        return;
+      }
+      if (act === 'close-rnd-edit') { rndEl.querySelector('.rnd-edit-slot').innerHTML = ''; return; }
+      const li = btn.closest('li[data-idx]');
+      if (!li) return;
+      const idx = +li.dataset.idx;
+      if (act === 'del-item') {
+        if (!confirm(tr('この相手の記録を削除しますか？', '이 상대의 기록을 삭제할까요?'))) return;
+        btn.disabled = true;
+        try { await deleteItem(p, date, rid, idx); await opts.onChanged(); } catch (err) { alert(err.message); btn.disabled = false; }
+        return;
+      }
+      if (act === 'edit-item') {
+        const old = li.querySelector('.item-edit');
+        if (old) { old.remove(); return; }
+        const curDoc = docs.find(([qp]) => qp === p)?.[1];
+        const curIt = curDoc?.days?.find((d) => d.date === date)?.rounds?.find((r) => r.id === rid)?.items?.[idx];
+        if (!curIt) return;
+        const formHtml = `<form class="logf item-edit" data-form="edit-item" data-p="${esc(p)}" data-d="${esc(date)}" data-rid="${esc(rid)}" data-idx="${idx}">` +
+          `<div class="row"><label>${tr('相手アカウント', '상대 계정')}<input type="text" name="acct" value="${esc(curIt.acct)}" required></label>` +
+          `<label>${tr('行動', '행동')}<select name="act">${['like', 'both', 'follow'].map((a) => `<option value="${a}"${curIt.act === a ? ' selected' : ''}>${esc(ACT_LB()[a])}</option>`).join('')}</select></label>` +
+          `<label>${tr('タグ', '태그')}<input type="text" name="tag" value="${esc(curIt.tag || '')}"></label>` +
+          `<label>${tr('予想確率 (%)', '예상 확률 (%)')}<input type="number" name="pred" min="0" max="100" value="${typeof curIt.pred === 'number' ? curIt.pred : ''}"></label></div>` +
+          `<div class="row"><label>${tr('投稿URL', '게시물 URL')}<input type="url" name="url" value="${esc(curIt.url || '')}"></label>` +
+          `<label>${tr('理由', '이유')}<input type="text" name="why" value="${esc(curIt.why || '')}"></label></div>` +
+          `<div class="acts"><button type="submit" class="logbtn pri sm">${tr('更新', '수정')}</button><button type="button" class="logbtn sm" data-act="close-item-edit">${tr('キャンセル', '취소')}</button><span class="logmsg" data-msg></span></div></form>`;
+        li.insertAdjacentHTML('beforeend', formHtml);
+        return;
+      }
+      if (act === 'close-item-edit') { li.querySelector('.item-edit')?.remove(); }
+    });
+
+    el.addEventListener('submit', async (e) => {
+      const form = e.target.closest('form.logf');
+      if (!form) return;
+      e.preventDefault();
+      const kind = form.dataset.form;
+      const msg = form.querySelector('[data-msg]');
+      const sub = form.querySelector('button[type="submit"]');
+      if (sub) sub.disabled = true;
+      if (msg) { msg.className = 'logmsg'; msg.textContent = tr('保存中…', '저장 중…'); }
+      try {
+        if (kind === 'add') {
+          const accts = form.acct.value.split(/[\s,、]+/).map((s) => s.trim()).filter(Boolean);
+          if (!accts.length) throw new Error(tr('相手アカウントを入力してください', '상대 계정을 입력해 주세요'));
+          const items = accts.map((acct) => ({
+            acct, act: form.act.value, tag: form.tag.value.trim(),
+            pred: form.pred.value, url: form.url.value.trim(), why: form.why.value.trim(),
+          }));
+          await add(form.p.value, {
+            date: form.date.value, ch: form.ch.value, slot: form.slot.value.trim(),
+            strategy: form.strategy.value.trim(), by: 'owner', items,
+          });
+          form.acct.value = ''; form.why.value = ''; form.url.value = '';
+          if (msg) msg.textContent = tr(`${items.length}件追加しました`, `${items.length}건 추가했습니다`);
+          await opts.onChanged();
+        } else if (kind === 'edit-item') {
+          await updateItem(form.dataset.p, form.dataset.d, form.dataset.rid, +form.dataset.idx, {
+            acct: form.acct.value.trim(), act: form.act.value, tag: form.tag.value.trim(),
+            pred: form.pred.value === '' ? null : +form.pred.value, url: form.url.value.trim(), why: form.why.value.trim(),
+          });
+          await opts.onChanged();
+        } else if (kind === 'edit-round') {
+          await updateRound(form.dataset.p, form.dataset.d, form.dataset.rid, {
+            date: form.date.value, ch: form.ch.value, slot: form.slot.value.trim(), strategy: form.strategy.value.trim(),
+          });
+          await opts.onChanged();
+        }
+      } catch (err) {
+        if (msg) { msg.className = 'logmsg err'; msg.textContent = err.message || tr('保存できませんでした', '저장하지 못했습니다'); }
+      } finally { if (sub) sub.disabled = false; }
+    });
+  }
+}
+
+// ---- 表示制御 ----
+const anaBox = () => document.getElementById('anaBody');
+const logBox = () => document.getElementById('likeLogBody');
+
+async function ensureCache(force) {
+  if (force || !CACHE) CACHE = await loadAll();
+  return CACHE;
+}
+function errHtml(e) {
+  return `<div class="card"><p class="none">${e.login ? tr('見るにはオーナーのログインが必要です（右上からログイン）。', '보려면 오너 로그인이 필요합니다(오른쪽 위에서 로그인).') : tr('読みこめませんでした。少し待ってから開きなおしてください。', '불러오지 못했습니다. 잠시 후 다시 열어 주세요.')}</p></div>`;
+}
+export async function drawAnalysis(force) {
+  const el = anaBox(); if (!el || busy) return;
+  if (document.getElementById('analysis').hidden && !force) return;
+  busy = true;
+  try { renderAnalysis(el, await ensureCache(force)); }
+  catch (e) { el.innerHTML = errHtml(e); }
+  finally { busy = false; }
+}
+export async function drawLog(force) {
+  const el = logBox(); if (!el || busy) return;
+  if (document.getElementById('like-log').hidden && !force) return;
+  busy = true;
+  try {
+    const docs = await ensureCache(force);
+    renderLogSection(el, docs, {
+      mode: 'like', filter: LOG_FILTER, stateFilter: LOG_STATE,
+      onFilter: (f) => { LOG_FILTER = f; if (CACHE) drawLog(false); },
+      onStateFilter: (s) => { LOG_STATE = s; if (CACHE) drawLog(false); },
+      onChanged: () => drawLog(true),
+    });
+  } catch (e) { el.innerHTML = errHtml(e); }
+  finally { busy = false; }
+}
+export function openLogAdd(preset) {
+  PENDING_ADD = preset || {};
+  if (location.hash === '#like-log') drawLog(false);
+  else location.hash = '#like-log';
+}
+window.openLikeLogAdd = openLogAdd;
+export const draw = drawAnalysis;
+function redrawVisible() {
+  if (!document.getElementById('analysis')?.hidden) drawAnalysis(true);
+  if (!document.getElementById('like-log')?.hidden) drawLog(true);
+}
+
 // 絞り込み・結果の選択
-document.addEventListener('click', (e) => { const b = e.target.closest('#anaBody .anaf button'); if (!b) return; FILTER = b.dataset.f; if (CACHE) render(box(), CACHE); });
+document.addEventListener('click', (e) => { const b = e.target.closest('#anaBody .anaf button'); if (!b) return; FILTER = b.dataset.f; if (CACHE) renderAnalysis(anaBox(), CACHE); });
 document.addEventListener('change', async (e) => {
-  const s = e.target.closest('#anaBody select.rs'); if (!s) return;
+  const s = e.target.closest('#likeLogBody select.rs, #anaBody select.rs'); if (!s) return;
   const v = s.value, map = { '': null, fb: { fb: true }, lb: { lb: true }, both: { fb: true, lb: true }, none: { fb: false, lb: false } };
   s.disabled = true;
   try { await results(s.dataset.p, s.dataset.d, { [s.dataset.a]: map[v] }, 'owner'); }
