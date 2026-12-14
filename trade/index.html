@@ -143,6 +143,30 @@
         </table>
       </div>
     </section>
+
+    <section class="card p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="text-sm font-semibold text-[#26332a]">この時点からの判断・売買記録</h2>
+          <span id="live-start-badge" class="text-[11px] text-[#647568] tabular-nums"></span>
+        </div>
+        <button id="reset-live-btn" type="button" class="rounded-lg border border-[#ccd7c8] bg-white px-2.5 py-1 text-xs text-[#5e6e62] hover:text-[#26332a]">記録をリセット</button>
+      </div>
+      <div class="mt-3 overflow-x-auto">
+        <table class="min-w-full divide-y divide-[#e3ebe0] text-xs tabular-nums">
+          <thead class="bg-[#f4f7f1] text-[#5e6e62]">
+            <tr>
+              <th class="px-2.5 py-2 text-left">時刻</th>
+              <th class="px-2.5 py-2 text-left">判断</th>
+              <th class="px-2.5 py-2 text-right">価格</th>
+              <th class="px-2.5 py-2 text-right">金額</th>
+              <th class="px-2.5 py-2 text-left">理由</th>
+            </tr>
+          </thead>
+          <tbody id="live-log-body" class="divide-y divide-[#edf2eb]"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -153,6 +177,30 @@
       const MAX_DD_PCT = 5.0;
       const POP_SIZE = 2000;
       const GEN_STORE_KEY = 'towananika_trade_2000_gen_v1';
+      const LIVE_STORE_KEY = 'towananika_trade_live_v1';
+
+      let liveStore = {};
+      try { liveStore = JSON.parse(localStorage.getItem(LIVE_STORE_KEY) || '{}') || {}; } catch (_e) { liveStore = {}; }
+      function saveLiveStore() {
+        try { localStorage.setItem(LIVE_STORE_KEY, JSON.stringify(liveStore)); } catch (_e) {}
+      }
+      function getLiveState(marketId) {
+        if (!liveStore[marketId]) {
+          const nowStr = new Date().toLocaleTimeString('ja-JP', { hour12: false });
+          liveStore[marketId] = {
+            startedAt: nowStr,
+            cash: BASE_CAP,
+            inv: 0,
+            peakEq: BASE_CAP,
+            maxDdPct: 0,
+            spreadPnl: 0,
+            feeImpactPnl: 0,
+            logs: []
+          };
+          saveLiveStore();
+        }
+        return liveStore[marketId];
+      }
 
       function makeOhlcFromCloses(closes, volScale = 0.008) {
         return closes.map((c, i) => {
@@ -488,29 +536,145 @@
         marketSel.value = activeMarketId;
       }
 
-      function renderAll() {
+      function decideLiveStep(bot, candles, state) {
+        const i = candles.length - 1;
+        const cur = candles[i];
+        const sig = calcOhlcSignals(candles, i);
+        const eqBefore = state.cash + state.inv * cur.c;
+        if (eqBefore > state.peakEq) state.peakEq = eqBefore;
+        const curDdPct = state.peakEq > 0 ? ((state.peakEq - eqBefore) / state.peakEq) * 100 : 0;
+        if (curDdPct > state.maxDdPct) state.maxDdPct = curDdPct;
+
+        const ordUsd = simOpts.orderUsd || bot.orderUsd || 1000;
+        const maxInvUsd = Math.max(ordUsd * 3, 300);
+        const impactRate = simOpts.size === 'small' ? Math.min(0.015, ordUsd / 20000) : 0;
+        const skewGain = bot.invSkew || 0.35;
+
+        let action = '様子見';
+        let reason = '落ち着いた値動きのため待機';
+        let tradeUsd = 0;
+        let execPrice = cur.c;
+
+        if (curDdPct >= MAX_DD_PCT) {
+          if (state.inv * cur.c > ordUsd * 0.2) {
+            const closeUsd = state.inv * cur.c;
+            const cost = closeUsd * (0.0007 + impactRate);
+            state.cash += closeUsd - cost;
+            state.feeImpactPnl -= cost;
+            state.inv = 0;
+            tradeUsd = closeUsd;
+          }
+          action = 'お休み';
+          reason = '損失上限(5%)に近づいたため安全停止';
+        } else {
+          const botMode = modeOf(bot);
+          const isNightSpike = cur.isNight && (sig.vpin >= bot.vpinThr || sig.gkVol >= bot.gkThr);
+          const useTaker = botMode === 'hybrid' ? isNightSpike : botMode === 'taker';
+          const invRatio = Math.max(-1, Math.min(1, (state.inv * cur.c) / maxInvUsd));
+
+          if (useTaker) {
+            const momentum = sig.ret + sig.microSkew * 0.002;
+            if (momentum >= bot.takerThr && state.inv * cur.c < maxInvUsd) {
+              const slip = 0.0004 + sig.gkVol * 0.08 + impactRate;
+              const cost = ordUsd * slip;
+              state.cash -= ordUsd + cost;
+              state.feeImpactPnl -= cost;
+              state.inv += ordUsd / cur.c;
+              tradeUsd = ordUsd;
+              action = '買い';
+              reason = '上昇の勢いに合わせて購入';
+            } else if (momentum <= -bot.takerThr && state.inv * cur.c > ordUsd * 0.3) {
+              const sellUsd = Math.min(ordUsd, state.inv * cur.c);
+              const slip = 0.0004 + sig.gkVol * 0.08 + impactRate;
+              const cost = sellUsd * slip;
+              state.cash += sellUsd - cost;
+              state.feeImpactPnl -= cost;
+              state.inv -= sellUsd / cur.c;
+              tradeUsd = sellUsd;
+              action = '売り';
+              reason = '下げの気配をみて早めに販売';
+            } else {
+              action = 'お休み';
+              reason = '値動きが荒いためいったん待機';
+            }
+          } else {
+            const useBps = simOpts.spreadBps > 0 ? simOpts.spreadBps : bot.mmBps;
+            const halfSpread = (useBps / 10000);
+            const invOffset = invRatio * halfSpread * skewGain;
+            const bid = sig.microPrice * (1 - halfSpread - invOffset);
+            const ask = sig.microPrice * (1 + halfSpread - invOffset);
+            if (cur.l <= bid && state.inv * cur.c < maxInvUsd) {
+              const impactCost = ordUsd * impactRate;
+              const rebate = ordUsd * 0.0001;
+              execPrice = bid * (1 + impactRate);
+              state.cash -= ordUsd + impactCost - rebate;
+              state.feeImpactPnl += rebate - impactCost;
+              state.spreadPnl += ordUsd * halfSpread * 0.5;
+              state.inv += ordUsd / execPrice;
+              tradeUsd = ordUsd;
+              action = '買い';
+              reason = impactRate > 0.002 ? '拾い買い（注文額が大きく価格が少しズレ）' : '下がったところで拾い買い';
+            } else if (cur.h >= ask && state.inv * cur.c > ordUsd * 0.3) {
+              const sellUsd = Math.min(ordUsd, state.inv * cur.c);
+              const impactCost = sellUsd * impactRate;
+              const rebate = sellUsd * 0.0001;
+              execPrice = ask * (1 - impactRate);
+              state.cash += sellUsd + rebate - impactCost;
+              state.feeImpactPnl += rebate - impactCost;
+              state.spreadPnl += sellUsd * halfSpread * 0.5;
+              state.inv -= sellUsd / execPrice;
+              tradeUsd = sellUsd;
+              action = '売り';
+              reason = impactRate > 0.002 ? '利益確定の販売（価格が少しズレ）' : '上がったところで利益確定';
+            }
+          }
+        }
+
+        const nowStr = new Date().toLocaleTimeString('ja-JP', { hour12: false });
+        const lastLog = state.logs[0];
+        const isTrade = action === '買い' || action === '売り';
+        const isChanged = !lastLog || lastLog.action !== action || lastLog.reason !== reason;
+        if (isTrade || isChanged) {
+          state.logs.unshift({
+            timeStr: nowStr,
+            candleTime: cur.t,
+            action,
+            price: execPrice,
+            usd: tradeUsd,
+            reason
+          });
+          if (state.logs.length > 100) state.logs = state.logs.slice(0, 100);
+          saveLiveStore();
+        }
+      }
+
+      function renderAll(recordLive) {
         renderCandidateGrid();
         const market = MARKETS.find(m => m.id === activeMarketId) || MARKETS[0];
         const bot = BOTS.find(b => b.id === activeBotId) || BOTS[0];
-        const ev = evaluateBot(bot, market.candles);
+        const state = getLiveState(market.id);
+        if (recordLive) decideLiveStep(bot, market.candles, state);
+
         const lastC = market.candles[market.candles.length - 1];
-        const lastSt = ev.full.last;
+        const latestLog = state.logs[0] || { action: '様子見', reason: 'この時点から記録を開始しました' };
 
         document.getElementById('chart-title').textContent = market.name + '（' + bot.name + '）';
         const sigBadge = document.getElementById('current-signal-badge');
-        sigBadge.textContent = lastSt.action;
-        sigBadge.className = 'rounded-md border px-2 py-0.5 font-semibold ' + badgeClass(lastSt.action);
-        document.getElementById('current-signal-reason').textContent = lastSt.reason;
+        sigBadge.textContent = latestLog.action;
+        sigBadge.className = 'rounded-md border px-2 py-0.5 font-semibold ' + badgeClass(latestLog.action);
+        document.getElementById('current-signal-reason').textContent = latestLog.reason;
         document.getElementById('current-metrics-text').textContent = '現在値: ' + formatPrice(lastC.c);
 
+        const eqNow = state.cash + state.inv * lastC.c;
+        const totalPnl = eqNow - BASE_CAP;
+        const invPnl = totalPnl - state.spreadPnl - state.feeImpactPnl;
         const fmtUsd = (v) => (v >= 0 ? '+$' : '-$') + Math.abs(v).toFixed(2);
         const usdCls = (v) => v > 0.01 ? 'text-[#2d7a59]' : v < -0.01 ? 'text-[#c45a47]' : 'text-[#5e6e62]';
-        const f = ev.full;
         document.getElementById('mm-breakdown').innerHTML = [
-          ['値幅の利益', f.spreadPnl, '安く買って高く売った分'],
-          ['在庫の損益', f.invPnl, '持ち玉の値動きによる損益'],
-          ['ズレ・手数料', f.feeImpactPnl, simOpts.size === 'small' ? '注文による価格ズレ等' : '取引手数料・リベート'],
-          ['合計損益', f.pnl, '元手 $10,000 からの増減']
+          ['値幅の利益', state.spreadPnl, '安く買って高く売った分'],
+          ['在庫の損益', invPnl, '持ち玉の値動きによる損益'],
+          ['ズレ・手数料', state.feeImpactPnl, simOpts.size === 'small' ? '注文による価格ズレ等' : '取引手数料・リベート'],
+          ['合計損益', totalPnl, '開始時点 $10,000 からの増減']
         ].map(([lbl, val, tip]) =>
           '<div class="rounded-xl border border-[#dce5d8] bg-white px-3 py-2" title="' + tip + '">' +
             '<div class="text-[11px] text-[#647568]">' + lbl + '</div>' +
@@ -518,10 +682,18 @@
           '</div>'
         ).join('');
 
+        // チャートには開始時点以降の「記録された取引・判断」のみ表示（過去の仮想取引は描かない）
         const labels = market.candles.map(c => c.t);
-        const buyPts = ev.full.steps.map((s, i) => s.action === '買い' ? market.candles[i].l * 0.9985 : null);
-        const sellPts = ev.full.steps.map((s, i) => s.action === '売り' ? market.candles[i].h * 1.0015 : null);
-        const stopPts = ev.full.steps.map((s, i) => s.action === 'お休み' ? market.candles[i].h * 1.002 : null);
+        const logByTime = new Map();
+        for (let idx = state.logs.length - 1; idx >= 0; idx--) {
+          const lg = state.logs[idx];
+          if (lg.action === '買い' || lg.action === '売り' || lg.action === 'お休み') {
+            logByTime.set(lg.candleTime, lg);
+          }
+        }
+        const buyPts = market.candles.map(c => { const lg = logByTime.get(c.t); return lg && lg.action === '買い' ? c.l * 0.9985 : null; });
+        const sellPts = market.candles.map(c => { const lg = logByTime.get(c.t); return lg && lg.action === '売り' ? c.h * 1.0015 : null; });
+        const stopPts = market.candles.map(c => { const lg = logByTime.get(c.t); return lg && lg.action === 'お休み' ? c.h * 1.002 : null; });
 
         const el = document.getElementById('trade-chart');
         if (chart) chart.destroy();
@@ -561,8 +733,9 @@
                   },
                   afterBody: (items) => {
                     const i = items[0] ? items[0].dataIndex : -1;
-                    const st = ev.full.steps[i];
-                    return st ? ['判断: ' + st.action, '理由: ' + st.reason] : [];
+                    const c = market.candles[i];
+                    const lg = c ? logByTime.get(c.t) : null;
+                    return lg ? ['記録: ' + lg.action, '理由: ' + lg.reason] : [];
                   }
                 }
               }
@@ -591,6 +764,19 @@
             '<td class="px-2.5 py-2 text-[#4a5c4f]">' + r.full.last.reason + '</td>' +
           '</tr>';
         }).join('');
+
+        document.getElementById('live-start-badge').textContent = state.startedAt + ' 開始 / 保有 $' + Math.round(state.inv * lastC.c).toLocaleString();
+        document.getElementById('live-log-body').innerHTML = state.logs.length
+          ? state.logs.slice(0, 30).map(lg =>
+              '<tr>' +
+                '<td class="px-2.5 py-2 text-[#5e6e62]">' + lg.timeStr + '</td>' +
+                '<td class="px-2.5 py-2"><span class="rounded-md border px-1.5 py-0.5 text-[11px] ' + badgeClass(lg.action) + '">' + lg.action + '</span></td>' +
+                '<td class="px-2.5 py-2 text-right text-[#26332a]">' + formatPrice(lg.price) + '</td>' +
+                '<td class="px-2.5 py-2 text-right text-[#4a5c4f]">' + (lg.usd > 0 ? '$' + Math.round(lg.usd).toLocaleString() : '—') + '</td>' +
+                '<td class="px-2.5 py-2 text-[#4a5c4f]">' + lg.reason + '</td>' +
+              '</tr>'
+            ).join('')
+          : '<tr><td colspan="5" class="px-2.5 py-3 text-center text-[#647568]">まだ記録がありません。「今すぐ更新」または自動更新で記録されます。</td></tr>';
       }
 
       async function fetchMarket() {
@@ -615,17 +801,17 @@
                 };
               });
               statusEl.textContent = timeStr() + ' 更新';
-              renderAll();
+              renderAll(true);
               return;
             }
           } catch (_e) {
             statusEl.textContent = timeStr() + ' 更新（基準）';
-            renderAll();
+            renderAll(true);
             return;
           }
         }
         statusEl.textContent = timeStr() + ' 更新（基準）';
-        renderAll();
+        renderAll(true);
       }
 
       function startPolling() {
@@ -677,6 +863,11 @@
 
       document.getElementById('poll-sel').addEventListener('change', startPolling);
       document.getElementById('refresh-btn').addEventListener('click', fetchMarket);
+      document.getElementById('reset-live-btn').addEventListener('click', () => {
+        delete liveStore[activeMarketId];
+        saveLiveStore();
+        fetchMarket();
+      });
 
       document.getElementById('evolve-btn').addEventListener('click', () => {
         const market = MARKETS.find(m => m.id === activeMarketId) || MARKETS[0];
