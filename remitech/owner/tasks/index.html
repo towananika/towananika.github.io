@@ -71,6 +71,9 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .likes .src{font-size:13px;color:var(--muted)}
 .likes ul.acc li{flex-wrap:wrap}
 .likes ul.acc .n.none{font-weight:400;font-size:13px;color:var(--muted)}
+.likes ul.acc li.off{opacity:.45;filter:grayscale(1)}
+.likes ul.acc li.off .nm,.likes ul.acc li.off .tag,.likes ul.acc li.off .tag2{color:var(--muted)}
+.likes ul.acc li.off .tag{background:color-mix(in srgb,var(--muted) 10%,transparent)}
 .likes ul.acc .tags{flex-basis:100%;display:flex;flex-wrap:nowrap;gap:6px;padding-left:28px;white-space:nowrap;overflow:hidden;-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}  /* 改行させない。入りきらない分は右端でうすく切る（2026-12-09 remitech「ただ改行はさせない」） */
 .likes ul.acc .tags>a{flex:none}
 .likes ul.acc .tag{padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--link) 10%,transparent);color:var(--link);font-size:13px;line-height:1.7;text-decoration:none}
@@ -319,7 +322,7 @@ async function drawLikes() {
       const m = FWRE.exec(t.task), done = !!DONE[t.id], tmp = done && !!DONE['ai:' + t.id], lb = (m[1] === '-' ? tr('解除', '언팔로우') : tr('フォロー', '팔로우')) + m[1] + m[2];
       return `<button type="button" class="tm fw ${done ? 'ok' + (tmp ? ' tmp' : '') : isRun(now.d, t.id) ? 'run' : late ? 'late' : due ? 'due' : ''}" data-id="${esc(t.id)}" data-tmp="${tmp}" aria-pressed="${done}" aria-label="${esc(lb)}" title="${esc(lb)} ${!done && isRun(now.d, t.id) ? tr('作業中（AI）', '작업 중(AI)') : tmp ? tr('AI の仮チェック（押すと確定）', 'AI 임시 체크(누르면 확정)') : done ? tr('済み（押すと戻す）', '완료(누르면 되돌림)') : tr('押すと済み', '누르면 완료')}">${fwIco(m[1] === '-')}${esc(m[2])}</button>`;
     }).join('');
-    const row = (chId, pf, n, tasks, fw) => `<li><svg aria-label="${pf === 'IG' ? 'Instagram' : 'X'}" role="img"><use href="#ic-${pf}"/></svg><span class="nm">${esc(nm(chId))}</span>${tasks || fw ? `<span class="tms">${fws(fw, tasks)}${slots(tasks)}</span>` : ''}${n ? `<span class="n">${esc(n)}<small>${tr('回', '회')}</small></span>` : `<span class="n none">${tr('いいね作業なし', '좋아요 작업 없음')}</span>`}<span class="tags">${tagsOf(chId, pf)}</span></li>`;
+    const row = (chId, pf, n, tasks, fw) => `<li${n ? '' : ' class="off"'}><svg aria-label="${pf === 'IG' ? 'Instagram' : 'X'}" role="img"><use href="#ic-${pf}"/></svg><span class="nm">${esc(nm(chId))}</span>${tasks || fw ? `<span class="tms">${fws(fw, tasks)}${slots(tasks)}</span>` : ''}${n ? `<span class="n">${esc(n)}<small>${tr('回', '회')}</small></span>` : `<span class="n none">${tr('いいね作業なし', '좋아요 작업 없음')}</span>`}<span class="tags">${tagsOf(chId, pf)}</span></li>`;
     const seen = new Set();
     let rows = (ch.lists || []).filter((li) => !li.kind && !li.title).map((li) => {
       const like = (li.tasks || []).filter((t) => /like/i.test(t.task));
