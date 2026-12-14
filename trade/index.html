@@ -15,919 +15,276 @@
 </head>
 <body class="min-h-screen antialiased">
   <header class="border-b border-slate-800 bg-slate-950/90 px-4 py-3">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-3">
       <div class="text-sm font-semibold sm:text-base">
         <a href="https://towananika.github.io/" class="text-slate-400 hover:text-slate-200">towananika.github.io</a>
         <span class="mx-1 text-slate-600">/</span>
         <span class="text-slate-100">Trade</span>
       </div>
-      <div class="flex flex-wrap items-center gap-2 text-xs tabular-nums">
-        <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-emerald-300">対象市場: 個別株 / アルト / ミーム（非BTC）</span>
-        <span id="night-status-badge" class="rounded-full border border-indigo-400/40 bg-indigo-500/15 px-2.5 py-1 text-indigo-200">夜間無人ガード: ON</span>
-        <button id="toggle-sim-btn" type="button" class="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-slate-300 hover:border-slate-500">シミュレーションを表示</button>
-      </div>
+      <span id="chart-status" class="rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-xs text-sky-300 tabular-nums">準備中...</span>
     </div>
   </header>
 
-  <main class="mx-auto max-w-6xl space-y-5 px-4 py-5">
-    <section class="card p-4 sm:p-5">
+  <main class="mx-auto max-w-5xl space-y-4 px-4 py-5">
+    <section class="card p-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm font-semibold sm:text-base">主要トレード候補（取引所・役割別）</h2>
-          <p class="mt-0.5 text-xs text-slate-400">候補をクリックすると、下のMMルームとシミュレーション対象シナリオが切り替わります。</p>
-        </div>
-        <span class="rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-0.5 text-xs text-sky-300">非BTC / 夜間ガード連動</span>
+        <h1 class="text-sm font-semibold sm:text-base">主要トレード候補</h1>
+        <span class="text-xs text-slate-400">クリックでチャートを切り替え</span>
       </div>
-      <div id="candidate-grid" class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5 text-xs">
-        <button type="button" data-sc="pionex_nacha" class="candidate-btn rounded-xl border border-indigo-500/40 bg-indigo-950/30 p-3 text-left transition hover:border-indigo-400">
+      <div id="candidate-grid" class="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-5 text-xs">
+        <button type="button" data-market="pionex_nacha" class="cand-btn rounded-xl border border-slate-700 bg-slate-950/70 p-3 text-left transition hover:border-indigo-400">
           <div class="flex items-center justify-between gap-1">
             <span class="font-semibold text-indigo-200">NACHA</span>
             <span class="rounded bg-indigo-500/20 px-1.5 py-0.5 text-[10px] text-indigo-300">PIONEX</span>
           </div>
-          <p class="mt-1 text-[11px] text-slate-300">Pionex ボット・監視候補</p>
-          <p class="mt-1 text-[10px] text-slate-400">役割: グリッド/MM検証・流動性確認</p>
+          <p class="mt-1 text-[11px] text-slate-400">ボット監視候補</p>
         </button>
-        <button type="button" data-sc="coinstore_hyk" class="candidate-btn rounded-xl border border-amber-500/40 bg-amber-950/20 p-3 text-left transition hover:border-amber-400">
+        <button type="button" data-market="coinstore_hyk" class="cand-btn rounded-xl border border-slate-700 bg-slate-950/70 p-3 text-left transition hover:border-amber-400">
           <div class="flex items-center justify-between gap-1">
-            <span class="font-semibold text-amber-200">HIYOKO (HYK)</span>
+            <span class="font-semibold text-amber-200">HIYOKO</span>
             <span class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] text-amber-300">Coinstore</span>
           </div>
-          <p class="mt-1 text-[11px] text-slate-300">HYK/USDT 監視・少額枠</p>
-          <p class="mt-1 text-[10px] text-slate-400">役割: 薄板スプレッド・急変耐性テスト</p>
+          <p class="mt-1 text-[11px] text-slate-400">HYK / 少額監視</p>
         </button>
-        <button type="button" data-sc="alt_mid" class="candidate-btn rounded-xl border border-emerald-500/30 bg-slate-950/70 p-3 text-left transition hover:border-emerald-400">
+        <button type="button" data-market="sol" class="cand-btn rounded-xl border border-emerald-500/50 bg-emerald-950/20 p-3 text-left transition hover:border-emerald-400">
           <div class="flex items-center justify-between gap-1">
-            <span class="font-semibold text-emerald-200">SOL / XRP / DOGE</span>
-            <span class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] text-emerald-300">主要アルト</span>
+            <span class="font-semibold text-emerald-200">SOL</span>
+            <span class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] text-emerald-300">アルト</span>
           </div>
-          <p class="mt-1 text-[11px] text-slate-300">メイン回転枠（中〜厚板）</p>
-          <p class="mt-1 text-[10px] text-slate-400">役割: 24時間MM・グリッド主力</p>
+          <p class="mt-1 text-[11px] text-slate-400">メイン回転枠</p>
         </button>
-        <button type="button" data-sc="meme_pump" class="candidate-btn rounded-xl border border-rose-500/30 bg-slate-950/70 p-3 text-left transition hover:border-rose-400">
+        <button type="button" data-market="pepe" class="cand-btn rounded-xl border border-slate-700 bg-slate-950/70 p-3 text-left transition hover:border-rose-400">
           <div class="flex items-center justify-between gap-1">
-            <span class="font-semibold text-rose-200">PEPE / WIF / BONK</span>
+            <span class="font-semibold text-rose-200">PEPE</span>
             <span class="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] text-rose-300">ミーム</span>
           </div>
-          <p class="mt-1 text-[11px] text-slate-300">高ボラ・少額枠</p>
-          <p class="mt-1 text-[10px] text-slate-400">役割: 在庫上限・夜間ガード必須</p>
+          <p class="mt-1 text-[11px] text-slate-400">高ボラ・少額</p>
         </button>
-        <button type="button" data-sc="stock_day" class="candidate-btn rounded-xl border border-sky-500/30 bg-slate-950/70 p-3 text-left transition hover:border-sky-400">
+        <button type="button" data-market="stock" class="cand-btn rounded-xl border border-slate-700 bg-slate-950/70 p-3 text-left transition hover:border-sky-400">
           <div class="flex items-center justify-between gap-1">
             <span class="font-semibold text-sky-200">NVDA / TSLA</span>
             <span class="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] text-sky-300">個別株</span>
           </div>
-          <p class="mt-1 text-[11px] text-slate-300">時間帯限定・主力枠</p>
-          <p class="mt-1 text-[10px] text-slate-400">役割: ザラ場厚板・夜間ギャップ注意</p>
+          <p class="mt-1 text-[11px] text-slate-400">ザラ場主力枠</p>
         </button>
       </div>
     </section>
 
-    <section class="card p-4 sm:p-5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 class="text-sm font-semibold sm:text-base">実チャート × 各BOTの売買判断</h1>
-          <p class="mt-0.5 text-xs text-slate-400">リアルタイム（WebSocket）は使わず、バランス重視の間隔でチャートを取得して各BOTの買い・売り・停止判断を表示します。</p>
-        </div>
-        <span id="chart-data-status" class="rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-xs text-sky-300 tabular-nums">読み込み待機中...</span>
-      </div>
-      <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-4 text-xs">
-        <label class="block"><span class="text-slate-400">チャート対象</span>
-          <select id="live-sc-sel" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-slate-100"></select>
+    <section class="card p-4">
+      <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-4 text-xs">
+        <label class="block"><span class="text-slate-400">銘柄</span>
+          <select id="market-sel" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-slate-100"></select>
         </label>
-        <label class="block"><span class="text-slate-400">チャート表示BOT</span>
-          <select id="chart-bot-sel" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-slate-100"></select>
+        <label class="block"><span class="text-slate-400">表示するBOT</span>
+          <select id="bot-sel" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-slate-100"></select>
         </label>
-        <label class="block"><span class="text-slate-400">読み込み間隔（バランス設定）</span>
-          <select id="poll-interval-sel" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-slate-100">
-            <option value="30000">30秒（高頻度）</option>
-            <option value="60000" selected>1分（推奨バランス）</option>
-            <option value="180000">3分（低負荷）</option>
-            <option value="300000">5分（省電力）</option>
-            <option value="0">手動更新のみ</option>
+        <label class="block"><span class="text-slate-400">読み込み間隔</span>
+          <select id="poll-sel" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-slate-100">
+            <option value="30000">30秒</option>
+            <option value="60000" selected>1分（推奨）</option>
+            <option value="180000">3分</option>
+            <option value="300000">5分</option>
+            <option value="0">手動のみ</option>
           </select>
         </label>
         <div class="flex items-end">
-          <button id="refresh-chart-btn" type="button" class="w-full rounded-lg bg-emerald-500 px-3 py-2 font-semibold text-slate-950 hover:bg-emerald-400">今すぐチャート更新</button>
+          <button id="refresh-btn" type="button" class="w-full rounded-lg bg-emerald-500 px-3 py-2 font-semibold text-slate-950 hover:bg-emerald-400">今すぐ更新</button>
         </div>
       </div>
-      <div class="mt-4 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+
+      <div id="current-signal-box" class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2.5 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="text-slate-400">今の判断:</span>
+          <span id="current-signal-badge" class="rounded border px-2 py-0.5 font-semibold">-</span>
+          <span id="current-signal-reason" class="text-slate-200">-</span>
+        </div>
+        <span id="current-price-text" class="text-slate-300 tabular-nums"></span>
+      </div>
+
+      <div class="mt-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
         <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="font-semibold text-slate-200">価格推移 &amp; 選択BOTの買い・売り・停止判断</span>
-          <span class="text-slate-400">▲ 緑: 買い / ▼ 赤: 売り / ✕ 黄: 停止・見送り</span>
+          <span id="chart-title" class="font-semibold text-slate-200">価格チャート</span>
+          <span class="text-slate-400">▲ 緑: 買い　▼ 赤: 売り　✕ 黄: 様子見/停止</span>
         </div>
         <div class="relative h-72 w-full">
-          <canvas id="mm-quote-chart"></canvas>
-        </div>
-      </div>
-      <div class="mt-4 overflow-x-auto">
-        <div class="mb-1.5 flex items-center justify-between text-xs">
-          <span class="font-semibold text-slate-200">各BOTの最新足での判断一覧（行クリックでチャート切替）</span>
-          <span id="bot-count-badge" class="text-slate-400 tabular-nums"></span>
-        </div>
-        <table class="min-w-full divide-y divide-slate-800 text-xs tabular-nums">
-          <thead class="bg-slate-950/60 text-slate-400">
-            <tr>
-              <th class="px-2 py-1.5 text-left">BOT</th>
-              <th class="px-2 py-1.5 text-left">種別</th>
-              <th class="px-2 py-1.5 text-left">最新判断</th>
-              <th class="px-2 py-1.5 text-right">損益試算</th>
-              <th class="px-2 py-1.5 text-left">判断理由</th>
-            </tr>
-          </thead>
-          <tbody id="bot-decisions-tbody" class="divide-y divide-slate-800/70"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="sim-section card p-4 sm:p-5 hidden">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h1 class="text-sm font-semibold sm:text-base">MMルーム（非BTC市場・夜間アタック耐性と参加判断）</h1>
-        <span id="room-cap" class="rounded-full border border-amber-400/40 bg-amber-400/10 px-2.5 py-0.5 text-xs font-semibold text-amber-300 tabular-nums">付与資金: $10,000</span>
-      </div>
-      <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
-        <label class="block"><span class="text-slate-400">対象市場シナリオ</span>
-          <select id="room-sel" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-slate-100"></select>
-        </label>
-        <label class="block"><span class="text-slate-400">参加主体</span>
-          <select id="actor-sel" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-slate-100">
-            <option>BOTを使う人間</option>
-            <option>AIエージェント</option>
-            <option>BOTを使わない人間</option>
-          </select>
-        </label>
-        <label class="block"><span class="text-slate-400">判断メモ</span>
-          <input id="decision-note" type="text" placeholder="夜間対応方針・理由など（任意）" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-slate-100" />
-        </label>
-      </div>
-      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-xs">
-        <div>
-          <span id="room-level" class="rounded bg-sky-500/15 px-2 py-0.5 text-[11px] text-sky-300">開示: 中</span>
-          <p id="room-intel" class="mt-1 text-slate-300"></p>
-        </div>
-        <div class="flex gap-2">
-          <button id="join-btn" type="button" class="rounded-lg bg-emerald-500 px-3 py-1.5 font-semibold text-slate-950">参加する</button>
-          <button id="skip-btn" type="button" class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 font-semibold text-rose-300">見送る</button>
-        </div>
-      </div>
-      <div id="decision-log" class="mt-3 space-y-1 text-xs text-slate-300 tabular-nums"></div>
-    </section>
-
-    <section class="sim-section card p-4 sm:p-5 hidden">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm font-semibold sm:text-base">現実マイクロストラクチャー &amp; 夜間無人ガード（夜更かし回避）</h2>
-        <span id="vpin-badge" class="rounded-full border border-violet-500/40 bg-violet-500/10 px-2.5 py-0.5 text-xs text-violet-300 tabular-nums">平均 VPIN: -</span>
-      </div>
-      <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 text-xs tabular-nums">
-        <label class="block rounded-xl border border-slate-800 bg-slate-950/70 p-3">
-          <span class="text-slate-300">取引所手数料体系（Maker / Taker）</span>
-          <select id="fee-tier-sel" class="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-slate-100">
-            <option value="vip">機関VIP（Maker -0.5bps リベート / Taker +3.0bps）</option>
-            <option value="mm_zero">ゼロリベート（Maker 0.0bps / Taker +4.5bps）</option>
-            <option value="retail">一般Tier（Maker +2.0bps / Taker +5.0bps）</option>
-          </select>
-        </label>
-        <label class="block rounded-xl border border-slate-800 bg-slate-950/70 p-3">
-          <div class="flex justify-between"><span class="text-slate-300">片道通信・取消遅延（ms）</span><span id="lat-val" class="text-sky-300">35 ms</span></div>
-          <input id="lat-input" type="range" min="0" max="150" step="5" value="35" class="mt-2 w-full" />
-        </label>
-        <label class="block rounded-xl border border-slate-800 bg-slate-950/70 p-3">
-          <div class="flex justify-between"><span class="text-slate-300">先頭キュー厚（FIFO待機比率）</span><span id="queue-val" class="text-sky-300">12%</span></div>
-          <input id="queue-input" type="range" min="0" max="60" step="4" value="12" class="mt-2 w-full" />
-        </label>
-        <label class="block rounded-xl border border-slate-800 bg-slate-950/70 p-3">
-          <div class="flex justify-between"><span class="text-slate-300">在庫リスク回避 γ（A&amp;S予約価格）</span><span id="inv-pen-val" class="text-sky-300">0.25</span></div>
-          <input id="inv-pen-input" type="range" min="0" max="1" step="0.05" value="0.25" class="mt-2 w-full" />
-        </label>
-        <label class="block rounded-xl border border-slate-800 bg-slate-950/70 p-3">
-          <div class="flex justify-between"><span class="text-slate-300">VPIN警戒閾値（幅自動拡大）</span><span id="vpin-thr-val" class="text-sky-300">0.50</span></div>
-          <input id="vpin-thr-input" type="range" min="0.20" max="0.95" step="0.05" value="0.50" class="mt-2 w-full" />
-        </label>
-        <label class="flex items-center justify-between rounded-xl border border-indigo-500/30 bg-indigo-950/30 p-3">
-          <div>
-            <span class="block font-medium text-indigo-200">夜間無人ガード（自動縮退・停止）</span>
-            <span class="text-[11px] text-slate-400">夜間急変時に幅2.2倍・在庫上限35%・新規停止</span>
-          </div>
-          <input id="night-guard-toggle" type="checkbox" checked class="h-4 w-4 accent-indigo-400" />
-        </label>
-      </div>
-      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <label class="flex items-center gap-2 text-slate-300">
-          <input id="adv-toggle" type="checkbox" checked class="h-4 w-4 accent-rose-400" />
-          <span>敵対的ストレス &amp; Post-Only（遅延スナイプ・逆方向スリッページ有効）</span>
-        </label>
-        <span class="text-slate-400">※ 夜間無人ガードをOFFにすると「生き残りBOTをそのまま無監視放置」した挙動と比較できます。</span>
-      </div>
-    </section>
-
-    <section class="sim-section card p-4 sm:p-5 hidden">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <h2 class="text-sm font-semibold sm:text-base">専任 MM Maker（1体）vs MM Taker 群（最大19体・計20体上限）</h2>
-          <span id="cap-badge" class="rounded-full border border-slate-700 bg-slate-950 px-2.5 py-0.5 text-xs text-slate-300 tabular-nums">0 / 20 体</span>
-          <span id="gen-badge" class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs text-emerald-300 tabular-nums">第 1 世代</span>
-        </div>
-        <div class="flex flex-wrap gap-2 text-xs">
-          <button id="auto-btn" type="button" class="rounded-lg bg-emerald-500 px-2.5 py-1.5 font-semibold text-slate-950">自動シミュレーション開始</button>
-          <button id="rnd-btn" type="button" class="rounded-lg border border-sky-500/40 bg-sky-500/10 px-2.5 py-1.5 text-sky-300">ランダム生成 (≤20)</button>
-          <button id="add-sc-btn" type="button" class="rounded-lg border border-violet-500/40 bg-violet-500/10 px-2.5 py-1.5 text-violet-300">+ 仮想シナリオ</button>
-          <button id="prune-btn" type="button" class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-rose-300">下位30%を削除</button>
-        </div>
-      </div>
-      <p id="eval-msg" class="mt-2 text-xs text-slate-400 tabular-nums"></p>
-      <div class="mt-3 overflow-x-auto">
-        <table class="min-w-full divide-y divide-slate-800 text-xs tabular-nums">
-          <thead id="sc-head" class="bg-slate-950/60 text-slate-400"></thead>
-          <tbody id="sc-body" class="divide-y divide-slate-800/70"></tbody>
-        </table>
-      </div>
-      <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-          <p class="mb-2 text-xs font-semibold text-slate-200">世代進化推移（首位純損益 vs 艦隊平均）</p>
-          <div class="relative h-56 w-full">
-            <canvas id="top-chart"></canvas>
-          </div>
+          <canvas id="trade-chart"></canvas>
         </div>
       </div>
     </section>
 
-    <section class="sim-section card p-4 sm:p-5 hidden">
+    <section class="card p-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm font-semibold sm:text-base">MM Maker パラメーターランキング（歴代上位を自動保存・継承継続）</h2>
-          <p class="mt-0.5 text-xs text-slate-400">専任 MM Maker（1体）の試行結果を純損益平均順に自動保存し、首位パラメーターを次世代へ引き継ぎます。</p>
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-semibold">各BOTの今の判断（クリックでチャートに反映）</h2>
+          <span id="gen-badge" class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] text-emerald-300 tabular-nums">第 1 世代</span>
         </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <label class="flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-emerald-200">
-            <input id="inherit-maker-toggle" type="checkbox" checked class="h-3.5 w-3.5 accent-emerald-400" />
-            <span>上位パラメーターを自動継承</span>
-          </label>
-          <button id="save-maker-rank-btn" type="button" class="rounded-lg border border-sky-500/40 bg-sky-500/10 px-2.5 py-1.5 font-medium text-sky-300">現Makerを登録</button>
+        <div class="flex items-center gap-2 text-xs">
+          <button id="evolve-btn" type="button" class="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 font-semibold text-emerald-300 hover:bg-emerald-500/25">いいBOTを次世代へ遺伝</button>
+          <button id="reset-gen-btn" type="button" class="rounded-lg border border-slate-700 px-2 py-1 text-slate-400 hover:text-slate-200">リセット</button>
         </div>
       </div>
       <div class="mt-3 overflow-x-auto">
         <table class="min-w-full divide-y divide-slate-800 text-xs tabular-nums">
           <thead class="bg-slate-950/60 text-slate-400">
             <tr>
-              <th class="px-2 py-1.5 text-left">順位</th>
-              <th class="px-2 py-1.5 text-left">世代</th>
-              <th class="px-2 py-1.5 text-right">幅 (bps)</th>
-              <th class="px-2 py-1.5 text-right">κ</th>
-              <th class="px-2 py-1.5 text-right">注文額</th>
-              <th class="px-2 py-1.5 text-right">在庫上限</th>
-              <th class="px-2 py-1.5 text-right">純損益平均</th>
-              <th class="px-2 py-1.5 text-right">最弱市場</th>
-              <th class="px-2 py-1.5 text-right">復元</th>
+              <th class="px-2.5 py-2 text-left">BOT</th>
+              <th class="px-2.5 py-2 text-left">今の判断</th>
+              <th class="px-2.5 py-2 text-right">直近試算</th>
+              <th class="px-2.5 py-2 text-left">理由</th>
             </tr>
           </thead>
-          <tbody id="maker-rank-tbody" class="divide-y divide-slate-800/70"></tbody>
+          <tbody id="bot-table-body" class="divide-y divide-slate-800/70"></tbody>
         </table>
       </div>
-    </section>
-
-    <section class="card p-4 sm:p-5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm font-semibold sm:text-base">選択BOTの損益要因分解・仕様保存・改善案・判断トレース</h2>
-          <p id="inspect-bot-title" class="mt-0.5 text-xs text-sky-300">上の表の行をクリックすると、損益内訳・仕様・弱点診断・各ステップの判断理由を確認できます。</p>
-        </div>
-        <div class="flex flex-wrap gap-2 text-xs">
-          <button id="save-spec-local-btn" type="button" class="rounded-lg border border-sky-500/40 bg-sky-500/10 px-2.5 py-1.5 font-medium text-sky-300">ブラウザに仕様保存</button>
-          <button id="export-spec-json-btn" type="button" class="rounded-lg bg-emerald-500 px-2.5 py-1.5 font-semibold text-slate-950">仕様JSON出力</button>
-        </div>
-      </div>
-
-      <div id="pnl-breakdown" class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5 text-xs tabular-nums"></div>
-
-      <div class="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2 text-xs">
-        <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
-          <p class="font-semibold text-slate-200">現在の仕様パラメータ</p>
-          <pre id="inspect-spec-json" class="mt-2 overflow-x-auto text-[11px] leading-relaxed text-sky-200 tabular-nums"></pre>
-        </div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
-          <p class="font-semibold text-slate-200">自動診断による改善案</p>
-          <ul id="inspect-improvements" class="mt-2 space-y-1.5 text-slate-300 leading-relaxed"></ul>
-        </div>
-      </div>
-
-      <div class="mt-3 overflow-x-auto">
-        <div class="mb-1.5 flex items-center justify-between text-xs">
-          <span class="font-semibold text-slate-200">取引判断トレース（夜間帯フラグ・予約価格・FIFO部分約定・遅延スナイプ）</span>
-          <select id="trace-scenario-sel" class="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-slate-200"></select>
-        </div>
-        <table class="min-w-full divide-y divide-slate-800 text-xs tabular-nums">
-          <thead class="bg-slate-950/60 text-slate-400">
-            <tr>
-              <th class="px-2 py-1.5 text-left">時点 / 時間帯</th>
-              <th class="px-2 py-1.5 text-right">中値 / 予約価格</th>
-              <th class="px-2 py-1.5 text-left">行動</th>
-              <th class="px-2 py-1.5 text-right">在庫金額</th>
-              <th class="px-2 py-1.5 text-left">判断理由・執行内訳</th>
-            </tr>
-          </thead>
-          <tbody id="inspect-trace-tbody" class="divide-y divide-slate-800/70"></tbody>
-        </table>
-      </div>
-
-      <div id="saved-specs-list" class="mt-3 space-y-1 text-xs text-slate-300 tabular-nums"></div>
     </section>
   </main>
 
   <script>
     (function () {
       'use strict';
-      const MAX_BOTS = 20;
-      const STORE_KEY = 'towananika_trade_decisions_v1';
-      const SAVED_SPECS_KEY = 'towananika_saved_bot_specs_v1';
-      const MAKER_RANK_KEY = 'towananika_maker_ranking_v1';
-      const FEE_TIERS = {
-        vip: { label: '機関VIP', makerBps: -0.5, takerBps: 3.0 },
-        mm_zero: { label: 'ゼロリベート', makerBps: 0.0, takerBps: 4.5 },
-        retail: { label: '一般Tier', makerBps: 2.0, takerBps: 5.0 }
-      };
-      // 非BTC市場（個別株・アルトコイン・ミームコイン）の仮想シナリオ（名目USD建てで横比較可能）
-      const SCENARIOS = [
-        {
-          id: 'stock_day', label: '個別株（通常帯）', assetClass: '個別株', tick: 0.01, cap: 15000, lvl: '開示: 高',
-          bucketUsd: 180000, fundingBps: 0.4, nightFrom: 4,
-          info: '板が比較的厚い中大型個別株の想定推移。夜間薄板への移行でスプレッドが急に広がる。',
-          prices: [120.00, 120.25, 119.90, 120.30, 120.10, 118.40, 118.65, 119.10]
-        },
-        {
-          id: 'stock_night', label: '個別株（夜間アタック）', assetClass: '個別株', tick: 0.01, cap: 12000, lvl: '開示: 低',
-          bucketUsd: 55000, fundingBps: 0.8, nightFrom: 2,
-          info: '深夜の決算・材料観測で板が抜けた時間帯に大口売り浴びせが入る想定シナリオ。',
-          prices: [120.00, 119.85, 114.20, 108.90, 107.60, 110.80, 112.40]
-        },
-        {
-          id: 'alt_mid', label: 'アルトコイン（中位板）', assetClass: 'アルト', tick: 0.001, cap: 14000, lvl: '開示: 中',
-          bucketUsd: 75000, fundingBps: 2.2, nightFrom: 3,
-          info: '24時間稼働の中堅アルトコイン。アジア深夜〜欧米切替時の連続成行フローを模擬。',
-          prices: [4.200, 4.245, 4.190, 3.860, 3.690, 3.810, 4.020, 3.980]
-        },
-        {
-          id: 'alt_squeeze', label: 'アルト（深夜急騰狩り）', assetClass: 'アルト', tick: 0.001, cap: 10000, lvl: '開示: 限定',
-          bucketUsd: 48000, fundingBps: 4.0, nightFrom: 2,
-          info: '薄いAsk側を深夜に一気に踏み上げるショートカバー型アタックの想定推移。',
-          prices: [4.200, 4.220, 4.780, 5.190, 4.640, 4.410, 4.380]
-        },
-        {
-          id: 'meme_pump', label: 'ミームコイン（極薄板）', assetClass: 'ミーム', tick: 0.0001, cap: 8000, lvl: '開示: 極低',
-          bucketUsd: 22000, fundingBps: 6.5, nightFrom: 2,
-          info: 'SNS発の深夜スパイクと急反落（ラグプル風フロー）が混在する極薄板ミーム銘柄。',
-          prices: [0.0850, 0.0875, 0.1190, 0.1420, 0.0910, 0.0680, 0.0740]
-        },
-        {
-          id: 'meme_rug', label: 'ミーム（深夜急落）', assetClass: 'ミーム', tick: 0.0001, cap: 8000, lvl: '開示: 極低',
-          bucketUsd: 16000, fundingBps: -5.0, nightFrom: 1,
-          info: '人手の監視がない深夜帯に大口ウォレットが一斉売却し、板が蒸発する想定シナリオ。',
-          prices: [0.0850, 0.0790, 0.0560, 0.0410, 0.0385, 0.0430, 0.0420]
-        },
-        {
-          id: 'pionex_nacha', label: 'PIONEX: NACHA', assetClass: 'PIONEX', tick: 0.0001, cap: 8000, lvl: '監視: PIONEX',
-          bucketUsd: 26000, fundingBps: 3.5, nightFrom: 2,
-          info: 'Pionex 候補銘柄 NACHA。ボット稼働前提で板厚・夜間スプレッド拡大耐性を検証するシナリオ。',
-          prices: [0.1200, 0.1225, 0.1180, 0.1290, 0.1140, 0.1175, 0.1210]
-        },
-        {
-          id: 'coinstore_hyk', label: 'Coinstore: HIYOKO (HYK)', assetClass: 'Coinstore', tick: 0.0001, cap: 6000, lvl: '監視: Coinstore',
-          bucketUsd: 18000, fundingBps: 4.5, nightFrom: 2,
-          info: 'Coinstore 上場銘柄 HYK/USDT。薄板環境での片側約定・深夜急変時の在庫ガード挙動を確認。',
-          prices: [0.0520, 0.0535, 0.0490, 0.0575, 0.0455, 0.0470, 0.0495]
-        }
+
+      const MARKETS = [
+        { id: 'sol', name: 'SOL / USDT', tag: 'アルト', source: 'binance', symbol: 'SOLUSDT', prices: [182.4, 183.1, 181.8, 184.2, 185.0, 183.7, 184.9, 186.2, 185.4, 187.1, 186.5, 188.0] },
+        { id: 'xrp', name: 'XRP / USDT', tag: 'アルト', source: 'binance', symbol: 'XRPUSDT', prices: [2.42, 2.44, 2.41, 2.39, 2.43, 2.47, 2.45, 2.48, 2.51, 2.49, 2.53, 2.52] },
+        { id: 'pepe', name: 'PEPE / USDT', tag: 'ミーム', source: 'binance', symbol: 'PEPEUSDT', prices: [0.0000182, 0.0000188, 0.0000194, 0.0000179, 0.0000172, 0.0000181, 0.0000189, 0.0000198, 0.0000191, 0.0000202, 0.0000196, 0.0000205] },
+        { id: 'pionex_nacha', name: 'NACHA (PIONEX)', tag: 'PIONEX', source: 'baseline', prices: [0.1200, 0.1218, 0.1195, 0.1235, 0.1260, 0.1220, 0.1180, 0.1205, 0.1240, 0.1255, 0.1230, 0.1248] },
+        { id: 'coinstore_hyk', name: 'HIYOKO / HYK (Coinstore)', tag: 'Coinstore', source: 'baseline', prices: [0.0520, 0.0532, 0.0510, 0.0492, 0.0505, 0.0528, 0.0545, 0.0518, 0.0498, 0.0512, 0.0526, 0.0530] },
+        { id: 'stock', name: 'NVDA / TSLA（個別株）', tag: '個別株', source: 'baseline', prices: [138.2, 139.0, 138.5, 137.4, 136.8, 138.1, 139.6, 140.4, 139.8, 141.2, 140.9, 141.8] }
       ];
 
-      let seq = 1;
+      const GEN_STORE_KEY = 'towananika_trade_simple_gen_v1';
+      const DEFAULT_BOTS = [
+        { id: 'kokko', name: 'コッコ（コツコツMM）', buyThreshold: -0.004, sellThreshold: 0.004, stopVol: 0.035, mode: 'revert' },
+        { id: 'fukurou', name: 'フクロウ（夜間慎重MM）', buyThreshold: -0.007, sellThreshold: 0.007, stopVol: 0.022, mode: 'revert' },
+        { id: 'hayabusa', name: 'ハヤブサ（順張り）', buyThreshold: 0.006, sellThreshold: -0.006, stopVol: 0.06, mode: 'trend' },
+        { id: 'kame', name: 'カメ（逆張りスイング）', buyThreshold: -0.012, sellThreshold: 0.012, stopVol: 0.08, mode: 'revert' }
+      ];
+
       let gen = 1;
-      let timer = null;
-      let genChart = null;
-      let quoteChart = null;
-      let decisions = [];
-      let savedSpecs = [];
-      try { decisions = JSON.parse(localStorage.getItem(STORE_KEY) || '[]') || []; } catch (_e) { decisions = []; }
-      let makerRankings = [];
-      try { savedSpecs = JSON.parse(localStorage.getItem(SAVED_SPECS_KEY) || '[]') || []; } catch (_e) { savedSpecs = []; }
-      try { makerRankings = JSON.parse(localStorage.getItem(MAKER_RANK_KEY) || '[]') || []; } catch (_e) { makerRankings = []; }
-
-      function roundTick(price, tick, mode) {
-        if (mode === 'down') return Math.floor(price / tick) * tick;
-        if (mode === 'up') return Math.ceil(price / tick) * tick;
-        return Math.round(price / tick) * tick;
-      }
-
-      function computeScenarioVpin(prices) {
-        let up = 0;
-        let down = 0;
-        for (let i = 1; i < prices.length; i++) {
-          const d = prices[i] - prices[i - 1];
-          if (d >= 0) up += Math.abs(d);
-          else down += Math.abs(d);
+      let BOTS = DEFAULT_BOTS.map(b => ({ ...b }));
+      try {
+        const saved = JSON.parse(localStorage.getItem(GEN_STORE_KEY) || 'null');
+        if (saved && Array.isArray(saved.bots) && saved.bots.length === 4) {
+          gen = Number(saved.gen) || 1;
+          BOTS = saved.bots;
         }
-        return up + down > 0 ? Math.abs(up - down) / (up + down) : 0;
+      } catch (_e) {}
+
+      let activeMarketId = 'sol';
+      let activeBotId = BOTS[0].id;
+      let chart = null;
+      let pollTimer = null;
+
+      function formatPrice(v) {
+        if (v < 0.0001) return v.toFixed(7);
+        if (v < 1) return v.toFixed(4);
+        return v.toFixed(2);
       }
 
-      function computeRealizedVol(prices, idx) {
-        const start = Math.max(1, idx - 2);
-        let sq = 0;
-        let cnt = 0;
-        for (let i = start; i <= idx; i++) {
-          const r = (prices[i] - prices[i - 1]) / prices[i - 1];
-          sq += r * r;
-          cnt += 1;
-        }
-        return cnt > 0 ? Math.max(0.001, Math.sqrt(sq / cnt)) : 0.004;
-      }
+      function evaluateBot(bot, prices) {
+        let cash = 10000;
+        let inv = 0;
+        const steps = [];
 
-      function makeSoleMaker(preset) {
-        const top = preset || (makerRankings.length > 0 ? makerRankings[0] : null);
-        return {
-          id: 'sole_mm_maker',
-          name: 'Hummingbot (専任MM Maker)',
-          role: 'mm_maker',
-          roleLabel: 'MM Maker (専任1体)',
-          spreadBps: top ? Number(top.spreadBps) : 12.0,
-          kappa: top ? Number(top.kappa) : 1.35,
-          orderUsd: top ? Math.round(top.orderUsd) : 900,
-          maxInvUsd: top ? Math.round(top.maxInvUsd) : 4500
-        };
-      }
+        for (let i = 0; i < prices.length; i++) {
+          const p = prices[i];
+          const prev = i > 0 ? prices[i - 1] : p;
+          const ma3 = i >= 2 ? (prices[i] + prices[i - 1] + prices[i - 2]) / 3 : prev;
+          const diffPrev = prev > 0 ? (p - prev) / prev : 0;
+          const diffMa = ma3 > 0 ? (p - ma3) / ma3 : 0;
 
-      function recordMakerRanking(makerBot, cfg) {
-        const results = SCENARIOS.map(s => simulateBotInScenario(makerBot, s, cfg));
-        const scores = results.map(r => r.score);
-        const avg = scores.reduce((a, x) => a + x, 0) / Math.max(1, scores.length);
-        const worst = Math.min.apply(null, scores);
-        const entry = {
-          sig: [makerBot.spreadBps, makerBot.kappa, makerBot.orderUsd, makerBot.maxInvUsd, cfg.nightGuard ? 1 : 0, cfg.tierKey].join('|'),
-          generation: gen,
-          spreadBps: Number(makerBot.spreadBps),
-          kappa: Number(makerBot.kappa),
-          orderUsd: Math.round(makerBot.orderUsd),
-          maxInvUsd: Math.round(makerBot.maxInvUsd),
-          avgNetPnlUsd: Number(avg.toFixed(2)),
-          worstNetPnlUsd: Number(worst.toFixed(2)),
-          nightGuard: cfg.nightGuard,
-          tierKey: cfg.tierKey
-        };
-        const idx = makerRankings.findIndex(x => x.sig === entry.sig);
-        if (idx >= 0) {
-          if (entry.avgNetPnlUsd >= makerRankings[idx].avgNetPnlUsd) makerRankings[idx] = entry;
-        } else {
-          makerRankings.push(entry);
-        }
-        makerRankings.sort((a, b) => b.avgNetPnlUsd - a.avgNetPnlUsd);
-        if (makerRankings.length > 12) makerRankings = makerRankings.slice(0, 12);
-        try { localStorage.setItem(MAKER_RANK_KEY, JSON.stringify(makerRankings)); } catch (_e) {}
-      }
+          let action = '様子見';
+          let reason = '値動きが小さく待機';
 
-      function renderMakerRankings() {
-        const tbody = document.getElementById('maker-rank-tbody');
-        if (!tbody) return;
-        tbody.innerHTML = makerRankings.map((r, i) =>
-          '<tr class="' + (i === 0 ? 'bg-emerald-500/5' : '') + '">' +
-            '<td class="px-2 py-1.5 font-semibold ' + (i === 0 ? 'text-emerald-300' : 'text-slate-300') + '">#' + (i + 1) + '</td>' +
-            '<td class="px-2 py-1.5 text-slate-400">G' + r.generation + '</td>' +
-            '<td class="px-2 py-1.5 text-right text-slate-200">' + Number(r.spreadBps).toFixed(1) + '</td>' +
-            '<td class="px-2 py-1.5 text-right text-slate-300">' + Number(r.kappa).toFixed(2) + '</td>' +
-            '<td class="px-2 py-1.5 text-right text-slate-300">$' + Math.round(r.orderUsd) + '</td>' +
-            '<td class="px-2 py-1.5 text-right text-slate-300">$' + Math.round(r.maxInvUsd) + '</td>' +
-            '<td class="px-2 py-1.5 text-right font-semibold ' + (r.avgNetPnlUsd >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">' + fmt(r.avgNetPnlUsd) + '</td>' +
-            '<td class="px-2 py-1.5 text-right ' + (r.worstNetPnlUsd >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">' + fmt(r.worstNetPnlUsd) + '</td>' +
-            '<td class="px-2 py-1.5 text-right"><button type="button" data-apply-rank="' + i + '" class="rounded border border-sky-500/40 bg-sky-500/10 px-2 py-0.5 text-[11px] text-sky-300 hover:bg-sky-500/20">適用</button></td>' +
-          '</tr>'
-        ).join('');
-      }
-
-      function makeBot(parent) {
-        const n = seq++;
-        const baseSpread = parent && parent.role === 'mm_taker'
-          ? parent.spreadBps + (Math.random() - 0.5) * 6.0
-          : 8 + Math.random() * 28;
-        const baseOrder = parent && parent.role === 'mm_taker'
-          ? parent.orderUsd + (Math.random() - 0.5) * 250
-          : 450 + Math.random() * 900;
-        const baseInv = parent && parent.role === 'mm_taker'
-          ? parent.maxInvUsd + (Math.random() - 0.5) * 800
-          : 2200 + Math.random() * 4000;
-        return {
-          id: 'b' + n,
-          name: (parent && parent.role === 'mm_taker' ? '変異:' : '') + 'MM Taker #' + n,
-          role: 'mm_taker',
-          roleLabel: 'MM Taker',
-          spreadBps: Number(Math.max(4.0, Math.min(75, baseSpread)).toFixed(1)),
-          kappa: 1.2,
-          orderUsd: Math.round(Math.max(200, Math.min(2500, baseOrder))),
-          maxInvUsd: Math.round(Math.max(1000, Math.min(8000, baseInv)))
-        };
-      }
-
-      function initFleet() {
-        const seeded = [
-          makeSoleMaker(),
-          { id: 'oss_hft', name: 'hftbacktest (GLFT/OBI)', role: 'mm_taker', roleLabel: 'MM Taker', spreadBps: 10.0, kappa: 1.4, orderUsd: 900, maxInvUsd: 4000 },
-          { id: 'oss_krypto', name: 'Krypto-trading-bot (C++)', role: 'mm_taker', roleLabel: 'MM Taker', spreadBps: 14.0, kappa: 1.25, orderUsd: 700, maxInvUsd: 3500 }
-        ];
-        while (seeded.length < 10) seeded.push(makeBot());
-        return seeded.slice(0, MAX_BOTS);
-      }
-
-      let bots = initFleet();
-      let selectedBotId = bots[0] ? bots[0].id : null;
-      const genHistory = [];
-
-      function getEnvCfg() {
-        const tierKey = document.getElementById('fee-tier-sel').value;
-        const tier = FEE_TIERS[tierKey] || FEE_TIERS.vip;
-        return {
-          tierKey,
-          tierLabel: tier.label,
-          makerFeeBps: tier.makerBps,
-          takerFeeBps: tier.takerBps,
-          latencyMs: Number(document.getElementById('lat-input').value) || 0,
-          queueRatio: (Number(document.getElementById('queue-input').value) || 0) / 100,
-          gamma: Number(document.getElementById('inv-pen-input').value) || 0,
-          vpinThreshold: Number(document.getElementById('vpin-thr-input').value) || 0.50,
-          nightGuard: document.getElementById('night-guard-toggle').checked,
-          adversarial: document.getElementById('adv-toggle').checked
-        };
-      }
-
-      function simulateBotInScenario(bot, scenario, cfg) {
-        const prices = scenario.prices;
-        const tick = scenario.tick || 0.01;
-        const vpin = computeScenarioVpin(prices);
-        const toxicityMult = vpin >= cfg.vpinThreshold ? 1.0 + (vpin - cfg.vpinThreshold) * 2.5 : 1.0;
-        const bucketUsd = scenario.bucketUsd || 50000;
-        const fundingRate = (scenario.fundingBps || 0) / 10000;
-        const makerFee = cfg.makerFeeBps / 10000;
-        const takerFee = cfg.takerFeeBps / 10000;
-
-        let mid = prices[0];
-        let cash = 0;
-        let qtyInv = 0;
-        let feeTotal = 0;
-        let impactTotal = 0;
-        let fundingTotal = 0;
-        let adverseTotal = 0;
-        let halted = false;
-        const trace = [];
-
-        for (let i = 1; i < prices.length; i++) {
-          const next = prices[i];
-          const isNight = i >= (scenario.nightFrom || 2);
-          const ret = (next - mid) / mid;
-          const sigma = computeRealizedVol(prices, i);
-          const tau = Math.max(0.15, (prices.length - i) / prices.length);
-
-          // 夜間無人ガード: 深夜帯の急変・高VPIN検知時に幅2.2倍・在庫上限35%・極端急変で新規停止
-          const guardActive = cfg.nightGuard && isNight && (vpin >= cfg.vpinThreshold || Math.abs(ret) >= 0.04);
-          if (guardActive && Math.abs(ret) >= 0.085) halted = true;
-          const effMaxInvUsd = guardActive ? bot.maxInvUsd * 0.35 : bot.maxInvUsd;
-          const nightSpreadMult = guardActive ? 2.2 : 1.0;
-
-          const invUsd = qtyInv * mid;
-          const normInv = effMaxInvUsd > 0 ? invUsd / effMaxInvUsd : 0;
-          const rPrice = mid * (1 - normInv * cfg.gamma * sigma * 2.8 * tau);
-          const kappa = bot.kappa || 1.35;
-          const asSpreadBps = Math.max(
-            bot.spreadBps,
-            (cfg.gamma * sigma * 10000 * 0.4 * tau + (2 / Math.max(0.08, cfg.gamma || 0.1)) * Math.log(1 + (cfg.gamma || 0.1) / kappa))
-          );
-          const effBps = asSpreadBps * toxicityMult * nightSpreadMult;
-
-          let action = '静観';
-          let reason = isNight ? '夜間帯・閾値未到達のため待機。' : '日中帯・閾値未到達のため待機。';
-          let bidOut = roundTick(rPrice - mid * (effBps / 20000), tick, 'down');
-          let askOut = roundTick(rPrice + mid * (effBps / 20000), tick, 'up');
-
-          if (halted && isNight) {
-            action = '夜間キル停止';
-            reason = '夜間急変（' + (ret * 100).toFixed(1) + '%）を自動検知し新規建てを停止（人手の夜更かし不要）。';
-            bidOut = roundTick(mid * 0.96, tick, 'down');
-            askOut = roundTick(mid * 1.04, tick, 'up');
-          } else if (bot.role === 'mm_taker') {
-            if (Math.abs(ret) >= (bot.spreadBps * toxicityMult * nightSpreadMult) / 10000) {
-              const dir = ret > 0 ? 1 : -1;
-              const targetUsd = Math.max(-effMaxInvUsd, Math.min(effMaxInvUsd, invUsd + dir * bot.orderUsd));
-              const deltaUsd = targetUsd - invUsd;
-              if (Math.abs(deltaUsd) > 20) {
-                const absUsd = Math.abs(deltaUsd);
-                const sqrtImpact = 0.7 * sigma * Math.sqrt(absUsd / bucketUsd);
-                const latSlip = (cfg.latencyMs / 1000) * sigma * (isNight ? 0.9 : 0.5);
-                const advSlip = cfg.adversarial ? (isNight ? 0.0012 : 0.0005) * vpin : 0;
-                const execPrice = roundTick(next * (1 + dir * (sqrtImpact + latSlip + advSlip)), tick, dir > 0 ? 'up' : 'down');
-                const dQty = deltaUsd / execPrice;
-                const feeCost = absUsd * takerFee;
-                const impCost = absUsd * sqrtImpact;
-                const advCost = absUsd * (latSlip + advSlip);
-
-                cash -= dQty * execPrice + feeCost;
-                qtyInv += dQty;
-                feeTotal += feeCost;
-                impactTotal += impCost;
-                adverseTotal += advCost;
-                action = (isNight ? '夜間' : '') + (deltaUsd > 0 ? 'Taker買い' : 'Taker売り');
-                reason = '変化率 ' + (ret * 100).toFixed(2) + '% に対し√インパクト $' + impCost.toFixed(2)
-                  + '、遅延・逆選択 $' + advCost.toFixed(2) + (guardActive ? '（夜間ガードで上限縮小）' : '（無監視継続）') + '。';
-              } else {
-                action = '上限停止';
-                reason = '在庫上限（±$' + Math.round(effMaxInvUsd) + '）到達のため新規Takerを抑制。';
-              }
+          if (i === 0) {
+            reason = '開始足のため待機';
+          } else if (Math.abs(diffPrev) >= bot.stopVol) {
+            action = '停止/見送り';
+            reason = '急変（' + (diffPrev * 100).toFixed(2) + '%）のため新規停止';
+          } else if (bot.mode === 'revert') {
+            if (diffMa <= bot.buyThreshold && inv < 3000) {
+              const usd = 1000;
+              inv += usd / p;
+              cash -= usd;
+              action = '買い';
+              reason = '平均より下落（' + (diffMa * 100).toFixed(2) + '%）で買い';
+            } else if (diffMa >= bot.sellThreshold && inv * p > 200) {
+              const sellUsd = Math.min(1000, inv * p);
+              inv -= sellUsd / p;
+              cash += sellUsd;
+              action = '売り';
+              reason = '平均より上昇（+' + (diffMa * 100).toFixed(2) + '%）で利確売り';
             }
           } else {
-            const halfDollar = mid * (effBps / 20000);
-            let bid = roundTick(rPrice - halfDollar, tick, 'down');
-            let ask = roundTick(rPrice + halfDollar, tick, 'up');
-            if (bid >= mid) bid = roundTick(mid - tick, tick, 'down');
-            if (ask <= mid) ask = roundTick(mid + tick, tick, 'up');
-            bidOut = bid;
-            askOut = ask;
-
-            const flowUsd = Math.max(250, Math.abs(ret) * bucketUsd * (isNight ? 0.85 : 1.3));
-            const clearableUsd = Math.max(0, flowUsd * (1 - cfg.queueRatio));
-            const fillUsd = Math.min(bot.orderUsd, clearableUsd);
-            const hits = [];
-
-            if (next <= bid && invUsd + 20 < effMaxInvUsd) {
-              if (fillUsd > 40) {
-                const useUsd = Math.min(fillUsd, effMaxInvUsd - invUsd);
-                const qty = useUsd / bid;
-                const feeCash = useUsd * makerFee;
-                const stalePenalty = cfg.adversarial ? qty * Math.max(0, bid - next) * Math.min(1, cfg.latencyMs / 75) * (isNight ? 0.65 : 0.40) : 0;
-                qtyInv += qty;
-                cash -= useUsd + feeCash + stalePenalty;
-                feeTotal += feeCash;
-                adverseTotal += stalePenalty;
-                hits.push('Bid約定 $' + Math.round(useUsd));
-              } else {
-                hits.push('FIFO未消化');
-              }
-            }
-            if (next >= ask && invUsd - 20 > -effMaxInvUsd) {
-              if (fillUsd > 40) {
-                const useUsd = Math.min(fillUsd, invUsd + effMaxInvUsd);
-                const qty = useUsd / ask;
-                const feeCash = useUsd * makerFee;
-                const stalePenalty = cfg.adversarial ? qty * Math.max(0, next - ask) * Math.min(1, cfg.latencyMs / 75) * (isNight ? 0.65 : 0.40) : 0;
-                qtyInv -= qty;
-                cash += useUsd - feeCash - stalePenalty;
-                feeTotal += feeCash;
-                adverseTotal += stalePenalty;
-                hits.push('Ask約定 $' + Math.round(useUsd));
-              } else {
-                hits.push('FIFO未消化');
-              }
-            }
-            if (hits.length > 0) {
-              action = hits.join(' / ');
-              reason = (guardActive ? '夜間ガード作動（幅 ' + effBps.toFixed(0) + 'bps）。' : '通常幅 ' + effBps.toFixed(0) + 'bps。')
-                + '予約価格基準で執行（逆選択影響反映）。';
-            } else {
-              reason = (guardActive ? '夜間ガードで気配退避中 ' : 'Post-Only待機 ')
-                + 'Bid ' + bid.toFixed(tick < 0.001 ? 4 : 2) + ' / Ask ' + ask.toFixed(tick < 0.001 ? 4 : 2) + '。';
+            if (diffPrev >= bot.buyThreshold && inv < 3000) {
+              const usd = 1000;
+              inv += usd / p;
+              cash -= usd;
+              action = '買い';
+              reason = '上昇モメンタム（+' + (diffPrev * 100).toFixed(2) + '%）に追随';
+            } else if (diffPrev <= bot.sellThreshold && inv * p > 200) {
+              const sellUsd = Math.min(1000, inv * p);
+              inv -= sellUsd / p;
+              cash += sellUsd;
+              action = '売り';
+              reason = '下落転換（' + (diffPrev * 100).toFixed(2) + '%）で手仕舞い';
             }
           }
 
-          const carry = (qtyInv * next) * fundingRate * (isNight ? 0.35 : 0.20);
-          cash -= carry;
-          fundingTotal += carry;
-
-          trace.push({
-            step: 'T' + i,
-            session: isNight ? '夜間' : '日中',
-            price: next,
-            rPrice,
-            bid: bidOut,
-            ask: askOut,
-            action,
-            invUsdAfter: qtyInv * next,
-            reason
-          });
-          mid = next;
+          steps.push({ price: p, action, reason });
         }
 
-        const netPnl = cash + qtyInv * mid;
-        const spreadGross = netPnl + feeTotal + impactTotal + fundingTotal + adverseTotal;
-        return {
-          score: netPnl,
-          spreadGross,
-          feeCost: -feeTotal,
-          impactCost: -impactTotal,
-          fundingCost: -fundingTotal,
-          adverseCost: -adverseTotal,
-          trace,
-          vpin
-        };
+        const lastPrice = prices[prices.length - 1] || 0;
+        const pnl = (cash + inv * lastPrice) - 10000;
+        return { steps, pnl, last: steps[steps.length - 1] };
       }
 
-      function fmt(v) { return (v >= 0 ? '+' : '-') + '$' + Math.abs(v).toFixed(2); }
-
-      function getCutCount(total) {
-        if (total <= 1) return 0;
-        return Math.min(total - 1, Math.max(1, Math.floor(total * 0.30)));
+      function badgeClass(action) {
+        if (action === '買い') return 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
+        if (action === '売り') return 'border-rose-500/40 bg-rose-500/15 text-rose-300';
+        if (action === '停止/見送り') return 'border-amber-500/40 bg-amber-500/15 text-amber-300';
+        return 'border-slate-700 bg-slate-900 text-slate-300';
       }
 
-      function renderRooms() {
-        const sel = document.getElementById('room-sel');
-        const prev = sel.value;
-        sel.innerHTML = SCENARIOS.map(s => `<option value="${s.id}">[${s.assetClass}] ${s.label} ($${s.cap.toLocaleString()})</option>`).join('');
-        if (prev && SCENARIOS.some(s => s.id === prev)) sel.value = prev;
-        const cur = SCENARIOS.find(s => s.id === sel.value) || SCENARIOS[0];
-        document.getElementById('room-cap').textContent = '付与資金: $' + cur.cap.toLocaleString();
-        document.getElementById('room-level').textContent = cur.lvl;
-        document.getElementById('room-intel').textContent = cur.info;
-        document.getElementById('decision-log').innerHTML = decisions.slice(0, 6).map(d =>
-          `<div class="flex justify-between rounded border border-slate-800 px-2.5 py-1"><span>${d.ts} / ${d.room} / ${d.actor}</span><span class="${d.act === '参加' ? 'text-emerald-300' : 'text-rose-300'}">${d.act}${d.note ? '：' + d.note : ''}</span></div>`
-        ).join('') || '<p class="text-slate-500">判断ログはまだありません。</p>';
-      }
+      function renderAll() {
+        const market = MARKETS.find(m => m.id === activeMarketId) || MARKETS[0];
+        const bot = BOTS.find(b => b.id === activeBotId) || BOTS[0];
 
-      function evaluate() {
-        const cfg = getEnvCfg();
-        document.getElementById('lat-val').textContent = cfg.latencyMs + ' ms';
-        document.getElementById('queue-val').textContent = Math.round(cfg.queueRatio * 100) + '%';
-        document.getElementById('inv-pen-val').textContent = cfg.gamma.toFixed(2);
-        document.getElementById('vpin-thr-val').textContent = cfg.vpinThreshold.toFixed(2);
-        const nb = document.getElementById('night-status-badge');
-        nb.textContent = cfg.nightGuard ? '夜間無人ガード: ON' : '夜間無人ガード: OFF（放置）';
-        nb.className = cfg.nightGuard
-          ? 'rounded-full border border-indigo-400/40 bg-indigo-500/15 px-2.5 py-1 text-indigo-200'
-          : 'rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-rose-200';
-
-        const avgVpin = SCENARIOS.reduce((a, s) => a + computeScenarioVpin(s.prices), 0) / SCENARIOS.length;
-        document.getElementById('vpin-badge').textContent = '平均 VPIN: ' + avgVpin.toFixed(2);
-
-        const rows = bots.map(b => {
-          const results = SCENARIOS.map(s => simulateBotInScenario(b, s, cfg));
-          const sc = results.map(r => r.score);
-          const avg = sc.reduce((a, x) => a + x, 0) / sc.length;
-          return { bot: b, sc, results, avg };
-        }).sort((a, b) => b.avg - a.avg);
-
-        const mean = rows.reduce((a, r) => a + r.avg, 0) / Math.max(1, rows.length);
-        const cutCount = getCutCount(rows.length);
-        const keepCount = rows.length - cutCount;
-        document.getElementById('cap-badge').textContent = `${bots.length} / ${MAX_BOTS} 体`;
-        document.getElementById('gen-badge').textContent = `第 ${gen} 世代`;
-        document.getElementById('eval-msg').textContent = `純損益平均（${cfg.tierLabel} / 夜間ガード:${cfg.nightGuard ? 'ON' : 'OFF'}）: ${fmt(mean)} / 下位30%淘汰対象: ${cutCount} 体（生存 ${keepCount} 体）`;
-        document.getElementById('sc-head').innerHTML = `<tr><th class="px-2 py-2 text-left">BOT</th><th class="px-2 py-2 text-left">種別</th>${SCENARIOS.map(s => `<th class="px-2 py-2 text-right">${s.label}</th>`).join('')}<th class="px-2 py-2 text-right">純損益平均</th><th class="px-2 py-2 text-right">判定</th></tr>`;
-        document.getElementById('sc-body').innerHTML = rows.map((r, i) => {
-          const keep = i < keepCount;
-          return `<tr data-inspect-id="${r.bot.id}" class="cursor-pointer hover:bg-slate-800/40 ${r.bot.id === selectedBotId ? 'bg-slate-800/50' : ''}"><td class="whitespace-nowrap px-2 py-1.5 font-medium">${r.bot.name}</td><td class="whitespace-nowrap px-2 py-1.5 text-slate-400">${r.bot.roleLabel}</td>${r.sc.map(v => `<td class="px-2 py-1.5 text-right ${v >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${fmt(v)}</td>`).join('')}<td class="px-2 py-1.5 text-right font-semibold">${fmt(r.avg)}</td><td class="px-2 py-1.5 text-right ${keep ? 'text-emerald-400' : 'text-rose-400'}">${keep ? '生存' : '下位30%淘汰'}</td></tr>`;
-        }).join('');
-        return { rows, mean, keepCount };
-      }
-
-      function pruneBottom30() {
-        const { rows } = evaluate();
-        const maker = bots.find(b => b.role === 'mm_maker') || makeSoleMaker();
-        const takerRows = rows.filter(r => r.bot.role === 'mm_taker');
-        const cut = getCutCount(takerRows.length);
-        const keptTakers = takerRows.slice(0, takerRows.length - cut).map(r => r.bot);
-        bots = [maker].concat(keptTakers);
-        return keptTakers[0] || maker;
-      }
-
-      function stepGen() {
-        const cfg = getEnvCfg();
-        const elite = pruneBottom30();
-        const inherit = document.getElementById('inherit-maker-toggle').checked;
-        const curMaker = bots.find(b => b.role === 'mm_maker') || makeSoleMaker();
-        recordMakerRanking(curMaker, cfg);
-        const seedMaker = (inherit && makerRankings[0]) ? makerRankings[0] : curMaker;
-        const challenger = {
-          id: 'sole_mm_maker',
-          name: 'Hummingbot (専任MM Maker)',
-          role: 'mm_maker',
-          roleLabel: 'MM Maker (専任1体)',
-          spreadBps: Number(Math.max(4.0, Math.min(180, seedMaker.spreadBps + (Math.random() - 0.5) * 14)).toFixed(1)),
-          kappa: Number(Math.max(0.5, Math.min(3.0, seedMaker.kappa + (Math.random() - 0.5) * 0.35)).toFixed(2)),
-          orderUsd: Math.round(Math.max(150, Math.min(2000, seedMaker.orderUsd + (Math.random() - 0.5) * 320))),
-          maxInvUsd: Math.round(Math.max(600, Math.min(6000, seedMaker.maxInvUsd + (Math.random() - 0.5) * 900)))
-        };
-        recordMakerRanking(challenger, cfg);
-        const winner = (inherit && makerRankings[0]) ? makeSoleMaker(makerRankings[0]) : challenger;
-        bots = [winner].concat(bots.filter(b => b.role !== 'mm_maker'));
-        const space = Math.max(0, MAX_BOTS - bots.length);
-        const add = Math.min(space, 2 + Math.floor(Math.random() * 3));
-        for (let i = 0; i < add; i++) bots.push(makeBot(i === 0 ? elite : null));
-        gen += 1;
-        const after = evaluate();
-        renderMakerRankings();
-        renderInspector(after);
-        genHistory.push({ label: 'G' + gen, best: after.rows[0].avg, mean: after.mean });
-        if (genHistory.length > 25) genHistory.shift();
-        if (genChart) genChart.destroy();
-        if (window.Chart) {
-          genChart = new window.Chart(document.getElementById('top-chart').getContext('2d'), {
-            type: 'line',
-            data: {
-              labels: genHistory.map(x => x.label),
-              datasets: [
-                { label: '首位純損益 ($)', data: genHistory.map(x => x.best), borderColor: '#10b981', tension: 0.25 },
-                { label: '艦隊平均 ($)', data: genHistory.map(x => x.mean), borderColor: '#38bdf8', tension: 0.25 }
-              ]
-            },
-            options: { responsive: true, maintainAspectRatio: false, animation: false }
-          });
-        }
-      }
-
-      function decide(act) {
-        const cur = SCENARIOS.find(s => s.id === document.getElementById('room-sel').value) || SCENARIOS[0];
-        const noteEl = document.getElementById('decision-note');
-        decisions.unshift({ ts: new Date().toISOString().slice(11, 16), room: cur.label, actor: document.getElementById('actor-sel').value, act, note: noteEl.value.trim() });
-        try { localStorage.setItem(STORE_KEY, JSON.stringify(decisions)); } catch (_e) {}
-        noteEl.value = '';
-        renderRooms();
-      }
-
-      ['fee-tier-sel', 'lat-input', 'queue-input', 'inv-pen-input', 'vpin-thr-input', 'night-guard-toggle', 'adv-toggle'].forEach(id => {
-        document.getElementById(id).addEventListener('input', () => renderInspector(evaluate()));
-        document.getElementById(id).addEventListener('change', () => renderInspector(evaluate()));
-      });
-      document.getElementById('room-sel').addEventListener('change', renderRooms);
-      document.getElementById('join-btn').addEventListener('click', () => decide('参加'));
-      document.getElementById('skip-btn').addEventListener('click', () => decide('見送り'));
-      document.getElementById('rnd-btn').addEventListener('click', () => {
-        const next = [
-          makeSoleMaker(),
-          { id: 'oss_hft_' + gen, name: 'hftbacktest (GLFT/OBI)', role: 'mm_taker', roleLabel: 'MM Taker', spreadBps: 10.0, kappa: 1.4, orderUsd: 900, maxInvUsd: 4000 },
-          { id: 'oss_krypto_' + gen, name: 'Krypto-trading-bot (C++)', role: 'mm_taker', roleLabel: 'MM Taker', spreadBps: 14.0, kappa: 1.25, orderUsd: 700, maxInvUsd: 3500 }
-        ];
-        const target = Math.min(MAX_BOTS, 6 + Math.floor(Math.random() * 15));
-        while (next.length < target) next.push(makeBot());
-        bots = next;
-        renderInspector(evaluate());
-      });
-      document.getElementById('add-sc-btn').addEventListener('click', () => {
-        const k = SCENARIOS.filter(s => s.id.startsWith('syn')).length + 1;
-        const prices = [1.000];
-        for (let i = 1; i <= 6; i++) prices.push(Number((prices[i - 1] * (1 + (i % 2 ? 0.045 : -0.055))).toFixed(4)));
-        SCENARIOS.push({ id: 'syn' + k, label: '仮想アルト#' + k, assetClass: '仮想', tick: 0.001, cap: 10000, lvl: '開示: 仮想', bucketUsd: 30000, fundingBps: 3.0, nightFrom: 2, info: '追加された非BTC仮想シナリオ。', prices });
-        renderRooms();
-        renderInspector(evaluate());
-      });
-      document.getElementById('prune-btn').addEventListener('click', () => {
-        if (bots.length <= 1) return;
-        pruneBottom30();
-        renderInspector(evaluate());
-      });
-      document.getElementById('auto-btn').addEventListener('click', (e) => {
-        if (timer) {
-          clearInterval(timer); timer = null;
-          e.currentTarget.textContent = '自動シミュレーション開始';
-        } else {
-          stepGen();
-          timer = setInterval(stepGen, 1500);
-          e.currentTarget.textContent = '自動シミュレーション停止';
-        }
-      });
-
-      function buildImprovements(bot, scScores, cfg) {
-        const tips = [];
-        const minIdx = scScores.indexOf(Math.min.apply(null, scScores));
-        const worstSc = SCENARIOS[minIdx] || SCENARIOS[0];
-        tips.push('最弱市場は「' + worstSc.label + '」（' + fmt(scScores[minIdx]) + '）。個別株の夜間薄板やミーム急変では最大在庫 $' + bot.maxInvUsd + ' を半分以下へ落とす自動切替が効果的です。');
-        tips.push(cfg.nightGuard
-          ? '夜間無人ガードがONのため、高VPIN・急変時にスプレッドが2.2倍へ開き在庫上限が35%へ自動縮退します（人手の深夜張り付き不要）。'
-          : '現在、夜間無人ガードがOFFです。生き残りBOTをそのまま放置すると、深夜アタック時の逆選択と在庫偏りが拡大します。');
-        tips.push('ミームコイン（極薄板）は平方根インパクトが大きくなるため、1回あたりの注文金額（現在 $' + bot.orderUsd + '）を小口分割してください。');
-        return tips;
-      }
-
-      function renderQuoteChart(detail, scenario) {
-        const el = document.getElementById('mm-quote-chart');
-        if (!el || !window.Chart) return;
-        if (quoteChart) quoteChart.destroy();
-
-        const buyPoints = detail.trace.map(t => {
-          const isMakerBuy = t.action.includes('Bid約定');
-          const isTakerBuy = t.action.includes('Taker買い');
-          if (!isMakerBuy && !isTakerBuy) return null;
-          return isMakerBuy && t.bid !== null ? t.bid : t.price;
+        document.querySelectorAll('.cand-btn').forEach(btn => {
+          const on = btn.dataset.market === market.id;
+          btn.classList.toggle('border-emerald-400', on);
+          btn.classList.toggle('bg-slate-900', on);
         });
-        const sellPoints = detail.trace.map(t => {
-          const isMakerSell = t.action.includes('Ask約定');
-          const isTakerSell = t.action.includes('Taker売り');
-          if (!isMakerSell && !isTakerSell) return null;
-          return isMakerSell && t.ask !== null ? t.ask : t.price;
-        });
-        const stopPoints = detail.trace.map(t =>
-          (t.action.includes('停止') || t.action.includes('見送り')) ? t.price : null
-        );
 
-        quoteChart = new window.Chart(el.getContext('2d'), {
+        const res = evaluateBot(bot, market.prices);
+        const lastP = market.prices[market.prices.length - 1];
+
+        document.getElementById('chart-title').textContent = market.name + '（' + bot.name + '）';
+        const sigBadge = document.getElementById('current-signal-badge');
+        sigBadge.textContent = res.last.action;
+        sigBadge.className = 'rounded border px-2 py-0.5 font-semibold ' + badgeClass(res.last.action);
+        document.getElementById('current-signal-reason').textContent = res.last.reason;
+        document.getElementById('current-price-text').textContent = '現在値: ' + formatPrice(lastP);
+
+        const labels = market.labels && market.labels.length === market.prices.length
+          ? market.labels
+          : market.prices.map((_, idx) => 'T' + idx);
+
+        const buyPts = res.steps.map(s => s.action === '買い' ? s.price : null);
+        const sellPts = res.steps.map(s => s.action === '売り' ? s.price : null);
+        const stopPts = res.steps.map(s => s.action === '停止/見送り' ? s.price : null);
+
+        const el = document.getElementById('trade-chart');
+        if (chart) chart.destroy();
+        chart = new window.Chart(el.getContext('2d'), {
           type: 'line',
           data: {
-            labels: scenario.labels && scenario.labels.length === detail.trace.length
-              ? scenario.labels
-              : detail.trace.map(t => t.step + '(' + t.session + ')'),
+            labels,
             datasets: [
-              { label: scenario.label + ' 中値', data: detail.trace.map(t => t.price), borderColor: '#f8fafc', borderWidth: 2, pointRadius: 2, tension: 0.2 },
-              { label: 'MM Ask気配', data: detail.trace.map(t => t.ask), borderColor: '#f43f5e', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, tension: 0.2 },
-              { label: 'MM Bid気配', data: detail.trace.map(t => t.bid), borderColor: '#10b981', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, tension: 0.2 },
-              { label: '買い判断', data: buyPoints, showLine: false, borderColor: '#22c55e', backgroundColor: '#22c55e', pointStyle: 'triangle', pointRadius: 7, pointHoverRadius: 9 },
-              { label: '売り判断', data: sellPoints, showLine: false, borderColor: '#fb7185', backgroundColor: '#fb7185', pointStyle: 'triangle', rotation: 180, pointRadius: 7, pointHoverRadius: 9 },
-              { label: '停止/見送り', data: stopPoints, showLine: false, borderColor: '#fbbf24', backgroundColor: '#fbbf24', pointStyle: 'crossRot', pointRadius: 6, pointHoverRadius: 8 }
+              { label: '価格', data: market.prices, borderColor: '#f8fafc', borderWidth: 2, pointRadius: 2, tension: 0.2 },
+              { label: '買い', data: buyPts, showLine: false, borderColor: '#22c55e', backgroundColor: '#22c55e', pointStyle: 'triangle', pointRadius: 8, pointHoverRadius: 10 },
+              { label: '売り', data: sellPts, showLine: false, borderColor: '#fb7185', backgroundColor: '#fb7185', pointStyle: 'triangle', rotation: 180, pointRadius: 8, pointHoverRadius: 10 },
+              { label: '停止/見送り', data: stopPts, showLine: false, borderColor: '#fbbf24', backgroundColor: '#fbbf24', pointStyle: 'crossRot', pointRadius: 7, pointHoverRadius: 9 }
             ]
           },
           options: {
@@ -939,278 +296,143 @@
                 callbacks: {
                   afterBody: (items) => {
                     const idx = items[0] ? items[0].dataIndex : -1;
-                    const tr = detail.trace[idx];
-                    if (!tr) return [];
-                    return [
-                      '判断: ' + tr.action,
-                      '在庫: $' + Math.round(tr.invUsdAfter),
-                      '理由: ' + tr.reason
-                    ];
+                    const st = res.steps[idx];
+                    return st ? ['判断: ' + st.action, '理由: ' + st.reason] : [];
                   }
                 }
               }
             }
           }
         });
-      }
 
-      function renderInspector(lastEval) {
-        const rows = lastEval ? lastEval.rows : [];
-        const picked = rows.find(r => r.bot.id === selectedBotId) || rows[0];
-        if (!picked) return;
-        selectedBotId = picked.bot.id;
-        const b = picked.bot;
-        const cfg = getEnvCfg();
-        document.getElementById('inspect-bot-title').textContent =
-          '選択中: ' + b.name + '（' + b.roleLabel + ' / 第 ' + gen + ' 世代 / 純損益平均 ' + fmt(picked.avg) + '）';
+        document.getElementById('gen-badge').textContent = '第 ' + gen + ' 世代';
+        const ranked = BOTS.map(bt => ({ bt, r: evaluateBot(bt, market.prices) })).sort((a, b) => b.r.pnl - a.r.pnl);
+        const topId = ranked[0] ? ranked[0].bt.id : '';
 
-        const traceSel = document.getElementById('trace-scenario-sel');
-        const liveScSel = document.getElementById('live-sc-sel');
-        const chartBotSel = document.getElementById('chart-bot-sel');
-        const prevSc = traceSel.value;
-        const scOptions = SCENARIOS.map(s => '<option value="' + s.id + '">[' + s.assetClass + '] ' + s.label + '</option>').join('');
-        traceSel.innerHTML = scOptions;
-        if (liveScSel) liveScSel.innerHTML = scOptions;
-        const nextScId = (prevSc && SCENARIOS.some(s => s.id === prevSc)) ? prevSc : 'alt_mid';
-        traceSel.value = nextScId;
-        if (liveScSel) liveScSel.value = nextScId;
-        if (chartBotSel) {
-          chartBotSel.innerHTML = bots.map(bt => '<option value="' + bt.id + '">' + bt.name + ' (' + bt.roleLabel + ')</option>').join('');
-          chartBotSel.value = selectedBotId;
-        }
-        const activeSc = SCENARIOS.find(s => s.id === nextScId) || SCENARIOS[0];
-        const detail = simulateBotInScenario(b, activeSc, cfg);
-        const dec = activeSc.tick < 0.001 ? 4 : 2;
-
-        const cards = [
-          { label: '約定・値差損益', val: detail.spreadGross },
-          { label: '手数料 / リベート', val: detail.feeCost },
-          { label: '√インパクト', val: detail.impactCost },
-          { label: 'ファンディング', val: detail.fundingCost },
-          { label: '遅延・逆選択', val: detail.adverseCost }
-        ];
-        document.getElementById('pnl-breakdown').innerHTML = cards.map(c =>
-          '<div class="rounded-xl border border-slate-800 bg-slate-950/70 p-2.5">' +
-            '<span class="block text-[11px] text-slate-400">' + c.label + '</span>' +
-            '<span class="mt-0.5 block font-semibold ' + (c.val >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">' + fmt(c.val) + '</span>' +
-          '</div>'
-        ).join('');
-
-        const spec = {
-          generation: gen,
-          name: b.name,
-          role: b.role,
-          spreadBps: b.spreadBps,
-          orderUsd: b.orderUsd,
-          maxInventoryUsd: b.maxInvUsd,
-          environment: cfg,
-          avgNetPnlUsd: Number(picked.avg.toFixed(2))
-        };
-        document.getElementById('inspect-spec-json').textContent = JSON.stringify(spec, null, 2);
-        document.getElementById('inspect-improvements').innerHTML =
-          buildImprovements(b, picked.sc, cfg).map(t => '<li>・' + t + '</li>').join('');
-
-        document.getElementById('inspect-trace-tbody').innerHTML = detail.trace.map(tr =>
-          '<tr>' +
-            '<td class="whitespace-nowrap px-2 py-1.5 text-slate-400">' + tr.step + ' / <span class="' + (tr.session === '夜間' ? 'text-indigo-300' : 'text-slate-400') + '">' + tr.session + '</span></td>' +
-            '<td class="whitespace-nowrap px-2 py-1.5 text-right text-slate-200">' + tr.price.toFixed(dec) + ' / ' + tr.rPrice.toFixed(dec) + '</td>' +
-            '<td class="whitespace-nowrap px-2 py-1.5 font-medium ' + (tr.action === '静観' ? 'text-slate-400' : 'text-emerald-300') + '">' + tr.action + '</td>' +
-            '<td class="whitespace-nowrap px-2 py-1.5 text-right text-slate-300">$' + Math.round(tr.invUsdAfter) + '</td>' +
-            '<td class="px-2 py-1.5 text-slate-300">' + tr.reason + '</td>' +
-          '</tr>'
-        ).join('');
-
-        renderQuoteChart(detail, activeSc);
-        renderBotDecisionsTable(activeSc, cfg);
-
-        document.getElementById('saved-specs-list').innerHTML = savedSpecs.slice(0, 5).map(s =>
-          '<div class="flex flex-wrap justify-between gap-2 rounded border border-slate-800 px-2.5 py-1.5">' +
-            '<span>保存済み: 第' + s.generation + '世代 / ' + s.name + '（幅 ' + s.spreadBps + 'bps, 上限 $' + (s.maxInventoryUsd || 0) + '）</span>' +
-            '<span class="text-emerald-300">純損益 ' + fmt(s.avgNetPnlUsd !== undefined ? s.avgNetPnlUsd : (s.avgRewardScoreUsd || 0)) + '</span>' +
-          '</div>'
-        ).join('');
-      }
-
-      document.getElementById('sc-body').addEventListener('click', (e) => {
-        const tr = e.target.closest('[data-inspect-id]');
-        if (!tr) return;
-        selectedBotId = tr.dataset.inspectId;
-        renderInspector(evaluate());
-      });
-      document.getElementById('trace-scenario-sel').addEventListener('change', () => renderInspector(evaluate()));
-      document.getElementById('save-spec-local-btn').addEventListener('click', () => {
-        const text = document.getElementById('inspect-spec-json').textContent;
-        if (!text) return;
-        savedSpecs.unshift(JSON.parse(text));
-        try { localStorage.setItem(SAVED_SPECS_KEY, JSON.stringify(savedSpecs)); } catch (_e) {}
-        renderInspector(evaluate());
-      });
-      document.getElementById('export-spec-json-btn').addEventListener('click', () => {
-        const text = document.getElementById('inspect-spec-json').textContent;
-        const blob = new Blob([text], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'bot-gen-' + gen + '-spec.json';
-        a.click();
-        URL.revokeObjectURL(url);
-      });
-
-      document.getElementById('save-maker-rank-btn').addEventListener('click', () => {
-        const maker = bots.find(b => b.role === 'mm_maker') || makeSoleMaker();
-        recordMakerRanking(maker, getEnvCfg());
-        renderMakerRankings();
-      });
-      document.getElementById('maker-rank-tbody').addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-apply-rank]');
-        if (!btn) return;
-        const entry = makerRankings[Number(btn.dataset.applyRank)];
-        if (!entry) return;
-        bots = [makeSoleMaker(entry)].concat(bots.filter(b => b.role !== 'mm_maker'));
-        selectedBotId = 'sole_mm_maker';
-        renderInspector(evaluate());
-      });
-
-      const LIVE_FEED_MAP = {
-        alt_mid: { type: 'binance', symbol: 'SOLUSDT', label: 'Binance SOL/USDT (15分足)' },
-        alt_squeeze: { type: 'binance', symbol: 'XRPUSDT', label: 'Binance XRP/USDT (15分足)' },
-        meme_pump: { type: 'binance', symbol: 'PEPEUSDT', label: 'Binance PEPE/USDT (15分足)' },
-        meme_rug: { type: 'binance', symbol: 'WIFUSDT', label: 'Binance WIF/USDT (15分足)' },
-        coinstore_hyk: { type: 'dexscreener', query: 'HYK', label: 'Coinstore HYK/USDT (基準+参照)' },
-        pionex_nacha: { type: 'baseline', label: 'PIONEX NACHA (基準データ)' },
-        stock_day: { type: 'baseline', label: '個別株ザラ場 (基準データ)' },
-        stock_night: { type: 'baseline', label: '個別株夜間 (基準データ)' }
-      };
-
-      function actionBadgeClass(act) {
-        if (act.includes('Bid約定') || act.includes('Taker買い')) return 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
-        if (act.includes('Ask約定') || act.includes('Taker売り')) return 'border-rose-500/40 bg-rose-500/15 text-rose-300';
-        if (act.includes('停止') || act.includes('見送り')) return 'border-amber-500/40 bg-amber-500/15 text-amber-300';
-        return 'border-slate-700 bg-slate-900 text-slate-300';
-      }
-
-      function renderBotDecisionsTable(activeSc, cfg) {
-        const tbody = document.getElementById('bot-decisions-tbody');
-        const badge = document.getElementById('bot-count-badge');
-        if (!tbody) return;
-        if (badge) badge.textContent = bots.length + ' 体のBOTを評価中';
-        tbody.innerHTML = bots.map(bt => {
-          const res = simulateBotInScenario(bt, activeSc, cfg);
-          const last = res.trace[res.trace.length - 1] || { action: '静観', reason: '-' };
-          const isSel = bt.id === selectedBotId;
-          return '<tr data-chart-bot="' + bt.id + '" class="cursor-pointer hover:bg-slate-900/70 ' + (isSel ? 'bg-sky-950/30' : '') + '">' +
-            '<td class="px-2 py-2 font-medium ' + (isSel ? 'text-sky-300' : 'text-slate-100') + '">' + bt.name + '</td>' +
-            '<td class="px-2 py-2 text-slate-400">' + bt.roleLabel + '</td>' +
-            '<td class="px-2 py-2"><span class="rounded border px-1.5 py-0.5 text-[11px] ' + actionBadgeClass(last.action) + '">' + last.action + '</span></td>' +
-            '<td class="px-2 py-2 text-right font-semibold ' + (res.score >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">' + fmt(res.score) + '</td>' +
-            '<td class="px-2 py-2 text-slate-300">' + last.reason + '</td>' +
+        const tbody = document.getElementById('bot-table-body');
+        tbody.innerHTML = ranked.map(({ bt, r }) => {
+          const isSel = bt.id === activeBotId;
+          const isTop = bt.id === topId;
+          const pnlTxt = (r.pnl >= 0 ? '+' : '-') + '$' + Math.abs(r.pnl).toFixed(2);
+          return '<tr data-bot="' + bt.id + '" class="cursor-pointer hover:bg-slate-900/70 ' + (isSel ? 'bg-sky-950/30' : '') + '">' +
+            '<td class="px-2.5 py-2 font-medium ' + (isSel ? 'text-sky-300' : 'text-slate-100') + '">' + (isTop ? '👑 ' : '') + bt.name + '</td>' +
+            '<td class="px-2.5 py-2"><span class="rounded border px-1.5 py-0.5 text-[11px] ' + badgeClass(r.last.action) + '">' + r.last.action + '</span></td>' +
+            '<td class="px-2.5 py-2 text-right font-semibold ' + (r.pnl >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">' + pnlTxt + '</td>' +
+            '<td class="px-2.5 py-2 text-slate-300">' + r.last.reason + '</td>' +
           '</tr>';
         }).join('');
       }
 
-      async function fetchLiveChart(sc) {
-        const statusEl = document.getElementById('chart-data-status');
-        const feed = LIVE_FEED_MAP[sc.id] || { type: 'baseline', label: sc.label + ' (基準データ)' };
-        const nowStr = () => new Date().toLocaleTimeString('ja-JP', { hour12: false });
-        if (feed.type === 'binance') {
-          if (statusEl) statusEl.textContent = feed.symbol + ' 取得中...';
+      async function fetchMarket() {
+        const market = MARKETS.find(m => m.id === activeMarketId) || MARKETS[0];
+        const statusEl = document.getElementById('chart-status');
+        const timeStr = () => new Date().toLocaleTimeString('ja-JP', { hour12: false });
+
+        if (market.source === 'binance') {
+          statusEl.textContent = market.name + ' 取得中...';
           try {
-            const url = 'https://api.binance.com/api/v3/klines?symbol=' + encodeURIComponent(feed.symbol) + '&interval=15m&limit=24';
-            const res = await fetch(url);
+            const res = await fetch('https://api.binance.com/api/v3/klines?symbol=' + encodeURIComponent(market.symbol) + '&interval=15m&limit=24');
             if (!res.ok) throw new Error('HTTP ' + res.status);
-            const klines = await res.json();
-            if (Array.isArray(klines) && klines.length >= 6) {
-              sc.prices = klines.map(k => Number(k[4]));
-              sc.labels = klines.slice(1).map(k => {
+            const data = await res.json();
+            if (Array.isArray(data) && data.length >= 6) {
+              market.prices = data.map(k => Number(k[4]));
+              market.labels = data.map(k => {
                 const d = new Date(Number(k[0]));
                 return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
               });
-              const p0 = sc.prices[0] || 1;
-              sc.tick = p0 < 0.001 ? 0.0000001 : p0 < 0.1 ? 0.0001 : p0 < 10 ? 0.001 : 0.01;
-              sc.nightFrom = Math.floor(sc.prices.length * 0.65);
-              if (statusEl) statusEl.textContent = feed.label + ' / ' + nowStr() + ' 更新';
-              renderInspector(evaluate());
+              statusEl.textContent = 'Binance 15分足 / ' + timeStr() + ' 更新';
+              renderAll();
               return;
             }
           } catch (_e) {
-            if (statusEl) statusEl.textContent = feed.symbol + ' 取得失敗（基準データ表示 / ' + nowStr() + '）';
+            statusEl.textContent = market.name + '（基準表示 / ' + timeStr() + '）';
+            renderAll();
             return;
           }
         }
-        if (statusEl) statusEl.textContent = feed.label + ' / ' + nowStr();
-        renderInspector(evaluate());
+        statusEl.textContent = market.name + '（基準表示 / ' + timeStr() + '）';
+        renderAll();
       }
 
-      let pollTimer = null;
-      function startPollTimer() {
+      function startPolling() {
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-        const ms = Number(document.getElementById('poll-interval-sel').value || 0);
+        const ms = Number(document.getElementById('poll-sel').value || 0);
         if (ms > 0) {
           pollTimer = setInterval(() => {
-            if (document.hidden) return;
-            const scId = document.getElementById('live-sc-sel').value;
-            const sc = SCENARIOS.find(s => s.id === scId) || SCENARIOS[0];
-            fetchLiveChart(sc);
+            if (!document.hidden) fetchMarket();
           }, ms);
         }
       }
 
-      document.getElementById('toggle-sim-btn').addEventListener('click', (e) => {
-        const secs = document.querySelectorAll('.sim-section');
-        const showing = secs[0] && !secs[0].classList.contains('hidden');
-        secs.forEach(s => s.classList.toggle('hidden', showing));
-        e.currentTarget.textContent = showing ? 'シミュレーションを表示' : 'シミュレーションを非表示';
-      });
-      document.getElementById('live-sc-sel').addEventListener('change', (e) => {
-        const val = e.target.value;
-        document.getElementById('trace-scenario-sel').value = val;
-        document.getElementById('room-sel').value = val;
-        renderRooms();
-        const sc = SCENARIOS.find(s => s.id === val) || SCENARIOS[0];
-        fetchLiveChart(sc);
-      });
-      document.getElementById('chart-bot-sel').addEventListener('change', (e) => {
-        selectedBotId = e.target.value;
-        renderInspector(evaluate());
-      });
-      document.getElementById('bot-decisions-tbody').addEventListener('click', (e) => {
-        const tr = e.target.closest('[data-chart-bot]');
-        if (!tr) return;
-        selectedBotId = tr.dataset.chartBot;
-        renderInspector(evaluate());
-      });
-      document.getElementById('poll-interval-sel').addEventListener('change', startPollTimer);
-      document.getElementById('refresh-chart-btn').addEventListener('click', () => {
-        const scId = document.getElementById('live-sc-sel').value;
-        const sc = SCENARIOS.find(s => s.id === scId) || SCENARIOS[0];
-        fetchLiveChart(sc);
-      });
+      const marketSel = document.getElementById('market-sel');
+      marketSel.innerHTML = MARKETS.map(m => '<option value="' + m.id + '">[' + m.tag + '] ' + m.name + '</option>').join('');
+      marketSel.value = activeMarketId;
 
-      const initialMaker = bots.find(b => b.role === 'mm_maker') || makeSoleMaker();
-      recordMakerRanking(initialMaker, getEnvCfg());
-      renderMakerRankings();
-      document.querySelectorAll('.candidate-btn').forEach(btn => {
+      const botSel = document.getElementById('bot-sel');
+      botSel.innerHTML = BOTS.map(b => '<option value="' + b.id + '">' + b.name + '</option>').join('');
+      botSel.value = activeBotId;
+
+      document.querySelectorAll('.cand-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const targetSc = btn.getAttribute('data-sc');
-          const sel = document.getElementById('room-sel');
-          const traceSel = document.getElementById('trace-scenario-sel');
-          const liveScSel = document.getElementById('live-sc-sel');
-          if (targetSc && SCENARIOS.some(s => s.id === targetSc)) {
-            sel.value = targetSc;
-            if (traceSel) traceSel.value = targetSc;
-            if (liveScSel) liveScSel.value = targetSc;
-            renderRooms();
-            const sc = SCENARIOS.find(s => s.id === targetSc) || SCENARIOS[0];
-            fetchLiveChart(sc);
-          }
+          activeMarketId = btn.dataset.market;
+          marketSel.value = activeMarketId;
+          fetchMarket();
         });
       });
 
-      renderRooms();
-      renderInspector(evaluate());
-      const initSc = SCENARIOS.find(s => s.id === document.getElementById('live-sc-sel').value) || SCENARIOS[0];
-      fetchLiveChart(initSc);
-      startPollTimer();
+      marketSel.addEventListener('change', (e) => {
+        activeMarketId = e.target.value;
+        fetchMarket();
+      });
+
+      botSel.addEventListener('change', (e) => {
+        activeBotId = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById('bot-table-body').addEventListener('click', (e) => {
+        const tr = e.target.closest('[data-bot]');
+        if (!tr) return;
+        activeBotId = tr.dataset.bot;
+        botSel.value = activeBotId;
+        renderAll();
+      });
+
+      document.getElementById('poll-sel').addEventListener('change', startPolling);
+      document.getElementById('refresh-btn').addEventListener('click', fetchMarket);
+
+      document.getElementById('evolve-btn').addEventListener('click', () => {
+        const market = MARKETS.find(m => m.id === activeMarketId) || MARKETS[0];
+        const ranked = BOTS.map(bt => ({ bt, r: evaluateBot(bt, market.prices) })).sort((a, b) => b.r.pnl - a.r.pnl);
+        const elite = ranked[0].bt;
+        const second = ranked[1].bt;
+        gen += 1;
+        const mutate = (v, scale) => Number((v * (1 + (Math.random() - 0.5) * scale)).toFixed(4));
+        BOTS = [
+          { ...elite },
+          { ...second },
+          { ...elite, id: 'child_a_' + gen, name: elite.name.split('（')[0] + 'Jr.' + gen + '（継承A）', buyThreshold: mutate(elite.buyThreshold, 0.25), sellThreshold: mutate(elite.sellThreshold, 0.25) },
+          { ...elite, id: 'child_b_' + gen, name: elite.name.split('（')[0] + 'Kai.' + gen + '（継承B）', stopVol: Math.max(0.01, mutate(elite.stopVol, 0.30)) }
+        ];
+        activeBotId = BOTS[0].id;
+        botSel.innerHTML = BOTS.map(b => '<option value="' + b.id + '">' + b.name + '</option>').join('');
+        botSel.value = activeBotId;
+        try { localStorage.setItem(GEN_STORE_KEY, JSON.stringify({ gen, bots: BOTS })); } catch (_e) {}
+        renderAll();
+      });
+
+      document.getElementById('reset-gen-btn').addEventListener('click', () => {
+        gen = 1;
+        BOTS = DEFAULT_BOTS.map(b => ({ ...b }));
+        activeBotId = BOTS[0].id;
+        botSel.innerHTML = BOTS.map(b => '<option value="' + b.id + '">' + b.name + '</option>').join('');
+        botSel.value = activeBotId;
+        try { localStorage.removeItem(GEN_STORE_KEY); } catch (_e) {}
+        renderAll();
+      });
+
+      fetchMarket();
+      startPolling();
     })();
   </script>
 </body>
