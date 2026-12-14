@@ -846,17 +846,57 @@
         const el = document.getElementById('mm-quote-chart');
         if (!el || !window.Chart) return;
         if (quoteChart) quoteChart.destroy();
+
+        const buyPoints = detail.trace.map(t => {
+          const isMakerBuy = t.action.includes('Bid約定');
+          const isTakerBuy = t.action.includes('Taker買い');
+          if (!isMakerBuy && !isTakerBuy) return null;
+          return isMakerBuy && t.bid !== null ? t.bid : t.price;
+        });
+        const sellPoints = detail.trace.map(t => {
+          const isMakerSell = t.action.includes('Ask約定');
+          const isTakerSell = t.action.includes('Taker売り');
+          if (!isMakerSell && !isTakerSell) return null;
+          return isMakerSell && t.ask !== null ? t.ask : t.price;
+        });
+        const stopPoints = detail.trace.map(t =>
+          (t.action.includes('停止') || t.action.includes('見送り')) ? t.price : null
+        );
+
         quoteChart = new window.Chart(el.getContext('2d'), {
           type: 'line',
           data: {
             labels: detail.trace.map(t => t.step + '(' + t.session + ')'),
             datasets: [
-              { label: scenario.label + ' 中値', data: detail.trace.map(t => t.price), borderColor: '#f8fafc', tension: 0.2 },
-              { label: 'MM Ask気配', data: detail.trace.map(t => t.ask), borderColor: '#f43f5e', borderDash: [4, 4], tension: 0.2 },
-              { label: 'MM Bid気配', data: detail.trace.map(t => t.bid), borderColor: '#10b981', borderDash: [4, 4], tension: 0.2 }
+              { label: scenario.label + ' 中値', data: detail.trace.map(t => t.price), borderColor: '#f8fafc', borderWidth: 2, pointRadius: 2, tension: 0.2 },
+              { label: 'MM Ask気配', data: detail.trace.map(t => t.ask), borderColor: '#f43f5e', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, tension: 0.2 },
+              { label: 'MM Bid気配', data: detail.trace.map(t => t.bid), borderColor: '#10b981', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, tension: 0.2 },
+              { label: '買い判断', data: buyPoints, showLine: false, borderColor: '#22c55e', backgroundColor: '#22c55e', pointStyle: 'triangle', pointRadius: 7, pointHoverRadius: 9 },
+              { label: '売り判断', data: sellPoints, showLine: false, borderColor: '#fb7185', backgroundColor: '#fb7185', pointStyle: 'triangle', rotation: 180, pointRadius: 7, pointHoverRadius: 9 },
+              { label: '停止/見送り', data: stopPoints, showLine: false, borderColor: '#fbbf24', backgroundColor: '#fbbf24', pointStyle: 'crossRot', pointRadius: 6, pointHoverRadius: 8 }
             ]
           },
-          options: { responsive: true, maintainAspectRatio: false, animation: false }
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            plugins: {
+              tooltip: {
+                callbacks: {
+                  afterBody: (items) => {
+                    const idx = items[0] ? items[0].dataIndex : -1;
+                    const tr = detail.trace[idx];
+                    if (!tr) return [];
+                    return [
+                      '判断: ' + tr.action,
+                      '在庫: $' + Math.round(tr.invUsdAfter),
+                      '理由: ' + tr.reason
+                    ];
+                  }
+                }
+              }
+            }
+          }
         });
       }
 
@@ -974,8 +1014,10 @@
         btn.addEventListener('click', () => {
           const targetSc = btn.getAttribute('data-sc');
           const sel = document.getElementById('room-sel');
+          const traceSel = document.getElementById('trace-scenario-sel');
           if (targetSc && SCENARIOS.some(s => s.id === targetSc)) {
             sel.value = targetSc;
+            if (traceSel) traceSel.value = targetSc;
             renderRooms();
             renderInspector(evaluate());
           }
