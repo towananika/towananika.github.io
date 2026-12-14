@@ -32,6 +32,8 @@ towananika の公開サイトはすべてこの1つのリポジトリ（2026-11-
 - 作業するフォルダの外は、必要になるまで開かない。
 - 決まった作業の手順はスキル（`.claude/skills/`）に置く。CLAUDE.md には毎回要る要点だけ書き、手順はスキルへ（スキルは使うときだけ読まれる）。
   いまあるスキル：`big-ask`（大きな仕事の始め方：目標・一流の道具・外の採点）・`check-page`（ページを撮ってエラーを見る）・`pr-merge`（PR→マージ）・`thread-wrap-up`（スレッドの終わりの記録）・`hibiki-add-page`。
+- 作業中の一時メモ・試しのコマンドは `CLAUDE.local.md`（git に入れない）に書き、CLAUDE.md を作業の途中で書きかえない（先頭が変わらないほうがキャッシュが効く）。2026-12-14 効率化キットから。
+- ファイルの種類ごとの決まりは `.claude/rules/`（いま：`frontend.md` コピー機能は `navigator.clipboard` ＋ textarea の予備・成功/失敗の表示、`autoai-demand.md`）。
 - プロジェクトのスレッド（クラウド）では `.claude/settings.json` のフック・権限・`env` は効かない（CLAUDE.md・`.claude/rules/`・スキルは効く）。環境変数はクラウド環境 `hibiki` に置く。
 
 ## 全体の決まり

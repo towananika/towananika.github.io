@@ -1,4 +1,17 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "bashOutputMaxChars": 15000
+  "bashOutputMaxChars": 15000,
+  "permissions": {
+    "deny": [
+      "Read(./**/node_modules/**)",
+      "Read(./**/*.min.js)",
+      "Read(./**/*.min.css)",
+      "Read(./**/*.map)",
+      "Read(./**/*.log)",
+      "Read(./**/package-lock.json)",
+      "Read(./**/.env)",
+      "Read(./**/.env.*)",
+      "Read(./**/.dev.vars)"
+    ]
+  }
 }
