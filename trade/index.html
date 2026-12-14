@@ -28,46 +28,10 @@
   <main class="mx-auto max-w-5xl space-y-4 px-4 py-5">
     <section class="card p-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h1 class="text-sm font-semibold sm:text-base">主要トレード候補</h1>
-        <span class="text-xs text-slate-400">クリックでチャートを切り替え</span>
+        <h1 class="text-sm font-semibold sm:text-base">主要トレード候補（年収益率順）</h1>
+        <span class="text-xs text-slate-400">少額高収益は信頼度補正で抑制・クリックでチャート切替</span>
       </div>
-      <div id="candidate-grid" class="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-5 text-xs">
-        <button type="button" data-market="pionex_nacha" class="cand-btn rounded-xl border border-slate-700 bg-slate-950/70 p-3 text-left transition hover:border-indigo-400">
-          <div class="flex items-center justify-between gap-1">
-            <span class="font-semibold text-indigo-200">NACHA</span>
-            <span class="rounded bg-indigo-500/20 px-1.5 py-0.5 text-[10px] text-indigo-300">PIONEX</span>
-          </div>
-          <p class="mt-1 text-[11px] text-slate-400">ボット監視候補</p>
-        </button>
-        <button type="button" data-market="coinstore_hyk" class="cand-btn rounded-xl border border-slate-700 bg-slate-950/70 p-3 text-left transition hover:border-amber-400">
-          <div class="flex items-center justify-between gap-1">
-            <span class="font-semibold text-amber-200">HIYOKO</span>
-            <span class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] text-amber-300">Coinstore</span>
-          </div>
-          <p class="mt-1 text-[11px] text-slate-400">HYK / 少額監視</p>
-        </button>
-        <button type="button" data-market="sol" class="cand-btn rounded-xl border border-emerald-500/50 bg-emerald-950/20 p-3 text-left transition hover:border-emerald-400">
-          <div class="flex items-center justify-between gap-1">
-            <span class="font-semibold text-emerald-200">SOL</span>
-            <span class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] text-emerald-300">アルト</span>
-          </div>
-          <p class="mt-1 text-[11px] text-slate-400">メイン回転枠</p>
-        </button>
-        <button type="button" data-market="pepe" class="cand-btn rounded-xl border border-slate-700 bg-slate-950/70 p-3 text-left transition hover:border-rose-400">
-          <div class="flex items-center justify-between gap-1">
-            <span class="font-semibold text-rose-200">PEPE</span>
-            <span class="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] text-rose-300">ミーム</span>
-          </div>
-          <p class="mt-1 text-[11px] text-slate-400">高ボラ・少額</p>
-        </button>
-        <button type="button" data-market="stock" class="cand-btn rounded-xl border border-slate-700 bg-slate-950/70 p-3 text-left transition hover:border-sky-400">
-          <div class="flex items-center justify-between gap-1">
-            <span class="font-semibold text-sky-200">NVDA / TSLA</span>
-            <span class="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] text-sky-300">個別株</span>
-          </div>
-          <p class="mt-1 text-[11px] text-slate-400">ザラ場主力枠</p>
-        </button>
-      </div>
+      <div id="candidate-grid" class="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6 text-xs"></div>
     </section>
 
     <section class="card p-4">
@@ -129,7 +93,8 @@
             <tr>
               <th class="px-2.5 py-2 text-left">BOT</th>
               <th class="px-2.5 py-2 text-left">今の判断</th>
-              <th class="px-2.5 py-2 text-right">直近試算</th>
+              <th class="px-2.5 py-2 text-right">年収益率（補正後）</th>
+              <th class="px-2.5 py-2 text-right">売買額 / 回数</th>
               <th class="px-2.5 py-2 text-left">理由</th>
             </tr>
           </thead>
@@ -182,8 +147,13 @@
       }
 
       function evaluateBot(bot, prices) {
-        let cash = 10000;
+        const BASE_CAP = 10000;
+        const MIN_TURNOVER = 2000;
+        const MIN_TRADES = 2;
+        let cash = BASE_CAP;
         let inv = 0;
+        let turnoverUsd = 0;
+        let tradeCount = 0;
         const steps = [];
 
         for (let i = 0; i < prices.length; i++) {
@@ -202,30 +172,38 @@
             action = '停止/見送り';
             reason = '急変（' + (diffPrev * 100).toFixed(2) + '%）のため新規停止';
           } else if (bot.mode === 'revert') {
-            if (diffMa <= bot.buyThreshold && inv < 3000) {
+            if (diffMa <= bot.buyThreshold && inv * p < 3000) {
               const usd = 1000;
               inv += usd / p;
               cash -= usd;
+              turnoverUsd += usd;
+              tradeCount += 1;
               action = '買い';
               reason = '平均より下落（' + (diffMa * 100).toFixed(2) + '%）で買い';
             } else if (diffMa >= bot.sellThreshold && inv * p > 200) {
               const sellUsd = Math.min(1000, inv * p);
               inv -= sellUsd / p;
               cash += sellUsd;
+              turnoverUsd += sellUsd;
+              tradeCount += 1;
               action = '売り';
               reason = '平均より上昇（+' + (diffMa * 100).toFixed(2) + '%）で利確売り';
             }
           } else {
-            if (diffPrev >= bot.buyThreshold && inv < 3000) {
+            if (diffPrev >= bot.buyThreshold && inv * p < 3000) {
               const usd = 1000;
               inv += usd / p;
               cash -= usd;
+              turnoverUsd += usd;
+              tradeCount += 1;
               action = '買い';
               reason = '上昇モメンタム（+' + (diffPrev * 100).toFixed(2) + '%）に追随';
             } else if (diffPrev <= bot.sellThreshold && inv * p > 200) {
               const sellUsd = Math.min(1000, inv * p);
               inv -= sellUsd / p;
               cash += sellUsd;
+              turnoverUsd += sellUsd;
+              tradeCount += 1;
               action = '売り';
               reason = '下落転換（' + (diffPrev * 100).toFixed(2) + '%）で手仕舞い';
             }
@@ -235,8 +213,16 @@
         }
 
         const lastPrice = prices[prices.length - 1] || 0;
-        const pnl = (cash + inv * lastPrice) - 10000;
-        return { steps, pnl, last: steps[steps.length - 1] };
+        const pnl = (cash + inv * lastPrice) - BASE_CAP;
+        const minutes = Math.max(15, (prices.length - 1) * 15);
+        const rawApr = (pnl / BASE_CAP) * (525600 / minutes) * 100;
+        // 少額高収益の防止：総資金ベース＋最低売買額($2,000)＆最低取引回数(2回)の信頼度補正＋上限キャップ
+        const confidence = Math.min(1, turnoverUsd / MIN_TURNOVER) * Math.min(1, tradeCount / MIN_TRADES);
+        const dampedApr = rawApr > 0 ? rawApr * confidence : rawApr;
+        const adjApr = Math.max(-99.9, Math.min(300, dampedApr));
+        const isDamped = rawApr > 0 && confidence < 1;
+
+        return { steps, pnl, apr: adjApr, rawApr, turnoverUsd, tradeCount, isDamped, last: steps[steps.length - 1] };
       }
 
       function badgeClass(action) {
@@ -246,15 +232,36 @@
         return 'border-slate-700 bg-slate-900 text-slate-300';
       }
 
+      function formatApr(v) {
+        return (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
+      }
+
+      function renderCandidateGrid() {
+        const scored = MARKETS.map(m => {
+          const best = BOTS.map(bt => evaluateBot(bt, m.prices)).sort((a, b) => b.apr - a.apr)[0];
+          return { m, bestApr: best ? best.apr : 0, damped: best ? best.isDamped : false };
+        }).sort((a, b) => b.bestApr - a.bestApr);
+
+        const grid = document.getElementById('candidate-grid');
+        grid.innerHTML = scored.map(({ m, bestApr, damped }, idx) => {
+          const on = m.id === activeMarketId;
+          return '<button type="button" data-market="' + m.id + '" class="cand-btn rounded-xl border p-3 text-left transition ' + (on ? 'border-emerald-400 bg-slate-900' : 'border-slate-700 bg-slate-950/70 hover:border-slate-500') + '">' +
+            '<div class="flex items-center justify-between gap-1">' +
+              '<span class="font-semibold text-slate-100">#' + (idx + 1) + ' ' + m.name.split(' ')[0] + '</span>' +
+              '<span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">' + m.tag + '</span>' +
+            '</div>' +
+            '<p class="mt-1.5 text-xs font-semibold tabular-nums ' + (bestApr >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">年率 ' + formatApr(bestApr) + (damped ? ' *' : '') + '</p>' +
+          '</button>';
+        }).join('');
+
+        marketSel.innerHTML = scored.map(({ m, bestApr }) => '<option value="' + m.id + '">[' + m.tag + '] ' + m.name + ' (年率 ' + formatApr(bestApr) + ')</option>').join('');
+        marketSel.value = activeMarketId;
+      }
+
       function renderAll() {
+        renderCandidateGrid();
         const market = MARKETS.find(m => m.id === activeMarketId) || MARKETS[0];
         const bot = BOTS.find(b => b.id === activeBotId) || BOTS[0];
-
-        document.querySelectorAll('.cand-btn').forEach(btn => {
-          const on = btn.dataset.market === market.id;
-          btn.classList.toggle('border-emerald-400', on);
-          btn.classList.toggle('bg-slate-900', on);
-        });
 
         const res = evaluateBot(bot, market.prices);
         const lastP = market.prices[market.prices.length - 1];
@@ -306,18 +313,18 @@
         });
 
         document.getElementById('gen-badge').textContent = '第 ' + gen + ' 世代';
-        const ranked = BOTS.map(bt => ({ bt, r: evaluateBot(bt, market.prices) })).sort((a, b) => b.r.pnl - a.r.pnl);
+        const ranked = BOTS.map(bt => ({ bt, r: evaluateBot(bt, market.prices) })).sort((a, b) => b.r.apr - a.r.apr);
         const topId = ranked[0] ? ranked[0].bt.id : '';
 
         const tbody = document.getElementById('bot-table-body');
         tbody.innerHTML = ranked.map(({ bt, r }) => {
           const isSel = bt.id === activeBotId;
           const isTop = bt.id === topId;
-          const pnlTxt = (r.pnl >= 0 ? '+' : '-') + '$' + Math.abs(r.pnl).toFixed(2);
           return '<tr data-bot="' + bt.id + '" class="cursor-pointer hover:bg-slate-900/70 ' + (isSel ? 'bg-sky-950/30' : '') + '">' +
             '<td class="px-2.5 py-2 font-medium ' + (isSel ? 'text-sky-300' : 'text-slate-100') + '">' + (isTop ? '👑 ' : '') + bt.name + '</td>' +
             '<td class="px-2.5 py-2"><span class="rounded border px-1.5 py-0.5 text-[11px] ' + badgeClass(r.last.action) + '">' + r.last.action + '</span></td>' +
-            '<td class="px-2.5 py-2 text-right font-semibold ' + (r.pnl >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">' + pnlTxt + '</td>' +
+            '<td class="px-2.5 py-2 text-right font-semibold ' + (r.apr >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">' + formatApr(r.apr) + (r.isDamped ? ' <span class="rounded bg-amber-500/20 px-1 text-[10px] text-amber-300">少額抑制</span>' : '') + '</td>' +
+            '<td class="px-2.5 py-2 text-right text-slate-300">$' + Math.round(r.turnoverUsd).toLocaleString() + ' / ' + r.tradeCount + '回</td>' +
             '<td class="px-2.5 py-2 text-slate-300">' + r.last.reason + '</td>' +
           '</tr>';
         }).join('');
@@ -372,12 +379,12 @@
       botSel.innerHTML = BOTS.map(b => '<option value="' + b.id + '">' + b.name + '</option>').join('');
       botSel.value = activeBotId;
 
-      document.querySelectorAll('.cand-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          activeMarketId = btn.dataset.market;
-          marketSel.value = activeMarketId;
-          fetchMarket();
-        });
+      document.getElementById('candidate-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-market]');
+        if (!btn) return;
+        activeMarketId = btn.dataset.market;
+        marketSel.value = activeMarketId;
+        fetchMarket();
       });
 
       marketSel.addEventListener('change', (e) => {
@@ -403,7 +410,7 @@
 
       document.getElementById('evolve-btn').addEventListener('click', () => {
         const market = MARKETS.find(m => m.id === activeMarketId) || MARKETS[0];
-        const ranked = BOTS.map(bt => ({ bt, r: evaluateBot(bt, market.prices) })).sort((a, b) => b.r.pnl - a.r.pnl);
+        const ranked = BOTS.map(bt => ({ bt, r: evaluateBot(bt, market.prices) })).sort((a, b) => b.r.apr - a.r.apr);
         const elite = ranked[0].bt;
         const second = ranked[1].bt;
         gen += 1;
