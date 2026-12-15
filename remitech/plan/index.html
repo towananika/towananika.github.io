@@ -150,6 +150,10 @@ body.pm-screen .pm-head{position:static}
 .pm-two .pm-step:first-child{grid-row:span 2}
 .pm-two .pm-clip{max-height:none}
 .pm-done{margin:6px 0 0;font-size:13px;font-weight:700;color:var(--ok)}
+.pm-rblk{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--panel)}
+.pm-rblk.done{border-color:var(--ok)}
+.pm-rblk-h{font-size:13px!important;margin:0 0 6px}
+.pm-rblk .pm-meta{margin:4px 0 0}
 @media (max-width:480px){details.pm-day>summary{grid-template-columns:52px 1fr}.pm-st{grid-column:2}}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -200,7 +204,7 @@ if (window.top !== window) document.querySelector('body>header').hidden = true;
 document.addEventListener('tri-user', (e) => renderWho(e.detail));
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 </script>
-<script src="/remitech/posts-core.js?v=3"></script>
-<script src="plan.js?v=27"></script>
+<script src="/remitech/posts-core.js?v=4"></script>
+<script src="plan.js?v=28"></script>
 </body>
 </html>

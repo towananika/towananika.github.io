@@ -94,6 +94,12 @@
       if (o.memo && !x.memo) x.memo = o.memo;
       if (hasImage(o) && !hasImage(x)) x.image = o.image;
       if (o.reply && !x.reply) x.reply = o.reply;
+      if (o.replyDone && !x.replyDone) x.replyDone = o.replyDone;
+      if (Array.isArray(o.slots) && Array.isArray(x.slots)) x.slots.forEach(function (s, idx) {
+        var os = o.slots[idx]; if (!os) return;
+        if (os.reply && !s.reply) s.reply = os.reply;
+        if (os.replyDone && !s.replyDone) s.replyDone = os.replyDone;
+      });
     });
     return nd;
   }

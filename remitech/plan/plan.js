@@ -190,10 +190,29 @@
     var c = nok === br.length ? ' ok' : ntm && nok + ntm === br.length ? ' tmp' : di < t && hasText(day) ? ' late' : '';  // 企画なし（文がない日）は過ぎても赤にしない（2026-12-10 remitech「企画なしは別に危険なことではないので赤はおかしい」）
     return el('span', 'pm-dot' + c, nok === br.length ? T('予約 ✓', '예약 ✓') : ntm && nok + ntm === br.length ? T('予約 仮', '예약 임시') : T('予約 ', '예약 ') + (br.length > 1 ? nok + '/' + br.length : '—'));
   }
+  function replyItems(day) {
+    if (proj === 'hiyoko' && sns === 'x') {
+      var sl = (day.slots || []).map(function (s, idx) { return { s: s, idx: idx }; })
+        .filter(function (x) { return !NOSHOW.test(x.s.label || '') && x.s.time !== '13:00'; });
+      if (sl.length >= 2) {
+        return sl.map(function (x, k) {
+          var isMain = k === sl.length - 1, tm = x.s.time || '';
+          var lbl = (tm ? tm + ' ' : '') + (tm && tm < '12:00' ? T('午前リプライ', '오전 답글') : T('午後リプライ', '오후 답글'));
+          return isMain
+            ? { key: 'reply', label: lbl, time: tm || postTime(day), text: day.reply || x.s.reply || '', done: rDone(day) || x.s.replyDone || null }
+            : { key: 'reply:' + x.idx, label: lbl, time: tm || '09:30', text: x.s.reply || '', done: x.s.replyDone || null };
+        });
+      }
+    }
+    return [{ key: 'reply', label: '', time: postTime(day), text: day.reply || '', done: rDone(day) }];
+  }
   function replyDot(day, di) {
-    if (!day.reply) return null;
-    var c = rDone(day) ? ' ok' : replyLate(day) && di >= '2026-12-09' ? ' late' : '';  // リプライの記録は 12/9 から。赤は目安の時刻を過ぎてから
-    return el('span', 'pm-dot' + c, rDone(day) ? 'Reply ✓' : 'Reply —');
+    var items = replyItems(day).filter(function (x) { return !!x.text; });
+    if (!items.length) return null;
+    var allDone = items.every(function (x) { return !!x.done; });
+    var anyLate = items.some(function (x) { return !x.done && replyLate(day, x); });
+    var c = allDone ? ' ok' : anyLate && di >= '2026-12-09' ? ' late' : '';  // リプライの記録は 12/9 から。赤は目安の時刻を過ぎてから
+    return el('span', 'pm-dot' + c, allDone ? 'Reply ✓' : 'Reply —');
   }
   // ---- 作業：週（月曜はじまり）。左に7日、右に選んだ日（2026-12-09 remitech「週別に」→ 1画面の案 C）----
   function addD(iso, n) { return new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
@@ -331,8 +350,17 @@
       br.forEach(function (x) { bb.appendChild(bookRowEl(day, x)); });
       w.appendChild(bb);
     }
-    // Reply（投稿の下に自分で返す文。日ごとに1つ。2026-12-08 remitech「リプライも足す」）
-    if (day.reply) { var rp = el('div', 'pm-slot'); rp.appendChild(el('h3', null, T('💬 Reply（投稿の下に返す）', '💬 Reply (게시물 아래에 답글)'))); rp.appendChild(el('div', 'pm-txt', day.reply)); replyCtl(day).forEach(function (n) { rp.appendChild(n); }); w.appendChild(rp); }
+    // Reply（投稿の下に自分で返す文。HIYOKO X は午前・午後の複数ブロック対応）
+    var ritems = replyItems(day);
+    ritems.forEach(function (it) {
+      if (!it.text && !(proj === 'hiyoko' && sns === 'x' && ritems.length > 1)) return;
+      var rp = el('div', 'pm-slot');
+      rp.appendChild(el('h3', null, T('💬 Reply', '💬 Reply') + (it.label ? '（' + it.label + '）' : T('（投稿の下に返す）', ' (게시물 아래에 답글)'))));
+      if (it.text) rp.appendChild(el('div', 'pm-txt', it.text));
+      else rp.appendChild(el('p', 'pm-meta', T('Reply はまだありません', 'Reply 가 아직 없습니다')));
+      replyCtl(day, it).forEach(function (n) { rp.appendChild(n); });
+      w.appendChild(rp);
+    });
     if (write && !(pending && pending.view)) {
       if (editing === i) w.appendChild(editForm(day, i));
       else { var eb = el('button', 'pm-cp', T('編集する', '편집하기')); eb.type = 'button'; eb.style.marginTop = '10px'; eb.addEventListener('click', function () { editing = i; draw(); var c = $('d' + C.iso(day, mOf(day))); if (c) c.scrollIntoView(); }); w.appendChild(eb); }
@@ -442,24 +470,25 @@
   var DRIFT = 10, RT = { x: [DRIFT, 60], ig: [30, 90], fb: [30, 90] }, RT0 = [30, 120];
   function rt() { return RT[sns] || RT0; }
   function plusK(di, hm, min) { var t = new Date(Date.parse(di + 'T' + hm + ':00Z') + min * 6e4).toISOString(); return t.slice(0, 10) + ' ' + t.slice(11, 16); }
-  function replyAt(day, k) { var di = C.iso(day, mOf(day)), r = rNext(di); return r ? plusK(addD(di, 1), r.at, k ? RT.x[1] : 0) : plusK(di, postTime(day), rt()[k]); }
+  function replyAt(day, k, it) { var di = C.iso(day, mOf(day)), r = rNext(di), pt = (it && it.time) || postTime(day); return r ? plusK(addD(di, 1), r.at, k ? RT.x[1] : 0) : plusK(di, pt, rt()[k]); }
   // 押せるのは投稿が出てから（翌朝まとめての SNS も、投稿＋誤差のあとなら早めに返してよい）
-  function replyFrom(day) { var di = C.iso(day, mOf(day)); return rNext(di) ? plusK(di, postTime(day), DRIFT) : replyAt(day, 0); }
-  function replyOpen(day) { return nowK() >= replyFrom(day); }
-  function replyLate(day) { return nowK() >= replyAt(day, 1); }
+  function replyFrom(day, it) { var di = C.iso(day, mOf(day)), pt = (it && it.time) || postTime(day); return rNext(di) ? plusK(di, pt, DRIFT) : replyAt(day, 0, it); }
+  function replyOpen(day, it) { return nowK() >= replyFrom(day, it); }
+  function replyLate(day, it) { return nowK() >= replyAt(day, 1, it); }
   function hmOf(day, v) { return v.slice(0, 10) === C.iso(day, mOf(day)) ? v.slice(11) : +v.slice(5, 7) + '/' + +v.slice(8, 10) + ' ' + v.slice(11); }
-  function replyWin(day) { var a = replyAt(day, 0), b = replyAt(day, 1); return hmOf(day, a) + '〜' + (a.slice(0, 10) === b.slice(0, 10) ? b.slice(11) : hmOf(day, b)); }
+  function replyWin(day, it) { var a = replyAt(day, 0, it), b = replyAt(day, 1, it); return hmOf(day, a) + '〜' + (a.slice(0, 10) === b.slice(0, 10) ? b.slice(11) : hmOf(day, b)); }
   // Reply のコピー・リプライ投稿（2026-12-09 remitech「リプライ完了ボタンを作って」→「リプライ投稿ってボタンが必要。押したらリプライ投稿済み」。記録は day.replyDone {at, by}。もう一度押すと取り消し）
   // 投稿の前は押せない（2026-12-09 remitech「９日はまだ投稿ないためリプライできないよ」）
-  function replyCtl(day) {
-    var out = [], rr = el('div', 'pm-row'), dn = rDone(day), pt = postTime(day);
-    rr.appendChild(cpBtn(T('Reply をコピー', 'Reply 복사'), day.reply));
-    if (!dn && !replyOpen(day)) rr.appendChild(el('span', 'pm-meta', T('投稿（', '게시 (') + pt + T('）のあと、', ') 후 ') + hmOf(day, replyFrom(day)) + T(' から「リプライ投稿」を押せます', ' 부터 「답글 게시」를 누를 수 있습니다')));
-    else if (write && !(pending && pending.view)) { var db = el('button', dn ? 'pm-cp' : 'btn sm', dn ? T('投稿済みを取り消す', '게시 완료 취소') : T('リプライ投稿', '답글 게시')); db.type = 'button'; db.addEventListener('click', function () { mark(day, 'reply', db); }); rr.appendChild(db); }
+  function replyCtl(day, it) {
+    it = it || { key: 'reply', text: day.reply || '', done: rDone(day), time: postTime(day) };
+    var out = [], rr = el('div', 'pm-row'), dn = it.done, pt = it.time || postTime(day);
+    if (it.text) rr.appendChild(cpBtn(T('Reply をコピー', 'Reply 복사'), it.text));
+    if (!dn && !replyOpen(day, it)) rr.appendChild(el('span', 'pm-meta', T('投稿（', '게시 (') + pt + T('）のあと、', ') 후 ') + hmOf(day, replyFrom(day, it)) + T(' から「リプライ投稿」を押せます', ' 부터 「답글 게시」를 누를 수 있습니다')));
+    else if (write && !(pending && pending.view)) { var db = el('button', dn ? 'pm-cp' : 'btn sm', dn ? T('投稿済みを取り消す', '게시 완료 취소') : T('リプライ投稿', '답글 게시')); db.type = 'button'; db.addEventListener('click', function () { mark(day, it.key, db); }); rr.appendChild(db); }
     out.push(rr);
     if (dn) out.push(el('p', 'pm-done', T('✓ リプライ投稿済み ', '✓ 답글 게시 완료 ') + when(dn)));
-    else out.push(el('p', 'pm-meta' + (replyLate(day) ? ' pm-late' : ''), T('リプライの目安 ', '답글 기준 ') + replyWin(day) + (rNext(C.iso(day, mOf(day))) ? T('（翌朝 ', ' (다음 날 아침 ') + rNext(C.iso(day, mOf(day))).at.replace(/^0/, '') + T(' に確認。タスクの「20時リプ」）', ' 확인. 태스크 「20시 답글」)') : T('（予約投稿のずれも見込んだ時間）', ' (예약 게시 오차 포함)'))));
-    if (!dn && !write && replyOpen(day)) out.push(el('p', 'pm-meta', T('「リプライ投稿」は、書ける人が押せます', '「답글 게시」는 편집 권한이 있는 사람이 누를 수 있습니다')));
+    else out.push(el('p', 'pm-meta' + (replyLate(day, it) ? ' pm-late' : ''), T('リプライの目安 ', '답글 기준 ') + replyWin(day, it) + (rNext(C.iso(day, mOf(day))) ? T('（翌朝 ', ' (다음 날 아침 ') + rNext(C.iso(day, mOf(day))).at.replace(/^0/, '') + T(' に確認。タスクの「20時リプ」）', ' 확인. 태스크 「20시 답글」)') : T('（予約投稿のずれも見込んだ時間）', ' (예약 게시 오차 포함)'))));
+    if (!dn && !write && replyOpen(day, it)) out.push(el('p', 'pm-meta', T('「リプライ投稿」は、書ける人が押せます', '「답글 게시」는 편집 권한이 있는 사람이 누를 수 있습니다')));
     return out;
   }
   // ---- 作業の上：やり残しと「今日やること」（2026-12-09 remitech が UI 案 A を選んだ）----
@@ -471,8 +500,10 @@
       // 直近3日だけ（古い日まで出すと並びすぎるため）
       var di = C.iso(day, mOf(day)); if (di > t || new Date(t) - new Date(di) > 3 * 864e5) return;
       if (di < t && hasText(day) && bookRows(day).some(function (x) { return !x.chk && x.st === 'todo'; })) out.push([di, md(day, di) + T('の予約がまだです', ' 예약이 아직입니다')]);
-      if (day.reply && !rDone(day) && replyLate(day) && di >= '2026-12-09') out.push(  // リプライ完了の記録は 12/9 から
-        [di, md(day, di) + T('のリプライがまだです', ' 답글이 아직입니다')]);
+      replyItems(day).forEach(function (it) {
+        if (it.text && !it.done && replyLate(day, it) && di >= '2026-12-09') out.push(  // リプライ完了の記録は 12/9 から
+          [di, md(day, di) + (it.label ? '（' + it.label + '）' : '') + T('のリプライがまだです', ' 답글이 아직입니다')]);
+      });
     });
     return out;
   }
@@ -648,7 +679,17 @@
     // 予約は②にまとめ、1行＝1つの大きいボタン（2026-12-10 remitech 案 B「1行が大きいボタン」）。上に予約する場所（posts.json の bookTools、remitech「Typefully…設定が必要かも」）
     var tl = toolEl();
     step('②', T('予約', '예약'), br.length && br.every(function (x) { return x.chk ? x.post === 'done' : x.st === 'ok'; }), br.length ? '' : T('この日の予約の行はありません', '이 날 예약 행이 없습니다'), (tl ? [tl] : []).concat(br.slice().sort(function (a, b) { return (a.r.showTime || a.r.time || '') < (b.r.showTime || b.r.time || '') ? -1 : 1; }).map(function (x) { return bookBigEl(day, x); })));
-    step('③', T('リプライ', '답글'), !!rDone(day), day.reply ? '' : T('この日の Reply はありません', '이 날 Reply 가 없습니다'), day.reply ? [el('div', 'pm-txt pm-clip', day.reply)].concat(replyCtl(day)) : []);
+    var ritems = replyItems(day), rMulti = ritems.length > 1;
+    var rDoneAll = ritems.some(function (x) { return !!x.text; }) && ritems.every(function (x) { return !x.text || !!x.done; });
+    var rNodes = rMulti ? ritems.map(function (it) {
+      var blk = el('div', 'pm-rblk' + (it.done ? ' done' : ''));
+      blk.appendChild(el('b', 'pm-rblk-h', it.label + (it.done ? ' ✓' : '')));
+      if (it.text) blk.appendChild(el('div', 'pm-txt pm-clip', it.text));
+      else blk.appendChild(el('p', 'pm-meta', T('Reply はまだありません', 'Reply 가 아직 없습니다')));
+      replyCtl(day, it).forEach(function (n) { blk.appendChild(n); });
+      return blk;
+    }) : (ritems[0].text ? [el('div', 'pm-txt pm-clip', ritems[0].text)].concat(replyCtl(day, ritems[0])) : []);
+    step('③', T('リプライ', '답글'), rDoneAll, rMulti || ritems[0].text ? '' : T('この日の Reply はありません', '이 날 Reply 가 없습니다'), rNodes);
     b.appendChild(g);
     var tbx = thumbBox(day); if (tbx) b.appendChild(tbx);  // サムネの記録はその日の投稿のすぐ下に
     // くわしく・編集（画像プロンプト・編集。前は下の一覧の今日の行で開いていた）
@@ -661,13 +702,15 @@
   // その日の replyDone（リプライ完了）。予約済みは予約管理ボードの記録（bookToggle）
   function mark(day, k, btn) {
     var key = doc.sns + '-' + mOf(day), at = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 16), di = C.iso(day, mOf(day));
+    var isReply = k === 'reply' || k.indexOf('reply:') === 0;
     btn.disabled = true; var want = k === 'reply' ? !rDone(day) : null;
     C.get(proj, key).then(function (j) {
       if (j.status !== 200 || !j.days) throw j;
       delete j.status; var x = j.days.filter(function (d) { return d.date === day.date; })[0]; if (!x) throw { error: 'day' };
-      var o = k === 'reply' ? x : (x.slots || [])[k], f = k === 'reply' ? 'replyDone' : 'booked'; if (!o) throw { error: 'slot' };
+      var o = k === 'reply' ? x : k.indexOf('reply:') === 0 ? (x.slots || [])[+k.slice(6)] : (x.slots || [])[k];
+      var f = isReply ? 'replyDone' : 'booked'; if (!o) throw { error: 'slot' };
       if (want === null ? o[f] : !want) delete o[f]; else o[f] = { at: at, by: me.id };
-      return C.put(proj, j).then(function (r) { if (!r.ok) throw r; if (want !== null) chSync(di, want); j.savedAt = r.at; j.savedBy = me.id; cache[key] = j; if (doc.month === j.month) doc = j; keepOpen = di; draw(); toast(!o[f] ? T('取り消しました', '취소했습니다') : k === 'reply' ? T('リプライ投稿済みにしました', '답글 게시 완료로 했습니다') : T('予約済みにしました', '예약 완료로 했습니다')); });
+      return C.put(proj, j).then(function (r) { if (!r.ok) throw r; if (want !== null) chSync(di, want); j.savedAt = r.at; j.savedBy = me.id; cache[key] = j; if (doc.month === j.month) doc = j; keepOpen = di; draw(); toast(!o[f] ? T('取り消しました', '취소했습니다') : isReply ? T('リプライ投稿済みにしました', '답글 게시 완료로 했습니다') : T('予約済みにしました', '예약 완료로 했습니다')); });
     }).catch(function (j) { btn.disabled = false; toast(T('保存できませんでした', '저장하지 못했습니다') + (j && (j.error || j.status) ? err(j) : '')); });
   }
   function field(f, label, value, rows) { f.appendChild(el('label', null, label)); var x = el(rows ? 'textarea' : 'input'); if (rows) x.rows = rows; else x.type = 'text'; x.value = value || ''; f.appendChild(x); return x; }
@@ -682,7 +725,10 @@
       if (s.enOrig) { var dz = el('details'); dz.appendChild(el('summary', null, T('直す前の英語', '고치기 전 영어'))); dz.appendChild(el('div', 'pm-txt', s.enOrig)); f.appendChild(dz); }
       return t;
     });
-    var rta = field(f, T('Reply（英語。なければ空のまま）', 'Reply (영어. 없으면 비워 두기)'), day.reply, 4);
+    var ritems = replyItems(day);
+    var rtas = ritems.map(function (it) {
+      return { key: it.key, ta: field(f, T('Reply（英語', 'Reply (영어') + (it.label ? '・' + it.label : '') + T('。なければ空のまま）', '. 없으면 비워 두기)'), it.text, 4) };
+    });
     var tbd = el('details'); tbd.appendChild(el('summary', null, T('🖼 サムネ（カバー）の記録', '🖼 썸네일(커버) 기록'))); f.appendChild(tbd);
     var tbf = THUMB.map(function (k) { return [k[0], field(tbd, k[1], (day.thumb || {})[k[0]], k[0] === 'why' ? 2 : 0)]; });
     if (day.thumb) tbd.open = true;
@@ -693,7 +739,12 @@
     sv.addEventListener('click', function () {
       var nd = JSON.parse(JSON.stringify(doc)), x = nd.days[i];
       x.theme = th.value.trim(); x.image = { has: cb.checked, file: fn.value.trim() }; x.memo = mm.value.trim();
-      tas.forEach(function (t, k) { x.slots[k].en = t.en.value; }); x.reply = rta.value.trim(); if (!x.reply) delete x.reply;
+      tas.forEach(function (t, k) { x.slots[k].en = t.en.value; });
+      rtas.forEach(function (rt) {
+        var v = rt.ta.value.trim();
+        if (rt.key === 'reply') { if (v) x.reply = v; else delete x.reply; }
+        else if (rt.key.indexOf('reply:') === 0) { var idx = +rt.key.slice(6); if (x.slots[idx]) { if (v) x.slots[idx].reply = v; else delete x.slots[idx].reply; } }
+      });
       var th2 = {}; tbf.forEach(function (q) { var v = q[1].value.trim(); if (v) th2[q[0]] = v; }); if (Object.keys(th2).length) x.thumb = th2; else delete x.thumb;
       sv.disabled = true;
       C.put(proj, nd).then(function (j) { sv.disabled = false; if (j.ok) { doc = nd; doc.savedAt = j.at; doc.savedBy = me.id; cache[C.nameOf(nd)] = nd; editing = null; draw(); toast(T('保存しました', '저장했습니다')); } else toast(T('保存できませんでした', '저장하지 못했습니다') + err(j)); }, function () { sv.disabled = false; toast(T('通信できませんでした', '통신하지 못했습니다')); });
