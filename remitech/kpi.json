@@ -6275,9 +6275,85 @@
       "eng7": 1,
       "posts7": 2,
       "source": "auto"
+    },
+    {
+      "date": "2026-12-16",
+      "channel": "hiyoko",
+      "platform": "TT",
+      "followers": 193,
+      "hearts": 2297,
+      "videos": 220,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-16",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 385,
+      "following": 262,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-16",
+      "channel": "nacha",
+      "platform": "TT",
+      "followers": 56,
+      "hearts": 3711,
+      "videos": 166,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-16",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 123,
+      "following": 70,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-16",
+      "channel": "nacha",
+      "platform": "YT",
+      "followers": 32,
+      "videos": 167,
+      "views": 21315,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-16",
+      "channel": "reel",
+      "platform": "X",
+      "followers": 774,
+      "following": 839,
+      "views7": 136,
+      "eng7": 18,
+      "posts7": 7,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-16",
+      "channel": "ret",
+      "platform": "X",
+      "followers": 372,
+      "following": 2165,
+      "views7": 26,
+      "eng7": 2,
+      "posts7": 1,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-16",
+      "channel": "yuyu",
+      "platform": "X",
+      "followers": 33,
+      "following": 22,
+      "views7": 37,
+      "eng7": 4,
+      "posts7": 2,
+      "source": "auto"
     }
   ],
-  "updated": "2026-12-15T07:39:43.717213+00:00",
+  "updated": "2026-12-15T16:04:51.154115+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
@@ -6287,10 +6363,12 @@
     ]
   },
   "daily": {
-    "ran": "2026-12-15T16:39:24+09:00",
+    "ran": "2026-12-16T01:02:48+09:00",
     "ok": 8,
     "failed": [
-      "hiyoko YouTube: 前回 99 → 今回 19。差が大きすぎるので書かなかった"
+      "hiyoko X: この7日の投稿の数が取れなかった（フォロワーは記録）",
+      "hiyoko YouTube: 前回 99 → 今回 19。差が大きすぎるので書かなかった",
+      "nacha X: この7日の投稿の数が取れなかった（フォロワーは記録）"
     ]
   }
 }
