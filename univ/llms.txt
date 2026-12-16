@@ -2,11 +2,12 @@
 
 > An online university where every course starts from a real story: liberal arts, psychology, philosophy, AI, Korea/Japan/China studies, and English. It opens in March 2027 and is in pre-open now (credits carry over). Motto: Lux et Nexus. Run by one person. No ads, no tracking.
 
-Towana University is a web app at https://towananika.github.io/univ/. Lessons are short rounds played in the browser. The university site is in Japanese. Liberal-arts courses can be read in Japanese or English; language departments are taught in the language being learned. Anyone may study, with or without signing in. Without signing in, records stay in the learner's own browser.
+Towana University (とわな大学) is a web app at https://towananika.github.io/univ/. Lessons are short rounds played in the browser. The university site is in Japanese. Liberal-arts courses can be read in Japanese or English; language departments are taught in the language being learned. Anyone may study, with or without signing in. Without signing in, records stay in the learner's own browser.
 
 ## What you can read
-- [Course Catalog](https://towananika.github.io/univ/catalog/): the Department of English courses, with level, credits, outcomes, lessons and grading (other faculties: [Faculties and departments](https://towananika.github.io/univ/academics/))
-- [catalog.json](https://towananika.github.io/univ/catalog.json): the same catalog as JSON (80 courses, 12 open)
+- [Course Catalog](https://towananika.github.io/univ/catalog/): every open course by faculty and department, with credits, year, category, outcomes, lectures and grading (in Japanese)
+- [catalog.json](https://towananika.github.io/univ/catalog.json): the same catalog as JSON, with English titles and outcomes (99 open courses, 1386 lectures)
+- [Faculties and departments](https://towananika.github.io/univ/academics/)
 - [Terms of Use](https://towananika.github.io/univ/terms/)
 - [Privacy Policy](https://towananika.github.io/univ/privacy/)
 - [Academic Integrity Policy](https://towananika.github.io/univ/integrity/)
