@@ -1,73 +1,73 @@
 {
-  "updated": "2026-12-16T03:15:27+09:00",
+  "updated": "2026-12-16T19:57:43+09:00",
   "source": "open.er-api.com",
   "hasCash": false,
   "note": "KRW建て。unit 単位あたりの韓国ウォン。この取得元では基準レートのみ。現金の売買レートは入らない。",
   "rates": {
     "USD": {
       "unit": 1,
-      "base": 1324.5,
+      "base": 1340.48,
       "cashBuy": null,
       "cashSell": null,
       "ttBuy": null,
       "ttSell": null,
       "name": "미국 달러",
-      "date": "15 Dec 2026",
+      "date": "16 Dec 2026",
       "time": ""
     },
     "JPY": {
       "unit": 100,
-      "base": 818.99,
+      "base": 827.52,
       "cashBuy": null,
       "cashSell": null,
       "ttBuy": null,
       "ttSell": null,
       "name": "일본 옌",
-      "date": "15 Dec 2026",
+      "date": "16 Dec 2026",
       "time": ""
     },
     "EUR": {
       "unit": 1,
-      "base": 1426.53,
+      "base": 1440.92,
       "cashBuy": null,
       "cashSell": null,
       "ttBuy": null,
       "ttSell": null,
       "name": "유로",
-      "date": "15 Dec 2026",
+      "date": "16 Dec 2026",
       "time": ""
     },
     "CNY": {
       "unit": 1,
-      "base": 197.9,
+      "base": 197.98,
       "cashBuy": null,
       "cashSell": null,
       "ttBuy": null,
       "ttSell": null,
       "name": "중국 위안",
-      "date": "15 Dec 2026",
+      "date": "16 Dec 2026",
       "time": ""
     },
     "GBP": {
       "unit": 1,
-      "base": 1703.58,
+      "base": 1721.17,
       "cashBuy": null,
       "cashSell": null,
       "ttBuy": null,
       "ttSell": null,
       "name": "영국 파운드",
-      "date": "15 Dec 2026",
+      "date": "16 Dec 2026",
       "time": ""
     },
     "AUD": {
       "unit": 1,
-      "base": 856.9,
+      "base": 863.56,
       "cashBuy": null,
       "cashSell": null,
       "ttBuy": null,
       "ttSell": null,
       "name": "호주 달러",
-      "date": "15 Dec 2026",
+      "date": "16 Dec 2026",
       "time": ""
     }
   },
@@ -856,47 +856,47 @@
     {
       "date": "2026-12-16",
       "base": {
-        "USD": 1324.5,
-        "JPY": 818.99,
-        "EUR": 1426.53,
-        "CNY": 197.9,
-        "GBP": 1703.58,
-        "AUD": 856.9
+        "USD": 1340.48,
+        "JPY": 827.52,
+        "EUR": 1440.92,
+        "CNY": 197.98,
+        "GBP": 1721.17,
+        "AUD": 863.56
       }
     }
   ],
   "yields": {
     "kr": {
-      "date": "20261214",
+      "date": "20261216",
       "source": "BOK ECOS 817Y002",
       "curve": {
-        "1": 3.661,
-        "2": 3.662,
-        "3": 3.558,
-        "5": 3.593,
-        "10": 3.623,
-        "20": 3.819,
-        "30": 3.782
+        "1": 3.638,
+        "2": 3.596,
+        "3": 3.475,
+        "5": 3.515,
+        "10": 3.573,
+        "20": 3.814,
+        "30": 3.799
       }
     },
     "us": {
-      "date": "12/14/2026",
+      "date": "12/15/2026",
       "source": "US Treasury daily yield curve",
       "curve": {
-        "1": 4.69,
-        "2": 4.72,
-        "3": 4.7,
-        "5": 4.7,
-        "7": 4.76,
-        "10": 4.86,
-        "20": 5.28,
+        "1": 4.67,
+        "2": 4.67,
+        "3": 4.66,
+        "5": 4.66,
+        "7": 4.73,
+        "10": 4.84,
+        "20": 5.27,
         "30": 5.24
       }
     },
-    "updated": "2026-12-16T03:20:48+09:00"
+    "updated": "2026-12-16T19:57:45+09:00"
   },
   "stocks": {
-    "updated": "2026-12-16T03:20:48+09:00",
+    "updated": "2026-12-16T19:57:47+09:00",
     "source": "Yahoo Finance (adjclose)",
     "note": "배당 포함. 과거 실적이며 미래 수익률이 아니다. 기간에 따라 크게 달라진다.",
     "items": [
@@ -904,30 +904,30 @@
         "sym": "069500.KS",
         "name": "KOSPI200 (KODEX 200)",
         "cagr": {
-          "1": 1.06,
-          "3": 34.08,
-          "5": 18.61,
-          "10": 13.24
+          "1": 2.09,
+          "3": 34.54,
+          "5": 18.85,
+          "10": 13.36
         }
       },
       {
         "sym": "005930.KS",
         "name": "삼성전자",
         "cagr": {
-          "1": 9.18,
-          "3": 36.0,
-          "5": 21.15,
-          "10": 18.77
+          "1": 10.64,
+          "3": 36.61,
+          "5": 21.47,
+          "10": 18.93
         }
       },
       {
         "sym": "360750.KS",
         "name": "미국 S&P500 (TIGER)",
         "cagr": {
-          "1": -4.24,
-          "3": 13.97,
-          "5": 13.35,
-          "10": 15.74
+          "1": -5.22,
+          "3": 13.58,
+          "5": 13.12,
+          "10": 15.56
         }
       }
     ]
