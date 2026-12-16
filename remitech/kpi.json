@@ -6295,6 +6295,15 @@
     },
     {
       "date": "2026-12-16",
+      "channel": "hiyoko",
+      "platform": "YT",
+      "followers": 99,
+      "videos": 228,
+      "views": 58829,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-16",
       "channel": "nacha",
       "platform": "TT",
       "followers": 56,
@@ -6308,9 +6317,6 @@
       "platform": "X",
       "followers": 123,
       "following": 70,
-      "views7": 534,
-      "eng7": 43,
-      "posts7": 7,
       "source": "auto"
     },
     {
@@ -6338,8 +6344,8 @@
       "channel": "ret",
       "platform": "X",
       "followers": 372,
-      "following": 2165,
-      "views7": 26,
+      "following": 2164,
+      "views7": 30,
       "eng7": 2,
       "posts7": 1,
       "source": "auto"
@@ -6350,10 +6356,13 @@
       "platform": "X",
       "followers": 33,
       "following": 22,
+      "views7": 54,
+      "eng7": 5,
+      "posts7": 2,
       "source": "auto"
     }
   ],
-  "updated": "2026-12-16T04:48:05.776502+00:00",
+  "updated": "2026-12-16T09:53:44.123832+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
@@ -6363,13 +6372,12 @@
     ]
   },
   "daily": {
-    "ran": "2026-12-16T13:44:52+09:00",
-    "ok": 7,
+    "ran": "2026-12-16T18:51:32+09:00",
+    "ok": 8,
     "failed": [
       "hiyoko X: この7日の投稿の数が取れなかった（フォロワーは記録）",
-      "hiyoko YouTube: 前回 99 → 今回 19。差が大きすぎるので書かなかった",
-      "yuyu X: この7日の投稿の数が取れなかった（フォロワーは記録）",
-      "ret X: 取れなかった（api.fxtwitter.com HTTP Error 404: Not Found; api.fxtwitter.com HTTP Error 404: Not Found; api.vxtwitter.com HTTP Error 500: Internal Server Error）"
+      "nacha X: この7日の投稿の数が取れなかった（フォロワーは記録）",
+      "reel X: 取れなかった（api.fxtwitter.com HTTP Error 404: Not Found; api.fxtwitter.com HTTP Error 404: Not Found; api.vxtwitter.com HTTP Error 500: Internal Server Error）"
     ]
   }
 }
