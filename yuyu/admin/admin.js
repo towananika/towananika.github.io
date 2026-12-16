@@ -8,6 +8,7 @@ import '/triathlon/login/auth.js?v=0.28';
 const gate = document.getElementById('gate'), body = document.getElementById('admin-body');
 const $ = id => document.getElementById(id);
 const LS_MD = 'yuyu-admin-md', LS_MARKS = 'yuyu-admin-marks';
+const BOOK = (() => { try { return (lsGet('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/book'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/book'; } })();
 const SITE = (window.YUYU_MDS || []).slice(-1)[0] || null;   // サイトに入っている md（いちばん新しい月）
 // サイトの md の版（中身から作る印）。編集を始めたときの版と違えば、サイトの方が新しい
 const ver = t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
@@ -61,6 +62,51 @@ async function setMark(key, on) {
   if (on) MARKS[key] = Date.now(); else delete MARKS[key];
   if (!lsSet(LS_MARKS, JSON.stringify(MARKS))) return 'このブラウザに保存できません';
   return null;
+}
+function padDate(id) {
+  const [y, m, d] = id.split('-');
+  return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+function todayIso() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+async function syncBookMark(id, sn, on) {
+  const tk = window.triToken ? await window.triToken().catch(() => null) : null;
+  if (!tk) return;
+  const date = padDate(id), pfs = sn.k === 'x' ? ['X'] : ['IG', 'FB'];
+  const post = body => fetch(BOOK, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify(body) }).catch(() => null);
+  await Promise.all([
+    ...pfs.map(pf => post({ kind: 's', key: `yuyu|${date}|${pf}|09:00`, value: { scheduled: on, reply: false, replyAt: '', status: '', skip: false } })),
+    post({ kind: 'm', key: `ok|yuyu|${date}|${pfs[0]}|09:00`, value: on ? `owner:${todayIso()}` : '' })
+  ]);
+}
+async function pullBookMarks() {
+  try {
+    const res = await fetch(BOOK, { cache: 'no-store' });
+    if (!res.ok) return;
+    const bk = await res.json(), slots = (bk && bk.slots) || {};
+    const { year, posts } = window.YuyuPosts.parsePosts(MD);
+    let changed = false;
+    for (const p of posts) {
+      const id = `${year}-${p.month}-${p.day}`, date = padDate(id);
+      const sx = slots[`yuyu|${date}|X|09:00`];
+      if (sx) {
+        const on = !!(sx.scheduled || sx.posted);
+        if (on && !MARKS[`${id}:x`]) { MARKS[`${id}:x`] = Date.now(); changed = true; }
+        else if (!on && MARKS[`${id}:x`]) { delete MARKS[`${id}:x`]; changed = true; }
+      }
+      const sig = slots[`yuyu|${date}|IG|09:00`], sfb = slots[`yuyu|${date}|FB|09:00`];
+      if (sig || sfb) {
+        const on = !!(sig && (sig.scheduled || sig.posted) && sfb && (sfb.scheduled || sfb.posted));
+        for (const k of ['ig', 'fb']) {
+          if (on && !MARKS[`${id}:${k}`]) { MARKS[`${id}:${k}`] = Date.now(); changed = true; }
+          else if (!on && MARKS[`${id}:${k}`]) { delete MARKS[`${id}:${k}`]; changed = true; }
+        }
+      }
+    }
+    if (changed) { lsSet(LS_MARKS, JSON.stringify(MARKS)); drawPosts(); }
+  } catch { /* オフライン時はローカルのまま */ }
 }
 const hm = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
@@ -159,6 +205,7 @@ function snsStep(i, sn, text, prevText, id) {
       const e = await setMark(`${id}:${k}`, !on);
       if (e) { b.disabled = false; b.textContent = e; return; }
     }
+    await syncBookMark(id, sn, !on);
     drawPosts();
   };
   row.append(b); s.append(row);
@@ -413,6 +460,7 @@ function start() {
   MD = EDITED ? EDITED.md : SITE ? SITE.md : '';
   if ($('mode')) $('mode').hidden = true;
   drawDoc();
+  pullBookMarks();
   if (moved && $('doc-note')) $('doc-note').textContent = 'サイトの md が新しくなったので、そちらを表示しています（このブラウザでの前の編集は控えに残しました）';
   gate.hidden = true; body.hidden = false;
 }
