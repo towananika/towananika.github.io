@@ -26,8 +26,8 @@
   "editions": "Course content may change once a month (edition YYYY-MM); goals and the pass mark never change."
  },
  "counts": {
-  "courses": 99,
-  "lectures": 1386,
+  "courses": 100,
+  "lectures": 1400,
   "faculties": 5,
   "departments": 18
  },
@@ -1094,6 +1094,50 @@
         "1秒を44100に切る理由",
         "惑星の和音：ケプラーの夢と本物の共鳴",
         "音楽は数だけでできているか"
+       ],
+       "grading": {
+        "finalExam": 100,
+        "lectureQuizzes": "practice (80% passes a lecture)"
+       }
+      },
+      {
+       "id": "las295",
+       "code": "LAS 295",
+       "title": "自由七科で今を読む",
+       "titleEn": "Reading Today with the Seven Liberal Arts",
+       "credits": 3,
+       "category": "教養",
+       "year": 2,
+       "edition": "2026-12",
+       "status": "open",
+       "description": "自由七科の仕上げ。古い7つの道具を、今の場面にそのまま使う（七科の中身のくり返しではなく、組み合わせて使う）。七つの道具で今日を読む、1つのコンマで決まった最高裁、見出しと広告の「だから」、広がる投稿のしくみ、AIの答えの確かめ方、平均と%のわな、ピザと画面と地図の大きさ、くり返しが重なるときと共鳴、地図の青い点と相対性、グラフの軸、うわさの確かめ方、決める前の表、1本のチョークからの説明、だれもが判断する時代の自分の七科。各講に「今につなぐ」、最後に科目のレポート。14講。",
+       "outcomes": [
+        "Use grammar, logic and rhetoric to read modern texts such as rules, headlines, posts and AI answers",
+        "Apply arithmetic, geometry, music and astronomy to averages, sizes, cycles and time in daily life",
+        "Combine several of the seven arts to check graphs and rumors and to weigh decisions",
+        "Explain an everyday scene with the seven arts and judge what they can and cannot settle"
+       ],
+       "outcomesJa": [
+        "文法・論理・修辞を使って、決まり・見出し・投稿・AIの答えのような今の文章を読める",
+        "算術・幾何・音楽・天文を、暮らしの平均・大きさ・くり返し・時刻に使える",
+        "七科をいくつか組み合わせて、グラフとうわさを確かめ、決定に重みをつけられる",
+        "ふだんの場面を七科で説明し、七科で決められることと決められないことを判断できる"
+       ],
+       "lectures": [
+        "七つの道具で今日を読む",
+        "文法で読む：ひとつのコンマと最高裁",
+        "論理で読む：見出しと広告の「だから」",
+        "修辞で読む：広がる投稿のしくみ",
+        "三科で読む：AIの答えを確かめる",
+        "算術で読む：平均と%のわな",
+        "幾何で読む：大きさのくらべ方",
+        "音楽で読む：くり返しが重なるとき",
+        "天文で読む：地図の青い点と時刻",
+        "四科で読む：グラフの形より軸を先に",
+        "七科でうわさを確かめる",
+        "七科で決める：選ぶ前に表をかく",
+        "七科で説明する：1本のチョークから",
+        "自分の七科：だれもが判断する時代に"
        ],
        "grading": {
         "finalExam": 100,
