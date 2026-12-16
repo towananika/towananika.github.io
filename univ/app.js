@@ -1604,7 +1604,7 @@
       const d = semNo(x.l) - cur;
       return (x.sj.cat === 'req' || gen7Of(x.sj) ? 100 : 50) + (x.sj.core ? 10 : 0) - (d === 0 ? 0 : d < 0 ? 10 * -d - 5 : 60 * d) + (sjState(p, x.sj) === 'F' ? 20 : 0) + (weak.includes(skillOfSj(x.sj)) ? 8 : 0) + goalFit(x.sj) - (x.sj.xl ? 500 : 0) + (b2first && x.lv === 'B2' ? 40 : 0);   // C1 の前に B2：3年でも B2 の科目を先に
     };
-    return regChoices(p).filter(x => !x.sj.xl).sort((a, b) => score(b) - score(a)).slice(0, MAX_COURSES).map(x => x.sj.id);   // 6科目（18単位）。2026-12-03 ひびき「学期で基本6つ」
+    return regChoices(p).filter(x => !x.sj.xl && !x.sj.endEd).sort((a, b) => score(b) - score(a)).slice(0, MAX_COURSES).map(x => x.sj.id);   // 閉講が決まった科目（endEd）は自分でえらぶ時だけ（2026-12-16 総レビュー：HUM 100 と PSY 101 が両方入っていた）   // 6科目（18単位）。2026-12-03 ひびき「学期で基本6つ」
   }
   function enroll(p, year) {   // 入学：入る学年より前の学期は「入学時に認定」。3年から入る人は編入と同じ扱い
     const r = regOf(p);
@@ -4700,7 +4700,8 @@
         ${ph === 'xfer' || ph === 'ext' ? uniHome(p, unitCard, null) : ''}
         <button class="addcrs" id="toReg2">＋ ${t('科目を追加・変更')}</button>
         ${p.id === UNI ? `<p class="small dtree"><a href="${urlOf('tree')}">🌳 ${t('教養学ツリーで、自分の進み方を見る')} →</a></p>` : ''}
-      </section>`;
+        ${window.TW_DASH ? `<p class="small dtree"><a href="${urlOf('dash')}">📊 ${t('ダッシュボード')}</a> · <a href="${urlOf('know')}">📚 ${t('ライブラリ')}</a>${window.TW_LAB ? ` · <a href="${urlOf('lab')}">🧪 ${t('研究・実践')}</a>` : ''}</p>` : ''}
+      </section>`;   // 2026-12-16 総レビュー：大学の学生には入口がなかった
     delete S.liveNote;   // 一度見せたら消す
     // 今日のタブは科目だけ（2026-12-05 ひびき「学習ページで科目以外は削除していいのでは？」）：次の授業・今日の復習・科目。今週・目標・単位は成績のタブ（progHtml）へ
     const $ = id => document.getElementById(id);
@@ -5086,6 +5087,7 @@
     if (PAGE === 'univ' && !k && ok) return location.replace(urlOf('home'));   // 入学している人が /univ/ を開くと学習ページへ
     // 学習ページは入学した学生だけ。まだの人は入学のページへ（2026-12-06 ひびき「入学ページと学習ページを区分する」）
     if (PAGE === 'learn' && !ok && !['mypage', 'aptitude'].includes(k)) return location.replace(urlOf('admissions'));
+    try { document.documentElement.lang = PAGE === 'learn' && !UPG.includes(k) ? uiLang() : 'ja'; } catch (er) { /* なし */ }   // 2026-12-16 総レビュー：大学のサイトは日本語、学習ページは画面の言語（ja/en）を html の lang に。読み上げ・検索のため
     routing = true;
     if (ok) { try { exmSync(p); } catch (e) { /* なし */ } }   // 講ごとの免除（覚えている講）を、ページを出す前に
     try {
@@ -6505,6 +6507,7 @@
         <span class="small">${u ? t('ログイン中') + ' · ' + cloudLine(ls.state) : t('ログインしていません') + ' · ' + t('記録はこの端末だけ')}</span></div></div>
       ${!u ? `<div class="umlogin">${mi('login', '🔑', t('ログイン・登録'))}</div>` : ''}
       <div class="umg">${uni && r.term ? mi('home', '🏠', t('マイ学習')) : ''}${mi('mypage', '👤', t('マイページ'))}${uni && r.term ? mi('transcript', '📄', grName()) : ''}</div>
+      ${uni && r.term && window.TW_DASH ? `<div class="umg">${mi('dash', '📊', t('ダッシュボード'))}${window.TW_KNOW ? mi('know', '📚', t('ライブラリ')) : ''}${window.TW_LAB ? mi('lab', '🧪', t('研究・実践')) : ''}</div>` : ''}
       ${rv || trvN || (inLearn && hasRand(p)) ? `<div class="umg">${rv || trvN ? mi('review', '🔁', t('今日の復習'), `<span class="mb">${trvN || rv}</span>`) : ''}${inLearn && hasRand(p) ? mi('random', '🎲', t('ランダム勉強')) : ''}</div>` : ''}
       <div class="umg"><p class="umt">${t('設定')}</p>
         <button class="mi" role="menuitemcheckbox" aria-checked="${S.sound ? 'true' : 'false'}" data-um="sound"><span class="mic" aria-hidden="true">${S.sound ? '🔔' : '🔕'}</span><span class="ml">${t('効果音')}</span><span class="sw ${S.sound ? 'on' : ''}" aria-hidden="true"><i></i></span></button>
@@ -6540,6 +6543,7 @@
     else if (k === 'home') home();
     else if (k === 'transcript') transcript();
     else if (k === 'review') { if (PAGE === 'learn') reviewPage(); else location.assign(urlOf('review')); }
+    else if (k === 'dash' || k === 'know' || k === 'lab') { if (PAGE === 'learn') (k === 'dash' ? dashPage() : k === 'know' ? knowPage('find') : labPage('sim')); else location.assign(urlOf(k)); }
     else if (k === 'map') { if (PAGE === 'learn') mapPage(); else location.assign(urlOf('map')); }
     else if (k === 'random') randomScreen();
     else if (k === 'install') { const ev = installEvt; installEvt = null; if (ev) ev.prompt(); }

@@ -1,11 +1,11 @@
 # Towana University
 
-> A free online school for languages. The Department of English takes learners from zero (A1) to B2 in two years, and to C1 in four. Motto: Lux et Nexus. Run by one person. No ads, no tracking.
+> An online university where every course starts from a real story: liberal arts, psychology, philosophy, AI, Korea/Japan/China studies, and English. It opens in March 2027 and is in pre-open now (credits carry over). Motto: Lux et Nexus. Run by one person. No ads, no tracking.
 
-Towana University is a web app at https://towananika.github.io/univ/. Lessons are short rounds played in the browser. The whole school is taught in English. Anyone may study, with or without signing in. Without signing in, records stay in the learner's own browser.
+Towana University is a web app at https://towananika.github.io/univ/. Lessons are short rounds played in the browser. The university site is in Japanese. Liberal-arts courses can be read in Japanese or English; language departments are taught in the language being learned. Anyone may study, with or without signing in. Without signing in, records stay in the learner's own browser.
 
 ## What you can read
-- [Course Catalog](https://towananika.github.io/univ/catalog/): every course, its level, credits, outcomes, lessons and grading
+- [Course Catalog](https://towananika.github.io/univ/catalog/): the Department of English courses, with level, credits, outcomes, lessons and grading (other faculties: [Faculties and departments](https://towananika.github.io/univ/academics/))
 - [catalog.json](https://towananika.github.io/univ/catalog.json): the same catalog as JSON (80 courses, 12 open)
 - [Terms of Use](https://towananika.github.io/univ/terms/)
 - [Privacy Policy](https://towananika.github.io/univ/privacy/)
@@ -18,8 +18,8 @@ Towana University is a web app at https://towananika.github.io/univ/. Lessons ar
 - Towana is not an accredited university. Its credits and degrees are its own records of learning.
 
 ## Facts
-- Terms: 8 (Fall and Spring). We suggest 6 courses (18 credits) a term; 15 credits keeps you on time, 18 is the most.
-- Degrees: Associate of Arts in English (60 credits), Bachelor of Arts in English (120 credits).
-- Levels: Year 1 A1 to A2, Year 2 B1 to B2, Year 3 C1, Year 4 C1+ (specialist English and a senior thesis).
+- Calendar: quarters (Fall 9/22–12/12, Winter 1/5–3/20, Spring 3/30–6/12, Summer 6/22–8/22). A study term runs through two quarters. Up to 6 courses (18 credits) a term.
+- Degrees: bachelor's only, 120 credits (30 general education, the rest major and optional minor). Courses with 14 or more lectures give credit.
+- Department of English levels: Year 1 A1 to A2, Year 2 B1 to B2, Year 3 C1, Year 4 C1+ (specialist English and a senior thesis).
 - Pass mark: 80 (B-). A 93, A- 90, B+ 87, B 83.
-- Cost: free.
+- Cost: listed fees (application $15, enrollment $25, tuition $300 a term) are all waived or refunded, so learners pay $0.
