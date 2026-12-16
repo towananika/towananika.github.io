@@ -6360,9 +6360,91 @@
       "eng7": 5,
       "posts7": 2,
       "source": "auto"
+    },
+    {
+      "date": "2026-12-17",
+      "channel": "hiyoko",
+      "platform": "TT",
+      "followers": 193,
+      "hearts": 2294,
+      "videos": 220,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-17",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 402,
+      "following": 293,
+      "views7": 1469,
+      "eng7": 140,
+      "posts7": 14,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-17",
+      "channel": "nacha",
+      "platform": "TT",
+      "followers": 56,
+      "hearts": 3712,
+      "videos": 168,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-17",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 141,
+      "following": 111,
+      "views7": 498,
+      "eng7": 41,
+      "posts7": 7,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-17",
+      "channel": "nacha",
+      "platform": "YT",
+      "followers": 32,
+      "videos": 167,
+      "views": 21451,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-17",
+      "channel": "reel",
+      "platform": "X",
+      "followers": 773,
+      "following": 837,
+      "views7": 133,
+      "eng7": 18,
+      "posts7": 7,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-17",
+      "channel": "ret",
+      "platform": "X",
+      "followers": 372,
+      "following": 2164,
+      "views7": 30,
+      "eng7": 2,
+      "posts7": 1,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-17",
+      "channel": "yuyu",
+      "platform": "X",
+      "followers": 33,
+      "following": 22,
+      "views7": 54,
+      "eng7": 5,
+      "posts7": 2,
+      "source": "auto"
     }
   ],
-  "updated": "2026-12-16T09:53:44.123832+00:00",
+  "updated": "2026-12-16T19:55:51.153136+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
@@ -6372,12 +6454,10 @@
     ]
   },
   "daily": {
-    "ran": "2026-12-16T18:51:32+09:00",
+    "ran": "2026-12-17T04:55:31+09:00",
     "ok": 8,
     "failed": [
-      "hiyoko X: この7日の投稿の数が取れなかった（フォロワーは記録）",
-      "nacha X: この7日の投稿の数が取れなかった（フォロワーは記録）",
-      "reel X: 取れなかった（api.fxtwitter.com HTTP Error 404: Not Found; api.fxtwitter.com HTTP Error 404: Not Found; api.vxtwitter.com HTTP Error 500: Internal Server Error）"
+      "hiyoko YouTube: 前回 99 → 今回 19。差が大きすぎるので書かなかった"
     ]
   }
 }
