@@ -14,7 +14,7 @@ const txt = v => [v].flat(3).filter(x => typeof x === 'string').join(' ');
 const jaN = v => txt(v).replace(/\s/g, '').length, enN = v => txt(v).split(/\s+/).filter(Boolean).length;
 function size(u) {
   const f = F[u.id] || {}, j = J[u.id];
-  return { en: enN(u.text), enX: enN([f.b, f.s, f.pre, f.tr]), ja: j ? jaN(j.x) : null, jaX: j ? jaN([f.bj, f.sj, f.prej, f.trj]) : null, q: (u.qs || []).length, k: (f.k || []).length };
+  return { en: enN(u.text), enX: enN([f.b, f.s, f.pre, f.tr, f.now]), ja: j ? jaN(j.x) : null, jaX: j ? jaN([f.bj, f.sj, f.prej, f.trj, f.nowj]) : null, q: (u.qs || []).length, k: (f.k || []).length };
 }
 function check(s, easy) {   // 合わないところ
   const bad = [], en = easy ? STD.enA : STD.en;

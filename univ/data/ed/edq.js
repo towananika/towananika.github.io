@@ -58,6 +58,15 @@
     if (!each(id, ed, u => { const r = (en || {})[u.id]; return r ? Object.assign({}, u, { qs: (u.qs || []).map((q, i) => r[i] ? Object.assign(qOf(r[i]), { star: q.star || 3 }) : q) }) : u; })) return;
     Object.entries(ja || {}).forEach(([k, rj]) => { if (JA[k] && JA[k].q && (en || {})[k]) JA[k] = Object.assign({}, JA[k], { q: JA[k].q.map((x, i) => rj[i] ? rj[i].slice(0, 4) : x) }); });
   };
+  // まちがいの選択肢だけを次の版で書きかえる（2026-12-16、自由七科の中身の質：正解がいちばん長い問いが7〜9割あり、読まずに「長いのを選ぶ」で点がとれた）。
+  // 問いと答えと「なぜ」はそのまま。TW_EDB(科目id, '2027-02', { 講id: { q: { 番号: [ちがう答え…] }, x: { 番号: [ちがう答え…] } } }, { 講id: 同じ形（日本語） })
+  // q＝講の問い（u.qs・LA_JA.q）、x＝期末だけの初見の問い（u.fx・LA_JA.fx）。前の版の学生には前の選択肢（snap）
+  window.TW_EDB = (id, ed, en, ja) => {
+    const JA = window.LA_JA = window.LA_JA || {}, rep = (arr, m) => (arr || []).map((q, i) => m && m[i] ? Object.assign({}, q, { bad: m[i] }) : q);
+    if (!each(id, ed, u => { const r = (en || {})[u.id]; return r ? Object.assign({}, u, { qs: rep(u.qs, r.q) }, u.fx ? { fx: rep(u.fx, r.x) } : {}) : u; })) return;
+    const repJ = (arr, m) => (arr || []).map((x, i) => m && m[i] && x ? [x[0], x[1], m[i]].concat(x.slice(3)) : x);
+    Object.entries(ja || {}).forEach(([k, r]) => { if (JA[k]) JA[k] = Object.assign({}, JA[k], r.q && JA[k].q ? { q: repJ(JA[k].q, r.q) } : {}, r.x && JA[k].fx ? { fx: repJ(JA[k].fx, r.x) } : {}); });
+  };
   window.TW_EDW = (id, ed, en, ja) => {
     const JA = window.LA_JA = window.LA_JA || {};
     if (!each(id, ed, u => { const w = (en || {})[u.id]; return w ? Object.assign({}, u, { qs: (u.qs || []).map((q, i) => w[i] ? Object.assign({}, q, { why: w[i] }) : q) }) : u; })) return;

@@ -2687,6 +2687,11 @@ body.tabbed main:not(:has(.cta)) { padding-bottom: calc(72px + env(safe-area-ins
 .wrrb { margin: 0; padding-left: 20px; } .wrrb li { margin: 6px 0; } .wrrb li > span:first-child { display: block; }
 .wrsc { display: inline-flex; gap: 6px; margin-top: 4px; } .wrsc button { font: inherit; font-size: 14px; padding: 4px 12px; border-radius: 99px; border: 1px solid var(--line, #ccd); background: transparent; color: inherit; cursor: pointer; }
 .wrsc button.on { background: var(--sea, #215187); border-color: var(--sea, #215187); color: #fff; }
+.nowbox { border-left: 4px solid var(--sea); }
+.nowbox p { margin: 6px 0; line-height: 1.7; }
+.ppbox > summary { cursor: pointer; list-style: revert; font-size: 17px; padding: 2px 0; }
+.ppbox textarea { width: 100%; box-sizing: border-box; font: inherit; line-height: 1.7; }
+.ppbox .ppa > summary { cursor: pointer; font-weight: 700; margin: 6px 0; }
 .wrtm { padding: 10px; border-radius: 10px; background: var(--fill, #f2f4f8); }
 .wrrow .go { width: auto; flex: 0 0 auto; padding: 8px 20px; margin: 0; }
 /* 講ごとの免除と学習データ（2026-12-12 ひびき「メインとしては講義の章単位で免除ができるようにしよ」） */
