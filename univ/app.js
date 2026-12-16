@@ -3271,7 +3271,8 @@
     else if (mode === 'pre') { const a = document.getElementById('again'), u1 = (fsj.units || []).find(u => unitOpen(u)); a.textContent = u1 ? '▶ ' + t('第{0}講', 1) + ' ' + nm(u1) : t('科目のページへ'); a.onclick = () => u1 ? startUnit(u1.id) : courseScreen(fsj.id); const hm2 = document.getElementById('home'); if (hm2) { hm2.textContent = t('科目のページへ'); hm2.onclick = () => courseScreen(fsj.id); } }
     else if (mode === 'final') {
       const a = document.getElementById('again');
-      if (fin.ok || !fin.left) { a.textContent = t('ホームへ'); a.onclick = home; }
+      if (fin.ok) { a.textContent = '📄 ' + t('成績を見る'); a.onclick = transcript; }   // 2026-12-16 ひびき「期末テストでボタンがどっちもホームになっているバグ」：左は ホームへ、右は成績へ
+      else if (!fin.left) { a.textContent = t('科目のページへ'); a.onclick = () => courseScreen(fsj.id); }
       else { const weakG = fin.goals.map((g, i) => g[1] < g[2] ? i : -1).filter(i => i >= 0); a.textContent = t('弱い目標を復習'); a.onclick = () => startGoalReview(fsj.id, weakG); }
     }
     else document.getElementById('again').onclick = () => mode === 'unit' ? (star >= 2 ? (nextU ? startUnit(nextU.id) : home()) : startUnit(unit.id)) : mode === 'test' ? startTest(lvl.id) : (reviewList().length ? startReview() : home());

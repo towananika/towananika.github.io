@@ -529,7 +529,7 @@ Object.assign(window.LANG_UI.en, {   // 期末の準備（2026-12-05）
   'はじめの力チェック': 'Starting check', 'はじめの力 {0} 点（成績には入りません）': 'Starting point: {0} points (not graded)',
   'いまの力の記録です。期末のあと、ここからどれだけ伸びたかを見せます。知らなかった問いは、これから講で学びます。': 'This records where you start. After the final, you will see how much you grew. What you did not know yet, the lectures will teach.',
   '学ぶ前に、いまの力を {0} 問で記録します（約{1}分・成績に入りません）。期末のあと、どれだけ伸びたかが分かります。': 'Before you study, record where you start with {0} questions (about {1} min, not graded). After the final, you will see how much you grew.',
-  '科目のページへ': 'To the course page',
+  '科目のページへ': 'To the course page', '成績を見る': 'See my grades',
   'なぜ': 'Why',
   '原典：': 'Sources: ',
   '目標ごとに一部は、初めて見る場面で使う問いです（練習には出ません）。': 'For each goal, some questions use a new situation you have not seen (they never appear in practice).',
