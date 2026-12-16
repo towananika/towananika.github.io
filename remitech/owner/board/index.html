@@ -463,7 +463,7 @@ async function syncLocal() {
   if (!fresh || !hubOk || general || synced) return;
   synced = true;
   const want = [];
-  const add = (ch, r, date) => { if (!canEdit(ch, r)) return; for (const pf of r.platforms || ['X']) { const k = `${ch}|${date}|${pf}|${timeOn(ch, r, date)}`; if (!slots[k]) want.push(k); } };
+  const add = (ch, r, date) => { if (!canEdit(ch, r)) return; for (const pf of r.platforms || ['X']) { const k = `${ch}|${date}|${pf}|${timeOn(ch, r, date)}`; if (!slots[k]) want.push({ ch, r, date, k }); } };
   const igs = rowsOf('reel').find((r) => (r.platforms || [])[0] === 'IGS');
   if (igs) for (const [k, p] of Object.entries(local)) {
     if (!k.startsWith('IG|') || !p || !(p.st === 'booked' || p.st === 'done' || p.story)) continue;
@@ -472,9 +472,14 @@ async function syncLocal() {
   const yx = rowsOf('yuyu').find((r) => (r.platforms || []).includes('X')), ym = rowsOf('yuyu').find((r) => !(r.platforms || []).includes('X'));
   for (const [date, v] of Object.entries(yuyu.days || {})) { if (v.x && yx) add('yuyu', yx, date); if (v.meta && ym) add('yuyu', ym, date); }
   let n = 0;
-  for (const k of want.slice(0, 60)) {
+  for (const item of want.slice(0, 60)) {
+    const k = item.k;
     if (await bookPost({ kind: 's', key: k, value: { scheduled: true, reply: false, replyAt: '', status: '', skip: false } })) break;
     slots[k] = { scheduled: true, reply: false, replyAt: '', status: '', skip: false }; n++;
+    if (item.ch === 'yuyu' && green()) {
+      const ok = 'ok|' + slotKeyOf(item.ch, item.r, item.date);
+      if (!memos[ok]) { const v = fixMark(); if (!(await postMemo(ok, v))) memos[ok] = v; }
+    }
   }
   if (n) patch();
 }
@@ -825,6 +830,7 @@ async function toggle(btn) {
   const ok = 'ok|' + slotKeyOf(ch, r, date), okBefore = memos[ok];
   keys.forEach((k) => { slots[k] = { ...(slots[k] || {}), scheduled: on, skip: false }; });  // 先に画面を変える
   if (own || !on) memos[ok] = on ? fixMark() : '';
+  if (ch === 'yuyu') mirrorYuyuMark(date, pfs, on);
   patch();
   let err = '';
   for (const k of keys) {
@@ -849,6 +855,15 @@ const clearWip = (ch, r, date) => { const k = 'wip|' + slotKeyOf(ch, r, date); i
 const postMemo = async (key, value) => {
   return bookPost({ kind: 'm', key, value });
 };
+function mirrorYuyuMark(date, pfs, on) {
+  try {
+    const marks = JSON.parse(localStorage.getItem('yuyu-admin-marks') || '{}') || {};
+    const id = `${+date.slice(0, 4)}-${+date.slice(5, 7)}-${+date.slice(8, 10)}`;
+    const ks = pfs.includes('X') ? ['x'] : ['ig', 'fb'];
+    for (const k of ks) { if (on) marks[`${id}:${k}`] = Date.now(); else delete marks[`${id}:${k}`]; }
+    localStorage.setItem('yuyu-admin-marks', JSON.stringify(marks));
+  } catch {}
+}
 // 仮チェックを確定（オーナーだけ）：memos「ok|枠の鍵」に「owner:日付」を書く
 async function confirmSlots(list) {
   if (!green() || !list.length) return;
@@ -1121,6 +1136,19 @@ async function loadOps() {
 
 load();
 loadOps();
+window.addEventListener('storage', (e) => {
+  if (e.key !== 'yuyu-admin-marks') return;
+  yuyuPlan().then((yy) => { if (yy) { yuyu = yy; render(false); } }).catch(() => {});
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !chans.length) return;
+  Promise.all([fetch(BOOK, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null), yuyuPlan().catch(() => null)])
+    .then(([bk, yy]) => {
+      if (bk) { slots = bk.slots || {}; memos = bk.memos || {}; }
+      if (yy) yuyu = yy;
+      if (bk || yy) render(false);
+    });
+});
 </script>
 </body>
 </html>
