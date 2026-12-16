@@ -6,7 +6,7 @@ Towana University (とわな大学) is a web app at https://towananika.github.io
 
 ## What you can read
 - [Course Catalog](https://towananika.github.io/univ/catalog/): every open course by faculty and department, with credits, year, category, outcomes, lectures and grading (in Japanese)
-- [catalog.json](https://towananika.github.io/univ/catalog.json): the same catalog as JSON, with English titles and outcomes (99 open courses, 1386 lectures)
+- [catalog.json](https://towananika.github.io/univ/catalog.json): the same catalog as JSON, with English titles and outcomes (100 open courses, 1400 lectures)
 - [Faculties and departments](https://towananika.github.io/univ/academics/)
 - [Terms of Use](https://towananika.github.io/univ/terms/)
 - [Privacy Policy](https://towananika.github.io/univ/privacy/)

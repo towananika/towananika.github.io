@@ -26,6 +26,7 @@
     las270: ['創造性の研究をもとに、自分のアイデアの出し方を変える力', 'Using creativity research to change how you make ideas'],
     las280: ['時間の決まりと感じ方を知り、時間の使い方を見直す力', 'Knowing how time is set and felt, and rethinking how you use it'],
     las290: ['比とパターンで音を聞き、数のしくみを耳で感じる力', 'Hearing ratio and pattern in sound and feeling number with your ears'],
+    las295: ['今の場面（規約・広告・投稿・AI・数・グラフ・決定）を、自由七科を組み合わせて読み、確かめる力', 'Reading and checking today’s scenes (rules, ads, posts, AI, numbers, graphs, decisions) by combining the seven liberal arts'],
     las310: ['1つの大きな問題を、データといくつもの分野を組み合わせて考える力', 'Thinking about one big problem by combining data and many fields'],
     las320: ['正解のない決定を、原則と事例で筋道立てて考える力', 'Reasoning through hard decisions with principles and cases'],
     las330: ['確率とわからなさの中で、よりよく決める力', 'Deciding better under risk and uncertainty'],
