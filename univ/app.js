@@ -2709,6 +2709,7 @@
     app.querySelectorAll('.preb').forEach(b => b.onclick = () => { app.querySelectorAll('.preb').forEach(x => { x.disabled = true; x.classList.toggle('on', x === b); }); const r = app.querySelector('.prer'); if (r) r.hidden = false; });   // まず考える：選ぶと結果（点にならない）
     const sa = document.getElementById('sayAll'); if (sa) sa.onclick = () => speak(u.text);
     document.getElementById('toQ').onclick = () => { R.readDone = true; paintName(); showQ(); };
+    if (window.TW_NOW) { try { window.TW_NOW.box(twApi(), u, !!jaU(u.id), app.querySelector('.reading .psg-text')); } catch (e) { /* なし */ } }   // 今につなぐ・科目のレポート（2026-12-16、js/now.js）
     if (window.TW_KNOW && isUni(pack())) { try { window.TW_KNOW.noteBox(twApi(), u, app.querySelector('.reading .cta')); } catch (e) { /* なし */ } }   // 学習ノート（計画 20）
     if (window.TW_UX) { try { window.TW_UX.readBtn(t, app.querySelector('section.reading')); } catch (e) { /* なし */ } }   // 読書モード（計画 23）
     window.scrollTo(0, 0);
@@ -4439,7 +4440,7 @@
   const WHENS = ['Morning', 'Lunch', 'Evening', 'Night'];
   /* 授業の時間の目安：読む量（学ぶ読み方で 日本語 300字/分・英語 150語/分）＋ 問い1つ約1分。5分きざみ
      読む量は本文と、この講の答え・まとめ・予想・ためす（LA_FMT）。1講の量の基準（2026-12-10、約10分）と同じ数え方 */
-  const fmtLen = (u, ja) => { const f = (window.LA_FMT || {})[u.id]; if (!f) return 0; const v = ja ? [f.bj, f.sj, f.prej, f.trj] : [f.b, f.s, f.pre, f.tr];
+  const fmtLen = (u, ja) => { const f = (window.LA_FMT || {})[u.id]; if (!f) return 0; const v = ja ? [f.bj, f.sj, f.prej, f.trj, f.nowj] : [f.b, f.s, f.pre, f.tr, f.now];
     const txt = v.flat(3).filter(x => typeof x === 'string').join(' '); return ja ? txt.replace(/\s/g, '').length : txt.split(/\s+/).filter(Boolean).length; };
   const uMin = u => { if (!u || u.kind !== 'read' || u.lines) return 5; const J = jaU(u.id), mo = (J ? J.m : u.more) || [];
     const len = (J ? String(J.x || '').length + mo.reduce((a, x) => a + x[1].length, 0) : String(u.text || '').split(/\s+/).length + mo.reduce((a, x) => a + x[1].split(/\s+/).length, 0)) + fmtLen(u, !!J);

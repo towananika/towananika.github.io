@@ -106,7 +106,7 @@ window.LANG_UI = {
 Object.assign(window.LANG_UI.en, {
   '今日の復習': 'Today’s review', '{0} / {1} 問 正解。また明日。': '{0} / {1} right. See you tomorrow.', '正しくは': 'The answer is', '本文：': 'The text says: ',
   '今週できるようになったこと：': 'This week you learned to:', '今週合格した講：': 'Passed this week:', 'ほか {0}': '+{0} more', '{0}：好きで、よくできる分野です。': '{0}: you enjoy it and do well.', 'おすすめ：': 'Try: ',
-  '学科紹介・教育課程': 'Department and curriculum', 'この講の答え': 'The answer, in one line', 'もっと読む：': 'Read more: ', '物語と説明': 'Story and explanation', 'まず考えよう': 'Think first', 'ためしてみよう': 'Try it', 'まとめ': 'Summary',
+  '学科紹介・教育課程': 'Department and curriculum', 'この講の答え': 'The answer, in one line', 'もっと読む：': 'Read more: ', '物語と説明': 'Story and explanation', 'まず考えよう': 'Think first', 'ためしてみよう': 'Try it', '今につなぐ': 'Connect to today', '今の場面': 'Today', '昔と同じところ': 'Same idea as then', '科目のレポート': 'Course paper', '任意・点にならない': 'optional, not graded', '{0}〜{1}字': '{0}–{1} characters', '{0}–{1} words': '{0}–{1} words', '確かめる点': 'Checklist', '見本とくらべる': 'Compare with samples', '3つの見本を読み、自分の文にいちばん近いものを選ぶ。': 'Read the three samples and pick the one closest to yours.', 'もう少し書いてみよう（50字から）': 'Write a little more (50 characters or more)', 'まとめ': 'Summary',
   'これまでの記録': 'Earlier record', '2年 延長学期': 'Sophomore · extra term', '4年 延長学期': 'Senior · extra term',
   '入学前': 'Not enrolled yet', '卒業': 'Graduated', '準学士 · 編入学テスト待ち': 'Associate degree · transfer exam next',
   '{0} 修了！': '{0} complete!', '{0} を取得！': 'You earned the {0}!', 'F（次の学期に取り直せます）：': 'F (you can retake it next term): ',
