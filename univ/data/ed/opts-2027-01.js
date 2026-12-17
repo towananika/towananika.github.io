@@ -392,3 +392,109 @@ TW_EDB('chn105', '2027-01', {
     2: "1時間ほど友だちのようすを見てから、どうするか決める。"
   } }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('chn250', '2027-01', {
+  "lcw1": { q: {
+    0: "A new high-speed train line that links the biggest cities of the east coast together",
+    1: "Planting trees on weekends with neighbors to make the town a greener place",
+    2: "It is only about sports, so it has nothing to do with work, school or the economy of the country."
+  } },
+  "lcw2": { q: {
+    0: "A school rule that says students must finish university before they turn thirty-five",
+    2: "Stop all training for workers over thirty-five and move them into early retirement at once"
+  } },
+  "lcw3": { q: {
+    1: "A cooking tool made of iron that families pass down to their children",
+    2: "It is far too easy to pass the exam, or it costs nothing and gives everyone a job at once."
+  } },
+  "lcw4": { q: {
+    0: "The number of a famous train line across the island"
+  } },
+  "lcw5": { q: {
+    0: "They all moved their offices to Taiwan, so the homes in mainland China were left without owners.",
+    1: "They never changed at all during those years, in any of the cities.",
+    2: "Ban all new homes, or build none at all until every old apartment in the country is sold first."
+  } },
+  "lcw6": { q: {
+    0: "A city tax that every couple pays when they marry",
+    1: "Which day of the year is the luckiest for a wedding",
+    2: "It is a prize given to winners of sports events, so it has nothing to do with marriage at all."
+  } },
+  "lcw7": { q: {
+    0: "How tall a building is compared with the other homes around it",
+    2: "Banning all renting so that every family has to buy its own home within a few years"
+  } },
+  "lcw8": { q: {
+    0: "Private villas built by companies for their own top managers to live in",
+    2: "Tenants paid far too much rent, so the landlords felt bad about it."
+  } },
+  "lcw9": { q: {
+    1: "Weddings became required by law, so every couple had to hold a large public ceremony first.",
+    2: "It will last forever, since the number of births now grows every year without any end in sight."
+  } },
+  "lcw10": { q: {
+    2: "A lot of extra free time at home each week"
+  } },
+  "lcw11": { q: {
+    0: "A free new car for every family that has a baby that year",
+    1: "It was abolished, so parents can no longer take any leave after a birth.",
+    2: "Cash is illegal to give to families, so the government only offers advice instead."
+  } },
+  "lcw12": { q: {
+    2: "A ban on elder canteens in every city and town of the country"
+  } },
+  "lcw13": { q: {
+    0: "A boss at work who checks your tasks every day",
+    1: "It requires marriage and living together, so it is the same as a family bond."
+  } },
+  "lcw14": { q: {
+    0: "A bank code used to send money between provinces"
+  } }
+}, {
+  "lcw1": { q: {
+    0: "生徒のために国が新しく決めた、年に一度の長い休日のこと",
+    1: "週末に近所の人と木を植えて、町を緑にする人",
+    2: "競争はスポーツだけの話で、仕事や学校や経済とは関係がないと考える人もいる。"
+  } },
+  "lcw2": { q: {
+    0: "35歳までに大学を出るという学校のきまり",
+    2: "35歳をこえた人の訓練をすべてやめて、早めに退職してもらう"
+  } },
+  "lcw3": { q: {
+    1: "家族が代々子どもにゆずる、鉄でできた料理の道具"
+  } },
+  "lcw4": { q: {
+    0: "台湾でいちばん有名な山"
+  } },
+  "lcw5": { q: {
+    0: "会社がみんな台湾に移ってしまい、建てた家の持ち主がいなくなったから。",
+    2: "家は家族にとってもう大事ではないので、値段がいくら下がってもだれも気にしない。"
+  } },
+  "lcw6": { q: {
+    0: "結婚したときに夫婦が払う市の税",
+    1: "新しく建てる家の高さと、部屋の数"
+  } },
+  "lcw7": { q: {
+    0: "建物の高さと、まわりの家とのちがい",
+    2: "すべての人に無料の家を1軒ずつあげて、家賃というものをまったくなくす"
+  } },
+  "lcw9": { q: {
+    2: "このまま増加がずっと続き、もう二度と下がることはない。"
+  } },
+  "lcw10": { q: {
+    2: "自由に使えるひまな時間がふえること"
+  } },
+  "lcw11": { q: {
+    2: "家族にお金をわたすのは法律違反なので、政府は助言だけをしている。"
+  } },
+  "lcw13": { q: {
+    0: "いっしょに住んでいる家族や親せき",
+    1: "結婚が必要で、いっしょに住むので家族と同じ関係。",
+    2: "お金がかかりすぎて、高すぎること"
+  } },
+  "lcw14": { q: {
+    0: "都市を走る電車の時刻表の番号",
+    1: "毎日の天気予報を教えてくれる"
+  } }
+});
