@@ -58,3 +58,27 @@ TW_EDQ('las101', '2027-01', {
   lsa14: [['T字型の横の棒は何を表す？', '広さ：ほかの分野の専門家と話せるくらいの知識', ['1つの分野の深さ', '持っている学位の数', '学校にいた年数']],
     ['4つの手順の3つめは？', 'それぞれの分野が何をはかり、何を読むかを書く', ['気になる問いを1つ選ぶ', '役に立ちそうな分野をあげる', '答えを合わせる']]]
 });
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las101', '2027-01', {
+  "lsa4": {
+    3: ["What did Fujiwara no Teika write about?","A red light in the northern sky, night after night",["A huge earthquake in Kyoto","A total eclipse of the Sun","A comet with two tails"],"Teika described a red light in the northern sky that appeared night after night and frightened him."]
+  },
+  "lsa10": {
+    1: ["When did the study find dopamine released?","At the peak moments of a favorite song and in the seconds before them",["Only when the song ended","Only during silence","Only when people disliked the song"],"Dopamine was released at the best moments of a favorite song and also just before them, while listeners were waiting for the peak."]
+  },
+  "lsa12": {
+    3: ["What did Japan’s Supreme Court rule?","The forced-sterilization law of 1948 to 1996 was unconstitutional",["Eugenics should be taught in schools","Darwin’s theory was wrong","Brain scans can be used in court"],"The Court found that the law forcing sterilization on disabled people from 1948 to 1996 broke the constitution."]
+  }
+}, {
+  "lsa4": {
+    3: ["藤原定家は何を書いた？","北の空に、夜ごとに赤い光が出たこと",["京都の大地震","皆既日食","尾が2本あるほうき星"],"定家は、北の空に赤い光が毎晩のようにあらわれ、おそろしかったと書いた。"]
+  },
+  "lsa10": {
+    1: ["この講の研究で、ドーパミンが出たのはいつ？","好きな曲のいちばん盛り上がる瞬間と、その数秒前",["曲が終わった時だけ","静かな時だけ","曲がきらいな時だけ"],"ドーパミンは、好きな曲のいちばんよいところと、その少し前、山場を待っている間にも出ていた。"]
+  },
+  "lsa12": {
+    3: ["日本の最高裁は何を判断した？","1948〜1996年の強制不妊手術の法律は憲法違反だった",["優生学を学校で教えるべきだ","ダーウィンの理論はまちがいだった","脳の画像を裁判で使ってよい"],"最高裁は、1948年から1996年まで障害のある人に不妊手術を強いた法律が、憲法に反すると判断した。"]
+  }
+});

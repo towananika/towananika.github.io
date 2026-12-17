@@ -601,3 +601,31 @@
   TW_EDG(ID, ED, [null, 'Analyze when markets work and when they fail, from trade and missing information to costs to others and shared resources, and judge which fix fits a real case', 'Calculate compound growth with the rule of 72 and explain how money, interest, inflation and recessions affect people', 'Use GDP and other measures to compare economies and evaluate why some countries grow faster'],
     [null, '市場がうまくいくときと失敗するとき（貿易・情報の不足・ほかの人へのコスト・共有の資源）を分析し、実際の例に合う直し方を判断できる', '72の法則で複利の増え方を計算し、お金・利子・インフレ・不況が人々にどう影響するかを説明できる', 'GDP とほかの物差しを使って経済をくらべ、なぜ速く成長する国があるのかを評価できる']);   // 学習目標の言い方を上げる（2026-12-12 カード「目標の言い方も上げる」。前の版の学生には前の目標）
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('eco101', '2027-03', {
+  "lec10": {
+    x: {
+      1: ["A coastal town’s fishers agree that each boat may fish only on certain days, elect members to watch the harbor, and settle disputes at a monthly meeting. Which idea does this match?","Users of a shared resource can manage it with their own rules and monitors",["Splitting work into small, specialized steps greatly raises output per worker","If sellers know more than buyers, good products can be driven out","If everyone tries to save more at once, total income can fall"],"The fishers set their own rules, chose monitors and settle disputes themselves: Elinor Ostrom found that communities can manage commons this way."]
+    }
+  },
+  "lec7": {
+    1: ["What caused Zimbabwe’s hyperinflation?","Printing more money while producing fewer goods",["Producing too much food","Using the US dollar","Saving too much money"],"Zimbabwe’s government printed ever more money to pay its bills while the country produced fewer goods, so too much money chased too few goods."]
+  },
+  "lec14": {
+    0: ["Before their paths split, what was similar about South Korea and Ghana?","Their income per person",["Their weather","Their language","Their size"],"In the early 1960s, South Korea and Ghana had roughly similar income per person, which is why economists often compare them."]
+  }
+}, {
+  "lec10": {
+    x: {
+      1: ["ある海辺の町の漁師たちは、どの船も決まった日にだけ漁をし、港を見張る人を選び、月1回の集まりで争いを解決すると決めました。これはどの考えに当てはまる？","共有の資源を使う人どうしが、自分たちのきまりと見守りで管理できる",["仕事を細かい手順に分けると、1人あたりの生産が大きくふえる","売り手が買い手より多く知ると、よい品が市場から追い出される","みなが一度にもっと貯金しようとすると、かえって全体の所得がへってしまう"],"漁師たちは自分でルールを作り、見張りを選び、争いを解決している。オストロムは、共同体がこうして共有地を管理できると示した。"]
+    }
+  },
+  "lec7": {
+    1: ["ジンバブエのハイパーインフレの原因は？","作るものが減っているのに、お金をどんどん刷ったこと",["食べ物を作りすぎたこと","アメリカ・ドルを使ったこと","お金を貯めすぎたこと"],"ジンバブエの政府は、支払いのためにお金をどんどん刷り、国の生産はへったので、多すぎるお金が少なすぎる品物を追いかけた。"]
+  },
+  "lec14": {
+    0: ["歩みが分かれる前、韓国とガーナで同じくらいだったものは？","1人あたりの所得",["天気","言葉","国の大きさ"],"1960年代のはじめ、韓国とガーナの1人あたり所得はほぼ同じくらいだった。だから経済学者はよく2つをくらべる。"]
+  }
+});

@@ -852,3 +852,20 @@
   Object.entries(D).forEach(([u, v]) => { map[u] = Object.assign({}, v.f, { hw: { rd: v.rd, px: v.px, pm: PM }, hwj: { rd: v.rdj, px: v.pxj, pm: PM } }); });
   TW_EDF(ID, ED, map); TW_EDR(ID, ED, pick('r'), pick('rj')); TW_EDW(ID, ED, pick('w'), pick('wj')); TW_EDX(ID, ED, pick('x'), pick('xj')); TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 2026-12-17 中身を問う問いに書きかえた問い（前の版で入れた）を、この版の「なぜ」・ちがう答えの書きかえのあとにもどす（この版の書きかえは前の問い向けだった）
+TW_EDR('las135', '2027-04', {
+  "las135u9": {
+    3: ["In the Zeguo deliberation, how did residents’ priorities change after learning and discussing?","Environmental projects such as sewage treatment rose",["Every project kept exactly the same place in the ranking","Residents chose to cancel all of the public projects","Only the projects that officials liked moved up"],"After deliberating, the random sample re-ranked the projects; environmental ones such as sewage treatment rose, and some favored projects fell."]
+  },
+  "las135u13": {
+    3: ["According to the contact hypothesis, when does meeting reduce prejudice between groups?","Only under certain conditions, such as equal status",["Always, as soon as the two groups simply see each other more often","Never, because contact only makes people angrier","Only when one group is in charge of the other"],"Allport said contact helps only under conditions such as equal status, common goals, cooperation and support from authorities."]
+  }
+}, {
+  "las135u9": {
+    3: ["沢国の熟議で、学び話し合ったあと、住民の優先順位はどう変わった？","下水処理のような環境の事業が上がった",["どの事業も、順位がまったく同じままだった","住民は、公共の事業をすべてやめると決めた","役人の好む事業だけが、上に上がった"],"話し合ったあと、くじの住民は順位をつけ直した。下水処理のような環境の事業が上がり、人気だった事業の一部は下がった。"]
+  },
+  "las135u13": {
+    3: ["接触仮説によると、集団どうしの偏見が、会うことでへるのはどんなとき？","対等な立場など、いくつかの条件があるときだけ",["おたがいの姿を見たとたん、いつでもへる","会うと人はもっと怒るので、決してへらない","一方がもう一方を、強い力で支配しているときだけ"],"オルポートは、対等な立場・共通の目標・協力・上からの支えのような条件があるときだけ、接触が役立つと言った。"]
+  }
+});

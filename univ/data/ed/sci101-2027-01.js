@@ -308,3 +308,15 @@
   TW_EDQ(ID, ED, pick('q'), pick('qj'));
   TW_EDX(ID, ED, pick('x'), pick('xj'));
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('sci101', '2027-01', {
+  "lsc12": {
+    1: ["What did he make everyone do?","Wash their hands in a chlorine solution",["Stop doing autopsies forever","Wear masks at home","Close the hospital"],"Hand-washing in chlorine removed what doctors carried from autopsies to mothers."]
+  }
+}, {
+  "lsc12": {
+    1: ["彼はみんなに何をさせた？","塩素の液で手を洗うこと",["解剖を永遠にやめること","家でマスクをすること","病院を閉じること"],"塩素で手を洗うと、医者が解剖から母親に運んでいたものが取りのぞかれた。"]
+  }
+});

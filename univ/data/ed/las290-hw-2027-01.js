@@ -48,3 +48,21 @@
   TW_EDX(ID, ED, X, XJ);
   TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las290', '2027-01', {
+  "las290u7": {
+    0: ["Why do orchestras agree on a standard pitch such as A = 440 Hz?","So instruments made in different places can play in tune together",["Because 440 Hz is the only note the human ear can hear clearly","Because higher pitches slowly damage wooden instruments and their strings over time","Because the law requires every song to start on the note A"],"A shared reference lets instruments and orchestras tune to one another; some still tune a little higher for a brighter sound."]
+  },
+  "las290u13": {
+    0: ["What did Kepler do in Harmonices Mundi?","Turned planets' speed ranges into musical intervals, and stated his third law",["Recorded the real sounds of the planets with an instrument he built for the purpose","Proved the Earth is flat","Wrote the first symphony"],"Kepler turned the planets’ speed ranges into intervals and, in the same book, stated his third law."]
+  }
+}, {
+  "las290u7": {
+    0: ["オーケストラが、ラ＝440ヘルツのような基準の高さにそろえるのはなぜ？","別の場所で作られた楽器どうしでも、音を合わせて演奏できるように",["440ヘルツが、人の耳にはっきり聞こえるただ1つの音だから","高い音は、木の楽器とその弦を、時間とともに少しずついためてしまうから","どの曲もラの音から始めるよう、法律で決まっているから"],"共通の基準があると、楽器やオーケストラどうしで音を合わせられる。明るい音のために少し高くする楽団もある。"]
+  },
+  "las290u13": {
+    0: ["ケプラーは『世界の調和』で何をした？","惑星の速さの幅を音程に変え、第3法則を述べた",["そのために自分で作った道具で、惑星が出す本当の音を記録した","地球が平らだと証明した","最初の交響曲を書いた"],"ケプラーは惑星の速さの幅を音程にし、同じ本で第3法則を述べた。"]
+  }
+});

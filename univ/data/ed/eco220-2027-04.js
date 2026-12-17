@@ -870,3 +870,27 @@
     null
   ]);   // 学習目標の言い方を上げる（2026-12-12 カード「目標の言い方も上げる」）
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('eco220', '2027-04', {
+  "ldx2": {
+    5: ["Blu-ray won against HD DVD. What does this kind of contest show?","Markets with network effects often tip toward one standard.",["Two standards always survive equally.","Picture quality alone decides every winner.","Governments choose all standards."],"When film studios and shops lined up behind Blu-ray, HD DVD lost its support within months, a sign that markets with network effects tip toward one standard."]
+  },
+  "ldx5": {
+    5: ["What did Korea become the first country to ban by law?","App stores forcing developers to use the stores’ own in-app payment systems",["All mobile games","Free apps","Online advertising"],"Korea amended its Telecommunications Business Act in 2021 to stop app stores from forcing developers to use the stores’ own payment systems, the first such law anywhere."]
+  },
+  "ldx6": {
+    2: ["In the support center study, who gained the most from the AI assistant?","New and less experienced workers",["Managers only","The most experienced workers","Customers who never called"],"In the customer support study, the AI tool passed on the know-how of the best agents, so new and less skilled agents improved most while top agents barely changed."]
+  }
+}, {
+  "ldx2": {
+    5: ["ブルーレイが HD DVD に勝った。この種の争いは何を示す？","ネットワーク効果のある市場は、1つの規格にかたむきやすい。",["2つの規格はいつも同じように残る。","画質だけがすべての勝者を決める。","政府がすべての規格を選ぶ。"],"映画会社や店がブルーレイの側にそろうと、HD DVD は数か月で支えを失った。ネットワーク効果のある市場が1つの規格へ傾く印。"]
+  },
+  "ldx5": {
+    5: ["韓国が世界ではじめて法律で禁じたのは？","アプリストアが、自分のアプリ内決済のしくみを開発者に強制すること",["すべてのスマホのゲーム","無料のアプリ","ネット広告"],"韓国は2021年に電気通信事業法を改め、アプリストアが開発者に自分の決済のしくみを強いることを止めた。世界で初めての法律だった。"]
+  },
+  "ldx6": {
+    2: ["サポートセンターの研究で、AI のアシスタントからいちばん得をしたのは？","新人や経験の浅い人",["管理職だけ","いちばん経験のある人","電話をかけなかった客"],"サポートセンターの研究では、AI の道具がいちばんうまい担当者のコツを伝えた。だから新人やまだ不慣れな人がいちばん伸び、上手な人はほとんど変わらなかった。"]
+  }
+});

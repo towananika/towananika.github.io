@@ -132,3 +132,22 @@
     [U(4)]: [['幾何学（LAS 190）は「正方形なら長方形だ」と言う。学生が4cm × 6cm の長方形を見て、正方形だと結論した。どこがまちがい？', '後件肯定の誤り。長方形だからといって正方形になるわけではない', ['どこもまちがいでない。どの長方形も、角が4つとも直角なので正方形だから', '否定式を正しく使っている', '前件否定の誤り。正方形でないと仮定した'], '決まりは 正方形 → 長方形 の向き。「長方形」からは「正方形」について何も出てこない。4 × 6 は辺の長さがちがう。']],
   });
 })();
+
+// 2026-12-17 中身を問う問いに書きかえた問い（前の版で入れた）を、この版の「なぜ」・ちがう答えの書きかえのあとにもどす（この版の書きかえは前の問い向けだった）
+TW_EDR('las160', '2027-02', {
+  "las160u2": {
+    2: ["How do circles show that \"All humans are mortal\"?","Draw the circle for humans inside the circle for mortals",["Draw the two circles far apart, so they never touch","Draw the circle for mortals inside the circle for humans","Draw one circle and write both words inside it"],"A circle inside another means every member of the inner group is also in the outer group."]
+  },
+  "las160u11": {
+    0: ["What did Boole do?","He turned logic into a kind of algebra with 1 and 0",["He built the first mechanical computer that could add and multiply long numbers","He built the first computer","He discovered electricity"],"With true = 1 and false = 0, \"and\", \"or\" and \"not\" become operations you can calculate with."],
+    2: ["What did Shannon show?","Electrical switching circuits follow Boole's logic",["Logic cannot be used in machines","Computers must use decimal numbers","That computers must use decimal numbers, because switches cannot store a 0 or a 1"],"Shannon matched relay circuits, which are on or off, to Boole’s 1 and 0."]
+  }
+}, {
+  "las160u2": {
+    2: ["円を使って「すべての人間は死ぬ」を表すには？","「死ぬもの」の円の中に「人間」の円をかく",["2つの円を、ふれないようにはなしてかく","「人間」の円の中に「死ぬもの」の円をかく","円を1つだけかき、中に2つのことばを書く"],"円の中の円は、内側のものがすべて外側のなかまでもあることを表す。"]
+  },
+  "las160u11": {
+    0: ["ブールは何をした？","1と0を使って、論理を一種の代数に変えた",["たし算とかけ算ができる、最初の機械のコンピュータをつくった","最初のコンピュータをつくった","電気を発見した"],"正しい＝1、まちがい＝0 とすると、「かつ」「または」「でない」が計算できる操作になる。"],
+    2: ["シャノンは何を示した？","電気のスイッチ回路はブールの論理に従う",["論理は機械に使えない","コンピュータは10進数を使わなければならない","スイッチはいつもオン"],"シャノンは、入るか切れるかのリレー回路を、ブールの1と0にあてはめた。"]
+  }
+});

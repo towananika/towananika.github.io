@@ -58,3 +58,21 @@ TW_EDQ('las130', '2027-01', {
   las130u14: [['近いものほど似ているというパターンを、地理学者は何と呼ぶ？', '空間的自己相関', ['距離の摩擦', '中心地理論', '雨かげ']],
     ['地理的に考える時の3つの問いは？', 'どこにある？ なぜそこに？ だから何？', ['だれが？ いつ？ いくら？', '本当？ 新しい？ 安い？', '北？ 南？ 東？']]]
 });
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las130', '2027-01', {
+  "las130u3": {
+    1: ["How did Korea change its address system?","It switched fully to road-name addresses with numbered buildings along named roads",["It removed all addresses","It started using Kyoto-style crossings","It began naming buildings after their owners"],"Korea named its roads and numbered buildings over many years, then made these the legal addresses in 2014, replacing lot numbers used for about a century."]
+  },
+  "las130u2": {
+    1: ["What did al-Idrisi’s world map put at the top?","South",["North","East","The Moon"],"A common explanation is that many early Muslim lands lay north of Mecca, so the important direction was south; al-Idrisi followed that tradition."]
+  }
+}, {
+  "las130u3": {
+    1: ["韓国は住所の決め方をどう変えた？","名前のついた道にそって建物に番号をつける道路名住所に全面的に切りかえた",["住所をすべてなくした","京都式の交差点の言い方にした","建物に持ち主の名前をつけた"],"韓国は長い年月をかけて道に名前をつけ、建物に番号をつけ、2014年にそれを法的な住所にした。約100年使った地番にかわるもの。"]
+  },
+  "las130u2": {
+    1: ["イドリーシーの世界地図は、何を上にした？","南",["北","東","月"],"よく言われる説明は、初期のイスラームの土地の多くがメッカの北にあったので、大事な方角が南だったというもの。イドリーシーもその伝統に従った。"]
+  }
+});

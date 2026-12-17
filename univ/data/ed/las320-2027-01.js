@@ -58,3 +58,33 @@ TW_EDQ('las320', '2027-01', {
   las320u14: [['2021年のロンドンのチャレンジ試験の参加者はだれでしたか。', 'コロナにかかったこともワクチンもない、18〜29歳の健康な人', ['すでに病気の高齢の患者', '12歳未満の子ども', '医師だけ']],
     ['この科目の手順では、決めるときに何を述べるべきですか。', '何があれば考えを変えるか', ['決めたことだけ', 'きらいな人', 'どれだけ速く決めたか']]]
 });
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las320', '2027-01', {
+  "las320u3": {
+    4: ["How did the Tuskegee study finally end?","An insider told a reporter, and public anger stopped it",["The doctors in charge decided on their own to stop it","A law from years before forced it to close quietly","The men in the study finished their treatment early and left of their own choice"],"A public health worker who had raised concerns inside for years gave the story to a reporter; public outrage ended the study that year."]
+  },
+  "las320u8": {
+    3: ["What does comparing Oregon, Switzerland and South Korea show about assisted dying?","Places differ: some allow it by law, others still debate it",["Every country already allows it in exactly the same way","No country anywhere in the world allows it in any form at all, even today","Most of the public in Korea is strongly against it"],"Oregon and Switzerland allow forms of it; in Korea a bill was proposed but has not passed, though about three quarters of adults favor it."]
+  },
+  "las320u10": {
+    4: ["What did Korea’s Constitutional Court do?","Struck down the remaining ban on early disclosure of a fetus’s sex",["Banned all ultrasound","Made NIPT compulsory","Introduced the 1987 ban"],"Korea banned doctors from revealing a fetus's sex in 1987, later allowing it from 32 weeks. In 2024 the Constitutional Court struck down the remaining ban, saying the sex ratio had normalized and parents have a right to the information."]
+  },
+  "las320u14": {
+    3: ["Who were the volunteers in the London challenge trial?","Healthy people aged 18 to 29 who had not had COVID-19 or a vaccine",["Older patients already sick","Children under 12","Doctors only"],"The 2021 London study enrolled 36 healthy volunteers aged 18 to 29 who had not had COVID-19 or a vaccine. They were infected through the nose and kept in a high-containment unit with 24-hour medical monitoring."]
+  }
+}, {
+  "las320u3": {
+    4: ["タスキギーの研究は、最後にどうやって終わった？","内部の人が記者に伝え、世間の怒りが止めた",["責任者の医師たちが、自分でまちがいと決めた","何年も前の法律で、静かに終わらせられた","研究の男性たちが治療を終えて、去っていった"],"何年も中で心配を伝えていた公衆衛生の職員が記者に話し、世間の怒りがその年に研究を終わらせた。"]
+  },
+  "las320u8": {
+    3: ["オレゴン州・スイス・韓国をくらべると、自殺幇助について何がわかる？","国によって法で認める所と、まだ議論中の所がある",["どの国も、もう同じやり方とルールで認めている","世界のどこの国も、どんな形でもまったく認めていない","韓国では、世論の多くがこれに強く反対している"],"オレゴン州とスイスは形を決めて認める。韓国では法案が出たが通っていない。ただ大人の約4分の3は賛成。"]
+  },
+  "las320u10": {
+    4: ["韓国の憲法裁判所は何をしましたか。","胎児の性別を早く伝えることの残っていた禁止を無効にした",["超音波をすべて禁じた","NIPTを義務にした","1987年の禁止をつくった"],"韓国は1987年に医師が胎児の性別を伝えることを禁じ、のちに32週からはみとめた。2024年、憲法裁判所は残った禁止を違憲とし、出生の性比はふつうになり、親にはその情報を知る権利があるとした。"]
+  },
+  "las320u14": {
+    3: ["ロンドンのチャレンジ試験の参加者はだれでしたか。","コロナにかかったこともワクチンもない、18〜29歳の健康な人",["すでに病気の高齢の患者","12歳未満の子ども","医師だけ"],"2021年のロンドンの研究は、COVID-19 にかかったこともワクチンを受けたこともない、18〜29歳の健康な参加者36人を集めた。鼻から感染させ、24時間医療が見守る高度な封じこめの病棟に入れた。"]
+  }
+});

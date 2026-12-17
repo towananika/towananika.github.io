@@ -308,3 +308,21 @@
   TW_EDQ(ID, ED, pick('q'), pick('qj'));
   TW_EDX(ID, ED, pick('x'), pick('xj'));
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('phi101', '2027-01', {
+  "lph8": {
+    3: ["A toddler who sees an adult drop something often picks it up and hands it back without being asked. Which view does this seem to support?","Humans are born with a seed of goodness",["Humans are born selfish and must be trained","Only reason, never feeling, makes an act moral","Helping others is learned only from rewards"],"Mencius held that we are born with sprouts of goodness, like the urge to help; the toddler helps without being taught."],
+    x: {
+      0: ["A school designs a program where students practice clear rules of cooperation every day, because \"children do not share naturally; they must be shaped.\" Which view is this closest to?","Human nature is selfish; goodness is built by training",["Humans are born with a seed of goodness that only needs to grow","Living by nature, without rules, is the best path","Fair rules are whatever free people agree to trade"],"Xunzi taught that human nature is bad and that goodness comes from deliberate effort and training in rules."]
+    }
+  }
+}, {
+  "lph8": {
+    3: ["おさない子が、大人が物を落とすのを見ると、たのまれなくても拾ってわたすことがよくある。どの考えを支えるように見える？","人は生まれつき、よさの芽をもっている",["人は生まれつき自分勝手で、しつけが要る","感情ではなく理性だけが、行いを道徳的にする","人を助けることは、ほうびからだけ学ばれる"],"孟子は、人には助けたい気持ちのような「よさの芽」が生まれつきあると考えた。この子は教わらずに助けている。"],
+    x: {
+      0: ["ある学校が「子どもは生まれつき分け合わない。形づくる必要がある」として、協力の決まりを毎日練習するプログラムを作った。どの考えにいちばん近い？","人の本性は自分勝手で、よさは訓練でつくられる",["人は生まれつき、育てていくべきよさの芽をもっている","決まりをすてて、自然のままに生きるのがよい","自由な人どうしの取り引きが、公正を決める"],"荀子は、人の本性は悪く、よさは意識した努力と決まりの訓練から生まれると教えた。"]
+    }
+  }
+});

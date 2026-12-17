@@ -854,3 +854,15 @@
   TW_EDG(ID, ED, ['Judge maps critically, including projections, orientation and how places are named and located', null, 'Use ideas about site, situation, thresholds and borders to explain where cities, people, services and borders are located', null],
     ['図法・向き・場所の名づけ方と位置の示し方をふくめ、地図を批判的に判断できる', null, 'サイト・シチュエーション・閾値・国境の考えを使い、町・人・サービス・国境がどこに、なぜあるかを説明できる', null]);
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las130', '2027-04', {
+  "las130u13": {
+    4: ["A city plans a new station square lined with chain shops that look the same as in every other city. Which idea from this lecture warns about this choice?","Non-places: spaces built to pass through, where people form few bonds",["Tobler’s first law: near things are more related than distant things","Central place theory: market areas fill a plain in a hexagon pattern","Topophilia: the deep love that people feel for one particular place they know"],"Non-places such as chain malls and airports look the same everywhere, and people pass through them without forming bonds."]
+  }
+}, {
+  "las130u13": {
+    4: ["市が、ほかのどの町とも同じに見えるチェーン店のならぶ新しい駅前広場を計画する。この講のどの考えがこの選び方に注意をうながす？","非場所：通りぬけるために造られ、人がきずなをあまりつくらない空間",["トブラーの第一法則：近いものほど、遠いものより関係が深い","中心地理論：市場の範囲が、平野を六角形の形でうめていく","トポフィリア：人が自分のよく知る1つの場所にいだく、とても深い愛"],"チェーンの店や空港のような非場所はどこでも同じに見え、人はきずなをつくらずに通りぬける。"]
+  }
+});

@@ -58,3 +58,27 @@ TW_EDQ('las110', '2027-01', {
   lsb14: [['1500年代の「ふしぎな手品」で、いま技術者が電力網の設計に使っているのは？', '虚数（負の数の平方根）', ['三角数', 'ベンフォードの法則', '二乗三乗の法則']],
     ['アインシュタインの重力の理論が必要とした、それ自体のために先に作られていた数学は？', '平行線が交わりうる幾何学', ['宝くじの確率', '握手の式', 'デシベルのものさし']]]
 });
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las110', '2027-01', {
+  "lsb6": {
+    3: ["Why were the first pages of old books of logarithm tables the most worn?","More real numbers start with 1 than with 8 or 9",["Printers put the most useful tables at the end","Students always started reading from page one and rarely got any further","The first pages were printed on cheaper paper"],"Benford’s law: in many real data sets about 30% of numbers start with 1, so people looked up those pages most."]
+  },
+  "lsb7": {
+    3: ["Even a great mathematician doubted the three-door answer until he saw a simulation. What does this show?","Probability can fool experts, and many trials can settle it",["Simulations are always more exact than mathematical proofs","The three-door answer is still an open question that experts argue about today","Only famous mathematicians can judge probability problems"],"Intuition about chance often fails, even for experts; running many trials shows that switching wins about two times in three."]
+  },
+  "lsb14": {
+    3: ["Which once \"strange trick\" do engineers now use to design the electricity grid?","Imaginary numbers, square roots of negative numbers",["Triangle numbers","Benford’s law","The square-cube law"],"Imaginary numbers make alternating current easy to calculate, because one complex number can hold both the size and the timing of a wave."]
+  }
+}, {
+  "lsb6": {
+    3: ["古い対数表の本で、最初のページがいちばんよごれていたのはなぜ？","1で始まる数のほうが、8や9で始まる数より多いから",["印刷する人が、よく使う表を最後にまとめたから","学生がいつも1ページ目から読みはじめ、あまり先まで進まなかったから","最初のページだけ、安い紙で刷られていたから"],"ベンフォードの法則：実際の数の多くは1で始まる（約30%）ので、そのページがいちばん引かれた。"]
+  },
+  "lsb7": {
+    3: ["すぐれた数学者でも、シミュレーションを見るまで3つの扉の答えに納得しなかった。ここから言えることは？","確率は専門家でもまちがえやすく、何度もためすとはっきりする",["シミュレーションは、いつも数学の証明より正しい","3つの扉の答えは、今もまだ専門家のあいだで決まっていない問題だ","確率の問題は、有名な数学者にしか判断できない"],"確率の直感は専門家でもはずれる。何度もためすと、変えたほうが3回に2回勝つとわかる。"]
+  },
+  "lsb14": {
+    3: ["昔は「ふしぎな手品」とよばれ、いま技術者が電力網の設計に使っているのは？","虚数（負の数の平方根）",["三角数","ベンフォードの法則","二乗三乗の法則"],"虚数を使うと交流の計算がやさしくなる。1つの複素数で、波の大きさとタイミングの両方をもてるから。"]
+  }
+});

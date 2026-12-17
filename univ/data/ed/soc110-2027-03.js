@@ -627,3 +627,21 @@
   TW_EDG(ID, ED, [null, 'Use evidence from field and natural experiments to analyze how place, names, gender and timing shape life chances', null, 'Evaluate how people act together for change and how sociologists study them, and plan ways to build community'],
     [null, 'フィールド実験と自然の実験の証拠を使い、育った場所・名前・性別・生まれた時期が人生のチャンスをどう形づくるか分析できる', null, '人がいっしょに社会を変えるしくみと社会学の調べ方を評価し、共同体を作る方法を計画できる']);   // 学習目標の言い方を上げる（2026-12-12 カード「目標の言い方も上げる」。前の版の学生には前の目標）
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('soc110', '2027-03', {
+  "lso3": {
+    1: ["What happened to Silicon Valley Bank?","Customers tried to take out about 42 billion dollars in a day, and it closed.",["It became the largest bank in the world.","It printed new money.","Nothing; the rumor stopped."],"In March 2023, customers tried to withdraw about 42 billion dollars from SVB in a single day, many from their phones, and the bank was closed the next morning."]
+  },
+  "lso9": {
+    0: ["What did the McDonald brothers do?","Split the work into simple, exact steps like a factory line.",["Opened the first restaurant in history.","Removed all rules.","Made each meal different."],"The brothers cut the menu, split the work into simple exact steps and set rules for each one, like a factory line."]
+  }
+}, {
+  "lso3": {
+    1: ["シリコンバレー銀行に何が起きた？","お客が1日で約420億ドルを引き出そうとし、銀行は閉鎖された。",["世界一大きな銀行になった。","新しいお金を印刷した。","何も起きず、うわさは止まった。"],"2023年3月、SVB の預金者は1日で約420億ドルを引き出そうとした。多くはスマートフォンからだった。銀行は翌朝閉じられた。"]
+  },
+  "lso9": {
+    0: ["マクドナルド兄弟は何をした？","工場の流れ作業のように、仕事をかんたんで細かい手順に分けた。",["歴史上最初のレストランを開いた。","すべての決まりをなくした。","毎回ちがう料理にした。"],"兄弟はメニューをへらし、仕事をかんたんで正確な手順に分け、1つずつに決まりを作った。工場のラインのように。"]
+  }
+});

@@ -49,3 +49,23 @@
   if (Object.keys(R).length) TW_EDR(ID, ED, R, RJ);   // 覚えるだけの問いを、初めての場面の問いに（前の版の学生には前の問い）
   TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('phi230', '2027-01', {
+  "phi230u7": {
+    0: ["What did Duchamp submit to the exhibition?","An ordinary store-bought urinal, signed \"R. Mutt 1917\" and titled Fountain",["A marble fountain he carved","A painting of a fountain","A photograph of a bathroom"],"The point was that he chose, rather than made, the object."],
+    1: ["What did an editorial at the time say mattered about Fountain?","That the artist chose it and gave the object a new thought, not that he made it by hand",["That it was very expensive","That it was beautifully carved","That it was useful"],"Choosing and reframing replaced handcraft as the artistic act."]
+  },
+  "phi230u12": {
+    0: ["What did the protest against the planned tower call it?","A useless and monstrous tower like a gigantic black factory chimney",["A beautiful symbol of France","A small and gentle monument","A copy of an ancient temple"],"Leading artists judged it against the taste of their time."]
+  }
+}, {
+  "phi230u7": {
+    0: ["デュシャンは展覧会に何を出した？","店で買ったふつうの便器に「R. Mutt 1917」と署名し、『泉』と題したもの",["自分でほった大理石の泉","泉をかいた絵","トイレの写真"],"大事なのは、物を作ったのでなく選んだこと。"],
+    1: ["当時の社説は、『泉』について何が大事だと言った？","作者が手で作ったかではなく、それを選び、物に新しい考えを与えたこと",["とても高かったこと","美しくほられていたこと","役に立つこと"],"選び、見方を変えることが、手わざにかわって芸術の行いになった。"]
+  },
+  "phi230u12": {
+    0: ["塔の計画への抗議は、予定の塔を何とよんだ？","巨大な黒い工場のえんとつのような、役に立たない化け物のような塔",["フランスの美しいシンボル","小さくやさしい記念碑","古代の神殿の写し"],"一流の芸術家たちは、その時代の趣味でそれを判断した。"]
+  }
+});

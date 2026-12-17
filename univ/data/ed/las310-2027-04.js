@@ -1121,3 +1121,30 @@
   Object.entries(D).forEach(([u, v]) => { map[u] = Object.assign({}, v.f, { hw: { rd: v.rd, px: v.px, pm: PM }, hwj: { rd: v.rdj, px: v.pxj, pm: PM } }); });
   TW_EDF(ID, ED, map); TW_EDR(ID, ED, pick('r'), pick('rj')); TW_EDW(ID, ED, pick('w'), pick('wj')); TW_EDX(ID, ED, pick('x'), pick('xj')); TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las310', '2027-04', {
+  "las310u8": {
+    x: {
+      0: ["Under Article 14 of the Paris Agreement, what is the global stocktake for?","To assess the world’s collective progress toward the Agreement’s goals",["To fine each country that misses its own national target","To set one single emissions limit for every nation","To decide which countries may leave the Agreement early without paying any penalty"],"Article 14 sets a regular stocktake, first in 2023 and then every five years, to assess collective progress and inform stronger national plans."]
+    }
+  }
+}, {
+  "las310u8": {
+    x: {
+      0: ["パリ協定第14条で、世界全体の進みぐあいの点検（グローバル・ストックテイク）は何のため？","協定の目標に向けて、世界全体がどこまで進んだかを評価するため",["目標にとどかない国それぞれに、罰金を科すため","すべての国に、同じ1つの排出の上限を決めるため","どの国が、罰を受けずに協定から早めにぬけてよいかを決めるため"],"第14条は、2023年に始まり5年ごとに、世界全体の進みを評価する点検を定め、各国のより強い計画に生かす。"]
+    }
+  }
+});
+
+// 2026-12-17 中身を問う問いに書きかえた問い（前の版で入れた）を、この版の「なぜ」・ちがう答えの書きかえのあとにもどす（この版の書きかえは前の問い向けだった）
+TW_EDR('las310', '2027-04', {
+  "las310u14": {
+    4: ["What does \"net zero\" mean in the goals China, Japan and South Korea announced?","Remaining emissions are balanced by removals",["All factories stop burning anything at once","Each country plants one tree for every person","Emissions are moved to other countries instead"],"Net zero means any remaining emissions are balanced by removals; the three countries set such goals within about a month in 2020."]
+  }
+}, {
+  "las310u14": {
+    4: ["中国・日本・韓国が発表した目標の「正味ゼロ（ネットゼロ）」とは？","残った排出を、取りのぞく量でつり合わせること",["すべての工場が、一度に何も燃やさなくなること","国ごとに、1人あたり木を1本ずつ植えること","排出を、ほかの国にうつしてしまうこと"],"正味ゼロは、残る排出を取りのぞく量でつり合わせること。3か国は2020年に約1か月のうちに発表した。"]
+  }
+});

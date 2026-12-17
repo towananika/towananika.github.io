@@ -584,3 +584,15 @@
     [null, '東アジアとヨーロッパの古典の物語をくらべ、セルバンテスとシェイクスピアが物語り方をどう変えたかを分析できる',
       '物語が恐れにどう答え、社会にどう問いかけるかを分析し、ある人びとの物語をだれが語るべきかを判断できる', null]);
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('lit110', '2027-03', {
+  "llt5": {
+    0: ["Scholars still read The Tale of Genji to understand Heian court life. Why is a novel useful for that?","It shows the court’s feelings, customs and politics from inside",["It lists every official’s name and salary in order","It was written as a law book for the imperial court","It records the exact date and hour of every event that took place at court"],"A long story that follows people’s inner lives shows how the court felt and worked, which records of facts cannot show."]
+  }
+}, {
+  "llt5": {
+    0: ["平安の宮廷の暮らしを知るのに、今も『源氏物語』が読まれる。小説が役立つのはなぜ？","宮廷の気持ち・しきたり・政治を、内側から見せるから",["役人全員の名前と給料を、順にならべているから","宮廷で守るべき法律の本として、役人のために書かれたから","宮廷のできごとを、正確な日付で記録しているから"],"人の心の中を長く追う物語は、事実の記録では見えない宮廷の感じ方と動き方を見せる。"]
+  }
+});

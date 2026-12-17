@@ -49,3 +49,31 @@
   if (Object.keys(R).length) TW_EDR(ID, ED, R, RJ);   // 覚えるだけの問いを、初めての場面の問いに（前の版の学生には前の問い）
   TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('phi205', '2027-01', {
+  "phi205u13": {
+    x: {
+      1: ["A student says, \"I know saving money matters,\" yet spends everything each month. A friend replies, \"Then you don't really know it yet.\" Which view is the friend expressing?","Knowledge that changes nothing in action is not yet real knowledge",["We should doubt everything until it is proved beyond all doubt","We may trust what others tell us unless we have reason not to","No claim counts as known unless someone can prove it to us with logic alone"],"This is Wang Yangming’s unity of knowing and acting: knowledge that does not change what we do is not yet complete."]
+    }
+  },
+  "phi205u4": {
+    0: ["What did Moore do in his famous lecture?","Raised his hands and argued that at least two external things exist",["Proved that he was not dreaming by pinching himself","Admitted that nobody can know anything","Showed a brain in a vat to the audience"],"Moore's proof was deliberately simple: two hands, so at least two things outside the mind."]
+  },
+  "phi205u5": {
+    3: ["What did the Project Prakash study find right after surgery?","Patients matched felt shapes to seen shapes barely better than chance",["Patients could not see shapes at all","Patients matched shapes perfectly at once","Patients lost their sense of touch"],"Touch alone and sight alone worked, but the bridge between them was missing at first."]
+  }
+}, {
+  "phi205u13": {
+    x: {
+      1: ["学生が「貯金が大事だとは知っている」と言いながら、毎月すべて使ってしまう。友だちが「それなら、まだ本当には知らないんだ」と返す。友だちが言っているのはどの考え？","行いを何も変えない知識は、まだ本当の知識ではない",["うたがう余地がなくなるまで、すべてをうたがうべきだ","疑う理由がなければ、人から聞いたことを信じてよい","だれかが証明してくれないかぎり、知っているとは言えない"],"王陽明の知行合一：行いを変えない知識は、まだ完全ではない。"]
+    }
+  },
+  "phi205u4": {
+    0: ["有名な講演で、ムーアは何をした？","両手をあげて、少なくとも2つの外の物があると論じた",["自分をつねって夢でないと証明した","だれも何も知れないと認めた","水槽の脳を聞き手に見せた"],"ムーアの証明はわざと単純にしてあった。手が2つ、だから心の外に少なくとも2つの物がある。"]
+  },
+  "phi205u5": {
+    3: ["プロジェクト・プラカシュの研究で、手術のすぐあとに何がわかった？","さわった形と見た形を合わせるのが、当てずっぽうよりわずかによいだけだった",["形がまったく見えなかった","すぐに完ぺきに合わせられた","さわる感覚をなくした"],"さわるだけ・見るだけはできたが、そのあいだの橋が、はじめはなかった。"]
+  }
+});

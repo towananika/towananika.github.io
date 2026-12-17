@@ -908,3 +908,20 @@
   TW_EDG(ID, ED, ['Use agglomeration, urban scaling and the one-hour travel budget to predict how a city grows and spreads', null, 'Analyze a housing case to judge how building form, management, supply, gentrification and informal settlement affect residents', null],
     ['集積・都市のスケーリング・1日1時間の移動の考えを使い、都市がどう大きくなり広がるかを予測できる', null, '住まいの例を分析し、建物の形・管理・供給・ジェントリフィケーション・非正規の居住地が住む人にどう影響するかを判断できる', null]);
 })();
+
+// 2026-12-17 中身を問う問いに書きかえた問い（前の版で入れた）を、この版の「なぜ」・ちがう答えの書きかえのあとにもどす（この版の書きかえは前の問い向けだった）
+TW_EDR('las230', '2027-04', {
+  "las230u1": {
+    0: ["How did the share of people living in cities change from 1950 to today?","It rose from about 30 percent to more than half",["It stayed close to 30 percent the whole time","It fell steadily as many people moved back to farms in the countryside","It jumped to 90 percent within ten years"],"About 30% lived in cities in 1950; around 2007 the share passed half, and by 2050 about two thirds are expected."]
+  },
+  "las230u11": {
+    0: ["What is gentrification?","Wealthier newcomers move in, rents rise, and many old residents leave",["A city builds new public housing for families with low incomes","Old districts are torn down to make room for highways and malls","Farming villages slowly grow into small towns around a new factory that opens"],"The word described middle-class newcomers renovating houses in working-class districts, pushing up rents until many original residents left."]
+  }
+}, {
+  "las230u1": {
+    0: ["1950年から今まで、都市に住む人の割合はどう変わった？","約30%から、半分をこえるまでふえた",["ずっと30%ぐらいのままで、ほとんど変わらなかった","人が農村にもどり、へっていった","10年のうちに90%までふえた"],"1950年は約30%。2007年ごろ半分をこえ、2050年には約3分の2と見こまれる。"]
+  },
+  "las230u11": {
+    0: ["ジェントリフィケーションとは？","豊かな人が移り住み、家賃が上がって、もとの住民が出ていくこと",["市が、所得の低い家族のために新しい公営住宅を建てること","古い地区をこわして、高速道路や大きな店をつくること","新しくできた工場のまわりで、農村が少しずつ小さな町に育っていくこと"],"中流の人が労働者の地区に移って家を直し、家賃が上がって、もとの住民の多くが出ていくことを言う。"]
+  }
+});

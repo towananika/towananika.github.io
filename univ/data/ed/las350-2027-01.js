@@ -58,3 +58,33 @@ TW_EDQ('las350', '2027-01', {
   las350u14: [['1995年と1996年に、イエローストーンに放されたオオカミは何頭ですか。', '31頭', ['3頭', '310頭', '3,100頭']],
     ['複雑な系の中で動くための、この科目の実用的な教訓の1つはどれですか。', '小さく、もどせる実験をして、フィードバックを見る', ['数だけを変える', 'ぴったりの予測を期待する', 'ゆとりをすべてなくす']]]
 });
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las350', '2027-01', {
+  "las350u6": {
+    3: ["Lorenz’s weather model gave a totally different forecast after he rounded one number. What did this show?","Tiny changes in starting values can grow into huge differences",["His computer was broken and was giving random results","Rounding numbers always makes a forecast more accurate","Weather is easy to predict far into the future once we have enough data"],"This is sensitive dependence on initial conditions, later called the butterfly effect: a tiny rounding changed the forecast completely."]
+  },
+  "las350u4": {
+    0: ["What did the slime mold do in the maze experiment?","It kept a single tube along the shortest route",["It ate the maze","It stayed at the entrance","It split into 36 pieces"],"In the 2000 maze experiment the slime mould first spread through all the corridors. Where tubes led to dead ends they carried little flow and withdrew; the tube connecting the two food sources along the shortest route remained, so the cell had \"solved\" the maze without seeing it."]
+  },
+  "las350u5": {
+    0: ["What did Huygens notice about his two clocks?","They fell into step through vibrations in the shared beam",["One clock stopped the other","They always ran at different speeds","They worked only when he was ill"],"Huygens found that his two clocks, hung from a common beam, always ended up swinging in opposite directions (antiphase), and returned to that state when disturbed. He guessed correctly that tiny movements of the beam carried the coupling. Modern experiments show that whether clocks end in antiphase, in phase or stop depends on how the support moves."]
+  },
+  "las350u9": {
+    1: ["What did Kondo and Asai see in growing angelfish?","New stripes appeared between old ones, keeping the spacing the same",["The stripes stretched like rubber","The stripes disappeared","The fish changed color randomly"],"Kondo and Asai saw that as the young angelfish Pomacanthus grew, its stripes did not stretch. Instead, new stripes appeared in the gaps between old ones, keeping the spacing nearly constant, which is what a running reaction–diffusion pattern predicts and a pattern laid down once does not."]
+  }
+}, {
+  "las350u6": {
+    3: ["ローレンツの天気のモデルは、数を1つ丸めただけでまったくちがう予報になった。これは何を示した？","はじめのわずかなちがいが、のちに大きなちがいに育つ",["コンピューターがこわれて、でたらめな答えを出した","数を丸めると、予報はいつももっと正確になる","データが十分あれば、天気はずっと先まで、かんたんに予測できる"],"初期値へのするどい依存（のちのバタフライ効果）：わずかな丸めで、予報がすっかり変わった。"]
+  },
+  "las350u4": {
+    0: ["迷路の実験で粘菌は何をした？","最短の道に1本の管だけを残した",["迷路を食べた","入口にとどまった","36個に分かれた"],"2000年の迷路の実験で、粘菌ははじめすべての通路に広がった。行き止まりにつながる管は流れが少なく、しりぞいた。2つの食べ物を最短の道でつなぐ管だけが残ったので、細胞は迷路を見ないで「解いた」。"]
+  },
+  "las350u5": {
+    0: ["ホイヘンスは2つの時計の何に気づいた？","共通のはりの振動を通じてそろった",["片方の時計がもう片方を止めた","いつもちがう速さで動いた","病気のときだけ動いた"],"ホイヘンスは、共通のはりにつるした2つの時計が、いつも反対向きにふれる状態（逆位相）に落ちつき、乱しても、その状態にもどることを見つけた。はりのごく小さな動きがむすびつきを運ぶと、正しく見ぬいた。今の実験では、時計が逆位相になるか、同位相になるか、止まるかは、ささえの動き方による。"]
+  },
+  "las350u9": {
+    1: ["近藤らは育つキンチャクダイの仲間に何を見た？","古いしまのあいだに新しいしまがあらわれ、間かくが同じに保たれた",["しまがゴムのようにのびた","しまが消えた","魚の色がでたらめに変わった"],"近藤と浅井は、若いタテジマキンチャクダイ（ポマカンサス）が育つとき、しまがのびないことを見た。かわりに古いしまのあいだに新しいしまがあらわれ、間かくがほぼ同じに保たれた。これは動きつづける反応拡散のパターンが予測することで、1度ぬられたパターンでは起きない。"]
+  }
+});

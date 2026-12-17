@@ -58,3 +58,15 @@ TW_EDQ('las340', '2027-01', {
   las340u14: [['ジル・プライスの記憶はどんなものでしたか。', '大人になってからのほぼどの日に何があったかを思い出せた', ['何も覚えられなかった', '数だけを覚えていた', '毎日その夜に忘れた']],
     ['2007年と2022年のスペインの法律は、何を支えましたか。', '歴史の記憶を取りもどすこと', ['忘却の協定', '歴史の授業の禁止', '集団墓地の破壊']]]
 });
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las340', '2027-01', {
+  "las340u10": {
+    4: ["What did the USC Shoah Foundation start?","Interactive recordings where visitors ask questions and recorded survivors answer",["Stumbling stones","A truth commission","A joint textbook"],"Since 2015 the Shoah Foundation has filmed survivors answering a great many questions, so that visitors can ask a question and the recorded survivor responds. The method keeps a conversation possible after the witness is gone."]
+  }
+}, {
+  "las340u10": {
+    4: ["USCショア財団は何を始めましたか。","訪れた人が質問すると、録画された生存者が答える対話型の記録",["つまずきの石","真実委員会","共同の教科書"],"2015年からショア財団は、生きのびた人がとても多くの問いに答えるところを撮影している。訪れた人が問うと、記録された証人が答える。証人がいなくなっても会話ができるようにする方法。"]
+  }
+});

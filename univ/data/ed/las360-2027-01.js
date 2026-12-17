@@ -58,3 +58,33 @@ TW_EDQ('las360', '2027-01', {
   las360u14: [['ラッセル＝アインシュタイン宣言は、どんなことばで終わりましたか。', 'あなたの人間性を心にとどめ、そのほかのことは忘れよ', ['もっと武器をつくれ', '科学が私たちを救う', '平和は不可能だ']],
     ['オタワ条約のあとの10年で、地雷の被害者はどうなりましたか。', '大きく減った', ['2倍になった', '変わらなかった', '数えられなかった']]]
 });
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las360', '2027-01', {
+  "las360u9": {
+    3: ["In the Aceh talks, what was the principle \"nothing is agreed until everything is agreed\" meant to do?","Keep small concessions from being wasted if the talks failed",["Force both sides to agree to everything on the first day","Let the mediator decide every point without the parties","Make sure the talks would end in less than one week, whatever the result was"],"Holding every point open until the whole package was agreed meant small concessions were not lost if the talks broke down."]
+  },
+  "las360u13": {
+    2: ["What did an expert review conclude about climate and conflict?","Climate has affected conflict risk, but much less than poverty, weak government and past violence",["Climate is the main cause of all wars","Climate has no connection at all","Only cold climates cause conflict"],"A 2019 review in which experts assessed the evidence concluded that climate has affected the risk of armed conflict, but much less than factors such as poverty, weak government and past violence. Climate is a stress multiplier, not usually the main cause."]
+  },
+  "las360u5": {
+    4: ["What had fooled the Soviet satellites?","Sunlight on high clouds",["A real American missile","A flock of birds","A computer virus"],"The Soviet satellites had mistaken sunlight reflecting off high clouds for the flash of missile launches. Machines can be fooled by ordinary nature, which is why early-warning systems need human judgment and time to check before anyone acts."]
+  },
+  "las360u8": {
+    4: ["What did Kant write about lasting peace?","It could rest on republican government, a federation of free states and the right of visitors to be treated without hostility",["It needs one world king","It comes only from strong armies","It is impossible"],"Kant’s three definitive articles say that the civil constitution of every state shall be republican, that the law of nations shall be founded on a federation of free states, and that the rights of people as citizens of the world shall be limited to universal hospitality: a stranger’s right not to be treated with hostility."]
+  }
+}, {
+  "las360u9": {
+    3: ["アチェの話し合いで「すべてが合意されるまで、何も合意されない」という原則は、何のため？","話し合いが失敗しても、小さな歩みよりがむだにならないため",["初日のうちに、両方にすべての点を一度に合意させてしまうため","仲立ちの人が、両方ぬきで全部を決めるため","話し合いを1週間以内に必ず終わらせるため"],"全体がまとまるまでどの点も決めないので、話し合いがこわれても、小さな歩みよりは失われない。"]
+  },
+  "las360u13": {
+    2: ["専門家のまとめは、気候と紛争について何を結論した？","気候は紛争の危険に影響してきたが、貧しさ・弱い政府・過去の暴力よりずっと小さい",["気候がすべての戦争のおもな原因","まったく関係がない","寒い気候だけが紛争を起こす"],"2019年に専門家が証拠を評価したまとめは、気候は武力紛争の危険に影響してきたが、貧しさ・弱い政府・過去の暴力のような要因よりずっと小さいと結論した。気候はふつう、おもな原因ではなく、ストレスを大きくするものだ。"]
+  },
+  "las360u5": {
+    4: ["ソ連の衛星をだましたものは何でしたか。","高い雲に当たった日光",["本物の米国のミサイル","鳥の群れ","コンピューターウイルス"],"ソ連の衛星は、高い雲に反射した日光を、ミサイルの発射の光とまちがえた。機械はふつうの自然にもだまされる。だから早期警戒の仕組みには、だれかが動く前に、人の判断とたしかめる時間が要る。"]
+  },
+  "las360u8": {
+    4: ["カントは長い平和について何と書きましたか。","共和制の政治、自由な国の連合、訪れた人を敵としてあつかわない権利の上に成り立ちうる",["世界に1人の王が必要","強い軍隊からだけ生まれる","不可能である"],"カントの3つの確定条項は、どの国の市民の体制も共和制であること、国際法は自由な国々の連合にもとづくこと、世界市民としての人の権利は普遍的な歓待、つまりよそから来た人が敵としてあつかわれない権利にかぎられることを言う。"]
+  }
+});

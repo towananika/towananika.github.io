@@ -101,3 +101,14 @@
     [U(4)]: [['天文学（LAS 210）では、グレゴリオ暦のうるう年の決まりを学ぶ。グレゴリオ暦の400年はちょうど146097日で、146097＝7×20871。ここから何が言える？', '曜日もふくめて、暦全体がちょうど400年ごとにくり返す', ['どの日付も400日ごとに同じ曜日になる。うるう日がだんだん打ち消し合うから', 'うるう年をなくしても何も変わらない', '曜日は100年ごとに1日ずつずれる'], '146097≡0（mod 7）なので、400年たつと曜日のずれは0になり、暦は同じ曜日からまた始まる。']],
   });
 })();
+
+// 2026-12-17 中身を問う問いに書きかえた問い（前の版で入れた）を、この版の「なぜ」・ちがう答えの書きかえのあとにもどす（この版の書きかえは前の問い向けだった）
+TW_EDR('las180', '2027-02', {
+  "las180u1": {
+    1: ["Which question belongs to arithmetic in the liberal-arts sense?","Is an odd number plus an odd number always even?",["How much change should a shopper get back from a large bill?","How many bricks are needed to build this wall?","What will this loan cost after three years?"],"The liberal art of arithmetic studied the properties of numbers themselves, not practical calculation (logistike)."]
+  }
+}, {
+  "las180u1": {
+    1: ["自由七科の意味での「算術」の問いはどれ？","奇数と奇数をたすと、いつも偶数になるか？",["買い物をした人に、おつりはいくら返す？","この壁をつくるのに、れんがは何個いる？","このローンは、3年後に利子をふくめていくらになる？"],"自由七科の算術は、計算の実用（ロギスティケー）ではなく、数そのものの性質を学んだ。"]
+  }
+});

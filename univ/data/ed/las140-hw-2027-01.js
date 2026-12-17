@@ -48,3 +48,33 @@
   TW_EDX(ID, ED, X, XJ);
   TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las140', '2027-01', {
+  "las140u6": {
+    1: ["In the exam study, when did the speaker's prestige matter most?","When the exam would start in ten years, so students cared less",["When the exam would start next year","When the exam would start next year, because students were too worried to think about the arguments","Only when the arguments were strong"],"When the exam was far off, students cared less and leaned on cues such as prestige."]
+  },
+  "las140u7": {
+    1: ["What did Robert F. Kennedy do in Indianapolis?","He dropped his campaign speech and shared the news of King's death briefly and with shared grief",["He gave his planned campaign speech","He gave his planned campaign speech first and then added a short note about King at the end, to keep the schedule","He read statistics about the election"],"Kennedy dropped the planned speech, told the news himself and shared grief briefly."]
+  },
+  "las140u12": {
+    1: ["In the crime study, what changed between the two groups?","Only the metaphor: crime as a beast or as a virus",["The crime statistics","The city's name and size","The language of the report"],"The statistics were identical; only \"beast\" or \"virus\" changed."]
+  },
+  "las140u14": {
+    3: ["What did Kaplan’s drawings show?","English writing as a straight line and Asian writing as a spiral",["Chinese writing as a tree","All writing as the same circle","English writing as a spiral"],"Kaplan drew English as a line and Asian writing as a spiral; later researchers called this too simple."]
+  }
+}, {
+  "las140u6": {
+    1: ["この講の試験の研究で、話し手の肩書きがいちばん効いたのは？","試験が10年後に始まり、学生があまり気にかけなかったとき",["試験が来年始まるとき","まったく効かなかった","試験が来年始まるとき。学生は心配しすぎて、議論について考えられなかったから"],"試験が遠い先だと学生は気にかけず、肩書きのような手がかりにたよった。"]
+  },
+  "las140u7": {
+    1: ["インディアナポリスでロバート・F・ケネディは何をした？","選挙の原稿を捨て、キングの死を、悲しみを分かち合いながら短く伝えた",["予定どおり選挙の演説をした","予定の選挙の演説をまずして、予定を守るため、最後にキングについて短くふれた","選挙の統計を読み上げた"],"ケネディは予定の演説をやめ、自分でしらせを伝え、短く悲しみを分かち合った。"]
+  },
+  "las140u12": {
+    1: ["犯罪の研究で、2つのグループのあいだで変わったのは？","比喩だけ：犯罪をけものとするか、ウイルスとするか",["犯罪の統計","町の名前と大きさ","報告の言語"],"統計は同じで、変わったのは「けもの」か「ウイルス」かだけ。"]
+  },
+  "las140u14": {
+    3: ["カプランの図は何を示した？","英語の文章はまっすぐな線、アジアの文章はうずまき",["中国語の文章は木","すべての文章は同じ円","英語の文章はうずまき"],"カプランは英語を線、アジアの文章をうずまきとかいた。のちの研究者は単純すぎると批判した。"]
+  }
+});

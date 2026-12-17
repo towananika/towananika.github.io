@@ -647,3 +647,21 @@
   TW_EDG(ID, ED, ['Analyze how memories are encoded, stored, retrieved and forgotten, and use this to decide when to review', 'Evaluate study methods by their evidence, and distinguish high-utility methods from low-utility ones', 'Apply chunking, deliberate practice, teaching and learning from mistakes to plan how to build a skill', null],
     ['記憶がどう符号化・貯蔵・検索され、忘れられるかを分析し、いつ復習するかを決めるのに使える', '勉強法を証拠で評価し、効果の高い方法と低い方法を見分けられる', 'チャンク化・意図的な練習・教えること・まちがいから学ぶことを使って、技能を伸ばす計画を立てられる', null]);   // 学習目標の言い方を上げる（2026-12-12 カード「目標の言い方も上げる」。前の版の学生には前の目標）
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('la110', '2027-03', {
+  "lls5": {
+    0: ["Which two techniques received high usefulness in the review?","Practice testing and distributed practice",["Rereading and highlighting","Summarizing and rereading","Listening to music and highlighting"],"Only practice testing and distributed (spaced) practice were rated high in usefulness in the 2013 review."]
+  },
+  "lls7": {
+    1: ["What did the review conclude?","There was little good evidence that matching teaching to learning styles helps.",["Matching styles doubles learning for everyone.","Learning styles explain all exam results.","Visual learners cannot learn from words."],"The 2008 review found very few studies with the right design, and those mostly found no benefit from matching."]
+  }
+}, {
+  "lls5": {
+    0: ["この講のまとめで「高」をもらった2つの方法は？","練習テストと分散学習",["読み直しと線を引くこと","要約と読み直し","音楽と線を引くこと"],"2013年のまとめで「効果が高い」とされたのは、練習テストと分散練習の2つだけ。"]
+  },
+  "lls7": {
+    1: ["この講のまとめの結論は？","学習スタイルに教え方を合わせると良いという、確かな証拠はほとんどない。",["スタイルを合わせると、だれでも2倍学べる。","学習スタイルがすべての試験の結果を説明する。","目で学ぶ人はことばから学べない。"],"2008年のまとめでは、正しい作りの研究はとても少なく、その多くは合わせても効果がなかった。"]
+  }
+});

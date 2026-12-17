@@ -52,3 +52,21 @@
   if (Object.keys(R).length) TW_EDR(ID, ED, R, RJ);   // 覚えるだけの問いを、初めての場面の問いに（前の版の学生には前の問い）
   TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('eth201', '2027-01', {
+  "eth201u5": {
+    0: ["What did the memo compare?","The total cost of a safety fix with a money value for the deaths and injuries it would prevent",["Two different car designs for speed","The prices of cars in two countries","The wages of workers and managers"],"The memo turned lives, injuries and burned cars into dollars and set them against the cost of the fix."]
+  },
+  "eth201u12": {
+    0: ["What was special about the stories in Haidt's study?","They described acts that seemed disrespectful but harmed nobody and were unseen",["They described violent crimes","They were all about money","They were true news stories"],"The stories were designed to remove harm, to see whether people still judged the acts wrong."]
+  }
+}, {
+  "eth201u5": {
+    0: ["この講の書類は何をくらべた？","安全のための修理の総費用と、防げる死やけがをお金にした値",["速さを競う2つの車の設計","2つの国の車の値段","働く人と管理職の給料"],"書類は、命・けが・焼けた車をドルに直し、修理の費用と並べた。"]
+  },
+  "eth201u12": {
+    0: ["ハイトの研究の話は、どこが特別だった？","敬意に欠けるように見えるが、だれも傷つかず、見られてもいない行いだった",["暴力的な犯罪の話だった","すべてお金の話だった","本当のニュースだった"],"話は害をとりのぞいてあり、それでも人がまちがいと判断するかを見るためだった。"]
+  }
+});

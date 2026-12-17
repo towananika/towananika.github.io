@@ -637,3 +637,27 @@
   TW_EDG(ID, ED, ['Analyze how Hangul, kingdoms, war and democracy shaped modern Korea, and evaluate old sources about them', 'Compare Korean food, holidays, pop culture and ways of relating to people with your own, and explain how they are changing', 'Evaluate everyday life in Korea today (speed, housing, exams and family change) using evidence about causes and costs', null],
     ['ハングル・王朝・戦争・民主主義が今の韓国をどう形づくったかを分析し、それについての古い資料を評価できる', '韓国の食・祝日・大衆文化・人との関わり方を自分のものとくらべ、どう変わっているかを説明できる', '今の韓国の日常（速さ・住まい・試験・家族の変化）を、原因とコストの証拠を使って評価できる', null]);   // 学習目標の言い方を上げる（2026-12-12 カード「目標の言い方も上げる」。前の版の学生には前の目標）
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('kor101', '2027-03', {
+  "lko6": {
+    1: ["How did Korea’s official way of counting age change?","Korea officially started counting age from your birthday.",["Everyone became two years older.","Birthdays were banned.","Age is now counted from New Year only."],"Since June 2023 Korea officially counts age from your birthday, the international way."]
+  },
+  "lko5": {
+    1: ["What did UNESCO recognize?","The custom of making and sharing kimchi together",["One secret kimchi recipe","The world’s spiciest food","A kimchi company"],"UNESCO listed kimjang, the custom of making and sharing kimchi together, not one recipe or product."]
+  },
+  "lko7": {
+    1: ["What did Parasite achieve?","It became the first non-English film to win Best Picture.",["It became the first YouTube video with a billion views.","It reached number one on a music chart.","It was the first Korean drama in Japan."],"In 2020 Parasite became the first film not in English to win the Oscar for Best Picture."]
+  }
+}, {
+  "lko6": {
+    1: ["韓国の公式の年の数え方は、どう変わった？","誕生日から年を数える形に、正式に切りかえた。",["みんな2歳年をとった。","誕生日が禁止された。","年はお正月にだけ数えるようになった。"],"2023年6月から、韓国は公式に誕生日から年をかぞえる（世界のやり方）。"]
+  },
+  "lko5": {
+    1: ["ユネスコは何を認めた？","キムチをいっしょに作り、分け合う習慣",["ひとつのひみつのレシピ","世界一からい食べ物","キムチの会社"],"ユネスコが登録したのはキムジャン（いっしょに漬けて分ける習慣）で、1つのレシピや商品ではない。"]
+  },
+  "lko7": {
+    1: ["「パラサイト」は何をなしとげた？","英語以外の映画として、はじめて作品賞をとった。",["はじめて10億回再生された YouTube 動画になった。","音楽チャートで1位になった。","日本ではじめての韓国ドラマになった。"],"2020年、『パラサイト』は英語でない映画として初めてアカデミー作品賞をとった。"]
+  }
+});

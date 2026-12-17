@@ -58,3 +58,33 @@ TW_EDQ('las280', '2027-01', {
   las280u14: [['80年の人生は約何週間ですか。', '約4000週間', ['約400週間', '約4万週間', '約1000週間']],
     ['時間を人にあげると、時間が多いと感じたのはなぜですか。', '人を助けると、自分はできる・役に立つと感じたから', ['助けるとお金をもらえたから', 'そのあと長くねたから', '何時か忘れたから']]]
 });
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las280', '2027-01', {
+  "las280u3": {
+    2: ["What changed when Japan switched to equal hours?","An hour became the same length in every season",["Days became longer in summer and shorter in winter","Clocks were banned and the sun was used instead","Each town began to set its own local time"],"Under temporal hours, daytime and night hours changed length with the seasons; equal hours made every hour the same 60 minutes."]
+  },
+  "las280u6": {
+    4: ["What did David Maister write?","Unoccupied time feels longer than occupied time",["Waiting always feels short","Busy time feels longest","People enjoy waiting at airports"],"Maister argued that \"unoccupied time feels longer than occupied time\": when nothing fills a wait, we attend to time itself. William James had made the same observation in 1890: a stretch \"empty of experiences seems long in passing\"."]
+  },
+  "las280u8": {
+    3: ["What did Benjamin Franklin write?","Remember that time is money",["Time is a river","Waste time freely","Clocks are useless"],"In his 1748 \"Advice to a Young Tradesman\", Franklin wrote \"Remember that time is money\", arguing that an idle half day costs not only what one spends but also what one could have earned. The phrase later became a motto of commercial life."]
+  },
+  "las280u12": {
+    4: ["What did Wales create in its law?","A Future Generations Commissioner to speak for people not yet born",["A seed vault","A 10,000-year clock","A new calendar"],"The Well-being of Future Generations (Wales) Act 2015 requires public bodies to carry out \"sustainable development\" and created a Future Generations Commissioner to speak for people not yet born. Section 5 asks bodies to balance short-term needs \"with the need to safeguard the ability to meet long term needs\"."]
+  }
+}, {
+  "las280u3": {
+    2: ["日本が等しい時間に切りかえて、何が変わった？","1時間の長さが、どの季節でも同じになった",["夏は1日が長く、冬は短くなった","時計が禁じられ、太陽で時をはかるようになった","町ごとに自分の時刻を決めるようになった"],"不定時法では昼と夜の1時間の長さが季節で変わった。等しい時間では、どの1時間も60分になった。"]
+  },
+  "las280u6": {
+    4: ["デイヴィッド・マイスターは何と書きましたか。","することのない時間は、することのある時間より長く感じる",["待つ時間はいつも短く感じる","いそがしい時間がいちばん長く感じる","人は空港で待つのを楽しむ"],"マイスターは「何もしていない時間は、何かしている時間より長く感じる」と論じた。待ち時間を何もうめないと、わたしたちは時間そのものに注意を向ける。ウィリアム・ジェイムズは1890年に同じことを見ていた：経験のない時間は「過ぎるあいだは長く感じる」。"]
+  },
+  "las280u8": {
+    3: ["ベンジャミン・フランクリンは何と書きましたか。","時は金なりと覚えておきなさい",["時は川である","時間は好きなだけむだにせよ","時計は役に立たない"],"フランクリンは1748年の「若い商人への助言」で「時は金なりということを忘れるな」と書き、なまけた半日は、使ったお金だけでなく、かせげたはずのお金も失うと論じた。この言葉はのちに商いの生活の合言葉になった。"]
+  },
+  "las280u12": {
+    4: ["この講の法律で、ウェールズは何をつくりましたか。","まだ生まれていない人の代わりに話す「未来世代コミッショナー」",["種子の保管庫","1万年時計","新しい暦"],"ウェールズの将来世代の幸福法（2015年）は、公共の機関に「持続可能な発展」を行うようもとめ、まだ生まれていない人のために話す将来世代コミッショナーをおいた。第5条は、機関に、短い先の必要と「長い先の必要を満たす力を守る必要」との釣り合いをとるようもとめる。"]
+  }
+});
