@@ -73,3 +73,241 @@ TW_EDR('phi240', '2027-01', {
     0: ["プリーストリーは、作った気体を何とよんだ？","脱フロギストン空気",["酸素","フロギストン","固定空気"],"フロギストン説の中では、燃えるのをよく助ける気体は、フロギストンのない空気のはずだった。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('phi240', '2027-01', {
+  "phi240u1": { q: {
+    0: "Because psychology cannot study people at all, so any theory about the human mind is outside science from the start, whatever cases it explains",
+    1: "Its author's reputation only, since no observation of the stars could ever have shown the theory to be wrong, whatever the photographs of the eclipse showed",
+    3: "The supplement must be safe, because the company tested it on many customers before selling it",
+    4: "Because predictions never fail when a theory is good, so one failure means the scientist simply made a mistake in her arithmetic"
+  }, x: {
+    1: "Belief is always helpful to people, so the claim is true whether or not the charm itself has any effect at all"
+  } },
+  "phi240u2": { q: {
+    2: "Because it uses deduction instead of induction, and deduction can never say anything about the future at all, however many cases it uses",
+    3: "Servers cannot crash if they have run for five years, because any hidden faults would already have shown up by now",
+    4: "By ignoring evidence altogether and choosing theories only by how simple and beautiful they are, without any tests"
+  }, x: {
+    0: "Medicines are never safe for anyone, so the doctor should not give this one to either adults or children, whatever the evidence from the adults shows",
+    1: "Only deduction can predict markets, so the investor should use a mathematical proof instead of looking at the manager’s past results"
+  } },
+  "phi240u3": { q: {
+    0: "That Uranus was not a planet at all but a comet, so it did not have to obey Newton's laws",
+    1: "Vulcan was found in 1860 by many telescopes, which proved that the same move worked again for Mercury as well",
+    2: "Every theory is false, so scientists should stop making predictions and only describe what they see",
+    3: "The critics must be right, because a drug that fails one trial has been falsified, and the company is only making excuses to protect its profits",
+    4: "Because Duhem agreed with Adler that a good theory must explain every possible case without any exception"
+  }, x: {
+    0: "Hume's rule that the future is unknowable, so the team should never trust any of its predictions about the telescope",
+    1: "Teaching cannot be tested at all, because every class is different, so the school should simply keep or drop the method according to the opinion of the teachers"
+  } },
+  "phi240u4": { q: {
+    1: "Only theorists can observe properly, because ordinary people do not know what they are looking at",
+    3: "Decide that scans are useless for finding tumours and stop using them in the hospital, relying on blood tests alone from now on",
+    4: "Theories should never be tested at all, because the evidence always agrees with whatever the observer already believed before looking at it"
+  }, x: {
+    0: "The fan is always right, because the fan watches many more matches than the referee does in a year and so knows the game better",
+    1: "Ask someone with no training at all to decide, because only an untrained eye can see the sample without any theory getting in the way"
+  } },
+  "phi240u5": { q: {
+    0: "Oxygen, the modern name",
+    1: "As losing weight, because something called phlogiston escaped into the air",
+    2: "Science that never changes its theories or methods at all, whatever results appear"
+  }, x: {
+    0: "Induction: they need many more cases of money from many countries before they can agree on anything about it at all"
+  } },
+  "phi240u6": { q: {
+    0: "Photographs of the continents taken from space by satellites, which showed them moving a little bit year by year",
+    2: "Earthquake myths told in many countries, which all described the land moving",
+    3: "Judge by the founder's fame and past success, because a famous founder will always find a way to make the idea work in the end",
+    4: "Because Wegener was wrong about everything, so rejecting drift was simply the correct answer"
+  }, x: {
+    1: "Both are equally good, because each one explains all of the data that is available at the moment",
+    2: "A lack of mechanism never matters at all: if the results are strong, everyone should accept the design at once without asking how it works"
+  } },
+  "phi240u7": { q: {
+    0: "Explaining an event by analogy only, comparing it with a similar event that is already understood",
+    1: "Flagpoles have no height that can be measured from a shadow, so the case is not a real problem",
+    2: "Barometers are never accurate enough to tell anything about the weather",
+    3: "Explanation is only about logic, so if umbrellas predict wetness, they explain it too and the student is right"
+  }, x: {
+    0: "The app must be wrong, because a computer cannot tell anything about people from the colour of a picture, however accurate its predictions seem",
+    1: "The study must be faked, because seating cannot possibly have anything to do with grades in any school at all, whatever the data says"
+  } },
+  "phi240u8": { q: {
+    2: "Two scientists agreeing about the same result after working separately for years",
+    3: "Deduction from the symptoms; it has no risk at all, because the disease follows logically and certainly from the signs the doctor found",
+    4: "It explained the fossils much better than Darwin did, but it made too many risky predictions that failed"
+  }, x: {
+    0: "Falsification by a single clue: she should pick the one clue that could disprove her idea, ignore all of the others, and then close the case without any further search",
+    1: "Pure guessing with no basis at all; it has no value, so she should stop studying the star and choose another one to observe instead"
+  } },
+  "phi240u9": { q: {
+    0: "That Ptolemy was a fraud who had copied all of his tables from older astronomers without saying so",
+    2: "The view that every theory is true as long as at least one scientist believes in it",
+    3: "Realism; it ignores predictions completely and cares only about whether the model’s assumptions are literally true"
+  }, x: {
+    0: "Realism about the boxes, since the model says that the atmosphere really is made of square boxes of moving air",
+    1: "Scepticism about all of physics; a realist would agree that we cannot know anything about particles, so there is nothing for a realist to reply at all"
+  } },
+  "phi240u10": { q: {
+    0: "Einstein denied atoms in all of his early papers on physics and on light and heat",
+    2: "Miracles prove that atoms exist, because nothing else could ever explain them",
+    3: "Theories never work in practice, so the student is wrong to say that the best ones do",
+    4: "Because imaging never errs, whatever method is used to take the picture of the body"
+  }, x: {
+    0: "Two teams always agree with each other anyway, so their agreement shows nothing that one team repeating its test could not show alone",
+    1: "Agreement proves nothing at all, because three wrong answers are still wrong answers, so the sceptic is right and the distance to the asteroid remains completely unknown"
+  } },
+  "phi240u11": { q: {
+    1: "The risk of doing experiments in a laboratory, such as fires, injuries or chemical spills during the work",
+    2: "Because scientists are paid by governments and must always follow their wishes exactly",
+    3: "Always minimise false alarms, because frightening healthy people is the worst possible error in any medical test"
+  }, x: {
+    0: "Only the cost of repairs, because the engineers have already said that the bridge is probably fine, and that is all the evidence needed",
+    1: "Declare it safe to avoid alarm, because worrying the public about a small amount of a chemical would do far more harm than the chemical itself, and the reasoning need not be shared"
+  } },
+  "phi240u12": { q: {
+    3: "Only universalism, because the company judged the studies by who had written them"
+  }, x: {
+    0: "No norm is broken at all, because fame is a good guide to the quality of any scientific paper",
+    1: "None at all; governments may decide what science says, so there is no risk to the public whatever data is withheld"
+  } },
+  "phi240u13": { q: {
+    0: "It had too few details, so travellers could not find their way on it and kept getting lost in the countryside",
+    1: "It shows every street exactly, with true distances between all of the stations",
+    2: "Models should never be used in science, because all of them are false, and a false model can only lead us to wrong answers",
+    3: "The model is useless everywhere, because it fails in one case, so economists should throw it away completely and start again",
+    4: "Only maps can be true, because they show real places on the ground, unlike scientific models"
+  }, x: {
+    0: "The app is broken on all days of the week, and it only seems to work on weekdays by pure luck, so it should be deleted"
+  } },
+  "phi240u14": { q: {
+    1: "Wealth, power and fame for the scientists who make new discoveries, and for the countries that pay for their work",
+    2: "Weber disproved Hume and showed that facts alone can tell us exactly what we should do",
+    3: "Refuse to say anything at all, because any statement by scientists about taxes would be a political act, and science must stay silent on every public question",
+    4: "Ignore all of its information, because an AI cannot know anything about your life, so its facts about outcomes are worthless too"
+  }, x: {
+    0: "Tell them that science forbids the treatment, because the side effects are too severe for any family to accept, whatever the patient may want",
+    1: "Refuse to give any information about the dam at all, because the decision belongs to the minister alone and scientists should stay completely out of it, even about the facts",
+    2: "Say that diets cannot be studied by science at all, because everyone eats differently, so the friend’s claim cannot be checked in any way by anyone"
+  } }
+}, {
+  "phi240u1": { q: {
+    0: "心理学はそもそも人を研究できないので、人の心についての理論は、どれほど多くの例を説明しても、はじめから科学の外にあるから",
+    1: "作った人の評判だけ。星をどう見ても理論がまちがいだと示すことはできず、日食の写真が何を写しても理論は守られた",
+    2: "理論がまちがいだとすでに示されていて、もう使ってはいけないということ",
+    4: "理論をすぐに捨てると、科学者が仕事を失い、研究のお金ももらえなくなってしまうから"
+  }, x: {
+    0: "星占いは短すぎて、予言にするには言葉が足りないので、もっと長く書けば科学になるから",
+    1: "お守りの値段が高すぎるので、信じる人をだましているにちがいないから"
+  } },
+  "phi240u2": { q: {
+    2: "例が少なすぎるから。もっと多くの例を集めれば、帰納を帰納で支えても循環にはならず、きちんとした証明になる",
+    3: "5年は十分な証明である。それだけ長くこわれなかったサーバーは、これからもこわれないと確かに言えるので、バックアップはいらない",
+    4: "帰納を演繹で証明して、たくさんの例から、理論が確実に正しいと言えるようにすることで。例を十分に集めれば、それができると考えた"
+  }, x: {
+    0: "医師は帰納ではなく演繹を使うべきで、そうすれば1万人の大人の例から、子どもへの安全も確実に証明でき、ほかの試験はもう何もいらない",
+    1: "市場を予言できるのは演繹だけなので、投資家は過去の成績を見るのをやめて、数学の証明で来年の結果をはっきり出すべきだということ"
+  } },
+  "phi240u3": { q: {
+    0: "望遠鏡がこわれていて、天王星の本当の位置を正しくはかれていなかった",
+    1: "水星は惑星ではなく月だとわかり、ニュートンの法則とはまったく関係がないことになった",
+    2: "装置はいつも正確なので、予言が外れたら仮説のほうが悪いということ",
+    3: "会社が正しいにちがいない。量が少なすぎたという説明があるので、薬はきくと考えてよく、もう試験はいらない",
+    4: "理論は何も予言できないので、反証することがはじめからできないから"
+  }, x: {
+    1: "教えることはためせない。どのクラスもちがうので、先生たちの意見だけで、教え方を続けるかやめるかを決めればよい"
+  } },
+  "phi240u4": { q: {
+    1: "観察はいつもまちがいなので、目で見たものは何ひとつ信じられないということ",
+    3: "画像は役に立たないと決め、二人のうち年上で経験の長い医師の意見にそのまましたがう",
+    4: "専門家の観察だけが数に入る。ふつうの人は理論を知らないので、その観察は証拠として使えず、専門家どうしなら決して意見は分かれない"
+  }, x: {
+    0: "審判がいつも正しい。審判は訓練を受けているので、期待を通して見ることはなく、リプレイで確かめる必要もまったくない",
+    1: "標本はだれにも正しく読めないと結論して、顕微鏡を使うのをすっかりやめ、ほかの方法をさがす"
+  } },
+  "phi240u5": { q: {
+    1: "重さを失うことで、フロギストンが空気の中へ出ていくこと",
+    2: "理論も方法もない、ただ観察をたくさん集めて並べるだけの科学",
+    3: "ゲティアの例と同じで、知識とは何かの定義についての、哲学の問題になる",
+    4: "フロギストンが本当は真だと証明し、ラヴォアジエの酸素の理論をはっきりまちがいだと、みんなに示したから"
+  }, x: {
+    0: "帰納：お金の例がもっといるので、いろいろな国の例をたくさん集めれば議論は進む",
+    1: "どちらの枠にも反証可能性がまったくないこと"
+  } },
+  "phi240u6": { q: {
+    0: "宇宙から撮った大陸の写真で、大陸が毎年少しずつ動いていくのが見えた",
+    2: "地震についての古い神話と、昔の人が書き残した言い伝えの話",
+    3: "創業者の有名さと、前の会社での成功で判断する。有名な人はいつも最後にはうまくいかせるので、ほかは見なくてよい"
+  }, x: {
+    1: "前者が古いのでよい。長く使われてきた理論のほうが、新しい予言を当てた理論よりいつも信頼できるから",
+    2: "発明家は研究をすべてやめるべき。しくみが説明できない結果は、どれほど強くても信じてはいけない"
+  } },
+  "phi240u7": { q: {
+    1: "影ははかれないので、影から旗ざおの高さを導くことができないから",
+    2: "嵐のほうが気圧計を下げるので、原因と結果の向きが逆になっているから",
+    3: "説明は論理だけの問題なので、かさがぬれを予言するなら、それで説明にもなる"
+  }, x: {
+    0: "予言と説明はいつも同じなので、写真の色を変えれば解約もかならず止まり、管理者の計画はそのまま正しいと言える",
+    1: "成績は研究できない。学生はみなちがうので、どの席に座っても成績について何も言えず、研究そのものがはじめから意味をもたない"
+  } },
+  "phi240u8": { q: {
+    0: "本全体が1つのとても長い文で書かれていて、区切りがなかったから",
+    2: "何も予言しない理論で、どんな種類の事実にも、あとから自由に合わせられるもののこと",
+    3: "症状からの演繹なので、病気は論理的に決まり、ほかの病気の可能性を考える危うさはまったくない",
+    4: "危ない予言をしすぎて、それがみな外れてしまい、事実に合わないことが早くから多くの人にはっきりしたから"
+  }, x: {
+    0: "1つの手がかりによる反証。ほかの手がかりは無視して、1つだけで決め、事件をすぐに閉じてよく、新しい手がかりはさがさなくてよい",
+    1: "演繹。もう確かめはいらないので、新しい惑星は見つかったと、すぐに世界に発表してよい"
+  } },
+  "phi240u9": { q: {
+    0: "地球は確かに動いていて、それはもう観測ではっきり証明されている",
+    3: "実在論。予言を無視して、モデルの前提が文字どおり真かどうかだけを気にする"
+  }, x: {
+    0: "箱についての実在論。大気は本当に四角い箱のマス目でできていると、モデルが言っているから",
+    1: "反証主義。実在論者もそれにまったく同意するので、とくに返すことはなく、クォークの話はそこで終わる"
+  } },
+  "phi240u10": { q: {
+    1: "原子がないと示し、物質はすきまなくつながっていると、実験で証明したこと",
+    3: "理論は決してうまくいかないので、学生の言うことは、はじめからまちがいだということ"
+  }, x: {
+    0: "年輪のほうがいつも正確なので、炭素の方法はもともといらず、年輪の1つの方法だけで十分だから",
+    1: "望遠鏡だけが数に入る。レーダーは信じられないので、3つのチームの答えが一致しても、距離については何もわからない"
+  } },
+  "phi240u11": { q: {
+    1: "実験室で実験をするときの、火事やけがや、強い薬品がこぼれてしまうような危険のこと",
+    2: "科学にはそもそも事実がなく、すべてが一人ひとりのちがう意見にすぎないから",
+    3: "いつも空さわぎを最小にする。健康な人をこわがらせるのが、どんなときもいちばん悪いまちがいだから"
+  }, x: {
+    0: "修理の費用だけ。技術者がたぶん大丈夫と言ったので、それで十分で、ほかのことは何も考えなくてよい",
+    1: "一番上の管理者が勘で決める。証拠がまちまちなら、だれがどう決めても結果は同じなので、決めた理由を人々にはっきり言う必要もまったくない"
+  } },
+  "phi240u12": { q: {
+    1: "ノーベル賞を受け、国の英雄として大きくたたえられた",
+    3: "普遍性だけ。会社は研究を、中身ではなく、だれが書いたかだけで判断したから",
+    4: "どの科学者も完ぺきで、一人ひとりがまちがいを決してしないので、批判がいらないから"
+  }, x: {
+    0: "利害からの自由。審査員が中立すぎて、論文の中身についての意見を、何ひとつ言わなかったこと",
+    1: "普遍性だけ。一番の危険は、データを出さないことで保健機関の予算が大きくへってしまい、研究が止まること"
+  } },
+  "phi240u13": { q: {
+    0: "国の形がすっかり変わってしまい、地図が古くなって、もう道や町をさがすのに使えなくなったから",
+    1: "丘の高さや川の幅まで、まちの様子をくわしくのせているから",
+    2: "正しいモデルだけが役に立ち、まちがったところが少しでもあるモデルは、すべてすててよい",
+    3: "買い手は本当に完全に合理的なので、あわてた売りのデータはまちがって集められたものにすぎない",
+    4: "科学に真は関係なく、役に立ちさえすればそれでよいということで、真かどうかは問わない"
+  }, x: {
+    0: "アプリは毎日こわれていて、平日はたまたま当たっているだけなので、すぐに使うのをやめるべき"
+  } },
+  "phi240u14": { q: {
+    1: "富・力・名声を、新しい発見をした科学者と、その人の国にあたえること",
+    3: "何も言わない。科学者が税について話すのは政治なので、効果や副作用についても口を出すべきではない",
+    4: "AIの情報をすべて無視して、そのときの自分の気持ちと、友だちの意見だけで仕事を決める"
+  }, x: {
+    0: "データは無意味だと言い、医師が自分ひとりで治療を決めて、家族にはその決めた結果だけを短く伝える",
+    1: "何の情報も出さない。決めるのは大臣なので、科学者は利益や費用についても、まったく口を出さないほうがよい",
+    2: "食事は研究できないと言う。人によって食べ方がちがうので、科学は健康や環境への影響さえ何も示せない"
+  } }
+});

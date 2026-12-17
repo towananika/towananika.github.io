@@ -1090,3 +1090,210 @@ TW_EDR('las255', '2027-04', {
     4: ["イギリスが職場の年金を自動加入（やめることもできる）にすると、何が起きた？","年金を貯める人の割合が、約半分から約88%に上がった",["ほとんどの人がやめて、貯める人が大きくへった","人は年金がきらいなので、何も変わらず、貯める人はほとんどふえなかった","いちばん豊かな人たちの間でだけ、貯める人がふえた"],"よい初期設定は、人がもともとしたいことを助ける。加入は約88%まで上がった。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las255', '2027-04', {
+  "las255u1": { q: {
+    0: "A life annuity bought from an insurance company when she was young, which now pays her a steady income every month until she dies",
+    2: "Farms became much more productive, so families no longer needed to care for their old members and sent them away to the cities instead",
+    4: "To lower all taxes for factory owners and landowners so that the economy would grow"
+  }, x: {
+    1: "The state should forbid private saving for old age altogether, because a pension paid by the government makes any personal savings completely unnecessary for workers",
+    2: "Insurance was unknown until 1889, so before Bismarck no one in Europe had ever pooled money to help people in their old age"
+  } },
+  "las255u2": { q: {
+    1: "It pays only if you die early, giving the money to your family as a lump sum to help them after you are gone",
+    2: "The old-age dependency ratio, which says that there are fewer workers for each retired person, so Mina should keep her money in cash"
+  }, x: {
+    0: "Add thirty years to his present age, because most men of that time lived about thirty years more after reaching age thirty"
+  } },
+  "las255u3": { q: {
+    0: "Company bonuses that are paid out to every worker at the end of each year, based on the profits of the firm",
+    2: "It makes pensions completely free for everyone, because the costs cancel out",
+    3: "A company bonus paid once a year to long-serving workers in the private sector",
+    4: "Only family support, with no state pension and no funds at work for anyone"
+  }, x: {
+    0: "Handing all of their savings to the state, which would then decide how much each family should receive in old age",
+    1: "Investing in shares for the government so that the budget grows each year, and paying a bonus to every retiree whatever their wealth or income may be"
+  } },
+  "las255u4": { q: {
+    2: "Wages stop growing immediately, because employers must hand over all of their profits to the new pension funds",
+    4: "When few people work and wages fall each year"
+  }, x: {
+    0: "A flat pension, exactly the same for everyone, whatever they earned during their working life and however many years they paid into it",
+    1: "They ended the payroll tax for good and paid all pensions out of the large reserve that had been built up before the war, so no worker paid anything"
+  } },
+  "las255u5": { q: {
+    2: "Fewer women in work, so that more of them can care for their parents"
+  }, x: {
+    0: "By 2030, when the number of children will start to fall in every country of the world",
+    1: "It rises to 90 percent, while the share under 20 falls to almost zero in every one of those countries by 2054"
+  } },
+  "las255u6": { q: {
+    0: "Only the contribution, which is the same fixed amount for every worker each month",
+    1: "Nobody, because the account value is guaranteed by the government and the employer together, whatever happens to the markets or to his health",
+    2: "It removes all market risk, because the money is kept safe in a bank account",
+    4: "Nothing at all; the employer makes every choice for them"
+  }, x: {
+    0: "It created the first 401(k) accounts, which let workers move their savings from one employer to the next without any loss at all, and so ended defined benefit plans",
+    1: "Account-type plans are spread evenly across all families, so most families now rely mainly on their own 401(k) accounts rather than on Social Security for retirement"
+  } },
+  "las255u7": { q: {
+    0: "Both have the same replacement rate of 900, because each receives 900 less than they earned, so neither pension replaces a larger share",
+    2: "It is a calculation mistake that nobody has ever fixed",
+    4: "Pensions rise every day with the prices of goods in the shops, so the figures are always out of date"
+  }, x: {
+    0: "The interest rate earned each year by the pension funds of each country, compared with the rate of inflation and with the returns of other funds in the EU",
+    1: "Prices of goods fall to zero after age 65, because older people receive everything they need for free from the state, so they need no income at all"
+  } },
+  "las255u8": { q: {
+    1: "Japan and Korea",
+    2: "They all have no public pension at all and leave saving to each family",
+    4: "They ignore all data and are based only on the opinions of a few experts who visit each country once"
+  }, x: {
+    0: "Sustainability does not matter for pensions, because a system that pays well today will always be safe in the future as well",
+    1: "Thinking that retirement begins at age 50, so that people stop working far too early and run out of money long before they die, because they never check their balance"
+  } },
+  "las255u9": { q: {
+    0: "Shares never fall in value, so the fund can never lose any money",
+    2: "Keep all money in cash in the bank so that politicians can never use it",
+    4: "Fund A, because you know your own employer best, and putting all of your money in one company you understand is always safer than spreading it"
+  }, x: {
+    0: "Keep all the money in cash in a bank account, so that its value never goes up or down whatever happens in the markets",
+    1: "Sell whenever the price falls, because a falling price is always a sure sign that the investment will soon lose all of its value"
+  } },
+  "las255u10": { q: {
+    0: "Saving far too much for old age and spending too little on today’s needs",
+    1: "Workers got a free trip abroad if they agreed to join the plan that year",
+    2: "The government saves for them from their taxes each year instead",
+    3: "Longevity risk: the fear of living longer than her own savings will last"
+  }, x: {
+    0: "Height, weight, age and income, which together decide how much a person wants to spend today rather than save, as Fisher measured in a large survey of workers",
+    1: "As someone the king must pay in full, because every labourer has a right to help whatever choices he made"
+  } },
+  "las255u11": { q: {
+    0: "Bolder investment always closes any gap, so the government is right that nothing else needs to change, whatever the size of the shortfall or the age of the population",
+    1: "To make pensions illegal for people who live past the average age, so that the system saves money on the oldest people",
+    2: "It doubles pensions during a crisis so that retirees are always protected"
+  }, x: {
+    0: "Contributions are automatically doubled for all workers until the ratio goes back above 1, while pensions keep rising at the usual rate",
+    1: "To pay pensions only to people who live past 90, so that the system saves money on everyone else who dies before reaching that age"
+  } },
+  "las255u12": { q: {
+    0: "Poverty cannot be measured among older people, so no one really knows how many are poor",
+    3: "They all retire at 40 and so pay in for far fewer years than most men do",
+    4: "A ban on pensions for people who are still working"
+  } },
+  "las255u13": { q: {
+    0: "They always earn much more than employees, so they do not need a pension at all when they reach old age",
+    4: "In country B she cannot change jobs at all, so she stays in one company for her whole career and earns a higher salary there"
+  }, x: {
+    0: "Drivers own their own cars and pay for all of the fuel and repairs themselves"
+  } },
+  "las255u14": { q: {
+    0: "Saving is useless, because prices always rise faster",
+    2: "Giving you time to think before deciding, and advice from an expert",
+    4: "It removes all taxes on the pension forever, so the whole amount is kept"
+  }, x: {
+    1: "Many children and a large house in the city to live in with them all"
+  } }
+}, {
+  "las255u1": { q: {
+    0: "若いころに保険会社から買った終身年金で、毎月決まった額が死ぬまで届き、それだけで暮らせる",
+    4: "軍隊をなくし、そのお金を工場の持ち主にわたして、国の経済を大きくすること"
+  }, x: {
+    1: "賃金で働く人は、だれも貯金できない。だから国の年金があってもなくても、貧しい人の貯め方は何も変わらないと答えた",
+    2: "年よりは収入がいらなくなった。家族がみな世話をするようになり、どの時代にも同じ形が続いた"
+  } },
+  "las255u2": { q: {
+    1: "毎年貯金を2倍にして、長生きしたときに使える額をふやす",
+    2: "高齢者の扶養の比率。働く人一人あたりの年よりの数がふえるので、お金は手元においたほうがよい",
+    3: "国がお金を余分に刷って、長く生きた人にだけ、毎年まとめてわたす",
+    4: "10年だけ払われ、そのあとは止まってしまうから"
+  } },
+  "las255u3": { q: {
+    0: "家族の支えだけで、子どもが親を養うことが前提になっている",
+    2: "年金がただになるので、だれも保険料を払わなくてよくなり、国の負担もなくなるから",
+    3: "株の取引所で売り買いされる、年金の基金そのものの株",
+    4: "家族の支えだけで、国の年金も職場の基金もなく、子どもが親を養う"
+  }, x: {
+    0: "貯金を全部国にわたして、国が老後のお金の分け方を、一人ひとりのかわりに決めること",
+    1: "政府のために株に投資して予算をふやすことと、資産に関係なく全員にボーナスを払うこと"
+  } },
+  "las255u4": { q: {
+    2: "高齢者がもらった年金を、すべて国に返さなければならなくなるからだ"
+  }, x: {
+    0: "全員同じ額の年金で、かせいだ額や働いた年数とはまったく関係がなく、かせぎの多い人も少ない人も同じだけ受け取る",
+    1: "給与税をずっとなくし、すべての年金を戦争の前にためた大きな積立金から払うことにした"
+  } },
+  "las255u5": { q: {
+    2: "引退の年を下げて、若い人に仕事をゆずる"
+  }, x: {
+    0: "2030年までに。どの国でも子どもの数が急にへり始めるから",
+    1: "約17％のままでほとんど変わらず、20歳未満の割合も21％のままで、人口の形はそのまま続く"
+  } },
+  "las255u6": { q: {
+    0: "株の利回りだけで、年金の額は市場しだいで毎年変わる",
+    4: "何も求めず、会社がすべて決めてくれること"
+  }, x: {
+    0: "最初の401(k)の口座をつくり、働き手が会社を変えても貯えをそのまま持っていけるようにした。それで確定給付の年金はなくなり、保険の公社もいらなくなった",
+    1: "口座型は全家族に同じように広がっていて、多くの家族は社会保障年金より、自分の401(k)の口座に大きくたよっている"
+  } },
+  "las255u7": { q: {
+    0: "二人とも代替率は900で同じ。どちらも前の稼ぎより900少なく受け取るので、おきかえる割合にちがいはない",
+    4: "年金が毎日上がるので、公表の数字がすぐに古くなってしまうから"
+  }, x: {
+    0: "それぞれの国の年金基金が、毎年の運用で得る利子の率と、物価の上がり方との差",
+    1: "どうせ年金はいつも前の稼ぎの100％払われるので、目安の数字は気にしなくてよく、暮らしは何も変わらないから"
+  } },
+  "las255u8": { q: {
+    2: "みな公的年金がまったくなく、老後の貯えはそれぞれの家族にまかせている",
+    4: "データを見ないで、数人の専門家の意見だけで、それぞれの国の点数を決めているから"
+  }, x: {
+    0: "年金に持続性は関係ない。今よく払う制度は、あとまでいつも安全なので、重みのつけ方で順位は変わらない",
+    1: "退職積立は税の一種で、一度払うと引退しても取りもどせず、国がずっと持っておくお金だと思いこむこと"
+  } },
+  "las255u9": { q: {
+    0: "株は決して下がらないので、基金が損をすることがまったくないから",
+    1: "手数料は関係なく、どの基金でも40年で同じだけふえる",
+    2: "すべて現金で銀行に持ち、だれも使えないようにしておく",
+    4: "A。自分の会社のことをいちばんよく知っているので、一つの会社の株に集めたほうが、分けるよりずっと安全だから"
+  }, x: {
+    0: "全部を現金でもち、銀行にあずけたままにして、株や債券には一円も入れないようにと、管財人に強くすすめた",
+    1: "値段が下がったらいつもすぐに売る。値段が下がるのは、その投資の価値がなくなっていくしるしなので、待ってはいけない"
+  } },
+  "las255u10": { q: {
+    0: "老後のために貯めすぎて、今日の暮らしをまったく楽しめないこと",
+    1: "基金の数をへらして、新入社員がえらびやすくした",
+    3: "銀行への不信と、お金をどこにもあずけたくないという強い気持ち"
+  }, x: {
+    0: "宗教・言葉・気候の三つで、それが国ごとの貯め方のちがいと、今の収入の好み方を決め、個人の事情は関係ないとした",
+    1: "海へ送るべき人として。教区の外へ出し、遠い船の上で仕事をさせる"
+  } },
+  "las255u11": { q: {
+    0: "大胆な運用なら、どんな不足もうまる。だから政府の言うとおり、ほかに何も変える必要はなく、保険料も給付も支給の年も、すべてそのままでよい",
+    1: "毎年その年を少しずつ下げていき、みんなが早く年金をもらえるようにするため",
+    2: "制度を永久に閉じて、まったく新しい年金の制度にうつる",
+    3: "年金をなくして、老後のことはすべてそれぞれの家族にまかせる"
+  } },
+  "las255u12": { q: {
+    0: "貧困は正しく測れないので、本当は高齢者はそれほどまずしくないから",
+    3: "40歳で引退するので、保険料を払う年が男性よりずっと少ないから",
+    4: "まだ働いている人への年金の支払いを、法律で禁じること"
+  }, x: {
+    0: "こない。一度しっかり稼げば、そのあとは一生安全で、欠乏はもう来ないから",
+    1: "最後の給料の70％を保証する、全員のための個人年金の口座をつくること"
+  } },
+  "las255u13": { q: {
+    0: "いつも社員よりずっと多くかせいでいるので、年金そのものがいらないから",
+    3: "年金は30歳で終わり、そのあとは受け取れないから",
+    4: "国 B では仕事を変えられないので、一つの会社に長くいることになり、そのぶん給料が上がっていき、年金も大きくなるから"
+  } },
+  "las255u14": { q: {
+    0: "貯めてもむだで、早く使ったほうがよいこと",
+    2: "決める前に、家族とゆっくり考える時間を十分にくれること",
+    4: "待てば、年金にかかるすべての税が一生ずっとなくなるから"
+  }, x: {
+    1: "大きな財産と、世話をしてくれる多くの子ども"
+  } }
+});

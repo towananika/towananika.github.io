@@ -69,3 +69,247 @@ TW_EDR('phi230', '2027-01', {
     0: ["塔の計画への抗議は、予定の塔を何とよんだ？","巨大な黒い工場のえんとつのような、役に立たない化け物のような塔",["フランスの美しいシンボル","小さくやさしい記念碑","古代の神殿の写し"],"一流の芸術家たちは、その時代の趣味でそれを判断した。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('phi230', '2027-01', {
+  "phi230u1": { q: {
+    0: "That commuters cannot hear music well in a noisy station, so the experiment says nothing at all about beauty or about how we pay attention to things",
+    2: "Children were paid by the newspaper to stop and listen, so their behaviour tells us nothing about the music or about the frame of rush hour",
+    3: "Only experts can hear beauty in music, so the friend is right that ordinary commuters showed it was not beautiful",
+    4: "The painting will lose its beauty in the corridor, because beauty belongs to the museum room and not to the painting itself"
+  }, x: {
+    0: "Customers have no taste at all, so the café should stop playing symphonies and choose popular songs instead, because the music itself must have been poor",
+    1: "The lobby speakers must be worse than those in the listening room, so the same music simply sounds less beautiful there"
+  } },
+  "phi230u2": { q: {
+    1: "The wine was actually bad from the start, and the two relatives were simply guessing to look clever",
+    3: "Reviews should be decided by a vote of all viewers, because every opinion about a film counts exactly the same, whoever gives it"
+  }, x: {
+    0: "There is no disputing about taste, so the roaster’s admission proves nothing about the coffee",
+    1: "The majority is always right, so the most-played song of the week is also the best guide to lasting quality in music"
+  } },
+  "phi230u3": { q: {
+    1: "It is boring and gives no real pleasure to the person who looks",
+    2: "Because beauty does not exist at all, so nothing can ever be proved beautiful by any rule or by anyone’s feeling",
+    4: "Cakes can never be beautiful, because food is only for eating, so no distinction is needed here at all, whatever it looks like"
+  }, x: {
+    0: "Rising prices prove beauty, because the market always knows which paintings are truly beautiful, so the investor’s judgement is pure",
+    1: "Both are equally pure judgements of beauty, because each person enjoys the vase in their own way and for their own reasons"
+  } },
+  "phi230u4": { q: {
+    2: "Our fear of travel and of high places, which keeps us safe at home and away from storms and mountains",
+    3: "Neither involves any terror at all, because waves are only water, so both experiences are simply beautiful",
+    4: "Hume's standard of taste: she has trained her eye by looking at many mountains, so she can judge this one better than others"
+  }, x: {
+    0: "Beauty requires smallness, so the canyon cannot be beautiful or sublime for anyone, whether they stand on the platform or fall",
+    1: "Hume's delicacy of taste: the viewers have trained eyes that notice small details in the ice that others would miss"
+  } },
+  "phi230u5": { q: {
+    0: "He bribed the judges with gold so that they would choose his painting instead",
+    1: "Because painters are poor and cannot afford to study the truth in the schools of Athens",
+    3: "Whether cats are beautiful animals at all, and whether a picture of a cat can ever count as a work of art in a museum"
+  }, x: {
+    0: "Nobody in the lecture, because every thinker in it praised paintings that fool the eye as the highest kind of art"
+  } },
+  "phi230u6": { q: {
+    1: "The play was far too funny and silly for such a serious religious festival",
+    2: "People simply enjoy suffering, so painful feelings are pleasant in themselves whatever the work is like",
+    3: "Sancho's wine: she can taste small details in films that others miss",
+    4: "Only happy films are art, so crying shows that the film failed as a work of art and was a bad experience"
+  }, x: {
+    0: "She has no taste at all, so her reaction tells us nothing about the novel, and she should simply try reading it again later when she is calmer",
+    1: "Danto's artworld: the theatre company decides what counts as art, so the first play was art and the second was not, whatever the audience felt about either"
+  } },
+  "phi230u7": { q: {
+    0: "A painting of a fountain in a city park, done carefully in the classical style",
+    1: "That it was useful and very well made, so it deserved a place in the exhibition hall next to the paintings",
+    2: "Art must be beautiful to the eye, so the boxes could not be art at all, whoever made them or wherever they were shown",
+    3: "Its being very old and having once been owned by someone famous in the art world",
+    4: "That it ignores the price that collectors are willing to pay for each new work"
+  }, x: {
+    0: "Burke's sublime: the museum box is shown in a huge, dark hall, which makes it feel vast and powerful, while the shop box sits on a small shelf in the light",
+    1: "Burke's sublime: the large pile of sweets feels vast and powerful in a quiet gallery, while outside it looks small and ordinary to everyone",
+    2: "Plato's three beds: the sculpture made of shopping carts copies a copy, so it is twice removed from the truth"
+  } },
+  "phi230u8": { q: {
+    0: "Beauty of form alone, without any feeling from the artist or from the viewer",
+    1: "Because he was paid by the villagers to tell the story well every night",
+    2: "It was too short and too quiet for most of the people who heard it in the hall",
+    3: "Anger is not a feeling at all, so the advertisement infects nobody with anything",
+    4: "Jazz is not music at all in Tolstoy’s sense, so his test does not apply to the piece in any way"
+  }, x: {
+    0: "Neither is art for Tolstoy, because he judged only paintings and never videos or novels, so the question cannot be answered with his theory at all",
+    1: "Tolstoy would say it is perfect art, because the audience cried, and the sincerity of the writer has nothing to do with his theory at all, so there is no problem"
+  } },
+  "phi230u9": { q: {
+    0: "An empty canvas that he had forgotten to paint, standing in the dark corner of the room",
+    1: "That colours do not matter in painting at all, only the lines and the shapes of objects",
+    4: "It is too long to remember, so students cannot use it when they look at real paintings"
+  }, x: {
+    1: "That Bell was completely right, because the painting has not changed at all as a physical object"
+  } },
+  "phi230u10": { q: {
+    2: "It is always smaller than the original painting it copies",
+    3: "Burke: the sublime requires danger, and only the real illustrator takes risks with each new drawing",
+    4: "Hume's view of tragedy: sad faces become pleasant when they are well painted"
+  }, x: {
+    0: "Visitors have lost all their taste, because the jar is exactly the same object as it was before they learned its date",
+    1: "The second copy is uglier and less skilful than the first one, so it counts as a forgery while the first does not"
+  } },
+  "phi230u11": { q: {
+    1: "Whether the cherry blossoms and the moon are real at all, or only pictures in our own minds",
+    4: "Danto's artworld: the wall is art because a designer chose it, whatever its surface looks like to visitors"
+  }, x: {
+    0: "Bell's view that subject matter is everything: the bowl is beautiful because it tells the story of how it broke and who mended it"
+  } },
+  "phi230u12": { q: {
+    0: "A small and gentle monument to the workers of Paris, built of white stone",
+    3: "Only the architect's fame matters, so opinion will change once the architect wins a big prize",
+    4: "Towers can never be beautiful, so the people who love the tower now are simply wrong about it, just as the protesters were"
+  }, x: {
+    0: "Votes always reveal true beauty, so the critic is right that the bridge was beautiful from the very first day it opened to traffic",
+    1: "Burke's sublime: the song feels vast and powerful, so people come to admire it more and more each time they hear it on the radio",
+    2: "The paintings themselves changed over time as their colours aged and darkened, so later viewers saw quite different works"
+  } },
+  "phi230u13": { q: {
+    0: "Asa Gray had criticised it in a letter about birds and flowers, which upset Darwin for many years",
+    2: "They are always useless to the animal and slowly disappear over many generations of time",
+    3: "Zahavi's honest-signal view: the bright feathers show that the male is strong and healthy enough to carry them",
+    4: "Animals never choose their mates at all, so beauty plays no part in evolution and the friend’s claim needs no challenge"
+  }, x: {
+    0: "It has nothing to do with beauty at all, because birds cannot see the colour blue, so the way the males arrange the objects is pure chance",
+    1: "Fish have no preferences at all, so the result must be an error in the experiment, and the scientists should repeat it with more fish"
+  } },
+  "phi230u14": { q: {
+    1: "Painters caused the air pollution of London with their paints and their fires",
+    2: "In sleep, where the mind finally rests from all of its work",
+    4: "Only adults need art, so the school is right to cut these classes for children"
+  }, x: {
+    0: "Both would say nothing changed at all, because the fog was always there and art cannot affect how anyone sees the world around them",
+    1: "Plato and Burke, because the student only copies what is seen and feels fear and awe on the crowded train every single day",
+    2: "Music is the only true art, so the quiet music, not the setting or the benches, made the mural worth stopping to see"
+  } }
+}, {
+  "phi230u1": { q: {
+    1: "絵の歴史だけを指す言葉で、古い名画の年代や作者を調べる学問のこと",
+    2: "子どもは地下鉄がきらいで、早く外に出たくなかったので、どこにでも立ち止まろうとしただけだから。音楽とは関係がない",
+    3: "専門家にしか美は聞こえないので、友だちの言うとおり、ふつうの人が止まらなかったなら、その音楽は本当に美しくなかったと言える",
+    4: "絵の美しさがそのまま消えてしまい、廊下ではただの板になってしまう"
+  }, x: {
+    0: "お客にはセンスがまったくないので、交響曲を流すのはむだで、音楽そのものも本当はたいしたことがなかったと言える"
+  } },
+  "phi230u2": { q: {
+    0: "だれにも本当の趣味がないので、美について何かを言うことは、はじめからできないこと",
+    1: "二人は先にたるの中をこっそりのぞいて、かぎが入っているのを自分の目で見ていたから",
+    2: "細やかな感受性と、たくさんの作品をくらべた経験",
+    3: "評は観客全員の投票で決めるべきで、だれの意見も同じ重さなので、練習やくらべる経験や偏見は、まったく関係ないと答える",
+    4: "歌手がとても有名で、今年いちばん多く再生され、テレビにもよく出ていること"
+  }, x: {
+    0: "趣味については争えないので、焙煎した人の話は、コーヒーについて何も証明しない",
+    1: "多数はいつも正しいので、今週いちばん多く聞かれた曲が、長く残るよさのいちばんの目安になる"
+  } },
+  "phi230u3": { q: {
+    0: "ちがいはまったくなく、どちらも同じように、自分がうれしいと言っているだけで、ほかの人には関係がない",
+    1: "退屈だということで、見ても何も感じず、心がほんの少しも動かないこと",
+    2: "美はそもそも存在しないので、どんな決まりでも、どんな気持ちでも、何かが美しいとは言えないから",
+    4: "味と美は同じものなので、おいしいケーキはそのまま美しく、形がどう見えるかとの区別はまったくいらない"
+  }, x: {
+    0: "値上がりは美の証明。市場はどの絵が本当に美しいかをいつも知っているので、投資家の判断は純粋である"
+  } },
+  "phi230u4": { q: {
+    1: "同じ気持ちで、どちらも小さくて、なめらかで、やさしいものから来る",
+    2: "体の強さと、どんな自然の力にも負けない、きたえた筋肉の力",
+    3: "窓のガラスが波を小さく見せるので、こわくなくなり、ただの美しい景色として見えるから"
+  }, x: {
+    0: "美には小ささが要るので、谷はだれにとっても美しくなく、展望台でも気分が悪くなるだけ",
+    1: "ヒュームの趣味の細やかさ。見た人はきたえた目をもっていて、氷の小さな色のちがいに、ほかの人よりよく気づいたから"
+  } },
+  "phi230u5": { q: {
+    0: "もっとおいしそうなぶどうをかき、鳥がたくさんそれをつつきに来て、みんなをおどろかせた",
+    1: "画家はまずしくて、真実を学ぶアテネの学校に行けず、本当のことを知らないままかくから",
+    2: "模倣は人をまどわすので、国の法律で禁止すべきだと言った",
+    3: "ネコはそもそも美しい動物なのか、そしてネコをかいた絵は、美術館にかざる芸術になれるのか"
+  } },
+  "phi230u6": { q: {
+    0: "悲劇は子ども向けのもので、大人はほとんど楽しめないということ",
+    1: "劇がおかしすぎて、まじめな神の祭りにはまったく合わなかったから",
+    2: "人はそもそも苦しむのが好きなので、つらさがそのまま楽しくなる",
+    3: "カントの宮殿。映画を持ちたいという関心がないので、楽しめないから",
+    4: "楽しい映画だけが芸術なので、泣いたならその映画は芸術として失敗していて、いやな経験だった"
+  }, x: {
+    0: "彼女にはセンスがまったくないので、その反応は小説について何も言わず、ほかの読者はまったく気にしなくてよい",
+    1: "カントの自由な美。どちらの劇も、関心なしに見られたかどうかだけで決まり、事故がどれだけ近いかは、まったく関係がない"
+  } },
+  "phi230u7": { q: {
+    0: "町の公園にある泉を、古い名画のようにていねいにかいた、大きな油の絵と、その金色の額",
+    1: "役に立ち、よく作られていて、毎日の暮らしの中でだれでも使える物であること",
+    2: "絵だけが芸術になれるので、箱はどこに置いても芸術ではない",
+    3: "とても古く、昔は有名な人が長いあいだずっと使っていたこと",
+    4: "美しさを求めすぎていて、新しい作品をなかなか芸術として認めないという反論"
+  }, x: {
+    0: "バークの崇高。美術館の大きく暗い部屋が、箱を広大で力強く見せるが、店の箱は小さな棚の上にある",
+    1: "バークの崇高。静かなギャラリーの中では、おかしの山が広大で力強く見え、外では小さくふつうに見えるから",
+    2: "プラトンの3つのベッド。彫刻は写しの写しなので、真実から2段も遠くはなれている"
+  } },
+  "phi230u8": { q: {
+    0: "形の美しさだけで、作者や見る人の気持ちはまったく関係がないこと",
+    1: "本当にあった話で、少年がひとつもうそをついていないから",
+    3: "怒りはそもそも気持ちではないので、広告は見る人に何も感染させない",
+    4: "ジャズはそもそも音楽ではないので、トルストイのテストはこの曲にはまったく当てはまらず、何の問題も出さない"
+  }, x: {
+    0: "トルストイは絵だけを判断したので、動画も小説も彼の説では芸術かどうか決められず、どちらがよいかも言えず、反論もとくに何も出てこない",
+    1: "トルストイは完全な芸術と言う。観客が泣いたので、書いた人のまごころは彼の理論とはまったく関係がなく、問題は何もないとはっきりわかる"
+  } },
+  "phi230u9": { q: {
+    0: "知らない人がかいた古い絵が、アトリエの壁にいつのまにかかかっていた",
+    1: "色は大事でないので、これからは黒い線だけで絵をかくことにした",
+    2: "絵の値段と、それを買った人の名前と住所の記録のこと",
+    3: "値段だけが大事で、高い巻物ほど人の心を強くひくのだと、ベルは説明する",
+    4: "定義が長すぎて覚えられないので、絵を見るときに使えないという問題"
+  }, x: {
+    0: "プラトンの模倣説。絵が何を写しているかを知らないと、心は動かないはずなので、彼女の経験は説明できない",
+    1: "絵が物として変わってしまい、色や線が、まえに見たときとはまったくちがうものになった"
+  } },
+  "phi230u10": { q: {
+    2: "いつも本物より小さく作られていて、すぐわかること",
+    3: "バーク。崇高には危険が要るので、本物の作者だけが、新しい絵をかくたびに大きな危険をおかしているから",
+    4: "トルストイの感染説。顔が見る人に気持ちを伝えるかどうかで、本物かどうかが決まる"
+  }, x: {
+    0: "つぼが物として醜くなってしまい、色も形も前とはまったくちがったものに見えるようになった",
+    1: "後者のほうが醜く、技も下手なので、贋作とよばれる。前者はうまくかけているので、同じ写しでも贋作にはならない"
+  } },
+  "phi230u11": { q: {
+    1: "桜や月が本物かどうか、心の中だけにある絵ではないかということ",
+    2: "庭の大きさと、その中にある石や木の数のこと",
+    3: "まつりは美と関係ないので、がっかりする必要はまったくない",
+    4: "プラトンの3つのベッド。ざらざらの壁は、本物の壁をそのまま写している"
+  }, x: {
+    0: "題材がすべてというベルの考え。わんが、どうこわれて、だれがどう直したかという話を伝えるので美しい",
+    1: "単純接触効果。何度も見ているうちに、1本の枝が少しずつ好きになっていくから、と説明する"
+  } },
+  "phi230u12": { q: {
+    0: "古代の神殿をそのまま写した、白くて小さな石の塔で、町の人に親しまれるもの",
+    3: "建築家の名声だけが大事なので、建築家が大きな賞をとれば、みんなの意見はすぐに変わる",
+    4: "人気はいつも美の証明なので、いまみんなに好かれていることで、抗議した人たちがはじめからまちがっていたと、はっきりわかる"
+  }, x: {
+    0: "橋は美として判断できないので、住民の投票も批評家の言うことも、橋の美しさについて何の意味ももたず、答えは出せない",
+    2: "人気はいつも美の証明なので、100年後にみんなに愛されたことで、はじめの批評家がまちがっていたとわかる"
+  } },
+  "phi230u13": { q: {
+    0: "ダーウィンはクジャクの青い色がきらいで、見るたびに気分が悪くなってしまったから",
+    2: "飾りはいつも役に立たないので、何代もたつうちにやがて消えていく",
+    3: "動物にはそもそも好みがなく、羽の色はすべて偶然にできたものにすぎず、メスとも関係がないという考え",
+    4: "クジャクは本当は美しくないので、自然の美について何も言えず、友だちに問いかけることも特に何もない"
+  }, x: {
+    0: "美とはまったく関係ない。鳥には青い色が見えないので、オスのならべ方は偶然にすぎず、地域ごとのちがいにも何の意味もない",
+    1: "魚にはそもそも好みがまったくないので、結果は実験のやり方のまちがいにすぎず、もっと多くの魚を使ってやり直すべき"
+  } },
+  "phi230u14": { q: {
+    2: "ねむりの中で、心がすべての仕事から休んでいるとき",
+    3: "バークの崇高。夜のぬれた道が、広大で力強く、少しこわく見えるからだという考え",
+    4: "音楽はそもそも人と関係ないので、けずってもまったくかまわない"
+  }, x: {
+    1: "プラトンとバーク。学生は見たものをそのまま写しているだけで、こんだ電車の中で毎日恐怖を感じている",
+    2: "音楽だけが本当の芸術で、壁画ではなく、ベンチでもなく、静かな音楽が通勤の人たちを止めた"
+  } }
+});
