@@ -665,3 +665,240 @@ TW_EDR('la110', '2027-03', {
     1: ["この講のまとめの結論は？","学習スタイルに教え方を合わせると良いという、確かな証拠はほとんどない。",["スタイルを合わせると、だれでも2倍学べる。","学習スタイルがすべての試験の結果を説明する。","目で学ぶ人はことばから学べない。"],"2008年のまとめでは、正しい作りの研究はとても少なく、その多くは合わせても効果がなかった。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('la110', '2027-03', {
+  "lls1": { q: {
+    3: "Nonsense syllables are much easier to remember than poems, so he could finish his experiments faster and test many more lists every single day."
+  }, x: {
+    0: "Savings only measure how fast you can read the list again, so they show reading speed, not whether anything was kept in memory at all.",
+    1: "Memory dropped at about the same speed every day, so the loss in the month was much larger than in the first day.",
+    2: "Testing one person always gives larger effects than testing many, so later studies found a much flatter curve in groups of students."
+  } },
+  "lls2": { q: {
+    0: "Reading the same page again and again until it feels easy and familiar",
+    1: "Rereaders remembered much more, because they had seen the text more often.",
+    2: "Read the chapter once more from the start while it is still fresh.",
+    3: "Rereaders really did remember more at first, but then a sudden drop happened on the very last day.",
+    4: "Take turns reading the chapter aloud for the full hour, so that everyone in the group hears the key ideas at least twice."
+  }, x: {
+    0: "The recall group simply spent more time with the text, so the difference came from extra minutes, not from recalling.",
+    1: "James thought cramming was the best method of all, because learning in a rush makes a few very strong associations that stay with you for many years."
+  } },
+  "lls3": { q: {
+    2: "One long session in the last week, when the material is freshest",
+    3: "Crammed material is stored in a stronger and deeper form, but a quiz tomorrow is simply easier than any test you will have to take next year.",
+    4: "Learn all 200 words in the last two weeks before the trip, so that they are still fresh in memory when you arrive."
+  }, x: {
+    0: "More sessions are always better, whatever the gap, so the busy student should try to fit in 26.",
+    1: "It shows that old studies are usually done more carefully than new ones, so the 1885 result should be trusted more than the Bahrick study and other later work."
+  } },
+  "lls4": { q: {
+    3: "The blocked group happened to get easier problems during practice but much harder ones on the final test, so the comparison between the groups was not fair.",
+    4: "Take 100 free throws in a row instead of 50, from the same spot, so the movement becomes even more automatic."
+  }, x: {
+    0: "It proves that general \"mental muscles\" grow with any kind of exercise, so practicing estimates with one shape trains the mind for every other shape and task as well.",
+    1: "Examples let students skip the hard thinking, and because worked examples are shorter than problems, students finish the lesson faster and feel much less tired afterward."
+  } },
+  "lls5": { q: {
+    3: "They were rated highly in the 2013 review, and teachers have always recommended them as the best methods.",
+    4: "Reread the notes four times instead of three, and add a fifth slow reading on the night before the exam."
+  }, x: {
+    0: "Because all-nighters always lead to failing in the end, so passing the exam on the next day must have been pure luck that will not happen again for anyone who tries it.",
+    1: "Read as many different books as possible, just once each, so you meet many new ideas quickly."
+  } },
+  "lls6": { q: {
+    3: "Recognition is always harder than recall, so if you recognize a page you certainly know it well, and you can explain it to others too.",
+    4: "Read the vaccine page again slowly and carefully, and if it still feels familiar after that, keep the rating of 6 out of 7."
+  }, x: {
+    0: "You can explain the whole topic completely and in detail without notes, simply because you studied it many times last week and it still feels clear.",
+    1: "Both show that experts always know less than beginners, because most experts stop asking questions once they leave school."
+  } },
+  "lls7": { q: {
+    1: "Matching styles doubled learning for every student in the studies the review looked at.",
+    3: "Because learning styles cannot be measured in any way at all, so any study about them would only ever show the personal opinions of the teachers who took part.",
+    4: "Only build models from now on, because he is a kinesthetic learner, and listening would not fit the way his brain works."
+  }, x: {
+    0: "Yes, it is saved, because people who prefer pictures really do learn more from pictures, so matching teaching to each student's preference is supported by this.",
+    1: "It means that everyone is really a visual learner deep down, since meaning is usually stored as pictures in the mind, so all lessons should be taught mainly with images."
+  } },
+  "lls8": { q: {
+    0: "Cutting your study time into small parts with short breaks between them",
+    2: "Reading each letter more slowly, one by one, and saying every word out loud",
+    3: "Because working memory has no real limit at all, so the more facts you store in long-term memory, the slower and harder your search through them becomes when you need one.",
+    4: "The senior nurse simply has a much stronger general memory than others, so she can hold every separate number in mind at once without needing to group them at all."
+  }, x: {
+    0: "An expert who can explain the deep principle behind a problem in many different settings, to many kinds of learners, in clear words and with good examples every time.",
+    1: "Both say that old ideas should be forgotten first and cleared out of the mind, so that new information has enough empty space to fit into later."
+  } },
+  "lls9": { q: {
+    0: "Repeating what you already do well, many times over, until it feels easy and enjoyable",
+    2: "Play the easy songs faster each day until they feel smooth.",
+    3: "Because the brain stops learning new skills at about age 20, so after that, more practice of any kind only keeps you at the same level you had already reached.",
+    4: "Keep writing the same kind of simple programs she already knows well, so that her confidence and her typing speed can grow a little more each month."
+  }, x: {
+    0: "Because practice after mastery is mostly a waste of time, but teachers use it to keep the students busy and quiet until the next topic is ready to start.",
+    1: "Practice explains almost everything about skill, so anyone who practices deliberately enough hours can reach the very top in any field they choose."
+  } },
+  "lls10": { q: {
+    3: "Because people who expect to teach spend less time studying, so they feel less tired at the end and can remember more.",
+    4: "Ask her to read her notes again more slowly and clearly, so you can understand every word she says."
+  }, x: {
+    0: "The spacing effect: studying in short sessions spread over time beats cramming it all at once.",
+    1: "They are usually shorter than most other questions, so learners can answer many more of them in the same amount of study time each day."
+  } },
+  "lls11": { q: {
+    0: "People who are confident are less likely to make mistakes than people who are unsure.",
+    2: "Hide the mistake and move on, so the bad feeling does not stay in memory.",
+    3: "Because guessing makes the lesson shorter, so students have more time left at the end of class to review their notes.",
+    4: "The parent is right: the teacher should cancel the quiz completely, because making errors before learning something always harms students and lowers their confidence."
+  }, x: {
+    0: "It harms learning, because a confident error becomes permanent once it is spoken aloud in class, and no later teaching or correction can ever replace it.",
+    1: "Rereading and highlighting, because he read the original essays many times over and carefully marked the best sentences in each one before he started writing."
+  } },
+  "lls12": { q: {
+    0: "Believing that ability is fixed from birth but can be hidden by effort",
+    2: "\"You are clearly a genius at puzzles, like your brother.\"",
+    3: "Because praise for intelligence made the next puzzles harder, so the children had no easy choice left for them to take.",
+    4: "Every student's grades will rise a lot, because the research clearly shows that seeing the message on the wall every day is enough by itself to change how all students think, study and learn."
+  }, x: {
+    0: "It worked better in schools where classmates mocked hard work, because the students there wanted to prove those classmates wrong and so tried harder than students anywhere else.",
+    1: "Specific, careful praise for the exact strategy that a student used to solve a hard problem on the test."
+  } },
+  "lls13": { q: {
+    1: "They learned more by watching, because the screen kept them awake.",
+    3: "Because typing many words quickly tires the hands, and a tired body always leads to weaker memory later.",
+    4: "Handwriting has been proven worse in every single study ever done, so the university should require laptops in all lectures for all of its students instead of banning them in class."
+  }, x: {
+    0: "It makes the study fully random, because the students chose their own devices freely, so the results prove beyond doubt that the device a student uses makes no difference at all to learning.",
+    1: "Assume that strong students never lose focus in class, so only the weaker students need short breaks, and everyone else should keep listening for the whole lecture without taking notes."
+  } },
+  "lls14": { q: {
+    0: "A general wish to do better someday, written once in a notebook",
+    1: "Every habit formed in exactly 21 days, and missing even one day erased all of the progress.",
+    2: "\"I will study much more from now on, whenever I happen to feel motivated.\"",
+    3: "Because the group that wrote plans was told they would be paid a small amount of money for each workout they completed, and the other groups were not offered anything at all.",
+    4: "Start over from day one and wait another full 66 days, since the habit now has to be rebuilt completely from nothing."
+  }, x: {
+    0: "Change all of your habits on the same day, so that your new life can start fresh all at once, with nothing old left over.",
+    1: "Big starts always produce faster habits, because strong effort at the very beginning builds a motivation that lasts for months and keeps you going.",
+    2: "James was completely wrong, so consistency does not matter at all for learning; just study whenever you feel like it, and good habits will form on their own over time without any plan."
+  } }
+}, {
+  "lls1": { q: {
+    0: "一度覚えたことは、日がたつほど少しずつ強くなっていくことを示す曲線",
+    2: "試験の前の夜にまとめて。それまではほとんど忘れずに残っているから",
+    3: "意味のないつづりは詩よりずっと覚えやすいので、実験を早く終えることができ、毎日もっと多くの一覧を自分でためして記録できたから。"
+  }, x: {
+    0: "節約は一覧をもう一度読む速さを測るだけなので、記憶ではなく、読むのがどれだけ速くなったかを示しているから。",
+    1: "記憶は毎日ほぼ同じ速さで減ったので、1か月で失った分は最初の1日よりずっと大きい。",
+    2: "1人を測ると大勢よりかならず大きな効果が出るので、のちの研究では学生の集団でずっと平らな曲線が出た。"
+  } },
+  "lls2": { q: {
+    0: "同じページを、なじんでかんたんに感じるまで何度も読み返すこと",
+    1: "読み直した学生のほうが、文章を多く見たので、ずっと多く覚えていた。",
+    3: "読み返した人は最初は本当に多く覚えていたが、試験の前の最後の日になって、急にほとんどを忘れてしまったから。",
+    4: "1時間ずっと章を順番に声に出して読み、グループの全員が大事な考えを少なくとも2回は聞けるようにする。"
+  }, x: {
+    0: "思い出したグループのほうが文章に長くふれていただけで、差は思い出すことではなく時間の長さから来た。",
+    1: "ジェイムズはつめこみが一番よい方法だと考えた。あわてて覚えると、数は少ないがとても強い連想ができ、何年も残るから。"
+  } },
+  "lls3": { q: {
+    2: "最後の1週間に、まとめて長い勉強を1回だけする",
+    3: "つめこんだことはむしろ強く残るが、明日の小テストは来年の試験よりずっとやさしいので、そう見えるだけだから。",
+    4: "旅行の前の2週間で200この単語をまとめて一気に覚え、着いたときにまだ記憶がいちばん新しい状態になるようにする。"
+  }, x: {
+    0: "間に関係なく、回数が多いほどよいので、いそがしくても26回をめざすべきだ。",
+    1: "古い研究のほうが新しい研究よりたいていていねいに行われているので、1885年の結果をバーリックの研究より信じるべきだと示すから。"
+  } },
+  "lls4": { q: {
+    3: "ブロックのグループはたまたま練習では問題がやさしく、最後のテストではずっとむずかしかったので、2つのグループのくらべ方が公平でなかったから。",
+    4: "同じ場所から50回でなく100回続けてくり返し打ち、動きをもっともっと体にしみこませる。"
+  }, x: {
+    0: "どんな練習でも頭の「筋肉」が全体に育つことを示す。だから1つの図形で見積もりの練習をすれば、ほかのすべての図形と仕事の見積もりもうまくなる。",
+    1: "例があると自分でむずかしく考えなくてすみ、解いた例は問題より短いので、授業が早く終わって、あとでつかれにくくなるから。"
+  } },
+  "lls5": { q: {
+    3: "2013年のまとめで高く評価されたうえに、先生たちも昔からいつも一番よい勉強の方法として生徒にすすめてきたから。",
+    4: "3回でなく4回ノートを読み返し、試験の前の夜にもう1回ゆっくり読む。"
+  }, x: {
+    0: "徹夜はかならず最後には不合格につながるので、次の日に合格したのはただの運で、ほかの人がまねしても二度と同じことは起きないにちがいないから。",
+    1: "できるだけ多くのちがう本を1回ずつだけ読み、たくさんの新しい考えにできるだけ速くふれていく。"
+  } },
+  "lls6": { q: {
+    3: "見て分かるほうが思い出すよりいつもむずかしいので、ページを見て分かれば、たしかによく知っていて、人に説明もできるから。",
+    4: "ワクチンのページをもう一度ゆっくりていねいに読み、まだなじんだ感じがすれば6点のままにする。"
+  }, x: {
+    0: "先週何度もくり返し学んで今もはっきり感じるので、その話題をノートを見ずに、最初から最後まですべてくわしく説明できる。",
+    1: "どちらも、専門家はたいてい学校を出ると問うのをやめてしまうので、いつも初心者より知らないことを示している。"
+  } },
+  "lls7": { q: {
+    1: "スタイルを合わせると、まとめが調べた研究のどの学生も、2倍以上多く学べた。",
+    3: "学習スタイルはどんな方法でもまったく測れないので、どんな研究をしても、参加した教師たちの自分の意見しか分からないことになってしまうから。",
+    4: "体で学ぶタイプなので、これからは模型だけ作る。聞くことは彼の頭のはたらき方に合わないから。"
+  }, x: {
+    0: "救われる。絵を好む人は本当に絵からより多く学ぶので、一人ひとりの好みに教え方を合わせることが、この結果で支えられるから。",
+    1: "意味はたいてい頭の中の絵としてたくわえられるので、だれもが本当は見るタイプで、どの授業も絵を中心に教えるべきだということになる。"
+  } },
+  "lls8": { q: {
+    0: "勉強時間を小さく切り、そのあいだに短い休みを入れること",
+    2: "1文字ずつもっとゆっくり、ていねいに、全部の語を声に出して読む",
+    3: "作業記憶にはそもそも限りがないので、長期記憶に多くたくわえればたくわえるほど、必要なときに中をさがす検索がおそく、むずかしくなっていくから。",
+    4: "ベテランはもともと全体の記憶力がほかの人よりずっと強いので、まとめなくても、ばらばらの数字を一度に全部頭に入れておける。"
+  }, x: {
+    0: "問題の裏にある深い原理を、多くのちがう場面で、いろいろな学ぶ人に、分かりやすいことばとよい例でいつも説明できる専門家。",
+    1: "どちらも、新しい情報があとで入る場所を十分にあけるため、古い考えはまず忘れて、頭の中からすっかり追い出すべきだと言っている。"
+  } },
+  "lls9": { q: {
+    0: "もうできることを、楽で楽しく感じられるようになるまで、何度も何度も同じようにくり返す練習",
+    2: "かんたんな曲を、毎日少しずつ速く、一度もまちがえずに弾けるようにしていく。",
+    3: "脳は20才ごろで新しい技能を学ばなくなるので、それからはどんな練習をどれだけしても、すでに着いたところにとどまるだけだから。",
+    4: "もうよく知っているかんたんなプログラムを同じように書き続け、毎月少しずつ、自信と打つ速さを育てていく。"
+  }, x: {
+    0: "できたあとの練習はほとんどむだだが、次の話題の準備ができるまで、学生をいそがしく静かにさせておけるから。",
+    1: "練習が技能のほとんどすべてを説明するので、十分に意図的に練習すれば、だれでもどの分野でも一番になれる。"
+  } },
+  "lls10": { q: {
+    3: "教えるつもりの人は勉強時間が短いので、最後につかれにくく、そのぶん多くのことを覚えられるから。",
+    4: "ノートをもっとゆっくり、はっきり読んでもらい、自分がよく分かるようにする。"
+  }, x: {
+    0: "分散効果：間をあけて何回かに分けて学ぶと、つめこみより長く残る。",
+    1: "ほかの問いよりたいてい短いので、同じ勉強時間でずっとたくさんの問いに答えられるから。"
+  } },
+  "lls11": { q: {
+    0: "自信をもって答える人ほど、自信のない人よりまちがえにくいということ。",
+    2: "まちがいをかくして先に進み、いやな気持ちが残らないようにする。",
+    3: "当てずっぽうで答えると授業がそのぶん短くなり、最後にノートをゆっくり見直す時間が、そのぶん多く残るから。",
+    4: "保護者が正しい。習う前にまちがえることはいつも生徒に悪いので、小テストはすぐにやめるべきだ。"
+  }, x: {
+    0: "害になる。自信をもって口にしたまちがいは一生残り、あとからどんなに教えても直すことができないから。",
+    1: "読み返しと線ひき。書きはじめる前に、もとのエッセイを何度も読み、それぞれのいちばんよい文にていねいに印をつけたから。"
+  } },
+  "lls12": { q: {
+    1: "すべての生徒の成績が、短い授業のあとで、どの学校でも大きく上がった。",
+    2: "「お兄ちゃんみたいに、きみもパズルの天才なんだね」",
+    3: "頭のよさをほめると、次に出されるパズルがそのぶんむずかしくなり、子どもたちがやさしいものを自分でえらぶことがもうできなかったから。",
+    4: "全員の成績が大きく上がる。研究では、毎日かべのメッセージを見るだけで、それだけですべての生徒の考え方と勉強のしかたと学び方が変わると、はっきり分かっているから。"
+  }, x: {
+    0: "クラスメートが努力をばかにする学校のほうが効いた。そこの生徒はそのクラスメートを見返したいと思い、ほかの学校の生徒よりもっとがんばったから。",
+    1: "むずかしい問題を解いたときの方法を、具体的にていねいにくわしくほめる。"
+  } },
+  "lls13": { q: {
+    0: "パソコンでノートをとる人は、いつも手書きの人の2倍の点だった。",
+    1: "画面を見ていると目がさめて、そのぶんもっと多くのことを学んだ。",
+    3: "たくさんの語を速く打つと手がつかれ、体がつかれるといつも記憶がそのぶん弱くなるから。",
+    4: "手書きはこれまでのどの研究でも悪いとはっきり証明されたので、教室で禁止するのではなく、すべての講義ですべての学生に、ノートパソコンを使わせるようにするべきだ。"
+  }, x: {
+    0: "学生が自分で自由にえらんだので研究は完全にランダムになり、どの機械を使っても学びにはまったく差が出ないことが、うたがいなく証明されるから。",
+    1: "よくできる学生は授業中に集中を失わないと考え、短い休みが要るのは苦手な学生だけにして、ほかの学生は講義のあいだずっとノートなしで聞き続ける。"
+  } },
+  "lls14": { q: {
+    1: "どの習慣もぴったり21日ででき、1日でも休むとそれまでの分が全部消えた。",
+    3: "計画を書いたグループだけが、運動を1回するごとに少しお金がもらえると言われていて、ほかのグループには何も約束されていなかったから。",
+    4: "習慣は一から全部作り直す必要があるので、1日めからまたやり直し、もう一度66日まるまる待つ。"
+  }, x: {
+    0: "すべての習慣を同じ日に一度に変え、古いものを何も残さずに、新しい生活を始める。",
+    1: "はじめに大きくがんばるほどやる気が長く続くので、大きく始めれば始めるほど、習慣はいつも速くできる。",
+    2: "ジェイムズは完全にまちがっていたので、学びにとって続けることは大事でない。気が向いたときにだけ勉強すれば、よい習慣は計画がなくても自然にできていく。"
+  } }
+});
