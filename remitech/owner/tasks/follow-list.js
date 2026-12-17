@@ -6,10 +6,11 @@ import { PROJ, kstDay, esc, md, chName, profUrl } from './like-log.js?v=19';
 import { WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, botOf } from './follow-check.js?v=21';
 
 let P = 'hiyoko', CH = 'X', ST = 'all', Q = '', SHOW = 100;
+const STS = ['all', 'order', 'keep', 'gone'];
 
 const ST_L = () => ({
-  all: tr('すべて', '전체'), watch: tr('見守り中', '지켜보는 중'), due: tr('点検の日', '점검일'), order: tr('解除候補', '언팔로우 후보'),
-  cand: tr('非アクティブ', '비활성'), keep: tr('残す（反応あり・運営など）', '남김(반응 있음·운영 등)'), gone: tr('解除済み', '언팔로우함'),
+  all: tr('フォロー中', '팔로우 중'), watch: tr('見守り中', '지켜보는 중'), due: tr('点検の日', '점검일'), order: tr('解除候補', '언팔로우 후보'),
+  cand: tr('非アクティブ', '비활성'), keep: tr('残す', '남김'), gone: tr('解除済み', '언팔로우함'),
 });
 const FROM = () => ({ fb: tr('フォローバック', '맞팔로우'), follow: tr('先にフォロー→返した', '먼저 팔로우→맞팔'), react: tr('先にフォロー→反応あり', '먼저 팔로우→반응 있음'), old: tr('以前から', '이전부터') });
 
@@ -23,21 +24,23 @@ function info(p, e, today) {
   return { st, order, keep, reacted, own };
 }
 
-function badges(e, x) {
+// 判断の短い札（2〜4字、フォロー記録と同じ形）。長い名前は title に
+function chips(e, x) {
   const b = [];
-  if (x.own) b.push(['keep', tr('運営アカウント', '운영 계정')]);
-  else if (e.keep) b.push(['keep', tr('解除しない', '언팔로우 안 함')]);
-  if (x.reacted) b.push(['watch', tr('反応あり', '반응 있음') + (lastReactOf(e) ? ' ' + md(lastReactOf(e)) : '')]);
+  if (x.own) b.push(['keep', tr('運営', '운영'), tr('運営アカウント（解除しない）', '운영 계정(언팔로우 안 함)')]);
+  else if (e.keep) b.push(['keep', tr('残す', '남김'), tr('解除しない印', '언팔로우 안 함 표시')]);
+  if (x.reacted) b.push(['watch', tr('反応', '반응'), tr('60日以内にこちらへ反応あり', '60일 이내 우리에게 반응 있음') + (lastReactOf(e) ? ' ' + md(lastReactOf(e)) : '')]);
   const r = relOf(e);
-  if (r === 'rel') b.push(['watch', tr('雰囲気が近い', '분위기 비슷')]);
-  else if (e.rel === false) b.push(['btc', tr('雰囲気が合わない', '분위기 안 맞음')]);
-  if (e.tag === 'btc') b.push(['btc', tr('BTC関連', 'BTC 관련')]);
-  if (botOf(e)) b.push(['btc', 'BOT']);
-  if (lowOf(e)) b.push(['btc', tr('活動少', '활동 적음')]);
-  if (e.mutual === true) b.push(['', tr('相互', '맞팔')]);
-  else if (e.mutual === false) b.push(['', tr('フォローされていない', '맞팔 아님')]);
-  return b.map(([c, t]) => `<span class="fcs${c ? ' fcs-' + c : ''}">${esc(t)}</span>`).join('');
+  if (r === 'rel') b.push(['watch', tr('近い', '비슷'), tr('雰囲気が近い', '분위기 비슷')]);
+  else if (e.rel === false) b.push(['btc', tr('合わない', '안 맞음'), tr('雰囲気が合わない', '분위기 안 맞음')]);
+  if (e.tag === 'btc') b.push(['btc', 'BTC', tr('BTC・暗号資産関連', 'BTC·암호화폐 관련')]);
+  if (botOf(e)) b.push(['btc', 'BOT', tr('BOTらしい', 'BOT 같음')]);
+  if (lowOf(e)) b.push(['btc', tr('活動少', '활동 적음'), tr('最近30日に投稿がない', '최근 30일 게시물 없음')]);
+  if (e.mutual === true) b.push(['', tr('相互', '맞팔'), tr('相手もフォローしている', '상대도 팔로우 중')]);
+  else if (e.mutual === false) b.push(['', tr('返さない', '맞팔 아님'), tr('相手はフォローしていない', '상대는 팔로우하지 않음')]);
+  return b;
 }
+const chipHtml = (b) => b.map(([c, t, l]) => `<span class="fcs${c ? ' fcs-' + c : ''}" title="${esc(l)}">${esc(t)}</span>`).join('');
 
 const stLabel = (x) => {
   const L = ST_L();
@@ -52,6 +55,7 @@ export function renderList(el, regs) {
   const today = kstDay();
   const ps = Object.keys(PROJ).filter((p) => regs?.[p] && (Object.keys(regs[p].people?.X || {}).length || Object.keys(regs[p].people?.IG || {}).length));
   if (!ps.includes(P)) P = ps[0] || 'hiyoko';
+  if (!STS.includes(ST)) ST = 'all';
   const box = regs?.[P]?.people?.[CH] || {};
   const all = Object.values(box).map((e) => ({ e, x: info(P, e, today) }));
   const cnt = { all: 0, watch: 0, due: 0, order: 0, cand: 0, keep: 0, gone: 0 };
@@ -65,39 +69,50 @@ export function renderList(el, regs) {
   let pick = all.filter((r) => (ST === 'all' ? r.x.st !== 'gone' : ST === 'order' ? r.x.order : ST === 'keep' ? r.x.keep : r.x.st === ST));
   if (q) pick = pick.filter((r) => [r.e.acct, r.e.note, r.e.ana?.why, r.e.goneWhy].some((t) => String(t || '').toLowerCase().includes(q)));
   pick.sort((a, b) => (a.x.order === b.x.order ? 0 : a.x.order ? -1 : 1) || String(a.e.acct).toLowerCase().localeCompare(String(b.e.acct).toLowerCase()));
-  const mut = all.filter((r) => r.x.st !== 'gone' && r.e.mutual === true).length, one = all.filter((r) => r.x.st !== 'gone' && r.e.mutual === false).length;
 
-  const pf = `<div class="anaf" role="group" aria-label="${tr('プロジェクト', '프로젝트')}">${ps.map((p) => `<button type="button" data-flp="${esc(p)}" aria-pressed="${P === p}">${esc(PROJ[p])}</button>`).join('')}</div>`;
-  const cf = `<div class="anaf" role="group" aria-label="SNS">${['X', 'IG'].map((c) => `<button type="button" data-flc="${c}" aria-pressed="${CH === c}">${c === 'IG' ? 'Instagram' : 'X'} ${Object.keys(regs?.[P]?.people?.[c] || {}).length || ''}</button>`).join('')}</div>`;
+  // 2026-12-17 本人「フォローリストをシンプルにして」：上はアカウント（プロジェクト×SNS）と状態だけ、1行は相手と状態だけ。細かいことは行を押して開く
+  const accts = [];
+  for (const p of ps) for (const c of ['X', 'IG']) if (Object.keys(regs?.[p]?.people?.[c] || {}).length) accts.push([p, c]);
+  const af = `<div class="anaf" role="group" aria-label="${tr('アカウント', '계정')}">${accts.map(([p, c]) => `<button type="button" data-flp="${esc(p)}" data-flc="${c}" aria-pressed="${P === p && CH === c}">${esc(chName(p, c))}</button>`).join('')}</div>`;
   const L = ST_L();
-  const sf = `<div class="anaf" role="group" aria-label="${tr('状態', '상태')}">${['all', 'order', 'due', 'watch', 'keep', 'cand', 'gone'].map((k) => `<button type="button" data-fls="${k}" aria-pressed="${ST === k}">${esc(L[k])}${cnt[k] ? ' ' + cnt[k] : ''}</button>`).join('')}</div>`;
-  const off = isWork(P) ? '' : `<p class="foot">${tr(`${esc(PROJ[P])} は登録だけ残していて、点検・解除の作業はしない（作業対象外）。`, `${esc(PROJ[P])}는 등록만 남기고 점검·언팔로우 작업은 하지 않음(작업 대상 아님).`)}</p>`;
-  const sum = `<p class="foot fllead">${tr(`<b>${esc(chName(P, CH))}</b>：フォロー中 <b>${cnt.all}</b>人（相互 ${mut}・フォローされていない ${one}・解除候補 ${isWork(P) ? cnt.order : '—'}）`, `<b>${esc(chName(P, CH))}</b>: 팔로우 중 <b>${cnt.all}</b>명(맞팔 ${mut}·맞팔 아님 ${one}·언팔로우 후보 ${isWork(P) ? cnt.order : '—'})`)}</p>`;
-  const search = `<div class="logbar"><input type="search" class="flq" placeholder="${tr('アカウントで探す', '계정으로 찾기')}" value="${esc(Q)}" aria-label="${tr('アカウントで探す', '계정으로 찾기')}"></div>`;
-
+  const sf = `<div class="anaf" role="group" aria-label="${tr('状態', '상태')}">${['all', 'order', 'keep', 'gone'].map((k) => `<button type="button" data-fls="${k}" aria-pressed="${ST === k}">${esc(L[k])} ${cnt[k] || 0}</button>`).join('')}</div>`;
+  const search = `<input type="search" class="flq" placeholder="${tr('アカウントで探す', '계정으로 찾기')}" value="${esc(Q)}" aria-label="${tr('アカウントで探す', '계정으로 찾기')}">`;
   const F = FROM();
-  const rows = pick.slice(0, SHOW).map(({ e, x }) => {
-    const [sc, sl] = stLabel(x);
-    const nxt = x.st === 'gone' ? tr(`解除 ${md(e.goneAt || today)}`, `언팔로우 ${md(e.goneAt || today)}`) : e.next ? md(e.next) : '—';
-    const why = (x.st === 'gone' && e.goneWhy ? `<div class="flwhy">${tr('解除の理由', '언팔로우 이유')}：${esc(e.goneWhy)}</div>` : '') +
-      (e.ana ? `<div class="flwhy">${tr(`分析 ${md(e.ana.date)}`, `분석 ${md(e.ana.date)}`)}：${esc(e.ana.why)}</div>` : '') + (e.note ? `<div class="flwhy">${esc(e.note)}</div>` : '');
-    return `<tr><th scope="row"><a class="ac" href="${esc(profUrl(CH, e.acct))}" target="_blank" rel="noopener">${esc(e.acct)}</a><div class="flb">${badges(e, x)}</div>${why}</th>` +
-      `<td><span class="fcs fcs-${sc}">${esc(sl)}</span></td><td class="fln" data-l="${x.st === 'gone' ? '' : esc(tr('次の点検', '다음 점검'))}">${esc(nxt)}</td><td class="flf">${esc(F[e.from] || '')}<br><small>${e.since ? md(e.since) : ''}</small></td></tr>`;
+  // 2026-12-17 本人「フィロー記録のように一行でみやすく」：フォロー記録と同じ形。1人1行（相手→判断→状態→次の点検）、行を押すと詳細
+  const head = `<div class="clh"><span>${tr('相手', '상대')}</span><span>${tr('判断', '판단')}</span><span>${tr('状態', '상태')}</span><span>${tr('次の点検', '다음 점검')}</span></div>`;
+  const items = pick.slice(0, SHOW).map(({ e, x }) => {
+    const [sc, sl] = stLabel(x), cb = chips(e, x);
+    const memo = String((x.st === 'gone' ? e.goneWhy : e.ana?.why || e.note) || '').replace(/^(解除候補|要確認)：/, '');
+    const when = x.st === 'gone' ? (e.goneAt ? md(e.goneAt) : '—') : e.next ? md(e.next) : '—';
+    const dl = [];
+    const row = (k, v) => v && dl.push(`<div><dt>${k}</dt><dd>${v}</dd></div>`);
+    row(tr('判断', '판단'), cb.map((c) => esc(c[2])).join('・'));
+    if (x.st === 'gone') row(tr('解除', '언팔로우'), `${md(e.goneAt || today)}${e.goneWhy ? '：' + esc(e.goneWhy) : ''}`);
+    else row(tr('次の点検', '다음 점검'), e.next ? md(e.next) : '');
+    if (e.ana) row(tr('分析', '분석'), `${md(e.ana.date)}：${esc(e.ana.why)}`);
+    row(tr('メモ', '메모'), esc(e.note || ''));
+    row(tr('入った', '들어옴'), `${esc(F[e.from] || '')}${e.since ? ' ' + md(e.since) : ''}`);
+    row(tr('開く', '열기'), `<a href="${esc(profUrl(CH, e.acct))}" target="_blank" rel="noopener">${tr('プロフィール', '프로필')} ↗</a>`);
+    return `<li class="cr" title="${tr('押すと詳細', '누르면 상세')}"><span class="ac">${esc(e.acct)}</span>` +
+      `<span class="cj">${chipHtml(cb.slice(0, 3)) || (memo ? '' : '<span class="no">—</span>')}${memo ? `<span class="cw">${esc(memo)}</span>` : ''}</span>` +
+      `<span class="cs"><span class="fcs fcs-${sc}">${esc(sl)}</span></span><span class="ct">${when}</span>` +
+      `<dl class="cdet" hidden>${dl.join('')}</dl></li>`;
   }).join('');
-  const tbl = pick.length
-    ? `<div class="card fltab"><table><thead><tr><th scope="col">${tr('相手', '상대')}</th><th scope="col">${tr('状態', '상태')}</th><th scope="col">${tr('次の点検', '다음 점검')}</th><th scope="col">${tr('入った', '들어옴')}</th></tr></thead><tbody>${rows}</tbody></table>` +
-      (pick.length > SHOW ? `<p class="foot"><button type="button" class="logbtn sm" data-flmore>${tr(`もっと見る（あと${pick.length - SHOW}人）`, `더 보기(${pick.length - SHOW}명 더)`)}</button></p>` : '') + `</div>`
-    : `<div class="card"><p class="none">${tr('この条件の人はいません。', '이 조건의 사람은 없습니다.')}</p></div>`;
-  el.innerHTML = pf + cf + off + sum + sf + search + tbl;
+  const off = isWork(P) ? '' : `<p class="foot">${tr('作業対象外（登録だけ残す）', '작업 대상 아님(등록만 남김)')}</p>`;
+  const lst = pick.length
+    ? `<div class="card cl fll2">${head}<ul class="crs">${items}</ul>` + (pick.length > SHOW ? `<p class="foot"><button type="button" class="logbtn sm" data-flmore>${tr(`もっと見る（あと${pick.length - SHOW}人）`, `더 보기(${pick.length - SHOW}명 더)`)}</button></p>` : '') + `</div>`
+    : `<div class="card"><p class="none">${tr('いません。', '없습니다.')}</p></div>`;
+  el.innerHTML = af + sf + off + search + lst;
 }
 
 export function bindList(el, redraw) {
   if (el.dataset.flBound) return;
   el.dataset.flBound = '1';
   el.addEventListener('click', (ev) => {
+    const li = ev.target.closest('li.cr');
+    if (li && !ev.target.closest('a,button,input,.cdet')) { const d = li.querySelector(':scope > .cdet'); if (d) { d.hidden = !d.hidden; li.classList.toggle('open', !d.hidden); } return; }
     const b = ev.target.closest('button'); if (!b) return;
-    if (b.dataset.flp) { P = b.dataset.flp; SHOW = 100; return redraw(); }
-    if (b.dataset.flc) { CH = b.dataset.flc; SHOW = 100; return redraw(); }
+    if (b.dataset.flp) { P = b.dataset.flp; CH = b.dataset.flc || CH; SHOW = 100; return redraw(); }
     if (b.dataset.fls) { ST = b.dataset.fls; SHOW = 100; return redraw(); }
     if (b.hasAttribute('data-flmore')) { SHOW += 200; return redraw(); }
   });
