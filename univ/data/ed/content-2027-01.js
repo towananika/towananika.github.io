@@ -1622,3 +1622,159 @@ TW_EDB('hum230', '2027-01', {
     1: "その国の広さと、住んでいる人の数の多さ"
   } }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('eco310', '2027-01', {
+  "lmq1": { q: {
+    1: "The total amount a firm makes when all of its workers and machines are running at once",
+    2: "When the total benefit of everything you have added so far is as large as it can be made",
+    5: "It should count, because money already spent shows how much the project is truly worth to you."
+  } },
+  "lmq2": { q: {
+    1: "The total amount of money that all the people and firms in a country hold in banks at the end of the year",
+    4: "90, so prices are about 10 percent below the base year, because real GDP is smaller"
+  } },
+  "lmq3": { q: {
+    0: "Spending all of your income as soon as it arrives so that nothing is left over to save or lend",
+    1: "Spend all of the extra income right away and save none of it for later",
+    2: "Only this year’s income, because people cannot look ahead to the future at all",
+    5: "Their pensions are so large that they have no need to smooth spending at all."
+  } },
+  "lmq4": { q: {
+    0: "Saving today earns less than before, so people choose to spend more of their income right now.",
+    2: "People spend each gift in full the same week, whatever their long-run income is.",
+    4: "Shops were required to cut their prices in half for anyone who used the support money."
+  } },
+  "lmq5": { q: {
+    0: "People spend all of it at once, because they expect that taxes will never need to rise again.",
+    1: "They already have more money than they need, so they spend extra income without thinking about it.",
+    2: "Banks doubled their lending, so households and firms borrowed and spent more than ever before.",
+    3: "It rises by 1 million won, because the tax cut comes first and the rise comes later.",
+    5: "A liquidity trap, in which interest rates fall to zero and stop working on spending"
+  } },
+  "lmq6": { q: {
+    2: "When the stock prices of firms fall far below the cost of their machines and buildings"
+  } },
+  "lmq7": { q: {
+    0: "Leisure is bought in shops, and its price rises whenever the real wage goes up.",
+    2: "The substitution effect of permanent wage rises was strong, so people chose to work less.",
+    3: "They work less, because the income effect always wins over the substitution effect for any rise.",
+    4: "Falling real wages, which made each hour of work worth less to most workers",
+    5: "Higher taxes always make people work more, so the effect on hours is fully clear."
+  } },
+  "lmq8": { q: {
+    0: "Until the total output of all workers is as large as it can possibly be made",
+    1: "Workers prefer lower wages, so firms hire more people when wages are cut by law.",
+    2: "Unemployment caused only by robots and machines that permanently replace workers",
+    4: "Fewer people want to work, so firms simply cannot find anyone."
+  } },
+  "lmq9": { q: {
+    0: "Banks close more often, so cash is harder to keep.",
+    1: "The stock market and the prices of all shares traded on it",
+    4: "A bank cannot hold three kinds of reserves at once, so it must choose one kind to keep at the central bank."
+  } },
+  "lmq10": { q: {
+    0: "Banks must stay neutral in elections, so money does not change output or prices.",
+    1: "The money supply and the interest rate set by the central bank",
+    2: "Prices change every second, so money never affects output at all.",
+    3: "There is no relationship: inflation moves on its own whatever money growth is.",
+    4: "It raised output sharply while inflation stayed the same, so money mattered only for prices.",
+    5: "It stays the same, because government purchases and private spending never affect each other."
+  } },
+  "lmq11": { q: {
+    2: "Slumps come only from productivity, so policy should never try to help.",
+    3: "The population and the number of people of working age",
+    5: "Whether money is used at all, and whether people should keep their savings in cash or in banks"
+  } },
+  "lmq12": { q: {
+    0: "A wage paid in goods, such as food or housing, instead of money in the bank"
+  } },
+  "lmq13": { q: {
+    0: "The saving rate is always zero, so no new machines are ever bought.",
+    1: "Raises the long-run growth rate of income per person, forever and without limit",
+    2: "Printing more money and raising the saving rate each year",
+    4: "Permanently faster growth of income per person, rising faster year after year without any end at all",
+    5: "It came mainly from luck and good weather, rather than from capital, labor, education or productivity."
+  } },
+  "lmq14": { q: {
+    0: "All countries grow at the same rate and reach the same level of income, whatever their conditions.",
+    2: "Only from luck, and never from people or firms who expect profits",
+    4: "Research costs nothing, so the patent is needed only to sell the drug in other countries.",
+    5: "Poor countries can never grow at all, so they stay at the same low income level forever."
+  } }
+}, {
+  "lmq1": { q: {
+    0: "現金はいつでも使えるので、もつことで失うものはとくに何もなく、費用はかからない",
+    2: "これまでに足したものすべての得の合計が、いちばん大きくなったと感じられたとき",
+    3: "開ける。売上の4万ウォンが入るので、店にとっては少しでも開けたほうが得になるから",
+    5: "すでに使ったお金の額が大きいほど、そのぶん続けて取りもどすことを考えるべきだから。"
+  } },
+  "lmq2": { q: {
+    1: "1年のおわりに、国のすべての人と会社が銀行にあずけているお金の合計の金額と、その利子",
+    4: "90。実質 GDP が小さいので、物価は基準年よりおよそ10％低いことになる"
+  } },
+  "lmq3": { q: {
+    0: "所得が入ったらすぐにぜんぶ使ってしまい、貯めたり借りたりはまったくしないこと",
+    1: "増えたぶんをすべてすぐに使い、あとのためにはまったく貯めないようにする",
+    2: "一生の見通しではなく、今年もらった所得の額だけで決まる",
+    4: "先の増加はまだ手に入らないので、今の支出は大きく減らして貯金を増やす。"
+  } },
+  "lmq4": { q: {
+    0: "あとで使うほうが高くなるので、人は貯めるのをやめて、今日のうちに多く使うようになること。",
+    4: "地域の店が、支援金を使う人には値段を半分にするよう決まっていたので、多く売れたから。"
+  } },
+  "lmq5": { q: {
+    0: "人は将来の税は上がらないと考えるので、減税のぶんをすべてすぐに使い、支出は大きく増える。",
+    1: "もともとお金が多すぎるので、増えたぶんを考えずにそのまま使ってしまうことが多いから。",
+    2: "銀行が貸すのを2倍に増やし、家計や会社がこれまでより多く借りて、支出を大きく増やした。",
+    3: "100万ウォンぶん増える。減税が先に来て、税の上昇はあとから来るだけだから。",
+    5: "金利がゼロまで下がって、もう支出に効かなくなる流動性のわなの状態"
+  } },
+  "lmq6": { q: {
+    0: "機械をあと1台買うときに払う、その機械の値段そのもの",
+    2: "株価が、会社のもつ機械や建物を買い直す費用より大きく下がったとき"
+  } },
+  "lmq7": { q: {
+    0: "余暇は店で売られていて、実質賃金が上がると、その値段も同じだけ上がるから。",
+    2: "給料が毎年下がり続けたので、長く働いても得にならなくなったから。",
+    4: "実質賃金が下がり続けて、1時間働く値打ちが小さくなったこと"
+  } },
+  "lmq8": { q: {
+    0: "すべての働き手の生産の合計が、いちばん大きくなるところまで雇う",
+    1: "技術がいつも悪くなるので、給料が下がっても会社は人を多く雇えなくなるから。",
+    2: "ロボットや機械が働き手をずっと置きかえたことだけが原因の失業"
+  } },
+  "lmq9": { q: {
+    0: "金利が上がると銀行が閉まるので、お金をもてなくなるから。",
+    1: "株の市場と、そこで売り買いされる株の値段",
+    4: "1つの通貨は3つの国で同時に使えないので、国は自分の通貨を1つにしぼる必要がある。"
+  } },
+  "lmq10": { q: {
+    0: "銀行は選挙で中立でなければならず、お金の量は物価にも生産にも関係しないこと。",
+    1: "中央銀行が決めるお金の量と金利",
+    2: "値段は毎秒すばやく変わるので、お金は生産にまったく効かない。",
+    4: "生産が大きく増え、失業も減ったのに、物価はほとんど変わらなかったから。",
+    5: "政府と民間は別なので、民間の支出はまったく変わらない。"
+  } },
+  "lmq11": { q: {
+    0: "冬のあいだだけ上がり、夏には下がること",
+    2: "不況は生産性の低下だけから来るので、政策は何もしないほうがよい。",
+    5: "お金が使われるかどうか、そして人が貯金を現金でもつか、銀行にあずけるかどうか"
+  } },
+  "lmq12": { q: {
+    0: "お金のかわりに、食べ物や住まい、服などの品物で払う、市場と同じ高さの給料",
+    2: "値段だけが下がり、生産と仕事はそのまま"
+  } },
+  "lmq13": { q: {
+    0: "貯金はいつも0なので、新しい機械を買うお金がまったく入らないから。",
+    1: "1人あたりの所得の長い目で見た伸び率が、限りなくずっと上がり続ける",
+    4: "貯蓄率が上がったので、そのあとも、もとより速い成長が限りなくずっと続いていき、所得の伸びも止まらない",
+    5: "資本・労働・教育の増加ではなく、ほとんどが運と天気のよさから来た。"
+  } },
+  "lmq14": { q: {
+    1: "考えは1人しか使えず、ほかの人と分け合うことができないこと。",
+    2: "もうけとは関係なく、ただ運だけから生まれる",
+    4: "特許があれば研究の費用がただになり、会社はお金をかけずに新しい薬を作れるから。",
+    5: "まずしい国はまったく成長できず、どんな政策をとっても、いつまでも同じ低い所得のままでいること。"
+  } }
+});

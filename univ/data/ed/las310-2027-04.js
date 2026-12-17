@@ -1148,3 +1148,207 @@ TW_EDR('las310', '2027-04', {
     4: ["中国・日本・韓国が発表した目標の「正味ゼロ（ネットゼロ）」とは？","残った排出を、取りのぞく量でつり合わせること",["すべての工場が、一度に何も燃やさなくなること","国ごとに、1人あたり木を1本ずつ植えること","排出を、ほかの国にうつしてしまうこと"],"正味ゼロは、残る排出を取りのぞく量でつり合わせること。3か国は2020年に約1か月のうちに発表した。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las310', '2027-04', {
+  "las310u1": { q: {
+    0: "That the Earth had been slowly cooling since the last ice age ended, year after year",
+    3: "The exact speed of light as it passes through water vapor and carbon dioxide gas",
+    4: "Computers were already invented in the 1850s, so the first climate models were run on them by Tyndall and Foote, and warming came straight out of those models"
+  }, x: {
+    2: "The Sun has grown much brighter since 1970, so the Earth has been taking in more energy only because of the Sun and not because of any gases"
+  } },
+  "las310u2": { q: {
+    1: "Volcanoes in the Northern Hemisphere erupt mostly in winter, releasing large amounts of carbon dioxide, and then stay quiet all through the summer months"
+  }, x: {
+    0: "It fell steadily after 1965, because the air over Mauna Loa was cleaned by new laws on factories and cars across the Pacific"
+  } },
+  "las310u3": { q: {
+    0: "Old newspaper weather reports from around the world, collected and compared year by year over the last 800,000 years",
+    1: "It never changed and stayed at about 400 ppm in both cold and warm periods",
+    2: "Human farming and the clearing of forests by the first farmers",
+    4: "In about 800,000 years, about the same speed as the natural cycles of the past"
+  }, x: {
+    0: "Directly, by moving the continents closer to the poles every winter and then further away again each summer, so the ice spread",
+    1: "About one year, the same as one trip around the Sun"
+  } },
+  "las310u4": { q: {
+    3: "Not at all; it has stayed the same temperature",
+    4: "The temperature inside a refrigerator, which is only a few degrees colder than a room but keeps the food inside it much the same, so a few degrees make little difference"
+  }, x: {
+    0: "Because the Paris goal is really 2.5 °C, so 1.55 °C in one year is still far below the limit that was set"
+  } },
+  "las310u5": { q: {
+    0: "The first is talking about the Moon, which has no air and no water, and the second is talking about the Earth with its air, so both are right about different places",
+    1: "Ice blocks the wind, so when it melts the air near the ground cannot cool down",
+    2: "0 to 0.5 °C, best estimate 0.2 °C, so doubling does little"
+  }, x: {
+    1: "Europe will immediately enter an ice age, because the Gulf Stream is expected to stop completely within a few years"
+  } },
+  "las310u6": { q: {
+    0: "China, with more than half of all emissions",
+    1: "Country A, because only the yearly amount matters and CO₂ leaves the air within about a year of being emitted, so 5 billion beats 3 billion tonnes each year",
+    3: "India, about 50 percent of the world total"
+  } },
+  "las310u7": { q: {
+    0: "A tax on imports that a country puts on goods from outside",
+    2: "One of them ignored carbon dioxide and studied only methane from farms",
+    3: "It bans all fossil fuels at once and gives no permits to anyone"
+  }, x: {
+    1: "It has had no effect anywhere it was used, so all carbon prices were removed in every country and replaced with complete bans on cars and on factories"
+  } },
+  "las310u8": { q: {
+    0: "A country that plants trees for free to help others cut their emissions",
+    1: "Ozone was not important, so nobody cared whether companies kept making CFCs or not",
+    3: "Refrigerators were banned worldwide in 2016, so the company had to stop making them altogether and start selling something completely different",
+    4: "It banned CFCs far too quickly, before companies had any substitutes ready to use in their factories"
+  }, x: {
+    1: "Banning all international trade until every country in the world cuts its emissions by exactly the same amount each year"
+  } },
+  "las310u9": { q: {
+    0: "A default effect: people simply choose whatever answer comes first on the survey form, without thinking about what the question means",
+    1: "Had no effect at all, because people never read the reports that came with their bills"
+  }, x: {
+    0: "By asking ten people in one town what they thought of the reports; they said that the reports had cut their energy use by about half"
+  } },
+  "las310u10": { q: {
+    2: "No agreement anywhere deals with moving people; Tuvalu would have to give up being a country as soon as its people move abroad to live and work",
+    4: "Nobody should pay, because the harm is shared by everyone in the world equally"
+  }, x: {
+    0: "Whoever emits least must pay most, because poor countries have the most to gain from acting first and acting fastest",
+    1: "It ignores who emitted, and asks every country to pay exactly the same amount whatever it did in the past"
+  } },
+  "las310u11": { q: {
+    2: "They use solar panels instead of fuel, which follow a completely different curve",
+    3: "Batteries lasted longer and longer each time the total production of airplanes doubled"
+  }, x: {
+    0: "A law that costs never change over time at all, whatever the amount of the technology produced each year",
+    1: "They doubled, because the metals became scarce"
+  } },
+  "las310u12": { q: {
+    0: "They mean the same thing: both are just different words for cutting emissions",
+    2: "Building ever higher concrete walls along the river, as in the old Dutch dike plans of earlier centuries",
+    3: "It moved the capital to a city far from the river and the sea",
+    4: "Adaptation is always free, so it should simply be used instead of mitigation"
+  }, x: {
+    0: "There is no difference; both mean adaptation has already become completely impossible everywhere, in every ecosystem and in every country, whatever is spent on it",
+    1: "It has no volunteers at all and is run only by foreign armies, which fly in from abroad after each cyclone has passed"
+  } },
+  "las310u13": { q: {
+    0: "CO₂ was harmless, and the small warming seen so far came only from changes in the Sun",
+    2: "A tax table that shows how much the carbon of each single year cost",
+    4: "It was banned by the courts and removed from all reports"
+  }, x: {
+    0: "Only science journals such as Nature and Science, with no newspapers at all; about 6,000 articles in total",
+    1: "No one has ever checked them, because the computer models of 1990 were lost long ago and the early reports were never kept anywhere, so there is nothing to compare"
+  } },
+  "las310u14": { q: {
+    0: "Companies write them and pay for them, and then governments simply sign them",
+    1: "To compete with each other and decide which group writes the best and most popular report each time",
+    2: "Yes, because net zero means no activity of any kind at all, so a company with even a small amount of emissions left in 2050 has broken its promise"
+  }, x: {
+    0: "They should support whichever party is in power and recommend the policies that party already prefers, without looking at other choices",
+    1: "He did not mention climate change at all, and said that the economy must come first and grow again before any action on greenhouse gas emissions could even be discussed"
+  } }
+}, {
+  "las310u1": { q: {
+    0: "地球が氷期のあとからずっと少しずつ冷えてきていて、これからも冷えていくこと",
+    2: "約20度、可能性が高い範囲は15〜25度で、とても大きい",
+    3: "水蒸気や二酸化炭素などの気体の中を、光がどれくらいの速さで進むか、その正確な速さ",
+    4: "コンピューターは1850年代にもう発明されていて、ティンダルとフットがそれで最初の気候のモデルを動かし、そのモデルの中から温暖化がはじめて見つかった"
+  } },
+  "las310u2": { q: {
+    1: "日本の工場が毎年夏のあいだ休みになり、秋から春にかけてまた動きだして、二酸化炭素を多く出すから"
+  }, x: {
+    0: "1965年のあとはまったく上がらず、工場の新しい法律のおかげで、マウナロアの空気の二酸化炭素はずっと下がり続けた"
+  } },
+  "las310u3": { q: {
+    0: "世界中の昔の新聞の天気の記事。この80万年のあいだに書かれたものを集めて、年ごとにくらべる",
+    1: "変わらなかった。寒い時期も温かい時期も、ずっと約400 ppmのままだった",
+    2: "最初の農民による人の農業と、森を切りひらくこと",
+    3: "氷の中にとじこめられた泡の色の、こさのちがいで",
+    4: "まったく同じ速さで、自然の周期と同じように何十万年かかって上がった"
+  }, x: {
+    0: "直接に。冬ごとに大陸を極のほうへ動かし、夏にはまたもとの場所へもどして、氷を広げることで",
+    1: "約1年、地球が太陽を一周するのと同じ"
+  } },
+  "las310u4": { q: {
+    2: "ちょうど1％だけ多くなる。気温が1度上がると、暑い日もその割合と同じだけ増えるから",
+    4: "冷蔵庫の中の温度。部屋より数度寒いだけで、中の食べ物はほとんど変わらないので、地球でも数度の差はほとんど何も変えないと言える"
+  }, x: {
+    0: "測定がまちがっていて、本当の気温は1850〜1900年とほとんど同じだったから"
+  } },
+  "las310u5": { q: {
+    0: "一人目は空気のない月の話をしていて、二人目は地球の話をしているので、二人とも別々のものについて、それぞれ正しく言っている",
+    1: "氷が風をふさいでいたので、とけると地面の近くの空気が冷えなくなるから",
+    2: "0〜0.5度、最良の見積もりは0.2度"
+  }, x: {
+    1: "北大西洋は何も変わらず、大西洋の子午面循環もメキシコ湾流も、いまとまったく同じ速さで流れ続ける"
+  } },
+  "las310u6": { q: {
+    0: "中国、半分よりずっと多い",
+    1: "A国。二酸化炭素は1年ほどで空気から消えるので、温暖化は毎年の排出量だけで決まり、多く出す国が多く起こすから（毎年50億トン対30億トン）",
+    3: "米国。世界の約50％"
+  } },
+  "las310u7": { q: {
+    0: "会社が取引の中で自分のために得る利益のこと",
+    1: "排出の報告を禁止する。数字が出なければ、会社は来年の値段を心配しなくてよくなるから",
+    2: "一方がちがう惑星を調べ、地球の被害を見なかったから"
+  }, x: {
+    1: "どこでもまったく効果がなかったので、炭素の値段づけはすべてやめられ、車や工場を禁止するきまりに置きかえられた"
+  } },
+  "las310u8": { q: {
+    0: "ほかの国のために、お金をとらずに自分で木を植える国",
+    1: "オゾンは大事でなかったので、会社がフロンをつくり続けても、だれも気にしなかったから",
+    3: "2016年に冷蔵庫が世界中で禁止されたので、その会社は冷蔵庫をつくるのをやめ、ほかの品物にかえる必要があったから",
+    4: "代わりがないうちに、フロンをすぐに禁じてしまった"
+  }, x: {
+    1: "すべての国が同じだけ排出をへらすまで、すべての国際貿易を禁止して、どの国も外と売り買いできなくする"
+  } },
+  "las310u9": { q: {
+    0: "学習曲線：同じ質問を何度も聞かれると、人はだんだん答えに慣れて、まちがえることが少なくなっていく",
+    1: "電気代を上げて、家庭が電気を使いにくくなるようにした",
+    4: "おそれると人は動きすぎて、かえってまちがった方向に走るから"
+  }, x: {
+    0: "1つの町の10人に、報告をどう思うか意見を聞いて測り、その人たちは報告でエネルギーの使用が約半分にへったと答えた"
+  } },
+  "las310u10": { q: {
+    2: "京都議定書。島そのものをより安全な海へ動かし、国民が外国へ行かずに、そのまま島で住み続けられるようにする（年に最大2800人）",
+    4: "だれもはらわない。害はみんなで同じに分けるから"
+  }, x: {
+    1: "だれが出したかを無視して、どの国にも、むかし何をしたかに関係なく、同じだけはらわせることになる"
+  } },
+  "las310u11": { q: {
+    2: "原子力発電所は電気をつくらないので、学習が要らないから",
+    3: "飛行機をつくればつくるほど、1機あたりの飛ぶ速さが、だんだんおそくなっていった"
+  }, x: {
+    0: "費用は生産の量やつくった総数に関係なく、いつまでも決して変わらないという法則",
+    1: "約5％だけ下がり、ほとんど変わらなかった"
+  } },
+  "las310u12": { q: {
+    0: "同じ意味で、どちらも排出をへらすことを指す、ちがう呼び方にすぎない",
+    1: "海面が下がり、サイクロンがほとんど来なくなったから",
+    2: "国の首都を川から遠い高いところへ移し、そこにまったく新しい町をつくって、人々をみんなそちらへ移す",
+    3: "国の首都を、ソウルから川のない別の町に移すことを決めた"
+  }, x: {
+    0: "ちがいはない。どちらも、すべての国とすべての生態系で、お金をいくらかけても、どこでも適応がもうまったくできなくなったという同じ意味",
+    1: "外国の軍隊だけで動かしていて、サイクロンのたびに外から飛行機で来て、終わったあとに人々を助ける"
+  } },
+  "las310u13": { q: {
+    0: "CO₂は無害で、それまでのわずかな暖かさは、太陽の変化だけから来ている",
+    2: "炭素の税が毎年いくらだったかを、数字で示した表",
+    4: "裁判所によって使うことが禁止され、それからすべての報告からけされた"
+  }, x: {
+    0: "ネイチャーやサイエンスなどの科学の雑誌だけで、新聞はまったく入っていない。調べた記事はぜんぶで約6000本だった",
+    1: "だれも確かめたことがない。1990年のコンピューターのモデルはずっと前になくなり、そのころの報告もどこにも残されていないから"
+  } },
+  "las310u14": { q: {
+    0: "会社が書いてお金を出し、そのあと各国の政府がそのまま署名する",
+    1: "たがいに競い合い、どの部会がいちばんよい報告を書けるかを毎回決めるため",
+    2: "矛盾だ。ネットゼロとは何の活動もまったくしないことなので、2050年に少しでも排出が残る会社は、約束をやぶっていることになる"
+  }, x: {
+    0: "政権をにぎる党を支え、その党がすでに好んでいる政策を、そのまますすめるべき",
+    1: "気候変動にはまったくふれず、温室効果ガスの排出への行動を考えるより先に、まず経済を立て直して成長させることが大事だと言った",
+    2: "金の値段と、世界の株の市場の毎日の動き"
+  } }
+});
