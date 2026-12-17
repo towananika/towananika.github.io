@@ -1098,3 +1098,21 @@ TW_EDB('eco210', '2027-04', {
     2: "物価を下げ、同時に生産を上げるので、政策は何もしないで、景気が自然によくなっていくのを、ただ静かにじっと待つだけでよい"
   } }
 });
+
+// 今につなぐ（2026-12-17、学びの6つの決まり ④なぜでつなぐ：昔の考えを今の場面につなぐ）
+TW_EDF('eco210', '2027-04', {
+  "lmn1": {"now":["You put savings in a bank, and the bank lends it to a small business.","Finance moves money from savers to borrowers who can use it well. Banks and markets still do this job."],"nowj":["貯金を銀行に預け、銀行がそれを小さな会社に貸す。","金融は、お金を貯める人から上手に使える借り手へ動かす。銀行や市場は今も、この仕事をする。"]},
+  "lmn2": {"now":["News reports that a bank must hold more capital after a stress test.","Banks hold thin capital, so rules protect depositors and the system. Regulation still balances safety with lending."],"nowj":["ストレステストのあと、銀行がもっと資本を持つよう求められたと報道される。","銀行の資本はうすいので、決まりが預金者としくみを守る。規制は今も、安全と貸し出しのつり合いをとる。"]},
+  "lmn3": {"now":["You compare a savings account with a fixed-term deposit at a higher rate.","Interest is the price of using money over time. Rates still reward waiting."],"nowj":["ふつう預金と、金利の高い定期預金をくらべる。","利子は、時間をかけてお金を使う値段だ。金利は今も、待つことにむくいる。"]},
+  "lmn4": {"now":["A risky company pays a higher rate on its bonds than the government.","Risk and time to maturity explain why interest rates differ. Investors still watch the yield curve for signs of recession."],"nowj":["リスクの高い会社が、政府より高い金利で債券を出す。","リスクと満期までの時間が、金利のちがいを説明する。投資家は今も、景気後退の合図として利回り曲線を見る。"]},
+  "lmn5": {"now":["You get a small loan approved in minutes on a phone app.","Fintech uses data and technology for payments and lending. It still raises questions about privacy and risk."],"nowj":["スマホのアプリで、少額のローンが数分で認められる。","フィンテックは、支払いと貸し出しにデータと技術を使う。今も、プライバシーとリスクの問いを生む。"]},
+  "lmn6": {"now":["Depositors rush to withdraw money after rumors about a bank spread online.","Banks can fail from bad loans or a sudden run. Deposit insurance and central banks still exist to stop panics."],"nowj":["銀行のうわさがネットで広まり、預金者があわてて引き出す。","銀行は、悪い貸し出しや急な取りつけでつぶれうる。預金保険や中央銀行は今も、パニックを止めるためにある。"]},
+  "lmn7": {"now":["You pay with a card, a phone and sometimes cash in a single day.","Money is whatever is widely accepted for payment, not a specific object. Its form still keeps changing."],"nowj":["1日のうちに、カード、スマホ、ときに現金で払う。","お金は、特定の物でなく、支払いに広く受け入れられるものだ。その形は今も変わり続ける。"]},
+  "lmn8": {"now":["A bank gives you a loan by adding money to your account.","Banks create money when they lend. Bank lending still drives the money supply."],"nowj":["銀行が、口座にお金を入れてローンを出す。","銀行は貸し出すときにお金を生む。銀行の貸し出しは今も、お金の量を動かす。"]},
+  "lmn9": {"now":["The central bank raises its base rate, and loan rates rise soon after.","Central banks steer the economy by setting a policy rate. Their decisions still affect mortgages and savings."],"nowj":["中央銀行が基準金利を上げ、すぐローン金利も上がる。","中央銀行は、政策金利を決めて経済のかじをとる。その判断は今も、住宅ローンや貯金に影響する。"]},
+  "lmn10": {"now":["Prices rise after a period of rapid money growth.","The quantity theory links money supply to the price level. Too much money chasing goods still fuels inflation."],"nowj":["お金が急に増えたあと、物価が上がる。","貨幣数量説は、お金の量と物価をつなぐ。品物より多いお金は今も、インフレをあおる。"]},
+  "lmn11": {"now":["When rates rise, people move cash into savings accounts.","Keynes and Friedman explained why people hold money and how rates affect it. These ideas still guide monetary policy."],"nowj":["金利が上がると、人は現金を預金に移す。","ケインズとフリードマンは、人がなぜお金を持つか、金利がそれにどう影響するかを説明した。この考えは今も、金融政策を導く。"]},
+  "lmn12": {"now":["A government stimulus payment leads to more spending at local shops.","The multiplier says spending creates income that is spent again. Stimulus debates still use this idea."],"nowj":["政府の給付金で、地元の店での買い物が増える。","乗数は、支出が所得を生み、それがまた使われると言う。景気対策の議論は今も、この考えを使う。"]},
+  "lmn13": {"now":["Economists discuss how government spending and interest rates interact.","IS-LM shows goods and money markets together. It is still a basic tool for policy analysis."],"nowj":["経済学者が、政府支出と金利がどう影響し合うかを議論する。","IS-LMは、財の市場とお金の市場をいっしょに示す。今も、政策分析の基本の道具だ。"]},
+  "lmn14": {"now":["Supply problems push prices up even when demand is weak.","The AD-AS model shows prices can rise from supply shocks or demand. Central banks still face this trade-off."],"nowj":["需要が弱くても、供給の問題で物価が上がる。","AD-ASモデルは、物価が供給のショックでも需要でも上がりうると示す。中央銀行は今も、このかね合いに向き合う。"]}
+});
