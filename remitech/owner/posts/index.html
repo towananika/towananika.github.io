@@ -47,7 +47,7 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
   main{padding-block:14px 8px}h1{margin:0;font-size:1.4rem}
   main.wrap{max-width:1400px;padding-top:14px;padding-bottom:8px}
   /* 見出しとプロジェクトを1行に（1画面に収める。2026-12-09 案 C） */
-  .phead{display:flex;align-items:center;gap:10px;margin-bottom:0}.phead h1{margin-right:8px}
+  .phead{display:flex;align-items:center;gap:10px;margin-bottom:0}.phead .pguide{margin-left:auto;font-size:14px;white-space:nowrap}.phead h1{margin-right:8px}
   .pane{margin-top:8px}
 }
 h2{margin:32px 0 12px;font-size:14px;letter-spacing:.1em;color:var(--muted)}
@@ -98,7 +98,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 </div></header>
 
 <main class="wrap">
-  <div class="phead"><h1 data-ko="게시물 관리">投稿管理</h1><select class="psel" id="pick" aria-label="プロジェクト" data-ko-label="프로젝트"></select><select class="psel" id="snsSel" aria-label="SNS" hidden></select></div>
+  <div class="phead"><h1 data-ko="게시물 관리">投稿管理</h1><select class="psel" id="pick" aria-label="プロジェクト" data-ko-label="프로젝트"></select><select class="psel" id="snsSel" aria-label="SNS" hidden></select><a class="pguide" href="guide/" data-ko="설명서(일본어)">📖 説明書</a></div>
 
   <div id="gate" class="gate" hidden></div>
 
