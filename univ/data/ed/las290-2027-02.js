@@ -110,3 +110,12 @@ TW_EDR('las290', '2027-02', {
     0: ["ケプラーは『世界の調和』で何をした？","惑星の速さの幅を音程に変え、第3法則を述べた",["そのために自分で作った道具で、惑星が出す本当の音を記録した","地球が平らだと証明した","最初の交響曲を書いた"],"ケプラーは惑星の速さの幅を音程にし、同じ本で第3法則を述べた。"]
   }
 });
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('las290', '2027-02', {
+  "las290u2": {"0":["A guitarist presses a string exactly at its middle and plucks it. What happens when a string is halved?","Its frequency doubles and the note sounds an octave higher",["It sounds a fifth lower","Its frequency halves, because a shorter string vibrates more slowly","Its frequency halves"],"Halving the length doubles the frequency, and the 2 to 1 note blends as the octave."],"2":["A tuner learns that 220–440 Hz and 440–880 Hz are both octaves, though the gaps differ. Why are both octaves?","Because the ratio is 2 to 1 in both, even though the differences differ",["Because both differences are 220 Hz","Because all intervals are octaves","Because both differences are 220 Hz, and the ear measures pitch by the size of the gap"],"Intervals depend on the ratio of the frequencies, not on their difference."]},
+  "las290u3": {"1":["A violin and a flute both play A at 440 Hz, yet you can tell them apart. What mainly decides timbre, the color of a sound?","Which overtones are present and how strong each is",["Only the basic frequency, since every instrument playing A has the same 440 Hz","Only the basic frequency","The length of the note"],"Helmholtz showed that timbre depends mainly on which overtones are present and how strong each is."]}
+}, {
+  "las290u2": {"0":["ギタリストが弦のちょうど真ん中を押さえてはじく。弦を半分にすると何が起きる？","周波数が2倍になり、オクターブ高く聞こえる",["5度低く聞こえる","周波数が半分になる。短い弦はゆっくり振動するから","周波数が半分になる"],"長さを半分にすると周波数が2倍になり、2対1の音はオクターブとしてとけあう。"],"2":["調律師が、220〜440Hzも440〜880Hzもどちらもオクターブだと知る。差はちがうのに、どちらもオクターブなのはなぜ？","差はちがっても、比がどちらも2対1だから",["差がどちらも220ヘルツだから","すべての音程はオクターブだから","差がどちらも220ヘルツで、耳は差の大きさで音の高さをはかるから"],"音程を決めるのは周波数の比で、差ではない。"]},
+  "las290u3": {"1":["バイオリンとフルートがどちらも440Hzのラを出しても、聞き分けられる。音の色である音色を、おもに決めるものは？","どの倍音があり、それぞれがどれだけ強いか",["大きさだけ","もとの周波数だけ","もとの周波数だけ。A をひく楽器はどれも同じ440ヘルツだから"],"ヘルムホルツは、音色がおもに、どの倍音があり、それぞれどれだけ強いかで決まると示した。"]}
+});
