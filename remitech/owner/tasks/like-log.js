@@ -361,9 +361,9 @@ export function renderLogSection(el, docs, opts) {
     }
   }
 
-  const filt = `<div class="anaf" role="group" aria-label="${tr('プロジェクト', '프로젝트')}">${[['all', tr('すべて', '전체')], ...projKeys.map((p) => [p, PROJ[p]])].map(([k, l]) => `<button type="button" data-lf="${esc(k)}" aria-pressed="${filterVal === k}">${esc(l)}</button>`).join('')}</div>` +
-    `<div class="anaf" role="group" aria-label="${tr('状態', '상태')}">${[['all', tr('全件', '전체')], ['due', `${tr('確認待ち（7日経過）', '확인 대기(7일 경과)')}${dueCnt ? ' ' + dueCnt : ''}`], ['unres', `${tr('未確認', '미확인')}${unresCnt ? ' ' + unresCnt : ''}`]].map(([k, l]) => `<button type="button" data-sf="${esc(k)}" aria-pressed="${stateVal === k}">${esc(l)}</button>`).join('')}</div>` +
-    (opts.onChFilter ? `<div class="anaf" role="group" aria-label="SNS">${[['all', tr('全SNS', '전체 SNS')], ['X', 'X'], ['IG', 'Instagram']].map(([k, l]) => `<button type="button" data-cf="${esc(k)}" aria-pressed="${chVal === k}">${esc(l)}</button>`).join('')}</div>` : '');
+  const filt = `<div class="anaf" role="group" aria-label="${tr('プロジェクト', '프로젝트')}"><span class="afl">${tr('プロジェクト', '프로젝트')}</span>${[['all', tr('すべて', '전체')], ...projKeys.map((p) => [p, PROJ[p]])].map(([k, l]) => `<button type="button" data-lf="${esc(k)}" aria-pressed="${filterVal === k}">${esc(l)}</button>`).join('')}</div>` +
+    `<div class="anaf" role="group" aria-label="${tr('状態', '상태')}"><span class="afl">${tr('答え合わせ', '결과 확인')}</span>${[['all', tr('全件', '전체')], ['due', `${tr('確認待ち（7日経過）', '확인 대기(7일 경과)')}${dueCnt ? ' ' + dueCnt : ''}`], ['unres', `${tr('未確認', '미확인')}${unresCnt ? ' ' + unresCnt : ''}`]].map(([k, l]) => `<button type="button" data-sf="${esc(k)}" aria-pressed="${stateVal === k}">${esc(l)}</button>`).join('')}</div>` +
+    (opts.onChFilter ? `<div class="anaf" role="group" aria-label="SNS"><span class="afl">SNS</span>${[['all', tr('全SNS', '전체 SNS')], ['X', 'X'], ['IG', 'Instagram']].map(([k, l]) => `<button type="button" data-cf="${esc(k)}" aria-pressed="${chVal === k}">${esc(l)}</button>`).join('')}</div>` : '');
 
   // タグ・やり方の入力候補（datalist）
   const tagSet = new Set(), stratSet = new Set();
@@ -431,7 +431,18 @@ export function renderLogSection(el, docs, opts) {
   // 回は細い見出し1行、相手は1人1行（ユーザー名・判断・時刻・見込み・実際・編集）。数とメモはユーザー名に乗せると出る、編集で全部見られる
   const compact = () => {
     if (!rounds.length) return `<div class="card"><p class="none">${tr('まだ記録がありません。上の「＋ 新しい記録を追加」から登録できます。', '아직 기록이 없습니다. 위의 "+ 새 기록 추가"에서 등록할 수 있습니다.')}</p></div>`;
-    const head = `<div class="clh" aria-hidden="true"><span>${tr('相手', '상대')}</span><span>${tr('判断', '판단')}</span><span>${tr('見込み', '예상')}</span><span>${tr('信頼度', '신뢰도')}</span><span>${tr('実際', '실제')}</span><span></span></div>`;
+    // 見込み・信頼度の説明は列見出しの右の i で開く（2026-12-17 remitech「見込みや信頼度に関する説明はその行見出しの右にIマークで見れるようにして」）
+    const ib = (id, lb) => `<button type="button" class="hinfo sm" data-hinfo="${id}" aria-expanded="false" aria-controls="${id}" aria-label="${esc(lb + tr('の説明', ' 설명'))}" title="${esc(lb + tr('の説明', ' 설명'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>`;
+    const lO = tr('見込み', '예상'), lT = tr('信頼度', '신뢰도');
+    const help = `<div class="cexp" id="cexpOdds" hidden><b>${lO}</b>${tr(
+        'この相手がフォローを返す見込み。判断（通知・相互など）と相手の数から自動で計算する。5段階：とても低い 3%未満・低い 3〜6%・ふつう 6〜12%・高い 12〜25%・とても高い 25%以上。信頼度が「高い」になるまでは「集め中」と出し、数字は行を押した詳細で見る。',
+        '이 상대가 팔로우를 돌려줄 예상. 판단(알림·맞팔 등)과 상대의 수로 자동 계산. 5단계: 매우 낮음 3% 미만·낮음 3~6%·보통 6~12%·높음 12~25%·매우 높음 25% 이상. 신뢰도가 "높음"이 될 때까지는 "수집 중"으로 나오고, 숫자는 행을 눌러 상세에서 본다.')}</div>` +
+      `<div class="cexp" id="cexpTrust" hidden><b>${lT}</b>${tr(
+        '見込みがどれだけ当てになるか。7日後の答え（返したか）が集まるほど上がる。0〜100点＝答えの人数（60人で満点）×（予想と実際の近さ6割＋見分けの良さ4割）。5段階：とても低い 20点未満・低い 20〜40・ふつう 40〜60・高い 60〜80・とても高い 80以上。1人の信頼度は、全体・SNS・使った判断のうち一番低いもの。',
+        '예상이 얼마나 믿을 만한지. 7일 후 답(돌려줬는지)이 모일수록 올라간다. 0~100점 = 답한 인원(60명이면 만점) × (예상과 실제의 근접도 60% + 구별력 40%). 5단계: 매우 낮음 20점 미만·낮음 20~40·보통 40~60·높음 60~80·매우 높음 80 이상. 한 사람의 신뢰도는 전체·SNS·사용한 판단 중 가장 낮은 것.')}</div>`;
+    // スマホは列見出しを出さないので、表の上に「見込み i・信頼度 i」だけの行を置く
+    const head = `<div class="clh"><span>${tr('相手', '상대')}</span><span>${tr('判断', '판단')}</span><span class="hi">${lO}${ib('cexpOdds', lO)}</span><span class="hi">${lT}${ib('cexpTrust', lT)}</span><span>${tr('実際', '실제')}</span><span></span></div>` +
+      `<div class="clm"><span class="hi">${lO}${ib('cexpOdds', lO)}</span><span class="hi">${lT}${ib('cexpTrust', lT)}</span></div>` + help;
     return (opts.note || '') + `<div class="card cl">${head}` + rounds.slice(0, 60).map(({ p, date, r, its }) => {
       const st = calcStats(its), canCheck = date <= due;
       const from = md(kstDay(Date.parse(date + 'T00:00:00+09:00') + CHECK_DAYS * 864e5));

@@ -123,6 +123,13 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .likes .tm{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* いいね分析・予測（2026-12-11）。棒は1系列なので色は1つ（リンクの青）。結果のない日は灰の点線 */
 .ana .anaf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+/* 絞り込みの左に名前（2026-12-17 remitech「その下のボタンで左に名前があればいいな」） */
+.ana .anaf .afl{font-size:12px;font-weight:700;color:var(--muted);min-width:5.5em;align-self:center}
+/* 見出しの横の i（説明を開く） */
+.hrow{display:flex;align-items:center;gap:6px}.hrow h2{margin-right:0}
+.hinfo{width:26px;height:26px;padding:3px;border:0;border-radius:999px;background:none;color:var(--muted);cursor:pointer}
+.hinfo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.hinfo:hover,.hinfo[aria-expanded="true"]{color:var(--text);background:var(--panel2)}
 .ana .anaf button{font:700 13px var(--f);padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
 .ana .anaf button[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--panel)}
 .ana .hero .big{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:0 0 10px}
@@ -252,6 +259,10 @@ html[lang="ko"] .ana .logf label.jc.auto::after{content:"자동"}
 .fol .cl .clh,.fol .cl li.cr{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr) 64px 64px 84px 26px;align-items:center;gap:4px 10px}
 .fol .cl .clh{font-size:11px;font-weight:700;color:var(--muted);padding:6px 0 4px;border-bottom:1px solid var(--line)}
 .fol .cl .clh span:nth-child(3){text-align:right}
+.fol .cl .clh .hi,.fol .cl .clm .hi{display:inline-flex;align-items:center;gap:1px}.fol .cl .clh span:nth-child(3).hi{justify-content:flex-end}.fol .cl .clh span:nth-child(4).hi{justify-content:center}
+.hinfo.sm{width:20px;height:20px;padding:2px}.hinfo.sm svg{width:14px;height:14px}
+.fol .cl .clm{display:none}
+.fol .cl .cexp{font-size:12px;line-height:1.6;color:var(--text);background:var(--panel2);border-radius:8px;padding:8px 10px;margin:6px 0}.fol .cl .cexp b{margin-right:8px}
 .fol .cl section.rnd{border:0;margin:0;padding:0;background:none}
 .fol .cl .rh{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:8px 0 3px;margin-top:4px;font-size:13px;border-bottom:1px solid var(--line)}
 .fol .cl .rh .rn{font-weight:700}.fol .cl .rh .strat{color:var(--muted);font-size:12px}.fol .cl .rh .meta{color:var(--muted);font-size:12px}
@@ -313,6 +324,7 @@ html[lang="ko"] .ana .logf label.jc.auto::after{content:"자동"}
 @media (max-width:640px){
   .fol .cl{padding:2px 10px 6px}
   .fol .cl .clh{display:none}
+  .fol .cl .clm{display:flex;justify-content:flex-end;gap:14px;font-size:11px;font-weight:700;color:var(--muted);padding:4px 0 2px;border-bottom:1px solid var(--line)}
   .fol .cl li.cr{grid-template-columns:minmax(0,1fr) auto auto 26px;grid-template-areas:"ac ce rb ed" "cj cj cq cq";gap:3px 8px;padding:6px 0}
   .fol .cl li.cr .ac{grid-area:ac}.fol .cl li.cr .ce{grid-area:ce}.fol .cl li.cr .cq{grid-area:cq;text-align:right}.fol .cl li.cr .cq .ql{display:inline}.fol .cl li.cr .rb,.fol .cl li.cr .rsel{grid-area:rb}.fol .cl li.cr .rsel{width:74px;font-size:11px}.fol .cl li.cr>.ib{grid-area:ed}
   .fol .cl li.cr .cj{grid-area:cj}.fol .cl li.cr .ct{grid-area:ct;text-align:right}
@@ -449,8 +461,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   </section>
   <!-- フォロー記録（投稿生成・編集・削除） -->
   <section class="likes ana fol" id="follow-log" hidden>
-    <h2 data-ko="팔로우 기록">フォロー記録</h2>
-    <p class="when" data-ko="팔로우한 상대와 그때의 판단(왜 팔로우했나)을 기록하면 팔로우해 줄 예상이 자동으로 나온다. 7일 후의 결과(맞팔했는지)는 매일 9시 회차 처음에 팔로워 목록으로 한꺼번에 들어간다. 예상과 실제를 나란히 볼 수 있다. 고칠 때는 실제 칸에서 고른다.">フォローした相手と、そのときの判断（なぜフォローしたか）を記録すると、フォローしてくれる見込みが自動で出る。7日後の答え（返したか）は、毎日9時の回の最初にフォロワー一覧でまとめて入る。予想と実際が並んで見られる。直すときは実際の欄で選ぶ。</p>
+    <!-- 説明は i を押すと出る（2026-12-17 remitech「この説明はIマークでみれるように。」） -->
+    <div class="hrow"><h2 data-ko="팔로우 기록">フォロー記録</h2><button type="button" class="hinfo" data-hinfo="folLogWhen" aria-expanded="false" aria-controls="folLogWhen" aria-label="説明" data-ko-label="설명" title="説明" data-ko-title="설명"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button></div>
+    <p class="when" id="folLogWhen" hidden data-ko="팔로우한 상대와 그때의 판단(왜 팔로우했나)을 기록하면 팔로우해 줄 예상이 자동으로 나온다. 7일 후의 결과(맞팔했는지)는 매일 9시 회차 처음에 팔로워 목록으로 한꺼번에 들어간다. 예상과 실제를 나란히 볼 수 있다. 고칠 때는 실제 칸에서 고른다.">フォローした相手と、そのときの判断（なぜフォローしたか）を記録すると、フォローしてくれる見込みが自動で出る。7日後の答え（返したか）は、毎日9時の回の最初にフォロワー一覧でまとめて入る。予想と実際が並んで見られる。直すときは実際の欄で選ぶ。</p>
     <div id="folLogBody"><div class="card" data-ko="불러오는 중…">読みこみ中…</div></div>
   </section>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -766,12 +779,12 @@ function showSub() {
   }
   if (lk) drawLikes();
   if (cf) drawConfirm(true);
-  if (an) import('./like-log.js?v=16').then((m) => m.drawAnalysis(true));
-  if (ll) import('./like-log.js?v=16').then((m) => m.drawLog(true));
-  if (fo) import('./like-log.js?v=16').then(() => import('./follow-log.js?v=22')).then((m) => m.drawWork(true));
-  if (fa) import('./like-log.js?v=16').then(() => import('./follow-log.js?v=22')).then((m) => m.drawAnalysis(true));
-  if (fl) import('./like-log.js?v=16').then(() => import('./follow-log.js?v=22')).then((m) => m.drawLog(true));
-  if (fc) import('./like-log.js?v=16').then(() => import('./follow-log.js?v=22')).then((m) => m.drawCheck(true));
+  if (an) import('./like-log.js?v=17').then((m) => m.drawAnalysis(true));
+  if (ll) import('./like-log.js?v=17').then((m) => m.drawLog(true));
+  if (fo) import('./like-log.js?v=17').then(() => import('./follow-log.js?v=23')).then((m) => m.drawWork(true));
+  if (fa) import('./like-log.js?v=17').then(() => import('./follow-log.js?v=23')).then((m) => m.drawAnalysis(true));
+  if (fl) import('./like-log.js?v=17').then(() => import('./follow-log.js?v=23')).then((m) => m.drawLog(true));
+  if (fc) import('./like-log.js?v=17').then(() => import('./follow-log.js?v=23')).then((m) => m.drawCheck(true));
 }
 // ---- 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）----
 // 投稿管理（ハブの /posts。ログインした人だけ読める）にその日のそのSNSのリプライ文がない日は、ダッシュボードで非アクティブ（灰色の点線、小さく「企画なし」）にし、
@@ -820,13 +833,14 @@ setTimeout(loadNoPlan, 800);
 setInterval(() => { if (!document.hidden && Date.now() - NP_AT > 10 * 60000) loadNoPlan(); }, 60000);
 f.addEventListener('load', () => { try { f.contentWindow?.lkNoPlanSet?.(); } catch {} });
 // いいね分析の記録用（likeLog.add など）は、どのタブでも使えるように読んでおく
-import('./like-log.js?v=16').catch(() => {});
+import('./like-log.js?v=17').catch(() => {});
 // ⓘ：押すと色の意味、もう一度か外を押すと閉じる
 { const ib = document.getElementById('infoBtn'), ip = document.getElementById('infoPop');
   const setI = (on) => { ip.hidden = !on; ib.setAttribute('aria-expanded', on); };
   ib.addEventListener('click', (e) => { e.stopPropagation(); setI(ip.hidden); });
   document.addEventListener('click', (e) => { if (!ip.hidden && !e.target.closest('.info')) setI(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setI(false); }); }
+document.addEventListener('click', (e) => { const b = e.target.closest('button[data-hinfo]'); if (!b) return; const p = document.getElementById(b.dataset.hinfo); if (!p) return; p.hidden = !p.hidden; b.setAttribute('aria-expanded', !p.hidden); });
 document.getElementById('subCheck').addEventListener('click', (e) => { e.preventDefault(); history.replaceState(null, '', location.pathname + location.search); showSub(); });
 window.addEventListener('hashchange', showSub);
 showSub();
