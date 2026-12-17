@@ -1116,3 +1116,10 @@ TW_EDF('las135', '2027-04', {
   "las135u13": {"now":["Students from rival schools work together on a project and become friends.","Allport's contact hypothesis says equal, cooperative contact reduces prejudice. Shared goals still help groups get along."],"nowj":["対立する学校の生徒がいっしょに課題に取りくみ、友だちになる。","オルポートの接触仮説は、対等な協力の接触が偏見を減らすと言う。共通の目標は今も、集団の仲をよくする。"]},
   "las135u14": {"now":["In a debate class, students argue one side and then switch to argue the other.","The Johnsons found structured controversy improved learning and agreement. Arguing both sides still deepens understanding."],"nowj":["ディベートの授業で、生徒が一方を論じたあと、立場を入れかえて反対側を論じる。","ジョンソン兄弟は、構造化された論争が学びと合意をよくすると見つけた。両方の立場で論じることは今も、理解を深める。"]}
 });
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('las135', '2027-04', {
+  "las135u3": {"4":["A meeting is always taken over by the two fastest speakers. Which is a way facilitators make turns explicit?","Going around the circle or using a talking object",["Letting the fastest speaker talk first","Ending the meeting early","Asking only yes-or-no questions"],"A round or a talking object gives the turn by rule, not by speed, so people who need time still get heard."]}
+}, {
+  "las135u3": {"4":["会議がいつも、速く話す2人にとられてしまう。進行役が発言の順番をはっきりさせる方法はどれ？","輪になって順に回す、または話す人が持つ物を使う",["いちばん速い人に先に話させる","会議をできるだけ早く終わらせて、話す時間をへらす","はい・いいえの質問だけをする"],"順に回す・話す人が持つ物を使うと、順番が速さではなく決まりで来るので、時間が要る人も聞いてもらえる。"]}
+});
