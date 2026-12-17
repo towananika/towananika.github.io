@@ -865,3 +865,21 @@ TW_EDB('chn101', '2027-03', {
     2: "中国の風水を信じる人たちが書いた本として読み、書かれている判断はすべて中国の人自身の考えだとそのまま受けとる"
   } }
 });
+
+// 今につなぐ（2026-12-17、学びの6つの決まり ④なぜでつなぐ：昔の考えを今の場面につなぐ）
+TW_EDF('chn101', '2027-03', {
+  "lcn1": {"now":["People who speak different Chinese dialects can read the same newspaper.","Qin standardized the script, so writing unified people who spoke differently. A shared script still connects speakers of many varieties."],"nowj":["ちがう方言を話す人どうしが、同じ新聞を読める。","秦は文字を統一し、話し方のちがう人を書き言葉でつないだ。共通の文字は今も、多くの方言の話し手をつなぐ。"]},
+  "lcn2": {"now":["Millions of students take the gaokao exam each year.","China chose officials through civil exams for about 1,300 years. High-stakes exams still shape education and careers."],"nowj":["毎年何百万人もの学生が、高考を受ける。","中国は約1300年、科挙で官僚を選んだ。大きな試験は今も、教育とキャリアを形づくる。"]},
+  "lcn3": {"now":["Navigation apps, paper notebooks and printed books are part of daily life.","Paper, printing and the compass came from China and spread worldwide. Old inventions still sit inside modern tools."],"nowj":["ナビアプリ、紙のノート、印刷された本が毎日の暮らしにある。","紙、印刷、羅針盤は中国から生まれ、世界に広まった。古い発明は今も、現代の道具の中にある。"]},
+  "lcn4": {"now":["A small town grows into a tech hub after the government opens it to investment.","Shenzhen grew from a fishing town to a megacity as a special economic zone. Policy choices can still transform places fast."],"nowj":["政府が投資を開放したあと、小さな町が技術の中心地に育つ。","深圳は経済特区として漁村から巨大都市になった。政策の選択は今も、場所をすばやく変えうる。"]},
+  "lcn5": {"now":["Old alleys in a capital are preserved while new towers rise around them.","Beijing's hutongs and accent show its long history as a capital. Cities still balance heritage with growth."],"nowj":["首都の古い路地が守られ、そのまわりに新しいビルが建つ。","北京の胡同となまりは、長い都の歴史を示す。都市は今も、遺産と成長のつり合いをとる。"]},
+  "lcn6": {"now":["A riverside skyline changes completely within a few decades.","Shanghai's Pudong went from farmland to towers in about thirty years. Fast urban change still reshapes daily life."],"nowj":["川辺の高層ビルのならびが、数十年でまったく変わる。","上海の浦東は、約30年で農地から高層ビル街になった。速い都市の変化は今も、毎日の暮らしを作りかえる。"]},
+  "lcn7": {"now":["Friends gather for dim sum on a weekend morning.","Guangzhou's yum cha and Cantonese language reflect a long trading history. Regional food and speech still carry local identity."],"nowj":["友だちが、週末の朝に点心を食べに集まる。","広州の飲茶と広東語は、長い交易の歴史を映す。地域の食べ物と言葉は今も、地元の自分らしさを運ぶ。"]},
+  "lcn8": {"now":["Bubble tea shops open in cities around the world.","Taiwan's night markets and drinks spread its food culture abroad. Small foods can still become global trends."],"nowj":["タピオカの店が、世界中の都市にできる。","台湾の夜市と飲み物は、その食文化を海外に広めた。小さな食べ物も今も、世界の流行になりうる。"]},
+  "lcn9": {"now":["You pay for coffee, bikes and bills using one app on your phone.","Super-apps in China combine chat, payments and services. One app doing everything still raises questions about convenience and control."],"nowj":["コーヒー、自転車、公共料金を、スマホの1つのアプリで払う。","中国のスーパーアプリは、チャット、支払い、サービスを1つにまとめる。何でもできる1つのアプリは今も、便利さと管理の問いを生む。"]},
+  "lcn10": {"now":["A restaurant menu lists noodles from the north and rice dishes from the south.","Climate shaped rice farming in the south and wheat in the north. Regional diets still reflect old farming patterns."],"nowj":["レストランのメニューに、北の麺と南のご飯ものが並ぶ。","気候が、南の稲作と北の麦作を形づくった。地域の食事は今も、昔の農業のパターンを映す。"]},
+  "lcn11": {"now":["Train tickets for the Lunar New Year sell out within minutes.","Chunyun is the largest annual human migration. Going home for the new year is still a powerful tradition."],"nowj":["旧正月の列車の切符が数分で売り切れる。","春運は、毎年の世界最大の人の移動だ。新年に帰省することは今も、強い伝統だ。"]},
+  "lcn12": {"now":["Young workers talk about burnout and choosing a slower life.","\"Involution\" and \"lying flat\" describe fierce competition and pushing back against it. Young people still question the old path to success."],"nowj":["若い働き手が、燃えつきと、ゆっくりした暮らしを選ぶことを話す。","「内巻」と「寝そべり」は、はげしい競争とそれへの反発を表す。若者は今も、成功への古い道を問いなおす。"]},
+  "lcn13": {"now":["A language learner says a word with the wrong tone and means something else.","Mandarin's four tones change a word's meaning. Practicing tones is still key to being understood."],"nowj":["言葉を学ぶ人が、ちがう声調で単語を言い、別の意味になる。","中国語の4つの声調は語の意味を変える。声調の練習は今も、伝わるための鍵だ。"]},
+  "lcn14": {"now":["Couples send 520 yuan as a gift on May 20 to say \"I love you.\"","Numbers carry meaning through how they sound. Lucky and unlucky numbers still affect prices and choices."],"nowj":["恋人どうしが、5月20日に「愛してる」の意味で520元を贈る。","数字は、音を通して意味を持つ。縁起のよい数字と悪い数字は今も、値段や選択に影響する。"]}
+});
