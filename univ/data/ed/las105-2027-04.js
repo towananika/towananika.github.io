@@ -711,3 +711,217 @@
   Object.entries(D).forEach(([u, v]) => { map[u] = Object.assign({}, v.f, { hw: { rd: v.rd, px: v.px, pm: PM }, hwj: { rd: v.rdj, px: v.pxj, pm: PM } }); });
   TW_EDF(ID, ED, map); TW_EDR(ID, ED, pick('r'), pick('rj')); TW_EDW(ID, ED, pick('w'), pick('wj')); TW_EDX(ID, ED, pick('x'), pick('xj')); TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las105', '2027-04', {
+  "las105u1": { q: {
+    0: "Being told again and again to be brave until the fear of trying a new thing goes away",
+    2: "Fear of failure was not measured in those countries, so nothing at all could be compared with the average"
+  }, x: {
+    0: "Creativity is fixed at birth, so only a few people can ever hope to make anything truly new",
+    2: "Start a forty-page comic today and keep drawing every night until the whole story is finished at once"
+  } },
+  "las105u2": { q: {
+    0: "Nothing at all about the goal; the elevators simply became faster",
+    1: "Those who worked fastest and started drawing right away without changing anything",
+    2: "It is required by the rules of most companies and schools"
+  }, x: {
+    1: "How might we buy more books and make the library building bigger, so that more young people come in?"
+  } },
+  "las105u3": { q: {
+    0: "Being afraid of heights or of other things that feel dangerous when you start a project",
+    2: "It is faster to quit early and start again later with a completely fresh mind",
+    4: "Ask someone else to finish the list for you, because your own ideas have clearly run out by now"
+  }, x: {
+    1: "It guarantees that every single word is good, so the writer never has to go back and edit anything"
+  } },
+  "las105u4": { q: {
+    0: "Entering a room at random and writing down the first object that you happen to see there",
+    1: "It removes the goal, so the mind is free to think about anything it likes",
+    2: "Use only sensible materials that clearly fit the problem from the very first try"
+  }, x: {
+    0: "It removes the goal entirely, so the painter does not have to think about any problem at all",
+    1: "Put up a large poster about health in the kitchen that lists all the reasons to drink more water"
+  } },
+  "las105u5": { q: {
+    1: "The nearer the better: materials from your own field always work best for new ideas",
+    2: "Draw one card and never change it, even if it gives you nothing to work with at all",
+    3: "Only from the very first post, which is never changed or improved after"
+  }, x: {
+    0: "Distance between ideas does not matter at all, since any two things can be joined equally well",
+    1: "Use the moon alone because it is the strangest of the four materials, and build the whole store idea around it without the others"
+  } },
+  "las105u6": { q: {
+    1: "Constraints have no effect on creativity, whether there are many or few of them"
+  } },
+  "las105u7": { q: {
+    0: "Fixing a broken design by copying the parts of an example that work well",
+    1: "They designed faster and avoided the problems",
+    2: "Never make your own ideas; copy the best example closely",
+    4: "Stop making ideas and pick the example that looks the most popular with customers"
+  }, x: {
+    1: "Pick the best of the ten sketches, add a brighter color to it, and send it to the factory as the final design"
+  } },
+  "las105u8": { q: {
+    0: "Explain the idea to a friend first",
+    1: "Changed the price and the color of the plastic wrapper",
+    2: "They remove the need to think, because the list gives every answer straight away"
+  }, x: {
+    1: "C: combine two things"
+  } },
+  "las105u9": { q: {
+    0: "Operate immediately and remove the tumor with one strong ray",
+    2: "Give up the original goal and choose a different problem that is easier to solve",
+    4: "Stadiums need better food and more seats for the people who come to watch games"
+  }, x: {
+    0: "Malthus wrote only about animals and plants, so his book simply repeated what Darwin had already seen in nature",
+    1: "Who is to blame for the crowding at the station, and how can we make those people arrive at a different time of the day?"
+  } },
+  "las105u10": { q: {
+    0: "Nothing at all; they only made the machine cheaper to buy",
+    1: "Agreeing with every user and building exactly what each person says they want",
+    2: "It is much shorter and easier to write down in a notebook",
+    4: "Copy the best-selling bag on the market and change only its color and logo"
+  }, x: {
+    0: "Louder alarms in hospitals and more new machines in every patient room",
+    1: "Ask many more people the same question, so that the yes answer becomes more certain"
+  } },
+  "las105u11": { q: {
+    0: "They worked alone in silence and planned every part carefully for a long time first",
+    1: "Feedback was harmful, so the people who made only a single design did better in the end",
+    2: "It removes all failure completely, so the final design is always perfect",
+    4: "Never, because they did not use a marshmallow at all in the end"
+  }, x: {
+    0: "Copying the best-known design exactly and changing nothing at all in it, step by step"
+  } },
+  "las105u12": { q: {
+    0: "No one may speak in the room at all; everyone votes in secret on each scene of the film instead",
+    2: "Praise for being smart and talented as a person, so that you feel good",
+    3: "Hide unfinished work until it is ready, because people judge a film by its first version",
+    4: "It is fine, I guess. Maybe just make it a little more colorful or something like that, if you want."
+  }, x: {
+    0: "Giving grades without any comments, so that no one in the group ever feels judged",
+    1: "You should never change your mind once you have chosen a side in an argument"
+  } },
+  "las105u13": { q: {
+    0: "It had no effect on ideas at all, only on mood and on energy",
+    2: "Walk only when you feel tired or sleepy, and sit down for every other part of the work",
+    3: "Walkers were shown changing pictures of art and nature on a large screen in front",
+    4: "Go for an idea walk outside, since movement helps every kind of task"
+  }, x: {
+    0: "Only walking in the woods has any effect at all, so he should walk four hours in a forest before each exam",
+    1: "He never checked the idea at all, because ideas that come while moving are always right"
+  } },
+  "las105u14": { q: {
+    1: "Never missing a single day, even when you are sick or away",
+    2: "It hides your ideas from other people, so no one is ever able to judge them",
+    3: "Give up, because the habit is now broken and will have to be started again from zero"
+  }, x: {
+    0: "Lally showed that new habits never form at all, so James's advice was simply wrong from the very start",
+    2: "Add more steps and more hours to make the habit feel serious and important"
+  } }
+}, {
+  "las105u1": { q: {
+    4: "勇気がわくまで待ち、自信がついてから大きな作品にとりかかる"
+  }, x: {
+    0: "天才だけがかくれた大きな力をもっていて、ふつうの人の力は生まれたときにもう決まっている",
+    2: "才能があると感じられるようになるまで待ち、それから長いまんがを一気にかく"
+  } },
+  "las105u2": { q: {
+    0: "ビルの階の数と、エレベーターが上がる速さそのもの",
+    1: "すぐに描き始め、最後まで計画を変えなかった学生",
+    2: "ていねいに聞こえるので、相手が反対しにくくなるから"
+  }, x: {
+    1: "どうすれば、図書館の本をもっとたくさん買い、建物そのものをもっと大きくできるか？"
+  } },
+  "las105u3": { q: {
+    0: "高いところや人前がこわくて、新しいことを始められないこと",
+    2: "早めにやめておけば、あとで新しい気持ちでやり直せるから",
+    4: "ほかの人に続きをたのむ。自分のアイデアはもうすっかりなくなっているから"
+  }, x: {
+    0: "ひらめきの一瞬が来るまで、何もせずに待つこと",
+    1: "どちらも一度も書き直さず、最初の形のままで終えた"
+  } },
+  "las105u4": { q: {
+    0: "でたらめに部屋に入り、そこで最初に目に入ったものを書きとめること",
+    1: "目標をいったんなくして、何を考えてもよいことにするから",
+    2: "最初から筋の通った、問題にぴったり合う素材だけを選んで使う"
+  }, x: {
+    0: "目標をすっかり消して、何も考えずにただかべを見ていられるようにする",
+    1: "水を飲む大切さを書いた健康のポスターを、台所と会議室の両方のかべに大きく貼る"
+  } },
+  "las105u5": { q: {
+    1: "遠ければ遠いほどよく、まったく関係のない素材がいつもいちばん役に立つ",
+    2: "1つ引いたら、そこから何も出てこなくても変えない"
+  }, x: {
+    0: "自分の分野の素材だけが役に立ち、遠い分野の素材はどれもまったく使えない",
+    1: "いちばん変わっているので月だけを使い、ほかの素材はすべて捨てて、月を中心にした大きなアイデアを1つだけ作る"
+  } },
+  "las105u6": { q: {
+    0: "物語も登場人物も一つもない",
+    1: "制約には、多くても少なくても、効果がまったくない"
+  } },
+  "las105u7": { q: {
+    0: "こわれた設計を、お手本のよく動く部分を写して、ていねいに一つずつ直していくこと",
+    4: "先生に模範解答をきいて、それをできるだけそのまま写して出す"
+  }, x: {
+    1: "売れ筋のかさをもっとくわしく調べて、いちばん売れている形にもっと近づけていくこと"
+  } },
+  "las105u8": { q: {
+    0: "予算を広げる：何を足せる？",
+    1: "具をなくして、ごはんとのりだけのおにぎりにした",
+    2: "リストが答えをすべて教えてくれるので、自分では何も考えなくてよくなるから"
+  }, x: {
+    0: "修理が発明につながることはなく、新しいものはひらめきから生まれる"
+  } },
+  "las105u9": { q: {
+    0: "すぐに手術して、強い放射線を1本だけまっすぐ当てる",
+    1: "物語をすべてとりのぞき、問題だけを長く見せること",
+    2: "まったく同じ話題の、同じ問題だけを探して読む"
+  }, x: {
+    0: "先生が答えのヒントとして、自然と動物についての本を前もって一冊わたしてくれていたから",
+    1: "こみ合うのはいったいだれのせいか。その人たちが来ないようにするには、どんな新しいきまりを作ればよいか？"
+  } },
+  "las105u10": { q: {
+    0: "機械の値段と、検査にかかる時間の長さだけ",
+    1: "問題を悲しく思い、相手の気持ちにじっと同情しつづけること",
+    2: "話が短くなるので、ノートにまとめるのがずっと楽になるから",
+    4: "まずかばんの色と形を決めて、それから生徒に気に入ったかどうか意見をきく"
+  }, x: {
+    0: "病院の建物を設計する、有名な建築家たちの意見",
+    1: "もっと多くの人に同じ質問をして、「はい」と答える人の数が本当に多いのかをしっかり確かめる"
+  } },
+  "las105u11": { q: {
+    0: "長い時間をかけて計画を立て、最後に一度だけ正確につくったから",
+    1: "意見は害になり、1つの案だけをていねいにつくった人のほうが、よい広告になった",
+    4: "いちばん最初の1分、計画の前"
+  } },
+  "las105u12": { q: {
+    0: "ほめ言葉だけを言うことにする。監督はそこで出たすべての意見に、必ずそのまま従う",
+    1: "何も言わず、すぐに部屋を出ていって一人で考える",
+    2: "言葉の説明が何もない、点数とAやBの文字だけが書かれた成績",
+    3: "よい映画は最初の下書きから完ぺきなので、ひどく見えるなら最初から作り直すべきだ",
+    4: "まあ、いいんじゃない。もう少しだけ色を明るくしたらどうかな。ほかは特に何もないよ。"
+  }, x: {
+    0: "いちばん強い人が最後にひとりで決め、ほかの人はみんなそれに黙って従う",
+    1: "一度決めたら、ほかの人が何と言っても決して考えを変えてはいけない"
+  } },
+  "las105u13": { q: {
+    2: "生む段階でも選ぶ段階でも、いつも歩きながら仕事をずっとつづけるのがよい",
+    3: "歩く人は、前にある大きな画面で、森や町のきれいな景色の映像をずっと見せられていた",
+    4: "まず外へ散歩に出かけて、素材を3つ引いてから、その問題を解く"
+  }, x: {
+    0: "森を歩くことだけに効果があるので、試験の週には机にすわらず、毎日森の中を何時間もゆっくり歩いて勉強するべきだ",
+    1: "歩きながら、その場で証明をすべて確かめ、家ではもう何もしなかった"
+  } },
+  "las105u14": { q: {
+    1: "1日も休まず、どんな日でも必ず同じ時間に長く続けること",
+    2: "何もつくらなくてよくなるので、気持ちがすっかり楽になるから",
+    3: "習慣がこわれてしまったので、いったんあきらめて、最初から計画を立て直す",
+    4: "ひらめいた時だけ、そのとき好きな場所で自由に創造的になる"
+  }, x: {
+    0: "ラリーは、新しい習慣は人には決してできないと示したので、ジェイムズの格言ははじめからまちがいだった",
+    1: "科目がすべて終わるまで待ち、それから時間のあるときに始める",
+    2: "毎日ちがう技法に変えて、あきないように手順をもっとたくさん増やす"
+  } }
+});

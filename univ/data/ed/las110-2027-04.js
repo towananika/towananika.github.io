@@ -706,3 +706,199 @@ TW_EDR('las110', '2027-04', {
     3: ["すぐれた数学者でも、シミュレーションを見るまで3つの扉の答えに納得しなかった。ここから言えることは？","確率は専門家でもまちがえやすく、何度もためすとはっきりする",["シミュレーションは、いつも数学の証明より正しい","3つの扉の答えは、今もまだ専門家のあいだで決まっていない問題だ","確率の問題は、有名な数学者にしか判断できない"],"確率の直感は専門家でもはずれる。何度もためすと、変えたほうが3回に2回勝つとわかる。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las110', '2027-04', {
+  "lsb1": { q: {
+    0: "Looking up the exact answer online and then rounding it to the nearest hundred or thousand",
+    1: "Fermi checked every single number against official records before he gave his answer",
+    2: "It is too small, so the real number of noodle bowls must be much higher than anyone thought",
+    3: "He measured the size of the crater the next day with a long tape and a team of helpers",
+    4: "Remembering exact statistics from books and repeating them without any changes"
+  }, x: {
+    0: "Counting every grain of sand one by one until the whole sphere had been filled with them",
+    1: "Umbrellas are too cheap and too common to estimate in any useful way at all",
+    2: "Trust the bigger number, since estimates of shops almost always come out far too small"
+  } },
+  "lsb2": { q: {
+    1: "Giants would need to eat far too much food every day to stay alive for long",
+    2: "Real bridges have no weight that matters, so only the shape needs to be copied exactly",
+    3: "The Italian scientist Galileo Galilei"
+  }, x: {
+    0: "Thicker bones are lighter than thin ones, so a large animal can run and jump faster when its bones are made wide",
+    1: "About twice as much batter, because the new pan is exactly twice as wide as the old one in every direction"
+  } },
+  "lsb3": { q: {
+    1: "Guess and check each total until one of the numbers looks right"
+  } },
+  "lsb4": { q: {
+    3: "It always grows slowly at first and then stops, so we never see the large numbers coming"
+  }, x: {
+    0: "Growth in nature is always linear, so even elephants only add the same small number of young in each new century"
+  } },
+  "lsb5": { q: {
+    4: "Bright stars are always closer to Earth than dim ones, so we see them as larger and stronger"
+  }, x: {
+    0: "The law applies only to earthquakes and sound, so it has nothing to say about human feelings at all"
+  } },
+  "lsb6": { q: {
+    1: "People simply prefer the number one, so they choose prices and amounts that start with it",
+    2: "Benford's law is wrong for money, so the pattern tells us nothing about the books"
+  } },
+  "lsb7": { q: {
+    1: "He opens doors completely at random, so the car is equally likely to be behind either of the two closed doors"
+  }, x: {
+    0: "Laplace counted the throws twice by mistake, so his answer of three quarters was the one that was really wrong"
+  } },
+  "lsb8": { q: {
+    0: "Count how many people played the game and divide the prize by that number",
+    2: "Rare events never happen to careful people, so insurance is only for others"
+  }, x: {
+    0: "A casino prefers many small bets from many different players instead of a few very large bets from one player",
+    1: "The expected cost is 450,000 won each year, so the insurance is a very good deal for almost everyone who buys it"
+  } },
+  "lsb9": { q: {
+    0: "The app had only one song by each artist in its whole library, so repeats were impossible",
+    1: "No bombs hit London at all in any of the squares that were studied by the researchers",
+    4: "Which shoes he wore and what he ate before the game"
+  }, x: {
+    0: "Believing that the crowd always wins in the end, so people should bet on the most popular numbers",
+    1: "The next toss must break the run, so the coin will soon show the other side many times in a row"
+  } },
+  "lsb10": { q: {
+    0: "A strong opinion from a well-known expert that almost all other people in the field already accept as true",
+    1: "It gives zero when n is forty, so the rule stops",
+    2: "It must be false, because no rule can hold for a thousand examples in a row",
+    3: "A graph of a squared against b squared, drawn carefully on paper with a ruler and pencil",
+    4: "Old ideas are always correct, because they were made by the first great thinkers"
+  }, x: {
+    0: "It needs a computer to run every case, which is faster than checking by hand",
+    1: "False, because 16 is an even number and not an odd one, so the pattern clearly breaks at the fourth step of the list"
+  } },
+  "lsb11": { q: {
+    0: "Any odd number that is larger than one, such as 9, 15 or 21",
+    3: "Running a computer simulation that lists primes until it finds the largest one"
+  }, x: {
+    0: "Every whole number is a multiple of some prime, so primes are the largest numbers of all",
+    1: "Yes, because 30,031 is not a prime number, so Euclid's whole argument falls apart at exactly this step of the proof"
+  } },
+  "lsb12": { q: {
+    1: "The bridges were closed on Sundays, so no one could walk the full route"
+  }, x: {
+    0: "Because there are two islands in the river, and each route has to start on one of them",
+    1: "Yes, starting anywhere you like, because every place is connected to the others"
+  } },
+  "lsb13": { q: {
+    0: "A new building is added next to the hotel for the guest",
+    1: "It cannot fit them, because a full hotel has no empty rooms at all",
+    2: "Infinity does not exist in mathematics at all, so no infinite set can ever be bigger than another one",
+    4: "Hilbert's hotel can be completely full with no room left over"
+  }, x: {
+    0: "The days of a week, which can be paired one to one with the months of the year",
+    1: "Five guests must share room 1, and the others stay exactly where they are"
+  } },
+  "lsb14": { q: {
+    0: "Math is useless for science until an experiment shows which rule is right",
+    1: "They stop at night when the satellites move into the shadow of the Earth for a while, and then start again later",
+    3: "Benford's law and the rule about first digits in data",
+    4: "The decibel scale for measuring how loud sound is"
+  }, x: {
+    0: "Beauty in mathematics is an illusion, so physicists should only use tools that come from experiments",
+    1: "That every surface is perfectly flat, whatever kind of rods are used to measure it and however warm the marble table becomes in the middle"
+  } }
+}, {
+  "lsb1": { q: {
+    3: "あとで爆弾を作った技術者に、どれだけの力があったかを直接きいた",
+    4: "計算をとても速くして、数字をいくつもすぐに出すこと"
+  }, x: {
+    0: "砂を1粒ずつ数えて、ぜんぶの数を正確に足していく方法",
+    2: "大きいほうの数を信じる。見積もりはいつも小さく出すぎるものだから"
+  } },
+  "lsb2": { q: {
+    1: "巨人は食べる量が多すぎて、毎日の食べ物が足りなくなってしまうから",
+    4: "血がとても冷たく、体があたたまらないから"
+  }, x: {
+    0: "太い骨のほうが細い骨より軽いので、大きな動物はそのほうが速く動けるから",
+    1: "約2倍。型のはばが2倍になるので、生地も同じだけ"
+  } },
+  "lsb3": { q: {
+    1: "電卓を使って、1から順番に一つずつ全部足していく"
+  } },
+  "lsb4": { q: {
+    3: "いつもゆっくり増えてから止まるので、大きくなるとは思わないから"
+  }, x: {
+    0: "自然の伸びはいつも直線的なので、ゾウでさえ毎世紀同じ数ずつしかふえていかない"
+  } },
+  "lsb5": { q: {
+    1: "約2倍から3倍",
+    4: "明るい星はいつも地球に近いところにあるので、暗い星よりもずっと大きく強く見えるということ"
+  }, x: {
+    0: "この法則は地震と音の大きさにしか当てはまらないので、人の感じ方とはまったく関係がない",
+    1: "マグニチュードは国ごとにちがうので、2つの地震はくらべられない"
+  } },
+  "lsb6": { q: {
+    1: "自然の中には9という数がもともととても少なく、人は1という数をとくに好んで書類や値段に使うから"
+  }, x: {
+    0: "政府が毎年まとめて出している、公式の統計の数字の表"
+  } },
+  "lsb7": { q: {
+    1: "選んだあとに車がこっそり別の扉のうしろへ動くので、残りの扉のほうが当たりやすくなるから"
+  }, x: {
+    0: "コインが立つ場合を数えるのを忘れていたので、本当の答えは3分の2よりもずっと小さくなる"
+  } },
+  "lsb8": { q: {
+    2: "保険会社は利益を出さないので、払ったお金がいつも返ってくるから",
+    3: "約45分の1ほどの当たる確率"
+  }, x: {
+    0: "公平なコインを何度も投げつづけると、そのうちほぼ半分が表になるということ",
+    1: "保険には期待値の考えは使えないので、何も言えない。そのときの気持ちで決めるしかない"
+  } },
+  "lsb9": { q: {
+    0: "アプリに入っている曲が、それぞれの歌手ごとに1つしかなかったから",
+    1: "当たったのは1マスだけで、ほかはまったく当たっていなかった",
+    3: "はじめて本当にランダムにして、かたまりがもっと出るようにした",
+    4: "選手の背の高さと、その日にはいていたくつの色"
+  }, x: {
+    0: "人びとはいつも勝つと思いこみ、どの数にも同じだけたくさん賭けてしまうこと",
+    1: "次は必ずつづきが切れるので、そのあとは反対の面が何回もつづいて出てくるはずだ"
+  } },
+  "lsb10": { q: {
+    0: "その分野でいちばん有名な専門家が、自信をもって強く言いきっている意見のことをいう",
+    1: "答えがちょうど0になって、そこで計算が止まる",
+    2: "1,000もの例で成り立ったので、もう定理として正式に認められる",
+    3: "三角形をぴったり囲む円と、その円の中心から三つの角へまっすぐ引いた線",
+    4: "古い考えはいつも正しく、昔の学者がまちがえることはないから"
+  }, x: {
+    0: "偶数にしか使えないが、そのぶん一つずつ確かめていくよりもずっと速く終わる",
+    1: "16は偶数なので、そこで決まりがくずれていて、まちがいだとわかる"
+  } },
+  "lsb11": { q: {
+    0: "2で割り切れない奇数のことすべて",
+    2: "素数はほんの少ししかないので、全部を一つずつ調べるのに時間がかかるから"
+  }, x: {
+    0: "どの数も、かならずある大きな素数の倍数になっているということ",
+    1: "こわす。N はいつも素数になるはずなのに、ここでは素数ではないので、証明がなりたたない"
+  } },
+  "lsb12": { q: {
+    1: "島と陸の数が多すぎて、一日のうちに全部の橋を歩ききることができなかったから",
+    2: "古い詩を、ほかの国の言葉に正しく美しく訳すこと",
+    3: "奇数は縁起が悪いので、町の人がきらったから"
+  }, x: {
+    0: "川に島が2つあるので、それぞれの島から1つずつ道を始めなければならないと決まっているから",
+    1: "歩けない。場所が5つあり、5は奇数なので、どうしても一筆がきにならない"
+  } },
+  "lsb13": { q: {
+    1: "客が交代で眠ることにして、一つの部屋を二人で半分ずつ分け合う",
+    2: "無限は数学にはもともと存在しないので、その大きさをくらべることもできない"
+  }, x: {
+    0: "1週間の7つの曜日と、1年の12の月",
+    1: "新しい5人はみんなで1号室を使い、ほかの客はそのままの部屋にいる"
+  } },
+  "lsb14": { q: {
+    0: "数学は科学には役立たず、いつも実験のほうが先に正しい答えを出してしまう",
+    1: "衛星が地球のかげに入ると、夜のあいだだけ時計がしばらく止まってしまうから"
+  }, x: {
+    0: "数学の美しさはただの錯覚で、物理の研究の役にはまったく立たないという考え",
+    1: "どの面もいつも平らで、温めても棒の長さはまったく変わらないということ。だから幾何学は物の世界とは関係がない"
+  } }
+});
