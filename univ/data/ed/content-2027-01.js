@@ -2330,3 +2330,248 @@ TW_EDB('chn135', '2027-01', {
     0: "中国本土の大学で毎年受ける、次の学年に上がるための試験"
   } }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('kor215', '2027-01', {
+  "lkp1": { q: {
+    0: "That the army take over until a new constitution could be written by the generals",
+    2: "Ending direct presidential elections and letting the National Assembly choose the president instead"
+  } },
+  "lkp2": { q: {
+    2: "A special kind of election held in the middle of a term"
+  } },
+  "lkp3": { q: {
+    1: "By a lottery among the candidates of each party"
+  } },
+  "lkp4": { q: {
+    2: "It only rules on sports disputes and so has almost no influence on the country's political life."
+  } },
+  "lkp5": { q: {
+    1: "The army's general staff and the police"
+  } },
+  "lkp6": { q: {
+    2: "It is banned by the constitution, or it began only in the last few years before 2024."
+  } },
+  "lkp7": { q: {
+    1: "The weather on election day in large cities and small towns",
+    2: "Young people do not vote at all, so their views have no effect on any election result in Korea."
+  } },
+  "lkp8": { q: {
+    1: "Police chiefs chosen by each province"
+  } },
+  "lkp9": { q: {
+    2: "Nothing until the next regular election date"
+  } },
+  "lkp10": { q: {
+    2: "It closed itself and handed all of its cases over to the Supreme Court for a final ruling."
+  } },
+  "lkp11": { q: {
+    0: "They started a war with the North that lasted for years.",
+    2: "No one ever joins street protests, so they have no real effect on courts or on lawmakers."
+  } },
+  "lkp12": { q: {
+    0: "With the unification of the two Koreas under one flag",
+    1: "That the border would be fully open for travel and trade with the South from the next year",
+    2: "There is no debate, since every party agrees on one single fixed policy toward the North."
+  } },
+  "lkp13": { q: {
+    1: "Nothing changed, and tourism between the two countries kept growing in the following years.",
+    2: "There are no real views on it, because foreign policy is decided only by the army and is never discussed."
+  } },
+  "lkp14": { q: {
+    1: "Judges of the Constitutional Court",
+    2: "To ban all parties and let one strong leader settle every conflict"
+  } }
+}, {
+  "lkp1": { q: {
+    0: "軍が新しい憲法をつくるまで国を治めること",
+    1: "1期4年で何回でも",
+    2: "大統領の直接選挙をやめて、国会が大統領を選ぶようにする"
+  } },
+  "lkp2": { q: {
+    0: "国会の議員の一人として、法律の案を出す役",
+    2: "任期のまんなかに行う特別な選挙の一種"
+  } },
+  "lkp4": { q: {
+    1: "9人のうち過半数の5人だけ",
+    2: "裁判官が毎年の選挙で選ばれるので、そのときに人気のある意見にばかり合わせてしまう。"
+  } },
+  "lkp5": { q: {
+    1: "国防部と全国の警察"
+  } },
+  "lkp6": { q: {
+    1: "済州島と、ソウルのいくつかの区だけ"
+  } },
+  "lkp7": { q: {
+    1: "選挙の日の天気と、家から投票所までの距離",
+    2: "若い人はほとんど投票に行かないので、選挙の結果にはまったく影響しない。"
+  } },
+  "lkp9": { q: {
+    0: "過半数だけ、300人のうち少なくとも151人"
+  } },
+  "lkp10": { q: {
+    1: "議員の多くが国を出て、外国に逃げた。",
+    2: "自分の裁判所を閉じて、事件を最高裁判所にわたした。"
+  } },
+  "lkp11": { q: {
+    2: "いつも暴力的になるので、法律でまったく禁止されている。"
+  } },
+  "lkp12": { q: {
+    0: "南北の統一と、一つの新しい政府で",
+    1: "次の年から国境を開き、南との行き来と貿易を自由にする"
+  } },
+  "lkp13": { q: {
+    0: "1人もいない、すべて帰った",
+    1: "何も変わらず、その後も両国のあいだの観光はずっと増えつづけた。",
+    2: "外交は軍だけが決めることなので、国民のあいだには見方のちがいがまったくなく議論もない"
+  } },
+  "lkp14": { q: {
+    0: "外国の政府が流す公式のニュースだけ",
+    1: "憲法裁判所と最高裁判所の裁判官たち",
+    2: "すべての政党を禁止し、強い指導者が一人で決めること"
+  } }
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('jpn215', '2027-01', {
+  "ljg2": { q: {
+    0: "The head of the government who chooses the cabinet and leads the courts",
+    1: "The constitution was changed so that the emperor became the head of the government again for the first time."
+  } },
+  "ljg3": { q: {
+    0: "Japan must send its forces to join every war that its allies fight anywhere in the world.",
+    2: "Declaring war freely and sending forces abroad without any vote in the Diet"
+  } },
+  "ljg5": { q: {
+    1: "Nothing at all happens, because the motion is only a statement and has no legal effect on the cabinet.",
+    2: "Japan abolished the Diet and gave its powers to the emperor and the courts for a time."
+  } },
+  "ljg6": { q: {
+    1: "Abolished all the ministries and moved their workers into a single new national office"
+  } },
+  "ljg7": { q: {
+    0: "People in big cities are not allowed to vote in national elections at all.",
+    2: "National voting will end, and members will be chosen by each prefecture instead."
+  } },
+  "ljg8": { q: {
+    1: "Only one, which is for choosing the emperor of the next era"
+  } },
+  "ljg9": { q: {
+    1: "The LDP was dissolved, and all of its members joined new small parties across the country."
+  } },
+  "ljg11": { q: {
+    0: "Several elections had been held with no voters, because the ballots were never counted at all.",
+    2: "Ending all elections and letting factions choose the members"
+  } },
+  "ljg12": { q: {
+    2: "Elections will end in the regions, and the national government will choose every mayor directly."
+  } },
+  "ljg13": { q: {
+    0: "A ruling by the Supreme Court and one minister",
+    1: "The emperor signs it alone, and it becomes law without any vote by the people."
+  } },
+  "ljg14": { q: {
+    2: "No one has any view on them, because the bases were all closed and moved away many years ago."
+  } }
+}, {
+  "ljg2": { q: {
+    0: "内閣を選び、政府と国会を直接まとめる長",
+    1: "憲法が改正され、天皇がふたたび政府の長として政治を行うようになった。"
+  } },
+  "ljg3": { q: {
+    2: "自衛隊をなくし、その代わりに外国の軍だけで国を守ること"
+  } },
+  "ljg4": { q: {
+    2: "年末に特別に開かれる、休日の国会の会議のこと"
+  } },
+  "ljg5": { q: {
+    1: "何も起きない。不信任案は意見を示すだけで、内閣には何の効果もない。",
+    2: "内閣が取り消され、しばらく天皇が国の政治を直接行った。"
+  } },
+  "ljg6": { q: {
+    1: "官僚になるための国の試験をやめ、すべて面接で選ぶようにした"
+  } },
+  "ljg7": { q: {
+    0: "天皇がそれぞれの選挙区の1票の重さを、毎回の選挙の前にひとりで決めるから。"
+  } },
+  "ljg8": { q: {
+    1: "省庁ごとに1枚ずつ、全部で5枚"
+  } },
+  "ljg9": { q: {
+    1: "自民党が解散し、議員たちはいくつかの小さな新しい政党に分かれた。"
+  } },
+  "ljg11": { q: {
+    0: "国会の建物が空のまま、何か月も議員がひとりも来ていなかったことがわかった。"
+  } },
+  "ljg12": { q: {
+    1: "次の天皇を選ぶ投票や、首相の交代を直接求める",
+    2: "東京が首都でなくなり、国の役所がすべて地方の小さな町へ一度に移ってしまう。"
+  } },
+  "ljg13": { q: {
+    0: "大臣1人の署名と首相の同意だけ"
+  } },
+  "ljg14": { q: {
+    2: "沖縄にはもう基地がひとつもないので、見方そのものがない。"
+  } }
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('chn215', '2027-01', {
+  "lcp1": { q: {
+    1: "A two-party system with elections held every five years",
+    2: "Everyone agrees that it changed nothing, because the term limit had never been used and no one noticed it."
+  } },
+  "lcp2": { q: {
+    2: "The two school terms of the year, when students take their national exams in spring and fall"
+  } },
+  "lcp3": { q: {
+    2: "Science classes in schools where students test new ideas in a lab"
+  } },
+  "lcp6": { q: {
+    1: "It passed easily, and the voting age was lowered to 18 for all elections."
+  } },
+  "lcp9": { q: {
+    2: "The United Nations and the courts of other countries in the region"
+  } },
+  "lcp10": { q: {
+    2: "Everyone agrees that nothing changed, because the laws were never used and daily life stayed exactly as before."
+  } },
+  "lcp11": { q: {
+    1: "Only one person may run in each area, and that person must not belong to any party."
+  } },
+  "lcp12": { q: {
+    2: "There are no laws on corruption at all, so officials are never investigated or punished for it."
+  } },
+  "lcp14": { q: {
+    2: "Nobody cares about these questions, because every country already uses the same political system."
+  } }
+}, {
+  "lcp2": { q: {
+    1: "すべての人が全国人民代表大会の代表を、直接の投票で毎年選んでいる。",
+    2: "最高裁判所で毎年2回ひらかれる、注目の大きな裁判"
+  } },
+  "lcp3": { q: {
+    2: "省どうしで毎年おこなう、上の役人を選ぶための選挙"
+  } },
+  "lcp7": { q: {
+    2: "裁判所の判決の一種か、それとも外国とむすぶ条約の一種か"
+  } },
+  "lcp8": { q: {
+    1: "戒厳が始まり、政党の活動が止められた"
+  } },
+  "lcp9": { q: {
+    2: "国際連合と、香港の区議会の議員たち"
+  } },
+  "lcp11": { q: {
+    1: "1人しか立てず、しかもその候補はどの政党にも入ってはいけない。"
+  } },
+  "lcp12": { q: {
+    2: "汚職についての法律がまったくないので、役人はだれも調べられない。"
+  } },
+  "lcp13": { q: {
+    1: "台湾のすべての選挙をやめて、話し合いだけで決める計画"
+  } },
+  "lcp14": { q: {
+    2: "どの国もまったく同じしくみを使っているので、だれもこの問いを気にしない。"
+  } }
+});
