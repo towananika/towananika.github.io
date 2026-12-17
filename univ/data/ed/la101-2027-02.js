@@ -578,3 +578,12 @@ TW_EDF('la101', '2027-02', {
   "lct13": {"now":["In a group chat, two friends argue about politics, each mocking the other's weakest point.","Restating the other view fairly first, as Rapoport and Dennett advised, makes real discussion possible."],"nowj":["グループチャットで、2人の友だちが政治で言い争い、相手のいちばん弱いところを笑っている。","ラパポートとデネットがすすめたように、まず相手の考えを公平に言い直すと、本当の話し合いができる。"]},
   "lct14": {"now":["A finance YouTuber confidently predicts the next market crash every month.","Tetlock found confident experts often fail. Forecasts in probabilities, updated with new facts, are still more accurate."],"nowj":["お金のYouTuberが、毎月自信たっぷりに次の暴落を予想する。","テトロックは、自信のある専門家ほど外れやすいと見つけた。確率で予想し、新しい事実で直すほうが、今も当たりやすい。"]}
 });
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('la101', '2027-02', {
+  "lct1": {"1":["A friend says a new herbal tea cures colds. Which evidence would best show whether it really works?","A careful study of thousands of people",["One friend’s story","An advertisement","A famous person’s opinion"],"One story can be unusual or mistaken. A careful study of many people averages out chance and individual differences."]},
+  "lct6": {"2":["Mina reads that many famous founders dropped out of college. Which question helps her avoid survivorship bias?","Who is missing from this picture?",["Who is the richest founder?","Which startup grew the fastest last year?","Who won the most awards?"],"Survivorship bias hides the cases that did not make it, so we must ask who is missing."]}
+}, {
+  "lct1": {"1":["友だちが、新しいハーブティーでかぜが治ると言う。本当に効くかをいちばんよく示す根拠は？","何千人もを調べたていねいな研究",["友だち1人の話","有名なお医者さんがテレビで話した意見","有名人の意見"],"1人の話は、めずらしい例やかんちがいかもしれない。多くの人をていねいに調べると、偶然や人ごとのちがいがならされる。"]},
+  "lct6": {"2":["ミナは、有名な創業者の多くが大学を中退したと読む。生存者バイアスをさけるのに役立つ問いは？","この絵にいないのはだれ？",["いちばんお金持ちの創業者はだれ？","去年いちばん速く伸びた会社はどこ？","賞をいちばん多くとったのはだれ？"],"生存者バイアスは、うまくいかなかった例をかくす。だから、だれがぬけているかを問う。"]}
+});
