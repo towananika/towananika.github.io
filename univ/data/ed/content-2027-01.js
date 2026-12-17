@@ -607,3 +607,148 @@ TW_EDR('cap401', '2027-01', {
     0: ["仮釈放の研究は何を報告した？","認める決定が休憩前に約65％からほぼ0に下がり、休憩後にはねもどった",["裁判官は決して仮釈放を認めなかった","1日中同じだった","空腹の受刑者だけが釈放された"]]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('hum110', '2027-01', {
+  "hum110u1": { q: {
+    1: "The phone gave off small sounds and light that the students could hear and see while working.",
+    2: "Phones on a desk actually help people focus and feel calm.",
+    3: "People who did not own a phone at all before the study began"
+  } },
+  "hum110u2": { q: {
+    2: "Feeling sleepy right after a big lunch, which makes it hard to start the next task",
+    3: "Messages are always very long, so reading one takes several minutes each time.",
+    4: "Leave the report open on the screen and say nothing to anyone about it."
+  } },
+  "hum110u3": { q: {
+    2: "It stops working on both tasks until one of them is completely finished.",
+    3: "Whether attention exists at all, or whether it is only an idea invented by scientists",
+    4: "Chat faster so that both the essay and the chat finish together at the same time."
+  } },
+  "hum110u4": { q: {
+    0: "That it had grown to about 12 minutes, longer than ever before in history",
+    2: "People never missed a signal, and they got better the longer they watched.",
+    3: "Attention cannot be measured at all, so nobody knows how long it lasts.",
+    4: "Nothing; mistakes do not depend on time, so he should work straight through."
+  } },
+  "hum110u5": { q: {
+    0: "He slept for 11 days straight to see how much rest a body needs.",
+    1: "He grew taller and could suddenly speak several new languages.",
+    2: "Waking up very early to study before work or school starts",
+    3: "Living near the sea and having a large family at home with many children"
+  } },
+  "hum110u6": { q: {
+    1: "There was no difference; both groups remembered almost all of the words they learned.",
+    2: "Writing notes in a notebook so that you can read them again later, just before a test",
+    3: "Rats never sleep after running a maze, so their brains stay quiet all night.",
+    4: "Study only on Friday morning, so that everything is fresh in her mind."
+  } },
+  "hum110u7": { q: {
+    1: "Writing a short essay about how tired they felt",
+    2: "The 8-hour group, who slept well every single night of the study"
+  } },
+  "hum110u8": { q: {
+    0: "How many hours you work each day and each week of the year",
+    1: "After age 80, when people sleep the most",
+    2: "Falling asleep during a long meeting at work after a big lunch",
+    4: "Stay up all Sunday night so she is tired enough to sleep on Monday."
+  } },
+  "hum110u9": { q: {
+    1: "Exactly the same, since daily steps do not affect health",
+    4: "Only running counts as real movement for your health."
+  } },
+  "hum110u10": { q: {
+    0: "Ran a full marathon on one day, and then slept for the whole of the other day in the lab",
+    1: "Count all the arrows on the screen as fast as they possibly could",
+    2: "Nothing changed at all after the short walk.",
+    4: "Sit still for two hours and avoid any movement at all before it."
+  } },
+  "hum110u11": { q: {
+    3: "Screens make rooms too cold at night, and the cold air keeps the body awake for many hours.",
+    4: "Switch to a more exciting game so that she gets tired faster."
+  } },
+  "hum110u12": { q: {
+    2: "They fell sharply, by about ten percent.",
+    3: "They are lazy by nature and simply do not want to go to bed early.",
+    4: "Start time never affects sleep, so the company should not change anything."
+  } },
+  "hum110u13": { q: {
+    2: "It adds much more adenosine, which keeps the brain wide awake.",
+    4: "Take a two-hour nap at 8 p.m. so that she feels more rested later at night."
+  } },
+  "hum110u14": { q: {
+    0: "Curing all sleep problems without ever seeing a doctor",
+    1: "A new kind of sleeping pill for young children",
+    2: "Stopped drinking coffee and tea in the afternoon and evening",
+    4: "Buy three more trackers so as to get a much more exact score."
+  } }
+}, {
+  "hum110u1": { q: {
+    1: "音は出なくても画面が光って、そのたびに目がそちらに向いてしまったから。",
+    2: "スマホが近くにあると、かえって集中を助けて安心できる。"
+  } },
+  "hum110u2": { q: {
+    2: "画面やキーボードに、毎日少しずつたまっていくほこりやよごれのこと",
+    3: "スマホが毎回おそくなり、メッセージを開くのに長い時間がかかるから。",
+    4: "会議に出る前に、たまったメッセージを全部見ておく。"
+  } },
+  "hum110u3": { q: {
+    1: "だれも気づかず、どちらのグループもまったく同じくらいだった。",
+    2: "両方の作業を全速力で、同時にまったく同じようにしている。",
+    3: "赤と青の図形が、人によってちがう色に見えるかどうか、ということ。目の問題かどうか",
+    4: "マルチタスクの練習になるので、音楽の動画も足して、3つを同時にすすめる。"
+  } },
+  "hum110u4": { q: {
+    2: "長く見れば見るほど、合図を見つけるのがうまくなった。",
+    3: "注意はまったくはかれないので、だれにも長さがわからないから。",
+    4: "疲れる前に終わるよう、休まずにできるだけ速く、一気に最後まで進める。"
+  } },
+  "hum110u5": { q: {
+    1: "背が少しのびて、話すのがいつもよりとても速くなった。",
+    2: "仕事中にこっそり昼寝をして、夜にねむる時間を少しずつへらしていくこと",
+    3: "海の近くに住むことと、いっしょに住む家族の人数が多いこと"
+  } },
+  "hum110u6": { q: {
+    0: "太陽のまわりの惑星の名前",
+    1: "差はなく、どちらの場合もほとんど全部の言葉を、同じように思い出せた。",
+    2: "あとで読み返せるように、大事なことをノートにメモとして、ていねいに書いておくこと",
+    3: "ネズミは迷路を走ったあとはねむらず、その夜の脳もずっとしずかなままだった。"
+  } },
+  "hum110u7": { q: {
+    2: "毎晩よくねた、8時間のグループの人",
+    4: "気持ちはいつも正しいので、慣れたと感じるなら大丈夫だ。"
+  } },
+  "hum110u8": { q: {
+    1: "幼いころと、80歳をすぎたころの両方",
+    4: "日曜の夜は徹夜して、月曜はいつもより早くねる。"
+  } },
+  "hum110u9": { q: {
+    1: "4年間で、けがをする割合が2倍も多かった",
+    3: "動くことと睡眠のあいだには、まったく何の関係もない。",
+    4: "走ることだけが運動になるので、歩いてもあまり意味はない。"
+  } },
+  "hum110u10": { q: {
+    0: "両日とも20分ねむり、そのあとすぐに起きて、同じテストを受けた",
+    1: "矢印の向いている方向に、できるだけ急いで走ること",
+    2: "読み方を少し忘れて、答えもよくまちがえた。",
+    4: "2時間じっと座って、少しも動かずに待っている。"
+  } },
+  "hum110u11": { q: {
+    3: "画面が部屋を寒くするので、体が冷えて、なかなかねむれなくなるからだ。"
+  } },
+  "hum110u12": { q: {
+    0: "毎週の月曜日を、まるごと休みの日にした。",
+    2: "大きく下がって、半分になった。",
+    3: "10代は生まれつきなまけ者で、早くねるのをいつもいやがるからだ。"
+  } },
+  "hum110u13": { q: {
+    1: "昼寝をすると、体と頭がとても冷えるから。",
+    4: "ねむれないなら、夜10時にもう1杯コーヒーを飲んで、そのまま起きていればよい。"
+  } },
+  "hum110u14": { q: {
+    0: "医師のかわりになって、病気を見つけてすぐに治してくれること",
+    1: "ねむりをもっと深くする、新しい種類のねむり薬の名前",
+    2: "毎日少しずつ外に出て、近所をゆっくり歩くようにした",
+    4: "もっと正確にするため、記録の機械をあと3つ買って比べる。"
+  } }
+});
