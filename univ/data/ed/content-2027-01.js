@@ -4999,3 +4999,273 @@ TW_EDW('cap401', '2027-01', {
     "それぞれの部分は、この科目で練習した問い（何を・どの分野で・どんな統合の案を・どうためすか・何がまずくなりうるか）に答える。"
   ]
 });
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('lyr', '2027-01', {
+  "ly1": [
+    "Finkenstaedt and Wolff counted about 80,000 dictionary words and found French and Latin each gave about 28 percent.",
+    "In the same 1973 count, Germanic words made up about 25 percent, less than French or Latin alone.",
+    "A dictionary lists each word once, however rare, while speech repeats a small set of common Germanic words.",
+    "These three languages gave English most of its formal vocabulary for law, learning, science and government."
+  ],
+  "ly2": [
+    "\"Help\" is one short syllable, the typical shape of old Germanic words, while longer words often come from Latin.",
+    "Old English words had many endings, but most dropped away in Middle English, leaving short roots.",
+    "\"Face\" came from French after 1066 and became so common that it looks like a native word.",
+    "Length is only one clue, so endings, spelling and stress help when it gives no clear answer."
+  ],
+  "ly3": [
+    "These endings come from Old English and attach to plain words: kindness, friendship, childhood, helpful.",
+    "\"-ity\" comes from Latin \"-itas\" through French, so \"ability\" carries a Latin-based ending.",
+    "\"Freedom\" uses the Germanic \"-dom\", while \"liberty\" comes from Latin \"libertas\" through French.",
+    "Germanic endings stack onto complete words, so the root stays recognizable, as in \"kind\" + \"-ness\"."
+  ],
+  "ly4": [
+    "Greek \"φ\" was written \"ph\" in Latin, and English kept that spelling in words like photo and phone.",
+    "French spellings like \"-que\" and \"qu-\" are signs of a French origin, as in unique and technique.",
+    "The k in knee and w in write were once pronounced in Old English, but the spelling stayed after the sounds disappeared.",
+    "Latin writers spelled Greek letters with pairs like ph, ch, th, and English took the words in that written form."
+  ],
+  "ly5": [
+    "Germanic endings do not change the stress, so KIND and KINDness both stress the root.",
+    "Words ending in \"-tion\" stress the syllable just before it: inforMAtion, eduCAtion.",
+    "\"-ity\" pulls the stress to the syllable two before the end: aBIlity, possiBIlity.",
+    "Listeners recognize words partly by their stress, so wrong stress can make a known word sound strange."
+  ],
+  "ly6": [
+    "These came through contact with the Roman Empire before the Anglo-Saxons arrived in Britain.",
+    "After 1066 French-speaking Normans ruled England, so many Latin roots arrived in French form.",
+    null,
+    "In the 1500s scholars borrowed many Latin words, and critics mocked them as \"ink-pot\" words used to show off learning."
+  ],
+  "ly7": [
+    "The same Latin root came once through spoken French and once straight from written Latin, giving two forms.",
+    "\"Royal\" came through Old French, while \"regal\" was taken directly from Latin \"regalis\".",
+    "\"Frail\" came through French, worn down by speech, while \"fragile\" was borrowed directly from Latin \"fragilis\".",
+    "Words taken directly from written Latin kept more of the original letters and a learned feel."
+  ],
+  "ly8": [
+    "Few Greek words came directly; most arrived through Latin, or scientists built new terms from Greek parts.",
+    "\"Chronos\" is Greek for time, as in chronology and chronic.",
+    "Greek \"demos\" means people and \"kratos\" means power or rule, giving democracy.",
+    "\"Time\" is Germanic, \"temporal\" Latin, and \"chronological\" a Greek-based academic term, rising in formality."
+  ],
+  "ly9": [
+    "\"Solar\" comes from Latin \"sol\", sun, so it is the formal adjective for \"sun\".",
+    "\"Urban\" comes from Latin \"urbs\", city, so urban planning means planning for cities.",
+    "\"Mental\" comes from Latin \"mens\", mind, so it is the formal adjective for \"mind\".",
+    "Greek \"ornis\" means bird and \"-logy\" means study, so ornithology is the study of birds."
+  ],
+  "ly10": [
+    "Nominalization changes a verb into a noun, usually by adding Latin-based endings like -tion or -ment.",
+    "\"Went up\" becomes the noun \"increase\" and \"quickly\" becomes the adjective \"rapid\".",
+    "Nouns can be grouped and linked, so one sentence can hold several actions and ideas.",
+    "Turning a noun back into who did what makes dense academic writing easier to understand."
+  ],
+  "ly11": [
+    "Averil Coxhead built the list in 2000 from university texts, beyond the General Service List.",
+    "Coxhead found most academic words have Latin or Greek roots, showing where academic vocabulary comes from.",
+    "\"Analyze\" appears across many fields in academic texts but is rare in everyday conversation.",
+    "Academic texts use many more Latin and Greek words than everyday speech, which mostly uses the Germanic core."
+  ],
+  "ly12": [
+    "Like Germanic English words, wago are native, everyday words such as taberu and miru.",
+    "The National Language Research Institute found kango were the most numerous different words in 90 magazines.",
+    "Common words like particles and basic verbs are wago and repeat often, so they lead in running text.",
+    "Both combine borrowed classical parts: sei + butsu + gaku, like Greek bio + logy."
+  ],
+  "ly13": [
+    "\"Beauty\" came from French, while \"-ful\" is a Germanic ending, so the word mixes two layers.",
+    "\"Tele-\" is Greek for far, and \"vision\" comes from Latin \"visio\", seeing.",
+    "\"Table\" came from French (and Latin \"tabula\") but is short and common, so it looks Germanic.",
+    "Dictionaries give etymology notes based on historical records, which are more reliable than guessing."
+  ],
+  "ly14": [
+    "The words \"need\", \"find out\", \"why\", \"went down\" and \"fix\" are short, everyday Germanic words.",
+    "\"Investigation\" comes from Latin \"investigatio\", with the Latin noun ending \"-tion\".",
+    "Reading needs both layers; speaking flows best in the core; writing uses a mix for precision.",
+    "Latin words help when they say something more exactly or when the genre, such as a report, expects them."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('gmc', '2027-01', {
+  "gw1": [
+    null,
+    "After 1066 the Norman rulers spoke French, and English only returned to court and law in the late 1300s.",
+    "These everyday words come from Old English, the Germanic language spoken before the Norman Conquest.",
+    "Wago are native words like Germanic English; kango are borrowed learned words like French and Latin."
+  ],
+  "gw2": [
+    "These basic grammar words survived from Old English because they are needed in almost every sentence.",
+    "Borrowing over centuries added many French and Latin words, so they outnumber Germanic words in dictionaries.",
+    "Paul Nation's research shows a small core of frequent families covers most ordinary text.",
+    "Frequency matters more than dictionary count, and the few Germanic words are used most often."
+  ],
+  "gw3": [
+    "\"Pork\" comes from French \"porc\", while the living animal kept the Germanic name \"pig\".",
+    "\"Sheep\" is Germanic and \"mutton\" comes from French \"mouton\", following the same pattern as pig and pork.",
+    "The language of each group stayed with what it handled: farmers the animals, nobles the meals.",
+    "In Ivanhoe (1819), a character points out that the animal has a Saxon name and the meat a Norman one."
+  ],
+  "gw4": [
+    "\"Put off\" uses two Germanic words, while \"postpone\" comes from Latin \"postponere\".",
+    "\"Look into\" means to examine, the same as Latin-based \"investigate\".",
+    "\"Give up\" means to stop trying or leave something behind, like \"abandon\" or \"quit\".",
+    "Phrasal verbs use short Germanic words, so they sound casual and are common in conversation."
+  ],
+  "gw5": [
+    "\"Begin\" is Old English, while \"commence\" came from French and sounds formal.",
+    "\"Help\" is Old English, and \"assist\" came through French from Latin \"assistere\".",
+    "\"King\" and \"-ly\" are Old English; \"royal\" came through French and \"regal\" from Latin.",
+    "Register describes how formal or informal a word or style is, depending on the situation."
+  ],
+  "gw6": [
+    "\"Cardiac\" comes from Greek \"kardia\", heart, through Latin.",
+    "\"Manual\" comes from Latin \"manus\", hand, as in manual work.",
+    "\"Oral\" comes from Latin \"os, oris\", mouth, so oral medicine is taken by mouth.",
+    "\"Nasal\" comes from Latin \"nasus\", nose, giving a formal adjective for a plain body word."
+  ],
+  "gw7": [
+    "Cognates are related words that share an ancestor, like house and Haus from Proto-Germanic.",
+    "Dutch and English are both West Germanic languages, so many basic words are similar.",
+    "\"Maternal\" comes from Latin \"mater\", mother, so it is the formal partner of the Germanic \"mother\".",
+    "\"Brot\" and \"bread\" come from the same Proto-Germanic word, so they are cognates."
+  ],
+  "gw8": [
+    "Strong verbs keep an ancient Germanic pattern of vowel change, like sing, sang, sung.",
+    "\"Drink\" changes its vowel (i → a → u) instead of adding -ed, so it is a strong verb.",
+    "Frequent forms are heard so often that they stay in memory, so they resist becoming regular.",
+    "New verbs always use the regular pattern, because -ed is the productive rule in modern English."
+  ],
+  "gw9": [
+    "Germanic languages build new words by joining existing ones, like sun + rise.",
+    "\"-less\" comes from Old English \"leas\", lacking, as in careless and helpless.",
+    "\"-ness\" turns adjectives into nouns describing a state: kind → kindness.",
+    "\"Friend\" and \"-ship\" are both Old English, so the word is fully Germanic."
+  ],
+  "gw10": [
+    "\"Surrender\" came from Old French \"surrendre\", while the rest of the famous passage is mostly Germanic.",
+    null,
+    "Plain words help readers understand quickly and act correctly, so guides recommend them.",
+    "Short Germanic words are what people use at home, so they feel direct, honest and easy to follow."
+  ],
+  "gw11": [
+    "Jacob Grimm described in 1822 how certain consonants changed in a regular way from older Indo-European to Germanic.",
+    "Under Grimm's law, the old p sound became f in Germanic, so Latin \"pater\" matches English \"father\".",
+    "Latin \"c\" (k) matches Germanic \"h\", so \"centum\" and \"hundred\" share an ancestor.",
+    "Latin \"ped-\" and English \"foot\" come from the same root, with p → f and d → t."
+  ],
+  "gw12": [
+    "Old Norse \"þeir\" replaced the Old English forms, giving the everyday pronouns they, them and their.",
+    "The Danelaw was the large part of northern and eastern England where Danish law and settlers ruled.",
+    "Old Norse \"vindauga\" meant wind eye, an opening in the roof for air and light.",
+    "Daily contact between neighbors spreads ordinary words, not formal ones used in law or learning."
+  ],
+  "gw13": [
+    "\"Go over\" is a common spoken way to say review or check, made from short Germanic words.",
+    "\"Bring up\" means to mention a topic, more casual than \"raise\" or \"introduce\".",
+    "\"Look into\" sounds natural in speech, while \"investigate the matter\" sounds formal and written.",
+    "Official documents need precise, formal language, so Latin and French words are standard there."
+  ],
+  "gw14": [
+    "A small core of frequent words covers most of what learners hear and read, so learning it first pays off most.",
+    "Seeing both words together shows that they mean the same thing but fit different situations.",
+    "Academic writing expects precise, formal vocabulary, much of it from Latin and French.",
+    "\"Get started\" is a phrasal verb with Germanic words, so it sounds natural in speech."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('bas', '2027-01', {
+  "bw1": [
+    null,
+    "C. K. Ogden made Basic English in 1930 with a list of only 850 words.",
+    "Basic English uses a few verbs like \"go\" with small words like \"in\" instead of many different verbs.",
+    null
+  ],
+  "bw2": [
+    "\"Give\" is irregular: the vowel changes (give → gave) instead of adding -ed.",
+    "\"Go\" means moving away from the speaker, and \"come\" means moving toward the speaker.",
+    "We hear common verbs every day, so the old irregular forms are easy to remember and stay in use.",
+    "Americans often say \"has gotten\", while British English usually uses \"has got\"."
+  ],
+  "bw3": [
+    "\"Get\" + adjective often means a change: get dark, get cold, get tired.",
+    "\"Get\" can mean understand, so \"I don't get it\" means I don't understand it.",
+    "\"Off\" shows leaving a place, so \"get off\" means leave a bus, train or plane.",
+    "\"Over\" here means past a problem, so \"get over\" means recover from it."
+  ],
+  "bw4": [
+    "\"Decision\" goes with \"make\", not \"do\"; English uses \"make\" for many things we create or choose.",
+    "\"Do your best\" is a fixed phrase; \"do\" is used for effort, tasks and work.",
+    "Collocations are word pairs that sound natural together, like \"make a mistake\" or \"heavy rain\".",
+    "British English often says \"have a shower\", while American English often says \"take a shower\"."
+  ],
+  "bw5": [
+    "\"Put off\" means move something to a later time, like \"postpone\".",
+    "\"Let\" is a short, everyday verb with the same meaning as the formal \"permit\".",
+    "\"Let's\" joins \"let\" and \"us\" to make a suggestion: \"Let's go.\"",
+    "\"Put up with\" means to accept something annoying, like noise, without saying anything."
+  ],
+  "bw6": [
+    "\"Up\" can mean completely, so \"use up\" means use all of it until none is left.",
+    "\"Run out of\" means the supply is finished, so there is nothing left.",
+    "\"Off\" often shows something not working or stopped, like \"turn off the light\".",
+    "\"On\" can show something continuing, so \"go on\" means keep going."
+  ],
+  "bw7": [
+    "\"Look into\" uses simple words to say \"examine\" or \"investigate\".",
+    "\"Find out\" means get new information, which is what \"discover\" means.",
+    "\"Look after\" means to watch over and care for someone or something.",
+    "Formal verbs like \"investigate\" come from Latin and are common in writing, not in daily talk."
+  ],
+  "bw8": [
+    "\"Purchase\" is a formal word; in daily English people simply say \"buy\".",
+    "\"Sufficient\" is formal; \"enough\" is the plain everyday word with the same meaning.",
+    null,
+    "\"Prior to\" is formal; \"before\" is shorter and easier to understand."
+  ],
+  "bw9": [
+    "When you don't know a word, you can describe it with other words; this is called circumlocution.",
+    "A dentist is a doctor for teeth, so this description explains the word.",
+    "A library is a place where people borrow books for free.",
+    "\"A thing you use to…\" helps listeners understand a tool by its purpose, even if you forget its name."
+  ],
+  "bw10": [
+    "\"-less\" means without, so \"hopeless\" means without hope.",
+    "\"-ness\" turns an adjective into a noun: kind → kindness, happy → happiness.",
+    "\"Raincoat\" joins \"rain\" and \"coat\": a coat for rain.",
+    "\"-ful\" means full of, so \"careful\" means full of care."
+  ],
+  "bw11": [
+    "\"So\" shows a result: \"It was raining, so I took an umbrella.\"",
+    "\"But\" shows a contrast: \"I was tired, but I finished my work.\"",
+    "Short sentences are easier to read, so plain-language guides suggest an average of about 15–20 words.",
+    "\"I got there late\" uses short, common words and says the same thing more simply."
+  ],
+  "bw12": [
+    "\"Try on\" means put on clothes to see if they fit before you buy them.",
+    "The person who answers the phone offers to write a message for someone who is not there.",
+    "\"Back\" means return, so \"call me back\" means phone me again later.",
+    "\"Excuse me\" is a polite way to get a stranger's attention before asking a question."
+  ],
+  "bw13": [
+    "The US Plain Writing Act of 2010 asked government offices to write clearly so people can understand.",
+    "\"Fill in\" and \"form\" are short, common words that mean the same as \"complete\" and \"document\".",
+    "In an active sentence the subject does the action (\"We will send it\"), which makes it clear who acts.",
+    "Putting the main point first helps busy readers understand what you want right away."
+  ],
+  "bw14": [
+    "\"Grow up\" means to spend your childhood somewhere and become an adult there.",
+    "\"Find out\" means to learn a fact or get information.",
+    "\"I went back\" uses short, common words, so it is clear and natural in a story.",
+    "\"Sunrise\" joins \"sun\" and \"rise\": the time when the sun comes up."
+  ]
+}, {
+
+});
