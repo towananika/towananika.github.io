@@ -159,14 +159,11 @@ button.gon::before{content:"";position:absolute;inset:-4px}
 a.go:hover,a.go:focus-visible{background:var(--wip);color:var(--on);outline:none}
 a.go::before{content:"";position:absolute;inset:-4px}
 /* 非アクティブの行（2026-12-17 remitech「灰色とかそれらしきデザにしてわかりやすく」）：行の地に灰色の斜線、名前もうすく。丸は予定なし（灰）と同じ */
-tr.inact td,tr.inact th.rowh,tr.inact th[scope="row"]{background-image:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--muted) 14%,transparent) 6px 8px)}
-tr.inact th.rowh .rn>svg,tr.inact th.rowh .rn>small,tr.inact th.rowh .rt,tr.inact th[scope="row"]>svg,tr.inact th[scope="row"]>small{opacity:.45}
-.inasw{display:inline-block;width:22px;height:14px;border-radius:4px;border:1px solid var(--line);background:repeating-linear-gradient(135deg,transparent 0 4px,color-mix(in srgb,var(--muted) 30%,transparent) 4px 6px)}
-.d.off.ina{border-style:dashed;border-color:var(--muted);opacity:.6}
-.inab{margin-left:4px;padding:0 4px;font:11px/1.4 var(--f);color:var(--muted);background:none;border:1px solid transparent;border-radius:999px;cursor:pointer;vertical-align:middle;opacity:.55}
-tr:hover .inab{opacity:1;border-color:var(--line)}
-.inab:hover,.inab:focus-visible{color:var(--text);border-color:var(--text)}
-.inab.on{color:var(--on);background:var(--muted);border-color:var(--muted);opacity:1}
+tr.inact td,tr.inact th.rowh,tr.inact th[scope="row"]{background:color-mix(in srgb,var(--muted) 11%,var(--panel))}
+tr.inact th.rowh .rn,tr.inact th.rowh .rt,tr.inact th[scope="row"]{color:var(--muted)}
+tr.inact th.rowh .rn>svg,tr.inact th.rowh .rto,tr.inact th[scope="row"]>svg{filter:grayscale(1);opacity:.5}
+.inasw{display:inline-block;width:22px;height:14px;border-radius:4px;border:1px solid var(--line);background:color-mix(in srgb,var(--muted) 22%,var(--panel))}
+th[data-ina]{cursor:context-menu}
 /* 点滅は「動きを減らす」設定でも止めない（2026-12-11 remitech「点滅は？」：Windows のアニメーションを切っていると見えなかったため） */
 .d.tmp{background:color-mix(in srgb,var(--wip) 14%,transparent);border:1.5px dashed var(--wip);color:var(--wip)}
 .tools .fix-btn{font:700 14px var(--f);color:var(--on);background:var(--wip);border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
@@ -362,7 +359,7 @@ const I18N = {
     g2: 'SNS で予約を入れたら、その日の <i class="d"></i> を押します。<i class="d ok">✓</i> になれば完了です（もう一度押すと戻ります）。押せるのは、ログインしていて、その行のアカウントを任された人だけです（オーナーが「役割と権限」で決めます）。',
     g3: '紫の点線はほかの人の担当です。「担当者モード」で人（ウニョン・ソヒョン・スハ・ヘジョン）を選んで丸を押すと、その日の担当（投稿する人）を付け外しできます（「オフ」を選ぶと予約チェックに戻ります）。行見出しの ⓘ にマウスを乗せると手順メモが出ます。',
     g4: 'ここで押した印はリミテクハブの予約タブにも入り、だれが見ても同じ状況が出ます。',
-    lgOk: '予約済み', lgOkH: '予約完了（人が確認）', lgNp: '未共有', lgPrep: '素材が不完全', prep: '素材が不完全（共有されたが足りず、アップロードできない）', lgMade: '素材そろい（点滅）', made: '素材がそろった（あとはアップロード・予約するだけ）', noPlan: '未共有（Slack・アップロード係にまだ共有されていない）', lgRowMat: '素材（Slack）', goTip: '確認先を開く（予約した投稿・Notion など）', lgIna: '非アクティブの行', ina: '非アクティブ', inaOn: 'この行を非アクティブにする（今日から灰色）', inaOff: 'この行をアクティブに戻す', matHead: '素材の状況（Slack）', mat: { none: '未共有', part: '素材が不完全…', ready: '素材そろい' }, matAuto: '素材の印を外す（自動に戻す）', matAsk: '足りないもの（なくてもよい）', matSave: '保存', lgTodo: 'まだ', lgRowFlow: '押すたびに次へ', lgRowPrep: '途中', lgRowWarn: '注意・しない', lgTraffic: '色は信号と同じ意味：<b class="tg">緑</b>＝進んでよい（人が確認した予約）・<b class="ty">黄</b>＝注意（途中・AI の予約）・<b class="ty">黄の点滅</b>＝注意して進め（素材がそろった。予約して）・<b class="tr">赤</b>＝止まれ（すぐ直す）・<b class="tr">赤の点滅</b>＝要対応（あなたが解決する問題がある。マウスを乗せる・押すと理由）・<b class="tb">青</b>＝案内（投稿を確かめた）・灰＝信号なし（予定なし・投稿しない）', lgSkip: '投稿しない', lgOff: '予定なし', lgOth: 'ほかの人の担当（紫の点線）',
+    lgOk: '予約済み', lgOkH: '予約完了（人が確認）', lgNp: '未共有', lgPrep: '素材が不完全', prep: '素材が不完全（共有されたが足りず、アップロードできない）', lgMade: '素材そろい（点滅）', made: '素材がそろった（あとはアップロード・予約するだけ）', noPlan: '未共有（Slack・アップロード係にまだ共有されていない）', lgRowMat: '素材（Slack）', goTip: '確認先を開く（予約した投稿・Notion など）', lgIna: '非アクティブの行', ina: '非アクティブ', inaOn: 'この行を非アクティブにする（今日から）', inaOff: 'この行をアクティブに戻す', matHead: '素材の状況（Slack）', mat: { none: '未共有', part: '素材が不完全…', ready: '素材そろい' }, matAuto: '素材の印を外す（自動に戻す）', matAsk: '足りないもの（なくてもよい）', matSave: '保存', lgTodo: 'まだ', lgRowFlow: '押すたびに次へ', lgRowPrep: '途中', lgRowWarn: '注意・しない', lgTraffic: '色は信号と同じ意味：<b class="tg">緑</b>＝進んでよい（人が確認した予約）・<b class="ty">黄</b>＝注意（途中・AI の予約）・<b class="ty">黄の点滅</b>＝注意して進め（素材がそろった。予約して）・<b class="tr">赤</b>＝止まれ（すぐ直す）・<b class="tr">赤の点滅</b>＝要対応（あなたが解決する問題がある。マウスを乗せる・押すと理由）・<b class="tb">青</b>＝案内（投稿を確かめた）・灰＝信号なし（予定なし・投稿しない）', lgSkip: '投稿しない', lgOff: '予定なし', lgOth: 'ほかの人の担当（紫の点線）',
     st: { tmp: '予約完了（AI・人の確認待ち）', ok: '予約済み', todo: 'まだ', skip: '投稿しない', off: '予定なし' }, toDone: '予約完了にする', toTodo: 'まだに戻す', booked: '予約済み', owner: '担当',
     noRight: 'この行を変える権限がありません。ログインした担当者だけが押せます。', roles: '役割と権限',
     whoMode: '担当者モード', whoOff: 'オフ', vGen: '一般', vAdm: '管理',
@@ -386,7 +383,7 @@ const I18N = {
     g2: 'SNS에서 예약을 걸었으면 그날의 <i class="d"></i> 를 누릅니다. <i class="d ok">✓</i> 가 되면 완료입니다(한 번 더 누르면 되돌아갑니다). 누를 수 있는 것은 로그인한 상태에서 그 행의 계정을 맡은 사람뿐입니다(오너가 「역할과 권한」에서 정합니다).',
     g3: '보라색 점선은 다른 사람 담당입니다. 「담당자 모드」에서 사람(은영・서현・수하・혜정)을 고르고 동그라미를 누르면 그날의 담당(게시하는 사람)을 붙이거나 뗄 수 있습니다(「끄기」를 고르면 예약 체크로 돌아갑니다). 행 제목의 ⓘ 에 마우스를 올리면 작업 메모가 나옵니다.',
     g4: '여기서 누른 표시는 리미테크 허브의 예약 탭에도 들어가, 누가 봐도 같은 상황이 나옵니다.',
-    lgOk: '예약 완료', lgOkH: '예약 완료(사람이 확인)', lgNp: '미공유', lgPrep: '소재 불완전', prep: '소재 불완전(공유됐지만 부족해서 업로드 불가)', lgMade: '소재 완료(깜빡임)', made: '소재 완료(이제 업로드·예약만 하면 됨)', noPlan: '미공유(Slack·업로드 담당에게 아직 공유 안 됨)', lgRowMat: '소재(Slack)', goTip: '확인할 곳 열기(예약한 게시물・Notion 등)', lgIna: '비활성 행', ina: '비활성', inaOn: '이 행을 비활성으로(오늘부터 회색)', inaOff: '이 행을 다시 활성으로', matHead: '소재 상황(Slack)', mat: { none: '미공유', part: '소재 불완전…', ready: '소재 완료' }, matAuto: '소재 표시 지우기(자동으로)', matAsk: '부족한 것(없어도 됨)', matSave: '저장', lgTodo: '아직', lgRowFlow: '누를 때마다 다음으로', lgRowPrep: '진행 중', lgRowWarn: '주의・안 함', lgTraffic: '색은 신호등과 같은 뜻: <b class="tg">초록</b>＝가도 됨(사람이 확인한 예약)・<b class="ty">노랑</b>＝주의(진행 중・AI 예약)・<b class="ty">노랑 깜빡임</b>＝주의하며 진행(소재 완료. 예약하세요)・<b class="tr">빨강</b>＝멈춤(바로 고치기)・<b class="tr">빨강 깜빡임</b>＝조치 필요(당신이 해결할 문제가 있음. 마우스를 올리거나 누르면 이유)・<b class="tb">파랑</b>＝안내(게시 확인함)・회색＝신호 없음(예정 없음・게시 안 함)', lgSkip: '게시 안 함', lgOff: '예정 없음', lgOth: '다른 사람 담당(보라색 점선)',
+    lgOk: '예약 완료', lgOkH: '예약 완료(사람이 확인)', lgNp: '미공유', lgPrep: '소재 불완전', prep: '소재 불완전(공유됐지만 부족해서 업로드 불가)', lgMade: '소재 완료(깜빡임)', made: '소재 완료(이제 업로드·예약만 하면 됨)', noPlan: '미공유(Slack·업로드 담당에게 아직 공유 안 됨)', lgRowMat: '소재(Slack)', goTip: '확인할 곳 열기(예약한 게시물・Notion 등)', lgIna: '비활성 행', ina: '비활성', inaOn: '이 행을 비활성으로(오늘부터)', inaOff: '이 행을 다시 활성으로', matHead: '소재 상황(Slack)', mat: { none: '미공유', part: '소재 불완전…', ready: '소재 완료' }, matAuto: '소재 표시 지우기(자동으로)', matAsk: '부족한 것(없어도 됨)', matSave: '저장', lgTodo: '아직', lgRowFlow: '누를 때마다 다음으로', lgRowPrep: '진행 중', lgRowWarn: '주의・안 함', lgTraffic: '색은 신호등과 같은 뜻: <b class="tg">초록</b>＝가도 됨(사람이 확인한 예약)・<b class="ty">노랑</b>＝주의(진행 중・AI 예약)・<b class="ty">노랑 깜빡임</b>＝주의하며 진행(소재 완료. 예약하세요)・<b class="tr">빨강</b>＝멈춤(바로 고치기)・<b class="tr">빨강 깜빡임</b>＝조치 필요(당신이 해결할 문제가 있음. 마우스를 올리거나 누르면 이유)・<b class="tb">파랑</b>＝안내(게시 확인함)・회색＝신호 없음(예정 없음・게시 안 함)', lgSkip: '게시 안 함', lgOff: '예정 없음', lgOth: '다른 사람 담당(보라색 점선)',
     st: { tmp: '예약 완료(AI·사람 확인 대기)', ok: '예약 완료', todo: '아직', skip: '게시 안 함', off: '예정 없음' }, toDone: '예약 완료로 하기', toTodo: '아직으로 되돌리기', booked: '예약 완료', owner: '담당',
     noRight: '이 행을 바꿀 권한이 없습니다. 로그인한 담당자만 누를 수 있습니다.', roles: '역할과 권한',
     whoMode: '담당자 모드', whoOff: '끄기', vGen: '일반', vAdm: '관리',
@@ -653,11 +650,11 @@ function render(scroll) {
         drawn.set(`t|${c.id}|${ri}|${d}`, x.dot + '\n' + x.title);
         return `<td class="${d === today ? 'today' : ''}${d < today ? ' past' : ''}" title="${x.title}" data-k="t|${c.id}|${ri}|${d}">${x.dot}</td>`; }).join('');
       const who = own ? `<span class="tag">${T().owner} ${esc(tOwner(own))}</span>` : '';
-      const pz = (R.pauseOf ? R.pauseOf(c.id, r) : null) || rowOff(c.id, r), pzt = (pz ? `<span class="tag pz">${esc(lang === 'ko' ? pz.ko : pz.ja)}</span>` : '') + inaBtn(c, r, ri);
+      const pz = (R.pauseOf ? R.pauseOf(c.id, r) : null) || rowOff(c.id, r), pzt = (pz ? `<span class="tag pz">${esc(lang === 'ko' ? pz.ko : pz.ja)}</span>` : '');
       const nm = nameOf(c.id, r);
       const label = `<span class="rn">${pfIcons(r)}${nm.kind ? `<small>${esc(tw(nm.kind))}</small>` : ''}${who}${pzt}</span><span class="rt">${timeHtml(r)}</span>${tv ? `<span class="rto">${toHtml(c, r)}</span>` : ''}`;
       const tip = T().tip[c.id + '|' + tw(r.label)];
-      return `<th class="rowh${tv ? ' tv' : ''}" scope="row"${tip ? ` title="${esc(tip)}"` : ''}>${label}${tip ? ' <small>ⓘ</small>' : ''}</th>${cells}</tr>`;
+      return `<th class="rowh${tv ? ' tv' : ''}" scope="row"${tip ? ` title="${esc(tip)}"` : ''}${inaAttr(c, r, ri)}>${label}${tip ? ' <small>ⓘ</small>' : ''}</th>${cells}</tr>`;
     });
     const head = `<th class="pjh" rowspan="${rows.length}" scope="rowgroup" style="--c:${esc(c.color || '#5b7bb0')}" title="${esc(c.name)}"><b>${esc(c.name.length > 8 ? c.id.toUpperCase() : c.name)}</b></th>`;  // 予約済みの数（N/M）は出さない（2026-12-07 remitech指定）
     html += body.map((b, i) => `<tr style="--c:${esc(c.color || '#5b7bb0')}"${i === body.length - 1 || rowOff(c.id, rows[i]) ? ` class="${[i === body.length - 1 ? 'last' : '', rowOff(c.id, rows[i]) ? 'inact' : ''].join(' ').trim()}"` : ''}>` + (i ? '' : head) + b).join('');
@@ -759,7 +756,7 @@ function renderDay() {
       const nm = nameOf(c.id, r);
       xs.forEach((x) => { if (x.s !== 'off' && x.s !== 'skip') { pp++; if (x.s !== 'todo') po++; } });
       const ro = rowOff(c.id, r);
-      return `<tr style="--c:${esc(c.color || '#5b7bb0')}"${ro ? ' class="inact"' : ''}><th scope="row">${pfIcons(r)}${nm.kind ? ` <small>${esc(tw(nm.kind))}</small>` : ''}${ro ? `<span class="tag pz">${esc(lang === 'ko' ? ro.ko : ro.ja)}</span>` : ''}${inaBtn(c, r, ri)}<span class="wt">${tv ? toHtml(c, r) : ''}<span>${timeHtml(r)}</span></span></th>` +
+      return `<tr style="--c:${esc(c.color || '#5b7bb0')}"${ro ? ' class="inact"' : ''}><th scope="row"${inaAttr(c, r, ri)}>${pfIcons(r)}${nm.kind ? ` <small>${esc(tw(nm.kind))}</small>` : ''}${ro ? `<span class="tag pz">${esc(lang === 'ko' ? ro.ko : ro.ja)}</span>` : ''}<span class="wt">${tv ? toHtml(c, r) : ''}<span>${timeHtml(r)}</span></span></th>` +
         xs.map((x, i) => { drawn.set(`w|${c.id}|${ri}|${days[i]}`, x.dot + '\n' + x.title); return `<td class="${days[i] === today ? 'today' : ''}${days[i] < today ? ' past' : ''}" title="${x.title}" data-k="w|${c.id}|${ri}|${days[i]}">${x.dot}</td>`; }).join('') + '</tr>';
     }).join('');
     plan += pp; ok += po;
@@ -976,6 +973,7 @@ $('board').addEventListener('scroll', () => { if (menuFor) closeSkip(); });
 $('skipmenu').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-r]'); if (!b || !menuFor) return;
   let v = b.dataset.r;
+  if (v.startsWith('ina:')) { const f = menuFor; closeSkip(); setRowOff(f.ch, f.row, v === 'ina:1'); return; }
   if (v === 'need') { needForm(); return; }
   if (v === 'm:part') { matForm(); return; }
   if (v.startsWith('m:') || v === 'mat:save') { const f = menuFor, t = v === 'mat:save' ? 'part' + (($('matIn').value || '').trim() ? ':' + $('matIn').value.trim().slice(0, 60) : '') : v.slice(2); closeSkip(); setMat(f, t); return; }
@@ -1041,13 +1039,20 @@ window.boardGo = async (ch, date, row, urls) => {
   const err = await postMemo(k, v); if (err) { if (before === undefined) delete memos[k]; else memos[k] = before; patch(); }
   return err || 'ok';
 };
-// 行の非アクティブ（2026-12-17 remitech「行の非アクティブ化する機能を追加。灰色とかそれらしきデザにしてわかりやすくする」）：管理の画面で、行の名前の右の ⏻ を押すと切り替え。
-// 非アクティブにすると今日から先のまだの枠は灰色（予定なし）、行は灰色の斜線と「非アクティブ」の札。戻すと期間が閉じる（その間の枠は灰色のまま残る）
+// 行の非アクティブ（2026-12-17 remitech「行の非アクティブ化する機能を追加。灰色とかそれらしきデザにしてわかりやすくする」）：管理の画面で、行の名前を右クリック（スマホは長押し）→メニュー。
+// 非アクティブにすると今日から先のまだの枠は灰色（予定なし）、行は灰色の地と「非アクティブ」の札。戻すと期間が閉じる（その間の枠は灰色のまま残る）
 function canIna(ch, r) { return adminView() && isOwner() && canEdit(ch, r); }
-function inaBtn(c, r, ri) {
-  if (!canIna(c.id, r)) return '';
-  const on = !!rowOff(c.id, r), t = on ? T().inaOff : T().inaOn;
-  return `<button type="button" class="inab${on ? ' on' : ''}" data-ina="${esc(c.id)}" data-row="${ri}" title="${esc(t)}" aria-label="${esc(t)}" aria-pressed="${on}">⏻</button>`;
+// 行の名前に印だけ付け、右クリック（スマホは長押し）でメニュー（2026-12-17 remitech「非アクティブが雑になってる。UI表示としては見えないようにするのが良いかも。右クリックで非アクティブにするとか」）
+function inaAttr(c, r, ri) { return canIna(c.id, r) ? ` data-ina="${esc(c.id)}" data-row="${ri}"` : ''; }
+function openRowMenu(th) {
+  const ch = th.dataset.ina, r = rowsOf(ch)[+th.dataset.row]; if (!r || !fresh) return;
+  const on = !!rowOff(ch, r), m = $('skipmenu'); menuFor = { ch, row: th.dataset.row, ina: true };
+  m.innerHTML = `<p>${esc(nameText(ch, r))}</p><button type="button" role="menuitem" data-r="ina:${on ? 0 : 1}"><i class="${on ? 'd' : 'inasw'}"></i>${esc(on ? T().inaOff : T().inaOn)}</button>`;
+  m.hidden = false;
+  const b = th.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.max(12, Math.min(innerWidth - w - 12, b.left + 24)) + 'px';
+  m.style.top = (b.bottom + 4 + h < innerHeight ? b.bottom + 4 : Math.max(12, b.top - h - 4)) + 'px';
+  m.querySelector('button').focus();
 }
 async function setRowOff(ch, ri, on) {
   const r = rowsOf(ch)[+ri]; if (!r || !canIna(ch, r)) { say(T().noRight); return; }
@@ -1074,7 +1079,9 @@ document.addEventListener('click', (e) => {
   m.querySelector('a')?.focus();
 }, true);
 $('skipmenu').addEventListener('click', (e) => { if (e.target.closest('a.goi')) setTimeout(closeSkip, 0); });
-document.addEventListener('click', (e) => { const b = e.target.closest('button.inab'); if (!b) return; e.preventDefault(); e.stopPropagation(); setRowOff(b.dataset.ina, b.dataset.row, !b.classList.contains('on')); });
+BOARDS.forEach((el) => el.addEventListener('contextmenu', (e) => { const th = !e.target.closest('button,a') && e.target.closest('th[data-ina]'); if (!th || assign) return; e.preventDefault(); openRowMenu(th); }));
+{ let t = 0; BOARDS.forEach((el) => { el.addEventListener('pointerdown', (e) => { const th = e.pointerType !== 'mouse' && !e.target.closest('button,a') && e.target.closest('th[data-ina]'); clearTimeout(t); if (th && !assign) t = setTimeout(() => { if (navigator.vibrate) navigator.vibrate(15); openRowMenu(th); }, 500); });
+  ['pointerup', 'pointercancel', 'pointerleave', 'pointermove'].forEach((ev) => el.addEventListener(ev, () => clearTimeout(t))); }); }
 window.boardRowOff = (ch, row, on) => setRowOff(ch, String(row), on !== false);
 // AI 用（2026-12-11）：Chrome のコンソールから boardNeed('nacha', '2026-12-13', 行の番号, '理由') で付け、理由を '' にすると外す。行の番号は丸の data-row
 window.boardNeed = (ch, date, row, reason) => setNeed({ ch, date, row: String(row) }, reason);
