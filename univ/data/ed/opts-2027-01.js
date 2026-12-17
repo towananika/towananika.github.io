@@ -1865,3 +1865,388 @@ TW_EDW('brf', '2027-01', {
 }, {
 
 });
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('c1r', '2027-01', {
+  "lr1": [
+    "The article explains two causes of inflation, then shows that raising rates slows prices but can also cost jobs.",
+    "The coffee example shows that when prices rise and pay does not, each paycheck buys less.",
+    "The article says higher rates make borrowing costly, which slows prices but can also slow the economy and cost jobs."
+  ],
+  "lr2": [
+    "The Jin and Ava example shows that ten early years of saving can beat thirty later years.",
+    "Jin's money started ten years earlier, so its returns had more years to earn their own returns.",
+    "The writer says the example is simplified and that real returns go up and down, with fees and taxes too."
+  ],
+  "lr3": [
+    "The last sentence says the question is not whether offices will exist, but what they are for.",
+    "The article lists loneliness and harder learning for new employees, who cannot watch experienced colleagues.",
+    "Lunch spots depended on office workers, and fewer of them came downtown on Mondays and Fridays."
+  ],
+  "lr4": [
+    "The writer explains supply and demand, then shows that each government tool has problems.",
+    "With lower rates, the same monthly payment supports a bigger loan, so buyers can bid higher prices.",
+    "The last sentence says economists agree that building more homes slows price growth in the long run."
+  ],
+  "lr5": [
+    "The writer ends by saying people use shortcuts, and good rules can work with them, not against them.",
+    "The article says losing 100 dollars feels about twice as bad as winning 100 dollars feels good.",
+    "The article says people tend to stay with the default, even when opting out is easy."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('a1r', '2027-01', {
+  "cr1": [
+    "The first sentence says, \"Ana lives in Seattle.\"",
+    "The story says he has no umbrella, so the rain makes his hat wet.",
+    "He keeps the red umbrella and says, \"The blue one is for you.\"",
+    "The last sentence says they talk every morning at the bus stop now."
+  ],
+  "cr2": [
+    "The story says Mrs. Park is Leo's neighbor and she is a painter.",
+    "The story says Leo paints a big yellow sun; it is not perfect, but it is happy.",
+    "She puts his picture on her wall, next to her own paintings.",
+    "She says this to show that every painter is a beginner at first."
+  ],
+  "cr3": [
+    "Inside the book there is a small letter \"to the next reader\".",
+    "The story says it is a book of poems, short and beautiful.",
+    "In her letter Mina writes, \"I am new in this city, and I am a little lonely.\"",
+    "The first letter asked the next reader to write a letter, so Mina does the same."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('c1s', '2027-01', {
+  "sm2": [
+    "The text says research shows switching costs time, and doing one thinking task at a time is usually faster.",
+    "The text says the brain needs time to stop one set of rules and start another; that time is the switching cost.",
+    "Walking is automatic, so the brain does not need to switch rules between the two tasks.",
+    "Answering emails in meetings is one example of multitasking, not the main point about it."
+  ],
+  "sm4": [
+    "The speaker gives three reasons (size, speed, focus) and limits the claim to companies that survive.",
+    "The speaker says, \"Most small companies do not grow at all, and many close within five years.\"",
+    "\"Decide in a day\" means decisions happen fast, so \"make decisions quickly\" keeps the meaning in other words.",
+    "The speaker says, \"Next week, we will look at what happens when they become large.\""
+  ],
+  "sm5": [
+    "The text says a paraphrase is about the same length, while a summary gives only the main points and is much shorter.",
+    "The text says patchwriting changes a few words but keeps the sentence shape, so it is not a real paraphrase.",
+    "The text says to use a quotation when the wording itself matters.",
+    "The text says facts everybody knows, like a famous event's date, need no source."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('ftv', '2027-01', {
+  "fv2": [
+    "The text says a script that is too real, with all the stops and restarts, would be slow and hard to follow.",
+    "In context the meaning \"Would you like some coffee?\" is clear, so the other words can be dropped.",
+    "The text calls TV English a cleaned-up version of real speech, a bridge between the two.",
+    "The text says characters interrupt each other when they are angry or excited."
+  ],
+  "fv3": [
+    "Jamie says the report is \"getting there\", and Rosa gently suggests it is further from done than that.",
+    "It is past midnight, and Jamie says \"Nine today\", so the deadline is only a few hours away.",
+    "Rosa just joked about the report, so Jamie's \"Thanks a lot\" is sarcastic.",
+    "The text explains that INT. in a heading means the scene is inside."
+  ],
+  "fv4": [
+    "The text says that with subtitles in your own language you may end up reading instead of listening.",
+    "Seeing the words you hear connects sounds to their spelling, especially with fast or unclear speech.",
+    "Once a scene is familiar, listening without subtitles trains you to hear the words you saw.",
+    "The text says you will watch more of something you enjoy, and more viewing means more practice."
+  ],
+  "fv5": [
+    "Carlos says the dishes have been in the sink \"since Tuesday\", and they are Jake's.",
+    "\"Real mature\" is sarcastic: Jake's joke about \"your\" is childish, so Carlos says the opposite.",
+    "With Mina watching, saying no would look bad, so Jake has to agree to wash the dishes."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('hlt', '2027-01', {
+  "hm2": [
+    "A vaccine shows the immune system a harmless part of the germ, so it can learn before the real germ comes.",
+    "Memory cells remember the germ, so the body can fight back quickly before the illness becomes serious.",
+    "The text says each dose helps the immune memory grow stronger.",
+    "The text says mild side effects such as a light fever usually mean the immune system is doing its job."
+  ],
+  "hm3": [
+    "The label says \"Do not take more than 6 tablets in 24 hours.\"",
+    "The directions say children under 12 should ask a doctor, and a 9-year-old is under 12.",
+    "The warnings say to stop and ask a doctor if a fever lasts more than 3 days.",
+    "Two medicines with the same active ingredient add up, so you could take more than the safe amount."
+  ],
+  "hm4": [
+    "The study only observed people, so other differences like income or exercise could explain the result.",
+    "The text explains that things can change together (correlation) without one causing the other (causation).",
+    "One in 10,000 doubling to two in 10,000 is a big relative change but a tiny absolute risk.",
+    "The text says one study is a clue, but many studies pointing the same way are much stronger evidence."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('eth', '2027-01', {
+  "et2": [
+    "The text says this view looks at outcomes: five lives saved is better than one.",
+    "The numbers are the same, but now you must push a person yourself to stop the trolley.",
+    "The text suggests people feel a moral difference between allowing harm and using a person as a tool.",
+    "Self-driving cars may have to be programmed in advance for choices like the trolley problem."
+  ],
+  "et3": [
+    "Supporters of equal pay say some tasks are easier and managers may have favorites, so judging speed can be unfair.",
+    "Supporters of performance pay say rewarding better work is fair and makes everyone try harder.",
+    "A same base salary keeps fairness for the role, while a bonus rewards measurable results.",
+    "The text shows \"fair\" can support both answers, so people must agree on its meaning before arguing."
+  ],
+  "et4": [
+    "The text says people get tired, hungry or influenced by first impressions, while a program applies the same rules.",
+    "A program trained on past hiring records may continue old patterns of unfairness.",
+    "When a program decides, it may be unclear who explains the reasons and who you can appeal to.",
+    "The text suggests programs help but a human makes the final decision, with reasons and regular checks."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('art', '2027-01', {
+  "ar2": [
+    "The text describes slow looking as choosing one work and spending about ten minutes with it.",
+    "The first step is only to describe colors, shapes, people and light, without judging.",
+    "The second step is asking questions, and the text gives \"Where is the light coming from?\" as an example.",
+    "The text says you need precise words for colors and positions, and you must give reasons."
+  ],
+  "ar3": [
+    "A flat plate gives nothing to pull, so it tells your hand to push.",
+    "The text says a good object tells you how to use it, so needing a sign shows the design failed.",
+    "The text says we only notice design when it fails, so good design goes unnoticed.",
+    "The writer says confusion is often caused by poor design, not by the person."
+  ],
+  "ar4": [
+    "The text says he was almost unknown in his life and sold very little of his work.",
+    "He wrote most of his hundreds of letters to Theo, an art dealer who supported him with money.",
+    "The text says Vincent described his paintings, sometimes with sketches, and explained his color choices.",
+    "After both brothers died, Theo's widow Jo collected the letters and paintings and worked to make Vincent known."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('b1ge', '2027-01', {
+  "ge1": [
+    "The text says a tip is often 15 to 20 percent of the bill.",
+    "The text says many servers earn a low hourly wage, so tips are an important part of their income.",
+    "At fast-food restaurants you order at the counter, so there is no server to tip.",
+    "The text says visitors from countries without tipping often find the custom confusing at first."
+  ],
+  "ge2": [
+    "The text says the brain replays what we learned and moves it into long-term memory during sleep.",
+    "In the study, students who slept after studying remembered more words than those who stayed awake.",
+    "Because sleep helps memory, the text says a little every day works better than studying all night."
+  ],
+  "ge3": [
+    "Supporters say remote work saves commuting time and helps balance work and family.",
+    "Critics worry young workers cannot watch and learn from experienced colleagues at home.",
+    "The text describes the hybrid model as three days in the office and two days at home."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('a2r', '2027-01', {
+  "us1": [
+    "The first sentence says Thanksgiving is on the fourth Thursday of November.",
+    "The text says the usual meal is roast turkey, with side dishes like stuffing and pie.",
+    "The text says that on Black Friday, the day after Thanksgiving, many stores have big sales."
+  ],
+  "us2": [
+    "The text says Yellowstone became the world's first national park in 1872.",
+    "The text explains it: take your trash, stay on the trails and do not feed the animals.",
+    "The text says many Americans plan summer road trips to visit the parks."
+  ],
+  "us3": [
+    "Ellis Island was the entry point near the Statue of Liberty where immigrants arrived from 1892 to 1954.",
+    "Immigrants brought foods and words from their home countries, and English took them in.",
+    "The text says about 12 million immigrants came through Ellis Island."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('lhl', '2027-01', {
+  "lh1": [
+    "The text says spreading study over time helps people remember more weeks later; this is the spacing effect.",
+    "After a long session the words feel familiar, so people think they have learned them well.",
+    "Towana repeats words after one day, then a few days, then longer, following the spacing effect."
+  ],
+  "lh2": [
+    "In the 2006 study, re-reading helped a little after five minutes, but recall practice won after a week.",
+    "The 2013 review of ten methods rated practice testing and spaced practice highest.",
+    "The text says pulling information out of memory makes it easier to find next time."
+  ],
+  "lh3": [
+    "The text says the brain replays and strengthens new memories during sleep after studying.",
+    "The text says exercise helps attention and memory, but it will not make you a genius.",
+    "The last part of the text gives this plan: study a little, move your body and protect your sleep."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('lgq', '2027-01', {
+  "lp1": [
+    "Cho is in seat 1 and Ana is not at an end, so Ana is in 2 or 3; Ben must be right of Ana, and Dev can't be next to Cho, so Ana is in 2.",
+    "With Cho in 1, Ana in 2 and Ben in 3, Dev takes seat 4, which is not next to Cho.",
+    "Cho is in seat 1, so the only person next to Cho is the one in seat 2: Ana."
+  ],
+  "lp2": [
+    "The tip is 20% of the 40-dollar bill before tax: 40 × 0.20 = 8 dollars.",
+    "25% off 80 dollars is 60 dollars; Store B's deal only helps if you buy two jackets.",
+    "Using the rule, 68 minus 30 is 38, and 38 divided by 2 is 19, so about 19°C."
+  ],
+  "lp3": [
+    "Many people may use an app for other reasons, such as habit or price, so popularity alone doesn't prove quality.",
+    "Hot, sunny days bring both more ice cream sales and more sunburns, so the weather explains both.",
+    "One long-lived smoker is a rare case; large studies of many people show the real risk."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('c2b', '2027-01', {
+  "ot1": [
+    "Words like \"melancholy\", \"hollow\" and \"burden\" show deep unhappiness at the size of the job.",
+    "Tom made the work look like a rare privilege, so his friends wanted it and even paid for a turn.",
+    "Precise size details, thirty yards long and nine feet high, show how huge and tiring the task is."
+  ],
+  "ot2": [
+    "The sentence says a rich single man \"must be in want of a wife\", and calls this a universal truth.",
+    "The second sentence shows the belief is \"fixed in the minds\" of local families, not the man's own feelings.",
+    "Austen pretends to state a universal truth, but really shows what families with daughters hope."
+  ],
+  "ot3": [
+    "A score is 20, so four score is 80, and 80 plus 7 is 87.",
+    "Lincoln says the nation was \"dedicated to the proposition that all men are created equal\".",
+    "Lincoln says the war is testing whether a nation built on these ideals \"can long endure\"."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('c2w', '2027-01', {
+  "jw1": [
+    "This thesis is specific, can be argued and can be supported with evidence, as the text requires.",
+    "The text says a thesis must be arguable; \"interesting\" is an opinion no one would argue against.",
+    "The text says a research question narrows a general topic to something you can study."
+  ],
+  "jw2": [
+    "The text says a paraphrase restates the idea fully in your own words and sentence structure.",
+    "The text says all three, quotations, paraphrases and summaries, need a citation.",
+    "The text says you should say if AI helped, and check every fact it gives against a real source."
+  ],
+  "jw3": [
+    "The text says the introduction ends with the thesis, after the background and question.",
+    "Answering a counterargument shows you have thought about other views and your thesis still holds.",
+    "The text says a conclusion shows what the reader should now understand, not just repeat the introduction."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('c2i', '2027-01', {
+  "it3": [
+    "The text says \"one oku\" is one hundred million (100,000,000).",
+    "\"Man\" is 10,000, so \"ten man\" is 100,000, which English reads as a hundred thousand.",
+    "Commas every three digits show 350 in the millions group, so it is three hundred and fifty million.",
+    "Commas every three digits match English groups (thousand, million), so the number is easy to read."
+  ],
+  "it4": [
+    "The text says the skill is to keep meaning, purpose and politeness while changing words as needed.",
+    "The text says English often carries politeness with a question, not an apology.",
+    "The text says English almost always needs a subject, even when it is clear.",
+    "The text says that if an English speaker would never say a sentence, you should rewrite it."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('b1w', '2027-01', {
+  "w2mail": [
+    "Mina ordered a blue jacket but received a black one, as she says in the email.",
+    "\"Could you please…?\" is the polite form of a request, and this sentence says what she wants.",
+    "The note under the email lists these parts: subject, problem, request and polite closing."
+  ],
+  "w2op": [
+    "The writer says \"In my opinion, yes\" and ends with \"uniforms are a good idea\".",
+    "The writer uses the younger brother as an example of saving time in the morning.",
+    "The writer agrees with part of the other side, then says students can show who they are in other ways."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('usu', '2027-01', {
+  "ustemp": [
+    "The text says water starts to freeze at 32°F, which is 0°C.",
+    "The text says a nice spring day is about 70°F, which feels comfortable.",
+    "The text says the body is about 98.6°F and a fever is 100°F or more, so 101°F is a fever.",
+    "The text says to double °C and add 30; for example, 20°C × 2 + 30 = 70°F."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('mnb', '2027-01', {
+  "eb1": [
+    "The subject and first request say she needs the Q3 sales numbers by Friday for a Monday presentation.",
+    "Asking for an answer by Wednesday leaves time to find another way if Friday doesn't work.",
+    "The text ends by saying short, clear and polite emails get faster answers."
+  ],
+  "eb2": [
+    "Mina says they are on track for March 1, but testing could push it back a week.",
+    "Ms. Chen says the action item is for Mina to confirm the date by February 10.",
+    "The meeting has only fifteen minutes, so they must follow the agenda to finish on time."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('mnf', '2027-01', {
+  "ef2": [
+    "Revenue rose 6% to 2.1 billion dollars, but net income fell 3% to 140 million dollars.",
+    "The text says higher shipping and ingredient costs reduced margins.",
+    "Analysts said investors had hoped for stronger profits after two quarters of growth."
+  ],
+  "ef3": [
+    "Mina says one stock can drop 40% just as fast as it rose.",
+    "Money needed in the next few years should not be at risk, so Mina says to keep it in savings.",
+    "Mina means a plan you can keep even in a bad year, so you don't sell in a panic."
+  ]
+}, {
+
+});
