@@ -1279,3 +1279,21 @@ TW_EDB('las340', '2027-04', {
     2: "原因は寝不足とよそ見だけで、忘れることは完全に治せる。よく眠り、いつも集中する人は何も忘れないので、忘れることはいつもなまけた結果で、わたしたちの役に立つことはまったくないと言える"
   } }
 });
+
+// 今につなぐ（2026-12-17、学びの6つの決まり ④なぜでつなぐ：昔の考えを今の場面につなぐ）
+TW_EDF('las340', '2027-04', {
+  "las340u1": {"now":["Two friends remember the same trip very differently.","Bartlett showed memory rebuilds stories to fit what we expect. Memories are still reconstructed each time."],"nowj":["2人の友だちが、同じ旅行をまったくちがう形で覚えている。","バートレットは、記憶は期待に合うよう話を組み立てなおすと示した。記憶は今も、思い出すたびに組み立てなおされる。"]},
+  "las340u2": {"now":["A witness is very sure of what they saw, but video shows otherwise.","Flashbulb memories feel vivid but change over time. Confidence still isn't proof of accuracy."],"nowj":["目撃者は見たことにとても自信があるが、動画では別のことが映っている。","フラッシュバルブ記憶は鮮明に感じるが、時とともに変わる。自信は今も、正確さの証拠ではない。"]},
+  "las340u3": {"now":["Memory competitors use imaginary buildings to recall long lists.","The memory palace links items to places, and Ricci brought it to Ming China. It still works for memorizing."],"nowj":["記憶の競技者が、想像の建物を使って長いリストを思い出す。","記憶の宮殿は項目を場所に結びつけ、リッチがそれを明の中国に伝えた。今も、暗記に効く。"]},
+  "las340u4": {"now":["Families keep shared memories alive through photo albums and stories.","Halbwachs said memory depends on social groups. Shared memory still lives in communities, not just heads."],"nowj":["家族が、アルバムや話で共有の記憶を保つ。","アルヴァックスは、記憶は社会の集団にかかっていると言った。共有の記憶は今も、頭の中だけでなく共同体に生きる。"]},
+  "las340u5": {"now":["Neighboring countries mark the same date with different meanings.","Societies remember through calendars, and one day can carry different memories. Public holidays still shape national memory."],"nowj":["となりの国どうしが、同じ日付をちがう意味で記念する。","社会は暦を通して記憶し、1つの日がちがう記憶を運ぶことがある。祝日は今も、国の記憶を形づくる。"]},
+  "las340u6": {"now":["A city debates what to do with an old building tied to a painful past.","Nora's sites of memory include places, objects and rituals. Such places still anchor how we remember."],"nowj":["市が、つらい過去に結びつく古い建物をどうするかを議論する。","ノラの記憶の場には、場所、物、儀式がふくまれる。そうした場所は今も、記憶の仕方をつなぎとめる。"]},
+  "las340u7": {"now":["You notice small brass plaques in the pavement with names of victims.","Stolpersteine and counter-monuments make memory personal and everyday. Small memorials still invite reflection."],"nowj":["歩道に、犠牲者の名前を記した小さな真ちゅうの板があるのに気づく。","つまずきの石や対抗記念碑は、記憶を身近で日常のものにする。小さな記念碑は今も、ふり返りをうながす。"]},
+  "las340u8": {"now":["A government reopens records of past violence and apologizes to families.","Truth commissions in South Africa and Jeju sought healing through acknowledgment. Telling the truth still helps societies move forward."],"nowj":["政府が過去の暴力の記録を再調査し、遺族に謝罪する。","南アフリカや済州の真相究明は、認めることを通じて癒やしを求めた。真実を語ることは今も、社会が前に進む助けになる。"]},
+  "las340u9": {"now":["Teachers from two countries write a shared history textbook.","Joint textbooks show different national views side by side. Cross-border history still builds understanding."],"nowj":["2つの国の先生が、共通の歴史教科書を書く。","共同教科書は、ちがう国の見方を並べて示す。国境をこえた歴史は今も、理解を育てる。"]},
+  "las340u10": {"now":["Young people train to retell the stories of aging witnesses.","When last witnesses die, successors carry their stories on. Oral history still preserves ordinary voices."],"nowj":["若者が、年老いた証人の話を語り継ぐための訓練を受ける。","最後の証人が亡くなると、伝承者が話を受け継ぐ。オーラルヒストリーは今も、ふつうの人の声を残す。"]},
+  "las340u11": {"now":["Archivists digitize old records so anyone can search them online.","The Joseon Annals were kept even from kings to protect honest records. Independent archives still protect truth."],"nowj":["記録保管の担当者が、古い記録をデジタル化してだれでもネットで検索できるようにする。","朝鮮王朝実録は、正直な記録を守るため王にも見せなかった。独立した記録は今も、真実を守る。"]},
+  "las340u12": {"now":["Someone asks a search engine to remove old news about them.","The right to be forgotten balances privacy with public memory. Online memory still raises new questions."],"nowj":["人が検索エンジンに、自分についての古いニュースを消すよう求める。","忘れられる権利は、プライバシーと公の記憶のつり合いをとる。ネットの記憶は今も、新しい問いを生む。"]},
+  "las340u13": {"now":["At a concert, you film every song and remember less of the night.","Henkel found photographing objects reduced memory of them. Attention still matters more than recording."],"nowj":["コンサートで全曲を撮影し、その夜のことをあまり覚えていない。","ヘンケルは、物を撮影するとその記憶が減ると見つけた。記録より注意のほうが今も大事だ。"]},
+  "las340u14": {"now":["Someone who can't forget past hurts struggles to move on.","Borges's Funes remembered everything and couldn't think. Forgetting is still part of healthy memory."],"nowj":["過去の傷を忘れられず、前に進めない人がいる。","ボルヘスのフネスはすべてを覚えていて、考えることができなかった。忘れることは今も、健全な記憶の一部だ。"]}
+});
