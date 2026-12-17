@@ -614,3 +614,229 @@ TW_EDR('lin110', '2027-03', {
     2: ["ユネスコがきわめて深刻な危機にある言語にあげたのは？","済州島のことば",["英語","現代ヘブライ語","スペイン語"],"ユネスコは2010年、話す若い人が少ないので、済州語を「極めて深刻な危機」にあると分類した。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('lin110', '2027-03', {
+  "lln1": { q: {
+    3: "Because only written language really matters, and speech is just a careless copy of the proper written form found in good books",
+    4: "Grammar exists only in textbooks and in the standard language, so a dialect is simply a set of mistakes people have learned"
+  }, x: {
+    0: "People cannot learn a second language as adults, which shows that speech, like walking, is fixed by biology from the day we are born",
+    1: "Nothing is wrong: island languages never change, so a language without modern words cannot express modern ideas or complex thoughts at all",
+    2: "Only the word \"human,\" since sign languages use the hands instead of the voice and therefore cannot be a real symbolic system at all"
+  } },
+  "lln2": { q: {
+    0: "The n at the end is too quiet, so listeners mishear the first sound.",
+    2: "The letters are written wrongly, so the listener imagines a foreign spelling.",
+    3: "Because single sounds never matter at all in English, and listeners only pay attention to the melody of a sentence, not to its words or meaning",
+    4: "Say only the final d much louder and longer, so that the listener cannot miss it at the end of the word"
+  }, x: {
+    0: "It only applies to French, so it has nothing to do with English vowels or with the way English is taught to learners today",
+    1: "Never practice vowels at all, because your native vowel habits are fixed by adulthood and will not change however much you listen"
+  } },
+  "lln3": { q: {
+    3: "Because they are mistakes in grammar that teachers should correct, since every word must be said in full in proper English speech"
+  }, x: {
+    0: "That the student is very confident and is trying to lead the interview like a manager",
+    1: "Linking happens only in writing, not in speech, so the learner is joining words that native speakers always keep separate in conversation"
+  } },
+  "lln4": { q: {
+    3: "Because it removes the need to pause at all, so the speaker can finish quickly before nerves take over",
+    4: "Hold your breath while you speak, so the voice has no moving air and cannot shake at the start of the talk"
+  }, x: {
+    1: "Talk only while breathing in, so that the passive out-breath is saved for resting between sentences and the throat can stay relaxed"
+  } },
+  "lln5": { q: {
+    3: "Because their teachers taught them the grammar of Spanish in class, and they copied that grammar into the sign language they used",
+    4: "Nobody will speak at all, because young children cannot learn a mixed jargon properly"
+  }, x: {
+    0: "It shows that adults invent all languages, since the twins' parents must have taught them the secret words on purpose",
+    1: "Grammar was taught from a textbook to later signers, so they used it more often than those who came early"
+  } },
+  "lln6": { q: {
+    0: "A kind of soft toy that children play with",
+    3: "Because the child is copying adults, who also say \"mouses\" when they speak quickly and do not pay attention to the rules",
+    4: "Scold the child for every mistake right away, so that the wrong forms do not become a habit that lasts for years"
+  }, x: {
+    0: "Both come from copying adults, who often use these forms in quick everyday speech",
+    1: "Whether the child can read the new word aloud and spell it correctly on paper"
+  } },
+  "lln7": { q: {
+    0: "Read simple words aloud and point to the right picture",
+    1: "They lose all their hearing for sounds from other languages for good.",
+    2: "Babies cannot learn new sounds after six months, whatever method is used.",
+    3: "Because their ears are slowly damaged by everyday noise, so they lose sounds that they hear only rarely",
+    4: "Use only written Korean cards and wait until school, since sounds are best learned with letters"
+  }, x: {
+    0: "Mandarin sounds are much easier than English sounds, so any group could keep them if the sessions were long enough",
+    1: "Werker found that babies hear nothing clearly at all before twelve months, so there is no range left to narrow"
+  } },
+  "lln8": { q: {
+    0: "It had no grammar at all, only lists of words.",
+    3: "Because languages never borrow words from each other, so any similar words must show a family link, and more evidence is simply not needed at all",
+    4: "The match is pure coincidence, since twenty words are too few to show anything about two languages"
+  }, x: {
+    0: "Halhed never existed; his name was made up much later by historians to tell a better story",
+    1: "Average the two dates and use 1791, since the true year is probably somewhere in the middle of the two given years"
+  } },
+  "lln9": { q: {
+    2: "Shapes have no names until people agree on them by vote.",
+    3: "Because other alphabets have no letters at all, so those people could only judge the shapes without any writing to confuse them"
+  }, x: {
+    0: "The effect exists only among English speakers who learned the Latin alphabet, so the other results must all be errors",
+    1: "Both support nature only, since all words in every language come from natural links between sounds and meanings"
+  } },
+  "lln10": { q: {
+    0: "To make writing harder for ordinary people, so that only officials could keep records",
+    1: "Numbers used for counting the strokes in each letter",
+    2: "It becomes a vowel that is written below the line.",
+    3: "Because it uses small pictures of animals and everyday objects, so each letter is a little drawing of one whole word",
+    4: "Teach only the Chinese characters first, since Hangul letters were copied from them and make sense only after learning them"
+  }, x: {
+    0: "As proof that Hangul came from Latin letters, since Hulbert lived later than Sejong and therefore knew more sources about it",
+    1: "Did Hulbert like Korea and its people, and did he speak Korean well enough to judge its history and its writing?"
+  } },
+  "lln11": { q: {
+    1: "Loud voices and clear, direct orders",
+    2: "A kind of sound in the speaker's voice",
+    3: "Because grammar requires it, and every sentence has a hidden second meaning that must always be found",
+    4: "She did not actually go to the restaurant at all, and only drove past it on the way home"
+  }, x: {
+    0: "It is used only in writing, so that a speaker can later show the exact words to others and prove that nothing wrong was said",
+    1: "Because \"glory\" is a difficult and old-fashioned word, and most listeners today simply do not know its real meaning in the dictionary"
+  } },
+  "lln12": { q: {
+    0: "With colors and the names of the nearby trees",
+    3: "Because only one language really exists in the world, and all the others are simply different ways of writing it",
+    4: "Both groups make random rows, because three toys are far too few to show any real pattern in the results"
+  }, x: {
+    0: "English invented the word kangaroo first, and the local language later borrowed it back from the English settlers who arrived on ships",
+    1: "Local people had no point of view of their own, so the outsiders' written records are the only fully reliable history that we have"
+  } },
+  "lln13": { q: {
+    3: "Because dictionaries never change once they are printed, so they keep the language exactly as it was",
+    4: "Words never change their meaning in a healthy language, so the older relative is right that this new use is simply a mistake"
+  }, x: {
+    0: "The word \"prude\" never really changed its meaning at all, so the whole story is simply a mistake made by the writer of the old book about words",
+    1: "Languages stopped changing in 1922, so the long debate about decay was finally settled for good by his book on English"
+  } },
+  "lln14": { q: {
+    1: "Dictionaries delete them when too few people still use them.",
+    2: "English, in some small villages",
+    3: "Because only children could read the old religious texts, and the adults had already forgotten how to read the Hebrew letters long before",
+    4: "Ban the national language in the town completely, so that everyone is forced to use only the local dialect at school, at work and at home"
+  }, x: {
+    0: "Railway tickets cannot be bought in any language at all, so Herzl's view about everyday life was correct in the end, as later history showed",
+    1: "It proves that Herzl never wrote the book himself, since another writer described a very different situation in exactly the same years",
+    2: "Only English borrows words from other languages, so a revived language must stay pure and unchanged in order to survive"
+  } }
+}, {
+  "lln1": { q: {
+    0: "どの文が正しくて、どの文がまちがっていて悪いのか、いつも決めること",
+    3: "本当に大事なのは書きことばだけで、話しことばは、よい本にある正しい書き方を不注意にまねたものにすぎないから",
+    4: "文法は教科書と標準語にしかないので、方言は、人が覚えてしまったまちがいの集まりにすぎない"
+  }, x: {
+    0: "大人は第二言語をまったく学べないので、話すことも歩くことと同じく、生まれた日から体で決まっていると分かる",
+    1: "まちがいはない。英語にはすべての語がそろっていて、語のない言語は新しい考えをあらわせないので、やはり原始的だと言える",
+    2: "「人だけの」の部分だけ。手話は声でなく手を使うので、記号のしくみとは言えないから"
+  } },
+  "lln2": { q: {
+    0: "母音が長すぎて、最初の音がそのぶんぼやけてしまうから。",
+    2: "つづりの文字がまちがっていて、聞き手が外国の字を思いうかべるから。",
+    3: "リズムを直すとつづりも自然に変わり、聞き手は語の文字を思いうかべながら聞くので、正しいつづりの音に聞こえるから",
+    4: "どの音節も同じ長さで、最後の d だけをはっきり強く言い、聞きのがされないようにする"
+  }, x: {
+    0: "今の教え方とはまったく反対で、今では母音の長さはあとの子音とは関係がないと考えられ、どの語でも同じ長さで言うように教えている",
+    1: "母音はけっして練習しない。大人になると母語のくせは固まっていて、どれだけ聞いても変わらないから"
+  } },
+  "lln3": { q: {
+    0: "どの語でも同じように声が上がり、すべての語がはっきり分かれて聞こえる。",
+    3: "文法のまちがいで、正しい英語ではどの語もいつも全部はっきり言わなければならないから"
+  }, x: {
+    0: "面接官に命令をして、話を自分の思うとおりに進めようとしているという印象",
+    1: "学ぶ人には頭の中の音の型がまったくなく、だから1つ1つの音をばらばらに出すことしかできない"
+  } },
+  "lln4": { q: {
+    3: "長く吐くと、話すときに使う言語が、母語から外国語に自然に切りかわってくれるから",
+    4: "声がふるえないように、話しているあいだはずっと息を止めておき、できるだけ速く最後まで一気に言い切る"
+  }, x: {
+    0: "のどにいたみを感じる。それは、音を出すことが、のどと体にとってもともと悪いことを示している",
+    1: "のどだけを使って短く速く吸い、話すあいだは、のどの力で息を強くおし出しつづける"
+  } },
+  "lln5": { q: {
+    3: "先生が教室でスペイン語の文法をていねいに教え、年下の子どもたちがその文法を、手話にそのままうつして使ったから",
+    4: "子どもたちはいくつもの言語がまざったことばを覚えられないので、次の世代ではだれも話さなくなる"
+  }, x: {
+    0: "双子はふつうのことばを学ぶことができないという証拠で、2人だけでいると、人の言語の力がすっかりなくなることを示すから",
+    1: "文法は教科書で教えられ、あとの世代のほうが学校の授業でそれをずっと長い時間習ったから"
+  } },
+  "lln6": { q: {
+    0: "本物の英語で、小さな茶色の鳥をさす名前",
+    3: "子どもがまわりの大人をまねているから。大人も速く話すときは \"mouses\" と言うことが多い",
+    4: "まちがえるたびにすぐにしかり、正しい形で言えるようになるまで、何回も同じ文をくり返させる"
+  }, x: {
+    0: "どちらも、まわりの大人がふだん速く話すときの言い方を、そのまままねたもの"
+  } },
+  "lln7": { q: {
+    1: "大人と同じように、もう完全な文で話しはじめる。",
+    2: "赤ちゃんはどの方法でも新しい音を学べず、大人だけが中国語の音を学べると分かった。",
+    3: "毎日の騒音で耳が少しずついたんでいき、めったに聞かない音から順に聞こえなくなるから",
+    4: "音は文字といっしょに学ぶのがいちばんなので、学校に入るまで待ち、それから読み書きで教える"
+  }, x: {
+    0: "中国語の音は英語よりずっとやさしいので、時間さえ長ければ、どのグループでも同じように保てたはずだ"
+  } },
+  "lln8": { q: {
+    0: "文法がまったくなく、語の長い一覧しかなかった。",
+    3: "言語はけっしてほかの言語から語を借りないので、似た語があれば親族のしるしで、それ以上の証拠はいらないから",
+    4: "20語ではとても少なすぎるので、これはただの偶然の一致だと考えるべきだ"
+  }, x: {
+    0: "ハルヘッドは実在しない人で、あとで歴史家が話をおもしろくするために作った名前だから",
+    1: "いつも古い本のほうを信じて、そこに書かれている年を、そのまま自分のノートやレポートに写す"
+  } },
+  "lln9": { q: {
+    3: "ほかの文字には字の形がまったくないので、文字にまどわされずに形だけを判断できるから",
+    4: "どちらの名前でも同じ。音は、気持ちや味のイメージをまったく運ばないものだから"
+  } },
+  "lln10": { q: {
+    0: "中国の文字を使うのをやめて、西洋のラテン文字をそのまままねるため",
+    1: "字を書く順番を表す小さな数字",
+    2: "線の下に書く、新しい長い母音になる。",
+    3: "動物や道具の小さな絵を使い、1つの字が1つの語をまるごと表すから",
+    4: "ハングルは漢字から作られたので、先に漢字だけを教え、そのあとで2つの形をくらべさせて覚えさせる"
+  }, x: {
+    0: "世宗大王が出した公式の説明で、もとの1446年の文書とまったく同じ内容",
+    1: "彼の本は何ページあり、何部売れて、どの国で出版され、何語に訳され、どれだけの人に読まれたか"
+  } },
+  "lln11": { q: {
+    2: "声の高さや強さなど、話し手の音の一種",
+    3: "文法がそうさせるから。どの文にも、かならずかくれた2つめの意味があり、聞き手はそれを毎回見つけなければならないので",
+    4: "レストランにはじっさいには入らず、帰りにその前を車でちょっと通っただけ"
+  }, x: {
+    0: "遠回しな言い方は書きことばでしか使わない。あとで正確な文をほかの人に見せて、何も悪いことを言っていないと証明できるようにするため",
+    1: "\"glory\" はむずかしくて古い語で、今のほとんどの聞き手が辞書の意味を知らないから"
+  } },
+  "lln12": { q: {
+    0: "色や近くの木の名前で",
+    1: "今の時刻と、今日の日づけ",
+    3: "本当は世界に言語は1つしかなく、ほかはみなその書き方がちがうだけだから",
+    4: "どちらのグループも順番をまったく気にせず、でたらめにおもちゃを並べ直してしまう"
+  }, x: {
+    0: "英語がカンガルーという語を最初に作り、あとで土地の言語が、船で入ってきた英語からその語を借りた",
+    1: "歴史の資料はいつも中立で正確なので、それをだれがどんな立場で書いたのかを考える必要は、まったくない"
+  } },
+  "lln13": { q: {
+    4: "健全な言語では語の意味はけっして変わらないので、年上の親せきの言うとおり、この新しい使い方はただのまちがいだ"
+  }, x: {
+    0: "言語学者は語の歴史をまったく研究しないので、この話についてはそもそも何の意見ももたないし、説明もしない",
+    1: "言語は1922年に変わるのをやめたので、衰退についてのこの長い論争は、彼の本で最後に決着がついた"
+  } },
+  "lln14": { q: {
+    1: "使う人が少なくなると、辞書がそのことばを自動的に消してしまうから。",
+    3: "子どもしか古い宗教の文書を読めず、大人たちはずっと前に、ヘブライ語の字の読み方を、もうすっかり忘れてしまっていたから",
+    4: "町で国の言語を完全に禁止し、学校でも仕事でも家でも、みなが地元の方言しか使えないように、決まりで強制する"
+  }, x: {
+    0: "鉄道の切符はどの言語でも買えないので、ヘルツルの予想は、ふだんの暮らしについては最後には正しかったと、のちの歴史で分かった",
+    1: "同じころに、べつの人がまったくちがう様子を書いているので、ヘルツルがじつは自分でその本を書かなかったという証拠になるから",
+    2: "語をほかの言語から借りるのは英語だけなので、よみがえったことばは純粋なまま、何も新しく変えずにいるべきだ"
+  } }
+});

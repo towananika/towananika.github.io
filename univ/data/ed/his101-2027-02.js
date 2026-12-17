@@ -362,3 +362,227 @@
   TW_EDG(ID, ED, [null, 'Explain what made humans different, and compare how farming and cities began in different places', null, 'Explain how fossil fuels changed life, and evaluate choices for a planet that humans now shape'],
     [null, '人間らしさを説明し、農業と町が各地でどう始まったかをくらべられる', null, '化石燃料が暮らしをどう変えたか説明し、人間が形づくる地球のための選択を評価できる']);   // 学習目標の言い方を上げる（2026-12-12 カード「目標の言い方も上げる」。前の版の学生には前の目標）
 })();
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('his101', '2027-02', {
+  "lhi1": { q: {
+    4: "Their explosions ended the Big Bang and made the young universe cool down enough for the Earth to form."
+  }, x: {
+    0: "How old is the ring, and which volcano on Earth made the gold inside it long ago?",
+    1: "Iron was made inside the Earth's hot core, and it rose up into our food and blood through volcanoes over millions of years.",
+    2: "It burned up all of its iron and carbon very quickly, so nothing heavy is left inside it now."
+  } },
+  "lhi2": { q: {
+    0: "Forgetting old ideas quickly so that each generation can start fresh on its own",
+    2: "Better spears and stronger hunting tools",
+    4: "Humans stopped using simple tools, so each new person had to invent everything alone."
+  }, x: {
+    1: "Both groups improve by exactly the same amount, because practice alone is what makes people better at puzzles."
+  } },
+  "lhi3": { q: {
+    1: "Writing disappeared because people were too busy in the fields.",
+    2: "Cities came long before farming and made people start growing food.",
+    4: "People stopped trading with each other, so each family had to keep whatever it could grow alone."
+  }, x: {
+    0: "Farming made everyone equal, and fast growth always does the same today",
+    1: "People stop storing food and go back to hunting, since the extra grain spoils too quickly to keep."
+  } },
+  "lhi4": { q: {
+    1: "In the spring, at about the same time as the first plants",
+    2: "It shows that humans are very old and were there from the start.",
+    3: "Only the last week, since the most recent memories always feel the biggest",
+    4: "It proves humans came first, before the stars and planets were made."
+  }, x: {
+    0: "Yes: they are both in December, so they must have lived at the same time and sometimes met each other.",
+    1: "About 5 meters, roughly a tenth of the whole wall"
+  } },
+  "lhi5": { q: {
+    0: "Large sea animals that pile up their shells over time",
+    2: "It had no effect on life at all; it only changed the color of the sky.",
+    3: "The planet has no water at all, so nothing can live there",
+    4: "Humans and animals used it up as fast as it was made."
+  }, x: {
+    0: "We cannot say anything about oxygen, since no one was there to see",
+    1: "Fresh air slowly leaked in through the glass of the jar, so the candle could burn again."
+  } },
+  "lhi6": { q: {
+    0: "Gold coins and old dinosaur bones",
+    1: "It is made only by dinosaurs, so it shows where they lived.",
+    3: "Vote among famous scientists and accept whatever most of them decide"
+  }, x: {
+    0: "Decide that it must be from an asteroid, since that is the most famous explanation for such layers",
+    1: "Some small mammals at that time really did eat dinosaur eggs, and fossils of them have been found, which proves that the slow-decline story is correct."
+  } },
+  "lhi7": { q: {
+    1: "They already had metal tools, cars and written books.",
+    2: "The cave was much too cold and dark for most of the visitors to enjoy.",
+    4: "They show that humans already had large farms and kept many animals there."
+  }, x: {
+    0: "It must be a modern fake, since no one so long ago could have made such fine lines",
+    1: "People lived in the darkest rooms because those rooms were the safest from wild animals."
+  } },
+  "lhi8": { q: {
+    0: "It is made entirely of gold and silver from distant lands.",
+    2: "Textbooks are always correct, so new finds should be ignored."
+  }, x: {
+    0: "Neither idea can ever be tested, so the question is not worth asking"
+  } },
+  "lhi9": { q: {
+    0: "Love poems and songs written for kings and queens",
+    1: "They were bored and wanted to write stories.",
+    2: "It made people forget faster, since they stopped remembering.",
+    3: "They will write poems about the snacks first, since people always write for fun before writing records",
+    4: "He invented cuneiform and taught it to the whole city himself."
+  }, x: {
+    1: "Writing was invented only for poetry, myths and religious songs at the temple."
+  } },
+  "lhi10": { q: {
+    1: "Rats did most of the farm work in the empty fields.",
+    2: "Wages and power never change, whatever a disease does to people.",
+    4: "Money had disappeared, so wages had to be paid in bread."
+  }, x: {
+    0: "Kings were not real people, so they could not change any history",
+    1: "Blaming and expelling foreigners, since outsiders were thought to carry the plague"
+  } },
+  "lhi11": { q: {
+    0: "A German Bible printed long ago with carved wooden blocks",
+    1: "Europe had no paper at all, so printing was the only way to make books there.",
+    3: "Printing did not matter anywhere, because most people in both places could not read at all",
+    4: "Chinese books were much longer than European books, so more type was used."
+  }, x: {
+    0: "Only handwritten copies, made slowly and carefully by trained experts",
+    1: "Korea had no paper at all, and Europe had many more temples where monks could set the metal type by hand every single day."
+  } },
+  "lhi12": { q: {
+    0: "A large bank in Spain that lent money to the explorers who sailed west across the ocean to the Americas",
+    2: "Nobody shared any food at all, so both sides went hungry for years.",
+    3: "The menu is right, since chili peppers have always grown in Korea",
+    4: "They had eaten too much of the new sugar, which weakened their bodies."
+  }, x: {
+    0: "Only whether it tastes good, since tasty crops always spread safely to new lands"
+  } },
+  "lhi13": { q: {
+    0: "They come from the Moon and fall to Earth inside rocks, which then get buried underground.",
+    2: "It makes food disappear from the shops and the oceans dry up.",
+    3: "Use more steam engines, which are older, simpler and cheaper to run",
+    4: "Coal glows brightly like the Sun when it burns, so the fire looks just like real sunlight."
+  }, x: {
+    0: "They had no benefits at all, and every factory ever built with them was simply a mistake from the start"
+  } },
+  "lhi14": { q: {
+    1: "The age of the dinosaurs, long before any humans had existed",
+    3: "Nothing, the headline is correct; the vote showed that humans have very little effect on Earth",
+    4: "It made space travel cheap, so many more people could go and see the Earth."
+  }, x: {
+    0: "Which mall brand is the most popular in town, and how many shops and parking spaces it will have?",
+    1: "Only asteroids and volcanoes can cause big changes to a whole planet, so humans are far too small to matter and should not worry about it.",
+    2: "The IPCC says the planet is actually cooling, so the news is far too worried about human influence on climate."
+  } }
+}, {
+  "lhi1": { q: {
+    2: "磁力と風",
+    3: "重力はいつも熱よりずっと弱く、ものの形を変えられない",
+    4: "その爆発でビッグバンが終わり、宇宙が冷えて、地球がまわるのが速くなり、生命が生まれやすくなったから。"
+  }, x: {
+    0: "その指輪はいつごろ作られたのか、そしてどの火山が中の金をつくったのか？",
+    1: "鉄は地球の熱い中心でつくられ、何百万年もかけて火山からわき上がり、土と食べ物を通って、わたしたちの血に入った。",
+    2: "とても遠くにあるので、今の望遠鏡では、中にある炭素や鉄がよく見えないだけだから。"
+  } },
+  "lhi2": { q: {
+    0: "古い考えを早く忘れ、どの世代も自分たちだけで一から新しく始めること",
+    2: "よりよい槍と強い狩りの道具",
+    4: "人間がかんたんな道具を使わなくなり、一人ひとりが全部を自分で考えるようになったから。"
+  }, x: {
+    0: "人が少ないほど一人ひとりがよく考えるので、前より速く技術がふえていく",
+    1: "パズルがうまくなるのは練習の回数だけで決まるので、どちらのグループも同じだけよくなる。"
+  } },
+  "lhi3": { q: {
+    2: "都市が農業よりずっと先にでき、都市の人が食べ物を育てはじめた。",
+    3: "食べ物をさがして、村全体で毎週ちがう場所へ移動しなければならなくなる",
+    4: "まだお金がなかったので、人びとがおたがいに品物を交換するのをやめ、それぞれの家族が自分の分だけを持ったから。"
+  }, x: {
+    0: "農業は全員を平等にしたので、速い成長も今の町の人をみな平等にする",
+    1: "あまった穀物はすぐにくさるので、みんなが畑をやめて狩りにもどる。"
+  } },
+  "lhi4": { q: {
+    1: "春、地球で最初の植物が生えたのと同じころ",
+    2: "人間がとても古く、宇宙のはじまりからずっとそこにいたことを示している。",
+    3: "最後の1週間だけ。いちばん最近の思い出ほど、いつも大きく感じるから",
+    4: "宇宙を実際よりずっと若く見せて、長い時間を短く感じさせるから。"
+  }, x: {
+    0: "はい。どちらも同じ12月にいるので、同じ時代に生きていて、ときどき出会っていた",
+    1: "およそ5センチ。手のひらくらいの長さ"
+  } },
+  "lhi5": { q: {
+    0: "何千年も岩にぶつかり続けて形を作った海の波",
+    2: "海と空の色を変えただけで、生きものには何の影響もなかったから。",
+    3: "その惑星には水がまったくないので、どんな生きものもそこにはいない"
+  } },
+  "lhi6": { q: {
+    0: "金貨と、大きな恐竜の古い骨のかけら",
+    1: "どの岩にも同じだけあるので、層の年代を測りやすいから。",
+    3: "あまりにおどろくような考えなので、証拠を見る前にすぐに退ける"
+  }, x: {
+    0: "どの説明がいちばん好きかを周りの人に聞いて、いちばん多かったものに決める",
+    1: "小さな恐竜やほにゅう類もいて、卵を食べるほにゅう類がいたことが化石から分かっている。だから、ゆっくり絶滅したという説明が正しい。"
+  } },
+  "lhi7": { q: {
+    1: "何も想像できず、見たものをそのままうつしただけだった。",
+    2: "絵の一部がぬすまれ、外国でこっそり売られてしまったから。",
+    3: "寺を永遠に閉じて、だれにも何も見せないようにし、写真も残さない"
+  }, x: {
+    0: "肉や魚を切るための、ふつうの毎日の台所の道具だった",
+    1: "絵は、水が岩を流れるうちにぐうぜんできたもので、人が描いたものではない。"
+  } },
+  "lhi8": { q: {
+    0: "すべてが遠い国から運ばれた金と銀でできていること。",
+    2: "教科書はいつも正しいので、新しい発見はみな無視してよい。"
+  }, x: {
+    0: "ひとりめの考えが正しいと、もうはっきりと証明されている"
+  } },
+  "lhi9": { q: {
+    0: "王と王妃にささげた美しい恋の詩",
+    1: "たいくつで、楽しい物語を書いて、みんなで読み合いたかったから。",
+    2: "数を数えることだけに使われ、知識はひとつも残らなかった。",
+    3: "まず、みんなで好きなおやつについての詩を書きはじめる",
+    4: "ウルクの町を治めた、いちばん有名で強い王だったから。"
+  } },
+  "lhi10": { q: {
+    1: "ネズミが畑の仕事をたくさん手伝ってくれるようになったから。",
+    2: "疫病は多くの人の命をうばっても、社会のしくみにはまったく影響しない。",
+    4: "国じゅうからお金がすっかり消えてしまい、はらえなくなったから。"
+  } },
+  "lhi11": { q: {
+    0: "ほった木の板で刷られた、ドイツでいちばん古い手書き風の聖書",
+    3: "印刷はどこでも大事ではなかった。どちらの国でも、ほとんどの人が字を読めなかったから",
+    4: "中国の本がヨーロッパの本よりずっと長く、ページが多かったから。"
+  }, x: {
+    0: "読むのは役人だけに許し、写しのまちがいを前もって防ぐ",
+    1: "金属活字は、アジアのどのことばにも使うことができず、しかも韓国では紙がとても高くて、本を作るお金がなかったから。"
+  } },
+  "lhi12": { q: {
+    0: "スペインとアメリカ大陸のあいだで、大きな船で運んだ金と銀だけを取引したこと",
+    2: "トマトがヨーロッパに着くと、なぜか毒に変わってしまった。",
+    3: "メニューは正しい。トウガラシは2000年前から、ずっと韓国の畑で育っていたから",
+    4: "新しく来たさとうを食べすぎて、体がとても弱ってしまったから。"
+  }, x: {
+    0: "おいしいかどうかだけ。おいしい作物は、いつも安全に新しい土地へ広がるから"
+  } },
+  "lhi13": { q: {
+    0: "月の岩から来て、地面のふかいところにうまったものだから。",
+    2: "食べ物がなくなり、海の水がかわいてしまうこと。",
+    3: "古くてかんたんで安い蒸気機関を、工場でもっとたくさん使う",
+    4: "工場の蒸気機関が石炭を燃やすときに、太陽のように明るい新しい光を作るから。"
+  }, x: {
+    0: "問題はまったくなく、人類にとっては、いつもいいことだけをずっともたらしてきた"
+  } },
+  "lhi14": { q: {
+    1: "人間が生まれるよりずっと前の、恐竜の時代",
+    3: "人新世はもう正式な区分になったので、見出しが言っていることは逆になっている",
+    4: "月が青いことをはじめて示し、世界じゅうの人びとをおどろかせたから。"
+  }, x: {
+    0: "湿地の写真は何枚あるか？モールには店がいくつ入り、駐車場は車何台分あるのか？",
+    1: "地球の気候を変えられるのは火山と小惑星だけで、人間の活動は小さすぎて、惑星全体の変化とはまったく関係がない。",
+    2: "IPCC はこの問いをまだ調べておらず、人間の影響についてはっきりした答えを何も出していない。"
+  } }
+});
