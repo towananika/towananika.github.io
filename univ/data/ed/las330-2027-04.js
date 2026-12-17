@@ -1038,3 +1038,228 @@
   Object.entries(D).forEach(([u, v]) => { map[u] = Object.assign({}, v.f, { hw: { rd: v.rd, px: v.px, pm: PM }, hwj: { rd: v.rdj, px: v.pxj, pm: PM } }); });
   TW_EDF(ID, ED, map); TW_EDR(ID, ED, pick('r'), pick('rj')); TW_EDW(ID, ED, pick('w'), pick('wj')); TW_EDX(ID, ED, pick('x'), pick('xj')); TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las330', '2027-04', {
+  "las330u1": { q: {
+    0: "A involves uncertainty, because failure is still possible in any single case, while B involves risk, because the new technology has been carefully tested in the laboratory first",
+    1: "People enjoy not knowing the odds, so they always choose the urn with the unknown mix of balls",
+    2: "Never decide anything quickly, and always wait until the full facts are known"
+  }, x: {
+    0: "Champagne bottles never burst in a well-run cellar, so the only real uncertainty comes from the weather of each year's harvest",
+    2: "Governments forbid insurance against business losses, so business people must carry every kind of risk themselves, whether it can be measured or not"
+  } },
+  "las330u2": { q: {
+    0: "Points that are already won cannot be counted fairly, because each point is worth a different amount",
+    1: "2 to 1 in favor of A, by points",
+    3: "Asked a judge to decide the split, based on which player had played more fairly up to that point",
+    4: "It made gambling illegal everywhere, so people stopped thinking about the future at all"
+  }, x: {
+    0: "64 to the first player, because he is ahead in the game, and nothing at all to the other player who is behind"
+  } },
+  "las330u3": { q: {
+    0: "Everyone avoids all risks completely, so no one ever has to pay for anyone else's losses",
+    2: "When many people join the pool at once, so there is too much money in it",
+    3: "A life table that shows how long the people in each village are expected to live on average",
+    4: "Everyone pays the same amount anyway, so it does not matter who joins the pool"
+  }, x: {
+    0: "He agreed with them and said that the premium should equal the full £100, so that insurers would never lose money on any ship that sailed from Jamaica",
+    1: "Sickness and accidents are far too rare to insure at all, so no company could ever collect enough premiums from enough people to pay for them properly"
+  } },
+  "las330u4": { q: {
+    0: "A small bacteria that causes disease in one person out of a million",
+    2: "Replacing doctors when patients choose their treatment in hospital",
+    4: "They measure money, not risk, so they tell you only how much an activity costs to do"
+  }, x: {
+    0: "To show that the bills of mortality were useless and that no one should read them, since all the numbers in them were made up by the parish clerks",
+    1: "Chronic risks are drawn only once in a whole lifetime, so a lifetime of smoking is safer than one single scuba dive"
+  } },
+  "las330u5": { q: {
+    1: "Road deaths fell sharply, because people stayed at home and did not travel at all",
+    2: "Who is to blame for making me afraid in the first place?",
+    3: "Terrorism and other rare, frightening events in the news"
+  }, x: {
+    0: "Travel patterns did not change at all, and the number of cyclists and underground riders on the roads stayed exactly the same as before the attacks",
+    1: "Bicycle casualties doubled in Madrid, because everyone moved from the trains to bikes at once"
+  } },
+  "las330u6": { q: {
+    2: "They use no data at all and rely only on their own feelings",
+    3: "Four out of ten forecasters in the office expect rain to fall this afternoon somewhere in the Tokyo area"
+  }, x: {
+    0: "Madeira kept no statistics on its visitors at all, so there was simply no number for him to use in making his decision, whatever class he belonged to",
+    1: "Pennies are always biased towards tails, so a belief of one half in heads is always too high in every single toss, however many times we throw"
+  } },
+  "las330u7": { q: {
+    1: "Weather conditions on the day of an accident, such as wind and heavy rain",
+    2: "Nothing could be learned from it, because it was only bad luck on that one day.",
+    4: "By removing pilots from the cockpit and letting computers fly the plane"
+  }, x: {
+    0: "That the plant’s control room was far too small for the many visitors who came to see it each week, and that a much larger room with more windows should be built at once for the school groups",
+    1: "The accident was caused only by an earthquake that no one could have predicted, so neither the operators nor the company nor the designers of the plant were in any way to blame for it."
+  } },
+  "las330u8": { q: {
+    0: "Wait until a large flood actually happens before deciding to spend any money on higher walls or on moving the plant",
+    1: "It was built underground, deep below the coast, where the water of the tsunami could not reach it",
+    2: "Tsunamis never happen near nuclear plants, so the plants are always safe.",
+    3: "Perrow showed that sea walls never work at all, so it does not matter how high or how strong the new wall is built"
+  }, x: {
+    0: "It was caused by sabotage from outside Japan, so neither the company nor the regulators could have foreseen it, prevented it or reduced its effects",
+    1: "No estimate was made at all, and the site was set at sea level to save money, because no tsunami had ever been recorded on that part of the coast before then"
+  } },
+  "las330u9": { q: {
+    0: "One with no extreme values at all, where every result is close to average",
+    2: "\"Who is to blame?\" rather than \"what can we do about it now?\"",
+    3: "Heights have fat tails, so some adults are many times taller than the average"
+  }, x: {
+    0: "Fixed-rate home mortgages sold to many families who could not repay them",
+    1: "About 0.50, the same as one toss of the coin"
+  } },
+  "las330u10": { q: {
+    0: "Prices of all assets always rise together in the long run, whatever they are",
+    1: "Nobody owned any assets in 2008, so there was nothing left to diversify",
+    2: "Floods never affect industry, because factories are always built on high ground",
+    4: "It closed every car factory in Japan by order of the government"
+  }, x: {
+    0: "Keep all the money in cash, since knowing the future with certainty makes investing in any security completely pointless",
+    1: "The average return of the portfolio, because the highest average return always means the lowest risk for the investor who holds it"
+  } },
+  "las330u11": { q: {
+    2: "No one was evacuated at all, so there were no deaths of any kind from the disaster or after it"
+  }, x: {
+    0: "Because only courts may put a value on a life, and government analysts are forbidden by law to do so in any regulation, whatever the size of the risk that is being studied",
+    1: "1 million dollars, fixed forever and never updated, and used only for adults of working age with average incomes in the country"
+  } },
+  "las330u12": { q: {
+    0: "The final answer after all the evidence is in",
+    2: "Searching is useless, so the area should be given up at once",
+    3: "The prior, which must stay at 10 percent whatever the test shows, because a single test can never change a doctor's first estimate at all",
+    4: "He searched randomly in the ocean, area by area, until something was finally found"
+  }, x: {
+    0: "They assumed that the beacons were still working perfectly in 2011, so they ruled out that whole area completely from the new search map"
+  } },
+  "las330u13": { q: {
+    0: "Ignoring the future and planning only for what is happening today in the market",
+    3: "Yes; only the first scenario is true, and all the others are wrong",
+    4: "Avoid learning new skills, because the job market cannot be predicted at all anyway"
+  }, x: {
+    0: "No; they are financial reports of past government spending, used only to check how much money each department used in the previous year.",
+    1: "Assume that the uncertainty does not matter at all and report only one single number as the final answer"
+  } },
+  "las330u14": { q: {
+    0: "Coins are never fair, so you will always lose in the end",
+    2: "The value of a statistical life: the deal is too cheap for someone of her age and income level to accept",
+    3: "Ruin is always small, so it does not really matter at all in the very end."
+  }, x: {
+    0: "It guarantees that he never loses money, because his expected value is always the highest possible, so in the long run he must end up very rich",
+    2: "Large losses are always forgotten more quickly, so they cause less pain than many small ones, even when the total lost is much larger"
+  } }
+}, {
+  "las330u1": { q: {
+    0: "Aは不確実性。まだ失敗がありうるから。Bはリスク。新しい技術は研究室で前もってよく試されていて、失敗の確率がわかっているから",
+    1: "人は知らないことを楽しむので、いつも中身のわからないつぼのほうを、確率がわかっていても選ぶ",
+    2: "決して急いで決めず、すべての事実がそろうまでずっと待つ"
+  }, x: {
+    0: "生産者がどの1本が割れるかに毎回賭けるので、割れることそのものが商売の大きな不確実性になり、もうけの元になるから",
+    2: "国が商売の損失への保険を法律で禁じているので、どんな危険も商売をする人が自分で負わなければならず、取りのぞく方法がないから"
+  } },
+  "las330u2": { q: {
+    1: "点の数で、Aが有利な2対1",
+    3: "すでに取った点の数だけで分け、これから先のゲームの道すじは考えに入れなかった",
+    4: "賭けをすべて違法にして、人が未来のことを考えないようにさせた"
+  }, x: {
+    0: "リードしているので1人めに64ピストルを全部。もう1人には何もわたさない"
+  } },
+  "las330u3": { q: {
+    0: "損失を会員にかくし、だれが被害を受けたかを知らせないようにする",
+    2: "多くの人が一度に加わって、出しあうお金が多すぎるとき",
+    3: "村の人がそれぞれ何歳まで生きるかを、年ごとに数で示した生命表",
+    4: "どうせ全員が同じ額をはらうので、正直でなくてもだれも損をしないから"
+  }, x: {
+    0: "その人たちに同意し、王に船の保険をすべて禁じるよう求めた。保険は商人をなまけさせ、船やつみ荷を大事にしなくさせるだけだから",
+    1: "法律が保険会社にけがや病気の支払いを禁じているので、病気とけがの保険はどの会社も売ることができないから"
+  } },
+  "las330u4": { q: {
+    0: "病気を起こす小さな細菌の一種",
+    4: "すべての人にとって正確な数なので、だれにでもそのまま当てはまるから"
+  }, x: {
+    0: "死亡表がまったく役に立たないことを示し、教区の書記たちが数をでっち上げていたことを、みんなに明らかにするため",
+    1: "どちらのくじも毎日の終わりにかならず捨てられるので、急な危険も長くつづく危険もまったく同じだ"
+  } },
+  "las330u5": { q: {
+    0: "値段と便利さ。工場は自転車より高く、毎日使うものではないので、人は危険を大きく感じる",
+    1: "人が旅行を完全にやめたので、道路の死者は大きくへっていった",
+    3: "テロのようにめったに起きない、おそろしい危険"
+  }, x: {
+    0: "人々がこわがって家にいて出かけなくなったので、自転車も地下鉄もへり、道路での死傷者は前の年より少なくなった"
+  } },
+  "las330u6": { q: {
+    2: "データを使わず、自分の感じだけで予報するので、まちがいが少ないから",
+    3: "地域の40%の場所に雨がふり、残りの60%の場所には、午後のあいだまったくふらないということ"
+  }, x: {
+    0: "ヴェンの時代、肺病の人はそもそも遠くへ旅をしなかったので、マデイラ島に行った人の数の記録が、どこにもまったく残っていなかったこと",
+    1: "硬貨はいつも裏のほうに偏っているので、表が出ると半分信じることは、どの1回でもかならず高すぎることになり、まちがいになるから"
+  } },
+  "las330u7": { q: {
+    1: "事故が起きたその日の、風の強さや雨の量、気温などの天気の条件",
+    2: "何も学べない。その日はたまたま運が悪かっただけで、だれのせいでもないから",
+    4: "飛ぶ便の数を大きく減らして、事故の起きる回数をそのぶん少なくしていった"
+  }, x: {
+    0: "制御室が毎週訪れる多くの見学者にはせますぎるので、学校の見学のために、もっと大きくて窓の多い部屋をすぐに建てるべきで、案内係もふやすべきだということ",
+    1: "事故は予想できない大きな地震だけで起きたので、運転員にも会社にも設計した人にも、国の役所にも、だれにもまったく責任はなかったから"
+  } },
+  "las330u8": { q: {
+    0: "お金をかける前に、大きな洪水が本当に起きるのを待って、そのあとでゆっくり決めればよい",
+    1: "海岸の地下深くに建てたので、津波の水がそこまでまったくとどかなかったから",
+    2: "原子力は完全に安全で、事故はまったく起きないということ",
+    3: "津波は同じ海岸を二度おそわないので、記録のある3メートルより大きい波の心配は、もうしなくてよい"
+  }, x: {
+    0: "国の外からの破壊工作で起きたので、会社も国も予想できず、ふせぐことも被害を小さくすることもできなかった",
+    1: "津波の高さの見つもりはまったくされず、その海岸では津波の記録がなかったので、お金を節約するために敷地は海面と同じ高さにされ、ゆとりはとられなかった"
+  } },
+  "las330u9": { q: {
+    0: "極端な値がまったくなく、どの値も平均の近くにきれいに集まる分布",
+    1: "1%だけ動いた、ふつうの取引日。ほとんどの日はこのくらいしか動かないので、モデルとよく合う",
+    2: "「平均はいくつ？」だけを問えば、それでもう十分だと言える",
+    3: "身長は毎日大きく変わるので、いつも平均の近くにもどっていくから"
+  }, x: {
+    0: "返せない多くの家族に銀行が売った、固定金利で30年の長い期間の住宅ローン",
+    1: "約0.50で、コインを1回だけ投げるのと同じ見こみ"
+  } },
+  "las330u10": { q: {
+    0: "危険は決して減らせず、どう組み合わせても同じだということ",
+    1: "資産どうしの相関が負になり、どれもたがいに反対の方向に動いたから",
+    4: "政府の命令で、日本のすべての自動車工場を一度に閉じたから"
+  }, x: {
+    0: "お金を全部現金で持つ。未来が確実にわかれば、どの銘柄に投資しても意味がまったくないから",
+    1: "組み合わせの平均の収益。平均が高ければ高いほど、危険はかならず小さくなると考えたからだった"
+  } },
+  "las330u11": { q: {
+    2: "だれも避難しなかったので、災害とその後の暮らしによる死はまったくなかった"
+  }, x: {
+    0: "州によって命の法律上の価値がそれぞれちがうので、国の分析では全国で使える1つの数を決めることが、どうしてもできないからだと言う",
+    1: "子どもだけに7400万ドル。大人には価値をつけず、年齢と収入に合わせて、人ごとにそれぞれ数を変える"
+  } },
+  "las330u12": { q: {
+    0: "すべての証拠を見たあとの最後の答え",
+    1: "偶然、近くを通った漁船の網に残骸がかかっているのが見つかった",
+    2: "さがすのはむだなので、すぐにやめるべきだと教える",
+    3: "証拠そのもの。陽性が出たので、病気はもう確実になり、確率はそのまま100%になって、それ以上は変わらない",
+    4: "衛星写真を使って、海の上の空から残骸をさがすことから始めた"
+  }, x: {
+    0: "前の捜索は完全で、発信器もこわれていなかったとして、その範囲を新しい地図から完全に除外して、そこは二度とさがさなかった"
+  } },
+  "las330u13": { q: {
+    0: "未来のことは無視して、今起きていることだけを見て、一つの計画を立てること",
+    3: "いいえ。シナリオはお金の報告書で、過去の支出をまとめただけのものだから"
+  }, x: {
+    0: "いいえ。各省が前の年に使った支出をまとめた、お金の報告書にすぎず、ありうる未来とはまったく関係がない"
+  } },
+  "las330u14": { q: {
+    0: "勝ちすぎて、相手がもう遊んでくれなくなるからだ。",
+    2: "統計的生命価値。取引の値段が安すぎて、彼女の年齢と収入にはまったく合わないから",
+    3: "破滅はいつも小さく、次の回ですぐにとりもどせるからだと言える"
+  }, x: {
+    0: "期待値がいちばん高いので、お金を決して失わないことを保証し、長くつづければかならず金持ちになる",
+    2: "小さな損失の方がよく起きるので、合計が同じでも、いつも大きな損失より悪く、心の痛みもずっと大きくなることを示す"
+  } }
+});
