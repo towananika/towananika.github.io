@@ -628,3 +628,230 @@
   TW_EDX(ID, ED, pick('x'), pick('xj'));
   TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('bio110', '2027-03', {
+  "lbi7": {
+    0: ["What did the study find?","Bacteria and human cells are roughly one to one.",["Bacteria outnumber us 100 to one.","There are no bacteria in the body.","Human cells outnumber bacteria ten to one."],"The 2016 recount found about 38 trillion bacteria and about 30 trillion human cells, roughly one to one."]
+  }
+}, {
+  "lbi7": {
+    0: ["この講の研究で、何がわかった？","細菌と人の細胞は、だいたい1対1。",["細菌は人の100倍いる。","からだに細菌はいない。","人の細胞は細菌の10倍いる。"],"2016年の数え直しでは、細菌が約38兆、人の細胞が約30兆で、だいたい1対1だった。"]
+  }
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('bio110', '2027-03', {
+  "lbi1": { q: {
+    3: "They were naturally immune to polio, so they could be used again and again without ever being damaged by the virus in the lab",
+    4: "Nothing new is needed, because she already signed a consent form once and that covers any later use of her sample"
+  }, x: {
+    1: "Because the cells turned out to be dangerous to the scientists who handled them, so new safety rules were needed in labs",
+    2: "How fast will the results arrive, and how cheap is the test compared with other apps?"
+  } },
+  "lbi2": { q: {
+    3: "Because DNA has only one strand, which simply splits into two equal halves when a cell needs a new copy of it"
+  } },
+  "lbi3": { q: {
+    2: "Yes; people from different countries share almost none of their DNA.",
+    3: "Because mice turned out to have no DNA at all, so scientists had nothing to compare human genes with",
+    4: "To decide which parent is to blame for the illness and which one should pay for treatment"
+  }, x: {
+    0: "Trust it completely, because each personality trait is controlled by one single gene that a test can read exactly"
+  } },
+  "lbi4": { q: {
+    1: "The treatment was too cheap, so drug companies complained that they would lose money.",
+    2: "Any gene editing is fine as long as the family agrees to pay for it.",
+    3: "The guide RNA makes the cut slower, so that the cell has more time to repair itself"
+  }, x: {
+    0: "Embryos have no DNA of their own yet, so editing them cannot change anything about how tall the child grows"
+  } },
+  "lbi5": { q: {
+    0: "Blood never moves; it simply stays where it is made.",
+    1: "He found a new organ in the chest that makes all of the body's blood.",
+    2: "Reject every old idea, since old ideas are usually wrong.",
+    3: "The valves made new blood inside the veins whenever the heart beat faster",
+    4: "About 5 liters, the same as the body's total blood"
+  }, x: {
+    0: "That is right: blood is made only by the heart from food, so eating more makes the heart produce more blood"
+  } },
+  "lbi6": { q: {
+    0: "He lost his arm in a hunting accident deep in the northern forest.",
+    3: "It showed that food never changes inside a glass, so the stomach must grind it up instead",
+    4: "Make joining part of the job, so that every single worker takes part and the results are complete"
+  }, x: {
+    0: "The stomach never touches food at all; digestion only happens in the mouth while chewing",
+    1: "Saliva, which is swallowed together with the food and keeps working in the stomach"
+  } },
+  "lbi7": { q: {
+    2: "Buy it right away, because yogurt always fixes mood problems within days.",
+    3: "The antibiotics feed C. diff directly, so it grows much faster than other bacteria"
+  }, x: {
+    0: "There are no bacteria in us at all, so the headline is simply wrong about everything",
+    1: "In the blood and inside the heart muscle"
+  } },
+  "lbi8": { q: {
+    0: "Nothing was different from other people's brains, so years of driving had no effect at all.",
+    1: "To sell them new maps and GPS devices for their taxis, since the team was paid by a map company.",
+    2: "Never walk anywhere new, and always use GPS on every trip so he never gets lost at all.",
+    3: "The scanner was broken during the first study, so all of the brain images were blurry and had to be thrown away",
+    4: "She will forget everything else she knows, because the brain has no room left for anything but the piano"
+  }, x: {
+    0: "Compare only the app's best and most active users with people who have never used it at all, and ask them how they feel"
+  } },
+  "lbi9": { q: {
+    2: "Vaccines only work on cows, so the boy is right to doubt that they could ever protect a human from any disease.",
+    3: "To cure his cowpox, which had made him very ill for weeks",
+    4: "His blood has no white cells at all, so the measles virus cannot find anything to attack anywhere in his body"
+  }, x: {
+    0: "It caused no symptoms at all, so people never noticed it, and the virus slowly disappeared by itself without any vaccine or any help from doctors",
+    1: "To digest food in the gut and keep the stomach and intestines healthy and clean"
+  } },
+  "lbi10": { q: {
+    0: "Peanuts grew only in Britain, so children living in Israel had never even seen any.",
+    1: "Only adults could be helped; babies were much too young for anything to change.",
+    3: "To make the study cheaper and faster, since choosing the groups by hand would take the doctors a very long time to do properly",
+    4: "Ban the snack in one city right away and simply wait to see whether the number of allergies goes down over the next few years"
+  }, x: {
+    0: "Avoiding peanut is always best for every baby at every age",
+    1: "A broken bone that heals slowly because the body does not have enough calcium in it"
+  } },
+  "lbi11": { q: {
+    1: "Make the whole living virus, so the body can fight the real thing directly",
+    2: "Give up after the first no, since the experts on panels are usually right.",
+    3: "Because DNA is made of protein, and mRNA cannot touch or change any protein in the cell",
+    4: "An antibiotic, because it kills every kind of germ quickly, viruses included, and can be made in a single day"
+  }, x: {
+    0: "mRNA is made of DNA, so after the shot it simply joins your own genes and replaces some of them for good, for the rest of your life",
+    1: "Fat from the stomach to the liver, where it is stored for later use"
+  } },
+  "lbi12": { q: {
+    0: "Loud music and a big breakfast eaten early",
+    1: "Nothing changed at all; students just went to bed later at night.",
+    2: "Skip sleep completely on the first night and drink lots of coffee.",
+    3: "They eat too much sugar late at night, which keeps their brains wide awake for hours",
+    4: "Sleep with bright lights on all day long, so that her body thinks it is still daytime"
+  } },
+  "lbi13": { q: {
+    1: "The postmen asked him to study them too, since they walked a lot every day.",
+    2: "Sit still as much as possible at the desk to save energy for her work.",
+    3: "It proved that the drivers ate much less than the conductors did, so food alone explained the whole difference in heart attacks",
+    4: "How much does a dog cost to buy, and how much does it cost to feed and care for each year?"
+  }, x: {
+    0: "Sit still all day long to rest the heart, and then do one very long, hard workout only on the weekends",
+    1: "A simple mistake in arithmetic that is made when all of the results are added up at the end of a study"
+  } },
+  "lbi14": { q: {
+    0: "She never really smoked; the whole story was invented later.",
+    3: "Because old people have no genes left that still work, so genes cannot explain anything at all about how long a person lives",
+    4: "Diet never matters at all, so anyone can eat fried food every day and still expect to live a long life"
+  }, x: {
+    0: "Ads cannot legally use photos of very old people.",
+    1: "They all turn into fat cells that store extra energy for later"
+  } }
+}, {
+  "lbi1": { q: {
+    1: "細胞が小さすぎて、そのころの顕微鏡ではよく見えなかったこと。",
+    3: "顕微鏡なしでも目で見えるほど大きかったので、ウイルスにかかったかどうかを、だれでもすぐに見分けられたから",
+    4: "会社の弁護士と病院の院長が同意すればよく、ミナ本人にたずねる必要はもうない"
+  }, x: {
+    0: "ボランティアの勤め先にたずね、会社が許せば、本人には何も言わずにだ液を集めて、すぐに調べる",
+    1: "細胞が研究者にとって危険だとわかったので、研究室で安全に細胞をあつかうための新しい決まりが必要になったから",
+    2: "検査の結果がどれくらい速く届き、ほかのアプリより安く、使いやすいかどうか"
+  } },
+  "lbi2": { q: {
+    2: "チームのデータとして、だまって使い、だれにも何も言わない。"
+  } },
+  "lbi3": { q: {
+    3: "計画が予定の年までに終わらず、半分ほどの遺伝子しか数えられなかったから"
+  }, x: {
+    0: "すべて信じてよい。性格はそれぞれたった1つの遺伝子で決まり、検査でそれを正確に、まちがいなく読みとれるから"
+  } },
+  "lbi4": { q: {
+    0: "昔から使われてきた、かぜの薬の作り方",
+    1: "治療が安すぎて、大きな薬の会社がもうからないと強く文句を言ったから。",
+    2: "家族がお金をはらって同意すれば、どんな遺伝子編集も、どの段階でしてもよい。",
+    3: "ガイドが切るのをわざとおそくして、細胞が自分できずを直すための時間をつくるため"
+  }, x: {
+    0: "背の高さは遺伝子とまったく関係がないので、受精卵を編集しても何も変わらず、危険もまったくない"
+  } },
+  "lbi5": { q: {
+    0: "血は心臓からぐるぐるとからだを何度もめぐっている。",
+    1: "胸の中に、からだの血をすべて作る、新しい大きな臓器を自分で見つけた。",
+    3: "弁が静脈の中で新しい血を作り、それを心臓に送っていたから",
+    4: "約5リットル。からだにある血の量とちょうど同じくらいで、それ以上はふえない"
+  }, x: {
+    0: "それは正しい。血を作るのは心臓だけで、食べ物が多ければ多いほど、心臓が新しい血をたくさん作る"
+  } },
+  "lbi6": { q: {
+    0: "森の事故で、うでを一本失い、そのあと医者になった。",
+    1: "胃はおもに筋肉の力で、食べ物を細かくすりつぶしているだけ。",
+    3: "コップの中では食べ物がまったく変わらないと示し、胃がすりつぶしているとはっきり分かったから",
+    4: "参加を仕事の一部にして、全員が出るようにし、データがそろうようにする"
+  }, x: {
+    0: "消化は心臓で起きるので、胃は食べ物にまったくふれず、ためておくだけ",
+    1: "だ液と、いっしょに飲みこんだ水のまざったもの"
+  } },
+  "lbi7": { q: {
+    3: "抗生物質が胃酸をとても強くして、腸の中の悪い細菌だけをどんどんふやしてしまうから"
+  }, x: {
+    0: "からだには細菌がまったくいないので、見出しは全部うそ"
+  } },
+  "lbi8": { q: {
+    0: "海馬がまったくなく、そのかわりにほかの場所がずっと大きかった。",
+    1: "地図の会社にたのまれて、タクシーで使う新しい地図を売るため。",
+    2: "新しい場所には歩いて行かず、いつもかならず GPS を使う。",
+    3: "最初の研究では女性の運転手だけを調べたので、男性の運転手については何もわからず、くらべられなかったから",
+    4: "ピアノの練習のせいで、脳のほかの場所がどこもだんだん小さくなってしまう"
+  } },
+  "lbi9": { q: {
+    0: "乳しぼりの女性は、ほかの人よりいつも病気がちだった。",
+    1: "ワクチンを最初に作ったイギリスの医者の名前",
+    2: "ワクチンは牛にしか効かないので、人にはまったく意味がない。"
+  }, x: {
+    0: "天然痘は毎年形が変わったので、医者は毎年新しいワクチンを作って、なんとか追いつくことができたからだ",
+    1: "血の中で、酸素と栄養をからだのすみずみの細胞まで、休まず運びつづけること"
+  } },
+  "lbi10": { q: {
+    0: "アレルギーはどこの国でも、もうほとんど消えていて、ナッツを食べても何も起きなくなっていた。",
+    2: "リスクは気にせず、医者にも聞かずに、何も考えずにピーナッツをたくさんあげる。",
+    3: "研究を安く速くするため。医者が手で組を分けると、時間がかかりすぎて、お金もずっと多くかかってしまうから",
+    4: "すぐに指針を変え、そのおかしをどこの町でも売らないようにして、来年のアレルギーの数を見る"
+  }, x: {
+    1: "骨が折れて、カルシウムが足りないためになかなか治らないこと"
+  } },
+  "lbi11": { q: {
+    0: "ウイルスが小さすぎて、そのころの研究室の顕微鏡ではまったく見えなかった。",
+    1: "ウイルス全体をまるごと作り、からだがそれと直接たたかうようにする",
+    3: "ワクチンが細胞から核を取りのぞいてしまうので、DNAがなくなるから",
+    4: "抗生物質。どんな病原体もウイルスもすぐに殺せて、工場で1日あれば作れるから"
+  }, x: {
+    0: "細胞は遺伝子をまったく読めないので、ワクチンで何を入れても、からだの中では何も起こらず、何も変わらない",
+    1: "酸素とブドウ糖を、肺と腸から全身の細胞へ"
+  } },
+  "lbi12": { q: {
+    1: "学校がしばらく閉まり、生徒はみな家で勉強した。",
+    2: "最初の夜はまったくねないで、ずっと起きている。",
+    3: "脳に時計がまったくなく、自分でねる時間を決められないので、毎晩ねる時間がばらばらになるから",
+    4: "ねる直前にコーヒーを2杯飲んで、体をしっかり起こしておく"
+  }, x: {
+    0: "夜にも授業を足して、学校で勉強する時間をもっとふやす"
+  } },
+  "lbi13": { q: {
+    1: "バスが急に止まってしまい、運転手を調べることがまったくできなくなったから。",
+    3: "制服がきつすぎて、それが運転手の心臓発作を起こしていたとわかり、制服をもっと大きくすれば、発作をすべて防げると考えたから",
+    4: "犬はいくらするか。毎月のえさ代や病院代、散歩の道具代は、ぜんぶでいくらかかるか"
+  }, x: {
+    0: "ふだんはずっと座っていて、月に1回だけ、3時間まとめてはげしく運動して取りもどす",
+    1: "研究の終わりに結果を足すときに、だれかがうっかりまちがえた、ただの計算のまちがいのこと"
+  } },
+  "lbi14": { q: {
+    0: "たばこは長生きに役立つと、彼女の一生がはっきり示したから。",
+    2: "何もしないで、よい運と、親からもらったよい遺伝子が助けてくれるのをただ待つ",
+    3: "人はみんなまったく同じ遺伝子を持っているので、どれだけ長く生きるかのちがいは遺伝子からは生まれないから",
+    4: "あげものは長生きのもとなので、毎日たくさん食べるとよいと言える。おじいさんがその証拠だ"
+  }, x: {
+    1: "新しい臓器になって、からだの中でどんどんふえていき、若がえる"
+  } }
+});

@@ -49,3 +49,27 @@
   if (Object.keys(R).length) TW_EDR(ID, ED, R, RJ);   // 覚えるだけの問いを、初めての場面の問いに（前の版の学生には前の問い）
   TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('phi240', '2027-01', {
+  "phi240u9": {
+    1: ["What view did the preface added to Copernicus’s book express?","Theories are tools for prediction, not pictures of what is real",["The Earth truly moves, and the Church must accept it at once","Astronomy should rely on the Bible rather than on observation","Every scientific theory is either fully proven or else simply false, with nothing between"],"The preface, actually written by Osiander, expressed instrumentalism: theories are tools for predicting, not true descriptions of hidden reality."]
+  },
+  "phi240u1": {
+    1: ["What did Einstein's theory risk?","A definite prediction about how much starlight bends near the Sun, which the eclipse photos could have contradicted",["Nothing, because it could explain any photo","Its author's reputation only","A prediction about human behaviour"],"The prediction named a specific amount, so a clear result could have counted against it."]
+  },
+  "phi240u5": {
+    0: ["What did Priestley call the gas he made?","Dephlogisticated air",["Oxygen","Phlogiston","Fixed air"],"Within phlogiston theory, a gas that supported burning so well had to be air without phlogiston."]
+  }
+}, {
+  "phi240u9": {
+    1: ["コペルニクスの本に足された序文は、どんな考えを表していた？","理論は予測の道具で、本当のすがたを描くものではない",["地球は本当に動いており、教会はすぐに認めるべきだ","天文学は、観察ではなく聖書にたよるべきだ","どの理論も、完全に証明されたかまちがいかのどちらかだ"],"序文（本当はオジアンダーが書いた）は道具主義：理論は予測の道具で、かくれた本当のすがたの説明ではない。"]
+  },
+  "phi240u1": {
+    1: ["アインシュタインの理論は何を賭けていた？","太陽の近くで星の光がどれだけ曲がるかという決まった予言。日食の写真はそれに反しえた",["何も。どんな写真も説明できたから","作った人の評判だけ","人のふるまいについての予言"],"予言が決まった量を言っていたので、はっきりした結果は理論に反しえた。"]
+  },
+  "phi240u5": {
+    0: ["プリーストリーは、作った気体を何とよんだ？","脱フロギストン空気",["酸素","フロギストン","固定空気"],"フロギストン説の中では、燃えるのをよく助ける気体は、フロギストンのない空気のはずだった。"]
+  }
+});

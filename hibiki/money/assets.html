@@ -460,6 +460,8 @@
       // 額の直し：前に足した額（was）のままなら、新しい額にする。端末で直した額はそのまま
       var ex = S.items.filter(function (x) { return x.id === it.id; })[0];
       if (ex && it.was != null && [].concat(it.was).indexOf(+ex.amt) >= 0 && it.amt !== +ex.amt) { ex.amt = it.amt; ex.memo = it.memo || ex.memo; n++; }
+      // 株の数の直し：前に足した株数（wasShares）のままなら、新しい株数と取得単価にする（2026-12-17）
+      if (ex && it.sym && it.wasShares != null && [].concat(it.wasShares).indexOf(+ex.shares) >= 0 && +it.shares > 0 && +it.shares !== +ex.shares) { ex.shares = +it.shares; ex.cost = +it.cost || ex.cost; if (!(+ex.price > 0)) ex.price = +it.price || 0; ex.memo = it.memo || ex.memo; n++; }
       try { if (localStorage.getItem(mk)) return; } catch (e) { return; }
       var re = it.skip ? new RegExp(it.skip, "i") : null;
       // fill：同じ名前で金額0の項目（はじめの形の「普通預金」など）があれば、そこに額を入れる

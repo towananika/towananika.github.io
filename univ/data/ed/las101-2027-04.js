@@ -671,3 +671,233 @@
   Object.entries(D).forEach(([u, v]) => { map[u] = Object.assign({}, v.f, { hw: { rd: v.rd, px: v.px, pm: PM }, hwj: { rd: v.rdj, px: v.pxj, pm: PM } }); });
   TW_EDF(ID, ED, map); TW_EDR(ID, ED, pick('r'), pick('rj')); TW_EDW(ID, ED, pick('w'), pick('wj')); TW_EDX(ID, ED, pick('x'), pick('xj')); TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las101', '2027-04', {
+  "lsa1": { q: {
+    0: "Theology, law, medicine, Latin, Greek and Hebrew, which every student had to master first",
+    1: "Books became too expensive to share, so each field needed its own building, library and separate budget",
+    3: "Open to every religion and every belief, so that no student could be turned away for their faith"
+  }, x: {
+    0: "The king banned teaching at Oxford after a quarrel with the church, so the professors had no legal right to give lectures at all",
+    1: "Science is the only real knowledge, so literary training should be dropped from universities entirely",
+    2: "The classmate is right; Newton did no experiments of his own, so he was only a philosopher who wrote about ideas and never tested them"
+  } },
+  "lsa2": { q: {
+    1: "It cools the brain down so that the nerve cells can fire much faster than usual"
+  }, x: {
+    0: "Astronomy, because people met there at night to watch the stars and discuss the movements of the planets",
+    1: "Only chemistry, since the order and the retreat both depended on what was actually in the coffee and how it affected the drinkers' minds and bodies"
+  } },
+  "lsa3": { q: {
+    0: "It makes the experiment cheaper and faster, because nobody has to choose who goes into which group",
+    4: "The training was free, so the workers did not value it enough"
+  }, x: {
+    0: "Deworming had no effect at all on anything, so the children's health and attendance were exactly the same as before the programs started",
+    1: "Bonuses always improve learning, so the unrelated exams must have been badly written and should be thrown out"
+  } },
+  "lsa4": { q: {
+    2: "It was written by a famous poet of the court, so its words are beautiful and worth keeping",
+    3: "A bright comet with two long tails crossing the sky",
+    4: "Such storms cause most of the earthquakes around the world"
+  }, x: {
+    1: "Because Teika was a famous poet whose diary has always been trusted by scholars, so anything he wrote down must be accurate in every single detail"
+  } },
+  "lsa5": { q: {
+    0: "Counting votes and surveying large groups of people to find the most popular opinion",
+    1: "Paper was free in Edo, given out every month by the shogun to every printer in the city"
+  }, x: {
+    0: "Decide that the date of a print can never be known, since experts disagree, and stop asking the question altogether in your own writing",
+    1: "Numbers in titles are always symbolic and never tell us how many works there are, so counting the prints is pointless"
+  } },
+  "lsa6": { q: {
+    0: "A photograph that shows every single detail of a real thing exactly as it really is",
+    1: "The colors of the lines, which were all printed in black",
+    2: "Never walk in a city, and always take the subway, since the map shows the fastest way",
+    4: "It is useless because it is not exact, so the forecasters should stop using it and wait for a perfect model"
+  }, x: {
+    0: "Farmers do not like science, so they will always refuse any new map, however good and useful it is for the country",
+    1: "Close reading: the shop read its own data far too carefully and lost sight of the customers"
+  } },
+  "lsa7": { q: {
+    0: "Builds machines and tools for scientists in other fields to use",
+    1: "Only the king's advisers were asked about their opinions of daily life in Britain"
+  }, x: {
+    0: "Street sellers did not exist before 1851, so Mayhew must have invented his much larger number just to make his book more exciting for his readers",
+    1: "That every child in London sold watercress, and that all of those children lived in exactly the same way as she did every day"
+  } },
+  "lsa8": { q: {
+    0: "There are no written records from Rome at all, so scholars can only guess",
+    1: "Photographs of Rome taken by early travelers, which show the empty city",
+    2: "Rome never really fell at all, so the whole question is based on a simple mistake",
+    3: "Pick the explanation with the most famous author, since famous historians are usually right about big questions"
+  }, x: {
+    0: "It proves that Rome never fell at all, and that the empire simply changed its name and its capital city",
+    1: "Procopius invented the whole plague story to make the emperor look bad, so neither of the two dates should be trusted at all by careful historians today"
+  } },
+  "lsa9": { q: {
+    0: "Because the water flows uphill through the middle of the city",
+    1: "The highway that replaced the stream became much faster for drivers",
+    2: "Only the tourists who might visit the new park on weekends and public holidays",
+    3: "Traffic deaths doubled in the first year after the highway was gone"
+  }, x: {
+    0: "How deep the stream is in the dry season, and how many fish now live in the water along the restored part of the stream in the city center",
+    1: "Nothing at all, because the numbers in the report were measured by trained experts, so they must be complete, fair and correct in every way, whoever paid for the report"
+  } },
+  "lsa10": { q: {
+    0: "Only half of them had music, and the rest used drums only for war",
+    1: "Only during the silence after a song had completely finished playing out",
+    3: "They could not tell any of the songs apart, since they did not know the language"
+  }, x: {
+    0: "Whether people like music today, and which songs are the most popular on streaming services and radio stations in many different countries around the world",
+    1: "Darwin wrote far too much about music, so readers could not follow his argument"
+  } },
+  "lsa11": { q: {
+    1: "Physics is useless for explaining anything at the higher levels",
+    2: "The weight of one car, which is the same wherever it is being driven",
+    3: "Physics is already complete, so the student is right that economics will soon be replaced entirely by physics and its laws"
+  }, x: {
+    0: "Both say that water is not really real, and that only its smallest parts truly exist in nature",
+    1: "Compounds have no properties of their own at all, so there was simply nothing to deduce from the parts in the first place"
+  } },
+  "lsa12": { q: {
+    0: "A government program to help the poor by giving them free land, tools and seeds to start farming",
+    1: "People ignore science words completely when they judge whether an explanation is good or bad",
+    3: "Darwin's theory was wrong and should be removed from school books",
+    4: "Models drop details, so the animal example is far too simple to use"
+  }, x: {
+    0: "The students were never fooled at all, because taking one class in neuroscience is enough to protect anyone from irrelevant brain words in any explanation they read",
+    1: "Huxley rejected evolution completely in this lecture, so his words show that Darwin's theory was wrong from the very start and should be abandoned"
+  } },
+  "lsa13": { q: {
+    1: "Builds subway maps and bus maps for large cities all around the world",
+    4: "Outsiders never make mistakes, because they have no old habits to unlearn"
+  }, x: {
+    1: "It means that only biologists may enter, so the competition protects the field from outsiders and their untested new methods from other sciences"
+  } },
+  "lsa14": { q: {
+    2: "Give up on the question entirely, because two conflicting fields cannot both be right",
+    3: "Depth in one field, the deeper the better, without any other subject"
+  }, x: {
+    0: "Bacon thought there was only one science, so all the branches of the tree are really the same branch seen from different sides",
+    1: "Only philosophy can answer this kind of question, so economics should not be used for it at all, and the student should start again",
+    2: "Start again with a different question that only one field can answer, so that there is no conflict left to explain at the end"
+  } }
+}, {
+  "lsa1": { q: {
+    0: "神学・法学・医学・ラテン語・ギリシャ語・ヘブライ語の6つ",
+    3: "どの宗教の人にも開かれていて、先生なしで自由に、好きなだけ学べること"
+  }, x: {
+    0: "国王が教会とけんかしてオックスフォードでの授業を禁じたので、教授たちには講義をする権利がそもそもなかったから",
+    1: "本当の知識は科学だけなので、文学の訓練は大学からなくしてしまうべきだ",
+    2: "ニュートンはケンブリッジの物理学科でずっと働いていたので、哲学者ではなく、今と同じ意味の科学者だった"
+  } },
+  "lsa2": { q: {
+    1: "脳を冷やして、神経の細胞を速くはたらかせる",
+    4: "イギリスの中央銀行であるイングランド銀行"
+  }, x: {
+    0: "天文学。人々は夜にそこに集まり、星や惑星の動きについて話し合ったから",
+    1: "化学だけ。命令も取り下げも、コーヒーに何がふくまれ、それが飲む人の心と体にどう働いたか、どれだけ人をおこらせたかで決まったから"
+  } },
+  "lsa3": { q: {
+    0: "だれをどちらのグループに入れるか考えなくてよいので、実験が安く、早く終わるから",
+    1: "すべての生徒の点が大きく伸び、とくにいちばんできない生徒が多く助かった",
+    4: "研修が無料だったので、社員がそれをあまり大事に思わず、まじめに受けなかったから"
+  }, x: {
+    0: "虫下しにはまったく何の効果もなかった。子どもの健康も学校への出席も、取り組みを始める前とまったく同じままだった",
+    1: "関係のない試験のほうがこわれていたか、問題の作り方が悪かったので、その結果は捨ててよい"
+  } },
+  "lsa4": { q: {
+    2: "王宮の有名な詩人が書いたもので、ことばが美しく、残す価値があるから",
+    3: "昼の空が暗くなった、めずらしい皆既日食",
+    4: "国の祝日の日付が、その嵐がくる間隔で決まっているから"
+  }, x: {
+    0: "その年は太陽が静かだった証拠として、2つとも数に入れずにのぞいてしまう",
+    1: "定家が有名な歌人で、その日記はずっと信じられてきたので、書いたことはすべてくわしく正しいはずだから"
+  } },
+  "lsa5": { q: {
+    0: "票を数えて、いちばん多くの人がえらんだ意見を正しいとすること",
+    1: "江戸では将軍が紙をただで配っていたので、紙代がかからなかったから",
+    3: "作者が作品を作るときに使った、筆や紙や絵の具などの道具",
+    4: "パリのエッフェル塔の壁に、大きく描かれて、みんなに見えるように飾られた"
+  }, x: {
+    0: "講のほうが新しいので、何も確かめずにそのまま講の年を信じて、古い本に書かれた年はまちがいとして、自分のノートから全部消してしまう",
+    1: "題名の数字はいつもただの象徴にすぎず、実際に何枚あるかとは関係がないので、組を数える意味はない"
+  } },
+  "lsa6": { q: {
+    0: "本物のすべての細かいところを、そのまま正確にうつした1枚の写真",
+    1: "線の色と、すべての駅の名前",
+    2: "町ではけっして歩かず、路線図にあるとおり、いつも地下鉄に乗る",
+    3: "複雑なモデルほど正しく、単純なモデルはかならずまちがう",
+    4: "雲を1つ1つ見ないので正確でなく、まったく役に立たないので、もう使うべきではない"
+  }, x: {
+    0: "農民はもともと科学がきらいなので、どんなによい地図でも、どんなに役に立っても、かならず反対するということ",
+    1: "ていねいな読み：店がデータを細かく読みすぎて、本物の客が見えなくなった"
+  } },
+  "lsa7": { q: {
+    0: "ほかの分野の科学者が実験に使う、機械や道具を作ること",
+    1: "王の側近と大臣だけに、国のふつうの人々の暮らしについての意見を聞いた",
+    4: "精読（クロース・リーディング）の研究"
+  }, x: {
+    0: "1851年より前にはロンドンに呼び売りはいなかったので、メイヒューは本をおもしろくするために、大きな数を作り話で出した",
+    1: "ロンドンで物売りをしていた子どもの正確な人数と、その子たちが1日にそれぞれいくらかせいでいたかという、町の地区ごと、年ごとのくわしい数字の表"
+  } },
+  "lsa8": { q: {
+    0: "ローマの記録がまったく残っていないので、みな想像で書くしかないから",
+    1: "昔の旅人がカメラでとった、ほろびたローマの町の古い写真",
+    2: "本当の原因はたった1つだけで、それを今までまだだれも見つけられていないので、研究を続けるしかない",
+    3: "いちばん有名な著者の説明を選ぶ。有名な歴史家のほうが、大きな問いではたいてい正しいから"
+  }, x: {
+    0: "気候の変化だけが、ローマがほろびたただ1つの本当の原因だったと、ここではっきり言っている",
+    1: "2つの年のどちらかはうそにちがいないので、新しいほうの年だけを信じて、もう一方の年は、本からも自分のノートからもすぐに消してしまう"
+  } },
+  "lsa9": { q: {
+    0: "川の水が、町の中で低いほうではなく、上り坂のほうへ流れているから",
+    1: "漢江から魚がいなくなり、川がにごった",
+    2: "市長と、市役所で働く人たちだけに聞けば、それで十分だ",
+    3: "都心が何年も閉ざされ、車がまったく通れなくなってしまった"
+  }, x: {
+    0: "橋は石でできているか、それとも鉄でできているか、川の上に何本あり、それぞれの橋は何メートルの長さがあるか",
+    1: "この講の内容と合っているときだけその報告を信じ、講と合わないところはまちがいとして、はじめから読まずにとばしてしまう"
+  } },
+  "lsa10": { q: {
+    0: "音楽があったのは半分の社会だけで、残りは戦いのための太鼓だけだった",
+    1: "曲がすっかり終わったあとの、しんと静かな時だけ",
+    3: "言語を知らなかったので、どの歌もまったく見分けられなかった"
+  }, x: {
+    0: "今の人が音楽を好きかどうかと、いちばん人気のある歌が、どの国のどの歌手のもので、1年にどれだけの回数聞かれているか",
+    1: "ダーウィンは音楽についてあまりに長く書きすぎて、読む人がその議論についていけなかった"
+  } },
+  "lsa11": { q: {
+    0: "科学を使わずに、ものごとを感覚だけで説明すること",
+    2: "道路の上を走っている車1台の重さと、その車の長さ",
+    3: "物理学はもう完成しているので、学生の言うとおり、経済学はもうすぐ、すべて物理学とその法則に置きかえられる"
+  }, x: {
+    0: "どちらも、水は本物ではなく、いちばん小さな部分だけが、自然の中で本当にあるのだと言う",
+    1: "化合物にはそもそも自分の性質がまったくないので、部分から導くものが、最初から何ひとつなかったから"
+  } },
+  "lsa12": { q: {
+    0: "新しい薬を、たくさんの人をくじで2つに分けて、安全にためして確かめるための科学の方法",
+    1: "専門家のほうが、神経科学のことばに、ほかのどの人よりもっとかんたんにだまされた",
+    3: "優生学を、もう一度すべての学校できちんと必修として教えるべきだ",
+    4: "モデルは細部を落とすので、動物の例は単純すぎる"
+  }, x: {
+    0: "神経科学の学生はまったくだまされなかった。神経科学の授業を1つとれば、関係のない脳のことばには、だれでももうけっしてだまされなくなる",
+    1: "ハクスリーはこの講演で進化をまったく認めず、ダーウィンの理論がはじめからまちがいで、もう捨てるべきだと考えていた"
+  } },
+  "lsa13": { q: {
+    1: "経済の教科書を自動で書き、その中のまちがいを直す",
+    4: "外の人はまちがえることがなく、どんな問いにもいつも正しい答えを出すから"
+  }, x: {
+    1: "CASP には生物学者しか参加できないので、外の人の新しくてためされていない方法から、分野を守ることができる"
+  } },
+  "lsa14": { q: {
+    2: "2つの分野の答えがぶつかるなら、その問いはあきらめて、べつの問いを選ぶ",
+    3: "学校にいた年数と、それまでにとった単位の合計の数",
+    4: "2つの分野の答えを、だいたい同じになるように合わせる"
+  }, x: {
+    0: "ベーコンは科学は1つしかないと考えたので、枝はすべて同じ1本の枝を、ちがう向きから見たものにすぎない",
+    1: "この問いに答えられるのは哲学だけなので、経済学を使うのはもうやめて、はじめからやり直すべきだと言う",
+    2: "2つの分野のぶつかりが出てしまったので、1つの分野だけで答えられる、べつのもっと小さな問いではじめからやり直す"
+  } }
+});

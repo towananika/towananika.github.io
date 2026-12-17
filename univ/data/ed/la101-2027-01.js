@@ -308,3 +308,15 @@
   TW_EDQ(ID, ED, pick('q'), pick('qj'));
   TW_EDX(ID, ED, pick('x'), pick('xj'));
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('la101', '2027-01', {
+  "lct10": {
+    0: ["What did some patients receive in the study?","A fake operation with small cuts only",["Two real operations","Only medicine","Nothing at all, and they knew it"],"Some patients received only small skin cuts, with nothing done inside the knee."]
+  }
+}, {
+  "lct10": {
+    0: ["この講の研究で、一部の患者は何を受けた？","皮ふを少し切るだけのにせの手術",["本物の手術を2回","薬だけ","何もなく、本人もそれを知っていた"],"一部の患者は、ひざの中には何もせず、皮ふを少し切るだけだった。"]
+  }
+});

@@ -2709,7 +2709,8 @@
     app.querySelectorAll('.preb').forEach(b => b.onclick = () => { app.querySelectorAll('.preb').forEach(x => { x.disabled = true; x.classList.toggle('on', x === b); }); const r = app.querySelector('.prer'); if (r) r.hidden = false; });   // まず考える：選ぶと結果（点にならない）
     const sa = document.getElementById('sayAll'); if (sa) sa.onclick = () => speak(u.text);
     document.getElementById('toQ').onclick = () => { R.readDone = true; paintName(); showQ(); };
-    if (window.TW_NOW) { try { window.TW_NOW.box(twApi(), u, !!jaU(u.id), app.querySelector('.reading .psg-text')); } catch (e) { /* なし */ } }   // 今につなぐ・科目のレポート（2026-12-16、js/now.js）
+    if (window.TW_NOW) { try { window.TW_NOW.box(twApi(), u, !!jaU(u.id), app.querySelector('.reading .psg-text')); } catch (e) { /* なし */ } }
+    if (window.TW_WARM && R.mode === 'unit' && isUni(pack())) { try { window.TW_WARM.box(twApi(), u, !!jaU(u.id), app.querySelector('.reading .psg-text')); } catch (e) { /* なし */ } }   // 前の講を思い出す（2026-12-17、js/warm.js。学びの6つの決まり ①）   // 今につなぐ・科目のレポート（2026-12-16、js/now.js）
     if (window.TW_KNOW && isUni(pack())) { try { window.TW_KNOW.noteBox(twApi(), u, app.querySelector('.reading .cta')); } catch (e) { /* なし */ } }   // 学習ノート（計画 20）
     if (window.TW_UX) { try { window.TW_UX.readBtn(t, app.querySelector('section.reading')); } catch (e) { /* なし */ } }   // 読書モード（計画 23）
     window.scrollTo(0, 0);
@@ -5130,7 +5131,7 @@
   /* 学習ダッシュボード（2026-12-13 生涯学習基盤の計画 08・09・11〜15）：中身は js/dash.js（新しい機能は別のファイルに。計画 02）。
      ここは画面の枠と、dash.js に渡す小さな窓口（twApi）だけ */
   const dlText = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: (type || 'text/plain') + ';charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); };
-  const twApi = () => ({ S, p: pack(), t, esc, nm, today, shiftDay, regOf, infoOf, sjInfo, subjectDone, earned, knowU, passed, reviewList, nextUnit, startUnit, startReview, save, GAP, KEEP, courseScreen, urlOf, home, passage: u => passageHtml(u, true), download: dlText, exportJson: exportRec });
+  const twApi = () => ({ S, p: pack(), t, esc, nm, today, shiftDay, regOf, infoOf, sjInfo, subjectDone, earned, knowU, passed, reviewList, nextUnit, startUnit, startReview, save, GAP, KEEP, courseScreen, urlOf, home, passage: u => passageHtml(u, true), download: dlText, exportJson: exportRec, items: () => itemsOf(pack()), itemR, jaC, shuffle });
   // ライブラリ（2026-12-13 計画 16〜20）：中身は js/know.js。#know/find（横断検索）・dict（知識図鑑）・map（つながり）・note（ノート）
   // 研究・実践（2026-12-13 計画 25〜32）：中身は js/lab.js。#lab/sim・rs・refs・pr・pf・out
   function labPage(tab, arg) {

@@ -611,3 +611,247 @@
   TW_EDX(ID, ED, pick('x'), pick('xj'));
   TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('ant110', '2027-03', {
+  "lan11": {
+    0: ["What does the history of the kecak show about traditions?","Some are newer than they look, shaped partly for visitors",["Real traditions never change from their very first form","Any dance shown to tourists is fake and has no value for the people of a place","Traditions are always invented by foreign governments"],"The kecak grew from older trance rituals but took its present form in the 1930s, partly for visitors: a newer tradition that still matters."]
+  }
+}, {
+  "lan11": {
+    0: ["ケチャの歴史は、伝統について何を示す？","見た目より新しく、見物客向けに形を変えたものもある",["本物の伝統は、最初の形から一度も変わらずに続く","観光客に見せる踊りは、どれもにせもので値打ちがない","伝統は、いつも外国の政府が作り出して広めたものだ"],"ケチャは昔の儀礼から育ったが、今の形は1930年代にでき、見物客のための面もある。新しくても大事な伝統だ。"]
+  }
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('ant110', '2027-03', {
+  "lan1": { q: {
+    0: "Armchair study: reading old travel books and letters at home, without ever visiting the people described",
+    2: "Assume they are lazy and simply ask the manager to ban chatting before all meetings.",
+    3: "He only watched the canoes from a passing ship, so he could see the whole pattern of trade from a distance",
+    4: "Send a short one-page survey by email to the head office, and ask managers there to guess why workers ignore the rule"
+  }, x: {
+    0: "Read online reviews of the app written by older people, and count how many stars each review gives it overall",
+    1: "Visitors are always right, because they can see a custom without being blinded by local habits and feelings",
+    2: "Because nobody else on the island would speak to him, and no interpreter was willing to travel that far"
+  } },
+  "lan2": { q: {
+    2: "Korean customs are simply wrong, and the friend's customs are the normal ones.",
+    3: "Brushing teeth is actually dangerous, and Miner wanted to warn readers about the hidden harm of it",
+    4: "Stop going to bathhouses altogether, since a strange-looking custom must have something wrong with it, and choose clean hotel baths instead"
+  }, x: {
+    0: "Describing coffee only by its price and the name of its brand, and then listing which shops sell it most cheaply in each part of the city",
+    1: "Customs never change, so every people is right to call others barbarian"
+  } },
+  "lan3": { q: {
+    0: "That burning the dead was best, and that eating them was the custom of all peoples",
+    1: "Copying every custom you see, and saying that each one is equally good",
+    2: "Leave the country at once and avoid all of its food.",
+    3: "Because kings decide all customs in every country, and the Persian king ordered both peoples to keep theirs",
+    4: "Never open the branch at all, because a company should only work in countries whose customs match its own exactly"
+  }, x: {
+    0: "Only scientists may study culture, and ordinary people should accept every practice they see without asking any questions about it"
+  } },
+  "lan4": { q: {
+    1: "The view of a judge or an expert who stands outside and decides what is true",
+    2: "Assume the drama is bad, or that the friends did not watch it carefully.",
+    3: "Bohannan told them to say so, because she secretly wanted to test whether they would follow a stranger's advice about stories",
+    4: "Avoid discussing it at all, since a different reading only causes conflict in class and wastes everyone's time"
+  }, x: {
+    0: "Stop advertising in every country forever, since people will always misunderstand ads",
+    1: "A map showing exactly where Nigeria and the Tiv lands are, drawn by a British colonial office"
+  } },
+  "lan5": { q: {
+    2: "No feeling at all, since a gift is free and asks for nothing.",
+    3: "Gifts are always very expensive, so refusing one politely saves the giver a lot of money",
+    4: "People simply dislike free coffee, because they think it tastes worse than the coffee they buy for themselves"
+  }, x: {
+    0: "Weddings are only about money, and the notebook is used to pay taxes on all the gifts later on",
+    1: "Nobody had ever held one before the ban began, so there was nothing to end in the first place"
+  } },
+  "lan6": { q: {
+    0: "The government owned them all and did not allow sales.",
+    2: "Ban the custom right away, since superstitions only ever cause harm to people.",
+    3: "Cattle meat was poisonous in that region, so the rule simply kept people from eating something that would make them ill",
+    4: "Agree that it is only superstition, and advise the people to start raising the animals as soon as they possibly can"
+  }, x: {
+    0: "How much does seaweed cost at the local market, where can the cheapest seaweed be bought, and how long can it be stored at home?",
+    1: "He studied only big cities and never visited a single farm or village in India himself"
+  } },
+  "lan7": { q: {
+    0: "Alone in a small apartment in the city, far from both families",
+    2: "Say that families do not matter at all, since many people can live happily alone.",
+    3: "It is a new rule made only for tourists, so that visitors can see something unusual when they come to visit the beautiful lake",
+    4: "Forms never matter, because families can always explain themselves to officials in person"
+  }, x: {
+    1: "The Mosuo do not really exist as a people; they were invented by travel writers who wanted to sell books"
+  } },
+  "lan8": { q: {
+    2: "Decide they are rude people who do not respect her at all, and end the deal right away.",
+    3: "Because only words carry real messages, so the feeling must come from something the person simply imagined",
+    4: "Never set a start time at all, so that everyone can arrive whenever they like and nobody ever feels rushed"
+  }, x: {
+    0: "Both of them are playing a friendly game to see who can move across the whole shop the fastest without stopping"
+  } },
+  "lan9": { q: {
+    2: "Ban all apps at work, since new technology always harms the workplace.",
+    3: "People forgot how to cut wood with axes, because the new steel ones were far too heavy for them to lift and use",
+    4: "Elders never had any authority there, so nothing has really changed"
+  }, x: {
+    0: "How fast can the tool type, and how many messages can it send to staff each hour of the day?",
+    1: "A government law banned the festivals, and the police stopped every gathering by force and arrested the leaders"
+  } },
+  "lan10": { q: {
+    3: "The kitchens in Asia were slower, because the cooks there never learned the fast methods that were used in America at the time"
+  }, x: {
+    1: "Ethnocentrism: judging tea only by British standards and tastes"
+  } },
+  "lan11": { q: {
+    2: "Traditions cannot be studied, because they are only feelings that people have inside.",
+    3: "Because invented traditions are always very ancient, so they can never really be fake ones at all",
+    4: "It is fake and should be stopped, because tourists and money were the only reason it was started in the first place"
+  }, x: {
+    1: "Pretend it is centuries old, so that students and parents will take it much more seriously"
+  } },
+  "lan12": { q: {
+    2: "Write much longer instructions and add many more warning messages.",
+    3: "The users could not read the screen, because the letters on it were far too small for most people to see clearly at all",
+    4: "Take away all the paper at once, so the nurses have no choice but to use the new app"
+  }, x: {
+    0: "People always follow a fixed plan exactly, step by step, whatever happens around them at the time",
+    1: "The test takes too long, so the team should simply launch the website now and fix any problems later on"
+  } },
+  "lan13": { q: {
+    0: "The food served at funerals was unsafe and was often spoiled by the heat.",
+    2: "Only send posters with the new rule printed in very large letters.",
+    3: "The plastic bags spread the virus to the burial teams, who then carried it into every village they visited during the outbreak",
+    4: "Move all funerals to another country, far away from the outbreak, until it has completely ended"
+  }, x: {
+    0: "Funerals are banned completely until the outbreak ends, and no family member may come anywhere near the body",
+    1: "Culture never affects health at all, so doctors should simply ignore it"
+  } },
+  "lan14": { q: {
+    1: "Only university students can see lines clearly and correctly in tests.",
+    2: "How famous the journal is, and who paid for the study.",
+    4: "Launch it everywhere at once, and then fix any problems later on if many users start to complain about it"
+  }, x: {
+    1: "Buildings cause poor eyesight in people who live in big cities all their lives long",
+    2: "Assume your own culture is typical of everyone, and then study only the students at your own university in large numbers"
+  } }
+}, {
+  "lan1": { q: {
+    0: "机の上の研究：その社会に行かず、家で昔の旅行記や手紙だけを読んで考えること",
+    2: "意味がないとはっきり言い、上司にたのんで会議の前の雑談をすべて禁止してもらう。",
+    3: "島に着く前に、ヨーロッパの本でクラについてくわしく読み、答えをもう知っていたから",
+    4: "本社の部屋で工場の決まりの本を読み、どこが守られていないかを、行かずに紙の上だけで調べる"
+  }, x: {
+    0: "アプリの口コミを読み、お年よりがつけた星の数を数えて、どこがわかりにくいかを町に行かずに考える",
+    1: "お祭りに目的はなく、外から来た観光客のほうがいつも正しく見ている",
+    2: "島では通訳を使うことが法律で禁止されていて、どうしても自分で学ぶしかなかったから"
+  } },
+  "lan2": { q: {
+    2: "外国の友だちがいつも正しく、韓国の習慣のほうがおかしい。",
+    3: "歯みがきは本当はとても危ないので、マイナーはそれを読者に強く、はっきり知らせたかったから",
+    4: "なぞの儀式に見えるので、銭湯に行くのはもうやめて、もっとふつうのホテルのおふろを使うようにする"
+  }, x: {
+    0: "コーヒーを値段とブランドの名前だけで説明し、町のどの店がいちばん安く売っているかを、くわしい一覧の表にする",
+    1: "どの文化もまったく同じなので、世界には野蛮な習わしというものは一つもない"
+  } },
+  "lan3": { q: {
+    0: "火葬がいちばんよく、どこの国の人もそうするべきだということ",
+    1: "どんな習慣も、何も考えずにすべてよいと言い、そのまままねること",
+    3: "どの国でも王がすべての習わしを決めていて、ペルシャの王が両方の人々に今のまま続けるよう命じたから",
+    4: "支店を出さない。自分たちと習わしがまったく同じ国だけで仕事をすれば、問題は何ひとつ起きないから"
+  } },
+  "lan4": { q: {
+    1: "外から正しいかどうかを決める、裁判官や専門家の見方",
+    2: "ドラマが悪いか、友だちがちゃんと最後まで見ていなかったのだと考える。",
+    3: "ボハナンにそう言うようにたのまれていたので、長老たちは彼女の言うとおりに、そのまま答えただけだったから",
+    4: "その話題をさけ、クラスの多くの人と同じ読み方をするように、留学生にていねいに、やさしくすすめる"
+  }, x: {
+    0: "広告を永久にやめて、これからはどの国にも何も流さないようにして、お金をためる",
+    1: "イギリスの役所がかいた、ナイジェリアとティブの人々の土地の場所を示す正確な地図"
+  } },
+  "lan5": { q: {
+    2: "何も感じない。贈り物はただなので気にしない",
+    3: "贈り物はいつもとても高いので、ことわると、相手がせっかく使った大事なお金をむだにしてしまうことになるから",
+    4: "人はただのコーヒーがきらいで、自分のお金で買ったコーヒーのほうがずっとおいしいと感じるから"
+  }, x: {
+    0: "結婚式はお金だけの問題で、ノートはあとで税金を払うために書いておく",
+    1: "禁止が始まる前には、だれも一度もポトラッチを開いたことがなく、終わらせるものがはじめからなかったから"
+  } },
+  "lan6": { q: {
+    2: "友だちに賛成していっしょに笑い、それ以上は何も聞かない。",
+    3: "その地方の牛の肉には毒があったので、決まりは人が食べて病気になるのを、ただふせいでいただけだったから",
+    4: "ただの迷信だと旅行者に賛成し、その動物をすぐに育てはじめるよう、村の人々に強く何度もすすめる"
+  }, x: {
+    0: "わかめは市場でいくらか。いちばん安いわかめはどこで買えて、家でどれくらい長く保存できるのか。",
+    1: "大きな都市しか調べず、牛のいる農村には一度も行かなかったこと"
+  } },
+  "lan7": { q: {
+    0: "妻の親の家で、子どもとずっといっしょに暮らす",
+    2: "家族はどうでもいいと言い、そんな話し合いはむだなのでやめるようにすすめる。",
+    4: "書類はまったく関係ない。家族はいつでも役所の窓口に行って、口で事情を説明すればすむことだから"
+  }, x: {
+    1: "モソは本当は存在せず、旅行作家が本をたくさん売るために、あとから作った話にすぎない"
+  } },
+  "lan8": { q: {
+    2: "すぐに取引をやめて、時間をきちんと守るほかの会社を、新しくさがすことにする。",
+    3: "空間にはまったく意味がないので、その気持ちは本人がかってに思いこんでいるだけにすぎないから",
+    4: "おくれて入る人をチームから外し、時間をきちんと守る人だけで会議を進めるようにして、雑談はなくす"
+  }, x: {
+    0: "2人は遊んでいて、先に店のはしまで行ったほうが勝ちになる、というゲームをしている"
+  } },
+  "lan9": { q: {
+    2: "承認の速さだけをはかり、ほかのことはまったく気にしないでおく。",
+    3: "宣教師がしばらくして鉄の斧をすべて取りもどしたので、人々はまた石の斧を一から作らなければならなくなり、こまったから",
+    4: "電話は人と人の関係や長老の立場に、何の影響もあたえないということ"
+  }, x: {
+    1: "祭りが大きな都市に移り、そこで毎年もっとにぎやかに開かれるようになったから"
+  } },
+  "lan10": { q: {
+    2: "コーヒーには人に勉強させる力があり、飲むとだれでもよく集中できるからだ。",
+    3: "アジアの台所のほうがおそく、料理人がアメリカの速いやり方を最後までちゃんと学ばなかったからだ",
+    4: "自己成就予言。人々が人気になると信じたので、本当に人気になった"
+  }, x: {
+    0: "地元の文化は完全に消えて、どの国の町もまったく同じになり、ブランドも変わらなかった",
+    1: "参与観察。お茶をいっしょに飲んで、その場でくわしく調べた"
+  } },
+  "lan11": { q: {
+    1: "すべてうそなので、だれもがすぐにやめるべきだ。",
+    2: "伝統は研究できない。人の心の中にあるただの気持ちにすぎないからだ。気にしなくてよい",
+    3: "作られた伝統はいつもとても古いので、にせものになることは決してない、と言えるからだ",
+    4: "大事なのは観光客だけで、地元の家族の楽しみは文化とはまったく関係がないということ"
+  }, x: {
+    0: "チケットはいくらで、一度に何人まで入れるか",
+    1: "古くないので、本物の伝統ではないとして、すぐに卒業式から中止し、なかったことにする"
+  } },
+  "lan12": { q: {
+    0: "研究室で論文を書いている、有名な科学者たちのようす",
+    2: "説明書をもっと長くし、注意の文をたくさん足しておくこと。",
+    3: "機械の紙がいつも切れていて、どんな指示を出しても、そもそもコピーがとれなかったからだ。",
+    4: "すぐに紙を全部取り上げて、看護師が新しいアプリしか使えないようにしてしまうこと"
+  }, x: {
+    0: "機械は人より人をよくわかるので、計画どおりに人を動かせるということ。人は計画にしたがう",
+    1: "ウェブサイトはそもそもためせないので、すぐに公開して、問題はあとで見つかったときに直せばよいこと"
+  } },
+  "lan13": { q: {
+    0: "多くの人が、とむらいのために飛行機で遠くの町から行き来したからだ。",
+    1: "とむらいが全国で法律によってすべて禁止された。",
+    2: "新しい決まりを大きな字で書いたポスターだけを、町じゅうに送る。",
+    3: "チームが葬るのがおそすぎて、遺体が何日も家に置かれたままになり、そこからウイルスがどんどん広がりつづけたから",
+    4: "流行が終わるまで、すべての葬式を遠い外国に移して、そこでまとめて行う"
+  }, x: {
+    0: "流行が終わるまで、葬式を完全に禁止し、家族はだれも遺体に近づけないようにすること",
+    1: "流行の中で本当に大事なのは、ワクチンと薬だけだということ"
+  } },
+  "lan14": { q: {
+    1: "大学の学生だけが、線の長さを正しく、まちがえずに見ることができる。",
+    3: "西洋の外で心理学の研究をすることは、どの国でも法律ではっきり禁止されていて、ほかの国ではまったくできなかったから",
+    4: "アプリの説明を全部消して、どこの国でもすぐに同じものを売りはじめる"
+  }, x: {
+    1: "目と見え方は、どこで育っても、すべての人でまったく同じ",
+    2: "自分の文化がふつうだと考え、自分の大学の学生だけを、なるべくたくさん集めて、ていねいに長く調べる"
+  } }
+});

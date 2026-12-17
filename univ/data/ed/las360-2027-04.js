@@ -1012,3 +1012,14 @@
   Object.entries(D).forEach(([u, v]) => { map[u] = Object.assign({}, v.f, { hw: { rd: v.rd, px: v.px, pm: PM }, hwj: { rd: v.rdj, px: v.pxj, pm: PM } }); });
   TW_EDF(ID, ED, map); TW_EDR(ID, ED, pick('r'), pick('rj')); TW_EDW(ID, ED, pick('w'), pick('wj')); TW_EDX(ID, ED, pick('x'), pick('xj')); TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 2026-12-17 中身を問う問いに書きかえた問い（前の版で入れた）を、この版の「なぜ」・ちがう答えの書きかえのあとにもどす（この版の書きかえは前の問い向けだった）
+TW_EDR('las360', '2027-04', {
+  "las360u9": {
+    3: ["In the Aceh talks, what was the principle \"nothing is agreed until everything is agreed\" meant to do?","Keep small concessions from being wasted if the talks failed",["Force both sides to agree to everything on the first day","Let the mediator decide every point without the parties","Make sure the talks would end in less than one week, whatever the result was"],"Holding every point open until the whole package was agreed meant small concessions were not lost if the talks broke down."]
+  }
+}, {
+  "las360u9": {
+    3: ["アチェの話し合いで「すべてが合意されるまで、何も合意されない」という原則は、何のため？","話し合いが失敗しても、小さな歩みよりがむだにならないため",["初日のうちに、両方にすべての点を一度に合意させてしまうため","仲立ちの人が、両方ぬきで全部を決めるため","話し合いを1週間以内に必ず終わらせるため"],"全体がまとまるまでどの点も決めないので、話し合いがこわれても、小さな歩みよりは失われない。"]
+  }
+});

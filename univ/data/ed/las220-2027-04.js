@@ -823,3 +823,14 @@
   Object.entries(D).forEach(([u, v]) => { map[u] = Object.assign({}, v.f, { hw: { rd: v.rd, px: v.px, pm: PM }, hwj: { rd: v.rdj, px: v.pxj, pm: PM } }); });
   TW_EDF(ID, ED, map); TW_EDR(ID, ED, pick('r'), pick('rj')); TW_EDW(ID, ED, pick('w'), pick('wj')); TW_EDX(ID, ED, pick('x'), pick('xj')); TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 2026-12-17 中身を問う問いに書きかえた問い（前の版で入れた）を、この版の「なぜ」・ちがう答えの書きかえのあとにもどす（この版の書きかえは前の問い向けだった）
+TW_EDR('las220', '2027-04', {
+  "las220u9": {
+    3: ["A company wants a tool that checks any app and always says whether it will freeze. What does the halting problem say?","No tool can always decide this correctly for every program",["A faster computer would make such a tool always correct","Such a tool always works, as long as the app is short enough for a person to read","Such a tool is easy; it only needs to run the app once"],"Turing proved that no general checker can always decide whether any program halts; tools can only work for some cases."]
+  }
+}, {
+  "las220u9": {
+    3: ["ある会社が、どんなアプリでも止まってしまうかを必ず見ぬく道具をほしがる。停止問題から言えることは？","どんなプログラムにもいつも正しく判断できる道具は作れない",["コンピューターを速くすれば、いつも正しく判断できる","アプリが短ければ、読むだけでいつも判断できる","かんたんで、アプリを1回動かしてみれば、いつでも必ずわかる"],"チューリングは、どんなプログラムが止まるかをいつも正しく決める道具はないと証明した。うまくいくのは一部の場合だけ。"]
+  }
+});

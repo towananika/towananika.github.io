@@ -308,3 +308,15 @@
   TW_EDQ(ID, ED, pick('q'), pick('qj'));
   TW_EDX(ID, ED, pick('x'), pick('xj'));
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('la105', '2027-01', {
+  "lwr12": {
+    0: ["What was unusual about Dennis Upper’s paper on writer’s block?","It had a title but no text.",["It was a thousand pages long.","It was written in code.","It had no title."],"The paper had only a title; the empty page was the joke about writer’s block."]
+  }
+}, {
+  "lwr12": {
+    0: ["デニス・アッパーの「書けない病」の論文の、変わったところは？","題名はあるが、本文がなかった。",["1000ページもあった。","暗号で書かれていた。","題名がなかった。"],"論文には題名しかなかった。白いページが、書けない病についての冗談だった。"]
+  }
+});

@@ -1067,3 +1067,26 @@
   Object.entries(D).forEach(([u, v]) => { map[u] = Object.assign({}, v.f, { hw: { rd: v.rd, px: v.px, pm: PM }, hwj: { rd: v.rdj, px: v.pxj, pm: PM } }); });
   TW_EDF(ID, ED, map); TW_EDR(ID, ED, pick('r'), pick('rj')); TW_EDW(ID, ED, pick('w'), pick('wj')); TW_EDX(ID, ED, pick('x'), pick('xj')); TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 2026-12-17 中身を問う問いに書きかえた問い（前の版で入れた）を、この版の「なぜ」・ちがう答えの書きかえのあとにもどす（この版の書きかえは前の問い向けだった）
+TW_EDR('las255', '2027-04', {
+  "las255u1": {
+    1: ["How was the first national old-age insurance paid for?","Workers and employers paid in, and the state added a subsidy",["Only the state paid for it, using new taxes on goods imported from abroad","Each worker saved alone in a private bank account","Churches collected gifts and shared them with the old"],"Under Bismarck, workers and employers paid contributions and the state added a subsidy; the pension started at age 70."]
+  },
+  "las255u4": {
+    3: ["Ida May Fuller paid in about 25 dollars and collected nearly 23,000. What does her case show?","The first retirees got far more than they paid, funded by later workers",["Social Security pays back exactly what each person saved","The program ran out of money in its very first year and had to be closed down","Only people who paid in for decades could collect anything"],"In a pay-as-you-go system, early retirees are paid by current workers, so they can receive much more than they put in."]
+  },
+  "las255u10": {
+    4: ["What happened when the UK made workplace pension saving automatic, with a choice to opt out?","The share of employees saving rose from about half to about 88%",["Most workers opted out, so the share of savers fell sharply","Saving stayed the same, since people simply dislike pensions","Saving rose only among the very richest group of workers, who saved anyway"],"Good defaults help people do what they themselves already want; enrolment rose to about 88 percent."]
+  }
+}, {
+  "las255u1": {
+    1: ["はじめての国の老齢保険は、どうやってお金をまかなった？","働く人と雇う人が払い、国が補助を足した",["国だけが、外国からの輸入品にかけた税から払った","働く人がそれぞれ、銀行に1人で貯めた","教会が寄付を集めて、お年寄りに分けた"],"ビスマルクのもとで、働く人と雇う人が保険料を払い、国が補助を足した。年金は70歳から。"]
+  },
+  "las255u4": {
+    3: ["アイダ・メイ・フラーは約25ドル払い、約2万3000ドルを受け取った。この例が示すのは？","最初の受給者は、あとの働き手のお金で、払ったよりずっと多く受け取った",["社会保障は、一人ひとりが貯めた分をそのまま返す","この制度は、最初の年にお金がなくなり、すぐにやめることになってしまった","何十年も払った人しか、何も受け取れなかった"],"賦課方式では、初めの受給者は今の働き手のお金で払われるので、払った額よりずっと多く受け取れる。"]
+  },
+  "las255u10": {
+    4: ["イギリスが職場の年金を自動加入（やめることもできる）にすると、何が起きた？","年金を貯める人の割合が、約半分から約88%に上がった",["ほとんどの人がやめて、貯める人が大きくへった","人は年金がきらいなので、何も変わらず、貯める人はほとんどふえなかった","いちばん豊かな人たちの間でだけ、貯める人がふえた"],"よい初期設定は、人がもともとしたいことを助ける。加入は約88%まで上がった。"]
+  }
+});

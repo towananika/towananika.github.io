@@ -58,3 +58,29 @@ TW_EDQ('las270', '2027-01', {
   las270u14: [['いちばんよい創造性の訓練は、何を教えましたか。', '本当の問題を決め、アイデアを組み合わせ、判断するといった具体的な技能', ['くつろいで運を待つことだけ', '有名な発明を覚えること', 'AIの答えを写すこと']],
     ['2024年の研究で、AIのアイデアからいちばん得をしたのはどの書き手ですか。', 'もともと創造性が低めだった書き手', ['いちばん創造的な書き手', 'だれも得をしなかった', 'プロの小説家だけ']]]
 });
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las270', '2027-01', {
+  "las270u4": {
+    2: ["What helped creativity in the break experiment?","An easy, boring task that let the mind wander",["A very hard task","No break at all","Drinking coffee"],"Mind-wandering during an undemanding task seems to let loosely related ideas meet. People who rested quietly or did a demanding task did not gain as much, so the type of break mattered, not just the time away."]
+  },
+  "las270u6": {
+    1: ["In Amabile's study, what lowered creativity?","Spending a few minutes thinking about outside reasons like money and fame",["Writing a second poem","Enjoying the play of words","Working with experts"],"Only a few minutes of ranking outside reasons, such as money, fame and pleasing teachers, were enough. Expert judges rated the second poems of that group as less creative than those of writers who had ranked inner reasons, such as enjoying the play of words."]
+  },
+  "las270u14": {
+    1: ["What did the study find about AI on the unusual uses test?","AI scored higher on average, but the best humans beat the best AI",["AI always lost to every human","Humans and AI scored exactly the same","AI could not do the test"],"Mika Koivisto and Simone Grassini compared 256 people with three chatbots (ChatGPT-3, ChatGPT-4 and Copy.ai) on unusual uses for a rope, a box, a pencil and a candle. On average the chatbots scored higher, but the single best ideas mostly came from people: a chatbot reached the top score in only a few cases."],
+    4: ["Which writers gained most from AI ideas in the study?","Writers who were less creative to begin with",["The most creative writers","Nobody gained anything","Only professional novelists"],"Anil Doshi and Oliver Hauser asked 293 writers to write an eight-sentence story alone, with one AI idea, or with up to five. With five ideas, stories were rated 8.1% more novel overall; among the least creative writers the gain was 10.7%, while the most creative writers barely changed."]
+  }
+}, {
+  "las270u4": {
+    2: ["休みの実験で、創造性を助けたのは？","心をさまよわせる、かんたんで退屈な作業",["とてもむずかしい作業","まったく休まないこと","コーヒーを飲むこと"],"頭を使わない作業のあいだの心のさまよいは、ゆるく関係する考えを出会わせるらしい。静かに休んだ人や、むずかしい作業をした人は、それほど伸びなかった。だから大事なのは、はなれた時間だけでなく、休みの種類だった。"]
+  },
+  "las270u6": {
+    1: ["アマビールの研究で、創造性を下げたのは？","お金や名声のような外からの理由を数分考えたこと",["2つ目の詩を書いたこと","言葉の遊びを楽しんだこと","専門家と働いたこと"],"お金・名声・先生を喜ばせることなど、外の理由を数分ならべかえるだけで十分だった。専門家は、その組の2つめの詩を、言葉の遊びを楽しむことなど内の理由をならべた書き手の詩より、創造的でないと判断した。"]
+  },
+  "las270u14": {
+    1: ["この講の研究は、代替用途テストでのAIについて何を見つけた？","AIは平均では高かったが、いちばんよい人間がいちばんよいAIに勝った",["AIはどの人間にもいつも負けた","人間とAIはまったく同じ点だった","AIはテストができなかった"],"ミカ・コイヴィストとシモーネ・グラッシーニは、256人と三つのチャットボット（ChatGPT-3、ChatGPT-4、Copy.ai）を、ロープ、箱、えんぴつ、ろうそくのめずらしい使い道でくらべた。平均ではチャットボットのほうが高かったが、いちばんよい考えはほとんど人から出た：チャットボットが一番になったのは数回だけだった。"],
+    4: ["この講の研究で、AIのアイデアからいちばん得をしたのはどの書き手ですか。","もともと創造性が低めだった書き手",["いちばん創造的な書き手","だれも得をしなかった","プロの小説家だけ"],"アニル・ドシとオリバー・ハウザーは、293人の書き手に、8文の物語を、一人で、AIの考え一つと、五つまでとともに書いてもらった。五つの考えがあると、物語は全体で8.1％新しいと評価された。いちばん創造的でない書き手では10.7％のびたが、いちばん創造的な書き手はほとんど変わらなかった。"]
+  }
+});

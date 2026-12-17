@@ -58,3 +58,47 @@ TW_EDQ('las230', '2027-01', {
   las230u14: [['1962年にコペンハーゲンがストロイエを歩行者の道にしたあと、どうなりましたか。', '数年のうちに人でにぎわった', ['店が閉まり、通りががらがらになった', '次の年に車がもどった', 'デンマーク人はそこを歩こうとしなかった']],
     ['バルセロナのスーパーブロックとは何ですか。', '通りぬける車を外側に回す、9つの街区のまとまり', ['とても高い集合住宅', '町を囲む新しい高速道路', '9千台の車の駐車場']]]
 });
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las230', '2027-01', {
+  "las230u1": {
+    0: ["How did the share of people living in cities change from 1950 to today?","It rose from about 30 percent to more than half",["It stayed close to 30 percent the whole time","It fell steadily as many people moved back to farms in the countryside","It jumped to 90 percent within ten years"],"About 30% lived in cities in 1950; around 2007 the share passed half, and by 2050 about two thirds are expected."]
+  },
+  "las230u11": {
+    0: ["What is gentrification?","Wealthier newcomers move in, rents rise, and many old residents leave",["A city builds new public housing for families with low incomes","Old districts are torn down to make room for highways and malls","Farming villages slowly grow into small towns around a new factory that opens"],"The word described middle-class newcomers renovating houses in working-class districts, pushing up rents until many original residents left."],
+    1: ["What did Seoul's Seongdong district do?","Passed Korea's first local ordinance aimed at gentrification",["Banned all cafés","Doubled all rents","Demolished its old streets"],"In 2015 Seoul’s Seongdong district passed Korea’s first local ordinance aimed at gentrification, encouraging agreements between landlords and tenants to limit rent increases."]
+  },
+  "las230u7": {
+    4: ["Who were many of the victims of a major European heat wave?","Elderly people alone in hot city apartments",["Young athletes","Farm workers in cool areas","Tourists at the beach"],"In the 2003 European heat wave tens of thousands died, many of them elderly people alone in hot city apartments, who could not cool down and had no one checking on them."]
+  },
+  "las230u5": {
+    0: ["Which city first charged cars to enter its center at peak times?","Singapore",["London","New York","Houston"],"Singapore began charging cars to enter its central area during the morning peak in 1975, and in 1998 it replaced paper licenses with electronic road pricing whose prices change by place and time."]
+  },
+  "las230u8": {
+    1: ["Which change did Seoul make in its bus reform?","Median bus lanes, color-coded routes and cheap transfers with a transit card",["Banning all buses","Building a new airport","Raising fares for transfers"],"In July 2004 Seoul added median bus lanes on major roads, reorganized routes into color-coded trunk and local lines, and introduced a transit card with free or cheap transfers between buses and subways."]
+  },
+  "las230u13": {
+    1: ["What did Japan's Masuda report warn?","About half of municipalities might be at risk of disappearing by 2040",["Tokyo would become empty by 2020","Japan's population would double","All rural towns would grow"],"In 2014 a policy group led by the former minister Hiroya Masuda warned that 896 municipalities, about half of Japan’s total, might be at risk of disappearing by 2040 as young women moved away."]
+  }
+}, {
+  "las230u1": {
+    0: ["1950年から今まで、都市に住む人の割合はどう変わった？","約30%から、半分をこえるまでふえた",["ずっと30%ぐらいのままで、ほとんど変わらなかった","人が農村にもどり、へっていった","10年のうちに90%までふえた"],"1950年は約30%。2007年ごろ半分をこえ、2050年には約3分の2と見こまれる。"]
+  },
+  "las230u11": {
+    0: ["ジェントリフィケーションとは？","豊かな人が移り住み、家賃が上がって、もとの住民が出ていくこと",["市が、所得の低い家族のために新しい公営住宅を建てること","古い地区をこわして、高速道路や大きな店をつくること","新しくできた工場のまわりで、農村が少しずつ小さな町に育っていくこと"],"中流の人が労働者の地区に移って家を直し、家賃が上がって、もとの住民の多くが出ていくことを言う。"],
+    1: ["ソウルの城東区は何をした？","ジェントリフィケーションに対する韓国初の地域の条例をつくった",["カフェをすべて禁じた","家賃をすべて2倍にした","古い通りを取りこわした"],"2015年、ソウルの城東区は、ジェントリフィケーションに向けた韓国で最初の地方の条例を作り、家主と借り手が家賃の値上げをおさえる約束をするようすすめた。"]
+  },
+  "las230u7": {
+    4: ["ヨーロッパの大きな熱波で、亡くなった人の多くはだれでしたか。","暑い都市の部屋に1人でいたお年寄り",["若い運動選手","涼しい地域の農家","海辺の観光客"],"2003年のヨーロッパの熱波では何万人もがなくなり、その多くは暑い都市のアパートにひとりで住むお年寄りだった。体を冷やせず、見に来る人もいなかった。"]
+  },
+  "las230u5": {
+    0: ["ピークに中心部へ入る車から初めてお金をとった都市は？","シンガポール",["ロンドン","ニューヨーク","ヒューストン"],"シンガポールは1975年、朝のラッシュに中心部へ入る車にお金をとりはじめた。1998年には紙の許可証をやめ、場所と時間で値段が変わる電子の道路課金にした。"]
+  },
+  "las230u8": {
+    1: ["ソウルのバス改革でした変化は？","中央バス専用車線、色分けの路線、交通カードの安い乗りかえ",["バスをすべて禁じた","新しい空港を建てた","乗りかえの運賃を上げた"],"ソウルは2004年7月、大きな道の中央にバス車線を作り、路線を色分けした幹線と支線に組みなおし、バスと地下鉄の乗りかえがただか安くなる交通カードを入れた。"]
+  },
+  "las230u13": {
+    1: ["日本の増田レポートは何を警告した？","市区町村の約半分が、2040年までに消滅のおそれがある",["東京が2020年までに空になる","日本の人口が2倍になる","農村の町がすべて育つ"],"2014年、元大臣の増田寛也が中心の政策の集まりは、若い女性が出ていくことで、日本の市町村の約半分の896が、2040年までに消える危険があるかもしれないと警告した。"]
+  }
+});

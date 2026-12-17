@@ -1000,3 +1000,14 @@
   Object.entries(D).forEach(([u, v]) => { map[u] = Object.assign({}, v.f, { hw: { rd: v.rd, px: v.px, pm: PM }, hwj: { rd: v.rdj, px: v.pxj, pm: PM } }); });
   TW_EDF(ID, ED, map); TW_EDR(ID, ED, pick('r'), pick('rj')); TW_EDW(ID, ED, pick('w'), pick('wj')); TW_EDX(ID, ED, pick('x'), pick('xj')); TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 2026-12-17 中身を問う問いに書きかえた問い（前の版で入れた）を、この版の「なぜ」・ちがう答えの書きかえのあとにもどす（この版の書きかえは前の問い向けだった）
+TW_EDR('las280', '2027-04', {
+  "las280u3": {
+    2: ["What changed when Japan switched to equal hours?","An hour became the same length in every season",["Days became longer in summer and shorter in winter","Clocks were banned and the sun was used instead","Each town began to set its own local time"],"Under temporal hours, daytime and night hours changed length with the seasons; equal hours made every hour the same 60 minutes."]
+  }
+}, {
+  "las280u3": {
+    2: ["日本が等しい時間に切りかえて、何が変わった？","1時間の長さが、どの季節でも同じになった",["夏は1日が長く、冬は短くなった","時計が禁じられ、太陽で時をはかるようになった","町ごとに自分の時刻を決めるようになった"],"不定時法では昼と夜の1時間の長さが季節で変わった。等しい時間では、どの1時間も60分になった。"]
+  }
+});

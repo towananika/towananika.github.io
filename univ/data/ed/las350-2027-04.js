@@ -1028,3 +1028,14 @@
   TW_EDG(ID, ED, [null, 'Use the logistic map and simple oscillator models to explain synchronization and chaos, and judge why some systems are predictable only as patterns', 'Analyze data and shapes from nature with logarithms and log–log plots, and test claims about fractals, Turing patterns, power laws and scaling', null],
     [null, 'ロジスティック写像と単純な振動のモデルを使って同期とカオスを説明し、なぜパターンとしてしか予測できない系があるのかを判断できる', '対数と両対数のグラフで自然のデータや形を分析し、フラクタル・チューリング・パターン・べき乗則・スケーリングについての主張をためせる', null]);
 })();
+
+// 2026-12-17 中身を問う問いに書きかえた問い（前の版で入れた）を、この版の「なぜ」・ちがう答えの書きかえのあとにもどす（この版の書きかえは前の問い向けだった）
+TW_EDR('las350', '2027-04', {
+  "las350u6": {
+    3: ["Lorenz’s weather model gave a totally different forecast after he rounded one number. What did this show?","Tiny changes in starting values can grow into huge differences",["His computer was broken and was giving random results","Rounding numbers always makes a forecast more accurate","Weather is easy to predict far into the future once we have enough data"],"This is sensitive dependence on initial conditions, later called the butterfly effect: a tiny rounding changed the forecast completely."]
+  }
+}, {
+  "las350u6": {
+    3: ["ローレンツの天気のモデルは、数を1つ丸めただけでまったくちがう予報になった。これは何を示した？","はじめのわずかなちがいが、のちに大きなちがいに育つ",["コンピューターがこわれて、でたらめな答えを出した","数を丸めると、予報はいつももっと正確になる","データが十分あれば、天気はずっと先まで、かんたんに予測できる"],"初期値へのするどい依存（のちのバタフライ効果）：わずかな丸めで、予報がすっかり変わった。"]
+  }
+});

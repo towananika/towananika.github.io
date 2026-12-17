@@ -1018,3 +1018,14 @@
   Object.entries(D).forEach(([u, v]) => { map[u] = Object.assign({}, v.f, { hw: { rd: v.rd, px: v.px, pm: PM }, hwj: { rd: v.rdj, px: v.pxj, pm: PM } }); });
   TW_EDF(ID, ED, map); TW_EDR(ID, ED, pick('r'), pick('rj')); TW_EDW(ID, ED, pick('w'), pick('wj')); TW_EDX(ID, ED, pick('x'), pick('xj')); TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 2026-12-17 中身を問う問いに書きかえた問い（前の版で入れた）を、この版の「なぜ」・ちがう答えの書きかえのあとにもどす（この版の書きかえは前の問い向けだった）
+TW_EDR('las250', '2027-04', {
+  "las250u4": {
+    3: ["Why is Kodak’s story a classic case of the innovator’s dilemma?","It built an early digital camera but stayed with profitable film",["It never heard about digital cameras until it was far too late","It sold its film too cheaply for years and could no longer pay its many workers","It moved all its factories abroad and lost its famous quality"],"Kodak made one of the first digital cameras, but film earned so much that it did not lead the shift; years later it filed for bankruptcy."]
+  }
+}, {
+  "las250u4": {
+    3: ["コダックの話が、イノベーションのジレンマの代表例とされるのはなぜ？","早くデジタルカメラを作ったのに、もうかるフィルムにとどまったから",["手おくれになるまで、デジタルカメラのことを知らなかったから","フィルムを安く売りすぎて、働く人に給料を払えなくなったから","フィルムを何年も安く売りすぎて、たくさんの働く人に給料を払えなくなったから"],"コダックは早くデジタルカメラを作ったが、フィルムのもうけが大きく、変化を先に進めなかった。のちに破産を申請した。"]
+  }
+});

@@ -139,3 +139,38 @@
     [U(6)]: [['数論（LAS 180）は a² ＋ b² ＝ c² に合う整数をさがす。大工が3・4・5より長いメジャーで直角をつくりたい。合う組は？', '5、12、13', ['5、10、15。どれも5ずつふえるから', '4、5、6', '6、7、9。合計が5・12・13から3を引いたのと同じだから'], '25 ＋ 144 ＝ 169 ＝ 13²。ほかは合わない：25 ＋ 100 ≠ 225、16 ＋ 25 ≠ 36、36 ＋ 49 ≠ 81。']],
   });
 })();
+
+// 2026-12-17 中身を問う問いに書きかえた問い（前の版で入れた）を、この版の「なぜ」・ちがう答えの書きかえのあとにもどす（この版の書きかえは前の問い向けだった）
+TW_EDR('las190', '2027-02', {
+  "las190u3": {
+    1: ["When Ricci and Xu translated Euclid into Chinese, why did they choose the word jihe for the subject?","It meant \"how much\", and perhaps sounded a little like geo",["It was the name of a famous Chinese emperor of the time","It meant \"earth measure\" in the ancient Greek language","It was the only Chinese word for any kind of number, large or small"],"Jihe means \"how much\" or \"what quantity\", and it may also have echoed the sound of geo."]
+  },
+  "las190u9": {
+    3: ["What is the key idea of the perspective method written down for painters?","Lines going straight away from you meet at a vanishing point",["Far objects should be painted larger than near ones","Every line in the picture should stay parallel","Painters should copy shapes only from memory, never from what they see"],"In linear perspective, parallel lines running away from the viewer meet at one vanishing point on the horizon."]
+  },
+  "las190u11": {
+    3: ["What changes in non-Euclidean geometry?","The parallel postulate no longer holds",["Triangles there no longer have any angles","Straight lines can no longer be drawn","A point can be in two places at once"],"Dropping Euclid’s parallel postulate gives other consistent geometries, for example ones where a triangle’s angles do not add up to 180°."]
+  },
+  "las190u5": {
+    2: ["What did Zu Chongzhi achieve with pi?","He showed π lies between 3.1415926 and 3.1415927",["He proved that π is exactly 22/7, which Chinese builders then used","He invented the circle","He calculated π to a trillion digits"],"Zu Chongzhi narrowed π to between 3.1415926 and 3.1415927."]
+  },
+  "las190u10": {
+    0: ["What did Descartes introduce?","Naming every point on a plane with a pair of numbers (coordinates)",["The first map of France","A new kind of triangle","A way to draw the first accurate map of France using church towers as fixed points"],"Two numbers, distances from two axes, fix any point on a plane."]
+  }
+}, {
+  "las190u3": {
+    1: ["マテオ・リッチと徐光啓がユークリッドを中国語にしたとき、「幾何」ということばを選んだのはなぜ？","「どれだけ」という意味で、少しgeoにも音が似ていたから",["そのころの中国の、有名な皇帝の名前だったから","古代ギリシャ語で「土地をはかる」という意味だったから","数をあらわすために使われた、ただ1つの中国語のことばだったから"],"「幾何（ジーホー）」は「どれだけ」という意味で、geo の音にも少し似ていた。"]
+  },
+  "las190u9": {
+    3: ["画家のために書かれた遠近法のやり方の、かぎとなる考えは？","見る人から遠ざかる平行な線は、消失点で1つに集まる",["遠いものほど、近いものより大きくかく","絵の中の線は、すべて平行のままにかく","形は、目の前のものを見ずに記憶だけをたよりに写してかく"],"線遠近法では、見る人から遠ざかる平行な線が、地平線の上の1つの消失点に集まる。"]
+  },
+  "las190u11": {
+    3: ["非ユークリッド幾何学で変わるのは？","平行線の公準が成り立たなくなる",["三角形に角がまったくなくなる","まっすぐな線が、1本もかけなくなる","1つの点が2か所に同時にある"],"ユークリッドの平行線の公準をはずしても、むじゅんのない別の幾何学ができる。たとえば三角形の角の和が180°にならない。"]
+  },
+  "las190u5": {
+    2: ["祖沖之は、円周率について何をなしとげた？","πが3.1415926と3.1415927のあいだにあると示した",["πは3.14よりずっと大きい3.16だと示し、その値が中国の暦に使われた","πはちょうど22/7だと証明し、中国の大工がそれを使った","πを1兆けた計算した"],"祖沖之は π を 3.1415926 と 3.1415927 のあいだまでせまくした。"]
+  },
+  "las190u10": {
+    0: ["デカルトが示したものは？","平面のどの点も数の組（座標）で名づけること",["フランスの最初の地図","新しい種類の三角形","フランス全土の最初の正確な地図をつくる方法"],"2つの数（2本の軸からの距離）で、平面のどの点も決まる。"]
+  }
+});

@@ -308,3 +308,33 @@
   TW_EDQ(ID, ED, pick('q'), pick('qj'));
   TW_EDX(ID, ED, pick('x'), pick('xj'));
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('his101', '2027-01', {
+  "lhi11": {
+    2: ["How did King Sejong’s Hangul help collective learning?","It let many more ordinary people read and write",["It replaced paper with metal plates for books","It made Chinese characters easier to print","It kept writing for officials and scholars only"],"Hangul was designed so that anyone could learn it quickly, so far more people could record and share what they knew."]
+  },
+  "lhi12": {
+    1: ["Why could Korean kimchi not be red before the Columbian Exchange?","Chili peppers grew only in the Americas",["Koreans did not yet know how to ferment","Red foods were banned by Korean kings","Cabbage grew only in the Americas then"],"Chili peppers came from the Americas; they reached Korea only after the exchange began, so red kimchi became common later."]
+  },
+  "lhi13": {
+    1: ["How did fossil fuels change the number of people on Earth?","More energy and food let it grow from about 1 to 8 billion",["It stayed about the same because farmland became smaller","It fell because factories made cities too unhealthy","It doubled once in the 1800s and then stopped growing for good"],"Around 1800 about one billion people lived on Earth; fossil-fuel energy for farms and factories helped the number reach eight billion by 2022."]
+  },
+  "lhi14": {
+    0: ["Why is the Earthrise photograph said to have mattered?","It showed the whole Earth as small and alone in space",["It proved that the Moon has air and liquid water","It showed that cities can be seen from the Moon","It was the first photo ever taken by a person standing on another world"],"Seeing the whole Earth small and fragile helped start the modern environmental movement; the first Earth Day came soon after."]
+  }
+}, {
+  "lhi11": {
+    2: ["世宗大王のハングルは、集団的学習をどう助けた？","ずっと多くのふつうの人が読み書きできるようにした",["本を紙ではなく金属の板に刷れるようにした","漢字を、木の板で印刷しやすい形にすべて作りかえた","読み書きを役人と学者だけのものにした"],"ハングルはだれでもすぐ覚えられるように作られたので、知識を書き残して分け合える人がずっと多くなった。"]
+  },
+  "lhi12": {
+    1: ["コロンブス交換の前、キムチが赤くなかったのはなぜ？","トウガラシはアメリカ大陸にしかなかったから",["韓国ではまだ発酵の方法を知らなかったから","赤い食べ物は、王が宮廷の外では食べることを禁じていたから","白菜もアメリカ大陸にしかなかったから"],"トウガラシはアメリカ大陸の植物で、交換が始まってから韓国に届いた。だから赤いキムチはあとで広まった。"]
+  },
+  "lhi13": {
+    1: ["化石燃料は、地球の人の数をどう変えた？","エネルギーと食べ物がふえ、約10億人から80億人へふえた",["農地がへったので、人の数はほとんど変わらなかった","工場のけむりで町が不健康になり、人の数がどんどんへってしまった","一度だけ2倍になり、そのあとはまったくふえなかった"],"1800年ごろは約10億人。化石燃料のエネルギーが農業と工場を変え、2022年の80億人へとふやした。"]
+  },
+  "lhi14": {
+    0: ["「地球の出」の写真が大事だと言われるのはなぜ？","地球全体が、宇宙にうかぶ小さく孤独な星だと見せたから",["月に空気と水があることを、はじめて証明したから","月から地球の町の明かりがはっきり見えると、はじめて示したから","人がとった、世界ではじめての写真だったから"],"小さくこわれやすい地球の全体を見たことが、今の環境運動の始まりを助けた。"]
+  }
+});

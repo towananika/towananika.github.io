@@ -341,3 +341,222 @@
   TW_EDX(ID, ED, pick('x'), pick('xj'));
   TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('la101', '2027-02', {
+  "lct1": { q: {
+    3: "Fairly strongly, because many different customers say it helped them get better quickly, and the website looks very professional",
+    4: "Pick a side once you hear the first good argument, and defend it against every new fact."
+  }, x: {
+    0: "How many people liked her video, and has she ever been featured on a famous TV show?",
+    1: "Believe it a little, since three real customers agree, and buy one bottle to try for yourself.",
+    2: "He is not responsible, because he sincerely believed the ship was safe when it left the port."
+  } },
+  "lct2": { q: {
+    0: "To learn the Latin names so you can point out every mistake others make"
+  }, x: {
+    0: "It attacks the politician’s opponents personally instead of the tax itself, which is the main weakness here"
+  } },
+  "lct3": { q: {
+    1: "When two things change together, the first one is always the cause.",
+    2: "They ask many people which cause they believe in and count the votes.",
+    3: "How many minutes before class do the students eat breakfast, and which foods do they usually choose?",
+    4: "More firefighters cause more damage, because their water and heavy equipment harm the buildings they enter."
+  }, x: {
+    0: "The shop is right, because a study reported in a newspaper headline has already been checked by experts"
+  } },
+  "lct4": { q: {
+    0: "Read the minds of people in the crowd by looking into their eyes",
+    1: "When the questions were very long or were asked in a foreign language",
+    2: "Trust an animal’s talent once a large crowd has seen it work many times.",
+    3: "Ask the owner to repeat the test in front of a larger and more critical audience of experts",
+    4: "Because Hans really could count, so the experts were right that there was no trick to find."
+  }, x: {
+    0: "Whether the AI agrees with the interviewers on even more videos, since matching their decisions often proves it is accurate",
+    1: "Whether the parrot keeps picking winners for another ten matches, and whether it can also predict basketball games."
+  } },
+  "lct5": { q: {
+    1: "They tested sets at random, without any idea in mind.",
+    3: "More playlists that other students say help them focus while studying"
+  }, x: {
+    0: "Ask the remote workers whether they feel lazy and add their answers to the list"
+  } },
+  "lct6": { q: {
+    1: "Put more armor where the returning planes had the most holes.",
+    4: "Old buildings were built with better materials that slowly get even stronger"
+  }, x: {
+    0: "How many years did the five graduates study there, and which textbook did the school ask them to use?",
+    1: "Some of the 100 people may have lied about their age, so the ages in the study cannot be trusted at all, which is the main problem."
+  } },
+  "lct7": { q: {
+    3: "About 99 percent of them, because the test is 99 percent accurate",
+    4: "Good tests are designed to be careful, so they report sick results whenever they are unsure."
+  }, x: {
+    0: "The traveler is almost certainly a threat, because the scanner finds nearly all real threats"
+  } },
+  "lct8": { q: {
+    1: "Praise after a great landing makes pilots relax, so they try less hard.",
+    2: "Did the scolding work, so we should scold more?",
+    3: "The supplement clearly helped, because her score went back up right after she started taking it every day",
+    4: "Cures work best when people are at their worst, so that is when their real effect is easiest to see."
+  }, x: {
+    0: "Whether drivers on those ten roads noticed the new cameras, since speed cameras only work when drivers can clearly see them every single day",
+    1: "Compare the 30 students’ December scores with the whole school’s average, and call the tutoring a success if they caught up."
+  } },
+  "lct9": { q: {
+    2: "It stays the same, because only one person came in.",
+    4: "Because a number given without its base is usually made up, so it is safer to ignore it."
+  }, x: {
+    0: "How many famous doctors recommend the app, and how many stars it has in the app store today",
+    1: "It halves the danger of every single drive, so tired drivers who use it every night are twice as safe on every trip they take."
+  } },
+  "lct10": { q: {
+    2: "Famous doctors who choose which patients get the treatment they like",
+    3: "A much larger group of users, all of whom know they are getting the new cream, so that the result is more certain",
+    4: "So the surgeons could freely decide which patients got the better operation."
+  }, x: {
+    0: "Measure only the students who liked the new program, then compare their scores with the year before",
+    1: "Ask many more patients whether they felt better, and have the clinic’s best doctor do every treatment to keep quality high."
+  } },
+  "lct11": { q: {
+    0: "Read the site’s About page to see what it says first",
+    1: "Reading every page of a source slowly, from top to bottom",
+    2: "That a professional team probably checked it",
+    3: "Read the site’s own “About us” page and check its list of experts",
+    4: "They had more knowledge, so they could judge the site’s arguments well on their own."
+  }, x: {
+    0: "Look closely at the screenshot for signs of editing, and share it with friends if it looks real",
+    1: "Read the site’s footnotes and sources carefully, since a site with many notes is usually reliable."
+  } },
+  "lct12": { q: {
+    1: "Start with the explanation that most experts like the most.",
+    3: "Assume aliens first, because many people saw the lights with their own eyes"
+  }, x: {
+    0: "Since he was right twice in a row, it is reasonable to believe him and to prepare for the next earthquake he predicts",
+    1: "Accept it, because the video shows the same person both with and without the bracelet, which is already a fair comparison."
+  } },
+  "lct13": { q: {
+    0: "Answering the strongest version of the other side’s view",
+    1: "Point out the weakest part of their view right away.",
+    2: "It helps you find the weakest version of the view and win the argument fast.",
+    3: "\"So you think students should never have to study at home at all? I think that would be a serious mistake.\"",
+    4: "A straw man states the other view at its strongest; a steel man makes the other view weaker."
+  }, x: {
+    0: "\"My opponents just want workers to stay poor forever, and today I will show everyone exactly why they are wrong.\"",
+    1: "\"Studies already prove that bus lanes help nearby shops, so your worry about losing customers is simply mistaken, and honestly there is nothing left for us to discuss today.\""
+  } },
+  "lct14": { q: {
+    4: "It sounds more scientific and exact, so people are more likely to trust the forecaster."
+  }, x: {
+    0: "The pundit, because a confident expert has usually studied the subject for many more years",
+    1: "Analyst A's, because saying 90% every time shows she was more confident, and confidence is what matters most in forecasting.",
+    2: "Let the most experienced person write one estimate, have the whole team agree with it to save time, and then discuss it briefly at the end."
+  } }
+}, {
+  "lct1": { q: {
+    1: "有名なお医者さんがテレビで話した意見",
+    4: "はじめに聞いたよい理由で立場を決め、あとから出た事実にも負けずに守りぬく。"
+  }, x: {
+    0: "彼女の動画の登録者は何人で、ほかの有名なユーチューバーもこのコインをすすめているか？",
+    1: "3人が本当に満足しているので少しは信じ、自分でも1つ買ってためしてみる。",
+    2: "責任はない。船が出たとき、本気で安全だと信じていて、わざとではなかったから。"
+  } },
+  "lct2": { q: {
+    0: "相手のまちがいに名前をつけて、議論ですばやく言い負かすこと"
+  }, x: {
+    0: "税の中身ではなく、反対する人たちの人柄や家族のことを攻撃している"
+  } },
+  "lct3": { q: {
+    1: "2つが一緒に変わるなら、先に起きたほうがいつも原因だといえる。",
+    2: "たくさんの人に、どれが原因だと思うかを聞いて、多い答えを選ぶ。",
+    3: "生徒は授業の何分前に朝ごはんを食べ、ふだんどんな食べ物や飲み物をえらんでいるのか？",
+    4: "消防士が多いと、たくさんの水や重い道具で建物がいたむので、そのぶん被害が大きくなる。"
+  }, x: {
+    0: "店は正しい。新聞の見出しにのった研究は、もう専門家が確かめているので、そのまま信じてよいから"
+  } },
+  "lct4": { q: {
+    1: "問題が長い時や、外国語で出された時や、夜に出された時",
+    2: "大勢の人が何度も見て認めたなら、その動物の才能を信じてよい。",
+    3: "もっと多くの、うたがい深い観客の前で、飼い主にもう一度ためさせる",
+    4: "ハンスは本当に数えることができ、専門家が何も見つけなかったのは正しかったから。"
+  }, x: {
+    0: "もっと多くの動画で、AIが面接官と同じ判断をするか。同じ判断が多ければ、AIは正確だといえるから",
+    1: "オウムがこの先あと10試合も勝つほうを選びつづけるか、またバスケットボールの試合の結果も当てられるかどうか。"
+  } },
+  "lct5": { q: {
+    3: "ほかの生徒が集中できると言っているプレイリストを、もっとたくさん"
+  }, x: {
+    0: "在宅の人に、自分がなまけていると思うか聞き、答えをリストに足す"
+  } },
+  "lct6": { q: {
+    1: "帰ってきた飛行機に穴が多いところに、もっと装甲をつける。",
+    3: "10人のうち何人が、大きな危険をとることを本で読んだか",
+    4: "昔の材料はよく、年がたつにつれて、ますますじょうぶになっていく"
+  }, x: {
+    0: "5人の卒業生は何年学び、学校はどの教科書を使っていたのか、毎日何時間か？",
+    1: "100人の中に年をいつわった人がいたかもしれず、研究の年齢がまったく信用できないことが、いちばん大きな問題だ。"
+  } },
+  "lct7": { q: {
+    3: "約99%。検査は99%正確なので、陽性ならほぼ確実に病気",
+    4: "よい検査は、少しでも迷ったら「病気」と出すようにわざと作られているので、警報が多くなるから。"
+  }, x: {
+    0: "その旅行者はほぼ確実に危険。検査機は本当の危険をほとんど見のがさないから",
+    1: "約99.9%。カメラは1,000人に1人しかまちがえないので、ほぼ確実に名簿の人。"
+  } },
+  "lct8": { q: {
+    1: "ほめられると気がゆるみ、次はあまりがんばらなくなるから。",
+    3: "サプリが効いた。飲みはじめてすぐに点が上がり、ふだんの点までもどったから",
+    4: "治療は、いちばん悪いときにいちばんよく効くので、効果がはっきり見えるから。"
+  }, x: {
+    0: "運転手がカメラに気づいていたか。カメラは運転手にはっきり見えてはじめて効くので、それさえ分かれば十分だから",
+    1: "30人の12月の点を学校全体の平均とくらべ、平均に追いついていれば、補習がよく効いたと考える。"
+  } },
+  "lct9": { q: {
+    2: "1人入っただけなので、平均はほとんど変わらず、少し上がるだけ。",
+    4: "もとの数が書いていない数はたいてい作り話なので、無視したほうが安全だから。"
+  }, x: {
+    0: "アプリをすすめる有名な医者の数と、ストアでの星の数と、アプリの値段",
+    1: "毎回の運転の危険が半分になるので、疲れた運転手もアプリを毎晩使えば、どの運転でもちょうど2倍安全になる。"
+  } },
+  "lct10": { q: {
+    2: "有名な医者が、効きそうな患者だけを選んで治療をあたえること",
+    3: "新しいクリームだと知っている使う人を、もっとたくさん集めて、テストの結果をより確かにすること",
+    4: "外科医が、どの患者によいほうの手術をするかを、自分で自由に決められるように。"
+  }, x: {
+    0: "新しいプログラムを気に入った生徒だけの点を測り、それを前の年の点とくらべる",
+    1: "もっと多くの患者によくなったか聞き、質を保つため、いちばんの医者に全部の治療をさせる。"
+  } },
+  "lct11": { q: {
+    0: "まず、サイトの「わたしたちについて」のページを読んだ",
+    2: "プロがきちんと確かめたらしいので、信じてよいということ",
+    3: "サイトの「わたしたちについて」を読み、のっている専門家の名前を確かめる",
+    4: "教授は知識が多いので、ほかを見なくてもサイトの主張を自分で正しく判断できると考えたから。"
+  }, x: {
+    0: "スクショに加工のあとがないか拡大してよく見て、本物らしければ、友だちのためにすぐ広める",
+    1: "サイトの注と出典をていねいに読む。注や出典がたくさんあるサイトは、たいてい信頼できるから。"
+  } },
+  "lct12": { q: {
+    0: "夜のうちに大きな機械を使った農家",
+    3: "多くの人が自分の目で見たので、まずは宇宙人の可能性から先に調べる",
+    4: "わくわくする考えは、ふつうたくさんの仮定が要るので、いつもまちがいだから。"
+  }, x: {
+    0: "2回も当たったのだから、信じて、次に彼が予知する地震にそなえるのが筋が通っている",
+    1: "同じ人がつけた時とつけない時を動画でくらべているので、公平なテストとして受け入れる。"
+  } },
+  "lct13": { q: {
+    0: "相手の考えのいちばん強い形に答えること",
+    1: "相手の考えのいちばん弱いところを、すぐにはっきり言う。",
+    2: "相手の考えのいちばん弱い形が見つかり、議論にずっと早く勝てるから。",
+    3: "「つまり、生徒は家ではまったく勉強しなくていいってこと？それは大きなまちがいだと思うよ。成績が下がるだけだ」",
+    4: "わら人形は相手の考えをいちばん強い形で言い、はがね人形はその考えを弱める。"
+  }, x: {
+    0: "「反対する人は、働く人がずっとまずしいままでいいと思っている。なぜまちがいかを、今日みんなにはっきり示したい」",
+    1: "「研究で、バスレーンは近くの店の役に立つとすでに分かっています。客がへるという心配はただのまちがいなので、今日ここで話し合うことは何もありません」。"
+  } },
+  "lct14": { q: {
+    4: "科学的で正確に聞こえるので、その予測をした人が信頼されやすくなるから。"
+  }, x: {
+    1: "A。いつも90%と言い、より自信をもって予測したから。予測では自信がいちばん大事だ。",
+    2: "いちばん経験のある人が1つ見積もりを書き、時間を節約するため全員がそれに賛成し、最後に少しだけ話し合う。"
+  } }
+});

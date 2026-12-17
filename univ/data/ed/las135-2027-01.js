@@ -58,3 +58,35 @@ TW_EDQ('las135', '2027-01', {
   las135u14: [['一方のペアが発表している間、もう一方のペアは何をする？', 'さえぎらずに聞き、メモをとる', ['反論でさえぎる', '部屋を出る', '答えに投票する']],
     ['構造化された論争に入っている、前の講の考えはどれ？', 'さえぎらずに聞くことと、最後の統合', ['本気でない悪魔の代弁者', '5分の1秒で答えること', 'くじでメンバーを選ぶこと']]]
 });
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las135', '2027-01', {
+  "las135u9": {
+    2: ["What happened in the Chinese town of Zeguo?","Random residents deliberated on projects and the local congress adopted their ranking",["The plan was cancelled","Only officials decided","Residents voted without information"],"Zeguo’s leaders had more projects than money; after a random sample of residents deliberated, the local people’s congress adopted their ranking."],
+    3: ["In the Zeguo deliberation, how did residents’ priorities change after learning and discussing?","Environmental projects such as sewage treatment rose",["Every project kept exactly the same place in the ranking","Residents chose to cancel all of the public projects","Only the projects that officials liked moved up"],"After deliberating, the random sample re-ranked the projects; environmental ones such as sewage treatment rose, and some favored projects fell."]
+  },
+  "las135u13": {
+    3: ["According to the contact hypothesis, when does meeting reduce prejudice between groups?","Only under certain conditions, such as equal status",["Always, as soon as the two groups simply see each other more often","Never, because contact only makes people angrier","Only when one group is in charge of the other"],"Allport said contact helps only under conditions such as equal status, common goals, cooperation and support from authorities."]
+  },
+  "las135u11": {
+    1: ["In the study, which produced more and more original ideas?","A group with an authentic dissenter",["A group with a devil's advocate","A group with no disagreement","All groups were the same"],"In the 2001 study, groups with an authentic dissenter produced more ideas, and more original ones, than groups with a devil’s advocate."]
+  },
+  "las135u12": {
+    3: ["In Stasser and Titus’s experiment, what were groups choosing?","A student body president",["A new teacher","A restaurant","A football captain"],"Stasser and Titus’s groups of four read about three candidates for student body president and then chose one together."]
+  }
+}, {
+  "las135u9": {
+    2: ["中国の町、沢国で何が起きた？","くじの住民が事業について熟議し、地元の議会がその順位を採用した",["計画が中止された","役人だけで決めた","住民が情報なしで投票した"],"沢国の指導者は、お金より多くの事業案をかかえていた。無作為に選ばれた住民が熟議したあと、地元の人民代表大会がその順位を採用した。"],
+    3: ["沢国の熟議で、学び話し合ったあと、住民の優先順位はどう変わった？","下水処理のような環境の事業が上がった",["どの事業も、順位がまったく同じままだった","住民は、公共の事業をすべてやめると決めた","役人の好む事業だけが、上に上がった"],"話し合ったあと、くじの住民は順位をつけ直した。下水処理のような環境の事業が上がり、人気だった事業の一部は下がった。"]
+  },
+  "las135u13": {
+    3: ["接触仮説によると、集団どうしの偏見が、会うことでへるのはどんなとき？","対等な立場など、いくつかの条件があるときだけ",["おたがいの姿を見たとたん、いつでもへる","会うと人はもっと怒るので、決してへらない","一方がもう一方を、強い力で支配しているときだけ"],"オルポートは、対等な立場・共通の目標・協力・上からの支えのような条件があるときだけ、接触が役立つと言った。"]
+  },
+  "las135u11": {
+    1: ["この講の研究で、より多く、よりオリジナルな考えを出したのは？","本物の反対者がいるグループ",["わざと反対する役がいるグループ","意見のちがいがないグループ","どのグループも同じ"],"2001年の研究では、本物の反対者がいるグループは、悪魔の代弁者がいるグループより多くの、そしてより独創的な案を出した。"]
+  },
+  "las135u12": {
+    3: ["ステイサーとタイタスの実験で、グループは何を選んだ？","生徒会長",["新しい先生","レストラン","サッカーのキャプテン"],"スタッサーとタイタスの4人のグループは、生徒会長の3人の候補について読み、いっしょに1人をえらんだ。"]
+  }
+});

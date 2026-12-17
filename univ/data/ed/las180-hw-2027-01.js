@@ -48,3 +48,33 @@
   TW_EDX(ID, ED, X, XJ);
   TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las180', '2027-01', {
+  "las180u1": {
+    1: ["Which question belongs to arithmetic in the liberal-arts sense?","Is an odd number plus an odd number always even?",["How much change should a shopper get back from a large bill?","How many bricks are needed to build this wall?","What will this loan cost after three years?"],"The liberal art of arithmetic studied the properties of numbers themselves, not practical calculation (logistike)."]
+  },
+  "las180u4": {
+    2: ["Why is clock arithmetic useful for big calculations?","You can add and multiply remainders instead of huge numbers",["It gives exact answers without using any division at all","It turns every number into a multiple of twelve first","It only works for the times shown on a clock face, not for other numbers"],"Only the remainder matters, so you can work with small remainders and still get the right final remainder."]
+  },
+  "las180u6": {
+    3: ["What does the prime number theorem describe?","How primes thin out on average as numbers grow",["A formula that lists every prime exactly in order","Why there are only finitely many prime numbers","How to tell at once whether a number is prime"],"It describes primes on average (near n, about 1 in ln n numbers is prime); single primes still look scattered."]
+  },
+  "las180u9": {
+    2: ["When the divisors 3, 5 and 7 share no common factor, what do the remainders do?","They fix exactly one answer from 0 to 104",["They allow no answer below one thousand","They allow many answers from 0 to 104","They work only if all remainders are equal"],"This is the Chinese remainder theorem: for divisors with no common factor, the remainders fix one answer within their product, 105."]
+  }
+}, {
+  "las180u1": {
+    1: ["自由七科の意味での「算術」の問いはどれ？","奇数と奇数をたすと、いつも偶数になるか？",["買い物をした人に、おつりはいくら返す？","この壁をつくるのに、れんがは何個いる？","このローンは、3年後に利子をふくめていくらになる？"],"自由七科の算術は、計算の実用（ロギスティケー）ではなく、数そのものの性質を学んだ。"]
+  },
+  "las180u4": {
+    2: ["時計の算術が大きな計算に役立つのはなぜ？","大きな数のかわりに、余りどうしで足し算やかけ算ができるから",["わり算をまったく使わずに、正確な答えが出せるから","どんな数も、まず12の倍数に変えてしまえるから","時計の文字盤に出る時刻にしか使えず、ほかの数には使えないから"],"大事なのは余りだけなので、小さな余りで計算しても最後の余りは正しく出る。"]
+  },
+  "las180u6": {
+    3: ["素数定理が表すのは？","数が大きくなると、素数が平均してどれだけまばらになるか",["すべての素数を、順にぴったり出す1つの式","素数がなぜかぎられた数しかないのか、そのわけを示す証明","どんな数でもすぐに素数かどうかわかる方法"],"素数定理は平均のようすを表す（n の近くでは約 ln n に1つが素数）。1つ1つの素数はばらばらに見える。"]
+  },
+  "las180u9": {
+    2: ["3・5・7のように共通の約数がないとき、余りは何を決める？","0から104までのあいだで、ただ1つの答え",["1000より小さい答えは1つもないこと","0から104までのあいだに、たくさんの答え","余りがすべて同じときだけ、答えがあること"],"中国の剰余定理：共通の約数がない割る数なら、余りはその積（105）までの中で答えを1つに決める。"]
+  }
+});

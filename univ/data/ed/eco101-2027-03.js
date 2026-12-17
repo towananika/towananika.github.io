@@ -601,3 +601,258 @@
   TW_EDG(ID, ED, [null, 'Analyze when markets work and when they fail, from trade and missing information to costs to others and shared resources, and judge which fix fits a real case', 'Calculate compound growth with the rule of 72 and explain how money, interest, inflation and recessions affect people', 'Use GDP and other measures to compare economies and evaluate why some countries grow faster'],
     [null, '市場がうまくいくときと失敗するとき（貿易・情報の不足・ほかの人へのコスト・共有の資源）を分析し、実際の例に合う直し方を判断できる', '72の法則で複利の増え方を計算し、お金・利子・インフレ・不況が人々にどう影響するかを説明できる', 'GDP とほかの物差しを使って経済をくらべ、なぜ速く成長する国があるのかを評価できる']);   // 学習目標の言い方を上げる（2026-12-12 カード「目標の言い方も上げる」。前の版の学生には前の目標）
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('eco101', '2027-03', {
+  "lec10": {
+    x: {
+      1: ["A coastal town’s fishers agree that each boat may fish only on certain days, elect members to watch the harbor, and settle disputes at a monthly meeting. Which idea does this match?","Users of a shared resource can manage it with their own rules and monitors",["Splitting work into small, specialized steps greatly raises output per worker","If sellers know more than buyers, good products can be driven out","If everyone tries to save more at once, total income can fall"],"The fishers set their own rules, chose monitors and settle disputes themselves: Elinor Ostrom found that communities can manage commons this way."]
+    }
+  },
+  "lec7": {
+    1: ["What caused Zimbabwe’s hyperinflation?","Printing more money while producing fewer goods",["Producing too much food","Using the US dollar","Saving too much money"],"Zimbabwe’s government printed ever more money to pay its bills while the country produced fewer goods, so too much money chased too few goods."]
+  },
+  "lec14": {
+    0: ["Before their paths split, what was similar about South Korea and Ghana?","Their income per person",["Their weather","Their language","Their size"],"In the early 1960s, South Korea and Ghana had roughly similar income per person, which is why economists often compare them."]
+  }
+}, {
+  "lec10": {
+    x: {
+      1: ["ある海辺の町の漁師たちは、どの船も決まった日にだけ漁をし、港を見張る人を選び、月1回の集まりで争いを解決すると決めました。これはどの考えに当てはまる？","共有の資源を使う人どうしが、自分たちのきまりと見守りで管理できる",["仕事を細かい手順に分けると、1人あたりの生産が大きくふえる","売り手が買い手より多く知ると、よい品が市場から追い出される","みなが一度にもっと貯金しようとすると、かえって全体の所得がへってしまう"],"漁師たちは自分でルールを作り、見張りを選び、争いを解決している。オストロムは、共同体がこうして共有地を管理できると示した。"]
+    }
+  },
+  "lec7": {
+    1: ["ジンバブエのハイパーインフレの原因は？","作るものが減っているのに、お金をどんどん刷ったこと",["食べ物を作りすぎたこと","アメリカ・ドルを使ったこと","お金を貯めすぎたこと"],"ジンバブエの政府は、支払いのためにお金をどんどん刷り、国の生産はへったので、多すぎるお金が少なすぎる品物を追いかけた。"]
+  },
+  "lec14": {
+    0: ["歩みが分かれる前、韓国とガーナで同じくらいだったものは？","1人あたりの所得",["天気","言葉","国の大きさ"],"1960年代のはじめ、韓国とガーナの1人あたり所得はほぼ同じくらいだった。だから経済学者はよく2つをくらべる。"]
+  }
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('eco101', '2027-03', {
+  "lec1": { q: {
+    2: "Only the books and supplies you buy for the course",
+    3: "Because the ticket was paid for by someone else, and economists count every gift as a loss to society",
+    4: "Only the bus ticket to the park and back, since that is the only money that actually leaves your pocket"
+  }, x: {
+    0: "That the glass was very cheap, so the shopkeeper lost almost nothing and the town gained a new job",
+    1: "How many seats the stadium will have, since a bigger stadium always creates more jobs and more value for the city",
+    2: "Nothing is wrong: time is free for students, so only money spent on books or classes counts as a real cost"
+  } },
+  "lec2": { q: {
+    3: "Because the government always sets the price at exactly that point by law, and any seller who charges more or less is punished with a fine"
+  }, x: {
+    0: "A bakery that sells yesterday's bread at half price in the evening, because the shop is about to close for the night"
+  } },
+  "lec3": { q: {
+    3: "Because salaries were always so high in those days that teachers no longer needed to work hard at all in order to live well",
+    4: "Nothing changes, because workers will keep helping customers in exactly the same way as before"
+  }, x: {
+    0: "The iron-maker's new jobs and the higher wages that his workers can now take home each week",
+    1: "Water became more expensive, so people had to drink it instead"
+  } },
+  "lec4": { q: {
+    0: "As many pins as a whole factory of ten workers",
+    1: "Closing small workshops so that one big factory makes everything",
+    2: "The pins became larger and easier to hold, so each one took less time.",
+    3: "Because markets forbid workers from specializing unless the government first gives each trade its own special license",
+    4: "Close the bakery on weekends so both bakers can rest and work faster on weekdays"
+  }, x: {
+    0: "Villages have no good wood nearby, so one carpenter must travel far away and learn every other trade on the way there",
+    1: "It proves that pins are still the most important product in world trade today, just as they were in Smith's time"
+  } },
+  "lec5": { q: {
+    3: "Because England pays Portugal a yearly tax for all of its wine, and that tax money is what makes both countries richer in the end",
+    4: "Mina, because she can make more of both goods, so she should do all the work"
+  }, x: {
+    0: "Exactly 2 units of wine, because Portugal needs fewer workers for both goods, so cloth is also cheap for Portugal to make itself",
+    1: "The sun should be taxed like any other foreign seller, so that the candle makers can compete with it on fair terms"
+  } },
+  "lec6": { q: {
+    1: "It was broken into pieces and shared among the new owner's family.",
+    3: "Because goods could not be counted or weighed in those days, so a ruler had to decide the value of every single trade by law",
+    4: "Only governments can create money, so the camp leaders must have secretly ordered everyone to use cigarettes"
+  }, x: {
+    0: "Stone money had no real value at all, so the officials used paint only because they could not take anything else of worth from the island chiefs",
+    1: "A store of value, kept for many years to protect wealth"
+  } },
+  "lec7": { q: {
+    1: "Switching to the US dollar too early, before people trusted it",
+    2: "Money was given away free by the government every single morning.",
+    3: "Because prices can never fall in a modern economy anyway, so a small rise of about 2 percent each year simply matches what would happen without any central bank at all",
+    4: "They are worth exactly zero now, because cash kept at home loses all of its value after ten years and can no longer be used in shops"
+  }, x: {
+    0: "Inflation makes every citizen richer over time, because their incomes and their savings both rise together as prices rise",
+    1: "Gold is never used as money anywhere, so promising that paper is as good as gold can never build trust with anyone at all"
+  } },
+  "lec8": { q: {
+    0: "It could never be used and had to stay locked in a city safe forever after.",
+    1: "Money that never grows, kept safely in a locked box at home for many years",
+    3: "Because interest is paid only once at the very start, and after that the money just stays the same size forever, however long you wait"
+  }, x: {
+    0: "Because the second century was longer, and the bank raised the interest rate sharply after the first hundred years"
+  } },
+  "lec9": { q: {
+    0: "Too many flowers blooming along the river in summer",
+    1: "A kind of bank account that is kept outside the country",
+    3: "Because buyers enjoy pollution, so producers make more of it to meet their demand for dirty air and dirty water",
+    4: "Close every bar in the whole country at 9 pm sharp, so that no one anywhere is ever kept awake by any noise again"
+  }, x: {
+    0: "Only the people who dumped sewage into the river got sick, so the deaths were a fair cost that fell on exactly those who caused the problem in the first place",
+    1: "A private good sold in shops to each family that wants it and is willing to pay the full price for it"
+  } },
+  "lec10": { q: {
+    1: "People never follow rules they make, so only outside officials can protect a forest.",
+    3: "Because people never break rules in small villages, so harsh punishments are simply not needed there at any point in time at all",
+    4: "Let everyone do exactly as they like, because rules always create conflict and bad feelings between people sharing a house"
+  }, x: {
+    0: "Both were talking only about money, and about how the prices of cattle rose sharply in ancient Greece"
+  } },
+  "lec11": { q: {
+    3: "Because buyers never read warranties carefully, so sellers can promise anything at all without any real cost to themselves",
+    4: "Choose the seller with no reviews at all, since new sellers usually offer the lowest prices online and have nothing to hide"
+  }, x: {
+    0: "Because the paper was about fruit, and the Nobel committee that year mainly wanted to reward research on farming and the food supply",
+    1: "Division of labor: each side does only the task it is best at, so that both sides gain from trade"
+  } },
+  "lec12": { q: {
+    1: "Markets always fix themselves quickly on their own.",
+    3: "Because families never save enough on their own, so when they all try to save at once, the banks run out of room to hold their deposits",
+    4: "Stop paying all city workers until the recession ends, so that the city can save its money for better times"
+  }, x: {
+    0: "Because radio talks could print new money, and the President promised on the air to give free cash to every single listener",
+    1: "Keynes would agree completely, because saved money is always spent by someone else at once, even in a slump"
+  } },
+  "lec13": { q: {
+    0: "The happiness and health of all the people living in a country in one year",
+    3: "Because cleanup work is unpaid, so it does not count at all, while the spilled oil is still sold later and adds to the country's production",
+    4: "They are exactly equally well off, since GDP is the full and complete measure of how well people live in a country"
+  }, x: {
+    0: "The color of the national flag and the other symbols that show how proud the citizens are of their country",
+    1: "Because only farms count in GDP, so the factories and services must be measured with a second number"
+  } },
+  "lec14": { q: {
+    2: "Old buildings such as banks and courts that a country keeps from its distant past",
+    3: "Because saved money is taken out of use, which lowers prices so that poor families can buy more",
+    4: "Print more money to pay everyone, so families can spend more and the economy grows at once"
+  }, x: {
+    0: "Because miracles cannot be studied scientifically, so the report had to talk about something else that could be measured with numbers instead",
+    1: "Korea grew by reducing work and paying people to stay at home, which is the exact opposite of the sources of wealth that Smith named",
+    2: "Only Korea can ever grow so fast, because its success came from a special culture that no other country can copy"
+  } }
+}, {
+  "lec1": { q: {
+    0: "銀行からお金を借りたときにはらう利子のコスト",
+    2: "教科書と文房具を買うお金だけ",
+    3: "だれかが券代をはらっているので、経済学者はどんな贈り物も社会の損として数えるから",
+    4: "公園までの往復のバスの切符代だけ。実際に財布から出ていくお金はそれだけだから"
+  }, x: {
+    1: "スタジアムに何席あるか。大きいスタジアムほど、いつも町により多くの仕事と値打ちを生むから",
+    2: "まちがいはない。学生の時間はただなので、本や授業にはらうお金だけが本当のコストになる"
+  } },
+  "lec2": { q: {
+    3: "政府がいつも法律でちょうどその点に値段を決め、それより高く、または安く売る売り手は、罰金を受けることになっているから"
+  }, x: {
+    0: "閉店前のパン屋が、売れ残りそうな昨日のパンを、夕方になると半額にして、店の前にずらりとならべる"
+  } },
+  "lec3": { q: {
+    2: "値段が上がっても人は気づかないので、買う量は変わらない。",
+    3: "給料がいつも高すぎて、先生はまったくがんばらなくても、十分に楽に暮らせたから",
+    4: "何も変わらない。社員はこれまでとまったく同じように、ていねいに客を助け続けるから"
+  }, x: {
+    0: "鉄を作る人の新しい仕事と、そこで働く人が毎週もらえるようになった高い給料",
+    1: "水の値段が上がったので、しかたなく水を飲んだ"
+  } },
+  "lec4": { q: {
+    0: "10人の工場とちょうど同じくらいの、1日に何万本ものピン",
+    1: "小さな作業場をすべて閉じて、大きな工場1つで何もかも全部を作ること",
+    2: "ピンが大きく持ちやすくなり、1本を作るのにかかる時間がそのぶん短くなったから。",
+    3: "政府がそれぞれの職業にまず特別な許可を出さないかぎり、市場が働く人の専門化をかたく禁じているから",
+    4: "2人がしっかり休めるように週末は店をしめ、平日にもっと速く働けるようにする"
+  }, x: {
+    0: "村の近くにはよい木がないので、1人の大工が遠くまで行き、そのとちゅうでほかのすべての仕事を覚えてくるから",
+    1: "ピンが今もスミスの時代と同じく、世界の貿易でいちばん大事な品物だという、はっきりした証拠"
+  } },
+  "lec5": { q: {
+    3: "貿易をすると品物が何もないところから新しく生まれるので、どちらの国も作る量を少しもふやさなくても、前よりもっと多くを手に入れられるから",
+    4: "ミナ。ケーキもシャツもジュンより多く作れるので、ミナが2人分を全部作るべきだから"
+  }, x: {
+    0: "ちょうどワイン2単位。ポルトガルはどちらの品物もイギリスより少ない人数で作れるので、布もポルトガルが自分で作るべき",
+    1: "太陽にもほかの外国の売り手と同じように税をかけ、ろうそく屋が公平な条件で競争できるようにするべき"
+  } },
+  "lec6": { q: {
+    0: "金や銀がまぜてあり、とかせばとても高く売れたから。",
+    1: "石はくだかれて小さくされ、新しい持ち主の家族みんなで分けられた。",
+    3: "そのころは品物を数えたり重さをはかったりできなかったので、王が1つひとつの取引の値打ちを、法でこまかく決める必要があったから",
+    4: "お金を作れるのは政府だけなので、収容所の役人がこっそり、たばこをお金として使うようにみなに命じていたにちがいない"
+  }, x: {
+    0: "石のお金にはそもそも本当の値打ちがなかったので、役人は首長たちからほかに何もとれず、しかたなくペンキで目立つ印をつけただけだった",
+    1: "王にはらう税。毎年決まった数のくぎを役所に納める"
+  } },
+  "lec7": { q: {
+    1: "国民がお金を使わずに、たくさん貯めすぎてしまったこと",
+    2: "店が明日から永遠に閉まるといううわさが、町じゅうに広がったから。",
+    3: "今の経済では値段はけっして下がらないので、毎年少し上がるのは、中央銀行が何もしなくてもどうせ起こることに、ただ合わせているだけだから",
+    4: "物価が上がったので、貯金の値打ちもいっしょに30%上がり、前よりずっと多く買えるようになった"
+  }, x: {
+    0: "政府は、選挙のあとで国会の投票によって、だれにでも見える形で、公然と市民の貯金の一部をとることができる",
+    1: "フランスの物価はそのあいだ変わらなかったので、新しいお札のほうが古いお札よりもずっと信頼された"
+  } },
+  "lec8": { q: {
+    0: "お金をそのまま銀行にあげ、町のためにすぐに自由に使わせること。",
+    1: "決してふえず、何年たっても毎年ずっと同じ額のままのお金",
+    3: "銀行が毎年、預けた人の残高をそのまま2倍にすると、はじめから約束していて、そのとおりにしたから"
+  }, x: {
+    0: "はじめの100年が終わったあとで、利率が5%から50%に上がることが、遺言でははじめからはっきり決まっていたから"
+  } },
+  "lec9": { q: {
+    0: "国会議事堂で起きた大きな火事の、黒いけむり",
+    1: "国境で輸入する品物にかけて、国に払う税",
+    3: "買い手が汚染を楽しんでいるので、作る人はその需要に合わせて、もっと汚れた品物を作ることになるから",
+    4: "国じゅうのすべての店を夜9時にしめ、どこに住むだれも、もう二度と音で起こされないようにする"
+  }, x: {
+    0: "水の会社がわざとコレラを起こし、町なかの客だけを病気にしていたことが分かった。これは外部性ではなく、ただの犯罪である",
+    1: "店で1人ずつに売り、ほしい人だけが自分でお金をはらう、ふつうの私的な品物"
+  } },
+  "lec10": { q: {
+    0: "政府がすべての農家に、毎年かならず牛をふやすよう命じるから。",
+    1: "森や川を守れるのは政府だけで、地元の人が自分たちで作る決まりは役に立たない。",
+    3: "小さな村の人たちはけっしてきまりをやぶらないので、きびしい罰はそもそもどの時点でも必要ないから",
+    4: "きまりを作るといつも住人どうしのけんかといやな気持ちを生むので、みなの好きにさせておく"
+  } },
+  "lec11": { q: {
+    3: "買い手は保証の中身をほとんど読まないので、売り手はどんなことを約束しても、自分は何も損をしないから",
+    4: "何か聞くと失礼になるので、写真だけを見て、いちばん安い値段をつけた売り手から、何も聞かずにすぐに買う"
+  }, x: {
+    0: "論文が果物についてで、その年のノーベル賞の委員会が、とくに農業と食べ物の研究をほめたかったから",
+    1: "分業：それぞれが自分のいちばん得意な作業だけを受けもつこと"
+  } },
+  "lec12": { q: {
+    1: "貯金はどんなときでも経済全体に悪いものだ。",
+    3: "銀行が一度にたくさんの預金を受けとることができず、あふれたお金がだれにも使われずに、そのまま経済の外へ消えてしまうから",
+    4: "不況が終わるまで市の職員全員の給料をとめ、市のお金をよい時のためにしっかりためておく"
+  }, x: {
+    0: "信頼は銀行のしくみとはまったく関係がなく、大統領の話は、ただ国民の気分を落ち着かせて眠らせるためだけのものだったから",
+    1: "ケインズは完全に賛成する。ためたお金は、いつもすぐにほかのだれかが使ってくれるから"
+  } },
+  "lec13": { q: {
+    0: "ある国に1年間住んでいる人の数をすべて足した合計",
+    1: "国民の幸せを、正確に1つの数で測ることができる。",
+    3: "後始末の仕事は無償なので数えられず、流れた油があとで売られた分だけ、国の生産として足されるから",
+    4: "GDP が同じなので、働く時間や空気にかかわらず、まったく同じくらい豊かだと言える"
+  }, x: {
+    0: "国旗の色や、国民がどれだけ自分の国をほこりに思っているかという気持ち",
+    1: "1つの数でいつも十分だから。足りないのは、その数をくわしく計算するための時間だけ"
+  } },
+  "lec14": { q: {
+    2: "国が昔からずっと大切に残している、銀行や裁判所や役所などの、石でできた古くて大きな建物",
+    3: "投資をふやすと生産性はむしろ下がるが、貯金で物価が下がり、みなが多く買えるから",
+    4: "みなにはらうためにお金をたくさん刷り、家族がすぐにもっと使えるようにする"
+  }, x: {
+    0: "奇跡は科学的に研究できないので、報告書はかわりに、数で測れるほかのものについて書くしかなかったから",
+    1: "韓国は仕事をへらし、人を家にいさせてお金をはらって成長した。スミスがあげた富の源とは正反対",
+    2: "成長はどの国でもいつもちょうど10年でとまるので、レシピをどう変えても、結果は同じでむだだ"
+  } }
+});

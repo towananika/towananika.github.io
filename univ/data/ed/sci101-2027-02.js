@@ -367,3 +367,236 @@
   TW_EDX(ID, ED, pick('x'), pick('xj'));
   TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('sci101', '2027-02', {
+  "lsc1": { q: {
+    1: "It is too short and too simple, so a scientist could not write a long enough report about it afterward.",
+    4: "\"Plants grow better for kind people than for rude people, because plants can sense how humans feel toward them.\""
+  }, x: {
+    0: "They used fertilizer on only half of the plants, so the test is too small to tell anything about plant height at all",
+    1: "Ask the plants how they feel each day, and record which ones seem happiest, since happy plants are the ones that grow better.",
+    2: "The bicycle must have left by itself, because there is no proof that anyone came in, and science only accepts what has been seen directly."
+  } },
+  "lsc2": { q: {
+    0: "Reviewing your own work again to check it for spelling mistakes",
+    2: "Nothing changed, because scientists decided the failures were bad luck.",
+    4: "It replaces peer review, so studies can be published faster without anyone else checking the methods first."
+  }, x: {
+    0: "Psychology is not a science, so its findings should not be tested again by anyone",
+    1: "Only the discoverer can check a discovery, since other people do not have the same skill or the same instruments."
+  } },
+  "lsc3": { q: {
+    1: "\"Who said it, and how famous are they?\"",
+    3: "Yes, the forecast was simply wrong, because 20 percent means it was not supposed to rain at all today",
+    4: "Science only deals in proof, so every idea in science is either completely proven or false."
+  }, x: {
+    0: "Doctors should always promise results, so a treatment that might not work is not worth trying at all"
+  } },
+  "lsc4": { q: {
+    0: "To save money on food and space during the long voyage",
+    1: "A cup of cider every day with meals",
+    2: "Lind's test was wrong, and citrus fruit never really helped sailors.",
+    3: "Ask the students which vitamin drink tastes best, and give that one to everyone, since students will drink more of it",
+    4: "The navy paid for it, so the results were printed in many newspapers and everyone trusted them."
+  }, x: {
+    0: "Hospitals never change their methods, so the study must have been wrong about how well hand-washing works",
+    1: "His trial must have been unfair, because a good scientist would always know the cause of what he found."
+  } },
+  "lsc5": { q: {
+    0: "A second small Sun shining behind the planet",
+    1: "They proved the Moon is flat, so the old maps of the sky were all wrong.",
+    4: "He forgot what he saw on the first night, so he had to look again and again in order to draw it."
+  }, x: {
+    0: "Cameras are always wrong in deep water, so the old belief is still correct"
+  } },
+  "lsc6": { q: {
+    2: "They all became sick first, which showed the beer was the cause.",
+    3: "Blame the hot weather, since hot days at summer festivals often make many people feel sick",
+    4: "She never drank any water at all, which proved that the bad air had traveled far."
+  }, x: {
+    0: "What color the building is painted and how old it is, since old paint and dark colors are known to cause headaches in students of every age",
+    1: "It had nothing to do with the pump at all; her death showed that the bad air could travel all the way from Soho to a distant neighborhood."
+  } },
+  "lsc7": { q: {
+    0: "A broken glass dish with mold growing on it",
+    2: "Preparation is not needed, because lucky people always find things.",
+    3: "Assume it was magic or a mistake, and throw the dough away to start again",
+    4: "He kept it secret for the rest of his life, so no one else was ever able to study it at all."
+  }, x: {
+    0: "The second student is simply luckier, and luck is the only thing that ever decides who makes discoveries",
+    1: "Fleming's discovery was not important at all, because Florey and Chain later found penicillin entirely on their own."
+  } },
+  "lsc8": { q: {
+    0: "There was no link at all between storks and births.",
+    2: "Numbers never lie, so a link in the data always shows a real cause.",
+    3: "The color of the library books, which makes some people nervous",
+    4: "Count more storks in more countries, so the total number becomes large enough to trust."
+  }, x: {
+    0: "Books are heavy, so children who carry more books around get stronger and can sit and study for longer hours each day",
+    1: "The study was very large, with many thousands of people, so its result cannot be wrong."
+  } },
+  "lsc9": { q: {
+    1: "It asked only children, who could not vote and did not read the magazine at all.",
+    3: "The survey is too short, so students cannot explain their full feelings about the food.",
+    4: "He guessed randomly and was lucky, since a smaller sample is always less accurate."
+  }, x: {
+    0: "How many votes were there, since 500,000 votes is surely enough?",
+    1: "Education never affects opinions, so the poll can only miss if the weighting by age and sex was calculated incorrectly by the team."
+  } },
+  "lsc10": { q: {
+    1: "A large dust storm on Mars hit it just as it arrived.",
+    3: "The oven is broken, because 350 degrees is a normal baking temperature everywhere in the world",
+    4: "Errors never happen with good modern tools, so the number is simply exact as written."
+  }, x: {
+    1: "Using a faster computer to process all of the data, so that mistakes in the numbers simply cannot happen"
+  } },
+  "lsc11": { q: {
+    0: "They were three different planets passing near the Earth.",
+    2: "It proved comets move randomly, so they could never be predicted.",
+    4: "It showed that comets move at random, so Newton's laws do not apply to them."
+  }, x: {
+    0: "As proven, because the economist is famous and has explained every past crash so well and in such detail"
+  } },
+  "lsc12": { q: {
+    0: "Both clinics had almost no deaths, so there was nothing much to compare.",
+    2: "Chlorine was too expensive for most hospitals to buy at the time.",
+    3: "Blame the patients for not washing well, and ask them to keep their own rooms much cleaner from now on",
+    4: "One clinic had almost no patients at all, so its numbers were too small to matter for anything much."
+  }, x: {
+    0: "Hide the evidence until the teachers are ready to hear it, so that nobody becomes upset or angry about it at all",
+    1: "Changing clothes was only a matter of fashion in those days, but patients felt calmer and safer when their doctor looked clean and neat, so they recovered faster."
+  } },
+  "lsc13": { q: {
+    0: "Bacteria passed between people at meals",
+    1: "By accident at dinner, when he mixed up two glasses of water on the table",
+    2: "Ulcers cannot be cured, so doctors should simply stop trying.",
+    3: "Throw the printer away and buy a new one right away, since the cheap paper has probably ruined it already",
+    4: "He did not get sick at all, so the experiment showed nothing useful to anyone."
+  }, x: {
+    0: "Experts will never change their minds, however many new studies agree with it",
+    1: "Because one case is always enough proof in medicine, so the only problem was that he did not publish his result quickly enough for others to read."
+  } },
+  "lsc14": { q: {
+    1: "They kept the result secret until they were sure that it was right.",
+    2: "A new law of physics that lets light slow down underground",
+    3: "Change the numbers to match the law, since well-tested laws are never wrong and your data must have a mistake somewhere",
+    4: "Because scientists dislike surprises and want results to stay the same as the ones they already know."
+  }, x: {
+    0: "Buy many to be safe, since a company would never make such a claim if it were not true, and the price may rise",
+    1: "The measurement has no uncertainty at all, so the numbers clearly show that neutrinos move faster than the speed of light."
+  } }
+}, {
+  "lsc1": { q: {
+    0: "土や水や鉢の大きさなど、ためせることすべてを一度に"
+  }, x: {
+    0: "肥料を半分の植物にしか使わなかったので、テストが小さすぎて、高さについては何も言えない",
+    1: "植物に毎日どう感じるかたずね、いちばん幸せそうなものを記録する。幸せな植物ほどよく育つはずだから。",
+    2: "だれかが入ったところをだれも見ていないので、自転車がひとりで出ていったと考える。科学は直接見たことしか認めないから。"
+  } },
+  "lsc2": { q: {
+    0: "同じ論文を2つの学術誌に出して、多くの人に読んでもらうこと",
+    2: "科学者たちは失敗をただの運の悪さと考え、何も変えなかった。",
+    4: "ほかの人の審査がいらなくなり、方法を確かめなくても研究を早く出せるから。"
+  }, x: {
+    0: "心理学は科学ではないので、くり返して確かめる意味もない",
+    1: "有名な科学者の言うことは、自分で確かめなくてもいつも信じるべきだということ。"
+  } },
+  "lsc3": { q: {
+    1: "「それは完全に証明されたか、それともまだされていないか？」",
+    3: "そう、予報はまちがいだった。雨の確率20%というのは、今日は雨がまったく降らないという意味だったから",
+    4: "科学はすべてを完全に証明するので、科学の考えは正しいかまちがいかのどちらかしかない。"
+  }, x: {
+    0: "確率は何も知らないのと同じなので、約束できない治療はためす意味がない"
+  } },
+  "lsc4": { q: {
+    0: "長い航海のあいだ、食費と場所を節約するため",
+    1: "毎日、食事のときに酢を少しずつ",
+    2: "海軍は結果を聞いた次の日に、すぐに全部の船でやり方を変えた。",
+    3: "どの飲料がいちばんおいしいか生徒に聞き、それを全員に飲ませてようすを見る",
+    4: "海軍がお金を出したので、結果がたくさんの新聞にのり、みなが信じたから。"
+  }, x: {
+    0: "証拠はそれほど大事ではない。病院は昔からのやり方のほうを信じ続けるべきだ",
+    1: "かんきつは本当は効かず、船員が治ったのは、たまたま船のしめった空気からはなれて、かわいた所に移ったからだった。"
+  } },
+  "lsc5": { q: {
+    0: "木星のうしろに光る2つめの太陽",
+    1: "月が平らだと証明し、昔の星の地図がまちがいだと分かったから。",
+    4: "最初の夜に見たものを忘れてしまい、絵にかくために何度も何度も見直したから。"
+  }, x: {
+    0: "深い海ではカメラはいつもまちがうので、昔からの考えのほうがやはり正しい",
+    1: "昔の星図にのっていないので、新しい星だと決め、すぐに名前をつけて発表する。"
+  } },
+  "lsc6": { q: {
+    0: "汚れた井戸の水",
+    2: "全員が最初に病気になり、ビールが原因だと分かったから。",
+    3: "お祭りの日の暑さのせいにする。暑い日には、食べたものに関係なく、多くの人がよく体調をくずすから",
+    4: "水を一度も飲まなかったので、悪い空気が遠くまで来たと分かったから。"
+  }, x: {
+    0: "生徒がその先生を好きかどうか。好きでなければストレスで頭痛になるから",
+    1: "ポンプとはまったく関係がなかった。彼女の死は、悪い空気がソーホーから遠いハムステッドの町まで、ずっと流れていけることを示していた。"
+  } },
+  "lsc7": { q: {
+    0: "われたガラスの皿と、そこからこぼれた赤い薬",
+    3: "ただのまちがいだと考え、その生地をすてて、もう一度作り直す",
+    4: "フレミングが一生その発見を秘密にして、だれにも何も話さなかったから。"
+  }, x: {
+    0: "2人目の方が生まれつき運がよく、科学の発見はいつも、その人がどれだけ運がよいかだけでほとんど決まってしまうから",
+    1: "フレミングの発見は大事ではなく、ペニシリンはフローリーたちが自分で見つけた。"
+  } },
+  "lsc8": { q: {
+    4: "もっと多くの国でコウノトリを数え、合計を信じられるほど十分に大きくする。"
+  }, x: {
+    0: "本は重いので、たくさんの本を運ぶ子どもは体が強くなり、毎日そのぶん長い時間すわって勉強できる",
+    1: "研究がとても大きく、何千人もの人を調べたので、結果はけっしてまちがえようがない。"
+  } },
+  "lsc9": { q: {
+    1: "投票できない子どもたちだけに、雑誌のうしろのページの中でたずねたから。",
+    3: "調査の問いが短すぎて、学生が学食の食べ物への気持ちを全部はくわしく書けない",
+    4: "でたらめに当てて運がよかっただけ。標本は小さいほど、いつも不正確だから。"
+  }, x: {
+    0: "何票あったか？50万票も集まれば、それだけでもう十分に信じられるから",
+    1: "学歴は人の考えにけっして影響しないので、外れるのは、年齢と性別の重みづけの計算をチームがまちがえたときだけである。"
+  } },
+  "lsc10": { q: {
+    1: "火星に着いたちょうどそのとき、大きな砂の嵐にあった。",
+    2: "宇宙では地球の単位は関係ないので、チームどうしで数だけそろえればよい。",
+    3: "オーブンがこわれている。350度は世界のどこの国でも、ふつうの焼く温度だから",
+    4: "誤差を書くのはただのかざりで、数をていねいに、くわしく見せるためにすぎない。"
+  }, x: {
+    0: "メモを無視して、その子にいつもあたえている量をあたえる",
+    1: "表の数字の小数のけたをふやし、もっと細かく正確な数にしてから、そのままわたす"
+  } },
+  "lsc11": { q: {
+    0: "3つのちがう惑星が、それぞれ地球の近くを通った。",
+    2: "彗星の研究がこれで全部終わり、もう何も調べることがなくなったから。",
+    4: "彗星がでたらめに動くと示し、法則が彗星には使えないと分かったから。"
+  }, x: {
+    0: "過去の暴落をすべてみごとに説明できるので、その理論は確かに正しい"
+  } },
+  "lsc12": { q: {
+    3: "患者が体をよく洗わないせいにして、これからは自分の部屋をもっときれいにするようにたのむ",
+    4: "2つの診療所はちがう国にあり、気候や食べ物や水が大きくちがったから。"
+  }, x: {
+    0: "先生たちが受け入れる気持ちになるまで、集めた証拠はだれにも見せずにかくしておく",
+    1: "服をかえるのはそのころのおしゃれの問題で、医者がきれいでさっぱりして見えると、患者が安心して落ち着き、そのぶん少し早く治っただけだった。"
+  } },
+  "lsc13": { q: {
+    0: "食事のときにほかの人からうつる、ふつうの細菌",
+    1: "夕食中に、うっかりテーブルの水のコップをとりちがえて",
+    2: "かいようは薬では治らないので、医者はもうあきらめるべきだ。",
+    3: "安い紙でもうこわれてしまったにちがいないので、プリンターをすてて新しいものを買う",
+    4: "マーシャルがまったく病気にならず、その実験からは何も役に立つことが分からなかったから。"
+  }, x: {
+    1: "自分の体での実験はいつもうそになるので、どんな結果が出ても信じてはいけないし、あとからほかの大きな研究で確かめる意味も、そもそもまったくないから。"
+  } },
+  "lsc14": { q: {
+    1: "まちがいがないか自分たちで分かるまで、結果をかくした。",
+    2: "ジュネーブの上を通った、スイスの大きな雷の嵐",
+    3: "よく確かめられた法則はけっしてまちがわないので、だれにも見せずに、法則に合うように数を変える",
+    4: "おどろく結果はいつもうそなので、ていねいに確かめる前に、すぐにすててしまうべきだから。"
+  }, x: {
+    0: "うそならこんなことは言わないはずなので、値上がりする前に、念のためにたくさん買っておく",
+    1: "この測定には不確かさがまったくないので、ニュートリノは光より速く動くと、はっきり言える。"
+  } }
+});

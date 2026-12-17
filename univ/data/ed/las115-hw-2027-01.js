@@ -48,3 +48,263 @@
   TW_EDX(ID, ED, X, XJ);
   TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las115', '2027-01', {
+  "las115u6": {
+    3: ["Why ask \"why?\" five times when a problem appears?","To dig past the first cause to the root cause",["To find the one person who should take the blame","To make the meeting longer and look more careful","To show that the problem cannot really be solved"],"Each answer becomes the next question, so you reach the cause that, once fixed, keeps the problem from coming back."]
+  },
+  "las115u9": {
+    0: ["What was Munger's graduation speech about?","Prescriptions for guaranteed misery, to show what to avoid",["How to get rich quickly","The history of the school","Why students should not work"],"He listed sure ways to be miserable so students could see what to avoid."],
+    3: ["What does the advice \"Invert, always invert\" ask you to do with a hard problem?","Turn it around: ask what would guarantee failure, then avoid it",["Work faster by skipping the steps that seem the hardest","Ask an expert for the answer and copy it exactly as it is, without changes","Start over from the very beginning each time you get stuck"],"Many hard problems become easier turned around: instead of how to reach a goal, ask what would surely fail, and avoid it."]
+  },
+  "las115u12": {
+    0: ["What did the Mozart study actually test?","College students' spatial reasoning for a few minutes after 10 minutes of music",["Babies' intelligence over years","Memory in older adults","School grades over a year"],"It measured one spatial task for minutes after music, not general intelligence."],
+    1: ["What did the analysis of about 40 studies find?","Little evidence of a special Mozart effect",["A huge lasting effect","That music harms the brain","That only babies benefit"],"Pooling many studies showed no special effect of Mozart."],
+    3: ["After hearing about the Mozart effect, what did a US governor propose?","Sending every newborn a classical music CD",["Banning music in schools","Paying students to listen to Mozart","Testing babies’ intelligence at birth"],"A claim about college students’ minutes-long effect became a policy for babies."]
+  }
+}, {
+  "las115u6": {
+    3: ["問題が起きたとき「なぜ？」を5回くり返すのは何のため？","最初に見えた原因の奥にある、根本の原因に届くため",["責任をとるべき1人の人を見つけ出すため","会議を長くして、問題をていねいに調べたように見せるため","その問題はもともと解けないと示すため"],"答えを次の問いにしていくと、直せば問題がくり返さない原因にたどりつく。"]
+  },
+  "las115u9": {
+    0: ["マンガーの卒業式のスピーチは何について？","さけるべきものを示すための、確実にみじめになる処方せん",["すばやく金持ちになる方法","学校の歴史","学生が働くべきでない理由"],"確実に不幸になる方法を並べ、学生が何を避けるべきかを見えるようにした。"],
+    3: ["「逆にせよ、つねに逆にせよ」という助言は、むずかしい問題で何をすすめる？","ひっくり返して、確実に失敗する道を考え、それをさける",["むずかしそうな手順はとばして、とにかく速く進める","専門家にたずね、その答えを何ひとつ変えずに、そのまま写す","行きづまるたびに、いちばんはじめからやり直す"],"むずかしい問題は、ひっくり返すとやさしくなる。どうすれば着くかでなく、何をすれば必ず失敗するかを考えてさける。"]
+  },
+  "las115u12": {
+    0: ["モーツァルトの研究が実際にためしたのは？","音楽を10分聞いたあと数分間の、大学生の空間の推論",["何年にもわたる赤ちゃんの知能","高齢者の記憶","1年間の学校の成績"],"音楽のあと数分の、1つの空間の課題を測っただけで、知能全体ではない。"],
+    1: ["約40の研究をまとめた分析は何を見つけた？","特別なモーツァルト効果の証拠はほとんどない",["大きく長く続く効果","音楽は脳に害がある","赤ちゃんだけに効く"],"多くの研究をまとめると、モーツァルトに特別な効果はなかった。"],
+    3: ["モーツァルト効果の話を受けて、アメリカの州知事は何を提案した？","生まれた赤ちゃん全員にクラシック音楽のCDを送ること",["学校で音楽を禁止すること","モーツァルトを聞いた学生にお金をはらうこと","生まれた時に赤ちゃんの知能をはかること"],"大学生の数分の効果の主張が、赤ちゃんのための政策になった。"]
+  }
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las115', '2027-01', {
+  "las115u1": { q: {
+    1: "Children asked many more questions at school than at home, because teachers encouraged them to ask about everything",
+    2: "Because the final exam of the course is made only of questions, and students must practise writing them to pass"
+  }, x: {
+    0: "The tasks they are given are much too easy, so they have no reason to think about anything else",
+    1: "Remove the question time completely, since nobody uses it and it only wastes the class"
+  } },
+  "las115u2": { q: {
+    1: "\"Is the class at 9, and is it in the same room as last week?\"",
+    2: "Always using open questions, because closed questions never give you any useful information",
+    4: "Only open questions both times, such as \"Tell me about your medicine\" and \"Tell me about your mornings\""
+  }, x: {
+    0: "Stop asking questions at all, and just announce the plan as already decided",
+    1: "Remove the form completely, since customers who are leaving never answer questions honestly"
+  } },
+  "las115u3": { q: {
+    0: "A short test at the end of the lesson that checks what students learned",
+    1: "It saves paper and time, because answers take up more space than questions do",
+    3: "The FINER method for research questions",
+    4: "Stop the session at once, since a senior colleague has said the questions are pointless"
+  }, x: {
+    0: "Delete it from the list, because complaints are not questions and should not be written down",
+    1: "End the meeting earlier, since four good questions with answers are already enough for one day"
+  } },
+  "las115u4": { q: {
+    1: "It has no clear words, so everyone can read it in their own way",
+    2: "It needs no evidence, so you can answer it quickly from your own opinion",
+    3: "It is not about people at all, so psychology and sociology have nothing to say about it",
+    4: "\"Why are games so bad for every child, and why do parents still allow their children to play them every day?\""
+  }, x: {
+    0: "Vote yes or no right away, so that the council can move on to other topics",
+    1: "Drop questions altogether and just read many more books on education, day after day, until a clear meaning finally appears by itself in your mind"
+  } },
+  "las115u5": { q: {
+    0: "Nobody answered the questions, because people do not like to be asked about free speech in surveys",
+    2: "Answer quickly before thinking too much, so that your first honest reaction is not changed by doubt",
+    4: "Add the word \"very\" before \"excellent\" to make the question even clearer"
+  }, x: {
+    0: "It is too short and too direct, so the minister may not hear it clearly at all",
+    1: "Wording never changes poll results, so the 70 percent can be trusted as the real level of support",
+    2: "The first hospital really is safer than the second, so patients are right to choose it more often"
+  } },
+  "las115u6": { q: {
+    0: "The fuse was much too weak for the large machine",
+    1: "It makes people feel guilty, so they work much harder and more carefully next time",
+    2: "It never finds any causes, only more questions without end",
+    4: "\"Who forgot to buy more milk last Friday afternoon, and why did they forget?\""
+  }, x: {
+    0: "Blame the patient for not checking the medicine and the dose carefully before taking it, and close the report"
+  } },
+  "las115u7": { q: {
+    0: "Guess the answer quickly, check it afterwards, and keep guessing until one of your answers is right",
+    1: "A list of answers written down in the exact order you found them",
+    2: "There should be exactly ten branches, no more and no fewer, for every big question",
+    3: "\"Will the rate ever rise again in this town, and when will that finally happen?\""
+  }, x: {
+    0: "Ask an even bigger question, such as \"Why are Koreans so bad at learning foreign languages in school?\"",
+    1: "Ask an even bigger question, such as \"Why are young people leaving every small town in the whole country?\""
+  } },
+  "las115u8": { q: {
+    0: "They agreed immediately and stopped asking about it for good after that",
+    2: "Change the subject so that nobody feels uncomfortable",
+    4: "\"Why are you so greedy, and why should I pay more than last year?\""
+  }, x: {
+    0: "A circle answer that explains everything; ask nothing more and print the company's statement just as it is",
+    1: "\"OK, I will just memorize the rule for the test, like you said, and stop asking why it works.\""
+  } },
+  "las115u9": { q: {
+    0: "How to get rich quickly by investing in good companies early",
+    1: "They make people sad, and sad people always think more carefully than happy ones",
+    2: "Ignoring the future and thinking only about the present moment",
+    4: "\"Who will lead the launch, and which date next month is best for it?\""
+  }, x: {
+    1: "\"Who are our biggest fans, and how can we reach them first with ads?\""
+  } },
+  "las115u10": { q: {
+    1: "Questions about the weather and other safe, neutral topics of small talk",
+    2: "They replace listening, so you do not need to pay attention to the answer",
+    3: "Annoyed and less helpful, because advice-seekers look weak"
+  }, x: {
+    1: "She should pretend to understand forever, since asking any question in a meeting always makes a junior look incompetent"
+  } },
+  "las115u11": { q: {
+    0: "Tutoring sessions had fewer questions than large classes, because students felt shy alone with a tutor",
+    1: "\"What is your name, and which seat do you sit in?\"",
+    3: "Give a short test every day so that students must ask before it",
+    4: "Pretend to understand like everyone else, and hope it all becomes clear later"
+  }, x: {
+    1: "Make the videos longer and slower, so that nothing at all can be missed by anyone"
+  } },
+  "las115u12": { q: {
+    0: "Memory in older adults who listened to classical music every day for a whole year",
+    1: "A huge and lasting effect on children's intelligence",
+    2: "Only the topic, written as clearly and as shortly as possible in just a few words",
+    4: "\"Is the app good for children, do they enjoy using it every day, and would their parents recommend it to their friends and neighbours?\""
+  }, x: {
+    0: "Coffee was not tested at all in the study; the adults only drank tea",
+    1: "\"Is productivity good for a company, do employees like standing desks, and would they recommend them to other workers in the same building?\"",
+    2: "\"Which wine is best for health, how much of it should we drink each day, and which country makes the healthiest wine of all?\""
+  } },
+  "las115u13": { q: {
+    0: "There was no exam; the study only asked how students felt",
+    2: "\"Write my homework for me in my own style, so that the teacher cannot tell\"",
+    4: "\"Write my best answers for me so I can memorize them word for word the night before the interview.\""
+  }, x: {
+    1: "Stop studying history and just read the AI summaries once on the night before the exam"
+  } },
+  "las115u14": { q: {
+    0: "Only work on easy problems that you can finish in a day, and never return to old ones",
+    1: "It makes lectures shorter, since fewer questions need to be asked",
+    2: "Never change it, because the first list you write is always the best one",
+    4: "Stop adding questions, since the list will only get shorter"
+  }, x: {
+    1: "Wait for inspiration to come on its own, and stop reading for a while until it does"
+  } }
+}, {
+  "las115u1": { q: {
+    1: "子どもは家より学校でずっと多く質問した。先生が何でも聞くようにすすめていたから",
+    2: "この科目の期末試験が問いを書くことだけでできていて、それに合格するために必要だから"
+  }, x: {
+    0: "新入社員はもともと頭があまりよくないので、与えられた仕事以外のことを考える力がないから"
+  } },
+  "las115u2": { q: {
+    1: "「授業は朝の9時からですか、それとも10時からですか？教室はどこですか？」",
+    2: "閉じた問いはけっして使わず、いつも開いた問いだけで話を進めること",
+    3: "開いた問いを広める会という、大学の先生だけが入れる小さなグループ",
+    4: "2回とも開いた問いだけにして、「薬について何でも話してください」と聞き、患者に自由に話してもらう"
+  }, x: {
+    1: "解約の用紙をなくしてしまう。やめる客は、どうせ本当の理由を正直には答えないから"
+  } },
+  "las115u3": { q: {
+    0: "先生が授業の最後に出す、正しい答えの一覧",
+    1: "答えを書くと紙がたくさん要るので、紙と時間の節約になるから",
+    2: "話さない学生は、先生から指されて、話すように強いられるから",
+    4: "先輩が意味がないと言ったので、会をその場で止めて、次の日にやり直す"
+  }, x: {
+    0: "問いではなく不満なので、すぐにリストから消して、書いた学生に注意する",
+    1: "問いが少ないので、会議をもっと早く終えて、上司の答えだけをまとめる"
+  } },
+  "las115u4": { q: {
+    1: "問いはできるだけ大きくて、だれも答えられないほどよい",
+    3: "SNS についてはもう答えが出ていて、だれでも知っているので、問う意味がないから",
+    4: "「なぜゲームはどの子にもそんなに悪いのに、親は毎日子どもにゲームをさせ続けるのか？」"
+  }, x: {
+    0: "有名な講演者を呼んで、町が住みよいかどうかを話してもらい、それに決める",
+    1: "問いを立てるのをやめて、教育についての本をただたくさん読み、意味が自然に見えてくるまで待つ"
+  } },
+  "las115u5": { q: {
+    0: "だれも答えなかった。人は世論調査で言論の自由について聞かれるのを、とてもきらうものだから",
+    2: "言葉をまったく使わず、絵や数だけで問いを作るようにして、前提をなくす"
+  }, x: {
+    0: "問いが短すぎて、しかも直接すぎるので、大臣がその場でよく聞きとれないかもしれない",
+    1: "閉じた問いなので、言い方は答えにまったく関係がなく、70%という数はそのまま正しく信じてよい",
+    2: "患者は計算ができないので、90%と10%がまったく同じことだと、気づかないだけ"
+  } },
+  "las115u6": { q: {
+    0: "機械が古すぎて、こわれやすかった",
+    1: "何度も「なぜ」と聞かれると、人は罪を感じて、次はもっと注意するようになるから",
+    2: "工場の機械にしか使えず、人や会社の問題にはまったく使えない"
+  }, x: {
+    0: "薬を飲む前に、量をきちんと確かめなかった患者を責めて、次から注意をうながす"
+  } },
+  "las115u7": { q: {
+    0: "すばやく答えを当ててみて、まちがっていたらもう一度当てる",
+    1: "見つけた順にきちんと書いた、答えのリスト",
+    2: "どの大きな問いにも、枝はちょうど10本でなければならない",
+    3: "「なぜ今はなんでも大変で、この町の若い人は何もしたくないのか？」",
+    4: "なぜ今は商売がこんなに難しいのか？それはだれのせいで、どうすればいいのか？"
+  }, x: {
+    0: "何が苦手かは考えず、全部をもっとがんばって、毎日もっと長く勉強する",
+    1: "100の意見の中から、いちばん多くの人が言った意見を選んで、すぐにそれに決める"
+  } },
+  "las115u8": { q: {
+    0: "おこって、何も言わずにその場から去ってしまった",
+    2: "相手がこまらないように、話をそらして次に進む",
+    4: "「市場は市場、というのはどういう意味ですか？市場とは何ですか？」"
+  }, x: {
+    0: "権威のある大きな会社の答えなので、そのまま信じて、それ以上は何も聞かずにそのまま記事にする",
+    1: "「わかりました、テストに出るなら、なぜかは気にせず覚えるだけにします」"
+  } },
+  "las115u9": { q: {
+    0: "大学と、その町の長い歴史と、有名な卒業生の活やくについて",
+    1: "逆の問いはいつもの問いより短くてかんたんなので、早く答えられるから",
+    2: "未来のことはいっさい考えず、今だけを見ること",
+    4: "「だれが発売を率いて、どの日が発売にいちばんよい？」"
+  }, x: {
+    1: "「アプリのロゴは何色にして、どのフォントを使うのがいい？」"
+  } },
+  "las115u10": { q: {
+    1: "話題をがらりと変えて、新しい話を始める問い",
+    2: "自分が問うたことを、相手にまったく気づかせずにかくせるから"
+  }, x: {
+    1: "会議で聞くとかならず無知に見えるので、わからなくても聞かないのがいつも正しい"
+  } },
+  "las115u11": { q: {
+    0: "大きいクラスほど学生が多く問い、1対1の個別指導では、学生はほとんど何も問わなかった",
+    1: "「名前は何ですか？教室のどの席にすわっていますか？」"
+  }, x: {
+    0: "どちらでも、1時間あたりの問いの数はまったく同じ"
+  } },
+  "las115u12": { q: {
+    0: "1年間毎日クラシック音楽を聞いた高齢者の、記憶の力",
+    1: "大きくて、何年も長く続く、はっきりした効果があった",
+    2: "話題だけを、できるだけ短く、はっきりした1つの言葉にして、問いのいちばん上に書くこと",
+    4: "「アプリはいい？子どもは楽しんで毎日使っている？親は友だちや近所の人にもすすめる？」"
+  }, x: {
+    0: "大人と子どもは同じなので、結果をそのまま子どもに使ってよい",
+    1: "「生産性はいいもの？社員はスタンディングデスクが好き？ほかの会社にもすすめたいと思う？どんな色の机がいちばん人気がある？」",
+    2: "「人はワインを楽しんでいる？どの国のワインがいちばん体にいい？1日に何杯飲めばいい？」"
+  } },
+  "las115u13": { q: {
+    1: "教室の電気を消して、AI の画面だけを全員に見せること",
+    2: "「答えは何？全部書いて」と、考える前にすぐにたのむ",
+    3: "練習のときと同じように、AI なしでもかならず満点をとる"
+  }, x: {
+    0: "AI を使わせないために、すべての科目の宿題を、全部まとめてなくしてしまう",
+    1: "歴史の勉強をやめて、AI のまとめを前の晩に1回読むだけにする"
+  } },
+  "las115u14": { q: {
+    0: "他人の研究はけっして読まず、自分の考えだけで、毎日ひとつずつ新しい問題を解く",
+    2: "最初に書いたリストがいつもいちばんよいので、そのあとは決して何も変えない",
+    4: "一覧を全部捨てて、はじめから書き直す"
+  }, x: {
+    0: "準備も何もない、ただその日にたまたま運がよかっただけのこと",
+    1: "何もしないで、いつかひらめきが自然にやってくるのを、ただじっと待つ"
+  } }
+});
