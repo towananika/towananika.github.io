@@ -39,7 +39,7 @@ export function makeJudge({ mode, getModel }) {
   },
   odds(form, o) {
     const m = curModel(); if (!m) return null;
-    const isAdd = form.dataset.form === 'add', rnd = form.closest('details.rnd');
+    const isAdd = form.dataset.form === 'add', rnd = form.closest('.rnd');
     const p = isAdd ? form.p.value : form.dataset.p;
     const ch = isAdd ? form.ch.value : rnd?.querySelector('[data-act="add-to-round"]')?.dataset.ch || 'X';
     const acct = isAdd ? (form.acct.value.split(/[\s,、]+/).filter(Boolean)[0] || '') : form.acct.value;
@@ -66,10 +66,12 @@ export function makeJudge({ mode, getModel }) {
     out.innerHTML = `<span class="ob">${tr('フォローしてくれる見込み', '팔로우해 줄 예상')} <b>${r.pct}%</b></span>` +
       `<span class="os">${tr(`全体の平均 ${fmtPct(m.p0)}%・確かさ ${SURE()[r.sure]}（答えが出た相手 ${m.n}人）`, `전체 평균 ${fmtPct(m.p0)}%・확실성 ${SURE()[r.sure]}(결과가 나온 상대 ${m.n}명)`)}</span>`;
   },
-  chips(it) {
+  chips(it, o = {}) {
     const m = curModel(), f = features(it, m?.hist);
-    const rs = REASONS.filter((r) => f.has(r.k)).map((r) => `<span class="rsn" title="${esc(RL(r))}">${esc(RS(r))}</span>`).join('');
-    const nums = typeof it.tf === 'number' ? `<span class="nm" title="${tr('相手のフォロワー / フォロー', '상대 팔로워 / 팔로우')}">${tr('フォロワー', '팔로워')}${nk(it.tf)}${typeof it.tg === 'number' ? '・' + tr('フォロー', '팔로우') + nk(it.tg) : ''}</span>` : '';
+    const hit = REASONS.filter((r) => f.has(r.k)), max = o.max || hit.length;
+    const rs = hit.slice(0, max).map((r) => `<span class="rsn" title="${esc(RL(r))}">${esc(RS(r))}</span>`).join('') +
+      (hit.length > max ? `<span class="rsn more" title="${esc(hit.slice(max).map(RL).join(' / '))}">+${hit.length - max}</span>` : '');
+    const nums = o.nums !== false && typeof it.tf === 'number' ? `<span class="nm" title="${tr('相手のフォロワー / フォロー', '상대 팔로워 / 팔로우')}">${tr('フォロワー', '팔로워')}${nk(it.tf)}${typeof it.tg === 'number' ? '・' + tr('フォロー', '팔로우') + nk(it.tg) : ''}</span>` : '';
     const est = typeof it.est === 'number' ? `<span class="est" title="${tr('記録したときの、フォローしてくれる見込み', '기록할 때의 팔로우해 줄 예상')}">${tr('見込み', '예상')} ${it.est}%</span>` : '';
     return { tags: rs + nums, est };
   },
@@ -86,9 +88,9 @@ export function makeJudge({ mode, getModel }) {
     const base = `data-p="${esc(it.p)}" data-d="${esc(it.date)}" data-a="${esc(it.acct)}"`;
     const from = md(kstDay(Date.parse(it.date + 'T00:00:00+09:00') + CHECK_DAYS * 864e5));
     return `<span class="rb${canCheck || cur ? '' : ' early'}" role="group" aria-label="${tr('実際（フォローしてくれたか）', '실제(팔로우해 줬는지)')}"${canCheck ? '' : ` title="${tr(`${from}から確認`, `${from}부터 확인`)}"`}>` +
-      `<button type="button" class="rbb ok" data-fr="fb" ${base} aria-pressed="${cur === 'fb'}">${tr('返した', '맞팔함')}</button>` +
-      `<button type="button" class="rbb re" data-fr="react" ${base} aria-pressed="${cur === 'lb'}" title="${tr('フォローは返さないが、いいね・返信・リポストをくれた（フォロー維持）', '맞팔은 없지만 좋아요·답글·리포스트를 줬다(팔로우 유지)')}">${tr('反応あり', '반응 있음')}</button>` +
-      `<button type="button" class="rbb no" data-fr="none" ${base} aria-pressed="${cur === 'none'}">${tr('なし', '없음')}</button></span>`;
+      `<button type="button" class="rbb ok" data-fr="fb" ${base} aria-label="${tr('返した', '맞팔함')}" aria-pressed="${cur === 'fb'}"><span class="tl">${tr('返した', '맞팔함')}</span><span class="ts" aria-hidden="true">✓</span></button>` +
+      `<button type="button" class="rbb re" data-fr="react" ${base} aria-label="${tr('反応あり', '반응 있음')}" aria-pressed="${cur === 'lb'}" title="${tr('フォローは返さないが、いいね・返信・リポストをくれた（フォロー維持）', '맞팔은 없지만 좋아요·답글·리포스트를 줬다(팔로우 유지)')}"><span class="tl">${tr('反応あり', '반응 있음')}</span><span class="ts" aria-hidden="true">♡</span></button>` +
+      `<button type="button" class="rbb no" data-fr="none" ${base} aria-label="${tr('なし', '없음')}" aria-pressed="${cur === 'none'}"><span class="tl">${tr('なし', '없음')}</span><span class="ts" aria-hidden="true">−</span></button></span>`;
   },
   };
 }
