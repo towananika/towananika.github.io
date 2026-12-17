@@ -4,7 +4,7 @@
 // アカウントのフォロワー数・フォロー数は同じ文書の counts[ch][date] = { followers, following, by, at }（運用アカウントは フォロワー＞フォロー を保つ）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
 import { PROJ, CHECK_DAYS, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results } from './like-log.js?v=5';
-import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FIRST, RECENT_DAYS, NEXT_DAYS } from './follow-check.js?v=3';
+import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FIRST, RECENT_DAYS, NEXT_DAYS } from './follow-check.js?v=4';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));

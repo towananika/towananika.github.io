@@ -198,6 +198,7 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .fol .fcs{font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--panel2);color:var(--muted);white-space:nowrap}
 .fol .fcs-wait7,.fol .fcs-unf,.fol .fcs-due,.fol .fcs-cand{color:#8a6a0c;background:color-mix(in srgb,#C9A227 22%,transparent)}
 .fol .fcs-watch{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.fol .fcs-keep{color:var(--link);background:color-mix(in srgb,var(--link) 12%,transparent)}.fol .fcs-btc{color:#8a5a0c;background:color-mix(in srgb,#E08A1E 18%,transparent)}
 .fol ul.fcl{margin:0}.fol ul.fcl li:first-child{border-top:0}
 .fol ul.fcl .its-acts{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:640px){.fol thead .tl{display:none}.fol thead .ts{display:inline}.fol th[scope="row"]{white-space:nowrap}}
@@ -597,10 +598,10 @@ function showSub() {
   if (cf) drawConfirm(true);
   if (an) import('./like-log.js?v=5').then((m) => m.drawAnalysis(true));
   if (ll) import('./like-log.js?v=5').then((m) => m.drawLog(true));
-  if (fo) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=5')).then((m) => m.drawWork(true));
-  if (fa) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=5')).then((m) => m.drawAnalysis(true));
-  if (fl) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=5')).then((m) => m.drawLog(true));
-  if (fc) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=5')).then((m) => m.drawCheck(true));
+  if (fo) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=6')).then((m) => m.drawWork(true));
+  if (fa) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=6')).then((m) => m.drawAnalysis(true));
+  if (fl) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=6')).then((m) => m.drawLog(true));
+  if (fc) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=6')).then((m) => m.drawCheck(true));
 }
 // ---- 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）----
 // 投稿管理（ハブの /posts。ログインした人だけ読める）にその日のそのSNSのリプライ文がない日は、ダッシュボードで非アクティブ（灰色の点線、小さく「企画なし」）にし、
