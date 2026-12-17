@@ -645,3 +645,238 @@ TW_EDR('soc110', '2027-03', {
     0: ["マクドナルド兄弟は何をした？","工場の流れ作業のように、仕事をかんたんで細かい手順に分けた。",["歴史上最初のレストランを開いた。","すべての決まりをなくした。","毎回ちがう料理にした。"],"兄弟はメニューをへらし、仕事をかんたんで正確な手順に分け、1つずつに決まりを作った。工場のラインのように。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('soc110', '2027-03', {
+  "lso1": { q: {
+    0: "It was used only for boys until the 1960s, and then a famous law changed it to a girls' name.",
+    1: "They are chosen only by each family's own taste, so no larger patterns can ever be found in them.",
+    3: "A new law banned the name in schools, so parents were no longer allowed to give it to their daughters",
+    4: "As pure chance with no cause, since no company planned the cafés and so nothing social is going on"
+  }, x: {
+    0: "A government ban: officials decided the name was too common and stopped parents from using it for babies",
+    1: "A dream you had last night, which belongs to you alone and is shaped by nothing outside your own mind",
+    2: "Only famous people follow social patterns, so ordinary people's choices are completely free and cannot be studied at all"
+  } },
+  "lso2": { q: {
+    1: "Never, because unemployment is always each person's own private problem",
+    2: "Ignore the economy and simply blame himself more until he works harder.",
+    3: "Because each person who lost a job was lazy, and a country can have many lazy people at the same time without any shared cause at all",
+    4: "Which room in the apartment has the nicest view, and how could she decorate it to feel happier at home?"
+  }, x: {
+    0: "Neither can be studied, because exam results are always private and depend only on each student",
+    1: "Ignore all numbers about jobs, and simply agree that young people today are lazier than their parents ever were"
+  } },
+  "lso3": { q: {
+    0: "A law passed by the government that says what people must believe about the future",
+    1: "It printed new money to pay all of its customers, and then it grew much larger.",
+    3: "Rumors are always true, so any bank that is talked about must already have been failing in secret",
+    4: "The iron cage: rules and systems became so strict that the café lost its freedom to serve well"
+  }, x: {
+    0: "Closing banks on weekends so that customers have time to calm down and forget the rumor",
+    1: "Only bad predictions can come true, so the coach's words had nothing to do with how the player improved"
+  } },
+  "lso4": { q: {
+    2: "He must be ill, since standing close to others never bothers healthy people anywhere.",
+    3: "Because Milgram told them to pretend to be sick, as part of the written instructions for the study",
+    4: "A written law with fines for anyone who leaves the office before the manager"
+  }, x: {
+    0: "Count the chairs and tables in the cafeteria, and write down how many students eat there on each day of the school week",
+    1: "Wearing a scarf in winter, which most people do because it is very cold outside"
+  } },
+  "lso5": { q: {
+    0: "It gave every family some money, so they were happy to join the study.",
+    2: "Neighborhoods make no difference at all, so the city should spend its money on something else.",
+    3: "The data from the study were lost in a fire, so the researchers could only guess at what happened to the families",
+    4: "Earnings cannot be measured in a survey, because people never tell the truth about how much money they make each year"
+  }, x: {
+    0: "It needs no follow-up at all, because the results can be known on the day of the lottery"
+  } },
+  "lso6": { q: {
+    1: "A computer game that tests how players behave",
+    3: "Employers never answer surveys of any kind, so researchers had to find another way to get some information",
+    4: "Count how many buses go to that district each day, since travel time must explain the whole gap"
+  } },
+  "lso7": { q: {
+    1: "A job with no pay at all, which people do only for the love of it",
+    2: "Never talk about it, and let whoever earns less stay home with the baby for good.",
+    3: "Because laws now forbid equal pay in most countries, so the gap is caused by the law itself and not by jobs",
+    4: "Weak ties in job searches: Ben simply knew more people who could tell him about better jobs"
+  }, x: {
+    1: "Looking only at people without children, and asking them how they feel about their pay"
+  } },
+  "lso8": { q: {
+    0: "January is a lucky month, so children born then have more talent from birth.",
+    1: "Luck never matters, so everyone gets what they work for.",
+    2: "Stop all training for the younger children until they grow bigger and stronger.",
+    3: "Coaches liked January birthdays best, so they always picked those children first, even when other players were better"
+  }, x: {
+    0: "Birth month would stop mattering completely, because the new date would make every group exactly equal in age",
+    1: "Two runners finish in a tie, and each one gets exactly the same prize and the same amount of attention from the press"
+  } },
+  "lso9": { q: {
+    1: "Prisons in Germany that were built with heavy iron bars and walls",
+    2: "How can the school add more tests so the scores become even more exact?",
+    3: "Because he only ever studied restaurants, and he mainly wanted to show that hamburgers are unhealthy food for children and adults",
+    4: "Folkways and mores: the drivers follow customs and moral rules about being on time"
+  }, x: {
+    0: "Rules always make things worse, so the hospital was simply lucky that year with its patients",
+    1: "How fast can the machines be installed, and how many more of them can be bought next year?"
+  } },
+  "lso10": { q: {
+    0: "High walls and strong locks on every door",
+    1: "It was covered over and turned into a large new parking lot for the city.",
+    2: "Too many shops crowding the street together, making it noisy",
+    3: "Offices lock the street at night, and shop walls are much stronger than the walls of other buildings nearby",
+    4: "Both are the same in Jacobs's view, since she cared only about how many trees and benches a park has"
+  }, x: {
+    0: "Office towers attract criminals, who like to work in tall buildings at night"
+  } },
+  "lso11": { q: {
+    1: "They are always experts in every field, so they know more than friends do.",
+    2: "Avoid telling anyone, and only search for jobs online by herself at night.",
+    3: "It cost every user a small amount of money without asking them first, which is against the rules",
+    4: "Close friends never help each other with jobs, because they are too busy with their own work"
+  }, x: {
+    0: "Only complete strangers can help in a job search, since people who know you even a little are always biased against you",
+    1: "Buying a newer phone with a better camera and more storage, so that you look more successful to others"
+  } },
+  "lso12": { q: {
+    0: "She was a judge who had worked in the city courts for many long years before.",
+    3: "The bus company asked them to call the boycott, because it secretly wanted to close down its city routes anyway and save money",
+    4: "Cities never respond to residents, so the light came only by good luck"
+  }, x: {
+    0: "Feeling angry about an injustice and talking about it with friends at home",
+    1: "The boycott never happened at all, and the story was made up later by writers who wanted a good tale to tell"
+  } },
+  "lso13": { q: {
+    2: "Ignore all data from that week, because watching never changes how people work.",
+    3: "It meant the factory had no lamps at all, so the lighting changes were never really made in the first place, and the report was wrong"
+  }, x: {
+    0: "Using only one group with no comparison at all, and telling the workers exactly what is being tested each day",
+    1: "Deleting the original data so that nobody could check it"
+  } },
+  "lso14": { q: {
+    0: "Nobody bowled anymore, so the bowling alleys closed.",
+    1: "The capital city, where the national government works",
+    2: "Only watch TV at home alone until he starts to feel better.",
+    3: "He wanted to sell more bowling balls and shoes, so he studied which kind of bowling made people buy more of them"
+  }, x: {
+    0: "There will be no difference at all, since both towns have exactly the same average income",
+    1: "Count only the bowling leagues in one small town, and ask the people there what they personally think about the claim",
+    2: "A new glass office building in the center of town, built by a large company"
+  } }
+}, {
+  "lso1": { q: {
+    0: "1960年代までは男の子だけの名前で、そのあと国の法律で女の子の名前に変えられた。",
+    1: "名前は政府が一覧から決めるので、親の好みや流行とはまったく関係がない。",
+    2: "靴は社会と関係ないので、ミナの好みはミナだけのもので、まわりとはまったく関係がない。",
+    3: "親がつづりを忘れてしまい、役所に出す書類に正しく書けなくなったので、別の名前を選ぶしかなかったから",
+    4: "原因のないまったくの偶然。どの会社も計画していないので、社会のパターンではなく、ただ運がかさなっただけ"
+  }, x: {
+    0: "政府が禁止した。名前がありふれすぎたので、役所が新しい赤ちゃんに使うことをやめさせた",
+    1: "ゆうべ見た夢。自分ひとりだけのもので、外の何からも影響を受けていない",
+    2: "パターンにしたがうのは有名人だけなので、ふつうの人の選択はまったく自由で、統計とは関係がない"
+  } },
+  "lso2": { q: {
+    0: "常識と、よくある考え",
+    2: "努力を完全にやめて、もう仕事をさがすのをきっぱりあきらめる。",
+    3: "その数が政府の秘密だったので、だれも本当の原因を調べられず、一人ひとりの問題にするしかなかったからだ"
+  }, x: {
+    0: "どちらも調べられない。試験の結果はいつも個人のことだから",
+    1: "若者の親だけを責める。親のしつけが悪いので、若者が働かなくなったと言う"
+  } },
+  "lso3": { q: {
+    0: "占い師が言う、未来についての予言。かならず当たるとされ、人々がおそれるもの",
+    1: "新しいお金を自分で印刷して、お客全員に払い、もっと大きな銀行になった。",
+    2: "影響を受けるのは先生だけで、生徒の行動や成績はまったく変わらない。",
+    3: "うわさはいつも本当なので、うわさになった銀行は、前からこっそりつぶれかけていたはずだから",
+    4: "鉄のおり。決まりやしくみがきびしくなりすぎて、店が自由に動けなくなった"
+  }, x: {
+    1: "練習の時間はうまさにまったく関係ないので、選手は生まれつきの自分の才能だけでうまくなった"
+  } },
+  "lso4": { q: {
+    2: "列の立ち方は世界のどこでも同じなので、カイの体の調子が悪いだけ。",
+    3: "乗客にたのまれたので、その人を安心させるためにしかたなく病気のふりをした",
+    4: "書かれた法律。部長より先に帰ると、会社に罰金を払わなければならない"
+  }, x: {
+    0: "食堂のいすとテーブルの数をていねいに数え、毎日何人の学生がそこで昼ごはんを食べるかを、ノートに書いておく",
+    1: "冬にマフラーをすること。外がとても寒いので、町のほとんどの人がそうしている"
+  } },
+  "lso5": { q: {
+    0: "研究が速くなり、お金もあまりかからなくなって、早く終わったから。",
+    2: "地域はまったく関係がないので、市はそのお金をほかのことに使えばよい。",
+    3: "くじが不公平で、ゆたかな家族だけが当たっていたので、2つのグループにちがいが出なかったから",
+    4: "収入は調査でははかれない。人は自分がいくらかせいでいるかを、調査ではいつも正直に言わないからだ"
+  }, x: {
+    0: "ふつうの調査より安く、家族をあとから追いかける必要もないので、すぐに結果がわかるから"
+  } },
+  "lso6": { q: {
+    3: "雇う側に差別について聞くのは法律違反なので、聞くことができず、別の方法をとるしかなかったから",
+    4: "応募した人に、本当はどの地区に住みたいと思っているかを聞いてみる"
+  }, x: {
+    1: "音楽家は耳があまりよくないので、ふだんは見た目だけで選んでいたから"
+  } },
+  "lso7": { q: {
+    1: "給料がまったくなく、好きだからするだけの、ボランティアの仕事のこと",
+    2: "そのことは話さず、給料の少ないほうが仕事をやめて、これからずっと家で赤ちゃんを見る。",
+    3: "差はもう完全に消えたので、今の賃金のちがいとされるものは、統計を作る人がうっかりしたただの計算のまちがいにすぎないから",
+    4: "名前のマタイ効果。ベンという名前のほうが、雇う人に強くよい印象をあたえつづけたから"
+  } },
+  "lso8": { q: {
+    0: "1月は運のいい月なので、そのころ生まれた子は、生まれつき才能が多くなるから。",
+    2: "名前のあいうえお順でチームを選び、生まれ月はまったく気にしない。",
+    3: "コーチが1月の誕生日をいちばん好きで、ほかの子がうまくても、いつも1月生まれの子を先に選んだから"
+  }, x: {
+    0: "1月生まれの子がいつまでも勝ちつづけ、区切りを変えても、強いチームの顔ぶれは何も変わらない",
+    1: "2人のランナーが同着になり、同じ賞と、新聞から同じだけの注目をもらう"
+  } },
+  "lso9": { q: {
+    0: "毎回ちがう料理を作り、お客の好みに一つずつていねいに合わせた。",
+    1: "ドイツの鉄の刑務所と、そこに入れられた人の暮らし",
+    3: "レストランしか研究しなかったので、ハンバーガーが子どもの体に悪いことを示したかっただけだからだ",
+    4: "マタイ効果と相対年齢効果。早い配達員ほど、どんどん有利になるから"
+  }, x: {
+    0: "チェックリストさえあれば、医師はもう訓練も経験もいらないということをはっきり示す",
+    1: "来年どうやって機械をもっとふやし、もっと速く入れられるか"
+  } },
+  "lso10": { q: {
+    0: "高いかべと、すべての家の戸のじょうぶなかぎ",
+    2: "店が多すぎることだけで、ほかは何も心配しない",
+    3: "店のかべはとてもじょうぶで、事務所は夜になると通りの入り口のかぎをしめてくれるから"
+  }, x: {
+    0: "広い道路は車にとってだけ危なく、歩く人には関係がまったくないから"
+  } },
+  "lso11": { q: {
+    0: "家族と親せきと親しい友だちだけ",
+    1: "知り合いは、いつもどの分野でもくわしい専門家だからだ。",
+    2: "だれにも言わず、ひとりでネットの求人だけを毎日探しつづける。",
+    4: "親しい友だちはけっして助け合わない。みんな自分の仕事でいそがしすぎて、人のことを考えないから"
+  }, x: {
+    0: "知らない人だけが助けになる。少しでも知っている人は、いつもかたよった見方をしてしまうので、共通の友だちがいるほど役に立たない",
+    1: "銀行にお金をたくさんためて、新しいスマホを買っておくこと"
+  } },
+  "lso12": { q: {
+    3: "バス会社にたのまれたので、会社がしたかったことを、かわりに町じゅうに呼びかけただけだから",
+    4: "市は住民にけっしてこたえないので、信号はたまたま運よくついただけで、親たちの動きは関係ない"
+  }, x: {
+    0: "何もせず、政府が自分から動いて変えてくれるのを、だまって待つこと",
+    1: "ボイコットは本当は起きなかった。あとの作家が、おもしろい話にするために作ったものにすぎない"
+  } },
+  "lso13": { q: {
+    2: "見られていても人の行動は何も変わらないので、そのことは気にしなくてよい。",
+    3: "工場にはランプがもともとなく、明かりを変えたというのは、記録のまちがいだったから",
+    4: "点が上がったので、すぐに全部の学校にアプリをくばって使わせる"
+  }, x: {
+    0: "1つのグループだけをじっと見て、ほかのグループとはまったくくらべないようにすること"
+  } },
+  "lso14": { q: {
+    0: "ボウリングが国の法律で禁止され、みんながやめてしまった。",
+    1: "国の首都と、そこに建っている政府の大きな建物",
+    3: "ボウリングの玉とくつをもっと売りたかったので、どんな遊び方だとよく売れるかを調べたから"
+  }, x: {
+    0: "平均収入が同じなので、2つの町のあいだには、学校にも通りにもまったくちがいはない",
+    1: "友だち1人にどう思うかを聞いて、その人の答えだけで、主張が正しいかどうかをすぐに決める",
+    2: "国の首都と、そこに建っている大きくて新しいガラスのオフィスビルや銀行"
+  } }
+});

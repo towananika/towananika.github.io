@@ -596,3 +596,235 @@ TW_EDR('lit110', '2027-03', {
     0: ["平安の宮廷の暮らしを知るのに、今も『源氏物語』が読まれる。小説が役立つのはなぜ？","宮廷の気持ち・しきたり・政治を、内側から見せるから",["役人全員の名前と給料を、順にならべているから","宮廷で守るべき法律の本として、役人のために書かれたから","宮廷のできごとを、正確な日付で記録しているから"],"人の心の中を長く追う物語は、事実の記録では見えない宮廷の感じ方と動き方を見せる。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('lit110', '2027-03', {
+  "llt1": { q: {
+    2: "Kings should always trust the stories their advisers tell them at night.",
+    3: "A frame story lets the author skip writing endings, because readers only care about the first tale and forget the outer story completely"
+  }, x: {
+    0: "It is the exact Arabic text, translated word for word with every poem kept, so it is the most reliable version that any reader can find today in English",
+    1: "The bishop was right: stories that are not true and state no moral cannot teach anything, so the Nights is only entertainment for children",
+    2: "As one of the oldest tales in the collection, written in Baghdad centuries before Galland was born and copied exactly"
+  } },
+  "llt2": { q: {
+    0: "A god of the sea who sends the great flood to punish the city",
+    3: "Because Enkidu had been his enemy all along, and his death meant that Gilgamesh finally won the long war against the gods and could rest",
+    4: "Failure means life has no meaning, so the hero should never have tried to build anything"
+  }, x: {
+    0: "Smith wrote the epic himself and only pretended to find it, so the clay tablets in the museum are modern copies he made in London",
+    1: "It proves the Bible was written first and the Babylonians copied it word for word, since the Hebrew story is clearly older and more detailed than the tablets"
+  } },
+  "llt3": { q: {
+    1: "They secretly read each line from hidden books kept under their coats.",
+    2: "In schools, where teachers wrote rules",
+    3: "Because the poet forgot all the other words, and repeating the same phrase was the only way to fill the long silences between scenes",
+    4: "Oral stories are memorized word for word from the first teller, so any change means the grandmother has simply forgotten the true story"
+  }, x: {
+    0: "Translators added the phrase to fill empty space on the page, since the original Greek poem never repeats any of its lines at all",
+    1: "It proves the Cyclops was lying all along, and it has no effect on the rest of the poem, since Poseidon never hears the prayer of his son"
+  } },
+  "llt4": { q: {
+    0: "A long French poem about kings and knights",
+    1: "To sell animals at the market for a very good price",
+    2: "Animals live everywhere, so all readers know them.",
+    3: "Because the original had no stories at all, only lists of rules, so each translator had to invent completely new tales from nothing",
+    4: "The story is very long, has no animals in it, and gives no lesson, so the team must work out the meaning by themselves after the meeting"
+  }, x: {
+    1: "Copying errors never matter in literature, because readers only care about the plot and never about the exact names of authors or wise sages"
+  } },
+  "llt5": { q: {
+    1: "Printing was common in Japan, so anyone could publish books cheaply.",
+    2: "A Chinese poem about the joy of winning a battle",
+    3: "Because it has no characters at all, only long descriptions of the seasons, gardens and palace buildings",
+    4: "Only in government law books and official records written in the foreign language by the highest officials"
+  }, x: {
+    0: "Women were unable to learn Chinese at all in that period, so the passage must be a later invention added by a male editor who wanted to praise her",
+    1: "Translators never make mistakes in names, so the modern scholars must be wrong and Murasaki really did teach the poems of Li Bai to the empress"
+  } },
+  "llt6": { q: {
+    0: "She steals money from the magistrate's house at night.",
+    2: "A large orchestra that plays court music for the king and his guests",
+    3: "Because the story had no conflict at all, so listeners could relax and enjoy a calm and gentle tale after a long day of work",
+    4: "A silent film with recorded music, which needs no actors on the stage at all"
+  }, x: {
+    0: "He wanted to make Koreans look savage and strange, so he added violent scenes that were not in the original tale, hoping to shock and entertain his Western readers with them",
+    1: "Only the names of the characters, since everything else in a pansori is written down and can be translated exactly"
+  } },
+  "llt7": { q: {
+    0: "He hits his head in a bad fall from his old horse.",
+    3: "Because the book has two different authors, one who wrote the funny parts and one who wrote the sad parts many years later",
+    4: "A windmill turning in the wind on the plain, which the hero finally learns to see as it really is"
+  }, x: {
+    0: "It is a mistake by the translator, who mixed up two different books, so readers should simply skip these chapters in the second part",
+    1: "Enchanters really exist in the novel, so Don Quixote is right, and Sancho is the one who cannot see the giants as they truly are"
+  } },
+  "llt8": { q: {
+    3: "Because Shakespeare ran out of paper and time, so he cut the story short, and shorter plays always sell more tickets",
+    4: "Only the new costumes and the much bigger budget for special effects, since the story is the same"
+  }, x: {
+    0: "It removes the lovers from the story and makes the play only about the fight between the two old families in the town",
+    1: "Setting it in Verona and keeping the same names for every one of the characters"
+  } },
+  "llt9": { q: {
+    3: "Because Victor asked him to punish his family, and the creature was simply obeying the orders that his maker gave him from the start"
+  }, x: {
+    0: "The novel begins with a volcano eruption and a storm at sea, and the creature is never shown being made or abandoned at all",
+    1: "Because they are cookbooks and travel guides, so he only learns how to find food and shelter, and the books have no effect at all on his feelings"
+  } },
+  "llt10": { q: {
+    3: "Because a law in Germany at that time required that no mother could be shown as cruel in any printed book, so the publisher forced him to change the story"
+  }, x: {
+    0: "The Grimms invented Cinderella first, and Perrault later copied their version but made it shorter, softer and more polite for the French court and its ladies",
+    1: "Strabo copied the story from Lang, so the introduction is right and no further checking of the sources is needed"
+  } },
+  "llt11": { q: {
+    0: "He became very ill and could not finish his studies in Japan, so he went home.",
+    1: "He can fly over the city at night when no one is watching.",
+    3: "Because he wanted to become rich and famous, and writing novels paid far more money than working as a doctor did in China at that time in history",
+    4: "Using a pen name instead of his real name so that readers would not know who he was"
+  }, x: {
+    0: "He wanted readers to stay asleep, because waking them would only cause pain, so his stories are meant to comfort",
+    1: "That virtue in the old books is always real and good, so the narrator is simply mad and the reader should not trust him"
+  } },
+  "llt12": { q: {
+    0: "A British company paid him well to write a book about Africa.",
+    1: "Nothing changes at all, and the village becomes a large rich city.",
+    3: "Because the village had no culture of its own, so the book has to invent one to make the story more interesting for readers",
+    4: "How old is the museum building, how much did it cost to build the exhibition, and who paid for the glass cases?"
+  }, x: {
+    0: "Ignore Achebe because Conrad is a classic, and classics are always above criticism, so his view of Africa must be correct and complete",
+    1: "As proof that slavery did not exist, since some historians question details of his birth and so the whole book cannot be trusted"
+  } },
+  "llt13": { q: {
+    3: "Because Kafka simply forgot to explain it, and the publisher printed the unfinished draft without asking him first, so the reason was lost",
+    4: "A story about real insects in Europe and how they spread from house to house"
+  }, x: {
+    0: "He could not afford to pay an illustrator for the cover, so he asked the publisher for a plain cover with only the title printed on it in black letters",
+    1: "Kafka wrote the story in English, so all the translations are really from English and only change the spelling, not the meaning of any word"
+  } },
+  "llt14": { q: {
+    0: "A trip to the Moon he dreamed about as a child",
+    3: "Because simple words have no meaning of their own, so adults simply add their own ideas to the story and then pretend that the author meant them all along",
+    4: "Being kind to strangers and helping them find their way home in the desert"
+  }, x: {
+    0: "Both praise the town leaders for their wisdom and show that wealth, gold and a fine appearance are the most precious things that any city can have",
+    1: "Andersen disliked adults, so he always made them look foolish and gave every good and true line in his stories to children instead",
+    2: "The background is irrelevant to any reading, so readers should never learn anything about the author's life, either before or after reading the book itself"
+  } }
+}, {
+  "llt1": { q: {
+    1: "ひとりのフランスの作家が、たった一晩で全部の話を書き上げた",
+    3: "枠物語なら作者は結末を書かなくてよく、読み手は最初の話だけを気にして、外側の話をすっかり忘れてしまうから"
+  }, x: {
+    0: "ラングが自分ですべての話を書いたので、これは『千夜一夜』とは関係のない、まったく新しいイギリスの物語集だと考えるべきだ",
+    1: "主教は正しい。本当らしくなく、教訓をはっきり言わない話は何も教えられないので、『千夜一夜』はただの子どもの楽しみにすぎない",
+    2: "話集のいちばん古い話の1つで、ガランが生まれるずっと前に、バグダッドで書かれたもの"
+  } },
+  "llt2": { q: {
+    0: "町をばっするために大洪水を送る海の神",
+    3: "エンキドゥはずっと敵だったので、その死によって、ギルガメシュが神々との長い戦いについに勝ち、休めるようになったから",
+    4: "不死を得られなかったので、作ったものにも人生にも意味はなく、町も人もすぐに消える"
+  }, x: {
+    0: "スミスが自分で叙事詩を書き、見つけたふりをしただけなので、博物館の粘土板はみなロンドンで作った新しい写しにすぎない",
+    1: "聖書が先に書かれ、バビロニアの人がそれを一語一語そのまま写した証明になる。ヘブライの話のほうが明らかに古く、くわしく、ととのっているから"
+  } },
+  "llt3": { q: {
+    0: "たくさんの金と酒をわたして、そのすきに逃げた。",
+    1: "上着の下にかくした本を、こっそり一行ずつ読みながら歌っていた。",
+    3: "詩人がほかのことばを忘れてしまい、同じ言い回しをくり返すことでしか、場面のあいだの長い沈黙をうめられなかったから",
+    4: "口で語る話は一語一語そのまま覚えられるので、変わったところは、祖母がもとの話を忘れたということだけを示す"
+  }, x: {
+    0: "訳者がページのすきまをうめるために足したもので、もとのギリシャ語の詩では同じ言い回しは一度も出てこない",
+    1: "詩のほかの部分には何の影響もない。ポセイドンは息子のいのりを聞かないので、帰り道はそのあとすぐに、ぶじに終わる"
+  } },
+  "llt4": { q: {
+    1: "市場で動物をなるべく高く売るための、商人むけのくわしい手引きとして",
+    3: "もとには話がまったくなく、決まりの一覧だけだったので、訳者がそれぞれ新しい話を一から作らなければならなかったから",
+    4: "話がとても長く、動物も出てこず、教えもないので、チームが会議のあとで自分たちで意味を考えるしかない"
+  }, x: {
+    1: "寓話はインドから出なかった。ピルペイはフランスの賢者で、ラ・フォンテーヌが自分で考えた話だということ"
+  } },
+  "llt5": { q: {
+    2: "剣の技を、毎日朝から晩まできびしく練習すること",
+    3: "ヨーロッパより何百年も前に、機械で印刷されて、都の町でたくさん売られたから",
+    4: "いちばん位の高い役人が書いた、公式の外国語の法律の本と、政府の記録だけ"
+  }, x: {
+    0: "女性は漢文をまったく学べなかったので、この箇所はのちの男の編者が、彼女をほめるために足した作り話にすぎない",
+    1: "2人の詩人は同じ人なので、どちらの名前を書いてもまちがいではなく、古い訳をもとの文で確かめる必要はない"
+  } },
+  "llt6": { q: {
+    0: "長官の家から、夜のうちにお金をぬすんだから。",
+    2: "王の前で大きな楽団が演奏するようすをえがいた、韓国の宮廷の絵",
+    3: "話に対立がまったくなく、長い仕事のあとで、しずかでやさしい話をのんびり楽しめたから",
+    4: "舞台に役者がひとりもいらない、録音した音楽つきの無声映画"
+  }, x: {
+    0: "韓国人を未開に見せたかったので、もとの話にない乱暴な場面をいくつも足し、西洋の読み手をおどろかせて楽しませようとした。だから話より目的が強い",
+    1: "登場人物の名前だけ。ほかはすべて紙に書きとめられていて、そのまま正確に訳せるから"
+  } },
+  "llt7": { q: {
+    2: "騎士はなぜいつも勇かんで、どんな戦いでも決して負けないのか。",
+    3: "作者が2人いて、1人がおかしいところを書き、もう1人が何年もあとに、悲しいところだけを足して書きなおしたから",
+    4: "風車が風で回り、主人公がついにそれを、巨人ではなく本当の姿のまま見られるようになる場面"
+  }, x: {
+    0: "訳者がちがう2冊の本をまぜてしまったまちがいなので、読み手はこの章を読まずにとばし、次の章から読むべき",
+    1: "本がまちがっていたとすなおに学び、それからは騎士の物語を読むのをやめて、村でふつうの暮らしにもどった"
+  } },
+  "llt8": { q: {
+    3: "短い劇はいつもよいから。シェイクスピアは紙と時間が足りなかったので、話を短く切るしかなかった",
+    4: "新しい衣装と、特別な効果にかけた、ずっと大きなお金と有名な役者だけ"
+  }, x: {
+    0: "恋人たちを話からすっかりのぞき、町の2つの家の争いだけをえがく劇にしている",
+    1: "舞台をヴェローナにし、登場人物に同じ名前を使うこと"
+  } },
+  "llt9": { q: {
+    1: "火山がふき出すおそろしい夢を見たこと",
+    3: "話すことも読むことも学ばなかったので、自分の気持ちをことばで伝えられず、乱暴になったから"
+  }, x: {
+    0: "小説は火山の噴火と海の嵐で始まり、怪物が作られる場面も、見捨てられる場面も出てこない",
+    1: "料理の本と旅の手引きなので、食べものとねる場所の見つけ方を学ぶだけで、彼の気持ちや考え、自分を見る目には何の影響もないから"
+  } },
+  "llt10": { q: {
+    1: "もっと乱暴で、こわくて、長い話になった。",
+    2: "ドイツにしかなく、ほかの国にはまったくない話だ。",
+    3: "ドイツの法律が、印刷された本で母を残酷にえがくことを禁じていたので、出版社がそれにしたがわせ、話を書きかえさせたから",
+    4: "昔話はけっして変わらないので、5つのうち1つだけが本物で、ほかはまちがいだ"
+  }, x: {
+    0: "グリムがシンデレラを最初に作り、ペローがあとでその話をそのまま写して、フランスの宮廷向けに短く、やさしく、ていねいにした",
+    1: "専門家の書いた序はいつも正しいので、出典をもとの文でわざわざ確かめる必要はまったくない"
+  } },
+  "llt11": { q: {
+    0: "試験に落ちてしまい、学校を続けられなかったこと",
+    1: "自分はいつか王になって、この国をおさめる。",
+    3: "金持ちで有名になりたかったから。そのころの中国では、医者よりも小説家のほうが、ずっとたくさんもうかった",
+    4: "日本で医学を学び、そのあと中国にもどって、自分の町に大きな病院を開いたこと"
+  }, x: {
+    0: "自分が持っていた本物の鉄の家をそのままえがいたもので、とくに深い意味はなく、小説とも関係がない",
+    1: "徳はいつも本物で、古い本のことばはすべて正しいので、語り手はただくるっているだけだ"
+  } },
+  "llt12": { q: {
+    0: "小説を一度も読んだことがなかったので、自分で一冊書いてみたかったから。",
+    1: "まわりの村をまとめて、大きくゆたかな町になる。",
+    3: "村には文化がなかったので、本が話をおもしろくするために、新しい文化を一から作って見せる必要があったからだ",
+    4: "なぜ手紙は紙に書かれるのか。博物館の建物は何年前に、いくらで建ったのか"
+  }, x: {
+    0: "小説は歴史と関係ないと決め、コンラッドの考えもアチェベの考えも気にせず、ただ話の筋と冒険だけを楽しめばよい。批判は読む楽しみをへらすから",
+    1: "奴隷制がなかった証拠として。生まれた場所について議論があるので、本全体がうそで、書かれたことは何も起こらなかったと考える"
+  } },
+  "llt13": { q: {
+    3: "プラハでは大きな虫がよくいて、人が虫になることもめずらしくなかったので、家族もだれもおどろかなかったから",
+    4: "ヨーロッパの町をまわる、うまくいった出張と、大きな商売の話"
+  }, x: {
+    0: "本に表紙をつけたくなかった。絵のある表紙はとても高く、本をできるだけ安く売って、たくさんの人に買ってほしかったから",
+    1: "カフカは英語で書いたので、訳はすべて英語からのもので、意味は少しも変わらず、字の形と言い方だけが少し変わる。だから訳のちがいは大事ではない"
+  } },
+  "llt14": { q: {
+    0: "子どものころに夢見た、月への長い宇宙の旅",
+    3: "大人はむずかしい本を読めないので、やさしい本を読んで、そこにないはずの深い意味を、自分でかってに足しているだけだから。作者は何も考えていない",
+    4: "天文学をていねいに学び、星の数と名前を正しく、ひとつずつ記録すること"
+  }, x: {
+    0: "どちらも町の役人のかしこさをほめ、金や宝石の富と、りっぱな見かけこそが、町でいちばん尊いものだと示す",
+    1: "大人には特別な布が本当に見えないので、目のよい子どもだけが、王様が服を着ていないことに気づけるから。子どもは目が大人よりよい",
+    2: "背景はどんな読みにも関係ないので、作者の生涯や戦争のことについては、何も知らないまま読むべきだ。知ると読みがゆがむ"
+  } }
+});
