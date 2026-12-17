@@ -313,3 +313,21 @@ TW_EDB('phi230', '2027-01', {
     2: "音楽だけが本当の芸術で、壁画ではなく、ベンチでもなく、静かな音楽が通勤の人たちを止めた"
   } }
 });
+
+// 今につなぐ（2026-12-17、学びの6つの決まり ④なぜでつなぐ：昔の考えを今の場面につなぐ）
+TW_EDF('phi230', '2027-01', {
+  "phi230u1": {"now":["A street musician plays beautifully while commuters rush past.","Joshua Bell played in a subway station and few stopped. Noticing beauty still depends on context and attention."],"nowj":["ストリートの音楽家がすばらしく演奏するが、通勤客は急いで通りすぎる。","ジョシュア・ベルは地下鉄の駅で演奏し、ほとんどの人が止まらなかった。美に気づくことは今も、状況と注意にかかっている。"]},
+  "phi230u2": {"now":["Friends argue whether a popular song is actually good.","Hume said good critics share qualities like practice and freedom from prejudice. Debates about taste still look for such standards."],"nowj":["友だちが、人気の歌が本当によいかを言い合う。","ヒュームは、よい批評家は練習や偏見のなさなどの資質を持つと言った。好みの議論は今も、そうした基準をさがす。"]},
+  "phi230u3": {"now":["You like a snack, but you call a painting beautiful as if others should agree.","Kant said judgments of beauty claim universal agreement, unlike personal tastes. We still argue about beauty as if it matters to all."],"nowj":["おやつは好きなだけだが、絵は他の人も同意すべきかのように美しいと言う。","カントは、美の判断は個人の好みとちがい、みんなの同意を求めると言った。人は今も、美についてみんなに関わるかのように議論する。"]},
+  "phi230u4": {"now":["People watch storm videos or climb mountains for the thrill.","Burke and Kant described the sublime: awe at vast, frightening things. Horror films and extreme travel still offer it."],"nowj":["人が、ぞくぞくするために嵐の動画を見たり山に登ったりする。","バークとカントは崇高を説明した。巨大でこわいものへの畏れだ。ホラー映画や冒険の旅は今も、それを与える。"]},
+  "phi230u5": {"now":["An AI generates hyper-realistic images, and people debate if it's art.","Zeuxis's grapes fooled birds, but realism alone may not make great art. The question still returns with new tools."],"nowj":["AIが本物そっくりの画像を作り、人がそれは芸術かを議論する。","ゼウクシスのぶどうは鳥をだましたが、写実だけで名作になるとはかぎらない。この問いは今も、新しい道具とともにもどってくる。"]},
+  "phi230u6": {"now":["You choose a sad movie and feel better after crying.","Aristotle suggested tragedy offers catharsis. People still seek sad stories for meaning and release."],"nowj":["悲しい映画を選び、泣いたあと気分がよくなる。","アリストテレスは、悲劇がカタルシスを与えると示した。人は今も、意味と解放を求めて悲しい物語をさがす。"]},
+  "phi230u7": {"now":["A gallery shows an everyday object, and visitors ask \"is this art?\"","Duchamp's Fountain made the art world ask what makes something art. Context still turns objects into art."],"nowj":["ギャラリーが日用品を展示し、来場者が「これは芸術？」と問う。","デュシャンの『泉』は、何が物を芸術にするのかを美術界に問わせた。文脈は今も、物を芸術に変える。"]},
+  "phi230u8": {"now":["A simple video moves millions of viewers to tears.","Tolstoy said art passes feeling from the artist to the audience. Emotional connection is still a key test of art."],"nowj":["シンプルな動画が、何百万人を泣かせる。","トルストイは、芸術は作り手から受け手へ感情を伝えるものだと言った。感情のつながりは今も、芸術の大事な試しだ。"]},
+  "phi230u9": {"now":["Abstract patterns on a phone wallpaper still create a mood.","Kandinsky believed color and form alone could move us. Abstract design still affects feelings."],"nowj":["スマホの壁紙の抽象的な模様が、ある気分を生む。","カンディンスキーは、色と形だけで人の心を動かせると信じた。抽象的なデザインは今も、気持ちに影響する。"]},
+  "phi230u10": {"now":["A perfect fake designer bag is sold online.","Michelangelo's fake antique Cupid raised whether origin matters. Authenticity still affects value."],"nowj":["本物そっくりのブランドバッグのにせものがネットで売られる。","ミケランジェロの古代風の偽のキューピッドは、出どころが大事かを問うた。本物かどうかは今も、価値に影響する。"]},
+  "phi230u11": {"now":["People enjoy falling petals and the short season of cherry blossoms.","Japanese aesthetics value impermanence and the incomplete. Wabi-sabi still shapes design and taste."],"nowj":["人が、散る花びらと短い桜の季節を楽しむ。","日本の美意識は、はかなさと不完全を大事にする。わびさびは今も、デザインと好みを形づくる。"]},
+  "phi230u12": {"now":["A controversial new building becomes a beloved landmark years later.","The Eiffel Tower was protested, then loved. Familiarity still changes how we judge beauty."],"nowj":["議論を呼んだ新しい建物が、何年もあとに愛される名所になる。","エッフェル塔は抗議を受けたあと、愛された。なじむことは今も、美の判断を変える。"]},
+  "phi230u13": {"now":["People spend money on bright fashion to stand out.","Darwin saw the peacock's tail as sexual selection driven by beauty. Display still plays a role in attraction."],"nowj":["人が目立つために派手な服にお金を使う。","ダーウィンは、クジャクの羽を美が動かす性選択と見た。見せることは今も、ひかれる心に役割をはたす。"]},
+  "phi230u14": {"now":["After seeing a painter's sunsets, you notice sunsets differently.","Wilde said life imitates art, teaching us how to see. Art still trains our eyes."],"nowj":["画家の夕焼けを見たあと、夕焼けをちがう目で見るようになる。","ワイルドは、人生が芸術をまねると言い、芸術が見方を教えると言った。芸術は今も、目を育てる。"]}
+});
