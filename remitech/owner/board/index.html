@@ -341,7 +341,6 @@ thead .rowh .toh{position:absolute;right:50px;top:50%;transform:translateY(-50%)
     <div class="board" id="board"><table id="tbl"></table></div>
     <div class="dayview" id="dayView"><div class="daynav"><button type="button" id="dayPrev" aria-label="前の7日">‹</button><b id="dayLabel"></b><button type="button" id="dayNext" aria-label="次の7日">›</button></div><div id="dayList"></div></div>
     <!-- 印の説明（凡例）は marks/ のページへ移した（2026-12-17 remitech「印のページは別途のページを作る」「予約管理の右にIマークがあるけど、そこらに複数の説明ページを集めるのはどう」）。見出しの i から開く -->
-    <p class="tbd" id="tbdNote" hidden></p>
   </div>
 </main>
 
@@ -670,7 +669,7 @@ function render(scroll) {
     html += body.map((b, i) => `<tr style="--c:${esc(c.color || '#5b7bb0')}"${i === body.length - 1 || rowOff(c.id, rows[i]) ? ` class="${[i === body.length - 1 ? 'last' : '', rowOff(c.id, rows[i]) ? 'inact' : ''].join(' ').trim()}"` : ''}>` + (i ? '' : head) + b).join('');
   }
   $('tbl').innerHTML = html + '</tbody>';
-  { const tbd = chans.some((c) => (!only || c.id === only) && rowsOf(c.id).some(isTbd)); $('tbdNote').hidden = !tbd; $('tbdNote').innerHTML = tbd ? `<span class="ast">*</span>${esc(T().tbd)}` : ''; }
+  // 表の下の注記（時刻「未定」の *）はなくした。理由は * にマウスを乗せると出る（2026-12-17 remitech「印のみかたが説明書にあるので、予約管理の下にはきれいにすれば」）
   // 担当者モードと仮チェックの凡例は管理者（オーナーでログイン）だけ（2026-12-07 remitech指定）
   if (!isOwner() && assign) { assign = false; document.body.classList.remove('assign'); $('whoSel').value = ''; $('whoWrap').classList.remove('on'); say(''); }
   $('whoWrap').hidden = !isOwner();
