@@ -1283,3 +1283,10 @@ TW_EDF('las350', '2027-04', {
   "las350u13": {"now":["A vet notes that a hamster's heart beats far faster than a big dog's.","Kleiber found energy use rises with mass to the 3/4 power, so larger animals run slower per gram. Vets still adjust doses by such scaling."],"nowj":["獣医が、ハムスターの心臓は大きな犬よりずっと速く打つと気づく。","クライバーは、エネルギーの使用が体重の3/4乗で上がり、大きな動物ほど1グラムあたりゆっくり動くと見つけた。獣医は今も、こうした比例で薬の量を調整する。"]},
   "las350u14": {"now":["A viral video claims one animal fixed a whole ecosystem.","Yellowstone's wolves mattered, but bears, hunting, drought and beavers did too. Simple stories still oversimplify complex systems."],"nowj":["ある動物1種が生態系全体を直したという動画がバズる。","イエローストーンのオオカミは大事だったが、クマ、狩猟、干ばつ、ビーバーも関わった。単純な話は今も、複雑なしくみを単純にしすぎる。"]}
 });
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('las350', '2027-04', {
+  "las350u3": {"0":["A student lays a short path and a long path to food near an ant nest. Why do the ants end up on the short branch?","Ants on it return sooner, so it gets more pheromone, which attracts more ants",["The queen orders them to use it by sending signals from the nest to every worker","They can see the whole bridge","The long branch is closed"],"Every ant lays a little pheromone as it walks and prefers stronger-smelling paths. Ants that took the short branch get back to the nest first, so that branch is marked twice while the long one is still being walked once. The small head start is then amplified."]}
+}, {
+  "las350u3": {"0":["学生が、アリの巣の近くに、えさへの短い道と長い道を作る。アリが最後に短い道を使うようになるのはなぜ？","その道のアリが早くもどり、フェロモンが多くなって、さらにアリをよぶから",["巣の中の女王が、合図を出して、短い道を使うようにすべてのアリに命令するから","橋全体が見えるから","長い道が閉じているから"],"どのアリも歩きながら少しのフェロモンを残し、においの強い道をこのむ。短い枝をとったアリは先に巣にもどるので、長い枝がまだ1回歩かれる間に、短い枝は2回しるしをつけられる。その小さなリードが、ふくらんでいく。"]}
+});

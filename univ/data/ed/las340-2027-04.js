@@ -1297,3 +1297,10 @@ TW_EDF('las340', '2027-04', {
   "las340u13": {"now":["At a concert, you film every song and remember less of the night.","Henkel found photographing objects reduced memory of them. Attention still matters more than recording."],"nowj":["コンサートで全曲を撮影し、その夜のことをあまり覚えていない。","ヘンケルは、物を撮影するとその記憶が減ると見つけた。記録より注意のほうが今も大事だ。"]},
   "las340u14": {"now":["Someone who can't forget past hurts struggles to move on.","Borges's Funes remembered everything and couldn't think. Forgetting is still part of healthy memory."],"nowj":["過去の傷を忘れられず、前に進めない人がいる。","ボルヘスのフネスはすべてを覚えていて、考えることができなかった。忘れることは今も、健全な記憶の一部だ。"]}
 });
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('las340', '2027-04', {
+  "las340u2": {"2":["Mina remembers her graduation day vividly and is sure every detail is right. What does emotion do to memories, according to this lecture?","Makes them feel vivid and important, not necessarily correct",["Always makes them accurate","Erases them quickly, so that strong feelings leave almost nothing behind","Has no effect"],"Emotion makes an event feel vivid and important, so we rehearse it and feel sure of it. But studies of Challenger and 9/11 show these memories change like ordinary ones; feeling sure is not evidence of being right."],"4":["A year later, two witnesses disagree about a car crash. What is often more reliable than later certainty?","Written records made at the time",["Strong emotions","Repeating the story many times","Confident eyewitnesses"],"A note, message or photo made at the time was not rebuilt later through retellings and schemas. That is why the lecture says written records made at the time are often more reliable than later certainty."]}
+}, {
+  "las340u2": {"2":["ミナは卒業式の日をあざやかに覚えていて、細かいところまで全部正しいと思っている。この講によると、感情は記憶に何をする？","あざやかで大事に感じさせるが、正しくするとはかぎらない",["いつも正確にする","消してしまう","感情は記憶にまったく影響せず、強い気持ちでも何も変わらない"],"感情があると出来事はあざやかで大事に感じられ、何度も思い返し、確かだと感じる。しかしチャレンジャー号や9・11の研究では、この記憶もふつうの記憶のように変わった。確かだと感じることは、正しい証拠ではない。"],"4":["1年後、2人の目撃者が車の事故について食いちがう。あとからの確信より、しばしばたよりになるのは？","そのときに書いた記録",["強い感情","何度も話すこと","自信のある目撃者"],"その時に書いたメモ・メッセージ・写真は、あとで語りなおしやスキーマによって組み立てなおされていない。だから講義は、その時の記録はあとからの確信より信頼できることが多いと言う。"]}
+});

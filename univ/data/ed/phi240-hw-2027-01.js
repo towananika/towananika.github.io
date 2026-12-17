@@ -329,3 +329,10 @@ TW_EDF('phi240', '2027-01', {
   "phi240u13": {"now":["A climate model leaves out some details to be useful.","A map as big as the land is useless; models must simplify. Good models still choose what to leave out."],"nowj":["気候モデルが、役立つために一部の細部を省く。","土地と同じ大きさの地図は役に立たず、モデルは単純にする必要がある。よいモデルは今も、何を省くかを選ぶ。"]},
   "phi240u14": {"now":["Science shows the risks of a choice, but people still must decide what to value.","Weber said science can't tell us how to live. Facts still need values to guide action."],"nowj":["科学が選択のリスクを示すが、何を大事にするかは人が決める。","ウェーバーは、科学はどう生きるべきかを教えられないと言った。事実は今も、行動を導くには価値を必要とする。"]}
 });
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('phi240', '2027-01', {
+  "phi240u1": {"0":["A friend's theory explains every case, whether a person helps a child or harms one. Why did Popper find Adler's theory unimpressive?","Because a theory that fits every possible event rules nothing out, so no case could ever count against it",["Because Adler had too little experience","Because psychology cannot study people at all, so any theory about the human mind is outside science from the start, whatever cases it explains","Because Adler refused to explain cases"],"Explaining everything sounds strong, but it means the theory makes no risky claim about the world."]}
+}, {
+  "phi240u1": {"0":["友だちの理論は、人が子どもを助けても傷つけても、どの場合も説明できる。ポパーがアドラーの理論に感心しなかったのはなぜ？","どんな出来事にも合う理論は何も排除しないので、どの例も理論に反する証拠になりえないから",["アドラーの経験が少なすぎたから","心理学はそもそも人を研究できないので、人の心についての理論は、どれほど多くの例を説明しても、はじめから科学の外にあるから","アドラーが例の説明をこばんだから"],"何でも説明できるのは強そうに聞こえるが、世界について危ない主張を何もしていないということ。"]}
+});

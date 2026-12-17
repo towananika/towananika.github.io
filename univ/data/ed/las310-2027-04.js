@@ -1370,3 +1370,12 @@ TW_EDF('las310', '2027-04', {
   "las310u13": {"now":["A weather forecast links a heat wave to climate change.","Hansen's 1988 testimony brought climate science to the public. How it is told still affects how people respond."],"nowj":["天気予報が、熱波と気候変動を結びつけて伝える。","ハンセンの1988年の証言は、気候科学を世の中に知らせた。伝え方は今も、人の反応に影響する。"]},
   "las310u14": {"now":["A school project looks at climate change through science, economics and ethics.","The IPCC brings many fields together in its reports. Big problems still need many lenses."],"nowj":["学校の課題で、気候変動を科学、経済、倫理から見る。","IPCCは報告書で多くの分野をまとめる。大きな問題には今も、多くの目が要る。"]}
 });
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('las310', '2027-04', {
+  "las310u1": {"1":["Imagine the Earth's air had no greenhouse effect at all. What would the Earth's average temperature be?","About minus 18 °C",["About 15 °C","About 50 °C","About 0 °C exactly"],"With no greenhouse gases, the infrared heat from the ground would escape straight to space, and the Earth would settle near minus 18 °C. Greenhouse gases keep the average near 15 °C, about 33 degrees warmer."]},
+  "las310u2": {"2":["A country burns fuel and puts 10 tons of CO₂ into the air. About how much of the CO₂ humans emit stays in the air?","About half",["Almost none","All of it","About one percent"],"Natural sinks have taken up roughly half of what we emit for decades: the ocean and land plants absorb the rest. So emissions do not vanish, but they do not all stay in the air either."],"4":["A diver sees coral and shellfish struggling in a sea that takes up more carbon dioxide. What happens to the ocean as it takes up carbon dioxide?","It becomes more acidic",["It becomes saltier","It freezes","It turns green"],"When carbon dioxide dissolves in seawater it forms carbonic acid, which lowers the pH. Shell-building animals find it harder to make their shells in more acidic water."]}
+}, {
+  "las310u1": {"1":["地球の空気に温室効果がまったくないとする。地球の平均気温はどれくらいになる？","約マイナス18度",["約15度","約50度","ちょうど0度"],"温室効果ガスがなければ、地面からの赤外線の熱はそのまま宇宙へにげ、地球は約マイナス18度におちつく。温室効果ガスが平均を約15度、つまり約33度暖かく保っている。"]},
+  "las310u2": {"2":["ある国が燃料を燃やし、10トンのCO₂を空気に出す。人が出すCO₂のうち、空気にとどまるのはおよそどれくらい？","約半分",["ほとんどゼロ","全部","約1％"],"自然の吸収源は何十年も、出した量のおよそ半分を吸ってきた：海と陸の植物が残りを吸う。だから出したものは消えないが、全部が空気に残るのでもない。"],"4":["ダイバーが、二酸化炭素をより多く取りこむ海で、サンゴや貝が弱っているのを見る。海が二酸化炭素を取りこむと、海はどうなる？","酸性に近づく",["もっと塩からくなる","こおる","緑色になる"],"二酸化炭素が海水にとけると炭酸ができ、pH が下がる。殻を作る生き物は、より酸性の水では殻を作りにくくなる。"]}
+});
