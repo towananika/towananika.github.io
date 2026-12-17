@@ -1643,3 +1643,225 @@ TW_EDW('b2v', '2027-01', {
 }, {
 
 });
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('b2n', '2027-01', {
+  "rd1": [
+    "The bank kept rates unchanged because inflation is slowing but still above the 2% target, and jobs are strong.",
+    "Markets move on surprises; when a decision is already expected, prices have already adjusted to it.",
+    "If prices rise faster than wages, people's real income falls, so they have less to spend.",
+    "The bank wants clear proof that inflation is moving down before it makes borrowing cheaper."
+  ],
+  "rd2": [
+    "Investors had expected less, so revenue far above the forecast, driven by AI chip demand, lifted the shares.",
+    "Higher production costs grew a little faster than revenue, so profit per dollar of sales narrowed.",
+    "Guidance is the company's own forecast; raising it signals confidence in strong demand ahead.",
+    "Demand for AI data center chips more than doubled, so the company needs more production capacity."
+  ],
+  "rd3": [
+    "With a cheaper won, the same Korean car costs fewer dollars, and profits earned abroad turn into more won.",
+    "Car makers and shipbuilders sell much of their output overseas, so a weaker won helps them most.",
+    "Korea buys oil and food in dollars, so a weaker won means paying more won for the same goods.",
+    "If the won keeps falling, savings held in dollars keep their value better than savings in won."
+  ],
+  "rd4": [
+    "260,000 jobs were added, about 80,000 more than the 180,000 economists expected.",
+    "A strong job market can keep wages and inflation high, so the central bank may delay cutting rates.",
+    "The report lists health care, restaurants and construction as the sectors with the strongest hiring."
+  ],
+  "rd5": [
+    "When major producers cut output by a million barrels a day, less supply pushes the price up.",
+    "Fuel is one of an airline's largest costs, so higher oil prices squeeze its profits.",
+    "When economies slow, people travel and produce less, so demand for oil falls and limits the price rise."
+  ],
+  "rd6": [
+    "Mortgage rates near 7%, more than double three years ago, make the monthly payment much higher.",
+    "Owners who locked in low rates would face much higher payments if they moved, so few homes come up for sale.",
+    "First-time buyers have no home to sell and must borrow at today's high rates with few homes to choose from."
+  ],
+  "rd7": [
+    "Retail sales fell more than expected, a sign that high prices and credit card debt are hurting budgets.",
+    "Shoppers are still spending, but they are trading down to cheaper stores, which helps discount chains.",
+    "Since consumer spending is about two-thirds of the U.S. economy, a drop in it can slow overall growth."
+  ],
+  "rd8": [
+    "Earnings per share is profit divided by the number of shares, so fewer shares means each gets more.",
+    "A buyback raises each share's value indirectly, while a dividend gives shareholders cash in hand.",
+    "These investors think spending on research, especially in AI, would bring more value in the long run."
+  ],
+  "rd9": [
+    "A buyer must offer more than the market price, here 30% more, to persuade shareholders to sell.",
+    "Regulators protect competition, and one large chain controlling a city's stores could raise prices.",
+    "Selling stores to a rival keeps competition in each area, which can make regulators approve the merger."
+  ],
+  "rd10": [
+    "The company sold its shares at $28 each in the IPO and raised $1.5 billion; $12 billion is its total market value.",
+    "Investors paid $39 by the end of the day, so the $28 offer price was too low and the company raised less.",
+    "A fast-growing company without profits is valued on hopes, and changes in hope make the price volatile."
+  ],
+  "rd11": [
+    "Lending for longer carries more risk, such as inflation, so investors normally want a higher yield.",
+    "When investors expect rates to fall, they lock in long-term yields now, pushing them below short-term ones.",
+    "Some inversions came years before a recession, and some were followed by growth, so timing is uncertain."
+  ],
+  "rd12": [
+    "The importer pays the tariff at the border, though it often passes some of the cost on to customers.",
+    "Steel and aluminum are major inputs for cars, so a tariff on metal raises their production costs.",
+    "Trading partners often hit back with their own tariffs, so exporters on both sides lose sales."
+  ],
+  "rd13": [
+    "The survey found people less optimistic about jobs and more worried about prices, so confidence fell.",
+    "If people expect high inflation, they demand bigger raises and accept higher prices, keeping inflation alive.",
+    "People may say they feel worse but keep spending, so mood surveys do not always predict behavior."
+  ],
+  "rd14": [
+    "The Nasdaq is tech-heavy, and chip stocks fell, so it dropped 0.5%, more than the other indexes.",
+    "New inflation data could change expectations about interest rates, so investors waited before acting.",
+    "Lower trading volume means fewer shares changed hands, which shows that many investors were waiting."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('b2b', '2027-01', {
+  "ng1": [
+    "One sister wanted the peel for baking and the other the juice, so each could have had the whole part she needed.",
+    "Positions often clash, but the interests behind them may fit together, which opens room for better deals.",
+    "Asking about the reason reveals interests, which helps find solutions that satisfy both sides."
+  ],
+  "ng2": [
+    "People adjust from the first number they hear, so the anchor shapes what seems reasonable.",
+    "A number like 4,850 sounds like the result of a calculation, so the other side adjusts less from it.",
+    "Without information, your first offer may be far off, and you may leave value on the table or lose credibility."
+  ],
+  "ng3": [
+    "BATNA means Best Alternative To a Negotiated Agreement, a term from Fisher and Ury's \"Getting to Yes\".",
+    "With a strong alternative, you can walk away, so the other side must offer more to keep you.",
+    "If finding another candidate was hard, losing you would be costly for them, which gives you more power."
+  ],
+  "ng4": [
+    "Using one text that both sides edited kept talks going without direct, angry meetings.",
+    "The photos reminded Begin of the future his grandchildren would face, which made peace feel personal.",
+    "The 1979 Egypt–Israel peace treaty, based on the Camp David Accords, has held for decades."
+  ],
+  "ng5": [
+    "New Orleans controlled trade on the Mississippi River, which was vital for American farmers.",
+    "Napoleon needed money for war with Britain, and the failed campaign in Haiti made the American lands less useful.",
+    "Communication across the ocean took weeks, so Livingston and Monroe accepted the whole territory without waiting."
+  ],
+  "ng6": [
+    "After the Crimean War, Russia feared it could lose Alaska to Britain without getting anything for it.",
+    "Many Americans in 1867 saw Alaska as an icy wasteland, not worth 7.2 million dollars.",
+    "Gold and oil were later found in Alaska, showing that early judgments of value can be wrong."
+  ],
+  "ng7": [
+    "Microsoft invested 150 million dollars in Apple and promised to keep making Office for the Mac for five years.",
+    "Microsoft gained a steady customer base and settled patent disputes, so it benefited too.",
+    "Jobs argued that both firms could gain from cooperation, moving away from a zero-sum view."
+  ],
+  "ng8": [
+    "The rule was hidden in a long technical contract, so brown M&M's showed whether details had been ignored.",
+    "Van Halen's stage was very heavy and complex, so mistakes in the details could be dangerous.",
+    "If the promoter missed a small detail, they might have missed big safety details too, so the crew checked again."
+  ],
+  "ng9": [
+    "In some cultures, a direct \"no\" is impolite, so people use soft phrases that mean refusal.",
+    "Each style works within its own culture; problems come when people from different styles misread each other.",
+    "Open questions and summaries check understanding, and writing confirms what each side agreed to."
+  ],
+  "ng10": [
+    "People delay hard concessions until time runs out, so most agreement happens at the end.",
+    "If both sides face the same deadline, telling them yours reminds them they also must decide soon.",
+    "Time pressure can make people accept bad terms just to finish, so they may regret the deal later."
+  ],
+  "ng11": [
+    "Pixar's films like \"Toy Story\" and \"Finding Nemo\" earned huge sums, but Disney kept a large share of the profit.",
+    "Iger saw that Pixar's creativity could revive Disney's own animation, so buying it was worth more than a deal.",
+    "In 2006 Ed Catmull and John Lasseter took over Disney Animation too, which helped it recover."
+  ],
+  "ng12": [
+    "Many people, especially early in their careers, worry that negotiating will cause the offer to be withdrawn.",
+    "A request backed by data or clear value is easier to justify and more persuasive than a guess.",
+    "Raises often build on the current salary, so a higher starting point grows into a larger gap over time."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('brf', '2027-01', {
+  "bf1": [
+    "The last sentence gives the advice: speak a little every day, make mistakes and keep going.",
+    "The text says school time went to grammar rules and reading tests, so students learned to find answers, not to speak.",
+    "The text says that in a real talk nobody checks your grammar, so the message matters most."
+  ],
+  "bf6": [
+    "The text calls the first sentence the topic sentence: it states the main point, and the rest supports it.",
+    "\"It is free\", \"exercise\" and \"time to think\" are three benefits that support the first sentence.",
+    "A topic sentence makes a claim, so the following sentences usually give reasons or evidence for it."
+  ],
+  "bf7": [
+    "The title and first sentence say cities are replacing car parks with green spaces; the rest gives examples.",
+    "The text says people who walk or bike visit shops more often and spend more each month.",
+    "News articles usually put the main point in the title and first sentence, so they give the gist quickly."
+  ],
+  "bf8": [
+    "The text says \"however\" and \"but\" signal that the next idea is different or opposite.",
+    "\"As a result\" signals a conclusion drawn from what came before.",
+    "\"However\" signals a contrast, so after a good point (cheap) a weakness probably follows."
+  ],
+  "bf4": [
+    "\"Who lives in Busan\" describes the brother, so it forms one chunk between the subject and the verb.",
+    "Each split keeps one unit of meaning together: who did what, when, why, and what was happening.",
+    "Reading chunks in order lets you understand as you go, without translating backward.",
+    "Words like who, because and when start a new piece of information, so a chunk usually ends just before them."
+  ],
+  "bf5": [
+    "\"Who start learning a language\" and \"as adults\" describe the people, so the verb \"worry\" starts the last chunk.",
+    "The text says a light accent rarely blocks understanding, but wrong stress or pauses make listeners guess.",
+    "Pausing inside a chunk breaks an idea apart, so listeners have to guess where it ends."
+  ],
+  "bf9": [
+    "Finding the subject and main verb shows the basic meaning; the rest is extra information.",
+    "\"The young engineer … got a promotion\": all words between the subject and \"got\" describe the engineer.",
+    "\"That the team wrote over three long weeks\" describes the report, so the core is \"The report … arrived.\""
+  ],
+  "bf10": [
+    "In Korean and Japanese the verb comes last, so learners look for it at the end and translate in reverse.",
+    "Each chunk adds one piece of meaning, building understanding step by step like blocks on a tower.",
+    "\"Who starts school\" tells us which son she bought the bike for."
+  ],
+  "bf2": [
+    "The schedule lists the English Conversation Club as free; yoga and cooking cost money.",
+    "The schedule says Cooking for Beginners is on Saturdays from 10 a.m. to noon.",
+    "The notice says all classes start on January 6."
+  ],
+  "bf11": [
+    "The timetable says trains arrive at Terminal 2 after 45 minutes; 38 minutes is Terminal 1.",
+    "The timetable says children under 6 ride free, so a 4-year-old needs no ticket.",
+    "Scanning for key words is faster than reading every line when you need one fact."
+  ],
+  "bf12": [
+    "Ms. Chen asks for two things: October sales numbers and a check of the product names on page 3.",
+    "She needs both by Wednesday at noon because the client meeting is Thursday morning.",
+    "Requests in work emails are often polite, so they start with phrases like \"could you\", \"please\" or \"I need\"."
+  ],
+  "bf3": [
+    "The text says he worked late every night and could barely keep his eyes open, which means very tired.",
+    "These phrases describe the effects of long work, so they point to the meaning of \"exhausted\".",
+    "Sara had to insist, so Jun hesitated; \"reluctant\" means not wanting to do something."
+  ],
+  "bf13": [
+    "\"Re-\" means again, as in \"redo\" (do again) and \"rewrite\" (write again).",
+    "\"Un-\" means not, \"read\" is the root and \"-able\" means can be, so \"unreadable\" means cannot be read.",
+    "\"Re-\" (again) + \"use\" + \"-able\" (can be) means the bottle can be used again."
+  ],
+  "bf14": [
+    "\"Unlike\" signals a contrast with \"quiet\", so \"talkative\" means the opposite: talking a lot.",
+    "These words introduce examples, which can explain a new word that comes before them.",
+    "The examples, washing dishes and filling out forms, are boring daily tasks, so \"mundane\" means ordinary."
+  ]
+}, {
+
+});
