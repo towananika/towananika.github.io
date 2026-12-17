@@ -3,7 +3,7 @@
 // 「いいね記録で、もっと見やすく…ユーザー名といいねした判断の根拠、フォローしてくれる予想の確率くらいかな」
 // 「手作業でもできるように作ってはおく」（ふだんは AI が入れる）
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { REASONS, SMALL, FRESH_H, predict as oddsPredict, features, fmtPct, rowTrust, MIN_N, TRUST_HIGH_N } from './odds-core.js?v=3';
+import { REASONS, SMALL, FRESH_H, predict as oddsPredict, features, fmtPct, rowTrust, MIN_N, TRUST_HIGH_N, whyNums } from './odds-core.js?v=4';
 
 const CHECK_DAYS = 7;
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -28,6 +28,20 @@ export const trustBadge = (level, title) => `<span class="tb t-${level}" title="
 export function makeJudge({ mode, getModel, getTrust }) {
   const isFol = mode === 'follow', curModel = getModel;
   return {
+  // 行を押すと開く詳細（2026-12-17 remitech「フォロー記録で、日付は詳細でひょうじすればよい」）：日時・判断（元の言葉）・数・タグ・メモ・見込みと信頼度
+  detail(it, slot) {
+    const m = curModel(), f = features(it, m?.hist), yd = (d) => d.slice(2).replace(/-/g, '/');
+    const at = (iso) => { const t = Date.parse(iso); if (!t) return ''; const k = new Date(t + 9 * 36e5).toISOString(); return yd(k.slice(0, 10)) + ' ' + k.slice(11, 16); };
+    const times = [it.lt ? tr('いいね ', '좋아요 ') + at(it.lt) : '', it.ft ? tr('フォロー ', '팔로우 ') + at(it.ft) : ''].filter(Boolean).join('　') ||
+      `${yd(it.date)}${slot ? ' ' + esc(slot) : ''} <small>${tr('（回の時刻。この相手の時刻は記録なし）', '(회차 시각. 이 상대의 시각은 기록 없음)')}</small>`;
+    const w = whyNums(it.why), tf = typeof it.tf === 'number' ? it.tf : w.tf, tg = typeof it.tg === 'number' ? it.tg : w.tg;
+    const nums = tf !== null && tf !== undefined ? `${tr('フォロワー', '팔로워')} ${tf.toLocaleString('ja-JP')}${tg !== null && tg !== undefined ? '・' + tr('フォロー', '팔로우') + ' ' + tg.toLocaleString('ja-JP') : ''}` : '';
+    const rs = REASONS.filter((r) => f.has(r.k)).map(RL).join(' / ');
+    const pred = typeof it.est === 'number' ? `${tr('見込み', '예상')} ${it.est}%` : typeof it.pred === 'number' ? `${tr('AIの予測', 'AI 예측')} ${it.pred}%` : '';
+    const row = (k, v) => (v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '');
+    return `<dl class="cdet" hidden>${row(tr('日時', '일시'), times)}${row(tr('判断', '판단'), esc(rs))}${row(tr('相手の数', '상대 수'), esc(nums))}${row(tr('タグ', '태그'), esc(it.tag ? (String(it.tag).startsWith('#') ? it.tag : '#' + it.tag) : ''))}${row(tr('メモ', '메모'), esc(it.why || ''))}${row(tr('見込み', '예상'), pred ? esc(pred) + this.trust(it) + ` <small>${esc(this.trustText(it))}</small>` : '')}</dl>`;
+  },
+  trustText(it) { const b = this.trust(it); const m = b.match(/title="([^"]*)"/); return m ? m[1].replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') : ''; },
   // 1人の予測の信頼度の印（見込みの横）
   trust(it) {
     const m = curModel(), T = getTrust ? getTrust() : m?.trust;
