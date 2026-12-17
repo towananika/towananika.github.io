@@ -326,3 +326,12 @@ TW_EDF('las115', '2027-01', {
   "las115u13": {"now":["A student uses AI to get homework answers but does worse on the exam.","In Bastani's study, students who got answers learned less than those who got hints. Asking AI for questions and hints still protects learning."],"nowj":["学生がAIで宿題の答えを得るが、試験の点が下がる。","バスタニの研究では、答えをもらった学生はヒントをもらった学生より学びが少なかった。AIに問いやヒントを求めることは今も学びを守る。"]},
   "las115u14": {"now":["You keep a note on your phone of questions you want to explore someday.","Feynman kept a dozen favourite problems and tested every new idea against them. A personal list of questions still helps you notice useful ideas."],"nowj":["いつか調べたい問いを、スマホのメモにためておく。","ファインマンはお気に入りの問題を12個持ち、新しい考えをそれに当てた。自分の問いのリストは今も、役立つ考えに気づく助けになる。"]}
 });
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('las115', '2027-01', {
+  "las115u2": {"2":["A parent wants both quick facts and deeper reasons from a teacher. What is the key skill with closed and open questions?","Changing one into the other on purpose, depending on what you need",["Always using open questions, because closed questions never give you any useful information","Never using closed questions","Asking as few questions as possible"],"Each type gets a different kind of information, so you switch on purpose."]},
+  "las115u3": {"1":["A class is listing questions about a photo, and one student starts answering the first question. Why does the method say not to stop and answer?","Answering immediately ends the search for more questions",["Answers are always wrong","Teachers will answer later","It saves paper and time, because answers take up more space than questions do"],"Once someone answers, the group stops looking for other questions."]}
+}, {
+  "las115u2": {"2":["親が先生から、すぐ分かる事実と深い理由の両方を聞きたい。閉じた問いと開いた問いで大事な技は？","必要に応じて、一方をもう一方にわざと変えること",["いつも開いた問いを使う","閉じた問いはけっして使わず、いつも開いた問いだけで話を進めること","できるだけ少なく問う"],"それぞれちがう種類の情報が得られるので、目的に合わせて切りかえる。"]},
+  "las115u3": {"1":["クラスが写真について問いを並べている途中で、1人が最初の問いに答え始める。この方法で「止まって答えない」が決まりなのはなぜ？","すぐ答えると、もっと問いを探すことが終わるから",["答えはいつもまちがいだから","あとで先生が答えるから","答えを書くと紙がたくさん要るので、紙と時間の節約になるから"],"だれかが答えると、グループはほかの問いを探すのをやめてしまう。"]}
+});

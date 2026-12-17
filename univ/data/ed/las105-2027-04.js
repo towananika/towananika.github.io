@@ -943,3 +943,12 @@ TW_EDF('las105', '2027-04', {
   "las105u13": {"now":["Two coworkers hold a walking meeting to solve a problem.","Oppezzo and Schwartz found walking increased creative ideas. A short walk is still a simple tool for thinking."],"nowj":["2人の同僚が、問題を解くため歩きながら打ち合わせをする。","オペッツォとシュワルツは、歩くと創造的なアイデアが増えると見つけた。短い散歩は今も、考えるための簡単な道具だ。"]},
   "las105u14": {"now":["You set a weekly time to try one creative technique on a real problem.","Techniques fade unless they become habits. A personal creative routine still turns knowledge into skill."],"nowj":["毎週の時間を決めて、本当の問題に発想の技を1つ試す。","技は習慣にならないと消えていく。自分の発想の型は今も、知識を力に変える。"]}
 });
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('las105', '2027-04', {
+  "las105u1": {"1":["A student is afraid of speaking in class. According to Bandura, what would build their self-efficacy most?","Small successes you achieve yourself",["Praise from others","High test scores","Reading about famous people"],"A success you achieve yourself is proof you can trust; praise or stories about others do not show that you can do it."]},
+  "las105u2": {"2":["A team's goal is \"make the bus stop better.\" Why might they rewrite it as \"How might we make waiting feel shorter?\"","Each version opens a different set of ideas",["It makes the goal sound polite","It removes the need for ideas","It is required by the rules of most companies and schools"],"\"Faster\" leads only to motors; \"a pleasant wait\" leads to mirrors, music or a window, so each wording opens a different set of ideas."]}
+}, {
+  "las105u1": {"1":["授業で話すのがこわい学生がいる。バンデューラによると、その自己効力感をいちばん育てるのは？","自分で達成した小さな成功",["ほかの人からのほめ言葉","テストの高い点","有名な人の本を読むこと"],"自分で達成した成功は、信じられる証拠になる。ほめことばや他人の話は、自分にできることを示さない。"]},
+  "las105u2": {"2":["あるチームの目標は「バス停をよくする」。それを「どうすれば待ち時間を短く感じさせられるか？」に書きかえるのはなぜ？","言い方ごとに、ちがうアイデアのまとまりが開くから",["ていねいに聞こえるので、相手が反対しにくくなるから","アイデアが要らなくなるから","法律で決まっているから"],"「速く」はモーターにしかつながらない。「気持ちよい待ち時間」は鏡・音楽・窓につながる。言い方ごとに別のアイデアが開く。"]}
+});
