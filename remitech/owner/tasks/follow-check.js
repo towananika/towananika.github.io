@@ -19,7 +19,7 @@
 //   { sns:'fcheck', month:'0000-00', title, days:[], people:{ X:{ <key>:entry }, IG:{…} } }
 //   entry = { acct, from:'fb'|'follow'|'old', keep?, tag?:'btc', mutual?, since, next, state:'watch'|'cand'|'gone', posts?, lastPost?, last?, res?:'active'|'dormant', goneAt?, note?, hist:[{date,posts,lastPost,res,by}], by, at }
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, CHECK_DAYS, kstDay, esc, md, chName, profUrl, results as likeResults } from './like-log.js?v=12';
+import { PROJ, CHECK_DAYS, kstDay, esc, md, chName, profUrl, results as likeResults } from './like-log.js?v=13';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
