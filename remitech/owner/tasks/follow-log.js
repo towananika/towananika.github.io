@@ -3,9 +3,9 @@
 // 記録は いいね分析 と同じ文書（ハブの /posts、likes-YYYY-MM）の act:'follow'（フォローだけ）・'both'（先にいいね＋フォロー）の相手。
 // アカウントのフォロワー数・フォロー数は同じ文書の counts[ch][date] = { followers, following, by, at }（運用アカウントは フォロワー＞フォロー を保つ）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, CHECK_DAYS, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, predModel } from './like-log.js?v=17';
+import { PROJ, CHECK_DAYS, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, predModel } from './like-log.js?v=18';
 import { makeJudge, TL, trustWhy, trustBadge } from './judge.js?v=10';
-import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FIRST, RECENT_DAYS, NEXT_DAYS, REACT_MIN, add as fcAdd } from './follow-check.js?v=19';
+import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FIRST, RECENT_DAYS, NEXT_DAYS, REACT_MIN, add as fcAdd } from './follow-check.js?v=20';
 // フォローしてくれる見込み（2026-12-17 remitech「フォローしたとき、どういう判断でフォローしたかを記録する。また、その判断がのちに合ってか、みればいい」
 // 「予想と実際（フォローしたかどうか）をあとの記録でみれるようにすればいいね」）。計算は odds-core.js
 import { REASONS, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, showPct, showScore, wilson, trustOf, features, SRC, TRUST_HIGH_N, matchDue, followersComplete, FOLLOWERS_MIN_RATIO } from './odds-core.js?v=7';
@@ -341,6 +341,7 @@ const workBox = () => document.getElementById('folBody');
 const anaBox = () => document.getElementById('folAnaBody');
 const logBox = () => document.getElementById('folLogBody');
 const chkBox = () => document.getElementById('folChkBody');
+const listBox = () => document.getElementById('folListBody');
 
 async function ensureCache(force) {
   if (force || !CACHE) CACHE = await loadAll();
@@ -393,12 +394,26 @@ export async function drawCheck(force) {
   } catch (e) { el.innerHTML = errHtml(e); }
   finally { busy = false; }
 }
+// フォローリスト（2026-12-17 remitech「プロジェクトとSNSを選んで、フォローリストとステータス？などをみれるようにしたい」）
+export async function drawList(force) {
+  const el = listBox(); if (!el || busy) return;
+  if (document.getElementById('follow-list').hidden && !force) return;
+  busy = true;
+  try {
+    const docs = await ensureCache(force);
+    const { renderList, bindList } = await import('./follow-list.js?v=2');
+    renderList(el, docs.regs);
+    bindList(el, () => renderList(el, CACHE.regs));
+  } catch (e) { el.innerHTML = errHtml(e); }
+  finally { busy = false; }
+}
 export const draw = drawWork;
 function redrawVisible() {
   if (!document.getElementById('follow')?.hidden) drawWork(true);
   if (!document.getElementById('follow-analysis')?.hidden) drawAnalysis(true);
   if (!document.getElementById('follow-log')?.hidden) drawLog(true);
   if (!document.getElementById('follow-check')?.hidden) drawCheck(true);
+  if (!document.getElementById('follow-list')?.hidden) drawList(true);
 }
 // 「やること」の数を押したら、点検のその状態を開く
 document.addEventListener('click', (e) => { const a = e.target.closest('a[data-fcgo]'); if (a) try { sessionStorage.setItem('fc-filter', a.dataset.fcgo); } catch {} });
