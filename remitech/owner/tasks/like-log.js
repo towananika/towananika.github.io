@@ -7,8 +7,8 @@
 //       items:[{ acct:'@abc', act:'like'|'follow'|'both', tag, post, url, pred:0..100, why, rs?:['notif',…], tf?, tg?, age?, res?:{ fb, lb, at, by } }] }] }] }
 //   rs＝フォローしたときの判断、tf/tg＝相手のフォロワー数/フォロー数、age＝投稿から何時間（2026-12-17、odds-core.js）
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { cleanJudge, model as oddsModel, predict as oddsPredict, fmtPct } from './odds-core.js?v=1';
-import { makeJudge, numsOf } from './judge.js?v=2';
+import { cleanJudge, model as oddsModel, predict as oddsPredict, fmtPct } from './odds-core.js?v=2';
+import { makeJudge, numsOf } from './judge.js?v=3';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -439,13 +439,14 @@ export function renderLogSection(el, docs, opts) {
         `<div class="rnd-edit-slot"></div><ul class="crs">` +
         its.map((it) => {
           const curRes = !it.res ? '' : it.res.fb ? 'fb' : it.res.lb ? 'lb' : 'none';
-          const x = { ...it, p, date, ch: r.ch }, ch = J.chips(x, { nums: false, max: 3 });
+          const x = { ...it, p, date, ch: r.ch }, ch = J.chips(x, { nums: false, max: it.why ? 2 : 3 });
           const tip = [typeof it.tf === 'number' ? `${tr('フォロワー', '팔로워')} ${it.tf.toLocaleString('ja-JP')}${typeof it.tg === 'number' ? ' / ' + tr('フォロー', '팔로우') + ' ' + it.tg.toLocaleString('ja-JP') : ''}` : '', typeof it.pred === 'number' ? tr('予測 ', '예측 ') + it.pred + '%' : '', it.tag ? '#' + it.tag : '', it.why || ''].filter(Boolean).join(' / ');
           // 日時は絶対で（2026-12-17 remitech「日付は絶対日時にすること」）。フォロー（なければいいね）した日時、韓国時間
-          const at = it.ft || it.lt, tm = at ? `${md(kstDay(Date.parse(at)))} ${hm(at)}` : md(date);
+          const at = it.ft || it.lt, tm = at ? `${md(kstDay(Date.parse(at)))} ${hm(at)}` : md(date) + (r.slot ? ' ' + esc(r.slot) : '');
           return `<li data-idx="${it._idx}" class="cr"><a class="ac" href="${esc(profUrl(r.ch, it.acct))}" target="_blank" rel="noopener"${tip ? ` title="${esc(tip)}"` : ''}>${esc(it.acct)}</a>` +
-            `<span class="cj">${ch.tags || (it.why ? '' : '<span class="no">—</span>')}${it.why ? `<span class="cw" title="${esc(it.why)}">${tr('メモ', '메모')}</span>` : ''}</span>` +
-            `<span class="ct">${tm}</span><span class="ce">${typeof it.est === 'number' ? it.est + '%' : '—'}</span>` +
+            `<span class="cj">${ch.tags || (it.why ? '' : '<span class="no">—</span>')}${it.why ? `<span class="cw" title="${esc(it.why)}">${esc(it.why)}</span>` : ''}</span>` +
+            `<span class="ct${at ? '' : ' ap'}"${at ? '' : ` title="${tr('回の時刻（この相手の時刻は記録なし）', '회차 시각(이 상대의 시각은 기록 없음)')}"`}>${tm}</span>` +
+            (typeof it.est === 'number' ? `<span class="ce">${it.est}%</span>` : typeof it.pred === 'number' ? `<span class="ce pv" title="${tr('記録したときのAIの予測', '기록할 때 AI 예측')}">${it.pred}%</span>` : '<span class="ce">—</span>') +
             J.result(x, curRes, canCheck) +
             `<button type="button" class="ib" data-act="edit-item" title="${tr('編集・削除', '편집·삭제')}" aria-label="${tr('編集・削除', '편집·삭제')}">✎</button></li>`;
         }).join('') + '</ul></section>';
