@@ -1024,3 +1024,234 @@
   Object.entries(D).forEach(([u, v]) => { map[u] = Object.assign({}, v.f, { hw: { rd: v.rd, px: v.px, pm: PM }, hwj: { rd: v.rdj, px: v.pxj, pm: PM } }); });
   TW_EDF(ID, ED, map); TW_EDR(ID, ED, pick('r'), pick('rj')); TW_EDW(ID, ED, pick('w'), pick('wj')); TW_EDX(ID, ED, pick('x'), pick('xj')); TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las270', '2027-04', {
+  "las270u1": { q: {
+    3: "It is too old and too famous to count as new work",
+    4: "Everyday creativity at home, such as cooking a new dish from leftovers in the fridge"
+  }, x: {
+    0: "An original must be written in Latin and follow the rules of the ancient poets, while an imitation may use any modern language",
+    2: "It must be made and tested by a university laboratory before anyone can apply for it"
+  } },
+  "las270u2": { q: {
+    1: "How quickly you answer compared with others in the room",
+    2: "Always first, before any others",
+    3: "Very high, because there are six ideas, and flexibility counts only the total number of answers given in the time",
+    4: "It produces too few ideas to be useful in real life"
+  }, x: {
+    0: "He could not form any associations at all, because his mind went blank each time he read one of the words",
+    1: "Nothing at all; the scores stayed exactly the same whatever the time limit was set to"
+  } },
+  "las270u3": { q: {
+    0: "Hold the candle by hand against the wall until the wax drips and sticks it there",
+    1: "Fixing broken objects so that they work exactly the way they did before they broke",
+    3: "They have no matches to light the candle with at all",
+    4: "Wait until someone buys a waterproof phone case at a shop in town, because objects can only ever be used for the purposes that they were made for"
+  }, x: {
+    0: "He never managed to join them by himself, so after the first hour of failed attempts Köhler had to hand him a longer stick that was already joined",
+    1: "Chica did not want the fruit that day, because she had already eaten enough"
+  } },
+  "las270u4": { q: {
+    0: "Dream, sleep, wake, eat, and then start again the next day",
+    1: "Checking the final answer carefully to make sure that it is correct",
+    2: "No break at all, working straight through the task"
+  }, x: {
+    0: "From Plato, who said ideas came from the gods during sleep, and that a thinker should simply stay in bed and wait until the gods sent down the answer in a dream",
+    1: "As a machine that never stops counting, adding each new idea to a list that grows longer every day of a person’s life"
+  } },
+  "las270u5": { q: {
+    1: "They make tasks easier, so people finish faster and feel less tired",
+    3: "It blocks every path, so the mind cannot move in any direction at all",
+    4: "50, with no set pattern at all"
+  }, x: {
+    0: "Easy, medium and hard constraints, sorted by how long each one takes to learn, how many people can manage it, and how much it costs the team in money",
+    1: "By following Western rules of rhyme closely in every single line of the poem"
+  } },
+  "las270u6": { q: {
+    0: "Money had no effect at all on either version of the problem, so people solved both at the same speed",
+    1: "Working with experts who told them the right answer before they began the task",
+    2: "Only famous people are creative, because fame gives them confidence and money to try"
+  }, x: {
+    1: "Free time with no reward of any kind, given to everyone equally at the end of the task"
+  } },
+  "las270u7": { q: {
+    0: "Famous people never fail, because every work they make becomes a hit from the start"
+  }, x: {
+    0: "Only a few famous people ever had a hot streak, and theirs always came at the very start of their careers, when they were youngest and had produced the fewest works",
+    1: "A single test of copper wire, after which Edison chose copper at once because it was the cheapest metal he could buy"
+  } },
+  "las270u8": { q: {
+    0: "Both produced the same number of ideas, but the groups felt happier at the end",
+    1: "Banning criticism so that every idea is accepted without any comment from others",
+    2: "Skip idea generation and vote on the first suggestion, so that the meeting can finish quickly without any arguments",
+    4: "Functional fixedness; give everyone more rules about how to use the report template and the shared software"
+  }, x: {
+    0: "Children turned faster only when they were paid a few cents for each turn, and competition alone had no effect on any of them at all",
+    1: "Brain scans of racing cyclists taken before and after each race, showing which parts of the brain worked hardest when they rode against others"
+  } },
+  "las270u9": { q: {
+    0: "By a computer program that designed new kinds of fasteners for jackets",
+    2: "Impact was random, and it had nothing to do with which ideas were combined in each paper",
+    4: "Avoid new people and read only within your own narrow field of study"
+  }, x: {
+    0: "Pencils could not be patented at all under the law of the time, because they were far too common and cheap to count as inventions of any kind in the eyes of the court",
+    1: "Growing small plants on a fabric base and then drying them so that their seeds harden into tiny hooks"
+  } },
+  "las270u10": { q: {
+    0: "It had no hallways, so everyone had to walk through each other’s rooms all day long",
+    1: "It had no engineers of its own, so its companies hired all of them from abroad",
+    2: "Nothing changed in how often the people talked",
+    3: "A music school for the children of the city’s many factory workers and clerks",
+    4: "One big open hall with no walls or private spaces at all, so that everyone can see and hear everyone else all day long while they work"
+  }, x: {
+    0: "Meetings were held only in the director’s office, where the head of each lab reported its progress once a month to everyone else in the building",
+    1: "With video cameras in every room that recorded faces all day, which the researchers then watched and counted by hand"
+  } },
+  "las270u11": { q: {
+    0: "Copying another person's idea and then saying that it is your own work",
+    1: "Social loafing: engineers worked less hard in the 1980s and 1990s because they were in large teams, so nobody felt personally responsible for finishing the app or even starting it",
+    4: "Nobody wanted to talk to people far away"
+  }, x: {
+    0: "Only 3, all in physics, because the other fields such as medicine and biology had no inventions that were worth counting at that time"
+  } },
+  "las270u12": { q: {
+    0: "A festival with fireworks held at Ise Shrine every summer for visitors",
+    2: "Exact copying, because nothing new is added when a line is taken word for word from an older poem",
+    3: "By using only computers and never looking at any older works by masters",
+    4: "They are exactly the same, so the choice between them does not matter at all"
+  }, x: {
+    0: "Six rules for building shrines every 20 years, written down so that the carpenters would follow them exactly each time, from cutting the wood to raising the roof",
+    1: "That no wood from the old buildings is ever reused anywhere else in Japan, so that the old shrine is fully destroyed each time"
+  } },
+  "las270u13": { q: {
+    0: "Creative ideas are always bad, so people are right to reject them quickly",
+    1: "Asking questions has nothing to do with creativity, so the study says nothing about this teacher, and the student should simply learn to follow the rules like the other students do",
+    2: "Choose whichever idea the loudest member prefers, because a strong voice usually shows the strongest commitment to the club, and arguing about feelings only wastes the meeting’s time",
+    3: "They are copies of old ideas, so people know they fail"
+  }, x: {
+    0: "A cheaper bus ticket for students; they rated it as dangerous and refused to discuss it any further, but they still recognized it as creative and liked it just as much as the other participants did",
+    1: "He has refused to treat patients who cannot pay him, and the town says that he cares only about money and not about the health of the people"
+  } },
+  "las270u14": { q: {
+    0: "Creativity cannot be changed by any training at all, whatever its design",
+    1: "AI could not do the test at all, because it does not understand objects",
+    2: "The only risk is that the tool will be slow or offline on the day of the competition, so the team should prepare all of its slogans a whole week early and not worry about anything else",
+    3: "Copying AI answers word for word and memorizing them carefully for later tests and exams",
+    4: "Nobody gained anything at all from the AI ideas"
+  }, x: {
+    1: "\"Thank you\" and \"please\", which the chatbots used in almost every single answer that they gave",
+    2: "It had no effect at all on novelty, but it made their stories much shorter and plainer"
+  } }
+}, {
+  "las270u1": { q: {
+    0: "値段が高く、作るのに長い時間と多くのお金がかかったこと",
+    1: "ビッグC：家の中の問題を解いたので、歴史に残る大きな創造性になる",
+    3: "もとの絵が古すぎて、もう価値がないから"
+  }, x: {
+    0: "独創的な作品はいつも模倣より長く、ページ数が多いほど、より独創的だとみなされ、短い作品はみな模倣とされる"
+  } },
+  "las270u2": { q: {
+    1: "ほかの人より、どれだけ速く答えを書けるかということ。速いほど点が高い",
+    2: "いつも最初の、いちばん上のところ",
+    3: "アイデアが6つあるので、とても高い。柔軟性は、時間内に出した答えの数だけで決まるから",
+    4: "知能と同じもので、テストの点数が同じだから"
+  }, x: {
+    0: "連想が毎回すべてちがい、同じ言葉から同じ考えが出ることは一度もなく、心がいつも新しい道を通っているように見えたこと",
+    1: "アイデアの数だけがふえ、独創性の点には何の変化もなかった"
+  } },
+  "las270u3": { q: {
+    0: "ろうそくを手で持ち、ろうがたれて壁にくっつくまでずっと待つ",
+    1: "こわれた物を直して、もととまったく同じように使えるようにすること",
+    3: "マッチがなく、ろうそくに火をつけられないから",
+    4: "電話にいちばんくわしい人だけに聞き、その人が言う使い方だけをためす。物はそれぞれ作られた目的にしか使えないので、ほかの使い道は考えなくてよいから"
+  }, x: {
+    0: "かわりに近くの木の枝を折り、それを長い棒として使ってさくの外の果物をとった。2本の棒はつながなかった",
+    1: "チカは果物をほしくなかったので、箱を動かして使う理由が何もなかったから"
+  } },
+  "las270u4": { q: {
+    1: "最後の答えを、まちがいがないかもう一度よく確かめること",
+    2: "コーヒーを飲んで、しっかり目をさますこと"
+  }, x: {
+    0: "チャールズ・ダーウィンから。考えは実験室で、机に向かって何時間も長く働いているときにだけ来て、外を歩いているときには決して来ないと言った",
+    1: "決して数えるのをやめない機械として。新しい考えを毎日リストに足していき、リストは一生のあいだ長くなりつづける"
+  } },
+  "las270u5": { q: {
+    1: "課題をやさしくするので、早く終わり、あまりつかれないから",
+    3: "すべての道をふさぐので、心がどこにも動けなくなってしまうから"
+  }, x: {
+    0: "法・道徳・宗教の制約。それぞれ国、家、寺が人にかけるもので、どれも創造性をいつも強くおさえてしまう",
+    1: "西洋の韻の決まりにしたがい、行の終わりの言葉の音を、すべてきれいにそろえることで"
+  } },
+  "las270u6": { q: {
+    0: "お金はいつも人を速くし、どちらの版でもまったく同じだけよく効いた",
+    1: "専門家といっしょに、同じ部屋のその場で働いたこと",
+    3: "一度もなく、どの場合もお金はいつも人を遅くした"
+  }, x: {
+    0: "ためしたすべての課題への、形のあるお金や品物のごほうびと、成績の表",
+    1: "ごほうびなしの自由時間を、全員に同じだけあたえるしくみ"
+  } },
+  "las270u7": { q: {
+    0: "だれでも才能は同じで、生まれたときの差はまったくない"
+  }, x: {
+    0: "波は長く働いたことだけで起きた。作品をたくさん作った人ほど、波が何度も来て、年をとるほど大きくなったので、ふやすことがいちばんの説明になった",
+    1: "銅線の一回だけの試験。いちばん安い金属だったので、ほかのものはためさずにすぐに選んだ"
+  } },
+  "las270u8": { q: {
+    0: "どちらも同じ数だったが、グループのほうがずっと楽しく、満足していた",
+    1: "批判を禁じて、どんな考えにもほかの人が何も言わないようにする決まりのこと",
+    2: "アイデア出しをとばし、最初に出た案にすぐ全員で手をあげて投票し、会議をできるだけ早く終わらせて解散する",
+    4: "社会的促進。全員をこんだ部屋に集め、時間を決めていっしょに働かせ、だれが書いたかは見せない"
+  }, x: {
+    0: "どの子も競争にまったく影響されず、一人でもとなりに人がいても、いつも同じ速さでリールを回しつづけた",
+    1: "観客のすきな選手についての調査と、どの選手がいちばん多くの人に応援されたかを、レースごとに数えた記録"
+  } },
+  "las270u9": { q: {
+    0: "化学の研究室での偶然で、薬がこぼれて布がくっついた",
+    2: "影響はでたらめで、論文が何と何を組み合わせたかとは、まったく関係がないことがわかった",
+    4: "新しい人をさけ、自分の分野の本だけをくり返し読む"
+  }, x: {
+    0: "発明者が裁判の前に死んだので、特許をもつ人がいなくなり、家族もだれも権利を主張できなかったから。鉛筆と消しゴムの組み合わせそのものとは関係がない",
+    1: "布の上で小さな植物をたくさん育て、そのたねをかわかしてかたい小さなかぎにする"
+  } },
+  "las270u10": { q: {
+    0: "ろうかがなく、人がほかの部屋を通りぬけるしかなかったから",
+    1: "転職を法律で禁じていて、人が一つの会社に一生いるしかなかったから",
+    3: "町の工場で働く人たちの子どものために建てた音楽学校",
+    4: "全員に入口の別々な閉じた個室をあたえ、ほかのグループの人に一日じゅう会わずに、ひとりで働けるようにする"
+  }, x: {
+    0: "会議は所長の部屋だけで開き、そこで毎月それぞれの研究室の長が、建物の全員に進み具合をまとめて報告した",
+    1: "社員が家で書いた日記で、その日にだれと何分話したかを、毎晩自分で思い出して書いてもらい、研究者がそれを手で数えて表にした"
+  } },
+  "las270u11": { q: {
+    0: "1人がたくさんのことを、一度にまとめて発見すること",
+    1: "社会的手抜き：1980年代の技術者は大きなチームの中であまり働かなかったので、だれも自分の責任と感じず、アプリを作り終えなかった"
+  }, x: {
+    0: "3例だけで、すべて物理学。ほかの分野には同時の発明や発見はひとつもなかった"
+  } },
+  "las270u12": { q: {
+    0: "伊勢神宮で毎年夏に開かれる、花火と踊りのある大きな祭り",
+    3: "人の作品をまったく見ず、自分だけで自由に好きなように書く",
+    4: "まったく同じもので、どちらを選んでもかまわないし、作品も何も変わらない"
+  }, x: {
+    0: "20年ごとに神社を建てる六つの決まりで、大工が木を切るところから屋根を上げるまで、毎回その通りにしたがうためのもの",
+    1: "神社が毎回形を変えられ、新しい様式や材料を自由にためすことができること"
+  } },
+  "las270u13": { q: {
+    0: "創造的なアイデアはいつも悪いので、人がさけるのは当然だった",
+    1: "問うことは創造性と関係がないので、この研究はこの先生について何も言っておらず、生徒はほかの生徒と同じように、ただ先生の決まりにだまってしたがえばよい",
+    2: "いちばん声の大きい会員が好む考えをえらぶ。声の大きさが、クラブへのいちばん強い思いを示すし、気持ちについて話し合うのは会議の時間のむだだから",
+    3: "いつも高すぎて、実行するためのお金がまったくたりないから"
+  }, x: {
+    0: "有名な画家の古い絵。不確かさにたえにくくされた人は、絵を見ることをこばんだが、それでもほかの人と同じくらい創造的だと答え、偏見はまったく見せなかった",
+    1: "温泉のお金をぬすみ、町の人に知られないようにずっとかくしていたことが、集会でみんなの前でわかってしまったから"
+  } },
+  "las270u14": { q: {
+    0: "創造性は生まれつきで、どんな訓練でもまったく変えられない",
+    1: "AIはテストができず、どんな物の使い道の答えも一つも出せないまま終わった",
+    2: "ただ一つの危なさは、その日に道具がおそいか止まること。だから一週間前に標語をすべて作っておけば、ほかには何も心配しなくてよく、AIの案もそのまま使ってよい",
+    3: "AIの答えをそのまま写し、次のテストのためにまるごと全部覚えておくこと"
+  }, x: {
+    1: "「ありがとう」。チャットボットはほとんど毎回の答えでこの言葉を使い、人は一度も使わなかった"
+  } }
+});

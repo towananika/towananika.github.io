@@ -1011,3 +1011,235 @@ TW_EDR('las280', '2027-04', {
     2: ["日本が等しい時間に切りかえて、何が変わった？","1時間の長さが、どの季節でも同じになった",["夏は1日が長く、冬は短くなった","時計が禁じられ、太陽で時をはかるようになった","町ごとに自分の時刻を決めるようになった"],"不定時法では昼と夜の1時間の長さが季節で変わった。等しい時間では、どの1時間も60分になった。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las280', '2027-04', {
+  "las280u1": { q: {
+    0: "Nobody in his city had a calendar, so people could not agree on which day it was or when each month began",
+    1: "Nowhere, because Augustine said all time is an illusion, so the future cannot be felt as long or short by anyone at all in any way",
+    2: "They agreed completely that time is only a feeling inside each person’s mind",
+    3: "It belongs only to God, so no human mind is ever allowed to know it",
+    4: "Only through clocks and calendars, by learning how each one was built and how to read it correctly"
+  }, x: {
+    0: "Morning, noon and night, which he said were the three times that God gave to people for work, for rest and for prayer each day",
+    1: "A region where time runs backward, so that the effects of the event can arrive before the event itself has happened"
+  } },
+  "las280u2": { q: {
+    1: "By 1/100 of a minute, as measured by the best pendulum clock in Paris",
+    2: "The exchange will lose a whole day of trading, because every clock in the world must be stopped for a full day while the extra second is added",
+    4: "They lose about a minute every day, so they must be reset every week"
+  }, x: {
+    0: "As the swing of a one-meter pendulum in Paris, measured on the first day of each year by the members of the committee",
+    1: "The second will be redefined by the motion of the Moon, so that clocks match the tides, and the length of each day will be changed every year to fit the seasons"
+  } },
+  "las280u3": { q: {
+    0: "Hours used only at night, when people could not see the sun and had to guess the time from the stars",
+    1: "A Japanese sundial that was sent to Korea as a gift",
+    3: "Korean water clocks that were brought to Japan in the 1400s",
+    4: "The stars alone, because clouds never hide them at night and their movement across the sky always shows the exact hour"
+  }, x: {
+    1: "The start of each new year only, when a great bell was rung a hundred and eight times for the king and his court"
+  } },
+  "las280u4": { q: {
+    0: "To celebrate a new king of France, who wanted his reign to begin on a new day of the calendar",
+    1: "Change the name of the month each year so that farmers know which month it is supposed to be",
+    2: "China ordered Japan to adopt the same calendar that it used",
+    3: "It follows only the sun, so the holidays move a little bit every single year",
+    4: "The tides of the sea, marking times when fishing boats can go out"
+  }, x: {
+    0: "Nothing changed until 1900, when Japan finally gave up the old calendar after a long debate in the Diet"
+  } },
+  "las280u5": { q: {
+    3: "A little before noon, because the sun moves from west to east across the sky during the day, so the west sees it first",
+    4: "Used Tokyo time, which was closer to them on the map"
+  }, x: {
+    0: "A meridian through Mount Fuji, which they said was the most beautiful mountain on the earth and known to all",
+    1: "At sunrise in Washington, because the conference was held in that city and the United States was its host country that year"
+  } },
+  "las280u6": { q: {
+    0: "Time itself slowed down near the accident, because strong fear really does change the speed at which events in the world take place",
+    1: "He asked them to count out loud while they were falling through the air",
+    2: "Hide the clock so patients cannot check the time, and ask the receptionist never to tell them how long the wait will be, so that they forget the time completely",
+    3: "Much shorter than the falls of others that they had watched"
+  }, x: {
+    1: "We cannot experience the present at all, because by the time we notice it, it has already become the past and gone into memory"
+  } },
+  "las280u7": { q: {
+    0: "Children cannot feel time at all until they first go to school at about the age of six",
+    1: "Memory is stored in tiny clocks in the brain, which slow down as people get older",
+    2: "Travel weeks really contain more hours, because flying across many time zones adds several extra hours to each day of the trip, so the week is longer",
+    3: "Children sleep more, so their memories are stored better at night",
+    4: "Sleep longer and keep the same daily routine every day"
+  }, x: {
+    0: "A sailor who forgot the date at sea and found, on returning home, that he could not tell how many years had passed since he left, so the whole voyage felt like one day",
+    1: "That it applied only to children under ten, because adults have far too many memories to compare a single year with the whole of their life"
+  } },
+  "las280u8": { q: {
+    2: "Salaried workers never volunteer, because they work too many hours"
+  }, x: {
+    0: "The love of money, which makes them gamble away their wages every week instead of saving for their families",
+    1: "People worked only when they felt inspired, so no two days in the town were ever alike, and each year was completely different from the last"
+  } },
+  "las280u9": { q: {
+    0: "Heart rate, age and income of the people walking on the street",
+    1: "More public holidays, fewer clocks on the walls and much warmer weather",
+    2: "A calendar of festivals that tells people which days of the year are holidays",
+    3: "The United States",
+    4: "Everyone in that country is always late for everything, so the student should simply arrive an hour late to every event from now on, and stop asking anyone about it"
+  }, x: {
+    1: "Power distance: how far the less powerful members of a society accept that power and money are shared out unequally among them"
+  } },
+  "las280u10": { q: {
+    0: "The brain cannot imagine the future at all, so it only ever thinks about the past",
+    1: "Nothing changed at all in how much they chose to save each month",
+    3: "Choosing a favorite color for a new shirt or a phone case",
+    4: "Ask them to save only in the month just before the trip, because saving is much easier when the goal is close, and what they spend now does not matter at all for a trip two years away"
+  }, x: {
+    0: "Both equally, because time is symmetrical, so a given distance weakens an idea by exactly the same amount whether it lies in the past or in the future, and Hume saw no difference between them",
+    1: "Identity does not exist at all, because a person changes every second, and nothing about them, not even memory, is ever the same as before"
+  } },
+  "las280u11": { q: {
+    0: "How hot a room is, measured in degrees on a thermometer hung on the wall each day",
+    3: "The pendulum, because pendulums only ever swing clockwise, so a backward swing would break the laws of physics, while the spilled milk could easily jump back into the glass by itself",
+    4: "The brain is far too small to hold the whole future"
+  }, x: {
+    0: "It points backward, it can be reversed by any well-built machine, and it belongs to single atoms, each of which carries its own small arrow of time inside it",
+    1: "Winding a watch every morning, which puts back the order that was lost during the day, so the random element goes down again each time it is wound"
+  } },
+  "las280u12": { q: {
+    0: "To sell expensive watches to the tourists who visit it",
+    1: "To have seven children so that the family name can live on for a long time",
+    2: "Floods never happen in towns that have councils, so the wall is not needed at all, and the residents are right to choose the road, which they can use every day",
+    4: "A seed vault to keep the seeds of plants safe for the far future of Wales"
+  }, x: {
+    0: "It plays the same tune every hour, so visitors always hear exactly the same chime whenever they come to the mountain, and the designers never tried to avoid repeating it",
+    1: "Building as many new roads and factories as possible so that the economy of Wales can grow faster each year, whatever the effect on the environment or on later generations"
+  } },
+  "las280u13": { q: {
+    0: "Above the head, like the sky, out of sight",
+    2: "Nobody ever studied the Hopi language again after Whorf",
+    3: "It has already happened, so we can safely forget about it"
+  }, x: {
+    0: "They became unable to read calendars at all, because the vertical words confused them about the order of the days of the week",
+    1: "The claim that thought is impossible without writing, so people whose languages have no written form cannot think about time or about the future at all, whatever they say"
+  } },
+  "las280u14": { q: {
+    1: "Doing nothing at all, so that the time is saved and can be used later in the week for studying and sleeping",
+    3: "About 300 weeks; you should give up long-term plans and live only for today, since there is almost no time left to do anything",
+    4: "They slept more afterward and felt very rested"
+  }, x: {
+    0: "\"Time is a river that carries all things away, and no one can step into the same river twice in a whole life, however long they may live on earth\"",
+    1: "How to memorize the calendar and the dates of the festivals",
+    2: "Waiting until you feel fully motivated and ready before starting any task at all, however long it takes"
+  } }
+}, {
+  "las280u1": { q: {
+    2: "完全に同じ意見で、時間は一人ひとりの心の中の感じにすぎないと考えた",
+    3: "今は未来と同じもので、まだ来ていないので、どこにもないから",
+    4: "時計とカレンダーだけで、それぞれの作り方と読み方をくわしく学ぶ"
+  }, x: {
+    0: "朝、昼、夜の三つで、神が人に、働くため、休むため、いのるためにあたえた時だとした",
+    2: "「時は金なり。だから一分一秒もむだにせず、すべての時間を働くことに使わなければならない。」"
+  } },
+  "las280u2": { q: {
+    1: "パリにあるいちばん正確なふりこ時計の、1回のゆれの長さで",
+    2: "原子時計が1秒間止まるので、そのあいだに世界じゅうの時計とコンピューターがすべてこわれてしまい、次の日の取引が一日じゅうまったくできなくなること",
+    4: "毎年1秒ほどずれるので、毎年なおす"
+  }, x: {
+    0: "休んでいる大人の心臓が1回打つ時間として。医者が百人の心臓をはかり、その平均で決めた",
+    1: "秒が月の動きによって定めなおされ、時計が潮の満ち引きにぴったり合うようになる。一日の長さも、季節に合わせて毎年少しずつ変えられる"
+  } },
+  "las280u3": { q: {
+    0: "夜だけ使う時間で、太陽が見えないので、星の位置で時をはかるもの",
+    1: "日本から朝鮮の王におくられた、大きな石でできた日時計",
+    3: "1400年代に朝鮮から日本に運ばれた、大きな水時計",
+    4: "暦。一年の日を数えているので、毎晩いまが何時かも同時にわかるから"
+  }, x: {
+    1: "港への船の到着と、市場が開く時間と閉まる時間を、町の人みんなに知らせる合図"
+  } },
+  "las280u4": { q: {
+    0: "新しい王を祝うため。王は自分の時代を新しい日から始めたかった",
+    2: "農家が求め、田植えと取り入れの時期を合わせたかった",
+    3: "太陽の動きだけに従っていて、1年が約400日もあるから",
+    4: "月の満ち欠けと、海の潮の高さの変わり方"
+  }, x: {
+    0: "一年が一か月のびて、明治5年は13か月になり、12月が二回もあった年になった",
+    1: "船乗りが海の潮の高さで月を決め、陸に住む人も、みなその決め方にしたがった"
+  } },
+  "las280u5": { q: {
+    0: "時計がとても安くなり、だれでも買えるようになったから",
+    2: "時間帯は不可能で、国の中ではどこも同じ時刻になる",
+    4: "東京の時間を使い、仕事の時刻をそれに合わせた"
+  }, x: {
+    1: "ワシントンの日の出の瞬間に始め、時を1から12まで、昼と夜に2回ずつくり返して数える"
+  } },
+  "las280u6": { q: {
+    0: "事故の近くで時間そのものがゆっくりになった。強いこわさは、まわりの出来事や物の動く速さを、本当に変えてしまう力をもつから",
+    1: "落ちるあいだの心拍と呼吸の速さだけを、機械でくわしくはかった",
+    2: "患者が時刻を見られないよう時計をかくし、受付の人にもどれだけ待つか決して言わないようにして、待っている時間そのものを忘れさせる",
+    3: "ほかの人の落下を見たときとまったく同じ長さ",
+    4: "人は空港で待つのをけっこう楽しむので、少し待たせてもよい"
+  } },
+  "las280u7": { q: {
+    0: "時間はみな同じ長さで、年れいによって感じ方が変わることはない",
+    1: "年寄りは日付をよく忘れるので、一年がたったことに気づかないまま過ごす",
+    2: "旅の週には本当に多くの時間がある。時間帯をまたいで飛ぶと、一日に何時間も足されるので、その週は家の一週間よりはっきり長くなるから",
+    3: "子どもはよくねるので、夜のあいだに記憶がとてもよく残るから"
+  }, x: {
+    0: "海の上で日付を忘れた船乗りの話。家に帰っても、出てから何年たったのかがまったくわからず、長い航海の全体が、たった一日だけのことのように感じられた",
+    1: "完全に正しく、何の説明も要らない。年れいで割るという、心のいちばん基本の法則で、記憶の単調さとはまったく関係がない"
+  } },
+  "las280u8": { x: {
+    0: "休むことへの愛。それで働く人はなまけるようになり、工場の仕事がまったく進まなくなると責める",
+    1: "町は取り入れの季節に従い、日ごとに、そして年ごとに、する仕事がすっかりちがった"
+  } },
+  "las280u9": { q: {
+    1: "暑い気候と少ない人口と古い町なみの国",
+    2: "祭りや休みの日を書いておく、一年のカレンダーのこと",
+    4: "主人は外国の学生にわざと失礼にしていて、学生をきらっていることを示したいので、次からはまねかれても行かないほうがよく、そこの友だちに何かを聞く必要もまったくない"
+  }, x: {
+    1: "権力の距離：力の弱い人が、力の不平等な分かれ方をどれだけ受け入れるかの度合い"
+  } },
+  "las280u10": { q: {
+    0: "脳は未来を想像できないので、いつも過去のことだけを考えている",
+    2: "自分は永遠に生きられると強く信じていること",
+    3: "服やかばんの好きな色を、その日の気分で選ぶこと",
+    4: "旅の直前の月だけにためるようたのむ。目標が近いほうがずっとためやすく、2年も先の旅のためには、いまのお金の使い方はまったく関係ないから"
+  }, x: {
+    0: "未来。未来はまだないので、どんな小さなへだたりでも、考えはすぐに弱まって消えてしまう。過去の考えは、どれだけはなれても弱まらない",
+    1: "同一性はまったくない。人は毎秒変わり、記憶や意識さえ前と同じではないから"
+  } },
+  "las280u11": { q: {
+    0: "光の速さと、光が空気や水の中をまっすぐに進んでいく向きのこと",
+    1: "時間は逆に流れうるし、閉じた系ではよくそうなる",
+    3: "ふりこ。ふりこは時計回りにしかゆれないので、逆向きの動きは物理の法則をやぶることになる。こぼれた牛乳のほうは、かんたんに、ひとりでにコップへもどれる",
+    4: "未来は遠すぎて、脳の記憶がまだそこまでとどかないから"
+  }, x: {
+    0: "時間の矢は後ろを指し、よくできた機械ならどれでも逆にでき、一つひとつの原子の中にそれぞれ小さな矢がある。意識とは関係がない",
+    1: "毎朝うで時計のねじをまくこと。まくたびに、一日のあいだになくした順がそっくりもとにもどる"
+  } },
+  "las280u12": { q: {
+    1: "子どもを7人持ち、家の名前と仕事を長く続けていくこと",
+    2: "議会のある町に洪水は起きないので、かべはまったくいらない。住民が毎日使える道路を選ぶのは正しく、長い先の計画が後回しにされているわけではない",
+    4: "新しい暦と、国の休みの日をもっとふやすための、新しい法律の決まり"
+  }, x: {
+    0: "毎時間同じ曲を鳴らすので、くり返しをさけることはしない。訪れた人はいつ山に来ても、まったく同じ鐘の音の順を聞くことになり、それが伝統になる",
+    1: "公共の支出を毎年同じにたもち、新しいことをはじめずに、いまある仕組みの変化をできるだけさけること"
+  } },
+  "las280u13": { q: {
+    1: "今週の上。未来はいつも上にあり、時間は空に向かって進むと考えるから",
+    2: "ホピ語は話す人がいなくなって、すっかり消えてしまったこと",
+    4: "言葉と考えのあいだには、まったく関係がないということ"
+  }, x: {
+    0: "カレンダーを読めなくなり、曜日や月の順がまったくわからなくなって、テストに答えられなかった",
+    1: "文字がなければ考えることがまったくできないので、書く言葉のない文化は時間について考えられないという主張"
+  } },
+  "las280u14": { q: {
+    1: "休むために、夜じゅうひとりで部屋で動画をながめて、ほかには何もしないでゆっくり過ごす",
+    3: "約300週間。のこりはとても少ないので、長い先の計画はすべてあきらめ、今日のことだけを考えるべき",
+    4: "何時か忘れたので、時間のことがまったく気にならなくなったから"
+  }, x: {
+    0: "「時はすべてを運び去る川で、だれも同じ川に二度は入れない。だから急いで、毎日できるだけ多くのことをせよ」",
+    1: "どう暦を覚えるか、そしてどう祭りの日を正しく数えて守るか"
+  } }
+});

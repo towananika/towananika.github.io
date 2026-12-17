@@ -1042,3 +1042,211 @@ TW_EDR('las260', '2027-04', {
     4: ["新潟での2度目の発生は何を示す？","すぐに手を打たないと、同じ害がほかの場所でもくり返される",["水銀の中毒は、1つの国で1度しか起こらない","最初の発生は、すばやく完全に解決されていた","新潟の工場が、水俣より先に問題を国に知らせていて、もう解決していたから"],"水俣で原因が早く止められないうちに、新潟でも発生した。おくれが、同じ害をくり返させた。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las260', '2027-04', {
+  "las260u1": { q: {
+    1: "It had no wheels of equal size, so it could not stand up at all when the rider stopped at a corner",
+    2: "When the most expensive model sells the most, because buyers always take the price as the best sign of what an e-scooter should be like",
+    3: "It had no pedals at all, so the rider pushed it along the road with both feet like a toy",
+    4: "It ended all walking in cities, because everyone rode a bicycle to work and to school every day"
+  }, x: {
+    1: "Her teachers, who did not hold the bicycle steady enough while she was learning to ride it",
+    2: "Whatever a husband or father chooses, as long as it includes a long skirt that covers the ankles at all times while riding"
+  } },
+  "las260u2": { q: {
+    4: "Yes, first choices are always wrong, so a society should wait as long as it can before choosing any technology at all"
+  }, x: {
+    0: "Because it simply followed the order of the alphabet, which typists already knew by heart, so they could learn the keyboard much faster",
+    1: "It was used only by men until 1950, because offices did not allow women to touch the machines during working hours"
+  } },
+  "las260u3": { q: {
+    1: "The Luddites only attacked farm animals, never machines, because they believed that animals were taking the jobs of workers on farms",
+    2: "Workers never use machines well, so every new machine makes the work slower and worse",
+    3: "They ignored all owners and attacked every machine they could find without warning"
+  }, x: {
+    0: "As a plot by foreign spies who wanted to weaken England during its war, paid in secret by an enemy government",
+    1: "That strikes never work, so workers should give up fighting the owners and simply learn to use the new machines faster than before"
+  } },
+  "las260u4": { q: {
+    1: "Lead was proven safe by the workers’ own doctors, so the government saw no reason to stop it",
+    3: "CFCs damaged the ozone layer above the South Pole, which let more sunlight reach the ground",
+    4: "The O-ring that sealed the joints of rockets and failed in cold weather"
+  }, x: {
+    0: "That lead was a health food that should be added to more products, and that the investigation could stop at once because there was nothing to fear from it"
+  } },
+  "las260u5": { q: {
+    2: "Space travel is impossible to make safe, so the shuttle program should never have started at all",
+    3: "Nobody raised any concern, because every engineer agreed that the cold weather was perfectly safe for the launch"
+  }, x: {
+    0: "To call Richard Feynman and ask him for his opinion before the vote",
+    1: "Both said exactly 1 in 2, because they used the same data and the same method for their estimates"
+  } },
+  "las260u6": { q: {
+    4: "Farmers never met any experts, so they had no chance to learn whom they could trust"
+  }, x: {
+    0: "The closure of all nuclear power stations in Britain within the next year, with new coal plants to be built in their place",
+    1: "No holdings were ever restricted, because the government said that the level of radiation in Britain was always safe"
+  } },
+  "las260u7": { q: {
+    0: "A space telescope that looks for new planets around far stars",
+    1: "They cured AIDS in a single year by playing the game every day without any help from scientists",
+    2: "Wait until the city can hire many more scientists, because the data from untrained residents can never be trusted for research",
+    4: "A lost spacecraft that had been missing for many years in deep space"
+  }, x: {
+    1: "It deleted all classifications made by volunteers and kept only those made by the professional astronomers on the team itself"
+  } },
+  "las260u8": { q: {
+    1: "Sugar cures heart disease when it is eaten with fat, according to new research",
+    2: "The paper must be false and should be ignored, because any money from a company automatically proves that the research was dishonest from the very start, whatever the methods",
+    4: "Yes, always; any study paid for by a company must be wrong and can be thrown away"
+  }, x: {
+    0: "That cigarettes would be sold only to doctors from then on, and that all advertising of cigarettes would end in every newspaper that year",
+    1: "To design safer cigarettes with new filters that remove all of the smoke"
+  } },
+  "las260u9": { q: {
+    1: "Seat belts do not work at all for women, so they should stop wearing them",
+    2: "Skip testing and fix problems after customers complain, because the employee volunteers already represent the average user well enough",
+    4: "They measured blood sugar instead of oxygen, so the readings were wrong for every patient"
+  }, x: {
+    1: "Age has no effect on the risk, because modern cars protect every adult in exactly the same way"
+  } },
+  "las260u10": { q: {
+    0: "Ignored all risks and sold the technology to companies as fast as they could",
+    1: "Ban all research on viruses permanently in every country, and destroy every sample now kept in laboratories around the world, so that no one can ever repeat this kind of work again",
+    2: "Only journalists attended, so no scientists could take part in the discussion",
+    3: "A kind of protein game that players solve together online",
+    4: "Nothing changed, and the pause on experiments lasted for many decades"
+  }, x: {
+    0: "No experiments at all were deferred, because the meeting decided that every kind of recombinant DNA work was already safe enough to continue",
+    1: "Stop holding international meetings on gene editing and leave every decision to each country’s own government"
+  } },
+  "las260u11": { q: {
+    0: "Inventors should be paid less, because the newest inventions add little",
+    1: "COBOL was invented that year, so few people knew how to use it",
+    2: "Which project the newest companies prefer, because they know best which technologies will matter in the future",
+    4: "How fast is it, how new is it, and who invented it first?"
+  } },
+  "las260u12": { q: {
+    0: "Mountains block electricity between the east and the west of Japan, so it cannot flow",
+    1: "All plugs stopped working in the east, because the power company changed them"
+  }, x: {
+    0: "There is no fixed border; each home can choose 50 Hz or 60 Hz from its own local power company"
+  } },
+  "las260u13": { q: {
+    0: "Bad weather that made the fish in the bay sick for many years in a row",
+    1: "Paying victims before any court case begins, as Chisso did as soon as the first patients were found in the town",
+    2: "Close every factory in the country at once and wait until the research is fully complete before letting any of them open again",
+    3: "The waste was safe, because the cat stayed healthy after eating it for weeks"
+  }, x: {
+    0: "The fishermen had asked for no ban, because they wanted to keep selling their fish in the market"
+  } },
+  "las260u14": { q: {
+    0: "Build and test its own buses for sale to other countries, and then decide on its own, without the parliament, whether the buses may run on public roads",
+    1: "Companies decide the prices of new products together with the government, behind closed doors",
+    2: "Only new technology matters, so society should adopt it as fast as it can"
+  }, x: {
+    0: "Companies send their best engineers to the panel, and the board picks the ones with the most experience in the topic being discussed",
+    2: "The two have no connection at all: precaution neither helps nor harms innovation, so regulators can ignore one when deciding about the other"
+  } }
+}, {
+  "las260u1": { q: {
+    0: "技術を管理するための法律で、新しい発明はすべて国が先にゆるしてからでないと、社会で使えないという決まり",
+    1: "車輪がひとつしかなかったので、とまるたびにすぐたおれてしまい、乗る人がいつもけがをしたから",
+    2: "いちばん高い型がいちばん売れたとき。買う人は値段を、電動キックボードがどうあるべきかのいちばんの印として見て、それに合わせるから",
+    3: "巨大な前輪と、その前輪に直接つけたペダルで、速く走れること",
+    4: "車を早く登場させ、町の道がすぐに車でいっぱいになり、人が歩けなくなった"
+  }, x: {
+    1: "先生たちが自転車をしっかりささえてくれなかったこと",
+    2: "夫や父親が選ぶもの。ただし、乗るあいだもいつも足首までかくれる長いスカートは、かならずはかなければならない"
+  } },
+  "las260u2": { q: {
+    1: "予防原則：害がないと証明されるまで動いてはならないので、よりよいプラグがあっても、古いプラグを使いつづけるしかない"
+  }, x: {
+    0: "アルファベット順に従ったから。タイピストはすでに順番を覚えていたので、キーボードをずっと速く覚えられた",
+    1: "1950年まで男性だけが使い、女性は事務所で機械にさわることがゆるされなかった"
+  } },
+  "las260u3": { q: {
+    0: "工場を守った兵士たちで、機械をこわそうとする人から工場の持ち主を守ったイギリスの軍隊",
+    1: "ラッダイトは家畜だけをおそい、機械には手を出さなかった。動物が農場の仕事をうばっていると考えたから",
+    2: "労働者は機械をうまく使えないので、新しい機械はいつも仕事を遅くする",
+    3: "家を焼き、警告もしないで、どの持ち主の機械もすべてこわした",
+    4: "新しい機械を禁じ、働き手の賃金を国が決めることにした"
+  }, x: {
+    0: "外国のスパイのたくらみとして。敵の国がひそかにお金を出していた",
+    1: "雇い主よりよい機械を作る方法を学び、自分たちで工場を開いて、もとの持ち主と値段で競うこと"
+  } },
+  "las260u4": { q: {
+    1: "労働者がそれを求め、工場の仕事を続けたいと会社にたのんだから"
+  }, x: {
+    0: "鉛は体によい食べ物で、もっと多くの品に入れるべきだとし、調べはもう必要ないのですぐに終えてよいと言った"
+  } },
+  "las260u5": { q: {
+    0: "乗組員の操縦ミスで、打ち上げのあとにまちがったボタンをおしたこと",
+    2: "宇宙旅行は安全にすることがそもそも不可能なので、シャトルの計画は始めるべきではなかった"
+  }, x: {
+    1: "だれも見積もっていなかった。どちらも数字を出すことをことわった"
+  } },
+  "las260u6": { q: {
+    2: "住民は科学者ではないので無視し、型の計算だけを信じて、そのまま堤防の高さを決める"
+  }, x: {
+    0: "イギリスのすべての原子力発電所を1年のうちに閉じ、かわりに新しい石炭の発電所をいくつも作ること",
+    1: "制限された農場はひとつもなかった。政府はイギリスの放射線はいつも安全な量だったと言った"
+  } },
+  "las260u7": { q: {
+    0: "宇宙を見る大きな望遠鏡で、遠い星のまわりの星をさがすもの",
+    1: "ゲームを毎日遊んで、科学者の助けなしにエイズを1年で治した",
+    2: "ザリガニが問題かどうかを住民に投票させ、多数決で決めて、科学者はその結果を何も確かめずにそのまま市に報告する",
+    4: "何年も行方不明になっていた、古い小さな宇宙船"
+  }, x: {
+    1: "ボランティアの分類をすべて消して、チームのプロの天文学者が分けたものだけを残した"
+  } },
+  "las260u8": { q: {
+    1: "砂糖は心臓病を治すので、毎日もっと多く食べるべきだと科学者が新しく示した",
+    2: "論文はまちがいなので無視すべき。会社からのお金を受け取った研究は、やり方がどうであれ、どれも最初から不正直だと自動的に決まるから",
+    4: "はい、いつもまちがいになるので、読む必要はまったくなく、すぐにすててよい"
+  }, x: {
+    0: "会社は工場を閉め、これからはたばこを医者にだけ売ると約束し、400の新聞にのせていた広告もすべてやめると言った"
+  } },
+  "las260u9": { q: {
+    2: "試験をはぶき、客が苦情を言ってから直す。社員のボランティアで、ふつうの使い手はもう十分に代表されているから"
+  }, x: {
+    1: "年は関係なく、どの年れいでも死亡のリスクはまったく同じ"
+  } },
+  "las260u10": { q: {
+    0: "技術をすぐに会社に売り、大きな工場でたくさんの実験を始めた",
+    1: "ウイルスの研究をずっとすべて禁じ、世界じゅうの実験室にあるサンプルもすべてこわして、だれも二度と同じ研究ができないようにする",
+    2: "記者だけが出席し、科学者はだれも話し合いに入れなかったこと",
+    3: "こわれたDNAで、もう二度と生きものの中では使えないもの",
+    4: "何も変わらず、一時停止がそのまま何十年もずっと続いた"
+  }, x: {
+    0: "細菌を使うすべての実験。とくに大学の実験室で行う小さな規模のものは、どれほど安全に見えても、例外なくすべて先のばしにされた",
+    1: "国際会議を開くのをやめ、それぞれの国の政府に、遺伝子編集のすべての決定をまかせること"
+  } },
+  "las260u11": { q: {
+    0: "新しい技術だけが大事で、古い技術はできるだけ早くすててしまうべき",
+    1: "銀行がコンピュータをやめ、すべて紙で計算するようになったから",
+    2: "どちらを新しい会社が好むか。新しい会社がいちばんよく、これから大事になる技術を知っているから、それにしたがう",
+    4: "どれだけ速いか、どれだけ新しいか、だれがいちばん先に作ったか"
+  } },
+  "las260u12": { q: {
+    0: "高い山が電気をさえぎるので、東と西で同じ電気が流れられないから",
+    1: "西に電気がまったくなく、東に送れる電気がもともと1ワットもなかったから",
+    2: "どちらも動くので、どうでもよい決定。技術者がくじで選べば、それで十分で、だれも気にしない"
+  } },
+  "las260u13": { q: {
+    0: "悪い天気が何年も続き、海の魚がみな病気になったこと",
+    1: "裁判の前に被害者にはらう。チッソが、最初の患者が町で見つかってすぐに、だれにも言われずにしたように",
+    3: "排水は安全で、ネコは何週間たってもずっと元気なままだった"
+  }, x: {
+    1: "外海でとれたふつうの魚を1年間、毎日少しずつあたえた"
+  } },
+  "las260u14": { q: {
+    0: "自分でバスをつくって試し、ほかの国に売る。そのうえで、公道を走ってよいかを、議会ぬきで機関が自分で決める",
+    1: "会社が集まって、新しい品の値段を政府といっしょに、ひそかに決める",
+    2: "新しい技術だけが大事で、できるだけ早く取り入れるべき"
+  }, x: {
+    0: "会社がいちばんの技術者を送り、委員会はそのテーマにいちばんくわしい人を何人か選んで、それを市民の会とよび、そのまま提言を書かせる",
+    2: "二つは関係がない。予防はイノベーションを助けも害しもしないので、規制する人は二つを別々に考えればよい"
+  } }
+});
