@@ -334,3 +334,233 @@
   TW_EDG(ID, ED, ['Use how psychology tests ideas, and why perception is the brain’s best guess, to judge claims about the mind', null, null, 'Describe personality and plan healthy ways to handle stress'],
     ['心理学の考えの確かめ方と、知覚が脳の推測であることを使って、心についての主張を判断できる', null, null, '性格を説明し、ストレスとの健康なつきあい方を計画できる']);   // 学習目標の言い方を上げる（2026-12-12 カード「目標の言い方も上げる」。前の版の学生には前の目標）
 })();
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('psy101', '2027-02', {
+  "lps1": { q: {
+    0: "It collects the opinions of famous thinkers and accepts the ones most people already agree with.",
+    2: "Psychologists dislike strict rules, so they prefer soft words that cannot be proven wrong by anyone.",
+    3: "Accept it at once, because so many people share it online that it must be based on something real in the brain",
+    4: "The study must be false, since even one person who does not fit the result shows that the finding cannot be true for anyone"
+  }, x: {
+    0: "Believe it, because it sounds kind and respectful to every learner, and a book that sold so many copies must have checked the research carefully",
+    1: "How many people downloaded the app, since a very popular app is more likely to have been tested properly?",
+    2: "You will surely do worse at 4 pm, because a finding about the average person tells you exactly how each person will do."
+  } },
+  "lps2": { q: {
+    0: "The memory of the place was stored too well, so it became crowded out by other strong memories of the day.",
+    2: "They want to protect someone, so they change their story on purpose.",
+    3: "Reread your notes carefully for five hours the night before, so every detail is fresh in your mind for the test",
+    4: "Rereading slowly erases older memories, while tests are shorter than notes, so they leave the memory untouched."
+  }, x: {
+    0: "Read the chapter a fourth time, more slowly, until it feels even more familiar than it did before the last test"
+  } },
+  "lps3": { q: {
+    0: "Working extra hours to earn a bonus that you plan to spend",
+    2: "Decide whether to give up the activity completely and find another one.",
+    4: "Money makes the books feel harder, because children worry about losing the reward if they read too slowly."
+  }, x: {
+    0: "Take more tests only for grades, one after another, so there is always a new outside goal to push them forward",
+    1: "Plan A, because money always increases effort, and paying for each bug fixed makes the quality of the work easy to measure."
+  } },
+  "lps4": { q: {
+    1: "See colors and shapes in front of us",
+    2: "Every brain part does the same job, so a lost part is always replaced at once.",
+    3: "The area for color vision only, since he can no longer see things clearly",
+    4: "It proves the frontal lobe does nothing, because he could live a normal life without it."
+  }, x: {
+    0: "Teenagers have no working frontal lobe yet, so their choices are not connected to planning or self-control at all",
+    1: "The occipital lobe, at the back of the head"
+  } },
+  "lps5": { q: {
+    3: "One friend must be lying, because the same sound can only be heard in one way by people with normal hearing",
+    4: "Your eyes were slightly damaged by the bright photo, so they now keep the first colors."
+  }, x: {
+    0: "The video must be fake, because a witness who is completely sure of a color cannot be wrong about something so simple",
+    1: "The camera lens is broken, because a good camera always records colours exactly the way the human eye sees them."
+  } },
+  "lps6": { q: {
+    0: "Find the gorilla walking through the game",
+    2: "Phones make drivers' eyes sharper, so they see more on the road.",
+    3: "The owner was lying on purpose to avoid any blame for the long wait at the register",
+    4: "Attention makes the whole room brighter, so we can notice everything in it at once."
+  }, x: {
+    0: "Hands-free calls are completely safe, because the hands stay on the wheel and the eyes never leave the road",
+    1: "All radiologists will see it at once, because experts look at every part of an image very carefully."
+  } },
+  "lps7": { q: {
+    1: "A second car that drove away after the crash",
+    2: "Witnesses usually lie when they are nervous in court.",
+    4: "They are stored like videos that slowly fade, but the details never change once formed."
+  }, x: {
+    0: "The child has a perfect memory and really saw the scene from far away",
+    1: "No risk at all, because if there was no sign, you will simply say no and that is the end of it."
+  } },
+  "lps8": { q: {
+    0: "Sleep in dogs",
+    1: "Learning by reading books and remembering what they say",
+    3: "The café makes bad coffee, which upsets her stomach every time",
+    4: "Because music is required by law in every television ad."
+  }, x: {
+    1: "Make the drill much louder in the waiting room, so that children hear it all the time and get used to it at once, without any fuss."
+  } },
+  "lps9": { q: {
+    4: "The monkeys were given too much milk, which made them sick for weeks."
+  }, x: {
+    0: "Holding babies too often harms them, so feeding and changing on a schedule is the safest plan for a healthy bond",
+    1: "Ignoring crying makes babies independent sooner, because they learn early that they must calm down on their own."
+  } },
+  "lps10": { q: {
+    0: "To film the animals and plants of the island for a movie",
+    3: "The Korean employee feels no anger at all, since a calm face always means a calm mind",
+    4: "He wanted to test their memory for stories, since the Fore had no written language."
+  }, x: {
+    0: "Faces never show basic emotions at all, so an AI that reads faces will always fail in every culture",
+    1: "Brazilians have different basic emotions from Koreans, so loud voices and big gestures in meetings always mean a kind of anger that Koreans never feel at work."
+  } },
+  "lps11": { q: {
+    0: "Other real participants from the same university class",
+    4: "They could not see the lines clearly from where they were sitting in the room that day."
+  }, x: {
+    0: "It will not matter at all, because 200 people already agree and one review is too small to change anything"
+  } },
+  "lps12": { q: {
+    1: "About one out of ten people",
+    4: "The shocks turned out to be real, and several of the volunteers were badly hurt by them."
+  }, x: {
+    0: "Stricter obedience rules, so that every employee follows orders quickly and nobody wastes time asking questions",
+    1: "Nurses should always follow doctors exactly, because the doctor has more training and carries the legal responsibility."
+  } },
+  "lps13": { q: {
+    0: "Five basic emotions that every culture shares",
+    1: "Everyone fits into one clear box, and the boxes never mix.",
+    2: "People become more anxious and less agreeable as they get much older.",
+    3: "Quizzes are always accurate, so the only problem is that four types are not enough",
+    4: "Wait for personality to change by itself overnight, since forcing new behavior only makes shyness worse"
+  }, x: {
+    0: "People never change after 18, so the recruiter made a careful and fair choice based on the evidence",
+    1: "Correct; personality is fixed after about 30, so it is better to accept being disorganised and simply plan the rest of your life around it."
+  } },
+  "lps14": { q: {
+    0: "More pressure is always better for learning anything.",
+    1: "Drinking more coffee to keep their hearts beating fast during the test",
+    2: "Push harder until it ends, and keep it to yourself.",
+    4: "Agree that they should work more hours, since effort is the best cure for tiredness"
+  }, x: {
+    0: "Students will learn faster with no pressure at all, because any pressure always lowers focus and harms memory",
+    2: "Performance will always rise when stress is zero, because any stress at work lowers focus and makes people slower."
+  } }
+}, {
+  "lps1": { q: {
+    2: "心理学者はきびしい決まりがきらいで、だれにもまちがいと言われないやわらかい言い方をえらぶから。",
+    3: "多くの人がネットで共有しているので、脳の中の本当のことにもとづいているにちがいないと考え、そのまま受け入れる",
+    4: "1人でも結果に合わない人がいるなら、その研究はだれにもあてはまらないので、うそにちがいない"
+  }, x: {
+    0: "だれにでもやさしく聞こえるうえに、本がとてもよく売れたので、出版社が研究をきちんと確かめたはずだと考えて、そのまま信じる",
+    1: "何人がダウンロードしたか？人気のアプリほど、きちんと効き目を確かめているはずだから。",
+    2: "平均についての発見は一人ひとりにそのままあてはまるので、自分も午後4時ならかならず点が下がると言える。"
+  } },
+  "lps2": { q: {
+    0: "置いた場所の記憶が強く保存されすぎて、その日のほかの記憶におしのけられたから。",
+    1: "テストの前の晩に、同じページを何度もくり返し読み直して、ノートに線を引く",
+    3: "前の晩に5時間かけてノートをていねいに読み直し、すべてを新しい記憶にしてテストに行く",
+    4: "読み直すと古い記憶が少しずつ消えていき、テストはノートより短いので記憶を守れるから。"
+  }, x: {
+    0: "前のテストのときよりもっとなじむまで、4回目をゆっくりていねいに読み直す",
+    1: "A。直前に学んだので内容が新しく、3時間続けると集中力もつくから。"
+  } },
+  "lps3": { q: {
+    2: "その活動をすっかりやめて、別のことをさがすかどうかを決める。",
+    4: "お金をもらうと本がむずかしく感じられ、ゆっくり読むとごほうびがなくなると心配になるから。"
+  }, x: {
+    0: "成績のためだけに、次から次へともっと試験を受け、いつも外の目標に引っぱってもらう",
+    1: "A案。お金はいつも努力をふやし、バグ1つごとにはらえば仕事の質も測りやすいから。"
+  } },
+  "lps4": { q: {
+    1: "目の前の色や形を正しく見分けること"
+  }, x: {
+    0: "10代にはまだはたらく前頭葉がないので、その選択は計画や自制とはまったく関係がない",
+    1: "後頭葉（頭のうしろ）"
+  } },
+  "lps5": { q: {
+    2: "知覚は世界の完全なコピーで、目に入ったものがそのまま見える。",
+    3: "ふつうの耳をもつ人なら同じ音はひとつにしか聞こえないので、1人がうそをついているにちがいない",
+    4: "明るい写真で目が少しこわれて、最初に見えた色がそのまま目に残っているから。"
+  }, x: {
+    0: "色にこれほど確信がある目撃者がまちがうはずはないので、動画のほうがにせものにちがいない",
+    1: "カメラのレンズがこわれている。よいカメラなら、いつも人の目と同じ色で写すはずだから。"
+  } },
+  "lps6": { q: {
+    0: "試合の中を歩くゴリラを見つける",
+    2: "電話で話していると目がさえて、道路の上のものがよりはっきり見えるから。",
+    3: "長く待たせたことを責められないように、店の人がうそをついた",
+    4: "注意を向けると部屋全体が明るくなり、すべてに一度に気づけるから。"
+  }, x: {
+    0: "手はハンドルに、目はずっと道路にあるので、ハンズフリー通話は完全に安全で、運転には何の問題もない",
+    1: "専門家は画像のすみずみまでていねいに見るので、全員がすぐに気づく。"
+  } },
+  "lps7": { q: {
+    0: "見せた映像の長さ",
+    1: "事故のあとでにげた2台目の車",
+    2: "目撃者は、裁判で緊張すると、たいてい自分を守るためにうそをつくから。",
+    3: "質問で記憶がより正確になり、目撃者がもっとくわしく話せる",
+    4: "ビデオのように保存され、うすれはしても中身は変わらないから。"
+  }, x: {
+    0: "子どもの記憶が完ぺきで、遠くから本当にその場面をはっきり見ていたから",
+    1: "危なくない。標識がなかったなら、ただ「いいえ」と言えばそれで全部終わりだから。"
+  } },
+  "lps8": { q: {
+    1: "本を読んで、書いてあることをそのまま覚えて学ぶこと",
+    3: "そのカフェのコーヒーがまずく、おなかがいたくなる"
+  }, x: {
+    0: "新聞を見せないように、ほかは何も変えずに、家からずっとかくしておく",
+    1: "待合室でドリルの音をずっと大きく流し、子どもがいつも聞いて、すぐに慣れるようにする。"
+  } },
+  "lps9": { q: {
+    1: "ミルクの出る針金の母親のところにずっと",
+    2: "赤ちゃんに大事なのは食べ物だけで、ぬくもりは関係ない。",
+    4: "ミルクを多くあたえすぎて、子ザルが何週間も病気になったから。"
+  }, x: {
+    0: "だっこしすぎると赤ちゃんに悪いので、決まった時間にミルクとおむつだけにするのが、きずなにとってもいちばん安全",
+    1: "泣いても放っておくと、自分で落ち着くことを早く学ぶので、そのぶん早く自立する。"
+  } },
+  "lps10": { q: {
+    0: "島のめずらしい動物や植物をさがして、映画にとるため",
+    2: "怒りという気持ちがまったくない場所も、世界にはあると分かった。",
+    3: "落ち着いた顔はいつも落ち着いた心を表すので、韓国の社員は会議のあいだ怒りをまったく感じていない",
+    4: "フォレの人には文字がなかったので、話をどれだけ覚えるかをためしたかったから。"
+  }, x: {
+    0: "顔はそもそも基本の感情を決して示さないので、顔を読むAIはどの文化でも、どの場面でもかならず失敗する",
+    1: "ブラジル人は韓国人と基本の情動がもともとちがうので、会議の大きな声と身ぶりは、韓国人が仕事で感じることのない、べつの種類の怒りをいつも表している。"
+  } },
+  "lps11": { q: {
+    0: "同じ大学のほかの本当の参加者",
+    3: "集団はたいてい正しいので、会議のあとで上司に1人でこっそり話す",
+    4: "すわっていた場所が遠くて、どの線がいちばん長いのかはっきり見えなかったから。"
+  }, x: {
+    0: "200人がすでに賛成しているので、1つのレビューでは何も変わらない"
+  } },
+  "lps12": { q: {
+    4: "ショックが本物で、何人かの参加者がひどいけがをしたことが、あとで分かったから。"
+  }, x: {
+    0: "もっときびしい服従の決まり。社員が命令にすぐしたがい、質問で時間をむだにしないように",
+    1: "看護師はいつも医師にそのまましたがうべき。医師のほうが学んでいて、法の責任も負うから。"
+  } },
+  "lps13": { q: {
+    1: "だれもがはっきりした1つの箱に入り、箱どうしはまざらない。",
+    2: "年をとるほど不安が強くなり、人と合わなくなる。",
+    3: "クイズは正確なので、問題はタイプが4つでは少なすぎることだけ",
+    4: "新しい行動をむりにすると内気が強くなるので、性格が一晩で自然に変わるのを待つ"
+  }, x: {
+    0: "人は18歳から決して変わらないので、担当者の判断は証拠にもとづいた公平なものだ",
+    1: "そのとおり。人格は30歳ごろで固まるので、だらしなさを受け入れて、これからの生活をそれに合わせるほうがよい。"
+  } },
+  "lps14": { q: {
+    1: "テストのあいだどきどきが続くように、コーヒーをたくさん飲むこと",
+    2: "終わるまでもっとがんばり、だれにも話さない。",
+    4: "努力こそつかれのいちばんの薬なので、休まずにもっと長く働くべきだと賛成する"
+  }, x: {
+    0: "どんなプレッシャーも集中と記憶をかならず下げるので、まったくない方が、生徒はいつもずっと速く学ぶ",
+    2: "仕事のストレスは少しでも集中を下げるので、ストレスがゼロになれば、社員の成績はかならず上がる。"
+  } }
+});
