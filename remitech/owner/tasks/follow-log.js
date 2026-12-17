@@ -191,7 +191,7 @@ function renderWork(el, docs) {
     tItem('unf', T.unf, `${CHECK_DAYS}日たっても返さなかった相手：解除する`, `${CHECK_DAYS}일 지나도 맞팔하지 않은 상대: 언팔로우`) +
     tItem('due', T.due, '点検の日が来た相手：最近の投稿を見る', '점검일이 된 상대: 최근 게시물 보기') +
     tItem('cand', T.cand, '非アクティブ（点検で投稿も変動もなかった）：解除する', '비활성(점검에서 게시물도 변동도 없음): 언팔로우') +
-    `</ul><p class="foot">${tr(`見守り中 ${T.watch}人。`, `지켜보는 중 ${T.watch}명. `)}<a href="#follow-check">→ ${tr('フォロー点検を開く', '팔로우 점검 열기')}</a></p></div>` : '';
+    `</ul><p class="foot">${tr(`見守り中 ${T.watch}人。`, `지켜보는 중 ${T.watch}명. `)}<a href="#follow-check">→ ${tr('点検と解除を開く', '점검과 언팔로우 열기')}</a></p></div>` : '';
 
   const rules = `<h3>${tr('やり方（決まり）', '방법(규칙)')}</h3><div class="card"><ul class="rules">` +
     `<li>${tr(`<b>フォロー追加</b>：1アカウント1日<b>${PER_DAY}人</b>（12/12から）。時間は決めない。フォローする相手には先にいいね。`, `<b>팔로우 추가</b>: 계정당 하루 <b>${PER_DAY}명</b>(12/12부터). 시간은 정하지 않는다. 팔로우할 상대에게는 먼저 좋아요.`)}</li>` +
@@ -203,14 +203,14 @@ function renderWork(el, docs) {
     `<li>${tr('<b>フォロー解除</b>：すぐしてよい。大量の解除・追加は注意。<b>Remitech で運営するアカウント同士（HIYOKO・NACHA・REEL など）は解除しない</b>（点検の解除候補にも出ない）。基本は<b>運営するアカウントの雰囲気に近い相手を残す</b>（まず「雰囲気が近い／合わない」で分ける。BTC関連と、<b>#followback・#F4F・フォロートレイン・like for like などの交換目的</b>も「合わない」。交換目的はフォローバックもしない）。<b>活動が活発で、最近60日にこちらへいいね・反応がある相手は、雰囲気が違っても続ける</b>（うちにいい影響があるので）。解除するのは<b>活動が低い（最近投稿がない）</b>相手と、<b>雰囲気が合わない</b>相手。順番は「反応なし・活動が低い・雰囲気が合わない」→「反応なし・雰囲気が合わない」→「反応なし・雰囲気は合う・活動が低い」。<b>BOTらしい相手</b>も、反応があれば残し、なければ先に解除。解除は<b>1アカウント1日5人まで</b>。解除した理由はフォロー管理の記録に残す（あとで基準を見直すため）。各アカウントの「雰囲気が合う」基準は点検の「解除の順番」の上に。', '<b>언팔로우</b>: 바로 해도 된다. 대량 언팔로우·추가는 주의. <b>Remitech 운영 계정끼리(HIYOKO·NACHA·REEL 등)는 언팔로우하지 않는다</b>(점검의 언팔로우 후보에도 안 나옴). 기본은 <b>운영 계정과 분위기가 비슷한 상대를 남긴다</b>(먼저 "분위기 비슷/안 맞음"으로 나눈다. BTC 관련과 <b>#followback·#F4F·팔로우 트레인·like for like 등 교환 목적</b>도 "안 맞음". 교환 목적은 맞팔로우도 하지 않는다). <b>활동이 활발하고 최근 60일 안에 우리에게 좋아요·반응이 있는 상대는 분위기가 달라도 계속 팔로우</b>(좋은 영향이 있으므로). 언팔로우하는 것은 <b>활동이 적은(최근 게시물 없음)</b> 상대와 <b>분위기가 안 맞는</b> 상대. 순서는 "반응 없음·활동 적음·분위기 안 맞음" → "반응 없음·분위기 안 맞음" → "반응 없음·분위기 맞음·활동 적음". <b>BOT 같은 상대</b>도 반응이 있으면 남기고, 없으면 먼저 언팔로우. 언팔로우는 <b>계정당 하루 5명까지</b>. 언팔로우한 이유는 팔로우 관리 기록에 남긴다(나중에 기준을 다시 보기 위해). 각 계정의 "분위기 맞음" 기준은 점검의 "언팔로우 순서" 위에.')}</li>` +
     `<li>${tr('済みのボタンは「ダッシュボード」と「いいね作業」の人アイコン（フォロー−・＋）。', '완료 버튼은 "대시보드"와 "좋아요 작업"의 사람 아이콘(팔로우−·＋).')}</li></ul></div>`;
 
-  const links = `<p class="foot"><a href="#follow-check">→ ${tr('フォロー点検を見る', '팔로우 점검 보기')}</a>　<a href="#follow-analysis">→ ${tr('フォロー分析を見る', '팔로우 분석 보기')}</a>　<a href="#follow-log">→ ${tr('フォロー記録（追加・編集・削除）を見る', '팔로우 기록(추가·편집·삭제) 보기')}</a></p>`;
+  const links = `<p class="foot"><a href="#follow-check">→ ${tr('点検と解除を見る', '점검과 언팔로우 보기')}</a>　<a href="#follow-analysis">→ ${tr('返し率の分析を見る', '맞팔률 분석 보기')}</a>　<a href="#follow-log">→ ${tr('新しくフォローした記録（追加・編集・削除）を見る', '새로 팔로우한 기록(추가·편집·삭제) 보기')}</a></p>`;
 
   const m = modelOf(docs), V = VD();
   const top = REASONS.map((r) => [r, m.rows.get(r.k)]).filter(([, x]) => x.used).sort((a, b) => b[1].est - a[1].est);
   const tPick = `<h3>${tr('相手選びの目安', '상대 고르기 기준')}</h3><div class="card">` + (top.length
     ? `<ol class="pick">${top.slice(0, 5).map(([r, x]) => `<li><span class="pn">${esc(RL(r))}</span><b>${pc(x.est)}</b><span class="vd ${V[x.verdict][1]}">${V[x.verdict][0]}</span></li>`).join('')}</ol>` +
       `<p class="foot">${tr(`判断ごとの、フォローしてくれる推定（全体の平均 ${pc(m.p0)}、答えが出た相手 ${m.n}人）。上の判断があてはまる相手を先に選ぶ。`, `판단별 팔로우해 줄 추정(전체 평균 ${pc(m.p0)}, 결과가 나온 상대 ${m.n}명). 위의 판단에 해당하는 상대를 먼저 고른다.`)} <a href="#follow-analysis">→ ${tr('判断の答え合わせ', '판단 확인')}</a></p>`
-    : `<p class="none">${tr('フォロー記録で「判断：なぜフォローしたか」を付けていくと、どの判断の相手が返してくれやすいかがここに出ます。', '팔로우 기록에서 "판단: 왜 팔로우했나"를 붙여 가면, 어떤 판단의 상대가 맞팔해 주기 쉬운지 여기에 나옵니다.')} <a href="#follow-log">→ ${tr('フォロー記録へ', '팔로우 기록으로')}</a></p>`) + '</div>';
+    : `<p class="none">${tr('新しくフォローした記録で「判断：なぜフォローしたか」を付けていくと、どの判断の相手が返してくれやすいかがここに出ます。', '팔로우 기록에서 "판단: 왜 팔로우했나"를 붙여 가면, 어떤 판단의 상대가 맞팔해 주기 쉬운지 여기에 나옵니다.')} <a href="#follow-log">→ ${tr('フォロー記録へ', '팔로우 기록으로')}</a></p>`) + '</div>';
 
   el.innerHTML = tAcc + tTodo + tPick + cntBtn + rules + links;
 
@@ -252,7 +252,7 @@ const pc = (p) => showPct(fmtPct(p)) + '%';
 function judgeHtml(m) {
   const head = `<h3>${tr('判断の答え合わせ', '판단 확인')}</h3>`;
   const rows = REASONS.map((r) => [r, m.rows.get(r.k)]).filter(([, x]) => x.used).sort((a, b) => b[1].est - a[1].est);
-  if (!rows.length) return head + `<div class="card"><p class="none">${tr('まだ判断の記録がありません。「フォロー記録」で相手を追加するときに「判断：なぜフォローしたか」にチェックを入れると、ここで判断ごとに「その判断の相手は本当に返してくれたか」を見られます。', '아직 판단 기록이 없습니다. "팔로우 기록"에서 상대를 추가할 때 "판단: 왜 팔로우했나"에 체크하면, 여기서 판단별로 "그 판단의 상대가 정말 맞팔했는지"를 볼 수 있습니다.')}</p></div>`;
+  if (!rows.length) return head + `<div class="card"><p class="none">${tr('まだ判断の記録がありません。「新しくフォローした記録」で相手を追加するときに「判断：なぜフォローしたか」にチェックを入れると、ここで判断ごとに「その判断の相手は本当に返してくれたか」を見られます。', '아직 판단 기록이 없습니다. "팔로우 기록"에서 상대를 추가할 때 "판단: 왜 팔로우했나"에 체크하면, 여기서 판단별로 "그 판단의 상대가 정말 맞팔했는지"를 볼 수 있습니다.')}</p></div>`;
   const V = VD();
   const body = rows.map(([r, x]) => {
     const [vl, vc] = V[x.verdict];
@@ -289,7 +289,7 @@ function trustHtml(m, items) {
   const withEst = items.filter((x) => SRC.model(x) !== null);
   const rsRows = REASONS.map((r) => [r, trustOf(withEst.filter((x) => features(x, m.hist).has(r.k)))]).filter(([, t]) => t.n);
   const rsTbl = rsRows.length ? `<p class="tsub">${tr('判断ごと', '판단별')}</p><table>${th}<tbody>${rsRows.map(([r, t]) => trustRow(esc(tr(r.sja, r.sko)), t)).join('')}</tbody></table>` : '';
-  const foot = `<p class="foot">${tr(`信頼度は、その見込みをどこまで信じてよいかを0〜100点で表し、20点ごとに「とても低い・低い・ふつう・高い・とても高い」。点＝答え合わせの人数（${TRUST_HIGH_N}人で満点）×（予想と実際の近さ6割＋返す人と返さない人の見分け4割）。答えは${CHECK_DAYS}日後に出る。見込みの言葉は、3%未満＝とても低い、3〜6%＝低い、6〜12%＝ふつう、12〜25%＝高い、25%以上＝とても高い（見知らぬ相手が返すのは約3%が土台）。1人ずつの信頼度は、全体・そのSNS・使った判断の答えの多さのいちばん低いもの。フォロー記録の一覧では、信頼度が「高い」以上になるまで見込みを「集め中」と出す（見込みは裏で記録して答え合わせに使う）。数字は記録の行を押すと出る。`, `신뢰도는 그 예상을 얼마나 믿어도 되는지를 0~100점으로 나타내고 20점마다 "매우 낮음·낮음·보통·높음·매우 높음". 점수 = 결과 확인 인원(${TRUST_HIGH_N}명에서 만점) × (예상과 실제의 가까움 6할 + 맞팔할 사람 구분 4할). 결과는 ${CHECK_DAYS}일 후. 예상의 말은 3% 미만 = 매우 낮음, 3~6% = 낮음, 6~12% = 보통, 12~25% = 높음, 25% 이상 = 매우 높음. 팔로우 기록 목록에서는 신뢰도가 "높음" 이상이 될 때까지 예상을 "수집 중"으로 표시(예상은 뒤에서 기록해 결과 확인에 사용). 숫자는 기록의 행을 누르면 나온다.`)}</p>`;
+  const foot = `<p class="foot">${tr(`信頼度は、その見込みをどこまで信じてよいかを0〜100点で表し、20点ごとに「とても低い・低い・ふつう・高い・とても高い」。点＝答え合わせの人数（${TRUST_HIGH_N}人で満点）×（予想と実際の近さ6割＋返す人と返さない人の見分け4割）。答えは${CHECK_DAYS}日後に出る。見込みの言葉は、3%未満＝とても低い、3〜6%＝低い、6〜12%＝ふつう、12〜25%＝高い、25%以上＝とても高い（見知らぬ相手が返すのは約3%が土台）。1人ずつの信頼度は、全体・そのSNS・使った判断の答えの多さのいちばん低いもの。新しくフォローした記録の一覧では、信頼度が「高い」以上になるまで見込みを「集め中」と出す（見込みは裏で記録して答え合わせに使う）。数字は記録の行を押すと出る。`, `신뢰도는 그 예상을 얼마나 믿어도 되는지를 0~100점으로 나타내고 20점마다 "매우 낮음·낮음·보통·높음·매우 높음". 점수 = 결과 확인 인원(${TRUST_HIGH_N}명에서 만점) × (예상과 실제의 가까움 6할 + 맞팔할 사람 구분 4할). 결과는 ${CHECK_DAYS}일 후. 예상의 말은 3% 미만 = 매우 낮음, 3~6% = 낮음, 6~12% = 보통, 12~25% = 높음, 25% 이상 = 매우 높음. 팔로우 기록 목록에서는 신뢰도가 "높음" 이상이 될 때까지 예상을 "수집 중"으로 표시(예상은 뒤에서 기록해 결과 확인에 사용). 숫자는 기록의 행을 누르면 나온다.`)}</p>`;
   return head + `<div class="card tbl trust">${sum}<details><summary>${tr('くわしく（SNS別・判断別）', '자세히(SNS별·판단별)')}</summary>${sysTbl}${rsTbl}${foot}</details></div>`;
 }
 function versusHtml(items) {
@@ -316,7 +316,7 @@ function renderAnalysis(el, docs) {
   const filt = ps.length > 1 ? `<div class="anaf" role="group" aria-label="${tr('プロジェクト', '프로젝트')}">${[['all', tr('すべて', '전체')], ...ps.map((p) => [p, PROJ[p] || p])].map(([k, l]) => `<button type="button" data-faf="${esc(k)}" aria-pressed="${ANA_FILTER === k}">${esc(l)}</button>`).join('')}</div>` : '';
 
   if (!items.length) {
-    el.innerHTML = filt + `<div class="card"><p class="none">${tr('まだ記録がありません。「フォロー記録」から追加できます。', '아직 기록이 없습니다. "팔로우 기록"에서 추가할 수 있습니다.')}</p><p style="margin:8px 0 0"><a href="#follow-log">→ ${tr('フォロー記録へ', '팔로우 기록으로')}</a></p></div>`;
+    el.innerHTML = filt + `<div class="card"><p class="none">${tr('まだ記録がありません。「新しくフォローした記録」から追加できます。', '아직 기록이 없습니다. "팔로우 기록"에서 추가할 수 있습니다.')}</p><p style="margin:8px 0 0"><a href="#follow-log">→ ${tr('フォロー記録へ', '팔로우 기록으로')}</a></p></div>`;
     return;
   }
   const s = calcStats(items), sBoth = calcStats(items.filter((x) => x.act === 'both')), sOnly = calcStats(items.filter((x) => x.act === 'follow'));
@@ -342,7 +342,7 @@ function renderAnalysis(el, docs) {
   const B = [[0, 29, '0–29%'], [30, 59, '30–59%'], [60, 100, '60–100%']];
   const cal = B.map(([a, b, l]) => [l, calcStats(items.filter((x) => typeof x.pred === 'number' && x.pred >= a && x.pred <= b))]).filter(([, x]) => x.n);
   const tCal = table(tr('予測の確率別（予測どおりフォローバックしているか）', '예측 확률별(예측대로 맞팔로우하는지)'), cal, tr('予測', '예측'));
-  const linkLog = `<p class="foot" style="margin-top:8px"><a href="#follow-log">→ ${tr('フォロー記録（追加・編集・削除）を見る', '팔로우 기록(추가·편집·삭제) 보기')}</a></p>`;
+  const linkLog = `<p class="foot" style="margin-top:8px"><a href="#follow-log">→ ${tr('新しくフォローした記録（追加・編集・削除）を見る', '새로 팔로우한 기록(추가·편집·삭제) 보기')}</a></p>`;
 
   el.innerHTML = filt + hero + trustHtml(ANA_FILTER === 'all' ? modelOf(docs) : oddsModel(items, flatAll(docs)), items) + judgeHtml(ANA_FILTER === 'all' ? modelOf(docs) : oddsModel(items, flatAll(docs))) + versusHtml(items) + bars + tChan + tTag + tStr + tCal + linkLog;
 }
