@@ -2,7 +2,7 @@
 // 仮のアカウント名だけを使う（公開リポジトリ）
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
+import { whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
 
 // 決まった乱数（毎回同じ結果）
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
@@ -78,4 +78,15 @@ test('少ない記録：全体の率（3%）に寄せ、極端な見込みを出
   assert.ok(MIN_N >= 20);
   assert.equal(fmtPct(0.0623), 6.2);
   assert.equal(fmtPct(0.236), 24);
+});
+
+test('メモの数（数の欄ができる前の記録）も判断に使う', () => {
+  assert.deepEqual(whyNums('いいね少なめ・漫画系で世界観が近い・フォロワー180・フォロー32でフォロー'), { tf: 180, tg: 32 });
+  assert.deepEqual(whyNums('フォロワー1.2万・フォロー3,400'), { tf: 12000, tg: 3400 });
+  assert.deepEqual(whyNums('팔로워 70・팔로우 555'), { tf: 70, tg: 555 });
+  assert.deepEqual(whyNums('絵柄が近い'), { tf: null, tg: null });
+  const f = features({ why: 'フォロワー70・フォロー555でフォロー' });
+  assert.ok(f.has('ratio') && f.has('small'));
+  // 数の欄があればそちらが先
+  assert.ok(!features({ tf: 50000, tg: 10, why: 'フォロワー70・フォロー555' }).has('small'));
 });

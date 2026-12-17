@@ -66,9 +66,16 @@ export function histIndex(all) {
 }
 
 // 1人の相手の判断（Set）。数があれば数で決め、なければチェックのまま
+// メモ（why）に書いた数も使う（数の欄ができる前の記録は「フォロワー180・フォロー32」とメモにだけある。2026-12-17）
+export function whyNums(why) {
+  const s = String(why || '');
+  const g = (re) => { const m = s.match(re); if (!m) return null; const v = parseFloat(m[1].replace(/,/g, '')) * (m[2] === '万' || m[2] === '만' ? 10000 : /k/i.test(m[2] || '') ? 1000 : 1); return Number.isFinite(v) ? Math.round(v) : null; };
+  return { tf: g(/(?:フォロワー|팔로워)\s*([\d.,]+)\s*(万|만|k|K)?/), tg: g(/(?:フォロー|팔로우)\s*([\d.,]+)\s*(万|만|k|K)?/) };
+}
 export function features(it, hist) {
   const f = new Set((Array.isArray(it.rs) ? it.rs : []).filter((k) => RK.has(k)));
-  const tf = num(it.tf), tg = num(it.tg), age = num(it.age);
+  let tf = num(it.tf), tg = num(it.tg); const age = num(it.age);
+  if ((tf === null || tg === null) && it.why) { const w = whyNums(it.why); if (tf === null) tf = w.tf; if (tg === null) tg = w.tg; }
   if (tf !== null && tg !== null) { f.delete('ratio'); if (tf < tg) f.add('ratio'); }
   if (tf !== null) { f.delete('small'); if (tf <= SMALL) f.add('small'); }
   if (age !== null) { f.delete('fresh'); if (age <= FRESH_H) f.add('fresh'); }
