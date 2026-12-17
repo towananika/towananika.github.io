@@ -669,3 +669,230 @@ TW_EDR('eco130', '2027-03', {
     0: ["ピーター・ショアは何を示した？","大きな量子コンピュータなら、署名の裏の数学を解けること。",["ビットコインはどのコンピュータにもこわせないこと。","量子コンピュータがすでにビットコインを動かしていること。","秘密鍵はいらないこと。"],"1994年、ピーター・ショアは、十分に大きな量子コンピュータなら、ビットコインの署名の裏にある種類の数学の問題を解けると示した。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('eco130', '2027-03', {
+  "lbt1": { q: {
+    0: "Prices of digital goods double every year, because copying them online costs nothing at all.",
+    2: "How to copy photos and music files faster and share them with more people online",
+    3: "It only worked for photos and music, not for money, because banks refused to let it handle payments",
+    4: "It removes the need for any record at all, so players can trade items freely with each other and there is no risk left for anyone involved in the game"
+  }, x: {
+    0: "Points could never be spent at all, because a shared sheet locks itself whenever two members open it",
+    1: "Banks do not allow photos to be stored on their servers, so copying photos is the only safe way to keep them"
+  } },
+  "lbt2": { q: {
+    1: "Satoshi's real name and home address, written in code",
+    2: "It is owned by one large bank that keeps its founder secret.",
+    3: "Computers suddenly became free for everyone that year, so many more people around the world could run the new software at home for the first time",
+    4: "The ETF approved in 2024, when large firms began holding bitcoin for their clients"
+  }, x: {
+    0: "Only friends who already know each other in real life are allowed to use it",
+    1: "A court has already decided who Satoshi was, but the name is kept secret for safety reasons"
+  } },
+  "lbt3": { q: {
+    0: "A chain made of metal that links bank vaults in different cities",
+    1: "Only Satoshi can edit old payments, and Satoshi has not logged in since 2011.",
+    2: "Paper receipts kept by each bank and checked once a year",
+    3: "Yap invented the first computers long ago, and the islanders used them to count every stone, in the same way that Bitcoin computers count coins today",
+    4: "Page 3 disappears from the notebook entirely, and the teacher has no way to see what was written there before"
+  }, x: {
+    0: "A special kind of coin that miners use to pay for the electricity their machines need in the network",
+    1: "A logo and a website that look as official as Bitcoin's own"
+  } },
+  "lbt4": { q: {
+    0: "Print paper bitcoins and carry them to the nearest bank",
+    3: "To choose a new leader who will decide the rules for the following two weeks of the network",
+    4: "Is the founder of the company famous, does the company have a nice modern logo, and will the local news report on the opening ceremony in the town square?"
+  }, x: {
+    0: "A certificate from a bank which says that a person has worked enough hours at a regular job to be allowed to own bitcoin",
+    1: "Because Satoshi still secretly watches the whole network every day and will step in personally to stop anyone who tries to cheat or rewrite the chain"
+  } },
+  "lbt5": { q: {
+    2: "Pizza is the best investment, since its price rose faster than bitcoin's.",
+    3: "It was the very day bitcoin was invented, so the trade marks the true start of the whole network and its first block of payments",
+    4: "It is worth exactly zero forever, because no newly created token can ever be traded for real goods, money or services by anyone."
+  }, x: {
+    0: "Pizza has no lasting value of its own, so the trade only showed that bitcoin was worthless from the start"
+  } },
+  "lbt6": { q: {
+    1: "Your email address that you use to log in to a wallet app",
+    3: "The city owned all of his bitcoins after the hard drive went to the landfill, so it kept them by law and refused every request",
+    4: "The coins will be cut in half each time the laptop is opened in a public place like a café or library, until none are left"
+  }, x: {
+    0: "They are exactly the same thing with two names, so either one can be shared safely with anyone you want to pay or get paid by"
+  } },
+  "lbt7": { q: {
+    0: "A Greek god of trade and markets that the founders admired",
+    1: "It moved its whole business to the Moon to avoid all laws.",
+    3: "Both were secretly run by Satoshi, so the very same person made the very same mistakes with customers' coins twice, a few years apart",
+    4: "Audits are only needed for banks, so a crypto exchange that pays very high interest can be trusted fully without showing any proof at all"
+  }, x: {
+    0: "Bagehot invented bitcoin himself, so his words describe exactly how the exchanges were designed to fail on purpose from the very start of their business",
+    1: "Customers themselves asked the court to wait, because they hoped that bitcoin's price would rise much higher before any repayment began"
+  } },
+  "lbt8": { q: {
+    3: "Because governments set its value each year, and a fixed supply makes their job much easier",
+    4: "Both of them say that supply does not matter at all, because only interest rates decide whether a currency keeps its value over a long time, in good times and bad"
+  } },
+  "lbt9": { q: {
+    0: "It was fixed by law at one price for several years.",
+    3: "Banks set the official price of bitcoin every morning, and borrowed money simply lets them change it by larger amounts each day, which has nothing to do with buyers or sellers",
+    4: "Bitcoin can no longer fall, because after four big recoveries the market has proven that it is now completely safe to hold all of your savings in it"
+  }, x: {
+    0: "Prices that never change at all, because sellers and buyers always agree calmly on a fair value based on use",
+    1: "It is now completely risk-free, because it has already shown that it can grow much faster than other investments"
+  } },
+  "lbt10": { q: {
+    0: "A large bank in Tokyo that held bitcoin for customers",
+    1: "Nobody can ever see any payment, because every transfer is hidden and encrypted.",
+    2: "The pipeline closed forever, and the ransom was never found again.",
+    3: "Because finding the link automatically deletes all the coins at that address and moves the full record into the police database",
+    4: "Only his name, since the amounts of every payment are always hidden on the blockchain"
+  }, x: {
+    0: "They secretly hacked every single wallet on the whole network, broke the passwords one by one, and then read each owner's real name and address directly from private files stored on their computers",
+    1: "Because the ledger quietly deletes all old payments after one year, so only recent crimes can be followed by the police while ordinary users keep their full privacy"
+  } },
+  "lbt11": { q: {
+    3: "The law was never actually passed by the national assembly, so shops had no reason to accept bitcoin and simply ignored the whole idea",
+    4: "Ban the dollar completely on the same day, so that people have no other choice but to start using the new digital currency right away"
+  }, x: {
+    0: "It had no money of its own at all, so it had to borrow every single dollar it used",
+    1: "Laws have no real effect on money at all, so both countries ended up with exactly the same results despite making opposite choices in the same year"
+  } },
+  "lbt12": { q: {
+    0: "A mining machine sold in large electronics stores everywhere",
+    3: "The court banned bitcoin for a short time that year, so the regulator had no choice but to approve an ETF in order to bring bitcoin back again",
+    4: "It removes all price risk completely, because the fund promises to buy back every share at the original price at any time the parents want"
+  }, x: {
+    0: "That ETFs were much too cheap and would hurt the profits of banks",
+    1: "Nobody really uses ETFs, so all that money came almost entirely from Satoshi's own early coins being moved into the funds"
+  } },
+  "lbt13": { q: {
+    3: "Its price was set by law in the United States, so it could never move at all unless Congress voted to change the official rule",
+    4: "How beautiful the website is and how many famous people have posted about the coin online"
+  }, x: {
+    0: "Runs only ever happen to cash kept in banks, so a stablecoin can never face a sudden rush of people trying to sell or redeem it at the same time",
+    1: "They are exactly the same thing, because both are always issued and run by the central bank and backed by its own official reserves"
+  } },
+  "lbt14": { q: {
+    1: "Paper dollars kept safely in large bank vaults around the world",
+    2: "Who is Satoshi Nakamoto, and where is Satoshi living now?",
+    3: "Leaders have nothing to do with upgrades, since quantum computers will fix Bitcoin's code by themselves when needed",
+    4: "Banks have no public keys at all in their systems, so quantum computers cannot attack their payments in any way whatsoever"
+  }, x: {
+    0: "They have already been banned in every country, so nobody is allowed to build one",
+    1: "Satoshi's real name, found by matching old emails with computer records",
+    2: "Ask only what its logo looks like, how its website feels to visitors, and whether famous people will promote it on social media"
+  } }
+}, {
+  "lbt1": { q: {
+    0: "デジタルの商品はコピーがただなので、値段が毎年かならず2倍になっていくこと。",
+    2: "国の中央銀行が、ネットの上でお札をもっとたくさん、もっと安く刷るための方法",
+    4: "会社がいるので記録というものがまったくいらなくなり、プレイヤーにはどんな危険も生まれず、いつでも安心してアイテムを交換できる"
+  }, x: {
+    0: "共有のシートは2人が同時に開くと自動でロックされるしくみなので、どんな問題もまったく起きない",
+    1: "銀行が写真をあずかることをゆるさないので、写真はコピーして自分でもつしかなく、お金はその逆だから",
+    2: "サーバーが会社の中にあるだけなので、じっさいにはだれも記録をもたず、みんなが自由に使える"
+  } },
+  "lbt2": { q: {
+    1: "サトシが食べたピザの写真と、その日の日づけ",
+    2: "ある国の政府がこっそり発明して、今もその国がすべてを管理していること。",
+    3: "じつは銀行がサトシに論文を書くようにたのんでいて、そこで集めたお金を使って、つぶれかけた銀行を救うつもりだったから",
+    4: "ビットコインで買った2枚のピザと、その日を祝うために毎年ひらかれるお祭り"
+  }, x: {
+    1: "裁判所がすでにだれがサトシかを決めているが、本人の安全を守るために、その名前をずっとひみつにしているから"
+  } },
+  "lbt3": { q: {
+    0: "大きな銀行の金庫どうしを町から町へつないでいる、金属でできた長い鎖",
+    2: "有名な人や大きな会社が、記録はまちがいなく正しいと保証してくれること",
+    3: "ヤップ島でもビットコインでも、どちらも石やコインをじっさいに銀行の金庫へ運んでしまって、そこで銀行に管理してもらうしくみだから",
+    4: "3ページめがノートからまるごと消えてしまい、前に何が書いてあったかはだれにもわからなくなる"
+  }, x: {
+    0: "マイナーがマシンの電気代を払うために使う、ネットワークの中だけで使えるコインの一種",
+    1: "ビットコインと同じくらい立派で信用できそうに見える、会社のロゴとウェブサイト"
+  } },
+  "lbt4": { q: {
+    3: "次の2週間、ネットワークのすべての決まりを決めることになる、新しいリーダーをみんなで選ぶため",
+    4: "創業者は有名な人か。会社のロゴはかっこよく新しいか。センターの開所式は、地元のテレビや新聞のニュースで大きくとりあげられるか。"
+  }, x: {
+    0: "その人がふつうの仕事で十分な時間はたらいたので、ビットコインをもってもよいことを示すために、銀行が出してくれる正式な証明書",
+    1: "サトシが今もこっそり毎日ネットワークを見はっていて、ずるをして書きかえようとする人が出たら、すぐに自分で止めに入るから"
+  } },
+  "lbt5": { q: {
+    3: "ピザを売った人ではなく買ったラズロを、その取引だけでそのまま世界一のお金もちにした、とても有名な取引だったから",
+    4: "新しいトークンは本物のモノやお金と交換されることが決してないので、これからもずっと、永遠にちょうどゼロの価値だ"
+  } },
+  "lbt6": { q: {
+    2: "コインが自動で、もっている別のスマホに移るので心配はない。",
+    3: "ハードディスクがごみ捨て場に行った時点で、コインは法律によって市の博物館へ移されてしまったから",
+    4: "ふせんを貼ったままにしていると、銀行が毎月高い手数料をとるので、コインがだんだん少しずつ減っていってしまう"
+  }, x: {
+    0: "じつはまったく同じものに2つの名前があるだけなので、どちらを人に教えても、安全にコインを受けとったり払ったりできる"
+  } },
+  "lbt7": { q: {
+    0: "日本でいちばん高い山の名前を、そのまま英語の文字にしたもの",
+    1: "会社ごとまるごと月に移って、地球のすべての法律からのがれた。",
+    3: "どちらもじつはサトシがこっそり動かしていて、同じ人が数年をおいて、同じまちがいを2回くり返してしまったから",
+    4: "監査は銀行にだけ必要なものなので、高い利子を払ってくれる取引所なら、証拠を見せなくても安心して信じてよい"
+  }, x: {
+    0: "信頼は取引所とはまったく関係がなく、取引所がつぶれるのは、いつもコンピュータや機械の故障だけがほんとうの原因だから",
+    1: "お客たちが、ビットコインの値段がもっと上がるまで返済を待ってほしいと、自分たちから裁判所にたのんだから"
+  } },
+  "lbt8": { q: {
+    0: "マイナーが毎年、ほうびの中から国に払わなければならない税",
+    3: "政府が毎年ビットコインの価値を決めるので、供給は価値とはまったく関係がないから",
+    4: "2人とも、お金の供給の量は価値とまったく関係がなく、通貨の価値を決めるのは中央銀行が決める金利だけだと、まったく同じことを言い合う"
+  }, x: {
+    1: "国がお金をいくら刷っても、値段は決して変わらず、国全体がそのぶんだけゆたかになると言う側"
+  } },
+  "lbt9": { q: {
+    3: "借金というものは家や車を買うときだけ関係するもので、ビットコインの値動きの大きさとは、まったく何の関係もないから",
+    4: "4回も大きく下がってそのたびにもどったので、ビットコインはもう二度と下がらないと証明された。だから貯金を全部入れてもまったく安全だ"
+  }, x: {
+    0: "売る人と買う人がいつも落ち着いて公平な値段に合意するので、何があっても決して変わらない値段",
+    1: "もう大きく上がることを示したので、これから先はまったく危険がなく、何年もずっと上がり続ける"
+  } },
+  "lbt10": { q: {
+    0: "お客のビットコインをあずかって管理していた、東京の大きな銀行",
+    1: "支払いは1日で消えるので、あとからだれも見ることができない。",
+    2: "パイプラインが永遠に閉じてしまい、身代金はどこにも見つからなかった。",
+    3: "アドレスは毎秒自動で変わるしくみなので、1つのつながりから、次々と新しいアドレスが見つかっていくから",
+    4: "かれの名前だけ。支払いの金額は、ブロックチェーンではいつもかくされているから"
+  }, x: {
+    0: "ネットワークのすべての財布を一つずつハッキングしてパスワードをやぶり、持ち主の本名と住所を、パソコンの中のひみつのファイルから直接読みとったから",
+    1: "帳簿は1年たつと古い支払いを自動で消してしまうので、最近の犯罪だけを警察が追うことができ、ふつうの利用者のプライバシーは守られるから"
+  } },
+  "lbt11": { q: {
+    0: "ビットコインを国の中で完全に禁止し、もっている人を罰した",
+    3: "法律がじっさいには議会を通らなかったので、店にはビットコインを受けとる理由がまったくなかったから",
+    4: "同じ日にドルを完全に禁止してしまえば、人は新しい通貨を使うしかなくなるので、すぐに国中に広まる"
+  }, x: {
+    0: "自分の国の中で、アメリカのドルを好きなだけ自由にいくらでも刷ることができた",
+    1: "法律はお金にまったく影響しないので、2つの国が選んだ正反対の道は、どちらも結局は同じ結果になった"
+  } },
+  "lbt12": { q: {
+    0: "秘密鍵を安全にしまっておくための道具の一種",
+    2: "ETF はアメリカでは違法なので、ファンドはすべて海外の銀行を通してもたれている。",
+    3: "裁判所がビットコインを一時的に禁止したので、監督機関がETFを認めて、ビットコインを元にもどすしかなかったから",
+    4: "家でビットコインを自分で掘れるようになり、そのうえ値動きの危険もまったくなくなる"
+  }, x: {
+    1: "サトシが自分のもっていたコインで ETF を買ったので、もち主は前とほとんど変わっていないということ"
+  } },
+  "lbt13": { q: {
+    3: "テラUSD は中央銀行が刷ったお金だったので、中央銀行が発行をやめた日に、その価値がすっかりなくなったから",
+    4: "創業者が有名か、サイトがきれいか、何人の有名人がSNSでそのコインを宣伝しているか"
+  }, x: {
+    0: "銀行の取りつけとはまったく正反対で、人がうたがえばうたがうほど、ステーブルコインはかえってもっとたくさん買われるようになる",
+    1: "まったく同じもので、どちらも中央銀行がじかに出していて、中央銀行のもつ準備でしっかり裏づけられている"
+  } },
+  "lbt14": { q: {
+    1: "世界中の大きな銀行の金庫に、しまわれている紙のドル",
+    2: "ビットコイン1枚で、いま近くのお店の大きなピザを何枚買えるのか。",
+    3: "リーダーは改良とはまったく関係がなく、量子コンピュータが自分でコードを直してくれるようになるから",
+    4: "銀行のしくみには公開鍵というものがまったくないので、量子コンピュータにねらわれることは一度もない"
+  }, x: {
+    1: "古いメールやネットの記録を調べて見つけた、サトシの本名",
+    2: "ロゴやお札のデザインがどう見えるか、有名人がSNSで宣伝してくれるかどうか、という見た目のことだけを問う"
+  } }
+});

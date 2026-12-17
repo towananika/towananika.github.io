@@ -1190,3 +1190,313 @@ TW_EDB('hum140', '2027-01', {
     4: "心配ごとが全部消えるまで、外に出ないで、ひとりで部屋の中にとじこもっている。"
   } }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('phi125', '2027-01', {
+  "phi125u1": { q: {
+    0: "An animal that prays to the gods and speaks with the others of its kind",
+    2: "How long humans sleep and how much food they need compared with other large animals",
+    3: "Humans always vote in elections, so every person must belong to a political party.",
+    4: "Proof that crows are really human, so the definition is already correct as it stands"
+  } },
+  "phi125u2": { q: {
+    1: "They wanted to sell his story to newspapers and make money from public shows of him.",
+    2: "Nothing at all, because he refused every lesson and ran back to the forest each week",
+    4: "The claim is clearly correct, because Victor began speaking full sentences soon after he was found."
+  } },
+  "phi125u3": { q: {
+    0: "Both take the same few hours, because all mammals learn to walk at the same speed after birth.",
+    2: "Humans cannot learn new things after childhood, so they depend fully on fixed habits from birth.",
+    3: "We never change after childhood and keep the same habits for the rest of our lives.",
+    4: "He would fully agree, and say humans should copy stronger animals to make up for their many weaknesses."
+  } },
+  "phi125u4": { q: {
+    3: "Pico won it easily, and the church praised all nine hundred of his theses in public.",
+    4: "Shyness is a sin, so he must pray and confess until the shyness leaves him for good."
+  } },
+  "phi125u5": { q: {
+    0: "To play games of chance with his friends and win more often than they did",
+    1: "They were letters written to the king, which the palace printed while Pascal was alive.",
+    2: "Because humans live forever in their souls, while the universe will one day come to an end.",
+    4: "Only scientists who study the stars have real dignity, so she should start learning astronomy at once."
+  } },
+  "phi125u6": { q: {
+    1: "A test of colors and sounds played on a screen in a quiet room",
+    4: "Reject all science, since studies about babies can never tell us anything about human nature."
+  } },
+  "phi125u7": { q: {
+    2: "Say a word to another chimpanzee and point at the nearby river",
+    3: "Humans had stopped using tools in daily life, so the old definition no longer fit modern people.",
+    4: "Language does not really exist, so we cannot use it to compare humans with any other animal."
+  } },
+  "phi125u8": { q: {
+    0: "Logic has no fixed rules, so every argument is only as good as the person making it.",
+    1: "He was happy to die, since he had always wanted to leave his job.",
+    2: "A legal judge who decides how each person should live and die",
+    3: "It makes us rich, because people work harder once they fear death.",
+    4: "Pico's chameleon, which can change into any shape it wants to become"
+  } },
+  "phi125u9": { q: {
+    0: "He collected old knives and wanted to show his favorite one to readers.",
+    1: "Only objects truly exist, while humans are just ideas in someone's mind.",
+    2: "We are in a kind of prison, so no choice we make really belongs to us at all.",
+    3: "Working too slowly at your job and lying to your boss about the reason why",
+    4: "A paper knife, an object whose purpose came before it"
+  } },
+  "phi125u10": { q: {
+    0: "\"Man is a thinking reed, the weakest thing in nature.\"",
+    1: "She said only bodies matter, so women's roles come entirely from biology and never change.",
+    2: "Women were all philosophers, so they were seen as strangers by the rest of society.",
+    3: "Only men are free, because women's situations are fixed by nature at birth.",
+    4: "How tall are the boys, and do taller children care for others better than short ones?"
+  } },
+  "phi125u11": { q: {
+    2: "A thinking machine that each person carries inside their head",
+    4: "She was never a real person, so there was no self there for her to lose."
+  } },
+  "phi125u12": { q: {
+    0: "He sold the horse to a neighbor because it would not let him ride it well.",
+    1: "Speaking only to God and ignoring everything else in the world around us",
+    2: "It exists only in science labs, where things are measured with instruments.",
+    3: "Only with God, never with people or living things",
+    4: "Phones are always I–Thou, so he is meeting his friend just as fully as before."
+  } },
+  "phi125u13": { q: {
+    0: "A Chinese poet who wrote about Buddhist monks in the mountains",
+    1: "He refused to speak and simply walked away from the king.",
+    2: "The king had lost his chariot and asked the monk to help him find it again soon.",
+    4: "Only her body is real, so she is the same person as long as her body is still alive and well."
+  } },
+  "phi125u14": { q: {
+    1: "Two machines play chess against each other while a judge watches and decides which one is the smarter.",
+    2: "No judge was ever fooled, and every one of them found the AI within a minute.",
+    4: "Yes, talking is everything; if a machine speaks like us, there is nothing more to being a person at all."
+  } }
+}, {
+  "phi125u1": { q: {
+    1: "だまってアテネの町を出て、それきり二度と学校にもどらなかった。",
+    2: "人間の肌や髪の色、背の高さなど、外から見てわかる体のちがい",
+    4: "定義そのものをきっぱりやめて、人間を説明するのをあきらめる理由"
+  } },
+  "phi125u2": { q: {
+    2: "長い手紙を書き、たくさんの人の前で、むずかしい話をすること"
+  } },
+  "phi125u3": { q: {
+    2: "人間の脳はほかの動物よりずっと弱く、新しいことをほとんど学べないこと。",
+    4: "まったく賛成し、人間は強い動物のまねをして、弱いところをうめるべきだと言う。"
+  } },
+  "phi125u4": { q: {
+    0: "ローマの広場で、めずらしい商品を売る大きな市を開くこと",
+    3: "10年も続き、最後はピコがすべての相手に勝った。",
+    4: "人見知りは罪なので、それがなくなるまで、毎日いのって告白しなければならない。"
+  } },
+  "phi125u5": { q: {
+    1: "生きているあいだに王へ送った手紙を、宮殿が本にした。",
+    2: "宇宙は人間が思うよりずっと小さく、いつか終わってしまうものだから。",
+    4: "ちっぽけさを感じるなら、もう夜空を見るのはやめて、早く寝るべきだ。"
+  } },
+  "phi125u6": { q: {
+    1: "知らない人と親の顔をならべて写した、何まいもの写真",
+    4: "科学が証明したことなので、すぐにたくさんの友だちにシェアして広める。"
+  } },
+  "phi125u7": { q: {
+    2: "とがった石で、木の皮に動物の絵をかいている",
+    3: "人間が昔ほど道具を使わなくなり、古い定義がもう今の人間の暮らしにあわなくなったから。",
+    4: "ことばというものはそもそも存在しないので、人間と動物をくらべることはできない。"
+  } },
+  "phi125u8": { q: {
+    0: "裁判官はみな賢い。イワンは裁判官だ。ゆえにイワンは賢い。",
+    2: "ひとりひとりの生き方と死に方を決める、町のいちばんえらい裁判官",
+    3: "死をこわがると、人はそのぶん毎日よく働くので、お金持ちになれるから。"
+  } },
+  "phi125u9": { q: {
+    0: "サルトルは古いナイフを集めていて、いちばん好きなものを見せたかったから。",
+    1: "物だけが本当に存在し、人間はだれかの頭の中の考えにすぎない。",
+    2: "自由は法律違反で、自由に生きようとすると、国から罰を受ける。",
+    3: "神を信じないことや、教会の教えをうたがっているのを、まわりのだれにも言わないこと",
+    4: "ペーパーナイフ：目的が先に決まっている、ただの道具のような物"
+  } },
+  "phi125u10": { q: {
+    0: "「存在に意味はなく、人はただここにいるだけだ」",
+    1: "体だけが大事だと言い、女の役割は生まれつきの体ですべて決まり、変わらないとした。",
+    2: "女はもともと外国から来た人々で、ずっとよそ者とされてきた。",
+    3: "自由はどこにも存在せず、すべては生まれで決まる。",
+    4: "男の子の身長はどれくらいで、背が高い子ほど世話が上手か。"
+  } },
+  "phi125u11": { q: {
+    1: "空の星を見ることから始めて、人を考えるやり方",
+    4: "心ではなく脳の病気なので、すぐに病院へ行って、薬で治すしかない。"
+  } },
+  "phi125u12": { q: {
+    0: "言うことをまったく聞かない馬だったので、すぐにとなりの家の人へ売ってしまった。",
+    1: "まわりのものや人を見ず、ただ神とだけ、心の中で話そうとすること",
+    2: "実験室で物をはかる科学の中にしかなく、ふだんの生活にはまったくない。",
+    3: "神とだけで、人や物とは起こらない"
+  } },
+  "phi125u13": { q: {
+    0: "山の中の古い寺について多くの詩を書いた、中国のとても有名な詩人",
+    1: "王の前で何も言わず、だまったまま、話すのをきっぱりことわった。",
+    2: "王が大事な車をなくしてしまい、ナーガセーナにさがすのを手伝ってもらった。",
+    3: "胸の奥にある、人の形をした小さなたましいと、変わらない心",
+    4: "体だけが本物なので、その体が生きているかぎり、5年前とまったく同じ自分のままだ。"
+  } },
+  "phi125u14": { q: {
+    1: "機械と人間が走る速さを競い、審査員が、どちらがより速くゴールしたかを決める。",
+    2: "AIは質問に答えるのをことわり、審査員はすぐに見分けた。",
+    4: "これからは人間はもう話すのをやめて、会話はすべてAIにまかせるべきだ。"
+  } }
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('ant120', '2027-01', {
+  "ant120u1": { q: {
+    0: "Because the oldest written records and the largest cities of the ancient world were found there",
+    1: "That apes came from humans who left Europe and lost their tools",
+    2: "That it was a fake made by gluing an ape jaw to a child's skull",
+    3: "A complete chimpanzee skeleton that had been buried by a river long ago",
+    4: "Accept it at once, since a famous scientist's view has now been fully proven."
+  } },
+  "ant120u2": { q: {
+    2: "They were frozen in ice high in the mountains and only thawed out recently.",
+    3: "How long they lived and what diseases they had",
+    4: "Stone tools came long before walking, so the classmate has the order exactly right."
+  } },
+  "ant120u3": { q: {
+    2: "They were made of metal, which no one thought early humans could use at that time.",
+    3: "Touch the stones at all, because he preferred to use sticks for every task",
+    4: "A heavy metal hammer and a hard table, so that any stone breaks cleanly every time"
+  } },
+  "ant120u4": { q: {
+    3: "Catching fish with long nets in rivers, a skill passed down by early groups",
+    4: "She must be part horse, since no human body can run for an hour without stopping."
+  } },
+  "ant120u5": { q: {
+    1: "Doctors disagree about which medicine to give mothers before and after giving birth.",
+    4: "It is proven beyond doubt, so no other explanation of human birth is needed at all."
+  } },
+  "ant120u6": { q: {
+    0: "Men stop growing at age 50, while women keep growing until the end of life.",
+    1: "Only men gathered food, while older women stayed in camp and rested all day.",
+    3: "House mice in cities"
+  } },
+  "ant120u7": { q: {
+    0: "Seeing colors clearly and telling red from green apart in bright daylight",
+    2: "FOXP2 does not exist in humans, so it cannot have anything to do with speech.",
+    3: "Humans lost FOXP2 recently, after Neanderthals died out.",
+    4: "Only Neanderthals could do math, so the gene must have come to us from them alone."
+  } },
+  "ant120u8": { q: {
+    0: "A metal sword buried carefully beside a large carved animal bone",
+    1: "By printing the shape on paper and then gluing it onto the rock wall",
+    2: "A modern fake that tourists painted on the wall in the 1990s",
+    4: "Cave art was made by animals scratching the walls, so it tells us nothing about people."
+  } },
+  "ant120u9": { q: {
+    1: "A famous woman scientist who first studied mitochondria under a microscope in the 1960s",
+    4: "The claim is completely right, because people from different continents share very few genes."
+  } },
+  "ant120u10": { q: {
+    0: "Wrote on clay tablets, kept records of trade and built large stone cities",
+    1: "It is made of metal and must be melted before it can be read at all.",
+    3: "Neanderthals invented medicine that we still use today against viruses."
+  } },
+  "ant120u11": { q: {
+    0: "A small stone statue carved in the shape of an animal",
+    2: "Digest milk easily as adults and eat more dairy foods",
+    3: "A fish with legs that lived in the shallow seas around the island",
+    4: "The friend is right; there has only ever been one kind of human on Earth."
+  } },
+  "ant120u12": { q: {
+    0: "It colors the skin darker when a person stays out in strong sunlight.",
+    2: "Cows slowly learned how to make cheese by watching the people around them.",
+    3: "Nobody in Europe ever drank milk until modern times, when lactase persistence suddenly appeared.",
+    4: "Jiho is allergic to all food, so milk is only one of many things that upset his stomach."
+  } },
+  "ant120u13": { q: {
+    0: "The number of cities and large roads built in each region",
+    1: "Teeth from decay and bones from breaking in old age",
+    3: "Cheddar Man came from far away and had pale skin and dark hair like people today.",
+    4: "The claim is correct, and skin color is the clearest sign that humans form separate biological races."
+  } },
+  "ant120u14": { q: {
+    0: "The Bajau had no spleens at all, which let them hold their breath for longer.",
+    1: "It helps the diver digest raw fish much more quickly after a long dive.",
+    2: "A disease found only in deep-sea divers who stay underwater for many hours each day",
+    3: "Eyes have become larger over a few generations because of genes from abroad"
+  } }
+}, {
+  "ant120u1": { q: {
+    0: "世界でいちばん古い文字の記録と、大きな古代の町がそこで見つかっていたから",
+    1: "サルは、ヨーロッパを出て道具をなくした人間から生まれたということ",
+    2: "サルのあごを子どもの頭骨にはりつけた、にせものであること",
+    3: "ずっと昔に川のそばでうめられていた、チンパンジーのほぼ完全な骨格の化石",
+    4: "有名な科学者の考えが証明されたので、すぐに正しいと受け入れる。"
+  } },
+  "ant120u2": { q: {
+    1: "長いしっぽと、木の枝をつかむための長い足の指",
+    2: "山の上の氷にとじこめられ、最近とけて出てきたから。",
+    3: "その人の肌の色と、どれくらい長く生きたか",
+    4: "祖先は立って歩かなかったので、手を空けるという考え自体がまちがっている。"
+  } },
+  "ant120u3": { q: {
+    2: "石ではなく金属でできていて、そんな昔に金属を使ったとは考えられなかったから。",
+    4: "重い金属のハンマーと固い台があれば、どの石でもきれいに割れること"
+  } },
+  "ant120u4": { q: {
+    3: "川や湖に長い網をはって、たくさんの魚をいっぺんにすくいとって集めること",
+    4: "ふつうの人間は1時間も走れないので、彼女には馬の血が入っている。"
+  } },
+  "ant120u5": { q: {
+    1: "母親が出産のあとしばらく歩けなくなり、赤ちゃんの世話ができなくなること。",
+    3: "腰の形と立って歩くことは、まったく関係がないということ。",
+    4: "お産は進化とはまったく関係がないので、どちらの考えも気にしなくてよいと受け止める。"
+  } },
+  "ant120u6": { q: {
+    0: "ほ乳類はみな同じように閉経するので、人間だけ特別ではないから。",
+    1: "男性だけが外で食べ物を集め、年配の女性はキャンプの中で一日中のんびり休んでいた。"
+  } },
+  "ant120u7": { q: {
+    0: "まっすぐ立って歩くことや、長い距離をまっすぐ走ること",
+    2: "人間にはもともとFOXP2がなく、ことばを話せる動物は鳥だけだから。",
+    4: "遺伝子はどんな力とも関係ないので、見出しはすべてうそだと考える。"
+  } },
+  "ant120u8": { q: {
+    0: "ほった動物の骨のそばにうめられていた金属の剣",
+    1: "紙に手の形を印刷して、それを岩のかべにはりつけて",
+    2: "大きな都市と道をくわしくえがいた、町の地図のような絵",
+    3: "絵を見た地元の人に、いつごろのものかをきいて",
+    4: "洞窟の絵は、動物が爪でかべをひっかいてできたもので、人間とはまったく関係ない。"
+  } },
+  "ant120u9": { q: {
+    1: "1960年代にはじめてミトコンドリアを調べた、有名な女性の科学者",
+    4: "その主張はまったく正しく、住む大陸がちがえば、遺伝子のほとんどがちがっている。"
+  } },
+  "ant120u10": { q: {
+    0: "畑で小麦や米を育て、村をつくって牛や羊などの家畜を飼っていた",
+    1: "光にあたるとすぐ色が変わり、書かれた文字が読めなくなってしまうから。",
+    3: "ネアンデルタール人が、今もウイルスの病気に使われている薬をすでに発明していたこと。"
+  } },
+  "ant120u11": { q: {
+    0: "動物の形にほられた、小さな石の像",
+    2: "暗い所でも、物をはっきりよく見ること",
+    3: "島のまわりの浅い海にすんでいた、足のある大きな魚"
+  } },
+  "ant120u12": { q: {
+    0: "子どもの骨を、より長く、よりじょうぶに育てる。",
+    2: "文化と遺伝子にはまったく関係がなく、それぞれ別々に変わっていくこと。",
+    3: "乳はたった100年前から使われ、それと同時にラクターゼ持続性が急に広まった。",
+    4: "デンマークの友だちの胃のほうがずっと大きいので、たくさんの牛乳でもすんなり入るから。"
+  } },
+  "ant120u13": { q: {
+    0: "それぞれの土地の山の高さ",
+    1: "年をとって髪が白くなっていくのを、おさえてくれること",
+    2: "肌がうすいほど体が軽くなり、速く走れるから。",
+    3: "チェダーマンは遠い国から来た人で、今の人と同じうすい肌だった。",
+    4: "その主張は正しく、肌の色こそが、人種が別々の生き物であることのいちばんの証拠だ。"
+  } },
+  "ant120u14": { q: {
+    1: "とった魚を、もぐり終わったあとに早く消化できるように助けてくれる。",
+    2: "毎日長い時間もぐる、素もぐりの漁をする人だけがかかる病気",
+    3: "昔より魚を食べすぎるようになり、人の目の形が少しずつ変わってきたから"
+  } }
+});
