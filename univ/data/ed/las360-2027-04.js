@@ -1023,3 +1023,230 @@ TW_EDR('las360', '2027-04', {
     3: ["アチェの話し合いで「すべてが合意されるまで、何も合意されない」という原則は、何のため？","話し合いが失敗しても、小さな歩みよりがむだにならないため",["初日のうちに、両方にすべての点を一度に合意させてしまうため","仲立ちの人が、両方ぬきで全部を決めるため","話し合いを1週間以内に必ず終わらせるため"],"全体がまとまるまでどの点も決めないので、話し合いがこわれても、小さな歩みよりは失われない。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las360', '2027-04', {
+  "las360u1": { q: {
+    3: "Ban all disagreement and public criticism so that no new conflict can ever start, and spend the rest of the budget on new tanks and soldiers along the old front line",
+    4: "Conflict is always violent, so the aim is to stop every disagreement before it starts"
+  }, x: {
+    0: "How quiet a country’s cities are at night, measured by counting the number of police calls and the noise in the streets, with no pillars or index of any kind, only one simple yearly survey, run by one office in the capital",
+    2: "A, because only the absence of war counts as peace, so courts, free media and schools have nothing to do with whether a country is peaceful now or will stay peaceful in the long run, whatever happens later"
+  } },
+  "las360u2": { q: {
+    2: "Wars never cause any deaths outside battle, so the aid worker must be mistaken, and the headline number already includes everyone who died because of the war"
+  }, x: {
+    0: "All conflicts in 2024 were between great powers, and battle deaths fell to the lowest number ever recorded since the end of the Second World War",
+    1: "Nothing is wrong with it; trends always continue in the same direction, so the number of deaths in wars will certainly keep falling every year from now on, whatever governments decide to do"
+  } },
+  "las360u3": { q: {
+    2: "Cut all contact between the two sides so that neither side learns anything about the other, and wait until both armies become tired of waiting and go home on their own"
+  }, x: {
+    0: "That states never act on purpose, so wars happen only by accident, and researchers can predict every single war exactly if they collect enough data about armies and borders, so no probabilities are needed at all",
+    1: "A longer and louder speech repeating the same promise many times on television, so that the neighbouring leader hears it often enough to believe it"
+  } },
+  "las360u4": { q: {
+    1: "Hold exercises without any warning to show strength, and keep all military plans secret, so that the other side is afraid to start anything and backs down first, whatever the cost",
+    2: "Selling weapons faster between the two great powers, and buying more each year",
+    3: "A nuclear weapon tested at sea near its coast",
+    4: "When defense is easy and defensive weapons look very different from offensive ones"
+  }, x: {
+    0: "A promise to abolish all armies within a year, and a complete ban on any contact or exchange of information between the armed forces of different states, with no observers allowed, and no calendar"
+  } },
+  "las360u5": { q: {
+    0: "A type of missile that can fly very far and very fast, carried on ships and planes",
+    2: "It doubled, to about 140,000 warheads, worldwide",
+    3: "Hide the switch so that no one knows who can use it, and let any single person activate the machine whenever they feel that it is necessary"
+  }, x: {
+    0: "No Soviet submarine carried nuclear weapons at all during the crisis, so the B-59 incident was only an ordinary training exercise that was reported wrongly in a 1995 newspaper article and later forgotten by historians, who did not take the story seriously at all",
+    1: "To leave the United Nations and keep their weapons forever, without any negotiations on disarmament or on ending the arms race, and to keep building new warheads for as long as other states have them too"
+  } },
+  "las360u6": { q: {
+    0: "Always defect, whatever the other player did before, every single round",
+    1: "Fear of the dark, which makes players more carefulat night and in the game",
+    4: "Stop talking to Farm B and act at random from now on, since one broken promise shows that no cooperation is possible with that farm again"
+  }, x: {
+    0: "Secrecy, surprise, speed and size: hiding your plans, striking first without warning, acting faster than the other player and being as large as possible so that others are afraid to defect, at all times, in every game",
+    1: "Repetition never changes anything, because each round is played exactly as if it were the only one, so players always defect whether or not they know when the game will end, and cooperation cannot ever be sustained in any version"
+  } },
+  "las360u7": { q: {
+    0: "Both kinds succeeded equally often over the whole period, in every region",
+    1: "Neither of them, because no campaign of any kind has ever succeeded against a government, so the group should stop its work and go home; neither plan has any chance, whichever they choose",
+    3: "Bombings, kidnappings and armed attacks on soldiersin the capital"
+  }, x: {
+    0: "Help from foreign armies in every case, together with money and weapons from abroad, without which no nonviolent campaign has ever been able to win anywhere in the world, as many studies of the twentieth century show",
+    1: "Online posts alone guarantee success, so the movement should simply post more often and more loudly, without any planning or organizing, and without any leaders at all, ever, as fast as possible"
+  } },
+  "las360u8": { q: {
+    0: "Close the bridge forever so that the towns never meet again, and let each town build its own separate factory on its own side of the river without sharing anything, ever again, forever",
+    1: "Army, navy and air force, working together under one commandof one alliance",
+    2: "The student is right: trade makes war completely impossible between any two countries, whatever their governments are like, so no other causes need to be studied at all; the correction is not needed",
+    4: "It is impossible, because human beings will always go to war with one another, and no form of government or treaty can ever change that fact"
+  }, x: {
+    0: "To ban coal and steel production in Europe completely, so that no country would ever again have the materials to build weapons, and to close every mine and factory on the border, and to replace both industries with farming and small trades across the region instead",
+    1: "The right of powerful states to conquer weaker ones, and to settle anywhere they like as guests without asking the people who already live there, by force"
+  } },
+  "las360u9": { q: {
+    1: "Ripeness means waiting exactly one year after any disaster before speaking, so the mediator should say nothing now and wait for the anniversary, whatever the two sides feel about it",
+    2: "To end all elections in the region, since parties would only cause new fighting"
+  }, x: {
+    0: "No outside monitors were allowed in Aceh, and the government kept all its forces there, while GAM kept its weapons; no amnesty was granted, and no self-government or local parties were permitted, so the agreement depended only on goodwill; the monitors and amnesty that are often mentioned in reports never actually existed",
+    1: "That only military victory ends wars, and that negotiations in Aceh succeeded only because one side had already been completely defeated by the otherin the field"
+  } },
+  "las360u10": { q: {
+    4: "Ignore the victims so that the past is forgotten faster, keep the former fighters out of every job, and end all outside help as soon as the agreement is signed, so that the country can move on"
+  }, x: {
+    0: "He says that the victims asked for the war to continue until one side won, and that the peace process left them out so that the talks could move faster between the leaders; he does not mention any numbers of victims in the lecture at all",
+    1: "Because peace always makes economies collapse, as soldiers lose their jobs and factories that made weapons close, so the years after any war are always poorer than the war itself, which is why new conflicts rarely start in post-conflict countries"
+  } },
+  "las360u11": { q: {
+    0: "They left the country and asked foreign governments to stop the war for them, at once",
+    2: "Nothing changed, and the agreements lasted just as longas before",
+    4: "Because they always agree with the armed groups, so including them makes the talks shorter and easier for the leaders, whatever the result for the rest of society, so the group helps the armed leaders get what they want"
+  }, x: {
+    0: "Women were banned from all peace processes by law in every country between 1992 and 2011, so there are no numbers on their participation and no statistical research has ever been possible on what happens when they take part, so the numbers are only guesses; the lecture gives no data on women",
+    1: "It began as a political party in 1989, founded by the government in Monrovia, with large offices and money from abroad, long before the war came near the capital, with many paid staff"
+  } },
+  "las360u12": { q: {
+    0: "Japan sending personnel abroad to take part in UN missions, which the lecture calls its worst failure",
+    1: "Peacekeepers are only ever sent to the easiest cases, so the student should conclude that they are not needed anywhere, since peace would last there anyway",
+    2: "Peacekeeping should be judged only by its best success, and every failure should be ignored, since one good mission proves that the whole system works perfectly everywhere, so the student’s worry is simply not relevant"
+  }, x: {
+    0: "That member states had given too much money to peace operations, so the budget should be cut sharply and the missions made smaller, with no armed force at all, and that peacekeepers should never be allowed to carry weapons of any kind in any mission",
+    1: "Peacekeeping has no measurable effect at all after wars between states, because peace depends only on the balance of military power between the two former enemies and nothing else; the presence of a mission changes nothing about the risk of surprise attack"
+  } },
+  "las360u13": { q: {
+    0: "Countries sharing rivers never interact at all, so water has nothing to do with international relations, and neither war nor cooperation over water has ever been recorded anywhere in the world, so the claim cannot be tested",
+    1: "It was never signed, because India and Pakistan could not agree on any of its terms",
+    2: "Climate has no connection at all with conflict, so it can be left out of every study of war and peace",
+    4: "Banning all dams and stopping any use of river water for farms, everywhere"
+  }, x: {
+    0: "The number of fish in a river, the colour of its water and the amount of rain each year, measured by satellites from space, with no attention to treaties, dams or institutions of any kind, and with no other signs used at all",
+    1: "Disagreements must be settled by force, since the treaty gives no procedure at all, and the World Bank decides every case itself as the final judge, with no Commission or Neutral Expert"
+  } },
+  "las360u14": { q: {
+    0: "A new army made up of scientists from many countries, ready to fight for peace in the Cold War",
+    1: "Wait for the most powerful military states to act first, since small groups without money or office can never change anything about weapons, so individuals should simply stay silent",
+    2: "Yes: landmines were never used before the treaty, so the treaty only created a problem that did not exist, and the withdrawals simply correct that mistake, so the student is right, of course",
+    3: "Build more weapons, so that no one dares attack"
+  }, x: {
+    0: "Whether to explore space or the oceans; they speak as businessmen representing the largest companies of their own nations and continents, and they ask for more money for research and trade",
+    1: "It had only 10 members in one country, and the treaty was rejected in Ottawa by every government that came, so no country signed or ratified it that year, and the whole campaign ended there in failure",
+    2: "Wait quietly and hope the problem disappears on its own, since ordinary people can do nothing about a factory, and asking questions or sharing information will only make the company angry; meetings, coalitions and new committees only waste the time of busy families, and nothing they do can make any promise more believable"
+  } }
+}, {
+  "las360u1": { q: {
+    3: "平和には何もいらないので、公の支出をすべてやめる。学校や病院や裁判所はそれぞれの町が自分で何とかすればよく、国はもう戦いがないことだけを喜んでいればよい",
+    4: "対立はいつも暴力的なので、意見のちがいが出ないよう、はじめからおさえるのが目的"
+  }, x: {
+    0: "国が結んだ平和条約の数と、夜の町の静かさ。毎年の警察への通報の数だけで、柱も指数も使わずにかんたんにはかることができる",
+    2: "戦争がないことだけが平和として大事なので、A国。裁判所やメディアや学校は、国がいま平和か、これからも平和でいられるかとはまったく関係がない"
+  } },
+  "las360u2": { q: {
+    0: "国どうしが正式に宣戦したときだけで、死者の数は関係がない",
+    1: "紛争がまったくなく、1946年からはじめての平和な年になった。",
+    2: "戦争は戦闘の外で死をもたらすことは決してないので、支援の働き手がまちがっている。見出しの数には、戦争で死んだすべての人がもうふくまれている",
+    3: "冷戦の軍拡競争がつづき、大国どうしがたびたび戦った年月のこと",
+    4: "大きな地震や洪水などの自然災害のためだけだった"
+  }, x: {
+    0: "2024年の紛争はすべて大国どうしだけのもので、戦闘の死者は第二次世界大戦のあとでいちばん少なく、平和な年だったとまとめられている",
+    1: "戦闘の死者は一度も減ったことがなく、1946年からずっとふえつづけているので、グラフの読み方がそもそもまちがっていると言える"
+  } },
+  "las360u3": { q: {
+    1: "指導者が前にした約束を、時間がたつとうっかり忘れてしまうことで、わざとではない",
+    2: "両方の指導者に、ないしょで「あなたがきっと勝つ」と言い、相手の兵の数は見せないまま、自信をもたせて話し合いにもどらせるようにするのがよい",
+    3: "相手の情報がまったくないので、何もわからずにただ当てずっぽうで話すから"
+  }, x: {
+    0: "国は決してわざと行動しないので、戦争はすべて事故で起きる。だから研究者は、軍と国境のデータを十分に集めれば、どの戦争もきちんと予測できると言う",
+    1: "同じ約束を何度もくり返す、もっと長く力強い演説をテレビで流して、となりの国の指導者が信じるまで聞かせるようにする"
+  } },
+  "las360u4": { q: {
+    1: "一方が引くまで、すべての連絡を止める。予定も見せず、観察者もまねかないで、相手がこわがって先に下がるのを待つようにするのがよい",
+    2: "武器を前よりもっと早く売り買いするためだったと言える",
+    4: "守りがやさしく、守りの武器と攻めの武器がはっきりちがって見えるとき"
+  }, x: {
+    0: "軍どうしのすべての連絡の禁止と、1年以内にすべての軍をなくすという約束。観察者をまねくことも、査察も認めないことにした"
+  } },
+  "las360u5": { q: {
+    0: "遠くまで速く飛ぶことのできる、ミサイルの一種のこと。陸から打つ",
+    1: "時間をかせぐため、ほかの証拠はたしかめずに、自分ですぐに反撃を始める。警報はいつも正しいので、まよう必要はないと考えさせるようにする",
+    2: "0になり、どの国ももっていないと言える"
+  }, x: {
+    0: "アルヒーポフが魚雷の発射を命じ、艦長のサヴィツキーがそれを止めた。ソ連の潜水艦は核の武器をまったくつんでおらず、この話はふつうの訓練をまちがって書いた新聞の記事から広まっただけで、まじめに調べた人はだれもいなかった。だから本当のことは何もわかっていない",
+    1: "国際連合をぬけて、軍縮の交渉はせず、核兵器をいつまでもそのままもちつづけることで、ほかの国も同じようにすればよいとする"
+  } },
+  "las360u6": { q: {
+    0: "いつも裏切り、相手が何をしても協力しないで、毎回そうする",
+    1: "暗やみや夜をこわがる気持ちのことで、ゲームとは関係ない"
+  }, x: {
+    0: "ひみつ・不意打ち・速さ・大きさ。計画をかくし、前ぶれなく先に裏切り、相手より速く動き、できるだけ大きく見せて、相手をこわがらせること。それがいつも勝つ道だと言う",
+    1: "くり返しは何も変えない。どの回も、それだけしかないかのように遊ばれるので、いつ終わるかを知っていても知らなくても、人はいつも裏切るから。協力はどうしてもつづかない"
+  } },
+  "las360u7": { q: {
+    0: "両方の運動が、ちょうど同じ割合で成功したことがわかった",
+    1: "暴力のほうがいつも現実的なので、武装した部門。少ない人数でも強い力で政府をおどせば、すぐに勝てるからと考えられる",
+    3: "爆破や誘拐、兵士への武装した攻撃や、建物をこわすこと"
+  }, x: {
+    0: "どの場合も外国の軍の助けと、外からのお金と武器。それがなければ、非暴力の運動はどこでも勝てないし、成功したことは一度もないと言われる",
+    1: "ネットの投稿だけで成功はまちがいないので、もっとたくさん、もっと大きな声で投稿すればよく、組織づくりや計画はいらないと考えればよいだろう"
+  } },
+  "las360u8": { q: {
+    0: "町どうしが二度と会わないよう、橋を永遠に閉じ、それぞれの町が川の自分の側に別の工場を建てて、何も分けあわないようにする。それが平和への道だ",
+    1: "陸軍・海軍・空軍の3つの軍で、共通の指揮のもとにある",
+    2: "貿易と平和にはまったく関係がない。民主主義の国どうしがあまり戦わなかったのも、ただのぐうぜんにすぎず、学者もみなそう結論している。だから学生の文に直しはいらない",
+    4: "不可能である。人間はいつまでもたがいに戦争をしつづけるものなので、どんな制度もそれを変えられない"
+  }, x: {
+    0: "ヨーロッパでの石炭と鉄鋼の生産をすべて禁じ、どの国も武器をつくる材料をもてないようにし、国境の鉱山と工場をすべて閉じること。そのかわりに農業を広げて、地域の人をやしなうようにすることだった",
+    1: "強い国が弱い国を征服する権利と、そこにいる人にたずねずに、どこにでも住みつける権利のこと。力でみとめさせることもふくむ"
+  } },
+  "las360u9": { q: {
+    1: "機が熟すとは、どんな災害のあとでもちょうど1年待つことだ。だから仲介者はいま何も言わず、災害から1年たつ日を待つべきだ。両方が何を感じていても関係ないと考えるべきだ",
+    4: "一方がすべてを取れるようにし、もう一方は何も言えなくなる"
+  }, x: {
+    0: "アチェは自分の軍をもつ独立国になり、インドネシアの軍と警察はすべて残り、GAM は武器をもちつづけた。外からの監視団は入らず、恩赦もなかったので、取り決めは両方のよい気持ちだけにたよっていた。それでも長くつづいたと言われている",
+    1: "戦争を終わらせるのは軍事の勝利だけで、アチェの話し合いがうまくいったのも、一方がすでに完全に負けていたからにすぎないと言う"
+  } },
+  "las360u10": { q: {
+    4: "過去を早くわすれるよう、被害者を気にしない。かつての戦士はすべての仕事からしめ出し、外からの助けも合意のあとすぐに終えるようにするのがよい"
+  }, x: {
+    0: "被害者は戦争をつづけるようもとめたと言い、話し合いを速めるため、和平のプロセスでは被害者を外して、指導者どうしだけで決めたと言う。被害者の数については、何も言わずに話を終える",
+    1: "平和はいつも経済をこわすから。兵士は仕事を失い、武器の工場は閉じるので、戦争のあとはいつも戦争のときより貧しくなる。だから紛争後の国で新しい戦争はめったに起きないと言われている"
+  } },
+  "las360u11": { q: {
+    0: "国を出て、外国の政府に助けをもとめた。話し合いには行かなかった",
+    2: "戦争が長くなり、合意はより早くこわれたことがわかった",
+    3: "兵士とその家族の男性たちだけで、女性は入れなかった",
+    4: "かれらはいつも武装集団に賛成するので、入れると話し合いが短くかんたんになり、指導者たちはそれだけ早く合意に署名できるから。早く署名できれば、それだけ合意も強くなる"
+  }, x: {
+    0: "女性が加わると、合意はもっと失敗した。1992〜2011年には、主任の仲介者と交渉する人の半分が女性だったが、合意が2年つづく確率は20パーセント低く、15年つづく確率は35パーセント低かったと見つけたと書いている",
+    1: "武装集団自身が組織した運動で、1989年に大きな事務所と外国からの多くのお金をもって始まり、女性たちはあとから加わっただけだった。女性は先頭に立たなかった"
+  } },
+  "las360u12": { q: {
+    0: "日本が国連の活動に要員を出したこと。この講ではそれを、いちばん大きな失敗の1つとしてあつかう",
+    1: "平和ははかれないので、そもそも平和維持部隊のいる所といない所をくらべることはできず、何も結論できない。研究者もそう言っていると考えるべきだ",
+    2: "平和維持は、いちばんの成功だけで判断すべきだ。失敗はすべて気にしなくてよく、1つのよい活動があれば、仕組み全体がどこでも完ぺきに働いていると言える。だから仕組みはそのままでよい",
+    4: "情報をかくして、相手に何も知らせないようにする"
+  }, x: {
+    0: "加盟国はお金を出しすぎていたので、平和活動の予算を大きくへらし、武器をもたない小さな活動だけにするべきだということ。力は平和をきずくのにまったく役に立たないからだという",
+    1: "平和維持にはまったくはかれる効果がない。国どうしの戦争のあとの平和は、もとの敵どうしの軍事の力のつり合いだけで決まり、ほかのものは何も関係しないから。活動があっても、不意打ちの危険は変わらない"
+  } },
+  "las360u13": { q: {
+    0: "水は国際関係と何の関係もない。川を分けもつ国々はそもそもやりとりをしないので、水をめぐる協力も争いも、これまで世界のどこでも一度も記録されていない。だから友だちの主張には、証拠で答えることがそもそもできない",
+    1: "結ばれなかった。インドとパキスタンが、どの決まりにもまったく合意できなかったからだ",
+    2: "まったく関係がなく、戦争の研究では気候を考えなくてよいと結論した。影響は見つからなかった",
+    4: "ダムをすべて禁じ、川の水を農地に使うことをやめることである"
+  }, x: {
+    0: "川の魚の数と、水の色と、毎年の雨の量。宇宙の衛星ではかり、ダムや条約や制度のことはまったく考えない。その3つだけで、水の紛争を十分に予測できるとした",
+    1: "意見のちがいは力で解決しなければならない。条約には手続きがまったくなく、世界銀行がどの場合も自分で最後の判断を下す。委員会もない"
+  } },
+  "las360u14": { q: {
+    0: "科学者たちだけでつくる新しい軍隊と、その本部",
+    1: "いちばん強い軍事の国がまず動くまで待つ。お金も役職もない人や小さな団体には、武器について何も変えることはできないから。待つほかない",
+    2: "ちがう。どの国も一度決めたことには何を決めても永遠にしばられるので、ぬけることはそもそもできず、ニュースはまちがっている。ぬけたというのはうそのニュースだから、気にしなくてよい",
+    3: "平和は不可能だ、と静かにみとめよ。武器をもっとつくれ"
+  }, x: {
+    0: "共産主義か資本主義か。かれらは一方の側の国の科学者として、自分の国と信条を守るために語り、人類全体がこれからも生きられるかどうかは考えない",
+    1: "メンバーは1つの国の10の団体だけで、オタワで条約はすべての政府にしりぞけられ、その年に署名した国はなかった。運動もそこで終わった",
+    2: "問題が消えるのを静かに待つ。ふつうの人には工場について何もできず、質問したり情報を分けあったりすると、会社をおこらせるだけだから。会合や連合や委員会をつくっても、時間のむだで、約束が信じられるようにはならない"
+  } }
+});

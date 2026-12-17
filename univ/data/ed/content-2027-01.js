@@ -1937,3 +1937,127 @@ TW_EDB('phi350', '2027-01', {
     4: "大事なのは原子だけで、体の原子がすべて変われば、昔の自分はすっかり消えてしまう。"
   } }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('cap401', '2027-01', {
+  "cap401u1": { q: {
+    0: "A problem caused by bad people who refuse to follow the rules, which can be solved by punishing them firmly",
+    1: "Only genes matter for weight, so one medical treatment from one field could fix it alone"
+  } },
+  "cap401u2": { q: {
+    0: "Only staff got sick, while the inmates stayed healthy all year",
+    1: "Cotton growing near the town cured pellagra in every family",
+    2: "They are exactly the same thing, just two different names for any project that uses more than one field"
+  } },
+  "cap401u3": { q: {
+    0: "The most famous theory in the field, and the name of its author",
+    1: "Whether it uses mathematics, since numbers make any question interdisciplinary"
+  } },
+  "cap401u4": { q: {
+    0: "One neighborhood was much hotter than the other that summer, so many more people died there from the heat",
+    2: "Choosing the most famous fields, whatever they show about the problem itself"
+  } },
+  "cap401u5": { q: {
+    0: "Synonyms are always wrong, so only one exact term should ever be used",
+    2: "Never; you should keep searching for as long as you can"
+  } },
+  "cap401u6": { q: {
+    0: "Rats were the only cause of the collapse, and the islanders did nothing to the forests",
+    1: "That nobody had ever lived on the island at all before the Europeans arrived there",
+    2: "Whether to ignore both insights and simply choose your own opinion instead"
+  } },
+  "cap401u7": { q: {
+    2: "Changing the topic to something easier whenever two fields disagree about a key word"
+  } },
+  "cap401u8": { q: {
+    0: "To find oil and gas under the villages so that it could be sold for export",
+    1: "All wells were safe after all, so households did not need to change anything about their water"
+  } },
+  "cap401u9": { q: {
+    2: "Numbers only, collected once, with no interviews at all"
+  } },
+  "cap401u10": { q: {
+    0: "Patents disappeared, and single authors wrote almost every highly cited paper in every field",
+    1: "A rule that forbids teamwork between different groups in one organization"
+  } },
+  "cap401u11": { q: {
+    0: "It was never proved, and officials still say the water was always safe",
+    1: "No change at all in children's lead levels before and after the switch",
+    2: "Only listen to officials, since residents cannot know anything useful"
+  } },
+  "cap401u12": { q: {
+    0: "Judges never granted parole at any time of day, whatever the case or the time of the break",
+    1: "Israel has no parole system at all, so the study must have been about another country",
+    2: "Publish it at once, before anyone else in your own field notices the same pattern."
+  } },
+  "cap401u13": { q: {
+    0: "A map of Europe showing the roads and rivers he traveled along on his journeys",
+    1: "Using two languages in the final report so that readers in two different countries can understand it"
+  } },
+  "cap401u14": { q: {
+    0: "The tax rate, which was cut for the people who paid early",
+    1: "It had no measurement at all, so any change at all could be called a success afterwards",
+    2: "Only your favorite field, explained in as much detail as possible, with no test, no measures and no check by anyone outside it"
+  } }
+}, {
+  "cap401u1": { q: {
+    0: "悪い人が起こす問題で、その人たちをきびしく罰すれば、すぐにすっかり解決できる問題のこと",
+    1: "体重には遺伝子だけが大事なので、医学の1つの治療だけで、肥満はすっかり解決できる"
+  } },
+  "cap401u2": { q: {
+    0: "職員だけが病気になり、入っている人々はみな元気だった",
+    1: "綿花の畑の近くに住むと、どの家族でもペラグラが自然に治っていった",
+    2: "まったく同じもので、2つ以上の分野を使う仕事の、ただの別の呼び名"
+  } },
+  "cap401u3": { q: {
+    0: "1語の話題だけ。くわしいことはあとで決めればよい",
+    1: "数学を使うかどうか。数を使えばどんな問いも学際的になる",
+    2: "何も観察しなくてよいようにするため"
+  } },
+  "cap401u4": { q: {
+    0: "死亡率はまったく同じで、地区によるちがいは何もなかった",
+    2: "いちばん有名で人気のある分野を、問題の中身とは関係なく選ぶこと"
+  } },
+  "cap401u5": { q: {
+    2: "決してない。時間のあるかぎり、ずっと調べつづけるべき"
+  } },
+  "cap401u6": { q: {
+    0: "ネズミだけが原因で、島の人々は森にはまったく何もしなかった",
+    1: "ヨーロッパ人が来る前には、だれもその島に住んだことがなかったということ",
+    2: "両方の知見を無視して、自分の考えだけで決めてよいかどうか"
+  } },
+  "cap401u7": { q: {
+    2: "分野どうしでことばの意味が合わないときに、もっとかんたんな話題に変えること"
+  } },
+  "cap401u8": { q: {
+    0: "地下の水にふくまれるヒ素の量を、国が前もって調べるため",
+    1: "緑のペンキがヒ素を消したので、どの家も井戸を変えなくてよくなり、そのまま使いつづけた",
+    2: "化学だけを使い、ほかの分野の考えは入れないこと"
+  } },
+  "cap401u9": { q: {
+    1: "前よりずっと豊かになり、みんなが元気になった村"
+  } },
+  "cap401u10": { q: {
+    0: "特許が消え、よく引用される論文は、どの分野でもほとんど1人だけで書かれていた",
+    1: "2つの部署のあいだにある、人の行き来をふせぐかべやへいのこと"
+  } },
+  "cap401u11": { q: {
+    0: "新聞の記事1つだけで、ほかのデータや検査は何も使わなかった",
+    1: "切りかえのあと、鉛の値が高い子の割合は、かえって少なくなった",
+    2: "役所の話だけを聞き、住民の話はまったく聞かなくてよい"
+  } },
+  "cap401u12": { q: {
+    0: "認める決定の割合は、休憩の前も後も、1日中ずっとまったく同じままだった",
+    1: "データはすべてつくりもので、本当の事件は1つもふくまれていなかった",
+    2: "すぐ発表する。自分の分野のほかの人が気づく前に出すのが、何よりいちばん大事"
+  } },
+  "cap401u13": { q: {
+    0: "自分が旅した道と川を書きこんだ、ヨーロッパの地図",
+    1: "報告を2つの言語で書き、2つのちがう国の読み手が、どちらも同じように読めるようにすること"
+  } },
+  "cap401u14": { q: {
+    0: "税率を下げて、早くはらった人がそのぶん得をするようにした",
+    1: "1人の担当者が自分の町だけで、くらべるものも、ものさしもなしにためしたからだ",
+    2: "自分の好きな分野だけを、できるだけくわしく書いたもの。ためしやものさしは、まったくいらない"
+  } }
+});
