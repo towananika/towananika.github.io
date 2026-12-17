@@ -77,3 +77,236 @@ TW_EDR('phi205', '2027-01', {
     3: ["プロジェクト・プラカシュの研究で、手術のすぐあとに何がわかった？","さわった形と見た形を合わせるのが、当てずっぽうよりわずかによいだけだった",["形がまったく見えなかった","すぐに完ぺきに合わせられた","さわる感覚をなくした"],"さわるだけ・見るだけはできたが、そのあいだの橋が、はじめはなかった。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('phi205', '2027-01', {
+  "phi205u1": { q: {
+    0: "Their verdict was actually wrong, because the speaker who persuaded them had hidden the real facts of the robbery from the whole court",
+    1: "A ship that is rebuilt plank by plank while it is still out at sea"
+  }, x: {
+    0: "A false belief, because anything that is copied from a friend can never be true, even when the numbers turn out right",
+    1: "None of them, so it was knowledge, because the prediction came true exactly as she said it would"
+  } },
+  "phi205u2": { q: {
+    1: "The belief was false, because the clock showed the wrong time that day",
+    2: "Plato, in a dialogue about travelling far from home"
+  }, x: {
+    0: "You had no belief at all, because trusting an app is not the same as believing anything about the weather today or tomorrow",
+    1: "False, because the test was faulty, so whatever the doctor concluded from it must have been wrong as well, whatever the patient had"
+  } },
+  "phi205u3": { q: {
+    0: "He had lost his memory after an illness and wanted to rebuild it piece by piece",
+    1: "Whether fires are really warm when we sit right next to them at night",
+    3: "Everyone agrees that you exist, so you should just trust what your friends tell you about it"
+  }, x: {
+    0: "Nothing at all, not even that it is thinking anything right now",
+    1: "Only certain people can doubt, so the philosopher is simply confused about what doubting really means"
+  } },
+  "phi205u4": { q: {
+    1: "Hands are not real objects at all, only ideas inside the mind",
+    2: "He had never heard of scepticism before the lecture, so he did not know what the sceptic believed",
+    3: "Desks are never real, so you are quite right not to know it"
+  }, x: {
+    0: "Temperature is not real at all, so there is nothing about it to know, whatever any thermometer or scientist happens to say about it on a given day",
+    1: "Memories are never real, so you are right that nobody can know anything about the past"
+  } },
+  "phi205u5": { q: {
+    0: "Whether cataracts can be cured with a simple operation on the eye of a baby",
+    1: "Cubes and spheres look almost exactly alike when they are seen from a long distance away",
+    2: "They are really the same view, since both say that all of our knowledge comes from the senses in the end",
+    3: "Patients lost their sense of touch for several weeks after the operation",
+    4: "Locke's empiricism, since the patients would have learned shapes by touch long before"
+  }, x: {
+    0: "It can never learn to use the camera at all, because robots cannot really see",
+    1: "Yes, it proves Locke wrong, because the child recognised a real living animal at first sight",
+    2: "They will recognise it immediately and without any help, because they already know very well what dogs look like"
+  } },
+  "phi205u6": { q: {
+    1: "Colours exist only in our dreams and never in the real world that we see when awake",
+    2: "Their eyes are damaged and cannot see any blue light at all",
+    3: "Stop looking at photos altogether, because cameras always lie about the colour of things",
+    4: "The dress photo was faked by someone online, so it tells us nothing at all about how our eyes really work"
+  }, x: {
+    0: "Decide by a coin toss, since both views are equally uncertain and no one can ever check which of them was right, even with many more replays",
+    1: "Some viewers have broken screens that show colours wrongly, while the others see the true colour of the white plate"
+  } },
+  "phi205u7": { q: {
+    1: "Whenever two or more people agree about what they saw happen with their own eyes",
+    2: "Hume had already proved it in his famous essay on miracles and testimony",
+    3: "Share it with all your friends to ask what they think about the coin and the player",
+    4: "Only whether the story was shown on the television news that night, and on which channel"
+  }, x: {
+    0: "Believe it forever whatever happens later on, because classmates should always be trusted fully",
+    1: "Avoid quoting anyone ever again, because any quotation at all could turn out to be false later"
+  } },
+  "phi205u8": { q: {
+    2: "People never forget anything that they once wrote down in a note, so the note adds nothing",
+    3: "The witness will refuse to answer such a rude question, and the police will have to find a different witness instead",
+    4: "Whichever of the two dates is the earlier one in the month"
+  }, x: {
+    0: "Ignore both of the witnesses and decide the whole case without them at all, using a vote",
+    1: "Whoever is more confident about the date is always the one who is right about it in the end"
+  } },
+  "phi205u9": { q: {
+    0: "Proof, faith or doubt, chosen freely by each person who asks",
+    3: "Fairy tales have firm foundations in very old traditions and stories of the past",
+    4: "Only the story matters, since fingerprint tests can easily be wrong in many ways"
+  }, x: {
+    1: "Pure coherentism: experiments do not matter at all, only whether her beliefs fit together with each other neatly"
+  } },
+  "phi205u10": { q: {
+    0: "By asking the chicks themselves which they were, and listening very carefully to the answer",
+    2: "They work far too fast to think about anything at all while sorting",
+    4: "They are exactly the same thing, just said in two slightly different ways"
+  }, x: {
+    1: "Both say it is certain knowledge, because she is usually right about her patients, so whether she can state her reasons does not matter at all"
+  } },
+  "phi205u11": { q: {
+    0: "Someone who is older than you and has more power at work or school",
+    2: "It always agrees with steadfastness in the end, so it has nothing of its own to say about disagreement"
+  }, x: {
+    0: "Ignore the scan entirely and go with whichever doctor is older and more senior in the hospital.",
+    1: "Ignore both of the engineers and simply wait for a whole year to see whether anything bad happens to the bridge in the meantime"
+  } },
+  "phi205u12": { q: {
+    0: "Refusing to speak in public whenever someone asks you a hard question in class",
+    1: "Because he changed his story several times in court",
+    2: "Being unable to read or write well in any language at all, even one's own",
+    4: "Trust her completely because she is young and new, without ever checking the claim itself at all"
+  }, x: {
+    1: "A Gettier case: the senior colleague's belief was true, but only by luck, so it was not knowledge in the full sense"
+  } },
+  "phi205u13": { q: {
+    0: "Why minnows always swim together in large groups in the river",
+    1: "He asks the fish in the river to answer the question for him, and then he tells Huizi what they said",
+    3: "Only scholars who study old books for many long years can truly know anything at all",
+    4: "She knows it perfectly well, and acting on it is a separate matter"
+  }, x: {
+    0: "Dogs have no feelings at all, so there is nothing for anyone to know about whether a dog is happy or sad when you come home"
+  } },
+  "phi205u14": { q: {
+    0: "The ship sank in a storm and everyone on board died at sea",
+    2: "Any choice that we find boring or not worth thinking about for long",
+    3: "Ask the same chatbot again and trust whatever answer it happens to give you the second time around, since it is new",
+    4: "You should assume that they dislike you, so that you will not be hurt later on by them"
+  }, x: {
+    0: "Nobody can judge beliefs at all, only the actions and results that follow from them",
+    1: "Hume: she should wait for a miracle to tell her which field is right, since evidence alone will never decide it for her"
+  } }
+}, {
+  "phi205u1": { q: {
+    0: "評決は本当はまちがっていて、説得した人が強盗の本当の事実を陪審員にかくしていたから",
+    1: "洞窟の壁にうつって、ゆらゆらと動いている火の影"
+  }, x: {
+    0: "まちがった信念。友だちから写したものは、答えが合っていても決して真にはならないから",
+    1: "真の部分。引っこしは本当に起きるかどうか、まだ不確かなままだから"
+  } },
+  "phi205u2": { q: {
+    1: "その日は時計がまちがった時刻を示していて、信念がまちがっていたから",
+    4: "時計を自分の目で見たという、たしかな事実そのもの"
+  }, x: {
+    0: "天気は決して知ることができない。どんなアプリを使っても、明日のことはだれにもわからないから",
+    1: "知識。診断は結果として正しかったので、検査がこわれていてもそれで十分だと言える"
+  } },
+  "phi205u3": { q: {
+    0: "病気のあとで記憶をすっかりなくしてしまい、子どものころからのことをすべて一から思い出す必要があったから",
+    1: "火は本当に暖かいのかどうかということだけ",
+    2: "神がその悪い霊を止めて、だまさないようにするから",
+    3: "鏡を見れば自分の顔がうつって見えるので、それで十分に確かめられる",
+    4: "同じひとつのことを疑いながら、同時にそれを強く信じてもいるということ"
+  }, x: {
+    0: "何もない。自分が今考えていることさえ、まったく確かではない",
+    1: "疑うことができるのはかぎられた一部の人だけなので、その哲学者はただ勘ちがいしている"
+  } },
+  "phi205u4": { q: {
+    0: "水槽に入った脳を聞き手に見せて、だまされうることを示した",
+    1: "手は本物の物ではなく、心の中にあるひとつの考えにすぎない",
+    2: "科学がすでに、外の世界がたしかにあることを実験できちんと証明していたから",
+    3: "近くの科学者に聞いて、この机が本物かどうかを決めてもらおう"
+  }, x: {
+    0: "温度はもともと本物ではないので、知ることは何もない。どんな温度計も、ただ意味のない数字を出しているだけにすぎない",
+    1: "脳科学者に決めてもらう。記憶が本物かどうかは、脳をくわしく調べればかならずわかる"
+  } },
+  "phi205u5": { q: {
+    0: "白内障は、目の手術でかんたんに治すことができるかどうかということ",
+    1: "立方体と球は、遠くから見るとほとんど同じ形に見えてしまい、区別がつかないから",
+    2: "同じ考えで、どちらも知識はすべて、最後には目や手などの感覚から来ると言っている",
+    3: "手術のあと何週間ものあいだ、手でものにさわる感覚をすっかりなくしてしまった"
+  }, x: {
+    0: "すぐにすべての形がわかる。さわって学んだ形が、そのまま見てもわかるから",
+    1: "答える。子どもが本物のキリンを見てすぐにわかったので、ロックがまちがっていたことを証明している",
+    2: "すぐに犬の声だとわかる。見て犬のことをよく知っているので、声もすぐに結びつくから"
+  } },
+  "phi205u6": { q: {
+    2: "2人がそれぞれ、ちがう別の写真を見ていたから",
+    3: "写真を見るのをやめて、どちらが正しいかについては、もうこれ以上考えないことにする",
+    4: "その通りで、目はまったく役に立たない。何を見ても、わたしたちはいつも完全にだまされているから"
+  }, x: {
+    0: "コインを投げて決める。どちらの見え方も同じくらい不確かで、確かめる方法はどこにもないから",
+    1: "皿の色が時間とともに少しずつ変わっていて、写真を見た時間によって色がちがうから"
+  } },
+  "phi205u7": { q: {
+    0: "裁判所で証人として、まわりの人に話すことだけ",
+    1: "どんな場合でも決してない。奇跡についての証言は、一度も足りることがないとヒュームは言う",
+    2: "ヒュームが、奇跡についての有名な本の中で、すでにはっきりと証明していたから",
+    3: "同じ動画をあと3回見て、選手の話をていねいによく聞いてから、投資するかどうかを決める",
+    4: "何も関わらない。友だちの証言は、どんなにめずらしい話でもいつでも十分だから"
+  }, x: {
+    0: "同級生に、本当だと誓わせてから信じるようにする。もしだれも誓わないなら、何ひとつ信じない",
+    1: "だれの引用も決してしない。どの引用もうそかもしれないので、使うのはいつも危ないから"
+  } },
+  "phi205u8": { q: {
+    1: "全員が、細かいところまで完ぺきに正しく、何も変わらずに覚えていた",
+    2: "手で書いた字はいつもきれいで、だれにとっても読みやすいものだから",
+    3: "目撃者がその問いを失礼だと感じて、それ以上何も答えるのをこばむかもしれない"
+  }, x: {
+    0: "先に話した証人を信じて、あとの人の話は聞かないようにする",
+    1: "より強い自信のあるほうの人が、いつも正しいと決めてしまう"
+  } },
+  "phi205u9": { q: {
+    0: "証明すること・信じること・ただいつまでも疑うこと",
+    2: "信念をまったく持たないで、どこまでも自由に海を航海すること",
+    3: "おとぎ話には、昔からの古い伝統から来た、しっかりした土台がもともとあるので問題ないから",
+    4: "話だけが大事で、指紋の検査の結果はまったく気にしなくてよいと考える"
+  }, x: {
+    0: "すべてをいっぺんにくずして、土台から一から建て直すデカルト",
+    1: "純粋な整合主義：実験はまったく関係なく、信念どうしがたがいにうまく合っていれば、それでよい"
+  } },
+  "phi205u10": { q: {
+    0: "ひよこ自身に、オスかメスかをひとつずつたずねて、その鳴き声の答えをよく聞きながら少しずつ学んだ",
+    4: "まったく同じひとつのことを、ただ2つのちがう言い方で言っているだけのこと"
+  }, x: {
+    1: "どちらも確実な知識だと言う。たいていいつも当たっているので、理由を言えるかどうかはまったく関係ないからだという"
+  } },
+  "phi205u11": { q: {
+    0: "自分より年上で、会社や学校での立場がずっと高く、決める力をもっている人",
+    2: "歩みより説は、割り勘のようなお金を分ける話にしか使えないので、ほかの問いにはまったく役に立たないから"
+  }, x: {
+    0: "画像のことは無視して、病院でいちばん年上で立場の高い医師の意見に、そのまま何も考えず従う",
+    1: "先に話した技術者の案をそのまま選んで、もう1人の技術者の意見や理由は、まったく何も聞かないことにする"
+  } },
+  "phi205u12": { q: {
+    0: "人に話すように言われても、いつも話すのをこばんで、だまったままでいること",
+    2: "字が読めないことや、自分の名前や文をうまく書けないこと",
+    4: "若くて新しい人なので、主張の中身は何も確かめずに、そのまま完全に信じる"
+  }, x: {
+    1: "解釈的不正義。若手は自分の経験を言葉にすることができなかった"
+  } },
+  "phi205u13": { q: {
+    0: "小魚はどうしていつも大きな群れになって泳ぐのか",
+    1: "川の魚に直接聞いて、楽しいかどうかを答えてもらい、それをそのまま恵子に伝えて議論を終える",
+    3: "古い本を何年も学んだ学者だけが、本当に知ることができるということ",
+    4: "完ぺきに知っていて、行うかどうかはまったく別の問題だ"
+  }, x: {
+    0: "犬に自分で説明させれば、本当に喜んでいるかどうかがはっきりわかるので、それをじっと待つ"
+  } },
+  "phi205u14": { q: {
+    0: "船が実際に嵐で海の底にしずんでしまったから",
+    2: "数学の問題の答えについての、むずかしくて重大な、さけられない選択",
+    3: "こわくなったので、もう二度とどの薬も飲まないことにして、薬はすべて捨ててしまう",
+    4: "きらわれていると考えておくべきで、はじめから仲間には何ひとつ期待しないほうがよい"
+  }, x: {
+    0: "だれも人の信念を、よいとも悪いとも判断することは決してできないと言うだろう",
+    1: "ヒューム：証拠ではどうしても決まらないので、奇跡が起きて進むべき道を教えてくれるのを、じっと静かに待つべきだ"
+  } }
+});

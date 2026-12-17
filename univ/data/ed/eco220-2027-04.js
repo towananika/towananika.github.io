@@ -894,3 +894,267 @@ TW_EDR('eco220', '2027-04', {
     2: ["サポートセンターの研究で、AI のアシスタントからいちばん得をしたのは？","新人や経験の浅い人",["管理職だけ","いちばん経験のある人","電話をかけなかった客"],"サポートセンターの研究では、AI の道具がいちばんうまい担当者のコツを伝えた。だから新人やまだ不慣れな人がいちばん伸び、上手な人はほとんど変わらなかった。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('eco220', '2027-04', {
+  "ldx1": { q: {
+    0: "Only the cost of electricity and of the cables that carry the data between countries",
+    2: "Every creator earns about the same, because the internet spreads attention evenly across all of them",
+    5: "Cheaper music downloads, because files became smaller and faster to send over the network",
+    6: "E-books can be sold to only one reader at a time, so each copy must be bought again by the publisher for every new sale it makes."
+  }, x: {
+    0: "Avoid all the fixed costs of production, because information goods need no first copy, staff or design at all",
+    1: "Inflation: the price of each fax machine rose over time as more people wanted to own one for their office",
+    2: "The cost of inventing new products, because online shops pay their engineers less to design new goods"
+  } },
+  "ldx2": { q: {
+    0: "A special tax that governments put on digital goods each time a person buys a new device",
+    3: "Better apps never succeed, because the first app in any market always keeps every user forever.",
+    4: "Apps cannot be translated into other languages, so each country has to build its own app from scratch.",
+    6: "Users never compare products with each other, so they cannot tell which product is better, and most of them simply buy whatever is cheapest on the day they shop.",
+    7: "Cost-plus regulation by the government, which sets the console price at its cost plus a fixed margin chosen by law"
+  }, x: {
+    0: "No system survives, because consumers who disagree about features end up refusing to buy any of the rival products at all"
+  } },
+  "ldx3": { q: {
+    0: "Buyers always pay twice in a one-time deal, so the seller earns extra money",
+    1: "Ratings cost more every year, so only rich buyers can afford to leave them online.",
+    2: "Buyers rate only famous shops, so small sellers get no ratings at all.",
+    4: "To raise the price of shipping so that the seller earns more money from every order it sends",
+    6: "New sellers are always dishonest, so the buyer should treat every seller without a record as a cheater and refuse to trade with them at all, whatever price they ask for.",
+    7: "The restaurant shown with 3.5 stars earns more, because diners trust a modest rating more than a high one and avoid hype"
+  }, x: {
+    1: "Chains always have worse food than independent restaurants, so the more diners read reviews, the more they avoid chains"
+  } },
+  "ldx4": { q: {
+    0: "A free trial that never ends, with no paid version offered at any point",
+    2: "Bundles are not taxed in most countries, so the seller keeps more of each sale for itself.",
+    4: "To stop all rides during rain so that drivers can stay safe at home until the weather clears",
+    6: "Because slow printers last longer, so the company could promise a longer life to buyers who cared about durability more than speed.",
+    7: "Versioning; the UK authority thinks it is always illegal, whatever the level of competition in the market"
+  }, x: {
+    0: "Tourists get bigger seats and more food on the plane, so the airline must charge business travellers more to pay for those extra costs on every single flight",
+    1: "A shop putting up a sale sign that its rivals can see, which tells them to cut their own prices"
+  } },
+  "ldx5": { q: {
+    0: "A market with only two shops, which split the customers between them evenly",
+    1: "Raise prices on both sides every month until one side finally leaves.",
+    4: "Freemium pricing for sellers",
+    5: "Free apps of every kind, so that all developers must charge users some money for downloading them",
+    6: "Because users already pay for search through their taxes, so the search engine is not really free, and no regulator anywhere in the world is allowed to call a tax-funded service predatory.",
+    7: "It lowers the platform’s fee to zero, so hotels lose money while guests pay the lowest price they could find anywhere"
+  }, x: {
+    0: "4.5 million, together with at least 1,000 yearly active business users in the EU",
+    1: "Both sides must pay exactly the same price, and the platform must earn the same amount from buyers as from sellers in every single month"
+  } },
+  "ldx6": { q: {
+    3: "Typing speed and the ability to read many languages fast",
+    5: "The job uses no computers, so AI cannot touch any of its tasks at any point in the future.",
+    6: "It graded every answer the same, so the scores of the weak writers and the strong writers ended up nearly equal at the end of the test.",
+    7: "Whether the task uses a computer at all, and whether the worker doing it already knows how to write code in at least one programming language"
+  }, x: {
+    0: "Every programmer equally, whether junior or senior, by about the same amount"
+  } },
+  "ldx7": { q: {
+    2: "It has no issuer at all, and its supply is fixed by a computer code.",
+    5: "A coin that cannot be traded, kept only as a souvenir of a company’s launch",
+    6: "Because ether has no price at all, so the contract needs someone to invent a new one each day and write it into the code by hand.",
+    7: "Paper letters of credit sent by post between the banks of each country, checked by hand when the goods finally arrive at the port, with each bank keeping its own records"
+  }, x: {
+    0: "Crypto prices never change, so crypto cannot be used as an investment at all, and only central banks are allowed to hold it in their reserves, away from the public",
+    1: "Anonymity for every user and an unlimited supply of tokens that no central bank can control at all"
+  } },
+  "ldx8": { q: {
+    1: "A game that pays its players a salary for every hour that they play it",
+    4: "They make every item free, so players never need to spend any money at all.",
+    5: "Only advertisers who pay to show ads in the game",
+    6: "Because loot boxes are free, so the people in the survey did not really spend any money on them, and the link the researchers found must be an error in their data.",
+    7: "No, because the 2005 Act counts every video game as gambling, so all loot boxes are banned in the UK and the company must remove them from the game at once or lose its licence"
+  }, x: {
+    0: "The game company paid every player a salary, and Castronova simply added up all of the wages that it reported to the government each year",
+    1: "It means the survey was too small to trust, so the link between spending and gambling may not exist at all"
+  } },
+  "ldx9": { q: {
+    0: "Every viewer and listener, who voted on each show",
+    3: "Streaming services ban new bands until they have sold a set number of albums.",
+    5: "Only paid subscriptions, with no free version and no ads shown to any user",
+    6: "Online buyers only buy hits, so the online store’s sales of niche titles must come from mistakes in how the sales were counted by the researchers.",
+    7: "Stop recording music altogether and earn money only by teaching lessons to students in his own town"
+  }, x: {
+    0: "Because hits no longer exist in an online market, so every title sells the same small amount without any help from search or from other buyers at all",
+    1: "No effect on anyone, because people stop paying attention to works after just a few years anyway"
+  } },
+  "ldx10": { q: {
+    0: "Sharing passwords to streaming services with friends and family",
+    2: "Charge a fee for every user who downloads and runs the code",
+    4: "Almost nobody uses it, so there is no reason for anyone to pay for it.",
+    6: "Because the maintainers refused all money from companies, wishing to keep the project fully independent of any business.",
+    7: "Because users are paid to test the code, so they work harder than the members of the first team, who get no bonus for finding a bug"
+  }, x: {
+    1: "Because they are forced to by law, which says that every empty home and car must be rented out to others"
+  } },
+  "ldx11": { q: {
+    0: "Only the taxes paid when the car is first bought from the shop",
+    1: "You use too little fuel, so the oil company loses money.",
+    2: "Gasoline is illegal in most countries, so cars need power.",
+    4: "Cars get slower every year, so the roads fill up again on their own.",
+    6: "Because the city closed every road into the centre on weekdays, so drivers had no choice but to stay at home or walk, whatever the price of crossing the line was set at.",
+    7: "Nobody notices the change, so support stays exactly where it was before the charge began for the city"
+  }, x: {
+    0: "Self-driving cars never crash in any city, so the company’s study proves they are completely safe for every kind of road, and no more miles or outside checks are needed at all"
+  } },
+  "ldx12": { q: {
+    1: "A tax on consumers that is paid at every shop",
+    2: "Workers refuse to use phones and computers, so offices stay slow every year.",
+    4: "As zero, since the laptop costs nothing more now",
+    5: "GDP is no longer measured by most countries, so growth cannot be seen now.",
+    6: "Because productivity did not slow down at all, so there is no slowdown for free services or anything else to explain, whatever the statistics happen to say.",
+    7: "The app has no value to anyone, since people were happy to stop using it for a month and some of them never came back"
+  }, x: {
+    0: "Completely gone, because the true growth of IT output hides all of the slowdown in productivity after the year 2004",
+    1: "Nothing changed at all, because people simply moved to other apps and kept up the same habits"
+  } },
+  "ldx13": { q: {
+    0: "Jobs are moved abroad to countries with lower pay.",
+    3: "Tellers only repaired ATMs, so every new machine needed more tellers to fix it.",
+    6: "Because AI cannot be used by firms until the law changes, so the old framework about which tasks computers can and cannot do stays exactly as it was during the last forty years.",
+    7: "Too much job security and fixed hours, so workers cannot change jobs or choose when they want to work"
+  }, x: {
+    0: "Toward farming, because land became much cheaper after 1980, so the new jobs paid about as much as the middle-skill jobs that were lost"
+  } },
+  "ldx14": { q: {
+    0: "Everyone earns the same wage, because routine jobs disappear in every sector.",
+    5: "Only state-owned firms that are protected from all competition by the law",
+    6: "Because college graduates’ earnings fell even more in the same years, so the model predicted that everyone would lose, and a 21 percent fall for high school men is actually smaller than what the model expected for them during that period.",
+    7: "It will hire more workers and pay a higher wage than any competitive market would."
+  }, x: {
+    2: "Education has no value at all in the labor market, so schools should stop teaching job skills."
+  } }
+}, {
+  "ldx1": { q: {
+    2: "ネットのおかげで、すべての作り手に注目と収入がほぼ同じだけ、平らに分けられるようになること。",
+    6: "電子書籍は1人の読者にしか売れないので、新しい読者が来るたびに、会社がもう一度同じ本を作り直して、また最初から編集しなければならず、その費用が毎回かかるから。"
+  }, x: {
+    0: "作るときの固定費をすべてなくすこと。情報財には最初の1冊も人手もデザインもいらないので、費用はゼロになる",
+    1: "インフレ：ほしい人が増えるにつれて、ファックス機1台の値段が年々上がっていき、2台めのほうが高く売れたということ",
+    2: "店員に多く払う費用。ネットの店は店員をやとわないので、その分を品目にまわせるから"
+  } },
+  "ldx2": { q: {
+    0: "品物を作る工場の費用と、それを店まで運ぶためのお金",
+    3: "新しいアプリはいつも違法なので、国が使うのを止めていて、だれも乗り換えられないから。",
+    5: "政府がすべての規格を選び、会社と消費者はそれにしたがうだけになる。",
+    6: "利用者は商品どうしをくらべることがなく、どれがよいかもわからないので、その日に店でいちばん安く売られているものを、何も考えずにただ買いつづけるから。",
+    7: "政府による原価に上乗せする規制。法律が本体の値段を決め、会社はそれにしたがう"
+  }, x: {
+    0: "どの方式も残らない。好みがちがう消費者は、どの方式にも満足できず、結局どれも買わなくなるので、市場そのものが消える",
+    1: "価格差別（同じ作品に人によってちがう値段）"
+  } },
+  "ldx3": { q: {
+    1: "評価をつけるための料金が、毎年少しずつ高くなること。",
+    4: "送料を上げて、1回の注文ごとの売り手のもうけを増やすため",
+    6: "新しい売り手はいつも不正直なので、記録のない売り手はみなごまかす人としてあつかい、どんなに安い値段をつけていても、取引をすべてことわるべきだから。",
+    7: "星3.5と表示された店のほうが多くかせぐ。客はひかえめな評価をより信じ、高すぎる星を広告だと思ってさけるから"
+  }, x: {
+    1: "チェーン店の料理はいつも独立系の店よりまずいので、客がレビューを読むほど味のちがいに気づき、チェーン店をさけて独立系の店へ移るようになったから"
+  } },
+  "ldx4": { q: {
+    2: "ほとんどの国で抱き合わせには税がかからないので、売り手が売上をそのまま多く手元に残せるから。",
+    4: "雨の日は運転手を減らして、事故をさけるために乗車の数をおさえること",
+    6: "法律が安い機種を求めたので、会社は同じ機械に遅くするチップを入れて、国の決まりを守っただけだから。",
+    7: "バージョン分け。競争の強さや値段の見え方にかかわらず、いつも違法だと当局は考える"
+  }, x: {
+    0: "旅行者はより大きな席と多くの食事をもらうので、その分の費用を出張の客に払わせる",
+    1: "店が安売りの札を出し、ライバルの店もそれを見て自分の値段を下げること"
+  } },
+  "ldx5": { q: {
+    0: "店が2軒だけで、客をちょうど半分ずつ分け合う市場",
+    3: "完全競争（たくさんの店）",
+    5: "ネット広告。アプリの中に広告を出すことを、すべての開発者に禁じたこと",
+    6: "略奪的な値下げはどこの国でも法律で認められているので、当局がそれを問題にすることはできず、検索エンジンにその呼び名をつけても、何の意味もないから。",
+    7: "場の手数料をゼロに下げるので、ホテルの取り分がなくなり、ホテルがつぎつぎにつぶれてしまう"
+  }, x: {
+    0: "450万人。あわせて年に1000以上の事業者の利用",
+    1: "両側がまったく同じ値段を払い、場が買い手と売り手からいつも同じ額をかせぐこと"
+  } },
+  "ldx6": { q: {
+    3: "紙の辞書と、単語をたくさん暗記している人の記憶の力",
+    5: "その仕事は違法になったので、もう人がやることはできず、これからは AI だけが行う。",
+    6: "得意な人をわざと遅くするような答えを出したので、得意な人の点だけが大きく下がり、結果の差がせまくなったから。",
+    7: "働く人に大学の学位があるか、そして、その人がどれだけ長くその銀行で働いてきたか"
+  }, x: {
+    0: "いちばんのベテランだけ。若手はその道具をほとんど使わず、生産量も変わらなかった",
+    1: "金利、為替、石油の値段の3つで、どれも中央銀行と政府がその年ごとに話し合って決める力"
+  } },
+  "ldx7": { q: {
+    5: "IT 企業の株で、値段が毎日大きく上がったり下がったりするもの",
+    6: "契約はイーサを持つことができないので、だれかがかわりにイーサを預かり、毎日その量と置き場所を契約に知らせなければならないから。",
+    7: "郵便で送る紙の信用状を、それぞれの国の銀行が手で確かめ、品物が港に着いたあとで払うしくみ"
+  }, x: {
+    0: "暗号資産は中央銀行しか使えず、ふつうの人や会社は持てないので、経済の中では中央銀行どうしのあいだだけで回っているということ",
+    1: "匿名で使えること（だれが動かしたかわからない）と、量にかぎりがなく、いくらでも好きなだけ作れること"
+  } },
+  "ldx8": { q: {
+    1: "店だけで売られ、遊ぶたびに毎回お金を払わなければならないゲーム",
+    4: "すべてのアイテムがただになるので、だれもお金を使わなくてよくなる。",
+    6: "ルートボックスはただなので、調査に答えた人は本当はお金を使っておらず、研究者が見つけた関係は、データの集め方や数え方のまちがいから生まれたものにすぎないから。",
+    7: "いいえ。2005年賭博法はすべてのゲームをギャンブルとみなすので、ルートボックスはすべて禁止で、会社はすぐにゲームから取り除かなければならない"
+  }, x: {
+    0: "アメリカ政府がゲームの通貨と米ドルのあいだの為替の値を法律で決め、それを使って毎年すべての品物の値を国が計算して発表した",
+    1: "ゲームへの支出はすべて無害だと証明するから。ルートボックスでもほかの購入でも、害はないことになる"
+  } },
+  "ldx9": { q: {
+    0: "見る人と聞く人みんなが毎週行う投票の結果",
+    2: "ネットの会社は作り手にお金を払うべきでないという考え方のこと。",
+    4: "国の放送を管理している政府",
+    5: "すべての広告の禁止と、無料で使っている利用者からも毎月の料金をかならずとること",
+    6: "ふつうの店の棚にはかぎりがないので、ネットの店よりも多くの作品を置けるが、客がそれを見るだけで買わずに帰ってしまうだけだから。",
+    7: "録音をやめて、曲をつくるのは趣味だけにし、ほかの仕事でかせいで暮らす。ネットの曲は消してもらう"
+  }, x: {
+    0: "ヒットがもうないから。ネットではどの作品も同じくらい売れるので、さがす手間はもういらず、おすすめも検索もなくてよい",
+    1: "だれにも影響がない。作品は数年でみんなに忘れられるので、著作権の長さは何も変えない"
+  } },
+  "ldx10": { q: {
+    0: "工場で一緒に働き、作った物をみんなで分け合うこと",
+    4: "お金を払うのは法律で禁じられているので、会社が寄付したくてもできない。",
+    6: "維持する人が会社からのお金をすべてことわったので、寄付が集まらず、自分たちの空いた時間だけでずっと続けていたから。会社の側は払うつもりだった。",
+    7: "年に1度の公開は法律で禁じられているので、1番めのチームは変更をまったく出すことができず、利用者もいないので、バグを見つけることもできないから"
+  }, x: {
+    0: "1つの会社がすべてのコードを持ち、少数の人が閉じた部屋で作り、年に1度だけ完成品を出す",
+    1: "法律で強いられるから。使っていない家や車は、持ち主がだれであっても、ほかの人に貸さなければならないと決まっている"
+  } },
+  "ldx11": { q: {
+    0: "買うときにかかる税と、登録の手数料だけ",
+    2: "ほとんどの国でガソリンを売ることが法律で禁じられたから。",
+    4: "車は毎年少しずつおそくなるので、道路がまたすぐに車でうまるから。",
+    6: "市が平日に中心部へのすべての道を閉じたので、運転する人は家にいるか歩くしかなく、料金の高さとは関係なく、車での移動そのものがまったくできなくなったから。",
+    7: "だれも変化に気づかないので、支持ははじまる前とまったく同じままで、何か月たってもほとんど動かない"
+  }, x: {
+    0: "人の運転がいつも安全で、自動運転の車の数字は会社が出したものなので信じられず、どの市でも同じ結果になるはずなので、この研究はまったく無視してよい",
+    1: "何も変わらなかった。運賃も座席のうまり方も、規制緩和の前とそのままだった"
+  } },
+  "ldx12": { q: {
+    0: "GDP は農場と工場だけを数え、お店やサービスの値打ちはまったく数えないから。",
+    2: "だれも技術をはかれないので、生産性の数字が毎年まったく変わらないこと。",
+    4: "ゼロとし、値段をまったく数えないことにする",
+    5: "技術の進歩が止まってしまい、新しい道具や機械がまったく出なくなった。",
+    6: "生産性の伸びはまったくにぶっておらず、統計がまちがっているだけで、説明すべきことはもともと何もなかったから。",
+    7: "アプリはだれにとっても価値がない。1か月やめても人々は平気で、そのまま二度と使わなくなった人も多かったので、評価はもともとゼロだったから"
+  }, x: {
+    0: "完全に消える。IT 機器の本当の伸びを正しく入れると、2004年のあとのにぶりはすべてなくなってしまい、むしろ速くなるから",
+    1: "幸福も分極もはっきり上がった。ただし、時事のニュースの知識はまったく変わらなかった"
+  } },
+  "ldx13": { q: {
+    3: "ATM が何十年も法律で禁じられていて、銀行が実際には使えなかったから。",
+    6: "AI は法律のせいでまだ会社で使えないので、どの作業をコンピューターがするかという枠組みは、この40年とまったく同じままで、何もひっくり返らないから。いすの例も作業の決まりも、AI とは関係がない。",
+    7: "賃金がほかのどの仕事よりいつも高く、時間も決まっていて、働く人が自由に休めないこと"
+  }, x: {
+    0: "農業へ。1980年のあと土地がとても安くなったので、新しい仕事の賃金は、なくなった中くらいの技能の仕事とほぼ同じで、格差は変わらなかった"
+  } },
+  "ldx14": { q: {
+    0: "みんなが同じ給料になり、高い給料の仕事も低い給料の仕事もすべてなくなっていくこと。",
+    5: "国が持っていて、法律でほかの会社との競争から守られている会社だけ",
+    6: "大学を出た人の稼ぎがもっと大きく下がったので、モデルはこの時期みんなが損をすると見ていて、高校だけの人の21％の下がりは、むしろ予想より小さかったから。技術はその人たちの作業を置きかえておらず、ふしぎなことは何もない。"
+  }, x: {
+    1: "35から53へ、18ポイント広がった"
+  } }
+});
