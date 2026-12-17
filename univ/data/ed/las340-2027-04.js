@@ -1046,3 +1046,236 @@
   Object.entries(D).forEach(([u, v]) => { map[u] = Object.assign({}, v.f, { hw: { rd: v.rd, px: v.px, pm: PM }, hwj: { rd: v.rdj, px: v.pxj, pm: PM } }); });
   TW_EDF(ID, ED, map); TW_EDR(ID, ED, pick('r'), pick('rj')); TW_EDW(ID, ED, pick('w'), pick('wj')); TW_EDX(ID, ED, pick('x'), pick('xj')); TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las340', '2027-04', {
+  "las340u1": { q: {
+    2: "Memory never changes once it is stored, so a story is played back the same way every single time",
+    4: "They make memory much slower, because every story has to be checked against a list first"
+  }, x: {
+    0: "Only children dropped the ghosts after many retellings, while teachers kept every ghost exactly as it was in the original",
+    2: "It moves permanently into working memory and can never be changed again, however many times it is recalled"
+  } },
+  "las340u2": { q: {
+    0: "Memories of light bulbs and camera flashes that people saw as small children",
+    1: "Confidence fell to zero, while the accounts themselves stayed exactly the same over the years",
+    2: "Erases them quickly, so that strong feelings leave almost nothing behind"
+  } },
+  "las340u3": { q: {
+    0: "By their clothes and jewelry, which had not been damaged in the fall",
+    1: "Tell the students that exams are not important at all, so they should forget about them and simply trust her new method instead",
+    2: "Memory got worse after the training, because the method confused people and made them forget words",
+    3: "Write everything on paper many times and read the list aloud until you know it by heart"
+  } },
+  "las340u4": { q: {
+    0: "Everyone shares one brain, so a whole nation remembers in exactly the same way",
+    1: "Forgetting on purpose, so that the group keeps only what it likes",
+    4: "Nothing changes; each remembers just as much alone"
+  }, x: {
+    0: "With a DNA test of each teen's ancestors; teens whose families came from older places were happier, while what they knew of family stories made no difference at all to their well-being or identity"
+  } },
+  "las340u5": { q: {
+    0: "They are the same thing: both mean the memories that a family keeps alive in everyday talk and passes on for only a few generations",
+    1: "It is not marked at all, and is an ordinary working day",
+    2: "History has no meaning at all, so the dates and names are chosen by chance and can safely be ignored",
+    3: "Wait another twenty years, when the memory will be clearer and the last witnesses will have had more time to think it all over calmly and quietly",
+    4: "\"China does not remember the war any more, so any date is fine; we should simply pick August 15 because it is the easiest date for everyone to remember.\""
+  }, x: {
+    0: "The people had voted to end the war in a national election held that summer, so the Emperor was only announcing their decision to the Allied countries and to the rest of the world",
+    1: "As the day Korea’s long war with China finally ended, a gift simply given by the great powers that Koreans should accept with thanks and then put behind them"
+  } },
+  "las340u6": { q: {
+    0: "Only cemeteries, where the dead of a nation are buried and where families go to visit them once each year",
+    1: "It has never been a World Heritage site at all, because the city decided in 1966 to keep it only as a small local park for the people of Hiroshima",
+    3: "Old memories never fade, so they must be stored somewhere new"
+  }, x: {
+    0: "Buildings have no connection with memory at all, so old ones should be restored to look brand new again, or simply torn down and replaced whenever that is cheaper for the city",
+    1: "Monuments should be moved indoors to museums to protect them, and any ruin should be fully rebuilt with new materials so that visitors can see exactly how it first looked"
+  } },
+  "las340u7": { q: {
+    0: "A board game played with small stones, popular with children in German towns after the war",
+    1: "It was painted gold and moved to the center of the town square",
+    2: "It has no names, only a tall white statue of three soldiers",
+    3: "Ask the national government to choose a name for them and pay for the plate, then place it in front of the city hall where everyone can see it"
+  }, x: {
+    0: "By military rank, with officers at the top, so that the most important soldiers are seen first by visitors and the names look orderly"
+  } },
+  "las340u8": { q: {
+    0: "Amnesty is automatic for every applicant who appears before the committee, whatever they say or hide about the crime, because the Act forgives all acts committed before 1994",
+    1: "That no civilians died on Jeju at all, and that every death recorded on the island in those years was caused by illness, hunger or the bad weather of the winters, so no apology was needed from anyone at all",
+    2: "Only courts can remember, and all other public groups should stay silent",
+    3: "They wrote the new laws themselves and voted on them in the national parliament",
+    4: "It was kept secret, and no one outside could see what it did"
+  }, x: {
+    0: "Past truth; present truth; future truth; eternal truth, ordered by how far each one of them reaches forward through time",
+    1: "\"A need to forget the past so that no one is blamed, a need to move on quickly without looking back, and a need for punishment of every offender\""
+  } },
+  "las340u9": { q: {
+    0: "They are too short to cover the history of other countries properly",
+    1: "It came out in 1945, the year the war ended, as the very first step of peace between the two countries, long before any other joint project in the world",
+    2: "A dictionary of historical words in Japanese only, written by one government for use in its own schools",
+    3: "They skip difficult events completely and write only about trade"
+  }, x: {
+    0: "They avoid the twentieth century completely and cover only ancient and medieval times, so that no government could ever object to anything written in them, and they are used in every school",
+    1: "The two books are word for word the same, because the German publisher simply copied the whole joint textbook into its own national edition and changed only the cover"
+  } },
+  "las340u10": { q: {
+    0: "Memorizing dates by speaking them aloud many times a day",
+    1: "Doctors for survivors who give free care at the city hospital each week",
+    2: "No prize was given at all in 2024, so she should remove the whole paragraph; it matters because the course is about real events only and not about imagined ones",
+    3: "Gye, a kind of savings club",
+    4: "Stumbling stones placed in front of the homes where survivors once lived in Europe"
+  }, x: {
+    0: "Testimony is no longer needed because everyone in the world now agrees, so the organization will close and the museums will tell the story instead of the survivors",
+    1: "A secret recording made without the narrator’s knowledge, so that their words come out natural and unplanned, and no consent is needed from anyone"
+  } },
+  "las340u11": { q: {
+    1: "They did not survive; every copy was burned, and they were rewritten from memory later",
+    2: "Keep one copy only, in the king's own palace, so that it is easy to protect",
+    3: "The historian obeyed the king and left the fall out of the record, so no one learned about it until much later, when a servant wrote it down in a private diary at home",
+    4: "All copies were sent to Japan for safekeeping after the invasions, and kept together in a single archive there so that they would be easier to manage"
+  }, x: {
+    0: "Kings wrote them carefully for future readers, so every line was checked again and again to make sure later generations would see the past clearly and think well of the kingdom and its rulers",
+    1: "The historians burned all the records of Qi so that the murder would never be known, and the ruler's name was forgotten for centuries until a later king found a single copy"
+  } },
+  "las340u12": { q: {
+    0: "No one may be searched by name at all in Europe, and all search engines must stop showing any person's name in their results from now on",
+    1: "Yes. The newspaper must delete the article everywhere, and every other website that ever copied it must also take it down at once, including the old printed archives",
+    2: "Search engines are perfect, so societies no longer need to forget anything",
+    3: "It made searching much slower, so forgetting became even more common than before"
+  } },
+  "las340u13": { q: {
+    0: "There was no difference between objects people photographed and objects they only looked at",
+    1: "Deleting old photos from a phone to free up space for all the new ones",
+    2: "Take many photos quickly without looking, then delete most of them later, since the camera will remember the painting for her and she can study it at home",
+    3: "It makes events feel much longer, because each one is seen twice over by us",
+    4: "Never take photos at all, since every single photo weakens our own memory"
+  }, x: {
+    0: "Records are far too few, so the memex would print more books and send a copy of every new book to every home and library in the country, so that nothing would ever be lost or forgotten",
+    1: "Neither, because all memories fade equally after a week, whatever was done with them during that time or however carefully they were studied"
+  } },
+  "las340u14": { q: {
+    0: "He had no memory at all, so every day began completely empty for him",
+    1: "As useless, a simple failure of the brain that should always be fixed with training",
+    2: "South Africa, which forbade all public hearings about apartheid and never spoke about the past again, so the country stayed peaceful forever after and no law ever reopened the question",
+    3: "She could remember nothing at all that happened after her childhood"
+  }, x: {
+    0: "History should be abolished completely, because animals are happy only because they have no schools, no books and no past to study, and people should live like them",
+    1: "Monumental history, which looks for great examples to imitate and honours the great people and deeds of the past in public",
+    2: "Only distraction and lack of sleep; good students never forget anything they study, so forgetting is always a failure of effort that should be fixed with more practice and better habits"
+  } }
+}, {
+  "las340u1": { q: {
+    2: "記憶は一度しまうと変わらず、録画のように毎回まったく同じ形で再生される",
+    4: "記憶をとてもおそくし、思い出すのに前よりずっと時間がかかるようにする"
+  } },
+  "las340u2": { q: {
+    0: "小さいころに見た電球やカメラのフラッシュの光についての、子どもの記憶",
+    1: "話はまったく変わらなかったのに、確信はゼロになるまで下がっていった",
+    2: "感情は記憶にまったく影響せず、強い気持ちでも何も変わらない"
+  }, x: {
+    0: "179人全員が一字一句同じ話をしたので、彼はそれを、みんなが同じ新聞の同じ記事を読んでそのまま覚えていただけの証拠と見た"
+  } },
+  "las340u3": { q: {
+    0: "着ていた服やかざりで、くずれてもそれは残っていたから",
+    1: "試験はまったく大事ではないと生徒に言い、試験のことは忘れて、新しい方法だけを信じるようにすすめる",
+    2: "方法はまったく効かず、訓練のあとも思い出せる数は約26のままだった",
+    3: "すべてを紙に何度も書き、声に出して読んで、そらで言えるまでくり返す",
+    4: "練習がまったくいらず、一度聞けばだれでもすぐに使えるから"
+  }, x: {
+    0: "別の演説でも同じ背景は二度と使わず、できるだけ人が多くにぎやかで、とても広い場所を毎回えらぶようにする"
+  } },
+  "las340u4": { q: {
+    0: "歴史家だけが本当の記憶を持ち、ふつうの人は何も覚えていないという意味",
+    1: "脳の手術の一種で、ある人の記憶を別の人の頭へうつしかえること",
+    3: "「第一次世界大戦の兵士の脳を調べた医者で、記憶は一人ひとりの頭の中だけにあると示した。彼は長く生き、戦争のあとも静かに大学で研究を続けて亡くなった」",
+    4: "何も変わらず、ひとりでもいっしょのときと同じだけ覚えている"
+  }, x: {
+    0: "国の歴史の試験の点数で測った。家族の歴史の知識は何も関係がなく、心の健康や自分らしさの確立は、家族のお金の多さと住んでいる町の大きさ、それに親の仕事の種類だけで決まっていた"
+  } },
+  "las340u5": { q: {
+    0: "同じもので、どちらも家族がふだんの会話の中で覚えていて、数世代のあいだだけ口で伝えていき、あとは消えていく記憶のこと",
+    2: "祝日はすべてなくすべきで、国ごとの日付や名前のちがいには、とくに意味はなく、気にしなくてよい",
+    3: "記憶がもっとはっきりする20年後まで待ち、そのあいだに最後の証人たちがゆっくり考えて、自分の話をきれいにまとめられるようにする",
+    4: "「中国は戦争をもう覚えていないので、日付はいつでもいい。みんなにとっていちばんわかりやすい8月15日に、とくに説明なしでそのまま決めてしまおう」"
+  }, x: {
+    0: "国民がその夏の全国の選挙で戦争をやめると決めたので、天皇はその選挙の結果を連合国とアジアの国々にそのまま伝えるだけだと、放送ではっきり言ったこと",
+    1: "韓国と中国の長い戦争がやっと終わった日として、大国からただあたえられた贈り物で、感謝して受けとり、もう忘れてよいものとして"
+  } },
+  "las340u6": { q: {
+    0: "国の死者がうめられ、家族が毎年一度だけ花を持って訪れる、古い墓地のことだけを指す",
+    1: "一度も世界遺産になっていない。市は1966年に、広島の人のための小さな地元の公園としてだけ残すと決めたから",
+    2: "過去はもう大事でなく、古いものは自然にくずれるにまかせればよい"
+  }, x: {
+    0: "建物は記憶とまったく関係がないので、古い建物は新品のように見えるよう修復するか、そのほうが安ければ、すぐにこわして新しく建てかえればよい",
+    1: "守るために記念物はすべて博物館の中に移し、廃墟はもとの姿が見えるように、すべて新しい材料を使って、推測もまじえて完全に建てなおす"
+  } },
+  "las340u7": { q: {
+    0: "城を建てるときに使う大きな石のこと。町でいちばん古い城の、土台の下に深くうめられている四角い石",
+    1: "金色にぬられて、町の広場の中心に移された",
+    2: "名前がなく、兵士の高く白い像だけがある",
+    3: "国の役所に名前をえらんでもらい、板のお金もすべて国に出してもらって、いちばん目立つ市役所の正面の入り口の前におく",
+    4: "だれかにぬすまれてしまい、町の人はそれをさがしていた"
+  }, x: {
+    0: "階級の順に、将校をいちばん上にならべる。いちばん大事な兵士の名前が、訪れる人の目にまず入るように",
+    1: "雨で名前がだんだん消えていくように。真ちゅうはやわらかい金属で、時がたつと自然に土にかえっていき、あとに何も残らないから"
+  } },
+  "las340u8": { q: {
+    0: "話の一部を話しただけでお金がもらえ、だれが命令したかをかくしても、1994年より前の行為なので恩赦は自動的にみとめられる",
+    1: "武装した蜂起の側だけが人を殺していて、国の軍や警察はだれも殺していなかったと明らかにしたので、国はだれにも謝罪せず、調べもすぐに終わった",
+    3: "被害者が自分たちで新しい法律を書き、国会で投票して決めた",
+    4: "すべてが秘密で、だれも中で何をしているか見られなかった"
+  }, x: {
+    0: "法の真実、科学の真実、宗教の真実、政治の真実。それぞれを担当して調べる国の役所がちがっている"
+  } },
+  "las340u9": { q: {
+    0: "本が短すぎて、ほかの国のことを書く場所がないから",
+    1: "戦争が終わった1945年に、2つの国の平和の最初の一歩として、もう出ていた。世界のほかのどの取り組みよりずっと早かった",
+    2: "1つの政府が自分の国の学校のために、日本語だけでつくった歴史のことばの辞書"
+  }, x: {
+    0: "20世紀をまったくあつかわず、古代と中世だけを書いているので、どの政府も反対することがなく、どの国の学校でも教育課程にそのまま使われている",
+    1: "2冊はことばまでまったく同じで、ドイツの出版社が共通の本をそのまま写し、表紙と題名だけを変えて国の教科書として出していた"
+  } },
+  "las340u10": { q: {
+    0: "口と歯の歴史。人の口や歯の病気の長い歴史を調べる学問",
+    1: "博物館の入り口で切符を売り、訪れた人に道の案内をする係の人",
+    2: "原爆のあとの医療を長く続けたことで、赤十字にあたえられた。この科目は医療と病院の歴史をあつかうので、その点がとても大事だ",
+    4: "真実委員会。生存者を集めて、公の場で一人ずつ話を聞く国の仕組み"
+  }, x: {
+    0: "被爆者はあと100年は自分で証言を続けられるので、次の世代が受けつぐことを急ぐ必要はまったくなく、今のまま何も変えずに続ければよいと言った"
+  } },
+  "las340u11": { q: {
+    2: "写しは1つだけにして、王の宮殿の中だけに大切にしまっておく",
+    3: "史官は王の命令に従い、落馬を記録から外したので、ずっとあとに家来の日記が見つかるまで、だれも知らなかった",
+    4: "すべての写しを、守るために日本へ送り、そこで1つの書庫にまとめてしまった。そうすれば管理がかんたんで、さがすのもずっと速くなるから"
+  }, x: {
+    0: "王が未来の読み手のためにていねいに書き、後の世の人が過去を正しく見て、王国と王たちをよく思うように、一行ずつ何度も何度も確かめたものだから",
+    1: "史官たちは、殺されないように斉の記録をすべて燃やしたので、そのできごとは何百年もだれにも知られず、のちの王が写しを見つけてやっとわかった"
+  } },
+  "las340u12": { q: {
+    0: "ヨーロッパでは、だれも名前で検索してはならず、検索エンジンはこれから人の名前をすべての結果から見せないようにする",
+    1: "はい。新聞は記事をすべての場所から消さねばならず、それを写したほかのサイトも、古い紙の保存版もふくめて、すぐに全部消す必要がある。",
+    2: "検索エンジンは完ぺきなので、社会はもう忘れる必要はない",
+    3: "さがすのが前よりずっとおそくなり、人は前よりもずっと忘れやすくなった"
+  }, x: {
+    0: "新聞のサイトだけで効けばよく、検索エンジンのリンクはどのドメインでも、EUの中のドメインでも、そのまま残しておく"
+  } },
+  "las340u13": { q: {
+    0: "ちがいはなく、写真にとった物も見ただけの物も同じだけ覚えていた",
+    1: "体を動かす運動の一種で、重いものを肩から下ろしてしばらく休むこと",
+    2: "カメラにたよるため、絵を見ずに目を閉じてたくさんとり、あとで家で写真を見て覚えればよい。そのほうが時間がかからず楽だ",
+    3: "出来事が長くなり、何度も同じ体験をくり返すことになって、つかれる",
+    4: "食べものだけを写真にとり、それ以外のものは何も写真にしない"
+  }, x: {
+    0: "記録が少なすぎるので、メメックスは本をもっとたくさん印刷して、国中のすべての家と図書館と学校に1冊ずつ送り、何もなくならず、だれも何も忘れないようにする"
+  } },
+  "las340u14": { q: {
+    0: "記憶がまったくなく、毎朝なにも覚えていない状態で目をさましたから",
+    1: "いつも病気のしるしで、できるだけ早く治すべき脳のこわれた働きとして",
+    2: "戦争を学校で決して教えないと決めた1945年以後のドイツ。そのあとも話さないことがずっと続き、どの法律も過去を問題にせず、だれも記憶の仕事を始めず、それで平和が保たれた",
+    3: "数字だけをよく覚えていて、出来事は何も思い出せなかった人"
+  }, x: {
+    0: "歴史は完全になくすべきだ。動物が幸せなのは、学校も本もなく、学ぶべき過去がまったくないからで、人もそのように生きるべきだ",
+    2: "原因は寝不足とよそ見だけで、忘れることは完全に治せる。よく眠り、いつも集中する人は何も忘れないので、忘れることはいつもなまけた結果で、わたしたちの役に立つことはまったくないと言える"
+  } }
+});
