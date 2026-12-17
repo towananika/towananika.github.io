@@ -84,10 +84,14 @@ function newEntry(ch, acct, from, since, v, by) {
   marks(e, v);
   return e;
 }
+// こちらへの反応（いいね・返信・リポスト等）がある相手。BTC関連などテーマが違っても解除の順番に入れず、フォローを残す
+// （2026-12-17 本人「うちのアカウントにいいねや反応があれば、BTCってテーマはことなるけれど、それにする」）
+export const reactedOf = (e) => !!e && (e.reacted || e.from === 'react' || (e.hist || []).some((h) => (h.react || 0) >= REACT_MIN));
 function marks(e, v) {
   if (v.keep !== undefined) { if (v.keep) e.keep = true; else delete e.keep; }
   if (v.tag !== undefined) { if (v.tag) e.tag = String(v.tag).replace(/^#/, '').slice(0, 20); else delete e.tag; }
   if (v.mutual !== undefined && v.mutual !== null) e.mutual = !!v.mutual;
+  if (v.reacted !== undefined) { if (v.reacted) e.reacted = true; else delete e.reacted; }
   if (e.keep && e.state === 'cand') { e.state = 'watch'; e.next = addDays(kstDay(), NEXT_DAYS); }
 }
 
@@ -155,7 +159,7 @@ export async function mark(p, ch, acct, v) {
   if (!e) throw new Error('not found: ' + acct);
   marks(e, v || {});
   await putDoc(p, doc);
-  return { ok: true, acct: e.acct, keep: !!e.keep, tag: e.tag || '', mutual: e.mutual };
+  return { ok: true, acct: e.acct, keep: !!e.keep, tag: e.tag || '', mutual: e.mutual, reacted: reactedOf(e) };
 }
 export async function remove(p, ch, acct) {
   ch = chOf(ch);
@@ -269,7 +273,7 @@ function rowHtml(r) {
   const a = r.e ? r.e.acct : r.it.acct;
   const base = `data-p="${esc(r.p)}" data-ch="${esc(r.ch)}" data-a="${esc(a)}"`;
   const head = `<a class="ac" href="${esc(profUrl(r.ch, a))}" target="_blank" rel="noopener">${esc(a)}</a><span class="act">${esc(chName(r.p, r.ch))}</span><span class="fcs fcs-${r.kind}">${esc(L[r.kind])}</span>` +
-    (r.e?.keep ? `<span class="fcs fcs-keep">${tr('解除しない', '언팔로우 안 함')}</span>` : isOwn(a) ? `<span class="fcs fcs-keep" title="${tr('Remitech で運営するアカウント同士は解除しない', 'Remitech 운영 계정끼리는 언팔로우하지 않음')}">${tr('運営アカウント（解除しない）', '운영 계정(언팔로우 안 함)')}</span>` : '') + (r.e?.tag === 'btc' ? `<span class="fcs fcs-btc">${tr('BTC関連', 'BTC 관련')}</span>` : '') + (r.e?.mutual === false ? `<span class="fcs">${tr('フォローされていない', '맞팔 아님')}</span>` : '');
+    (r.e?.keep ? `<span class="fcs fcs-keep">${tr('解除しない', '언팔로우 안 함')}</span>` : isOwn(a) ? `<span class="fcs fcs-keep" title="${tr('Remitech で運営するアカウント同士は解除しない', 'Remitech 운영 계정끼리는 언팔로우하지 않음')}">${tr('運営アカウント（解除しない）', '운영 계정(언팔로우 안 함)')}</span>` : '') + (r.e?.tag === 'btc' ? `<span class="fcs fcs-btc">${tr('BTC関連', 'BTC 관련')}</span>` : '') + (reactedOf(r.e) ? `<span class="fcs fcs-watch" title="${tr('こちらにいいね・返信などの反応がある。テーマが違っても解除しない', '우리에게 좋아요·답글 등 반응이 있음. 테마가 달라도 언팔로우 안 함')}">${tr('反応あり', '반응 있음')}</span>` : '') + (r.e?.mutual === false ? `<span class="fcs">${tr('フォローされていない', '맞팔 아님')}</span>` : '');
   if (r.kind === 'off') {
     const e = r.e, F = FROM();
     const info = e ? `${esc(F[e.from] || '')} ${md(e.since)}` : tr(`${md(r.it.date)} にフォロー`, `${md(r.it.date)}에 팔로우`);
@@ -294,7 +298,7 @@ function rowHtml(r) {
   if (e.note) parts.push(esc(e.note));
   const btns = e.state === 'gone'
     ? `<button type="button" class="logbtn sm dng" data-fc="del" ${base} title="${tr('記録から消す', '기록에서 지우기')}">×</button>`
-    : `<button type="button" class="logbtn sm" data-fc="open" ${base}>${tr('点検', '점검')}</button><button type="button" class="logbtn sm" data-fc="keep" data-v="${e.keep ? '' : '1'}" ${base} title="${tr('Remitech の運営アカウント同士など、解除しない相手', 'Remitech 운영 계정끼리 등 언팔로우하지 않는 상대')}">${e.keep ? tr('解除しないを外す', '언팔로우 안 함 해제') : tr('解除しない', '언팔로우 안 함')}</button>${r.kind === 'cand' ? `<button type="button" class="logbtn sm pri" data-fc="gone" ${base}>${tr('解除した', '언팔로우함')}</button>` : `<button type="button" class="logbtn sm" data-fc="gone" ${base} title="${tr('点検の前に解除したとき', '점검 전에 언팔로우했을 때')}">${tr('解除', '언팔로우')}</button>`}<button type="button" class="logbtn sm dng" data-fc="del" ${base} title="${tr('記録から消す', '기록에서 지우기')}">×</button>`;
+    : `<button type="button" class="logbtn sm" data-fc="open" ${base}>${tr('点検', '점검')}</button><button type="button" class="logbtn sm" data-fc="keep" data-v="${e.keep ? '' : '1'}" ${base} title="${tr('Remitech の運営アカウント同士など、解除しない相手', 'Remitech 운영 계정끼리 등 언팔로우하지 않는 상대')}">${e.keep ? tr('解除しないを外す', '언팔로우 안 함 해제') : tr('解除しない', '언팔로우 안 함')}</button><button type="button" class="logbtn sm" data-fc="reacted" data-v="${e.reacted ? '' : '1'}" ${base} title="${tr('こちらの投稿にいいね・返信・リポストなどをくれた相手。BTC関連でも解除の順番に入れない', '우리 게시물에 좋아요·답글·리포스트 등을 준 상대. BTC 관련이어도 언팔로우 순서에 넣지 않음')}">${e.reacted ? tr('反応ありを外す', '반응 있음 해제') : tr('反応あり', '반응 있음')}</button>${r.kind === 'cand' ? `<button type="button" class="logbtn sm pri" data-fc="gone" ${base}>${tr('解除した', '언팔로우함')}</button>` : `<button type="button" class="logbtn sm" data-fc="gone" ${base} title="${tr('点検の前に解除したとき', '점검 전에 언팔로우했을 때')}">${tr('解除', '언팔로우')}</button>`}<button type="button" class="logbtn sm dng" data-fc="del" ${base} title="${tr('記録から消す', '기록에서 지우기')}">×</button>`;
   const open = OPEN === `${r.p}|${r.ch}|${keyOf(a)}`;
   const form = open ? `<form class="logf item-edit" data-fc-form ${base}><div class="row">` +
     `<label>${tr('いちばん新しい投稿の日', '가장 최근 게시물 날짜')}<input type="date" name="lastPost" value="${esc(e.lastPost || '')}"></label>` +
@@ -312,7 +316,7 @@ export function renderCheck(el, docs, regs) {
   cnt.todo = (cnt.wait7 || 0) + (cnt.unf || 0) + (cnt.cand || 0) + (cnt.due || 0); cnt.all = all.length;
   // 解除の順番：非アクティブ・返さない → BTC（フォローされていない人から）→ フォローされていない
   const pri = (r) => (['unf', 'cand'].includes(r.kind) ? 0 : r.e?.tag === 'btc' ? (r.e.mutual === false ? 1 : 2) : 3);
-  const inOrder = (r) => !['gone', 'wait7', 'off'].includes(r.kind) && !r.e?.keep && !isOwn(r.e?.acct || r.it?.acct) && (['unf', 'cand'].includes(r.kind) || r.e?.tag === 'btc' || r.e?.mutual === false);
+  const inOrder = (r) => !['gone', 'wait7', 'off'].includes(r.kind) && !r.e?.keep && !(reactedOf(r.e) && !['unf', 'cand'].includes(r.kind)) && !isOwn(r.e?.acct || r.it?.acct) && (['unf', 'cand'].includes(r.kind) || r.e?.tag === 'btc' || r.e?.mutual === false);
   cnt.order = all.filter(inOrder).length;
   const pick = FILTER === 'all' ? all : FILTER === 'todo' ? all.filter((r) => ['wait7', 'unf', 'cand', 'due'].includes(r.kind))
     : FILTER === 'order' ? all.filter(inOrder).sort((a, b) => pri(a) - pri(b) || (a.e?.since || '').localeCompare(b.e?.since || ''))
@@ -358,6 +362,7 @@ export function bindCheck(el, redraw) {
       else if (act === 'gone') await unfollow(p, ch, a, { from: b.dataset.from || 'fb', by: 'owner' });
       else if (act === 'del') await remove(p, ch, a);
       else if (act === 'keep') await mark(p, ch, a, { keep: !!b.dataset.v });
+      else if (act === 'reacted') await mark(p, ch, a, { reacted: !!b.dataset.v });
       await redraw(true);
     } catch (err) { b.disabled = false; b.title = err.message || tr('保存できませんでした', '저장하지 못했습니다'); b.classList.add('dng'); }
   });
