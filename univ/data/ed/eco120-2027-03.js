@@ -625,3 +625,234 @@
   TW_EDG(ID, ED, ['Analyze how losses, ownership, effort and past costs pull our choices, and judge when to stop, keep or let go', 'Identify framing, anchors, chance errors and overconfidence in real decisions, and test a claim against independence and base rates', 'Use fairness, social proof, present bias and defaults to explain choices and design better ones', null],
     ['損・所有・手間・すでに払ったコストが選択をどう引っぱるかを分析し、やめる・続ける・手ばなすのはいつかを判断できる', '実際の決定の中のフレーミング・アンカー・偶然についての誤り・自信過剰を見分け、独立性と基準率で主張をたしかめられる', '公平さ・社会的証明・現在バイアス・デフォルトを使って選択を説明し、よりよい選択を設計できる', null]);   // 学習目標の言い方を上げる（2026-12-12 カード「目標の言い方も上げる」。前の版の学生には前の目標）
 })();
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('eco120', '2027-03', {
+  "lep1": { q: {
+    2: "Never invest at all, so that you never have to feel any loss.",
+    3: "Because losing stocks always recover in the end, so holding them longer is the safer and smarter choice for every patient investor",
+    4: "Present bias: customers care much more about today's bill than about any points they might use in the future"
+  }, x: {
+    0: "Neither of them can feel anything about money, because happiness depends only on health and friends, not on wealth or changes in it",
+    1: "Compound interest: small gains grow into very large ones when they are added up over many years",
+    2: "It removes all risk from investing, because a stock that falls 20 percent will always be sold before it can fall any further"
+  } },
+  "lep2": { q: {
+    0: "Facts themselves change over time, so old numbers stop being true.",
+    1: "Because tax is already included in the $9.99 price.",
+    3: "Because doctors secretly change the facts between the two versions, so people are really choosing between two different treatments",
+    4: "Because the law requires gyms to describe every discount as a possible loss in their ads"
+  }, x: {
+    0: "Program A' is actually much worse than Program A, so people are right to choose differently, and the frame has nothing at all to do with it",
+    1: "Avoid both products forever, since any company that uses numbers on its labels must be hiding something"
+  } },
+  "lep3": { q: {
+    1: "Because calendars are often wrong about the dates of each month.",
+    3: "Because banks close for a whole week every year, so people want their money before the bank shuts its doors",
+    4: "Delete all study materials and videos from the phone, so that there is nothing left to study or watch tonight, and go to bed early"
+  }, x: {
+    0: "Skip old sources like this completely, since any book that contains prejudice cannot teach us anything useful about economics, people or how they make choices",
+    1: "Only large purchases matter, because small daily spending is too small to change anything in a lifetime"
+  } },
+  "lep4": { q: {
+    1: "Banks lending money to people who want to buy houses",
+    2: "A larger group with many more members in it",
+    3: "Because crowds are always wrong, so whatever many people do is almost certainly a mistake that we should always avoid",
+    4: "Always join the longest line in town, because a long line is the best and clearest proof that the food is good and worth the wait"
+  }, x: {
+    0: "The ultimatum game: people rejected unfair offers for tulip bulbs, so the sellers had to keep lowering their prices until nobody bought them",
+    1: "Never let groups decide anything at all, since crowds are always less intelligent than the people in them, and let the teacher choose the plan alone instead"
+  } },
+  "lep5": { q: {
+    0: "Refusing to buy anything until the price falls a lot",
+    3: "Because $150 is always a low price for any jacket, whatever the brand, the material or the shop that sells it",
+    4: "The first number never matters, because both sides will always meet exactly in the middle in the end, whatever is said first"
+  }, x: {
+    0: "It cannot be solved with the numbers given in the puzzle, so any answer is just a guess",
+    1: "Present bias: people pray to the gods now and then forget their vows later on"
+  } },
+  "lep6": { q: {
+    3: "So that the experiment would be quick and simple, and the students could leave the classroom early after the mugs were handed out",
+    4: "Because people simply forget that they have a new sofa after a few weeks in the house with it"
+  }, x: {
+    0: "The mugs were worth nothing at all, so neither report tells us anything about value or ownership",
+    1: "It means that only laws decide what things are worth, so our feelings about owning something play no part in their value at all"
+  } },
+  "lep7": { q: {
+    3: "Because the boxes were broken in the experiment, so the furniture they built was worse than the shop's ready-made version",
+    4: "Social proof: many other teams in the company also use their own tools, so it must be right"
+  }, x: {
+    0: "Both say that nature has no value at all, and that only the money paid in the market gives objects their worth",
+    1: "Only DIY fans value their own work, so the result for other people must be a mistake in the study"
+  } },
+  "lep8": { q: {
+    3: "Because sunk costs are always very small compared with the future costs of any project",
+    4: "Never buy tickets again in advance, and go to the concert today anyway, even while sick, so that the 30,000 won is not wasted"
+  }, x: {
+    0: "It proves that the plane was a failure from the start, so the governments should have stopped paying on the very first day",
+    1: "Social proof: many other families were also driving to the game in the blizzard, so it seemed safe"
+  } },
+  "lep9": { q: {
+    1: "A mistake on a form that must be corrected",
+    3: "Because people cannot read forms very well, so most of them never notice the tick box at all on the page",
+    4: "It shows that defaults do not work at all for saving, so the company should remove the automatic plan completely and let workers sign up only if they really want to, at whatever rate they choose"
+  }, x: {
+    0: "Advertising never changes behavior, so the active choosers were not influenced by anything at all when they made their portfolios",
+    1: "Because the law wants fewer donors in the country, so it adds as many exceptions as it can in order to reduce the number of people who give organs"
+  } },
+  "lep10": { q: {
+    1: "They give some of the money back to the proposer.",
+    3: "Because the rules of the game force them to offer at least four dollars every single time they play",
+    4: "Everyone bought two shovels at once, because they were afraid the price would go even higher later"
+  }, x: {
+    0: "It proves that people do not care about money at all when they play games in a laboratory, so the results are not real",
+    1: "Neither; only the rules of the game matter, and feelings about fairness play no part in whether a deal is accepted"
+  } },
+  "lep11": { q: {
+    3: "Because asking for the predictions first changed the amount of money given to each person, which made the whole study unfair",
+    4: "Whichever choice costs more money, since a more expensive purchase always brings more happiness to the person who pays for it"
+  }, x: {
+    0: "Hide where the money goes from the employees, so that nobody argues about which charity the boss chose, and keep the plan exactly as it is without asking anyone",
+    1: "Volunteering has already been proven useless for well-being in every study, so your friend should only give money to charity and never give time"
+  } },
+  "lep12": { q: {
+    1: "Trading costs did not matter at all for their final returns.",
+    2: "Trade as often as possible, since more trades mean more chances to win.",
+    3: "Because surveys are always wrong whenever people are asked to talk about their own skills"
+  }, x: {
+    0: "Loss aversion: people fear lotteries and losing their money, so tickets sold well only in the years when they were very cheap to buy",
+    1: "Football teams do not care about money at all, so their choices tell us nothing about any experts"
+  } },
+  "lep13": { q: {
+    1: "Because casinos secretly change the wheel after each spin.",
+    3: "Because the wheel favors red in most casinos, so long streaks of black are truly rare and should not happen",
+    4: "The chance of a girl is now zero, because the family pattern of boys is already fixed"
+  }, x: {
+    0: "Loss aversion: people refuse to accept a loss, so they keep betting on the same numbers again and again until they win back all their money",
+    1: "Only gamblers make this error, so ordinary people are safe from it in daily life"
+  } },
+  "lep14": { q: {
+    0: "A warning sign about cleaning fines",
+    1: "A big price increase on unhealthy choices, so that people cannot afford them anymore",
+    2: "Rely only on willpower, and simply try harder every single day.",
+    3: "Because people dislike flies and other insects, so open nudges that they can see are more pleasant for everyone who uses them",
+    4: "No, because the drinks are still sold in the same store, so nothing has really changed for the customers at all, whatever the shelves look like"
+  }, x: {
+    0: "Ego: the doctors wanted to feel good about themselves, so they changed the form only to look more modern to their patients",
+    1: "Read the famous 80 percent number again carefully and trust it, since it has been repeated so often by so many people",
+    2: "Double the fine for everyone who pays late, so that fear of a much bigger bill makes all of them pay on time"
+  } }
+}, {
+  "lep1": { q: {
+    2: "損をするのがこわいなら、投資はいっさいしないで、お金を家に置いておく。",
+    3: "下がった株はかならず最後にはもどるので、長く持つほうが安全で、上がった株は早く売って得を守るのがかしこいから",
+    4: "現在バイアス：客は、将来使うかもしれないポイントより、今日の料金のほうをずっと気にする"
+  }, x: {
+    0: "A のほうがしあわせ。お金が多いほど人はかならずしあわせになり、前の年とくらべた変化は、気持ちにはまったく関係がないから",
+    1: "複利：小さな得も、何年もくり返し足していくと、とても大きな得になる",
+    2: "このルールがあれば、株がかならずまた上がることが保証され、もう損をすることがなくなるから"
+  } },
+  "lep2": { q: {
+    2: "医師や専門家の言うことだけを信じて、自分では考えない。",
+    3: "人は数字をまったく読まず、説明した医師がどちらの顔をしていたか、やさしそうかどうかだけを見て決めているから",
+    4: "法律で、ジムはどの値引きも「失わない」という言い方で広告するように決まっているから"
+  }, x: {
+    0: "案 A’ は実際には案 A よりずっと悪い結果になるので、人が2つの版でちがう案を選ぶのは正しく、言い方とはまったく関係がない",
+    1: "数字の大きいほうがかならずよいので、「赤身80%」のほうを何も考えずに買う"
+  } },
+  "lep3": { q: {
+    3: "銀行は毎年1週間しまるので、人はその前にお金を手に入れておき、すぐに使えるようにしたいと考えるから",
+    4: "スマホから勉強の教材も動画も全部消して、今夜は何もしないで早くねて、明日の朝から全部まとめてやる"
+  }, x: {
+    0: "かたよりをふくむ古い原典はまったく読まない。そういう本からは、経済や人の選び方について、役に立つことは何ひとつ学べないし、時間のむだになるから",
+    1: "大きな買い物だけが大事。毎日の小さなお金は、一生で見てもあまりに小さく、暮らしを何も変えないから"
+  } },
+  "lep4": { q: {
+    3: "人の数が多いと正確に数えることができないので、何人がそれをしているかという話は、そもそもまったく当てにならず、近道にもならないから",
+    4: "行列は食べ物が安全でおいしいことのいちばん確かな証明なので、だれがならんでいても、1時間でも2時間でも待って入るべきだ"
+  }, x: {
+    0: "保有効果だけ。持ち主たちがチューリップの球根を手放したがらなかったので、売る人が少なくなり、値段がどんどん上がった",
+    1: "集団にはけっして何も決めさせず、クラスの計画は、先生がひとりで考えて最初から最後まで決め、生徒にはあとで結果だけを知らせる"
+  } },
+  "lep5": { q: {
+    0: "値段が十分に下がるまで、何も買わずに待つこと",
+    1: "ニュースでたまたまでたらめな数を見たので、怖さを感じたから。",
+    3: "150ドルという値段は、どんなブランドや材料のジャケットでも、どの国のどの店でも、いつも安い値段だと決まっているから",
+    4: "最初の数字はまったく関係がない。どちらが先に言っても、最後はかならず2人の数のちょうど真ん中で決まるものだから"
+  }, x: {
+    1: "保有効果：自分の持っている絵を高く見る"
+  } },
+  "lep6": { q: {
+    1: "どちらも、だいたい同じ約6ドルという値段を言った。",
+    2: "セールのときに、ふだんより安い値段でものを買うこと",
+    3: "実験が早く終わって、学生たちが教室から早く帰れるように、マグを配る時間をできるだけ短くし、手間をはぶくため",
+    4: "何週間かたつと、人は家に新しいソファがあることを、すっかり忘れてしまい、返すことも思いつかないから"
+  }, x: {
+    0: "マグにはそもそも値打ちがなかったので、どちらの報告からも、値ぶみについては何もはっきり分からない",
+    1: "持っても持たなくても、ものの値段はまったく変わらないということを、この法律の定義そのものがはっきり証明している"
+  } },
+  "lep7": { q: {
+    2: "何も自分の手で作らなくなり、店で買ったものしか使わなくなる。",
+    3: "実験で使った箱がこわれていて、作った家具がもともと店の完成品より悪く、使いにくかったので、だれも気に入らなかったから",
+    4: "社会的証明：会社のほかの多くのチームもみな、自分たちの道具を使っているから"
+  }, x: {
+    0: "どちらも、自然そのものにはまったく価値がなく、市場ではらうお金だけが、ものの本当の値打ちを決めると言っている",
+    1: "この研究はもともと趣味についてだけで、日曜大工をしないほかの人には、まったく当てはまらない"
+  } },
+  "lep8": { q: {
+    0: "コンコルドの開発が、はじめの予想よりずっと安くすんだから。",
+    1: "明日、仕事でかせぐ予定の新しいお金",
+    2: "もっとお金を使えば、今度こそ全部を取りもどせるか？",
+    3: "政府や会社があとで使ったお金を全部返してくれることになっているので、何も心配しなくてよいから",
+    4: "お金をむだにしないために、具合が悪くても今日は行き、埋め合わせとして次の公演のチケットももう1枚買っておく"
+  }, x: {
+    1: "社会的証明：ほかの多くの家族も吹雪の中で試合に出かけていたので、自分たちも安全だと思ったから"
+  } },
+  "lep9": { q: {
+    1: "書類のうっかりした書きまちがい",
+    3: "人は用紙の小さな文字がよく読めないので、印をつける箱があることに、そもそもほとんどの人が気づかないから",
+    4: "3%がいつも正しい掛け金の率だと示している。だから会社は何も変えず、今のデフォルトをそのままにしておけばよく、昇給のたびに率を上げる新しい計画などはまったく必要ない"
+  }, x: {
+    0: "広告は人のふるまいをまったく変えないので、自分でポートフォリオを選んだ人は、何にも影響されずに自由に決めている",
+    1: "法律は臓器の提供者をできるだけへらしたいので、例外をたくさん足して、提供する人の数を、わざと少なくなるようにしているから"
+  } },
+  "lep10": { q: {
+    3: "提案者はお金を少し失いたいと思っているので、わざと相手に多めに、4ドルか5ドルを提案するから",
+    4: "多くの人は、それは賢い商売だとほめ、店の売り上げはそのあとも冬のあいだずっと上がり続けた"
+  }, x: {
+    0: "人は実験の遊びではお金をまったく気にしないので、ことわっても損だと少しも感じていないことを証明している",
+    1: "どちらでもない。ゲームの規則だけが大事で、公平さについての気持ちは、取引にはまったく関係ない"
+  } },
+  "lep11": { q: {
+    3: "研究の前に予想を聞いたことで、配るお金の額が人によって変わってしまい、研究全体が公平でなくなり、結果が信じられなくなったから",
+    4: "値段が高いほう。お金を多く使えば使うほど、何に使ったかに関係なく、そのぶん、しあわせもかならず大きくなるから"
+  }, x: {
+    0: "計画はそのままにする。だれが寄付先を選んでも、どこに寄付しても寄付は寄付なので、社員の幸福への効果はまったく同じになるから",
+    1: "ボランティア活動は幸福にとってまったく役に立たないと、もうはっきり証明されたので、時間を使うのはやめて、お金だけを寄付するように伝える"
+  } },
+  "lep12": { q: {
+    2: "どの株を買うかは、自分の感覚をいちばん信じて、できるだけよく、毎日でも売り買いする。",
+    3: "運転のうまさはそもそもはかることができないので、だれが真ん中より上かは決められないから"
+  }, x: {
+    0: "損失回避。人は宝くじでお金を失うのをこわがるので、くじがとても安く売られている年にしか、ほとんど買わない",
+    1: "専門家は予測できるまちがいをけっしてしないので、これはその年たまたま運が悪かっただけだ"
+  } },
+  "lep13": { q: {
+    1: "ルーレットでは、黒のほうが赤よりいつも多く出るようにできているから。",
+    2: "毎朝、天気予報を読んでから傘を持つかどうか決めること",
+    3: "長い連続はカジノの規則に反するので、そうなる前に、店の人がきっとルーレットを止めるはずだと考えるから",
+    4: "確率は、赤ちゃんが生まれる曜日によって決まる"
+  }, x: {
+    0: "損失回避。人は損をこばむので、なくしたお金を全部取りもどすまで、同じ数に何回もくり返し賭けを続けてしまう",
+    1: "出生率は国の法律によって毎月変わるので、男たちの心配はじつは正しかった"
+  } },
+  "lep14": { q: {
+    1: "体に悪いものに、大きな値上げや重い税をかけること",
+    2: "意志の力だけにたより、毎日もっと強く、自分に厳しくがんばるようにする。",
+    3: "人はハエや虫がきらいなので、目に見える形のナッジのほうが、使う人みなにとって気持ちがよいから"
+  }, x: {
+    0: "エゴ。医者たちが自分たちをよく感じたくて、用紙を新しく見せただけで、死亡率が下がったこととはまったく関係がなかった",
+    1: "有名な80%という数字を何度もよく読んで、多くの人が同じことを言っているので、そのまま信じる",
+    2: "期限にはらわない人がこわがるように、来月から市に住むすべての人の罰金を、いっせいに2倍にする"
+  } }
+});
