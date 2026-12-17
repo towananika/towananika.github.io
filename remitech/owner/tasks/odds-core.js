@@ -144,7 +144,7 @@ export const minLevel = (...ls) => LVS[Math.min(...ls.filter(Boolean).map((l) =>
 export function trustOf(list, get = SRC.model) {
   const e = (list || []).filter((x) => x && x.res && get(x) !== null);
   const n = e.length;
-  if (!n) return { n: 0, exp: 0, act: 0, avg: null, rate: null, lo: 0, hi: 1, calib: null, skill: null, level: 'low', why: 'none' };
+  if (!n) return { n: 0, exp: 0, act: 0, avg: null, rate: null, lo: 0, hi: 1, calib: null, skill: null, level: 'low', why: 'none', score: 0 };
   const ps = e.map((x) => Math.min(Math.max(get(x) / 100, 0), 1)), ys = e.map((x) => (x.res.fb ? 1 : 0));
   const exp = ps.reduce((a, b) => a + b, 0), act = ys.reduce((a, b) => a + b, 0), avg = exp / n, rate = act / n;
   const [lo, hi] = wilson(act, n);
@@ -156,7 +156,8 @@ export function trustOf(list, get = SRC.model) {
   else if (calib !== 'ok') { level = 'low'; why = calib; }
   else if (n >= TRUST_HIGH_N && skill !== null && skill > 0.02) { level = 'high'; why = 'good'; }
   else { level = 'mid'; why = n < TRUST_HIGH_N ? 'some' : 'flat'; }
-  return { n, exp, act, avg, rate, lo, hi, calib, brier, skill, level, why };
+  const t = { n, exp, act, avg, rate, lo, hi, calib, brier, skill, level, why };
+  return { ...t, score: trustScore(t) };
 }
 export function trustSet(items) {
   const out = {};
@@ -173,5 +174,23 @@ export function rowTrust(m, x, T = m && m.trust) {
   const sys = T[src][x.ch === 'IG' ? 'IG' : 'X'];
   const sure = src === 'model' && m ? predict(m, x).sure : null;
   // 全体より高くはしない（全体が「低」なら1人も「低」）
-  return { level: minLevel(sys.level, T[src].all.level, sure), src, sys: LVN[T[src].all.level] < LVN[sys.level] ? T[src].all : sys, sure };
+  const sureScore = src === 'model' && m ? Math.round(Math.min(predict(m, x).n / TRUST_HIGH_N, 1) * 100) : null;
+  const score = Math.min(sys.score, T[src].all.score, ...(sureScore === null ? [] : [sureScore]));
+  return { level: minLevel(sys.level, T[src].all.level, sure), src, sys: LVN[T[src].all.level] < LVN[sys.level] ? T[src].all : sys, sure, score, level5: level5(score, TRUST_CUTS) };
+}
+
+// ---- 言葉の5段階（2026-12-17 remitech「数字でやって、見込みも信頼度も言葉の５段階はどうだろう」）。計算は数字、一覧は言葉、数字は詳細で ----
+export const LV5 = ['vlow', 'low', 'mid', 'high', 'vhigh'];
+export const level5 = (v, cuts) => LV5[cuts.filter((c) => v >= c).length];
+// 見込み（%）の区切り：見知らぬ相手が返すのは約3%（arXiv 2403.15856）を土台に、3・6・12・25%
+export const ODDS_CUTS = [3, 6, 12, 25];
+// 信頼度（0〜100点）の区切り：20点ごと
+export const TRUST_CUTS = [20, 40, 60, 80];
+// 信頼度の点：答えの人数（60人で満点）×（予想と実際の近さ 6割＋返す人の見分け 4割）
+export function trustScore(t) {
+  if (!t || !t.n) return 0;
+  const size = Math.min(t.n / TRUST_HIGH_N, 1);
+  const calib = 1 - Math.min(Math.abs(t.avg - t.rate) / Math.max(t.rate, t.avg, 0.01), 1);
+  const sk = t.skill === null ? 0.5 : Math.min(Math.max(0.5 + t.skill * 5, 0), 1);
+  return Math.round(100 * size * (0.6 * calib + 0.4 * sk));
 }

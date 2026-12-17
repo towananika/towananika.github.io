@@ -2,7 +2,7 @@
 // 仮のアカウント名だけを使う（公開リポジトリ）
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
+import { level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
 
 // 決まった乱数（毎回同じ結果）
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
@@ -111,4 +111,16 @@ test('予測の信頼度：数が少ない・ずれている・合っている�
   // 1人の信頼度：AIの予測はそのしくみの信頼度
   assert.equal(rowTrust(null, { ch: 'X', pred: 30 }, T).src, 'ai');
   assert.equal(rowTrust(null, { ch: 'X' }, T), null);
+});
+
+test('言葉の5段階と信頼度の点', () => {
+  assert.equal(level5(2, ODDS_CUTS), 'vlow'); assert.equal(level5(3, ODDS_CUTS), 'low'); assert.equal(level5(8, ODDS_CUTS), 'mid'); assert.equal(level5(18, ODDS_CUTS), 'high'); assert.equal(level5(30, ODDS_CUTS), 'vhigh');
+  assert.equal(level5(0, TRUST_CUTS), 'vlow'); assert.equal(level5(85, TRUST_CUTS), 'vhigh');
+  assert.equal(trustScore({ n: 0 }), 0);
+  const mk = (n, est, fbN) => Array.from({ length: n }, (_, i) => ({ est, res: { fb: i < fbN } }));
+  // 少ない人数は点が低い、合っていて多いほど高い
+  assert.ok(trustOf(mk(10, 5, 1)).score < trustOf(mk(60, 5, 3)).score);
+  // 見込みが高すぎると点が下がる
+  assert.ok(trustOf(mk(60, 30, 1)).score < trustOf(mk(60, 5, 3)).score);
+  const s = trustOf(mk(60, 5, 3)).score; assert.ok(s >= 60 && s <= 100, String(s));
 });
