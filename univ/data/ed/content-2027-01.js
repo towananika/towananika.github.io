@@ -4279,3 +4279,723 @@ TW_EDW('phi125', '2027-01', {
     "科目は、人間が多くのことで定まることを示した。会話のテストの合格はその小さな一部にすぎない。"
   ]
 });
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('eco310', '2027-01', {
+  "lmq1": [
+    "Cash earns nothing, so the cost of keeping it is the interest a deposit or bond would have paid.",
+    "\"Marginal\" means the next one: it measures what the last added unit brings, not the average of all units.",
+    "Before that point each step adds more than it costs; after it, each step costs more than it adds.",
+    "The extra hour adds 40,000 won but costs 45,000 won, so staying open loses 5,000 won.",
+    "Tuition is 10 million won and 12 months of 2 million won in pay are given up, so 10 + 24 = 34 million won.",
+    "A good decision compares only what still changes with the choice, and spent money stays the same whatever you do."
+  ],
+  "lmq2": [
+    "The real wage is the wage divided by prices; when both rise 5 percent, what the pay can buy is unchanged.",
+    "Counting only final goods avoids counting the same wheat again inside flour and bread.",
+    "Every macro model links what is bought, who works and how money and interest rates behave.",
+    "Only the final bread counts; the wheat and flour are inside it. The value added, 100 + 50 + 100, also sums to 250.",
+    "The deflator is nominal GDP divided by real GDP, times 100: 110 / 100 × 100 = 110.",
+    "Spending GDP is consumption + investment + government purchases + exports minus imports."
+  ],
+  "lmq3": [
+    "People feel a sudden drop in living standards more than they enjoy a sudden rise, so they prefer a steady path.",
+    "Spreading a gain across both periods keeps consumption more even than spending it all at once.",
+    "People plan over many years, so a one-year change in income moves spending less than a lasting change.",
+    "With zero interest, 200 in total can be split equally across two years, giving 100 each.",
+    "Higher future income raises lifetime resources, so smoothing moves some of it forward into today.",
+    "Smoothing needs wealth you can spend, but a home can only be sold or borrowed against with difficulty."
+  ],
+  "lmq4": [
+    "A higher rate means each won saved grows into more later, so today's spending gives up more.",
+    "For a borrower, both effects point the same way: borrowing costs more and the borrower is poorer.",
+    "A one-time gift raises lifetime income only slightly, so spread over many years it changes each year little.",
+    "Higher rates raise her interest income, and that income effect lets a saver spend more today.",
+    "Normally people save part of a windfall; an expiry date removed that option, so the money had to be spent.",
+    "A permanent rise lifts lifetime income the most, and spending follows long-run income."
+  ],
+  "lmq5": [
+    "If borrowing today means taxes later, a forward-looking household sees no gain in lifetime wealth.",
+    "They spend below their smooth path because they cannot borrow, so extra cash goes straight into spending.",
+    "When credit dries up, people who rely on loans cannot smooth spending, so demand falls.",
+    "The future tax of 1.05 million won, discounted at 5 percent, is worth exactly 1 million won today.",
+    "A worker who wants to borrow against future income but cannot is held back, so a tax cut is spent at once.",
+    "By capping payments relative to income, the rule stops some people from borrowing as much as they want."
+  ],
+  "lmq6": [
+    "Capital also faces diminishing returns: each added machine adds less output than the one before.",
+    "The user cost includes the interest given up, so a higher rate makes fewer machines worth buying.",
+    "If the market values capital above its cost, a firm can create value by buying more of it.",
+    "User cost = price × (real interest + depreciation) = 10 million × (0.05 + 0.10) = 1.5 million won.",
+    "Machines are hard to resell, so firms delay buying until they learn more about future demand.",
+    "q = 2 means the market values each won of capital at two won, so adding capital raises the firm's value."
+  ],
+  "lmq7": [
+    "Every hour of rest has an opportunity cost equal to the wage you could have earned.",
+    "A short rise barely changes lifetime income, so the income effect is small and the higher price of rest dominates.",
+    "As people grew richer for good, they chose to \"buy\" more leisure with part of their higher income.",
+    "One month of extra pay barely changes lifetime income, so the higher price of leisure dominates.",
+    "Lasting wage growth made people want more free time, and the 52-hour rule pushed hours down further.",
+    "A lower wage makes rest cheaper (work less) but also makes people poorer (work more); the net effect is an empirical question."
+  ],
+  "lmq8": [
+    "A worker worth less than the real wage loses money for the firm, so hiring stops where the two are equal.",
+    "With diminishing marginal product, only a lower wage makes the next, less productive worker worth hiring.",
+    "Finding the right job takes time even in a healthy economy, so some short unemployment always exists.",
+    "Jobs exist, but workers lack the skills or location they need, so the mismatch lasts longer than a search.",
+    "Normally more vacancies mean less unemployment; when both are high, the matching process itself has worsened.",
+    "A wage above the market level raises labor cost, so firms move up the demand curve and hire fewer people."
+  ],
+  "lmq9": [
+    "Cash earns no interest, so a higher rate makes holding it more costly and people keep more in deposits.",
+    "The central bank issues currency and holds reserves; deposits and loans are created by commercial banks.",
+    "Money demand moves unpredictably, so targeting a short rate is a more stable way to steer the economy.",
+    "At 5 percent, 10 million won in a deposit would earn 500,000 won a year, which cash gives up.",
+    "With free capital flows, keeping the rate fixed forces interest rates to follow the anchor country's.",
+    "Investors sell won to buy dollar assets with higher returns, and that selling lowers the won's value."
+  ],
+  "lmq10": [
+    "In the long run, more money only raises the price of everything; real output depends on real factors.",
+    "Output comes from what can be produced and what people want; money only sets the price level.",
+    "If wages and prices take time to adjust, a money change first moves real spending and output.",
+    "Over long periods, more money chasing the same goods raises prices about one for one, as the quantity theory predicts.",
+    "If money were neutral in the short run, cutting money growth would lower inflation without a recession.",
+    "With output fixed, more government use leaves less for others; a higher rate crowds out private spending."
+  ],
+  "lmq11": [
+    "Variables that move with the business cycle, like output and employment, are called procyclical.",
+    "RBC models treat booms and slumps as efficient responses to changes in technology and productivity.",
+    "If prices cannot fall quickly, demand drops lead to idle workers and machines, which policy can reduce.",
+    "These purchases can be postponed, so households and firms delay them most when the future looks uncertain.",
+    "Okun's rule says unemployment rises about 1 point for each 2 percent output falls below normal.",
+    "The source of cycles decides the policy: efficient productivity shocks need no fix; demand shortfalls may."
+  ],
+  "lmq12": [
+    "Paying more than the market makes the job more valuable to keep, so workers try harder and stay longer.",
+    "Even small costs of reprinting menus or updating systems can make firms keep prices unchanged for a while.",
+    "If prices do not fall, less demand means fewer goods sold, so firms cut production and workers.",
+    "Lower spending shifts IS left along an unchanged LM curve, so both output and the interest rate fall.",
+    "Higher spending raises rates, capital flows in, and the stronger currency cuts exports, offsetting the boost.",
+    "Lower rates push capital out, the weaker currency boosts exports, and the extra demand adds to the effect."
+  ],
+  "lmq13": [
+    "Diminishing returns plus depreciation mean that at some point new saving only replaces worn-out capital.",
+    "More saving builds more capital, but diminishing returns stop it from raising the growth rate forever.",
+    "Better technology raises output from the same inputs, so it escapes the limit of diminishing returns.",
+    "In steady state, saving equals depreciation: 0.2 × √k = 0.05 × k, so √k = 4 and k = 16.",
+    "The economy moves toward a higher steady state, growing faster on the way, then returns to the old rate.",
+    "Their growth accounting found that high saving, more workers and more schooling explained most of the growth."
+  ],
+  "lmq14": [
+    "Convergence holds only after controlling for each country's saving, education and institutions.",
+    "Unlike a machine, a formula or design can be used by many people at once without running out.",
+    "In these models research is an economic activity, done because new ideas can earn profits.",
+    "Each country's steady state depends on its own conditions, so different conditions mean different end points.",
+    "Because copying costs little once an idea exists, firms need protection to earn back research costs.",
+    "Growth from copying technology and moving workers from farms slows once those sources are used up."
+  ]
+}, {
+  "lmq1": [
+    "現金は何も生まないので、もつ費用は、預金や債券ならもらえた利子になる。",
+    "「限界」は次の1つのこと。全体の平均ではなく、最後に足した1つがもたらす分をはかる。",
+    "その点の前は1歩ごとに費用より得が大きく、そのあとは得より費用が大きくなる。",
+    "あと1時間で4万ウォン入るが4万5千ウォンかかるので、開けていると5千ウォン損する。",
+    "学費1000万ウォンに、2400万ウォン（200万×12か月）のあきらめた給料を足して3400万ウォン。",
+    "よい決定は選び方で変わるものだけをくらべる。使ったお金は何を選んでも同じまま。"
+  ],
+  "lmq2": [
+    "実質賃金は給料を物価で割ったもの。両方が5％上がれば、給料で買える量は変わらない。",
+    "最終的な品物だけを数えると、小麦粉やパンの中の小麦を二度数えずにすむ。",
+    "マクロのモデルは、何が買われるか、だれが働くか、お金と金利がどう動くかをつなぐ。",
+    "最後のパンだけを数える。小麦と小麦粉はその中にある。付加価値100＋50＋100を足しても250。",
+    "デフレーターは名目GDP÷実質GDP×100。110÷100×100＝110。",
+    "支出から見たGDPは、消費＋投資＋政府の購入＋輸出－輸入。"
+  ],
+  "lmq3": [
+    "人は急な上がり方を喜ぶより急な下がり方をつらく感じるので、平らな道を好む。",
+    "増えた分を2つの時期に分けると、一度に使うより消費が平らになる。",
+    "人は何年も先まで考えるので、1年だけの所得の変化は長く続く変化より支出を動かさない。",
+    "金利がゼロなら、合計200を2年で同じに分けて、それぞれ100になる。",
+    "将来の所得が上がると一生の資源が増えるので、平らにならすためにその一部を今へ回す。",
+    "平らにならすには使える資産が要るが、家は売るのも担保に借りるのもむずかしい。"
+  ],
+  "lmq4": [
+    "金利が上がると、今日の1ウォンがあとでより多くになるので、今日使うとあきらめるものが大きい。",
+    "借りる人には2つの効果が同じ向きに働く。借りるのが高くなり、自分も貧しくなる。",
+    "一度きりの贈り物は一生の所得を少しだけ増やすので、何年にも分けると毎年の変化は小さい。",
+    "金利が上がると利子の収入が増え、その所得効果で、貯める人は今日もっと使える。",
+    "ふつう人は臨時のお金の一部を貯める。期限があるとそれができず、使うしかなかった。",
+    "長く続く上昇が一生の所得をいちばん増やし、支出は長い目で見た所得についていく。"
+  ],
+  "lmq5": [
+    "今日借りれば将来の税になるので、先を見る家計にとって一生の富は増えない。",
+    "借りられないので平らな道より少なく使っている。だから増えたお金はすぐ支出になる。",
+    "貸し出しが止まると、借金にたよる人は支出をならせず、需要が下がる。",
+    "来年の105万ウォンの税を5％で割り引くと、今日のちょうど100万ウォンになる。",
+    "将来の所得を当てに借りたいのに借りられない人は、おさえられているので減税をすぐ使う。",
+    "所得にくらべた返済に上限をつけると、望むだけ借りられない人が出る。"
+  ],
+  "lmq6": [
+    "資本にも収穫逓減がある。機械を足すごとに増える生産は前より小さい。",
+    "使用者費用にはあきらめた利子が入るので、金利が上がると買う価値のある機械が減る。",
+    "市場が資本を費用より高く見るなら、会社はもっと買うことで価値を生める。",
+    "使用者費用＝値段×（実質金利＋減価償却）＝1000万×（0.05＋0.10）＝150万ウォン。",
+    "機械は売りもどしにくいので、会社は先の需要がわかるまで買うのを待つ。",
+    "q＝2は、市場が資本1ウォンを2ウォンと見ていること。だから資本を足すと会社の価値が上がる。"
+  ],
+  "lmq7": [
+    "1時間休むたびに、かせげた給料と同じだけの機会費用がかかる。",
+    "短い上昇は一生の所得をほとんど変えないので、所得効果は小さく、休む値段の上昇が勝つ。",
+    "人がずっと豊かになると、増えた所得の一部で、より多くの休みを「買う」ことを選んだ。",
+    "1か月だけの割増は一生の所得をほとんど変えないので、休む値段の上昇が勝つ。",
+    "長く続く賃金の上昇で人はより多くの自由時間を望み、週52時間の決まりがさらに時間を下げた。",
+    "賃金が下がると休みが安くなる（働く量が減る）が、貧しくもなる（働く量が増える）。どちらが勝つかはデータで決まる。"
+  ],
+  "lmq8": [
+    "実質賃金より生みだす価値が小さい人を雇うと損なので、2つが等しいところで雇うのをやめる。",
+    "限界生産が減っていくので、次の、生み出す量が少ない人を雇う価値があるのは賃金が下がったときだけ。",
+    "元気な経済でも合う仕事をさがすには時間がかかるので、短い失業はいつもある。",
+    "仕事はあるが、働く人に必要な技能や場所が合わないので、さがすだけより長く続く。",
+    "ふつうは空きが多いと失業は少ない。両方が多いなら、つなぐしくみそのものが悪くなっている。",
+    "市場より高い賃金は労働の費用を上げるので、会社は需要曲線にそって雇う人を減らす。"
+  ],
+  "lmq9": [
+    "現金は利子を生まないので、金利が上がるともつ費用が上がり、人は預金に多く回す。",
+    "中央銀行は現金を出し、準備金をあずかる。預金や貸し出しは民間の銀行が作る。",
+    "お金の需要は予測しにくく動くので、短期金利をねらうほうが経済を安定して動かせる。",
+    "5％なら1000万ウォンの預金は年に50万ウォンをかせぐ。現金ではそれをあきらめる。",
+    "資本が自由に動くと、為替相場を固定するには、金利を基準の国に合わせるしかない。",
+    "投資家は高いもうけのドルの資産を買うためにウォンを売り、その売りがウォンの値打ちを下げる。"
+  ],
+  "lmq10": [
+    "長い目で見ると、お金が増えてもすべての値段が上がるだけ。実際の生産は実物の要因で決まる。",
+    "生産は、作れるものと人が望むもので決まる。お金は物価の水準を決めるだけ。",
+    "賃金と値段の調整に時間がかかるなら、お金の変化はまず実際の支出と生産を動かす。",
+    "長い期間では、同じ量の品物を追うお金が増えると、数量説のとおり物価がほぼ同じだけ上がる。",
+    "もしお金が短期でも中立なら、お金の伸びをおさえても、不況なしに物価上昇は下がったはず。",
+    "生産が決まっていると、政府が多く使えば残りが減る。金利が上がって民間の支出が押し出される。"
+  ],
+  "lmq11": [
+    "生産や雇用のように、景気の波と同じ向きに動くものを「順循環的」と呼ぶ。",
+    "RBCのモデルは、好況と不況を技術や生産性の変化への効率的な反応とみる。",
+    "値段がすぐ下がれないと、需要が落ちると人と機械が遊ぶ。政策はそれを減らせる。",
+    "これらの買い物はあとにのばせるので、先が不安なとき家計や会社はいちばんのばす。",
+    "オークンの法則では、生産がふつうより2％下がるごとに失業がおよそ1ポイント上がる。",
+    "波のみなもとが政策を決める。効率的な生産性の変化は直す必要がないが、需要の不足は直す余地がある。"
+  ],
+  "lmq12": [
+    "市場より多く払うと、その仕事を失うのが惜しくなるので、働き手はよくがんばり、長くいる。",
+    "メニューの刷り直しやシステムの更新のような小さな費用でも、会社はしばらく値段を変えない。",
+    "値段が下がらないと、需要が減ると売れる量が減るので、会社は生産と人を減らす。",
+    "支出が減るとIS曲線が左へ動き、動かないLM曲線の上で生産も金利も下がる。",
+    "支出が増えると金利が上がって資本が入り、通貨高が輸出を減らして効果を打ち消す。",
+    "金利が下がると資本が出ていき、通貨安が輸出をのばして、その需要が効果を強める。"
+  ],
+  "lmq13": [
+    "収穫逓減とすり減りのため、ある点で新しい貯蓄はすり減った資本の入れかえだけになる。",
+    "貯蓄が増えると資本が増えるが、収穫逓減のため伸び率をずっと上げることはできない。",
+    "よりよい技術は同じ投入からより多く生むので、収穫逓減の限界から抜け出せる。",
+    "定常状態では貯蓄＝減価償却。0.2×√k＝0.05×k なので √k＝4、k＝16。",
+    "経済はより高い定常状態へ向かい、そのあいだは速く伸び、着いたらもとの伸び率にもどる。",
+    "彼らの成長会計では、高い貯蓄・働く人の増加・教育の増加が成長の大部分を説明した。"
+  ],
+  "lmq14": [
+    "収束は、国ごとの貯蓄・教育・制度の違いをそろえたときにだけ成り立つ。",
+    "機械とちがい、公式や設計は何人が同時に使ってもなくならない。",
+    "このモデルでは研究も経済の活動で、新しい考えがもうけを生むから行われる。",
+    "国の定常状態は自分の条件で決まるので、条件がちがえば行き着く先もちがう。",
+    "一度できた考えはまねる費用が小さいので、会社は研究の費用を取りもどすために守りが要る。",
+    "技術のまねや農業からの人の移動による成長は、その源を使いきると遅くなる。"
+  ]
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('phi350', '2027-01', {
+  "phi350u1": [
+    "Descartes could doubt his body exists but not that he thinks, so he concluded mind and body are different kinds of thing.",
+    "Pushing needs contact and location, but Descartes' mind had neither, so Elisabeth asked how it could act at all.",
+    "The pineal gland is single and central, while most brain parts come in pairs, so it seemed a fitting meeting point.",
+    "Even a tiny gland is physical, so how something without extension can push it stays unexplained.",
+    "If the mind is non-physical but causes physical movement, Kai must explain how the two kinds of thing connect."
+  ],
+  "phi350u2": [
+    "In 1848 a blasting accident on a railway drove a tamping iron through his left cheek and out of his skull, and he survived.",
+    "Harlow wrote that Gage's friends said he was \"no longer Gage\", a change in character after damage to the front of the brain.",
+    "If damage to one brain region changes character, the mind seems to depend on the brain's physical activity.",
+    "Macmillan traced the records and found that Gage drove coaches in Chile, a job needing planning and skill.",
+    "The evidence shows both a real change and later partial recovery, so \"ruined for life\" goes beyond the facts."
+  ],
+  "phi350u3": [
+    "Cutting the bridge between the hemispheres stopped seizures from spreading from one side to the other.",
+    "Speech is mostly in the left hemisphere, which no longer received the picture, while the right side still guided the left hand.",
+    "Each hemisphere controls the opposite hand, so the side that saw snow chose the snow-related object.",
+    "The speaking left side invented reasons for actions it had not caused, as if explaining them after the fact.",
+    "Split-brain patients showed that confident reasons can be invented after the fact, so confidence does not prove accuracy."
+  ],
+  "phi350u4": [
+    "If pain were one human nerve process, creatures with different brains could not feel it, which seems wrong.",
+    "Many decisions happen in the arms themselves, a very different design from a centralized human brain.",
+    "Defining a state by its role allows the same mental state to be realized in different materials.",
+    "A 2021 review of the evidence found these animals likely sentient, so the law was widened to protect them.",
+    "Functionalism says minds are defined by roles, which different materials might fill, so metal alone does not rule it out."
+  ],
+  "phi350u5": [
+    "A bat is close enough that we believe it has experience, yet its sonar sense is something we cannot imagine from inside.",
+    "Bats judge distance and shape from how long the echoes take and how they change.",
+    "Nagel used the phrase to mark subjective experience, which seems different from any outside description.",
+    "Nagel argued that we lack the concepts to see how subjective experience could be physical, not that it isn't.",
+    "Nagel's point is that objective facts are taken from no point of view, while experience is always from one."
+  ],
+  "phi350u6": [
+    "Jackson set the thought experiment so that Mary has never seen colors herself, only learned about them.",
+    "The setup gives her complete physical knowledge so that anything she learns later must be non-physical.",
+    "If Mary learns something new on seeing red, she lacked a fact, and that fact was not among the physical ones.",
+    "The ability reply says she gains know-how, like imagining and recognizing red, not a new fact.",
+    "By the late 1990s Jackson decided the intuition of learning something new was misleading."
+  ],
+  "phi350u7": [
+    "These are \"easy\" because they ask about functions, which we know how to study scientifically.",
+    "Even after explaining every function, it seems one can still ask why any of it feels like something.",
+    "If a zombie is conceivable, experience seems to be something extra beyond the physical facts.",
+    "In 1998 Koch bet Chalmers a case of wine; in 2023 Koch conceded that the brain basis was still unclear.",
+    "Explaining how colors are processed is about function; the hard problem asks why that processing feels like something."
+  ],
+  "phi350u8": [
+    "She did not respond to commands or show purposeful behavior, which is how doctors usually judge awareness.",
+    "These tasks light up different, easy-to-tell brain areas: tennis motor areas, and walking navigation areas.",
+    "Matching the instructions in time suggested she understood them and chose to follow them.",
+    "Because the two tasks give clearly different patterns, each one can stand for one answer.",
+    "Owen's patients showed awareness only in scans, so silence on the outside is not proof of an empty mind."
+  ],
+  "phi350u9": [
+    "Others' experiences are never felt directly, so belief in them must rest on outside evidence.",
+    "Mill reasoned from the link between my own feelings and behavior to similar links in others.",
+    "A generalization from one example is weak, since my case may not be typical.",
+    "If no one can see inside another's box, the word can't get its meaning from the hidden object itself.",
+    "Wittgenstein held that we see sadness in faces and actions, so doubt should not stop ordinary care."
+  ],
+  "phi350u10": [
+    "Libet compared three times: brain activity, the felt urge, and the actual movement.",
+    "It was first measured on the scalp in 1965 and appears before voluntary movements.",
+    "Because brain activity came first, some concluded that conscious will does not start the action.",
+    "The urge came about 0.2 seconds before the movement, leaving time for conscious control to stop it.",
+    "Later work suggests the readiness potential may reflect random build-up, not a decision, and wrist flicks are far from life choices."
+  ],
+  "phi350u11": [
+    "Matching touch and sight at the same moment is what lets the brain link the two.",
+    "When seen and felt touch match, the brain treats the seen hand as the source of the feeling.",
+    "A skin response to threat shows the feeling of ownership is real enough to trigger the body's alarms.",
+    "The brain needs synchronous signals to merge sight and touch, so mismatched timing breaks the link.",
+    "The same matching of signals that creates the rubber hand illusion can extend ownership to tools and avatars."
+  ],
+  "phi350u12": [
+    "He only follows rules for matching symbols, so he produces answers without knowing what any symbol means.",
+    "From outside, rule-following and understanding can look the same, which is why the test seems to pass.",
+    "Searle argued that manipulating syntax is never enough to produce semantics.",
+    "The reply treats the man as one part, like a CPU, and claims understanding belongs to the whole setup.",
+    "Searle's room produced perfect answers without understanding, so good output alone may not settle the question."
+  ],
+  "phi350u13": [
+    "Clark and Chalmers used Inga as the ordinary case: belief stored inside the head.",
+    "Otto has memory loss, so his notebook plays the role memory plays for Inga.",
+    "The principle asks us to judge by function, not by whether something is inside the skull.",
+    "When a phone stores contacts, schedules and photos we rely on, it plays the role of memory.",
+    "If Rio relied on the phone as Otto relies on his notebook, erasing it removes part of his working memory."
+  ],
+  "phi350u14": [
+    "Plutarch told this story to ask whether an object stays the same when all its parts change.",
+    "Now both ships have a claim: one by continuity, the other by its original material.",
+    "Parfit designed the case so that a perfect copy exists while the original ends, to test what we care about.",
+    "If a copy keeps all your memories and plans, Parfit argued, whether it is \"really you\" matters less than we think.",
+    "Parfit held that gradual change keeps overlapping chains of memories and plans, so the self is not simply lost."
+  ]
+}, {
+  "phi350u1": [
+    "デカルトは体があることは疑えても、考えていることは疑えなかった。だから心と体は別の種類のものだと考えた。",
+    "押すには接触と場所が要るが、デカルトの心にはどちらもない。だからエリザベトは、どう働けるのかと問うた。",
+    "松果体はひとつで真ん中にあり、脳の多くの部分は左右に対になっているので、出会う場所にふさわしく見えた。",
+    "小さな腺でも物なので、広がりのないものがそれをどう押すのかは説明されないまま。",
+    "心が物でないのに物の動きを起こすなら、カイは2つの種類がどうつながるかを説明しなければならない。"
+  ],
+  "phi350u2": [
+    "1848年、鉄道の発破の事故で、突き棒が左のほおから頭がいを通りぬけたが、彼は生きのびた。",
+    "ハーロウは、友人たちが「もうゲージではない」と言ったと書いた。脳の前の部分が傷ついたあとの性格の変化。",
+    "脳の一部が傷つくと性格が変わるなら、心は脳の物理的な働きにたよっているように見える。",
+    "マクミランは記録をたどり、ゲージがチリで馬車を走らせていたことを見つけた。計画と腕の要る仕事。",
+    "証拠は本当の変化と、のちの一部回復の両方を示すので、「一生だめになった」は事実を言いすぎている。"
+  ],
+  "phi350u3": [
+    "左右をつなぐ橋を切ると、発作が片側からもう片側へ広がるのを止められた。",
+    "言葉はおもに左の脳にあり、そちらには絵が届かない。一方で右の脳は左手を動かせた。",
+    "左右の脳はそれぞれ反対の手を動かすので、雪を見た側が雪に合う物を選んだ。",
+    "話す左の脳は、自分が起こしていない行動にも、あとから理由を作って説明した。",
+    "分離脳の患者は、自信のある理由があとから作られうることを示した。自信は正しさの証明にならない。"
+  ],
+  "phi350u4": [
+    "痛みが人間の特定の神経の働きそのものなら、脳のちがう生き物は痛みを感じられないことになり、それはおかしく見える。",
+    "多くの判断が腕そのものの中で起こる。人間の中央に集まった脳とはまったくちがうつくり。",
+    "状態を役割で決めると、同じ心の状態がちがう材料で実現されうる。",
+    "2021年の証拠の見直しで、これらの動物は感じる力がありそうだとされ、守るために法律が広げられた。",
+    "機能主義では心は役割で決まり、ちがう材料でも役割をはたしうるので、金属というだけでは否定できない。"
+  ],
+  "phi350u5": [
+    "コウモリは経験があると信じられるほど近いが、そのソナーの感覚は内側から想像できない。",
+    "コウモリは、こだまがもどる時間と変わり方から、距離と形を判断する。",
+    "ネーゲルはこの言い方で主観的な経験を示した。それは外からのどんな説明ともちがうように見える。",
+    "ネーゲルは、主観的な経験が物理的でないと言ったのではなく、それがどう物理的でありうるかを見る概念がないと論じた。",
+    "ネーゲルの要点は、客観的な事実はどの視点からでもないのに、経験はいつもある視点からだということ。"
+  ],
+  "phi350u6": [
+    "ジャクソンは、メアリーが色を自分で見たことがなく、学んだだけになるように思考実験を作った。",
+    "完全な物理的知識をもたせることで、あとで学ぶものがあれば、それは物理的でないことになる。",
+    "赤を見て何か新しいことを学ぶなら、彼女には事実が欠けていた。その事実は物理的な事実の中になかった。",
+    "能力仮説では、赤を想像したり見分けたりする「やり方」を得るのであって、新しい事実ではない。",
+    "1990年代の終わりにジャクソンは、何か新しいことを学ぶという直観は人をまどわすものだと考えた。"
+  ],
+  "phi350u7": [
+    "これらが「やさしい」のは、科学の方法で調べ方がわかっている働きについての問いだから。",
+    "すべての働きを説明しても、なぜそれに感じがともなうのかは、まだ問えるように見える。",
+    "ゾンビが考えられるなら、経験は物理的な事実に加わる何かのように見える。",
+    "1998年にコッホはチャーマーズにワイン1箱を賭けた。2023年、脳のもとはまだはっきりしないと負けを認めた。",
+    "色の処理の説明は働きについてのこと。むずかしい問題は、その処理になぜ感じがあるのかを問う。"
+  ],
+  "phi350u8": [
+    "命令に反応せず、目的のあるふるまいもなかった。医者はふつうそれで意識を判断する。",
+    "これらの課題は見分けやすいちがう脳の場所を動かす。テニスは運動の場所、歩くことは道の場所。",
+    "指示に時間どおりに合ったので、指示を理解し、従うことを選んだと考えられた。",
+    "2つの課題ははっきりちがう形を出すので、それぞれを1つの答えに当てられる。",
+    "オーウェンの患者はスキャンでだけ意識を示した。外から静かでも、心が空だという証明にはならない。"
+  ],
+  "phi350u9": [
+    "他人の経験は直接感じられないので、それを信じるには外の証拠にたよるしかない。",
+    "ミルは、自分の気持ちとふるまいのつながりから、他人にも同じつながりがあると推論した。",
+    "1つの例からの一般化は弱い。自分の場合がふつうとはかぎらないから。",
+    "だれも他人の箱の中を見られないなら、言葉の意味は、かくれた中身からは来られない。",
+    "ウィトゲンシュタインは、悲しみは顔や行いの中に見えると考えた。だから疑いがふつうの思いやりを止めるべきではない。"
+  ],
+  "phi350u10": [
+    "リベットは3つの時刻をくらべた。脳の働き、感じた衝動、実際の動き。",
+    "1965年に頭皮で初めてはかられ、自分で動かす動きの前に現れる。",
+    "脳の働きが先に来たので、意識の意志は行動を始めていないと考える人もいた。",
+    "衝動は動きの約0.2秒前に来たので、意識がそれを止める時間が残る。",
+    "のちの研究では、準備電位は決定ではなく、たまたまの高まりかもしれない。手首を曲げることは人生の選択とは遠い。"
+  ],
+  "phi350u11": [
+    "同じ時に触る感じと見たものが一致することで、脳は2つを結びつける。",
+    "見えるものと感じるものが一致すると、脳は見える手を感じのみなもととあつかう。",
+    "おびやかされて皮膚が反応するのは、自分のものという感じが体の警報を鳴らすほど本物だから。",
+    "脳は見たものと触る感じを合わせるのに同時の信号を必要とする。タイミングがずれるとつながりが切れる。",
+    "ゴムの手の錯覚を生む信号の一致が、道具やアバターにも「自分のもの」の感じを広げうる。"
+  ],
+  "phi350u12": [
+    "彼は記号を合わせる規則に従うだけなので、どの記号の意味も知らずに答えを出す。",
+    "外からは、規則に従うことと理解することが同じに見える。だからテストに通るように見える。",
+    "サールは、統語を操作するだけでは、意味は決して生まれないと論じた。",
+    "この返答は男をCPUのような1つの部品とみて、理解は仕組み全体にあると言う。",
+    "サールの部屋は理解なしに完ぺきな答えを出した。だから出力がよいだけでは問いは決まらないかもしれない。"
+  ],
+  "phi350u13": [
+    "クラークとチャーマーズは、インガを頭の中にしまわれた信念というふつうの例にした。",
+    "オットーは記憶が弱いので、ノートがインガの記憶と同じ役割をはたす。",
+    "この原理は、頭がいの中かどうかではなく、働きで判断するよう求める。",
+    "スマホが、たよっている連絡先・予定・写真をしまうなら、記憶の役割をはたしている。",
+    "リオがオットーのノートのようにスマホにたよっていたなら、消すと働く記憶の一部が取り去られる。"
+  ],
+  "phi350u14": [
+    "プルタルコスはこの話で、部分がすべて変わっても物は同じままかを問うた。",
+    "いまは2つの船の両方に言い分がある。一方は続き方で、もう一方はもとの材料で。",
+    "パーフィットは、元が終わって完全な写しが残るようにして、わたしたちが何を大事にしているかを試した。",
+    "写しがあなたの記憶と計画をすべてもつなら、「本当にあなたか」は思うほど大事でない、とパーフィットは論じた。",
+    "パーフィットは、ゆるやかな変化では記憶と計画が重なりあってつながるので、自分がただ失われるのではないと考えた。"
+  ]
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('hum230', '2027-01', {
+  "lhw1": [
+    "Our feelings respond mostly to change, not to steady conditions, so a new good or bad situation soon becomes the baseline.",
+    "The win soon became normal, and next to it ordinary pleasures like a chat or a meal felt smaller.",
+    "Adaptation turns a new thing into the normal baseline, so the joy of the purchase shrinks within weeks."
+  ],
+  "lhw2": [
+    "We judge outcomes partly against imagined alternatives, so the same result can feel good or bad.",
+    "A 1995 study found silver medalists thought \"I almost won gold\", while bronze medalists thought \"at least I got a medal\".",
+    "Comparing with a worse outcome, his own past near-failure, makes the present result feel better."
+  ],
+  "lhw3": [
+    "When we imagine an event we focus on it alone and forget the coping and other events that soften it.",
+    "A 1998 study by Gilbert found that people predicted a long low, but coping and adaptation worked faster than they expected.",
+    "Our own forecasts are biased, but people who already lived the situation report how it actually feels."
+  ],
+  "lhw4": [
+    "Kahneman said \"nothing in life is as important as you think it is while you are thinking about it.\"",
+    "Students expected California's weather to make people happier, but daily life is shaped more by work, friends and routines.",
+    "Space is easy to focus on, but a long commute is felt every day and is one of the least liked activities."
+  ],
+  "lhw5": [
+    "Asking in the moment avoids memory errors, so it shows how people actually feel during the day.",
+    "Killingsworth and Gilbert collected about 250,000 phone reports, and nearly half caught minds elsewhere.",
+    "The 2010 study found people were less happy when their minds wandered, even to pleasant topics, than when focused."
+  ],
+  "lhw6": [
+    "Working together forces both sides to agree on methods in advance, so neither can dismiss the result.",
+    "Kahneman and Killingsworth found that the plateau seen earlier applied only to the unhappiest group.",
+    "Happiness grows with the logarithm of income, so each doubling, 2→4 or 4→8, adds about the same amount."
+  ],
+  "lhw7": [
+    "Van Boven and Gilovich separated buying to do something from buying to have something.",
+    "Memories of experiences become part of who we are, while objects are easily compared with newer, better ones.",
+    "The experiences advantage assumes basic needs are met; a tool he uses every day solves a real, daily problem."
+  ],
+  "lhw8": [
+    "Many people feel short of time even when their income rises, and this feeling lowers well-being.",
+    "In Whillans' 2017 study, the same people spent 40 dollars both ways, and time-saving purchases reduced stress more.",
+    "Buying time for disliked chores reduces stress, and time with friends is among the most pleasant uses of free hours."
+  ],
+  "lhw9": [
+    "In Seligman's 2005 study, this exercise raised happiness more than other tasks for about a month.",
+    "Kumar and Epley found writers worried the letter would feel awkward, but receivers were much happier than predicted.",
+    "Specific details show the teacher exactly what they did and how it mattered, which a general \"thank you\" cannot."
+  ],
+  "lhw10": [
+    "Savoring means actively paying attention to a good experience, which makes it feel stronger and longer.",
+    "Quoidbach's 2010 study found that thoughts of money seem to reduce the ability to enjoy small pleasures.",
+    "Frequent use breeds adaptation; spacing out a pleasure and attending fully restores its taste."
+  ],
+  "lhw11": [
+    "Random assignment means the groups differ only in treatment, so differences in results can be traced to it.",
+    "Blumenthal's 1999 study found exercise worked about as well as an antidepressant for older adults with depression.",
+    "Two months of low mood with changes in eating may be depression, which needs professional care; exercise helps alongside it."
+  ],
+  "lhw12": [
+    "Boothby's 2018 study found people focus on their own awkward moments, while partners notice the good parts.",
+    "Epley and Schroeder found people expected strangers to refuse, but almost everyone talked back warmly.",
+    "Both the commuter study and the liking gap suggest we underestimate how positively others respond."
+  ],
+  "lhw13": [
+    "A single study can be a fluke, so a result is trusted more when other teams find it again.",
+    "The 1988 pen study did not replicate well, while a larger, more careful test found a small real effect of smiling.",
+    "Many striking single findings in psychology have not held up when repeated, so replication is the first test."
+  ],
+  "lhw14": [
+    "The World Happiness Report uses this ladder because it asks for an overall judgment of life, not a passing mood.",
+    "The six factors are income, social support, healthy life expectancy, freedom, generosity and lack of corruption.",
+    "The ladder measures how people evaluate their lives, not their moment-to-moment feelings or every person."
+  ]
+}, {
+  "lhw1": [
+    "気持ちはおもに変化に反応し、続く状態には反応しにくい。だから新しい良いことも悪いことも、すぐにふつうになる。",
+    "当せんはすぐにふつうになり、それとくらべて会話や食事のようなふだんの楽しみが小さく感じられた。",
+    "慣れは新しいものをふつうの基準に変えるので、買った喜びは数週間で小さくなる。"
+  ],
+  "lhw2": [
+    "人は結果を、思いうかべた別の結果ともくらべて判断する。だから同じ結果でも良くも悪くも感じる。",
+    "1995年の研究で、銀メダルの人は「もう少しで金だった」、銅メダルの人は「少なくともメダルをとれた」と考えていた。",
+    "より悪い結果、自分の前の落ちそうだった時とくらべると、今の結果が良く感じられる。"
+  ],
+  "lhw3": [
+    "出来事を想像するとき、それだけに目を向け、気持ちをやわらげる対処やほかの出来事を忘れる。",
+    "ギルバートの1998年の研究で、人は長い落ちこみを予想したが、対処と慣れは予想より早く働いた。",
+    "自分の予測はかたよるが、すでにその状況を生きた人は実際の感じを伝えられる。"
+  ],
+  "lhw4": [
+    "カーネマンは「考えているあいだは、人生で何ひとつ思うほど大事ではない」と言った。",
+    "学生はカリフォルニアの天気が人を幸せにすると思ったが、毎日は仕事・友だち・習慣でより多く決まる。",
+    "広さには目が向きやすいが、長い通勤は毎日感じるもので、いちばん好かれない活動のひとつ。"
+  ],
+  "lhw5": [
+    "その時にたずねると記憶のまちがいを避けられるので、人が1日の中で実際にどう感じるかがわかる。",
+    "キリングスワースとギルバートは約25万件のスマホの回答を集め、半分近くで心がほかにあった。",
+    "2010年の研究では、心がさまようとき、楽しいことを考えていても、集中しているときより幸せが低かった。"
+  ],
+  "lhw6": [
+    "一緒に取り組むと、両方が先に方法に合意するので、どちらも結果をしりぞけにくい。",
+    "カーネマンとキリングスワースは、以前に見えた頭打ちが、いちばん不幸なグループにだけ当てはまることを見つけた。",
+    "幸せは収入の対数とともに増えるので、2→4でも4→8でも、倍になるごとにほぼ同じだけ増える。"
+  ],
+  "lhw7": [
+    "ヴァン・ボーベンとギロビッチは、何かをするための買い物と、何かをもつための買い物を分けた。",
+    "経験の記憶は自分の一部になるが、物はより新しく良い物とくらべられやすい。",
+    "経験のほうが良いという結果は、基本の必要が満たされていることが前提。毎日使う道具は、毎日の本当の問題を解く。"
+  ],
+  "lhw8": [
+    "収入が上がっても時間が足りないと感じる人は多く、その感じが幸せを下げる。",
+    "ウィランズの2017年の研究で、同じ人が40ドルを両方の使い方で使い、時間を買うほうがストレスを多く減らした。",
+    "いやな家事の時間を買うとストレスが減り、友だちとの時間は空いた時間のいちばん楽しい使い方のひとつ。"
+  ],
+  "lhw9": [
+    "セリグマンの2005年の研究では、この取り組みがほかの課題より約1か月、幸せを上げた。",
+    "クマールとエプリーは、書く人は手紙が気まずいと心配したが、受けとる人は予想よりずっと喜んだと見つけた。",
+    "くわしい場面は、先生が何をしてそれがどう役立ったかをはっきり伝える。ただの「ありがとう」ではできない。"
+  ],
+  "lhw10": [
+    "味わうとは、良い経験に自分から注意を向けること。それで感じが強く、長くなる。",
+    "クワドバックの2010年の研究では、お金を思うと小さな楽しみを味わう力が下がるようだった。",
+    "ひんぱんに使うと慣れる。楽しみの間をあけ、しっかり注意を向けると味がもどる。"
+  ],
+  "lhw11": [
+    "くじで分けるとグループのちがいは治療だけなので、結果のちがいを治療のせいとたどれる。",
+    "ブルメンタールの1999年の研究では、うつの高齢者に、運動が抗うつ薬とほぼ同じくらい効いた。",
+    "2か月の落ちこみと食事の変化はうつかもしれず、専門の治療が要る。運動はそれと一緒に役立つ。"
+  ],
+  "lhw12": [
+    "ブースビーの2018年の研究で、人は自分の気まずい場面に目を向けるが、相手は良いところに気づいていた。",
+    "エプリーとシュローダーは、人は見知らぬ人にことわられると予想したが、ほぼ全員があたたかく返したと見つけた。",
+    "通勤の研究と好意のギャップの両方が、相手のよい反応を小さく見積もっていることを示す。"
+  ],
+  "lhw13": [
+    "1つの研究はたまたまかもしれないので、ほかのチームがまた見つけたとき、結果はより信用される。",
+    "1988年のペンの研究はうまく再現されなかったが、大きくていねいな試験で笑顔の小さな本当の効果が見つかった。",
+    "心理学の目をひく1つだけの結果の多くは、くり返すとたしかめられなかった。だから再現が最初の試験。"
+  ],
+  "lhw14": [
+    "世界幸福度報告はこのはしごを使う。一時の気分ではなく、人生全体の評価をたずねるから。",
+    "6つの要因は、所得・社会的な支え・健康な寿命・自由・寛大さ・腐敗の少なさ。",
+    "はしごは人生の評価をはかるもので、その時その時の気持ちや、一人ひとりのことではない。"
+  ]
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('cap401', '2027-01', {
+  "cap401u1": [
+    "Rittel and Webber named these in 1973: each fix changes the problem and stakeholders even disagree on what the problem is.",
+    "The map linked food, activity, psychology, physiology and environment, showing causes spread across many fields.",
+    "Starting from a field tends to see only what that field can see; starting from the problem shows which views are missing."
+  ],
+  "cap401u2": [
+    "If pellagra were a germ, staff would catch it too; the difference pointed to what inmates ate.",
+    "Linking income and food supply to the disease showed that poverty and a corn-based diet, not infection, drove it.",
+    "Goldberger combined medicine and economics into one causal story, rather than writing two separate reports."
+  ],
+  "cap401u3": [
+    "Naming who, where and what change counts makes the question testable instead of a vague topic.",
+    "If one field can answer it alone, adding others only adds work, so each field must contribute something.",
+    "A baseline number and a target give a clear standard to compare against after the project."
+  ],
+  "cap401u4": [
+    "In the 1995 Chicago heat wave, places with busy streets and shops kept people checking on each other.",
+    "Each field asks its own questions, makes its own assumptions, and uses methods and evidence that fit them.",
+    "Fields are chosen for what they reveal about the problem, not for prestige or familiarity."
+  ],
+  "cap401u5": [
+    "Fields often name the same idea differently, like \"social capital\" and \"social support\", so one word misses others.",
+    "A paper's later citations show who built on it, often including work from other fields.",
+    "When new sources stop adding ideas, you have reached saturation, and more searching costs more than it gives."
+  ],
+  "cap401u6": [
+    "Diamond's Collapse used the island as a warning about environmental self-destruction.",
+    "They used new radiocarbon dates and evidence of rats to argue the islanders adapted, and disease brought decline later.",
+    "Finding the source of a conflict shows whether it can be resolved by new data or needs a shared definition."
+  ],
+  "cap401u7": [
+    "Tinbergen showed that a behavior can be explained by how it works, how it develops, what it does and how it evolved.",
+    "Each answer covers a different question, so one does not replace the others; together they make a fuller picture.",
+    "When fields use one word in different senses, agreeing on its meaning removes false disagreement."
+  ],
+  "cap401u8": [
+    "Wells drawing groundwater avoided surface germs, but much of that groundwater was later found to contain natural arsenic.",
+    "A simple visual label combined chemistry with local knowledge of neighbors, so people could act on it quickly.",
+    "Integration creates new understanding by combining fields, beyond what any one contributed alone."
+  ],
+  "cap401u9": [
+    "People had time but no structure, and without the rhythm of work even free activities declined.",
+    "Combining statistics with observation, the 1933 study showed unemployment affects time and purpose, not just income.",
+    "Numbers show what changed; interviews then explain why, especially for unexpected results."
+  ],
+  "cap401u10": [
+    "Their 2007 study of millions of papers and patents showed teams increasingly produce high-impact knowledge.",
+    "Star and Griesemer's term describes shared things like maps or specimens that link groups with different goals.",
+    "Mixed teams often misread each other's terms, so agreeing on words early prevents later confusion."
+  ],
+  "cap401u11": [
+    "After the 2014 water switch, no single group could prove harm alone; together their evidence became undeniable.",
+    "Her 2016 analysis found elevated lead in children rose from about 2.4% to 4.9% after the switch.",
+    "Flint residents noticed the problem first, and their samples were key evidence, so their knowledge counted."
+  ],
+  "cap401u12": [
+    "Danziger's 2011 data seemed to show that tired, hungry judges default to the safe \"no\" answer.",
+    "Cases without lawyers were often scheduled last, so the drop could reflect case type, not judges' fatigue.",
+    "The parole case shows outsiders can miss how a system works, so insiders help find other explanations."
+  ],
+  "cap401u13": [
+    "His 1807 drawing of Chimborazo let readers see how many factors changed together with altitude.",
+    "Integrated work can be wrong in each part or unclear as a whole; two experts catch both kinds of error.",
+    "Readers from different fields share no jargon, so plain language and the main answer come first."
+  ],
+  "cap401u14": [
+    "The UK's 2011 tax letter trial found that telling people most neighbors pay on time raised payments.",
+    "Combining psychology with a clear test design showed what worked and how much, so it could be scaled up.",
+    "Each part answers a question the course trained: what, which fields, what combined idea, how to test it, and what could go wrong."
+  ]
+}, {
+  "cap401u1": [
+    "リッテルとウェバーが1973年に名づけた。直すたびに問題が変わり、関係者は問題が何かでさえ意見が合わない。",
+    "この地図は食べ物・活動・心理・体のしくみ・環境をつなぎ、原因が多くの分野に広がることを示した。",
+    "分野から始めるとその分野に見えるものしか見えないが、問題から始めると足りない見方がわかる。"
+  ],
+  "cap401u2": [
+    "ペラグラが病原菌なら職員もかかるはず。ちがいは、入っている人々が何を食べていたかを指した。",
+    "収入と食べ物を病気と結びつけると、感染ではなく、貧しさとトウモロコシ中心の食事が原因だとわかった。",
+    "ゴールドバーガーは、医学と経済学を2つの別の報告にせず、1つの原因の物語にまとめた。"
+  ],
+  "cap401u3": [
+    "だれ・どこ・何を変化とするかを決めると、問いがあいまいなテーマではなく、たしかめられるものになる。",
+    "1つの分野だけで答えられるなら、ほかを足しても手間が増えるだけ。だから各分野が何かを足す必要がある。",
+    "はじめの数と目標があると、プロジェクトのあとでくらべるはっきりした基準になる。"
+  ],
+  "cap401u4": [
+    "1995年のシカゴの熱波で、にぎやかな通りや店のある地域では、人どうしが様子を見あっていた。",
+    "各分野は自分の問いを立て、自分の前提をおき、それに合う方法と証拠を使う。",
+    "分野は、名声やなじみではなく、問題について何を見せてくれるかで選ぶ。"
+  ],
+  "cap401u5": [
+    "分野はしばしば同じ考えを別の名前でよぶ。「社会関係資本」と「社会的支援」など。1つの語ではほかを見のがす。",
+    "論文をあとで引用したものを見ると、だれがそれを土台にしたかがわかり、ほかの分野の研究も入っていることが多い。",
+    "新しい資料が考えを足さなくなったら飽和で、それ以上さがすと得るものより費用が大きい。"
+  ],
+  "cap401u6": [
+    "ダイアモンドの『文明崩壊』は、この島を環境の自滅の警告として使った。",
+    "彼らは新しい放射性炭素の年代とネズミの証拠を使い、島の人々は適応しており、衰えはのちに病気が運んだと論じた。",
+    "ぶつかりの源を見つけると、新しいデータで解けるのか、共通の定義が要るのかがわかる。"
+  ],
+  "cap401u7": [
+    "ティンバーゲンは、ふるまいがしくみ・発達・機能・進化で説明できることを示した。",
+    "それぞれの答えは別の問いに答えるので、1つがほかを置きかえない。合わせると、より全体の絵になる。",
+    "分野が1つの言葉をちがう意味で使うとき、意味に合意すると、見かけだけの対立が消える。"
+  ],
+  "cap401u8": [
+    "地下水をくむ井戸は地表の菌をさけたが、のちにその地下水の多くに自然のヒ素が入っているとわかった。",
+    "わかりやすい色のしるしが、化学と近所どうしの知恵を合わせたので、人はすぐに動けた。",
+    "統合は分野を合わせて、どの1つだけでも出せない新しい理解を作る。"
+  ],
+  "cap401u9": [
+    "人々には時間はあったが生活の形がなく、仕事のリズムがないと、無料の活動さえ減った。",
+    "統計と観察を合わせた1933年の研究は、失業が収入だけでなく時間と目的にも影響することを示した。",
+    "数は何が変わったかを示し、インタビューがなぜかを説明する。特に予想外の結果について。"
+  ],
+  "cap401u10": [
+    "何百万件もの論文と特許を調べた2007年の研究は、影響の大きい知識をチームが作ることがふえていると示した。",
+    "スターとグリーズマーの言葉で、目的のちがうグループを結ぶ地図や標本のような共有物を指す。",
+    "まざったチームはたがいの言葉を読みちがえやすいので、早めに言葉を合わせると、あとの混乱をふせげる。"
+  ],
+  "cap401u11": [
+    "2014年の水源の切りかえのあと、どの1つのグループもひとりでは害を証明できなかった。合わせると否定できない証拠になった。",
+    "彼女の2016年の分析では、鉛の高い子の割合が切りかえのあと約2.4％から4.9％に上がった。",
+    "フリントの住民が最初に問題に気づき、その採水が鍵の証拠になった。だから彼らの知識は大事だった。"
+  ],
+  "cap401u12": [
+    "ダンジガーの2011年のデータは、疲れて空腹の裁判官が安全な「いいえ」に流れるように見せた。",
+    "弁護士のいない事件は最後に回されがちだったので、低下は裁判官の疲れではなく事件の種類を映していたかもしれない。",
+    "仮釈放の例は、外の人がしくみを見落としうることを示す。内側の人はほかの説明を見つける助けになる。"
+  ],
+  "cap401u13": [
+    "1807年のチンボラソの図は、多くの要因が高さとともにどう変わるかを読者に見せた。",
+    "統合した仕事は、部分がまちがっていたり全体がわかりにくかったりする。2人の専門家で両方のまちがいを見つけられる。",
+    "ちがう分野の読者は専門用語を共有しないので、やさしい言葉と主な答えを先に置く。"
+  ],
+  "cap401u14": [
+    "2011年のイギリスの納税の手紙の試験で、近所の多くが期限どおりにはらうと伝えると、支払いが増えた。",
+    "心理学をはっきりした試験の設計と合わせたので、何がどれだけ効いたかがわかり、広げられた。",
+    "それぞれの部分は、この科目で練習した問い（何を・どの分野で・どんな統合の案を・どうためすか・何がまずくなりうるか）に答える。"
+  ]
+});
