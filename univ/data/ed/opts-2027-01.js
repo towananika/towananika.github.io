@@ -2250,3 +2250,438 @@ TW_EDW('mnf', '2027-01', {
 }, {
 
 });
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('kor105', '2027-01', {
+  "lkl1": [
+    "The system uses your exit tap to calculate the transfer; without it, the next ride is charged as a new trip.",
+    "Seoul colors buses by type: blue for long routes, green for short routes to stations, yellow for downtown loops.",
+    "Cash costs more and gives no transfer discount, and some buses refuse cash, so a charged card is cheapest."
+  ],
+  "lkl2": [
+    "The base fare covers the first 10 km, and about 100 won is added for each extra 5 km.",
+    "Signs show the terminal station's name so you know which way the train goes.",
+    "A transfer within 30 minutes counts only if you tapped out of the bus; otherwise the subway charges a new base fare."
+  ],
+  "lkl3": [
+    "Apps show the route and an estimated fare first, so riders can compare prices and avoid surprises.",
+    "Fares rise from 10 p.m. to 4 a.m. and are highest from 11 p.m. to 2 a.m.",
+    "Unofficial drivers are not licensed or insured and may overcharge, so use the official stand."
+  ],
+  "lkl4": [
+    "Millions of people travel home for these holidays, so seats sell out soon after booking opens.",
+    "SRT is a separate company from KTX, and its trains in Seoul start from Suseo Station in the south.",
+    "Seoul Station and Suseo are far apart, and 20 minutes is not enough to cross the city."
+  ],
+  "lkl5": [
+    "Korean law requires foreigners staying over 90 days to register within 90 days of arrival.",
+    "The residence card proves your legal status and ID, so many services ask for it first.",
+    "Slots on HiKorea can be full for weeks, so with only 10 days left he must book at once."
+  ],
+  "lkl6": [
+    "Apps confirm you by sending a code to a number registered in your own name.",
+    "A monthly contract needs proof of residence and a way to bill you, so the card is usually required.",
+    "Verification codes are sent to the number's owner, so Sara depends on her friend each time she logs in."
+  ],
+  "lkl7": [
+    "Scammers often use new accounts, so banks set low limits until you show why you need the account.",
+    "These papers prove the account is for work or study, which lowers the fraud risk for the bank.",
+    "Criminals use rented accounts to move stolen money, and the account owner can be punished too."
+  ],
+  "lkl8": [
+    "Most transfers in Korea use the bank name and account number to identify the receiver.",
+    "The app shows the account holder's name, so checking it catches typing mistakes before money leaves.",
+    "Real officials never ask you to move money to a \"safe account\", so this is voice phishing."
+  ],
+  "lkl9": [
+    "With jeonse, the owner uses your big deposit instead of charging rent, and returns it when the contract ends.",
+    "If the owner has big loans on the home, lenders may be paid before you if it is sold.",
+    "If the owner cannot pay, a sale may not cover both the loans and your deposit, which is how jeonse fraud happens."
+  ],
+  "lkl10": [
+    "These steps give you legal priority to get your deposit back before later claims.",
+    "Offices give a deadline of 14 or 15 days, so reporting early avoids fines and protects the deposit.",
+    "He is already past the deadline, so reporting now limits the fine and starts deposit protection."
+  ],
+  "lkl11": [
+    "Korea charges for trash by volume, so only the district's official bags are collected.",
+    "The text says food waste is turned into animal feed or compost, so hard bones go in general trash.",
+    "Large items like furniture need a paid sticker from the district office before collection."
+  ],
+  "lkl12": [
+    "Big hospitals treat serious cases and charge more without a referral, so small clinics handle colds.",
+    "The text says foreign residents who stay six months or more generally must join.",
+    "The clinic diagnoses and writes a prescription, and the pharmacy gives the medicine based on it."
+  ],
+  "lkl13": [
+    "Riders need the exact unit, since many buildings have dozens of apartments.",
+    "The text says stores charge for bags, so bringing your own saves money and plastic.",
+    "A unit number and a note like a door code help the rider find your door in a big building."
+  ],
+  "lkl14": [
+    "Korea uses 112 for police and 119 for fire and ambulances, and the ambulance ride is free.",
+    "The text says 1345 answers visa questions in many languages on weekdays; it is not an emergency line.",
+    "Someone who does not move may be badly hurt, and the exact address lets the ambulance arrive fast."
+  ]
+}, {
+  "lkl1": [
+    "降りるときのタッチで乗りかえを計算する。しないと、次は新しい乗車として料金がかかる。",
+    "ソウルはバスを種類で色分けしている。青は長い路線、緑は駅までの短い路線、黄色は都心を回る。",
+    "現金は高く、乗りかえ割引もなく、現金を受けないバスもある。だからチャージしたカードがいちばん安い。"
+  ],
+  "lkl2": [
+    "基本の運賃で最初の10kmまで乗れ、5kmふえるごとに約100ウォンが足される。",
+    "表示は終点の駅名なので、電車がどちらへ行くかがわかる。",
+    "30分以内の乗りかえは、バスを降りるときにタッチしたときだけ。しないと地下鉄で基本運賃がまたかかる。"
+  ],
+  "lkl3": [
+    "アプリは先に道と運賃の目安を見せるので、料金をくらべられ、おどろかずにすむ。",
+    "夜10時から朝4時まで運賃が上がり、夜11時から2時がいちばん高い。",
+    "正式でない運転手は免許も保険もなく、高くとることがある。だから正式な乗り場を使う。"
+  ],
+  "lkl4": [
+    "この休みには何百万人も帰省するので、予約が始まるとすぐ席がなくなる。",
+    "SRTはKTXとは別の会社で、ソウルでは南の水西駅から出る。",
+    "ソウル駅と水西駅は遠く、20分では街を横切れない。"
+  ],
+  "lkl5": [
+    "韓国の法律では、90日をこえて住む外国人は、着いて90日以内に登録しなければならない。",
+    "在留カードは合法の在留と身元を示すので、多くのサービスがまずそれを求める。",
+    "HiKoreaの枠は何週間も埋まることがあるので、残り10日なら、すぐに予約しなければならない。"
+  ],
+  "lkl6": [
+    "アプリは、あなたの名前で登録された番号にコードを送って本人を確かめる。",
+    "月ごとの契約には在留の証明と請求の方法が要るので、カードがたいてい必要。",
+    "確認コードは番号の持ち主に届くので、サラはログインのたびに友だちにたよることになる。"
+  ],
+  "lkl7": [
+    "詐欺には新しい口座が使われやすいので、銀行は口座の目的を見せるまで限度を低くする。",
+    "これらの書類は、口座が仕事や勉強のためだと示すので、銀行にとって詐欺の危険が下がる。",
+    "犯罪者は借りた口座で盗んだお金を動かし、口座の持ち主も罰せられることがある。"
+  ],
+  "lkl8": [
+    "韓国のほとんどの送金は、銀行の名前と口座番号で受けとる人を決める。",
+    "アプリは口座の持ち主の名前を見せるので、たしかめるとお金が出る前に打ちまちがいがわかる。",
+    "本当の役所は「安全な口座」にお金を移せとは決して言わない。だからこれは電話の詐欺。"
+  ],
+  "lkl9": [
+    "チョンセでは、家主は家賃のかわりに大きな保証金を使い、契約が終わると返す。",
+    "家主が家に大きなローンをもっていると、売られたとき、貸した側があなたより先に払われることがある。",
+    "家主が払えないと、売っても、ローンと保証金の両方は返せない。チョンセ詐欺はこうして起きる。"
+  ],
+  "lkl10": [
+    "これらの手続きで、あとから来る請求より先に保証金を返してもらう法的な順位が得られる。",
+    "役所は14日か15日の期限を示すので、早めに届けると罰金をさけ、保証金も守られる。",
+    "すでに期限を過ぎているので、今すぐ届けると罰金がおさえられ、保証金の守りも始まる。"
+  ],
+  "lkl11": [
+    "韓国はごみを量で有料にしているので、区の指定の袋だけが集められる。",
+    "生ごみは動物のえさや肥料になるので、かたい骨は一般のごみに入れる。",
+    "家具のような大きなものは、集めてもらう前に区役所で有料のシールが要る。"
+  ],
+  "lkl12": [
+    "大きな病院は重い病気をみて、紹介状なしでは高くなる。だから風邪は小さな医院でみる。",
+    "本文では、6か月以上住む外国人は、たいてい加入しなければならない。",
+    "医院が診て処方せんを書き、薬局がそれをもとに薬を出す。"
+  ],
+  "lkl13": [
+    "配達の人には正確な部屋が要る。多くの建物には何十もの部屋があるから。",
+    "店の袋は有料なので、自分の袋を持つとお金とプラスチックの節約になる。",
+    "部屋の番号と、ドアの暗証番号のようなメモがあると、大きな建物でも配達の人が部屋を見つけられる。"
+  ],
+  "lkl14": [
+    "韓国では警察は112、火事と救急車は119で、救急車は無料。",
+    "1345は平日に多くの言語でビザの質問に答える。緊急の番号ではない。",
+    "動かない人は重いけがかもしれず、正確な住所があれば救急車が早く着ける。"
+  ]
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('jpn105', '2027-01', {
+  "ljl1": [
+    "IC cards work on trains of every company and in many shops, so they save buying a ticket for each trip.",
+    "Japanese trains are quiet spaces, so phone calls and ringtones bother other passengers.",
+    "The fare adjustment machine near the gate lets you add the missing amount and then exit."
+  ],
+  "ljl2": [
+    "The numbered ticket shows where you got on, and the screen lists the fare for each number.",
+    "The fare depends on how far you rode, which is only known when you get off.",
+    "Without a card tap, the numbered ticket is the only record of where you boarded."
+  ],
+  "ljl3": [
+    "The driver controls the back door, and pulling or pushing it can break it.",
+    "Apps like GO calculate the route and show an estimate, so you know the cost before riding.",
+    "Many places share similar names, so an exact address or pin avoids going to the wrong one."
+  ],
+  "ljl4": [
+    "Since 2020, these lines require a reservation for the oversized baggage area for very large bags.",
+    "The text says the trip takes about two and a half hours.",
+    "Obon is crowded, and a huge suitcase needs the baggage area, so both call for an early booking."
+  ],
+  "ljl5": [
+    "The text says you must register your address at the city office within 14 days of moving in.",
+    "My Number links your records for tax, pension and health insurance in one system.",
+    "The residence card is updated with her new address, and the passport proves her identity."
+  ],
+  "ljl6": [
+    "Banks and apps send verification codes by text, so you need a working Japanese number.",
+    "A monthly bill needs proof of residence and a way to collect payment each month.",
+    "Shops often add paid options by default, so asking and removing them avoids paying for things you don't use."
+  ],
+  "ljl7": [
+    "Banks check your address on the residence card, so register it at the city office first.",
+    "Post offices are in almost every town, so its branches and ATMs are easy to reach.",
+    "Sold accounts are used to move money from scams, and the seller is also punished."
+  ],
+  "ljl8": [
+    "The text says some small restaurants, clinics and shrines still take cash only.",
+    "Convenience stores accept payment slips for bills, and they are open day and night.",
+    "The receipt proves you paid, which matters if the company says it never received the money."
+  ],
+  "ljl9": [
+    "The text says reikin is a gift to the owner that is not returned, unlike the deposit.",
+    "Many owners require a guarantor, and companies take that role when no personal guarantor exists.",
+    "Four to six months of 70,000 yen is 280,000–420,000 yen, far more than 100,000 yen."
+  ],
+  "ljl10": [
+    "Gas can be dangerous, so a worker opens and checks it safely, and you must be there.",
+    "Applying early leaves time for the gas visit, which can be fully booked near moving day.",
+    "Hot water usually needs gas, and gas is only opened after a booked visit."
+  ],
+  "ljl11": [
+    "Cities collect each type separately so it can be burned, recycled or processed in the right way.",
+    "Caps and labels are different plastics, and clean bottles can be recycled into new material.",
+    "A warning sticker means the collectors refused the bag, usually for the wrong day or wrong sorting."
+  ],
+  "ljl12": [
+    "The text says that with public health insurance you usually pay 30% of the cost.",
+    "The text says hospitals with 200 or more beds charge an extra fee, often 7,000 yen or more, without a referral.",
+    "The clinic diagnoses and writes the prescription, and the pharmacy gives the medicine."
+  ],
+  "ljl13": [
+    "The notice has a code or number so you can ask for redelivery at a time you choose.",
+    "The text says shops charge for plastic bags, so many people bring their own.",
+    "Drivers cannot find your room without the building name and room number, so packages are returned."
+  ],
+  "ljl14": [
+    "Japan uses 110 for police and 119 for fire and ambulances.",
+    "Falling objects cause most injuries in earthquakes, so protect your head under a strong table.",
+    "The text says #7119 gives advice when you are not sure you need an ambulance."
+  ]
+}, {
+  "ljl1": [
+    "ICカードはどの会社の電車でも、多くの店でも使えるので、毎回切符を買わずにすむ。",
+    "日本の電車は静かな場所なので、電話や着信音はほかの乗客のめいわくになる。",
+    "改札の近くの精算機で足りない分を足せば、出られる。"
+  ],
+  "ljl2": [
+    "番号の券は乗った場所を示し、画面に番号ごとの運賃が出る。",
+    "運賃は乗った距離で決まり、それは降りるときにしかわからない。",
+    "カードのタッチがなければ、番号の券だけが乗った場所の記録になる。"
+  ],
+  "ljl3": [
+    "後ろのドアは運転手が動かすもので、引いたり押したりするとこわれることがある。",
+    "GOのようなアプリは道を計算して目安を出すので、乗る前に費用がわかる。",
+    "よく似た名前の場所が多いので、正確な住所やピンでまちがいをふせげる。"
+  ],
+  "ljl4": [
+    "2020年から、これらの線では、とても大きな荷物には特大荷物スペースの予約が要る。",
+    "本文では、およそ2時間半かかる。",
+    "お盆は混み、大きなスーツケースには荷物スペースが要る。どちらも早めの予約が必要。"
+  ],
+  "ljl5": [
+    "本文では、住み始めて14日以内に市役所で住所を届けなければならない。",
+    "マイナンバーは、税・年金・健康保険の記録を1つのしくみでつなぐ。",
+    "在留カードに新しい住所が書かれ、パスポートは身元を示す。"
+  ],
+  "ljl6": [
+    "銀行やアプリは確認のコードをショートメールで送るので、使える日本の番号が要る。",
+    "毎月の請求には、在留の証明と毎月払う方法が要る。",
+    "店はよく有料のオプションを最初からつけるので、たずねて外せば使わないものに払わずにすむ。"
+  ],
+  "ljl7": [
+    "銀行は在留カードの住所を確かめるので、先に市役所で住所を届ける。",
+    "郵便局はほとんどの町にあるので、窓口やATMに行きやすい。",
+    "売られた口座は詐欺のお金を動かすのに使われ、売った人も罰せられる。"
+  ],
+  "ljl8": [
+    "本文では、小さな店や医院、神社の中には今も現金だけのところがある。",
+    "コンビニは請求書の払込票を受けつけ、昼も夜も開いている。",
+    "レシートは払った証明で、会社が受けとっていないと言ったときに役立つ。"
+  ],
+  "ljl9": [
+    "本文では、礼金は保証金とちがって返ってこない、家主への謝礼。",
+    "多くの家主は保証人を求め、個人の保証人がいないときは会社がその役をする。",
+    "7万円の4〜6か月分は28万〜42万円で、10万円よりずっと多い。"
+  ],
+  "ljl10": [
+    "ガスは危険になりうるので、作業の人が安全に開けて確かめる。だから家にいる必要がある。",
+    "早めに申しこむと、引っ越しの日の近くには埋まりやすいガスの訪問の時間がとれる。",
+    "お湯にはたいていガスが要り、ガスは予約した訪問のあとでしか開かない。"
+  ],
+  "ljl11": [
+    "市は種類ごとに別に集め、燃やす・リサイクルする・処理するのを正しく行う。",
+    "ふたとラベルは別のプラスチックで、きれいなボトルは新しい材料にリサイクルできる。",
+    "警告のシールは、集める人が袋を受けつけなかったしるし。たいてい日か分け方がちがう。"
+  ],
+  "ljl12": [
+    "本文では、公的な健康保険があれば、たいてい費用の3割を払う。",
+    "本文では、200床以上の病院は、紹介状がないと、よく7,000円以上の追加料金がかかる。",
+    "医院が診て処方せんを書き、薬局が薬を出す。"
+  ],
+  "ljl13": [
+    "不在票にはコードや番号があり、好きな時間に再配達をたのめる。",
+    "本文では、店のレジ袋は有料なので、多くの人が自分の袋を持つ。",
+    "建物の名前と部屋番号がないと配達の人は部屋を見つけられず、荷物が返される。"
+  ],
+  "ljl14": [
+    "日本では、警察は110、火事と救急車は119。",
+    "地震のけがの多くは落ちてくるものから起こるので、じょうぶな机の下で頭を守る。",
+    "本文では、#7119は救急車が要るかわからないときに助言をくれる。"
+  ]
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('chn105', '2027-01', {
+  "lcl1": [
+    "Mainland metros run security checks at every entrance, so bags go through an X-ray machine.",
+    "Most people already pay with Alipay or WeChat, so a metro QR code inside the app is the easiest way in.",
+    "The underground signal is weak, so loading the code earlier avoids getting stuck at the gate."
+  ],
+  "lcl2": [
+    "The text says these are banned, with fines of 1,500 to 7,500 Taiwan dollars.",
+    "EasyCard and iPASS store money and work on MRT, buses and in convenience stores.",
+    "Taipei buses differ: you may tap on boarding, on leaving or both, and the sign by the driver tells which."
+  ],
+  "lcl3": [
+    "DiDi shows the price first and handles payment, so there is no need to explain or bargain in Chinese.",
+    "Checking the plate and name makes sure you get into the car the app sent, which is safer.",
+    "Chinese map apps search by Chinese names, so the English name may not be found."
+  ],
+  "lcl4": [
+    "Tickets are sold under your real name, and the passport is checked at security and at the gate.",
+    "Every passenger goes through ID checks and security, and lines can be long at big stations.",
+    "Her ticket is linked to the old passport number, so the new passport may not match at the gate."
+  ],
+  "lcl5": [
+    "The text says foreigners must register where they stay within 24 hours of arriving.",
+    "Hotels register foreign guests with the police automatically when they check in.",
+    "Registration is needed at every new address, and the hotel only covered his hotel stay."
+  ],
+  "lcl6": [
+    "The text says resident visa holders must apply within 15 days of arriving.",
+    "The text says workers join through their employer from their first day of work.",
+    "She has 5 days left before the 15-day deadline, so she should apply now."
+  ],
+  "lcl7": [
+    "Banks require a local number in your name for verification and security codes.",
+    "Payment apps, employers and landlords all work most smoothly with a local bank card.",
+    "Criminals use borrowed cards to move stolen money, and the card owner can be punished too."
+  ],
+  "lcl8": [
+    "The text says most payments in mainland China are made with Alipay or WeChat Pay.",
+    "Night markets and small shops may prefer cash, and with a dead battery the app cannot pay.",
+    "When you scan the shop's code, you type the amount yourself, so a mistake can send the wrong sum."
+  ],
+  "lcl9": [
+    "The text explains it: one month's rent as deposit, and rent paid three months at a time.",
+    "Photos at move-in prove the condition before you lived there, so you are not blamed for old damage.",
+    "Only the real owner or a licensed agent can rent the flat, so paying anyone else risks losing money."
+  ],
+  "lcl10": [
+    "Since July 2019 Shanghai has required four kinds: recyclable, hazardous, wet and dry.",
+    "Batteries contain chemicals that harm the environment, so they are hazardous waste.",
+    "The text says wet trash goes out without the plastic bag, and the bag goes in dry trash."
+  ],
+  "lcl11": [
+    "Taiwan has few public trash cans, so people hand their trash to trucks at set times.",
+    "The trucks play music so residents know to bring out their trash.",
+    "Leaving trash on the street is not allowed, so keep it until the next collection time."
+  ],
+  "lcl12": [
+    "Guahao means registering with a hospital department before seeing a doctor.",
+    "The text says 120 is for ambulances in mainland China; 119 is for fire.",
+    "Registering for the wrong department wastes time and money, so the desk can guide you first."
+  ],
+  "lcl13": [
+    "Taiwan's uniform invoices have numbers, and a lottery every two months can make a receipt win.",
+    "The text says Taiwanese convenience stores take bill payments, charge EasyCard and hold online orders.",
+    "The text says stores keep pickups only for a few days, so a week may be too long."
+  ],
+  "lcl14": [
+    "In mainland China, 120 is for ambulances, 119 for fire and 110 for police.",
+    "In Taiwan, 119 handles both fire and ambulances.",
+    "In mainland China the ambulance number is 120, and an exact address lets help arrive quickly."
+  ]
+}, {
+  "lcl1": [
+    "中国本土の地下鉄は入り口ごとに安全検査があり、かばんはX線の機械を通る。",
+    "多くの人はすでにアリペイやWeChatで払うので、アプリの中の地下鉄のQRコードがいちばん楽な入り方。",
+    "地下は電波が弱いので、先にコードを出しておくと改札で止まらずにすむ。"
+  ],
+  "lcl2": [
+    "本文では、これらは禁止で、1,500〜7,500台湾ドルの罰金がある。",
+    "悠遊カードやiPASSはお金を入れて、MRT・バス・コンビニで使える。",
+    "台北のバスは、乗るとき・降りるとき・両方とちがうので、運転手のそばの表示がどれかを教える。"
+  ],
+  "lcl3": [
+    "DiDiは先に値段を見せて支払いもするので、中国語で説明したり値段を話し合ったりしなくてよい。",
+    "ナンバーと名前を確かめると、アプリが送った車に乗れるので安全。",
+    "中国の地図アプリは中国語の名前でさがすので、英語の名前は見つからないことがある。"
+  ],
+  "lcl4": [
+    "切符は本名で売られ、パスポートは安全検査と改札で確かめられる。",
+    "乗客は全員、身分の確認と安全検査を通り、大きな駅では列が長くなる。",
+    "切符は古いパスポートの番号につながっているので、新しいパスポートが改札で合わないことがある。"
+  ],
+  "lcl5": [
+    "本文では、外国人は着いて24時間以内に、泊まる場所を登録しなければならない。",
+    "ホテルは、外国人の客がチェックインすると、自動で警察に登録する。",
+    "登録は新しい住所ごとに必要で、ホテルの登録はホテルに泊まった分だけ。"
+  ],
+  "lcl6": [
+    "本文では、居留ビザの人は、着いて15日以内に申請しなければならない。",
+    "本文では、働く人は雇い主を通して、働き始めた日から加入する。",
+    "15日の期限まであと5日なので、今すぐ申請するべき。"
+  ],
+  "lcl7": [
+    "銀行は、本人確認と安全のコードのために、あなたの名前の地元の番号を求める。",
+    "支払いアプリ・雇い主・家主は、地元の銀行カードがあるといちばんスムーズに動く。",
+    "犯罪者は借りたカードで盗んだお金を動かし、カードの持ち主も罰せられることがある。"
+  ],
+  "lcl8": [
+    "本文では、中国本土の支払いのほとんどはアリペイかWeChat Pay。",
+    "夜市や小さな店は現金を好むことがあり、電池が切れるとアプリでは払えない。",
+    "店のコードを読むときは自分で金額を打つので、まちがえると別の額を送ってしまう。"
+  ],
+  "lcl9": [
+    "本文の説明どおり、1か月分を保証金にして、家賃は3か月ずつ払う。",
+    "入居のときの写真は住む前の状態を示すので、前からの傷であなたが責められない。",
+    "部屋を貸せるのは本当の持ち主か免許のある業者だけなので、ほかの人に払うとお金を失うおそれがある。"
+  ],
+  "lcl10": [
+    "2019年7月から上海は、リサイクル・有害・湿ったごみ・乾いたごみの4種類を求めている。",
+    "電池には環境に害のある化学物質が入っているので、有害ごみ。",
+    "本文では、湿ったごみはビニール袋なしで出し、袋は乾いたごみに入れる。"
+  ],
+  "lcl11": [
+    "台湾には公共のごみ箱が少ないので、人は決まった時間にトラックへごみを手わたす。",
+    "トラックは音楽を流して、住む人にごみを出す時を知らせる。",
+    "道にごみを置くのは許されないので、次の回収の時まで置いておく。"
+  ],
+  "lcl12": [
+    "掛号は、医者に会う前に病院の科に受付することを指す。",
+    "本文では、中国本土の救急車は120で、119は火事。",
+    "ちがう科に受付すると時間とお金がむだになるので、先に案内所で聞く。"
+  ],
+  "lcl13": [
+    "台湾の統一発票には番号があり、2か月ごとの抽選で当たることがある。",
+    "本文では、台湾のコンビニは料金の支払い・悠遊カードのチャージ・ネット注文の受けとりをする。",
+    "本文では、店は受けとりの荷物を数日しか置かないので、1週間は長すぎるかもしれない。"
+  ],
+  "lcl14": [
+    "中国本土では、救急車は120、火事は119、警察は110。",
+    "台湾では、119が火事と救急車の両方をあつかう。",
+    "中国本土の救急車は120で、正確な住所があれば助けが早く着ける。"
+  ]
+});
