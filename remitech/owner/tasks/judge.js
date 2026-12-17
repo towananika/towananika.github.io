@@ -3,7 +3,7 @@
 // 「いいね記録で、もっと見やすく…ユーザー名といいねした判断の根拠、フォローしてくれる予想の確率くらいかな」
 // 「手作業でもできるように作ってはおく」（ふだんは AI が入れる）
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { REASONS, SMALL, FRESH_H, predict as oddsPredict, features, fmtPct } from './odds-core.js?v=2';
+import { REASONS, SMALL, FRESH_H, predict as oddsPredict, features, fmtPct, rowTrust, MIN_N, TRUST_HIGH_N } from './odds-core.js?v=3';
 
 const CHECK_DAYS = 7;
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -13,9 +13,30 @@ export const numsOf = (o) => { const n = (v) => (v === '' || v === null || v ===
 const RL = (r) => tr(r.ja, r.ko), RS = (r) => tr(r.sja, r.sko);
 const SURE = () => ({ low: tr('まだ少ない（目安）', '아직 적음(참고)'), mid: tr('ふつう', '보통'), high: tr('高い', '높음') });
 const nk = (n) => (n >= 10000 ? (Math.round(n / 1000) / 10) + tr('万', '만') : n.toLocaleString('ja-JP'));
-export function makeJudge({ mode, getModel }) {
+// 信頼度の言葉（2026-12-17 remitech「予測システムの信頼度を導入。」）
+export const TL = () => ({ high: tr('高', '높음'), mid: tr('中', '중간'), low: tr('低', '낮음') });
+export const trustWhy = (t) => ({
+  none: tr('答え合わせがまだ0人', '결과 확인이 아직 0명'),
+  few: tr(`答え合わせ ${t.n}人（${MIN_N}人から判断）`, `결과 확인 ${t.n}명(${MIN_N}명부터 판단)`),
+  over: tr(`見込みが高すぎる（予想 ${t.exp?.toFixed(1)}人 → 実際 ${t.act}人）`, `예상이 너무 높음(예상 ${t.exp?.toFixed(1)}명 → 실제 ${t.act}명)`),
+  under: tr(`見込みが低すぎる（予想 ${t.exp?.toFixed(1)}人 → 実際 ${t.act}人）`, `예상이 너무 낮음(예상 ${t.exp?.toFixed(1)}명 → 실제 ${t.act}명)`),
+  some: tr(`予想と実際は合っている（${TRUST_HIGH_N}人で「高」を判断）`, `예상과 실제는 맞음(${TRUST_HIGH_N}명에서 "높음" 판단)`),
+  flat: tr('合計は合っているが、返す人の見分けはまだ弱い', '합계는 맞지만 맞팔할 사람 구분은 아직 약함'),
+  good: tr('合計も、返す人の見分けも当たっている', '합계도 맞팔할 사람 구분도 맞음'),
+}[t.why]);
+export const trustBadge = (level, title) => `<span class="tb t-${level}" title="${esc(title || '')}">${TL()[level]}</span>`;
+export function makeJudge({ mode, getModel, getTrust }) {
   const isFol = mode === 'follow', curModel = getModel;
   return {
+  // 1人の予測の信頼度の印（見込みの横）
+  trust(it) {
+    const m = curModel(), T = getTrust ? getTrust() : m?.trust;
+    const r = m && T ? rowTrust(m, it, T) : null;
+    if (!r) return '';
+    const sure = r.sure ? tr({ low: '使った判断の答えはまだ少ない', mid: '使った判断の答えはふつう', high: '使った判断の答えは多い' }[r.sure], { low: '사용한 판단의 결과는 아직 적음', mid: '사용한 판단의 결과는 보통', high: '사용한 판단의 결과는 많음' }[r.sure]) : '';
+    const t = `${tr('信頼度', '신뢰도')} ${TL()[r.level]}：${r.src === 'ai' ? tr('AIの予測', 'AI 예측') : tr('見込み', '예상')}（${it.ch === 'IG' ? 'Instagram' : 'X'}）は${trustWhy(r.sys)}${sure ? '。' + sure : ''}`;
+    return trustBadge(r.level, t);
+  },
   fields(cur) {
     const has = new Set(cur.rs || []), v = (k) => (typeof cur[k] === 'number' ? cur[k] : '');
     return `<fieldset class="judge"><legend>${isFol ? tr('判断：なぜフォローしたか', '판단: 왜 팔로우했나') : tr('判断：なぜいいねしたか', '판단: 왜 좋아요했나')}<small>${tr('あてはまるものを全部。あとで判断ごとに答え合わせ', '해당하는 것을 모두. 나중에 판단별로 확인')}</small></legend>` +
@@ -72,7 +93,7 @@ export function makeJudge({ mode, getModel }) {
     const rs = hit.slice(0, max).map((r) => `<span class="rsn" title="${esc(RL(r))}">${esc(RS(r))}</span>`).join('') +
       (hit.length > max ? `<span class="rsn more" title="${esc(hit.slice(max).map(RL).join(' / '))}">+${hit.length - max}</span>` : '');
     const nums = o.nums !== false && typeof it.tf === 'number' ? `<span class="nm" title="${tr('相手のフォロワー / フォロー', '상대 팔로워 / 팔로우')}">${tr('フォロワー', '팔로워')}${nk(it.tf)}${typeof it.tg === 'number' ? '・' + tr('フォロー', '팔로우') + nk(it.tg) : ''}</span>` : '';
-    const est = typeof it.est === 'number' ? `<span class="est" title="${tr('記録したときの、フォローしてくれる見込み', '기록할 때의 팔로우해 줄 예상')}">${tr('見込み', '예상')} ${it.est}%</span>` : '';
+    const est = typeof it.est === 'number' ? `<span class="est" title="${tr('記録したときの、フォローしてくれる見込み', '기록할 때의 팔로우해 줄 예상')}">${tr('見込み', '예상')} ${it.est}%</span>${this.trust(it)}` : '';
     return { tags: rs + nums, est };
   },
   // 回の見出し：予想（見込みの合計＝何人返してくれそうか）と実際
@@ -84,13 +105,13 @@ export function makeJudge({ mode, getModel }) {
       ? ` · ${tr(`予想 ${sum(done)}人 → 実際 ${done.filter((x) => x.res.fb).length}人`, `예상 ${sum(done)}명 → 실제 ${done.filter((x) => x.res.fb).length}명`)}`
       : ` · ${tr(`予想 ${sum(e)}人が返す`, `예상 ${sum(e)}명이 맞팔`)}`;
   },
+  // 実際はドロップダウン（2026-12-17 remitech「実際のところはドロップダウンにしてちぢめる」）。未確認・返した・反応あり・なし
   result: !isFol ? null : (it, cur, canCheck) => {
-    const base = `data-p="${esc(it.p)}" data-d="${esc(it.date)}" data-a="${esc(it.acct)}"`;
     const from = md(kstDay(Date.parse(it.date + 'T00:00:00+09:00') + CHECK_DAYS * 864e5));
-    return `<span class="rb${canCheck || cur ? '' : ' early'}" role="group" aria-label="${tr('実際（フォローしてくれたか）', '실제(팔로우해 줬는지)')}"${canCheck ? '' : ` title="${tr(`${from}から確認`, `${from}부터 확인`)}"`}>` +
-      `<button type="button" class="rbb ok" data-fr="fb" ${base} aria-label="${tr('返した', '맞팔함')}" aria-pressed="${cur === 'fb'}"><span class="tl">${tr('返した', '맞팔함')}</span><span class="ts" aria-hidden="true">✓</span></button>` +
-      `<button type="button" class="rbb re" data-fr="react" ${base} aria-label="${tr('反応あり', '반응 있음')}" aria-pressed="${cur === 'lb'}" title="${tr('フォローは返さないが、いいね・返信・リポストをくれた（フォロー維持）', '맞팔은 없지만 좋아요·답글·리포스트를 줬다(팔로우 유지)')}"><span class="tl">${tr('反応あり', '반응 있음')}</span><span class="ts" aria-hidden="true">♡</span></button>` +
-      `<button type="button" class="rbb no" data-fr="none" ${base} aria-label="${tr('なし', '없음')}" aria-pressed="${cur === 'none'}"><span class="tl">${tr('なし', '없음')}</span><span class="ts" aria-hidden="true">−</span></button></span>`;
+    const v = cur === 'lb' ? 'react' : cur || '';
+    const o = [['', canCheck ? tr('未確認', '미확인') : tr(`${from}〜`, `${from}~`)], ['fb', '✓ ' + tr('返した', '맞팔함')], ['react', '♡ ' + tr('反応あり', '반응 있음')], ['none', '− ' + tr('なし', '없음')]];
+    return `<select class="rsel v-${v || 'un'}" data-frs data-p="${esc(it.p)}" data-d="${esc(it.date)}" data-a="${esc(it.acct)}" data-v="${v}" aria-label="${tr('実際（フォローしてくれたか）', '실제(팔로우해 줬는지)')}" title="${canCheck ? tr('反応あり＝フォローは返さないが、いいね・返信・リポストをくれた（フォロー維持）', '반응 있음 = 맞팔은 없지만 좋아요·답글·리포스트를 줬다(팔로우 유지)') : tr(`${from}から確認`, `${from}부터 확인`)}">` +
+      o.map(([k, l]) => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(l)}</option>`).join('') + '</select>';
   },
   };
 }

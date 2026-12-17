@@ -7,8 +7,8 @@
 //       items:[{ acct:'@abc', act:'like'|'follow'|'both', tag, post, url, pred:0..100, why, rs?:['notif',…], tf?, tg?, age?, res?:{ fb, lb, at, by } }] }] }] }
 //   rs＝フォローしたときの判断、tf/tg＝相手のフォロワー数/フォロー数、age＝投稿から何時間（2026-12-17、odds-core.js）
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { cleanJudge, model as oddsModel, predict as oddsPredict, fmtPct } from './odds-core.js?v=2';
-import { makeJudge, numsOf } from './judge.js?v=3';
+import { cleanJudge, model as oddsModel, predict as oddsPredict, fmtPct } from './odds-core.js?v=3';
+import { makeJudge, numsOf } from './judge.js?v=4';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -432,7 +432,7 @@ export function renderLogSection(el, docs, opts) {
   const compact = () => {
     if (!rounds.length) return `<div class="card"><p class="none">${tr('まだ記録がありません。上の「＋ 新しい記録を追加」から登録できます。', '아직 기록이 없습니다. 위의 "+ 새 기록 추가"에서 등록할 수 있습니다.')}</p></div>`;
     const head = `<div class="clh" aria-hidden="true"><span>${tr('日付', '날짜')}</span><span>${tr('相手', '상대')}</span><span>${tr('判断', '판단')}</span><span>${tr('見込み', '예상')}</span><span>${tr('実際', '실제')}</span><span></span></div>`;
-    return `<div class="card cl">${head}` + rounds.slice(0, 60).map(({ p, date, r, its }) => {
+    return (opts.note || '') + `<div class="card cl">${head}` + rounds.slice(0, 60).map(({ p, date, r, its }) => {
       const st = calcStats(its), canCheck = date <= due;
       const from = md(kstDay(Date.parse(date + 'T00:00:00+09:00') + CHECK_DAYS * 864e5));
       const meta = `${st.n}${tr('人', '명')}${J.roundStat(its)}${!canCheck && st.chk < st.n ? ' · ' + tr(`${from}から確認`, `${from}부터 확인`) : ''}`;
@@ -451,7 +451,7 @@ export function renderLogSection(el, docs, opts) {
           // 列は起きた順（2026-12-17 remitech「行見出しの順番をわかりやすく」）：日付→相手→判断→見込み→実際→編集
           return `<li data-idx="${it._idx}" class="cr${curRes ? ' r-' + curRes : ''}">` + `<span class="ct${at ? '' : ' ap'}"${at ? '' : ` title="${tr('回の時刻（この相手の時刻は記録なし）', '회차 시각(이 상대의 시각은 기록 없음)')}"`}>${tm}</span>` + `<a class="ac" href="${esc(profUrl(r.ch, it.acct))}" target="_blank" rel="noopener"${tip ? ` title="${esc(tip)}"` : ''}>${esc(it.acct)}</a>` +
             `<span class="cj">${ch.tags || (it.why ? '' : '<span class="no">—</span>')}${it.why ? `<span class="cw" title="${esc(it.why)}">${esc(it.why)}</span>` : ''}</span>` +
-            (typeof it.est === 'number' ? `<span class="ce">${it.est}%</span>` : typeof it.pred === 'number' ? `<span class="ce pv" title="${tr('記録したときのAIの予測', '기록할 때 AI 예측')}">${it.pred}%</span>` : '<span class="ce">—</span>') +
+            (typeof it.est === 'number' ? `<span class="ce">${it.est}%${J.trust(x)}</span>` : typeof it.pred === 'number' ? `<span class="ce pv"><span title="${tr('記録したときのAIの予測', '기록할 때 AI 예측')}">${it.pred}%</span>${J.trust(x)}</span>` : '<span class="ce">—</span>') +
             J.result(x, curRes, canCheck) +
             `<button type="button" class="ib" data-act="edit-item" title="${tr('編集・削除', '편집·삭제')}" aria-label="${tr('編集・削除', '편집·삭제')}">✎</button></li>`;
         }).join('') + '</ul></section>';

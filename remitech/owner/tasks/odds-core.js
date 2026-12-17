@@ -117,7 +117,7 @@ export function model(items, all) {
     rows.set(key, { key, used, ...w, without: o, verdict: verdict(w, o) });
   }
   // 効きは「全員を同じようにならした率」との差で見る（全員に付いている判断は効き0になる）
-  return { p0, pAll: est(fb, chk.length), n: chk.length, fb, total: rowsIn.length, rows, hist };
+  return { p0, pAll: est(fb, chk.length), n: chk.length, fb, total: rowsIn.length, rows, hist, trust: trustSet(items || []) };
 }
 
 // 見込み（0〜1）と確かさ。it は記録と同じ形（まだ保存していない相手でもよい）
@@ -132,3 +132,45 @@ export function predict(m, it) {
 }
 
 export const fmtPct = (p) => (p === null || p === undefined ? null : p < 0.1 ? Math.round(p * 1000) / 10 : Math.round(p * 100));
+
+// ---- 予測の信頼度（2026-12-17 remitech「予測システムの信頼度を導入。」） ----
+// 予測は2つ：model＝記録したときの見込み（est、この計算）、ai＝見込みがない古い記録のAIの予測（pred）。答え＝7日以内に返したか（res.fb）
+export const SRC = { model: (x) => (typeof x.est === 'number' ? x.est : null), ai: (x) => (typeof x.est !== 'number' && typeof x.pred === 'number' ? x.pred : null) };
+export const TRUST_HIGH_N = 60;
+const LVN = { low: 0, mid: 1, high: 2 }, LVS = ['low', 'mid', 'high'];
+export const minLevel = (...ls) => LVS[Math.min(...ls.filter(Boolean).map((l) => LVN[l]))];
+// list の答えが出た相手で、予想（見込みの合計）と実際、見分けの強さ（ブライア・スキル：全員に同じ率を言うより当たっているか）を出す
+export function trustOf(list, get = SRC.model) {
+  const e = (list || []).filter((x) => x && x.res && get(x) !== null);
+  const n = e.length;
+  if (!n) return { n: 0, exp: 0, act: 0, avg: null, rate: null, lo: 0, hi: 1, calib: null, skill: null, level: 'low', why: 'none' };
+  const ps = e.map((x) => Math.min(Math.max(get(x) / 100, 0), 1)), ys = e.map((x) => (x.res.fb ? 1 : 0));
+  const exp = ps.reduce((a, b) => a + b, 0), act = ys.reduce((a, b) => a + b, 0), avg = exp / n, rate = act / n;
+  const [lo, hi] = wilson(act, n);
+  const calib = avg < lo ? 'under' : avg > hi ? 'over' : 'ok';
+  const brier = ps.reduce((a, p, i) => a + (p - ys[i]) ** 2, 0) / n, b0 = rate * (1 - rate);
+  const skill = b0 > 0 ? 1 - brier / b0 : null;
+  let level, why;
+  if (n < MIN_N) { level = 'low'; why = 'few'; }
+  else if (calib !== 'ok') { level = 'low'; why = calib; }
+  else if (n >= TRUST_HIGH_N && skill !== null && skill > 0.02) { level = 'high'; why = 'good'; }
+  else { level = 'mid'; why = n < TRUST_HIGH_N ? 'some' : 'flat'; }
+  return { n, exp, act, avg, rate, lo, hi, calib, brier, skill, level, why };
+}
+export function trustSet(items) {
+  const out = {};
+  for (const [k, g] of Object.entries(SRC)) {
+    const ok = (items || []).filter((x) => x && g(x) !== null);
+    out[k] = { all: trustOf(ok, g), X: trustOf(ok.filter((x) => x.ch !== 'IG'), g), IG: trustOf(ok.filter((x) => x.ch === 'IG'), g) };
+  }
+  return out;
+}
+// 1人の予測の信頼度：その予測のしくみの信頼度（全体・SNS別）と、使った判断の答えの数（predict の sure）のいちばん低いもの
+export function rowTrust(m, x, T = m && m.trust) {
+  const src = SRC.model(x) !== null ? 'model' : SRC.ai(x) !== null ? 'ai' : null;
+  if (!src || !T) return null;
+  const sys = T[src][x.ch === 'IG' ? 'IG' : 'X'];
+  const sure = src === 'model' && m ? predict(m, x).sure : null;
+  // 全体より高くはしない（全体が「低」なら1人も「低」）
+  return { level: minLevel(sys.level, T[src].all.level, sure), src, sys: LVN[T[src].all.level] < LVN[sys.level] ? T[src].all : sys, sure };
+}
