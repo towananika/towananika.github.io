@@ -848,3 +848,203 @@ TW_EDR('las150', '2027-04', {
     3: ["「フィルターバブル」の心配とは？","自分向けに選ばれた画面で、もう持っている意見ばかり見ること",["使う人が多すぎて、検索エンジンが重くなり、まったく動かなくなること","いろいろな意見を見すぎて、何も決められなくなること","反対の意見を読むのに、ずっと高いお金がかかること"],"パリサーは、自分向けの選びわけが、知らないうちにほかの意見をかくすと考えた。のちの研究では本人のクリックのほうが大きかった。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las150', '2027-04', {
+  "las150u1": { q: {
+    0: "Media always tell the truth, so the message of any medium can be trusted without checking it",
+    1: "It made books much cheaper to print, so many more people could buy and read them at night",
+    2: "What color are the new seats, and will the stations play music for the passengers who wait on the platform?",
+    4: "Nothing important, because people kept living exactly as they had before"
+  }, x: {
+    0: "As toys built to amuse children and visitors who came to the fair",
+    1: "The trains carried only newspapers and letters, so village life did not change in any way at all",
+    2: "Whether the phones were expensive, and which brands were most popular among the students before the ban was introduced"
+  } },
+  "las150u2": { q: {
+    0: "Make books far too expensive for ordinary people to buy and read at home",
+    1: "A fear about something that is always correct, because the public usually knows best"
+  }, x: {
+    0: "Readers who are lazy by nature, and schools that teach far too little poetry to the young",
+    1: "That she should read only sermons and serious history, because novels are a waste of a young mind"
+  } },
+  "las150u3": { q: {
+    0: "It never aired at all, and the whole story was invented by newspapers",
+    2: "The city government ordered her and all of her neighbors to recycle that week, with a fine for anyone who did not follow the new rules",
+    3: "Agenda setting, in which media decide which topics people talk about but not what they think about them"
+  }, x: {
+    0: "The papers were printed in French that Sunday, so most readers in London could not understand the telegrams at all",
+    1: "He wants it banned by law at once, because it is a danger to every free and democratic society in the world"
+  } },
+  "las150u4": { q: {
+    0: "Voters ignored the news completely and ranked the issues in their own very different order",
+    1: "Readers stop looking at the front page completely and turn straight to page 12 to read about housing costs each day",
+    4: "Paying for news in advance through a monthly subscription to a printed newspaper"
+  } },
+  "las150u5": { q: {
+    0: "Readers chose all the stories by voting each morning on a list sent from the paper",
+    1: "The slow fall in child deaths around the world, because it affects the most people over the longest time",
+    4: "Only advertisers, who decide which stories appear on each page"
+  }, x: {
+    0: "A library that keeps every single fact in order on its shelves so that readers can find anything they want at any time"
+  } },
+  "las150u6": { q: {
+    0: "The two-step flow from a friend who told him that crime was rising, even though the friend had no facts to back it up",
+    2: "TV has no violence at all in most of its programs"
+  }, x: {
+    0: "Nobody was asked about the country as a whole, so the report only described what people thought about their own streets",
+    1: "Harmless in every way, so it can never hurt anyone who uses it"
+  } },
+  "las150u7": { q: {
+    3: "A radio drama about Martians landing in New Jersey that frightened some listeners"
+  } },
+  "las150u8": { q: {
+    0: "He took the photo himself and later gave it to the museum",
+    2: "Share it with friends at once to ask them whether it looks real",
+    4: "Cameras now refuse to lie, so every photo can be fully trusted"
+  }, x: {
+    1: "Wide shots are always fake, so the crowded close-up is the only photo that shows the truth about the beach"
+  } },
+  "las150u9": { q: {
+    0: "It was shared only by automated bots and almost never by real human users",
+    1: "False news stops spreading altogether, because only bots were sharing it before they were removed from the data",
+    2: "Ask a bot account to share it for you so that it reaches more people"
+  }, x: {
+    0: "Both travel at exactly the same speed, so in the end the truth always catches up before any real harm is done",
+    1: "Leaving the city at once for the countryside, without telling anyone"
+  } },
+  "las150u10": { q: {
+    0: "A news site with no articles at all, only advertisements that follow you around from page to page as you read",
+    1: "Nobody shared political news at all, so the ranking had nothing to filter in the first place",
+    2: "Agree with them, since only the algorithm decides what you see and nothing you do can change it",
+    4: "Users quit the platforms after a few weeks because they disliked the new feeds"
+  }, x: {
+    1: "Avoid all journals, letters and meetings, and study insects alone at home without any help"
+  } },
+  "las150u11": { q: {
+    1: "It was never actually introduced in Korea, only discussed in parliament"
+  } },
+  "las150u12": { q: {
+    0: "Fictional countries that appear in novels and films but do not exist in the real world",
+    2: "Newspapers will become far too popular again and take over from video sites",
+    4: "Only national newspapers, which bring a whole country together around one table each morning"
+  }, x: {
+    0: "A map of the railway lines he will take to work that morning"
+  } },
+  "las150u13": { q: {
+    0: "The price of newspapers in each country and how often people buy one each week",
+    2: "Portals do not show any news at all, only shopping pages, games and weather reports",
+    4: "Quietly delete stories that contain mistakes so that readers never notice them, and publish more opinion pieces"
+  } },
+  "las150u14": { q: {
+    1: "There was no data on teenagers at all in their study, so they could not say anything about well-being or technology",
+    4: "How fast they can type on a phone keyboard"
+  }, x: {
+    0: "To become famous as a scholar and to be able to quote as many books as possible in every conversation",
+    1: "He asks a teacher every time and does not move on until he understands each word",
+    2: "There is a strong positive link, so the more time teens spend on social media, the happier they clearly become each year"
+  } }
+}, {
+  "las150u1": { q: {
+    0: "どんなメッセージも短くすべきで、長い中身はメディアにのせると正しく伝わらなくなるということ",
+    1: "電気の工場が本を安く刷れるようにして、夜に読む人がふえたから",
+    2: "新しい座席は何色で、駅のホームでは待っている人のためにどんな音楽を流すのか、そして広告はいくらか？",
+    4: "町の建物の色と、駅のまわりの道の名前"
+  }, x: {
+    0: "すぐに禁止しなければならない、とても危険でこわい機械として",
+    1: "列車は新聞と手紙だけを運び、村の暮らしは何も変わらなかった",
+    2: "禁止される前の生徒たちのスマホがどれくらい高いもので、どの会社のものがいちばん人気だったか"
+  } },
+  "las150u2": { q: {
+    1: "世の中のおそれのうち、いつも証拠どおりに正しいもののこと"
+  }, x: {
+    0: "学校が詩を教えすぎていて、若い人たちがもう詩に飽きてしまったこと",
+    1: "小説は若い心をだめにするので、まじめな説教の本だけを読むべきだ"
+  } },
+  "las150u3": { q: {
+    0: "政府がそのあとすぐにラジオの放送をすべて禁じ、番組は二度と流れなかった",
+    2: "市役所がその週に、すべての家にごみの分別を命じ、守らない家には罰金をかけると決めたから",
+    3: "議題設定：メディアは何について考えるかを決めるが、どう考えるかは決めないという見方"
+  }, x: {
+    0: "その日の新聞がフランス語で印刷されていたので、ほとんどのロンドン市民には電報の中身がまったく読めなかったから",
+    1: "民主主義にとって危険なので、法律ですぐに禁止して、なくしてしまいたい"
+  } },
+  "las150u4": { q: {
+    0: "有権者はニュースをすっかり無視していて、大事な問題の順位はメディアとまったくちがっていた",
+    1: "読者は1面をまったく見なくなり、毎日まっすぐ12面を開いて住まいの費用の記事だけを読むようになる",
+    2: "その記事の長さは何文字で、写真は何枚ついていて、だれが書いたか？",
+    4: "同じ記事を何度もくり返して読ませ、その内容をすっかり覚えさせること"
+  }, x: {
+    1: "新聞の記事の文法と、正しいことばの使い方の決まり"
+  } },
+  "las150u5": { q: {
+    0: "読者が毎朝、新聞社から送られた一覧から投票して、のせる記事をすべて選んだ",
+    1: "外国の工場のふつうの一日。毎日の働く人の暮らしだから",
+    2: "政府がその数字をずっと秘密にしていて、記者もだれも知らないから",
+    4: "国の政府だけが、すべてのニュースをひとりで決めている"
+  }, x: {
+    0: "世界全体のできごとを、ひとつ残らず、すべてそのままの大きさでうつしだす、大きくて正確な鏡"
+  } },
+  "las150u6": { q: {
+    0: "友だちからの2段階の流れ：犯罪がふえたと友だちが話し、その話を信じたことによるもの",
+    1: "テレビを見る人のあいだで広がる、目や頭の病気",
+    2: "テレビの番組には、暴力の場面がほとんどまったく出てこないから"
+  }, x: {
+    0: "国全体の見方は統計とぴったり合っていたが、自分の地域についてはみんなが危ないと思っていた"
+  } },
+  "las150u7": { q: {
+    2: "このアプリのロゴは、どうしてこんなに青い色なのか？",
+    3: "月面着陸のときにとられたとされる、にせの写真が世界中に出回った事件",
+    4: "新聞から広告がすっかりなくなり、中身がよくなった"
+  }, x: {
+    0: "マルティアヌス、つまり火星から来た羽のある人"
+  } },
+  "las150u8": { q: {
+    2: "動画は作りかえられないので、そのまま信じて広める"
+  }, x: {
+    1: "広い写真はいつもにせものなので、人がぎっしりの写真だけを信じる"
+  } },
+  "las150u9": { q: {
+    0: "うそのニュースはボットだけが共有し、人はほとんど共有しなかった",
+    1: "うそのニュースはまったく広がらなくなる。それまでうそを広めていたのは、ボットだけだったから",
+    2: "自分ではなく、ボットのアカウントに代わりに広めてもらう"
+  }, x: {
+    0: "うそも真実もまったく同じ速さで伝わるので、最後にはいつも真実が追いついて、害が出る前にうそを止める"
+  } },
+  "las150u10": { q: {
+    0: "広告に使われる、きれいなシャボン玉のような丸い画面の飾りで、ページの上をふわふわとただよっているもの",
+    1: "原因は会社の順位づけだけで、本人がどの記事をクリックするかはまったく関係がなかった",
+    4: "多くの利用者がサービスをやめて、すぐに別のアプリへ移っていった"
+  }, x: {
+    0: "ほとんどゼロ。考えのちがう情報源からは約5%だけだった",
+    1: "生まれた近所の人たちとだけいっしょにいて、遠くの人とは話さないこと"
+  } },
+  "las150u11": { q: {
+    1: "大きな効果があったので、すぐに世界のすべての国が取り入れた"
+  } },
+  "las150u12": { q: {
+    0: "小説や映画やアニメの中だけに出てくる、本当にはどこにもない、作られた架空の国のこと",
+    1: "当時の新聞は、教会が印刷して毎朝の礼拝で配っていたものだったから",
+    2: "新聞がまた人気になりすぎて、動画のサイトやアプリがすっかりなくなってしまう",
+    4: "国ごとの全国紙と、そこに毎朝のる同じニュースを読む人たちの集まりだけ"
+  }, x: {
+    0: "毎朝の祈りのために使う、小さくて黒い表紙の古い本"
+  } },
+  "las150u13": { q: {
+    0: "それぞれの国での、紙の新聞1部の値段と、人が1週間に買う回数",
+    1: "約40か国の中で、全体のいちばん上の1位",
+    2: "ポータルはいつも政府が運営していて、読者が記事を自由に選ぶことができないから",
+    3: "韓国と日本と中国",
+    4: "ニュースの報道をへらして、そのぶん意見の記事をふやし、まちがいがあればだまってすぐに消す"
+  }, x: {
+    1: "47の市場の中で、いちばん上の1位で、信頼は80%"
+  } },
+  "las150u14": { q: {
+    1: "10代についてのデータがまったく集められていなかったので、技術と幸せの関係については、何も言うことができなかった",
+    4: "自分の部屋のかべやカーテンが、どんな色をしているか"
+  }, x: {
+    0: "学者として有名になり、人との会話の中で、できるだけたくさんの本のことばを引用できるようになること",
+    1: "わかるまで、その所を百回でもくり返し読みつづける",
+    2: "強い正のつながりがあり、ソーシャルメディアの時間がふえればふえるほど、満足度もはっきりと上がっていく"
+  } }
+});

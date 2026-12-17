@@ -869,3 +869,232 @@ TW_EDR('las135', '2027-04', {
     3: ["接触仮説によると、集団どうしの偏見が、会うことでへるのはどんなとき？","対等な立場など、いくつかの条件があるときだけ",["おたがいの姿を見たとたん、いつでもへる","会うと人はもっと怒るので、決してへらない","一方がもう一方を、強い力で支配しているときだけ"],"オルポートは、対等な立場・共通の目標・協力・上からの支えのような条件があるときだけ、接触が役立つと言った。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las135', '2027-04', {
+  "las135u1": { q: {
+    0: "The students simply have nothing to say about the topic, because Japanese universities do not teach them how to form their own opinions before class begins",
+    1: "Only from weak English skills, which made students unable to say anything at all in class",
+    3: "Agree with the professor: shyness is fixed by nature, so nothing can be done and the class should simply move on to lectures only",
+    4: "A louder teacher who calls on students at random until somebody finally answers the question asked"
+  }, x: {
+    1: "Because quiet students are always unhappy, so Hearn was simply wrong to call their behaviour polite in the first place"
+  } },
+  "las135u2": { q: {
+    0: "It helped the slower students most, because the quick answer showed them the right way to think before they got confused or lost interest",
+    1: "Nothing changed at all; the same few students answered as usual",
+    2: "Vote first as a group, then think alone, and only then talk with a partner",
+    3: "Open discussion with everyone first, then a written test at the end to check who was listening"
+  }, x: {
+    0: "Between two separate lessons, while students change rooms",
+    1: "Both groups got the same amount of time, because teachers treated every student in exactly the same way"
+  } },
+  "las135u3": { q: {
+    0: "People always overlapped with each other, and long silences of several seconds were normal",
+    2: "Slow speakers always win in groups, because others get tired and let them have the last word"
+  }, x: {
+    1: "They are listening with respect, waiting to hear the new friend's opinions on every topic"
+  } },
+  "las135u4": { q: {
+    0: "Nod silently while checking your phone, then change the topic to your own plans for the summer",
+    1: "They stopped talking altogether and left the room before the end of the session",
+    2: "Speakers simply get tired after talking for a long time, so they stop arguing and agree with whatever the listener believes",
+    3: "Change the topic quickly to something you both agree on, to keep the peace"
+  }, x: {
+    0: "Praise the speech loudly at once so that the speaker feels good, and then raise every objection before others can speak",
+    1: "Only the oldest listener may ask questions, and all others should stay silent to show respect to the speaker"
+  } },
+  "las135u5": { q: {
+    1: "Both of them left the library angrily and agreed never to sit in the same room again after that",
+    3: "It is against the law in many countries to settle a conflict halfway",
+    4: "Both give up the room and move out to separate places starting next term"
+  }, x: {
+    0: "Compromise always leads to violence in the end, so people should fight openly from the start instead",
+    1: "Choosing the most senior person's idea at once, so that differences between members do not slow the meeting down"
+  } },
+  "las135u6": { q: {
+    2: "Knowing much more than an expert about a topic you have studied only briefly",
+    3: "Speed limits on highways and new parking fees in all the large cities",
+    4: "\"Let's not talk about politics at dinner; it only makes everyone angry and tired every time.\""
+  }, x: {
+    0: "They slowly lose the ability to read anything that is long, difficult or written in an older style",
+    1: "Reading only old books and refusing to look at anything written by people of your own time"
+  } },
+  "las135u7": { q: {
+    2: "Lying about your own values and beliefs so that you can win the argument",
+    3: "Money, fame and personal power over others",
+    4: "Yes, as long as it works and the uncle changes his mind in the end, the method you use does not matter at all"
+  }, x: {
+    0: "Promising the person money or a gift if they agree with you",
+    1: "They spoke far too quietly at public meetings, so most people in the hall could not hear a word they said"
+  } },
+  "las135u8": { q: {
+    0: "\"Fine, whatever you want. Do it your own way, and please don't ask me for help later when the whole plan fails, because I warned you.\"",
+    1: "No differently from the other writers in the study",
+    2: "Nobody was ever attacked on Wikipedia during the years of the study",
+    3: "\"Your conclusion is simply wrong, and the data do not support it at all.\"",
+    4: "No; you must stay completely silent and never say what you really think about it"
+  }, x: {
+    0: "\"Obviously\", \"clearly\" and \"without any doubt\", to sound more confident to others",
+    1: "Laugh the whole thing off as a joke so that nobody takes the advice too seriously"
+  } },
+  "las135u9": { q: {
+    1: "Only volunteers who already care about the topic attend, and they vote once at the start",
+    2: "The plan was cancelled after the residents refused to take part in any of the meetings",
+    4: "Only new roads and parking lots for private cars"
+  }, x: {
+    0: "They never heard about the war at all and stayed on the island as friends for the rest of their lives",
+    1: "By banning all factions by force and letting one strong leader decide every public question alone"
+  } },
+  "las135u10": { q: {
+    0: "Building ten more reactors as quickly as possible, and ending all of the plans to reduce nuclear power in the future",
+    1: "Ask only university professors and experts in law, since ordinary citizens cannot really understand voting rules or the age question",
+    2: "The decisions were kept secret, so nobody could complain",
+    3: "About one week in total"
+  }, x: {
+    0: "Experts led every table and voted on behalf of the members, who mostly listened quietly to them"
+  } },
+  "las135u11": { q: {
+    0: "It has no effect at all on the majority's thinking",
+    2: "The rules of most meetings forbid having such a role at all, so it causes confusion",
+    4: "Ban all disagreement in meetings so that nobody ever feels hurt by others"
+  }, x: {
+    0: "Americans had no newspapers at that time, so people could not learn about the different opinions held in other states and towns",
+    1: "By avoiding all company until you feel strong enough to say no to anyone you meet"
+  } },
+  "las135u12": { q: {
+    0: "Nowhere; nobody in the group has any part of it",
+    2: "Vote at once to save time, and then let the person whose choice got the most votes explain to everyone why their choice was the best",
+    4: "Shared facts are simply shorter and quicker to say aloud in a group"
+  }, x: {
+    0: "The many should never judge anything important, since only a few trained experts have the knowledge that is needed",
+    1: "Experts should decide alone on every public question, since ordinary people cannot understand the real causes of their own problems at all"
+  } },
+  "las135u13": { q: {
+    1: "Contact had no effect on prejudice in most of the 515 studies",
+    2: "Equal-status contact between Mina herself and a Chinese classmate at school",
+    4: "Two groups of students competing hard against each other for one single prize at school"
+  }, x: {
+    0: "Only the chairman spoke for the whole evening, and the members listened to him in silence without asking any questions",
+    1: "Banning all public meetings in the city and arresting anyone who spoke against the government"
+  } },
+  "las135u14": { q: {
+    0: "Only one pair speaks while all the others listen",
+    1: "One pair wins a prize for giving the best argument of all",
+    2: "No difference at all between the two methods in any of the results measured",
+    3: "Leave the room and come back for the vote, since you already know your own side well enough"
+  }, x: {
+    0: "Enemies make you famous, since people always talk about anyone who has many enemies around them and want to know why",
+    1: "Insult them in public as loudly as you can, so that everyone sees who is the stronger one",
+    2: "That only experts can be right, and that common people are almost always wrong about things"
+  } }
+}, {
+  "las135u1": { q: {
+    0: "学生にはもともと言うことが何もない。日本の大学では、授業の前に自分の意見を作る練習をまったくしていないので、話す中身がないから",
+    1: "英語の力が弱いことだけで、場や先生の話し方とはまったく関係がなかった",
+    3: "先生に賛成する：内気は生まれつき決まっていて変わらないので、打つ手はなく、話し合いはやめて講義だけにするべきだ",
+    4: "もっと声の大きい先生が、だれかが答えるまで、でたらめに次々と当てていくこと"
+  }, x: {
+    1: "静かな生徒はいつも心の中では不幸なので、ハーンがそれを礼儀正しさと呼んだこと自体が、はじめからまったくのまちがいだから",
+    2: "思考とことばはまったく同じもので、ことばなしに考えることはだれにもできない"
+  } },
+  "las135u2": { q: {
+    0: "待ち時間の長さは何も変えなかった。1秒でも3秒でも、答える学生の数と答えの長さはまったく同じだった",
+    1: "学生がたいくつしてねむってしまい、だれも答えなくなった",
+    2: "先に全員で投票し、そのあとでひとりで考え、最後にペアで話す",
+    3: "考える時間はとらず、先生がすぐにでたらめに名前を当てて、答えさせる"
+  }, x: {
+    1: "どちらのグループも、答えるためにまったく同じ長さの時間をもらっていた"
+  } },
+  "las135u3": { q: {
+    2: "ゆっくり話す人のほうが、いつも最後に順番をとって、話し合いに勝つことになるから",
+    4: "会議をできるだけ早く終わらせて、話す時間をへらす"
+  }, x: {
+    1: "新しく来た人に敬意をはらい、その人の意見をしずかに聞こうとしているから"
+  } },
+  "las135u4": { q: {
+    0: "「ぼくのインターンの話をさせて。ぼくのときは、もっとずっとひどかったんだよ」",
+    1: "話すのをやめて、何も言わずにすぐに部屋を出ていった",
+    2: "長く話すと話し手がつかれてしまい、もう言い返す力がすっかりなくなるから",
+    4: "前よりもっと怒って、身がまえも強くなった"
+  }, x: {
+    0: "すぐに大声でほめて、それから、ほかの人よりも先に、思いつくすべての反論を言う",
+    1: "聞き手は何も質問してはいけない。どんな質問も、すべて話し手へのうたがいを表してしまうから"
+  } },
+  "las135u5": { q: {
+    1: "力の強いほうが勝って、窓は一日中ずっと開けたままにされることになった",
+    3: "どんな妥協でも、まとまるまでに何年もかかってしまうこと",
+    4: "年上のほうがひとりで決めて、もう一方はだまってそれにしたがう"
+  }, x: {
+    0: "妥協は統合よりもいつもよいやり方で、戦いをすぐに、しかもきれいに終わらせてくれる",
+    1: "ちがいで会議がおそくならないよう、すぐにいちばん先輩の人の案を、そのまま全員でえらぶ"
+  } },
+  "las135u6": { q: {
+    2: "教科書の絵を見たときに起きる、目の錯覚のようなもの",
+    3: "学校の制服をなくすことと、夏休みを長くすること",
+    4: "「夕食のときに政治の話をするのはやめようよ。みんなが怒って、つかれるだけだから」"
+  }, x: {
+    0: "長くてむずかしい本や、古い時代の本がだんだん読めなくなっていく",
+    1: "古い時代の本だけを読み、自分の時代に書かれた新しい本はまったく読まないこと"
+  } },
+  "las135u7": { q: {
+    2: "相手に合わせるために、自分の立場や考えをすっかり変えてしまうこと",
+    4: "そう。おじが考えを変えてくれるなら、どんな言い方でも、うまくいけばそれでよい"
+  }, x: {
+    0: "相手に、たくさんのお金や高いほうびをあげると、先に約束すること",
+    1: "集まりで話すときの声が小さすぎて、会場のほとんどの人に何も聞こえなかった"
+  } },
+  "las135u8": { q: {
+    0: "「いいよ、好きにして。きみのやり方でどうぞ。うまくいかなくても、あとでぼくに助けを求めないでね。言ったからね」",
+    1: "ほかの書き手と、まったく何も変わらずに見られた",
+    3: "「あなたの結論はまちがいです。データはそれをまったく支えていません。」",
+    4: "はい。相手をおだてて、いつも相手が正しいと言わなければならない"
+  }, x: {
+    0: "「明らかに」「まちがいなく」「だれが見ても」「当然」のような、もっと強くてはっきり言い切ることば",
+    1: "ほかの人たちがいる前で、同じ忠告を、もう一度もっときびしい言い方でくり返す"
+  } },
+  "las135u9": { q: {
+    1: "人々は電話で1回だけ短い質問に答えて、それですべてが終わりになってしまう",
+    2: "住民が話し合いに出ることをこばんだので、計画がすべて中止された"
+  }, x: {
+    0: "戦争が始まったと聞くと、その日のうちに島を出て、それぞれの国へ帰った"
+  } },
+  "las135u10": { q: {
+    0: "話し合いのあと、電力会社と政府に、すべての判断をそのまま任せてしまうことに賛成した",
+    1: "ふつうの市民には選挙のしくみがわからないので、大学教授や法律の専門家だけに集まってもらってたのむ",
+    2: "決定がすべて秘密にされていて、だれも知らなかったから"
+  }, x: {
+    0: "99人全員が1つの大きなホールに集まり、全員でいっしょに長い討論をした",
+    1: "財産の多い人から順番に選んで"
+  } },
+  "las135u11": { q: {
+    2: "その役の人の声がいつも小さくて、ほかの人に聞こえないから",
+    4: "リーダーだけが話して、ほかの人たちはみんなしずかに聞いている"
+  }, x: {
+    0: "当時のアメリカには新聞が一つもなかったので、人はほかの州のちがう意見を知ることができなかったから",
+    1: "まず、どんなときでも、だれに対してもいつも人に賛成することから始める"
+  } },
+  "las135u12": { q: {
+    0: "どこにもない。グループの中のだれも何も持っていない",
+    2: "それぞれのメモはほかの人には見せないでおき、話し合いを始める前にすぐに投票して、いちばん票の多い会場に決める",
+    4: "みんなが知っている事実は、短くて言いやすいから"
+  }, x: {
+    0: "多くの人は何も判断してはならず、知識と経験のある少数の専門家だけが、すべてを代わりに決めるべきだ",
+    1: "専門家だけで決めるべきだ。ふつうの人は、自分の問題がどこから来ているのか、その原因をまったく理解できないし、直し方もわからないから"
+  } },
+  "las135u13": { q: {
+    4: "相手の集団について、テレビの番組やネットの短い動画を、家でひとりで見るだけのこと"
+  }, x: {
+    0: "議長だけが2時間ずっと話し、ほかの人はみんな何も言わずにだまって聞いていた",
+    1: "市の中での公の集会をすべて禁じて、反対する人をすぐにつかまえること"
+  } },
+  "las135u14": { q: {
+    0: "先生がどちらのペアが勝ちかを選んで決める",
+    2: "2つのやり方のあいだに、まったく何の差もなかった",
+    3: "いったん部屋を出て、もう一方のペアが終わって投票の時になったら、またもどってくる"
+  }, x: {
+    0: "敵がたくさんいると、人のうわさになって、そのぶん町じゅうでどんどん有名になれるから",
+    1: "その人についての悪いうわさを、まわりの人たちにこっそりと流して広める",
+    2: "専門家だけが正しく、ふつうの人たちの意見はほとんどいつもまちがっているという結論"
+  } }
+});
