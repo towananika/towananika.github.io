@@ -3,12 +3,12 @@
 // 記録は いいね分析 と同じ文書（ハブの /posts、likes-YYYY-MM）の act:'follow'（フォローだけ）・'both'（先にいいね＋フォロー）の相手。
 // アカウントのフォロワー数・フォロー数は同じ文書の counts[ch][date] = { followers, following, by, at }（運用アカウントは フォロワー＞フォロー を保つ）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, CHECK_DAYS, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, predModel } from './like-log.js?v=10';
-import { makeJudge } from './judge.js?v=3';
+import { PROJ, CHECK_DAYS, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, predModel } from './like-log.js?v=11';
+import { makeJudge, TL, trustWhy, trustBadge } from './judge.js?v=4';
 import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FIRST, RECENT_DAYS, NEXT_DAYS, REACT_MIN } from './follow-check.js?v=13';
 // フォローしてくれる見込み（2026-12-17 remitech「フォローしたとき、どういう判断でフォローしたかを記録する。また、その判断がのちに合ってか、みればいい」
 // 「予想と実際（フォローしたかどうか）をあとの記録でみれるようにすればいいね」）。計算は odds-core.js
-import { REASONS, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, wilson } from './odds-core.js?v=2';
+import { REASONS, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, wilson, trustOf, features, SRC, TRUST_HIGH_N } from './odds-core.js?v=3';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -66,7 +66,7 @@ async function summaryApi() {
 window.followOdds = { predict: predictApi, rank: rankApi, summary: summaryApi, reasons: REASONS.map((r) => r.k) };
 
 const RL = (r) => tr(r.ja, r.ko);
-const JUDGE = makeJudge({ mode: 'follow', getModel: () => (CACHE ? predModel(CACHE) : null) });
+const JUDGE = makeJudge({ mode: 'follow', getModel: () => (CACHE ? predModel(CACHE) : null), getTrust: () => (CACHE ? modelOf(CACHE).trust : null) });
 
 // ---- データ読み込み ----
 let CACHE = null, ANA_FILTER = 'all', LOG_FILTER = 'all', LOG_STATE = 'all', LOG_CH = 'all', busy = false;
@@ -227,6 +227,33 @@ function judgeHtml(m) {
     `<p class="foot jleg">${rows.map(([r]) => `<b>${esc(tr(r.sja, r.sko))}</b>＝${esc(RL(r))}`).join('　')}</p>` +
     `<p class="foot">${tr(`返した率＝その判断でフォローした相手のうち、${CHECK_DAYS}日以内に返してくれた率。「付けていない相手」と比べて高ければ、その判断は合っていた。推定＝答えが少ないうちは全体の平均（いま ${pc(m.p0)}）に寄せた数、下の小さい数は90%の幅。判定は答えが出た相手が${MIN_N}人になってから（返すのは100人に数人なので、少ない数ではたまたまが大きい）。`, `맞팔률 = 그 판단으로 팔로우한 상대 중 ${CHECK_DAYS}일 안에 맞팔한 비율. "판단 없는 상대"보다 높으면 그 판단은 맞았다. 추정 = 결과가 적을 때는 전체 평균(지금 ${pc(m.p0)})에 맞춘 수, 아래 작은 수는 90% 범위. 판정은 결과가 나온 상대가 ${MIN_N}명이 된 뒤부터(맞팔은 100명 중 몇 명이라 적은 수로는 우연이 크다).`)}</p></div>`;
 }
+// ---- 予測の信頼度（2026-12-17 remitech「予測システムの信頼度を導入。」）：要約1行、くわしくは開く ----
+const tw = (t) => (t.n ? `${t.exp.toFixed(1)}${tr('人', '명')} → ${t.act}${tr('人', '명')}` : '—');
+const skillTxt = (t) => (t.skill === null || t.n < MIN_N ? '—' : t.skill > 0.02 ? tr('当たっている', '맞음') : t.skill < -0.02 ? tr('外れている', '틀림') : tr('ほぼ同じ', '거의 같음'));
+function trustRow(label, t) {
+  return `<tr><th scope="row">${label}</th><td>${t.n}</td><td>${tw(t)}</td><td class="c-n">${skillTxt(t)}</td><td>${trustBadge(t.level)} <small>${esc(trustWhy(t))}</small></td></tr>`;
+}
+export function trustLine(T) {
+  if (!T) return '';
+  const t = T.model.all.n || !T.ai.all.n ? T.model.all : T.ai.all;
+  return `<p class="tline">${tr('予測の信頼度', '예측 신뢰도')} ${trustBadge(t.level)} <span>${esc(trustWhy(t))}</span> <a href="#follow-analysis">${tr('くわしく', '자세히')}</a></p>`;
+}
+function trustHtml(m, items) {
+  const T = m.trust, main = T.model.all;
+  const head = `<h3>${tr('予測の信頼度', '예측 신뢰도')}</h3>`;
+  const sum = `<p class="tsum">${trustBadge(main.level)} <b>${tr('見込み', '예상')}</b>：${esc(trustWhy(main))}</p>` +
+    (T.ai.all.n ? `<p class="tsum">${trustBadge(T.ai.all.level)} <b>${tr('AIの予測', 'AI 예측')}</b>${tr('（見込みがない古い記録）', '(예상이 없는 옛 기록)')}：${esc(trustWhy(T.ai.all))}</p>` : '');
+  const th = `<thead><tr><th></th><th>${tr('答え', '결과')}</th><th title="${tr('予想（見込みの合計）→ 実際に返した人数', '예상(예상 합계) → 실제 맞팔 인원')}">${tr('予想 → 実際', '예상 → 실제')}</th><th class="c-n" title="${tr('全員に同じ率を言うより、返す人と返さない人を見分けられているか', '모두에게 같은 비율을 말하는 것보다 맞팔할 사람을 구분하는지')}">${tr('見分け', '구분')}</th><th>${tr('信頼度', '신뢰도')}</th></tr></thead>`;
+  const sys = [[tr('見込み 全体', '예상 전체'), T.model.all], ['　X', T.model.X], ['　Instagram', T.model.IG]];
+  if (T.ai.all.n) sys.push([tr('AIの予測 全体', 'AI 예측 전체'), T.ai.all], ['　X', T.ai.X], ['　Instagram', T.ai.IG]);
+  const sysTbl = `<table>${th}<tbody>${sys.map(([l, t]) => trustRow(l, t)).join('')}</tbody></table>`;
+  // 判断ごと：その判断が付いた相手の予想と実際（見込みのある記録）
+  const withEst = items.filter((x) => SRC.model(x) !== null);
+  const rsRows = REASONS.map((r) => [r, trustOf(withEst.filter((x) => features(x, m.hist).has(r.k)))]).filter(([, t]) => t.n);
+  const rsTbl = rsRows.length ? `<p class="tsub">${tr('判断ごと', '판단별')}</p><table>${th}<tbody>${rsRows.map(([r, t]) => trustRow(esc(tr(r.sja, r.sko)), t)).join('')}</tbody></table>` : '';
+  const foot = `<p class="foot">${tr(`信頼度は、${CHECK_DAYS}日後の答えが出た相手で見る。<b>低</b>＝答えが${MIN_N}人より少ない、または予想と実際がずれている（90%の幅の外）。<b>中</b>＝予想と実際が合っている。<b>高</b>＝答えが${TRUST_HIGH_N}人以上で、予想と実際が合い、返す人と返さない人の見分けも当たっている（全員に同じ率を言うより当たる）。1人ずつの見込みの横の印は、全体・そのSNSの信頼度と、使った判断の答えの多さのいちばん低いもの（全体より高くならない）。`, `신뢰도는 ${CHECK_DAYS}일 후 결과가 나온 상대로 본다. <b>낮음</b> = 결과가 ${MIN_N}명보다 적거나 예상과 실제가 어긋남(90% 범위 밖). <b>중간</b> = 예상과 실제가 맞음. <b>높음</b> = 결과가 ${TRUST_HIGH_N}명 이상이고 예상과 실제가 맞고 맞팔할 사람 구분도 맞음. 한 명씩의 예상 옆 표시는 전체·그 SNS의 신뢰도와 사용한 판단의 결과 수 중 가장 낮은 것(전체보다 높지 않음).`)}</p>`;
+  return head + `<div class="card tbl trust">${sum}<details><summary>${tr('くわしく（SNS別・判断別）', '자세히(SNS별·판단별)')}</summary>${sysTbl}${rsTbl}${foot}</details></div>`;
+}
 function versusHtml(items) {
   const e = items.filter((x) => typeof x.est === 'number' && x.res);
   const head = `<h3>${tr('予想と実際', '예상과 실제')}</h3>`;
@@ -279,7 +306,7 @@ function renderAnalysis(el, docs) {
   const tCal = table(tr('予測の確率別（予測どおりフォローバックしているか）', '예측 확률별(예측대로 맞팔로우하는지)'), cal, tr('予測', '예측'));
   const linkLog = `<p class="foot" style="margin-top:8px"><a href="#follow-log">→ ${tr('フォロー記録（追加・編集・削除）を見る', '팔로우 기록(추가·편집·삭제) 보기')}</a></p>`;
 
-  el.innerHTML = filt + hero + judgeHtml(ANA_FILTER === 'all' ? modelOf(docs) : oddsModel(items, flatAll(docs))) + versusHtml(items) + bars + tChan + tTag + tStr + tCal + linkLog;
+  el.innerHTML = filt + hero + trustHtml(ANA_FILTER === 'all' ? modelOf(docs) : oddsModel(items, flatAll(docs)), items) + judgeHtml(ANA_FILTER === 'all' ? modelOf(docs) : oddsModel(items, flatAll(docs))) + versusHtml(items) + bars + tChan + tTag + tStr + tCal + linkLog;
 }
 
 // ---- 表示制御 ----
@@ -318,7 +345,7 @@ export async function drawLog(force) {
   try {
     const docs = await ensureCache(force);
     renderLogSection(el, docs, {
-      mode: 'follow', filter: LOG_FILTER, stateFilter: LOG_STATE, chFilter: LOG_CH, judge: JUDGE, compact: true,
+      mode: 'follow', filter: LOG_FILTER, stateFilter: LOG_STATE, chFilter: LOG_CH, judge: JUDGE, compact: true, note: trustLine(modelOf(docs).trust),
       onFilter: (f) => { LOG_FILTER = f; if (CACHE) drawLog(false); },
       onStateFilter: (s) => { LOG_STATE = s; if (CACHE) drawLog(false); },
       onChFilter: (c) => { LOG_CH = c; if (CACHE) drawLog(false); },
@@ -355,14 +382,13 @@ document.addEventListener('click', (e) => {
   ANA_FILTER = b.dataset.faf;
   if (CACHE) renderAnalysis(anaBox(), CACHE);
 });
-// 実際（返した／返さない）のボタン。押してあるものをもう一度押すと未確認に戻す
-document.addEventListener('click', async (e) => {
-  const b = e.target.closest('#folLogBody button[data-fr]'); if (!b) return;
-  const on = b.getAttribute('aria-pressed') === 'true', grp = b.closest('.rb');
-  const val = on ? null : b.dataset.fr === 'fb' ? { fb: true } : b.dataset.fr === 'react' ? { fb: false, lb: true } : { fb: false, lb: false };
-  grp.querySelectorAll('button').forEach((x) => { x.disabled = true; });
-  try { await results(b.dataset.p, b.dataset.d, { [b.dataset.a]: val }, 'owner'); await drawLog(true); }
-  catch { grp.querySelectorAll('button').forEach((x) => { x.disabled = false; }); grp.classList.add('err'); grp.title = tr('保存できませんでした', '저장하지 못했습니다'); }
+// 実際（ドロップダウン）：未確認・返した・反応あり・なし
+document.addEventListener('change', async (e) => {
+  const s = e.target.closest('#folLogBody select[data-frs]'); if (!s) return;
+  const val = { '': null, fb: { fb: true }, react: { fb: false, lb: true }, none: { fb: false, lb: false } }[s.value];
+  s.disabled = true;
+  try { await results(s.dataset.p, s.dataset.d, { [s.dataset.a]: val }, 'owner'); await drawLog(true); }
+  catch { s.value = s.dataset.v; s.disabled = false; s.classList.add('err'); s.title = tr('保存できませんでした', '저장하지 못했습니다'); }
 });
 document.addEventListener('change', async (e) => {
   const s = e.target.closest('#folLogBody select.rs'); if (!s) return;

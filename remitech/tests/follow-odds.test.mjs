@@ -2,7 +2,7 @@
 // 仮のアカウント名だけを使う（公開リポジトリ）
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
+import { trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
 
 // 決まった乱数（毎回同じ結果）
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
@@ -89,4 +89,26 @@ test('メモの数（数の欄ができる前の記録）も判断に使う', ()
   assert.ok(f.has('ratio') && f.has('small'));
   // 数の欄があればそちらが先
   assert.ok(!features({ tf: 50000, tg: 10, why: 'フォロワー70・フォロー555' }).has('small'));
+});
+
+test('予測の信頼度：数が少ない・ずれている・合っている・見分けも当たる', () => {
+  const mk = (n, est, fbN, ch = 'X') => Array.from({ length: n }, (_, i) => ({ ch, est, res: { fb: i < fbN } }));
+  assert.equal(trustOf([]).level, 'low'); assert.equal(trustOf([]).why, 'none');
+  assert.equal(trustOf(mk(10, 5, 1)).why, 'few');
+  // 見込み30%なのに40人中1人 → 高すぎる
+  const over = trustOf(mk(40, 30, 1)); assert.equal(over.level, 'low'); assert.equal(over.why, 'over');
+  // 見込み5%で40人中2人 → 合っている（中）
+  const ok = trustOf(mk(40, 5, 2)); assert.equal(ok.level, 'mid'); assert.equal(ok.why, 'some');
+  // 全員同じ見込み・80人：合計は合うが見分けはない → 中（flat）
+  assert.equal(trustOf(mk(80, 5, 4)).why, 'flat');
+  // 返した人に高い見込み、返さない人に低い見込み → 高
+  const good = [...Array.from({ length: 8 }, () => ({ est: 40, res: { fb: true } })), ...Array.from({ length: 12 }, () => ({ est: 40, res: { fb: false } })), ...Array.from({ length: 60 }, () => ({ est: 1, res: { fb: false } }))];
+  const g = trustOf(good); assert.equal(g.level, 'high', JSON.stringify(g));
+  // しくみ別：見込み（est）とAIの予測（pred だけ）を分ける
+  const T = trustSet([...mk(30, 5, 1, 'IG'), { ch: 'X', pred: 30, res: { fb: false } }]);
+  assert.equal(T.model.IG.n, 30); assert.equal(T.model.X.n, 0); assert.equal(T.ai.all.n, 1);
+  assert.equal(minLevel('high', 'low'), 'low'); assert.equal(minLevel('mid', null), 'mid');
+  // 1人の信頼度：AIの予測はそのしくみの信頼度
+  assert.equal(rowTrust(null, { ch: 'X', pred: 30 }, T).src, 'ai');
+  assert.equal(rowTrust(null, { ch: 'X' }, T), null);
 });
