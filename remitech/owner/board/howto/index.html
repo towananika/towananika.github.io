@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>予約の手順（予約先ごと） · REMITECH</title>
+<meta name="keywords" content="予約管理,予約の手順,予約先,Typefully,Instagram,Facebook,TikTok,YouTube">
+<meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="/remitech/owner/owner.css?v=5">
+<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+/* プロジェクトごとの投稿管理の入口。リミテクハブとは別のページ。
+   目の健康に優しく：真っ黒・真っ白を使わない、文字と地の差は読みやすい程度（約10:1）に抑える、彩度を下げる、
+   文字は16px・行間ゆったり、光る色や細い線を減らす。OS の明るさ設定（ライト・ダーク）に合わせる。各プロジェクトは自分の色（彩度を落として）で見分ける */
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.9 var(--f);letter-spacing:.02em;-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.logo{font-weight:700;letter-spacing:.08em;text-decoration:none;color:var(--text)}
+.who{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:10px;min-width:0}
+.who b{color:var(--text);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:14em}
+.who button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 12px;font:14px var(--f);cursor:pointer;transition:background .15s}
+.who button:hover{background:var(--line)}
+main{flex:1;padding-block:28px 56px}
+h1{margin:0 0 12px;font-size:1.7rem;line-height:1.4}
+.lead{margin:0 0 24px;color:var(--muted);font-size:15px}
+h2{margin:32px 0 12px;font-size:14px;letter-spacing:.1em;color:var(--muted)}
+.grid{display:grid;gap:16px}
+@media (min-width:720px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1040px){.grid{grid-template-columns:repeat(3,1fr)}}
+.proj{--cc:color-mix(in srgb,var(--c) 65%,var(--mix));display:grid;gap:12px;align-content:start;padding:18px;border:1px solid var(--line);border-left:5px solid var(--cc);border-radius:12px;background:var(--panel);scroll-margin-top:16px}
+.proj:target{box-shadow:0 0 0 2px var(--cc)}
+.proj h3{margin:0;font-size:18px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.badge{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.on{color:var(--text);border-color:var(--cc);background:color-mix(in srgb,var(--cc) 14%,transparent)}
+.sns{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.sns a{font-size:13px;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 12px;transition:color .15s,background .15s}
+.sns a:hover{color:var(--text);background:var(--panel2)}
+.stat{font-size:14px;color:var(--muted)}
+.stat .bar{display:block;height:6px;border-radius:3px;background:var(--panel2);margin-top:6px;overflow:hidden}
+.stat .bar i{display:block;height:100%;background:var(--cc)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);text-decoration:none;font:700 15px var(--f);transition:background .15s,filter .15s}
+.btn:hover{background:var(--line)}
+.btn.main{background:color-mix(in srgb,var(--cc,var(--link)) 80%,#222);border-color:transparent;color:var(--on)}
+.btn.main:hover{filter:brightness(1.08)}
+.btn[aria-disabled="true"]{opacity:.55;pointer-events:none}
+.gate{display:grid;gap:14px;max-width:440px;padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.gate p{margin:0}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.d.late{border:1.5px solid var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.d.now:not(.ok){border:2px solid var(--link)}
+:root{--warn:#B5652B}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--warn:#D9935A}}
+:root[data-theme="dark"]{--warn:#D9935A}
+.d{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:700;border:1px solid var(--line);color:transparent}
+.d.ok{background:color-mix(in srgb,var(--ok) 22%,transparent);border-color:var(--ok);color:var(--ok)}
+.d.done{background:var(--ok);border-color:var(--ok);color:var(--on)}
+.d.skip{border-style:dashed;color:var(--muted);font-size:11px;font-weight:400}
+.d.skip.r-img{color:var(--warn);border-color:var(--warn);font-weight:700}
+.d.skip.r-dup{color:var(--link);border-color:var(--link)}
+.d.skip.r-etc{color:var(--oth);border-color:var(--oth)}
+:root{--tmp:#B08A12}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tmp:#E0BE4E}}
+:root[data-theme="dark"]{--tmp:#E0BE4E}
+.d.post.p-done{background:#2F6FD0;border-color:#2F6FD0;color:#fff}.d.post.p-miss{background:#D03A3A;border-color:#D03A3A;color:#fff}.d.need{position:relative;isolation:isolate;border:0;border-radius:0;background:none;color:#111;padding-top:5px;line-height:1}.d.need::before,.d.need::after{content:"";position:absolute;clip-path:polygon(50% 0,100% 100%,0 100%);animation:nb 2s steps(1,end) infinite}.d.need::before{inset:-1px -2px 0;background:#D03A3A;z-index:-2}.d.need::after{inset:3.5px 2.5px 2.5px;background:#fff;z-index:-1}@keyframes nb{0%{opacity:1}60%{opacity:.25}}
+.d.tmp{background:color-mix(in srgb,#B08A12 14%,transparent);border:1.5px dashed #B08A12;color:#B08A12}
+.d.off{border:0;color:var(--muted);opacity:.45}
+.d.off::before{content:"–"}
+.d.oth{border:1.5px dashed var(--oth);color:var(--oth);font-weight:700;font-size:11px}
+.d.oth.ok{border-style:solid;background:color-mix(in srgb,var(--oth) 20%,transparent)}
+:root{--oth:#7B5EA7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--oth:#B9A2DD}}
+:root[data-theme="dark"]{--oth:#B9A2DD}
+.d{font-style:normal;vertical-align:middle;margin:0 2px}
+main{flex:1;padding-block:28px 56px}
+h1{margin:0 0 16px;font-size:1.6rem;line-height:1.4}
+.guide{margin:0;padding:16px 20px 16px 2.4em;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:15px;line-height:1.9;max-width:760px}
+.guide li{margin:0 0 8px}
+[data-l]{display:none}html[lang="ja"] [data-l="ja"],html[lang="ko"] [data-l="ko"]{display:block}
+
+.doc{max-width:780px}
+.doc .lead{margin:0 0 18px;color:var(--muted);font-size:15px}
+.doc .toc{margin:0 0 8px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);font-size:14px;line-height:1.9}
+.doc .toc a{margin-right:14px;display:inline-block;max-width:100%}
+.doc h2{margin:30px 0 10px;font-size:1.15rem;letter-spacing:.02em;color:var(--text);scroll-margin-top:12px}
+.doc h3{margin:18px 0 6px;font-size:1rem}
+.doc .guide{max-width:none}
+.doc .note{margin:8px 0 0;font-size:14px;color:var(--muted)}
+.doc code{font-size:.92em;padding:0 4px;border-radius:4px;background:var(--panel2)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="/remitech/">REMITECH</a><div class="who" id="who"></div></div></header>
+<main class="wrap">
+<section class="doc" lang="ja"><p class="crumb"><a href="../">← 予約管理</a> ・ <a href="../guide/">説明書</a> ・ <a href="../marks/">印の見方</a></p><h1>予約の手順（予約先ごと）</h1><p class="lead">予約管理の行の左にある「予約先」アイコンが、その行の投稿を入れる場所です。どの予約先でも「共通の流れ」は同じで、そのあと予約先ごとの手順に進みます。</p><nav class="toc" aria-label="目次"><a href="#common">共通の流れ</a><a href="#typefully">Typefully（HIYOKO X・NACHA X）</a><a href="#x">X（x.com）（REEL X・RET X・YUYU X）</a><a href="#instagram">instagram.com（HIYOKO IG・NACHA IG フィード・RET IG）</a><a href="#facebook">facebook.com（HIYOKO FB）</a><a href="#mbs">Meta Business Suite（REEL IG フィード・ストーリーズ、YUYU IG・FB）</a><a href="#tiktok">TikTok Studio（TikTok）</a><a href="#youtube">YouTube Studio（YouTube）</a><a href="#pause">予約しない行</a></nav>
+<h2 id="common">共通の流れ</h2><ol class="guide"><li><b>文は投稿管理</b>（<a href="/remitech/owner/posts/">/remitech/owner/posts/</a>）にあるものを使います。投稿管理が基準で、ほかの資料と違うときは投稿管理が正です。</li><li><b>画像・動画は Slack の素材</b>（プロジェクトのチャンネルの日ごとのスレッド）から取ります。予約管理の丸が<b>青の丸＋「GO」の点滅</b>（素材がそろった）の枠から入れます。灰の点線（まだ共有されていない）・青の半分（足りない）の枠は、そろうまで待ちます。画像は作りません。なければ聞きます。</li><li>画像・動画は<b>元のサイズ・元の比率のまま</b>入れます（切り抜かない。Instagram は「元の比率」を選ぶ）。元のサイズで入れられないなど、人が解決しないと進めない問題があったら、予約管理のその枠に<b>要対応</b>（赤い警告標識の点滅）を理由つきで付けます。</li><li><b>投稿文の改行</b>：見出しの行・箇条（✅ など）のまとまり・締めの一文・タグの行の間に、空行を1行ずつ入れます。Instagram は本文とハッシュタグの間に空行を1行入れます。投稿管理の文に空行がなくても、このまとまりで足します。</li><li>時刻は<b>韓国時間</b>です。予約ボタンの前に確認は取らずに進めてよいです（予約のあとに人が確認します）。</li><li>予約したら、予約管理のその枠に<b>仮チェック</b>（黄の点線の ✓）を入れます（丸のメニュー →「仮チェック」）。予約した投稿や Notion など、<b>確認すべき箇所</b>のリンクも一緒に付けます。人が確かめて押すと緑の確定になります。確定（緑）は人がします。</li><li><b>NACHA</b> は、Notion のその日のページの「진행 체크」→「업로드」にもチェックを入れます（업로드 ✓ ＝予約済みの意味）。</li><li>X で <b>AI 生成のラベル</b>が付いたときは、外してから投稿します。</li><li>作業でアカウントを切り替えても、終わったあと元のアカウントに戻さなくてよいです。Instagram・Facebook は切り替えた直後にページを移るとログアウトすることがあるので、少し待ちます。パスワードは人が入れます。</li></ol><h2 id="typefully">Typefully（HIYOKO X・NACHA X）</h2><ol class="guide"><li>Typefully を開き、プロジェクトのアカウントを選びます（HIYOKO は「Hiyoko Official」、NACHA は「NACHA」）。</li><li>Queue の空き枠（HIYOKO 09:30・17:00、NACHA 20:00）の「+ New」を押します。</li><li>本文を入れ（行は改行、空行は改行2回）、最後に画像を貼ります。タグの候補が出たら Esc で閉じます。</li><li>本文と画像の枚数を読み直してから、予約に入れます。</li><li><b>NACHA X</b> の画像は、PC の NACHA のフォルダ（年・月・X ごと。一覧のメモに日ごとの確定案）にあるものが正です。予約の前に、Slack の NACHA のチャンネルのその日のスレッド「12월 D일」に、1行目「X」→ 本文（コードブロック）→ 画像 の形で返信しておきます（「チャンネルにも送信」はオフ）。</li><li>Typefully では返信（リプライ）を予約できません。リプライはタスクで、投稿のあとに手で返します（<a href="/remitech/owner/tasks/guide/#reply">タスクの説明書</a>）。</li></ol><h2 id="x">X（x.com）（REEL X・RET X・YUYU X）</h2><ol class="guide"><li>x.com で、その行のアカウントに切り替えます。</li><li>投稿の作成で本文と画像を入れ、時計のアイコン（予約）で日付と時刻を選んで予約します。</li><li>AI 生成のラベルが付いていないか、作成画面で確かめます。</li></ol><h2 id="instagram">instagram.com（HIYOKO IG・NACHA IG フィード・RET IG）</h2><ol class="guide"><li>instagram.com で、その行のアカウントに切り替えます（その他 → アカウントを切り替える）。</li><li>作成 → 投稿 → ファイルを選ぶ → 左下で<b>「元の比率」</b>→ 次へ → 次へ。複数枚はファイル名の順でカルーセルにします。</li><li>キャプション欄が出たのを確かめてから文を入れます（本文とハッシュタグの間に空行1行）。</li><li>詳細設定の<b>「コンテンツを日時指定」</b>をオンにし、日付と時刻を入れます。時刻は時・分の欄を別々に押して入れます（続けて打つと崩れます）。</li><li>「シェア先」の Facebook は<b>オフのまま</b>にします。予約投稿は Facebook にシェアされません（2026-12-17 に確かめました）。</li><li>「投稿日時を指定」を押して予約します。</li><li>予約の一覧と直し：予約済みコンテンツの画面で投稿を押し、「編集」→ 文を直して「保存」。<b>「共有」は今すぐ投稿になる</b>ので押しません。</li><li><b>NACHA IG</b> はフィードだけ入れます。動画（リール）は担当の人がアップロードするので、こちらはアップロードされたかを確かめるだけです。</li></ol><h2 id="facebook">facebook.com（HIYOKO FB）</h2><ol class="guide"><li>ひよこの顔のプロフィールで入れます（同じ名前の「H」アイコンのページではありません）。</li><li>投稿の作成 → 画像（動画ならリールになる）と本文 →「예약（予約）」→ 日付・時刻 →「완료」→「게시물 예약」。<b>「게시」は今すぐ投稿</b>なので押しません。</li><li>Instagram のシェアでは Facebook に出ないので、HIYOKO FB は<b>必ずここで別に</b>入れます。</li><li>予約の一覧と、出たかどうかは、プロのダッシュボードのコンテンツライブラリ（予約済み・投稿済み）で確かめます。</li></ol><h2 id="mbs">Meta Business Suite（REEL IG フィード・ストーリーズ、YUYU IG・FB）</h2><ol class="guide"><li>Business Suite で、その行のアカウントを選びます。</li><li>投稿（またはストーリーズ）を作成し、画像と文を入れて、日時を指定して予約します。YUYU は IG と FB を一緒に予約できます。</li></ol><h2 id="tiktok">TikTok Studio（TikTok）</h2><ol class="guide"><li>TikTok Studio のアップロードで、その日の動画を入れます。</li><li>説明は Notion のその日のページの「✍ 업로드 문구」です。<code>#タグ</code> は打って出る候補を押すとタグになります（1つずつ）。</li><li>カバーは作らず、動画のフレームの候補から選びます（押したくなる・オチが分かる明るい画を推す）。選んだ候補と理由は投稿管理のサムネの記録に残します。</li><li>「게시 시기（投稿の時期）」で「예약（予約）」→ 日付・時刻（GMT+9）を選んで予約します。</li></ol><h2 id="youtube">YouTube Studio（YouTube）</h2><ol class="guide"><li>YouTube Studio で、プロジェクトのチャンネルに切り替えます（右上のアカウント → アカウントを切り替える）。</li><li>アップロード → タイトル（NACHA は Notion の「제목(유튜브만)」）・説明（本文）を入れます。</li><li>サムネイルは「動画から選択」の候補から選びます。</li><li>公開設定で「スケジュールを設定」→ 日付・時刻を選んで予約します。</li></ol><h2 id="pause">予約しない行</h2><ol class="guide"><li><b>NACHA FB</b> は運用一時中止です（灰色の「運用一時中止」表示）。新しく予約しません。すでにある投稿・予約はそのままです。</li><li>行が非アクティブ（灰色の地）の期間は予約しません。</li></ol>
+<p class="note">この説明書は日本語だけです。決まりが変わったら、ここも書き直します。</p></section>
+</main>
+<footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/">旧バージョン（リミテクハブ）</a></div></footer>
+<script type="module">
+// 作業の手順の説明書（日本語だけ。2026-12-17 remitech「いままでの作業の手順を各関連ページに記録して」「日本語のみ」）
+import { renderWho } from '/remitech/owner/owner-nav.js?v=15';
+document.addEventListener('tri-user', (e) => renderWho(e.detail));
+import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
+</script>
+</body>
+</html>
