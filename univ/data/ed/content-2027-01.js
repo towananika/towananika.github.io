@@ -2061,3 +2061,272 @@ TW_EDB('cap401', '2027-01', {
     2: "自分の好きな分野だけを、できるだけくわしく書いたもの。ためしやものさしは、まったくいらない"
   } }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('kor130', '2027-01', {
+  "lks1": { q: {
+    0: "A yearly tax paid on large family houses that had more than one main room inside",
+    2: "No, the law still says children must always take the father's surname at birth."
+  } },
+  "lks2": { q: {
+    0: "The color and design of a clan's own school uniform worn on holidays"
+  } },
+  "lks3": { q: {
+    0: "Children in Korea started going to elementary school at the age of three instead of seven.",
+    2: "Because the law requires every person to show their passport age before a conversation."
+  } },
+  "lks4": { q: {
+    1: "Only soldiers who live in the army barracks during their military service"
+  } },
+  "lks5": { q: {
+    0: "The phone number of the education office that every school has to call each year",
+    1: "Only sports, so that students can become professional athletes after school"
+  } },
+  "lks6": { q: {
+    0: "Military camps that high school students join during the summer",
+    1: "It doubled in one year, because every student was required to attend a private school.",
+    2: "They only teach music and art, so students do not learn the main school subjects at all."
+  } },
+  "lks7": { q: {
+    0: "A special scholarship that pays university fees for soldiers after they finish their service",
+    1: "A lottery held by each university"
+  } },
+  "lks8": { q: {
+    0: "Korea has no police force, so the army keeps order in every city and town of the country."
+  } },
+  "lks9": { q: {
+    0: "Labor unions that represent workers in the biggest factories of the country",
+    1: "Abroad, at overseas branches of big firms",
+    2: "She wants lower pay and fewer hours, so that she has more time to study for other things."
+  } },
+  "lks10": { q: {
+    0: "A paid vacation of fifty-two days every year for all workers in the country",
+    2: "To abolish all wages and pay the workers with shares in the company instead"
+  } },
+  "lks11": { q: {
+    1: "Only students who are looking for their first part-time job"
+  } },
+  "lks12": { q: {
+    2: "They pay nothing into the system, so they are worried that they will be asked to start."
+  } },
+  "lks13": { q: {
+    0: "A school club where students meet after class to practice sports or music together",
+    2: "It is very rare, and when it does happen the problem is solved by the army in one day."
+  } },
+  "lks14": { q: {
+    1: "Join the army, pay traffic fines and register a new car for the family",
+    2: "Ban new residents from moving in so that the houses there stay cheap for older people."
+  } }
+}, {
+  "lks1": { q: {
+    0: "部屋の多い大きな家に、毎年かけられていた古い税"
+  } },
+  "lks2": { q: {
+    0: "一族の子どもが着た学校の制服の色",
+    2: "できない。同じ本貫どうしの結婚は、今も法律で禁じられている。"
+  } },
+  "lks3": { q: {
+    2: "法律で、話す前に年齢を伝えるのが義務になっているから。"
+  } },
+  "lks4": { q: {
+    1: "兵役のあいだ、軍の兵舎でいっしょに住む若い兵士だけ"
+  } },
+  "lks5": { q: {
+    0: "通知表の成績を4つの段階で表したもの",
+    1: "宗教の授業と祈りの時間だけ"
+  } },
+  "lks6": { q: {
+    1: "1年で2倍になり、すべての生徒が塾に通うようになった。",
+    2: "音楽と美術しか教えないので、大事な科目を学べなくなるから。"
+  } },
+  "lks7": { q: {
+    0: "大学で年に一度行われる、学年ごとに競う大きな運動会のこと",
+    1: "面接の印象だけで決める"
+  } },
+  "lks8": { q: {
+    0: "兵役が大学の代わりになり、卒業の資格がもらえるから。"
+  } },
+  "lks9": { q: {
+    0: "国の経済や産業を担当する、政府のいくつかの省をまとめた呼び名",
+    2: "給料を少し下げてでも、勉強の時間をもっと多くとりたいから。"
+  } },
+  "lks10": { q: {
+    0: "すべての働く人に、1年で52日の休みをかならずあたえる",
+    2: "平日をすべて休みにして、週末だけ働くきまり"
+  } },
+  "lks12": { q: {
+    1: "2033年までに少しずつ下がって0になる"
+  } },
+  "lks13": { q: {
+    0: "地方の町と町のあいだを走る、大きな観光バスの一種のこと",
+    2: "とてもめずらしく、起きたときは軍がすぐ解決する。"
+  } },
+  "lks14": { q: {
+    1: "軍に入る手続きと、交通違反の罰金の支払い"
+  } }
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('jpn130', '2027-01', {
+  "ljs1": { q: {
+    0: "Every person in the same town who shares the oldest man's family name",
+    1: "The koseki system was abolished, and the national ID card took over its role for families."
+  } },
+  "ljs2": { q: {
+    2: "Almost everyone agrees that couples should choose, so the law was changed many years ago without any debate."
+  } },
+  "ljs3": { q: {
+    2: "Banning solo dining in restaurants so that older people eat together"
+  } },
+  "ljs5": { q: {
+    1: "By a lottery held at birth that decides which school each child will go to"
+  } },
+  "ljs6": { q: {
+    0: "A uniform rule about which shoes students wear inside the building",
+    1: "All school clubs were banned on weekends, and students had to stay at home to study."
+  } },
+  "ljs7": { q: {
+    2: "It has no interviews or essays, so it only looks at one written exam score on a single day."
+  } },
+  "ljs8": { q: {
+    0: "A black suit that every student must wear to the entrance ceremony"
+  } },
+  "ljs9": { q: {
+    0: "Pay decided by a lottery held at the company every year",
+    2: "It has no supporters at all, because the law bans companies from hiring people for one fixed role."
+  } },
+  "ljs10": { q: {
+    2: "Part-time work is banned, and every worker must be hired as a regular employee from the first day."
+  } },
+  "ljs11": { q: {
+    1: "No limit at all, as long as the worker agrees in writing",
+    2: "Only students who work part-time jobs during the school year"
+  } },
+  "ljs12": { q: {
+    2: "End all public pensions and ask each person to save for old age on their own instead."
+  } },
+  "ljs13": { q: {
+    0: "A city tax form that each family must fill in and return every month"
+  } },
+  "ljs14": { q: {
+    2: "Close its town office and send all residents to the nearest big city instead"
+  } }
+}, {
+  "ljs1": { q: {
+    1: "戸籍がなくなり、マイナンバーカードが家族の記録の役をすべて受けついだ。"
+  } },
+  "ljs2": { q: {
+    2: "ほとんどの人がすでに賛成していて、ずっと前に議論もなく法律が変わったので、今はもうだれも話題にしていない。"
+  } },
+  "ljs5": { q: {
+    2: "そうじの会社をやとうお金がないので、電気代といっしょに節約するため。"
+  } },
+  "ljs6": { q: {
+    0: "高校に入るための、学校ごとの入試の一つ",
+    1: "すべての部活がなくなり、そのかわりに塾が無料になった。"
+  } },
+  "ljs7": { q: {
+    2: "面接も作文もまったくなく、1日だけの筆記試験の点数で決まってしまう。"
+  } },
+  "ljs8": { q: {
+    0: "大学に入るための、春に行う入試の結果",
+    2: "留学したことで、自動的に給料が上がり、すぐ管理職になれる。"
+  } },
+  "ljs9": { q: {
+    0: "年をとるごとに毎年少しずつ下がる給料",
+    1: "週末だけ働き、平日はほかの仕事をすること",
+    2: "日本ではそれが法律違反なので、ジョブ型で人を雇う会社はまだひとつもない。"
+  } },
+  "ljs10": { q: {
+    2: "パートの仕事を禁止し、全員を最初から正社員にすること。"
+  } },
+  "ljs11": { q: {
+    0: "会社で毎朝みんなで歌う社歌のこと",
+    1: "上限はなく、本人がよければいくらでも",
+    2: "アルバイトをしている大学の学生だけ"
+  } },
+  "ljs12": { q: {
+    2: "すべての年金をやめて、各自で老後のお金をためてもらう。"
+  } },
+  "ljs13": { q: {
+    0: "毎月市に出す、税の書類のひかえ"
+  } },
+  "ljs14": { q: {
+    1: "国会と都道府県の議会と裁判所"
+  } }
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('chn135', '2027-01', {
+  "lcs1": { q: {
+    0: "A national school exam that decides which city a student can go to for high school",
+    1: "Children who often skip school to help their parents sell goods at the city markets"
+  } },
+  "lcs2": { q: {
+    2: "It was cancelled at once, because almost no family applied for it in the first month of the program."
+  } },
+  "lcs3": { q: {
+    1: "It banned all birth subsidies and closed its public childcare centers for one year."
+  } },
+  "lcs4": { q: {
+    2: "No one in the country is over 65, because most older people move abroad after they retire."
+  } },
+  "lcs5": { q: {
+    0: "A driving test that every student must pass before entering senior high school",
+    1: "All homework and weekend study for every student in the country",
+    2: "It has no score, so the teachers choose students only by how they look and speak."
+  } },
+  "lcs6": { q: {
+    2: "Anyone can skip it and enter a top university just by sending a short letter."
+  } },
+  "lcs7": { q: {
+    1: "Only a recent photo and a short letter of thanks"
+  } },
+  "lcs8": { q: {
+    0: "Exactly zero, since every young person has a job",
+    2: "Studying abroad for several years before coming home to start a big new company"
+  } },
+  "lcs9": { q: {
+    0: "Hair salons, street food stalls and small bakeries"
+  } },
+  "lcs11": { q: {
+    0: "A travel fund for yearly vacations",
+    1: "Only large companies and the managers who work in their main offices"
+  } },
+  "lcs13": { q: {
+    0: "A train line that connects the big cities of mainland China with the villages around them",
+    1: "The president, who chooses one person in each village by himself every year"
+  } }
+}, {
+  "lcs1": { q: {
+    0: "村でよく見られる、土の壁と木の屋根でできた古い家の一種",
+    1: "都市の市場で親を手伝うため、学校をよく休む子ども",
+    2: "いちばん大きな都市でも、今はだれでもすぐに戸口をもらえる。"
+  } },
+  "lcs2": { q: {
+    2: "おとなだけが対象で、子どものいる家族はもらえないので、育児にはまったく関係がないという見方。"
+  } },
+  "lcs3": { q: {
+    1: "戸籍の制度をなくし、身分証だけで暮らせるようにした。"
+  } },
+  "lcs5": { q: {
+    0: "18歳ごろに受ける大学の入試",
+    1: "学校の夏休みと冬休みの全部",
+    2: "毎週ある試験で、休みの日もないから。"
+  } },
+  "lcs7": { q: {
+    1: "最近とった写真と短いお礼の手紙だけ"
+  } },
+  "lcs8": { q: {
+    0: "ちょうど0％で全員が仕事"
+  } },
+  "lcs9": { q: {
+    0: "屋台や美容院などの小さな店の商売"
+  } },
+  "lcs12": { q: {
+    2: "すべての医院を閉じて、病院の数を一度に半分に減らす"
+  } },
+  "lcs13": { q: {
+    0: "中国本土の大学で毎年受ける、次の学年に上がるための試験"
+  } }
+});
