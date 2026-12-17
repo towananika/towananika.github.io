@@ -3073,3 +3073,1209 @@ TW_EDB('gmc', '2027-01', {
 }, {
 
 });
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('hum110', '2027-01', {
+  "hum110u1": [
+    "Out of sight was best: even a silent phone face down on the desk still pulled some attention, so only another room removed it fully.",
+    "The phone did nothing; the cost came from the mind's own effort to keep ignoring it, and that effort uses the same limited attention the test needs.",
+    "Their scores still fell, so the drain happened below awareness; asking people how distracted they feel is not a reliable test.",
+    "The more a phone matters to you, the more effort it takes not to check it, so attached users paid the biggest cost.",
+    "Face down still counts as present; the best group had phones in another room, so moving it is the change the data supports."
+  ],
+  "hum110u2": [
+    "Mark timed people at work and found attention shifted roughly every three minutes, far more often than people guessed.",
+    "Many switches had no outside cause: people interrupted themselves, so fixing notifications alone does not solve the problem.",
+    "Leroy's idea: when a task is left unfinished, part of the mind keeps working on it, so the next task gets less attention.",
+    "The look itself is short, but returning to full focus takes longer, because attention residue stays on the message.",
+    "Writing down where you stopped and the next step closes the loop in your mind, which reduces attention residue and speeds the restart."
+  ],
+  "hum110u3": [
+    "It seemed natural that people who multitask a lot would get good at it, which is why the opposite result was surprising.",
+    "Heavy multitaskers let more irrelevant input in, so the shapes they should have ignored pulled their attention away.",
+    "For thinking tasks the brain cannot do two at once; it switches, and each switch costs time and some accuracy.",
+    "The study found a link, not a cause: the arrow could point either way, so more research is needed before blaming multitasking.",
+    "Separating the tasks removes the switching cost, so the essay gets full attention and the chat is not lost, only delayed."
+  ],
+  "hum110u4": [
+    "The claim spread widely because it was striking and easy to repeat, which is a reason to check it, not to trust it.",
+    "A number with no traceable study behind it is not evidence; checking the source is how the goldfish claim fell apart.",
+    "Mackworth showed that in long, dull watching tasks performance drops after about half an hour, a real and measured limit.",
+    "Attention is not a fixed number of seconds; it changes with the task, how interesting it is, how tired you are and what is around you.",
+    "Checking photos is long, dull watching, exactly where vigilance research finds misses rise, so short breaks reset attention."
+  ],
+  "hum110u5": [
+    "Gardner's 1964 record is a famous case of extreme sleep loss, observed by researchers as it happened.",
+    "Losing the thread mid-sentence shows that working memory, which holds what you are doing right now, breaks down without sleep.",
+    "The \"revenge\" is against a day with no free time: people take it back at night, even though they lose sleep.",
+    "Long hours leave little free time, and self-control is weakest late at night, so the urge to stay up wins more often.",
+    "If she gets some free time earlier, the need to \"take it back\" at night shrinks, so bedtime is easier to keep."
+  ],
+  "hum110u6": [
+    "Nonsense syllables have no meaning to help memory, so any difference in recall comes from what happened after learning.",
+    "Sleep protected far more of the list than the same hours awake, showing that time asleep is not empty time for memory.",
+    "Consolidation is the step that turns a fresh memory into lasting knowledge, and sleep is one of the main times it happens.",
+    "The brain replayed the day's maze route during sleep, a direct sign that sleep works on what was just learned.",
+    "Spreading study over two days and sleeping after each lets consolidation work twice, which beats one late cramming night."
+  ],
+  "hum110u7": [
+    "Two weeks of controlled sleep let researchers see how small nightly losses build up, which a one-night study cannot show.",
+    "A simple reaction test measures attention directly, so slips show up even when people believe they are alert.",
+    "Six hours a night for two weeks added up to a deficit as bad as full nights without sleep, so small losses accumulate.",
+    "Their sense of sleepiness levelled off while their performance kept falling, so feeling fine was not a good guide.",
+    "The study found that people adjust to feeling tired but their attention keeps declining, so \"I'm used to it\" can be misleading."
+  ],
+  "hum110u8": [
+    "A chronotype is your natural timing, partly set by genes and age, not a habit you simply choose.",
+    "Body clocks drift later through the teenage years and peak in late teens to early twenties before moving earlier again.",
+    "Shifting sleep between workdays and free days is like flying across time zones every week, which is why it is called jet lag.",
+    "Fixed early start times force late types to wake against their clock, so the gap with their natural weekend sleep is largest.",
+    "A smaller weekday–weekend gap means less social jet lag, and morning light helps move the body clock earlier."
+  ],
+  "hum110u9": [
+    "The number came from a product name, not from a study, so it was never a scientific threshold.",
+    "Even a modest rise in daily steps was linked to much lower risk of death, so more movement matters well below 10,000.",
+    "Benefits grew with steps but flattened around 7,500, so the gains are largest when going from very few steps to more.",
+    "Daytime activity builds the body's pressure to sleep and helps keep the body clock steady, so falling asleep tends to be easier.",
+    "Because the benefit is steepest at low step counts, a small, doable increase gives a large share of the gain."
+  ],
+  "hum110u10": [
+    "Testing the same children after rest and after walking let the researchers compare the two conditions fairly.",
+    "The flanker task measures control of attention: you must respond to the target and block out the distracting arrows.",
+    "A short walk improved attention control, and better attention carried over into reading, a school skill.",
+    "The hippocampus usually shrinks a little with age; in the walking group it grew instead, linked to better memory.",
+    "The studies used moderate walking right before tasks, so a short walk with a little rest after it fits the evidence."
+  ],
+  "hum110u11": [
+    "Using paper books in dim light gave a fair comparison: the main difference was the screen's light.",
+    "The screen's light delayed sleep onset, so the effect was measured, not just reported by the readers.",
+    "Melatonin rises in the evening as light fades and tells the body it is time for sleep.",
+    "Bright, blue-rich light at night is read by the body clock as daytime, so melatonin is held back and sleep comes later.",
+    "Stopping screens and dimming lights removes both the light signal and the excitement, the two things keeping him awake."
+  ],
+  "hum110u12": [
+    "Moving start time almost an hour later matched school better to teenagers' later body clocks.",
+    "Students did not just go to bed later; they gained real sleep, because they could wake later too.",
+    "More sleep was linked with better learning, which showed up in higher biology grades.",
+    "Biology, not laziness: the teenage body clock and melatonin release move later, so sleep comes later naturally.",
+    "Young adults also tend to have late clocks, so a later start could give similar gains in sleep and work."
+  ],
+  "hum110u13": [
+    "A short, planned nap was enough to improve the pilots' alertness on long flights.",
+    "Waking from deep sleep causes grogginess, so a nap that ends before deep sleep avoids that heavy feeling.",
+    "Adenosine builds up while you are awake and makes you sleepy; caffeine blocks its effect, so you feel alert.",
+    "Caffeine lasts for hours, so even an afternoon cup cut sleep, and people did not notice the loss themselves.",
+    "Caffeine still blocks adenosine hours later, so a 6 p.m. coffee is still active at 11 p.m. and delays sleep."
+  ],
+  "hum110u14": [
+    "Trackers are good at simple, repeated measures like bedtimes, so trends over many nights are their strength.",
+    "The term was coined for people whose worry about sleep scores itself started to harm their sleep.",
+    "Lying in bed longer while awake weakens the link between bed and sleep, so chasing the score made sleep worse.",
+    "Wrist devices guess sleep stages from movement and heart rate, while lab tests read brain waves, so stage estimates are rough.",
+    "One night's stage estimate is unreliable, and how you feel matters, so weeks of patterns are the more useful signal."
+  ]
+}, {
+  "hum110u1": [
+    "見えない所がいちばんよかった。机に伏せた音の出ないスマホでも少し注意を引くので、別の部屋に置いてはじめて引っぱりがなくなった。",
+    "スマホは何もしていない。見ないようにする心の努力が、テストに要るのと同じ限りある注意を使ってしまう。",
+    "本人は平気と言っても点は下がっていた。だから注意の引っぱりは気づかないところで起き、「気になるか」を本人にきいても確かめられない。",
+    "スマホが大事な人ほど、見ないようにするのに力が要る。だから愛着の強い人ほど点の下がり方が大きかった。",
+    "伏せてあっても「そこにある」ことに変わりはない。いちばんよかったのは別の部屋のグループなので、置き場所を移すのがデータに合う。"
+  ],
+  "hum110u2": [
+    "マークは職場の人の作業を時間で記録し、注意がおよそ3分ごとに移っていることを見つけた。本人の思いよりずっと多い。",
+    "多くの切りかえには外の原因がなく、自分で自分を中断していた。だから通知を止めるだけでは足りない。",
+    "リロイの考え。終わっていない作業があると、心の一部がそれを考え続けるので、次の作業に回る注意が減る。",
+    "見る時間は短くても、もとの集中にもどるのに時間がかかる。メッセージに注意の残りかすが残るから。",
+    "どこで止めて次に何をするかを書くと、心の中の「やりかけ」が閉じる。残りかすが減り、再開が速くなる。"
+  ],
+  "hum110u3": [
+    "よくやる人ほどうまくなるはずだと思われていた。だからその逆の結果がおどろきだった。",
+    "よくマルチタスクをする人は、関係のない刺激を入れてしまいやすく、無視すべき図形に注意をとられた。",
+    "考える作業では、脳は2つを同時にはできず切りかえている。切りかえるたびに時間と正確さが少し失われる。",
+    "研究が見つけたのは結びつきで、原因ではない。どちら向きかわからないので、マルチタスクのせいと決めるにはさらに研究が要る。",
+    "作業を分ければ切りかえの損がなくなる。作文に注意を全部使え、チャットはなくならず、あとに回るだけ。"
+  ],
+  "hum110u4": [
+    "目をひき、言いやすいので広まった。だからこそ信じる前に確かめるべきだった。",
+    "元の研究がたどれない数は証拠にならない。出どころを確かめたことで、金魚の話はくずれた。",
+    "マックワースは、長く単調な見張りでは30分ほどで成績が落ちることを示した。測られた本物の限界。",
+    "注意は決まった秒数ではない。作業、興味、疲れ、まわりのものによって変わる。",
+    "写真のチェックは長く単調な見張りそのもので、見張りの研究で見落としがふえる場面。短い休けいで注意がもどる。"
+  ],
+  "hum110u5": [
+    "ガードナーの1964年の記録は、極端な睡眠不足の有名な例で、研究者がその場で観察した。",
+    "話の途中で何を言うか忘れるのは、いましていることを覚えておく作業記憶が、ねむらないとくずれるしるし。",
+    "「仕返し」の相手は自由時間のない一日。ねむりをけずってでも、夜に自分の時間を取りもどそうとする。",
+    "長く働くと自由時間が少なく、夜おそくは自分をおさえる力がいちばん弱い。だから夜ふかしの気持ちが勝ちやすい。",
+    "早い時間に自由時間があれば、夜に取りもどす必要が小さくなり、ねる時刻を守りやすくなる。"
+  ],
+  "hum110u6": [
+    "意味のない語は記憶の助けになる意味がない。だから思い出す量のちがいは、覚えたあとに何が起きたかによる。",
+    "同じ時間でも、ねむったほうがずっと多く残った。ねむりは記憶にとって空っぽの時間ではない。",
+    "定着は、新しい記憶を長く残る知識に変える段階で、ねむりはそれがおもに起こる時間の1つ。",
+    "その日の迷路の道すじを脳がねむりの中でくり返していた。ねむりが新しく覚えたことに働いているじかのしるし。",
+    "2日に分けてそのたびにねむると、定着が2回働く。前の晩に一気につめこむよりよい。"
+  ],
+  "hum110u7": [
+    "2週間ねむりを決めて調べたので、毎晩の少しの不足が積み重なる様子が見えた。1晩の研究ではわからない。",
+    "単純な反応のテストは注意をじかに測る。本人がしっかりしているつもりでも、見落としが数に出る。",
+    "毎晩6時間を2週間続けると、まる1〜2晩ねむらないのと同じくらい悪くなった。少しの不足も積み重なる。",
+    "眠さの感じは途中で横ばいになったが、成績は下がり続けた。だから「平気」は目安にならない。",
+    "研究では、眠さの感じには慣れても注意は下がり続けた。だから「慣れた」はまちがいのもとになりうる。"
+  ],
+  "hum110u8": [
+    "クロノタイプはもともとの時間の型で、遺伝や年齢で決まる部分が大きく、ただ選べる習慣ではない。",
+    "体の時計は10代におそくなり、10代の終わりから20代のはじめにいちばんおそくなって、そのあと早くもどる。",
+    "平日と休日でねる時刻がずれるのは、毎週時差のある国へ飛ぶのに似ているので、時差ぼけと呼ばれる。",
+    "早い始業は、夜型の人を体の時計に逆らって起こす。だから休日の自然なねむりとの差がいちばん大きくなる。",
+    "平日と休日の差を小さくすると時差ぼけが減り、朝の光は体の時計を早めるのに役立つ。"
+  ],
+  "hum110u9": [
+    "この数は研究ではなく商品の名前から来た。だから科学で決めた線ではなかった。",
+    "1日の歩数が少しふえるだけで、亡くなる割合が大きく下がっていた。1万歩よりずっと少なくても動くことに意味がある。",
+    "歩数とともに効果はふえたが、約7500歩で横ばいになった。だからほとんど歩かない人が少しふやすときの得がいちばん大きい。",
+    "昼に動くと、ねむりたい力がたまり、体の時計も整いやすい。だから夜にねむりにつきやすくなる。",
+    "少ない歩数のところで効果がいちばん大きく伸びるので、できる範囲の少しの上乗せで得の多くが手に入る。"
+  ],
+  "hum110u10": [
+    "同じ子どもを、休んだあとと歩いたあとで調べたので、2つの条件を公平にくらべられた。",
+    "フランカー課題は注意をおさえる力を測る。まん中の矢印に答え、まわりの矢印を無視しなければならない。",
+    "少し歩くと注意をおさえる力が上がり、それが学校の力である読解にもつながった。",
+    "海馬はふつう年とともに少し小さくなるが、歩いたグループでは逆に大きくなり、記憶のよさとも結びついていた。",
+    "研究では、作業の前にほどよく歩いていた。だから少し歩いて少し休むのが証拠に合う。"
+  ],
+  "hum110u11": [
+    "うす暗い明かりで紙の本を読んだので、くらべるちがいはほぼ画面の光だけになった。",
+    "画面の光でねむりにつくのがおくれた。読んだ人の感想ではなく、測った結果。",
+    "メラトニンは暗くなる夕方にふえ、体にねる時間を知らせる。",
+    "夜の明るい青っぽい光を、体の時計は昼と受けとる。メラトニンがおさえられ、ねむりがおそくなる。",
+    "画面をやめ明かりを落とすと、光の合図と興奮の両方がなくなる。彼を起こしている2つの原因。"
+  ],
+  "hum110u12": [
+    "始業を1時間近くおそくして、10代のおそい体の時計に学校を合わせた。",
+    "ただおそくねたのではなく、おそく起きられるので、ねむりそのものがふえた。",
+    "ねむりがふえ、学びもよくなり、それが生物の成績の上昇にあらわれた。",
+    "なまけではなく体のしくみ。10代は体の時計とメラトニンがおそくずれるので、自然とねむくなるのがおそくなる。",
+    "若いおとなも体の時計がおそい傾向があるので、おそい始業でねむりと仕事に同じような得があるかもしれない。"
+  ],
+  "hum110u13": [
+    "短く決めた昼寝だけで、長い飛行中のパイロットの注意がよくなった。",
+    "深いねむりから起きるとぼんやりする。深いねむりの前に終わる昼寝なら、その重さがない。",
+    "アデノシンは起きているあいだにたまり、眠くさせる。カフェインがその働きをじゃまするので、目がさえる。",
+    "カフェインは何時間も残るので、昼すぎの1杯でもねむりが減り、本人はその減りに気づかなかった。",
+    "カフェインは何時間たってもアデノシンをじゃまする。夕方6時のコーヒーは夜11時にもまだ効いていて、ねむりをおくらせる。"
+  ],
+  "hum110u14": [
+    "記録の機械は、ねる時刻のような単純でくり返す数が得意。何晩ものパターンが強み。",
+    "ねむりの点数への心配そのものが、ねむりを悪くしている人たちのために作られた言葉。",
+    "起きたままベッドに長くいると、ベッドとねむりの結びつきが弱まる。点数を追ってかえって悪くなった。",
+    "手首の機械は動きと心拍からねむりの段階をおしはかり、検査室は脳波を読む。だから段階の見分けは大まか。",
+    "1晩の段階の数はあてにならず、体の感じも大事。何週間かのパターンのほうが役に立つ手がかり。"
+  ]
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('ant120', '2027-01', {
+  "ant120u1": [
+    "Darwin reasoned that our closest living relatives point to where we began, and both African apes live in Africa.",
+    "Piltdown had a large, human-like skull with an ape-like jaw, which fit what many experts already expected: brain first, and in Europe.",
+    "Dart saw that the hole for the spinal cord sat under the skull, as in upright walkers, even though the brain was ape-sized.",
+    "Tests in the 1950s showed the bones were modern, stained and filed, so the famous \"missing link\" was a forgery.",
+    "Piltdown fooled experts for decades because it matched what they wanted to find, so a perfect fit is a reason for extra testing."
+  ],
+  "ant120u2": [
+    "Finding so much of one individual was rare, so scientists could study how one body fit together, not just single bones.",
+    "An angled knee and short, wide hips keep the body balanced over the feet, which is the build of an upright walker.",
+    "Wet ash took the shape of the feet and then set hard like cement, and more ash covered and protected the tracks.",
+    "A bone shows a body's shape; a footprint records an action, such as walking upright side by side, at one moment.",
+    "The Laetoli prints and Lucy show upright walking over three million years ago, long before the oldest known stone tools."
+  ],
+  "ant120u3": [
+    "Before Lomekwi, the oldest tools were about 2.6 million years old, which fit the idea that our genus Homo made the first ones.",
+    "The name was chosen because this species was linked to the stone tools found nearby, marking it as the toolmaker.",
+    "If the tools are older than Homo, then someone else, maybe an earlier species, made tools first, which changes the story.",
+    "Kanzi could make sharp flakes, but without precise angles his work looked different from skilled human knapping.",
+    "Good flakes come from planning ahead, not just hitting hard: the angle, the spot and turning the core all matter."
+  ],
+  "ant120u4": [
+    "On a hot day over a long course, a human's cooling and stamina were enough to beat horses that are much faster at short speed.",
+    "They listed traits such as springy tendons, sweating and stable heads that help long running but not sprinting.",
+    "Sweat evaporating from skin with little hair carries heat away, so humans can keep moving when other animals must stop.",
+    "Most animals cool by panting and must stop to rest; a steady human chaser can keep going until the animal overheats.",
+    "Her strength is endurance, which matches the human body plan for long, steady running described in this lecture."
+  ],
+  "ant120u5": [
+    "The brain is only about 2 percent of body weight but uses about a fifth of resting energy, so big brains are costly.",
+    "Two needs pull in opposite directions: efficient walking favors a narrow pelvis, while big-headed babies need a wide one.",
+    "A newborn's brain is small compared with an adult's, so most brain growth happens after birth.",
+    "They argued that birth comes when the mother can no longer supply the growing baby's energy needs, not only because of the pelvis.",
+    "Scientists have two competing explanations with evidence for each, so \"fully explains\" claims more than we know."
+  ],
+  "ant120u6": [
+    "Evolution favors passing on genes, so a long life after reproduction ends needs an explanation.",
+    "Older women brought food that young children could not dig up themselves, which supported the next generations.",
+    "Extra food from grandmothers helped children grow, which is how a long life after childbearing could still help pass on genes.",
+    "Killer whale females also live long after reproduction, and older females help their families find food, a similar pattern.",
+    "The grandmother hypothesis says older people's help can be one reason humans can have long, costly childhoods."
+  ],
+  "ant120u7": [
+    "The family's main problem was moving the mouth and face in the fine sequences that clear speech needs.",
+    "Tracing the condition through the family led researchers to a change in a single gene shared by affected members.",
+    "FOXP2 matters for speech, but language needs many genes and brain systems, and FOXP2 is found in many animals.",
+    "Ancient DNA lets us check claims directly: Neanderthals shared the human version, so it is not unique to our species.",
+    "The FOXP2 story shows how \"the gene for X\" headlines oversimplify abilities that depend on many genes and on life experience."
+  ],
+  "ant120u8": [
+    "Lines drawn on purpose with pigment are not tools for survival; they suggest people used marks to stand for ideas.",
+    "Blowing pigment around a hand leaves an outline, a technique found in caves on several continents.",
+    "The panel shows figures interacting with animals, like a scene from a story, not just single images.",
+    "Mineral crusts form on top of the paint after it was made, so their age gives a minimum age for the painting.",
+    "Symbols show the ability to let one thing stand for another, the same ability behind language and shared stories."
+  ],
+  "ant120u9": [
+    "Mitochondrial DNA passes down only through mothers without mixing, so it can trace a single line back through time.",
+    "She was not the only woman alive then; she is simply the most recent one on everyone's mother-to-mother line.",
+    "Jebel Irhoud pushed early Homo sapiens back to about 300,000 years and showed they lived across Africa, not just in the east.",
+    "Australia was never joined to Asia by land, so reaching it required crossing open water, which shows planning and boats.",
+    "Because all humans share a recent African origin, genetic differences are small, and most of them occur within groups."
+  ],
+  "ant120u10": [
+    "Healed injuries and burials show care and planning, which overturns the old picture of Neanderthals as brutes.",
+    "Old DNA breaks into short fragments, and DNA from people who touch the bones can contaminate samples.",
+    "This shows that modern humans and Neanderthals had children together after people left Africa.",
+    "An old inherited stretch of DNA still affects health today, a direct example of ancient mixing mattering now.",
+    "Evidence of tools, care and shared DNA shows they were capable people, and part of them lives on in us."
+  ],
+  "ant120u11": [
+    "The tiny bone was enough because scientists could read its DNA even without a full skeleton.",
+    "Her DNA did not match modern humans or Neanderthals, so it revealed a group known almost only from its genes.",
+    "This Denisovan gene version helps the body cope with thin air, an example of inherited genes aiding adaptation.",
+    "Small size may have come from living on an island with limited food, a pattern seen in other island animals.",
+    "Denisovans, Neanderthals, Homo floresiensis and our ancestors overlapped in time, so humans were not always one species."
+  ],
+  "ant120u12": [
+    "Without lactase, milk sugar is not broken down and causes stomach trouble, so the enzyme decides who digests milk well.",
+    "Most mammals stop making lactase after weaning, so continuing into adulthood is the less common pattern.",
+    "Where people kept dairy animals, those who could digest milk had an advantage, so culture shaped which genes spread.",
+    "Milk use came first and the gene spread much later, so other pressures like famine may have made it matter most.",
+    "Lactase persistence spread where dairying was long important, such as northern Europe, and stayed rare elsewhere."
+  ],
+  "ant120u13": [
+    "Comparing skin color with UV levels showed a strong pattern: darker skin where UV is strong, lighter where it is weak.",
+    "Folate is needed for healthy development, and strong UV breaks it down, so dark skin protects it.",
+    "The skin needs some UV to make vitamin D, so where sunlight is weak, lighter skin lets enough UV in.",
+    "His DNA showed that light skin spread in Europe much later than many people assume.",
+    "Skin color changes gradually with sunlight and evolved several times, so it does not mark clear, separate groups."
+  ],
+  "ant120u14": [
+    "Comparing divers with a nearby land-living group showed a difference linked to generations of diving.",
+    "The spleen stores red blood cells and squeezes them into the blood during a dive, giving more oxygen.",
+    "Our bodies evolved for past ways of life, so some modern conditions create problems the body was not shaped for.",
+    "Genes change too slowly to explain such a fast rise, so the main cause must be changes in how children spend their time.",
+    "Daylight outdoors is linked with lower myopia risk, so more outdoor time is a change supported by the evidence."
+  ]
+}, {
+  "ant120u1": [
+    "ダーウィンは、いま生きているいちばん近い親せきが、始まりの場所を示すと考えた。2つのアフリカの類人猿はどちらもアフリカにいる。",
+    "ピルトダウンは大きく人間らしい頭骨に、サルのようなあごだった。「まず脳、そしてヨーロッパ」という、多くの専門家の予想にぴったり合っていた。",
+    "脳はサルほどの大きさなのに、せきずいの通る穴が頭骨の真下にあった。立って歩く者の形だとダートは見た。",
+    "1950年代の検査で、骨は新しいものに色をつけ、けずったものとわかった。有名な「失われた環」はにせものだった。",
+    "ピルトダウンは見つけたいものに合っていたので、何十年も専門家をだました。ぴったり合うときこそ、もう一度ためす理由になる。"
+  ],
+  "ant120u2": [
+    "1人分をこれほど多く見つけるのはめずらしい。1本の骨ではなく、1つの体がどう組み合わさるかを調べられた。",
+    "ななめのひざと短く広い腰は、足の上で体のつりあいをとる形で、立って歩く者の作り。",
+    "ぬれた灰が足の形をとり、セメントのように固まった。さらに灰がつもって足あとを守った。",
+    "骨は体の形を見せ、足あとはある瞬間の行動、たとえば立って並んで歩いたことを記録する。",
+    "ラエトリの足あとやルーシーは、300万年以上前に立って歩いていたことを示す。知られている最古の石器よりずっと前。"
+  ],
+  "ant120u3": [
+    "ロメクウィの前は約260万年前が最古で、ヒト属が最初に作ったという考えに合っていた。",
+    "近くで見つかった石器と結びつけられ、道具を作る者として「器用な人」と名づけられた。",
+    "ヒト属より古いなら、別のだれか、たぶんもっと前の種が先に道具を作ったことになり、話が変わる。",
+    "カンジは鋭いかけらを作れたが、正確な角度がないので、うまい人間の作り方とはちがう形になった。",
+    "よいかけらは強くたたくことではなく、前もっての計画から生まれる。角度、場所、芯の回し方がすべて大事。"
+  ],
+  "ant120u4": [
+    "暑い日に長い道のりを走ると、人間の体の冷やし方と持久力が、短い距離ではずっと速い馬に勝つほどだった。",
+    "ばねのような腱、汗、ゆれない頭など、短距離ではなく長く走るのに役立つ特徴を並べた。",
+    "毛の少ない肌から汗が蒸発して熱をうばう。だからほかの動物が止まるときも、人間は動き続けられる。",
+    "多くの動物はあえいで体を冷やし、止まって休まなければならない。人間が一定の速さで追い続けると、動物は熱くなりすぎる。",
+    "彼女の強みは持久力で、長く一定に走るという、この講の人間の体の作りに合っている。"
+  ],
+  "ant120u5": [
+    "脳は体重の約2％なのに、休んでいるときのエネルギーの約5分の1を使う。大きな脳は高くつく。",
+    "2つの必要が反対に引っぱる。うまく歩くにはせまい骨盤がよく、頭の大きな赤ちゃんには広い骨盤が要る。",
+    "生まれたときの脳はおとなよりずっと小さく、脳の成長の多くは生まれたあとに起こる。",
+    "骨盤だけでなく、育つ赤ちゃんに必要なエネルギーを母親がもうまかなえなくなったときに、出産が来ると考えた。",
+    "科学者には証拠のある2つの説明がある。だから「すべて説明する」は、わかっている以上のことを言っている。"
+  ],
+  "ant120u6": [
+    "進化は遺伝子を残すことを有利にする。だから子を産めなくなったあとの長い人生には説明が要る。",
+    "年配の女性は、小さな子が自分ではほれない食べ物を運び、次の世代を支えていた。",
+    "祖母の運ぶ食べ物で子どもがよく育った。出産のあとの長い人生も、こうして遺伝子を残す助けになりうる。",
+    "シャチのメスも出産のあと長く生き、年長のメスが家族の食べ物さがしを助ける。似た型。",
+    "おばあさん仮説では、年長の人の助けが、人間が長く手のかかる子ども時代をもてる理由の1つになりうる。"
+  ],
+  "ant120u7": [
+    "この家族のおもな困りごとは、はっきり話すのに要る口と顔の細かい動きの順番だった。",
+    "家族の中で症状をたどり、困っている人たちに共通する1つの遺伝子の変化にたどりついた。",
+    "FOXP2は話すことに大事だが、言語には多くの遺伝子と脳のしくみが要り、FOXP2は多くの動物にもある。",
+    "古いDNAで主張をじかに確かめられる。ネアンデルタール人も同じ型をもっていたので、わたしたちの種だけのものではない。",
+    "FOXP2の話は、「Xの遺伝子」という見出しが、多くの遺伝子と経験による力を単純にしすぎることを示す。"
+  ],
+  "ant120u8": [
+    "顔料でわざとかいた線は、生きるための道具ではない。人がしるしで考えを表していたことを示す。",
+    "手のまわりに顔料をふくと、手の形がぬけて残る。いくつもの大陸の洞くつで見られるやり方。",
+    "1つずつの絵ではなく、人の姿が動物とかかわる場面で、物語の一場面のように見える。",
+    "鉱物の膜は絵がかかれたあとに上にできる。だからその年代は、絵が少なくともそれより古いことを示す。",
+    "記号は、あるもので別のものを表す力を示す。言語や共有する物語を支えるのと同じ力。"
+  ],
+  "ant120u9": [
+    "ミトコンドリアDNAはまざらずに母からだけ受けつがれるので、1本の線を時間をさかのぼってたどれる。",
+    "その時代の女性は彼女1人ではない。全員の母から母への線が集まる、いちばん新しい人というだけ。",
+    "ジェベル・イルードは、初期のホモ・サピエンスを約30万年前までさかのぼらせ、東アフリカだけでなくアフリカ全体にいたことを示した。",
+    "オーストラリアは陸でアジアとつながったことがないので、海をわたる必要があった。計画と船があったことを示す。",
+    "すべての人がアフリカの近い祖先を共有するので、遺伝のちがいは小さく、その多くは集団の中にある。"
+  ],
+  "ant120u10": [
+    "治った傷や埋葬は、世話と計画を示す。乱暴者という古いネアンデルタール人の像をくつがえす。",
+    "古いDNAは短いかけらにこわれ、骨にさわった人のDNAが試料にまざることがある。",
+    "アフリカを出たあとの人々が、ネアンデルタール人とのあいだに子どもをもったことを示す。",
+    "受けついだ古いDNAが、今も健康に影響している。昔のまじわりが今に関わるじかの例。",
+    "道具、世話、共有するDNAの証拠は、彼らが力のある人々で、その一部がわたしたちの中に残っていることを示す。"
+  ],
+  "ant120u11": [
+    "骨格がなくても、そのDNAを読めたので、小さな骨のかけらで十分だった。",
+    "DNAが今の人ともネアンデルタール人とも合わず、ほとんど遺伝子だけで知られるグループが見つかった。",
+    "このデニソワ人の型の遺伝子は、うすい空気に体が対応するのを助ける。受けついだ遺伝子が適応を助けた例。",
+    "食べ物の限られた島で暮らしたことで小さくなったのかもしれない。ほかの島の動物にも見られる型。",
+    "デニソワ人、ネアンデルタール人、フローレス人、わたしたちの祖先は同じ時代にいた。人類はいつも1種ではなかった。"
+  ],
+  "ant120u12": [
+    "ラクターゼがないと乳の糖が分解されず、おなかをこわす。この酵素が、乳をうまく消化できるかを決める。",
+    "多くのほ乳類は乳ばなれのあとラクターゼを作らなくなる。おとなまで作り続けるのは少ないほう。",
+    "乳をとる動物を飼った所では、乳を消化できる人が有利になり、文化が遺伝子の広がりを形づくった。",
+    "乳の利用が先で、遺伝子が広まったのはずっとあと。ききんなどのほかの圧力が大きく効いたのかもしれない。",
+    "ラクターゼ持続性は、北ヨーロッパなど乳の利用が長く大事だった所で広まり、ほかではまれなまま。"
+  ],
+  "ant120u13": [
+    "肌の色と紫外線の強さをくらべると、強い所では濃く、弱い所では明るいという強い型が見えた。",
+    "葉酸は健康な発育に必要で、強い紫外線でこわれる。濃い肌がそれを守る。",
+    "肌はビタミンDを作るのに紫外線が少し要る。日ざしの弱い所では、明るい肌が十分な紫外線を通す。",
+    "彼のDNAは、ヨーロッパで明るい肌が広まったのが、多くの人の思うよりずっとあとだったことを示した。",
+    "肌の色は日ざしに合わせて少しずつ変わり、何度も別々に進化した。はっきり分かれたグループのしるしにはならない。"
+  ],
+  "ant120u14": [
+    "近くの陸の集団とくらべて、何世代ももぐってきたことと結びつくちがいが見えた。",
+    "ひ臓は赤血球をためておき、もぐるときに血の中へ押し出して、酸素をふやす。",
+    "体は昔の暮らしに合わせて進化した。だから今の条件の中には、体が合わせていない問題を生むものがある。",
+    "遺伝子は変わるのがおそすぎて、こんなに速い増加は説明できない。おもな原因は子どもの時間の使い方の変化。",
+    "外での昼の光は近視の危険を下げることと結びついている。だから外にいる時間をふやすのが証拠に合う。"
+  ]
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('hum120', '2027-01', {
+  "hum120u1": [
+    "If the ball cost 10 cents, the bat would cost $1.10 and the total $1.20; only 5 cents plus $1.05 makes $1.10.",
+    "The puzzles have a tempting wrong answer, so getting them right shows whether you pause and check instead of trusting your first thought.",
+    "System 1 gives quick answers without effort, which is useful most of the time but leads to errors on tricky questions.",
+    "The study found that the habit of reflecting, not political side, best predicted who spotted fake headlines.",
+    "Shocking headlines trigger fast System 1 reactions, so a short pause gives slower checking a chance before sharing."
+  ],
+  "hum120u2": [
+    "One unrelated rating question was enough to turn attention toward accuracy, without lecturing anyone about fake news.",
+    "Thinking about accuracy for a moment made people more selective, so they shared fewer false stories relative to true ones.",
+    "Testing on real users who often spread low-quality links showed the nudge works outside the lab, where it matters.",
+    "People share false news mostly from inattention, not because they want lies, so a reminder of accuracy helps.",
+    "The research showed that a simple accuracy question shifts attention to truth, a habit anyone can practice."
+  ],
+  "hum120u3": [
+    "Repeating a statement made it feel more true, whether it was actually true or false.",
+    "The effect is \"illusory\" because repetition adds no new evidence, yet it still raises belief.",
+    "Something we have seen before is easier to read and understand, and that feeling of ease is mistaken for a sign of truth.",
+    "Even knowing the correct answer did not fully protect people, so repetition can work against our own knowledge.",
+    "Repeating the false claim again and again makes it more familiar, so it is better to repeat the truth and mention the myth once."
+  ],
+  "hum120u4": [
+    "Searching made people feel they knew more in general, even about things they had not looked up.",
+    "Even useless searches raised confidence, so the feeling came from the act of searching, not from new knowledge.",
+    "The internet works like an outside memory, and the mind starts counting what it can find as what it knows.",
+    "Feeling knowledgeable without the knowledge in your head can lead to overconfident choices in areas that need real expertise.",
+    "Explaining step by step without the screen shows what you actually know, so it is a quick test of real understanding."
+  ],
+  "hum120u5": [
+    "Removing parts of his brain, including the hippocampus, left old memories and skills but stopped new fact memories from forming.",
+    "His drawing improved day by day though he did not remember the practice, so skill learning uses a separate system.",
+    "One part of memory was lost while another worked, which showed that different kinds of memory depend on different brain systems.",
+    "When people expected the computer to keep the information, they put less effort into remembering it themselves.",
+    "Knowing where to find notes helps only when you can look them up; some situations need the knowledge inside your own head."
+  ],
+  "hum120u6": [
+    null,
+    "Photographing an object seemed to replace looking closely at it, so those objects were remembered less well.",
+    "Like trusting a computer to save facts, trusting a camera to save the moment can reduce our own effort to remember.",
+    "Zooming made students pay close attention to details, so the problem was not the camera itself but looking less.",
+    "Memory follows attention, so looking first and photographing second keeps both the memory and the picture."
+  ],
+  "hum120u7": [
+    "A cognitive map lets you plan new routes and shortcuts because you know how places relate, not just one path.",
+    "Step-by-step instructions do the planning for you, so you never need to build a map of the area in your head.",
+    "People who leaned on GPS more had weaker spatial memory, suggesting skills not used may weaken.",
+    "Following the same drivers over time showed the decline came after heavy GPS use, which hints at a cause, though the group was small.",
+    "Planning routes herself builds the cognitive map, while checking with GPS keeps her from getting lost."
+  ],
+  "hum120u8": [
+    "ELIZA had no understanding; it used simple rules to reflect words back, like a therapist repeating a question.",
+    "Knowing how simple the program was did not stop her from treating it like a listener, which surprised Weizenbaum.",
+    "The effect is named after ELIZA because people projected understanding onto a program that had none.",
+    "Our brains are quick to detect minds and intentions, which helps in social life but also makes us see them where there are none.",
+    "Asking how it works separates the feeling of being understood from what the system actually does."
+  ],
+  "hum120u9": [
+    "Pleo was designed to act like a living pet, which made it a good test of how people respond to lifelike machines.",
+    "An hour of naming and playing built a bond, which set up the test of whether people would then harm the robots.",
+    "People knew the robots were machines, yet they protected them, showing how strong the bond had become.",
+    "Lifelike signals trigger our social instincts, so we respond to machines as if they were beings.",
+    "The workshop shows people bond with lifelike robots, so residents' feelings are real even if the pet is a machine."
+  ],
+  "hum120u10": [
+    "Using real questions already answered by doctors made it possible to compare doctors' and the chatbot's answers fairly.",
+    "Professionals judging blind preferred the chatbot most of the time, often for quality and empathy.",
+    "The chatbot's longer, gentle wording matched what readers recognize as empathy, though it does not feel anything.",
+    "Knowing a machine wrote the reply made the care feel less real, so the source matters to how we feel.",
+    "Because people value the effort behind comfort, AI can help with words, but her own attention is what makes it meaningful."
+  ],
+  "hum120u11": [
+    "By revealing how much planning went into each \"natural\" photo, she showed how staged social media can be.",
+    "Goffman compared social life to theater: we manage impressions in front of others and drop the act in private.",
+    "Online, the audience can be huge and posts stay, so the pressure to perform never really ends.",
+    "Passive scrolling invites comparison with edited images, while active chatting builds connection, so their effects differ.",
+    "Feeds show edited front-stage moments, and active use is linked to better mood than passive watching."
+  ],
+  "hum120u12": [
+    "Random like counts let researchers test the effect of likes themselves, separate from how good the photos were.",
+    "Teens followed the crowd: the same kind of photo got more likes when it already showed many.",
+    "Likes activated the brain's reward system, which helps explain why they feel good and pull us back.",
+    "Not knowing when the next reward will come keeps us checking, which is the same schedule that makes slot machines so gripping.",
+    "Since like counts are shaped by others' behavior, judging photos by them lets the number control his feelings."
+  ],
+  "hum120u13": [
+    "Showing people their avatar in a mirror made them feel the virtual body was their own.",
+    "An attractive appearance made people act more confident, even though no one else could see their real face.",
+    "A taller body made people act more dominant, showing that appearance can change behavior in a negotiation.",
+    "Named after the shape-changing Greek god, the effect means our digital look changes how we behave.",
+    "If her filtered face shapes how she feels, trying calls without it can test and loosen that dependence."
+  ],
+  "hum120u14": [
+    "People who are unhappy might use social media more, or the reverse; only an experiment can test the direction.",
+    "Paying people to deactivate created a real comparison group, which is how the researchers could measure effects.",
+    "Quitting freed time that people spent on other things, such as offline activities with friends and family.",
+    "The gain was real but modest, so social media is not all bad; the effect depends on how it is used.",
+    "The study used a short break as a test, so doing the same lets him see his own effects before a big decision."
+  ]
+}, {
+  "hum120u1": [
+    "ボールが10セントならバットは1ドル10セントで、合計1ドル20セントになる。5セントと1ドル5セントでやっと1ドル10セントになる。",
+    "なぞには思わず答えたくなるまちがいがある。正解できるかで、最初の考えを信じずに止まって確かめるかがわかる。",
+    "システム1は楽に速く答えを出す。ふだんは役に立つが、ひっかけの問いではまちがいのもとになる。",
+    "にせの見出しを見ぬけるかは、政治の立場ではなく、立ち止まって考えるくせでいちばんよく予想できた。",
+    "おどろく見出しは速いシステム1の反応を呼ぶ。少し止まると、シェアの前にゆっくり確かめる考えが働ける。"
+  ],
+  "hum120u2": [
+    "にせニュースについて説教せず、関係のない評価の問いを1つ置くだけで、注意を正確さへ向けられた。",
+    "少しのあいだ正確さを考えると、人はより選ぶようになり、本当の話にくらべてうその話をシェアしなくなった。",
+    "質の低いリンクをよく広める本物の利用者でためしたので、実験室の外の、大事な場面で効くとわかった。",
+    "人がうそを広めるのは、うそを望むからではなく、たいてい注意が向いていないから。正確さを思い出させると助かる。",
+    "研究では、正確さを聞くかんたんな問いが注意を真実へ向けた。だれでもできる習慣になる。"
+  ],
+  "hum120u3": [
+    "文をくり返すと、本当でもうそでも、より本当に感じられるようになった。",
+    "くり返しは新しい証拠を何も足さないのに信じる気持ちを上げるので、「錯覚」と呼ばれる。",
+    "前に見たものは読みやすく、わかりやすい。その楽さの感じが、本当だというしるしとまちがえられる。",
+    "正しい答えを知っていても完全には守られなかった。くり返しは、自分の知識に逆らっても働きうる。",
+    "うそを何度もくり返すと見なれてしまう。だから本当のことをくり返し、うそは一度だけにするほうがよい。"
+  ],
+  "hum120u4": [
+    "調べたことで、調べていないことまで、自分がもっと知っている気になった。",
+    "役に立たない検索でも自信が上がった。その感じは新しい知識ではなく、調べるという行為から来ていた。",
+    "インターネットは外の記憶のように働き、心は見つけられるものを知っているものとして数えはじめる。",
+    "頭に知識がないのに物知りの気がすると、本当の専門知識が要る場面で自信過剰な選択をしやすい。",
+    "画面なしで一歩ずつ説明すると、本当に知っていることがわかる。理解をすぐ確かめる方法になる。"
+  ],
+  "hum120u5": [
+    "海馬をふくむ脳の一部をとったので、古い記憶と技は残ったが、新しい事実の記憶ができなくなった。",
+    "練習を覚えていないのに、絵は日に日にうまくなった。技を学ぶのは別のしくみを使う。",
+    "記憶の一部が失われ、別の部分は働いていた。種類のちがう記憶は、脳のちがうしくみにたよっているとわかった。",
+    "コンピューターが情報を残すと思うと、人は自分で覚える努力を少なくした。",
+    "ノートの場所を知っていても、調べられるときしか役に立たない。頭の中の知識が要る場面もある。"
+  ],
+  "hum120u6": [
+    null,
+    "写真を撮ることが、よく見ることの代わりになり、その作品は覚えにくかった。",
+    "コンピューターに事実をまかせるのと同じく、カメラに瞬間をまかせると、自分で覚える努力が減ることがある。",
+    "ズームすると細かいところをよく見る。問題はカメラそのものではなく、見ることが減ることだった。",
+    "記憶は注意についてくる。先によく見てから撮ると、記憶と写真の両方が残る。"
+  ],
+  "hum120u7": [
+    "認知地図があると、1本の道だけでなく場所どうしの関係がわかるので、新しい道や近道を考えられる。",
+    "一歩ずつの指示が計画をしてくれるので、頭の中にそのあたりの地図を作る必要がない。",
+    "カーナビにたよる人ほど空間の記憶が弱く、使わない力は弱まるかもしれないことを示す。",
+    "同じ人を時間をおって見たので、カーナビをよく使ったあとに落ちたとわかり、原因を示唆する。ただし人数は少ない。",
+    "自分で道を考えると認知地図が育ち、カーナビで確かめれば迷わずにすむ。"
+  ],
+  "hum120u8": [
+    "ELIZAには理解がなく、かんたんな決まりでことばを返していた。質問をくり返すセラピストのように。",
+    "しくみのかんたんさを知っていても、聞き手のようにあつかうのを止められなかった。それがワイゼンバウムをおどろかせた。",
+    "理解をもたないプログラムに、人が理解を見てしまったので、ELIZAの名がついた。",
+    "脳は心や意図をすばやく見つける。人づきあいには役立つが、ないところにも見てしまう。",
+    "どう動くかを聞くと、わかってもらえた感じと、しくみが実際にしていることを分けて考えられる。"
+  ],
+  "hum120u9": [
+    "プレオは生きたペットのようにふるまうよう作られていて、人が生き物らしい機械にどう反応するかを見るのに向いていた。",
+    "1時間名前をつけて遊ぶことで結びつきができ、そのあとロボットを傷つけるかをためす準備になった。",
+    "人はロボットが機械だと知っていたのに、かばった。結びつきがどれほど強くなっていたかを示す。",
+    "生き物らしい合図は人づきあいの本能を呼びおこし、機械を生き物のようにあつかわせる。",
+    "ワークショップは、人が生き物らしいロボットと結びつくことを示す。ペットが機械でも入居者の気持ちは本物。"
+  ],
+  "hum120u10": [
+    "医師がすでに答えた本物の質問を使ったので、医師とチャットボットの答えを公平にくらべられた。",
+    "だれの答えか知らずに判断した専門家が、多くの場合チャットボットを選び、質と思いやりを評価した。",
+    "チャットボットの長くやさしいことばは、読む人が思いやりと受けとる形に合っていた。何かを感じているわけではない。",
+    "機械が書いたと知ると、思いやりが本物でなく感じられた。だれが書いたかが気持ちに関わる。",
+    "人はなぐさめの裏にある手間を大事にするので、AIはことばを助けられても、意味を持たせるのは彼女自身の気持ち。"
+  ],
+  "hum120u11": [
+    "「自然な」写真の1枚1枚にどれだけ準備があったかを明かし、SNSがどれほど演出されているかを見せた。",
+    "ゴッフマンは社会を劇にたとえた。人の前では印象をととのえ、1人のときは演技をやめる。",
+    "ネットでは見る人がとても多く、投稿は残る。だから演じる圧力が終わらない。",
+    "ただながめると編集された画像とくらべてしまい、話すとつながりができる。だから影響がちがう。",
+    "流れに出るのは編集された表舞台の瞬間で、ただながめるより話すほうが、気分のよさと結びついている。"
+  ],
+  "hum120u12": [
+    "いいねの数をでたらめにしたので、写真のよさとは別に、いいねそのものの影響をためせた。",
+    "10代はまわりに合わせた。同じような写真でも、すでにいいねが多いほうにいいねをつけた。",
+    "いいねは脳のほうびのしくみを動かした。気持ちよく、また見たくなる理由の説明になる。",
+    "次のほうびがいつ来るかわからないと、確かめ続けてしまう。スロットマシンを夢中にさせるのと同じ形。",
+    "いいねの数はほかの人の行動で決まるので、それで写真を判断すると、数に気持ちを動かされる。"
+  ],
+  "hum120u13": [
+    "鏡でアバターを見せると、仮想の体を自分のものと感じるようになった。",
+    "魅力的な見た目で、人はより自信をもってふるまった。本当の顔はだれにも見えていないのに。",
+    "背が高い体だと、より強気になった。見た目が交渉のふるまいを変えうることを示す。",
+    "姿を変えるギリシャの神から名づけられた。デジタルの見た目がふるまいを変えること。",
+    "フィルターの顔が気持ちを形づくっているなら、ときどきなしでためすと、そのたよりぐあいを確かめ、ゆるめられる。"
+  ],
+  "hum120u14": [
+    "不幸な人がSNSを多く使うのかもしれないし、その逆かもしれない。向きを確かめられるのは実験だけ。",
+    "お金を払ってアカウントを止めてもらい、本物のくらべるグループを作った。それで影響を測れた。",
+    "やめた人は時間が空き、家族や友だちとのネットの外の活動などに使った。",
+    "よくなったのは本当だが小さい。SNSがすべて悪いわけではなく、使い方による。",
+    "研究は短い休みを実験に使った。同じようにすれば、大きく決める前に自分への影響を見られる。"
+  ]
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('hum130', '2027-01', {
+  "hum130u1": [
+    null,
+    "Loneliness is a feeling about the quality and number of ties compared with what you want, not simply being alone.",
+    "You can have many contacts and still feel lonely, or few and feel fine, so the two are measured separately.",
+    "The role focused on practical support and measurement, because a problem that is not measured is hard to reduce.",
+    "She has many people around her (not isolated) but lacks the closeness she wants, which is the definition of loneliness."
+  ],
+  "hum130u2": [
+    "Combining many studies gives a stronger, more reliable answer than any single study could.",
+    "Across many studies, people with stronger social ties were more likely to be alive at follow-up.",
+    "The size of the link was comparable to well-known risks like smoking, which is why the finding drew so much attention.",
+    "The analysis showed associations across varied measures, so a single vivid comparison oversimplifies what was found.",
+    "If social connection is linked to health as strongly as other habits, it makes sense to track it alongside them."
+  ],
+  "hum130u3": [
+    "Like hunger pushes us to eat, loneliness pushes us to reconnect, so it has a useful job in Cacioppo's view.",
+    "In small groups, being alone meant no shared food, no protection and no help, so isolation was a real survival threat.",
+    "Loneliness puts the mind on alert for social danger, so threatening words stand out more quickly.",
+    "Being on guard makes a lonely person seem distant, so others respond less warmly, which deepens the loneliness.",
+    "Since loneliness biases how we read others, checking the belief with friendly action can break the loop."
+  ],
+  "hum130u4": [
+    "A very large online sample gave researchers a broad picture of who reports feeling lonely.",
+    "Against the common image of the lonely elderly, young people reported loneliness most often in this survey.",
+    "This age brings many transitions that break old ties before new ones are built, which can open a gap.",
+    "People choose to join, so those drawn to the topic may differ from the general public, which limits how far results apply.",
+    "Shared-interest groups give repeated contact, and knowing the feeling is common reduces the shame that keeps people back."
+  ],
+  "hum130u5": [
+    "Dunbar found that group size in primates tracks neocortex size, then used the human brain to predict our group size.",
+    "Close relationships take the most time and care, so the innermost layer can hold only a handful of people.",
+    "Even with hundreds of online friends, people could rely on only a few, the same as the inner layers offline.",
+    "Technology makes contact easy but does not add hours or attention, so close ties stay limited in number.",
+    "Large follower counts do not provide support; the few close ties in the inner layer are what help in a crisis."
+  ],
+  "hum130u6": [
+    "New arrivals are actively forming friendships, so Hall could track how relationships grew over time.",
+    "Hall estimated it takes hundreds of hours together to move from acquaintance to close friend.",
+    "Time chosen for fun and talk built closeness faster than time spent together only because of work or school.",
+    "School gave regular, easy contact; adult life often lacks such settings, so hours together build up slowly.",
+    "A weekly group adds up the hours, and spending some of it on talk and fun builds closeness faster."
+  ],
+  "hum130u7": [
+    "Random assignment meant friendships could not be explained by people choosing neighbors who were already similar.",
+    "Many residents named next-door neighbors as friends, showing that simple closeness shapes friendship strongly.",
+    "Living near staircases and mailboxes meant meeting more people by chance, which led to more friendships.",
+    "Two homes can be equally far apart but differ in how often people meet, and meeting is what builds friendship.",
+    "Spending time where paths cross raises functional closeness, giving more chances for casual contact."
+  ],
+  "hum130u8": [
+    "Even without rivals, each group quickly built a shared identity, the first step toward us-versus-them.",
+    "When only one side could win, the groups saw each other as obstacles, which turned rivalry into hostility.",
+    "Simply being together did not create goodwill; while hostility was high, contact became a chance for more fighting.",
+    "When groups need each other to reach a goal, they start to see themselves as one team, which reduces hostility.",
+    "A goal neither department can reach alone gives them a reason to cooperate, just as shared tasks did for the camp groups."
+  ],
+  "hum130u9": [
+    "Random groups meant any favoritism could not come from real differences between the boys.",
+    "The boys had no history or contact with their group, so the only thing linking them was a label.",
+    "They gave up some total gain to beat the other group, showing that winning relative to others mattered more than gain.",
+    "Tajfel and Turner argued that self-esteem comes partly from group membership, so people favor their own group.",
+    "The minimal group studies showed that random labels alone can trigger in-group favoritism and negative views of the out-group."
+  ],
+  "hum130u10": [
+    "A competitive class set children against each other, which fed the hostility between groups after desegregation.",
+    "Each child holds one piece of the lesson, so the group needs every member to put the whole lesson together.",
+    "Because each piece was needed, children had to listen to classmates they might have ignored before.",
+    "Making cooperation necessary improved relationships without hurting learning, so friendship and grades could rise together.",
+    "The jigsaw method uses interdependence, like a superordinate goal, so mixed groups have reasons to cooperate."
+  ],
+  "hum130u11": [
+    "Students expected many refusals, so they predicted needing to ask far more people than they actually did.",
+    "People said yes far more often than predicted, so the real number of asks was much smaller.",
+    "The gap was large and repeated across studies, showing a general habit of underestimating others' willingness.",
+    "Saying no to a direct request feels awkward, and helping can feel rewarding, so people agree more than we expect.",
+    "Since people underestimate how willing others are to help, a small, clear request is likely to get a yes."
+  ],
+  "hum130u12": [
+    "Many experiments with thousands of people showed the finding was not a one-off result.",
+    "Senders focused on what they wrote, while receivers valued being remembered, so senders underestimated the joy.",
+    "An unexpected message adds pleasant surprise, which senders tend not to anticipate.",
+    "For receivers the main value was the thought behind the contact, not the polish of the message.",
+    "The research shows messages are appreciated more than senders expect, especially surprises, so the risk is smaller than she fears."
+  ],
+  "hum130u13": [
+    "A short conversation was enough to create the gap between how much people were liked and how much they thought they were liked.",
+    "After talking, people believe others liked them less than they really did, a consistent underestimate.",
+    "The gap was not just a first-meeting effect; it lasted for months among roommates and only slowly faded.",
+    "While we monitor our own performance, we miss the smiles and interest the other person shows.",
+    "His worry is likely the liking gap at work, so the classmate probably liked him more than he thinks."
+  ],
+  "hum130u14": [
+    "People chose a mild shock over sitting alone with their thoughts, showing how uncomfortable empty time can feel.",
+    "Many people preferred doing something, even something unpleasant, to doing nothing at all.",
+    "The difference is choice and feeling: solitude can be chosen and restful, while loneliness is unwanted disconnection.",
+    "Quiet time alone reduced both strong positive and negative feelings, leaving people calmer.",
+    "Short, chosen solitude can calm the mind, and keeping social time makes sure it stays solitude, not loneliness."
+  ]
+}, {
+  "hum130u1": [
+    null,
+    "孤独は、ひとりでいることではなく、望むつながりとくらべた、いまのつながりの質や数についての気持ち。",
+    "つながりが多くても孤独を感じることも、少なくても平気なこともある。だから2つは別々にはかる。",
+    "役目は実際の支えと、はかることが中心だった。はからない問題は減らしにくいから。",
+    "まわりに人は多い（孤立ではない）が、望む近さがない。それが孤独の定義そのもの。"
+  ],
+  "hum130u2": [
+    "たくさんの研究を合わせると、1つの研究よりも強く、たしかな答えが出る。",
+    "多くの研究を通して、つながりの強い人のほうが、追跡のときに生きている割合が高かった。",
+    "結びつきの大きさが、たばこのようなよく知られた危険と同じくらいだったので、大きく注目された。",
+    "分析が示したのはさまざまなはかり方での結びつきで、1つの目立つたとえは見つかったことを単純にしすぎる。",
+    "つながりがほかの習慣と同じくらい健康と結びつくなら、いっしょに記録するのは理にかなう。"
+  ],
+  "hum130u3": [
+    "空腹が食べるようにうながすように、孤独はまたつながるようにうながす。カシオポの見方では役に立つ働きがある。",
+    "小さな集団では、ひとりになると食べ物も守りも助けもない。孤立は生きのびることへの本当の危険だった。",
+    "孤独は心を人間関係の危険への見張りにする。だからおびやかすことばが早く目に入る。",
+    "身構えると相手から遠く見え、まわりの温かさが減り、孤独がさらに深まる。",
+    "孤独は人の読み方をゆがめるので、感じよくして思いこみを確かめると、悪い循環を切れる。"
+  ],
+  "hum130u4": [
+    "とても大きなネットの回答で、だれが孤独を感じるかの広い姿が見えた。",
+    "ひとりぼっちのお年寄りという思いこみに反して、この調査では若い人がいちばん多く孤独を答えた。",
+    "この年ごろは変化が多く、新しいつながりができる前に古いつながりが切れ、すき間ができやすい。",
+    "答える人が自分で選ぶので、その話題にひかれる人は世の中の平均とちがうかもしれず、当てはまる範囲が限られる。",
+    "同じ興味の集まりはくり返し会う機会になり、よくある気持ちと知ると、人を引き止める恥ずかしさが減る。"
+  ],
+  "hum130u5": [
+    "ダンバーは、霊長類の群れの大きさが新皮質の大きさに合うことを見つけ、人間の脳から群れの大きさを予想した。",
+    "近い関係はいちばん時間と気づかいが要るので、いちばん内側には数人しか入れない。",
+    "ネットの友だちが何百人いても、たよれるのは少数で、ネットの外の内側の層と同じだった。",
+    "技術は連絡を楽にするが、時間や注意をふやさない。だから近い関係の数は限られたまま。",
+    "フォロワーの多さは支えにならない。困ったときに助けるのは、内側の少数の近い関係。"
+  ],
+  "hum130u6": [
+    "引っこしてきたばかりの人は友だちを作っている最中なので、関係が育つ様子を時間でおえた。",
+    "ホールは、知り合いから親しい友だちになるのに、いっしょに何百時間も要ると見つもった。",
+    "楽しみや会話のために選んだ時間のほうが、仕事や学校でいっしょなだけの時間より早く近さを育てた。",
+    "学校では決まった気軽な出会いがあったが、大人の生活にはそういう場が少ない。だからいっしょの時間がたまりにくい。",
+    "毎週の集まりで時間がたまり、その一部を会話や楽しみに使うと、近さが早く育つ。"
+  ],
+  "hum130u7": [
+    "でたらめに決めたので、もともと似た人を隣に選んだから友だちになった、という説明ができない。",
+    "多くの人が隣の人を友だちにあげた。近さそのものが友だちづくりに強く効くことを示す。",
+    "階段や郵便受けの近くに住むと、たまたま会う人が多く、友だちもふえた。",
+    "同じ距離でも、会う回数はちがうことがある。友だちを作るのは、会うこと。",
+    "道が交わる場所で過ごすと機能的な近さが上がり、気軽に会う機会がふえる。"
+  ],
+  "hum130u8": [
+    "まだ相手がいなくても、それぞれのグループはすぐに共通のまとまりを作った。「わたしたち対あの人たち」の第一歩。",
+    "勝てるのが片方だけだと、たがいをじゃま者と見て、競争が敵意に変わった。",
+    "ただいっしょにいても好意は生まれなかった。敵意が強いあいだは、会うことがさらにけんかの機会になった。",
+    "目標のためにたがいが必要になると、1つのチームと思いはじめ、敵意が減る。",
+    "どちらの部も1つでは届かない目標は、協力する理由になる。キャンプで共通の課題がそうだったように。"
+  ],
+  "hum130u9": [
+    "でたらめに分けたので、ひいきが男の子たちの本当のちがいから来たとは言えない。",
+    "仲間との過去も接点もなかった。つないでいたのはラベルだけ。",
+    "自分たちの合計を少しあきらめても相手に勝とうとした。得よりも相手との差が大事になっていた。",
+    "タジフェルとターナーは、自信の一部はグループから来るので、人は自分のグループをひいきすると考えた。",
+    "最小条件集団の研究は、でたらめなラベルだけで、内側のひいきと外側への悪い見方が生まれることを示した。"
+  ],
+  "hum130u10": [
+    "競争の授業は子どもどうしを対立させ、人種統合のあとのグループのあいだの敵意を強めていた。",
+    "一人ひとりが授業の1つの部分を持つので、グループは全体を組み立てるのに全員を必要とする。",
+    "どの部分も欠かせないので、前なら無視したかもしれない仲間の話を聞かなければならなかった。",
+    "協力を必要にすると、学びを損なわずに関係がよくなった。友だちと成績が両方上がりうる。",
+    "ジグソー法は、上位目標のようにたがいが必要な形を使う。まざったグループに協力する理由ができる。"
+  ],
+  "hum130u11": [
+    "学生は断られることが多いと思い、実際よりずっと多くの人に頼まなければと予想した。",
+    "予想よりずっと多くの人が引き受けたので、実際に頼んだ人数はずっと少なかった。",
+    "差は大きく、研究をこえてくり返された。人の助ける気持ちを低く見つもる、ふつうのくせを示す。",
+    "じかの頼みを断るのは気まずく、助けるのは気持ちよいこともある。だから人は思うより引き受ける。",
+    "人は相手の助ける気持ちを低く見つもるので、小さくはっきりした頼みなら、たぶん引き受けてもらえる。"
+  ],
+  "hum130u12": [
+    "何千人もの多くの実験で、たまたまの結果ではないと示された。",
+    "送る人は書いた中身を気にしたが、受けとる人は思い出してもらえたことを喜んだ。だから送る人は喜びを低く見つもった。",
+    "思いがけない連絡には、うれしいおどろきが加わる。送る人はそれを予想しにくい。",
+    "受けとる人にとって大事なのは、連絡の裏にある思いで、メッセージのできばえではない。",
+    "研究では、とくに思いがけない連絡は、送る人の予想よりうれしく受けとられる。こわさは思うより小さい。"
+  ],
+  "hum130u13": [
+    "短い会話だけで、どれだけ好かれたかと、どれだけ好かれたと思うかの差が生まれた。",
+    "話したあと、人は相手が実際より自分を好いていないと思う。いつも低く見つもる。",
+    "最初の出会いだけの話ではなく、同居人のあいだで何か月も続き、ゆっくりしか消えなかった。",
+    "自分のでき具合を見張っているあいだ、相手の笑顔や興味を見のがしてしまう。",
+    "彼の心配は好かれ度のギャップかもしれない。相手は思うより彼を好いていそう。"
+  ],
+  "hum130u14": [
+    "ひとりで考えるより軽いショックを選んだ。何もない時間がどれほど落ち着かないかを示す。",
+    "多くの人が、何もしないより、いやなことでも何かすることを選んだ。",
+    "ちがいは選べるかと気持ち。ひとりの時間は選べて休まり、孤独は望まないつながりの欠け。",
+    "静かなひとりの時間は、強いよい気持ちも悪い気持ちも下げ、人を落ち着かせた。",
+    "短く選んだひとりの時間は心を落ち着かせ、友だちとの時間を保てば、それは孤独にならない。"
+  ]
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('hum140', '2027-01', {
+  "hum140u1": [
+    "Frankl had developed his ideas before the war, and the camps tested them under the harshest conditions he could imagine.",
+    "Frankl observed that a reason to live, a \"why\", helped people endure almost any \"how\" of suffering.",
+    "His own reasons were a person he loved and work he wanted to finish, two of the sources of meaning he later described.",
+    "Logotherapy, from the Greek word for meaning, holds that meaning, more than pleasure or power, drives human life.",
+    "Frankl's paths are creating, loving and the attitude toward unavoidable suffering; caring for her father touches the last two."
+  ],
+  "hum140u2": [
+    "Happiness in the study centered on the present: feeling good and having needs met.",
+    "Meaning came from connecting life across time and from what people gave, not just what they received.",
+    "We worry about what we care about, so stress can be a side effect of being invested in something important.",
+    "Parenting showed the split clearly: it lowered moment-to-moment ease but raised the sense of meaning.",
+    "The study suggests giving effort to others often costs some pleasure now but adds meaning, a different kind of good."
+  ],
+  "hum140u3": [
+    "Ikigai is something that makes daily life feel worth living, not necessarily a grand life purpose.",
+    "A large population study let researchers compare health outcomes between people with and without ikigai.",
+    "Lacking ikigai was linked to higher death risk, though as an observational study it shows a link, not proof of cause.",
+    "The diagram combined passion, mission, vocation and profession, which is a Western career idea, not the everyday Japanese sense.",
+    "In Japanese use, ikigai is often small daily joys and roles, so watering plants fits the everyday meaning well."
+  ],
+  "hum140u4": [
+    "Starting with young men and following them for decades let researchers see what predicted health and happiness later.",
+    "The study's early group included Kennedy, which shows it followed real lives in detail over many years.",
+    "How satisfied people were with their relationships in midlife predicted their later health better than cholesterol levels did.",
+    "Warm relationships protected people, while conflict-filled ones could harm, so having many contacts was not enough.",
+    "The study found relationships, not money or status, best predicted long-term well-being, so time for people is an investment too."
+  ],
+  "hum140u5": [
+    "Working with people near the end of life let Ware hear directly what they wished they had done differently.",
+    "Many people had followed others' expectations, and near the end they regretted not living by their own values.",
+    "In the short term people regret mistakes they made, but over years the things they never tried weigh more.",
+    "A done action has a known result we can accept; an inaction leaves endless \"what if\" stories in the mind.",
+    "Imagining the long view brings out regrets of inaction, which helps her see the cost of not trying."
+  ],
+  "hum140u6": [
+    "Carstensen proposed that our sense of remaining time shapes our goals: limited time shifts us toward emotional meaning.",
+    "Older adults, sensing less time ahead, chose familiar, meaningful company over new people.",
+    "Before the 1997 handover, the future felt uncertain, so even young people acted as if time were short.",
+    "When life felt stable again, young people went back to seeking novelty, so the shift came from time perception, not age.",
+    "When time with someone feels limited, people choose meaningful moments, which fits his situation with his grandfather."
+  ],
+  "hum140u7": [
+    "People described the same kinds of work in three ways: for pay, for advancement, or as meaningful in itself.",
+    "Seeing work as a calling was linked with higher satisfaction in both work and life, even in the same job.",
+    "By adding care for patients to their tasks, some cleaners made their job about healing, not just cleaning.",
+    "Job crafting means reshaping a job from the inside, so meaning can grow without changing the job title.",
+    "Focusing on the people she helps and doing more of it changes relationships and views of the job, which is job crafting."
+  ],
+  "hum140u8": [
+    "Falling pay meant people had to decide when to stop, so the number built showed how much they valued the work.",
+    "Like Sisyphus pushing his rock forever, the builders saw their work destroyed, which removed any lasting result.",
+    "With the same pay, seeing work kept made people build far more, so meaning, not money, drove the difference.",
+    "People who loved Lego worked more when their work was kept, but that extra drive vanished when it was destroyed.",
+    "Work that seems ignored feels pointless, so showing its use, or even acknowledging it, restores motivation."
+  ],
+  "hum140u9": [
+    "A short meeting with someone they had helped let the callers see the real effect of their work.",
+    "A brief contact produced a large rise in effort and results, showing how powerful seeing the impact can be.",
+    "Nothing else about the job changed, so the gain came from seeing the person their work helped.",
+    "Task significance is knowing your work matters to others, which increases motivation and effort.",
+    "Meeting the people who benefit gives the team the same impact contact that raised the callers' performance."
+  ],
+  "hum140u10": [
+    null,
+    "Savings and a tight job market made quitting less risky, so economics explains why many could leave.",
+    "Facing illness or loss made people rethink priorities, which gave some a personal reason to change jobs.",
+    "Big social changes have many causes, so using several lenses gives a fuller picture than any single explanation.",
+    "Like the many causes of the trend, a big personal choice involves several factors, so looking at each one leads to a better decision."
+  ],
+  "hum140u11": [
+    "Asking for key scenes reveals how people organize their lives into stories, which McAdams studies as identity.",
+    "In a redemption sequence, something bad is followed by growth or good, which gives the story a hopeful shape.",
+    "Finding good that grew from hard times was linked with well-being and with caring for younger people.",
+    "Redemption keeps the pain real while noticing what it led to, so it is honest, not pretending.",
+    "This version moves from pain to learning and helping others, which is the bad-to-good shape of redemption."
+  ],
+  "hum140u12": [
+    "A short writing task over a few days made the study easy to repeat and compare with a control group.",
+    "Facing painful memories hurt at first, which is a normal part of working through them.",
+    "Over time, writing about deep feelings was linked with fewer health visits, a sign of better health.",
+    "Words of cause and insight show people building an understandable story, which seemed to be what helped.",
+    "Short, repeated writing that tries to make sense of the event is the method that helped people in the research."
+  ],
+  "hum140u13": [
+    "Erikson saw generativity as the main task of midlife: caring about what continues after us.",
+    "Healthier people can volunteer more, so volunteering may look protective just because of who chooses to do it.",
+    "Volunteers who helped mainly out of care for others gave reasons centered on the people they served.",
+    "The health link appeared only for other-focused volunteers, so motive mattered, not just the activity.",
+    "The study linked benefits to caring motives, so focusing on the people he helps may matter more than the resume."
+  ],
+  "hum140u14": [
+    "Awe comes from vastness that stretches our understanding, such as nature, art or big ideas.",
+    "Looking up at a grove of very tall trees for a minute was a simple, real-world way to create awe.",
+    "A staged accident gave a natural chance to help, so researchers could measure kindness by behavior, not by self-report.",
+    "Awe shifts attention from personal worries to something larger, which can make people kinder and calmer.",
+    "A few minutes of awe can shrink the sense of self and its worries, as the tree experiment suggests."
+  ]
+}, {
+  "hum140u1": [
+    "フランクルは戦前から考えを育てていて、収容所はそれを想像できるいちばんきびしい条件でためした。",
+    "フランクルは、生きる「なぜ」があると、苦しみの「どのように」にほとんど耐えられると見た。",
+    "彼自身の理由は、愛する人と、終わらせたい仕事だった。のちに彼が語る意味のみなもとのうちの2つ。",
+    "ロゴセラピーは「意味」のギリシャ語から来ていて、快楽や力より意味が人生を動かすと考える。",
+    "フランクルの道は、作ること、愛すること、さけられない苦しみへの態度。父の介護は後ろの2つにふれている。"
+  ],
+  "hum140u2": [
+    "研究での幸せは、いまに中心があった。気分がよく、必要が満たされること。",
+    "意味は、時間をこえて人生をつなぐことと、受けとるものではなくあたえるものから来ていた。",
+    "人は大事なものを心配する。だからストレスは、大事なことに身を入れていることの副作用になりうる。",
+    "子育てでは、ちがいがはっきり出た。そのときどきの楽さは下がるが、意味の感じは上がる。",
+    "研究は、人に力を使うと、いまの楽しさは少し減っても意味がふえることを示す。べつの種類のよさ。"
+  ],
+  "hum140u3": [
+    "生きがいは、毎日を生きる価値のあるものにしているもので、大きな人生の目的とはかぎらない。",
+    "大きな集団の研究で、生きがいのある人とない人の健康の結果をくらべられた。",
+    "生きがいがないことは、亡くなる危険の高さと結びついていた。ただし観察の研究なので、原因の証明ではない。",
+    "図は、好き・使命・天職・職業を組み合わせた西洋の仕事の考えで、日本のふだんの意味とはちがう。",
+    "日本での生きがいは、日々の小さな楽しみや役目であることが多い。植物の水やりはふだんの意味によく合う。"
+  ],
+  "hum140u4": [
+    "若い男性から始め、何十年も追ったので、後の健康と幸せを何が予想するかが見えた。",
+    "最初のグループにケネディがいた。何年もかけて本当の人生をくわしく追ったことを示す。",
+    "中年での人間関係の満足は、コレステロールよりも後の健康をよく予想した。",
+    "温かい関係は人を守り、争いの多い関係は害になりうる。だから知り合いが多いだけでは足りない。",
+    "研究では、お金や地位ではなく関係が、長い幸福をいちばんよく予想した。人との時間も投資になる。"
+  ],
+  "hum140u5": [
+    "人生の終わりにいる人と過ごしたので、ちがうふうにしたかったことを、じかに聞けた。",
+    "多くの人がまわりの期待にそって生き、最後に自分の大事なものにそって生きなかったことを悔やんだ。",
+    "短い目では、してしまったまちがいを悔やむが、年がたつと、ためさなかったことのほうが重くなる。",
+    "したことには結果があり受け入れられる。しなかったことは「もし」の話を心にいつまでも残す。",
+    "長い目で見ると、しなかった後悔が見えてくる。ためさないことの代わりに失うものがわかる。"
+  ],
+  "hum140u6": [
+    "カーステンセンは、残りの時間の感じが目標を形づくると考えた。時間が限られると、気持ちの意味へ向かう。",
+    "先の時間が少ないと感じる年配の人は、新しい人より親しく大事な相手を選んだ。",
+    "1997年の返還前は未来が不確かで、若い人も時間が少ないかのようにふるまった。",
+    "暮らしが安定すると若い人はまた新しさを求めた。変化は年齢ではなく、時間の感じから来ていた。",
+    "ある人との時間が限られると感じると、人は意味のある時間を選ぶ。祖父との状況に合う。"
+  ],
+  "hum140u7": [
+    "同じ種類の仕事でも、給料のため、出世のため、それ自体に意味があるから、の3つの見方があった。",
+    "仕事を天職と見ることは、同じ仕事でも、仕事と人生の両方の満足の高さと結びついていた。",
+    "患者への気づかいを仕事に加え、そうじだけでなく、いやしの仕事にした人がいた。",
+    "ジョブ・クラフティングは仕事を内側から作りかえること。肩書きを変えずに意味を育てられる。",
+    "助けている人に目を向け、それをふやすと、かかわりと仕事の見方が変わる。それがジョブ・クラフティング。"
+  ],
+  "hum140u8": [
+    "給料が下がっていくので、いつやめるかを決めなければならない。作った数が、仕事をどれだけ大事にしたかを示す。",
+    "いつまでも岩を押すシーシュポスのように、作ったものがこわされ、残る結果がなくなった。",
+    "同じ給料でも、残されると多く作った。ちがいを生んだのはお金ではなく意味。",
+    "レゴ好きの人は、残されるとよく働いたが、こわされるとその分のやる気が消えた。",
+    "無視される仕事はむだに感じる。使われ方を見せる、または気づくだけでもやる気がもどる。"
+  ],
+  "hum140u9": [
+    "助けた人と短く会うことで、自分の仕事の本当の効果を見られた。",
+    "短い接触で、努力と成果が大きく上がった。効果を見ることがどれほど強いかを示す。",
+    "仕事のほかは何も変わらなかった。得は、助けた人を見たことから来ていた。",
+    "タスクの重要性は、仕事がほかの人に大事だと知ること。やる気と努力を高める。",
+    "役に立っている人に会うと、電話の人たちの成果を上げたのと同じ「効果を見る」経験になる。"
+  ],
+  "hum140u10": [
+    null,
+    "貯金と人手不足の市場で、やめる危険が小さくなった。経済の見方は、多くの人がやめられた理由を説明する。",
+    "病気や大切な人を失うことで、何が大事かを考えなおし、仕事を変える個人の理由になった人がいた。",
+    "大きな社会の変化には多くの原因がある。いくつもの見方を使うと、1つの説明より全体が見える。",
+    "流れに多くの原因があったように、大きな個人の選択にもいくつもの要素がある。それぞれを見るとよりよく決められる。"
+  ],
+  "hum140u11": [
+    "大事な場面をたずねると、人が人生を物語にまとめる方法が見える。マクアダムスはそれを自分らしさとして研究する。",
+    "贖罪の流れでは、悪いことのあとに成長やよいことが続き、物語に希望のある形をあたえる。",
+    "つらい時から育ったよいものを見つけることは、幸福感と、若い人への思いやりと結びついていた。",
+    "贖罪の物語は、痛みを本物のまま認め、それが何につながったかを見る。ふりではなく正直。",
+    "痛みから学びと人助けへと進む話で、悪いことからよいことへの贖罪の形。"
+  ],
+  "hum140u12": [
+    "数日の短い書く課題だったので、ほかのグループとくらべやすく、くり返しやすかった。",
+    "つらい記憶に向き合うと、はじめは苦しい。のりこえる過程のふつうの一部。",
+    "時間がたつと、深い気持ちを書いた人は保健センターに行く回数が減り、健康がよくなったしるしになった。",
+    "原因や気づきのことばは、人がわかる物語を組み立てているしるしで、それが助けになったらしい。",
+    "できごとの筋を通そうとして短く何度か書くのが、研究で人を助けた方法。"
+  ],
+  "hum140u13": [
+    "エリクソンは、世代性を中年のおもな課題と見た。自分のあとに続くものを大事にすること。",
+    "健康な人ほどボランティアをしやすい。だれがするかのせいで、守る効果があるように見えるだけかもしれない。",
+    "おもに人への思いやりから助けた人は、助ける相手を中心にした理由をあげた。",
+    "健康との結びつきは人に向いた理由の人だけに見られた。活動だけでなく、動機が大事だった。",
+    "研究では、よい効果は思いやりの動機と結びついていた。だから履歴書より、助ける相手に目を向けるほうが大事かもしれない。"
+  ],
+  "hum140u14": [
+    "畏敬は、自然や芸術や大きな考えのように、理解を広げる大きさから生まれる。",
+    "とても高い木々を1分見上げるのは、畏敬を生むかんたんで現実的な方法だった。",
+    "仕組んだできごとで自然に助ける機会を作り、自己申告ではなく行動で親切さを測った。",
+    "畏敬は、注意を自分の心配からもっと大きなものへ移し、人をより親切で落ち着いた気持ちにする。",
+    "数分の畏敬で、自分とその心配の感じが小さくなりうる。木の実験が示すとおり。"
+  ]
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('phi125', '2027-01', {
+  "phi125u1": [
+    "The definition used only visible features, which made it neat but easy to break with a counterexample.",
+    "A plucked chicken fits \"two legs, no feathers\" but is obviously not human, so the definition failed.",
+    "Aristotle defined humans by their activities and capacities, which are harder to fake than looks.",
+    "Aristotle meant the polis: humans need community and shared speech to live a full human life.",
+    "Tool-using crows fit the definition but are not human, so they play the same role as Diogenes's chicken."
+  ],
+  "phi125u2": [
+    null,
+    "A child raised without society seemed to offer a natural experiment on what humans are like by nature alone.",
+    "With years of patient teaching, Victor made real progress in recognizing words and understanding requests.",
+    "He never developed full speech, which suggests that language depends heavily on early life with others.",
+    "Victor's limited speech after a childhood alone suggests language needs social input during early development."
+  ],
+  "phi125u3": [
+    "Many mammals can stand and walk soon after birth; humans take about a year, showing how unfinished we are at birth.",
+    "Portmann argued humans are born about a year \"early\" compared with similar mammals, needing care to finish developing.",
+    "Gehlen pointed out that humans lack the natural equipment other animals rely on to survive.",
+    "Without fixed instincts, humans are not locked to one environment, so learning can shape us in many directions.",
+    "For Gehlen, culture fills the gap left by weak instincts, so our \"deficiency\" is also the source of our flexibility."
+  ],
+  "phi125u4": [
+    "Pico, young and ambitious, proposed defending hundreds of claims in a grand public debate in Rome.",
+    "Every other creature had a set place, but humans were left open so they could shape themselves by choice.",
+    "A chameleon changes its colors, like humans who can become many different things by their choices.",
+    "Church authorities objected to some of his theses, so the debate was stopped before it began.",
+    "Pico's central claim is that humans have no fixed nature and can make themselves, which challenges \"born shy, always shy.\""
+  ],
+  "phi125u5": [
+    "Pascal's father worked on taxes, and the endless calculations inspired one of the first mechanical calculators.",
+    "Pascal died before finishing the book, so the Pensées is a collection of fragments friends put together.",
+    "Physical power belongs to the universe, but knowing belongs to the human, so even in defeat the human is greater.",
+    "Pascal called humans \"thinking reeds\": weak in body but dignified because we think.",
+    "For Pascal, the ability to know and think about our smallness is exactly where human greatness lies."
+  ],
+  "phi125u6": [
+    "Rousseau thought natural human goodness is damaged by social institutions such as inequality and competition.",
+    "The puppet show let babies who cannot talk show a preference by what they reach for.",
+    "Reaching for the helper suggested babies prefer kind characters, which drew great attention at the time.",
+    "A large replication across labs did not find the same preference, so the original result is now uncertain.",
+    "The baby studies show why a single study can mislead; replications are what make findings trustworthy."
+  ],
+  "phi125u7": [
+    "Descartes thought only beings with a mind can truly think, and he did not grant that to animals.",
+    "Darwin argued that human mental abilities evolved from animal ones, so differences are a matter of more or less.",
+    "Shaping a twig into a tool showed planning and toolmaking in a chimpanzee, which surprised scientists.",
+    "If chimpanzees make tools, then toolmaking cannot be what makes humans unique, so the definition had to change.",
+    "Animals show many abilities in lesser or different forms, so one ability rarely marks a clean human–animal divide."
+  ],
+  "phi125u8": [
+    "The syllogism is perfectly logical, yet it treats death as a fact about someone else, as Ivan always had.",
+    "He knew death in general but had never applied it to himself, so facing his own death came as a shock.",
+    "Thinking \"one dies\" makes death a general event for anyone, which lets each person avoid facing their own.",
+    "Recognizing our own death, Heidegger said, makes us ask what we truly value instead of just following others.",
+    "Saying \"everyone dies\" and moving on turns death into a general fact, which is the avoidance Heidegger describes."
+  ],
+  "phi125u9": [
+    "A paper knife is designed for a purpose before it is made, which Sartre used to contrast with humans.",
+    "For humans there is no blueprint first; we are defined by our choices and actions over time.",
+    "Even not choosing is a choice, so we always remain responsible for who we become.",
+    "Bad faith pretends we have no choice, using roles or \"my nature\" as excuses to avoid responsibility.",
+    "Taku uses his job title to deny other possibilities, which is how Sartre describes bad faith."
+  ],
+  "phi125u10": [
+    "The sentence says that what \"woman\" means is shaped by upbringing and society, not fixed by birth.",
+    "Beauvoir accepted bodily differences but argued that society adds meanings and limits that bodies do not dictate.",
+    "Treating men as the norm made women the \"other\", defined by difference from men rather than on their own terms.",
+    "Sartre stressed choice; Beauvoir showed that real options depend on the situation others build around us.",
+    "Beauvoir's point is to question whether a \"natural\" trait was actually taught, which this question does."
+  ],
+  "phi125u11": [
+    "The characters suggest that a human is defined by the space between people, not only by the individual.",
+    "Watsuji thought Western philosophy started from a lone mind, which hides how much humans are shaped by relationships.",
+    "Aidagara names the relationships in which people exist, which Watsuji saw as the basis of ethics.",
+    "Ubuntu, from southern Africa, also holds that personhood is formed through relationships with others.",
+    "Both views say identity lives in relationships, so losing them can feel like losing part of yourself."
+  ],
+  "phi125u12": [
+    "The moment showed how a true meeting turns into using something when we focus on ourselves.",
+    "In I–It, we relate to things or people as objects with features, which is useful but not a full meeting.",
+    "Buber saw I–It as needed for daily life, but without I–Thou moments, life loses depth.",
+    "Buber said I–Thou is not limited to people; any being met fully and directly can become a \"Thou\".",
+    "Checking his phone turns his friend into background, so he misses the full presence Buber calls I–Thou."
+  ],
+  "phi125u13": [
+    "The dialogue between a Greek king and a Buddhist monk shows ideas meeting across cultures in ancient India.",
+    "Nāgasena used his own name to show that the word labels a changing process, not a fixed inner self.",
+    "No single part is the chariot, and there is no chariot apart from the parts, just as there is no separate self.",
+    "Hume looked for a self behind his experiences but found only the experiences themselves, close to the Buddhist view.",
+    "In the non-self view, change is expected, because a person is a process, not a fixed thing to keep or lose."
+  ],
+  "phi125u14": [
+    "Instead of arguing about the word, Turing replaced the question with a test that could actually be run.",
+    "The game judges only conversation, so a machine \"passes\" if the judge cannot reliably tell which is which.",
+    "Judges chose the AI as human more often than the real human, so the test was passed in its own terms.",
+    "The course showed that crows and chimpanzees use or make tools, so toolmaking does not separate humans from animals.",
+    "The course showed humans are defined by many things, so passing a conversation test captures only a small part."
+  ]
+}, {
+  "phi125u1": [
+    "見た目の特徴だけを使った定義で、きれいだが反例ひとつでくずれやすかった。",
+    "むしったニワトリは「二本足で羽がない」に当てはまるが、人間ではない。だから定義はくずれた。",
+    "アリストテレスは、見た目ではなく人間の活動と力で定義した。見た目よりまねしにくい。",
+    "アリストテレスのいう「ポリス」。人間は共同体とことばの共有がないと、十分な人間の生を送れない。",
+    "道具を使うカラスは定義に当てはまるが人間ではない。ディオゲネスのニワトリと同じ役。"
+  ],
+  "phi125u2": [
+    null,
+    "社会なしで育った子は、本性だけの人間の姿を見る自然の実験のように思えた。",
+    "何年もの根気強い教えで、ヴィクトールは単語を見分け、頼みを理解することに本当の進歩を見せた。",
+    "話すことは十分には育たなかった。ことばが幼いころの人との暮らしに大きくたよることを示す。",
+    "ひとりで子ども時代を過ごしたヴィクトールのことばの限界は、ことばが早い時期の人とのかかわりを必要とすることを示す。"
+  ],
+  "phi125u3": [
+    "多くのほ乳類は生まれてすぐに立って歩く。人間は1年ほどかかり、生まれたときの未完成さを示す。",
+    "ポルトマンは、人間は似たほ乳類より1年ほど「早く」生まれ、発達を終えるのに世話が要ると考えた。",
+    "ゲーレンは、ほかの動物が生きのびるのにたよる生まれつきの道具を、人間はもたないと指摘した。",
+    "決まった本能がないので、1つの環境にしばられず、学びでいろいろな方向に形づくられる。",
+    "ゲーレンにとって、文化は弱い本能のすき間をうめる。「欠け」は柔軟さのみなもとでもある。"
+  ],
+  "phi125u4": [
+    "若く意欲的なピコは、ローマの大きな公開討論で何百もの主張を守ろうとした。",
+    "ほかの生き物には決まった場所があるが、人間は開かれていて、選んで自分を形づくれる。",
+    "カメレオンは色を変える。選び方で多くのものになれる人間のように。",
+    "教会の権威が命題のいくつかに反対し、討論は始まる前に止められた。",
+    "ピコの中心の主張は、人間に決まった本性はなく自分を作れること。「生まれつき内気なら一生内気」に反する。"
+  ],
+  "phi125u5": [
+    "父は税の仕事をしていて、終わりのない計算が、最初期の機械式計算機を生んだ。",
+    "パスカルは本を書き終える前に亡くなり、『パンセ』は友人がまとめた断片の集まり。",
+    "物の力は宇宙にあり、知ることは人間にある。だから負けても人間のほうが偉大。",
+    "パスカルは人間を「考える葦」と呼んだ。体は弱いが、考えるので尊い。",
+    "パスカルにとって、自分の小ささを知り考えられることこそが、人間の偉大さのありか。"
+  ],
+  "phi125u6": [
+    "ルソーは、生まれつきのよさが、不平等や競争などの社会のしくみでこわされると考えた。",
+    "人形劇で、話せない赤ちゃんも、手をのばす先で好みを示せた。",
+    "助ける役に手をのばしたので、赤ちゃんはやさしい人物を好むと思われ、当時大きく注目された。",
+    "多くの研究室での大きな追試では、同じ好みは見られなかった。最初の結果は今は不確か。",
+    "赤ちゃんの研究は、1つの研究がまちがいのもとになりうることを示す。信頼できるのは追試があるから。"
+  ],
+  "phi125u7": [
+    "デカルトは、心をもつものだけが本当に考えられると考え、動物にはそれを認めなかった。",
+    "ダーウィンは、人間の心の力は動物から進化したので、ちがいは多いか少ないかの問題だと考えた。",
+    "小枝を道具に作りかえたのは、チンパンジーの計画と道具作りを示し、科学者をおどろかせた。",
+    "チンパンジーが道具を作るなら、道具作りは人間だけのしるしにならない。定義を変える必要があった。",
+    "動物は多くの力を、少ない形やちがう形でもつ。1つの力で人間と動物をきれいに分けることは少ない。"
+  ],
+  "phi125u8": [
+    "三段論法は完全に論理的だが、イワンがいつもそうしてきたように、死を他人の事実としてあつかう。",
+    "死を一般には知っていたが自分には当てはめていなかった。だから自分の死に向き合うとショックだった。",
+    "「人は死ぬ」と考えると、死はだれかの一般のできごとになり、自分の死に向き合わずにすむ。",
+    "自分の死を認めると、まわりに合わせるのではなく、自分が本当に大事にするものを問うようになる、とハイデガーは言う。",
+    "「みんないつか死ぬ」と言って話を変えるのは、死を一般の事実にすること。ハイデガーのいう目そらし。"
+  ],
+  "phi125u9": [
+    "ペーパーナイフは作られる前に目的が決まっている。サルトルはそれを人間との対比に使った。",
+    "人間には先に設計図がなく、時間の中の選択と行動で自分が決まる。",
+    "選ばないことも選ぶこと。だから、何になるかにいつも責任がある。",
+    "自己欺瞞は、役割や「自分の本性」を言いわけにして、選べないふりをし、責任からにげること。",
+    "タクは職業の肩書きで、ほかの可能性を否定している。サルトルのいう自己欺瞞。"
+  ],
+  "phi125u10": [
+    "この文は、「女」の意味が生まれで決まるのではなく、育ちと社会に形づくられることを言う。",
+    "ボーヴォワールは体のちがいを認めたが、体が決めない意味と制限を社会が足すと考えた。",
+    "男を基準にしたので、女は自分自身ではなく、男とのちがいで定められる「他者」になった。",
+    "サルトルは選択を強調し、ボーヴォワールは、本当の選択肢がほかの人の作る状況によることを示した。",
+    "ボーヴォワールの視点は、「生まれつき」が実は教えられたものではないかと問うこと。この問いがそれ。"
+  ],
+  "phi125u11": [
+    "字は、人間が個人だけでなく人と人のあいだで定まることを示している。",
+    "和辻は、西洋哲学がひとりの心から始め、人間が関係にどれほど形づくられるかを見えなくしたと考えた。",
+    "間柄は、人がその中で存在する関係の名前で、和辻はそれを倫理の土台と見た。",
+    "アフリカ南部のウブントゥも、人であることは人との関係を通して作られると考える。",
+    "どちらの見方も、自分らしさは関係の中にあると言う。だから関係を失うと、自分の一部を失った気がする。"
+  ],
+  "phi125u12": [
+    "本当の出会いが、自分に目を向けたとたん、何かを使う関係に変わることを示す。",
+    "我―それでは、物や人を特徴のある対象としてあつかう。役に立つが、十分な出会いではない。",
+    "ブーバーは、我―それは日々の暮らしに必要だが、我―汝の時がないと生は深さを失うと考えた。",
+    "ブーバーは、我―汝は人に限らないと言った。十分にじかに出会うものは何でも「汝」になりうる。",
+    "スマホを見ると友だちを背景にしてしまい、ブーバーのいう我―汝のまるごとの出会いをのがす。"
+  ],
+  "phi125u13": [
+    "ギリシャ人の王と仏教の僧の対話は、古代インドで文化をこえて考えが出会ったことを示す。",
+    "ナーガセーナは自分の名前を使い、ことばは変わり続ける流れの名札で、決まった内なる自分ではないと示した。",
+    "どの部品も車ではなく、部品のほかに車はない。別の自分がないのと同じ。",
+    "ヒュームは経験の後ろに自分を探したが、経験そのものしか見つけなかった。仏教の見方に近い。",
+    "無我の見方では、変わるのが当然。人は保つか失うかする物ではなく、流れだから。"
+  ],
+  "phi125u14": [
+    "ことばについて議論するかわりに、チューリングは問いを、実際にできるテストに置きかえた。",
+    "このゲームは会話だけで判断する。審査員がどちらかを見分けられなければ、機械は「合格」。",
+    "審査員は本物の人間よりAIを人間と選ぶことが多く、テストの決まりのうえでは合格した。",
+    "科目では、カラスやチンパンジーが道具を使い作ることを見た。道具作りは人間と動物を分けない。",
+    "科目は、人間が多くのことで定まることを示した。会話のテストの合格はその小さな一部にすぎない。"
+  ]
+});

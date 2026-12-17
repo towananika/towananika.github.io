@@ -1161,3 +1161,148 @@ TW_EDB('hlt', '2027-01', {
 }, {
 
 });
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('hum100', '2027-01', {
+  "lhx1": [
+    "Even a silent phone nearby pulled some attention, so only putting it in another room removed the pull completely.",
+    "Resisting the urge to check takes mental effort, and that effort uses attention the task needs.",
+    "Scores dropped even though people felt fine, so the cost of the phone happens below our awareness."
+  ],
+  "lhx2": [
+    "Gardner's record became a famous case for studying what extreme sleep loss does to the mind.",
+    "People \"take revenge\" on a day with no free time by staying up, even though they lose sleep.",
+    "If he has free time earlier, the urge to reclaim it late at night gets weaker, so bedtime is easier to keep."
+  ],
+  "lhx3": [
+    "The number came from a product name, not from scientific research.",
+    "Health gains rose with steps but stopped growing much above about 7,500, so 10,000 is not a magic line.",
+    "The biggest benefits come from moving from very few steps to more, so a modest increase already helps a lot."
+  ],
+  "lhx4": [
+    "\"10 cents\" feels right at once, and if System 2 does not check, the error goes through; the real answer is 5 cents.",
+    "System 2 can reason carefully but needs effort, so it often lets System 1's quick answers pass.",
+    "Claims that feel instantly true come from System 1, so slowing down lets System 2 test them."
+  ],
+  "lhx5": [
+    "Surgery removed brain areas needed to make new lasting memories, though his older memories remained.",
+    "When we expect to find information again, the brain saves effort by remembering its location instead.",
+    "Looking things up does not build memory, but trying to recall does, which is why retrieval practice works."
+  ],
+  "lhx6": [
+    "ELIZA followed simple patterns, reflecting people's words back as questions without understanding them.",
+    "Even someone who knew it was a simple program treated it like a listener, which showed how easily people project minds.",
+    "Our brains readily see minds in responsive things, so the feeling of being understood is not proof of understanding."
+  ],
+  "lhx7": [
+    "The pandemic raised concern about isolation, and Japan created the post to address loneliness as a social issue.",
+    "Loneliness is measured by the gap between wanted and actual connection, not by how many people are around.",
+    "He has people around him but lacks the closeness he wants, which is exactly the gap that defines loneliness."
+  ],
+  "lhx8": [
+    "Dunbar found that larger brain areas went with larger groups in primates, then predicted the size for humans.",
+    "Large online networks did not create more close support; the number people could rely on stayed small.",
+    "Closeness depends on time spent together, so a few real relationships matter more than many followers."
+  ],
+  "lhx9": [
+    "Groups quickly built their own identity, the first step before conflict with the other group began.",
+    "When both groups needed each other to succeed, they began to cooperate and hostility fell.",
+    "Sherif found shared goals that need both sides reduce hostility, so a joint project fits his finding."
+  ],
+  "lhx10": [
+    "By revealing the effort behind \"natural\" photos, she showed how much social media is carefully staged.",
+    "Visible like counts invite comparison and pressure, so hiding them was a test of whether that would ease.",
+    "Feeds show others' edited highlights, so comparing them with our everyday feelings makes us feel worse."
+  ],
+  "lhx11": [
+    "Frankl observed that a reason to live helped prisoners endure suffering that broke others.",
+    "Even when circumstances cannot be changed, Frankl argued, the attitude we take toward them remains our choice.",
+    "Frankl's two tools are a meaningful \"why\" and the freedom to choose our response, both still open after failure."
+  ],
+  "lhx12": [
+    "Following the same people across a lifetime let the study see what really predicted health later.",
+    "Close, warm relationships predicted later health and happiness better than many other factors.",
+    "The study found relationships protect health and happiness, so time for people is not wasted time."
+  ],
+  "lhx13": [
+    "Her work with dying patients let her hear their regrets firsthand, which she later wrote about.",
+    "Many had lived by others' expectations and regretted not following their own values.",
+    "Personal memories can be selective and are not a sample measured in a controlled way, so they are not scientific data."
+  ],
+  "lhx14": [
+    "The huge number of resignations in one year is why the period was called the Great Resignation.",
+    "Psychology studies stress, burnout and well-being, so it is the lens that points to those causes.",
+    "Liberal arts means looking at a problem through several disciplines, so combining lenses gives a fuller view."
+  ]
+}, {
+  "lhx1": [
+    "音の出ないスマホでも近くにあると少し注意を引く。別の部屋に置いてはじめて、その引っぱりがなくなった。",
+    "見たい気持ちをおさえるには心の力が要り、その力が作業に要る注意を使ってしまう。",
+    "本人は平気だと感じていても点は下がった。スマホの代わりに払うものは、気づかないところで起きる。"
+  ],
+  "lhx2": [
+    "ガードナーの記録は、極端な睡眠不足が心に何をするかを調べる有名な例になった。",
+    "自由時間のない一日への「仕返し」に夜ふかしする。ねむりをけずることになっても。",
+    "早い時間に自由時間があれば、夜おそくに取りもどしたい気持ちが弱まり、ねる時刻を守りやすい。"
+  ],
+  "lhx3": [
+    "この数は研究ではなく、商品の名前から来た。",
+    "歩数とともに健康の得はふえたが、約7500歩をこえるとあまりふえなかった。1万は魔法の線ではない。",
+    "いちばん大きな得は、とても少ない歩数からふやすときに来る。少しふやすだけで大きく役立つ。"
+  ],
+  "lhx4": [
+    "「10セント」はすぐ正しく感じ、システム2が確かめないとまちがいが通る。本当の答えは5セント。",
+    "システム2はていねいに考えられるが力が要るので、システム1の速い答えをよく通してしまう。",
+    "すぐ本当に感じる主張はシステム1から来る。ゆっくりすると、システム2がためせる。"
+  ],
+  "lhx5": [
+    "手術で新しい長い記憶を作るのに要る脳の部分がとられた。古い記憶は残った。",
+    "またすぐ見つけられると思うと、脳は中身ではなく場所を覚えて、力を節約する。",
+    "調べても記憶は育たないが、思い出そうとすると育つ。だから思い出す練習が効く。"
+  ],
+  "lhx6": [
+    "ELIZAはかんたんな型にしたがい、理解しないまま、人のことばを質問にして返した。",
+    "かんたんなプログラムと知る人でさえ聞き手のようにあつかった。人がどれほどかんたんに心を見るかを示す。",
+    "脳は反応するものに心を見やすい。わかってもらえた感じは、わかっている証拠ではない。"
+  ],
+  "lhx7": [
+    "コロナで孤立への心配が高まり、日本は孤独を社会の問題として扱うためにこの役を作った。",
+    "孤独は、望むつながりと今のつながりのすき間で測る。まわりの人数ではない。",
+    "まわりに人はいるが、望む近さがない。それがまさに孤独を定めるすき間。"
+  ],
+  "lhx8": [
+    "ダンバーは霊長類で脳の部分が大きいほど群れが大きいことを見つけ、人間の数を予想した。",
+    "ネットの大きなつながりは、近い支えをふやさなかった。たよれる数は少ないまま。",
+    "近さはいっしょに過ごす時間による。多くのフォロワーより、少しの本当の関係が大事。"
+  ],
+  "lhx9": [
+    "グループはすぐに自分たちのまとまりを作った。もう1つのグループとの争いが始まる前の第一歩。",
+    "成功するのにたがいが必要になると、協力しはじめ、敵意が下がった。",
+    "シェリフは、両方が必要な共通の目標が敵意を下げることを見つけた。合同の企画はそれに合う。"
+  ],
+  "lhx10": [
+    "「自然な」写真の裏の手間を明かし、SNSがどれほど作られているかを見せた。",
+    "見えるいいねの数は比較とプレッシャーをさそう。かくすとそれがやわらぐかのテストだった。",
+    "流れには人の編集されたよい場面が出る。自分のふだんの気持ちとくらべると、気分が悪くなる。"
+  ],
+  "lhx11": [
+    "フランクルは、生きる理由がある人は、ほかの人をくじく苦しみにもたえられると見た。",
+    "状況を変えられなくても、それにどう向き合うかは自分で選べる、とフランクルは言った。",
+    "フランクルの2つの道具は、意味のある「なぜ」と、向き合い方を選ぶ自由。失敗のあとでも使える。"
+  ],
+  "lhx12": [
+    "同じ人を一生追ったので、後の健康を本当に予想するものが見えた。",
+    "近く温かい関係は、ほかの多くの要因より、後の健康と幸せをよく予想した。",
+    "研究では、関係が健康と幸せを守っていた。人との時間はむだな時間ではない。"
+  ],
+  "lhx13": [
+    "死が近い人と過ごす仕事で、後悔をじかに聞き、のちにそれを書いた。",
+    "多くの人がまわりの期待にそって生き、自分の大事なものにそわなかったことを悔やんだ。",
+    "個人の記憶は選ばれやすく、決まった方法で集めたデータではない。だから科学の調査ではない。"
+  ],
+  "lhx14": [
+    "1年でやめた人がとても多かったので、この時期は大退職時代と呼ばれた。",
+    "心理学はストレス、燃えつき、幸福を研究する。だからそうした原因を指す見方になる。",
+    "リベラルアーツは、問題をいくつもの学問から見ること。見方を合わせると全体が見える。"
+  ]
+});
