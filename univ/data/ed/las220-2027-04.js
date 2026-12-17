@@ -1026,3 +1026,21 @@ TW_EDB('las220', '2027-04', {
     2: "いちばん新しくて人気のあるクラウドに写しを1つだけおいて、あとは形式もファイルの記録も何も確かめずに、そのまま50年待つ"
   } }
 });
+
+// 今につなぐ（2026-12-17、学びの6つの決まり ④なぜでつなぐ：昔の考えを今の場面につなぐ）
+TW_EDF('las220', '2027-04', {
+  "las220u1": {"now":["A guessing game app finds your character after a few yes-or-no questions.","Each yes-or-no question can cut the options in half, which is a bit of information. Binary search still powers fast lookups."],"nowj":["当てっこアプリが、いくつかのはい・いいえの質問で考えた人物を当てる。","はい・いいえの質問は選択肢を半分にでき、それが1ビットの情報だ。二分探索は今も、すばやい検索を支える。"]},
+  "las220u2": {"now":["Photos, songs and messages on your phone are all stored as numbers.","Everything in a computer is 0s and 1s. Digital storage still works this way."],"nowj":["スマホの写真、歌、メッセージは、すべて数字として保存される。","コンピュータの中はすべて0と1だ。デジタルの保存は今も、このしくみで動く。"]},
+  "las220u3": {"now":["Your phone compresses photos so they take less space.","Morse gave common letters short codes; compression still uses this idea. Files still shrink by coding frequent patterns briefly."],"nowj":["スマホが写真を圧縮して容量を減らす。","モールスはよく使う文字に短い符号を与えた。圧縮は今も、よく出るパターンを短く表してファイルを小さくする。"]},
+  "las220u4": {"now":["A scratched QR code still opens the website.","Error-correcting codes add redundancy so data survives mistakes. They still protect QR codes, phones and space probes."],"nowj":["傷のついたQRコードでも、ウェブサイトが開く。","誤り訂正符号は余分な情報を足して、まちがいがあってもデータを守る。今も、QRコード、スマホ、宇宙探査機を守る。"]},
+  "las220u5": {"now":["A search engine finds a name in a huge list in a fraction of a second.","Binary search halves the list at each step. Algorithms still make huge tasks quick."],"nowj":["検索エンジンが、巨大なリストから名前を一瞬で見つける。","二分探索は、1歩ごとにリストを半分にする。アルゴリズムは今も、大きな仕事をすばやくする。"]},
+  "las220u6": {"now":["An online store sorts millions of products by price instantly.","Efficient sorting algorithms handle huge data far faster than simple ones. Choosing the right algorithm still matters at scale."],"nowj":["ネットショップが、何百万の商品を一瞬で値段順に並べる。","効率のよい並べかえのアルゴリズムは、単純なものよりずっと速く大量のデータを扱う。大規模では今も、正しいアルゴリズムの選択が大事だ。"]},
+  "las220u7": {"now":["A map app finds the fastest route home through traffic.","Dijkstra's algorithm finds shortest paths in a network. Navigation apps still use ideas from it."],"nowj":["地図アプリが、渋滞を避けて家までの最速ルートを見つける。","ダイクストラ法は、ネットワークの最短経路を見つける。ナビアプリは今も、その考えを使う。"]},
+  "las220u8": {"now":["A delivery company uses software to plan routes good enough, not perfect.","The traveling salesperson problem has no known fast exact solution. Businesses still rely on good approximate answers."],"nowj":["配達会社が、完璧でなく十分によいルートをソフトで計画する。","巡回セールスマン問題には、速く正確に解く方法が知られていない。会社は今も、よい近似の答えにたよる。"]},
+  "las220u9": {"now":["Your app freezes, and you can't tell if it will ever finish.","Turing proved no program can always tell whether another will stop. Some limits on computing still can't be removed."],"nowj":["アプリが固まり、終わるかどうかわからない。","チューリングは、別のプログラムが止まるかを常に判定できるプログラムはないと証明した。計算の限界の一部は今もなくせない。"]},
+  "las220u10": {"now":["A software update has a bug that crashes many devices.","A small number conversion error destroyed the Ariane 5 rocket. Testing and careful code are still vital."],"nowj":["ソフトの更新にバグがあり、多くの機器が落ちる。","小さな数の変換ミスがアリアン5ロケットをこわした。テストとていねいなコードは今も、欠かせない。"]},
+  "las220u11": {"now":["Your video call breaks data into packets that travel different routes.","ARPANET's first message \"LO\" used packet switching. The internet still works this way."],"nowj":["ビデオ通話が、データを小包に分けてちがう道で送る。","ARPANETの最初のメッセージ「LO」は、パケット交換を使った。インターネットは今も、このしくみで動く。"]},
+  "las220u12": {"now":["A website asks you to make a long passphrase instead of a short tricky one.","Length adds more possibilities than odd symbols, and sites store hashes. Long passwords are still stronger."],"nowj":["サイトが、短くてややこしいものより長いパスフレーズを作るよう求める。","長さは変な記号より多くの組み合わせを生み、サイトはハッシュを保存する。長いパスワードは今も強い。"]},
+  "las220u13": {"now":["Your messaging app sets up encryption without you sharing a secret first.","Diffie-Hellman lets two parties make a shared key in public. Secure websites still use this idea."],"nowj":["メッセージアプリが、先に秘密を共有しなくても暗号化を設定する。","ディフィー・ヘルマン法は、公開の場で2者が共通の鍵を作れるようにする。安全なサイトは今も、この考えを使う。"]},
+  "las220u14": {"now":["Old files from a decade ago won't open on your new computer.","Formats and devices change faster than we expect. Digital preservation still needs planning."],"nowj":["10年前の古いファイルが、新しいパソコンで開けない。","形式や機器は予想より速く変わる。デジタルの保存は今も、計画が必要だ。"]}
+});
