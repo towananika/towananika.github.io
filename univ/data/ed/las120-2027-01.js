@@ -58,3 +58,15 @@ TW_EDQ('las120', '2027-01', {
   las120u14: [['数時間で水を何リットルも飲むと、なぜ危ないことがある？', '血のナトリウムがうすまりすぎ、脳がはれることがあるから', ['胃で水が酸に変わるから', '水は体に何の影響もないから', '血糖が上がるから']],
     ['ほとんどの大人にとって、1日に安全なカフェインはおよそどこまで？', '約400ミリグラム。コーヒー約4杯', ['約10グラム', '約40ミリグラム', 'まったく安全でない']]]
 });
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las120', '2027-01', {
+  "las120u12": {
+    4: ["Before factories could make fertilizer from the air, what did farmers depend on?","Bird droppings from islands off Peru and nitrate from Chile",["Factory ammonia","Plastic waste","Sea salt"],"Before industrial ammonia, the main extra nitrogen came from deposits that nature had built up over centuries, and they could run out."]
+  }
+}, {
+  "las120u12": {
+    4: ["空気から肥料を作れるようになる前、農家は肥料に何をたよっていた？","ペルー沖の島の鳥のふんと、チリの硝石",["工場のアンモニア","プラスチックのごみ","海の塩"],"工業のアンモニアの前、追加の窒素は自然が何百年もかけてためた堆積物から来ていて、なくなるおそれがあった。"]
+  }
+});

@@ -53,10 +53,12 @@
   };
   // いまの問いを次の版で書きかえる（2026-12-12、全科目を95%に：覚えるだけの問いを、初めての場面で使う問いに。問いの数は5のまま）：
   // TW_EDR(科目id, '2027-02', { 講id: { 問いの番号(0から): [問い, 答え, [ちがう答え…], なぜ] } }, { 講id: { 番号: [日本語、同じ形] } })。重み（star）は前の問いのまま。前の版の学生には前の問い（snap）
+  // 期末だけの初見の問い（u.fx・LA_JA.fx）も書きかえられる（2026-12-17、人物・年代より中身）：講id の中に x: { 番号: [問い, 答え, [ちがう答え…], なぜ] }
   window.TW_EDR = (id, ed, en, ja) => {
-    const JA = window.LA_JA = window.LA_JA || {};
-    if (!each(id, ed, u => { const r = (en || {})[u.id]; return r ? Object.assign({}, u, { qs: (u.qs || []).map((q, i) => r[i] ? Object.assign(qOf(r[i]), { star: q.star || 3 }) : q) }) : u; })) return;
-    Object.entries(ja || {}).forEach(([k, rj]) => { if (JA[k] && JA[k].q && (en || {})[k]) JA[k] = Object.assign({}, JA[k], { q: JA[k].q.map((x, i) => rj[i] ? rj[i].slice(0, 4) : x) }); });
+    const JA = window.LA_JA = window.LA_JA || {}, rp = (arr, m) => (arr || []).map((q, i) => m && m[i] ? Object.assign(qOf(m[i]), { star: q.star || 3 }) : q);
+    if (!each(id, ed, u => { const r = (en || {})[u.id]; return r ? Object.assign({}, u, { qs: rp(u.qs, r) }, u.fx && r.x ? { fx: rp(u.fx, r.x) } : {}) : u; })) return;
+    const rj = (arr, m) => arr.map((x, i) => m && m[i] ? m[i].slice(0, 4) : x);
+    Object.entries(ja || {}).forEach(([k, r]) => { if (JA[k] && (en || {})[k]) JA[k] = Object.assign({}, JA[k], JA[k].q ? { q: rj(JA[k].q, r) } : {}, JA[k].fx && r.x ? { fx: rj(JA[k].fx, r.x) } : {}); });
   };
   // まちがいの選択肢だけを次の版で書きかえる（2026-12-16、自由七科の中身の質：正解がいちばん長い問いが7〜9割あり、読まずに「長いのを選ぶ」で点がとれた）。
   // 問いと答えと「なぜ」はそのまま。TW_EDB(科目id, '2027-02', { 講id: { q: { 番号: [ちがう答え…] }, x: { 番号: [ちがう答え…] } } }, { 講id: 同じ形（日本語） })

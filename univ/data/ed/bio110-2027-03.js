@@ -628,3 +628,15 @@
   TW_EDX(ID, ED, pick('x'), pick('xj'));
   TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('bio110', '2027-03', {
+  "lbi7": {
+    0: ["What did the study find?","Bacteria and human cells are roughly one to one.",["Bacteria outnumber us 100 to one.","There are no bacteria in the body.","Human cells outnumber bacteria ten to one."],"The 2016 recount found about 38 trillion bacteria and about 30 trillion human cells, roughly one to one."]
+  }
+}, {
+  "lbi7": {
+    0: ["この講の研究で、何がわかった？","細菌と人の細胞は、だいたい1対1。",["細菌は人の100倍いる。","からだに細菌はいない。","人の細胞は細菌の10倍いる。"],"2016年の数え直しでは、細菌が約38兆、人の細胞が約30兆で、だいたい1対1だった。"]
+  }
+});

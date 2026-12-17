@@ -111,3 +111,26 @@
     [U(2)]: [['数論（LAS 180）と同じく、2つのめぐりは公倍数でまたそろう。あるおばあさんは、旧暦（陰暦）の誕生日と新暦（陽暦）の誕生日が、19歳・38歳・57歳で同じ日になったことに気づいた。なぜ19？', '月の235か月（約6940日）がほぼちょうど19年に等しいので、2つの暦がまたそろうから', ['19は素数で、2つのちがう暦をまたそろえられるのは素数の年数だけだから', '陰暦は毎年1日ずつふえるから', 'たまたま'], '19×365.25≈6940日、235×29.53≈6940日。この19年のめぐり（メトン周期）のために、旧暦と新暦の誕生日はほぼ19年ごとにまた重なる。']],
   });
 })();
+
+// 2026-12-17 中身を問う問いに書きかえた問い（前の版で入れた）を、この版の「なぜ」・ちがう答えの書きかえのあとにもどす（この版の書きかえは前の問い向けだった）
+TW_EDR('las210', '2027-02', {
+  "las210u3": {
+    1: ["What did Friedrich Bessel measure?","The parallax of the star 61 Cygni",["The distance to the Moon","The distance to the Sun, using the transit of Venus across its disk","The age of the Sun"],"Bessel measured the parallax of 61 Cygni in 1838: about a third of an arcsecond."]
+  },
+  "las210u6": {
+    1: ["What did Cecilia Payne conclude?","Stars are made mostly of hydrogen and helium",["Stars are made of the same mix as the Earth","Stars are made of the same mix of elements as the Earth’s crust, mostly oxygen and silicon","Stars have no elements at all"],"Payne’s spectra showed stars are mostly hydrogen and helium."]
+  },
+  "las210u9": {
+    0: ["What did Henrietta Leavitt discover?","Brighter Cepheid stars pulse more slowly, so they can measure distance",["The Andromeda Galaxy","That the Sun is a star","That the Andromeda nebula is a separate galaxy, using stars that pulse with the same rhythm"],"Leavitt found that brighter Cepheids pulse more slowly, so their rhythm gives their true brightness and distance."]
+  }
+}, {
+  "las210u3": {
+    1: ["フリードリヒ・ベッセルは何をはかった？","はくちょう座61番星の視差",["月までの距離","金星が太陽の前を通るのを使った、太陽までの距離","太陽の年齢"],"ベッセルは1838年に、はくちょう座61番星の視差、約3分の1秒角をはかった。"]
+  },
+  "las210u6": {
+    1: ["セシリア・ペインは何を結論した？","星はおもに水素とヘリウムでできている",["星は地球と同じまぜ方でできている","星は地球の地殻と同じまぜ方の元素でできている。おもに酸素とケイ素","星には元素がまったくない"],"ペインのスペクトルは、星がおもに水素とヘリウムだと示した。"]
+  },
+  "las210u9": {
+    0: ["ヘンリエッタ・リーヴィットは何を見つけた？","明るいケフェイドほどゆっくりまたたくので、距離をはかれる",["アンドロメダ銀河","太陽は星であること","同じリズムでまたたく星を使って、アンドロメダ星雲が別の銀河だと示した"],"リーヴィットは、明るいケフェイドほどゆっくりまたたくと見つけた。リズムから本当の明るさと距離がわかる。"]
+  }
+});

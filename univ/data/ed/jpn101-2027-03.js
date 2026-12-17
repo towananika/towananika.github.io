@@ -643,3 +643,21 @@
   TW_EDG(ID, ED, ['Analyze how writing, isolation, the Meiji reforms and postwar growth shaped modern Japan, and evaluate old sources about them', 'Compare Japanese food, seasons and festivals, pop culture and social customs with your own, and explain how they are changing', 'Evaluate everyday life in Japan today (trains, convenience stores, work and an aging society) using evidence about causes and costs', null],
     ['文字・鎖国・明治の改革・戦後の成長が今の日本をどう形づくったかを分析し、それについての古い資料を評価できる', '日本の食・季節と祭り・大衆文化・社会の習慣を自分のものとくらべ、どう変わっているかを説明できる', '今の日本の日常（電車・コンビニ・仕事・高齢化する社会）を、原因とコストの証拠を使って評価できる', null]);   // 学習目標の言い方を上げる（2026-12-12 カード「目標の言い方も上げる」。前の版の学生には前の目標）
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('jpn101', '2027-03', {
+  "ljp3": {
+    1: ["What opened between Tokyo and Yokohama?","Japan’s first railway",["The first airport","A bridge to Korea","A university for women"],"Japan’s first railway, between Tokyo and Yokohama, opened in 1872."]
+  },
+  "ljp9": {
+    0: ["What did the railway apologize for?","A train leaving 20 seconds early",["A train arriving a day late","A train with no seats","A strike"],"In November 2017 a Tsukuba Express train left 20 seconds early, and the company formally apologized."]
+  }
+}, {
+  "ljp3": {
+    1: ["東京と横浜のあいだに何が開いた？","日本で最初の鉄道",["最初の空港","韓国への橋","女性のための大学"],"日本最初の鉄道は1872年に東京と横浜のあいだに開いた。"]
+  },
+  "ljp9": {
+    0: ["鉄道会社は何について謝った？","電車が20秒早く出発したこと",["電車が1日遅れて着いたこと","席のない電車","ストライキ"],"2017年11月、つくばエクスプレスの電車が20秒早く出発し、会社は正式に謝った。"]
+  }
+});

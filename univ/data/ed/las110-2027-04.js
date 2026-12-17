@@ -689,3 +689,20 @@
   TW_EDG(ID, ED, [null, 'Use exponential growth and logarithmic scales to judge real data, from doubling to earthquake magnitudes and first digits', 'Calculate probabilities and expected values, and judge whether a pattern could be chance', null],
     [null, '指数関数的な伸びと対数のものさしを使い、倍々の伸びから地震の大きさ、最初の数字まで、本物のデータを判断できる', '確率と期待値を計算し、あるパターンが偶然でありうるかを判断できる', null]);
 })();
+
+// 2026-12-17 中身を問う問いに書きかえた問い（前の版で入れた）を、この版の「なぜ」・ちがう答えの書きかえのあとにもどす（この版の書きかえは前の問い向けだった）
+TW_EDR('las110', '2027-04', {
+  "lsb6": {
+    3: ["Why were the first pages of old books of logarithm tables the most worn?","More real numbers start with 1 than with 8 or 9",["Printers put the most useful tables at the end","Students always started reading from page one and rarely got any further","The first pages were printed on cheaper paper"],"Benford’s law: in many real data sets about 30% of numbers start with 1, so people looked up those pages most."]
+  },
+  "lsb7": {
+    3: ["Even a great mathematician doubted the three-door answer until he saw a simulation. What does this show?","Probability can fool experts, and many trials can settle it",["Simulations are always more exact than mathematical proofs","The three-door answer is still an open question that experts argue about today","Only famous mathematicians can judge probability problems"],"Intuition about chance often fails, even for experts; running many trials shows that switching wins about two times in three."]
+  }
+}, {
+  "lsb6": {
+    3: ["古い対数表の本で、最初のページがいちばんよごれていたのはなぜ？","1で始まる数のほうが、8や9で始まる数より多いから",["印刷する人が、よく使う表を最後にまとめたから","学生がいつも1ページ目から読みはじめ、あまり先まで進まなかったから","最初のページだけ、安い紙で刷られていたから"],"ベンフォードの法則：実際の数の多くは1で始まる（約30%）ので、そのページがいちばん引かれた。"]
+  },
+  "lsb7": {
+    3: ["すぐれた数学者でも、シミュレーションを見るまで3つの扉の答えに納得しなかった。ここから言えることは？","確率は専門家でもまちがえやすく、何度もためすとはっきりする",["シミュレーションは、いつも数学の証明より正しい","3つの扉の答えは、今もまだ専門家のあいだで決まっていない問題だ","確率の問題は、有名な数学者にしか判断できない"],"確率の直感は専門家でもはずれる。何度もためすと、変えたほうが3回に2回勝つとわかる。"]
+  }
+});

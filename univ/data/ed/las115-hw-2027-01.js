@@ -48,3 +48,33 @@
   TW_EDX(ID, ED, X, XJ);
   TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las115', '2027-01', {
+  "las115u6": {
+    3: ["Why ask \"why?\" five times when a problem appears?","To dig past the first cause to the root cause",["To find the one person who should take the blame","To make the meeting longer and look more careful","To show that the problem cannot really be solved"],"Each answer becomes the next question, so you reach the cause that, once fixed, keeps the problem from coming back."]
+  },
+  "las115u9": {
+    0: ["What was Munger's graduation speech about?","Prescriptions for guaranteed misery, to show what to avoid",["How to get rich quickly","The history of the school","Why students should not work"],"He listed sure ways to be miserable so students could see what to avoid."],
+    3: ["What does the advice \"Invert, always invert\" ask you to do with a hard problem?","Turn it around: ask what would guarantee failure, then avoid it",["Work faster by skipping the steps that seem the hardest","Ask an expert for the answer and copy it exactly as it is, without changes","Start over from the very beginning each time you get stuck"],"Many hard problems become easier turned around: instead of how to reach a goal, ask what would surely fail, and avoid it."]
+  },
+  "las115u12": {
+    0: ["What did the Mozart study actually test?","College students' spatial reasoning for a few minutes after 10 minutes of music",["Babies' intelligence over years","Memory in older adults","School grades over a year"],"It measured one spatial task for minutes after music, not general intelligence."],
+    1: ["What did the analysis of about 40 studies find?","Little evidence of a special Mozart effect",["A huge lasting effect","That music harms the brain","That only babies benefit"],"Pooling many studies showed no special effect of Mozart."],
+    3: ["After hearing about the Mozart effect, what did a US governor propose?","Sending every newborn a classical music CD",["Banning music in schools","Paying students to listen to Mozart","Testing babies’ intelligence at birth"],"A claim about college students’ minutes-long effect became a policy for babies."]
+  }
+}, {
+  "las115u6": {
+    3: ["問題が起きたとき「なぜ？」を5回くり返すのは何のため？","最初に見えた原因の奥にある、根本の原因に届くため",["責任をとるべき1人の人を見つけ出すため","会議を長くして、問題をていねいに調べたように見せるため","その問題はもともと解けないと示すため"],"答えを次の問いにしていくと、直せば問題がくり返さない原因にたどりつく。"]
+  },
+  "las115u9": {
+    0: ["マンガーの卒業式のスピーチは何について？","さけるべきものを示すための、確実にみじめになる処方せん",["すばやく金持ちになる方法","学校の歴史","学生が働くべきでない理由"],"確実に不幸になる方法を並べ、学生が何を避けるべきかを見えるようにした。"],
+    3: ["「逆にせよ、つねに逆にせよ」という助言は、むずかしい問題で何をすすめる？","ひっくり返して、確実に失敗する道を考え、それをさける",["むずかしそうな手順はとばして、とにかく速く進める","専門家にたずね、その答えを何ひとつ変えずに、そのまま写す","行きづまるたびに、いちばんはじめからやり直す"],"むずかしい問題は、ひっくり返すとやさしくなる。どうすれば着くかでなく、何をすれば必ず失敗するかを考えてさける。"]
+  },
+  "las115u12": {
+    0: ["モーツァルトの研究が実際にためしたのは？","音楽を10分聞いたあと数分間の、大学生の空間の推論",["何年にもわたる赤ちゃんの知能","高齢者の記憶","1年間の学校の成績"],"音楽のあと数分の、1つの空間の課題を測っただけで、知能全体ではない。"],
+    1: ["約40の研究をまとめた分析は何を見つけた？","特別なモーツァルト効果の証拠はほとんどない",["大きく長く続く効果","音楽は脳に害がある","赤ちゃんだけに効く"],"多くの研究をまとめると、モーツァルトに特別な効果はなかった。"],
+    3: ["モーツァルト効果の話を受けて、アメリカの州知事は何を提案した？","生まれた赤ちゃん全員にクラシック音楽のCDを送ること",["学校で音楽を禁止すること","モーツァルトを聞いた学生にお金をはらうこと","生まれた時に赤ちゃんの知能をはかること"],"大学生の数分の効果の主張が、赤ちゃんのための政策になった。"]
+  }
+});

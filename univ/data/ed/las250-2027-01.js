@@ -58,3 +58,43 @@ TW_EDQ('las250', '2027-01', {
   las250u14: [['任天堂は、芯を守りながら製品を変える習慣をどう示しましたか。', 'ビデオゲームの会社になる前は、花札をつくっていた', ['1889年からビデオゲームだけをつくっている', '建設会社になった', 'ゲームづくりをやめた']],
     ['日本の古い会社のいくつかは、経営をどう引きついできましたか。', 'ときには有能な大人を養子として家にむかえて', ['毎年いちばん高い値をつけた人に売って', 'くじでリーダーを選んで', '創業者が亡くなると閉じて']]]
 });
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las250', '2027-01', {
+  "las250u4": {
+    3: ["Why is Kodak’s story a classic case of the innovator’s dilemma?","It built an early digital camera but stayed with profitable film",["It never heard about digital cameras until it was far too late","It sold its film too cheaply for years and could no longer pay its many workers","It moved all its factories abroad and lost its famous quality"],"Kodak made one of the first digital cameras, but film earned so much that it did not lead the shift; years later it filed for bankruptcy."]
+  },
+  "las250u1": {
+    2: ["What did the Dutch East India Company introduce?","Shares that anyone could buy and trade",["The first paper money","The first labor union","The first bank in Asia"],"The Dutch East India Company sold shares that could be bought and sold in Amsterdam. An investor who wanted money back could sell to someone else, while the company kept its capital for voyages that took years."]
+  },
+  "las250u2": {
+    4: ["What else did Ford change, besides pay?","It shortened the working day to eight hours",["It closed the assembly line","It moved the factory abroad","It stopped making cars"],"Ford moved to an eight-hour day with three shifts, so the factory could run longer while each worker worked fewer hours. Shorter, better-paid work made the jobs much more worth keeping."]
+  },
+  "las250u5": {
+    2: ["What did Samsung do at Gumi?","Burned about 150,000 phones and devices in front of employees to send a quality message",["Opened its first factory","Gave every employee a free phone","Stopped making phones forever"],"In 1995 at its Gumi factory, Samsung burned about 150,000 phones and other devices, worth about 50 billion won, in front of about 2,000 employees. The loss itself was the message: quantity without quality would no longer be accepted."],
+    4: ["What did Lee Kun-hee demand of Samsung managers in Frankfurt?","A complete change: change everything except their wives and children",["To burn all phones","To move Samsung to Germany","To stop making phones"],"In Frankfurt in 1993, Lee Kun-hee told managers to change everything except their wives and children. He was demanding a complete break with the habit of putting quantity first."]
+  },
+  "las250u13": {
+    0: ["What did Milton Friedman argue?","The social responsibility of business is to increase profits within the rules",["Companies should give all profits to charity","Managers should ignore laws","Business has no responsibility at all"],"Friedman argued that managers are employees of the owners, so spending company money on their own social goals is like taxing owners, customers or workers without their consent. The firm’s duty is to make profits within the rules: open competition without deception or fraud."],
+    3: ["What did about 180 chief executives in the US Business Roundtable sign?","A statement that companies should serve all stakeholders",["A promise to double profits","A plan to stop paying dividends","A law against recalls"],"The Business Roundtable statement of 19 August 2019, signed by 181 chief executives, committed companies to customers, employees, suppliers, communities and shareholders. It replaced statements that, since 1997, had put shareholders first."]
+  }
+}, {
+  "las250u4": {
+    3: ["コダックの話が、イノベーションのジレンマの代表例とされるのはなぜ？","早くデジタルカメラを作ったのに、もうかるフィルムにとどまったから",["手おくれになるまで、デジタルカメラのことを知らなかったから","フィルムを安く売りすぎて、働く人に給料を払えなくなったから","フィルムを何年も安く売りすぎて、たくさんの働く人に給料を払えなくなったから"],"コダックは早くデジタルカメラを作ったが、フィルムのもうけが大きく、変化を先に進めなかった。のちに破産を申請した。"]
+  },
+  "las250u1": {
+    2: ["オランダ東インド会社が始めたものは？","だれでも買って売買できる株",["最初の紙のお金","最初の労働組合","アジアで最初の銀行"],"オランダ東インド会社は、アムステルダムで売り買いできる株を売った。お金を取りもどしたい出資者はほかの人に株を売ればよく、会社は何年もかかる航海のための資金を持ちつづけられた。"]
+  },
+  "las250u2": {
+    4: ["フォードは給料のほかに何を変えましたか。","働く時間を1日8時間に短くした",["組み立てラインを閉じた","工場を外国に移した","車づくりをやめた"],"フォードは1日8時間の3交代に変えたので、工場は長く動き、一人ひとりの働く時間は短くなった。短くて給料のよい仕事は、ずっと続けたい仕事になった。"]
+  },
+  "las250u5": {
+    2: ["サムスンは亀尾で何をした？","品質のメッセージを送るため、社員の前で約15万台の電話などを燃やした",["最初の工場を開いた","全社員にただで電話を配った","電話づくりを永遠にやめた"],"1995年、サムスンは亀尾の工場で、約2000人の社員の前で、約500億ウォン分、約15万台の電話などを燃やした。その損失そのものが、品質のない量はもうみとめないというメッセージだった。"],
+    4: ["李健煕はフランクフルトでサムスンの幹部に何を求めましたか。","妻と子ども以外すべて変えよという、まるごとの変化",["電話をすべて燃やすこと","サムスンをドイツに移すこと","電話づくりをやめること"],"1993年、フランクフルトで李健熙は、妻と子ども以外はすべて変えよと管理者に言った。量を先にする習慣と、きっぱり別れることを求めた。"]
+  },
+  "las250u13": {
+    0: ["ミルトン・フリードマンは何を論じた？","会社の社会的責任は、ルールの中で利益を増やすこと",["会社は利益をすべて寄付すべき","管理職は法律を無視すべき","会社にはまったく責任がない"],"フリードマンの考えでは、経営者は持ち主にやとわれた人なので、会社のお金を自分の社会的な目標に使うのは、持ち主・客・働く人に、同意なしに税をかけるようなもの。会社の義務は、決まりの中で利益を上げること：うそや不正のない、開かれた競争の中で。"],
+    3: ["米国のビジネス・ラウンドテーブルの約180人の経営者は何に署名しましたか。","会社はすべての利害関係者に役立つべきだという声明",["利益を2倍にする約束","配当をやめる計画","回収を禁じる法律"],"2019年8月19日のビジネス・ラウンドテーブルの声明は、181人の最高経営責任者が署名し、客・社員・仕入れ先・地域・株主への約束をかかげた。1997年から株主を第一にしてきた声明に代わるもの。"]
+  }
+});

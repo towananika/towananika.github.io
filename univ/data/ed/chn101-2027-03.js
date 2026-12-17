@@ -627,3 +627,15 @@
   Object.entries(D).forEach(([u, v]) => { map[u] = Object.assign({}, v.f, { hw: { rd: v.rd, px: v.px, pm: PM }, hwj: { rd: v.rdj, px: v.pxj, pm: PM } }); });
   TW_EDF(ID, ED, map); TW_EDW(ID, ED, pick('w'), pick('wj')); TW_EDQ(ID, ED, pick('q'), pick('qj')); TW_EDX(ID, ED, pick('x'), pick('xj')); TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('chn101', '2027-03', {
+  "lcn4": {
+    1: ["What did \"reform and opening\" start?","Market changes and special economic zones for foreign companies",["A new emperor","The end of all trade","A ban on farming"],"From 1978, \"reform and opening\" let farmers sell extra crops and invited foreign companies into special economic zones."]
+  }
+}, {
+  "lcn4": {
+    1: ["「改革開放」で何が始まった？","市場の改革と、外国の会社のための経済特区",["新しい皇帝","すべての交易の終わり","農業の禁止"],"1978年からの「改革開放」で、農家は余った作物を売れるようになり、外国の会社が経済特区に招かれた。"]
+  }
+});

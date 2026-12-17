@@ -90,3 +90,20 @@
     [U(11)]: [['音と数（LAS 290）では、耳が拍をパターンにまとめることを見る。スローガン：「きれいな空気、安全な街、よい学校」。そのリズムをいちばん弱める変え方は？', '3つめだけをずっと長くする：「そして新しい長期の予算計画によって改善された学校」', ['3つの長さと形をそろえたままにする', '少しゆっくり言う', 'ちがう色で印刷する'], '三連法は音楽のフレーズのように働く。同じ形で、長さの近い3つ。最後で形をくずすと、耳が待っている拍がくずれる。']],
   });
 })();
+
+// 2026-12-17 中身を問う問いに書きかえた問い（前の版で入れた）を、この版の「なぜ」・ちがう答えの書きかえのあとにもどす（この版の書きかえは前の問い向けだった）
+TW_EDR('las140', '2027-02', {
+  "las140u6": {
+    1: ["In the exam study, when did the speaker's prestige matter most?","When the exam would start in ten years, so students cared less",["When the exam would start next year","When the exam would start next year, because students were too worried to think about the arguments","Only when the arguments were strong"],"When the exam was far off, students cared less and leaned on cues such as prestige."]
+  },
+  "las140u7": {
+    1: ["What did Robert F. Kennedy do in Indianapolis?","He dropped his campaign speech and shared the news of King's death briefly and with shared grief",["He gave his planned campaign speech","He gave his planned campaign speech first and then added a short note about King at the end, to keep the schedule","He read statistics about the election"],"Kennedy dropped the planned speech, told the news himself and shared grief briefly."]
+  }
+}, {
+  "las140u6": {
+    1: ["この講の試験の研究で、話し手の肩書きがいちばん効いたのは？","試験が10年後に始まり、学生があまり気にかけなかったとき",["試験が来年始まるとき","まったく効かなかった","試験が来年始まるとき。学生は心配しすぎて、議論について考えられなかったから"],"試験が遠い先だと学生は気にかけず、肩書きのような手がかりにたよった。"]
+  },
+  "las140u7": {
+    1: ["インディアナポリスでロバート・F・ケネディは何をした？","選挙の原稿を捨て、キングの死を、悲しみを分かち合いながら短く伝えた",["予定どおり選挙の演説をした","予定の選挙の演説をまずして、予定を守るため、最後にキングについて短くふれた","選挙の統計を読み上げた"],"ケネディは予定の演説をやめ、自分でしらせを伝え、短く悲しみを分かち合った。"]
+  }
+});

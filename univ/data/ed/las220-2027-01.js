@@ -58,3 +58,49 @@ TW_EDQ('las220', '2027-01', {
   las220u14: [['1986年のドゥームズデイ・プロジェクトが読みにくくなったのはなぜですか。', '専用の機械が手に入りにくくなり、形式がほとんど読めなくなったから', ['ディスクが盗まれたから', 'データがラテン語だったから', 'BBCがわざと消したから']],
     ['2015年、ヴィント・サーフは何を警告しましたか。', 'ファイルが読めなくなる「デジタル暗黒時代」の可能性', ['ムーアの法則の終わり', 'パスワードの不足', '最初のコンピューターウイルス']]]
 });
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las220', '2027-01', {
+  "las220u9": {
+    0: ["What did Turing prove about the halting problem?","No program can always correctly decide whether any program will stop",["Every program eventually stops","Computers can solve every problem","Programs never freeze"],"Turing showed that the idea of a perfect halting checker leads to a contradiction. So no program, however clever or fast, can answer correctly for every program and every input."],
+    3: ["A company wants a tool that checks any app and always says whether it will freeze. What does the halting problem say?","No tool can always decide this correctly for every program",["A faster computer would make such a tool always correct","Such a tool always works, as long as the app is short enough for a person to read","Such a tool is easy; it only needs to run the app once"],"Turing proved that no general checker can always decide whether any program halts; tools can only work for some cases."]
+  },
+  "las220u4": {
+    4: ["Why was the QR code invented?","To track car parts",["To pay in shops","To send photos from spacecraft","To store passwords"],"Denso Wave, a parts maker in the Toyota group, needed a code that held more than a barcode and could be read fast on factory floors to track car parts. Phones and payments came much later."]
+  },
+  "las220u10": {
+    0: ["What was found in the Harvard Mark II?","A moth trapped in a relay, taped into the logbook",["A missing wire","A virus program","A broken screen"],"Operators of the Harvard Mark II found a moth stuck in a relay on 9 September 1947 and taped it into the logbook as the \"first actual case of bug being found\". The joke worked because engineers already called faults bugs."]
+  },
+  "las220u11": {
+    1: ["What was the first message sent on the ARPANET?","\"LO\", because the system crashed while typing \"LOGIN\"",["\"HELLO WORLD\"","\"TEST\"","A photo of the moon"],"At UCLA the operators began typing \"LOGIN\" for the Stanford computer, and after \"L\" and \"O\" the system crashed. So the first message ever sent on the ARPANET was \"LO\"."],
+    2: ["What did Chon Kilnam and his colleagues build?","SDN, a network linking computers in Seoul and Gumi with internet protocols",["The first smartphone","The first search engine","A satellite"],"In 1982 Chon Kilnam’s team linked computers in Seoul and Gumi with internet protocols in a network called SDN. That made Korea one of the first places outside the United States with such a network."]
+  },
+  "las220u12": {
+    1: ["What did NIST's guidelines change?","Favor length, check against leaked lists and stop forced regular changes",["Require changing passwords every week","Require at least five symbols","Ban all passwords"],"NIST found that complexity rules and forced changes made passwords predictable rather than strong. Length and screening against leaked lists do more, and a change is needed only when there is a sign of a breach."]
+  },
+  "las220u14": {
+    4: ["What did Vint Cerf warn about?","A possible digital dark age, when files become unreadable",["The end of Moore’s law","A coming shortage of passwords","The first computer virus"],"Vint Cerf, a co-designer of TCP/IP, warned that formats, programs and services can vanish and leave our files unreadable. Future historians might find a gap, a \"digital dark age\", in our century."]
+  }
+}, {
+  "las220u9": {
+    0: ["チューリングは停止問題について何を証明した？","どんなプログラムが止まるかを、いつも正しく決められるプログラムはない",["どのプログラムもいつかは止まる","コンピューターはどんな問題も解ける","プログラムは決して固まらない"],"チューリングは、完ぺきな停止チェッカーという考えが矛盾に行きつくことを示した。だから、どんなにかしこく速いプログラムでも、すべてのプログラムと入力に正しく答えることはできない。"],
+    3: ["ある会社が、どんなアプリでも止まってしまうかを必ず見ぬく道具をほしがる。停止問題から言えることは？","どんなプログラムにもいつも正しく判断できる道具は作れない",["コンピューターを速くすれば、いつも正しく判断できる","アプリが短ければ、読むだけでいつも判断できる","かんたんで、アプリを1回動かしてみれば、いつでも必ずわかる"],"チューリングは、どんなプログラムが止まるかをいつも正しく決める道具はないと証明した。うまくいくのは一部の場合だけ。"]
+  },
+  "las220u4": {
+    4: ["QRコードは、何のために生まれましたか。","自動車の部品を追跡するため",["店で支払うため","宇宙船から写真を送るため","パスワードをしまうため"],"トヨタグループの部品会社デンソーウェーブは、バーコードより多くをのせられ、工場ですばやく読める符号がほしかった。車の部品を追うため。スマホや支払いはずっとあと。"]
+  },
+  "las220u10": {
+    0: ["ハーバード・マークIIで見つかったものは？","リレーにはさまった蛾。記録帳にテープではられた",["なくなった電線","ウイルスのプログラム","こわれた画面"],"ハーバードの Mark II の係員は、1947年9月9日にリレーにはさまった蛾を見つけ、「本物の虫（バグ）が見つかった最初の例」として記録簿にテープではった。技術者がすでに故障をバグとよんでいたから、しゃれになった。"]
+  },
+  "las220u11": {
+    1: ["ARPANETで送られた最初のメッセージは？","「LOGIN」と打っているうちにシステムがこわれたので「LO」",["「HELLO WORLD」","「TEST」","月の写真"],"UCLA の係員はスタンフォードのコンピューターに「LOGIN」と打ちはじめ、「L」と「O」のあとでシステムが止まった。だから ARPANET で最初に送られたメッセージは「LO」。"],
+    2: ["チョン・ギルナムたちがつくったものは？","インターネットの決まりで、ソウルと亀尾のコンピューターをつなぐ網SDN",["最初のスマートフォン","最初の検索エンジン","人工衛星"],"1982年、チョン・ギルナムのチームは、ソウルと亀尾のコンピューターをインターネットの決まりで結び、SDN というネットワークを作った。韓国は、アメリカの外でそうしたネットワークをもった最初の場所の一つになった。"]
+  },
+  "las220u12": {
+    1: ["NISTの指針は何を変えた？","長さを重んじ、流出一覧と照らし、定期的な変更の強制をやめた",["毎週パスワードを変えるよう求めた","記号を5つ以上求めた","パスワードをすべて禁じた"],"NIST は、文字の種類の決まりやむりな変更が、パスワードを強くするより予想しやすくしたと見た。長さと、もれたリストとのくらべのほうが役に立ち、変更は破られたしるしがあるときだけでよい。"]
+  },
+  "las220u14": {
+    4: ["ヴィント・サーフは何を警告しましたか。","ファイルが読めなくなる「デジタル暗黒時代」の可能性",["ムーアの法則の終わり","パスワードの不足","最初のコンピューターウイルス"],"TCP/IP を設計した一人ヴィントン・サーフは、形式・プログラム・サービスが消え、ファイルが読めなくなりうるとけいこくした。未来の歴史家は、わたしたちの世紀に「デジタルの暗黒時代」という空白を見つけるかもしれない。"]
+  }
+});

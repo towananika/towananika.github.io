@@ -611,3 +611,15 @@
   TW_EDX(ID, ED, pick('x'), pick('xj'));
   TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('ant110', '2027-03', {
+  "lan11": {
+    0: ["What does the history of the kecak show about traditions?","Some are newer than they look, shaped partly for visitors",["Real traditions never change from their very first form","Any dance shown to tourists is fake and has no value for the people of a place","Traditions are always invented by foreign governments"],"The kecak grew from older trance rituals but took its present form in the 1930s, partly for visitors: a newer tradition that still matters."]
+  }
+}, {
+  "lan11": {
+    0: ["ケチャの歴史は、伝統について何を示す？","見た目より新しく、見物客向けに形を変えたものもある",["本物の伝統は、最初の形から一度も変わらずに続く","観光客に見せる踊りは、どれもにせもので値打ちがない","伝統は、いつも外国の政府が作り出して広めたものだ"],"ケチャは昔の儀礼から育ったが、今の形は1930年代にでき、見物客のための面もある。新しくても大事な伝統だ。"]
+  }
+});

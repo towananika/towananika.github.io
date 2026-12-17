@@ -58,3 +58,33 @@ TW_EDQ('las310', '2027-01', {
   las310u14: [['1988年にIPCCをつくったのは、どんな機関ですか。', '2つの国連の機関', ['2つの石油会社', '2つの大学', '2つの新聞社']],
     ['中国・日本・韓国が炭素中立の目標を発表したのはいつですか。', '2020年秋の、約1か月のうち', ['1988年', '1997年', '2050年']]]
 });
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las310', '2027-01', {
+  "las310u14": {
+    4: ["What does \"net zero\" mean in the goals China, Japan and South Korea announced?","Remaining emissions are balanced by removals",["All factories stop burning anything at once","Each country plants one tree for every person","Emissions are moved to other countries instead"],"Net zero means any remaining emissions are balanced by removals; the three countries set such goals within about a month in 2020."]
+  },
+  "las310u1": {
+    3: ["What did John Tyndall measure precisely?","How gases such as water vapor and carbon dioxide absorb infrared heat",["The speed of light","The temperature of the Sun","The age of the Earth"],"Tyndall built an apparatus that sent infrared heat through tubes of gas. He found that air's main gases, oxygen and nitrogen, let it pass, while water vapour and carbon dioxide absorbed it strongly."]
+  },
+  "las310u10": {
+    3: ["What did Tuvalu’s foreign minister do before the Glasgow conference?","Recorded a speech standing in a suit in the sea",["Moved the capital to Australia","Built a seawall around the country","Signed the Kyoto Protocol"],"Standing knee-deep in the sea where land used to be, the minister showed the world what rising seas mean for Tuvalu, which has emitted almost nothing."]
+  },
+  "las310u11": {
+    3: ["What did Theodore Wright notice?","Labor per airplane fell by a steady percentage each time total production doubled",["Solar panels became cheaper","Batteries lasted longer","Airplanes became slower"],"Wright noticed in 1936 that each time a factory's total airplane production doubled, the labour needed per plane fell by a steady percentage. Costs fell with experience, not just with time."]
+  }
+}, {
+  "las310u14": {
+    4: ["中国・日本・韓国が発表した目標の「正味ゼロ（ネットゼロ）」とは？","残った排出を、取りのぞく量でつり合わせること",["すべての工場が、一度に何も燃やさなくなること","国ごとに、1人あたり木を1本ずつ植えること","排出を、ほかの国にうつしてしまうこと"],"正味ゼロは、残る排出を取りのぞく量でつり合わせること。3か国は2020年に約1か月のうちに発表した。"]
+  },
+  "las310u1": {
+    3: ["ジョン・ティンダルは何を正確にはかりましたか。","水蒸気や二酸化炭素などの気体が、赤外線の熱をどう吸収するか",["光の速さ","太陽の温度","地球の年齢"],"ティンダルは、赤外線の熱を気体の入った管に通す装置を作った。空気の主な気体の酸素と窒素は熱を通すが、水蒸気と二酸化炭素は強く吸収することを見つけた。"]
+  },
+  "las310u10": {
+    3: ["グラスゴー会議の前、ツバルの外務大臣は何をしましたか。","スーツ姿で海の中に立ち、演説を録画した",["首都をオーストラリアに移した","国のまわりに防波堤を建てた","京都議定書に署名した"],"陸だった所で、ひざまで海につかって立ち、大臣は、ほとんど何も出していないツバルにとって海面の上昇が何を意味するかを世界に見せた。"]
+  },
+  "las310u11": {
+    3: ["セオドア・ライトは何に気づきましたか。","つくった総数が2倍になるたび、1機あたりの手間が一定の割合で減る",["太陽光パネルが安くなった","電池が長もちするようになった","飛行機がおそくなった"],"ライトは1936年に、工場の飛行機の生産の合計が2倍になるたびに、1機あたりに要る労働が一定の割合でへることに気づいた。費用は時間だけでなく経験とともに下がった。"]
+  }
+});

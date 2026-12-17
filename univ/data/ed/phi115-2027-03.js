@@ -610,3 +610,15 @@
   Object.entries(D).forEach(([u, v]) => { map[u] = Object.assign({}, v.f, { hw: { rd: v.rd, px: v.px, pm: PM }, hwj: { rd: v.rdj, px: v.pxj, pm: PM } }); });
   TW_EDF(ID, ED, map); TW_EDW(ID, ED, pick('w'), pick('wj')); TW_EDQ(ID, ED, pick('q'), pick('qj')); TW_EDX(ID, ED, pick('x'), pick('xj')); TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('phi115', '2027-03', {
+  "lju14": {
+    1: ["What did South Korea’s Constitutional Court decide?","The climate law was partly unconstitutional because it lacked targets for 2031–2049.",["Climate change does not exist.","Children may not bring cases to court.","All factories must close immediately."],"The Korean court found the law unconstitutional because it set no targets for 2031 to 2049, leaving later generations without protection."]
+  }
+}, {
+  "lju14": {
+    1: ["韓国の憲法裁判所は何を決めた？","2031〜2049年の目標がないので、気候の法律は一部憲法に反する。",["気候変動は存在しない。","子どもは裁判を起こせない。","すべての工場をすぐに閉める。"],"韓国の憲法裁判所は、法律が2031〜2049年の目標を定めず、あとの世代を守らないままにしたので、憲法に合わないとした。"]
+  }
+});

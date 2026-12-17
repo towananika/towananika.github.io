@@ -99,3 +99,14 @@
     [U(6)]: [['幾何学（LAS 190）は比例中項を求める。1と2のあいだで、1：x＝x：2 となる x。x はいくつで、オクターブのどこに来る？', '√2≈1.414。平均律の半音6つで、ちょうどまんなかの三全音', ['1.5。5度はオクターブのまんなかで、いちばん安定して聞こえる音程だから', '1.25。長3度', '2。オクターブそのもの'], '1：x＝x：2 から x²＝2、x＝√2≈1.414。平均律では 2^(6/12)＝√2 で半音6つ、三全音がオクターブの幾何学的なまんなか。5度（1.5）は耳に強く聞こえるが、まんなかではない。']],
   });
 })();
+
+// 2026-12-17 中身を問う問いに書きかえた問い（前の版で入れた）を、この版の「なぜ」・ちがう答えの書きかえのあとにもどす（この版の書きかえは前の問い向けだった）
+TW_EDR('las290', '2027-02', {
+  "las290u13": {
+    0: ["What did Kepler do in Harmonices Mundi?","Turned planets' speed ranges into musical intervals, and stated his third law",["Recorded the real sounds of the planets with an instrument he built for the purpose","Proved the Earth is flat","Wrote the first symphony"],"Kepler turned the planets’ speed ranges into intervals and, in the same book, stated his third law."]
+  }
+}, {
+  "las290u13": {
+    0: ["ケプラーは『世界の調和』で何をした？","惑星の速さの幅を音程に変え、第3法則を述べた",["そのために自分で作った道具で、惑星が出す本当の音を記録した","地球が平らだと証明した","最初の交響曲を書いた"],"ケプラーは惑星の速さの幅を音程にし、同じ本で第3法則を述べた。"]
+  }
+});

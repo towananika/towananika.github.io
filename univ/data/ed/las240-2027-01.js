@@ -58,3 +58,47 @@ TW_EDQ('las240', '2027-01', {
   las240u14: [['人類学では、いっしょに食べることを何と呼びますか。', '共食（コメンサリティ）', ['発酵', '集積', '権原']],
     ['日本の「孤食」ということばは、1980年代に何をあらわしましたか。', '親が夜おそくまで働く間、1人で食べる子ども', ['ニンニクぬきで食べる僧', '1つの釜から食べる家族', '給食を配る生徒']]]
 });
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las240', '2027-01', {
+  "las240u8": {
+    0: ["What was the first purpose of school lunch in Japan?","To feed children from poor families",["To teach table manners to rich children","To sell local farm products to parents","To let teachers eat with their students"],"It began with a school giving free meals to poor children; after World War II lunches spread and became part of education."],
+    3: ["What did the school in Tsuruoka serve to poor children?","Rice balls, grilled fish and pickles",["Bread and milk","Noodles and soup","Curry rice"],"The meals were simple Japanese food: rice balls, grilled fish and pickles. Bread and milk came later, after World War II, with food aid from abroad."]
+  },
+  "las240u9": {
+    0: ["What did Amartya Sen find about the Bengal famine?","Total food supply was not unusually low; many people lost the ability to buy food",["There was no food at all in Bengal","Nobody died","It was caused only by bad weather"],"Sen found that Bengal’s total food supply in 1943 was not unusually low. The disaster was that many people lost the ability to buy food that existed."]
+  },
+  "las240u4": {
+    0: ["What did Louis Pasteur show?","Living microbes cause fermentation, and different microbes give different results",["Fermentation is caused by the Moon","Microbes always make food dangerous","Bread rises because of heat alone"],"Pasteur showed that fermentation is the work of living microbes, and that each kind of microbe gives its own products: alcohol from yeast, lactic acid from certain bacteria."]
+  },
+  "las240u11": {
+    4: ["In the NIH study, how were the two diets matched?","For calories, sugar, fat, salt and fiber on offer",["By color and price","By how fast people ate them","They were not matched at all"],"The researchers matched the two diets for the calories, sugar, fat, salt and fiber on offer. So the difference in how much people ate came from how the food was made, not from what it offered."]
+  },
+  "las240u12": {
+    4: ["What did France’s law require of large supermarkets?","Donate unsold edible food instead of destroying it",["Sell all food at half price","Stop selling meat","Weigh each family’s waste"],"France’s 2016 law bans large supermarkets from destroying unsold food that is still edible. They must sign agreements to donate it to charities instead."]
+  },
+  "las240u14": {
+    4: ["What did the Japanese word koshoku first describe?","Children eating by themselves while parents worked late",["Monks eating without garlic","Families eating from one pot","Students serving school lunch"],"Koshoku, \"solitary eating\", was coined in the 1980s for children who ate alone because their parents worked late. Today the concern includes older people who live alone."]
+  }
+}, {
+  "las240u8": {
+    0: ["日本の学校給食のはじめの目的は？","貧しい家の子どもに食べさせること",["豊かな子どもに食事の作法を教えること","地元の農産物を親たちに売ること","先生が生徒といっしょに食べること"],"ある学校が貧しい子どもに無料で食事を出したのが始まり。戦後に広がり、教育の一部になった。"],
+    3: ["鶴岡の学校は貧しい子どもに何を出しましたか。","おにぎり・焼き魚・つけもの",["パンと牛乳","めんとスープ","カレーライス"],"食事は日本のかんたんな料理だった：おにぎり・焼き魚・つけもの。パンと牛乳は、第二次世界大戦のあと、外国からの食料の援助とともに来た。"]
+  },
+  "las240u9": {
+    0: ["アマルティア・センは、ベンガル飢饉について何を見つけた？","食料の全体の量はとくに少なくなく、多くの人が食べものを買う力を失った",["ベンガルには食べものがまったくなかった","だれも亡くならなかった","悪天候だけが原因だった"],"センは、1943年のベンガルの食料の総量は、とくに少なくなかったと見つけた。災いは、多くの人が、そこにある食べものを買う力を失ったことだった。"]
+  },
+  "las240u4": {
+    0: ["ルイ・パスツールは何を示した？","生きた微生物が発酵を起こし、ちがう微生物がちがう結果を生む",["発酵は月が起こす","微生物はいつも食べものを危なくする","パンは熱だけでふくらむ"],"パスツールは、発酵が生きた微生物の働きで、微生物の種類ごとにできるものがちがう（酵母からアルコール、ある細菌から乳酸）ことを示した。"]
+  },
+  "las240u11": {
+    4: ["NIHの研究で、2つの食事は何をそろえましたか。","出されるカロリー・糖・脂肪・塩・食物繊維",["色と値段","食べる速さ","何もそろえなかった"],"研究者は二つの食事で、出すカロリー・砂糖・脂・塩・食物繊維をそろえた。だから食べた量のちがいは、出したものではなく、食べもののつくり方から来た。"]
+  },
+  "las240u12": {
+    4: ["フランスの法律は、大きなスーパーに何を求めましたか。","売れ残った食べられる食品を捨てずに寄付する",["すべての食品を半額で売る","肉を売るのをやめる","家ごとのごみの重さをはかる"],"フランスの2016年の法律は、大きなスーパーが、まだ食べられる売れ残りをすてることを禁じる。かわりに慈善団体に寄付する約束をしなければならない。"]
+  },
+  "las240u14": {
+    4: ["日本の「孤食」ということばは、何をあらわしましたか。","親が夜おそくまで働く間、1人で食べる子ども",["ニンニクぬきで食べる僧","1つの釜から食べる家族","給食を配る生徒"],"孤食という言葉は1980年代に、親がおそくまで働くので一人で食べる子どものために生まれた。今は一人ぐらしのお年よりへの心配もふくむ。"]
+  }
+});

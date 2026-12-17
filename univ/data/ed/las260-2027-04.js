@@ -1025,3 +1025,20 @@
   Object.entries(D).forEach(([u, v]) => { map[u] = Object.assign({}, v.f, { hw: { rd: v.rd, px: v.px, pm: PM }, hwj: { rd: v.rdj, px: v.pxj, pm: PM } }); });
   TW_EDF(ID, ED, map); TW_EDR(ID, ED, pick('r'), pick('rj')); TW_EDW(ID, ED, pick('w'), pick('wj')); TW_EDX(ID, ED, pick('x'), pick('xj')); TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 2026-12-17 中身を問う問いに書きかえた問い（前の版で入れた）を、この版の「なぜ」・ちがう答えの書きかえのあとにもどす（この版の書きかえは前の問い向けだった）
+TW_EDR('las260', '2027-04', {
+  "las260u11": {
+    3: ["Why does the lecture mention that the B-52 bomber is planned to fly into the 2050s?","Things built long ago, software too, must be kept up for decades",["Old airplanes are always safer than new ones of any kind","Military software never needs to be changed once it works","New technology always replaces old technology very fast, usually within a few years"],"The B-52 first flew in 1952 and will fly for about a century; old systems, including their software, stay in use and need care."]
+  },
+  "las260u13": {
+    4: ["What does the second outbreak of the disease in Niigata show?","Without quick action, the same harm can happen again elsewhere",["Mercury poisoning can happen only once in each country, so the danger has passed","The first outbreak had been solved completely and quickly","Factories in Niigata were the first to report the problem"],"While the cause in Minamata was not stopped in time, a second outbreak hit Niigata; delay let the same harm repeat."]
+  }
+}, {
+  "las260u11": {
+    3: ["この講が、B-52爆撃機が2050年代まで飛ぶ予定だとふれるのはなぜ？","昔つくったものは、ソフトも含めて何十年も手入れが要るから",["古い飛行機は、どんな新しい飛行機よりいつも安全だから","新しい技術は、たいてい数年のうちに、古い技術をすぐに追い出してしまうから","新しい技術は、いつも古い技術をすぐに追い出すから"],"B-52は1952年に初めて飛び、約100年使われる。古いしくみはソフトも含めて使われ続け、手入れが要る。"]
+  },
+  "las260u13": {
+    4: ["新潟での2度目の発生は何を示す？","すぐに手を打たないと、同じ害がほかの場所でもくり返される",["水銀の中毒は、1つの国で1度しか起こらない","最初の発生は、すばやく完全に解決されていた","新潟の工場が、水俣より先に問題を国に知らせていて、もう解決していたから"],"水俣で原因が早く止められないうちに、新潟でも発生した。おくれが、同じ害をくり返させた。"]
+  }
+});

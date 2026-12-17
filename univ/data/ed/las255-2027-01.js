@@ -58,3 +58,41 @@ TW_EDQ('las255', '2027-01', {
   las255u14: [['日本で、65歳から75歳まで待って受け取ると、年金はどれだけ増える？', '約84％増える', ['同じ', '約8％増える', '約2倍になる']],
     ['受け取りを待つことが、一種の保険になるのはなぜ？', '一生続く収入が大きくなり、長生きのリスクから守るから', ['早く亡くなることを保証するから', 'すべての税がなくなるから', '貯める必要がなくなるから']]]
 });
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las255', '2027-01', {
+  "las255u1": {
+    1: ["How was the first national old-age insurance paid for?","Workers and employers paid in, and the state added a subsidy",["Only the state paid for it, using new taxes on goods imported from abroad","Each worker saved alone in a private bank account","Churches collected gifts and shared them with the old"],"Under Bismarck, workers and employers paid contributions and the state added a subsidy; the pension started at age 70."]
+  },
+  "las255u4": {
+    3: ["Ida May Fuller paid in about 25 dollars and collected nearly 23,000. What does her case show?","The first retirees got far more than they paid, funded by later workers",["Social Security pays back exactly what each person saved","The program ran out of money in its very first year and had to be closed down","Only people who paid in for decades could collect anything"],"In a pay-as-you-go system, early retirees are paid by current workers, so they can receive much more than they put in."]
+  },
+  "las255u10": {
+    4: ["What happened when the UK made workplace pension saving automatic, with a choice to opt out?","The share of employees saving rose from about half to about 88%",["Most workers opted out, so the share of savers fell sharply","Saving stayed the same, since people simply dislike pensions","Saving rose only among the very richest group of workers, who saved anyway"],"Good defaults help people do what they themselves already want; enrolment rose to about 88 percent."]
+  },
+  "las255u12": {
+    4: ["What did Bolivia introduce?","A universal pension that needs no contributions",["A ban on pensions","A private-only system","A pension only for men"],"In 2008 Bolivia introduced the Renta Dignidad, a universal pension paid to older people whether or not they had contributed. Universal or near-universal social pensions, as in Bolivia, have spread across Latin America, Asia and Africa because they reach people that contributory schemes miss."]
+  },
+  "las255u13": {
+    1: ["What did the UK Supreme Court decide?","Uber drivers are workers, not independent contractors",["Uber drivers cannot have pensions","All pensions must be private","Freelancers must retire at 50"],"In Uber BV v Aslam (2021) the UK Supreme Court held that Uber drivers are \"workers\", not independent contractors, mainly because Uber fixes the fares, dictates the contract terms, controls whether rides are accepted, monitors drivers through ratings and restricts their contact with passengers. As workers they are entitled to the minimum wage and paid holidays, and they can be enrolled in a workplace pension; weeks later Uber said its UK drivers would get all three."],
+    2: ["What did Chile add after its individual-account system left many with low pensions?","A tax-funded solidarity pension",["A ban on saving","A return to having no pensions","A lottery for retirees"],"Chile’s 1981 system of private individual accounts left many people, especially women and informal workers, with very small pensions because they had contributed for too few years. The 2008 reform added a \"solidarity pillar\": a basic pension paid from taxes to older people in the poorer households (phased in to the poorest 60 percent by 2011), plus a top-up for those with small account pensions."]
+  }
+}, {
+  "las255u1": {
+    1: ["はじめての国の老齢保険は、どうやってお金をまかなった？","働く人と雇う人が払い、国が補助を足した",["国だけが、外国からの輸入品にかけた税から払った","働く人がそれぞれ、銀行に1人で貯めた","教会が寄付を集めて、お年寄りに分けた"],"ビスマルクのもとで、働く人と雇う人が保険料を払い、国が補助を足した。年金は70歳から。"]
+  },
+  "las255u4": {
+    3: ["アイダ・メイ・フラーは約25ドル払い、約2万3000ドルを受け取った。この例が示すのは？","最初の受給者は、あとの働き手のお金で、払ったよりずっと多く受け取った",["社会保障は、一人ひとりが貯めた分をそのまま返す","この制度は、最初の年にお金がなくなり、すぐにやめることになってしまった","何十年も払った人しか、何も受け取れなかった"],"賦課方式では、初めの受給者は今の働き手のお金で払われるので、払った額よりずっと多く受け取れる。"]
+  },
+  "las255u10": {
+    4: ["イギリスが職場の年金を自動加入（やめることもできる）にすると、何が起きた？","年金を貯める人の割合が、約半分から約88%に上がった",["ほとんどの人がやめて、貯める人が大きくへった","人は年金がきらいなので、何も変わらず、貯める人はほとんどふえなかった","いちばん豊かな人たちの間でだけ、貯める人がふえた"],"よい初期設定は、人がもともとしたいことを助ける。加入は約88%まで上がった。"]
+  },
+  "las255u12": {
+    4: ["ボリビアが始めたものは？","保険料のいらない、すべての高齢者への年金",["年金の禁止","民間だけの制度","男性だけの年金"],"2008年、ボリビアは「レンタ・ディグニダ」を始めた。保険料を払ったかどうかにかかわらず年よりに払う、すべての人への年金。ボリビアのような、すべての人、またはほとんどすべての人への社会年金は、保険料の制度がとりこぼす人に届くので、中南米・アジア・アフリカに広がった。"]
+  },
+  "las255u13": {
+    1: ["イギリスの最高裁判所は何と判断した？","ウーバーの運転手は独立した請負ではなく働く人",["ウーバーの運転手は年金を持てない","年金はすべて民間でなければならない","フリーランスは50歳で引退しなければならない"],"Uber BV 対 Aslam 事件（2021年）で、イギリスの最高裁は、ウーバーの運転手は独立した請負ではなく「働く人（worker）」だと判断した。おもな理由は、ウーバーが運賃を決め、契約の条件を一方的に決め、乗車を受けるかどうかを管理し、評価で運転手を見はり、客との連絡を制限していること。働く人として、最低賃金と有給の休みを受けられ、職場の年金にも入れられる。数週間後、ウーバーはイギリスの運転手にこの三つを与えると発表した。"],
+    2: ["個人口座の制度で年金が低い人が多く出たあと、チリが足したものは？","税でまかなう連帯年金",["貯めることの禁止","年金のない状態にもどすこと","高齢者向けの宝くじ"],"チリの1981年の個人口座の制度では、保険料を払った年が少なすぎたため、多くの人、とくに女性と非公式の働き手の年金がとても小さくなった。2008年の改革は「連帯の柱」を足した：貧しい世帯の年よりに税から払う基礎の年金（2011年までに貧しいほうの60％へ広げた）と、口座の年金が小さい人への上のせ。"]
+  }
+});

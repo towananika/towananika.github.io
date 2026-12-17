@@ -1060,3 +1060,20 @@
   Object.entries(D).forEach(([u, v]) => { map[u] = Object.assign({}, v.f, { hw: { rd: v.rd, px: v.px, pm: PM }, hwj: { rd: v.rdj, px: v.pxj, pm: PM } }); });
   TW_EDF(ID, ED, map); TW_EDR(ID, ED, pick('r'), pick('rj')); TW_EDW(ID, ED, pick('w'), pick('wj')); TW_EDX(ID, ED, pick('x'), pick('xj')); TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 2026-12-17 中身を問う問いに書きかえた問い（前の版で入れた）を、この版の「なぜ」・ちがう答えの書きかえのあとにもどす（この版の書きかえは前の問い向けだった）
+TW_EDR('las320', '2027-04', {
+  "las320u3": {
+    4: ["How did the Tuskegee study finally end?","An insider told a reporter, and public anger stopped it",["The doctors in charge decided on their own to stop it","A law from years before forced it to close quietly","The men in the study finished their treatment early and left of their own choice"],"A public health worker who had raised concerns inside for years gave the story to a reporter; public outrage ended the study that year."]
+  },
+  "las320u8": {
+    3: ["What does comparing Oregon, Switzerland and South Korea show about assisted dying?","Places differ: some allow it by law, others still debate it",["Every country already allows it in exactly the same way","No country anywhere in the world allows it in any form at all, even today","Most of the public in Korea is strongly against it"],"Oregon and Switzerland allow forms of it; in Korea a bill was proposed but has not passed, though about three quarters of adults favor it."]
+  }
+}, {
+  "las320u3": {
+    4: ["タスキギーの研究は、最後にどうやって終わった？","内部の人が記者に伝え、世間の怒りが止めた",["責任者の医師たちが、自分でまちがいと決めた","何年も前の法律で、静かに終わらせられた","研究の男性たちが治療を終えて、去っていった"],"何年も中で心配を伝えていた公衆衛生の職員が記者に話し、世間の怒りがその年に研究を終わらせた。"]
+  },
+  "las320u8": {
+    3: ["オレゴン州・スイス・韓国をくらべると、自殺幇助について何がわかる？","国によって法で認める所と、まだ議論中の所がある",["どの国も、もう同じやり方とルールで認めている","世界のどこの国も、どんな形でもまったく認めていない","韓国では、世論の多くがこれに強く反対している"],"オレゴン州とスイスは形を決めて認める。韓国では法案が出たが通っていない。ただ大人の約4分の3は賛成。"]
+  }
+});

@@ -58,3 +58,27 @@ TW_EDQ('las125', '2027-01', {
   las125u14: [['ドーナツ店で起きた、意外なことは？', '店員がオリンピックの輪のようにつながったドーナツを作った', ['店が警察をよんだ', 'ジャンが店に出入り禁止になった', '店員がジャンに100ドルをたのんだ']],
     ['自分の「断られる練習」で、たのむ前に何を書く？', '何が起きるかの自分の予想', ['おわびの手紙', '言いわけのリスト', '何も書かない']]]
 });
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las125', '2027-01', {
+  "las125u3": {
+    0: ["After a major earthquake, which students had more depression symptoms weeks later?","Those who tended to ruminate",["Those who talked to friends","Those who lived far away","Those who slept more"],"Students who already tended to ruminate before the earthquake had more symptoms of depression weeks later, even after their earlier mood was taken into account."]
+  },
+  "las125u4": {
+    0: ["In Kross and colleagues' study, what helped people before a stressful speech?","Reflecting on their feelings using their own name or \"you\"",["Using \"I\" more often","Not thinking at all","Drinking coffee"],"Using their own name or \"you\" made people think about themselves the way they think about someone else, so the speech felt less threatening."]
+  },
+  "las125u13": {
+    0: ["In Yoo, Walker and colleagues' study, what happened after a night without sleep?","The amygdala reacted about 60 percent more strongly to upsetting pictures",["People felt no emotions","The brain reacted less to everything","Memory became perfect"],"After about 35 hours without sleep, the amygdala reacted about 60 percent more strongly to upsetting pictures than in people who had slept."]
+  }
+}, {
+  "las125u3": {
+    0: ["大きな地震のあと、数週間後にうつの症状が多かったのは？","反すうしやすい学生",["友だちと話した学生","遠くに住んでいた学生","よく眠った学生"],"地震の前から反すうしやすかった学生は、前の気分を考えに入れても、数週間後にうつの症状が多かった。"]
+  },
+  "las125u4": {
+    0: ["クロスたちの研究で、ストレスのかかるスピーチの前に役立ったのは？","自分の名前か「あなた」を使って気持ちをふり返ること",["「私」をもっと使うこと","まったく考えないこと","コーヒーを飲むこと"],"自分の名前や「あなた」を使うと、人はほかの人について考えるように自分について考えた。だからスピーチがそれほどこわくなくなった。"]
+  },
+  "las125u13": {
+    0: ["ユ、ウォーカーたちの研究で、一晩寝ないと何が起きた？","扁桃体がいやな写真に約60%強く反応した",["感情を感じなくなった","脳がすべてに弱く反応した","記憶が完ぺきになった"],"約35時間眠らないと、扁桃体はいやな画像に、眠った人より約60%強く反応した。"]
+  }
+});

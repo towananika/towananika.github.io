@@ -906,3 +906,14 @@
   Object.entries(D).forEach(([u, v]) => { map[u] = Object.assign({}, v.f, { hw: { rd: v.rd, px: v.px, pm: PM }, hwj: { rd: v.rdj, px: v.pxj, pm: PM } }); });
   TW_EDF(ID, ED, map); TW_EDR(ID, ED, pick('r'), pick('rj')); TW_EDW(ID, ED, pick('w'), pick('wj')); TW_EDX(ID, ED, pick('x'), pick('xj')); TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 2026-12-17 中身を問う問いに書きかえた問い（前の版で入れた）を、この版の「なぜ」・ちがう答えの書きかえのあとにもどす（この版の書きかえは前の問い向けだった）
+TW_EDR('las240', '2027-04', {
+  "las240u8": {
+    0: ["What was the first purpose of school lunch in Japan?","To feed children from poor families",["To teach table manners to rich children","To sell local farm products to parents","To let teachers eat with their students"],"It began with a school giving free meals to poor children; after World War II lunches spread and became part of education."]
+  }
+}, {
+  "las240u8": {
+    0: ["日本の学校給食のはじめの目的は？","貧しい家の子どもに食べさせること",["豊かな子どもに食事の作法を教えること","地元の農産物を親たちに売ること","先生が生徒といっしょに食べること"],"ある学校が貧しい子どもに無料で食事を出したのが始まり。戦後に広がり、教育の一部になった。"]
+  }
+});

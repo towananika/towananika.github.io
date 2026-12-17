@@ -58,3 +58,53 @@ TW_EDQ('las150', '2027-01', {
   las150u14: [['オーベンとプシビルスキの分析で、技術の使用より幸福感とのマイナスの関係が大きかったのは？', 'めがねをかけること', ['ジャガイモを食べること', '料理の動画を見ること', '本を読むこと']],
     ['10代の幸福感に、技術の使用よりずっと大きく関係していたのは？', 'いじめられることと、ねむりが足りないこと', ['スマホのブランド', '部屋の色', '打つ速さ']]]
 });
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las150', '2027-01', {
+  "las150u4": {
+    0: ["What did McCombs and Shaw find in Chapel Hill?","Voters' ranking of important issues matched the media's coverage almost perfectly",["Voters ignored the news completely","Media told voters which candidate to choose","Newspapers and TV covered nothing about the election"],"Undecided voters’ ranking of issues matched how much space the media gave each issue. The media did not tell them what to think, but they did shape what seemed important."],
+    3: ["What does \"the press tells people what to think about\" mean?","News may not change views, but it sets which issues seem important",["The news decides exactly what each reader believes about every issue","Readers ignore which topics the news covers and choose their own","Only opinion columns, not news stories, can affect what people think"],"This is agenda setting: later, voters’ top issues were found to match how much the media covered them."]
+  },
+  "las150u8": {
+    3: ["According to the lecture, what is new about deepfakes compared with older fakes?","The cost and speed of making them, not the kind of trick",["For the first time, pictures can be made to lie at all","Anyone who looks closely at the picture can spot them very easily","They can be made only as still photos, not as videos"],"Fakes are old (like the Moon Hoax); deepfakes changed how cheap and fast they are, not what kind of thing they are."]
+  },
+  "las150u10": {
+    1: ["What did the Facebook study find?","Users' own clicking choices reduced exposure to the other side more than the ranking did",["The ranking was the only cause","Users saw only the other side","Nobody shared political news"],"Bakshy, Messing and Adamic found that ranking cut exposure to the other side somewhat, but users’ own clicks cut it more. The bubble is partly built by our own choices."],
+    3: ["What is the worry behind the \"filter bubble\"?","Personalized feeds may show people only views they already hold",["Search engines may stop working when too many people use them","People may see so many views that they cannot decide anything","News sites may charge readers much more to see opinions they disagree with"],"Pariser argued that personalization would hide other views without people knowing; later studies found people’s own clicks mattered more."],
+    4: ["What did the experiments that changed users’ feeds for three months find?","What people saw changed, but their political attitudes changed little",["Political attitudes changed completely","Users quit the platforms","Nothing people saw changed"],"Changing feeds for three months, for example to time order, changed what people saw but had little measurable effect on their political attitudes. Attitudes have deeper roots than one feed."]
+  },
+  "las150u3": {
+    0: ["What did later historians find about the War of the Worlds radio panic?","It was greatly exaggerated; few people were even listening",["It was even bigger than reported","It caused the government to ban radio","It never aired at all"],"A ratings survey that night found only a small share of radio households listening; most were tuned to a popular comedy show. The legend grew mainly from newspaper stories the next morning."],
+    3: ["What view of media did the War of the Worlds panic story seem to prove?","The hypodermic needle model: media inject ideas straight into helpless audiences",["The two-step flow","Agenda setting","Uses and gratifications"],"The panic story seemed to show media injecting ideas straight into a passive audience, the \"hypodermic needle\". When the story itself turned out exaggerated, so did the proof for the model."]
+  },
+  "las150u9": {
+    0: ["What did the MIT study find about false news on Twitter?","It spread farther and faster than true news, especially in politics",["It spread more slowly than true news","It was shared only by bots","It spread equally with true news"],"Across about 126,000 stories, false news spread farther, faster, deeper and more broadly than true news in every category, and most strongly in politics."]
+  },
+  "las150u14": {
+    1: ["What did Orben and Przybylski find?","The link between technology use and teens' well-being was negative but very small, like eating potatoes",["Technology use was the biggest cause of unhappiness","Technology use made all teens happier","There was no data on teenagers"],"Across more than 350,000 adolescents, technology use explained at most about 0.4 percent of the differences in well-being, a link about as large as that of eating potatoes regularly."]
+  }
+}, {
+  "las150u4": {
+    0: ["マコームズとショーはチャペルヒルで何を見つけた？","有権者の大事な問題の順位が、メディアの取り上げ方とほとんど完全に一致した",["有権者はニュースをすっかり無視した","メディアが有権者にどの候補を選ぶか伝えた","新聞とテレビは選挙をまったく取り上げなかった"],"まだ決めていない有権者の争点の順位は、メディアがそれぞれの争点にさいた量と合っていた。メディアは何を考えるかは決めなかったが、何が大事に見えるかは形づくった。"],
+    3: ["「新聞は、人に何について考えるかを教える」とはどういう意味？","意見は変えなくても、どの問題が大事に見えるかを決める",["読む人一人ひとりが何を信じるかを、そのまま決める","読む人は、ニュースがどの話題をあつかうかを気にしない","ニュースではなく、意見のらんだけが人の考えに影響する"],"これが議題設定：のちに、有権者が大事と思う問題の順位は、メディアの取り上げ方とほぼ一致するとわかった。"]
+  },
+  "las150u8": {
+    3: ["この講によると、ディープフェイクが昔のにせものと比べて新しいのは？","トリックの種類ではなく、作る費用と速さ",["画像が、はじめてうそをつけるようになったこと","よく見れば、だれでもかんたんに見ぬけること","動画ではなく、写真でしか作れないこと"],"にせものは昔からある（月のでっちあげ記事など）。変わったのは種類ではなく、安さと速さ。"]
+  },
+  "las150u10": {
+    1: ["フェイスブックの研究は何を見つけた？","本人のクリックの選択が、順位づけよりも、反対の側にふれる機会をへらしていた",["原因は順位づけだけだった","利用者は反対の側だけを見た","だれも政治のニュースを共有しなかった"],"バクシー、メッシング、アダミックは、並べ方が反対側の情報に触れる量をいくらか減らすが、利用者自身のクリックのほうがもっと減らすと見つけた。泡の一部は自分の選択が作る。"],
+    3: ["「フィルターバブル」の心配とは？","自分向けに選ばれた画面で、もう持っている意見ばかり見ること",["使う人が多すぎて、検索エンジンが重くなり、まったく動かなくなること","いろいろな意見を見すぎて、何も決められなくなること","反対の意見を読むのに、ずっと高いお金がかかること"],"パリサーは、自分向けの選びわけが、知らないうちにほかの意見をかくすと考えた。のちの研究では本人のクリックのほうが大きかった。"],
+    4: ["利用者のフィードを3か月変えた実験は、何を見つけた？","見るものは変わったが、政治的な態度はあまり変わらなかった",["政治的な態度がすっかり変わった","利用者がサービスをやめた","見るものは何も変わらなかった"],"フィードを3か月変える（時間順にするなど）と、見るものは変わったが、政治的な態度にはほとんど測れるほどの効果がなかった。態度は一つのフィードより深い根をもつ。"]
+  },
+  "las150u3": {
+    0: ["「宇宙戦争」のラジオのパニックについて、のちの歴史家は何に気づいた？","大きく大げさにされていた。そもそも聞いていた人はわずかだった",["報道よりさらに大きかった","政府がラジオを禁じた","まったく放送されなかった"],"その夜の聴取率調査では、番組を聞いていたのはラジオのある家のごく一部で、多くは人気のお笑い番組を聞いていた。伝説はおもに、翌朝の新聞記事から育った。"],
+    3: ["「宇宙戦争」のパニックの話は、メディアのどんな見方を証明するように見えた？","皮下注射モデル：メディアが無力な受け手に考えを直接注入する",["2段階の流れ","議題設定","利用と満足"],"パニックの話は、メディアが受け身の聴衆に考えを直接注射するという「皮下注射針」を示すように見えた。話そのものが大げさだとわかると、このモデルの証拠も大げさだった。"]
+  },
+  "las150u9": {
+    0: ["MITの研究は、ツイッターのうそのニュースについて何を見つけた？","本当のニュースより遠く速く広がり、とくに政治でそうだった",["本当のニュースよりゆっくり広がった","ボットだけが共有した","本当のニュースと同じだけ広がった"],"約12万6千の話を調べると、うそのニュースはどの分野でも本当のニュースより遠く・速く・深く・広く広がり、とくに政治で強かった。"]
+  },
+  "las150u14": {
+    1: ["オーベンとプシビルスキは何を見つけた？","技術を使うことと10代の幸せとの結びつきはマイナスだがとても小さく、ジャガイモを食べるのと同じくらい",["技術を使うことが不幸のいちばんの原因だった","技術を使うとすべての10代が幸せになった","10代のデータはなかった"],"35万人をこえる若者のデータで、技術を使うことが説明したのは幸福のちがいの最大約0.4%で、ジャガイモをよく食べることと同じくらいのつながりだった。"]
+  }
+});

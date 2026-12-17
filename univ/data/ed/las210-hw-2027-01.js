@@ -48,3 +48,35 @@
   TW_EDX(ID, ED, X, XJ);
   TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las210', '2027-01', {
+  "las210u3": {
+    1: ["What did Friedrich Bessel measure?","The parallax of the star 61 Cygni",["The distance to the Moon","The distance to the Sun, using the transit of Venus across its disk","The age of the Sun"],"Bessel measured the parallax of 61 Cygni in 1838: about a third of an arcsecond."]
+  },
+  "las210u6": {
+    1: ["What did Cecilia Payne conclude?","Stars are made mostly of hydrogen and helium",["Stars are made of the same mix as the Earth","Stars are made of the same mix of elements as the Earth’s crust, mostly oxygen and silicon","Stars have no elements at all"],"Payne’s spectra showed stars are mostly hydrogen and helium."]
+  },
+  "las210u9": {
+    0: ["What did Henrietta Leavitt discover?","Brighter Cepheid stars pulse more slowly, so they can measure distance",["The Andromeda Galaxy","That the Sun is a star","That the Andromeda nebula is a separate galaxy, using stars that pulse with the same rhythm"],"Leavitt found that brighter Cepheids pulse more slowly, so their rhythm gives their true brightness and distance."],
+    1: ["What did Hubble show?","The Andromeda \"nebula\" is a separate galaxy far outside the Milky Way",["The Moon has craters","Mars has water","The universe is shrinking"],"Hubble found Cepheids in Andromeda and showed it is a separate galaxy."]
+  },
+  "las210u11": {
+    2: ["What did the studies of exploding stars find?","The expansion of the universe is speeding up",["The universe has stopped expanding","The universe is shrinking","Exploding stars do not exist"],"Distant exploding stars showed the expansion is speeding up."]
+  }
+}, {
+  "las210u3": {
+    1: ["フリードリヒ・ベッセルは何をはかった？","はくちょう座61番星の視差",["月までの距離","金星が太陽の前を通るのを使った、太陽までの距離","太陽の年齢"],"ベッセルは1838年に、はくちょう座61番星の視差、約3分の1秒角をはかった。"]
+  },
+  "las210u6": {
+    1: ["セシリア・ペインは何を結論した？","星はおもに水素とヘリウムでできている",["星は地球と同じまぜ方でできている","星は地球の地殻と同じまぜ方の元素でできている。おもに酸素とケイ素","星には元素がまったくない"],"ペインのスペクトルは、星がおもに水素とヘリウムだと示した。"]
+  },
+  "las210u9": {
+    0: ["ヘンリエッタ・リーヴィットは何を見つけた？","明るいケフェイドほどゆっくりまたたくので、距離をはかれる",["アンドロメダ銀河","太陽は星であること","同じリズムでまたたく星を使って、アンドロメダ星雲が別の銀河だと示した"],"リーヴィットは、明るいケフェイドほどゆっくりまたたくと見つけた。リズムから本当の明るさと距離がわかる。"],
+    1: ["ハッブルは何を示した？","アンドロメダの「星雲」は天の川銀河のはるか外にある別の銀河だ",["月にはクレーターがある","火星には水がある","宇宙はちぢんでいる"],"ハッブルはアンドロメダにケフェイドを見つけ、別の銀河だと示した。"]
+  },
+  "las210u11": {
+    2: ["爆発する星の研究は何を見つけた？","宇宙の膨張は速くなっている",["宇宙は膨張をやめた","宇宙はちぢんでいる","爆発する星は存在しない"],"遠い爆発する星が、膨張が速まっていることを示した。"]
+  }
+});

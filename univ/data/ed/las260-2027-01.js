@@ -58,3 +58,47 @@ TW_EDQ('las260', '2027-01', {
   las260u14: [['1995年、米国の技術評価局はどうなりましたか。', '予算削減で閉じられた', ['世界最大の機関になった', 'デンマークに移った', 'コンセンサス会議を始めた']],
     ['コンセンサス会議のような方法の限界の1つはどれですか。', '時間がかかり、力の強い会社や政府が無視できる', ['ふつうの人は技術を理解できない', 'いつも完ぺきな答えを出す', '会社だけが運営する']]]
 });
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('las260', '2027-01', {
+  "las260u11": {
+    3: ["Why does the lecture mention that the B-52 bomber is planned to fly into the 2050s?","Things built long ago, software too, must be kept up for decades",["Old airplanes are always safer than new ones of any kind","Military software never needs to be changed once it works","New technology always replaces old technology very fast, usually within a few years"],"The B-52 first flew in 1952 and will fly for about a century; old systems, including their software, stay in use and need care."]
+  },
+  "las260u13": {
+    3: ["What did the factory doctor’s cat experiment show?","A cat fed factory waste developed the disease, but the company kept it quiet",["The waste was safe","The disease came from cats","Fish were not involved"],"On 7 October 1959 Hajime Hosokawa, director of the Chisso factory hospital, gave cat number 400 waste water from acetaldehyde production every day for 78 days, and it developed the disease. When he reported this, the company kept it secret and stopped his experiments. The result became public only years later, and in 1970 Hosokawa testified about it from his hospital bed."],
+    4: ["What does the second outbreak of the disease in Niigata show?","Without quick action, the same harm can happen again elsewhere",["Mercury poisoning can happen only once in each country, so the danger has passed","The first outbreak had been solved completely and quickly","Factories in Niigata were the first to report the problem"],"While the cause in Minamata was not stopped in time, a second outbreak hit Niigata; delay let the same harm repeat."]
+  },
+  "las260u4": {
+    3: ["What did Clair Patterson show?","Lead levels in the environment and in people had risen enormously",["Lead was safe in small amounts","Gasoline did not contain lead","CFCs damaged the ozone layer"],"Using ultra-clean laboratory methods, the geochemist Clair Patterson showed in 1965 that lead in modern people and environments was hundreds of times above pre-industrial levels, mostly from human activity. This overturned the industry claim that body lead was \"normal and safe\"."]
+  },
+  "las260u9": {
+    4: ["What did a study find about pulse oximeters?","They missed dangerously low oxygen about three times as often in Black patients",["They worked equally well for everyone","They measured blood sugar","They were calibrated on women only"],"Sjoding and colleagues (2020) compared fingertip pulse oximeter readings with arterial blood tests and found that Black patients had nearly three times the frequency of hidden low oxygen that the oximeter missed, compared with White patients. The devices had been calibrated mostly on lighter-skinned volunteers; the FDA has since issued draft guidance on testing across skin tones."]
+  },
+  "las260u10": {
+    4: ["What happened after the Asilomar meeting?","The NIH turned its ideas into official guidelines and the pause ended",["All genetic research was banned forever","The public voted on each experiment","Nothing changed"],"In June 1976 the US National Institutes of Health issued Guidelines for Research Involving Recombinant DNA Molecules based on the Asilomar recommendations. With rules for containment in place, the voluntary pause ended and research resumed."]
+  },
+  "las260u12": {
+    4: ["What did the European Union decide?","USB-C as the common charging port for new phones",["A single plug type for all homes","One electricity frequency for Europe","A ban on wireless charging"],"Directive (EU) 2022/2380 required USB-C as the common charging port for phones, tablets, cameras and similar devices sold in the EU from 28 December 2024, and for laptops from 28 April 2026. The Commission expects it to cut electronic waste and save consumers at least €250 million a year on unnecessary chargers."]
+  }
+}, {
+  "las260u11": {
+    3: ["この講が、B-52爆撃機が2050年代まで飛ぶ予定だとふれるのはなぜ？","昔つくったものは、ソフトも含めて何十年も手入れが要るから",["古い飛行機は、どんな新しい飛行機よりいつも安全だから","新しい技術は、たいてい数年のうちに、古い技術をすぐに追い出してしまうから","新しい技術は、いつも古い技術をすぐに追い出すから"],"B-52は1952年に初めて飛び、約100年使われる。古いしくみはソフトも含めて使われ続け、手入れが要る。"]
+  },
+  "las260u13": {
+    3: ["工場の医師のネコの実験は、何を示しましたか。","工場の排水をあたえたネコが発病したが、会社はそれを伏せた",["排水は安全だった","病気はネコから来た","魚は関係なかった"],"1959年10月7日、チッソの工場の病院の院長、細川一は、ネコの400号にアセトアルデヒドをつくるときの排水を78日間毎日あたえ、ネコは発病した。報告すると、会社はこれを秘密にし、実験を止めさせた。結果が公になったのは何年もあと。1970年、細川は病院のベッドからこのことを証言した。"],
+    4: ["新潟での2度目の発生は何を示す？","すぐに手を打たないと、同じ害がほかの場所でもくり返される",["水銀の中毒は、1つの国で1度しか起こらない","最初の発生は、すばやく完全に解決されていた","新潟の工場が、水俣より先に問題を国に知らせていて、もう解決していたから"],"水俣で原因が早く止められないうちに、新潟でも発生した。おくれが、同じ害をくり返させた。"]
+  },
+  "las260u4": {
+    3: ["クレア・パターソンは何を示しましたか。","環境と人の体の鉛が、ものすごく増えていた",["少しの鉛は安全だ","ガソリンに鉛は入っていない","フロンがオゾン層をこわした"],"とてもきれいな実験室のやり方で、地球化学者クレア・パターソンは1965年に、今の人と環境の鉛が、産業革命の前の水準の何百倍も多く、ほとんどが人の活動から来ていると示した。これは、体の鉛は「ふつうで安全」という業界の主張をくつがえした。"]
+  },
+  "las260u9": {
+    4: ["この講の研究は、パルスオキシメーターについて何を見つけましたか。","危険な低酸素を、黒人の患者では約3倍見のがしていた",["だれにでも同じようによくはたらいた","血糖をはかっていた","女性だけで調整されていた"],"シオディングら（2020年）は、指先のパルスオキシメーターの値を動脈の血の検査とくらべ、黒人の患者では、オキシメーターが見のがすかくれた低い酸素が、白人の患者の約3倍の頻度で起きると見つけた。機器はおもに肌の色の明るいボランティアで合わせられていた。米国食品医薬品局はその後、肌の色ごとの試験についての指針の案を出した。"]
+  },
+  "las260u10": {
+    4: ["アシロマ会議のあと、何が起きましたか。","NIHがその考えを公式の指針にし、一時停止が終わった",["遺伝子研究が永遠に禁じられた","市民が実験ごとに投票した","何も変わらなかった"],"1976年6月、米国国立衛生研究所は、アシロマの勧めをもとに「組換え DNA 分子の研究の指針」を出した。閉じこめの決まりができて、自分たちで決めた休止が終わり、研究が再開した。"]
+  },
+  "las260u12": {
+    4: ["ヨーロッパ連合は何を決めましたか。","新しい電話の共通の充電口をUSB-Cにする",["すべての家のプラグを1種類にする","ヨーロッパの周波数を1つにする","ワイヤレス充電を禁じる"],"EU の指令2022/2380は、EU で売られる電話・タブレット・カメラなどに2024年12月28日から、ノートパソコンに2026年4月28日から、共通の充電の口として USB-C を求めた。欧州委員会は、これで電子ごみが減り、消費者がいらない充電器に使うお金を毎年少なくとも2億5000万ユーロ節約すると見こむ。"]
+  }
+});

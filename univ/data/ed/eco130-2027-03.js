@@ -627,3 +627,45 @@
   TW_EDX(ID, ED, pick('x'), pick('xj'));
   TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 人物・年代を思い出すだけの問いを、中身を問う問いに（2026-12-17 ひびき「人物とか年代はそんな大事ではないことがある。内容が」）。
+// 答えが人名・年のものは中身の問いに書きかえ、問いの文に年がついているだけのものは年を消す（年そのものが要点・計算の問いはそのまま）。前の版の学生には前の問い
+TW_EDR('eco130', '2027-03', {
+  "lbt2": {
+    0: ["What problem did the Bitcoin paper set out to solve?","Paying each other directly online, with no bank in the middle",["Making online payments faster by adding more banks","Printing paper money that nobody can ever copy, even with the best machines","Letting governments track every payment people make"],"The nine-page paper described direct peer-to-peer payments, with a shared public record protected by computing power instead of a bank."]
+  },
+  "lbt12": {
+    1: ["The first bitcoin ETF applications came years before any were approved. What does this long wait show?","Regulators were slow to accept bitcoin and had to explain each refusal",["Nobody at all wanted to own bitcoin until very recently, so there was no demand","Funds that trade on stock markets did not exist before then","Bitcoin could not legally be bought anywhere until then"],"The regulator rejected applications for years; after a court said one rejection was not properly explained, spot ETFs were approved."]
+  },
+  "lbt7": {
+    1: ["What happened to Mt. Gox?","It collapsed, saying about 850,000 bitcoins were missing.",["It became a government bank.","It doubled all customers’ coins.","It moved to the Moon."],"Mt. Gox’s security was poor; coins were stolen over a long time, and in 2014 it collapsed saying about 850,000 bitcoins were missing."]
+  },
+  "lbt11": {
+    0: ["What did El Salvador do?","Made bitcoin legal tender alongside the US dollar",["Banned bitcoin completely","Created its own new cryptocurrency","Stopped using the US dollar"],"In September 2021, El Salvador made bitcoin legal tender alongside the US dollar, the first country to do so."]
+  },
+  "lbt13": {
+    1: ["What happened to TerraUSD and Luna?","They fell to almost nothing within days.",["They became official money in Korea.","Their prices stayed perfectly stable.","They were bought by a central bank."],"TerraUSD relied on computer rules and a sister token, Luna; when people rushed to sell in May 2022, both fell to almost nothing within days."]
+  },
+  "lbt14": {
+    0: ["What did Peter Shor show?","A large quantum computer could solve the math behind these signatures.",["Bitcoin cannot be broken by any computer.","Quantum computers already control bitcoin.","Private keys are not needed."],"In 1994, Peter Shor showed that a large enough quantum computer could solve the kind of math problem behind Bitcoin’s signatures."]
+  }
+}, {
+  "lbt2": {
+    0: ["ビットコインの論文が解こうとした問題は？","銀行を通さずに、ネットで直接お金を送り合うこと",["銀行をふやして、ネットの支払いを速くすること","だれにもまねできない、特別な紙のお金を印刷すること","政府がすべての支払いを見られるようにすること"],"9ページの論文は、銀行のかわりに計算の力で守る共通の記録を使い、人どうしが直接払うしくみを示した。"]
+  },
+  "lbt12": {
+    1: ["ビットコイン ETF の申請から、認められるまでに何年もかかった。この長い待ちが示すのは？","規制する機関は慎重で、断る理由をきちんと説明する必要があった",["最近まで、ビットコインをほしがる人はまったくいなかった","株の市場で売り買いできる基金というものが、それまで1つもなかった","それまで、ビットコインはどこでも法律で買えなかった"],"機関は何年も断り続けたが、裁判所が「断る理由の説明が足りない」と判断したあと、現物 ETF が認められた。"]
+  },
+  "lbt7": {
+    1: ["Mt.Gox に何が起きた？","約85万ビットコインがなくなったと発表して破たんした。",["政府の銀行になった。","お客全員のコインを2倍にした。","月に移った。"],"Mt.Gox の安全はお粗末で、長いあいだコインがぬすまれ、2014年に約85万ビットコインがないと言って破たんした。"]
+  },
+  "lbt11": {
+    0: ["エルサルバドルは何をした？","アメリカ・ドルとならんで、ビットコインを法定通貨にした",["ビットコインを完全に禁止した","自分の新しい暗号資産を作った","アメリカ・ドルを使うのをやめた"],"2021年9月、エルサルバドルは、アメリカ・ドルとならんでビットコインを法定通貨にした。そうした最初の国。"]
+  },
+  "lbt13": {
+    1: ["テラUSD とルナに何が起きた？","数日のうちにほとんどゼロになった。",["韓国の正式なお金になった。","値段が完全に安定したままだった。","中央銀行が買い取った。"],"テラUSD は、コンピュータの決まりと、姉妹のトークンのルナにたよった。2022年5月に売りが殺到すると、どちらも数日でほとんどゼロになった。"]
+  },
+  "lbt14": {
+    0: ["ピーター・ショアは何を示した？","大きな量子コンピュータなら、署名の裏の数学を解けること。",["ビットコインはどのコンピュータにもこわせないこと。","量子コンピュータがすでにビットコインを動かしていること。","秘密鍵はいらないこと。"],"1994年、ピーター・ショアは、十分に大きな量子コンピュータなら、ビットコインの署名の裏にある種類の数学の問題を解けると示した。"]
+  }
+});

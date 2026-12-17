@@ -825,3 +825,26 @@
   Object.entries(D).forEach(([u, v]) => { map[u] = Object.assign({}, v.f, { hw: { rd: v.rd, px: v.px, pm: PM }, hwj: { rd: v.rdj, px: v.pxj, pm: PM } }); });
   TW_EDF(ID, ED, map); TW_EDR(ID, ED, pick('r'), pick('rj')); TW_EDW(ID, ED, pick('w'), pick('wj')); TW_EDX(ID, ED, pick('x'), pick('xj')); TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 2026-12-17 中身を問う問いに書きかえた問い（前の版で入れた）を、この版の「なぜ」・ちがう答えの書きかえのあとにもどす（この版の書きかえは前の問い向けだった）
+TW_EDR('las150', '2027-04', {
+  "las150u4": {
+    3: ["What does \"the press tells people what to think about\" mean?","News may not change views, but it sets which issues seem important",["The news decides exactly what each reader believes about every issue","Readers ignore which topics the news covers and choose their own","Only opinion columns, not news stories, can affect what people think"],"This is agenda setting: later, voters’ top issues were found to match how much the media covered them."]
+  },
+  "las150u8": {
+    3: ["According to the lecture, what is new about deepfakes compared with older fakes?","The cost and speed of making them, not the kind of trick",["For the first time, pictures can be made to lie at all","Anyone who looks closely at the picture can spot them very easily","They can be made only as still photos, not as videos"],"Fakes are old (like the Moon Hoax); deepfakes changed how cheap and fast they are, not what kind of thing they are."]
+  },
+  "las150u10": {
+    3: ["What is the worry behind the \"filter bubble\"?","Personalized feeds may show people only views they already hold",["Search engines may stop working when too many people use them","People may see so many views that they cannot decide anything","News sites may charge readers much more to see opinions they disagree with"],"Pariser argued that personalization would hide other views without people knowing; later studies found people’s own clicks mattered more."]
+  }
+}, {
+  "las150u4": {
+    3: ["「新聞は、人に何について考えるかを教える」とはどういう意味？","意見は変えなくても、どの問題が大事に見えるかを決める",["読む人一人ひとりが何を信じるかを、そのまま決める","読む人は、ニュースがどの話題をあつかうかを気にしない","ニュースではなく、意見のらんだけが人の考えに影響する"],"これが議題設定：のちに、有権者が大事と思う問題の順位は、メディアの取り上げ方とほぼ一致するとわかった。"]
+  },
+  "las150u8": {
+    3: ["この講によると、ディープフェイクが昔のにせものと比べて新しいのは？","トリックの種類ではなく、作る費用と速さ",["画像が、はじめてうそをつけるようになったこと","よく見れば、だれでもかんたんに見ぬけること","動画ではなく、写真でしか作れないこと"],"にせものは昔からある（月のでっちあげ記事など）。変わったのは種類ではなく、安さと速さ。"]
+  },
+  "las150u10": {
+    3: ["「フィルターバブル」の心配とは？","自分向けに選ばれた画面で、もう持っている意見ばかり見ること",["使う人が多すぎて、検索エンジンが重くなり、まったく動かなくなること","いろいろな意見を見すぎて、何も決められなくなること","反対の意見を読むのに、ずっと高いお金がかかること"],"パリサーは、自分向けの選びわけが、知らないうちにほかの意見をかくすと考えた。のちの研究では本人のクリックのほうが大きかった。"]
+  }
+});
