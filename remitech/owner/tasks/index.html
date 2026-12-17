@@ -265,6 +265,11 @@ html[lang="ko"] .ana .logf label.jc.auto::after{content:"자동"}
 .fol .cl li.cr .ct{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .fol .cl li.cr .ce{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
 .fol .cl li.cr .rbb{padding:3px 8px;font-size:12px}
+/* 実際を色で：返した＝緑・反応あり＝黄・なし＝灰。答えが入ったら他のボタンは薄く（2026-12-17 remitech「そのかたちにしてみよ」） */
+.fol .cl li.cr .rb:has([aria-pressed="true"]) .rbb:not([aria-pressed="true"]){opacity:.4}
+.fol .cl li.cr.r-fb{background:color-mix(in srgb,#2E8B57 9%,transparent)}
+.fol .cl li.cr.r-lb{background:color-mix(in srgb,#C9A227 10%,transparent)}
+.fol .cl li.cr.r-none{background:color-mix(in srgb,var(--muted) 6%,transparent)}
 .fol .cl li.cr>form{grid-column:1/-1;margin:4px 0 6px}
 .fol .cl .rnd-edit-slot:not(:empty){padding:6px 0}
 @media (max-width:640px){
@@ -702,12 +707,12 @@ function showSub() {
   }
   if (lk) drawLikes();
   if (cf) drawConfirm(true);
-  if (an) import('./like-log.js?v=9').then((m) => m.drawAnalysis(true));
-  if (ll) import('./like-log.js?v=9').then((m) => m.drawLog(true));
-  if (fo) import('./like-log.js?v=9').then(() => import('./follow-log.js?v=10')).then((m) => m.drawWork(true));
-  if (fa) import('./like-log.js?v=9').then(() => import('./follow-log.js?v=10')).then((m) => m.drawAnalysis(true));
-  if (fl) import('./like-log.js?v=9').then(() => import('./follow-log.js?v=10')).then((m) => m.drawLog(true));
-  if (fc) import('./like-log.js?v=9').then(() => import('./follow-log.js?v=10')).then((m) => m.drawCheck(true));
+  if (an) import('./like-log.js?v=10').then((m) => m.drawAnalysis(true));
+  if (ll) import('./like-log.js?v=10').then((m) => m.drawLog(true));
+  if (fo) import('./like-log.js?v=10').then(() => import('./follow-log.js?v=11')).then((m) => m.drawWork(true));
+  if (fa) import('./like-log.js?v=10').then(() => import('./follow-log.js?v=11')).then((m) => m.drawAnalysis(true));
+  if (fl) import('./like-log.js?v=10').then(() => import('./follow-log.js?v=11')).then((m) => m.drawLog(true));
+  if (fc) import('./like-log.js?v=10').then(() => import('./follow-log.js?v=11')).then((m) => m.drawCheck(true));
 }
 // ---- 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）----
 // 投稿管理（ハブの /posts。ログインした人だけ読める）にその日のそのSNSのリプライ文がない日は、ダッシュボードで非アクティブ（灰色の点線、小さく「企画なし」）にし、
@@ -756,7 +761,7 @@ setTimeout(loadNoPlan, 800);
 setInterval(() => { if (!document.hidden && Date.now() - NP_AT > 10 * 60000) loadNoPlan(); }, 60000);
 f.addEventListener('load', () => { try { f.contentWindow?.lkNoPlanSet?.(); } catch {} });
 // いいね分析の記録用（likeLog.add など）は、どのタブでも使えるように読んでおく
-import('./like-log.js?v=9').catch(() => {});
+import('./like-log.js?v=10').catch(() => {});
 // ⓘ：押すと色の意味、もう一度か外を押すと閉じる
 { const ib = document.getElementById('infoBtn'), ip = document.getElementById('infoPop');
   const setI = (on) => { ip.hidden = !on; ib.setAttribute('aria-expanded', on); };

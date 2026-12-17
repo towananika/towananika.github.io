@@ -346,6 +346,8 @@ export function renderLogSection(el, docs, opts) {
   const projKeys = Object.keys(PROJ);
   const filterVal = opts.filter || 'all';
   const stateVal = opts.stateFilter || 'all';
+  // どこで（SNS）は列にせず絞り込みで分ける（2026-12-17 remitech「そのかたちにしてみよ」＝5W1Hの順）
+  const chVal = opts.chFilter || 'all', chOk = (ch) => chVal === 'all' || chVal === (ch === 'IG' ? 'IG' : 'X');
   const today = kstDay(), due = kstDay(Date.now() - CHECK_DAYS * 864e5);
 
   // プロジェクト別の絞り込み後の全アイテムから「確認待ち」「未確認」数を集計
@@ -353,14 +355,15 @@ export function renderLogSection(el, docs, opts) {
   for (const [p, doc] of docs) {
     if (filterVal !== 'all' && filterVal !== p) continue;
     for (const d of doc.days || []) for (const r of d.rounds || []) for (const it of r.items || []) {
-      if (!filterFn(it) || it.res) continue;
+      if (!filterFn(it) || it.res || !chOk(r.ch)) continue;
       unresCnt++;
       if (d.date <= due) dueCnt++;
     }
   }
 
   const filt = `<div class="anaf" role="group" aria-label="${tr('プロジェクト', '프로젝트')}">${[['all', tr('すべて', '전체')], ...projKeys.map((p) => [p, PROJ[p]])].map(([k, l]) => `<button type="button" data-lf="${esc(k)}" aria-pressed="${filterVal === k}">${esc(l)}</button>`).join('')}</div>` +
-    `<div class="anaf" role="group" aria-label="${tr('状態', '상태')}">${[['all', tr('全件', '전체')], ['due', `${tr('確認待ち（7日経過）', '확인 대기(7일 경과)')}${dueCnt ? ' ' + dueCnt : ''}`], ['unres', `${tr('未確認', '미확인')}${unresCnt ? ' ' + unresCnt : ''}`]].map(([k, l]) => `<button type="button" data-sf="${esc(k)}" aria-pressed="${stateVal === k}">${esc(l)}</button>`).join('')}</div>`;
+    `<div class="anaf" role="group" aria-label="${tr('状態', '상태')}">${[['all', tr('全件', '전체')], ['due', `${tr('確認待ち（7日経過）', '확인 대기(7일 경과)')}${dueCnt ? ' ' + dueCnt : ''}`], ['unres', `${tr('未確認', '미확인')}${unresCnt ? ' ' + unresCnt : ''}`]].map(([k, l]) => `<button type="button" data-sf="${esc(k)}" aria-pressed="${stateVal === k}">${esc(l)}</button>`).join('')}</div>` +
+    (opts.onChFilter ? `<div class="anaf" role="group" aria-label="SNS">${[['all', tr('全SNS', '전체 SNS')], ['X', 'X'], ['IG', 'Instagram']].map(([k, l]) => `<button type="button" data-cf="${esc(k)}" aria-pressed="${chVal === k}">${esc(l)}</button>`).join('')}</div>` : '');
 
   // タグ・やり方の入力候補（datalist）
   const tagSet = new Set(), stratSet = new Set();
@@ -413,6 +416,7 @@ export function renderLogSection(el, docs, opts) {
   for (const [p, doc] of docs) {
     if (filterVal !== 'all' && filterVal !== p) continue;
     for (const d of doc.days || []) for (const r of d.rounds || []) {
+      if (!chOk(r.ch)) continue;
       const its = (r.items || []).map((it, idx) => ({ ...it, _idx: idx })).filter((it) => filterFn(it) && stateMatch(d.date, it));
       if (its.length) rounds.push({ p, date: d.date, r, its });
     }
@@ -445,7 +449,7 @@ export function renderLogSection(el, docs, opts) {
           // 表示は yy/mm/dd 00:00（2026-12-17 remitech「時刻を日付に変更　表示方式は　yy/mm/dd 00:00」）
           const yd = (d) => d.slice(2).replace(/-/g, '/'), at = it.ft || it.lt, tm = at ? `${yd(kstDay(Date.parse(at)))} ${hm(at)}` : yd(date) + (r.slot ? ' ' + esc(r.slot) : '');
           // 列は起きた順（2026-12-17 remitech「行見出しの順番をわかりやすく」）：日付→相手→判断→見込み→実際→編集
-          return `<li data-idx="${it._idx}" class="cr">` + `<span class="ct${at ? '' : ' ap'}"${at ? '' : ` title="${tr('回の時刻（この相手の時刻は記録なし）', '회차 시각(이 상대의 시각은 기록 없음)')}"`}>${tm}</span>` + `<a class="ac" href="${esc(profUrl(r.ch, it.acct))}" target="_blank" rel="noopener"${tip ? ` title="${esc(tip)}"` : ''}>${esc(it.acct)}</a>` +
+          return `<li data-idx="${it._idx}" class="cr${curRes ? ' r-' + curRes : ''}">` + `<span class="ct${at ? '' : ' ap'}"${at ? '' : ` title="${tr('回の時刻（この相手の時刻は記録なし）', '회차 시각(이 상대의 시각은 기록 없음)')}"`}>${tm}</span>` + `<a class="ac" href="${esc(profUrl(r.ch, it.acct))}" target="_blank" rel="noopener"${tip ? ` title="${esc(tip)}"` : ''}>${esc(it.acct)}</a>` +
             `<span class="cj">${ch.tags || (it.why ? '' : '<span class="no">—</span>')}${it.why ? `<span class="cw" title="${esc(it.why)}">${esc(it.why)}</span>` : ''}</span>` +
             (typeof it.est === 'number' ? `<span class="ce">${it.est}%</span>` : typeof it.pred === 'number' ? `<span class="ce pv" title="${tr('記録したときのAIの予測', '기록할 때 AI 예측')}">${it.pred}%</span>` : '<span class="ce">—</span>') +
             J.result(x, curRes, canCheck) +
@@ -501,6 +505,8 @@ export function renderLogSection(el, docs, opts) {
       if (fb) { opts.onFilter(fb.dataset.lf); return; }
       const sb = e.target.closest('button[data-sf]');
       if (sb) { opts.onStateFilter?.(sb.dataset.sf); return; }
+      const cb = e.target.closest('button[data-cf]');
+      if (cb) { opts.onChFilter?.(cb.dataset.cf); return; }
       const btn = e.target.closest('button[data-act]');
       if (!btn) return;
       const act = btn.dataset.act;
