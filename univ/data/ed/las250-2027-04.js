@@ -1029,3 +1029,238 @@ TW_EDR('las250', '2027-04', {
     3: ["コダックの話が、イノベーションのジレンマの代表例とされるのはなぜ？","早くデジタルカメラを作ったのに、もうかるフィルムにとどまったから",["手おくれになるまで、デジタルカメラのことを知らなかったから","フィルムを安く売りすぎて、働く人に給料を払えなくなったから","フィルムを何年も安く売りすぎて、たくさんの働く人に給料を払えなくなったから"],"コダックは早くデジタルカメラを作ったが、フィルムのもうけが大きく、変化を先に進めなかった。のちに破産を申請した。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las250', '2027-04', {
+  "las250u1": { q: {
+    0: "Managers enjoy giving orders, so they build companies to have more people working directly under their command",
+    1: "Freelancers are always better designers than employees, because people who work alone care more about their own name and always try harder on each job they get",
+    2: "The first paper money printed in Europe for trade",
+    3: "The tax that a company pays on its profits at the end of every business year"
+  }, x: {
+    0: "Why governments tax the profits of firms at all, when the profits could instead be given to the workers who made them, and why some taxes are very large",
+    1: "They are not allowed to pay dividends, so shareholders lose interest in the company and stop checking its accounts",
+    2: "Neither of them wrote about companies at all: Smith wrote only about pins and markets, and Coase wrote only about radio and lighthouses, so any sentence linking the two of them to the firm would be misleading to visitors"
+  } },
+  "las250u2": { q: {
+    1: "More people apply for each job, but just as many quit as before, and the work is done no better than it was, so the extra pay is simply a cost",
+    2: "Workers were paid in company coins that could be spent only at Ford’s own stores",
+    4: "It stopped making cars and moved into building tractors only"
+  }, x: {
+    0: "As a wage set by the government for all car makers in Michigan, which Ford said he had to follow even though he did not agree with the new law at all",
+    1: "About 14,000 in both years, because the company kept exactly the same number of workers and nobody ever left the factory"
+  } },
+  "las250u3": { q: {
+    0: "They are exactly the same thing: being more efficient than rivals is itself the whole of a company’s strategy",
+    1: "Because no other planes existed that were small enough for its short routes",
+    4: "Do every activity a little faster by sleeping less, so that she can keep the drama club, the job, the language exchange and the book club all at once without giving up any of them"
+  }, x: {
+    1: "A mountain, because it never moves and stands firm against every attack, as tactics should hold one strong position and wait for the enemy to come and break against it"
+  } },
+  "las250u4": { q: {
+    0: "Kodak had no engineers who understood electronics, so it could not build a digital camera",
+    1: "Professional users will never change their software, because they have spent years learning it, so the cheap new program will stay a toy for students forever",
+    2: "Companies cannot hire enough engineers, so they cannot build the new technology in time",
+    4: "They ban new technology inside the company so that old products are always protected"
+  }, x: {
+    0: "Built into a phone with a touch screen, taking colour photos of several megapixels that could be sent by email",
+    1: "To sell film to customers at a lower price than any other shop"
+  } },
+  "las250u5": { q: {
+    0: "Punish the bakers whose cakes burn, and give a bonus to the bakers whose cakes pass the final inspection at the end of the day",
+    1: "To take longer breaks whenever they felt tired during the shift",
+    2: "Opened its first factory there and held a large party for all of its employees and their families",
+    4: "To burn all phones at once and then close the factory in Frankfurt for good"
+  }, x: {
+    0: "Accuracy fell, but the company saved money, because fewer women did the same work for lower wages and for longer hours each day than before",
+    1: "\"Create constancy of purpose\", by keeping the same goals for the company for many years at a time without change"
+  } },
+  "las250u6": { q: {
+    0: "They were careless and made more mistakes than the other teams did",
+    1: "A rule that every worker must wear a safety helmet at all times in the building",
+    3: "The hospital no longer has any errors that matter, because the warnings have made every nurse much more careful at work",
+    4: "By lowering all standards so that nobody can ever fail and nobody feels any pressure at all at work"
+  }, x: {
+    1: "Managers had to prove that the engineers were wrong, using the clear images of the foam damage that the engineers had already taken during the flight and sent up to them"
+  } },
+  "las250u7": { q: {
+    0: "Rules about cleaning the office and washing hands, which keep the workplace healthy",
+    1: "A bigger office, a nicer company car and a higher salary every single year",
+    2: "Even more pay and a bigger office for everyone",
+    3: "Ask teachers which students seem motivated in class, and then count how many of those students got high grades at the end of the school year, comparing them with the rest of the class",
+    4: "Dissatisfaction rises, because workers want even more pay"
+  }, x: {
+    0: "She hated the work and wanted only higher pay, and she told him that she counted every minute until the end of the day and that the work was the same boring thing all the time",
+    1: "It fell to almost zero, the lowest level ever recorded since the survey first began"
+  } },
+  "las250u8": { q: {
+    0: "IBM only hired people of one nationality, so the answers came out the same in every country it worked in",
+    1: "The distance between the offices of managers and workers in a building",
+    3: "How much people earn and how much of it they save for their own families each year",
+    4: "Blame national culture and change nothing, since the habits of juniors cannot be changed by any amount of training"
+  }, x: {
+    0: "He never spoke at all during the approach, so the report said that no earlier response could have been expected from him or from any other crew member, and that nothing could have saved the plane",
+    1: "It said the other crew members were asleep during the approach, so they could not have noticed anything at all, and that the captain alone was flying the plane that night without any help from anyone"
+  } },
+  "las250u9": { q: {
+    0: "Customers had asked for a new name and a new can design, and the company simply listened to them",
+    1: "New Coke was sold only in Japan, so American customers could not buy it at all in their own shops",
+    3: "They thanked the company and bought more of the new drink than they had bought before"
+  }, x: {
+    0: "One week, from 23 April to 30 April 1985; nobody called the hotline at all during that time, so the company did not need to change its plans for the summer",
+    1: "Repetition never has any effect on memory, so an advertisement should be shown only once to save the money that every extra showing costs the company"
+  } },
+  "las250u10": { q: {
+    0: "The store will pay too early, before the goods are even ready to be delivered to its shops"
+  }, x: {
+    0: "An old family name that customers know, without which nobody will trust a merchant",
+    1: "Never keep any savings, because money in the bank loses value every year; spend all of your income each year and simply borrow from friends when needed"
+  } },
+  "las250u11": { q: {
+    1: "Ask friends whether they like the idea, and stop there if most of them say yes, then rent a shop and buy all of the tools before the first customer arrives",
+    2: "It sold the company first and then let the buyer decide what to build"
+  }, x: {
+    0: "That the demo video was much too long and boring, and that nobody would ever watch more than the first minute of it before closing the page",
+    1: "A program that removes old software automatically from a laptop, which the founders sold alongside Stripe to their very first business customers"
+  } },
+  "las250u12": { q: {
+    0: "A sudden rise in the sales of whips in one region of a country after a popular film",
+    1: "Run more price promotions on bread, so that the shops order larger amounts from the supplier",
+    2: "It never changes its designs, so it can make very large batches a full year in advance",
+    3: "Babies use diapers very unevenly from one week to the next, so demand jumps"
+  }, x: {
+    0: "Demand for equipment falls, because firms with growing sales need fewer machines to keep up with the orders, and they can keep their old machines running for longer",
+    1: "Playing video games during work hours, which slows down the ordering staff in every company and causes long delays across the whole supply chain, from the shop to the factory"
+  } },
+  "las250u13": { q: {
+    0: "Managers should ignore laws whenever breaking them would bring in more money for the owners",
+    1: "Only competitors matter, so a company should watch its rivals and nothing else in the market",
+    2: "Blame the customers for not checking the jars before using them, and keep the product on the shelves to avoid any cost",
+    3: "A law against product recalls by any company in the United States",
+    4: "It never recovered, and the brand was later sold off"
+  }, x: {
+    0: "Wealth has no duties at all: a rich man should keep his whole fortune for his own family and leave all of it to his children when he dies, as his father did before him",
+    1: "A package that can be recycled after use, made of paper or glass instead of plastic, so that it does less harm to the environment and costs less to throw away"
+  } },
+  "las250u14": { q: {
+    1: "It made playing cards and then became a famous video game company in Kyoto",
+    2: "Stop making tofu and open a phone shop, since tofu sales are falling and phones sell well in every town, so the family can start again with a new business",
+    3: "It stopped making games and went back to selling rice and noodles only"
+  }, x: {
+    1: "The firms were all losing money, and most of them said they planned to close within the next few years, because none of their children wanted to take over the family business",
+    2: "Yes: every shinise refuses every new opportunity, and Nintendo is an exception only because it is not a real shinise at all, so the student’s claim fits all of this unit’s sources"
+  } }
+}, {
+  "las250u1": { q: {
+    0: "市場では値段をつけることができないので、会社の中で上の人が値段を決め、すべての仕事を命令で組み立てるしかないから",
+    1: "フリーのデザイナーはいつも社員よりうまい。ひとりで働く人は自分の名前を大事にするので、どの仕事にもずっと力を入れ、質の高い作品を出すから",
+    3: "仕事に使う原料の値段と、それを工場で加工するための機械の費用"
+  }, x: {
+    0: "なぜお金のない国があるのか、そしてなぜ国によって会社にかける税がこんなに大きくちがうのか、という疑問。そこから税の研究を始めた",
+    1: "株主が仕事をしすぎて、取締役のかわりに毎日の決定をしてしまい、会社がまとまらなくなるから",
+    2: "二人とも会社について書いていない。スミスは市場とピンの工場のことだけを書き、コースはラジオの電波と灯台のことだけを書いたので、二人を会社のことで結ぶ一文はどれも、博物館に来た人をまどわせてしまう"
+  } },
+  "las250u2": { q: {
+    0: "政府がその年に法律で命じ、すべての工場に同じ日給を求めたから",
+    1: "応募はふえたが、やめる人の数は前と同じで、仕事の質も変わらず、上乗せの給料はただ費用がふえただけになった"
+  }, x: {
+    0: "政府がすべての車の会社に決めた給料で、フォードは賛成していなかったが、法律なのでしたがったと説明している",
+    1: "どちらの年も約1万4000人。会社は同じ人数を保ち、やめる人がほとんどいなかったので、ふやす必要もなかった"
+  } },
+  "las250u3": { q: {
+    0: "まったく同じもので、ライバルより効率がよいことが、そのまま戦略のすべてになる",
+    1: "乗客が頼んだから。同じ機体のほうが安心できると多くの人が言った",
+    2: "特許で守られていて、ほかの航空会社はそのしくみを法律で使えなかったから",
+    3: "客がそう求めたからで、静かに休みたい人が多かったため",
+    4: "すべての道を残すために、毎月目標を変え、演劇部もアルバイトも言語交換も読書会も少しずつ続けて、やめるものは何も決めないでおく"
+  }, x: {
+    1: "山：決して動かず、どんな攻撃にもたえる。戦い方も、強い場所を1つだけ守りつづけ、敵がそこへ来てくだけるのを、ただじっと待つべきだから"
+  } },
+  "las250u4": { q: {
+    0: "デジタルカメラは国の法律で禁じられていて、コダックは売ることができなかった",
+    1: "プロは決してソフトを変えない。長い年月をかけて使い方を覚えたので、安い新しいソフトはずっと学生のおもちゃのままで、大手の会社は何も心配しなくてよい",
+    2: "会社が技術者を十分にやとえないので、新しい技術を作るのが間に合わないこと"
+  }, x: {
+    0: "タッチ画面の電話に組みこまれていて、何メガピクセルものカラーの写真をとり、メールで送れた"
+  } },
+  "las250u5": { q: {
+    2: "最初の工場を開き、社員とその家族のために、町で大きなお祝いの会を開いた",
+    4: "すべての電話を燃やし、フランクフルトの工場を閉じること"
+  }, x: {
+    0: "仕事が単純すぎて、何も変わらなかった。人数も正確さも給料も1日の時間も、しくみを変える前とほとんど同じままで、テイラーは失敗だったと書いた",
+    1: "「仕事の中で訓練する」：働きながら、上の人が毎日そばについてやり方を教える"
+  } },
+  "las250u6": { q: {
+    0: "不注意で、ほかのチームより本当に多くのまちがいをしていたから",
+    3: "病院には、もう大事なまちがいがない。警告のおかげで、看護師がみなずっと注意深くなり、まちがいそのものが半分になったから",
+    4: "基準をすべて下げて、だれも失敗しないようにし、注意もしないこと"
+  }, x: {
+    0: "段階ごとにくわしくなり、上の人ほど細かいデータまでよく知るようになる",
+    1: "決定は自動だったので、だれも何も証明しなくてよかった。コンピューターがすべてを決め、管理者も技術者もそれをただ見ているだけだった"
+  } },
+  "las250u7": { q: {
+    0: "職場の色と、机の上をきれいにしておく決まり",
+    1: "きびしい監督と、決まりを守らせるための罰と罰金",
+    2: "さらに給料を上げ、オフィスをもっと広くすること",
+    3: "学校を1〜10で1回だけ評価してもらい、その平均点を学年ごとにくらべて、いちばん点の高い学年と低い学年を調べ、その差を表にまとめる"
+  }, x: {
+    0: "ほかの仕事のしかたを思い出せなくなったと言い、毎日の仕事はただつらいだけで、何の楽しみも変化もないと話した。早くやめたいと言った",
+    1: "約50%に上がり、調査が始まってからもっとも高くなった。ほとんどどの国でも上がった"
+  } },
+  "las250u8": { q: {
+    0: "みんなが同じ答えだったので、国ごとのちがいがまったくないことを、はっきり示せたから",
+    1: "会社の管理職の数と、ふつうの社員の数とのあいだの割合のこと",
+    3: "どれだけかせぐか、そしてそれを家族や親せきとどのように分けるか",
+    4: "国の文化のせいにして、何も変えない。若い人の習慣は訓練ではまったく変わらないので、すべて上の医師の判断にまかせる"
+  }, x: {
+    0: "進入のあいだ、一度も話さなかった。だから、もっと早い対応は、だれにも期待できず、何をしても助からなかったと報告は言った",
+    1: "ほかの乗員はねむっていたと言った。だから何も気づくことができず、その夜は機長がひとりで飛行機を飛ばしていて、だれも助けることができなかったと、はっきり説明した"
+  } },
+  "las250u9": { q: {
+    0: "砂糖が高くなりすぎたので、甘さを大きくへらした新しい処方にするしかなかったから",
+    3: "会社に感謝の手紙を送り、新しい味を前よりずっと多く買うようになった"
+  }, x: {
+    0: "1週間（1985年4月23日〜30日）。そのあいだ、だれも電話しなかったので、会社は計画を変えなかった",
+    1: "くり返しは記憶に何の効果もないので、広告は1回だけ見せて、2回目からのお金を節約したほうがよいと言った"
+  } },
+  "las250u10": { q: {
+    0: "店が早く払いすぎて、会社の預金がふえすぎ、税が高くなってしまうこと",
+    1: "損益計算書（売上と費用の表）",
+    2: "会社が閉まる日と、そのときに手元に残っているお金の額"
+  }, x: {
+    0: "外国の仲間。それがなければ遠い国との商売はまったくできないから",
+    1: "貯金は決してしない。お金は毎年すべて使いきり、足りないときは友だちや銀行から借りればよい、という決まり"
+  } },
+  "las250u11": { q: {
+    1: "客と話す前に、店を借りて道具を全部そろえ、ちらしを大学じゅうにくばって、たくさんの客が来るのを店でゆっくりと待ちつづける",
+    2: "先に会社を売って、買った人に何をつくるか決めてもらった",
+    4: "何も教えてくれないので、時間のむだになること"
+  }, x: {
+    0: "説明の動画が長すぎて、たいくつなので、最初の1分よりあとはだれも見ないだろう。もっと短くして、明るい音楽を入れたほうがよい、と言った",
+    1: "古いソフトをノートパソコンから自動で消すプログラムで、創業者がストライプといっしょに、最初の客たちに安い値段で売ったもの"
+  } },
+  "las250u12": { q: {
+    0: "冬に工場が閉まり、品物がしばらくのあいだ店に届かなくなること",
+    2: "1年前にだけ服を計画し、そのあとは一度も変えずに、同じ服を大量につくって売る",
+    3: "週末に店が何も売らないので、月曜日にまとめて多めに注文しておくから",
+    4: "在庫を数えなくなり、倉庫をすべて閉めること"
+  }, x: {
+    0: "設備の需要はへる。売上がふえる会社は、少ない機械で注文に間に合わせられ、古い機械も長く使いつづけられるから",
+    1: "仕事の時間にゲームをすること。注文の係の仕事が遅くなり、店から工場まで、供給網のすべてに長い遅れが出て、品物がどこでも足りなくなってしまう"
+  } },
+  "las250u13": { q: {
+    0: "管理職は、もうかるなら法律を無視すべきだということ",
+    1: "株主だけが大事で、ほかの人のことは考えなくてよい",
+    3: "配当をやめて、すべての利益を社員だけに分ける計画"
+  }, x: {
+    0: "富には何の義務もない：金持ちは財産を自分の家族のためにすべて守り、死ぬときに子どもに全部残せばよい。社会に手放す必要はまったくない",
+    1: "使ったあとリサイクルできる、紙やガラスでできた包装で、プラスチックをまったく使わないもの"
+  } },
+  "las250u14": { q: {
+    1: "1990年に創業し、すぐに大きくなった新しい建設会社",
+    2: "何も変えず、昔の客がもどるのを待つ。伝統を守ることがいちばん大事なので、新しい製品や売り方には、どんなものでも手を出さない"
+  }, x: {
+    1: "どの会社も赤字で、ほとんどがこの数年のうちに店を閉めるつもりだと話した。子どもがだれも店を継ぎたがらないからだという",
+    2: "そのとおり：どの老舗も新しい機会を全部ことわる。任天堂は本当の老舗ではないので例外にすぎず、学生の言うことは、この講の資料のすべてにそのまま合っていると言える"
+  } }
+});
