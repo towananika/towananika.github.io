@@ -286,7 +286,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   <!-- フォロー点検（2026-12-17 remitech「私がフォローした人は30日以内に最近投稿したかを確認する。投稿があるまたは変動があれば、180日延長」「相手がフォローしなくて私がフォローした場合、7日後フォローしたかを確認する」）。中身は follow-check.js、記録はハブの /posts の fcheck-0000-00 -->
   <section class="likes ana fol" id="follow-check" hidden>
     <h2 data-ko="팔로우 점검">フォロー点検</h2>
-    <p class="when" data-ko="맞팔로우한 상대와 7일 안에 맞팔해 준 상대를 넣고, 30일 후 최근 게시물을 본다. 게시물이나 변동이 있으면 180일 연장, 없으면 비활성이므로 언팔로우.">フォローバックした相手と、先にフォローして返してくれた相手を入れて、30日後に最近の投稿を見る。投稿か変動があれば180日延長、なければ非アクティブなので解除する。</p>
+    <p class="when" data-ko="맞팔로우한 상대와 7일 안에 맞팔해 준 상대를 넣고, IG 60일·X 30일 후 최근 게시물을 본다. 게시물이나 변동이 있으면 180일 연장, 없으면 비활성이므로 언팔로우.">フォローバックした相手と、先にフォローして返してくれた相手を入れて、IG は60日後・X は30日後に最近の投稿を見る。投稿か変動があれば180日延長、なければ非アクティブなので解除する。</p>
     <div id="folChkBody"><div class="card" data-ko="불러오는 중…">読みこみ中…</div></div>
   </section>
   <!-- フォロー分析 -->
@@ -597,10 +597,10 @@ function showSub() {
   if (cf) drawConfirm(true);
   if (an) import('./like-log.js?v=5').then((m) => m.drawAnalysis(true));
   if (ll) import('./like-log.js?v=5').then((m) => m.drawLog(true));
-  if (fo) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=3')).then((m) => m.drawWork(true));
-  if (fa) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=3')).then((m) => m.drawAnalysis(true));
-  if (fl) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=3')).then((m) => m.drawLog(true));
-  if (fc) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=3')).then((m) => m.drawCheck(true));
+  if (fo) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=5')).then((m) => m.drawWork(true));
+  if (fa) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=5')).then((m) => m.drawAnalysis(true));
+  if (fl) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=5')).then((m) => m.drawLog(true));
+  if (fc) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=5')).then((m) => m.drawCheck(true));
 }
 // ---- 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）----
 // 投稿管理（ハブの /posts。ログインした人だけ読める）にその日のそのSNSのリプライ文がない日は、ダッシュボードで非アクティブ（灰色の点線、小さく「企画なし」）にし、

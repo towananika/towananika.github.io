@@ -4,7 +4,7 @@
 // アカウントのフォロワー数・フォロー数は同じ文書の counts[ch][date] = { followers, following, by, at }（運用アカウントは フォロワー＞フォロー を保つ）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
 import { PROJ, CHECK_DAYS, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results } from './like-log.js?v=5';
-import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_PER_DAY, FIRST_DAYS, RECENT_DAYS, NEXT_DAYS } from './follow-check.js?v=1';
+import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FIRST, RECENT_DAYS, NEXT_DAYS } from './follow-check.js?v=3';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -90,7 +90,8 @@ function renderWork(el, docs) {
   const rows = accs.map((a) => {
     const c = lastCount(docs, a.p, a.ch), mine = items.filter((x) => x.p === a.p && x.ch === a.ch), st = calcStats(mine);
     const todayN = mine.filter((x) => x.date === today).length, sm = summarize(docs, docs.regs, a.p, a.ch);
-    const fbTxt = sm.fbToday >= FB_PER_DAY ? `<b class="warn" title="${tr('今日のフォローバックはここまで', '오늘 맞팔로우는 여기까지')}">${sm.fbToday}<small>/${FB_PER_DAY}</small></b>` : `${sm.fbToday}<small>/${FB_PER_DAY}</small>`;
+    const lim = FB_LIMIT[a.ch];
+    const fbTxt = !lim ? `${sm.fbToday}<small title="${tr('IG は上限なし', 'IG는 제한 없음')}">/${tr('上限なし', '제한 없음')}</small>` : sm.fbToday >= lim ? `<b class="warn" title="${tr('今日のフォローバックはここまで', '오늘 맞팔로우는 여기까지')}">${sm.fbToday}<small>/${lim}</small></b>` : `${sm.fbToday}<small>/${lim}</small>`;
     todo.push({ a, sm });
     const room = c && typeof c.following === 'number' ? c.followers - c.following - 1 : null;
     const warn = room !== null && room < PER_DAY;
@@ -123,9 +124,9 @@ function renderWork(el, docs) {
 
   const rules = `<h3>${tr('やり方（決まり）', '방법(규칙)')}</h3><div class="card"><ul class="rules">` +
     `<li>${tr(`<b>フォロー追加</b>：1アカウント1日<b>${PER_DAY}人</b>（12/12から）。時間は決めない。フォローする相手には先にいいね。`, `<b>팔로우 추가</b>: 계정당 하루 <b>${PER_DAY}명</b>(12/12부터). 시간은 정하지 않는다. 팔로우할 상대에게는 먼저 좋아요.`)}</li>` +
-    `<li>${tr(`<b>フォローバック</b>：お知らせ（通知）に出ている人を、1アカウント1日<b>${FB_PER_DAY}人まで</b>。待たずにすぐやってよい。フォローバックした人はフォロー管理に入れる。X は通知の返信・メンションにもいいね（いいね作業の件数には入れない）。`, `<b>맞팔로우</b>: 알림에 뜬 사람을 계정당 하루 <b>${FB_PER_DAY}명까지</b>. 기다리지 않고 바로 해도 된다. 맞팔로우한 사람은 팔로우 관리에 넣는다. X는 알림의 답글·멘션에도 좋아요(좋아요 작업 횟수에는 넣지 않음).`)}</li>` +
+    `<li>${tr(`<b>フォローバック</b>：お知らせ（通知）に出ている人を（IG はホーム → お知らせ →「すべて見る」のフォローバックボタン）。最近フォローしてくれたありがたい人たち。X は1アカウント1日<b>${FB_LIMIT.X}人まで</b>、<b>IG は上限なしで全部押す</b>。フォロー追加の人数には入れない。待たずにすぐやってよい。フォローバックした人はフォロー管理に入れる。X は通知の返信・メンションにもいいね（いいね作業の件数には入れない）。`, `<b>맞팔로우</b>: 알림에 뜬 사람을(IG는 홈 → 알림 → "모두 보기"의 맞팔로우 버튼). 최근 팔로우해 준 고마운 사람들. X는 계정당 하루 <b>${FB_LIMIT.X}명까지</b>, <b>IG는 제한 없이 모두 누른다</b>. 팔로우 추가 인원에는 넣지 않는다. 기다리지 않고 바로 해도 된다. 맞팔로우한 사람은 팔로우 관리에 넣는다. X는 알림의 답글·멘션에도 좋아요(좋아요 작업 횟수에는 넣지 않음).`)}</li>` +
     `<li>${tr(`<b>先にフォローした相手</b>：${CHECK_DAYS}日後にフォローを返したか見る。返した → フォロー管理へ。返さない → 解除する。`, `<b>먼저 팔로우한 상대</b>: ${CHECK_DAYS}일 후 맞팔했는지 본다. 맞팔함 → 팔로우 관리로. 안 함 → 언팔로우.`)}</li>` +
-    `<li>${tr(`<b>フォロー管理の点検</b>：入ってから${FIRST_DAYS}日で、最近${RECENT_DAYS}日に投稿したかを見る。投稿がある、または投稿数が変わった（削除で減った等）→ ${NEXT_DAYS}日延長して、${NEXT_DAYS}日後にまた同じ点検。どちらもない → 非アクティブなので解除する。`, `<b>팔로우 관리 점검</b>: 들어온 지 ${FIRST_DAYS}일에 최근 ${RECENT_DAYS}일 안에 게시물을 올렸는지 본다. 게시물이 있거나 게시물 수가 바뀜(삭제로 줄어듦 등) → ${NEXT_DAYS}일 연장, ${NEXT_DAYS}일 후 다시 같은 점검. 둘 다 없음 → 비활성이므로 언팔로우.`)}</li>` +
+    `<li>${tr(`<b>フォロー管理の点検</b>：入ってから IG ${FIRST.IG}日・X ${FIRST.X}日で、最近${RECENT_DAYS}日に投稿したかを見る。投稿がある、または投稿数が変わった（削除で減った等）→ ${NEXT_DAYS}日延長して、${NEXT_DAYS}日後にまた同じ点検。どちらもない → 非アクティブなので解除する。`, `<b>팔로우 관리 점검</b>: 들어온 지 IG ${FIRST.IG}일·X ${FIRST.X}일에 최근 ${RECENT_DAYS}일 안에 게시물을 올렸는지 본다. 게시물이 있거나 게시물 수가 바뀜(삭제로 줄어듦 등) → ${NEXT_DAYS}일 연장, ${NEXT_DAYS}일 후 다시 같은 점검. 둘 다 없음 → 비활성이므로 언팔로우.`)}</li>` +
     `<li>${tr('<b>フォロー解除</b>：すぐしてよい。大量の解除・追加は注意。', '<b>언팔로우</b>: 바로 해도 된다. 대량 언팔로우·추가는 주의.')}</li>` +
     `<li>${tr('済みのボタンは「ダッシュボード」と「いいね作業」の人アイコン（フォロー−・＋）。', '완료 버튼은 "대시보드"와 "좋아요 작업"의 사람 아이콘(팔로우−·＋).')}</li></ul></div>`;
 
