@@ -319,3 +319,14 @@ TW_EDF('eth201', '2027-01', {
   "eth201u13": {"now":["Shoppers choose products not tested on animals.","Bentham asked \"Can they suffer?\" rather than \"Can they reason?\" Animal welfare still builds on his question."],"nowj":["買い物客が、動物実験をしていない商品を選ぶ。","ベンサムは「考えられるか」でなく「苦しむことができるか」と問うた。動物福祉は今も、彼の問いの上に立つ。"]},
   "eth201u14": {"now":["You use a habit-tracking app to work on one virtue at a time.","Franklin tracked thirteen virtues in a chart, focusing on one each week. Tracking habits still helps character grow."],"nowj":["習慣記録アプリで、1つずつ徳に取りくむ。","フランクリンは13の徳を表で記録し、1週に1つに集中した。習慣の記録は今も、人柄を育てる助けになる。"]}
 });
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('eth201', '2027-01', {
+  "eth201u1": {"1":["A doctor tells a patient, \"Smoking damages your lungs, so you ought to stop.\" In this smoking example, what is the hidden bridge?","You ought not to damage your health",["Smoking damages the lungs","Many people smoke","Tobacco is legal"],"The bridge has to be a value claim. The other answers are facts, and facts alone cannot give an 'ought'."]},
+  "eth201u2": {"2":["Around 1900, a woman campaigns for women's right to vote against her society's views. Why does relativism make reformers like her always wrong?","Because they go against what their own culture approves",["Because reformers are usually from other countries","Because reformers never win","Because reformers ignore facts"],"If right means 'what my culture approves', anyone who challenges the approved custom is wrong by definition."]},
+  "eth201u3": {"1":["A friend says, \"You only gave to charity to feel good about yourself.\" Which theory is the friend using?","The theory that all our actions are really aimed at our own benefit",["The theory that we ought to help others first","The theory that animals feel no pain","The theory that feelings never affect actions"],"Psychological egoism is a description of human motives, not a rule about what we should do."]}
+}, {
+  "eth201u1": {"1":["医者が患者に「たばこは肺をいためる。だからやめるべきだ」と言う。このたばこの例で、かくれた橋は？","自分の健康を傷つけるべきでない",["たばこは肺を傷める","たばこを吸う人は多い","たばこは合法だ"],"橋は価値の主張でなければならない。ほかはどれも事実で、事実だけでは「べき」は出ない。"]},
+  "eth201u2": {"2":["1900年ごろ、ある女性が社会の考えに反して女性の参政権を求める。相対主義が、彼女のような改革者をいつもまちがいにしてしまうのはなぜ？","自分の文化が認めることに逆らうから",["改革者はたいてい外国から来るから","改革者は決して勝たないから","改革者は事実を無視するから"],"「正しい＝自分の文化が認める」なら、認められた習わしに逆らう人は、定義によってまちがいになる。"]},
+  "eth201u3": {"1":["友だちが「寄付したのは、自分がいい気分になりたかっただけだ」と言う。この友だちが使っている理論はどれ？","人の行いはすべて、本当は自分の得をねらっているという説",["だれでもまず人を助けるべきで、自分の得は考えてはいけないという説","動物は痛みを感じないという説","感情は行いに影響しないという説"],"心理的利己主義は、人の動機についての説明で、何をすべきかの決まりではない。"]}
+});
