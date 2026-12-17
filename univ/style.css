@@ -2793,3 +2793,10 @@ body.tabbed main:not(:has(.cta)) { padding-bottom: calc(72px + env(safe-area-ins
 .psg-text .warmb.ng { border-color: var(--ng); background: var(--ng-soft); }
 .psg-text .warmr { margin: 10px 0 4px; line-height: 1.6; }
 .psg-text .warmq + .warmq { border-top: 1px solid var(--line); padding-top: 10px; }
+/* 解き直し（2026-12-17、js/retry.js）：まちがえた問いの解説・待つ画面 */
+.rtl { text-align: left; margin: 8px 0 12px; }
+.rtl ul { margin: 0; padding-left: 1.2em; }
+.rtl li { margin: 0 0 10px; }
+.rtl li p { margin: 2px 0; }
+.result.lean .rtn { text-align: left; margin: 4px 0 14px; color: var(--ink); font-size: 14px; }
+.rtw .psg { margin: 10px 0 16px; }
