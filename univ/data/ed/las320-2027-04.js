@@ -1284,3 +1284,21 @@ TW_EDB('las320', '2027-04', {
     2: "原則をすべて取りのぞき、事例の判断だけを残して、理論は使わない"
   } }
 });
+
+// 今につなぐ（2026-12-17、学びの6つの決まり ④なぜでつなぐ：昔の考えを今の場面につなぐ）
+TW_EDF('las320', '2027-04', {
+  "las320u1": {"now":["A hospital ethics committee weighs a patient's wishes against possible harm.","Autonomy, beneficence, non-maleficence and justice guide medical choices. These four principles are still used in hospitals."],"nowj":["病院の倫理委員会が、患者の希望と起こりうる害をはかる。","自律、善行、無危害、正義が医療の判断を導く。この4つの原則は今も、病院で使われる。"]},
+  "las320u2": {"now":["A research study must be approved by an ethics board before starting.","The Nuremberg Code came from wartime abuses and requires voluntary consent. Research rules still rest on it."],"nowj":["研究が、始める前に倫理委員会の承認を受けなければならない。","ニュルンベルク綱領は戦時の虐待から生まれ、自発的な同意を求める。研究の決まりは今も、その上に立つ。"]},
+  "las320u3": {"now":["Some communities distrust medical research because of past abuses.","The Tuskegee study left Black men untreated for decades. Its legacy still affects trust in medicine."],"nowj":["過去の虐待のために、医学研究を信頼しない地域がある。","タスキーギ研究は、黒人男性を何十年も治療しなかった。その影響は今も、医療への信頼に及ぶ。"]},
+  "las320u4": {"now":["A biobank asks for consent before storing and sharing your samples.","HeLa cells were taken without Henrietta Lacks's knowledge. Consent and benefit-sharing still matter for biobanks."],"nowj":["バイオバンクが、標本を保存・共有する前に同意を求める。","HeLa細胞は、ヘンリエッタ・ラックスの知らないうちに取られた。同意と見返りの共有は今も、バイオバンクで大事だ。"]},
+  "las320u5": {"now":["A patient signs a form but doesn't understand the risks of surgery.","Informed consent requires real understanding, not just a signature. Clear explanation is still a doctor's duty."],"nowj":["患者が書類にサインしたが、手術のリスクをわかっていない。","説明と同意には、署名だけでなく本当の理解が要る。わかりやすい説明は今も、医者の義務だ。"]},
+  "las320u6": {"now":["A family must decide about organ donation after a brain death diagnosis.","Japan's Wada transplant scandal delayed acceptance of brain death for decades. Trust still shapes organ donation."],"nowj":["脳死の診断のあと、家族が臓器提供を決めなければならない。","日本の和田移植の問題は、脳死の受け入れを何十年も遅らせた。信頼は今も、臓器提供を形づくる。"]},
+  "las320u7": {"now":["Someone writes an advance directive about life support.","Quinlan's case raised who decides at the end of life. Advance directives still let people choose ahead."],"nowj":["人が延命治療についての事前指示書を書く。","クインランの事例は、人生の終わりにだれが決めるかを問うた。事前指示は今も、前もって選ぶことを可能にする。"]},
+  "las320u8": {"now":["A country debates legalizing assisted dying for terminally ill patients.","Laws on assisted dying vary widely and are hotly debated. Balancing autonomy and protection is still hard."],"nowj":["国が、終末期の患者の安楽死を合法にするかを議論する。","安楽死の法律は国によって大きくちがい、はげしく議論される。自律と保護のつり合いは今もむずかしい。"]},
+  "las320u9": {"now":["Journals check data more carefully after a high-profile fraud case.","The Hwang Woo-suk scandal showed national pride can blind oversight. Research integrity still needs checks."],"nowj":["有名な不正事件のあと、学術誌がデータをより注意深く確かめる。","黄禹錫の事件は、国の誇りが監視を見えなくしうると示した。研究の誠実さには今も、点検が要る。"]},
+  "las320u10": {"now":["Parents decide whether to take a prenatal genetic test.","Prenatal testing raises questions about choice and disability. These choices still involve ethics and support."],"nowj":["親が、出生前の遺伝子検査を受けるか決める。","出生前検査は、選択と障害についての問いを生む。こうした選択には今も、倫理と支えがかかわる。"]},
+  "las320u11": {"now":["An insurer debates covering a gene therapy costing millions.","Zolgensma's price raised how to value life-saving treatments fairly. Drug pricing still challenges health systems."],"nowj":["保険会社が、何百万ドルもする遺伝子治療を保険でまかなうかを議論する。","ゾルゲンスマの値段は、命を救う治療をどう公平に評価するかを問うた。薬の値段は今も、医療制度に挑む。"]},
+  "las320u12": {"now":["A cosmetics brand advertises products made without animal testing.","The three Rs aim to replace, reduce and refine animal use. New methods still cut animal testing."],"nowj":["化粧品のブランドが、動物実験なしで作った商品を宣伝する。","3つのRは、動物の利用を置きかえ、減らし、改善することを目ざす。新しい方法は今も、動物実験を減らす。"]},
+  "las320u13": {"now":["A medical AI works worse for groups underrepresented in its training data.","Genetic databases and AI often reflect mostly one population. Diverse data still matters for fair medicine."],"nowj":["医療AIが、学習データに少ない集団にはうまく働かない。","遺伝子のデータベースとAIは、主に1つの集団を映すことが多い。多様なデータは今も、公平な医療に大事だ。"]},
+  "las320u14": {"now":["Researchers propose a trial that would expose volunteers to a disease.","Challenge trials require careful steps to weigh risk and benefit. Structured ethical reasoning still guides hard calls."],"nowj":["研究者が、ボランティアをわざと病気にさらす試験を提案する。","チャレンジ試験には、リスクと利益をはかる慎重な手順が要る。整理された倫理の考え方は今も、むずかしい判断を導く。"]}
+});
