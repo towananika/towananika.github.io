@@ -390,7 +390,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
     <span class="hlinks"><a href="guide/" data-ko="설명서(일본어)">📖 説明書（作業の手順）</a><a id="newtab" href="/remitech/old/#tab=task" target="_blank" rel="noopener" data-ko="새 탭에서 열기">別のタブで開く</a></span>
   </div>
   <nav class="sub" aria-label="タスクの項目" data-ko-label="태스크 항목"><a href="#" id="subCheck" data-ko="대시보드">ダッシュボード</a><a href="#confirm" id="subConf"><span data-ko="확인">確認</span><b class="cnt" id="confCnt" hidden></b></a><a href="#likes" id="subLikeGroup" data-ko="좋아요">いいね</a><a href="#follow" id="subFolGroup" data-ko="팔로우">フォロー</a><a href="#reply" id="subWorkGroup" data-ko="작업">作業</a><span class="info"><button type="button" id="infoBtn" aria-expanded="false" aria-controls="infoPop" aria-label="色の意味" data-ko-label="색의 뜻" title="色の意味" data-ko-title="색의 뜻"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button><span class="tlegend" id="infoPop" role="tooltip" hidden><span><i class="lg ok">✓</i><span data-ko="완료(사람)">済み（人）</span></span><span><i class="lg tmp">✓</i><span data-ko="AI가 함(확인 대기)">AI がやった（確認待ち）</span></span><span><i class="lg run"></i><span data-ko="작업 중(AI)">作業中（AI）</span></span><span><i class="lg due"></i><span data-ko="지금 시간">いまの時間</span></span><span><i class="lg late"></i><span data-ko="빨리 해 줘(30분 지남)">早くやって（30分過ぎ）</span></span><span><i class="lg np"></i><span data-ko="기획 없음(게시 관리에 답글 문구가 없음. 안 눌러도 됨)">企画なし（投稿管理にリプライ文がない。押さなくてよい）</span></span><a class="tlg-guide" href="guide/" data-ko="설명서(작업 순서) →">説明書（作業の手順）→</a></span></span></nav>
-  <nav class="sub2" id="subLikeNav" aria-label="いいねの項目" data-ko-label="좋아요 항목" hidden><a href="#likes" id="subLikes" data-ko="좋아요 작업">いいね作業</a><a href="#analysis" id="subAna" data-ko="좋아요 분석">いいね分析</a><a href="#like-log" id="subLikeLog" data-ko="좋아요 기록">いいね記録</a></nav>
+  <nav class="sub2" id="subLikeNav" aria-label="いいねの項目" data-ko-label="좋아요 항목" hidden><a href="#likes" id="subLikes"><span class="tl" data-ko="오늘의 좋아요 돌기">今日のいいね回り</span><span class="ts" data-ko="오늘">今日</span></a><a href="#analysis" id="subAna"><span class="tl" data-ko="맞팔률 분석">返し率の分析</span><span class="ts" data-ko="분석">分析</span></a><a href="#like-log" id="subLikeLog"><span class="tl" data-ko="좋아요한 상대 기록">いいねした相手の記録</span><span class="ts" data-ko="기록">記録</span></a></nav>
   <nav class="sub2" id="subFolNav" aria-label="フォロー管理の項目" data-ko-label="팔로우 관리 항목" hidden><a href="#follow" id="subFol"><span class="tl" data-ko="요약">まとめ</span><span class="ts" data-ko="요약">まとめ</span></a><a href="#follow-list" id="subFolList"><span class="tl" data-ko="팔로우 중 목록">フォロー中の一覧</span><span class="ts" data-ko="목록">一覧</span></a><a href="#follow-check" id="subFolChk"><span class="tl" data-ko="점검과 언팔로우">点検と解除</span><span class="ts" data-ko="언팔">解除</span></a><a href="#follow-analysis" id="subFolAna"><span class="tl" data-ko="맞팔률 분석">返し率の分析</span><span class="ts" data-ko="분석">分析</span></a><a href="#follow-log" id="subFolLog"><span class="tl" data-ko="새로 팔로우한 기록">新しくフォローした記録</span><span class="ts" data-ko="신규">新規</span></a></nav>
   <nav class="sub2" id="subWorkNav" aria-label="作業の項目" data-ko-label="작업 항목" hidden><a href="#reply" id="subReply" data-ko="답글">リプライ</a><a href="#tg" id="subTg" data-ko="게시 링크">投稿リンク</a></nav>
   <!-- 編集用パスワード（確認・いいね作業で、押して保存できなかったときだけ出る） -->
@@ -405,7 +405,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   </section>
   <!-- いいね作業のやり方（旧バージョンの説明タブ GUIDE_TXT の「いいね作業」と chores.json から。2026-12-09） -->
   <section class="likes" id="likes" hidden>
-    <h2 data-ko="좋아요 작업">いいね作業</h2>
+    <h2 data-ko="오늘의 좋아요 돌기">今日のいいね回り</h2>
     <p class="when" data-ko="시간: 09:00・13:00・17:00 하루 3번">時間：09:00・13:00・17:00 の3回</p>
     <div class="card"><p data-ko="각 시간에 아래 횟수만큼 좋아요를 누른다. 끝나면 그 시간의 버튼을 눌러 완료로 한다(「대시보드」와 같은 기록).">それぞれの時間に、下の回数ぶん いいね を押す。終わったら、その時間のボタンを押して済みにする（「ダッシュボード」と同じ記録）。</p></div>
     <div class="card"><ul class="acc" id="likeAcc"><li data-ko="불러오는 중…">読みこみ中…</li></ul></div>
@@ -439,13 +439,13 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   </section>
   <!-- いいね分析・予測（2026-12-11 remitech「良いね分析と予測タブをタスクについて」「いいね作業によってフォローしてくれる率を計算できるはず」）。中身は like-log.js、記録はハブの /posts（likes-YYYY-MM） -->
   <section class="likes ana" id="analysis" hidden>
-    <h2 data-ko="좋아요 분석·예측">いいね分析・予測</h2>
+    <h2 data-ko="맞팔률 분석·예측">返し率の分析・予測</h2>
     <p class="when" data-ko="좋아요한 상대별로 맞팔로우 예상 확률과, 7일 안에 맞팔로우했는지를 기록해 맞팔로우율과 예측 적중을 본다.">いいねした相手ごとに、フォローバックの予想確率と、7日以内にフォローバックしたかを記録して、フォロー返し率と予測の当たりを見る。</p>
     <div id="anaBody"><div class="card" data-ko="불러오는 중…">読みこみ中…</div></div>
   </section>
   <!-- いいね記録（投稿生成・編集・削除） -->
   <section class="likes ana" id="like-log" hidden>
-    <h2 data-ko="좋아요 기록">いいね記録</h2>
+    <h2 data-ko="좋아요한 상대 기록">いいねした相手の記録</h2>
     <p class="when" data-ko="좋아요한 상대의 기록을 추가·편집·삭제할 수 있습니다.">いいねした相手の記録を追加・編集・削除できます。</p>
     <div id="likeLogBody"><div class="card" data-ko="불러오는 중…">読みこみ中…</div></div>
   </section>
@@ -792,13 +792,13 @@ function showSub() {
   }
   if (lk) drawLikes();
   if (cf) drawConfirm(true);
-  if (an) import('./like-log.js?v=20').then((m) => m.drawAnalysis(true));
-  if (ll) import('./like-log.js?v=20').then((m) => m.drawLog(true));
-  if (fo) import('./like-log.js?v=20').then(() => import('./follow-log.js?v=28')).then((m) => m.drawWork(true));
-  if (fa) import('./like-log.js?v=20').then(() => import('./follow-log.js?v=28')).then((m) => m.drawAnalysis(true));
-  if (fl) import('./like-log.js?v=20').then(() => import('./follow-log.js?v=28')).then((m) => m.drawLog(true));
-  if (fc) import('./like-log.js?v=20').then(() => import('./follow-log.js?v=28')).then((m) => m.drawCheck(true));
-  if (fli) import('./like-log.js?v=20').then(() => import('./follow-log.js?v=28')).then((m) => m.drawList(true));
+  if (an) import('./like-log.js?v=21').then((m) => m.drawAnalysis(true));
+  if (ll) import('./like-log.js?v=21').then((m) => m.drawLog(true));
+  if (fo) import('./like-log.js?v=21').then(() => import('./follow-log.js?v=29')).then((m) => m.drawWork(true));
+  if (fa) import('./like-log.js?v=21').then(() => import('./follow-log.js?v=29')).then((m) => m.drawAnalysis(true));
+  if (fl) import('./like-log.js?v=21').then(() => import('./follow-log.js?v=29')).then((m) => m.drawLog(true));
+  if (fc) import('./like-log.js?v=21').then(() => import('./follow-log.js?v=29')).then((m) => m.drawCheck(true));
+  if (fli) import('./like-log.js?v=21').then(() => import('./follow-log.js?v=29')).then((m) => m.drawList(true));
 }
 // ---- 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）----
 // 投稿管理（ハブの /posts。ログインした人だけ読める）にその日のそのSNSのリプライ文がない日は、ダッシュボードで非アクティブ（灰色の点線、小さく「企画なし」）にし、
@@ -847,7 +847,7 @@ setTimeout(loadNoPlan, 800);
 setInterval(() => { if (!document.hidden && Date.now() - NP_AT > 10 * 60000) loadNoPlan(); }, 60000);
 f.addEventListener('load', () => { try { f.contentWindow?.lkNoPlanSet?.(); } catch {} });
 // いいね分析の記録用（likeLog.add など）は、どのタブでも使えるように読んでおく
-import('./like-log.js?v=20').catch(() => {});
+import('./like-log.js?v=21').catch(() => {});
 // ⓘ：押すと色の意味、もう一度か外を押すと閉じる
 { const ib = document.getElementById('infoBtn'), ip = document.getElementById('infoPop');
   const setI = (on) => { ip.hidden = !on; ib.setAttribute('aria-expanded', on); };

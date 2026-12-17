@@ -333,7 +333,7 @@ function renderAnalysis(el, docs) {
   const B = [[0, 29, '0–29%'], [30, 59, '30–59%'], [60, 100, '60–100%']];
   const cal = B.map(([a, b, l]) => [l, calcStats(items.filter((x) => typeof x.pred === 'number' && x.pred >= a && x.pred <= b))]).filter(([, x]) => x.n);
   const tCal = table(tr('予測の確率別（予測どおりフォローバックしているか）', '예측 확률별(예측대로 맞팔로우하는지)'), cal, tr('予測', '예측'));
-  const linkLog = `<p class="foot" style="margin-top:8px"><a href="#like-log">→ ${tr('いいね記録（追加・編集・削除）を見る', '좋아요 기록(추가·편집·삭제) 보기')}</a></p>`;
+  const linkLog = `<p class="foot" style="margin-top:8px"><a href="#like-log">→ ${tr('いいねした相手の記録（追加・編集・削除）を見る', '좋아요한 상대 기록(추가·편집·삭제) 보기')}</a></p>`;
   el.innerHTML = filt + hero + fxH + bars + tChan + tTag + tStr + tCal + linkLog;
 }
 
