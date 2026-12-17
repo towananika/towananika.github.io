@@ -8,7 +8,7 @@
 //   rs＝フォローしたときの判断、tf/tg＝相手のフォロワー数/フォロー数、age＝投稿から何時間（2026-12-17、odds-core.js）
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
 import { cleanJudge, model as oddsModel, predict as oddsPredict, fmtPct } from './odds-core.js?v=1';
-import { makeJudge, numsOf } from './judge.js?v=1';
+import { makeJudge, numsOf } from './judge.js?v=2';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -423,7 +423,35 @@ export function renderLogSection(el, docs, opts) {
     ? [['', tr('未確認', '미확인')], ['fb', tr('フォローバック', '맞팔로우')], ['none', tr('返さない', '안 함')]]
     : RES_OPTS();
 
-  const recs = rounds.length ? rounds.slice(0, 50).map(({ p, date, r, its }, i) => {
+  // 一画面で見渡す形（2026-12-17 remitech「フォロー記録でできれば、一画面でみれるようにデザしたほうが良いかも」）：
+  // 回は細い見出し1行、相手は1人1行（ユーザー名・判断・時刻・見込み・実際・編集）。数とメモはユーザー名に乗せると出る、編集で全部見られる
+  const compact = () => {
+    if (!rounds.length) return `<div class="card"><p class="none">${tr('まだ記録がありません。上の「＋ 新しい記録を追加」から登録できます。', '아직 기록이 없습니다. 위의 "+ 새 기록 추가"에서 등록할 수 있습니다.')}</p></div>`;
+    const head = `<div class="clh" aria-hidden="true"><span>${tr('相手', '상대')}</span><span>${tr('判断', '판단')}</span><span>${tr('時刻', '시각')}</span><span>${tr('見込み', '예상')}</span><span>${tr('実際', '실제')}</span><span></span></div>`;
+    return `<div class="card cl">${head}` + rounds.slice(0, 60).map(({ p, date, r, its }) => {
+      const st = calcStats(its), canCheck = date <= due;
+      const from = md(kstDay(Date.parse(date + 'T00:00:00+09:00') + CHECK_DAYS * 864e5));
+      const meta = `${st.n}${tr('人', '명')}${J.roundStat(its)}${!canCheck && st.chk < st.n ? ' · ' + tr(`${from}から確認`, `${from}부터 확인`) : ''}`;
+      return `<section class="rnd cmp" data-p="${esc(p)}" data-d="${esc(date)}" data-rid="${esc(r.id)}">` +
+        `<div class="rh"><b>${md(date)}${r.slot ? ' ' + esc(r.slot) : ''}</b><span class="rn">${esc(chName(p, r.ch))}</span>${r.strategy ? `<span class="strat">${esc(r.strategy)}</span>` : ''}<span class="meta">${meta}</span>` +
+        `<span class="ra"><button type="button" class="ib" data-act="add-to-round" data-p="${esc(p)}" data-d="${esc(date)}" data-ch="${esc(r.ch)}" data-slot="${esc(r.slot || '')}" data-strat="${esc(r.strategy || '')}" title="${tr('この回に相手を追加', '이 회차에 상대 추가')}" aria-label="${tr('この回に相手を追加', '이 회차에 상대 추가')}">＋</button>` +
+        `<button type="button" class="ib" data-act="edit-round" title="${tr('回を編集・削除', '회차 편집·삭제')}" aria-label="${tr('回を編集・削除', '회차 편집·삭제')}">✎</button></span></div>` +
+        `<div class="rnd-edit-slot"></div><ul class="crs">` +
+        its.map((it) => {
+          const curRes = !it.res ? '' : it.res.fb ? 'fb' : it.res.lb ? 'lb' : 'none';
+          const x = { ...it, p, date, ch: r.ch }, ch = J.chips(x, { nums: false, max: 3 });
+          const tip = [typeof it.tf === 'number' ? `${tr('フォロワー', '팔로워')} ${it.tf.toLocaleString('ja-JP')}${typeof it.tg === 'number' ? ' / ' + tr('フォロー', '팔로우') + ' ' + it.tg.toLocaleString('ja-JP') : ''}` : '', typeof it.pred === 'number' ? tr('予測 ', '예측 ') + it.pred + '%' : '', it.tag ? '#' + it.tag : '', it.why || ''].filter(Boolean).join(' / ');
+          // 日時は絶対で（2026-12-17 remitech「日付は絶対日時にすること」）。フォロー（なければいいね）した日時、韓国時間
+          const at = it.ft || it.lt, tm = at ? `${md(kstDay(Date.parse(at)))} ${hm(at)}` : md(date);
+          return `<li data-idx="${it._idx}" class="cr"><a class="ac" href="${esc(profUrl(r.ch, it.acct))}" target="_blank" rel="noopener"${tip ? ` title="${esc(tip)}"` : ''}>${esc(it.acct)}</a>` +
+            `<span class="cj">${ch.tags || (it.why ? '' : '<span class="no">—</span>')}${it.why ? `<span class="cw" title="${esc(it.why)}">${tr('メモ', '메모')}</span>` : ''}</span>` +
+            `<span class="ct">${tm}</span><span class="ce">${typeof it.est === 'number' ? it.est + '%' : '—'}</span>` +
+            J.result(x, curRes, canCheck) +
+            `<button type="button" class="ib" data-act="edit-item" title="${tr('編集・削除', '편집·삭제')}" aria-label="${tr('編集・削除', '편집·삭제')}">✎</button></li>`;
+        }).join('') + '</ul></section>';
+    }).join('') + '</div>';
+  };
+  const recs = opts.compact && J ? compact() : rounds.length ? rounds.slice(0, 50).map(({ p, date, r, its }, i) => {
     const st = calcStats(its), canCheck = date <= due;
     const from = md(kstDay(Date.parse(date + 'T00:00:00+09:00') + CHECK_DAYS * 864e5));
     const statLabel = isFolMode
@@ -487,7 +515,7 @@ export function renderLogSection(el, docs, opts) {
         addBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         return;
       }
-      const rndEl = btn.closest('details.rnd');
+      const rndEl = btn.closest('.rnd');
       if (!rndEl) return;
       const p = rndEl.dataset.p, date = rndEl.dataset.d, rid = rndEl.dataset.rid;
       if (act === 'del-round') {
@@ -510,11 +538,11 @@ export function renderLogSection(el, docs, opts) {
           `<label>SNS<select name="ch"><option value="X"${curR.ch === 'X' ? ' selected' : ''}>X</option><option value="IG"${curR.ch === 'IG' ? ' selected' : ''}>Instagram</option></select></label>` +
           `<label>${tr('時間帯', '시간대')}<input type="text" name="slot" value="${esc(curR.slot || '')}" placeholder="13:00"></label>` +
           `<label>${tr('やり方', '방법')}<input type="text" name="strategy" value="${esc(curR.strategy || '')}"></label></div>` +
-          `<div class="acts"><button type="submit" class="logbtn pri sm">${tr('保存', '저장')}</button><button type="button" class="logbtn sm" data-act="close-rnd-edit">${tr('キャンセル', '취소')}</button><span class="logmsg" data-msg></span></div></form>`;
+          `<div class="acts"><button type="submit" class="logbtn pri sm">${tr('保存', '저장')}</button><button type="button" class="logbtn sm" data-act="close-rnd-edit">${tr('キャンセル', '취소')}</button>${opts.compact ? `<button type="button" class="logbtn sm dng" data-act="del-round">${tr('この回を削除', '이 회차 삭제')}</button>` : ''}<span class="logmsg" data-msg></span></div></form>`;
         return;
       }
       if (act === 'close-rnd-edit') { rndEl.querySelector('.rnd-edit-slot').innerHTML = ''; return; }
-      const li = btn.closest('li[data-idx]');
+      const li = btn.closest('[data-idx]');
       if (!li) return;
       const idx = +li.dataset.idx;
       if (act === 'del-item') {
@@ -539,7 +567,7 @@ export function renderLogSection(el, docs, opts) {
           `<div class="row"><label>${tr('いいねした時刻', '좋아요한 시각')}<input type="time" name="lt" value="${hm(curIt.lt)}"></label>` +
           `<label>${tr('フォローした時刻', '팔로우한 시각')}<input type="time" name="ft" value="${hm(curIt.ft)}"></label></div>` +
           (J ? J.fields(curIt) : '') +
-          `<div class="acts"><button type="submit" class="logbtn pri sm">${tr('更新', '수정')}</button><button type="button" class="logbtn sm" data-act="close-item-edit">${tr('キャンセル', '취소')}</button><span class="logmsg" data-msg></span></div></form>`;
+          `<div class="acts"><button type="submit" class="logbtn pri sm">${tr('更新', '수정')}</button><button type="button" class="logbtn sm" data-act="close-item-edit">${tr('キャンセル', '취소')}</button>${opts.compact ? `<button type="button" class="logbtn sm dng" data-act="del-item">${tr('この相手を削除', '이 상대 삭제')}</button>` : ''}<span class="logmsg" data-msg></span></div></form>`;
         li.insertAdjacentHTML('beforeend', formHtml);
         if (J) J.live(li.querySelector('.item-edit'));
         return;
