@@ -1,0 +1,127 @@
+// フォローしてくれる見込みの計算（見た目なし。テスト tests/follow-odds.test.mjs）
+// 2026-12-17 remitech「それらで私達の活動でフォローになってくれる確率を計算、予測ができれば、よりフォローしてくれる効率を高められるはず」
+// 「フォローしたとき、どういう判断でフォローしたかを記録する。また、その判断がのちに合ってか、みればいい」
+//
+// 判断（rs）= フォローしたときの理由のチェック。数（tf 相手のフォロワー・tg 相手のフォロー・age 投稿から何時間）があれば、
+// フォロワー＜フォロー・小さめ・投稿が新しい はその数から決める。「同じ相手に2回以上」は記録から自動。
+// 返す率は約3%（arXiv 2403.15856）と小さいので、少ない数では はっきりしない。そこで
+//   ・全体の率は 3% を30人分まぜて始める（PRIOR）
+//   ・判断ごとの率は 全体の率を20人分まぜて ならす（SHRINK）
+//   ・幅は Wilson の90%区間、確かめた相手が20人より少ない判断は「まだ分からない」
+//   ・見込みは 全体の率に、付いている判断の効き（ならした率と、全員を同じようにならした率の対数オッズの差）を0.7倍して足す（判断どうしが重なる分を割り引く）
+
+export const REASONS = [
+  { k: 'notif', ja: '通知から（いいね・返信・フォローをくれた人）', ko: '알림에서(좋아요·답글·팔로우를 준 사람)', sja: '通知から', sko: '알림' },
+  { k: 'mutual', ja: '相互フォロー文化（#artmoots・繋がりたい系・プロフに follow back）', ko: '맞팔 문화(#artmoots·연결 태그·프로필에 follow back)', sja: '相互文化', sko: '맞팔 문화' },
+  { k: 'ratio', ja: 'フォロワー＜フォロー（よくフォローする人）', ko: '팔로워<팔로우(팔로우를 많이 하는 사람)', sja: 'フォロワー<フォロー', sko: '팔로워<팔로우', num: true },
+  { k: 'small', ja: '小さめ（フォロワー1万以下）', ko: '작은 계정(팔로워 1만 이하)', sja: '1万以下', sko: '1만 이하', num: true },
+  { k: 'fresh', ja: '投稿が新しい（48時間以内）', ko: '게시물이 새것(48시간 이내)', sja: '48h以内', sko: '48h 이내', num: true },
+  { k: 'similar', ja: '似た作風・ジャンル', ko: '비슷한 작풍·장르', sja: '似た作風', sko: '비슷한 작풍' },
+  { k: 'en', ja: '英語で発信', ko: '영어로 발신', sja: '英語', sko: '영어' },
+  { k: 'active', ja: '最近よく投稿している', ko: '최근 자주 게시', sja: 'よく投稿', sko: '자주 게시' },
+  { k: 'multi', ja: '同じ相手に2回以上（前後7日。記録から自動）', ko: '같은 상대에 2회 이상(앞뒤 7일. 기록에서 자동)', sja: '2回以上', sko: '2회 이상', auto: true },
+];
+export const OTHER = {
+  'act:both': { ja: '先にいいね＋フォロー', ko: '먼저 좋아요+팔로우' },
+  'act:follow': { ja: 'フォローだけ', ko: '팔로우만' },
+  'act:like': { ja: 'いいねだけ', ko: '좋아요만' },
+  'ch:X': { ja: 'X', ko: 'X' },
+  'ch:IG': { ja: 'Instagram', ko: 'Instagram' },
+};
+export const SMALL = 10000, FRESH_H = 48, MULTI_DAYS = 7;
+export const PRIOR = { p: 0.03, n: 30 }, SHRINK = 20, MIN_N = 20, DAMP = 0.7, Z = 1.645;
+const RK = new Set(REASONS.map((r) => r.k));
+
+const keyOf = (a) => String(a || '').trim().replace(/^@/, '').toLowerCase();
+const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const clamp = (p) => Math.min(0.999, Math.max(0.001, p));
+const logit = (p) => Math.log(clamp(p) / (1 - clamp(p)));
+const dayMs = (d) => Date.parse(d + 'T00:00:00Z');
+
+// 記録にしまうときの形（like-log.js の cleanItem から使う）
+export function cleanJudge(it) {
+  const o = {};
+  if (Array.isArray(it.rs)) { const rs = [...new Set(it.rs.map(String))].filter((k) => RK.has(k) && k !== 'multi'); if (rs.length) o.rs = rs; }
+  for (const k of ['tf', 'tg']) { const v = it[k] === '' || it[k] === null || it[k] === undefined ? null : Math.round(+it[k]); if (v !== null && Number.isFinite(v) && v >= 0) o[k] = v; }
+  const a = it.age === '' || it.age === null || it.age === undefined ? null : Math.round(+it.age * 10) / 10;
+  if (a !== null && Number.isFinite(a) && a >= 0 && a <= 100000) o.age = a;
+  // est＝記録したときの見込み（%）。あとで実際と比べて、見込みが当たっているかを見る
+  const e = it.est === '' || it.est === null || it.est === undefined ? null : Math.round(+it.est * 10) / 10;
+  if (e !== null && Number.isFinite(e) && e >= 0 && e <= 100) o.est = e;
+  return o;
+}
+
+// Wilson の区間（k/n、z=1.645 で90%）
+export function wilson(k, n, z = Z) {
+  if (!n) return [0, 1];
+  const p = k / n, z2 = z * z, d = 1 + z2 / n, c = (p + z2 / (2 * n)) / d, h = (z * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n))) / d;
+  return [Math.max(0, c - h), Math.min(1, c + h)];
+}
+
+// 同じ相手の記録の日付（プロジェクト・SNSごと）。all は いいねも含めた全部の記録 { p, ch, acct, date }
+export function histIndex(all) {
+  const m = new Map();
+  for (const x of all || []) { const k = `${x.p}|${x.ch}|${keyOf(x.acct)}`; if (!m.has(k)) m.set(k, []); m.get(k).push(x.date); }
+  return m;
+}
+
+// 1人の相手の判断（Set）。数があれば数で決め、なければチェックのまま
+export function features(it, hist) {
+  const f = new Set((Array.isArray(it.rs) ? it.rs : []).filter((k) => RK.has(k)));
+  const tf = num(it.tf), tg = num(it.tg), age = num(it.age);
+  if (tf !== null && tg !== null) { f.delete('ratio'); if (tf < tg) f.add('ratio'); }
+  if (tf !== null) { f.delete('small'); if (tf <= SMALL) f.add('small'); }
+  if (age !== null) { f.delete('fresh'); if (age <= FRESH_H) f.add('fresh'); }
+  f.delete('multi');
+  if (hist && it.p && it.date) {
+    const t = dayMs(it.date), ds = hist.get(`${it.p}|${it.ch}|${keyOf(it.acct)}`) || [];
+    // _new＝まだ記録していない相手（見込みを先に見るとき）。その分を1回足す
+    if (ds.filter((d) => Math.abs(dayMs(d) - t) <= MULTI_DAYS * 864e5).length + (it._new ? 1 : 0) >= 2) f.add('multi');
+  }
+  return f;
+}
+const allFeats = (it, hist) => { const f = features(it, hist); if (it.act) f.add('act:' + it.act); if (it.ch) f.add('ch:' + it.ch); return f; };
+
+// 判定：few（まだ分からない）・good（効いている）・bad（逆効果）・up（良さそう）・down（よくなさそう）・same（差は小さい）
+export function verdict(w, o) {
+  if (w.n < MIN_N) return 'few';
+  if (o.n >= MIN_N) {
+    const [wl, wh] = wilson(w.k, w.n), [ol, oh] = wilson(o.k, o.n);
+    if (wl > oh) return 'good';
+    if (wh < ol) return 'bad';
+  }
+  const lift = w.est / Math.max(o.n ? o.est : w.est, 1e-9);
+  return lift >= 1.3 ? 'up' : lift <= 0.77 ? 'down' : 'same';
+}
+
+// items: フォローした相手（{ p, ch, acct, act, date, res, rs, tf, tg, age }）、all: いいねも含めた全部（同じ相手の回数用）
+export function model(items, all) {
+  const hist = histIndex(all || items);
+  const rowsIn = (items || []).map((x) => ({ x, f: allFeats(x, hist) }));
+  const chk = rowsIn.filter((r) => r.x.res);
+  const fb = chk.filter((r) => r.x.res.fb).length;
+  const p0 = (fb + PRIOR.p * PRIOR.n) / (chk.length + PRIOR.n);
+  const est = (k, n) => (k + SHRINK * p0) / (n + SHRINK);
+  const stat = (list) => { const k = list.filter((r) => r.x.res.fb).length, n = list.length; return { k, n, est: est(k, n), ci: wilson(k, n) }; };
+  const rows = new Map();
+  for (const key of [...REASONS.map((r) => r.k), ...Object.keys(OTHER)]) {
+    const w = stat(chk.filter((r) => r.f.has(key))), o = stat(chk.filter((r) => !r.f.has(key)));
+    const used = rowsIn.filter((r) => r.f.has(key)).length;
+    rows.set(key, { key, used, ...w, without: o, verdict: verdict(w, o) });
+  }
+  // 効きは「全員を同じようにならした率」との差で見る（全員に付いている判断は効き0になる）
+  return { p0, pAll: est(fb, chk.length), n: chk.length, fb, total: rowsIn.length, rows, hist };
+}
+
+// 見込み（0〜1）と確かさ。it は記録と同じ形（まだ保存していない相手でもよい）
+export function predict(m, it) {
+  const f = it instanceof Set ? it : allFeats(it, m.hist);
+  let z = logit(m.p0);
+  const used = [];
+  for (const k of f) { const r = m.rows.get(k); if (!r || !r.n) continue; z += DAMP * (logit(r.est) - logit(m.pAll)); used.push(r); }
+  const p = 1 / (1 + Math.exp(-z));
+  const minN = Math.min(m.n, ...used.filter((r) => !r.key.startsWith('ch:')).map((r) => r.n));
+  return { p, pct: fmtPct(p), sure: minN < MIN_N ? 'low' : minN < 60 ? 'mid' : 'high', used: used.map((r) => r.key), n: minN };
+}
+
+export const fmtPct = (p) => (p === null || p === undefined ? null : p < 0.1 ? Math.round(p * 1000) / 10 : Math.round(p * 100));

@@ -4,8 +4,11 @@
 //
 // 置き場所：ハブの /posts（KV）。プロジェクトごと・月ごとの文書 likes-YYYY-MM（投稿管理と同じ口。公開リポジトリには置かない）。
 //   { sns:'likes', month:'2026-12', title, days:[{ date:'2026-12-11', rounds:[{ id, ch:'X'|'IG', slot:'13:00', strategy, by, at,
-//       items:[{ acct:'@abc', act:'like'|'follow'|'both', tag, post, url, pred:0..100, why, res?:{ fb, lb, at, by } }] }] }] }
+//       items:[{ acct:'@abc', act:'like'|'follow'|'both', tag, post, url, pred:0..100, why, rs?:['notif',…], tf?, tg?, age?, res?:{ fb, lb, at, by } }] }] }] }
+//   rs＝フォローしたときの判断、tf/tg＝相手のフォロワー数/フォロー数、age＝投稿から何時間（2026-12-17、odds-core.js）
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
+import { cleanJudge, model as oddsModel, predict as oddsPredict, fmtPct } from './odds-core.js?v=1';
+import { makeJudge, numsOf } from './judge.js?v=1';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -46,7 +49,15 @@ const dayOf = (doc, date, make) => {
   return d;
 };
 const cleanRes = (r, by) => ({ fb: !!r.fb, lb: !!r.lb, at: r.at || new Date().toISOString(), by: by || r.by || 'ai', ...(r.note ? { note: String(r.note).slice(0, 200) } : {}) });
-const cleanItem = (it) => {
+// いいね・フォローした時刻（2026-12-17 remitech「いいねまたはフォローした時間を作業別に記録しておこう」）。lt＝いいね、ft＝フォロー。ISO で持つ。'13:05' なら date の韓国時間
+const isoAt = (v, date) => {
+  if (!v) return null;
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(v).trim());
+  const t = m && date ? Date.parse(`${date}T${m[1].padStart(2, '0')}:${m[2]}:00+09:00`) : Date.parse(v);
+  return Number.isNaN(t) ? null : new Date(t).toISOString();
+};
+export const hm = (iso) => (iso ? new Date(Date.parse(iso) + 9 * 36e5).toISOString().slice(11, 16) : '');
+const cleanItem = (it, date) => {
   const acct = String(it.acct || it.account || '').trim().slice(0, 80);
   if (!acct) return null;
   const pred = it.pred === undefined || it.pred === null || it.pred === '' ? null : Math.max(0, Math.min(100, Math.round(+it.pred)));
@@ -54,6 +65,8 @@ const cleanItem = (it) => {
   for (const k of ['tag', 'post', 'url', 'why', 'note']) if (it[k]) o[k] = String(it[k]).slice(0, 300);
   if (o.tag) o.tag = o.tag.replace(/^#/, '');
   if (pred !== null && !Number.isNaN(pred)) o.pred = pred;
+  Object.assign(o, cleanJudge(it));
+  for (const k of ['lt', 'ft']) { const v = isoAt(it[k], date || it._date); if (v) o[k] = v; }
   if (it.res) o.res = cleanRes(it.res, it.res.by);
   return o;
 };
@@ -62,13 +75,20 @@ export async function add(p, round) {
   const date = round.date || kstDay();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('date: YYYY-MM-DD');
   const ch = round.ch === 'IG' ? 'IG' : 'X', slot = /^\d{1,2}:\d{2}$/.test(round.slot || '') ? round.slot.padStart(5, '0') : '';
-  const items = (round.items || []).map(cleanItem).filter(Boolean);
+  // 見込み（est）がなければ、記録したときの見込みを入れる（あとで予想と実際を比べる。2026-12-17）
+  let pm = null;
+  if ((round.items || []).some((it) => it && it.est === undefined)) { try { pm = predModel(await ensureCache()); } catch {} }
+  const items = (round.items || []).map((it) => (it && it.est === undefined && pm ? { ...it, est: fmtPct(oddsPredict(pm, { ...it, ...numsOf(it), p, ch, date, act: ['like', 'follow', 'both'].includes(it.act) ? it.act : 'like', _new: true }).p) } : it))
+    .map((it) => { if (!it) return it; const a = ['like', 'follow', 'both'].includes(it.act) ? it.act : 'like', now = new Date().toISOString(), today = date === kstDay();
+      // 時刻がなければ、今日の記録は今の時刻を作業ごとに入れる（いいね→lt、フォロー→ft、両方→両方）
+      return { ...it, lt: it.lt || (today && a !== 'follow' ? now : undefined), ft: it.ft || (today && a !== 'like' ? now : undefined) }; })
+    .map((it) => cleanItem(it, date)).filter(Boolean);
   if (!items.length) throw new Error('items: empty');
   const doc = await get(p, date.slice(0, 7)), day = dayOf(doc, date, true);
   const id = round.id || `${date}-${ch}-${slot || 'x'}${round.strategy ? '-' + keyOf(round.strategy).replace(/[^a-z0-9぀-ヿ一-鿿]+/g, '').slice(0, 20) : ''}`;
   let r = day.rounds.find((x) => x.id === id), added = 0;
   if (!r) { r = { id, ch, slot, strategy: String(round.strategy || '').slice(0, 120), by: round.by || 'ai', at: new Date().toISOString(), items: [] }; day.rounds.push(r); }
-  for (const it of items) { const i = r.items.findIndex((x) => keyOf(x.acct) === keyOf(it.acct)); if (i < 0) { r.items.push(it); added++; } else r.items[i] = { ...it, res: it.res || r.items[i].res }; }
+  for (const it of items) { const i = r.items.findIndex((x) => keyOf(x.acct) === keyOf(it.acct)); if (i < 0) { r.items.push(it); added++; } else { const o = r.items[i]; r.items[i] = { ...o, ...it, ...(o.lt ? { lt: o.lt } : {}), ...(o.ft ? { ft: o.ft } : {}), res: it.res || o.res }; } }
   await put(p, doc);
   redrawVisible();
   return { ok: true, id, added, total: r.items.length };
@@ -92,7 +112,7 @@ export async function updateItem(p, date, roundId, index, patch) {
   const r = day?.rounds?.find((x) => x.id === roundId);
   if (!r || !r.items || !r.items[index]) throw new Error('item not found');
   const cur = r.items[index];
-  const merged = cleanItem({ ...cur, ...patch, res: patch.res !== undefined ? patch.res : cur.res });
+  const merged = cleanItem({ ...cur, ...patch, res: patch.res !== undefined ? patch.res : cur.res }, date);
   if (!merged) throw new Error('acct required');
   r.items[index] = merged;
   await put(p, doc);
@@ -179,6 +199,16 @@ export const groupBy = (items, fn) => {
   const m = new Map();
   for (const x of items) { const k = fn(x); if (!k) continue; if (!m.has(k)) m.set(k, []); m.get(k).push(x); }
   return [...m].map(([k, v]) => [k, calcStats(v)]).sort((a, b) => b[1].n - a[1].n);
+};
+
+// 見込みの計算に使う形（いいね・フォローの全部の記録。行動＝いいね／フォロー も判断の1つ）
+export function predModel(docs) { if (!docs._pm) { const all = flat(docs); docs._pm = oddsModel(all, all); } return docs._pm; }
+const LIKE_JUDGE = makeJudge({ mode: 'like', getModel: () => (CACHE ? predModel(CACHE) : null) });
+// likeLog.predict('hiyoko', { ch:'X', act:'like', rs:['notif'], tf:800, tg:1200, age:20, acct:'@abc' }) → { pct, sure, used, base, checked }
+window.likeLog.predict = async (p, it = {}) => {
+  const m = predModel(await ensureCache()), ch = it.ch === 'IG' ? 'IG' : 'X';
+  const r = oddsPredict(m, { ...it, ...numsOf(it), p, ch, act: ['like', 'follow', 'both'].includes(it.act) ? it.act : 'like', date: it.date || kstDay(), _new: true });
+  return { pct: r.pct, sure: r.sure, used: r.used, base: fmtPct(m.p0), checked: m.n };
 };
 
 // ---- データ読み込み ----
@@ -311,6 +341,7 @@ function renderAnalysis(el, docs) {
 export function renderLogSection(el, docs, opts) {
   const mode = opts.mode || 'like'; // 'like' | 'follow'
   const isFolMode = mode === 'follow';
+  const J = opts.judge || null; // 判断と見込み（judge.js）
   const filterFn = isFolMode ? (it) => it.act === 'follow' || it.act === 'both' : () => true;
   const projKeys = Object.keys(PROJ);
   const filterVal = opts.filter || 'all';
@@ -356,6 +387,7 @@ export function renderLogSection(el, docs, opts) {
     `<label>${tr('日付', '날짜')}<input type="date" name="date" value="${today}" required></label>` +
     `<label>SNS<select name="ch"><option value="X"${defCh === 'X' ? ' selected' : ''}>X</option><option value="IG"${defCh === 'IG' ? ' selected' : ''}>Instagram</option></select></label>` +
     `<label>${tr('時間帯', '시간대')}<input type="text" name="slot" placeholder="09:00 / 13:00 / 17:00" value="${esc(defSlot)}"></label>` +
+    `<label title="${tr('空なら今日は今の時刻', '비우면 오늘은 지금 시각')}">${isFolMode ? tr('フォローした時刻', '팔로우한 시각') : tr('いいねした時刻', '좋아요한 시각')}<input type="time" name="at"></label>` +
     `</div>` +
     `<div class="row">` +
     `<label style="grid-column:span 2">${tr('相手アカウント（改行・スペース区切りで複数人可）', '상대 계정(줄바꿈·공백으로 여러 명 가능)')} *<textarea name="acct" rows="2" placeholder="@user1&#10;@user2" required></textarea></label>` +
@@ -367,7 +399,8 @@ export function renderLogSection(el, docs, opts) {
     `<label>${tr('やり方・メモ', '방법·메모')}<input type="text" name="strategy" list="${mode}-stratList" value="${esc(defStrat)}" placeholder="${tr('例: タグ検索', '예: 태그 검색')}"></label>` +
     `<label>${tr('投稿URL（任意）', '게시물 URL(선택)')}<input type="url" name="url" placeholder="https://..."></label>` +
     `</div>` +
-    `<label>${tr('理由（なぜこの相手か）', '이유(왜 이 상대인가)')}<input type="text" name="why" placeholder="${tr('プロフィールが合いそう 等', '프로필이 잘 맞을 것 같음 등')}"></label>` +
+    (J ? J.fields({}) : '') +
+    `<label>${tr(J ? '理由のメモ（任意）' : '理由（なぜこの相手か）', J ? '이유 메모(선택)' : '이유(왜 이 상대인가)')}<input type="text" name="why" placeholder="${tr('プロフィールが合いそう 等', '프로필이 잘 맞을 것 같음 등')}"></label>` +
     `<div class="acts"><button type="submit" class="logbtn pri">${tr('保存する', '저장하기')}</button><button type="button" class="logbtn" data-act="cancel-add">${tr('閉じる', '닫기')}</button><span class="logmsg" data-msg></span></div>` +
     `</form></div>`;
 
@@ -394,8 +427,8 @@ export function renderLogSection(el, docs, opts) {
     const st = calcStats(its), canCheck = date <= due;
     const from = md(kstDay(Date.parse(date + 'T00:00:00+09:00') + CHECK_DAYS * 864e5));
     const statLabel = isFolMode
-      ? `${st.n}${tr('人', '명')} · ${tr('確認', '확인')} ${st.chk}${st.chk ? ' · ' + tr('フォローバック', '맞팔로우') + ' ' + pct(st.fb, st.chk) + '%' : ''}`
-      : `${st.n}${tr('人', '명')} · ${tr('確認', '확인')} ${st.chk}${st.lchk ? ' · ' + tr('フォロー返し', '맞팔로우') + ' ' + pct(st.lfb, st.lchk) + '%' : ''}`;
+      ? `${st.n}${tr('人', '명')} · ${tr('確認', '확인')} ${st.chk}${st.chk ? ' · ' + tr('フォローバック', '맞팔로우') + ' ' + pct(st.fb, st.chk) + '%' : ''}${J ? J.roundStat(its) : ''}`
+      : `${st.n}${tr('人', '명')} · ${tr('確認', '확인')} ${st.chk}${st.lchk ? ' · ' + tr('フォロー返し', '맞팔로우') + ' ' + pct(st.lfb, st.lchk) + '%' : ''}${J ? J.roundStat(its) : ''}`;
     return `<details class="card rnd"${i === 0 ? ' open' : ''} data-p="${esc(p)}" data-d="${esc(date)}" data-rid="${esc(r.id)}">` +
       `<summary><div class="rnd-hd"><span><b>${md(date)}${date === today ? ' ' + tr('今日', '오늘') : ''}${r.slot ? ' ' + esc(r.slot) : ''}</b> ${esc(chName(p, r.ch))}${r.strategy ? ` <span class="strat">${esc(r.strategy)}</span>` : ''} <span class="meta">${statLabel}${!canCheck && st.chk < st.n ? ' · ' + tr(`${from}から確認`, `${from}부터 확인`) : ''}</span></span>` +
       `<span class="rnd-acts"><button type="button" class="logbtn sm" data-act="add-to-round" data-p="${esc(p)}" data-d="${esc(date)}" data-ch="${esc(r.ch)}" data-slot="${esc(r.slot || '')}" data-strat="${esc(r.strategy || '')}" title="${tr('この回に相手を追加', '이 회차에 상대 추가')}">+ ${tr('追加', '추가')}</button>` +
@@ -404,18 +437,30 @@ export function renderLogSection(el, docs, opts) {
       `<div class="rnd-edit-slot"></div>` +
       `<ul class="its">` +
       its.map((it) => {
-        const curRes = isFolMode ? (!it.res ? '' : it.res.fb ? 'fb' : 'none') : resKey(it.res);
+        const curRes = isFolMode ? (!it.res ? '' : it.res.fb ? 'fb' : it.res.lb ? 'lb' : 'none') : resKey(it.res);
+        const tms = [it.lt ? tr('いいね ', '좋아요 ') + hm(it.lt) : '', it.ft ? tr('フォロー ', '팔로우 ') + hm(it.ft) : ''].filter(Boolean).join('・');
+        const sub = [tms ? `<span class="tms" title="${tr('いいね・フォローした時刻（韓国時間）', '좋아요·팔로우한 시각(한국 시간)')}">${tms}</span>` : esc(AL[it.act] || it.act), it.tag ? '#' + esc(it.tag) : '', it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noopener">${tr('投稿', '게시물')}</a>` : '', it.why ? esc(it.why) : ''].filter(Boolean).join('　');
+        // 見やすい形（2026-12-17 remitech「ユーザー名といいねした判断の根拠、フォローしてくれる予想の確率くらいかな」）：
+        // 1行目 ユーザー名と見込み、2行目 判断、3行目 実際（結果）と編集、4行目 時刻・メモ（小さく）
+        if (J) { const ch = J.chips({ ...it, p, date, ch: r.ch });
+          return `<li data-idx="${it._idx}" class="jl"><div class="jr1"><a class="ac" href="${esc(profUrl(r.ch, it.acct))}" target="_blank" rel="noopener">${esc(it.acct)}</a>${ch.est}` +
+          `${typeof it.pred === 'number' ? `<span class="pd" title="${tr('記録した人が付けた予測', '기록한 사람이 붙인 예측')}">${tr('予測 ', '예측 ')}${it.pred}%</span>` : ''}</div>` +
+          (ch.tags ? `<div class="jr2">${ch.tags}</div>` : '') +
+          `<div class="jr3">` + (J.result ? J.result({ ...it, p, date, ch: r.ch }, curRes, date <= due) : `<label class="rsl">${tr('実際', '실제')} <select class="rs" aria-label="${tr('実際', '실제')}" data-p="${esc(p)}" data-d="${esc(date)}" data-a="${esc(it.acct)}" data-v="${curRes}">${resOpts.map(([v, l]) => `<option value="${v}"${curRes === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`) +
+          `<span class="its-acts"><button type="button" class="logbtn sm" data-act="edit-item" title="${tr('編集', '편집')}">✎</button><button type="button" class="logbtn sm dng" data-act="del-item" title="${tr('削除', '삭제')}">×</button></span></div>` +
+          `<span class="why">${sub}</span></li>`; }
         return `<li data-idx="${it._idx}"><a class="ac" href="${esc(profUrl(r.ch, it.acct))}" target="_blank" rel="noopener">${esc(it.acct)}</a>` +
           `<span class="act">${esc(AL[it.act] || it.act)}</span>${it.tag ? `<span class="tg">#${esc(it.tag)}</span>` : ''}` +
           `${it.url ? `<a class="tg" href="${esc(it.url)}" target="_blank" rel="noopener">${tr('投稿', '게시물')}</a>` : ''}` +
           `${typeof it.pred === 'number' ? `<span class="pd" title="${tr('フォローバックの予想確率', '맞팔로우 예상 확률')}">${it.pred}%</span>` : ''}` +
-          `<select class="rs" aria-label="${tr('結果', '결과')}" data-p="${esc(p)}" data-d="${esc(date)}" data-a="${esc(it.acct)}" data-v="${curRes}">${resOpts.map(([v, l]) => `<option value="${v}"${curRes === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` +
+          (`<select class="rs" aria-label="${tr('結果', '결과')}" data-p="${esc(p)}" data-d="${esc(date)}" data-a="${esc(it.acct)}" data-v="${curRes}">${resOpts.map(([v, l]) => `<option value="${v}"${curRes === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`) +
           `<span class="its-acts"><button type="button" class="logbtn sm" data-act="edit-item" title="${tr('編集', '편집')}">✎</button><button type="button" class="logbtn sm dng" data-act="del-item" title="${tr('削除', '삭제')}">×</button></span>` +
           `${it.why ? `<span class="why">${esc(it.why)}</span>` : ''}</li>`;
       }).join('') + '</ul></details>';
   }).join('') : `<div class="card"><p class="none">${tr('まだ記録がありません。上の「＋ 新しい記録を追加」から登録できます。', '아직 기록이 없습니다. 위의 "+ 새 기록 추가"에서 등록할 수 있습니다.')}</p></div>`;
 
   el.innerHTML = datalists + filt + addPanel + recs;
+  if (J) J.live(el.querySelector(`#${mode}-addBox form`));
   if (preset) el.querySelector(`#${mode}-addBox [name="acct"]`)?.focus();
 
   // イベント委譲（1回だけバインド）
@@ -491,13 +536,21 @@ export function renderLogSection(el, docs, opts) {
           `<label>${tr('予想確率 (%)', '예상 확률 (%)')}<input type="number" name="pred" min="0" max="100" value="${typeof curIt.pred === 'number' ? curIt.pred : ''}"></label></div>` +
           `<div class="row"><label>${tr('投稿URL', '게시물 URL')}<input type="url" name="url" value="${esc(curIt.url || '')}"></label>` +
           `<label>${tr('理由', '이유')}<input type="text" name="why" value="${esc(curIt.why || '')}"></label></div>` +
+          `<div class="row"><label>${tr('いいねした時刻', '좋아요한 시각')}<input type="time" name="lt" value="${hm(curIt.lt)}"></label>` +
+          `<label>${tr('フォローした時刻', '팔로우한 시각')}<input type="time" name="ft" value="${hm(curIt.ft)}"></label></div>` +
+          (J ? J.fields(curIt) : '') +
           `<div class="acts"><button type="submit" class="logbtn pri sm">${tr('更新', '수정')}</button><button type="button" class="logbtn sm" data-act="close-item-edit">${tr('キャンセル', '취소')}</button><span class="logmsg" data-msg></span></div></form>`;
         li.insertAdjacentHTML('beforeend', formHtml);
+        if (J) J.live(li.querySelector('.item-edit'));
         return;
       }
       if (act === 'close-item-edit') { li.querySelector('.item-edit')?.remove(); }
     });
 
+    if (J) {
+      el.addEventListener('input', (e) => { const f = e.target.closest('form.logf'); if (f) J.live(f, e.target); });
+      el.addEventListener('change', (e) => { const f = e.target.closest('form.logf'); if (f) J.live(f, e.target); });
+    }
     el.addEventListener('submit', async (e) => {
       const form = e.target.closest('form.logf');
       if (!form) return;
@@ -513,19 +566,22 @@ export function renderLogSection(el, docs, opts) {
           if (!accts.length) throw new Error(tr('相手アカウントを入力してください', '상대 계정을 입력해 주세요'));
           const items = accts.map((acct) => ({
             acct, act: form.act.value, tag: form.tag.value.trim(),
-            pred: form.pred.value, url: form.url.value.trim(), why: form.why.value.trim(),
+            pred: form.pred.value, url: form.url.value.trim(), why: form.why.value.trim(), ...(J ? J.read(form) : {}),
+            ...(form.at.value ? { lt: form.act.value !== 'follow' ? form.at.value : undefined, ft: form.act.value !== 'like' ? form.at.value : undefined } : {}),
           }));
           await add(form.p.value, {
             date: form.date.value, ch: form.ch.value, slot: form.slot.value.trim(),
             strategy: form.strategy.value.trim(), by: 'owner', items,
           });
           form.acct.value = ''; form.why.value = ''; form.url.value = '';
+          if (J) J.reset(form);
           if (msg) msg.textContent = tr(`${items.length}件追加しました`, `${items.length}건 추가했습니다`);
           await opts.onChanged();
         } else if (kind === 'edit-item') {
           await updateItem(form.dataset.p, form.dataset.d, form.dataset.rid, +form.dataset.idx, {
             acct: form.acct.value.trim(), act: form.act.value, tag: form.tag.value.trim(),
-            pred: form.pred.value === '' ? null : +form.pred.value, url: form.url.value.trim(), why: form.why.value.trim(),
+            pred: form.pred.value === '' ? null : +form.pred.value, url: form.url.value.trim(), why: form.why.value.trim(), ...(J ? J.read(form) : {}),
+            lt: form.lt.value, ft: form.ft.value,
           });
           await opts.onChanged();
         } else if (kind === 'edit-round') {
@@ -567,7 +623,7 @@ export async function drawLog(force) {
   try {
     const docs = await ensureCache(force);
     renderLogSection(el, docs, {
-      mode: 'like', filter: LOG_FILTER, stateFilter: LOG_STATE,
+      mode: 'like', filter: LOG_FILTER, stateFilter: LOG_STATE, judge: LIKE_JUDGE,
       onFilter: (f) => { LOG_FILTER = f; if (CACHE) drawLog(false); },
       onStateFilter: (s) => { LOG_STATE = s; if (CACHE) drawLog(false); },
       onChanged: () => drawLog(true),
