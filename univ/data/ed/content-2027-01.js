@@ -1778,3 +1778,162 @@ TW_EDB('eco310', '2027-01', {
     5: "まずしい国はまったく成長できず、どんな政策をとっても、いつまでも同じ低い所得のままでいること。"
   } }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('phi350', '2027-01', {
+  "phi350u1": { q: {
+    0: "Three separate souls in one body, one for growing, one for feeling and one for thinking",
+    2: "Mainly through the heart, which pumps the spirits around the body",
+    4: "The problem of evil: why a good God would allow pain and suffering in the world at all"
+  } },
+  "phi350u2": { q: {
+    0: "He was struck by lightning while working on the railway and lost his sight for a year.",
+    1: "Gage became much calmer and more careful, and made better plans than before.",
+    3: "Gage never had an accident at all; the whole story was invented by a newspaper in Boston.",
+    4: "Gage did not change at all; the doctors simply made up the whole story to sell their books."
+  } },
+  "phi350u3": { q: {
+    0: "The spinal cord, which connects the brain to the rest of the body below",
+    1: "The patient fell asleep at once and could not say anything about the picture at all.",
+    2: "The patient simply liked shovels and chose one whatever picture was shown to him.",
+    4: "Reasons people give are always accurate, because the mind can see all its own causes."
+  } },
+  "phi350u4": { q: {
+    0: "Only octopuses feel pain, and humans have no nerve fibers that could ever fire at all.",
+    2: "By the age and size of the animal that has the state",
+    3: "All fishing was banned in the country, and eating seafood became illegal by law.",
+    4: "Metal always feels pain, so robots feel more than people do, whatever role their states play."
+  } },
+  "phi350u5": { q: {
+    0: "He was afraid of bats as a child and wanted to show that they could not think at all.",
+    1: "Seeing colors in the dark by using special cells in the eyes at night",
+    2: "It has a name and a place in the list of animals that scientists keep.",
+    3: "Yes, he proved it false with one simple experiment on bats.",
+    4: "Feelings do not exist at all, so there is nothing left out once the neurons are mapped."
+  } },
+  "phi350u7": { q: {
+    0: "How to make wine and bread, which were easy problems for the ancient world",
+    1: "Why some people are tall while others stay short all their lives",
+    2: "A robot that cannot speak or move, kept in a laboratory for tests on the human brain.",
+    3: "That zombies are real and that scientists would find one living in a city within 25 years",
+    4: "Only zombies see colors, so the brain does not process colors in any way at all, ever."
+  } },
+  "phi350u8": { q: {
+    0: "A bad cold that made her sleep for several weeks",
+    1: "Swimming in the sea, and flying over her town",
+    3: "By writing yes or no on paper with her hand",
+    4: "The doctor is always right, so a patient who cannot respond certainly has no mind at all."
+  } },
+  "phi350u9": { q: {
+    0: "Why people forget the names of others soon after they first meet them",
+    1: "Only I exist, so all other people are just pictures in my own mind.",
+    2: "It was written in German and never translated.",
+    3: "Boxes are always empty, so no one can ever have a beetle, and the word \"pain\" means nothing.",
+    4: "Friends have no minds at all, so there is nothing there to comfort, and Yuki is right to do nothing."
+  } },
+  "phi350u10": { q: {
+    0: "Chose between two kinds of food and said aloud which one they liked the better",
+    1: "A type of clock used in the lab to measure time in seconds",
+    2: "Exactly at the same moment as the urge, and never once before it",
+    3: "Clocks control all our decisions, so free will is only an illusion.",
+    4: "Only wrists make decisions, so the video is right about everything it says about choice."
+  } },
+  "phi350u11": { q: {
+    0: "Only the rubber hand, while the real hand is left alone and not touched",
+    4: "Tomo has a brain illness, because healthy brains never feel that way about anything at all."
+  } },
+  "phi350u12": { q: {
+    3: "The rulebook is wrong, so no one in the room can understand.",
+    4: "Whether Mei speaks Chinese well enough to use the app every day at school and at home"
+  } },
+  "phi350u13": { q: {
+    1: "By following Inga, who knows the way by heart",
+    2: "Only brains can store beliefs, so a notebook can never count as part of anyone's mind, however it is used."
+  } },
+  "phi350u14": { q: {
+    0: "It sank in a great storm at sea and was never seen again.",
+    1: "The ship is made of stone, so its planks can never be replaced by anyone.",
+    3: "The exact same atoms, kept unchanged in the body from birth to death",
+    4: "Only atoms matter, so if the atoms in you change completely, the old you is gone forever and nothing carries on."
+  } }
+}, {
+  "phi350u1": { q: {
+    1: "人はなぜ毎晩ねむり、ねむっているあいだ、心はどこへ行っているのか。",
+    2: "おもに胃を通して、食べ物の力で",
+    4: "悪の問題：よい神がいるなら、なぜ世界に苦しみがあるのか"
+  } },
+  "phi350u2": { q: {
+    0: "鉄道の仕事中に火事にあい、昔の記憶をすべて失った。",
+    1: "前よりずっとおだやかになり、計画をよく守るようになった。",
+    2: "心は脳とまったく関係なく、体の外にあるという考え。",
+    3: "棒は脳にまったくふれておらず、ゲージの性格は事故の前とまったく同じままだった。",
+    4: "教科書の言うとおりで、ゲージはそのあと一度も働けず、ずっと病院にいた。"
+  } },
+  "phi350u3": { q: {
+    0: "脳と体をつなぐ脊髄の上の部分",
+    1: "すぐに絵の名前を言い、完ぺきに説明することができた。",
+    4: "セナは脳梁が切られているので、左右の脳が別々に答えているだけだ。"
+  } },
+  "phi350u4": { q: {
+    0: "人間には神経線維がまったくないので、痛みは脳のほかの場所で生まれていること。",
+    2: "脳の色と重さ、そしてその大きさで決める",
+    3: "何も変わらず、タコやカニやエビは、これまでどおり法律の外に置かれた。",
+    4: "友だちが確かに正しい。金属でできたものは、何をしても感じることはない。"
+  } },
+  "phi350u5": { q: {
+    0: "子どものころコウモリがこわかったので、コウモリには心がないと示したかったから。",
+    1: "暗やみの中で、目の特別な細胞を使って色を見ること",
+    2: "その生き物には名前があり、科学者の動物の一覧にのっている。",
+    3: "言った。コウモリについての簡単な実験で、そのまちがいをはっきりと証明した。",
+    4: "科学者が確かに正しい。神経細胞の地図ができれば、何もぬけ落ちることはない。"
+  } },
+  "phi350u6": { q: {
+    1: "赤や緑など、いくつかの色の名前だけで、ほかは何も知らない",
+    2: "色はまったく存在せず、わたしたちの世界はすべて白と黒だけでできているということ。",
+    4: "のちに実験室で、自分の議論が正しいことを証明した。"
+  } },
+  "phi350u7": { q: {
+    0: "ワインやパンの作り方のような、昔の人にもすぐ解けた問題",
+    2: "話すことも動くこともできない、実験室に置かれた古いロボットのこと",
+    3: "ゾンビが本当に実在し、25年以内に科学者がどこかの町でそれを見つけること",
+    4: "色は脳でまったく処理されないので、そのような説明はそもそもできず、意味がないと言う。"
+  } },
+  "phi350u8": { q: {
+    0: "何週間もねむり続けた重いかぜ",
+    1: "海で泳ぐことと、空を高く速く飛ぶこと",
+    2: "目の働きだけで、ほかの場所は何も変わらなかった",
+    3: "手で紙にはいかいいえを書いてもらって答えさせた",
+    4: "医師はいつも正しいので、応えない患者には心がまったくないと、だれでもはっきり言える。"
+  } },
+  "phi350u9": { q: {
+    0: "初めて会った人の名前を、少し話しただけですぐに忘れてしまうのはなぜか",
+    1: "動物には心がないので、痛みを感じているように見えても、本当は何も感じていない。",
+    2: "例が多すぎて、どれを信じるか決められないこと。",
+    3: "箱をあければ、他人の心の中を直接のぞけるので、ほかの人の痛みもそのまま見られるということ。",
+    4: "友だちに心はまったくないので、なぐさめても意味はなく、何もしないユキが正しいと言える。"
+  } },
+  "phi350u10": { q: {
+    0: "ねむっているあいだに、見た夢を機械で一晩中ずっと記録された",
+    1: "実験室で秒の時間を正確に測る時計の一種",
+    3: "自由意志は完全な幻想で、人は何ひとつ自分で選んでいない。",
+    4: "動画はまったく正しく、人は人生のどんな大事なことも、自分では何ひとつ選んでいない。"
+  } },
+  "phi350u11": { q: {
+    0: "ゴムの手の下にある机と、そのまわりの床だけをなでる",
+    1: "すぐにねむってしまい、何も感じない。",
+    4: "トモは脳の病気で、健康な脳はそのように感じることがまったくないからだ。"
+  } },
+  "phi350u12": { q: {
+    4: "アプリの値段が高いかどうか、そして毎日学校で使えるかどうかということ"
+  } },
+  "phi350u13": { q: {
+    2: "ノートは脳よりずっと確かなので、いつも自分の脳よりノートのほうを信じるべきだということ。",
+    4: "リオの脳そのものがきずついたので、すぐに病院で治してもらう必要がある。"
+  } },
+  "phi350u14": { q: {
+    0: "金色にぬられて、王の大きな船になった。",
+    1: "テセウスが生き返って、自分の古い船をとりもどしに来たらどうなるか。",
+    3: "生まれてから死ぬまで、まったく同じままの原子",
+    4: "大事なのは原子だけで、体の原子がすべて変われば、昔の自分はすっかり消えてしまう。"
+  } }
+});
