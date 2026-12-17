@@ -5269,3 +5269,438 @@ TW_EDW('bas', '2027-01', {
 }, {
 
 });
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('kor130', '2027-01', {
+  "lks1": [
+    "Under hoju, each family was listed under a male head, and wives and children were recorded as his members.",
+    "In 2005 the Constitutional Court found hoju unequal for women, so from 2008 each person has their own register.",
+    "Since 2008 the law allows the mother's surname if the couple agrees when they register the marriage."
+  ],
+  "lks2": [
+    "A bon-gwan names the clan's ancestral home, so two Kims from different places are different clans.",
+    "Kim, Lee and Park are the three most common surnames, together held by about 45 percent of Koreans.",
+    "The ban on marriage within the same surname and bon-gwan ended in 1997–2005; now only close relatives are barred."
+  ],
+  "lks3": [
+    "A law in effect from June 28, 2023 made international age the standard, ending confusion between age systems.",
+    "Traditional Korean age counted the time before birth, so a newborn was already one.",
+    "Korean uses honorifics and titles based on age, so knowing age helps choose the right speech level."
+  ],
+  "lks4": [
+    "Statistics Korea reported single-person households at about 36 percent in 2024, the most common type.",
+    "Young adults move to cities for school and work, while longer lives leave more older people alone.",
+    "Older people living alone risk lonely deaths, so local governments check on them and offer social programs."
+  ],
+  "lks5": [
+    "Korean schools follow 6 years of elementary, 3 middle, 3 high and 4 university.",
+    "Specialized high schools, like Meister schools, train job skills so graduates can work right away.",
+    "Different high schools prepare students differently for university admissions, so the choice shapes later options."
+  ],
+  "lks6": [
+    "Hagwon are private academies students attend after school to prepare for exams.",
+    "The text reports private education spending fell in 2025 for the first time in five years.",
+    "Spending rises with income, so children from richer families get more extra study."
+  ],
+  "lks7": [
+    "Susi looks at records over the whole of high school, and it fills most university seats.",
+    "Jeongsi is the regular round decided mostly by Suneung scores.",
+    "Jeongsi ranks mostly by Suneung scores, so a strong test-taker with average records may do better there."
+  ],
+  "lks8": [
+    "The 1953 armistice stopped the fighting but no peace treaty was signed, so the two Koreas are technically still at war.",
+    "Army service was shortened step by step and is now 18 months.",
+    "After a 2018 court ruling, alternative service began in 2020; it lasts 36 months in prisons or similar places."
+  ],
+  "lks9": [
+    "Chaebol are huge groups led by founding families, with many companies across industries.",
+    "Small and medium companies employ over 80 percent of Korean workers, even though big firms are better known.",
+    "The gap in wages and job security is large, so many graduates prefer to wait and compete for big or public jobs."
+  ],
+  "lks10": [
+    "The 2018 law limits work to 40 regular hours plus 12 overtime hours a week.",
+    null,
+    "Seasonal businesses want hours averaged over months, so busy weeks can be balanced by lighter ones."
+  ],
+  "lks11": [
+    "The National Pension collects contributions during work and pays monthly income after retirement.",
+    "Employment Insurance pays job-seeker benefits and parental leave pay.",
+    "Industrial Accident Insurance covers injuries at work, paid for by employers."
+  ],
+  "lks12": [
+    null,
+    "The 2025 reform raises the rate by 0.5 points a year from 2026 until it reaches 13 percent.",
+    "Young workers will pay higher rates for longer and doubt the fund will be strong when they retire."
+  ],
+  "lks13": [
+    "A danji groups many apartment towers with shared parking, playgrounds and management.",
+    "Residents elect a council that makes decisions about shared repairs and fees.",
+    "Most Koreans live in apartments, and sounds travel easily through floors, so noise disputes are common."
+  ],
+  "lks14": [
+    "Korea has 17 upper-level governments: special and metropolitan cities, provinces and special self-governing areas.",
+    "Community service centers handle daily paperwork for residents, such as moving reports and certificates.",
+    "Rural areas lose young people to cities, so support for childcare and housing can attract families."
+  ]
+}, {
+  "lks1": [
+    "戸主制では、家族は男性の家長の下に書かれ、妻や子はその家の人として記録された。",
+    "2005年に憲法裁判所が戸主制は女性に不平等だとし、2008年から1人ひとりの登録簿になった。",
+    "2008年から、婚姻届のときに夫婦が合意すれば、母の姓をつけられるようになった。"
+  ],
+  "lks2": [
+    "本貫は一族の祖先の土地を示す。だから出た土地のちがう金さんは別の一族。",
+    "金・李・朴は最も多い3つの姓で、合わせて韓国人の約45％がもつ。",
+    "同じ姓と本貫どうしの結婚の禁止は1997〜2005年になくなり、今は近い親せきだけが禁じられる。"
+  ],
+  "lks3": [
+    "2023年6月28日からの法律で満年齢が基準になり、年齢の数え方の混乱が終わった。",
+    "韓国の昔の数え方は生まれる前の時間も数えたので、生まれた赤ちゃんはもう1歳だった。",
+    "韓国語は年齢で敬語や呼び方を使い分けるので、年齢を知ると正しい話し方を選べる。"
+  ],
+  "lks4": [
+    "統計庁によると、2024年の1人世帯は約36％で、いちばん多い形。",
+    "若い人は学校や仕事で都市へ移り、長生きで1人のお年寄りが増える。",
+    "1人で暮らすお年寄りは孤独死のおそれがあるので、自治体は見守りと交流の取り組みをする。"
+  ],
+  "lks5": [
+    "韓国の学校は、小学校6年・中学校3年・高校3年・大学4年。",
+    "マイスター高校のような特性化高校は、卒業してすぐ働けるよう技術を教える。",
+    "高校によって大学入試への準備がちがうので、その選択があとの道に影響する。"
+  ],
+  "lks6": [
+    "学院は、学生が学校のあとに試験の準備のために通う私立の塾。",
+    "本文では、2025年の私教育費は5年ぶりに減った。",
+    "支出は所得とともに増えるので、豊かな家の子ほど多くの追加の勉強ができる。"
+  ],
+  "lks7": [
+    "随時は高校生活全体の記録を見る選考で、大学の席の多くを埋める。",
+    "定時は主に修能の点数で決まる通常の選考。",
+    "定時は主に修能の点数で決まるので、記録はふつうでも試験に強い人に合いやすい。"
+  ],
+  "lks8": [
+    "1953年の休戦協定で戦いは止まったが平和条約はなく、南北は形の上ではまだ戦争中。",
+    "陸軍の服務は少しずつ短くなり、今は18か月。",
+    "2018年の裁判所の判断のあと、2020年に代替服務が始まった。刑務所などで36か月。"
+  ],
+  "lks9": [
+    "財閥は創業家が率いる巨大なグループで、多くの業種に多くの会社をもつ。",
+    "大企業のほうが有名でも、韓国の働く人の8割以上は中小企業で働く。",
+    "給料と安定の差が大きいので、多くの卒業生は待って大企業や公的な仕事を目指す。"
+  ],
+  "lks10": [
+    "2018年の法律で、週の労働はふつうの40時間と残業12時間までになった。",
+    null,
+    "季節で忙しさが変わる会社は、数か月で時間を平均して、忙しい週を軽い週で埋め合わせたい。"
+  ],
+  "lks11": [
+    "国民年金は働くあいだにお金を集め、退職後に毎月の収入を払う。",
+    "雇用保険は、仕事をさがす人への給付と、育児休業の給付を払う。",
+    "産業災害補償保険は仕事中のけがをカバーし、費用は雇い主が払う。"
+  ],
+  "lks12": [
+    null,
+    "2025年の改革で、率は2026年から毎年0.5ポイント上がり、13％になる。",
+    "若い人はより高い率を長く払い、自分が退職するときに基金が十分か不安に思う。"
+  ],
+  "lks13": [
+    "団地は多くのマンションの棟をまとめ、駐車場・遊び場・管理を共にする。",
+    "住む人が代表会議を選び、共用の修理と管理費を決める。",
+    "韓国の多くの人はマンションに住み、音が床を通りやすいので、騒音のもめごとが多い。"
+  ],
+  "lks14": [
+    "韓国には17の広域自治体がある。特別市・広域市・道・特別自治の地域。",
+    "住民センターは、引っ越しの届けや証明書など、住む人の日々の手続きをあつかう。",
+    "地方は若い人を都市に失うので、子育てや住まいの支援で家族を呼びこもうとする。"
+  ]
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('jpn130', '2027-01', {
+  "ljs1": [
+    "A koseki is built around a married couple; children stay in it until they marry and start their own.",
+    "Since March 2024, linked systems let city offices issue copies from other areas, so people need not travel to their honseki.",
+    "Each married couple forms a new koseki, separate from their parents' registers."
+  ],
+  "ljs2": [
+    "Article 750 of the Civil Code says a married couple takes the surname of the husband or the wife.",
+    "The law allows either name, but custom is strong, so most couples choose the husband's surname.",
+    "People disagree about values like equality and family unity, so a fair description shows several sides."
+  ],
+  "ljs3": [
+    "The 2020 census found about 38 percent of households had one person, the most common type.",
+    "In 2021 Japan named a minister to coordinate policy on loneliness and isolation, which grew during the pandemic.",
+    "Older people living alone risk isolation and lonely deaths, so cities set up check-ins and community programs."
+  ],
+  "ljs4": [
+    "A rate of 1.14 is far below the 2.1 needed to keep the population stable.",
+    "Long lives and few births mean nearly three in ten people are 65 or older.",
+    "With fewer children and young customers, schools and shops lose the people who keep them open."
+  ],
+  "ljs5": [
+    "The Japanese school year starts in April, matching the fiscal year.",
+    "Compulsory education ends after junior high, so most high schools select students by entrance exam.",
+    "Cleaning together teaches responsibility and cooperation, which schools see as part of education."
+  ],
+  "ljs6": [
+    "Bukatsu are school clubs that many students join after class, often practicing almost every day.",
+    "From 2023, weekend club activities began moving to local sports and culture groups.",
+    "Teachers often supervised clubs on weekends without enough pay, adding to long working hours."
+  ],
+  "ljs7": [
+    "The Common Test is held in mid-January, before universities run their own exams.",
+    "Universities have expanded selection that uses records, essays and interviews, so about half enter that way.",
+    "Criteria like essays and interviews are less transparent, and paid coaching can help prepare for them."
+  ],
+  "ljs8": [
+    "Companies promise jobs to students months before they graduate; it becomes formal later.",
+    "Japan hires new graduates in one batch, and most start together around April 1.",
+    "Big companies mainly hire in the yearly graduate batch, so missing it can mean fewer chances later."
+  ],
+  "ljs9": [
+    "Traditional Japanese firms raise pay with age and years served, rewarding long service.",
+    "In job-type hiring, people are hired for defined roles and paid for the skills those roles need.",
+    "Paying for skills rewards ability, but firms may train less and offer less job security, so views differ."
+  ],
+  "ljs10": [
+    "Non-regular workers have part-time, fixed-term or dispatched jobs, unlike regular full-time employees.",
+    "Non-regular work has grown since the 1990s and now covers more than a third of employees.",
+    "Since 2020–21, firms must not treat non-regular workers unfairly for the same work and must explain gaps."
+  ],
+  "ljs11": [
+    "Karoshi means death from overwork, such as heart attacks, strokes or suicide linked to long hours.",
+    "The 2019 reform set this as the normal legal cap on overtime, with stricter penalties.",
+    "These jobs had a five-year delay because of staff shortages, and limits began in April 2024."
+  ],
+  "ljs12": [
+    null,
+    "Public insurance covers 70 percent, so most working-age adults pay 30 percent of the bill.",
+    "Including more part-timers gives them better pensions and health coverage, with costs shared by employers."
+  ],
+  "ljs13": [
+    "A kairanban passes notices among neighbors, a tradition of neighborhood associations.",
+    "Membership has fallen as people move more and have less time, so only about four in ten belong.",
+    "Busy people find meetings hard to attend, so apps and fewer meetings make joining easier."
+  ],
+  "ljs14": [
+    "Japan is divided into 47 prefectures: 1 to, 1 do, 2 fu and 43 ken.",
+    "The municipal office keeps the resident record, so moves are reported there.",
+    "Shrinking towns compete for residents, so housing and childcare support can attract young families."
+  ]
+}, {
+  "ljs1": [
+    "戸籍は夫婦を中心に作られ、子どもは結婚して自分の戸籍を作るまでそこにいる。",
+    "2024年3月から、しくみがつながり、ほかの地域の写しも出せるので、本籍地まで行かなくてよい。",
+    "結婚した夫婦はそれぞれ、親の戸籍とは別の新しい戸籍を作る。"
+  ],
+  "ljs2": [
+    "民法750条は、夫婦は夫か妻の名字を名のると定めている。",
+    "法律はどちらの名字も認めるが、習わしが強く、ほとんどの夫婦が夫の名字を選ぶ。",
+    "平等や家族のまとまりといった価値で意見が分かれるので、公平な説明はいくつかの立場を示す。"
+  ],
+  "ljs3": [
+    "2020年の国勢調査では、世帯の約38％が1人で、いちばん多い形だった。",
+    "2021年、日本は孤独・孤立の政策をまとめる大臣を置いた。コロナで孤立が増えたから。",
+    "1人で暮らすお年寄りは孤立や孤独死のおそれがあるので、市は見守りや地域の取り組みを作る。"
+  ],
+  "ljs4": [
+    "1.14は人口を保つのに要る2.1よりずっと低い。",
+    "長生きで生まれる数が少ないので、10人に3人近くが65歳以上。",
+    "子どもと若い客が減ると、学校や店は続けるための人を失う。"
+  ],
+  "ljs5": [
+    "日本の学年は4月に始まり、会計年度と同じ。",
+    "義務教育は中学までなので、多くの高校は入試で生徒を選ぶ。",
+    "いっしょにそうじすると責任と協力を学び、学校はそれも教育の一部と考える。"
+  ],
+  "ljs6": [
+    "部活は多くの生徒が放課後に入る学校のクラブで、ほぼ毎日練習することも多い。",
+    "2023年から、週末の部活が地域のスポーツや文化の団体へ移り始めた。",
+    "先生は十分な手当なしに週末も部活を見ることが多く、長い労働時間の原因になった。"
+  ],
+  "ljs7": [
+    "共通テストは1月中旬にあり、そのあと大学ごとの試験がある。",
+    "大学は記録・作文・面接を使う選考を広げたので、約半分がその方法で入る。",
+    "作文や面接のような基準はわかりにくく、お金のかかる指導が準備に役立つことがある。"
+  ],
+  "ljs8": [
+    "会社は卒業の何か月も前に学生に仕事を約束し、それがあとで正式になる。",
+    "日本は新卒を一括で採用し、多くが4月1日ごろにいっしょに働き始める。",
+    "大きな会社は毎年の新卒の一括で主に採るので、それを逃すとあとのチャンスが減ることがある。"
+  ],
+  "ljs9": [
+    "昔からの日本の会社は、年齢と勤めた年数で給料を上げ、長く勤めることにむくいる。",
+    "ジョブ型では、決まった役割で雇い、その役割に要る力で給料を払う。",
+    "力で払うと能力にむくいるが、会社が育成や安定を減らすかもしれないので、意見が分かれる。"
+  ],
+  "ljs10": [
+    "非正規の人は、ふつうの正社員とちがい、パート・期間つき・派遣の仕事をする。",
+    "非正規の仕事は1990年代から増え、今は働く人の3分の1をこえる。",
+    "2020〜21年から、会社は同じ仕事なら非正規の人を不公平にあつかえず、差を説明しなければならない。"
+  ],
+  "ljs11": [
+    "過労死は、長時間労働による心臓発作・脳卒中・自殺のような、働きすぎによる死。",
+    "2019年の改革で、これが残業の通常の法的な上限になり、罰も重くなった。",
+    "これらの仕事は人手不足のため5年遅れ、2024年4月に上限が始まった。"
+  ],
+  "ljs12": [
+    null,
+    "公的な保険が7割を払うので、働く年代の大人の多くは3割を払う。",
+    "パートの人を入れると、年金と健康保険がよくなり、費用は会社と分ける。"
+  ],
+  "ljs13": [
+    "回覧板はご近所でお知らせを回すもので、町内会の伝統。",
+    "人がよく引っ越し、時間も少なくなって入る人が減り、約4割だけが入っている。",
+    "忙しい人は集まりに出にくいので、アプリと少ない集まりで参加しやすくする。"
+  ],
+  "ljs14": [
+    "日本は47の都道府県に分かれる。1都・1道・2府・43県。",
+    "住民票は市区町村の役所にあるので、引っ越しはそこに届ける。",
+    "人口が減る町は住む人を取りあうので、住まいや子育ての支援で若い家族を呼びこむ。"
+  ]
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('chn135', '2027-01', {
+  "lcs1": [
+    "Since 1958, the hukou has tied people to their registered place, which decides access to local schools and benefits.",
+    "Without a city hukou, children often cannot attend city public schools, so many stay with grandparents.",
+    "Smaller cities have eased hukou rules, but the biggest cities still limit newcomers with points systems."
+  ],
+  "lcs2": [
+    null,
+    "Births fell for years as fewer young people married, and costs of housing and education rose.",
+    "Cash support helps with costs, but housing, jobs and work hours also shape decisions, so views differ."
+  ],
+  "lcs3": [
+    "Taiwan's births hit a record low in 2025, continuing a long fall.",
+    "After a 2017 court ruling, Taiwan passed a law in May 2019 allowing same-sex marriage, the first in Asia.",
+    "When homes are expensive and first salaries low, young people delay marriage and children."
+  ],
+  "lcs4": [
+    "Men retired at 60 for decades; from 2025 the age rises slowly to 63.",
+    null,
+    "The UN-style definition calls a society \"super-aged\" when over 20 percent are 65 or older."
+  ],
+  "lcs5": [
+    "The zhongkao is taken at the end of junior high and decides which senior high school a student enters.",
+    "The 2021 \"double reduction\" policy banned for-profit tutoring in core subjects to cut pressure and costs.",
+    "Many areas aim for about half of students in vocational schools, so a low score can close the general path."
+  ],
+  "lcs6": [
+    "The gaokao is held in early June each year, starting on June 7.",
+    "The reform lets students choose subjects: three core, one of physics or history, and two more.",
+    "Universities give more places to local students, and top universities are mostly in big cities."
+  ],
+  "lcs7": [
+    "Taiwan's General Scholastic Ability Test is held in January each year.",
+    "Personal application uses GSAT scores plus a learning portfolio, so schoolwork matters too.",
+    "Falling births mean fewer students, so some universities cannot fill their places."
+  ],
+  "lcs8": [
+    "The text reports official urban youth unemployment between about 15 and 19 percent in 2026.",
+    "Government jobs are seen as an \"iron rice bowl\", with stable pay and little risk of layoffs.",
+    "Tangping means rejecting high-pressure work and consumption in favor of a simpler life."
+  ],
+  "lcs9": [
+    "The state controls key sectors seen as strategic, such as energy, finance and transport.",
+    "The official \"56789\" summary says private firms give about 80 percent of urban jobs.",
+    "Taiwan's economy relies on many small family firms, which are about 98 percent of businesses."
+  ],
+  "lcs10": [
+    "\"996\" describes 72-hour weeks common in some tech firms: 9 a.m. to 9 p.m., six days.",
+    "In 2021 they said 996 schedules violate labor law limits on hours and overtime.",
+    "Both use 8 hours a day and 40 hours a week as the standard."
+  ],
+  "lcs11": [
+    "The five insurances cover pension, health, unemployment, injury and maternity; the one fund is for housing.",
+    "People without employers join resident schemes, which pay less but give basic coverage.",
+    "Gig workers are usually not employees, so no company pays into their insurance."
+  ],
+  "lcs12": [
+    null,
+    "Taiwan's National Health Insurance uses IC cards that store records and connect to clinics.",
+    "The pension fund faces shortfalls as people age, so each option shifts the cost to a different group."
+  ],
+  "lcs13": [
+    "A shequ is the basic urban community unit, with a residents' committee handling local services.",
+    "In Taiwan, residents elect a li chief to look after their neighborhood for four years.",
+    "Grid workers track residents closely, which helps services but raises worries about privacy."
+  ],
+  "lcs14": [
+    "Beijing, Shanghai, Tianjin and Chongqing are directly under the central government.",
+    "Taiwan has 6 special municipalities, 13 counties and 3 cities, a total of 22.",
+    null
+  ]
+}, {
+  "lcs1": [
+    "1958年から戸籍は人を登録の土地に結びつけ、地元の学校や福祉を使えるかを決めてきた。",
+    "都市の戸籍がないと子どもは都市の公立学校に入りにくいので、多くが祖父母のもとに残る。",
+    "小さな都市は戸籍のきまりをゆるめたが、いちばん大きな都市は今もポイント制で新しく来る人をしぼる。"
+  ],
+  "lcs2": [
+    null,
+    "結婚する若い人が減り、住まいと教育の費用が上がって、生まれる数は何年も減ってきた。",
+    "お金の支援は費用を助けるが、住まい・仕事・労働時間も決断に関わるので、意見が分かれる。"
+  ],
+  "lcs3": [
+    "台湾の出生数は2025年に過去最低になり、長い減少が続いた。",
+    "2017年の裁判所の判断のあと、台湾は2019年5月に同性婚を認める法律を作った。アジアで初めて。",
+    "家が高く初任給が低いと、若い人は結婚と子どもを先にのばす。"
+  ],
+  "lcs4": [
+    "男性は何十年も60歳で退職してきた。2025年から年齢はゆっくり63歳まで上がる。",
+    null,
+    "国連などの定義では、65歳以上が20％をこえると「超高齢社会」と呼ぶ。"
+  ],
+  "lcs5": [
+    "中考は中学の終わりに受け、どの高校に入るかを決める。",
+    "2021年の「双減」政策は、負担と費用を減らすため、主な教科の営利の塾を禁止した。",
+    "多くの地域は約半分を職業学校へ送ることを目指すので、点が低いと普通高校への道が閉じうる。"
+  ],
+  "lcs6": [
+    "高考は毎年6月の初め、6月7日から行われる。",
+    "改革で生徒は科目を選べる。3つの主な科目、物理か歴史の1つ、さらに2つ。",
+    "大学は地元の生徒に多くの席を出し、上位の大学の多くは大都市にある。"
+  ],
+  "lcs7": [
+    "台湾の学科能力測験は毎年1月に行われる。",
+    "個人申請は学測の点数と学習ポートフォリオを使うので、学校での学びも大事。",
+    "生まれる数が減って学生が少なくなり、席を埋められない大学がある。"
+  ],
+  "lcs8": [
+    "本文では、2026年の都市の若者の失業率は約15〜19％。",
+    "政府の仕事は「鉄飯碗」と見られ、給料が安定し、解雇の心配が少ない。",
+    "躺平は、きびしい仕事と消費をやめ、シンプルな暮らしを選ぶこと。"
+  ],
+  "lcs9": [
+    "国は、エネルギー・金融・交通のような戦略的と見る分野をにぎる。",
+    "公式の「56789」のまとめでは、民間企業が都市の仕事の約80％を生む。",
+    "台湾の経済は多くの小さな家族経営の会社にたより、それが会社の約98％をしめる。"
+  ],
+  "lcs10": [
+    "「996」は一部のIT企業で多い週72時間の働き方：朝9時から夜9時、週6日。",
+    "2021年、彼らは996は労働時間と残業の法律の上限にそむくと述べた。",
+    "どちらも1日8時間・週40時間を基準にしている。"
+  ],
+  "lcs11": [
+    "5つの保険は年金・医療・失業・労災・出産で、1つの基金は住宅のため。",
+    "雇い主のいない人は住民向けの制度に入り、給付は少ないが基本の保障がある。",
+    "ギグで働く人はたいてい雇われた人ではないので、保険料を払う会社がない。"
+  ],
+  "lcs12": [
+    null,
+    "台湾の全民健康保険は記録を入れたICカードを使い、医院とつながる。",
+    "高齢化で年金の基金が足りなくなるので、それぞれの案は費用を別のグループに回す。"
+  ],
+  "lcs13": [
+    "社区は都市のいちばん小さなまとまりで、居民委員会が地域のサービスをあつかう。",
+    "台湾では、住む人が里長を選び、4年間地域の世話をする。",
+    "網格の担当者は住む人をくわしく見るので、サービスに役立つが、プライバシーの心配も生む。"
+  ],
+  "lcs14": [
+    "北京・上海・天津・重慶は、中央政府の直轄市。",
+    "台湾には6つの直轄市、13の県、3つの市があり、合わせて22。",
+    null
+  ]
+});
