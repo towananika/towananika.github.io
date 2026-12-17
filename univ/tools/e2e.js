@@ -178,8 +178,11 @@ const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElem
       ok(r1.rt && r1.rt.ks.length >= 3 && r1.u < 2 && r1.rtl && r1.n === r1.rt.ks.length, '解き直し：不合格でまちがえた問いが残り、解説が出る', JSON.stringify({ ks: r1.rt && r1.rt.ks.length, n: r1.n }));
       await p.evaluate(u => window.__T.startUnit(u), u0); await p.waitForTimeout(200);
       ok(await p.evaluate(() => !!document.querySelector('.rtw') && !window.__T.R), '解き直し：すぐ開くと、待つ画面（間をあける）');
-      const r2 = await p.evaluate(([u, k]) => { const T = window.__T; T.S.rt[k].d = '2000-01-01'; T.startUnit(u); const R = T.R; return R ? { retry: !!R.retry, n: R.qs.length, psg: !!R.passage } : null; }, [u0, k]);
+      await p.evaluate(([u, k]) => { const T = window.__T; T.S.rt[k].d = '2000-01-01'; T.startUnit(u); }, [u0, k]);
+      await p.waitForFunction(() => window.__T.R && window.__T.R.retry, null, { timeout: 10000 }).catch(() => null);
+      const r2 = await p.evaluate(() => { const R = window.__T.R, V = new Set(Object.values(window.TW_RQJ || {}).map(v => v[0]).concat(Object.values(window.TW_RQ || {}).map(v => v[0]))); return R ? { retry: !!R.retry, n: R.qs.length, psg: !!R.passage, rv: R.qs.filter(q => q.it && q.it.rv && V.has(q.prompt || q.q || (q.it.vj ? q.it.vj[0] : q.it.q))).length, keys: Object.keys(R.qs[0] || {}).join(',') } : null; });
       ok(r2 && r2.retry && r2.n === r1.rt.ks.length && !r2.psg, '解き直し：次の日は、まちがえた問いだけ（本文なし）', JSON.stringify(r2));
+      ok(r2 && r2.rv === r2.n, '解き直し：同じ中身の別の問い（data/rq を要るときに読む）', JSON.stringify(r2));
       await play(true);
       const r3 = await p.evaluate(k => ({ rt: !!(window.__T.S.rt || {})[k], u: window.__T.S.units[k] || 0 }), k);
       ok(!r3.rt && r3.u >= 2 && !errs.length, '解き直し：全部正解で講に合格', JSON.stringify(r3) + errs.slice(0, 1).join('')); await ctx.close();

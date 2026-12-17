@@ -1089,13 +1089,13 @@
       .sort((a, b) => b.star - a.star || stat(a).box - stat(b).box || stat(b).w - stat(a).w);
   }
 
-  function startUnit(id) {
+  function startUnit(id, noRt) {
     if (brkGate()) return;
     if (needSign(pack())) return signScreen(() => startUnit(id));   // 2回目からの授業は、入学の署名のあと
-    if (window.TW_RT && S.rt && S.rt[S.lang + '|' + id]) {   // 解き直し（js/retry.js）：間があいたら、まちがえた問いだけを別の問いで。まだなら待つ画面
+    if (window.TW_RT && !noRt && S.rt && S.rt[S.lang + '|' + id]) {   // 解き直し（js/retry.js）：間があいたら、まちがえた問いだけを別の問いで。まだなら待つ画面
       const A = twApi(), f = unitById(id), x = f && window.TW_RT.of(A, f.u);
       if (x && !window.TW_RT.ready(A, x)) return window.TW_RT.wait(A, f.u, x);
-      if (x) { const rq = window.TW_RT.qs(A, x); if (rq.length) return begin({ mode: 'unit', unit: f.u, qs: rq, retry: true }); }
+      if (x) return void window.TW_RT.load(f.u.id).then(() => { const rq = window.TW_RT.qs(A, x); if (rq.length) begin({ mode: 'unit', unit: f.u, qs: rq, retry: true }); else startUnit(id, true); });
     }
     const { u, g } = unitById(id), all = itemsOf(pack());
     const pool = all.filter(it => it.unit === id);
@@ -4466,8 +4466,8 @@
      3. 成果は連続日数ではなく「今週できるようになったこと」を1行（科目の目標で、今週そろったもの。なければ今週合格した講）。
         ランダム勉強で「伸ばす（Grow it）」に入った分野があれば、おすすめ科目を1つ（いまの学科の開いている科目を先に、なければほかの学科） */
   const TRV_N = 3;
-  const trvItems = p => { const h = window.TW_RT ? window.TW_RT.held(twApi()) : new Set(); return itemsOf(p).filter(it => isDue(it) && !h.has(it.k) && (it.kind !== 'c' || !langDept(p)))
-    .sort((a, b) => b.star - a.star || stat(a).box - stat(b).box || stat(b).w - stat(a).w); };   // 解き直しを待っている問いは出さない（js/retry.js）
+  const trvItems = p => { const h = window.TW_RT ? window.TW_RT.held(twApi()) : new Set(), r = itemsOf(p).filter(it => isDue(it) && !h.has(it.k) && (it.kind !== 'c' || !langDept(p)))
+    .sort((a, b) => b.star - a.star || stat(a).box - stat(b).box || stat(b).w - stat(a).w); if (window.TW_RT) window.TW_RT.pre(twApi(), r); return r; };   // 解き直しを待っている問いは出さない（js/retry.js）
   function trvQ(it) {
     const v = window.TW_RT && stat(it).box % 2 ? window.TW_RT.variant(twApi(), it) : null;   // 同じ中身の別の問いがあれば、もとの問いと交互に（2026-12-17）
     for (let i = 0; i < 4; i++) {

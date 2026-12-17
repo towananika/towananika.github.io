@@ -11,6 +11,19 @@
    - 待つあいだ、その問いは「今日の復習」に出さない（app.js trvItems）。合格した中身は、これまでどおり「今日の復習」に数日おきに出る（その時も別の問いがあれば交互に）。
    app.js には twApi() の窓口と小さな呼び口だけ（計画 02）。 */
 (() => {
+  // 別の問いの置き場 data/rq/<科目>.js は、要るときだけ読む（全部で数MBになるので、最初には読まない）
+  const HAS = new Set(['la101']);
+  let SID = null; const got = {};
+  const sidOf = uid => {
+    if (!SID) { SID = {}; Object.values(window.LANG_PACKS || {}).forEach(p => (p.levels || []).forEach(l => (l.subjects || []).forEach(s => ((s && s.units) || []).forEach(u => { if (u && !SID[u.id]) SID[u.id] = s.id; })))); }
+    return SID[uid];
+  };
+  function load(uid) {
+    const s = sidOf(uid); if (!s || !HAS.has(s)) return Promise.resolve();
+    return got[s] || (got[s] = new Promise(r => { const e = document.createElement('script'); e.src = 'data/rq/' + s + '.js'; e.onload = e.onerror = () => r(); document.head.appendChild(e); }));
+  }
+  // 今日の復習・解き直しを待つ講の科目を先に読んでおく（読めるまでは、もとの問い）
+  function pre(A, its) { try { new Set((its || []).map(it => it && it.unit).filter(Boolean)).forEach(load); Object.keys(A.S.rt || {}).forEach(k => load(k.slice(k.indexOf('|') + 1))); } catch (e) { /* なし */ } }
   const key = (A, u) => A.p.id + '|' + u.id;
   const on = (A, u) => !!(u && u.kind === 'read' && A.isUni(A.p));
   const of = (A, u) => { const x = on(A, u) && (A.S.rt || {})[key(A, u)]; return x && !A.passed(A.p.id, u) ? x : null; };
@@ -57,6 +70,7 @@
     if (star >= 2) { delete A.S.rt[k]; return null; }
     const ks = [...new Set(R.qs.filter((q, i) => R.marks[i] !== 'lit' && q.it && q.it.k).map(q => q.it.k))], r0 = A.S.rt[k] || {};
     if (!ks.length) return null;
+    load(u.id);
     return (A.S.rt[k] = { d: A.today(), n: A.S.uc, ks, r: R.retry ? (r0.r || 0) + 1 : 0 });
   }
   // 結果の画面に足す（不合格で解き直しを残した時）
@@ -81,5 +95,5 @@
     document.getElementById('rtGo').onclick = () => nx ? A.startUnit(nx.id) : A.home();
     window.scrollTo(0, 0);
   }
-  window.TW_RT = { key, on, of, ready, waiting, variant, held, qs, after, resHtml, wait, listHtml };
+  window.TW_RT = { key, on, of, ready, waiting, variant, held, qs, after, resHtml, wait, listHtml, load, pre };
 })();
