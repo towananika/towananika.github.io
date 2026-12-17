@@ -17,7 +17,7 @@ const W = ctx.window, F = W.LA_FMT || {}, J = W.LA_JA || {};
 const WT = { goal: 10, amt: 10, deep: 15, src: 5, think: 15, make: 10, exam: 10, fb: 10, grow: 15 };
 const NAME = { goal: '学習目標', amt: '学ぶ量', deep: '内容の深さ', src: '出典', think: '考える問い', make: '書く課題', exam: '評価の確かさ', fb: '解説', grow: '一人ひとりの伸び' };
 // 初めて見る場面で使う問い（応用）：場面から始まる・「どれを選ぶ／どうすべき」・2文以上の問い。「なぜ」は半分に数える（理解）
-const APP = /^(A|An|Your|Mina|Suppose|Imagine|If)\b|\b(which (map|example|case|choice|plan|option|sentence|claim|reading)|should (it|she|he|they|you|the)|best (explains|describes|choice|reading)|what should|which is the best)|\. [A-Z][^?]*\?/;
+const APP = /^(A|An|Your|Mina|Suppose|Imagine|If|You|Someone|Two|In a (class|debate|meeting))\b|\b(which (map|example|case|choice|plan|option|sentence|claim|reading)|should (it|she|he|they|you|the)|best (explains|describes|choice|reading)|what should|which is the best)|[.!][”"’]? [A-Z][^?]*\?|^(?!(What|Who|Why|How|Which|When|Where)\b)[A-Z][a-z]+(’s|'s)? (says|asks|claims|worries|thinks|moves|plans|sleeps|company)\b/;
 const HIGOAL = /\b(analy[sz]e|evaluate|compare|use|apply|design|create|write|argue|judge|assess|critique|build|solve|plan|distinguish|interpret|test|choose|decide|check|construct|calculate|estimate|identify)/i;
 
 function measure(sj) {
