@@ -5,7 +5,7 @@
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
 import { PROJ, CHECK_DAYS, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, predModel } from './like-log.js?v=10';
 import { makeJudge } from './judge.js?v=3';
-import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FIRST, RECENT_DAYS, NEXT_DAYS, REACT_MIN } from './follow-check.js?v=10';
+import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FIRST, RECENT_DAYS, NEXT_DAYS, REACT_MIN } from './follow-check.js?v=11';
 // フォローしてくれる見込み（2026-12-17 remitech「フォローしたとき、どういう判断でフォローしたかを記録する。また、その判断がのちに合ってか、みればいい」
 // 「予想と実際（フォローしたかどうか）をあとの記録でみれるようにすればいいね」）。計算は odds-core.js
 import { REASONS, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, wilson } from './odds-core.js?v=2';
@@ -163,7 +163,7 @@ function renderWork(el, docs) {
     `<li>${tr(`<b>先にフォローした相手</b>：${CHECK_DAYS}日後にフォローを返したか見る。返した → フォロー管理へ。返さなくても、こちらの投稿にいいね・返信・リポストを${REACT_MIN}回以上くれた（反応あり）→ フォローを続けてフォロー管理へ。どちらもない → 解除する。`, `<b>먼저 팔로우한 상대</b>: ${CHECK_DAYS}일 후 맞팔했는지 본다. 맞팔함 → 팔로우 관리로. 맞팔은 없어도 우리 게시물에 좋아요·답글·리포스트를 ${REACT_MIN}회 이상 줬다(반응 있음) → 팔로우 유지, 팔로우 관리로. 둘 다 없음 → 언팔로우.`)}</li>` +
     `<li>${tr(`<b>フォロー管理の点検</b>：入ってから IG ${FIRST.IG}日・X ${FIRST.X}日で、最近${RECENT_DAYS}日に投稿したかを見る。投稿がある、投稿数が変わった（削除で減った等）、またはこちらへの反応（いいね・返信・リポスト${REACT_MIN}回以上）がある → ${NEXT_DAYS}日延長して、${NEXT_DAYS}日後にまた同じ点検。どれもない → 非アクティブなので解除する。`, `<b>팔로우 관리 점검</b>: 들어온 지 IG ${FIRST.IG}일·X ${FIRST.X}일에 최근 ${RECENT_DAYS}일 안에 게시물을 올렸는지 본다. 게시물이 있거나, 게시물 수가 바뀜(삭제로 줄어듦 등), 또는 우리에게 반응(좋아요·답글·리포스트 ${REACT_MIN}회 이상) → ${NEXT_DAYS}일 연장, ${NEXT_DAYS}일 후 다시 같은 점검. 모두 없음 → 비활성이므로 언팔로우.`)}</li>` +
     `<li>${tr('<b>作業するアカウント</b>：フォロー管理の点検・解除・7日確認は <b>HIYOKO と NACHA だけ</b>。REEL・YUYU などは登録して残すが、作業はしない（「作業対象外」）。', '<b>작업하는 계정</b>: 팔로우 관리의 점검·언팔로우·7일 확인은 <b>HIYOKO와 NACHA만</b>. REEL·YUYU 등은 등록해서 남기지만 작업은 하지 않는다("작업 대상 아님").')}</li>` +
-    `<li>${tr('<b>フォロー解除</b>：すぐしてよい。大量の解除・追加は注意。<b>Remitech で運営するアカウント同士（HIYOKO・NACHA・REEL など）は解除しない</b>（点検の解除候補にも出ない）。解除は <b>BTC関連を優先</b>。ただし、こちらにいいね・返信などの<b>反応がある相手は、テーマが違っても残す</b>（「反応あり」の印）。', '<b>언팔로우</b>: 바로 해도 된다. 대량 언팔로우·추가는 주의. <b>Remitech 운영 계정끼리(HIYOKO·NACHA·REEL 등)는 언팔로우하지 않는다</b>(점검의 언팔로우 후보에도 안 나옴). 언팔로우는 <b>BTC 관련을 우선</b>. 단, 우리에게 좋아요·답글 등 <b>반응이 있는 상대는 테마가 달라도 남긴다</b>("반응 있음" 표시).')}</li>` +
+    `<li>${tr('<b>フォロー解除</b>：すぐしてよい。大量の解除・追加は注意。<b>Remitech で運営するアカウント同士（HIYOKO・NACHA・REEL など）は解除しない</b>（点検の解除候補にも出ない）。解除する相手は、まず<b>こちらのテーマに関連するか・しないか</b>で分ける（BTC関連は「無関係」）。<b>最近60日にこちらへいいね・反応がある相手は、テーマに関係なく残す</b>（うちにいい影響があるので）。反応がなく関連もしない相手から解除する。<b>最近の活動（投稿）が少ない相手も解除候補</b>（関連していても）。', '<b>언팔로우</b>: 바로 해도 된다. 대량 언팔로우·추가는 주의. <b>Remitech 운영 계정끼리(HIYOKO·NACHA·REEL 등)는 언팔로우하지 않는다</b>(점검의 언팔로우 후보에도 안 나옴). 언팔로우할 상대는 먼저 <b>우리 테마와 관련 있는지 없는지</b>로 나눈다(BTC 관련은 "무관"). <b>최근 60일 안에 우리에게 좋아요·반응이 있는 상대는 테마와 관계없이 남긴다</b>(우리에게 좋은 영향이 있으므로). 반응도 없고 관련도 없는 상대부터 언팔로우. <b>최근 활동(게시물)이 적은 상대도 언팔로우 후보</b>(관련 있어도).')}</li>` +
     `<li>${tr('済みのボタンは「ダッシュボード」と「いいね作業」の人アイコン（フォロー−・＋）。', '완료 버튼은 "대시보드"와 "좋아요 작업"의 사람 아이콘(팔로우−·＋).')}</li></ul></div>`;
 
   const links = `<p class="foot"><a href="#follow-check">→ ${tr('フォロー点検を見る', '팔로우 점검 보기')}</a>　<a href="#follow-analysis">→ ${tr('フォロー分析を見る', '팔로우 분석 보기')}</a>　<a href="#follow-log">→ ${tr('フォロー記録（追加・編集・削除）を見る', '팔로우 기록(추가·편집·삭제) 보기')}</a></p>`;
