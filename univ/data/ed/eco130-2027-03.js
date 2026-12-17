@@ -914,3 +914,10 @@ TW_EDF('eco130', '2027-03', {
   "lbt13": {"now":["A coin promising a \"stable\" price loses value and holders panic.","TerraUSD collapsed when trust in its mechanism broke. Stablecoins still depend on what really backs them."],"nowj":["「安定」した値段をうたうコインが価値を失い、持ち主があわてる。","テラUSDは、しくみへの信頼がこわれて崩壊した。ステーブルコインは今も、本当の裏づけが何かにかかっている。"]},
   "lbt14": {"now":["Tech news says quantum computers are getting closer to breaking current encryption.","Bitcoin's security rests on math that future quantum computers might crack. Systems still must plan upgrades before threats arrive."],"nowj":["量子コンピュータが今の暗号を破るのに近づいていると技術ニュースが言う。","ビットコインの安全は、将来の量子コンピュータが解くかもしれない数学に頼る。しくみは今も、脅威が来る前に更新を計画する必要がある。"]}
 });
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('eco130', '2027-03', {
+  "lbt1": {"0":["Imagine a digital coin is just a file that anyone can copy. What problem does that create for online money?","Digital money could be spent twice, because files can be copied.",["Prices of digital goods double every year, because copying them online costs nothing at all.","Two banks charge the same fee.","People forget their passwords."],"If money were only a file, it could be copied and spent twice, in one shop and then in another."],"1":["Before Bitcoin, Mina paid a friend online through her bank app. How was double spending usually prevented?","A trusted middleman, such as a bank, kept the official record.",["Everyone printed paper receipts.","Computers were not allowed to copy files.","Money could only be spent once a year."],"A bank kept the official record and refused a second payment from money that was already gone."]}
+}, {
+  "lbt1": {"0":["デジタルのお金が、だれでもコピーできるただのファイルだとする。それはオンラインのお金にどんな問題を生む？","ファイルはコピーできるので、デジタルのお金を2回使えてしまうこと。",["デジタルの商品はコピーがただなので、値段が毎年かならず2倍になっていくこと。","2つの銀行が同じ手数料をとること。","人がパスワードを忘れること。"],"お金がただのファイルなら、コピーして、ある店で使い、また別の店で使えてしまう。"],"1":["ビットコインの前、ミナは銀行のアプリで友だちにオンラインで払った。二重払いはふつうどう防がれていた？","銀行のような信頼できる仲介役が、公式の記録をつけていた。",["みんなが紙のレシートを印刷した。","コンピュータがファイルのコピーを禁じられていた。","お金は1年に1回しか使えなかった。"],"銀行が公式の記録をつけ、もうなくなったお金からの2回目の支払いをことわった。"]}
+});
