@@ -3,9 +3,9 @@
 // 記録は いいね分析 と同じ文書（ハブの /posts、likes-YYYY-MM）の act:'follow'（フォローだけ）・'both'（先にいいね＋フォロー）の相手。
 // アカウントのフォロワー数・フォロー数は同じ文書の counts[ch][date] = { followers, following, by, at }（運用アカウントは フォロワー＞フォロー を保つ）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, CHECK_DAYS, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, predModel } from './like-log.js?v=9';
+import { PROJ, CHECK_DAYS, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, predModel } from './like-log.js?v=10';
 import { makeJudge } from './judge.js?v=3';
-import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FIRST, RECENT_DAYS, NEXT_DAYS, REACT_MIN } from './follow-check.js?v=7';
+import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FIRST, RECENT_DAYS, NEXT_DAYS, REACT_MIN } from './follow-check.js?v=8';
 // フォローしてくれる見込み（2026-12-17 remitech「フォローしたとき、どういう判断でフォローしたかを記録する。また、その判断がのちに合ってか、みればいい」
 // 「予想と実際（フォローしたかどうか）をあとの記録でみれるようにすればいいね」）。計算は odds-core.js
 import { REASONS, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, wilson } from './odds-core.js?v=2';
@@ -69,7 +69,7 @@ const RL = (r) => tr(r.ja, r.ko);
 const JUDGE = makeJudge({ mode: 'follow', getModel: () => (CACHE ? predModel(CACHE) : null) });
 
 // ---- データ読み込み ----
-let CACHE = null, ANA_FILTER = 'all', LOG_FILTER = 'all', LOG_STATE = 'all', busy = false;
+let CACHE = null, ANA_FILTER = 'all', LOG_FILTER = 'all', LOG_STATE = 'all', LOG_CH = 'all', busy = false;
 document.addEventListener('likelog-changed', () => { CACHE = null; });
 document.addEventListener('fcheck-changed', () => { CACHE = null; });
 
@@ -317,9 +317,10 @@ export async function drawLog(force) {
   try {
     const docs = await ensureCache(force);
     renderLogSection(el, docs, {
-      mode: 'follow', filter: LOG_FILTER, stateFilter: LOG_STATE, judge: JUDGE, compact: true,
+      mode: 'follow', filter: LOG_FILTER, stateFilter: LOG_STATE, chFilter: LOG_CH, judge: JUDGE, compact: true,
       onFilter: (f) => { LOG_FILTER = f; if (CACHE) drawLog(false); },
       onStateFilter: (s) => { LOG_STATE = s; if (CACHE) drawLog(false); },
+      onChFilter: (c) => { LOG_CH = c; if (CACHE) drawLog(false); },
       onChanged: () => drawLog(true),
     });
   } catch (e) { el.innerHTML = errHtml(e); }
